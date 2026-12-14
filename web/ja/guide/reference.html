@@ -47,6 +47,7 @@
 <a href="./tour.html">ツアーで学ぶ</a>
 <a href="./getting-started.html">はじめに</a>
 <a href="./common-errors.html">よくあるエラー</a>
+<a href="../../guide/mini-game.html">ゲーム (VI)</a>
 <a href="./reference.html" aria-current="page">リファレンス</a>
 <span class="lang-switch" aria-label="言語"><a href="../../guide/tra-cuu.html" hreflang="vi">VI</a><a href="../../en/guide/reference.html" hreflang="en">EN</a><a href="./reference.html" hreflang="ja" aria-current="true">JA</a><a href="../../zh/guide/reference.html" hreflang="zh-Hans">中文</a><a href="../../ko/guide/reference.html" hreflang="ko">한국어</a></span>
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
@@ -54,15 +55,15 @@
 <main id="main" class="guide" tabindex="-1">
 <h1>クイックリファレンスと標準ライブラリ</h1>
 <p class="lede">コードを書きながら使うためのページです：凝縮した構文、エラーコード、そしてViScript 0.5.0の<strong>27モジュール419関数すべて</strong>（固定済み）。フィルターに入力すれば素早く検索できます。</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">関数やモジュールを検索</label><input id="apiFilter" type="search" placeholder="e.g. json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">419関数 / 27モジュール</span></div>
+<div class="api-tools"><label class="field-label" for="apiFilter">関数やモジュールを検索</label><input id="apiFilter" type="search" placeholder="例: json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">419関数 / 27モジュール</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">2分で学ぶ構文</h2>
 <h3>表示と変数</h3>
-<pre class="code"><code>let name = &quot;friend&quot;
-print(&quot;Hello, {name}!&quot;)
-# → Hello, friend!</code></pre>
+<pre class="code"><code>let name = &quot;友達&quot;
+print(&quot;こんにちは、{name}！&quot;)
+# → こんにちは、友達！</code></pre>
 <h3>関数</h3>
 <pre class="code"><code>fn greet(name: str) -&gt; str:
-    &quot;Hello {name}, goodbye for now!&quot;
+    &quot;こんにちは、{name}。またね！&quot;
 
 fn square(x: int) -&gt; int:
     x * x
@@ -86,7 +87,7 @@ print(area(Shape.Empty))</code></pre>
 <h3>Resultと<code>?</code></h3>
 <pre class="code"><code>fn safe_divide(a: int, b: int) -&gt; Result[int, str]:
     if b == 0:
-        Err(&quot;cannot divide by 0&quot;)
+        Err(&quot;0 では割れません&quot;)
     else:
         Ok(a / b)
 
@@ -97,7 +98,7 @@ fn average(total: int, count: int) -&gt; Result[int, str]:
 match average(10, 2):
     Ok(v): print(&quot;Ok = {v}&quot;)
     Err(e): print(&quot;Err = {e}&quot;)</code></pre>
-<h3>Type, trait, impl</h3>
+<h3>型・trait・impl</h3>
 <pre class="code"><code>trait Show2:
     fn show(self) -&gt; str
 
@@ -107,7 +108,7 @@ type Student:
 
 impl Show2 for Student:
     fn show(self) -&gt; str:
-        &quot;{self.name} scored {self.score}&quot;
+        &quot;{self.name} は {self.score} 点&quot;
 
 let s: Student = {name: &quot;An&quot;, score: 9}
 print(s.show())</code></pre>
@@ -120,16 +121,16 @@ print(2h + 30m)   # 2h30m</code></pre>
 <pre class="code"><code>use std.io
 
 fn main():
-    io.eprint(&quot;What is your name? &quot;)
+    io.eprint(&quot;お名前は？ &quot;)
     let name = match io.read_line():
         Ok(s): s
-        Err(e): &quot;friend&quot;
-    print(&quot;Hello, {name}!&quot;)
-# On the web: type data into the Input box, then Run.</code></pre>
+        Err(e): &quot;友達&quot;
+    print(&quot;こんにちは、{name}！&quot;)
+# ウェブ版：入力欄にデータを入れて「実行」を押します。</code></pre>
 <h3>検査とエラーコード</h3>
-<pre class="code"><code>vis check x.vis      # prints VSxxxx error codes
-vis explain VS0412   # explains an error code
-vis run x.vis        # runs on the VM</code></pre>
+<pre class="code"><code>vis check x.vis      # VSxxxx エラーコードを表示
+vis explain VS0412   # エラーコードの説明を表示
+vis run x.vis        # VM 上で実行</code></pre>
 </section>
 <section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">標準ライブラリ — 27モジュール、419関数</h2>
 <p>以下のシグネチャは<code>main</code>上の<code>agent/API-STD.txt</code>（<code>ST-793</code>/<code>VD-827</code>時点、ページ同期は<code>ST-826</code>；<code>v0.4.0</code>リリースは318関数を固定）から生成されています。モジュールをクリックして展開し、フィルターに入力すると一致する関数だけが表示されます。完全な仕様と例は<a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md">SPEC</a>と<a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md">チートシート</a>にあります。</p>

@@ -23,7 +23,7 @@
 
 優先順位順に3つの等価な方法:
 
-1. コマンドラインの`--lang en|vi|ja`
+1. コマンドラインの`--lang vi|en|ja|zh|ko`
 2. 環境変数`VIS_LANG`
 3. `vis.toml`の`[diagnostics] lang = "ja"`
 

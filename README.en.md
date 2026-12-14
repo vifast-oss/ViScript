@@ -99,10 +99,10 @@ WASM right inside the tab, with built-in lessons in [`web/examples.json`](web/ex
 ```sh
 vis new ung-dung
 cd ung-dung
-vis run main.vis      # chạy chương trình
+vis run main.vis      # run the program
 vis check main.vis    # syntax + type check without running
-vis test              # chạy bộ kiểm thử
-vis fmt --write .     # chuẩn hoá định dạng mã nguồn
+vis test              # run the test suite
+vis fmt --write .     # normalize source formatting
 ```
 
 ---
@@ -172,11 +172,10 @@ Run it when `./data/notes.txt` already exists, or widen the permission root `dat
 (here `.`, so the path `./data/...` in the code still lies inside the cap):
 
 ```sh
-vis run read.vis
-vis run doc.vis --grant data=.
+vis run read.vis --grant data=.
 ```
 
-- To check what permissions a program requires before running it: `vis run --dry doc.vis`.
+- To check what permissions a program requires before running it: `vis run --dry read.vis`.
 - To temporarily disable the permission-checking mechanism when writing quick test scripts: add `--no-strict-caps` (or `--audit-caps` to only print warnings).
 - On Linux, add `--sandbox` to enable the filesystem isolation layer using the Linux kernel's Landlock.
 
@@ -478,7 +477,7 @@ ok 2 - add_negative
 ## 6. Keep learning & Documentation
 
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) — detailed lookup table ViScript ↔ Python ↔ Rust ↔ TS/JS.
-- [`vi-du/`](vi-du/) — runnable examples: `xin-hello.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV with TSV delimiter), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (Unicode scalar), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (Vietnamese names with diacritics), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Table of contents by task: [`vi-du/README.md`](vi-du/README.md).
+- [`vi-du/`](vi-du/) — runnable examples: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV with TSV delimiter), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (Unicode scalar), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (Vietnamese names with diacritics), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Table of contents by task: [`vi-du/README.md`](vi-du/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) — full guide to installation, switching versions, signature verification and offline use with `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — public stable contract for `v0.5.0` (released 2026-12-13; SemVer `0.x`).
@@ -494,7 +493,7 @@ If you want to build directly from the source repository (requires **Rust `1.100
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run vi-du/xin-hello.vis
+./vis run vi-du/xin-chao.vis
 ```
 
 On Windows, run the `sh` commands in this section in **Git Bash** or **WSL** (PowerShell does not

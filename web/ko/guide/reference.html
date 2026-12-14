@@ -50,6 +50,7 @@
 <a href="./tour.html">투어 학습</a>
 <a href="./getting-started.html">시작하기</a>
 <a href="./common-errors.html">자주 발생하는 오류</a>
+<a href="../../guide/mini-game.html">게임 (VI)</a>
 <a href="./reference.html" aria-current="page">참조</a>
 <span class="lang-switch" aria-label="언어"><a href="../../guide/tra-cuu.html" hreflang="vi">VI</a><a href="../../en/guide/reference.html" hreflang="en">EN</a><a href="../../ja/guide/reference.html" hreflang="ja">JA</a><a href="../../zh/guide/reference.html" hreflang="zh-Hans">中文</a><a href="./reference.html" hreflang="ko" aria-current="true">한국어</a></span>
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
@@ -60,12 +61,12 @@
 <div class="api-tools"><label class="field-label" for="apiFilter">함수 또는 모듈 검색</label><input id="apiFilter" type="search" placeholder="예: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">함수 419개 / 모듈 27개</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">2분 문법</h2>
 <h3>출력과 변수</h3>
-<pre class="code"><code>let name = &quot;friend&quot;
-print(&quot;Hello, {name}!&quot;)
-# → Hello, friend!</code></pre>
+<pre class="code"><code>let name = &quot;친구&quot;
+print(&quot;안녕하세요, {name}!&quot;)
+# → 안녕하세요, 친구!</code></pre>
 <h3>함수</h3>
 <pre class="code"><code>fn greet(name: str) -&gt; str:
-    &quot;Hello {name}, goodbye for now!&quot;
+    &quot;{name}님, 안녕하세요! 나중에 봐요!&quot;
 
 fn square(x: int) -&gt; int:
     x * x
@@ -89,7 +90,7 @@ print(area(Shape.Empty))</code></pre>
 <h3>Result와 <code>?</code></h3>
 <pre class="code"><code>fn safe_divide(a: int, b: int) -&gt; Result[int, str]:
     if b == 0:
-        Err(&quot;cannot divide by 0&quot;)
+        Err(&quot;0으로 나눌 수 없습니다&quot;)
     else:
         Ok(a / b)
 
@@ -110,7 +111,7 @@ type Student:
 
 impl Show2 for Student:
     fn show(self) -&gt; str:
-        &quot;{self.name} scored {self.score}&quot;
+        &quot;{self.name}은(는) {self.score}점&quot;
 
 let s: Student = {name: &quot;An&quot;, score: 9}
 print(s.show())</code></pre>
@@ -123,16 +124,16 @@ print(2h + 30m)   # 2h30m</code></pre>
 <pre class="code"><code>use std.io
 
 fn main():
-    io.eprint(&quot;What is your name? &quot;)
+    io.eprint(&quot;이름이 무엇인가요? &quot;)
     let name = match io.read_line():
         Ok(s): s
-        Err(e): &quot;friend&quot;
-    print(&quot;Hello, {name}!&quot;)
-# On the web: type data into the Input box, then Run.</code></pre>
+        Err(e): &quot;친구&quot;
+    print(&quot;안녕하세요, {name}!&quot;)
+# 웹 버전: 입력 상자에 데이터를 넣고 실행을 누르세요.</code></pre>
 <h3>검사와 오류 코드</h3>
-<pre class="code"><code>vis check x.vis      # prints VSxxxx error codes
-vis explain VS0412   # explains an error code
-vis run x.vis        # runs on the VM</code></pre>
+<pre class="code"><code>vis check x.vis      # VSxxxx 오류 코드 출력
+vis explain VS0412   # 오류 코드 설명
+vis run x.vis        # VM에서 실행</code></pre>
 </section>
 <section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">표준 라이브러리 — 모듈 27개, 함수 419개</h2>
 <p>아래 시그니처는 <code>ST-793</code>/<code>VD-827</code> 시점에 <code>main</code>의 <code>agent/API-STD.txt</code>에서 생성되었습니다(페이지는 <code>ST-826</code>에 동기화됨. <code>v0.4.0</code> 릴리스에서는 318개 함수로 동결되었습니다). 모듈을 클릭해 펼치고, 필터에 입력해 일치하는 함수만 표시하세요. 전체 사양과 예제는 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md">SPEC</a>과 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md">치트 시트(cheat sheet)</a>에 있습니다.</p>

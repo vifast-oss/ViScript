@@ -23,7 +23,7 @@
 
 우선순위가 높은 순으로 동등한 세 가지 방법:
 
-1. 명령줄의 `--lang en|vi|ja`
+1. 명령줄의 `--lang vi|en|ja|zh|ko`
 2. `VIS_LANG` 환경 변수
 3. `vis.toml`의 `[diagnostics] lang = "en"`
 

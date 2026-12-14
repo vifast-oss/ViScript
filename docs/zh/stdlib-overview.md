@@ -28,7 +28,7 @@ print("  hello  ".trim().upper())
 
 ```vis
 let name: str? = Some("An")
-print(name.unwrap_or("friend"))
+print(name.unwrap_or("朋友"))
 ```
 
 ## 读取输入
@@ -36,11 +36,11 @@ print(name.unwrap_or("friend"))
 ```vis
 use std.io
 
-io.eprint("Your name? ")
+io.eprint("你的名字？ ")
 let name = match io.read_line():
     Ok(s): s.trim()
-    Err(e): "friend"
-print("Hello, {name}!")
+    Err(e): "朋友"
+print("你好，{name}！")
 ```
 
 在 Web 上，改为在 playground 的输入框中输入；每一行

@@ -97,8 +97,8 @@ vis new ung-dung
 cd ung-dung
 vis run main.vis      # 프로그램 실행
 vis check main.vis    # 실행하지 않고 구문과 타입 검사
-vis test              # 테스트 실행
-vis fmt --write .     # 소스 포맷 표준화
+vis test              # 테스트 스위트 실행
+vis fmt --write .     # 소스 서식 정규화
 ```
 
 ---
@@ -126,7 +126,7 @@ vis hello.vis -- Minh            # 자동 라우팅: `vis run hello.vis -- Minh`
 
 ```sh
 vis run -e 'print("Xin chào, ViScript!")'
-vis run --interp -e 'print(1 + 2)'   # HIR 인터프리터 엔진(참조/디버그용)
+vis run --interp -e 'print(1 + 2)'   # HIR 인터프리터 엔진(참조/디버그)
 ```
 
 스크립트 첫 줄의 `#!...`는 `#` 주석처럼 무시되므로 shebang을 쓸 수 있습니다:
@@ -164,14 +164,13 @@ fn main(data: cap[Dir] @ p"./data") -> Result[(), Error]:
     Ok(())
 ```
 
-`./data/ghi-chu.txt`가 있을 때 실행하거나, `--grant`로 `du_lieu` 권한의 루트를 확장하세요(여기서는 코드의 `./data/...` 경로가 cap 안에 있도록 `.`):
+`./data/notes.txt`가 있을 때 실행하거나, `--grant`로 `data` 권한의 루트를 확장하세요(여기서는 코드의 `./data/...` 경로가 cap 안에 있도록 `.`):
 
 ```sh
-vis run doc.vis
-vis run doc.vis --grant du_lieu=.
+vis run read.vis --grant data=.
 ```
 
-- 실행 전에 프로그램이 요구하는 권한을 확인하려면: `vis run --dry doc.vis`.
+- 실행 전에 프로그램이 요구하는 권한을 확인하려면: `vis run --dry read.vis`.
 - 빠른 실험 스크립트를 쓸 때 권한 검사를 일시적으로 끄려면 `--no-strict-caps`를 추가하세요(또는 경고만 출력하려면 `--audit-caps`).
 - Linux에서는 `--sandbox`를 추가해 Linux 커널 Landlock 기반 파일 시스템 격리 계층을 켤 수 있습니다.
 
@@ -194,14 +193,14 @@ vis explain --list
 ### 패키지 관리 (`vis pkg`) 및 버전 (`visup`)
 
 ```sh
-vis pkg add <ten>@<phien-ban>   # thêm gói vào dự án
-vis pkg lock                    # giải phụ thuộc MVS từ vis.toml và ghi vis.lock v3
-vis pkg install                 # cài lại đúng phiên bản từ vis.lock (ngoại tuyến)
-vis pkg tree                    # xem cây phụ thuộc
-vis pkg verify                  # kiểm tra toàn vẹn vis.lock ↔ store ↔ .vis/pkg
+vis pkg add <name>@<version>   # 프로젝트에 패키지 추가
+vis pkg lock                    # vis.toml에서 MVS 의존성을 해석하고 vis.lock v3 작성
+vis pkg install                 # vis.lock의 고정 버전을 그대로 재설치(오프라인)
+vis pkg tree                    # 의존성 트리 표시
+vis pkg verify                  # 무결성 검증: vis.lock ↔ store ↔ .vis/pkg
 
-visup show                      # xem phiên bản vis đang dùng
-visup toolchain list            # liệt kê các phiên bản đã cài
+visup show                      # 사용 중인 vis 버전 표시
+visup toolchain list            # 설치된 버전 목록
 ```
 
 ### 자주 쓰는 명령 요약
@@ -235,8 +234,8 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 ### 변수(`let`, `var`), 함수와 조건
 
 ```python title="ViScript"
-let name = "Minh"     # let: immutable (cannot reassign)
-var age = 17          # var: mutable
+let name = "Minh"     # let: 불변(재할당 불가)
+var age = 17          # var: 변경 가능
 age += 1
 
 fn grade(score: float) -> str:
@@ -272,7 +271,7 @@ print(seen.len(), seen.has(2))
 let scores = {"An": 8.5, "Binh": 7.0}
 print(scores["An"], scores.keys())
 
-# stream[T]: lazy pull processing (no intermediate list)
+# stream[T]: 지연 풀 처리(중간 목록 없음)
 let result = xs.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
 print(result)
 ```
@@ -342,7 +341,7 @@ fn main():
     let o = xs.get(1)            # Some(20)
     if let Some(v) = o:
         print("{v} 있음")
-    print(xs[9]? ?? -1)          # safe index returns T?, default -1
+    print(xs[9]? ?? -1)          # 안전 인덱스는 T?를 반환, 기본값 -1
 
     print(divide(10, 2))
     print(divide(10, 0))
@@ -373,8 +372,8 @@ type Loan:
     name: str
     amount: int
 
-print(1kb + 1kib)     # size: mixing units (e.g. 1kb + 1h) is a compile error
-print(2h + 30m)       # duration
+print(1kb + 1kib)     # 크기: 단위 혼합(예: 1kb + 1h)은 컴파일 오류
+print(2h + 30m)       # 기간
 
 let k = Loan(name: "책", amount: 80000)
 let text = json.encode(k) else err:
@@ -398,7 +397,7 @@ async fn put(ch: Chan[int], v: int) -> ():
     let _ = ch.send(v)
 
 fn main():
-    let ch = chan[int](0)       # rendezvous channel (unbuffered)
+    let ch = chan[int](0)       # 랑데부 채널(버퍼 없음)
     let w = spawn put(ch, 42)
     let got = ch.recv() ?? 0
     let _ = await w
@@ -422,13 +421,13 @@ test fn add_negative():
     assert add(-1, -2) == -3
 ```
 
-`vis test cong.vis` 실행:
+`vis test add.vis` 실행:
 
 ```text
 TAP version 13
 1..2
-ok 1 - cong_so_duong
-ok 2 - cong_so_am
+ok 1 - add_positive
+ok 2 - add_negative
 ```
 
 ### 초보자용 빠른 주의사항
@@ -473,7 +472,7 @@ ok 2 - cong_so_am
 ## 6. 더 배우기와 문서
 
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) — ViScript ↔ Python ↔ Rust ↔ TS/JS 상세 참조표.
-- [`vi-du/`](vi-du/) — 실행 가능한 예제들: `xin-hello.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`vi-du/README.md`](vi-du/README.md).
+- [`vi-du/`](vi-du/) — 실행 가능한 예제들: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`vi-du/README.md`](vi-du/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) — `visup` 설치, 버전 전환, 서명 검증, 오프라인 사용 전체 안내.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12개 마이크로 벤치마크에서 ViScript(interp/VM)와 Python 3, Rust 비교 측정 결과와 재현 방법.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 공개 안정성 계약 `v0.5.0`(2026-12-13 릴리스; SemVer `0.x`).
@@ -489,7 +488,7 @@ ok 2 - cong_so_am
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run vi-du/xin-hello.vis
+./vis run vi-du/xin-chao.vis
 ```
 
 Windows에서는 이 항목의 `sh` 명령을 **Git Bash** 또는 **WSL**에서 실행하세요(PowerShell은 `./` sh 스크립트를 직접 이해하지 못합니다).

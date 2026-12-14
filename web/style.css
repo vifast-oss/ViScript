@@ -75,6 +75,12 @@ a:hover { color: var(--accent); }
 .mainnav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; padding: 0.2rem 0.1rem; }
 .mainnav a:hover { color: var(--accent); }
 .mainnav a[aria-current="page"] { color: var(--accent-ink); border-bottom: 2px solid var(--accent); }
+/* Nút GitHub là <a> trong .mainnav nên phải khai báo đủ đặc hiệu để không bị
+   `.mainnav a` đè padding (lỗi cũ: còn 3.2px 1.6px). */
+.mainnav a.ghost-btn {
+  padding: 0.45rem 1rem; min-height: 2.5rem; line-height: 1.2;
+  font-size: 0.95rem;
+}
 
 main { max-width: 76rem; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
 
@@ -627,7 +633,7 @@ main:focus { outline: none; }
 .nav-toggle { display: none; }
 .nav-links { display: contents; }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   .mainnav.nav-enhanced {
     position: relative; flex-wrap: nowrap; overflow: visible;
     gap: 0.5rem; padding: 0.55rem 1rem;
@@ -650,6 +656,26 @@ main:focus { outline: none; }
   .mainnav.nav-enhanced .nav-links a[aria-current="page"] {
     color: var(--accent-ink); border-bottom-color: var(--line);
   }
+  /* Switcher nằm trong menu mobile/tablet để không làm tràn thanh header. */
+  .mainnav.nav-enhanced .nav-links .lang-switch {
+    display: flex; flex-wrap: wrap; gap: 0.35rem;
+    margin: 0.55rem 0 0; padding: 0.65rem 0 0.15rem;
+    border-top: 1px solid var(--line);
+  }
+  .mainnav.nav-enhanced .nav-links .lang-switch a {
+    min-width: 44px; min-height: 40px; padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    border-radius: 999px; font-size: 0.9rem; justify-content: center;
+  }
+  .mainnav.nav-enhanced .nav-links .lang-switch a[aria-current="true"] {
+    background: var(--accent-soft); border-color: var(--accent-soft);
+  }
+  .mainnav.nav-enhanced.has-lang-picker .nav-links .lang-switch { display: none; }
+  .mainnav.nav-enhanced .nav-links .lang-picker {
+    display: flex; width: 100%; margin: 0.55rem 0 0;
+    padding: 0.65rem 0 0.15rem; border-top: 1px solid var(--line);
+  }
+  .mainnav.nav-enhanced .nav-links .lang-picker select { width: 100%; max-width: none; }
   .mainnav.nav-enhanced .ghost-btn {
     margin-left: 0; width: 44px; height: 44px; padding: 0; border-radius: 10px;
     font-size: 0; gap: 0; justify-content: center; flex: none;
@@ -697,6 +723,25 @@ html[lang="ja"] { --font-ui: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu G
   padding: 0 0.45rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
 }
 .lang-switch a[aria-current="true"] { background: var(--accent-soft); color: var(--accent-ink); border-bottom: none; }
+/* Select ngôn ngữ: gọn hơn 5 link, một cơ chế trên desktop/mobile. */
+.mainnav.has-lang-picker .lang-switch { display: none; }
+.lang-picker { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; }
+.lang-picker .lang-globe { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.lang-picker select {
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 0.9rem; font-weight: 600;
+  padding: 0.42rem 2rem 0.42rem 0.65rem; min-height: 2.5rem;
+  cursor: pointer; max-width: 12rem;
+}
+.lang-picker select:hover { border-color: var(--accent); }
+.lang-picker select:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.lang-picker .lang-chev {
+  position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%);
+  display: inline-flex; pointer-events: none; color: var(--muted);
+}
+.lang-picker .lang-chev svg { width: 12px; height: 12px; }
 .dl-card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 0.9rem 1rem 0.7rem; margin: 0 0 1.2rem; box-shadow: 0 14px 34px -26px rgba(59, 42, 34, 0.45);
@@ -708,15 +753,23 @@ html[lang="ja"] { --font-ui: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu G
 }
 .dl-tabs [role="tab"][aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .dl-card [role="tabpanel"] { margin: 0; }
-.dl-cmd-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.35rem 0; }
+.dl-cmd-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: nowrap; margin: 0.35rem 0; }
 .dl-cmd-row code {
   font-family: var(--font-mono); font-size: 0.82rem; background: var(--editor-bg); color: var(--editor-ink);
   border-radius: 8px; padding: 0.45rem 0.6rem; overflow-x: auto; white-space: nowrap; max-width: 100%;
+  flex: 1 1 auto; min-width: 0;
 }
 .btn-copy-cmd {
-  min-height: 44px; padding: 0.4rem 0.75rem; border-radius: 8px; border: 1px solid var(--line);
-  background: var(--surface-2); color: var(--ink); font-weight: 700; cursor: pointer; flex: none;
+  width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--ink-soft); cursor: pointer; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
 }
+.btn-copy-cmd:hover { border-color: var(--accent); color: var(--accent); }
+.btn-copy-cmd svg { width: 18px; height: 18px; }
+.btn-copy-cmd .icon-check { display: none; }
+.btn-copy-cmd.copied { border-color: var(--ok); color: var(--ok); }
+.btn-copy-cmd.copied .icon-copy { display: none; }
+.btn-copy-cmd.copied .icon-check { display: block; }
 .dl-note { color: var(--muted); font-size: 0.82rem; margin: 0.45rem 0 0.2rem; }
 .dl-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin: 0.2rem 0; padding-left: 1.1rem; }
 .dl-live { min-height: 1.1em; margin: 0.3rem 0 0; color: var(--ok); font-size: 0.82rem; font-weight: 700; }

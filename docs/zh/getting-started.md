@@ -28,7 +28,7 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 
 ```vis
 let name = "ViScript"
-print("Hello, {name}!")
+print("你好，{name}！")
 ```
 
 运行它：
@@ -37,15 +37,15 @@ print("Hello, {name}!")
 vis run hello.vis
 ```
 
-输出：`Hello, ViScript!`
+输出：`你好，ViScript！`
 
 ## 日常命令
 
 ```sh
-vis check hello.vis   # type-check without running
-vis fmt hello.vis     # format in place
-vis test              # run tests in the current project
-vis new myapp         # scaffold a new project
+vis check hello.vis   # 类型检查（不运行）
+vis fmt hello.vis     # 就地格式化
+vis test              # 运行当前项目的测试
+vis new myapp         # 生成新项目脚手架
 ```
 
 交互式 REPL（v2）支持多行代码块，并会打印表达式
@@ -70,12 +70,12 @@ vis repl
 
 ## 诊断语言
 
-诊断默认使用越南语。用 `--lang en` 切换（也可用
-`VIS_LANG=en`，或在 `vis.toml` 中写 `[diagnostics] lang = "en"`）：
+诊断默认使用越南语。用 `--lang zh` 切换（也可用
+`VIS_LANG=zh`，或在 `vis.toml` 中写 `[diagnostics] lang = "zh"`）：
 
 ```sh
-vis run --lang en hello.vis
-vis explain VS0412   # explain an error code
+vis run --lang zh hello.vis
+vis explain VS0412   # 解释错误代码
 ```
 
 ## `v0.5.0` 的已知限制

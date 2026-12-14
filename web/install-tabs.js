@@ -62,7 +62,11 @@ if (box) {
       if (label) {
         const old = label.textContent;
         label.textContent = ok ? "✓ " + t("copied") : t("copyFailedShort");
-        setTimeout(() => { label.textContent = old; }, 1500);
+        if (ok) btn.classList.add("copied");
+        setTimeout(() => {
+          label.textContent = old;
+          btn.classList.remove("copied");
+        }, 1500);
       }
       if (live) live.textContent = ok ? "✓ " + t("copied") : "";
     });

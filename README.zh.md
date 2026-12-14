@@ -1,7 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ViScript
+<p align="center">
+  <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
+</p>
 
 [Tiếng Việt](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **简体中文** · [한국어](README.ko.md)
+
+# ViScript
 
 **现代、安全且开箱即用的编程语言——语法简洁如 Python，静态类型检查如 Rust，并支持以越南语命名与给出诊断信息。**
 
@@ -89,10 +93,10 @@ vis repl
 ```sh
 vis new ung-dung
 cd ung-dung
-vis run main.vis      # chạy chương trình
-vis check main.vis    # kiểm tra cú pháp và kiểu mà không chạy
-vis test              # chạy bộ kiểm thử
-vis fmt --write .     # chuẩn hoá định dạng mã nguồn
+vis run main.vis      # 运行程序
+vis check main.vis    # 不运行，只检查语法和类型
+vis test              # 运行测试套件
+vis fmt --write .     # 统一源代码格式
 ```
 
 ### 日常用法补充
@@ -107,14 +111,14 @@ fn main(args: list[str]):
 
 ```sh
 vis run hello.vis -- Minh
-vis hello.vis -- Minh            # tự định tuyến: tương đương `vis run hello.vis -- Minh`
+vis hello.vis -- Minh            # 自动路由：等同于 `vis run hello.vis -- Minh`
 ```
 
 快速运行一段代码：`vis run -e '<代码>'` 就地运行源码，无需建文件、也不用字节码缓存：
 
 ```sh
 vis run -e 'print("Xin chào, ViScript!")'
-vis run --interp -e 'print(1 + 2)'   # engine thông dịch HIR (tham chiếu/debug)
+vis run --interp -e 'print(1 + 2)'   # HIR 解释器引擎（参考/调试）
 ```
 
 脚本文件第一行的 `#!...` 会被当作 `#` 注释跳过，因此可用 shebang 直接执行：
@@ -134,7 +138,7 @@ chmod +x hello.vis
 
 ```sh
 vis run hello.vis
-vis run --interp hello.vis   # engine tham chiếu (chậm hơn)
+vis run --interp hello.vis   # 参考引擎（较慢）
 ```
 
 用 `cap[...]` 权限安全读写文件。自 `v0.1.0` 起，ViScript **默认开启权限保护（`--strict-caps`）**：程序未经在 `main` 上声明 `cap[...]` 权限不得自行读写文件或调用网络：
@@ -148,14 +152,13 @@ fn main(data: cap[Dir] @ p"./data") -> Result[(), Error]:
     Ok(())
 ```
 
-当已有 `./data/ghi-chu.txt` 时即可运行；也可通过 `--grant` 扩大 `du_lieu` 的权限根（此处为 `.`，使代码中的 `./data/...` 路径仍在 cap 内）：
+当已有 `./data/notes.txt` 时即可运行；也可通过 `--grant` 扩大 `data` 的权限根（此处为 `.`，使代码中的 `./data/...` 路径仍在 cap 内）：
 
 ```sh
-vis run doc.vis
-vis run doc.vis --grant du_lieu=.
+vis run read.vis --grant data=.
 ```
 
-运行前检查程序需要哪些权限：`vis run --dry doc.vis`。快速试写脚本时可用 `--no-strict-caps` 暂时关闭检查（或用 `--audit-caps` 仅打印警告）。在 Linux 上加 `--sandbox` 可开启基于 Landlock 的文件系统隔离。
+运行前检查程序需要哪些权限：`vis run --dry read.vis`。快速试写脚本时可用 `--no-strict-caps` 暂时关闭检查（或用 `--audit-caps` 仅打印警告）。在 Linux 上加 `--sandbox` 可开启基于 Landlock 的文件系统隔离。
 
 即时理解与修复错误：所有编译或运行时错误都带有明确的代码 `VSxxxx`，例如：
 
@@ -174,14 +177,14 @@ vis explain --list
 包管理（`vis pkg`）与版本管理（`visup`）：
 
 ```sh
-vis pkg add <ten>@<phien-ban>   # thêm gói vào dự án
-vis pkg lock                    # giải phụ thuộc MVS từ vis.toml và ghi vis.lock v3
-vis pkg install                 # cài lại đúng phiên bản từ vis.lock (ngoại tuyến)
-vis pkg tree                    # xem cây phụ thuộc
-vis pkg verify                  # kiểm tra toàn vẹn vis.lock ↔ store ↔ .vis/pkg
+vis pkg add <name>@<version>   # 向项目添加包
+vis pkg lock                    # 从 vis.toml 解析 MVS 依赖并写入 vis.lock v3
+vis pkg install                 # 按 vis.lock 精确重装已锁定版本（离线）
+vis pkg tree                    # 显示依赖树
+vis pkg verify                  # 校验完整性：vis.lock ↔ store ↔ .vis/pkg
 
-visup show                      # xem phiên bản vis đang dùng
-visup toolchain list            # liệt kê các phiên bản đã cài
+visup show                      # 显示正在使用的 vis 版本
+visup toolchain list            # 列出已安装版本
 ```
 
 ---
@@ -193,8 +196,8 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 ### 变量（`let`、`var`）、函数与条件
 
 ```python title="ViScript"
-let name = "Minh"     # let: immutable (cannot reassign)
-var age = 17          # var: mutable
+let name = "Minh"     # let：不可变（不能重新赋值）
+var age = 17          # var：可变
 age += 1
 
 fn grade(score: float) -> str:
@@ -230,7 +233,7 @@ print(seen.len(), seen.has(2))
 let scores = {"An": 8.5, "Binh": 7.0}
 print(scores["An"], scores.keys())
 
-# stream[T]: lazy pull processing (no intermediate list)
+# stream[T]：惰性拉取处理（无中间列表）
 let result = xs.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
 print(result)
 ```
@@ -300,7 +303,7 @@ fn main():
     let o = xs.get(1)            # Some(20)
     if let Some(v) = o:
         print("有 {v}")
-    print(xs[9]? ?? -1)          # safe index returns T?, default -1
+    print(xs[9]? ?? -1)          # 安全索引返回 T?，默认 -1
 
     print(divide(10, 2))
     print(divide(10, 0))
@@ -331,8 +334,8 @@ type Loan:
     name: str
     amount: int
 
-print(1kb + 1kib)     # size: mixing units (e.g. 1kb + 1h) is a compile error
-print(2h + 30m)       # duration
+print(1kb + 1kib)     # 大小：混合单位（如 1kb + 1h）是编译错误
+print(2h + 30m)       # 时长
 
 let k = Loan(name: "书", amount: 80000)
 let text = json.encode(k) else err:
@@ -356,7 +359,7 @@ async fn put(ch: Chan[int], v: int) -> ():
     let _ = ch.send(v)
 
 fn main():
-    let ch = chan[int](0)       # rendezvous channel (unbuffered)
+    let ch = chan[int](0)       # 会合通道（无缓冲）
     let w = spawn put(ch, 42)
     let got = ch.recv() ?? 0
     let _ = await w
@@ -380,13 +383,13 @@ test fn add_negative():
     assert add(-1, -2) == -3
 ```
 
-运行 `vis test cong.vis`：
+运行 `vis test add.vis`：
 
 ```text
 TAP version 13
 1..2
-ok 1 - cong_so_duong
-ok 2 - cong_so_am
+ok 1 - add_positive
+ok 2 - add_negative
 ```
 
 ---
@@ -415,7 +418,7 @@ ok 2 - cong_so_am
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run vi-du/xin-hello.vis
+./vis run vi-du/xin-chao.vis
 ```
 
 在 Windows 上，本节的 `sh` 命令请在 **Git Bash** 或 **WSL** 中运行（PowerShell 无法直接执行 `./` 形式的 sh 脚本）。

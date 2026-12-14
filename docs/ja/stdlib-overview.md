@@ -24,7 +24,7 @@ print("  hello  ".trim().upper())
 
 ```vis
 let name: str? = Some("An")
-print(name.unwrap_or("friend"))
+print(name.unwrap_or("友達"))
 ```
 
 ## 入力の読み取り

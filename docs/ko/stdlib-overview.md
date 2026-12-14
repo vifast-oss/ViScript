@@ -28,7 +28,7 @@ print("  hello  ".trim().upper())
 
 ```vis
 let name: str? = Some("An")
-print(name.unwrap_or("friend"))
+print(name.unwrap_or("친구"))
 ```
 
 ## 입력 읽기
@@ -36,11 +36,11 @@ print(name.unwrap_or("friend"))
 ```vis
 use std.io
 
-io.eprint("Your name? ")
+io.eprint("이름이 무엇인가요? ")
 let name = match io.read_line():
     Ok(s): s.trim()
-    Err(e): "friend"
-print("Hello, {name}!")
+    Err(e): "친구"
+print("안녕하세요, {name}!")
 ```
 
 웹에서는 대신 플레이그라운드의 입력 상자에 입력을 입력하세요; 각

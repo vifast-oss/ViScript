@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Syntax tour
 
-[Tài liệu](../README.md) · **English** · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · [한국어](../ko/tour.md)
+[Vietnamese docs](../README.md) · **English** · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · [한국어](../ko/tour.md)
 
 A whistle-stop tour of `v0.5.0`. Every snippet below type-checks with
 `vis check`.
@@ -87,7 +87,7 @@ fn first[T: Describe](items: list[T]) -> str:
 
 ## Pipe, membership, slicing
 
-The multi-argument pipe feeds a value into any argument position with `_`::
+The multi-argument pipe feeds a value into any argument position with `_`:
 
 ```vis
 let xs = [1, 2, 3, 4]

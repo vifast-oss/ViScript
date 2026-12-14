@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # 문법 투어
 
-[Tài liệu](../README.md) · [English](../en/tour.md) · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · **한국어**
+[베트남어 문서](../README.md) · [English](../en/tour.md) · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · **한국어**
 
 `v0.5.0`에 대한 간략 투어입니다. 아래 모든 스니펫은
 `vis check`로 타입 검사를 통과합니다.
@@ -25,13 +25,13 @@ print(square(7))
 ```vis
 fn divide(a: int, b: int) -> Result[int, str]:
     if b == 0:
-        Err("cannot divide by 0")
+        Err("0으로 나눌 수 없습니다")
     else:
         Ok(a / b)
 
 match divide(10, 2):
     Ok(v): print(v)
-    Err(e): print("error: {e}")
+    Err(e): print("오류: {e}")
 ```
 
 ## 타입에서의 단위
@@ -77,7 +77,7 @@ type Student:
 
 impl Describe for Student:
     fn describe(self) -> str:
-        "{self.name} scored {self.score}"
+        "{self.name}의 점수는 {self.score}점"
 
 let s: Student = {name: "An", score: 9}
 print(s.describe())

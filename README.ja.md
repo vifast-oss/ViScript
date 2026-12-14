@@ -95,10 +95,10 @@ vis repl
 ```sh
 vis new ung-dung
 cd ung-dung
-vis run main.vis      # chạy chương trình
-vis check main.vis    # kiểm tra cú pháp và kiểu mà không chạy
-vis test              # chạy bộ kiểm thử
-vis fmt --write .     # chuẩn hoá định dạng mã nguồn
+vis run main.vis      # プログラムを実行
+vis check main.vis    # 実行せずに構文と型を検査
+vis test              # テストスイートを実行
+vis fmt --write .     # ソースの書式を整える
 ```
 
 ---
@@ -117,7 +117,7 @@ fn main(args: list[str]):
 
 ```sh
 vis run chao.vis -- Minh
-vis chao.vis -- Minh            # tự định tuyến: tương đương `vis run chao.vis -- Minh`
+vis chao.vis -- Minh            # 自動ルーティング: `vis run chao.vis -- Minh` と同じ
 ```
 
 ### コード断片を素早く実行する
@@ -126,7 +126,7 @@ vis chao.vis -- Minh            # tự định tuyến: tương đương `vis ru
 
 ```sh
 vis run -e 'print("Xin chào, ViScript!")'
-vis run --interp -e 'print(1 + 2)'   # engine thông dịch HIR (tham chiếu/debug)
+vis run --interp -e 'print(1 + 2)'   # HIR インタプリタエンジン（参照/デバッグ）
 ```
 
 スクリプトファイル内の1行目`#!...`は`#`コメントと同様に無視されるため、shebangを使うことができます：
@@ -148,7 +148,7 @@ chmod +x chao.vis
 
 ```sh
 vis run chao.vis
-vis run --interp chao.vis   # engine tham chiếu (chậm hơn)
+vis run --interp chao.vis   # 参照エンジン（低速）
 ```
 
 ### `cap[...]`権限による安全なファイルの読み書き
@@ -194,14 +194,14 @@ vis explain --list
 ### パッケージ管理（`vis pkg`）とバージョン管理（`visup`）
 
 ```sh
-vis pkg add <ten>@<phien-ban>   # thêm gói vào dự án
-vis pkg lock                    # giải phụ thuộc MVS từ vis.toml và ghi vis.lock v3
-vis pkg install                 # cài lại đúng phiên bản từ vis.lock (ngoại tuyến)
-vis pkg tree                    # xem cây phụ thuộc
-vis pkg verify                  # kiểm tra toàn vẹn vis.lock ↔ store ↔ .vis/pkg
+vis pkg add <name>@<version>   # プロジェクトにパッケージを追加
+vis pkg lock                    # vis.toml から MVS 依存を解決し vis.lock v3 を書き出す
+vis pkg install                 # vis.lock の固定バージョンを再インストール（オフライン）
+vis pkg tree                    # 依存ツリーを表示
+vis pkg verify                  # 整合性を検証: vis.lock ↔ store ↔ .vis/pkg
 
-visup show                      # xem phiên bản vis đang dùng
-visup toolchain list            # liệt kê các phiên bản đã cài
+visup show                      # 使用中の vis バージョンを表示
+visup toolchain list            # インストール済みバージョンを一覧
 ```
 
 ### よく使うコマンドのまとめ
@@ -235,8 +235,8 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 ### 変数（`let`、`var`）、関数、条件分岐
 
 ```python title="ViScript"
-let ten = "Minh"      # let: bất biến (không gán lại được)
-var tuoi = 17         # var: có thể thay đổi
+let ten = "Minh"      # let: 不変（再代入不可）
+var tuoi = 17         # var: 可変
 tuoi += 1
 
 fn xep_loai(diem: float) -> str:
@@ -272,7 +272,7 @@ print(tap.len(), tap.has(2))
 let diem = {"An": 8.5, "Bình": 7.0}
 print(diem["An"], diem.keys())
 
-# stream[T] xử lý kéo lười (không tạo danh sách trung gian)
+# stream[T]: 遅延プル処理（中間リストなし）
 let kq = ds.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
 print(kq)
 ```
@@ -342,7 +342,7 @@ fn main():
     let o = ds.get(1)            # Some(20)
     if let Some(v) = o:
         print("có {v}")
-    print(ds[9]? ?? -1)          # chỉ số an toàn trả T?, mặc định -1
+    print(ds[9]? ?? -1)          # 安全な添字は T? を返し、既定値 -1
 
     print(chia(10, 2))
     print(chia(10, 0))
@@ -373,8 +373,8 @@ type Khoan:
     ten: str
     so_tien: int
 
-print(1kb + 1kib)     # dung lượng: cộng sai đơn vị (vd 1kb + 1h) là lỗi biên dịch
-print(2h + 30m)       # thời lượng
+print(1kb + 1kib)     # サイズ: 異なる単位の加算（例 1kb + 1h）はコンパイルエラー
+print(2h + 30m)       # 時間
 
 let k = Khoan(ten: "Sách", so_tien: 80000)
 let chuoi = json.encode(k) else err:
@@ -398,7 +398,7 @@ async fn gui(c: Chan[int], v: int) -> ():
     let _ = c.send(v)
 
 fn main():
-    let c = chan[int](0)        # kênh rendezvous (không đệm)
+    let c = chan[int](0)        # ランデブー型チャネル（バッファなし）
     let w = spawn gui(c, 42)
     let nhan = c.recv() ?? 0
     let _ = await w

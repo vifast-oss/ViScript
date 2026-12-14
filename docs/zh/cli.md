@@ -23,7 +23,7 @@
 
 三种等价方式，优先级从高到低：
 
-1. 命令行上的 `--lang en|vi|ja`
+1. 命令行上的 `--lang vi|en|ja|zh|ko`
 2. `VIS_LANG` 环境变量
 3. `vis.toml` 中的 `[diagnostics] lang = "en"`
 

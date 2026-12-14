@@ -28,7 +28,7 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 
 ```vis
 let name = "ViScript"
-print("Hello, {name}!")
+print("안녕하세요, {name}!")
 ```
 
 실행하세요:
@@ -37,15 +37,15 @@ print("Hello, {name}!")
 vis run hello.vis
 ```
 
-출력: `Hello, ViScript!`
+출력: `안녕하세요, ViScript!`
 
 ## 일상적인 명령
 
 ```sh
-vis check hello.vis   # type-check without running
-vis fmt hello.vis     # format in place
-vis test              # run tests in the current project
-vis new myapp         # scaffold a new project
+vis check hello.vis   # 실행하지 않고 타입 검사
+vis fmt hello.vis     # 제자리 포맷
+vis test              # 현재 프로젝트 테스트 실행
+vis new myapp         # 새 프로젝트 스캐폴드
 ```
 
 대화형 REPL(v2)은 여러 줄 블록을 받아들이고 식의 결과를 출력합니다:
@@ -69,12 +69,12 @@ vis repl
 
 ## 진단 언어
 
-진단 메시지는 기본적으로 베트남어로 표시됩니다. `--lang en`으로 전환하세요(`VIS_LANG=en`도 가능하고,
-`vis.toml`에 `[diagnostics] lang = "en"`을 적는 방법도 있습니다):
+진단 메시지는 기본적으로 베트남어로 표시됩니다. `--lang ko`으로 전환하세요(`VIS_LANG=ko`도 가능하고,
+`vis.toml`에 `[diagnostics] lang = "ko"`을 적는 방법도 있습니다):
 
 ```sh
-vis run --lang en hello.vis
-vis explain VS0412   # explain an error code
+vis run --lang ko hello.vis
+vis explain VS0412   # 오류 코드 설명
 ```
 
 ## v0.5.0의 알려진 제한

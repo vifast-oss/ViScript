@@ -27,7 +27,7 @@ Rustは不要です。同じワンライナーの再実行で両方を更新で�
 
 ```vis
 let name = "ViScript"
-print("Hello, {name}!")
+print("こんにちは、{name}！")
 ```
 
 実行します:
@@ -36,7 +36,7 @@ print("Hello, {name}!")
 vis run hello.vis
 ```
 
-出力: `Hello, ViScript!`
+出力: `こんにちは、ViScript！`
 
 ## 日常的なコマンド
 

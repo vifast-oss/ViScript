@@ -23,7 +23,7 @@
 
 Three equivalent ways, highest priority first:
 
-1. `--lang en|vi|ja` on the command line
+1. `--lang vi|en|ja|zh|ko` on the command line
 2. `VIS_LANG` environment variable
 3. `[diagnostics] lang = "en"` in `vis.toml`
 

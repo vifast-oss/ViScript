@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # 语法导览
 
-[Tài liệu](../README.md) · [English](../en/tour.md) · [日本語](../ja/tour.md) · **简体中文** · [한국어](../ko/tour.md)
+[越南语文档](../README.md) · [English](../en/tour.md) · [日本語](../ja/tour.md) · **简体中文** · [한국어](../ko/tour.md)
 
 `v0.5.0` 快速导览。以下每个片段都可通过
 `vis check` 类型检查。
@@ -25,13 +25,13 @@ print(square(7))
 ```vis
 fn divide(a: int, b: int) -> Result[int, str]:
     if b == 0:
-        Err("cannot divide by 0")
+        Err("不能除以 0")
     else:
         Ok(a / b)
 
 match divide(10, 2):
     Ok(v): print(v)
-    Err(e): print("error: {e}")
+    Err(e): print("错误：{e}")
 ```
 
 ## 类型中的单位
@@ -77,7 +77,7 @@ type Student:
 
 impl Describe for Student:
     fn describe(self) -> str:
-        "{self.name} scored {self.score}"
+        "{self.name} 得了 {self.score} 分"
 
 let s: Student = {name: "An", score: 9}
 print(s.describe())

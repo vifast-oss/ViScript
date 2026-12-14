@@ -344,6 +344,10 @@ for lang in ("ja", "zh", "ko"):
         for m in re.finditer(r'(?:title|aria-label|placeholder|data-title)="([^"]*)"', text):
             if m.group(1) in EN_ATTRS:
                 errors.append(f"{html.relative_to(root)}: thuộc tính chưa dịch {m.group(1)!r}")
+        # Ghi chú của người dịch không được lọt vào UI.
+        for note in ("保留原样", "专有名词", "不译", "保留原文"):
+            if note in text:
+                errors.append(f"{html.relative_to(root)}: lọt ghi chú dịch giả {note!r}")
         # <title> và meta description phải đúng chữ hệ ngôn ngữ đích.
         for m in re.finditer(r"<title>(.*?)</title>", text, re.S):
             if not HAN_KANA.search(m.group(1)):
