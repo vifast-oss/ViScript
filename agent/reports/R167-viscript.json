@@ -263,8 +263,7 @@
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "3 h"
+   "note": "`grep` exit 1 hết là lỗi; 2 tiến trình nối"
   },
   {
    "id": "ST-35",
@@ -291,7 +290,7 @@
    "gates": [
     "fast"
    ],
-   "note": "`( [1,2] ) \\"
+   "note": "`( [1,2] ) | take 1` xanh; 338 ca sem không đổi; differential 0 lệch"
   },
   {
    "id": "ST-38",
@@ -327,7 +326,7 @@
    "gates": [
     "fast"
    ],
-   "note": "`\\"
+   "note": "`| get name` ⇒ `list[str]`; trường không có ⇒ `VS0605`"
   },
   {
    "id": "ST-41",
@@ -399,7 +398,7 @@
    "gates": [
     "fast"
    ],
-   "note": "`cmd f() -> list[FileEntry]:` + khối `ls \\"
+   "note": "`cmd f() -> list[FileEntry]:` + khối `ls | where …` chạy 2 đường"
   },
   {
    "id": "ST-49",
@@ -426,8 +425,7 @@
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "2 h"
+   "note": "không phá văn phạm §9.5; `( … )` vẫn chạy"
   },
   {
    "id": "ST-52",
@@ -508,7 +506,7 @@
    "gates": [
     "fast"
    ],
-   "note": "≥6 ca; `x \\"
+   "note": "≥6 ca; `x | take 1` chạy 2 đường"
   },
   {
    "id": "ST-60",
@@ -1534,7 +1532,7 @@
    "gates": [
     "fast"
    ],
-   "note": "✔ tệp mới `bin/vis-remote` (397 dòng, SPDX `#`): `vis-remote <mac\\"
+   "note": "✔ tệp mới `bin/vis-remote` (397 dòng, SPDX `#`): `vis-remote <mac|ps|psvn> [--log <tệp>] [--tag <nhãn>] -- <lệnh…>`, thêm `--check` (in môi trường + `.exit` của `true`/`false`) và `--hosts`; `bin/vis-linux` giữ nguyên hành vi (`--check-sync` vẫn đủ 8/8 mục) · ✔ #4 mã thoát THẬT: "
   },
   {
    "id": "ST-163",
@@ -1606,7 +1604,7 @@
    "gates": [
     "fast"
    ],
-   "note": "ghi repo/user/`git status --short \\"
+   "note": "ghi repo/user/`git status --short | wc -l`/đếm tệp xoá theo thư mục cấp 1; trả lời gate ps ST-161/166/167 chạy trên cây nào + tree hash `viscript` có khớp commit trong log; thêm chặn: `vis-remote` từ chối chạy nếu cây không sạch (ngoài log bị ignore); không khôi phục/xoá cây cũ"
   },
   {
    "id": "ST-176",
@@ -2621,74 +2619,68 @@
    "note": "Chuẩn bị song song: danh mục sự kiện + trọng số; bảng phụ vs `Instr::Charge`; kiểm crafted-bytecode không né phí; quan hệ ngân sách tổng/hạn ngạch lượt. Chưa chọn biểu diễn, chưa đổi VERSION/cache/API. Không để finding step-cap biến mất. Kết quả: `agent/archive/journal-pre-v040/v"
   },
   {
-   "id": "",
+   "id": "ST-276",
    "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE (subset, chưa bật default)",
-   "queue": "—"
+   "note": "D1–D9: catalog theo chương trình (loại writeback nội bộ, tách await/final join), bảng phụ S theo PC (kind/site, không serialize weight), nhiều sự kiện/có thứ tự tại 1 PC, verifier cấu trúc+CFG, fuel VM riêng, test-hook budget nhỏ + trace, VERSION chưa dùng + cache. Test so dãy sự",
+   "queue": "DONE (subset, chưa bật default)"
   },
   {
-   "id": "",
+   "id": "ST-277",
    "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "—"
+   "note": "Tách quyền tệp với ST-276. connect Pending→readiness→kiểm kết quả thật; write partial+offset, resume không gửi lại; deadline không reset; peer không đọc không giữ scheduler vô hạn; cleanup đúng. Test: nối thất bại, peer chậm, write lớn backpressure, đóng giữa chừng, task khác tiế"
   },
   {
-   "id": "",
+   "id": "ST-278",
    "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "—"
+   "note": "Lỗi task ở final join phải surfaced theo hợp đồng VS0506 hiện hành; không tự đổi chính sách hủy các task còn lại trong cùng bản sửa. Có test âm/dương. Kết quả: nằm trong `vd256-budget-report.md` — `frame_final_join` giờ surfaced `VS0506` + mã/span gốc trên cả 2 engine, chương trì"
   },
   {
-   "id": "",
+   "id": "ST-279",
    "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "—"
+   "note": "`?`, channel (đầy/rỗng/đóng), `CmdBlock`, await trong closure trên VM, field/index assignment + phân biệt method user/host, resume không double-charge. Source thật 2 engine, không fallback đồng bộ, không đổi checker. Worktree `vd257-a-coverage`, sở hữu `frame/`, `vm_frame.rs`, te"
   },
   {
-   "id": "",
+   "id": "ST-280",
    "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "—"
+   "note": "4 trục phiên bản (module/event-table/weight-table/cache); runtime cũ từ chối artifact mới, runtime mới xử lý artifact cũ rõ ràng; cache + đường nạp trực tiếp được bảo vệ. Được tăng core VERSION sang số chưa dùng (kiểm lịch sử, không chọn để né test). Đo số lệnh VM, miền hỗ trợ, q"
   },
   {
-   "id": "",
+   "id": "ST-281",
    "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "—"
+   "note": "Hủy nội bộ hợp tác tại điểm an toàn; gỡ I/O/timer/waiter đúng 1 lần; không đóng handle thoát ra/chia sẻ; handle sống giữ kết quả/lỗi; hết handle + xong join ⇒ thu hồi; giữ final join, không tự hủy lúc main exit. Mã lỗi/chính sách lỗi mới ⇒ blocker riêng. Worktree `vd257-c-lifecyc"
   },
   {
-   "id": "",
+   "id": "ST-282",
    "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "—"
+   "note": "Phase 1 chỉ phân tích/đo (không sửa source để tránh va A/C): thiết kế quota riêng, reset/turn, hết hạn đưa task về cuối ready (không trap), yield tại continuation đã lưu; kế hoạch quét Q + đo task/tài nguyên sống qua sóng; liệt kê file cần sửa ở Phase 2 để leader xếp thứ tự bàn g"
   },
   {
    "id": "ST-283",
@@ -6658,8 +6650,7 @@
    "gates": [
     "fast"
    ],
-   "note": "ST-409e / VD-476, VD-477",
-   "queue": "Await` vào frame driver trên cả interp & VM, giữ `Scheduler::default().frame.enabled = false`, thông điệp `chan(0)` deadlock trong `frame_ket_thuc.rs`, cập nhật + ≥ 4 ca E2E `kenh_cap0.rs`) & chạy trọn 7 cổng Sóng 100 (`ps`/clippy/dag/rules/WASI/`vis-diff 100k lech=0`/`psvn` Windows)** (`crates/vis-cli/src/cli/run_cmd/ho_tro.rs`, `crates/vis-runtime/src/rt/sched/frame_ket_thuc.rs`, `crates/vis-cli/tests/async_it/kenh_cap0.rs`)"
+   "note": "DONE VD-477 (`b8b01fd3` trên `origin/track/v2.0`): `hir_can_frame` + `frame_ket_thuc.rs` deadlock `chan(0)` + 5 ca E2E rendezvous mới; A0 xác minh độc lập `async_it` 108/108 (`kenh_cap0` 16/16), `vis-pkg` 29/29, `vis-dag-check` OK (`24 crate / 5 tầng`), `rules` OK, R8 = `40/40`, "
   },
   {
    "id": "ST-410a",
@@ -6668,8 +6659,7 @@
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "0,5 ngày"
+   "note": "DONE VD-478 (`a8716204` trên `origin/track/v2.0`): MVS (25/25 `resolver`), `vis pkg lock` + `bam_vis_toml` + `manifest_hash` ở `install`/`verify` (76/76 `net_pkg_it pkg`), `Spawn|Await => true` ở `ho_tro.rs`"
   },
   {
    "id": "ST-410b",
@@ -7543,8 +7533,7 @@
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "1 ngày"
+   "note": "DONE (`66057b37`): 7 unit + CLI parity + clippy + gate --fast"
   },
   {
    "id": "ST-448b",
@@ -7562,8 +7551,7 @@
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "1 ngày"
+   "note": "DONE (`6a1596a6`): 3 unit + CLI parity 3 kịch bản + clippy + gate --fast"
   },
   {
    "id": "ST-449b",
@@ -9612,7 +9600,7 @@
    "gates": [
     "fast"
    ],
-   "note": "DONE: `pat/gan.rs` `trong = trong_cau_truc \\"
+   "note": "DONE: `pat/gan.rs` `trong = trong_cau_truc || !subj.is_error()`; 12 test `st531_r6`; diff 100k lech=0"
   },
   {
    "id": "ST-531a",
@@ -12325,8 +12313,7 @@
    "gates": [
     "fast"
    ],
-   "note": "1 ngày",
-   "queue": "VD-863"
+   "note": "DONE `636e093b`: `VIS_LANG`/`--lang` trên vis-host-wasm, `web/i18n.js`, `install-tabs.js`; cổng `vis-web-build --apply` PASS, wasm 390/390"
   },
   {
    "id": "ST-830",
@@ -12380,8 +12367,7 @@
    "gates": [
     "fast"
    ],
-   "note": "DONE",
-   "queue": "1 ngày"
+   "note": "DONE `9ea09e92` + `a4d85ae4`: 57 mã có `message_zh`/`message_ko`, 12 mẫu `MsgId` dịch đủ; `explain --lang all` in 5 khối; kiểm thật `--lang zh` → `类型不匹配`, `--lang ko` → `타입 불일치`; `cargo test -p vis-diag` 16+12 PASS, cli_it explain 33 PASS. Hậu-kiểm `fbf4abd5`: bỏ 57 nhánh zh/ko t"
   },
   {
    "id": "ST-837",
