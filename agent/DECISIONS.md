@@ -11532,7 +11532,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      và thoát 2 dù đã ghi tệp). Hợp đồng mã thoát 0/1/2 giữ nguyên; `csv-join-smoke.sh`
      kỳ vọng đúng 1 (dữ liệu) / 2 (tham số) trên cả interp và VM, 22/22 PASS.
   4. Không tạo tag `v0.5.1`; web deploy bằng `web/server/deploy/vis-web-deploy.sh --apply`
-     (build `build-20261214152133`), giữ rollback một dòng.
+     (build `build-20261214154553`), giữ rollback một dòng.
+  5. Admin: `phan_tich_form` dùng `url.parse_query` để giải mã percent-encoding
+     (`!` -> `%21`), thêm favicon cho `/login` + `/admin`, chặn `next` chứa `//`/`\\`,
+     và CSV bọc RFC 4180 + chặn formula injection. `ADMIN_PASSWORD` chỉ đặt trong
+     `/opt/viscript-web/.env` (không ghi vào repo). Rate-limit 6 lần/600 giây/IP;
+     test live: login 303, admin 200, export 316 hàng, sai cookie 303, favicon 200.
 - **Bằng chứng**: `./vis-dev gate --fast` PASS; `examples-smoke` 256/256; `csv-join-smoke`
   22/22; `vis-web-build --apply` PASS; live 24 URL 5 ngữ trả 200, 15 trang markdown render
   (tour 20 embed, common-errors 9, getting-started 2), footer tra cứu đã bỏ, i18n 108 khóa

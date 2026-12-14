@@ -29,3 +29,16 @@
 - Chuyển `reference`/`mini-game` sang markdown chỉ khi có directive có kiểm soát cho
   `data-*`/canvas; hiện giữ HTML là chủ ý.
 - Chưa tag/release mới; chờ xác nhận của chủ dự án.
+
+## Admin (bổ sung cuối ngày)
+
+- Đặt `ADMIN_PASSWORD` mới trong `/opt/viscript-web/.env` (chmod 600; không ghi giá trị
+  vào repo) và recreate container; đăng nhập live 303 -> `/admin` 200, cookie
+  `HttpOnly; SameSite=Lax; Secure`, sai cookie 303.
+- Vá `phan_tich_form` sang `url.parse_query`: mật khẩu có `!` (`%21`) trước đây luôn sai;
+  thêm 2 test trong `web/server/lib/util.vis` (2/2 PASS).
+- Vá `next` POST qua `next_an_toan` (chặn `//` và `\\`); logout hủy cookie; rate-limit
+  6 lần/600 giây (lần 7 trả 429, đã thấy trên live).
+- Admin/login có favicon SVG + PNG 192 + apple-touch-icon; CSV bọc RFC 4180 và chặn
+  formula injection; live export 316 hàng.
+- Deploy `build-20261214154553`; gate --fast PASS.
