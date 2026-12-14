@@ -1,20 +1,24 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A/4B/5 Hoàn thiện phần còn thiếu ST-868..882 ĐÃ DUYỆT · Tạm hoãn Hiệu năng`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B/5 Hoàn thiện ST-873..882 ĐÃ DUYỆT · Tạm hoãn Hiệu năng`)
 
 > **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`).
-> **Ưu tiên hiện hành (`VD-892..894`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
-> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)** và **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**.
+> **Ưu tiên hiện hành (`VD-892..895`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
+> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)** và **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**.
 > 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới cho đến khi hoàn thiện toàn bộ các phần còn thiếu về ngôn ngữ, DX, đa ngữ, thư viện chuẩn và công cụ (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
-> 3. **MỞ NGAY & TỰ CHỦ NỐI TIẾP (`ST-868`, `ST-868b`, `ST-869..880`)** — Agent 2 kéo `main` và thực thi lần lượt **Pha 4A (`ST-868 → ST-868b → ST-869..872`) → Pha 4B (`ST-873..877`) → Pha 5 (`ST-878..880`)**, tự đánh số báo cáo `R175+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
+> 3. **MỞ TIẾP & TỰ CHỦ NỐI TIẾP (`ST-873..880`)** — Agent 2 tiếp tục **Pha 4B (`ST-873..877`) → Pha 5 (`ST-878..880`)** trên nhánh mới `plan/pha4b-stdlib-san-xuat`, đánh số báo cáo `R176+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
 > 4. **CHỜ CHỐT CUỐI (`ST-881..882`)** — Pre-Freeze 3-OS (`soak 24h` + `fuzz 8h`, `VD-288`) và tạo tag/Release công khai kế tiếp vẫn chờ xác nhận cuối của chủ dự án.
 
 ---
 
-## 0. Mốc đã hoàn thành (`R159..R174` + `v0.6.0`, `1401` hàng `DONE`, cuối `DONE` `ST-867`)
+## 0. Mốc đã hoàn thành (`R159..R175` + `v0.6.0`, `1417` hàng `QUEUE`, cuối `DONE` `ST-872`)
 
 - **Pha 1 Core Soundness (`ST-806..ST-813`)**: `SO-NO = 0 mở / 246 đóng`, `self` thật mọi `impl`, đóng `#235`/`#249`, `list[float]` rỗng `.sum()` = `0.0`, K3 `push`, `const` nâng `Option`.
 - **Pha 2 Cú pháp & Công thái học — Sóng E (`ST-814..ST-826`)**: 20 method `Option`/`Result` + vá soundness HOF, sugar `bytes`, pipe `|>` đa đối số + `_`, `with` lồng chấm, format spec mở rộng, nối dòng `.method()`, `in`/`not in`, cắt lát `xs[a..b]`, `Config()` mặc định + unit variant theo `expect`, REPL v2, chẩn đoán đa ngữ `MsgId`, LSP inlay + goto xuyên gói + VSIX closure.
 - **Phát hành `v0.5.0` & Sóng W/W2 (`ST-827..ST-841d`, `VD-850..874`)**: `v0.5.0` + `v0.5.1` Latest; WASI **390/390**; 5 ngôn ngữ (`vi`/`en`/`ja`/`zh`/`ko`) cho web/docs/chẩn đoán; máy chủ dogfood [`web/server/main.vis`](../web/server/main.vis) + URL sạch + markdown runtime.
+- **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `VD-892..895`, `R175`) — DONE**:
+  - Module v2 lõi + di chuyển sạch: cô lập `mod_id`, namespace mặc định, `as`, `from ... use`, `../`, 0 `{}`/`*`; đồng bộ `vis fmt`/`doc`/`LSP`/`check`/`new`, migrate `web/server/**`, `test/**`, `docs/SPEC.md`, examples; vá `da_tep` WASI (`73201ec9`).
+  - `vis test` giữ ngữ cảnh module gốc + `pub(test)`; Warning `VS0417`/`VS0418`, `MsgId` 100% 5 ngôn ngữ, `long_help` `zh`/`ko`, `API-CODES 57→59`.
+  - Generic: derives `Eq/Show/Json` theo instantiation, `Node[T]?` đệ quy, `from_json[T]`, audit HOF `#237`; upcast cụ thể/bound `T → dyn Trait` qua container/hàm generic; `pub`/`pub(test)` cho `const`/alias/newtype/enum xuyên module.
 - **Async v2 + Pha 7 + `v0.6.0` (`ST-842..867`, `VD-875..891`, `R167..R174`)**:
   - Async v2: `http.resp_bytes` (`API-STD 420/27`), HTTP server đa kết nối event loop, 7 HTTP client method async (kể cả h2 body), timer hợp tác `time.sleep_ms`, `scope:` có cấu trúc (W=1/2/4), `spawn` closure + capture tĩnh `VS0413`, `async fn` trong `trait` + `spawn d.m()`.
   - **`v0.6.0` Latest** (`2026-12-14`, `6bd68c8e`): 13 asset, smoke 3 máy PASS, web `build-20261215022302`.
@@ -22,7 +26,7 @@
 
 ---
 
-## 1. Ưu tiên 1 — Pha 4A: Hoàn thiện Ngôn ngữ, Module DX, Generic & Đa ngữ (`ST-868..872`, **`READY`**)
+## 1. Ưu tiên 1 — Pha 4A: Hoàn thiện Ngôn ngữ, Module DX, Generic & Đa ngữ (`ST-868..872`, **`DONE`** — `R175`/`VD-895`)
 
 *Đánh số lại sạch `ST-868..` (thay dải dự kiến `ST-846..856` cũ vì `ST-857..867` đã cấp cho Pha 7). Thi công trên nhánh `plan/pha4a-ngon-ngu-dx`; `ADR-024` (thiết kế lại Module v2 không giữ di sản ở `VD-894`) & `ADR-025` đã **ACCEPTED** bởi `VD-892`/`VD-894`.*
 
@@ -35,11 +39,11 @@
 | **ST-871** | **(Hoàn thiện Generic · `docs/xu-ly-generic.md`)** (a) Hỗ trợ `derives Eq, Show, Json` trên `type[T]`/`enum[T]` (tổng hợp & kiểm ràng buộc theo kiểu instantiate thật, thay `VS0403` cũ). (b) Hỗ trợ đệ quy kiểu generic `type Node[T]: val: T; next: Node[T]?` (chống mở rộng vô hạn). (c) Khép soundness HOF carve trong thân generic (`#237`) khi an toàn không hồi quy test cũ. | Test đỏ-trước: `Box[int]` / `Either[int, str]` với `derives Eq, Show, Json` parity interp≡VM + JSON roundtrip; `Node[int]?` cây/danh sách liên kết chạy cả VM/interp; cập nhật `docs/xu-ly-generic.md` & `SPEC.md §4.2`; `gate --fast` + `vis-diff 100k lech=0`. |
 | **ST-872** | **(Hoàn thiện Nhất quán Ngôn ngữ · `docs/han-che-ngon-ngu.md`)** Hỗ trợ ép/gửi `T` (cụ thể hoặc `[T: Trait]`) → `dyn Trait` sạch qua container/hàm generic khi kiểu đã biết; rà soát kiểm `pub`/`pub(test)` cho `const`/alias/enum variant xuyên module; đồng bộ gỡ các mục đã đóng trong `docs/han-che-ngon-ngu.md` & `SPEC.md §12`. | Test đỏ-trước: `[T: Show]` chuyển `dyn Show`, `pub const` & `pub type` alias/variant xuyên `use ./` trên cả interp≡VM; `gate --fast` + `doc-examples` + `vis-targets --wasm` + `clippy --workspace --all-targets -D warnings`. |
 
-**Chốt Pha 4A (`R175`)**: ghép `--ff-only` về `main`, xoá nhánh `plan/pha4a-ngon-ngu-dx`, tự chuyển sang Pha 4B.
+**Chốt Pha 4A (`R175`/`VD-895`)**: đã ghép `--ff-only` về `main`, xoá nhánh `plan/pha4a-ngon-ngu-dx`; chuyển sang Pha 4B.
 
 ---
 
-## 2. Ưu tiên 2 — Pha 4B: Thư viện chuẩn Sản xuất & Nền tảng (`ST-873..877`, **`READY` nối tiếp sau 4A**)
+## 2. Ưu tiên 2 — Pha 4B: Thư viện chuẩn Sản xuất & Nền tảng (`ST-873..877`, **`READY`** — nhánh `plan/pha4b-stdlib-san-xuat`)
 
 *Agent 2 soạn ADR ngắn cho từng sóng/lát thêm `API-STD` và tách `[ST-00]` regen `API-STD.txt` sau khi chốt code; đã được `VD-892` phê duyệt tổng thể.*
 
