@@ -3,5 +3,4 @@
 # Định dạng: <đường-dẫn tương đối><TAB><trần dòng>; trần phải bằng ĐÚNG `wc -l` hiện tại
 # và CHỈ được giảm (so với bản ở HEAD hoặc tệp trỏ bởi `VIS_R1_BASE`). Tệp mới > 1.000 dòng
 # không được thêm mục — phải tách tệp. Số mục phải khớp header `đóng băng N mục`.
-# đóng băng 1 mục
-crates/vis-vm/src/vm/fast_exec.rs	1123
+# đóng băng 0 mục

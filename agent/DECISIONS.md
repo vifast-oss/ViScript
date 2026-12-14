@@ -11816,3 +11816,63 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
    420/27`, `API-CODES = 57`, `R8 = 37/40`, R1-mềm `fast_exec.rs` 1123 dòng.
 5. Bước kế: chuẩn bị phát hành `v0.6.0` theo xác nhận chủ dự án (bump version, cổng 3 OS,
    build/đóng gói 4 host + VSIX, tag/Release) — chưa tag trong commit nghiệm thu này.
+
+### VD-885 — Sóng Pha 7 bổ sung `ST-861`: tách `fast_exec`, tối ưu vòng fast/stream (thay IC) (Agent 0, 2026-12-15)
+
+- **Đối chiếu cặp bắt buộc (`VD-511`)**: 4 subagent đọc-only chạy song song trên `main` `839bdacb`:
+  `ST-861a` Muse (`ses_d8a9db12affeMzAnwcDqeK7dCr`) + Iceman (`ses_d8a9db129ffezQAY860BWGv2Ht`);
+  `ST-861b` Muse (`ses_d8a9db128ffenPcQqszs8cZ2pP`) + Iceman (`ses_d8a9db125ffeS1eU63sHf0QCpE`);
+  báo cáo `/tmp/opencode/perf-st861a-{muse,iceman}.md`, `/tmp/opencode/perf-st861b-{muse,iceman}.md`.
+  `ST-861a` cả hai đồng ý GO tách khối lạnh; `ST-861b` mâu thuẫn: Muse bác IC Field/CallMethod
+  thuần (<1–2%, nóng đã có FastOp/TinyLambda/try_fast_call_method) và đề xuất P1 scratch lười /
+  P2 stream / P3 scope cache; Iceman đề xuất Field IC / CallMethod IC / scope_active. Phiên chính
+  tự A/B quyết: giữ P1/P3/P2b; **bỏ** P2a (`w1/w2` trong `FastOp`, chỉ +0,4% stream, phình enum);
+  **không làm** IC thuần (không chứng minh được lợi ích ≥5%); không mở `VBC1 v3`.
+- **Phạm vi đã thi công** (`2bac4b6a`, `ST-861` DONE):
+  1. Tách 5 khối lạnh `fast_exec.rs` → `fast_ops.rs` (`stride_const_bool` + `IncGlobalListIndexLocalConst`
+     + F5 `AddMapIndexInterpRem` + F6/F7 `MapGetInterp`), giữ nguyên thứ tự/arm nóng:
+     `fast_exec.rs` **885** dòng ≤950, `fast_ops.rs` **667**; allowlist R1-mềm về **0 mục**
+     (`test/gate/r1-tran-src.txt`), max `src/` toàn kho **995** dòng (`crates/vis-types/src/tyck/expr/goi.rs`).
+  2. `scratch_khoa` trong `exec_fast_loop`: `String::with_capacity(64)` mỗi lần vào lại vòng fast →
+     `String::new()` lười (mỗi vòng `str_transform` có ~7 `CallBuiltin` phải vào/ra fast loop).
+     Đo riêng so bản tách: `str_transform` −10,1%, `json_roundtrip` −8,3%, `sha256_hash` −11,1%.
+  3. `scope_base_cache` cho `CallLocalSubConst`, vô hiệu hoá sau nhánh `IterNextStoreLocal` (callback
+     host duy nhất trong vòng fast): `fib_rec` −2,2..−2,8% (có lúc 20,485 ms < Python 20,789 ms).
+  4. `fast_stream.rs`: đường nhanh `List.filter(Tiny RemEq).map(Tiny Mul).take(k)` — lọc/tính thuần
+     trên biến cục bộ (`idx/steps/budget/dinh`), chỉ ghi trạng thái khi chắc chắn đạt; mọi ca lạ
+     (sai kiểu, số âm, tràn, thiếu fuel/budget, deadline, không budget-fast, op khác) trả `Bail`
+     nguyên trạng cho `stream_next_rc` chuẩn giữ trap/Span byte-exact. Test đích
+     `st861_stream_fuse_filter_map_take_parity` (take/lọc hết/số âm/nguyên tốt/tràn `x*x`) parity
+     interp ≡ VM. `stream_pipeline` scaled −40,9% (34,2→20,2 ms), driver stock −17,2% (1,529 ms,
+     **thắng Python 0,98×**).
+- **Kết quả benchmark 12 bài** (release `taskset -c 2`, `--runs 9 --warmup 2`, R171 → R172,
+  `/tmp/opencode/r172-{base,new}.json`): không bài nào hồi quy >2%; **7/12 bài thắng Python runtime**
+  (`fib_iter` 0,50×, `map_lookup` 0,47×, `sha256_hash` 0,62×, `sieve` 0,90×, `str_concat` 0,52×,
+  `sort_records` 0,88×, thêm `stream_pipeline` 0,98×); còn `fib_rec` 1,05× (dao động ±2% so Python),
+  `map_build` 1,07× (lượng tử 1 ms), `json_roundtrip` 1,31×, `str_transform` 1,88×, `set_ops` 2,03×.
+  Mức cải thiện so R171: stream −17,2%, json −14,1%, str_concat −11,8%, sha256 −10,8%, fib_iter
+  −10,4%, str_transform −9,1%, map_lookup −5,3%, sieve −5,1%, sort_records −5,0%, fib_rec −2,2%,
+  set_ops −1,4%, map_build 0%.
+- **Cổng**: `cargo test --workspace` 90 bộ PASS; `cargo clippy --workspace --all-targets -- -D
+  warnings` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` lệch **0** (79,1 s); WASI sem 390/390, suite
+  30/30, conformance 404×2; `bin/vis-web-build --apply` PASS; `./vis-dev gate --fast` PASS;
+  `check_report --n 172` PASS.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, `VBC1 VERSION = 2`, `API-STD = 420/27`,
+  `API-CODES = 57`, `R8 = 37/40`, R1-mềm **0 mục**.
+
+### VD-886 — Nghiệm thu `R172`: đóng Pha 7 hiệu năng `ST-857..861` (Agent 0, 2026-12-15)
+
+1. Chốt `ST-861` **DONE** trên nhánh `plan/perf-st861`; merge `--ff-only` vào `main` sau cổng xanh
+   và xoá nhánh theo `VD-288`.
+2. Đóng Pha 7 hiệu năng (`ST-857..861` DONE): allowlist R1-mềm **0 mục** (`fast_exec.rs` 1123→885
+   dòng; `fast_ops.rs` 667 dòng); 12 bài benchmark thắng Python runtime **7/12** (thêm
+   `stream_pipeline`), `stream_pipeline` −17,2%, `json_roundtrip` −14,1%, `str_transform` −9,1%,
+   `fib_iter` −10,4%, `sha256` −10,8%. Ghi nợ trung thực: `json_roundtrip` 1,31×, `str_transform`
+   1,88×, `set_ops` 2,03×, `map_build` 1,07× (lượng tử), `fib_rec` 1,05× (dao động ±2% so Python);
+   IC Field/CallMethod thuần bị bác (<1–2%).
+3. Cổng nghiệm thu: `gate --fast` PASS, clippy workspace PASS, `cargo test --workspace` PASS,
+   `vis-diff 100k` lệch 0, WASI + web-build PASS, `check_report --n 172` PASS.
+4. Bất biến giữ nguyên: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, `VBC1 = 2`, `API-STD =
+   420/27`, `API-CODES = 57`, `R8 = 37/40`, R1-mềm 0 mục, max src 995 (`goi.rs`).
+5. Bước kế: phát hành `v0.6.0` theo xác nhận chủ dự án (bump version, cổng 3 OS, build/đóng gói
+   4 host + VSIX, tag/Release) — chưa tag trong commit nghiệm thu này.
