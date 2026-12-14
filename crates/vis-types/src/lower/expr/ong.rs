@@ -15,6 +15,7 @@ impl<'a> Lowerer<'a> {
         args: Vec<HExpr>,
         named: Vec<(String, HExpr)>,
         expect: Option<&Type>,
+        type_args: Option<&Node>,
         span: Span,
     ) -> HExpr {
         // **ST-592 (VD-660, nợ UX)**: tên **module std** bị gọi như hàm
@@ -55,12 +56,74 @@ impl<'a> Lowerer<'a> {
         } = &callee
         {
             if let HExpr::Var { name: m, .. } = &**base {
-                if let Some(sym) = self
-                    .impls
-                    .iter()
-                    .find(|(t, n, _)| n == f && self.ten_kieu(t).as_deref() == Some(m.as_str()))
-                    .map(|(_, _, s)| *s)
-                {
+                let mut sym_tim: Option<u32> = None;
+                // **ST-871**: `Type.from_json[T](j)` — ép tường minh instantiation generic.
+                if let Some(g) = type_args {
+                    let tys: Vec<Type> = g
+                        .children()
+                        .filter(|n| n.kind == NodeKind::Type)
+                        .map(|t| self.resolve_arg_type(t))
+                        .collect();
+                    if !tys.is_empty() {
+                        let co_ky_hieu = tys.iter().any(|t| {
+                            matches!(t, Type::TypeRef { args, .. } if args.is_empty())
+                                || t.is_error_or_unknown()
+                        });
+                        if !co_ky_hieu {
+                            if let Some((_, base)) =
+                                self.rec_names.iter().find(|(n, _)| n == m).cloned()
+                            {
+                                if let Some(inst) = self.inst_rec(m, base, tys.clone()) {
+                                    let ty = Type::Record(inst);
+                                    sym_tim = self
+                                        .impls
+                                        .iter()
+                                        .find(|(t, n, _)| n == f && *t == ty)
+                                        .map(|(_, _, s)| *s);
+                                }
+                            } else if let Some((_, base)) =
+                                self.enum_names.iter().find(|(n, _)| n == m).cloned()
+                            {
+                                if let Some(inst) = self.inst_enum(m, base, tys.clone()) {
+                                    let ty = Type::Enum(inst);
+                                    sym_tim = self
+                                        .impls
+                                        .iter()
+                                        .find(|(t, n, _)| n == f && *t == ty)
+                                        .map(|(_, _, s)| *s);
+                                }
+                            }
+                        }
+                    }
+                }
+                if sym_tim.is_none() {
+                    let cands: Vec<(u32, Type)> = self
+                        .impls
+                        .iter()
+                        .filter(|(t, n, _)| {
+                            n == f && self.ten_kieu(t).as_deref() == Some(m.as_str())
+                        })
+                        .map(|(t, _, s)| (*s, t.clone()))
+                        .collect();
+                    if cands.len() == 1 {
+                        sym_tim = Some(cands[0].0);
+                    } else if cands.len() > 1 {
+                        if let Some(exp) = expect {
+                            let loc: Vec<u32> = cands
+                                .iter()
+                                .filter(|(_, t)| type_khop_du_doan(t, exp))
+                                .map(|(s, _)| *s)
+                                .collect();
+                            if loc.len() == 1 {
+                                sym_tim = Some(loc[0]);
+                            }
+                        }
+                        if sym_tim.is_none() {
+                            sym_tim = Some(cands[0].0);
+                        }
+                    }
+                }
+                if let Some(sym) = sym_tim {
                     return HExpr::Call {
                         callee: Box::new(HExpr::Var {
                             name: format!("{m}.{f}"),
@@ -181,6 +244,21 @@ impl<'a> Lowerer<'a> {
                 (vec![self.lower_expr_as(lhs, want)], Vec::new())
             }
         };
-        self.hoan_tat_goi(callee, args, named, expect, span)
+        self.hoan_tat_goi(callee, args, named, expect, None, span)
+    }
+}
+
+/// **ST-871** — kiểu đích của impl tĩnh có xuất hiện trong kiểu mong đợi không (chọn
+/// `Type.from_json` đúng instantiation khi có nhiều bản concrete).
+fn type_khop_du_doan(dich: &Type, mong: &Type) -> bool {
+    if dich == mong {
+        return true;
+    }
+    match mong {
+        Type::Opt(t) | Type::List(t) | Type::Set(t) | Type::Stream(t) => type_khop_du_doan(dich, t),
+        Type::Map(a, b) | Type::Result(a, b) => {
+            type_khop_du_doan(dich, a) || type_khop_du_doan(dich, b)
+        }
+        _ => false,
     }
 }

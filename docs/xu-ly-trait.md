@@ -210,7 +210,7 @@ Bẫy thường gặp:
 - **`async fn` trong trait** đã hỗ trợ (ST-845/ADR-023): `trait Kho: async fn lay(self) -> int`;
   gọi `await k.lay()` (kể cả qua `dyn`) trả `Task[int]`. Lệch `async` giữa trait và impl ⇒ `VS0412`.
   `async trait T:` (async trên **khai báo trait**) vẫn là `VS0415`.
-- **`derives Eq` có `float`** hoặc derive trên generic ⇒ `VS0403`; derive `Json` cấm
+- **`derives Eq` có `float`** (kể cả generic instantiate với `float`) ⇒ `VS0403`; derive `Json` cấm
   `cap`/`Chan`/`Task`/hàm.
 - **Ràng buộc `[T: Trait]` chỉ parse, chưa enforce** — kiểu thiếu impl vẫn qua và gọi
   `x.show()` trong thân generic là `VS0403`; dùng `dyn Trait` cho đa hình thật.

@@ -2,10 +2,11 @@
 //! **ST-318c** — sinh HIR cho `derives Eq/Show` (nguyên văn từ `lower/trait_impl.rs`; 0 đổi
 //! hành vi). `derives Json` nằm ở `json.rs`.
 
-use super::super::{FnKind, FrameKind, SymKind};
+use super::super::{DeriveGen, FnKind, FrameKind, SymKind};
 use super::*;
 use vis_diag::NAME_CODES;
 use vis_hir::hir::{BinOp, HFn, HImpl, HItem, HParam, HStmt, InterpPart};
+use vis_hir::ty::{EnumId, RecId};
 use vis_syntax::NodeKind;
 
 // ---------------------------------------------------------------------------
@@ -85,13 +86,73 @@ impl<'a> Lowerer<'a> {
             return;
         };
         let derives = self.derives_of(node);
-        // Kiểu **generic** ⇒ `kiem_derives` báo `VS0403`, ở đây **không sinh** (VD-98 (3)).
-        if derives.is_empty() || !self.generics_of(node).is_empty() {
+        if derives.is_empty() {
             return;
         }
         let Some((_, id)) = self.rec_names.iter().find(|(n, _)| *n == name).cloned() else {
             return;
         };
+        let generics = self.generics_of(node);
+        if !generics.is_empty() {
+            let luu_gen = std::mem::replace(&mut self.generic_scope, generics.clone());
+            let luu_sym = std::mem::replace(&mut self.sym_generic, true);
+            let truong: Vec<(String, Type)> = node
+                .children()
+                .filter(|n| n.kind == NodeKind::TypeField)
+                .filter_map(|f| {
+                    Some((
+                        self.decl_name(f)?,
+                        f.child(NodeKind::Type)
+                            .map(|t| self.resolve_type(t))
+                            .unwrap_or(Type::Error),
+                    ))
+                })
+                .collect();
+            self.sym_generic = luu_sym;
+            self.generic_scope = luu_gen;
+            self.derive_gen.push(DeriveGen {
+                name: name.clone(),
+                derives: derives.clone(),
+                rec_base: Some(id),
+                enum_base: None,
+                span: node.span,
+            });
+            let ty = kieu_generic_tmpl(&name, &generics);
+            let mut methods: Vec<HFn> = Vec::new();
+            let mut sinh_show = false;
+            let mut sinh_eq = false;
+            if derives.iter().any(|d| d == "Show") {
+                if let Some(mut f) = self.sinh_show(ty.clone(), &name, &truong, node.span) {
+                    f.generics = generics.clone();
+                    methods.push(f);
+                    sinh_show = true;
+                }
+            }
+            if derives.iter().any(|d| d == "Eq") && !co_truong_khong_eq(&truong, self.tbl) {
+                if let Some(mut f) = self.sinh_eq(ty.clone(), &name, node.span) {
+                    f.generics = generics.clone();
+                    methods.push(f);
+                    sinh_eq = true;
+                }
+            }
+            if sinh_show {
+                self.impl_pairs
+                    .push((ty.clone(), "Show".to_string(), node.span));
+            }
+            if sinh_eq {
+                self.impl_pairs
+                    .push((ty.clone(), "Eq".to_string(), node.span));
+            }
+            if !methods.is_empty() {
+                ra.push(HItem::Impl(HImpl {
+                    trait_name: None,
+                    ty,
+                    span: node.span,
+                    methods,
+                }));
+            }
+            return;
+        }
         let truong: Vec<(String, Type)> = node
             .children()
             .filter(|n| n.kind == NodeKind::TypeField)
@@ -122,12 +183,73 @@ impl<'a> Lowerer<'a> {
             return;
         };
         let derives = self.derives_of(node);
-        if derives.is_empty() || !self.generics_of(node).is_empty() {
+        if derives.is_empty() {
             return;
         }
         let Some((_, id)) = self.enum_names.iter().find(|(n, _)| *n == name).cloned() else {
             return;
         };
+        let generics = self.generics_of(node);
+        if !generics.is_empty() {
+            let luu_gen = std::mem::replace(&mut self.generic_scope, generics.clone());
+            let luu_sym = std::mem::replace(&mut self.sym_generic, true);
+            let mut vtys: Vec<Type> = Vec::new();
+            for v in node.children().filter(|n| n.kind == NodeKind::Variant) {
+                for f in v.children().filter(|n| n.kind == NodeKind::VariantField) {
+                    if let Some(t) = f.child(NodeKind::Type) {
+                        vtys.push(self.resolve_type(t));
+                    }
+                }
+            }
+            self.sym_generic = luu_sym;
+            self.generic_scope = luu_gen;
+            self.derive_gen.push(DeriveGen {
+                name: name.clone(),
+                derives: derives.clone(),
+                rec_base: None,
+                enum_base: Some(id),
+                span: node.span,
+            });
+            let ty = kieu_generic_tmpl(&name, &generics);
+            let mut methods: Vec<HFn> = Vec::new();
+            let mut sinh_show = false;
+            let mut sinh_eq = false;
+            if derives.iter().any(|d| d == "Show") {
+                if let Some(mut f) = self.sinh_show_enum(ty.clone(), &name, node.span) {
+                    f.generics = generics.clone();
+                    methods.push(f);
+                    sinh_show = true;
+                }
+            }
+            if derives.iter().any(|d| d == "Eq")
+                && !vtys
+                    .iter()
+                    .any(|t| co_float_sau(t, self.tbl, &mut Vec::new()))
+            {
+                if let Some(mut f) = self.sinh_eq(ty.clone(), &name, node.span) {
+                    f.generics = generics.clone();
+                    methods.push(f);
+                    sinh_eq = true;
+                }
+            }
+            if sinh_show {
+                self.impl_pairs
+                    .push((ty.clone(), "Show".to_string(), node.span));
+            }
+            if sinh_eq {
+                self.impl_pairs
+                    .push((ty.clone(), "Eq".to_string(), node.span));
+            }
+            if !methods.is_empty() {
+                ra.push(HItem::Impl(HImpl {
+                    trait_name: None,
+                    ty,
+                    span: node.span,
+                    methods,
+                }));
+            }
+            return;
+        }
         // `enum show` **cắt** (nợ, VD-98 (3)); `enum eq` dùng `==` sẵn có.
         // Lượt 1c chạy **trước** `lower_enum` ⇒ `TypeTable` chưa có biến thể; đọc CST.
         self.sinh_derive(
@@ -141,6 +263,88 @@ impl<'a> Lowerer<'a> {
             },
             ra,
         );
+    }
+
+    /// **ST-871** — sinh `Json` concrete cho một instantiation generic (gọi từ `inst_rec`/`inst_enum`).
+    pub(crate) fn sinh_derive_inst(&mut self, la_rec: bool, id: u32) {
+        let key = (u8::from(!la_rec), id);
+        if self.derive_inst_done.contains(&key) {
+            return;
+        }
+        let meta = if la_rec {
+            let base = self.tbl.rec_base_id(RecId(id));
+            self.derive_gen
+                .iter()
+                .find(|g| g.rec_base == Some(base))
+                .cloned()
+        } else {
+            let base = self.tbl.enum_base_id(EnumId(id));
+            self.derive_gen
+                .iter()
+                .find(|g| g.enum_base == Some(base))
+                .cloned()
+        };
+        let Some(meta) = meta else {
+            return;
+        };
+        self.derive_inst_done.push(key);
+        let ty = if la_rec {
+            Type::Record(RecId(id))
+        } else {
+            Type::Enum(EnumId(id))
+        };
+        let mut co_eq_loi = false;
+        if meta.derives.iter().any(|d| d == "Eq") {
+            let mut da_tham = Vec::new();
+            if co_float_sau(&ty, self.tbl, &mut da_tham) {
+                co_eq_loi = true;
+                let msg = format!(
+                    "derive `Eq` không dùng được cho `{}`: trường/biến thể chứa số thực/hàm so sánh không toàn phần (VD-93)",
+                    self.tbl.show(&ty)
+                );
+                self.diag(&vis_diag::TYPE_CODES[2], msg, meta.span);
+            }
+        }
+        let file_frame = self.ensure_mod_frame();
+        let luu_scope = std::mem::replace(&mut self.scope, vec![file_frame]);
+        let mut methods: Vec<HFn> = Vec::new();
+        if meta.derives.iter().any(|d| d == "Show") {
+            let f = if la_rec {
+                let truong: Vec<(String, Type)> = self
+                    .tbl
+                    .rec(RecId(id))
+                    .map(|r| {
+                        r.fields
+                            .iter()
+                            .map(|f| (f.name.clone(), f.ty.clone()))
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                self.sinh_show(ty.clone(), &meta.name, &truong, meta.span)
+            } else {
+                self.sinh_show_enum(ty.clone(), &meta.name, meta.span)
+            };
+            if let Some(f) = f {
+                methods.push(f);
+            }
+        }
+        if meta.derives.iter().any(|d| d == "Eq") && !co_eq_loi {
+            if let Some(f) = self.sinh_eq(ty.clone(), &meta.name, meta.span) {
+                methods.push(f);
+            }
+        }
+        if !methods.is_empty() {
+            self.derived.push(HItem::Impl(HImpl {
+                trait_name: None,
+                ty: ty.clone(),
+                span: meta.span,
+                methods,
+            }));
+        }
+        if meta.derives.iter().any(|d| d == "Json") {
+            self.sinh_json_inst(&ty, &meta.name, meta.span);
+        }
+        self.scope = luu_scope;
     }
 
     fn sinh_derive(&mut self, src: DeriveNguon, ra: &mut Vec<HItem>) {
@@ -218,14 +422,34 @@ impl<'a> Lowerer<'a> {
                 }
             }
         }
-        if self
-            .impls
-            .iter()
-            .any(|(t, n, _)| n == ten_pt && self.cung_kieu_impl(t, ty))
-        {
+        // **ST-871**: generated concrete method cho instantiation được phép bỏ qua bản template
+        // `derives` sinh ra trước đó (nhưng vẫn nhường user impl tay).
+        let la_inst = matches!(ty, Type::Record(id) if self.tbl.rec_inst_of(*id).is_some())
+            || matches!(ty, Type::Enum(id) if self.tbl.enum_inst_of(*id).is_some());
+        if self.impls.iter().any(|(t, n, sym)| {
+            n == ten_pt
+                && self.cung_kieu_impl(t, ty)
+                && !(la_inst
+                    && self
+                        .symbols
+                        .impls
+                        .iter()
+                        .any(|r| r.sym == *sym && r.la_derives && r.mod_id == self.opts.mod_id))
+        }) {
             return None;
         }
-        let sym = self.declare(&format!("{ten}.{ten_pt}"), SymKind::Item, span, None);
+        // **ST-871**: instantiation concrete cùng tên gốc (`Hop[int]`/`Hop[str]`) cần tên
+        // ký hiệu nội bộ duy nhất để không va `VS0302` trong khung tệp.
+        let ten_sym = match ty {
+            Type::Record(id) if self.tbl.rec_inst_of(*id).is_some() => {
+                format!("{ten}#{}", id.0)
+            }
+            Type::Enum(id) if self.tbl.enum_inst_of(*id).is_some() => {
+                format!("{ten}#{}", id.0)
+            }
+            _ => ten.to_string(),
+        };
+        let sym = self.declare(&format!("{ten_sym}.{ten_pt}"), SymKind::Item, span, None);
         // Mọi lần gọi `sinh_pt` đều là derives ⇒ `la_derives` luôn true ở điểm dựng này.
         self.dang_ky_impl(
             ty,
@@ -247,7 +471,7 @@ impl<'a> Lowerer<'a> {
                 sym: s,
                 ty: t.clone(),
                 named: false,
-                is_self: false,
+                is_self: n == &"self",
                 is_var_self: false,
                 default: None,
                 variadic: false,
@@ -255,8 +479,16 @@ impl<'a> Lowerer<'a> {
         }
         let body = dung(&ids);
         self.pop_frame();
+        self.fn_params.insert(
+            sym,
+            params
+                .iter()
+                .map(|p| (p.name.clone(), p.ty.clone()))
+                .collect(),
+        );
+        self.fn_ret.insert(sym, m.ret.clone());
         Some(HFn {
-            name: format!("{ten}.{ten_pt}"),
+            name: format!("{ten_sym}.{ten_pt}"),
             span,
             sym,
             kind: FnKind::ImplMethod,
@@ -386,6 +618,20 @@ impl<'a> Lowerer<'a> {
                 }]
             },
         )
+    }
+}
+
+/// **ST-871** — kiểu template `Name[T1, T2]` dạng `TypeRef` (ký hiệu tham số kiểu).
+fn kieu_generic_tmpl(ten: &str, params: &[String]) -> Type {
+    Type::TypeRef {
+        name: ten.to_string(),
+        args: params
+            .iter()
+            .map(|p| Type::TypeRef {
+                name: p.clone(),
+                args: Vec::new(),
+            })
+            .collect(),
     }
 }
 

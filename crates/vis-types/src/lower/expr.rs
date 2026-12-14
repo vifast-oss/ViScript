@@ -551,7 +551,10 @@ impl<'a> Lowerer<'a> {
                     .child(NodeKind::Args)
                     .map(|a| self.lower_args_expect(a, &callee, expect.as_ref()))
                     .unwrap_or_default();
-                self.hoan_tat_goi(callee, args, named, expect.as_ref(), span)
+                let type_args = (node.kind == NodeKind::GenericCall)
+                    .then(|| node.child(NodeKind::Generics))
+                    .flatten();
+                self.hoan_tat_goi(callee, args, named, expect.as_ref(), type_args, span)
             }
             NodeKind::Index => {
                 let mut it = node.children();

@@ -499,8 +499,13 @@ type Email(str)            # newtype trong suốt; Email("a@b") / let Email(s) =
 - Enum: dựng bằng `Circle(2.0)` hoặc `Circle(r: 2.0)`; pattern hỗ trợ cả tên trần (`Circle(r)`) lẫn
   có tiền tố kiểu (`Shape.Circle(r)`).
 - `derives` chỉ nhận **`Eq`, `Show`, `Json`**. `Eq` từ chối trường `float`/hàm; `Json` từ chối
-  `cap`/`Chan`/`Task`/hàm; derive trên kiểu generic bị từ chối `VS0403`.
-- `type`/`enum` generic dùng `[T]`; khởi tạo `Hop[int]`.
+  `cap`/`Chan`/`Task`/hàm. Trên `type[T]`/`enum[T]`, `derives` được sinh theo **instantiation
+  thật** (`ST-871`): `Eq` kiểm `float`/hàm sau khi thay thế (`Hop[float]` ⇒ `VS0403` khi
+  instantiate); `Json` dựng descriptor riêng cho từng tổ hợp và từ chối instantiation chứa
+  kiểu đệ quy; gọi tĩnh `Type.from_json[T](j)` có thể ép tường minh instantiation.
+- `type`/`enum` generic dùng `[T]`; khởi tạo `Hop[int]`. Trường đệ quy kiểu generic
+  (`next: Node[T]?`) được chuẩn hoá về đúng instantiation `Node[int]` nên danh sách/cây generic
+  chạy bình thường (`ST-871`).
 - Alias/newtype **trong suốt**: cùng kiểu, cùng runtime; không có kiểm kiểu mới.
 
 ### 4.3 Suy kiểu và chuyển đổi
@@ -617,8 +622,9 @@ Ngữ nghĩa số:
 - Tham số bất biến; chỉ `var self` được gán. `&self` được chấp nhận và hạ như `self`.
 - Closure: `x => expr`, `(a, b) => expr`, `(x: T) -> U => expr`, `fn(x: T) -> U: suite`.
   Closure bắt biến theo giá trị; không có closure đa hình.
-- Generic: `fn f[T](x: T) -> T`; ràng buộc `[T: Show]`, `[R: has {size: size}]` **mới parse,
-  chưa enforce** (dùng `dyn Trait` cho đa hình động); gọi tường minh `f[int](x)`.
+- Generic: `fn f[T](x: T) -> T`; ràng buộc `[T: Show]`, `[R: has {size: size}]` được kiểm tại
+  điểm gọi (`ST-810`: kiểu cụ thể không impl ⇒ `VS0412`, gọi method ngoài bound ⇒ `VS0403`);
+  dùng `dyn Trait` cho đa hình động; gọi tường minh `f[int](x)`.
 - Trait: `trait T:` + method chữ ký (có thể có thân mặc định); `impl T for X:`; `impl X:` method
   nội tại. Hỗ trợ đa hình động **`dyn Trait`** / **`list[dyn Trait]`** bằng dispatch tra theo tên
   kiểu runtime + tên method (0 `unsafe`) cho trait đối tượng an toàn (phương thức nhận `self`,
@@ -630,8 +636,9 @@ Ngữ nghĩa số:
   lúc chạy tra theo **tên kiểu runtime + tên method**; chiều trait được lấy tĩnh tại điểm gọi,
   không nằm trong khóa runtime (theo VD-600).
 - `Show` dựng sẵn: `fn show(self) -> str`; `Error: Show` với `message/source/span`.
-- `derives Show/Eq/Json` sinh method thật; `Json` sinh `to_json() -> Json` và
-  `Type.from_json(j: Json) -> Result[Type, Error]`.
+- `derives Show/Eq/Json` sinh method thật (kể cả kiểu generic theo instantiation thật — `ST-871`);
+  `Json` sinh `to_json() -> Json` và `Type.from_json(j: Json) -> Result[Type, Error]`, hỗ trợ
+  `Type.from_json[T](j)` khi cần chọn instantiation generic.
 - Không có overload theo kiểu; khai trùng tên cùng phạm vi là `VS0302`.
 
 ### 4.8 Phạm vi, che tên, bất biến

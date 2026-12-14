@@ -318,18 +318,9 @@ impl<'a> Lowerer<'a> {
                 );
                 continue;
             }
-            // **ST-57 (VD-93 (3))**: chưa **sinh mã** derive cho kiểu **generic** (cần dispatch theo
-            // `T` — VS1b) ⇒ chẩn đoán **tĩnh**, không sinh.
-            if !self.generics_of(node).is_empty() {
-                self.diag(
-                    &TYPE_CODES[2],
-                    format!(
-                        "derive `{d}` trên kiểu **generic** chưa hỗ trợ (không sinh mã — VD-98)"
-                    ),
-                    node.span,
-                );
-                break;
-            }
+            // **ST-871**: `derives` trên kiểu generic được hỗ trợ — `Eq` kiểm theo từng
+            // instantiation thật ở `sinh_derive_inst`; ở đây vẫn soi phần kiểu cụ thể hiển nhiên
+            // (`float`/`cap` khai thẳng trong trường/biến thể).
             // Trường `float`/`Fn` với `Eq`: `==` trên số thực là **không toàn phần** ⇒ `VS0403` **tĩnh**.
             if d == "Eq" {
                 for t in field_tys {

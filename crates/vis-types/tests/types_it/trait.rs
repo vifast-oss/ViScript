@@ -289,8 +289,9 @@ fn derives_eq_truong_float_bao_vs0403() {
 }
 
 #[test]
-fn derives_show_tren_kieu_generic_bao_vs0403() {
-    co("type Hop[T] derives Show:\n    gia_tri: T\n", "VS0403");
+fn derives_show_tren_kieu_generic_duoc_ho_tro() {
+    sach("type Hop[T] derives Show:\n    gia_tri: T\n\nlet h = Hop[int](gia_tri: 1)\nprint(h.show())\n");
+    sach("enum Or[T] derives Eq, Show:\n    A(v: T)\n    B\n\nlet x: Or[int] = Or.A(1)\nprint(x.show())\n");
 }
 
 #[test]

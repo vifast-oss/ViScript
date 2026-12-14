@@ -217,6 +217,129 @@ impl<'a> Lowerer<'a> {
         self.derived.extend(ra);
     }
 
+    /// **ST-871** — sinh `to_json`/`from_json` cho một instantiation generic concrete với
+    /// descriptor dựng từ kiểu trường đã thay thế thật.
+    pub(super) fn sinh_json_inst(&mut self, ty: &Type, ten: &str, span: vis_syntax::Span) {
+        if !self.json_hop_le(ty, 0) {
+            self.diag(
+                &TYPE_CODES[4],
+                format!(
+                    "derive `Json` không dùng được cho `{ten}`: trường/biến thể chứa `cap`/`Chan`/`Task`/hàm hoặc kiểu đệ quy (không mã hoá được)"
+                ),
+                span,
+            );
+            return;
+        }
+        let d = self.desc_concrete(ty, &mut Vec::new(), 0);
+        let mut methods = Vec::new();
+        if let Some(f) = self.sinh_json_to(ty, ten, &d, span) {
+            methods.push(f);
+        }
+        if let Some(f) = self.sinh_json_from(ty, ten, &d, span) {
+            methods.push(f);
+        }
+        if !methods.is_empty() {
+            self.derived.push(HItem::Impl(HImpl {
+                trait_name: None,
+                ty: ty.clone(),
+                span,
+                methods,
+            }));
+        }
+    }
+
+    fn desc_concrete(&self, ty: &Type, da_tham: &mut Vec<(u8, u32)>, depth: usize) -> String {
+        if depth > 16 {
+            return "_".into();
+        }
+        match ty {
+            Type::Int => "i".into(),
+            Type::Float => "f".into(),
+            Type::Str => "s".into(),
+            Type::Bool => "b".into(),
+            Type::Bytes => "y".into(),
+            Type::Path => "h".into(),
+            Type::Char => "c".into(),
+            Type::Unit => "u".into(),
+            Type::Size => "z".into(),
+            Type::Duration => "d".into(),
+            Type::Percent => "p".into(),
+            Type::Opt(t) => format!("O{}", self.desc_concrete(t, da_tham, depth + 1)),
+            Type::List(t) => format!("L{}", self.desc_concrete(t, da_tham, depth + 1)),
+            Type::Set(t) => format!("S{}", self.desc_concrete(t, da_tham, depth + 1)),
+            Type::Map(a, b) => format!(
+                "M{}{}",
+                self.desc_concrete(a, da_tham, depth + 1),
+                self.desc_concrete(b, da_tham, depth + 1)
+            ),
+            Type::Result(a, b) => format!(
+                "R{}{}",
+                self.desc_concrete(a, da_tham, depth + 1),
+                self.desc_concrete(b, da_tham, depth + 1)
+            ),
+            Type::Record(id) => {
+                if da_tham.contains(&(0, id.0)) {
+                    return "_".into();
+                }
+                da_tham.push((0, id.0));
+                let out = match self.tbl.rec(*id) {
+                    Some(r) => {
+                        let name = r.name.clone().unwrap_or_default();
+                        let mut out = format!("T{name}{{");
+                        for (i, f) in r.fields.iter().enumerate() {
+                            if i > 0 {
+                                out.push(';');
+                            }
+                            out.push_str(&f.name);
+                            out.push(':');
+                            out.push_str(&self.desc_concrete(&f.ty, da_tham, depth + 1));
+                        }
+                        out.push('}');
+                        out
+                    }
+                    None => "_".into(),
+                };
+                da_tham.pop();
+                out
+            }
+            Type::Enum(id) => {
+                if da_tham.contains(&(1, id.0)) {
+                    return "_".into();
+                }
+                da_tham.push((1, id.0));
+                let out = match self.tbl.enum_def(*id) {
+                    Some(e) => {
+                        let mut out = format!("E{}{{", e.name);
+                        for (i, v) in e.variants.iter().enumerate() {
+                            if i > 0 {
+                                out.push(';');
+                            }
+                            out.push_str(&v.name);
+                            out.push(':');
+                            if v.fields.is_empty() {
+                                out.push('_');
+                            } else {
+                                for (j, f) in v.fields.iter().enumerate() {
+                                    if j > 0 {
+                                        out.push('|');
+                                    }
+                                    out.push_str(&self.desc_concrete(&f.ty, da_tham, depth + 1));
+                                }
+                            }
+                        }
+                        out.push('}');
+                        out
+                    }
+                    None => "_".into(),
+                };
+                da_tham.pop();
+                out
+            }
+            Type::TypeRef { name, .. } if name == "Json" => "j".into(),
+            _ => "_".into(),
+        }
+    }
+
     /// **ST-302 (#8)**: kiểu mã hoá JSON được? Từ chối `cap`/`Chan`/`Task`/`fn` ở mọi độ sâu.
     pub(super) fn json_hop_le(&self, t: &Type, depth: usize) -> bool {
         if depth > 16 {

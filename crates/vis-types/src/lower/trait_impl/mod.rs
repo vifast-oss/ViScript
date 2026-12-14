@@ -246,11 +246,26 @@ impl<'a> Lowerer<'a> {
     /// (cùng tên `Config` ở hai module là hai kiểu khác nhau); `TypeRef` generic so tên.
     pub(crate) fn cung_kieu_impl(&self, a: &Type, b: &Type) -> bool {
         match (a, b) {
+            // **ST-871**: hai instantiation concrete khác đối số kiểu là hai kiểu khác nhau
+            // (`Hop[int] ≠ Hop[str]`); bản khai báo gốc (không phải instantiation) vẫn khớp mọi
+            // instantiation cùng họ như trước.
             (Type::Record(x), Type::Record(y)) => {
-                self.tbl.rec_base_id(*x) == self.tbl.rec_base_id(*y)
+                if x == y {
+                    true
+                } else if self.tbl.rec_base_id(*x) != self.tbl.rec_base_id(*y) {
+                    false
+                } else {
+                    !(self.tbl.rec_inst_of(*x).is_some() && self.tbl.rec_inst_of(*y).is_some())
+                }
             }
             (Type::Enum(x), Type::Enum(y)) => {
-                self.tbl.enum_base_id(*x) == self.tbl.enum_base_id(*y)
+                if x == y {
+                    true
+                } else if self.tbl.enum_base_id(*x) != self.tbl.enum_base_id(*y) {
+                    false
+                } else {
+                    !(self.tbl.enum_inst_of(*x).is_some() && self.tbl.enum_inst_of(*y).is_some())
+                }
             }
             (Type::TypeRef { name: n1, .. }, Type::TypeRef { name: n2, .. }) => n1 == n2,
             (Type::Record(_) | Type::Enum(_), Type::TypeRef { name, .. })
@@ -285,6 +300,19 @@ impl<'a> Lowerer<'a> {
             if self.cung_kieu_impl(&r.ty, ty) {
                 ra.push(r.sym);
             }
+        }
+        // **ST-871**: receiver là instantiation concrete ⇒ ưu tiên impl đúng id instantiation
+        // (bản sinh concrete cho `derives`/impl chuyên biệt) hơn bản template `Hop[T]`.
+        let exact: Vec<u32> = self
+            .impls
+            .iter()
+            .filter(|(t, n, _)| n == name && t == ty)
+            .map(|(_, _, sym)| *sym)
+            .collect();
+        let la_inst = matches!(ty, Type::Record(id) if self.tbl.rec_inst_of(*id).is_some())
+            || matches!(ty, Type::Enum(id) if self.tbl.enum_inst_of(*id).is_some());
+        if la_inst && !exact.is_empty() {
+            return exact;
         }
         ra
     }

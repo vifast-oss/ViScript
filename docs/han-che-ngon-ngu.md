@@ -76,8 +76,9 @@ Còn hạn chế: **tự ép** `T` trần → `dyn Trait` (mục 9). Bound `T: T
 khi phần tử còn là `T` trần (để không chối oan nhiều instantiation hợp lệ), và **không được
 kiểm lại** khi `T` thành kiểu cụ thể. Ví dụ `fn f[T](xs: list[T]) -> list[int]: xs.map((x: int) => 1)`
 với `f(["a"])` vẫn qua `check` và trả `[1]`; tương tự `Option[T]`/`Result[T,E]`. Hãy để closure
-**không chú thích** (suy luận theo `T`) hoặc kiểm kiểu ở điểm gọi; đây là nợ chung của tyck
-generic (SO-NO #237, `docs/xu-ly-generic.md`).
+**không chú thích** (suy luận theo `T`) hoặc kiểm kiểu ở điểm gọi. Đây là giới hạn đã chốt
+(SO-NO #237 đóng ở `ST-813`: kiểm xét-hết/tại instantiation không khả thi khi `T` là kiểu người
+dùng/đệ quy), ghi nhận lại trong đợt audit `ST-871` (`docs/xu-ly-generic.md` §7).
 
 ## 3. Chuỗi `"..."` có nội suy `{expr}` — JSON inline dễ lỗi
 

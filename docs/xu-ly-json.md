@@ -172,7 +172,10 @@ fn main():
 Thêm `derives Json` vào `type`/`enum` để sinh `.to_json()` (chuyển giá trị, trap nếu không
 chuyển được) và `.from_json(j) -> Result[T, Error]`. Khoá object là `str` trần giống
 `json.decode`, nên `json.encode`/`get_path`/`set_path` dùng được ngay. `map` lồng phải có khoá
-`str`/`path`/`char` (khoá số ⇒ trap); `type` generic `derives Json` chưa hỗ trợ.
+`str`/`path`/`char` (khoá số ⇒ trap). `type[T]`/`enum[T]` generic `derives Json` được hỗ trợ
+theo từng instantiation (`Box[int]`, `Pair[int, str]`); gọi tĩnh `Box.from_json[int](j)` khi
+có nhiều instantiation. Kiểu generic **đệ quy** vẫn bị từ chối khi instantiate (descriptor JSON
+hữu hạn không biểu diễn chu trình).
 
 ```python
 use std.json

@@ -107,6 +107,8 @@ impl<'a> Lowerer<'a> {
             impl_pairs: Vec::new(),
             kieu_ngoai,
             derived: Vec::new(),
+            derive_gen: Vec::new(),
+            derive_inst_done: Vec::new(),
             rec_tmpl: Vec::new(),
             enum_tmpl: Vec::new(),
             inst_cache: Vec::new(),

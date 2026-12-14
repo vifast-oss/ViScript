@@ -156,6 +156,16 @@ pub fn lower_into(
     l.finish()
 }
 
+/// **ST-871** — khai báo generic có `derives` (sinh `Json` theo từng instantiation concrete).
+#[derive(Debug, Clone)]
+pub(crate) struct DeriveGen {
+    pub(crate) name: String,
+    pub(crate) derives: Vec<String>,
+    pub(crate) rec_base: Option<RecId>,
+    pub(crate) enum_base: Option<EnumId>,
+    pub(crate) span: Span,
+}
+
 // **ST-514 lát 2 (#227)**: khi `expect` là `Float`, literal `int` được phát thành
 // `Float` thật ngay ở tầng hạ (mở return/container/enum/Some theo quyết định có
 // điều kiện của Agent 0 sau khi định giá rẻ hơn giữ-chối).
@@ -187,6 +197,10 @@ struct Lowerer<'a> {
     kieu_ngoai: Vec<String>,
     /// **ST-57**: `impl` **sinh** từ `derives` (nối cuối `items` ở cuối `run()`).
     derived: Vec<HItem>,
+    /// **ST-871**: metadata `derives` của khai báo generic để sinh/kiểm theo instantiation thật.
+    derive_gen: Vec<DeriveGen>,
+    /// **ST-871**: các instantiation đã sinh derives concrete `(0=record, 1=enum, id)`.
+    derive_inst_done: Vec<(u8, u32)>,
     /// ST-29: kiểu tĩnh của biến (chỉ từ **chú thích** tường minh: tham số + `let`/`var`).
     type_env: std::collections::HashMap<u32, Type>,
     /// ST-29: tên kiểu của `impl` đang hạ (để tái dùng sym đã khai ở lượt thu thập).

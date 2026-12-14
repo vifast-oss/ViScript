@@ -2,8 +2,8 @@
 # Xử lý generic thực hành
 
 Generic cho phép viết hàm/kiểu dùng chung mà vẫn giữ kiểu cụ thể tại điểm gọi. Trang này chốt
-generic hàm, record/enum generic, method, lồng/đảo tham số và các **giới hạn thật** (bound chưa
-enforce, `derives` generic chưa hỗ trợ, đệ quy kiểu generic). Phần cơ bản xem
+generic hàm, record/enum generic, method, lồng/đảo tham số, `derives` cho kiểu generic, đệ quy
+kiểu generic và các giới hạn thật còn lại. Phần cơ bản xem
 [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md) §6; trait xem [`xu-ly-trait.md`](xu-ly-trait.md).
 
 ## 1. Hàm generic: suy luận và gọi tường minh
@@ -118,11 +118,33 @@ fn main():
     print(n.gia_tri.gia_tri)
 ```
 
-## 6. Đệ quy: hàm được, kiểu thì chưa
+## 6. Đệ quy: hàm và kiểu generic
 
-Hàm generic đệ quy chạy tốt (`lap[T]`). **Đệ quy kiểu** kiểu `type Node[T]: next: Node[T]?`
-hiện **chưa hỗ trợ**: dựng nút là `VS0412` dù đã chú thích, trong khi bản không generic cùng
-mẫu chạy được. Thiết kế danh sách/cây generic bằng list/map hoặc bản không generic.
+Hàm generic đệ quy chạy tốt (`lap[T]`). **Kiểu generic đệ quy** cũng chạy: trường
+`next: Node[T]?` được chuẩn hoá về đúng instantiation `Node[int]` sau khi thay `T` (có chống
+mở rộng vô hạn bằng placeholder trong bảng kiểu), nên dựng nút, duyệt, `show()` và `eq()` đều
+sạch ở cả trình thông dịch lẫn VM. Enum generic đệ quy (`Cay[T]` có `Nut(l, r)`) hoạt động
+tương tự.
+
+```python
+type Node[T] derives Eq, Show:
+    val: T
+    next: Node[T]?
+
+fn cong(n: Node[int]) -> int:
+    match n.next:
+        Some(t): n.val + cong(t)
+        None: n.val
+
+fn main():
+    let ds = Node[int](val: 1, next: Some(Node[int](val: 2, next: None)))
+    print(cong(ds))
+    print(ds.show())
+```
+
+Giới hạn còn lại: `derives Json` trên kiểu generic đệ quy bị chối khi instantiate (descriptor
+JSON hữu hạn không biểu diễn chu trình); kiểu đệ quy không generic vẫn dùng `derives Eq/Show`.
+Hàm generic đệ quy:
 
 ```python
 fn lap[T](x: T, n: int) -> T:
@@ -136,24 +158,36 @@ fn main():
     print(lap(7, 2))
 ```
 
-## 7. Bound, `derives` và bảng giới hạn
+## 7. Bound, `derives` generic và bảng giới hạn
+
+`derives Eq, Show, Json` **hỗ trợ trên `type[T]`/`enum[T]`** (`ST-871`). Phương thức được sinh
+theo từng instantiation thật: `Hop[int]` và `Hop[str]` có descriptor JSON riêng, `Eq` kiểm
+`float`/hàm theo trường đã thay thế (nên `Hop[T] derives Eq` sạch khi khai báo nhưng
+`Hop[float]` bị `VS0403` khi instantiate). `Show`/`Eq` vẫn dùng được trong thân hàm generic
+(`fn mo_ta[T](h: Hop[T]) -> str: h.show()`). Với `from_json` tĩnh: gọi tường minh
+`Hop.from_json[int](j)`, hoặc gọi `Hop.from_json(j)` khi chỉ có một instantiation / kiểu đích
+suy được từ ngữ cảnh.
 
 | Việc | Hiện trạng |
 |---|---|
 | `fn f[T: Trait](x: T)` | **Đã enforce tại điểm gọi** (`ST-810`): kiểu cụ thể không impl ⇒ `VS0412`; gọi method ngoài bound ⇒ `VS0403` |
-| `derives Json`/`Show` trên generic | Chưa hỗ trợ (`VS0403`); dùng record cụ thể hoặc impl tay |
+| `derives Eq/Show/Json` trên generic | **Đã hỗ trợ** (`ST-871`), sinh theo instantiation thật; `Eq` từ chối instantiation chứa `float`/hàm; `Json` từ chối instantiation đệ quy/`cap`/`Task` |
 | Variadic generic `...xs: T` | Không có (`VS0412`); nhận `list[T]` |
-| Gọi tường minh `f[int](x)` | **Không ép** kiểu đối số; chú thích đích mới chặn |
-| Đệ quy kiểu generic | Chưa hỗ trợ (`Node[T]?` ⇒ `VS0412`) |
+| Gọi tường minh `f[int](x)` | **Không ép** kiểu đối số của hàm thường; chú thích đích mới chặn. Riêng `Type.from_json[T](j)` dùng đối số kiểu để chọn instantiation |
+| Đệ quy kiểu generic | **Đã hỗ trợ** (`Node[T]?`, enum cây generic) |
 | Enum generic variant rỗng | Phải chú thích `let e: Hop[str] = Hop.Khong` |
 | Đa hình động | Dùng `dyn Trait` (xem [`xu-ly-trait.md`](xu-ly-trait.md)) |
+| HOF trong thân generic | Chú thích tham số closure có thể được **carve** khi gặp `T` trần (`#237` đã đóng là giới hạn có lý do — tự kiểm ở điểm gọi hoặc để closure không chú thích) |
 
 Bẫy thường gặp:
 
-- **Bound chỉ để đọc/parse** — đừng tin nó chặn kiểu; tự kiểm trong thân hoặc dùng `dyn`.
+- **`Hop[float]` với `derives Eq`** — khai báo generic sạch nhưng instantiation `float` bị
+  `VS0403`; dùng kiểu cụ thể không `Eq` hoặc bỏ `Eq`.
+- **`Hop.from_json(j)` mơ hồ khi có nhiều instantiation** — truyền đối số kiểu
+  `Hop.from_json[int](j)` hoặc chú thích đích để chọn bản.
+- **`derives Json` với kiểu đệ quy** — descriptor hữu hạn; cắt đệ quy bằng `list[T]` hoặc bản
+  không generic nếu cần JSON.
 - **`f[int]("a")` vẫn chạy** — generic không phải ép kiểu; chú thích biến/đối số nếu cần.
-- **`derives` trên generic là `VS0403`** — kể cả `Show`; viết impl tay.
 - **Variant rỗng không suy được `T`** — chú thích đích, đừng gọi `Hop[int].Some`.
-- **Đệ quy kiểu generic hỏng** — chỉ đệ quy **hàm** là an toàn.
 - **Hai impl chuyên biệt cùng method** — `VS0302`/`VS0403`; gộp hoặc đổi tên.
 - **Không có variadic generic** — dùng `list[T]` và kiểm phần tử.

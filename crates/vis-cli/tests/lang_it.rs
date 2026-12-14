@@ -32,6 +32,8 @@ mod st316b;
 mod st325d;
 #[path = "lang_it/st380b_pattern_prefix.rs"]
 mod st380b_pattern_prefix;
+#[path = "lang_it/st871_generic.rs"]
+mod st871_generic;
 #[path = "lang_it/stage_dau.rs"]
 mod stage_dau;
 #[path = "lang_it/trait_cli.rs"]

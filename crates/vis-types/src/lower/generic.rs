@@ -184,8 +184,79 @@ impl<'a> Lowerer<'a> {
         let id = self
             .tbl
             .push_rec_inst(base, name.to_string(), args.clone(), def);
-        self.inst_cache.push(((name.to_string(), args), id.0));
+        self.inst_cache
+            .push(((name.to_string(), args.clone()), id.0));
+        // **ST-871**: chuẩn hoá trường sau khi thay tham số — `Node[T]?` thành
+        // `Node[int]?` phải quy về đúng instantiation `Type::Record(id)` (có placeholder
+        // trong `tbl`/`inst_cache` nên tự tham chiếu không đệ quy vô hạn).
+        let norm: Vec<Type> = self
+            .tbl
+            .rec(id)
+            .map(|r| r.fields.iter().map(|f| f.ty.clone()).collect::<Vec<Type>>())
+            .unwrap_or_default()
+            .iter()
+            .map(|t| self.chuan_hoa_inst_ty(t))
+            .collect();
+        if let Some(r) = self.tbl.rec_mut(id) {
+            for (f, t) in r.fields.iter_mut().zip(norm) {
+                f.ty = t;
+            }
+        }
+        self.sinh_derive_inst(true, id.0);
         Some(id)
+    }
+
+    /// **ST-871** — biến `TypeRef{"Node", [int]}` (sau `thay`) thành `Type::Record/Enum`
+    /// instantiation thật; đệ quy qua container/hàm. Giữ `TypeRef` nếu còn ký hiệu hoặc
+    /// chưa có template.
+    fn chuan_hoa_inst_ty(&mut self, ty: &Type) -> Type {
+        match ty {
+            Type::TypeRef { name, args } if !args.is_empty() => {
+                let args: Vec<Type> = args.iter().map(|a| self.chuan_hoa_inst_ty(a)).collect();
+                let co_ky_hieu = args.iter().any(|a| {
+                    matches!(a, Type::TypeRef { args, .. } if args.is_empty())
+                        || a.is_error_or_unknown()
+                });
+                if !co_ky_hieu {
+                    if let Some((_, base)) = self.rec_names.iter().find(|(n, _)| n == name).cloned()
+                    {
+                        if let Some(id) = self.inst_rec(name, base, args.clone()) {
+                            return Type::Record(id);
+                        }
+                    } else if let Some((_, base)) =
+                        self.enum_names.iter().find(|(n, _)| n == name).cloned()
+                    {
+                        if let Some(id) = self.inst_enum(name, base, args.clone()) {
+                            return Type::Enum(id);
+                        }
+                    }
+                }
+                Type::TypeRef {
+                    name: name.clone(),
+                    args,
+                }
+            }
+            Type::List(t) => Type::List(Box::new(self.chuan_hoa_inst_ty(t))),
+            Type::Set(t) => Type::Set(Box::new(self.chuan_hoa_inst_ty(t))),
+            Type::Stream(t) => Type::Stream(Box::new(self.chuan_hoa_inst_ty(t))),
+            Type::Opt(t) => Type::Opt(Box::new(self.chuan_hoa_inst_ty(t))),
+            Type::Map(a, b) => Type::Map(
+                Box::new(self.chuan_hoa_inst_ty(a)),
+                Box::new(self.chuan_hoa_inst_ty(b)),
+            ),
+            Type::Result(a, b) => Type::Result(
+                Box::new(self.chuan_hoa_inst_ty(a)),
+                Box::new(self.chuan_hoa_inst_ty(b)),
+            ),
+            Type::Fn(ps, r) => Type::Fn(
+                ps.iter()
+                    .map(|p| self.chuan_hoa_inst_ty(p))
+                    .collect::<Vec<_>>()
+                    .into_boxed_slice(),
+                Box::new(self.chuan_hoa_inst_ty(r)),
+            ),
+            other => other.clone(),
+        }
     }
 
     /// `Or[int, str]` ⇒ `EnumId` **riêng** (intern theo tổ hợp).
@@ -233,7 +304,31 @@ impl<'a> Lowerer<'a> {
         let id = self
             .tbl
             .push_enum_inst(base, name.to_string(), args.clone(), base_def);
-        self.inst_cache.push(((name.to_string(), args), id.0));
+        self.inst_cache
+            .push(((name.to_string(), args.clone()), id.0));
+        // **ST-871**: chuẩn hoá biến thể sau khi thay tham số (cùng lý do như `inst_rec`).
+        let norm: Vec<Vec<Type>> = self
+            .tbl
+            .enum_def(id)
+            .map(|e| {
+                e.variants
+                    .iter()
+                    .map(|v| v.fields.iter().map(|f| f.ty.clone()).collect())
+                    .collect()
+            })
+            .unwrap_or_default();
+        let norm: Vec<Vec<Type>> = norm
+            .iter()
+            .map(|fs| fs.iter().map(|t| self.chuan_hoa_inst_ty(t)).collect())
+            .collect();
+        if let Some(e) = self.tbl.enum_mut(id) {
+            for (v, fs) in e.variants.iter_mut().zip(norm) {
+                for (f, t) in v.fields.iter_mut().zip(fs) {
+                    f.ty = t;
+                }
+            }
+        }
+        self.sinh_derive_inst(false, id.0);
         Some(id)
     }
 }
