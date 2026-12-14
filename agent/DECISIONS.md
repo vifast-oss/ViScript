@@ -11749,3 +11749,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bằng chứng mở sóng** (subagent độc lập, tái hiện được): `spawn(1)` lỗi `VS0201`; shadow VM
   `141` vs interp `42`; inline `VS0413` bị bỏ qua; frame in `1` vs VM `0`; `--tên` VM in `1,2`
   vs frame `2,1`. Không tag `v0.6.0`; kết thúc sẽ có `R170`/`VD-882` và cổng đầy đủ.
+
+### VD-882 — Nghiệm thu `R170`/`ST-844c3`: sửa lỗi audit closure + scope (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: sau `R169`, 4 subagent đọc-only tái hiện được 6 lỗi closure/frame và 7 lỗi scope
+  (B1..B4, M1/M2, L1). Sóng C3 sửa đúng đắn, không mở tính năng mới, không đổi `VBC1`/`Value`.
+- **Kết quả**:
+  1. `spawn(...)` là lời gọi hàm tên `spawn` (parser lookahead chỉ vào nhánh lambda inline khi sau
+     ngoặc cân bằng có `(`); VM chọn closure theo `sym`; `--tên` đánh giá theo thứ tự nguồn;
+     `capture_tinh` gom `Lam` toàn chương trình + quét `let … else` + cập nhật khi gán lại.
+  2. `join_all_off` bỏ task `scope_huy`; `Work::ApplyTry` huỷ scope như `DoReturn`; cancel tường
+     minh gọi `worker_cancel`; `ap_dung_user_cancel`; task `Huy` không cache `Ok(Unit)`; `await`
+     handle bị scope huỷ trap `VS0506`; `scope_exit` chỉ bỏ task do scope huỷ; dọn `scope_huy`.
+  3. Test đích `st844c3_closure_fix` 4/4 + `st844c3_scope_fix` 4/4 + `trait_cli` 2 ca; parity
+     interp ≡ VM ở W=1/2/4.
+- **Bằng chứng**: `./vis-dev gate --fast` PASS tại `0220685f`; `VIS_DIFF_N=100000 ./bin/vis-diff`
+  lệch **0**; `clippy --workspace --all-targets -D warnings` PASS; `check_report --n 170` PASS.
+- **Không** tag `v0.6.0`, không mở Pha 4; giữ bất biến 0 unsafe/0 dep/`Value` 32B/API 420·57.

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-880` · **`v0.5.1` LATEST (2026-12-14) · Async v2 phase B2/C2 XONG (`ST-844`/`ST-844b2`/`ST-844c2` DONE; `R169` chờ duyệt) · API-STD 420/27 module · `1390` QUEUE (cuối `ST-845` DONE) · cổng `VD-289` phát triển kiến trúc**)
+# Trạng thái hiện hành ViScript (`VD-882` · **`v0.5.1` LATEST (2026-12-14) · Async v2 C3 XONG (`ST-844`/`ST-844b2`/`ST-844c2`/`ST-844c3` DONE; `R170` chờ duyệt) · API-STD 420/27 module · `1390` QUEUE (cuối `ST-845` DONE) · cổng `VD-289` phát triển kiến trúc**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -28,9 +28,10 @@
 
 | Trục / Nhánh | Mốc | Trạng thái | Tóm tắt |
 |---|---|---|---|
-| **`main`** | tip **`R169` + `VD-880`** (nền `[ST-00]`; `ST-844b2`/`ST-844c2` DONE, `ST-844` DONE, `v0.5.1` Latest) | **ỔN ĐỊNH · `v0.5.1` LATEST** | **`v0.5.1` đã phát hành công khai** (tag + GitHub Release Latest + 13 asset, `c48c9904`, [`R166-viscript.md`](reports/R166-viscript.md)); `1390` QUEUE, `API-STD = 420/27`, WASI sem **390/390**. Async v2 đã đóng: `scope:` W=1/2/4, `spawn` closure đầy đủ (capture `VS0413`, lambda inline, `--tên`), `spawn d.m()`, h2 async có thân ([`R169-viscript.md`](reports/R169-viscript.md)). Không tag `v0.6.0`, không mở Pha 4 trước duyệt. |
+| **`main`** | tip **`R170` + `VD-882`** (nền `[ST-00]`; `ST-844c3` DONE, `v0.5.1` Latest) | **ỔN ĐỊNH · `v0.5.1` LATEST** | **`v0.5.1` đã phát hành công khai** (tag + GitHub Release Latest + 13 asset, `c48c9904`, [`R166-viscript.md`](reports/R166-viscript.md)); `1390` QUEUE, `API-STD = 420/27`, WASI sem **390/390**. Async v2 C3 đã đóng lỗi audit: parser `spawn(...)`, shadow closure VM, `VS0413` traversal, frame closure `by_value`, thứ tự `--tên`, scope B1–B4/M1/M2/L1 ([`R170-viscript.md`](reports/R170-viscript.md)). Không tag `v0.6.0`, không mở Pha 4 trước duyệt. |
 | **`plan/async-v2-phase-b`** | đã ghép & **xoá** (local) sau `R168`/`VD-878` (`0c99096d`) | **DONE** | `ST-845b`/`ST-843b`/`ST-844b`/`ST-844c` DONE; `ST-844` khi đó REVIEW vì nợ `ST-844b2`/`ST-844c2`; báo cáo [`R168-viscript.md`](reports/R168-viscript.md). |
 | **`plan/async-v2-c2-b2`** | đã ghép & **xoá** (local) sau `R169`/`VD-880` | **DONE** | `ST-844b2` (scope + `--workers > 1`) + `ST-844c2` (capture tĩnh/lambda inline/`--tên`) DONE; `ST-844` DONE; báo cáo [`R169-viscript.md`](reports/R169-viscript.md). |
+| **`plan/async-v2-c3`** | đã ghép & **xoá** (local) sau `R170`/`VD-882` | **DONE** | `ST-844c3` sửa lỗi audit closure/scope sau `R169`; báo cáo [`R170-viscript.md`](reports/R170-viscript.md). |
 | **`plan/st514-dyn-trait-dispatch`** | đã ghép & **xoá** (local + `origin`) sau hợp nhất về `main` | **DONE** | Tip nhánh `42791b8b [ST-514n]` (+ `[ST-514o]` test hiện trạng + docs D1/D2); `VD-599`/`VD-600` chốt trên `main`. |
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
