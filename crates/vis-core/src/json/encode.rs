@@ -86,18 +86,37 @@ impl Enc<'_> {
         Ok(())
     }
 
+    /// **ST-858**: ghi số nguyên thập phân vào buffer stack — tránh máy `core::fmt`/`pad_integral`
+    /// (điểm nóng ~8% của `json_roundtrip`); `i64::MIN` dùng `unsigned_abs`, 0 unsafe.
+    fn so_nguyen(&mut self, n: i64) {
+        let mut buf = [0u8; 21];
+        let mut i = buf.len();
+        let am = n < 0;
+        let mut x = n.unsigned_abs();
+        loop {
+            i -= 1;
+            buf[i] = b'0' + (x % 10) as u8;
+            x /= 10;
+            if x == 0 {
+                break;
+            }
+        }
+        if am {
+            i -= 1;
+            buf[i] = b'-';
+        }
+        if let Ok(s) = std::str::from_utf8(&buf[i..]) {
+            self.out.push_str(s);
+        }
+    }
+
     fn tai(&mut self, v: &Value, depth: usize) -> Result<(), &'static str> {
-        use std::fmt::Write as _;
         match v {
             Value::Unit => self.out.push_str("null"),
             Value::Bool(b) => self.out.push_str(if *b { "true" } else { "false" }),
-            Value::Int(n) => {
-                let _ = write!(self.out, "{n}");
-            }
+            Value::Int(n) => self.so_nguyen(*n),
             Value::Float(f) => self.so_float(*f)?,
-            Value::Size(n) | Value::Duration(n) => {
-                let _ = write!(self.out, "{n}");
-            }
+            Value::Size(n) | Value::Duration(n) => self.so_nguyen(*n),
             // `percent` lưu dưới dạng `f64` ⇒ cùng quy ước giữ dấu float (#173).
             Value::Percent(p) => self.so_float(*p)?,
             Value::Str(s) | Value::Path(s) => self.chuoi(s),
@@ -242,9 +261,7 @@ impl Enc<'_> {
                         }
                     }
                     "Num" => match ag.first() {
-                        Some(Value::Int(n)) => {
-                            let _ = write!(self.out, "{n}");
-                        }
+                        Some(Value::Int(n)) => self.so_nguyen(*n),
                         Some(Value::Float(f)) => self.so_float(*f)?,
                         _ => self.out.push_str("null"),
                     },
@@ -335,9 +352,9 @@ impl Enc<'_> {
                 self.chuoi("range");
                 self.out.push_str(if self.pretty { ": " } else { ":" });
                 self.out.push('[');
-                let _ = write!(self.out, "{a}");
+                self.so_nguyen(*a);
                 self.out.push(',');
-                let _ = write!(self.out, "{b}");
+                self.so_nguyen(*b);
                 self.out.push(']');
                 self.dong(depth);
                 self.out.push('}');
@@ -375,6 +392,34 @@ mod tests {
         let mut s = String::new();
         json_impl(v, true, &mut s, false).expect("không nghiêm không lỗi");
         s
+    }
+
+    /// **ST-858**: `so_nguyen` viết tay phải khớp `Display` cho biên `i64::MIN/MAX`, 0, số
+    /// âm; `Size`/`Duration`/`Range` dùng chung.
+    #[test]
+    fn so_nguyen_bien_i64_khop_display() {
+        for n in [
+            0i64,
+            1,
+            -1,
+            9,
+            10,
+            -10,
+            99,
+            100,
+            -100,
+            1234567890,
+            i64::MIN,
+            i64::MAX,
+        ] {
+            assert_eq!(enc(&Value::Int(n)), n.to_string(), "Int {n}");
+        }
+        assert_eq!(enc(&Value::Size(0)), "0");
+        assert_eq!(enc(&Value::Duration(-42)), "-42");
+        assert_eq!(
+            enc(&Value::Range(i64::MIN, i64::MAX, false)),
+            r#"{"range":[-9223372036854775808,9223372036854775807]}"#
+        );
     }
 
     /// Cây hỗn hợp: map giữ thứ tự chèn, list, None, Result, record, Range, enum lạ.

@@ -325,44 +325,68 @@ impl<'a> P<'a> {
 /// (`Null`/`Bool`/`Num`/`Str`/`Arr`/`Obj`). Đầu vào là giá trị **cây cũ** (`Value::Int`,
 /// `Value::Map`, `Value::List`, `Value::none()`…) như `decode` sinh ra.
 pub fn boc(v: Value) -> Value {
-    // **Sóng 116**: dựng thẳng `EnumArgs::One/Zero` — bỏ `Vec` tạm 1 phần tử cho mỗi node
-    // (162k node/2000 vòng), giữ nguyên `Json`/`Name` intern + hành vi.
-    fn node(variant: &str, args: EnumArgs) -> Value {
-        Value::enum_tu(Name::new("Json"), Name::new(variant), args)
+    // **ST-858**: dựng 5 `Name` một lần cho cả cây — trước đây `Name::new("Json")` +
+    // `Name::new(variant)` chạy 2 lần/node (TLS + RefCell + so nội dung), ~32k/lượt decode.
+    struct TenBoc {
+        json: Name,
+        num: Name,
+        bool_: Name,
+        str_: Name,
+        arr: Name,
+        obj: Name,
+        null: Name,
     }
-    match v {
-        Value::Int(n) => node("Num", EnumArgs::One(Value::Int(n))),
-        Value::Float(f) => node("Num", EnumArgs::One(Value::Float(f))),
-        Value::Bool(b) => node("Bool", EnumArgs::One(Value::Bool(b))),
-        Value::Str(s) => node("Str", EnumArgs::One(Value::Str(s))),
-        Value::List(mut xs) => {
-            // **Sóng 115**: `Rc::make_mut` giữ nguyên `Rc` khi unique, chỉ clone khi chia sẻ.
-            for x in Rc::make_mut(&mut xs).iter_mut() {
-                let old = std::mem::replace(x, Value::Unit);
-                *x = boc(old);
+    let ten = TenBoc {
+        json: Name::new("Json"),
+        num: Name::new("Num"),
+        bool_: Name::new("Bool"),
+        str_: Name::new("Str"),
+        arr: Name::new("Arr"),
+        obj: Name::new("Obj"),
+        null: Name::new("Null"),
+    };
+    fn node(ten: &TenBoc, variant: &Name, args: EnumArgs) -> Value {
+        Value::enum_tu(ten.json.clone(), variant.clone(), args)
+    }
+    fn boc_vao(v: Value, ten: &TenBoc) -> Value {
+        match v {
+            Value::Int(n) => node(ten, &ten.num, EnumArgs::One(Value::Int(n))),
+            Value::Float(f) => node(ten, &ten.num, EnumArgs::One(Value::Float(f))),
+            Value::Bool(b) => node(ten, &ten.bool_, EnumArgs::One(Value::Bool(b))),
+            Value::Str(s) => node(ten, &ten.str_, EnumArgs::One(Value::Str(s))),
+            Value::List(mut xs) => {
+                // **Sóng 115**: `Rc::make_mut` giữ nguyên `Rc` khi unique, chỉ clone khi chia sẻ.
+                for x in Rc::make_mut(&mut xs).iter_mut() {
+                    let old = std::mem::replace(x, Value::Unit);
+                    *x = boc_vao(old, ten);
+                }
+                node(ten, &ten.arr, EnumArgs::One(Value::List(xs)))
             }
-            node("Arr", EnumArgs::One(Value::List(xs)))
+            Value::Set(xs) => {
+                let items = Rc::try_unwrap(xs)
+                    .map(crate::value::VisSet::into_items)
+                    .unwrap_or_else(|r| r.as_slice().to_vec());
+                node(
+                    ten,
+                    &ten.arr,
+                    EnumArgs::One(Value::list(
+                        items.into_iter().map(|x| boc_vao(x, ten)).collect(),
+                    )),
+                )
+            }
+            Value::Map(mut kv) => {
+                // **Sóng 115**: giữ nguyên `Rc`/chỉ mục khi unique; CoW chỉ khi chia sẻ.
+                Rc::make_mut(&mut kv).map_values_mut(|x| boc_vao(x, ten));
+                node(ten, &ten.obj, EnumArgs::One(Value::Map(kv)))
+            }
+            // `null` (cây cũ dùng `Option.None`) ⇒ biến thể `Null`.
+            Value::Enum(e) if e.enum_name == "Option" && e.variant == "None" => {
+                node(ten, &ten.null, EnumArgs::Zero)
+            }
+            other => other,
         }
-        Value::Set(xs) => {
-            let items = Rc::try_unwrap(xs)
-                .map(crate::value::VisSet::into_items)
-                .unwrap_or_else(|r| r.as_slice().to_vec());
-            node(
-                "Arr",
-                EnumArgs::One(Value::list(items.into_iter().map(boc).collect())),
-            )
-        }
-        Value::Map(mut kv) => {
-            // **Sóng 115**: giữ nguyên `Rc`/chỉ mục khi unique; CoW chỉ khi chia sẻ.
-            Rc::make_mut(&mut kv).map_values_mut(boc);
-            node("Obj", EnumArgs::One(Value::Map(kv)))
-        }
-        // `null` (cây cũ dùng `Option.None`) ⇒ biến thể `Null`.
-        Value::Enum(e) if e.enum_name == "Option" && e.variant == "None" => {
-            node("Null", EnumArgs::Zero)
-        }
-        other => other,
     }
+    boc_vao(v, &ten)
 }
 
 /// **ST-238 / VD-242 (nợ #169)**: `true` nếu cây giá trị chứa số `Float`/`Percent` không hữu hạn.
@@ -497,6 +521,21 @@ mod tests {
         let mut out = String::new();
         json(&b, false, &mut out);
         assert_eq!(out, src);
+    }
+
+    /// **ST-858**: `boc` dựng `Name` một lần nhưng cây `Json` vẫn mang đúng tên/giá trị;
+    /// encode cây `Json` giữ số nguyên biên và Unicode.
+    #[test]
+    fn boc_ten_dung_lai_giu_nguyen_json() {
+        let src = r#"{"n":-9223372036854775808,"m":9223372036854775807,"s":"ế ă","a":[],"o":{},"x":null}"#;
+        let b = boc(decode(src).unwrap());
+        assert_eq!(json_strict(&b, false).unwrap(), src);
+        if let Value::Enum(e) = &b {
+            assert_eq!(e.enum_name.as_str(), "Json");
+            assert_eq!(e.variant.as_str(), "Obj");
+        } else {
+            panic!("boc phải trả Value::Enum Json");
+        }
     }
 
     #[test]
