@@ -69,6 +69,7 @@ pub use vis_runtime::builtin::{
 pub mod frame;
 pub mod interp;
 mod pat;
+mod phien;
 
 pub(crate) use value::Value;
 pub use vis_runtime::builtin::{BuiltinSig, Host, SIGS};
@@ -77,6 +78,7 @@ pub(crate) use vis_runtime::lift;
 
 use std::sync::Arc;
 
+use phien::ket_qua_chay;
 use vis_core::RunOutput;
 use vis_hir::hir::Hir;
 use vis_hir::Symbols;
@@ -316,49 +318,12 @@ fn run_with_hosts_caps_mode<'a>(
     if let Some(r) = rand {
         it.set_rand(r);
     }
-    let res = it.run_program(args);
-    let stdout = it.take_stdout();
-    let steps = it.steps;
-    match res {
-        Ok(value) => {
-            // **VD-241 §3/T5 (A0, 2026-11-19)** — `Ok`/`Result::Ok` ⇒ `exit_code` (Err ⇒ 1).
-            let exit = match &value {
-                Some(v) => crate::value::exit_code(v),
-                None => 0,
-            };
-            RunOutput {
-                stdout,
-                diagnostics: Vec::new(),
-                value,
-                exit,
-                steps,
-            }
-        }
-        Err(interp::Abort::Ret(value)) => RunOutput {
-            stdout,
-            diagnostics: Vec::new(),
-            value: Some(value.clone()),
-            exit: crate::value::exit_code(&value),
-            steps,
-        },
-        Err(interp::Abort::Trap(trap)) => RunOutput {
-            stdout,
-            diagnostics: vec![trap.to_diag(text)],
-            value: None,
-            exit: 1,
-            steps,
-        },
-        // Chỉ test/frame: `run_program` mặc định không bật frame ⇒ không xảy ra;
-        // driver frame dùng entry point riêng và tự xử lý `Pending`.
-        Err(interp::Abort::Pending(_)) => RunOutput {
-            stdout,
-            diagnostics: Vec::new(),
-            value: None,
-            exit: 1,
-            steps,
-        },
-    }
+    let (out, _env) = ket_qua_chay(it, text, args);
+    out
 }
+
+// **ST-839** — phần state bền của REPL ở `phien.rs` (giữ R1-mềm).
+pub use phien::run_voi_env;
 
 /// **VS3-3b/W5 (P1)** — chạy non-frame ở chế độ evaluator **W=1 Local** (test/opt-in).
 ///

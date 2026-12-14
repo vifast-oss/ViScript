@@ -234,16 +234,10 @@ REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi
 `:doc <tên>` tra chữ ký std/method (builtin hiện chỉ có `panic`) mà không cần rời phiên.
 Chẩn đoán kiểu ngay trong REPL có thể in `0:0` thay vì dòng/cột như `vis check`.
 
-> initializer của `let`/`var` được phát lại mỗi lượt nên `let r = inc()` **không cộng dồn**
-> qua các lượt; chỉ gán trực tiếp cấp tệp mới giữ giá trị.
-
-> **Giới hạn hiện tại (`ST-824`, 2026-12-14)**: REPL phát lại prefix mỗi lượt nên đột biến
-> phát sinh **bên trong** biểu thức/lệnh trần (gọi hàm sửa `var`, `for` cộng dồn, `push` trần)
-> chỉ có giá trị trong lượt đó; gán **trực tiếp** ở cấp tệp (`x = ...`, không nằm trong `if`/`for`)
-  và khai báo `let`/`var`/`fn` vẫn giữ.
-> Lưu ý: initializer của `let`/`var` cũng được **phát lại** mỗi lượt, nên `let r = inc()` giữ
-> hiệu ứng của `inc()` qua các lượt (khác với `inc()` trần). Giữ state bền cần API mới ở
-> `vis-interp` — xem `agent/QUEUE.md` (`ST-824`).
+> **ST-839 (`ST-824b`)**: lượt sau khôi phục **env cấp tệp** của phiên, nên đột biến bên
+> trong hàm/vòng lặp (`inc()`, `for …: c = c + 1`, `xs.push(v)`) vẫn giữ qua lượt. Initializer
+> của `let`/`var` **không** chạy lại, nên tác dụng phụ không bị lặp. `:reset` xoá cả prefix
+> lẫn env của phiên.
 
 ## 7. Gói và phụ thuộc
 

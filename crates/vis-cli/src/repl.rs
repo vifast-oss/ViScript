@@ -78,10 +78,12 @@ enum SuKien {
 struct Phien {
     /// Chỉ khai báo + ràng buộc (`let`/`var`/gán) — **không** chứa câu lệnh dùng một lần.
     prefix: String,
-    /// stdout của việc chạy riêng `prefix` (để trừ khỏi stdout candidate).
-    prefix_out: String,
     /// `(Loaded, CheckOutput)` của `prefix` cho `:env` (không chạy lại mỗi lượt).
     cache: Option<(modules::Loaded, vis_types::CheckOutput)>,
+    /// **ST-839 (`ST-824b`)** — env cấp tệp sống của phiên, khoá theo **tên** (sym thay đổi
+    /// khi lượt sau thêm item). Lượt sau khôi phục đúng map này nên đột biến trong
+    /// hàm/vòng lặp (`inc()`, `for …: c = c + 1`) không mất.
+    env: Option<std::collections::HashMap<String, vis_core::Value>>,
 }
 
 fn help() -> Vec<&'static str> {
@@ -221,7 +223,16 @@ impl Phien {
             Ok(x) => x,
             Err(ev) => return ev,
         };
-        let out = vis_interp::run(&candidate, &loaded.hir, &loaded.symbols, &loaded.types, &[]);
+        // **ST-839 (`ST-824b`)**: chạy với env của phiên + bỏ qua câu lệnh prefix đã chạy.
+        let (out, env_moi) = vis_interp::run_voi_env(
+            &candidate,
+            &loaded.hir,
+            &loaded.symbols,
+            &loaded.types,
+            &[],
+            self.env.as_ref(),
+            moc,
+        );
         if !out.is_clean() || out.exit != 0 {
             if out.is_clean() {
                 return vec![SuKien::Loi(format!(
@@ -231,10 +242,8 @@ impl Phien {
             }
             return out.diagnostics.iter().map(su_kien_loi_runtime).collect();
         }
-        let extra = out
-            .stdout
-            .strip_prefix(self.prefix_out.as_str())
-            .unwrap_or(out.stdout.as_str());
+        // Prefix đã bị bỏ qua khi chạy (`bo_qua_truoc`) nên stdout chỉ còn phần khối mới.
+        let extra = out.stdout.as_str();
         let mut ev = Vec::new();
         if !extra.is_empty() {
             ev.push(SuKien::Ra(extra.to_string()));
@@ -286,6 +295,9 @@ impl Phien {
         }
         lat.sort();
         if lat.is_empty() {
+            // **ST-839**: vẫn giữ env cuối dù khối này không khai báo gì (đột biến trong
+            // hàm/vòng lặp vẫn sống sang lượt sau).
+            self.env = Some(env_moi);
             if self.cache.is_none() {
                 self.cache = Some((loaded, checked));
             }
@@ -301,28 +313,22 @@ impl Phien {
             }
         }
         if prefix_moi == self.prefix {
+            self.env = Some(env_moi);
             if self.cache.is_none() {
                 self.cache = Some((loaded, checked));
             }
             return ev;
         }
-        // **Chốt độc**: prefix mới phải chạy sạch **riêng**; nếu không, giữ prefix cũ.
+        // **ST-839 (`ST-824b`)**: chỉ cần prefix **kiểm kiểu** được (nó là tập khai báo đã
+        // chạy); state thật lấy từ `env_moi`, không chạy lại prefix để tránh đột biến đôi.
         match nap_va_kiem(&prefix_moi) {
             Ok((l2, c2)) => {
-                let o2 = vis_interp::run(&prefix_moi, &l2.hir, &l2.symbols, &l2.types, &[]);
-                if o2.is_clean() && o2.exit == 0 {
-                    self.prefix = prefix_moi;
-                    self.prefix_out = o2.stdout;
-                    self.cache = Some((l2, c2));
-                } else {
-                    ev.push(SuKien::Loi(
-                        "vis repl: khai báo của lượt này phụ thuộc câu lệnh dùng một lần — không giữ được trạng thái; phần trước giữ nguyên"
-                            .to_string(),
-                    ));
-                }
+                self.prefix = prefix_moi;
+                self.env = Some(env_moi);
+                self.cache = Some((l2, c2));
             }
             Err(_) => ev.push(SuKien::Loi(
-                "vis repl: khai báo của lượt này không chạy độc lập được — giữ trạng thái trước"
+                "vis repl: khai báo của lượt này không kiểm kiểu độc lập được — giữ trạng thái trước"
                     .to_string(),
             )),
         }
@@ -346,7 +352,7 @@ impl Phien {
                 }
                 "reset" => {
                     self.prefix.clear();
-                    self.prefix_out.clear();
+                    self.env = None;
                     self.cache = None;
                     return (
                         vec![SuKien::RaDong("(đã xoá trạng thái)".to_string())],

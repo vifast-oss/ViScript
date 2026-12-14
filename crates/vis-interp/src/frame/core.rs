@@ -65,6 +65,13 @@ impl<'a> Interp<'a> {
             if !matches!(s, HStmt::Let { .. } | HStmt::Var { .. }) {
                 continue;
             }
+            // **ST-839 (`ST-824b`)** — prefix REPL đã chạy ở lượt trước, env đã khôi phục.
+            if self.bo_qua_truoc > 0 && s.span().end <= self.bo_qua_truoc {
+                if let HStmt::Var { sym, .. } = s {
+                    self.mutable.insert(*sym);
+                }
+                continue;
+            }
             self.last = None;
             match self.exec_stmt(s)? {
                 Ctrl::Normal => {}

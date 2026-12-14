@@ -43,9 +43,9 @@ if [ "$MODE" = "--quick" ]; then
     # cũ trên `vis-cli --test async_it` khớp 0 ca và libtest vẫn exit 0 ⇒ PASS giả. `f` đòi
     # ít nhất 1 test thật đã chạy cho **mỗi** lệnh lọc.
     GUARD='f() { o="$("$@" 2>&1)"; r=$?; printf "%s\n" "$o"; [ "$r" -eq 0 ] || return "$r"; printf "%s\n" "$o" | grep -Eq "test result: ok\. [1-9][0-9]* passed"; }; '
-    body="${GUARD}export TMPDIR='$TMP' TMP='$TMP' TEMP='$TMP'; cd '$DEST' && f cargo test -p vis-cli --test net_pkg_it pkg:: -- --skip siet_caps_pkg && f cargo test -p vis-host-native --features http2,async-h2 --test http2_it && f cargo test -p vis-conformance --test lib_api_it vs3_select::"
+    body="${GUARD}export TMPDIR='$TMP' TMP='$TMP' TEMP='$TMP'; cd '$DEST' && command -v cargo >/dev/null || { echo 'BLOCKED-ENV: thiếu cargo' >&2; exit 3; } && f cargo test -p vis-cli --test net_pkg_it pkg:: -- --skip siet_caps_pkg && f cargo test -p vis-host-native --features http2,async-h2 --test http2_it && f cargo test -p vis-conformance --test lib_api_it vs3_select::"
 else
-    body="export TMPDIR='$TMP' TMP='$TMP' TEMP='$TMP'; cd '$DEST' && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace --no-fail-fast && cargo test -p vis-cli --test host_conformance -- --nocapture && bash bin/vis-targets"
+    body="export TMPDIR='$TMP' TMP='$TMP' TEMP='$TMP'; cd '$DEST' && bash bin/vis-targets --preflight && python3 bin/vis-wasm-suite --preflight && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace --no-fail-fast && cargo test -p vis-cli --test host_conformance -- --nocapture && bash bin/vis-targets"
 fi
 echo "vis-gate-windows: mode=${MODE#--} remote=$REMOTE repo=$DEST tmp=$TMP" >&2
 if [ "$DRY" -eq 1 ]; then

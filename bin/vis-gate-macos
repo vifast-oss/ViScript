@@ -82,6 +82,8 @@ def commands(mode):
             "cargo nextest run -p vis-conformance --test lib_api_it --no-tests=fail lat",
         ]
     return [
+        "bin/vis-targets --preflight",
+        "python3 bin/vis-wasm-suite --preflight",
         "./vis-dev check",
         "./vis-dev gate --fast",
         # **ST-300m3**: dùng nextest (chuẩn L0 của repo) thay libtest cho workspace.
@@ -101,6 +103,7 @@ def body(mode):
             "set -euo pipefail",
             "cd %s" % shlex.quote(REPO),
             'export PATH="$HOME/.cargo/bin:$PATH"',
+            'command -v cargo >/dev/null || { echo "BLOCKED-ENV: thiếu cargo" >&2; exit 3; }',
             "export CARGO_BUILD_JOBS=3 CARGO_PROFILE_DEV_DEBUG=0",
             'export TMPDIR="${TMPDIR:-$HOME/tmp}"',
             'mkdir -p "$TMPDIR"',

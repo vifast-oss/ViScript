@@ -80,6 +80,9 @@ pub(crate) struct Interp<'a> {
     pub(crate) worker_budget: Option<crate::rt::fee::BudgetLease>,
     /// Giá trị của câu lệnh `Expr` **vừa chạy** (để `value` cấp tệp, không eval hai lần).
     last: Option<Value>,
+    /// **ST-839 (`ST-824b`)** — byte cuối của prefix REPL đã chạy ở lượt trước. Câu lệnh
+    /// cấp tệp kết thúc trước mốc này **không chạy lại** (env đã được khôi phục).
+    bo_qua_truoc: usize,
     /// **Sóng 163 (VD-561)** — ô đích của `m = <call>` đang được đánh giá: cho `eval_call`
     /// tách ô **sau khi** eval đối số (khi RHS là `map.insert/remove/merge` sở hữu).
     gan_tai_cho: Option<u32>,
@@ -186,6 +189,7 @@ impl<'a> Interp<'a> {
             worker_cancel_deadline: None,
             worker_budget: None,
             last: None,
+            bo_qua_truoc: 0,
             gan_tai_cho: None,
             push_cau_lenh: None,
             loop_depth: 0,
@@ -262,6 +266,18 @@ impl<'a> Interp<'a> {
         self.env_module = env;
     }
 
+    /// **ST-839 (`ST-824b`)** — khôi phục env cấp tệp của phiên REPL (env và env module
+    /// phải **cùng một** `Rc` để hàm/closure tên đọc-ghi đúng map).
+    pub(crate) fn dat_env_phien(&mut self, env: Env) {
+        self.env = env.clone();
+        self.env_module = env;
+    }
+
+    /// **ST-839** — bỏ qua các câu lệnh cấp tệp kết thúc trước `moc` (prefix đã chạy).
+    pub(crate) fn dat_bo_qua_truoc(&mut self, moc: usize) {
+        self.bo_qua_truoc = moc;
+    }
+
     /// **ST-320b (P1-320b-1)** — ghi nhận lệnh ghi **thẳng vào env module** từ callback HOF
     /// non-frame (`where`/`each`/`sort_by` → `Host::call` → `call_closure`). Frame driver bật
     /// `Some(Vec::new())` để `DongBo` nhả sổ này vào dirty-set, đồng bộ cache frame (clone của
@@ -331,6 +347,16 @@ impl<'a> Interp<'a> {
         let n = self.stmts.len();
         let mut last = None;
         for (i, s) in self.stmts.iter().enumerate() {
+            // **ST-839 (`ST-824b`)**: lệnh cấp tệp thuộc prefix của lượt trước — env đã
+            // khôi phục nên không chạy lại (tránh `c = c + 1` cộng đôi, `var` reset).
+            if self.bo_qua_truoc > 0 && s.span().end <= self.bo_qua_truoc {
+                // `var` đã khôi phục từ env nhưng cờ mutable không nằm trong env — đánh dấu
+                // lại để lệnh gán ở lượt sau không bị VS0405.
+                if let HStmt::Var { sym, .. } = s {
+                    self.mutable.insert(*sym);
+                }
+                continue;
+            }
             self.last = None;
             match self.exec_stmt(s)? {
                 Ctrl::Normal => {

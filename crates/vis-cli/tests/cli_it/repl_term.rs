@@ -114,6 +114,32 @@ fn st824_print_khong_lap_va_env() {
     assert!(dong.contains(&"x: int"), "env phải có `x: int`: {out:?}");
 }
 
+/// **ST-839 (`ST-824b`)** — state bền: đột biến **bên trong hàm** và **vòng lặp** không
+/// mất qua lượt (env cấp tệp được khôi phục thay vì phát lại prefix).
+#[test]
+fn st839_state_ben_qua_ham_va_vong_lap() {
+    let (ma, out, err) = chay_vis(
+        &["repl"],
+        "var c = 0\nfn inc(): c = c + 1\ninc()\ninc()\nc\nfor i in 0..3:\n    c = c + 1\n\nc\n:quit\n",
+    );
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(
+        out, "=> 2 : int\n=> 5 : int\n",
+        "stdout: {out:?} stderr: {err:?}"
+    );
+}
+
+/// **ST-839** — khai báo mới dựa trên state đã đột biến phải giữ đúng giá trị qua lượt.
+#[test]
+fn st839_khai_bao_moi_doc_state_da_dot_bien() {
+    let (ma, out, err) = chay_vis(
+        &["repl"],
+        "var c = 0\nfn inc(): c = c + 1\ninc()\nlet d = c * 10\nd\n:quit\n",
+    );
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(out, "=> 10 : int\n", "stdout: {out:?} stderr: {err:?}");
+}
+
 #[test]
 fn st824_load_tep_nguyen_tu() {
     let d = std::env::temp_dir().join(format!("vis-repl-load-{}", std::process::id()));

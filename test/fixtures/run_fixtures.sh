@@ -17,7 +17,7 @@ REAL_GREP="$(command -v grep)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..43"
+echo "1..46"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -40,6 +40,22 @@ expect_fail_dev() {
         echo "ok $n - $name bị bắt ($want)"
     else
         echo "not ok $n - $name bị bắt nhưng sai lý do"; sed 's/^/    /' "$tmp/out"; bad=$((bad + 1))
+    fi
+}
+
+# **ST-839 (`VD-860`)** — BLOCKED-ENV phải đúng **exit 3** (không phải FAIL 1 hay usage 2).
+expect_exit3() {
+    n=$((n + 1))
+    local name="$1" want="$2"
+    shift 2
+    local code=0
+    "$@" >"$tmp/out" 2>&1 || code=$?
+    if [ "$code" -ne 3 ]; then
+        echo "not ok $n - $name exit=$code (chờ 3)"; sed 's/^/    /' "$tmp/out"; bad=$((bad + 1))
+    elif grep -q "$want" "$tmp/out"; then
+        echo "ok $n - $name BLOCKED-ENV exit 3 ($want)"
+    else
+        echo "not ok $n - $name exit 3 nhưng sai lý do"; sed 's/^/    /' "$tmp/out"; bad=$((bad + 1))
     fi
 }
 expect_ok_dev() {
@@ -417,5 +433,32 @@ expect_fail_dev "A6: vis-gc-targets grep ps hỏng bị bắt" "grep lỗi" env 
 mkdir -p "$tmp/43/bin" "$tmp/43/logdir"
 cp "$VIS_ROOT/bin/vis-soak" "$tmp/43/bin/vis-soak"
 expect_fail_dev "A6: vis-soak tee hỏng bị bắt" "ghi log hỏng" bash "$tmp/43/bin/vis-soak" --append --log "$tmp/43/logdir"
+# 44) **ST-839** vis-targets --preflight: thiếu target wasm ⇒ BLOCKED-ENV exit 3
+mkdir -p "$tmp/44/bin" "$tmp/44/stubbin" "$tmp/44/sysroot"
+cp "$VIS_ROOT/bin/vis-targets" "$tmp/44/bin/vis-targets"
+cat > "$tmp/44/stubbin/rustc" <<EOS
+#!/bin/sh
+case "\$*" in
+  *"--print sysroot"*) echo "$tmp/44/sysroot" ;;
+  *) exit 1 ;;
+esac
+EOS
+chmod +x "$tmp/44/stubbin/rustc"
+expect_exit3 "A6: vis-targets thiếu target wasm" "BLOCKED-ENV: thiếu target" \
+    env RUSTC="$tmp/44/stubbin/rustc" CARGO=/bin/true bash "$tmp/44/bin/vis-targets" --preflight
+# 45) **ST-839** vis-wasm-suite --preflight: thiếu runtime ⇒ BLOCKED-ENV exit 3
+mkdir -p "$tmp/45/bin" "$tmp/45/stubbin" "$tmp/45/sysroot/lib/rustlib/wasm32-wasip1/lib"
+cp "$VIS_ROOT/bin/vis-wasm-suite" "$tmp/45/bin/vis-wasm-suite"
+cat > "$tmp/45/stubbin/rustc" <<EOS
+#!/bin/sh
+case "\$*" in
+  *"--print sysroot"*) echo "$tmp/45/sysroot" ;;
+  *) exit 1 ;;
+esac
+EOS
+chmod +x "$tmp/45/stubbin/rustc"
+expect_exit3 "A6: vis-wasm-suite thiếu runtime" "BLOCKED-ENV: không có wasmtime" \
+    env PATH="$tmp/45/stubbin:$PATH" RUSTC="$tmp/45/stubbin/rustc" CARGO=/bin/true \
+    python3 "$tmp/45/bin/vis-wasm-suite" --preflight --runtime wasmtime
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"

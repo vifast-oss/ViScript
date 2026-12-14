@@ -419,6 +419,47 @@ def run_case(rt, exe, driver, work: Path, case, engine: str):
     return loi, r
 
 
+def preflight(runtime: str) -> int:
+    """**ST-839 (`VD-860`)** — kiểm target/runtime trước khi chạy cổng; thiếu ⇒ exit 3.
+
+    Không build, không chạy suite: gate gọi `--preflight` để phân biệt BLOCKED-ENV với FAIL.
+    """
+    cargo = os.environ.get("CARGO") or shutil.which("cargo")
+    if not cargo:
+        print("BLOCKED-ENV: thiếu cargo", file=sys.stderr)
+        return 3
+    rustc = os.environ.get("RUSTC") or shutil.which("rustc")
+    if not rustc:
+        print("BLOCKED-ENV: thiếu rustc", file=sys.stderr)
+        return 3
+    try:
+        sysroot = subprocess.run(
+            [rustc, "--print", "sysroot"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        ).stdout.strip()
+    except Exception as e:
+        print(f"BLOCKED-ENV: rustc không đọc được sysroot: {e}", file=sys.stderr)
+        return 3
+    if not (Path(sysroot) / "lib" / "rustlib" / "wasm32-wasip1" / "lib").is_dir():
+        print(
+            f"BLOCKED-ENV: thiếu target wasm32-wasip1 (sysroot={sysroot})",
+            file=sys.stderr,
+        )
+        return 3
+    rt, exe = chon_runtime(runtime)
+    if rt is None:
+        print(
+            "BLOCKED-ENV: không có wasmtime CLI, Python wasmtime, hay node:wasi",
+            file=sys.stderr,
+        )
+        return 3
+    print(f"vis-wasm-suite: preflight OK (wasm32-wasip1, runtime={rt}: {exe})")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Smoke suite vis-host-wasm (ST-299a)")
     ap.add_argument("--build", action="store_true", help="build lại wasm (mặc định: chỉ khi thiếu/cũ)")
@@ -436,10 +477,17 @@ def main() -> int:
     )
     ap.add_argument("--keep", action="store_true", help="giữ thư mục tạm")
     ap.add_argument("--filter", default="", help="chỉ chạy ca có tên chứa chuỗi này")
+    ap.add_argument(
+        "--preflight",
+        action="store_true",
+        help="chỉ kiểm cargo/target wasm32-wasip1/runtime (thiếu ⇒ BLOCKED-ENV exit 3)",
+    )
     a = ap.parse_args()
     if a.build and a.no_build:
         print("--build và --no-build loại trừ nhau", file=sys.stderr)
         return 2
+    if a.preflight:
+        return preflight(a.runtime)
 
     if not a.no_build:
         build(a.build)

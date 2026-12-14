@@ -26,15 +26,17 @@ set -uo pipefail
 # **ST-314a (hậu-kiểm low-peak)**: `--wasm` đo lại runtime WASI; mặc định chỉ in **mốc lần đo cuối**
 # (trước đây in hằng số 390/390, 28/28 như thể vừa đo — bằng chứng sai thời điểm).
 WASM_DO=0
+PREFLIGHT=0
 for _arg in "$@"; do
   case "$_arg" in
     --wasm) WASM_DO=1 ;;
+    --preflight) PREFLIGHT=1 ;;
     -h | --help)
       sed -n '2,30p' "$0"
       exit 0
       ;;
     *)
-      echo "vis-targets: không hiểu \`$_arg\` (dùng --wasm để đo lại WASI)" >&2
+      echo "vis-targets: không hiểu \`$_arg\` (dùng --wasm để đo lại WASI, --preflight để kiểm môi trường)" >&2
       exit 2
       ;;
   esac
@@ -77,6 +79,28 @@ if [ -n "${CARGO:-}" ]; then
 else
   CARGO="$HOME/.cargo/bin/cargo"
   command -v "$CARGO" >/dev/null 2>&1 || CARGO=cargo
+fi
+
+# **ST-839 (`VD-860`)** — preflight cho cổng: thiếu rustc/target wasm là BLOCKED-ENV
+# (exit 3), không để cargo đỏ giữa ma trận rồi bị đọc nhầm là FAIL sản phẩm.
+if [ "$PREFLIGHT" -eq 1 ]; then
+  RUSTC_BIN="${RUSTC:-rustc}"
+  if ! command -v "$RUSTC_BIN" >/dev/null 2>&1; then
+    echo "BLOCKED-ENV: thiếu rustc (RUSTC=$RUSTC_BIN)" >&2
+    exit 3
+  fi
+  sysroot="$("$RUSTC_BIN" --print sysroot 2>/dev/null)" || {
+    echo "BLOCKED-ENV: rustc không đọc được sysroot ($RUSTC_BIN)" >&2
+    exit 3
+  }
+  for target in wasm32-unknown-unknown wasm32-wasip1; do
+    if [ ! -d "$sysroot/lib/rustlib/$target/lib" ]; then
+      echo "BLOCKED-ENV: thiếu target $target (sysroot=$sysroot)" >&2
+      exit 3
+    fi
+  done
+  echo "vis-targets: preflight OK (wasm32-unknown-unknown, wasm32-wasip1)"
+  exit 0
 fi
 
 # **ST-310f** — canh `CRATES` khớp **100%** `[workspace].members` của `Cargo.toml`.
