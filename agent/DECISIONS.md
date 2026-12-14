@@ -11651,3 +11651,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   7/7, `st843_async_http` 2/2, `trait_cli` 16/16, `dyn_v20` 31/31; log `/home/ps/vislogs/st842-845/`.
 - **Tiếp theo**: chủ dự án duyệt trước khi tag `v0.6.0`; sau duyệt mới mở `ST-844b/c`, `ST-845b`,
   `ST-843b` và Pha 4 (`ST-846..856`).
+
+### VD-877 — Mở sóng Async v2 phase B: `ST-845b`, `ST-843b`, `ST-844b`, `ST-844c` (Agent 0, 2026-12-14)
+
+- **Bối cảnh**: `VD-876` nghiệm thu phase A; chủ dự án giao Agent 0 tiếp tục xử lý tới 10:00 sáng
+  2026-12-15 (JST), được chạy tối đa 4 subagent đọc-only song song.
+- **Quyết định**:
+  1. Mở sóng `ST-845b` (`spawn d.m()` trên `dyn Trait`), `ST-843b` (HTTP/2 async có thân request),
+     `ST-844b` (`scope:`), `ST-844c` (`spawn` closure + `VS0508`) — đúng hợp đồng `ADR-021/022/023`.
+  2. Thứ tự thi công: `ST-845b` → `ST-843b` → `ST-844b`/`ST-844c`; task nào vượt phạm vi một lát
+     phải tách hàng nợ mới, không giả vờ DONE.
+  3. Giữ bất biến: 0 `unsafe`, 0 dep mới, `Value = 32B`, `VBC1 = 2`, `API-STD = 420/27`,
+     `API-CODES = 57`, `R8 ≤ 40`, R1-mềm một allowlist `fast_exec.rs`.
+  4. **Không tạo tag/Release** trong sóng này; kết thúc bằng báo cáo `R168` chờ chủ dự án duyệt.
+- **Bằng chứng mở sóng**: nhánh `plan/async-v2-phase-b` từ `3dc4e745`; 4 subagent recon chỉ đọc;
+  gate/vis-diff chạy lại cuối sóng.
