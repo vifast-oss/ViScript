@@ -185,25 +185,25 @@
     "en": {
       "title": "Aggregating lists and maps",
       "description": "Total with reduce, sort descending, and reverse a region-code map.",
-      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Order summary: reduce, sort_desc, map.invert.\n# Run: ./vis run vi-du/total-hop.vis\nuse std.list\nuse std.map\n\nfn main():\n    let amounts = [120, 95, 30, 60]\n    let total = list.reduce(amounts, 0, (acc, x) => acc + x)\n    print(\"total: {total}\")\n    print(\"descending: {list.sort_desc(amounts)}\")\n    let region_codes = {\"North\": 1, \"South\": 2, \"Central\": 3}\n    print(\"inverted: {map.invert(region_codes)}\")\n    let labels = list.reduce([\"order 1\", \"order 2\", \"order 3\"], \"\", (acc, x) => acc + x + \"; \")\n    print(\"labels: \" + labels)\n",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Order summary: reduce, sort_desc, map.invert.\n# Run: ./vis run vi-du/tong-hop.vis\nuse std.list\nuse std.map\n\nfn main():\n    let amounts = [120, 95, 30, 60]\n    let total = list.reduce(amounts, 0, (acc, x) => acc + x)\n    print(\"total: {total}\")\n    print(\"descending: {list.sort_desc(amounts)}\")\n    let region_codes = {\"North\": 1, \"South\": 2, \"Central\": 3}\n    print(\"inverted: {map.invert(region_codes)}\")\n    let labels = list.reduce([\"order 1\", \"order 2\", \"order 3\"], \"\", (acc, x) => acc + x + \"; \")\n    print(\"labels: \" + labels)\n",
       "expected_stdout": "total: 305\ndescending: [120, 95, 60, 30]\ninverted: {1: North, 2: South, 3: Central}\nlabels: order 1; order 2; order 3; \n"
     },
     "ja": {
       "title": "リストとmapの集計",
       "description": "reduceで合計し、降順に並べ、地域コードmapを反転します。",
-      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 注文の集計：reduce、sort_desc、map.invert。\n# 実行: ./vis run vi-du/total-hop.vis\nuse std.list\nuse std.map\n\nfn main():\n    let amounts = [120, 95, 30, 60]\n    let total = list.reduce(amounts, 0, (acc, x) => acc + x)\n    print(\"合計: {total}\")\n    print(\"降順: {list.sort_desc(amounts)}\")\n    let region_codes = {\"北\": 1, \"南\": 2, \"中央\": 3}\n    print(\"コードを逆転: {map.invert(region_codes)}\")\n    let labels = list.reduce([\"注文1\", \"注文2\", \"注文3\"], \"\", (acc, x) => acc + x + \"; \")\n    print(\"ラベル: \" + labels)\n",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 注文の集計：reduce、sort_desc、map.invert。\n# 実行: ./vis run vi-du/tong-hop.vis\nuse std.list\nuse std.map\n\nfn main():\n    let amounts = [120, 95, 30, 60]\n    let total = list.reduce(amounts, 0, (acc, x) => acc + x)\n    print(\"合計: {total}\")\n    print(\"降順: {list.sort_desc(amounts)}\")\n    let region_codes = {\"北\": 1, \"南\": 2, \"中央\": 3}\n    print(\"コードを逆転: {map.invert(region_codes)}\")\n    let labels = list.reduce([\"注文1\", \"注文2\", \"注文3\"], \"\", (acc, x) => acc + x + \"; \")\n    print(\"ラベル: \" + labels)\n",
       "expected_stdout": "合計: 305\n降順: [120, 95, 60, 30]\nコードを逆転: {1: 北, 2: 南, 3: 中央}\nラベル: 注文1; 注文2; 注文3; \n"
     },
     "zh": {
       "title": "列表与 map 的聚合",
       "description": "用 reduce 求和、降序排序，并反转地区代码 map。",
-      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 订单汇总：reduce、sort_desc、map.invert。\n# 运行：./vis run vi-du/total-hop.vis\nuse std.list\nuse std.map\n\nfn main():\n    let amounts = [120, 95, 30, 60]\n    let total = list.reduce(amounts, 0, (acc, x) => acc + x)\n    print(\"总计：{total}\")\n    print(\"降序：{list.sort_desc(amounts)}\")\n    let region_codes = {\"北方\": 1, \"南方\": 2, \"中部\": 3}\n    print(\"反转编码：{map.invert(region_codes)}\")\n    let labels = list.reduce([\"订单 1\", \"订单 2\", \"订单 3\"], \"\", (acc, x) => acc + x + \"; \")\n    print(\"标签：\" + labels)\n",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 订单汇总：reduce、sort_desc、map.invert。\n# 运行：./vis run vi-du/tong-hop.vis\nuse std.list\nuse std.map\n\nfn main():\n    let amounts = [120, 95, 30, 60]\n    let total = list.reduce(amounts, 0, (acc, x) => acc + x)\n    print(\"总计：{total}\")\n    print(\"降序：{list.sort_desc(amounts)}\")\n    let region_codes = {\"北方\": 1, \"南方\": 2, \"中部\": 3}\n    print(\"反转编码：{map.invert(region_codes)}\")\n    let labels = list.reduce([\"订单 1\", \"订单 2\", \"订单 3\"], \"\", (acc, x) => acc + x + \"; \")\n    print(\"标签：\" + labels)\n",
       "expected_stdout": "总计：305\n降序：[120, 95, 60, 30]\n反转编码：{1: 北方, 2: 南方, 3: 中部}\n标签：订单 1; 订单 2; 订单 3; \n"
     },
     "ko": {
       "title": "리스트와 map 집계",
       "description": "reduce로 합산하고 내림차순 정렬하며 지역 코드 map을 뒤집습니다.",
-      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 주문 집계: reduce, sort_desc, map.invert.\n# 실행: ./vis run vi-du/total-hop.vis\nuse std.list\nuse std.map\n\nfn main():\n    let amounts = [120, 95, 30, 60]\n    let total = list.reduce(amounts, 0, (acc, x) => acc + x)\n    print(\"합계: {total}\")\n    print(\"내림차순: {list.sort_desc(amounts)}\")\n    let region_codes = {\"북\": 1, \"남\": 2, \"중\": 3}\n    print(\"코드 반전: {map.invert(region_codes)}\")\n    let labels = list.reduce([\"주문 1\", \"주문 2\", \"주문 3\"], \"\", (acc, x) => acc + x + \"; \")\n    print(\"레이블: \" + labels)\n",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 주문 집계: reduce, sort_desc, map.invert.\n# 실행: ./vis run vi-du/tong-hop.vis\nuse std.list\nuse std.map\n\nfn main():\n    let amounts = [120, 95, 30, 60]\n    let total = list.reduce(amounts, 0, (acc, x) => acc + x)\n    print(\"합계: {total}\")\n    print(\"내림차순: {list.sort_desc(amounts)}\")\n    let region_codes = {\"북\": 1, \"남\": 2, \"중\": 3}\n    print(\"코드 반전: {map.invert(region_codes)}\")\n    let labels = list.reduce([\"주문 1\", \"주문 2\", \"주문 3\"], \"\", (acc, x) => acc + x + \"; \")\n    print(\"레이블: \" + labels)\n",
       "expected_stdout": "합계: 305\n내림차순: [120, 95, 60, 30]\n코드 반전: {1: 북, 2: 남, 3: 중}\n레이블: 주문 1; 주문 2; 주문 3; \n"
     }
   },

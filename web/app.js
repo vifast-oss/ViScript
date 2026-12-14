@@ -302,7 +302,7 @@ async function loadLessons() {
       btn.dataset.title = (lsn.title + " " + lsn.description).toLowerCase();
       const lv = document.createElement("span");
       lv.className = "lv";
-      lv.textContent = "C" + lsn.level;
+      lv.textContent = "L" + lsn.level;
       const tx = document.createElement("span");
       tx.textContent = lsn.title;
       btn.append(lv, tx);

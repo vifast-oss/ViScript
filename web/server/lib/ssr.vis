@@ -97,20 +97,23 @@ fn bo_header(code: str) -> str:
     str.join(list.slice(lines, i, lines.len()), "\n")
 
 pub fn ngon_ngu_trang(p: str) -> str:
-    if p.starts_with("/en/"):
+    if p == "/en" or p.starts_with("/en/"):
         "en"
-    elif p.starts_with("/ja/"):
+    elif p == "/ja" or p.starts_with("/ja/"):
         "ja"
-    elif p.starts_with("/zh/"):
+    elif p == "/zh" or p.starts_with("/zh/"):
         "zh"
-    elif p.starts_with("/ko/"):
+    elif p == "/ko" or p.starts_with("/ko/"):
         "ko"
     else:
         "vi"
 
 fn la_trang_chu(p: str) -> bool:
-    ["/", "/index.html", "/en/", "/en/index.html", "/ja/", "/ja/index.html",
-     "/zh/", "/zh/index.html", "/ko/", "/ko/index.html"].contains(p)
+    ["/", "/index.html",
+     "/en", "/en/", "/en/index.html",
+     "/ja", "/ja/", "/ja/index.html",
+     "/zh", "/zh/", "/zh/index.html",
+     "/ko", "/ko/", "/ko/index.html"].contains(p)
 
 fn la_trang_tour(p: str) -> bool:
     p.ends_with("/guide/tour.html") or p == "/guide/tour.html"

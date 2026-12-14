@@ -130,9 +130,9 @@ print(opt ?? 0)
 </template>
         <template class="pg-source" data-title="管道与 Option">fn double(x: int) -&gt; int:
     x * 2
-let dl = [12, 5, 20, 8]
+let items = [12, 5, 20, 8]
 print(21 |&gt; double)
-print(dl.filter(x =&gt; x &gt; 10).map(double))
+print(items.filter(x =&gt; x &gt; 10).map(double))
 </template>
         <template class="pg-source" data-title="spawn/chan">async fn compute_step(n: int) -&gt; int:
     n * 10
