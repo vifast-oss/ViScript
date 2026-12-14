@@ -179,6 +179,8 @@ pub struct Vm<'a> {
     pub(crate) quota_yields: u64,
     /// ST-412c: bảng dispatch động `(type_name, method) -> func_idx`.
     pub(crate) dyn_methods: std::collections::HashMap<(String, String), u32>,
+    /// **ST-845 (ADR-023)**: method `dyn` async (suy từ hậu tố `$async` trong `Func.name`).
+    pub(crate) dyn_async: std::collections::HashSet<(String, String)>,
 }
 
 impl<'a> Vm<'a> {
@@ -237,6 +239,8 @@ impl<'a> Vm<'a> {
                 .enumerate()
                 .filter_map(|(i, f)| {
                     let (ty, mname) = f.name.rsplit_once("::")?;
+                    // **ST-845**: bỏ hậu tố metadata trước khi dựng khoá dispatch.
+                    let mname = mname.strip_suffix("$async").unwrap_or(mname);
                     // Derives đặt tên dạng chấm `{Ten}.{method}`: sau `::` thành
                     // `{Ten}.{Ten}.{method}` — chuẩn hoá về tên phương thức trơn.
                     let dot = format!("{ty}.");
@@ -251,6 +255,22 @@ impl<'a> Vm<'a> {
                         .map(|p| &ty[..p.len() - 1])
                         .unwrap_or(ty);
                     Some(((ty_bare.to_string(), m2.to_string()), i as u32))
+                })
+                .collect(),
+            dyn_async: m
+                .funcs
+                .iter()
+                .filter_map(|f| {
+                    let (ty, mname) = f.name.rsplit_once("::")?;
+                    let mname = mname.strip_suffix("$async")?;
+                    let dot = format!("{ty}.");
+                    let m2 = mname.strip_prefix(&dot).unwrap_or(mname);
+                    let ty_bare = ["list[", "map[", "set[", "stream["]
+                        .iter()
+                        .find(|p| ty.starts_with(**p))
+                        .map(|p| &ty[..p.len() - 1])
+                        .unwrap_or(ty);
+                    Some((ty_bare.to_string(), m2.to_string()))
                 })
                 .collect(),
             // **ST-379b**: resolve tên builtin một lần cho toàn bộ const pool. Dùng cùng phép

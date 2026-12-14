@@ -301,8 +301,8 @@ fn than_chay() {
     // **SỬA KÈM LÝ DO (ST-811)**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **(445, 71)**.
     assert_eq!(
         (khop, bien_dich),
-        (457, 71),
-        "457 ca chạy được khớp + 71 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
+        (458, 70),
+        "458 ca chạy được khớp + 70 ca lỗi biên dịch chạm bytecode (sqlite/ bỏ qua 38), thật {khop}/{bien_dich}"
     );
 }
 
@@ -377,7 +377,7 @@ fn hai_duong_cung_so_chan_doan() {
             // **ST-811**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒ **445**.
             // **ST-814/815**: +3 ca (`expect` trap + 2 phương thức) ⇒ **449** ca chạy được,
             // **37** ca có chẩn đoán lúc chạy.
-            assert_eq!(so_ca, 457, "phải so đủ 457 ca chạy được");
+            assert_eq!(so_ca, 458, "phải so đủ 458 ca chạy được");
             // **SỬA KÈM LÝ DO (ST-60)**: 32 → **34** (+2 ca `VS0506` lúc chạy).
             // **SỬA KÈM LÝ DO (ST-61)**: 34 → **38** (+4 ca kênh: 3 `VS0505` + 1 `VS0504`).
             // **SỬA KÈM LÝ DO (R19b, VD-178)**: **38 → 39** (+`loi/doi-dau-tran` VS0507).

@@ -148,6 +148,13 @@ pub fn call(
     ) {
         return crate::rt::select::call(host, name, args, span);
     }
+    // **ST-844 (ADR-022/VD-875)** — structured concurrency phase A (free builtin, không API-STD).
+    if matches!(
+        name,
+        "task_cancel" | "task_await_timeout" | "task_all" | "task_race"
+    ) {
+        return super::task::goi(host, name, args, span);
+    }
     // **ST-60 (VD-95)**: ba builtin **nội bộ** của async — tên có `$` ⇒ người dùng **không** viết
     // được. `Int` của chúng là **handle của host** (interp: `sym`; VM: chỉ số hàm bytecode),
     // **không** phải giá trị chương trình. Phòng thủ: bytecode đột biến ⇒ `VS0501`, **không** panic.

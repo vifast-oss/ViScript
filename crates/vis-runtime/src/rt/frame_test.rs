@@ -148,6 +148,9 @@ pub struct FrameTest {
     /// **ST-287 (P0)**: `(tiền tố handle, task id, số byte còn lại)` — huỷ sau khi
     /// `try_read` thật của frame đã trả đủ byte (bám handle `C…`/`H…`, không đếm turn).
     pub cancel_on_bytes: Vec<(String, u32, usize)>,
+    /// **ST-844 (ADR-022)**: frame → `(task id, hạn tuyệt đối)` của `await_timeout(ms>0)`
+    /// đang treo; giữ hạn gốc để lần retry do timer trả `None` đúng một lần, không gia hạn.
+    pub await_hen: HashMap<u32, (u32, Instant)>,
     /// **ST-293 (VD-274)** — trạng thái `select_*` đang treo theo frame (claim chung nhiều kênh,
     /// điểm xoay vòng fairness, timer tuỳ chọn).
     pub select: HashMap<u32, select::SelectState>,

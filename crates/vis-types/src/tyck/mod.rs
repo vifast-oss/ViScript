@@ -61,8 +61,6 @@ pub(crate) const CONST_CYCLE: &vis_diag::Code = &NAME_CODES[3];
 pub(crate) const GAN_BAT_BIEN: &vis_diag::Code = &TYPE_CODES[5];
 /// Mã `VS0414` — toán tử không hỗ trợ cho kiểu — R9 (VD-178).
 pub(crate) const TOAN_TU: &vis_diag::Code = &TYPE_CODES[6];
-/// Mã `VS0415` — `async` sai chỗ — R9 (VD-178).
-pub(crate) const ASYNC_SAI_CHO: &vis_diag::Code = &TYPE_CODES[7];
 /// Mã `VS0416` — range không `int` — R9 (VD-178).
 pub(crate) const RANGE_KHONG_INT: &vis_diag::Code = &TYPE_CODES[8];
 /// **VD-266**: literal `int` không biểu diễn được — dùng lại `VS0104` của tầng từ vựng cho
@@ -742,15 +740,8 @@ impl<'a> Checker<'a> {
     fn kiem_item(&mut self, item: &HItem) {
         match item {
             HItem::Fn(f) => {
-                // **VD-284/ST-302 (#13)**: `async` cho method `impl` và `cmd` đã hỗ trợ;
-                // trait method async vẫn ngoài phạm vi (không có trait async).
-                if f.is_async && f.kind == vis_hir::hir::FnKind::TraitMethod {
-                    self.diag(
-                        ASYNC_SAI_CHO,
-                        "`async` chưa hỗ trợ cho phương thức trait (chỉ `fn`/`impl`/`cmd`)",
-                        f.span,
-                    );
-                }
+                // **ST-845 (ADR-023/VD-875)**: `async fn` trong trait đã hỗ trợ; lệch async
+                // giữa trait và impl báo `VS0412` ở `kiem_impl_khop`.
                 self.kiem_khai_bounds(&f.generic_bounds, f.span);
                 // **ST-515 lát E (E-b)**: trong thân hàm, tham số kiểu `T` **giữ nguyên**
                 // `TypeRef{T}` (không xoá thành `{error}`) — return/gán `T` vào kiểu cụ thể

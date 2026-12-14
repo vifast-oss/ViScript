@@ -465,7 +465,14 @@ impl Host for Vm<'_> {
         self.m
             .funcs
             .get(fi as usize)
-            .map(|f| f.name.rsplit("::").next().unwrap_or(&f.name).to_string())
+            .map(|f| {
+                f.name
+                    .rsplit("::")
+                    .next()
+                    .unwrap_or(&f.name)
+                    .trim_end_matches("$async")
+                    .to_string()
+            })
             .unwrap_or_default()
     }
 
@@ -502,6 +509,12 @@ impl Host for Vm<'_> {
             let mut all = Vec::with_capacity(args.len() + 1);
             all.push(recv);
             all.extend(args);
+            // **ST-845 (ADR-023)**: method async ⇒ tạo `Task`, không chạy thân đồng bộ.
+            if self.dyn_async.contains(&(tn, method.to_string())) {
+                let ten = self.ten_than(fi);
+                let t = self.sched.borrow_mut().tao(fi, all, ten, span);
+                return Ok(Value::Task(t));
+            }
             return self.goi_than(fi, all, span);
         }
         if method == "show" && args.is_empty() {

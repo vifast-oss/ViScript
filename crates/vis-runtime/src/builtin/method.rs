@@ -107,6 +107,8 @@ pub fn method(
         Value::Map(kv) => map_method(host, kv, name, args, span),
         // **ST-61 (VD-96)**: `send`/`recv`/`close` — **một** hiện thực cho cả interp lẫn VM.
         Value::Chan(c) => chan_method(host, c, name, args, span),
+        // **ST-844 (ADR-022)**: `t.cancel()` / `t.await_timeout(ms)` trên `Task[T]`.
+        Value::Task(t) => super::task::method(host, t, name, args, span),
         Value::Set(xs) => set_method(host, xs, name, args, span),
         // **ST-814/815**: phương thức lõi `Option[T]`/`Result[T, E]` — receiver là enum dựng
         // sẵn. Tên lạ rơi về nhánh `other` (dyn dispatch/trap) như trước.

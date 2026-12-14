@@ -82,15 +82,17 @@ use std::process::Command;
 // sang lỗi tĩnh `VS0405` (định kiểu `self` thật) ⇒ **70 lỗi biên dịch / 32 lỗi lúc chạy**.
 // **SỬA KÈM LÝ DO (ST-811)**: +2 ca xanh `list/{sum-float-rong,push-k3-cau-lenh}` ⇒
 //   **451 xanh / 71 / 32 = 554** (core 516: **413/71/32**).
+// **SỬA KÈM LÝ DO (ST-844/ADR-022, 2026-12-14)**: `async/spawn-co-ten` chuyển từ lỗi
+// VS0412 sang ca xanh (named `spawn` hợp lệ) ⇒ xanh 462→463, lỗi biên dịch 71→70; tổng giữ 566.
 #[cfg(feature = "sqlite")]
 const TONG: usize = 566;
 #[cfg(feature = "sqlite")]
-const XANH: usize = 462;
+const XANH: usize = 463;
 #[cfg(not(feature = "sqlite"))]
 const TONG: usize = 528;
 #[cfg(not(feature = "sqlite"))]
-const XANH: usize = 424;
-const LOI_BIEN_DICH: usize = 71;
+const XANH: usize = 425;
+const LOI_BIEN_DICH: usize = 70;
 const LOI_LUC_CHAY: usize = 33;
 
 /// **VD-258** — nhóm `sqlite/` chỉ có nghĩa khi feature `sqlite` bật; cấu hình core bỏ qua.

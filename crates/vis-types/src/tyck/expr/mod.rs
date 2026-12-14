@@ -540,15 +540,7 @@ impl<'a> Checker<'a> {
                 };
                 match sig {
                     Some(sig) if sig.is_async => {
-                        if !named.is_empty() {
-                            self.diag(
-                                MISMATCH,
-                                "`spawn` chỉ nhận đối số **vị trí** (không `--tên`) — VD-95 (4)",
-                                *span,
-                            );
-                        }
-                        // Vẫn kiểm **đủ** đối số (kể cả `--tên` đã báo lỗi ở trên) để không sinh
-                        // thêm `VS0401` nhiễu.
+                        // **ST-844 (ADR-022)**: `spawn` nhận `--tên`; runtime xếp lại theo `FnSig`.
                         self.kiem_args(&sig, args, named, *span);
                         Type::TypeRef {
                             name: "Task".into(),

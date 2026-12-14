@@ -53,5 +53,7 @@ pub(crate) use url::{tach_url, GiaoThuc, UrlHttp};
 mod tests;
 
 pub mod async_http;
-pub use async_http::{http_get_async, http_head_async, xoa_trang_thai_frame, AsyncHttpEnv};
+pub use async_http::{
+    http_get_async, http_head_async, http_request_async, xoa_trang_thai_frame, AsyncHttpEnv,
+};
 pub use vis_core::reactor::{FrameReactorBackend, ReactorH2Response, ReactorOp};

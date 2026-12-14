@@ -225,6 +225,7 @@ std_registry! {
     HttpServe => "http.serve": [Ty::Str, Ty::FnHttpReqResp] -> Ty::ResultUnitStr,
     HttpServeOnce => "http.serve_once": [Ty::Str, Ty::FnHttpReqResp] -> Ty::ResultUnitStr,
     HttpResp => "http.resp": [Ty::Int, Ty::Map(&Ty::Str, &Ty::Str), Ty::Str] -> Ty::HttpResp,
+    HttpRespBytes => "http.resp_bytes": [Ty::Int, Ty::Map(&Ty::Str, &Ty::Str), Ty::Bytes] -> Ty::HttpResp,
     // **ST-745a (VD-779)**: đáp JSON gọn cho handler — `json_strict` compact + Content-Type.
     HttpJson => "http.json": [Ty::Int, Ty::Var(0)] -> Ty::HttpResp,
     // ----- std.sqlite -----

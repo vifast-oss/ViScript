@@ -347,7 +347,7 @@ impl<'a> Lowerer<'a> {
             self.traits.push(TraitSig {
                 name: "Show".into(),
                 supertraits: Vec::new(),
-                methods: vec![("show".into(), 1, Type::Str, vec![Type::Error], false)],
+                methods: vec![("show".into(), 1, Type::Str, vec![Type::Error], false, false)],
                 bodies: Vec::new(),
             });
         }
@@ -356,12 +356,20 @@ impl<'a> Lowerer<'a> {
                 name: "Error".into(),
                 supertraits: vec!["Show".into()],
                 methods: vec![
-                    ("message".into(), 1, Type::Str, vec![Type::Error], false),
+                    (
+                        "message".into(),
+                        1,
+                        Type::Str,
+                        vec![Type::Error],
+                        false,
+                        false,
+                    ),
                     (
                         "source".into(),
                         1,
                         Type::Opt(Box::new(Type::Record(error_id))),
                         vec![Type::Error],
+                        false,
                         false,
                     ),
                     (
@@ -369,6 +377,7 @@ impl<'a> Lowerer<'a> {
                         1,
                         Type::Opt(Box::new(Type::Record(span_id))),
                         vec![Type::Error],
+                        false,
                         false,
                     ),
                 ],
@@ -378,7 +387,7 @@ impl<'a> Lowerer<'a> {
             // ST-410d: cập nhật id khi Error/Span đã được dựng (trường hợp .vish/prelude).
             for t in &mut self.traits {
                 if t.name == "Error" {
-                    for (name, _, ty, _, _) in &mut t.methods {
+                    for (name, _, ty, _, _, _) in &mut t.methods {
                         if name == "source" {
                             *ty = Type::Opt(Box::new(Type::Record(error_id)));
                         } else if name == "span" {

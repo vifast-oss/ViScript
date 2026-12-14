@@ -52,7 +52,7 @@ impl<'a> Lowerer<'a> {
                 return ts
                     .methods
                     .iter()
-                    .map(|(mn, _, ret, params, _)| {
+                    .map(|(mn, _, ret, params, _, _)| {
                         let bth: &[Type] = if params.is_empty() {
                             &params[..]
                         } else {
@@ -65,6 +65,7 @@ impl<'a> Lowerer<'a> {
                                 origin: ten.to_string(),
                                 ret: ret.clone(),
                                 co_than: ten == "Show",
+                                is_async: false,
                             },
                         )
                     })

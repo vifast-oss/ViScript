@@ -121,7 +121,8 @@ impl<'a> Interp<'a> {
                 // **ST-60 (VD-90)**: gọi `async fn` **không** chạy thân — trả `Task[T]` (cùng một
                 // đường với codegen: `$tac_vu` + handle, ở đây handle = `sym`).
                 if f.is_async {
-                    let t = self.sched.get_mut().tao(f.sym, pos, f.name.clone(), span);
+                    let args = crate::interp::goi::gop_tham_so(&f.params, pos, nm);
+                    let t = self.sched.get_mut().tao(f.sym, args, f.name.clone(), span);
                     return Ok(Value::Task(t));
                 }
                 return self.call_hfn(f, pos, nm, span);

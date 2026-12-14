@@ -123,3 +123,16 @@ pub(crate) fn http_head_async(
 pub(crate) fn xoa_trang_thai_frame(id: u32) {
     vis_http::xoa_trang_thai_frame(id);
 }
+
+/// **ST-843 (ADR-021)** — `http.request`/`post`/`put`/`patch`/`delete`/`get_resp` trên frame.
+pub(crate) fn http_request_async(
+    host: &mut dyn Host,
+    method: &str,
+    url: &str,
+    headers: &[(String, String)],
+    body: &str,
+    timeout_ms: u64,
+    span: Span,
+) -> R<Value> {
+    vis_http::http_request_async(&mut Env(host), method, url, headers, body, timeout_ms, span)
+}

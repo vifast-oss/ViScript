@@ -183,7 +183,7 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
         HExpr::Spawn {
             callee,
             args,
-            named: _,
+            named,
             span,
         } => {
             // VD-252/VD-256: `$spawn` nội bộ chỉ mang E_SPAWN, KHÔNG cộng E_BUILTIN.
@@ -202,12 +202,12 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
                     let c = Callee::Spawn(*id, &f.name);
                     frame.cur().work.push(args_works(
                         args,
-                        &[],
+                        named,
                         *span,
                         vec![Work::ApplyNamedCall {
                             callee: c,
                             npos: args.len(),
-                            names: Vec::new(),
+                            names: named.iter().map(|(n, _)| n.clone()).collect(),
                             span: *span,
                         }],
                     ));
@@ -862,6 +862,10 @@ pub(super) fn dispatch<'a>(
                 matches!(s.exec.mode, crate::rt::exec::WorkerMode::Parallel(_))
                     && s.frame.current == 0
             };
+            let args = match it.fns.get(&sym) {
+                Some(f) => crate::interp::goi::gop_tham_so(&f.params, args, named),
+                None => args,
+            };
             let v = if song_song {
                 crate::rt::exec::spawn_parallel(it, sym, args, ten.to_string(), span)?
             } else {
@@ -871,14 +875,16 @@ pub(super) fn dispatch<'a>(
                     .spawn(sym, args, ten.to_string(), span);
                 Value::Task(t)
             };
-            let _ = named;
             frame.push_val(v);
             Ok(())
         }
         Callee::Named(sym, is_async, ten) => {
             if is_async {
+                let args = match it.fns.get(&sym) {
+                    Some(f) => crate::interp::goi::gop_tham_so(&f.params, args, named),
+                    None => args,
+                };
                 let t = it.sched.borrow_mut().tao(sym, args, ten.to_string(), span);
-                let _ = named;
                 frame.push_val(Value::Task(t));
                 return Ok(());
             }

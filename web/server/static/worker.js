@@ -52,17 +52,7 @@ async function compileGuest(wasmUrl) {
   const resp = await fetch(wasmUrl);
   if (!resp.ok) throw loiTaiWasm(resp.status, wasmUrl);
   const type = resp.headers.get("content-type") || "";
-  // Máy chủ ViScript thuần (web/server): thân wasm đi qua base64 dạng text "b64:<...>"
-  // vì http.serve của ViScript chỉ trả thân str - xem web/server/README.md.
-  if (type.includes("text/plain")) {
-    const text = await resp.text();
-    if (text.startsWith("b64:")) {
-      const bin = atob(text.slice(4));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return WebAssembly.compile(bytes);
-    }
-  }
+  // ST-842/ADR-020: máy chủ trả byte wasm trực tiếp (`application/wasm`), không base64.
   if (typeof WebAssembly.compileStreaming === "function" && type.includes("wasm")) {
     return WebAssembly.compileStreaming(resp);
   }

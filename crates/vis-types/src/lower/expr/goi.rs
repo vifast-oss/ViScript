@@ -739,8 +739,8 @@ impl<'a> Lowerer<'a> {
                     let Some(ts) = ts else {
                         continue;
                     };
-                    if let Some((_, _, _, params, _)) =
-                        ts.methods.iter().find(|(mn, _, _, _, _)| mn == name)
+                    if let Some((_, _, _, params, _, _)) =
+                        ts.methods.iter().find(|(mn, _, _, _, _, _)| mn == name)
                     {
                         let bth: &[Type] = if params.is_empty() {
                             &params[..]
@@ -911,7 +911,7 @@ impl<'a> Lowerer<'a> {
                     .traits
                     .iter()
                     .chain(self.traits_ngoai.iter())
-                    .find(|t| t.methods.iter().any(|(mn, _, _, _, _)| mn == name))
+                    .find(|t| t.methods.iter().any(|(mn, _, _, _, _, _)| mn == name))
                     .map(|t| t.name.clone());
                 match co_trait {
                     Some(tn) => self.diag(

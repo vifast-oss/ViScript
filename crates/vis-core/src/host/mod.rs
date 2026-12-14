@@ -85,6 +85,18 @@ pub struct KetQuaHttp2 {
     pub body: Vec<u8>,
 }
 
+/// **ST-842 (ADR-020/VD-875)** — kết quả một lần thử đọc **không chờ** của [`NetHost::thu_doc`].
+pub enum KetQuaThuDoc {
+    /// Có byte (có thể ngắn hơn `toi_da`).
+    DuLieu(Vec<u8>),
+    /// Chưa có byte nào — kết nối còn sống, thử lại turn sau.
+    ChuaCo,
+    /// EOF: peer đã đóng chiều ghi.
+    Eof,
+    /// Lỗi thật (không phải "chưa có dữ liệu").
+    Loi(String),
+}
+
 /// **Host mạng** (ST-63, VD-100/VD-105) — `vis-interp`/`vis-vm` **không** biết `std::net`; `vis-cli`
 /// cài TCP thật. Thiếu host ⇒ `VS0604` (cùng mẫu [`FsHost`], VD-60 (2)). Handle là **chuỗi mờ** —
 /// chương trình không thấy địa chỉ/socket; body **nhị phân** (`Vec<u8>`) để không cắt sai UTF-8.
@@ -163,6 +175,38 @@ pub trait NetHost {
     fn read(&mut self, tay: &str, toi_da: usize, timeout_ms: u64) -> Result<Vec<u8>, String>;
     /// Ghi cả `du_lieu` (body nhị phân).
     fn write(&mut self, tay: &str, du_lieu: &[u8]) -> Result<(), String>;
+
+    /// **ST-842 (ADR-020)** — thử `accept` **không chờ**: `Ok(Some(tay))` khi có kết nối,
+    /// `Ok(None)` khi chưa có, `Err` khi listener hỏng. Host không override dùng fallback
+    /// `accept(·, 1)` + nhận diện chuỗi timeout (chỉ đúng cho host cũ/mock).
+    fn thu_accept(&mut self, tay: &str) -> Result<Option<String>, String> {
+        match self.accept(tay, 1) {
+            Ok(h) => Ok(Some(h)),
+            Err(e) if e.contains("quá thời gian") || e.contains("timeout") => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// **ST-842 (ADR-020)** — thử đọc **không chờ** một lát. Host native override bằng
+    /// `O_NONBLOCK`; fallback dùng `read(·,·,1)` và nhận diện chuỗi timeout.
+    fn thu_doc(&mut self, tay: &str, toi_da: usize) -> KetQuaThuDoc {
+        match self.read(tay, toi_da, 1) {
+            Ok(v) if v.is_empty() => KetQuaThuDoc::Eof,
+            Ok(v) => KetQuaThuDoc::DuLieu(v),
+            Err(e) if e.contains("quá thời gian") || e.contains("timeout") => {
+                KetQuaThuDoc::ChuaCo
+            }
+            Err(e) => KetQuaThuDoc::Loi(e),
+        }
+    }
+
+    /// **ST-842 (ADR-020)** — thử ghi **không chờ**, trả số byte đã ghi (`Ok(0)` = thử lại).
+    /// Fallback ghi cả khối như `write` cũ (host mock/cũ không đổi hành vi).
+    fn thu_ghi(&mut self, tay: &str, du_lieu: &[u8]) -> Result<usize, String> {
+        self.write(tay, du_lieu)?;
+        Ok(du_lieu.len())
+    }
+
     /// Đóng tay; tay lạ ⇒ `Err`.
     fn close(&mut self, tay: &str) -> Result<(), String>;
 

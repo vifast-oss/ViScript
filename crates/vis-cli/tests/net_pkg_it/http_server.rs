@@ -256,3 +256,121 @@ fn thieu_cap_net_la_vs0604_hai_engine() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+fn chuong_trinh_resp_bytes(port: u16) -> String {
+    r#"use std.bytes
+use std.http
+
+fn main():
+    match http.serve_once("127.0.0.1:{port}", req =>
+        match bytes.from_list([137, 80, 78, 71, 0, 255]):
+            Ok(b): http.resp_bytes(200, {"Content-Type": "image/png"}, b)
+            Err(e): http.resp(500, {}, e.message)):
+        Ok(_): print("xong")
+        Err(e): print("loi: " + e.message)
+"#
+    .replace("{port}", &port.to_string())
+}
+
+/// **ST-842 (ADR-020/VD-875)** — `http.resp_bytes` gửi byte nhị phân trực tiếp, interp ≡ VM.
+#[test]
+fn resp_bytes_nhi_phan_parity_hai_engine() {
+    const THAN: [u8; 6] = [137, 80, 78, 71, 0, 255];
+    for vm in [false, true] {
+        let d = tam(if vm { "bytes-vm" } else { "bytes-i" });
+        let port = cong_tu_do();
+        let p = ghi(&d, "srv", &chuong_trinh_resp_bytes(port));
+        let c = spawn(&p, vm);
+        let resp = gui(
+            &format!("127.0.0.1:{port}"),
+            b"GET /img HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+        );
+        let ma = dung(c);
+        assert_eq!(ma, 0, "vm={vm}: server phải thoát 0");
+        assert_eq!(
+            status(&resp),
+            200,
+            "vm={vm}: {}",
+            String::from_utf8_lossy(&resp)
+        );
+        assert!(
+            co_header(&resp, "content-type", "image/png"),
+            "vm={vm}: thiếu Content-Type"
+        );
+        assert!(
+            co_header(&resp, "content-length", "6"),
+            "vm={vm}: Content-Length phải 6"
+        );
+        let sep = resp
+            .windows(4)
+            .position(|w| w == b"\r\n\r\n")
+            .expect("phải có header/body")
+            + 4;
+        assert_eq!(&resp[sep..], &THAN, "vm={vm}: thân byte phải nguyên vẹn");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+}
+
+fn chuong_trinh_loop_don_gian(port: u16) -> String {
+    r#"use std.http
+
+fn main():
+    match http.serve("127.0.0.1:{port}", req => http.resp(200, {}, "ok")):
+        Ok(_): print("ket thuc")
+        Err(e): print("loi: " + e.message)
+"#
+    .replace("{port}", &port.to_string())
+}
+
+/// **ST-842 (ADR-020 §3.3)** — client A gửi nửa header rồi ngủ; client B phải được phục vụ
+/// trước khi A hoàn tất. Test này **đỏ** trên vòng lặp tuần tự cũ.
+#[test]
+fn client_cham_khong_chan_client_nhanh() {
+    let d = tam("concurrent");
+    let port = cong_tu_do();
+    let p = ghi(&d, "srv", &chuong_trinh_loop_don_gian(port));
+    let c = spawn(&p, false);
+    let addr = format!("127.0.0.1:{port}");
+
+    // Chờ server listen.
+    let han = Instant::now() + Duration::from_secs(5);
+    let mut a = loop {
+        match TcpStream::connect(&addr) {
+            Ok(s) => break s,
+            Err(_) => {
+                assert!(Instant::now() < han, "server chưa listen");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        }
+    };
+    a.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    // Nửa header: cố ý chưa có `\r\n\r\n`.
+    a.write_all(b"GET /a HTTP/1.1\r\nHost: 127.0.0.1\r\n")
+        .unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+
+    // B phải xong trong < 300 ms dù A còn treo.
+    let t0 = Instant::now();
+    let b = gui(
+        &addr,
+        b"GET /b HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+    );
+    let mat = t0.elapsed();
+    assert_eq!(
+        status(&b),
+        200,
+        "B phải 200: {}",
+        String::from_utf8_lossy(&b)
+    );
+    assert_eq!(than(&b), "ok");
+    assert!(mat < Duration::from_millis(300), "B bị chặn {mat:?}");
+    let _ = a.write_all(b"Connection: close\r\n\r\n");
+    let mut ra = Vec::new();
+    let _ = a.read_to_end(&mut ra);
+    assert_eq!(status(&ra), 200, "A phải 200 sau khi gửi nốt");
+    // `http.serve` chạy vô hạn: dừng ngay sau khi kiểm xong, không giữ cổng 5 s.
+    let mut c = c;
+    let _ = c.kill();
+    let _ = c.wait();
+    let _ = std::fs::remove_dir_all(&d);
+}

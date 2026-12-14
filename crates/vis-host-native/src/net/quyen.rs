@@ -81,6 +81,16 @@ impl NetHost for NetGuard<'_> {
     fn write(&mut self, tay: &str, du_lieu: &[u8]) -> Result<(), String> {
         self.trong.write(tay, du_lieu)
     }
+    /// **ST-842 (ADR-020)** — forward lát không chờ; cap đã kiểm lúc `listen`/`connect`.
+    fn thu_accept(&mut self, tay: &str) -> Result<Option<String>, String> {
+        self.trong.thu_accept(tay)
+    }
+    fn thu_doc(&mut self, tay: &str, toi_da: usize) -> vis_core::host::KetQuaThuDoc {
+        self.trong.thu_doc(tay, toi_da)
+    }
+    fn thu_ghi(&mut self, tay: &str, du_lieu: &[u8]) -> Result<usize, String> {
+        self.trong.thu_ghi(tay, du_lieu)
+    }
     fn close(&mut self, tay: &str) -> Result<(), String> {
         self.trong.close(tay)
     }

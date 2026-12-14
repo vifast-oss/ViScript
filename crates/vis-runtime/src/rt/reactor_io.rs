@@ -12,8 +12,8 @@ use vis_core::value::Value;
 
 use super::ops::{err_str, ok_str};
 use super::{
-    FrameReactorBackend, Pending, ReactorH2Outcome, ReactorH2Response, ReactorIoOutcome, ReactorOp,
-    ReactorReg, Scheduler, Wait,
+    FrameReactorBackend, Pending, ReactorEvent, ReactorH2Outcome, ReactorH2Response,
+    ReactorIoOutcome, ReactorOp, ReactorOutcome, ReactorReg, Scheduler, Wait,
 };
 
 // ===========================================================================
@@ -74,6 +74,88 @@ impl Scheduler {
                 "reactor trả giá trị không phải byte cho HTTP async".to_string()
             )),
         }
+    }
+
+    /// **ST-843 (ADR-021)** — `time.sleep_ms(ms>0)` **hợp tác** trong frame hiện tại.
+    ///
+    /// Timer là một `ReactorReg` tổng hợp (`token = 0`, không đăng ký backend) + một
+    /// `ReactorEvent` có `deadline_ms`, đúng tiền lệ `chan`/`select`. Đường thật:
+    /// `frame_idle_real` lấy deadline gần nhất (gồm sleep) làm timeout `backend.wait`, hết hạn
+    /// thì đánh `fired` + wake; đường fake: `frame_idle` fire event theo `seq`.
+    #[doc(hidden)]
+    pub fn frame_reactor_sleep(&mut self, ms: i64, span: Span) -> R<Value> {
+        let frame = self.frame.current;
+        let handle = format!("sleep:{frame}");
+        let cu = self
+            .frame
+            .reactor
+            .regs
+            .iter()
+            .find(|r| r.handle == handle && r.frame == frame)
+            .cloned();
+        if let Some(r) = cu {
+            let fired = self.frame.reactor.fired.get(&r.key).copied() == Some(r.gen);
+            let co_ket_qua = self.frame.reactor.results.remove(&r.key).is_some();
+            let den_han = r.deadline.map(|d| Instant::now() >= d).unwrap_or(false);
+            if fired || co_ket_qua || den_han {
+                self.frame.reactor.regs.retain(|x| x.key != r.key);
+                self.frame.reactor.events.retain(|e| e.key != r.key);
+                self.frame.reactor.fired.remove(&r.key);
+                return Ok(Value::ok(Value::Unit));
+            }
+            return Err(Abort::Pending(Pending {
+                task: None,
+                span,
+                wait: Some(Wait::Reactor {
+                    key: r.key,
+                    gen: r.gen,
+                }),
+            }));
+        }
+        let now = Instant::now();
+        let deadline = now
+            .checked_add(Duration::from_millis(ms as u64))
+            .unwrap_or(now);
+        let key = self.frame.reactor.next_key;
+        self.frame.reactor.next_key += 1;
+        let gen = 0;
+        self.frame.reactor.regs.push(ReactorReg {
+            key,
+            handle,
+            op: ReactorOp::Read,
+            frame,
+            gen,
+            token: 0,
+            deadline: Some(deadline),
+        });
+        let d = ms as u64;
+        let ev = ReactorEvent {
+            seq: u64::MAX - key,
+            key,
+            gen,
+            outcome: ReactorOutcome::Ready(Value::Unit),
+            deadline_ms: Some(d),
+        };
+        let pos = self
+            .frame
+            .reactor
+            .events
+            .iter()
+            .position(|e| match e.deadline_ms {
+                Some(ed) => ed > d || (ed == d && e.key > key),
+                None => false,
+            })
+            .unwrap_or(self.frame.reactor.events.len());
+        self.frame.reactor.events.insert(pos, ev);
+        self.frame
+            .reactor
+            .log
+            .push(format!("sleeptimer:{frame}:{key}:{ms}"));
+        Err(Abort::Pending(Pending {
+            task: None,
+            span,
+            wait: Some(Wait::Reactor { key, gen }),
+        }))
     }
 
     /// **VS3-W2** — lái handshake h2 tới khi sẵn sàng; `WouldBlock` ⇒ đăng ký READ|WRITE

@@ -219,6 +219,8 @@ pub struct TraitMethodSig {
     pub origin: String,
     pub ret: Type,
     pub co_than: bool,
+    /// **ST-845 (ADR-023)** — `async fn` trong trait: gọi qua `dyn` trả `Task[ret]`.
+    pub is_async: bool,
 }
 
 /// Bảng kiểu người dùng của **một** lượt hạ: bản ghi + enum, đánh số ổn định theo thứ tự khai báo.

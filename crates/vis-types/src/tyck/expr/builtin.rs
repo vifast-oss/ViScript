@@ -188,6 +188,64 @@ impl<'a> Checker<'a> {
         ) {
             return Some(self.kiem_select(name, args, span));
         }
+        // **ST-844 (ADR-022/VD-875)** — structured concurrency phase A. Không thêm `std.*`;
+        // kết quả suy từ `Task[T]`/`list[Task[T]]`.
+        if matches!(
+            name,
+            "task_cancel" | "task_await_timeout" | "task_all" | "task_race"
+        ) {
+            let can = match name {
+                "task_cancel" => 1,
+                "task_await_timeout" => 2,
+                _ => 1,
+            };
+            if args.len() != can {
+                self.diag(
+                    ARG_COUNT,
+                    format!("`{name}` cần {can} đối số, được {}", args.len()),
+                    span,
+                );
+                return Some(Type::Error);
+            }
+            let t0 = self.kiem_expr(&args[0]);
+            let trong = |t: &Type| -> Option<Type> {
+                match t {
+                    Type::TypeRef { name, args }
+                        if (name == "Task" || name == "task") && args.len() == 1 =>
+                    {
+                        Some(args[0].clone())
+                    }
+                    _ => None,
+                }
+            };
+            if name == "task_all" || name == "task_race" {
+                let Type::List(el) = &t0 else {
+                    self.diag(MISMATCH, format!("`{name}` cần `list[Task[T]]`"), span);
+                    return Some(Type::Error);
+                };
+                let Some(inner) = trong(el) else {
+                    self.diag(MISMATCH, format!("`{name}` cần `list[Task[T]]`"), span);
+                    return Some(Type::Error);
+                };
+                return Some(if name == "task_all" {
+                    Type::List(Box::new(inner))
+                } else {
+                    inner
+                });
+            }
+            let Some(inner) = trong(&t0) else {
+                self.diag(MISMATCH, format!("`{name}` cần `Task[T]`"), span);
+                return Some(Type::Error);
+            };
+            if name == "task_await_timeout" {
+                let t1 = self.kiem_expr(&args[1]);
+                if !matches!(t1, Type::Int | Type::Error) {
+                    self.diag(MISMATCH, "`task_await_timeout` cần `ms` là `int`", span);
+                }
+                return Some(Type::Opt(Box::new(inner)));
+            }
+            return Some(Type::Bool);
+        }
         // ST-42: `ls` ⇒ `list[FileEntry]` (tra bản ghi **theo tên** trong bảng kiểu); `open` ⇒ `str`.
         if name == "ls" || name == "open" {
             let mut tys: Vec<Type> = Vec::new();

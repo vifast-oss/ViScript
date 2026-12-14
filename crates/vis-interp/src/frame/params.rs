@@ -54,12 +54,18 @@ pub(super) fn env_for_params<'a>(
             env.borrow_mut().insert(p.sym, Value::list(con));
             continue;
         }
-        let v = positional.get(i).cloned().or_else(|| {
-            named
-                .iter()
-                .find(|(n, _)| *n == p.name)
-                .map(|(_, v)| v.clone())
-        });
+        // **ST-844**: `gop_tham_so` để `Unit` ở chỗ trống (tham số `--tên` bị bỏ qua); VM xử lý
+        // y hệt ở prologue "ô còn `()` ⇒ gán default" nên hai đường khớp.
+        let v = positional
+            .get(i)
+            .filter(|v| !(matches!(v, Value::Unit) && p.default.is_some()))
+            .cloned()
+            .or_else(|| {
+                named
+                    .iter()
+                    .find(|(n, _)| *n == p.name)
+                    .map(|(_, v)| v.clone())
+            });
         let v = match v {
             Some(v) => v,
             None => match &p.default {

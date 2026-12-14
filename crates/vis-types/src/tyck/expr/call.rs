@@ -70,14 +70,8 @@ impl<'a> Checker<'a> {
         };
         if let Some(sig) = sig {
             self.kiem_args(&sig, args, named, span);
-            // **ST-60 (VD-90)**: gọi `async fn` ⇒ `Task[ret]`; `--tên` chưa hỗ trợ cho async.
-            if sig.is_async && !named.is_empty() {
-                self.diag(
-                    MISMATCH,
-                    "gọi `async fn` chỉ nhận đối số **vị trí** (không `--tên`) — nợ R10",
-                    span,
-                );
-            }
+            // **ST-844 (ADR-022)**: `async fn` nhận `--tên` như hàm đồng bộ; interp/VM xếp lại
+            // theo `FnSig` trước khi tạo `Task`.
             if sig.generics.is_empty() {
                 return if sig.is_async {
                     Type::TypeRef {

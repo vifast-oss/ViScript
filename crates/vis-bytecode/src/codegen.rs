@@ -389,9 +389,16 @@ pub fn compile_with_fee_voi_bang_va_ghi(
         };
         for (fname, f) in ham {
             let idx = g.fmap[&f.sym] as usize;
+            // **ST-845 (ADR-023/VD-875)**: hậu tố `$async` sống trong `Func.name` (đã serialize)
+            // để VM nhận biết method async cho `dyn` mà **không** đổi bố cục `VBC1 = 2`.
+            let ten_func = if f.is_async {
+                format!("{fname}$async")
+            } else {
+                fname.clone()
+            };
             let mut st = Emit {
                 g: &mut g,
-                f: F::new(fname.clone()),
+                f: F::new(ten_func),
                 loops: Vec::new(),
                 captured: HashMap::new(),
                 ret_depth: than::opt_depth(&f.ret),

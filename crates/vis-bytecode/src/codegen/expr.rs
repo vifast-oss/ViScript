@@ -176,6 +176,13 @@ impl<'g> Emit<'g> {
                                 .and_then(|i| self.g.fparams_by_fi.get(&i).cloned())
                                 .or_else(|| self.g.fparams.get(name).cloned());
                             if let Some(ds) = ds_opt {
+                                // **ST-844 (ADR-022)**: `async fn` gọi bằng `--tên` vẫn tạo
+                                // `Task`; đẩy handle **trước** đối số đã xếp lại như nhánh vị trí.
+                                let la_async = fi.filter(|i| self.g.async_fns.contains(i));
+                                if let Some(fi0) = la_async {
+                                    let c = self.g.cst(LitKind::Int, &fi0.to_string());
+                                    self.f.push(Instr::Const(c), *span, 1);
+                                }
                                 // **ST-425 (VD-507)**: hàm variadic — gom mọi đối số vị trí
                                 // còn lại vào **một** `list` cho tham số cuối `...rest`.
                                 let bien_di =
@@ -207,18 +214,23 @@ impl<'g> Emit<'g> {
                                         self.f.push(Instr::PushUnit, *span, 1);
                                     }
                                 }
-                                let fi =
-                                    self.g.fmap_ten.get(name).copied().or_else(|| {
-                                        sym.and_then(|id| self.g.fmap.get(&id).copied())
-                                    });
                                 match fi {
                                     Some(fi) => {
                                         let tong = ds.len() as u16;
-                                        self.f.push(
-                                            Instr::Call(fi, tong),
-                                            *span,
-                                            1 - i32::from(tong),
-                                        );
+                                        if la_async.is_some() {
+                                            let b = self.g.cst_str("$tac_vu");
+                                            self.f.push(
+                                                Instr::CallBuiltin(b, tong + 1),
+                                                *span,
+                                                1 - i32::from(tong + 1),
+                                            );
+                                        } else {
+                                            self.f.push(
+                                                Instr::Call(fi, tong),
+                                                *span,
+                                                1 - i32::from(tong),
+                                            );
+                                        }
                                         return self.net_stack(*span);
                                     }
                                     None => {
@@ -725,6 +737,38 @@ impl<'g> Emit<'g> {
                 };
                 let c = self.g.cst(LitKind::Int, &fi.to_string());
                 self.f.push(Instr::Const(c), *span, 1);
+                let ds = self.g.fparams_by_fi.get(&fi).cloned();
+                if !named.is_empty() && ds.is_some() {
+                    // **ST-844 (ADR-022)**: `spawn f(x, --ten: y)` xếp đối số như call.
+                    let ds = ds.unwrap_or_default();
+                    let bien_di = self.g.bien_di.contains(&fi);
+                    let mut vt = 0usize;
+                    for (i, (pname, _)) in ds.iter().enumerate() {
+                        if bien_di && i + 1 == ds.len() {
+                            let con_lai = args.len().saturating_sub(vt);
+                            for a in args.iter().skip(vt) {
+                                self.expr(a)?;
+                            }
+                            self.f
+                                .push(Instr::MakeList(con_lai as u16), *span, 1 - con_lai as i32);
+                            vt = args.len();
+                            continue;
+                        }
+                        if let Some(a) = args.get(vt) {
+                            self.expr(a)?;
+                            vt += 1;
+                        } else if let Some((_, a)) = named.iter().find(|(n, _)| n == pname) {
+                            self.expr(a)?;
+                        } else {
+                            self.f.push(Instr::PushUnit, *span, 1);
+                        }
+                    }
+                    let n = (ds.len() + 1) as u16;
+                    let b = self.g.cst_str("$spawn");
+                    self.f
+                        .push(Instr::CallBuiltin(b, n), *span, 1 - i32::from(n));
+                    return self.net_stack(*span);
+                }
                 for a in args {
                     self.expr(a)?;
                 }

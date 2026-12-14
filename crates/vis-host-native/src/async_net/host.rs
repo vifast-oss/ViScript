@@ -41,6 +41,15 @@ impl NetHost for AsyncNetHost {
     fn write(&mut self, t: &str, d: &[u8]) -> Result<(), String> {
         self.inner.borrow_mut().write(t, d)
     }
+    fn thu_accept(&mut self, t: &str) -> Result<Option<String>, String> {
+        self.inner.borrow_mut().thu_accept(t)
+    }
+    fn thu_doc(&mut self, t: &str, n: usize) -> vis_core::host::KetQuaThuDoc {
+        self.inner.borrow_mut().thu_doc(t, n)
+    }
+    fn thu_ghi(&mut self, t: &str, d: &[u8]) -> Result<usize, String> {
+        self.inner.borrow_mut().thu_ghi(t, d)
+    }
     fn close(&mut self, t: &str) -> Result<(), String> {
         let mut n = self.inner.borrow_mut();
         NetHost::close(&mut *n, t)

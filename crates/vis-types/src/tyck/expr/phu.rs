@@ -66,6 +66,10 @@ pub(super) fn builtin_is_value(name: &str) -> bool {
             | "select_recv_timeout"
             | "select_send"
             | "select_send_timeout"
+            | "task_cancel"
+            | "task_await_timeout"
+            | "task_all"
+            | "task_race"
             | "stream"
     )
 }

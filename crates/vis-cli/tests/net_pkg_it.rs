@@ -24,6 +24,8 @@ mod pkg_lock;
 mod pkg_resolver;
 #[path = "net_pkg_it/siet_caps_pkg.rs"]
 mod siet_caps_pkg;
+#[path = "net_pkg_it/st843_async_http.rs"]
+mod st843_async_http;
 #[path = "net_pkg_it/vs3_cookie_auth.rs"]
 mod vs3_cookie_auth;
 #[path = "net_pkg_it/vs3_default.rs"]

@@ -359,6 +359,7 @@ fn http_server(
 /// Script 4 hàm `http`; mỗi URL là một token để test gắn cổng loopback thật.
 pub(super) const SRC_HTTP: &str = r#"use std.http
 use std.json
+use std.bytes
 
 fn main():
     match http.get("__OK__"):
@@ -424,6 +425,11 @@ fn main():
     match http.get_json_timeout("__SLOW__", 80):
         Ok(_): print("get_json_slow: KHONG DUOC PHEP")
         Err(e): print("get_json_slow={e.message}")
+    match bytes.from_list([104, 105]):
+        Ok(b):
+            let _rb = http.resp_bytes(200, {}, b)
+            print("resp_bytes=ok")
+        Err(e): print("resp_bytes loi {e.message}")
 "#;
 
 /// **#202** — thay số mili-giây **đo thật** trong thông điệp hết giờ (`… sau 78 ms`) bằng `<N>`.
@@ -494,7 +500,8 @@ fn http_bon_ham_parity() {
         .replace("__JSON__", &format!("http://{addr}/json"));
     let (out, err) = hai_duong_chuan_hoa(&d, "http", &src, || {}, chuan_hoa_ms);
     let dong: Vec<&str> = out.lines().collect();
-    assert_eq!(dong.len(), 19, "http: {out}\nstderr: {err}");
+    assert_eq!(dong.len(), 20, "http: {out}\nstderr: {err}");
+    assert_eq!(dong[19], "resp_bytes=ok", "http: {out}");
     assert_eq!(
         &dong[..4],
         &[

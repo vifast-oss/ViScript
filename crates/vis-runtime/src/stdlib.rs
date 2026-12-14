@@ -220,7 +220,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
             dispatch::time_json::goi(id, args, span)
         }
         StdId::TimeSleepMs => dispatch::time_sleep::goi(host, id, args, span),
-        StdId::HttpResp | StdId::HttpJson | StdId::HttpServe | StdId::HttpServeOnce => {
+        StdId::HttpResp | StdId::HttpRespBytes | StdId::HttpJson | StdId::HttpServe | StdId::HttpServeOnce => {
             http_server::goi(host, id, args, span)
         }
         StdId::UrlEncode

@@ -423,6 +423,7 @@ impl Nap<'_> {
                                     m.ret.clone(),
                                     m.params.iter().map(|p| p.ty.clone()).collect(),
                                     !m.body.is_empty(),
+                                    m.is_async,
                                 )
                             })
                             .collect(),

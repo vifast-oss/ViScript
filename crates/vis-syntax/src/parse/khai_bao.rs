@@ -399,7 +399,8 @@ impl<'a> Parser<'a> {
 
     pub(super) fn trait_item(&mut self) -> PResult<Node> {
         let mut elems = Vec::new();
-        if self.at_kw("pub") {
+        // **ST-845 (ADR-023/VD-875)**: `async fn` trong trait; cùng mẫu modifier cấp tệp.
+        while self.at_kw("pub") || self.at_kw("async") {
             elems.push(self.bump());
         }
         elems.push(self.expect_kw("fn")?);

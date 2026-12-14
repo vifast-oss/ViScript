@@ -44,7 +44,14 @@ impl<'a> Lowerer<'a> {
                 .map(|t| self.resolve_type(t))
                 .unwrap_or(Type::Unit);
             let co_than = m.child(NodeKind::Suite).is_some();
-            methods.push((mn, params.len(), ret, params, co_than));
+            methods.push((
+                mn,
+                params.len(),
+                ret,
+                params,
+                co_than,
+                self.has_token(m, "async"),
+            ));
         }
         self.traits.push(TraitSig {
             name,
@@ -225,7 +232,7 @@ impl<'a> Lowerer<'a> {
                     _ => continue,
                 },
             };
-            for (mn, _, _, _, co_than) in &sig.methods {
+            for (mn, _, _, _, co_than, _) in &sig.methods {
                 if !co_than {
                     continue;
                 }
@@ -420,7 +427,7 @@ impl<'a> Lowerer<'a> {
                 let mong = sig.methods;
                 // Mồ côi: `Type` không khai trong tệp ⇒ phải có trait khai trong tệp (đã có).
                 let co: Vec<&str> = methods.iter().map(|m| m.name.as_str()).collect();
-                for (mn, _, _, _, co_than) in &mong {
+                for (mn, _, _, _, co_than, _) in &mong {
                     if !co_than && !co.contains(&mn.as_str()) {
                         self.diag(
                             &TYPE_CODES[2],
@@ -430,8 +437,8 @@ impl<'a> Lowerer<'a> {
                     }
                 }
                 for m in methods {
-                    let Some((_, so_mong, ret_mong, params_mong, _)) =
-                        mong.iter().find(|(n, _, _, _, _)| n == &m.name)
+                    let Some((_, so_mong, ret_mong, params_mong, _, is_async_mong)) =
+                        mong.iter().find(|(n, _, _, _, _, _)| n == &m.name)
                     else {
                         self.diag(
                             &TYPE_CODES[2],
@@ -455,6 +462,24 @@ impl<'a> Lowerer<'a> {
                             ),
                             m.span,
                         );
+                        continue;
+                    }
+                    // **ST-845 (ADR-023)**: lệch `async` là lệch chữ ký ⇒ VS0412, hai chiều.
+                    if m.is_async != *is_async_mong {
+                        let msg = if *is_async_mong {
+                            format!(
+                                "`{}.{}` thiếu `async` như trait `{tn}`",
+                                ten_kieu.clone().unwrap_or_default(),
+                                m.name
+                            )
+                        } else {
+                            format!(
+                                "`{}.{}` thừa `async` — trait `{tn}` khai `fn` đồng bộ",
+                                ten_kieu.clone().unwrap_or_default(),
+                                m.name
+                            )
+                        };
+                        self.diag(&TYPE_CODES[4], msg, m.span);
                         continue;
                     }
                     for (i, p) in m.params.iter().enumerate() {

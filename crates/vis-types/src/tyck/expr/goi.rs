@@ -22,6 +22,30 @@ impl<'a> Checker<'a> {
         span: vis_syntax::Span,
         ten_span: vis_syntax::Span,
     ) -> Option<Type> {
+        // **ST-844 (ADR-022/VD-875)** — phương thức trên `Task[T]`: `cancel()`, `await_timeout(ms)`.
+        if let Type::TypeRef {
+            name: tn,
+            args: tas,
+        } = recv
+        {
+            if (tn == "Task" || tn == "task") && tas.len() == 1 {
+                match name {
+                    "cancel" => {
+                        self.arity(args, 0, name, span);
+                        return Some(Type::Bool);
+                    }
+                    "await_timeout" => {
+                        self.arity(args, 1, name, span);
+                        let t = self.kiem_expr(&args[0]);
+                        if !matches!(t, Type::Int | Type::Error) {
+                            self.diag(MISMATCH, "`await_timeout(ms)` cần `int`", span);
+                        }
+                        return Some(Type::Opt(Box::new(tas[0].clone())));
+                    }
+                    _ => {}
+                }
+            }
+        }
         // **ST-530a (#251)**: đẩy kiểu phần tử kỳ vọng trước khi kiểm đối số để
         // lambda chưa chú thích nhận `elem` thật; truncate sau để cân bằng kể cả
         // khi đối số không phải lambda.
@@ -488,7 +512,14 @@ impl<'a> Checker<'a> {
                     .map(|(_, _, s)| s.clone())
                 {
                     self.arity(args, sig.params.len(), name, span);
-                    let ret = sig.ret.clone();
+                    let ret = if sig.is_async {
+                        Type::TypeRef {
+                            name: "Task".into(),
+                            args: vec![sig.ret.clone()],
+                        }
+                    } else {
+                        sig.ret.clone()
+                    };
                     for (i, a) in args.iter().enumerate() {
                         if let (Some(want), Some(t)) = (sig.params.get(i), arg_tys.get(i)) {
                             let want = want.clone();
@@ -927,7 +958,14 @@ impl<'a> Checker<'a> {
                 }
                 if let Some(sig) = khop {
                     self.arity(args, sig.params.len(), name, span);
-                    let ret = sig.ret.clone();
+                    let ret = if sig.is_async {
+                        Type::TypeRef {
+                            name: "Task".into(),
+                            args: vec![sig.ret.clone()],
+                        }
+                    } else {
+                        sig.ret.clone()
+                    };
                     for (i, a) in args.iter().enumerate() {
                         if let (Some(want), Some(t)) = (sig.params.get(i), arg_tys.get(i)) {
                             let want = want.clone();

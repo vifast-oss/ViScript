@@ -630,11 +630,16 @@ fn sleep_va_read_stdin() {
     ));
     h.io.as_mut().unwrap().fail = false;
 
-    // Frame async bật: cả hai trả Err dữ liệu, không block scheduler.
+    // Frame async bật (ST-843/ADR-021): sleep 0 trả Ok ngay; sleep > 0 trả Pending (timer
+    // hợp tác) chứ không block/không Err. `io.read_stdin` vẫn Err vì không có đường hợp tác.
     h.sched.borrow_mut().frame.enabled = true;
     assert!(matches!(
         goi(&mut h, StdId::TimeSleepMs, &[Value::Int(0)]).unwrap(),
-        Value::Enum(e) if e.variant == "Err"
+        Value::Enum(e) if e.variant == "Ok"
+    ));
+    assert!(matches!(
+        goi(&mut h, StdId::TimeSleepMs, &[Value::Int(20)]),
+        Err(Abort::Pending(_))
     ));
     assert!(matches!(
         goi(&mut h, StdId::IoReadStdin, &[]).unwrap(),
@@ -646,4 +651,36 @@ fn sleep_va_read_stdin() {
     let mut h2 = HostGia::new();
     let e = call_std_slice(&mut h2, StdId::IoReadStdin, &[], Span::default()).unwrap_err();
     assert!(loi_msg(e).contains("chưa hỗ trợ"));
+}
+
+/// **ST-843 (ADR-021)** — timer hợp tác: đăng ký Pending, event fire đánh thức frame, retry
+/// trả `Ok` và dọn sạch reg/event (không rò).
+#[test]
+fn frame_sleep_timer_dang_ky_wake_va_don_sach() {
+    use crate::rt::Waiter;
+    use vis_core::value::Wait;
+
+    let span = Span::default();
+    let mut s = Scheduler::new();
+    s.frame_enable_for_test(vec![], vec![]);
+    s.frame.current = 1;
+    assert!(matches!(
+        s.frame_reactor_sleep(10, span),
+        Err(Abort::Pending(_))
+    ));
+    assert_eq!(s.frame.reactor.regs.len(), 1);
+    let key = s.frame.reactor.regs[0].key;
+    s.frame_register(Waiter {
+        frame: 1,
+        wait: Wait::Reactor { key, gen: 0 },
+        gen: 0,
+    });
+    // Đường fake: frame_idle fire event timer ngay (tất định).
+    assert_eq!(s.frame_next(), Some(1), "timer phải đánh thức frame 1");
+    assert!(matches!(
+        s.frame_reactor_sleep(10, span),
+        Ok(Value::Enum(e)) if e.variant == "Ok"
+    ));
+    assert!(s.frame.reactor.regs.is_empty(), "reg phải được dọn");
+    assert!(s.frame.reactor.events.is_empty(), "event phải được dọn");
 }

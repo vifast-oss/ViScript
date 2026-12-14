@@ -19,6 +19,34 @@ use crate::value::*;
 mod goi_ham;
 
 pub(crate) use goi_ham::{loi_arity, loi_khong_phai_ham};
+
+/// **ST-844 (ADR-022/VD-875)** — xếp đối số `--tên` vào **đúng vị trí** tham số trước khi
+/// tạo `Task`/`spawn` (interp không giữ `named` trong `Task.args` như VM đã hạ ở codegen).
+/// Thiếu tham số giữa chừng ⇒ `Unit` để prologue/default của hàm xử lý, cùng ngữ nghĩa VM.
+pub(crate) fn gop_tham_so(
+    params: &[HParam],
+    positional: Vec<Value>,
+    named: Vec<(String, Value)>,
+) -> Vec<Value> {
+    if named.is_empty() {
+        return positional;
+    }
+    let mut out = Vec::with_capacity(params.len().max(positional.len()));
+    for (i, p) in params.iter().enumerate() {
+        if p.variadic {
+            out.extend(positional.iter().skip(i).cloned());
+            return out;
+        }
+        if let Some(v) = positional.get(i) {
+            out.push(v.clone());
+        } else if let Some((_, v)) = named.iter().find(|(n, _)| *n == p.name) {
+            out.push(v.clone());
+        } else {
+            out.push(Value::Unit);
+        }
+    }
+    out
+}
 mod infer;
 pub(crate) use infer::*;
 

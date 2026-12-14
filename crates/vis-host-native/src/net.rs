@@ -20,7 +20,7 @@ use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::time::{Duration, Instant};
 
 use vis_core::cookie::CookieJar;
-use vis_core::host::NetHost;
+use vis_core::host::{KetQuaThuDoc, NetHost};
 
 #[cfg(all(feature = "http2", not(target_arch = "wasm32")))]
 pub(crate) mod h2;
@@ -125,6 +125,15 @@ impl Kenh {
             Kenh::Tho(s) => s.local_addr(),
             #[cfg(all(feature = "tls", not(target_arch = "wasm32")))]
             Kenh::Tls(s) => s.sock.local_addr(),
+        }
+    }
+
+    /// **ST-842 (ADR-020)** — bật/tắt `O_NONBLOCK` cho một lát đọc/ghi của event loop.
+    fn set_nonblocking(&self, on: bool) -> std::io::Result<()> {
+        match self {
+            Kenh::Tho(s) => s.set_nonblocking(on),
+            #[cfg(all(feature = "tls", not(target_arch = "wasm32")))]
+            Kenh::Tls(s) => s.sock.set_nonblocking(on),
         }
     }
 }
@@ -584,6 +593,32 @@ impl NetHost for Net {
         Ok(self.giu(s, format!("accept|{tay}")))
     }
 
+    /// **ST-842 (ADR-020)** — accept không chờ cho event loop `http.serve`.
+    fn thu_accept(&mut self, tay: &str) -> Result<Option<String>, String> {
+        let i = self
+            .nghe
+            .iter()
+            .position(|(t, _)| t == tay)
+            .ok_or_else(|| {
+                format!("tay listener `{tay}` không tồn tại (đã close hoặc chưa listen)")
+            })?;
+        let (ten, l) = self.nghe.remove(i);
+        let kq = l.set_nonblocking(true).and_then(|()| {
+            let r = l.accept();
+            let _ = l.set_nonblocking(false);
+            r
+        });
+        self.nghe.push((ten, l));
+        match kq {
+            Ok((s, _)) => {
+                let _ = s.set_nonblocking(false);
+                Ok(Some(self.giu(s, format!("accept|{tay}"))))
+            }
+            Err(e) if la_het_gio(&e) || e.kind() == std::io::ErrorKind::Interrupted => Ok(None),
+            Err(e) => Err(format!("lỗi `accept`: {e}")),
+        }
+    }
+
     fn read(&mut self, tay: &str, toi_da: usize, timeout_ms: u64) -> Result<Vec<u8>, String> {
         if toi_da == 0 {
             return Ok(Vec::new());
@@ -605,6 +640,73 @@ impl NetHost for Net {
             )),
             Err(e) if s.la_tls() => Err(format!("lỗi TLS khi đọc từ `{tay}`: {e}")),
             Err(e) => Err(format!("lỗi đọc từ `{tay}`: {e}")),
+        }
+    }
+
+    /// **ST-842 (ADR-020)** — đọc một lát không chờ; TLS lùi về đọc chặn 1 ms (server
+    /// `http.serve` chỉ nhận TCP trần nên nhánh này không nằm trên đường nóng).
+    fn thu_doc(&mut self, tay: &str, toi_da: usize) -> KetQuaThuDoc {
+        if toi_da == 0 {
+            return KetQuaThuDoc::DuLieu(Vec::new());
+        }
+        let la_tls = self
+            .tay
+            .iter()
+            .find(|t| t.ten == tay)
+            .map(|t| t.kenh.la_tls())
+            .unwrap_or(false);
+        if la_tls {
+            return match self.read(tay, toi_da, 1) {
+                Ok(v) if v.is_empty() => KetQuaThuDoc::Eof,
+                Ok(v) => KetQuaThuDoc::DuLieu(v),
+                Err(e) if e.contains("quá thời gian") => KetQuaThuDoc::ChuaCo,
+                Err(e) => KetQuaThuDoc::Loi(e),
+            };
+        }
+        let Ok(s) = self.tim(tay) else {
+            return KetQuaThuDoc::Loi(format!("tay mạng `{tay}` không tồn tại"));
+        };
+        let mut buf = vec![0u8; toi_da.min(vis_core::reactor::NET_READ_CAP as usize)];
+        if let Err(e) = s.set_nonblocking(true) {
+            return KetQuaThuDoc::Loi(format!("lỗi đặt non-blocking cho `{tay}`: {e}"));
+        }
+        let kq = s.read(&mut buf);
+        let _ = s.set_nonblocking(false);
+        match kq {
+            Ok(0) => KetQuaThuDoc::Eof,
+            Ok(n) => {
+                buf.truncate(n);
+                KetQuaThuDoc::DuLieu(buf)
+            }
+            Err(e) if la_het_gio(&e) || e.kind() == std::io::ErrorKind::Interrupted => {
+                KetQuaThuDoc::ChuaCo
+            }
+            Err(e) => KetQuaThuDoc::Loi(format!("lỗi đọc từ `{tay}`: {e}")),
+        }
+    }
+
+    /// **ST-842 (ADR-020)** — ghi một lát không chờ; TLS lùi về `write_all` 1 lần.
+    fn thu_ghi(&mut self, tay: &str, du_lieu: &[u8]) -> Result<usize, String> {
+        let la_tls = self
+            .tay
+            .iter()
+            .find(|t| t.ten == tay)
+            .map(|t| t.kenh.la_tls())
+            .unwrap_or(false);
+        if la_tls {
+            self.write(tay, du_lieu)?;
+            return Ok(du_lieu.len());
+        }
+        let s = self.tim(tay)?;
+        if let Err(e) = s.set_nonblocking(true) {
+            return Err(format!("lỗi đặt non-blocking cho `{tay}`: {e}"));
+        }
+        let kq = s.write(du_lieu);
+        let _ = s.set_nonblocking(false);
+        match kq {
+            Ok(n) => Ok(n),
+            Err(e) if la_het_gio(&e) || e.kind() == std::io::ErrorKind::Interrupted => Ok(0),
+            Err(e) => Err(format!("lỗi ghi tới `{tay}`: {e}")),
         }
     }
 

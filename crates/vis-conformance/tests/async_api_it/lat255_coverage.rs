@@ -392,6 +392,7 @@ fn classify(name: &str) -> &'static str {
         | "hai-task-thu-tu"
         | "print-trong-task-thu-tu"
         | "spawn-nhieu-join-cuoi"
+        | "spawn-co-ten"
         | "spawn-trong-ham"
         | "task-in-trong-than"
         | "task-khong-await-van-chay"
@@ -406,7 +407,6 @@ fn classify(name: &str) -> &'static str {
         "than-task-loi-join" => "out-join-err",
         "async-lam-gia-tri"
         | "await-khong-phai-task"
-        | "spawn-co-ten"
         | "spawn-khong-async"
         | "task-khong-phai-int" => "negative",
         "grid-chan-hai-task-kenh" | "grid-kenh-list" => "frame",
@@ -466,7 +466,11 @@ fn z_all_async_fixtures_classified_and_run_through_frame_path() {
                 let m = vis_bytecode::compile(&h.hir, &h.symbols, &src).expect("compile");
                 let v = run_v(&m, &src, &[], FrameConfig::default());
                 assert_eq!(i.stdout, v.stdout, "{name}: stdout lệch");
-                assert_eq!(i.exit, v.exit, "{name}: exit lệch");
+                assert_eq!(
+                    i.exit, v.exit,
+                    "{name}: exit lệch; interp stdout={:?} diag={:?} vm stdout={:?}",
+                    i.stdout, i.diagnostics, v.stdout
+                );
                 // Log ownership/reclaim có thể lệch nhẹ giữa hai engine với task tạo bằng
                 // `tao` (gọi `async fn` trực tiếp) — không nằm trong tiêu chí VD-255
                 // (xem report). stdout/exit/chẩn đoán mới là hợp đồng parity.

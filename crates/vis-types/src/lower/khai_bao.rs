@@ -741,6 +741,7 @@ impl<'a> Lowerer<'a> {
                     origin: name.clone(),
                     ret: f.ret.clone(),
                     co_than,
+                    is_async: f.is_async,
                 },
             ));
             methods.push(f);

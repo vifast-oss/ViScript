@@ -301,6 +301,46 @@ impl NetHost for AsyncNet {
         s.flush().map_err(|e| format!("lỗi flush `{tay}`: {e}"))
     }
 
+    /// **ST-842 (ADR-020)** — lát accept không chờ cho event loop `http.serve`.
+    fn thu_accept(&mut self, tay: &str) -> Result<Option<String>, String> {
+        match FrameReactorBackend::try_accept(self, tay) {
+            ReactorIoOutcome::Accepted(h) => Ok(Some(h)),
+            ReactorIoOutcome::WouldBlock => Ok(None),
+            ReactorIoOutcome::Err(e) => Err(e),
+            ReactorIoOutcome::Data(_) => Err(format!("accept `{tay}` trả dữ liệu thay vì handle")),
+        }
+    }
+
+    /// **ST-842 (ADR-020)** — lát đọc không chờ cho event loop.
+    fn thu_doc(&mut self, tay: &str, toi_da: usize) -> vis_core::host::KetQuaThuDoc {
+        match FrameReactorBackend::try_read(self, tay, toi_da) {
+            ReactorIoOutcome::Data(v) if v.is_empty() => vis_core::host::KetQuaThuDoc::Eof,
+            ReactorIoOutcome::Data(v) => vis_core::host::KetQuaThuDoc::DuLieu(v),
+            ReactorIoOutcome::WouldBlock => vis_core::host::KetQuaThuDoc::ChuaCo,
+            ReactorIoOutcome::Err(e) => vis_core::host::KetQuaThuDoc::Loi(e),
+            ReactorIoOutcome::Accepted(_) => {
+                vis_core::host::KetQuaThuDoc::Loi(format!("đọc `{tay}` trả handle"))
+            }
+        }
+    }
+
+    /// **ST-842 (ADR-020)** — lát ghi không chờ; TLS lùi về ghi có hạn 5 s.
+    fn thu_ghi(&mut self, tay: &str, du_lieu: &[u8]) -> Result<usize, String> {
+        #[cfg(feature = "tls")]
+        if self.tls.contains_key(tay) {
+            self.ghi_tls(tay, du_lieu, 5_000)?;
+            return Ok(du_lieu.len());
+        }
+        let Some(s) = self.streams.get_mut(tay) else {
+            return Err(format!("tay mạng `{tay}` không tồn tại"));
+        };
+        match s.write(du_lieu) {
+            Ok(n) => Ok(n),
+            Err(e) if la_would_block(&e) || e.kind() == std::io::ErrorKind::Interrupted => Ok(0),
+            Err(e) => Err(format!("lỗi ghi `{tay}`: {e}")),
+        }
+    }
+
     fn close(&mut self, tay: &str) -> Result<(), String> {
         let mut existed = self.streams.remove(tay).is_some()
             || self.listeners.remove(tay).is_some()

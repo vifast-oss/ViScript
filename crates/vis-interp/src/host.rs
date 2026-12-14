@@ -74,6 +74,12 @@ impl crate::builtin::Host for Interp<'_> {
             let mut all = Vec::with_capacity(args.len() + 1);
             all.push(recv);
             all.extend(args);
+            // **ST-845 (ADR-023)**: trait/impl method `async` ⇒ tạo `Task`, không chạy thân.
+            if self.fns.get(&sym).map(|f| f.is_async).unwrap_or(false) {
+                let ten = self.ten_than(sym);
+                let t = self.sched.borrow_mut().tao(sym, all, ten, span);
+                return Ok(Value::Task(t));
+            }
             return self.goi_than(sym, all, span);
         }
         if method == "show" && args.is_empty() {

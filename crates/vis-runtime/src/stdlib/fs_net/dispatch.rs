@@ -440,8 +440,19 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 5_000
             };
             if host.sched().borrow().frame.enabled {
+                if host.sched().borrow().frame.backend.is_some() {
+                    return crate::net::http_request_async(
+                        host,
+                        "GET",
+                        url,
+                        &[],
+                        "",
+                        timeout.max(0) as u64,
+                        span,
+                    );
+                }
                 return Ok(Value::err(Value::ban_ghi_error(
-                    "async HTTP chưa hỗ trợ `http.get_resp` (không fallback blocking)",
+                    "async HTTP cần reactor backend thật (không fallback blocking)",
                     None,
                 )));
             }
@@ -456,12 +467,6 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::HttpPut
         | StdId::HttpPatch
         | StdId::HttpDelete => {
-            if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
-                    "async HTTP chưa hỗ trợ method có thân/redirect (không fallback blocking)",
-                    None,
-                )));
-            }
             let (method, url, body, hs, timeout) = match id {
                 StdId::HttpRequest | StdId::HttpRequestTimeout => {
                     let method = chuoi(name, &args[0], 0, span)?.to_ascii_uppercase();
@@ -511,6 +516,23 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     5_000,
                 ),
             };
+            if host.sched().borrow().frame.enabled {
+                if host.sched().borrow().frame.backend.is_some() {
+                    return crate::net::http_request_async(
+                        host,
+                        &method,
+                        url,
+                        &hs,
+                        body,
+                        timeout.max(0) as u64,
+                        span,
+                    );
+                }
+                return Ok(Value::err(Value::ban_ghi_error(
+                    "async HTTP cần reactor backend thật (không fallback blocking)",
+                    None,
+                )));
+            }
             let net = host.net().ok_or_else(|| khong_host(name, span))?;
             let kq = vis_http::http_request(net, &method, url, &hs, body, timeout.max(0) as u64);
             hop_nhat_fs(kq.map(phan_hoi_value), span)

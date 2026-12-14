@@ -20,7 +20,7 @@ mod sinh;
 
 /// Chữ ký một phương thức trait: `(tên, số tham số kể cả self, kiểu trả, kiểu từng
 /// tham số kể cả self, có thân mặc định)` (ST-29).
-pub type PhuongThucTrait = (String, usize, Type, Vec<Type>, bool);
+pub type PhuongThucTrait = (String, usize, Type, Vec<Type>, bool, bool); // (..., co_than, is_async)
 
 /// **ST-57 (VD-98 (1))** — chữ ký **công khai** của `trait`: dùng để **xuất qua module**
 /// (`pub_traits`) và kiểm `impl`/siêu trait ở tệp khác. Thay tuple `ChuKyTrait` cũ (thêm

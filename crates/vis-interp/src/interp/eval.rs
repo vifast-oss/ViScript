@@ -488,7 +488,6 @@ impl<'a> Interp<'a> {
                 if let Some(a) = self.charge(crate::rt::fee::FeeKind::Spawn, *span) {
                     return Err(a);
                 }
-                let _ = named;
                 let id = match &**callee {
                     HExpr::Var { sym: Some(id), .. } => Some(*id),
                     _ => None,
@@ -511,6 +510,11 @@ impl<'a> Interp<'a> {
                 for a in args {
                     pos.push(self.eval(a)?);
                 }
+                let mut nm = Vec::with_capacity(named.len());
+                for (n, a) in named {
+                    nm.push((n.clone(), self.eval(a)?));
+                }
+                let pos = crate::interp::goi::gop_tham_so(&f.params, pos, nm);
                 // P1/P2: `Off` giữ nguyên đường cũ; `Local` chạy caller; `Parallel` đẩy pool.
                 let mode = self.sched.borrow().exec.mode;
                 match mode {

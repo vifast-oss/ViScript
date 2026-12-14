@@ -1,23 +1,38 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-732a (ADR-018/VD-765)** — `std.http.serve` + `std.http.serve_once`.
+//! **ST-842 (ADR-020/VD-875)** — phục vụ **nhiều kết nối** bằng event loop hợp tác một luồng;
+//! `http.resp_bytes` gửi thân nhị phân trực tiếp, bỏ base64.
 //!
-//! Vòng lặp PA-A: một kết nối một yêu cầu (HTTP/1.1, không TLS/keep-alive/chunked). Parse + dựng
-//! đáp nằm ở `vis_http::server` (thuần byte, test riêng); ở đây chỉ là I/O qua `NetHost` và gọi
-//! handler qua `Host::call`. Thiếu host ⇒ trap `VS0604`; lỗi bind ⇒ `Err(Error)` dữ liệu; lỗi
-//! từng kết nối ⇒ đáp 4xx/5xx rồi **tiếp tục** vòng lặp (một request hỏng không giết server).
+//! Vòng lặp: accept không chờ (`NetHost::thu_accept`) + mỗi kết nối một lát đọc/ghi
+//! (`thu_doc`/`thu_ghi`) theo máy trạng thái `DocDau -> DocThan -> GhiDap`. Handler vẫn gọi
+//! **tuần tự** khi request đủ — handler CPU-heavy chặn mọi kết nối, đúng giới hạn ADR-020 §3.3.
+//! Hạn tuyệt đối: 5 s header, 5 s thân, 30 s ghi; trần header 64 KiB/100 header, thân 8 MiB,
+//! không chunked/keep-alive/TLS. Thiếu host ⇒ trap `VS0604`; lỗi bind ⇒ `Err`.
+
+use std::time::{Duration, Instant};
 
 use super::*;
-use vis_http::server::{doc_dau, dung_dap, dung_dap_bytes, dung_yeu_cau, tim_header, YeuCau};
+use vis_core::host::KetQuaThuDoc;
+use vis_http::server::{
+    doc_dau, dung_dap, dung_dap_bytes, dung_yeu_cau, tim_header, DauYeuCau, YeuCau,
+};
 
-/// Thân đáp: chuỗi UTF-8 thông thường, hoặc byte thô (ảnh/font) đã giải mã từ header
-/// `X-Vis-Body-Encoding: base64` do handler đặt.
+/// Thân đáp: chuỗi UTF-8 thông thường, hoặc byte thô (ảnh/font/wasm).
 enum ThanDap {
     Chuoi(String),
     NhiPhan(Vec<u8>),
 }
 
-/// Đọc header tối đa 64 KiB; mỗi lần `read` chờ tối đa 5 s (chống Slowloris).
-const HAN_DOC_MS: u64 = 5_000;
+/// Hạn tuyệt đối cho từng pha (ADR-020 §3.3).
+const HAN_DAU: Duration = Duration::from_secs(5);
+const HAN_THAN: Duration = Duration::from_secs(5);
+const HAN_GHI: Duration = Duration::from_secs(30);
+/// Trần kết nối mở đồng thời; đầy thì ngừng accept, backlog của listener giữ phần còn lại.
+const MAX_CONN: usize = 64;
+/// Nhịp nghỉ khi một turn không có tiến triển (chống quay nóng).
+const NHIP_IDLE: Duration = Duration::from_millis(1);
+/// Lát đọc tối đa mỗi lần.
+const LAT_DOC: usize = 8 * 1024;
 
 pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
@@ -42,10 +57,9 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             (Value::Str("body".to_string()), Value::Str(body)),
         ]));
     }
-    if id == StdId::HttpResp {
+    if id == StdId::HttpResp || id == StdId::HttpRespBytes {
         let status = so(name, &args[0], 0, span)?;
         let headers = ban_do(name, &args[1], 1, span)?;
-        let body = chuoi(name, &args[2], 2, span)?;
         let mut hs = Vec::with_capacity(headers.len());
         for (k, v) in headers.iter() {
             let (Value::Str(k), Value::Str(v)) = (k, v) else {
@@ -56,10 +70,23 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             };
             hs.push((Value::Str(k.clone()), Value::Str(v.clone())));
         }
+        let body = if id == StdId::HttpRespBytes {
+            match &args[2] {
+                Value::Bytes(b) => Value::Bytes(b.clone()),
+                other => {
+                    return Err(loi(
+                        format!("`{name}`: thân phải là `bytes`, được `{}`", ten_kieu(other)),
+                        span,
+                    ))
+                }
+            }
+        } else {
+            Value::Str(chuoi(name, &args[2], 2, span)?.to_string())
+        };
         return Ok(Value::map(vec![
             (Value::Str("status".to_string()), Value::Int(status)),
             (Value::Str("headers".to_string()), Value::map(hs)),
-            (Value::Str("body".to_string()), Value::Str(body.to_string())),
+            (Value::Str("body".to_string()), body),
         ]));
     }
     let dia_chi = chuoi(name, &args[0], 0, span)?;
@@ -98,6 +125,30 @@ fn phuc_vu(
     kq
 }
 
+/// Trạng thái một kết nối trong event loop.
+enum TrangThai {
+    DocDau {
+        buf: Vec<u8>,
+        han: Instant,
+    },
+    DocThan {
+        dau: DauYeuCau,
+        body: Vec<u8>,
+        can: usize,
+        han: Instant,
+    },
+    GhiDap {
+        bytes: Vec<u8>,
+        off: usize,
+        han: Instant,
+    },
+}
+
+struct Conn {
+    tay: String,
+    trang_thai: Option<TrangThai>,
+}
+
 fn vong(
     host: &mut dyn Host,
     listener: &str,
@@ -105,89 +156,214 @@ fn vong(
     mot: bool,
     span: Span,
 ) -> Result<(), String> {
+    let mut conns: Vec<Conn> = Vec::new();
+    let mut da_nhan = 0usize;
     loop {
-        let conn = host
-            .net()
-            .ok_or_else(|| "không có host mạng".to_string())?
-            .accept(listener, 0)?;
-        xu_ly(host, &conn, handler, span);
-        if let Some(net) = host.net() {
-            let _ = net.close(&conn);
+        let mut tien_tri = false;
+        // 1) Accept không chờ, tới trần MAX_CONN (serve_once chỉ nhận đúng một).
+        if !mot || da_nhan == 0 {
+            while conns.len() < MAX_CONN {
+                match host
+                    .net()
+                    .ok_or_else(|| "không có host mạng".to_string())?
+                    .thu_accept(listener)
+                {
+                    Ok(Some(tay)) => {
+                        da_nhan += 1;
+                        conns.push(Conn {
+                            tay,
+                            trang_thai: Some(TrangThai::DocDau {
+                                buf: Vec::new(),
+                                han: Instant::now() + HAN_DAU,
+                            }),
+                        });
+                        tien_tri = true;
+                        if mot {
+                            break;
+                        }
+                    }
+                    Ok(None) => break,
+                    Err(e) => {
+                        for c in &conns {
+                            if let Some(net) = host.net() {
+                                let _ = net.close(&c.tay);
+                            }
+                        }
+                        return Err(e);
+                    }
+                }
+            }
         }
-        if mot {
+        // 2) Mỗi kết nối một lát, round-robin theo thứ tự accept.
+        let mut i = 0;
+        while i < conns.len() {
+            let mut c = conns.remove(i);
+            let Some(tt) = c.trang_thai.take() else {
+                if let Some(net) = host.net() {
+                    let _ = net.close(&c.tay);
+                }
+                tien_tri = true;
+                continue;
+            };
+            match xu_ly_lat(host, &c.tay, tt, handler, span) {
+                Some(next) => {
+                    c.trang_thai = Some(next);
+                    conns.insert(i, c);
+                    i += 1;
+                }
+                None => {
+                    if let Some(net) = host.net() {
+                        let _ = net.close(&c.tay);
+                    }
+                    tien_tri = true;
+                }
+            }
+        }
+        // 3) serve_once: đã nhận đúng một kết nối và kết nối đó đóng ⇒ xong.
+        if mot && da_nhan >= 1 && conns.is_empty() {
             return Ok(());
         }
+        // 4) Không accept/đọc/ghi/handler nào xong ⇒ nghỉ 1 ms (không quay nóng).
+        if !tien_tri {
+            std::thread::sleep(NHIP_IDLE);
+        }
     }
 }
 
-/// Ghi một đáp ngắn (lỗi giao thức) rồi kết thúc kết nối.
-fn dap_loi(host: &mut dyn Host, conn: &str, status: u16, msg: &str) {
-    let bytes = dung_dap(status, &[], msg);
-    if let Some(net) = host.net() {
-        let _ = net.write(conn, &bytes);
+/// Chạy một lát cho một kết nối. Trả trạng thái kế tiếp; `None` = đóng.
+fn xu_ly_lat(
+    host: &mut dyn Host,
+    tay: &str,
+    tt: TrangThai,
+    handler: &Value,
+    span: Span,
+) -> Option<TrangThai> {
+    let now = Instant::now();
+    match tt {
+        TrangThai::DocDau { mut buf, han } => {
+            if now >= han {
+                return Some(dap_loi(408, "hết thời gian đọc header"));
+            }
+            let doc = {
+                let net = host.net()?;
+                net.thu_doc(tay, LAT_DOC)
+            };
+            match doc {
+                KetQuaThuDoc::ChuaCo => Some(TrangThai::DocDau { buf, han }),
+                KetQuaThuDoc::Eof => None,
+                KetQuaThuDoc::Loi(_) => {
+                    if buf.is_empty() {
+                        None
+                    } else {
+                        Some(dap_loi(408, "hết thời gian đọc header"))
+                    }
+                }
+                KetQuaThuDoc::DuLieu(v) => {
+                    buf.extend_from_slice(&v);
+                    if buf.len() > vis_http::MAX_HEADER + 4 && tim_header(&buf).is_none() {
+                        return Some(dap_loi(431, "header yêu cầu quá lớn (> 64 KiB)"));
+                    }
+                    let Some(i) = tim_header(&buf) else {
+                        return Some(TrangThai::DocDau { buf, han });
+                    };
+                    if i > vis_http::MAX_HEADER {
+                        return Some(dap_loi(431, "header yêu cầu quá lớn (> 64 KiB)"));
+                    }
+                    let dau = match doc_dau(&buf[..i]) {
+                        Ok(d) => d,
+                        Err((status, msg)) => return Some(dap_loi(status, &msg)),
+                    };
+                    let can = dau.content_length.unwrap_or(0);
+                    let mut body = buf[i + 4..].to_vec();
+                    if body.len() > can {
+                        body.truncate(can);
+                    }
+                    if body.len() < can {
+                        return Some(TrangThai::DocThan {
+                            dau,
+                            body,
+                            can,
+                            han: Instant::now() + HAN_THAN,
+                        });
+                    }
+                    Some(goi_handler(host, dau, body, handler, span))
+                }
+            }
+        }
+        TrangThai::DocThan {
+            dau,
+            mut body,
+            can,
+            han,
+        } => {
+            if now >= han {
+                return Some(dap_loi(408, "hết thời gian đọc thân yêu cầu"));
+            }
+            let con = (can - body.len()).min(64 * 1024);
+            let doc = {
+                let net = host.net()?;
+                net.thu_doc(tay, con.max(1))
+            };
+            match doc {
+                KetQuaThuDoc::ChuaCo => Some(TrangThai::DocThan {
+                    dau,
+                    body,
+                    can,
+                    han,
+                }),
+                KetQuaThuDoc::Eof => Some(dap_loi(400, "thân yêu cầu ngắn hơn Content-Length")),
+                KetQuaThuDoc::Loi(_) => Some(dap_loi(408, "hết thời gian đọc thân yêu cầu")),
+                KetQuaThuDoc::DuLieu(v) => {
+                    body.extend_from_slice(&v);
+                    if body.len() >= can {
+                        body.truncate(can);
+                        Some(goi_handler(host, dau, body, handler, span))
+                    } else {
+                        Some(TrangThai::DocThan {
+                            dau,
+                            body,
+                            can,
+                            han,
+                        })
+                    }
+                }
+            }
+        }
+        TrangThai::GhiDap {
+            bytes,
+            mut off,
+            han,
+        } => {
+            if now >= han || off >= bytes.len() {
+                return None;
+            }
+            match host.net() {
+                Some(net) => match net.thu_ghi(tay, &bytes[off..]) {
+                    Ok(0) => Some(TrangThai::GhiDap { bytes, off, han }),
+                    Ok(n) => {
+                        off += n;
+                        if off >= bytes.len() {
+                            None
+                        } else {
+                            Some(TrangThai::GhiDap { bytes, off, han })
+                        }
+                    }
+                    Err(_) => None,
+                },
+                None => None,
+            }
+        }
     }
 }
 
-fn xu_ly(host: &mut dyn Host, conn: &str, handler: &Value, span: Span) {
-    // 1) Đọc tới `\r\n\r\n`, trần 64 KiB + hạn 5 s mỗi lần đọc.
-    let mut buf = Vec::new();
-    let i = loop {
-        if buf.len() > vis_http::MAX_HEADER {
-            dap_loi(host, conn, 431, "header yêu cầu quá lớn (> 64 KiB)");
-            return;
-        }
-        let doc = match host.net() {
-            Some(net) => net.read(conn, 8 * 1024, HAN_DOC_MS),
-            None => return,
-        };
-        match doc {
-            Ok(v) if v.is_empty() => return, // EOF trước khi đủ header
-            Ok(v) => {
-                buf.extend_from_slice(&v);
-                if let Some(i) = tim_header(&buf) {
-                    break i;
-                }
-            }
-            Err(_) => {
-                if !buf.is_empty() {
-                    dap_loi(host, conn, 408, "hết thời gian đọc header");
-                }
-                return;
-            }
-        }
-    };
-    let dau = match doc_dau(&buf[..i]) {
-        Ok(d) => d,
-        Err((status, msg)) => {
-            dap_loi(host, conn, status, &msg);
-            return;
-        }
-    };
-    // 2) Đọc đúng `Content-Length` (đã kiểm trần ở `doc_dau`).
-    let can = dau.content_length.unwrap_or(0);
-    let mut body = buf[i + 4..].to_vec();
-    if body.len() > can {
-        body.truncate(can);
-    }
-    while body.len() < can {
-        let con = (can - body.len()).min(64 * 1024);
-        let doc = match host.net() {
-            Some(net) => net.read(conn, con, HAN_DOC_MS),
-            None => return,
-        };
-        match doc {
-            Ok(v) if v.is_empty() => {
-                dap_loi(host, conn, 400, "thân yêu cầu ngắn hơn Content-Length");
-                return;
-            }
-            Ok(v) => body.extend_from_slice(&v),
-            Err(_) => {
-                dap_loi(host, conn, 408, "hết thời gian đọc thân yêu cầu");
-                return;
-            }
-        }
-    }
-    // 3) Gọi handler; trap ⇒ 500 + log stderr, **không** giết server.
+/// Gọi handler, dựng đáp; trap ⇒ 500 + log stderr, server vẫn sống.
+fn goi_handler(
+    host: &mut dyn Host,
+    dau: DauYeuCau,
+    body: Vec<u8>,
+    handler: &Value,
+    span: Span,
+) -> TrangThai {
     let req = dung_yeu_cau(dau, body);
     let kq = host.call(handler, vec![theo_map(&req)], span);
     let (status, headers, body) = match kq {
@@ -210,8 +386,19 @@ fn xu_ly(host: &mut dyn Host, conn: &str, handler: &Value, span: Span) {
         ThanDap::Chuoi(s) => dung_dap(status, &headers, s),
         ThanDap::NhiPhan(b) => dung_dap_bytes(status, &headers, b),
     };
-    if let Some(net) = host.net() {
-        let _ = net.write(conn, &bytes);
+    TrangThai::GhiDap {
+        bytes,
+        off: 0,
+        han: Instant::now() + HAN_GHI,
+    }
+}
+
+/// Đáp lỗi giao thức ngắn (408/431/400…), luôn đóng sau khi ghi.
+fn dap_loi(status: u16, msg: &str) -> TrangThai {
+    TrangThai::GhiDap {
+        bytes: dung_dap(status, &[], msg),
+        off: 0,
+        han: Instant::now() + HAN_GHI,
     }
 }
 
@@ -244,8 +431,9 @@ fn theo_map(req: &YeuCau) -> Value {
 
 /// Handler trả `HttpResp` → `(status, headers, body)`; sai hình dạng ⇒ 500.
 ///
-/// `X-Vis-Body-Encoding: base64`: thân là base64 chuẩn, được giải mã thành byte thô và
-/// header bị bỏ trước khi gửi — dùng cho ảnh/font khi máy chủ ViScript phục vụ trực tiếp.
+/// `body` nhận `str` **hoặc** `bytes` (ST-842 `http.resp_bytes`).
+/// `X-Vis-Body-Encoding: base64` là **legacy**: chỉ áp cho thân `str`; thân `bytes` dùng trực
+/// tiếp và header bị bỏ trước khi gửi.
 fn doc_dap(v: &Value) -> (u16, Vec<(String, String)>, ThanDap) {
     let Value::Map(m) = v else {
         return (
@@ -256,7 +444,7 @@ fn doc_dap(v: &Value) -> (u16, Vec<(String, String)>, ThanDap) {
     };
     let mut status = 200i64;
     let mut headers = Vec::new();
-    let mut body = String::new();
+    let mut body: Option<ThanDap> = None;
     let mut b64 = false;
     for (k, val) in m.iter() {
         let Value::Str(k) = k else { continue };
@@ -279,11 +467,11 @@ fn doc_dap(v: &Value) -> (u16, Vec<(String, String)>, ThanDap) {
                     }
                 }
             }
-            "body" => {
-                if let Value::Str(s) = val {
-                    body = s.clone();
-                }
-            }
+            "body" => match val {
+                Value::Str(s) => body = Some(ThanDap::Chuoi(s.clone())),
+                Value::Bytes(b) => body = Some(ThanDap::NhiPhan(b.clone())),
+                _ => {}
+            },
             _ => {}
         }
     }
@@ -292,21 +480,23 @@ fn doc_dap(v: &Value) -> (u16, Vec<(String, String)>, ThanDap) {
     } else {
         500
     };
+    let body = body.unwrap_or_else(|| ThanDap::Chuoi(String::new()));
     if b64 {
-        match super::dispatch::base64::giai_ma_chuan(&body) {
-            Ok(b) => (status, headers, ThanDap::NhiPhan(b)),
-            Err(e) => (
-                500,
-                vec![(
-                    "Content-Type".to_string(),
-                    "text/plain; charset=utf-8".to_string(),
-                )],
-                ThanDap::Chuoi(format!("lỗi giải mã thân base64: {e}")),
-            ),
+        if let ThanDap::Chuoi(s) = &body {
+            return match super::dispatch::base64::giai_ma_chuan(s) {
+                Ok(b) => (status, headers, ThanDap::NhiPhan(b)),
+                Err(e) => (
+                    500,
+                    vec![(
+                        "Content-Type".to_string(),
+                        "text/plain; charset=utf-8".to_string(),
+                    )],
+                    ThanDap::Chuoi(format!("lỗi giải mã thân base64: {e}")),
+                ),
+            };
         }
-    } else {
-        (status, headers, ThanDap::Chuoi(body))
     }
+    (status, headers, body)
 }
 
 #[cfg(test)]
@@ -326,6 +516,22 @@ mod tests {
                 ),
             ),
             (Value::Str("body".to_string()), Value::Str(body.to_string())),
+        ])
+    }
+
+    fn dap_bytes(status: i64, headers: Vec<(&str, &str)>, body: &[u8]) -> Value {
+        Value::map(vec![
+            (Value::Str("status".to_string()), Value::Int(status)),
+            (
+                Value::Str("headers".to_string()),
+                Value::map(
+                    headers
+                        .into_iter()
+                        .map(|(k, v)| (Value::Str(k.to_string()), Value::Str(v.to_string())))
+                        .collect(),
+                ),
+            ),
+            (Value::Str("body".to_string()), Value::Bytes(body.to_vec())),
         ])
     }
 
@@ -363,5 +569,29 @@ mod tests {
         let (status, _, body) = doc_dap(&v);
         assert_eq!(status, 500);
         assert!(matches!(body, ThanDap::Chuoi(_)));
+    }
+
+    #[test]
+    fn dap_bytes_dung_truc_tiep_va_bo_header_legacy() {
+        let v = dap_bytes(
+            200,
+            vec![
+                ("Content-Type", "image/png"),
+                ("X-Vis-Body-Encoding", "base64"),
+            ],
+            b"\x89PNG\x00\xff",
+        );
+        let (status, headers, body) = doc_dap(&v);
+        assert_eq!(status, 200);
+        assert!(
+            !headers
+                .iter()
+                .any(|(k, _)| k.eq_ignore_ascii_case("x-vis-body-encoding")),
+            "{headers:?}"
+        );
+        match body {
+            ThanDap::NhiPhan(b) => assert_eq!(b, b"\x89PNG\x00\xff"),
+            ThanDap::Chuoi(_) => panic!("phải là byte thô"),
+        }
     }
 }

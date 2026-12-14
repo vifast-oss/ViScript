@@ -207,3 +207,237 @@ fn than_mac_dinh_goi_trait_khac_co_impl_van_chay() {
         assert_eq!(o, "B!\n");
     }
 }
+
+/// **ST-845 (ADR-023/VD-875)** — `async fn` trong trait: static + `dyn`, parity interp ≡ VM.
+#[test]
+fn async_trait_impl_parity_hai_duong() {
+    let body = r#"trait Kho:
+    async fn lay(self) -> int
+
+type Hop:
+    n: int
+
+impl Kho for Hop:
+    async fn lay(self) -> int:
+        self.n + 1
+
+fn qua_dyn(k: dyn Kho) -> int:
+    await k.lay()
+
+fn main() -> ():
+    let h = Hop(n: 7)
+    print(await h.lay())
+    print(qua_dyn(h))
+"#;
+    let p = tam("async-trait", body);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (cv, ov, ev) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
+    assert_eq!(ci, 0, "interp: {ei}");
+    assert_eq!(cv, 0, "vm: {ev}");
+    assert_eq!(oi, "8\n8\n");
+    assert_eq!(ov, oi, "hai đường phải khớp");
+}
+
+/// **ST-845** — lệch `async` trait↔impl là `VS0412` cả hai chiều.
+#[test]
+fn async_trait_lech_bao_vs0412_hai_chieu() {
+    let thieu = "trait Kho:\n    async fn lay(self) -> int\n\ntype Hop:\n    n: int\n\nimpl Kho for Hop:\n    fn lay(self) -> int:\n        self.n\n\nfn main():\n    print(1)\n";
+    let thua = "trait Kho:\n    fn lay(self) -> int\n\ntype Hop:\n    n: int\n\nimpl Kho for Hop:\n    async fn lay(self) -> int:\n        self.n\n\nfn main():\n    print(1)\n";
+    for (tag, body) in [("st845-thieu", thieu), ("st845-thua", thua)] {
+        let p = tam(tag, body);
+        let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
+        let tap = format!("{o}{e}");
+        assert_ne!(c, 0, "{tag}: phải đỏ; TAP: {tap}");
+        assert!(tap.contains("VS0412"), "{tag}: {tap}");
+    }
+}
+
+/// **ST-845** — default `async fn` + supertrait: gọi tĩnh và qua `dyn` đều đúng.
+#[test]
+fn async_trait_default_va_supertrait() {
+    let body = r#"trait Goc:
+    fn goc(self) -> int
+
+trait Kho: Goc:
+    fn ten(self) -> str
+    async fn lay(self) -> int:
+        self.goc() * 2
+
+type Hop:
+    n: int
+
+impl Goc for Hop:
+    fn goc(self) -> int:
+        self.n
+
+impl Kho for Hop:
+    fn ten(self) -> str:
+        "hop"
+
+fn qua_dyn(k: dyn Kho) -> int:
+    await k.lay()
+
+fn main() -> ():
+    let h = Hop(n: 5)
+    print(await h.lay())
+    print(qua_dyn(h))
+"#;
+    let p = tam("async-default", body);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (cv, ov, ev) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
+    assert_eq!(ci, 0, "interp: {ei}");
+    assert_eq!(cv, 0, "vm: {ev}");
+    assert_eq!(oi, "10\n10\n");
+    assert_eq!(ov, oi, "hai đường phải khớp");
+}
+
+/// **ST-845** — `async trait T:` vẫn là `VS0415` (không mở nhầm khai báo trait async).
+#[test]
+fn async_trait_khai_bao_van_vs0415() {
+    let p = tam(
+        "async-trait-decl",
+        "async trait Kho:\n    fn lay(self) -> int\n\nfn main():\n    print(1)\n",
+    );
+    let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
+    let tap = format!("{o}{e}");
+    assert_ne!(c, 0, "TAP: {tap}");
+    assert!(tap.contains("VS0415"), "{tap}");
+}
+
+/// **ST-844 (ADR-022/VD-875)** — phase A: `task_all`, `task_race`, `t.await_timeout(0)`,
+/// `t.cancel()`; parity interp ≡ VM (frame async chưa bật ở CLI nên timeout > 0 là nợ riêng).
+#[test]
+fn task_all_race_cancel_parity_hai_duong() {
+    let body = r#"async fn gap(n: int) -> int:
+    n * 2
+
+fn main():
+    let a = gap(1)
+    let b = gap(2)
+    print(task_all([a, b]))
+    let c = gap(3)
+    print(task_race([c]))
+    let d = gap(4)
+    print(d.await_timeout(0))
+    let e = gap(5)
+    print(e.cancel())
+    print(e.cancel())
+"#;
+    let p = tam("st844-tasks", body);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (cv, ov, ev) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
+    assert_eq!(ci, 0, "interp: {ei}");
+    assert_eq!(cv, 0, "vm: {ev}");
+    assert_eq!(oi, "[2, 4]\n6\nNone\ntrue\nfalse\n");
+    assert_eq!(ov, oi, "hai đường phải khớp");
+}
+
+/// **ST-844 (ADR-022 §5/§6.6)** — named args cho `async fn` (kể cả `spawn`), default điền
+/// đúng chỗ; parity interp ≡ VM. Sai tên/thiếu đối số vẫn lỗi tĩnh như hàm đồng bộ.
+#[test]
+fn async_named_args_parity_va_loi_tinh() {
+    let body = r#"async fn f(a: int, --b: int = 2, --c: int = 3) -> int:
+    a + b + c
+
+fn main():
+    print(await f(1, c: 9))
+    print(await f(1, b: 5))
+    let s = spawn f(1, c: 4)
+    print(await s)
+"#;
+    let p = tam("st844-named-async", body);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (cv, ov, ev) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
+    assert_eq!(ci, 0, "interp: {ei}");
+    assert_eq!(cv, 0, "vm: {ev}");
+    assert_eq!(oi, "12\n9\n7\n");
+    assert_eq!(ov, oi, "hai đường phải khớp");
+
+    let sai = "async fn f(a: int, --b: int = 2) -> int:\n    a + b\n\nfn main():\n    print(await f(1, x: 3))\n";
+    let p = tam("st844-named-sai", sai);
+    let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
+    let tap = format!("{o}{e}");
+    assert_ne!(c, 0, "sai tên phải đỏ; TAP: {tap}");
+    assert!(
+        tap.contains("VS0412") || tap.contains("VS0401") || tap.contains("VS0301"),
+        "{tap}"
+    );
+}
+
+/// **ST-845 (ADR-023)** — cache-hit: hậu tố `$async` trong `Func.name` sống qua encode/decode;
+/// lần chạy thứ hai (không `--no-cache`) vẫn tạo `Task` cho `dyn` async, không chạy đồng bộ.
+#[test]
+fn async_trait_cache_hit_giu_task() {
+    let d = std::env::temp_dir().join(format!("vis-trait-st845-cache-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("thư mục tạm");
+    let f = d.join("main.vis");
+    std::fs::write(
+        &f,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+trait Kho:
+    async fn lay(self) -> int
+
+type Hop:
+    n: int
+
+impl Kho for Hop:
+    async fn lay(self) -> int:
+        self.n + 1
+
+fn qua_dyn(k: dyn Kho) -> int:
+    await k.lay()
+
+fn main() -> ():
+    let h = Hop(n: 7)
+    print(qua_dyn(h))
+"#,
+    )
+    .unwrap();
+    let cache = d.join("cache");
+    for lan in 1..=2 {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-strict-caps")
+            .arg("--vm")
+            .arg("main.vis")
+            .env("VIS_CACHE_DIR", &cache)
+            .current_dir(&d)
+            .output()
+            .expect("chạy vis");
+        assert!(
+            o.status.success(),
+            "lần {lan} fail: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&o.stdout),
+            "8\n",
+            "lần {lan} phải 8 (không chạy sync)"
+        );
+    }
+}
