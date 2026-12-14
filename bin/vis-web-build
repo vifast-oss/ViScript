@@ -258,6 +258,10 @@ for html in dist.rglob("*.html"):
         p = u.split("?")[0]
         if not p:
             continue
+        # Route do máy chủ ViScript phục vụ trực tiếp (không có tệp tĩnh
+        # trong dist): /admin kèm trang con, /login, /logout, /healthz, /api/*.
+        if p in ("/admin", "/login", "/logout", "/healthz") or p.startswith(("/admin/", "/api/")):
+            continue
         target = (dist / p.lstrip("/")) if p.startswith("/") else (html.parent / p)
         try:
             ok = (target.resolve().is_file()
