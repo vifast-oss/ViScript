@@ -11766,3 +11766,53 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bằng chứng**: `./vis-dev gate --fast` PASS tại `0220685f`; `VIS_DIFF_N=100000 ./bin/vis-diff`
   lệch **0**; `clippy --workspace --all-targets -D warnings` PASS; `check_report --n 170` PASS.
 - **Không** tag `v0.6.0`, không mở Pha 4; giữ bất biến 0 unsafe/0 dep/`Value` 32B/API 420·57.
+
+### VD-883 — Sóng Pha 7 hiệu năng (`ST-857..860`, `VD-511`): mở sóng + kết quả A/B (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: chủ dự án yêu cầu tiếp tục tối ưu hiệu năng trước khi đẩy bản phát hành; mở sóng
+  trên nhánh `plan/perf-pha7` từ `dbf95e25` (`R170`), mục tiêu kế hoạch `ST-857..861` là thắng
+  Python ≥ 9/11 bài benchmark runtime. Đối chiếu cặp bắt buộc (`VD-511`): 4 cặp Muse Ember 1.1 +
+  Iceman Contributor Free chạy song song, chỉ đọc, cho `ST-857` (session `d8ade8227ffe…`/
+  `d8ade8225ffen…`), `ST-860` (`d8ade8223ff…`/`d8ade8221ff…`), `ST-858` (`d8ad480daffe…`/
+  `d8ad480d9ffe…`), `ST-859` (`d8ad480d8ff…`/`d8ad480d6ff…`); báo cáo tại `/tmp/opencode/perf-*.md`.
+- **Phạm vi đã thi công** (`ST-857..860` DONE; `ST-861` chưa mở trong sóng này):
+  1. `ST-857` (`str.split` presize sep ASCII 1 byte): −6,5% scaled / −7,6% driver 15 lượt;
+     không đạt ≥20% kế hoạch vì trần clone `Value::Str(String)`; ghi nợ đề xuất cho sóng sau.
+  2. `ST-858` (`Enc::so_nguyen` buffer stack + `boc()` dựng `Name` một lần/cây + map nhỏ khỏi
+     băm): −12,4% `json_roundtrip`; test biên `i64::MIN/MAX`, `boc` giữ nguyên JSON.
+  3. `ST-859` (`VisMap::with_capacity_indexed` + `map.from_entries` dựng thẳng + `HashIndex::
+     tim_hoac_them` một probe): `map.from_entries` −37,4% steady; `set_ops` −2,8%; driver
+     `map_build` 2→1 ms (lượng tử); `set_ops` chưa đạt ≥15%.
+  4. `ST-860` (FastOp stream trong `fast_stream.rs`, `FastLoopExit::Trap`, `thu_gon` guard,
+     `scope_depth` inline/early-return, `call_1` TinyLambda trước + `tiny_w` tính sẵn,
+     `MakeRecord` move khoá + `VisRecord.name = Name` + cache `record_tags`):
+     `stream_pipeline` scaled −10,3% (driver 15 lượt −5,0%); `sort_records` −16,1% (thắng
+     Python 0,96×); sinh bản ghi −23%; `fib_rec` −8,2% driver.
+- **Kết quả benchmark 12 bài** (release `taskset -c 2`, `--runs 9 --warmup 2`, base
+  `/tmp/opencode/vis-base` so bản mới): **6/12 thắng Python runtime** (`fib_iter` 0,58×,
+  `map_lookup` 0,49×, `sha256_hash` 0,69×, `sieve` 0,92×, `str_concat` 0,57×, `sort_records`
+  0,96×); còn `fib_rec` 1,02×, `map_build` 1,07× (quantized), `stream_pipeline` 1,26×,
+  `json_roundtrip` 1,47×, `str_transform` 2,08×, `set_ops` 2,33×. Mục tiêu 9/11 **chưa đạt**;
+  các hướng tiếp: `Value::Str` chia sẻ chuỗi (`Rc<str>` — đổi biểu diễn lớn cần ADR riêng),
+  `ST-861` IC monomorphic + tách `fast_exec` ≤950 dòng, stream chuyên biệt hoá filter+map.
+- **Bằng chứng**: `./vis-dev gate --fast` PASS (sau khi hạ trần R1-mềm `fast_exec.rs` 1127→1123
+  theo luật); `cargo clippy --workspace --all-targets -- -D warnings` PASS; `cargo test
+  --workspace` 90 bộ test PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` lệch **0** (78,7 s);
+  WASI sem 390/390, suite 30/30, conformance 404×2; `bin/vis-web-build --apply` PASS (wasm
+  gzip-9 1.744.350 B ≤ 2.097.152 B); stdout sha 12/12 không đổi (`--self-test`).
+- **Bất biến**: 0 `unsafe`, 0 dep mới, `Value` 32 B, `VBC1 VERSION = 2`, `API-STD = 420/27`,
+  `API-CODES = 57`, `R8 = 37/40`, R1-mềm `fast_exec.rs` **1123** dòng.
+
+### VD-884 — Nghiệm thu `R171`: sóng Pha 7 hiệu năng `ST-857..860` (Agent 0, 2026-12-15)
+
+1. Chốt `ST-857`, `ST-858`, `ST-859`, `ST-860` **DONE** trên nhánh `plan/perf-pha7`; merge
+   `--ff-only` vào `main` sau khi cổng xanh và xoá nhánh theo `VD-288`.
+2. Ghi nhận trung thực: các tối ưu đạt ≥5% trên bài đích (trừ `set_ops` −2,8% và `map_build`
+   2→1 ms lượng tử; `str_transform` −6,5% chưa đạt ≥20% kế hoạch); `ST-861` để sóng sau.
+   6/12 bài thắng Python runtime (trước sóng 5/12 theo đo cùng máy; `sort_records` mới thắng).
+3. Cổng nghiệm thu: `gate --fast` PASS, clippy workspace PASS, `cargo test --workspace` PASS,
+   `vis-diff 100k` lệch 0, WASI + web-build PASS, `check_report --n 171` PASS.
+4. Bất biến giữ nguyên: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, `VBC1 = 2`, `API-STD =
+   420/27`, `API-CODES = 57`, `R8 = 37/40`, R1-mềm `fast_exec.rs` 1123 dòng.
+5. Bước kế: chuẩn bị phát hành `v0.6.0` theo xác nhận chủ dự án (bump version, cổng 3 OS,
+   build/đóng gói 4 host + VSIX, tag/Release) — chưa tag trong commit nghiệm thu này.
