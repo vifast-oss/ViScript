@@ -46,6 +46,8 @@ pub struct Scheduler {
     pub scope_stack: std::collections::HashMap<u32, Vec<u32>>,
     /// Handle scope kế tiếp (tăng đơn điệu).
     pub next_scope: u32,
+    /// **ST-844b2**: task bị scope huỷ — final join/flush không surface `VS0506` cho chúng.
+    pub scope_huy: std::collections::HashSet<u32>,
 }
 impl Default for Scheduler {
     fn default() -> Self {
@@ -61,6 +63,7 @@ impl Default for Scheduler {
             scopes: ScopeMap::new(),
             scope_stack: std::collections::HashMap::new(),
             next_scope: 0,
+            scope_huy: std::collections::HashSet::new(),
         }
     }
 }

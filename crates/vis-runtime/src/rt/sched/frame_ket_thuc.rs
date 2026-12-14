@@ -147,6 +147,8 @@ impl Scheduler {
         let err = self
             .tasks
             .iter()
+            // **ST-844b2**: task do scope huỷ không phải lỗi của chương trình.
+            .filter(|t| !self.scope_huy.contains(&t.id))
             .find_map(|t| match t.kq.borrow().as_ref() {
                 Some(Err(tr)) => Some(tr.clone()),
                 _ => None,

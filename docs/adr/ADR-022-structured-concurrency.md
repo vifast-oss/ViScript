@@ -105,9 +105,12 @@ Không đánh dấu DONE cho đến khi cả ba lát xanh; ST-844 giữ `REVIEW`
   phát `$scope_abort_one` đúng số scope từ vị trí nhảy; `Frame.scope_base` + `Return`/`Try` huỷ
   theo độ sâu; terminal `vm_frame` huỷ phần còn lại.
 - **Huỷ cascade**: `frame_cancel_one(id)` gọi `scope_abort_all_sched(id)` trước khi huỷ task cha.
-- **Nợ tách riêng `ST-844b2`**: tương tác `--workers > 1` (gỡ `exec.pending`, tránh
-  `ap_dung_outcome` đè `Huy`), huỷ scope trong thân worker, và bảo đảm task con của scope trong
-  task con (transitive) đồng nhất giữa hai engine. Không đánh dấu `ST-844` DONE tới khi b2 xong.
+- **`ST-844b2` (đã xong)**: `Scheduler.scope_huy` đánh dấu task do scope huỷ ⇒
+  `ap_dung_huy` nuốt outcome huỷ (flush output, `kq = None`), `flush_jobs` bỏ job `Huy` chưa gửi,
+  `frame_final_join`/`final_join` chỉ surface lỗi không thuộc scope; `Frame.scope_base` của lời
+  gọi lồng giữ scope caller (`Th::goi_ham_bytecode*`), nên `return` trong hàm con không huỷ scope
+  của caller; interp frame dispatch `Value::Task` cho `t.cancel()`. Test `st844b2_scope_worker`
+  4 ca ở W=2/4 (join, return/break/cancel, con trap, scope trong thân worker).
 
 ## 7. Rủi ro
 

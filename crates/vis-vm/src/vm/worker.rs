@@ -215,7 +215,13 @@ fn apply_outcome(vm: &mut Vm<'_>, o: vis_runtime::worker::TaskOutcome) {
     let Some(p) = w.proxy.get_mut(&main_id) else {
         return;
     };
-    let (id, ket) = vis_runtime::worker::ap_dung_outcome(p, o);
+    // **ST-844b2**: task do scope huỷ — nuốt outcome huỷ (không surface VS0506).
+    let huy = vm.sched.borrow().scope_huy.contains(&main_id);
+    let (id, ket) = if huy {
+        vis_runtime::worker::ap_dung_huy(p, o)
+    } else {
+        vis_runtime::worker::ap_dung_outcome(p, o)
+    };
     drop(w);
     vm.sched.borrow_mut().frame_task_done(id, ket);
 }
@@ -368,6 +374,7 @@ pub(crate) fn final_join(vm: &mut Vm<'_>) -> vis_core::trap::R<()> {
     // rồi mới trả trap **đầu** theo spawn order — trước đây `return` ngay ở trap đầu làm mất
     // stdout của các task phía sau. Mã/message/span của trap giữ nguyên.
     let mut trap = None;
+    let scope_huy = vm.sched.borrow().scope_huy.clone();
     for o in outcomes {
         let Some(main_id) = map.get(&o.id).copied() else {
             continue;
@@ -375,6 +382,10 @@ pub(crate) fn final_join(vm: &mut Vm<'_>) -> vis_core::trap::R<()> {
         let Some(p) = proxy.get_mut(&main_id) else {
             continue;
         };
+        // **ST-844b2**: task bị scope huỷ ⇒ không surface VS0506 ở final join.
+        if scope_huy.contains(&main_id) && !p.done {
+            let _ = vis_runtime::worker::ap_dung_huy(p, o.clone());
+        }
         if let Some((output, loi)) = vis_runtime::worker::ap_va_flush(p, Some(o)) {
             vm.out.push_str(&output);
             if trap.is_none() {

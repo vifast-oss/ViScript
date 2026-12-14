@@ -86,6 +86,17 @@ pub fn ap_dung_outcome(p: &mut TaskProxy, o: TaskOutcome) -> (u32, Result<Value,
     (p.task.id, ket)
 }
 
+/// **ST-844b2** — outcome của task **bị scope huỷ**: flush output nhưng **không** surface
+/// `VS0506`, đánh `Huy` và để `kq = None` (final join coi như đã dọn, không bịa lỗi huỷ).
+pub fn ap_dung_huy(p: &mut TaskProxy, o: TaskOutcome) -> (u32, Result<Value, Trap>) {
+    p.done = true;
+    p.output = o.output;
+    p.dirty.clear();
+    p.cancelled = false;
+    p.task.trang_thai.set(TrangThai::Huy);
+    (p.task.id, Ok(Value::Unit))
+}
+
 /// Lấy (và đánh dấu đã lấy) output của proxy **đúng một lần**.
 ///
 /// `None` nếu proxy đã flush trước đó. `Some((output, None))` khi sạch; `Some((output, Some(trap)))`

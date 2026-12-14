@@ -424,6 +424,9 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                     | Value::Stream(_)
                     | Value::Record(_)
                     | Value::Enum(_)
+                    // **ST-844/844b2**: `t.cancel()` / `t.await_timeout(ms)` trên `Task[T]`
+                    // (trước đây rơi nhánh `field_of` ⇒ `VS0501 không có trường cancel`).
+                    | Value::Task(_)
             ) {
                 // **ST-811 (K3)**: chỉ ghi ngược `push` khi câu lệnh **độc lập** — cờ chỉ được
                 // đặt ở `HStmt::Expr`, và `take` ở đây nên call lồng thấy `None`.

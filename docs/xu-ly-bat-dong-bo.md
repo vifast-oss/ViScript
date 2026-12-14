@@ -149,9 +149,8 @@ fn main():
 
 Task tạo bằng `spawn <closure>` cũng là con của scope. Bên trong scope vẫn dùng `await`, `chan`,
 HTTP async như thường. `scope:` cũng là **biểu thức
-khối** (giá trị của câu cuối), ví dụ `fn f() -> int: scope: 41`. Hiện scope chạy đúng ở frame
-async mặc định (W=1); huỷ cây con khi task cha bị `cancel()` đã có, còn tương tác scope với
-`--workers > 1` là nợ `ST-844b2`.
+khối** (giá trị của câu cuối), ví dụ `fn f() -> int: scope: 41`. Scope chạy đúng ở frame async mặc định (W=1) và cả
+`--workers >= 2`; huỷ cây con khi task cha bị `cancel()` đã có.
 
 ## 8. Giới hạn và bẫy
 

@@ -93,13 +93,16 @@ impl Scheduler {
 /// Huỷ các task con còn sống của một scope (không await).
 fn huy_con(host: &mut dyn Host, con: &[Rc<Task>], span: Span) {
     for t in con {
-        let ok = {
+        {
             let mut s = host.sched().borrow_mut();
-            crate::builtin::task::huy(&mut s, t)
-        };
-        if ok {
-            host.worker_cancel(t.id);
+            if !matches!(t.trang_thai.get(), TrangThai::Xong) {
+                s.scope_huy.insert(t.id);
+            }
+            crate::builtin::task::huy(&mut s, t);
         }
+        // Pool/worker: gửi cờ huỷ hợp tác (no-op ở Off/Local); outcome sẽ được nuốt theo
+        // `scope_huy` thay vì surface `VS0506` ở final join (ST-844b2).
+        host.worker_cancel(t.id);
     }
     // Đánh thức awaiter của các task vừa huỷ để frame không treo (idempotent).
     let _ = span;
@@ -171,6 +174,9 @@ pub fn scope_abort_all_sched(s: &mut Scheduler, owner: u32) {
             continue;
         };
         for t in &inst.con {
+            if !matches!(t.trang_thai.get(), TrangThai::Xong) {
+                s.scope_huy.insert(t.id);
+            }
             crate::builtin::task::huy(s, t);
         }
     }

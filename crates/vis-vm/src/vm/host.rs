@@ -233,6 +233,17 @@ impl<'a> Vm<'a> {
                 t
             }
         };
+        // **ST-844b2**: hàm gọi lồng trong cùng owner phải giữ **scope của caller** —
+        // `return` chỉ huỷ scope mở *bên trong* hàm, không huỷ scope đang mở của caller.
+        {
+            let sb = {
+                let s = self.sched.borrow();
+                s.scope_depth(s.scope_owner())
+            };
+            if let Some(fr) = th.frames.first_mut() {
+                fr.scope_base = sb;
+            }
+        }
         self.depth += 1;
         let v = th.exec(self);
         self.depth -= 1;
@@ -287,6 +298,17 @@ impl<'a> Vm<'a> {
                 t
             }
         };
+        // **ST-844b2**: hàm gọi lồng trong cùng owner phải giữ **scope của caller** —
+        // `return` chỉ huỷ scope mở *bên trong* hàm, không huỷ scope đang mở của caller.
+        {
+            let sb = {
+                let s = self.sched.borrow();
+                s.scope_depth(s.scope_owner())
+            };
+            if let Some(fr) = th.frames.first_mut() {
+                fr.scope_base = sb;
+            }
+        }
         self.depth += 1;
         let v = th.exec(self);
         self.depth -= 1;

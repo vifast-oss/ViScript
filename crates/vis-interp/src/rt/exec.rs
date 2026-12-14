@@ -119,6 +119,12 @@ pub(crate) fn flush_jobs(host: &mut dyn Host) -> R<()> {
     let mut batch = Vec::with_capacity(jobs.len());
     let mut tasks = Vec::with_capacity(jobs.len());
     for j in jobs {
+        // **ST-844b2**: task bị scope huỷ khi còn trong `pending` — không gửi pool.
+        if j.task.trang_thai.get() == vis_core::value::TrangThai::Huy
+            || s.scope_huy.contains(&j.task.id)
+        {
+            continue;
+        }
         let PendingJob {
             task,
             than,
@@ -183,7 +189,13 @@ fn apply_outcome(s: &mut crate::rt::Scheduler, o: vis_runtime::worker::TaskOutco
     else {
         return;
     };
-    let (id, ket) = vis_runtime::worker::ap_dung_outcome(p, o);
+    // **ST-844b2**: task do scope huỷ — nuốt outcome huỷ, không ghi kq lỗi.
+    let huy = s.scope_huy.contains(&main_id);
+    let (id, ket) = if huy {
+        vis_runtime::worker::ap_dung_huy(p, o)
+    } else {
+        vis_runtime::worker::ap_dung_outcome(p, o)
+    };
     s.frame_task_done(id, ket);
 }
 
@@ -348,6 +360,7 @@ pub(crate) fn final_join(host: &mut dyn Host) -> R<()> {
     // rồi mới trả trap **đầu** theo spawn order — trước đây `return` ngay ở trap đầu làm mất
     // stdout của các task phía sau. Mã/message/span của trap giữ nguyên.
     let mut trap = None;
+    let scope_huy = host.sched().borrow().scope_huy.clone();
     for o in outcomes {
         let Some(main_id) = pool_order.get(o.id.as_u64() as usize).copied() else {
             continue;
@@ -355,6 +368,9 @@ pub(crate) fn final_join(host: &mut dyn Host) -> R<()> {
         let Some(p) = proxy.get_mut(main_id as usize).and_then(|p| p.as_mut()) else {
             continue;
         };
+        if scope_huy.contains(&main_id) && !p.done {
+            let _ = vis_runtime::worker::ap_dung_huy(p, o.clone());
+        }
         // Áp outcome (nếu chưa) + flush output **một lần**, kể cả task đã pump nhưng chưa await.
         if let Some((output, loi)) = vis_runtime::worker::ap_va_flush(p, Some(o)) {
             host.out().push_str(&output);
