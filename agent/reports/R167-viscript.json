@@ -1,12 +1,12 @@
 {
  "project": "viscript",
  "round": 167,
- "head": "65cbfdfa",
+ "head": "e64789fe",
  "build_id": "R167-viscript-2026-12-14",
  "tasks": [
   {
    "id": "ST-01",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -15,7 +15,7 @@
   },
   {
    "id": "ST-02a",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -24,7 +24,7 @@
   },
   {
    "id": "ST-02b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -33,7 +33,7 @@
   },
   {
    "id": "ST-03",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -42,7 +42,7 @@
   },
   {
    "id": "ST-11",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -51,7 +51,7 @@
   },
   {
    "id": "ST-12",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -60,7 +60,7 @@
   },
   {
    "id": "ST-12b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -69,7 +69,7 @@
   },
   {
    "id": "ST-13",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -78,7 +78,7 @@
   },
   {
    "id": "ST-14",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -87,7 +87,7 @@
   },
   {
    "id": "ST-15b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -96,7 +96,7 @@
   },
   {
    "id": "ST-15",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -105,7 +105,7 @@
   },
   {
    "id": "ST-16",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -114,7 +114,7 @@
   },
   {
    "id": "ST-18",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -123,7 +123,7 @@
   },
   {
    "id": "ST-19",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -132,7 +132,7 @@
   },
   {
    "id": "ST-20b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -141,7 +141,7 @@
   },
   {
    "id": "ST-20",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -150,7 +150,7 @@
   },
   {
    "id": "ST-21",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -159,7 +159,7 @@
   },
   {
    "id": "ST-22",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -168,7 +168,7 @@
   },
   {
    "id": "ST-23",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -177,7 +177,7 @@
   },
   {
    "id": "ST-25",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -186,7 +186,7 @@
   },
   {
    "id": "ST-26",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -195,7 +195,7 @@
   },
   {
    "id": "ST-27",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -204,7 +204,7 @@
   },
   {
    "id": "ST-28",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -213,7 +213,7 @@
   },
   {
    "id": "ST-29",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -222,7 +222,7 @@
   },
   {
    "id": "ST-30",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -231,7 +231,7 @@
   },
   {
    "id": "ST-30b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -240,7 +240,7 @@
   },
   {
    "id": "ST-32",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -249,7 +249,7 @@
   },
   {
    "id": "ST-33",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -258,16 +258,17 @@
   },
   {
    "id": "ST-34",
-   "status": "3 h",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE"
+   "note": "DONE",
+   "queue": "3 h"
   },
   {
    "id": "ST-35",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -276,7 +277,7 @@
   },
   {
    "id": "ST-36",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -285,7 +286,7 @@
   },
   {
    "id": "ST-37",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -294,7 +295,7 @@
   },
   {
    "id": "ST-38",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -303,7 +304,7 @@
   },
   {
    "id": "ST-39",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -312,7 +313,7 @@
   },
   {
    "id": "ST-40a",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -321,7 +322,7 @@
   },
   {
    "id": "ST-40b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -330,7 +331,7 @@
   },
   {
    "id": "ST-41",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -339,7 +340,7 @@
   },
   {
    "id": "ST-42",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -348,7 +349,7 @@
   },
   {
    "id": "ST-43",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -357,7 +358,7 @@
   },
   {
    "id": "ST-44",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -366,7 +367,7 @@
   },
   {
    "id": "ST-45",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -375,7 +376,7 @@
   },
   {
    "id": "ST-46",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -384,7 +385,7 @@
   },
   {
    "id": "ST-47",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -393,7 +394,7 @@
   },
   {
    "id": "ST-48",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -402,7 +403,7 @@
   },
   {
    "id": "ST-49",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -411,7 +412,7 @@
   },
   {
    "id": "ST-50",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -420,16 +421,17 @@
   },
   {
    "id": "ST-51",
-   "status": "2 h",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE"
+   "note": "DONE",
+   "queue": "2 h"
   },
   {
    "id": "ST-52",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -438,7 +440,7 @@
   },
   {
    "id": "ST-53",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -447,7 +449,7 @@
   },
   {
    "id": "ST-54",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -456,7 +458,7 @@
   },
   {
    "id": "ST-55",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -465,7 +467,7 @@
   },
   {
    "id": "ST-56",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -474,7 +476,7 @@
   },
   {
    "id": "ST-56b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -483,7 +485,7 @@
   },
   {
    "id": "ST-57",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -492,7 +494,7 @@
   },
   {
    "id": "ST-58",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -501,7 +503,7 @@
   },
   {
    "id": "ST-59",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -510,7 +512,7 @@
   },
   {
    "id": "ST-60",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -519,7 +521,7 @@
   },
   {
    "id": "ST-60b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -528,7 +530,7 @@
   },
   {
    "id": "ST-60c",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -537,7 +539,7 @@
   },
   {
    "id": "ST-61",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -546,7 +548,7 @@
   },
   {
    "id": "ST-62",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -555,7 +557,7 @@
   },
   {
    "id": "ST-63",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -564,7 +566,7 @@
   },
   {
    "id": "ST-64",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -573,7 +575,7 @@
   },
   {
    "id": "ST-65",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -582,7 +584,7 @@
   },
   {
    "id": "ST-66",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -591,7 +593,7 @@
   },
   {
    "id": "ST-67",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -600,7 +602,7 @@
   },
   {
    "id": "ST-68",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -609,7 +611,7 @@
   },
   {
    "id": "ST-69",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -618,7 +620,7 @@
   },
   {
    "id": "ST-70",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -627,7 +629,7 @@
   },
   {
    "id": "ST-71",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -636,7 +638,7 @@
   },
   {
    "id": "ST-72",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -645,7 +647,7 @@
   },
   {
    "id": "ST-72b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -654,7 +656,7 @@
   },
   {
    "id": "ST-73",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -663,7 +665,7 @@
   },
   {
    "id": "ST-74",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -672,7 +674,7 @@
   },
   {
    "id": "ST-75",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -681,7 +683,7 @@
   },
   {
    "id": "ST-76",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -690,7 +692,7 @@
   },
   {
    "id": "ST-77",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -699,7 +701,7 @@
   },
   {
    "id": "ST-78",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -708,7 +710,7 @@
   },
   {
    "id": "ST-79",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -717,7 +719,7 @@
   },
   {
    "id": "ST-80",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -726,7 +728,7 @@
   },
   {
    "id": "ST-81",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -735,7 +737,7 @@
   },
   {
    "id": "ST-82",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -744,7 +746,7 @@
   },
   {
    "id": "ST-83",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -753,7 +755,7 @@
   },
   {
    "id": "ST-84",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -762,7 +764,7 @@
   },
   {
    "id": "ST-85",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -771,7 +773,7 @@
   },
   {
    "id": "ST-85b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -780,7 +782,7 @@
   },
   {
    "id": "ST-86",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -789,7 +791,7 @@
   },
   {
    "id": "ST-87",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -798,7 +800,7 @@
   },
   {
    "id": "ST-87b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -807,7 +809,7 @@
   },
   {
    "id": "ST-88",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -816,7 +818,7 @@
   },
   {
    "id": "ST-89",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -825,7 +827,7 @@
   },
   {
    "id": "ST-90",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -834,7 +836,7 @@
   },
   {
    "id": "ST-91",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -843,7 +845,7 @@
   },
   {
    "id": "ST-92",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -852,7 +854,7 @@
   },
   {
    "id": "ST-93",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -861,7 +863,7 @@
   },
   {
    "id": "ST-93b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -870,7 +872,7 @@
   },
   {
    "id": "ST-94",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -879,7 +881,7 @@
   },
   {
    "id": "ST-95",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -888,7 +890,7 @@
   },
   {
    "id": "ST-96",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -897,7 +899,7 @@
   },
   {
    "id": "ST-97",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -906,7 +908,7 @@
   },
   {
    "id": "ST-98",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -915,7 +917,7 @@
   },
   {
    "id": "ST-99",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -924,7 +926,7 @@
   },
   {
    "id": "ST-100",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -933,7 +935,7 @@
   },
   {
    "id": "ST-101",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -942,7 +944,7 @@
   },
   {
    "id": "ST-101b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -951,7 +953,7 @@
   },
   {
    "id": "ST-102",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -960,7 +962,7 @@
   },
   {
    "id": "ST-103",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -969,7 +971,7 @@
   },
   {
    "id": "ST-104",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -978,7 +980,7 @@
   },
   {
    "id": "ST-105",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -987,7 +989,7 @@
   },
   {
    "id": "ST-106",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -996,7 +998,7 @@
   },
   {
    "id": "ST-107",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1005,7 +1007,7 @@
   },
   {
    "id": "ST-108",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1014,7 +1016,7 @@
   },
   {
    "id": "ST-109",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1023,7 +1025,7 @@
   },
   {
    "id": "ST-110",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1032,7 +1034,7 @@
   },
   {
    "id": "ST-111",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1041,7 +1043,7 @@
   },
   {
    "id": "ST-112",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1050,7 +1052,7 @@
   },
   {
    "id": "ST-113",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1059,7 +1061,7 @@
   },
   {
    "id": "ST-114a",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1068,7 +1070,7 @@
   },
   {
    "id": "ST-114b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1077,7 +1079,7 @@
   },
   {
    "id": "ST-115",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1086,7 +1088,7 @@
   },
   {
    "id": "ST-116",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1095,7 +1097,7 @@
   },
   {
    "id": "ST-116b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1104,7 +1106,7 @@
   },
   {
    "id": "ST-117",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1113,7 +1115,7 @@
   },
   {
    "id": "ST-118",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1122,7 +1124,7 @@
   },
   {
    "id": "ST-119",
-   "status": "**DONE****",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1131,7 +1133,7 @@
   },
   {
    "id": "ST-120",
-   "status": "**DONE****",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1140,7 +1142,7 @@
   },
   {
    "id": "ST-121",
-   "status": "**DONE****",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1149,7 +1151,7 @@
   },
   {
    "id": "ST-122",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1158,7 +1160,7 @@
   },
   {
    "id": "ST-123",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1167,7 +1169,7 @@
   },
   {
    "id": "ST-124",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1176,7 +1178,7 @@
   },
   {
    "id": "ST-125",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1185,7 +1187,7 @@
   },
   {
    "id": "ST-126",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1194,7 +1196,7 @@
   },
   {
    "id": "ST-127",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1203,7 +1205,7 @@
   },
   {
    "id": "ST-128",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1212,7 +1214,7 @@
   },
   {
    "id": "ST-129",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1221,7 +1223,7 @@
   },
   {
    "id": "ST-130",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1230,7 +1232,7 @@
   },
   {
    "id": "ST-131",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1239,7 +1241,7 @@
   },
   {
    "id": "ST-132",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1248,7 +1250,7 @@
   },
   {
    "id": "ST-132b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1257,7 +1259,7 @@
   },
   {
    "id": "ST-133",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1266,7 +1268,7 @@
   },
   {
    "id": "ST-134",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1275,7 +1277,7 @@
   },
   {
    "id": "ST-135",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1284,7 +1286,7 @@
   },
   {
    "id": "ST-136",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1293,7 +1295,7 @@
   },
   {
    "id": "ST-137",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1302,7 +1304,7 @@
   },
   {
    "id": "ST-138",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1311,7 +1313,7 @@
   },
   {
    "id": "ST-139",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1320,7 +1322,7 @@
   },
   {
    "id": "ST-138b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1329,7 +1331,7 @@
   },
   {
    "id": "ST-140",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1338,7 +1340,7 @@
   },
   {
    "id": "ST-141",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1347,7 +1349,7 @@
   },
   {
    "id": "ST-142",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1356,7 +1358,7 @@
   },
   {
    "id": "ST-143",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1365,7 +1367,7 @@
   },
   {
    "id": "ST-144",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1374,7 +1376,7 @@
   },
   {
    "id": "ST-145",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1383,7 +1385,7 @@
   },
   {
    "id": "ST-146",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1392,7 +1394,7 @@
   },
   {
    "id": "ST-147",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1401,7 +1403,7 @@
   },
   {
    "id": "ST-148",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1410,7 +1412,7 @@
   },
   {
    "id": "ST-149",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1419,7 +1421,7 @@
   },
   {
    "id": "ST-150",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1428,7 +1430,7 @@
   },
   {
    "id": "ST-151",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1437,7 +1439,7 @@
   },
   {
    "id": "ST-152",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1446,7 +1448,7 @@
   },
   {
    "id": "ST-153",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1455,7 +1457,7 @@
   },
   {
    "id": "ST-154",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1464,7 +1466,7 @@
   },
   {
    "id": "ST-155",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1473,7 +1475,7 @@
   },
   {
    "id": "ST-156",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1482,7 +1484,7 @@
   },
   {
    "id": "ST-157",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1491,7 +1493,7 @@
   },
   {
    "id": "ST-158",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1500,7 +1502,7 @@
   },
   {
    "id": "ST-159",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1509,7 +1511,7 @@
   },
   {
    "id": "ST-160",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1518,7 +1520,7 @@
   },
   {
    "id": "ST-161",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1527,7 +1529,7 @@
   },
   {
    "id": "ST-162",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1536,7 +1538,7 @@
   },
   {
    "id": "ST-163",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1545,7 +1547,7 @@
   },
   {
    "id": "ST-164",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1554,7 +1556,7 @@
   },
   {
    "id": "ST-165",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1563,7 +1565,7 @@
   },
   {
    "id": "ST-166",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1572,7 +1574,7 @@
   },
   {
    "id": "ST-167",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1581,7 +1583,7 @@
   },
   {
    "id": "ST-173",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1590,7 +1592,7 @@
   },
   {
    "id": "ST-174",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1599,7 +1601,7 @@
   },
   {
    "id": "ST-175",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1608,7 +1610,7 @@
   },
   {
    "id": "ST-176",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1617,7 +1619,7 @@
   },
   {
    "id": "ST-168",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1626,7 +1628,7 @@
   },
   {
    "id": "ST-169",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1635,7 +1637,7 @@
   },
   {
    "id": "ST-170",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1644,7 +1646,7 @@
   },
   {
    "id": "ST-171",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1653,7 +1655,7 @@
   },
   {
    "id": "ST-178",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1662,7 +1664,7 @@
   },
   {
    "id": "ST-179",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1671,7 +1673,7 @@
   },
   {
    "id": "ST-180",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1680,7 +1682,7 @@
   },
   {
    "id": "ST-181",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1689,7 +1691,7 @@
   },
   {
    "id": "ST-182",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1698,7 +1700,7 @@
   },
   {
    "id": "ST-183",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1707,7 +1709,7 @@
   },
   {
    "id": "ST-184",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1716,7 +1718,7 @@
   },
   {
    "id": "ST-185",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1725,7 +1727,7 @@
   },
   {
    "id": "ST-186",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1734,7 +1736,7 @@
   },
   {
    "id": "ST-187",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1743,7 +1745,7 @@
   },
   {
    "id": "ST-188",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1752,7 +1754,7 @@
   },
   {
    "id": "ST-189",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1761,7 +1763,7 @@
   },
   {
    "id": "ST-190",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1770,7 +1772,7 @@
   },
   {
    "id": "ST-191",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1779,7 +1781,7 @@
   },
   {
    "id": "ST-192",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1788,7 +1790,7 @@
   },
   {
    "id": "ST-193",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1797,7 +1799,7 @@
   },
   {
    "id": "ST-194",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1806,7 +1808,7 @@
   },
   {
    "id": "ST-195",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1815,7 +1817,7 @@
   },
   {
    "id": "ST-196",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1824,7 +1826,7 @@
   },
   {
    "id": "ST-197",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1833,7 +1835,7 @@
   },
   {
    "id": "ST-198",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1842,7 +1844,7 @@
   },
   {
    "id": "ST-199",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1851,7 +1853,7 @@
   },
   {
    "id": "ST-200",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1860,16 +1862,17 @@
   },
   {
    "id": "ST-215",
-   "status": "**DONE (gộp vào ST-203 của dòng kia)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "`enum Option[T]: Some(T), None`; `enum Result[T,E]: Ok(T), Err(E)`; dùng `none` ⇒ VS0203 (mã 51, đăng ký `API-CODES.txt`) + gợi ý `None`; `vis fmt` tự sửa; `Some(1)` vẫn chạy, `some(1)` vẫn `VS0501`; ca đỏ-trước 3/7 đỏ → 7/7 xanh (`crates/vis-cli/tests/r2a_none.rs`, 167 dòng); `K"
+   "note": "`enum Option[T]: Some(T), None`; `enum Result[T,E]: Ok(T), Err(E)`; dùng `none` ⇒ VS0203 (mã 51, đăng ký `API-CODES.txt`) + gợi ý `None`; `vis fmt` tự sửa; `Some(1)` vẫn chạy, `some(1)` vẫn `VS0501`; ca đỏ-trước 3/7 đỏ → 7/7 xanh (`crates/vis-cli/tests/r2a_none.rs`, 167 dòng); `K",
+   "queue": "DONE (gộp vào ST-203 của dòng kia)"
   },
   {
    "id": "ST-217",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1878,25 +1881,27 @@
   },
   {
    "id": "ST-202b",
-   "status": "**DONE (gộp vào ST-203 của dòng kia)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "`T?` lặp được; `let x: int?? = 5` ⇒ `Some(Some(5))`; `= None` ⇒ `None`; `= Some(None)` ⇒ `Some(None)`; tyck gói đủ số lớp, `None` lớp ngoài cùng; ca đỏ-trước; `vis-dev check` PASS  Gộp: dòng kia đã làm `T??` + tự nâng nhiều lớp ở ST-203 (ca `test/sem/optional/t-qhap-generic.vis` "
+   "note": "`T?` lặp được; `let x: int?? = 5` ⇒ `Some(Some(5))`; `= None` ⇒ `None`; `= Some(None)` ⇒ `Some(None)`; tyck gói đủ số lớp, `None` lớp ngoài cùng; ca đỏ-trước; `vis-dev check` PASS  Gộp: dòng kia đã làm `T??` + tự nâng nhiều lớp ở ST-203 (ca `test/sem/optional/t-qhap-generic.vis` ",
+   "queue": "DONE (gộp vào ST-203 của dòng kia)"
   },
   {
    "id": "ST-218",
-   "status": "**DONE (gộp vào ST-203 của dòng kia)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "`fn first[T](xs: list[T]) -> T?` với `T = int?` ⇒ `int??`; `map[str, int?].get` phân biệt không có khoá `None` / khoá = None `Some(None)` / có giá trị `Some(Some(v))`; migrate docs + cheatsheet; `vis-dev check` PASS  Đánh số lại từ ST-203 (trùng số với ST-203 của dòng kia). Gộp: "
+   "note": "`fn first[T](xs: list[T]) -> T?` với `T = int?` ⇒ `int??`; `map[str, int?].get` phân biệt không có khoá `None` / khoá = None `Some(None)` / có giá trị `Some(Some(v))`; migrate docs + cheatsheet; `vis-dev check` PASS  Đánh số lại từ ST-203 (trùng số với ST-203 của dòng kia). Gộp: ",
+   "queue": "DONE (gộp vào ST-203 của dòng kia)"
   },
   {
    "id": "ST-216",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1905,34 +1910,37 @@
   },
   {
    "id": "ST-205",
-   "status": "**DONE** (VD-222 proxy A0-uỷ quyền; R4a..R4c cả hai đường; `vd_205.rs` 10/10; `vd_223.rs` 5/5)",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "§6.1 thiếu hiện thực (traits không có field; `Span`/`AnyError` chưa tồn tại ở ngôn ngữ; `null` decode hiện ⇒ `None`); A0 cần chốt 4 điểm — (1) `Error` record: marker trait + field (cạnh `trait Error: Show { … }`) / trait với ba phương thức (đề xuất) / ngữ hệ mới; (2) `source`: `E"
+   "note": "§6.1 thiếu hiện thực (traits không có field; `Span`/`AnyError` chưa tồn tại ở ngôn ngữ; `null` decode hiện ⇒ `None`); A0 cần chốt 4 điểm — (1) `Error` record: marker trait + field (cạnh `trait Error: Show { … }`) / trait với ba phương thức (đề xuất) / ngữ hệ mới; (2) `source`: `E",
+   "queue": "DONE** (VD-222 proxy A0-uỷ quyền; R4a..R4c cả hai đường; `vd_205.rs` 10/10; `vd_223.rs` 5/5)"
   },
   {
    "id": "ST-206",
-   "status": "**DONE** (VD-222 điểm 5 → **VD-231**: `AnyError` = alias bản ghi `Error` (RecId(0)); `?` giữ nguyên cơ chế; không có `dyn Error` machinery)",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "hàm trả `Result[T, AnyError]` dùng `fs.read()?` + `json.decode()?` chạy; `?` tự chuyển `E: Error → AnyError`; lỗi giữ `message/source/span`; `main` trả `Err` ⇒ exit 1; ca đỏ-trước; `vis-dev check` PASS"
+   "note": "hàm trả `Result[T, AnyError]` dùng `fs.read()?` + `json.decode()?` chạy; `?` tự chuyển `E: Error → AnyError`; lỗi giữ `message/source/span`; `main` trả `Err` ⇒ exit 1; ca đỏ-trước; `vis-dev check` PASS",
+   "queue": "DONE** (VD-222 điểm 5 → **VD-231**: `AnyError` = alias bản ghi `Error` (RecId(0)); `?` giữ nguyên cơ chế; không có `dyn Error` machinery)"
   },
   {
    "id": "ST-207",
-   "status": "**DONE** (VD-222 → **VD-231**: mọi std fns trả `Result[T, Error]`; bản ghi dựng sẵn `Error`; `print(e)` = `{message}`; ca chuẩn xanh cả hai đường)",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "mọi hàm std trả `Result[T, Error]` thay `Result[_, str]`; ca chuẩn 2 dòng `let s = fs.read(p)?` · `let v = json.decode(s)?`; migrate test std + docs §4.4; `vis-dev check` PASS"
+   "note": "mọi hàm std trả `Result[T, Error]` thay `Result[_, str]`; ca chuẩn 2 dòng `let s = fs.read(p)?` · `let v = json.decode(s)?`; migrate test std + docs §4.4; `vis-dev check` PASS",
+   "queue": "DONE** (VD-222 → **VD-231**: mọi std fns trả `Result[T, Error]`; bản ghi dựng sẵn `Error`; `print(e)` = `{message}`; ca chuẩn xanh cả hai đường)"
   },
   {
    "id": "ST-208",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1941,25 +1949,27 @@
   },
   {
    "id": "ST-209",
-   "status": "**DONE** (VD-224/uỷ quyền proxy: `--b` hợp lệ mọi hàm theo docs §5.1 — VD-223(i) huỷ, **VS0209**; VD-223(ii) giữ ⇒ **VS0211** + docs спецмодуль heading-pin; merge `4dd7201`, `65982e6`, `f3ea321`)",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "VD-187 chưa đủ rõ; hỏi A0: (i) `fn f(--b: bool)` trong `.vis` thường hiện compile sạch — R5d đòi lỗi ngoài cmd? (đề xuất: đúng); (ii) “báo xung đột std.str/str/builtin str(x)”: ca `let str = “z”; str(“a”)` hiện ⇒ `VS0412` — cần cảnh báo có mã cho khai báo trùng tên builtin (đề xu"
+   "note": "VD-187 chưa đủ rõ; hỏi A0: (i) `fn f(--b: bool)` trong `.vis` thường hiện compile sạch — R5d đòi lỗi ngoài cmd? (đề xuất: đúng); (ii) “báo xung đột std.str/str/builtin str(x)”: ca `let str = “z”; str(“a”)` hiện ⇒ `VS0412` — cần cảnh báo có mã cho khai báo trùng tên builtin (đề xu",
+   "queue": "DONE** (VD-224/uỷ quyền proxy: `--b` hợp lệ mọi hàm theo docs §5.1 — VD-223(i) huỷ, **VS0209**; VD-223(ii) giữ ⇒ **VS0211** + docs спецмодуль heading-pin; merge `4dd7201`, `65982e6`, `f3ea321`)"
   },
   {
    "id": "ST-214",
-   "status": "**PS-DONE; mac BLOCK**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "trong lượt 2 (HEAD `7e65274`): ps số đo đầy; mac: không có định tuyến trong khung VD-220 ⇒ chờ mac chạy lại; log `agent/147-bench-2026-11-18.txt` (không commit) đo trên mac và ps, cùng HEAD, máy rảnh, không agent nào khác chạy (ghi rõ trong log); soak 10 vòng; cổng `--fast`; `car"
+   "note": "trong lượt 2 (HEAD `7e65274`): ps số đo đầy; mac: không có định tuyến trong khung VD-220 ⇒ chờ mac chạy lại; log `agent/147-bench-2026-11-18.txt` (không commit) đo trên mac và ps, cùng HEAD, máy rảnh, không agent nào khác chạy (ghi rõ trong log); soak 10 vòng; cổng `--fast`; `car",
+   "queue": "PS-DONE; mac BLOCK"
   },
   {
    "id": "ST-219",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1968,7 +1978,7 @@
   },
   {
    "id": "ST-220",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -1977,52 +1987,57 @@
   },
   {
    "id": "ST-210",
-   "status": "**DONE** (VD-225, A0-proxy uỷ quyền: pha 1 đóng trên **ps** tại HEAD `3bcfede`; cổng clone sạch ps PASS 10/10; 16/16 dấu `[SỬA]` VD-194 kiểm thực sự (vs3-qd-1..6/vs-ergo/CHEAT-SHEET/st169 — checklist trong `JOURNAL/st178-bao-cao.md`, mọi mục đều có tệp:dòng khớp); R30 giữ khung cũ + addendum ở `BAO-CAO-A0-2026-11-19-0900.md` (bảng old→new→mã VD-208/212/213/222/216/218/223/224); **mac: không đo được**, ghi waiver (VD-225 điểm 3); **A0 ratify VD-221..225**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "30/30 task vs-ergo DONE; gate PASS 10/10 mac và ps trên clone sạch, không chạy lại; docs xanh; bảng old→new→mã lỗi (ghi theo VD-208/210/212/215 (`{[k]: v}` ghi R30 dưới dạng bẫy JavaScript thường gặp)); gửi A0 trích trước/sau 4 dấu `[SỬA]` (QĐ-1 #1, QĐ-4 #2, C2 #3 và #7)"
+   "note": "30/30 task vs-ergo DONE; gate PASS 10/10 mac và ps trên clone sạch, không chạy lại; docs xanh; bảng old→new→mã lỗi (ghi theo VD-208/210/212/215 (`{[k]: v}` ghi R30 dưới dạng bẫy JavaScript thường gặp)); gửi A0 trích trước/sau 4 dấu `[SỬA]` (QĐ-1 #1, QĐ-4 #2, C2 #3 và #7)",
+   "queue": "DONE** (VD-225, A0-proxy uỷ quyền: pha 1 đóng trên **ps** tại HEAD `3bcfede`; cổng clone sạch ps PASS 10/10; 16/16 dấu `[SỬA]` VD-194 kiểm thực sự (vs3-qd-1..6/vs-ergo/CHEAT-SHEET/st169 — checklist trong `JOURNAL/st178-bao-cao.md`, mọi mục đều có tệp:dòng khớp); R30 giữ khung cũ + addendum ở `BAO-CAO-A0-2026-11-19-0900.md` (bảng old→new→mã VD-208/212/213/222/216/218/223/224); **mac: không đo được**, ghi waiver (VD-225 điểm 3); **A0 ratify VD-221..225"
   },
   {
    "id": "ST-211",
-   "status": "**DONE** (VD-225, proxy A0-uỷ quyền)",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "`Path::new(path).file_name()` thay `rsplit('/')`; ca khoá: tương đối, tuyệt đối `/…`, `#[cfg(windows)]` `C:\\…` + `C:/…`, `#[cfg(unix)]` tên tệp chứa `\\`; self-test 12/12 trên psvn; liệt kê mọi chỗ tách đường dẫn thủ công vào #149 (không sửa)"
+   "note": "`Path::new(path).file_name()` thay `rsplit('/')`; ca khoá: tương đối, tuyệt đối `/…`, `#[cfg(windows)]` `C:\\…` + `C:/…`, `#[cfg(unix)]` tên tệp chứa `\\`; self-test 12/12 trên psvn; liệt kê mọi chỗ tách đường dẫn thủ công vào #149 (không sửa)",
+   "queue": "DONE** (VD-225, proxy A0-uỷ quyền)"
   },
   {
    "id": "ST-212",
-   "status": "**DONE (ở nơi khác: ST-292 + ST-411, VD-481; đóng sổ 2026-12-14)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "đo song song bằng task CPU (không sleep), `W=min(nproc,N)` nhanh hơn `W=1` ≥ 0,6×min(nproc,N,4); `spawn` gửi được, đối số/giá trị trả sao chép sâu; VS0508 = giá trị không gửi được; ca đỏ-trước; `vis-dev check` PASS"
+   "note": "đo song song bằng task CPU (không sleep), `W=min(nproc,N)` nhanh hơn `W=1` ≥ 0,6×min(nproc,N,4); `spawn` gửi được, đối số/giá trị trả sao chép sâu; VS0508 = giá trị không gửi được; ca đỏ-trước; `vis-dev check` PASS",
+   "queue": "DONE (ở nơi khác: ST-292 + ST-411, VD-481; đóng sổ 2026-12-14)"
   },
   {
    "id": "ST-228",
-   "status": "**DONE (proxy VD-225, chưa ratify)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Option B áp @ `1eea7ed`: interp `opt_lift_fn_ret` ở `call_hfn_trong`; VM `codegen/than.rs` (`ret_opt` + `MakeSome`); `vd_228.rs` 7/7 (5/5 @ `1eea7ed`, +2 ca @ `8726eee`) byte-identical; closure/arg-lift KHÔNG; workspace 147/147; gate PASS; A0 ratify/revert cần duyệt"
+   "note": "Option B áp @ `1eea7ed`: interp `opt_lift_fn_ret` ở `call_hfn_trong`; VM `codegen/than.rs` (`ret_opt` + `MakeSome`); `vd_228.rs` 7/7 (5/5 @ `1eea7ed`, +2 ca @ `8726eee`) byte-identical; closure/arg-lift KHÔNG; workspace 147/147; gate PASS; A0 ratify/revert cần duyệt",
+   "queue": "DONE (proxy VD-225, chưa ratify)"
   },
   {
    "id": "ST-229",
-   "status": "**DONE (proxy VD-225, chưa ratify)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "byte-identical hai engine; lambda params không parse annot ⇒ không lift; `vd_228.rs` 13/13; workspace 147/147; gate PASS"
+   "note": "byte-identical hai engine; lambda params không parse annot ⇒ không lift; `vd_228.rs` 13/13; workspace 147/147; gate PASS",
+   "queue": "DONE (proxy VD-225, chưa ratify)"
   },
   {
    "id": "ST-230",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2031,7 +2046,7 @@
   },
   {
    "id": "ST-231",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2040,7 +2055,7 @@
   },
   {
    "id": "ST-232",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2049,7 +2064,7 @@
   },
   {
    "id": "ST-233",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2058,7 +2073,7 @@
   },
   {
    "id": "ST-234",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2067,7 +2082,7 @@
   },
   {
    "id": "ST-235",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2076,16 +2091,17 @@
   },
   {
    "id": "ST-226",
-   "status": "**DONE** (VD-225/VD-222 điểm 7 — merge `ba9173e`)",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "semantics y hệt `if let`; `while let` trên cả hai đường cho cùng byte; ca khoá `vd_226.rs` (8 ca byte-identical); `vis-dev gate --fast` PASS 10/10"
+   "note": "semantics y hệt `if let`; `while let` trên cả hai đường cho cùng byte; ca khoá `vd_226.rs` (8 ca byte-identical); `vis-dev gate --fast` PASS 10/10",
+   "queue": "DONE** (VD-225/VD-222 điểm 7 — merge `ba9173e`)"
   },
   {
    "id": "ST-213",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2094,7 +2110,7 @@
   },
   {
    "id": "ST-201",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2103,7 +2119,7 @@
   },
   {
    "id": "ST-202",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2112,7 +2128,7 @@
   },
   {
    "id": "ST-203",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2121,7 +2137,7 @@
   },
   {
    "id": "ST-204",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2130,7 +2146,7 @@
   },
   {
    "id": "ST-172",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2139,7 +2155,7 @@
   },
   {
    "id": "ST-172a",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2148,7 +2164,7 @@
   },
   {
    "id": "ST-172b",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2157,7 +2173,7 @@
   },
   {
    "id": "ST-31",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2166,7 +2182,7 @@
   },
   {
    "id": "ST-24",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2175,7 +2191,7 @@
   },
   {
    "id": "ST-17",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2184,7 +2200,7 @@
   },
   {
    "id": "ST-04",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2193,7 +2209,7 @@
   },
   {
    "id": "ST-05",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2202,7 +2218,7 @@
   },
   {
    "id": "ST-06",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2211,7 +2227,7 @@
   },
   {
    "id": "ST-07",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2220,7 +2236,7 @@
   },
   {
    "id": "ST-08",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2229,7 +2245,7 @@
   },
   {
    "id": "ST-09",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2238,7 +2254,7 @@
   },
   {
    "id": "ST-10",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2247,7 +2263,7 @@
   },
   {
    "id": "ST-236",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2256,7 +2272,7 @@
   },
   {
    "id": "ST-237",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2265,7 +2281,7 @@
   },
   {
    "id": "ST-238",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2274,7 +2290,7 @@
   },
   {
    "id": "ST-239",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2283,7 +2299,7 @@
   },
   {
    "id": "ST-240",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2292,16 +2308,17 @@
   },
   {
    "id": "ST-241",
-   "status": "**DONE (ở nơi khác: ST-254; đóng sổ 2026-12-14)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Feature `sqlite` optional; ma trận core-không-SQLite và host-có-SQLite; giữ `16/18` cấu hình cũ có tên riêng; cap 16 MiB tổng payload tham số; `query` chỉ đọc, không dùng danh sách từ khoá làm hàng rào duy nhất; build không SQLite ⇒ từ chối rõ, không panic."
+   "note": "Feature `sqlite` optional; ma trận core-không-SQLite và host-có-SQLite; giữ `16/18` cấu hình cũ có tên riêng; cap 16 MiB tổng payload tham số; `query` chỉ đọc, không dùng danh sách từ khoá làm hàng rào duy nhất; build không SQLite ⇒ từ chối rõ, không panic.",
+   "queue": "DONE (ở nơi khác: ST-254; đóng sổ 2026-12-14)"
   },
   {
    "id": "ST-242",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2310,16 +2327,17 @@
   },
   {
    "id": "ST-243",
-   "status": "**DONE (thay thế: ST-828/H_code cổng Windows PASS; đóng sổ 2026-12-14)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Re-verify `cargo test --workspace` trên psvn tại commit cuối; CI informational nếu có runner/quyền, không gọi required; báo cáo giới hạn Tier 2; không đổi expected để hợp thức hoá lỗi."
+   "note": "Re-verify `cargo test --workspace` trên psvn tại commit cuối; CI informational nếu có runner/quyền, không gọi required; báo cáo giới hạn Tier 2; không đổi expected để hợp thức hoá lỗi.",
+   "queue": "DONE (thay thế: ST-828/H_code cổng Windows PASS; đóng sổ 2026-12-14)"
   },
   {
    "id": "ST-244",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2328,7 +2346,7 @@
   },
   {
    "id": "ST-245",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2337,7 +2355,7 @@
   },
   {
    "id": "ST-246",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2346,7 +2364,7 @@
   },
   {
    "id": "ST-247",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2355,16 +2373,17 @@
   },
   {
    "id": "ST-248",
-   "status": "**DONE (`bc85791e` + test `st248_field_lift`; đóng sổ 2026-12-14)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Checker đã chấp nhận `u.f = 5` (`f: int?`) và `m[\"a\"] = 7` (`map[str,int?]`), nhưng cả hai engine lưu giá trị thô (`5`/`7`) thay vì `Some(5)`/`Some(7)`. Chèn `$lift-opt` ở `crates/vis-bytecode/src/codegen.rs` / `codegen/than.rs` (`lift_assign_set` hiện chỉ xử lý `HExpr::Var`) + m"
+   "note": "Checker đã chấp nhận `u.f = 5` (`f: int?`) và `m[\"a\"] = 7` (`map[str,int?]`), nhưng cả hai engine lưu giá trị thô (`5`/`7`) thay vì `Some(5)`/`Some(7)`. Chèn `$lift-opt` ở `crates/vis-bytecode/src/codegen.rs` / `codegen/than.rs` (`lift_assign_set` hiện chỉ xử lý `HExpr::Var`) + m",
+   "queue": "DONE (`bc85791e` + test `st248_field_lift`; đóng sổ 2026-12-14)"
   },
   {
    "id": "ST-249",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2373,7 +2392,7 @@
   },
   {
    "id": "ST-250",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2382,7 +2401,7 @@
   },
   {
    "id": "ST-251",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2391,7 +2410,7 @@
   },
   {
    "id": "ST-252",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2400,7 +2419,7 @@
   },
   {
    "id": "ST-253",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2409,7 +2428,7 @@
   },
   {
    "id": "ST-254",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2418,7 +2437,7 @@
   },
   {
    "id": "ST-255",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2427,7 +2446,7 @@
   },
   {
    "id": "ST-257",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2436,7 +2455,7 @@
   },
   {
    "id": "ST-258",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2445,7 +2464,7 @@
   },
   {
    "id": "ST-259",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2454,7 +2473,7 @@
   },
   {
    "id": "ST-260",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2463,43 +2482,47 @@
   },
   {
    "id": "ST-261",
-   "status": "**DONE (design-only)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Design-only trước, chưa sửa mã/chưa đổi VERSION/opcode. Hợp đồng: điểm tính phí ngữ nghĩa + trọng số; ánh xạ interp/bytecode; một ngân sách cho cả lần chạy gồm task, không reset khi spawn/await; kiểm tra trước tác dụng phụ; giới hạn bộ nhớ/độ sâu/I/O là riêng. Phân lập exit 101 ("
+   "note": "Design-only trước, chưa sửa mã/chưa đổi VERSION/opcode. Hợp đồng: điểm tính phí ngữ nghĩa + trọng số; ánh xạ interp/bytecode; một ngân sách cho cả lần chạy gồm task, không reset khi spawn/await; kiểm tra trước tác dụng phụ; giới hạn bộ nhớ/độ sâu/I/O là riêng. Phân lập exit 101 (",
+   "queue": "DONE (design-only)"
   },
   {
    "id": "ST-262",
-   "status": "**DONE (design-only)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Ngoại lệ có phạm vi, không triển khai VS3. Trả lời 8 câu: suspend/resume, scheduler, I/O, timer, cancellation, vòng đời, giới hạn, host. So sánh phương án + dependency (không mặc định Future/Poll/Waker, không mặc định tự viết). Giữ ràng buộc: chưa worker/GC/API mới, chưa đổi ngữ "
+   "note": "Ngoại lệ có phạm vi, không triển khai VS3. Trả lời 8 câu: suspend/resume, scheduler, I/O, timer, cancellation, vòng đời, giới hạn, host. So sánh phương án + dependency (không mặc định Future/Poll/Waker, không mặc định tự viết). Giữ ràng buộc: chưa worker/GC/API mới, chưa đổi ngữ ",
+   "queue": "DONE (design-only)"
   },
   {
    "id": "ST-263",
-   "status": "**DONE (chờ A0 chốt hợp đồng)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Sửa #148: một deadline monotonic cho toàn request; mỗi bước chờ dùng thời gian còn lại; slow-drip không gia hạn; hết hạn đóng/thu hồi tài nguyên theo hợp đồng hiện có. Không TLS/HTTP2/API timeout mới; nếu SPEC chốt nghĩa khác thì trình đổi hợp đồng trước. Đo bổ sung: tải dài, số "
+   "note": "Sửa #148: một deadline monotonic cho toàn request; mỗi bước chờ dùng thời gian còn lại; slow-drip không gia hạn; hết hạn đóng/thu hồi tài nguyên theo hợp đồng hiện có. Không TLS/HTTP2/API timeout mới; nếu SPEC chốt nghĩa khác thì trình đổi hợp đồng trước. Đo bổ sung: tải dài, số ",
+   "queue": "DONE (chờ A0 chốt hợp đồng)"
   },
   {
    "id": "ST-264",
-   "status": "**DONE (prototype, chưa nối runtime)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Chỉ prototype nội bộ, không đổi runtime mặc định/bytecode phát hành, không dùng stack lớn hay đệ quy scheduler. Cả 2 engine: A chạy→suspend→B chạy→A resume đúng vị trí; local/capture giữ giá trị; không lặp tác dụng phụ; kết quả + lỗi qua continuation; 1 ca await biểu thức lồng ch"
+   "note": "Chỉ prototype nội bộ, không đổi runtime mặc định/bytecode phát hành, không dùng stack lớn hay đệ quy scheduler. Cả 2 engine: A chạy→suspend→B chạy→A resume đúng vị trí; local/capture giữ giá trị; không lặp tác dụng phụ; kết quả + lỗi qua continuation; 1 ca await biểu thức lồng ch",
+   "queue": "DONE (prototype, chưa nối runtime)"
   },
   {
    "id": "ST-265",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2508,16 +2531,17 @@
   },
   {
    "id": "ST-266",
-   "status": "**DONE (draft, chờ A0 chốt)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Soạn: hợp đồng tất định theo event trace (reactor giả), định nghĩa chính xác 5 câu hỏi tính phí (E_CALL/E_EXPR, builtin, short-circuit, loop, resume), so sánh bảng phụ vs opcode `Charge` kèm kiểm crafted-bytecode (không tin artifact decode được), ownership task thu hồi được + han"
+   "note": "Soạn: hợp đồng tất định theo event trace (reactor giả), định nghĩa chính xác 5 câu hỏi tính phí (E_CALL/E_EXPR, builtin, short-circuit, loop, resume), so sánh bảng phụ vs opcode `Charge` kèm kiểm crafted-bytecode (không tin artifact decode được), ownership task thu hồi được + han",
+   "queue": "DONE (draft, chờ A0 chốt)"
   },
   {
    "id": "ST-267",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2526,7 +2550,7 @@
   },
   {
    "id": "ST-268",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2535,7 +2559,7 @@
   },
   {
    "id": "ST-269",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2544,7 +2568,7 @@
   },
   {
    "id": "ST-270",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2553,7 +2577,7 @@
   },
   {
    "id": "ST-271",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2562,7 +2586,7 @@
   },
   {
    "id": "ST-272",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2571,7 +2595,7 @@
   },
   {
    "id": "ST-273",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2580,7 +2604,7 @@
   },
   {
    "id": "ST-274",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2589,7 +2613,7 @@
   },
   {
    "id": "ST-275",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -2597,71 +2621,78 @@
    "note": "Chuẩn bị song song: danh mục sự kiện + trọng số; bảng phụ vs `Instr::Charge`; kiểm crafted-bytecode không né phí; quan hệ ngân sách tổng/hạn ngạch lượt. Chưa chọn biểu diễn, chưa đổi VERSION/cache/API. Không để finding step-cap biến mất. Kết quả: `agent/archive/journal-pre-v040/v"
   },
   {
-   "id": "ST-276",
-   "status": "**DONE (subset, chưa bật default)**",
+   "id": "",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "D1–D9: catalog theo chương trình (loại writeback nội bộ, tách await/final join), bảng phụ S theo PC (kind/site, không serialize weight), nhiều sự kiện/có thứ tự tại 1 PC, verifier cấu trúc+CFG, fuel VM riêng, test-hook budget nhỏ + trace, VERSION chưa dùng + cache. Test so dãy sự"
+   "note": "DONE (subset, chưa bật default)",
+   "queue": "—"
   },
   {
-   "id": "ST-277",
-   "status": "**DONE**",
+   "id": "",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Tách quyền tệp với ST-276. connect Pending→readiness→kiểm kết quả thật; write partial+offset, resume không gửi lại; deadline không reset; peer không đọc không giữ scheduler vô hạn; cleanup đúng. Test: nối thất bại, peer chậm, write lớn backpressure, đóng giữa chừng, task khác tiế"
+   "note": "DONE",
+   "queue": "—"
   },
   {
-   "id": "ST-278",
-   "status": "**DONE**",
+   "id": "",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Lỗi task ở final join phải surfaced theo hợp đồng VS0506 hiện hành; không tự đổi chính sách hủy các task còn lại trong cùng bản sửa. Có test âm/dương. Kết quả: nằm trong `vd256-budget-report.md` — `frame_final_join` giờ surfaced `VS0506` + mã/span gốc trên cả 2 engine, chương trì"
+   "note": "DONE",
+   "queue": "—"
   },
   {
-   "id": "ST-279",
-   "status": "**DONE**",
+   "id": "",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "`?`, channel (đầy/rỗng/đóng), `CmdBlock`, await trong closure trên VM, field/index assignment + phân biệt method user/host, resume không double-charge. Source thật 2 engine, không fallback đồng bộ, không đổi checker. Worktree `vd257-a-coverage`, sở hữu `frame/`, `vm_frame.rs`, te"
+   "note": "DONE",
+   "queue": "—"
   },
   {
-   "id": "ST-280",
-   "status": "**DONE**",
+   "id": "",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "4 trục phiên bản (module/event-table/weight-table/cache); runtime cũ từ chối artifact mới, runtime mới xử lý artifact cũ rõ ràng; cache + đường nạp trực tiếp được bảo vệ. Được tăng core VERSION sang số chưa dùng (kiểm lịch sử, không chọn để né test). Đo số lệnh VM, miền hỗ trợ, q"
+   "note": "DONE",
+   "queue": "—"
   },
   {
-   "id": "ST-281",
-   "status": "**DONE**",
+   "id": "",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Hủy nội bộ hợp tác tại điểm an toàn; gỡ I/O/timer/waiter đúng 1 lần; không đóng handle thoát ra/chia sẻ; handle sống giữ kết quả/lỗi; hết handle + xong join ⇒ thu hồi; giữ final join, không tự hủy lúc main exit. Mã lỗi/chính sách lỗi mới ⇒ blocker riêng. Worktree `vd257-c-lifecyc"
+   "note": "DONE",
+   "queue": "—"
   },
   {
-   "id": "ST-282",
-   "status": "**DONE**",
+   "id": "",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Phase 1 chỉ phân tích/đo (không sửa source để tránh va A/C): thiết kế quota riêng, reset/turn, hết hạn đưa task về cuối ready (không trap), yield tại continuation đã lưu; kế hoạch quét Q + đo task/tài nguyên sống qua sóng; liệt kê file cần sửa ở Phase 2 để leader xếp thứ tự bàn g"
+   "note": "DONE",
+   "queue": "—"
   },
   {
    "id": "ST-283",
-   "status": "**DONE**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
@@ -3390,12 +3421,13 @@
   },
   {
    "id": "ST-319c",
-   "status": "DONE (chẩn đoán)",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Chẩn đoán xong, không sửa mã: journal `b1249172`, merge `5408290a`; root cause `crates/vis-bytecode/src/codegen/` thiếu tập `mutable` (push ở biểu thức không phát `Assign`) — ngoài lane; `#208` vẫn `mở` (giao VS3/correctness). Lane: `crates/vis-interp/src/frame/worker.rs`, `crate"
+   "note": "Chẩn đoán xong, không sửa mã: journal `b1249172`, merge `5408290a`; root cause `crates/vis-bytecode/src/codegen/` thiếu tập `mutable` (push ở biểu thức không phát `Assign`) — ngoài lane; `#208` vẫn `mở` (giao VS3/correctness). Lane: `crates/vis-interp/src/frame/worker.rs`, `crate",
+   "queue": "DONE (chẩn đoán)"
   },
   {
    "id": "ST-319c2",
@@ -6621,21 +6653,23 @@
   },
   {
    "id": "ST-409f",
-   "status": "Await` vào frame driver trên cả interp & VM, giữ `Scheduler::default().frame.enabled = false`, thông điệp `chan(0)` deadlock trong `frame_ket_thuc.rs`, cập nhật + ≥ 4 ca E2E `kenh_cap0.rs`) & chạy trọn 7 cổng Sóng 100 (`ps`/clippy/dag/rules/WASI/`vis-diff 100k lech=0`/`psvn` Windows)** (`crates/vis-cli/src/cli/run_cmd/ho_tro.rs`, `crates/vis-runtime/src/rt/sched/frame_ket_thuc.rs`, `crates/vis-cli/tests/async_it/kenh_cap0.rs`)",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "ST-409e / VD-476, VD-477"
+   "note": "ST-409e / VD-476, VD-477",
+   "queue": "Await` vào frame driver trên cả interp & VM, giữ `Scheduler::default().frame.enabled = false`, thông điệp `chan(0)` deadlock trong `frame_ket_thuc.rs`, cập nhật + ≥ 4 ca E2E `kenh_cap0.rs`) & chạy trọn 7 cổng Sóng 100 (`ps`/clippy/dag/rules/WASI/`vis-diff 100k lech=0`/`psvn` Windows)** (`crates/vis-cli/src/cli/run_cmd/ho_tro.rs`, `crates/vis-runtime/src/rt/sched/frame_ket_thuc.rs`, `crates/vis-cli/tests/async_it/kenh_cap0.rs`)"
   },
   {
    "id": "ST-410a",
-   "status": "0,5 ngày",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE"
+   "note": "DONE",
+   "queue": "0,5 ngày"
   },
   {
    "id": "ST-410b",
@@ -6783,12 +6817,13 @@
   },
   {
    "id": "ST-414a",
-   "status": "Error",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Span"
+   "note": "Span",
+   "queue": "Error"
   },
   {
    "id": "ST-414b",
@@ -7503,12 +7538,13 @@
   },
   {
    "id": "ST-448a",
-   "status": "1 ngày",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE"
+   "note": "DONE",
+   "queue": "1 ngày"
   },
   {
    "id": "ST-448b",
@@ -7521,12 +7557,13 @@
   },
   {
    "id": "ST-449a",
-   "status": "1 ngày",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE"
+   "note": "DONE",
+   "queue": "1 ngày"
   },
   {
    "id": "ST-449b",
@@ -8898,12 +8935,13 @@
   },
   {
    "id": "ST-515",
-   "status": "**DONE (mọi lát con DONE; đóng sổ 2026-12-14)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Mở đợt ở `575fc397`; recon Task A (E/#224/#237) + Task B (`{error}`/`same()` chặt/#242/#243) chạy fleet 4 session song song"
+   "note": "Mở đợt ở `575fc397`; recon Task A (E/#224/#237) + Task B (`{error}`/`same()` chặt/#242/#243) chạy fleet 4 session song song",
+   "queue": "DONE (mọi lát con DONE; đóng sổ 2026-12-14)"
   },
   {
    "id": "ST-515a",
@@ -8925,12 +8963,13 @@
   },
   {
    "id": "ST-515c",
-   "status": "0,5 ngày",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE"
+   "note": "DONE",
+   "queue": "0,5 ngày"
   },
   {
    "id": "ST-515d",
@@ -8988,12 +9027,13 @@
   },
   {
    "id": "ST-516",
-   "status": "**DONE (mọi lát con DONE; đóng sổ 2026-12-14)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Mở đợt ở `c6786268`; recon AB-A/AB-B + patch-plan AC chạy fleet cặp đôi"
+   "note": "Mở đợt ở `c6786268`; recon AB-A/AB-B + patch-plan AC chạy fleet cặp đôi",
+   "queue": "DONE (mọi lát con DONE; đóng sổ 2026-12-14)"
   },
   {
    "id": "ST-516a",
@@ -9015,12 +9055,13 @@
   },
   {
    "id": "ST-516d",
-   "status": "0,5 ngày",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE"
+   "note": "DONE",
+   "queue": "0,5 ngày"
   },
   {
    "id": "ST-516e",
@@ -9105,12 +9146,13 @@
   },
   {
    "id": "ST-517",
-   "status": "**DONE (mọi lát con DONE; đóng sổ 2026-12-14)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "Mở đợt ở `ce332779`; recon AL (dyn perf) + patch-plan AN ×2 làm căn cứ"
+   "note": "Mở đợt ở `ce332779`; recon AL (dyn perf) + patch-plan AN ×2 làm căn cứ",
+   "queue": "DONE (mọi lát con DONE; đóng sổ 2026-12-14)"
   },
   {
    "id": "ST-517a",
@@ -9537,12 +9579,13 @@
   },
   {
    "id": "ST-529",
-   "status": "ST-528b / VD-623",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "0,5 ngày"
+   "note": "0,5 ngày",
+   "queue": "ST-528b / VD-623"
   },
   {
    "id": "ST-529a",
@@ -9636,12 +9679,13 @@
   },
   {
    "id": "ST-532b",
-   "status": "**DONE (R144 đã lập; đóng sổ 2026-12-14)**",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "R144 sau gate"
+   "note": "R144 sau gate",
+   "queue": "DONE (R144 đã lập; đóng sổ 2026-12-14)"
   },
   {
    "id": "ST-536",
@@ -10032,12 +10076,13 @@
   },
   {
    "id": "ST-590",
-   "status": "0,1 ngày",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE"
+   "note": "DONE",
+   "queue": "0,1 ngày"
   },
   {
    "id": "ST-593",
@@ -11409,12 +11454,13 @@
   },
   {
    "id": "ST-733",
-   "status": "ST-732 / VD-767",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "0,6 ngày"
+   "note": "0,6 ngày",
+   "queue": "ST-732 / VD-767"
   },
   {
    "id": "ST-734",
@@ -12165,12 +12211,13 @@
   },
   {
    "id": "ST-817",
-   "status": "0,5 ngày",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE"
+   "note": "DONE",
+   "queue": "0,5 ngày"
   },
   {
    "id": "ST-818",
@@ -12273,12 +12320,13 @@
   },
   {
    "id": "ST-829",
-   "status": "VD-863",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "1 ngày"
+   "note": "1 ngày",
+   "queue": "VD-863"
   },
   {
    "id": "ST-830",
@@ -12327,12 +12375,13 @@
   },
   {
    "id": "ST-836",
-   "status": "1 ngày",
+   "status": "DONE",
    "commits": [],
    "gates": [
     "fast"
    ],
-   "note": "DONE"
+   "note": "DONE",
+   "queue": "1 ngày"
   },
   {
    "id": "ST-837",
@@ -12518,5 +12567,10 @@
   "host": "Linux x86_64 (ps)",
   "note": "VBC1=2, Value 32B, API-STD 420/27, API-CODES 57; cache label 0.5.1+v051-...-asyncv2-st845."
  },
- "blocked": []
+ "blocked": [
+  {
+   "id": "ST-844",
+   "question": "QUEUE đang REVIEW: cần chủ dự án quyết định bước tiếp theo"
+  }
+ ]
 }
