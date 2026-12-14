@@ -168,7 +168,7 @@ const PUBLISH_RONG: &str = r#"{"jsonrpc":"2.0","method":"textDocument/publishDia
 
 /// Nguồn nền cho `list`: biến **có nhãn kiểu** `list[int]`, rồi ba lời gọi phương thức lõi.
 const NGUON_LIST: &str =
-    "let xs: list[int] = [1, 2]\n\nxs.get(0)\nxs.first()\nxs.find(x => x > 1)\n";
+    "let xs: list[int] = [1, 2]\n\nlet _ = xs.get(0)\nlet _ = xs.first()\nlet _ = xs.find(x => x > 1)\n";
 
 /// Ca 1 — `xs.get` ⇒ `list.get(list[T], int) -> T?`; so **nguyên văn** cả ba frame.
 #[test]
@@ -177,7 +177,7 @@ fn hover_builtin_list_get_nguyen_van() {
         "{}{}{}",
         khung(&init()),
         khung(&did_open(URI, NGUON_LIST)),
-        khung(&hover(2, URI, 2, 4))
+        khung(&hover(2, URI, 2, 12))
     );
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "stderr: {err}");
@@ -185,8 +185,8 @@ fn hover_builtin_list_get_nguyen_van() {
     let tra = tra_hover(
         "```vis\nlist.get(list[T], int) -> T?\n```\n\nphương thức lõi của `list`",
         2,
-        3,
-        6,
+        11,
+        14,
     );
     assert_eq!(
         out,
@@ -201,7 +201,7 @@ fn hover_builtin_list_first() {
         "{}{}{}",
         khung(&init()),
         khung(&did_open(URI, NGUON_LIST)),
-        khung(&hover(2, URI, 3, 4))
+        khung(&hover(2, URI, 3, 12))
     );
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "stderr: {err}");
@@ -210,8 +210,8 @@ fn hover_builtin_list_first() {
         tra_hover(
             "```vis\nlist.first(list[T]) -> T?\n```\n\nphương thức lõi của `list`",
             3,
-            3,
-            8
+            11,
+            16
         )
     );
 }
@@ -223,7 +223,7 @@ fn hover_builtin_list_find() {
         "{}{}{}",
         khung(&init()),
         khung(&did_open(URI, NGUON_LIST)),
-        khung(&hover(2, URI, 4, 4))
+        khung(&hover(2, URI, 4, 12))
     );
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "stderr: {err}");
@@ -232,8 +232,8 @@ fn hover_builtin_list_find() {
         tra_hover(
             "```vis\nlist.find(list[T], fn(T) -> bool) -> T?\n```\n\nphương thức lõi của `list`",
             4,
-            3,
-            7
+            11,
+            15
         )
     );
 }
@@ -315,7 +315,7 @@ fn hover_builtin_khong_ton_tai_tra_null() {
         "{}{}{}",
         khung(&init()),
         khung(&did_open(URI, text)),
-        khung(&hover(2, URI, 2, 4))
+        khung(&hover(2, URI, 2, 12))
     );
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "stderr: {err}");
@@ -333,7 +333,7 @@ fn hover_builtin_nguoi_nhan_khong_kieu_tra_null() {
         "{}{}{}",
         khung(&init()),
         khung(&did_open(URI, text)),
-        khung(&hover(2, URI, 2, 4))
+        khung(&hover(2, URI, 2, 12))
     );
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "stderr: {err}");

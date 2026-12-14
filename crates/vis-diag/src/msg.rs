@@ -7,7 +7,7 @@
 
 use crate::codes::{Code, Lang};
 
-/// Khoá mẫu câu — **không** phải mã chẩn đoán (sổ 57 mã giữ nguyên, R10 không đụng).
+/// Khoá mẫu câu — **không** phải mã chẩn đoán (sổ mã giữ nguyên, R10 không đụng).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MsgId {
     /// `[ctx_en, want, got]` — `ctx_en` rỗng hoặc cụm tiếng Anh (`let declaration`, `argument`, …).
@@ -38,6 +38,12 @@ pub enum MsgId {
     IndexOutOfRange,
     /// `[key]` — khoá không có trong `map` lúc chạy.
     KeyNotInMap,
+    /// `[]` — `VS0417`: bỏ qua giá trị trả về của lời gọi/phương thức thuần (must_use).
+    MustUse,
+    /// `[]` — `VS0418`: mẫu `if let`/`while let` luôn khớp (irrefutable).
+    IfLetIrrefutable,
+    /// `[detail]` — `VS0201`: không đọc được tệp (lỗi I/O hệ thống).
+    IoReadError,
 }
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -204,13 +210,13 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
         }
         MsgId::MatchUndetermined => {
             if en {
-                "`match` on an undetermined type (`{error}`) requires a `_` arm or an unguarded bare-name arm — add a `_` arm or annotate the scrutinee type".to_string()
+                "`match` on an undetermined type requires a `_` arm or an unguarded bare-name arm — add a `_` arm or annotate the scrutinee type".to_string()
             } else if lang == Lang::Zh {
-                "对未确定类型（`{error}`）使用 `match` 时，需要 `_` 分支或无守卫的裸名称分支 — 请添加 `_` 分支或为 scrutinee 标注类型".to_string()
+                "对未确定类型使用 `match` 时，需要 `_` 分支或无守卫的裸名称分支 — 请添加 `_` 分支或为 scrutinee 标注类型".to_string()
             } else if lang == Lang::Ko {
-                "확정되지 않은 타입(`{error}`)에 대한 `match`에는 `_` 분기나 가드가 없는 이름 분기가 필요합니다 — `_` 분기를 추가하거나 검사 대상 식에 타입을 주석하세요".to_string()
+                "확정되지 않은 타입에 대한 `match`에는 `_` 분기나 가드가 없는 이름 분기가 필요합니다 — `_` 분기를 추가하거나 검사 대상 식에 타입을 주석하세요".to_string()
             } else {
-                "未確定の型 (`{error}`) に対する `match` には `_` 分岐かガードなしの名前分岐が必要です — `_` 分岐を追加するか、対象式に型を注釈してください".to_string()
+                "未確定の型に対する `match` には `_` 分岐かガードなしの名前分岐が必要です — `_` 分岐を追加するか、対象式に型を注釈してください".to_string()
             }
         }
         MsgId::MatchGenericUndetermined => {
@@ -254,6 +260,32 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 format!("map에 키 `{k}`이(가) 없습니다")
             } else {
                 format!("キー `{k}` が map にありません")
+            }
+        }
+        MsgId::MustUse => match lang {
+            Lang::En => "ignored return value of a pure call/method (must_use)".to_string(),
+            Lang::Ja => "純粋な呼び出し/メソッドの戻り値を無視しています (must_use)".to_string(),
+            Lang::Zh => "忽略了纯调用/方法的返回值（must_use）".to_string(),
+            Lang::Ko => "순수 호출/메서드의 반환값을 무시했습니다 (must_use)".to_string(),
+            Lang::Vi => return fallback.to_string(),
+        },
+        MsgId::IfLetIrrefutable => match lang {
+            Lang::En => "`if let` pattern is always irrefutable".to_string(),
+            Lang::Ja => "`if let` のパターンは常に一致します (irrefutable)".to_string(),
+            Lang::Zh => "`if let` 的模式总是匹配（irrefutable）".to_string(),
+            Lang::Ko => "`if let` 패턴이 항상 일치합니다 (irrefutable)".to_string(),
+            Lang::Vi => return fallback.to_string(),
+        },
+        MsgId::IoReadError => {
+            let Some(detail) = a(0) else {
+                return fallback.to_string();
+            };
+            match lang {
+                Lang::En => format!("cannot read file: {detail}"),
+                Lang::Ja => format!("ファイルを読み込めません: {detail}"),
+                Lang::Zh => format!("无法读取文件：{detail}"),
+                Lang::Ko => format!("파일을 읽을 수 없습니다: {detail}"),
+                Lang::Vi => return fallback.to_string(),
             }
         }
     };
@@ -325,5 +357,65 @@ mod tests {
             render(MsgId::NameNotExist, &b, Lang::En, "x"),
             "name not found: `foo`"
         );
+    }
+
+    #[test]
+    fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
+        let type_args = vec!["let declaration".to_string(), "int".into(), "str".into()];
+        let cases: Vec<(MsgId, Vec<String>, &str)> = vec![
+            (MsgId::TypeMismatch, type_args, "kiểu"),
+            (MsgId::Arity, vec!["f".into(), "2".into(), "1".into()], "f"),
+            (MsgId::MatchMissing, vec!["A".into()], "A"),
+            (MsgId::NoMethod, vec!["int".into(), "foo".into()], "foo"),
+            (MsgId::NoField, vec!["x".into(), "R".into()], "x"),
+            (MsgId::NameNotExist, vec!["foo".into()], "foo"),
+            (MsgId::TypeNotExist, vec!["Foo".into()], "Foo"),
+            (
+                MsgId::BranchMismatch,
+                vec!["int".into(), "str".into()],
+                "int",
+            ),
+            (
+                MsgId::CompareMismatch,
+                vec!["int".into(), "str".into()],
+                "int",
+            ),
+            (
+                MsgId::TraitBoundMissing,
+                vec!["int".into(), "T".into(), "Show".into()],
+                "Show",
+            ),
+            (MsgId::MatchUndetermined, vec![], "match"),
+            (MsgId::MatchGenericUndetermined, vec!["T".into()], "T"),
+            (MsgId::IndexOutOfRange, vec!["3".into(), "1".into()], "3"),
+            (MsgId::KeyNotInMap, vec!["k".into()], "k"),
+            (MsgId::MustUse, vec![], "must_use"),
+            (MsgId::IfLetIrrefutable, vec![], "if let"),
+            (MsgId::IoReadError, vec!["denied".into()], "denied"),
+        ];
+        for (id, args, fb) in cases {
+            let vi = render(id, &args, Lang::Vi, fb);
+            assert_eq!(vi, fb, "{id:?}: Vi phải trả fallback nguyên văn");
+            for lang in [Lang::En, Lang::Ja, Lang::Zh, Lang::Ko] {
+                let s = render(id, &args, lang, fb);
+                assert!(!s.is_empty(), "{id:?}/{lang:?} rỗng");
+                assert!(
+                    !s.contains("{error}"),
+                    "{id:?}/{lang:?} còn placeholder: {s}"
+                );
+                assert!(
+                    !s.contains("không có") && !s.contains("kiểu không"),
+                    "{id:?}/{lang:?} lẫn Việt: {s}"
+                );
+                if lang != Lang::Vi {
+                    assert_ne!(s, fb, "{id:?}/{lang:?} trùng fallback Việt");
+                }
+            }
+            // Không ngôn ngữ nào rơi về fallback Việt; en/ja/zh/ko phân biệt nhau.
+            let en = render(id, &args, Lang::En, fb);
+            for lang in [Lang::Ja, Lang::Zh, Lang::Ko] {
+                assert_ne!(render(id, &args, lang, fb), en, "{id:?}/{lang:?} trùng EN");
+            }
+        }
     }
 }

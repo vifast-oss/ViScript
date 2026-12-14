@@ -119,8 +119,8 @@ fn list_json_dung_hinh_dang_va_du_so_ma() {
     assert_eq!(ds.len(), muon.len(), "độ dài mảng phải bằng sổ");
     assert_eq!(
         ds.len(),
-        57,
-        "sổ hiện có 57 mã (ST-290: +VS0509/VS0510; ST-315d: +VS0304)"
+        59,
+        "sổ hiện có 59 mã (ST-315d: +VS0304; ST-870: +VS0417/VS0418)"
     );
     for (i, (p, c)) in ds.iter().zip(muon.iter()).enumerate() {
         let Value::Map(m) = p else {
@@ -136,7 +136,7 @@ fn list_json_dung_hinh_dang_va_du_so_ma() {
         );
     }
     // Đếm thô: mỗi phần tử đúng một `"code"`, không dòng người đọc nào lọt vào.
-    assert_eq!(out.matches("{\"code\":\"").count(), 57, "{out}");
+    assert_eq!(out.matches("{\"code\":\"").count(), 59, "{out}");
 }
 
 /// `--list --json --lang en`: `title` theo ngôn ngữ, thứ tự không đổi.
@@ -152,8 +152,8 @@ fn list_json_theo_ngon_ngu() {
     );
     assert_eq!(
         out.matches("{\"code\":\"").count(),
-        57,
-        "vẫn đủ 57 mã: {out}"
+        59,
+        "vẫn đủ 59 mã: {out}"
     );
 }
 
@@ -164,7 +164,7 @@ fn ma_khong_co_json_exit_2_khong_json() {
     assert_eq!(code, 2);
     assert!(out.is_empty(), "không được in JSON: {out:?}");
     assert_eq!(err, "vis: không có mã VS9999 trong sổ (SPEC-lex §7)\n");
-    for lang in ["vi", "en", "ja"] {
+    for lang in ["vi", "en", "ja", "zh", "ko"] {
         let (code, out, _) = vis(&["explain", "--json", "--lang", lang, "VS9999"]);
         assert_eq!(code, 2, "{lang}");
         assert!(out.is_empty(), "{lang}: {out:?}");
@@ -215,7 +215,7 @@ fn khong_json_giu_nguyen_che_do_nguoi_doc() {
     let (code, out, err) = vis(&["explain", "--list"]);
     assert_eq!(code, 0);
     assert!(err.is_empty(), "{err:?}");
-    assert_eq!(out.lines().count(), 57, "{out}");
+    assert_eq!(out.lines().count(), 59, "{out}");
     assert!(!out.contains("{\"code\":"), "không lẫn JSON: {out}");
     let dau = out.lines().next().unwrap_or("");
     assert!(

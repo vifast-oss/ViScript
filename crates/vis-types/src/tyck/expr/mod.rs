@@ -653,6 +653,7 @@ impl<'a> Checker<'a> {
             }
             HCond::Let { pat, value, .. } => {
                 let vt = self.kiem_expr(value);
+                let diags_truoc = self.diags.len();
                 // **R3a (VD-178)**: `if let` nhận **pattern** kiểm theo **kiểu đầy đủ** (`T?`),
                 // không bóc sẵn — `if let Some(v) = o:` mới đúng; `if let v = o:` (luôn khớp) ⇒ lỗi.
                 if matches!(pat, vis_hir::hir::HPat::Bind { .. })
@@ -673,6 +674,12 @@ impl<'a> Checker<'a> {
                 self.dat_co_pat(pat, co_val);
                 self.dat_rong_pat(pat, rong_val);
                 self.dat_pat_err_pat(pat, pat_val);
+                // **ST-870 (ADR-025)**: chỉ cảnh báo `VS0418` khi pattern hợp lệ (không phát sinh
+                // lỗi kiểu/pattern mới) — tránh báo chồng với `VS0412`/`VS0403` do oracle
+                // `pat_phu_het` cố ý dễ dãi trên chương trình đã lỗi.
+                if self.diags.len() == diags_truoc {
+                    self.canh_bao_if_let_irrefutable(pat, &vt, pat.span());
+                }
             }
         }
     }

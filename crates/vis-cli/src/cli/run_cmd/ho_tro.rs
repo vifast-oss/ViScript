@@ -101,7 +101,12 @@ pub(crate) fn dong_chan_doan(code: &str, line: u32, col: u32, message: &str) -> 
 /// **ST-238 / VD-242 (nợ #181)**: `--dry`/`--sandbox-check` không được nuốt lỗi cú pháp rồi in
 /// “không khai báo quyền” với exit 0. Probes chỉ đọc CST nên trước đây bỏ qua chẩn đoán parse.
 /// Ta kiểm parse ngay sau khi đọc tệp, in cùng định dạng `vis run` và trả exit 2 như đường thường.
-pub(crate) fn kiem_cu_phap_probe(tep: &str, text: &str, mode: Mode) -> Option<ExitCode> {
+pub(crate) fn kiem_cu_phap_probe(
+    tep: &str,
+    text: &str,
+    mode: Mode,
+    lang: Lang,
+) -> Option<ExitCode> {
     let parsed = vis_syntax::parse(text, mode);
     let loi: Vec<_> = parsed
         .diagnostics
@@ -112,10 +117,8 @@ pub(crate) fn kiem_cu_phap_probe(tep: &str, text: &str, mode: Mode) -> Option<Ex
         return None;
     }
     for d in loi {
-        eprintln!(
-            "{tep}:{}:{}: error {}: {}",
-            d.line, d.col, d.code.short, d.message
-        );
+        let msg = vis_diag::render_chi_tiet(d.code, d.msg_id, &d.args, lang, &d.message);
+        eprintln!("{tep}:{}:{}: error {}: {msg}", d.line, d.col, d.code.short);
     }
     Some(ExitCode::from(2))
 }

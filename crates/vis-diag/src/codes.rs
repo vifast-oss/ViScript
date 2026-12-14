@@ -42,7 +42,7 @@ pub enum Lang {
     Vi,
     En,
     Ja,
-    /// Tiếng Trung giản thể (ST-836): trường message_zh riêng ở codes.rs khi có bản dịch đủ 57 mã.
+    /// Tiếng Trung giản thể (ST-836): trường message_zh riêng ở codes.rs khi có bản dịch đủ 59 mã.
     Zh,
     /// Tiếng Hàn (ST-836): tương tự Zh.
     Ko,

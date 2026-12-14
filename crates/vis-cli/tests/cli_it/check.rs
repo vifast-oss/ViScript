@@ -752,15 +752,17 @@ fn check_with_help_vis_lang_env_va_co_flag() {
     assert_eq!(en.status.code(), Some(1), "{}", stderr(&en));
     let en_out = stdout(&en);
     assert!(en_out.contains("omits the type"), "{en_out}");
+    // **SỬA KÈM LÝ DO (ST-870/ADR-025)**: `--lang en` dịch cả `message` theo mã/MsgId, không
+    // còn rơi về câu tiếng Việt (`const cần ghi kiểu…`).
     assert!(
-        en_out.contains("`const` cần ghi kiểu"),
-        "message vẫn tiếng Việt: {en_out}"
+        en_out.contains("needs an explicit type annotation") && !en_out.contains("cần ghi kiểu"),
+        "message phải được dịch sang tiếng Anh: {en_out}"
     );
     let ja = chay("ja", &[]);
     assert_eq!(ja.status.code(), Some(1), "{}", stderr(&ja));
     assert!(
-        stdout(&ja).contains("型"),
-        "VIS_LANG=ja phải có cause tiếng Nhật: {}",
+        stdout(&ja).contains("型") && !stdout(&ja).contains("cần ghi kiểu"),
+        "VIS_LANG=ja phải có cause/message tiếng Nhật: {}",
         stdout(&ja)
     );
     let vi = chay("en", &["--lang", "vi"]);

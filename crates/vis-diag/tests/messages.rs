@@ -110,7 +110,7 @@ fn snapshot_20_ca_vi_en_ja() {
 fn moi_ma_du_ba_ngon_ngu() {
     // ST-11 (VD-44 #7): phủ **cả ba** sổ đã cấp — 01xx + 02xx + 03xx.
     for c in all_codes() {
-        for lang in [Lang::Vi, Lang::En, Lang::Ja] {
+        for lang in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko] {
             assert!(
                 !c.message(lang).is_empty(),
                 "{} thiếu thông điệp {:?}",
@@ -465,8 +465,8 @@ fn snapshot_12_ca_so_module_07xx() {
     assert_eq!(vis_diag::COMMAND_CODES.len(), 6, "R9: 06xx có 6 mã");
     assert_eq!(
         vis_diag::TYPE_CODES.len(),
-        9,
-        "R9: 04xx có 9 mã (VS0405 + VS0412..0416)"
+        11,
+        "ST-870: 04xx có 11 mã (VS0405 + VS0412..0418)"
     );
     // **SỬA KÈM LÝ DO (ST-60)**: +**VS0506** (lỗi thân tác vụ `async`) ⇒ **30** mã.
     // **SỬA KÈM LÝ DO (ST-61)**: +**VS0504**/**VS0505** (kênh) ⇒ **32** mã.
@@ -479,7 +479,7 @@ fn snapshot_12_ca_so_module_07xx() {
     // **ST-290 (VD-273)**: +**VS0509**/**VS0510** (ghi chéo worker, ngân sách) ⇒ **56** mã.
     // **ST-315d (VD-291)**: +**VS0304** (chu trình `const`) ⇒ **57** mã.
     // **VD-585**: huỷ VS0111/VS0205, thêm VS0511/VS0512 ⇒ giữ **57** mã.
-    assert_eq!(vis_diag::all_codes().count(), 57);
+    assert_eq!(vis_diag::all_codes().count(), 59);
     assert_eq!(vis_diag::next_block(), 801, "khối kế tiếp là 08xx");
 }
 
@@ -501,9 +501,43 @@ fn khong_thong_diep_nao_con_nhan_vs0() {
         false
     }
     for c in all_codes() {
-        for lang in [Lang::Vi, Lang::En, Lang::Ja] {
+        for lang in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko] {
             let m = c.message(lang);
             assert!(!co_nhan_vs0(m), "{} {:?} còn nhãn VS0: {m}", c.short, lang);
         }
+    }
+}
+
+/// **ST-870 (ADR-025)** — mọi mã trong sổ có câu ngắn đủ 5 ngôn ngữ, khác nhau giữa các ngôn ngữ,
+/// và `render_chi_tiet` không bao giờ rơi về tiếng Việt khi `lang != Vi`.
+#[test]
+fn st870_moi_ma_co_du_nam_ngon_ngu() {
+    for c in vis_diag::all_codes() {
+        let mut thay: Vec<&str> = Vec::new();
+        for lang in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko] {
+            let m = c.message(lang);
+            assert!(!m.is_empty(), "{} thiếu {:?}", c.short, lang);
+            if lang != Lang::Vi {
+                assert!(
+                    !thay.contains(&m),
+                    "{} {:?} trùng ngôn ngữ khác: {m}",
+                    c.short,
+                    lang
+                );
+                let r = vis_diag::render_chi_tiet(c, None, &[], lang, "cau-tieng-viet");
+                assert_eq!(
+                    r, m,
+                    "{} {:?} fallback phải là message(lang)",
+                    c.short, lang
+                );
+            }
+            thay.push(m);
+        }
+        assert_eq!(
+            vis_diag::render_chi_tiet(c, None, &[], Lang::Vi, "cau-tieng-viet"),
+            "cau-tieng-viet",
+            "{} Vi phải giữ nguyên fallback",
+            c.short
+        );
     }
 }

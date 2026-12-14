@@ -15,6 +15,7 @@
 //!
 //! `mod`: khung/môi trường/câu lệnh · `num`: bảng toán tử số học/so sánh · `expr`: biểu thức · `pat`: pattern + **xét hết** · `hop`: hợp nhất/so khớp/tự nâng kiểu + phân giải tên kiểu (ST-311d).
 
+mod canh_bao;
 mod capture_tinh;
 mod const_cycle;
 mod expr;
@@ -64,6 +65,10 @@ pub(crate) const GAN_BAT_BIEN: &vis_diag::Code = &TYPE_CODES[5];
 pub(crate) const TOAN_TU: &vis_diag::Code = &TYPE_CODES[6];
 /// Mã `VS0416` — range không `int` — R9 (VD-178).
 pub(crate) const RANGE_KHONG_INT: &vis_diag::Code = &TYPE_CODES[8];
+/// Mã `VS0417` — bỏ qua giá trị trả về của lời gọi/phương thức thuần (ST-870/ADR-025).
+pub(crate) const MUST_USE: &vis_diag::Code = &TYPE_CODES[9];
+/// Mã `VS0418` — pattern của `if let`/`while let` luôn khớp (ST-870/ADR-025).
+pub(crate) const IF_LET_IRREFUTABLE: &vis_diag::Code = &TYPE_CODES[10];
 /// **VD-266**: literal `int` không biểu diễn được — dùng lại `VS0104` của tầng từ vựng cho
 /// literal **dương** `i64::MAX + 1` (lexer cho qua độ lớn 2^63 để gộp `-` thành `i64::MIN`).
 pub(crate) const INT_LIT: &vis_diag::Code = &vis_diag::CODES[3];
@@ -285,6 +290,9 @@ pub(crate) struct Checker<'a> {
     /// **VD-259** — đang kiểm câu lệnh ở **vị trí cần giá trị** (câu cuối của khối cho giá trị,
     /// thân nhánh `match`, nhánh `if` biểu thức). `break`/`continue` ở đây ⇒ `VS0412`.
     in_value: bool,
+    /// **ST-870 (ADR-025)**: đang kiểm thân `test fn` — miễn cảnh báo `VS0417` cho biểu thức
+    /// kiểm thử ngắn để không cảnh báo oan.
+    trong_test: bool,
     /// **VD-259** — use-set của thân hàm hiện tại (cho or-pattern trong `let`).
     fn_uses: BTreeSet<u32>,
     /// **VD-262** — đang kiểm thân phương thức: phép gán đã do `kiem_impl` (lượt khai báo) kiểm
@@ -333,6 +341,7 @@ impl<'a> Checker<'a> {
             lam_params: HashMap::new(),
             loop_depth: 0,
             in_value: false,
+            trong_test: false,
             fn_uses: BTreeSet::new(),
             bo_qua_gan_pt: false,
             mret,
@@ -638,12 +647,18 @@ impl<'a> Checker<'a> {
         }
         // **VD-259**: or-pattern trong `let` cấp tệp dùng use-set của toàn bộ câu lệnh cấp tệp.
         self.fn_uses = pat::than_uses(&hir.stmts);
-        for stmt in &hir.stmts {
+        let saved_value_cap_tep = std::mem::replace(&mut self.in_value, false);
+        let n_cap_tep = hir.stmts.len();
+        for (i, stmt) in hir.stmts.iter().enumerate() {
+            // **ST-870**: câu lệnh cuối cấp tệp là giá trị chương trình (bytecode/REPL) ⇒
+            // không phải "bỏ kết quả" — miễn `VS0417` cho biểu thức đuôi cấp tệp.
+            self.in_value = i + 1 == n_cap_tep;
             let t = self.kiem_stmt(stmt);
             if let HStmt::Expr(_) = stmt {
                 self.file_expr_types.push(t);
             }
         }
+        self.in_value = saved_value_cap_tep;
     }
 
     /// Lượt 1 — chữ ký item vào môi trường (để gọi được hàm khai sau).
@@ -792,8 +807,11 @@ impl<'a> Checker<'a> {
                 // **VD-259**: `break`/`continue` không xuyên biên hàm — đặt lại ngữ cảnh.
                 let saved_loop = std::mem::replace(&mut self.loop_depth, 0);
                 let saved_value = std::mem::replace(&mut self.in_value, false);
+                let saved_test =
+                    std::mem::replace(&mut self.trong_test, f.kind == vis_hir::hir::FnKind::Test);
                 let saved_uses = std::mem::replace(&mut self.fn_uses, pat::than_uses(&f.body));
                 self.kiem_than(&f.body, &ret, f.span);
+                self.trong_test = saved_test;
                 self.fn_uses = saved_uses;
                 self.in_value = saved_value;
                 self.loop_depth = saved_loop;

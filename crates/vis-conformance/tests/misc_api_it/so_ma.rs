@@ -93,14 +93,16 @@ fn b_tru_a_dung_du_phong() {
     );
 }
 
-/// (c) Mọi mã trong `B` có `message_vi/en/ja` **không rỗng** (giữ bất biến ST-78).
+/// (c) Mọi mã trong `B` có `message_vi/en/ja/zh/ko` **không rỗng** (ST-78/ST-870).
 #[test]
-fn moi_ma_du_ba_ngon_ngu() {
+fn moi_ma_du_nam_ngon_ngu() {
     for c in vis_diag::all_codes() {
         for (ten, m) in [
             ("vi", c.message_vi),
             ("en", c.message_en),
             ("ja", c.message_ja),
+            ("zh", c.message_zh),
+            ("ko", c.message_ko),
         ] {
             assert!(!m.trim().is_empty(), "{} thiếu message_{ten}", c.short);
         }

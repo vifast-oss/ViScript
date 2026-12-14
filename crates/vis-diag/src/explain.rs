@@ -26,8 +26,12 @@ pub fn long_labels(lang: Lang) -> (&'static str, &'static str) {
 
 /// Mô tả dài cho `short` theo `lang`; `None` ⇒ mã chưa có mô tả dài.
 pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
-    // ST-838: zh/ko chưa có bản dịch dài riêng — dùng nguyên văn bản EN (nợ kỹ thuật).
+    // **ST-870 (ADR-025)**: zh/ko có bản dịch dài riêng cho toàn bộ sổ mã; fallback về EN
+    // chỉ khi mã ngoài sổ (trong thực tế không xảy ra).
     if matches!(lang, Lang::Zh | Lang::Ko) {
+        if let Some(h) = super::explain_zh_ko::long_help_zh_ko(short, lang) {
+            return Some(h);
+        }
         return long_help(short, Lang::En);
     }
     let (cause, fix) = match short {
@@ -889,6 +893,36 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
             ),
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
         },
+        "VS0417" => match lang {
+            Lang::Vi => (
+                "Giá trị trả về của lời gọi/phương thức thuần hoặc `Result`/`Option` bị đánh rơi ở câu lệnh độc lập.",
+                "Nếu cố ý bỏ, viết `let _ = biểu_thức`; nếu không, gán/dùng kết quả. Hàm IO/print không bị cảnh báo.",
+            ),
+            Lang::En => (
+                "The return value of a pure call/method or `Result`/`Option` is dropped as a standalone statement.",
+                "If intentional, write `let _ = expr`; otherwise assign/use the result. IO/print calls are not warned.",
+            ),
+            Lang::Ja => (
+                "純粋な呼び出し/メソッドまたは `Result`/`Option` の戻り値が文として破棄されています。",
+                "意図的なら `let _ = 式` と書きます。そうでなければ結果を代入/使用します（IO/print は対象外）。",
+            ),
+            _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
+        },
+        "VS0418" => match lang {
+            Lang::Vi => (
+                "Pattern của `if let`/`while let` luôn khớp mọi giá trị của kiểu biểu thức (irrefutable).",
+                "Dùng `let pattern = biểu_thức` (hoặc điều kiện `while`); pattern kiểu `Some(v)`/`Ok(v)` không bị cảnh báo.",
+            ),
+            Lang::En => (
+                "The pattern of `if let`/`while let` always matches every value of the expression type (irrefutable).",
+                "Use `let pattern = expr` (or a `while` condition); refutable patterns such as `Some(v)`/`Ok(v)` are unaffected.",
+            ),
+            Lang::Ja => (
+                "`if let`/`while let` のパターンが式の型のすべての値に一致します (irrefutable)。",
+                "`let パターン = 式`（または `while` の条件）を使ってください。`Some(v)`/`Ok(v)` などは対象外です。",
+            ),
+            _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
+        },
         _ => return None,
     };
     Some(LongHelp { cause, fix })
@@ -952,27 +986,5 @@ pub fn severity_label(sev: Severity, lang: Lang) -> &'static str {
         (Severity::Warning, Lang::Zh) => "警告",
         (Severity::Error, Lang::Ko) => "오류",
         (Severity::Warning, Lang::Ko) => "경고",
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::books::all_codes;
-
-    /// **ST-787** — mọi mã trong sổ có **đủ** `cause`/`fix` ở cả ba ngôn ngữ; thêm mã mới mà
-    /// quên mô tả dài sẽ đỏ ở đây (đếm động theo `all_codes`, không viết cứng số).
-    #[test]
-    fn long_help_phu_du_moi_ma_ba_ngon_ngu() {
-        let ma: Vec<_> = all_codes().collect();
-        assert!(!ma.is_empty());
-        for c in ma {
-            for lang in [Lang::Vi, Lang::En, Lang::Ja] {
-                let h = long_help(c.short, lang)
-                    .unwrap_or_else(|| panic!("{} thiếu long_help {lang:?}", c.short));
-                assert!(!h.cause.is_empty(), "{} {lang:?}", c.short);
-                assert!(!h.fix.is_empty(), "{} {lang:?}", c.short);
-            }
-        }
     }
 }

@@ -167,7 +167,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // **ST-73 (VD-107)**: `--sandbox-check` — probe Landlock **chỉ đọc** + mức cưỡng chế runtime;
     // in **stdout**, exit 0/3/4, **không** chạy chương trình.
     if sandbox_check {
-        if let Some(ma) = kiem_cu_phap_probe(&tep, &text, che_do) {
+        if let Some(ma) = kiem_cu_phap_probe(&tep, &text, che_do, lang) {
             return ma;
         }
         let caps = quyen::ds_cap(&text, che_do);
@@ -175,7 +175,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     }
     // **ST-72 (VD-106 (2))**: `--dry` — chỉ in quyền từ CST của `main`, exit 0, **không** chạy.
     if dry {
-        if let Some(ma) = kiem_cu_phap_probe(&tep, &text, che_do) {
+        if let Some(ma) = kiem_cu_phap_probe(&tep, &text, che_do, lang) {
             return ma;
         }
         return run_dry(&tep, &text, che_do, strict_caps, no_strict_caps);
@@ -856,13 +856,13 @@ mod st238_tests {
     fn probe_khong_nuot_loi_cu_phap() {
         let bad = "fn main(:\n    print(\"x\")\n";
         assert_eq!(
-            kiem_cu_phap_probe("bad.vis", bad, Mode::Script),
+            kiem_cu_phap_probe("bad.vis", bad, Mode::Script, Lang::Vi),
             Some(ExitCode::from(2)),
             "tệp sai cú pháp ⇒ exit 2"
         );
         let ok = "fn main():\n    print(\"x\")\n";
         assert_eq!(
-            kiem_cu_phap_probe("ok.vis", ok, Mode::Script),
+            kiem_cu_phap_probe("ok.vis", ok, Mode::Script, Lang::Vi),
             None,
             "tệp hợp lệ ⇒ tiếp tục probe"
         );

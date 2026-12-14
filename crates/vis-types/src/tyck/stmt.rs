@@ -288,7 +288,11 @@ impl<'a> Checker<'a> {
                 }
                 Type::Unit
             }
-            HStmt::Expr(e) => self.kiem_expr(e),
+            HStmt::Expr(e) => {
+                let t = self.kiem_expr(e);
+                self.kiem_canh_bao_must_use(e, &t);
+                t
+            }
             HStmt::If {
                 cond,
                 then,

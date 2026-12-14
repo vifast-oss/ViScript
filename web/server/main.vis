@@ -124,7 +124,7 @@ fn main():
             elif gioi_han_login(db, client_ip(hs), salt_env):
                 dap = http.resp(429, {"Content-Type": "application/json"}, "{{\"ok\":false,\"error\":\"rate_limited\"}}")
             else:
-                ghi_lan_login(db, client_ip(hs), salt_env)
+                let _ = ghi_lan_login(db, client_ip(hs), salt_env)
                 let form = phan_tich_form(map.get_or(req, "body", ""))
                 let given = map.get_or(form, "password", "")
                 let hop_le = crypto.ct_eq(crypto.sha256(given), crypto.sha256(password))

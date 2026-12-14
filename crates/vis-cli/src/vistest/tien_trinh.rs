@@ -86,6 +86,10 @@ pub(super) fn chay(
 /// `tệp:dòng:cột: error VSxxxx: thông điệp`.
 pub(super) fn chan_doan(stderr: &str) -> Option<(String, u32, u32, String)> {
     for l in stderr.lines() {
+        // **ST-870**: dòng `warning VSxxxx` không phải lỗi cần so trong fixture `.err`/`.trap`.
+        if l.contains(" warning VS") {
+            continue;
+        }
         if let Some(i) = l.find("VS") {
             let ma: String = l[i..].chars().take(6).collect();
             // Vị trí: hai trường số ngay trước `: error`.

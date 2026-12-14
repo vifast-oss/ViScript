@@ -166,7 +166,7 @@ fn ds_ma() -> DanhSach {
 fn api_codes_khop_code() {
     so_khop(
         "API-CODES.txt",
-        "ĐÓNG BĂNG sổ mã chẩn đoán — sinh từ crates/vis-diag/src/lib.rs::all_codes().\n# VD-585 (2026-12-10): huỷ **VS0111**/**VS0205** (0 emitter), thêm **VS0511**/**VS0512** (hàng rào VM) — giữ 57 mã.\n# VD-224 (2026-11-19, uỷ quyền A0-proxy): +**VS0211** (tên trùng module std đã import; cảnh báo);\n# VD-223 (proxy A0): +**VS0209** (proxy — **huỷ ở VD-224**, `--b` hợp lệ mọi hàm); huỷ VS0111 (VD-212).",
+        "ĐÓNG BĂNG sổ mã chẩn đoán — sinh từ crates/vis-diag/src/lib.rs::all_codes().\n# VD-585 (2026-12-10): huỷ **VS0111**/**VS0205** (0 emitter), thêm **VS0511**/**VS0512** (hàng rào VM) — giữ 57 mã.\n# VD-224 (2026-11-19, uỷ quyền A0-proxy): +**VS0211** (tên trùng module std đã import; cảnh báo);\n# VD-223 (proxy A0): +**VS0209** (proxy — **huỷ ở VD-224**, `--b` hợp lệ mọi hàm); huỷ VS0111 (VD-212).\n# ST-870 (VD-892/ADR-025): thêm **VS0417** (must_use) và **VS0418** (if let irrefutable) ⇒ 59 mã.",
         ds_ma(),
     );
 }

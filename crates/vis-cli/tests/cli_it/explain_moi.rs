@@ -3,6 +3,7 @@
 //! `--list` phủ **toàn bộ sổ** đúng thứ tự, lỗi rõ cho mã/ngôn ngữ sai, và trợ giúp nêu đúng **số mã**.
 //! **ST-290 (VD-273)**: sổ 54 → **56** mã (`VS0509` ghi chéo worker, `VS0510` ngân sách).
 //! **ST-315d (VD-291)**: +**VS0304** (chu trình `const`) ⇒ **57** mã.
+//! **ST-870 (VD-892/ADR-025)**: +**VS0417**/**VS0418** (cảnh báo must_use/irrefutable) ⇒ **59** mã.
 
 use std::process::Command;
 
@@ -39,15 +40,15 @@ fn ba_ma_runtime_du_ba_ngon_ngu() {
     }
 }
 
-/// `--list` đúng **57 dòng**, đúng thứ tự id của `all_codes()`, mỗi dòng có câu khác rỗng.
+/// `--list` đúng **59 dòng**, đúng thứ tự id của `all_codes()`, mỗi dòng có câu khác rỗng.
 #[test]
-fn list_du_57_dong_dung_thu_tu() {
+fn list_du_59_dong_dung_thu_tu() {
     let (code, out, err) = vis(&["explain", "--list"]);
     assert_eq!(code, 0, "{err}");
     let dong: Vec<&str> = out.lines().collect();
-    assert_eq!(dong.len(), 57, "phải đúng 57 mã: {}", dong.len()); // R1a: +VS0111; VD-215: +VS0207/VS0208; VD-224: +VS0211; ST-288: +VS0708; ST-290: +VS0509/VS0510; ST-315d: +VS0304
+    assert_eq!(dong.len(), 59, "phải đúng 59 mã: {}", dong.len()); // R1a: +VS0111; VD-215: +VS0207/VS0208; VD-224: +VS0211; ST-288: +VS0708; ST-290: +VS0509/VS0510; ST-315d: +VS0304
     let muon: Vec<String> = vis_diag::all_codes().map(|c| c.short.to_string()).collect();
-    assert_eq!(muon.len(), 57);
+    assert_eq!(muon.len(), 59);
     for (i, d) in dong.iter().enumerate() {
         let ma = d.split_whitespace().next().unwrap_or("");
         assert_eq!(ma, muon[i], "dòng {i} sai thứ tự");
@@ -86,27 +87,29 @@ fn tro_giup_neu_du_so_ma() {
     assert_eq!(code, 2, "thiếu tham số ⇒ 2");
     let text = format!("{out}{err}");
     assert!(text.contains("dùng:"), "{text}");
-    assert!(text.contains("57"), "phải nêu 57 mã: {text}"); // R1a: +VS0111; VD-215: +VS0207/VS0208; VD-224: +VS0211; ST-288: +VS0708; ST-290: +VS0509/VS0510; ST-315d: +VS0304
+    assert!(text.contains("59"), "phải nêu 59 mã: {text}"); // R1a: +VS0111; VD-215: +VS0207/VS0208; VD-224: +VS0211; ST-288: +VS0708; ST-290: +VS0509/VS0510; ST-315d: +VS0304
     assert!(text.contains("7 khối"), "phải nêu 7 khối: {text}");
 }
 
-/// Quét **toàn bộ** sổ: cả 57 mã có `message_vi/en/ja` **không rỗng** và **khác nhau** (không
-/// copy-paste lẫn ngôn ngữ).
+/// Quét **toàn bộ** sổ: cả 59 mã có `message_vi/en/ja/zh/ko` **không rỗng** và **khác nhau**
+/// (không copy-paste lẫn ngôn ngữ).
 #[test]
-fn toan_bo_so_du_ba_ngon_ngu() {
+fn toan_bo_so_du_nam_ngon_ngu() {
     let mut n = 0usize;
     for c in vis_diag::all_codes() {
+        let mut ds = Vec::new();
         for (ten, m) in [
             ("vi", c.message_vi),
             ("en", c.message_en),
             ("ja", c.message_ja),
+            ("zh", c.message_zh),
+            ("ko", c.message_ko),
         ] {
             assert!(!m.trim().is_empty(), "{} thiếu message_{ten}", c.short);
+            assert!(!ds.contains(&m), "{} trùng câu message_{ten}", c.short);
+            ds.push(m);
         }
-        assert_ne!(c.message_vi, c.message_en, "{} vi == en", c.short);
-        assert_ne!(c.message_vi, c.message_ja, "{} vi == ja", c.short);
-        assert_ne!(c.message_en, c.message_ja, "{} en == ja", c.short);
         n += 1;
     }
-    assert_eq!(n, 57, "sổ phải đúng 57 mã"); // R1a: +VS0111; VD-215: +VS0207/VS0208; VD-224: +VS0211; ST-288: +VS0708; ST-290: +VS0509/VS0510; ST-315d: +VS0304
+    assert_eq!(n, 59, "sổ phải đúng 59 mã");
 }

@@ -61,7 +61,7 @@ pub const CODES: [Code; 10] = [
         message_vi: "char literal không đúng 1 scalar",
         message_en: "char literal must be exactly one scalar",
         message_ja: "char リテラルはちょうど 1 スカラーである必要があります",
-        message_zh: "char` 字面量必须恰好是一个标量",
+        message_zh: "`char` 字面量必须恰好是一个标量",
         message_ko: "char 리터럴은 정확히 하나의 스칼라여야 합니다",
         severity: Severity::Error,
     },
@@ -111,12 +111,12 @@ pub const CODES: [Code; 10] = [
         message_vi: "`^` sai ngữ cảnh (lexer chế độ lệnh biết đầu stage)",
         message_en: "`^` out of context (command-mode lexer knows stage start)",
         message_ja: "`^` の文脈が不正です（コマンドモードの字句解析器が stage 先頭を判定）",
-        message_zh: "^` 不在上下文中（命令模式词法分析器知道 stage 的起始位置）",
+        message_zh: "`^` 不在上下文中（命令模式词法分析器知道 stage 的起始位置）",
         message_ko: "맥락에 맞지 않는 `^` (명령 모드 렉서가 스테이지 시작을 알고 있습니다)",
         severity: Severity::Error,
     },
     // **VD-585**: huỷ `VS0111` (đã ngừng phát từ VD-212, 0 emitter) — tổng sổ giữ 57
-    // nhờ VS0511/VS0512 ở `RUNTIME_CODES`.
+    // nhờ VS0511/VS0512 ở `RUNTIME_CODES`. **ST-870**: +VS0417/+VS0418 ⇒ 59 mã.
 ];
 
 /// Sổ **mã cú pháp** `02xx` (VD-35) — tách khỏi [`CODES`] để test "CODES khớp SPEC-lex §7" vẫn
@@ -190,8 +190,8 @@ pub const SYNTAX_CODES: [Code; 8] = [
         message_vi: "trộn loại khoá trong `{…}` — bản ghi và map không trộn được",
         message_en: "mixed key kinds in `{…}` — records and maps cannot be mixed",
         message_ja: "`{…}` のキーの種類が混在しています — レコードとマップは混ぜられません",
-        message_zh: "{…}` 中键类型混杂 — record 与 map 不能混用",
-        message_ko: "{…}`에 섞인 키 종류 — 레코드와 맵은 혼합할 수 없습니다",
+        message_zh: "`{…}` 中键类型混杂 — record 与 map 不能混用",
+        message_ko: "`{…}`에 섞인 키 종류 — 레코드와 맵은 혼합할 수 없습니다",
         severity: Severity::Error,
     },
     // **VD-215 (2026-11-18)**: `{[k]: …}` — danh sách làm khoá; gần quen JavaScript.
@@ -214,8 +214,8 @@ pub const SYNTAX_CODES: [Code; 8] = [
         message_vi: "tên `X` là module std đã import — `X.xxx(...)` được hiểu là thành viên của giá trị",
         message_en: "`X` is a std module you imported — `X.xxx(...)` is read as a member of the value",
         message_ja: "`X` は import 済みの std モジュールです — `X.xxx(...)` は値のメンバー呼び出しとして解釈されます",
-        message_zh: "X` 是您已导入的 std 模块 — `X.xxx(...)` 被解释为值的成员",
-        message_ko: "X`는 가져온 std 모듈입니다 — `X.xxx(...)`는 값의 멤버로 해석됩니다",
+        message_zh: "`X` 是您已导入的 std 模块 — `X.xxx(...)` 被解释为值的成员",
+        message_ko: "`X`는 가져온 std 모듈입니다 — `X.xxx(...)`는 값의 멤버로 해석됩니다",
         severity: Severity::Warning,
     },
 ];
@@ -273,7 +273,7 @@ pub const NAME_CODES: [Code; 4] = [
 /// Sổ **mã kiểu** `04xx` (VD-42, ST-12) — sổ thứ tư. `VS0412` giữ đúng nghĩa "kiểu không khớp"
 /// của thiết kế §9; `VS0401` sai số/thứ tự đối số; `VS0402` `match` không xét hết; `VS0403`
 /// trường/kiểu không tồn tại.
-pub const TYPE_CODES: [Code; 9] = [
+pub const TYPE_CODES: [Code; 11] = [
     Code {
         id: 401,
         short: "VS0401",
@@ -290,8 +290,8 @@ pub const TYPE_CODES: [Code; 9] = [
         message_vi: "`match` không xét hết trường hợp",
         message_en: "`match` is not exhaustive",
         message_ja: "`match` が網羅的ではありません",
-        message_zh: "match` 不穷尽",
-        message_ko: "match`가 완전하지 않습니다",
+        message_zh: "`match` 不穷尽",
+        message_ko: "`match`가 완전하지 않습니다",
         severity: Severity::Error,
     },
     Code {
@@ -335,7 +335,7 @@ pub const TYPE_CODES: [Code; 9] = [
         message_vi: "gán vào ràng buộc bất biến (`let`) — dùng `var` nếu cần đổi",
         message_en: "assignment to an immutable binding (`let`) — use `var` to mutate",
         message_ja: "不変束縛 (`let`) への代入です — 変更するには `var` を使ってください",
-        message_zh: "向不可变绑定（`let`）赋值 — 若需修改请使用 `var",
+        message_zh: "向不可变绑定（`let`）赋值 — 若需修改请使用 `var`",
         message_ko: "불변 바인딩(`let`)에 대입했습니다 — 변경하려면 `var`를 사용하세요",
         severity: Severity::Error,
     },
@@ -355,9 +355,9 @@ pub const TYPE_CODES: [Code; 9] = [
         message_vi: "`async` sai chỗ — chỉ dùng cho hàm cấp tệp (`async fn`)",
         message_en: "`async` in the wrong place — only for top-level functions (`async fn`)",
         message_ja: "`async` の位置が不正です — トップレベル関数 (`async fn`) のみ",
-        message_zh: "async` 位置错误 — 仅限顶层函数（`async fn`）",
+        message_zh: "`async` 位置错误 — 仅限顶层函数（`async fn`）",
         message_ko:
-            "async`의 위치가 잘못되었습니다 — 최상위 함수(`async fn`)에서만 사용할 수 있습니다",
+            "`async`의 위치가 잘못되었습니다 — 최상위 함수(`async fn`)에서만 사용할 수 있습니다",
         severity: Severity::Error,
     },
     Code {
@@ -366,9 +366,30 @@ pub const TYPE_CODES: [Code; 9] = [
         message_vi: "range chỉ nhận `int`",
         message_en: "range only accepts `int`",
         message_ja: "range は `int` のみ受け付けます",
-        message_zh: "range 仅接受 `int",
+        message_zh: "range 仅接受 `int`",
         message_ko: "range는 `int`만 허용합니다",
         severity: Severity::Error,
+    },
+    // **ST-870 (ADR-025/VD-892)**: cảnh báo `must_use` và `if let` bất khả bác.
+    Code {
+        id: 417,
+        short: "VS0417",
+        message_vi: "bỏ qua giá trị trả về của lời gọi/phương thức thuần (must_use)",
+        message_en: "ignored return value of a pure call/method (must_use)",
+        message_ja: "純粋な呼び出し/メソッドの戻り値を無視しています (must_use)",
+        message_zh: "忽略了纯调用/方法的返回值（must_use）",
+        message_ko: "순수 호출/메서드의 반환값을 무시했습니다 (must_use)",
+        severity: Severity::Warning,
+    },
+    Code {
+        id: 418,
+        short: "VS0418",
+        message_vi: "biểu thức mẫu của `if let` luôn khớp (irrefutable)",
+        message_en: "`if let` pattern is always irrefutable",
+        message_ja: "`if let` のパターンは常に一致します (irrefutable)",
+        message_zh: "`if let` 的模式总是匹配（irrefutable）",
+        message_ko: "`if let` 패턴이 항상 일치합니다 (irrefutable)",
+        severity: Severity::Warning,
     },
 ];
 
@@ -435,7 +456,7 @@ pub const COMMAND_CODES: [Code; 6] = [
         message_vi: "chạy nền `&` chưa hỗ trợ",
         message_en: "background `&` not supported",
         message_ja: "バックグラウンド `&` は未対応です",
-        message_zh: "不支持后台 `&",
+        message_zh: "不支持后台 `&`",
         message_ko: "백그라운드 `&`는 지원되지 않습니다",
         severity: Severity::Error,
     },
@@ -626,7 +647,7 @@ pub const MODULE_CODES: [Code; 8] = [
         message_vi: "`use` trùng hoặc mơ hồ (hai đường dẫn cùng một module)",
         message_en: "duplicate or ambiguous `use` (two paths to the same module)",
         message_ja: "重複または曖昧な `use` (同じモジュールへの2つの経路)",
-        message_zh: "use` 重复或含糊（同一模块有两条路径）",
+        message_zh: "`use` 重复或含糊（同一模块有两条路径）",
         message_ko: "중복되거나 모호한 `use`입니다 (같은 모듈로의 두 경로)",
         severity: Severity::Error,
     },
@@ -647,8 +668,8 @@ pub const MODULE_CODES: [Code; 8] = [
         message_vi: "`std` chưa hỗ trợ",
         message_en: "`std` not supported",
         message_ja: "`std` は未対応です",
-        message_zh: "不支持 `std",
-        message_ko: "std`는 지원되지 않습니다",
+        message_zh: "不支持 `std`",
+        message_ko: "`std`는 지원되지 않습니다",
         severity: Severity::Error,
     },
     Code {
@@ -657,8 +678,8 @@ pub const MODULE_CODES: [Code; 8] = [
         message_vi: "`pkg` chưa hỗ trợ",
         message_en: "`pkg` not supported",
         message_ja: "`pkg` は未対応です",
-        message_zh: "不支持 `pkg",
-        message_ko: "pkg`는 지원되지 않습니다",
+        message_zh: "不支持 `pkg`",
+        message_ko: "`pkg`는 지원되지 않습니다",
         severity: Severity::Error,
     },
     Code {

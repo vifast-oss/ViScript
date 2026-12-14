@@ -12,6 +12,9 @@
 mod books;
 mod codes;
 mod explain;
+#[cfg(test)]
+mod explain_tests;
+mod explain_zh_ko;
 mod msg;
 mod render;
 mod tra_cuu;
@@ -93,7 +96,7 @@ mod tests {
         for c in RUNTIME_CODES.iter() {
             assert_eq!(lookup(c.id).map(|x| x.short), Some(c.short));
             assert_eq!(lookup_str(c.short).map(|x| x.id), Some(c.id));
-            for lang in [Lang::Vi, Lang::En, Lang::Ja] {
+            for lang in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko] {
                 assert!(!c.message(lang).is_empty(), "{} thiếu {:?}", c.short, lang);
             }
         }
@@ -108,7 +111,7 @@ mod tests {
         let ids: Vec<u16> = TYPE_CODES.iter().map(|c| c.id).collect();
         assert_eq!(
             ids,
-            vec![401, 402, 403, 405, 412, 413, 414, 415, 416],
+            vec![401, 402, 403, 405, 412, 413, 414, 415, 416, 417, 418],
             "sổ kiểu đúng thứ tự tăng dần (ST-50: VS0405 trước VS0412; R9: +VS0413..0416)"
         );
         // **SỬA KÈM LÝ DO (ST-50, Agent 0: VS0605 sai sổ — trường là lỗi kiểu)**: VS0605 đổi tên
@@ -127,7 +130,7 @@ mod tests {
         for c in TYPE_CODES.iter() {
             assert_eq!(lookup(c.id).map(|x| x.short), Some(c.short));
             assert_eq!(lookup_str(c.short).map(|x| x.id), Some(c.id));
-            for lang in [Lang::Vi, Lang::En, Lang::Ja] {
+            for lang in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko] {
                 assert!(!c.message(lang).is_empty(), "{} thiếu {:?}", c.short, lang);
             }
         }
@@ -167,7 +170,7 @@ mod tests {
         // **ST-290 (VD-273)**: +**VS0509**/**VS0510** ⇒ **56** mã.
         // **ST-315d (VD-291)**: +**VS0304** (chu trình `const`) ⇒ **57** mã.
         // **VD-585**: huỷ VS0111/VS0205, thêm VS0511/VS0512 ⇒ giữ **57** mã.
-        assert_eq!(all_codes().count(), 57);
+        assert_eq!(all_codes().count(), 59);
         assert_eq!(BOOKS.len(), 7);
         for id in [601u16, 602, 603, 604] {
             assert!(
@@ -189,7 +192,7 @@ mod tests {
         // Khối đã dành trước vẫn chặn `next_block` rơi vào 01xx..07xx.
         assert_eq!(BLOCKS_RESERVED, [1, 2, 3, 4, 5, 6, 7]);
         for c in NAME_CODES.iter() {
-            for lang in [Lang::Vi, Lang::En, Lang::Ja] {
+            for lang in [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko] {
                 assert!(!c.message(lang).is_empty(), "{} thiếu {:?}", c.short, lang);
             }
         }

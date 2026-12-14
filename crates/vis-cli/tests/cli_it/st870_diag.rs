@@ -1,0 +1,292 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-870 (VD-892/ADR-025)** — cảnh báo `VS0417`/`VS0418`, đa ngữ 5 ngôn ngữ (`MsgId` +
+//! `long_help` `zh`/`ko`) và bất biến `--lang vi` byte-identical.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn vis(args: &[&str]) -> (i32, String, String) {
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .args(args)
+        .output()
+        .expect("chạy `vis`");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+fn tmp_dir(tag: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("vis-st870-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tạo thư mục tạm");
+    d
+}
+
+fn check_nguon(d: &Path, tag: &str, src: &str, extra: &[&str]) -> (i32, String, String) {
+    let p = d.join(format!("{tag}.vis"));
+    std::fs::write(&p, src).expect("ghi nguồn");
+    let mut a = vec!["check"];
+    a.extend_from_slice(extra);
+    a.push(p.to_str().expect("utf8"));
+    let out = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .args(a)
+        .output()
+        .expect("chạy check");
+    (
+        out.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out.stdout).to_string(),
+        String::from_utf8_lossy(&out.stderr).to_string(),
+    )
+}
+
+#[test]
+fn st870_vs0417_must_use_va_mien_tru() {
+    let d = tmp_dir("must-use");
+    let nguon = r#"use std.fs
+use std.str
+
+fn f_result() -> Result[int, str]:
+    Ok(1)
+
+fn main():
+    var xs = [1, 2, 3]
+    xs.map(x => x + 1)
+    str.trim("  a  ")
+    f_result()
+    let _ = xs.map(x => x + 1)
+    let y = xs.map(x => x + 1)
+    print(y.len())
+    xs.push(4)
+    fs.write("/tmp/khong-ghi-that-st870.txt", "hi")
+    let z = fn(a: int) -> list[int]:
+        [a].map(v => v + 1)
+    print(z(1).len())
+"#;
+    let (code, out, err) = check_nguon(&d, "w", nguon, &[]);
+    assert_eq!(code, 0, "warning không làm đỏ: {out}{err}");
+    assert!(out.contains("ok 1"), "{out}");
+    assert!(err.contains("warning VS0417"), "phải có VS0417: {err}");
+    let n = err.matches("warning VS0417").count();
+    assert_eq!(
+        n, 3,
+        "đúng 3 câu bỏ kết quả thuần (map, trim, f_result): {err}"
+    );
+    // Các ngôn ngữ khác đều bản địa, không rơi câu Việt.
+    for (lang, sub) in [
+        ("en", "ignored return value"),
+        ("ja", "戻り値を無視"),
+        ("zh", "忽略了纯调用"),
+        ("ko", "반환값을 무시"),
+    ] {
+        let (c, _, e) = check_nguon(&d, "w", nguon, &["--lang", lang]);
+        assert_eq!(c, 0, "{lang}: {e}");
+        assert!(e.contains(sub), "{lang} thiếu `{sub}`: {e}");
+        assert!(!e.contains("bỏ qua giá trị"), "{lang} còn tiếng Việt: {e}");
+    }
+    // `--json`: severity warning, ok=true, exit 0.
+    let (c, o, e) = check_nguon(&d, "w", nguon, &["--json", "--lang", "en"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(o.contains("\"ok\":true"), "{o}");
+    assert!(o.contains("\"severity\":\"warning\""), "{o}");
+    assert!(o.contains("ignored return value"), "{o}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st870_vs0417_test_fn_mien() {
+    let d = tmp_dir("must-use-test");
+    let src = "test fn t():\n    [1, 2].map(x => x + 1)\n    print(\"ok\")\n";
+    let (code, out, err) = check_nguon(&d, "t", src, &[]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(!err.contains("VS0417"), "test fn không cảnh báo: {err}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st870_vs0418_if_let_irrefutable() {
+    let d = tmp_dir("if-let");
+    let nguon = r#"type Diem:
+    x: int
+    y: int
+
+fn main():
+    if let v = 5:
+        print(v)
+    let d: Diem = {x: 1, y: 2}
+    if let {x, y} = d:
+        print(x + y)
+    let co: int? = Some(7)
+    if let Some(n) = co:
+        print(n)
+    let xs = [1, 2]
+    if let [] = xs:
+        print(0)
+    let (a, b) = (1, 2)
+    if let (x, y) = (a, b):
+        print(x + y)
+    while let w = false:
+        break
+"#;
+    let (code, out, err) = check_nguon(&d, "w", nguon, &[]);
+    assert_eq!(code, 0, "warning không làm đỏ: {out}{err}");
+    assert!(out.contains("ok 1"), "{out}");
+    assert!(err.contains("warning VS0418"), "phải có VS0418: {err}");
+    let n = err.matches("warning VS0418").count();
+    assert_eq!(
+        n, 4,
+        "đúng 4 irrefutable (bind, record, tuple, while): {err}"
+    );
+    // en/zh/ko bản địa
+    for (lang, sub) in [
+        ("en", "always irrefutable"),
+        ("ja", "常に一致"),
+        ("zh", "总是匹配"),
+        ("ko", "항상 일치"),
+    ] {
+        let (c, _, e) = check_nguon(&d, "w", nguon, &["--lang", lang]);
+        assert_eq!(c, 0, "{lang}: {e}");
+        assert!(e.contains(sub), "{lang} thiếu `{sub}`: {e}");
+        assert!(!e.contains("luôn khớp"), "{lang} còn tiếng Việt: {e}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st870_vs0418_khong_bao_oan_loi_kieu() {
+    let d = tmp_dir("if-let-loi");
+    // Pattern sai kiểu / subject lỗi / pattern bác được: chỉ lỗi gốc, không VS0418.
+    for (tag, src) in [
+        (
+            "a",
+            "fn main():\n    if let Some(v) = 5:\n        print(v)\n",
+        ),
+        (
+            "b",
+            "fn main():\n    if let (a, b) = khong_co():\n        print(a)\n",
+        ),
+        (
+            "c",
+            "fn main():\n    let co: int? = None\n    if let v = co:\n        print(v)\n",
+        ),
+    ] {
+        let (code, out, err) = check_nguon(&d, tag, src, &[]);
+        assert_eq!(code, 1, "{tag}: {out}{err}");
+        let all = format!("{out}{err}");
+        assert!(!all.contains("VS0418"), "{tag} không báo VS0418: {all}");
+        if tag == "c" {
+            assert!(all.contains("VS0412"), "{all}");
+        }
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st870_ngon_ngu_chan_doan_va_trap() {
+    let d = tmp_dir("ngon-ngu");
+    // Lỗi cú pháp: check --lang 5 ngôn ngữ dùng câu mã bản địa, không rơi Việt.
+    let p = d.join("syntax.vis");
+    std::fs::write(&p, "fn main():\n    print(1 +\n").expect("ghi");
+    for (lang, sub) in [
+        ("en", "syntax error"),
+        ("ja", "構文エラー"),
+        ("zh", "语法错误"),
+        ("ko", "구문 오류"),
+    ] {
+        let (c, out, err) = vis(&["check", "--lang", lang, p.to_str().unwrap()]);
+        assert_eq!(c, 1, "{lang}: {out}{err}");
+        assert!(out.contains(sub), "{lang}: {out}");
+        assert!(!out.contains("lỗi cú pháp"), "{lang} còn Việt: {out}");
+    }
+    // `run --dry --lang` cũng bản địa hóa lỗi cú pháp.
+    let (c, _, err) = vis(&["run", "--dry", "--lang", "en", p.to_str().unwrap()]);
+    assert_eq!(c, 2, "{err}");
+    assert!(err.contains("syntax error"), "{err}");
+    assert!(!err.contains("không"), "còn tiếng Việt: {err}");
+    // Lỗi kiểu 5 ngôn ngữ (VS0412 có MsgId).
+    let q = d.join("type.vis");
+    std::fs::write(&q, "fn main():\n    let x: int = \"a\"\n").expect("ghi");
+    for (lang, sub) in [
+        ("en", "type mismatch"),
+        ("ja", "型の不一致"),
+        ("zh", "类型不匹配"),
+        ("ko", "타입 불일치"),
+    ] {
+        let (c, out, err) = vis(&["check", "--lang", lang, q.to_str().unwrap()]);
+        assert_eq!(c, 1, "{lang}: {out}{err}");
+        let all = format!("{out}{err}");
+        assert!(all.contains(sub), "{lang}: {all}");
+        assert!(!all.contains("kiểu không khớp"), "{lang} còn Việt: {all}");
+    }
+    // Trap runtime VS0503 đủ 5 ngôn ngữ và `--lang vi` byte-identical với mặc định.
+    let r = d.join("trap.vis");
+    std::fs::write(&r, "fn main():\n    let xs = [1]\n    print(xs[3])\n").expect("ghi");
+    let vi_mac_dinh = vis(&["run", "--no-cache", r.to_str().unwrap()]);
+    let vi_co = vis(&["run", "--no-cache", "--lang", "vi", r.to_str().unwrap()]);
+    assert_eq!(vi_mac_dinh, vi_co, "Lang::Vi phải byte-identical");
+    for (lang, sub) in [
+        ("en", "out of range"),
+        ("ja", "範囲外"),
+        ("zh", "超出范围"),
+        ("ko", "범위를 벗어났습니다"),
+    ] {
+        let (c, _, err) = vis(&["run", "--no-cache", "--lang", lang, r.to_str().unwrap()]);
+        assert_eq!(c, 101, "{lang}: {err}");
+        assert!(err.contains(sub), "{lang} thiếu `{sub}`: {err}");
+        assert!(!err.contains("ngoài phạm vi"), "{lang} còn Việt: {err}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st870_long_help_zh_ko_va_explain() {
+    for ma in ["VS0101", "VS0201", "VS0417", "VS0418", "VS0503", "VS0701"] {
+        let (c, en, e) = vis(&["explain", "--long", "--lang", "en", ma]);
+        assert_eq!(c, 0, "{ma}: {e}");
+        for (lang, label) in [("zh", "原因:"), ("ko", "원인:")] {
+            let (c, out, e) = vis(&["explain", "--long", "--lang", lang, ma]);
+            assert_eq!(c, 0, "{ma}/{lang}: {e}");
+            assert!(
+                out.contains(label),
+                "{ma}/{lang} thiếu nhãn `{label}`: {out}"
+            );
+            assert!(
+                out.contains("Cách sửa:") || out.contains("修复:") || out.contains("수정:"),
+                "{out}"
+            );
+            assert_ne!(out, en, "{ma}/{lang} không được trùng bản EN");
+            assert!(!out.contains("Cause:"), "{ma}/{lang} lẫn nhãn EN: {out}");
+        }
+        let (c, js, e) = vis(&["explain", "--long", "--json", "--lang", "ko", ma]);
+        assert_eq!(c, 0, "{ma}/ko json: {e}");
+        assert!(js.contains("\"cause\"") && js.contains("\"fix\""), "{js}");
+    }
+    let (c, out, e) = vis(&["explain", "VS0417", "--lang", "zh"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(
+        out.contains("must_use") && !out.contains("bỏ qua giá trị"),
+        "{out}"
+    );
+    let (c, out, e) = vis(&["explain", "VS0418", "--lang", "ko"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(
+        out.contains("irrefutable") && !out.contains("luôn khớp"),
+        "{out}"
+    );
+    // `check --json --with-help --lang zh`: cause/fix bản địa cho warning mới.
+    let d = tmp_dir("with-help");
+    let (c, out, e) = check_nguon(
+        &d,
+        "h",
+        "fn main():\n    if let v = 5:\n        print(v)\n",
+        &["--json", "--with-help", "--lang", "zh"],
+    );
+    assert_eq!(c, 0, "{out}{e}");
+    assert!(out.contains("\"code\":\"VS0418\""), "{out}");
+    assert!(
+        out.contains("\"cause\":\"") && !out.contains("irrefutable pattern"),
+        "{out}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
