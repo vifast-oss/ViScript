@@ -145,7 +145,10 @@ select, input[type="search"] { font: inherit; }
 .editor-shell:focus-within { border-color: #9a6a44; }
 .repl-input-wrap:focus-within { border-color: #9a6a44; }
 .editor-toolbar-label { font-family: var(--font-mono); font-size: 0.8rem; color: #a68b76; }
-.editor-body { display: flex; flex: 1; min-height: 0; }
+.editor-body { display: flex; flex: none; height: 22rem; min-height: 0; }
+.pg-embed .editor-body { height: 13rem; }
+.hero-vi-demo .editor-body { height: 10rem; }
+.mg-editor .editor-body { height: 28rem; }
 /* Nút Chạy ngay trong khung code (trên thanh công cụ của khung - không che chữ) */
 .btn-play-overlay {
   width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; flex: none;
@@ -173,9 +176,9 @@ select, input[type="search"] { font: inherit; }
   padding: 0.8rem 0.45rem; text-align: right; user-select: none;
   font-family: var(--font-mono); font-size: 0.92rem; line-height: 1.55;
   color: #a68b76; background: #1d130d; overflow: hidden; white-space: pre;
-  letter-spacing: normal;
+  letter-spacing: normal; height: 100%; min-height: 0;
 }
-.editor-stack { position: relative; flex: 1; min-width: 0; }
+.editor-stack { position: relative; flex: 1; min-width: 0; height: 100%; min-height: 0; }
 .editor-stack pre.highlight, .editor-stack textarea {
   margin: 0; padding: 0.8rem 0.9rem; font-family: var(--font-mono);
   font-size: 0.92rem; line-height: 1.55; white-space: pre; overflow: auto;
@@ -184,11 +187,24 @@ select, input[type="search"] { font: inherit; }
      làm caret lệch vài px. Khoá letter-spacing cho cả hai lớp về normal. */
   letter-spacing: normal;
 }
-.editor-stack pre.highlight { position: absolute; inset: 0; color: var(--editor-ink); pointer-events: none; overflow: hidden; }
+.editor-stack pre.highlight {
+  position: absolute; inset: 0; color: var(--editor-ink); pointer-events: none;
+  overflow: auto; scrollbar-gutter: stable;
+  /* Lớp tô sáng chỉ hiện chữ; thanh cuộn thật là của textarea. Nhưng pre vẫn
+     phải là scroll container cùng cỡ để vùng nội dung đã trừ thanh cuộn ngang/
+     dọc khớp tuyệt đối với textarea - nếu ẩn hẳn overflow, khi có thanh cuộn
+     ngang caret lệch so với chữ vài px. Thanh cuộn của pre được tô trong suốt. */
+  scrollbar-color: transparent transparent;
+}
+.editor-stack pre.highlight::-webkit-scrollbar,
+.editor-stack pre.highlight::-webkit-scrollbar-track,
+.editor-stack pre.highlight::-webkit-scrollbar-thumb,
+.editor-stack pre.highlight::-webkit-scrollbar-corner { background: transparent; }
 .editor-stack textarea {
-  position: relative; width: 100%; height: 100%; min-height: 14rem;
+  position: relative; width: 100%; height: 100%; min-height: 0;
   background: transparent; color: transparent; caret-color: #ffb84d;
-  border: 0; outline: none; resize: vertical;
+  border: 0; outline: none; resize: none; overflow: auto;
+  scrollbar-gutter: stable;
 }
 .editor-stack textarea:focus-visible { outline: none; }
 .tok-kw { color: var(--hi-keyword); }
@@ -270,7 +286,7 @@ pre.out.has-error { outline: 2px solid #7f1d1d; }
   border-radius: 8px; overflow: auto; white-space: pre; tab-size: 4;
   font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.55;
 }
-.pg-embed .editor-stack textarea { min-height: 7rem; font-size: 0.88rem; }
+.pg-embed .editor-stack textarea { min-height: 0; font-size: 0.88rem; }
 .pg-embed .editor-shell .gutter { font-size: 0.88rem; }
 .pg-embed .editor-stack pre.highlight { font-size: 0.88rem; }
 .pg-embed pre.out { min-height: 2.2rem; font-size: 0.86rem; }
@@ -472,7 +488,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
   .mainnav a { font-size: 0.92rem; }
 }
 @media (max-width: 880px) {
-  .editor-stack textarea { min-height: 10rem; }
+  .editor-stack textarea { min-height: 0; }
 }
 @media (max-width: 640px) {
   .mainnav { position: static; gap: 0.7rem 1rem; }
@@ -532,7 +548,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 }
 .mg-progress-bar { height: 100%; width: 0; background: var(--accent); transition: width 0.2s linear; }
 .mg-side h2 { margin-top: 0; }
-.mg-editor .editor-stack textarea { min-height: 24rem; }
+.mg-editor .editor-stack textarea { min-height: 0; }
 .mg-hint { color: var(--muted); font-size: 0.9rem; }
 .mg-details { margin-top: 1rem; }
 .mg-details summary { cursor: pointer; font-weight: 700; }
@@ -735,7 +751,6 @@ main:focus { outline: none; }
     height: 100%; min-height: 0; resize: none; overflow: auto;
     overscroll-behavior: contain;
   }
-  .editor-stack pre.highlight { overflow: hidden; }
   .editor-shell .gutter { height: 100%; min-height: 0; }
 }
 
@@ -790,21 +805,29 @@ main:focus { outline: none; }
 }
 .dl-tabs [role="tab"][aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .dl-card [role="tabpanel"] { margin: 0; }
-.dl-cmd-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: nowrap; margin: 0.35rem 0; }
+.dl-cmd-row {
+  display: flex; align-items: center; gap: 0.5rem; flex-wrap: nowrap;
+  margin: 0.35rem 0; padding: 0.3rem 0.35rem 0.3rem 0.6rem;
+  background: var(--editor-bg); color: var(--editor-ink);
+  border-radius: 8px; min-height: 2.75rem;
+}
 .dl-cmd-row code {
-  font-family: var(--font-mono); font-size: 0.82rem; background: var(--editor-bg); color: var(--editor-ink);
-  border-radius: 8px; padding: 0.45rem 0.6rem; overflow-x: auto; white-space: nowrap; max-width: 100%;
-  flex: 1 1 auto; min-width: 0;
+  font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.4;
+  background: transparent; color: var(--editor-ink);
+  border-radius: 0; padding: 0; overflow-x: auto; white-space: nowrap; max-width: 100%;
+  flex: 1 1 auto; min-width: 0; scrollbar-width: thin;
 }
+.dl-cmd-row code::-webkit-scrollbar { height: 6px; }
+.dl-cmd-row code::-webkit-scrollbar-thumb { background: rgba(245, 235, 221, 0.28); border-radius: 999px; }
 .btn-copy-cmd {
-  width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 8px; border: 1px solid var(--line);
-  background: var(--surface-2); color: var(--ink-soft); cursor: pointer; flex: none;
-  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; min-height: 2.25rem; padding: 0; border-radius: 6px;
+  border: 1px solid rgba(245, 235, 221, 0.28); background: transparent; color: var(--editor-ink);
+  cursor: pointer; flex: none; display: inline-flex; align-items: center; justify-content: center;
 }
-.btn-copy-cmd:hover { border-color: var(--accent); color: var(--accent); }
-.btn-copy-cmd svg { width: 18px; height: 18px; }
+.btn-copy-cmd:hover { border-color: var(--editor-ink); color: #fff; background: rgba(255, 255, 255, 0.08); }
+.btn-copy-cmd svg { width: 16px; height: 16px; }
 .btn-copy-cmd .icon-check { display: none; }
-.btn-copy-cmd.copied { border-color: var(--ok); color: var(--ok); }
+.btn-copy-cmd.copied { border-color: var(--ok); color: #86efac; }
 .btn-copy-cmd.copied .icon-copy { display: none; }
 .btn-copy-cmd.copied .icon-check { display: block; }
 .dl-note { color: var(--muted); font-size: 0.82rem; margin: 0.45rem 0 0.2rem; }
@@ -907,11 +930,8 @@ thead, tbody { min-width: 100%; }
 html[lang="vi"] body { line-height: 1.62; }
 html[lang="ja"] body { line-height: 1.72; letter-spacing: 0.01em; }
 html[lang="ja"] .hero-vi h1 { line-height: 1.35; }
-/* Dòng lệnh cài đặt dài không phá vỡ khung trên màn hẹp */
-.dl-cmd-row code { overflow-wrap: anywhere; white-space: normal; }
-@media (min-width: 641px) {
-  .dl-cmd-row code { white-space: nowrap; }
-}
+/* Dòng lệnh cài đặt luôn một dòng; cuộn ngang trong khung nếu màn hẹp. */
+.dl-cmd-row code { white-space: nowrap; overflow-x: auto; }
 @media (max-width: 480px) {
   .mainnav.nav-enhanced { gap: 0.3rem; padding-inline: 0.7rem; }
   .mainnav.nav-enhanced .brand { font-size: 1rem; margin-right: auto; }
@@ -941,7 +961,7 @@ html[lang="vi"] .hero-vi h1 { line-height: 1.38; }
   .features-vi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 961px) {
-  .hero-vi-demo .pg-embed .editor-stack textarea { min-height: 10rem; }
+  .hero-vi-demo .pg-embed .editor-stack textarea { min-height: 0; }
 }
 @media (max-width: 960px) {
   .btn-copy-code { width: 44px; height: 44px; }
