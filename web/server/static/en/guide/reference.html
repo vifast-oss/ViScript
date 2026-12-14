@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Quick reference &amp; standard library - ViScript 0.5.1</title>
-<meta name="description" content="Quick ViScript syntax reference and the standard library: 419 functions across 27 modules.">
+<title>Quick reference &amp; standard library - ViScript 0.6.0</title>
+<meta name="description" content="Quick ViScript syntax reference and the standard library: 420 functions across 27 modules.">
 <link rel="canonical" href="https://viscript.vifast.org/en/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -21,14 +21,14 @@
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/en/guide/reference">
 <meta property="og:title" content="ViScript reference">
-<meta property="og:description" content="Quick ViScript syntax reference and the standard library: 419 functions across 27 modules.">
+<meta property="og:description" content="Quick ViScript syntax reference and the standard library: 420 functions across 27 modules.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - run code in your browser">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScript reference">
-<meta name="twitter:description" content="Quick ViScript syntax reference and the standard library: 419 functions across 27 modules.">
+<meta name="twitter:description" content="Quick ViScript syntax reference and the standard library: 420 functions across 27 modules.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -57,8 +57,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>Quick reference &amp; standard library</h1>
-<p class="lede">For while you write code: concise syntax, error codes, and all <strong>419 functions across 27 modules</strong> of ViScript 0.5.1 (frozen). Type in the filter to search fast.</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">Search functions or modules</label><input id="apiFilter" type="search" placeholder="e.g. json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">419 functions / 27 modules</span></div>
+<p class="lede">For while you write code: concise syntax, error codes, and all <strong>420 functions across 27 modules</strong> of ViScript 0.6.0 (released 2026-12-14). Type in the filter to search fast.</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">Search functions or modules</label><input id="apiFilter" type="search" placeholder="e.g. json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">420 functions / 27 modules</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">Syntax in 2 minutes</h2>
 <h3>Printing and variables</h3>
 <pre class="code"><code>let name = &quot;friend&quot;
@@ -135,7 +135,7 @@ fn main():
 vis explain VS0412   # explains an error code
 vis run x.vis        # runs on the VM</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">Standard library - 27 modules, 419 functions</h2>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">Standard library - 27 modules, 420 functions</h2>
 <p>The signatures below are generated from <code>agent/API-STD.txt</code> on <code>main</code> at <code>ST-793</code>/<code>VD-827</code> (page synced at <code>ST-826</code>; the <code>v0.4.0</code> release froze 318 functions). Click a module to expand it; type in the filter to show only matching functions. Full specifications and examples live in the <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> and the <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
 <div class="api-groups">
 <details class="api-group" data-module="std.args" id="std-args">
@@ -271,6 +271,7 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="http.request_timeout (str, str, str, map[str, str], int) -&gt; result[httpresp, error]"><code>http.request_timeout</code><span class="api-sig">(str, str, str, map[str, str], int) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.json (int, t) -&gt; httpresp"><code>http.json</code><span class="api-sig">(int, T) -&gt; HttpResp</span></li>
 <li data-search="http.resp (int, map[str, str], str) -&gt; httpresp"><code>http.resp</code><span class="api-sig">(int, map[str, str], str) -&gt; HttpResp</span></li>
+<li data-search="http.resp_bytes (int, map[str, str], bytes) -&gt; httpresp"><code>http.resp_bytes</code><span class="api-sig">(int, map[str, str], bytes) -&gt; HttpResp</span></li>
 <li data-search="http.serve (str, fn(httpreq) -&gt; httpresp) -&gt; result[(), error]"><code>http.serve</code><span class="api-sig">(str, fn(HttpReq) -&gt; HttpResp) -&gt; Result[(), Error]</span></li>
 <li data-search="http.serve_once (str, fn(httpreq) -&gt; httpresp) -&gt; result[(), error]"><code>http.serve_once</code><span class="api-sig">(str, fn(HttpReq) -&gt; HttpResp) -&gt; Result[(), Error]</span></li>
 </ul></details>

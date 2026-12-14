@@ -11876,3 +11876,27 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
    420/27`, `API-CODES = 57`, `R8 = 37/40`, R1-mềm 0 mục, max src 995 (`goi.rs`).
 5. Bước kế: phát hành `v0.6.0` theo xác nhận chủ dự án (bump version, cổng 3 OS, build/đóng gói
    4 host + VSIX, tag/Release) — chưa tag trong commit nghiệm thu này.
+
+### VD-887 — Phát hành `v0.6.0`: Async v2 + Pha 7 hiệu năng, API-STD 420/27 (Agent 0, 2026-12-14)
+
+- **Bối cảnh**: sau `v0.5.1` (web/admin), `R167..R172` đã đóng Pha 3 Async v2 (`ST-842..845`,
+  `ST-843b`, `ST-844b`, `ST-844c`, `ST-844b2`, `ST-844c2`, `ST-844c3`, `ST-845b`) và Pha 7 hiệu
+  năng (`ST-857..861`, allowlist R1-mềm về **0 mục**); 7/12 bài benchmark thắng Python runtime.
+  Chủ dự án xác nhận đẩy bản phát hành `v0.6.0`.
+- **Quyết định**:
+  1. Bump workspace/`vis-host-wasm`/VSIX `0.5.1 → 0.6.0`; `Cargo.lock` + `vis-host-wasm/Cargo.lock`;
+     nhãn cache `0.6.0+v060-2026-12-14-asyncv2-perf-pha7-st861` (ghim khoá `861413e2…`), cache cũ
+     tự vô hiệu. **Không** đổi `VBC1 = 2`, `Value = 32B`, `API-CODES = 57`; `API-STD` `419 → 420/27`
+     do `http.resp_bytes` đã hợp nhất ở Async v2.
+  2. Giữ nguyên tag/Release `v0.5.0`/`v0.5.1` và lịch sử; tag mới annotated `v0.6.0` tại HEAD đã
+     gate 3-OS, Release Latest đủ 13 asset (4 host + VSIX + install + channel + SHA256SUMS).
+  3. Web 5 ngữ, README 5 ngữ, CHEAT-SHEET, `docs/SPEC.md` (Agent 0), `docs/COMPATIBILITY.md`,
+     `docs/README.md`, guides trỏ `v0.6.0` (API 420/27); web reference thêm `http.resp_bytes`;
+     CHANGELOG thêm mục `v0.6.0`; runbook cũ `docs/phat-hanh-v0.5.0.md` giữ lịch sử.
+  4. Chưa tag trong commit chuẩn bị; bước tiếp theo là gate tại HEAD đóng băng, build 4 host,
+     lắp 13 asset, tạo tag/Release, deploy web 5 ngữ và smoke 3 máy.
+- **Bằng chứng**: gate `--fast` tại HEAD đóng băng; macOS/Windows `--full`; `vis-targets --wasm`
+  390/390; `VIS_DIFF_N=100000` lệch 0; clippy 3 OS; build `vis`/`visup` 4 host; `vis --version`
+  và `visup --version` in `0.6.0`; 13 asset khớp `SHA256SUMS`; live smoke 3 máy.
+- **Tiếp theo**: không rewrite/xoá tag cũ; sau Release cập nhật nhãn `ACTIVE/STATE/ROADMAP` và
+  báo cáo hậu phát hành; chưa mở Pha 4 (`ST-847..855`) khi chưa duyệt.

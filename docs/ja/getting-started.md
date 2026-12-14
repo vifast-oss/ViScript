@@ -74,7 +74,7 @@ vis run --lang ja hello.vis
 vis explain VS0412   # エラーコードを解説
 ```
 
-## v0.5.1の既知の制限
+## v0.6.0の既知の制限
 
 - macOSバイナリはまだApple公証を受けていません。Gatekeeperがブラウザダウンロードをブロックする場合は
   `xattr -d com.apple.quarantine <visへのパス>`で隔離を解除してください。

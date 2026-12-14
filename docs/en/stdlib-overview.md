@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../thu-vien-chuan.md) · **English** · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-Release `v0.5.1` froze the public standard-library API at **419 functions in
+Release `v0.6.0` froze the public standard-library API at **420 functions in
 27 modules**. The full signature list is generated into `agent/API-STD.txt`
 in the repository, and the web [reference page](https://viscript.vifast.org/en/guide/reference)
 renders it with a filter box.

@@ -78,7 +78,7 @@ vis run --lang en hello.vis
 vis explain VS0412   # explain an error code
 ```
 
-## Known limits in v0.5.1
+## Known limits in v0.6.0
 
 - The macOS binary is not yet Apple-notarized; if Gatekeeper blocks a
   browser download, clear quarantine with

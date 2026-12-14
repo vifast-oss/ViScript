@@ -11,7 +11,7 @@
 
 **現代的で安全、すぐに使い始められるプログラミング言語――Pythonのように簡潔な構文、Rustのように厳格な静的型検査、ベトナム語での名前付けとエラー診断をサポートします。**
 
-バージョン：**`v0.5.1`** · 現在の公開版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer"><code>v0.5.1</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run`という1つのコマンドで実行します。
+バージョン：**`v0.6.0`** · 現在の公開版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer"><code>v0.6.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run`という1つのコマンドで実行します。
 
 Webで今すぐ試す（プレイグラウンド、REPL、ミニゲーム、23課のツアー）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリース版のダウンロードは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から。
 
@@ -45,19 +45,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### インストール後の確認
 
 ```sh
-vis --version     # vis 0.5.1
-visup --version   # visup 0.5.1
+vis --version     # vis 0.6.0
+visup --version   # visup 0.6.0
 ```
 
 ### VS Code拡張機能（オプション）
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.5.1</code></a> からファイル`viscript-0.5.1.vsix`をダウンロードしてインストールすると、構文の色付け、自動補完（`.`の後でも）、定義への移動、`vis lsp`経由の即時エラー報告が利用できます：
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.6.0</code></a> からファイル`viscript-0.6.0.vsix`をダウンロードしてインストールすると、構文の色付け、自動補完（`.`の後でも）、定義への移動、`vis lsp`経由の即時エラー報告が利用できます：
 
 ```sh
-code --install-extension viscript-0.5.1.vsix
+code --install-extension viscript-0.6.0.vsix
 ```
 
-> **オフラインでインストールする、またはバイナリを直接ダウンロードする：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.5.1</code></a> のリリースファイル、[`docs/VISUP.md`](docs/VISUP.md) のガイド、または[ソースからのコンパイル](#ソースからのコンパイル)をご覧ください。macOS用バイナリはAppleによる正式なコード署名がされていません。ブラウザでダウンロードした際にGatekeeperにブロックされた場合は、`xattr -d com.apple.quarantine <visへのパス>`で隔離を解除してください。
+> **オフラインでインストールする、またはバイナリを直接ダウンロードする：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.6.0</code></a> のリリースファイル、[`docs/VISUP.md`](docs/VISUP.md) のガイド、または[ソースからのコンパイル](#ソースからのコンパイル)をご覧ください。macOS用バイナリはAppleによる正式なコード署名がされていません。ブラウザでダウンロードした際にGatekeeperにブロックされた場合は、`xattr -d com.apple.quarantine <visへのパス>`で隔離を解除してください。
 
 ---
 
@@ -461,7 +461,7 @@ ok 2 - cong_so_am
 
 ## 5. 対応プラットフォームと標準ライブラリ
 
-| プラットフォーム | サポートレベル（`v0.5.1`） |
+| プラットフォーム | サポートレベル（`v0.6.0`） |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** ― `.tar.gz`パッケージ、`visup`、Landlock `--sandbox`あり |
 | **Windows `x86_64`** | **Tier 1** ― `.zip`パッケージ、`visup.exe`（Landlockではなくパスベースの`FsGuard`で権限をチェック）。CSPRNG `crypto.*`はホスト未対応で、トラップ`VS0604`が起きます |
@@ -478,7 +478,7 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) ― 実行可能な例：`xin-hello.vis`、`var-vong-lap.vis`（var/範囲）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-hello.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV区切り文字TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicodeスカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（アクセント付きベトナム語の名前）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md) ― `visup`によるインストール、バージョン切り替え、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) ― 12のマイクロベンチマークでViScript（interp/VM）とPython 3およびRustを比較した測定結果と、再現方法。
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) ― 公開版`v0.5.1`の安定性契約（2026-12-14リリース。SemVer `0.x`）。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) ― 公開版`v0.6.0`の安定性契約（2026-12-14リリース。SemVer `0.x`）。
 - [`docs/SPEC.md`](docs/SPEC.md) および [`docs/SPEC-lex.md`](docs/SPEC-lex.md) ― 語彙、構文、型システム、権限、CLIに関する完全な規範仕様。
 - [`editors/vscode/README.md`](editors/vscode/README.md) ― VS Code拡張機能のインストールと設定。
 
@@ -504,7 +504,7 @@ Windowsでは、この節の`sh`コマンドを**Git Bash**または**WSL**で�
 
 ### リポジトリ構成とコントリビューション
 
-- `crates/` ― メインワークスペースのRustクレート24個（`0.5.1`、2026-12-14リリース）、5層DAGアーキテクチャ、`unsafe` 0個。
+- `crates/` ― メインワークスペースのRustクレート24個（`0.6.0`、2026-12-14リリース）、5層DAGアーキテクチャ、`unsafe` 0個。
 - `vis-host-wasm/` ― WASIランナー（`wasm32-wasip1`）用の独立ワークスペース。
 - `bin/` ― 開発・リリース用ツール一式（`vis`、`vis-dev`、`vis-release`、`vis-targets`、…）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/` ― 仕様、例、テスト一式、VS Code拡張機能。

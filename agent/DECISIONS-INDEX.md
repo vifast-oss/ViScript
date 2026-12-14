@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-886`, 2026-12-15). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-887`, 2026-12-14). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **875** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **876** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -889,3 +889,4 @@
 | VD-884 | Nghiệm thu `R171`: sóng Pha 7 hiệu năng `ST-857..860` (Agent 0, 2026-12-15) | đã chốt | 11806 |
 | VD-885 | Sóng Pha 7 bổ sung `ST-861`: tách `fast_exec`, tối ưu vòng fast/stream (thay IC) (Agent 0, 2026-12-15) | đã chốt | 11820 |
 | VD-886 | Nghiệm thu `R172`: đóng Pha 7 hiệu năng `ST-857..861` (Agent 0, 2026-12-15) | đã chốt | 11863 |
+| VD-887 | Phát hành `v0.6.0`: Async v2 + Pha 7 hiệu năng, API-STD 420/27 (Agent 0, 2026-12-14) | đã chốt | 11880 |

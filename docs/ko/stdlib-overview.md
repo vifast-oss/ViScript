@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../thu-vien-chuan.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · **한국어**
 
-릴리스 `v0.5.1`은 공개 표준 라이브러리 API를 **27개 모듈의 419개 함수**로
+릴리스 `v0.6.0`은 공개 표준 라이브러리 API를 **27개 모듈의 420개 함수**로
 동결했습니다. 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며,
 웹 [참조 페이지](https://viscript.vifast.org/en/guide/reference)는
 필터 상자와 함께 이를 렌더링합니다.

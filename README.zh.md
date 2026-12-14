@@ -11,7 +11,7 @@
 
 **现代、安全且开箱即用的编程语言--语法简洁如 Python，静态类型检查如 Rust，并支持以越南语命名与给出诊断信息。**
 
-版本：**`v0.5.1`** · 当前公开版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer"><code>v0.5.1</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
+版本：**`v0.6.0`** · 当前公开版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer"><code>v0.6.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
 立即在网页上试用（playground、REPL、迷你游戏与 23 课导览）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 从 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
@@ -43,19 +43,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### 安装后检查
 
 ```sh
-vis --version     # vis 0.5.1
-visup --version   # visup 0.5.1
+vis --version     # vis 0.6.0
+visup --version   # visup 0.6.0
 ```
 
 ### VS Code 扩展（可选）
 
-从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.5.1</code></a> 下载 `viscript-0.5.1.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后）、跳转到定义，以及通过 `vis lsp` 即时报错：
+从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.6.0</code></a> 下载 `viscript-0.6.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后）、跳转到定义，以及通过 `vis lsp` 即时报错：
 
 ```sh
-code --install-extension viscript-0.5.1.vsix
+code --install-extension viscript-0.6.0.vsix
 ```
 
-> **离线安装或直接下载二进制：** 见 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.5.1</code></a> 的发行文件、[`docs/VISUP.md`](docs/VISUP.md) 说明，或[从源码编译](#编译从源码)。macOS 二进制尚未经 Apple 正式签名；若浏览器下载时被 Gatekeeper 拦截，请用 `xattr -d com.apple.quarantine <到-vis-的路径>` 清除隔离标记。
+> **离线安装或直接下载二进制：** 见 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.6.0</code></a> 的发行文件、[`docs/VISUP.md`](docs/VISUP.md) 说明，或[从源码编译](#编译从源码)。macOS 二进制尚未经 Apple 正式签名；若浏览器下载时被 Gatekeeper 拦截，请用 `xattr -d com.apple.quarantine <到-vis-的路径>` 清除隔离标记。
 
 ---
 
@@ -398,7 +398,7 @@ ok 2 - add_negative
 
 ## 4. 支持平台与标准库
 
-| 平台 | 支持等级（`v0.5.1`） |
+| 平台 | 支持等级（`v0.6.0`） |
 |---|---|
 | **Linux `x86_64`** | **Tier 1**--有 `.tar.gz` 包、`visup`、Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1**--有 `.zip` 包、`visup.exe`（按路径 `FsGuard` 检查权限，无 Landlock）；`crypto.*` 的 CSPRNG 在 Windows 上尚无宿主实现，会以 `VS0604` 拒绝 |
@@ -409,7 +409,7 @@ ok 2 - add_negative
 
 各模块要点（凝缩）：`std.fs` 含 read_json/write_json、remove_dir/remove_all 等文件与目录操作；`std.str` 在 Unicode 标量上做 `slice` 并提供 `parse_*_or` 回退解析；`std.list`/`std.map` 提供 `insert`、`dedup`、`sum_by`、`reduce`、`slice`、`invert`、`from_entries` 等集合操作；`std.json` 提供 NDJSON 与 `get_path`/`set_path`/`merge_patch` 等助手；`std.http` 支持 HTTP/1.1 keep-alive 与 HTTP/2、TLS、`gzip` 及 `serve`；`std.time` 输出 UTC ISO-8601 并支持自定义 `format` 与 `parse_duration`；`std.crypto` 提供 SHA-256/SHA-512、HMAC、恒时比较与随机令牌（随机函数仅 Unix 宿主可用，Windows 以 `VS0604` 拒绝）；`std.regex` 经 `regex-lite` 提供查找、捕获组与替换；`std.proc` 仅以 argv 方式运行外部程序。完整函数签名见仓库 `agent/API-STD.txt`（共 420 个函数、27 个模块）。
 
-延伸阅读：[`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md)、[`web/server/static/content/examples/`](web/server/static/content/examples/) 与 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)、[`docs/VISUP.md`](docs/VISUP.md)、[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)、[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)（`v0.5.1` 公开稳定契约，2026-12-14 发行）、[`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)、[`editors/vscode/README.md`](editors/vscode/README.md)。
+延伸阅读：[`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md)、[`web/server/static/content/examples/`](web/server/static/content/examples/) 与 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)、[`docs/VISUP.md`](docs/VISUP.md)、[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)、[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)（`v0.6.0` 公开稳定契约，2026-12-14 发行）、[`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)、[`editors/vscode/README.md`](editors/vscode/README.md)。
 
 ---
 
@@ -433,7 +433,7 @@ cd ViScript
 
 ### 仓库结构与贡献
 
-- `crates/`--主工作区中的 24 个 Rust crate（`0.5.1`，2026-12-14 发行），五层 DAG 架构，0 个 `unsafe`。
+- `crates/`--主工作区中的 24 个 Rust crate（`0.6.0`，2026-12-14 发行），五层 DAG 架构，0 个 `unsafe`。
 - `vis-host-wasm/`--WASI 运行器（`wasm32-wasip1`）的独立工作区。
 - `bin/`--开发与发行工具（`vis`、`vis-dev`、`vis-release`、`vis-targets` 等）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/`--规范、示例、测试集与 VS Code 扩展。

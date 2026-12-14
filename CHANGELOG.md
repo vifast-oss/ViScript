@@ -3,6 +3,36 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.6.0 — 2026-12-14
+
+> Mốc **Async v2 + hiệu năng Pha 7**: `API-STD = 420/27` (`http.resp_bytes`), `API-CODES = 57`,
+> `VBC1 = 2`, `Value = 32 B`, 0 `unsafe`, 0 dependency mới.
+
+- **HTTP server sản xuất** (`ST-842`, `ADR-020`): thêm `http.resp_bytes(status, headers, body: bytes)`
+  (`API-STD 419 → 420`, vẫn 27 module); máy chủ event loop hợp tác một luồng phục vụ nhiều kết
+  nối (`MAX_CONN = 64`, hạn 5 s header/5 s thân/30 s ghi), handler tuần tự; `web/server/main.vis`
+  phục vụ ảnh/font/wasm bằng `resp_bytes`, bỏ base64.
+- **HTTP async đủ method + timer hợp tác** (`ST-843`/`ST-843b`, `ADR-021`): `get_resp`, `request`,
+  `post`, `post_json`, `put`, `patch`, `delete` qua `AsyncHttpEnv` đủ method/headers/body, không
+  redirect, trả map mọi mã; `time.sleep_ms` trong frame không còn `Err` (timer hợp tác); HTTP/2
+  async nhận thân (DATA + content-length).
+- **Structured concurrency** (`ST-844`/`ST-844b2`/`ST-844c2`/`ST-844c3`, `ADR-022`):
+  `Task.cancel()`, `Task.await_timeout`, `task_all`, `task_race`, named args cho `async fn`;
+  `scope:` có cấu trúc (join theo thứ tự, huỷ anh em khi thoát bất thường, đúng `--workers > 1`);
+  `spawn` closure đầy đủ (capture chỉ đọc `VS0413`, lambda inline, `--tên`, `VS0508` khi workers
+  > 1), `spawn d.m()` trên `dyn Trait`.
+- **`async trait`** (`ST-845`, `ADR-023`): `async fn` trong trait + `impl` async, lệch async/sync
+  `VS0412`, default async, supertrait, dyn await; cache bytecode nhãn mới.
+- **Pha 7 hiệu năng VM/Runtime** (`ST-857..861`): `str.split` presize ASCII; JSON encode số nguyên
+  không qua `fmt` + `Name` một lần/cây; `VisMap`/`VisSet` presize/index một probe (`map.from_entries`
+  −37%); stream fast loop + hợp nhất filter/map/take (`stream_pipeline` −17,2%, thắng Python 0,98×);
+  `sort_records`/records/`Name` bản ghi; scope cache; tách `fast_exec.rs` 1123→885 dòng, allowlist
+  R1-mềm về **0 mục**. 12 bài benchmark thắng Python runtime **7/12** (chi tiết `R171`/`R172`).
+- **Web & tài liệu**: tour 23 bài, 6 bài playground thuần bộ nhớ, admin thêm thẻ Δ%/bảng 14
+  ngày/mã trạng thái/top trang; bộ kiểm link bỏ qua route máy chủ; web 5 ngữ và README trỏ
+  `v0.6.0`.
+- **Cache**: nhãn `0.6.0+v060-2026-12-14-asyncv2-perf-pha7-st861` (cache 0.5.1 tự vô hiệu).
+
 ## v0.5.1 — 2026-12-14
 
 > Bản vá web/máy chủ: **không đổi ngôn ngữ, `VBC1 = 2`, `API-STD = 419/27`, `API-CODES = 57`**.
