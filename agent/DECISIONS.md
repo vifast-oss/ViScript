@@ -11732,3 +11732,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   PASS; WASI `sem 390/390`, suite 30/30, conformance 404×2; `vis-web-build --apply` PASS; test
   đích `st844b2_scope_worker` 4/4, `st844c2_spawn_closure_ten` 2/2, `trait_cli` capture/named 2/2,
   `vm_p4b_cancel_worker_qua_trigger_frame` 1/1. HEAD nghiệm thu `630d2a0a`.
+
+### VD-881 — Mở sóng Async v2 C3: sửa lỗi audit closure/scope sau R169 (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: `R169`/`VD-880` đã đóng phase B2/C2, nhưng 4 subagent đọc-only rà soát sau merge phát
+  hiện lỗi thực tế trong `ST-844c2` và đường closure/frame. Mở sóng nhỏ `ST-844c3` trên nhánh
+  `plan/async-v2-c3` từ `3e0573c2`, chỉ sửa lỗi đúng đắn + test, không mở Phase 4/tag.
+- **Phạm vi**:
+  1. Parser: `spawn(...)`/`spawn (1)` phải quay về lời gọi hàm tên `spawn`; chỉ vào nhánh spawn khi
+     sau ngoặc cân bằng có `(` (lambda inline `spawn (fn…)(…)`).
+  2. VM codegen: closure cục bộ trùng tên hàm cấp tệp phải chọn theo `sym`, không fallback `fmap_ten`.
+  3. `capture_tinh`: bỏ early-return khi không có `let f = fn`; gom `Lam` toàn chương trình; quét thân
+     lambda/`let … else`; cập nhật bảng khi closure bị gán lại.
+  4. Frame interp: task closure phải `by_value = true` (không ghi xuyên global), parity VM.
+  5. `--tên` closure: đánh giá đối số theo thứ tự nguồn (SPEC §4.6) rồi mới xếp theo khai báo.
+- **Bằng chứng mở sóng** (subagent độc lập, tái hiện được): `spawn(1)` lỗi `VS0201`; shadow VM
+  `141` vs interp `42`; inline `VS0413` bị bỏ qua; frame in `1` vs VM `0`; `--tên` VM in `1,2`
+  vs frame `2,1`. Không tag `v0.6.0`; kết thúc sẽ có `R170`/`VD-882` và cổng đầy đủ.
