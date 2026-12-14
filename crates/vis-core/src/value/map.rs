@@ -209,6 +209,22 @@ impl VisMap {
         m
     }
 
+    /// **ST-864a**: như [`Self::from_pairs`] nhưng nhận lát phẳng `[k0, v0, k1, v1, …]` —
+    /// bỏ `Vec<(Value, Value)>` trung gian cho literal map từ stack VM / interp.
+    pub fn from_flat(flat: Vec<Value>) -> Self {
+        let n = flat.len() / 2;
+        let mut m = if n >= 64 {
+            VisMap::with_capacity_indexed(n)
+        } else {
+            VisMap::with_capacity(n)
+        };
+        let mut it = flat.into_iter();
+        while let (Some(k), Some(v)) = (it.next(), it.next()) {
+            m.insert(k, v);
+        }
+        m
+    }
+
     /// Số entry.
     pub fn len(&self) -> usize {
         self.entries.len()
@@ -414,6 +430,65 @@ mod tests {
 
     fn s(x: &str) -> Value {
         Value::Str(x.into())
+    }
+
+    /// **ST-864a**: `from_flat` phải y hệt `from_pairs` (last-wins giữ vị trí đầu, `Int`/`Float`
+    /// cùng miền, `NaN` không khớp chính nó) và bulk ≥ 64 có chỉ mục.
+    #[test]
+    fn from_flat_khop_from_pairs_va_bulk() {
+        let pa = vec![Value::Int(1), Value::Int(20), s("a"), Value::Int(1)];
+        let pb = vec![
+            Value::Float(1.0),
+            Value::Int(30),
+            s("a"),
+            Value::Int(2),
+            Value::Float(f64::NAN),
+            Value::Int(7),
+            Value::Float(f64::NAN),
+            Value::Int(8),
+        ];
+        let a = VisMap::from_flat(pa.clone());
+        let b = VisMap::from_flat(pb.clone());
+        let pairs = |flat: &[Value]| -> Vec<(Value, Value)> {
+            flat.as_chunks::<2>()
+                .0
+                .iter()
+                .map(|c| (c[0].clone(), c[1].clone()))
+                .collect()
+        };
+        assert_eq!(
+            show(&a.clone().thanh_gia_tri()),
+            show(&Value::map(pairs(&pa)))
+        );
+        assert_eq!(
+            show(&b.clone().thanh_gia_tri()),
+            show(&Value::map(pairs(&pb)))
+        );
+        assert_eq!(b.len(), 4, "Int/Float trùng miền gộp, hai NaN tách entry");
+        assert_eq!(b.get(&Value::Int(1)).map(Value::show), Some("30".into()));
+        assert_eq!(b.get(&s("a")).map(Value::show), Some("2".into()));
+
+        // Bulk ≥ 64: dựng chỉ mục sẵn nhưng kết quả y hệt từng cặp.
+        for bulk in [64usize, 150] {
+            let mut flat = Vec::with_capacity(bulk * 2);
+            let mut ps = Vec::with_capacity(bulk);
+            for i in 0..bulk {
+                let k = Value::Int((i as i64) % 70);
+                let v = Value::Int((i as i64) * 2);
+                flat.push(k.clone());
+                flat.push(v.clone());
+                ps.push((k, v));
+            }
+            let mf = VisMap::from_flat(flat);
+            let mp = VisMap::from_pairs(ps);
+            let unique = bulk.min(70);
+            assert_eq!(mf.len(), unique);
+            assert!(mf.co_chi_muc());
+            for i in 0..unique as i64 {
+                assert!(mf.get(&Value::Int(i)).is_some());
+            }
+            assert_eq!(show(&mf.thanh_gia_tri()), show(&mp.thanh_gia_tri()));
+        }
     }
 
     /// **ST-859**: `from_pairs` bulk ≥ 64 dựng chỉ mục sẵn nhưng phải y hệt `insert` tuần tự

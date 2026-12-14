@@ -436,6 +436,14 @@ impl Value {
         Value::Map(Rc::new(VisMap::from_pairs(pairs)))
     }
 
+    /// **ST-864a** — `Value::Map` từ lát phẳng `[k0, v0, k1, v1, …]` (bỏ Vec cặp trung gian).
+    pub fn map_flat(flat: Vec<Value>) -> Value {
+        if flat.is_empty() {
+            return Value::map_rong();
+        }
+        Value::Map(Rc::new(VisMap::from_flat(flat)))
+    }
+
     /// **ST-317a** — map rỗng chia sẻ (singleton theo thread): `{}` không cấp phát.
     pub fn map_rong() -> Value {
         EMPTY_MAP.with(|m| Value::Map(Rc::clone(m)))

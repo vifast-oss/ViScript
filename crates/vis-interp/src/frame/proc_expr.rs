@@ -83,14 +83,9 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
         Work::BuildMap { n } => {
             let mut flat = pop_n(frame, n * 2)?;
             flat.reverse();
-            // **ST-315b**: gộp last-wins **một nguồn** ở `VisMap::from_pairs` (bỏ quét O(N²));
-            // thứ tự chèn và khoá gốc giữ nguyên như `Vec` cũ.
-            let mut it = flat.into_iter();
-            let mut kv: Vec<(Value, Value)> = Vec::with_capacity(it.len() / 2);
-            while let (Some(k), Some(v)) = (it.next(), it.next()) {
-                kv.push((k, v));
-            }
-            frame.push_val(Value::map(kv));
+            // **ST-315b / ST-864a**: gộp last-wins một nguồn ở `VisMap::from_flat` (bỏ Vec cặp
+            // trung gian); thứ tự chèn và khoá gốc giữ nguyên như `Vec` cũ.
+            frame.push_val(Value::map_flat(flat));
             Ok(())
         }
         Work::EvalRecordFields { fields, idx, span } => {

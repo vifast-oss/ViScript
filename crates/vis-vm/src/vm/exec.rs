@@ -462,13 +462,26 @@ impl<'m> Th<'m> {
                     self.st.push(Value::set(items));
                 }
                 Instr::MakeMap(n) => {
-                    let flat = self.pop_n(vm, 2 * n as usize, span_at(f, pc))?;
-                    let mut it = flat.into_iter();
-                    let mut pairs: Vec<(Value, Value)> = Vec::with_capacity(n as usize);
-                    while let (Some(k), Some(v)) = (it.next(), it.next()) {
-                        pairs.push((k, v));
+                    // **ST-864a**: bốc cặp thẳng từ đỉnh `st` (bỏ `pop_n` + `Vec<(K,V)>`), giữ
+                    // nguyên thứ tự chèn/last-wins của `VisMap::insert`; `span_at` chỉ gọi khi lỗi.
+                    let base = self.st_base();
+                    let n = n as usize;
+                    if self.st.len() < base + 2 * n {
+                        return Err(vm.hong(VmError::StackUnderflow, span_at(f, pc)));
                     }
-                    self.st.push(Value::map(pairs));
+                    let start = self.st.len() - 2 * n;
+                    let mut m = if n >= 64 {
+                        vis_core::value::VisMap::with_capacity_indexed(n)
+                    } else {
+                        vis_core::value::VisMap::with_capacity(n)
+                    };
+                    for i in 0..n {
+                        let k = std::mem::replace(&mut self.st[start + 2 * i], Value::Unit);
+                        let v = std::mem::replace(&mut self.st[start + 2 * i + 1], Value::Unit);
+                        m.insert(k, v);
+                    }
+                    self.st.truncate(start);
+                    self.st.push(Value::map_tu(m));
                 }
                 Instr::MakeRecord(t, n) => {
                     let sp = span_at(f, pc);
