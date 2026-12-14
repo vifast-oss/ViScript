@@ -16,8 +16,10 @@ const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 const ENGINE = "vm";
-import { pageLang, t, tf } from "./i18n.js";
+import { LANGS, pageLang, t, tf } from "./i18n.js";
 let diagLang = pageLang();
+// Ngôn ngữ chẩn đoán dùng chung với REPL trên cùng trang (repl.js đọc biến này).
+if (typeof window !== "undefined") window.__pgLang = diagLang;
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -152,7 +154,7 @@ function onWorkerMessage(ev) {
   if (msg.type === "run-error") {
     finishTo(() => {
       els.stdout.textContent = "";
-      els.stderr.textContent = msg.message;
+      els.stderr.textContent = msg.code === "workerNotReady" ? t("workerInitError") : msg.code === "inputTooLarge" ? t("inputTooLarge") : msg.message;
       els.stderr.classList.add("has-error");
       els.exit.textContent = "";
       setStatus(t("runErrorWorkerAlive"), "error");
@@ -192,7 +194,7 @@ async function runNow() {
   const id = ++runSeq;
   currentId = id;
   setRunEnabled(false);
-  setStatus(t("running", diagLang));
+  setStatus(t("running"));
   els.stdout.textContent = "";
   els.stderr.textContent = "";
   els.stderr.classList.remove("has-error");
@@ -348,15 +350,16 @@ async function loadLessons() {
 }
 
 loadLessons();
-setStatus(t("ready", diagLang), "ready");
+setStatus(t("ready"), "ready");
 
 // ST-829: bộ chọn ngôn ngữ chẩn đoán trên thanh sân chơi (mặc định theo ngôn ngữ trang).
 const pgLangSel = document.getElementById("pgLang");
 if (pgLangSel) {
   pgLangSel.value = diagLang;
   pgLangSel.addEventListener("change", () => {
-    diagLang = ["vi", "en", "ja"].includes(pgLangSel.value) ? pgLangSel.value : "vi";
-    setStatus(t("ready", diagLang), "ready");
+    diagLang = LANGS.includes(pgLangSel.value) ? pgLangSel.value : "vi";
+    window.__pgLang = diagLang;
+    setStatus(t("ready"), "ready");
   });
 }
 // ST-829: nút đặt lại mã gốc (mã khởi đầu của trang hoặc bài đang chọn).
@@ -365,7 +368,7 @@ document.getElementById("resetCode")?.addEventListener("click", () => {
   els.source.value = pgResetSource;
   renderHighlight(els.source.value);
   syncEditorChrome();
-  setStatus(t("resetDone", diagLang), "ready");
+  setStatus(t("resetDone"), "ready");
 });
 // ST-829: hộp stdin thu gọn bằng <details>; tự mở khi bài học dùng io.read_line/read_stdin.
 const stdinDetails = document.getElementById("stdinDetails");

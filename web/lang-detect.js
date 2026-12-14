@@ -53,16 +53,41 @@
     if (byBrowser) return byBrowser;
     return "vi";
   }
-  function pathFor(lang) {
+  var GUIDE_SLUG = {
+    "bat-dau-nhanh.html": "getting-started.html",
+    "loi-thuong-gap.html": "common-errors.html",
+    "tra-cuu.html": "reference.html"
+  };
+  // Bỏ tiền tố ngôn ngữ của trang hiện tại để quay về đường dẫn gốc kiểu VI.
+  function basePath() {
     var p = location.pathname;
-    var rest = p;
-    if (p === "/" || p === "/index.html") rest = "/";
+    for (var i = 1; i < SUPPORTED.length; i++) {
+      var lang = SUPPORTED[i];
+      if (p === "/" + lang || p === "/" + lang + "/") return "/";
+      if (p.indexOf("/" + lang + "/") === 0) p = "/" + p.slice(lang.length + 2);
+    }
+    if (p === "" || p === "/index.html") return "/";
+    return p;
+  }
+  // Tên tệp guide khác nhau giữa bản VI và bản dịch — ánh xạ hai chiều.
+  function mapGuide(rest, lang) {
+    var m = /^\/guide\/([^\/]+)$/.exec(rest);
+    if (!m) return rest;
+    var toVi = {};
+    for (var k in GUIDE_SLUG) toVi[GUIDE_SLUG[k]] = k;
+    var slug = lang === "vi" ? (toVi[m[1]] || m[1]) : (GUIDE_SLUG[m[1]] || m[1]);
+    return "/guide/" + slug;
+  }
+  function pathFor(lang) {
+    var rest = mapGuide(basePath(), lang);
     return (lang === "vi" ? "" : "/" + lang) + (rest === "/" ? "/" : rest);
   }
   var here = (document.documentElement.lang || "vi").split("-")[0];
   var want = detect();
   var isViPage = here === "vi";
-  if (isViPage && want && want !== here && SUPPORTED.indexOf(want) >= 0) {
+  // mini-game chỉ có bản VI — không chuyển hướng sang bản dịch không tồn tại.
+  var viOnly = basePath() === "/guide/mini-game.html";
+  if (isViPage && !viOnly && want && want !== here && SUPPORTED.indexOf(want) >= 0) {
     var to = pathFor(want);
     if (to !== location.pathname) {
       location.replace(to + location.search + location.hash);
@@ -72,7 +97,7 @@
   // Nút chuyển sang ngôn ngữ trình duyệt — chỉ hiện khi trình duyệt khác trang hiện tại
   // và người dùng chưa chốt lựa chọn (cookie vis-lang trống).
   var bl = browserLang();
-  if (!bl || bl === here || cookie("vis-lang")) return;
+  if (!bl || bl === here || viOnly || cookie("vis-lang")) return;
   function showBanner() {
     if (document.querySelector(".lang-banner")) return;
     var bar = document.createElement("div");

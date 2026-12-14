@@ -86,7 +86,7 @@ self.onmessage = async (ev) => {
     }
 
     if (msg.type === "run") {
-      if (!guestModule) throw new Error("worker chưa init xong");
+      if (!guestModule) { const e = new Error("worker not ready"); e.code = "workerNotReady"; throw e; }
       const out = makeSink(outCap);
       const err = makeSink(outCap);
       const srcBytes = new TextEncoder().encode(msg.source || "");
@@ -94,7 +94,7 @@ self.onmessage = async (ev) => {
       // WASM phục vụ io.read_line/io.read_stdin; stdin fd0 vẫn là mã nguồn.
       const inputText = typeof msg.input === "string" ? msg.input.replace(/\0/g, "") : "";
       if (new TextEncoder().encode(inputText).length > 65536) {
-        throw new Error("dữ liệu đầu vào vượt trần 64 KiB, hãy rút gọn ô nhập");
+        const e = new Error("input exceeds 64 KiB"); e.code = "inputTooLarge"; throw e;
       }
       const diagLang = ["vi", "en", "ja", "zh", "ko"].includes(msg.lang) ? msg.lang : "vi";
       const wasi = new WASI(
@@ -137,6 +137,7 @@ self.onmessage = async (ev) => {
     self.postMessage({
       type: msg.type === "run" ? "run-error" : "init-error",
       id: msg.id ?? null,
+      code: (e && e.code) || null,
       message: String((e && e.message) || e),
     });
   }

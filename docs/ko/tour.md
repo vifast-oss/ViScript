@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # 문법 투어
 
-[Tiếng Việt](../README.md) | [English](../en/tour.md) | [日本語](../ja/tour.md) | [简体中文](../zh/tour.md) | **한국어**
+[Tài liệu](../README.md) · [English](../en/tour.md) · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · **한국어**
 
 `v0.5.0`에 대한 간략 투어입니다. 아래 모든 스니펫은
 `vis check`로 타입 검사를 통과합니다.

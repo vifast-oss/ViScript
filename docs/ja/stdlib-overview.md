@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # 標準ライブラリ概要
 
-[Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
+[Tiếng Việt](../thu-vien-chuan.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
 リリース`v0.5.0`で公開標準ライブラリAPIは**27モジュール419関数**に固定されました。完全なシグネチャ一覧は
 リポジトリの`agent/API-STD.txt`に生成され、Webの[リファレンスページ](https://viscript.vifast.org/ja/guide/reference.html)が

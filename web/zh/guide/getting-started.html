@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Getting started on the web — ViScript</title>
-<meta name="description" content="Start ViScript in a minute: install with visup, run your first program, and fix your first errors.">
+<title>网页版快速入门 — ViScript</title>
+<meta name="description" content="一分钟上手 ViScript：用 visup 安装、运行第一个程序，并解决最初的错误。">
 <link rel="canonical" href="https://viscript.vifast.org/zh/guide/getting-started.html">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/bat-dau-nhanh.html">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/getting-started.html">
@@ -21,15 +21,15 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/zh/guide/getting-started.html">
-<meta property="og:title" content="Getting started with ViScript">
-<meta property="og:description" content="Start ViScript in a minute: install with visup, run your first program, and fix your first errors.">
+<meta property="og:title" content="ViScript 快速入门">
+<meta property="og:description" content="一分钟上手 ViScript：用 visup 安装、运行第一个程序，并解决最初的错误。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ViScript — run code in your browser">
+<meta property="og:image:alt" content="ViScript —— 在浏览器中运行代码">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Getting started with ViScript">
-<meta name="twitter:description" content="Start ViScript in a minute: install with visup, run your first program, and fix your first errors.">
+<meta name="twitter:title" content="ViScript 快速入门">
+<meta name="twitter:description" content="一分钟上手 ViScript：用 visup 安装、运行第一个程序，并解决最初的错误。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -56,56 +56,56 @@
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
-<h1>Getting started on the web</h1>
-<p>This page is the web version of “Getting started with ViScript”: the only difference is that <strong>you don’t need to install anything</strong>. Write code right in the editor on the playground page and press <strong>Run</strong> — it executes in your own browser and is never sent to a server.</p>
-<h2>1. Your first program (30 seconds)</h2>
-<p>Read the code in the frame below, then press the <strong>▶</strong> button inside it:</p>
-<div class="pg-embed" data-title="Try it right here"><template class="pg-source">let name = "ViScript"
+<h1>网页版快速入门</h1>
+<p>本页是《ViScript 快速入门》的网页版：唯一区别是<strong>你无需安装任何东西</strong>。直接在练习场的编辑器里写代码并按<strong>运行</strong>——它在你自己的浏览器中执行，绝不会发送到服务器。</p>
+<h2>1. 第一个程序（30 秒）</h2>
+<p>阅读下方框中的代码，然后按框内的 <strong>▶</strong> 按钮：</p>
+<div class="pg-embed" data-title="就在这里试用"><template class="pg-source">let name = "ViScript"
 print("Hello, {name}!")
 </template></div>
-<p>Expected output in the <strong>stdout</strong> pane:</p>
+<p>预期的输出会显示在 <strong>stdout</strong> 窗格：</p>
 <pre class="code"><code>Hello, ViScript!</code></pre>
-<p>Two things to notice right away:</p>
-<ul><li><code>{name}</code> inside a string is <strong>interpolation</strong>: the value of <code>name</code> is spliced in directly</li></ul>
-<p>inside the quotes — no <code>f</code> prefix like Python.</p>
-<ul><li><code>print(...)</code> prints one line; pass several space-separated arguments to print several values</li></ul>
-<p>separated by spaces, e.g. <code>print(&quot;n=&quot;, 42)</code>.</p>
-<p>Try it: change <code>ViScript</code> in <code>let name = ...</code> to your own name and run again.</p>
-<blockquote><p>This page only has short examples. To type line by line and keep state between turns, open the <a href="../playground.html#repl">REPL at the bottom of the playground</a> — the web counterpart of <code>vis repl</code>. To edit a whole program and run it, use the editor in the <a href="../playground.html">playground</a>.</p></blockquote>
-<h2>2. Add a small function</h2>
-<p>The last expression in a function body is the return value — no <code>return</code> needed:</p>
-<div class="pg-embed" data-title="Your first function"><template class="pg-source">fn square(x: int) -> int:
+<p>立刻注意两件事：</p>
+<ul><li><code>{name}</code> 在字符串中表示<strong>插值</strong>：<code>name</code> 的值会直接拼接进来</li></ul>
+<p>——引号内不需要像 Python 那样的 <code>f</code> 前缀。</p>
+<ul><li><code>print(...)</code> 打印一行；传入多个以空格分隔的参数即可打印多个值</li></ul>
+<p>它们以空格分隔，例如 <code>print(&quot;n=&quot;, 42)</code>。</p>
+<p>试一试：把 <code>let name = ...</code> 中的 <code>ViScript</code> 改成你自己的名字再运行。</p>
+<blockquote><p>本页只有简短示例。若想逐行输入并在多轮之间保留状态，请打开<a href="../playground.html#repl">练习场底部的 REPL</a>——它是 <code>vis repl</code> 的网页版。若要编辑完整程序并运行，请使用<a href="../playground.html">练习场</a>中的编辑器。</p></blockquote>
+<h2>2. 添加一个小函数</h2>
+<p>函数体最后一个表达式就是返回值——不需要 <code>return</code>：</p>
+<div class="pg-embed" data-title="你的第一个函数"><template class="pg-source">fn square(x: int) -> int:
     x * x
 
 print(square(7))
 </template></div>
-<p>Result:</p>
+<p>结果：</p>
 <pre class="code"><code>49</code></pre>
-<p>To continue in order, open the <strong>tour</strong>: 20 lessons that run instantly, from your first <code>print</code> to traits and impl in the last lesson.</p>
-<h2>3. Reading run output</h2>
-<p>The playground page splits results into three panes:</p>
-<table><thead><tr><th>Pane</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>What the program prints with <code>print</code></td></tr><tr><td><strong>stderr / diagnostics</strong></td><td>Syntax errors, type errors, or runtime errors, usually shaped <code>line X, column Y: error VSxxxx: …</code></td></tr><tr><td><strong>exit</strong></td><td>The program’s exit code, with run time</td></tr></tbody></table>
-<p>Common exit codes:</p>
-<table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Ran cleanly</td></tr><tr><td><code>1</code></td><td><code>main</code> returned <code>Result.Err</code> (an expected error reported by the program itself)</td></tr><tr><td><code>2</code></td><td>Syntax/type error before running, or a feature the web build does not have (<code>VS0604</code>)</td></tr><tr><td><code>101</code></td><td>Runtime trap: failed <code>assert</code>, division by zero, out-of-range index, <code>i64</code> overflow, budget exceeded</td></tr></tbody></table>
-<p>The full table and fixes for common errors are on the <strong>Common errors</strong> page.</p>
-<h2>4. Web limitations — no surprises</h2>
-<p>Here you are learning with a reduced ViScript that runs in a browser tab:</p>
-<ul><li><strong>No files, network, external processes, or databases</strong>: <code>std.fs</code>, <code>std.net</code>,</li></ul>
-<p><code>std.proc</code>, <code>std.sqlite</code> are refused (usually <code>VS0604</code>). Every tour lesson’s data lives in memory.</p>
-<ul><li><strong>Embedded widgets take no command-line args</strong>: the source body sent to the VM</li></ul>
-<p>is your program; the tour/guide widgets have no <code>args</code> field. The full playground (<code>playground.html</code>) has a <code>stdin</code> box for input data.</p>
-<ul><li><strong>Each run has a time cap</strong> (10 seconds by default): an infinite loop is stopped</li></ul>
-<p>and the Worker is recreated — fix the loop condition and run again.</p>
-<ul><li><strong>Very long output is truncated</strong>: each stream (stdout/stderr) shows at most the first 256 KiB</li></ul>
-<p>and the page marks it “truncated” when exceeded.</p>
-<ul><li><strong>Many independent errors are reported at once</strong>: the parser recovers per statement;</li></ul>
-<p>fix the reported errors and re-run to see what remains (if anything).</p>
-<p>When you want to run real files, use the full standard library, or create a project, install <code>visup</code> on a real machine per the original docs. Machine setup is deliberately omitted on this web page.</p>
-<h2>5. Keep learning</h2>
-<ul><li><strong>Tour</strong>: 20 ordered lessons, each runs with one click.</li><li><strong>Reference</strong>: condensed syntax for quick lookup while writing.</li><li><strong>Common errors</strong>: exit-code table and fixes for the most frequent errors.</li></ul>
+<p>想按顺序继续，请打开<strong>导览</strong>：20 节课即点即跑，从第一个 <code>print</code> 一直到最后一课的 trait 与 impl。</p>
+<h2>3. 读懂运行结果</h2>
+<p>练习场把结果分成三个窗格：</p>
+<table><thead><tr><th>窗格</th><th>含义</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>程序用 <code>print</code> 打印的内容</td></tr><tr><td><strong>stderr / 诊断</strong></td><td>语法错误、类型错误或运行时错误，通常形如 <code>line X, column Y: error VSxxxx: …</code></td></tr><tr><td><strong>exit</strong></td><td>程序的退出码，以及运行耗时</td></tr></tbody></table>
+<p>常见退出码：</p>
+<table><thead><tr><th>代码</th><th>含义</th></tr></thead><tbody><tr><td><code>0</code></td><td>正常运行</td></tr><tr><td><code>1</code></td><td><code>main</code> 返回 <code>Result.Err</code>（程序自身报告的预期错误）</td></tr><tr><td><code>2</code></td><td>运行前的语法/类型错误，或网页版不支持的功能（<code>VS0604</code>）</td></tr><tr><td><code>101</code></td><td>运行时陷阱：<code>assert</code> 失败、除零、索引越界、<code>i64</code> 溢出、超出预算</td></tr></tbody></table>
+<p>完整表格与常见错误的修复方法见<strong>常见错误</strong>页。</p>
+<h2>4. 网页版限制——不会有意外的坑</h2>
+<p>你在这里学习的是运行在浏览器标签页中的精简版 ViScript：</p>
+<ul><li><strong>没有文件、网络、外部进程或数据库</strong>：<code>std.fs</code>、<code>std.net</code>、</li></ul>
+<p><code>std.proc</code>、<code>std.sqlite</code> 会被拒绝（通常是 <code>VS0604</code>）。每节导览课的数据都保存在内存中。</p>
+<ul><li><strong>嵌入组件不接受命令行参数</strong>：发送给 VM 的源码正文</li></ul>
+<p>就是你的程序；导览/指南组件没有 <code>args</code> 字段。完整练习场（<code>playground.html</code>）有一个 <code>stdin</code> 输入框用于输入数据。</p>
+<ul><li><strong>每次运行都有时间上限</strong>（默认 10 秒）：死循环会被停止</li></ul>
+<p>并重建 Worker——修正循环条件后再运行。</p>
+<ul><li><strong>超长输出会被截断</strong>：每个流（stdout/stderr）最多保留前 256 KiB</li></ul>
+<p>超出时页面会标记为“已截断”。</p>
+<ul><li><strong>多个独立错误会一次报告</strong>：解析器按语句恢复；</li></ul>
+<p>逐个修复报告的错误再重新运行，看看还剩什么（如果有）。</p>
+<p>想运行真实文件、使用完整标准库或创建项目，请在真机上按原版文档安装 <code>visup</code>。本网页刻意省略了机器安装步骤。</p>
+<h2>5. 继续学习</h2>
+<ul><li><strong>导览</strong>：20 节有序课程，一键运行。</li><li><strong>参考</strong>：精简语法，写代码时快速查阅。</li><li><strong>常见错误</strong>：退出码表与最常见错误的修复方法。</li></ul>
 <hr>
 </main>
-<footer class="guide-foot"><a href="./reference.html">Reference &amp; standard library</a></footer>
+<footer class="guide-foot"><a href="./reference.html">参考与标准库</a></footer>
 <script type="module" src="../../playground.js"></script>
 </body>
 </html>

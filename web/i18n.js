@@ -46,14 +46,3 @@ export function tf(key, ...args) {
   for (const a of args) out = out.replace("%s", String(a));
   return out;
 }
-
-/** Áp chuỗi dịch cho các phần tử tĩnh khai báo data-i18n / data-i18n-aria trên trang. */
-export function applyStaticI18n(root = document) {
-  const lang = pageLang();
-  root.querySelectorAll("[data-i18n]").forEach((e) => {
-    e.textContent = t(e.dataset.i18n, lang);
-  });
-  root.querySelectorAll("[data-i18n-aria]").forEach((e) => {
-    e.setAttribute("aria-label", t(e.dataset.i18nAria, lang));
-  });
-}

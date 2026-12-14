@@ -94,6 +94,8 @@ function onWorkerMessage(ev) {
   currentJob = null;
   clearTimeout(job.timer);
   if (msg.type === "run-done") job.resolve(msg);
+  else if (msg.code === "workerNotReady") job.resolve({ error: t("workerInitError") });
+  else if (msg.code === "inputTooLarge") job.resolve({ error: t("inputTooLarge") });
   else job.resolve({ error: msg.message || t("runError") });
 }
 

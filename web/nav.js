@@ -26,7 +26,13 @@
   toggle.className = "nav-toggle";
   toggle.setAttribute("aria-controls", "nav-links");
   toggle.setAttribute("aria-expanded", "false");
-  const menuLabels = { vi: ["Mở menu", "Đóng menu"], en: ["Open menu", "Close menu"], ja: ["メニューを開く", "メニューを閉じる"] };
+  const menuLabels = {
+    vi: ["Mở menu", "Đóng menu"],
+    en: ["Open menu", "Close menu"],
+    ja: ["メニューを開く", "メニューを閉じる"],
+    zh: ["打开菜单", "关闭菜单"],
+    ko: ["메뉴 열기", "메뉴 닫기"],
+  };
   const menuLabel = (open) => (menuLabels[pageLang] || menuLabels.vi)[open ? 1 : 0];
   toggle.setAttribute("aria-label", menuLabel(false));
   toggle.innerHTML =

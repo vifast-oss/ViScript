@@ -62,4 +62,6 @@ export default {
     copyBlock: "코드 블록 복사",
     copiedBlock: "코드 블록 복사됨",
     copyFailedBlock: "복사 실패",
+    apiCountAll: "%s개 함수 / %s개 모듈",
+    apiCountFiltered: "%s/%s개 함수",
 };

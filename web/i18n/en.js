@@ -62,4 +62,6 @@ export default {
     copyBlock: "Copy code block",
     copiedBlock: "Code block copied",
     copyFailedBlock: "Copy failed",
+    apiCountAll: "%s functions / %s modules",
+    apiCountFiltered: "%s/%s functions",
 };

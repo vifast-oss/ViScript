@@ -62,4 +62,6 @@ export default {
     copyBlock: "复制代码块",
     copiedBlock: "代码块已复制",
     copyFailedBlock: "复制失败",
+    apiCountAll: "%s 个函数 / %s 个模块",
+    apiCountFiltered: "%s/%s 个函数",
 };

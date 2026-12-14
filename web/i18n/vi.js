@@ -62,4 +62,6 @@ export default {
     copyBlock: "Sao chép khối mã",
     copiedBlock: "Đã chép khối mã",
     copyFailedBlock: "Lỗi chép khối mã",
+    apiCountAll: "%s hàm / %s module",
+    apiCountFiltered: "%s/%s hàm",
 };

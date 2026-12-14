@@ -1,5 +1,6 @@
 // tra-cuu.js — tô cú pháp các khối mã tĩnh + lọc thư viện chuẩn.
 import { highlightStaticBlocks } from "../highlight.js";
+import { t, tf } from "../i18n.js";
 
 highlightStaticBlocks(document);
 
@@ -25,7 +26,7 @@ function update() {
     visible += n;
   }
   if (count) {
-    count.textContent = q ? `${visible}/${total} hàm` : `${total} hàm / ${groups.length} module`;
+    count.textContent = q ? tf("apiCountFiltered", visible, total) : tf("apiCountAll", total, groups.length);
   }
 }
 

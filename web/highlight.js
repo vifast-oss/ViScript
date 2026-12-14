@@ -7,11 +7,11 @@
 // nguyên khối (kể cả tiếng Việt có dấu và dạng NFD). Mọi đoạn đều qua escHtml
 // trước khi vào innerHTML; class là cố định theo loại token.
 
+import { t } from "./i18n.js";
+
 // Chuỗi nút "sao chép khối mã" lấy từ bộ nạp đa ngôn ngữ chung (web/i18n/<lang>.js);
 // không khai báo bảng riêng ở đây để tránh trộn ngôn ngữ.
 const COPY_BLOCK = ["copyBlock", "copiedBlock", "copyFailedBlock"].map((k) => t(k));
-
-import { t } from "./i18n.js";
 
 const escHtml = (s) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

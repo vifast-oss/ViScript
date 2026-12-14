@@ -319,12 +319,55 @@ if tables:
                 errors.append(f"{lang}.{k}: số %s ({v.count('%s')}) khác vi ({ref.count('%s')})")
 # Trang bản dịch không phải EN: nút tĩnh hiển thị không được để nhãn tiếng Anh phổ biến
 LABELS = ("Copy", "Run", "Send", "Clear session", "Reset source")
+EN_ATTRS = {
+    "Copy", "Copy code", "Run", "Run (Ctrl+Enter)", "Run source code", "Send",
+    "Diagnostics", "Diagnostic language", "Lesson list", "Choose a lesson",
+    "Filter lessons by name", "Code runner area", "Highlights",
+    "Program input (stdin)", "Program input data", "REPL session log",
+    "Quick run:", "Quick send:", "Try it right here", "Hello", "Units",
+    "The full playground", "starting worker…", "ViFast ecosystem", "How to install",
+    "Direct download",
+    "Each line here is one io.read_line() call in your program. Leave empty if the program reads no input.",
+}
+HAN_KANA = re.compile(r'[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]')
+EN_STOP = re.compile(
+    r'\b(?:the|and|with|your|from|that|this|for|are|you|will|can|not|into|when|'
+    r'which|using|have|has|was|were|they|their|there|what|write|press|run|code)\b',
+    re.I,
+)
 for lang in ("ja", "zh", "ko"):
     for html in (root / "web" / lang).rglob("*.html"):
         text = html.read_text(encoding="utf-8")
         for lab in LABELS:
             for m in re.finditer(r">" + re.escape(lab) + r"</button>", text):
                 errors.append(f"{html.relative_to(root)}: nút chưa dịch >{lab}</button>")
+        for m in re.finditer(r'(?:title|aria-label|placeholder|data-title)="([^"]*)"', text):
+            if m.group(1) in EN_ATTRS:
+                errors.append(f"{html.relative_to(root)}: thuộc tính chưa dịch {m.group(1)!r}")
+        # <title> và meta description phải đúng chữ hệ ngôn ngữ đích.
+        for m in re.finditer(r"<title>(.*?)</title>", text, re.S):
+            if not HAN_KANA.search(m.group(1)):
+                errors.append(f"{html.relative_to(root)}: <title> chưa dịch: {m.group(1).strip()[:60]}")
+        for m in re.finditer(r'<meta name="description" content="([^"]*)"', text):
+            if not HAN_KANA.search(m.group(1)):
+                errors.append(f"{html.relative_to(root)}: meta description chưa dịch")
+        # Văn xuôi hiển thị không được là câu tiếng Anh thuần (không có chữ CJK/Hangul).
+        prose = re.sub(r"<script.*?</script>", "", text, flags=re.S)
+        prose = re.sub(r"<style.*?</style>", "", prose, flags=re.S)
+        prose = re.sub(r"<pre.*?</pre>", "", prose, flags=re.S)
+        prose = re.sub(r"<template.*?</template>", "", prose, flags=re.S)
+        prose = re.sub(r"<code.*?</code>", "", prose, flags=re.S)
+        for line in prose.splitlines():
+            plain = re.sub(r"<[^>]+>", " ", line)
+            if len(plain.strip()) < 60:
+                continue
+            # Bỏ chữ CJK/Hangul rồi soi phần còn lại: câu Anh lẫn trong dòng có
+            # vài chữ Hán vẫn phải bị bắt, nhưng thuật ngữ lẻ (stdout, WASM) thì không.
+            ascii_only = HAN_KANA.sub(" ", plain)
+            words = re.findall(r"[A-Za-z][A-Za-z'-]+", ascii_only)
+            if len(words) >= 8 and len(EN_STOP.findall(ascii_only)) >= 3:
+                errors.append(f"{html.relative_to(root)}: văn xuôi còn tiếng Anh: {plain.strip()[:80]}")
+                break
 
 # Trang bản dịch: không chứa câu tiếng Việt có dấu trong văn xuôi
 VI = re.compile(r'[àáảãạăâđèéêìíòóôơùúýỳỹỵưừửữ]', re.I)

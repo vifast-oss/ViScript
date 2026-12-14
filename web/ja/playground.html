@@ -69,7 +69,7 @@
     <div class="pg-layout">
       <aside class="panel" aria-label="レッスン一覧">
         <h2>レッスン</h2>
-        <label class="sr-only" for="lesson">Choose a lesson</label>
+        <label class="sr-only" for="lesson">レッスンを選択</label>
         <select id="lesson" class="lesson-search">
           <option value="">（カスタムコード）</option>
         </select>
@@ -89,8 +89,8 @@
           <div class="editor-toolbar">
             <span class="editor-toolbar-label">ViScript · .vis</span>
             <span class="editor-tools">
-              <button id="copyCode" class="btn-copy-icon" type="button" title="Copy code" aria-label="Copy code"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
-              <button id="runOverlay" class="btn-play-overlay" type="button" title="Run (Ctrl+Enter)" aria-label="Run source code">▶</button>
+              <button id="copyCode" class="btn-copy-icon" type="button" title="コードをコピー" aria-label="コードをコピー"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+              <button id="runOverlay" class="btn-play-overlay" type="button" title="実行 (Ctrl+Enter)" aria-label="ソースを実行">▶</button>
             </span>
           </div>
           <div class="editor-body">
@@ -107,7 +107,7 @@
           <button id="run" class="btn-run" type="button">▶ 実行</button>
           <button id="resetCode" class="btn-ghost" type="button">元のコードに戻す</button>
           <button id="downloadCode" class="btn-ghost" type="button">.visをダウンロード</button>
-          <label class="pg-lang-label" for="pgLang">Diagnostics</label>
+          <label class="pg-lang-label" for="pgLang">診断</label>
           <select id="pgLang" class="pg-lang-select" aria-label="診断の言語">
             <option value="vi">Tiếng Việt</option>
             <option value="en">English</option>
@@ -121,7 +121,7 @@
 
         <details id="stdinDetails" class="stdin-details">
           <summary>プログラム入力（stdin）</summary>
-          <textarea id="stdinData" class="stdin-data" rows="3" spellcheck="false" aria-label="プログラム入力データ" placeholder="Each line here is one io.read_line() call in your program. Leave empty if the program reads no input."></textarea>
+          <textarea id="stdinData" class="stdin-data" rows="3" spellcheck="false" aria-label="プログラム入力データ" placeholder="ここに入力した各行が、プログラム中の io.read_line() 呼び出し 1 回に対応します。入力を使わない場合は空のままにしてください。"></textarea>
         </details>
 
         <div class="out-head">
@@ -144,9 +144,9 @@
   <!-- Line-by-line REPL: accumulates committed code like the real vis repl -->
   <section id="repl" class="repl-vi" aria-labelledby="replTitle">
     <h2 id="replTitle" class="section-title">1行ずつのREPL</h2>
-    <p class="section-lede">Type a block of code and press <strong>Send</strong>: the session keeps sent blocks as one program,
-    and each turn shows only the new output. Erroneous lines are not committed — fix them in the input box and send again. This is the web counterpart of
-    <code>vis repl</code> on a real machine, with the same accumulating behavior.</p>
+    <p class="section-lede">コードブロックを入力して<strong>送信</strong>を押します。セッションは送信済みのブロックを 1 つのプログラムとして保持し、
+    各ターンは新しく増えた出力だけを表示します。エラーのある行はコミットされないので、入力欄で直してからもう一度送信してください。
+    実機の <code>vis repl</code> をウェブで再現したもので、同じ蓄積動作をします。</p>
     <pre id="replLog" class="repl-log" aria-label="REPLセッションログ"></pre>
     <label class="field-label" for="replInput">セッションに送るブロック</label>
     <div class="repl-input-wrap">
@@ -156,18 +156,18 @@
     <div class="runrow repl-actions">
       <button id="replSend" class="btn-run" type="button">▶ 送信</button>
       <button id="replReset" class="btn-ghost" type="button">セッションをクリア</button>
-      <span id="replStatus" class="status-pill" role="status">starting worker…</span>
+      <span id="replStatus" class="status-pill" role="status">worker を起動中…</span>
       <span class="kbd-hint">クイック送信: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
     </div>
-    <p class="hint repl-limit">Good to know: every turn re-runs the whole session from scratch (longer sessions take longer),
-    programs that need keyboard input can't run here, and each turn is capped at 10 seconds. For a complete program,
-    use the playground above.</p>
+    <p class="hint repl-limit">ヒント: 各ターンはセッション全体を最初から再実行します(セッションが長いほど遅くなります)。
+    キーボード入力が必要なプログラムはここでは実行できず、各ターンは 10 秒で打ち切られます。
+    完全なプログラムは上のプレイグラウンドで実行してください。</p>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="site-footer-inner">
-    <p class="site-footer-copy">© 2026 ViFast · MIT or Apache-2.0 License</p>
+    <p class="site-footer-copy">© 2026 ViFast · MIT または Apache-2.0 ライセンス</p>
     <p>ViScriptはViFastエコシステムの一部で、VinFastや他のいずれの会社とも関係のない独立プロジェクトです。</p>
     <nav class="site-footer-links" aria-label="ViFastエコシステム">
       <a href="https://vifast.org">vifast.org</a>

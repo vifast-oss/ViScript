@@ -62,4 +62,6 @@ export default {
     copyBlock: "コードブロックをコピー",
     copiedBlock: "コードブロックをコピーしました",
     copyFailedBlock: "コピーに失敗しました",
+    apiCountAll: "%s 関数 / %s モジュール",
+    apiCountFiltered: "%s/%s 関数",
 };

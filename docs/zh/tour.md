@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # 语法导览
 
-[Tiếng Việt](../README.md) | [English](../en/tour.md) | [日本語](../ja/tour.md) | **简体中文** | [한국어](../ko/tour.md)
+[Tài liệu](../README.md) · [English](../en/tour.md) · [日本語](../ja/tour.md) · **简体中文** · [한국어](../ko/tour.md)
 
 `v0.5.0` 快速导览。以下每个片段都可通过
 `vis check` 类型检查。

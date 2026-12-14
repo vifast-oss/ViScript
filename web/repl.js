@@ -18,7 +18,7 @@ const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 
-import { t, tf } from "./i18n.js";
+import { LANGS, pageLang, t, tf } from "./i18n.js";
 const $ = (id) => document.getElementById(id);
 const els = { log: $("replLog"), input: $("replInput"), gutter: $("replGutter"), send: $("replSend"), reset: $("replReset"), status: $("replStatus") };
 
@@ -105,6 +105,8 @@ function onWorkerMessage(ev) {
   currentJob = null;
   clearTimeout(job.timer);
   if (msg.type === "run-done") job.resolve(msg);
+  else if (msg.code === "workerNotReady") job.resolve({ error: t("workerInitError") });
+  else if (msg.code === "inputTooLarge") job.resolve({ error: t("inputTooLarge") });
   else job.resolve({ error: msg.message || t("runError") });
 }
 
@@ -163,7 +165,8 @@ async function runSource(source) {
         }
       }, TIMEOUT_MS),
     };
-    worker.postMessage({ type: "run", id, source, engine: "vm", lang: (window.__pgLang || document.documentElement.lang || "vi").split("-")[0] });
+    const diagLang = window.__pgLang || pageLang();
+    worker.postMessage({ type: "run", id, source, engine: "vm", lang: LANGS.includes(diagLang) ? diagLang : pageLang() });
   });
 }
 

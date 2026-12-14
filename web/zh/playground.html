@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ViScript 在线沙盒 —— 在浏览器中直接运行代码</title>
-<meta name="description" content="ViScript 沙盒：在浏览器中编写并运行代码，包含 20 节导览课程和逐行 REPL —— 您的代码不会离开本机。">
+<title>ViScript 在线练习场 —— 在浏览器中直接运行代码</title>
+<meta name="description" content="ViScript 练习场：在浏览器中编写并运行代码，包含 20 节导览课程和逐行 REPL —— 您的代码不会离开本机。">
 <link rel="canonical" href="https://viscript.vifast.org/zh/playground.html">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/playground.html">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/playground.html">
@@ -21,15 +21,15 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/zh/playground.html">
-<meta property="og:title" content="ViScript 沙盒 —— 在浏览器中直接运行代码">
-<meta property="og:description" content="ViScript 沙盒：在浏览器中编写并运行代码，包含 20 节导览课程和逐行 REPL —— 您的代码不会离开本机。">
+<meta property="og:title" content="ViScript 练习场 —— 在浏览器中直接运行代码">
+<meta property="og:description" content="ViScript 练习场：在浏览器中编写并运行代码，包含 20 节导览课程和逐行 REPL —— 您的代码不会离开本机。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript —— 在浏览器中运行代码">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ViScript 沙盒 —— 在浏览器中直接运行代码">
-<meta name="twitter:description" content="ViScript 沙盒：在浏览器中编写并运行代码，包含 20 节导览课程和逐行 REPL —— 您的代码不会离开本机。">
+<meta name="twitter:title" content="ViScript 练习场 —— 在浏览器中直接运行代码">
+<meta name="twitter:description" content="ViScript 练习场：在浏览器中编写并运行代码，包含 20 节导览课程和逐行 REPL —— 您的代码不会离开本机。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../brand/viscript-icon.svg" type="image/svg+xml">
@@ -61,22 +61,22 @@
 <main id="main" tabindex="-1">
   <!-- Full playground -->
   <section id="playground" aria-labelledby="playgroundTitle">
-    <h1 id="playgroundTitle" class="section-title">完整沙盒</h1>
-    <p class="section-lede">Pick one of the 20 tour lessons or write your own code and press Run (or <kbd>Ctrl</kbd> + <kbd>Enter</kbd>). Everything runs in your browser.</p>
+    <h1 id="playgroundTitle" class="section-title">完整练习场</h1>
+    <p class="section-lede">从 20 节导览课程中选一节，或编写自己的代码并按“运行”（或 <kbd>Ctrl</kbd> + <kbd>Enter</kbd>）。一切都在浏览器中运行。</p>
     <div class="chips" aria-label="特色亮点">
       <span class="chip">20 节课程，可立即运行</span>
       <span class="chip">无需安装</span>
-      <span class="chip">网页版无 fs/net/proc/sqlite（技术词保留）</span>
+      <span class="chip">网页版无 fs/net/proc/sqlite</span>
     </div>
 
     <div class="pg-layout">
-      <aside class="panel" aria-label="Lesson list">
-        <h2>Lessons</h2>
+      <aside class="panel" aria-label="课程列表">
+        <h2>课程</h2>
         <label class="sr-only" for="lesson">选择一节课程</label>
         <select id="lesson" class="lesson-search">
           <option value="">（自定义代码）</option>
         </select>
-        <input id="lessonFilter" type="search" class="lesson-search" placeholder="按名称筛选课程…" aria-label="Filter lessons by name">
+        <input id="lessonFilter" type="search" class="lesson-search" placeholder="按名称筛选课程…" aria-label="按名称筛选课程">
         <ul id="lessonList" class="lesson-list"></ul>
         <p class="hint">选择一节课程即可将其源码载入编辑器，或直接输入自己的代码。</p>
       </aside>
@@ -92,8 +92,8 @@
           <div class="editor-toolbar">
             <span class="editor-toolbar-label">ViScript · .vis</span>
             <span class="editor-tools">
-              <button id="copyCode" class="btn-copy-icon" type="button" title="复制 code" aria-label="复制 code"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
-              <button id="runOverlay" class="btn-play-overlay" type="button" title="运行 (Ctrl+Enter)" aria-label="运行源码（初始示例代码 `print("Hello, ViScript!")` 保留原样不译）">▶</button>
+              <button id="copyCode" class="btn-copy-icon" type="button" title="复制代码" aria-label="复制代码"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+              <button id="runOverlay" class="btn-play-overlay" type="button" title="运行 (Ctrl+Enter)" aria-label="运行源码">▶</button>
             </span>
           </div>
           <div class="editor-body">
@@ -119,7 +119,7 @@
             <option value="ko">한국어</option>
           </select>
           <span id="status" class="status-pill" role="status">正在启动 worker…</span>
-          <span class="kbd-hint">Quick run: <kbd>Ctrl</kbd> + <kbd>Enter</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
+          <span class="kbd-hint">快速运行：<kbd>Ctrl</kbd> + <kbd>Enter</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
         </div>
 
         <details id="stdinDetails" class="stdin-details">
@@ -148,10 +148,9 @@
   <section id="repl" class="repl-vi" aria-labelledby="replTitle">
     <h2 id="replTitle" class="section-title">逐行 REPL</h2>
     <p class="section-lede">输入一段代码后按<strong>发送</strong>：会话会把已发送的代码块当作一个程序保留，
-    每轮只显示新增的输出。有错误的行不会被提交 — 在输入框里改好再发送。这是真机上 <code>vis repl</code> 的网页版，
-    <code>vis repl</code> on a real machine, with the same accumulating behavior.</p>
+    每轮只显示新增的输出。有错误的行不会被提交 — 在输入框里改好再发送。这是真机上 <code>vis repl</code> 的网页版，具有相同的累积行为。</p>
     <pre id="replLog" class="repl-log" aria-label="REPL 会话日志"></pre>
-    <label class="field-label" for="replInput">要发送到会话的代码块（占位示例 `let x = 2` 保留原样不译）</label>
+    <label class="field-label" for="replInput">要发送到会话的代码块</label>
     <div class="repl-input-wrap">
       <div id="replGutter" class="repl-gutter" aria-hidden="true">1</div>
       <textarea id="replInput" class="repl-input" rows="3" spellcheck="false" placeholder="let x = 2"></textarea>
@@ -160,11 +159,10 @@
       <button id="replSend" class="btn-run" type="button">▶ 发送</button>
       <button id="replReset" class="btn-ghost" type="button">清空会话</button>
       <span id="replStatus" class="status-pill" role="status">正在启动 worker…</span>
-      <span class="kbd-hint">Quick send: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+      <span class="kbd-hint">快速发送：<kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
     </div>
-    <p class="hint repl-limit">Good to know: every turn re-runs the whole session from scratch (longer sessions take longer),
-    programs that need keyboard input can't run here, and each turn is capped at 10 seconds. For a complete program,
-    use the playground above.</p>
+    <p class="hint repl-limit">提示：每轮都会从头重新运行整个会话（会话越长越慢），
+    需要键盘输入的程序无法在此运行，每轮限时 10 秒。若要运行完整程序，请使用上方的练习场。</p>
   </section>
 </main>
 
@@ -177,7 +175,7 @@
       <a href="https://key.vifast.org">key.vifast.org</a>
       <a href="https://tts.vifast.org">tts.vifast.org</a>
       <a href="https://os.vifast.org">os.vifast.org</a>
-      <a href="https://github.com/vifast-oss/ViScript">GitHub（保留原样，专有名词） ↗</a>
+      <a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a>
     </nav>
   </div>
 </footer>

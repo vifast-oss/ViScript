@@ -542,12 +542,24 @@ fn la_tap_tin(duong: str) -> bool:
         Ok(v): v
         Err(e): false
 
+# Tên tệp guide khác nhau giữa bản VI và bản dịch — cùng bảng ánh xạ với web/lang-detect.js.
+fn duong_dich(lang: str, p: str) -> str:
+    var q = p
+    if p == "/guide/bat-dau-nhanh.html":
+        q = "/guide/getting-started.html"
+    elif p == "/guide/loi-thuong-gap.html":
+        q = "/guide/common-errors.html"
+    elif p == "/guide/tra-cuu.html":
+        q = "/guide/reference.html"
+    if q == "/":
+        "/" + lang + "/"
+    else:
+        "/" + lang + q
+
 fn co_the_chuyen_ngon_ngu(static_dir: str, lang: str, p: str) -> bool:
     if lang == "" or lang == "vi":
         return false
-    var dich = "/" + lang + p
-    if p == "/":
-        dich = "/" + lang + "/"
+    var dich = duong_dich(lang, p)
     if dich.ends_with("/"):
         dich = dich + "index.html"
     la_tap_tin(static_dir + dich)
@@ -681,10 +693,7 @@ fn main():
             let can_chuyen = lang != "vi" and cookie_gia_tri(hdr(hs, "cookie"), "vis-lang") == ""
             let khac_prefix = not p.starts_with("/" + lang + "/")
             if can_chuyen and khac_prefix and co_the_chuyen_ngon_ngu(static_dir, lang, p):
-                var dich = "/" + lang + p
-                if p == "/":
-                    dich = "/" + lang + "/"
-                dap = http.resp(302, {"Location": dich}, "")
+                dap = http.resp(302, {"Location": duong_dich(lang, p)}, "")
             else:
                 dap = phuc_vu_tinh(p)
         else:
