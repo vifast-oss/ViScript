@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # CSV có header → list[map[str,str]] bằng csv.records; ghi lại theo schema cols bằng
-# csv.encode_records (round-trip). Chạy: ./vis run vi-du/csv-ban-ghi.vis
+# csv.encode_records (round-trip). Chạy: ./vis run web/content/examples/csv-ban-ghi.vis
 use std.csv
 
 fn main():

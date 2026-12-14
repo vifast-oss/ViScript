@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Danh sách nâng cao: min_by/max_by theo khoá, count/take_while/drop_while, remove_at.
-# Chạy: ./vis run vi-du/danh-sach-nang-cao.vis
+# Chạy: ./vis run web/content/examples/danh-sach-nang-cao.vis
 use std.list
 
 fn main():

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Báo cáo lớp học — filter + map + ?? + match + ? trong một pipeline có nghĩa.
-# Chạy: ./vis run vi-du/bao-cao-lop.vis  (hoặc thêm --vm --no-cache để so hai engine).
+# Chạy: ./vis run web/content/examples/bao-cao-lop.vis  (hoặc thêm --vm --no-cache để so hai engine).
 use std.list
 use std.str
 

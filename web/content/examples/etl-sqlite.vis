@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # ETL mẫu: CSV → SQLite in-memory → báo cáo tổng hợp.
-# Chạy: ./vis run vi-du/etl-sqlite.vis
+# Chạy: ./vis run web/content/examples/etl-sqlite.vis
 use std.csv
 use std.sqlite
 use std.str

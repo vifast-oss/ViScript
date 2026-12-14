@@ -2,7 +2,7 @@
 # Bất đồng bộ với async/await: spawn tạo tác vụ, await chờ và lấy kết quả.
 # Ghi chú: tác vụ ViScript ở đây là hợp tác (FIFO), không phải luồng hệ điều hành.
 # Khi await, bộ lập lịch chạy các tác vụ đang chờ theo hàng đợi.
-# Chạy: ./vis run vi-du/bat-dong-bo-async.vis
+# Chạy: ./vis run web/content/examples/bat-dong-bo-async.vis
 
 async fn compute(n: int) -> int:
     # Công việc bên trong async fn (thuần tính toán, không I/O).

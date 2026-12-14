@@ -326,12 +326,12 @@ fn main(argv: list[str]) -> int:
         let ma = chay(positional[0], positional[1], dau_ra)
         if ma != 0:
             proc.exit(ma)
-        0
+        return 0
     if positional.len() == 3:
         let ma = chay(positional[0], positional[1], positional[2])
         if ma != 0:
             proc.exit(ma)
-        0
+        return 0
     print("lỗi: cần đúng 3 tham số (trái, phải, kết quả) — hoặc dùng --output")
     usage()
     proc.exit(2)

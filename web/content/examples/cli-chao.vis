@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # CLI nhận tham số sau `--`: --ten (bắt buộc), --so-lan (mặc định 3), --nga, --giup.
-# Chạy: ./vis run vi-du/cli-chao.vis -- --ten An --so-lan 2 --nga
+# Chạy: ./vis run web/content/examples/cli-chao.vis -- --ten An --so-lan 2 --nga
 # ViScript chưa có eprint/exit: lỗi hợp lệ = in thông điệp rồi `assert false` (exit 101).
 use std.str
 
 fn in_huong_dan():
-    print("dùng: vis run vi-du/cli-chao.vis -- --ten TEN [--so-lan N] [--nga] [--giup]")
+    print("dùng: vis run web/content/examples/cli-chao.vis -- --ten TEN [--so-lan N] [--nga] [--giup]")
     print("  --ten TEN    tên cần chào (bắt buộc)")
     print("  --so-lan N   số lần lặp lại (mặc định 3, phải >= 1)")
     print("  --nga        in hoa toàn bộ kết quả")
@@ -45,7 +45,7 @@ fn parse_so(s: str) -> int?:
 
 fn chet(msg: str):
     print("lỗi: {msg}")
-    print("dùng: vis run vi-du/cli-chao.vis -- --ten TEN [--so-lan N] [--nga] [--giup]")
+    print("dùng: vis run web/content/examples/cli-chao.vis -- --ten TEN [--so-lan N] [--nga] [--giup]")
     assert false, msg
 
 fn main(args: list[str]):

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Closure và hàm bậc cao: lambda bắt biến ngoài, truyền hàm vào
 # map/filter/reduce, dùng set để loại trùng rồi in theo thứ tự ổn định.
-# Chạy: ./vis run vi-du/closure-ham-bac-cao.vis
+# Chạy: ./vis run web/content/examples/closure-ham-bac-cao.vis
 use std.list
 use std.map
 

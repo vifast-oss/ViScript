@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Trait và impl: trait mô tả năng lực chung; mỗi type tự cài năng lực đó bằng một khối impl Trait for Type.
 # derives Show sinh sẵn cách in bản ghi, không cần viết tay.
-# Chạy: ./vis run vi-du/trait-impl.vis
+# Chạy: ./vis run web/content/examples/trait-impl.vis
 
 trait Showable:
     fn render(self) -> str

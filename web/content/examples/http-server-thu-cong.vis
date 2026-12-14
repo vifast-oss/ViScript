@@ -2,7 +2,7 @@
 # HTTP/1.1 server tối giản **chỉ bằng `std.net`** — chưa cần `http.serve` (đang đề xuất ADR-018).
 # Một tiến trình: server nghe 127.0.0.1:0, client trong cùng tiến trình gửi yêu cầu,
 # server đọc dòng đầu + header, trả JSON, client đọc đáp.
-# Chạy: ./vis run --no-strict-caps vi-du/http-server-thu-cong.vis
+# Chạy: ./vis run --no-strict-caps web/content/examples/http-server-thu-cong.vis
 use std.net
 
 # Đọc tới dòng trống "\r\n\r\n" (tối đa 16 lần × 4 KiB) rồi trả toàn bộ phần đầu.

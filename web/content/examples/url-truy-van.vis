@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Tách/ghép URL và chuỗi truy vấn.
-# Chạy: ./vis run vi-du/url-truy-van.vis
+# Chạy: ./vis run web/content/examples/url-truy-van.vis
 use std.map
 use std.url
 

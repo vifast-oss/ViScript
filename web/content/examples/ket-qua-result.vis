@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Lỗi có kiểm soát bằng Result: hàm trả về Ok/Err, match xử lý từng nhánh,
 # toán tử ? đẩy lỗi lên hàm bao ngoài cũng trả Result.
-# Chạy: ./vis run vi-du/ket-qua-result.vis
+# Chạy: ./vis run web/content/examples/ket-qua-result.vis
 
 # Hàm trả Result[int, str]: thành công cho Ok(giá trị), thất bại cho Err(thông điệp).
 fn safe_divide(numerator: int, denominator: int) -> Result[int, str]:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Mock HTTP tối thiểu cho vi-du/http-get.vis và docs/xu-ly-http.md.
+"""Mock HTTP tối thiểu cho web/content/examples/http-get.vis và docs/xu-ly-http.md.
 
 127.0.0.1:8765 — /x -> 200 text, /redir -> 302, /data.json -> 200 JSON,
 /slow -> 200 sau 200 ms, /missing -> 404; HEAD trả header; POST/PUT/PATCH echo thân.

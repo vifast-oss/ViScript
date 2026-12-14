@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Giao dịch SQLite trong bộ nhớ: begin → chèn 2 hàng (một điểm NULL) → commit,
 # rồi đọc RowSet và phân biệt NULL với số thực bằng match trên SqlValue.
-# Chạy: ./vis run vi-du/sqlite-giao-dich.vis
+# Chạy: ./vis run web/content/examples/sqlite-giao-dich.vis
 use std.sqlite
 
 fn main():

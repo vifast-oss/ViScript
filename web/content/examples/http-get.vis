@@ -2,8 +2,8 @@
 # HTTP GET tới mock loopback ở 127.0.0.1:8765 (/x → 200 "xin chao",
 # /redir → 302 Location: /x): http.get lấy thân khi 2xx, http.get_resp trả
 # HttpResp cho mọi mã và không tự theo redirect.
-# Chạy trước: python3 vi-du/http-mock.py  (terminal khác)
-# Rồi:        ./vis run --no-strict-caps vi-du/http-get.vis  (cần cap[Net])
+# Chạy trước: python3 web/content/examples/http-mock.py  (terminal khác)
+# Rồi:        ./vis run --no-strict-caps web/content/examples/http-get.vis  (cần cap[Net])
 use std.http
 
 fn main():

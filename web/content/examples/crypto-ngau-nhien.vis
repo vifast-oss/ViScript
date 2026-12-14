@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Ngẫu nhiên mật mã (CSPRNG) + UUID v4 + thời gian dân dụng UTC.
 #
-# Chạy: ./vis run vi-du/crypto-ngau-nhien.vis
+# Chạy: ./vis run web/content/examples/crypto-ngau-nhien.vis
 # Khác `rand.*` (PRNG tất định, hợp mô phỏng): `crypto.random_*` đọc nguồn ngẫu nhiên của
 # HĐH (`/dev/urandom`) nên **không** tái lập được — dùng cho token/khoá/nonce.
 use std.bytes

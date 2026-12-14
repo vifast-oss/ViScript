@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Cấu hình mẫu: TOML nền + JSON Merge Patch (RFC 7386) ghi đè.
-# Chạy: ./vis run vi-du/toml-config.vis
+# Chạy: ./vis run web/content/examples/toml-config.vis
 use std.json
 use std.toml
 

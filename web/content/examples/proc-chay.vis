@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Tiến trình con trực tiếp (không qua shell): proc.run + proc.run_with (cwd + env).
-# Chạy: ./vis run --no-strict-caps vi-du/proc-chay.vis   (cần cap[Proc])
+# Chạy: ./vis run --no-strict-caps web/content/examples/proc-chay.vis   (cần cap[Proc])
 use std.map
 use std.proc
 

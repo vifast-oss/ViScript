@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Chép cả cây thư mục bằng fs.copy_all: tạo cây tạm, chép, đọc lại, thử ghi đè (bị chặn),
-# rồi dọn. Chạy: ./vis run --no-strict-caps vi-du/fs-copy-all.vis
+# rồi dọn. Chạy: ./vis run --no-strict-caps web/content/examples/fs-copy-all.vis
 use std.env
 use std.fs
 use std.path

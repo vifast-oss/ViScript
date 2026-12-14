@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Mã lỗi ổn định + thông điệp đa ngữ: cùng một mã, câu hiển thị theo ngôn ngữ.
-# Chạy: ./vis run vi-du/loi-da-ngu.vis
+# Chạy: ./vis run web/content/examples/loi-da-ngu.vis
 # Chi tiết: docs/xu-ly-loi.md §8 và docs/chan-doan-da-ngu.md
 
 fn thong_diep(ma: str, ngon_ngu: str) -> str:

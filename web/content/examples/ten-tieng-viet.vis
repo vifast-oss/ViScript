@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Đặt tên bằng tiếng Việt có dấu: tên biến, tham số và hàm đều dùng được dấu.
-# Chạy: ./vis run vi-du/ten-tieng-viet.vis
+# Chạy: ./vis run web/content/examples/ten-tieng-viet.vis
 
 fn xin_chao(tên: str) -> str:
     "Xin chào, {tên}!"

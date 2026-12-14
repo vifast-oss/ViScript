@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Server HTTP/1.1 một yêu cầu (webhook/healthcheck) bằng http.serve_once.
 #
-# Chạy:  ./vis run --no-strict-caps vi-du/http-server.vis
+# Chạy:  ./vis run --no-strict-caps web/content/examples/http-server.vis
 # Rồi ở terminal khác:
 #   curl -i http://127.0.0.1:8080/health
 #   curl -i http://127.0.0.1:8080/khac
