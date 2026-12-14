@@ -12,7 +12,7 @@ thay vì tự ghép TCP.
 | Tách/ghép URL, query | `std.url` (thuần, tất định) |
 | Gọi HTTP/HTTPS | `std.http` + `cap[Net]` |
 | TCP loopback tự viết giao thức | `std.net` + `cap[Net]` |
-| Server thật/remote | **không** — `std.net` chỉ loopback |
+| Server LAN/container | `net.listen`/`http.serve` bind `0.0.0.0`/`[::]`/IP LAN (VD-867); client `http://` vẫn chỉ loopback |
 
 ## 2. Parse và ghép URL
 

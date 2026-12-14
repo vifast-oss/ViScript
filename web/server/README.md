@@ -1,10 +1,29 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Máy chủ web ViScript (ST-838)
 
-Máy chủ web viết **hoàn toàn bằng ViScript** (`main.vis`, dùng `std.http` +
+Máy chủ web viết **hoàn toàn bằng ViScript** (`main.vis` + `lib/*.vis`, dùng `std.http` +
 `std.sqlite`), thay vai trò bản Python/FastAPI của ViFastOs
 (`deploy/vifastos_web/`) cho trang ViScript, với cơ chế quản lý lượt truy cập
 gần tương tự `admin_portal.py`:
+
+Kiến trúc tách tệp:
+
+| Tệp | Vai trò |
+|---|---|
+| `main.vis` | env, SQLite schema, router, vòng `http.serve`, header bảo mật |
+| `lib/util.vis` | chuỗi/header/form, MIME, kiểm tệp, ánh xạ đường dẫn ngôn ngữ |
+| `lib/tracking.vis` | đoán ngôn ngữ, lọc bot, hash khách, ghi bảng `hits` |
+| `lib/auth.vis` | cookie phiên HMAC, rate-limit, trang `/login` |
+| `lib/admin.vis` | dashboard `/admin` không JS + CSV |
+| `lib/ssr.vis` | render HTML động: chèn code tour, JSON-LD, fallback code cho bot |
+
+**SSR động (VD-867)**: mọi trang `.html` đi qua `lib/ssr.vis` trước khi trả. Server chèn
+code 20 bài tour (đúng ngữ theo path) vào placeholder `.pg-embed`, thêm JSON-LD
+(`SoftwareApplication`/`LearningResource`/`TechArticle`) và một fallback `<pre>` cho code
+hero. `playground.js` thay fallback bằng editor khi JS chạy; không JS thì vẫn đọc được code.
+HTML đã render được cache trong bộ nhớ theo URL cho tới lần restart/deploy.
+
+Các tính năng quản trị:
 
 | Tính năng | Cách làm |
 |---|---|
@@ -27,6 +46,8 @@ curl -s http://127.0.0.1:8090/healthz
 curl -s -H "CF-IPCountry: KR" -o /dev/null -w "%{redirect_url}\n" http://127.0.0.1:8090/
 ```
 
+`BIND_HOST` mặc định `127.0.0.1`; đặt `0.0.0.0` khi cần truy cập từ LAN/container (VD-867).
+
 ## Quyền tối thiểu khi sản xuất (`--grant`)
 
 `main.vis` hiện phải chạy `--no-strict-caps` vì `std.sqlite` file-backed **từ chối** khi có
@@ -34,7 +55,8 @@ curl -s -H "CF-IPCountry: KR" -o /dev/null -w "%{redirect_url}\n" http://127.0.0
 mở rộng quyền OS; thay vào đó giữ đúng ba lớp:
 
 - chạy dưới user riêng (`visweb`), `DATA_DIR` quyền `0700`, `STATIC_DIR` chỉ đọc;
-- nginx phục vụ tĩnh và proxy động, không expose cổng ViScript ra ngoài;
+- container chỉ `expose` cổng nội bộ; Traefik của Coolify lo TLS/HTTP2 và không expose
+  thẳng cổng ViScript ra Internet;
 - `--no-strict-caps` chỉ cho tiến trình server đã tin cậy này, không dùng cho mã người dùng.
 
 Khi `std.sqlite` mở cap (ST-849), lệnh sản xuất tối thiểu sẽ là:
@@ -47,25 +69,32 @@ DATA_DIR=/srv/visdata STATIC_DIR=/srv/web \
 `--grant` **thay** root của cap đã khai, không thêm quyền mới; `DATA_DIR`/`STATIC_DIR` phải
 trùng đúng root được grant.
 
-## Giới hạn đã biết (thân phản hồi là `str`)
+## Thân nhị phân (ảnh, font, wasm)
 
-`http.serve` của ViScript chỉ trả thân dạng chuỗi UTF-8:
+`HttpResp.body` vẫn là `str` (giữ nguyên kiểu công khai), nhưng handler có thể đặt header
+nội bộ `X-Vis-Body-Encoding: base64`: runtime giải mã thân thành byte thô rồi **bỏ header**
+trước khi ghi ra socket. `main.vis` dùng cơ chế này cho `.png`, `.jpg`, `.ico`, `.woff2`,
+`.zip`, `.gz`; nhờ vậy trang chạy trực tiếp bằng ViScript vẫn có favicon và `og:image`.
 
-- `.wasm` được phục vụ dạng text `b64:<base64>`; `web/worker.js` tự giải mã khi
-  thấy tiền tố này (đường nginx nhị phân vẫn hoạt động như cũ).
-- Ảnh nhị phân (`.png`, `.jpg`, `.ico`, `.woff2`) trả **501** ở chế độ thuần
-  ViScript. Topology production khuyến nghị: nginx (đang chạy) phục vụ tĩnh +
-  proxy các tuyến động (`/admin`, `/login`, `/api/track`, `/healthz`) sang máy
-  chủ ViScript - khi đó ảnh/WASM đi đường nginx như hiện tại, còn thống kê và
-  quản trị nằm trong tiến trình ViScript + SQLite.
+- `.wasm` giữ đường cũ: text `b64:<base64>` để `web/worker.js` tự giải mã, không đổi
+  giao thức đang có.
+- Header này là chi tiết hạ tầng, không phải API người dùng; đừng đặt nó cho HTML/CSS/JS.
 
 ## Docker
 
-`Dockerfile` tự cài Rust 1.100.1 bằng rustup, biên dịch `vis`, chạy máy chủ ở
-phía dưới với người dùng `visweb` (uid 10001). Dữ liệu nằm ở `/app/data`
-(bind mount, quyền sở hữu uid này):
+- `web/server/Dockerfile` là image **dev**: tự cài Rust 1.100.1 bằng rustup và biên dịch
+  `vis`; tiện cho máy sạch nhưng chậm.
+- `web/deploy/Dockerfile` là image **production**: nhận `vis` release đã build sẵn, `main.vis`
+  và `web/dist` từ `vis-web-deploy.sh`, chạy với người dùng `visweb` (uid 10001). Dữ liệu
+  SQLite nằm trong named volume `/app/data`.
+- `web/deploy/docker-compose.yml` chỉ có một service ViScript; Traefik của Coolify trên cùng
+  host lo TLS/HTTP2. Không còn nginx. ViScript bind `0.0.0.0:8080` trực tiếp (VD-867) nên
+  không cần socat/relay TCP.
+
+Chạy thử image production tại máy:
 
 ```sh
+./bin/vis-web-build --apply
 docker build -f web/server/Dockerfile -t viscript-web-vis .
 docker run -d --name viscript-web-vis \
   -e ADMIN_PASSWORD=đổi-mật-khẩu-thật -e STATS_SALT=$RANDOM-$RANDOM \

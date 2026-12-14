@@ -45,6 +45,7 @@
 <a class="skip-link" href="#main">Skip navigation, go to content</a>
 <nav class="mainnav" aria-label="Main navigation">
 <a class="brand" href="../index.html" aria-label="ViScript, home"><img class="brand-icon" src="../../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
+<a href="../index.html">Home</a>
 <a href="../playground.html">Run code</a>
 <a href="./tour.html" aria-current="page">Learn the tour</a>
 <a href="./getting-started.html">Getting started</a>
@@ -61,7 +62,7 @@
 <h2>Lesson 1 - Hello (level 1/5)</h2>
 <p>Print your first line of text with print.</p>
 <div class="pg-embed" data-lesson="xin-chao"></div>
-<p>You’ll see: <code>Xin chào, ViScript!</code>.</p>
+<p>You’ll see: <code>Hello, ViScript!</code>.</p>
 <p><a href="../playground.html?lesson=xin-chao">Run this lesson in the playground</a></p>
 <h2>Lesson 2 - Numbers with units (level 1/5)</h2>
 <p>Explore numbers with units: adding sizes and durations across units still gives the right answer.</p>
@@ -76,12 +77,12 @@
 <h2>Lesson 4 - Reading keyboard input (level 2/5)</h2>
 <p>Read user input with io.eprint for prompts and io.read_line for one line of input.</p>
 <div class="pg-embed" data-lesson="nhap-ban-phim"></div>
-<p>You’ll see: <code>Xin chào, bạn!</code> when the input box is empty; type <code>Minh</code> and <code>18</code> into the input box in the playground and the result is <code>Xin chào, Minh!</code> and <code>Tuổi: 18</code>.</p>
+<p>You’ll see: With an empty input box you get <code>Hello, there!</code>; type <code>Alex</code> and <code>30</code> into the playground input box and the result is <code>Hello, Alex!</code> and <code>Age: 30</code>.</p>
 <p><a href="../playground.html?lesson=nhap-ban-phim">Run this lesson in the playground</a></p>
 <h2>Lesson 5 - Your first function (level 2/5)</h2>
 <p>Define a clearly typed function and use it to greet someone and square a number.</p>
 <div class="pg-embed" data-lesson="ham"></div>
-<p>You’ll see: <code>Chào Minh, hẹn gặp lại!</code>, <code>49</code>.</p>
+<p>You’ll see: <code>Hello Minh, see you again!</code>, <code>49</code>.</p>
 <p><a href="../playground.html?lesson=ham">Run this lesson in the playground</a></p>
 <h2>Lesson 6 - Lists and transforms (level 2/5)</h2>
 <p>Use map, filter, and sum to transform and reduce a list of numbers.</p>
@@ -96,27 +97,27 @@
 <h2>Lesson 8 - Aggregating lists and maps (level 3/5)</h2>
 <p>Total with reduce, sort descending, and reverse a region-code map.</p>
 <div class="pg-embed" data-lesson="tong-hop"></div>
-<p>You’ll see: <code>tổng: 305</code>, <code>đảo mã: {1: Bắc, 2: Nam, 3: Trung}</code>.</p>
+<p>You’ll see: <code>total: 305</code>, <code>inverted: {1: North, 2: South, 3: Central}</code>.</p>
 <p><a href="../playground.html?lesson=tong-hop">Run this lesson in the playground</a></p>
 <h2>Lesson 9 - Version checks (level 3/5)</h2>
 <p>Compare versions against a minimum and classify pass, older, or invalid.</p>
 <div class="pg-embed" data-lesson="version-gate"></div>
-<p>You’ll see: <code>1.10.0-rc.1 đạt</code>, <code>01.0.0 không hợp lệ</code>, <code>build bị bỏ qua: 0</code>.</p>
+<p>You’ll see: <code>1.10.0-rc.1 passes</code>, <code>01.0.0 is invalid</code>, <code>build metadata ignored: 0</code>.</p>
 <p><a href="../playground.html?lesson=version-gate">Run this lesson in the playground</a></p>
 <h2>Lesson 10 - Sales report (level 3/5)</h2>
 <p>Group sales by region, count frequencies, and use gcd, lcm, and primality checks.</p>
 <div class="pg-embed" data-lesson="bao-cao-so"></div>
-<p>You’ll see: <code>Bắc: 240</code>, <code>tổng: 520</code>, <code>97 nguyên tố? true</code>.</p>
+<p>You’ll see: <code>North: 240</code>, <code>total: 520</code>, <code>is 97 prime? true</code>.</p>
 <p><a href="../playground.html?lesson=bao-cao-so">Run this lesson in the playground</a></p>
 <h2>Lesson 11 - In-memory TSV reports (level 4/5)</h2>
 <p>Read TSV data from a string, sum revenue by region, and write it back as TSV.</p>
 <div class="pg-embed" data-lesson="tsv-report"></div>
-<p>You’ll see: <code>Bắc	150</code>, <code>Nam	95</code>.</p>
+<p>You’ll see: <code>North	150</code>, <code>South	95</code>.</p>
 <p><a href="../playground.html?lesson=tsv-report">Run this lesson in the playground</a></p>
 <h2>Lesson 12 - Log analysis (level 4/5)</h2>
 <p>Parse log lines with regex, count log levels, and total durations and errors.</p>
 <div class="pg-embed" data-lesson="log-analyzer"></div>
-<p>You’ll see: <code>lỗi=2 tổng_ms=145</code>, <code>INFO=3</code>.</p>
+<p>You’ll see: <code>lines=5 errors=2 total_ms=145</code>, <code>INFO=3</code>.</p>
 <p><a href="../playground.html?lesson=log-analyzer">Run this lesson in the playground</a></p>
 <h2>Lesson 13 - TOML and JSON config (level 4/5)</h2>
 <p>Read a base TOML config, overlay a JSON merge patch, and print the merged config.</p>
@@ -126,37 +127,37 @@
 <h2>Lesson 14 - Class report (capstone) (level 5/5)</h2>
 <p>Combine the SinhVien record, optional scores, and error results into a graded report.</p>
 <div class="pg-embed" data-lesson="bao-cao-lop"></div>
-<p>You’ll see: <code>An: 9 điểm (giỏi)</code>, <code>Em: 8 điểm (khá)</code>.</p>
+<p>You’ll see: <code>An: 9 points (excellent)</code>, <code>Em: 8 points (good)</code>.</p>
 <p><a href="../playground.html?lesson=bao-cao-lop">Run this lesson in the playground</a></p>
 <h2>Lesson 15 - Records and with-updates (level 3/5)</h2>
 <p>Define a three-field record, build values with {...}, total prices with a function, and update with with.</p>
 <div class="pg-embed" data-lesson="ban-ghi-with"></div>
-<p>You’ll see: <code>Áo thun: 120 x 3 = 360</code>, <code>Áo thun: 120 x 5 = 600</code>, <code>bản gốc còn 3 chiếc</code>.</p>
+<p>You’ll see: <code>T-shirt: 120 x 3 = 360</code>, <code>T-shirt: 120 x 5 = 600</code>, <code>the original still has 3 items</code>.</p>
 <p><a href="../playground.html?lesson=ban-ghi-with">Run this lesson in the playground</a></p>
 <h2>Lesson 16 - Controlled errors with Result (level 3/5)</h2>
 <p>Use Result[T, E] to return Ok or Err instead of crashing. This lesson shows match-driven handling.</p>
 <div class="pg-embed" data-lesson="ket-qua-result"></div>
-<p>You’ll see: <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = không chia được cho 0 (tử số = 7)</code>.</p>
+<p>You’ll see: <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = cannot divide by 0 (numerator = 7)</code>.</p>
 <p><a href="../playground.html?lesson=ket-qua-result">Run this lesson in the playground</a></p>
 <h2>Lesson 17 - Enums and conditional match (level 4/5)</h2>
 <p>Define a shape enum with data-carrying variants (one variant, two fields) and compute area with match.</p>
 <div class="pg-embed" data-lesson="enum-match"></div>
-<p>You’ll see: <code>12.56</code>, <code>tròn lớn (r=20)</code>, <code>vuông 4 x 4</code>, <code>rỗng</code>.</p>
+<p>You’ll see: <code>12.56</code>, <code>large circle (r=20)</code>, <code>square 4 x 4</code>, <code>empty</code>.</p>
 <p><a href="../playground.html?lesson=enum-match">Run this lesson in the playground</a></p>
 <h2>Lesson 18 - Closures and higher-order functions (level 4/5)</h2>
 <p>Lambdas capture outer variables and pass into map/filter/reduce as function values. This example totals a list and deduplicates with a set.</p>
 <div class="pg-embed" data-lesson="closure-ham-bac-cao"></div>
-<p>You’ll see: <code>nhân với he_so=3: [3, 6, 9, 12, 15, 18]</code>, <code>tổng (reduce + lambda): 21</code>, <code>tần suất An=3, Bình=2, Chi=1</code>.</p>
+<p>You’ll see: <code>multiplied by he_so=3: [3, 6, 9, 12, 15, 18]</code>, <code>sum (reduce + lambda): 21</code>, <code>frequency An=3, Binh=2, Chi=1</code>.</p>
 <p><a href="../playground.html?lesson=closure-ham-bac-cao">Run this lesson in the playground</a></p>
 <h2>Lesson 19 - Async with spawn/await (level 4/5)</h2>
 <p>Create tasks with spawn and wait with await to see values flow through tasks. The example file itself explains each step.</p>
 <div class="pg-embed" data-lesson="bat-dong-bo-async"></div>
-<p>You’ll see: <code>đã tạo 2 tác vụ</code>, <code>kết quả t1 = 10</code>, <code>tổng = 30</code>.</p>
+<p>You’ll see: <code>created 2 tasks</code>, <code>result t1 = 10</code>, <code>total = 30</code>.</p>
 <p><a href="../playground.html?lesson=bat-dong-bo-async">Run this lesson in the playground</a></p>
 <h2>Lesson 20 - Traits and impl (level 5/5)</h2>
 <p>Declare a one-method trait; two different types implement it via impl Trait for Type and both derive Show.</p>
 <div class="pg-embed" data-lesson="trait-impl"></div>
-<p>You’ll see: <code>An được 9 điểm</code>, <code>Lan dạy môn Toán</code>, <code>Học sinh: An được 9 điểm</code>.</p>
+<p>You’ll see: <code>An scored 9 points</code>, <code>Lan teaches Math</code>, <code>Student: An scored 9 points</code>.</p>
 <p><a href="../playground.html?lesson=trait-impl">Run this lesson in the playground</a></p>
 <hr>
 </main>

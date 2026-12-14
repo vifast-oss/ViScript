@@ -1,0 +1,177 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lib/ssr.vis — render HTML động cho web 5 ngữ.
+#
+# Server đọc template HTML đã build, chèn code của 20 bài tour vào đúng
+# `<div class="pg-embed" data-lesson="..."></div>` (để bot thấy code ngay trong
+# HTML đầu tiên), chèn JSON-LD theo loại trang, rồi trả HTML cuối. `playground.js`
+# vẫn thay phần fallback bằng editor khi JS chạy; không JS thì vẫn đọc được code.
+
+use std.fs
+use std.json
+use std.list
+use std.map
+use std.str
+
+# Dấu phân cách khoá trong map phẳng: `<id>` + US + `<lang>`.
+const SEP: str = "\u{1f}"
+
+# Tải `examples.json` (vi) + `examples-i18n.json` (en/ja/zh/ko) một lần lúc khởi động.
+# Trả `(map[id+SEP+lang -> code], list[id])`.
+pub fn tai_ma(static_dir: str) -> (map[str, str], list[str]):
+    var ma: map[str, str] = {}
+    var ids: list[str] = []
+    match fs.read(static_dir + "/examples.json"):
+        Ok(s):
+            match json.decode(s):
+                Ok(v):
+                    match json.as_list(v):
+                        Some(ds):
+                            for item in ds:
+                                let id = json.get_path_str(item, "id") ?? ""
+                                if id != "":
+                                    ids = list.concat(ids, [id])
+                                    let code = json.get_path_str(item, "code") ?? ""
+                                    ma = map.insert(ma, id + SEP + "vi", code)
+                        None: ()
+                Err(e): ()
+        Err(e): ()
+    match fs.read(static_dir + "/examples-i18n.json"):
+        Ok(s):
+            match json.decode(s):
+                Ok(v):
+                    match json.as_map(v):
+                        Some(goc):
+                            for (id, bang) in goc.entries():
+                                match json.as_map(bang):
+                                    Some(ngu):
+                                        for (lang, item) in ngu.entries():
+                                            let code = json.get_path_str(item, "code") ?? ""
+                                            ma = map.insert(ma, id + SEP + lang, code)
+                                    None: ()
+                        None: ()
+                Err(e): ()
+        Err(e): ()
+    (ma, ids)
+
+# Bỏ header SPDX/Copyright + dòng trống đầu, giống `stripLicenseHeader` bên JS.
+fn bo_header(code: str) -> str:
+    let lines = str.split(code, "\n")
+    var i = 0
+    while i < lines.len():
+        let l = str.lower(str.trim(lines[i]))
+        if l.starts_with("# spdx-license-identifier") or l.starts_with("# copyright"):
+            i = i + 1
+            continue
+        break
+    while i < lines.len() and str.trim(lines[i]) == "":
+        i = i + 1
+    str.join(list.slice(lines, i, lines.len()), "\n")
+
+pub fn ngon_ngu_trang(p: str) -> str:
+    if p.starts_with("/en/"):
+        "en"
+    elif p.starts_with("/ja/"):
+        "ja"
+    elif p.starts_with("/zh/"):
+        "zh"
+    elif p.starts_with("/ko/"):
+        "ko"
+    else:
+        "vi"
+
+fn la_trang_chu(p: str) -> bool:
+    ["/", "/index.html", "/en/", "/en/index.html", "/ja/", "/ja/index.html",
+     "/zh/", "/zh/index.html", "/ko/", "/ko/index.html"].contains(p)
+
+fn la_trang_tour(p: str) -> bool:
+    p.ends_with("/guide/tour.html") or p == "/guide/tour.html"
+
+# Chèn code vào placeholder rỗng. Chỉ thay đúng chuỗi placeholder để không đụng
+# widget đã có template riêng (hero trang chủ dùng `<template class="pg-source">`).
+fn chen_code(html: str, lang: str, ma: map[str, str], ids: list[str]) -> str:
+    var out = html
+    for id in ids:
+        let cu = "<div class=\"pg-embed\" data-lesson=\"" + id + "\"></div>"
+        if out.contains(cu):
+            var code = map.get_or(ma, id + SEP + lang, "")
+            if code == "":
+                code = map.get_or(ma, id + SEP + "vi", "")
+            if code != "":
+                let moi = "<div class=\"pg-embed\" data-lesson=\"" + id + "\" data-ssr=\"1\"><pre class=\"pg-ssr\" aria-hidden=\"true\"><code>" + str.escape_html(bo_header(code)) + "</code></pre></div>"
+                out = str.replace(out, cu, moi)
+    out
+
+# JSON-LD: SoftwareApplication ở trang chủ, LearningResource ở tour, TechArticle ở guide.
+# Nội dung là hằng theo ngữ, không nội suy dữ liệu người dùng; `url` lấy từ path đã tồn tại.
+fn jsonld_chu(url: str, lang: str) -> str:
+    let mota = match lang:
+        "en": "ViScript is a concise, statically typed language with units, multi-language diagnostics and WASM playground."
+        "ja": "ViScript は単位付きの型、多言語診断、WASM プレイグラウンドを備えた簡潔な静的型付き言語です。"
+        "zh": "ViScript 是一门简洁的静态类型语言，支持单位、多语言诊断和 WASM 练习场。"
+        "ko": "ViScript는 단위 타입, 다국어 진단, WASM 플레이그라운드를 갖춘 간결한 정적 타입 언어입니다."
+        _: "ViScript là ngôn ngữ lập trình kiểu tĩnh, gọn, có đơn vị đo, chẩn đoán 5 ngữ và sân chơi WASM."
+    var t = r"""{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ViScript","description":"__MOTA__","url":"__URL__","inLanguage":"__LANG__","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://github.com/vifast-oss/ViScript"]}"""
+    t = str.replace(t, "__MOTA__", mota)
+    t = str.replace(t, "__URL__", url)
+    str.replace(t, "__LANG__", lang)
+
+fn jsonld_tour(url: str, lang: str) -> str:
+    let ten = match lang:
+        "en": "ViScript tour - 20 runnable lessons"
+        "ja": "ViScript ツアー - すぐ動く20レッスン"
+        "zh": "ViScript 之旅 - 20 个可运行课程"
+        "ko": "ViScript 투어 - 바로 실행되는 20개 레슨"
+        _: "Tour ViScript - 20 bài chạy ngay"
+    var t = r"""{"@context":"https://schema.org","@type":"LearningResource","name":"__TEN__","url":"__URL__","inLanguage":"__LANG__","isAccessibleForFree":true,"learningResourceType":"Tutorial","provider":{"@type":"Organization","name":"ViScript","url":"https://viscript.vifast.org/"}}"""
+    t = str.replace(t, "__TEN__", ten)
+    t = str.replace(t, "__URL__", url)
+    str.replace(t, "__LANG__", lang)
+
+fn jsonld_guide(url: str, lang: str) -> str:
+    let ten = match lang:
+        "en": "ViScript guide"
+        "ja": "ViScript ガイド"
+        "zh": "ViScript 指南"
+        "ko": "ViScript 가이드"
+        _: "Hướng dẫn ViScript"
+    var t = r"""{"@context":"https://schema.org","@type":"TechArticle","headline":"__TEN__","url":"__URL__","inLanguage":"__LANG__","isPartOf":{"@type":"WebSite","name":"ViScript","url":"https://viscript.vifast.org/"}}"""
+    t = str.replace(t, "__TEN__", ten)
+    t = str.replace(t, "__URL__", url)
+    str.replace(t, "__LANG__", lang)
+
+fn chen_jsonld(html: str, p: str, lang: str) -> str:
+    if html.contains("application/ld+json") or not html.contains("</head>"):
+        return html
+    let url = "https://viscript.vifast.org" + p
+    let block = if la_trang_chu(p):
+        jsonld_chu(url, lang)
+    elif la_trang_tour(p):
+        jsonld_tour(url, lang)
+    else:
+        jsonld_guide(url, lang)
+    str.replace(html, "</head>", "<script type=\"application/ld+json\">" + block + "</script></head>")
+
+# Hero trang chủ để code trong `<template class="pg-source">` (inert với bot).
+# Chèn bản `<pre>` thật trước template đầu tiên; playground.js xoá khi mount editor.
+fn chen_template_fallback(html: str) -> str:
+    let dau = "<template class=\"pg-source\""
+    match str.find(html, dau):
+        Some(i):
+            let rest = str.slice(html, i, str.char_count(html))
+            match str.find(rest, ">"):
+                Some(j):
+                    match str.find(rest, "</template>"):
+                        Some(k):
+                            let code = str.slice(rest, j + 1, k)
+                            let block = "<pre class=\"pg-ssr\"><code>" + code + "</code></pre>"
+                            str.slice(html, 0, i) + block + str.slice(html, i, str.char_count(html))
+                        None: html
+                None: html
+        None: html
+
+# Render một trang HTML: template đọc từ `duong` (đường dẫn file thật), `p` là URL path.
+pub fn render_trang(duong: str, p: str, ma: map[str, str], ids: list[str]) -> Result[str, Error]:
+    let html = fs.read(duong)?
+    let lang = ngon_ngu_trang(p)
+    let co_code = chen_code(html, lang, ma, ids)
+    Ok(chen_jsonld(chen_template_fallback(co_code), p, lang))

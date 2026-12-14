@@ -18,6 +18,10 @@ RUN cargo build --release -p vis-cli
 RUN useradd -u 10001 -m visweb && mkdir -p /app/data && chown -R visweb:visweb /app
 USER visweb
 WORKDIR /app
+ENV BIND_HOST=0.0.0.0 \
+    PORT=8090 \
+    STATIC_DIR=/src/web/dist \
+    DATA_DIR=/app/data
 EXPOSE 8090
 
 CMD ["/src/target/release/vis", "run", "--no-strict-caps", "/src/web/server/main.vis"]

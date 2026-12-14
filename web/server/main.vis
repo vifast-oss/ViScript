@@ -1,19 +1,16 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# main.vis — Máy chủ web ViScript cho viscript.vifast.org (ST-838).
+# main.vis — Máy chủ web ViScript cho viscript.vifast.org (ST-838, VD-867).
 #
-# Viết lại cơ chế quản lý lượt truy cập của ViFastOs (deploy/vifastos_web/
-# admin_portal.py) bằng chính ViScript: bảng `hits` trong SQLite, hash khách
-# theo ngày có muối (không lưu IP thô), lọc bot, đăng nhập /login với cookie
-# phiên ký HMAC-SHA256 (không cần bảng session), dashboard /admin không JS,
-# xuất CSV. Khác biệt có chủ ý so với bản Python:
-#   - Phiên đặt tên cookie `vf_admin` dùng chung để một mật khẩu vào được mọi site.
-#   - Thân phản hồi của http.serve là `str` nên tệp nhị phân (.wasm) đi qua
-#     đường base64 "b64:..." mà web/worker.js giải mã; ảnh nhị phân trả 501 ở
-#     chế độ thuần ViScript — topology production dùng nginx phục vụ tĩnh và
-#     proxy các tuyến động sang đây (xem README.md trong thư mục này).
+# Kiến trúc tách tệp:
+#   lib/util.vis      tiện ích chuỗi/header/form/MIME/đường dẫn
+#   lib/tracking.vis  đoán ngôn ngữ, lọc bot, hash khách, ghi hits
+#   lib/auth.vis      phiên HMAC, rate-limit, trang /login
+#   lib/admin.vis     dashboard /admin + CSV
+#   lib/ssr.vis       render HTML động: chèn code tour + JSON-LD, cache
 #
 # Biến môi trường: DATA_DIR (mặc định ./data), ADMIN_PASSWORD, STATS_SALT,
 # ADMIN_SESSION_HOURS (mặc định 12), PORT (mặc định 8090),
+# BIND_HOST (mặc định 127.0.0.1; đặt 0.0.0.0 cho LAN/container),
 # STATIC_DIR (mặc định ./web/dist), SITE_HOST (mặc định viscript.vifast.org).
 # Chạy: ./vis run --no-strict-caps web/server/main.vis
 
@@ -28,546 +25,11 @@ use std.map
 use std.sqlite
 use std.str
 use std.time
-
-# ---------- Tiện ích chuỗi ----------
-
-# **ST-840**: dùng `str.escape_html` của stdlib (đã thoát cả `"` và `'`), không tự viết.
-
-fn tim(s: str, sub: str) -> int:
-    match str.find(s, sub):
-        Some(i): i
-        None: -1
-
-fn hdr(hs: map[str, str], ten: str) -> str:
-    map.get_or(hs, ten, "")
-
-fn cookie_gia_tri(c: str, ten: str) -> str:
-    if c == "":
-        return ""
-    for phan in str.split(c, ";"):
-        let p = str.trim(phan)
-        let bang = tim(p, "=")
-        if bang > 0 and str.slice(p, 0, bang) == ten:
-            return str.slice(p, bang + 1, p.len())
-    ""
-
-fn client_ip(hs: map[str, str]) -> str:
-    let xff = hdr(hs, "x-forwarded-for")
-    if xff != "":
-        return str.trim(str.split(xff, ",")[0])
-    let xr = hdr(hs, "x-real-ip")
-    if xr != "":
-        return str.trim(xr)
-    "unknown"
-
-fn ua_nho(hs: map[str, str]) -> str:
-    str.lower(hdr(hs, "user-agent"))
-
-fn la_bot(ua: str) -> bool:
-    let tokens = ["bot", "crawl", "spider", "slurp", "scrape", "preview", "monitor",
-                  "uptime", "pingdom", "facebookexternalhit", "whatsapp", "telegram",
-                  "discord", "headless", "phantom", "curl/", "wget/", "python-requests",
-                  "python-urllib", "aiohttp", "httpx", "go-http-client", "node-fetch",
-                  "axios", "okhttp", "java/", "libwww"]
-    for t in tokens:
-        if ua.contains(t):
-            return true
-    false
-
-fn thiet_bi(ua: str) -> str:
-    if ua.contains("ipad") or ua.contains("tablet") or ua.contains("playbook") or ua.contains("silk/"):
-        "máy tính bảng"
-    elif ua.contains("mobi") or ua.contains("iphone") or ua.contains("android") or ua.contains("phone"):
-        "điện thoại"
-    elif ua.contains("windows") or ua.contains("mac os") or ua.contains("linux") or ua.contains("cros"):
-        "máy tính"
-    else:
-        "khác"
-
-fn trinh_duyet(ua: str) -> str:
-    if ua.contains("edg/"):
-        "Edge"
-    elif ua.contains("opr/"):
-        "Opera"
-    elif ua.contains("samsungbrowser"):
-        "Samsung Internet"
-    elif ua.contains("firefox/"):
-        "Firefox"
-    elif ua.contains("fxios"):
-        "Firefox iOS"
-    elif ua.contains("crios"):
-        "Chrome iOS"
-    elif ua.contains("chrome/"):
-        "Chrome"
-    elif ua.contains("safari/"):
-        "Safari"
-    elif ua.contains("webkit"):
-        "WebKit"
-    else:
-        "khác"
-
-fn the_ngon_ngu_dau(hs: map[str, str]) -> str:
-    let al = hdr(hs, "accept-language")
-    if al == "":
-        return ""
-    let dau = str.split(str.split(al, ",")[0], ";")[0]
-    let t = str.trim(dau)
-    if t.len() > 10:
-        str.slice(t, 0, 10)
-    else:
-        t
-
-fn referer_host(ref_str: str, site: str) -> str:
-    let r = ref_str
-    if r == "":
-        return ""
-    let vi_tri = tim(r, "://")
-    var khong_scheme = r
-    if vi_tri >= 0:
-        khong_scheme = str.slice(r, vi_tri + 3, r.len())
-    let host = str.split(khong_scheme, "/")[0]
-    let h = str.lower(host)
-    if h == site or h == "www." + site or h.ends_with("." + site):
-        ""
-    elif h.len() > 80:
-        str.slice(h, 0, 80)
-    else:
-        h
-
-# ---------- Đoán ngôn ngữ (bản sao tools/lang-detect.vis, IP thắng trình duyệt) ----------
-
-fn lang_from_tag(tag: str) -> str:
-    let t = str.lower(tag)
-    if t.starts_with("vi"):
-        "vi"
-    elif t.starts_with("en"):
-        "en"
-    elif t.starts_with("ja"):
-        "ja"
-    elif t.starts_with("zh"):
-        "zh"
-    elif t.starts_with("ko"):
-        "ko"
-    else:
-        ""
-
-fn lang_from_country(code: str) -> str:
-    let c = str.upper(code)
-    if c == "VN":
-        "vi"
-    elif c in ["CN", "TW", "HK", "SG", "MO"]:
-        "zh"
-    elif c in ["KR", "KP"]:
-        "ko"
-    elif c == "JP":
-        "ja"
-    elif c in ["US", "GB", "AU", "CA", "NZ", "IE", "ZA"]:
-        "en"
-    else:
-        ""
-
-fn ip_country(hs: map[str, str]) -> str:
-    let cf = hdr(hs, "cf-ipcountry")
-    if cf != "":
-        cf
-    else:
-        hdr(hs, "x-country-code")
-
-fn doan_ngon_ngu(hs: map[str, str]) -> str:
-    let saved = lang_from_tag(cookie_gia_tri(hdr(hs, "cookie"), "vis-lang"))
-    if saved != "":
-        return saved
-    let by_ip = lang_from_country(ip_country(hs))
-    if by_ip != "":
-        return by_ip
-    for tag in str.split(hdr(hs, "accept-language"), ","):
-        let found = lang_from_tag(str.trim(str.split(tag, ";")[0]))
-        if found != "":
-            return found
-    "vi"
-
-fn browser_lang(hs: map[str, str]) -> str:
-    for tag in str.split(hdr(hs, "accept-language"), ","):
-        let found = lang_from_tag(str.trim(str.split(tag, ";")[0]))
-        if found != "":
-            return found
-    ""
-
-# ---------- Thời gian & hash khách ----------
-
-fn ngay_gio(ms: int, tz_gio: int) -> list[str]:
-    let dich = ms + tz_gio * 3600000
-    let ngay = match time.format(dich, "%Y-%m-%d"):
-        Ok(v): v
-        Err(e): ""
-    let gio_txt = match time.format(dich, "%H"):
-        Ok(v): v
-        Err(e): "0"
-    let gio = str.parse_int_or(gio_txt, 0)
-    return [ngay, str(gio)]
-
-fn visitor_hash(site: str, salt_env: str, ngay: str, ip: str, ua: str) -> str:
-    let muoi = crypto.sha256(site + "|" + ngay + "|" + salt_env)
-    str.slice(crypto.sha256(muoi + ip + "|" + ua), 0, 20)
-
-fn ip_hash(salt_env: str, ip: str) -> str:
-    crypto.sha256(ip + salt_env)
-
-# ---------- Ghi lượt truy cập ----------
-
-fn path_duoc_ghi(p: str) -> bool:
-    let tien_to = ["/admin", "/login", "/logout", "/api/", "/healthz", "/favicon"]
-    for t in tien_to:
-        if p.starts_with(t):
-            return false
-    let hau_to = [".css", ".js", ".json", ".png", ".jpg", ".svg", ".ico", ".woff2",
-                  ".wasm", ".zip", ".apk", ".exe", ".webmanifest", ".txt"]
-    let pl = str.lower(p)
-    for t in hau_to:
-        if pl.ends_with(t):
-            return false
-    true
-
-fn ghi_luot(db: str, site: str, salt_env: str, tz_gio: int, hs: map[str, str], status: int, nguon: str, duong_dan: str) -> bool:
-    let p = duong_dan
-    if nguon == "server":
-        if not path_duoc_ghi(p):
-            return false
-        if status >= 500:
-            return false
-        if la_bot(ua_nho(hs)):
-            return false
-    let ms = time.now_ms()
-    let ng = ngay_gio(ms, tz_gio)
-    let ts = match time.format_utc(ms):
-        Ok(v): v
-        Err(e): ""
-    let ua = hdr(hs, "user-agent")
-    let vis = visitor_hash(site, salt_env, ng[0], client_ip(hs), ua)
-    let r = referer_host(hdr(hs, "referer"), site)
-    let sql_ghi = "INSERT INTO hits (site, ts, day, hour, path, status, visitor, referer, device, browser, lang, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    var tham_so = [SqlValue.Text(site), SqlValue.Text(ts)]
-    tham_so = list.concat(tham_so, [SqlValue.Text(ng[0]), SqlValue.Integer(str.parse_int_or(ng[1], 0))])
-    tham_so = list.concat(tham_so, [SqlValue.Text(str.slice(p, 0, 200)), SqlValue.Integer(status), SqlValue.Text(vis)])
-    tham_so = list.concat(tham_so, [SqlValue.Text(r), SqlValue.Text(thiet_bi(str.lower(ua)))])
-    tham_so = list.concat(tham_so, [SqlValue.Text(trinh_duyet(str.lower(ua))), SqlValue.Text(the_ngon_ngu_dau(hs)), SqlValue.Text(nguon)])
-    match sqlite.execute(db, sql_ghi, tham_so):
-        Ok(n): true
-        Err(e): false
-
-# ---------- Phiên đăng nhập (cookie ký HMAC, không cần bảng session) ----------
-
-fn bi_mat(site: str, password: str, salt_env: str) -> str:
-    crypto.sha256(site + "|" + password + "|" + salt_env)
-
-fn ky_phien(site: str, password: str, salt_env: str, stamp: int) -> str:
-    str.slice(crypto.hmac_sha256(bi_mat(site, password, salt_env), site + ":" + str(stamp)), 0, 40)
-
-fn phien_hop_le(cookie: str, site: str, password: str, salt_env: str, gio_han: int) -> bool:
-    let v = cookie_gia_tri(cookie, "vf_admin")
-    if v == "":
-        return false
-    let dot = tim(v, ".")
-    if dot <= 0:
-        return false
-    let stamp_txt = str.slice(v, 0, dot)
-    let sig = str.slice(v, dot + 1, v.len())
-    let stamp = str.parse_int_or(stamp_txt, -1)
-    if stamp < 0:
-        return false
-    let tuoi = time.now_ms() // 1000 - stamp
-    if tuoi < -60 or tuoi > gio_han * 3600:
-        return false
-    crypto.ct_eq(sig, ky_phien(site, password, salt_env, stamp))
-
-fn gioi_han_login(db: str, ip: str, salt_env: str) -> bool:
-    let h = ip_hash(salt_env, ip)
-    let tu = time.now_ms() // 1000 - 600
-    let sql_dem = "SELECT COUNT(*) FROM login_attempts WHERE ip_hash = ? AND ts >= ?"
-    match sqlite.query(db, sql_dem, [SqlValue.Text(h), SqlValue.Integer(tu)]):
-        Ok(rs):
-            if rs.rows.len() > 0:
-                match sqlite.as_int(rs.rows[0][0]):
-                    Some(n): n >= 6
-                    None: false
-            else:
-                false
-        Err(e): false
-
-fn ghi_lan_login(db: str, ip: str, salt_env: str) -> Result[int, Error]:
-    sqlite.execute(db, "INSERT INTO login_attempts (ip_hash, ts) VALUES (?, ?)",
-                   [SqlValue.Text(ip_hash(salt_env, ip)), SqlValue.Integer(time.now_ms() // 1000)])
-
-fn phan_tich_form(body: str) -> map[str, str]:
-    var out = {}
-    if body == "":
-        return out
-    for cap in str.split(body, "&"):
-        let eq = tim(cap, "=")
-        if eq > 0:
-            var khoa = str.slice(cap, 0, eq)
-            var gia_tri = str.slice(cap, eq + 1, cap.len())
-            gia_tri = str.replace(gia_tri, "+", " ")
-            out = map.insert(out, khoa, gia_tri)
-        else:
-            out = map.insert(out, cap, "")
-    out
-
-fn next_an_toan(q: map[str, str]) -> str:
-    let n = map.get_or(q, "next", "/admin")
-    if n.starts_with("/") and not n.starts_with("//") and not n.contains("\\"):
-        str.slice(n, 0, 200)
-    else:
-        "/admin"
-
-# ---------- Header bảo mật & cookie ----------
-
-
-fn cookie_phien(xfp: str, site: str, password: str, salt_env: str, gio_han: int) -> str:
-    let stamp = time.now_ms() // 1000
-    var secure = ""
-    if xfp == "https":
-        secure = "; Secure"
-    let dau_cookie = "vf_admin=" + str(stamp) + "." + ky_phien(site, password, salt_env, stamp)
-    return dau_cookie + "; Path=/; Max-Age=" + str(gio_han * 3600) + "; HttpOnly; SameSite=Lax" + secure
-
-# ---------- Truy vấn dashboard ----------
-
-fn dem(db: str, sql: str, params: list[SqlValue]) -> int:
-    match sqlite.query(db, sql, params):
-        Ok(rs):
-            if rs.rows.len() > 0:
-                match sqlite.as_int(rs.rows[0][0]):
-                    Some(n): n
-                    None: 0
-            else:
-                0
-        Err(e): 0
-
-fn cac_dong(db: str, sql: str, params: list[SqlValue]) -> list[list[SqlValue]]:
-    match sqlite.query(db, sql, params):
-        Ok(rs): rs.rows
-        Err(e): []
-
-fn cot_so(dong: list[SqlValue], i: int) -> int:
-    if i < dong.len():
-        match sqlite.as_int(dong[i]):
-            Some(n): n
-            None: 0
-    else:
-        0
-
-fn cot_chu(dong: list[SqlValue], i: int) -> str:
-    if i < dong.len():
-        match sqlite.as_str(dong[i]):
-            Some(v): v
-            None: ""
-    else:
-        ""
-
-fn bieu_do(values: list[int]) -> str:
-    let muc = [" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
-    var lon = 1
-    for v in values:
-        if v > lon:
-            lon = v
-    var out = ""
-    for v in values:
-        let idx = (v * 8 + lon - 1) // lon
-        out = out + muc[idx]
-    out
-
-fn bang_html(tieu_de: str, dong: list[str]) -> str:
-    var s = "<h2>" + str.escape_html(tieu_de) + "</h2><table>"
-    for d in dong:
-        s = s + "<tr><td>" + d + "</td></tr>"
-    s + "</table>"
-
-fn trang_admin(db: str, site: str, tz_gio: int) -> str:
-    let hom_nay = ngay_gio(time.now_ms(), tz_gio)[0]
-    let moc7 = ngay_gio(time.now_ms() - 6 * 86400000, tz_gio)[0]
-    let moc30 = ngay_gio(time.now_ms() - 29 * 86400000, tz_gio)[0]
-    let hn = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day = ?", [SqlValue.Text(site), SqlValue.Text(hom_nay)])
-    let hn_khach = dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day = ?", [SqlValue.Text(site), SqlValue.Text(hom_nay)])
-    let n7 = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc7)])
-    let n7_khach = dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc7)])
-    let n30 = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc30)])
-    let n30_khach = dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc30)])
-    let tong = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ?", [SqlValue.Text(site)])
-    var gio24 = []
-    for i in 0..24:
-        gio24 = list.concat(gio24, [0])
-    let sql_gio = "SELECT hour, COUNT(*) FROM hits WHERE site = ? AND day = ? GROUP BY hour"
-    for dong in cac_dong(db, sql_gio, [SqlValue.Text(site), SqlValue.Text(hom_nay)]):
-        let h = cot_so(dong, 0)
-        if h >= 0 and h < 24:
-            gio24[h] = cot_so(dong, 1)
-    var ngay14 = []
-    var nhan14 = []
-    for i in 0..14:
-        let d = ngay_gio(time.now_ms() - (13 - i) * 86400000, tz_gio)[0]
-        nhan14 = list.concat(nhan14, [d])
-        let sql_ngay = "SELECT COUNT(*) FROM hits WHERE site = ? AND day = ?"
-        ngay14 = list.concat(ngay14, [dem(db, sql_ngay, [SqlValue.Text(site), SqlValue.Text(d)])])
-    var dong_top = []
-    let sql_top = "SELECT path, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY path ORDER BY c DESC LIMIT 8"
-    for dong in cac_dong(db, sql_top, [SqlValue.Text(site), SqlValue.Text(moc7)]):
-        dong_top = list.concat(dong_top, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
-    var dong_ref = []
-    let sql_ref = "SELECT referer, COUNT(*) c FROM hits WHERE site = ? AND day >= ? AND referer != '' GROUP BY referer ORDER BY c DESC LIMIT 6"
-    for dong in cac_dong(db, sql_ref, [SqlValue.Text(site), SqlValue.Text(moc7)]):
-        dong_ref = list.concat(dong_ref, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
-    var dong_tb = []
-    let sql_tb = "SELECT device, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY device ORDER BY c DESC LIMIT 5"
-    for dong in cac_dong(db, sql_tb, [SqlValue.Text(site), SqlValue.Text(moc7)]):
-        dong_tb = list.concat(dong_tb, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
-    var dong_td = []
-    let sql_td = "SELECT browser, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY browser ORDER BY c DESC LIMIT 5"
-    for dong in cac_dong(db, sql_td, [SqlValue.Text(site), SqlValue.Text(moc7)]):
-        dong_td = list.concat(dong_td, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
-    var dong_nn = []
-    let sql_nn = "SELECT lang, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY lang ORDER BY c DESC LIMIT 5"
-    for dong in cac_dong(db, sql_nn, [SqlValue.Text(site), SqlValue.Text(moc7)]):
-        dong_nn = list.concat(dong_nn, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
-    var dong_gan = []
-    let sql_gan = "SELECT ts, path, status, device, referer FROM hits WHERE site = ? ORDER BY id DESC LIMIT 12"
-    for dong in cac_dong(db, sql_gan, [SqlValue.Text(site)]):
-        var dg = str.escape_html(cot_chu(dong, 0)) + " · " + str.escape_html(cot_chu(dong, 1)) + " · " + str(cot_so(dong, 2))
-        dg = dg + " · " + str.escape_html(cot_chu(dong, 3)) + " · " + str.escape_html(cot_chu(dong, 4))
-        dong_gan = list.concat(dong_gan, [dg])
-    var out = "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\">"
-    out = out + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-    out = out + "<title>Thống kê — ViScript</title><link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
-    out = out + "<h1>Thống kê truy cập — " + str.escape_html(site) + "</h1>"
-    out = out + "<p>Hôm nay: <strong>" + str(hn) + "</strong> lượt · " + str(hn_khach) + " khách &nbsp;|&nbsp; "
-    out = out + "7 ngày: <strong>" + str(n7) + "</strong> · " + str(n7_khach) + " khách &nbsp;|&nbsp; "
-    out = out + "30 ngày: <strong>" + str(n30) + "</strong> · " + str(n30_khach) + " khách &nbsp;|&nbsp; Tổng đã ghi: <strong>" + str(tong) + "</strong></p>"
-    out = out + "<h2>24 giờ hôm nay</h2><pre class=\"chart\">" + bieu_do(gio24) + "</pre>"
-    out = out + "<h2>14 ngày qua</h2><pre class=\"chart\">" + bieu_do(ngay14) + "</pre>"
-    out = out + bang_html("Trang xem nhiều (7 ngày)", dong_top)
-    out = out + bang_html("Nguồn giới thiệu (7 ngày)", dong_ref)
-    out = out + bang_html("Thiết bị (7 ngày)", dong_tb)
-    out = out + bang_html("Trình duyệt (7 ngày)", dong_td)
-    out = out + bang_html("Ngôn ngữ (7 ngày)", dong_nn)
-    out = out + bang_html("Lượt gần nhất", dong_gan)
-    out = out + "<p><a href=\"/\">Trang chủ</a> · <a href=\"/admin/stats.csv\">stats.csv (30 ngày)</a> · "
-    out = out + "<a href=\"/admin/export.csv\">export.csv (toàn bộ)</a> · <a href=\"/logout\">Đăng xuất</a></p>"
-    out + "</body></html>"
-
-fn csv_stats(db: str, site: str, tz_gio: int) -> str:
-    let moc30 = ngay_gio(time.now_ms() - 29 * 86400000, tz_gio)[0]
-    var out = "ngay,duong_dan,luot_xem,khach\n"
-    let sql_csv = "SELECT day, path, COUNT(*), COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day >= ? GROUP BY day, path ORDER BY day, 3 DESC"
-    for dong in cac_dong(db, sql_csv, [SqlValue.Text(site), SqlValue.Text(moc30)]):
-        let p = str.replace(cot_chu(dong, 1), "\"", "'")
-        var duong = p
-        if p.contains(","):
-            duong = "\"" + p + "\""
-        out = out + cot_chu(dong, 0) + "," + duong + "," + str(cot_so(dong, 2)) + "," + str(cot_so(dong, 3)) + "\n"
-    out
-
-fn csv_export(db: str, site: str) -> str:
-    var out = "ts,duong_dan,trang_thai,khach,tham_chieu,thiet_bi,trinh_duyet,ngon_ngu,nguon\n"
-    let sql_exp = "SELECT ts, path, status, visitor, referer, device, browser, lang, source FROM hits WHERE site = ? ORDER BY id"
-    for dong in cac_dong(db, sql_exp, [SqlValue.Text(site)]):
-        var vals = []
-        for i in 0..9:
-            if i == 2:
-                vals = list.concat(vals, [str(cot_so(dong, i))])
-            else:
-                let v = str.replace(cot_chu(dong, i), "\"", "'")
-                if v.contains(","):
-                    vals = list.concat(vals, ["\"" + v + "\""])
-                else:
-                    vals = list.concat(vals, [v])
-        out = out + str.join(vals, ",") + "\n"
-    out
-
-const PORTAL_CSS: str = "body {{ font-family: -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif; background: #fff8ec; color: #3b2a22; margin: 0 auto; max-width: 56rem; padding: 1.25rem 1rem 3rem; line-height: 1.55; }} h1 {{ font-size: 1.4rem; }} h2 {{ font-size: 1.05rem; margin-top: 1.6rem; }} table {{ border-collapse: collapse; width: 100%; margin: 0.4rem 0 1rem; }} th, td {{ border: 1px solid #eadbcc; padding: 0.35rem 0.6rem; text-align: left; font-size: 0.92rem; }} .chart {{ font-size: 1.4rem; letter-spacing: 1px; background: #2a1d16; color: #f5ebdd; padding: 0.7rem 0.9rem; border-radius: 10px; overflow-x: auto; }} input {{ min-height: 44px; padding: 0.4rem 0.6rem; font: inherit; }} button {{ min-height: 44px; padding: 0.4rem 1.2rem; font: inherit; font-weight: 700; cursor: pointer; }} a {{ color: #a93226; }}"
-
-fn trang_login(next_url: str, loi: str) -> str:
-    var thong_bao = ""
-    if loi != "":
-        thong_bao = "<p class=\"err\">" + str.escape_html(loi) + "</p>"
-    var out = "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\">"
-    out = out + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-    out = out + "<title>Đăng nhập quản trị — ViScript</title><link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
-    out = out + "<h1>Đăng nhập quản trị</h1>" + thong_bao
-    out = out + "<form method=\"post\" action=\"/login\">"
-    out = out + "<input type=\"hidden\" name=\"next\" value=\"" + str.escape_html(next_url) + "\">"
-    out = out + "<label>Mật khẩu <input type=\"password\" name=\"password\" autocomplete=\"current-password\" required></label> "
-    out = out + "<button type=\"submit\">Đăng nhập</button></form>"
-    out + "<p><a href=\"/\">Trang chủ</a></p></body></html>"
-
-# ---------- Phục vụ tệp tĩnh ----------
-
-fn kieu_noi_dung(p: str) -> str:
-    let pl = str.lower(p)
-    if pl.ends_with(".html") or pl == "/":
-        "text/html; charset=utf-8"
-    elif pl.ends_with(".css"):
-        "text/css; charset=utf-8"
-    elif pl.ends_with(".js"):
-        "text/javascript; charset=utf-8"
-    elif pl.ends_with(".json"):
-        "application/json"
-    elif pl.ends_with(".svg"):
-        "image/svg+xml"
-    elif pl.ends_with(".webmanifest"):
-        "application/manifest+json"
-    elif pl.ends_with(".txt"):
-        "text/plain; charset=utf-8"
-    elif pl.ends_with(".wasm"):
-        "text/plain; charset=utf-8"
-    else:
-        "application/octet-stream"
-
-fn la_nhi_phan(p: str) -> bool:
-    let pl = str.lower(p)
-    for t in [".png", ".jpg", ".jpeg", ".ico", ".woff2", ".zip", ".gz"]:
-        if pl.ends_with(t):
-            return true
-    false
-
-fn la_thu_muc(duong: str) -> bool:
-    match fs.is_dir(duong):
-        Ok(v): v
-        Err(e): false
-
-fn la_tap_tin(duong: str) -> bool:
-    match fs.is_file(duong):
-        Ok(v): v
-        Err(e): false
-
-# Tên tệp guide khác nhau giữa bản VI và bản dịch — cùng bảng ánh xạ với web/lang-detect.js.
-fn duong_dich(lang: str, p: str) -> str:
-    var q = p
-    if p == "/guide/bat-dau-nhanh.html":
-        q = "/guide/getting-started.html"
-    elif p == "/guide/loi-thuong-gap.html":
-        q = "/guide/common-errors.html"
-    elif p == "/guide/tra-cuu.html":
-        q = "/guide/reference.html"
-    if q == "/":
-        "/" + lang + "/"
-    else:
-        "/" + lang + q
-
-fn co_the_chuyen_ngon_ngu(static_dir: str, lang: str, p: str) -> bool:
-    if lang == "" or lang == "vi":
-        return false
-    var dich = duong_dich(lang, p)
-    if dich.ends_with("/"):
-        dich = dich + "index.html"
-    la_tap_tin(static_dir + dich)
-
-fn admin_trang_thai(password: str) -> str:
-    if password == "":
-        "TẮT (chưa đặt ADMIN_PASSWORD)"
-    else:
-        "bật"
-
-# ---------- main ----------
+use ./lib/util
+use ./lib/tracking
+use ./lib/auth
+use ./lib/admin
+use ./lib/ssr
 
 fn main():
     let site = env.get_or("SITE_HOST", "viscript.vifast.org")
@@ -595,6 +57,11 @@ fn main():
     sqlite.execute(db, "CREATE TABLE IF NOT EXISTS login_attempts (ip_hash TEXT, ts INTEGER)", [])
     io.eprintln("viscript-web: sqlite " + db_duong + " | static " + static_dir + " | admin " + admin_trang_thai(password))
 
+    # SSR: nạp code 20 bài một lần; cache HTML đã render theo URL (container restart khi deploy).
+    let (ma_ssr, ids_ssr) = tai_ma(static_dir)
+    var ssr_cache: map[str, str] = {}
+    io.eprintln("viscript-web: SSR " + str(ids_ssr.len()) + " bài, " + str(ma_ssr.len()) + " biến thể code")
+
     let phuc_vu_tinh = fn(req_path: str):
         let p = req_path
         if p.contains(".."):
@@ -606,10 +73,18 @@ fn main():
             duong = duong + "/index.html"
         if not la_tap_tin(duong):
             return http.resp(404, {"Content-Type": "text/plain; charset=utf-8"}, "không thấy: " + p)
-        if la_nhi_phan(p):
-            return http.resp(501, {"Content-Type": "text/plain; charset=utf-8"},
-                "Tệp nhị phân chưa phục vụ được ở chế độ thuần ViScript (xem web/server/README.md).")
-        if str.lower(p).ends_with(".wasm"):
+        if la_nhi_phan(duong):
+            # Ảnh/font là byte thô: gửi base64 + header nội bộ, runtime giải mã trước khi
+            # ghi ra socket (xem `X-Vis-Body-Encoding` ở web/server/README.md).
+            match fs.read_bytes(duong):
+                Ok(ds):
+                    match base64.encode(ds):
+                        Ok(b64): return http.resp(200, {"Content-Type": kieu_noi_dung(duong),
+                            "Cache-Control": "public, max-age=86400",
+                            "X-Vis-Body-Encoding": "base64"}, b64)
+                        Err(e): return http.resp(500, {}, "lỗi mã hoá: " + e.message)
+                Err(e): return http.resp(404, {"Content-Type": "text/plain; charset=utf-8"}, "không thấy: " + p)
+        if str.lower(duong).ends_with(".wasm"):
             match fs.read_bytes(duong):
                 Ok(ds):
                     match base64.encode(ds):
@@ -617,12 +92,21 @@ fn main():
                             "Cache-Control": "public, max-age=31536000, immutable"}, "b64:" + b64)
                         Err(e): return http.resp(500, {}, "lỗi mã hoá: " + e.message)
                 Err(e): return http.resp(404, {"Content-Type": "text/plain; charset=utf-8"}, "không thấy: " + p)
+        if str.lower(duong).ends_with(".html"):
+            # SSR động: trả HTML đã chèn code tour + JSON-LD; cache theo URL trong phiên.
+            match map.get(ssr_cache, p):
+                Some(html):
+                    return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
+                None:
+                    match render_trang(duong, p, ma_ssr, ids_ssr):
+                        Ok(html):
+                            ssr_cache = map.insert(ssr_cache, p, html)
+                            return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
+                        Err(e):
+                            return http.resp(500, {"Content-Type": "text/plain; charset=utf-8"}, "lỗi SSR: " + e.message)
         match fs.read(duong):
             Ok(noi_dung):
-                var cache = "public, max-age=3600"
-                if str.lower(p).ends_with(".html"):
-                    cache = "no-cache"
-                http.resp(200, {"Content-Type": kieu_noi_dung(p), "Cache-Control": cache}, noi_dung)
+                http.resp(200, {"Content-Type": kieu_noi_dung(duong), "Cache-Control": "public, max-age=3600"}, noi_dung)
             Err(e): http.resp(404, {}, "không thấy: " + p)
 
     let xu_ly = fn(req):
@@ -711,6 +195,7 @@ fn main():
         hs2 = map.insert(hs2, "Content-Security-Policy", csp)
         map.insert(dap, "headers", hs2)
 
-    match http.serve("127.0.0.1:" + str(port), xu_ly):
+    let bind_host = env.get_or("BIND_HOST", "127.0.0.1")
+    match http.serve(bind_host + ":" + str(port), xu_ly):
         Ok(_): print("viscript-web: kết thúc")
         Err(e): print("viscript-web lỗi: " + e.message)

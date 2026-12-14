@@ -1,0 +1,159 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lib/admin.vis — Dashboard `/admin` không JS và xuất CSV.
+
+use std.list
+use std.map
+use std.sqlite
+use std.str
+use std.time
+use ./tracking
+
+fn dem(db: str, sql: str, params: list[SqlValue]) -> int:
+    match sqlite.query(db, sql, params):
+        Ok(rs):
+            if rs.rows.len() > 0:
+                match sqlite.as_int(rs.rows[0][0]):
+                    Some(n): n
+                    None: 0
+            else:
+                0
+        Err(e): 0
+
+fn cac_dong(db: str, sql: str, params: list[SqlValue]) -> list[list[SqlValue]]:
+    match sqlite.query(db, sql, params):
+        Ok(rs): rs.rows
+        Err(e): []
+
+fn cot_so(dong: list[SqlValue], i: int) -> int:
+    if i < dong.len():
+        match sqlite.as_int(dong[i]):
+            Some(n): n
+            None: 0
+    else:
+        0
+
+fn cot_chu(dong: list[SqlValue], i: int) -> str:
+    if i < dong.len():
+        match sqlite.as_str(dong[i]):
+            Some(v): v
+            None: ""
+    else:
+        ""
+
+fn bieu_do(values: list[int]) -> str:
+    let muc = [" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
+    var lon = 1
+    for v in values:
+        if v > lon:
+            lon = v
+    var out = ""
+    for v in values:
+        let idx = (v * 8 + lon - 1) // lon
+        out = out + muc[idx]
+    out
+
+fn bang_html(tieu_de: str, dong: list[str]) -> str:
+    var s = "<h2>" + str.escape_html(tieu_de) + "</h2><table>"
+    for d in dong:
+        s = s + "<tr><td>" + d + "</td></tr>"
+    s + "</table>"
+
+pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
+    let hom_nay = ngay_gio(time.now_ms(), tz_gio)[0]
+    let moc7 = ngay_gio(time.now_ms() - 6 * 86400000, tz_gio)[0]
+    let moc30 = ngay_gio(time.now_ms() - 29 * 86400000, tz_gio)[0]
+    let hn = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day = ?", [SqlValue.Text(site), SqlValue.Text(hom_nay)])
+    let hn_khach = dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day = ?", [SqlValue.Text(site), SqlValue.Text(hom_nay)])
+    let n7 = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc7)])
+    let n7_khach = dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc7)])
+    let n30 = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc30)])
+    let n30_khach = dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc30)])
+    let tong = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ?", [SqlValue.Text(site)])
+    var gio24 = []
+    for i in 0..24:
+        gio24 = list.concat(gio24, [0])
+    let sql_gio = "SELECT hour, COUNT(*) FROM hits WHERE site = ? AND day = ? GROUP BY hour"
+    for dong in cac_dong(db, sql_gio, [SqlValue.Text(site), SqlValue.Text(hom_nay)]):
+        let h = cot_so(dong, 0)
+        if h >= 0 and h < 24:
+            gio24[h] = cot_so(dong, 1)
+    var ngay14 = []
+    var nhan14 = []
+    for i in 0..14:
+        let d = ngay_gio(time.now_ms() - (13 - i) * 86400000, tz_gio)[0]
+        nhan14 = list.concat(nhan14, [d])
+        let sql_ngay = "SELECT COUNT(*) FROM hits WHERE site = ? AND day = ?"
+        ngay14 = list.concat(ngay14, [dem(db, sql_ngay, [SqlValue.Text(site), SqlValue.Text(d)])])
+    var dong_top = []
+    let sql_top = "SELECT path, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY path ORDER BY c DESC LIMIT 8"
+    for dong in cac_dong(db, sql_top, [SqlValue.Text(site), SqlValue.Text(moc7)]):
+        dong_top = list.concat(dong_top, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
+    var dong_ref = []
+    let sql_ref = "SELECT referer, COUNT(*) c FROM hits WHERE site = ? AND day >= ? AND referer != '' GROUP BY referer ORDER BY c DESC LIMIT 6"
+    for dong in cac_dong(db, sql_ref, [SqlValue.Text(site), SqlValue.Text(moc7)]):
+        dong_ref = list.concat(dong_ref, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
+    var dong_tb = []
+    let sql_tb = "SELECT device, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY device ORDER BY c DESC LIMIT 5"
+    for dong in cac_dong(db, sql_tb, [SqlValue.Text(site), SqlValue.Text(moc7)]):
+        dong_tb = list.concat(dong_tb, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
+    var dong_td = []
+    let sql_td = "SELECT browser, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY browser ORDER BY c DESC LIMIT 5"
+    for dong in cac_dong(db, sql_td, [SqlValue.Text(site), SqlValue.Text(moc7)]):
+        dong_td = list.concat(dong_td, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
+    var dong_nn = []
+    let sql_nn = "SELECT lang, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY lang ORDER BY c DESC LIMIT 5"
+    for dong in cac_dong(db, sql_nn, [SqlValue.Text(site), SqlValue.Text(moc7)]):
+        dong_nn = list.concat(dong_nn, [str.escape_html(cot_chu(dong, 0)) + " — " + str(cot_so(dong, 1))])
+    var dong_gan = []
+    let sql_gan = "SELECT ts, path, status, device, referer FROM hits WHERE site = ? ORDER BY id DESC LIMIT 12"
+    for dong in cac_dong(db, sql_gan, [SqlValue.Text(site)]):
+        var dg = str.escape_html(cot_chu(dong, 0)) + " · " + str.escape_html(cot_chu(dong, 1)) + " · " + str(cot_so(dong, 2))
+        dg = dg + " · " + str.escape_html(cot_chu(dong, 3)) + " · " + str.escape_html(cot_chu(dong, 4))
+        dong_gan = list.concat(dong_gan, [dg])
+    var out = "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\">"
+    out = out + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+    out = out + "<title>Thống kê — ViScript</title><link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
+    out = out + "<h1>Thống kê truy cập — " + str.escape_html(site) + "</h1>"
+    out = out + "<p>Hôm nay: <strong>" + str(hn) + "</strong> lượt · " + str(hn_khach) + " khách &nbsp;|&nbsp; "
+    out = out + "7 ngày: <strong>" + str(n7) + "</strong> · " + str(n7_khach) + " khách &nbsp;|&nbsp; "
+    out = out + "30 ngày: <strong>" + str(n30) + "</strong> · " + str(n30_khach) + " khách &nbsp;|&nbsp; Tổng đã ghi: <strong>" + str(tong) + "</strong></p>"
+    out = out + "<h2>24 giờ hôm nay</h2><pre class=\"chart\">" + bieu_do(gio24) + "</pre>"
+    out = out + "<h2>14 ngày qua</h2><pre class=\"chart\">" + bieu_do(ngay14) + "</pre>"
+    out = out + bang_html("Trang xem nhiều (7 ngày)", dong_top)
+    out = out + bang_html("Nguồn giới thiệu (7 ngày)", dong_ref)
+    out = out + bang_html("Thiết bị (7 ngày)", dong_tb)
+    out = out + bang_html("Trình duyệt (7 ngày)", dong_td)
+    out = out + bang_html("Ngôn ngữ (7 ngày)", dong_nn)
+    out = out + bang_html("Lượt gần nhất", dong_gan)
+    out = out + "<p><a href=\"/\">Trang chủ</a> · <a href=\"/admin/stats.csv\">stats.csv (30 ngày)</a> · "
+    out = out + "<a href=\"/admin/export.csv\">export.csv (toàn bộ)</a> · <a href=\"/logout\">Đăng xuất</a></p>"
+    out + "</body></html>"
+
+pub fn csv_stats(db: str, site: str, tz_gio: int) -> str:
+    let moc30 = ngay_gio(time.now_ms() - 29 * 86400000, tz_gio)[0]
+    var out = "ngay,duong_dan,luot_xem,khach\n"
+    let sql_csv = "SELECT day, path, COUNT(*), COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day >= ? GROUP BY day, path ORDER BY day, 3 DESC"
+    for dong in cac_dong(db, sql_csv, [SqlValue.Text(site), SqlValue.Text(moc30)]):
+        let p = str.replace(cot_chu(dong, 1), "\"", "'")
+        var duong = p
+        if p.contains(","):
+            duong = "\"" + p + "\""
+        out = out + cot_chu(dong, 0) + "," + duong + "," + str(cot_so(dong, 2)) + "," + str(cot_so(dong, 3)) + "\n"
+    out
+
+pub fn csv_export(db: str, site: str) -> str:
+    var out = "ts,duong_dan,trang_thai,khach,tham_chieu,thiet_bi,trinh_duyet,ngon_ngu,nguon\n"
+    let sql_exp = "SELECT ts, path, status, visitor, referer, device, browser, lang, source FROM hits WHERE site = ? ORDER BY id"
+    for dong in cac_dong(db, sql_exp, [SqlValue.Text(site)]):
+        var vals = []
+        for i in 0..9:
+            if i == 2:
+                vals = list.concat(vals, [str(cot_so(dong, i))])
+            else:
+                let v = str.replace(cot_chu(dong, i), "\"", "'")
+                if v.contains(","):
+                    vals = list.concat(vals, ["\"" + v + "\""])
+                else:
+                    vals = list.concat(vals, [v])
+        out = out + str.join(vals, ",") + "\n"
+    out

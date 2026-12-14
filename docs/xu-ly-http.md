@@ -281,8 +281,9 @@ tự chặn trần header/body, timeout đọc và một yêu cầu mỗi kết 
 
 ### 8.2 Triển khai webhook trên máy chủ
 
-`http.serve` chỉ nên nghe **loopback** (`127.0.0.1:8080`): nó không TLS, không chống DDoS và xử lý
-tuần tự. Bài đầu-cuối (webhook JSON + `time.parse_with` + sinh docs): [`huong-dan-webhook.md`](huong-dan-webhook.md). Đặt reverse proxy làm TLS/giới hạn phía trước, systemd giữ tiến trình sống. Router nhiều tuyến + middleware:
+`http.serve` bind được `127.0.0.1:8080`, `0.0.0.0:8080`, `[::]:8080` hoặc IP LAN (VD-867). Nó vẫn
+không TLS, không chống DDoS và xử lý tuần tự, nên production nên đặt sau reverse proxy TLS/giới hạn
+truy cập; chỉ mở thẳng ra Internet khi đã chấp nhận rủi ro. Bài đầu-cuối (webhook JSON + `time.parse_with` + sinh docs): [`huong-dan-webhook.md`](huong-dan-webhook.md). Đặt reverse proxy làm TLS/giới hạn phía trước, systemd giữ tiến trình sống. Router nhiều tuyến + middleware:
 [`huong-dan-http-router.md`](huong-dan-http-router.md). Cache ETag/304:
 [`huong-dan-http-cache.md`](huong-dan-http-cache.md). Ví dụ ngắn:
 [`../vi-du/webhook-don-gian.vis`](../vi-du/webhook-don-gian.vis).

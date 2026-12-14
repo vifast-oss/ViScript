@@ -33,6 +33,11 @@ fn enc(bytes: &[u8], alphabet: &[u8; 64], pad: bool) -> String {
     out
 }
 
+/// Giải mã base64 chuẩn cho tầng hạ tầng (`http.serve` nhận thân nhị phân).
+pub(crate) fn giai_ma_chuan(s: &str) -> Result<Vec<u8>, String> {
+    dec(s, STD)
+}
+
 fn dec(s: &str, alphabet: &[u8; 64]) -> Result<Vec<u8>, String> {
     let raw = s.as_bytes();
     let mut end = raw.len();

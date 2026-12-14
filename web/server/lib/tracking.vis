@@ -1,0 +1,199 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lib/tracking.vis — Đoán ngôn ngữ, lọc bot, hash khách và ghi bảng `hits`.
+
+use std.crypto
+use std.list
+use std.map
+use std.sqlite
+use std.str
+use std.time
+use ./util
+
+fn la_bot(ua: str) -> bool:
+    let tokens = ["bot", "crawl", "spider", "slurp", "scrape", "preview", "monitor",
+                  "uptime", "pingdom", "facebookexternalhit", "whatsapp", "telegram",
+                  "discord", "headless", "phantom", "curl/", "wget/", "python-requests",
+                  "python-urllib", "aiohttp", "httpx", "go-http-client", "node-fetch",
+                  "axios", "okhttp", "java/", "libwww"]
+    for t in tokens:
+        if ua.contains(t):
+            return true
+    false
+
+fn thiet_bi(ua: str) -> str:
+    if ua.contains("ipad") or ua.contains("tablet") or ua.contains("playbook") or ua.contains("silk/"):
+        "máy tính bảng"
+    elif ua.contains("mobi") or ua.contains("iphone") or ua.contains("android") or ua.contains("phone"):
+        "điện thoại"
+    elif ua.contains("windows") or ua.contains("mac os") or ua.contains("linux") or ua.contains("cros"):
+        "máy tính"
+    else:
+        "khác"
+
+fn trinh_duyet(ua: str) -> str:
+    if ua.contains("edg/"):
+        "Edge"
+    elif ua.contains("opr/"):
+        "Opera"
+    elif ua.contains("samsungbrowser"):
+        "Samsung Internet"
+    elif ua.contains("firefox/"):
+        "Firefox"
+    elif ua.contains("fxios"):
+        "Firefox iOS"
+    elif ua.contains("crios"):
+        "Chrome iOS"
+    elif ua.contains("chrome/"):
+        "Chrome"
+    elif ua.contains("safari/"):
+        "Safari"
+    elif ua.contains("webkit"):
+        "WebKit"
+    else:
+        "khác"
+
+fn the_ngon_ngu_dau(hs: map[str, str]) -> str:
+    let al = hdr(hs, "accept-language")
+    if al == "":
+        return ""
+    let dau = str.split(str.split(al, ",")[0], ";")[0]
+    let t = str.trim(dau)
+    if t.len() > 10:
+        str.slice(t, 0, 10)
+    else:
+        t
+
+fn referer_host(ref_str: str, site: str) -> str:
+    let r = ref_str
+    if r == "":
+        return ""
+    let vi_tri = tim(r, "://")
+    var khong_scheme = r
+    if vi_tri >= 0:
+        khong_scheme = str.slice(r, vi_tri + 3, r.len())
+    let host = str.split(khong_scheme, "/")[0]
+    let h = str.lower(host)
+    if h == site or h == "www." + site or h.ends_with("." + site):
+        ""
+    elif h.len() > 80:
+        str.slice(h, 0, 80)
+    else:
+        h
+
+# ---------- Đoán ngôn ngữ (bản sao tools/lang-detect.vis, IP thắng trình duyệt) ----------
+
+fn lang_from_tag(tag: str) -> str:
+    let t = str.lower(tag)
+    if t.starts_with("vi"):
+        "vi"
+    elif t.starts_with("en"):
+        "en"
+    elif t.starts_with("ja"):
+        "ja"
+    elif t.starts_with("zh"):
+        "zh"
+    elif t.starts_with("ko"):
+        "ko"
+    else:
+        ""
+
+fn lang_from_country(code: str) -> str:
+    let c = str.upper(code)
+    if c == "VN":
+        "vi"
+    elif c in ["CN", "TW", "HK", "SG", "MO"]:
+        "zh"
+    elif c in ["KR", "KP"]:
+        "ko"
+    elif c == "JP":
+        "ja"
+    elif c in ["US", "GB", "AU", "CA", "NZ", "IE", "ZA"]:
+        "en"
+    else:
+        ""
+
+fn ip_country(hs: map[str, str]) -> str:
+    let cf = hdr(hs, "cf-ipcountry")
+    if cf != "":
+        cf
+    else:
+        hdr(hs, "x-country-code")
+
+pub fn doan_ngon_ngu(hs: map[str, str]) -> str:
+    let saved = lang_from_tag(cookie_gia_tri(hdr(hs, "cookie"), "vis-lang"))
+    if saved != "":
+        return saved
+    let by_ip = lang_from_country(ip_country(hs))
+    if by_ip != "":
+        return by_ip
+    for tag in str.split(hdr(hs, "accept-language"), ","):
+        let found = lang_from_tag(str.trim(str.split(tag, ";")[0]))
+        if found != "":
+            return found
+    "vi"
+
+fn browser_lang(hs: map[str, str]) -> str:
+    for tag in str.split(hdr(hs, "accept-language"), ","):
+        let found = lang_from_tag(str.trim(str.split(tag, ";")[0]))
+        if found != "":
+            return found
+    ""
+
+# ---------- Thời gian & hash khách ----------
+
+pub fn ngay_gio(ms: int, tz_gio: int) -> list[str]:
+    let dich = ms + tz_gio * 3600000
+    let ngay = match time.format(dich, "%Y-%m-%d"):
+        Ok(v): v
+        Err(e): ""
+    let gio_txt = match time.format(dich, "%H"):
+        Ok(v): v
+        Err(e): "0"
+    let gio = str.parse_int_or(gio_txt, 0)
+    return [ngay, str(gio)]
+
+fn visitor_hash(site: str, salt_env: str, ngay: str, ip: str, ua: str) -> str:
+    let muoi = crypto.sha256(site + "|" + ngay + "|" + salt_env)
+    str.slice(crypto.sha256(muoi + ip + "|" + ua), 0, 20)
+
+fn path_duoc_ghi(p: str) -> bool:
+    let tien_to = ["/admin", "/login", "/logout", "/api/", "/healthz", "/favicon"]
+    for t in tien_to:
+        if p.starts_with(t):
+            return false
+    let hau_to = [".css", ".js", ".json", ".png", ".jpg", ".svg", ".ico", ".woff2",
+                  ".wasm", ".zip", ".apk", ".exe", ".webmanifest", ".txt"]
+    let pl = str.lower(p)
+    for t in hau_to:
+        if pl.ends_with(t):
+            return false
+    true
+
+pub fn ghi_luot(db: str, site: str, salt_env: str, tz_gio: int, hs: map[str, str], status: int, nguon: str, duong_dan: str) -> bool:
+    let p = duong_dan
+    if nguon == "server":
+        if not path_duoc_ghi(p):
+            return false
+        if status >= 500:
+            return false
+        if la_bot(ua_nho(hs)):
+            return false
+    let ms = time.now_ms()
+    let ng = ngay_gio(ms, tz_gio)
+    let ts = match time.format_utc(ms):
+        Ok(v): v
+        Err(e): ""
+    let ua = hdr(hs, "user-agent")
+    let vis = visitor_hash(site, salt_env, ng[0], client_ip(hs), ua)
+    let r = referer_host(hdr(hs, "referer"), site)
+    let sql_ghi = "INSERT INTO hits (site, ts, day, hour, path, status, visitor, referer, device, browser, lang, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    var tham_so = [SqlValue.Text(site), SqlValue.Text(ts)]
+    tham_so = list.concat(tham_so, [SqlValue.Text(ng[0]), SqlValue.Integer(str.parse_int_or(ng[1], 0))])
+    tham_so = list.concat(tham_so, [SqlValue.Text(str.slice(p, 0, 200)), SqlValue.Integer(status), SqlValue.Text(vis)])
+    tham_so = list.concat(tham_so, [SqlValue.Text(r), SqlValue.Text(thiet_bi(str.lower(ua)))])
+    tham_so = list.concat(tham_so, [SqlValue.Text(trinh_duyet(str.lower(ua))), SqlValue.Text(the_ngon_ngu_dau(hs)), SqlValue.Text(nguon)])
+    match sqlite.execute(db, sql_ghi, tham_so):
+        Ok(n): true
+        Err(e): false
+
+# ---------- Phiên đăng nhập (cookie ký HMAC, không cần bảng session) ----------

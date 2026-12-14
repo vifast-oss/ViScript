@@ -3,7 +3,9 @@
   <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
 </p>
 
+<p align="center">
 🇻🇳 [Tiếng Việt](README.md) · 🇬🇧 [English](README.en.md) · 🇯🇵 **日本語** · 🇨🇳 [简体中文](README.zh.md) · 🇰🇷 [한국어](README.ko.md)
+</p>
 
 # ViScript
 

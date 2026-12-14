@@ -1,0 +1,150 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lib/util.vis — Tiện ích chuỗi, header, form, MIME và đường dẫn ngôn ngữ.
+
+use std.fs
+use std.map
+use std.str
+use std.crypto
+use std.list
+
+pub fn tim(s: str, sub: str) -> int:
+    match str.find(s, sub):
+        Some(i): i
+        None: -1
+
+pub fn hdr(hs: map[str, str], ten: str) -> str:
+    map.get_or(hs, ten, "")
+
+pub fn cookie_gia_tri(c: str, ten: str) -> str:
+    if c == "":
+        return ""
+    for phan in str.split(c, ";"):
+        let p = str.trim(phan)
+        let bang = tim(p, "=")
+        if bang > 0 and str.slice(p, 0, bang) == ten:
+            return str.slice(p, bang + 1, p.len())
+    ""
+
+pub fn client_ip(hs: map[str, str]) -> str:
+    let xff = hdr(hs, "x-forwarded-for")
+    if xff != "":
+        return str.trim(str.split(xff, ",")[0])
+    let xr = hdr(hs, "x-real-ip")
+    if xr != "":
+        return str.trim(xr)
+    "unknown"
+
+pub fn ua_nho(hs: map[str, str]) -> str:
+    str.lower(hdr(hs, "user-agent"))
+
+pub fn phan_tich_form(body: str) -> map[str, str]:
+    var out = {}
+    if body == "":
+        return out
+    for cap in str.split(body, "&"):
+        let eq = tim(cap, "=")
+        if eq > 0:
+            var khoa = str.slice(cap, 0, eq)
+            var gia_tri = str.slice(cap, eq + 1, cap.len())
+            gia_tri = str.replace(gia_tri, "+", " ")
+            out = map.insert(out, khoa, gia_tri)
+        else:
+            out = map.insert(out, cap, "")
+    out
+
+pub fn next_an_toan(q: map[str, str]) -> str:
+    let n = map.get_or(q, "next", "/admin")
+    if n.starts_with("/") and not n.starts_with("//") and not n.contains("\\"):
+        str.slice(n, 0, 200)
+    else:
+        "/admin"
+
+# ---------- Header bảo mật & cookie ----------
+
+pub fn kieu_noi_dung(p: str) -> str:
+    let pl = str.lower(p)
+    if pl.ends_with(".html") or pl == "/":
+        "text/html; charset=utf-8"
+    elif pl.ends_with(".css"):
+        "text/css; charset=utf-8"
+    elif pl.ends_with(".js"):
+        "text/javascript; charset=utf-8"
+    elif pl.ends_with(".json"):
+        "application/json"
+    elif pl.ends_with(".xml"):
+        "application/xml; charset=utf-8"
+    elif pl.ends_with(".svg"):
+        "image/svg+xml"
+    elif pl.ends_with(".webmanifest"):
+        "application/manifest+json"
+    elif pl.ends_with(".txt"):
+        "text/plain; charset=utf-8"
+    elif pl.ends_with(".wasm"):
+        "text/plain; charset=utf-8"
+    elif pl.ends_with(".png"):
+        "image/png"
+    elif pl.ends_with(".jpg") or pl.ends_with(".jpeg"):
+        "image/jpeg"
+    elif pl.ends_with(".ico"):
+        "image/x-icon"
+    elif pl.ends_with(".woff2"):
+        "font/woff2"
+    elif pl.ends_with(".zip"):
+        "application/zip"
+    elif pl.ends_with(".gz"):
+        "application/gzip"
+    else:
+        "application/octet-stream"
+
+pub fn la_nhi_phan(p: str) -> bool:
+    let pl = str.lower(p)
+    for t in [".png", ".jpg", ".jpeg", ".ico", ".woff2", ".zip", ".gz"]:
+        if pl.ends_with(t):
+            return true
+    false
+
+pub fn la_thu_muc(duong: str) -> bool:
+    match fs.is_dir(duong):
+        Ok(v): v
+        Err(e): false
+
+pub fn la_tap_tin(duong: str) -> bool:
+    match fs.is_file(duong):
+        Ok(v): v
+        Err(e): false
+
+# Tên tệp guide khác nhau giữa bản VI và bản dịch — cùng bảng ánh xạ với web/lang-detect.js.
+
+pub fn duong_dich(lang: str, p: str) -> str:
+    var q = p
+    if p == "/guide/bat-dau-nhanh.html":
+        q = "/guide/getting-started.html"
+    elif p == "/guide/loi-thuong-gap.html":
+        q = "/guide/common-errors.html"
+    elif p == "/guide/tra-cuu.html":
+        q = "/guide/reference.html"
+    if q == "/":
+        "/" + lang + "/"
+    else:
+        "/" + lang + q
+
+pub fn co_the_chuyen_ngon_ngu(static_dir: str, lang: str, p: str) -> bool:
+    if lang == "" or lang == "vi":
+        return false
+    var dich = duong_dich(lang, p)
+    if dich.ends_with("/"):
+        dich = dich + "index.html"
+    la_tap_tin(static_dir + dich)
+
+pub fn admin_trang_thai(password: str) -> str:
+    if password == "":
+        "TẮT (chưa đặt ADMIN_PASSWORD)"
+    else:
+        "bật"
+
+# ---------- main ----------
+
+pub fn ip_hash(salt_env: str, ip: str) -> str:
+    crypto.sha256(ip + salt_env)
+
+# ---------- Ghi lượt truy cập ----------

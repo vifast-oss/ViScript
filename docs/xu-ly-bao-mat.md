@@ -159,7 +159,7 @@ Bẫy thường gặp:
 - **Secret trong log/argv/env** — chỉ log độ dài/`has`.
 - **`rand.*` sinh token** — `rand.*` là PRNG tất định; token/khoá dùng `crypto.random_bytes`/
   `random_token`/`uuid_v4` (CSPRNG).
-- **Mở `http.serve` trực tiếp ra Internet** — không TLS, tuần tự, không rate-limit; đặt sau
-  reverse proxy TLS và bind loopback.
+- **Mở `http.serve` trực tiếp ra Internet** — không TLS, tuần tự, không rate-limit; bind
+  `0.0.0.0`/LAN được (VD-867) nhưng production nên đặt sau reverse proxy TLS và giới hạn truy cập.
 - **Tin `body`/`headers`/`query`** — là dữ liệu không tin cậy; kiểm độ dài/kiểu, trả 400 thay vì trap.
 - **Regex không giới hạn** — `regex-lite` tuyến tính nhưng vẫn nên chặn độ dài input.

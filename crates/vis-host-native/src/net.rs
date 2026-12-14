@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-63/ST-65 (VD-100/VD-105)** — `NetHost` của CLI: **TCP thật**; `http://` chỉ **loopback**,
-//! `https://` (VS3-4a) đi TLS tới host bất kỳ (vẫn qua `cap[Net]`).
+//! **ST-63/ST-65 (VD-100/VD-105)** — `NetHost` của CLI: **TCP thật**; `http://` **client** chỉ
+//! **loopback**, `https://` (VS3-4a) đi TLS tới host bất kỳ (vẫn qua `cap[Net]`). **VD-867**:
+//! `listen`/`http.serve` được bind `0.0.0.0`/`[::]`/IP LAN để chạy server trong LAN/container.
 //!
 //! Handle là chuỗi **mờ**: `"C<n>"` cho kết nối, `"L<n>"` cho listener — chương trình ngôn ngữ không
 //! thấy địa chỉ/socket. Coi **cả** `WouldBlock` (macOS trả os error 35 cho `set_read_timeout`) **và**
@@ -255,9 +256,28 @@ fn tach_dia_chi(dia_chi: &str) -> Result<(&str, u16), String> {
     Ok((host, cong))
 }
 
+/// **Nghe mọi địa chỉ** (VD-867): `listen`/`http.serve` được bind `0.0.0.0`, `[::]`, IP LAN hoặc
+/// hostname phân giải được; `connect` vẫn dùng [`chi_loopback`] nên `http://` ra ngoài không mở.
+/// Trả **mọi** địa chỉ để caller thử lần lượt; ưu tiên IPv4 để `localhost` không chờ `::1`.
+fn dia_chi_nghe(dia_chi: &str) -> Result<Vec<SocketAddr>, String> {
+    // `tach_dia_chi` kiểm host rỗng/cổng/IPv6 thiếu `]` trước khi phân giải.
+    let _ = tach_dia_chi(dia_chi)?;
+    let mut ds: Vec<SocketAddr> = dia_chi
+        .to_socket_addrs()
+        .map_err(|e| format!("địa chỉ `{dia_chi}` không phân giải được: {e}"))?
+        .collect();
+    ds.sort_by_key(|a| !a.is_ipv4());
+    ds.dedup();
+    if ds.is_empty() {
+        return Err(format!("địa chỉ `{dia_chi}` không có kết quả phân giải"));
+    }
+    Ok(ds)
+}
+
 /// **Chỉ loopback** (VD-100/105 (4)): host phải là `localhost`/`127.0.0.0/8`/`::1`, và **tất cả**
 /// địa chỉ phân giải được cũng phải loopback. Trả **mọi** địa chỉ để caller thử lần lượt (Windows
-/// thường trả `::1` trước `127.0.0.1` cho `localhost`).
+/// thường trả `::1` trước `127.0.0.1` cho `localhost`). Dùng cho **client**; server dùng
+/// [`dia_chi_nghe`] (VD-867).
 fn chi_loopback(dia_chi: &str) -> Result<Vec<SocketAddr>, String> {
     let (host, cong) = tach_dia_chi(dia_chi)?;
     let ten_loopback = host == "localhost"
@@ -510,20 +530,26 @@ impl NetHost for Net {
     }
 
     fn listen(&mut self, dia_chi: &str) -> Result<String, String> {
-        let mut ds = chi_loopback(dia_chi)?;
-        let addr = ds.remove(0);
+        let ds = dia_chi_nghe(dia_chi)?;
         self.nhat_ky("listen", dia_chi);
-        let l = TcpListener::bind(addr).map_err(|e| {
-            if e.kind() == std::io::ErrorKind::AddrInUse {
-                format!("cổng `{dia_chi}` đang bận (đã có tiến trình listen)")
-            } else {
-                format!("lỗi `listen` trên `{dia_chi}`: {e}")
+        let mut loi_cuoi: Option<(SocketAddr, std::io::Error)> = None;
+        for addr in ds {
+            match TcpListener::bind(addr) {
+                Ok(l) => {
+                    self.tiep_nghe += 1;
+                    let tay = format!("L{}", self.tiep_nghe);
+                    self.nghe.push((tay.clone(), l));
+                    return Ok(tay);
+                }
+                Err(e) => loi_cuoi = Some((addr, e)),
             }
-        })?;
-        self.tiep_nghe += 1;
-        let tay = format!("L{}", self.tiep_nghe);
-        self.nghe.push((tay.clone(), l));
-        Ok(tay)
+        }
+        let (addr, e) = loi_cuoi.expect("dia_chi_nghe luôn trả ít nhất một địa chỉ");
+        Err(if e.kind() == std::io::ErrorKind::AddrInUse {
+            format!("cổng `{dia_chi}` đang bận (đã có tiến trình listen)")
+        } else {
+            format!("lỗi `listen` trên `{dia_chi}` ({addr}): {e}")
+        })
     }
 
     fn local_addr(&mut self, tay: &str) -> Result<String, String> {
@@ -620,9 +646,10 @@ impl NetHost for Net {
 
 #[cfg(test)]
 mod tests {
-    use super::{chi_loopback, Kenh, Net, POOL_IDLE, POOL_TOI_DA};
+    use super::{chi_loopback, dia_chi_nghe, Kenh, Net, POOL_IDLE, POOL_TOI_DA};
     use std::net::{TcpListener, TcpStream};
     use std::time::{Duration, Instant};
+    use vis_core::host::NetHost;
 
     fn kenh_moi() -> Kenh {
         let l = TcpListener::bind("127.0.0.1:0").expect("bind");
@@ -660,6 +687,24 @@ mod tests {
         assert!(chi_loopback("example.com:80").is_err());
         assert!(chi_loopback("10.0.0.1:80").is_err());
         assert!(chi_loopback("[::2]:80").is_err());
+    }
+
+    /// **VD-867**: server được bind `0.0.0.0`/LAN; client `chi_loopback` vẫn chặn host ngoài.
+    #[test]
+    fn nghe_duoc_0_0_0_0_va_lan() {
+        let ds = dia_chi_nghe("0.0.0.0:0").expect("0.0.0.0 hợp lệ");
+        assert!(
+            ds.iter()
+                .any(|a| a.is_ipv4()
+                    && std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED) == a.ip()),
+            "phải có 0.0.0.0: {ds:?}"
+        );
+        let mut net = Net::moi(false);
+        let t = net.listen("0.0.0.0:0").expect("bind 0.0.0.0");
+        let addr = vis_core::host::NetHost::local_addr(&mut net, &t).expect("local_addr");
+        assert!(addr.starts_with("0.0.0.0:"), "{addr}");
+        assert!(dia_chi_nghe(":80").is_err());
+        assert!(dia_chi_nghe("127.0.0.1:99999").is_err());
     }
 
     /// **VS3-4b**: kết nối idle quá hạn bị bỏ; pool bị cắt về trần.

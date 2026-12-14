@@ -1,6 +1,9 @@
-# Thư mục staging/backup của quá trình deploy không đưa vào build context.
-# (Dockerfile chỉ COPY dist/ và nginx.conf một cách tường minh.)
+# Build context được vis-web-deploy.sh dựng tạm: vis + main.vis + dist/.
+# Không đưa backup, dữ liệu hay secrets vào image.
+.git/
 dist.new-*/
 dist.bak-*/
 dist.bad-*/
-.git/
+staging-*/
+data/
+.env

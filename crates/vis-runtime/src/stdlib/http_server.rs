@@ -7,7 +7,14 @@
 //! từng kết nối ⇒ đáp 4xx/5xx rồi **tiếp tục** vòng lặp (một request hỏng không giết server).
 
 use super::*;
-use vis_http::server::{doc_dau, dung_dap, dung_yeu_cau, tim_header, YeuCau};
+use vis_http::server::{doc_dau, dung_dap, dung_dap_bytes, dung_yeu_cau, tim_header, YeuCau};
+
+/// Thân đáp: chuỗi UTF-8 thông thường, hoặc byte thô (ảnh/font) đã giải mã từ header
+/// `X-Vis-Body-Encoding: base64` do handler đặt.
+enum ThanDap {
+    Chuoi(String),
+    NhiPhan(Vec<u8>),
+}
 
 /// Đọc header tối đa 64 KiB; mỗi lần `read` chờ tối đa 5 s (chống Slowloris).
 const HAN_DOC_MS: u64 = 5_000;
@@ -195,11 +202,14 @@ fn xu_ly(host: &mut dyn Host, conn: &str, handler: &Value, span: Span) {
                     "Content-Type".to_string(),
                     "text/plain; charset=utf-8".to_string(),
                 )],
-                "internal server error".to_string(),
+                ThanDap::Chuoi("internal server error".to_string()),
             )
         }
     };
-    let bytes = dung_dap(status, &headers, &body);
+    let bytes = match &body {
+        ThanDap::Chuoi(s) => dung_dap(status, &headers, s),
+        ThanDap::NhiPhan(b) => dung_dap_bytes(status, &headers, b),
+    };
     if let Some(net) = host.net() {
         let _ = net.write(conn, &bytes);
     }
@@ -233,13 +243,21 @@ fn theo_map(req: &YeuCau) -> Value {
 }
 
 /// Handler trả `HttpResp` → `(status, headers, body)`; sai hình dạng ⇒ 500.
-fn doc_dap(v: &Value) -> (u16, Vec<(String, String)>, String) {
+///
+/// `X-Vis-Body-Encoding: base64`: thân là base64 chuẩn, được giải mã thành byte thô và
+/// header bị bỏ trước khi gửi — dùng cho ảnh/font khi máy chủ ViScript phục vụ trực tiếp.
+fn doc_dap(v: &Value) -> (u16, Vec<(String, String)>, ThanDap) {
     let Value::Map(m) = v else {
-        return (500, vec![], "handler không trả HttpResp (map)".to_string());
+        return (
+            500,
+            vec![],
+            ThanDap::Chuoi("handler không trả HttpResp (map)".to_string()),
+        );
     };
     let mut status = 200i64;
     let mut headers = Vec::new();
     let mut body = String::new();
+    let mut b64 = false;
     for (k, val) in m.iter() {
         let Value::Str(k) = k else { continue };
         match k.as_str() {
@@ -252,6 +270,10 @@ fn doc_dap(v: &Value) -> (u16, Vec<(String, String)>, String) {
                 if let Value::Map(h) = val {
                     for (hk, hv) in h.iter() {
                         if let (Value::Str(hk), Value::Str(hv)) = (hk, hv) {
+                            if hk.eq_ignore_ascii_case("x-vis-body-encoding") {
+                                b64 = hv.eq_ignore_ascii_case("base64");
+                                continue;
+                            }
                             headers.push((hk.clone(), hv.clone()));
                         }
                     }
@@ -270,5 +292,76 @@ fn doc_dap(v: &Value) -> (u16, Vec<(String, String)>, String) {
     } else {
         500
     };
-    (status, headers, body)
+    if b64 {
+        match super::dispatch::base64::giai_ma_chuan(&body) {
+            Ok(b) => (status, headers, ThanDap::NhiPhan(b)),
+            Err(e) => (
+                500,
+                vec![(
+                    "Content-Type".to_string(),
+                    "text/plain; charset=utf-8".to_string(),
+                )],
+                ThanDap::Chuoi(format!("lỗi giải mã thân base64: {e}")),
+            ),
+        }
+    } else {
+        (status, headers, ThanDap::Chuoi(body))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dap(status: i64, headers: Vec<(&str, &str)>, body: &str) -> Value {
+        Value::map(vec![
+            (Value::Str("status".to_string()), Value::Int(status)),
+            (
+                Value::Str("headers".to_string()),
+                Value::map(
+                    headers
+                        .into_iter()
+                        .map(|(k, v)| (Value::Str(k.to_string()), Value::Str(v.to_string())))
+                        .collect(),
+                ),
+            ),
+            (Value::Str("body".to_string()), Value::Str(body.to_string())),
+        ])
+    }
+
+    #[test]
+    fn dap_base64_giai_ma_thanh_byte_va_bo_header() {
+        let v = dap(
+            200,
+            vec![
+                ("Content-Type", "image/png"),
+                ("X-Vis-Body-Encoding", "base64"),
+            ],
+            "iVBORw==",
+        );
+        let (status, headers, body) = doc_dap(&v);
+        assert_eq!(status, 200);
+        assert!(
+            !headers
+                .iter()
+                .any(|(k, _)| k.eq_ignore_ascii_case("x-vis-body-encoding")),
+            "{headers:?}"
+        );
+        match body {
+            ThanDap::NhiPhan(b) => assert_eq!(b, b"\x89PNG"),
+            ThanDap::Chuoi(_) => panic!("phải là byte thô"),
+        }
+    }
+
+    #[test]
+    fn dap_base64_hong_thanh_500() {
+        let v = dap(
+            200,
+            vec![("X-Vis-Body-Encoding", "base64")],
+            "không-phải-base64!",
+        );
+        let (status, _, body) = doc_dap(&v);
+        assert_eq!(status, 500);
+        assert!(matches!(body, ThanDap::Chuoi(_)));
+    }
 }

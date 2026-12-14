@@ -1,9 +1,40 @@
-FROM nginx:1.27-alpine
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Image production cho viscript.vifast.org: chạy TRỰC TIẾP máy chủ ViScript
+# (web/server/main.vis), không còn nginx. Traefik của Coolify lo TLS/HTTP/2.
+#
+# Build context do vis-web-deploy.sh chuẩn bị:
+#   vis       - binary release đã build từ repo này
+#   server/   - web/server (main.vis + lib/*.vis)
+#   dist/     - web/dist đã qua vis-web-build
+#
+# Base Ubuntu 24.04 khớp glibc 2.39 của binary build trên host Ubuntu 26.04;
+# Debian bookworm chỉ có glibc 2.36 nên không chạy được binary này.
+FROM ubuntu:24.04
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY dist/ /usr/share/nginx/html/
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates wget \
+ && rm -rf /var/lib/apt/lists/*
 
-EXPOSE 80
+RUN useradd -u 10001 -m visweb \
+ && mkdir -p /app/web/server /app/web/dist /app/data \
+ && chown -R visweb:visweb /app
 
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -qO- http://127.0.0.1/healthz > /dev/null || exit 1
+COPY vis /usr/local/bin/vis
+COPY server/ /app/web/server/
+COPY dist/ /app/web/dist/
+RUN chmod 0755 /usr/local/bin/vis \
+ && chown -R visweb:visweb /app/web /app/data
+
+USER visweb
+WORKDIR /app
+# VD-867: http.serve được bind 0.0.0.0 (LAN/container), không cần relay TCP.
+ENV BIND_HOST=0.0.0.0 \
+    PORT=8080 \
+    STATIC_DIR=/app/web/dist \
+    DATA_DIR=/app/data
+
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1
+
+CMD ["/usr/local/bin/vis", "run", "--no-strict-caps", "/app/web/server/main.vis"]

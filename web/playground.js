@@ -36,7 +36,11 @@ function loadLessons() {
               const ov = await ri.json();
               for (const l of lessons) {
                 const o = ov[l.id]?.[PAGE_LANG];
-                if (o) { if (o.title) l.title = o.title; if (o.description) l.description = o.description; }
+                if (o) {
+                  if (o.title) l.title = o.title;
+                  if (o.description) l.description = o.description;
+                  if (o.code) l.code = o.code;
+                }
               }
             }
           } catch { /* giữ nguyên bản vi */ }

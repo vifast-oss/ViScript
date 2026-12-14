@@ -1,19 +1,35 @@
-# Production compose for viscript.vifast.org (playground tĩnh ViScript, Phương án A).
-# Container joins the external `coolify` network so the Coolify Traefik
-# instance on the same host discovers it via docker labels.
-# TLS: Let's Encrypt via Traefik (certresolver `letsencrypt`).
-# Entrypoints on this host are `http`/`https` (verified by live container labels, w2 doc §1).
+# Production compose cho viscript.vifast.org: máy chủ ViScript trực tiếp,
+# KHÔNG dùng nginx. Container phục vụ cả tĩnh, /admin, /login, /api/track,
+# /healthz và wasm (dạng base64 "b64:..."). ViScript bind 0.0.0.0:8080 (VD-867).
+#
+# Traefik của Coolify trên cùng host lo TLS/HTTP2 qua docker labels.
+# Dữ liệu SQLite nằm trong named volume để rebuild image không mất hits/admin.
+# Secrets đọc từ /opt/viscript-web/.env qua `docker compose --env-file .env`.
+name: viscript-web
 
 services:
   web:
-    build: .
+    # Thư mục build do deploy ghi vào .env: build-<timestamp> (vis + main.vis + dist).
+    build: ${VIS_BUILD_DIR:-.}
     image: viscript-web:latest
     container_name: viscript-web
     restart: unless-stopped
     expose:
-      - "80"
+      - "8080"
     networks:
       - coolify
+    environment:
+      BIND_HOST: "0.0.0.0"
+      PORT: "8080"
+      STATIC_DIR: "/app/web/dist"
+      DATA_DIR: "/app/data"
+      SITE_HOST: "${SITE_HOST:-viscript.vifast.org}"
+      STATS_SALT: "${STATS_SALT:-}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      ADMIN_SESSION_HOURS: "${ADMIN_SESSION_HOURS:-12}"
+      ADMIN_TZ_OFFSET: "${ADMIN_TZ_OFFSET:-7}"
+    volumes:
+      - viscript-data:/app/data
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=coolify"
@@ -29,7 +45,7 @@ services:
       - "traefik.http.routers.viscript-https.tls=true"
       - "traefik.http.routers.viscript-https.tls.certresolver=letsencrypt"
       - "traefik.http.routers.viscript-https.service=viscript"
-      - "traefik.http.services.viscript.loadbalancer.server.port=80"
+      - "traefik.http.services.viscript.loadbalancer.server.port=8080"
     pids_limit: 64
     security_opt:
       - no-new-privileges:true
@@ -39,11 +55,14 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 10s
+
+volumes:
+  viscript-data:
 
 networks:
   coolify:

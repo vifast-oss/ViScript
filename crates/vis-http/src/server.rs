@@ -281,6 +281,12 @@ pub fn ly_do(status: u16) -> &'static str {
 /// Dựng đáp HTTP/1.1: tự tính `Content-Length`, bỏ `Content-Length`/`Transfer-Encoding`/
 /// `Connection` do handler đặt (chống response splitting), thêm `Connection: close`.
 pub fn dung_dap(status: u16, headers: &[(String, String)], body: &str) -> Vec<u8> {
+    dung_dap_bytes(status, headers, body.as_bytes())
+}
+
+/// Như [`dung_dap`] nhưng thân là byte thô — dùng cho ảnh/font nhị phân mà máy chủ ViScript
+/// phục vụ trực tiếp (xem `X-Vis-Body-Encoding: base64` ở `web/server/README.md`).
+pub fn dung_dap_bytes(status: u16, headers: &[(String, String)], body: &[u8]) -> Vec<u8> {
     let status = if (100..=599).contains(&status) {
         status
     } else {
@@ -319,7 +325,7 @@ pub fn dung_dap(status: u16, headers: &[(String, String)], body: &str) -> Vec<u8
         )
         .as_bytes(),
     );
-    out.extend_from_slice(body.as_bytes());
+    out.extend_from_slice(body);
     out
 }
 
@@ -447,5 +453,17 @@ mod tests {
             s.contains("Content-Type: text/plain; charset=utf-8\r\n"),
             "{s}"
         );
+    }
+
+    #[test]
+    fn dap_nhi_phan_giu_nguyen_byte_va_content_length() {
+        let body = [0x89u8, 0x50, 0x4e, 0x47, 0x00, 0xff];
+        let d = dung_dap_bytes(200, &[("Content-Type".into(), "image/png".into())], &body);
+        let sep = d.windows(4).position(|w| w == b"\r\n\r\n").unwrap() + 4;
+        let (head, tail) = d.split_at(sep);
+        let head = String::from_utf8_lossy(head);
+        assert!(head.contains("Content-Type: image/png\r\n"), "{head}");
+        assert!(head.contains("Content-Length: 6\r\n"), "{head}");
+        assert_eq!(tail, body);
     }
 }

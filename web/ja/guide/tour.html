@@ -43,6 +43,7 @@
 <a class="skip-link" href="#main">ナビゲーションをスキップして本文へ</a>
 <nav class="mainnav" aria-label="メインナビゲーション">
 <a class="brand" href="../index.html" aria-label="ViScript、ホーム"><img class="brand-icon" src="../../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
+<a href="../index.html">ホーム</a>
 <a href="../playground.html">コードを実行</a>
 <a href="./tour.html" aria-current="page">ツアーで学ぶ</a>
 <a href="./getting-started.html">はじめに</a>
@@ -59,7 +60,7 @@
 <h2>レッスン1 - こんにちは（レベル 1/5）</h2>
 <p>printで最初の1行を表示します。</p>
 <div class="pg-embed" data-lesson="xin-chao"></div>
-<p>表示されます: <code>Xin chào, ViScript!</code>.</p>
+<p>表示されます: <code>こんにちは、ViScript！</code>.</p>
 <p><a href="../playground.html?lesson=xin-chao">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン2 - 単位付き数値（レベル 1/5）</h2>
 <p>単位付き数値を探ります：容量と時間の加算でも正しい結果が得られます。</p>
@@ -74,12 +75,12 @@
 <h2>レッスン4 - キーボード入力を読む（レベル 2/5）</h2>
 <p>io.eprintでプロンプトを出し、io.read_lineで1行を読みます。</p>
 <div class="pg-embed" data-lesson="nhap-ban-phim"></div>
-<p>表示されます: 入力欄が空のときは <code>Xin chào, bạn!</code>。プレイグラウンドの入力欄に <code>Minh</code> と <code>18</code> を入れると、結果は <code>Xin chào, Minh!</code> と <code>Tuổi: 18</code> になります。</p>
+<p>表示されます: 入力欄が空のときは <code>こんにちは、あなた！</code>。プレイグラウンドの入力欄に <code>ゆき</code> と <code>25</code> を入れると、結果は <code>こんにちは、ゆき！</code> と <code>年齢: 25</code> になります。</p>
 <p><a href="../playground.html?lesson=nhap-ban-phim">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン5 - 最初の関数（レベル 2/5）</h2>
 <p>型が明確な関数を定義し、挨拶や二乗に使います。</p>
 <div class="pg-embed" data-lesson="ham"></div>
-<p>表示されます: <code>Chào Minh, hẹn gặp lại!</code>, <code>49</code>.</p>
+<p>表示されます: <code>こんにちは ゆきさん、またね！</code>, <code>49</code>.</p>
 <p><a href="../playground.html?lesson=ham">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン6 - リストと変換（レベル 2/5）</h2>
 <p>map、filter、sumで数値リストを変換して畳み込みます。</p>
@@ -89,32 +90,32 @@
 <h2>レッスン7 - Unicode文字列（レベル 2/5）</h2>
 <p>文字列をUnicode文字に分割し、逆転させて回文か判定します。</p>
 <div class="pg-embed" data-lesson="chuoi-unicode"></div>
-<p>表示されます: <code>tpircSiV</code>, <code>madam palindrome=true</code>.</p>
+<p>表示されます: <code>tpircSiV</code>, <code>madam は回文=true</code>.</p>
 <p><a href="../playground.html?lesson=chuoi-unicode">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン8 - リストとmapの集計（レベル 3/5）</h2>
 <p>reduceで合計し、降順に並べ、地域コードmapを反転します。</p>
 <div class="pg-embed" data-lesson="tong-hop"></div>
-<p>表示されます: <code>tổng: 305</code>, <code>đảo mã: {1: Bắc, 2: Nam, 3: Trung}</code>.</p>
+<p>表示されます: <code>合計: 305</code>, <code>コードを逆転: {1: 北, 2: 南, 3: 中央}</code>.</p>
 <p><a href="../playground.html?lesson=tong-hop">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン9 - バージョン検証（レベル 3/5）</h2>
 <p>最小バージョンと比較し、合格・旧い・不正に分類します。</p>
 <div class="pg-embed" data-lesson="version-gate"></div>
-<p>表示されます: <code>1.10.0-rc.1 đạt</code>, <code>01.0.0 không hợp lệ</code>, <code>build bị bỏ qua: 0</code>.</p>
+<p>表示されます: <code>1.10.0-rc.1 合格</code>, <code>01.0.0 無効</code>, <code>ビルドメタデータは無視されます: 0</code>.</p>
 <p><a href="../playground.html?lesson=version-gate">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン10 - 売上レポート（レベル 3/5）</h2>
 <p>地域ごとに売上を集計し、頻度を数え、gcd・lcm・素数判定を使います。</p>
 <div class="pg-embed" data-lesson="bao-cao-so"></div>
-<p>表示されます: <code>Bắc: 240</code>, <code>tổng: 520</code>, <code>97 nguyên tố? true</code>.</p>
+<p>表示されます: <code>北: 240</code>, <code>合計: 520</code>, <code>97 は素数？ true</code>.</p>
 <p><a href="../playground.html?lesson=bao-cao-so">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン11 - メモリ内TSVレポート（レベル 4/5）</h2>
 <p>文字列からTSVを読み、地域別に収益を合計してTSVで書き戻します。</p>
 <div class="pg-embed" data-lesson="tsv-report"></div>
-<p>表示されます: <code>Bắc	150</code>, <code>Nam	95</code>.</p>
+<p>表示されます: <code>北	150</code>, <code>南	95</code>.</p>
 <p><a href="../playground.html?lesson=tsv-report">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン12 - ログ解析（レベル 4/5）</h2>
 <p>正規表現でログ行を解析し、レベルを数え、時間とエラーを合計します。</p>
 <div class="pg-embed" data-lesson="log-analyzer"></div>
-<p>表示されます: <code>lỗi=2 tổng_ms=145</code>, <code>INFO=3</code>.</p>
+<p>表示されます: <code>行数=5 エラー数=2 合計ms=145</code>, <code>INFO=3</code>.</p>
 <p><a href="../playground.html?lesson=log-analyzer">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン13 - TOMLとJSONの設定（レベル 4/5）</h2>
 <p>ベースのTOML設定を読み、JSONマージ・パッチを重ね、統合済み設定を表示します。</p>
@@ -124,37 +125,37 @@
 <h2>レッスン14 - 学級レポート（総合）（レベル 5/5）</h2>
 <p>SinhVienレコード、オプショナルな点数、エラー結果を総合して成績付きレポートを作ります。</p>
 <div class="pg-embed" data-lesson="bao-cao-lop"></div>
-<p>表示されます: <code>An: 9 điểm (giỏi)</code>, <code>Em: 8 điểm (khá)</code>.</p>
+<p>表示されます: <code>あおい: 9 点 (優)</code>, <code>めぐみ: 8 点 (良)</code>.</p>
 <p><a href="../playground.html?lesson=bao-cao-lop">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン15 - レコードとwith更新（レベル 3/5）</h2>
 <p>3フィールドのレコードを定義し、{...}で値を作り、関数で合計し、withで更新します。</p>
 <div class="pg-embed" data-lesson="ban-ghi-with"></div>
-<p>表示されます: <code>Áo thun: 120 x 3 = 360</code>, <code>Áo thun: 120 x 5 = 600</code>, <code>bản gốc còn 3 chiếc</code>.</p>
+<p>表示されます: <code>Tシャツ: 120 x 3 = 360</code>, <code>Tシャツ: 120 x 5 = 600</code>, <code>元のレコードはまだ 3 個</code>.</p>
 <p><a href="../playground.html?lesson=ban-ghi-with">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン16 - Resultによる制御されたエラー（レベル 3/5）</h2>
 <p>Result[T, E]でOk/Errを返し、プログラムを落とさずに処理します。</p>
 <div class="pg-embed" data-lesson="ket-qua-result"></div>
-<p>表示されます: <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = không chia được cho 0 (tử số = 7)</code>.</p>
+<p>表示されます: <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = 0 では割れません（分子 = 7）</code>.</p>
 <p><a href="../playground.html?lesson=ket-qua-result">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン17 - Enumと条件分岐match（レベル 4/5）</h2>
 <p>データを持つvariantを持つenumを定義し、matchで面積を計算します。</p>
 <div class="pg-embed" data-lesson="enum-match"></div>
-<p>表示されます: <code>12.56</code>, <code>tròn lớn (r=20)</code>, <code>vuông 4 x 4</code>, <code>rỗng</code>.</p>
+<p>表示されます: <code>12.56</code>, <code>大きな円 (r=20)</code>, <code>正方形 4 x 4</code>, <code>空</code>.</p>
 <p><a href="../playground.html?lesson=enum-match">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン18 - クロージャと高階関数（レベル 4/5）</h2>
 <p>ラムダは外側の変数を捕捉し、map/filter/reduceに関数値として渡せます。</p>
 <div class="pg-embed" data-lesson="closure-ham-bac-cao"></div>
-<p>表示されます: <code>nhân với he_so=3: [3, 6, 9, 12, 15, 18]</code>, <code>tổng (reduce + lambda): 21</code>, <code>tần suất An=3, Bình=2, Chi=1</code>.</p>
+<p>表示されます: <code>he_so=3 を掛ける: [3, 6, 9, 12, 15, 18]</code>, <code>合計（reduce + lambda）: 21</code>, <code>頻度 あおい=3, ゆい=2, はな=1</code>.</p>
 <p><a href="../playground.html?lesson=closure-ham-bac-cao">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン19 - spawn/awaitによる非同期（レベル 4/5）</h2>
 <p>spawnでタスクを作りawaitで待つと、値がタスクを流れます。</p>
 <div class="pg-embed" data-lesson="bat-dong-bo-async"></div>
-<p>表示されます: <code>đã tạo 2 tác vụ</code>, <code>kết quả t1 = 10</code>, <code>tổng = 30</code>.</p>
+<p>表示されます: <code>2つのタスクを作成しました</code>, <code>t1 の結果 = 10</code>, <code>合計 = 30</code>.</p>
 <p><a href="../playground.html?lesson=bat-dong-bo-async">このレッスンをプレイグラウンドで実行</a></p>
 <h2>レッスン20 - Traitとimpl（レベル 5/5）</h2>
 <p>1メソッドのtraitを宣言し、2つの型がimpl Trait for Typeで実装し、Showをderiveします。</p>
 <div class="pg-embed" data-lesson="trait-impl"></div>
-<p>表示されます: <code>An được 9 điểm</code>, <code>Lan dạy môn Toán</code>, <code>Học sinh: An được 9 điểm</code>.</p>
+<p>表示されます: <code>あおい は 9 点</code>, <code>ゆい は 数学 を教えています</code>, <code>生徒: あおい は 9 点</code>.</p>
 <p><a href="../playground.html?lesson=trait-impl">このレッスンをプレイグラウンドで実行</a></p>
 <hr>
 </main>

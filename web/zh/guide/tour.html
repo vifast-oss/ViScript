@@ -46,6 +46,7 @@
 <a class="skip-link" href="#main">跳过导航，直达内容</a>
 <nav class="mainnav" aria-label="主导航">
 <a class="brand" href="../index.html" aria-label="ViScript，主页"><img class="brand-icon" src="../../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
+<a href="../index.html">首页</a>
 <a href="../playground.html">运行代码</a>
 <a href="./tour.html" aria-current="page">学习导览</a>
 <a href="./getting-started.html">快速入门</a>
@@ -62,7 +63,7 @@
 <h2>第1课 - 你好（级别 1/5）</h2>
 <p>用 print 打印你的第一行文字。</p>
 <div class="pg-embed" data-lesson="xin-chao"></div>
-<p>你会看到： <code>Xin chào, ViScript!</code>.</p>
+<p>你会看到： <code>你好，ViScript！</code>.</p>
 <p><a href="../playground.html?lesson=xin-chao">在本练习场运行本课</a></p>
 <h2>第2课 - 带单位的数字（级别 1/5）</h2>
 <p>探索带单位的数字：容量与时长的跨单位加法依然得到正确结果。</p>
@@ -77,12 +78,12 @@
 <h2>第4课 - 读取键盘输入（级别 2/5）</h2>
 <p>用 io.eprint 提示、用 io.read_line 读取一行输入。</p>
 <div class="pg-embed" data-lesson="nhap-ban-phim"></div>
-<p>你会看到：输入框为空时显示 <code>Xin chào, bạn!</code>；在练习场的输入框中填入 <code>Minh</code> 和 <code>18</code>，结果则是 <code>Xin chào, Minh!</code> 和 <code>Tuổi: 18</code>。</p>
+<p>你会看到：输入框为空时显示 <code>你好，朋友！</code>；在练习场的输入框中填入 <code>小明</code> 和 <code>28</code>，结果则是 <code>你好，小明！</code> 和 <code>年龄：28</code>。</p>
 <p><a href="../playground.html?lesson=nhap-ban-phim">在本练习场运行本课</a></p>
 <h2>第5课 - 你的第一个函数（级别 2/5）</h2>
 <p>定义一个类型明确的函数，用它向某人问好并求平方。</p>
 <div class="pg-embed" data-lesson="ham"></div>
-<p>你会看到： <code>Chào Minh, hẹn gặp lại!</code>, <code>49</code>.</p>
+<p>你会看到： <code>你好，小明，下次见！</code>, <code>49</code>.</p>
 <p><a href="../playground.html?lesson=ham">在本练习场运行本课</a></p>
 <h2>第6课 - 列表与变换（级别 2/5）</h2>
 <p>用 map、filter 和 sum 变换并归约一列数字。</p>
@@ -97,27 +98,27 @@
 <h2>第8课 - 列表与 map 的聚合（级别 3/5）</h2>
 <p>用 reduce 求和、降序排序，并反转地区代码 map。</p>
 <div class="pg-embed" data-lesson="tong-hop"></div>
-<p>你会看到： <code>tổng: 305</code>, <code>đảo mã: {1: Bắc, 2: Nam, 3: Trung}</code>.</p>
+<p>你会看到： <code>总计：305</code>, <code>反转编码：{1: 北方, 2: 南方, 3: 中部}</code>.</p>
 <p><a href="../playground.html?lesson=tong-hop">在本练习场运行本课</a></p>
 <h2>第9课 - 版本校验（级别 3/5）</h2>
 <p>与最低版本比较，并判定为通过、过旧或无效。</p>
 <div class="pg-embed" data-lesson="version-gate"></div>
-<p>你会看到： <code>1.10.0-rc.1 đạt</code>, <code>01.0.0 không hợp lệ</code>, <code>build bị bỏ qua: 0</code>.</p>
+<p>你会看到： <code>1.10.0-rc.1 达标</code>, <code>01.0.0 不合法</code>, <code>已忽略构建元数据：0</code>.</p>
 <p><a href="../playground.html?lesson=version-gate">在本练习场运行本课</a></p>
 <h2>第10课 - 销售报告（级别 3/5）</h2>
 <p>按地区分组统计销售额、计数频率，并使用 gcd、lcm 与素数判定。</p>
 <div class="pg-embed" data-lesson="bao-cao-so"></div>
-<p>你会看到： <code>Bắc: 240</code>, <code>tổng: 520</code>, <code>97 nguyên tố? true</code>.</p>
+<p>你会看到： <code>北方: 240</code>, <code>总计：520</code>, <code>97 是素数吗？true</code>.</p>
 <p><a href="../playground.html?lesson=bao-cao-so">在本练习场运行本课</a></p>
 <h2>第11课 - 内存 TSV 报告（级别 4/5）</h2>
 <p>从字符串读取 TSV、按地区汇总收入，再写回 TSV。</p>
 <div class="pg-embed" data-lesson="tsv-report"></div>
-<p>你会看到： <code>Bắc	150</code>, <code>Nam	95</code>.</p>
+<p>你会看到： <code>北方	150</code>, <code>南方	95</code>.</p>
 <p><a href="../playground.html?lesson=tsv-report">在本练习场运行本课</a></p>
 <h2>第12课 - 日志分析（级别 4/5）</h2>
 <p>用正则解析日志行，统计日志级别，汇总时长与错误。</p>
 <div class="pg-embed" data-lesson="log-analyzer"></div>
-<p>你会看到： <code>lỗi=2 tổng_ms=145</code>, <code>INFO=3</code>.</p>
+<p>你会看到： <code>行数=5 错误=2 总毫秒=145</code>, <code>INFO=3</code>.</p>
 <p><a href="../playground.html?lesson=log-analyzer">在本练习场运行本课</a></p>
 <h2>第13课 - TOML 与 JSON 配置（级别 4/5）</h2>
 <p>读取基础 TOML 配置，叠加 JSON 合并补丁，打印合并后的配置。</p>
@@ -127,37 +128,37 @@
 <h2>第14课 - 班级报告（综合）（级别 5/5）</h2>
 <p>综合 SinhVien 记录、可选成绩与错误结果，生成带等级的报告。</p>
 <div class="pg-embed" data-lesson="bao-cao-lop"></div>
-<p>你会看到： <code>An: 9 điểm (giỏi)</code>, <code>Em: 8 điểm (khá)</code>.</p>
+<p>你会看到： <code>小安：9 分（优秀）</code>, <code>小明：8 分（良好）</code>.</p>
 <p><a href="../playground.html?lesson=bao-cao-lop">在本练习场运行本课</a></p>
 <h2>第15课 - 记录与 with 更新（级别 3/5）</h2>
 <p>定义三字段记录、用 {...} 构造值、用函数合计价格，并用 with 更新。</p>
 <div class="pg-embed" data-lesson="ban-ghi-with"></div>
-<p>你会看到： <code>Áo thun: 120 x 3 = 360</code>, <code>Áo thun: 120 x 5 = 600</code>, <code>bản gốc còn 3 chiếc</code>.</p>
+<p>你会看到： <code>T恤衫: 120 x 3 = 360</code>, <code>T恤衫: 120 x 5 = 600</code>, <code>原对象还有 3 件</code>.</p>
 <p><a href="../playground.html?lesson=ban-ghi-with">在本练习场运行本课</a></p>
 <h2>第16课 - 用 Result 受控报错（级别 3/5）</h2>
 <p>用 Result[T, E] 返回 Ok 或 Err 而不崩溃。本课演示 match 驱动的处理。</p>
 <div class="pg-embed" data-lesson="ket-qua-result"></div>
-<p>你会看到： <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = không chia được cho 0 (tử số = 7)</code>.</p>
+<p>你会看到： <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = 不能除以 0（分子 = 7）</code>.</p>
 <p><a href="../playground.html?lesson=ket-qua-result">在本练习场运行本课</a></p>
 <h2>第17课 - 枚举与条件 match（级别 4/5）</h2>
 <p>定义带数据变体的 enum（一个变体含两个字段），用 match 计算面积。</p>
 <div class="pg-embed" data-lesson="enum-match"></div>
-<p>你会看到： <code>12.56</code>, <code>tròn lớn (r=20)</code>, <code>vuông 4 x 4</code>, <code>rỗng</code>.</p>
+<p>你会看到： <code>12.56</code>, <code>大圆 (r=20)</code>, <code>正方形 4 x 4</code>, <code>空</code>.</p>
 <p><a href="../playground.html?lesson=enum-match">在本练习场运行本课</a></p>
 <h2>第18课 - 闭包与高阶函数（级别 4/5）</h2>
 <p>Lambda 捕获外层变量，并可作为函数值传入 map/filter/reduce。本例对列表求和、用集合去重。</p>
 <div class="pg-embed" data-lesson="closure-ham-bac-cao"></div>
-<p>你会看到： <code>nhân với he_so=3: [3, 6, 9, 12, 15, 18]</code>, <code>tổng (reduce + lambda): 21</code>, <code>tần suất An=3, Bình=2, Chi=1</code>.</p>
+<p>你会看到： <code>乘以 he_so=3：[3, 6, 9, 12, 15, 18]</code>, <code>总计（reduce + lambda）：21</code>, <code>频次 小安=3，小平=2，小芝=1</code>.</p>
 <p><a href="../playground.html?lesson=closure-ham-bac-cao">在本练习场运行本课</a></p>
 <h2>第19课 - 用 spawn/await 异步（级别 4/5）</h2>
 <p>用 spawn 创建任务、用 await 等待，值在任务间流动。本例文件本身逐步讲解。</p>
 <div class="pg-embed" data-lesson="bat-dong-bo-async"></div>
-<p>你会看到： <code>đã tạo 2 tác vụ</code>, <code>kết quả t1 = 10</code>, <code>tổng = 30</code>.</p>
+<p>你会看到： <code>已创建 2 个任务</code>, <code>t1 结果 = 10</code>, <code>总计 = 30</code>.</p>
 <p><a href="../playground.html?lesson=bat-dong-bo-async">在本练习场运行本课</a></p>
 <h2>第20课 - Trait 与 impl（级别 5/5）</h2>
 <p>声明一个单方法 trait；两个不同类型通过 impl Trait for Type 实现它，并都派生 Show。</p>
 <div class="pg-embed" data-lesson="trait-impl"></div>
-<p>你会看到： <code>An được 9 điểm</code>, <code>Lan dạy môn Toán</code>, <code>Học sinh: An được 9 điểm</code>.</p>
+<p>你会看到： <code>小安 得了 9 分</code>, <code>小兰 教授 数学</code>, <code>学生：小安 得了 9 分</code>.</p>
 <p><a href="../playground.html?lesson=trait-impl">在本练习场运行本课</a></p>
 <hr>
 </main>

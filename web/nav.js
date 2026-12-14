@@ -72,6 +72,8 @@
     const links = [...swStatic.querySelectorAll("a")];
     if (links.length > 1) {
       const full = { vi: "🇻🇳 Tiếng Việt", en: "🇬🇧 English", ja: "🇯🇵 日本語", "zh-Hans": "🇨🇳 简体中文", ko: "🇰🇷 한국어" };
+      const short = { vi: "🇻🇳 VI", en: "🇬🇧 EN", ja: "🇯🇵 JA", "zh-Hans": "🇨🇳 中文", ko: "🇰🇷 한국어" };
+      const mobile = window.matchMedia("(max-width: 640px)").matches;
       const picker = document.createElement("label");
       picker.className = "lang-picker";
       const sel = document.createElement("select");
@@ -81,7 +83,7 @@
         const code = link.getAttribute("hreflang") || "";
         const opt = document.createElement("option");
         opt.value = link.href;
-        opt.textContent = full[code] || link.textContent.trim();
+        opt.textContent = (mobile ? short : full)[code] || link.textContent.trim();
         if (link.getAttribute("aria-current") === "true") opt.selected = true;
         sel.appendChild(opt);
       }
@@ -99,7 +101,8 @@
       chev.setAttribute("aria-hidden", "true");
       chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
       picker.appendChild(chev);
-      panel.append(picker);
+      // Bộ chọn ngôn ngữ luôn nằm ngoài menu mobile, cạnh GitHub + nút menu.
+      nav.insertBefore(picker, github);
       nav.classList.add("has-lang-picker");
     }
   }

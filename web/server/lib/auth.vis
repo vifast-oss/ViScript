@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lib/auth.vis — Phiên đăng nhập HMAC, rate-limit và trang `/login`.
+
+use std.crypto
+use std.map
+use std.sqlite
+use std.str
+use std.time
+use ./util
+
+fn bi_mat(site: str, password: str, salt_env: str) -> str:
+    crypto.sha256(site + "|" + password + "|" + salt_env)
+
+fn ky_phien(site: str, password: str, salt_env: str, stamp: int) -> str:
+    str.slice(crypto.hmac_sha256(bi_mat(site, password, salt_env), site + ":" + str(stamp)), 0, 40)
+
+pub fn phien_hop_le(cookie: str, site: str, password: str, salt_env: str, gio_han: int) -> bool:
+    let v = cookie_gia_tri(cookie, "vf_admin")
+    if v == "":
+        return false
+    let dot = tim(v, ".")
+    if dot <= 0:
+        return false
+    let stamp_txt = str.slice(v, 0, dot)
+    let sig = str.slice(v, dot + 1, v.len())
+    let stamp = str.parse_int_or(stamp_txt, -1)
+    if stamp < 0:
+        return false
+    let tuoi = time.now_ms() // 1000 - stamp
+    if tuoi < -60 or tuoi > gio_han * 3600:
+        return false
+    crypto.ct_eq(sig, ky_phien(site, password, salt_env, stamp))
+
+pub fn gioi_han_login(db: str, ip: str, salt_env: str) -> bool:
+    let h = ip_hash(salt_env, ip)
+    let tu = time.now_ms() // 1000 - 600
+    let sql_dem = "SELECT COUNT(*) FROM login_attempts WHERE ip_hash = ? AND ts >= ?"
+    match sqlite.query(db, sql_dem, [SqlValue.Text(h), SqlValue.Integer(tu)]):
+        Ok(rs):
+            if rs.rows.len() > 0:
+                match sqlite.as_int(rs.rows[0][0]):
+                    Some(n): n >= 6
+                    None: false
+            else:
+                false
+        Err(e): false
+
+pub fn ghi_lan_login(db: str, ip: str, salt_env: str) -> Result[int, Error]:
+    sqlite.execute(db, "INSERT INTO login_attempts (ip_hash, ts) VALUES (?, ?)",
+                   [SqlValue.Text(ip_hash(salt_env, ip)), SqlValue.Integer(time.now_ms() // 1000)])
+
+pub fn cookie_phien(xfp: str, site: str, password: str, salt_env: str, gio_han: int) -> str:
+    let stamp = time.now_ms() // 1000
+    var secure = ""
+    if xfp == "https":
+        secure = "; Secure"
+    let dau_cookie = "vf_admin=" + str(stamp) + "." + ky_phien(site, password, salt_env, stamp)
+    return dau_cookie + "; Path=/; Max-Age=" + str(gio_han * 3600) + "; HttpOnly; SameSite=Lax" + secure
+
+# ---------- Truy vấn dashboard ----------
+
+pub fn trang_login(next_url: str, loi: str) -> str:
+    var thong_bao = ""
+    if loi != "":
+        thong_bao = "<p class=\"err\">" + str.escape_html(loi) + "</p>"
+    var out = "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\">"
+    out = out + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+    out = out + "<title>Đăng nhập quản trị — ViScript</title><link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
+    out = out + "<h1>Đăng nhập quản trị</h1>" + thong_bao
+    out = out + "<form method=\"post\" action=\"/login\">"
+    out = out + "<input type=\"hidden\" name=\"next\" value=\"" + str.escape_html(next_url) + "\">"
+    out = out + "<label>Mật khẩu <input type=\"password\" name=\"password\" autocomplete=\"current-password\" required></label> "
+    out = out + "<button type=\"submit\">Đăng nhập</button></form>"
+    out + "<p><a href=\"/\">Trang chủ</a></p></body></html>"
+
+# ---------- Phục vụ tệp tĩnh ----------
+
+pub const PORTAL_CSS: str = "body {{ font-family: -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif; background: #fff8ec; color: #3b2a22; margin: 0 auto; max-width: 56rem; padding: 1.25rem 1rem 3rem; line-height: 1.55; }} h1 {{ font-size: 1.4rem; }} h2 {{ font-size: 1.05rem; margin-top: 1.6rem; }} table {{ border-collapse: collapse; width: 100%; margin: 0.4rem 0 1rem; }} th, td {{ border: 1px solid #eadbcc; padding: 0.35rem 0.6rem; text-align: left; font-size: 0.92rem; }} .chart {{ font-size: 1.4rem; letter-spacing: 1px; background: #2a1d16; color: #f5ebdd; padding: 0.7rem 0.9rem; border-radius: 10px; overflow-x: auto; }} input {{ min-height: 44px; padding: 0.4rem 0.6rem; font: inherit; }} button {{ min-height: 44px; padding: 0.4rem 1.2rem; font: inherit; font-weight: 700; cursor: pointer; }} a {{ color: #a93226; }}"
