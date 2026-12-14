@@ -6,8 +6,8 @@ Validate payload + lỗi theo trường: [`huong-dan-api-validate.md`](huong-dan
 đường dẫn, sửa theo đường dẫn, và ghi/đọc NDJSON — kèm các bẫy hay gặp.
 
 Danh sách chữ ký đầy đủ ở [`thu-vien-chuan.md`](thu-vien-chuan.md) §4.3; ví dụ chạy được ở
-[`../vi-du/json-duong-dan.vis`](../vi-du/json-duong-dan.vis) và
-[`../vi-du/json-sua.vis`](../vi-du/json-sua.vis).
+[`../web/content/examples/json-duong-dan.vis`](../web/content/examples/json-duong-dan.vis) và
+[`../web/content/examples/json-sua.vis`](../web/content/examples/json-sua.vis).
 
 ## 1. Đọc và ghi
 

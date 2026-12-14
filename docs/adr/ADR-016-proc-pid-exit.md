@@ -91,5 +91,5 @@ nhu cầu nhúng/LSP chạy mã.
 ## 7. Việc Agent 2 làm ngay sau khi A0 duyệt
 
 1. `[ST-724a]` `Host::exit_now` + registry + dispatch `proc.rs` + `stdid_tests` + 4 ca (parity, exit 7, miền mã, vis test).
-2. `[ST-724b]` docs + ví dụ `vi-du/proc-exit.vis` (nếu chọn) + `doc-examples`.
+2. `[ST-724b]` docs + ví dụ `web/content/examples/proc-exit.vis` (nếu chọn) + `doc-examples`.
 3. `[ST-00]` API-STD regen (A0), QUEUE/R151, gate + `vis-diff lech=0`.

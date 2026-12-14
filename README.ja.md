@@ -475,7 +475,7 @@ ok 2 - cong_so_am
 ## 6. さらに学ぶ・ドキュメント
 
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) ― ViScript ↔ Python ↔ Rust ↔ TS/JSの詳細リファレンス表。
-- [`vi-du/`](vi-du/) ― 実行可能な例：`xin-chao.vis`、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV区切り文字TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicodeスカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（アクセント付きベトナム語の名前）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`vi-du/README.md`](vi-du/README.md)。
+- [`web/content/examples/`](web/content/examples/) ― 実行可能な例：`xin-chao.vis`、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV区切り文字TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicodeスカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（アクセント付きベトナム語の名前）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/content/examples/README.md`](web/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md) ― `visup`によるインストール、バージョン切り替え、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) ― 12のマイクロベンチマークでViScript（interp/VM）とPython 3およびRustを比較した測定結果と、再現方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) ― 公開版`v0.5.0`の安定性契約（2026-12-13リリース。SemVer `0.x`）。
@@ -491,7 +491,7 @@ ok 2 - cong_so_am
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run vi-du/xin-chao.vis
+./vis run web/content/examples/xin-chao.vis
 ```
 
 Windowsでは、この節の`sh`コマンドを**Git Bash**または**WSL**で実行してください（PowerShellは`./`形式のshスクリプトを直接理解しません）。
@@ -507,7 +507,7 @@ Windowsでは、この節の`sh`コマンドを**Git Bash**または**WSL**で�
 - `crates/` ― メインワークスペースのRustクレート24個（`0.5.0`、2026-12-13リリース）、5層DAGアーキテクチャ、`unsafe` 0個。
 - `vis-host-wasm/` ― WASIランナー（`wasm32-wasip1`）用の独立ワークスペース。
 - `bin/` ― 開発・リリース用ツール一式（`vis`、`vis-dev`、`vis-release`、`vis-targets`、…）。
-- `docs/`、`vi-du/`、`test/`、`editors/vscode/` ― 仕様、例、テスト一式、VS Code拡張機能。
+- `docs/`、`web/content/examples/`、`test/`、`editors/vscode/` ― 仕様、例、テスト一式、VS Code拡張機能。
 
 PRを送る前に、必須ゲート`./vis-dev gate --fast`を実行し、[`CONTRIBUTING.md`](CONTRIBUTING.md)と[`AGENTS.md`](AGENTS.md)をお読みください。README内のViScriptコードブロックは、GitHubで一時的に色付けするためフェンス`python title="ViScript"`を使い（[`infra/linguist/`](infra/linguist/) を参照）、`python3 test/readme-examples.py`で自動チェックされます。
 

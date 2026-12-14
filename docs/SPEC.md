@@ -1173,7 +1173,7 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 | `test/doc-examples` | mọi khối `vis`/`vish-session` trong `docs/*.md` phải parse/check được (trừ allowlist) |
 | `test/cmd`, `test/modules`, `test/pkg`, `test/plugin-wasi` | chế độ lệnh, module, gói, plugin WASI |
 | `crates/*/tests` | unit/integration toàn bộ 24 crate (gồm `crates/vis-host-linux/tests`), host conformance, LSP, security, Landlock (`R8 ≤ 40`, hiện `37/40`) |
-| `./vis-dev gate --fast` | fmt + clippy + luật R1..R10 + DAG 5 tầng + rustdoc + readme-examples + vscode-check + self-test + build + doc-examples + L0 + vi-du-smoke |
+| `./vis-dev gate --fast` | fmt + clippy + luật R1..R10 + DAG 5 tầng + rustdoc + readme-examples + vscode-check + self-test + build + doc-examples + L0 + web/content/examples-smoke |
 | `./vis-dev nightly` | gate + fuzz parser + vòng tròn fmt |
 
 ### 11.3 Cách kiểm chứng bản đặc tả này

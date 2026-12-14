@@ -4,7 +4,7 @@
 **Tiếng Việt** · [English](en/getting-started.md) · [日本語](ja/getting-started.md) · [简体中文](zh/getting-started.md) · [한국어](ko/getting-started.md)
 
 Từ cài đặt tới chương trình đầu tiên trong khoảng 5 phút. Mọi lệnh dưới đây đã được kiểm
-chứng chạy thật (bộ kiểm `test/vi-du-smoke.sh` trong cổng `gate --fast`).
+chứng chạy thật (bộ kiểm `test/web/content/examples-smoke.sh` trong cổng `gate --fast`).
 
 ## 1. Cài đặt
 
@@ -80,8 +80,8 @@ Thử ngay không cần tạo tệp bằng REPL: `vis repl` (gõ `:type <biểu-
 Chạy ví dụ có sẵn trong repo (cần đã clone mã nguồn):
 
 ```sh
-vis run vi-du/xin-chao.vis   # Xin chào, ViScript!
-vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
+vis run web/content/examples/xin-chao.vis   # Xin chào, ViScript!
+vis run web/content/examples/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 ```
 
 ## 3. Lệnh thường gặp
@@ -129,8 +129,8 @@ vis run vi-du/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 
 ## 5. Học tiếp
 
-- Tour ví dụ chạy được ngay: thư mục [`vi-du/`](../vi-du/) — mục lục theo tác vụ ở
-  [`vi-du/README.md`](../vi-du/README.md).
+- Tour ví dụ chạy được ngay: thư mục [`web/content/examples/`](../web/content/examples/) — mục lục theo tác vụ ở
+  [`web/content/examples/README.md`](../web/content/examples/README.md).
 - Hướng dẫn thư viện chuẩn (JSON, CSV, HTTP, SQLite, thời gian, regex…):
   [`docs/thu-vien-chuan.md`](thu-vien-chuan.md).
 - Xử lý JSON thực hành (dot-path, JSON Pointer, `derives Json`, NDJSON):

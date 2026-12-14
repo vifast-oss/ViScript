@@ -5,7 +5,7 @@
 cho **mọi** mã, `get_json` = `get` + `json.decode`; từ `VD-766` có thêm **server**
 `http.serve`/`serve_once`. Trang này phân biệt các nhóm hàm, cách gửi dữ liệu, timeout, server và
 các bẫy về status/header/cap. Ví dụ dùng mock loopback
-[`../vi-du/http-mock.py`](../vi-du/http-mock.py) (chạy `python3 vi-du/http-mock.py` trước).
+[`../web/content/examples/http-mock.py`](../web/content/examples/http-mock.py) (chạy `python3 web/content/examples/http-mock.py` trước).
 
 ## 1. Chọn hàm theo nhu cầu
 
@@ -222,7 +222,7 @@ Bẫy thường gặp:
   khi `[]`, nên dùng `?? "?"` hoặc `map.get`.
 - **Body là `str` lossy**, không có API bytes; dữ liệu nhị phân cần `base64`/`bytes` riêng.
 - **`http://` chỉ loopback**; muốn gọi host khác phải `https://` + `cap[Net]`.
-- **Quên mock server**: ví dụ trong trang cần `python3 vi-du/http-mock.py`; doc-smoke chỉ
+- **Quên mock server**: ví dụ trong trang cần `python3 web/content/examples/http-mock.py`; doc-smoke chỉ
   `vis check` nên không tự chạy mạng.
 - **Timeout tính bằng ms**, không phải giây; mặc định 5000 ms.
 
@@ -263,7 +263,7 @@ fn main():
 ```
 
 Chạy rồi `curl -i http://127.0.0.1:8080/health`. Ví dụ đầy đủ:
-[`../vi-du/http-server.vis`](../vi-du/http-server.vis); API CRUD + SQLite:
+[`../web/content/examples/http-server.vis`](../web/content/examples/http-server.vis); API CRUD + SQLite:
 [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
 
 Trần fail-closed (ADR-018 §3): header + dòng yêu cầu **64 KiB** (431), body **8 MiB** (413),
@@ -275,7 +275,7 @@ bỏ; runtime tự tính từ `body` (chống response splitting).
 ### 8.1 Tự dựng bằng `std.net` (khi cần kiểm soát khác)
 
 Vẫn dùng được `net.listen/accept/read/write`; ví dụ
-[`../vi-du/http-server-thu-cong.vis`](../vi-du/http-server-thu-cong.vis). Khi tự dựng, **bạn** phải
+[`../web/content/examples/http-server-thu-cong.vis`](../web/content/examples/http-server-thu-cong.vis). Khi tự dựng, **bạn** phải
 tự chặn trần header/body, timeout đọc và một yêu cầu mỗi kết nối; đừng mở Internet công khai
 (chưa TLS).
 
@@ -286,7 +286,7 @@ không TLS, không chống DDoS và xử lý tuần tự, nên production nên �
 truy cập; chỉ mở thẳng ra Internet khi đã chấp nhận rủi ro. Bài đầu-cuối (webhook JSON + `time.parse_with` + sinh docs): [`huong-dan-webhook.md`](huong-dan-webhook.md). Đặt reverse proxy làm TLS/giới hạn phía trước, systemd giữ tiến trình sống. Router nhiều tuyến + middleware:
 [`huong-dan-http-router.md`](huong-dan-http-router.md). Cache ETag/304:
 [`huong-dan-http-cache.md`](huong-dan-http-cache.md). Ví dụ ngắn:
-[`../vi-du/webhook-don-gian.vis`](../vi-du/webhook-don-gian.vis).
+[`../web/content/examples/webhook-don-gian.vis`](../web/content/examples/webhook-don-gian.vis).
 
 Caddy (tự động chứng chỉ):
 
