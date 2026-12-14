@@ -11415,9 +11415,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      450 ms khi chèn bước bằng D-pad/phím: cập nhật thẳng khung cuối để nhân vật đi ngay.
   4. Nút tải chính (`btn--primary`) mở `https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0`
      trong tab mới, không tải thẳng gói Linux; các link tải trực tiếp theo OS và `.vsix` vẫn giữ.
+  5. Editor: lớp `pre.highlight` ẩn thanh cuộn (`overflow: hidden`), chỉ textarea cuộn; vẫn đồng
+     bộ `scrollLeft`/`scrollTop` để tô sáng khớp. Khi có cuộn ngang không còn sinh thanh cuộn dọc
+     giả từ lớp highlight.
+  6. Sửa các lỗi phát sinh sau soát: `mgGoal1` dùng `end:INCOMPLETE`, `mgInvalidSteps` dùng
+     `up/down/left/right`, hero 4 ngữ dùng `items`, manifest PWA tiếng Anh, badge bài `L1`,
+     `/en` không slash SSR đúng ngữ, `vi-du/total-hop.vis` -> `vi-du/tong-hop.vis`, và thẻ `</p>`
+     thừa ở trang mini-game tiếng Hàn.
 - **Hệ quả**: người đọc thấy cùng một quy ước định danh ở cả 5 ngữ; bài dạy tên tiếng Việt vẫn
   chứng minh được tính năng định danh có dấu; mini-game không còn cảm giác delay.
 - **Bằng chứng**: `./vis-dev gate --fast` PASS (`vi-du-smoke: 256/256`); `vis-web-build` báo
   `i18n: 5 ngôn ngữ × 108 khóa`; browser 5 ngữ mini-game đọc `var steps` + bấm phải cập nhật
   trong 6,8–10,7 ms; tour/playground vi bài 3 giữ `xin_chao`/`tên`, 19 bài còn lại dùng
-  `Student`/`students`/`factor`...; nút tải 5 ngữ trỏ `releases/tag/v0.5.0`.
+  `Student`/`students`/`factor`...; nút tải 5 ngữ trỏ `releases/tag/v0.5.0`; browser playground
+  `pre.highlight` có `overflow: hidden` và `scrollLeft` 500 khớp textarea; `/en` trả
+  `inLanguage: en`; manifest PWA `ViScript Web`.

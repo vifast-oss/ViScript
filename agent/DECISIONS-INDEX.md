@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-867`, 2026-12-14). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-868`, 2026-12-14). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **856** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **857** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -870,3 +870,4 @@
 | VD-865 | Sóng B `v0.5.1`: CST `VS0402`, REPL state bền, preflight exit 3, `HttpHeadResp`, web hardening (Agent 2, 2026-12-14) | đã chốt | 11353 |
 | VD-866 | Web 5 ngữ: cài đặt full-width, cờ emoji, sans-serif, bỏ em dash; chẩn đoán runtime đa ngữ; mini-game 5 ngữ (`ST-841`, 2026-12-14) | đã chốt | 11363 |
 | VD-867 | Máy chủ ViScript bind `0.0.0.0`/IP LAN; web production bỏ nginx, chạy trực tiếp ViScript (Agent 2, 2026-12-14) | đã chốt | 11376 |
+| VD-868 | Tên biến ví dụ web dùng tiếng Anh (trừ bài tên tiếng Việt có dấu), mini-game phản hồi tức thì, nút tải mở trang release (Agent 2, 2026-12-14) | đã chốt | 11402 |
