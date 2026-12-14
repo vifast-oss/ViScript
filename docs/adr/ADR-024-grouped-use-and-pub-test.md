@@ -202,3 +202,53 @@ Sau khi lõi `ST-868` xanh, tách riêng 1 lát dọn toàn bộ công cụ và 
 3. **`ST-869` (`vis test` + `pub(test)`)**:
    - Inline `test fn` trong module có `use ./sibling`, `use ../...`, `vis.lock` và trong tệp đã có `fn main()`: `vis test --vm` và `vis test --interp` PASS.
    - `pub(test)` qua `use ../lib/x` (`x.noi_bo()`) và `from ../lib/x use noi_bo` xanh trong `test fn` (`vis check` & `vis test`), bị **`VS0301`** trong mã sản phẩm & xuyên `use pkg.*`, ẩn khỏi `vis doc --public-only`.
+
+---
+
+## 6. Bổ sung `VD-896` (`ST-872b`, Module v2.1) — Đường dẫn `/` thống nhất & `pub use` / `pub from ... use`
+
+Sau khi `ST-868..872` (`R175`/`VD-895`) hoàn tất, chủ dự án phê duyệt chốt nốt 2 mảnh ghép công thái học cuối cùng (0-legacy, ưu tiên chạy ngay trước Pha 4B `ST-873` để toàn bộ API mới viết thẳng cú pháp chuẩn):
+
+### 6.1 Thống nhất dấu `/` cho MỌI đường dẫn module (`std/`, `pkg/`, `./`, `../`)
+
+Một quy tắc duy nhất toàn ngôn ngữ: **`/` = đi vào cây đường dẫn module**, **`.` = truy cập thành viên trong code** (`fs.read()`, `router.Router`, `db.connect()`, `Shape.Circle`). Khả năng phân biệt nguồn nằm ở **tiền tố gốc** chứ không nằm ở dấu `.`:
+
+```python
+use std/fs, std/str as s, pkg/web, pkg/web/router, ./lib/db, ../lib/auth
+use std: bytes, crypto as c, fs, http, io
+use pkg/web: router, auth
+use ./lib: db as database, i18n, util
+from std/math use sin, cos
+from pkg/web/router use Router
+```
+
+- Cú pháp cũ dùng `.` (`use std.fs`, `use pkg.web.router`, `from std.math use sin`) bị từ chối bằng **`VS0201`** kèm gợi ý rõ: `"dùng dấu \`/\`: \`use std/fs\`"`.
+- Thư mục nội bộ trùng tên `pkg` hoặc `std` vẫn phân biệt tuyệt đối bằng `use ./pkg/helper` / `use ./std/x`.
+- Đồng bộ sạch 0 legacy toàn repo (`vis fmt`, `vis doc`, `vis lsp` quickfix sinh `use std/<mod>`, `vis new`, `web/server/**`, `test/**`, `docs/SPEC.md`, `doc-examples`, `examples/`, `bin/vis-wasm-suite`).
+
+### 6.2 Đóng gói mặt tiền thư viện (Facade Re-export): `pub use` & `pub from ... use`
+
+Cho phép tác giả thư viện/gói gom toàn bộ API công khai tại điểm vào (`src/lib.vis`) và che giấu hoàn toàn cấu trúc tệp nội bộ:
+
+```python
+# Trong gói `web` (src/lib.vis):
+pub use ./router                       # lộ sub-namespace `web.router` (chỉ gồm mục `pub` của router)
+pub use ./middleware as mw             # lộ sub-namespace `web.mw`
+pub from ./router use Router, get, post
+pub from ./http use Request, Response, Status as HttpStatus
+```
+
+Người dùng gói chỉ cần viết 1 dòng `use pkg/web` rồi gọi `web.Router()`, `web.get(...)`, `web.mw.cors(...)`, `web.HttpStatus.Ok` (hỗ trợ chuỗi namespace lồng cấp `a.b.c.Item`, `a.b.Type`, `a.b.Enum.Var`, `dyn a.b.Trait`).
+
+Quy tắc an toàn chặt:
+1. **`use` / `from` thường (không `pub`) KHÔNG bao giờ truyền bắc cầu**.
+2. **`pub use` / `pub from ... use` CHỈ re-export mục `pub`**: thử `pub from ./noi_bo use ham_rieng` (`private`) hoặc mục `pub(test)` ⇒ **`VS0301`**; `pub use ./sub` chỉ lộ các mục `pub` (và re-export `pub`) của `./sub`, tuyệt đối không lộ `private` hay `pub(test)`.
+3. **Cấm `pub(test) use` / `pub(test) from`** (`VS0201`).
+4. **Chống trùng mặt tiền**: khai `pub fn f()` cùng `pub from ./a use f` (hoặc hai `pub from` trùng tên đích) ⇒ **`VS0302`**.
+5. **Tài liệu & LSP**: `vis doc --public-only` hiển thị đủ mục `pub from` và sub-namespace `pub use`; LSP hoàn thành được `web.` và `web.router.`.
+
+### 6.3 Test đỏ-trước bắt buộc cho `ST-872b`
+
+- `use std/math`, `use pkg/foo`, `use ./lib/a`, `use ../lib/b`, `from std/math use sin`, `use pkg/web: router, auth` chạy parity interp ≡ VM (cả `.vis` và `.vish`); `use std.math` / `use pkg.foo` ⇒ **`VS0201`** gợi ý `/`.
+- Facade 1 & 2 tầng (`pub use ./sub as s`, `pub from ./sub use Foo, bar`, chuỗi `a.b.c.fn()` + `a.b.Type` + `dyn a.b.Trait`); không truyền bắc cầu khi bỏ `pub`; `pub from` mục `private` hoặc `pub(test)` ⇒ **`VS0301`**; `pub(test) use` ⇒ **`VS0201`**; trùng tên facade ⇒ **`VS0302`**.
+- `vis fmt` idempotent cho `pub use` / `pub from` & đường dẫn `/`; `vis doc --public-only --format json` có re-export; LSP completion `alias.sub.`; toàn bộ `gate --fast`, `doc-examples`, `examples-smoke`, `vis-targets --wasm`, `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`) XANH 100%.
