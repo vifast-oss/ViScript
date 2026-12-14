@@ -126,6 +126,7 @@ fn fast_rem_local_const_eq_const_ret_so_am_roi_ve_duong_chuan() {
         crate::vm::fast_exec::FastLoopExit::Fallback => {
             th3.exec(&mut vm3).expect("fallback phải chạy được")
         }
+        crate::vm::fast_exec::FastLoopExit::Trap(_) => panic!("trap bất ngờ"),
     };
     assert!(matches!(v3, Value::Bool(true)));
 }

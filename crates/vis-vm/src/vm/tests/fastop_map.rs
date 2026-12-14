@@ -47,6 +47,7 @@ fn fast_map_get_coalesce_int_none_va_thieu() {
         crate::vm::fast_exec::FastLoopExit::Fallback => {
             th.exec(&mut vm).expect("fallback phải chạy được")
         }
+        crate::vm::fast_exec::FastLoopExit::Trap(_) => panic!("trap bất ngờ"),
     };
     assert!(
         value::eq(&v, &Value::none()),
@@ -67,6 +68,7 @@ fn fast_map_get_coalesce_int_none_va_thieu() {
         crate::vm::fast_exec::FastLoopExit::Fallback => {
             th2.exec(&mut vm).expect("fallback phải chạy được")
         }
+        crate::vm::fast_exec::FastLoopExit::Trap(_) => panic!("trap bất ngờ"),
     };
     assert!(matches!(v2, Value::Int(42)), "got {:?}", v2);
 
@@ -86,6 +88,7 @@ fn fast_map_get_coalesce_int_none_va_thieu() {
         crate::vm::fast_exec::FastLoopExit::Fallback => {
             th3.exec(&mut vm).expect("fallback phải chạy được")
         }
+        crate::vm::fast_exec::FastLoopExit::Trap(_) => panic!("trap bất ngờ"),
     };
     assert!(matches!(v3, Value::Int(7)));
 }

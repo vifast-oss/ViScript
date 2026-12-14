@@ -194,7 +194,9 @@ pub enum Value {
 /// **ST-317a** — payload `Value::Record`: tên kiểu (rỗng nếu ẩn danh) + trường theo thứ tự khai.
 #[derive(Debug, Clone)]
 pub struct VisRecord {
-    pub name: String,
+    /// **ST-860**: tên kiểu nội bộ hoá (`Name` = `Rc<str>`) — clone không cấp phát; trước đây
+    /// mỗi bản ghi `Rec(...)` cấp một `String` trùng nội dung (điểm nóng `sort_records`).
+    pub name: Name,
     pub fields: Vec<(String, Value)>,
 }
 
@@ -313,10 +315,17 @@ impl Value {
 
     /// **ST-317a** — dựng `Value::Record` (nguồn duy nhất cho bản ghi).
     pub fn record(name: impl Into<String>, fields: Vec<(String, Value)>) -> Value {
+        let s: String = name.into();
         Value::Record(Rc::new(VisRecord {
-            name: name.into(),
+            name: Name::new(&s),
             fields,
         }))
+    }
+
+    /// **ST-860** — dựng `Value::Record` với tên kiểu đã nội bộ hoá sẵn (VM cache theo
+    /// hằng số `MakeRecord`), 0 cấp phát tên.
+    pub fn record_ten(name: Name, fields: Vec<(String, Value)>) -> Value {
+        Value::Record(Rc::new(VisRecord { name, fields }))
     }
 
     /// **ST-317a** — dựng `Value::Enum` (nguồn duy nhất cho enum thường).
@@ -400,8 +409,8 @@ impl Value {
     pub fn into_record(self) -> Option<(String, Vec<(String, Value)>)> {
         match self {
             Value::Record(rc) => Some(match Rc::try_unwrap(rc) {
-                Ok(r) => (r.name, r.fields),
-                Err(rc) => (rc.name.clone(), rc.fields.clone()),
+                Ok(r) => (r.name.to_string(), r.fields),
+                Err(rc) => (rc.name.to_string(), rc.fields.clone()),
             }),
             _ => None,
         }

@@ -33,8 +33,10 @@ impl<'m> Th<'m> {
             if !self.methods.is_empty() {
                 self.method_poll(vm)?;
             } else if vm.fast_code_ok {
-                if let FastLoopExit::ReturnRoot(v) = exec_fast_loop(self, vm) {
-                    return Ok(v);
+                match exec_fast_loop(self, vm) {
+                    FastLoopExit::ReturnRoot(v) => return Ok(v),
+                    FastLoopExit::Trap(a) => return Err(a),
+                    FastLoopExit::Fallback => {}
                 }
             }
             let Some(fr) = self.frames.last() else {
@@ -470,14 +472,41 @@ impl<'m> Th<'m> {
                 }
                 Instr::MakeRecord(t, n) => {
                     let sp = span_at(f, pc);
-                    let ten = vm.ten(t, sp)?;
-                    let flat = self.pop_n(vm, 2 * n as usize, sp)?;
-                    let mut fields = Vec::with_capacity(n as usize);
-                    let mut it = flat.into_iter();
-                    while let (Some(k), Some(v)) = (it.next(), it.next()) {
-                        fields.push((k.show(), v));
+                    // **ST-860**: tên kiểu lấy từ cache `Name` (nội bộ hoá) — 0 `String`/bản ghi.
+                    let ten = match vm
+                        .record_tags
+                        .get(t as usize)
+                        .and_then(|c| c.get())
+                        .cloned()
+                    {
+                        Some(n) => n,
+                        None => {
+                            let n = vis_core::value::Name::new(vm.ten_str(t, sp)?);
+                            if let Some(c) = vm.record_tags.get(t as usize) {
+                                let _ = c.set(n.clone());
+                            }
+                            n
+                        }
+                    };
+                    // **ST-860 (sort_records)**: bốc thẳng cặp (khoá, giá trị) từ đỉnh `st`,
+                    // bỏ `Vec` trung gian của `pop_n` và **move** chuỗi khoá `Value::Str` thay
+                    // vì `k.show()` chép thêm một `String` cho mỗi trường mỗi bản ghi.
+                    let base = self.st_base();
+                    if self.st.len() < base + 2 * n as usize {
+                        return Err(vm.hong(VmError::StackUnderflow, sp));
                     }
-                    self.st.push(Value::record(ten, fields));
+                    let mut fields: Vec<(String, Value)> = Vec::with_capacity(n as usize);
+                    for _ in 0..n {
+                        let v = self.st.pop().expect("đã kiểm đủ 2n");
+                        let k = self.st.pop().expect("đã kiểm đủ 2n");
+                        let ten_truong = match k {
+                            Value::Str(s) => s,
+                            other => other.show(),
+                        };
+                        fields.push((ten_truong, v));
+                    }
+                    fields.reverse();
+                    self.st.push(Value::record_ten(ten, fields));
                 }
                 Instr::MakeEnum(v, n) => {
                     let sp = span_at(f, pc);

@@ -17,7 +17,7 @@ use super::{Th, Vm, MAX_FRAMES};
 /// Kiểm tra nhanh `safety_fuel`, `deadline` và `budget_remaining` trước khi chạy `FastOp`.
 /// Trả `false` ⇒ đồng bộ `fr.pc` và rơi về đường chuẩn `Th::exec`.
 #[inline(always)]
-fn preflight(vm: &Vm<'_>, steps_n: usize, w: u32) -> bool {
+pub(super) fn preflight(vm: &Vm<'_>, steps_n: usize, w: u32) -> bool {
     let next_steps = vm.steps + steps_n;
     if next_steps > vm.safety_fuel {
         return false;
@@ -33,7 +33,7 @@ fn preflight(vm: &Vm<'_>, steps_n: usize, w: u32) -> bool {
 }
 
 #[inline(always)]
-fn commit(vm: &mut Vm<'_>, steps_n: usize, w: u32) {
+pub(super) fn commit(vm: &mut Vm<'_>, steps_n: usize, w: u32) {
     vm.steps += steps_n;
     if w != 0 {
         vm.budget_remaining -= w as i64;
@@ -42,7 +42,7 @@ fn commit(vm: &mut Vm<'_>, steps_n: usize, w: u32) {
 }
 
 #[inline(always)]
-fn track_dinh(vm: &mut Vm<'_>, st_len: usize, st_base: usize) {
+pub(super) fn track_dinh(vm: &mut Vm<'_>, st_len: usize, st_base: usize) {
     let d = st_len.saturating_sub(st_base);
     if d > vm.dinh {
         vm.dinh = d;
@@ -127,6 +127,9 @@ fn stride_const_bool(
 pub(crate) enum FastLoopExit {
     /// Hàm gốc (`frames` rỗng) đã `Return` giá trị cuối.
     ReturnRoot(Value),
+    /// **ST-860**: lỗi/trap phát sinh giữa FastOp (callback stream) — truyền thẳng lên
+    /// `Th::exec`, không chạy lại hiệu ứng phụ.
+    Trap(vis_core::trap::Abort),
     /// Rơi về vòng lặp chuẩn `Th::exec` (đã đồng bộ `fr.pc`).
     Fallback,
 }
@@ -151,11 +154,7 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
     macro_rules! fast_return {
         ($val:expr) => {{
             let popped = th.frames.pop().expect("khung");
-            if th.iters.len() > popped.iter_base {
-                th.iters.truncate(popped.iter_base);
-            }
-            th.locals.truncate(popped.local_base);
-            th.st.truncate(popped.st_base);
+            super::fast_stream::thu_gon(th, popped.local_base, popped.st_base, popped.iter_base);
             if th.frames.is_empty() {
                 return FastLoopExit::ReturnRoot($val);
             }
@@ -1098,24 +1097,21 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 track_dinh(vm, th.st.len(), st_base);
             }
             FastOp::IterNextStoreLocal { s_dst, w } => {
-                if (s_dst as usize) >= ll || !preflight(vm, 2, w) {
-                    break;
+                use super::fast_stream::IterNext;
+                let ctx = (fi, pc, s_dst, w, lb, ll, st_base, has_loop_ends);
+                let st = super::fast_stream::iter_next_store(th, vm, ctx);
+                match st {
+                    IterNext::Got => {
+                        pc += 2;
+                        continue;
+                    }
+                    IterNext::Jump(t) => {
+                        pc = t;
+                        continue;
+                    }
+                    IterNext::Fallback => break,
+                    IterNext::Trap(a) => return FastLoopExit::Trap(a),
                 }
-                // Xem trước **không tiêu thụ**; biên/hết range ⇒ bail về đường chuẩn.
-                let Some(v) = th.iters.last().and_then(|it| it.range_preview_nonneg()) else {
-                    break;
-                };
-                if let Some(it) = th.iters.last_mut() {
-                    it.range_advance();
-                } else {
-                    break;
-                }
-                commit(vm, 2, w);
-                // Đường chuẩn `IterNext` đẩy giá trị lên stack trước `StoreLocal`: giữ
-                // `max_stack_used` (dinh) đúng +1 như `MoveLocal`.
-                track_dinh(vm, st_base + 1, st_base);
-                th.locals[lb + s_dst as usize] = Value::Int(v);
-                pc += 2;
             }
         }
     }

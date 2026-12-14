@@ -32,6 +32,7 @@ pub struct ScopeInst {
 
 impl Scheduler {
     /// Owner hiện hành của scope: frame đang chạy, hoặc 0 cho đường không frame.
+    #[inline]
     pub fn scope_owner(&self) -> u32 {
         if self.frame.enabled {
             self.frame.current
@@ -41,7 +42,13 @@ impl Scheduler {
     }
 
     /// Số scope đang mở của `owner` (dùng cho `Frame.scope_base` của VM).
+    #[inline]
     pub fn scope_depth(&self, owner: u32) -> usize {
+        // **ST-860**: chương trình không dùng `scope:` (đa số) — tránh tra `HashMap` mỗi
+        // lời gọi hàm (điểm nóng ~6% của `fib_rec`).
+        if self.scope_stack.is_empty() {
+            return 0;
+        }
         self.scope_stack.get(&owner).map_or(0, Vec::len)
     }
 

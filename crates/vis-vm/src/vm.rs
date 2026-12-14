@@ -68,6 +68,7 @@ pub(crate) mod fast_code;
 mod fast_exec;
 pub(crate) mod fast_op;
 mod fast_ops;
+mod fast_stream;
 mod host;
 pub use host::{
     run_with_fs, run_with_full_hosts_caps, run_with_full_hosts_caps_sys, run_with_hosts,
@@ -131,6 +132,8 @@ pub struct Vm<'a> {
     /// chỉ tách + nội bộ hoá tên một lần; các lần dựng sau chỉ clone `Name` (refcount), hết cảnh
     /// `ten_str → String` + hai `String` mỗi giá trị enum.
     pub(crate) enum_tags: Vec<std::cell::OnceCell<EnumTag>>,
+    /// **ST-860** — cache `Name` tên bản ghi theo chỉ số hằng `MakeRecord` (0 cấp phát/lần).
+    pub(crate) record_tags: Vec<std::cell::OnceCell<vis_core::value::Name>>,
     /// **ST-379b** — bảng builtin đã resolve theo **chỉ số hằng**, dựng **một lần** ở [`Self::new`].
     pub(crate) resolved_builtins: Vec<ResolvedBuiltin<'a>>,
     /// **ST-418b (VD-499)**: hằng đã giải mã sẵn; chỉ báo lỗi khi `lit()` thực sự được gọi.
@@ -164,6 +167,9 @@ pub struct Vm<'a> {
     pub(crate) fast_code: Vec<Vec<fast_code::FastOp>>,
     /// **ST-423 (VD-505)**: bảng "lambda tí hon" 1 đối số dạng `*Ret` cho `Host::call_1`.
     pub(crate) tiny: Vec<Option<fast_code::TinyLambda>>,
+    /// **ST-860**: tổng trọng số ngân sách của từng lambda tí hon (tính một lần lúc dựng
+    /// `budget_fast_w`/`rebuild_fast_code`) — bỏ vòng cộng `budget_fast_w` mỗi lần gọi.
+    pub(crate) tiny_w: Vec<Option<u32>>,
     /// Vùng phẳng các sự kiện phí; mỗi `(start, len)` trỏ vào đây, giữ nguyên thứ tự gốc trong
     /// từng `pc` (bằng chứng `budget_trace_for_test` không đổi).
     pub(crate) budget_flat: Vec<FeeEntry>,
@@ -209,6 +215,7 @@ impl<'a> Vm<'a> {
             })
             .collect();
         let tiny = fast_code::compile_tiny_lambdas(m, &decoded_consts);
+        let tiny_w = vec![None; tiny.len()];
         Self {
             m,
             text,
@@ -230,6 +237,9 @@ impl<'a> Vm<'a> {
             caps: Vec::new(),
             globals: Vec::new(),
             closure_cells: HashMap::new(),
+            record_tags: (0..m.consts.len())
+                .map(|_| std::cell::OnceCell::new())
+                .collect(),
             enum_tags: (0..m.consts.len())
                 .map(|_| std::cell::OnceCell::new())
                 .collect(),
@@ -342,6 +352,7 @@ impl<'a> Vm<'a> {
                 .collect(),
             func_uses_captured,
             tiny,
+            tiny_w,
             reusable_th: Vec::new(),
             budget_fee: None,
             budget_remaining: 0,
@@ -380,6 +391,22 @@ impl<'a> Vm<'a> {
     pub(crate) fn rebuild_fast_code(&mut self) {
         self.fast_code =
             fast_code::compile_fast_code(self.m, &self.decoded_consts, &self.budget_fast_w);
+        // **ST-860**: tổng trọng số mỗi TinyLambda tính sẵn một lần (theo bảng phí hiện hành).
+        let mut tw: Vec<Option<u32>> = Vec::with_capacity(self.tiny.len());
+        for (fi, t) in self.tiny.iter().enumerate() {
+            let tong = match (t, self.budget_fast_w.get(fi)) {
+                (Some(t), Some(row)) => {
+                    let mut w: Option<u32> = Some(0);
+                    for pc in 0..t.len() {
+                        w = w.and_then(|acc| row.get(pc).and_then(|x| acc.checked_add(*x)));
+                    }
+                    w
+                }
+                _ => None,
+            };
+            tw.push(tong);
+        }
+        self.tiny_w = tw;
     }
 
     /// **ST-311a (#195)**: đặt deadline wall-clock monotonic cho lần chạy VM.
@@ -655,10 +682,6 @@ impl<'a> Vm<'a> {
             Some(Err(e)) => Err(Abort::Trap(Trap::new(RT, e.clone(), span))),
             None => Err(self.hong(VmError::BadIdx(i), span)),
         }
-    }
-
-    fn ten(&self, i: u32, span: Span) -> R<String> {
-        Ok(self.ten_str(i, span)?.to_string())
     }
 
     /// **VD-267** — như [`Self::ten`] nhưng **mượn** chuỗi trong bảng hằng, không cấp phát

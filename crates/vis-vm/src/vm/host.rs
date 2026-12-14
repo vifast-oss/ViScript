@@ -336,10 +336,8 @@ impl<'a> Vm<'a> {
         }
         let mut w = 0i64;
         if self.budget_fast_ok {
-            let row = self.budget_fast_w.get(fi as usize)?;
-            for pc in 0..len {
-                w += *row.get(pc)? as i64;
-            }
+            // **ST-860**: trọng số tính sẵn (`tiny_w`) — một phép đọc thay vòng cộng mỗi call.
+            w = self.tiny_w.get(fi as usize).copied().flatten()? as i64;
             if w > self.budget_remaining {
                 return None;
             }
@@ -565,6 +563,15 @@ impl Host for Vm<'_> {
     fn call_1(&mut self, f: &Value, arg: Value, span: Span) -> R<Value> {
         match f {
             Value::Vm(v) => {
+                // **ST-860**: đường TinyLambda trước (bảng `tiny` chỉ có hàm 1 tham số nên
+                // khỏi kiểm `nparams`/`funcs` khi trúng); trượt mới kiểm arity rồi gọi chuẩn.
+                if self.fast_code_ok && self.deadline.is_none() {
+                    if let Some(t) = self.tiny.get(v.idx as usize).copied().flatten() {
+                        if let Some(out) = self.eval_tiny(v.idx, t, &arg) {
+                            return Ok(out);
+                        }
+                    }
+                }
                 if let Some(fc) = self.m.funcs.get(v.idx as usize) {
                     let need = fc.nparams as usize;
                     if need != 1 {
@@ -577,13 +584,6 @@ impl Host for Vm<'_> {
                             format!("hàm `{ten}` cần {need} đối số, được 1"),
                             span,
                         )));
-                    }
-                }
-                if self.fast_code_ok && self.deadline.is_none() {
-                    if let Some(t) = self.tiny.get(v.idx as usize).copied().flatten() {
-                        if let Some(out) = self.eval_tiny(v.idx, t, &arg) {
-                            return Ok(out);
-                        }
                     }
                 }
                 self.goi_ham_bytecode_1(v, arg, span)
@@ -671,7 +671,7 @@ impl Host for Vm<'_> {
 /// `spawn_dyn_method`.
 fn ten_kieu_value(v: &Value) -> String {
     match v {
-        Value::Record(r) => r.name.clone(),
+        Value::Record(r) => r.name.to_string(),
         Value::Enum(e) => e.enum_name.to_string(),
         Value::Int(_) => "int".into(),
         Value::Float(_) => "float".into(),

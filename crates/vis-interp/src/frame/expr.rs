@@ -827,7 +827,7 @@ pub(super) fn call_value<'a>(
             Ok(())
         }
         Value::Record(r) if r.fields.is_empty() => {
-            frame.push_val(Value::record(r.name.clone(), named));
+            frame.push_val(Value::record_ten(r.name.clone(), named));
             Ok(())
         }
         other => {

@@ -182,3 +182,70 @@ fn main():
     let all = format!("{out}\n{err}");
     assert!(all.contains("VS0412"), "phải có VS0412: {all}");
 }
+
+/// **ST-860**: `for` trên stream chạy trong vòng fast (`IterNextStoreLocal` mở cho stream) —
+/// kiểm break/continue/lồng + lỗi callback giữa chừng (không in lặp hiệu ứng phụ), parity
+/// interp ≡ VM.
+fn chay_engine(src: &str, eng: &str, tag: &str) -> (i32, String, String) {
+    let d = tam(tag);
+    let p = d.join(format!("{}.vis", tag_sach(tag)));
+    std::fs::write(
+        &p,
+        format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{src}"),
+    )
+    .expect("ghi");
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .args(["run", "--no-strict-caps", "--no-cache", eng])
+        .arg(&p)
+        .output()
+        .expect("chạy vis");
+    let _ = std::fs::remove_dir_all(&d);
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+#[test]
+fn st860_stream_fast_loop_nested_break_trap_parity() {
+    let ok_src = r#"
+fn main():
+    var s = 0
+    for x in stream(0..3000).filter((x) => x % 7 == 0).map((x) => x * 2):
+        if x % 3 == 0:
+            continue
+        if x > 200:
+            break
+        s = s + x
+    print(s)
+    var t = 0
+    for a in stream(0..4):
+        for b in stream(0..3).map((y) => y + a):
+            t = t + b
+    print(t)
+"#;
+    let (ci, oi, ei) = chay_engine(ok_src, "--interp", "st860-ok-i");
+    let (cv, ov, ev) = chay_engine(ok_src, "--vm", "st860-ok-v");
+    assert_eq!((ci, cv), (0, 0), "interp: {ei}\nvm: {ev}");
+    assert_eq!(oi, ov, "stdout lệch interp/VM");
+    assert_eq!(oi, "1050\n30\n", "stdout: {oi}");
+
+    let trap_src = r#"
+fn main():
+    for x in stream(0..10).map((x) => 100 // (x - 3)):
+        print(x)
+    print("khong-chay")
+"#;
+    let (ci, oi, ei) = chay_engine(trap_src, "--interp", "st860-trap-i");
+    let (cv, ov, ev) = chay_engine(trap_src, "--vm", "st860-trap-v");
+    assert_ne!(ci, 0, "interp phải trap: {ei}");
+    assert_ne!(cv, 0, "vm phải trap: {ev}");
+    assert_eq!(oi, ov, "stdout trước trap lệch interp/VM");
+    assert_eq!(
+        oi.matches('\n').count(),
+        3,
+        "phải in đúng 3 phần tử trước trap: {oi:?}"
+    );
+    assert!(!ov.contains("khong-chay"));
+}

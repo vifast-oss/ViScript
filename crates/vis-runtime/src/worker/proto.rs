@@ -110,7 +110,7 @@ impl ProtoValue {
                     .collect::<Result<Vec<_>, String>>()?,
             ),
             V::Record(r) => Self::Record(
-                r.name.clone(),
+                r.name.to_string(),
                 r.fields
                     .iter()
                     .map(|(k, v)| Ok((k.clone(), Self::from_value(v)?)))
@@ -307,7 +307,7 @@ impl ToSend for vis_core::value::Value {
                     .collect::<Result<_, String>>()?,
             )),
             vis_core::value::Value::Record(r) => Ok(SendValue::Record(
-                r.name.clone(),
+                r.name.to_string(),
                 r.fields
                     .iter()
                     .map(|(k, v)| Ok((k.clone(), v.to_send()?)))

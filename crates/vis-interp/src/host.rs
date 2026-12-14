@@ -243,7 +243,7 @@ impl crate::builtin::Host for Interp<'_> {
 /// `spawn_dyn_method` (impl người dùng tra theo tên kiểu).
 fn ten_kieu_value(v: &Value) -> String {
     match v {
-        Value::Record(r) => r.name.clone(),
+        Value::Record(r) => r.name.to_string(),
         Value::Enum(e) => e.enum_name.to_string(),
         Value::Int(_) => "int".into(),
         Value::Float(_) => "float".into(),
