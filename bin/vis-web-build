@@ -20,9 +20,9 @@
 #      tùy chọn tại đây (ví dụ wasm-tools strip) kèm đo lại gzip trước/sau và ghi vào
 #      nhật ký; ở bản nháp này KHÔNG thực hiện strip.
 #   6. Kiểm + sinh examples.json (lessons-design.md §3.3 bước 2–3): đọc web/examples.json,
-#      kiểm cứng (id duy nhất/kebab, source = vi-du/<id>.vis tồn tại, code bằng từng byte
+#      kiểm cứng (id duy nhất/kebab, source = web/content/examples/<id>.vis tồn tại, code bằng từng byte
 #      với tệp nguồn, use nằm trong allowlist thuần bộ nhớ, code ≤ 64 KiB, topic đúng enum,
-#      level 1..5, title/description không rỗng) rồi sinh dist/examples.json từ vi-du/.
+#      level 1..5, title/description không rỗng) rồi sinh dist/examples.json từ web/content/examples/.
 #   7. Lắp web/dist/: tĩnh của web/ + vendor/ + guide/ (trang hướng dẫn tĩnh nếu có)
 #      + content/ (markdown theo ngữ nếu có) + wasm <sha8> + playground.json của dist
 #      (ghi thêm wasmUrl trỏ tới assets/vis-wasm-run-<sha8>.wasm).
@@ -57,7 +57,7 @@ if [ "$MODE" = dry-run ]; then
   plan "cargo build --release --target wasm32-wasip1 --manifest-path vis-host-wasm/Cargo.toml"
   plan "SHA8=\$(sha256sum $WASM_SRC | cut -c1-8)  # đặt tên assets/vis-wasm-run-<sha8>.wasm"
   plan "# TODO strip name section: chưa chốt — xem chú thích đầu file, bước này bị bỏ qua"
-  plan "python3: kiểm web/examples.json theo lessons-design §3.3 rồi sinh web/dist/examples.json từ vi-du/"
+  plan "python3: kiểm web/examples.json theo lessons-design §3.3 rồi sinh web/dist/examples.json từ web/content/examples/"
   plan "lắp web/dist/: index.html playground.html style.css app.js worker.js playground.js mini-game.js repl.js highlight.js vendor/ brand/ + guide/ nếu có + content/ nếu có + wasm <sha8> + playground.json (ghi thêm wasmUrl)"
   plan "node --check (qua bản chép .mjs tạm): dist/app.js dist/worker.js dist/playground.js dist/mini-game.js dist/repl.js dist/highlight.js dist/vendor/wasi-shim/*.js"
   plan "cổng ngân sách: gzip -9 của wasm đích <= 2097152 B"
@@ -146,7 +146,7 @@ for html in dist.rglob("*.html"):
 print(f"# i18n: {len(data)} ngôn ngữ × {len(base)} khóa, nhúng vào HTML")
 PY
 
-# Kiểm + sinh dist/examples.json từ vi-du/ (fail cứng khi nguồn lệch, xem lessons-design §3.3).
+# Kiểm + sinh dist/examples.json từ web/content/examples/ (fail cứng khi nguồn lệch, xem lessons-design §3.3).
 python3 - "$ROOT" "$DIST/examples.json" <<'PY'
 import json, pathlib, re, sys
 
@@ -171,14 +171,14 @@ for e in entries:
     if lid in seen:
         fail("id trùng")
     seen.add(lid)
-    if e.get("source") != f"vi-du/{lid}.vis":
-        fail("source phải là vi-du/<id>.vis")
+    if e.get("source") != f"web/content/examples/{lid}.vis":
+        fail("source phải là web/content/examples/<id>.vis")
     src_file = root / e["source"]
     if not src_file.is_file():
         fail(f"thiếu tệp nguồn {e['source']}")
     code = src_file.read_text(encoding="utf-8")
     if e.get("code") is not None and e["code"] != code:
-        fail("code trong web/examples.json lệch từng byte với vi-du/ — sửa lại nguồn")
+        fail("code trong web/examples.json lệch từng byte với web/content/examples/ — sửa lại nguồn")
     if len(code.encode("utf-8")) > 64 * 1024:
         fail("code vượt 64 KiB UTF-8")
     if e.get("topic") not in TOPICS:
@@ -211,7 +211,7 @@ for e in entries:
 pathlib.Path(out_path).write_text(
     json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
 )
-print(f"# examples.json: {len(result)} bài, đã kiểm và sinh từ vi-du/")
+print(f"# examples.json: {len(result)} bài, đã kiểm và sinh từ web/content/examples/")
 PY
 
 # playground.json của dist: bản cấu hình của repo + wasmUrl do build ghi.

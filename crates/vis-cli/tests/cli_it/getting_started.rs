@@ -17,7 +17,7 @@ fn getting_started_du_lieu_dung_duoc_ngay() {
         "install.ps1",
         "vis run chao.vis",
         "Xin chào, ViScript!",
-        "vi-du/xin-chao.vis",
+        "web/content/examples/xin-chao.vis",
         "Mã thoát",
         "--no-strict-caps",
     ] {
@@ -35,7 +35,7 @@ fn readme_lien_ket_getting_started_va_gate_goi_smoke() {
     );
     let gate = std::fs::read_to_string(root.join("bin/vis-dev")).expect("đọc bin/vis-dev");
     assert!(
-        gate.contains("test/vi-du-smoke.sh"),
-        "gate --fast phải gọi vi-du-smoke"
+        gate.contains("test/examples-smoke.sh"),
+        "gate --fast phải gọi examples-smoke"
     );
 }

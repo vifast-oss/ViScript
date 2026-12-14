@@ -4,10 +4,10 @@
 Mỗi tệp `.vis` chạy được ngay, không cần cấu hình:
 
 ```sh
-vis run vi-du/xin-chao.vis
+vis run web/content/examples/xin-chao.vis
 ```
 
-Các ví dụ thuộc bộ smoke `test/vi-du-smoke.sh` được chạy trên **cả hai engine** (interp và VM)
+Các ví dụ thuộc bộ smoke `test/web/content/examples-smoke.sh` được chạy trên **cả hai engine** (interp và VM)
 ở mỗi lượt `./vis-dev gate --fast`; ví dụ cần hệ thống tệp ghi rõ `--no-strict-caps`.
 Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../docs/thu-vien-chuan.md).
 
@@ -19,7 +19,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`ham.vis`](ham.vis) | Hàm có kiểu rõ ràng, tham số mặc định. |
 | [`danh-sach.vis`](danh-sach.vis) | `map` / `filter` / `sum` trên danh sách. |
 | [`ket-qua-result.vis`](ket-qua-result.vis) | `Result` + `match` thay cho ngoại lệ. |
-| [`test.vis`](test.vis) | Viết `test` ngay trong tệp: `vis test vi-du/test.vis`. |
+| [`test.vis`](test.vis) | Viết `test` ngay trong tệp: `vis test web/content/examples/test.vis`. |
 
 ## 2. Kiểu dữ liệu và hành vi
 
@@ -97,7 +97,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`http-server-thu-cong.vis`](http-server-thu-cong.vis) | HTTP/1.1 một yêu cầu **bằng `std.net`** (bản thủ công; đối chiếu `http-server.vis`). |
 | [`http-server.vis`](http-server.vis) | Server bằng `http.serve_once` + `http.resp`/`http.json`, một yêu cầu rồi thoát (`--no-strict-caps`). |
 | [`webhook-don-gian.vis`](webhook-don-gian.vis) | Nhiều tuyến bằng `http.serve`: `/health` JSON, `/echo` POST, 404 (`--no-strict-caps`, Ctrl-C). |
-| [`http-get.vis`](http-get.vis) | `http.get` + `get_resp`/`HttpResp`; cần chạy mock `python3 vi-du/http-mock.py` ở terminal khác. |
+| [`http-get.vis`](http-get.vis) | `http.get` + `get_resp`/`HttpResp`; cần chạy mock `python3 web/content/examples/http-mock.py` ở terminal khác. |
 | [`fs-copy-all.vis`](fs-copy-all.vis) | `fs.copy_all` chép cả cây, chặn ghi đè đích, dọn bằng `remove_all`. |
 | [`tep-walk.vis`](tep-walk.vis) | `fs.walk`/`glob`/`copy`/`size`/`write_bytes` trên cây tạm (`--no-strict-caps`). |
 | [`don-thu-muc.vis`](don-thu-muc.vis) | Dọn cây tạm: `mkdir_all` + `write` + `remove_dir` (rỗng) + `remove_all` (đệ quy, `--no-strict-caps`). |
@@ -109,4 +109,4 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 - Ví dụ dùng `std.fs`/`std.proc` cần quyền tương ứng; chạy tạm bằng
   `vis run --no-strict-caps <tệp>` khi học.
 - Thêm ví dụ mới: đặt tên không dấu, có SPDX, thêm một dòng vào bảng này và một cặp
-  `expect_grep` vào `test/vi-du-smoke.sh` để cổng kiểm cả hai engine.
+  `expect_grep` vào `test/web/content/examples-smoke.sh` để cổng kiểm cả hai engine.

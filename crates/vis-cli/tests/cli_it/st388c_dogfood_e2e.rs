@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-388c (VD-440 §1 W3 / Sóng 77)** — dogfooding E2E `v1.0.0`: hành trình người dùng
-//! thật qua binary `vis`, trên các mẫu `vi-du/*.vis` và `vi-du/csv-join.vis`.
+//! thật qua binary `vis`, trên các mẫu `web/content/examples/*.vis` và `web/content/examples/csv-join.vis`.
 //!
 //! Mỗi ca chạy **cả hai engine** (`vis run` / `vis run --vm --no-cache`) rồi so **byte**
 //! stdout + stderr + mã thoát. Không dùng thuộc tính `allow`, không nới ngưỡng, không đổi fixture.
@@ -82,7 +82,7 @@ fn mau_vi_du_chay_ra_dung_byte_va_parity() {
         ("ham", "Chào Minh, hẹn gặp lại!\n49\n"),
     ];
     for (ten, want) in ca {
-        let tep = format!("vi-du/{ten}.vis");
+        let tep = format!("web/content/examples/{ten}.vis");
         let (a, b) = hai(&tep, &[]);
         assert_eq!(a.0, 0, "{tep} interp exit: {a:?}");
         assert_eq!(b.0, 0, "{tep} VM exit: {b:?}");
@@ -95,7 +95,7 @@ fn mau_vi_du_chay_ra_dung_byte_va_parity() {
     }
 
     // `test.vis` chỉ định nghĩa `test fn`: chạy qua `vis run` không in gì, exit 0.
-    let (a, b) = hai("vi-du/test.vis", &[]);
+    let (a, b) = hai("web/content/examples/test.vis", &[]);
     assert_eq!(
         (a.0, a.1.len(), a.2.is_empty()),
         (0, 0, true),
@@ -104,7 +104,7 @@ fn mau_vi_du_chay_ra_dung_byte_va_parity() {
     assert_eq!(a, b, "test.vis lệch interp↔VM: {a:?} / {b:?}");
 
     // Mẫu lớn: so byte hai đường + vài dòng báo cáo then chốt.
-    let (a, b) = hai("vi-du/bao-cao-lop.vis", &[]);
+    let (a, b) = hai("web/content/examples/bao-cao-lop.vis", &[]);
     assert_eq!(a.0, 0, "bao-cao-lop interp: {a:?}");
     assert_eq!(a, b, "bao-cao-lop lệch interp↔VM: {a:?} / {b:?}");
     let out = String::from_utf8_lossy(&a.1);
@@ -119,7 +119,7 @@ fn mau_vi_du_chay_ra_dung_byte_va_parity() {
 
     // Truyền đối số sau `--` (`main(argv)`), in hoa qua `std.str.upper`.
     let (a, b) = hai(
-        "vi-du/cli-chao.vis",
+        "web/content/examples/cli-chao.vis",
         &["--ten", "An", "--so-lan", "2", "--nga"],
     );
     assert_eq!(a.0, 0, "cli-chao interp: {a:?}");
@@ -133,7 +133,7 @@ fn lenh_run_vm_literal_khong_can_no_cache() {
     // Đúng câu người dùng gõ trong README/COMPATIBILITY: `vis run --vm <tệp>`.
     let o = Command::new(vis())
         .current_dir(root())
-        .args(["run", "--no-strict-caps", "--vm", "vi-du/xin-chao.vis"])
+        .args(["run", "--no-strict-caps", "--vm", "web/content/examples/xin-chao.vis"])
         .output()
         .expect("chạy vis run --vm");
     let k = kq(o);
@@ -154,7 +154,7 @@ fn mau_vi_du_check_xanh_tap() {
         "test",
         "xin-chao",
     ] {
-        let tep = format!("vi-du/{ten}.vis");
+        let tep = format!("web/content/examples/{ten}.vis");
         let (code, out, err) = lenh(&["check", &tep]);
         assert_eq!(
             code,
@@ -175,7 +175,7 @@ fn mau_vi_du_fmt_check_sach() {
     // (`vis fmt --check` exit 1). Không đổi fixture — ngoài phạm vi ST-388c;
     // chỉ ghi nhận và loại khỏi tập assert "sạch" như baseline repro.
     for ten in ["xin-chao", "danh-sach", "don-vi", "ham", "test", "cli-chao"] {
-        let tep = format!("vi-du/{ten}.vis");
+        let tep = format!("web/content/examples/{ten}.vis");
         let (code, out, err) = lenh(&["fmt", "--check", &tep]);
         assert_eq!(code, 0, "fmt --check {tep}: stdout={out:?} stderr={err}");
         assert!(
@@ -187,7 +187,7 @@ fn mau_vi_du_fmt_check_sach() {
 
 /// Chạy một kịch bản csv-join trên cả hai engine. `@OUT` là tệp kết quả riêng
 /// của kịch bản (tránh ca trước để lại artifact). So stdout/stderr/exit byte-đều,
-/// rồi so tệp kết quả với `vi-du/<want>` khi có.
+/// rồi so tệp kết quả với `web/content/examples/<want>` khi có.
 fn so_csv(d: &Path, ten: &str, args: &[&str], grep: &str, want: Option<&str>) {
     let out = d.join(format!("{ten}.csv"));
     let out_s = out.to_string_lossy().into_owned();
@@ -195,7 +195,7 @@ fn so_csv(d: &Path, ten: &str, args: &[&str], grep: &str, want: Option<&str>) {
         .iter()
         .map(|s| if *s == "@OUT" { out_s.as_str() } else { *s })
         .collect();
-    let (a, b) = hai("vi-du/csv-join.vis", &full);
+    let (a, b) = hai("web/content/examples/csv-join.vis", &full);
     assert_eq!(a.0, b.0, "{ten}: exit lệch interp↔VM: {a:?} / {b:?}");
     assert_eq!(
         a.1, b.1,
@@ -209,9 +209,9 @@ fn so_csv(d: &Path, ten: &str, args: &[&str], grep: &str, want: Option<&str>) {
     assert!(so.contains(grep), "{ten}: stdout thiếu {grep:?}: {so}");
     if let Some(w) = want {
         let got = std::fs::read(&out).unwrap_or_else(|e| panic!("đọc {}: {e}", out.display()));
-        let expect = std::fs::read(root().join("vi-du").join(w))
-            .unwrap_or_else(|e| panic!("đọc vi-du/{w}: {e}"));
-        assert_eq!(got, expect, "{ten}: tệp kết quả khác vi-du/{w}");
+        let expect = std::fs::read(root().join("web/content/examples").join(w))
+            .unwrap_or_else(|e| panic!("đọc web/content/examples/{w}: {e}"));
+        assert_eq!(got, expect, "{ten}: tệp kết quả khác web/content/examples/{w}");
     }
 }
 
@@ -222,7 +222,7 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
     so_csv(
         &d,
         "ok",
-        &["vi-du/csv-ok-a.csv", "vi-du/csv-ok-b.csv", "@OUT"],
+        &["web/content/examples/csv-ok-a.csv", "web/content/examples/csv-ok-b.csv", "@OUT"],
         "# dòng kết quả: 3",
         Some("csv-ok.out"),
     );
@@ -230,28 +230,28 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
     so_csv(
         &d,
         "join",
-        &["vi-du/csv-a.csv", "vi-du/csv-b.csv", "@OUT"],
+        &["web/content/examples/csv-a.csv", "web/content/examples/csv-b.csv", "@OUT"],
         "# thiếu ID: 0015",
         Some("csv-join.out"),
     );
     so_csv(
         &d,
         "dup",
-        &["vi-du/csv-dup-a.csv", "vi-du/csv-dup-b.csv", "@OUT"],
+        &["web/content/examples/csv-dup-a.csv", "web/content/examples/csv-dup-b.csv", "@OUT"],
         "# ID trùng: 0021",
         Some("csv-dup.out"),
     );
     so_csv(
         &d,
         "miss",
-        &["vi-du/csv-miss-a.csv", "vi-du/csv-miss-b.csv", "@OUT"],
+        &["web/content/examples/csv-miss-a.csv", "web/content/examples/csv-miss-b.csv", "@OUT"],
         "# thiếu ID: 0032",
         Some("csv-miss.out"),
     );
     so_csv(
         &d,
         "crlf",
-        &["vi-du/csv-crlf-a.csv", "vi-du/csv-crlf-b.csv", "@OUT"],
+        &["web/content/examples/csv-crlf-a.csv", "web/content/examples/csv-crlf-b.csv", "@OUT"],
         "# dòng kết quả: 2",
         Some("csv-crlf.out"),
     );
@@ -259,7 +259,7 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
     so_csv(
         &d,
         "no-id",
-        &["vi-du/csv-no-id.csv", "vi-du/csv-ok-b.csv", "@OUT"],
+        &["web/content/examples/csv-no-id.csv", "web/content/examples/csv-ok-b.csv", "@OUT"],
         "không tìm thấy cột id trong header",
         None,
     );
@@ -267,9 +267,9 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
         &d,
         "overwrite",
         &[
-            "vi-du/csv-ok-a.csv",
-            "vi-du/csv-ok-b.csv",
-            "vi-du/csv-ok-a.csv",
+            "web/content/examples/csv-ok-a.csv",
+            "web/content/examples/csv-ok-b.csv",
+            "web/content/examples/csv-ok-a.csv",
         ],
         "trùng tệp đầu vào",
         None,
@@ -277,7 +277,7 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
     so_csv(
         &d,
         "argc-2",
-        &["vi-du/csv-ok-a.csv"],
+        &["web/content/examples/csv-ok-a.csv"],
         "cần đúng 3 tham số",
         None,
     );
@@ -285,10 +285,10 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
         &d,
         "argc-4",
         &[
-            "vi-du/csv-ok-a.csv",
-            "vi-du/csv-ok-b.csv",
-            "vi-du/csv-ok-a.csv",
-            "vi-du/csv-ok-b.csv",
+            "web/content/examples/csv-ok-a.csv",
+            "web/content/examples/csv-ok-b.csv",
+            "web/content/examples/csv-ok-a.csv",
+            "web/content/examples/csv-ok-b.csv",
         ],
         "cần đúng 3 tham số",
         None,
@@ -300,14 +300,14 @@ fn csv_join_smoke_duoi_nguoi_dung_hai_engine() {
         &[
             "--output",
             "@OUT",
-            "vi-du/csv-ok-a.csv",
-            "vi-du/csv-ok-b.csv",
+            "web/content/examples/csv-ok-a.csv",
+            "web/content/examples/csv-ok-b.csv",
         ],
         "# dòng kết quả: 3",
         Some("csv-ok.out"),
     );
     // Không đối số ⇒ usage.
-    so_csv(&d, "no-args", &[], "dùng: vis run vi-du/csv-join.vis", None);
+    so_csv(&d, "no-args", &[], "dùng: vis run web/content/examples/csv-join.vis", None);
 
     let _ = std::fs::remove_dir_all(&d);
 }

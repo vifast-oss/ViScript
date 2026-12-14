@@ -944,10 +944,10 @@ do_gate_fast() {
     # trên cả interp/VM, bắt hỏng end-to-end mà unit test không thấy (đã chạy tay lâu nay).
     local _smoke_tgt="${CARGO_TARGET_DIR:-$VIS_ROOT/target}"
     case "$_smoke_tgt" in /*) ;; *) _smoke_tgt="$PWD/$_smoke_tgt" ;; esac
-    if ! VIS="$_smoke_tgt/debug/vis" bash test/vi-du-smoke.sh; then
-        echo "--- vi-du-smoke: FAIL" >&2; return 1
+    if ! VIS="$_smoke_tgt/debug/vis" bash test/examples-smoke.sh; then
+        echo "--- examples-smoke: FAIL" >&2; return 1
     fi
-    echo "--- vi-du-smoke: OK"
+    echo "--- examples-smoke: OK"
     echo "vis-dev gate --fast: PASS (L1 chưa có tới khi có sim ViScript)"
 }
 

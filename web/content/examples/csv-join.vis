@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # csv-join.vis — Ghép hai tệp CSV theo cột `id` (bản demo nghiệp vụ — A0 duyệt 2026-11-19).
 #
-#   vis run vi-du/csv-join.vis -- <trái.csv> <phải.csv> <kết-quả.csv>
-#   vis run vi-du/csv-join.vis -- --output <kết-quả.csv> <trái.csv> <phải.csv>
+#   vis run web/content/examples/csv-join.vis -- <trái.csv> <phải.csv> <kết-quả.csv>
+#   vis run web/content/examples/csv-join.vis -- --output <kết-quả.csv> <trái.csv> <phải.csv>
 #
 # Lưu ý trình chạy: `vis run` chỉ nhận **một** tệp; mọi tham số của chương trình phải đặt
 #   **sau** `--` (argv khi đó là đúng 3 đường dẫn, không kể tên tệp .vis).
@@ -182,9 +182,9 @@ fn nap(path: str) -> Result[Bang, str]:
         # ---------------------------------------------------------------- Chương trình
 
 fn usage():
-    print("dùng: vis run vi-du/csv-join.vis [--output <p>] <trái.csv> <phải.csv> [<kết-quả.csv>]")
-    print("  ví dụ: vis run vi-du/csv-join.vis -- trai.csv phai.csv ket-qua.csv")
-    print("  hoặc:  vis run vi-du/csv-join.vis -- --output ket-qua.csv trai.csv phai.csv")
+    print("dùng: vis run web/content/examples/csv-join.vis [--output <p>] <trái.csv> <phải.csv> [<kết-quả.csv>]")
+    print("  ví dụ: vis run web/content/examples/csv-join.vis -- trai.csv phai.csv ket-qua.csv")
+    print("  hoặc:  vis run web/content/examples/csv-join.vis -- --output ket-qua.csv trai.csv phai.csv")
     print("  tham số chương trình đặt **sau** `--`; kết quả không ghi đè tệp đầu vào")
     print("  mã thoát: 0 = OK · 2 = tham số sai · 1 = dữ liệu/I-O lỗi")
 
@@ -284,7 +284,7 @@ fn chay(left: str, right: str, out: str) -> int:
     0
 
 fn main(argv: list[str]) -> int:
-    # Đọc argv bằng vòng `for` + chỉ số (như mẫu trong vi-du/danh-sach.vis).
+    # Đọc argv bằng vòng `for` + chỉ số (như mẫu trong web/content/examples/danh-sach.vis).
     var i: int = 0
     var vi_tri_output: list[int] = []
     for arg in argv:
