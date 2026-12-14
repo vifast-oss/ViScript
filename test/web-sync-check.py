@@ -138,8 +138,10 @@ def main() -> int:
     tour_ids = re.findall(r':::example\{id="([^"]+)"\}', tour_md)
     ex_ids = [e["id"] for e in json.loads((STATIC / "examples.json").read_text(encoding="utf-8"))]
     i18n_ids = list(json.loads((STATIC / "examples-i18n.json").read_text(encoding="utf-8")).keys())
-    if tour_ids != ex_ids:
-        problems.append(f"tour.md id != examples.json (tour={len(tour_ids)}, json={len(ex_ids)})")
+    # Bài ngoài tour (chỉ có trên sân chơi) nằm SAU các bài tour trong
+    # examples.json nên thứ tự tour phải khớp đúng phần đầu của danh sách.
+    if tour_ids != ex_ids[:len(tour_ids)]:
+        problems.append(f"tour.md id không khớp phần đầu examples.json (tour={len(tour_ids)}, json={len(ex_ids)})")
     if set(i18n_ids) != set(ex_ids):
         problems.append("examples-i18n.json lệch tập id với examples.json")
 

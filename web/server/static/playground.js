@@ -270,7 +270,7 @@ async function mountEmbed(box) {
   initial = stripLicenseHeader(initial);
   ta.value = initial;
   ta.rows = Math.min(Math.max(initial.split("\n").length, 4), 14);
-  mountTextareaHighlight(ta, pre, { resizable: !lessonId });
+  mountTextareaHighlight(ta, pre);
   const syncGutter = () => {
     const lines = ta.value.split("\n").length;
     let g = "";

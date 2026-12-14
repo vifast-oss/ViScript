@@ -351,5 +351,92 @@
       "nhận 10",
       "đã nhận 3 giá trị, tổng = 60"
     ]
+  },
+  {
+    "id": "chuoi-bao-cao",
+    "title": "Chuỗi thực hành: tách dòng, canh cột",
+    "description": "trim, split_once, parse_int_or, pad_left và title trên dữ liệu dạng tên:điểm — tách từng dòng, cộng dồn và in bảng canh cột.",
+    "topic": "chuoi",
+    "level": 2,
+    "source": "web/server/static/content/examples/chuoi-bao-cao.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Xử lý chuỗi: tách dòng, phân tích số, canh cột.\nuse std.list\nuse std.str\n\nfn main():\n    let dong = [\n        \"  an:12 \",\n        \"binh:7\",\n        \"chi : 9\",\n    ]\n    var tong = 0\n    print(\"Tên    Điểm\")\n    print(\"------ -----\")\n    for d in dong:\n        let sach = str.trim(d)\n        match str.split_once(sach, \":\"):\n            Some(parts):\n                let ten = str.title(str.trim(parts[0]))\n                let so = str.parse_int_or(str.trim(parts[1]), 0)\n                tong += so\n                let cot_ten = str.pad_left(ten, 6, \" \")\n                let cot_so = str.pad_left(\"{so}\", 5, \" \")\n                print(\"{cot_ten} {cot_so}\")\n            None:\n                print(\"bỏ qua: {d}\")\n    print(\"------ -----\")\n    let nhan = str.pad_left(\"tổng\", 6, \" \")\n    let gt = str.pad_left(\"{tong}\", 5, \" \")\n    print(\"{nhan} {gt}\")\n    let cau = \"ViScript, ngôn ngữ Việt\"\n    print(str.replace(cau, \"Việt\", \"Việt Nam\"))\n    let tu = str.split_whitespace(cau)\n    print(\"từ: {tu}\")\n    print(\"số từ: {len(tu)}\")\n",
+    "expected_stdout": "Tên    Điểm\n------ -----\n    An    12\n  Binh     7\n   Chi     9\n------ -----\n  tổng    28\nViScript, ngôn ngữ Việt Nam\ntừ: [ViScript,, ngôn, ngữ, Việt]\nsố từ: 4\n",
+    "smoke_patterns": [
+      "tổng    28",
+      "ViScript, ngôn ngữ Việt Nam"
+    ]
+  },
+  {
+    "id": "thoi-gian",
+    "title": "Thời gian UTC: mốc, định dạng, khoảng",
+    "description": "std.time: from_utc dựng mốc, format_utc/format định dạng, parse_utc đọc lại, format_duration/parse_duration đo khoảng — mọi lời gọi đều trả Result.",
+    "topic": "du-lieu",
+    "level": 3,
+    "source": "web/server/static/content/examples/thoi-gian.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Thời gian UTC: dựng mốc, định dạng, đọc lại, đo khoảng.\nuse std.time\n\nfn main():\n    let ms = match time.from_utc(2026, 12, 12, 9, 30, 0, 0):\n        Ok(n): n\n        Err(e): panic(\"mốc hỏng: \" + e.message)\n    print(\"mốc: {ms}\")\n    match time.format_utc(ms):\n        Ok(s): print(\"UTC: {s}\")\n        Err(e): print(\"lỗi: \" + e.message)\n    match time.format(ms, \"%d/%m/%Y %H:%M:%S\"):\n        Ok(s): print(\"tuỳ biến: {s}\")\n        Err(e): print(\"lỗi: \" + e.message)\n    match time.parse_utc(\"2026-12-12T09:30:00Z\"):\n        Ok(n): print(\"đọc lại: {n}\")\n        Err(e): print(\"lỗi: \" + e.message)\n    match time.format_duration(3_661_001):\n        Ok(s): print(\"khoảng: {s}\")\n        Err(e): print(\"lỗi: \" + e.message)\n    match time.parse_duration(\"1h 30m\"):\n        Ok(n): print(\"1h30m = {n} ms\")\n        Err(e): print(\"lỗi: \" + e.message)\n",
+    "expected_stdout": "mốc: 1797067800000\nUTC: 2026-12-12T09:30:00.000Z\ntuỳ biến: 12/12/2026 09:30:00\nđọc lại: 1797067800000\nkhoảng: 1h1m1s1ms\n1h30m = 5400000 ms\n",
+    "smoke_patterns": [
+      "UTC: 2026-12-12T09:30:00.000Z",
+      "khoảng: 1h1m1s1ms",
+      "tuỳ biến: 12/12/2026 09:30:00"
+    ]
+  },
+  {
+    "id": "danh-sach-nang-cao",
+    "title": "Danh sách nâng cao: min_by/max_by/count",
+    "description": "min_by/max_by theo khoá lambda, count/find, take_while/drop_while, remove_at và insert — mạnh nhất khi khoá là lambda như ở bài closure.",
+    "topic": "list",
+    "level": 3,
+    "source": "web/server/static/content/examples/danh-sach-nang-cao.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Danh sách nâng cao: min_by/max_by theo khoá, count/take_while/drop_while, remove_at.\nuse std.list\n\nfn main():\n    let ds = [{ten: \"An\", diem: 9}, {ten: \"Bình\", diem: 7}, {ten: \"Chi\", diem: 8}]\n    match list.max_by(ds, r => r.diem):\n        Some(r): print(\"cao nhất: {r.ten} ({r.diem})\")\n        None: print(\"cao nhất: không có\")\n    match list.min_by(ds, r => r.diem):\n        Some(r): print(\"thấp nhất: {r.ten} ({r.diem})\")\n        None: print(\"thấp nhất: không có\")\n    print(\"số >=8: {list.count(ds, r => r.diem >= 8)}\")\n    match list.find(ds, r => r.ten == \"Chi\"):\n        Some(r): print(\"tìm Chi: {r.diem}\")\n        None: print(\"tìm Chi: không có\")\n    print(\"bỏ while: {list.drop_while([1, 2, 5, 3], n => n < 4)}\")\n    print(\"lấy while: {list.take_while([1, 2, 5, 3], n => n < 4)}\")\n    print(\"bỏ đầu: {list.remove_at([1, 2, 3], 0)}\")\n    print(\"bỏ cuối: {list.remove_at([1, 2, 3], 2)}\")\n    print(\"chèn: {list.insert([1, 4], 1, 2)}\")\n    print(\"tổng điểm: {list.sum_by(ds, r => r.diem)}\")\n",
+    "expected_stdout": "cao nhất: An (9)\nthấp nhất: Bình (7)\nsố >=8: 2\ntìm Chi: 8\nbỏ while: [5, 3]\nlấy while: [1, 2]\nbỏ đầu: [2, 3]\nbỏ cuối: [1, 2]\nchèn: [1, 2, 4]\ntổng điểm: 24\n",
+    "smoke_patterns": [
+      "cao nhất: An (9)",
+      "số >=8: 2",
+      "bỏ while: [5, 3]"
+    ]
+  },
+  {
+    "id": "regex-thuc-te",
+    "title": "Regex thực dụng: tìm, bắt nhóm, thay, tách",
+    "description": "is_match/find/find_all/captures/group/replace/split — mẫu sai trả Err thay vì làm sập chương trình.",
+    "topic": "du-lieu",
+    "level": 4,
+    "source": "web/server/static/content/examples/regex-thuc-te.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Regex thực dụng: kiểm, tìm, nhóm bắt, thay, tách - đều trả Result (mẫu sai ⇒ Err).\nuse std.regex\n\nfn main():\n    match regex.is_match(r\"^\\d{3}-\\d{4}$\", \"123-4567\"):\n        Ok(b): print(\"is_match: {b}\")\n        Err(e): print(\"lỗi is_match: \" + e.message)\n    match regex.find_all(r\"[a-z.]+@[a-z.]+\", \"an@example.com, binh@example.org\"):\n        Ok(xs): print(\"find_all: {xs}\")\n        Err(e): print(\"lỗi find_all: \" + e.message)\n    match regex.find(r\"\\d+\", \"mã 42\"):\n        Ok(x): print(\"find: {x}\")\n        Err(e): print(\"lỗi find: \" + e.message)\n    match regex.captures(r\"(\\w+)=(\\d+)\", \"port=8080\"):\n        Ok(g):\n            print(\"whole: {g[0]}\")\n            print(\"key: {g[1]}, value: {g[2]}\")\n        Err(e): print(\"lỗi captures: \" + e.message)\n    match regex.captures_all(r\"(\\w+):(\\d+)\", \"a:1 b:2\"):\n        Ok(gs): print(\"captures_all: {gs}\")\n        Err(e): print(\"lỗi captures_all: \" + e.message)\n    match regex.group(r\"(\\w+)=(\\d+)\", \"port=8080\", 2):\n        Ok(x): print(\"group 2: {x}\")\n        Err(e): print(\"lỗi group: \" + e.message)\n    match regex.replace_all(r\"\\d+\", \"a1 b22\", \"N\"):\n        Ok(s): print(\"replace_all: {s}\")\n        Err(e): print(\"lỗi replace_all: \" + e.message)\n    match regex.replace_first(r\"\\d+\", \"a1 b22\", \"N\"):\n        Ok(s): print(\"replace_first: {s}\")\n        Err(e): print(\"lỗi replace_first: \" + e.message)\n    match regex.split(r\"[,;]\", \"a,b;c\"):\n        Ok(xs): print(\"split: {xs}\")\n        Err(e): print(\"lỗi split: \" + e.message)\n    let escaped = regex.escape(\"a.b*\")\n    print(\"escape: {escaped}\")\n    let valid = regex.is_valid(\"(\")\n    print(\"is_valid: {valid}\")\n",
+    "expected_stdout": "is_match: true\nfind_all: [an@example.com, binh@example.org]\nfind: Some(42)\nwhole: Some(port=8080)\nkey: Some(port), value: Some(8080)\ncaptures_all: [[Some(a:1), Some(a), Some(1)], [Some(b:2), Some(b), Some(2)]]\ngroup 2: Some(8080)\nreplace_all: aN bN\nreplace_first: aN b22\nsplit: [a, b, c]\nescape: a\\.b\\*\nis_valid: false\n",
+    "smoke_patterns": [
+      "find_all: [an@example.com, binh@example.org]",
+      "replace_all: aN bN",
+      "captures_all: [[Some(a:1), Some(a), Some(1)]"
+    ]
+  },
+  {
+    "id": "json-duong-dan",
+    "title": "Sửa JSON theo đường dẫn",
+    "description": "get_path_int theo dot-path, set_path/remove_path và set_pointer/remove_pointer (RFC 6901) cho khoá chứa dấu chấm — gốc không đổi.",
+    "topic": "du-lieu",
+    "level": 4,
+    "source": "web/server/static/content/examples/json-duong-dan.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Sửa JSON theo đường dẫn: get_path_int, set_path/remove_path (dot-path),\n# set_pointer/remove_pointer (RFC 6901 - khoá chứa dấu chấm), không sửa giá trị gốc.\nuse std.json\n\nfn enc(j: Json) -> str:\n    match json.encode(j):\n        Ok(s): s\n        Err(e): \"encode loi: \" + e.message\n\nfn main():\n    let goc = r\"\"\"{\"server\":{\"host\":\"127.0.0.1\",\"port\":8080},\"a.b\":1}\"\"\"\n    let v = match json.decode(goc):\n        Ok(j): j\n        Err(e): panic(\"JSON hỏng: \" + e.message)\n    match json.get_path_int(v, \"server.port\"):\n        Some(n): print(\"port: {n}\")\n        None: print(\"port: ?\")\n    let v2 = match json.set_path(v, \"server.port\", Json.Num(9090)):\n        Ok(j): j\n        Err(e): panic(\"set_path: \" + e.message)\n    let v3 = match json.set_pointer(v2, \"/a.b\", Json.Num(7)):\n        Ok(j): j\n        Err(e): panic(\"set_pointer: \" + e.message)\n    let v4 = match json.remove_pointer(v3, \"/server/host\"):\n        Ok(j): j\n        Err(e): panic(\"remove_pointer: \" + e.message)\n    print(enc(v4))\n    print(enc(v))\n",
+    "expected_stdout": "port: 8080\n{\"server\":{\"port\":9090},\"a.b\":7}\n{\"server\":{\"host\":\"127.0.0.1\",\"port\":8080},\"a.b\":1}\n",
+    "smoke_patterns": [
+      "port: 8080",
+      "{\"server\":{\"port\":9090},\"a.b\":7}"
+    ]
+  },
+  {
+    "id": "url-truy-van",
+    "title": "URL và chuỗi truy vấn",
+    "description": "url.parse tách scheme/host/path/query, parse_query/build_query xử lý tham số, encode/decode và join ghép đường dẫn.",
+    "topic": "du-lieu",
+    "level": 3,
+    "source": "web/server/static/content/examples/url-truy-van.vis",
+    "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Tách/ghép URL và chuỗi truy vấn.\nuse std.map\nuse std.url\n\nfn main():\n    let u = \"https://viscript.vifast.org/guide/tour.html?lang=vi&utm=doc#phan-2\"\n    let p = match url.parse(u):\n        Ok(m): m\n        Err(e): panic(\"URL hỏng: \" + e.message)\n    print(\"scheme: {p.get_or(\"scheme\", \"?\")}\")\n    print(\"host: {p.get_or(\"host\", \"?\")}\")\n    print(\"path: {p.get_or(\"path\", \"?\")}\")\n    print(\"query: {p.get_or(\"query\", \"?\")}\")\n    let q = url.parse_query(\"lang=vi&q=ViScript%20hay&q=ngon-ngu\")\n    print(\"lang: {q.get_or(\"lang\", \"?\")}\")\n    print(\"q: {q.get_or(\"q\", \"?\")}\")\n    let moi = {\"lang\": \"ja\", \"q\": \"型システム\"}\n    print(\"query mới: {url.build_query(moi)}\")\n    print(\"mã hoá: {url.encode(\"a b/c?d=ế\")}\")\n    match url.decode(\"a%20b%2Fc%3Fd%3D%E1%BA%BF\"):\n        Ok(s): print(\"giải mã: {s}\")\n        Err(e): print(\"lỗi: \" + e.message)\n    match url.join(\"https://viscript.vifast.org/guide/\", \"../docs/SPEC.html\"):\n        Ok(s): print(\"ghép: {s}\")\n        Err(e): print(\"lỗi: \" + e.message)\n",
+    "expected_stdout": "scheme: https\nhost: viscript.vifast.org\npath: /guide/tour.html\nquery: lang=vi&utm=doc\nlang: vi\nq: ngon-ngu\nquery mới: lang=ja&q=%E5%9E%8B%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0\nmã hoá: a%20b%2Fc%3Fd%3D%E1%BA%BF\ngiải mã: a b/c?d=ế\nghép: https://viscript.vifast.org/docs/SPEC.html\n",
+    "smoke_patterns": [
+      "ghép: https://viscript.vifast.org/docs/SPEC.html",
+      "query mới: lang=ja"
+    ]
   }
 ]

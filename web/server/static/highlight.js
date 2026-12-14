@@ -420,8 +420,8 @@ function ganTayKeoChieuCao(textarea) {
 }
 
 /** Gắn lớp tô cú pháp overlay cho một textarea: pre ở sau, đồng bộ cuộn + nhập liệu.
- *  `opts.resizable === false` tắt tay kéo chiều cao (widget nhúng trong tour:
- *  mỗi khung một điểm dừng Tab nữa sẽ làm đường tab rất dài). */
+ *  Tay kéo chiều cao mặc định bật ở mọi khung soạn (sân chơi chính, widget
+ *  nhúng trong tour/guide, mini-game); `opts.resizable === false` mới tắt. */
 export function mountTextareaHighlight(textarea, pre, opts) {
   const render = () => { pre.innerHTML = highlightHtml(textarea.value) + "\n"; };
   textarea.addEventListener("input", render);

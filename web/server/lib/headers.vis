@@ -9,4 +9,12 @@ pub fn bao_mat(hs: map[str, str]) -> map[str, str]:
     out = map.insert(out, "X-Frame-Options", "DENY")
     out = map.insert(out, "Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     let csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'"
-    map.insert(out, "Content-Security-Policy", csp)
+    out = map.insert(out, "Content-Security-Policy", csp)
+    # HTML luôn lấy bản mới nhất sau mỗi lần deploy (tour được map từ .md lúc
+    # chạy; thiếu header này trình duyệt dễ giữ bản cũ trước deploy). Tài
+    # nguyên đã có Cache-Control riêng (ảnh/wasm ?) thì giữ nguyên.
+    if map.get_or(out, "Cache-Control", "") == "":
+        let kieu = map.get_or(out, "Content-Type", "")
+        if kieu.contains("text/html"):
+            out = map.insert(out, "Cache-Control", "no-store")
+    out
