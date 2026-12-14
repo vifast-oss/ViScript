@@ -436,8 +436,7 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN
-                .contains("v051-2026-12-14-web-admin-cleanurls"),
+            PHIEN_BAN.contains("v051-2026-12-14-web-admin-cleanurls"),
             "cache phải mang nhãn v0.5.1 (web/admin/clean-url) 2026-12-14"
         );
         // **SỬA KÈM LÝ DO (ST-825/826, 2026-12-14)**: bump `0.5.0` + nhãn `v050…msgid-lspmatch`
