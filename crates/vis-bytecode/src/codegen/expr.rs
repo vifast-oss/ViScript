@@ -758,15 +758,40 @@ impl<'g> Emit<'g> {
                 };
                 let Some(fi) = fi else {
                     // **ST-844c (ADR-022 §4)**: `spawn <closure>` — callee là giá trị hàm.
-                    if matches!(&**callee, HExpr::Var { .. }) {
-                        if !named.is_empty() {
-                            return Err(CodegenError::Unsupported("spawnfn-ten", *span));
-                        }
+                    // **ST-844c2**: nhận cả lambda inline `spawn (fn…)(…)` và đối số `--tên`
+                    // (xếp theo tham số khai báo trước khi gọi `$spawnfn`).
+                    if matches!(&**callee, HExpr::Var { .. } | HExpr::Lambda { .. }) {
+                        let ps: Option<Vec<vis_hir::HParam>> = match &**callee {
+                            HExpr::Lambda { params, .. } => Some(params.clone()),
+                            HExpr::Var { sym: Some(id), .. } => self.g.lam_params.get(id).cloned(),
+                            _ => None,
+                        };
+                        let xep = if named.is_empty() {
+                            None
+                        } else {
+                            let ps = ps
+                                .as_deref()
+                                .ok_or(CodegenError::Unsupported("spawnfn-ten", *span))?;
+                            Some(
+                                vis_hir::lambda_params::xep_tham_so(ps, args, named)
+                                    .map_err(|_| CodegenError::Unsupported("spawnfn-ten", *span))?,
+                            )
+                        };
                         self.expr(callee)?;
-                        for a in args {
-                            self.expr(a)?;
+                        match &xep {
+                            Some(v) => {
+                                for a in v {
+                                    self.expr(a)?;
+                                }
+                            }
+                            None => {
+                                for a in args {
+                                    self.expr(a)?;
+                                }
+                            }
                         }
-                        let n = (args.len() + 1) as u16;
+                        let so = xep.as_ref().map_or(args.len(), |v| v.len());
+                        let n = (so + 1) as u16;
                         let b = self.g.cst_str("$spawnfn");
                         self.f
                             .push(Instr::CallBuiltin(b, n), *span, 1 - i32::from(n));

@@ -609,9 +609,12 @@ impl<'a> Parser<'a> {
             // `s.spawn(1)` giữ nguyên là **phương thức** (sau `.` là Ident, không vào nhánh này).
             // **ST-302b**: mở `spawn obj.m(args)`/`spawn self.m(args)` — sau `spawn` là một
             // **postfix** (lời gọi hàm hoặc lời gọi phương thức), không chỉ `IDENT (`.
+            // **ST-844c2 (ADR-022 §4)**: mở `spawn (fn…)(…)` / `spawn (f)(…)` — sau `spawn`
+            // là biểu thức trong ngoặc rồi lời gọi; `postfix` dựng `Call` như thường.
             Kind::Ident
                 if t.text == "spawn"
                     && (self.tok_at(1).kind == Kind::Ident
+                        || self.tok_at(1).is_punct("(")
                         || (self.tok_at(1).kind == Kind::Kw && self.tok_at(1).text == "self")) =>
             {
                 let mut elems = vec![self.bump()];

@@ -517,18 +517,42 @@ impl<'a> Interp<'a> {
                 };
                 // **ST-844c (ADR-022 §4)**: callee không phải hàm cấp tệp ⇒ closure/giá trị hàm.
                 let Some(f) = f_opt else {
-                    if !named.is_empty() {
-                        return Err(Abort::Trap(Trap::new(
-                            RT,
-                            "`spawn` closure chưa nhận đối số `--tên`",
-                            *span,
-                        )));
-                    }
+                    // **ST-844c2**: đối số `--tên` cho closure/lambda inline — xếp theo tham số
+                    // khai báo (cùng luật hàm thường) trước khi tạo task.
+                    let xep = if named.is_empty() {
+                        None
+                    } else {
+                        let ps: Option<Vec<vis_hir::HParam>> = match &**callee {
+                            HExpr::Lambda { params, .. } => Some(params.clone()),
+                            HExpr::Var { sym: Some(id), .. } => self.lam_params.get(id).cloned(),
+                            _ => None,
+                        };
+                        let Some(ps) = ps else {
+                            return Err(Abort::Trap(Trap::new(
+                                RT,
+                                "`spawn` closure chưa nhận đối số `--tên`",
+                                *span,
+                            )));
+                        };
+                        Some(
+                            vis_hir::lambda_params::xep_tham_so(&ps, args, named)
+                                .map_err(|msg| Abort::Trap(Trap::new(RT, msg, *span)))?,
+                        )
+                    };
                     let callee_v = self.eval(callee)?;
                     let mut all = Vec::with_capacity(args.len() + 1);
                     all.push(callee_v);
-                    for a in args {
-                        all.push(self.eval(a)?);
+                    match &xep {
+                        Some(v) => {
+                            for a in v {
+                                all.push(self.eval(a)?);
+                            }
+                        }
+                        None => {
+                            for a in args {
+                                all.push(self.eval(a)?);
+                            }
+                        }
                     }
                     return crate::builtin::call(self, "$spawnfn", all, *span);
                 };

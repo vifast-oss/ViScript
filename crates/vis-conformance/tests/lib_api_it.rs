@@ -100,6 +100,8 @@ mod vs3_default_lib;
 mod st317b_worker_orchestrate;
 #[path = "async_api_it/st844b2_scope_worker.rs"]
 mod st844b2_scope_worker;
+#[path = "async_api_it/st844c2_spawn_closure_ten.rs"]
+mod st844c2_spawn_closure_ten;
 #[path = "async_api_it/st844c_spawn_closure.rs"]
 mod st844c_spawn_closure;
 

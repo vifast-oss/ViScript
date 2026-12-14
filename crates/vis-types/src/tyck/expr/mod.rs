@@ -536,12 +536,51 @@ impl<'a> Checker<'a> {
             } => {
                 // **ST-845b (ADR-023 §5)** + **ST-844c (ADR-022 §4)**: `spawn f(...)` gọi chung
                 // `kiem_call` (hàm async ⇒ `Task[T]`, closure ⇒ `T` rồi bọc `Task`).
-                // `spawn obj.m()` và `spawn <closure>` chưa nhận đối số `--tên` (VS0412).
+                // **ST-844c2**: lambda inline và `let f = fn…` nhận `--tên` như hàm thường.
                 let la_ham_gia_tri = match &**callee {
                     HExpr::Var { sym, .. } => sym.is_none_or(|id| self.sig_of(id).is_none()),
                     HExpr::Lambda { .. } => true,
                     _ => false,
                 };
+                let lam = match &**callee {
+                    HExpr::Lambda { params, .. } => Some(params.clone()),
+                    HExpr::Var { sym: Some(id), .. } => self.lam_params.get(id).cloned(),
+                    _ => None,
+                };
+                if let Some(ps) = &lam {
+                    // Closure đã biết tham số ⇒ xếp theo khai báo, kiểm kiểu theo đúng thứ tự.
+                    let xep = match vis_hir::lambda_params::xep_tham_so(ps, args, named) {
+                        Ok(v) => v,
+                        Err(msg) => {
+                            self.diag(MISMATCH, msg, *span);
+                            for a in args {
+                                self.kiem_expr(a);
+                            }
+                            for (_, a) in named {
+                                self.kiem_expr(a);
+                            }
+                            return Type::Error;
+                        }
+                    };
+                    let ct = self.kiem_expr(callee);
+                    if let Type::Fn(params, ret) = ct {
+                        for (e, want) in xep.iter().zip(params.iter()) {
+                            let t = self.kiem_expr(e);
+                            self.coerce_cuoi(e, &t, want, "đối số");
+                        }
+                        return Type::TypeRef {
+                            name: "Task".into(),
+                            args: vec![*ret],
+                        };
+                    }
+                    for e in &xep {
+                        self.kiem_expr(e);
+                    }
+                    return Type::TypeRef {
+                        name: "Task".into(),
+                        args: vec![Type::Error],
+                    };
+                }
                 if (matches!(&**callee, HExpr::Field { .. }) || la_ham_gia_tri) && !named.is_empty()
                 {
                     self.diag(

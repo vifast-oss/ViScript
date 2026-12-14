@@ -18,7 +18,7 @@
 | `task_all(xs: list[Task[T]]) -> list[T]` | builtin trần | Await theo đúng thứ tự list, giữ thứ tự kết quả; task trap ⇒ trap ngay (fail-fast). List rỗng ⇒ `[]`. |
 | `task_race(xs: list[Task[T]]) -> T` | builtin trần | Trả kết quả task **hoàn thành trước**; các task còn lại **không** bị huỷ (người dùng tự `cancel` nếu muốn). List rỗng ⇒ trap `VS0501`. |
 | `scope:` | khối | Ra khối bình thường ⇒ join mọi task con theo thứ tự tạo; thoát bất thường (trap/`return`/`break` xuyên khối) ⇒ huỷ anh em còn sống rồi mới thoát. Task con không được sống quá scope. |
-| `spawn <biểu thức>` | `Task[T]` | `spawn f(…)` như cũ; mở thêm `spawn <closure/giá trị fn>` (phase C). Capture **chỉ đọc** ở phase đầu; `--workers > 1` với closure/Vm ⇒ trap `VS0508` (không Sendable). |
+| `spawn <biểu thức>` | `Task[T]` | `spawn f(…)` như cũ; mở thêm `spawn <closure/giá trị fn>` (phase C), kể cả lambda inline `spawn (fn…)(…)` và `--tên`. Capture **chỉ đọc** (ghi ⇒ `VS0413` tĩnh); `--workers > 1` với closure/Vm cấp chương trình ⇒ trap `VS0508` (không Sendable). |
 | `async fn f(--ten: T, …)` | `Task[R]` | `--tên` được phép khi gọi async; thứ tự đối số theo khai báo, không theo vị trí gọi. |
 
 `cancel`/`await_timeout` là **builtin method** trên `Task[T]` (bảng `builtin_method`), không phải
@@ -66,9 +66,12 @@ Không đánh dấu DONE cho đến khi cả ba lát xanh; ST-844 giữ `REVIEW`
 - Thực thi: đường phẳng/Local chạy `Host::call` trong `await_task_off`; frame interp dựng
   `IFrame` từ `frame_body_static()` + env snapshot của closure; frame VM dựng `Th` từ
   `prepare_closure_env` (capture chỉ đọc).
-- **Nợ `ST-844c2`**: kiểm tĩnh "ghi vào capture của `spawn` là lỗi" (`VS0413`), lambda inline
-  `spawn (fn…)(…)`, đối số `--tên` cho closure, closure lồng trong worker task. Runtime hiện
-  cách ly bằng snapshot nên ghi trong task **không** xuyên ra ngoài.
+- **`ST-844c2` (đã xong)**: `capture_tinh` báo `VS0413` khi thân closure ghi vào biến không
+  khai trong closure (biến khai trong closure/for/if-let vẫn gán được), áp cho cả `spawn f(…)`
+  lẫn lambda inline; `vis_hir::lambda_params` cung cấp bảng tĩnh `sym → tham số lambda` để
+  tyck/codegen/interp xếp `--tên` của closure theo khai báo (sai/thiếu/thừa/trùng ⇒ `VS0412`
+  tĩnh), parser mở `spawn (fn…)(…)`; closure spawn trong thân task worker chạy đúng W=1/2/4.
+  Runtime vẫn cách ly bằng snapshot nên ghi trong task **không** xuyên ra ngoài.
 
 ## 5. Named args async
 

@@ -223,10 +223,29 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
                 }
                 // **ST-844c (ADR-022 §4)**: callee là giá trị hàm (closure/`let f = fn…`).
                 _ => {
+                    // **ST-844c2**: tên tham số khai báo để xếp `--tên` ở `ApplySpawnFn`.
+                    let ten = if named.is_empty() {
+                        Vec::new()
+                    } else {
+                        let ps = match &**callee {
+                            HExpr::Lambda { params, .. } => Some(params.clone()),
+                            HExpr::Var { sym: Some(id), .. } => it.lam_params.get(id).cloned(),
+                            _ => None,
+                        };
+                        let Some(ps) = ps else {
+                            return Err(Abort::Trap(Trap::new(
+                                RT,
+                                "`spawn` closure chưa nhận đối số `--tên`",
+                                *span,
+                            )));
+                        };
+                        ps.iter().map(|p| p.name.clone()).collect()
+                    };
                     frame.cur().work.push(Work::SpawnFn {
                         callee,
                         args,
                         named,
+                        ten,
                         span: *span,
                     });
                 }

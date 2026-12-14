@@ -15,6 +15,7 @@
 //!
 //! `mod`: khung/môi trường/câu lệnh · `num`: bảng toán tử số học/so sánh · `expr`: biểu thức · `pat`: pattern + **xét hết** · `hop`: hợp nhất/so khớp/tự nâng kiểu + phân giải tên kiểu (ST-311d).
 
+mod capture_tinh;
 mod const_cycle;
 mod expr;
 mod flow;
@@ -188,11 +189,14 @@ pub fn check(hir: &Hir, symbols: &Symbols, types: &TypeTable) -> CheckOutput {
     // được phương thức — lowering **không** dispatch callee `Field` optional.
     let mret = vis_hir::MethodRet::from_hir_voi_bang(hir, types);
     let mut c = Checker::new(symbols, types, mret);
+    c.lam_params = vis_hir::lambda_params::gom(hir);
     c.nap_impl_traits(hir);
     c.run(hir);
     // **ST-315d (VD-291 §3.4)** — `const` phụ thuộc vòng bị bắt **tĩnh** (`VS0304`); hàng rào
     // runtime (`ConstCycle`/trap) vẫn giữ cho artifact không qua `vis check`.
     const_cycle::kiem(hir, &mut c.diags);
+    // **ST-844c2 (ADR-022 §4)**: capture của `spawn <closure>` chỉ đọc ⇒ `VS0413`.
+    capture_tinh::kiem(hir, symbols, &mut c.diags);
     // **ST-321a (`#200`/`#201`)**: chữ ký `main` sai bị chặn tĩnh, trước khi tra cache bytecode.
     main_sig::kiem(hir, &mut c);
     c.finish()
@@ -248,6 +252,9 @@ pub(crate) struct Checker<'a> {
     quiet: u32,
     /// Chữ ký đầy đủ của hàm **khai trong tệp** (tên tham số + có mặc định), theo `sym`.
     sigs: Vec<Option<FnSig>>,
+    /// **ST-844c2 (ADR-022 §4)**: `sym` của `let/var f = fn…` → tham số lambda, để
+    /// `spawn f(--tên: …)` xếp đối số theo khai báo như hàm thường.
+    lam_params: HashMap<u32, Vec<vis_hir::HParam>>,
     /// Tham số kiểu đang có hiệu lực (ST-28) — `resolve_ann` giữ `TypeRef{"T"}` thay vì `VS0301`.
     generic_scope: Vec<String>,
     /// **ST-515 lát E** — tham số kiểu của thân hàm/method **đang kiểm** (`fn f[T]` → `["T"]`;
@@ -323,6 +330,7 @@ impl<'a> Checker<'a> {
             arm_pat_ban: false,
             quiet: 0,
             sigs: vec![None; n],
+            lam_params: HashMap::new(),
             loop_depth: 0,
             in_value: false,
             fn_uses: BTreeSet::new(),

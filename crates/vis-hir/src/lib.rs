@@ -16,6 +16,7 @@ pub mod builtin_method;
 pub mod cmdsig;
 pub mod fmt_spec;
 pub mod hir;
+pub mod lambda_params;
 pub mod method_ret;
 pub mod prelude;
 pub mod stdlib;

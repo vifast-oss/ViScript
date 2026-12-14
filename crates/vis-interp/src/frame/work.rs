@@ -61,18 +61,22 @@ pub(super) enum Work<'a> {
         callee: &'a HExpr,
         args: &'a [HExpr],
         named: &'a [(String, HExpr)],
+        /// **ST-844c2**: tên tham số **khai báo** của closure (rỗng = không dùng `--tên`).
+        ten: Vec<String>,
         span: Span,
     },
     /// Sau khi callee của `SpawnFn` đã trên `vals`, đánh giá đối số.
     SpawnFnAfterCallee {
         args: &'a [HExpr],
         named: &'a [(String, HExpr)],
+        ten: Vec<String>,
         span: Span,
     },
     /// Đã có callee + đối số trên `vals`; gọi `$spawnfn`.
     ApplySpawnFn {
         npos: usize,
         names: Vec<String>,
+        ten: Vec<String>,
         span: Span,
     },
     /// **ST-844b**: vào `scope:` — mở scope rồi chạy thân, kết thúc bằng `ScopeExit`.

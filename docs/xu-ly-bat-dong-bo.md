@@ -168,10 +168,12 @@ khối** (giá trị của câu cuối), ví dụ `fn f() -> int: scope: 41`. Sc
 Bẫy và giới hạn:
 
 - **Quên `await` ≠ không chạy**: thân chạy muộn ở final-join, kết quả mất, lỗi vẫn `VS0506`.
-- **`spawn`** nhận tên hàm/method `async` (kể cả `spawn d.m()` trên `dyn`) và closure giá trị
-  hàm (`spawn f(…)`); `--tên` cho `spawn d.m()`/closure là `VS0412`. Closure chụp snapshot —
-  ghi trong task không đổi biến ngoài; `--workers > 1` ⇒ `VS0508`. Kiểm tĩnh "capture chỉ đọc"
-  và lambda inline là nợ `ST-844c2`.
+- **`spawn`** nhận tên hàm/method `async` (kể cả `spawn d.m()` trên `dyn`), closure giá trị
+  hàm (`spawn f(…)`) và lambda inline `spawn (fn…)(…)`; `--tên` cho closure xếp theo tham số
+  khai báo (sai/thiếu/thừa ⇒ `VS0412` tĩnh), riêng `spawn d.m()` vẫn chưa nhận `--tên`.
+  Closure chụp snapshot — ghi vào capture là lỗi tĩnh `VS0413`, nên ghi trong task không đổi
+  biến ngoài; `--workers > 1` với closure cấp chương trình ⇒ `VS0508` (closure cục bộ trong
+  thân task worker vẫn chạy).
 - **Quên `close()`** ⇒ `recv` chờ mãi tới `VS0505`; **gửi sau close** ⇒ `VS0504`;
   `chan(0)` không receiver cũng deadlock.
 - **In trong task chỉ ổn định ở 1 worker** (mặc định); chạy `--workers > 1` thì `await` rồi in

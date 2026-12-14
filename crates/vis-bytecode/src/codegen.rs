@@ -65,6 +65,9 @@ struct Gen {
     bien_di: std::collections::HashSet<u32>,
     /// Closure chờ phát: (chỉ số hàm, thân, tham số, snapshot locals của cha).
     cho: Vec<Cho>,
+    /// **ST-844c2 (ADR-022 §4)**: `sym` của `let/var f = fn…` → tham số lambda — xếp
+    /// `spawn f(--tên: …)` theo khai báo trước khi đẩy `$spawnfn`.
+    lam_params: HashMap<u32, Vec<vis_hir::HParam>>,
     /// `sym` dựng sẵn → tên dựng sẵn (`print`, `Ok`, …).
     builtins: HashMap<u32, String>,
     sym_ty: HashMap<u32, vis_hir::Type>,
@@ -254,6 +257,7 @@ pub fn compile_with_fee_voi_bang_va_ghi(
         hconsts: HashMap::new(),
         hconsts_dang: std::collections::HashSet::new(),
         mutables: std::collections::HashSet::new(),
+        lam_params: vis_hir::lambda_params::gom(hir),
         builtins: crate::util::tinh_cac_builtin(symbols),
         // **VD-263**: `types` bổ sung trường của mọi instantiation generic vào bảng kiểu tĩnh.
         sym_ty: than::collect_sym_tys(hir, symbols, types),

@@ -38,6 +38,8 @@ type EnumTag = (Name, Name);
 
 pub(crate) struct Interp<'a> {
     pub(crate) fns: HashMap<u32, &'a HFn>,
+    /// **ST-844c2 (ADR-022 §4)**: `sym` của `let/var f = fn…` → tham số lambda.
+    pub(crate) lam_params: HashMap<u32, Vec<vis_hir::HParam>>,
     /// **ST-812**: lưu cả `HConst` (có `ty`) để lift `Option` khi dựng giá trị hằng.
     consts: HashMap<u32, &'a HConst>,
     /// **ST-314a (hậu-kiểm 2026-11-26)**: thứ tự **khai báo** của `const` — nạp theo phụ thuộc,
@@ -105,7 +107,7 @@ pub(crate) struct Interp<'a> {
     enum_tags: RefCell<HashMap<EnumTagKey, EnumTag>>,
     /// **B′**: `(file, start, end)` của span literal → `RecId` đích do tyck ghi ngược.
     rec_ghi: HashMap<(u16, usize, usize), u32>,
-    symbols: &'a Symbols,
+    pub(crate) symbols: &'a Symbols,
     /// Host chương trình ngoài (ST-27); `None` ⇒ `VS0604` — interp **không** biết OS.
     pub(crate) ngoai: Option<&'a mut dyn vis_core::host::Ngoai>,
     /// Host hệ thống tệp (ST-33); `None` ⇒ `VS0604` — interp **không** biết `std::fs`.
@@ -167,6 +169,7 @@ impl<'a> Interp<'a> {
         let sym_ty = core_types::goi::collect_sym_tys(hir, symbols, types, &fn_rets, &mret);
         let env: Env = Rc::new(RefCell::new(HashMap::new()));
         Self {
+            lam_params: vis_hir::lambda_params::gom(hir),
             fns,
             consts,
             const_order,

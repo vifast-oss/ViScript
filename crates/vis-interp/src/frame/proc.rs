@@ -280,38 +280,86 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             callee,
             args,
             named,
+            ten,
             span,
         } => {
-            frame
-                .cur()
-                .work
-                .push(Work::SpawnFnAfterCallee { args, named, span });
+            frame.cur().work.push(Work::SpawnFnAfterCallee {
+                args,
+                named,
+                ten,
+                span,
+            });
             frame.cur().work.push(Work::Eval(callee));
             Ok(())
         }
-        Work::SpawnFnAfterCallee { args, named, span } => {
-            if !named.is_empty() {
-                return Err(Abort::Trap(Trap::new(
-                    RT,
-                    "`spawn` closure chưa nhận đối số `--tên`",
-                    span,
-                )));
-            }
+        Work::SpawnFnAfterCallee {
+            args,
+            named,
+            ten,
+            span,
+        } => {
+            // **ST-844c2**: đối số `--tên` được đánh giá như thường; việc xếp lại theo tham
+            // số closure làm ở `ApplySpawnFn` (đã có giá trị hàm + tên tham số).
             frame.cur().work.push(args_works(
                 args,
                 named,
                 span,
                 vec![Work::ApplySpawnFn {
                     npos: args.len(),
-                    names: Vec::new(),
+                    names: named.iter().map(|(n, _)| n.clone()).collect(),
+                    ten,
                     span,
                 }],
             ));
             Ok(())
         }
-        Work::ApplySpawnFn { npos, names, span } => {
-            let (pos, _) = take_call_args_names(frame, npos, &names)?;
+        Work::ApplySpawnFn {
+            npos,
+            names,
+            ten,
+            span,
+        } => {
+            let (pos, named_vals) = take_call_args_names(frame, npos, &names)?;
             let fv = frame.pop_val()?;
+            let pos = if ten.is_empty() {
+                pos
+            } else {
+                // **ST-844c2**: xếp đối số theo **tên tham số khai báo** (cùng bảng tĩnh mà
+                // tyck/codegen dùng); lambda không có default nên thiếu tham số là lỗi rõ ràng.
+                if pos.len() > ten.len() {
+                    return Err(Abort::Trap(Trap::new(
+                        RT,
+                        format!(
+                            "closure cần tối đa {} đối số, được {} đối số vị trí",
+                            ten.len(),
+                            pos.len()
+                        ),
+                        span,
+                    )));
+                }
+                if let Some((n, _)) = named_vals.iter().find(|(n, _)| !ten.contains(n)) {
+                    return Err(Abort::Trap(Trap::new(
+                        RT,
+                        format!("closure không có tham số `{n}`"),
+                        span,
+                    )));
+                }
+                let mut thay = Vec::with_capacity(ten.len());
+                for (i, ten_p) in ten.iter().enumerate() {
+                    if let Some(v) = pos.get(i) {
+                        thay.push(v.clone());
+                    } else if let Some((_, v)) = named_vals.iter().find(|(n, _)| n == ten_p) {
+                        thay.push(v.clone());
+                    } else {
+                        return Err(Abort::Trap(Trap::new(
+                            RT,
+                            format!("thiếu đối số `{ten_p}` của closure"),
+                            span,
+                        )));
+                    }
+                }
+                thay
+            };
             let mut all = Vec::with_capacity(pos.len() + 1);
             all.push(fv);
             all.extend(pos);

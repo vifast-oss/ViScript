@@ -612,3 +612,62 @@ fn main():
     );
     assert_eq!(oi, ov, "stdout hai đường phải khớp");
 }
+
+/// **ST-844c2 (ADR-022 §4)** — `spawn <closure>` chỉ đọc capture: gán biến ngoài ⇒ `VS0413`;
+/// biến khai trong closure vẫn gán được; đọc capture hợp lệ.
+#[test]
+fn spawn_closure_capture_chi_doc_vs0413() {
+    let bad = "fn main():\n    var n = 0\n    let f = fn() -> int:\n        n = n + 1\n        n\n    let t = spawn f()\n    print(await t)\n";
+    let p = tam("st844c2-capture-bad", bad);
+    let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
+    let tap = format!("{o}{e}");
+    assert_ne!(c, 0, "phải đỏ; TAP: {tap}");
+    assert!(tap.contains("VS0413"), "{tap}");
+    assert!(tap.contains("capture"), "{tap}");
+
+    let good = "fn main():\n    var n = 0\n    let f = fn() -> int:\n        var m = n\n        m = m + 1\n        m\n    let t = spawn f()\n    print(await t)\n    print(n)\n";
+    let p = tam("st844c2-capture-good", good);
+    let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
+    let tap = format!("{o}{e}");
+    assert_eq!(c, 0, "không được đỏ oan: {tap}");
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    assert_eq!(ci, 0, "interp: {ei}");
+    assert_eq!(oi, "1\n0\n");
+}
+
+/// **ST-844c2 (ADR-022 §4)** — `spawn (fn…)(…)` và `--tên` cho closure: chạy đúng cả
+/// interp lẫn VM; sai tên/thiếu tham số là lỗi **tĩnh** `VS0412`.
+#[test]
+fn spawn_closure_ten_va_lambda_inline() {
+    let good = "fn main():\n    let t = spawn (fn(y: int, x: int) -> int:\n        x * 10 + y\n    )(--x: 3, --y: 4)\n    print(await t)\n    let f = fn(y: int, x: int) -> int: x * 100 + y\n    let t2 = spawn f(--y: 5, --x: 6)\n    print(await t2)\n";
+    let p = tam("st844c2-ten-good", good);
+    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (cv, ov, ev) = chay(&[
+        "run",
+        "--no-strict-caps",
+        "--vm",
+        "--no-cache",
+        p.to_str().unwrap(),
+    ]);
+    assert_eq!(ci, 0, "interp: {ei}");
+    assert_eq!(cv, 0, "vm: {ev}");
+    assert_eq!(oi, "34\n605\n");
+    assert_eq!(ov, oi, "hai engine phải khớp");
+
+    for (bad, ten) in [
+        (
+            "fn main():\n    let f = fn(a: int, b: int) -> int: a + b\n    print(await spawn f(--c: 1, --a: 2))\n",
+            "st844c2-ten-la",
+        ),
+        (
+            "fn main():\n    let f = fn(a: int, b: int) -> int: a + b\n    print(await spawn f(--a: 2))\n",
+            "st844c2-ten-thieu",
+        ),
+    ] {
+        let p = tam(ten, bad);
+        let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
+        let tap = format!("{o}{e}");
+        assert_ne!(c, 0, "phải đỏ; TAP: {tap}");
+        assert!(tap.contains("VS0412"), "{tap}");
+    }
+}
