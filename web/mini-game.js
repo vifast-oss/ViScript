@@ -1,4 +1,4 @@
-// mini-game.js — trang mini-game mê cung (VD-592): người học sửa danh sách
+// mini-game.js - trang mini-game mê cung (VD-592): người học sửa danh sách
 // `cac_buoc` trong mã ViScript, chương trình in từng khung hình theo giao thức
 // `frame:<buoc>:<diem>` + lưới + dòng cuối `end:<THANG|CHUA_XONG>:<diem>:<buoc>`,
 // trang này vẽ canvas và phát lại. Thắng/điểm chỉ công nhận từ dòng `end:` của
@@ -6,6 +6,9 @@
 // `cac_buoc` thay đổi. Worker: client riêng theo khuôn web/playground.js, giao
 // thức với web/worker.js giữ nguyên (engine luôn vm), không sửa worker.js.
 import { mountTextareaHighlight, highlightStaticBlocks, copyToClipboard } from "./highlight.js";
+import { pageLang, t, tf, workerErrorText } from "./i18n.js";
+
+const LANG = pageLang();
 
 const CONFIG = await (async () => {
   try {
@@ -21,7 +24,7 @@ const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.ur
 
 // ---------- Mã mẫu ViScript (đã chạy thật bằng vis, VD-592) ----------
 const STARTER = `# SPDX-License-Identifier: MIT OR Apache-2.0
-# Mini-game mê cung — sửa danh sách cac_buoc rồi bấm Chạy.
+# Mini-game mê cung - sửa danh sách cac_buoc rồi bấm Chạy.
 # Ký tự: # tường · . trống · o xu · D đích · @ người chơi (chỉ hiện khi in khung).
 
 # === SỬA Ở ĐÂY: mỗi bước là "len", "xuong", "trai" hoặc "phai" ===
@@ -137,25 +140,54 @@ function replaceCacBuoc(src, inner) {
   return src.slice(0, m.index) + "var cac_buoc: list[str] = [" + inner + "]" + src.slice(close + 1);
 }
 
+// Chú thích trong mã mẫu đổi theo ngôn ngữ trang; phần mã chạy được giữ nguyên
+// từng byte (WALL_BLOCK/NO_WALL_BLOCK và mọi phép so sánh chuỗi vẫn khớp).
+const STARTER_COMMENTS = {
+  "# Mini-game mê cung - sửa danh sách cac_buoc rồi bấm Chạy.": "mgStarterIntro",
+  "# Ký tự: # tường · . trống · o xu · D đích · @ người chơi (chỉ hiện khi in khung).": "mgStarterChars",
+  "# === SỬA Ở ĐÂY: mỗi bước là \"len\", \"xuong\", \"trai\" hoặc \"phai\" ===": "mgStarterEdit",
+  "# Đây là chỗ duy nhất người học cần sửa: thêm/bớt/chỉnh thứ tự các bước rồi bấm Chạy.": "mgStarterOnly",
+  "# === Phần dưới đây là máy chơi của trò chơi, thường không cần sửa ===": "mgStarterEngine",
+  "# Lưới mê cung: mỗi hàng là một danh sách ký tự (9 cột x 7 hàng).": "mgStarterGrid",
+  "# Nhân vật là một bản ghi: vị trí, ô đang đứng, điểm, cờ thắng và số bước đã đi.": "mgStarterRecord",
+  "# Hành động đi một bước nằm trong impl: đâm tường thì đứng yên, ăn xu thì tăng điểm,": "mgStarterMove1",
+  "# chạm đích thì thắng. Hàm trả về nhân vật mới thay vì sửa nhân vật cũ.": "mgStarterMove2",
+  "# In một khung hình: copy hàng của người chơi, đặt @ vào bản sao, in rồi trả lại.": "mgStarterPrint",
+  "# Ghi ô dưới chân trở lại lưới để xu đã ăn không xuất hiện lại khi quay đầu.": "mgStarterRestore",
+};
+
+function localizeStarter(src) {
+  if (LANG === "vi") return src;
+  return src.split("\n").map((line) => {
+    const m = /^(\s*)(.*)$/.exec(line);
+    const key = m && STARTER_COMMENTS[m[2]];
+    return key ? m[1] + t(key) : line;
+  }).join("\n");
+}
+
+const STARTER_LOCAL = localizeStarter(STARTER);
+
 const NV3_CODE = replaceCacBuoc(
-  STARTER.includes(WALL_BLOCK) ? STARTER.replace(WALL_BLOCK, NO_WALL_BLOCK) : STARTER,
+  STARTER_LOCAL.includes(WALL_BLOCK)
+    ? STARTER_LOCAL.replace(WALL_BLOCK, NO_WALL_BLOCK)
+    : STARTER_LOCAL,
   '"len", "xuong"',
 );
 
 const MISSIONS = [
   {
     id: "nv1", wallCheck: true,
-    goal: "Nhiệm vụ 1: Thu xu đầu tiên. ăn chiếc xu ở hàng trên cùng rồi bấm Chạy thật. Đạt khi dòng cuối là end:CHUAXONG:1:2 (điểm 1, chưa thắng).",
-    code: replaceCacBuoc(STARTER, '"phai", "phai"'),
+    goal: t("mgGoal1"),
+    code: replaceCacBuoc(STARTER_LOCAL, '"phai", "phai"'),
   },
   {
     id: "nv2", wallCheck: true,
-    goal: "Nhiệm vụ 2: Về đích. bấm Chạy thật xem lời giải mẫu 20 bước chạm phím đích D, sau đó tự rút ngắn danh sách cac_buoc (ít bước nhất có thể) mà vẫn thắng.",
-    code: STARTER,
+    goal: t("mgGoal2"),
+    code: STARTER_LOCAL,
   },
   {
     id: "nv3", wallCheck: false,
-    goal: "Nhiệm vụ 3: Đâm tường phải đứng yên. bản khởi đầu cố ý không có khối kiểm tra tường (xem gợi ý ở cuối trang). Thêm lại khối kiểm tra tường, sửa cac_buoc để tới đích, rồi Chạy thật.",
+    goal: t("mgGoal3"),
     code: NV3_CODE,
   },
 ];
@@ -359,15 +391,15 @@ function drawFrame(frame) {
   }
   const p = findPlayer(grid);
   const label = p
-    ? `Mê cung ${cols}×${rows}. Người chơi ở cột ${p.x + 1}, hàng ${p.y + 1}. Điểm ${frame.diem}.`
-    : `Mê cung ${cols}×${rows}. Điểm ${frame.diem}.`;
+    ? tf("mgCanvasPlayer", cols, rows, p.x + 1, p.y + 1, frame.diem)
+    : tf("mgCanvasNoPlayer", cols, rows, frame.diem);
   els.canvas.setAttribute("aria-label", label);
-  els.stage.setAttribute("aria-label", label + " Dùng phím mũi tên hoặc WASD để thêm bước đi vào mã.");
+  els.stage.setAttribute("aria-label", label + " " + t("mgStageHint"));
 }
 
 function setHud(frame) {
-  els.score.textContent = "Điểm: " + frame.diem;
-  els.steps.textContent = "Bước: " + frame.buoc;
+  els.score.textContent = tf("mgScore", frame.diem);
+  els.steps.textContent = tf("mgSteps", frame.buoc);
 }
 
 function showFrame(idx) {
@@ -384,7 +416,7 @@ function showFrame(idx) {
   }
   drawFrame(frame);
   setHud(frame);
-  els.frameInfo.textContent = `Khung ${playIndex + 1}/${playFrames.length}`;
+  els.frameInfo.textContent = tf("mgFrame", playIndex + 1, playFrames.length);
   els.progress.max = playFrames.length - 1;
   els.progress.setAttribute("aria-valuemax", String(playFrames.length - 1));
   els.progress.setAttribute("aria-valuenow", String(playIndex));
@@ -395,7 +427,7 @@ function showFrame(idx) {
 function stopPlayback() {
   if (playTimer !== null) { clearInterval(playTimer); playTimer = null; }
   playing = false;
-  els.playPause.textContent = "Tạm dừng";
+  els.playPause.textContent = t("mgPause");
   els.playPause.disabled = true;
 }
 
@@ -403,7 +435,7 @@ function stopPlayback() {
 function pausePlayback() {
   if (playTimer !== null) { clearInterval(playTimer); playTimer = null; }
   playing = false;
-  els.playPause.textContent = "Tiếp tục";
+  els.playPause.textContent = t("mgResume");
   els.playPause.disabled = playFrames.length <= 1;
 }
 
@@ -417,12 +449,12 @@ function finishText() {
   if (!playbackIsReal) return;
   if (endInfo) {
     els.state.textContent = endInfo.win
-      ? `Thắng rồi! Điểm ${endInfo.score} trong ${endInfo.buoc} bước.`
-      : `Chưa về đích, điểm ${endInfo.score} sau ${endInfo.buoc} bước.`;
-    els.score.textContent = "Điểm: " + endInfo.score;
-    els.steps.textContent = "Bước: " + endInfo.buoc;
+      ? tf("mgWin", endInfo.score, endInfo.buoc)
+      : tf("mgLose", endInfo.score, endInfo.buoc);
+    els.score.textContent = tf("mgScore", endInfo.score);
+    els.steps.textContent = tf("mgSteps", endInfo.buoc);
   } else {
-    els.state.textContent = "Lượt chạy chưa hoàn tất (thiếu dòng end:), chỉ công nhận những khung đã đọc được.";
+    els.state.textContent = t("mgIncompleteRun");
   }
 }
 
@@ -435,7 +467,7 @@ function startPlayback(fromStart = false) {
   if (fromStart || playIndex < 0 || playIndex >= playFrames.length - 1) showFrame(0);
   playing = true;
   els.playPause.disabled = false;
-  els.playPause.textContent = "Tạm dừng";
+  els.playPause.textContent = t("mgPause");
   playTimer = setInterval(() => {
     if (playIndex >= playFrames.length - 1) { stopPlayback(); finishText(); return; }
     showFrame(playIndex + 1);
@@ -452,20 +484,20 @@ function updatePreview(animate = false) {
   const outside = khungNgoaiCacBuoc(els.source.value);
   const templateOutside = khungNgoaiCacBuoc(mission.code);
   if (outside === null || templateOutside === null || outside !== templateOutside) {
-    els.mode.textContent = "Mã đã thay đổi ngoài danh sách bước, bấm Chạy thật để xem kết quả WASM";
+    els.mode.textContent = t("mgPreviewOffMode");
     delete els.mode.dataset.state;
-    els.state.textContent = "Xem trước đã tắt vì mã ngoài cac_buoc đã đổi. Bấm Chạy thật để xem kết quả thật.";
+    els.state.textContent = t("mgPreviewOffState");
     return false;
   }
   const parsed = parseSteps(els.source.value);
   if (!parsed.ok) {
-    els.mode.textContent = "Không tìm thấy danh sách cac_buoc, bấm Chạy thật để xem kết quả WASM";
+    els.mode.textContent = t("mgNoListMode");
     delete els.mode.dataset.state;
     return false;
   }
   const sim = simulate(parsed.tokens, mission.wallCheck);
   playFrames = sim.frames;
-  els.mode.textContent = "Xem trước (mô phỏng JS)";
+  els.mode.textContent = t("mgModePreview");
   delete els.mode.dataset.state;
   if (animate && sim.frames.length > 1) {
     // Chèn bước bằng D-pad/phím: phát lại ngắn từ khung đang xem tới khung mới
@@ -476,15 +508,18 @@ function updatePreview(animate = false) {
     showFrame(sim.frames.length - 1);
   }
   if (sim.outOfBounds) {
-    els.state.textContent = `Mô phỏng dừng ở bước ${sim.buoc + 1}: bước này ra ngoài lưới nên lượt thật sẽ lỗi chỉ số. Sửa cac_buoc rồi Chạy thật để xem chẩn đoán thật.`;
+    els.state.textContent = tf("mgOutOfBounds", sim.buoc + 1);
   } else if (parsed.invalid.length > 0) {
-    els.state.textContent = `Có bước chưa nhận dạng (${[...new Set(parsed.invalid)].join(", ")}). Chỉ dùng len, xuong, trai, phai.`;
+    els.state.textContent = tf(
+      "mgInvalidSteps",
+      [...new Set(parsed.invalid)].join(", "),
+    );
   } else if (sim.thang) {
-    els.state.textContent = "Mô phỏng đã tới đích, bấm Chạy thật để xác nhận với WASM.";
+    els.state.textContent = t("mgSimWin");
   } else if (parsed.tokens.length === 0) {
-    els.state.textContent = "Chưa có bước nào. Bấm nút mũi tên hoặc phím mũi tên/WASD.";
+    els.state.textContent = t("mgNoSteps");
   } else {
-    els.state.textContent = `Mô phỏng: ${sim.buoc} bước, điểm ${sim.score}.`;
+    els.state.textContent = tf("mgSimSummary", sim.buoc, sim.score);
   }
   return true;
 }
@@ -537,7 +572,7 @@ function insertStep(dir) {
     const caret = els.source.selectionStart ?? src.length;
     els.source.value = src.slice(0, caret) + inserted + src.slice(caret);
     pos = caret + inserted.length;
-    els.state.textContent = "Không tìm thấy danh sách cac_buoc, đã chèn bước tại con trỏ.";
+    els.state.textContent = t("mgInsertedAtCursor");
   }
   els.source.setSelectionRange(pos, pos);
   refreshEditor();
@@ -550,9 +585,9 @@ document.querySelectorAll(".mg-dir").forEach((btn) => {
 
 document.addEventListener("keydown", (ev) => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  const t = ev.target;
-  const tag = t && t.tagName;
-  if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || (t && t.isContentEditable)) return;
+  const el = ev.target;
+  const tag = el && el.tagName;
+  if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || (el && el.isContentEditable)) return;
   const dir = {
     ArrowUp: "len", ArrowDown: "xuong", ArrowLeft: "trai", ArrowRight: "phai",
     KeyW: "len", KeyS: "xuong", KeyA: "trai", KeyD: "phai",
@@ -562,7 +597,7 @@ document.addEventListener("keydown", (ev) => {
 
 els.resetSteps.addEventListener("click", () => {
   const b = cacBuocBlock(els.source.value);
-  if (!b) { els.state.textContent = "Không tìm thấy danh sách cac_buoc để xoá."; return; }
+  if (!b) { els.state.textContent = t("mgNoListToClear"); return; }
   els.source.value = els.source.value.slice(0, b.open) + els.source.value.slice(b.close);
   refreshEditor();
   updatePreview();
@@ -591,7 +626,7 @@ function spawnWorker() {
     worker.addEventListener("message", onMsg);
     worker.onerror = () => {
       worker.removeEventListener("message", onMsg);
-      if (currentJob) { clearTimeout(currentJob.timer); currentJob.resolve({ error: "worker lỗi" }); currentJob = null; }
+      if (currentJob) { clearTimeout(currentJob.timer); currentJob.resolve({ error: t("workerError") }); currentJob = null; }
       worker = null; workerReady = false;
       resolve(false);
     };
@@ -607,13 +642,13 @@ function onWorkerMessage(ev) {
   currentJob = null;
   clearTimeout(job.timer);
   if (msg.type === "run-done") job.resolve(msg);
-  else job.resolve({ error: msg.message || "lượt chạy lỗi" });
+  else job.resolve({ error: workerErrorText(msg) });
 }
 
 async function runSource(source) {
   if (!worker || !workerReady) {
     const ok = await spawnWorker();
-    if (!ok || !workerReady) return { error: "không khởi tạo được worker" };
+    if (!ok || !workerReady) return { error: t("workerInitError") };
   }
   const id = ++jobSeq;
   return await new Promise((resolve) => {
@@ -628,7 +663,7 @@ async function runSource(source) {
         }
       }, TIMEOUT_MS),
     };
-    worker.postMessage({ type: "run", id, source, engine: "vm" });
+    worker.postMessage({ type: "run", id, source, engine: "vm", lang: LANG });
   });
 }
 
@@ -641,16 +676,16 @@ async function runReal() {
   if (busy) return;
   const source = els.source.value;
   if (new TextEncoder().encode(source).length > SOURCE_MAX_BYTES) {
-    els.state.textContent = "source vượt " + SOURCE_MAX_BYTES + " byte, không gửi lên worker";
+    els.state.textContent = tf("sourceTooLarge", SOURCE_MAX_BYTES);
     return;
   }
   busy = true;
   setRunBusy(true);
   stopPlayback();
   endInfo = null;
-  els.mode.textContent = "Đang chạy WASM…";
+  els.mode.textContent = t("mgRunningWasm");
   delete els.mode.dataset.state;
-  els.state.textContent = "Đang chạy lượt thật…";
+  els.state.textContent = t("mgRunningReal");
   let r;
   try {
     r = await runSource(source);
@@ -662,34 +697,34 @@ async function runReal() {
   els.stdout.textContent = r.stdout || "";
   els.stderr.textContent = r.stderr || "";
   if (r.timeout) {
-    els.mode.textContent = "Chưa hoàn tất";
-    els.state.textContent = "Quá " + (TIMEOUT_MS / 1000) + " giây, lượt chạy chưa hoàn tất, chưa có kết quả thắng/điểm.";
+    els.mode.textContent = t("mgNotFinished");
+    els.state.textContent = tf("mgTimeoutRun", TIMEOUT_MS / 1000);
     return;
   }
   if (r.error) {
-    els.mode.textContent = "Lượt chạy lỗi";
+    els.mode.textContent = t("runError");
     els.mode.dataset.state = "error";
     els.stderr.textContent = r.error;
-    els.state.textContent = "Không chạy được lượt thật, xem stderr bên dưới.";
+    els.state.textContent = t("mgRunErrorState");
     return;
   }
   const parsed = parseFrames(r.stdout || "");
-  if (parsed.truncated) els.state.textContent = "Stdout rất dài, host chỉ giữ tối đa 300 khung đầu.";
+  if (parsed.truncated) els.state.textContent = t("mgTruncated300");
   if (parsed.frames.length > 0) {
     playFrames = parsed.frames;
     endInfo = parsed.end;
-    els.mode.textContent = "Kết quả WASM thật";
+    els.mode.textContent = t("mgRealResult");
     if (parsed.end && parsed.end.win) els.mode.dataset.state = "ready";
     else delete els.mode.dataset.state;
     playbackIsReal = true;
     startPlayback(true);
     scrollToStage();
   } else {
-    els.mode.textContent = "Kết quả WASM thật";
+    els.mode.textContent = t("mgRealResult");
     delete els.mode.dataset.state;
     els.state.textContent = r.exit === 0
-      ? "Lượt chạy xong nhưng không đọc được khung hình frame: nào, xem stdout thô."
-      : "Lượt chạy lỗi (exit " + r.exit + "), xem stderr, không có khung hình để phát lại.";
+      ? t("mgNoFramesOk")
+      : tf("mgNoFramesError", r.exit);
   }
 }
 
@@ -697,8 +732,8 @@ els.runTop.addEventListener("click", runReal);
 els.copyCode.addEventListener("click", async () => {
   const ok = await copyToClipboard(els.source.value);
   els.copyCode.classList.toggle("copied", ok);
-  els.copyCode.title = ok ? "Đã chép mã" : "Lỗi chép mã";
-  setTimeout(() => { els.copyCode.classList.remove("copied"); els.copyCode.title = "Sao chép mã"; }, 1200);
+  els.copyCode.title = ok ? t("copiedCode") : t("copyFailed");
+  setTimeout(() => { els.copyCode.classList.remove("copied"); els.copyCode.title = t("copyCode"); }, 1200);
 });
 els.prev.addEventListener("click", () => { pausePlayback(); showFrame(playIndex - 1); });
 els.next.addEventListener("click", () => { pausePlayback(); showFrame(playIndex + 1); });
@@ -708,7 +743,7 @@ els.playPause.addEventListener("click", () => {
   if (playIndex >= playFrames.length - 1) showFrame(0);
   playing = true;
   els.playPause.disabled = false;
-  els.playPause.textContent = "Tạm dừng";
+  els.playPause.textContent = t("mgPause");
   playTimer = setInterval(() => {
     if (playIndex >= playFrames.length - 1) { stopPlayback(); finishText(); return; }
     showFrame(playIndex + 1);
@@ -750,7 +785,7 @@ els.mission.addEventListener("change", () => {
   const next = MISSIONS.find((m) => m.id === els.mission.value) || MISSIONS[0];
   if (next === mission) return;
   const dirty = els.source.value !== mission.code;
-  if (dirty && !window.confirm("Đổi nhiệm vụ sẽ thay toàn bộ mã hiện tại bằng mã mẫu của nhiệm vụ mới. Tiếp tục?")) {
+  if (dirty && !window.confirm(t("mgConfirmMission"))) {
     els.mission.value = mission.id;
     return;
   }

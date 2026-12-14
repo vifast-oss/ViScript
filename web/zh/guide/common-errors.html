@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>常见错误与退出码 — ViScript</title>
+<title>常见错误与退出码 - ViScript</title>
 <meta name="description" content="ViScript 常见错误与退出码：每个 VSxxxx 代码的含义与修复方法，附可运行示例。">
 <link rel="canonical" href="https://viscript.vifast.org/zh/guide/common-errors.html">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/loi-thuong-gap.html">
@@ -21,14 +21,14 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/zh/guide/common-errors.html">
-<meta property="og:title" content="常见错误 — ViScript">
+<meta property="og:title" content="常见错误 - ViScript">
 <meta property="og:description" content="ViScript 常见错误与退出码：每个 VSxxxx 代码的含义与修复方法，附可运行示例。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ViScript —— 在浏览器中运行代码">
+<meta property="og:image:alt" content="ViScript -- 在浏览器中运行代码">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="常见错误 — ViScript">
+<meta name="twitter:title" content="常见错误 - ViScript">
 <meta name="twitter:description" content="ViScript 常见错误与退出码：每个 VSxxxx 代码的含义与修复方法，附可运行示例。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
@@ -50,20 +50,20 @@
 <a href="./tour.html">学习导览</a>
 <a href="./getting-started.html">快速入门</a>
 <a href="./common-errors.html" aria-current="page">常见错误</a>
-<a href="../../guide/mini-game.html">游戏 (VI)</a>
+<a href="./mini-game.html">游戏</a>
 <a href="./reference.html">参考</a>
-<span class="lang-switch" aria-label="语言"><a href="../../guide/loi-thuong-gap.html" hreflang="vi">VI</a><a href="../../en/guide/common-errors.html" hreflang="en">EN</a><a href="../../ja/guide/common-errors.html" hreflang="ja">JA</a><a href="./common-errors.html" hreflang="zh-Hans" aria-current="true">中文</a><a href="../../ko/guide/common-errors.html" hreflang="ko">한국어</a></span>
+<span class="lang-switch" aria-label="语言"><a href="../../guide/loi-thuong-gap.html" hreflang="vi">🇻🇳 VI</a><a href="../../en/guide/common-errors.html" hreflang="en">🇬🇧 EN</a><a href="../../ja/guide/common-errors.html" hreflang="ja">🇯🇵 JA</a><a href="./common-errors.html" hreflang="zh-Hans" aria-current="true">🇨🇳 中文</a><a href="../../ko/guide/common-errors.html" hreflang="ko">🇰🇷 한국어</a></span>
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>常见错误与退出码</h1>
 <p>程序无法运行时，先看 <strong>stderr / 诊断</strong> 窗格：错误形如 <code>line X, column Y: error VSxxxx: message</code>（原始形式可能显示 <code>-:2:5: error VS…:</code>）。<code>VSxxxx</code> 代码告诉你错误类型；在真机上可用 <code>vis explain VSxxxx</code> 查询。</p>
-<p>重要提示：解析器<strong>按语句恢复</strong>，会把相互独立的错误一起报告。请逐个修复报告的错误并重新运行——不要一次性重写整个文件。</p>
+<p>重要提示：解析器<strong>按语句恢复</strong>，会把相互独立的错误一起报告。请逐个修复报告的错误并重新运行--不要一次性重写整个文件。</p>
 <h2>退出码</h2>
-<table><thead><tr><th>代码</th><th>含义</th><th>通常原因</th></tr></thead><tbody><tr><td><code>0</code></td><td>正常运行</td><td>—</td></tr><tr><td><code>1</code></td><td><code>main</code> 返回 <code>Err</code>，或检查命令（<code>check</code>/<code>fmt --check</code>/<code>test</code>）失败</td><td>程序通过 <code>Result</code> 报告了预期错误</td></tr><tr><td><code>2</code></td><td>运行前的语法/类型错误；命令用法错误；权限违规（<code>VS0604</code>）</td><td>学习阶段最常见</td></tr><tr><td><code>101</code></td><td>运行时陷阱（<code>VS05xx</code>）</td><td><code>assert</code> 失败、除零、索引越界、<code>i64</code> 溢出、<code>panic(...)</code>、超出预算</td></tr></tbody></table>
-<p>容易踩的坑：<code>fn main() -&gt; int</code> 返回 <code>3</code> 仍然以 <strong>0</strong> 退出——返回的 <code>int</code> 不是退出码。只有 <code>main</code> 返回 <code>Result::Err</code> 才会得到 <strong>1</strong>。</p>
+<table><thead><tr><th>代码</th><th>含义</th><th>通常原因</th></tr></thead><tbody><tr><td><code>0</code></td><td>正常运行</td><td>-</td></tr><tr><td><code>1</code></td><td><code>main</code> 返回 <code>Err</code>，或检查命令（<code>check</code>/<code>fmt --check</code>/<code>test</code>）失败</td><td>程序通过 <code>Result</code> 报告了预期错误</td></tr><tr><td><code>2</code></td><td>运行前的语法/类型错误；命令用法错误；权限违规（<code>VS0604</code>）</td><td>学习阶段最常见</td></tr><tr><td><code>101</code></td><td>运行时陷阱（<code>VS05xx</code>）</td><td><code>assert</code> 失败、除零、索引越界、<code>i64</code> 溢出、<code>panic(...)</code>、超出预算</td></tr></tbody></table>
+<p>容易踩的坑：<code>fn main() -&gt; int</code> 返回 <code>3</code> 仍然以 <strong>0</strong> 退出--返回的 <code>int</code> 不是退出码。只有 <code>main</code> 返回 <code>Result::Err</code> 才会得到 <strong>1</strong>。</p>
 <h2>快速修复</h2>
-<h3>1. 重新赋值 <code>let</code> — <code>VS0413</code></h3>
+<h3>1. 重新赋值 <code>let</code> - <code>VS0413</code></h3>
 <p><code>let</code> 绑定不可变。需要修改值时请声明 <code>var</code>：</p>
 <pre class="code"><code>var x = 1
 x = 2</code></pre>
@@ -71,24 +71,24 @@ x = 2</code></pre>
 x = 2        # VS0413：let 不可变
 </template></div>
 
-<h3>2. 重复声明 <code>var</code> 名称 — <code>VS0302</code></h3>
+<h3>2. 重复声明 <code>var</code> 名称 - <code>VS0302</code></h3>
 <div class="pg-embed" data-title="在线试一下 VS0302 错误"><template class="pg-source">var x = 1
 var x = 2    # VS0302：同一作用域内重复声明
 </template></div>
 <p>与 <code>let</code> 不同（<code>let</code> 可在同一作用域遮蔽名称），<code>var</code> 不能重复声明。请改为赋新值，或重命名变量。</p>
-<h3>3. 没有类型的 <code>const</code> — <code>VS0204</code></h3>
+<h3>3. 没有类型的 <code>const</code> - <code>VS0204</code></h3>
 <div class="pg-embed" data-title="在线试一下 VS0204 错误"><template class="pg-source">const N = 10            # VS0204：const 需要类型
 const N: int = 10       # 正确
 </template></div>
-<h3>4. 字符串与数字相加 — 类型错误 <code>VS0412</code>/<code>VS0414</code></h3>
+<h3>4. 字符串与数字相加 - 类型错误 <code>VS0412</code>/<code>VS0414</code></h3>
 <div class="pg-embed" data-title="试试把字符串与数字相加"><template class="pg-source">print("a" + 1)          # 类型错误：str 与 int 不能相加
 </template></div>
 <p>只有 <code>str + str</code> 会拼接。要把文本与数字一起打印，请使用插值或多个参数：</p>
 <div class="pg-embed" data-title="试试正确的打印方式"><template class="pg-source">print("a {1}")          # 插值
 print("a", 1)           # 两个参数，以空格分隔
 </template></div>
-<p>同一类问题：不同种类的单位相加（例如 <code>1kb + 1h</code>）是类型错误——只有同类单位才能相加，例如 <code>1kb + 1kib</code> 或 <code>2h + 30m</code>。</p>
-<h3>5. 非穷尽 <code>match</code> — <code>VS0402</code></h3>
+<p>同一类问题：不同种类的单位相加（例如 <code>1kb + 1h</code>）是类型错误--只有同类单位才能相加，例如 <code>1kb + 1kib</code> 或 <code>2h + 30m</code>。</p>
+<h3>5. 非穷尽 <code>match</code> - <code>VS0402</code></h3>
 <div class="pg-embed" data-title="试试缺少 match 分支"><template class="pg-source">enum Shape:
     Circle(float), Empty
 
@@ -96,14 +96,14 @@ let s = Circle(2.0)
 match s:
     Circle(r): "圆 {r}"    # VS0402：缺少 Empty 分支
 </template></div>
-<p><code>match</code> 必须覆盖所有情况。带守卫的分支（<code>Circle(r) if r &gt; 100</code>）<strong>不</strong>算覆盖——如有需要，请添加兜底的 <code>_</code> 分支：</p>
+<p><code>match</code> 必须覆盖所有情况。带守卫的分支（<code>Circle(r) if r &gt; 100</code>）<strong>不</strong>算覆盖--如有需要，请添加兜底的 <code>_</code> 分支：</p>
 <pre class="code"><code>_ : &quot;其他&quot;</code></pre>
-<h3>6. 小写 <code>some</code>/<code>none</code> — <code>VS0301</code>；已移除的 <code>alias</code>/<code>newtype</code> — <code>VS0203</code></h3>
+<h3>6. 小写 <code>some</code>/<code>none</code> - <code>VS0301</code>；已移除的 <code>alias</code>/<code>newtype</code> - <code>VS0203</code></h3>
 <div class="pg-embed" data-title="试试小写 some"><template class="pg-source">let x = some(5)     # 错误：Some/None/Ok/Err 首字母大写
 let x = Some(5)     # 正确，构造与匹配时都如此
 </template></div>
 <p>小写 <code>some(5)</code> 会报告“未找到”（<code>VS0301</code>）：请使用首字母大写的 <code>Some</code>/<code>None</code>/<code>Ok</code>/<code>Err</code>。<code>alias</code> 与 <code>newtype</code> 是已移除的关键字（<code>VS0203</code>）：用 <code>type Id = int</code> 代替 <code>alias</code>，用 <code>type Email(str)</code> 代替 <code>newtype</code>。</p>
-<h3>7. 索引越界 — <code>VS0503</code>，退出 101</h3>
+<h3>7. 索引越界 - <code>VS0503</code>，退出 101</h3>
 <div class="pg-embed" data-title="试试越界索引"><template class="pg-source">let ds = [1, 2, 3]
 print(ds[9])        # 触发 VS0503，因为 9 越界
 </template></div>
@@ -112,7 +112,7 @@ print(ds[9])        # 触发 VS0503，因为 9 越界
 print(ds[9]? ?? -1)     # -1
 print(ds.get(9))        # None
 </template></div>
-<h3>8. 除零与 <code>assert</code> 失败 — 退出 101</h3>
+<h3>8. 除零与 <code>assert</code> 失败 - 退出 101</h3>
 <p>整数除法/取模除以零会触发 <code>VS0502</code>；<code>assert false</code> 与 <code>panic(&quot;…&quot;)</code> 触发 <code>VS0501</code>。两者都以 <strong>101</strong> 退出，并在该行停下；之前已经打印的 stdout 会保留在窗格中。相除前请先检查除数，避免触发陷阱。</p>
 <h3>9. 看起来熟悉但 ViScript 中不同的语法</h3>
 <pre class="code"><code>1 &lt; x &lt; 10     # 不支持链式比较：请写 1 &lt; x and x &lt; 10
@@ -120,13 +120,13 @@ print(ds.get(9))        # None
 s[1]           # 不能直接用字符串下标：
                # 请用 s.chars()、s.char_at(i)、s.byte_len()、s.char_count()</code></pre>
 <p>另外：<code>/</code> 总是得到 <code>float</code>（<code>7 / 2</code> 是 <code>3.5</code>）；整数除法请用 <code>//</code>（<code>7 // 2</code> 是 <code>3</code>）。自增请写 <code>x += 1</code>（没有 <code>++</code>/<code>--</code>）。</p>
-<h3>10. 记录 <code>{…}</code> 混用键类型 — <code>VS0207</code>，以及缺少字段</h3>
+<h3>10. 记录 <code>{…}</code> 混用键类型 - <code>VS0207</code>，以及缺少字段</h3>
 <p>在 <code>{…}</code> 中，要么每个键都是裸标识符（记录），要么每个键都是字符串/带括号的表达式（映射）。混用会报 <code>VS0207</code>。<code>type</code> 记录字面量还必须在 <code>{name: …}</code> 中列出每个字段；字段默认值只在按类型名构造时生效：<code>User(name: &quot;An&quot;)</code>。</p>
-<h3>11. 缩进与制表符 — <code>VS0107</code> / <code>VS0109</code></h3>
+<h3>11. 缩进与制表符 - <code>VS0107</code> / <code>VS0109</code></h3>
 <p>缩进单位由文件中的第一层缩进决定；混用 2 个和 4 个空格是错误。制表符会报 <code>VS0107</code>（在真机上 <code>vis fmt</code> 可以自动修复）；在网页版中请把制表符替换为空格。</p>
-<h3>12. <code>%</code> 不是百分号 — <code>VS0202</code></h3>
+<h3>12. <code>%</code> 不是百分号 - <code>VS0202</code></h3>
 <p><code>%</code> 是取余运算符。百分号要写成紧跟单位的 <code>50pct</code>（可与 <code>10pct</code> 相加；<code>50pct + 1kb</code> 是类型错误）。</p>
-<h3>13. 不会退出的 <code>let … else</code> 块 — <code>VS0206</code></h3>
+<h3>13. 不会退出的 <code>let … else</code> 块 - <code>VS0206</code></h3>
 <p>下面的代码需要 <code>f</code> 返回 <code>Result[T, E]</code>，且 <code>e</code> 在作用域内；缺少这些上下文时，你会先收到未声明名称错误，从而掩盖 <code>VS0206</code>：</p>
 <pre class="code"><code>fn get() -&gt; int:
     let v = f() else:

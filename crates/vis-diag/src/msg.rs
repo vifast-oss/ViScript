@@ -5,7 +5,7 @@
 //! renderer chỉ dịch khi `lang != Vi` **và** có mẫu. Thiếu mẫu/args ⇒ trả fallback nguyên văn.
 //! `args` là `Vec<String>` theo **đúng thứ tự** của từng `MsgId` (hợp đồng tay, ghi ở đây).
 
-use crate::codes::Lang;
+use crate::codes::{Code, Lang};
 
 /// Khoá mẫu câu — **không** phải mã chẩn đoán (sổ 57 mã giữ nguyên, R10 không đụng).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -34,6 +34,10 @@ pub enum MsgId {
     MatchUndetermined,
     /// `[name]` — `match` trên tham số kiểu generic chưa xác định.
     MatchGenericUndetermined,
+    /// `[index, length]` — chỉ số danh sách/byte ngoài phạm vi lúc chạy.
+    IndexOutOfRange,
+    /// `[key]` — khoá không có trong `map` lúc chạy.
+    KeyNotInMap,
 }
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -223,8 +227,59 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 format!("未確定の型パラメータ `{name}` に対する `match` には `_` 分岐かガードなしの名前分岐が必要です — `_` 分岐を追加してください")
             }
         }
+        MsgId::IndexOutOfRange => {
+            let (i, len) = match (a(0), a(1)) {
+                (Some(i), Some(len)) => (i, len),
+                _ => return fallback.to_string(),
+            };
+            if en {
+                format!("index {i} out of range (length {len})")
+            } else if lang == Lang::Zh {
+                format!("索引 {i} 超出范围（长度 {len}）")
+            } else if lang == Lang::Ko {
+                format!("인덱스 {i}이(가) 범위를 벗어났습니다 (길이 {len})")
+            } else {
+                format!("インデックス {i} が範囲外です（長さ {len}）")
+            }
+        }
+        MsgId::KeyNotInMap => {
+            let Some(k) = a(0) else {
+                return fallback.to_string();
+            };
+            if en {
+                format!("key `{k}` not found in map")
+            } else if lang == Lang::Zh {
+                format!("map 中没有键 `{k}`")
+            } else if lang == Lang::Ko {
+                format!("map에 키 `{k}`이(가) 없습니다")
+            } else {
+                format!("キー `{k}` が map にありません")
+            }
+        }
     };
     s
+}
+
+/// Câu chẩn đoán cho **một mã** khi có/không có [`MsgId`].
+///
+/// Bất biến: `lang == Vi` trả `fallback` nguyên văn (byte-identical). Với ngôn ngữ khác,
+/// thiếu mẫu/args ⇒ dùng `code.message(lang)` thay vì rơi về tiếng Việt; nhờ vậy mọi
+/// chẩn đoán đều có câu đúng ngôn ngữ, kể cả emitter chưa gắn [`MsgId`].
+pub fn render_chi_tiet(
+    code: &'static Code,
+    id: Option<MsgId>,
+    args: &[String],
+    lang: Lang,
+    fallback: &str,
+) -> String {
+    if lang == Lang::Vi {
+        return fallback.to_string();
+    }
+    let du_phong = code.message(lang);
+    match id {
+        Some(id) => render(id, args, lang, du_phong),
+        None => du_phong.to_string(),
+    }
 }
 
 #[cfg(test)]
@@ -247,6 +302,18 @@ mod tests {
         assert!(!en.contains("khai báo"));
         let ja = render(MsgId::TypeMismatch, &args, Lang::Ja, "x");
         assert!(ja.contains("int") && ja.contains("str"));
+    }
+
+    #[test]
+    fn render_chi_tiet_khong_msg_id_dung_cau_so() {
+        let code = &crate::RUNTIME_CODES[1]; // VS0502
+        let vi = render_chi_tiet(code, None, &[], Lang::Vi, "chia cho 0");
+        assert_eq!(vi, "chia cho 0");
+        let en = render_chi_tiet(code, None, &[], Lang::En, "chia cho 0");
+        assert!(en.contains("division"), "{en}");
+        assert!(!en.contains("chia"), "{en}");
+        let ko = render_chi_tiet(code, None, &[], Lang::Ko, "chia cho 0");
+        assert!(!ko.contains("chia"), "{ko}");
     }
 
     #[test]

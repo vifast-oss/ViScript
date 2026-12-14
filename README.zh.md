@@ -3,11 +3,11 @@
   <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
 </p>
 
-[Tiếng Việt](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **简体中文** · [한국어](README.ko.md)
+🇻🇳 [Tiếng Việt](README.md) · 🇬🇧 [English](README.en.md) · 🇯🇵 [日本語](README.ja.md) · 🇨🇳 **简体中文** · 🇰🇷 [한국어](README.ko.md)
 
 # ViScript
 
-**现代、安全且开箱即用的编程语言——语法简洁如 Python，静态类型检查如 Rust，并支持以越南语命名与给出诊断信息。**
+**现代、安全且开箱即用的编程语言--语法简洁如 Python，静态类型检查如 Rust，并支持以越南语命名与给出诊断信息。**
 
 版本：**`v0.5.0`** · 当前公开版本 [`v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
@@ -17,7 +17,7 @@
 
 ## 1. 安装
 
-最快的方式是安装版本管理器 **`visup`**——它自动下载官方发行版、强制验证 SHA-256，并安装 `vis` 命令（无需安装 Rust 或自行编译）。
+最快的方式是安装版本管理器 **`visup`**--它自动下载官方发行版、强制验证 SHA-256，并安装 `vis` 命令（无需安装 Rust 或自行编译）。
 
 ### Linux 与 macOS
 
@@ -36,7 +36,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 *（运行 `install.ps1` 后重新打开 PowerShell 以获得新的 `PATH`，或将 `$env:USERPROFILE\.visup\bin` 加入 `PATH`。重新运行上面两行命令即可更新。）*
 
-> **第一次使用 ViScript？** 阅读[快速开始](docs/zh/getting-started.md)——从安装到第一个程序只需 5 分钟，并附退出码表与你需要了解的真实限制。
+> **第一次使用 ViScript？** 阅读[快速开始](docs/zh/getting-started.md)--从安装到第一个程序只需 5 分钟，并附退出码表与你需要了解的真实限制。
 
 ### 安装后检查
 
@@ -59,7 +59,7 @@ code --install-extension viscript-0.5.0.vsix
 
 ## 2. 60 秒内上手
 
-### 方式 1——直接运行一个 `.vis` 文件
+### 方式 1--直接运行一个 `.vis` 文件
 
 创建 `hello.vis`：
 
@@ -78,7 +78,7 @@ vis run hello.vis
 Xin chào, ViScript!
 ```
 
-### 方式 2——在 REPL 中直接试用
+### 方式 2--在 REPL 中直接试用
 
 ```sh
 vis repl
@@ -88,7 +88,7 @@ vis repl
 
 **无需安装，在浏览器中试用**：用 `bin/vis-web-build --apply` 打包 playground，然后在浏览器打开 `web/dist/`（playground 在标签页内运行 WASM，并内置 [`web/examples.json`](web/examples.json) 中的课程）。
 
-### 方式 3——创建一个完整项目
+### 方式 3--创建一个完整项目
 
 ```sh
 vis new ung-dung
@@ -101,7 +101,7 @@ vis fmt --write .     # 统一源代码格式
 
 ### 日常用法补充
 
-传递命令行参数——把参数放在 `--` 之后，程序通过 `main(args: list[str])` 接收：
+传递命令行参数--把参数放在 `--` 之后，程序通过 `main(args: list[str])` 接收：
 
 ```python title="ViScript"
 fn main(args: list[str]):
@@ -191,7 +191,7 @@ visup toolchain list            # 列出已安装版本
 
 ## 3. 语法速览
 
-以下每段代码都是完整的 ViScript 程序（已由 `test/readme-examples.py` 自动检查）——复制到 `.vis` 文件后运行 `vis run` 即可。
+以下每段代码都是完整的 ViScript 程序（已由 `test/readme-examples.py` 自动检查）--复制到 `.vis` 文件后运行 `vis run` 即可。
 
 ### 变量（`let`、`var`）、函数与条件
 
@@ -208,11 +208,11 @@ fn grade(score: float) -> str:
     else:
         "继续努力"
 
-print("你好 {name}（{age} 岁） — {grade(8.5)}")
+print("你好 {name}（{age} 岁） - {grade(8.5)}")
 ```
 
 ```text
-Chào Minh (18 tuổi) — Giỏi
+Chào Minh (18 tuổi) - Giỏi
 ```
 
 > 函数体最后一行自动成为返回值（无需 `return`）。用 4 个空格缩进。
@@ -398,9 +398,9 @@ ok 2 - add_negative
 
 | 平台 | 支持等级（`v0.5.0`） |
 |---|---|
-| **Linux `x86_64`** | **Tier 1**——有 `.tar.gz` 包、`visup`、Landlock `--sandbox` |
-| **Windows `x86_64`** | **Tier 1**——有 `.zip` 包、`visup.exe`（按路径 `FsGuard` 检查权限，无 Landlock）；`crypto.*` 的 CSPRNG 在 Windows 上尚无宿主实现，会以 `VS0604` 拒绝 |
-| **macOS `arm64` 与 `x86_64`** | **Tier 1**——有 `.tar.gz` 包、`visup`（无 Landlock；x86_64 版已在 Rosetta 下冒烟测试） |
+| **Linux `x86_64`** | **Tier 1**--有 `.tar.gz` 包、`visup`、Landlock `--sandbox` |
+| **Windows `x86_64`** | **Tier 1**--有 `.zip` 包、`visup.exe`（按路径 `FsGuard` 检查权限，无 Landlock）；`crypto.*` 的 CSPRNG 在 Windows 上尚无宿主实现，会以 `VS0604` 拒绝 |
+| **macOS `arm64` 与 `x86_64`** | **Tier 1**--有 `.tar.gz` 包、`visup`（无 Landlock；x86_64 版已在 Rosetta 下冒烟测试） |
 | **WASI（`wasm32-wasip1`）** | 带预打开（preopen）范围的运行器（`vis-host-wasm`） |
 
 **标准库（`main` 上 `API-STD = 419`，在 `ST-793/VD-827` 之后（`list.min_max`、`map.values_sorted`），共 27 个模块；发行版 `v0.4.0` 冻结为 318）：** `std.fs`、`std.path`、`std.str`、`std.list`、`std.map`、`std.json`、`std.time`、`std.crypto`、`std.hash`、`std.net`、`std.http`、`std.sqlite`、`std.math`、`std.base64`、`std.env`、`std.io`、`std.rand`、`std.url`、`std.csv`、`std.regex`、`std.proc`、`std.bytes`、`std.toml`、`std.args`、`std.log`、`std.ini`、`std.semver`。
@@ -413,7 +413,7 @@ ok 2 - add_negative
 
 ## 编译从源码
 
-若你希望直接从源码仓库构建（需要 **Rust `1.100.1`**——仓库已通过 [`rust-toolchain.toml`](rust-toolchain.toml) 锁定版本，可在 [rustup.rs](https://rustup.rs) 安装）：
+若你希望直接从源码仓库构建（需要 **Rust `1.100.1`**--仓库已通过 [`rust-toolchain.toml`](rust-toolchain.toml) 锁定版本，可在 [rustup.rs](https://rustup.rs) 安装）：
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
@@ -431,10 +431,10 @@ cd ViScript
 
 ### 仓库结构与贡献
 
-- `crates/`——主工作区中的 24 个 Rust crate（`0.5.0`，2026-12-13 发行），五层 DAG 架构，0 个 `unsafe`。
-- `vis-host-wasm/`——WASI 运行器（`wasm32-wasip1`）的独立工作区。
-- `bin/`——开发与发行工具（`vis`、`vis-dev`、`vis-release`、`vis-targets` 等）。
-- `docs/`、`vi-du/`、`test/`、`editors/vscode/`——规范、示例、测试集与 VS Code 扩展。
+- `crates/`--主工作区中的 24 个 Rust crate（`0.5.0`，2026-12-13 发行），五层 DAG 架构，0 个 `unsafe`。
+- `vis-host-wasm/`--WASI 运行器（`wasm32-wasip1`）的独立工作区。
+- `bin/`--开发与发行工具（`vis`、`vis-dev`、`vis-release`、`vis-targets` 等）。
+- `docs/`、`vi-du/`、`test/`、`editors/vscode/`--规范、示例、测试集与 VS Code 扩展。
 
 提交 PR 前，请运行必过门禁 `./vis-dev gate --fast`，并阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`AGENTS.md`](AGENTS.md)。README 中的 ViScript 代码块使用带标题的围栏 `python title="ViScript"` 以便 GitHub 临时高亮，并由 `python3 test/readme-examples.py` 自动检查。
 
@@ -442,4 +442,4 @@ cd ViScript
 
 源码采用双许可 **MIT OR Apache-2.0** 发行。
 
-[`resources/brand/`](resources/brand/) 中的 Logo、字标与品牌资源**不**属于上述两种许可证范围——见 [`TRADEMARKS.md`](TRADEMARKS.md)。
+[`resources/brand/`](resources/brand/) 中的 Logo、字标与品牌资源**不**属于上述两种许可证范围--见 [`TRADEMARKS.md`](TRADEMARKS.md)。

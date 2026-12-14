@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ViScript on the web — Try it now, no install needed</title>
-<meta name="description" content="ViScript — a programming language with a Vietnamese heart: Python-simple syntax, Rust-strict types, units in the type system, spawn/chan/async. Try it in your browser, no install needed.">
+<title>ViScript on the web - Try it now, no install needed</title>
+<meta name="description" content="ViScript - a programming language with a Vietnamese heart: Python-simple syntax, Rust-strict types, units in the type system, spawn/chan/async. Try it in your browser, no install needed.">
 <link rel="canonical" href="https://viscript.vifast.org/en/">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/">
@@ -20,14 +20,14 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/en/">
-<meta property="og:title" content="ViScript — run it in your browser, simple like Python, strict like Rust">
+<meta property="og:title" content="ViScript - run it in your browser, simple like Python, strict like Rust">
 <meta property="og:description" content="A programming language with a Vietnamese heart: diacritic identifiers, Vietnamese-by-default diagnostics, static typing, units in types, local WASM. 20-lesson tour, no install.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ViScript — try it in your browser">
+<meta property="og:image:alt" content="ViScript - try it in your browser">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ViScript — run it in your browser, simple like Python, strict like Rust">
+<meta name="twitter:title" content="ViScript - run it in your browser, simple like Python, strict like Rust">
 <meta name="twitter:description" content="A programming language with a Vietnamese heart: diacritic identifiers, Vietnamese-by-default diagnostics, static typing, units in types, local WASM. 20-lesson tour, no install.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
@@ -51,20 +51,16 @@
   <a href="./guide/tour.html">Learn the tour</a>
   <a href="./guide/getting-started.html">Getting started</a>
   <a href="./guide/common-errors.html">Common errors</a>
-  <a href="../guide/mini-game.html">Games (VI)</a>
+  <a href="./guide/mini-game.html">Games</a>
   <a href="./guide/reference.html">Reference</a>
-<span class="lang-switch" aria-label="Language"><a href="../index.html" hreflang="vi">VI</a><a href="./index.html" hreflang="en" aria-current="true">EN</a><a href="../ja/index.html" hreflang="ja">JA</a><a href="../zh/index.html" hreflang="zh-Hans">中文</a><a href="../ko/index.html" hreflang="ko">한국어</a></span>
+<span class="lang-switch" aria-label="Language"><a href="../index.html" hreflang="vi">🇻🇳 VI</a><a href="./index.html" hreflang="en" aria-current="true">🇬🇧 EN</a><a href="../ja/index.html" hreflang="ja">🇯🇵 JA</a><a href="../zh/index.html" hreflang="zh-Hans">🇨🇳 中文</a><a href="../ko/index.html" hreflang="ko">🇰🇷 한국어</a></span>
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 
 <main id="main" tabindex="-1">
   <!-- Hero (ST-829): download + try-it above the fold -->
   <section class="hero-vi" aria-labelledby="heroTitle">
-    <div class="hero-vi-copy">
-      <p class="eyebrow">★ v0.5.0 · Latest · Open source</p>
-      <h1 id="heroTitle">As simple as Python, as strict as Rust — run it in one command.</h1>
-      <p class="hero-vi-lead">Static typing, units in the type system, vi/en/ja/zh/ko diagnostics,
-        compiled to WASM and run locally in your browser — no install, your code never leaves the machine.</p>
+    <div class="hero-install-full">
       <div class="dl-card" data-install-tabs>
         <div class="dl-tabs" role="tablist" aria-label="How to install">
           <button type="button" role="tab" id="dl-tab-unix" data-os="unix" aria-controls="dl-panel-unix" aria-selected="true">Linux / macOS</button>
@@ -99,6 +95,12 @@
         </div>
         <p class="dl-live" data-copy-live aria-live="polite"></p>
       </div>
+    </div>
+    <div class="hero-vi-copy">
+      <p class="eyebrow">★ v0.5.0 · Latest · Open source</p>
+      <h1 id="heroTitle">As simple as Python, as strict as Rust - run it in one command.</h1>
+      <p class="hero-vi-lead">Static typing, units in the type system, vi/en/ja/zh/ko diagnostics,
+        compiled to WASM and run locally in your browser - no install, your code never leaves the machine.</p>
       <div class="hero-vi-actions">
         <a class="btn btn--primary" href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz">⬇ Download ViScript v0.5.0</a>
         <a class="btn btn--ghost" href="./playground.html">▶ Open the full playground</a>
@@ -144,11 +146,11 @@ fn main():
     <div class="why-vi-grid">
       <article>
         <h3>Simple like Python</h3>
-        <p>Indentation and light punctuation keep code fast to write and close to pseudocode — learnable in an afternoon.</p>
+        <p>Indentation and light punctuation keep code fast to write and close to pseudocode - learnable in an afternoon.</p>
       </article>
       <article>
         <h3>Strict like Rust</h3>
-        <p>Static typing, records declared with <code>type</code> and behavior via <code>impl</code>; errors and absence live in the type system — <strong>0 unsafe</strong>, no implicit <code>null</code>.</p>
+        <p>Static typing, records declared with <code>type</code> and behavior via <code>impl</code>; errors and absence live in the type system - <strong>0 unsafe</strong>, no implicit <code>null</code>.</p>
       </article>
       <article>
         <h3>Units in types + a large standard library</h3>
@@ -156,7 +158,7 @@ fn main():
       </article>
       <article>
         <h3>Lightweight concurrency + local WASM</h3>
-        <p>Spawn cooperative tasks with <code>spawn</code>/<code>chan</code> (FIFO), and programs compile to WASM that runs right in your browser — your code never leaves the machine.</p>
+        <p>Spawn cooperative tasks with <code>spawn</code>/<code>chan</code> (FIFO), and programs compile to WASM that runs right in your browser - your code never leaves the machine.</p>
       </article>
     </div>
   </section>
@@ -193,7 +195,7 @@ fn main():
   </section>
 
   <section class="tour-strip">
-    <h2>The 20-lesson tour — from hello to traits and impl</h2>
+    <h2>The 20-lesson tour - from hello to traits and impl</h2>
     <p>Twenty lessons in learning order: each adds one or two new concepts, and every
        lesson runs live on the tour page. <a href="./guide/tour.html">Start the tour</a>
        or jump straight into a lesson in the <a href="./playground.html">full playground</a>.</p>
@@ -208,7 +210,7 @@ fn main():
       <li><strong>Get the installer.</strong> Paste this into your terminal (Linux/macOS):
         <pre><code>curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code></pre></li>
       <li><strong>Install.</strong> The <code>visup</code> installer downloads the official release from
-        GitHub Releases with mandatory SHA-256 verification, installs <code>vis</code> and sets it as default —
+        GitHub Releases with mandatory SHA-256 verification, installs <code>vis</code> and sets it as default -
         no Rust needed. Open a new terminal (or add <code>export PATH="$HOME/.visup/bin:$PATH"</code> to
         <code>~/.bashrc</code> / <code>~/.zshrc</code>) to use <code>vis</code> everywhere.
         Re-run the same one-liner anytime to update both <code>visup</code> and the toolchain.
@@ -216,9 +218,9 @@ fn main():
         then run <code>.\install.ps1</code>. The macOS binary is not yet Apple-notarized; if Gatekeeper blocks a browser download, remove quarantine with <code>xattr -d com.apple.quarantine</code> on the <code>vis</code> path.</p></li>
       <li><strong>Check.</strong> Try:
         <pre><code>vis --version</code></pre>
-        <p>Seeing <code>vis 0.5.0</code> means you're done — write <code>hello.vis</code> and run <code>vis run hello.vis</code>.</p></li>
+        <p>Seeing <code>vis 0.5.0</code> means you're done - write <code>hello.vis</code> and run <code>vis run hello.vis</code>.</p></li>
     </ol>
-    <p>Prefer building from source? You need Rust <code>1.100.1</code> (pinned by the repo) —
+    <p>Prefer building from source? You need Rust <code>1.100.1</code> (pinned by the repo) -
     follow the three lines <code>git clone …</code>, <code>cd ViScript</code>, <code>./vis run vi-du/xin-chao.vis</code>
     in the README's “Build from source” section.</p>
   </section>

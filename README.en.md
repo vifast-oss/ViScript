@@ -3,11 +3,11 @@
   <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
 </p>
 
-[Tiếng Việt](README.md) · **English** · [日本語](README.ja.md) · [简体中文](README.zh.md) · [한국어](README.ko.md)
+🇻🇳 [Tiếng Việt](README.md) · 🇬🇧 **English** · 🇯🇵 [日本語](README.ja.md) · 🇨🇳 [简体中文](README.zh.md) · 🇰🇷 [한국어](README.ko.md)
 
 # ViScript
 
-**A modern, safe programming language that is easy to use right away — Python-like concise syntax, Rust-like static type checking, with support for naming and error diagnostics in Vietnamese.**
+**A modern, safe programming language that is easy to use right away - Python-like concise syntax, Rust-like static type checking, with support for naming and error diagnostics in Vietnamese.**
 
 Version: **`v0.5.0`** · current public release [`v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) · No pointers, no `unsafe`, no class inheritance · Run with a single `vis run` command.
 
@@ -17,7 +17,7 @@ Try it right now on the web (playground, REPL, mini-game and a 20-lesson tour): 
 
 ## 1. Installation
 
-The fastest way is to install the version manager **`visup`** — it automatically downloads the official release, performs mandatory SHA-256 verification and installs the `vis` command (no need to install Rust or compile it yourself).
+The fastest way is to install the version manager **`visup`** - it automatically downloads the official release, performs mandatory SHA-256 verification and installs the `vis` command (no need to install Rust or compile it yourself).
 
 ### Linux and macOS
 
@@ -39,7 +39,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 *(Reopen PowerShell after running `install.ps1` to pick up the new `PATH`, or add `$env:USERPROFILE\.visup\bin` to `PATH`. Run the two lines above again to update.)*
 
-> **New to ViScript?** Read [Quick start](docs/en/getting-started.md) — 5 minutes from installation
+> **New to ViScript?** Read [Quick start](docs/en/getting-started.md) - 5 minutes from installation
 > to your first program, with an exit-code table and the real limitations you need to know.
 
 ### Checking after installation
@@ -63,7 +63,7 @@ code --install-extension viscript-0.5.0.vsix
 
 ## 2. Get started in 60 seconds
 
-### Option 1 — Run a `.vis` file right away
+### Option 1 - Run a `.vis` file right away
 
 Create the file `hello.vis`:
 
@@ -82,7 +82,7 @@ vis run hello.vis
 Hello, ViScript!
 ```
 
-### Option 2 — Try it directly in the REPL
+### Option 2 - Try it directly in the REPL
 
 ```sh
 vis repl
@@ -94,7 +94,7 @@ Type an expression to run it immediately; use `:type <expression>` to see its ty
 `bin/vis-web-build --apply` and then open `web/dist/` in a browser (the playground runs
 WASM right inside the tab, with built-in lessons in [`web/examples.json`](web/examples.json)).
 
-### Option 3 — Create a complete project
+### Option 3 - Create a complete project
 
 ```sh
 vis new ung-dung
@@ -234,7 +234,7 @@ visup toolchain list            # list installed versions
 
 ## 4. Learn the syntax in 5 minutes
 
-Every snippet below is a complete ViScript program (automatically checked by `test/readme-examples.py`) — copy it into a `.vis` file and run `vis run`.
+Every snippet below is a complete ViScript program (automatically checked by `test/readme-examples.py`) - copy it into a `.vis` file and run `vis run`.
 
 ### Variables (`let`, `var`), functions and conditionals
 
@@ -251,11 +251,11 @@ fn grade(score: float) -> str:
     else:
         "Keep trying"
 
-print("Hello {name} ({age} years old) — {grade(8.5)}")
+print("Hello {name} ({age} years old) - {grade(8.5)}")
 ```
 
 ```text
-Hello Minh (18 years old) — Excellent
+Hello Minh (18 years old) - Excellent
 ```
 
 > The last line in a function body automatically is the return value (no `return` needed). Indent with 4 spaces.
@@ -444,7 +444,7 @@ ok 2 - add_negative
 | `7 / 2` yields an integer | `/` always yields `float` (`3.5`); use `//` for integer division (`3`) |
 | `xs[9]` out of range | Use `xs[9]?` or `xs.get(9)`, which return `T?` instead of trapping |
 | A `match` missing a branch | You must list every branch, or add `_` |
-| File access reports `VS0604` | `--strict-caps` is on by default — declare `cap[Dir]` on `main`, or use `--no-strict-caps` for quick trials |
+| File access reports `VS0604` | `--strict-caps` is on by default - declare `cap[Dir]` on `main`, or use `--no-strict-caps` for quick trials |
 
 ### Quick reference: ViScript ↔ Python ↔ Rust
 
@@ -465,9 +465,9 @@ ok 2 - add_negative
 
 | Platform | Support level (`v0.5.0`) |
 |---|---|
-| **Linux `x86_64`** | **Tier 1** — `.tar.gz` package, `visup`, Landlock `--sandbox` available |
-| **Windows `x86_64`** | **Tier 1** — `.zip` package, `visup.exe` available (path-based permission checking `FsGuard`, no Landlock); CSPRNG `crypto.*` has no host yet, traps with `VS0604` |
-| **macOS `arm64` and `x86_64`** | **Tier 1** — `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
+| **Linux `x86_64`** | **Tier 1** - `.tar.gz` package, `visup`, Landlock `--sandbox` available |
+| **Windows `x86_64`** | **Tier 1** - `.zip` package, `visup.exe` available (path-based permission checking `FsGuard`, no Landlock); CSPRNG `crypto.*` has no host yet, traps with `VS0604` |
+| **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
 **Standard library (`API-STD = 419` on `main` after `ST-793/VD-827` (`list.min_max`, `map.values_sorted`), 27 modules; the `v0.4.0` release froze it at 318):** `std.fs` (including read_json/write_json/write_lines, remove_dir/remove_all, `modified`, `copy_all`, `replace`), `std.path`, `std.str` (including `parse_int_or`/`parse_float_or`/`parse_bool_or`, `remove_prefix`/`remove_suffix`, `slice` by Unicode scalar, Unicode `is_alphabetic`, `escape_html`), `std.list` (including `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`; frequency/group_by/partition + sort_desc/sort_by_desc + reduce + `slice` + `first`/`last`/`stdev`/`count`/`take_while`, `std.map` (including insert/invert/filter/get/from_entries), `std.json` (including `decode_lines`/`encode_lines` NDJSON), `std.time` (UTC ISO-8601 + customizable `format`, sync-only `sleep_ms`, `parse_duration`/`format_duration`, `parse_with`, `weekday`/`add_days`/`parts`), `std.crypto` (SHA-256/SHA-512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4`; the three random functions are only available on Unix hosts, on Windows they trap with `VS0604`), `std.hash` (CRC-32 IEEE), `std.net`, `std.http` (HTTP/1.1 keep-alive & HTTP/2, TLS, `gzip`, `request`/`post`/`put`/`patch`/`delete`, `HttpResp`, `serve`/`serve_once`/`resp`/`json`, `get_json`/`get_json_timeout`), `std.sqlite` (including `as_int`/`as_str`/`as_float`, `row_maps`), `std.math` (pure f64/i64; gcd/lcm/is_prime; signum/is_finite; atan/cbrt/tanh; `min_int`/`max_int`/`clamp_int`/`signum_int`), `std.base64` (standard + URL-safe), `std.env` (get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse), `std.io` (eprint/eprintln/is_tty/read_stdin), `std.rand` (seeded/int/float/bool/bytes/uuid/choice/shuffle; deterministic PRNG, not CSPRNG), `std.url` (encode/decode/parse/parse_query/build_query/join), `std.csv` (parse/encode RFC 4180, `column_index`/`column`/`records`/`encode_records` + `parse_with`/`encode_with` with a custom delimiter), `std.regex` (is_valid/is_match/find/find_all/group/replace_first/replace_all/split/captures/captures_all/escape via `regex-lite`), `std.proc` (run/run_with for external programs, argv-only, mapping stdout/stderr/code/ok; `run_with` additionally sets cwd + env; `pid`/`exit`), `std.bytes` (len/slice/concat/from_str/from_list/from_hex/to_str/hex/list/starts_with/ends_with/index_of on the real `bytes` type; Python-style `slice`, strict UTF-8 `to_str`), `std.json` helper (`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch` + `get_path_str/int/bool/float/list/map` + `set_path`/`remove_path`/`set_pointer`/`remove_pointer` and typed `pointer_str/int/bool/float`), `std.toml` (decode/encode subset: tables, dotted keys, arrays of tables, string/number/array/inline table; date/time not yet supported), `std.args` (parse/help: spec `long|short:kind=default`, returns a `Json` tree; supports `--`, `--k=v`, `-sV`, combining short flags), `std.log` (debug/info/warn/error/with_fields; filtered by `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json`, writes to stderr, no timestamp), `std.ini` (parse/encode flat INI `section.key`, `;`/`#` comments, quotes + escapes), `std.semver` (is_valid/compare for SemVer 2.0.0; `compare` ignores build metadata).
@@ -476,19 +476,19 @@ ok 2 - add_negative
 
 ## 6. Keep learning & Documentation
 
-- [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) — detailed lookup table ViScript ↔ Python ↔ Rust ↔ TS/JS.
-- [`vi-du/`](vi-du/) — runnable examples: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV with TSV delimiter), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (Unicode scalar), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (Vietnamese names with diacritics), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Table of contents by task: [`vi-du/README.md`](vi-du/README.md).
-- [`docs/VISUP.md`](docs/VISUP.md) — full guide to installation, switching versions, signature verification and offline use with `visup`.
-- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — public stable contract for `v0.5.0` (released 2026-12-13; SemVer `0.x`).
-- [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — full normative specification of the lexical rules, syntax, type system, permissions and CLI.
-- [`editors/vscode/README.md`](editors/vscode/README.md) — installation and configuration of the VS Code extension.
+- [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) - detailed lookup table ViScript ↔ Python ↔ Rust ↔ TS/JS.
+- [`vi-du/`](vi-du/) - runnable examples: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV with TSV delimiter), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (Unicode scalar), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (Vietnamese names with diacritics), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Table of contents by task: [`vi-du/README.md`](vi-du/README.md).
+- [`docs/VISUP.md`](docs/VISUP.md) - full guide to installation, switching versions, signature verification and offline use with `visup`.
+- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.5.0` (released 2026-12-13; SemVer `0.x`).
+- [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - full normative specification of the lexical rules, syntax, type system, permissions and CLI.
+- [`editors/vscode/README.md`](editors/vscode/README.md) - installation and configuration of the VS Code extension.
 
 ---
 
 ## Building from source
 
-If you want to build directly from the source repository (requires **Rust `1.100.1`** — pinned by the repo via [`rust-toolchain.toml`](rust-toolchain.toml), install it at [rustup.rs](https://rustup.rs)):
+If you want to build directly from the source repository (requires **Rust `1.100.1`** - pinned by the repo via [`rust-toolchain.toml`](rust-toolchain.toml), install it at [rustup.rs](https://rustup.rs)):
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
@@ -507,10 +507,10 @@ Package the release binary (without internal test binaries):
 
 ### Repository structure & Contributing
 
-- `crates/` — 24 Rust crates in the main workspace (`0.5.0` released 2026-12-13), 5-layer DAG architecture, 0 `unsafe`.
-- `vis-host-wasm/` — independent workspace for the WASI runner (`wasm32-wasip1`).
-- `bin/` — development and release toolset (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
-- `docs/`, `vi-du/`, `test/`, `editors/vscode/` — specifications, examples, test suite and the VS Code extension.
+- `crates/` - 24 Rust crates in the main workspace (`0.5.0` released 2026-12-13), 5-layer DAG architecture, 0 `unsafe`.
+- `vis-host-wasm/` - independent workspace for the WASI runner (`wasm32-wasip1`).
+- `bin/` - development and release toolset (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
+- `docs/`, `vi-du/`, `test/`, `editors/vscode/` - specifications, examples, test suite and the VS Code extension.
 
 Before submitting a PR, run the mandatory gate `./vis-dev gate --fast` and read [`CONTRIBUTING.md`](CONTRIBUTING.md) together with [`AGENTS.md`](AGENTS.md). The ViScript code blocks in the README use the fence `python title="ViScript"` so that GitHub can temporarily syntax-highlight them (see [`infra/linguist/`](infra/linguist/)) and are automatically checked by `python3 test/readme-examples.py`.
 
@@ -518,4 +518,4 @@ Before submitting a PR, run the mandatory gate `./vis-dev gate --fast` and read 
 
 Source code is released under the dual license **MIT OR Apache-2.0**.
 
-The logo, wordmark and brand assets in [`resources/brand/`](resources/brand/) are **not** covered by those two licenses — see [`TRADEMARKS.md`](TRADEMARKS.md).
+The logo, wordmark and brand assets in [`resources/brand/`](resources/brand/) are **not** covered by those two licenses - see [`TRADEMARKS.md`](TRADEMARKS.md).

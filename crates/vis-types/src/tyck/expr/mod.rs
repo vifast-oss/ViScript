@@ -78,12 +78,14 @@ impl<'a> Checker<'a> {
                             "nil" | "undefined" => " — gợi ý: dùng `None`",
                             _ => "",
                         };
-                        self.diag(
+                        self.diag_msg(
                             NO_TYPE,
                             format!(
                                 "tên không tồn tại: `{name}` chưa được khai báo (VD-260){goi_y}"
                             ),
                             *span,
+                            vis_diag::MsgId::NameNotExist,
+                            vec![name.clone()],
                         );
                     }
                     builtin_value_ty(name)

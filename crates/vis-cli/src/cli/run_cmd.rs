@@ -217,10 +217,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             } else {
                 "error"
             };
-            let msg = match d.msg_id {
-                Some(id) => vis_diag::render_msg(id, &d.args, lang, &d.message),
-                None => d.message.clone(),
-            };
+            let msg = vis_diag::render_chi_tiet(d.code, d.msg_id, &d.args, lang, &d.message);
             eprintln!(
                 "{rel}:{}:{}: {nhan} {}: {}",
                 d.line, d.col, d.code.short, msg
@@ -777,7 +774,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                             x.code.short.to_string(),
                             line,
                             col,
-                            x.message.clone(),
+                            vis_diag::render_chi_tiet(x.code, x.msg_id, &x.args, lang, &x.message),
                             tep_that,
                         )
                     })

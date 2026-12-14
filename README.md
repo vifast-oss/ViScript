@@ -3,11 +3,11 @@
   <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
 </p>
 
-**Tiếng Việt** · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · [한국어](README.ko.md)
+🇻🇳 **Tiếng Việt** · 🇬🇧 [English](README.en.md) · 🇯🇵 [日本語](README.ja.md) · 🇨🇳 [简体中文](README.zh.md) · 🇰🇷 [한국어](README.ko.md)
 
 # ViScript
 
-**Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay — cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
+**Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay - cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
 Phiên bản: **`v0.5.0`** · bản công khai hiện hành [`v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
@@ -17,7 +17,7 @@ Chạy thử ngay trên web (sân chơi, REPL, mini-game và tour 20 bài): <htt
 
 ## 1. Cài đặt
 
-Cách nhanh nhất là cài bộ quản lý phiên bản **`visup`** — tự tải bản phát hành chính thức, xác thực SHA-256 bắt buộc và cài lệnh `vis` (không cần cài Rust hay tự biên dịch).
+Cách nhanh nhất là cài bộ quản lý phiên bản **`visup`** - tự tải bản phát hành chính thức, xác thực SHA-256 bắt buộc và cài lệnh `vis` (không cần cài Rust hay tự biên dịch).
 
 ### Linux và macOS
 
@@ -39,7 +39,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 *(Mở lại PowerShell sau khi chạy `install.ps1` để nhận `PATH` mới, hoặc thêm `$env:USERPROFILE\.visup\bin` vào `PATH`. Chạy lại hai dòng trên để cập nhật.)*
 
-> **Mới dùng ViScript?** Đọc [Bắt đầu nhanh](docs/getting-started.md) — 5 phút từ cài đặt
+> **Mới dùng ViScript?** Đọc [Bắt đầu nhanh](docs/getting-started.md) - 5 phút từ cài đặt
 > tới chương trình đầu tiên, kèm bảng mã thoát và giới hạn thật cần biết.
 
 ### Kiểm tra sau khi cài
@@ -63,7 +63,7 @@ code --install-extension viscript-0.5.0.vsix
 
 ## 2. Dùng ngay trong 60 giây
 
-### Cách 1 — Chạy ngay một tệp `.vis`
+### Cách 1 - Chạy ngay một tệp `.vis`
 
 Tạo tệp `chao.vis`:
 
@@ -82,7 +82,7 @@ vis run chao.vis
 Xin chào, ViScript!
 ```
 
-### Cách 2 — Thử trực tiếp trong REPL
+### Cách 2 - Thử trực tiếp trong REPL
 
 ```sh
 vis repl
@@ -94,7 +94,7 @@ Gõ biểu thức để chạy ngay; dùng `:type <biểu-thức>` để xem ki�
 `bin/vis-web-build --apply` rồi mở `web/dist/` trong trình duyệt (playground chạy
 WASM ngay trong tab, kèm các bài học có sẵn trong [`web/examples.json`](web/examples.json)).
 
-### Cách 3 — Tạo một dự án hoàn chỉnh
+### Cách 3 - Tạo một dự án hoàn chỉnh
 
 ```sh
 vis new ung-dung
@@ -235,7 +235,7 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 
 ## 4. Học nhanh cú pháp trong 5 phút
 
-Mọi đoạn mã dưới đây đều là chương trình ViScript hoàn chỉnh (được kiểm tra tự động bằng `test/readme-examples.py`) — copy vào tệp `.vis` rồi chạy `vis run`.
+Mọi đoạn mã dưới đây đều là chương trình ViScript hoàn chỉnh (được kiểm tra tự động bằng `test/readme-examples.py`) - copy vào tệp `.vis` rồi chạy `vis run`.
 
 ### Biến (`let`, `var`), hàm và điều kiện
 
@@ -252,11 +252,11 @@ fn xep_loai(diem: float) -> str:
     else:
         "Cần cố gắng"
 
-print("Chào {ten} ({tuoi} tuổi) — {xep_loai(8.5)}")
+print("Chào {ten} ({tuoi} tuổi) - {xep_loai(8.5)}")
 ```
 
 ```text
-Chào Minh (18 tuổi) — Giỏi
+Chào Minh (18 tuổi) - Giỏi
 ```
 
 > Dòng cuối trong thân hàm tự động là giá trị trả về (không cần `return`). Thụt lề bằng 4 dấu cách.
@@ -445,7 +445,7 @@ ok 2 - cong_so_am
 | `7 / 2` ra số nguyên | `/` luôn ra `float` (`3.5`); dùng `//` để chia nguyên (`3`) |
 | `ds[9]` ngoài phạm vi | Dùng `ds[9]?` hoặc `ds.get(9)` trả `T?` thay vì trap |
 | `match` thiếu nhánh | Phải liệt kê đủ mọi nhánh hoặc thêm `_` |
-| Truy cập tệp báo `VS0604` | `--strict-caps` bật mặc định — khai `cap[Dir]` trên `main` hoặc dùng `--no-strict-caps` khi thử nhanh |
+| Truy cập tệp báo `VS0604` | `--strict-caps` bật mặc định - khai `cap[Dir]` trên `main` hoặc dùng `--no-strict-caps` khi thử nhanh |
 
 ### Tra cứu nhanh: ViScript ↔ Python ↔ Rust
 
@@ -466,9 +466,9 @@ ok 2 - cong_so_am
 
 | Nền tảng | Mức hỗ trợ (`v0.5.0`) |
 |---|---|
-| **Linux `x86_64`** | **Tier 1** — có gói `.tar.gz`, `visup`, Landlock `--sandbox` |
-| **Windows `x86_64`** | **Tier 1** — có gói `.zip`, `visup.exe` (kiểm quyền theo đường dẫn `FsGuard`, không Landlock); CSPRNG `crypto.*` chưa có host, trap `VS0604` |
-| **macOS `arm64` và `x86_64`** | **Tier 1** — có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
+| **Linux `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup`, Landlock `--sandbox` |
+| **Windows `x86_64`** | **Tier 1** - có gói `.zip`, `visup.exe` (kiểm quyền theo đường dẫn `FsGuard`, không Landlock); CSPRNG `crypto.*` chưa có host, trap `VS0604` |
+| **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
 **Thư viện chuẩn (`API-STD = 419` trên `main` sau `ST-793/VD-827` (`list.min_max`, `map.values_sorted`), 27 module; bản phát hành `v0.4.0` đóng băng 318):** `std.fs` (kèm read_json/write_json/write_lines, remove_dir/remove_all, `modified`, `copy_all`, `replace`), `std.path`, `std.str` (kèm `parse_int_or`/`parse_float_or`/`parse_bool_or`, `remove_prefix`/`remove_suffix`, `slice` theo scalar Unicode, `is_alphabetic` Unicode, `escape_html`), `std.list` (kèm `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`; frequency/group_by/partition + sort_desc/sort_by_desc + reduce + `slice` + `first`/`last`/`stdev`/`count`/`take_while`, `std.map` (kèm insert/invert/filter/get/from_entries), `std.json` (kèm `decode_lines`/`encode_lines` NDJSON), `std.time` (UTC ISO-8601 + `format` tuỳ biến, `sleep_ms` sync-only, `parse_duration`/`format_duration`, `parse_with`, `weekday`/`add_days`/`parts`), `std.crypto` (SHA-256/SHA-512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4`; ba hàm ngẫu nhiên chỉ có host Unix, Windows trap `VS0604`), `std.hash` (CRC-32 IEEE), `std.net`, `std.http` (HTTP/1.1 keep-alive & HTTP/2, TLS, `gzip`, `request`/`post`/`put`/`patch`/`delete`, `HttpResp`, `serve`/`serve_once`/`resp`/`json`, `get_json`/`get_json_timeout`), `std.sqlite` (kèm `as_int`/`as_str`/`as_float`, `row_maps`), `std.math` (f64/i64 thuần; gcd/lcm/is_prime; signum/is_finite; atan/cbrt/tanh; `min_int`/`max_int`/`clamp_int`/`signum_int`), `std.base64` (chuẩn + URL-safe), `std.env` (get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse), `std.io` (eprint/eprintln/is_tty/read_stdin), `std.rand` (seeded/int/float/bool/bytes/uuid/choice/shuffle; PRNG tất định, không CSPRNG), `std.url` (encode/decode/parse/parse_query/build_query/join), `std.csv` (parse/encode RFC 4180, `column_index`/`column`/`records`/`encode_records` + parse_with/encode_with delimiter tuỳ chỉnh), `std.regex` (is_valid/is_match/find/find_all/group/replace_first/replace_all/split/captures/captures_all/escape qua `regex-lite`), `std.proc` (run/run_with chương trình ngoài, argv-only, map stdout/stderr/code/ok; `run_with` đặt thêm cwd + env; `pid`/`exit`), `std.bytes` (len/slice/concat/from_str/from_list/from_hex/to_str/hex/list/starts_with/ends_with/index_of trên kiểu `bytes` thật; `slice` kiểu Python, `to_str` UTF-8 nghiêm ngặt), `std.json` helper (`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch` + `get_path_str/int/bool/float/list/map` + `set_path`/`remove_path`/`set_pointer`/`remove_pointer` và `pointer_str/int/bool/float` có kiểu), `std.toml` (decode/encode subset: bảng, dotted key, mảng bảng, string/number/array/inline table; date/time chưa hỗ trợ), `std.args` (parse/help: spec `long|short:kind=default`, trả cây `Json`; hỗ trợ `--`, `--k=v`, `-sV`, gộp cờ ngắn), `std.log` (debug/info/warn/error/with_fields; lọc `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json`, ghi stderr, không timestamp), `std.ini` (parse/encode INI phẳng `section.key`, comment `;`/`#`, quote + escape), `std.semver` (is_valid/compare SemVer 2.0.0; `compare` bỏ qua build metadata).
@@ -477,19 +477,19 @@ ok 2 - cong_so_am
 
 ## 6. Học tiếp & Tài liệu
 
-- [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) — bảng tra cứu chi tiết ViScript ↔ Python ↔ Rust ↔ TS/JS.
-- [`vi-du/`](vi-du/) — các ví dụ chạy được: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (scalar Unicode), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (tên tiếng Việt có dấu), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Mục lục theo tác vụ: [`vi-du/README.md`](vi-du/README.md).
-- [`docs/VISUP.md`](docs/VISUP.md) — hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
-- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — hợp đồng ổn định công khai `v0.5.0` (phát hành 2026-12-13; SemVer `0.x`).
-- [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
-- [`editors/vscode/README.md`](editors/vscode/README.md) — cài đặt và cấu hình extension VS Code.
+- [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) - bảng tra cứu chi tiết ViScript ↔ Python ↔ Rust ↔ TS/JS.
+- [`vi-du/`](vi-du/) - các ví dụ chạy được: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (scalar Unicode), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (tên tiếng Việt có dấu), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Mục lục theo tác vụ: [`vi-du/README.md`](vi-du/README.md).
+- [`docs/VISUP.md`](docs/VISUP.md) - hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
+- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.5.0` (phát hành 2026-12-13; SemVer `0.x`).
+- [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
+- [`editors/vscode/README.md`](editors/vscode/README.md) - cài đặt và cấu hình extension VS Code.
 
 ---
 
 ## Biên dịch từ mã nguồn
 
-Nếu bạn muốn build trực tiếp từ kho mã nguồn (cần **Rust `1.100.1`** — repo ghim qua [`rust-toolchain.toml`](rust-toolchain.toml), cài tại [rustup.rs](https://rustup.rs)):
+Nếu bạn muốn build trực tiếp từ kho mã nguồn (cần **Rust `1.100.1`** - repo ghim qua [`rust-toolchain.toml`](rust-toolchain.toml), cài tại [rustup.rs](https://rustup.rs)):
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
@@ -508,10 +508,10 @@ hiểu `./` script sh trực tiếp).
 
 ### Cấu trúc kho & Đóng góp
 
-- `crates/` — 24 crate Rust trong workspace chính (`0.5.0` phát hành 2026-12-13), kiến trúc 5 tầng DAG, 0 `unsafe`.
-- `vis-host-wasm/` — workspace độc lập cho runner WASI (`wasm32-wasip1`).
-- `bin/` — bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
-- `docs/`, `vi-du/`, `test/`, `editors/vscode/` — đặc tả, ví dụ, bộ kiểm thử và extension VS Code.
+- `crates/` - 24 crate Rust trong workspace chính (`0.5.0` phát hành 2026-12-13), kiến trúc 5 tầng DAG, 0 `unsafe`.
+- `vis-host-wasm/` - workspace độc lập cho runner WASI (`wasm32-wasip1`).
+- `bin/` - bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
+- `docs/`, `vi-du/`, `test/`, `editors/vscode/` - đặc tả, ví dụ, bộ kiểm thử và extension VS Code.
 
 Trước khi gửi PR, chạy cổng bắt buộc `./vis-dev gate --fast` và đọc [`CONTRIBUTING.md`](CONTRIBUTING.md) cùng [`AGENTS.md`](AGENTS.md). Các khối mã ViScript trong README dùng fence `python title="ViScript"` để GitHub tô màu tạm thời (xem [`infra/linguist/`](infra/linguist/)) và được kiểm tự động bằng `python3 test/readme-examples.py`.
 
@@ -519,4 +519,4 @@ Trước khi gửi PR, chạy cổng bắt buộc `./vis-dev gate --fast` và đ
 
 Mã nguồn phát hành theo giấy phép kép **MIT OR Apache-2.0**.
 
-Logo, wordmark và tài nguyên thương hiệu trong [`resources/brand/`](resources/brand/) **không** thuộc phạm vi hai giấy phép đó — xem [`TRADEMARKS.md`](TRADEMARKS.md).
+Logo, wordmark và tài nguyên thương hiệu trong [`resources/brand/`](resources/brand/) **không** thuộc phạm vi hai giấy phép đó - xem [`TRADEMARKS.md`](TRADEMARKS.md).

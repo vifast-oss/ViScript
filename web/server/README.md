@@ -9,7 +9,7 @@ gần tương tự `admin_portal.py`:
 | Tính năng | Cách làm |
 |---|---|
 | Bảng `hits` (site, ts, day, hour, path, status, visitor, referer, device, browser, lang, source) | SQLite, WAL, 3 index như portal gốc |
-| Khách duy nhất theo ngày | `visitor = sha256(sha256(site\|day\|salt) + ip + "\|" + ua)[:20]` — không lưu IP thô |
+| Khách duy nhất theo ngày | `visitor = sha256(sha256(site\|day\|salt) + ip + "\|" + ua)[:20]` - không lưu IP thô |
 | Lọc bot | Bảng token BOT_RE (bot/crawl/headless/curl/…); bỏ qua tài nguyên tĩnh, `/admin`, `/login`, lỗi 5xx |
 | IP khách | `X-Forwarded-For` → `X-Real-IP` → `unknown` (HttpReq không có peer addr) |
 | Đăng nhập `/login` | Cookie phiên `vf_admin` ký HMAC-SHA256 (không bảng session), đổi mật khẩu vô hiệu mọi phiên; rate-limit 6 lần/600s/IP vào bảng `login_attempts` |
@@ -20,7 +20,7 @@ gần tương tự `admin_portal.py`:
 ## Chạy thử cục bộ
 
 ```sh
-./bin/vis-web-build --apply   # sinh web/dist (tĩnh) — server đọc STATIC_DIR
+./bin/vis-web-build --apply   # sinh web/dist (tĩnh) - server đọc STATIC_DIR
 DATA_DIR=/tmp/visdata STATIC_DIR=./web/dist ADMIN_PASSWORD=đổi-mật-khẩu-thật PORT=8090 \
   ./target/release/vis run --no-strict-caps web/server/main.vis
 curl -s http://127.0.0.1:8090/healthz
@@ -56,7 +56,7 @@ trùng đúng root được grant.
 - Ảnh nhị phân (`.png`, `.jpg`, `.ico`, `.woff2`) trả **501** ở chế độ thuần
   ViScript. Topology production khuyến nghị: nginx (đang chạy) phục vụ tĩnh +
   proxy các tuyến động (`/admin`, `/login`, `/api/track`, `/healthz`) sang máy
-  chủ ViScript — khi đó ảnh/WASM đi đường nginx như hiện tại, còn thống kê và
+  chủ ViScript - khi đó ảnh/WASM đi đường nginx như hiện tại, còn thống kê và
   quản trị nằm trong tiến trình ViScript + SQLite.
 
 ## Docker

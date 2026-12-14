@@ -1,4 +1,4 @@
-// nav.js — thu gọn menu header trên mobile: logo + GitHub (icon) + nút menu.
+// nav.js - thu gọn menu header trên mobile: logo + GitHub (icon) + nút menu.
 // Không có JS thì header vẫn dùng dải link cuộn ngang như trước (progressive enhancement).
 (() => {
   const nav = document.querySelector(".mainnav");
@@ -57,7 +57,7 @@
       const a = document.createElement("a");
       a.href = link.href;
       a.setAttribute("hreflang", code);
-      a.textContent = ({ vi: "VI", en: "EN", ja: "JA", "zh-Hans": "中文", ko: "한국어" })[code] || code.toUpperCase();
+      a.textContent = ({ vi: "🇻🇳 VI", en: "🇬🇧 EN", ja: "🇯🇵 JA", "zh-Hans": "🇨🇳 中文", ko: "🇰🇷 한국어" })[code] || code.toUpperCase();
       if (code.split("-")[0] === pageLang) a.setAttribute("aria-current", "true");
       sw.appendChild(a);
     }
@@ -66,12 +66,12 @@
 
   // Biến switcher tĩnh thành <select> gọn: một hàng, dễ dùng trên mobile,
   // vẫn giữ link tĩnh làm fallback khi không có JS. Dùng tên tự thân
-  // (Tiếng Việt/English/日本語/简体中文/한국어), không dùng cờ quốc gia.
+  // kèm cờ emoji theo yêu cầu chủ dự án.
   const swStatic = nav.querySelector(".lang-switch");
   if (swStatic) {
     const links = [...swStatic.querySelectorAll("a")];
     if (links.length > 1) {
-      const full = { vi: "Tiếng Việt", en: "English", ja: "日本語", "zh-Hans": "简体中文", ko: "한국어" };
+      const full = { vi: "🇻🇳 Tiếng Việt", en: "🇬🇧 English", ja: "🇯🇵 日本語", "zh-Hans": "🇨🇳 简体中文", ko: "🇰🇷 한국어" };
       const picker = document.createElement("label");
       picker.className = "lang-picker";
       const sel = document.createElement("select");

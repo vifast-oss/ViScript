@@ -1,4 +1,4 @@
-// repl.js — REPL từng dòng trên trang sân chơi (VD-592).
+// repl.js - REPL từng dòng trên trang sân chơi (VD-592).
 // Cơ chế cộng dồn theo khuôn `vis repl` native (crates/vis-cli/src/repl.rs,
 // hàm Phien::xu_ly): giữ `committed` (mã đã chốt) + `committedOut`; mỗi lượt
 // gửi `committed + khối ứng viên` chạy thật qua Worker; chỉ khi sạch (exit 0,
@@ -18,7 +18,7 @@ const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 
-import { LANGS, pageLang, t, tf } from "./i18n.js";
+import { LANGS, pageLang, t, tf, workerErrorText } from "./i18n.js";
 const $ = (id) => document.getElementById(id);
 const els = { log: $("replLog"), input: $("replInput"), gutter: $("replGutter"), send: $("replSend"), reset: $("replReset"), status: $("replStatus") };
 
@@ -105,9 +105,7 @@ function onWorkerMessage(ev) {
   currentJob = null;
   clearTimeout(job.timer);
   if (msg.type === "run-done") job.resolve(msg);
-  else if (msg.code === "workerNotReady") job.resolve({ error: t("workerInitError") });
-  else if (msg.code === "inputTooLarge") job.resolve({ error: t("inputTooLarge") });
-  else job.resolve({ error: msg.message || t("runError") });
+  else job.resolve({ error: workerErrorText(msg) });
 }
 
 function spawnWorker() {

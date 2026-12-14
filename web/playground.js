@@ -1,11 +1,11 @@
-// playground.js — widget playground nhúng vào trang guide/tour (VD-589).
+// playground.js - widget playground nhúng vào trang guide/tour (VD-589).
 // Mỗi khối `.pg-embed` trở thành một ô soạn + nút Chạy + khung kết quả thu gọn,
 // chạy bằng cùng một Worker dùng chung (hàng đợi tuần tự, timeout cứng thì tạo
 // lại worker). Mã nguồn ban đầu lấy theo thứ tự: data-lesson (examples.json),
 // <template class="pg-source"> trong khối, rồi rỗng.
 // Web luôn chạy bằng VM (không có bộ chọn engine trong widget).
 import { mountTextareaHighlight, highlightStaticBlocks, copyToClipboard, stripLicenseHeader } from "./highlight.js";
-import { pageLang, t, tf } from "./i18n.js";
+import { pageLang, t, tf, workerErrorText } from "./i18n.js";
 
 const CONFIG = await (async () => {
   try {
@@ -76,7 +76,7 @@ function spawnWorker() {
     worker.onerror = () => {
       worker.removeEventListener("message", onMsg);
       if (currentJob) { clearTimeout(currentJob.timer); currentJob.resolve({ error: t("workerError") }); currentJob = null; }
-      // Không spawn lại ngay (tránh vòng lặp spawn khi init hỏng liên tục) —
+      // Không spawn lại ngay (tránh vòng lặp spawn khi init hỏng liên tục) -
       // lượt chạy kế tiếp tự spawn lười ở đầu task.
       worker = null;
       workerReady = false;
@@ -94,9 +94,7 @@ function onWorkerMessage(ev) {
   currentJob = null;
   clearTimeout(job.timer);
   if (msg.type === "run-done") job.resolve(msg);
-  else if (msg.code === "workerNotReady") job.resolve({ error: t("workerInitError") });
-  else if (msg.code === "inputTooLarge") job.resolve({ error: t("inputTooLarge") });
-  else job.resolve({ error: msg.message || t("runError") });
+  else job.resolve({ error: workerErrorText(msg) });
 }
 
 let queueTail = Promise.resolve();
@@ -112,7 +110,7 @@ function runSource(source) {
       currentJob.timer = setTimeout(() => {
         if (currentJob && currentJob.id === id) {
           currentJob = null;
-          // Worker đang kẹt trong lượt vô hạn: terminate nó, nhưng KHÔNG spawn ngay —
+          // Worker đang kẹt trong lượt vô hạn: terminate nó, nhưng KHÔNG spawn ngay -
           // lượt chờ kế tiếp tự spawn ở đầu task (spawn eager ở đây bị lượt sau
           // terminate mất worker vừa tạo, tốn một vòng init thừa).
           try { if (worker) worker.terminate(); } catch { /* bỏ qua */ }

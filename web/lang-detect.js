@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// lang-detect.js — đoán ngôn ngữ mặc định khi vào trang ViScript (ST-838).
+// lang-detect.js - đoán ngôn ngữ mặc định khi vào trang ViScript (ST-838).
 // Bản sao của tools/lang-detect.vis (nguồn sự thật của quy tắc):
 //   lựa chọn đã lưu (cookie vis-lang) > IP (cookie vis-country-lang do nginx đặt từ header nước của edge)
 //   > navigator.languages > "vi".
 // IP thắng trình duyệt khi lệch nhau; nút "ngôn ngữ trình duyệt" (banner cuối trang)
-// cho phép chuyển tay về ngôn ngữ của trình duyệt — lựa chọn đó thắng mọi đoán tự động.
+// cho phép chuyển tay về ngôn ngữ của trình duyệt - lựa chọn đó thắng mọi đoán tự động.
 (function () {
   var SUPPORTED = ["vi", "en", "ja", "zh", "ko"];
   var AUTONYM = { vi: "Tiếng Việt", en: "English", ja: "日本語", zh: "简体中文", ko: "한국어" };
@@ -69,7 +69,7 @@
     if (p === "" || p === "/index.html") return "/";
     return p;
   }
-  // Tên tệp guide khác nhau giữa bản VI và bản dịch — ánh xạ hai chiều.
+  // Tên tệp guide khác nhau giữa bản VI và bản dịch - ánh xạ hai chiều.
   function mapGuide(rest, lang) {
     var m = /^\/guide\/([^\/]+)$/.exec(rest);
     if (!m) return rest;
@@ -85,19 +85,17 @@
   var here = (document.documentElement.lang || "vi").split("-")[0];
   var want = detect();
   var isViPage = here === "vi";
-  // mini-game chỉ có bản VI — không chuyển hướng sang bản dịch không tồn tại.
-  var viOnly = basePath() === "/guide/mini-game.html";
-  if (isViPage && !viOnly && want && want !== here && SUPPORTED.indexOf(want) >= 0) {
+  if (isViPage && want && want !== here && SUPPORTED.indexOf(want) >= 0) {
     var to = pathFor(want);
     if (to !== location.pathname) {
       location.replace(to + location.search + location.hash);
       return;
     }
   }
-  // Nút chuyển sang ngôn ngữ trình duyệt — chỉ hiện khi trình duyệt khác trang hiện tại
+  // Nút chuyển sang ngôn ngữ trình duyệt - chỉ hiện khi trình duyệt khác trang hiện tại
   // và người dùng chưa chốt lựa chọn (cookie vis-lang trống).
   var bl = browserLang();
-  if (!bl || bl === here || viOnly || cookie("vis-lang")) return;
+  if (!bl || bl === here || cookie("vis-lang")) return;
   function showBanner() {
     if (document.querySelector(".lang-banner")) return;
     var bar = document.createElement("div");

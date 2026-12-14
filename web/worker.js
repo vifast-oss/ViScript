@@ -1,9 +1,9 @@
-// worker.js — ViScript playground prototype (Phương án A1, spike W1).
+// worker.js - ViScript playground prototype (Phương án A1, spike W1).
 //
 // Worker biên dịch vis-wasm-run.wasm MỘT lần (ở lần init), rồi mỗi lượt chạy dựng
 // một WASI host + instance khách mới qua @bjorn3/browser_wasi_shim (đã vendor ở
 // ./vendor/wasi-shim/). stdin của khách = toàn văn source cho chế độ --stdin của
-// vis-wasm-run (đọc tới EOF rồi thôi — không có nhập tương tác trong MVP); env rỗng;
+// vis-wasm-run (đọc tới EOF rồi thôi - không có nhập tương tác trong MVP); env rỗng;
 // không preopen nên std.fs bị khách từ chối VS0604, net/proc/sqlite bị host từ chối.
 // Đầu ra mỗi luồng chỉ giữ tối đa outCap byte đầu (cờ truncated nếu vượt).
 import { WASI, WASIProcExit, File, OpenFile, ConsoleStdout }
@@ -40,12 +40,20 @@ function makeSink(cap) {
   };
 }
 
+function loiTaiWasm(status, url) {
+  const e = new Error("HTTP " + status + " loading wasm: " + url);
+  e.code = "wasmLoadError";
+  e.status = status;
+  e.url = url;
+  return e;
+}
+
 async function compileGuest(wasmUrl) {
   const resp = await fetch(wasmUrl);
-  if (!resp.ok) throw new Error("HTTP " + resp.status + " khi tải wasm: " + wasmUrl);
+  if (!resp.ok) throw loiTaiWasm(resp.status, wasmUrl);
   const type = resp.headers.get("content-type") || "";
   // Máy chủ ViScript thuần (web/server): thân wasm đi qua base64 dạng text "b64:<...>"
-  // vì http.serve của ViScript chỉ trả thân str — xem web/server/README.md.
+  // vì http.serve của ViScript chỉ trả thân str - xem web/server/README.md.
   if (type.includes("text/plain")) {
     const text = await resp.text();
     if (text.startsWith("b64:")) {
@@ -75,7 +83,7 @@ self.onmessage = async (ev) => {
         // compileStreaming có thể hỏng khi server không trả application/wasm:
         // thử lại bằng compile(arrayBuffer) trước khi báo lỗi.
         const resp = await fetch(msg.wasmUrl);
-        if (!resp.ok) throw new Error("HTTP " + resp.status + " khi tải wasm: " + msg.wasmUrl);
+        if (!resp.ok) throw loiTaiWasm(resp.status, msg.wasmUrl);
         guestModule = await WebAssembly.compile(await resp.arrayBuffer());
       }
       self.postMessage({
@@ -138,6 +146,8 @@ self.onmessage = async (ev) => {
       type: msg.type === "run" ? "run-error" : "init-error",
       id: msg.id ?? null,
       code: (e && e.code) || null,
+      status: (e && e.status) || null,
+      url: (e && e.url) || null,
       message: String((e && e.message) || e),
     });
   }

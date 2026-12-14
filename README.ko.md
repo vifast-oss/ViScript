@@ -3,11 +3,11 @@
   <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
 </p>
 
-[Tiếng Việt](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · **한국어**
+🇻🇳 [Tiếng Việt](README.md) · 🇬🇧 [English](README.en.md) · 🇯🇵 [日本語](README.ja.md) · 🇨🇳 [简体中文](README.zh.md) · 🇰🇷 **한국어**
 
 # ViScript
 
-**현대적이고 안전하며 바로 사용하기 쉬운 프로그래밍 언어 — Python처럼 간결한 문법, Rust 같은 정적 타입 검사, 베트남어로 이름 짓기와 오류 진단 지원.**
+**현대적이고 안전하며 바로 사용하기 쉬운 프로그래밍 언어 - Python처럼 간결한 문법, Rust 같은 정적 타입 검사, 베트남어로 이름 짓기와 오류 진단 지원.**
 
 버전: **`v0.5.0`** · 현재 공개 릴리스 [`v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 한 명령으로 실행.
 
@@ -17,7 +17,7 @@
 
 ## 1. 설치
 
-가장 빠른 방법은 버전 관리자 **`visup`**을 설치하는 것입니다 — 공식 릴리스를 자동으로 다운로드하고, 필수 SHA-256 검증을 수행하며, `vis` 명령을 설치합니다(Rust 설치나 직접 컴파일 불필요).
+가장 빠른 방법은 버전 관리자 **`visup`**을 설치하는 것입니다 - 공식 릴리스를 자동으로 다운로드하고, 필수 SHA-256 검증을 수행하며, `vis` 명령을 설치합니다(Rust 설치나 직접 컴파일 불필요).
 
 ### Linux 및 macOS
 
@@ -38,7 +38,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 *(PowerShell을 다시 열면 새 `PATH`가 적용되며, 또는 `$env:USERPROFILE\.visup\bin`을 `PATH`에 추가하세요. 업데이트하려면 위 두 줄을 다시 실행하세요.)*
 
-> **ViScript가 처음인가요?** [빠른 시작](docs/ko/getting-started.md)을 읽으세요 — 설치부터 첫 프로그램까지 5분, 알아야 할 종료 코드 표와 실제 제한을 함께 다룹니다.
+> **ViScript가 처음인가요?** [빠른 시작](docs/ko/getting-started.md)을 읽으세요 - 설치부터 첫 프로그램까지 5분, 알아야 할 종료 코드 표와 실제 제한을 함께 다룹니다.
 
 ### 설치 후 확인
 
@@ -61,7 +61,7 @@ code --install-extension viscript-0.5.0.vsix
 
 ## 2. 60초 안에 바로 사용하기
 
-### 방법 1 — `.vis` 파일 바로 실행
+### 방법 1 - `.vis` 파일 바로 실행
 
 `hello.vis` 파일을 만드세요:
 
@@ -80,7 +80,7 @@ vis run hello.vis
 Xin chào, ViScript!
 ```
 
-### 방법 2 — REPL에서 바로 시도
+### 방법 2 - REPL에서 바로 시도
 
 ```sh
 vis repl
@@ -90,7 +90,7 @@ vis repl
 
 **설치 없이 브라우저에서 시도**: `bin/vis-web-build --apply`로 플레이그라운드를 빌드한 뒤 브라우저에서 `web/dist/`를 여세요(플레이그라운드가 탭 안에서 WASM으로 실행되며 [`web/examples.json`](web/examples.json)의 수업이 포함됩니다).
 
-### 방법 3 — 완성된 프로젝트 만들기
+### 방법 3 - 완성된 프로젝트 만들기
 
 ```sh
 vis new ung-dung
@@ -229,7 +229,7 @@ visup toolchain list            # 설치된 버전 목록
 
 ## 4. 5분 안에 문법 빠르게 배우기
 
-아래 모든 코드는 완성된 ViScript 프로그램입니다(`test/readme-examples.py`로 자동 검사됨) — `.vis` 파일에 복사해 `vis run`으로 실행하세요.
+아래 모든 코드는 완성된 ViScript 프로그램입니다(`test/readme-examples.py`로 자동 검사됨) - `.vis` 파일에 복사해 `vis run`으로 실행하세요.
 
 ### 변수(`let`, `var`), 함수와 조건
 
@@ -246,11 +246,11 @@ fn grade(score: float) -> str:
     else:
         "더 노력"
 
-print("안녕하세요 {name} ({age}세) — {grade(8.5)}")
+print("안녕하세요 {name} ({age}세) - {grade(8.5)}")
 ```
 
 ```text
-Chào Minh (18 tuổi) — Giỏi
+Chào Minh (18 tuổi) - Giỏi
 ```
 
 > 함수 본문의 마지막 줄은 자동으로 반환값입니다(`return` 불필요). 들여쓰기는 공백 4개입니다.
@@ -439,7 +439,7 @@ ok 2 - add_negative
 | `7 / 2`가 정수 결과 | `/`는 항상 `float`(`3.5`)입니다. 나눗셈 몫은 `//`(`3`)를 쓰세요 |
 | 범위를 벗어난 `ds[9]` | 트랩 대신 `T?`를 반환하는 `ds[9]?`나 `ds.get(9)`를 쓰세요 |
 | `match` 분기 누락 | 모든 분기를 열거하거나 `_`를 추가해야 합니다 |
-| 파일 접근 시 `VS0604` 보고 | `--strict-caps`가 기본으로 켜져 있습니다 — `main`에 `cap[Dir]`를 선언하거나 빠르게 시도할 때 `--no-strict-caps`를 쓰세요 |
+| 파일 접근 시 `VS0604` 보고 | `--strict-caps`가 기본으로 켜져 있습니다 - `main`에 `cap[Dir]`를 선언하거나 빠르게 시도할 때 `--no-strict-caps`를 쓰세요 |
 
 ### 빠른 참조: ViScript ↔ Python ↔ Rust
 
@@ -460,9 +460,9 @@ ok 2 - add_negative
 
 | 플랫폼 | 지원 수준 (`v0.5.0`) |
 |---|---|
-| **Linux `x86_64`** | **Tier 1** — `.tar.gz` 패키지, `visup`, Landlock `--sandbox` |
-| **Windows `x86_64`** | **Tier 1** — `.zip` 패키지, `visup.exe`(Landlock 없이 `FsGuard` 경로 기반 권한 검사); `crypto.*` CSPRNG는 호스트가 아직 없어 `VS0604` 트랩 |
-| **macOS `arm64` 및 `x86_64`** | **Tier 1** — `.tar.gz` 패키지, `visup`(Landlock 없음; x86_64 빌드는 Rosetta로 스모크 테스트됨) |
+| **Linux `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`, Landlock `--sandbox` |
+| **Windows `x86_64`** | **Tier 1** - `.zip` 패키지, `visup.exe`(Landlock 없이 `FsGuard` 경로 기반 권한 검사); `crypto.*` CSPRNG는 호스트가 아직 없어 `VS0604` 트랩 |
+| **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; x86_64 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | 범위 한정 preopen 러너(`vis-host-wasm`) |
 
 **표준 라이브러리 (`main`에서 `ST-793/VD-827` 이후 `API-STD = 419`, 27개 모듈; 릴리스 `v0.4.0`에서는 318개로 동결):** `std.fs`(read_json/write_json/write_lines, remove_dir/remove_all, `modified`, `copy_all`, `replace` 포함), `std.path`, `std.str`(`parse_int_or`/`parse_float_or`/`parse_bool_or`, 접두/접미 제거, Unicode 스칼라 기반 `slice`, Unicode `is_alphabetic`, `escape_html` 포함), `std.list`(`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`, frequency/group_by/partition, sort_desc/sort_by_desc, reduce, `slice`, `first`/`last`/`stdev`/`count`/`take_while` 포함), `std.map`(insert/invert/filter/get/from_entries 포함), `std.json`(`decode_lines`/`encode_lines` NDJSON 포함), `std.time`(UTC ISO-8601과 커스텀 `format`, 동기 전용 `sleep_ms`, `parse_duration`/`format_duration`, `parse_with`, `weekday`/`add_days`/`parts` 포함), `std.crypto`(SHA-256/SHA-512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` 포함; 무작위 함수 세 개는 Unix 호스트만 있으며 Windows는 `VS0604` 트랩), `std.hash`(CRC-32 IEEE), `std.net`, `std.http`(HTTP/1.1 keep-alive 및 HTTP/2, TLS, `gzip`, `request`/`post`/`put`/`patch`/`delete`, `HttpResp`, `serve`/`serve_once`/`resp`/`json`, `get_json`/`get_json_timeout` 포함), `std.sqlite`(`as_int`/`as_str`/`as_float`, `row_maps` 포함), `std.math`(순수 f64/i64; gcd/lcm/is_prime; signum/is_finite; atan/cbrt/tanh; `min_int`/`max_int`/`clamp_int`/`signum_int` 포함), `std.base64`(표준 및 URL-safe), `std.env`(get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse 포함), `std.io`(eprint/eprintln/is_tty/read_stdin 포함), `std.rand`(seeded/int/float/bool/bytes/uuid/choice/shuffle 포함; 결정적 PRNG이며 CSPRNG 아님), `std.url`(encode/decode/parse/parse_query/build_query/join 포함), `std.csv`(RFC 4180 parse/encode, `column_index`/`column`/`records`/`encode_records`와 커스텀 구분자 parse_with/encode_with 포함), `std.regex`(`regex-lite` 기반 is_valid/is_match/find/find_all/group/replace_first/replace_all/split/captures/captures_all/escape 포함), `std.proc`(외부 프로그램 실행 run/run_with, argv 전용, stdout/stderr/code/ok 맵 반환; `run_with`는 cwd와 env 추가 설정, `pid`/`exit` 포함), `std.bytes`(진짜 `bytes` 타입에 대한 len/slice/concat/from_str/from_list/from_hex/to_str/hex/list/starts_with/ends_with/index_of; Python식 `slice`, 엄격 UTF-8 `to_str` 포함), `std.json` 도우미(`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch`와 타입 지정 `get_path_str/int/bool/float/list/map`, `set_path`/`remove_path`/`set_pointer`/`remove_pointer`, 타입 지정 `pointer_str/int/bool/float` 포함), `std.toml`(부분집합 decode/encode: 표, dotted key, 표 배열, string/number/array/inline table; date/time 미지원), `std.args`(parse/help: spec `long|short:kind=default`, `Json` 트리 반환; `--`, `--k=v`, `-sV`, 짧은 플래그 결합 지원), `std.log`(debug/info/warn/error/with_fields; `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` 필터, stderr 기록, 타임스탬프 없음), `std.ini`(평탄 INI `section.key` parse/encode, `;`/`#` 주석, quote와 escape 포함), `std.semver`(is_valid/compare SemVer 2.0.0; `compare`는 build metadata 무시).
@@ -471,19 +471,19 @@ ok 2 - add_negative
 
 ## 6. 더 배우기와 문서
 
-- [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) — ViScript ↔ Python ↔ Rust ↔ TS/JS 상세 참조표.
-- [`vi-du/`](vi-du/) — 실행 가능한 예제들: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`vi-du/README.md`](vi-du/README.md).
-- [`docs/VISUP.md`](docs/VISUP.md) — `visup` 설치, 버전 전환, 서명 검증, 오프라인 사용 전체 안내.
-- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12개 마이크로 벤치마크에서 ViScript(interp/VM)와 Python 3, Rust 비교 측정 결과와 재현 방법.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 공개 안정성 계약 `v0.5.0`(2026-12-13 릴리스; SemVer `0.x`).
-- [`docs/SPEC.md`](docs/SPEC.md) 및 [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — 어휘, 구문, 타입 시스템, 권한, CLI에 대한 전체 규범 사양.
-- [`editors/vscode/README.md`](editors/vscode/README.md) — VS Code 확장 설치와 설정.
+- [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) - ViScript ↔ Python ↔ Rust ↔ TS/JS 상세 참조표.
+- [`vi-du/`](vi-du/) - 실행 가능한 예제들: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`vi-du/README.md`](vi-du/README.md).
+- [`docs/VISUP.md`](docs/VISUP.md) - `visup` 설치, 버전 전환, 서명 검증, 오프라인 사용 전체 안내.
+- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM)와 Python 3, Rust 비교 측정 결과와 재현 방법.
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - 공개 안정성 계약 `v0.5.0`(2026-12-13 릴리스; SemVer `0.x`).
+- [`docs/SPEC.md`](docs/SPEC.md) 및 [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - 어휘, 구문, 타입 시스템, 권한, CLI에 대한 전체 규범 사양.
+- [`editors/vscode/README.md`](editors/vscode/README.md) - VS Code 확장 설치와 설정.
 
 ---
 
 ## 소스에서 빌드
 
-소스 코드 저장소에서 직접 빌드하려면 **Rust `1.100.1`**이 필요합니다 — 저장소가 [`rust-toolchain.toml`](rust-toolchain.toml)로 고정하며, 설치는 [rustup.rs](https://rustup.rs)입니다:
+소스 코드 저장소에서 직접 빌드하려면 **Rust `1.100.1`**이 필요합니다 - 저장소가 [`rust-toolchain.toml`](rust-toolchain.toml)로 고정하며, 설치는 [rustup.rs](https://rustup.rs)입니다:
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
@@ -501,10 +501,10 @@ Windows에서는 이 항목의 `sh` 명령을 **Git Bash** 또는 **WSL**에서 
 
 ### 저장소 구조와 기여
 
-- `crates/` — 메인 워크스페이스의 Rust 크레이트 24개(`0.5.0`, 2026-12-13 릴리스), 5계층 DAG 아키텍처, `unsafe` 0개.
-- `vis-host-wasm/` — WASI 러너(`wasm32-wasip1`)용 독립 워크스페이스.
-- `bin/` — 개발 및 릴리스 도구 모음(`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
-- `docs/`, `vi-du/`, `test/`, `editors/vscode/` — 사양, 예제, 테스트 모음, VS Code 확장.
+- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.5.0`, 2026-12-13 릴리스), 5계층 DAG 아키텍처, `unsafe` 0개.
+- `vis-host-wasm/` - WASI 러너(`wasm32-wasip1`)용 독립 워크스페이스.
+- `bin/` - 개발 및 릴리스 도구 모음(`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
+- `docs/`, `vi-du/`, `test/`, `editors/vscode/` - 사양, 예제, 테스트 모음, VS Code 확장.
 
 PR을 보내기 전에 필수 게이트 `./vis-dev gate --fast`를 실행하고 [`CONTRIBUTING.md`](CONTRIBUTING.md)와 [`AGENTS.md`](AGENTS.md)를 읽으세요. README의 ViScript 블록은 GitHub 임시 강조를 위해 ``python title="ViScript"`` fence를 사용하며([`infra/linguist/`](infra/linguist/) 참조), `python3 test/readme-examples.py`로 자동 검사됩니다.
 
@@ -512,4 +512,4 @@ PR을 보내기 전에 필수 게이트 `./vis-dev gate --fast`를 실행하고 
 
 소스는 이중 라이선스 **MIT OR Apache-2.0**으로 배포됩니다.
 
-[`resources/brand/`](resources/brand/)의 로고, 워드마크, 브랜드 리소스는 위 두 라이선스 범위에 **포함되지 않습니다** — [`TRADEMARKS.md`](TRADEMARKS.md)를 참조하세요.
+[`resources/brand/`](resources/brand/)의 로고, 워드마크, 브랜드 리소스는 위 두 라이선스 범위에 **포함되지 않습니다** - [`TRADEMARKS.md`](TRADEMARKS.md)를 참조하세요.

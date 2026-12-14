@@ -5,7 +5,7 @@
 //! `vis-interp/src/interp.rs::pos` (tính dòng/cột) để `Value` (biến thể `Task`) và các trait
 //! host có thể nằm ở `vis-core` mà không phụ thuộc ngược.
 
-use vis_diag::Code;
+use vis_diag::{Code, MsgId};
 use vis_syntax::{Diagnostic, Span};
 
 use crate::value::{Pending, Value};
@@ -16,6 +16,10 @@ pub struct Trap {
     pub code: &'static Code,
     pub msg: String,
     pub span: Span,
+    /// Mẫu câu đa ngữ (ST-825); `None` ⇒ renderer dùng `code.message(lang)`.
+    pub msg_id: Option<MsgId>,
+    /// Tham số theo đúng thứ tự của `msg_id`.
+    pub args: Vec<String>,
 }
 
 impl Trap {
@@ -24,7 +28,16 @@ impl Trap {
             code,
             msg: msg.into(),
             span,
+            msg_id: None,
+            args: Vec::new(),
         }
+    }
+
+    /// Gắn mẫu câu + tham số để web/CLI dịch được cả phần chi tiết.
+    pub fn dich(mut self, id: MsgId, args: impl IntoIterator<Item = String>) -> Self {
+        self.msg_id = Some(id);
+        self.args = args.into_iter().collect();
+        self
     }
 
     /// Chẩn đoán có **`line`/`col` thật** từ `span` + văn bản (VD-46).
@@ -37,8 +50,8 @@ impl Trap {
             line,
             col,
             suggestion: None,
-            msg_id: None,
-            args: Vec::new(),
+            msg_id: self.msg_id,
+            args: self.args.clone(),
         }
     }
 }

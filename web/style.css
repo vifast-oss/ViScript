@@ -1,7 +1,7 @@
-/* style.css — design system của playground ViScript trên web (VD-589, đồng bộ theme
+/* style.css - design system của playground ViScript trên web (VD-589, đồng bộ theme
    hệ sinh thái từ VD-590): giấy kem ấm + điểm nhấn đỏ như vifast.org/key.vifast.org;
    ô soạn là bảng mực nâu đậm cho tương phản. Font hệ thống phủ đủ tiếng Việt
-   (không đặt system-ui lên đầu vì bản CJK làm tách dấu — như các site anh em). */
+   (không đặt system-ui lên đầu vì bản CJK làm tách dấu - như các site anh em). */
 
 :root {
   --paper: #fff8ec;
@@ -28,8 +28,9 @@
   --hi-type: #7dd3c8;
   --hi-fn: #d8b4fe;
   --radius: 16px;
-  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
-    Helvetica, Arial, "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif;
+  /* Chủ dự án chốt: giao diện dùng sans-serif mặc định của trình duyệt, không
+     tải hay ưu tiên font riêng. Khối mã vẫn giữ monospace bên dưới. */
+  --font-ui: sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
     "DejaVu Sans Mono", monospace;
 }
@@ -145,7 +146,7 @@ select, input[type="search"] { font: inherit; }
 .repl-input-wrap:focus-within { border-color: #9a6a44; }
 .editor-toolbar-label { font-family: var(--font-mono); font-size: 0.8rem; color: #a68b76; }
 .editor-body { display: flex; flex: 1; min-height: 0; }
-/* Nút Chạy ngay trong khung code (trên thanh công cụ của khung — không che chữ) */
+/* Nút Chạy ngay trong khung code (trên thanh công cụ của khung - không che chữ) */
 .btn-play-overlay {
   width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; flex: none;
   background: var(--accent); color: #fff; font-size: 0.85rem; line-height: 1;
@@ -332,6 +333,9 @@ input:focus-visible, textarea:focus-visible { outline: none; }
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
   gap: 2rem; align-items: center; padding: 1.4rem 0 1.8rem;
 }
+/* Dòng cài đặt chiếm trọn một hàng phía trên; phần giới thiệu và sân chơi nằm dưới. */
+.hero-install-full { grid-column: 1 / -1; width: 100%; min-width: 0; }
+.hero-install-full .dl-card { margin-bottom: 0; }
 .hero-vi h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.9rem; }
 .hero-vi-lead { color: var(--ink-soft); font-size: 1.05rem; margin: 0 0 1.3rem; max-width: 38rem; }
 .hero-vi-actions { display: flex; flex-wrap: wrap; gap: 0.7rem 1.1rem; align-items: center; }
@@ -722,8 +726,8 @@ main:focus { outline: none; }
 /* Khi tự cuộn tới kết quả, chừa chỗ cho thanh nav dính trên desktop. */
 .out-head { scroll-margin-top: 5rem; }
 
-/* — ST-829 (VD-863): hero tải xuống/chạy thử đầu trang + đa ngữ — */
-html[lang="ja"] { --font-ui: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif; }
+/* - ST-829 (VD-863): hero tải xuống/chạy thử đầu trang + đa ngữ - */
+
 .lang-switch { display: inline-flex; gap: 0.15rem; align-items: center; margin-left: 0.4rem; }
 .lang-switch a {
   min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
@@ -798,9 +802,9 @@ html[lang="ja"] { --font-ui: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu G
   .dl-tabs [role="tab"] { flex: 1 1 auto; }
 }
 
-/* — ST-835 tinh chỉnh responsive mobile-first (skill ui-ux-pro-max + frontend-design):
+/* - ST-835 tinh chỉnh responsive mobile-first (skill ui-ux-pro-max + frontend-design):
    mặc định theo màn nhỏ, mở rộng dần ở ≥640/≥900/≥1200; khối này đứng cuối để
-   thắng cascade một cách có chủ ý mà không sửa các khối cũ ở trên. — */
+   thắng cascade một cách có chủ ý mà không sửa các khối cũ ở trên. - */
 
 /* Chống tràn ngang + iOS tự phóng chữ khi xoay máy */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -880,7 +884,7 @@ html[lang="ja"] .hero-vi h1 { line-height: 1.35; }
   .mainnav.nav-enhanced .nav-toggle { width: 40px; height: 40px; }
 }
 
-/* — Vá theo rà soát desktop (Muse, VD-511): focus, cao dòng hero, trục shell — */
+/* - Vá theo rà soát desktop (Muse, VD-511): focus, cao dòng hero, trục shell - */
 :root { color-scheme: light; }
 input:focus-visible, select:focus-visible, .stdin-data:focus-visible, .lesson-search:focus-visible {
   outline: 2px solid var(--accent-2); outline-offset: 2px; border-color: var(--accent);
@@ -909,7 +913,7 @@ h1, h2, .section-title { text-wrap: balance; }
 html[lang="ja"] body { line-break: strict; }
 html[lang="ja"] h1 { line-height: 1.35; }
 
-/* — Vá theo rà soát mobile (SubQ, VD-511): chống iOS zoom ô soạn, vùng chạm — */
+/* - Vá theo rà soát mobile (SubQ, VD-511): chống iOS zoom ô soạn, vùng chạm - */
 @media (max-width: 640px) {
   .editor-stack textarea, .pg-embed .editor-stack textarea, .mg-editor .editor-stack textarea,
   .editor-stack pre.highlight, .editor-shell .gutter, .repl-gutter, .repl-input { font-size: 1rem; }
@@ -924,7 +928,7 @@ html[lang="ja"] h1 { line-height: 1.35; }
 .mg-details summary { min-height: 44px; display: flex; align-items: center; }
 .btn-copy-code::after { content: ""; position: absolute; inset: -6px; }
 
-/* — ST-838: banner chuyển sang ngôn ngữ trình duyệt (lang-detect.js) — */
+/* - ST-838: banner chuyển sang ngôn ngữ trình duyệt (lang-detect.js) - */
 .lang-banner {
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: max(0.9rem, env(safe-area-inset-bottom)); z-index: 60;

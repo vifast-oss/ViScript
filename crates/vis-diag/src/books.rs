@@ -144,8 +144,8 @@ pub const SYNTAX_CODES: [Code; 8] = [
         message_vi: "`%` dùng như phần trăm — viết `50pct`",
         message_en: "`%` used as percent — write `50pct`",
         message_ja: "`%` がパーセントとして使われています — `50pct` と書いてください",
-        message_zh: "%` 被用作百分号 — 请写 `50pct",
-        message_ko: "%`가 퍼센트로 사용되었습니다 — `50pct`로 작성하세요",
+        message_zh: "`%` 被用作百分号 — 请写 `50pct`",
+        message_ko: "`%`가 퍼센트로 사용되었습니다 — `50pct`로 작성하세요",
         severity: Severity::Error,
     },
     // **R9 (VD-178)**: tách nghĩa khỏi `VS0201` — mỗi mã một nghĩa.
@@ -167,8 +167,8 @@ pub const SYNTAX_CODES: [Code; 8] = [
         message_vi: "`const` cần ghi kiểu tường minh — ví dụ: `const A: int = 1`",
         message_en: "`const` needs an explicit type annotation — e.g. `const A: int = 1`",
         message_ja: "`const` には型注釈が必要です — 例: `const A: int = 1`",
-        message_zh: "const` 需要显式的类型标注 — 例如 `const A: int = 1",
-        message_ko: "const`에는 명시적인 타입 주석이 필요합니다 — 예: `const A: int = 1",
+        message_zh: "`const` 需要显式的类型标注 — 例如 `const A: int = 1`",
+        message_ko: "`const`에는 명시적인 타입 주석이 필요합니다 — 예: `const A: int = 1`",
         severity: Severity::Error,
     },
     // **VD-585**: huỷ `VS0205` (0 emitter) — các index sau lệch −1 đã cập nhật tại

@@ -1,9 +1,9 @@
-// app.js — main thread của playground (VD-589: giao diện mới, logic worker giữ nguyên).
+// app.js - main thread của playground (VD-589: giao diện mới, logic worker giữ nguyên).
 // Sở hữu vòng đời Worker: tạo một Worker, timeout cứng mỗi lượt chạy thì
 // terminate + tạo Worker mới (khách đồng bộ nên chính Worker không tự cắt được).
 // Giới hạn lượt chạy đọc từ playground.json cùng thư mục (build ghi thêm wasmUrl
 // vào bản dist); không tải được cấu hình thì dùng mặc định dưới đây.
-// Web luôn chạy bằng VM (không có bộ chọn engine — người mới chỉ cần bấm Chạy).
+// Web luôn chạy bằng VM (không có bộ chọn engine - người mới chỉ cần bấm Chạy).
 const CONFIG = await (async () => {
   try {
     const r = await fetch(new URL("./playground.json", import.meta.url));
@@ -16,7 +16,7 @@ const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 const ENGINE = "vm";
-import { LANGS, pageLang, t, tf } from "./i18n.js";
+import { LANGS, pageLang, t, tf, workerErrorText } from "./i18n.js";
 let diagLang = pageLang();
 // Ngôn ngữ chẩn đoán dùng chung với REPL trên cùng trang (repl.js đọc biến này).
 if (typeof window !== "undefined") window.__pgLang = diagLang;
@@ -129,11 +129,11 @@ function onWorkerMessage(ev) {
   }
   if (msg.type === "init-error") {
     settleInit(false);
-    setStatus(tf("workerCreateError", msg.message), "error");
+    setStatus(tf("workerCreateError", workerErrorText(msg)), "error");
     setRunEnabled(true); // cho phép bấm Chạy thử lại (ensureWorker sẽ tạo worker mới)
     return;
   }
-  if (msg.id !== currentId) return; // lượt cũ đã bị thay thế sau timeout — bỏ qua
+  if (msg.id !== currentId) return; // lượt cũ đã bị thay thế sau timeout - bỏ qua
   if (msg.type === "run-done") {
     finishTo(() => {
       els.stdout.textContent = msg.stdout || t("noStdout");
@@ -154,7 +154,7 @@ function onWorkerMessage(ev) {
   if (msg.type === "run-error") {
     finishTo(() => {
       els.stdout.textContent = "";
-      els.stderr.textContent = msg.code === "workerNotReady" ? t("workerInitError") : msg.code === "inputTooLarge" ? t("inputTooLarge") : msg.message;
+      els.stderr.textContent = workerErrorText(msg);
       els.stderr.classList.add("has-error");
       els.exit.textContent = "";
       setStatus(t("runErrorWorkerAlive"), "error");
@@ -247,7 +247,7 @@ async function copyText(text, btn, label) {
     const old = btn.textContent;
     btn.textContent = label;
     setTimeout(() => { btn.textContent = old; }, 1200);
-  } catch { /* clipboard không sẵn sàng (file://) — bỏ qua */ }
+  } catch { /* clipboard không sẵn sàng (file://) - bỏ qua */ }
 }
 const copyCodeBtn = $("copyCode");
 copyCodeBtn.addEventListener("click", async () => {
@@ -346,7 +346,7 @@ async function loadLessons() {
       els.lesson.value = picked.id;
       els.lesson.dispatchEvent(new Event("change", { bubbles: true }));
     }
-  } catch { /* không có examples.json (ví dụ mở file://) — giữ mã tự soạn */ }
+  } catch { /* không có examples.json (ví dụ mở file://) - giữ mã tự soạn */ }
 }
 
 loadLessons();

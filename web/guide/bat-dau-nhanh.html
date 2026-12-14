@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bắt đầu nhanh trên web — ViScript trên web</title>
+<title>Bắt đầu nhanh trên web - ViScript trên web</title>
 <meta name="description" content="Bắt đầu với ViScript trong một phút: cài bằng visup, chạy chương trình đầu tiên và thử sửa lỗi.">
 <link rel="canonical" href="https://viscript.vifast.org/guide/bat-dau-nhanh.html">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/bat-dau-nhanh.html">
@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ViScript — ngôn ngữ lập trình tiếng Việt">
+<meta property="og:image:alt" content="ViScript - ngôn ngữ lập trình tiếng Việt">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bắt đầu nhanh với ViScript">
 <meta name="twitter:description" content="Bắt đầu với ViScript trong một phút: cài bằng visup, chạy chương trình đầu tiên và thử sửa lỗi.">
@@ -65,7 +65,7 @@ print("Xin chào, {ten}!")
 <ul><li><code>print(...)</code> in ra một dòng; muốn in nhiều giá trị thì truyền nhiều đối số cách nhau</li></ul>
 <p>bằng dấu cách, ví dụ <code>print(&quot;n=&quot;, 42)</code>.</p>
 <p>Thử ngay: đổi chữ <code>ViScript</code> trong dòng <code>let ten = ...</code> thành tên của bạn rồi chạy lại.</p>
-<blockquote><p>Trang này chỉ có các ví dụ ngắn. Muốn gõ từng dòng và giữ trạng thái giữa các lượt, mở <a href="../playground.html#repl">REPL ở cuối Sân chơi</a> — bản web của <code>vis repl</code> trên máy thật. Muốn sửa cả chương trình rồi chạy, dùng ô soạn thảo ở <a href="../playground.html">Sân chơi</a>.</p></blockquote>
+<blockquote><p>Trang này chỉ có các ví dụ ngắn. Muốn gõ từng dòng và giữ trạng thái giữa các lượt, mở <a href="../playground.html#repl">REPL ở cuối Sân chơi</a> - bản web của <code>vis repl</code> trên máy thật. Muốn sửa cả chương trình rồi chạy, dùng ô soạn thảo ở <a href="../playground.html">Sân chơi</a>.</p></blockquote>
 <h2>2. Thêm một hàm nhỏ</h2>
 <p>Biểu thức cuối cùng trong thân hàm là giá trị trả về, không cần <code>return</code>:</p>
 <div class="pg-embed" data-title="Hàm đầu tiên của bạn"><template class="pg-source">fn binh_phuong(x: int) -> int:
@@ -82,7 +82,7 @@ print(binh_phuong(7))
 <p>Mã thoát thường gặp:</p>
 <table><thead><tr><th>Mã</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>0</code></td><td>Chạy sạch</td></tr><tr><td><code>1</code></td><td><code>main</code> trả <code>Result.Err</code> (lỗi dự kiến do chương trình tự báo)</td></tr><tr><td><code>2</code></td><td>Lỗi cú pháp/kiểu trước khi chạy, hoặc dùng tới tính năng bản web không có (<code>VS0604</code>)</td></tr><tr><td><code>101</code></td><td>Trap lúc chạy: <code>assert</code> thất bại, chia cho 0, chỉ số ngoài phạm vi, tràn <code>i64</code>, vượt ngân sách</td></tr></tbody></table>
 <p>Bảng đầy đủ và cách sửa từng lỗi hay gặp nằm ở trang <strong>Lỗi thường gặp</strong>.</p>
-<h2>4. Giới hạn của bản web — biết trước để khỏi ngạc nhiên</h2>
+<h2>4. Giới hạn của bản web - biết trước để khỏi ngạc nhiên</h2>
 <p>Ở đây bạn đang học bằng một bản thu hẹp của ViScript, chạy trong tab trình duyệt:</p>
 <ul><li><strong>Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu</strong>: <code>std.fs</code>, <code>std.net</code>,</li></ul>
 <p><code>std.proc</code>, <code>std.sqlite</code> bị từ chối (thường là <code>VS0604</code>). Dữ liệu của mọi bài tour đều nằm sẵn trong bộ nhớ.</p>

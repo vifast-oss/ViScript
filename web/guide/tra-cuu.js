@@ -1,4 +1,4 @@
-// tra-cuu.js — tô cú pháp các khối mã tĩnh + lọc thư viện chuẩn.
+// tra-cuu.js - tô cú pháp các khối mã tĩnh + lọc thư viện chuẩn.
 import { highlightStaticBlocks } from "../highlight.js";
 import { t, tf } from "../i18n.js";
 

@@ -3,7 +3,7 @@
   <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
 </p>
 
-[Tiếng Việt](README.md) · [English](README.en.md) · **日本語** · [简体中文](README.zh.md) · [한국어](README.ko.md)
+🇻🇳 [Tiếng Việt](README.md) · 🇬🇧 [English](README.en.md) · 🇯🇵 **日本語** · 🇨🇳 [简体中文](README.zh.md) · 🇰🇷 [한국어](README.ko.md)
 
 # ViScript
 
@@ -61,7 +61,7 @@ code --install-extension viscript-0.5.0.vsix
 
 ## 2. 60秒で使い始める
 
-### 方法1 — `.vis`ファイルをすぐ実行する
+### 方法1 - `.vis`ファイルをすぐ実行する
 
 `chao.vis`ファイルを作成します：
 
@@ -80,7 +80,7 @@ vis run chao.vis
 Xin chào, ViScript!
 ```
 
-### 方法2 — REPLで直接試す
+### 方法2 - REPLで直接試す
 
 ```sh
 vis repl
@@ -90,7 +90,7 @@ vis repl
 
 **インストールなしでブラウザで試す**：`bin/vis-web-build --apply`でプレイグラウンドをビルドし、ブラウザで`web/dist/`を開きます（プレイグラウンドはタブ内でWASMを実行し、[`web/examples.json`](web/examples.json) に用意されたレッスンが付属しています）。
 
-### 方法3 — 完全なプロジェクトを作成する
+### 方法3 - 完全なプロジェクトを作成する
 
 ```sh
 vis new ung-dung
@@ -247,11 +247,11 @@ fn xep_loai(diem: float) -> str:
     else:
         "Cần cố gắng"
 
-print("Chào {ten} ({tuoi} tuổi) — {xep_loai(8.5)}")
+print("Chào {ten} ({tuoi} tuổi) - {xep_loai(8.5)}")
 ```
 
 ```text
-Chào Minh (18 tuổi) — Giỏi
+Chào Minh (18 tuổi) - Giỏi
 ```
 
 > 関数本体の最後の行は自動的に戻り値になります（`return`は不要です）。インデントはスペース4つを使います。

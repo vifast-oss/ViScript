@@ -9,8 +9,8 @@
 //! `VS0604` của host ⇒ **2** (cùng quy ước quyền của CLI); còn lại theo `RunOutput.exit`.
 
 use vis_diag::Severity;
-use vis_syntax::{Diagnostic, NodeKind};
 use vis_hir::hir::HItem;
+use vis_syntax::{Diagnostic, NodeKind};
 
 use crate::{Preopen, WasiHost};
 
@@ -66,10 +66,7 @@ impl KetQua {
 
 /// **ST-829**: nội dung chẩn đoán theo ngôn ngữ qua `MsgId` (thiếu mẫu/args ⇒ fallback nguyên văn).
 fn noi_dung(d: &Diagnostic, lang: vis_diag::Lang) -> String {
-    match d.msg_id {
-        Some(id) => vis_diag::render_msg(id, &d.args, lang, &d.message),
-        None => d.message.clone(),
-    }
+    vis_diag::render_chi_tiet(d.code, d.msg_id, &d.args, lang, &d.message)
 }
 
 fn in_chan_doan(ra: &mut String, ten: &str, ds: &[Diagnostic], lang: vis_diag::Lang) -> bool {
@@ -278,7 +275,10 @@ fn chay_hir(
     for d in &out.diagnostics {
         stderr.push_str(&format!(
             "{ten}:{}:{}: error {}: {}\n",
-            d.line, d.col, d.code.short, noi_dung(d, lang)
+            d.line,
+            d.col,
+            d.code.short,
+            noi_dung(d, lang)
         ));
     }
     let exit = ma_thoat(&out);
@@ -393,7 +393,10 @@ pub fn chay_tep(
         };
         stderr.push_str(&format!(
             "{rel}:{}:{}: {nhan} {}: {}\n",
-            d.line, d.col, d.code.short, noi_dung(d, lang)
+            d.line,
+            d.col,
+            d.code.short,
+            noi_dung(d, lang)
         ));
     }
     if co_loi {
@@ -462,6 +465,35 @@ mod tests {
         let kq = chay_nguon("fn main(:\n", Engine::Interp);
         assert_eq!(kq.exit, 2, "{}", kq.stderr);
         assert!(kq.stderr.contains("error"), "{}", kq.stderr);
+    }
+
+    fn chay_nguon_lang(src: &str, lang: vis_diag::Lang) -> KetQua {
+        chay(&YeuCau {
+            nguon: src.to_string(),
+            ten: "test.vis".to_string(),
+            mode: vis_syntax::Mode::Script,
+            args: Vec::new(),
+            engine: Engine::Vm,
+            preopens: Vec::new(),
+            lang,
+        })
+    }
+
+    /// **ST-842**: trap runtime không có `MsgId` vẫn phải ra đúng ngôn ngữ, không rơi về Việt.
+    #[test]
+    fn chan_doan_runtime_dung_ngon_ngu() {
+        let en = chay_nguon_lang("print(1 / 0)\n", vis_diag::Lang::En);
+        assert_eq!(en.exit, 101, "{}", en.stderr);
+        assert!(
+            en.stderr.contains("division or remainder by zero"),
+            "{}",
+            en.stderr
+        );
+        assert!(!en.stderr.contains("chia"), "{}", en.stderr);
+        let ko = chay_nguon_lang("let xs = [1, 2]\nprint(xs[5])\n", vis_diag::Lang::Ko);
+        assert_eq!(ko.exit, 101, "{}", ko.stderr);
+        assert!(ko.stderr.contains("인덱스 5"), "{}", ko.stderr);
+        assert!(!ko.stderr.contains("chỉ số"), "{}", ko.stderr);
     }
 
     /// **ST-829**: chẩn đoán qua MsgId theo `lang` (en/ja dịch, vi giữ nguyên fallback).

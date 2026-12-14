@@ -1,4 +1,4 @@
-// highlight.js — scanner tô cú pháp dùng chung cho trang chính, widget nhúng
+// highlight.js - scanner tô cú pháp dùng chung cho trang chính, widget nhúng
 // và các khối mã tĩnh trong guide.
 // Scanner ký tự theo đúng lexer thật (`crates/vis-syntax/src/lex/script.rs` +
 // `quoted.rs` + bảng KEYWORDS trong `lex/token.rs`), không dùng một regex lớn:
@@ -29,13 +29,13 @@ const KEYWORDS = new Set([
 
 // Tên kiểu dựng sẵn chữ thường: chỉ tô kiểu khi đứng ở vị trí kiểu (sau
 // `:` `->` `[` `,` `<` `(` `=` của khai báo kiểu, hoặc sau `is`) và không phải
-// đang gọi hàm/chọn trường — tránh tô nhầm module `str.`/`list.` dùng làm hàm.
+// đang gọi hàm/chọn trường - tránh tô nhầm module `str.`/`list.` dùng làm hàm.
 const PRIMITIVE_TYPES = new Set([
   "int", "float", "bool", "str", "bytes", "path", "char", "list", "map", "set",
 ]);
 const TYPE_CONTEXT_PREV = new Set([":", "->", "[", ",", "<", "(", "=", "is"]);
 
-// Đơn vị measurement/duration — khớp lit.rs (SIZE dài trước theo kiểu find của Rust).
+// Đơn vị measurement/duration - khớp lit.rs (SIZE dài trước theo kiểu find của Rust).
 const SIZE_UNITS = ["kib", "mib", "gib", "tib", "kb", "mb", "gb", "tb", "b"];
 const DURATION_UNITS = [
   ["ns", 0], ["us", 1], ["ms", 2], ["s", 3], ["m", 4], ["h", 5], ["d", 6], ["w", 7],
@@ -75,7 +75,7 @@ function scanCharEnd(src, i) {
 /** Tìm `}` đóng nội suy bắt đầu tại src[i]=='{' (đếm độ sâu, bỏ qua chuỗi/con trong). */
 function findInterpEnd(src, i, multiline, nest = 0) {
   if (nest > 80) {
-    // Nội suy lồng quá sâu (chỉ khi dán mã lạ): đếm ngoặc thô, không đệ quy —
+    // Nội suy lồng quá sâu (chỉ khi dán mã lạ): đếm ngoặc thô, không đệ quy -
     // thà lệch biên một chút còn hơn tràn ngăn xếp làm hỏng cả ô soạn.
     let d = 0;
     while (i < src.length) {
@@ -145,7 +145,7 @@ function highlightString(src, start, nest = 0) {
   const info = parseStringOpen(src, start);
   const end = scanQuotedEnd(src, start);
   let html = span("tok-str", src.slice(start, start + info.len));
-  let buf = ""; // đoạn chữ liên tục cùng màu chuỗi — gộp lại thay vì một span mỗi ký tự
+  let buf = ""; // đoạn chữ liên tục cùng màu chuỗi - gộp lại thay vì một span mỗi ký tự
   const flush = () => { if (buf) { html += span("tok-str", buf); buf = ""; } };
   let i = start + info.len;
   while (i < end) {
@@ -225,7 +225,7 @@ function scanNumberEnd(src, start) {
   let isFloat = false;
   if (radix === 10) {
     // `.` là thập phân chỉ khi ngay sau là chữ số (`1..2` không phải float,
-    // `5.bit_or` là INT + method — theo R19c của lexer thật).
+    // `5.bit_or` là INT + method - theo R19c của lexer thật).
     if (src[j] === "." && isDigit(src[j + 1])) {
       isFloat = true;
       j++;
@@ -404,7 +404,7 @@ function ganNutCopy(pre) {
     host.appendChild(pre);
   }
   // Icon nằm trong góc phải trên của khung, KHÔNG nằm trong vùng cuộn ngang
-  // của <pre> — nếu để trong pre, icon sẽ trôi theo nội dung khi vuốt ngang.
+  // của <pre> - nếu để trong pre, icon sẽ trôi theo nội dung khi vuốt ngang.
   pre.classList.add("has-copy");
   const btn = document.createElement("button");
   btn.type = "button";

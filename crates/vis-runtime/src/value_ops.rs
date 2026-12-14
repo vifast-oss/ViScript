@@ -18,6 +18,7 @@ use std::rc::Rc;
 
 use vis_core::trap::{Abort, Trap, R};
 use vis_core::value::Value;
+use vis_diag::MsgId;
 use vis_syntax::Span;
 
 use crate::codes::{IDX, RT};
@@ -183,30 +184,35 @@ pub fn chi_so(base: &Value, idx: &Value, span: Span) -> R<Value> {
                 )));
             }
             xs.get(*i as usize).cloned().ok_or_else(|| {
-                Abort::Trap(Trap::new(
-                    IDX,
-                    format!("chỉ số {i} ngoài phạm vi (độ dài {len})"),
-                    span,
-                ))
+                Abort::Trap(
+                    Trap::new(
+                        IDX,
+                        format!("chỉ số {i} ngoài phạm vi (độ dài {len})"),
+                        span,
+                    )
+                    .dich(MsgId::IndexOutOfRange, [i.to_string(), len.to_string()]),
+                )
             })
         }
         (Value::Bytes(bs), Value::Int(i)) => {
             let len = bs.len() as i64;
             if *i < 0 || *i >= len {
-                return Err(Abort::Trap(Trap::new(
-                    IDX,
-                    format!("chỉ số {i} ngoài phạm vi (độ dài {len})"),
-                    span,
-                )));
+                return Err(Abort::Trap(
+                    Trap::new(
+                        IDX,
+                        format!("chỉ số {i} ngoài phạm vi (độ dài {len})"),
+                        span,
+                    )
+                    .dich(MsgId::IndexOutOfRange, [i.to_string(), len.to_string()]),
+                ));
             }
             Ok(Value::Int(bs[*i as usize] as i64))
         }
         (Value::Map(kv), k) => kv.get(k).cloned().ok_or_else(|| {
-            Abort::Trap(Trap::new(
-                IDX,
-                format!("khoá `{}` không có trong map", k.show()),
-                span,
-            ))
+            Abort::Trap(
+                Trap::new(IDX, format!("khoá `{}` không có trong map", k.show()), span)
+                    .dich(MsgId::KeyNotInMap, [k.show()]),
+            )
         }),
         (other, idx) => Err(Abort::Trap(Trap::new(
             RT,
@@ -238,11 +244,17 @@ pub fn dat(base: &mut Value, idx: &Value, v: Value, span: Span) -> R<()> {
             } else {
                 // **ST-783 / R9**: ghi ngoài phạm vi phải cùng mã `VS0503` với **đọc** (trước đây
                 // dùng `VS0501`, vi phạm R9 "cùng lỗi cùng mã") và kèm độ dài như đường đọc.
-                Err(Abort::Trap(Trap::new(
-                    IDX,
-                    format!("chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
-                    span,
-                )))
+                Err(Abort::Trap(
+                    Trap::new(
+                        IDX,
+                        format!("chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
+                        span,
+                    )
+                    .dich(
+                        MsgId::IndexOutOfRange,
+                        [i.to_string(), xs.len().to_string()],
+                    ),
+                ))
             }
         }
         (Value::Map(kv), k) => {

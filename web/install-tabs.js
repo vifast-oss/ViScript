@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// install-tabs.js — Hộp Tải xuống/Cài đặt nhanh ở hero (ST-829, VD-863).
+// install-tabs.js - Hộp Tải xuống/Cài đặt nhanh ở hero (ST-829, VD-863).
 // Tự chọn tab theo hệ điều hành; nút sao chép 1 chạm với phản hồi aria-live.
 // Không có JS: tab đầu (Linux/macOS) hiện mặc định và mọi liên kết vẫn dùng được.
 
