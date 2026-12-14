@@ -43,3 +43,10 @@
 ## 5. Log
 
 `/home/ps/vislogs/st842-845/` (`gate-fast-final.log`, `vis-diff-100k.log`, baseline).
+
+## 6. Kết luận & chờ duyệt
+
+Phase A của Async v2 đã xanh cổng máy: HTTP server sản xuất, HTTP async đủ method + timer,
+task API cơ bản và `async trait` đều có test interp ≡ VM. `ST-844` giữ **REVIEW** vì phase B
+`scope:` và phase C `spawn` closure chưa làm; các nợ còn lại đã thành hàng QUEUE riêng.
+**Không tag `v0.6.0`** và không mở Pha 4 cho tới khi chủ dự án duyệt.
