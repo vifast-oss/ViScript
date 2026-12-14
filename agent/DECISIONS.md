@@ -11488,3 +11488,29 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   URL, i18n UI và CSP. Phần chưa làm: renderer/migration thực tế (đang ở pha 0).
 - **Bằng chứng dự kiến**: golden markdown -> HTML, test XSS/link độc hại, `curl` 5 ngữ,
   `vi-du-smoke` vẫn đủ ca trước khi xóa thư mục cũ.
+
+### VD-871 — Renderer markdown runtime + pilot nội dung VI/EN trong web server (Agent 2, 2026-12-14)
+
+- **Bối cảnh**: tiếp VD-870, cần chứng minh hướng markdown runtime trước khi chuyển toàn bộ
+  25 trang guide và bỏ `vi-du/`.
+- **Quyết định**:
+  1. Thêm `web/server/lib/markdown.vis`: parser subset (heading, paragraph, list phẳng,
+     fenced code, blockquote, table, hr, directive `:::example`, front matter, comment
+     SPDX); inline code/bold/italic/link. Mọi text escape, không cho HTML thô, link chỉ
+     nhận scheme an toàn và chặn `//` protocol-relative.
+  2. Thêm `web/server/lib/content.vis`: map URL `/guide/<slug>.html` -> 
+     `STATIC_DIR/content/<lang>/guide/<slug>.md`, render markdown rồi thay ruột `<main>`
+     của HTML shell; không có markdown thì giữ HTML tĩnh cũ (fallback từng trang).
+  3. `ssr.vis` nhận thêm `static_dir`, ưu tiên markdown trước khi chèn code tour/JSON-LD/i18n;
+     `vis-web-build` copy `web/content` vào `dist/content`.
+  4. Fenced code thường render `<pre class="code"><code>` để dùng lại style + nút sao chép;
+     `vis embed title="..."` render lại `<div class="pg-embed"><template class="pg-source">`
+     để `playground.js` mount editor như HTML cũ.
+  5. Pilot: `web/content/vi/guide/bat-dau-nhanh.md` và 
+     `web/content/en/guide/getting-started.md`; hai trang này đã đọc từ markdown, các trang
+     còn lại vẫn dùng HTML tĩnh.
+- **Bằng chứng**: `vis check web/server/main.vis` PASS; smoke parser 16 ca PASS; 
+  `vis-web-build --apply` PASS; browser VI/EN thấy editor mount, 2 bảng, list gộp đúng,
+  không lộ comment SPDX; code tĩnh có nền tối + nút sao chép; URL vẫn 200.
+- **Tiếp theo**: chuyển tour/guide còn lại, đưa ví dụ vào kho content/examples và cập nhật
+  smoke trước khi xóa `vi-du/`; chưa xóa ở bước này.

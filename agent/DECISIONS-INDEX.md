@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-868`, 2026-12-14). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-871`, 2026-12-14). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **857** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **860** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -873,3 +873,4 @@
 | VD-868 | Tên biến ví dụ web dùng tiếng Anh (trừ bài tên tiếng Việt có dấu), mini-game phản hồi tức thì, nút tải mở trang release (Agent 2, 2026-12-14) | đã chốt | 11402 |
 | VD-869 | Sửa hộp cài đặt trang chủ VI, căn chỉnh cuộn editor, bỏ footer tra cứu, i18n JSON và gom web server/deploy (Agent 2, 2026-12-14) | đã chốt | 11434 |
 | VD-870 | Hướng tài liệu markdown theo ngữ + renderer runtime trong web server (Agent 2, 2026-12-14) | đã chốt (pha 0) | 11464 |
+| VD-871 | Renderer markdown runtime + pilot nội dung VI/EN trong web server (Agent 2, 2026-12-14) | đã chốt | 11492 |
