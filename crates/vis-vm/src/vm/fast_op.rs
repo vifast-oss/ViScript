@@ -251,6 +251,29 @@ pub(crate) enum FastOp {
         val: u16,
         w: u32,
     },
+    /// **ST-866** — vòng `while idx < limit: set = set.add(idx); idx = idx + 1` (13 lệnh);
+    /// `limit_const = Some(c)` khi limit là hằng `Int`, `None` khi là ô local (`limit` dùng).
+    SetAddIncLoop {
+        set: u16,
+        idx: u16,
+        limit: u16,
+        limit_const: Option<i64>,
+        w: u32,
+        w_exit: u32,
+    },
+    /// **ST-866** — vòng 18 lệnh `while idx < limit: if set.has(idx): count += 1; idx += 1`
+    /// (shape `set_ops`); `w_miss` là trọng số nhánh không tăng `count` (13 lệnh, bỏ `Jump(1)`).
+    /// `limit == u16::MAX` đánh dấu limit hằng (`limit_const`); ngược lại `limit` là ô local.
+    SetHasIncCountLoop {
+        set: u16,
+        idx: u16,
+        limit: u16,
+        count: u16,
+        limit_const: i64,
+        w_hit: u32,
+        w_miss: u32,
+        w_exit: u32,
+    },
     /// **ST-421d (VD-504)** — `LoadLocal(set); LoadLocal(key); CallMethod("has",1);
     /// JumpIfFalse(d)` (4 lệnh): tra chỉ mục băm trực tiếp, không dựng `Vec` đối số.
     SetHasLocalJumpFalse {

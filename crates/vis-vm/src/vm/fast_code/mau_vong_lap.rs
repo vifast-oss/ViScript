@@ -86,6 +86,179 @@ macro_rules! thu_mau_vong_lap {
                     }
                 }
             }
+            // **ST-866** — 13-lệnh `while idx < limit: set = set.add(idx); idx = idx + 1`
+            // (shape `set_ops`): gộp trọn vòng vào `SetAddIncLoop`; đứng trước mẫu 4/5 lệnh
+            // để pc đầu vòng không bị bắt lẻ thành `CmpLocal...`/`SetAddLocal`.
+            if pc + 13 <= n && no_inner_target(pc, 13) {
+                if let (
+                    Instr::LoadLocal(idx),
+                    lim_ins,
+                    Instr::Bin(BinOp::Lt),
+                    Instr::JumpIfFalse(d_exit),
+                    Instr::LoadLocal(set),
+                    Instr::LoadLocal(val),
+                    Instr::CallMethod(mi, 1),
+                    Instr::Assign(set2),
+                    Instr::LoadLocal(idx2),
+                    Instr::Const(c1),
+                    Instr::Bin(BinOp::Add),
+                    store_idx,
+                    Instr::Jump(d_back),
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                    code[pc + 6],
+                    code[pc + 7],
+                    code[pc + 8],
+                    code[pc + 9],
+                    code[pc + 10],
+                    code[pc + 11],
+                    code[pc + 12],
+                ) {
+                    let limit_ok = match lim_ins {
+                        Instr::LoadLocal(l) if is_local(l) => Some((l, None)),
+                        Instr::Const(ci) => const_int(decoded, ci).map(|c| (0, Some(c))),
+                        _ => None,
+                    };
+                    if let Some((limit, limit_const)) = limit_ok {
+                        let oss_khac = match limit_const {
+                            Some(_) => set != idx,
+                            None => set != idx && set != limit && idx != limit,
+                        };
+                        if is_local(idx)
+                            && is_local(set)
+                            && is_local(val)
+                            && is_local(idx2)
+                            && val == idx
+                            && idx2 == idx
+                            && set2 == set
+                            && oss_khac
+                            && is_store_local(store_idx) == Some(idx)
+                            && const_int(decoded, c1) == Some(1)
+                            && const_str(m, mi) == Some("add")
+                            && jump_target(pc + 3, d_exit, n) == Some(pc + 13)
+                            && jump_target(pc + 12, d_back, n) == Some(pc)
+                        {
+                            ops[pc] = FastOp::SetAddIncLoop {
+                                set,
+                                idx,
+                                limit,
+                                limit_const,
+                                w: sum_w(bw, pc, 13),
+                                w_exit: sum_w(bw, pc, 4),
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
+            // **ST-866** — 18-lệnh `while idx < limit: if set.has(idx) { count += 1 };
+            // idx += 1` (shape `set_ops`). Có hai cạnh nội bộ vào pc+13 (JumpIfFalse(pc+7)
+            // và Jump(pc+12)) nên kiểm `in_edges` thủ công thay `no_inner_target`.
+            if pc + 18 <= n {
+                let ok_edges = (1..18).all(|k| {
+                    if k == 13 {
+                        in_edges[pc + k] == 2
+                    } else {
+                        in_edges[pc + k] == 0
+                    }
+                });
+                if ok_edges {
+                    if let (
+                        Instr::LoadLocal(idx),
+                        lim_ins,
+                        Instr::Bin(BinOp::Lt),
+                        Instr::JumpIfFalse(d_exit),
+                        Instr::LoadLocal(set),
+                        Instr::LoadLocal(key),
+                        Instr::CallMethod(mi, 1),
+                        Instr::JumpIfFalse(d_hit),
+                        Instr::LoadLocal(count),
+                        Instr::Const(c1),
+                        Instr::Bin(BinOp::Add),
+                        Instr::Assign(count2),
+                        Instr::Jump(d_join),
+                        Instr::LoadLocal(idx2),
+                        Instr::Const(c2),
+                        Instr::Bin(BinOp::Add),
+                        store_idx,
+                        Instr::Jump(d_back),
+                    ) = (
+                        code[pc],
+                        code[pc + 1],
+                        code[pc + 2],
+                        code[pc + 3],
+                        code[pc + 4],
+                        code[pc + 5],
+                        code[pc + 6],
+                        code[pc + 7],
+                        code[pc + 8],
+                        code[pc + 9],
+                        code[pc + 10],
+                        code[pc + 11],
+                        code[pc + 12],
+                        code[pc + 13],
+                        code[pc + 14],
+                        code[pc + 15],
+                        code[pc + 16],
+                        code[pc + 17],
+                    ) {
+                        let limit_ok = match lim_ins {
+                            Instr::LoadLocal(l) if is_local(l) => Some((l, 0i64)),
+                            Instr::Const(ci) => const_int(decoded, ci)
+                                .map(|c| (u16::MAX, c)),
+                            _ => None,
+                        };
+                        if let Some((limit, limit_const)) = limit_ok {
+                            let limit_hang = limit == u16::MAX;
+                            let oss_khac = if limit_hang {
+                                set != idx && set != count && idx != count
+                            } else {
+                                set != idx
+                                    && set != count
+                                    && set != limit
+                                    && idx != count
+                                    && idx != limit
+                                    && count != limit
+                            };
+                            if is_local(idx)
+                                && is_local(set)
+                                && is_local(key)
+                                && is_local(count)
+                                && is_local(idx2)
+                                && key == idx
+                                && idx2 == idx
+                                && count2 == count
+                                && oss_khac
+                                && is_store_local(store_idx) == Some(idx)
+                                && const_int(decoded, c1) == Some(1)
+                                && const_int(decoded, c2) == Some(1)
+                                && const_str(m, mi) == Some("has")
+                                && jump_target(pc + 3, d_exit, n) == Some(pc + 18)
+                                && jump_target(pc + 7, d_hit, n) == Some(pc + 13)
+                                && jump_target(pc + 12, d_join, n) == Some(pc + 13)
+                                && jump_target(pc + 17, d_back, n) == Some(pc)
+                            {
+                                ops[pc] = FastOp::SetHasIncCountLoop {
+                                    set,
+                                    idx,
+                                    limit,
+                                    count,
+                                    limit_const,
+                                    w_hit: sum_w(bw, pc, 18),
+                                    w_miss: sum_w(bw, pc, 8) + sum_w(bw, pc + 13, 5),
+                                    w_exit: sum_w(bw, pc, 4),
+                                };
+                                continue;
+                            }
+                        }
+                    }
+                }
+            }
             // **ST-538 F1 (VD-631)** — 9-lệnh ghi `xs[i] = xs[i] + c` với `xs` ô **global**
             // (`GLOBAL_SLOT_BASE + k`): gộp 9 dispatch thành 1, cập nhật tại chỗ qua
             // `Rc::make_mut` trên slot global. Mọi lỗi ⇒ bail, chạy lại 9 lệnh gốc.

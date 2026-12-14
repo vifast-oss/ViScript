@@ -378,7 +378,7 @@ fn stdlib_thuan_dang_phuong_thuc_khop_interp_vm() {
 /// So byte-by-byte interp ↔ VM như các differential khác trong aggregator này.
 #[test]
 fn goi_builtin_da_resolve_khop_interp_vm() {
-    const NGUON: [&str; 8] = [
+    const NGUON: [&str; 9] = [
         // `std.*` đi `call_std_checked`; `str`/`len` đi nguyên đường `builtin::call`.
         "use std.str\nuse std.list\n\nfn main():\n    print(str.upper(\"abç\"))\n    print(str.join([\"a\", \"b\"], \"-\"))\n    print(list.sum([1, 2, 3]))\n    print(str(42))\n    print(len([1, 2]))\n",
         // Tag `MatchNoArm` — trap `VS0501` y hệt interp.
@@ -400,6 +400,9 @@ fn goi_builtin_da_resolve_khop_interp_vm() {
         // **ST-865a**: fast-arm VM `union/intersect/diff` trên set lớn (có chỉ mục băm ≥8,
         // phần tử trùng miền Int/Float) — parity interp ≡ VM, alias `a` không đổi.
         "fn main():\n    var a: set[int] = set{}\n    var i = 0\n    while i < 40:\n        a = a.add(i)\n        i += 1\n    var b: set[int] = set{}\n    i = 20\n    while i < 60:\n        b = b.add(i)\n        i += 1\n    let u = a.union(b)\n    let inter = a.intersect(b)\n    let d = a.diff(b)\n    print(u.len())\n    print(inter.len())\n    print(d.len())\n    print(u.has(59))\n    print(inter.has(20))\n    print(d.has(19))\n    print(a.len())\n    let f = a.union(set{1, 41})\n    print(f.len())\n    print(f.has(41))\n",
+        // **ST-866**: FastOp gộp vòng `SetAddIncLoop` (limit local + const) và
+        // `SetHasIncCountLoop` (limit local + const, hit/miss) — parity interp ≡ VM, alias CoW.
+        "fn main():\n    var a: set[int] = set{}\n    var i = 0\n    while i < 40:\n        a = a.add(i)\n        i = i + 1\n    var b: set[int] = set{}\n    var j = 10\n    let lim = 50\n    while j < lim:\n        b = b.add(j)\n        j = j + 1\n    var c = 0\n    var k = 0\n    while k < 60:\n        if b.has(k):\n            c = c + 1\n        k = k + 1\n    var d = 0\n    var t = 20\n    let lim2 = 45\n    while t < lim2:\n        if a.has(t):\n            d = d + 1\n        t = t + 1\n    print(a.len())\n    print(b.len())\n    print(c)\n    print(d)\n    print(a.union(b).len())\n    let old = a\n    a = a.add(99)\n    print(old.has(99))\n    print(a.has(99))\n",
     ];
     for (k, src) in NGUON.iter().enumerate() {
         let Some((a, b)) = chay_hai(src) else {

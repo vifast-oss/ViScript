@@ -413,6 +413,161 @@ pub(super) fn stride_const_bool(
     true
 }
 
+/// **ST-866** — arm lạnh `SetAddIncLoop` (`while idx < limit: set = set.add(idx); idx += 1`):
+/// chạy trọn vòng trong helper `#[inline(never)]`, ghi `set`/`idx` và `commit` từng vòng; mọi
+/// sai loại/thiếu ngân sách/tràn/has_writeback ⇒ `false` trước mọi ghi để đường chuẩn giữ trap/span.
+#[inline(never)]
+pub(super) fn set_add_inc_loop(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_loop_ends: bool,
+    has_writeback: bool,
+    op: FastOp,
+) -> bool {
+    let FastOp::SetAddIncLoop {
+        set,
+        idx,
+        limit,
+        limit_const,
+        w,
+        w_exit,
+    } = op
+    else {
+        return false;
+    };
+    if (set as usize) >= ll
+        || (idx as usize) >= ll
+        || (limit_const.is_none() && (limit as usize) >= ll)
+        || has_loop_ends
+        || has_writeback
+    {
+        return false;
+    }
+    let lim = match limit_const {
+        Some(c) => c,
+        None => match &th.locals[lb + limit as usize] {
+            Value::Int(n) => *n,
+            _ => return false,
+        },
+    };
+    let mut i = match &th.locals[lb + idx as usize] {
+        Value::Int(x) => *x,
+        _ => return false,
+    };
+    loop {
+        if i >= lim {
+            if !preflight(vm, 4, w_exit) {
+                return false;
+            }
+            commit(vm, 4, w_exit);
+            return true;
+        }
+        let Some(next) = i.checked_add(1) else {
+            return false;
+        };
+        if !preflight(vm, 13, w) {
+            return false;
+        }
+        let ok = match &mut th.locals[lb + set as usize] {
+            Value::Set(rc) => {
+                Rc::make_mut(rc).insert(Value::Int(i));
+                true
+            }
+            _ => false,
+        };
+        if !ok {
+            return false;
+        }
+        th.locals[lb + idx as usize] = Value::Int(next);
+        commit(vm, 13, w);
+        i = next;
+    }
+}
+
+/// **ST-866** — arm lạnh `SetHasIncCountLoop` (`while idx < limit: if set.has(idx) { count += 1 };
+/// idx += 1`): chạy trọn vòng trong helper `#[inline(never)]`; nhánh miss không đọc `count`,
+/// `preflight` kiểm `steps`/`w` theo hit/miss, mọi sai kiểu/tràn/ngân sách/has_writeback ⇒ `false`.
+#[inline(never)]
+pub(super) fn set_has_inc_count_loop(
+    th: &mut Th<'_>,
+    vm: &mut Vm<'_>,
+    lb: usize,
+    ll: usize,
+    has_loop_ends: bool,
+    has_writeback: bool,
+    op: FastOp,
+) -> bool {
+    let FastOp::SetHasIncCountLoop {
+        set,
+        idx,
+        limit,
+        limit_const,
+        count,
+        w_hit,
+        w_miss,
+        w_exit,
+    } = op
+    else {
+        return false;
+    };
+    if (set as usize) >= ll
+        || (idx as usize) >= ll
+        || (count as usize) >= ll
+        || (limit != u16::MAX && (limit as usize) >= ll)
+        || has_loop_ends
+        || has_writeback
+    {
+        return false;
+    }
+    let lim = if limit == u16::MAX {
+        limit_const
+    } else {
+        match &th.locals[lb + limit as usize] {
+            Value::Int(n) => *n,
+            _ => return false,
+        }
+    };
+    let mut i = match &th.locals[lb + idx as usize] {
+        Value::Int(x) => *x,
+        _ => return false,
+    };
+    loop {
+        if i >= lim {
+            if !preflight(vm, 4, w_exit) {
+                return false;
+            }
+            commit(vm, 4, w_exit);
+            return true;
+        }
+        let Some(next) = i.checked_add(1) else {
+            return false;
+        };
+        let co = match &th.locals[lb + set as usize] {
+            Value::Set(s) => s.contains(&Value::Int(i)),
+            _ => return false,
+        };
+        let (steps, w) = if co { (18, w_hit) } else { (13, w_miss) };
+        if !preflight(vm, steps, w) {
+            return false;
+        }
+        if co {
+            let cnt = match &th.locals[lb + count as usize] {
+                Value::Int(c) => *c,
+                _ => return false,
+            };
+            let Some(cnext) = cnt.checked_add(1) else {
+                return false;
+            };
+            th.locals[lb + count as usize] = Value::Int(cnext);
+        }
+        th.locals[lb + idx as usize] = Value::Int(next);
+        commit(vm, steps, w);
+        i = next;
+    }
+}
+
 /// **ST-863a** — arm lạnh `StrUnaryLocalAssign` (`LoadLocal; CallBuiltin(trim|char_count,1); StoreLocal|Assign`).
 /// Ngữ nghĩa sao từ `vis-runtime`: `str.trim` = `s.trim().to_string()` (`dispatch/str.rs:97`),
 /// `str.char_count` = `if is_ascii { len } else { chars().count() }` (`str/parse.rs:31-36`).

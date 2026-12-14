@@ -719,6 +719,34 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 }
                 pc += 14;
             }
+            o @ FastOp::SetAddIncLoop { .. } => {
+                if !super::fast_ops::set_add_inc_loop(
+                    th,
+                    vm,
+                    lb,
+                    ll,
+                    has_loop_ends,
+                    has_writeback,
+                    o,
+                ) {
+                    break;
+                }
+                pc += 13;
+            }
+            o @ FastOp::SetHasIncCountLoop { .. } => {
+                if !super::fast_ops::set_has_inc_count_loop(
+                    th,
+                    vm,
+                    lb,
+                    ll,
+                    has_loop_ends,
+                    has_writeback,
+                    o,
+                ) {
+                    break;
+                }
+                pc += 18;
+            }
             FastOp::SetAddLocal { set, val, w } => {
                 if (set as usize) >= ll || (val as usize) >= ll || !preflight(vm, 4, w) {
                     break;
