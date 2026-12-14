@@ -3,7 +3,7 @@
   <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
 </p>
 
-[Tiếng Việt](README.md) · [English](README.en.md) · **日本語**
+[Tiếng Việt](README.md) · [English](README.en.md) · **日本語** · [简体中文](README.zh.md) · [한국어](README.ko.md)
 
 # ViScript
 
@@ -38,7 +38,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 *（`install.ps1`を実行した後、新しい`PATH`を有効にするためPowerShellを再起動するか、`$env:USERPROFILE\.visup\bin`を`PATH`に追加してください。更新するには上の2行を再実行してください。）*
 
-> **ViScriptを初めて使う方へ？** [クイックスタート](docs/getting-started.md)をお読みください――インストールから初めてのプログラムまで5分で、終了コードの表と、知っておくべき実際の制限付きです。
+> **ViScriptを初めて使う方へ？** [クイックスタート](docs/ja/getting-started.md)をお読みください――インストールから初めてのプログラムまで5分で、終了コードの表と、知っておくべき実際の制限付きです。
 
 ### インストール後の確認
 

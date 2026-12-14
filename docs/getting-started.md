@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Bắt đầu nhanh với ViScript
 
+**Tiếng Việt** · [English](en/getting-started.md) · [日本語](ja/getting-started.md) · [简体中文](zh/getting-started.md) · [한국어](ko/getting-started.md)
+
 Từ cài đặt tới chương trình đầu tiên trong khoảng 5 phút. Mọi lệnh dưới đây đã được kiểm
 chứng chạy thật (bộ kiểm `test/vi-du-smoke.sh` trong cổng `gate --fast`).
 

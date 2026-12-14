@@ -2,8 +2,7 @@
 <p align="center">
   <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
 </p>
-
-<p align="center"><strong>Tiếng Việt</strong> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a></p>
+**Tiếng Việt** · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · [한국어](README.ko.md)
 
 # ViScript
 

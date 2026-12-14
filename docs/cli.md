@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Sổ tay dùng CLI `vis`
 
+**Tiếng Việt** · [English](en/cli.md) · [日本語](ja/cli.md) · [简体中文](zh/cli.md) · [한국어](ko/cli.md)
+
 Trang này là **hướng dẫn thực hành** cho các lệnh thường dùng. Cấu trúc dự án (module, test/sem, pkg, CI): [`xu-ly-du-an.md`](xu-ly-du-an.md). Đặc tả chuẩn tắc đầy đủ
 nằm ở [`SPEC.md`](SPEC.md) §9; trang này chỉ đưa ví dụ và mẹo CI.
 

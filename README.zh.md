@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript
 
-[Tiếng Việt](README.md) | [English](README.en.md) | [日本語](README.ja.md) | **简体中文** | [한국어](README.ko.md)
+[Tiếng Việt](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **简体中文** · [한국어](README.ko.md)
 
 **现代、安全且开箱即用的编程语言——语法简洁如 Python，静态类型检查如 Rust，并支持以越南语命名与给出诊断信息。**
 
@@ -32,7 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 *（运行 `install.ps1` 后重新打开 PowerShell 以获得新的 `PATH`，或将 `$env:USERPROFILE\.visup\bin` 加入 `PATH`。重新运行上面两行命令即可更新。）*
 
-> **第一次使用 ViScript？** 阅读[快速开始](docs/getting-started.md)——从安装到第一个程序只需 5 分钟，并附退出码表与你需要了解的真实限制。
+> **第一次使用 ViScript？** 阅读[快速开始](docs/zh/getting-started.md)——从安装到第一个程序只需 5 分钟，并附退出码表与你需要了解的真实限制。
 
 ### 安装后检查
 

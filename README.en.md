@@ -3,7 +3,7 @@
   <img src="resources/brand/viscript-icon.svg" alt="ViScript" width="104" height="104">
 </p>
 
-**Tiếng Việt** · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh.md) · [한국어](README.ko.md)
+[Tiếng Việt](README.md) · **English** · [日本語](README.ja.md) · [简体中文](README.zh.md) · [한국어](README.ko.md)
 
 # ViScript
 
@@ -39,7 +39,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 *(Reopen PowerShell after running `install.ps1` to pick up the new `PATH`, or add `$env:USERPROFILE\.visup\bin` to `PATH`. Run the two lines above again to update.)*
 
-> **New to ViScript?** Read [Quick start](docs/getting-started.md) — 5 minutes from installation
+> **New to ViScript?** Read [Quick start](docs/en/getting-started.md) — 5 minutes from installation
 > to your first program, with an exit-code table and the real limitations you need to know.
 
 ### Checking after installation

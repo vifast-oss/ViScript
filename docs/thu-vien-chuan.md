@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Thư viện chuẩn ViScript — hướng dẫn sử dụng
 
+**Tiếng Việt** · [English](en/stdlib-overview.md) · [日本語](ja/stdlib-overview.md) · [简体中文](zh/stdlib-overview.md) · [한국어](ko/stdlib-overview.md)
+
 Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ thường gặp. Chữ ký đầy đủ
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
