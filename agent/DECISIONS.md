@@ -11913,3 +11913,70 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
     hiển thị `v0.6.0`; 5 `guide/reference` 420 hàm có `http.resp_bytes`; `/healthz` ok.
 - **Tiếp theo**: không rewrite/xoá tag cũ; giữ `v0.6.0` Latest; Pha 4 (`ST-846..856`) chờ chủ
   dự án duyệt trước khi mở.
+
+### VD-888 — Sóng Pha 7 bổ sung `ST-863..865`: `str_transform`, `json_roundtrip`, `set_ops` (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: sau `v0.6.0` (`VD-887`, `ST-862` DONE), chủ dự án cho tiếp tục tối ưu hiệu năng
+  tới 10:00 JST với quyền Agent 0; mở nhánh `plan/perf-st863` từ `d39fcd54` (`origin/main`).
+  Cặp đối chiếu bắt buộc (`VD-511`): `ST-863a` (Muse/Iceman `/tmp/opencode/perf-st863a-{muse,iceman}.md`),
+  `ST-864a` (`/tmp/opencode/perf-st864a-{muse,iceman}.md`), `ST-865a` (Muse
+  `ses_d8a600299ffeiiWN1g213Lo0NS`, Iceman `ses_d8a600297ffeCllCa063Cn5SO2`;
+  `/tmp/opencode/perf-st865a-{muse,iceman}.md`). `ST-865a` cả hai đồng thuận P1 lõi `union/intersect/diff`
+  + một lượt băm chỉ mục + P2 fast-arm; Muse đề xuất thêm P3 gộp vòng `while` add/has (điều kiện),
+  Iceman không khuyến nghị vì rủi ro matcher/ngân sách — phiên chính làm P1/P2 + P4 băm `Int`
+  thẳng, **không làm** P3; đề xuất `CallStdSlice` của Iceman bị loại (không phủ `LoadLocal`/`StoreLocal`).
+- **Phạm vi đã thi công** (3 commit trên nhánh `plan/perf-st863`):
+  1. `ST-863` (`003e9ea1`): 3 FastOp RAM cho `str_transform` — `StrUnaryLocalAssign`
+     (`trim`/`char_count`), `StrReplaceLocalConstAssign` (`replace` hằng `Str`),
+     `StrSplitJoinLocalConstAssign` (`join(split(s,sep1),sep2) ≡ replace` khi `sep1` khác rỗng;
+     rỗng ⇒ bail; quét ô `parts` chết + chặn `MakeClosure`), 0 đổi VBC1; 3 unit matcher/fallback
+     + 3 ca parity interp≡VM. A/B release 15 lượt: `str_transform` **2,500→0,679 ms (−72,8%,
+     0,50× Python)**; stdout sha 12/12 không đổi.
+  2. `ST-864` (`f5c26000`): `VisMap::from_flat`/`Value::map_flat` bỏ `Vec<(K,V)>` trung gian
+     (last-wins, `Int`/`Float` cùng miền, `NaN` tách entry, bulk ≥64 dựng chỉ mục sẵn như
+     `from_pairs`); VM `MakeMap` lấy cặp thẳng từ đỉnh stack bằng `mem::replace`, truncate rồi
+     `Value::map_tu` (chỉ gọi `span_at` khi lỗi), interp `BuildMap` dùng `map_flat`. Đã **bỏ**
+     P2 decode trực tiếp JSON và P3a/P3 encoder vì A/B 15 lượt không cải thiện ngoài nhiễu.
+     `json_roundtrip` **4,894→4,512 ms (−7,8%)**; test `from_flat` khớp `from_pairs` + bulk.
+  3. `ST-865` (`0c2f6b18`): `HashIndex::dung_tu_bam` dựng chỉ mục từ danh sách băm đã tính;
+     `VisSet::union_voi` (cấp đúng sức chứa, clone chỉ mục + chỗ sẵn, insert phần tử `other`)
+     và `VisSet::loc_giu` (băm mỗi phần tử `self` một lần cho cả tra `other` lẫn dựng chỉ mục
+     kết quả; `NaN`/phần tử không băm rơi quét tuyến tính); `bam_so`/`bam_khoa` băm thẳng số
+     nguyên trong `[-2^53, 2^53]` khớp `eq_value(Int, Float)` (biên `±2^53`, `i64::MIN/MAX`,
+     `-0.0`, `Percent` có test); VM `fast_ops` thêm ba fast-arm `union/intersect/diff` (sai
+     kiểu trả `None` để đường chuẩn giữ trap); test đối chiếu `union_voi`/`loc_giu` với tham
+     chiếu + parity interp≡VM set lớn. `set_ops` **0,361→0,336 ms (−6,9%)**.
+- **Kết quả benchmark 12 bài** (release `taskset -c 2`, `--runs 15 --warmup 3`, baseline
+  `/tmp/opencode/vis-baseline-st863` so `/tmp/opencode/vis-r173`; JSON
+  `/tmp/opencode/r173-full-{base,new}.json`): **8/12 bài thắng Python runtime** (thêm
+  `str_transform` 0,50×); `str_transform` −72,8%, `json_roundtrip` −7,8%, `set_ops` −6,9%,
+  `sieve` −3,0%, `sort_records` −2,7%, `str_concat` −1,8%, `fib_rec` −1,7%, `map_lookup` −1,4%,
+  `map_build` 0% (lượng tử 1 ms), `fib_iter` +0,2%, `stream_pipeline` +1,1%, `sha256_hash`
+  +2,6% (layout drift đo xen kẽ 17–25 lượt +2,2..2,4%; không phải thay đổi đường nóng sha256 —
+  ghi nhận trung thực). stdout sha **12/12 không đổi**; còn chậm Python: `fib_rec` 1,02×,
+  `map_build` 1,05×, `json_roundtrip` 1,20×, `set_ops` 1,72×.
+- **Bằng chứng**: `./vis-dev gate --fast` PASS (log `/tmp/opencode/st865-gate2.log`);
+  `cargo clippy --workspace --all-targets -- -D warnings` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff`
+  lệch **0** (seed `3523158054`, 100000 ca); WASI sem **390/390**, suite 30/30, conformance
+  404×2; `bin/vis-web-build --apply` PASS (wasm gzip-9 1.752.046 B ≤ 2.097.152 B).
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, `VBC1 VERSION = 2`, `API-STD = 420/27`,
+  `API-CODES = 57`, `R8 = 37/40`, R1-mềm **0 mục**, max `src/` 995 dòng (`goi.rs`),
+  `fast_exec.rs` 903 dòng ≤950.
+
+### VD-889 — Nghiệm thu `R173`: sóng Pha 7 bổ sung `ST-863..865` (Agent 0, 2026-12-15)
+
+1. Chốt `ST-863`, `ST-864`, `ST-865` **DONE** trên nhánh `plan/perf-st863`; merge `--ff-only`
+   vào `main` sau cổng xanh và xoá nhánh theo `VD-288`. Giữ nguyên tag/Release `v0.6.0` (không
+   retag/rewrite lịch sử).
+2. Ghi nhận trung thực: `str_transform` **2,500→0,679 ms (−72,8%, 0,50× Python)**,
+   `json_roundtrip` **4,894→4,512 ms (−7,8%)**, `set_ops` **0,361→0,336 ms (−6,9%)**;
+   **8/12 bài thắng Python runtime**; stdout sha 12/12 không đổi. `sha256_hash` +2,2..2,6% là
+   layout drift ngoài đường nóng (đã đo xen kẽ), ghi nợ theo dõi sóng sau.
+3. Cổng nghiệm thu: `gate --fast` PASS, clippy workspace PASS, `vis-diff 100k` lệch 0, WASI
+   sem/suite/conformance PASS, `vis-web-build --apply` PASS, `check_report --n 173` PASS,
+   `vis-state-check` + `vis-docs-check` PASS.
+4. Bất biến giữ nguyên: 0 `unsafe`, 0 dep Cargo mới, `Value` 32 B, `VBC1 = 2`, `API-STD =
+   420/27`, `API-CODES = 57`, `R8 = 37/40`, R1-mềm 0 mục, max src 995 (`goi.rs`).
+5. Bước kế: Pha 4 (`ST-846..856`) tiếp tục chờ chủ dự án duyệt; nếu còn thời gian trước mốc
+   10:00 JST, cân nhắc tối ưu nhỏ tiếp theo qua cặp subagent (`VD-511`) với tiêu chí ≥5%,
+   hồi quy ≤2%, stdout sha không đổi.

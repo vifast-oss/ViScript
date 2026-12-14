@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Tối ưu & Thực thi Phát hành ViScript (`v0.5.1 DONE → Async v2 + Pha 7 DONE → v0.6.0 ĐÃ PHÁT HÀNH → Pha 4/v1.0.0 chờ duyệt`)
+# Kế hoạch Tối ưu & Thực thi Phát hành ViScript (`v0.5.1 DONE → Async v2 + Pha 7 DONE (`ST-857..861` + `ST-863..865`) → v0.6.0 ĐÃ PHÁT HÀNH → Pha 4/v1.0.0 chờ duyệt`)
 
-> **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau khi phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14).
-> **Ưu tiên hiện hành (`VD-887`, 2026-12-15)**:
+> **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau khi phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14) và Pha 7 bổ sung (`ST-863..865`, `R173`, `VD-888`/`VD-889`, 2026-12-15).
+> **Ưu tiên hiện hành (`VD-889`, 2026-12-15)**:
 > 1. **ĐÃ XONG — Pha 3 Async v2, HTTP Server Sản xuất & `async trait` (`ST-842..845`, `ST-843b`/`844b`/`844c`/`844b2`/`844c2`/`844c3`/`845b`)** — `R167..R170`, `VD-876..882`.
-> 2. **ĐÃ XONG — Pha 7 Hiệu năng VM & Runtime (`ST-857..861`)** — `R171`/`R172`, `VD-883..886`; 7/12 bài thắng Python runtime, allowlist `R1-mềm` về **0 mục**, `fast_exec.rs` 885 dòng.
+> 2. **ĐÃ XONG — Pha 7 Hiệu năng VM & Runtime (`ST-857..861` + bổ sung `ST-863..865`)** — `R171..R173`, `VD-883..886`, `VD-888`/`VD-889`; **8/12 bài thắng Python runtime**, allowlist `R1-mềm` về **0 mục**, `fast_exec.rs` 903 dòng.
 > 3. **ĐÃ PHÁT HÀNH — `v0.6.0`** (`ST-862`, `VD-887`): tag annotated `v0.6.0` tại `6bd68c8e`, Release Latest 13 asset, smoke 3 máy PASS, web deploy `build-20261215022302`.
 > 4. **CHỜ DUYỆT — Pha 4 Thư viện sản xuất, Warning, Đa ngữ 5 ngữ đầy đủ (`ST-846..856`)** — không tự mở trước khi chủ dự án duyệt.
 > **Luật bất biến**: 0 `unsafe` (R2) · 1 dep ngoài duy nhất `regex-lite` (`VD-521`) · `size_of::<Value>() == 32` · `VBC1 VERSION = 2` · `API-STD = 420/27` (sau `http.resp_bytes`) · `API-CODES = 57` · `R8 ≤ 40` (hiện `37/40`, **cấm thêm tệp `.rs` cấp 1** dưới `crates/*/tests/`) · `R1-mềm ≤ 1.000` (allowlist **0 mục**, max 995 dòng `goi.rs`) · commit tiếng Việt có dấu UTF-8 (`VD-453`) · tách `[ST-###]` mã khỏi `[ST-00]` sổ (`VD-279`).
 
 ---
 
-## 0. Mốc đã hoàn thành (`R159..R172` + `v0.6.0`, `1396` hàng `QUEUE`, cuối `ST-862` DONE)
+## 0. Mốc đã hoàn thành (`R159..R173` + `v0.6.0`, `1399` hàng `QUEUE`, cuối `ST-865` DONE)
 
 - **Pha 1 Core Soundness (`ST-806..ST-813`)**: `SO-NO = 0 mở / 246 đóng`, `self` thật mọi `impl`, đóng `#235`/`#249`, `list[float]` rỗng `.sum()` = `0.0`, K3 `push`, `const` nâng `Option`.
 - **Pha 2 Cú pháp & Công thái học — Sóng E (`ST-814..ST-826`)**: 20 method `Option`/`Result` + vá soundness HOF, sugar `bytes`, pipe `|>` đa đối số + `_`, `with` lồng chấm, format spec mở rộng, nối dòng `.method()`, `in`/`not in`, cắt lát `xs[a..b]`, `Config()` mặc định + unit variant theo `expect`, REPL v2, chẩn đoán đa ngữ `MsgId`, LSP inlay + goto xuyên gói + VSIX closure.
@@ -25,6 +25,7 @@
   - Async v2: `http.resp_bytes` (API-STD 419→420/27), HTTP server đa kết nối, HTTP async đủ 7 method, timer hợp tác, `scope:` có cấu trúc, `spawn` closure, `async trait`, `spawn d.m()` trên `dyn`.
   - Pha 7: `str.split` presize, JSON encode không `fmt`, `VisMap`/`VisSet` presize/index một probe, stream fast loop + fusion filter/map/take, scope cache; 12 bài benchmark thắng Python **7/12**; R1-mềm allowlist **0 mục**.
   - **`v0.6.0` Latest** (`2026-12-14`): tag annotated `v0.6.0` tại `6bd68c8e`, 13 asset khớp `SHA256SUMS` 12/12, smoke Linux + macOS arm64/Rosetta + Windows PASS; web `build-20261215022302` 5 ngữ `v0.6.0`, reference 420 hàm + `http.resp_bytes`.
+  - **Pha 7 bổ sung sau `v0.6.0` (`ST-863..865`, `VD-888`/`VD-889`, `R173`, 2026-12-15)**: `str_transform` **−72,8%** (0,50× Python; 3 FastOp chuỗi), `json_roundtrip` −7,8% (`MakeMap` bốc thẳng stack + `VisMap::from_flat`), `set_ops` −6,9% (lõi union/intersect/diff một lượt + băm `Int` thẳng + 3 fast-arm VM); 8/12 bài thắng Python runtime; stdout sha 12/12 không đổi; không retag `v0.6.0`.
 
 ---
 
@@ -64,7 +65,7 @@
 
 ---
 
-## 3. ĐÃ XONG — Pha 7: Hiệu năng VM & Runtime (`ST-857..861`, `R171`/`R172`, trong `v0.6.0`)
+## 3. ĐÃ XONG — Pha 7: Hiệu năng VM & Runtime (`ST-857..861` + `ST-863..865`, `R171..R173`, trong `v0.6.0` + bổ sung sau phát hành)
 
 *Mục tiêu: thắng Python ≥ 9/11 bài benchmark runtime. Luật cứng (`VD-511`): mỗi tối ưu phải qua đối chiếu cặp Muse + SubQ/Iceman, đo A/B release thực tế trên `ps` (`taskset -c 2`, median ≥ 9 lượt) cải thiện ≥ 5%, hồi quy bài khác ≤ 2%, stdout sha256 12/12 không đổi, `vis-diff 100k lech=0`.*
 
@@ -75,6 +76,9 @@
 | **ST-859** | `VisMap`/`VisSet`: `from_entries_sized`, đường nóng khoá `str`/`int` tránh `Value::clone` thừa. | `map_build`/`set_ops` giảm ≥ 15%; `Value` 32B. |
 | **ST-860** | Fused `stream.map + filter`; key-extractor nhanh cho `sort_by`/`group_by`/`min_by`/`max_by`. | `stream_pipeline`/`sort_records` thắng Python; thứ tự ổn định & trap callback 100%. |
 | **ST-861** | Tách `crates/vis-vm/src/vm/fast_exec.rs` (1.127 → ≤ 950 dòng) + Monomorphic IC trong RAM cho `GetField`/`CallMethod`; chỉ đề xuất `VBC1 v3` nếu A/B chứng minh ≥ 10% không đạt thuần RAM. | Allowlist `R1-mềm` rỗng; A/B ≤ 2%; báo cáo 12 bài benchmark; chuẩn bị `v0.6.0`. |
+| **ST-863** | `str_transform`: 3 FastOp RAM chuỗi (`StrUnaryLocalAssign`, `StrReplaceLocalConstAssign`, `StrSplitJoinLocalConstAssign` gộp `join(split(s,s1),s2)` khi `s1` khác rỗng, quét ô `parts` chết + chặn `MakeClosure`). | ≥5% (đạt −72,8%, 0,50× Python); stdout sha không đổi; parity interp≡VM. |
+| **ST-864** | `json_roundtrip`: `MakeMap` bốc cặp thẳng stack + `VisMap::from_flat`/`Value::map_flat` (bỏ `Vec<(K,V)>`), kiểm stack trước khi `span_at`. | ≥5% (đạt −7,8%); test `from_flat` khớp `from_pairs` + bulk. |
+| **ST-865** | `set_ops`: lõi `union_voi`/`loc_giu` một lượt + `dung_tu_bam` + băm `Int` thẳng `[-2^53, 2^53]` khớp `eq_value` + 3 fast-arm VM `union/intersect/diff`. | ≥5% (đạt −6,9%); test đối chiếu + parity interp≡VM set lớn. |
 
 ---
 
