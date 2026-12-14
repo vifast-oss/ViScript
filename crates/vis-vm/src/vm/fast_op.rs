@@ -127,6 +127,18 @@ pub(crate) enum FastOp {
         target: u32,
         w: u32,
     },
+    /// **ST-867** — thân đệ quy kiểu `fib`: `f(x) = if x < c { x } else { f(x - 1) ... }`
+    /// (11 lệnh: cmp+JumpIfFalse+LoadLocal+Return+Jump chết+LoadLocal+Const1+Sub+Call).
+    /// `w_true` 6 lệnh (base), `w_false` 8 lệnh (cmp + call).
+    CmpLocalConstRetLocalOrCallSub1 {
+        a: u16,
+        c: i64,
+        op: CmpKind,
+        callee: u32,
+        nlocals: u16,
+        w_true: u32,
+        w_false: u32,
+    },
     /// `LoadLocal(a); ConstInt(c); Bin(Rem); ConstInt(0); Bin(Eq); JumpIfFalse(d)` (6 lệnh).
     RemLocalConstEqZeroJumpFalse {
         a: u16,

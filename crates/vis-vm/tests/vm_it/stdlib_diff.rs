@@ -378,7 +378,7 @@ fn stdlib_thuan_dang_phuong_thuc_khop_interp_vm() {
 /// So byte-by-byte interp ↔ VM như các differential khác trong aggregator này.
 #[test]
 fn goi_builtin_da_resolve_khop_interp_vm() {
-    const NGUON: [&str; 9] = [
+    const NGUON: [&str; 10] = [
         // `std.*` đi `call_std_checked`; `str`/`len` đi nguyên đường `builtin::call`.
         "use std.str\nuse std.list\n\nfn main():\n    print(str.upper(\"abç\"))\n    print(str.join([\"a\", \"b\"], \"-\"))\n    print(list.sum([1, 2, 3]))\n    print(str(42))\n    print(len([1, 2]))\n",
         // Tag `MatchNoArm` — trap `VS0501` y hệt interp.
@@ -403,6 +403,9 @@ fn goi_builtin_da_resolve_khop_interp_vm() {
         // **ST-866**: FastOp gộp vòng `SetAddIncLoop` (limit local + const) và
         // `SetHasIncCountLoop` (limit local + const, hit/miss) — parity interp ≡ VM, alias CoW.
         "fn main():\n    var a: set[int] = set{}\n    var i = 0\n    while i < 40:\n        a = a.add(i)\n        i = i + 1\n    var b: set[int] = set{}\n    var j = 10\n    let lim = 50\n    while j < lim:\n        b = b.add(j)\n        j = j + 1\n    var c = 0\n    var k = 0\n    while k < 60:\n        if b.has(k):\n            c = c + 1\n        k = k + 1\n    var d = 0\n    var t = 20\n    let lim2 = 45\n    while t < lim2:\n        if a.has(t):\n            d = d + 1\n        t = t + 1\n    print(a.len())\n    print(b.len())\n    print(c)\n    print(d)\n    print(a.union(b).len())\n    let old = a\n    a = a.add(99)\n    print(old.has(99))\n    print(a.has(99))\n",
+        // **ST-867**: FastOp base-case `CmpLocalConstJumpFalseRetLocal` + đệ quy tự thân
+        // (`fib`) — parity interp ≡ VM cho nhánh true/false và vòng gọi.
+        "fn fib(n: int) -> int:\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nfn main():\n    print(fib(10))\n    var i = 0\n    while i < 5:\n        if fib(i) < 3:\n            print(\"small\")\n        else:\n            print(fib(i))\n        i = i + 1\n",
     ];
     for (k, src) in NGUON.iter().enumerate() {
         let Some((a, b)) = chay_hai(src) else {

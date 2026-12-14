@@ -441,6 +441,66 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                     fast_jump!(target);
                 }
             }
+            FastOp::CmpLocalConstRetLocalOrCallSub1 {
+                a,
+                c,
+                op,
+                callee,
+                nlocals,
+                w_true,
+                w_false,
+            } => {
+                if (a as usize) >= ll {
+                    break;
+                }
+                let Value::Int(x) = th.locals[lb + a as usize] else {
+                    break;
+                };
+                if op.eval(x, c) {
+                    if has_writeback || !preflight(vm, 6, w_true) {
+                        break;
+                    }
+                    let v = Value::Int(x);
+                    commit(vm, 6, w_true);
+                    fast_return!(v);
+                } else {
+                    if th.frames.len() + vm.depth + 1 >= MAX_FRAMES || !preflight(vm, 8, w_false) {
+                        break;
+                    }
+                    let Some(arg) = x.checked_sub(1) else {
+                        break;
+                    };
+                    commit(vm, 8, w_false);
+                    th.frames.last_mut().expect("khung").pc = pc + 11;
+                    let new_lb = th.locals.len();
+                    let nl = nlocals as usize;
+                    th.locals.push(Value::Int(arg));
+                    if nl > 1 {
+                        th.locals.resize(new_lb + nl, Value::Unit);
+                    }
+                    let new_st_base = th.st.len();
+                    let iter_base = th.iters.len();
+                    let scope_base = match scope_base_cache {
+                        Some(v) => v,
+                        None => {
+                            let sb = {
+                                let sch = vm.sched.borrow();
+                                sch.scope_depth(sch.scope_owner())
+                            };
+                            scope_base_cache = Some(sb);
+                            sb
+                        }
+                    };
+                    push_frame_goi(th, callee, new_lb, nl, new_st_base, iter_base, scope_base);
+                    fi = callee as usize;
+                    pc = 0;
+                    lb = new_lb;
+                    ll = nl;
+                    st_base = new_st_base;
+                    has_loop_ends = false;
+                    has_writeback = false;
+                }
+            }
             FastOp::RemLocalConstEqZeroJumpFalse { a, c, target, w } => {
                 if (a as usize) >= ll || !preflight(vm, 6, w) {
                     break;

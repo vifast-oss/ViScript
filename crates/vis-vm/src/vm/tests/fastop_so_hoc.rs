@@ -224,3 +224,93 @@ fn fast_add_mod_const_assign_tran_so_roi_ve_duong_chuan() {
     };
     assert!(msg.contains("tràn"), "{msg}");
 }
+
+#[test]
+fn fast_cmp_ret_local_or_call_sub1_matcher_va_exec() {
+    // 11 lệnh: if n < 2 return n; ... fib(n - 1) ... (đúng shape fib).
+    let code = vec![
+        Instr::LoadLocal(0),
+        Instr::Const(0),
+        Instr::Bin(vis_hir::BinOp::Lt),
+        Instr::JumpIfFalse(4),
+        Instr::LoadLocal(0),
+        Instr::Return,
+        Instr::Jump(1),
+        Instr::LoadLocal(0),
+        Instr::Const(1),
+        Instr::Bin(vis_hir::BinOp::Sub),
+        Instr::Call(0, 1),
+        Instr::Return,
+    ];
+    let consts = vec![
+        vis_bytecode::Const {
+            kind: 0,
+            text: "2".into(),
+        },
+        vis_bytecode::Const {
+            kind: 0,
+            text: "1".into(),
+        },
+    ];
+    let mut vm = vm_with_funcs(vec![f("main", 1, code)], consts);
+    assert!(
+        matches!(
+            vm.fast_code[0][0],
+            crate::vm::fast_code::FastOp::CmpLocalConstRetLocalOrCallSub1 {
+                a: 0,
+                c: 2,
+                callee: 0,
+                ..
+            }
+        ),
+        "matcher phải nhận CmpLocalConstRetLocalOrCallSub1"
+    );
+    let mut th = Th::new(vm.m, 0, vec![Value::Int(1)], CapturedEnv::Empty);
+    let out = crate::vm::fast_exec::exec_fast_loop(&mut th, &mut vm);
+    match out {
+        crate::vm::fast_exec::FastLoopExit::ReturnRoot(v) => {
+            assert!(matches!(v, Value::Int(1)));
+        }
+        _ => panic!("phải ReturnRoot 1 (base)"),
+    }
+    // Nhánh đệ quy: n=2 gọi f(1) trả 1 rồi Return tại pc11.
+    let mut vm2 = vm_with_funcs(
+        vec![f(
+            "main",
+            1,
+            vec![
+                Instr::LoadLocal(0),
+                Instr::Const(0),
+                Instr::Bin(vis_hir::BinOp::Lt),
+                Instr::JumpIfFalse(4),
+                Instr::LoadLocal(0),
+                Instr::Return,
+                Instr::Jump(1),
+                Instr::LoadLocal(0),
+                Instr::Const(1),
+                Instr::Bin(vis_hir::BinOp::Sub),
+                Instr::Call(0, 1),
+                Instr::Return,
+            ],
+        )],
+        vec![
+            vis_bytecode::Const {
+                kind: 0,
+                text: "2".into(),
+            },
+            vis_bytecode::Const {
+                kind: 0,
+                text: "1".into(),
+            },
+        ],
+    );
+    let mut th2 = Th::new(vm2.m, 0, vec![Value::Int(2)], CapturedEnv::Empty);
+    let out2 = crate::vm::fast_exec::exec_fast_loop(&mut th2, &mut vm2);
+    let v2 = match out2 {
+        crate::vm::fast_exec::FastLoopExit::ReturnRoot(v) => v,
+        crate::vm::fast_exec::FastLoopExit::Fallback => th2.exec(&mut vm2).expect("fallback"),
+        crate::vm::fast_exec::FastLoopExit::Trap(_) => panic!("trap bất ngờ"),
+    };
+    assert!(matches!(v2, Value::Int(1)));
+    assert!(std::mem::size_of::<crate::vm::fast_code::FastOp>() <= 32);
+}

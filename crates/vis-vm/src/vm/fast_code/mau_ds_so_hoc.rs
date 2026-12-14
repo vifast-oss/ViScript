@@ -14,6 +14,70 @@ macro_rules! thu_mau_ds_so_hoc {
         let no_inner_target = $ni;
         let m = $m;
         let _ = (&code, &decoded, &bw, &in_edges, &no_inner_target, m, n, pc);
+        // 11-lệnh **ST-867**: `f(x) = if x < c { x } else { f(x - 1) ... }` (base-case +
+        // self-call đầu trong một dispatch). Hai cạnh nội bộ vào pc+7 (JumpIfFalse pc+3
+        // và Jump chết pc+6) nên kiểm `in_edges` thủ công thay `no_inner_target`.
+        if pc + 11 <= n {
+            let ok_edges = (1..11).all(|k| {
+                if k == 7 {
+                    in_edges[pc + k] == 2
+                } else {
+                    in_edges[pc + k] == 0
+                }
+            });
+            if ok_edges {
+                if let (
+                    Instr::LoadLocal(a),
+                    Instr::Const(ci),
+                    Instr::Bin(op),
+                    Instr::JumpIfFalse(d_exit),
+                    Instr::LoadLocal(src),
+                    Instr::Return,
+                    Instr::Jump(d_dead),
+                    Instr::LoadLocal(call_a),
+                    Instr::Const(ci1),
+                    Instr::Bin(BinOp::Sub),
+                    Instr::Call(callee, 1),
+                ) = (
+                    code[pc],
+                    code[pc + 1],
+                    code[pc + 2],
+                    code[pc + 3],
+                    code[pc + 4],
+                    code[pc + 5],
+                    code[pc + 6],
+                    code[pc + 7],
+                    code[pc + 8],
+                    code[pc + 9],
+                    code[pc + 10],
+                ) {
+                    if is_local(a)
+                        && src == a
+                        && call_a == a
+                        && jump_target(pc + 3, d_exit, n) == Some(pc + 7)
+                        && jump_target(pc + 6, d_dead, n) == Some(pc + 7)
+                    {
+                        if let (Some(c), Some(1), Some(cmp), Some(cf)) = (
+                            const_int(decoded, ci),
+                            const_int(decoded, ci1),
+                            CmpKind::from_bin(op),
+                            m.funcs.get(callee as usize),
+                        ) {
+                            ops[pc] = FastOp::CmpLocalConstRetLocalOrCallSub1 {
+                                a,
+                                c,
+                                op: cmp,
+                                callee,
+                                nlocals: cf.nlocals.max(1),
+                                w_true: sum_w(bw, pc, 6),
+                                w_false: sum_w(bw, pc, 4) + sum_w(bw, pc + 7, 4),
+                            };
+                            continue;
+                        }
+                    }
+                }
+            }
+        }
         // 8-lệnh: **ST-863c** — `join(split(s, sep1), sep2)` khi sep1 const không rỗng.
         // Ô `parts` không bao giờ được đọc ở nơi khác (hoặc bị ghi đè trước lần đọc kế,
         // và không MakeClosure chen giữa) ⇒ tránh vật chất hoá `list[str]` 17 phần tử.
