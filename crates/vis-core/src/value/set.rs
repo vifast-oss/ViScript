@@ -36,6 +36,18 @@ impl SetIndex {
             .map(|h| Box::new(SetIndex { ix: *h }))
     }
 
+    fn dung_tu_bam(hashes: &[Option<u64>]) -> Option<Box<SetIndex>> {
+        super::hash_index::HashIndex::dung_tu_bam(hashes).map(|h| Box::new(SetIndex { ix: *h }))
+    }
+
+    /// **ST-865a**: bản sao cho `union`, đặt trước chỗ `sau`; **không** gọi `dau.reserve`
+    /// (rehash lại 1000 bucket đã clone đắt hơn để `HashMap` tự phình khi chèn phần tử mới).
+    fn clone_mo_rong_cho(&self, them: usize) -> Box<SetIndex> {
+        let mut ix = self.clone();
+        ix.ix.sau.reserve(them);
+        Box::new(ix)
+    }
+
     /// Xoá phần tử `i` khỏi chỉ mục (đi trước dịch chuyển `items`).
     fn xoa(&mut self, i: usize, h: Option<u64>) {
         self.ix.xoa(i, h);
@@ -216,6 +228,61 @@ impl VisSet {
     /// **ST-420b (VD-503)** — đặt trước sức chứa cho `items` (dùng cho `union`).
     pub fn reserve(&mut self, them: usize) {
         self.items.reserve(them);
+    }
+
+    /// **ST-865a** — `self ∪ other` một lượt: cấp `Vec` đúng `self.len()+other.len()` (tránh
+    /// clone rồi `reserve` cấp lại), chép chỉ mục + chỗ sẵn rồi `insert` phần tử `other` theo
+    /// đúng thứ tự/thuật toán cũ. Kết quả độc lập với `self`/`other`; `NaN` vẫn chèn mới.
+    pub fn union_voi(&self, other: &VisSet) -> VisSet {
+        let cap = self.items.len() + other.items.len();
+        let mut items = Vec::with_capacity(cap);
+        items.extend(self.items.iter().cloned());
+        let index = self
+            .index
+            .as_ref()
+            .map(|ix| ix.clone_mo_rong_cho(other.items.len()));
+        let mut s = VisSet { items, index };
+        for v in &other.items {
+            s.insert(v.clone());
+        }
+        s
+    }
+
+    /// **ST-865a** — `self ∩ other` (`giu_khi_co=true`) hoặc `self \ other` (`giu_khi_co=false`):
+    /// băm mỗi phần tử `self` **một lần** cho cả bước tra `other` lẫn dựng chỉ mục kết quả
+    /// (`dung_tu_bam`), giữ đúng thứ tự `self`, `NaN`/phần tử không băm vẫn quét tuyến tính.
+    pub fn loc_giu(&self, other: &VisSet, giu_khi_co: bool) -> VisSet {
+        let cap = if giu_khi_co {
+            self.items.len().min(other.items.len())
+        } else {
+            self.items.len()
+        };
+        let mut out: Vec<Value> = Vec::with_capacity(cap);
+        let usable = other.index.as_ref().filter(|ix| ix.ix.so_none == 0);
+        if let Some(ix) = usable {
+            let mut hashes: Vec<Option<u64>> = Vec::with_capacity(cap);
+            for v in &self.items {
+                let h = bam_khoa(v);
+                let co = match h {
+                    Some(hh) => ix.co(&other.items, hh, v),
+                    None => other.items.iter().any(|x| x.eq_value(v)),
+                };
+                if co == giu_khi_co {
+                    out.push(v.clone());
+                    hashes.push(h);
+                }
+            }
+            let index = SetIndex::dung_tu_bam(&hashes);
+            VisSet { items: out, index }
+        } else {
+            for v in &self.items {
+                let co = other.items.iter().any(|x| x.eq_value(v));
+                if co == giu_khi_co {
+                    out.push(v.clone());
+                }
+            }
+            VisSet::from_unique(out)
+        }
     }
 
     /// Chèn `v` nếu chưa có phần tử `eq_value`. Giữ thứ tự chèn, **không** ghi đè phần tử đã có.
@@ -423,6 +490,144 @@ mod tests {
         }
         s2.reserve(50);
         assert_eq!(s2.len(), 16);
+    }
+
+    /// **ST-865a**: `union_voi`/`loc_giu` phải y hệt thuật toán cũ (`insert`/`contains` +
+    /// `from_unique`) về thứ tự, trùng số học, `NaN`, phần tử không băm, set rỗng và alias.
+    #[test]
+    fn union_voi_va_loc_giu_khop_tham_chieu() {
+        let a = VisSet::from_items([
+            Value::Int(0),
+            Value::Int(1),
+            Value::Int(2),
+            Value::Float(1.0),
+            Value::Str("x".into()),
+            Value::Percent(0.5),
+            Value::Float(0.5),
+            Value::Float(f64::NAN),
+            Value::Float(f64::NAN),
+            Value::Builtin("f"),
+        ]);
+        let b = VisSet::from_items([
+            Value::Int(2),
+            Value::Int(7),
+            Value::Int(8),
+            Value::Int(9),
+            Value::Int(10),
+            Value::Float(1.0),
+            Value::Str("x".into()),
+            Value::Float(f64::NAN),
+            Value::Builtin("g"),
+        ]);
+        let a_giu = format!("{:?}", a.as_slice());
+        let union_moi = a.union_voi(&b);
+        let mut union_cu = a.clone();
+        union_cu.reserve(b.len());
+        for v in b.iter() {
+            union_cu.insert(v.clone());
+        }
+        assert_eq!(
+            format!("{:?}", union_moi.as_slice()),
+            format!("{:?}", union_cu.as_slice())
+        );
+        assert_eq!(a_giu, format!("{:?}", a.as_slice()), "union không sửa a");
+
+        let inter_moi = a.loc_giu(&b, true);
+        let mut inter_cu = Vec::new();
+        for v in a.iter() {
+            if b.contains(v) {
+                inter_cu.push(v.clone());
+            }
+        }
+        assert_eq!(
+            format!("{:?}", inter_moi.as_slice()),
+            format!("{:?}", VisSet::from_unique(inter_cu).as_slice())
+        );
+        assert!(inter_moi.contains(&Value::Int(2)));
+
+        let diff_moi = a.loc_giu(&b, false);
+        let mut diff_cu = Vec::new();
+        for v in a.iter() {
+            if !b.contains(v) {
+                diff_cu.push(v.clone());
+            }
+        }
+        assert_eq!(
+            format!("{:?}", diff_moi.as_slice()),
+            format!("{:?}", VisSet::from_unique(diff_cu).as_slice())
+        );
+        assert!(diff_moi.contains(&Value::Int(0)));
+        assert!(
+            !diff_moi.contains(&Value::Int(1)),
+            "Float(1.0) của b khớp Int(1)"
+        );
+
+        // Cả hai bên đều có chỉ mục (≥8 phần tử băm được) và alias không đổi.
+        let lon_a = VisSet::from_items((0..64).map(Value::Int));
+        let lon_b = VisSet::from_items((32..96).map(Value::Int));
+        assert!(lon_a.co_chi_muc() && lon_b.co_chi_muc());
+        let u = lon_a.union_voi(&lon_b);
+        assert_eq!(u.len(), 96);
+        assert!(u.co_chi_muc());
+        assert!(u.contains(&Value::Int(95)));
+        let i = lon_a.loc_giu(&lon_b, true);
+        assert_eq!(i.len(), 32);
+        assert!(i.co_chi_muc());
+        assert!(i.contains(&Value::Int(32)) && !i.contains(&Value::Int(31)));
+        let d = lon_a.loc_giu(&lon_b, false);
+        assert_eq!(d.len(), 32);
+        assert!(d.contains(&Value::Int(0)) && !d.contains(&Value::Int(32)));
+        assert_eq!(lon_a.len(), 64, "alias a giữ nguyên");
+        // Set rỗng / dưới ngưỡng.
+        let rong = VisSet::new();
+        assert!(rong.union_voi(&a).contains(&Value::Int(1)));
+        assert_eq!(a.loc_giu(&rong, true).len(), 0);
+        assert_eq!(a.loc_giu(&rong, false).len(), a.len());
+    }
+
+    /// **ST-865a P4**: băm số nguyên thẳng phải giữ `eq_value ⇒ cùng băm` ở mọi biên 2^53,
+    /// `-0.0`, `i64::MIN/MAX`, `Percent`/`Float`, và `contains` không mất khoá.
+    #[test]
+    fn bam_so_nguyen_thang_khop_eq_bien_2_53() {
+        let lim = 1i64 << 53;
+        let pairs = [
+            (Value::Int(0), Value::Float(0.0)),
+            (Value::Int(0), Value::Float(-0.0)),
+            (Value::Int(-1), Value::Float(-1.0)),
+            (Value::Int(1), Value::Float(1.0)),
+            (Value::Percent(0.5), Value::Float(0.5)),
+            (Value::Int(lim - 1), Value::Float((lim - 1) as f64)),
+            (Value::Int(lim), Value::Float(lim as f64)),
+            (Value::Int(lim + 1), Value::Float(lim as f64)),
+            (Value::Int(-lim), Value::Float(-lim as f64)),
+            (Value::Int(-lim - 1), Value::Float(-lim as f64)),
+            (
+                Value::Int(i64::MIN),
+                Value::Float(-9_223_372_036_854_775_808.0),
+            ),
+            (
+                Value::Int(i64::MAX),
+                Value::Float(9_223_372_036_854_775_808.0),
+            ),
+        ];
+        for (a, b) in &pairs {
+            assert!(a.eq_value(b), "cặp phải eq: {} {}", a.show(), b.show());
+            assert_eq!(
+                bam_khoa(a),
+                bam_khoa(b),
+                "eq phải cùng băm: {} {}",
+                a.show(),
+                b.show()
+            );
+        }
+        let mut s = VisSet::from_items((0..32).map(Value::Int));
+        assert!(s.contains(&Value::Float(31.0)));
+        assert!(s.contains(&Value::Float(0.0)));
+        assert!(!s.contains(&Value::Percent(0.0)), "Percent không eq Int");
+        s.insert(Value::Int(lim));
+        assert!(!s.insert(Value::Float(lim as f64)), "2^53 trùng miền");
+        assert!(s.insert(Value::Int(lim + 1))); // khác Int(lim) dù cast f64 bằng Float(lim)
+        assert!(s.contains(&Value::Float(lim as f64)));
     }
 
     /// Phần tử phức tạp (không băm) vẫn chỉ quét tuyến tính — `from_unique` không được dựng

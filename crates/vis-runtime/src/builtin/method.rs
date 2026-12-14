@@ -253,13 +253,8 @@ fn set_method(
                 Value::Set(v) => v.as_ref(),
                 _ => return Err(trap(RT, "`union` cần `set`", span)),
             };
-            let s = std::rc::Rc::make_mut(&mut rc);
-            // **ST-420b (VD-503)**: đặt trước chỗ cho phần tử mới, tránh 1–2 lần `Vec` phình.
-            s.reserve(other.len());
-            for v in other.iter() {
-                s.insert(v.clone());
-            }
-            Ok(Value::Set(rc))
+            // **ST-865a**: lõi union một lượt (cấp đúng sức chứa, không clone-rồi-reserve).
+            Ok(Value::Set(std::rc::Rc::new(rc.union_voi(other))))
         }
         "intersect" => {
             if args.len() != 1 {
@@ -269,17 +264,8 @@ fn set_method(
                 Value::Set(v) => v.as_ref(),
                 _ => return Err(trap(RT, "`intersect` cần `set`", span)),
             };
-            // **ST-420b (VD-503)**: phần tử của một set vốn đã duy nhất ⇒ gom thẳng rồi dựng chỉ
-            // mục băm **một lần** (`from_unique`), bỏ mọi phép tra/so trùng vô ích của `insert`.
-            let mut out: Vec<Value> = Vec::with_capacity(rc.len().min(other.len()));
-            for v in rc.iter() {
-                if other.contains(v) {
-                    out.push(v.clone());
-                }
-            }
-            Ok(Value::Set(std::rc::Rc::new(
-                vis_core::value::VisSet::from_unique(out),
-            )))
+            // **ST-865a**: băm mỗi phần tử một lần (tra `other` + dựng chỉ mục kết quả).
+            Ok(Value::Set(std::rc::Rc::new(rc.loc_giu(other, true))))
         }
         "diff" => {
             if args.len() != 1 {
@@ -289,15 +275,7 @@ fn set_method(
                 Value::Set(v) => v.as_ref(),
                 _ => return Err(trap(RT, "`diff` cần `set`", span)),
             };
-            let mut out: Vec<Value> = Vec::with_capacity(rc.len());
-            for v in rc.iter() {
-                if !other.contains(v) {
-                    out.push(v.clone());
-                }
-            }
-            Ok(Value::Set(std::rc::Rc::new(
-                vis_core::value::VisSet::from_unique(out),
-            )))
+            Ok(Value::Set(std::rc::Rc::new(rc.loc_giu(other, false))))
         }
         // **ST-523a (VD-616)**: hiệu đối xứng — (A\B theo thứ tự A) ++ (B\A theo thứ tự B),
         // hai đoạn rời nhau nên `from_unique` dựng chỉ mục một lần.

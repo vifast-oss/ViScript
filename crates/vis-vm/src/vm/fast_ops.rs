@@ -289,6 +289,32 @@ pub(super) fn try_fast_call_method(
             th.tra_dich(vm, &recv, da);
             Some(Ok(recv))
         }
+        // **ST-865a**: ba phép tập hợp không cần dựng `Vec` đối số/`vm.ten_str` — gọi lõi
+        // `VisSet` ngay trên lát `st`; sai kiểu đối số ⇒ `None` để đường chuẩn giữ trap.
+        (1, "union", Value::Set(s)) => match &th.st[recv_idx + 1] {
+            Value::Set(other) => {
+                let out = s.union_voi(other);
+                th.st.truncate(recv_idx);
+                Some(Ok(Value::Set(Rc::new(out))))
+            }
+            _ => None,
+        },
+        (1, "intersect", Value::Set(s)) => match &th.st[recv_idx + 1] {
+            Value::Set(other) => {
+                let out = s.loc_giu(other, true);
+                th.st.truncate(recv_idx);
+                Some(Ok(Value::Set(Rc::new(out))))
+            }
+            _ => None,
+        },
+        (1, "diff", Value::Set(s)) => match &th.st[recv_idx + 1] {
+            Value::Set(other) => {
+                let out = s.loc_giu(other, false);
+                th.st.truncate(recv_idx);
+                Some(Ok(Value::Set(Rc::new(out))))
+            }
+            _ => None,
+        },
         _ => None,
     }
 }

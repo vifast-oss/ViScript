@@ -57,6 +57,28 @@ impl HashIndex {
         Some(Box::new(ix))
     }
 
+    /// **ST-865a**: dựng chỉ mục từ băm **đã tính sẵn** (mỗi khoá băm đúng một lần thay vì
+    /// đếm `so_bam` rồi băm lại khi nối bucket — đường nóng `from_unique`/`MapIndex::dung`).
+    pub(super) fn dung_tu_bam(hashes: &[Option<u64>]) -> Option<Box<Self>> {
+        let len = hashes.len();
+        if len < NGUONG_CHI_MUC {
+            return None;
+        }
+        let so_bam = hashes.iter().filter(|h| h.is_some()).count();
+        if so_bam == 0 {
+            return None;
+        }
+        let mut ix = HashIndex {
+            dau: HashMap::with_capacity_and_hasher(so_bam, BuildHasherDefault::default()),
+            sau: Vec::with_capacity(len),
+            so_none: 0,
+        };
+        for (i, h) in hashes.iter().enumerate() {
+            ix.them_bam(*h, i);
+        }
+        Some(Box::new(ix))
+    }
+
     /// Xoá entry `i` (**trước** khi caller dịch chuyển danh sách tại `i`): tháo `i` khỏi
     /// chuỗi bucket của nó rồi giảm mọi chỉ số lớn hơn `i` trong `dau`/`sau` — O(n) số nguyên
     /// thuần, không băm lại/không cấp phát (trước đây remove dựng lại toàn bộ chỉ mục).

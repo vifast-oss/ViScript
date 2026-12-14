@@ -378,7 +378,7 @@ fn stdlib_thuan_dang_phuong_thuc_khop_interp_vm() {
 /// So byte-by-byte interp ↔ VM như các differential khác trong aggregator này.
 #[test]
 fn goi_builtin_da_resolve_khop_interp_vm() {
-    const NGUON: [&str; 7] = [
+    const NGUON: [&str; 8] = [
         // `std.*` đi `call_std_checked`; `str`/`len` đi nguyên đường `builtin::call`.
         "use std.str\nuse std.list\n\nfn main():\n    print(str.upper(\"abç\"))\n    print(str.join([\"a\", \"b\"], \"-\"))\n    print(list.sum([1, 2, 3]))\n    print(str(42))\n    print(len([1, 2]))\n",
         // Tag `MatchNoArm` — trap `VS0501` y hệt interp.
@@ -397,6 +397,9 @@ fn goi_builtin_da_resolve_khop_interp_vm() {
         // với sep1 không rỗng (1 scalar, nhiều scalar), sep2 rỗng, chuỗi rỗng/đầu/cuối/chồng lấn,
         // pristine `parts` chết; cộng ca `sep1` rỗng phải bail về đường chuẩn và khớp interp ≡ VM.
         "use std.str\n\nfn main():\n    let base = \"  Xin chào,  thế giới!  \"\n    var i = 0\n    var acc = \"\"\n    while i < 2:\n        let t = str.trim(base)\n        let parts = str.split(t, \" \")\n        let joined = str.join(parts, \"-\")\n        acc = acc + joined + \"|\"\n        i += 1\n    let a = str.join(str.split(\"a--b--\", \"--\"), \"+\")\n    let b = str.join(str.split(\"abc\", \"\"), \"\")\n    let c = str.join(str.split(\"\", \" \"), \"-\")\n    let d = str.join(str.split(\"aaaaa\", \"aa\"), \"X\")\n    let e = str.join(str.split(\"đ😀đ\", \"😀\"), \"\")\n    let s0 = \"abc\"\n    let p0 = str.split(s0, \"\")\n    let j0 = str.join(p0, \"-\")\n    print(acc)\n    print(a)\n    print(b)\n    print(c)\n    print(d)\n    print(e)\n    print(j0)\n",
+        // **ST-865a**: fast-arm VM `union/intersect/diff` trên set lớn (có chỉ mục băm ≥8,
+        // phần tử trùng miền Int/Float) — parity interp ≡ VM, alias `a` không đổi.
+        "fn main():\n    var a: set[int] = set{}\n    var i = 0\n    while i < 40:\n        a = a.add(i)\n        i += 1\n    var b: set[int] = set{}\n    i = 20\n    while i < 60:\n        b = b.add(i)\n        i += 1\n    let u = a.union(b)\n    let inter = a.intersect(b)\n    let d = a.diff(b)\n    print(u.len())\n    print(inter.len())\n    print(d.len())\n    print(u.has(59))\n    print(inter.has(20))\n    print(d.has(19))\n    print(a.len())\n    let f = a.union(set{1, 41})\n    print(f.len())\n    print(f.has(41))\n",
     ];
     for (k, src) in NGUON.iter().enumerate() {
         let Some((a, b)) = chay_hai(src) else {

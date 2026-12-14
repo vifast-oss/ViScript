@@ -204,12 +204,19 @@ fn khoa_vo_huong(v: &Value) -> bool {
 /// Băm **miền số** (`Int`/`Float`/`Percent`) qua `f64`, nhất quán `eq_value`: `Int(1) == Float(1.0)`,
 /// `Percent(0.5) == Float(0.5)`; `-0.0 == +0.0` ⇒ cùng băm; NaN giữ bit (bucket không khớp); `Int`
 /// > 2^53 có thể trùng băm — bucket còn kiểm.
+///
+/// **ST-865a**: số nguyên hữu hạn trong `(-2^53, 2^53)` (gồm `-0.0`/`0.0`) băm thẳng giá trị
+/// nguyên — **cả** nhánh `Int` lẫn `Float`/`Percent` — nên vẫn khớp `eq_value(Int, Float)`; ngoài
+/// miền đó giữ `to_bits()` (biên `Int(2^53+1) ≡ Float(2^53)` rơi cùng nhánh `to_bits`).
 fn bam_so(x: f64) -> u64 {
-    // **Sóng 116**: trả **bit thô** đã chuẩn hoá; `IdHash` của `MapIndex`/`SetIndex` trộn
-    // `mix64` đúng **một lần**. Trước đây `bam_so` trộn rồi `IdHash` trộn lại (double mix).
-    // Nhất quán `eq_value`: `Int(1) == Float(1.0)` vì cùng bit; `-0.0` chuẩn hoá về `+0.0`;
-    // NaN giữ bit (bucket không khớp).
-    if x == 0.0 { 0.0 } else { x }.to_bits()
+    if x == 0.0 {
+        return 0;
+    }
+    let t = x.trunc();
+    if t == x && t.abs() <= 9_007_199_254_740_992.0 {
+        return t as i64 as u64;
+    }
+    x.to_bits()
 }
 
 fn bam_raw(tag: u8, bs: &[u8]) -> u64 {
@@ -263,6 +270,7 @@ pub(super) fn bam_str(s: &str) -> u64 {
 /// so map — một nguồn, không nhân bản luật.
 pub(super) fn bam_khoa_vo_huong(v: &Value) -> Option<u64> {
     Some(match v {
+        Value::Int(i) if (-9_007_199_254_740_992..=9_007_199_254_740_992).contains(i) => *i as u64,
         Value::Int(i) => bam_so(*i as f64),
         Value::Float(f) | Value::Percent(f) => bam_so(*f),
         Value::Size(n) => bam_raw(2, &n.to_ne_bytes()),
