@@ -26,27 +26,19 @@ export function pageLang() {
   return LANGS.includes(base) ? base : "vi";
 }
 
-/** Đọc bảng server đã nhúng; nếu chạy tĩnh không có nhúng thì tải `i18n.json` một lần. */
-async function readDict() {
+/** Đọc bảng server đã nhúng trong `<script id="vis-i18n">`; thiếu ⇒ trả khóa. */
+function readDict() {
   const el = document.getElementById("vis-i18n");
-  if (el) {
-    try {
-      const v = JSON.parse(el.textContent || "{}");
-      if (v && typeof v === "object") return v;
-    } catch { /* rơi xuống fetch */ }
-  }
+  if (!el) return {};
   try {
-    const r = await fetch(new URL("./i18n.json", import.meta.url));
-    if (r.ok) {
-      const all = await r.json();
-      const one = all && all[pageLang()];
-      if (one && typeof one === "object") return one;
-    }
-  } catch { /* không có dữ liệu: trả khóa */ }
-  return {};
+    const v = JSON.parse(el.textContent || "{}");
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
 }
 
-const DICT = await readDict();
+const DICT = readDict();
 
 /** Lấy chuỗi theo khóa cho ngôn ngữ của trang; thiếu khóa ⇒ chính khóa. */
 export function t(key) {
