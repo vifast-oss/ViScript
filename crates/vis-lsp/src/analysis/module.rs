@@ -264,6 +264,7 @@ pub(crate) fn phan_tich_module(
                 .replace('\n', "\\n")
                 .replace('\r', "\\r")
                 .replace('\t', "\\t"),
+            msg_id: d.msg_id,
             msg_args: d.args.clone(),
             suggestion: d.suggestion.clone(),
         });
@@ -292,11 +293,15 @@ pub(crate) fn phan_tich_uri(
     load: &mut vis_loader::modules::LoadState,
 ) -> KetQua {
     if let Some(p) = super::uri_thanh_duong(uri).filter(|p| Path::new(p).is_file()) {
-        if let Some(kq) = phan_tich_module(Path::new(&p), text, mode, cache, load) {
+        if let Some(mut kq) = phan_tich_module(Path::new(&p), text, mode, cache, load) {
+            // **ST-835** — EOL thật của buffer cho quick-fix (text đã chuẩn hoá CRLF→LF).
+            kq.eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
             return kq;
         }
     }
-    phan_tich::phan_tich(text, mode)
+    let mut kq = phan_tich::phan_tich(text, mode);
+    kq.eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    kq
 }
 
 #[cfg(test)]

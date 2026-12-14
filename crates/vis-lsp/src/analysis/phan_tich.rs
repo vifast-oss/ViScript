@@ -23,9 +23,9 @@ pub struct ChanDoan {
     pub severity: u8,
     pub message: String,
     /// **ST-825**: tham số mẫu câu (`MsgId`) — giữ để quick-fix không phải bóc chuỗi Việt.
-    /// Quick-fix `VS0402` dò chuỗi đã tắt ở v0.5.0 (A0 chốt 2026-12-14) nên tạm không
-    /// đọc; bản CST `v0.5.1` (`ST-829`, `VD-859`#3) sẽ dùng lại.
-    #[allow(dead_code)]
+    /// **ST-835**: quick-fix `VS0402` bản CST đọc `msg_id` + `msg_args` để biết danh sách
+    /// nhánh thiếu mà không phân tích câu tiếng Việt.
+    pub msg_id: Option<vis_diag::MsgId>,
     pub msg_args: Vec<String>,
     /// **B5c (VD-764)**: gợi ý sửa có cấu trúc (nếu tầng kiểm sinh ra).
     pub suggestion: Option<Box<vis_syntax::Suggestion>>,
@@ -95,6 +95,9 @@ pub struct KetQua {
     pub sem: Vec<super::semantic_tokens::SemTok>,
     /// **ST-399a (ADR-007)** — HIR để phân tích phạm vi references/rename.
     pub hir: vis_hir::hir::Hir,
+    /// **ST-835** — kết thúc dòng thật của buffer (`"\r\n"` hoặc `"\n"`). `text` của
+    /// `KetQua` đã chuẩn hoá CRLF→LF; quick-fix chèn mã cần giữ đúng EOL của tài liệu.
+    pub eol: &'static str,
     /// **ST-364a (#66)**: URI + tay cầm cache `ThanhVien` do `AnalysisHost` sở hữu. Cho phép
     /// `ds_goi_y` dùng lại kết quả parse/lower với sentinel mà **không đổi chữ ký** hàm.
     pub(crate) uri: String,
@@ -187,6 +190,7 @@ fn them(ds: &mut Vec<ChanDoan>, d: &Diagnostic) {
             Severity::Warning => 2,
         },
         message: lam_phang(&d.message),
+        msg_id: d.msg_id,
         msg_args: d.args.clone(),
         suggestion: d.suggestion.clone(),
     });
@@ -264,6 +268,7 @@ pub fn phan_tich(text: &str, mode: Mode) -> KetQua {
         // để mọi đường gọi `phan_tich` trực tiếp vẫn có cache rỗng hợp lệ.
         uri: String::new(),
         tv_cache: CacheThanhVien::default(),
+        eol: "\n",
     }
 }
 

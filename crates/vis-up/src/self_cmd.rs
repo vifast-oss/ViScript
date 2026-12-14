@@ -5,6 +5,11 @@ use crate::{home, net, settings, sha, sig, store};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+/// **ST-835 (`VD-860`)** — tên kênh hợp lệ cho `visup update` (không phải số phiên bản).
+fn la_ten_kenh(spec: &str) -> bool {
+    matches!(spec, "stable" | "beta" | "nightly")
+}
+
 pub fn cmd_update(args: &[String]) -> ExitCode {
     let mut spec: Option<String> = None;
     let mut dist_server: Option<String> = None;
@@ -56,6 +61,18 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
             .clone()
             .unwrap_or_else(|| "stable".to_string())
     });
+    // **ST-835 (`VD-860`)** — `update` chỉ hiểu **tên kênh**; số phiên bản (`0.5.0`) hay
+    // `default_toolchain` dạng version sẽ ghép `channel-0.5.0.json` ⇒ HTTP 404 khó hiểu.
+    // Chặn sớm, exit 2, chỉ rõ cách dùng thay thế.
+    if !la_ten_kenh(&spec) {
+        eprintln!(
+            "visup: `update` chỉ nhận tên kênh (`stable`, `beta`, `nightly`) — không nhận số phiên bản `{spec}`"
+        );
+        eprintln!(
+            "visup: để ghim bản cụ thể: `visup toolchain install {spec}` rồi `visup default {spec}` (không dùng `visup update`)"
+        );
+        return ExitCode::from(2);
+    }
     let spec_resolved = match crate::resolve::giai_kenh(&home, &spec) {
         Ok(s) => s,
         Err(e) => {

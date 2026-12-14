@@ -804,35 +804,50 @@ fn lsp_code_action_goi_y_str_is_empty() {
     );
 }
 
-/// **A0 chốt 2026-12-14 (pre-release v0.5.0, `VD-859`)** — quick-fix `VS0402` dò chuỗi
-/// thuần bị TẮT: diagnostic thiếu nhánh phải KHÔNG sinh action chèn nhánh nào (bản CST
-/// dời v0.5.1 qua `ST-829`). Khoá cả 5 biến thể từng làm bản dò chuỗi sinh mã hỏng:
-/// arm nhiều dòng, comment chứa `:`, thụt lề 2 dấu cách, CRLF và dạng cơ bản.
+/// **ST-835 (`VD-859`#3)** — quick-fix `VS0402` bản **CST**: sinh nhánh còn thiếu cho đủ
+/// 5 ca biên từng làm bản dò chuỗi hỏng (arm nhiều dòng, comment chứa `:`, thụt lề 2 dấu
+/// cách, CRLF, `match` trong ngoặc) + record pattern; mã sau khi áp `TextEdit` phải
+/// `vis check` xanh (không chỉ parse).
 #[test]
-fn lsp_code_action_vs0402_khong_sinh_quickfix() {
-    let cac_ca: &[(&str, &str)] = &[
+fn lsp_code_action_vs0402_cst_sinh_nhanh_thieu() {
+    let cac_ca: &[(&str, &str, &str)] = &[
         (
             "cơ bản",
             "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    match s:\n        A: print(1)\n",
+            "B: print(1)",
         ),
         (
             "arm nhiều dòng",
             "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    match s:\n        A:\n            print(1)\n            print(2)\n",
+            "B: print(1)",
         ),
         (
             "comment chứa dấu hai chấm",
             "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    match s:\n        A: print(1)  # nhánh: mặc định\n",
+            "B: print(1)",
         ),
         (
             "thụt lề 2 dấu cách",
             "enum S:\n  A\n  B\nfn main():\n  let s: S = A\n  match s:\n    A: print(1)\n",
+            "  B: print(1)",
         ),
         (
             "CRLF",
             "enum S:\r\n    A\r\n    B\r\nfn main():\r\n    let s: S = A\r\n    match s:\r\n        A: print(1)\r\n",
+            "B: print(1)",
+        ),
+        (
+            "match trong ngoặc",
+            "enum S:\n    A\n    B\nfn main():\n    let s: S = A\n    let x = (match s:\n        A: 1\n    )\n    print(x)\n",
+            "B: 1",
+        ),
+        (
+            "record pattern",
+            "type P:\n    x: int\nenum S:\n    A(p: P)\n    B\nfn main():\n    let s: S = A(P(x: 1))\n    match s:\n        A({x}): print(1)\n",
+            "B: print(1)",
         ),
     ];
-    for (ten_ca, text) in cac_ca {
+    for (ten_ca, text, can_co) in cac_ca {
         let vao = format!(
             "{}{}{}",
             khung(&init()),
@@ -851,10 +866,51 @@ fn lsp_code_action_vs0402_khong_sinh_quickfix() {
             "ca {ten_ca} phải có diagnostic VS0402 thật: {out}"
         );
         let ds = ket_qua(body_id(&out, 2));
+        let i = ds
+            .iter()
+            .position(|a| {
+                matches!(a, Value::Map(kv)
+                    if truong_chuoi(kv, "kind") == "quickfix"
+                        && truong_chuoi(kv, "title").contains("Thêm nhánh"))
+            })
+            .unwrap_or_else(|| panic!("ca {ten_ca}: thiếu quick-fix VS0402: {ds:?}"));
+        let Value::Map(action) = &ds[i] else {
+            panic!("action phải là object")
+        };
+        let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
+        assert_eq!(edits.len(), 1, "ca {ten_ca}");
+        let moi = ap_dung(text, &edits[0]);
         assert!(
-            !ds.iter().any(|a| matches!(a, Value::Map(kv)
-                if truong_chuoi(kv, "title").contains("nhánh"))),
-            "ca {ten_ca}: VS0402 không được sinh quick-fix chèn nhánh ở v0.5.0: {ds:?}"
+            moi.contains(can_co),
+            "ca {ten_ca}: edit phải chèn `{can_co}`: {moi:?}"
+        );
+        if *ten_ca == "CRLF" {
+            assert!(
+                moi.contains("        B: print(1)\r\n"),
+                "CRLF phải giữ EOL: {moi:?}"
+            );
+            assert!(
+                !moi.contains("        B: print(1)\n"),
+                "không trộn LF: {moi:?}"
+            );
+        }
+        let p = std::env::temp_dir().join(format!(
+            "vis-vs0402-cst-{}-{}.vis",
+            std::process::id(),
+            ten_ca.replace(' ', "-")
+        ));
+        std::fs::write(&p, &moi).unwrap();
+        let o = Command::new(crate::common::vis_bin())
+            .args(["check", p.to_str().unwrap()])
+            .output()
+            .expect("chạy vis check");
+        let _ = std::fs::remove_file(&p);
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "ca {ten_ca}: sau quick-fix phải check xanh: {}{}",
+            String::from_utf8_lossy(&o.stdout),
+            String::from_utf8_lossy(&o.stderr)
         );
     }
 }

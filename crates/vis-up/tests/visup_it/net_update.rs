@@ -1432,6 +1432,31 @@ fn st405c_e2e_lien_chuoi_130_140_pin_plus_component_verify() {
     let _ = std::fs::remove_dir_all(&home);
 }
 
+/// **ST-835 (`VD-860`)** — `visup update 0.5.0` (và `default_toolchain` dạng version)
+/// phải bị chặn **trước HTTP**, exit 2, kèm hướng dẫn tên kênh thay vì 404 mù mờ.
+#[test]
+fn st835_update_chi_nhan_ten_kenh() {
+    let home = tmp("upd-channel");
+    let (c, o, e) = run_visup(&home, &["update", "0.5.0"]);
+    assert_eq!(c, 2, "update số version phải exit 2: {o}\n{e}");
+    assert!(e.contains("chỉ nhận tên kênh"), "{e}");
+    assert!(e.contains("stable"), "phải chỉ tên kênh hợp lệ: {e}");
+    assert!(
+        e.contains("toolchain install"),
+        "phải chỉ cách ghim bản: {e}"
+    );
+
+    std::fs::write(
+        home.join("settings.toml"),
+        "default_toolchain = \"0.5.0\"\n",
+    )
+    .expect("ghi settings");
+    let (c, o, e) = run_visup(&home, &["update"]);
+    assert_eq!(c, 2, "default_toolchain số version phải exit 2: {o}\n{e}");
+    assert!(e.contains("chỉ nhận tên kênh"), "{e}");
+    let _ = std::fs::remove_dir_all(&home);
+}
+
 #[test]
 fn st405c_component_remove_khong_ton_tai_bao_loi() {
     let home = tmp("c-rm-no");
