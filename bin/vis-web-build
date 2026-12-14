@@ -24,7 +24,7 @@
 #      với tệp nguồn, use nằm trong allowlist thuần bộ nhớ, code ≤ 64 KiB, topic đúng enum,
 #      level 1..5, title/description không rỗng) rồi sinh dist/examples.json từ vi-du/.
 #   7. Lắp web/dist/: tĩnh của web/ + vendor/ + guide/ (trang hướng dẫn tĩnh nếu có)
-#      + wasm <sha8> + playground.json của dist
+#      + content/ (markdown theo ngữ nếu có) + wasm <sha8> + playground.json của dist
 #      (ghi thêm wasmUrl trỏ tới assets/vis-wasm-run-<sha8>.wasm).
 #   8. node --check mọi JS trong dist (app.js, worker.js, vendor/wasi-shim/*.js) qua bản
 #      chép tạm .mjs; thiếu node thì cảnh báo và bỏ qua chứ không dừng đóng gói.
@@ -58,7 +58,7 @@ if [ "$MODE" = dry-run ]; then
   plan "SHA8=\$(sha256sum $WASM_SRC | cut -c1-8)  # đặt tên assets/vis-wasm-run-<sha8>.wasm"
   plan "# TODO strip name section: chưa chốt — xem chú thích đầu file, bước này bị bỏ qua"
   plan "python3: kiểm web/examples.json theo lessons-design §3.3 rồi sinh web/dist/examples.json từ vi-du/"
-  plan "lắp web/dist/: index.html playground.html style.css app.js worker.js playground.js mini-game.js repl.js highlight.js vendor/ brand/ + guide/ nếu có + wasm <sha8> + playground.json (ghi thêm wasmUrl)"
+  plan "lắp web/dist/: index.html playground.html style.css app.js worker.js playground.js mini-game.js repl.js highlight.js vendor/ brand/ + guide/ nếu có + content/ nếu có + wasm <sha8> + playground.json (ghi thêm wasmUrl)"
   plan "node --check (qua bản chép .mjs tạm): dist/app.js dist/worker.js dist/playground.js dist/mini-game.js dist/repl.js dist/highlight.js dist/vendor/wasi-shim/*.js"
   plan "cổng ngân sách: gzip -9 của wasm đích <= 2097152 B"
   plan "unset CARGO_TARGET_DIR  # artifact đích là đường canonical của workspace"
@@ -105,6 +105,7 @@ for d in en ja zh ko; do if [ -d "web/$d" ]; then cp -r "web/$d" "$DIST/$d"; fi;
 if [ -f web/examples-i18n.json ]; then cp web/examples-i18n.json "$DIST/"; fi
 cp -r web/vendor web/brand "$DIST/"
 if [ -d web/guide ]; then cp -r web/guide "$DIST/guide"; fi
+if [ -d web/content ]; then cp -r web/content "$DIST/content"; fi
 cp "$WASM_SRC" "$DIST/assets/vis-wasm-run-$SHA8.wasm"
 # **VD-588**: đích không được là symlink và sha bản chép phải khớp bản vừa build —
 # chặn đường đóng băng artifact cũ qua symlink trong cây nguồn.

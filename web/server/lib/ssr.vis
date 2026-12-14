@@ -12,6 +12,7 @@ use std.list
 use std.map
 use std.str
 use ./i18n
+use ./content
 
 # Dấu phân cách khoá trong map phẳng: `<id>` + US + `<lang>`.
 const SEP: str = "\u{1f}"
@@ -172,8 +173,12 @@ fn chen_template_fallback(html: str) -> str:
         None: html
 
 # Render một trang HTML: template đọc từ `duong` (đường dẫn file thật), `p` là URL path.
-pub fn render_trang(duong: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str]) -> Result[str, Error]:
+pub fn render_trang(duong: str, p: str, static_dir: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str]) -> Result[str, Error]:
     let html = fs.read(duong)?
+    let body_md = tai_noi_dung(static_dir, p)
+    var shell = html
+    if body_md != "":
+        shell = thay_main(html, body_md)
     let lang = ngon_ngu_trang(p)
-    let co_code = chen_code(html, lang, ma, ids)
+    let co_code = chen_code(shell, lang, ma, ids)
     Ok(chen_jsonld(chen_i18n(chen_template_fallback(co_code), p, bang_ngu), p, lang))

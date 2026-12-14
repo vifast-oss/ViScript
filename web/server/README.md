@@ -19,9 +19,17 @@ Kiến trúc tách tệp:
 | `lib/auth.vis` | cookie phiên HMAC, rate-limit, trang `/login` |
 | `lib/admin.vis` | dashboard `/admin` không JS + CSV |
 | `lib/ssr.vis` | render HTML động: chèn code tour, JSON-LD, fallback code cho bot |
+| `lib/markdown.vis` | renderer Markdown subset runtime (heading, list, code, table, link an toàn) |
+| `lib/content.vis` | đọc `content/<lang>/guide/*.md` và thay ruột `<main>` của HTML shell |
 
 Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ), `deploy/` (Dockerfile dev/production,
-compose và `vis-web-deploy.sh`).
+compose và `vis-web-deploy.sh`), `../content/` (nội dung markdown theo ngữ).
+
+**Nội dung markdown (VD-870/871)**: mỗi trang có thể có bản markdown tại
+`web/content/<lang>/guide/<slug>.md`; `vis-web-build` copy sang `dist/content/`, SSR render
+rồi thay phần `<main>` của HTML shell. Trang chưa có markdown vẫn dùng HTML tĩnh (fallback
+từng trang). Renderer chỉ hỗ trợ subset có kiểm soát, escape toàn bộ text và lọc link;
+fenced code thường dùng `<pre class="code">`, còn `vis embed` mount editor như cũ.
 
 **SSR động (VD-867)**: mọi trang `.html` đi qua `lib/ssr.vis` trước khi trả. Server chèn
 code 20 bài tour (đúng ngữ theo path) vào placeholder `.pg-embed`, thêm JSON-LD

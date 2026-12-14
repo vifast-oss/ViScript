@@ -91,7 +91,7 @@ fn main():
                 Some(html):
                     return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
                 None:
-                    match render_trang(duong, p, ma_ssr, ids_ssr, i18n_ssr):
+                    match render_trang(duong, p, static_dir, ma_ssr, ids_ssr, i18n_ssr):
                         Ok(html):
                             ssr_cache = map.insert(ssr_cache, p, html)
                             return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
