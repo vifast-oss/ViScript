@@ -12466,12 +12466,13 @@
         "bcacf1fb",
         "784dbab3",
         "6ee51ed5",
-        "c5a76e24"
+        "c5a76e24",
+        "ff59ca30"
       ],
       "gates": [
         "fast"
       ],
-      "note": "Máy chủ web ViScript+SQLite; lang-detect IP>trình duyệt; i18n 5 tệp 61 khóa; cổng build bắt văn xuôi Anh/title/meta/thuộc tính; dịch trọn ZH/KO; sửa lang-detect/nav/repl/worker/server"
+      "note": "Máy chủ web ViScript+SQLite; lang-detect IP>trình duyệt; i18n 5 tệp 61 khóa; cổng build bắt văn xuôi Anh/title/meta/thuộc tính; dịch trọn ZH/KO; sửa lang-detect/nav/repl/worker/server; bỏ liên kết mini-game VI khỏi 24 trang dịch"
     }
   ],
   "gates": {
