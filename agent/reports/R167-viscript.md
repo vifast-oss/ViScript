@@ -2,7 +2,7 @@
 # R167: Pha 3 mới Async v2 — phase A (`ST-842..845`)
 
 - **Round:** R167 (nối R166)
-- **HEAD nền:** `65cbfdfa` (`[ST-00]` nghiệm thu, nền `9a268971` `[ST-842..845]`) trên nhánh `plan/phase3-async-v2`, nền `b2d248d2` (`[ST-00]` mở `VD-875`)
+- **HEAD nền:** `e64789fe` (`[ST-00]` nghiệm thu, nền `9a268971` `[ST-842..845]`) trên nhánh `plan/phase3-async-v2`, nền `b2d248d2` (`[ST-00]` mở `VD-875`)
 - **Ngày:** 2026-12-14
 - **Trạng thái:** `ST-842`/`ST-843`/`ST-845` **DONE**; `ST-844` **REVIEW** (phase A xong, `ST-844b/c` chưa làm); chờ chủ dự án duyệt trước tag `v0.6.0`
 
