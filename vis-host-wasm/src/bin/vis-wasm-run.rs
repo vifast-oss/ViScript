@@ -22,7 +22,7 @@ Dùng: vis-wasm-run [--interp|--vm] [--preopen <guest>[=<host>][@ro]]... [--stdi
 \n\
   --interp            chạy thông dịch (mặc định)\n\
   --vm                biên dịch VBC1 rồi chạy máy ảo\n\
-  --lang <vi|en|ja>   ngôn ngữ chẩn đoán (mặc định: VIS_LANG môi trường, rồi vi)\n\
+  --lang <vi|en|ja|zh|ko>   ngôn ngữ chẩn đoán (mặc định: VIS_LANG môi trường, rồi vi)\n\
   --preopen SPEC      cấp thư mục cho std.fs; lặp lại được; hậu tố @ro = chỉ đọc\n\
   --stdin             đọc nguồn từ stdin (chế độ script)\n\
   -h, --help          in trợ giúp\n\
@@ -62,13 +62,13 @@ fn main() -> ExitCode {
             "--lang" => {
                 i += 1;
                 let Some(v) = raw.get(i) else {
-                    eprintln!("vis-wasm-run: `--lang` cần giá trị (vi|en|ja)");
+                    eprintln!("vis-wasm-run: `--lang` cần giá trị (vi|en|ja|zh|ko)");
                     return ExitCode::from(2);
                 };
                 match vis_diag::Lang::parse(v) {
                     Some(l) => lang = l,
                     None => {
-                        eprintln!("vis-wasm-run: ngôn ngữ không rõ `{v}` (vi|en|ja)");
+                        eprintln!("vis-wasm-run: ngôn ngữ không rõ `{v}` (vi|en|ja|zh|ko)");
                         return ExitCode::from(2);
                     }
                 }
@@ -78,7 +78,7 @@ fn main() -> ExitCode {
                 match vis_diag::Lang::parse(v) {
                     Some(l) => lang = l,
                     None => {
-                        eprintln!("vis-wasm-run: ngôn ngữ không rõ `{v}` (vi|en|ja)");
+                        eprintln!("vis-wasm-run: ngôn ngữ không rõ `{v}` (vi|en|ja|zh|ko)");
                         return ExitCode::from(2);
                     }
                 }

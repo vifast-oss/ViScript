@@ -220,13 +220,13 @@ fn main() -> ExitCode {
                             }
                             None => {
                                 eprintln!(
-                                    "vis explain: ngôn ngữ không hỗ trợ `{v}` (vi|en|ja|all)"
+                                    "vis explain: ngôn ngữ không hỗ trợ `{v}` (vi|en|ja|zh|ko|all)"
                                 );
                                 return ExitCode::from(2);
                             }
                         },
                         None => {
-                            eprintln!("vis explain: `--lang` cần giá trị vi|en|ja|all");
+                            eprintln!("vis explain: `--lang` cần giá trị vi|en|ja|zh|ko|all");
                             return ExitCode::from(2);
                         }
                     },
@@ -252,7 +252,9 @@ fn main() -> ExitCode {
                     return ExitCode::from(2);
                 }
                 if all_lang && json_ra {
-                    eprintln!("vis explain: `--json` không hỗ trợ `--lang all` (chọn vi|en|ja)");
+                    eprintln!(
+                        "vis explain: `--json` không hỗ trợ `--lang all` (chọn vi|en|ja|zh|ko)"
+                    );
                     return ExitCode::from(2);
                 }
                 let ql = q.to_lowercase();
@@ -321,7 +323,9 @@ fn main() -> ExitCode {
                     return ExitCode::from(2);
                 }
                 if all_lang && json_ra {
-                    eprintln!("vis explain: `--json` không hỗ trợ `--lang all` (chọn vi|en|ja)");
+                    eprintln!(
+                        "vis explain: `--json` không hỗ trợ `--lang all` (chọn vi|en|ja|zh|ko)"
+                    );
                     return ExitCode::from(2);
                 }
                 // `explain --list` phủ **cả ba** sổ đã cấp (01xx + 02xx + 03xx, VD-44 #7).
@@ -378,7 +382,7 @@ fn main() -> ExitCode {
                     Some(c) => {
                         if all_lang && json_ra {
                             eprintln!(
-                                "vis explain: `--json` không hỗ trợ `--lang all` (chọn vi|en|ja)"
+                                "vis explain: `--json` không hỗ trợ `--lang all` (chọn vi|en|ja|zh|ko)"
                             );
                             return ExitCode::from(2);
                         }
