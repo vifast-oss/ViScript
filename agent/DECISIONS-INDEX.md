@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-893`, 2026-12-15). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-894`, 2026-12-15). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **882** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **883** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -896,3 +896,4 @@
 | VD-891 | Nghiệm thu `R174`: sóng Pha 7 bổ sung `ST-866..867` (Agent 0, 2026-12-15) | đã chốt | 12036 |
 | VD-892 | Phê duyệt tổng thể Kế hoạch Hoàn thiện Ngôn ngữ, Module DX, Stdlib & Công cụ (`ST-868..882`, `ADR-024`/`ADR-025`); hoãn tối ưu hiệu năng thêm (Agent 0, 2026-12-15) | đã chốt | 12052 |
 | VD-893 | Sửa đổi `ADR-024` §2 (`ST-868`): cú pháp `use a, b` & `use prefix:` (bỏ `{}`), ghi rõ vì sao không có `use std.*` (Agent 0, 2026-12-15) | đã chốt | 12114 |
+| VD-894 | Thiết kế lại sạch Hệ thống Module v2 (`ADR-024` / `ST-868` + `ST-868b`): cô lập `mod_id`, namespace mặc định, `as`, `from ... use`, `../` (Agent 0, 2026-12-15) | đã chốt | 12134 |

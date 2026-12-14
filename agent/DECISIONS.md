@@ -12130,3 +12130,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      `map`/`list`/`env`/`args`/`json`) kèm `VS0211`, kéo ngầm `SqlValue`/`RowSet` từ `std.sqlite`,
      và làm mờ phụ thuộc/LSP autocomplete. (`.vish` vẫn tự bật sẵn `std.*` như cũ.)
 - **Tiếp theo**: Agent 2 thực thi `ST-868..880` theo [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) bản cập nhật.
+
+### VD-894 — Thiết kế lại sạch Hệ thống Module v2 (`ADR-024` / `ST-868` + `ST-868b`): cô lập `mod_id`, namespace mặc định, `as`, `from ... use`, `../` (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: rà soát sâu trước khi khởi chạy Pha 4A phát hiện 4 lệch lạc gốc ở tầng module v1:
+  (1) `use std.math` buộc `math.sin()` trong khi `use ./math` lại đổ hết `pub` ra phạm vi tệp;
+  (2) mọi tệp hạ chung `frame = 0` trong `co_so.rs:78-87, 740-751` mà `declare()` không lọc `mod_of`, làm hai tệp khác nhau cùng đặt **hàm riêng tư** `fn helper()` hay `pub fn parse()`/`type Config` bị `VS0302`, đồng thời `codegen.rs:298-327` lập bảng `fmap_ten`/`fparams` và `dyn` `{Type}::{method}` theo tên trần;
+  (3) thiếu `as` alias và `from <mod> use <items>` gây kẹt khi dùng nhiều thư viện trùng tên hàm/module;
+  (4) thiếu `use ../` (`dotted_path` ở `khai_bao.rs:153` chỉ nhận `.` đơn) khiến `tests/` ngoài không nhập được `../lib/*`.
+  Chủ dự án xác nhận dự án chưa phát hành cộng đồng rộng ⇒ **cho phép cắt sạch không giữ tương thích ngược cũ**.
+- **Quyết định**: nâng cấp toàn diện [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) và chia thi công thành **`ST-868` → `ST-868b` → `ST-869`**:
+  1. **Thống nhất Namespace-by-Default cho MỌI `use`** (`std.*`, `./*`, `../*`, `pkg.*`): `use ./math` chỉ ràng buộc namespace `math` (gọi `math.abc()`, `math.Vector(...)`, `math.Shape.Circle`, `dyn math.Area`), không tự đổ ký hiệu ra phạm vi tệp; `use` vẫn giữ 3 dạng `,` / `:` 1 dòng / khối `INDENT` (0 `{}`), cấm `use std.*` và `pub use` (Pha 4A), bổ sung **`as <bí danh>`** theo ngữ cảnh và cảnh báo `VS0211` khi biến cục bộ che bất kỳ namespace module nào.
+  2. **Nhập chọn lọc gọi trần `from <mod> use <items>`**: hỗ trợ cả 1 dòng lẫn khối `INDENT` + `as`, `from` là định danh theo ngữ cảnh (lookahead token kế `use` nên không gãy `let from`/`from(x)`), phủ cả `std.*`, `./*`, `../*`, `pkg.*` và kiểm đụng tên `VS0302`/`VS0703`/`VS0301`.
+  3. **Đường dẫn cha `use ../`**: nhận `Punct("..")` + `/` trong `dotted_path`, chặn thoát biên gốc dự án/symlink ngoài bằng `VS0701`, vá `duong_dan.rs` (`rel_cua` và `ung_vien`).
+  4. **Cô lập `mod_id` từ Lowering đến VM/Interp (`ST-868`)**: `Lowerer::declare` kiểm `VS0302` theo từng `mod_id`; VM `codegen` + `vis-interp` điều phối hàm người dùng và `impl`/`dyn` theo `sym`/`RecId`/`EnumId` thay tên chuỗi trần; chỉ `mod_id == 0` đăng ký entry `main`.
+  5. **Lát chuyển đổi sạch toàn repo (`ST-868b`)**: nâng `vis-fmt`, `vis-doc` (`trich_uses` CST), `vis-lsp`, `vis new`, và chuyển toàn bộ `web/server/**`, `test/**`, `crates/vis-cli/tests/**`, `docs/SPEC.md`, `doc-examples`, `examples/` sang Module v2 (0 legacy).
+  6. **Giữ `ST-869` (`vis test` + `pub(test)`)** tương thích đầy đủ với `use ../`, `ns.item` và `from ... use ...`.
+- **Tiếp theo**: regen `DECISIONS-INDEX.md`, cập nhật `QUEUE.md`/`ACTIVE.md`/`STATE.md`/`ROADMAP.md`/`KE-HOACH`, đẩy `[ST-00]` để Agent 2 thi công `ST-868 → ST-868b → ST-869..880`.

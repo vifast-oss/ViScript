@@ -1,126 +1,204 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ADR-024 — Nhập nhiều/nhóm `use` (`a, b` & `prefix:`), vá `vis test` & tầm nhìn `pub(test)`
+# ADR-024 — Hệ thống Module v2: Cô lập `mod_id`, Namespace-by-Default, `as`, `from ... use`, `../` & `pub(test)`
 
 | Trường | Giá trị |
 |---|---|
-| **Trạng thái** | **`ACCEPTED`** — chốt bởi `VD-892` & sửa đổi công thái học `VD-893` (Agent 0, 2026-12-15); thi công `ST-868` & `ST-869` |
-| **Căn cứ** | Kinh nghiệm thực tế `web/server/*.vis` (`use` nhiều dòng rời rạc); chuẩn cú pháp ViScript (`derives A, B`, `:` + thụt lề `INDENT`/`DEDENT`); `crates/vis-loader/src/modules/nap.rs`; `crates/vis-types/src/lower/co_so.rs`; `crates/vis-cli/src/vistest/ca.rs` |
-| **Phạm vi** | **0** API-STD mới (`420/27`); **0** mã lỗi mới (`API-CODES = 57`); **0** dep; **0** `unsafe`; **giữ `VBC1 VERSION = 2`**, `Value = 32B` |
+| **Trạng thái** | **`ACCEPTED`** — khởi tạo `VD-892`, chỉnh `,`/`:` `VD-893`, **thiết kế lại sạch không giữ tương thích ngược ở `VD-894`** (Agent 0, 2026-12-15); thi công **`ST-868` → `ST-868b` → `ST-869`** |
+| **Căn cứ** | Lệch mô hình `use std.*` vs `use ./*` và lỗi rò rỉ/đụng tên ở `crates/vis-types/src/lower/co_so.rs:78-87, 740-813`, `kieu.rs:295-324`, `expr/ong.rs:79-124`, `crates/vis-loader/src/modules/{nap.rs,duong_dan.rs}`, `crates/vis-bytecode/src/codegen.rs:291-334`, `crates/vis-cli/src/vistest/ca.rs:52-90` |
+| **Phạm vi** | **0** API-STD mới (`420/27`); **0** mã lỗi mới (`API-CODES = 57`); **0** dep Cargo mới; **0** `unsafe`; **giữ `VBC1 VERSION = 2`**, `Value = 32B` |
 
 ---
 
-## 1. Vấn đề cần giải quyết
+## 1. Năm khuyết tật gốc của mô hình cũ & Quyết định Cắt sạch (`VD-894`)
 
-1. **Lặp dòng `use` (`ST-868`)**: Grammar `use_decl := 'use' dotted_path` (`crates/vis-syntax/src/parse/khai_bao.rs:142`) chỉ nhận một đường dẫn phẳng (`use std.fs`, `use ./util`, `use pkg.ten.mod`). Tệp thật như `web/server/main.vis` hay `web/server/lib/ssr.vis` phải lặp 5–8 dòng `use std.*` và `use ./lib/*`.
-   - **Vì sao KHÔNG dùng `{}` (chốt `VD-893`)**: ngoặc nhọn `{}` tốn `Shift`, dễ lẫn với record/map literal, đi ngược phong cách `:` + thụt lề và `,` trần (`type X derives Eq, Show, Json:`, `trait T: A, B:`) của ViScript, lại không trộn được nhiều gốc trên một dòng.
-   - **Vì sao KHÔNG có `use std.*`**: trong `crates/vis-types/src/lower/expr/ong.rs:88-95`, mọi tên trong `std_mods` sẽ **chiếm quyền phân giải** `m.fn(...)` trên biến cục bộ trùng tên (27 tên rất hay dùng như `url`, `path`, `log`, `hash`, `env`, `map`, `list`, `str`, `args`, `time`, `bytes`, `json`, `proc`, `net`, `io`) và kích cảnh báo `VS0211`, đồng thời mở ngầm `SqlValue`/`RowSet` từ `std.sqlite` (`co_so.rs:818`), làm mờ ranh giới phụ thuộc và đổ toàn bộ 420 hàm vào LSP autocomplete. (Chế độ `.vish` đã tự mở sẵn `std.*` mà không cần `use`.)
-2. **Test hàm nội bộ không cần mở `pub` (`ST-869`)**:
-   - Cơ chế `duoc_thay()` (`crates/vis-types/src/lower/co_so.rs:803-813`) và `pub_types`/`pub_traits` (`nap.rs:409-453`) chỉ kiểm tra nhị phân `Symbols.pub_of: Vec<bool>`. Muốn test hàm nội bộ từ thư mục `tests/` ngoài, lập trình viên buộc phải mở `pub`, làm lộ API nội bộ ra `vis doc --public-only`, gợi ý LSP và người dùng ngoài.
-   - Cơ chế `test fn` cùng tệp hiện có bị lỗi kỹ thuật trong `crates/vis-cli/src/vistest/ca.rs:52-90`: `vis test` thay chữ thành `fn main` rồi ghi ra tệp tạm **`/tmp/vis-test-<rand>/t.vis`**, làm mất thư mục gốc khiến mọi `use ./sibling` hoặc `vis.lock` đều gãy **`VS0701`**; ngoài ra nếu tệp đã có `fn main()` sẵn thì biến `test fn` thành `fn main` gây trùng **`VS0302`**.
+Do ViScript chưa phát hành chính thức cho cộng đồng rộng và được chủ dự án phê duyệt **không giữ di sản cũ**, `VD-894` chốt thay toàn diện 5 điểm yếu gốc thay vì vá chắp:
+
+1. **Bất nhất mô hình gọi**: `use std.math` bắt buộc `math.sin(x)` (không gọi trần `sin`), trong khi `use ./math` lại đổ hết ký hiệu `pub` vào tầm nhìn tệp để gọi trần `abc()` (không nhất quán và không gọi được `math.abc()` ở cấp giá trị/kiểu một cách chuẩn).
+2. **Mất cô lập phạm vi giữa các module (`co_so.rs:78-87, 740-751`)**: mọi tệp đều hạ vào **cùng `frame = 0`** của một bảng `Symbols` dùng chung, và `declare()` kiểm tra `in_frame(frame, name)` mà **không lọc `mod_of`**. Hậu quả là hai module khác nhau (`a.vis` và `b.vis`) thậm chí **không thể cùng có hàm riêng tư `fn helper()`** hoặc cùng có `pub fn parse()` / `type Config` / `enum Status` vì bị `VS0302` (`"khai báo trùng"`). Ở tầng thực thi, `codegen.rs:298-327` còn lập chỉ mục `g.fmap_ten` và `g.fparams` theo tên trần `fname` và sinh khoá `dyn` `{Type}::{method}` không phân biệt module.
+3. **Thiếu bí danh `as`, nhập có chọn lọc `from ... use ...` và gom `,`/`:` không `{}`**: dễ đụng tên khi dùng hai thư viện cùng hàm `parse()` hay hai module cùng tên cuối `./v1/math` và `./v2/math`; phải lặp nhiều dòng `use` (`web/server/*.vis`).
+4. **Không `use ../` cho thư mục `tests/` ngoài**: lexer đã quét `..` thành một token `Punct("..")` (`SPEC-lex.md` §5), nhưng `dotted_path` (`khai_bao.rs:153-165`) chỉ nhận `.` đơn và `duong_dan.rs:104-118` chỉ rút `rel` theo `file_name()` khi ra khỏi `main_dir`.
+5. **`vis test` mất thư mục gốc & thiếu `pub(test)`**: `vistest/ca.rs:52-90` ghi bản sửa ra `/tmp/vis-test-<rand>/t.vis` làm gãy `use ./sibling` và `vis.lock`, đụng `fn main()`, và thiếu tầm nhìn trung gian để test hàm nội bộ mà không phải phơi `pub` ra tài liệu/LSP ngoài.
 
 ---
 
-## 2. Thiết kế `ST-868` — Nhập nhiều & nhóm `use` không dùng `{}`
+## 2. Thiết kế `ST-868` — Hệ thống Module v2 (Cô lập + Namespace + `as` + `from ... use` + `../`)
 
-### 2.1 Cú pháp (3 dạng tự nhiên, 100% tương thích ngược `use` đơn cũ)
+### 2.1 Nguyên lý thống nhất: Namespace mặc định cho MỌI nguồn
+
+Mọi câu lệnh `use` — bất kể `std.*`, `./*`, `../*`, hay `pkg.*` — **đều ràng buộc đúng MỘT tên namespace cục bộ** (tên mặc định là đoạn cuối của đường dẫn đã bỏ `.vis`/`.vish`, hoặc tên sau **`as`**):
+
+```python
+use std.math                        # ràng buộc `math` -> math.sin(x), math.PI
+use ./math                          # ràng buộc `math` -> math.abc(), math.Vector, math.MAX
+use ./lib/db                        # ràng buộc `db`   -> db.connect(), db.Conn
+use ../lib/auth as a                # ràng buộc `a`    -> a.verify(), a.Token
+use pkg.web.router                  # ràng buộc `router` -> router.Router
+```
+
+- **Không đổ ngầm ký hiệu ra phạm vi toàn tệp**: `use ./math` **không** cho gọi trần `abc()`, buộc gọi tường minh **`math.abc()`**.
+- **Đầy đủ thực thể qua `ns.Item`**:
+  - Giá trị / hàm / `cmd` / hằng: `math.abc(1)`, `math.PI`
+  - Kiểu record / newtype / alias (ở chú thích kiểu, generic, khởi tạo, pattern):
+    - `let p: shapes.Point = shapes.Point(x: 1, y: 2)`
+    - `match p: shapes.Point(x, y): ...`
+  - Enum & biến thể:
+    - Kiểu: `let s: shapes.Shape = shapes.Shape.Circle(r: 2.0)`
+    - Khởi tạo & pattern: `match s: shapes.Shape.Circle(r): ...`
+  - Trait (ở `impl`, ràng buộc generic và `dyn`):
+    - `impl shapes.Area for MyRect:`
+    - `fn f[T: shapes.Area](x: T) -> dyn shapes.Area:`
+- **Bí danh `as` (theo ngữ cảnh — `as` đã không thuộc `KEYWORDS`, giữ 40 từ khoá)**:
+  - Khi viết `use ./math as m`, **chỉ** ràng buộc `m` (`math` không bị chiếm tên, có thể `let math = 1` không cảnh báo `VS0211`).
+  - Trùng tên namespace đích trong cùng tệp (`use ./v1/math, ./v2/math` hoặc `use std.http, ./http`) ⇒ **`VS0703`** tại mục sau kèm gợi ý: `"trùng namespace \`http\` — dùng \`as\`: \`use ./http as app_http\`"`.
+  - Hai câu lệnh trỏ tới **cùng** tệp/module bằng `use` (vd `use ./math` và `use ./math as m`) ⇒ **`VS0703`**. Ngược lại, **kết hợp `use ./math` với `from ./math use PI` trong cùng tệp là HỢP LỆ** (nạp đồ thị một lần, vừa dùng được `math.*` vừa dùng trần `PI`).
+
+### 2.2 Nhập nhiều, nhóm tiền tố `:` (không `{}`) và không wildcard `*`
 
 ```ebnf
 use_decl      := 'use' (use_prefix ':' use_group | use_path_list)
-use_path_list := dotted_path (',' dotted_path)*
-use_prefix    := ['.'] ['/'] IDENT (('.' | '/') IDENT)*
-               | '.' ['/']
+use_path_list := use_target (',' use_target)*
+use_target    := mod_path ['as' IDENT]
+use_prefix    := '..' ('/' '..')* ['/' (IDENT ('/' IDENT)*)?]
+               | '.' '/' (IDENT ('/' IDENT)*)?
+               | '.'
+               | IDENT ('.' IDENT)*
 use_group     := use_entry (',' use_entry)*                       (* inline 1 dòng trước NEWLINE *)
                | NEWLINE INDENT use_line+ DEDENT                  (* khối thụt lề chuẩn ViScript *)
 use_line      := use_entry (',' use_entry)* [','] NEWLINE
-use_entry     := IDENT (('/' | '.') IDENT)*
+use_entry     := IDENT (('/' | '.') IDENT)* ['as' IDENT]
 ```
 
-Ba dạng viết hợp lệ (đều cho phép cả ở `.vis` lẫn `.vish`):
+Ba dạng hợp lệ (cả ở `.vis` lẫn ở vùng khai báo đầu tệp `.vish`):
 
-1. **Ít module hoặc trộn nhiều gốc trên 1 dòng** (0 `Shift` ngoặc):
-   ```python
-   use std.fs, std.str, ./util
-   ```
-2. **Nhiều module chung tiền tố trên 1 dòng** (dùng `:` tách tiền tố + `,`):
-   ```python
-   use std: bytes, crypto, env, fs, http, io
-   use ./lib: db, i18n, headers, util
-   use ./: i18n, content
-   use pkg.web: router, auth
-   ```
-3. **Rất nhiều module — xuống dòng bằng `INDENT`/`DEDENT` chuẩn ViScript**:
-   ```python
-   use std:
-       bytes, crypto, env
-       fs, http, io
-   use ./lib:
-       db, i18n
-       headers, util
-   ```
-   *(Trong khối `INDENT`, mỗi dòng nhận 1 hoặc nhiều `use_entry` ngăn bằng `,`, cho phép dấu `,` tuỳ chọn ở cuối dòng và bỏ qua dòng trống/chú thích; ở dạng 1 dòng thì **không** cho dấu `,` thừa cuối dòng ⇒ `VS0201`.)*
+```python
+# 1) Danh sách phẳng trộn gốc (0 ngoặc Shift):
+use std.fs, std.str as s, ./math, ../lib/auth as a
 
-### 2.2 Quy tắc phân giải, chống nhập nhằng & báo lỗi rõ
+# 2) Nhóm tiền tố 1 dòng với `:` (kể cả `as`):
+use std: bytes, crypto as c, env, fs, http, io
+use ./lib: db as database, i18n, headers, util
+use ../lib: auth, cfg
 
-- **Không trộn `,` với `:` hoặc tiền tố ngầm**:
-  - Không có `:` (`use a, b`) ⇒ mọi phần tử đều là **đường dẫn đầy đủ**, không bao giờ đoán kế thừa tiền tố.
-  - Có `:` ⇒ vế trái `:` là **duy nhất 1 tiền tố**; nếu viết `use ./a, std: fs` ⇒ `VS0201` (*"không trộn `:` sau `,`; tách thành 2 câu lệnh `use`"*).
-  - Bên trong `use prefix:`, **cấm** `use_entry` bắt đầu bằng `.` hay `/` (vd `use std: ./util` ⇒ `VS0201` nhắc tách thành `use ./util` riêng).
-  - Cấm rỗng sau `:` (`use std:` rồi DEDENT/EOF ngay ⇒ `VS0201`/`VS0109`), cấm lặp `:`, cấm `{}` ở `use` (`use std.{a, b}` ⇒ `VS0201` kèm gợi ý *"dùng `use std: a, b`"*).
-- **Quy tắc nối `prefix` + `entry`**:
-  - Nếu `prefix` là `std` hoặc `pkg.*`: ghép thành segment chấm (`["std", "fs"]`, `["pkg", "web", "router"]`).
-  - Nếu `prefix` bắt đầu bằng `.` (tương đối: `./lib`, `./`, `.`, `./a/b`): **cấm** hậu tố `.vis`/`.vish` trên `prefix` (`use ./lib.vis: a` ⇒ lỗi rõ); ghép `prefix` + `entry` bằng `/` (lưu ý nếu `entry` kết thúc bằng `.vis`/`.vish` như `util.vis` thì giữ nguyên phần đuôi tệp `./lib/util.vis`, không tách thành `./lib/util/vis`).
+# 3) Khối thụt lề INDENT/DEDENT chuẩn ViScript (cho phép dấu `,` cuối dòng & chú thích):
+use std:
+    bytes, crypto as c, env
+    fs, http, io
+use ./lib:
+    db as database, i18n
+    headers, util
+```
 
-### 2.3 Lowering, Loader & Công cụ
+Quy tắc chặt (`VS0201` kèm gợi ý rõ):
+- Cấm trộn `:` sau `,` (`use ./a, std: fs` ⇒ `VS0201`); cấm mục con bắt đầu bằng `.`/`/` (`use std: ./util` hoặc `use ./a: ../b` ⇒ `VS0201`); cấm hậu tố `.vis`/`.vish` ở `prefix`; cấm rỗng sau `:` (`use std:` ⇒ `VS0201`/`VS0109`); cấm dấu `,` thừa cuối dòng ở dạng 1 dòng.
+- **Cấm `{}` ở `use` & `from`**: `use std.{a, b}` hoặc `from m use {a, b}` ⇒ `VS0201` gợi ý bỏ `{}` dùng `:` / `,`.
+- **Cấm wildcard `*`** (`use std.*`, `use ./lib/*`, `from ./m use *`) ⇒ `VS0201`: tránh 27 tên `std_mods` chiếm biến cục bộ phổ biến (`url`, `path`, `log`, `hash`, `env`, `map`, `list`, `args`, `str`, `io`, `json`...) kèm `VS0211`, tránh kéo ngầm `SqlValue`/`RowSet` từ `std.sqlite`, giữ minh bạch phụ thuộc và chất lượng LSP autocomplete. (Chế độ lệnh `.vish` giữ nguyên quy ước tự bật `std.*`.)
+- **Cấm `pub use` / `pub from`** trong Pha 4A: nếu viết `pub` trước `use` hoặc `from ... use` ⇒ `VS0201` nêu rõ `"chưa hỗ trợ re-export \`pub use\`"` để không lộ đồ thị gián tiếp.
 
-1. **CST & Span**: lưu từng phần tử (`dotted_path` trong `use_path_list` hoặc từng `use_entry` trong `use_group`) thành node con riêng giữ đúng `Span` nguồn ⇒ khi một phần tử thiếu tệp (`VS0701`), trùng (`VS0703`), vòng (`VS0702`), hoặc `std` không hỗ trợ (`VS0705`), chẩn đoán gạch chân **đúng tên mục bị lỗi** trong danh sách/khối.
-2. **HIR & Loader**: tách phẳng mỗi phần tử thành một `HItem::Use` / `(Vec<String>, Span)` theo đúng thứ tự xuất hiện (`nap.rs`, `vis-types/src/lower/khai_bao.rs`). Trùng lặp trong cùng 1 câu lệnh (vd `use std: fs, fs` hoặc `use ./a, ./a.vis`) hay xuyên câu lệnh ⇒ **`VS0703`** như cũ.
-3. **CLI & Tooling**:
-   - `crates/vis-cli/src/cli/doc.rs` (`trich_uses`): đọc danh sách đường dẫn đã giải từ CST thay vì tìm `"./"` theo dòng văn bản thô, để khối `use ./lib:\n    db, util` sinh đủ `uses: ["./lib/db", "./lib/util"]`.
-   - `crates/vis-lsp/src/analysis/module.rs` & `code_action.rs`: trích đủ module từ `HItem::Use` / `UseDecl` mới; `quickfix_use_std` kiểm tập `std_mods` thật thay vì tìm substring `"use std.<mod>"`.
-   - `crates/vis-fmt`: giữ chuẩn indent 4 dấu cách cho khối `use prefix:\n    ...` và khoảng trắng chuẩn sau `:` và `,` (kiểm chứng roundtrip 3 dạng + chú thích trong khối).
-   - `docs/SPEC.md` §3.1/§8.1 cập nhật cú pháp; có thể dọn gọn `use` trong `web/server/*.vis` làm ví dụ thật.
+### 2.3 Nhập chọn lọc gọi trần: `from <module> use <items>`
+
+Khi cần gọi trực tiếp (`sin(x)`, `abc()`, `Circle(...)`, `Area`) mà vẫn kiểm soát tĩnh 100%:
+
+```ebnf
+from_use_decl := 'from' mod_path 'use' from_group
+from_group    := from_item (',' from_item)*
+               | NEWLINE INDENT from_line+ DEDENT
+from_line     := from_item (',' from_item)* [','] NEWLINE
+from_item     := IDENT ['as' IDENT]
+```
+
+Ví dụ:
+```python
+from std.math use sin, cos, sqrt, PI
+from ./math use abc, Vector, PI as MATH_PI
+from ../lib/shapes use:
+    Point, Shape
+    Area, area
+```
+
+Ngữ nghĩa:
+- **`from` là định danh theo ngữ cảnh** (không vào `KEYWORDS`): tại đầu câu lệnh/item cấp tệp, parser lookahead qua `mod_path` — chỉ khi token kế là từ khoá `use` mới hạ `NodeKind::FromUseDecl` (nhờ vậy `let from = 1`, `fn from():`, `from(x)` vẫn hợp lệ bình thường; còn `from x import y` phát gợi ý dùng `from x use y`).
+- **Mọi thực thể visible** (`pub` hoặc `pub(test)` khi được phép): `fn`, `async fn`, `cmd`, `const`, `type` (gồm tên kiểu + constructor `Point(...)` + pattern `Point(x)`), `enum` (đưa tên `Shape` vào tầm nhìn để viết `Shape.Circle(...)` và match), `trait` (cho `impl Area for ...`, `[T: Area]`, `dyn Area`). Không truyền bắc cầu sang tệp khác.
+- **Chống đụng tên**:
+  - Đưa tên đã tồn tại ở cấp tệp hiện tại hoặc trùng từ 2 `from` khác nhau (`from ./a use parse` + `from ./b use parse`) ⇒ **`VS0302`** chỉ rõ cả 2 vị trí, gợi ý dùng `as` hoặc gọi qua namespace (`a.parse()` / `b.parse()`).
+  - Trùng trong cùng câu `from` (`from ./a use f, f`) ⇒ **`VS0703`**.
+  - Mục không tồn tại hoặc không visible trong module đích (`private`, hoặc `pub(test)` ở ngoài test) ⇒ **`VS0301`** gạch đúng span mục đó.
+- **`std.*` qua `from`**: `from std.math use sin as s` hạ thẳng tới builtin module `std.math::sin` (qua `ong.rs`/`co_so.rs`); `from std.sqlite use SqlValue, RowSet, open` bật quyền thấy kiểu `SqlValue`/`RowSet` tương ứng trong tệp đó.
+
+### 2.4 Đường dẫn cha `use ../` an toàn
+
+- Mở rộng `dotted_path()` (`khai_bao.rs:153`) nhận chuỗi tiền tố `..` (`Kind::Punct("..")`, đã có từ `SPEC-lex.md` §5) kèm `/`: `../util`, `../../shared/cfg`, `../lib/auth.vis`.
+- Trong `duong_dan.rs`:
+  - Xác định biên gốc dự án `goc_du_an` (thư mục chứa `vis.lock` hoặc `.git`, fallback `main_dir` nếu chạy tệp rời hoặc cho phép trong cây chung khi hợp lệ — luôn kiểm `canonicalize()` nằm trong `goc_du_an` khi có `.git`/`vis.lock`, **chặn thoát khỏi `$HOME`/gốc hoặc symlink thoát biên** bằng **`VS0701`**).
+  - Sửa `ung_vien()` chỉ bỏ qua thêm đuôi khi cuối cùng là `.vis` hoặc `.vish` (tránh tên thư mục có dấu chấm như `./v1.2/util` bị hiểu nhầm là đã có extension).
+  - Sửa `rel_cua()` khi tệp nằm ngoài/trên `main_dir` (vd `main_dir = project/tests`, nhập `../a/auth.vis` và `../b/auth.vis`): tính đường dẫn tương đối theo `goc_du_an` (hoặc `diff` với `..`) để **không bao giờ trùng `rel` `"auth.vis"`**.
+
+### 2.5 Cô lập `mod_id` toàn pipeline (`Lowerer` + `vis-bytecode` + `vis-interp`)
+
+1. **Tầng Lowering (`vis-types`)**:
+   - `Lowerer::declare` (`co_so.rs:740-751`): kiểm tra trùng **`VS0302` CHỈ trong cùng `self.opts.mod_id`** (và prelude/builtin khi cần, hoặc đụng tên `from ... use` của chính tệp đó). Nhờ vậy `a.vis` và `b.vis` hoàn toàn tự do đặt tên hàm/kiểu/hằng nội bộ trùng nhau (vd hai hàm `fn helper()`, hai `pub fn parse()`, hai `type Config`, hai `enum Status`).
+   - Bảo vệ shadowing namespace (`VS0211`): mở rộng cảnh báo che tên đang chỉ áp cho `std_mods` sang **mọi bí danh namespace đã `use` trong tệp** (`use ./math` ⇒ `let math = 1` cảnh báo `VS0211`). Gọi trực tiếp `math()` hoặc dùng `math` làm giá trị rời (không phải `math.item`) ⇒ **`VS0301`** nêu rõ `"\`math\` là namespace module — dùng \`math.<tên>\`"`.
+   - `LowerOptions` nâng cấp thành bảng ánh xạ có namespace tường minh (gồm danh sách `ns_imports: Vec<(String, ModImport)>` ánh xạ `alias -> { mod_id | std_mod, is_pkg }` và `from_imports: Vec<FromBinding>` ánh xạ `local_name -> { target_mod | std_mod, orig_name, item_kind }`).
+   - `kieu.rs`, `expr.rs`, `pat.rs`, `trait_impl/`: phân giải `ns.Type`, `ns.Type[T]`, `dyn ns.Trait`, `ns.Enum.Variant`, và `ns.Record(...)` nhất quán qua `ns_imports`.
+   - Bảo toàn `Span` từng mục con của `use` / `from` trong CST & `HItem::Use` để `VS0701`/`VS0702`/`VS0703`/`VS0705`/`VS0301` gạch **đúng từng phần tử lỗi**; hỗ trợ đầy đủ vùng khai báo đầu tệp `.vish` (`cmd/file.rs`, `co_so::ha_tien_to_khai`).
+2. **Tầng Thực thi (`vis-bytecode` + `vis-interp`) — cô lập thật không ghi đè theo tên**:
+   - **`vis-bytecode/src/codegen.rs`**: không dựa vào `g.fmap_ten` / `g.fparams` (theo tên hàm trần) cho gọi hàm hay tham số mặc định/đặt tên nữa — dùng **`f.sym`** (`g.fmap`) và **`idx`** (`g.fparams_by_fi`); tách hàm `main` khởi chạy **chỉ** lấy `fn main` của module gốc (`mod_id == 0`), không bị `fn main` ở tệp phụ (nếu có) ghi đè; phân biệt khoá `impl`/`dyn_methods` cho các kiểu trùng tên ở module khác nhau bằng tiền tố nội bộ theo `RecId`/`EnumId` (vẫn giữ tên hiển thị sạch khi in `Show`).
+   - **`vis-interp`**: rà tương ứng bảng hàm/global/closure/`impl`/`dyn` để gọi hàm & `impl` phân biệt theo `sym`/`RecId`/`EnumId` thay vì tên chuỗi trần, bảo đảm **`vis run` ≡ `vis run --vm` 100%** khi nhiều module cùng định nghĩa `fn helper()`, `type Config`, `impl Show for Config`.
 
 ---
 
-## 3. Thiết kế `ST-869` — Vá `vis test` & Tầm nhìn `pub(test)`
+## 3. Thiết kế `ST-868b` — Công cụ & Di chuyển sạch toàn repo (0 legacy)
 
-### 3.1 Vá `vis test` giữ ngữ cảnh tệp gốc (`vistest`)
+Sau khi lõi `ST-868` xanh, tách riêng 1 lát dọn toàn bộ công cụ và mã nguồn `.vis`/test/doc hiện hữu sang Module System v2 (**không** để chế độ tương thích kép):
 
-- Thay vì ghi bản sửa vào `/tmp/vis-test-<rand>/t.vis` làm mất `tu_dir` và `goc_khoa`:
-  - Chạy `test fn` trên ngữ cảnh **đường dẫn tệp nguồn `p` thật** (vd. dùng nguồn ảo trong bộ nhớ qua cờ nội bộ / API `load_full_voi(..., Some(&src), ..., main_ao = true)` với `p` là đường dẫn gốc, **hoặc** chạy theo cờ nội bộ `--test-entry <tên>` truyền tên `test fn` cần chạy cho compiler/runner thay vì string-replace `test fn` → `fn main`).
-  - Nếu tệp vừa có `fn main()` vừa có `test fn foo()`, khi chạy `foo` phải loại bỏ/bỏ qua entry `main` cũ trong bản test để không sinh lỗi trùng `VS0302`.
-- Kết quả bắt buộc: `test fn` viết bên trong tệp module có `use ./sibling` (như `web/server/lib/content.vis`) hoặc dùng `pkg.*` với `vis.lock` phải chạy xanh trên cả `--vm` lẫn `--interp`.
+1. **Công cụ đọc từ CST thay vì quét chuỗi văn bản `"use "`**:
+   - `crates/vis-fmt`: format idempotent 3 dạng `use` (`,`, `:`, khối `INDENT` + chú thích + `as`) và `from ... use` (1 dòng & khối `INDENT` + `as`).
+   - `crates/vis-cli/src/cli/doc.rs` (`trich_uses`): đọc trực tiếp từ CST `UseDecl`/`FromUseDecl` (thay thế kiểu tách string `"./"` theo dòng), giữ `vis doc --format json` đủ và chuẩn.
+   - `crates/vis-lsp/src/analysis/module.rs` & `code_action.rs`: hiểu đủ `use` nhóm, `as`, `from ... use`, `../`; gợi ý thành viên sau `alias.` và kiểm `std_mods` thật trong `quickfix_use_std`.
+   - `crates/vis-cli/src/cli/new.rs`: cập nhật mẫu dự án mới sinh bằng `use ./lib` + `lib.hello()` (hoặc `from ./lib use ...`).
+2. **Di chuyển sạch mã nguồn, test & tài liệu**:
+   - Chuyển toàn bộ mã `.vis`/`.vish` hiện có dùng `use ./` theo gọi trần cũ (`web/server/**/*.vis` — đồng thời gom gọn các khối `use`, `test/modules/**`, `test/sem/**`, `test/conformance/**`, `crates/vis-cli/tests/cli_it/modules.rs`, test nội bộ `bundle.rs`, `examples/`).
+   - Cập nhật [`docs/SPEC.md`](../SPEC.md) §3.1/§8.1, hướng dẫn 5 ngôn ngữ liên quan (để `./vis-dev check` gồm `doc-examples` & `examples-smoke` chạy xanh 100%), và kiểm `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`).
 
-### 3.2 Tầm nhìn `pub(test)` bảo vệ đóng gói
+---
 
-1. **Cú pháp**: cho phép modifier **`pub(test)`** trước `fn`, `cmd`, `type`, `enum`, `trait`, `const` (tương tự `pub`):
+## 4. Thiết kế `ST-869` — Vá `vis test` giữ ngữ cảnh gốc & Tầm nhìn `pub(test)`
+
+### 4.1 Vá `vis test` giữ ngữ cảnh tệp gốc (`vistest`)
+
+- Thay vì sửa chuỗi ghi ra `/tmp/vis-test-<rand>/t.vis` (`crates/vis-cli/src/vistest/ca.rs:52-90`) làm gãy `use ./sibling`, `use ../` và `vis.lock`:
+  - Chạy `test fn` trên **chính đường dẫn tệp nguồn `p` thật** (ví dụ qua đường dẫn/cờ nội bộ `--test-entry <tên>` hoặc API nạp giữ gốc `p` thay vì chép ra `/tmp`), bỏ qua `fn main()` sẵn có nếu tệp định nghĩa đồng thời `fn main()` và `test fn` (không phát trùng `VS0302`).
+- Bắt buộc: `test fn` trong module con như `web/server/lib/content.vis` (có `use ./i18n`, `use ../...`, `pkg.*`) chạy xanh trên cả `--vm` lẫn `--interp`.
+
+### 4.2 Tầm nhìn `pub(test)` bảo vệ đóng gói
+
+1. **Cú pháp**: thêm modifier **`pub(test)`** trước `fn`, `cmd`, `type`, `enum`, `trait`, `const`:
    ```python
    pub(test) fn chuan_hoa_noi_bo(s: str) -> str:
        ...
    pub(test) const MAX_RETRY: int = 3
    ```
-   - Parser (`crates/vis-syntax/src/parse/khai_bao.rs:76`): trong vòng lặp modifier, sau token `pub`, nếu token kế là `(` ⇒ đọc ident `test` + `)` (`test` vẫn giữ là định danh theo ngữ cảnh — không chiếm làm từ khoá cứng!). Mọi nội dung khác trong `pub(...)` ⇒ `VS0201` ("chỉ hỗ trợ `pub` hoặc `pub(test)`").
-2. **Biểu diễn trong `vis-hir::Symbols` & `LowerOptions`**:
-   - Bổ sung mức tầm nhìn `Visibility { Private, Public, TestOnly }` (thay thế hoặc song hành cùng `pub_of` với helper `is_pub()`/`visibility_of()` để không phá crate khác).
-   - `LowerOptions` thêm `cho_pub_test: bool` (mặc định `false`; chỉ bật khi chạy dưới `vis test` — hoặc cờ check test tường minh) **và** cờ `from_pkg: bool` theo từng module nhập trong `nap.rs`.
-3. **Quy tắc truy cập (kiểm tĩnh tại `Lowerer::duoc_thay` & `nap.rs`)**:
-   - **Cùng tệp (`m == mod_id`)**: luôn thấy mọi item (`Private`, `Public`, `TestOnly`).
-   - **Nhập qua gói ngoài (`use pkg.*`)**: **tuyệt đối CHỈ thấy `Public`**. Mục `pub(test)` của gói ngoài bị ẩn vĩnh viễn ngay cả khi người dùng đang chạy `vis test`.
-   - **Nhập nội bộ qua đường dẫn tương đối (`use ./` / `use ../`)**:
-     - `Public` (`pub`): luôn thấy ở mọi nơi.
-     - `TestOnly` (`pub(test)`): **CHỈ** thấy khi **đang hạ thân `FnKind::Test` (`test fn`)** (nhờ đó `vis check tests/foo_test.vis` và LSP trong `test fn` hoạt động tự nhiên không cần cờ phụ) **HOẶC** khi toàn lượt biên dịch đang chạy dưới `vis test` (`cho_pub_test == true`, phục vụ tệp test dạng fixture `main`/cấp tệp nằm trong dự án).
-     - Khi mã sản phẩm (`vis run`, `vis check` hàm thường/`cmd`/`main`/top-level, `impl`) gọi hoặc dùng kiểu/trait `pub(test)` từ module khác ⇒ **`VS0301`** (kèm giải thích rõ: *"`<tên>` có tầm nhìn `pub(test)` — chỉ dùng trong `test fn` hoặc `vis test` cục bộ"*).
-4. **Công cụ**:
-   - `vis doc --public-only`: **ẩn** item `pub(test)` (chỉ giữ `pub`).
-   - `vis lsp`: chỉ gợi ý/definition item `pub(test)` từ module khác khi vị trí soạn thảo nằm trong `test fn` (hoặc tệp test cục bộ), ẩn khỏi autocomplete sản phẩm.
+   - Trong vòng modifier của `item()` (`khai_bao.rs:76`): sau `pub`, nếu kế là `(` ⇒ đọc ident `test` + `)` (`test` giữ làm định danh theo ngữ cảnh). Nội dung khác trong `pub(...)` ⇒ `VS0201` (`"chỉ hỗ trợ \`pub\` hoặc \`pub(test)\`"`).
+2. **Biểu diễn**: nâng `Symbols.pub_of` lên `Visibility { Private, Public, TestOnly }` (cung cấp helper `is_pub()` / `visibility_of()`), bổ sung vào `LowerOptions`: `cho_pub_test: bool` (mặc định `false`; bật khi chạy dưới `vis test`) và đánh dấu `from_pkg: bool` cho từng module nhập.
+3. **Quy tắc truy cập tĩnh (áp dụng đồng nhất cho cả `ns.item` lẫn `from m use item`)**:
+   - **Cùng module (`m == mod_id`)**: luôn thấy `Private`, `Public`, `TestOnly`.
+   - **Từ gói ngoài (`use pkg.*` / `from pkg.* use`)**: **CHỈ thấy `Public`**; `pub(test)` bị ẩn vĩnh viễn ngay cả khi chạy `vis test`.
+   - **Từ module cục bộ (`use ./`, `use ../`, `from ./... use`)**:
+     - `Public`: luôn thấy.
+     - `TestOnly`: **CHỈ thấy khi đang hạ thân `FnKind::Test` (`test fn`)** *hoặc* `cho_pub_test == true`. Mọi ngữ cảnh sản phẩm (`fn`, `cmd`, `main`, `impl`, top-level `vis run`/`vis check`) gọi `ns.item` hoặc viết `from ... use item` tới mục `pub(test)` ⇒ **`VS0301`** nêu rõ `pub(test)` chỉ dành cho test cục bộ.
+4. **Công cụ**: `vis doc --public-only` ẩn `pub(test)`; `vis lsp` chỉ gợi ý `pub(test)` từ module khác khi con trỏ ở trong `test fn` (hoặc tệp test cục bộ), ẩn khỏi autocomplete sản phẩm.
 
 ---
 
-## 4. Test đỏ-trước bắt buộc
+## 5. Bộ test đỏ-trước & Nghiệm thu bắt buộc
 
-1. **ST-868 (`use` nhiều & nhóm `prefix:`)**:
-   - `use std.fs, std.str, ./util`; `use std: fs, str`; `use ./lib: db, util`; `use ./: i18n, content`; và dạng khối thụt lề `use std:\n    bytes, crypto,\n    fs, io` (cả `.vis` và `.vish`): parity interp ≡ VM; `vis fmt` idempotent; `vis doc --format json` trích đủ đường dẫn con.
-   - Âm tính: `use std:` rỗng; `use std: ./util`; `use ./a, std: fs`; `use std.{fs, str}` (nhắc dùng `:`); `use std: fs, str,` (1 dòng dư phẩy) ⇒ `VS0201`; `use std: fs, khong_co` ⇒ `VS0705` đúng span `khong_co`; `use ./lib: a, a` ⇒ `VS0703`.
-2. **ST-869 (`vis test` + `pub(test)`)**:
-   - Inline `test fn` trong module có `use ./helper` và trong tệp đã có `fn main()`: `vis test --vm` và `vis test --interp` PASS.
-   - `pub(test)` qua `use ./lib`: gọi trong `tests/x_test.vis` (`test fn`) xanh ở cả `vis check` lẫn `vis test` (`--vm`/`--interp`), gồm `pub(test) fn`, `type`, `enum`, `const`, `trait`; gọi trong `main.vis` sản phẩm bị từ chối tĩnh `VS0301`; `use pkg.*` chứa `pub(test)` bị `VS0301` ngay cả trong `vis test`; `vis doc --public-only` ẩn mục `pub(test)`.
+1. **`ST-868` (Core Module v2)**:
+   - Namespace mặc định thống nhất: `use ./math` ⇒ `math.abc()`, `math.Vector(...)`, `math.Enum.Var`, `dyn math.Area`; gọi trần `abc()` khi chưa `from ./math use abc` ⇒ **`VS0301`**.
+   - Cô lập thật: 2 module cùng định nghĩa `fn helper()`, `pub fn parse()`, `type Config` (+ `impl Show for Config`), `enum Status`, `const LIMIT` chạy **parity interp ≡ VM** không `VS0302` và `Show` phân biệt đúng.
+   - `as` & `from ... use`: `use ./v1/math as m1, ./v2/math as m2`; `use std: fs as f, math`; khối thụt lề `use ./lib:\n    db as d, util`; `from ./math use abc as my_abc, Vector`; kết hợp `use ./math` + `from ./math use PI`; cả ở `.vis` lẫn `.vish`.
+   - `../`: `use ../lib/auth`, `from ../lib/auth use verify`; âm tính `../../../../etc/passwd` hoặc symlink thoát gốc dự án ⇒ **`VS0701`**.
+   - Âm tính cú pháp/tên: `use std.*`, `use ./m/*`, `from ./m use *`, `use std.{a, b}`, `from ./m use {a, b}`, `use std:`, `use std: ./u`, `use ./a, std: f`, `pub use ./a` ⇒ **`VS0201`**; trùng namespace `use ./v1/m, ./v2/m` / trùng `use ./m` + `use ./m as x` ⇒ **`VS0703`**; trùng `from ./a use x` + `from ./b use x` ⇒ **`VS0302`**; `from ./a use rieng_tu` ⇒ **`VS0301`**; shadowing `let m = 1` sau `use ./m` ⇒ **`VS0211`**.
+2. **`ST-868b` (Tooling + Clean Break toàn repo)**:
+   - `vis fmt` idempotent đủ 3 dạng `use` + `from ... use` + `as` + chú thích; `vis doc --format json` trích đủ `uses`; LSP hoàn thành `alias.` & quickfix `std`; `vis new` sinh dự án chạy xanh `vis check`/`vis run`/`vis test`; toàn bộ `web/server/**`, `test/**`, `doc-examples`, `examples-smoke`, `gate --fast`, `vis-diff 100k lech=0` XANH 100%.
+3. **`ST-869` (`vis test` + `pub(test)`)**:
+   - Inline `test fn` trong module có `use ./sibling`, `use ../...`, `vis.lock` và trong tệp đã có `fn main()`: `vis test --vm` và `vis test --interp` PASS.
+   - `pub(test)` qua `use ../lib/x` (`x.noi_bo()`) và `from ../lib/x use noi_bo` xanh trong `test fn` (`vis check` & `vis test`), bị **`VS0301`** trong mã sản phẩm & xuyên `use pkg.*`, ẩn khỏi `vis doc --public-only`.
