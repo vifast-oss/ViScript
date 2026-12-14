@@ -59,6 +59,7 @@ fn main():
 
     # SSR: nạp code 20 bài một lần; cache HTML đã render theo URL (container restart khi deploy).
     let (ma_ssr, ids_ssr) = tai_ma(static_dir)
+    let i18n_ssr = tai_i18n(static_dir)
     var ssr_cache: map[str, str] = {}
     io.eprintln("viscript-web: SSR " + str(ids_ssr.len()) + " bài, " + str(ma_ssr.len()) + " biến thể code")
 
@@ -98,7 +99,7 @@ fn main():
                 Some(html):
                     return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
                 None:
-                    match render_trang(duong, p, ma_ssr, ids_ssr):
+                    match render_trang(duong, p, ma_ssr, ids_ssr, i18n_ssr):
                         Ok(html):
                             ssr_cache = map.insert(ssr_cache, p, html)
                             return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)

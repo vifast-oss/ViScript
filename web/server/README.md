@@ -23,6 +23,13 @@ code 20 bài tour (đúng ngữ theo path) vào placeholder `.pg-embed`, thêm J
 hero. `playground.js` thay fallback bằng editor khi JS chạy; không JS thì vẫn đọc được code.
 HTML đã render được cache trong bộ nhớ theo URL cho tới lần restart/deploy.
 
+**i18n server-side**: nguồn chuỗi là `web/i18n/<lang>.js` (108 khóa/ngữ).
+`vis-web-build` sinh `dist/i18n.json` và nhúng **đúng bảng của trang** vào
+`<script type="application/json" id="vis-i18n">` trong `<head>`; `lib/ssr.vis` chèn
+tương tự nếu template chưa có. `web/i18n.js` chỉ đọc bảng do server chọn, không còn
+import 5 tệp JS ngôn ngữ. Vì vậy HTML đầu tiên đã có dữ liệu ngôn ngữ của trang, bot
+không phải chạy JS để đổi ngữ; client cũng nhẹ hơn.
+
 Các tính năng quản trị:
 
 | Tính năng | Cách làm |

@@ -11,9 +11,9 @@
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay - cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
-Phiên bản: **`v0.5.0`** · bản công khai hiện hành [`v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
+Phiên bản: **`v0.5.0`** · bản công khai hiện hành <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer"><code>v0.5.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
-Chạy thử ngay trên web (sân chơi, REPL, mini-game và tour 20 bài): <https://viscript.vifast.org/> · Tải bản phát hành mới nhất tại [GitHub Releases](https://github.com/vifast-oss/ViScript/releases/latest).
+Chạy thử ngay trên web (sân chơi, REPL, mini-game và tour 20 bài): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Tải bản phát hành mới nhất tại <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
 ---
 
@@ -53,13 +53,13 @@ visup --version   # visup 0.5.0
 
 ### Tiện ích VS Code (tuỳ chọn)
 
-Tải tệp `viscript-0.5.0.vsix` từ [GitHub Release `v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
+Tải tệp `viscript-0.5.0.vsix` từ <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.5.0</code></a> rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
 
 ```sh
 code --install-extension viscript-0.5.0.vsix
 ```
 
-> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại [GitHub Release `v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0), hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
+> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.5.0</code></a>, hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
 
 ---
 
@@ -491,7 +491,7 @@ ok 2 - cong_so_am
 
 ## Biên dịch từ mã nguồn
 
-Nếu bạn muốn build trực tiếp từ kho mã nguồn (cần **Rust `1.100.1`** - repo ghim qua [`rust-toolchain.toml`](rust-toolchain.toml), cài tại [rustup.rs](https://rustup.rs)):
+Nếu bạn muốn build trực tiếp từ kho mã nguồn (cần **Rust `1.100.1`** - repo ghim qua [`rust-toolchain.toml`](rust-toolchain.toml), cài tại <a href="https://rustup.rs" target="_blank" rel="noopener noreferrer">rustup.rs</a>):
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git

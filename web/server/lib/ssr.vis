@@ -15,6 +15,35 @@ use std.str
 # Dấu phân cách khoá trong map phẳng: `<id>` + US + `<lang>`.
 const SEP: str = "\u{1f}"
 
+# Tải `dist/i18n.json` do vis-web-build sinh từ web/i18n/*.js. Trả map lang -> JSON
+# compact của đúng bảng ngôn ngữ; server nhúng vào HTML để client không import 5 tệp JS.
+pub fn tai_i18n(static_dir: str) -> map[str, str]:
+    var out: map[str, str] = {}
+    match fs.read(static_dir + "/i18n.json"):
+        Ok(s):
+            match json.decode(s):
+                Ok(v):
+                    match json.as_map(v):
+                        Some(goc):
+                            for (lang, bang) in goc.entries():
+                                match json.encode(bang):
+                                    Ok(chu): out = map.insert(out, lang, chu)
+                                    Err(e): ()
+                        None: ()
+                Err(e): ()
+        Err(e): ()
+    out
+
+# Chèn bảng i18n của trang vào <head> nếu template chưa có (build tĩnh đã chèn).
+fn chen_i18n(html: str, p: str, i18n: map[str, str]) -> str:
+    if html.contains("id=\"vis-i18n\"") or not html.contains("</head>"):
+        return html
+    let lang = ngon_ngu_trang(p)
+    var blob = map.get_or(i18n, lang, r"{}")
+    blob = map.get_or(i18n, "vi", blob)
+    blob = str.replace(blob, "</", "<\\/")
+    str.replace(html, "</head>", "<script type=\"application/json\" id=\"vis-i18n\">" + blob + "</script></head>")
+
 # Tải `examples.json` (vi) + `examples-i18n.json` (en/ja/zh/ko) một lần lúc khởi động.
 # Trả `(map[id+SEP+lang -> code], list[id])`.
 pub fn tai_ma(static_dir: str) -> (map[str, str], list[str]):
@@ -170,8 +199,8 @@ fn chen_template_fallback(html: str) -> str:
         None: html
 
 # Render một trang HTML: template đọc từ `duong` (đường dẫn file thật), `p` là URL path.
-pub fn render_trang(duong: str, p: str, ma: map[str, str], ids: list[str]) -> Result[str, Error]:
+pub fn render_trang(duong: str, p: str, ma: map[str, str], ids: list[str], i18n: map[str, str]) -> Result[str, Error]:
     let html = fs.read(duong)?
     let lang = ngon_ngu_trang(p)
     let co_code = chen_code(html, lang, ma, ids)
-    Ok(chen_jsonld(chen_template_fallback(co_code), p, lang))
+    Ok(chen_jsonld(chen_i18n(chen_template_fallback(co_code), p, i18n), p, lang))

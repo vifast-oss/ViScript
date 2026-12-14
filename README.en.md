@@ -11,9 +11,9 @@
 
 **A modern, safe programming language that is easy to use right away - Python-like concise syntax, Rust-like static type checking, with support for naming and error diagnostics in Vietnamese.**
 
-Version: **`v0.5.0`** · current public release [`v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) · No pointers, no `unsafe`, no class inheritance · Run with a single `vis run` command.
+Version: **`v0.5.0`** · current public release <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer"><code>v0.5.0</code></a> · No pointers, no `unsafe`, no class inheritance · Run with a single `vis run` command.
 
-Try it right now on the web (playground, REPL, mini-game and a 20-lesson tour): <https://viscript.vifast.org/> · Download the latest release at [GitHub Releases](https://github.com/vifast-oss/ViScript/releases/latest).
+Try it right now on the web (playground, REPL, mini-game and a 20-lesson tour): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Download the latest release at <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
 ---
 
@@ -53,13 +53,13 @@ visup --version   # visup 0.5.0
 
 ### VS Code extension (optional)
 
-Download the `viscript-0.5.0.vsix` file from [GitHub Release `v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) and install it to get syntax highlighting, autocompletion (including after `.`), go to definition and instant error reporting via `vis lsp`:
+Download the `viscript-0.5.0.vsix` file from <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.5.0</code></a> and install it to get syntax highlighting, autocompletion (including after `.`), go to definition and instant error reporting via `vis lsp`:
 
 ```sh
 code --install-extension viscript-0.5.0.vsix
 ```
 
-> **Offline installation or downloading the binary directly:** see the release assets at [GitHub Release `v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0), the guide [`docs/VISUP.md`](docs/VISUP.md), or [Building from source](#building-from-source). The macOS binary is not yet officially signed by Apple; if Gatekeeper blocks it when downloaded through a browser, remove the quarantine with `xattr -d com.apple.quarantine <path-to-vis>`.
+> **Offline installation or downloading the binary directly:** see the release assets at <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.5.0</code></a>, the guide [`docs/VISUP.md`](docs/VISUP.md), or [Building from source](#building-from-source). The macOS binary is not yet officially signed by Apple; if Gatekeeper blocks it when downloaded through a browser, remove the quarantine with `xattr -d com.apple.quarantine <path-to-vis>`.
 
 ---
 
@@ -490,7 +490,7 @@ ok 2 - add_negative
 
 ## Building from source
 
-If you want to build directly from the source repository (requires **Rust `1.100.1`** - pinned by the repo via [`rust-toolchain.toml`](rust-toolchain.toml), install it at [rustup.rs](https://rustup.rs)):
+If you want to build directly from the source repository (requires **Rust `1.100.1`** - pinned by the repo via [`rust-toolchain.toml`](rust-toolchain.toml), install it at <a href="https://rustup.rs" target="_blank" rel="noopener noreferrer">rustup.rs</a>):
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git

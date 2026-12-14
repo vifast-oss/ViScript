@@ -11,9 +11,9 @@
 
 **现代、安全且开箱即用的编程语言--语法简洁如 Python，静态类型检查如 Rust，并支持以越南语命名与给出诊断信息。**
 
-版本：**`v0.5.0`** · 当前公开版本 [`v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
+版本：**`v0.5.0`** · 当前公开版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer"><code>v0.5.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
-立即在网页上试用（playground、REPL、迷你游戏与 20 课导览）：<https://viscript.vifast.org/> · 从 [GitHub Releases](https://github.com/vifast-oss/ViScript/releases/latest) 下载最新发行版。
+立即在网页上试用（playground、REPL、迷你游戏与 20 课导览）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 从 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
 ---
 
@@ -49,13 +49,13 @@ visup --version   # visup 0.5.0
 
 ### VS Code 扩展（可选）
 
-从 [GitHub Release `v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) 下载 `viscript-0.5.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后）、跳转到定义，以及通过 `vis lsp` 即时报错：
+从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.5.0</code></a> 下载 `viscript-0.5.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后）、跳转到定义，以及通过 `vis lsp` 即时报错：
 
 ```sh
 code --install-extension viscript-0.5.0.vsix
 ```
 
-> **离线安装或直接下载二进制：** 见 [GitHub Release `v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) 的发行文件、[`docs/VISUP.md`](docs/VISUP.md) 说明，或[从源码编译](#编译从源码)。macOS 二进制尚未经 Apple 正式签名；若浏览器下载时被 Gatekeeper 拦截，请用 `xattr -d com.apple.quarantine <到-vis-的路径>` 清除隔离标记。
+> **离线安装或直接下载二进制：** 见 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.5.0</code></a> 的发行文件、[`docs/VISUP.md`](docs/VISUP.md) 说明，或[从源码编译](#编译从源码)。macOS 二进制尚未经 Apple 正式签名；若浏览器下载时被 Gatekeeper 拦截，请用 `xattr -d com.apple.quarantine <到-vis-的路径>` 清除隔离标记。
 
 ---
 
@@ -415,7 +415,7 @@ ok 2 - add_negative
 
 ## 编译从源码
 
-若你希望直接从源码仓库构建（需要 **Rust `1.100.1`**--仓库已通过 [`rust-toolchain.toml`](rust-toolchain.toml) 锁定版本，可在 [rustup.rs](https://rustup.rs) 安装）：
+若你希望直接从源码仓库构建（需要 **Rust `1.100.1`**--仓库已通过 [`rust-toolchain.toml`](rust-toolchain.toml) 锁定版本，可在 <a href="https://rustup.rs" target="_blank" rel="noopener noreferrer">rustup.rs</a> 安装）：
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git

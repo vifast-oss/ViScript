@@ -11,9 +11,9 @@
 
 **현대적이고 안전하며 바로 사용하기 쉬운 프로그래밍 언어 - Python처럼 간결한 문법, Rust 같은 정적 타입 검사, 베트남어로 이름 짓기와 오류 진단 지원.**
 
-버전: **`v0.5.0`** · 현재 공개 릴리스 [`v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 한 명령으로 실행.
+버전: **`v0.5.0`** · 현재 공개 릴리스 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer"><code>v0.5.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 한 명령으로 실행.
 
-웹에서 바로 시도(플레이그라운드, REPL, 미니 게임, 20개 강의 투어): <https://viscript.vifast.org/> · 최신 릴리스 다운로드: [GitHub Releases](https://github.com/vifast-oss/ViScript/releases/latest).
+웹에서 바로 시도(플레이그라운드, REPL, 미니 게임, 20개 강의 투어): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스 다운로드: <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
 ---
 
@@ -51,13 +51,13 @@ visup --version   # visup 0.5.0
 
 ### VS Code 유틸리티 (선택 사항)
 
-[GitHub Release `v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0)에서 `viscript-0.5.0.vsix`를 다운로드해 설치하면 구문 강조, 자동 완성(`.` 뒤에서도), 정의로 이동, `vis lsp`를 통한 즉각적인 오류 보고를 사용할 수 있습니다:
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.5.0</code></a>에서 `viscript-0.5.0.vsix`를 다운로드해 설치하면 구문 강조, 자동 완성(`.` 뒤에서도), 정의로 이동, `vis lsp`를 통한 즉각적인 오류 보고를 사용할 수 있습니다:
 
 ```sh
 code --install-extension viscript-0.5.0.vsix
 ```
 
-> **오프라인 설치 또는 바이너리 직접 다운로드:** [GitHub Release `v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0)의 릴리스 파일, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하세요. macOS 바이너리는 아직 Apple이 공식 서명하지 않았습니다. Gatekeeper가 브라우저 다운로드를 차단하면 `xattr -d com.apple.quarantine <vis-경로>`로 격리를 해제하세요.
+> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.5.0</code></a>의 릴리스 파일, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하세요. macOS 바이너리는 아직 Apple이 공식 서명하지 않았습니다. Gatekeeper가 브라우저 다운로드를 차단하면 `xattr -d com.apple.quarantine <vis-경로>`로 격리를 해제하세요.
 
 ---
 
@@ -485,7 +485,7 @@ ok 2 - add_negative
 
 ## 소스에서 빌드
 
-소스 코드 저장소에서 직접 빌드하려면 **Rust `1.100.1`**이 필요합니다 - 저장소가 [`rust-toolchain.toml`](rust-toolchain.toml)로 고정하며, 설치는 [rustup.rs](https://rustup.rs)입니다:
+소스 코드 저장소에서 직접 빌드하려면 **Rust `1.100.1`**이 필요합니다 - 저장소가 [`rust-toolchain.toml`](rust-toolchain.toml)로 고정하며, 설치는 <a href="https://rustup.rs" target="_blank" rel="noopener noreferrer">rustup.rs</a>입니다:
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git

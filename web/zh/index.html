@@ -64,6 +64,10 @@
   <section class="hero-vi" aria-labelledby="heroTitle">
     <div class="hero-install-full">
       <div class="dl-card" data-install-tabs>
+        <div class="dl-card-head">
+          <h2 class="dl-card-title">安装</h2>
+          <p class="dl-card-sub">选择操作系统，然后将命令粘贴到终端。</p>
+        </div>
         <div class="dl-tabs" role="tablist" aria-label="如何安装">
           <button type="button" role="tab" id="dl-tab-unix" data-os="unix" aria-controls="dl-panel-unix" aria-selected="true">Linux / macOS</button>
           <button type="button" role="tab" id="dl-tab-windows" data-os="windows" aria-controls="dl-panel-windows" aria-selected="false" tabindex="-1">Windows</button>
@@ -83,15 +87,15 @@
         </div>
         <div role="tabpanel" id="dl-panel-direct" aria-labelledby="dl-tab-direct" hidden>
           <ul class="dl-links">
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz">Linux x64</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-apple-darwin.tar.gz">macOS Intel</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-pc-windows-msvc.zip">Windows x64</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz" target="_blank" rel="noopener noreferrer">Linux x64</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-aarch64-apple-darwin.tar.gz" target="_blank" rel="noopener noreferrer">macOS Apple Silicon</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-apple-darwin.tar.gz" target="_blank" rel="noopener noreferrer">macOS Intel</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-pc-windows-msvc.zip" target="_blank" rel="noopener noreferrer">Windows x64</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/SHA256SUMS" target="_blank" rel="noopener noreferrer">SHA256SUMS</a></li>
           </ul>
         </div>
         <div role="tabpanel" id="dl-panel-vsix" aria-labelledby="dl-tab-vsix" hidden>
-          <p><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/viscript-0.5.0.vsix">下载 viscript-0.5.0.vsix</a></p>
+          <p><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/viscript-0.5.0.vsix" target="_blank" rel="noopener noreferrer">下载 viscript-0.5.0.vsix</a></p>
           <p class="dl-cmd-row"><code id="cmd-vsix">code --install-extension viscript-0.5.0.vsix</code>
           <button type="button" class="btn-copy-cmd" data-copy-target="cmd-vsix"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>复制</span></button></p>
         </div>
@@ -103,7 +107,7 @@
       <h1 id="heroTitle">像 Python 一样简单，像 Rust 一样严格--一条命令即可运行。</h1>
       <p class="hero-vi-lead">静态类型、类型系统中的单位、vi/en/ja/zh/ko 诊断信息；编译为 WASM 并在浏览器本地运行--无需安装，代码永不离开本机。</p>
       <div class="hero-vi-actions">
-        <a class="btn btn--primary" href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz">⬇ 下载 ViScript v0.5.0</a>
+        <a class="btn btn--primary" href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz" target="_blank" rel="noopener noreferrer">⬇ 下载 ViScript v0.5.0</a>
         <a class="btn btn--ghost" href="./playground.html">▶ 打开完整练习场</a>
         <a class="btn btn--ghost" href="./guide/tour.html">学习 20 课导览</a>
       </div>
@@ -203,7 +207,7 @@ fn main():
   <section class="install-vi" aria-labelledby="installTitle">
     <h2 id="installTitle" class="section-title">一分钟完成安装</h2>
     <p>当前公开版本 <code>v0.5.0</code>（2026-12-13）：从
-       <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0">GitHub Releases</a>
+       <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
        下载（附 <code>SHA256SUMS</code> 供校验）。支持 Linux、macOS 与 Windows。</p>
     <ol>
       <li><strong>获取安装脚本。</strong>在终端中粘贴（Linux/macOS）：
@@ -227,11 +231,11 @@ fn main():
   <section class="ecosystem-vi" aria-labelledby="ecosystemTitle">
     <h2 id="ecosystemTitle" class="section-title">属于 ViFast 生态系统</h2>
     <ul>
-      <li><strong>ViFastKey</strong>：基于小型 Rust 内核的越南语输入法。<a href="https://key.vifast.org">key.vifast.org</a></li>
-      <li><strong>ViFastTts</strong>：在 CPU 上运行的越南语语音合成。<a href="https://tts.vifast.org">tts.vifast.org</a></li>
-      <li><strong>ViFastOs</strong>：用 Rust 编写的微内核操作系统，开发中。<a href="https://os.vifast.org">os.vifast.org</a></li>
-      <li><strong>ViScript</strong>：你在这里 · 本页背后的语言。<a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a></li>
-      <li><strong>ViShell</strong>：用 ViScript 本身编写的 shell，开发中。<a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a></li>
+      <li><strong>ViFastKey</strong>：基于小型 Rust 内核的越南语输入法。<a href="https://key.vifast.org" target="_blank" rel="noopener noreferrer">key.vifast.org</a></li>
+      <li><strong>ViFastTts</strong>：在 CPU 上运行的越南语语音合成。<a href="https://tts.vifast.org" target="_blank" rel="noopener noreferrer">tts.vifast.org</a></li>
+      <li><strong>ViFastOs</strong>：用 Rust 编写的微内核操作系统，开发中。<a href="https://os.vifast.org" target="_blank" rel="noopener noreferrer">os.vifast.org</a></li>
+      <li><strong>ViScript</strong>：你在这里 · 本页背后的语言。<a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+      <li><strong>ViShell</strong>：用 ViScript 本身编写的 shell，开发中。<a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
     </ul>
   </section>
 </main>
@@ -241,11 +245,11 @@ fn main():
     <p class="site-footer-copy">© 2026 ViFast · MIT 或 Apache-2.0 许可证</p>
     <p>ViScript 是 ViFast 生态系统的一部分，是一个独立项目，与 VinFast 或任何其他公司无关。</p>
     <nav class="site-footer-links" aria-label="ViFast 生态系统">
-      <a href="https://vifast.org">vifast.org</a>
-      <a href="https://key.vifast.org">key.vifast.org</a>
-      <a href="https://tts.vifast.org">tts.vifast.org</a>
-      <a href="https://os.vifast.org">os.vifast.org</a>
-      <a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a>
+      <a href="https://vifast.org" target="_blank" rel="noopener noreferrer">vifast.org</a>
+      <a href="https://key.vifast.org" target="_blank" rel="noopener noreferrer">key.vifast.org</a>
+      <a href="https://tts.vifast.org" target="_blank" rel="noopener noreferrer">tts.vifast.org</a>
+      <a href="https://os.vifast.org" target="_blank" rel="noopener noreferrer">os.vifast.org</a>
+      <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </nav>
   </div>
 </footer>

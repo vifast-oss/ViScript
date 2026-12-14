@@ -61,6 +61,10 @@
   <section class="hero-vi" aria-labelledby="heroTitle">
     <div class="hero-install-full">
       <div class="dl-card" data-install-tabs>
+        <div class="dl-card-head">
+          <h2 class="dl-card-title">インストール</h2>
+          <p class="dl-card-sub">OS を選び、コマンドをターミナルに貼り付けます。</p>
+        </div>
         <div class="dl-tabs" role="tablist" aria-label="インストール方法">
           <button type="button" role="tab" id="dl-tab-unix" data-os="unix" aria-controls="dl-panel-unix" aria-selected="true">Linux / macOS</button>
           <button type="button" role="tab" id="dl-tab-windows" data-os="windows" aria-controls="dl-panel-windows" aria-selected="false" tabindex="-1">Windows</button>
@@ -80,15 +84,15 @@
         </div>
         <div role="tabpanel" id="dl-panel-direct" aria-labelledby="dl-tab-direct" hidden>
           <ul class="dl-links">
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz">Linux x64</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-apple-darwin.tar.gz">macOS Intel</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-pc-windows-msvc.zip">Windows x64</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz" target="_blank" rel="noopener noreferrer">Linux x64</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-aarch64-apple-darwin.tar.gz" target="_blank" rel="noopener noreferrer">macOS Apple Silicon</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-apple-darwin.tar.gz" target="_blank" rel="noopener noreferrer">macOS Intel</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-pc-windows-msvc.zip" target="_blank" rel="noopener noreferrer">Windows x64</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/SHA256SUMS" target="_blank" rel="noopener noreferrer">SHA256SUMS</a></li>
           </ul>
         </div>
         <div role="tabpanel" id="dl-panel-vsix" aria-labelledby="dl-tab-vsix" hidden>
-          <p><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/viscript-0.5.0.vsix">viscript-0.5.0.vsixをダウンロード</a></p>
+          <p><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/viscript-0.5.0.vsix" target="_blank" rel="noopener noreferrer">viscript-0.5.0.vsixをダウンロード</a></p>
           <p class="dl-cmd-row"><code id="cmd-vsix">code --install-extension viscript-0.5.0.vsix</code>
           <button type="button" class="btn-copy-cmd" data-copy-target="cmd-vsix"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>コピー</span></button></p>
         </div>
@@ -101,7 +105,7 @@
       <p class="hero-vi-lead">静的型付け、型の中の単位、vi/en/ja/zh/koの診断、WASMにコンパイルしてブラウザでローカル実行 -
         インストール不要、コードがマシンの外に出ることはありません。</p>
       <div class="hero-vi-actions">
-        <a class="btn btn--primary" href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz">⬇ ViScript v0.5.0 をダウンロード</a>
+        <a class="btn btn--primary" href="https://github.com/vifast-oss/ViScript/releases/download/v0.5.0/vis-0.5.0-x86_64-unknown-linux-gnu.tar.gz" target="_blank" rel="noopener noreferrer">⬇ ViScript v0.5.0 をダウンロード</a>
         <a class="btn btn--ghost" href="./playground.html">▶ フルプレイグラウンドを開く</a>
         <a class="btn btn--ghost" href="./guide/tour.html">20レッスンのツアーで学ぶ</a>
       </div>
@@ -201,7 +205,7 @@ fn main():
 
   <section class="install-vi" aria-labelledby="installTitle">
     <h2 id="installTitle" class="section-title">1分でインストール</h2>
-    <p>現在の公開リリース <code>v0.5.0</code>（2026-12-13）：<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0">GitHub Releases</a>
+    <p>現在の公開リリース <code>v0.5.0</code>（2026-12-13）：<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
        からダウンロード（検証用 <code>SHA256SUMS</code> 付き）。Linux、macOS、Windowsに対応。</p>
     <ol>
       <li><strong>インストーラーを取得。</strong> ターミナルに貼り付けます（Linux/macOS）：
@@ -224,11 +228,11 @@ fn main():
   <section class="ecosystem-vi" aria-labelledby="ecosystemTitle">
     <h2 id="ecosystemTitle" class="section-title">ViFastエコシステムの一部</h2>
     <ul>
-      <li><strong>ViFastKey</strong>: 小さなRustコア上のベトナム語入力メソッド。 <a href="https://key.vifast.org">key.vifast.org</a></li>
-      <li><strong>ViFastTts</strong>: CPUで動くベトナム語音声合成。 <a href="https://tts.vifast.org">tts.vifast.org</a></li>
-      <li><strong>ViFastOs</strong>: Rustで書かれたマイクロカーネルOS、開発中。 <a href="https://os.vifast.org">os.vifast.org</a></li>
-      <li><strong>ViScript</strong>: 現在地 · このページの言語。 <a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a></li>
-      <li><strong>ViShell</strong>: ViScript自体で書かれたシェル、開発中。 <a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a></li>
+      <li><strong>ViFastKey</strong>: 小さなRustコア上のベトナム語入力メソッド。 <a href="https://key.vifast.org" target="_blank" rel="noopener noreferrer">key.vifast.org</a></li>
+      <li><strong>ViFastTts</strong>: CPUで動くベトナム語音声合成。 <a href="https://tts.vifast.org" target="_blank" rel="noopener noreferrer">tts.vifast.org</a></li>
+      <li><strong>ViFastOs</strong>: Rustで書かれたマイクロカーネルOS、開発中。 <a href="https://os.vifast.org" target="_blank" rel="noopener noreferrer">os.vifast.org</a></li>
+      <li><strong>ViScript</strong>: 現在地 · このページの言語。 <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+      <li><strong>ViShell</strong>: ViScript自体で書かれたシェル、開発中。 <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
     </ul>
   </section>
 </main>
@@ -238,11 +242,11 @@ fn main():
     <p class="site-footer-copy">© 2026 ViFast · MIT または Apache-2.0 ライセンス</p>
     <p>ViScriptはViFastエコシステムの一部で、VinFastや他のいずれの会社とも関係のない独立プロジェクトです。</p>
     <nav class="site-footer-links" aria-label="ViFastエコシステム">
-      <a href="https://vifast.org">vifast.org</a>
-      <a href="https://key.vifast.org">key.vifast.org</a>
-      <a href="https://tts.vifast.org">tts.vifast.org</a>
-      <a href="https://os.vifast.org">os.vifast.org</a>
-      <a href="https://github.com/vifast-oss/ViScript">GitHub ↗</a>
+      <a href="https://vifast.org" target="_blank" rel="noopener noreferrer">vifast.org</a>
+      <a href="https://key.vifast.org" target="_blank" rel="noopener noreferrer">key.vifast.org</a>
+      <a href="https://tts.vifast.org" target="_blank" rel="noopener noreferrer">tts.vifast.org</a>
+      <a href="https://os.vifast.org" target="_blank" rel="noopener noreferrer">os.vifast.org</a>
+      <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </nav>
   </div>
 </footer>

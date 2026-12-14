@@ -773,6 +773,16 @@ main:focus { outline: none; }
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 0.9rem 1rem 0.7rem; margin: 0 0 1.2rem; box-shadow: 0 14px 34px -26px rgba(59, 42, 34, 0.45);
 }
+.dl-card-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 0.35rem 1rem; flex-wrap: wrap; margin: 0 0 0.65rem;
+}
+.dl-card-title { margin: 0; font-size: 1.05rem; letter-spacing: 0.01em; }
+.dl-card-sub { margin: 0; color: var(--muted); font-size: 0.88rem; }
+@media (max-width: 640px) {
+  .dl-card-head { display: block; }
+  .dl-card-sub { margin-top: 0.2rem; }
+}
 .dl-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.7rem; }
 .dl-tabs [role="tab"] {
   min-height: 44px; padding: 0.45rem 0.8rem; border-radius: 999px; border: 1px solid var(--line);

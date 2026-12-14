@@ -11,9 +11,9 @@
 
 **現代的で安全、すぐに使い始められるプログラミング言語――Pythonのように簡潔な構文、Rustのように厳格な静的型検査、ベトナム語での名前付けとエラー診断をサポートします。**
 
-バージョン：**`v0.5.0`** · 現在の公開版 [`v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) · ポインタなし、`unsafe`なし、クラス継承なし · `vis run`という1つのコマンドで実行します。
+バージョン：**`v0.5.0`** · 現在の公開版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer"><code>v0.5.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run`という1つのコマンドで実行します。
 
-Webで今すぐ試す（プレイグラウンド、REPL、ミニゲーム、20課のツアー）：<https://viscript.vifast.org/> · 最新リリース版のダウンロードは [GitHub Releases](https://github.com/vifast-oss/ViScript/releases/latest) から。
+Webで今すぐ試す（プレイグラウンド、REPL、ミニゲーム、20課のツアー）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリース版のダウンロードは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から。
 
 ---
 
@@ -51,13 +51,13 @@ visup --version   # visup 0.5.0
 
 ### VS Code拡張機能（オプション）
 
-[GitHub リリース `v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) からファイル`viscript-0.5.0.vsix`をダウンロードしてインストールすると、構文の色付け、自動補完（`.`の後でも）、定義への移動、`vis lsp`経由の即時エラー報告が利用できます：
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.5.0</code></a> からファイル`viscript-0.5.0.vsix`をダウンロードしてインストールすると、構文の色付け、自動補完（`.`の後でも）、定義への移動、`vis lsp`経由の即時エラー報告が利用できます：
 
 ```sh
 code --install-extension viscript-0.5.0.vsix
 ```
 
-> **オフラインでインストールする、またはバイナリを直接ダウンロードする：** [GitHub リリース `v0.5.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0) のリリースファイル、[`docs/VISUP.md`](docs/VISUP.md) のガイド、または[ソースからのコンパイル](#ソースからのコンパイル)をご覧ください。macOS用バイナリはAppleによる正式なコード署名がされていません。ブラウザでダウンロードした際にGatekeeperにブロックされた場合は、`xattr -d com.apple.quarantine <visへのパス>`で隔離を解除してください。
+> **オフラインでインストールする、またはバイナリを直接ダウンロードする：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.5.0</code></a> のリリースファイル、[`docs/VISUP.md`](docs/VISUP.md) のガイド、または[ソースからのコンパイル](#ソースからのコンパイル)をご覧ください。macOS用バイナリはAppleによる正式なコード署名がされていません。ブラウザでダウンロードした際にGatekeeperにブロックされた場合は、`xattr -d com.apple.quarantine <visへのパス>`で隔離を解除してください。
 
 ---
 
@@ -486,7 +486,7 @@ ok 2 - cong_so_am
 
 ## ソースからのコンパイル
 
-リポジトリから直接ビルドしたい場合は（**Rust `1.100.1`** が必要です――リポジトリは[`rust-toolchain.toml`](rust-toolchain.toml)で固定し、[rustup.rs](https://rustup.rs) からインストールします）：
+リポジトリから直接ビルドしたい場合は（**Rust `1.100.1`** が必要です――リポジトリは[`rust-toolchain.toml`](rust-toolchain.toml)で固定し、<a href="https://rustup.rs" target="_blank" rel="noopener noreferrer">rustup.rs</a> からインストールします）：
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
