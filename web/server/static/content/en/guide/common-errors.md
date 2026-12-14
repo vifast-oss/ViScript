@@ -146,16 +146,10 @@ On `Err`/`None` the `else` block must exit on every path (`return`, `break`, `co
 
 ## Web-only: refused features and run caps
 
-- **`std.fs` / `std.net` / `std.proc` / `std.sqlite` on the web** → usually `VS0604`,
+- **`std.fs` / `std.net` / `std.proc` / `std.sqlite` on the web** → usually `VS0604`, exit **2**. The web build grants no directories, network, external processes, or SQLite: data must live in memory, as in the tour lessons. On a real machine a permission error also yields `VS0604` + exit 2 but for another reason (missing `cap[...]`); there is no `--no-strict-caps` escape on the web because the limit sits in the browser host layer.
 
-exit **2**. The web build grants no directories, network, external processes, or SQLite: data must live in memory, as in the tour lessons. On a real machine a permission error also yields `VS0604` + exit 2 but for another reason (missing `cap[...]`); there is no `--no-strict-caps` escape on the web because the limit sits in the browser host layer.
+- **Infinite loop** → stopped by the semantic execution budget (`VS0510`, exit 101); if the budget hasn’t tripped yet, the page time cap (10 seconds by default) stops the run and recreates the Worker. Fix the loop condition and run again.
 
-- **Infinite loop** → stopped by the semantic execution budget (`VS0510`, exit 101);
-
-if the budget hasn’t tripped yet, the page time cap (10 seconds by default) stops the run and recreates the Worker. Fix the loop condition and run again.
-
-- **Very long output** → each stream keeps at most the first 256 KiB; with an infinite print loop,
-
-the page marks it “truncated” instead of hanging.
+- **Very long output** → each stream keeps at most the first 256 KiB; with an infinite print loop, the page marks it “truncated” instead of hanging.
 
 ---

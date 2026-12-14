@@ -16,7 +16,8 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | Tệp | Nội dung |
 |---|---|
 | [`xin-chao.vis`](xin-chao.vis) | Chương trình đầu tiên: biến + nội suy chuỗi. |
-| [`ham.vis`](ham.vis) | Hàm có kiểu rõ ràng, tham số mặc định. |
+| [`var-vong-lap.vis`](var-vong-lap.vis) | `var`/`const` + vòng lặp khoảng `0..n` / `0..=n`. |
+| [`ham.vis`](ham.vis) | Hàm có kiểu rõ ràng (biểu thức cuối là giá trị trả). |
 | [`danh-sach.vis`](danh-sach.vis) | `map` / `filter` / `sum` trên danh sách. |
 | [`ket-qua-result.vis`](ket-qua-result.vis) | `Result` + `match` thay cho ngoại lệ. |
 | [`test.vis`](test.vis) | Viết `test` ngay trong tệp: `vis test web/server/static/content/examples/test.vis`. |
@@ -45,6 +46,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 | [`duong-dan.vis`](duong-dan.vis) | `path.join_all` / `normalize` / `relative` / `components`. |
 | [`bytes-bam.vis`](bytes-bam.vis) | `bytes` thật, hex, SHA-256, base64. |
 | [`crypto-hmac.vis`](crypto-hmac.vis) | `crypto.sha256/hmac_sha256/ct_eq`, hex round-trip; MAC đúng RFC. |
+| [`crypto-ngau-nhien.vis`](crypto-ngau-nhien.vis) | `crypto.random_bytes`/`uuid` (CSPRNG) + thứ trong tuần. |
 | [`regex-thuc-te.vis`](regex-thuc-te.vis) | `regex.is_match/find/find_all/captures/captures_all/replace_*/split`. |
 | [`rand-mo-phong.vis`](rand-mo-phong.vis) | `rand.seeded` + int/float/bool/bytes/choice/shuffle/uuid (PRNG, không CSPRNG). |
 | [`math-bo-sung.vis`](math-bo-sung.vis) | `atan2`, `ceil/trunc/round`, `hypot`, `ln/log2/log10`, `pi`, `is_inf`. |

@@ -224,7 +224,7 @@ const els = {
   playPause: $("mgPlayPause"), resetSteps: $("mgResetSteps"),
   frameInfo: $("mgFrameInfo"), progress: $("mgProgress"), progressBar: $("mgProgressBar"),
   source: $("mgSource"), highlight: $("mgHighlight"), gutter: $("mgGutter"),
-  stdout: $("mgStdout"), stderr: $("mgStderr"),
+  stdout: $("mgStdout"), stderr: $("mgStderr"), details: $("mgDetails"),
 };
 const ctx = els.canvas.getContext("2d");
 
@@ -452,7 +452,7 @@ function pausePlayback() {
 function scrollToStage() {
   const r = els.stage.getBoundingClientRect();
   if (r.top >= 0 && r.bottom <= window.innerHeight) return;
-  els.stage.scrollIntoView({ behavior: "smooth", block: "center" });
+  els.stage.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
 }
 
 function finishText() {
@@ -592,6 +592,7 @@ document.addEventListener("keydown", (ev) => {
   const el = ev.target;
   const tag = el && el.tagName;
   if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || (el && el.isContentEditable)) return;
+  if (el && el.classList && el.classList.contains("editor-resize-handle")) return;
   const dir = {
     ArrowUp: STEP_UP, ArrowDown: STEP_DOWN, ArrowLeft: STEP_LEFT, ArrowRight: STEP_RIGHT,
     KeyW: STEP_UP, KeyS: STEP_DOWN, KeyA: STEP_LEFT, KeyD: STEP_RIGHT,
@@ -703,9 +704,11 @@ async function runReal() {
   if (r.timeout) {
     els.mode.textContent = t("mgNotFinished");
     els.state.textContent = tf("mgTimeoutRun", TIMEOUT_MS / 1000);
+    if (els.details) els.details.open = true;
     return;
   }
   if (r.error) {
+    if (els.details) els.details.open = true;
     els.mode.textContent = t("runError");
     els.mode.dataset.state = "error";
     els.stderr.textContent = r.error;
@@ -737,6 +740,7 @@ els.copyCode.addEventListener("click", async () => {
   const ok = await copyToClipboard(els.source.value);
   els.copyCode.classList.toggle("copied", ok);
   els.copyCode.title = ok ? t("copiedCode") : t("copyFailed");
+  els.state.textContent = ok ? t("copiedCode") : t("copyFailed");
   setTimeout(() => { els.copyCode.classList.remove("copied"); els.copyCode.title = t("copyCode"); }, 1200);
 });
 els.prev.addEventListener("click", () => { pausePlayback(); showFrame(playIndex - 1); });

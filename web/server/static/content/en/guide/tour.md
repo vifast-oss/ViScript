@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Learn with the tour - 22 lessons that run instantly
+# Learn with the tour - 23 lessons that run instantly
 
-The tour has 22 lessons in learning order: each adds one or two new concepts and reuses earlier ones. Press **Run this lesson in the playground** to load the lesson’s exact source into the editor and run it right there - no install needed. If you hit an error, see **Common errors**.
+The tour has 23 lessons in learning order: each adds one or two new concepts and reuses earlier ones. Press **Run this lesson in the playground** to load the lesson’s exact source into the editor and run it right there - no install needed. If you hit an error, see **Common errors**.
 
 The expected output under each lesson lists the strings that lesson must print; seeing them in the stdout pane means the lesson ran correctly.
 
@@ -15,7 +15,17 @@ You’ll see: `Hello, ViScript!`.
 
 [Run this lesson in the playground](../playground?lesson=xin-chao)
 
-## Lesson 2 - Numbers with units (level 1/5)
+## Lesson 2 - Mutable variables: var, const and range loops (level 1/5)
+
+`var` can be reassigned while `let` cannot, `const` is a typed constant, and `for i in 0..4` runs from 0 to 3 (excluding 4) while `0..=3` includes 3.
+
+:::example{id="var-vong-lap"}
+
+You’ll see: `sum 0..4: 6`, `sum 0..=3: 6`, `countdown: 3`, `shipping fee: 30000`.
+
+[Run this lesson in the playground](../playground?lesson=var-vong-lap)
+
+## Lesson 3 - Numbers with units (level 1/5)
 
 Explore numbers with units: adding sizes and durations across units still gives the right answer.
 
@@ -25,7 +35,8 @@ You’ll see: `2.02kb`, `2h30m`.
 
 [Run this lesson in the playground](../playground?lesson=don-vi)
 
-## Lesson 3 - Unicode text (level 2/5)
+
+## Lesson 4 - Unicode text (level 2/5)
 
 Strings are Unicode: print accented or non-Latin text safely. Identifiers stay in English.
 
@@ -35,7 +46,7 @@ You’ll see: `Hello, Alex!`, `City: Montréal`.
 
 [Run this lesson in the playground](../playground?lesson=ten-tieng-viet)
 
-## Lesson 4 - Reading keyboard input (level 2/5)
+## Lesson 5 - Reading keyboard input (level 2/5)
 
 Read user input with io.eprint for prompts and io.read_line for one line of input.
 
@@ -45,7 +56,7 @@ You’ll see: With an empty input box you get `Hello, there!`; type `Alex` and `
 
 [Run this lesson in the playground](../playground?lesson=nhap-ban-phim)
 
-## Lesson 5 - Your first function (level 2/5)
+## Lesson 6 - Your first function (level 2/5)
 
 Define a clearly typed function and use it to greet someone and square a number.
 
@@ -55,17 +66,17 @@ You’ll see: `Hello Alex, see you again!`, `49`.
 
 [Run this lesson in the playground](../playground?lesson=ham)
 
-## Lesson 6 - Lists and transforms (level 2/5)
+## Lesson 7 - Lists and transforms (level 2/5)
 
 Use map, filter, and sum to transform and reduce a list of numbers.
 
 :::example{id="danh-sach"}
 
-You’ll see: `[2, 4, 6, 8]`, `10`.
+You’ll see: `[2, 4, 6, 8]`, `10`, `Some(1)`, `None`.
 
 [Run this lesson in the playground](../playground?lesson=danh-sach)
 
-## Lesson 7 - Unicode strings (level 2/5)
+## Lesson 8 - Unicode strings (level 2/5)
 
 Split a string into Unicode characters, reverse it, and test for a palindrome.
 
@@ -75,7 +86,7 @@ You’ll see: `tpircSiV`, `madam palindrome=true`.
 
 [Run this lesson in the playground](../playground?lesson=chuoi-unicode)
 
-## Lesson 8 - Aggregating lists and maps (level 3/5)
+## Lesson 9 - Aggregating lists and maps (level 3/5)
 
 Total with reduce, sort descending, and reverse a region-code map.
 
@@ -85,7 +96,7 @@ You’ll see: `total: 305`, `inverted: {1: North, 2: South, 3: Central}`.
 
 [Run this lesson in the playground](../playground?lesson=tong-hop)
 
-## Lesson 9 - Version checks (level 3/5)
+## Lesson 10 - Version checks (level 3/5)
 
 Compare versions against a minimum and classify pass, older, or invalid.
 
@@ -95,7 +106,7 @@ You’ll see: `1.10.0-rc.1 passes`, `01.0.0 is invalid`, `build metadata ignored
 
 [Run this lesson in the playground](../playground?lesson=version-gate)
 
-## Lesson 10 - Sales report (level 3/5)
+## Lesson 11 - Sales report (level 3/5)
 
 Group sales by region, count frequencies, and use gcd, lcm, and primality checks.
 
@@ -105,7 +116,7 @@ You’ll see: `North: 240`, `total: 520`, `is 97 prime? true`.
 
 [Run this lesson in the playground](../playground?lesson=bao-cao-so)
 
-## Lesson 11 - In-memory TSV reports (level 4/5)
+## Lesson 12 - In-memory TSV reports (level 4/5)
 
 Read TSV data from a string, sum revenue by region, and write it back as TSV.
 
@@ -115,7 +126,7 @@ You’ll see: `North	150`, `South	95`.
 
 [Run this lesson in the playground](../playground?lesson=tsv-report)
 
-## Lesson 12 - Log analysis (level 4/5)
+## Lesson 13 - Log analysis (level 4/5)
 
 Parse log lines with regex, count log levels, and total durations and errors.
 
@@ -125,7 +136,7 @@ You’ll see: `lines=5 errors=2 total_ms=145`, `INFO=3`.
 
 [Run this lesson in the playground](../playground?lesson=log-analyzer)
 
-## Lesson 13 - TOML and JSON config (level 4/5)
+## Lesson 14 - TOML and JSON config (level 4/5)
 
 Read a base TOML config, overlay a JSON merge patch, and print the merged config.
 
@@ -135,7 +146,7 @@ You’ll see: `port=9090`, `tls=true`.
 
 [Run this lesson in the playground](../playground?lesson=toml-config)
 
-## Lesson 14 - Class report (capstone) (level 5/5)
+## Lesson 15 - Class report (capstone) (level 5/5)
 
 Combine the Student record, optional scores, and error results into a graded report.
 
@@ -145,7 +156,7 @@ You’ll see: `Alice: 9 points (excellent)`, `Emma: 8 points (good)`.
 
 [Run this lesson in the playground](../playground?lesson=bao-cao-lop)
 
-## Lesson 15 - Records and with-updates (level 3/5)
+## Lesson 16 - Records and with-updates (level 3/5)
 
 Define a three-field record, build values with {...}, total prices with a function, and update with with.
 
@@ -155,7 +166,7 @@ You’ll see: `T-shirt: 120 x 3 = 360`, `T-shirt: 120 x 5 = 600`, `the original 
 
 [Run this lesson in the playground](../playground?lesson=ban-ghi-with)
 
-## Lesson 16 - Controlled errors with Result (level 3/5)
+## Lesson 17 - Controlled errors with Result (level 3/5)
 
 Use Result[T, E] to return Ok or Err instead of crashing. This lesson shows match-driven handling.
 
@@ -165,7 +176,7 @@ You’ll see: `10 / 2: Ok = 5`, `7 / 0: Err = cannot divide by 0 (numerator = 7)
 
 [Run this lesson in the playground](../playground?lesson=ket-qua-result)
 
-## Lesson 17 - Enums and conditional match (level 4/5)
+## Lesson 18 - Enums and conditional match (level 4/5)
 
 Define a shape enum with data-carrying variants (one variant, two fields) and compute area with match.
 
@@ -175,7 +186,7 @@ You’ll see: `12.56`, `large circle (r=20)`, `square 4 x 4`, `empty`.
 
 [Run this lesson in the playground](../playground?lesson=enum-match)
 
-## Lesson 18 - Closures and higher-order functions (level 4/5)
+## Lesson 19 - Closures and higher-order functions (level 4/5)
 
 Lambdas capture outer variables and pass into map/filter/reduce as function values. This example totals a list and deduplicates with a set.
 
@@ -185,7 +196,7 @@ You’ll see: `multiplied by factor=3: [3, 6, 9, 12, 15, 18]`, `sum (reduce + la
 
 [Run this lesson in the playground](../playground?lesson=closure-ham-bac-cao)
 
-## Lesson 19 - Async with spawn/await (level 4/5)
+## Lesson 20 - Async with spawn/await (level 4/5)
 
 Create tasks with spawn and wait with await to see values flow through tasks. The example file itself explains each step.
 
@@ -195,7 +206,7 @@ You’ll see: `created 2 tasks`, `result t1 = 10`, `total = 30`.
 
 [Run this lesson in the playground](../playground?lesson=bat-dong-bo-async)
 
-## Lesson 20 - Traits and impl (level 5/5)
+## Lesson 21 - Traits and impl (level 5/5)
 
 Declare a one-method trait; two different types implement it via impl Trait for Type and both derive Show.
 
@@ -205,7 +216,7 @@ You’ll see: `Alice scored 9 points`, `Sarah teaches Math`, `Student: Alice sco
 
 [Run this lesson in the playground](../playground?lesson=trait-impl)
 
-## Lesson 21 - Dynamic dispatch with dyn Trait (level 5/5)
+## Lesson 22 - Dynamic dispatch with dyn Trait (level 5/5)
 
 A `list[dyn Showable]` holds both a student and a teacher: the loop calls `render()` without caring about the concrete type, and one function taking `dyn Showable` replaces two per-type functions.
 
@@ -215,7 +226,7 @@ You’ll see: `Alice scored 9 points`, `Sarah teaches Math`, `Intro: Alice score
 
 [Run this lesson in the playground](../playground?lesson=dyn-trait)
 
-## Lesson 22 - Channels with chan (level 5/5)
+## Lesson 23 - Channels with chan (level 5/5)
 
 The `produce` task sends three values through a `chan[int](4)` channel then calls `close()`; main receives them FIFO with `recv()`, accumulating until it gets `None`.
 

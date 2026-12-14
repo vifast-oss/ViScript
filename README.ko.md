@@ -13,7 +13,7 @@
 
 버전: **`v0.5.1`** · 현재 공개 릴리스 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer"><code>v0.5.1</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 한 명령으로 실행.
 
-웹에서 바로 시도(플레이그라운드, REPL, 미니 게임, 22개 강의 투어): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스 다운로드: <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
+웹에서 바로 시도(플레이그라운드, REPL, 미니 게임, 23개 강의 투어): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스 다운로드: <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
 ---
 
@@ -79,7 +79,7 @@ vis run hello.vis
 ```
 
 ```text
-Xin chào, ViScript!
+안녕하세요, ViScript!
 ```
 
 ### 방법 2 - REPL에서 바로 시도
@@ -95,8 +95,8 @@ vis repl
 ### 방법 3 - 완성된 프로젝트 만들기
 
 ```sh
-vis new ung-dung
-cd ung-dung
+vis new my-app
+cd my-app
 vis run main.vis      # 프로그램 실행
 vis check main.vis    # 실행하지 않고 구문과 타입 검사
 vis test              # 테스트 스위트 실행
@@ -118,8 +118,8 @@ fn main(args: list[str]):
 ```
 
 ```sh
-vis run hello.vis -- Minh
-vis hello.vis -- Minh            # 자동 라우팅: `vis run hello.vis -- Minh`와 동일
+vis run hello.vis -- 민준
+vis hello.vis -- 민준            # 자동 라우팅: `vis run hello.vis -- 민준`와 동일
 ```
 
 ### 코드 조각 빠르게 실행
@@ -127,7 +127,7 @@ vis hello.vis -- Minh            # 자동 라우팅: `vis run hello.vis -- Minh`
 `vis run -e '<코드>'`는 인라인 소스를 실행하며, 파일을 만들 필요도 없고 바이트코드 캐시도 사용하지 않습니다:
 
 ```sh
-vis run -e 'print("Xin chào, ViScript!")'
+vis run -e 'print("안녕하세요, ViScript!")'
 vis run --interp -e 'print(1 + 2)'   # HIR 인터프리터 엔진(참조/디버그)
 ```
 
@@ -181,7 +181,7 @@ vis run read.vis --grant data=.
 모든 컴파일 또는 런타임 오류에는 명확한 `VSxxxx` 코드가 있습니다:
 
 ```text
-bai.vis:3:7: error VS0414: toán tử `+`: `str` và `int` không cùng kiểu/đơn vị
+prog.vis:3:7: error VS0414: 연산자 `+`: `str`과(와) `int`의 타입/단위가 일치하지 않습니다
 ```
 
 상세 설명을 조회하세요(베트남어, English, 日本語 지원):
@@ -236,7 +236,7 @@ visup toolchain list            # 설치된 버전 목록
 ### 변수(`let`, `var`), 함수와 조건
 
 ```python title="ViScript"
-let name = "Minh"     # let: 불변(재할당 불가)
+let name = "민준"     # let: 불변(재할당 불가)
 var age = 17          # var: 변경 가능
 age += 1
 
@@ -252,7 +252,7 @@ print("안녕하세요 {name} ({age}세) - {grade(8.5)}")
 ```
 
 ```text
-Chào Minh (18 tuổi) - Giỏi
+안녕하세요 민준 (18세) - 우수
 ```
 
 > 함수 본문의 마지막 줄은 자동으로 반환값입니다(`return` 불필요). 들여쓰기는 공백 4개입니다.
@@ -270,8 +270,8 @@ print(xs.filter(x => x > 2).sum())
 let seen = set{1, 2, 2, 3}
 print(seen.len(), seen.has(2))
 
-let scores = {"An": 8.5, "Binh": 7.0}
-print(scores["An"], scores.keys())
+let scores = {"민준": 8.5, "서연": 7.0}
+print(scores["민준"], scores.keys())
 
 # stream[T]: 지연 풀 처리(중간 목록 없음)
 let result = xs.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
@@ -279,13 +279,13 @@ print(result)
 ```
 
 ```text
-lần 0
-lần 1
-lần 2
+라운드 0
+라운드 1
+라운드 2
 [2, 4, 6, 8]
 7
 3 true
-8.5 [An, Bình]
+8.5 [민준, 서연]
 [20, 40]
 ```
 
@@ -314,7 +314,7 @@ impl Describe for Student:
     fn describe(self) -> str:
         "{self.name}: {self.score}"
 
-let s1 = Student(name: "An", score: 8.5)
+let s1 = Student(name: "민준", score: 8.5)
 let s2 = s1 with score: 9.0
 let group: list[dyn Describe] = [s1, s2]
 for x in group:
@@ -323,8 +323,8 @@ print(area(Shape.Circle(2.0)))
 ```
 
 ```text
-An: 8.5
-An: 9
+민준: 8.5
+민준: 9
 12.56
 ```
 
@@ -356,11 +356,11 @@ fn main():
 ```
 
 ```text
-có 20
+20 있음
 -1
 Ok(5)
-Err(chia cho 0)
-lỗi: chia cho 0
+Err(0으로 나누기)
+오류: 0으로 나누기
 ```
 
 > `/`는 항상 `float`를 반환합니다(`7 / 2 == 3.5`). `//`는 몫을 구합니다(`7 // 2 == 3`). 숫자 변환에는 `int(x)` / `float(x)`를, 문자열에는 `str.parse_int` / `str.parse_float`를 쓰세요.
@@ -388,8 +388,8 @@ print(json.decode(text))
 ```text
 2.02kb
 2h30m
-{"ten":"Sách","so_tien":80000}
-Ok(Obj({"ten": Str(Sách), "so_tien": Num(80000)}))
+{"name":"책","amount":80000}
+Ok(Obj({"name": Str(책), "amount": Num(80000)}))
 ```
 
 ### `async`, `spawn`과 채널 `chan`으로 동시성
@@ -454,7 +454,7 @@ ok 2 - add_negative
 | 컬렉션 | `[1, 2]` / `set{1, 2}` / `{"a": 1}` | `[1, 2]` / `{1, 2}` / `{"a": 1}` | `vec![]` / `HashSet` / `HashMap` |
 | 데이터 타입 | `type U:` / `enum S:` | `@dataclass` / `Enum` | `struct U` / `enum S` |
 | 값 없음과 오류 | `int?`, `None`, `??` / `Result[T, E]`, `?` | `int \| None` / `try/except` | `Option<i64>` / `Result<T, E>` |
-| 문자열 포맷 | `"Chào {ten}, {x:.2}"` | `f"Chào {ten}, {x:.2f}"` | `format!("Chào {ten}, {x:.2}")` |
+| 문자열 포맷 | `"안녕하세요 {name}, {x:.2}"` | `f"안녕하세요 {name}, {x:.2f}"` | `format!("안녕하세요 {name}, {x:.2}")` |
 
 ---
 
@@ -474,7 +474,7 @@ ok 2 - add_negative
 ## 6. 더 배우기와 문서
 
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) - ViScript ↔ Python ↔ Rust ↔ TS/JS 상세 참조표.
-- [`web/server/static/content/examples/`](web/server/static/content/examples/) - 실행 가능한 예제들: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `dyn-trait.vis`, `kenh-chan.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
+- [`web/server/static/content/examples/`](web/server/static/content/examples/) - 실행 가능한 예제들: `xin-hello.vis`, `var-vong-lap.vis`(var/범위), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-hello.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `dyn-trait.vis`, `kenh-chan.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup` 설치, 버전 전환, 서명 검증, 오프라인 사용 전체 안내.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM)와 Python 3, Rust 비교 측정 결과와 재현 방법.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - 공개 안정성 계약 `v0.5.1`(2026-12-14 릴리스; SemVer `0.x`).
@@ -490,7 +490,7 @@ ok 2 - add_negative
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run web/server/static/content/examples/xin-chao.vis
+./vis run web/server/static/content/examples/xin-hello.vis
 ```
 
 Windows에서는 이 항목의 `sh` 명령을 **Git Bash** 또는 **WSL**에서 실행하세요(PowerShell은 `./` sh 스크립트를 직접 이해하지 못합니다).

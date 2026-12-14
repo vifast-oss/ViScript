@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/ssr.vis - render HTML động cho web 5 ngữ.
 #
-# Server đọc template HTML đã build, chèn code của 22 bài vào đúng
+# Server đọc template HTML đã build, chèn code của 23 bài vào đúng
 # `<div class="pg-embed" data-lesson="..."></div>` (để bot thấy code ngay trong
 # HTML đầu tiên), chèn JSON-LD theo loại trang, rồi trả HTML cuối. `playground.js`
 # vẫn thay phần fallback bằng editor khi JS chạy; không JS thì vẫn đọc được code.
@@ -120,11 +120,11 @@ fn jsonld_chu(url: str, lang: str) -> str:
 
 fn jsonld_tour(url: str, lang: str) -> str:
     let ten = match lang:
-        "en": "ViScript tour - 22 runnable lessons"
-        "ja": "ViScript ツアー - すぐ動く22レッスン"
-        "zh": "ViScript 之旅 - 22 个可运行课程"
-        "ko": "ViScript 투어 - 바로 실행되는 22개 레슨"
-        _: "ViScript theo từng bài - 22 bài chạy ngay"
+        "en": "ViScript tour - 23 runnable lessons"
+        "ja": "ViScript ツアー - すぐ動く23レッスン"
+        "zh": "ViScript 之旅 - 23 个可运行课程"
+        "ko": "ViScript 투어 - 바로 실행되는 23개 레슨"
+        _: "ViScript theo từng bài - 23 bài chạy ngay"
     var t = r"""{"@context":"https://schema.org","@type":"LearningResource","name":"__TEN__","url":"__URL__","inLanguage":"__LANG__","isAccessibleForFree":true,"learningResourceType":"Tutorial","provider":{"@type":"Organization","name":"ViScript","url":"https://viscript.vifast.org/"}}"""
     t = str.replace(t, "__TEN__", ten)
     t = str.replace(t, "__URL__", url)

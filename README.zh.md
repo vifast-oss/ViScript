@@ -13,7 +13,7 @@
 
 版本：**`v0.5.1`** · 当前公开版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer"><code>v0.5.1</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
-立即在网页上试用（playground、REPL、迷你游戏与 22 课导览）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 从 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
+立即在网页上试用（playground、REPL、迷你游戏与 23 课导览）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 从 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
 ---
 
@@ -77,7 +77,7 @@ vis run hello.vis
 ```
 
 ```text
-Xin chào, ViScript!
+你好，ViScript！
 ```
 
 ### 方式 2--在 REPL 中直接试用
@@ -93,8 +93,8 @@ vis repl
 ### 方式 3--创建一个完整项目
 
 ```sh
-vis new ung-dung
-cd ung-dung
+vis new my-app
+cd my-app
 vis run main.vis      # 运行程序
 vis check main.vis    # 不运行，只检查语法和类型
 vis test              # 运行测试套件
@@ -112,14 +112,14 @@ fn main(args: list[str]):
 ```
 
 ```sh
-vis run hello.vis -- Minh
-vis hello.vis -- Minh            # 自动路由：等同于 `vis run hello.vis -- Minh`
+vis run hello.vis -- 小明
+vis hello.vis -- 小明            # 自动路由：等同于 `vis run hello.vis -- 小明`
 ```
 
 快速运行一段代码：`vis run -e '<代码>'` 就地运行源码，无需建文件、也不用字节码缓存：
 
 ```sh
-vis run -e 'print("Xin chào, ViScript!")'
+vis run -e 'print("你好，ViScript！")'
 vis run --interp -e 'print(1 + 2)'   # HIR 解释器引擎（参考/调试）
 ```
 
@@ -165,7 +165,7 @@ vis run read.vis --grant data=.
 即时理解与修复错误：所有编译或运行时错误都带有明确的代码 `VSxxxx`，例如：
 
 ```text
-bai.vis:3:7: error VS0414: toán tử `+`: `str` và `int` không cùng kiểu/đơn vị
+prog.vis:3:7: error VS0414: 运算符 `+`：`str` 与 `int` 类型/单位不匹配
 ```
 
 用以下命令查阅详细解释（支持越南语、English、日本語）：
@@ -198,7 +198,7 @@ visup toolchain list            # 列出已安装版本
 ### 变量（`let`、`var`）、函数与条件
 
 ```python title="ViScript"
-let name = "Minh"     # let：不可变（不能重新赋值）
+let name = "小明"     # let：不可变（不能重新赋值）
 var age = 17          # var：可变
 age += 1
 
@@ -214,7 +214,7 @@ print("你好 {name}（{age} 岁） - {grade(8.5)}")
 ```
 
 ```text
-Chào Minh (18 tuổi) - Giỏi
+你好 小明（18 岁） - 优秀
 ```
 
 > 函数体最后一行自动成为返回值（无需 `return`）。用 4 个空格缩进。
@@ -232,8 +232,8 @@ print(xs.filter(x => x > 2).sum())
 let seen = set{1, 2, 2, 3}
 print(seen.len(), seen.has(2))
 
-let scores = {"An": 8.5, "Binh": 7.0}
-print(scores["An"], scores.keys())
+let scores = {"小安": 8.5, "小明": 7.0}
+print(scores["小安"], scores.keys())
 
 # stream[T]：惰性拉取处理（无中间列表）
 let result = xs.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
@@ -241,13 +241,13 @@ print(result)
 ```
 
 ```text
-lần 0
-lần 1
-lần 2
+第 0 轮
+第 1 轮
+第 2 轮
 [2, 4, 6, 8]
 7
 3 true
-8.5 [An, Bình]
+8.5 [小安, 小明]
 [20, 40]
 ```
 
@@ -276,7 +276,7 @@ impl Describe for Student:
     fn describe(self) -> str:
         "{self.name}: {self.score}"
 
-let s1 = Student(name: "An", score: 8.5)
+let s1 = Student(name: "小安", score: 8.5)
 let s2 = s1 with score: 9.0
 let group: list[dyn Describe] = [s1, s2]
 for x in group:
@@ -285,8 +285,8 @@ print(area(Shape.Circle(2.0)))
 ```
 
 ```text
-An: 8.5
-An: 9
+小安: 8.5
+小安: 9
 12.56
 ```
 
@@ -318,11 +318,11 @@ fn main():
 ```
 
 ```text
-có 20
+有 20
 -1
 Ok(5)
-Err(chia cho 0)
-lỗi: chia cho 0
+Err(除以零)
+错误：除以零
 ```
 
 > `/` 始终返回 `float`（`7 / 2 == 3.5`）；`//` 整除（`7 // 2 == 3`）。可用 `int(x)` / `float(x)` 转换数字类型，或用 `str.parse_int` / `str.parse_float` 解析字符串。
@@ -350,8 +350,8 @@ print(json.decode(text))
 ```text
 2.02kb
 2h30m
-{"ten":"Sách","so_tien":80000}
-Ok(Obj({"ten": Str(Sách), "so_tien": Num(80000)}))
+{"name":"书","amount":80000}
+Ok(Obj({"name": Str(书), "amount": Num(80000)}))
 ```
 
 ### 并发：`async`、`spawn` 与通道 `chan`
@@ -420,7 +420,7 @@ ok 2 - add_negative
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run web/server/static/content/examples/xin-chao.vis
+./vis run web/server/static/content/examples/xin-hello.vis
 ```
 
 在 Windows 上，本节的 `sh` 命令请在 **Git Bash** 或 **WSL** 中运行（PowerShell 无法直接执行 `./` 形式的 sh 脚本）。

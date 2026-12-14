@@ -100,11 +100,12 @@ function respawn() {
 }
 
 function scrollToResult() {
-  const head = document.querySelector(".out-head");
+  // Có lỗi thì cuộn tới khối chẩn đoán thật, không phải heading stdout trống.
+  const head = document.querySelector("pre#stderr.has-error") || document.querySelector(".out-head");
   if (!head) return;
   const r = head.getBoundingClientRect();
   if (r.top >= 0 && r.bottom <= window.innerHeight) return;
-  head.scrollIntoView({ behavior: "smooth", block: "start" });
+  head.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 
 function finishTo(render) {
@@ -146,6 +147,15 @@ function onWorkerMessage(ev) {
       badge.className = "badge " + (msg.exit === 0 ? "ok" : "bad");
       badge.textContent = "exit: " + msg.exit;
       els.exit.replaceChildren(badge, document.createTextNode(" · " + msg.runMs + " ms" + note));
+      const errLine = (msg.stderr || "").match(/:(\d+):(\d+):/);
+      if (msg.exit !== 0 && errLine && Number(errLine[1]) > 0) {
+        const gb = document.createElement("button");
+        gb.type = "button";
+        gb.className = "btn-ghost btn-goto-line";
+        gb.textContent = tf("gotoLine", errLine[1]);
+        gb.addEventListener("click", () => gotoLine(els.source, Number(errLine[1])));
+        els.exit.appendChild(gb);
+      }
       setStatus(msg.exit === 0 ? t("runDone") : tf("runFailed", msg.exit),
                 msg.exit === 0 ? "ready" : "error");
     });
@@ -206,7 +216,7 @@ async function runNow() {
     els.stdout.textContent = "";
     els.stderr.textContent = tf("timeoutLongText", TIMEOUT_MS / 1000);
     els.stderr.classList.add("has-error");
-    els.exit.textContent = "timeout";
+    els.exit.textContent = t("timeoutBadge");
     setStatus(t("timeout"), "error");
     respawn();
   }, TIMEOUT_MS);
@@ -222,7 +232,7 @@ els.source.addEventListener("keydown", (ev) => {
 
 // ---- Tô cú pháp + số dòng (overlay sau textarea trong suốt) ----
 // Scanner dùng chung ở highlight.js (cả widget nhúng cũng dùng).
-import { highlightHtml, mountTextareaHighlight, copyToClipboard, stripLicenseHeader } from "./highlight.js";
+import { highlightHtml, mountTextareaHighlight, copyToClipboard, stripLicenseHeader, gotoLine } from "./highlight.js";
 function renderHighlight(src) {
   els.highlight.innerHTML = highlightHtml(src) + "\n";
 }
@@ -254,6 +264,7 @@ copyCodeBtn.addEventListener("click", async () => {
   const ok = await copyToClipboard(els.source.value);
   copyCodeBtn.classList.toggle("copied", ok);
   copyCodeBtn.title = ok ? t("copiedCode") : t("copyFailed");
+  setStatus(ok ? t("copiedCode") : t("copyFailed"), ok ? "ready" : "error");
   setTimeout(() => { copyCodeBtn.classList.remove("copied"); copyCodeBtn.title = t("copyCode"); }, 1200);
 });
 $("copyOut").addEventListener("click", (ev) => copyText(els.stdout.textContent, ev.currentTarget, t("copied")));
@@ -273,7 +284,7 @@ async function loadLessons() {
     const r = await fetch(new URL("./examples.json", import.meta.url));
     if (!r.ok) return;
     const lessons = await r.json();
-    // ST-830/831: ghi đè tiêu đề/mô tả bài học theo ngôn ngữ trang (examples-i18n.json).
+    // ST-830/831: ghi đè tiêu đề/mô tả/mã bài học theo ngôn ngữ trang (examples-i18n.json).
     if (pageLang() !== "vi") {
       try {
         const ri = await fetch(new URL("./examples-i18n.json", import.meta.url));
@@ -354,7 +365,7 @@ async function loadLessons() {
 }
 
 loadLessons();
-setStatus(t("ready"), "ready");
+setStatus(t("startingWorker"));
 
 // ST-829: bộ chọn ngôn ngữ chẩn đoán trên thanh sân chơi (mặc định theo ngôn ngữ trang).
 const pgLangSel = document.getElementById("pgLang");

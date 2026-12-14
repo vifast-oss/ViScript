@@ -2,9 +2,9 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ViScriptをはじめに - ウェブ版</title>
-<meta name="description" content="visupでインストールし、最初のプログラムを実行し、最初のエラーを直すまでの1分ガイド。">
+<meta name="description" content="ブラウザのままViScriptを始めます：最初のプログラムを実行し、小さな関数を足し、最初のエラーを直します。インストール不要です。">
 <link rel="canonical" href="https://viscript.vifast.org/ja/guide/getting-started">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/getting-started">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/getting-started">
@@ -19,14 +19,14 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://viscript.vifast.org/ja/guide/getting-started">
 <meta property="og:title" content="ViScriptをはじめに - ウェブ版">
-<meta property="og:description" content="visupでインストールし、最初のプログラムを実行し、最初のエラーを直すまでの1分ガイド。">
+<meta property="og:description" content="ブラウザのままViScriptを始めます：最初のプログラムを実行し、小さな関数を足し、最初のエラーを直します。インストール不要です。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - ブラウザでコードを実行">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScriptをはじめに - ウェブ版">
-<meta name="twitter:description" content="visupでインストールし、最初のプログラムを実行し、最初のエラーを直すまでの1分ガイド。">
+<meta name="twitter:description" content="ブラウザのままViScriptを始めます：最初のプログラムを実行し、小さな関数を足し、最初のエラーを直します。インストール不要です。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -64,10 +64,7 @@ print("こんにちは、{name}！")
 <p><strong>stdout</strong>ペインの期待出力です：</p>
 <pre class="code"><code>こんにちは、ViScript！</code></pre>
 <p>まず注目すべき2点です：</p>
-<ul><li><code>{name}</code> 文字列内での<strong>補間</strong>：変数<code>name</code>の値が引用符の中に直接差し込まれます</li></ul>
-<p>引用符の中です - Pythonのような<code>f</code>接頭辞は不要です。</p>
-<ul><li><code>print(...)</code>は1行を表示します。空白区切りの複数引数を渡すと複数の値を表示できます</li></ul>
-<p>（空白区切り。例：<code>print(&quot;n=&quot;, 42)</code>）。</p>
+<ul><li><code>{name}</code> 文字列内での<strong>補間</strong>：変数<code>name</code>の値が引用符の中に直接差し込まれます 引用符の中です - Pythonのような<code>f</code>接頭辞は不要です。</li><li><code>print(...)</code>は1行を表示します。空白区切りの複数引数を渡すと複数の値を表示できます （空白区切り。例：<code>print(&quot;n=&quot;, 42)</code>）。</li></ul>
 <p>試してみてください：<code>let name = ...</code>の<code>ViScript</code>を自分の名前に変えて再実行します。</p>
 <blockquote><p>このページの例は短いものだけです。1行ずつ入力してターン間で状態を保ちたい場合は、<a href="../playground#repl">プレイグラウンド下部のREPL</a>を開いてください - 実機の<code>vis repl</code>のWeb版です。プログラム全体を編集して実行する場合は<a href="../playground">プレイグラウンド</a>のエディタを使ってください。</p></blockquote>
 <h2>2. 小さな関数を足す</h2>
@@ -79,7 +76,7 @@ print(square(7))
 </template></div>
 <p>結果：</p>
 <pre class="code"><code>49</code></pre>
-<p>順序通りに学びたい場合は<strong>ツアー</strong>を開いてください：最初の<code>print</code>から最後のレッスンのdyn Traitとchanチャネルまで、今すぐ実行できる22レッスンです。</p>
+<p>順序通りに学びたい場合は<strong>ツアー</strong>を開いてください：最初の<code>print</code>から最後のレッスンのdyn Traitとchanチャネルまで、今すぐ実行できる23レッスンです。</p>
 <h2>3. 実行結果の読み方</h2>
 <p>プレイグラウンドページは結果を3つのペインに分けます：</p>
 <table><thead><tr><th>ペイン</th><th>意味</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>プログラムが<code>print</code>で表示するもの</td></tr><tr><td><strong>stderr / 診断</strong></td><td>構文エラー、型エラー、実行時エラー。通常は<code>行X、列Y: error VSxxxx: …</code>の形です</td></tr><tr><td><strong>exit</strong></td><td>プログラムの終了コード（実行時間付き）</td></tr></tbody></table>
@@ -88,19 +85,10 @@ print(square(7))
 <p>完全な表とよくあるエラーの直し方は<strong>よくあるエラー</strong>ページにあります。</p>
 <h2>4. Web版の制限 - 驚かないために</h2>
 <p>ここでは、ブラウザタブで動く縮小版のViScriptで学んでいます：</p>
-<ul><li><strong>ファイル、ネットワーク、外部プロセス、データベースなし</strong>: <code>std.fs</code>, <code>std.net</code>,</li></ul>
-<p><code>std.proc</code>、<code>std.sqlite</code>は拒否されます（通常は<code>VS0604</code>）。ツアーの全レッスンのデータはメモリ内にあります。</p>
-<ul><li><strong>埋め込みウィジェットはコマンドライン引数なし</strong>：VMに送られるソース本体は</li></ul>
-<p>あなたのプログラムです。ツアー／ガイドのウィジェットには<code>args</code>欄がありません。フルプレイグラウンド（<code>playground</code>）には入力データ用の<code>stdin</code>欄があります。</p>
-<ul><li><strong>各実行には時間上限</strong>があります（既定10秒）：無限ループは停止し</li></ul>
-<p>Workerが再作成されます - ループ条件を直して再実行してください。</p>
-<ul><li><strong>長い出力は切り捨てられます</strong>：各ストリーム（stdout/stderr）は最大で先頭256 KiBまで表示し</li></ul>
-<p>超過時はページが「切り捨て」と表示します。</p>
-<ul><li><strong>独立したエラーが同時に報告されます</strong>：パーサーは文ごとに回復します。</li></ul>
-<p>報告されたエラーを直して再実行し、残り（あれば）を確認してください。</p>
+<ul><li><strong>ファイル、ネットワーク、外部プロセス、データベースなし</strong>: <code>std.fs</code>, <code>std.net</code>, <code>std.proc</code>、<code>std.sqlite</code>は拒否されます（通常は<code>VS0604</code>）。ツアーの全レッスンのデータはメモリ内にあります。</li><li><strong>埋め込みウィジェットはコマンドライン引数なし</strong>：VMに送られるソース本体は あなたのプログラムです。ツアー／ガイドのウィジェットには<code>args</code>欄がありません。フルプレイグラウンド（<code>playground</code>）には入力データ用の<code>stdin</code>欄があります。</li><li><strong>各実行には時間上限</strong>があります（既定10秒）：無限ループは停止し Workerが再作成されます - ループ条件を直して再実行してください。</li><li><strong>長い出力は切り捨てられます</strong>：各ストリーム（stdout/stderr）は最大で先頭256 KiBまで表示し 超過時はページが「切り捨て」と表示します。</li><li><strong>独立したエラーが同時に報告されます</strong>：パーサーは文ごとに回復します。 報告されたエラーを直して再実行し、残り（あれば）を確認してください。</li></ul>
 <p>実際のファイルを実行したり、完全な標準ライブラリを使ったり、プロジェクトを作成したりしたい場合は、元のドキュメントに従って実機に<code>visup</code>をインストールしてください。マシン設定はこのWebページでは意図的に省略されています。</p>
 <h2>5. 学びを続ける</h2>
-<ul><li><strong>ツアー</strong>：順序付き22レッスン。各レッスンは1クリックで実行できます。</li><li><strong>リファレンス</strong>：書きながら素早く引ける凝縮構文です。</li><li><strong>よくあるエラー</strong>：終了コード表と頻出エラーの直し方です。</li></ul>
+<ul><li><strong>ツアー</strong>：順序付き23レッスン。各レッスンは1クリックで実行できます。</li><li><strong>リファレンス</strong>：書きながら素早く引ける凝縮構文です。</li><li><strong>よくあるエラー</strong>：終了コード表と頻出エラーの直し方です。</li></ul>
 <hr>
 </main>
 <script type="module" src="../../playground.js"></script>

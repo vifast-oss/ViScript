@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lỗi thường gặp &amp; mã thoát - ViScript trên web</title>
 <meta name="description" content="Các lỗi ViScript thường gặp: mã VSxxxx, ví dụ sai, cách sửa và mã thoát của chương trình.">
 <link rel="canonical" href="https://viscript.vifast.org/guide/common-errors">
@@ -121,7 +121,7 @@ s[1]           # không đánh chỉ số trực tiếp vào chuỗi:
 <p>Đơn vị thụt lề do cấp đầu tiên trong tệp quyết định; trộn 2 và 4 dấu cách là lỗi. Tab bị báo <code>VS0107</code> (vẫn đọc tiếp để sửa tự động ở máy thật bằng <code>vis fmt</code>), trên web, hãy thay tab bằng dấu cách.</p>
 <h3>12. Dấu <code>%</code> không phải phần trăm - <code>VS0202</code></h3>
 <p><code>%</code> là phép lấy dư. Phần trăm viết liền đơn vị: <code>50pct</code> (cộng được với <code>10pct</code>; <code>50pct + 1kb</code> là lỗi kiểu).</p>
-<h3>13. Khối <code>else</code> của <code>let … else</code> không thoát - <code>VS0206</code></h3>
+<h3>13. Khối else của <code>let … else</code> không thoát - <code>VS0206</code></h3>
 <p>Đoạn rút gọn sau cần đặt trong hàm có <code>f</code> trả <code>Result[T, E]</code> và biến <code>e</code> trong phạm vi; thiếu ngữ cảnh sẽ báo tên chưa khai báo che mất <code>VS0206</code>:</p>
 <pre class="code"><code>fn get() -&gt; int:
     let v = f() else:
@@ -129,12 +129,7 @@ s[1]           # không đánh chỉ số trực tiếp vào chuỗi:
     return v</code></pre>
 <p>Khối <code>else</code> khi gặp <code>Err</code>/<code>None</code> phải thoát mọi nhánh (<code>return</code>, <code>break</code>, <code>continue</code>, hoặc <code>panic(...)</code>), in ra rồi rơi tiếp xuống dưới là sai.</p>
 <h2>Riêng bản web: tính năng bị từ chối và trần lượt chạy</h2>
-<ul><li><strong><code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code> trên web</strong> → thường là <code>VS0604</code>,</li></ul>
-<p>thoát <strong>2</strong>. Bản web không cấp thư mục, mạng, tiến trình ngoài hay SQLite: dữ liệu phải nằm trong bộ nhớ như các bài trong lộ trình học. Ở máy thật, lỗi quyền cũng cho <code>VS0604</code> + thoát 2 nhưng nguyên nhân khác (chưa khai <code>cap[...]</code>), trên web không có cờ <code>--no-strict-caps</code> để tắt, vì giới hạn nằm ở tầng host của trình duyệt.</p>
-<ul><li><strong>Vòng lặp vô hạn</strong> → chương trình dừng bằng ngân sách thực thi ngữ nghĩa (<code>VS0510</code>, thoát 101);</li></ul>
-<p>nếu ngân sách chưa kịp chặn thì trần thời gian của trang (mặc định 10 giây) dừng lượt chạy và tạo lại Worker. Sửa điều kiện dừng của vòng lặp rồi chạy lại.</p>
-<ul><li><strong>Đầu ra rất dài</strong> → mỗi luồng chỉ giữ tối đa 256 KiB đầu; gặp vòng in vô hạn,</li></ul>
-<p>trang đánh dấu &quot;bị cắt&quot; thay vì treo.</p>
+<ul><li><strong><code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code> trên web</strong> → thường là <code>VS0604</code>, thoát <strong>2</strong>. Bản web không cấp thư mục, mạng, tiến trình ngoài hay SQLite: dữ liệu phải nằm trong bộ nhớ như các bài trong lộ trình học. Ở máy thật, lỗi quyền cũng cho <code>VS0604</code> + thoát 2 nhưng nguyên nhân khác (chưa khai <code>cap[...]</code>), trên web không có cờ <code>--no-strict-caps</code> để tắt, vì giới hạn nằm ở tầng host của trình duyệt.</li><li><strong>Vòng lặp vô hạn</strong> → chương trình dừng bằng ngân sách thực thi ngữ nghĩa (<code>VS0510</code>, thoát 101); nếu ngân sách chưa kịp chặn thì trần thời gian của trang (mặc định 10 giây) dừng lượt chạy và tạo lại Worker. Sửa điều kiện dừng của vòng lặp rồi chạy lại.</li><li><strong>Đầu ra rất dài</strong> → mỗi luồng chỉ giữ tối đa 256 KiB đầu; gặp vòng in vô hạn, trang đánh dấu &quot;bị cắt&quot; thay vì treo.</li></ul>
 <hr>
 </main>
 <script type="module" src="../playground.js"></script>

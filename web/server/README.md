@@ -39,7 +39,7 @@ từng trang). Renderer chỉ hỗ trợ subset có kiểm soát, escape toàn b
 fenced code thường dùng `<pre class="code">`, còn `vis embed` mount editor như cũ.
 
 **SSR động (VD-867)**: mọi trang `.html` đi qua `lib/ssr.vis` trước khi trả. Server chèn
-code 22 bài (đúng ngữ theo path) vào placeholder `.pg-embed`, thêm JSON-LD
+code 23 bài (đúng ngữ theo path) vào placeholder `.pg-embed`, thêm JSON-LD
 (`SoftwareApplication`/`LearningResource`/`TechArticle`) và một fallback `<pre>` cho code
 hero. `playground.js` thay fallback bằng editor khi JS chạy; không JS thì vẫn đọc được code.
 HTML đã render được cache trong bộ nhớ theo URL cho tới lần restart/deploy.

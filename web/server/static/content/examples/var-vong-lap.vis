@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Biến đổi được và vòng lặp trên khoảng: let không đổi được, var đổi được;
+# const là hằng phải ghi kiểu; for trên 0..n không gồm n, còn 0..=n gồm cả n.
+
+const PHI_TRAI: int = 30000
+
+fn main():
+    # var tong đổi được: cộng dồn từng số của khoảng 0..4 (0, 1, 2, 3).
+    var tong = 0
+    for i in 0..4:
+        tong += i
+    print("tổng 0..4: {tong}")
+
+    # 0..=3 gồm cả số cuối nên tổng vẫn là 0+1+2+3 = 6.
+    var tong2 = 0
+    for i in 0..=3:
+        tong2 += i
+    print("tổng 0..=3: {tong2}")
+
+    # Đếm ngược bằng var: bắt đầu từ 3 rồi giảm dần với while.
+    var dem = 3
+    while dem > 0:
+        print("đếm ngược: {dem}")
+        dem -= 1
+    print("hết đếm")
+
+    # const PHI_TRAI đã chốt từ khai báo trên, dùng khắp chương trình.
+    print("phí trái: {PHI_TRAI}")

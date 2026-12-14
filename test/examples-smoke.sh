@@ -160,6 +160,8 @@ for engine in interp vm; do
     expect_grep ham-chao "$engine" web/server/static/content/examples/ham.vis "Chào Minh, hẹn gặp lại!"
     expect_grep ham-binh-phuong "$engine" web/server/static/content/examples/ham.vis "49"
     expect_grep xin-chao "$engine" web/server/static/content/examples/xin-chao.vis "Xin chào, ViScript!"
+    expect_grep var-tong "$engine" web/server/static/content/examples/var-vong-lap.vis "tổng 0..4: 6"
+    expect_grep var-phi "$engine" web/server/static/content/examples/var-vong-lap.vis "phí trái: 30000"
     expect_grep cli-chao-ten "$engine" web/server/static/content/examples/cli-chao.vis "Xin chào Minh!" --ten Minh --so-lan 1
     expect_grep cli-chao-nga "$engine" web/server/static/content/examples/cli-chao.vis "XIN CHÀO MINH!" --ten Minh --nga
     expect_grep cli-chao-giup "$engine" web/server/static/content/examples/cli-chao.vis "--ten TEN" --giup

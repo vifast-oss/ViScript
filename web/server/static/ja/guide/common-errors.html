@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>よくあるエラー - ViScript</title>
 <meta name="description" content="ViScriptのよくあるエラーと終了コード：VSxxxxコードの意味と直し方、実行できる例付き。">
 <link rel="canonical" href="https://viscript.vifast.org/ja/guide/common-errors">
@@ -132,12 +132,7 @@ s[1]           # 文字列の直接添字は不可:
     return v</code></pre>
 <p><code>Err</code>/<code>None</code>のとき、<code>else</code>ブロックはすべての経路で終了しなければなりません（<code>return</code>、<code>break</code>、<code>continue</code>、または<code>panic(...)</code>）。表示して次へ落ちるのは誤りです。</p>
 <h2>Web版のみ：拒否される機能と実行上限</h2>
-<ul><li><strong>Web版の<code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code></strong> → 通常 <code>VS0604</code>、</li></ul>
-<p>終了コード<strong>2</strong>。Web版はディレクトリ、ネットワーク、外部プロセス、SQLiteを付与しません：データはツアーのレッスンのようにメモリ内に置かなければなりません。実機でも権限エラーは<code>VS0604</code>と終了コード2ですが理由は別です（<code>cap[...]</code>未宣言）。Webには<code>--no-strict-caps</code>の逃げ道フラグはありません。制限がブラウザのホスト層にあるためです。</p>
-<ul><li><strong>無限ループ</strong> → 意味実行予算（<code>VS0510</code>、終了コード101）で停止。</li></ul>
-<p>予算がまだ発動していなければ、ページの時間上限（既定10秒）が実行を止めてWorkerを再作成します。ループの終了条件を直して再実行してください。</p>
-<ul><li><strong>非常に長い出力</strong> → 各ストリームは先頭 256 KiB まで保持。無限印刷ループでは、</li></ul>
-<p>ページはハングせず「切り捨て」と表示します。</p>
+<ul><li><strong>Web版の<code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code></strong> → 通常 <code>VS0604</code>、 終了コード<strong>2</strong>。Web版はディレクトリ、ネットワーク、外部プロセス、SQLiteを付与しません：データはツアーのレッスンのようにメモリ内に置かなければなりません。実機でも権限エラーは<code>VS0604</code>と終了コード2ですが理由は別です（<code>cap[...]</code>未宣言）。Webには<code>--no-strict-caps</code>の逃げ道フラグはありません。制限がブラウザのホスト層にあるためです。</li><li><strong>無限ループ</strong> → 意味実行予算（<code>VS0510</code>、終了コード101）で停止。 予算がまだ発動していなければ、ページの時間上限（既定10秒）が実行を止めてWorkerを再作成します。ループの終了条件を直して再実行してください。</li><li><strong>非常に長い出力</strong> → 各ストリームは先頭 256 KiB まで保持。無限印刷ループでは、 ページはハングせず「切り捨て」と表示します。</li></ul>
 <hr>
 </main>
 <script type="module" src="../../playground.js"></script>

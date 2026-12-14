@@ -44,7 +44,7 @@ Result:
 49
 ```
 
-To continue in order, open the **tour**: 22 lessons that run instantly, from your first `print` to dyn Trait and chan in the last lesson.
+To continue in order, open the **tour**: 23 lessons that run instantly, from your first `print` to dyn Trait and chan in the last lesson.
 
 ## 3. Reading run output
 
@@ -81,7 +81,7 @@ When you want to run real files, use the full standard library, or create a proj
 
 ## 5. Keep learning
 
-- **Tour**: 20 ordered lessons, each runs with one click.
+- **Tour**: 22 ordered lessons, each runs with one click.
 - **Reference**: condensed syntax for quick lookup while writing.
 - **Common errors**: exit-code table and fixes for the most frequent errors.
 

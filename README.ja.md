@@ -13,7 +13,7 @@
 
 バージョン：**`v0.5.1`** · 現在の公開版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer"><code>v0.5.1</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run`という1つのコマンドで実行します。
 
-Webで今すぐ試す（プレイグラウンド、REPL、ミニゲーム、22課のツアー）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリース版のダウンロードは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から。
+Webで今すぐ試す（プレイグラウンド、REPL、ミニゲーム、23課のツアー）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリース版のダウンロードは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から。
 
 ---
 
@@ -65,21 +65,21 @@ code --install-extension viscript-0.5.1.vsix
 
 ### 方法1 - `.vis`ファイルをすぐ実行する
 
-`chao.vis`ファイルを作成します：
+`hello.vis`ファイルを作成します：
 
 ```python title="ViScript"
-let ten = "ViScript"
-print("Xin chào, {ten}!")
+let name = "ViScript"
+print("こんにちは、{name}！")
 ```
 
 実行します：
 
 ```sh
-vis run chao.vis
+vis run hello.vis
 ```
 
 ```text
-Xin chào, ViScript!
+こんにちは、ViScript！
 ```
 
 ### 方法2 - REPLで直接試す
@@ -95,8 +95,8 @@ vis repl
 ### 方法3 - 完全なプロジェクトを作成する
 
 ```sh
-vis new ung-dung
-cd ung-dung
+vis new my-app
+cd my-app
 vis run main.vis      # プログラムを実行
 vis check main.vis    # 実行せずに構文と型を検査
 vis test              # テストスイートを実行
@@ -113,13 +113,13 @@ vis fmt --write .     # ソースの書式を整える
 
 ```python title="ViScript"
 fn main(args: list[str]):
-    let ten = args.get(0) ?? "bạn"
-    print("Xin chào, {ten}!")
+    let name = args.get(0) ?? "あなた"
+    print("こんにちは、{name}！")
 ```
 
 ```sh
-vis run chao.vis -- Minh
-vis chao.vis -- Minh            # 自動ルーティング: `vis run chao.vis -- Minh` と同じ
+vis run hello.vis -- あおい
+vis hello.vis -- あおい            # 自動ルーティング: `vis run hello.vis -- あおい` と同じ
 ```
 
 ### コード断片を素早く実行する
@@ -127,7 +127,7 @@ vis chao.vis -- Minh            # 自動ルーティング: `vis run chao.vis --
 `vis run -e '<コード>'`は、ファイルを作らずバイトコードキャッシュを使わずに、インラインのソースコードを実行します：
 
 ```sh
-vis run -e 'print("Xin chào, ViScript!")'
+vis run -e 'print("こんにちは、ViScript！")'
 vis run --interp -e 'print(1 + 2)'   # HIR インタプリタエンジン（参照/デバッグ）
 ```
 
@@ -136,12 +136,12 @@ vis run --interp -e 'print(1 + 2)'   # HIR インタプリタエンジン（参�
 ```python title="ViScript"
 #!/usr/bin/env vis
 fn main():
-    print("chạy trực tiếp")
+    print("直接実行します")
 ```
 
 ```sh
-chmod +x chao.vis
-./chao.vis
+chmod +x hello.vis
+./hello.vis
 ```
 
 ### バイトコードVM（デフォルト）と`--interp`
@@ -149,8 +149,8 @@ chmod +x chao.vis
 デフォルトでは`vis run`/`vis test`は**バイトコードVM**上で実行されます（インタプリタエンジンより4～19倍高速で、次回実行のためにバイトコードキャッシュを自動保存します）。HIRインタプリタ（リファレンス／デバッグ用エンジン）で実行するには`--interp`を追加してください。旧スクリプトとの互換性のため`--vm`も受け付けられます：
 
 ```sh
-vis run chao.vis
-vis run --interp chao.vis   # 参照エンジン（低速）
+vis run hello.vis
+vis run --interp hello.vis   # 参照エンジン（低速）
 ```
 
 ### `cap[...]`権限による安全なファイルの読み書き
@@ -182,7 +182,7 @@ vis run doc.vis --grant du_lieu=.
 コンパイル時および実行時のすべてのエラーには、明確なコード`VSxxxx`が付いています：
 
 ```text
-bai.vis:3:7: error VS0414: toán tử `+`: `str` và `int` không cùng kiểu/đơn vị
+prog.vis:3:7: error VS0414: 演算子`+`：`str`と`int`の型/単位が一致しません
 ```
 
 詳細な解説を調べます（ベトナム語、English、日本語をサポート）：
@@ -237,23 +237,23 @@ visup toolchain list            # インストール済みバージョンを一�
 ### 変数（`let`、`var`）、関数、条件分岐
 
 ```python title="ViScript"
-let ten = "Minh"      # let: 不変（再代入不可）
-var tuoi = 17         # var: 可変
-tuoi += 1
+let name = "あおい"      # let: 不変（再代入不可）
+var age = 17         # var: 可変
+age += 1
 
-fn xep_loai(diem: float) -> str:
-    if diem >= 8.0:
-        "Giỏi"
-    elif diem >= 6.5:
-        "Khá"
+fn grade(score: float) -> str:
+    if score >= 8.0:
+        "優秀"
+    elif score >= 6.5:
+        "良好"
     else:
-        "Cần cố gắng"
+        "もっと頑張ろう"
 
-print("Chào {ten} ({tuoi} tuổi) - {xep_loai(8.5)}")
+print("こんにちは {name}さん（{age}歳） - {grade(8.5)}")
 ```
 
 ```text
-Chào Minh (18 tuổi) - Giỏi
+こんにちは あおいさん（18歳） - 優秀
 ```
 
 > 関数本体の最後の行は自動的に戻り値になります（`return`は不要です）。インデントはスペース4つを使います。
@@ -262,31 +262,31 @@ Chào Minh (18 tuổi) - Giỏi
 
 ```python title="ViScript"
 for i in 0..3:
-    print("lần {i}")
+    print("ラウンド {i}")
 
-let ds = [1, 2, 3, 4]
-print(ds.map(x => x * 2))
-print(ds.filter(x => x > 2).sum())
+let xs = [1, 2, 3, 4]
+print(xs.map(x => x * 2))
+print(xs.filter(x => x > 2).sum())
 
-let tap = set{1, 2, 2, 3}
-print(tap.len(), tap.has(2))
+let seen = set{1, 2, 2, 3}
+print(seen.len(), seen.has(2))
 
-let diem = {"An": 8.5, "Bình": 7.0}
-print(diem["An"], diem.keys())
+let scores = {"あおい": 8.5, "ゆい": 7.0}
+print(scores["あおい"], scores.keys())
 
 # stream[T]: 遅延プル処理（中間リストなし）
-let kq = ds.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
-print(kq)
+let result = xs.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
+print(result)
 ```
 
 ```text
-lần 0
-lần 1
-lần 2
+ラウンド 0
+ラウンド 1
+ラウンド 2
 [2, 4, 6, 8]
 7
 3 true
-8.5 [An, Bình]
+8.5 [あおい, ゆい]
 [20, 40]
 ```
 
@@ -295,37 +295,37 @@ lần 2
 ### レコード（`type`）、`enum`、`match`、`trait` / `dyn Trait`
 
 ```python title="ViScript"
-type HocSinh:
-    ten: str
-    diem: float = 0.0
+type Student:
+    name: str
+    score: float = 0.0
 
-enum Hinh:
-    Tron(r: float)
-    Vuong(canh: float)
+enum Shape:
+    Circle(r: float)
+    Square(side: float)
 
-fn dien_tich(h: Hinh) -> float:
-    match h:
-        Hinh.Tron(r): 3.14 * r * r
-        Hinh.Vuong(c): c * c
+fn area(s: Shape) -> float:
+    match s:
+        Shape.Circle(r): 3.14 * r * r
+        Shape.Square(c): c * c
 
-trait Hien:
-    fn hien(self) -> str
+trait Describe:
+    fn describe(self) -> str
 
-impl Hien for HocSinh:
-    fn hien(self) -> str:
-        "{self.ten}: {self.diem}"
+impl Describe for Student:
+    fn describe(self) -> str:
+        "{self.name}: {self.score}"
 
-let hs = HocSinh(ten: "An", diem: 8.5)
-let hs2 = hs with diem: 9.0
-let muc: list[dyn Hien] = [hs, hs2]
-for x in muc:
-    print(x.hien())
-print(dien_tich(Hinh.Tron(2.0)))
+let s1 = Student(name: "あおい", score: 8.5)
+let s2 = s1 with score: 9.0
+let group: list[dyn Describe] = [s1, s2]
+for x in group:
+    print(x.describe())
+print(area(Shape.Circle(2.0)))
 ```
 
 ```text
-An: 8.5
-An: 9
+あおい: 8.5
+あおい: 9
 12.56
 ```
 
@@ -334,34 +334,34 @@ An: 9
 ### 欠け得る値（`T?`）とエラー処理（`Result`）
 
 ```python title="ViScript"
-fn chia(a: int, b: int) -> Result[int, str]:
+fn divide(a: int, b: int) -> Result[int, str]:
     if b == 0:
-        return Err("chia cho 0")
+        return Err("0で割る")
     Ok(a // b)
 
 fn main():
-    let ds = [10, 20, 30]
-    let o = ds.get(1)            # Some(20)
+    let xs = [10, 20, 30]
+    let o = xs.get(1)            # Some(20)
     if let Some(v) = o:
-        print("có {v}")
-    print(ds[9]? ?? -1)          # 安全な添字は T? を返し、既定値 -1
+        print("{v} あります")
+    print(xs[9]? ?? -1)          # 安全な添字は T? を返し、既定値 -1
 
-    print(chia(10, 2))
-    print(chia(10, 0))
+    print(divide(10, 2))
+    print(divide(10, 0))
 
-    let r = chia(10, 0)
-    let kq = r else err:
-        print("lỗi: {err}")
+    let r = divide(10, 0)
+    let result = r else err:
+        print("エラー: {err}")
         return
-    print(kq)
+    print(result)
 ```
 
 ```text
-có 20
+20 あります
 -1
 Ok(5)
-Err(chia cho 0)
-lỗi: chia cho 0
+Err(0で割る)
+エラー: 0で割る
 ```
 
 > `/`は常に`float`を返します（`7 / 2 == 3.5`）。`//`は整数除算です（`7 // 2 == 3`）。数値を強制変換するには`int(x)` / `float(x)`を、文字列については`str.parse_int` / `str.parse_float`を使ってください。
@@ -371,26 +371,26 @@ lỗi: chia cho 0
 ```python title="ViScript"
 use std.json
 
-type Khoan:
-    ten: str
-    so_tien: int
+type Loan:
+    name: str
+    amount: int
 
 print(1kb + 1kib)     # サイズ: 異なる単位の加算（例 1kb + 1h）はコンパイルエラー
 print(2h + 30m)       # 時間
 
-let k = Khoan(ten: "Sách", so_tien: 80000)
-let chuoi = json.encode(k) else err:
-    print("lỗi mã hoá: {err}")
+let k = Loan(name: "本", amount: 80000)
+let text = json.encode(k) else err:
+    print("符号化エラー: {err}")
     return
-print(chuoi)
-print(json.decode(chuoi))
+print(text)
+print(json.decode(text))
 ```
 
 ```text
 2.02kb
 2h30m
-{"ten":"Sách","so_tien":80000}
-Ok(Obj({"ten": Str(Sách), "so_tien": Num(80000)}))
+{"name":"本","amount":80000}
+Ok(Obj({"name": Str(本), "amount": Num(80000)}))
 ```
 
 ### `async`、`spawn`、チャネル`chan`による並行処理
@@ -455,7 +455,7 @@ ok 2 - cong_so_am
 | 集合 | `[1, 2]` / `set{1, 2}` / `{"a": 1}` | `[1, 2]` / `{1, 2}` / `{"a": 1}` | `vec![]` / `HashSet` / `HashMap` |
 | データ型 | `type U:` / `enum S:` | `@dataclass` / `Enum` | `struct U` / `enum S` |
 | 欠けている値とエラー | `int?`, `None`, `??` / `Result[T, E]`, `?` | `int \| None` / `try/except` | `Option<i64>` / `Result<T, E>` |
-| 文字列の書式 | `"Chào {ten}, {x:.2}"` | `f"Chào {ten}, {x:.2f}"` | `format!("Chào {ten}, {x:.2}")` |
+| 文字列の書式 | `"こんにちは {name}さん, {x:.2}"` | `f"こんにちは {name}さん, {x:.2f}"` | `format!("こんにちは {name}さん, {x:.2}")` |
 
 ---
 
@@ -475,7 +475,7 @@ ok 2 - cong_so_am
 ## 6. さらに学ぶ・ドキュメント
 
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) ― ViScript ↔ Python ↔ Rust ↔ TS/JSの詳細リファレンス表。
-- [`web/server/static/content/examples/`](web/server/static/content/examples/) ― 実行可能な例：`xin-chao.vis`、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV区切り文字TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicodeスカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（アクセント付きベトナム語の名前）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
+- [`web/server/static/content/examples/`](web/server/static/content/examples/) ― 実行可能な例：`xin-hello.vis`、`var-vong-lap.vis`（var/範囲）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-hello.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV区切り文字TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicodeスカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（アクセント付きベトナム語の名前）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md) ― `visup`によるインストール、バージョン切り替え、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) ― 12のマイクロベンチマークでViScript（interp/VM）とPython 3およびRustを比較した測定結果と、再現方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) ― 公開版`v0.5.1`の安定性契約（2026-12-14リリース。SemVer `0.x`）。
@@ -491,7 +491,7 @@ ok 2 - cong_so_am
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run web/server/static/content/examples/xin-chao.vis
+./vis run web/server/static/content/examples/xin-hello.vis
 ```
 
 Windowsでは、この節の`sh`コマンドを**Git Bash**または**WSL**で実行してください（PowerShellは`./`形式のshスクリプトを直接理解しません）。

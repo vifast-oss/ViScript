@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Common errors &amp; exit codes - ViScript</title>
 <meta name="description" content="Common ViScript errors and exit codes: what each VSxxxx code means and how to fix it, with runnable examples.">
 <link rel="canonical" href="https://viscript.vifast.org/en/guide/common-errors">
@@ -134,12 +134,7 @@ s[1]           # no direct string indexing:
     return v</code></pre>
 <p>On <code>Err</code>/<code>None</code> the <code>else</code> block must exit on every path (<code>return</code>, <code>break</code>, <code>continue</code>, or <code>panic(...)</code>); printing and falling through is wrong.</p>
 <h2>Web-only: refused features and run caps</h2>
-<ul><li><strong><code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code> on the web</strong> → usually <code>VS0604</code>,</li></ul>
-<p>exit <strong>2</strong>. The web build grants no directories, network, external processes, or SQLite: data must live in memory, as in the tour lessons. On a real machine a permission error also yields <code>VS0604</code> + exit 2 but for another reason (missing <code>cap[...]</code>); there is no <code>--no-strict-caps</code> escape on the web because the limit sits in the browser host layer.</p>
-<ul><li><strong>Infinite loop</strong> → stopped by the semantic execution budget (<code>VS0510</code>, exit 101);</li></ul>
-<p>if the budget hasn’t tripped yet, the page time cap (10 seconds by default) stops the run and recreates the Worker. Fix the loop condition and run again.</p>
-<ul><li><strong>Very long output</strong> → each stream keeps at most the first 256 KiB; with an infinite print loop,</li></ul>
-<p>the page marks it “truncated” instead of hanging.</p>
+<ul><li><strong><code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code> on the web</strong> → usually <code>VS0604</code>, exit <strong>2</strong>. The web build grants no directories, network, external processes, or SQLite: data must live in memory, as in the tour lessons. On a real machine a permission error also yields <code>VS0604</code> + exit 2 but for another reason (missing <code>cap[...]</code>); there is no <code>--no-strict-caps</code> escape on the web because the limit sits in the browser host layer.</li><li><strong>Infinite loop</strong> → stopped by the semantic execution budget (<code>VS0510</code>, exit 101); if the budget hasn’t tripped yet, the page time cap (10 seconds by default) stops the run and recreates the Worker. Fix the loop condition and run again.</li><li><strong>Very long output</strong> → each stream keeps at most the first 256 KiB; with an infinite print loop, the page marks it “truncated” instead of hanging.</li></ul>
 <hr>
 </main>
 <script type="module" src="../../playground.js"></script>

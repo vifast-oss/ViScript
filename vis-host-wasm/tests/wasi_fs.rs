@@ -244,6 +244,23 @@ fn runner_dong_ho_va_tu_choi_sqlite() {
 }
 
 #[test]
+fn runner_chan_doan_kieu_co_dong_cot_that() {
+    // Hồi quy: chẩn đoán tầng kiểu mang span nhưng dòng/cột bằng 0 phải được
+    // quy đổi từ span theo văn bản (trước đây web luôn hiện `-:0:0:`).
+    let src = "fn main():\n    let x: int = \"sai\"\n    print(x)\n";
+    for engine in [Engine::Interp, Engine::Vm] {
+        let kq = chay_voi_preopen(src, engine, Path::new("/tmp"));
+        assert_eq!(kq.exit, 2, "{engine:?}: {}", kq.stderr);
+        assert!(
+            kq.stderr.contains("test.vis:2:"),
+            "{engine:?}: chẩn đoán phải có dòng thật, được: {}",
+            kq.stderr
+        );
+        assert!(!kq.stderr.contains(":0:0:"), "{engine:?}: {}", kq.stderr);
+    }
+}
+
+#[test]
 fn runner_tu_choi_ghi_ngoai_preopen() {
     let src = "use std.fs\nfn main():\n    match fs.write(\"/etc/x\", \"x\"):\n        Ok(_):\n            print(\"GHI\")\n        Err(e):\n            print(\"CHAN\")\n";
     let d = tam("runner-ngoai");

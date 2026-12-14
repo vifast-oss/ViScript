@@ -82,25 +82,25 @@
       "title": "Reading keyboard input",
       "description": "Read user input with io.eprint for prompts and io.read_line for one line of input.",
       "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Keyboard input: io.eprint prints a prompt without a newline, io.read_line reads one line.\n# On the web playground, type data into the \"Input\" box and click Run.\n\nuse std.io\n\nfn main():\n    io.eprint(\"What is your name? \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"there\" else: raw_name\n    print(\"Hello, {name}!\")\n\n    io.eprint(\"How old are you? \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"Age: {age}\")\n",
-      "expected_stdout": "Hello, Alex!\nAge: 30\n"
+      "expected_stdout": "Hello, there!\nAge: \n"
     },
     "ja": {
       "title": "キーボード入力を読む",
       "description": "io.eprintでプロンプトを出し、io.read_lineで1行を読みます。",
       "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# キーボード入力：io.eprint は改行せずに質問を表示し、io.read_line は1行を読みます。\n# Webプレイグラウンドでは「入力データ」欄にデータを入力して実行ボタンを押してください。\n\nuse std.io\n\nfn main():\n    io.eprint(\"お名前は？ \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"あなた\" else: raw_name\n    print(\"こんにちは、{name}！\")\n\n    io.eprint(\"年齢は？ \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"年齢: {age}\")\n",
-      "expected_stdout": "こんにちは、ゆき！\n年齢: 25\n"
+      "expected_stdout": "こんにちは、あなた！\n年齢: \n"
     },
     "zh": {
       "title": "读取键盘输入",
       "description": "用 io.eprint 提示、用 io.read_line 读取一行输入。",
       "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 从键盘输入：io.eprint 不换行地打印提示语，io.read_line 读取一行。\n# 在网页练习场中，在“输入数据”框里输入内容，然后点击运行。\n# 运行：./vis run web/server/static/content/examples/nhap-ban-phim.vis\n\nuse std.io\n\nfn main():\n    io.eprint(\"你的名字是什么？ \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"朋友\" else: raw_name\n    print(\"你好，{name}！\")\n\n    io.eprint(\"你多大了？ \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"年龄：{age}\")\n",
-      "expected_stdout": "你好，小明！\n年龄：28\n"
+      "expected_stdout": "你好，朋友！\n年龄：\n"
     },
     "ko": {
       "title": "키보드 입력 읽기",
       "description": "io.eprint로 프롬프트를 내고 io.read_line으로 한 줄을 읽습니다.",
       "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 키보드 입력: io.eprint는 줄바꿈 없이 질문을 출력하고, io.read_line은 한 줄을 읽습니다.\n# 웹 플레이그라운드에서는 \"입력 데이터\" 칸에 데이터를 입력한 뒤 실행을 누르세요.\n\nuse std.io\n\nfn main():\n    io.eprint(\"이름이 무엇인가요? \")\n    let raw_name = match io.read_line():\n        Ok(s): s\n        Err(e): \"\"\n    let name = if raw_name == \"\": \"친구\" else: raw_name\n    print(\"안녕하세요, {name}!\")\n\n    io.eprint(\"나이가 몇 살인가요? \")\n    let age = match io.read_line():\n        Ok(s): s\n        Err(e): \"?\"\n    print(\"나이: {age}\")\n",
-      "expected_stdout": "안녕하세요, 민준!\n나이: 25\n"
+      "expected_stdout": "안녕하세요, 친구!\n나이: \n"
     }
   },
   "ham": {
@@ -569,6 +569,32 @@
       "description": "`produce` 작업은 `chan[int](4)` 채널로 값 세 개를 보내고 `close()`를 호출합니다. 메인은 `recv()`로 FIFO 순서대로 받아 `None`이 올 때까지 합산합니다.",
       "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# chan 채널: 생산 작업은 채널로 값을 보내고 메인은 FIFO 순서로 받습니다.\n# close()로 종료를 알려 recv()가 None을 반환하고 루프가 끝납니다.\n\nasync fn produce(c: chan[int]):\n    # 값 세 개를 차례로 보내고 채널을 닫습니다.\n    c.send(10)\n    c.send(20)\n    c.send(30)\n    c.close()\n\nfn main():\n    # 수용량 4인 버퍼 채널: 보내는 쪽이 바로 받을 필요는 없습니다.\n    let c = chan[int](4)\n    let worker = spawn produce(c)\n\n    var total = 0\n    var received = 0\n    while true:\n        match c.recv():\n            Some(v):\n                total += v\n                received += 1\n                print(\"받음 {v}\")\n            None: break\n    let _ = await worker\n    print(\"{received}개 받음, 합계 = {total}\")\n",
       "expected_stdout": "받음 10\n받음 20\n받음 30\n3개 받음, 합계 = 60\n"
+    }
+  },
+  "var-vong-lap": {
+    "en": {
+      "title": "Mutable variables: var, const and range loops",
+      "description": "var can be reassigned while let cannot, const is a typed constant, and for i in 0..4 runs from 0 to 3 (excluding 4) while 0..=3 includes 3.",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# Mutable variables and range loops: let cannot change, var can; const is a\n# typed constant; for over 0..n excludes n, while 0..=n includes it.\n\nconst PHI_TRAI: int = 30000\n\nfn main():\n    # total is var: accumulate each number of the range 0..4 (0, 1, 2, 3).\n    var total = 0\n    for i in 0..4:\n        total += i\n    print(\"sum 0..4: {total}\")\n\n    # 0..=3 includes the last number, so the sum is still 0+1+2+3 = 6.\n    var total2 = 0\n    for i in 0..=3:\n        total2 += i\n    print(\"sum 0..=3: {total2}\")\n\n    # Countdown with var: start at 3 and decrease with while.\n    var count = 3\n    while count > 0:\n        print(\"countdown: {count}\")\n        count -= 1\n    print(\"done counting\")\n\n    # const PHI_TRAI is fixed by the declaration above, used everywhere.\n    print(\"shipping fee: {PHI_TRAI}\")\n",
+      "expected_stdout": "sum 0..4: 6\nsum 0..=3: 6\ncountdown: 3\ncountdown: 2\ncountdown: 1\ndone counting\nshipping fee: 30000\n"
+    },
+    "ja": {
+      "title": "変更可能な変数：var、const、範囲ループ",
+      "description": "`var`は再代入できますが`let`はできません。`const`は型付きの定数です。`for i in 0..4`は0から3まで（4を含まない）で、`0..=3`は3も含みます。",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 変更可能な変数と範囲ループ：letは変更できずvarは変更できます。\n# constは型を書く定数です。0..nのループはnを含まず、0..=nは含みます。\n\nconst PHI_TRAI: int = 30000\n\nfn main():\n    # totalはvar：範囲0..4の数（0、1、2、3）を累計します。\n    var total = 0\n    for i in 0..4:\n        total += i\n    print(\"0..4 の合計: {total}\")\n\n    # 0..=3は最後の数も含むので、合計はやはり0+1+2+3 = 6です。\n    var total2 = 0\n    for i in 0..=3:\n        total2 += i\n    print(\"0..=3 の合計: {total2}\")\n\n    # varでカウントダウン：3から始めてwhileで減らします。\n    var count = 3\n    while count > 0:\n        print(\"カウントダウン: {count}\")\n        count -= 1\n    print(\"カウント終了\")\n\n    # const PHI_TRAIは上の宣言で固定され、どこからでも使えます。\n    print(\"送料: {PHI_TRAI}\")\n",
+      "expected_stdout": "0..4 の合計: 6\n0..=3 の合計: 6\nカウントダウン: 3\nカウントダウン: 2\nカウントダウン: 1\nカウント終了\n送料: 30000\n"
+    },
+    "zh": {
+      "title": "可变变量：var、const 与范围循环",
+      "description": "`var` 可以重新赋值而 `let` 不行，`const` 是带类型的常量；`for i in 0..4` 从 0 跑到 3（不含 4），而 `0..=3` 包含 3。",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 可变变量与范围循环：let 不能改变，var 可以；const 是必须带类型的常量；\n# for 遍历 0..n 不含 n，而 0..=n 包含 n。\n\nconst PHI_TRAI: int = 30000\n\nfn main():\n    # total 是 var：累加范围 0..4 的每个数（0、1、2、3）。\n    var total = 0\n    for i in 0..4:\n        total += i\n    print(\"0..4 的总和：{total}\")\n\n    # 0..=3 包含最后一个数，所以总和仍是 0+1+2+3 = 6。\n    var total2 = 0\n    for i in 0..=3:\n        total2 += i\n    print(\"0..=3 的总和：{total2}\")\n\n    # 用 var 倒计时：从 3 开始用 while 递减。\n    var count = 3\n    while count > 0:\n        print(\"倒计时：{count}\")\n        count -= 1\n    print(\"倒计时结束\")\n\n    # const PHI_TRAI 由上面的声明定死，程序各处都能用。\n    print(\"运费：{PHI_TRAI}\")\n",
+      "expected_stdout": "0..4 的总和：6\n0..=3 的总和：6\n倒计时：3\n倒计时：2\n倒计时：1\n倒计时结束\n运费：30000\n"
+    },
+    "ko": {
+      "title": "변경 가능한 변수: var, const, 범위 루프",
+      "description": "`var`는 재할당할 수 있지만 `let`은 할 수 없습니다. `const`는 타입을 적는 상수이고, `for i in 0..4`는 0부터 3까지(4 제외) 실행되며 `0..=3`은 3도 포함합니다.",
+      "code": "# SPDX-License-Identifier: MIT OR Apache-2.0\n# 변경 가능한 변수와 범위 루프: let은 바꿀 수 없고 var는 바꿀 수 있습니다.\n# const는 타입을 적어야 하는 상수입니다. 0..n 루프는 n을 제외하고 0..=n은 포함합니다.\n\nconst PHI_TRAI: int = 30000\n\nfn main():\n    # total은 var: 범위 0..4의 수(0, 1, 2, 3)를 누적합니다.\n    var total = 0\n    for i in 0..4:\n        total += i\n    print(\"0..4 합계: {total}\")\n\n    # 0..=3은 마지막 수도 포함하므로 합계는 여전히 0+1+2+3 = 6입니다.\n    var total2 = 0\n    for i in 0..=3:\n        total2 += i\n    print(\"0..=3 합계: {total2}\")\n\n    # var로 카운트다운: 3에서 시작해 while로 줄입니다.\n    var count = 3\n    while count > 0:\n        print(\"카운트다운: {count}\")\n        count -= 1\n    print(\"카운트 완료\")\n\n    # const PHI_TRAI는 위 선언으로 고정되어 어디서나 씁니다.\n    print(\"배송비: {PHI_TRAI}\")\n",
+      "expected_stdout": "0..4 합계: 6\n0..=3 합계: 6\n카운트다운: 3\n카운트다운: 2\n카운트다운: 1\n카운트 완료\n배송비: 30000\n"
     }
   }
 }

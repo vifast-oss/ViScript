@@ -13,7 +13,7 @@
 
 Version: **`v0.5.1`** · current public release <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.5.1" target="_blank" rel="noopener noreferrer"><code>v0.5.1</code></a> · No pointers, no `unsafe`, no class inheritance · Run with a single `vis run` command.
 
-Try it right now on the web (playground, REPL, mini-game and a 22-lesson tour): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Download the latest release at <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
+Try it right now on the web (playground, REPL, mini-game and a 23-lesson tour): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Download the latest release at <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
 ---
 
@@ -99,8 +99,8 @@ WASM right inside the tab, with built-in lessons in [`web/server/static/examples
 ### Option 3 - Create a complete project
 
 ```sh
-vis new ung-dung
-cd ung-dung
+vis new my-app
+cd my-app
 vis run main.vis      # run the program
 vis check main.vis    # syntax + type check without running
 vis test              # run the test suite
@@ -122,8 +122,8 @@ fn main(args: list[str]):
 ```
 
 ```sh
-vis run hello.vis -- Minh
-vis hello.vis -- Minh            # auto-route: same as `vis run hello.vis -- Minh`
+vis run hello.vis -- Alex
+vis hello.vis -- Alex            # auto-route: same as `vis run hello.vis -- Alex`
 ```
 
 ### Running a snippet of code quickly
@@ -241,7 +241,7 @@ Every snippet below is a complete ViScript program (automatically checked by `te
 ### Variables (`let`, `var`), functions and conditionals
 
 ```python title="ViScript"
-let name = "Minh"     # let: immutable (cannot reassign)
+let name = "Alex"     # let: immutable (cannot reassign)
 var age = 17          # var: mutable
 age += 1
 
@@ -257,7 +257,7 @@ print("Hello {name} ({age} years old) - {grade(8.5)}")
 ```
 
 ```text
-Hello Minh (18 years old) - Excellent
+Hello Alex (18 years old) - Excellent
 ```
 
 > The last line in a function body automatically is the return value (no `return` needed). Indent with 4 spaces.
@@ -275,8 +275,8 @@ print(xs.filter(x => x > 2).sum())
 let seen = set{1, 2, 2, 3}
 print(seen.len(), seen.has(2))
 
-let scores = {"An": 8.5, "Binh": 7.0}
-print(scores["An"], scores.keys())
+let scores = {"Alice": 8.5, "Bob": 7.0}
+print(scores["Alice"], scores.keys())
 
 # stream[T]: lazy pull processing (no intermediate list)
 let result = xs.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
@@ -284,13 +284,13 @@ print(result)
 ```
 
 ```text
-lần 0
-lần 1
-lần 2
+round 0
+round 1
+round 2
 [2, 4, 6, 8]
 7
 3 true
-8.5 [An, Bình]
+8.5 [Alice, Bob]
 [20, 40]
 ```
 
@@ -319,7 +319,7 @@ impl Describe for Student:
     fn describe(self) -> str:
         "{self.name}: {self.score}"
 
-let s1 = Student(name: "An", score: 8.5)
+let s1 = Student(name: "Alice", score: 8.5)
 let s2 = s1 with score: 9.0
 let group: list[dyn Describe] = [s1, s2]
 for x in group:
@@ -328,8 +328,8 @@ print(area(Shape.Circle(2.0)))
 ```
 
 ```text
-An: 8.5
-An: 9
+Alice: 8.5
+Alice: 9
 12.56
 ```
 
@@ -479,7 +479,7 @@ ok 2 - add_negative
 ## 6. Keep learning & Documentation
 
 - [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) - detailed lookup table ViScript ↔ Python ↔ Rust ↔ TS/JS.
-- [`web/server/static/content/examples/`](web/server/static/content/examples/) - runnable examples: `xin-chao.vis`, `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV with TSV delimiter), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (Unicode scalar), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (Vietnamese names with diacritics), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `dyn-trait.vis` (dyn Trait), `kenh-chan.vis` (chan), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Table of contents by task: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
+- [`web/server/static/content/examples/`](web/server/static/content/examples/) - runnable examples: `xin-chao.vis`, `var-vong-lap.vis` (var/range), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV with TSV delimiter), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (Unicode scalar), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (Vietnamese names with diacritics), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `dyn-trait.vis` (dyn Trait), `kenh-chan.vis` (chan), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Table of contents by task: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) - full guide to installation, switching versions, signature verification and offline use with `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.5.1` (released 2026-12-14; SemVer `0.x`).

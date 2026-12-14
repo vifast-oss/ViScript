@@ -44,7 +44,7 @@ Kết quả:
 49
 ```
 
-Muốn đi tiếp theo thứ tự có sẵn, hãy mở **Học từng bài**: 22 bài chạy được ngay, từ `print` đầu tiên tới dyn Trait và kênh chan ở bài cuối.
+Muốn đi tiếp theo thứ tự có sẵn, hãy mở **Học từng bài**: 23 bài chạy được ngay, từ `print` đầu tiên tới dyn Trait và kênh chan ở bài cuối.
 
 ## 3. Đọc kết quả chạy
 
@@ -81,7 +81,7 @@ Khi muốn chạy tệp thật, dùng thư viện chuẩn đầy đủ hoặc t�
 
 ## 5. Học tiếp
 
-- **Học từng bài**: 22 bài có thứ tự, mỗi bài bấm một nút là chạy ngay.
+- **Học từng bài**: 23 bài có thứ tự, mỗi bài bấm một nút là chạy ngay.
 - **Tra cứu**: cú pháp rút gọn để đối chiếu nhanh khi đang viết.
 - **Lỗi thường gặp**: bảng mã thoát và cách sửa các lỗi phổ biến nhất.
 

@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>常见错误与退出码 - ViScript</title>
 <meta name="description" content="ViScript 常见错误与退出码：每个 VSxxxx 代码的含义与修复方法，附可运行示例。">
 <link rel="canonical" href="https://viscript.vifast.org/zh/guide/common-errors">
@@ -135,12 +135,7 @@ s[1]           # 不能直接用字符串下标：
     return v</code></pre>
 <p>遇到 <code>Err</code>/<code>None</code> 时，<code>else</code> 块必须在每条路径上退出（<code>return</code>、<code>break</code>、<code>continue</code> 或 <code>panic(...)</code>）；只打印然后落到块末尾是错误的。</p>
 <h2>仅限网页版：被拒绝的功能与运行上限</h2>
-<ul><li><strong>网页版中的 <code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code></strong> → 通常是 <code>VS0604</code>，</li></ul>
-<p>退出码 <strong>2</strong>。网页版不授予目录、网络、外部进程或 SQLite：数据必须像导览课那样保存在内存中。在真机上，权限错误也会给出 <code>VS0604</code> + 退出码 2，但原因不同（缺少 <code>cap[...]</code>）；网页版没有 <code>--no-strict-caps</code> 这个后门，因为限制位于浏览器宿主层。</p>
-<ul><li><strong>死循环</strong> → 会被语义执行预算停止（<code>VS0510</code>，退出 101）；</li></ul>
-<p>如果预算尚未触发，页面的时间上限（默认 10 秒）会停止运行并重建 Worker。修正循环条件后再运行。</p>
-<ul><li><strong>超长输出</strong> → 每个流最多保留前 256 KiB；在无限打印循环中，</li></ul>
-<p>页面会标记为“已截断”，而不是卡死。</p>
+<ul><li><strong>网页版中的 <code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code></strong> → 通常是 <code>VS0604</code>， 退出码 <strong>2</strong>。网页版不授予目录、网络、外部进程或 SQLite：数据必须像导览课那样保存在内存中。在真机上，权限错误也会给出 <code>VS0604</code> + 退出码 2，但原因不同（缺少 <code>cap[...]</code>）；网页版没有 <code>--no-strict-caps</code> 这个后门，因为限制位于浏览器宿主层。</li><li><strong>死循环</strong> → 会被语义执行预算停止（<code>VS0510</code>，退出 101）； 如果预算尚未触发，页面的时间上限（默认 10 秒）会停止运行并重建 Worker。修正循环条件后再运行。</li><li><strong>超长输出</strong> → 每个流最多保留前 256 KiB；在无限打印循环中， 页面会标记为“已截断”，而不是卡死。</li></ul>
 <hr>
 </main>
 <script type="module" src="../../playground.js"></script>

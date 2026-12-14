@@ -355,21 +355,30 @@ function ganTayKeoChieuCao(textarea) {
   if (!body || !shell || body.dataset.resizeGan === "1") return;
   body.dataset.resizeGan = "1";
   const MIN = 96;
-  const maxH = () => Math.max(MIN + 48, Math.floor(window.innerHeight * 0.8));
-  const clamp = (v) => Math.min(maxH(), Math.max(MIN, Math.round(v)));
+  const defaultH = Math.round(body.getBoundingClientRect().height);
+  const maxBound = Math.max(defaultH, Math.floor(window.innerHeight * 0.8));
+  const clamp = (v) => Math.min(maxBound, Math.max(MIN, Math.round(v)));
   const handle = document.createElement("div");
   handle.className = "editor-resize-handle";
   handle.setAttribute("role", "separator");
   handle.setAttribute("aria-orientation", "horizontal");
   handle.setAttribute("aria-label", t("resizeEditorHeight"));
+  handle.title = t("resizeEditorHeight");
   handle.tabIndex = 0;
   shell.appendChild(handle);
+  const paint = (h) => {
+    handle.setAttribute("aria-valuemin", String(MIN));
+    handle.setAttribute("aria-valuemax", String(maxBound));
+    handle.setAttribute("aria-valuenow", String(h));
+    handle.setAttribute("aria-valuetext", h + "px");
+  };
+  // Đặt đủ thuộc tính ARIA ngay từ đầu (không qua apply để giữ nguyên chiều
+  // cao CSS mặc định, kể cả khi mặc định cao hơn 80% màn hình thấp).
+  paint(clamp(defaultH));
   const apply = (v) => {
     const h = clamp(v);
     body.style.height = h + "px";
-    handle.setAttribute("aria-valuemin", String(MIN));
-    handle.setAttribute("aria-valuemax", String(maxH()));
-    handle.setAttribute("aria-valuenow", String(h));
+    paint(h);
     return h;
   };
   const current = () => body.getBoundingClientRect().height;
@@ -398,31 +407,44 @@ function ganTayKeoChieuCao(textarea) {
     else if (ev.key === "ArrowUp") step = -16;
     else if (ev.key === "PageDown") step = 80;
     else if (ev.key === "PageUp") step = -80;
-    else if (ev.key === "Home") { apply(MIN); ev.preventDefault(); return; }
-    else if (ev.key === "End") { apply(maxH()); ev.preventDefault(); return; }
+    else if (ev.key === "Home") { apply(defaultH); ev.preventDefault(); ev.stopPropagation(); return; }
+    else if (ev.key === "End") { apply(maxBound); ev.preventDefault(); ev.stopPropagation(); return; }
     else return;
     apply(current() + step);
+    // stopPropagation: phím mũi tên ở tay kéo không được lọt ra handler
+    // toàn cục (ví dụ mini-game chèn bước đi theo mũi tên).
     ev.preventDefault();
+    ev.stopPropagation();
   });
-  handle.addEventListener("dblclick", () => {
-    body.style.height = "";
-    handle.removeAttribute("aria-valuemin");
-    handle.removeAttribute("aria-valuemax");
-    handle.removeAttribute("aria-valuenow");
-  });
+  handle.addEventListener("dblclick", () => apply(defaultH));
 }
 
-/** Gắn lớp tô cú pháp overlay cho một textarea: pre ở sau, đồng bộ cuộn + nhập liệu. */
-export function mountTextareaHighlight(textarea, pre) {
+/** Gắn lớp tô cú pháp overlay cho một textarea: pre ở sau, đồng bộ cuộn + nhập liệu.
+ *  `opts.resizable === false` tắt tay kéo chiều cao (widget nhúng trong tour:
+ *  mỗi khung một điểm dừng Tab nữa sẽ làm đường tab rất dài). */
+export function mountTextareaHighlight(textarea, pre, opts) {
   const render = () => { pre.innerHTML = highlightHtml(textarea.value) + "\n"; };
   textarea.addEventListener("input", render);
   textarea.addEventListener("scroll", () => {
     pre.scrollTop = textarea.scrollTop;
     pre.scrollLeft = textarea.scrollLeft;
   });
-  ganTayKeoChieuCao(textarea);
+  if (!opts || opts.resizable !== false) ganTayKeoChieuCao(textarea);
   render();
   return render;
+}
+
+/** Đặt con trỏ ở đầu dòng `line` (1-based) trong textarea và cuộn tới gần đó.
+ *  Dùng cho nút "tới dòng lỗi": chẩn đoán runtime có dạng `file:dòng:cột` ở
+ *  mọi ngôn ngữ nên parse được thống nhất phía client. */
+export function gotoLine(textarea, line) {
+  const lines = textarea.value.split("\n");
+  const target = Math.min(Math.max(1, line | 0), lines.length);
+  let pos = 0;
+  for (let i = 0; i < target - 1; i++) pos += lines[i].length + 1;
+  textarea.focus();
+  textarea.setSelectionRange(pos, pos);
+  textarea.scrollTop = Math.max(0, (target - 1) * 24 - textarea.clientHeight / 2);
 }
 
 /** Bỏ dòng SPDX/Copyright ở đầu mã mẫu để người học thấy code sạch. */

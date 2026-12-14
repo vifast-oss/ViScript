@@ -69,7 +69,39 @@ fn noi_dung(d: &Diagnostic, lang: vis_diag::Lang) -> String {
     vis_diag::render_chi_tiet(d.code, d.msg_id, &d.args, lang, &d.message)
 }
 
-fn in_chan_doan(ra: &mut String, ten: &str, ds: &[Diagnostic], lang: vis_diag::Lang) -> bool {
+/// Vị trí hiển thị của một chẩn đoán: dùng dòng/cột sẵn có; chẩn đoán từ
+/// tầng kiểu mang span nhưng dòng/cột bằng 0 thì quy đổi từ span theo văn bản
+/// (cùng ngữ nghĩa đếm với lexer: tab = 4 cột). Thiếu quy đổi này, mọi lỗi
+/// kiểu trên web đều hiện `-:0:0:` và người học không lần được tới dòng lỗi.
+fn vi_tri_hien(d: &Diagnostic, text: &str) -> (u32, u32) {
+    if d.line > 0 {
+        return (d.line, d.col);
+    }
+    let mut line = 1u32;
+    let mut col = 1u32;
+    for (i, c) in text.char_indices() {
+        if i >= d.span.start {
+            break;
+        }
+        if c == '\n' {
+            line += 1;
+            col = 1;
+        } else if c == '\t' {
+            col += 4;
+        } else {
+            col += 1;
+        }
+    }
+    (line, col)
+}
+
+fn in_chan_doan(
+    ra: &mut String,
+    ten: &str,
+    ds: &[Diagnostic],
+    lang: vis_diag::Lang,
+    text: &str,
+) -> bool {
     let mut co_loi = false;
     for d in ds {
         let nhan = match d.code.severity {
@@ -79,10 +111,9 @@ fn in_chan_doan(ra: &mut String, ten: &str, ds: &[Diagnostic], lang: vis_diag::L
             }
             _ => "warning",
         };
+        let (line, col) = vi_tri_hien(d, text);
         ra.push_str(&format!(
-            "{ten}:{}:{}: {nhan} {}: {}\n",
-            d.line,
-            d.col,
+            "{ten}:{line}:{col}: {nhan} {}: {}\n",
             d.code.short,
             noi_dung(d, lang)
         ));
@@ -165,7 +196,6 @@ fn loc_main(hir: &mut vis_hir::Hir, mode: vis_syntax::Mode) {
 }
 
 /// Chạy HIR đã frontend + tyck với host WASI.
-#[allow(clippy::too_many_arguments)]
 #[allow(clippy::too_many_arguments)]
 fn chay_hir(
     ten: &str,
@@ -273,10 +303,9 @@ fn chay_hir(
         },
     };
     for d in &out.diagnostics {
+        let (line, col) = vi_tri_hien(d, nguon);
         stderr.push_str(&format!(
-            "{ten}:{}:{}: error {}: {}\n",
-            d.line,
-            d.col,
+            "{ten}:{line}:{col}: error {}: {}\n",
             d.code.short,
             noi_dung(d, lang)
         ));
@@ -295,7 +324,7 @@ fn chay_hir(
 pub fn chay(yc: &YeuCau) -> KetQua {
     let mut stderr = String::new();
     let parsed = vis_syntax::parse(&yc.nguon, yc.mode);
-    if in_chan_doan(&mut stderr, &yc.ten, &parsed.diagnostics, yc.lang) {
+    if in_chan_doan(&mut stderr, &yc.ten, &parsed.diagnostics, yc.lang, &yc.nguon) {
         return KetQua {
             stdout: String::new(),
             stderr,
@@ -310,7 +339,7 @@ pub fn chay(yc: &YeuCau) -> KetQua {
         ..Default::default()
     };
     let mut h = vis_types::lower_with(&parsed.cst, &lexed, opts);
-    if in_chan_doan(&mut stderr, &yc.ten, &h.diagnostics, yc.lang) {
+    if in_chan_doan(&mut stderr, &yc.ten, &h.diagnostics, yc.lang, &yc.nguon) {
         return KetQua {
             stdout: String::new(),
             stderr,
@@ -331,7 +360,7 @@ pub fn chay(yc: &YeuCau) -> KetQua {
     }
     loc_main(&mut h.hir, yc.mode);
     let t = vis_types::check(&h.hir, &h.symbols, &h.types);
-    if in_chan_doan(&mut stderr, &yc.ten, &t.diags, yc.lang) {
+    if in_chan_doan(&mut stderr, &yc.ten, &t.diags, yc.lang, &yc.nguon) {
         return KetQua {
             stdout: String::new(),
             stderr,

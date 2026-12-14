@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tra cứu nhanh &amp; Thư viện chuẩn - ViScript 0.5.1 (phát hành 2026-12-14)</title>
 <meta name="description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 419 hàm trên 27 module.">
 <link rel="canonical" href="https://viscript.vifast.org/guide/reference">
@@ -82,7 +82,7 @@ fn area(s: Shape) -&gt; float:
 
 print(area(Circle(2.0)))
 print(area(Shape.Empty))</code></pre>
-<h3>Result và ?</h3>
+<h3>Result và <code>?</code></h3>
 <pre class="code"><code>fn safe_divide(a: int, b: int) -&gt; Result[int, str]:
     if b == 0:
         Err(&quot;không chia được cho 0&quot;)

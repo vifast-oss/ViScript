@@ -48,7 +48,7 @@ function setStatus(text, state) {
 function scrollToReplLog() {
   const r = els.log.getBoundingClientRect();
   if (r.top >= 0 && r.bottom <= window.innerHeight) return;
-  els.log.scrollIntoView({ behavior: "smooth", block: "center" });
+  els.log.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
 }
 
 function appendLog(text, cls) {
@@ -117,6 +117,7 @@ function spawnWorker() {
       const msg = ev.data || {};
       if (msg.type === "ready") {
         workerReady = true;
+        setStatus(t("ready"), "ready");
         worker.removeEventListener("message", onMsg);
         worker.addEventListener("message", onWorkerMessage);
         resolve(true);
@@ -311,7 +312,7 @@ els.reset.addEventListener("click", () => {
 // ---------- Khởi tạo ----------
 syncReplGutter();
 appendLog(t("replNewSession"), "repl-note");
-setStatus(t("ready"), "ready");
+setStatus(t("startingWorker"));
 
 // Không tải WASM ngay khi mở trang: worker chỉ được tạo khi người dùng thật sự
 // chạm/focus vào ô REPL hoặc bấm Gửi. Trên desktop, rê chuột vào ô nhập là đủ

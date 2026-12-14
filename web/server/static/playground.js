@@ -4,7 +4,7 @@
 // lại worker). Mã nguồn ban đầu lấy theo thứ tự: data-lesson (examples.json),
 // <template class="pg-source"> trong khối, rồi rỗng.
 // Web luôn chạy bằng VM (không có bộ chọn engine trong widget).
-import { mountTextareaHighlight, highlightStaticBlocks, copyToClipboard, stripLicenseHeader } from "./highlight.js";
+import { mountTextareaHighlight, highlightStaticBlocks, copyToClipboard, stripLicenseHeader, gotoLine } from "./highlight.js";
 import { pageLang, t, tf, workerErrorText } from "./i18n.js";
 
 const CONFIG = await (async () => {
@@ -58,6 +58,7 @@ let workerReady = false;
 let workerPromise = null;
 let seq = 0;
 let currentJob = null; // {id, resolve, timer}
+const embedStatuses = new Set(); // cập nhật "sẵn sàng" thật cho mọi pill khi worker dùng chung xong
 
 function spawnWorker() {
   workerPromise = new Promise((resolve) => {
@@ -68,6 +69,9 @@ function spawnWorker() {
       const msg = ev.data || {};
       if (msg.type === "ready") {
         workerReady = true;
+        embedStatuses.forEach((s) => {
+          if (!s.dataset.state) { s.textContent = t("ready"); s.dataset.state = "ready"; }
+        });
         worker.removeEventListener("message", onMsg);
         worker.addEventListener("message", onWorkerMessage);
         resolve(true);
@@ -175,6 +179,8 @@ async function mountEmbed(box) {
     const ok = await copyToClipboard(ta.value);
     copyBtn.classList.toggle("copied", ok);
     copyBtn.title = ok ? t("copiedCode") : t("copyFailed");
+    status.textContent = ok ? t("copiedCode") : t("copyFailed");
+    status.dataset.state = ok ? "ready" : "error";
     setTimeout(() => { copyBtn.classList.remove("copied"); copyBtn.title = t("copyCode"); }, 1200);
   });
   const tools = el("span", "editor-tools");
@@ -190,10 +196,15 @@ async function mountEmbed(box) {
   shell.append(toolbar, body);
 
   const row = el("div", "runrow");
-  const status = el("span", "status-pill", t("ready"));
+  const status = el("span", "status-pill", t("startingWorker"));
   status.setAttribute("role", "status");
-  status.dataset.state = "ready";
+  embedStatuses.add(status);
   row.append(status);
+  const gotoBtn = el("button", "btn-ghost btn-goto-line", "");
+  gotoBtn.type = "button";
+  gotoBtn.hidden = true;
+  gotoBtn.addEventListener("click", () => gotoLine(ta, Number(gotoBtn.dataset.line || 1)));
+  row.append(gotoBtn);
 
   const out = el("pre", "out");
   out.hidden = true;
@@ -204,21 +215,47 @@ async function mountEmbed(box) {
     presetRow = el("div", "pg-presets");
     presetRow.setAttribute("role", "tablist");
     presetRow.setAttribute("aria-label", t("sampleCodes"));
-    for (const pt of presetTpls) {
+    for (let idx = 0; idx < presetTpls.length; idx++) {
+      const pt = presetTpls[idx];
       const b = el("button", "pg-preset-tab", pt.dataset.title || box.dataset.title || "");
       b.type = "button";
       b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+      b.tabIndex = idx === 0 ? 0 : -1;
       b.addEventListener("click", () => {
         ta.value = stripLicenseHeader(pt.content.textContent.replace(/^\n/, ""));
         ta.rows = Math.min(Math.max(ta.value.split("\n").length, 4), 14);
         ta.dispatchEvent(new Event("input", { bubbles: true }));
-        presetRow.querySelectorAll(".pg-preset-tab").forEach((x) => x.classList.toggle("active", x === b));
+        presetRow.querySelectorAll(".pg-preset-tab").forEach((x) => {
+          x.classList.toggle("active", x === b);
+          x.setAttribute("aria-selected", String(x === b));
+          x.tabIndex = x === b ? 0 : -1;
+        });
       });
       presetRow.appendChild(b);
     }
     presetRow.firstChild?.classList.add("active");
+    presetRow.addEventListener("keydown", (ev) => {
+      const tabs = [...presetRow.querySelectorAll(".pg-preset-tab")];
+      const cur = tabs.indexOf(document.activeElement);
+      if (cur < 0) return;
+      let next = null;
+      if (ev.key === "ArrowRight") next = tabs[(cur + 1) % tabs.length];
+      else if (ev.key === "ArrowLeft") next = tabs[(cur - 1 + tabs.length) % tabs.length];
+      else if (ev.key === "Home") next = tabs[0];
+      else if (ev.key === "End") next = tabs[tabs.length - 1];
+      if (!next) return;
+      ev.preventDefault();
+      next.focus();
+      next.click();
+    });
   }
   box.replaceChildren(head, ...(presetRow ? [presetRow] : []), shell, row, out);
+  // Prewarm worker dùng chung khi người đọc chạm/rê vào khung (như sân chơi
+  // chính) để lần Chạy đầu ở tour không chịu trọn độ trễ tải WASM.
+  for (const evName of ["pointerenter", "focusin"]) {
+    box.addEventListener(evName, () => { if (!worker) spawnWorker(); }, { once: true });
+  }
 
   let initial = "";
   if (tpl) initial = tpl.content.textContent.replace(/^\n/, "");
@@ -233,7 +270,7 @@ async function mountEmbed(box) {
   initial = stripLicenseHeader(initial);
   ta.value = initial;
   ta.rows = Math.min(Math.max(initial.split("\n").length, 4), 14);
-  mountTextareaHighlight(ta, pre);
+  mountTextareaHighlight(ta, pre, { resizable: !lessonId });
   const syncGutter = () => {
     const lines = ta.value.split("\n").length;
     let g = "";
@@ -249,7 +286,7 @@ async function mountEmbed(box) {
     if (out.hidden) return;
     const r = out.getBoundingClientRect();
     if (r.top >= 0 && r.bottom <= window.innerHeight) return;
-    out.scrollIntoView({ behavior: "smooth", block: "center" });
+    out.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   }
 
   let widgetBusy = false;
@@ -269,6 +306,7 @@ async function mountEmbed(box) {
       out.hidden = false;
       out.textContent = tf("sourceTooLarge", SOURCE_MAX_BYTES);
       out.classList.add("has-error");
+      gotoBtn.hidden = true;
       requestAnimationFrame(scrollToOut);
       return;
     }
@@ -288,7 +326,7 @@ async function mountEmbed(box) {
     if (r.timeout) {
       out.textContent = t("timeoutText").replace("%s", TIMEOUT_MS / 1000);
       out.classList.add("has-error");
-      status.textContent = "timeout"; status.dataset.state = "error";
+      status.textContent = t("timeoutBadge"); status.dataset.state = "error";
     } else if (r.error) {
       out.textContent = r.error;
       out.classList.add("has-error");
@@ -298,6 +336,14 @@ async function mountEmbed(box) {
       if (r.stderr && r.exit !== 0) out.classList.add("has-error");
       status.textContent = "exit " + r.exit + " · " + r.runMs + " ms";
       status.dataset.state = r.exit === 0 ? "ready" : "error";
+    }
+    const errLine = ((r && r.stderr) || "").match(/:(\d+):(\d+):/);
+    if (r && r.exit !== 0 && errLine && Number(errLine[1]) > 0) {
+      gotoBtn.hidden = false;
+      gotoBtn.textContent = tf("gotoLine", errLine[1]);
+      gotoBtn.dataset.line = errLine[1];
+    } else {
+      gotoBtn.hidden = true;
     }
     requestAnimationFrame(scrollToOut);
   }

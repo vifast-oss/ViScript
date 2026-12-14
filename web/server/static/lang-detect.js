@@ -8,6 +8,13 @@
 (function () {
   var SUPPORTED = ["vi", "en", "ja", "zh", "ko"];
   var AUTONYM = { vi: "Tiếng Việt", en: "English", ja: "日本語", zh: "简体中文", ko: "한국어" };
+  var CLOSE_LABELS = {
+    vi: "Đóng gợi ý ngôn ngữ",
+    en: "Close language suggestion",
+    ja: "言語の提案を閉じる",
+    zh: "关闭语言建议",
+    ko: "언어 제안 닫기"
+  };
   var BANNER = {
     vi: "Xem bằng ngôn ngữ trình duyệt của bạn",
     en: "View in your browser language",
@@ -99,7 +106,7 @@
     var close = document.createElement("button");
     close.type = "button";
     close.className = "btn-ghost lang-banner-close";
-    close.setAttribute("aria-label", "×");
+    close.setAttribute("aria-label", CLOSE_LABELS[here] || CLOSE_LABELS.vi);
     close.textContent = "×";
     close.addEventListener("click", function () {
       document.cookie = "vis-lang=" + here + "; Path=/; Max-Age=31536000; SameSite=Lax";

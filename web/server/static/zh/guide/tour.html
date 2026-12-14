@@ -2,9 +2,9 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>跟着导览学习 - 22 节即点即跑的课程 - ViScript</title>
-<meta name="description" content="22 节 ViScript 导览课，从你好一直到类型、trait 与 async--每节课都能在浏览器中实时运行。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>跟着导览学习 - 23 节即点即跑的课程 - ViScript</title>
+<meta name="description" content="23 节 ViScript 导览课，从你好一直到 dyn Trait 与 chan 通道--每节课都能在浏览器中实时运行。">
 <link rel="canonical" href="https://viscript.vifast.org/zh/guide/tour">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/tour">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/tour">
@@ -21,15 +21,15 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/zh/guide/tour">
-<meta property="og:title" content="跟着导览学习 ViScript - 22 节即点即跑的课程">
-<meta property="og:description" content="22 节 ViScript 导览课，从你好一直到类型、trait 与 async--每节课都能在浏览器中实时运行。">
+<meta property="og:title" content="跟着导览学习 ViScript - 23 节即点即跑的课程">
+<meta property="og:description" content="23 节 ViScript 导览课，从你好一直到 dyn Trait 与 chan 通道--每节课都能在浏览器中实时运行。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript -- 在浏览器中运行代码">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="跟着导览学习 ViScript - 22 节即点即跑的课程">
-<meta name="twitter:description" content="22 节 ViScript 导览课，从你好一直到类型、trait 与 async--每节课都能在浏览器中实时运行。">
+<meta name="twitter:title" content="跟着导览学习 ViScript - 23 节即点即跑的课程">
+<meta name="twitter:description" content="23 节 ViScript 导览课，从你好一直到 dyn Trait 与 chan 通道--每节课都能在浏览器中实时运行。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -57,115 +57,120 @@
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
-<h1>跟着导览学习 - 22 节即点即跑的课程</h1>
-<p>导览按学习顺序排列 22 节课：每节新增一两个概念，并复用前面学过的内容。按<strong>在练习场运行本课</strong>即可把该课的完整源码载入编辑器并当场运行--无需安装。遇到错误请查看<strong>常见错误</strong>。</p>
+<h1>跟着导览学习 - 23 节即点即跑的课程</h1>
+<p>导览按学习顺序排列 23 节课：每节新增一两个概念，并复用前面学过的内容。按<strong>在练习场运行本课</strong>即可把该课的完整源码载入编辑器并当场运行--无需安装。遇到错误请查看<strong>常见错误</strong>。</p>
 <p>每节课下方的预期输出列出了该课必须打印的字符串；在 stdout 窗格中看到它们，就说明该课运行正确。</p>
 <h2>第1课 - 你好（级别 1/5）</h2>
 <p>用 print 打印你的第一行文字。</p>
 <div class="pg-embed" data-lesson="xin-chao"></div>
 <p>你会看到： <code>你好，ViScript！</code>.</p>
 <p><a href="../playground?lesson=xin-chao">在本练习场运行本课</a></p>
-<h2>第2课 - 带单位的数字（级别 1/5）</h2>
+<h2>第2课 - 可变变量：var、const 与范围循环（级别 1/5）</h2>
+<p><code>var</code> 可以重新赋值而 <code>let</code> 不行，<code>const</code> 是带类型的常量；<code>for i in 0..4</code> 从 0 跑到 3（不含 4），而 <code>0..=3</code> 包含 3。</p>
+<div class="pg-embed" data-lesson="var-vong-lap"></div>
+<p>你会看到： <code>0..4 的总和：6</code>, <code>0..=3 的总和：6</code>, <code>倒计时：3</code>, <code>运费：30000</code>.</p>
+<p><a href="../playground?lesson=var-vong-lap">在本练习场运行本课</a></p>
+<h2>第3课 - 带单位的数字（级别 1/5）</h2>
 <p>探索带单位的数字：容量与时长的跨单位加法依然得到正确结果。</p>
 <div class="pg-embed" data-lesson="don-vi"></div>
 <p>你会看到： <code>2.02kb</code>, <code>2h30m</code>.</p>
 <p><a href="../playground?lesson=don-vi">在本练习场运行本课</a></p>
-<h2>第3课 - Unicode 文本（级别 2/5）</h2>
+<h2>第4课 - Unicode 文本（级别 2/5）</h2>
 <p>字符串是 Unicode，可安全打印带声调或非拉丁文字；标识符仍使用英文。</p>
 <div class="pg-embed" data-lesson="ten-tieng-viet"></div>
 <p>你会看到： <code>你好，小明！</code>, <code>城市：北京</code>.</p>
 <p><a href="../playground?lesson=ten-tieng-viet">在本练习场运行本课</a></p>
-<h2>第4课 - 读取键盘输入（级别 2/5）</h2>
+<h2>第5课 - 读取键盘输入（级别 2/5）</h2>
 <p>用 io.eprint 提示、用 io.read_line 读取一行输入。</p>
 <div class="pg-embed" data-lesson="nhap-ban-phim"></div>
 <p>你会看到：输入框为空时显示 <code>你好，朋友！</code>；在练习场的输入框中填入 <code>小明</code> 和 <code>28</code>，结果则是 <code>你好，小明！</code> 和 <code>年龄：28</code>。</p>
 <p><a href="../playground?lesson=nhap-ban-phim">在本练习场运行本课</a></p>
-<h2>第5课 - 你的第一个函数（级别 2/5）</h2>
+<h2>第6课 - 你的第一个函数（级别 2/5）</h2>
 <p>定义一个类型明确的函数，用它向某人问好并求平方。</p>
 <div class="pg-embed" data-lesson="ham"></div>
 <p>你会看到： <code>你好，小明，下次见！</code>, <code>49</code>.</p>
 <p><a href="../playground?lesson=ham">在本练习场运行本课</a></p>
-<h2>第6课 - 列表与变换（级别 2/5）</h2>
+<h2>第7课 - 列表与变换（级别 2/5）</h2>
 <p>用 map、filter 和 sum 变换并归约一列数字。</p>
 <div class="pg-embed" data-lesson="danh-sach"></div>
-<p>你会看到： <code>[2, 4, 6, 8]</code>, <code>10</code>.</p>
+<p>你会看到： <code>[2, 4, 6, 8]</code>, <code>10</code>, <code>Some(1)</code>, <code>None</code>.</p>
 <p><a href="../playground?lesson=danh-sach">在本练习场运行本课</a></p>
-<h2>第7课 - Unicode 字符串（级别 2/5）</h2>
+<h2>第8课 - Unicode 字符串（级别 2/5）</h2>
 <p>把字符串拆成 Unicode 字符、反转，并判断是否为回文。</p>
 <div class="pg-embed" data-lesson="chuoi-unicode"></div>
 <p>你会看到： <code>tpircSiV</code>, <code>madam palindrome=true</code>.</p>
 <p><a href="../playground?lesson=chuoi-unicode">在本练习场运行本课</a></p>
-<h2>第8课 - 列表与 map 的聚合（级别 3/5）</h2>
+<h2>第9课 - 列表与 map 的聚合（级别 3/5）</h2>
 <p>用 reduce 求和、降序排序，并反转地区代码 map。</p>
 <div class="pg-embed" data-lesson="tong-hop"></div>
 <p>你会看到： <code>总计：305</code>, <code>反转编码：{1: 北方, 2: 南方, 3: 中部}</code>.</p>
 <p><a href="../playground?lesson=tong-hop">在本练习场运行本课</a></p>
-<h2>第9课 - 版本校验（级别 3/5）</h2>
+<h2>第10课 - 版本校验（级别 3/5）</h2>
 <p>与最低版本比较，并判定为通过、过旧或无效。</p>
 <div class="pg-embed" data-lesson="version-gate"></div>
 <p>你会看到： <code>1.10.0-rc.1 达标</code>, <code>01.0.0 不合法</code>, <code>已忽略构建元数据：0</code>.</p>
 <p><a href="../playground?lesson=version-gate">在本练习场运行本课</a></p>
-<h2>第10课 - 销售报告（级别 3/5）</h2>
+<h2>第11课 - 销售报告（级别 3/5）</h2>
 <p>按地区分组统计销售额、计数频率，并使用 gcd、lcm 与素数判定。</p>
 <div class="pg-embed" data-lesson="bao-cao-so"></div>
 <p>你会看到： <code>北方: 240</code>, <code>总计：520</code>, <code>97 是素数吗？true</code>.</p>
 <p><a href="../playground?lesson=bao-cao-so">在本练习场运行本课</a></p>
-<h2>第11课 - 内存 TSV 报告（级别 4/5）</h2>
+<h2>第12课 - 内存 TSV 报告（级别 4/5）</h2>
 <p>从字符串读取 TSV、按地区汇总收入，再写回 TSV。</p>
 <div class="pg-embed" data-lesson="tsv-report"></div>
 <p>你会看到： <code>北方	150</code>, <code>南方	95</code>.</p>
 <p><a href="../playground?lesson=tsv-report">在本练习场运行本课</a></p>
-<h2>第12课 - 日志分析（级别 4/5）</h2>
+<h2>第13课 - 日志分析（级别 4/5）</h2>
 <p>用正则解析日志行，统计日志级别，汇总时长与错误。</p>
 <div class="pg-embed" data-lesson="log-analyzer"></div>
 <p>你会看到： <code>行数=5 错误=2 总毫秒=145</code>, <code>INFO=3</code>.</p>
 <p><a href="../playground?lesson=log-analyzer">在本练习场运行本课</a></p>
-<h2>第13课 - TOML 与 JSON 配置（级别 4/5）</h2>
+<h2>第14课 - TOML 与 JSON 配置（级别 4/5）</h2>
 <p>读取基础 TOML 配置，叠加 JSON 合并补丁，打印合并后的配置。</p>
 <div class="pg-embed" data-lesson="toml-config"></div>
 <p>你会看到： <code>port=9090</code>, <code>tls=true</code>.</p>
 <p><a href="../playground?lesson=toml-config">在本练习场运行本课</a></p>
-<h2>第14课 - 班级报告（综合）（级别 5/5）</h2>
+<h2>第15课 - 班级报告（综合）（级别 5/5）</h2>
 <p>综合 Student 记录、可选成绩与错误结果，生成带等级的报告。</p>
 <div class="pg-embed" data-lesson="bao-cao-lop"></div>
 <p>你会看到： <code>小安：9 分（优秀）</code>, <code>小明：8 分（良好）</code>.</p>
 <p><a href="../playground?lesson=bao-cao-lop">在本练习场运行本课</a></p>
-<h2>第15课 - 记录与 with 更新（级别 3/5）</h2>
+<h2>第16课 - 记录与 with 更新（级别 3/5）</h2>
 <p>定义三字段记录、用 {...} 构造值、用函数合计价格，并用 with 更新。</p>
 <div class="pg-embed" data-lesson="ban-ghi-with"></div>
 <p>你会看到： <code>T恤衫: 120 x 3 = 360</code>, <code>T恤衫: 120 x 5 = 600</code>, <code>原对象还有 3 件</code>.</p>
 <p><a href="../playground?lesson=ban-ghi-with">在本练习场运行本课</a></p>
-<h2>第16课 - 用 Result 受控报错（级别 3/5）</h2>
+<h2>第17课 - 用 Result 受控报错（级别 3/5）</h2>
 <p>用 Result[T, E] 返回 Ok 或 Err 而不崩溃。本课演示 match 驱动的处理。</p>
 <div class="pg-embed" data-lesson="ket-qua-result"></div>
 <p>你会看到： <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = 不能除以 0（分子 = 7）</code>.</p>
 <p><a href="../playground?lesson=ket-qua-result">在本练习场运行本课</a></p>
-<h2>第17课 - 枚举与条件 match（级别 4/5）</h2>
+<h2>第18课 - 枚举与条件 match（级别 4/5）</h2>
 <p>定义带数据变体的 enum（一个变体含两个字段），用 match 计算面积。</p>
 <div class="pg-embed" data-lesson="enum-match"></div>
 <p>你会看到： <code>12.56</code>, <code>大圆 (r=20)</code>, <code>正方形 4 x 4</code>, <code>空</code>.</p>
 <p><a href="../playground?lesson=enum-match">在本练习场运行本课</a></p>
-<h2>第18课 - 闭包与高阶函数（级别 4/5）</h2>
+<h2>第19课 - 闭包与高阶函数（级别 4/5）</h2>
 <p>Lambda 捕获外层变量，并可作为函数值传入 map/filter/reduce。本例对列表求和、用集合去重。</p>
 <div class="pg-embed" data-lesson="closure-ham-bac-cao"></div>
 <p>你会看到： <code>乘以 factor=3：[3, 6, 9, 12, 15, 18]</code>, <code>总计（reduce + lambda）：21</code>, <code>频次 小安=3，小平=2，小芝=1</code>.</p>
 <p><a href="../playground?lesson=closure-ham-bac-cao">在本练习场运行本课</a></p>
-<h2>第19课 - 用 spawn/await 异步（级别 4/5）</h2>
+<h2>第20课 - 用 spawn/await 异步（级别 4/5）</h2>
 <p>用 spawn 创建任务、用 await 等待，值在任务间流动。本例文件本身逐步讲解。</p>
 <div class="pg-embed" data-lesson="bat-dong-bo-async"></div>
 <p>你会看到： <code>已创建 2 个任务</code>, <code>t1 结果 = 10</code>, <code>总计 = 30</code>.</p>
 <p><a href="../playground?lesson=bat-dong-bo-async">在本练习场运行本课</a></p>
-<h2>第20课 - Trait 与 impl（级别 5/5）</h2>
+<h2>第21课 - Trait 与 impl（级别 5/5）</h2>
 <p>声明一个单方法 trait；两个不同类型通过 impl Trait for Type 实现它，并都派生 Show。</p>
 <div class="pg-embed" data-lesson="trait-impl"></div>
 <p>你会看到： <code>小安 得了 9 分</code>, <code>小兰 教授 数学</code>, <code>学生：小安 得了 9 分</code>.</p>
 <p><a href="../playground?lesson=trait-impl">在本练习场运行本课</a></p>
-<h2>第21课 - 用 dyn Trait 做动态分发（级别 5/5）</h2>
+<h2>第22课 - 用 dyn Trait 做动态分发（级别 5/5）</h2>
 <p><code>list[dyn Showable]</code>同时装学生和老师：循环无需区分具体类型就能统一调用 <code>render()</code>，一个接收 <code>dyn Showable</code> 的函数取代了每种类型一个函数的做法。</p>
 <div class="pg-embed" data-lesson="dyn-trait"></div>
 <p>你会看到： <code>小安 得了 9 分</code>, <code>小兰 教授 数学</code>, <code>介绍：小安 得了 9 分</code>, <code>小组人数：2</code>.</p>
 <p><a href="../playground?lesson=dyn-trait">在本练习场运行本课</a></p>
-<h2>第22课 - chan 通道（级别 5/5）</h2>
+<h2>第23课 - chan 通道（级别 5/5）</h2>
 <p><code>produce</code> 任务通过 <code>chan[int](4)</code> 通道发送三个值后调用 <code>close()</code>；主程序用 <code>recv()</code> 按 FIFO 接收并累加，直到收到 <code>None</code>。</p>
 <div class="pg-embed" data-lesson="kenh-chan"></div>
 <p>你会看到： <code>收到 10</code>, <code>共收到 3 个值，总计 = 60</code>.</p>
