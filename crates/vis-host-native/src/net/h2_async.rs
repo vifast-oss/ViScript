@@ -401,7 +401,7 @@ type BapH2 = Pin<
 >;
 
 /// Request xếp trước handshake: id backend, method, target, headers.
-type YeuCauCho = (u64, String, String, Vec<(String, String)>);
+type YeuCauCho = (u64, String, String, Vec<(String, String)>, Vec<u8>);
 
 enum TrangThai {
     /// Đã có TLS, đang chờ SETTINGS/frame handshake h2.
@@ -511,8 +511,8 @@ impl H2Async {
                 match f.as_mut().poll(&mut cx) {
                     TaskPoll::Ready(Ok((send, conn))) => {
                         let mut core = H2Core::moi(send, conn, self.authority.clone());
-                        for (id, method, target, headers) in self.cho_gui.drain(..) {
-                            match core.gui(&method, &target, &headers) {
+                        for (id, method, target, headers, body) in self.cho_gui.drain(..) {
+                            match core.gui(&method, &target, &headers, &body) {
                                 Ok(core_id) => {
                                     self.map_id.insert(id, core_id);
                                 }
@@ -544,18 +544,24 @@ impl H2Async {
         method: &str,
         target: &str,
         headers: &[(String, String)],
+        body: &[u8],
     ) -> Result<u64, String> {
         let id = self.next_req;
         self.next_req += 1;
         match &mut self.trang_thai {
             TrangThai::Song(core) => {
-                let core_id = core.gui(method, target, headers)?;
+                let core_id = core.gui(method, target, headers, body)?;
                 self.map_id.insert(id, core_id);
                 Ok(id)
             }
             TrangThai::DangBap(_) => {
-                self.cho_gui
-                    .push((id, method.to_string(), target.to_string(), headers.to_vec()));
+                self.cho_gui.push((
+                    id,
+                    method.to_string(),
+                    target.to_string(),
+                    headers.to_vec(),
+                    body.to_vec(),
+                ));
                 Ok(id)
             }
             TrangThai::Dong => Err("GOAWAY HTTP/2 khi gửi request: phiên đã đóng".to_string()),
@@ -588,7 +594,7 @@ impl H2Async {
                 core.huy_stream(core_id);
             }
         } else {
-            self.cho_gui.retain(|(i, _, _, _)| *i != id);
+            self.cho_gui.retain(|(i, ..)| *i != id);
             self.loi_gui.remove(&id);
         }
     }
@@ -719,7 +725,7 @@ fn get_voi_cau_hinh(url: &str, timeout_ms: u64, cfg: &CauHinh) -> Result<KetQuaH
     let (authority, target) = tach_url(url)?;
     let han = Instant::now() + Duration::from_millis(timeout_ms.max(1));
     let mut phien = H2Async::moi(cfg, &authority, timeout_ms)?;
-    let id = phien.gui("GET", &target, &[])?;
+    let id = phien.gui("GET", &target, &[], &[])?;
     phien.tai_trong_han(han)?;
     phien
         .ket_qua(id)

@@ -211,12 +211,13 @@ impl<T: AsyncRead + AsyncWrite + Unpin> H2Core<T> {
         }
     }
 
-    /// Gửi request (end_stream ngay, body rỗng) và trả id nội bộ để lấy kết quả.
+    /// Gửi request; nếu `body` rỗng thì `end_stream` ngay, ngược lại gửi DATA + `end_stream`.
     pub(super) fn gui(
         &mut self,
         method: &str,
         target: &str,
         headers: &[(String, String)],
+        body: &[u8],
     ) -> Result<u64, String> {
         if self.da_dong {
             // Giữ tiền tố để `Net` nhận diện connection đã GOAWAY/đóng và thử lại một lần.
@@ -230,10 +231,16 @@ impl<T: AsyncRead + AsyncWrite + Unpin> H2Core<T> {
         let req = builder
             .body(())
             .map_err(|e| format!("request HTTP/2 không hợp lệ: {e}"))?;
-        let (resp, gui) = self
+        let (resp, mut gui) = self
             .send
-            .send_request(req, true)
+            .send_request(req, body.is_empty())
             .map_err(|e| loi_h2(&e, "gửi request"))?;
+        if !body.is_empty() {
+            if let Err(e) = gui.send_data(Bytes::copy_from_slice(body), true) {
+                gui.send_reset(::h2::Reason::CANCEL);
+                return Err(loi_h2(&e, "gửi thân request"));
+            }
+        }
         let id = self.next_id;
         self.next_id += 1;
         self.songs.insert(id, Song::moi(resp, gui));

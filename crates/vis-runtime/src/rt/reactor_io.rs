@@ -201,11 +201,14 @@ impl Scheduler {
         method: &str,
         target: &str,
         headers: &[(String, String)],
+        body: &[u8],
     ) -> Result<u64, String> {
         let Some(b) = self.frame.backend.clone() else {
             return Err("HTTP/2 async cần reactor backend thật (không có backend)".to_string());
         };
-        let id = b.borrow_mut().h2_send(handle, method, target, headers)?;
+        let id = b
+            .borrow_mut()
+            .h2_send(handle, method, target, headers, body)?;
         // **ST-287 (VD-273)**: ghi sổ stream để safe point huỷ gửi `RST_STREAM` đúng stream.
         b.borrow_mut().note_task_h2(self.frame.current, handle, id);
         Ok(id)

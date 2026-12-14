@@ -14,6 +14,8 @@ enum Kieu {
     Warm4,
     GoAway,
     Treo,
+    /// **ST-843b**: đọc DATA của request rồi trả `content-length|thân` để client kiểm.
+    EchoThan,
 }
 
 struct MayChuSpike {
@@ -149,6 +151,77 @@ fn serve_spike(tcp: TcpStream, kieu: Kieu, streams: Arc<AtomicUsize>) -> io::Res
                 Poll::Pending => std::thread::yield_now(),
             }
         },
+        Kieu::EchoThan => {
+            let mut hang: std::collections::VecDeque<(
+                ::http::Request<::h2::RecvStream>,
+                ::h2::server::SendResponse<Bytes>,
+            )> = std::collections::VecDeque::new();
+            loop {
+                let (req, mut respond) = match hang.pop_front() {
+                    Some(x) => x,
+                    None => match conn.poll_accept(&mut cx) {
+                        Poll::Ready(Some(Ok(x))) => {
+                            streams.fetch_add(1, Ordering::SeqCst);
+                            x
+                        }
+                        Poll::Ready(Some(Err(e))) => {
+                            return Err(io::Error::other(format!("h2 accept: {e}")))
+                        }
+                        Poll::Ready(None) => return Ok(()),
+                        Poll::Pending => {
+                            std::thread::yield_now();
+                            continue;
+                        }
+                    },
+                };
+                let cl = req
+                    .headers()
+                    .get("content-length")
+                    .and_then(|v| v.to_str().ok())
+                    .unwrap_or("?")
+                    .to_string();
+                let mut recv = req.into_body();
+                let mut than = Vec::new();
+                loop {
+                    match recv.poll_data(&mut cx) {
+                        Poll::Ready(Some(Ok(d))) => {
+                            if let Err(e) = recv.flow_control().release_capacity(d.len()) {
+                                return Err(io::Error::other(format!("h2 window: {e}")));
+                            }
+                            than.extend_from_slice(&d);
+                        }
+                        Poll::Ready(Some(Err(e))) => {
+                            return Err(io::Error::other(format!("h2 than: {e}")))
+                        }
+                        Poll::Ready(None) => break,
+                        Poll::Pending => {}
+                    }
+                    // Lái connection để DATA tới và gom stream mới phát sinh.
+                    match conn.poll_accept(&mut cx) {
+                        Poll::Ready(Some(Ok(x))) => {
+                            streams.fetch_add(1, Ordering::SeqCst);
+                            hang.push_back(x);
+                        }
+                        Poll::Ready(Some(Err(e))) => {
+                            return Err(io::Error::other(format!("h2 accept: {e}")))
+                        }
+                        Poll::Ready(None) => return Ok(()),
+                        Poll::Pending => {}
+                    }
+                    std::thread::yield_now();
+                }
+                let mut body = format!("{cl}|").into_bytes();
+                body.extend_from_slice(&than);
+                let resp = Response::builder()
+                    .status(200)
+                    .body(())
+                    .map_err(io::Error::other)?;
+                let mut send = respond
+                    .send_response(resp, false)
+                    .map_err(|e| io::Error::other(format!("h2 response: {e}")))?;
+                gui_than(&mut send, &body, true)?;
+            }
+        }
         Kieu::Cho4 => {
             // Nhận đủ 4 stream TRƯỚC khi trả bất kỳ response nào ⇒ chứng minh in-flight.
             let mut ds = Vec::new();
@@ -293,7 +366,7 @@ fn async_h2_get_va_head() {
     assert_eq!(s.conns(), 1);
 
     let mut p = phien_voi_goc(&s.addr, 5_000, &[CERT]).expect("phiên h2");
-    let id = p.gui("HEAD", "/hello", &[]).expect("gửi HEAD");
+    let id = p.gui("HEAD", "/hello", &[], &[]).expect("gửi HEAD");
     p.tai(5_000).expect("HEAD xong");
     let kq = p.ket_qua(id).expect("có kết quả").expect("HEAD ok");
     assert_eq!(kq.status, 200);
@@ -306,7 +379,7 @@ fn async_h2_bon_stream_mot_connection() {
     let s = MayChuSpike::moi(Kieu::Cho4);
     let mut p = phien_voi_goc(&s.addr, 5_000, &[CERT]).expect("phiên h2");
     let ids: Vec<u64> = (0..4)
-        .map(|i| p.gui("GET", &format!("/{i}"), &[]).expect("gửi"))
+        .map(|i| p.gui("GET", &format!("/{i}"), &[], &[]).expect("gửi"))
         .collect();
     let bat = Instant::now();
     p.tai(5_000).expect("4 stream xong");
@@ -331,7 +404,7 @@ fn async_h2_goaway_loi_ro() {
     let bat = Instant::now();
     // GOAWAY có thể tới trước hoặc sau khi request được xếp; cả hai đều phải lỗi rõ,
     // không được treo và không được "thành công im lặng".
-    let id = match p.gui("GET", "/x", &[]) {
+    let id = match p.gui("GET", "/x", &[], &[]) {
         Ok(id) => id,
         Err(e) => {
             assert!(
@@ -543,6 +616,39 @@ fn async_h2_production_bon_stream_mot_connection() {
     assert_eq!(s.conns(), 2, "mỗi engine một connection (ấm + 4 task)");
     assert_eq!(s.streams(), 10, "mỗi connection: 1 warm + 4 stream");
     assert_eq!(tong_dong, 10);
+}
+
+/// **ST-843b (ADR-021)** — production `http.request` trên h2 async gửi thân thật:
+/// server EchoThan thấy DATA đúng `content-length`; parity interp ≡ VM.
+#[test]
+fn async_h2_production_post_than() {
+    if bo_qua_release("async_h2_production_post_than") {
+        return;
+    }
+    let s = MayChuSpike::moi(Kieu::EchoThan);
+    let src = r#"use std.http
+
+async fn moc() -> int:
+    1
+
+fn main(args: list[str]):
+    print(await moc())
+    match http.request("POST", args[0], "abc", {"x-a": "1"}):
+        Ok(r):
+            print(r["status"])
+            print(r["body"])
+        Err(e): print("loi: {e}")
+"#;
+    let mut stdout = Vec::new();
+    for vm in [false, true] {
+        let (code, out, err, bat) = chay_chuong_trinh("post-than", src, &[s.url("/p")], vm);
+        assert_eq!(code, 0, "vm={vm}: {err}");
+        assert!(bat < Duration::from_secs(10), "không treo vm={vm}");
+        assert_eq!(out, "1\n200\n3|abc\n", "vm={vm}: {out:?}");
+        stdout.push(out);
+    }
+    assert_eq!(stdout[0], stdout[1], "interp ≠ VM");
+    assert_eq!(s.streams(), 2, "mỗi engine một stream POST");
 }
 
 #[test]
@@ -1086,4 +1192,39 @@ fn async_h2_cap_loop_env_gated() {
         );
     }
     eprintln!("cap loop: {n}/{n} PASS");
+}
+
+/// **ST-843b (ADR-021)** — client h2 async gửi thân request: DATA + `content-length`,
+/// thân nhỏ và thân lớn hơn cửa sổ flow-control (200 KiB). Hai request gửi trước rồi
+/// mới lái connection (một `ket_qua` chỉ đọc được một lần).
+#[test]
+fn async_h2_gui_than_request() {
+    let s = MayChuSpike::moi(Kieu::EchoThan);
+    let mut p = phien_voi_goc(&s.addr, 5_000, &[CERT]).expect("phiên h2");
+    let than = vec![b'q'; 200 * 1024];
+    let id1 = p
+        .gui(
+            "POST",
+            "/x",
+            &[("content-length".to_string(), "3".to_string())],
+            b"abc",
+        )
+        .expect("gửi POST");
+    let id2 = p
+        .gui(
+            "POST",
+            "/big-than",
+            &[("content-length".to_string(), than.len().to_string())],
+            &than,
+        )
+        .expect("gửi POST lớn");
+    p.tai(15_000).expect("hai POST xong");
+    let kq = p.ket_qua(id1).expect("có kết quả").expect("POST ok");
+    assert_eq!(kq.status, 200);
+    assert_eq!(kq.body, b"3|abc", "server phải nhận đúng thân");
+    let kq = p.ket_qua(id2).expect("có kết quả").expect("POST lớn ok");
+    assert_eq!(kq.status, 200);
+    let tien_to = format!("{}|", than.len()).into_bytes();
+    assert!(kq.body.starts_with(&tien_to), "thân: {}", kq.body.len());
+    assert_eq!(kq.body.len(), tien_to.len() + than.len());
 }

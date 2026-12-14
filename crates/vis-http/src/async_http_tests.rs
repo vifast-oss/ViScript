@@ -52,6 +52,7 @@ impl AsyncHttpEnv for EnvGia {
         _method: &str,
         _target: &str,
         _headers: &[(String, String)],
+        _body: &[u8],
     ) -> Result<u64, String> {
         unreachable!("test chỉ dùng HTTP/1.1")
     }
@@ -106,4 +107,116 @@ fn request_async_gui_than_header_va_tra_map() {
     assert!(req.contains("X-A: 1\r\n"), "{req}");
     assert!(req.contains("Content-Length: 3\r\n"), "{req}");
     assert!(req.ends_with("\r\n\r\nabc"), "{req}");
+}
+
+/// **ST-843b (ADR-021)** — h2 async nhận thân request: `h2_send` có body + header
+/// người dùng/`content-length`, trả map `DayDu`.
+struct EnvH2 {
+    method: String,
+    target: String,
+    headers: Vec<(String, String)>,
+    body: Vec<u8>,
+}
+
+impl AsyncHttpEnv for EnvH2 {
+    fn frame_current(&self) -> u32 {
+        2
+    }
+    fn frame_backend(&self) -> Option<Rc<RefCell<dyn FrameReactorBackend>>> {
+        None
+    }
+    fn note_handle(&mut self, _handle: &str) {}
+    fn cancel_handle(&mut self, _handle: &str) {}
+    fn poll_io(
+        &mut self,
+        _op: ReactorOp,
+        handle: &str,
+        _max: usize,
+        _timeout_ms: i64,
+        _span: Span,
+    ) -> R<Value> {
+        if handle.starts_with(FRAME_TLS_CONNECT) || handle.starts_with(FRAME_NET_CONNECT) {
+            return Ok(Value::ok(Value::Str("H1#2".to_string())));
+        }
+        Ok(Value::ok(Value::Str("ok".to_string())))
+    }
+    fn poll_bytes(
+        &mut self,
+        _handle: &str,
+        _max: usize,
+        _timeout_ms: i64,
+        _span: Span,
+    ) -> R<Result<Vec<u8>, String>> {
+        Ok(Ok(Vec::new()))
+    }
+    fn h2_send(
+        &mut self,
+        _handle: &str,
+        method: &str,
+        target: &str,
+        headers: &[(String, String)],
+        body: &[u8],
+    ) -> Result<u64, String> {
+        self.method = method.to_string();
+        self.target = target.to_string();
+        self.headers = headers.to_vec();
+        self.body = body.to_vec();
+        Ok(7)
+    }
+    fn h2_poll(
+        &mut self,
+        _handle: &str,
+        _id: u64,
+        _timeout_ms: i64,
+        _span: Span,
+    ) -> R<Result<ReactorH2Response, String>> {
+        Ok(Ok(ReactorH2Response {
+            status: 200,
+            headers: vec![("content-type".to_string(), "text/plain".to_string())],
+            body: b"ok".to_vec(),
+        }))
+    }
+    fn h2_cancel(&mut self, _handle: &str, _id: u64) {}
+    fn net(&mut self) -> Option<&mut dyn NetHost> {
+        None
+    }
+}
+
+#[test]
+fn request_async_h2_gui_than_va_content_length() {
+    let mut env = EnvH2 {
+        method: String::new(),
+        target: String::new(),
+        headers: Vec::new(),
+        body: Vec::new(),
+    };
+    let v = http_request_async(
+        &mut env,
+        "POST",
+        "https://h/x",
+        &[("X-A".to_string(), "1".to_string())],
+        "abc",
+        1000,
+        Span::default(),
+    )
+    .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result")
+    };
+    assert_eq!((e.enum_name.as_str(), e.variant.as_str()), ("Result", "Ok"));
+    assert_eq!(env.method, "POST");
+    assert_eq!(env.target, "/x");
+    assert_eq!(env.body, b"abc");
+    assert!(
+        env.headers
+            .iter()
+            .any(|(k, v)| k == "content-length" && v == "3"),
+        "{:?}",
+        env.headers
+    );
+    assert!(
+        env.headers.iter().any(|(k, v)| k == "x-a" && v == "1"),
+        "{:?}",
+        env.headers
+    );
 }

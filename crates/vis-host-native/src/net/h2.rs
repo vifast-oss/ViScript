@@ -90,7 +90,7 @@ impl PhienH2 {
         if let Ok(mut h) = self.han.lock() {
             *h = han;
         }
-        let id = self.core.gui(method, target, headers)?;
+        let id = self.core.gui(method, target, headers, &[])?;
         loop {
             // `ket_qua` lấy một lần; kiểm trước khi poll để trả đúng kết quả stream.
             if let Some(kq) = self.core.ket_qua(id) {
@@ -130,7 +130,7 @@ impl PhienH2 {
         }
         let ids: Vec<Result<u64, String>> = ds
             .iter()
-            .map(|y| self.core.gui(&y.method, &y.target, &y.headers))
+            .map(|y| self.core.gui(&y.method, &y.target, &y.headers, &[]))
             .collect();
         while self.core.con_cho() && !self.core.da_dong() && Instant::now() < han {
             if self.core.buoc().is_err() {

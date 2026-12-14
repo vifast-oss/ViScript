@@ -105,6 +105,7 @@ pub trait FrameReactorBackend {
         _method: &str,
         _target: &str,
         _headers: &[(String, String)],
+        _body: &[u8],
     ) -> Result<u64, String> {
         Err("backend không hỗ trợ HTTP/2 async".to_string())
     }

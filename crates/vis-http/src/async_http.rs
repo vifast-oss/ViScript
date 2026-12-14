@@ -62,6 +62,7 @@ pub trait AsyncHttpEnv {
         method: &str,
         target: &str,
         headers: &[(String, String)],
+        body: &[u8],
     ) -> Result<u64, String>;
     fn h2_poll(
         &mut self,
@@ -623,15 +624,24 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
             Ok(u) => u,
             Err(e) => return Ok(H2Buoc::Xong(loi_http(e))),
         };
-        if st.hinh == HinhDang::DayDu && !st.than.is_empty() {
-            return Ok(H2Buoc::Xong(loi_http(
-                "async HTTP/2 chưa hỗ trợ thân request (dùng http:// hoặc chờ ST-843b)",
-            )));
-        }
+        // **ST-843b (ADR-021)**: h2 async nhận thân request (DATA frame) qua backend.
         let (auth, cookie) = thong_tin(host, &u);
         ghi_log(host, st.ten_method(), &u);
-        let hs = header_h2(auth.as_deref(), cookie.as_deref());
-        let id = match host.h2_send(&handle, st.ten_method(), &u.target, &hs) {
+        let mut hs = header_h2(auth.as_deref(), cookie.as_deref());
+        for (k, v) in &st.headers_nguoi_dung {
+            let thap = k.to_ascii_lowercase();
+            if matches!(
+                thap.as_str(),
+                "host" | "content-length" | "connection" | "transfer-encoding"
+            ) {
+                continue;
+            }
+            hs.push((thap, v.clone()));
+        }
+        if !st.than.is_empty() {
+            hs.push(("content-length".to_string(), st.than.len().to_string()));
+        }
+        let id = match host.h2_send(&handle, st.ten_method(), &u.target, &hs, &st.than) {
             Ok(id) => id,
             Err(e) => return Ok(H2Buoc::Xong(loi_http(e))),
         };

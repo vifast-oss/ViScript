@@ -70,11 +70,12 @@ impl AsyncHttpEnv for Env<'_> {
         method: &str,
         target: &str,
         headers: &[(String, String)],
+        body: &[u8],
     ) -> Result<u64, String> {
         self.0
             .sched()
             .borrow_mut()
-            .frame_reactor_h2_send(handle, method, target, headers)
+            .frame_reactor_h2_send(handle, method, target, headers, body)
     }
 
     fn h2_poll(

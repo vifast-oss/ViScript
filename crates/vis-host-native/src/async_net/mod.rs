@@ -795,8 +795,9 @@ impl FrameReactorBackend for AsyncNet {
         method: &str,
         target: &str,
         headers: &[(String, String)],
+        body: &[u8],
     ) -> Result<u64, String> {
-        self.h2_send_impl(handle, method, target, headers)
+        self.h2_send_impl(handle, method, target, headers, body)
     }
 
     #[cfg(feature = "async-h2")]

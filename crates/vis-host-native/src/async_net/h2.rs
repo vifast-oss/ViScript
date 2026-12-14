@@ -62,11 +62,12 @@ impl AsyncNet {
         method: &str,
         target: &str,
         headers: &[(String, String)],
+        body: &[u8],
     ) -> Result<u64, String> {
         let Some(p) = self.h2.get_mut(Self::h2_base(handle)) else {
             return Err(format!("handle HTTP/2 `{handle}` không tồn tại"));
         };
-        p.gui(method, target, headers)
+        p.gui(method, target, headers, body)
     }
 
     #[cfg(feature = "async-h2")]
