@@ -442,8 +442,9 @@ fn kiem_dich_chua_co(to: &str, vai: &str) -> Result<(), String> {
 fn chep_tep(from: &str, to: &str) -> Result<(), String> {
     use std::io::Write as _;
     let md = metadata_tep_thuong(from, "chép")?;
-    let mut nguon =
-        std::fs::File::open(from).map_err(|e| format!("không chép được `{from}`: {e}"))?;
+    // **ST-1088**: dùng mở O_NONBLOCK + kiểm tệp thường trên handle (đóng khe metadata→open
+    // trước FIFO, cùng khuôn ST-1042).
+    let mut nguon = mo_tep_thuong(from).map_err(|e| format!("không chép được `{from}`: {e}"))?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;

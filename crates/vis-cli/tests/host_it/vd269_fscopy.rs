@@ -547,3 +547,28 @@ fn mock_host_copy_rename() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[cfg(unix)]
+#[test]
+fn st1088_copy_fifo_tu_choi_khong_treo() {
+    let d = tam("copy-fifo");
+    let fifo = d.join("nguon.fifo");
+    let dst = d.join("dich.bin");
+    assert!(Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .unwrap()
+        .success());
+    let o = hai_duong(
+        &d,
+        "copy-fifo",
+        &format!(
+            "use std/fs\nfn main() -> ():\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"{}\"))\n",
+            duong(&fifo),
+            duong(&dst),
+            duong(&dst)
+        ),
+    );
+    assert_eq!(o, "err\nfalse\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
