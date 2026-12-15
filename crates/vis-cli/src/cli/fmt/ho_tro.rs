@@ -169,7 +169,10 @@ pub(crate) fn doc_tep_chuoi(p: &std::path::Path, max: usize) -> std::io::Result<
     let f = std::fs::File::open(p)?;
     let b = doc_tu_co_tran(f, max)?;
     String::from_utf8(b).map_err(|_| {
-        std::io::Error::new(std::io::ErrorKind::InvalidData, "không phải UTF-8 hợp lệ")
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "stream did not contain valid UTF-8",
+        )
     })
 }
 
