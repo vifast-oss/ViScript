@@ -124,9 +124,28 @@ pub fn dung_text() -> &'static str {
     lenh::dung()
 }
 
+/// **ST-1002** — fsync thư mục cha của `p` sau rename để tên tệp đích bền qua sự cố
+/// (Unix: mở thư mục và `sync_all`). Windows không có bảo đảm tương đương trong `std`
+/// nên bỏ qua. Best-effort: mọi lỗi mở/sync đều nuốt, không làm hỏng lần ghi đã xong.
+/// Cha rỗng (đích tương đối không thư mục, vd `out.txt`) ⇒ sync thư mục `.`.
+pub(crate) fn dong_bo_cha(p: &std::path::Path) {
+    #[cfg(unix)]
+    {
+        let cha = match p.parent() {
+            Some(d) if !d.as_os_str().is_empty() => d.to_path_buf(),
+            _ => std::path::PathBuf::from("."),
+        };
+        if let Ok(f) = std::fs::File::open(&cha) {
+            let _ = f.sync_all();
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = p;
+}
+
 /// **ST-994** — ghi tệp tạm độc quyền (`create_new`) cạnh đích, thử tối đa 8 tên, `sync_all`
 /// rồi `rename` nguyên tử; lỗi bất kỳ dọn tmp. Trả `AlreadyExists` nếu 8 lần đều trùng tên
-/// trồng sẵn (không bao giờ ghi xuyên symlink).
+/// trồng sẵn (không bao giờ ghi xuyên symlink). **ST-1002**: rename xong fsync thư mục cha.
 fn ghi_tmp_create_new_voi(
     p: &std::path::Path,
     bytes: &[u8],
@@ -149,7 +168,11 @@ fn ghi_tmp_create_new_voi(
     drop(f);
     std::fs::rename(&tmp, p).inspect_err(|_| {
         let _ = std::fs::remove_file(&tmp);
-    })
+    })?;
+    // **ST-1002**: fsync thư mục cha để tên đích sau rename bền qua sự cố
+    // (trước đây chỉ sync nội dung tệp; khuôn publish ST-949 đã fsync cha từ trước).
+    dong_bo_cha(p);
+    Ok(())
 }
 
 pub(crate) fn ghi_tmp_create_new(p: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
@@ -204,6 +227,42 @@ mod tests_ghi_tmp {
         let out2 = d.join("out2.bin");
         ghi_tmp_create_new(&out2, b"hai").unwrap();
         assert_eq!(std::fs::read(&out2).unwrap(), b"hai");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// **ST-1002**: trồng sẵn cả 8 tên (stamp cố định) ⇒ từng lần thử đều `AlreadyExists`
+    /// và không chạm tệp trồng; rename vào thư mục không rỗng ⇒ lỗi, không còn tmp mồ côi.
+    #[test]
+    fn ghi_tmp_create_new_het_8_ten_va_rename_loi_don_tmp() {
+        let d = std::env::temp_dir().join(format!("vis-st1002-tmp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let out = d.join("out.bin");
+        for i in 0..8u32 {
+            let trom = d.join(format!("out.bin.tmp-{}-43-{i}", std::process::id()));
+            std::fs::write(&trom, b"giu").unwrap();
+            let e = ghi_tmp_create_new_voi(&out, b"moi", 43, i).unwrap_err();
+            assert_eq!(e.kind(), std::io::ErrorKind::AlreadyExists, "i={i}");
+            assert_eq!(
+                std::fs::read(&trom).unwrap(),
+                b"giu",
+                "tên trồng bị chạm ở i={i}"
+            );
+        }
+        assert!(!out.exists());
+        // Rename tệp → thư mục không rỗng: lỗi và phải dọn tmp của chính lần ghi này.
+        let dest_dir = d.join("dir");
+        std::fs::create_dir_all(&dest_dir).unwrap();
+        std::fs::write(dest_dir.join("giu.txt"), b"x").unwrap();
+        assert!(ghi_tmp_create_new(&dest_dir, b"moi").is_err());
+        assert_eq!(std::fs::read(dest_dir.join("giu.txt")).unwrap(), b"x");
+        let con_tmp: Vec<String> = std::fs::read_dir(&d)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|t| t.contains(".tmp-") && !t.contains("-43-"))
+            .collect();
+        assert!(con_tmp.is_empty(), "còn tmp mồ côi: {con_tmp:?}");
         let _ = std::fs::remove_dir_all(&d);
     }
 }

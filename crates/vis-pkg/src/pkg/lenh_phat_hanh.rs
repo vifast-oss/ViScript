@@ -3,7 +3,6 @@
 //! ghi sparse index + dọn tmp mồ côi. Tách khỏi `lenh_kho.rs` để giữ R1.
 
 use std::collections::BTreeMap;
-use std::io::Write;
 use std::path::Path;
 
 use vis_core::json::decode;
@@ -18,42 +17,14 @@ use super::vis_toml::DepToml;
 
 use super::lenh::{cwd, dung, phan_tich};
 
-/// **ST-898** — ghi tệp mới (`create_new`) rồi `sync_all`; lỗi thì dọn tmp, trước khi rename.
-fn ghi_co_sync(p: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let kq = (|| -> std::io::Result<()> {
-        let mut f = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(p)?;
-        f.write_all(bytes)?;
-        f.sync_all()
-    })();
-    if kq.is_err() {
-        let _ = std::fs::remove_file(p);
-    }
-    kq
-}
-/// **ST-949** — ghi tmp đã sync, rename vào đích rồi fsync thư mục cha; lỗi ở
-/// bước nào cũng dọn tmp. (Hai điểm gọi ở publish trước đây lặp cùng mẫu này.)
-fn ghi_tmp_sync_rename(tmp: &Path, dest: &Path, bytes: &[u8]) -> Result<(), String> {
-    ghi_co_sync(tmp, bytes).map_err(|e| format!("không ghi được `{}`: {e}", tmp.display()))?;
-    std::fs::rename(tmp, dest).map_err(|e| {
-        let _ = std::fs::remove_file(tmp);
-        format!("không ghi được `{}`: {e}", dest.display())
-    })?;
-    dong_bo_cha(dest);
-    Ok(())
-}
-/// **ST-898** — fsync thư mục cha (Unix) để tên tệp sau rename bền qua sự cố.
-fn dong_bo_cha(p: &Path) {
-    #[cfg(unix)]
-    if let Some(d) = p.parent() {
-        if let Ok(f) = std::fs::File::open(d) {
-            let _ = f.sync_all();
-        }
-    }
-    #[cfg(not(unix))]
-    let _ = p;
+/// **ST-1002** — publish ghi nguyên tử qua helper dùng chung `super::ghi_tmp_create_new`
+/// (ST-994, đã bổ sung fsync thư mục cha): tmp `create_new` thử tối đa 8 tên
+/// `.tmp-<pid>-<stamp>-<i>`, `sync_all` tệp, rename, fsync thư mục cha; tên trồng sẵn
+/// không còn làm publish chết mà thử tên khác. Tên tmp vẫn chứa `.tmp-<pid>-…` ở đoạn
+/// cuối nên `don_tmp_publish` quét mồ côi như cũ.
+fn ghi_publish(dest: &Path, bytes: &[u8]) -> Result<(), String> {
+    super::ghi_tmp_create_new(dest, bytes)
+        .map_err(|e| format!("không ghi được `{}`: {e}", dest.display()))
 }
 
 pub(super) fn lenh_pack(args: &[String]) -> Result<(), String> {
@@ -313,12 +284,7 @@ pub(super) fn lenh_publish(args: &[String]) -> Result<(), String> {
             dg.version
         ));
     }
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let tmp_arc = arc_p.with_extension(format!("tar.gz.tmp-{}-{stamp}", std::process::id()));
-    ghi_tmp_sync_rename(&tmp_arc, &arc_p, &dg.bytes)?;
+    ghi_publish(&arc_p, &dg.bytes)?;
     let mut kv = vec![
         (Value::Str("version".into()), Value::Str(dg.version.clone())),
         (Value::Str("entry".into()), Value::Str(dg.entry.clone())),
@@ -357,8 +323,7 @@ pub(super) fn lenh_publish(args: &[String]) -> Result<(), String> {
     let mut out = String::new();
     json(&root, false, &mut out);
     out.push('\n');
-    let tmp = idx_p.with_extension(format!("json.tmp-{}-{stamp}", std::process::id()));
-    ghi_tmp_sync_rename(&tmp, &idx_p, out.as_bytes())?;
+    ghi_publish(&idx_p, out.as_bytes())?;
     println!("đã publish {} {} → {}", dg.name, dg.version, reg.display());
     Ok(())
 }
@@ -377,22 +342,28 @@ mod tests {
         d
     }
 
+    /// **ST-1002**: thay `st949_ghi_tmp_sync_rename_*` — publish nay đi qua helper retry
+    /// dùng chung; giữ hai nhánh cũ: ghi thành công không còn tmp, rename lỗi dọn tmp
+    /// và không chạm thư mục đích.
     #[test]
-    fn st949_ghi_tmp_sync_rename_thanh_cong_va_don_tmp_khi_loi() {
+    fn st1002_ghi_publish_thanh_cong_va_don_tmp_khi_loi() {
         let d = tmp_dir("rename");
-        let tmp = d.join("a.tmp-1");
         let dest = d.join("a");
-        ghi_tmp_sync_rename(&tmp, &dest, b"noi-dung").unwrap();
+        ghi_publish(&dest, b"noi-dung").unwrap();
         assert_eq!(std::fs::read(&dest).unwrap(), b"noi-dung");
-        assert!(!tmp.exists(), "tmp phải được rename đi");
-        // Đích là thư mục không rỗng ⇒ rename tệp→thư mục lỗi, tmp phải được dọn.
+        // Đích là thư mục không rỗng ⇒ rename lỗi, tmp phải được dọn, thư mục nguyên vẹn.
         let dest_dir = d.join("b");
         std::fs::create_dir_all(&dest_dir).unwrap();
         std::fs::write(dest_dir.join("giu.txt"), b"x").unwrap();
-        let tmp2 = d.join("b.tmp-2");
-        assert!(ghi_tmp_sync_rename(&tmp2, &dest_dir, b"moi").is_err());
-        assert!(!tmp2.exists(), "rename lỗi phải dọn tmp");
+        assert!(ghi_publish(&dest_dir, b"moi").is_err());
         assert_eq!(std::fs::read(dest_dir.join("giu.txt")).unwrap(), b"x");
+        let con_tmp: Vec<String> = std::fs::read_dir(&d)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|t| t.contains(".tmp-"))
+            .collect();
+        assert!(con_tmp.is_empty(), "còn tmp mồ côi: {con_tmp:?}");
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -410,6 +381,12 @@ mod tests {
         let f = std::fs::OpenOptions::new().write(true).open(&cu).unwrap();
         f.set_modified(t).unwrap();
         drop(f);
+        let f_moi = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&cu_moi)
+            .unwrap();
+        f_moi.set_modified(t).unwrap();
+        drop(f_moi);
         assert!(tmp_publish_con_song(&moi));
         assert!(!tmp_publish_con_song(&cu));
         let _ = std::fs::remove_dir_all(&d);
@@ -421,6 +398,9 @@ mod tests {
         let file = |ten: &str| d.join(ten);
         let cu = file("x.tar.gz.tmp-4294967295-1");
         std::fs::write(&cu, b"cu").unwrap();
+        // **ST-1002**: tên kiểu helper mới `.tmp-<pid>-<stamp>-<i>` của pid chết cũng bị dọn.
+        let cu_moi = file("z.tar.gz.tmp-4294967295-123456789-3");
+        std::fs::write(&cu_moi, b"cu").unwrap();
         let t = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 86400);
         let f = std::fs::OpenOptions::new().write(true).open(&cu).unwrap();
         f.set_modified(t).unwrap();
@@ -452,6 +432,7 @@ mod tests {
         std::fs::write(&thuong, b"x").unwrap();
         don_tmp_publish(&d);
         assert!(!cu.exists(), "tmp pid chết phải bị dọn");
+        assert!(!cu_moi.exists(), "tmp kiểu helper mới pid chết phải bị dọn");
         assert!(song.exists(), "tmp pid đang sống phải được giữ");
         assert!(
             giu_la.exists(),
