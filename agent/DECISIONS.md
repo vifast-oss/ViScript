@@ -12864,3 +12864,89 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Tiếp theo**: các quan sát Tier B còn lại của `st986` (nếu cần) mở hàng riêng; các việc
   đang chặn ST-950b/ST-972 chờ A0 như ghi ở VD-915/VD-920.
 
+
+### VD-926 — Chốt sóng cứng hoá hậu `v0.7.0` ST-993..1166 (R185): 172 ID / 185 commit ST, siết đúng đắn-bảo-mật-IO có trần/HTTP/TOML/LSP/gói/chẩn đoán, cổng `gate --fast` + `vis-diff 100k lech=0` (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: sau `R184`/`VD-913..925`, sóng cứng hoá tiếp tục trên `main` từ `98462726`
+  với 172 ID ST (`ST-993..1166`, thiếu `ST-995` và `ST-1043`), 185 commit `[ST-###]` và 5 commit
+  `[ST-00]` sổ phụ (`a6eb467f`, `a9467f96`, `c8d9badb`, `ef30eccc`, `a0c17621` + commit sổ R185).
+  Không thêm phụ thuộc Cargo, không đổi `API-STD` (461/29) hay `API-CODES` (59), không đụng
+  SPEC/tag/Release `v0.7.0`.
+- **Kết quả theo nhóm**:
+  1. **HTTP/URL/cookie/request**: `HEAD` sync không chờ thân, framing/redirect/header nghiêm
+     hơn, URL authority/port không nhận `:` trần/`+`, chặn CTL và trùng `Authorization`/`Cookie`
+     ở cả H1 lẫn H2 (`header_h2_nguoi_dung`), cookie `Max-Age`/`Expires` chỉ chữ số và kiểm
+     ngày-trong-tháng/năm nhuận, tràn `Max-Age` clamp, server absolute-form chuẩn hoá; helper
+     `co_ctl_header` dùng chung chặn CTL trong giá trị header ở client/server/visup (giữ HTAB),
+     response builder lọc CTL.
+  2. **Đọc/ghi an toàn & TOCTOU**: mở `O_NONBLOCK` + kiểm handle tệp thường/cỡ/symlink cho
+     watch/bench/LSP/vis-up/bundle/repl/vis-cli init/lock/history, đọc có trần (`take`), ghi atomic
+     `create_new`, fail-closed khi `vis.lock` là FIFO/thư mục/symlink ở `sync`/`auto-sync`,
+     giới hạn gói nén/PAX/LEB128/semver/TOML/hộp thư; tar.gz chỉ mở tệp thường O_NONBLOCK, PAX chỉ
+     chữ số, `History::add` chặn FIFO và trần 16 MiB trước khi append.
+  3. **Parser/biênkiểu số & runtime**: TOML float/int chặt, từ chối `+` trong `0x/0o/0b` và escape
+     `\u/\U`, từ chối control thô/CR đơn trong chuỗi core+loader, JSON/JSON-C1, `parse_url` bỏ
+     fragment/CTL và JSON `\u` chỉ nhận hex, settings TOML cắt comment ngoài chuỗi + escape
+     `\u`/`\U` lỗi rõ dòng, tách key/value ngoài chuỗi cho khoá `[overrides]` chứa `=`,
+     `lock_meta`/PAX/semver chỉ chữ số thập phân, `bytes.write_u64_*` từ chối số âm,
+     `str.upper/lower/title` kiểm trần sau case-fold, `str` kiểm trần, vish-edit render thay
+     C0/C1/ESC/bidi bằng ký tự hiển hình 1-1, completion có ngân sách quét thư mục.
+  4. **Công cụ/LSP/CLI**: LSP URI `file:` không phân biệt hoa/thường, dạng một slash, không
+     biến `file:localhost/...` hay `file:relative/...` thành đường dẫn/UNC sai, percent-decode
+     chỉ nhận 2 chữ số hex, `byte_tu_vi_tri` kẹp giữa cặp surrogate về đầu ký tự, `so_nguyen` dùng
+     `try_from`, help từng lệnh và usage `check --json [--with-help]`, `vis cache`/`explain`
+     kiểm đối số, `vis init` không ghi xuyên symlink.
+- **Rà soát độc lập**: cặp Muse + Iceman (và Beam khảo sát ứng viên) rà từng cụm commit; các cụm
+  đã rà soát đều PASS sau khi vá các phát hiện (đặc biệt `ST-1145..1149`, `ST-1150..1154`,
+  `ST-1156..1163`); ghi chú nhỏ không chặn (CR đơn sau `"""`/`'''` mở đầu TOML, các ca biên
+  H2/quét thư mục) được ghi vào watch-list v0.8 (`VD-927`).
+- **Cổng tại HEAD chốt sổ**: `./vis-dev gate --fast` PASS (log `/home/ps/vislogs/gate-final.log`),
+  `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (log `/home/ps/vislogs/visdiff-final.log`);
+  `0 unsafe`, 0 dep Cargo mới, `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `FastOp <= 32`,
+  `R8 = 37/40` (`vis-cli/tests` 8/15), R1-mềm 0 mục, max `src/` 998 dòng (`crates/vis-cli/src/repl.rs`).
+- **Bất biến giữ nguyên**: `v0.7.0` Latest/tag/Release không đổi; `API-STD = 461/29`,
+  `API-CODES = 59`; không sửa `docs/SPEC*`.
+
+### VD-927 — Định hướng `v0.8.0`: bản sạch nợ và chín công thái học trước `1.0` (Agent 0, 2026-12-16)
+
+- **Phân tích**: `v0.7.0` đã phủ rộng ngôn ngữ/stdlib/hệ sinh thái; nút cổ chai chuyển sang
+  nhất quán cơ chế, dọn tương thích cũ, hoàn thiện giao thức lõi và công thái học DX. Vì vậy
+  `v0.8.0` là bản **chín và sạch nợ trước `1.0`**, ưu tiên nhất quán hơn số lượng tính năng,
+  xoá legacy hơn giữ shim, một nguồn sự thật hơn nhiều parser trùng; phá vỡ tương thích `0.7`
+  được phép, không duy trì mã tương thích runtime (chỉ có thể có `vis migrate --from 0.7` tạm
+  thời, xoá ở `0.9`).
+- **Quyết định mở khoá Agent 0**:
+  1. **ST-950b `proc.spawn`**: chốt `timeout` tổng + `idle_timeout`, `stderr` 3 chế độ
+     `inherit|pipe|discard`, timeout ⇒ kill cả nhóm tiến trình rồi reap, lỗi có mã ổn định.
+  2. **ST-972 HTTP/1.1 server**: làm đủ chunked request decode, keep-alive, pipelining tuần tự
+     có trần, timeout/size cap, HEAD/204/304; TLS native là non-goal (đứng sau reverse proxy).
+  3. **Cache v3**: bỏ nợ class-2 MAC; cache là dữ liệu không đáng tin, luôn kiểm biên + hash
+     nguồn/phiên bản/tuỳ chọn, sai thì rebuild; bảo vệ bằng quyền thư mục người dùng.
+  4. **Store/GC race**: một lock store bằng `std::fs::File::lock()` quanh install/GC/publish
+     (không thêm dep) + thư mục gói bất biến ghi atomic.
+  5. **Error model + trần tài nguyên**: lỗi dữ liệu/người dùng/giới hạn trong stdlib trả
+     `Result`/`Option`, trap chỉ cho bất biến ngôn ngữ; bảng trần tập trung một chỗ ở `vis-core`.
+  6. **Chẩn đoán**: `MsgId` phủ 100% mã VS01..VS08 + trap runtime VS05xx ở 5 ngôn ngữ, một
+     pipeline sinh CLI/JSON/LSP/web, xoá fallback chuỗi rời.
+  7. **Chữ ký chuỗi cung ứng**: xác minh Ed25519 mặc định cho release/sidecar/sparse metadata
+     (tận dụng hạ tầng `ring`/`net-sig`), có tài liệu xoay khoá; bỏ đường tắt kiểm mặc định.
+  8. **Dọn legacy**: xoá `vis pkg ...` shim, alias cũ, loader/format cũ; không giữ mã tương thích.
+  9. **Non-goal tới 1.0**: TLS server native, tự host registry, sandbox OS-level, FFI/`unsafe`,
+     mô phỏng cú pháp Python/JS.
+- **Các sóng**:
+  - **0.8-A Sạch nợ nền tảng**: gom helper fs vào `vis-core` (O_NONBLOCK/đọc có trần/create_new/
+    atomic/lock store), gom parser số/TOML/URL/cookie/HTTP date, xoá code chết + shim, chia nhỏ
+    file sát 1000 dòng (`repl.rs`, `async_http.rs`, `bundle.rs`, `goi.rs`, `fast_ops.rs`,
+    `vm.rs`...), chỉnh luật R1/R8 theo kiến trúc module.
+  - **0.8-B Lõi runtime & giao thức**: HTTP/1.1 server đủ (ST-972), `proc.spawn` (ST-950b),
+    cache v3 + store lock, chốt plugin ABI/VISB, trần/cap tập trung, fuzz parser/protocol.
+  - **0.8-C Công thái học DX**: chuẩn hoá global flags/exit code/help + shell completion;
+    `vis check --json` schema v2; `vis explain` mọi mã; `vis fix`/migrate; REPL (multiline,
+    completion, history search, `:type`, `:doc`); LSP quickfix/rename/inlay parity; `vis test`
+    reporter/filter; `vis bench --compare`.
+  - **0.8-D Ngôn ngữ & stdlib**: đóng băng Module v2.1, chuẩn hoá tên/kênh lỗi stdlib, xoá API
+    trùng, bổ sung API ergonomic có chọn lọc; sinh docs/web/5 ngôn ngữ từ một nguồn.
+  - **0.8-E Phát hành**: hoàn thiện `vis add/remove/update --dry-run/verify`, lock/store atomic,
+    chữ ký bắt buộc, migration guide 0.7→0.8; 3-OS gate + soak/fuzz + `vis-diff 100k lech=0` +
+    WASI + VSIX/web rồi mới tag/Release `v0.8.0`; sau `0.8` đóng băng API/format/diagnostics
+    tiến tới `1.0`.

@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, R176, VD-896..901) · Pha 5 ST-878..882 DONE (VD-904..912, R177..R183) · ST-882 DONE → v0.7.0 ĐÃ PHÁT HÀNH LATEST · Sóng cứng hoá hậu v0.7.0 ST-883..984 DONE (R184/VD-913..925) · Tạm hoãn Hiệu năng`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, R176, VD-896..901) · Pha 5 ST-878..882 DONE (VD-904..912, R177..R183) · ST-882 DONE → v0.7.0 ĐÃ PHÁT HÀNH LATEST · Sóng cứng hoá hậu v0.7.0 ST-993..1166 DONE (R185/VD-926..927) · Kế hoạch v0.8.0 chốt (VD-927) · Tạm hoãn Hiệu năng`)
 
 > **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.7.0` Latest** (`VD-912`, 2026-12-15) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`).
-> **Ưu tiên hiện hành (`VD-892..925`, khung phê duyệt gốc 2026-12-15, mở rộng 2026-12-16)**:
+> **Ưu tiên hiện hành (`VD-892..927`, khung phê duyệt gốc 2026-12-15, mở rộng 2026-12-16)**:
 > 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**, **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**, **`ST-872b`** (`081f63bd`, Module v2.1 `/` + `pub use`/`pub from`), **toàn bộ Pha 4B (`ST-873..877`, `VD-897..901`/`ADR-027..031`, `API-STD 456/29`, đã đóng `R176`)**, **`ST-878`** (`85d8cf87`, `VD-904`/`ADR-032`, `API-STD 457/29`), **`ST-879`** (`810baa66`, `VD-905`, `R177`), **`ST-880`** (`fcf2a6ce`, `VD-906`, `R178`), **`ST-880b`** (`ebfa1175`, `VD-907`, `R179`), **`ST-880c`** (`c5f94b95`, `VD-908`, `R180`), **`ST-880d`** (`15f08a52`, `VD-909`/`VD-910`, `R181`), và **`ST-881`** (`311a18e9`, `VD-911`, `R182`: Pre-Freeze `v0.7.0`, 3-OS gates + soak/fuzz/WASI xanh), **`ST-882`** (`568efd4b`, `VD-912`, `R183`: build 4 host + VSIX, 13 asset `visup-channel2`, tag annotated + GitHub Release Latest, smoke 3 máy, web `build-20261215185757` 5 ngữ `v0.7.0` 457 hàm).
 > 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới trong đợt này (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
 > 3. **ĐÃ PHÁT HÀNH `v0.7.0` (`ST-881 DONE → ST-882 DONE`, `VD-909..912`)** — Agent 2 đã đóng **`ST-881`** (`311a18e9`, `R182`/`VD-911`: Pre-Freeze `v0.7.0`) và **`ST-882`** (`568efd4b`, `R183`/`VD-912`: build 3-OS + VSIX, 13 asset `visup-channel2`, tag annotated `v0.7.0` + GitHub Release Latest, smoke 3 máy Linux + macOS arm64/Rosetta + Windows PASS, web `build-20261215185757` 5 ngữ `v0.7.0` 457 hàm) — chưa nhảy `v1.0.0`; dừng chờ Agent 0/chủ dự án duyệt hậu phát hành.
@@ -95,6 +95,7 @@
 - **ST-881 (`DONE` `311a18e9`/`625b9918`/docs `e3a859fc`/`R182`/`VD-911` — Pre-Freeze `v0.7.0` theo `VD-909`/`VD-288`)**: bump đồng bộ `0.6.0 → 0.7.0` (`Cargo.toml` + `editors/vscode/package.json` + `vis-host-wasm` + `web/server/vis.toml`), cập nhật `PHIEN_BAN` cache key, viết lại `docs/COMPATIBILITY.md` + `CHANGELOG.md` `v0.7.0` (breaking 0-legacy), tài liệu/web 5 ngữ, rà soát Module v2.1 (23 tệp/42 dòng), vá cổng 3-OS/WASI + trap dọn TMPDIR read-only `bin/vis-soak` (`311a18e9`); `gate --fast`/clippy/`vis-diff 100k lech=0`/WASI 390+30+404×2, 3-OS `ps`/`mps`/`psvn` PASS tại `311a18e9`, soak 10/10 vòng PASS exit 0, fuzz parser 300s+60s 0 vi phạm (ghi trung thực thời lượng thực tế); đóng băng `H_code`.
 - **ST-882 (`DONE` `568efd4b`/`R183`/`VD-912` — Phát hành `v0.7.0` theo `VD-909`/`VD-288`)**: build/stage 4 host `vis-release --with-visup` + VSIX `0.7.0`, `vis-release-assets` 13 asset `visup-channel2` 4 target SHA256 12/12; Ed25519 `sig_it` 7/7 + `visup_it` 50/50 + self-test; tag annotated `v0.7.0` tại `568efd4b` + GitHub Release Latest 13 asset; smoke 3 máy Linux/macOS arm64+Rosetta/Windows PASS; `vis-web-build --apply` + deploy `build-20261215185757` 5 ngữ `v0.7.0` 457 hàm; báo cáo `R183`.
 - **ST-883..984 (DONE, R184/VD-913..925 — Sóng cứng hoá hậu v0.7.0)**: 70 commit vá đúng đắn/bảo mật, trần tài nguyên, cache lớp 1, memo DAG, siết ST-935/939 (VD-917), ghi nguyên tử gói ST-949 (VD-918), HTTP/chẩn đoán/proc.run/API gap/nội suy/GC/ST-984; hai hàng mở ST-950b/972 chờ duyệt khung và thi công.
+- **ST-993..1166 (DONE, R185/VD-926..927 — Sóng cứng hoá hậu v0.7.0 + kế hoạch v0.8.0)**: 172 ID, 185 commit vá đúng đắn/bảo mật/HTTP/TOML/LSP/fs/gói/chẩn đoán/history/archive/CTL, rà soát cặp Muse+Iceman PASS; `VD-927` chốt kế hoạch sạch nợ `v0.8.0` (5 sóng 0.8-A..E), mở khoá hai hàng ST-950b/972.
 
 ---
 
@@ -105,24 +106,29 @@
 
 ---
 
-## 4b. Hậu `v0.7.0` → khung `v0.8`/`v1.0` (`ST-885`, đề xuất chờ A0 duyệt)
+## 4b. Hậu `v0.7.0` → kế hoạch `v0.8.0` (ĐÃ CHỐT bởi `VD-927`, 2026-12-16)
 
-Các phase đề xuất (chưa mở task mới trong `QUEUE` khi chưa có VD duyệt):
+`VD-927` chốt `v0.8.0` là **bản sạch nợ và chín công thái học trước `1.0`**: ưu tiên nhất quán hơn số
+lượng tính năng, xoá legacy hơn giữ shim, một nguồn sự thật hơn nhiều parser trùng; phá vỡ tương
+thích `0.7` được phép (chỉ có thể có `vis migrate --from 0.7` tạm thời, xoá ở `0.9`).
 
-1. **Ổn định hoá gói v2 + an ninh chuỗi cung ứng**: workspace member/update/dry-run/TOML alias/
-   rollback (`ST-889`), stress/fuzz giải nén + lock, ký số release Phase B.
-2. **Chẩn đoán đa ngữ đầy đủ**: mở rộng `MsgId` phủ trap runtime `VS05xx` + emitter còn lại
-   theo lộ trình 5 ngữ; giữ fallback im lặng và byte-identical mặc định `vi`.
-3. **Chuẩn & nền tảng**: `std.*` member-as-value parity + trần dòng stream (ST-888), bytes/compress
-   nếu cần, HTTP server v2 (keep-alive/chunked), REPL/LSP hardening.
-4. **Hiệu năng tùy chọn**: chỉ mở lại sau khi chốt hợp đồng, giữ chuẩn không hồi quy >2%.
-5. **Chốt hợp đồng + Pre-Freeze `v0.8`/`v1.0`**: sau khi có quyết định A0 về non-goal §12, BLOCKED,
-   registry/ký số, mức soak/fuzz và ngưỡng R1/R8.
+- **Quyết định mở khoá**: `ST-950b` (`proc.spawn` timeout tổng/idle, `stderr` 3 chế độ, kill nhóm +
+  reap, mã lỗi ổn định); `ST-972` (HTTP/1.1 server chunked/keep-alive/pipelining có trần,
+  timeout/size cap, HEAD/204/304, TLS native non-goal); cache v3 bỏ nợ class-2 MAC + kiểm biên/hash
+  nguồn/phiên bản/tuỳ chọn; store lock bằng `std::fs::File::lock()` + thư mục gói bất biến atomic;
+  stdlib trả `Result`/`Option` cho lỗi dữ liệu/người dùng/giới hạn, trap chỉ cho bất biến ngôn ngữ,
+  bảng trần tập trung ở `vis-core`; `MsgId` phủ 100% VS01..VS08 + VS05xx ở 5 ngôn ngữ; chữ ký
+  Ed25519 bắt buộc cho release/sidecar/sparse metadata; non-goal TLS server native, registry tự
+  host, sandbox OS, FFI/`unsafe`, mô phỏng cú pháp Python/JS.
+- **Năm sóng**: **0.8-A** gom helper fs/parser, xoá code chết/shim, chia file sát R1, chỉnh luật
+  R1/R8 theo kiến trúc; **0.8-B** runtime/giao thức (HTTP/1.1, `proc.spawn`, cache v3 + lock,
+  plugin ABI/VISB, cap, fuzz); **0.8-C** DX (global flags/exit code/help/completion, `check --json`
+  v2, `explain` mọi mã, fix/migrate, REPL/LSP/test/bench); **0.8-D** ngôn ngữ/stdlib (Module v2.1,
+  tên/kênh lỗi, xoá API trùng, docs/web 5 ngữ một nguồn); **0.8-E** phát hành (pkg add/remove/update
+  dry-run/verify, lock/store atomic, chữ ký bắt buộc, migration guide, 3-OS/soak/fuzz/vis-diff 100k/
+  WASI/VSIX/web rồi mới tag `v0.8.0`; sau 0.8 đóng băng API/format/diagnostics tiến tới `1.0`).
 
-Câu hỏi A0 cần chốt: (a) hợp đồng `v1.0` và danh sách non-goal §12; (b) mục nào mở lại từ
-`BLOCKED`; (c) registry/ký số release Phase B (có cần Ed25519 cho asset release không);
-(d) ngưỡng soak/fuzz đủ-thiếu cho từng mốc; (e) mức phủ `MsgId` mục tiêu (chỉ trap hay toàn bộ
-emitter); (f) ngưỡng R1-mềm/R8 giữ nguyên hay nới.
+---
 
 ---
 
@@ -131,4 +137,4 @@ emitter); (f) ngưỡng R1-mềm/R8 giữ nguyên hay nới.
 - **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/examples-smoke.sh`.
 - **Kiểm đồng bộ sổ bằng máy trước khi push `[ST-00]`**: `./bin/vis-state-check`, `./bin/vis-docs-check`, `python3 test/report/check_report.py --all` (hoặc `--file agent/reports/R<n>-viscript.md` trên shallow clone).
 - **Tách bạch `[ST-00]` & `[ST-###]` (`VD-279`)**: commit `[ST-00]` chỉ chứa sổ/ADR/`API-STD`/`API-CODES`/`R<n>`; commit `[ST-###]` chỉ chứa mã nguồn & test. Mọi commit viết **tiếng Việt có dấu đầy đủ** (`VD-453`).
-- **Tự chủ đến phát hành `v0.7.0` (`VD-909`/`VD-912`)**: Agent 2 đã đóng **`ST-878..882` (`R176..R183`)** và phát hành **`v0.7.0` Latest** (2026-12-15); sóng cứng hoá hậu phát hành ST-883..984 đã đóng (R184); chờ duyệt khung v0.8/v1.0 cho ST-950b/972, không nhảy `v1.0.0`.
+- **Tự chủ đến phát hành `v0.7.0` (`VD-909`/`VD-912`)**: Agent 2 đã đóng **`ST-878..882` (`R176..R183`)** và phát hành **`v0.7.0` Latest** (2026-12-15); sóng cứng hoá hậu phát hành ST-993..1166 đã đóng (R185/VD-926..927); `VD-927` chốt kế hoạch `v0.8.0` (mở khoá ST-950b/972), không nhảy `v1.0.0`.

@@ -3,6 +3,31 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Hậu `v0.7.0` — trên `main` (chưa phát hành, 2026-12-16, `R185`/`VD-926..927`)
+
+> `API-STD = 461/29`, `API-CODES = 59` (không đổi), `MsgId` 26 mẫu.
+> Sóng cứng hoá hậu phát hành ST-993..1166 (172 ID / 185 commit ST), `VD-926`; `VD-927` chốt kế hoạch `v0.8.0`.
+
+- **HTTP/URL/header/cookie** (`VD-926`, ST-993..1166): client sync/async không chờ thân HEAD,
+  framing/redirect/1xx/Transfer-Encoding chặt hơn; header trùng `Authorization`/`Cookie` bị lọc
+  ở cả H1/H2; helper `co_ctl_header` từ chối CTL trong giá trị header client/server/visup (giữ
+  HTAB); `parse_url` bỏ fragment/CTL và chỉ nhận hex trong JSON `\u`; cookie `Max-Age`/`Expires`
+  kiểm chữ số và ngày hợp lệ.
+- **TOML/parser/số** (`VD-926`): từ chối `+` trong `0x/0o/0b` và `\u/\U`, từ chối control thô/CR
+  đơn trong chuỗi core+loader, settings tách `=` ngoài chuỗi cho khoá `[overrides]`, PAX/semver/
+  lock chỉ chữ số, `parse_url` chặt authority/query; escape/số lỗi rõ dòng.
+- **Đọc/ghi an toàn** (`VD-926`): `O_NONBLOCK` + kiểm tệp thường cho watch/bench/LSP/vis-up/
+  bundle/repl/init/lock/history; `History::add` chặn FIFO và trần 16 MiB trước khi append; tar.gz
+  từ chối FIFO, PAX chỉ chữ số; fail-closed khi `vis.lock` không phải tệp thường; ghi atomic
+  `create_new`.
+- **LSP/CLI/công cụ** (`VD-926`): URI `file:` không phân biệt hoa/thường, dạng một slash,
+  percent-decode chỉ 2 chữ số hex, `byte_tu_vi_tri` kẹp giữa cặp surrogate; completion có ngân
+  sách quét thư mục; render thay C0/C1/ESC/bidi; help/usage và kiểm đối số `vis cache`/`explain`.
+- **Kế hoạch `v0.8.0`** (`VD-927`): bản sạch nợ và chín công thái học trước `1.0` — 5 sóng
+  0.8-A sạch nợ nền tảng, 0.8-B runtime/giao thức (HTTP/1.1 server, `proc.spawn`, cache v3 +
+  store lock), 0.8-C DX, 0.8-D ngôn ngữ/stdlib, 0.8-E phát hành; phá vỡ tương thích `0.7` được
+  phép, không giữ shim legacy.
+
 ## Hậu `v0.7.0` — trên `main` (chưa phát hành, 2026-12-16, `R184`/`VD-913..925`)
 
 > `API-STD = 461/29` (+4 hàm ST-975), `API-CODES = 59` (không đổi), `MsgId` 26 mẫu.
