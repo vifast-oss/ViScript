@@ -14,6 +14,7 @@ mod nguon;
 pub mod resolver;
 mod sparse;
 mod store;
+mod store_lock;
 mod sua_toml;
 mod url_pkg;
 pub use vis_loader::semver;

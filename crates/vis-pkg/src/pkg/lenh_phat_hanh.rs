@@ -356,6 +356,8 @@ pub(super) fn lenh_publish(args: &[String]) -> Result<(), String> {
     let Some(reg_raw) = &tc.registry else {
         return Err("`publish` cần `--registry <dir|https://...>`".to_string());
     };
+    // **ST-1178** — khoá store toàn cục bao publish (VD-927 #4); không lồng với lock khác.
+    let _khoa_store = super::store_lock::khoa_kho()?;
     let cwd = cwd()?;
     let dg = dong_goi(&cwd, &tc)?;
     if reg_raw.starts_with("https://") || reg_raw.starts_with("http://") {

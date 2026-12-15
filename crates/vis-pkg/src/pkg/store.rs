@@ -411,6 +411,12 @@ pub(super) fn ghi_file_sync(p: &Path, bytes: &[u8]) -> Result<(), String> {
 /// **ST-896** — như [`ghi_kho_atomic`] nhưng trả thêm cờ `true` chỉ khi chính lời gọi này
 /// thắng `rename` tạo thư mục đích (dùng cho rollback chính xác, không TOCTOU).
 pub fn ghi_kho_atomic2(g: &GoiNoiDung) -> Result<(PathBuf, bool), String> {
+    let _khoa = super::store_lock::khoa_kho()?;
+    ghi_kho_atomic2_duoi_khoa(g)
+}
+
+/// **ST-1178** — thân `ghi_kho_atomic2` khi caller đã giữ khoá store (tránh tự deadlock).
+fn ghi_kho_atomic2_duoi_khoa(g: &GoiNoiDung) -> Result<(PathBuf, bool), String> {
     let dest = home::duong_kho(&g.name, &g.version, &g.tree_sha256);
     if let Ok(md) = std::fs::symlink_metadata(&dest) {
         let ft = md.file_type();
@@ -500,6 +506,17 @@ pub fn ghi_kho_atomic2(g: &GoiNoiDung) -> Result<(PathBuf, bool), String> {
             std::fs::create_dir_all(p)
                 .map_err(|e| format!("không tạo được `{}`: {e}", p.display()))?;
         }
+        // **ST-1178**: kiểm lại đích ngay trước rename dưới khoá (chống trồng symlink/file).
+        if let Ok(md) = std::fs::symlink_metadata(&dest) {
+            if md.file_type().is_symlink() || !md.file_type().is_dir() {
+                return Err(format!(
+                    "`{}` xuất hiện không phải thư mục gói ngay trước rename — từ chối ghi",
+                    dest.display()
+                ));
+            }
+        }
+        // **ST-1178**: sync thư mục tmp (bền entry con) trước khi đổi tên.
+        super::dong_bo_cha(&tmp);
         match std::fs::rename(&tmp, &dest) {
             Ok(()) => {
                 da_tao = true;
@@ -536,10 +553,11 @@ pub fn ghi_kho_atomic2(g: &GoiNoiDung) -> Result<(PathBuf, bool), String> {
     Ok((dest, da_tao))
 }
 
-/// **ST-889** — lắp toàn bộ nội dung đã tải vào Global Store; nếu một gói lỗi giữa chừng thì
-/// hoàn tác (best-effort) các thư mục **mới tạo trong giao dịch này** (chỉ cây hợp lệ đúng tree,
-/// không đụng gói đã tồn tại trước đó).
-pub(super) fn cai_noi_dung(kq: &super::nguon::KetQuaGiai) -> Result<(), String> {
+/// **ST-889/ST-1178** — lắp toàn bộ nội dung đã tải vào Global Store; nếu một gói lỗi giữa
+/// chừng thì hoàn tác (best-effort) các thư mục **mới tạo trong giao dịch này** (chỉ cây hợp
+/// lệ đúng tree, không đụng gói đã tồn tại trước đó). Chỉ gọi khi caller đã giữ khoá store
+/// (`cai_va_ghi_lock`).
+pub(super) fn cai_noi_dung_duoi_khoa(kq: &super::nguon::KetQuaGiai) -> Result<(), String> {
     let mut da_tao: Vec<(PathBuf, String, String, String)> = Vec::new();
     let mut ket: Result<(), String> = Ok(());
     for g in &kq.khoa.goi {
@@ -570,7 +588,7 @@ pub(super) fn cai_noi_dung(kq: &super::nguon::KetQuaGiai) -> Result<(), String> 
                 break;
             }
         }
-        match ghi_kho_atomic2(nd) {
+        match ghi_kho_atomic2_duoi_khoa(nd) {
             Ok((dest, moi_tao)) => {
                 if moi_tao {
                     da_tao.push((
@@ -795,6 +813,18 @@ pub fn doc_goc_du_an() -> Vec<PathBuf> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// **ST-1178** — lắp store + ghi `vis.lock` trong cùng khoá store để GC không thể xoá gói
+/// mới lắp trước khi lock dự án trỏ tới.
+pub(super) fn cai_va_ghi_lock(
+    cwd: &Path,
+    kq: &super::nguon::KetQuaGiai,
+    ghi_lock: impl FnOnce(&Path) -> Result<(), String>,
+) -> Result<(), String> {
+    let _khoa = super::store_lock::khoa_kho()?;
+    cai_noi_dung_duoi_khoa(kq)?;
+    ghi_lock(cwd)
 }
 
 #[cfg(test)]

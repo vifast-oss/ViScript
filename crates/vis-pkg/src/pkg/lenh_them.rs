@@ -251,7 +251,7 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
             return Err(e);
         }
     };
-    if let Err(e) = store::cai_noi_dung(&kq).and_then(|_| ghi_lock_cua(&cwd, &kq.khoa)) {
+    if let Err(e) = store::cai_va_ghi_lock(&cwd, &kq, |c| ghi_lock_cua(c, &kq.khoa)) {
         let _ = sua_toml::ghi_atomic(&toml_path, src_goc.as_bytes());
         match &lock_cu {
             Some(b) => {
@@ -315,8 +315,7 @@ pub(super) fn lenh_remove(args: &[String], net: &mut dyn NetHost) -> Result<(), 
     };
     let kq_res: Result<(), String> = (|| {
         let (_da, kq) = nguon::giai_moi(&cwd, &tc2, net)?;
-        store::cai_noi_dung(&kq)?;
-        ghi_lock_cua(&cwd, &kq.khoa)
+        store::cai_va_ghi_lock(&cwd, &kq, |c| ghi_lock_cua(c, &kq.khoa))
     })();
     if let Err(e) = kq_res {
         let _ = sua_toml::ghi_atomic(&toml_path, src.as_bytes());
@@ -430,8 +429,7 @@ pub(super) fn lenh_update(args: &[String], net: &mut dyn NetHost) -> Result<(), 
         })
         .unwrap_or_default();
     if !tc.dry_run {
-        store::cai_noi_dung(&kq)?;
-        ghi_lock_cua(&cwd, &kq.khoa)?;
+        store::cai_va_ghi_lock(&cwd, &kq, |c| ghi_lock_cua(c, &kq.khoa))?;
     }
     let tien = if tc.dry_run { "(dry-run) " } else { "" };
     for g in &kq.khoa.goi {

@@ -30,6 +30,8 @@ pub fn lenh(args: &[String]) -> Result<(), String> {
     if roots.is_empty() {
         roots.push(std::env::current_dir().map_err(|e| format!("cwd: {e}"))?);
     }
+    // **ST-1178**: một khoá store bao toàn bộ đọc lock/known-roots + quét/xoá pkg/tmp.
+    let _khoa_store = super::store_lock::khoa_kho()?;
     // **ST-883**: quét thêm mọi dự án đã từng dùng Global Store để không xoá gói còn được
     // `vis.lock` của dự án khác tham chiếu khi người dùng chỉ định `--root` một dự án.
     let mut tat_ca: Vec<PathBuf> = Vec::new();

@@ -2,7 +2,7 @@
 # Hướng dẫn: API JSON + SQLite (CRUD đầu-cuối)
 
 Bài này dựng một API ghi chú nhỏ nhưng đủ thật: `GET/POST /notes`, `GET/PATCH/DELETE /notes/<id>`,
-dữ liệu lưu trong SQLite, đáp JSON bằng `http.json`. Chạy được trên một tiến trình, một kết nối
+dữ liệu lưu trong SQLite, đáp JSON bằng `http.json`. Chạy được trên một tiến trình, xử lý tuần tự
 một yêu cầu (PA-A, `VD-766`).
 
 Liên quan: [`xu-ly-http.md`](xu-ly-http.md) §8 (server + trần), [`xu-ly-sqlite.md`](xu-ly-sqlite.md)
@@ -210,7 +210,7 @@ dữ liệu), sao lưu `notes.db` + `-wal`/`-shm` khi có, và không mở cổn
 - **`sqlite.changes` sau `query`**: chỉ đọc ngay sau `execute` của lệnh ghi.
 - **Quên `ORDER BY`**: SQLite không hứa thứ tự hàng; API ổn định phải sắp.
 - **Body quá lớn**: runtime chặn 8 MiB ⇒ 413; header 64 KiB ⇒ 431.
-- **Server tuần tự, một kết nối một yêu cầu**: client/proxy phải mở lại; đừng giữ keep-alive.
+- **Server tuần tự**: handler chạy lần lượt; giữ keep-alive được (tối đa 1000 yêu cầu/kết nối, idle 20 s).
 - **Handler trap** (assert, chia 0): runtime trả 500 cho request đó rồi tiếp tục.
 - **DB bị giữ bởi tiến trình khác**: dùng `sqlite.open_with(path, false, 5000)` để chờ khóa.
 

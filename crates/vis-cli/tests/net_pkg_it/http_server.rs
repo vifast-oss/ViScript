@@ -215,7 +215,10 @@ impl BoDoc {
 
     fn ket_thuc(&mut self) {
         let mut tmp = [0u8; 64];
-        let n = self.s.read(&mut tmp).unwrap_or(0);
+        let n = self
+            .s
+            .read(&mut tmp)
+            .expect("đọc EOF sau Connection: close");
         assert_eq!(n, 0, "phải EOF sau Connection: close");
     }
 }

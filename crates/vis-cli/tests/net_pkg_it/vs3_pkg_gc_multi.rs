@@ -364,3 +364,79 @@ fn store_dich_hong_tu_lanh_khi_sync() {
     assert!(o.contains("OK"), "{o}");
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// **ST-1178** (VD-927 #4) — khoá store `$VIS_HOME/store/.lock` của tiến trình khác chặn
+/// `vis pkg gc` có trần (không xoá gói khi chưa có lock); nhả lock ⇒ gc chạy tiếp; file lock
+/// cố định không bị dọn. Đồng thời `vis sync` hai tiến trình song song vẫn lành mạnh.
+#[test]
+fn st1178_khoa_store_chan_gc_va_sync_hai_tien_trinh() {
+    let root = tmp_dir("store-lock");
+    let a = root.join("a");
+    them_util(&a);
+    let home = vis_home(&root);
+    let lock_p = home.join("store/.lock");
+    assert!(
+        lock_p.is_file(),
+        "store lock phải tồn tại sau add: {lock_p:?}"
+    );
+
+    // Giữ lock store bằng tiến trình con `flock` (cùng cơ chế File::lock trên Linux; fallback skip
+    // nếu thiếu `flock`).
+    let co_flock = Command::new("/bin/sh")
+        .args(["-c", "command -v flock >/dev/null 2>&1"])
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+    if co_flock {
+        let mut giu = Command::new("flock")
+            .arg(lock_p.to_str().unwrap())
+            .args(["-c", "sleep 1.2"])
+            .spawn()
+            .expect("spawn flock");
+        std::thread::sleep(std::time::Duration::from_millis(120));
+        // gc chạy trong lúc lock bị giữ: phải chờ có trần rồi thành công sau khi nhả (1.2s < 30s).
+        let (c, _o, e) = vis(&root, &["pkg", "gc", "--root", "a", "--dry-run"]);
+        assert_eq!(c, 0, "gc phải chờ lock rồi chạy tiếp: {e}");
+        let _ = giu.wait();
+        assert!(
+            lock_p.is_file(),
+            "tệp lock không được xoá khi gc/publish xong"
+        );
+    }
+
+    // Hai sync song song cùng dự án: tuần tự hoá bằng store lock, cả hai exit 0, lock hợp lệ.
+    let b = root.join("b");
+    du_an(&b);
+    ghi(
+        &b.join("vis.toml"),
+        "[package]\nname = \"b\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n[dependencies]\nutil = \"=0.1.0\"\n",
+    );
+    let children: Vec<std::process::Child> = (0..2)
+        .map(|_| {
+            Command::new(env!("CARGO_BIN_EXE_vis"))
+                .current_dir(&b)
+                .env("VIS_HOME", &home)
+                .args(["sync", "--registry", fixture().to_str().unwrap()])
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::piped())
+                .spawn()
+                .expect("spawn sync")
+        })
+        .collect();
+    let mut out_ok = true;
+    for ch in children {
+        let o = ch.wait_with_output().expect("wait sync");
+        if !o.status.success() {
+            out_ok = false;
+            eprintln!(
+                "sync lỗi: {}{}",
+                String::from_utf8_lossy(&o.stdout),
+                String::from_utf8_lossy(&o.stderr)
+            );
+        }
+    }
+    assert!(out_ok, "hai sync song song phải cùng thành công");
+    let (c, o, e) = vis(&b, &["pkg", "verify"]);
+    assert_eq!(c, 0, "verify sau sync: {o}{e}");
+    assert!(lock_p.is_file(), "store/.lock vẫn còn sau sync");
+}

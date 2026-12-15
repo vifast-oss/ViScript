@@ -257,8 +257,7 @@ fn lenh_lock(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
         );
         return Ok(());
     }
-    store::cai_noi_dung(&kq)?;
-    ghi_lock_cua(&cwd, &kq.khoa)?;
+    store::cai_va_ghi_lock(&cwd, &kq, |c| ghi_lock_cua(c, &kq.khoa))?;
     println!(
         "đã ghi vis.lock (định dạng {LOCK_PHIEN_BAN}, {} gói)",
         kq.khoa.goi.len()
@@ -399,7 +398,8 @@ fn cai_tu_khoa(
                         return Err(e);
                     }
                     Err(_) => {
-                        // **ST-883**: đích dựng dở/thiếu marker ⇒ dọn để cài lại (tự lành).
+                        // **ST-883/ST-1178**: tự lành dưới khoá store để khỏi đua install khác.
+                        let _khoa = super::store_lock::khoa_kho()?;
                         store::xoa_cay(&dest).map_err(|e| {
                             format!(
                                 "không dọn được đích hỏng `{}` để tự lành: {e}",
@@ -629,8 +629,7 @@ fn lenh_sync(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
         );
         return Ok(());
     }
-    store::cai_noi_dung(&kq)?;
-    ghi_lock_cua(&cwd, &kq.khoa)?;
+    store::cai_va_ghi_lock(&cwd, &kq, |c| ghi_lock_cua(c, &kq.khoa))?;
     println!("đã đồng bộ {} gói", kq.khoa.goi.len());
     Ok(())
 }
@@ -724,8 +723,7 @@ pub fn dong_bo_tu_dong(
         ));
     }
     let (_da, kq) = nguon::giai_moi(&goc, &tc, net)?;
-    store::cai_noi_dung(&kq)?;
-    ghi_lock_cua(&goc, &kq.khoa)?;
+    store::cai_va_ghi_lock(&goc, &kq, |c| ghi_lock_cua(c, &kq.khoa))?;
     eprintln!("vis: đã tự đồng bộ {} gói", kq.khoa.goi.len());
     Ok(())
 }
