@@ -141,15 +141,13 @@ fn main():
         "stdout: {oi:?}"
     );
 
-    let strict = format!(
-        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+    let strict = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 use std/proc
 fn main():
     match proc.spawn("/bin/echo", [], ""):
         Ok(_): print("bad")
         Err(e): print("err=" + e.message)
-"#
-    );
+"#;
     let p = d.0.join("strict.vis");
     std::fs::write(&p, strict).expect("ghi strict");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
