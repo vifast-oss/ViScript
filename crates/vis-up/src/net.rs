@@ -75,7 +75,9 @@ pub fn get_gioi_han(url: &str, limit: usize) -> Result<HttpResp, String> {
             let loc = resp
                 .header("location")
                 .ok_or_else(|| format!("visup: redirect thiếu Location: {cur}"))?;
-            let next = giai_url(&cur, loc)?;
+            let Some(next) = giai_url(&cur, loc)? else {
+                return Ok(resp);
+            };
             kiem_redirect_khong_ha_cap(&cur, &next)?;
             kiem_url_an_toan(&next)?;
             cur = next;
@@ -191,18 +193,32 @@ fn parse_url(url: &str) -> Result<Url, String> {
     })
 }
 
-fn giai_url(base: &str, loc: &str) -> Result<String, String> {
+fn giai_url(base: &str, loc: &str) -> Result<Option<String>, String> {
+    // **ST-1094**: bỏ fragment khỏi Location; rỗng/fragment-only ⇒ không theo redirect
+    // (soi gương vis-http::noi_location).
+    let loc = loc.split('#').next().unwrap_or("");
+    if loc.is_empty() {
+        return Ok(None);
+    }
     // **ST-1040**: scheme hoa/thường và protocol-relative `//host/...`.
     let lower = loc.to_ascii_lowercase();
     if lower.starts_with("https://") || lower.starts_with("http://") {
-        return Ok(loc.to_string());
+        return Ok(Some(loc.to_string()));
     }
     let b = parse_url(base)?;
     if loc.starts_with("//") {
-        return Ok(format!("{}:{}", b.scheme, loc));
+        return Ok(Some(format!("{}:{}", b.scheme, loc)));
     }
     if loc.starts_with('/') {
-        return Ok(format!("{}://{}{}", b.scheme, b.host_header, loc));
+        return Ok(Some(format!("{}://{}{}", b.scheme, b.host_header, loc)));
+    }
+    if loc.starts_with('?') {
+        // Query-only: giữ path cũ, thay query.
+        let path = b.path_q.split('?').next().unwrap_or("/");
+        return Ok(Some(format!(
+            "{}://{}{}{}",
+            b.scheme, b.host_header, path, loc
+        )));
     }
     // relative
     let base_path = &b.path_q;
@@ -210,7 +226,10 @@ fn giai_url(base: &str, loc: &str) -> Result<String, String> {
         Some(i) => &base_path[..=i],
         None => "/",
     };
-    Ok(format!("{}://{}{}{}", b.scheme, b.host_header, dir, loc))
+    Ok(Some(format!(
+        "{}://{}{}{}",
+        b.scheme, b.host_header, dir, loc
+    )))
 }
 
 /// **ST-1028** — connect có hạn tổng (mọi SocketAddr dùng chung deadline 10 s).

@@ -131,14 +131,37 @@ fn st1040_url_scheme_hoa_thuong_va_protocol_relative() {
     assert_eq!(u.host, "Example.COM");
     assert_eq!(u.port, 8443);
     assert_eq!(
-        super::giai_url("https://a.example/x/y", "//b.example/z").unwrap(),
+        super::giai_url("https://a.example/x/y", "//b.example/z")
+            .unwrap()
+            .unwrap(),
         "https://b.example/z"
     );
     assert_eq!(
-        super::giai_url("https://a.example/x/y", "HTTPS://C.example/q").unwrap(),
+        super::giai_url("https://a.example/x/y", "HTTPS://C.example/q")
+            .unwrap()
+            .unwrap(),
         "HTTPS://C.example/q"
     );
     assert!(
         super::kiem_redirect_khong_ha_cap("HTTPS://a.example/x", "http://a.example/y").is_err()
+    );
+}
+
+#[test]
+fn st1094_giai_url_query_fragment_rong() {
+    let base = "https://a.example/x/y?old=1";
+    assert_eq!(
+        super::giai_url(base, "?new=2").unwrap().as_deref(),
+        Some("https://a.example/x/y?new=2")
+    );
+    assert_eq!(super::giai_url(base, "#frag").unwrap(), None);
+    assert_eq!(super::giai_url(base, "").unwrap(), None);
+    assert_eq!(
+        super::giai_url(base, "z").unwrap().as_deref(),
+        Some("https://a.example/x/z")
+    );
+    assert_eq!(
+        super::giai_url(base, "z#frag").unwrap().as_deref(),
+        Some("https://a.example/x/z")
     );
 }
