@@ -129,7 +129,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // ST-18: `.vish` chạy được (parse → `cmd_lower` → tyck → interp), không còn `Bail out!`.
     let fs_mock: Option<fsmock::FsMock> = match &mock_tep {
         None => None,
-        Some(p) => match std::fs::read_to_string(p) {
+        Some(p) => match crate::cli::fmt::doc_tep_chuoi(
+            std::path::Path::new(p),
+            crate::cli::fmt::TRAN_STDIN_BYTES,
+        ) {
             Ok(s) => match fsmock::FsMock::tu_json(&s) {
                 Ok(m) => Some(m),
                 Err(e) => {

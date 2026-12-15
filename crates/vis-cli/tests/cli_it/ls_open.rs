@@ -297,3 +297,30 @@ fn fixture_cmd_fs() {
     }
     assert_eq!(ca, 4);
 }
+
+#[cfg(unix)]
+#[test]
+fn st1077_fs_mock_fifo_bi_tu_choi_khong_treo() {
+    let d = tam("fsmock-fifo");
+    let fifo = d.join("mock.fifo");
+    assert!(Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .unwrap()
+        .success());
+    let prog = d.join("m.vis");
+    std::fs::write(&prog, "fn main():\n    print(1)\n").unwrap();
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .arg("run")
+        .arg("--no-strict-caps")
+        .arg("--fs-mock")
+        .arg(&fifo)
+        .arg(&prog)
+        .output()
+        .expect("chạy");
+    assert_eq!(o.status.code().unwrap_or(-1), 2);
+    let e = String::from_utf8_lossy(&o.stderr);
+    assert!(e.contains("--fs-mock"), "{e}");
+    assert!(e.contains("tệp thường"), "{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
