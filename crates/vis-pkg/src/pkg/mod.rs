@@ -62,6 +62,25 @@ pub(crate) fn kiem_chu_ky_goi(
         .map_err(|e| format!("{}: {e}", vis_diag::code(708)))
 }
 
+/// **ST-922 (A2/U1′ của ST-914)** — chính sách chữ ký cho nguồn `url+`/`github:`: chỉ
+/// `--require-sig` tường minh mới ép buộc; có khoá tin cậy một mình không ép (khoá `[trust]`
+/// là khoá của registry — ADR-026 §2.2; URL tin bằng hash ghim trong lock — ADR-026 §2.4).
+/// Loopback + `--allow-unsigned-local` ⇒ được miễn. Có `sig` + có khoá ⇒ vẫn xác minh thật.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn kiem_chu_ky_url(
+    name: &str,
+    version: &str,
+    hashes: (Option<&str>, Option<&str>),
+    sig: Option<&str>,
+    keys: &[[u8; 32]],
+    require_sig: bool,
+    allow_unsigned: bool,
+    url: &str,
+) -> Result<(), String> {
+    let duoc_mien = !require_sig || (allow_unsigned && sparse::la_loopback(url));
+    kiem_chu_ky_goi(name, version, hashes, sig, keys, require_sig, duoc_mien)
+}
+
 /// Gộp khoá công khai Ed25519 từ `[trust].keys` + CLI + ENV; lỗi mã `VS0708`.
 pub(crate) fn gop_trust_keys(
     tom: &vis_toml::VisToml,
@@ -98,3 +117,7 @@ pub(crate) fn gop_trust_keys(
 pub use lenh::run;
 /// Chuyển tiếp lệnh cấp 1 `vis add/remove/sync/update`.
 pub use lenh::{chay_cap1, dong_bo_tu_dong, run_cap1};
+/// **ST-922** — text trợ giúp pkg/cap1 cho `vis --help` ở CLI.
+pub fn dung_text() -> &'static str {
+    lenh::dung()
+}

@@ -225,15 +225,16 @@ fn lenh_verify(args: &[String]) -> Result<(), String> {
                 https || tc.require_sig,
                 duoc_mien,
             )?;
-        } else if g.sig.is_some() {
-            super::kiem_chu_ky_goi(
+        } else if let Some(url) = g.source.strip_prefix("url+") {
+            super::kiem_chu_ky_url(
                 &g.name,
                 &g.version,
                 (g.archive_sha256.as_deref(), g.tree_sha256.as_deref()),
                 g.sig.as_deref(),
                 &keys,
                 tc.require_sig,
-                true,
+                tc.allow_unsigned,
+                url,
             )?;
         }
     }
@@ -956,7 +957,6 @@ fn lenh_keygen(args: &[String]) -> Result<(), String> {
     println!("secret: {}", sec_p.display());
     Ok(())
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;

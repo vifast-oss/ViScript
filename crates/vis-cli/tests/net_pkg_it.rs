@@ -50,3 +50,5 @@ mod pkg_v20_migrate;
 mod st880_pkg_v2;
 #[path = "net_pkg_it/st880b_pkg_v2.rs"]
 mod st880b_pkg_v2;
+#[path = "net_pkg_it/st922_url_sig.rs"]
+mod st922_url_sig;

@@ -346,6 +346,20 @@ fn cai_tu_khoa(
                 g.version
             )
         })?;
+        // **ST-922 (A2)** — nguồn url+: kiểm chữ ký theo U1′ trước mọi đường đi (kho có sẵn /
+        // vendor / tải mới), kể cả khi `sig` vắng. Tải mới kiểm lại ở `tai_noi_dung_url`.
+        if let Some(url) = g.source.strip_prefix("url+") {
+            super::kiem_chu_ky_url(
+                &g.name,
+                &g.version,
+                (g.archive_sha256.as_deref(), Some(tree)),
+                g.sig.as_deref(),
+                &keys,
+                tc.require_sig,
+                tc.allow_unsigned,
+                url,
+            )?;
+        }
         let dest = home::duong_kho(&g.name, &g.version, tree);
         match std::fs::symlink_metadata(&dest) {
             Ok(md) if md.file_type().is_symlink() => {
@@ -452,6 +466,8 @@ fn cai_tu_khoa(
         } else if let Some(url) = g.source.strip_prefix("url+") {
             let mut cat = nguon::Catalog::moi(cwd.to_path_buf(), default_registry(cwd, tc)?, net);
             cat.trust_keys = keys.clone();
+            cat.require_sig = tc.require_sig;
+            cat.allow_unsigned_local = tc.allow_unsigned;
             let m = super::resolver::BanMeta {
                 name: g.name.clone(),
                 version: Version::parse(&g.version)

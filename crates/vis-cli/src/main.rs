@@ -25,7 +25,7 @@ use vis_diag::{
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--long] [--lang vi|en|ja|zh|ko] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja|zh|ko] | vis explain --search <từ khoá> | vis run [--tap] [--stdin|-e <mã>] [--lang vi|en|ja|zh|ko] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] [--lang vi|en|ja|zh|ko] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis bench [--interp] [--filter <substr>] [--list] [--json] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
+    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--long] [--lang vi|en|ja|zh|ko] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja|zh|ko] | vis explain --search <từ khoá> | vis run [--tap] [--stdin|-e <mã>] [--lang vi|en|ja|zh|ko] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] [--lang vi|en|ja|zh|ko] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis bench [--interp] [--filter <substr>] [--list] [--json] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp] | vis lsp --stdio | vis pkg add|install|lock|sync|list|tree|verify|outdated|gc|pack|publish|vendor|keygen | vis cache [--path|--clear] | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
     s.push('\n');
     s.push_str("  vis test --timeout <ms>: áp mọi ca — `test fn` và fixture `.out/.err`; quá hạn ⇒ kill + `not ok` (`quá hạn <ms> ms`), mặc định không giới hạn");
     s.push('\n');
@@ -39,6 +39,12 @@ fn usage() -> ExitCode {
 
 fn usage_ok() -> ExitCode {
     print!("{}", usage_text());
+    ExitCode::SUCCESS
+}
+
+/// **ST-922** — trợ giúp nhóm pkg/cap1 từ text duy nhất của vis-pkg.
+fn usage_pkg_ok() -> ExitCode {
+    print!("{}", pkg::dung_text());
     ExitCode::SUCCESS
 }
 
@@ -62,8 +68,8 @@ fn usage_explain_ok(lang: Lang) -> ExitCode {
 }
 
 /// **Sóng 179 (VD-576)** — `--help`/`-h`/`help` là yêu cầu trợ giúp, không phải lỗi dùng:
-/// in ra **stdout**, exit **0** (trước đây mọi nhánh đều stderr+2). Chỉ quét tới tham số
-/// vị trí đầu tiên — đối số chương trình sau `--` (vd `vis run f.vis -- --help`) không chạm.
+/// in ra **stdout**, exit **0** (trước đây mọi nhánh đều stderr+2). Quét tới `--` đầu tiên;
+/// với nhóm pkg/cap1 quét qua cả token vị trí (vd `vis pkg list --help`).
 fn tro_giup(args: &[String]) -> Option<ExitCode> {
     let a1 = args.first()?.as_str();
     let co = |a: &str| a == "--help" || a == "-h";
@@ -71,12 +77,23 @@ fn tro_giup(args: &[String]) -> Option<ExitCode> {
         let cmd = args.get(1).map(String::as_str).unwrap_or("");
         return Some(if cmd == "explain" {
             usage_explain_ok(Lang::Vi)
+        } else if matches!(
+            cmd,
+            "pkg" | "add" | "remove" | "sync" | "install" | "update"
+        ) {
+            usage_pkg_ok()
         } else {
             usage_ok()
         });
     }
     for a in &args[1..] {
-        if a == "--" || !a.starts_with('-') {
+        if a == "--" {
+            break;
+        }
+        if !a.starts_with('-') {
+            if matches!(a1, "pkg" | "add" | "remove" | "sync" | "install" | "update") {
+                continue;
+            }
             break;
         }
         if co(a) {
@@ -88,6 +105,7 @@ fn tro_giup(args: &[String]) -> Option<ExitCode> {
                 "fmt" => cli::fmt::usage_fmt_ok(),
                 "check" => cli::check::usage_check_ok(),
                 "bundle" => cli::bundle::usage_bundle_ok(),
+                "pkg" | "add" | "remove" | "sync" | "install" | "update" => usage_pkg_ok(),
                 _ => usage_ok(),
             });
         }

@@ -187,5 +187,15 @@ pub(super) fn tai_noi_dung_url(
             g.entry
         ));
     }
+    super::kiem_chu_ky_url(
+        &m.name,
+        &m.version.to_string(),
+        (Some(&archive_sha), Some(&tree)),
+        m.sig.as_deref(),
+        &cat.trust_keys,
+        cat.require_sig,
+        cat.allow_unsigned_local,
+        url,
+    )?;
     Ok(g)
 }

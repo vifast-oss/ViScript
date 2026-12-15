@@ -62,3 +62,31 @@ fn doi_so_chuong_trinh_sau_gach_gach_khong_bi_nuot() {
         "không được nuốt thành trợ giúp tổng: {o}"
     );
 }
+
+#[test]
+fn help_pkg_subcmd_ra_stdout_rc0() {
+    for args in [
+        &["pkg", "--help"][..],
+        &["pkg", "list", "--help"][..],
+        &["pkg", "lock", "--help"][..],
+        &["pkg", "pack", "-h"][..],
+        &["add", "x", "--help"][..],
+        &["sync", "--help"][..],
+        &["--help", "pkg"][..],
+        &["help", "sync"][..],
+    ] {
+        let (c, o, _e) = chay(args);
+        assert_eq!(c, 0, "{args:?} phải exit 0");
+        assert!(
+            o.contains("vis pkg") && o.contains("publish"),
+            "{args:?} phải in text pkg đầy đủ: {o}"
+        );
+    }
+}
+
+#[test]
+fn help_pkg_sau_dash_dash_khong_bi_nuot() {
+    let (c, o, _e) = chay(&["pkg", "list", "--", "--help"]);
+    assert_eq!(c, 2, "qua `--` phải rơi xuống parser pkg như cũ: {o}");
+    assert!(!o.contains("vis pkg"), "không được in trợ giúp: {o}");
+}
