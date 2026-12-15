@@ -127,18 +127,29 @@ impl GoiNoiDung {
                 t.name, t.version, ten_mong, ver_mong
             ));
         }
+        let entry_thuc = t
+            .entry
+            .clone()
+            .or_else(|| {
+                ["src/main.vis", "main.vis", "src/lib.vis", "lib.vis"]
+                    .into_iter()
+                    .find(|c| map.contains_key(*c))
+                    .map(str::to_string)
+            })
+            .ok_or_else(|| format!("gói `{}` thiếu entry", t.name))?;
         let entry = match entry_mong {
-            Some(e) => e.to_string(),
-            None => t
-                .entry
-                .clone()
-                .or_else(|| {
-                    ["src/main.vis", "main.vis", "src/lib.vis", "lib.vis"]
-                        .into_iter()
-                        .find(|c| map.contains_key(*c))
-                        .map(str::to_string)
-                })
-                .ok_or_else(|| format!("gói `{}` thiếu entry", t.name))?,
+            Some(e) => {
+                if e != entry_thuc {
+                    return Err(format!(
+                        "{}: gói `{}@{}` entry `{e}` lệch vis.toml trong archive (`{entry_thuc}`)",
+                        vis_diag::code(707),
+                        t.name,
+                        t.version
+                    ));
+                }
+                e.to_string()
+            }
+            None => entry_thuc,
         };
         if !map.contains_key(&entry) {
             return Err(format!(
@@ -305,6 +316,12 @@ pub fn marker_khop(root: &Path, tree_mong: &str) -> bool {
 }
 
 pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
+    ghi_kho_atomic2(g).map(|(p, _)| p)
+}
+
+/// **ST-896** — như [`ghi_kho_atomic`] nhưng trả thêm cờ `true` chỉ khi chính lời gọi này
+/// thắng `rename` tạo thư mục đích (dùng cho rollback chính xác, không TOCTOU).
+pub fn ghi_kho_atomic2(g: &GoiNoiDung) -> Result<(PathBuf, bool), String> {
     let dest = home::duong_kho(&g.name, &g.version, &g.tree_sha256);
     if let Ok(md) = std::fs::symlink_metadata(&dest) {
         let ft = md.file_type();
@@ -318,7 +335,7 @@ pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
             match kiem_thu_muc(&dest, &g.tree_sha256, &g.name, &g.version) {
                 Ok(_) => {
                     chan_dir(&dest);
-                    return Ok(dest);
+                    return Ok((dest, false));
                 }
                 Err(e) if marker_khop(&dest, &g.tree_sha256) => return Err(e),
                 Err(_) => {
@@ -349,6 +366,7 @@ pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
     let tmp = tmp_root.join(format!("{}-{}-{}", std::process::id(), n, nano));
     std::fs::create_dir_all(&tmp)
         .map_err(|e| format!("không tạo được `{}`: {e}", tmp.display()))?;
+    let mut da_tao = false;
     let kq = (|| -> Result<(), String> {
         for f in &g.files {
             kiem_path(&f.path)?;
@@ -370,6 +388,7 @@ pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
         }
         match std::fs::rename(&tmp, &dest) {
             Ok(()) => {
+                da_tao = true;
                 // đánh dấu chỉ đọc SAU rename (rename thư mục cần quyền ghi trên chính nó)
                 chan_dir(&dest);
                 Ok(())
@@ -398,7 +417,7 @@ pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
         let _ = xoa_cay(&tmp);
     }
     kq?;
-    Ok(dest)
+    Ok((dest, da_tao))
 }
 
 /// **ST-889** — lắp toàn bộ nội dung đã tải vào Global Store; nếu một gói lỗi giữa chừng thì
@@ -435,19 +454,21 @@ pub(super) fn cai_noi_dung(kq: &super::nguon::KetQuaGiai) -> Result<(), String> 
                 break;
             }
         }
-        let dest = home::duong_kho(&g.name, &g.version, &nd.tree_sha256);
-        let da_co = std::fs::symlink_metadata(&dest).is_ok();
-        if let Err(e) = ghi_kho_atomic(nd) {
-            ket = Err(e);
-            break;
-        }
-        if !da_co {
-            da_tao.push((
-                dest,
-                nd.tree_sha256.clone(),
-                g.name.clone(),
-                g.version.clone(),
-            ));
+        match ghi_kho_atomic2(nd) {
+            Ok((dest, moi_tao)) => {
+                if moi_tao {
+                    da_tao.push((
+                        dest,
+                        nd.tree_sha256.clone(),
+                        g.name.clone(),
+                        g.version.clone(),
+                    ));
+                }
+            }
+            Err(e) => {
+                ket = Err(e);
+                break;
+            }
         }
     }
     if let Err(e) = ket {
@@ -573,16 +594,50 @@ pub fn duong_tuong_doi(from: &Path, to: &Path) -> String {
     }
 }
 
+/// **ST-896** — mã hoá dòng `known-roots` chứa newline/CR hoặc bị trim khác đi bằng `hex:`.
+fn ma_hoa_dong(dong: &str) -> String {
+    if dong.contains(['\n', '\r']) || dong != dong.trim() {
+        format!("hex:{}", crate::pkg_sig::hex_ma(dong.as_bytes()))
+    } else {
+        dong.to_string()
+    }
+}
+
+/// **ST-896** — giải mã danh sách dòng `known-roots` (tương thích dòng thường cũ).
+fn giai_ma_cac_dong(txt: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for line in txt.lines() {
+        let t = line.trim();
+        if t.is_empty() {
+            continue;
+        }
+        if let Some(h) = t.strip_prefix("hex:") {
+            if h.len() % 2 != 0 {
+                continue;
+            }
+            if let Ok(b) = crate::pkg_sig::hex_giai(h, h.len() / 2) {
+                if let Ok(s) = String::from_utf8(b) {
+                    out.push(s);
+                }
+            }
+        } else {
+            out.push(t.to_string());
+        }
+    }
+    out
+}
+
 /// **ST-883** — ghi nhớ dự án đã dùng Global Store để `gc` giữ gói còn được tham chiếu.
 pub fn ghi_nhan_goc_du_an(goc: &Path) {
     let canon = std::fs::canonicalize(goc).unwrap_or_else(|_| goc.to_path_buf());
-    let dong = canon.to_string_lossy().to_string();
+    let raw = canon.to_string_lossy().to_string();
     let p = home::store_known_roots();
     if let Ok(txt) = std::fs::read_to_string(&p) {
-        if txt.lines().any(|l| l.trim() == dong) {
+        if giai_ma_cac_dong(&txt).iter().any(|x| x == &raw) {
             return;
         }
     }
+    let dong = ma_hoa_dong(&raw);
     if let Some(d) = p.parent() {
         let _ = std::fs::create_dir_all(d);
     }
@@ -600,11 +655,29 @@ pub fn ghi_nhan_goc_du_an(goc: &Path) {
 pub fn doc_goc_du_an() -> Vec<PathBuf> {
     std::fs::read_to_string(home::store_known_roots())
         .map(|t| {
-            t.lines()
-                .map(str::trim)
-                .filter(|l| !l.is_empty())
+            giai_ma_cac_dong(&t)
+                .into_iter()
                 .map(PathBuf::from)
                 .collect()
         })
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st896_known_roots_ma_hoa_hex_duong_dan_dac_biet() {
+        for raw in ["/tmp/du\nan", "/tmp/du\ran", "  /tmp/co-khoang-trang  "] {
+            let dong = ma_hoa_dong(raw);
+            assert!(dong.starts_with("hex:"), "{raw:?} -> {dong}");
+            assert!(!dong.contains('\n') && !dong.contains('\r'));
+            let txt = format!("{dong}\n/duong/thuong\nhex:zz\nhex:0\n");
+            let ds = giai_ma_cac_dong(&txt);
+            assert_eq!(ds, vec![raw.to_string(), "/duong/thuong".to_string()]);
+        }
+        assert_eq!(ma_hoa_dong("/a/b"), "/a/b");
+        assert_eq!(ma_hoa_dong(""), "");
+    }
 }

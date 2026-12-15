@@ -47,7 +47,14 @@ pub fn lenh(args: &[String]) -> Result<(), String> {
             continue;
         }
         co_lock = true;
-        let khoa = super::lock_meta::doc_lock(&lock, true)?;
+        let khoa = super::lock_meta::doc_lock(&lock, true).map_err(|e| {
+            format!(
+                "{}: `vis.lock` tại `{}` hỏng: {e} — sửa lock hoặc xoá dự án khỏi `{}` trước khi chạy gc (từ chối dọn để tránh xoá nhầm gói còn dùng)",
+                vis_diag::code(706),
+                lock.display(),
+                home::store_known_roots().display()
+            )
+        })?;
         for g in &khoa.goi {
             if let Some(t) = &g.tree_sha256 {
                 giu.insert(home::ten_kho(&g.name, &g.version, t));

@@ -257,6 +257,61 @@ fn st890_gc_giu_goi_moi_co_marker_va_don_khi_da_cu() {
 }
 
 #[test]
+fn st896_lock_hong_bao_loi_ro_va_khong_xoa_gi() {
+    let root = tmp_dir("lock-hong");
+    let a = root.join("a");
+    them_util(&a);
+    let store = vis_home(&root).join("store/pkg");
+    let mo_coi = store.join("mo-coi@0.1.0-0000000000000000");
+    std::fs::create_dir_all(&mo_coi).unwrap();
+    ghi(&a.join("vis.lock"), "dang_hong = [\n");
+    let (c, _o, e) = vis(&a, &["pkg", "gc", "--root", "a"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(
+        e.contains("vis.lock") && e.contains("hỏng") && e.contains("từ chối dọn"),
+        "{e}"
+    );
+    assert!(mo_coi.is_dir(), "gc lỗi phải không xoá gì");
+    assert!(
+        std::fs::read_dir(&store)
+            .unwrap()
+            .flatten()
+            .any(|e| e.file_name().to_string_lossy().starts_with("util@")),
+        "gói đang dùng phải còn"
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[cfg(unix)]
+#[test]
+fn st896_known_roots_duong_dan_xuong_dong_duoc_ma_hoa_hex() {
+    let root = tmp_dir("known-hex");
+    let x = root.join("du\nan");
+    them_util(&x);
+    let known = std::fs::read_to_string(vis_home(&root).join("store/known-roots")).unwrap();
+    assert!(
+        known.contains("hex:"),
+        "phải mã hoá path có newline: {known:?}"
+    );
+    let c = root.join("c");
+    du_an(&c);
+    let fx = fixture();
+    let (code, _o, e) = vis(&c, &["add", "http", "--registry", fx.to_str().unwrap()]);
+    assert_eq!(code, 0, "add http: {e}");
+    let store = vis_home(&root).join("store/pkg");
+    let (code, o, e) = vis(&c, &["pkg", "gc", "--root", "c"]);
+    assert_eq!(code, 0, "{o}{e}");
+    assert!(
+        std::fs::read_dir(&store)
+            .unwrap()
+            .flatten()
+            .any(|e| e.file_name().to_string_lossy().starts_with("util@")),
+        "known-root mã hoá hex phải được giải để giữ gói util: {o}{e}"
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
 fn store_dich_hong_tu_lanh_khi_sync() {
     let root = tmp_dir("selfheal");
     let a = root.join("a");

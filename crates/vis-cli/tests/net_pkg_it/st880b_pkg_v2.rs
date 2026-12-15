@@ -1168,6 +1168,87 @@ fn st889_rollback_store_khi_cai_loi_va_publish_outdated() {
 }
 
 #[test]
+fn st896_publish_dong_thoi_khong_mat_version_va_khoa_duoc_don() {
+    let d = tmp_dir("publish-race");
+    let home = vis_home(&d);
+    let reg = d.join("reg");
+    let mut con = Vec::new();
+    for i in 1..=4 {
+        let pkg = d.join(format!("pkg{i}"));
+        ghi(
+            &pkg.join("vis.toml"),
+            &format!(
+                "[package]\nname = \"rac\"\nversion = \"0.{i}.0\"\nentry = \"src/lib.vis\"\ninclude = [\"src/**\", \"vis.toml\"]\n"
+            ),
+        );
+        ghi(
+            &pkg.join("src/lib.vis"),
+            &format!("pub fn v() -> int:\n    {i}\n"),
+        );
+        let con1 = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .current_dir(&pkg)
+            .env("VIS_HOME", &home)
+            .args(["pkg", "publish", "--registry", reg.to_str().unwrap()])
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .expect("spawn publish");
+        con.push(con1);
+    }
+    for c in con {
+        let o = c.wait_with_output().expect("đợi publish");
+        assert!(
+            o.status.success(),
+            "publish song song lỗi: {}{}",
+            String::from_utf8_lossy(&o.stdout),
+            String::from_utf8_lossy(&o.stderr)
+        );
+    }
+    let idx_p = reg.join("index/3/r/rac.json");
+    let idx = doc(&idx_p);
+    for i in 1..=4 {
+        assert!(
+            idx.contains(&format!("\"0.{i}.0\"")),
+            "mất version 0.{i}.0 trong index: {idx}"
+        );
+    }
+    assert_eq!(
+        idx.matches("\"version\"").count(),
+        4,
+        "index phải có đủ 4 version: {idx}"
+    );
+    let lock_p = reg.join("index/3/r/rac.json.publish-lock");
+    assert!(!lock_p.exists(), "khoá publish phải được dọn sau khi xong");
+    #[cfg(unix)]
+    {
+        std::fs::create_dir_all(&lock_p).unwrap();
+        let f = std::fs::File::open(&lock_p).unwrap();
+        f.set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(600))
+            .unwrap();
+        drop(f);
+        let pkg = d.join("pkg5");
+        ghi(
+            &pkg.join("vis.toml"),
+            "[package]\nname = \"rac\"\nversion = \"0.5.0\"\nentry = \"src/lib.vis\"\ninclude = [\"src/**\", \"vis.toml\"]\n",
+        );
+        ghi(&pkg.join("src/lib.vis"), "pub fn v() -> int:\n    5\n");
+        let (c, _o, e) = vis(
+            &pkg,
+            &["pkg", "publish", "--registry", reg.to_str().unwrap()],
+        );
+        assert_eq!(c, 2, "{e}");
+        assert!(e.contains("stale"), "{e}");
+        std::fs::remove_dir_all(&lock_p).unwrap();
+        let (c, o, e) = vis(
+            &pkg,
+            &["pkg", "publish", "--registry", reg.to_str().unwrap()],
+        );
+        assert_eq!(c, 0, "{o}{e}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn test_web_server_lib_xanh() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let d = tmp_dir("web");

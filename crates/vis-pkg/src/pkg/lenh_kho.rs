@@ -454,6 +454,65 @@ fn deps_value(deps: &BTreeMap<String, DepToml>) -> Result<Value, String> {
     Ok(Value::map(pairs))
 }
 
+/// **ST-896** — khoá publish cục bộ bằng thư mục `create_dir` (tuần tự hoá đọc–sửa–ghi index).
+const KHOA_PUBLISH_CHO_TOI_DA: std::time::Duration = std::time::Duration::from_secs(15);
+const KHOA_PUBLISH_STALE: std::time::Duration = std::time::Duration::from_secs(300);
+
+struct KhoaPublish {
+    p: std::path::PathBuf,
+}
+
+impl Drop for KhoaPublish {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.p);
+    }
+}
+
+fn khoa_publish(idx_p: &Path) -> Result<KhoaPublish, String> {
+    let mut os = idx_p.as_os_str().to_os_string();
+    os.push(".publish-lock");
+    let p = std::path::PathBuf::from(os);
+    let bat_dau = std::time::Instant::now();
+    loop {
+        match std::fs::create_dir(&p) {
+            Ok(()) => {
+                let _ = std::fs::write(p.join("pid"), std::process::id().to_string());
+                return Ok(KhoaPublish { p });
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                let cu = std::fs::symlink_metadata(&p)
+                    .and_then(|m| m.modified())
+                    .ok()
+                    .and_then(|t| t.elapsed().ok())
+                    .map(|d| d > KHOA_PUBLISH_STALE)
+                    .unwrap_or(false);
+                if cu {
+                    return Err(format!(
+                        "{}: khoá publish cũ/stale tại `{}` — kiểm tra không còn tiến trình publish rồi xoá thư mục này",
+                        vis_diag::code(706),
+                        p.display()
+                    ));
+                }
+                if bat_dau.elapsed() > KHOA_PUBLISH_CHO_TOI_DA {
+                    return Err(format!(
+                        "{}: registry đang bị khoá publish `{}` quá {}s — thử lại sau hoặc xoá thư mục khoá nếu tiến trình cũ đã chết",
+                        vis_diag::code(706),
+                        p.display(),
+                        KHOA_PUBLISH_CHO_TOI_DA.as_secs()
+                    ));
+                }
+                std::thread::sleep(std::time::Duration::from_millis(25));
+            }
+            Err(e) => {
+                return Err(format!(
+                    "không tạo được khoá publish `{}`: {e}",
+                    p.display()
+                ))
+            }
+        }
+    }
+}
+
 fn lenh_publish(args: &[String]) -> Result<(), String> {
     let tc = phan_tich(args, "pkg publish")?;
     if !tc.pos.is_empty() {
@@ -485,6 +544,9 @@ fn lenh_publish(args: &[String]) -> Result<(), String> {
     if let Some(d) = idx_p.parent() {
         std::fs::create_dir_all(d).map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
     }
+    // **ST-896** — giữ khoá suốt đọc index → kiểm trùng → ghi archive/index để hai publish
+    // song song không ghi đè mất version của nhau.
+    let _khoa_publish = khoa_publish(&idx_p)?;
     let mut versions: Vec<(Version, Value)> = Vec::new();
     if idx_p.is_file() {
         let text = std::fs::read_to_string(&idx_p)

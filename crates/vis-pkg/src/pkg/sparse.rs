@@ -16,6 +16,7 @@ use super::resolver::{BanMeta, NguonChiDinh, YeuCauDep};
 use super::semver::Version;
 use super::store::GoiNoiDung;
 use super::vis_toml::DepToml;
+use vis_loader::semver::VersionReq;
 
 const TIMEOUT_MS: u64 = 30_000;
 const DINH_DANG: &str = "vispkg-sparse2";
@@ -222,15 +223,28 @@ pub(super) fn liet_ke_https(
             "registry `{base}` dùng HTTP không được phép — chỉ hỗ trợ HTTPS (không hạ cấp)"
         )));
     }
-    if cat.offline {
-        return Err(format!(
-            "{}: --offline chặn tải Sparse Index HTTPS `{base}`",
-            vis_diag::code(706)
-        ));
-    }
     let rel = archive::duong_index(ten);
     let url = format!("{}/{}", base.trim_end_matches('/'), rel);
     let (p_body, p_etag) = cache_index_paths(&url);
+    if cat.offline {
+        let cached = std::fs::read_to_string(&p_body).map_err(|_| {
+            format!(
+                "{}: --offline và không có cache Sparse Index cho `{url}` (`{}`) — chạy `vis sync` khi có mạng trước",
+                vis_diag::code(706),
+                p_body.display()
+            )
+        })?;
+        if cached.len() > MAX_INDEX {
+            return Err(lo_i(format!(
+                "Sparse Index cache `{url}` vượt giới hạn {MAX_INDEX} byte"
+            )));
+        }
+        let ds = doc_index(cat, ten, base, &cached)?;
+        for m in &ds {
+            kiem_ky(cat, base, m)?;
+        }
+        return Ok(ds);
+    }
     let etag = std::fs::read_to_string(&p_etag)
         .ok()
         .map(|s| s.trim().to_string());
@@ -315,6 +329,66 @@ pub(super) fn liet_ke_cuc_bo(
     Ok(ds)
 }
 
+/// **ST-896** — đối chiếu `deps` index với `vis.toml` trong archive đúng phép chuẩn hoá lúc
+/// publish (`deps_value` bỏ `path`/`url`/`source`, giữ `version`/`package`/`registry`), tránh
+/// false-positive với gói có phụ thuộc path/url.
+fn kiem_deps_khop_archive(
+    cat: &Catalog<'_>,
+    m: &BanMeta,
+    base: &str,
+    g: &GoiNoiDung,
+) -> Result<(), String> {
+    let loi = |msg: String| {
+        format!(
+            "{}: `{}@{}` deps trong Sparse Index lệch `vis.toml` của archive ({msg})",
+            vis_diag::code(707),
+            m.name,
+            m.version
+        )
+    };
+    if g.deps.len() != m.deps.len() {
+        return Err(loi(format!(
+            "số phụ thuộc {} vs {}",
+            m.deps.len(),
+            g.deps.len()
+        )));
+    }
+    for (alias, d) in &g.deps {
+        let Some(idx) = m.deps.get(alias) else {
+            return Err(loi(format!("index thiếu `{alias}`")));
+        };
+        let target = d.package.clone().unwrap_or_else(|| alias.clone());
+        if idx.target != target {
+            return Err(loi(format!(
+                "`{alias}` target `{}` vs `{target}`",
+                idx.target
+            )));
+        }
+        let req = match &d.version {
+            Some(r) => VersionReq::parse(r).map_err(|e| loi(format!("`{alias}`: {e}")))?,
+            None => VersionReq::parse(">=0.0.0").map_err(|e| loi(e.to_string()))?,
+        };
+        if idx.req != req {
+            return Err(loi(format!("`{alias}` ràng buộc `{}` vs `{req}`", idx.req)));
+        }
+        let mong = if let Some(r) = &d.registry {
+            NguonChiDinh::Registry(
+                super::nguon::chuan_hoa_registry(r, &cat.goc_du_an)
+                    .map_err(|e| loi(format!("`{alias}` registry: {e}")))?,
+            )
+        } else {
+            NguonChiDinh::Registry(
+                super::nguon::chuan_hoa_registry(base, &cat.goc_du_an)
+                    .map_err(|e| loi(format!("`{alias}` base: {e}")))?,
+            )
+        };
+        if idx.nguon != mong {
+            return Err(loi(format!("`{alias}` nguồn lệch")));
+        }
+    }
+    Ok(())
+}
+
 fn doc_archive(
     cat: &Catalog<'_>,
     m: &BanMeta,
@@ -334,7 +408,10 @@ fn doc_archive(
     }
     let map = archive::giai_tar_gz(bytes)?;
     let map = archive::boc_thu_muc_goc(map);
+    // **ST-896** — `tu_tar` kiểm `entry` khớp `vis.toml`; dưới đây kiểm chéo `deps` của index
+    // với `vis.toml` trong archive (vì `vispkg-sig2` chỉ ký name/version/archive_sha/tree_sha).
     let g = GoiNoiDung::tu_tar(&map, &m.name, &m.version.to_string(), Some(&m.entry))?;
+    kiem_deps_khop_archive(cat, m, base, &g)?;
     if let Some(t) = &m.tree_sha256 {
         if t != &g.tree_sha256 {
             return Err(format!(
@@ -346,7 +423,6 @@ fn doc_archive(
             ));
         }
     }
-    let _ = (cat, base);
     Ok(g)
 }
 
@@ -365,13 +441,6 @@ pub(super) fn tai_noi_dung(
         )));
     }
     if base.starts_with("https://") {
-        if cat.offline {
-            return Err(format!(
-                "{}: --offline chặn tải archive `{}`",
-                vis_diag::code(706),
-                m.name
-            ));
-        }
         let cache_dir = home::vis_home().join("cache").join("downloads");
         let key = m
             .archive_sha256
@@ -386,6 +455,14 @@ pub(super) fn tai_noi_dung(
                 base.trim_end_matches('/'),
                 archive_rel.trim_start_matches('/')
             );
+            if cat.offline {
+                return Err(format!(
+                    "{}: --offline và không có cache archive cho `{}@{}` (`{url}`) — chạy `vis sync` khi có mạng trước",
+                    vis_diag::code(706),
+                    m.name,
+                    m.version
+                ));
+            }
             let resp = vis_http::http_get_bytes(cat.net, &url, &[], TIMEOUT_MS)
                 .map_err(|e| lo_i(format!("tải archive `{url}`: {e}")))?;
             if !(200..300).contains(&resp.status) {
@@ -540,6 +617,65 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn st896_kiem_cheo_deps_va_entry_index_archive() {
+        let mut net = KhongMang;
+        let cat = Catalog::moi(PathBuf::from("."), "/tmp/reg".into(), &mut net);
+        let mut map = BTreeMap::new();
+        map.insert(
+            "vis.toml".into(),
+            b"[package]\nname = \"aa\"\nversion = \"1.0.0\"\nentry = \"src/lib.vis\"\n\n[dependencies]\nbb = \"^1.0.0\"\ncc = { path = \"../cc\", version = \"^2.0.0\" }\n".to_vec(),
+        );
+        map.insert(
+            "src/lib.vis".into(),
+            b"pub fn f() -> int:\n    1\n".to_vec(),
+        );
+        map.insert(
+            "src/khac.vis".into(),
+            b"pub fn g() -> int:\n    2\n".to_vec(),
+        );
+        let _ = GoiNoiDung::tu_tar(&map, "aa", "1.0.0", Some("src/lib.vis")).unwrap();
+        let bytes = archive::tao_tar_gz(&map).unwrap();
+        let mut deps = BTreeMap::new();
+        for (alias, req) in [("bb", "^1.0.0"), ("cc", "^2.0.0")] {
+            deps.insert(
+                alias.to_string(),
+                YeuCauDep {
+                    target: alias.to_string(),
+                    req: VersionReq::parse(req).unwrap(),
+                    nguon: NguonChiDinh::Registry("/tmp/reg".into()),
+                },
+            );
+        }
+        let mut m = BanMeta {
+            name: "aa".into(),
+            version: Version::parse("1.0.0").unwrap(),
+            entry: "src/lib.vis".into(),
+            deps: BTreeMap::new(),
+            yanked: false,
+            source: "registry+/tmp/reg".into(),
+            archive_sha256: None,
+            tree_sha256: None,
+            sig: None,
+            nguon: NguonChiDinh::Registry("/tmp/reg".into()),
+            vi_tri: None,
+            archive: None,
+        };
+        let e = doc_archive(&cat, &m, "/tmp/reg", &bytes).unwrap_err();
+        assert!(e.contains("deps") && e.contains("VS0707"), "{e}");
+        m.deps = deps;
+        assert!(doc_archive(&cat, &m, "/tmp/reg", &bytes).is_ok());
+        m.deps.get_mut("cc").unwrap().nguon = NguonChiDinh::Url {
+            url: "https://evil.example/cc.tar.gz".into(),
+        };
+        let e = doc_archive(&cat, &m, "/tmp/reg", &bytes).unwrap_err();
+        assert!(e.contains("nguồn lệch"), "{e}");
+        m.deps.get_mut("cc").unwrap().nguon = NguonChiDinh::Registry("/tmp/reg".into());
+        m.entry = "src/khac.vis".into();
+        let e = doc_archive(&cat, &m, "/tmp/reg", &bytes).unwrap_err();
+        assert!(e.contains("entry") && e.contains("lệch"), "{e}");
     }
 
     #[test]

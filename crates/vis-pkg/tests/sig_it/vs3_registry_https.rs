@@ -226,6 +226,20 @@ fn gom_thu_muc(dir: &Path, base: &Path, out: &mut BTreeMap<String, Vec<u8>>) {
     }
 }
 
+fn chep_cay(from: &Path, to: &Path) {
+    if from.is_dir() {
+        let _ = std::fs::create_dir_all(to);
+        if let Ok(rd) = std::fs::read_dir(from) {
+            for e in rd.flatten() {
+                chep_cay(&e.path(), &to.join(e.file_name()));
+            }
+        }
+    } else if let Some(d) = to.parent() {
+        let _ = std::fs::create_dir_all(d);
+        let _ = std::fs::copy(from, to);
+    }
+}
+
 fn setup_pkg(root: &Path, home: &Path, ten: &str, ver: &str, val: i32) -> (PathBuf, String) {
     let pkg = root.join(format!("pkg-{ten}"));
     ghi(
@@ -285,10 +299,8 @@ fn sparse_https_etag_304_va_chu_ky_ed25519() {
     let trust_s = trust.to_str().unwrap();
     let addr = srv.url();
     let app = d.join("app");
-    ghi(
-        &app.join("vis.toml"),
-        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n",
-    );
+    let toml_truoc = "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n";
+    ghi(&app.join("vis.toml"), toml_truoc);
     ghi(
         &app.join("src/main.vis"),
         "use pkg/foo as f\nfn main():\n    print(f.gia_tri())\n",
@@ -330,6 +342,53 @@ fn sparse_https_etag_304_va_chu_ky_ed25519() {
         }),
         "phải gửi If-None-Match: {log:?}"
     );
+    // **ST-896**: --offline dùng cache Sparse Index + archive HTTPS hợp lệ, không gửi request.
+    let home_off = d.join("home-off");
+    chep_cay(&home.join("cache"), &home_off.join("cache"));
+    let app_off = d.join("app-off");
+    ghi(&app_off.join("vis.toml"), toml_truoc);
+    ghi(&app_off.join("src/main.vis"), "fn main():\n    pass\n");
+    let truoc = srv.log.lock().unwrap().len();
+    let (c, o, e) = vis_env(
+        &app_off,
+        &home_off,
+        &[
+            "add",
+            "foo",
+            "--registry",
+            &addr,
+            "--registry-key",
+            &pub_hex,
+            "--offline",
+        ],
+        &[("VIS_TLS_TEST_ROOT_DER", trust_s)],
+    );
+    assert_eq!(c, 0, "offline phải dùng cache: {o}{e}");
+    assert_eq!(
+        srv.log.lock().unwrap().len(),
+        truoc,
+        "--offline không được gửi request mạng"
+    );
+    let app_trong = d.join("app-trong");
+    ghi(&app_trong.join("vis.toml"), toml_truoc);
+    ghi(&app_trong.join("src/main.vis"), "fn main():\n    pass\n");
+    let home_trong = d.join("home-trong");
+    let (c, _o, e) = vis_env(
+        &app_trong,
+        &home_trong,
+        &[
+            "add",
+            "foo",
+            "--registry",
+            &addr,
+            "--registry-key",
+            &pub_hex,
+            "--offline",
+        ],
+        &[("VIS_TLS_TEST_ROOT_DER", trust_s)],
+    );
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("--offline") && e.contains("cache"), "{e}");
     // key sai ⇒ VS0708
     let app2 = d.join("app2");
     ghi(
