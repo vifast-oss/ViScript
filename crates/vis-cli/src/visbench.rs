@@ -20,7 +20,7 @@
 //! thứ tự khai báo — ổn định giữa các lần chạy.
 
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
+use std::process::{Command, ExitCode, Stdio};
 
 use vis_syntax::{Kind, Mode, NodeKind, Span};
 
@@ -217,6 +217,35 @@ fn thu_thap(duong: &Path) -> Result<Vec<Bai>, String> {
     Ok(bai)
 }
 
+/// **ST-1084** — giữ tối đa `max` byte đầu (`duoi=false`) hoặc đuôi (`duoi=true`) của ống
+/// con; luôn đọc tới EOF để con không bị chặn ghi.
+fn doc_ong<R: std::io::Read>(mut r: R, duoi: bool, max: usize) -> Vec<u8> {
+    let mut keep = Vec::new();
+    let mut buf = [0u8; 8192];
+    loop {
+        match r.read(&mut buf) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => {
+                if duoi {
+                    keep.extend_from_slice(&buf[..n]);
+                    if keep.len() > max.saturating_mul(2) {
+                        let cat = keep.len() - max;
+                        keep.drain(..cat);
+                    }
+                } else if keep.len() < max {
+                    let lay = (max - keep.len()).min(n);
+                    keep.extend_from_slice(&buf[..lay]);
+                }
+            }
+        }
+    }
+    if duoi && keep.len() > max {
+        let cat = keep.len() - max;
+        keep.drain(..cat);
+    }
+    keep
+}
+
 fn chay_mau(
     bai: &Bai,
     vm: bool,
@@ -249,11 +278,25 @@ fn chay_mau(
         .arg("--bench-iters")
         .arg(iters.to_string())
         .arg(&bai.tep);
-    let o = c
-        .output()
+    const MAX_ONG: usize = 1024 * 1024;
+    let mut con = c
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
         .map_err(|e| format!("không chạy được tiến trình con: {e}"))?;
-    if !o.status.success() {
-        let err = String::from_utf8_lossy(&o.stderr);
+    let out_p = con.stdout.take();
+    let err_p = con.stderr.take();
+    let t_out =
+        std::thread::spawn(move || out_p.map_or_else(Vec::new, |p| doc_ong(p, true, MAX_ONG)));
+    let t_err =
+        std::thread::spawn(move || err_p.map_or_else(Vec::new, |p| doc_ong(p, false, MAX_ONG)));
+    let status = con
+        .wait()
+        .map_err(|e| format!("không chờ được tiến trình con: {e}"))?;
+    let out_bytes = t_out.join().unwrap_or_default();
+    let err_bytes = t_err.join().unwrap_or_default();
+    if !status.success() {
+        let err = String::from_utf8_lossy(&err_bytes);
         let dong = err
             .lines()
             .find(|l| l.contains("error VS") || l.contains("lỗi"))
@@ -261,7 +304,7 @@ fn chay_mau(
             .unwrap_or("tiến trình con thất bại");
         return Err(dong.trim().to_string());
     }
-    let out = String::from_utf8_lossy(&o.stdout);
+    let out = String::from_utf8_lossy(&out_bytes);
     for l in out.lines().rev() {
         if let Some(v) = l.trim().strip_prefix("__VIS_BENCH_NS__=") {
             if let Ok(n) = v.trim().parse::<u64>() {

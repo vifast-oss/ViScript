@@ -391,3 +391,41 @@ fn st1078_bench_quet_thu_muc_tu_choi_fifo_khong_treo() {
     assert!(e.contains("b.vis"), "{e}");
     assert!(e.contains("tệp thường"), "{e}");
 }
+
+#[test]
+fn st1084_bench_stdout_lon_van_giu_marker_duoi() {
+    let d = super::TamDir::moi("vis-st1084-bench-big");
+    let f = d.0.join("to.vis");
+    std::fs::write(
+        &f,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/str
+
+bench fn in_nhieu():
+    print(str.repeat("x", 2000000))
+"#,
+    )
+    .unwrap();
+    let (c, o, e) = chay(
+        &d.0,
+        &[
+            "bench",
+            "--interp",
+            "--no-strict-caps",
+            "--warmup",
+            "0",
+            "--iters",
+            "1",
+            "--samples",
+            "1",
+            f.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "stdout={o}\nstderr={e}");
+    assert!(o.contains("bench in_nhieu"), "{o}");
+    assert!(
+        o.len() < 4096,
+        "stdout bench không được chứa output con: {}",
+        o.len()
+    );
+}
