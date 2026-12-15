@@ -16,6 +16,122 @@ fn loi_mau(name: &str, e: regex_lite::Error) -> Value {
     ))
 }
 
+/// **ST-935 (F8)** — trần đầu ra của các hàm regex tích luỹ kết quả: sàn tuyệt đối
+/// 16 MiB và trần tương đối 8× đầu vào cho đầu vào lớn (saturating chống tràn).
+const TRAN_REGEX_CUOI: usize = 16 * 1024 * 1024;
+
+fn tran_regex(input_len: usize) -> usize {
+    TRAN_REGEX_CUOI.max(input_len.saturating_mul(8))
+}
+
+fn loi_tran(name: &str, tran: usize) -> Value {
+    Value::err(Value::ban_ghi_error(
+        format!("`{name}`: đầu ra vượt trần {tran} byte"),
+        None,
+    ))
+}
+
+/// **ST-935 (F8)** — giải một tham chiếu nhóm `$ref`/`${ref}` đúng luật
+/// `regex-lite::interpolate`: trả `(giá trị, số byte đã tiêu thụ từ `$`)`.
+fn parse_cap_ref(rest: &str, caps: &regex_lite::Captures<'_>) -> Option<(String, usize)> {
+    let bytes = rest.as_bytes();
+    if bytes.len() <= 1 || bytes[0] != b'$' {
+        return None;
+    }
+    let lay = |cap: &str| -> String {
+        match cap.parse::<usize>() {
+            Ok(n) => caps
+                .get(n)
+                .map(|m| m.as_str().to_string())
+                .unwrap_or_default(),
+            Err(_) => caps
+                .name(cap)
+                .map(|m| m.as_str().to_string())
+                .unwrap_or_default(),
+        }
+    };
+    if bytes[1] == b'{' {
+        let mut i = 2;
+        while i < bytes.len() && bytes[i] != b'}' {
+            i += 1;
+        }
+        if i >= bytes.len() {
+            return None;
+        }
+        return Some((lay(&rest[2..i]), i + 1));
+    }
+    let mut cap_end = 1;
+    while bytes
+        .get(cap_end)
+        .is_some_and(|b| b.is_ascii_alphanumeric() || *b == b'_')
+    {
+        cap_end += 1;
+    }
+    if cap_end == 1 {
+        return None;
+    }
+    Some((lay(&rest[1..cap_end]), cap_end))
+}
+
+/// **ST-935 (F8)** — nối một mảnh vào `out` theo lát ≤8 KiB cắt tại mốc ký tự,
+/// dừng ngay khi vượt `tran`.
+fn noi_co_tran(out: &mut String, piece: &str, tran: usize) -> bool {
+    let mut rest = piece;
+    while !rest.is_empty() {
+        let mut cut = 8192.min(rest.len());
+        while cut > 0 && !rest.is_char_boundary(cut) {
+            cut -= 1;
+        }
+        if out.len().saturating_add(cut) > tran {
+            return false;
+        }
+        out.push_str(&rest[..cut]);
+        rest = &rest[cut..];
+    }
+    true
+}
+
+/// **ST-935 (F8)** — mở rộng `rep` cho một khớp vào `out`, kiểm trần theo từng mảnh
+/// (không dùng `Captures::expand` nguyên khối vì một lần mở rộng có thể tự phình).
+fn mo_rong_co_tran(
+    caps: &regex_lite::Captures<'_>,
+    rep: &str,
+    out: &mut String,
+    tran: usize,
+) -> bool {
+    let mut rest = rep;
+    loop {
+        let Some(i) = rest.find('$') else {
+            return noi_co_tran(out, rest, tran);
+        };
+        if !noi_co_tran(out, &rest[..i], tran) {
+            return false;
+        }
+        rest = &rest[i..];
+        if rest.as_bytes().get(1) == Some(&b'$') {
+            if !noi_co_tran(out, "$", tran) {
+                return false;
+            }
+            rest = &rest[2..];
+            continue;
+        }
+        match parse_cap_ref(rest, caps) {
+            Some((val, consumed)) => {
+                if !noi_co_tran(out, &val, tran) {
+                    return false;
+                }
+                rest = &rest[consumed..];
+            }
+            None => {
+                if !noi_co_tran(out, "$", tran) {
+                    return false;
+                }
+                rest = &rest[1..];
+            }
+        }
+    }
+}
+
 pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
@@ -49,25 +165,59 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                     };
                     Ok(Value::ok(opt))
                 }
-                StdId::RegexFindAll => Ok(Value::ok(Value::list(
-                    re.find_iter(s)
-                        .map(|m| Value::Str(m.as_str().to_string()))
-                        .collect::<Vec<_>>(),
-                ))),
-                StdId::RegexSplit => Ok(Value::ok(Value::list(
-                    re.split(s)
-                        .map(|p| Value::Str(p.to_string()))
-                        .collect::<Vec<_>>(),
-                ))),
+                StdId::RegexFindAll => {
+                    let tran = tran_regex(s.len());
+                    let mut tong = 0usize;
+                    let mut out = Vec::new();
+                    for m in re.find_iter(s) {
+                        tong = tong.saturating_add(m.as_str().len() + 32);
+                        if tong > tran {
+                            return Ok(loi_tran(name, tran));
+                        }
+                        out.push(Value::Str(m.as_str().to_string()));
+                    }
+                    Ok(Value::ok(Value::list(out)))
+                }
+                StdId::RegexSplit => {
+                    let tran = tran_regex(s.len());
+                    let mut tong = 0usize;
+                    let mut out = Vec::new();
+                    for p in re.split(s) {
+                        tong = tong.saturating_add(p.len() + 32);
+                        if tong > tran {
+                            return Ok(loi_tran(name, tran));
+                        }
+                        out.push(Value::Str(p.to_string()));
+                    }
+                    Ok(Value::ok(Value::list(out)))
+                }
                 StdId::RegexCaptures => Ok(Value::ok(match re.captures(s) {
                     Some(c) => Value::list(nhom(&c)),
                     None => Value::list(Vec::new()),
                 })),
-                StdId::RegexCapturesAll => Ok(Value::ok(Value::list(
-                    re.captures_iter(s)
-                        .map(|c| Value::list(nhom(&c)))
-                        .collect::<Vec<_>>(),
-                ))),
+                StdId::RegexCapturesAll => {
+                    let tran = tran_regex(s.len());
+                    let mut tong = 0usize;
+                    let mut out = Vec::new();
+                    for c in re.captures_iter(s) {
+                        let ns = nhom(&c);
+                        for v in &ns {
+                            let them = match v {
+                                Value::Enum(e) if e.variant == "Some" => match e.args.first() {
+                                    Some(Value::Str(x)) => x.len() + 32,
+                                    _ => 32,
+                                },
+                                _ => 32,
+                            };
+                            tong = tong.saturating_add(them);
+                        }
+                        if tong > tran {
+                            return Ok(loi_tran(name, tran));
+                        }
+                        out.push(Value::list(ns));
+                    }
+                    Ok(Value::ok(Value::list(out)))
+                }
                 _ => unreachable!(),
             }
         }
@@ -79,10 +229,46 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 Ok(re) => re,
                 Err(e) => return Ok(loi_mau(name, e)),
             };
+            let tran = tran_regex(s.len());
             let out = if id == StdId::RegexReplaceFirst {
-                re.replace(s, rep).into_owned()
+                match re.captures(s) {
+                    None => s.to_string(),
+                    Some(caps) => {
+                        let m = caps.get(0).expect("nhóm 0 luôn có khi khớp");
+                        let mut o = String::with_capacity(s.len());
+                        o.push_str(&s[..m.start()]);
+                        if !mo_rong_co_tran(&caps, rep, &mut o, tran) {
+                            return Ok(loi_tran(name, tran));
+                        }
+                        let duoi = &s[m.end()..];
+                        if o.len().saturating_add(duoi.len()) > tran {
+                            return Ok(loi_tran(name, tran));
+                        }
+                        o.push_str(duoi);
+                        o
+                    }
+                }
             } else {
-                re.replace_all(s, rep).into_owned()
+                let mut o = String::new();
+                let mut last = 0usize;
+                for caps in re.captures_iter(s) {
+                    let m = caps.get(0).expect("nhóm 0 luôn có khi khớp");
+                    let giua = &s[last..m.start()];
+                    if o.len().saturating_add(giua.len()) > tran {
+                        return Ok(loi_tran(name, tran));
+                    }
+                    o.push_str(giua);
+                    if !mo_rong_co_tran(&caps, rep, &mut o, tran) {
+                        return Ok(loi_tran(name, tran));
+                    }
+                    last = m.end();
+                }
+                let duoi = &s[last..];
+                if o.len().saturating_add(duoi.len()) > tran {
+                    return Ok(loi_tran(name, tran));
+                }
+                o.push_str(duoi);
+                o
             };
             Ok(Value::ok(Value::Str(out)))
         }
@@ -244,6 +430,77 @@ mod tests {
         };
         assert_eq!(xs.len(), 2);
         assert_eq!(nhom_str(&xs[1]), vec!["xyz-34", "xyz", "34"]);
+    }
+
+    fn la_err_tran(v: &Value) -> bool {
+        let Value::Enum(e) = v else {
+            return false;
+        };
+        if e.variant != "Err" {
+            return false;
+        }
+        let s = format!("{:?}", e.args);
+        s.contains("vượt trần")
+    }
+
+    #[test]
+    fn replace_khuech_dai_vuot_tran_bi_chan() {
+        let v = goi1(
+            StdId::RegexReplaceAll,
+            &[
+                Value::Str("(a)".into()),
+                Value::Str("a".repeat(50_000)),
+                Value::Str("$1".repeat(500)),
+            ],
+        );
+        assert!(la_err_tran(&v), "replace_all phải Err vượt trần: {v:?}");
+        let v = goi1(
+            StdId::RegexReplaceFirst,
+            &[
+                Value::Str("(a+)".into()),
+                Value::Str("a".repeat(20_000)),
+                Value::Str("$1".repeat(2000)),
+            ],
+        );
+        assert!(la_err_tran(&v), "replace_first phải Err vượt trần: {v:?}");
+    }
+
+    #[test]
+    fn replace_giu_nguyen_ngu_mo_rong() {
+        let ca = |pat: &str, s: &str, rep: &str| -> String {
+            match ok(goi1(
+                StdId::RegexReplaceAll,
+                &[
+                    Value::Str(pat.into()),
+                    Value::Str(s.into()),
+                    Value::Str(rep.into()),
+                ],
+            )) {
+                Value::Str(x) => x,
+                other => panic!("cần Str, được {other:?}"),
+            }
+        };
+        assert_eq!(ca("(a)(b)", "ab", "$1-${2}-$$"), "a-b-$");
+        assert_eq!(ca("(?<ten>a)", "a", "${ten}x"), "ax");
+        assert_eq!(ca("(a)", "a", "[$2][$]"), "[][$]");
+        assert_eq!(ca("(a)", "a", "$1abc"), "");
+        assert_eq!(ca("(a)(b)", "ab", "$1_$2"), "b");
+        assert_eq!(ca("(a)", "a", "x$"), "x$");
+        assert_eq!(ca("(a)", "a", "${1"), "${1");
+    }
+
+    #[test]
+    fn find_all_pattern_rong_nhieu_phan_tu_bi_chan() {
+        let v = goi1(
+            StdId::RegexFindAll,
+            &[Value::Str(String::new()), Value::Str("a".repeat(2_000_000))],
+        );
+        assert!(la_err_tran(&v), "find_all phải Err vượt trần: {v:?}");
+        let v = goi1(
+            StdId::RegexSplit,
+            &[Value::Str(String::new()), Value::Str("a".repeat(2_000_000))],
+        );
+        assert!(la_err_tran(&v), "split phải Err vượt trần: {v:?}");
     }
 
     #[test]
