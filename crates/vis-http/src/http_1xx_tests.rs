@@ -255,3 +255,31 @@ fn st1006_header_te_cl_va_keep_alive_theo_rfc9112() {
     );
     assert_eq!(m.tra_giu, Some(false), "close thắng ⇒ không tái dùng");
 }
+
+/// **ST-1009** (RFC 9112 §5) — client từ chối dòng header không có `:` và tên header
+/// không phải token; tên hợp lệ/OWS sau `:` vẫn nhận, dòng rỗng cuối khối bỏ qua.
+#[test]
+fn st1009_client_tu_choi_dong_thieu_colon_va_ten_header_khong_token() {
+    use crate::doc_header_day_du;
+    for bad in [
+        b"HTTP/1.1 200 OK\r\nRAC-KHONG-COLON".as_slice(),
+        b"HTTP/1.1 200 OK\r\nX A: 1".as_slice(),
+        b"HTTP/1.1 200 OK\r\n: v".as_slice(),
+        b"HTTP/1.1 200 OK\r\nX(A: 1".as_slice(),
+        b"HTTP/1.1 200 OK\r\nX-A: 1\r\nRAC".as_slice(),
+    ] {
+        assert!(
+            doc_header_day_du(bad).is_err(),
+            "header hỏng phải Err: {bad:?}"
+        );
+    }
+    let d = doc_header_day_du(b"HTTP/1.1 200 OK\r\nX-A: 1\r\nContent-Length: 2\r\n").unwrap();
+    assert_eq!(d.cl, Some(2));
+    assert_eq!(
+        d.headers,
+        vec![
+            ("x-a".into(), "1".into()),
+            ("content-length".into(), "2".into())
+        ]
+    );
+}

@@ -79,6 +79,11 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
     // **ST-1006**: có mặt TE (bất kỳ coding nào) để xét tổ hợp TE+CL ở cuối hàm.
     let mut co_te = false;
     for l in lines {
+        // **ST-1009**: dòng rỗng cuối khối (split thừa sau CRLF) bỏ qua; dòng không-`:`
+        // khác ⇒ Err thay vì nuốt im lặng.
+        if l.is_empty() {
+            continue;
+        }
         // **ST-1004** (RFC 9112 §5.2, đối xứng ST-996 phía server): dòng bắt đầu bằng
         // SP/HTAB là obs-fold — từ chối thay vì trim-đọc-thành-header-mới ở dưới
         // (đặc biệt nguy khi dòng gấp chứa `Content-Length:`/`Transfer-Encoding:`).
@@ -87,54 +92,60 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
                 "obs-fold không được hỗ trợ: dòng header bắt đầu bằng khoảng trắng".to_string(),
             );
         }
-        if let Some((k, v)) = l.split_once(':') {
-            // **ST-1004** (RFC 9112 §5): không khoảng trắng (BWS) giữa tên header và `:`.
-            if k.ends_with(' ') || k.ends_with('\t') {
-                return Err(format!("khoảng trắng giữa tên header và dấu `:`: `{k}`"));
-            }
-            let k = k.trim();
-            let v = v.trim();
-            if k.eq_ignore_ascii_case("content-length") {
-                let n = v
-                    .parse::<usize>()
-                    .map_err(|_| format!("Content-Length không hợp lệ: `{v}`"))?;
-                if let Some(cu) = out.cl {
-                    if cu != n {
-                        return Err("Content-Length lặp khác giá trị".to_string());
-                    }
-                }
-                out.cl = Some(n);
-            } else if k.eq_ignore_ascii_case("transfer-encoding") {
-                co_te = true;
-                // **ST-999** (RFC 9110 §5.3 + RFC 9112 §6.1): nhiều dòng TE tương
-                // đương một danh sách gộp bằng dấu phẩy — `chunked` ở **bất kỳ**
-                // dòng nào cũng là khung thân, dòng sau không được đè mất nó.
-                out.chunked = out.chunked
-                    || v.split(',')
-                        .any(|x| x.trim().eq_ignore_ascii_case("chunked"));
-            } else if k.eq_ignore_ascii_case("location") {
-                out.location = Some(v.to_string());
-            } else if k.eq_ignore_ascii_case("connection") {
-                // **ST-999** (RFC 9110 §5.3, §7.6.1): nối các dòng bằng dấu phẩy rồi
-                // xét danh sách gộp ở dưới như một dòng duy nhất.
-                if !ket_noi.is_empty() {
-                    ket_noi.push(',');
-                }
-                ket_noi.push_str(&v.to_ascii_lowercase());
-            } else if k.eq_ignore_ascii_case("content-encoding") {
-                // **ST-1006**: CE lặp khác giá trị ⇒ Err (khuôn CL lặp khác ở trên);
-                // trước đây dòng sau đè dòng trước — `gzip` rồi `identity` làm thân
-                // gzip được trả nguyên trạng như đã giải nén.
-                let m = v.trim().to_ascii_lowercase();
-                if let Some(cu) = &out.content_encoding {
-                    if *cu != m {
-                        return Err("Content-Encoding lặp khác giá trị".to_string());
-                    }
-                }
-                out.content_encoding = Some(m);
-            }
-            out.headers.push((k.to_ascii_lowercase(), v.to_string()));
+        let Some((k, v)) = l.split_once(':') else {
+            return Err(format!("dòng header thiếu dấu `:`: `{l}`"));
+        };
+        // **ST-1004** (RFC 9112 §5): không khoảng trắng (BWS) giữa tên header và `:`.
+        if k.ends_with(' ') || k.ends_with('\t') {
+            return Err(format!("khoảng trắng giữa tên header và dấu `:`: `{k}`"));
         }
+        let k = k.trim();
+        // **ST-1009** (RFC 9112 §5): tên header phải là token (khuôn `la_token_header`
+        // dùng chung với builder request; server đã kiểm tương đương từ ST-996).
+        if !crate::request::la_token_header(k) {
+            return Err(format!("tên header không hợp lệ: `{k}`"));
+        }
+        let v = v.trim();
+        if k.eq_ignore_ascii_case("content-length") {
+            let n = v
+                .parse::<usize>()
+                .map_err(|_| format!("Content-Length không hợp lệ: `{v}`"))?;
+            if let Some(cu) = out.cl {
+                if cu != n {
+                    return Err("Content-Length lặp khác giá trị".to_string());
+                }
+            }
+            out.cl = Some(n);
+        } else if k.eq_ignore_ascii_case("transfer-encoding") {
+            co_te = true;
+            // **ST-999** (RFC 9110 §5.3 + RFC 9112 §6.1): nhiều dòng TE tương
+            // đương một danh sách gộp bằng dấu phẩy — `chunked` ở **bất kỳ**
+            // dòng nào cũng là khung thân, dòng sau không được đè mất nó.
+            out.chunked = out.chunked
+                || v.split(',')
+                    .any(|x| x.trim().eq_ignore_ascii_case("chunked"));
+        } else if k.eq_ignore_ascii_case("location") {
+            out.location = Some(v.to_string());
+        } else if k.eq_ignore_ascii_case("connection") {
+            // **ST-999** (RFC 9110 §5.3, §7.6.1): nối các dòng bằng dấu phẩy rồi
+            // xét danh sách gộp ở dưới như một dòng duy nhất.
+            if !ket_noi.is_empty() {
+                ket_noi.push(',');
+            }
+            ket_noi.push_str(&v.to_ascii_lowercase());
+        } else if k.eq_ignore_ascii_case("content-encoding") {
+            // **ST-1006**: CE lặp khác giá trị ⇒ Err (khuôn CL lặp khác ở trên);
+            // trước đây dòng sau đè dòng trước — `gzip` rồi `identity` làm thân
+            // gzip được trả nguyên trạng như đã giải nén.
+            let m = v.trim().to_ascii_lowercase();
+            if let Some(cu) = &out.content_encoding {
+                if *cu != m {
+                    return Err("Content-Encoding lặp khác giá trị".to_string());
+                }
+            }
+            out.content_encoding = Some(m);
+        }
+        out.headers.push((k.to_ascii_lowercase(), v.to_string()));
     }
     // **ST-1006** (RFC 9112 §6.1/§6.2/§6.3 quy tắc 3): cấm CL trong message có TE
     // ở mọi dạng — trước đây chỉ chặn khi TE chứa `chunked`, còn `gzip`/`identity`

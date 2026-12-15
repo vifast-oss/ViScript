@@ -248,7 +248,7 @@ pub(crate) fn yeu_cau_http_than(
 }
 
 /// Token header hợp lệ theo RFC 9110 (tập ASCII đơn giản, không `:`/khoảng trắng/CR/LF).
-fn la_token_header(s: &str) -> bool {
+pub(crate) fn la_token_header(s: &str) -> bool {
     !s.is_empty()
         && s.bytes().all(|b| {
             b.is_ascii_alphanumeric()
