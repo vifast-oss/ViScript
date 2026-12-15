@@ -38,7 +38,7 @@ vis run --stdin < app.vis               # đọc chương trình từ stdin
 vis run --time app.vis                  # thêm "# time: …" ra stderr
 ```
 
-- `--strict-caps` bật mặc định; `--no-strict-caps` tắt tường minh (cảnh báo chỉ khi chương trình dùng `use pkg.*`).
+- `--strict-caps` bật mặc định; `--no-strict-caps` tắt tường minh (cảnh báo chỉ khi chương trình dùng `use pkg/...`).
 - `--dry` in cap rồi thoát; `--sandbox-check` in chẩn đoán sandbox;
 - `--explain-perms` in giải thích quyền đã cấp/bị chặn khi chạy.
 - `--sqlite-debug` in banner phiên bản SQLite + thông điệp thô từ SQLite (không lẫn với `--explain-perms`).
@@ -138,7 +138,7 @@ vis bundle --verify dist/app.visb       # CI: kiểm sha256/định dạng, khô
 vis bundle --list dist/app.visb         # liệt kê `<rel>\t<số byte>` từng tệp
 ```
 
-Gói chứa **nguồn** của cả đồ thị module (kể cả `use pkg.*` thì kèm `vis.lock` + `.vis/pkg/…`),
+Gói chứa **nguồn** của cả đồ thị module (kể cả `use pkg/...` thì kèm `vis.lock` + `.vis/pkg/…`),
 được kiểm `sha256` toàn khối khi mở. Đóng gói **từ chối** khi chương trình còn lỗi, khi `-o` trùng tệp đầu vào, hoặc đường dẫn
 không an toàn (tuyệt đối, `..`, trùng tên, tên thiết bị Windows…). Chạy `.visb` giữ nguyên cờ
 `vis run` (`--interp`, `--workers`, `--dry`, `--tap`, `--max-budget`…), đối số sau `--`, cwd và

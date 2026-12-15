@@ -13,7 +13,7 @@ ViScript có **82 phương thức lõi** gắn với kiểu của giá trị nh�
 > có nghĩa là tồn tại hàm module cùng tên. Gọi dạng hàm `list.x(xs, …)` khi tên **chỉ-method**
 > ⇒ `VS0301`; gọi dạng chấm `xs.x(…)` luôn đúng. Tên **chỉ-hàm** vẫn gọi được dạng chấm nhờ
 > sugar R5c (`xs.sort()`, `s.trim()`, `m.get_or(…)`) mà **không** cần `use`. Chỉ khi bảng ghi
-> “cả hai” mới gọi được `std.<module>.x(…)` sau `use std/<module>`.
+> “cả hai” mới gọi được `<module>.x(…)` sau `use std/<module>`.
 
 > Các khối mã dùng thẻ ```` ```python ```` theo quy ước tô màu của repo; nội dung bên trong là **ViScript** và đã chạy thật.
 

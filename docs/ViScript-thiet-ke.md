@@ -527,7 +527,7 @@ fn read_config(dir: cap[Dir]) -> Result[Config, AnyError]:
 > `trait Error: Show` mang **3 phương thức mặc định-less** (`message(self) -> str`, `source(self) -> Error?`, `span(self) -> str?`); mọi lỗi std là
 > **bản ghi dựng sẵn `Error { message: str, source: Error?, span: str? }`** (đệ quy qua `Error?`; `span`
 > là chuỗi `path:line:col`). `AnyError` là **alias bản ghi `Error`** (RecId(0)) — **VD-231** (A0 2026-11-19, thay nội dung proxy `VD-222 §5`; không có `dyn`; `?` không kiểm
-> biến thể lỗi). `std.json.decode` → **`Result[Json, Error]`** với **enum dựng sẵn `Json`**
+> biến thể lỗi). `json.decode` → **`Result[Json, Error]`** với **enum dựng sẵn `Json`**
 > (`Null/Bool/Num/Str/Arr/Obj`; `Num` giữ cả `int` lẫn `float` ở payload `{error}`). Giá trị `Json`
 > dùng `match` được; bản ghi `Error` in `print` chỉ `{message}`. `main -> Result[_, AnyError]` compile
 > sạch; `Err` ở `main` ⇒ exit 1 (đã có, VD-178).

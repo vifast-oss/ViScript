@@ -142,7 +142,7 @@ fn main():
 Ngoài `int` mili-giây, ViScript có literal **`Duration`** viết liền số + đơn vị
 (`ms/s/m/h/d`), ghép được (`2h30m`). In ra giữ dạng người viết; so sánh được với nhau.
 
-`Duration` là **kiểu riêng**, không tự đổi sang `int`: truyền vào `std.time.*(int)` là
+`Duration` là **kiểu riêng**, không tự đổi sang `int`: truyền vào `time.*(int)` là
 `VS0412`, cộng với `int` là `VS0414`. Cần mili-giây thì dùng `parse_duration`/`format_duration`
 hoặc giữ `int` từ đầu.
 
