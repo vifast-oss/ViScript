@@ -367,6 +367,20 @@ pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
     ghi_kho_atomic2(g).map(|(p, _)| p)
 }
 
+/// **ST-1015** — ghi tệp mới độc quyền (`create_new`) + `sync_all` trước khi đóng;
+/// dùng cho thư mục staging mới tạo của Global Store/vendor (chưa chmod).
+pub(super) fn ghi_file_sync(p: &Path, bytes: &[u8]) -> Result<(), String> {
+    use std::io::Write;
+    let mut f = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(p)
+        .map_err(|e| format!("lỗi ghi `{}`: {e}", p.display()))?;
+    f.write_all(bytes)
+        .and_then(|_| f.sync_all())
+        .map_err(|e| format!("lỗi ghi `{}`: {e}", p.display()))
+}
+
 /// **ST-896** — như [`ghi_kho_atomic`] nhưng trả thêm cờ `true` chỉ khi chính lời gọi này
 /// thắng `rename` tạo thư mục đích (dùng cho rollback chính xác, không TOCTOU).
 pub fn ghi_kho_atomic2(g: &GoiNoiDung) -> Result<(PathBuf, bool), String> {
@@ -446,12 +460,14 @@ pub fn ghi_kho_atomic2(g: &GoiNoiDung) -> Result<(PathBuf, bool), String> {
                 std::fs::create_dir_all(d)
                     .map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
             }
-            std::fs::write(&p, f.noi_dung.as_bytes())
-                .map_err(|e| format!("lỗi ghi `{}`: {e}", p.display()))?;
+            // **ST-1015**: sync nội dung trước khi đóng (chống kẹt hash khi mất điện).
+            ghi_file_sync(&p, f.noi_dung.as_bytes())?;
             chmod(&p, 0o444);
         }
-        std::fs::write(tmp.join(".vis-tree.sha256"), format!("{}\n", g.tree_sha256))
-            .map_err(|e| format!("lỗi ghi `.vis-tree.sha256`: {e}"))?;
+        ghi_file_sync(
+            &tmp.join(".vis-tree.sha256"),
+            format!("{}\n", g.tree_sha256).as_bytes(),
+        )?;
         chmod(&tmp.join(".vis-tree.sha256"), 0o444);
         if let Some(p) = dest.parent() {
             std::fs::create_dir_all(p)
@@ -460,6 +476,8 @@ pub fn ghi_kho_atomic2(g: &GoiNoiDung) -> Result<(PathBuf, bool), String> {
         match std::fs::rename(&tmp, &dest) {
             Ok(()) => {
                 da_tao = true;
+                // **ST-1015**: fsync thư mục cha sau rename để tên gói bền qua sự cố.
+                super::dong_bo_cha(&dest);
                 // đánh dấu chỉ đọc SAU rename (rename thư mục cần quyền ghi trên chính nó)
                 chan_dir(&dest);
                 Ok(())
@@ -808,6 +826,19 @@ mod tests_st994 {
         ghi_nhan_goc_vao(&p, "/tmp/du-an");
         assert_eq!(std::fs::read(&dich).unwrap(), b"nguyen");
         assert!(p.symlink_metadata().unwrap().file_type().is_symlink());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1015_ghi_file_sync_dung_noi_dung_va_create_new() {
+        let d = std::env::temp_dir().join(format!("vis-st1015-sync-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("tep");
+        ghi_file_sync(&p, b"abc").expect("ghi lần đầu");
+        assert_eq!(std::fs::read(&p).unwrap(), b"abc");
+        let e = ghi_file_sync(&p, b"khac").unwrap_err();
+        assert!(e.contains("lỗi ghi"), "{e}");
+        assert_eq!(std::fs::read(&p).unwrap(), b"abc");
         let _ = std::fs::remove_dir_all(&d);
     }
 }

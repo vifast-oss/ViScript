@@ -390,7 +390,7 @@ fn lenh_vendor(args: &[String]) -> Result<(), String> {
         let dest = out_dir.join(format!("{}@{}", g.name, g.version));
         // **ST-949** — ghi staging kề đích rồi hoán đổi bằng rename cùng thư mục
         // (nguyên tử theo từng gói); lỗi giữa chừng không đụng vào bản vendor cũ.
-        // Cố ý không fsync từng tệp: nhất quán với `store::ghi_kho_atomic2`.
+        // **ST-1015**: fsync từng tệp + fsync thư mục cha sau rename (như ST-1002/1003).
         let (tmp, bak) = tao_staging(&out_dir)?;
         let ket = (|| -> Result<(), String> {
             for f in &nd.files {
@@ -399,12 +399,13 @@ fn lenh_vendor(args: &[String]) -> Result<(), String> {
                     std::fs::create_dir_all(d)
                         .map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
                 }
-                std::fs::write(&p, f.noi_dung.as_bytes())
-                    .map_err(|e| format!("không ghi được `{}`: {e}", p.display()))?;
+                store::ghi_file_sync(&p, f.noi_dung.as_bytes())?;
             }
             let tree = g.tree_sha256.as_deref().unwrap_or(&nd.tree_sha256);
-            std::fs::write(tmp.join(".vis-tree.sha256"), format!("{tree}\n"))
-                .map_err(|e| format!("không ghi được `.vis-tree.sha256`: {e}"))?;
+            store::ghi_file_sync(
+                &tmp.join(".vis-tree.sha256"),
+                format!("{tree}\n").as_bytes(),
+            )?;
             if dest.symlink_metadata().is_ok() {
                 // Có đích cũ (kể cả symlink hỏng): đổi chỗ trước vì rename thư mục
                 // đè lên thư mục tồn tại bị từ chối trên cả Linux lẫn Windows.
@@ -418,10 +419,12 @@ fn lenh_vendor(args: &[String]) -> Result<(), String> {
                         bak.display()
                     ));
                 }
+                super::dong_bo_cha(&dest);
                 let _ = store::xoa_cay(&bak);
             } else {
                 std::fs::rename(&tmp, &dest)
                     .map_err(|e| format!("không chuyển staging vào `{}`: {e}", dest.display()))?;
+                super::dong_bo_cha(&dest);
             }
             Ok(())
         })();
