@@ -143,6 +143,31 @@ impl Fixture {
         }
         out
     }
+    fn lock_bo_sig(&self) -> String {
+        self.lock
+            .lines()
+            .filter(|l| !l.starts_with("sig = "))
+            .fold(String::new(), |mut s, l| {
+                s.push_str(l);
+                s.push('\n');
+                s
+            })
+    }
+    fn lock_sai_sig(&self) -> String {
+        let mut out = String::new();
+        for line in self.lock.lines() {
+            if let Some(rest) = line.strip_prefix("sig = \"") {
+                let mut s = rest.to_string();
+                let first = s.chars().next().unwrap();
+                s.replace_range(0..1, if first == '0' { "1" } else { "0" });
+                out.push_str(&format!("sig = \"{s}\n"));
+            } else {
+                out.push_str(line);
+                out.push('\n');
+            }
+        }
+        out
+    }
     fn don(&self) {
         let _ = std::fs::remove_dir_all(&self.d);
     }
@@ -241,5 +266,55 @@ fn st922_sync_fastpath_url_van_kiem_require_sig() {
     );
     assert_eq!(c, 2, "fast-path url+ phải bị chặn: {e}");
     assert!(e.contains("VS0708"), "{e}");
+    f.don();
+}
+
+#[test]
+fn st939_sync_fastpath_registry_van_kiem_require_sig() {
+    let f = fixture("regfast");
+    // Gói đã nằm trong Global Store từ `add` không cờ ⇒ đi fast-path registry, nhưng
+    // vẫn phải bị chặn khi chữ ký trong lock bị sai hoặc thiếu với --require-sig.
+    f.dat_lock(&f.lock_sai_sig());
+    let (c, _o, e) = vis(
+        &f.app,
+        &f.home,
+        &[
+            "sync",
+            "--locked",
+            "--require-sig",
+            "--registry-key",
+            &f.pub_hex,
+        ],
+    );
+    assert_eq!(c, 2, "fast-path registry sai sig phải bị chặn: {e}");
+    assert!(e.contains("VS0708"), "{e}");
+    f.dat_lock(&f.lock_bo_sig());
+    let (c, _o, e) = vis(
+        &f.app,
+        &f.home,
+        &[
+            "sync",
+            "--locked",
+            "--require-sig",
+            "--registry-key",
+            &f.pub_hex,
+        ],
+    );
+    assert_eq!(c, 2, "fast-path registry thiếu sig phải bị chặn: {e}");
+    assert!(e.contains("VS0708"), "{e}");
+    // Đối chứng: sig nguyên vẹn ⇒ xanh.
+    f.dat_lock(&f.lock);
+    let (c, o, e) = vis(
+        &f.app,
+        &f.home,
+        &[
+            "sync",
+            "--locked",
+            "--require-sig",
+            "--registry-key",
+            &f.pub_hex,
+        ],
+    );
+    assert_eq!(c, 0, "{o}{e}");
     f.don();
 }

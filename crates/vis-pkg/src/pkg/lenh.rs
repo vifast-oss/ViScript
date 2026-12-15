@@ -360,6 +360,24 @@ fn cai_tu_khoa(
                 url,
             )?;
         }
+        // **ST-939 (F1)** — nguồn registry+: kiểm chữ ký ngay đây trước mọi đường
+        // kho-có-sẵn/vendor, đối xứng khối url+ phía trên (trước đây chỉ kiểm ở nhánh
+        // tải mới nên gói đã có trong kho/vendor bỏ qua hoàn toàn). Nhánh tải mới kiểm
+        // lại lần nữa — xác minh thuần nên kiểm trùng vô hại.
+        if let Some(base) = g.source.strip_prefix("registry+") {
+            let base_n = nguon::chuan_hoa_registry(base, cwd)?;
+            let https = base_n.starts_with("https://");
+            let duoc_mien = tc.allow_unsigned && (!https || super::sparse::la_loopback(&base_n));
+            super::kiem_chu_ky_goi(
+                &g.name,
+                &g.version,
+                (g.archive_sha256.as_deref(), Some(tree)),
+                g.sig.as_deref(),
+                &keys,
+                https || tc.require_sig,
+                duoc_mien,
+            )?;
+        }
         let dest = home::duong_kho(&g.name, &g.version, tree);
         match std::fs::symlink_metadata(&dest) {
             Ok(md) if md.file_type().is_symlink() => {
