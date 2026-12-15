@@ -62,7 +62,7 @@ const CHUONG_TRINH: &str = r#"fn main():
 /// 4 dạng × 3 kiểu + biên âm/quá dài/start>end; hai engine cùng byte stdout.
 #[test]
 fn cat_lat_hai_engine() {
-    let (ca, oa, ea) = chay("duong", CHUONG_TRINH, &["run", "--no-cache"]);
+    let (ca, oa, ea) = chay("duong", CHUONG_TRINH, &["run", "--interp", "--no-cache"]);
     assert_eq!(ca, 0, "interp: {oa} {ea}");
     let (cb, ob, eb) = chay("duong-vm", CHUONG_TRINH, &["run", "--no-cache"]);
     assert_eq!(cb, 0, "VM: {ob} {eb}");
@@ -105,7 +105,7 @@ fn cat_lat_ca_am() {
 #[test]
 fn cat_lat_incl_am_sau() {
     let src = "fn main():\n    let xs = [0, 1, 2, 3, 4]\n    print(xs[..=-100])\n    print(xs[..=-5])\n    print(xs[..=-1])\n    print(xs[2..=-100])\n    print(xs[-100..=-1])\n    print(\"aốb\"[..=-100])\n";
-    let (ca, oa, ea) = chay("incl-am", src, &["run", "--no-cache"]);
+    let (ca, oa, ea) = chay("incl-am", src, &["run", "--interp", "--no-cache"]);
     assert_eq!(ca, 0, "interp: {oa} {ea}");
     let (cb, ob, eb) = chay("incl-am-vm", src, &["run", "--no-cache"]);
     assert_eq!(cb, 0, "VM: {ob} {eb}");

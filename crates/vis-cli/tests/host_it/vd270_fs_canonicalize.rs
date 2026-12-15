@@ -412,7 +412,7 @@ fn quyen_doc_trong_root_khong_can_write() {
     };
     viet_tep(&d.join("f.vis"), &src);
     for args in [
-        vec!["run", "--strict-caps", "f.vis"],
+        vec!["run", "--interp", "--strict-caps", "f.vis"],
         vec!["run", "--strict-caps", "--no-cache", "f.vis"],
     ] {
         let r1 = chay(
@@ -453,6 +453,7 @@ fn quyen_ngoai_root_bi_chan() {
             &[
                 std::ffi::OsStr::new("run"),
                 std::ffi::OsStr::new("--strict-caps"),
+                std::ffi::OsStr::new("--interp"),
                 std::ffi::OsStr::new("f.vis"),
             ],
         );

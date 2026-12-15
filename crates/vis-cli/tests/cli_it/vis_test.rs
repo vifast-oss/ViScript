@@ -253,7 +253,7 @@ fn err_bien_dich_ra_cung_ma_o_vm() {
     let d = tam("biendich");
     std::fs::write(d.join("sai.vis"), "let x: int = \"chuoi\"\n").expect("ghi");
     std::fs::write(d.join("sai.err"), "VS0412\n").expect("ghi");
-    let (ci, oi, ei) = vis(&["test", "--no-strict-caps", d.to_str().unwrap()]);
+    let (ci, oi, ei) = vis(&["test", "--interp", "--no-strict-caps", d.to_str().unwrap()]);
     let (cv, ov, ev) = vis(&["test", "--no-strict-caps", d.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp phải ok: {oi} {ei}");
     assert_eq!(cv, 0, "--vm phải ok (cùng mã VS0412): {ov} {ev}");

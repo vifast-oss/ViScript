@@ -492,6 +492,7 @@ fn ca_luc_chay_check_rong_hai_duong_giong() {
         let (c3, t3) = chay(&[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
+            std::ffi::OsStr::new("--interp"),
             p.as_os_str(),
         ]);
         let (d1, d2, d3) = (doc_check(&t1), doc_run(&t2), doc_run(&t3));
@@ -547,6 +548,7 @@ fn ca_xanh_ba_duong_khop_stdout() {
         let (c2, t2) = chay(&[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
+            std::ffi::OsStr::new("--interp"),
             p.as_os_str(),
         ]);
         let (c3, t3) = chay(&[

@@ -138,7 +138,7 @@ fn repeat_3_toan_xanh_du_lan_va_co_hau_to() {
     ghi(&d, "b.vis", HAI);
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--no-strict-caps", "--repeat", "3", ds]);
+    let (c, o, e) = vis(&["test", "--interp", "--no-strict-caps", "--repeat", "3", ds]);
     assert_eq!(c, 0, "{o} {e}");
     assert_eq!(
         o,

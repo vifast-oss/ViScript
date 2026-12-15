@@ -50,7 +50,16 @@ fn st872b_slash_va_tu_choi_dot_cu() {
         &d.join("main.vis"),
         "use std/math\nuse ./lib/a as a\nfrom ./lib/b use gia_tri\nfn main():\n    print(math.floor(2.9))\n    print(a.cong(1))\n    print(gia_tri() + 2)\n",
     );
-    let (c, o, e) = chay(&d, &["run", "--no-strict-caps", "--no-cache", "main.vis"]);
+    let (c, o, e) = chay(
+        &d,
+        &[
+            "run",
+            "--interp",
+            "--no-strict-caps",
+            "--no-cache",
+            "main.vis",
+        ],
+    );
     assert_eq!(c, 0, "{o}\n{e}");
     let (cv, ov, ev) = chay(&d, &["run", "--no-strict-caps", "--no-cache", "main.vis"]);
     assert_eq!(cv, 0, "{ov}\n{ev}");
@@ -182,7 +191,10 @@ fn main():
     let (c, o, e) = chay(&d, &["check", path]);
     assert_eq!(c, 0, "check: {o}\n{e}");
     let want = "2\n3\n4\n4\na@b\nok\nfoo\n11\n";
-    let (ci, oi, ei) = chay(&d, &["run", "--no-strict-caps", "--no-cache", path]);
+    let (ci, oi, ei) = chay(
+        &d,
+        &["run", "--interp", "--no-strict-caps", "--no-cache", path],
+    );
     assert_eq!(ci, 0, "interp: {oi}\n{ei}");
     let (cv, ov, ev) = chay(&d, &["run", "--no-strict-caps", "--no-cache", path]);
     assert_eq!(cv, 0, "vm: {ov}\n{ev}");

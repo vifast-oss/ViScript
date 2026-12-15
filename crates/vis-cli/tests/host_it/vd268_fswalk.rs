@@ -257,7 +257,7 @@ fn walk_ngoai_quyen_bi_chan() {
         duong(&root)
     );
     viet_tep(&d.join("f.vis"), &src);
-    let r1 = chay(&d, &["run", "--no-strict-caps", "f.vis"]);
+    let r1 = chay(&d, &["run", "--interp", "--no-strict-caps", "f.vis"]);
     let r2 = chay(&d, &["run", "--no-strict-caps", "--no-cache", "f.vis"]);
     assert_eq!(r1.0, 2, "interp phải exit 2: {r1:?}");
     assert_eq!(r2.0, 2, "vm phải exit 2: {r2:?}");

@@ -135,7 +135,7 @@ fn run_interp_va_vm_bao_dung_tep_dong_cot() {
     let mut sai: Vec<String> = Vec::new();
     for (ca, ma, dong, cot) in CA {
         let main = tep(ca, "main.vis");
-        let a = chay(&["run", &main]);
+        let a = chay(&["run", "--interp", &main]);
         let b = chay(&["run", "--no-cache", &main]);
         let mong = format!("mod.vish:{dong}:{cot}: error {ma}:");
         for (nhan, k) in [("run", &a), ("run --vm", &b)] {

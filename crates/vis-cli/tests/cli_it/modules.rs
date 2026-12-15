@@ -60,7 +60,7 @@ fn hai_tang_noi_dung_dung() {
 #[test]
 fn vm_va_interp_cung_ket_qua() {
     let p = tep("co-ban/main.vis");
-    let a = chay(&["run", "--no-strict-caps", &p], &[]);
+    let a = chay(&["run", "--no-strict-caps", "--interp", &p], &[]);
     let b = chay(
         &["run", "--no-strict-caps", &p],
         &[("XDG_CACHE_HOME", "/tmp/vis-mod-test-cache")],
@@ -317,7 +317,7 @@ fn vm_trap_module_trung_byte_span_bao_dung_tep() {
         }
         let main = d.join("main.vis").to_string_lossy().to_string();
         let vm = chay(&["run", "--no-strict-caps", "--no-cache", &main], &[]);
-        let ip = chay(&["run", "--no-strict-caps", &main], &[]);
+        let ip = chay(&["run", "--no-strict-caps", "--interp", &main], &[]);
         assert_eq!(vm.code, 101, "{ten}: VM phải trap VS0502 — {}", vm.err);
         assert_eq!(ip.code, 101, "{ten}: interp phải trap VS0502 — {}", ip.err);
         assert!(

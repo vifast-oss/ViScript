@@ -114,7 +114,7 @@ fn tam(tag: &str) -> PathBuf {
 #[test]
 fn sach_in_stdout_va_exit_0() {
     let src = "fn main():\n    print(\"xin chao\")\n";
-    for extra in [&["--stdin"][..], &["--stdin"][..]] {
+    for extra in [&["--stdin", "--interp"][..], &["--stdin"][..]] {
         let (ma, out, err) = chay_text(&[&["run"][..], extra].concat(), src);
         assert_eq!(ma, 0, "sạch ⇒ 0; args={extra:?}; stderr: {err}");
         assert_eq!(out, "xin chao\n", "args={extra:?}");

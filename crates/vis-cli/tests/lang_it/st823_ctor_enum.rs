@@ -77,7 +77,7 @@ fn main():
 
 #[test]
 fn ctor_rong_va_unit_variant_hai_engine() {
-    let (ca, oa, ea) = chay("duong", DUONG, &["run", "--no-cache"]);
+    let (ca, oa, ea) = chay("duong", DUONG, &["run", "--interp", "--no-cache"]);
     assert_eq!(ca, 0, "interp: {oa} {ea}");
     let (cb, ob, eb) = chay("duong-vm", DUONG, &["run", "--no-cache"]);
     assert_eq!(cb, 0, "VM: {ob} {eb}");

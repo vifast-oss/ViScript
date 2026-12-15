@@ -62,7 +62,7 @@ fn vm_chay_ham_main_nhu_interp() {
         "mainfn",
         "fn giu[T](x: T) -> T:\n    x\n\nfn main() -> ():\n    print(giu(42))\n",
     );
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
@@ -93,7 +93,7 @@ fn let_annot_t_trong_than_generic_parity() {
     let path = p.to_str().unwrap();
     let (c1, o1, e1) = chay(&["check", path]);
     assert_eq!(c1, 0, "check phải xanh: {o1} {e1}");
-    let (c2, o2, e2) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
+    let (c2, o2, e2) = chay(&["run", "--interp", "--no-cache", "--no-strict-caps", path]);
     assert_eq!(c2, 0, "interp phải chạy: {o2} {e2}");
     assert_eq!(o2, "42\nhi\n");
     let (c3, o3, e3) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
@@ -183,7 +183,7 @@ fn main():
     let path = p.to_str().unwrap();
     let (c0, o0, e0) = chay(&["check", path]);
     assert_eq!(c0, 0, "check phải xanh: {o0} {e0}");
-    let (ci, oi, ei) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-cache", "--no-strict-caps", path]);
     let (cv, ov, ev) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
@@ -230,7 +230,7 @@ fn main():
     let path = p.to_str().unwrap();
     let (c0, o0, e0) = chay(&["check", path]);
     assert_eq!(c0, 0, "check phải xanh: {o0} {e0}");
-    let (ci, oi, ei) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-cache", "--no-strict-caps", path]);
     let (cv, ov, ev) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
@@ -269,7 +269,7 @@ fn main():
     let path = p.to_str().unwrap();
     let (c0, o0, e0) = chay(&["check", path]);
     assert_eq!(c0, 0, "check phải xanh: {o0} {e0}");
-    let (ci, oi, ei) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-cache", "--no-strict-caps", path]);
     let (cv, ov, ev) = chay(&["run", "--no-cache", "--no-strict-caps", path]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");

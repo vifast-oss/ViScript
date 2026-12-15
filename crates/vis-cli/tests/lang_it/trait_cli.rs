@@ -34,7 +34,7 @@ const TRAIT_SHOW: &str = "type Hop:\n    gia_tri: int\n\nimpl Show for Hop:\n   
 #[test]
 fn dispatch_impl_show_chay_ca_hai_duong() {
     let p = tam("show", TRAIT_SHOW);
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
@@ -212,7 +212,7 @@ fn main() -> ():
     print(qua_dyn(h))
 "#;
     let p = tam("async-trait", body);
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
@@ -265,7 +265,7 @@ fn main() -> ():
     print(qua_dyn(h))
 "#;
     let p = tam("async-default", body);
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
@@ -306,7 +306,7 @@ fn main():
     print(e.cancel())
 "#;
     let p = tam("st844-tasks", body);
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
@@ -328,7 +328,7 @@ fn main():
     print(await s)
 "#;
     let p = tam("st844-named-async", body);
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
@@ -438,7 +438,7 @@ fn main():
     print(await spawn e.cong(5))
 "#;
     let p = tam("st845b-spawn-dyn", body);
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
@@ -498,7 +498,7 @@ fn main():
     print("xong")
 "#;
     let p = tam("st844b-scope", body);
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");
@@ -512,7 +512,7 @@ fn main():
 fn scope_gia_tri_va_trap_parity() {
     let gia_tri = "fn f() -> int:\n    scope:\n        41\n\nfn main():\n    print(f() + 1)\n";
     let p = tam("st844b-scope-value", gia_tri);
-    let (ci, oi, _) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, _) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, _) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!((ci, cv), (0, 0));
     assert_eq!(oi, "42\n");
@@ -533,7 +533,7 @@ fn main():
     print("sau")
 "#;
     let p = tam("st844b-scope-trap", body);
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_ne!(ci, 0, "interp phải trap: {ei}");
     assert_ne!(cv, 0, "vm phải trap: {ev}");
@@ -563,7 +563,7 @@ fn spawn_closure_capture_chi_doc_vs0413() {
     let (c, o, e) = chay(&["check", p.to_str().unwrap()]);
     let tap = format!("{o}{e}");
     assert_eq!(c, 0, "không được đỏ oan: {tap}");
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(oi, "1\n0\n");
 }
@@ -574,7 +574,7 @@ fn spawn_closure_capture_chi_doc_vs0413() {
 fn spawn_closure_ten_va_lambda_inline() {
     let good = "fn main():\n    let t = spawn (fn(y: int, x: int) -> int:\n        x * 10 + y\n    )(--x: 3, --y: 4)\n    print(await t)\n    let f = fn(y: int, x: int) -> int: x * 100 + y\n    let t2 = spawn f(--y: 5, --x: 6)\n    print(await t2)\n";
     let p = tam("st844c2-ten-good", good);
-    let (ci, oi, ei) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (ci, oi, ei) = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
     let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp: {ei}");
     assert_eq!(cv, 0, "vm: {ev}");

@@ -1309,8 +1309,11 @@ fn main():
     )
     .unwrap();
     for vm in [false, true] {
-        let args: &[&str] = &["run", "main.vis"];
-        let o = chay(args, &d);
+        let mut args: Vec<&str> = vec!["run", "main.vis"];
+        if !vm {
+            args.push("--interp");
+        }
+        let o = chay(&args, &d);
         assert!(o.status.success(), "vm={vm}: {}", stderr(&o));
         assert_eq!(stdout(&o), "7\n8\n4\n6\n", "vm={vm}");
     }
@@ -1329,8 +1332,11 @@ fn main():
     )
     .unwrap();
     for vm in [false, true] {
-        let args: &[&str] = &["run", "khong_impl.vis"];
-        let o = chay(args, &d);
+        let mut args: Vec<&str> = vec!["run", "khong_impl.vis"];
+        if !vm {
+            args.push("--interp");
+        }
+        let o = chay(&args, &d);
         assert!(!o.status.success(), "không impl phải bị chối (vm={vm})");
         assert!(
             stderr(&o).contains("VS0412"),

@@ -333,7 +333,7 @@ fn http_sai_kieu() {
         out2.contains("VS0301") && out2.contains("std.http"),
         "check phải báo module `std.http` chưa được `use`: {out2}"
     );
-    for flags in [&[][..], &[][..], &["--no-cache"][..]] {
+    for flags in [&["--interp"][..], &[][..], &["--no-cache"][..]] {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
         cmd.arg("run").arg("--no-strict-caps").args(flags);
         let o3 = cmd.arg(&p2).output().expect("vis run");

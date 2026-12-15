@@ -132,7 +132,10 @@ fn main():
     let (c0, o0, e0) = chay(&d, &["check", path]);
     assert_eq!(c0, 0, "check: {o0}\n{e0}");
     let want = "A:x\nB:y\nA:x\nA:x\n1\n2\nA:x\nA:x\nA:x1\nA:x\nA:x\n42\n1\nx\ntrue\n";
-    let (ci, oi, ei) = chay(&d, &["run", "--no-cache", "--no-strict-caps", path]);
+    let (ci, oi, ei) = chay(
+        &d,
+        &["run", "--interp", "--no-cache", "--no-strict-caps", path],
+    );
     assert_eq!(ci, 0, "interp: {ei}");
     let (cv, ov, ev) = chay(&d, &["run", "--no-cache", "--no-strict-caps", path]);
     assert_eq!(cv, 0, "vm: {ev}");
@@ -189,7 +192,10 @@ fn main():
     let (c0, o0, e0) = chay(&d, &["check", mp]);
     assert_eq!(c0, 0, "check sản phẩm: {o0}\n{e0}");
     let want = "84\na@b:c@d\n7\n8\n9\n";
-    let (ci, oi, ei) = chay(&d, &["run", "--no-cache", "--no-strict-caps", mp]);
+    let (ci, oi, ei) = chay(
+        &d,
+        &["run", "--interp", "--no-cache", "--no-strict-caps", mp],
+    );
     assert_eq!(ci, 0, "interp sản phẩm: {ei}");
     let (cv, ov, ev) = chay(&d, &["run", "--no-cache", "--no-strict-caps", mp]);
     assert_eq!(cv, 0, "vm sản phẩm: {ev}");

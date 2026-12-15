@@ -86,6 +86,7 @@ fn loc_theo_ten_test_fn_mot_va_nhieu() {
 
     let (ci, oi, ei) = vis(&[
         "test",
+        "--interp",
         "--no-strict-caps",
         "--filter",
         "alpha",

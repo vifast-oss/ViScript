@@ -444,7 +444,7 @@ fn use_pkg_chay_that_interp_vm_parity() {
         &d.join("src/main.vis"),
         "from pkg/http use http_version\n\nfn main():\n    print(http_version())\n",
     );
-    let (c0, o0, e0) = vis(&d, &["run"]);
+    let (c0, o0, e0) = vis(&d, &["run", "--interp"]);
     assert_eq!(c0, 0, "interp: {e0}");
     assert_eq!(o0, "100\n");
     let (c1, o1, e1) = vis(&d, &["run", "--no-cache"]);

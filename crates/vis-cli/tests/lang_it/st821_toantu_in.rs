@@ -56,7 +56,7 @@ fn in_nam_kieu_hai_engine() {
     print(not 1 in xs)
     print(1 + 1 in xs)
 "#;
-    let (ca, oa, ea) = chay("duong", src, &["run", "--no-cache"]);
+    let (ca, oa, ea) = chay("duong", src, &["run", "--interp", "--no-cache"]);
     assert_eq!(ca, 0, "interp: {oa} {ea}");
     let (cb, ob, eb) = chay("duong-vm", src, &["run", "--no-cache"]);
     assert_eq!(cb, 0, "VM: {ob} {eb}");

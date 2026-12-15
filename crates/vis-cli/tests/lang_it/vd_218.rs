@@ -78,7 +78,7 @@ fn builtin_len_as_value_khong_lo_prefix() {
 #[test]
 fn in_gia_tri_some_o_ca_hai_duong() {
     let src = "fn main():\n    let f = Some\n    let g = Ok\n    print(f)\n    print(g)\n";
-    let a = chay("print", src, &[]);
+    let a = chay("print", src, &["--interp"]);
     let b = chay("print-vm", src, &[]);
     assert_eq!(a.1, b.1, "stdout phải giống nhau");
     assert!(a.1.contains("<builtin Some>"), "interp: {a:?}");

@@ -158,7 +158,7 @@ fn cache_v1_bi_bo_source_bien_dich_lai_chay_dung_hai_engine() {
     );
 
     // (4) Cùng source chạy đúng trên **interp** và **VM --no-cache** (hai engine, không cache).
-    let (ci, oi, ei) = chay(&cache, &src, &[]);
+    let (ci, oi, ei) = chay(&cache, &src, &["--interp"]);
     assert_eq!(ci, 0, "interp: {ei:?}");
     assert_eq!(oi, b"42\n", "interp phải in đúng 42");
 
