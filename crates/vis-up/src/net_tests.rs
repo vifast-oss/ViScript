@@ -207,6 +207,9 @@ fn st1111_parse_url_tu_choi_ipv6_tran_va_thieu_ngoac() {
             "{bad}: {e}"
         );
     }
+    for bad in ["http://foo]bar/x", "https://foo[bar/x", "https://a]b:443/"] {
+        assert!(super::parse_url(bad).is_err(), "{bad}");
+    }
     let u = super::parse_url("http://127.0.0.1:8080/x").unwrap();
     assert_eq!((u.host.as_str(), u.port), ("127.0.0.1", 8080));
 }

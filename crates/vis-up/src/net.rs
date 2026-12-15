@@ -188,6 +188,10 @@ fn parse_url(url: &str) -> Result<Url, String> {
     if host.is_empty() || host == "[]" {
         return Err(format!("visup: URL thiếu host: {url}"));
     }
+    // **ST-1153**: `[`/`]` lạc trong host không bọc IPv6 là URL hỏng.
+    if !auth.starts_with('[') && (host.contains('[') || host.contains(']')) {
+        return Err(format!("visup: host chứa ngoặc vuông không hợp lệ: {url}"));
+    }
     let host_header = if (scheme == "https" && port == 443) || (scheme == "http" && port == 80) {
         host.clone()
     } else {
