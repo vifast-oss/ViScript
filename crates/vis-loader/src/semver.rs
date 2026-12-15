@@ -283,27 +283,47 @@ impl Khoang {
     }
 
     /// Chặn trên **không kể** — chỉ `^`/`~` có; luật Cargo, phụ thuộc `n`.
+    /// **ST-1101**: `checked_add` — tràn `u64` trả `None` (khop dùng nhánh tương đương).
     fn tren(self) -> Option<Version> {
         match self.tt {
-            ToanTu::Caret => Some(match self.n {
+            ToanTu::Caret => match self.n {
                 // `^0` ⇒ <1.0.0
-                1 => Version::moi(self.major + 1, 0, 0),
+                1 => self.major.checked_add(1).map(|m| Version::moi(m, 0, 0)),
                 // `^0.0` ⇒ <0.1.0; `^1.2` ⇒ <2.0.0
-                2 if self.major == 0 => Version::moi(0, self.minor + 1, 0),
-                2 => Version::moi(self.major + 1, 0, 0),
+                2 if self.major == 0 => self.minor.checked_add(1).map(|m| Version::moi(0, m, 0)),
+                2 => self.major.checked_add(1).map(|m| Version::moi(m, 0, 0)),
                 // `^0.2.3` ⇒ <0.3.0; `^0.0.3` ⇒ <0.0.4; `^1.2.3` ⇒ <2.0.0
-                _ if self.major > 0 => Version::moi(self.major + 1, 0, 0),
-                _ if self.minor > 0 => Version::moi(0, self.minor + 1, 0),
-                _ => Version::moi(0, 0, self.patch + 1),
-            }),
-            ToanTu::Tilde => Some(if self.n == 1 {
-                // `~1` ⇒ <2.0.0
-                Version::moi(self.major + 1, 0, 0)
-            } else {
-                // `~1.2` / `~1.2.3` / `~0.0.3` ⇒ <major.(minor+1).0
-                Version::moi(self.major, self.minor + 1, 0)
-            }),
+                _ if self.major > 0 => self.major.checked_add(1).map(|m| Version::moi(m, 0, 0)),
+                _ if self.minor > 0 => self.minor.checked_add(1).map(|m| Version::moi(0, m, 0)),
+                _ => self.patch.checked_add(1).map(|p| Version::moi(0, 0, p)),
+            },
+            ToanTu::Tilde => {
+                if self.n == 1 {
+                    // `~1` ⇒ <2.0.0
+                    self.major.checked_add(1).map(|m| Version::moi(m, 0, 0))
+                } else {
+                    // `~1.2` / `~1.2.3` / `~0.0.3` ⇒ <major.(minor+1).0
+                    self.minor
+                        .checked_add(1)
+                        .map(|m| Version::moi(self.major, m, 0))
+                }
+            }
             _ => None,
+        }
+    }
+
+    /// **ST-1101** — khi `tren()` tràn `u64`, kiểm cận trên vô hình bằng tiền tố tương đương.
+    fn duoi_khong_tran(self, v: &Version) -> bool {
+        match self.tt {
+            ToanTu::Caret => match self.n {
+                2 if self.major == 0 => v.major == 0,
+                _ if self.major == 0 && self.minor == 0 && self.n >= 3 => {
+                    v.major == 0 && v.minor == 0
+                }
+                _ => v.major == self.major,
+            },
+            ToanTu::Tilde => v.major == self.major,
+            _ => false,
         }
     }
 
@@ -317,8 +337,13 @@ impl Khoang {
             ToanTu::Nho => *v < san,
             ToanTu::NhoBang => *v <= san,
             ToanTu::Caret | ToanTu::Tilde => {
-                // `tren()` luôn `Some` cho hai toán tử này.
-                *v >= san && self.tren().is_some_and(|t| *v < t)
+                if *v < san {
+                    return false;
+                }
+                match self.tren() {
+                    Some(t) => *v < t,
+                    None => self.duoi_khong_tran(v),
+                }
             }
         }
     }
@@ -709,6 +734,25 @@ mod tests {
         assert_ne!(req(">=1.0.0"), req(">1.0.0"));
         // #115: dạng thiếu thành phần không còn hợp lệ.
         assert!(VersionReq::parse("^1.2").is_err());
+    }
+
+    #[test]
+    fn st1101_tren_tran_u64_khong_panic() {
+        let max = "18446744073709551615";
+        let r = req(&format!("^{max}.0.0"));
+        assert!(r.khop(&v(&format!("{max}.0.0"))));
+        assert!(r.khop(&v(&format!("{max}.9.9"))));
+        assert!(!r.khop(&v("18446744073709551614.0.0")));
+        let r2 = req(&format!("^0.0.{max}"));
+        assert!(r2.khop(&v(&format!("0.0.{max}"))));
+        assert!(!r2.khop(&v("0.1.0")));
+        let r3 = req(&format!("~0.{max}.0"));
+        assert!(r3.khop(&v(&format!("0.{max}.9"))));
+        assert!(!r3.khop(&v("1.0.0")));
+        let r4 = req(&format!("~{max}.0.0"));
+        assert!(r4.khop(&v(&format!("{max}.0.9"))));
+        assert!(!r4.khop(&v(&format!("{max}.1.0"))));
+        assert!(!r4.khop(&v(&format!("0.{max}.0"))));
     }
 
     #[test]
