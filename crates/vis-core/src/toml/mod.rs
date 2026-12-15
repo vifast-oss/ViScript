@@ -253,6 +253,30 @@ world"""
         assert!(encode(&scalar).is_err());
     }
     #[test]
+    fn st1160_toml_tu_choi_control_tho_va_cr_don() {
+        for bad in [
+            "x = \"a\u{1}b\"\n",
+            "x = \"a\u{7f}b\"\n",
+            "x = 'a\u{1}b'\n",
+            "x = \"\"\"a\u{1}b\"\"\"\n",
+            "x = '''a\u{1}b'''\n",
+            "x = \"a\rb\"\n",
+            "x = 'a\rb'\n",
+            "x = \"\"\"a\rb\"\"\"\n",
+            "x = '''a\rb'''\n",
+        ] {
+            assert!(
+                decode(bad).is_err(),
+                "TOML phải từ chối control/CR: {bad:?}"
+            );
+        }
+        assert!(decode("x = \"a\tb\"\n").is_ok());
+        assert!(decode("x = \"\"\"a\nb\"\"\"\n").is_ok());
+        assert!(decode("x = \"\"\"a\r\nb\"\"\"\n").is_ok());
+        assert!(decode("x = '''a\r\nb'''\n").is_ok());
+    }
+
+    #[test]
     fn st1157_toml_tu_choi_dau_cong_trong_radix_va_escape() {
         for bad in ["0x+10", "0o+7", "0b+1", "0x++1", "0o+_7", "0b+1_0"] {
             assert!(

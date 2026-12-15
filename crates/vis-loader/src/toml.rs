@@ -532,6 +532,15 @@ impl P<'_> {
                     }
                 }
                 Some('\n') if !ba_nhay => return Err(self.loi("chuỗi xuống dòng trái phép")),
+                Some(c)
+                    if (c < '\u{20}' && c != '\t' && c != '\n' && c != '\r') || c == '\u{7f}' =>
+                {
+                    return Err(self.loi("chuỗi chứa ký tự điều khiển"))
+                }
+                Some('\r') if !ba_nhay => return Err(self.loi("chuỗi xuống dòng trái phép")),
+                Some('\r') if !self.s[self.i + 1..].starts_with('\n') => {
+                    return Err(self.loi("chuỗi chứa CR đơn"))
+                }
                 Some(_) => out.push(self.bump().unwrap()),
             }
         }
@@ -563,6 +572,15 @@ impl P<'_> {
             match self.peek() {
                 None => return Err(self.loi("chuỗi literal chưa đóng")),
                 Some('\n') if !ba_nhay => return Err(self.loi("chuỗi literal xuống dòng")),
+                Some(c)
+                    if (c < '\u{20}' && c != '\t' && c != '\n' && c != '\r') || c == '\u{7f}' =>
+                {
+                    return Err(self.loi("chuỗi literal chứa ký tự điều khiển"))
+                }
+                Some('\r') if !ba_nhay => return Err(self.loi("chuỗi literal xuống dòng")),
+                Some('\r') if !self.s[self.i + 1..].starts_with('\n') => {
+                    return Err(self.loi("chuỗi literal chứa CR đơn"))
+                }
                 Some(_) => out.push(self.bump().unwrap()),
             }
         }
@@ -700,6 +718,22 @@ mod tests {
             assert!(r.is_ok(), "panic ca={ca} seed={} input={text:?}", s);
         }
     }
+    #[test]
+    fn st1160_toml_tu_choi_control_tho_va_cr_don() {
+        for bad in [
+            "a = \"x\u{1}y\"\n",
+            "a = \"x\u{7f}y\"\n",
+            "a = 'x\u{1}y'\n",
+            "a = \"x\ry\"\n",
+            "a = 'x\ry'\n",
+        ] {
+            assert!(parse(bad).is_err(), "{bad:?}");
+        }
+        assert!(parse("a = \"x\ty\"\n").is_ok());
+        assert!(parse("a = \"\"\"x\r\ny\"\"\"\n").is_ok());
+        assert!(parse("a = '''x\r\ny'''\n").is_ok());
+    }
+
     #[test]
     fn st1116_so_nguyen_toml_kiem_gach_duoi_va_so_0_dung_dau() {
         for bad in [

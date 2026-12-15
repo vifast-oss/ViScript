@@ -616,8 +616,12 @@ impl<'a> Parser<'a> {
                 self.i += 1;
                 self.escape(&mut out, multi)?;
             } else {
-                if !multi && (b == b'\n' || b == b'\r') {
-                    return Err(self.err("chuỗi một dòng chứa newline"));
+                // **ST-1160**: TOML 1.0 cấm control thô trừ tab; multiline chỉ cho LF/CRLF.
+                let hop = b == b'\t'
+                    || (multi && b == b'\n')
+                    || (multi && b == b'\r' && self.s.get(self.i + 1) == Some(&b'\n'));
+                if !hop && (b < 0x20 || b == 0x7f) {
+                    return Err(self.err("chuỗi chứa ký tự điều khiển/newline không hợp lệ"));
                 }
                 out.push(b);
                 self.i += 1;
@@ -648,8 +652,12 @@ impl<'a> Parser<'a> {
                 break;
             }
             let b = self.peek();
-            if !multi && (b == b'\n' || b == b'\r') {
-                return Err(self.err("chuỗi literal một dòng chứa newline"));
+            // **ST-1160**: cùng luật control với basic string.
+            let hop = b == b'\t'
+                || (multi && b == b'\n')
+                || (multi && b == b'\r' && self.s.get(self.i + 1) == Some(&b'\n'));
+            if !hop && (b < 0x20 || b == 0x7f) {
+                return Err(self.err("chuỗi literal chứa ký tự điều khiển không hợp lệ"));
             }
             out.push(b);
             self.i += 1;
