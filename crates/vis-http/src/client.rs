@@ -86,6 +86,7 @@ fn doc_http_mot(
     let mut du: Vec<u8> = Vec::new();
     let mut info: Option<DauHttp> = None;
     let mut h = 0usize;
+    let mut so_tam: u8 = 0;
     loop {
         if let Some(d) = &info {
             if d.chunked {
@@ -128,7 +129,7 @@ fn doc_http_mot(
         // Giữ nguyên clamp 2 000 ms **mỗi lần đọc** (VD-183) — không nới, không bỏ.
         let doc = net.read(tay, 16 * 1024, con.clamp(1, 2_000)).map_err(|e| {
             let l = loi_doc(e);
-            if du.is_empty() && info.is_none() {
+            if du.is_empty() && info.is_none() && so_tam == 0 {
                 l
             } else {
                 // Đã nhận một phần phản hồi ⇒ không retry (tránh xử lý trùng).
@@ -194,7 +195,11 @@ fn doc_http_mot(
         }
         du.extend_from_slice(&doc);
         if info.is_none() {
-            if let Some(i) = tim_header(&du) {
+            // **ST-998**: đáp tạm 1xx không có thân — bỏ đúng khối header rồi parse lại
+            // **ngay trên buffer hiện có** (đáp cuối có thể đã nằm cùng lần đọc).
+            // Trần `MAX_HEADER` giữ nguyên cho từng khối (ST-345a): mỗi đáp tạm tự nó
+            // không vượt trần, phần còn lại chưa đủ dấu kết vẫn bị chặn ở kiểm dưới.
+            while let Some(i) = tim_header(&du) {
                 // **ST-345a (VD-351, #25)**: dấu kết có thể nằm ở lần đọc sau 64 KiB — cap phải
                 // chặn cả ở nhánh **đã thấy** `\r\n\r\n`, không chỉ nhánh chưa thấy (dải lọt
                 // ~65 537–80 000 byte với read 16 KiB). HTTP/2 (`h2_core.rs`) đã làm đúng.
@@ -205,15 +210,33 @@ fn doc_http_mot(
                 }
                 h = i + 4;
                 let d = doc_header_day_du(&du[..i])?;
+                if crate::header::la_dap_tam_1xx(d.status) {
+                    so_tam += 1;
+                    if so_tam > crate::header::MAX_DAP_TAM_1XX {
+                        return Err(LoiHttp::khong_thu_lai(format!(
+                            "quá {} đáp tạm HTTP 1xx",
+                            crate::header::MAX_DAP_TAM_1XX
+                        )));
+                    }
+                    du.drain(..h);
+                    h = 0;
+                    continue;
+                }
                 info = Some(d);
-                // **ST-953 (H4)**: 1xx/204/304 không có thân — trả ngay thay vì chờ đủ CL.
-                // **ST-984/ST-993**: HEAD cũng không có thân dù server gửi `Content-Length`
-                // của GET (kể cả giá trị > trần 8 MiB) — trả ngay với thân rỗng, chỉ tái dùng
-                // khi sạch byte dư sau header. Trần CL chỉ áp cho đáp thực sự có thân.
-                if crate::header::khong_co_than(info.as_ref().unwrap().status)
-                    || method.eq_ignore_ascii_case("HEAD")
-                {
-                    let d0 = info.as_ref().unwrap();
+                break;
+            }
+            if info.is_none() && du.len() > MAX_HEADER {
+                return Err(LoiHttp::khong_thu_lai(format!(
+                    "phản hồi HTTP header quá lớn (> {MAX_HEADER} byte)"
+                )));
+            }
+            // **ST-953 (H4)**: 204/304/101 cuối không có thân — trả ngay thay vì chờ CL
+            // (1xx tạm đã bị bỏ ở vòng trên, không tới được đây).
+            // **ST-984/ST-993**: HEAD cũng không có thân dù server gửi `Content-Length`
+            // của GET (kể cả giá trị > trần 8 MiB) — trả ngay với thân rỗng, chỉ tái dùng
+            // khi sạch byte dư sau header. Trần CL chỉ áp cho đáp thực sự có thân.
+            if let Some(d0) = &info {
+                if crate::header::khong_co_than(d0.status) || method.eq_ignore_ascii_case("HEAD") {
                     let giu = d0.giu_ket_noi && du.len() == h;
                     return Ok((
                         d0.status,
@@ -224,17 +247,13 @@ fn doc_http_mot(
                         set_cookie_cua(d0),
                     ));
                 }
-                if let Some(n) = info.as_ref().unwrap().cl {
+                if let Some(n) = d0.cl {
                     if n > MAX_HTTP {
                         return Err(LoiHttp::khong_thu_lai(format!(
                             "phản hồi vượt giới hạn {MAX_HTTP} byte (8 MiB)"
                         )));
                     }
                 }
-            } else if du.len() > MAX_HEADER {
-                return Err(LoiHttp::khong_thu_lai(format!(
-                    "phản hồi HTTP header quá lớn (> {MAX_HEADER} byte)"
-                )));
             }
         }
         if info.is_some() && du.len().saturating_sub(h) > MAX_HTTP {
@@ -368,6 +387,7 @@ fn head_mot(
     let req = yeu_cau_http("HEAD", target, authority, them);
     net.write(tay, req.as_bytes()).map_err(LoiHttp::ket_noi)?;
     let mut du: Vec<u8> = Vec::new();
+    let mut so_tam: u8 = 0;
     loop {
         let con = con_lai_ms(han).ok_or_else(|| {
             LoiHttp::khong_thu_lai(format!(
@@ -387,7 +407,8 @@ fn head_mot(
             return Ok((d.status, d.headers, false));
         }
         du.extend_from_slice(&doc);
-        if let Some(i) = tim_header(&du) {
+        // **ST-998**: như `doc_http_mot` — bỏ đáp tạm 1xx, parse lại ngay trên buffer.
+        while let Some(i) = tim_header(&du) {
             // **ST-345a (VD-351, #25)**: cùng cap với GET — dấu kết có thể nằm sau 64 KiB.
             if i > MAX_HEADER {
                 return Err(LoiHttp::khong_thu_lai(format!(
@@ -395,6 +416,17 @@ fn head_mot(
                 )));
             }
             let d = doc_header_day_du(&du[..i])?;
+            if crate::header::la_dap_tam_1xx(d.status) {
+                so_tam += 1;
+                if so_tam > crate::header::MAX_DAP_TAM_1XX {
+                    return Err(LoiHttp::khong_thu_lai(format!(
+                        "quá {} đáp tạm HTTP 1xx",
+                        crate::header::MAX_DAP_TAM_1XX
+                    )));
+                }
+                du.drain(..i + 4);
+                continue;
+            }
             // Byte sau header (server gửi thân cho HEAD) ⇒ không tái dùng để tránh lệch frame.
             let giu = d.giu_ket_noi && du.len() == i + 4;
             return Ok((d.status, d.headers, giu));

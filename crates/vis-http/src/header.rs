@@ -31,6 +31,16 @@ pub fn khong_co_than(status: u16) -> bool {
     (100..=199).contains(&status) || status == 204 || status == 304
 }
 
+/// **ST-998** (RFC 9110 §15.2) — đáp tạm 1xx cần bỏ qua để đọc đáp cuối: 100–199
+/// **trừ 101** (101 là đáp cuối: sau nó là giao thức khác, giữ hành vi cũ).
+pub fn la_dap_tam_1xx(status: u16) -> bool {
+    (100..=199).contains(&status) && status != 101
+}
+
+/// **ST-998** — trần số đáp tạm 1xx mỗi hop/kết nối (chống server chỉ gửi 1xx quét
+/// vô hạn trong deadline chung `han`); vượt ⇒ Err.
+pub(crate) const MAX_DAP_TAM_1XX: u8 = 8;
+
 /// Thông tin header cần cho giao thức.
 #[derive(Default)]
 #[doc(hidden)]

@@ -294,3 +294,164 @@ fn async_h2_get_304_co_location_khong_theo() {
     assert_eq!(env.method, "GET");
     assert_eq!(env.target, "/a", "không được theo redirect 304");
 }
+
+/// **ST-998** — async bỏ đáp tạm 1xx, trả đáp cuối cho GET/POST/HEAD; header/cookie tạm
+/// không lọt ra kết quả.
+#[test]
+fn st998_async_1xx_bo_qua_doc_dap_cuoi() {
+    let resp = b"HTTP/1.1 103 Early Hints\r\nX-Tam: 1\r\n\r\nHTTP/1.1 200 OK\r\nX-Cuoi: 2\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".to_vec();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp),
+    };
+    let v = http_get_async(&mut env, "http://127.0.0.1:1/x", 1000, Span::default())
+        .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result: {v:?}")
+    };
+    assert_eq!((e.enum_name.as_str(), e.variant.as_str()), ("Result", "Ok"));
+    assert!(matches!(&e.args[0], Value::Str(s) if s == "ok"));
+
+    // POST 100 Continue + 201 Created.
+    let resp = b"HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 201 Created\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello".to_vec();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp),
+    };
+    let v = http_request_async(
+        &mut env,
+        "post",
+        "http://127.0.0.1:1/x",
+        &[],
+        "abc",
+        1000,
+        Span::default(),
+    )
+    .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result")
+    };
+    let Value::Map(m) = &e.args[0] else {
+        panic!("phải map")
+    };
+    let lay = |k: &str| {
+        m.iter()
+            .find(|(kk, _)| matches!(kk, Value::Str(s) if s == k))
+            .map(|(_, v)| v.clone())
+    };
+    assert!(matches!(lay("status"), Some(Value::Int(201))));
+    assert!(matches!(lay("body"), Some(Value::Str(s)) if s == "hello"));
+
+    // HEAD async: chỉ header đáp cuối.
+    let resp = b"HTTP/1.1 103 Early Hints\r\nX-Tam: 1\r\n\r\nHTTP/1.1 200 OK\r\nX-Cuoi: 2\r\nContent-Length: 9\r\nConnection: close\r\n\r\n".to_vec();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp),
+    };
+    let v = http_head_async(&mut env, "http://127.0.0.1:1/x", 1000, Span::default())
+        .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result")
+    };
+    let Value::Map(m) = &e.args[0] else {
+        panic!("phải map")
+    };
+    let status = m.iter().find_map(|(k, v)| match (k, v) {
+        (Value::Str(s), Value::Int(n)) if s == "status" => Some(*n),
+        _ => None,
+    });
+    assert_eq!(status, Some(200));
+    let hs = m.iter().find_map(|(k, v)| match (k, v) {
+        (Value::Str(s), Value::Map(hs)) if s == "headers" => Some(hs),
+        _ => None,
+    });
+    assert!(hs.is_some_and(|hs| hs
+        .iter()
+        .any(|(_, v)| matches!(v, Value::Str(s) if s == "2"))));
+    assert!(hs.is_some_and(|hs| !hs
+        .iter()
+        .any(|(_, v)| matches!(v, Value::Str(s) if s == "1"))));
+}
+
+/// **ST-998** — async: trần 8 đáp tạm, 103 + 304 vẫn là Err HTTP 304, 101 là đáp cuối.
+#[test]
+fn st998_async_1xx_bien_va_304() {
+    let nhieu = "HTTP/1.1 103 Early Hints\r\n\r\n".repeat(9);
+    let resp =
+        format!("{nhieu}HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+            .into_bytes();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp),
+    };
+    let v = http_get_async(&mut env, "http://127.0.0.1:1/x", 2000, Span::default())
+        .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result")
+    };
+    assert_eq!(e.variant.as_str(), "Err");
+    let Value::Record(r) = &e.args[0] else {
+        panic!("phải Error")
+    };
+    let msg = r
+        .fields
+        .iter()
+        .find(|(k, _)| k == "message")
+        .map(|(_, v)| v)
+        .expect("Error.message");
+    assert!(
+        matches!(msg, Value::Str(s) if s.contains("đáp tạm")),
+        "{msg:?}"
+    );
+
+    let resp = b"HTTP/1.1 103 Early Hints\r\n\r\nHTTP/1.1 304 Not Modified\r\nLocation: /dich\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp),
+    };
+    let v = http_get_async(&mut env, "http://127.0.0.1:1/a", 1000, Span::default())
+        .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result")
+    };
+    assert_eq!(e.variant.as_str(), "Err");
+    let Value::Record(r) = &e.args[0] else {
+        panic!("phải Error")
+    };
+    let msg = r
+        .fields
+        .iter()
+        .find(|(k, _)| k == "message")
+        .map(|(_, v)| v)
+        .expect("Error.message");
+    assert!(matches!(msg, Value::Str(s) if s == "HTTP 304"), "{msg:?}");
+
+    // 101 là đáp cuối, không bị bỏ qua để đọc 200 phía sau.
+    let resp = b"HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".to_vec();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp),
+    };
+    let v = http_request_async(
+        &mut env,
+        "GET",
+        "http://127.0.0.1:1/x",
+        &[],
+        "",
+        1000,
+        Span::default(),
+    )
+    .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result")
+    };
+    assert_eq!(e.variant.as_str(), "Ok");
+    let Value::Map(m) = &e.args[0] else {
+        panic!("phải map")
+    };
+    let status = m.iter().find_map(|(k, v)| match (k, v) {
+        (Value::Str(s), Value::Int(n)) if s == "status" => Some(*n),
+        _ => None,
+    });
+    assert_eq!(status, Some(101));
+}

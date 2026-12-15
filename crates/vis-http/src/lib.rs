@@ -52,6 +52,10 @@ pub(crate) use url::{tach_url, GiaoThuc, UrlHttp};
 #[cfg(test)]
 mod tests;
 
+#[cfg(test)]
+#[path = "http_1xx_tests.rs"]
+mod http_1xx_tests;
+
 pub mod async_http;
 pub use async_http::{
     http_get_async, http_head_async, http_request_async, xoa_trang_thai_frame, AsyncHttpEnv,

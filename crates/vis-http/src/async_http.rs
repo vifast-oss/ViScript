@@ -142,6 +142,8 @@ struct HttpAsync {
     du: Vec<u8>,
     dau: Option<DauHttp>,
     than_bat_dau: usize,
+    /// **ST-998** — số đáp tạm 1xx đã bỏ trên kết nối/hop hiện tại (trần ở `kiem_tra`).
+    so_dap_tam: u8,
     /// **VS3-W2** — id stream h2 khi handle là `H<n>`; `None` ở đường HTTP/1.1.
     h2_id: Option<u64>,
     /// **ST-397b (ADR-004 #83)** — có tái dùng kết nối idle từ pool?
@@ -356,6 +358,7 @@ impl HttpAsync {
             du: Vec::new(),
             dau: None,
             than_bat_dau: 0,
+            so_dap_tam: 0,
             h2_id: None,
             tai_su_dung: false,
             da_thu_lai: false,
@@ -388,6 +391,7 @@ impl HttpAsync {
             du: Vec::new(),
             dau: None,
             than_bat_dau: 0,
+            so_dap_tam: 0,
             h2_id: None,
             tai_su_dung: false,
             da_thu_lai: false,
@@ -415,6 +419,7 @@ impl HttpAsync {
         self.du.clear();
         self.dau = None;
         self.than_bat_dau = 0;
+        self.so_dap_tam = 0;
         self.h2_id = None;
         self.giu_ket_noi = false;
     }
@@ -585,6 +590,7 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
                         if st.tai_su_dung
                             && !st.da_thu_lai
                             && st.du.is_empty()
+                            && st.so_dap_tam == 0
                             && crate::request::la_idempotent(st.ten_method())
                         {
                             st.giu_ket_noi = false;
@@ -603,6 +609,7 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
                     if st.tai_su_dung
                         && !st.da_thu_lai
                         && st.du.is_empty()
+                        && st.so_dap_tam == 0
                         && crate::request::la_idempotent(st.ten_method())
                     {
                         st.giu_ket_noi = false;
@@ -733,27 +740,47 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
 
 fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, String> {
     if st.dau.is_none() {
-        let Some(i) = tim_header(&st.du) else {
-            if st.du.len() > MAX_HEADER {
+        // **ST-998**: bỏ đáp tạm 1xx ngay trong vòng parse (đáp cuối có thể đã đủ
+        // trong buffer — trả `Cho` ở đây sẽ thừa một lần `poll_bytes`).
+        // `than_bat_dau` luôn là tọa độ trong `st.du` hiện tại: rút tạm xong đặt 0,
+        // parse đáp cuối tính lại.
+        loop {
+            let Some(i) = tim_header(&st.du) else {
+                if st.du.len() > MAX_HEADER {
+                    return Err(format!(
+                        "phản hồi HTTP header quá lớn (> {MAX_HEADER} byte)"
+                    ));
+                }
+                return Ok(Buoc::Cho);
+            };
+            // **ST-345a (VD-351, #25)**: dấu kết có thể nằm ở lần đọc sau 64 KiB (đường sync đã
+            // chặn ở `client.rs`) — chặn cả ở đây để interp ≡ VM byte-bằng. HTTP/2 đã đúng.
+            if i > MAX_HEADER {
                 return Err(format!(
                     "phản hồi HTTP header quá lớn (> {MAX_HEADER} byte)"
                 ));
             }
-            return Ok(Buoc::Cho);
-        };
-        // **ST-345a (VD-351, #25)**: dấu kết có thể nằm ở lần đọc sau 64 KiB (đường sync đã chặn
-        // ở `client.rs`) — chặn cả ở đây để interp ≡ VM byte-bằng. HTTP/2 đã đúng, không đổi.
-        if i > MAX_HEADER {
-            return Err(format!(
-                "phản hồi HTTP header quá lớn (> {MAX_HEADER} byte)"
-            ));
+            let d = doc_header_day_du(&st.du[..i])?;
+            if crate::header::la_dap_tam_1xx(d.status) {
+                st.so_dap_tam += 1;
+                if st.so_dap_tam > crate::header::MAX_DAP_TAM_1XX {
+                    return Err(format!(
+                        "quá {} đáp tạm HTTP 1xx",
+                        crate::header::MAX_DAP_TAM_1XX
+                    ));
+                }
+                st.du.drain(..i + 4);
+                st.than_bat_dau = 0;
+                continue;
+            }
+            // Chỉ đáp cuối mới vào cookie jar (đáp tạm bị bỏ ở trên không dính).
+            if let Ok(u) = tach_url(&st.url) {
+                luu_set_cookie(host, &u, &d.headers);
+            }
+            st.than_bat_dau = i + 4;
+            st.dau = Some(d);
+            break;
         }
-        let d = doc_header_day_du(&st.du[..i])?;
-        if let Ok(u) = tach_url(&st.url) {
-            luu_set_cookie(host, &u, &d.headers);
-        }
-        st.than_bat_dau = i + 4;
-        st.dau = Some(d);
     }
     let d = st.dau.as_ref().expect("vừa parse");
     let status = d.status;
@@ -774,7 +801,8 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
     }
     if crate::header::khong_co_than(status) {
         // **ST-997**: `http.get` async (ThanStr) gặp 304 ⇒ Err("HTTP 304") như sync
-        // (VD-920); DayDu vẫn trả map, 204/1xx vẫn Ok("").
+        // (VD-920); DayDu vẫn trả map, 204/101 cuối vẫn Ok(""). Đáp tạm 1xx đã bị
+        // bỏ ở vòng parse phía trên nên không tới được đây.
         if status == 304 && st.hinh == HinhDang::ThanStr {
             if giu && st.du.len() == st.than_bat_dau {
                 st.giu_ket_noi = true;

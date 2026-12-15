@@ -33,6 +33,9 @@ fn chay(p: &Path, vm: bool) -> (i32, String, String) {
     c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--no-cache");
+    } else {
+        // **ST-1000** — nhánh interp chạy thật interpreter (`--interp`).
+        c.arg("--interp");
     }
     let o = c.arg(p).output().expect("chạy `vis run`");
     (
@@ -267,4 +270,58 @@ fn main():
         assert_eq!(code, 0, "vm={vm} stderr: {err}");
         assert_eq!(out, "204\n\n", "vm={vm}: out={out:?} err={err}");
     }
+}
+
+/// **ST-998** — E2E async: server gửi `103 Early Hints` thành packet riêng rồi `200 OK`;
+/// `http.get` và `http.get_resp` phải bỏ qua đáp tạm và trả thân đáp cuối trên cả hai engine.
+#[test]
+fn st998_async_1xx_tam_tren_socket_that() {
+    let l = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
+    let addr = l.local_addr().expect("local_addr").to_string();
+    std::thread::spawn(move || {
+        for _ in 0..4 {
+            let Ok((mut s, _)) = l.accept() else { break };
+            let _ = s.set_read_timeout(Some(Duration::from_secs(3)));
+            let mut buf = [0u8; 4096];
+            let mut req = Vec::new();
+            while req.len() < 65_536 && !req.windows(4).any(|w| w == b"\r\n\r\n") {
+                match s.read(&mut buf) {
+                    Ok(0) => break,
+                    Ok(k) => req.extend_from_slice(&buf[..k]),
+                    Err(_) => break,
+                }
+            }
+            let _ = s.write_all(b"HTTP/1.1 103 Early Hints\r\nLink: </x>; rel=preload\r\n\r\n");
+            let _ = s.flush();
+            std::thread::sleep(Duration::from_millis(10));
+            let _ =
+                s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok");
+            let _ = s.shutdown(Shutdown::Both);
+        }
+    });
+    let d = tam("st998-1xx");
+    let src = format!(
+        r#"use std/http
+async fn moc() -> int:
+    1
+
+fn main():
+    print(await moc())
+    match http.get("http://{addr}/a"):
+        Ok(b): print(b)
+        Err(e): print("ERR:" + str(e))
+    match http.get_resp("http://{addr}/b"):
+        Ok(r):
+            print(r["status"])
+            print(r["body"])
+        Err(e): print("ERR:" + str(e))
+"#
+    );
+    let p = ghi(&d, "st998-1xx", &src);
+    for vm in [false, true] {
+        let (code, out, err) = chay(&p, vm);
+        assert_eq!(code, 0, "vm={vm} stderr: {err}");
+        assert_eq!(out, "1\nok\n200\nok\n", "vm={vm}: out={out:?} err={err}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
 }
