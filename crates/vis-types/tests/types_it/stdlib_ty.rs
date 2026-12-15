@@ -76,7 +76,7 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         // `json.decode_lines_stream`); ST-873/VD-896: 420→424 (`fs.read_raw`, `fs.write_raw`,
         // `proc.run_out`, `proc.run_with_out`).
         462,
-        "bảng chữ ký phải đủ 462 hàm (ST-975)"
+        "bảng chữ ký phải đủ 462 hàm (ST-975 + ST-950b)"
     );
 }
 
