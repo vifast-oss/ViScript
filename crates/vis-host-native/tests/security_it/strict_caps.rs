@@ -133,12 +133,17 @@ fn strict_cap_dir_ngoai_root() {
 #[test]
 fn strict_temp_dir_can_cap_dir_write() {
     let d = tam("strict-temp");
-    let src = "use std/fs\n\nfn main():\n    match fs.temp_dir(\"vis-st939\"):\n        Ok(p):\n            let _ = fs.remove_all(p)\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n";
+    let src = "use std/fs\n\nfn main():\n    match fs.temp_dir(\"vis-st939\"):\n        Ok(p):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n";
     ghi(&d.join("f.vis"), src);
     let (c, out, err) = ca(&d, &["--strict-caps"]);
     assert_eq!(c, 2, "stderr: {err}");
     assert!(err.contains("VS0604"), "{err}");
     assert!(err.contains("cap[Dir]"), "{err}");
+    let tmp_s = std::env::temp_dir().to_string_lossy().to_string();
+    assert!(
+        err.contains(&tmp_s),
+        "lỗi phải nêu đường dẫn thư mục tạm: {err}"
+    );
     assert_eq!(out, "");
 
     let root = std::env::temp_dir()

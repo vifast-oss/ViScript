@@ -576,7 +576,32 @@ fn registry_https_thuong_luong_h2() {
         .expect("src/util.vis");
     let o = Command::new(vis)
         .current_dir(&pkg)
-        .args(["pkg", "pack", "-o", "dist/util-0.1.0.tar.gz"])
+        .args(["pkg", "keygen", "-o", "keys"])
+        .env("VIS_HOME", &home)
+        .env_remove("VIS_TLS_TEST_ROOT_DER")
+        .output()
+        .expect("vis pkg keygen");
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "keygen stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+    let pub_hex = std::fs::read_to_string(pkg.join("keys/ed25519.pub"))
+        .expect("đọc ed25519.pub")
+        .trim()
+        .to_string();
+    let o = Command::new(vis)
+        .current_dir(&pkg)
+        .args([
+            "pkg",
+            "pack",
+            "-o",
+            "dist/util-0.1.0.tar.gz",
+            "--sign-key",
+            "keys/ed25519.key",
+        ])
         .env("VIS_HOME", &home)
         .env_remove("VIS_TLS_TEST_ROOT_DER")
         .output()
@@ -599,9 +624,10 @@ fn registry_https_thuong_luong_h2() {
     };
     let archive_sha = lay_hash("archive_sha256");
     let tree_sha = lay_hash("tree_sha256");
+    let sig = lay_hash("signature_ed25519");
     let tar_bytes = std::fs::read(pkg.join("dist/util-0.1.0.tar.gz")).expect("đọc tar");
     let index = format!(
-        "{{\"format\":\"vispkg-sparse2\",\"name\":\"util\",\"versions\":[{{\"version\":\"0.1.0\",\"entry\":\"src/util.vis\",\"archive\":\"archives/util/0.1.0.tar.gz\",\"archive_sha256\":\"{archive_sha}\",\"tree_sha256\":\"{tree_sha}\"}}]}}\n"
+        "{{\"format\":\"vispkg-sparse2\",\"name\":\"util\",\"versions\":[{{\"version\":\"0.1.0\",\"entry\":\"src/util.vis\",\"archive\":\"archives/util/0.1.0.tar.gz\",\"archive_sha256\":\"{archive_sha}\",\"tree_sha256\":\"{tree_sha}\",\"signature_ed25519\":\"{sig}\"}}]}}\n"
     );
     let s = MayChu::moi(true, move |_, path, _| match path {
         "/index/ut/il/util.json" => (200, vec![], index.as_bytes().to_vec()),
@@ -627,12 +653,14 @@ fn registry_https_thuong_luong_h2() {
             "util",
             "--registry",
             &s.url(""),
-            "--allow-unsigned-local",
+            "--registry-key",
+            &pub_hex,
         ])
         .env("VIS_HOME", &home)
         .env("VIS_TLS_TEST_ROOT_DER", &root)
         .env_remove("VIS_REGISTRY")
         .env_remove("VIS_REGISTRY_KEY")
+        .env_remove("VIS_PKG_KEYS")
         .output()
         .expect("chạy vis add");
     assert_eq!(
@@ -658,6 +686,7 @@ fn registry_https_thuong_luong_h2() {
         .arg("run")
         .env("VIS_HOME", &home)
         .env("VIS_TLS_TEST_ROOT_DER", &root)
+        .env("VIS_PKG_KEYS", &pub_hex)
         .output()
         .expect("vis run");
     assert_eq!(

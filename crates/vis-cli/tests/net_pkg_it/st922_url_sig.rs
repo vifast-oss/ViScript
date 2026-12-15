@@ -25,7 +25,7 @@ fn doc(p: &Path) -> String {
     std::fs::read_to_string(p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()))
 }
 
-fn vis(cwd: &Path, home: &Path, args: &[&str]) -> (i32, String, String) {
+fn vis_home(cwd: &Path, home: &Path, args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .current_dir(cwd)
         .env("VIS_HOME", home)
@@ -37,6 +37,10 @@ fn vis(cwd: &Path, home: &Path, args: &[&str]) -> (i32, String, String) {
         String::from_utf8_lossy(&o.stdout).to_string(),
         String::from_utf8_lossy(&o.stderr).to_string(),
     )
+}
+
+fn vis(cwd: &Path, home: &Path, args: &[&str]) -> (i32, String, String) {
+    vis_home(cwd, home, args)
 }
 
 struct Fixture {
@@ -136,6 +140,18 @@ impl Fixture {
                 let first = s.chars().next().unwrap();
                 s.replace_range(0..1, if first == '0' { "1" } else { "0" });
                 out.push_str(&format!("sig = \"{s}\n"));
+            } else {
+                out.push_str(line);
+                out.push('\n');
+            }
+        }
+        out
+    }
+    fn lock_source(&self, src: &str) -> String {
+        let mut out = String::new();
+        for line in self.lock.lines() {
+            if line.starts_with("source = ") {
+                out.push_str(&format!("source = \"{src}\"\n"));
             } else {
                 out.push_str(line);
                 out.push('\n');
@@ -265,6 +281,67 @@ fn st922_sync_fastpath_url_van_kiem_require_sig() {
         ],
     );
     assert_eq!(c, 2, "fast-path url+ phải bị chặn: {e}");
+    assert!(e.contains("VS0708"), "{e}");
+    f.don();
+}
+
+#[test]
+fn st939_sync_fastpath_registry_https_va_vendor() {
+    let f = fixture("reghttps");
+    let https = "registry+https://127.0.0.1:9";
+    // (i) https + thiếu sig + không khoá + không --require-sig ⇒ https tự ép can_ky ⇒ VS0708.
+    f.dat_lock(
+        &f.lock_source(https)
+            .lines()
+            .filter(|l| !l.starts_with("sig = "))
+            .fold(String::new(), |mut s, l| {
+                s.push_str(l);
+                s.push('\n');
+                s
+            }),
+    );
+    let (c, _o, e) = vis(&f.app, &f.home, &["sync", "--locked"]);
+    assert_eq!(c, 2, "https registry thiếu sig phải bị chặn: {e}");
+    assert!(e.contains("VS0708"), "{e}");
+    // (ii) loopback + --allow-unsigned-local + --require-sig ⇒ được miễn khi không có khoá.
+    let (c, o, e) = vis(
+        &f.app,
+        &f.home,
+        &[
+            "sync",
+            "--locked",
+            "--require-sig",
+            "--allow-unsigned-local",
+        ],
+    );
+    assert_eq!(c, 0, "loopback allow-unsigned phải qua: {o}{e}");
+    // (iii) vendor-hit: home2 rỗng, vendor hợp lệ nhưng lock thiếu sig + --require-sig.
+    let (c, o, e) = vis(&f.app, &f.home, &["pkg", "vendor"]);
+    assert_eq!(c, 0, "pkg vendor: {o}{e}");
+    assert!(f.app.join("vendor/foo@1.0.0/vis.toml").is_file());
+    f.dat_lock(
+        &f.lock_source(https)
+            .lines()
+            .filter(|l| !l.starts_with("sig = "))
+            .fold(String::new(), |mut s, l| {
+                s.push_str(l);
+                s.push('\n');
+                s
+            }),
+    );
+    let home2 = f.d.join(".vis-home2");
+    let (c, _o, e) = vis_home(
+        &f.app,
+        &home2,
+        &[
+            "sync",
+            "--locked",
+            "--require-sig",
+            "--registry-key",
+            &f.pub_hex,
+        ],
+    );
+    assert_eq!(c, 2, "vendor-hit registry thiếu sig phải bị chặn: {e}");
     assert!(e.contains("VS0708"), "{e}");
     f.don();
 }
