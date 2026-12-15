@@ -9,9 +9,13 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 420` (`main` hiện hành 420; bản `v0.6.0` phát hành 2026-12-14 có 420 sau `ST-842/VD-875` thêm `http.resp_bytes`; `v0.5.1` trước đó có 419; 27 module) (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto`, `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 424` (`main` hiện hành 424; bản `v0.6.0` phát hành 2026-12-14 có 420 sau `ST-842/VD-875` thêm `http.resp_bytes`; `main` sau `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out`/`ProcOut`; `v0.5.1` trước đó có 419; 27 module) (`std.fs` (kèm read_raw/write_raw dùng `bytes` thật; read_bytes/write_bytes legacy `list[int]`), `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; run_out/run_with_out trả `ProcOut`; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 59` |
 
+> **Trên `main` sau `ST-873` (2026-12-15, `VD-897`, [`ADR-027`](adr/ADR-027-fs-raw-procout-csprng-windows.md))**:
+> `API-STD = 424` (module giữ 27) do thêm `fs.read_raw`/`fs.write_raw`, `proc.run_out`/`proc.run_with_out`
+> + bản ghi `ProcOut`, và CSPRNG Windows qua `ring::rand::SystemRandom` (feature `windows-csprng`).
+>
 > **Trong `v0.6.0` (2026-12-14)**: `API-STD = 420` do thêm `http.resp_bytes` (`ST-842`, `VD-875`),
 > kèm Async v2: HTTP server sản xuất nhiều kết nối, HTTP async đủ method, timer hợp tác,
 > `scope:` có cấu trúc, `spawn` closure, `async trait`, `spawn d.m()` trên `dyn Trait`;
@@ -91,5 +95,6 @@
 - Cổng nhanh: `./vis-dev gate --fast` (gồm doc-examples `BLOCK_COUNT = 31`, `ALLOW_COUNT = 5`).
 - Bằng chứng đa nền: `./bin/vis-gate-windows`, `./bin/vis-gate-macos`. `./bin/vis-targets --wasm`
   đạt 390/390, `rc=0` kể từ ST-828 (patch 5 dòng oracle + `ORACLE_SHA` mới, `VD-860`).
-- Windows host: `crypto.random_bytes/random_token/uuid_v4` chưa có host (trap `VS0604`);
-  WASI runtime chưa được đo trên Windows trong bằng chứng 3-OS hiện hành.
+- Windows host: từ `ST-873` (`main`) `crypto.random_bytes/random_token/uuid_v4` dùng
+  `ring::rand::SystemRandom` (feature `windows-csprng` bật mặc định ở `vis-cli`); bản release `v0.6.0`
+  cũ vẫn trap `VS0604`. WASI runtime chưa được đo trên Windows trong bằng chứng 3-OS hiện hành.

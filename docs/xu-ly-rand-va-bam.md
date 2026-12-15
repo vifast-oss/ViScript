@@ -85,8 +85,9 @@ fn main():
         Err(e): print(e.message)
 ```
 
-Biên: `n` ngoài `1..=65536` là `Err` **dữ liệu** (không trap). Windows/WASI chưa có nguồn trong
-sóng này ⇒ trap `VS0604`; đừng hạ cấp về `rand.*`. Ví dụ chạy được:
+Biên: `n` ngoài `1..=65536` là `Err` **dữ liệu** (không trap). Từ `ST-873` (`VD-897`), Windows dùng
+`ring::rand::SystemRandom` qua feature `windows-csprng` (0 `unsafe`, 0 package Cargo mới); Unix giữ
+`/dev/urandom`; WASI/không bật feature ⇒ trap `VS0604`. Đừng hạ cấp về `rand.*`. Ví dụ chạy được:
 [`../web/server/static/content/examples/crypto-ngau-nhien.vis`](../web/server/static/content/examples/crypto-ngau-nhien.vis).
 
 ## 4. Băm dữ liệu: `crypto.sha256`, `sha512`

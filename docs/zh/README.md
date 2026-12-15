@@ -10,7 +10,7 @@
 | 1 | [快速开始](getting-started.md) | 使用 `visup` 安装、运行你的第一个程序、退出码表 |
 | 2 | [语法导览](tour.md) | 变量、类型、单位、`Option`/`Result`、`enum`/`match`、trait、并发 |
 | 3 | [CLI 参考](cli.md) | 每个 `vis` 命令以及 `--lang` / 能力标志 |
-| 4 | [标准库概览](stdlib-overview.md) | 27 个模块 / 420 个函数的地图 |
+| 4 | [标准库概览](stdlib-overview.md) | 27 个模块 / 424 个函数的地图 |
 
 你也可以不安装任何东西，直接在浏览器中试用全部内容：
 [playground](https://viscript.vifast.org/en/playground) 在 WebAssembly 中运行
@@ -19,4 +19,4 @@
 规范性规范为 [`../SPEC.md`](../SPEC.md)（以及词法规范
 [`../SPEC-lex.md`](../SPEC-lex.md)）；这些指南是入门介绍，不是
 规范本身。发行版 `v0.6.0` 已冻结公开标准库 API，为
-27 个模块中的 420 个函数。
+27 个模块中的 420 个函数（`main` 自 `ST-873` 起为 424 个）。

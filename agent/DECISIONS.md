@@ -12171,3 +12171,28 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      - **`ST-880c`**: `visup` v2 dùng `$VIS_HOME` (giữ ưu tiên `VISUP_HOME`), đọc `[toolchain] vis = "..."` ngay trong `vis.toml` (bỏ `vis-toolchain.toml`, giữ `.vis-version`), sửa **`visup install <ver|channel>` tải trực tuyến**, `visup update` idempotent không 404 khi default là version, `visup check`, `visup self update` 1 lệnh mặc định, auto-install tuỳ chọn, đồng bộ `install.sh`/`install.ps1`/VS Code extension, và viết lại sạch tài liệu (`SPEC.md` §8–§9, `VISUP.md`, `README.md`, hướng dẫn 5 ngữ).
 - **Bất biến giữ nguyên**: `0 unsafe`, **0 dep Cargo bên thứ ba mới**, `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `API-CODES = 59`, R1-mềm **0 mục**, `R8 ≤ 40`.
 - **Tiếp theo**: Agent 2 thi công `ST-872b` trước (chốt Module v2.1 trước khi viết test Pha 4B), rồi nối tiếp tự chủ `ST-873..877` (Pha 4B) → `ST-878..880c` (Pha 5), tạm dừng trước `ST-881..882`.
+
+### VD-897 — Chốt `ST-873` (`ADR-027`): thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` (`ProcOut`), CSPRNG Windows (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: `ST-873` (Pha 4B, `VD-892`) cần chuẩn hoá API byte thô dùng `bytes` thật, bản ghi `ProcOut`
+  kiểu tĩnh cho tiến trình con, và bật CSPRNG trên Windows mà vẫn giữ 0 `unsafe`/0 package Cargo mới.
+- **Quyết định** (chi tiết [`ADR-027`](../docs/adr/ADR-027-fs-raw-procout-csprng-windows.md)):
+  1. **`fs.read_raw(str) -> Result[bytes, Error]`** và **`fs.write_raw(str, bytes) -> Result[(), Error]`** dùng
+     `Value::Bytes` thật, giữ nguyên `fs.read_bytes`/`fs.write_bytes` (`list[int]`) làm API di sản; lỗi IO là
+     `Result.Err`, ra ngoài `cap`/symlink là trap `VS0604`.
+  2. **`proc.run_out(str, list[str], str) -> Result[ProcOut, Error]`** và
+     **`proc.run_with_out(str, list[str], str, str, map[str,str]) -> Result[ProcOut, Error]`** trả bản ghi dựng sẵn
+     **`ProcOut { code: int, stdout: str, stderr: str }`** (`RecId(3)` sau `Error`/`RowSet`/`Span`, không phải prelude
+     toàn cục); giữ `proc.run`/`proc.run_with` trả map cũ. Trên `.vish`, dựng builtins **trước** prelude
+     (`FileEntry`/`FileEntryLong`/`ProcEntry`) để `RecId(0..=3)` khớp `Ty::sang_type()`.
+  3. **CSPRNG Windows**: thêm feature `windows-csprng = ["dep:ring"]` ở `vis-runtime` (dependency `ring`
+     target `cfg(windows)`, optional; bật default ở `vis-cli`), dùng `ring::rand::SystemRandom` cho
+     `crypto.random_bytes`/`random_token`/`uuid_v4`; Unix giữ `/dev/urandom`, WASI/không feature vẫn `VS0604`;
+     gỡ skip test `crypto_random.vis` trên Windows. Ring đã có trong workspace/lock ⇒ 0 package mới, 0 `unsafe`.
+  4. **Freeze & khoá**: `API-STD` **420 → 424**, module giữ **27**; `API-CODES` giữ **59**; `stdid_tests.rs`/
+     `stdlib_ty.rs` cập nhật 424; `host_parity` `HOST_69` 105 → 107 (thêm `fs.read_raw`/`fs.write_raw` + gọi thật
+     trong `host_parity/fs.rs`, `walk_n` 11 → 12).
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo ngoài mới (mở rộng dùng `ring` đã có), `Value` 32 B, `VBC1 VERSION = 2`,
+  `API-CODES = 59`, `R8 = 37/40`, R1-mềm 0 mục.
+- **Tiếp theo**: regen `agent/API-STD.txt` (424/27), đồng bộ docs/state, gate --fast + diff 100k + clippy +
+  `vis-targets --wasm`; sau đó mở `ST-874` (Streaming I/O).

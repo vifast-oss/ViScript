@@ -83,5 +83,5 @@ vis explain VS0412   # 解释错误代码
 - macOS 二进制尚未经 Apple 公证；如果 Gatekeeper 拦截了
   浏览器下载，请用以下命令清除 quarantine 隔离标记：
   `xattr -d com.apple.quarantine <path-to-vis>`。
-- Windows 上的 CSPRNG 在受限环境中可能以 `VS0604` 拒绝运行。
+- 自 `ST-873`（`main`）起，Windows 上的 CSPRNG 使用 `ring::rand::SystemRandom`（`windows-csprng` 特性）；未启用该特性的环境仍以 `VS0604` 拒绝。
 - `visup update` 跟随配置的频道（默认 stable）。

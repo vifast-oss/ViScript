@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **420 hàm / 27 module** (`API-STD = 420`, sau `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
+Mốc hiện tại trên `main`: **424 hàm / 27 module** (`API-STD = 424`, sau `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
 `ST-774/VD-808` thêm `list.dedup`, `ST-762/VD-796` thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
@@ -88,7 +88,7 @@ fn main():
 | `std.list` | Danh sách | 54 | `sort`, `sort_by`, `min_by`/`max_by`, `remove_at`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `count`, `take_while`, `drop_while`, `any`, `all`, `chunk`, `chunks_exact`, `flatten`, `unique`, `dedup`, `zip`, `reduce`, `mean`, `take_last`, `frequency`, `group_by`, `partition` |
 | `std.map` | Ánh xạ | 14 | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key`, `from_entries` |
 | `std.path` | Đường dẫn thuần chuỗi | 17 | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
-| `std.fs` | Tệp/thư mục | 30 | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `walk`, `glob`, `write`, `write_bytes`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `replace`, `write_lines` |
+| `std.fs` | Tệp/thư mục | 32 | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_bytes`, `read_raw`, `walk`, `glob`, `write`, `write_bytes`, `write_raw`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `replace`, `write_lines` |
 | `std.json` | JSON (cột tên là danh sách chọn lọc; đầy đủ theo `vis doc --std`) | 29 | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `get_path`, `get_path_str`, `get_path_list`, `get_path_map`, `pointer_str`, `set_path`, `remove_path`, `set_pointer`, `remove_pointer`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
 | `std.csv` | CSV RFC 4180 | 8 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records` |
 | `std.toml` | TOML subset | 2 | `decode`, `encode` |
@@ -105,13 +105,13 @@ fn main():
 | `std.io` | Vào/ra | 5 | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
 | `std.args` | Tham số CLI | 2 | `parse`, `help` |
 | `std.log` | Log stderr | 5 | `debug`, `info`, `warn`, `error`, `with_fields` |
-| `std.proc` | Tiến trình ngoài | 4 | `run`, `run_with`, `pid`, `exit` |
+| `std.proc` | Tiến trình ngoài | 6 | `run`, `run_with`, `run_out`, `run_with_out`, `pid`, `exit` |
 | `std.net` | TCP | 10 | `listen`, `accept`, `accept_timeout`, `connect`, `connect_timeout`, `read`, `write`, `close`, `close_listen`, `local_addr` |
 | `std.http` | HTTP client + server | 20 | `get`, `get_json`, `get_json_timeout`, `get_resp`, `get_resp_timeout`, `get_timeout`, `head`, `head_timeout`, `post`, `post_json`, `request`, `request_timeout`, `put`, `patch`, `delete`, `serve`, `serve_once`, `resp`, `resp_bytes`, `json` |
 | `std.sqlite` | SQLite | 32 | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `as_int`, `as_str`, `as_float`, `row_maps` |
 | `std.rand` | Ngẫu nhiên | 8 | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
 | `std.semver` | SemVer 2.0.0 | 2 | `is_valid`, `compare` |
-| **Tổng** | **27 module** | **420** | `vis doc --std` in toàn bộ chữ ký |
+| **Tổng** | **27 module** | **424** | `vis doc --std` in toàn bộ chữ ký |
 
 Tra cứu nhanh toàn bộ chữ ký: `vis doc --std` (hoặc `--format html --out api/` để có trang
 tĩnh). Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng `std.*` trong
@@ -605,15 +605,17 @@ Ví dụ chạy được: [`../web/server/static/content/examples/crypto-hmac.vi
 **CSPRNG** (ADR-015, `VD-765`): `crypto.random_bytes(n)` → `Result[bytes, Error]`,
 `crypto.random_token(n)` → `Result[str, Error]` (base64url không padding, `n` byte ngẫu nhiên),
 `crypto.uuid_v4()` → `Result[str, Error]`; `n` phải trong `1..=65536`, ngoài miền là `Err`
-**dữ liệu**. Nguồn là `/dev/urandom` (Unix, 0 dep, 0 `unsafe`); Windows/WASI trả trap `VS0604`
-trong sóng này. Khác `rand.*` (PRNG tất định, hợp mô phỏng/test): **không** dùng `rand.*` cho
+**dữ liệu**. Nguồn là `/dev/urandom` (Unix, 0 dep, 0 `unsafe`); Windows dùng `ring::rand::SystemRandom` qua
+feature `windows-csprng` (`ST-873`/`ADR-027`); WASI/không bật feature trả trap `VS0604`. Khác `rand.*` (PRNG tất định, hợp mô phỏng/test): **không** dùng `rand.*` cho
 token/khoá/nonce. Ví dụ: [`../web/server/static/content/examples/crypto-ngau-nhien.vis`](../web/server/static/content/examples/crypto-ngau-nhien.vis).
 
 ### 4.8. CLI, môi trường, log, tiến trình
 
 `args.parse` nhận spec `"long|short:kind=default"` và trả cây `Json`; `log.*` ghi
 stderr, lọc bằng `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json`; `proc.run` chạy argv trực
-tiếp, **không qua shell**, và trả map `stdout/stderr/code/ok`. `proc.pid()` trả PID hiện tại
+tiếp, **không qua shell**, và trả map `stdout/stderr/code/ok`; `proc.run_out`/`proc.run_with_out`
+(**ST-873**) trả bản ghi `ProcOut { code: int, stdout: str, stderr: str }` (chặt kiểu hơn, `code == 0`
+tương đương `ok`; giữ hai hàm map cũ). `proc.pid()` trả PID hiện tại
 (`int`, WASI trả `0`); `proc.exit(code)` xả stdout đã đệm rồi dừng **ngay** với mã `0..=255`
 (ngoài miền là trap `VS0501`) — dùng cho CLI cần mã thoát chính xác, không thay `return` của
 `main` khi chỉ cần 0/1.

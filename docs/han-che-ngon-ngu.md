@@ -233,8 +233,8 @@ lặp lại.
 - **LSP quick-fix `VS0402`**: dò văn bản thuần nên có thể sinh mã hỏng với arm nhiều dòng,
   comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách hoặc CRLF; **đã tắt ở `v0.5.0`** —
   bản CST quay lại ở `v0.5.1` (`ST-829`, `VD-859`).
-- **CSPRNG trên Windows**: `crypto.random_bytes`/`random_token`/`uuid_v4` mới có host Unix;
-  trên host Windows trap `VS0604` — dùng `rand.*` (PRNG, không bảo mật) nếu chấp nhận được.
+- **CSPRNG trên Windows**: đã hỗ trợ từ `ST-873`/`VD-897` bằng `ring::rand::SystemRandom` (feature
+  `windows-csprng`); chỉ WASI/không bật feature còn trap `VS0604`.
 - **`visup update`**: nhận **tên kênh** (`stable`/`beta`/`nightly`); gọi trần có thể lấy
   `default_toolchain` dạng số phiên bản và 404 (`channel-0.4.0.json`), hiện chỉ `stable` có asset.
 - **WASI**: `vis-targets --wasm` còn 5 ca lệch oracle cũ (đã có patch 5 dòng chờ QA/A0);

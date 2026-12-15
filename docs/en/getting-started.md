@@ -83,5 +83,5 @@ vis explain VS0412   # explain an error code
 - The macOS binary is not yet Apple-notarized; if Gatekeeper blocks a
   browser download, clear quarantine with
   `xattr -d com.apple.quarantine <path-to-vis>`.
-- CSPRNG on Windows may refuse with `VS0604` in restricted environments.
+- Since `ST-873` (`main`), Windows CSPRNG uses `ring::rand::SystemRandom` (`windows-csprng` feature); WASI without that feature still traps `VS0604`.
 - `visup update` follows the configured channel (stable by default).

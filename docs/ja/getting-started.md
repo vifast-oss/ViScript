@@ -78,5 +78,5 @@ vis explain VS0412   # エラーコードを解説
 
 - macOSバイナリはまだApple公証を受けていません。Gatekeeperがブラウザダウンロードをブロックする場合は
   `xattr -d com.apple.quarantine <visへのパス>`で隔離を解除してください。
-- WindowsのCSPRNGは制限された環境で`VS0604`により拒否されることがあります。
+- `ST-873`（`main`）以降、WindowsのCSPRNGは`ring::rand::SystemRandom`（`windows-csprng`フィーチャー）を使用します。該当しない環境は`VS0604`トラップのままです。
 - `visup update`は設定されたチャンネルに従います（既定はstable）。

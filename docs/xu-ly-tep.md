@@ -64,7 +64,9 @@ fn main(goc: cap[Dir] @ p"." (write)):
 - `fs.write_json(p, v)` ghi **compact**, không newline, từ chối `NaN`/`inf`; `fs.read_json(p)`
   đọc **strict** và trả `Json`.
 - `fs.write_bytes`/`fs.read_bytes` dùng `list[int]` trong `0..=255`; `write_bytes` kiểm toàn bộ
-  phần tử trước khi chạm đĩa. `fs.size` trả số byte.
+  phần tử trước khi chạm đĩa. Từ `ST-873` (`VD-897`), `fs.write_raw(p, bytes)`/`fs.read_raw(p)`
+  (**dùng `bytes` thật**) là đường chuẩn cho dữ liệu nhị phân: `write_raw` ghi/cắt tệp, `read_raw`
+  trả `Result[bytes, Error]`; hai hàm `*_bytes` vẫn được giữ làm API di sản. `fs.size` trả số byte.
 
 ```python
 use std/fs
@@ -223,7 +225,7 @@ vis run --grant data=./khac app.vis     # thay root cap tên `data`
 | Đọc/ghi cả tệp | `fs.read`/`fs.write` |
 | Theo dòng | `fs.read_lines`/`fs.write_lines` |
 | JSON | `fs.read_json`/`fs.write_json` |
-| Byte | `fs.read_bytes`/`fs.write_bytes` |
+| Byte | `fs.read_raw`/`fs.write_raw` (`bytes` thật; di sản `fs.read_bytes`/`write_bytes` `list[int]`) |
 | Liệt kê | `fs.list`/`fs.walk`/`fs.glob` |
 | Kiểm tra tồn tại | `fs.exists` (bool) + `is_file`/`is_dir` |
 | Xoá | `remove` (tệp), `remove_dir` (rỗng), `remove_all` (đệ quy) |
@@ -240,7 +242,7 @@ Bẫy thường gặp:
 - **Đường dẫn tương đối theo cwd**, không theo tệp nguồn — chạy từ thư mục khác sẽ trỏ sai.
 - **`write_json` compact/không newline**, `read_json` strict; đừng dùng `write_json` cho log NDJSON.
 
-## 8. Mục lục `std.path` (17) và `std.fs` (30)
+## 8. Mục lục `std.path` (17) và `std.fs` (32)
 
 `std.path` là hàm **chuỗi thuần**, không chạm hệ thống; `std.fs` chạm tệp và cần `cap[Dir]`/
 `cap[File]` dưới strict-caps.
@@ -248,7 +250,7 @@ Bẫy thường gặp:
 | Việc | Hàm |
 |---|---|
 | `std.path` (17) | `ancestors` `basename` `components` `dirname` `ext` `is_abs` `is_absolute` `is_relative` `join` `join_all` `normalize` `relative` `stem` `strip_prefix` `with_extension` `with_file_name` `with_stem` |
-| `fs` — đọc/ghi | `read` `read_lines` `read_bytes` `read_json` `write` `append` `write_lines` `write_bytes` `write_json` |
+| `fs` — đọc/ghi | `read` `read_lines` `read_bytes` `read_raw` `read_json` `write` `append` `write_lines` `write_bytes` `write_raw` `write_json` |
 | `fs` — kiểm/metadata | `exists` `size` `modified` `is_file` `is_dir` `is_symlink` |
 | `fs` — thư mục/liệt kê | `list` `walk` `glob` `mkdir` `mkdir_all` `current_dir` |
 | `fs` — di chuyển/xoá/link | `copy` `copy_all` `rename` `replace` `remove` `remove_dir` `remove_all` `read_link` `canonicalize` |

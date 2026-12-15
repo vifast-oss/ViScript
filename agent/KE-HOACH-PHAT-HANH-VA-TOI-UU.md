@@ -1,16 +1,16 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B/5 Hoàn thiện ST-873..882 ĐÃ DUYỆT · Tạm hoãn Hiệu năng`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ST-873 DONE (VD-897) · ST-874..880 Hoàn thiện · Tạm hoãn Hiệu năng`)
 
 > **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`).
 > **Ưu tiên hiện hành (`VD-892..896`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
 > 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)** và **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**.
 > 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới cho đến khi hoàn thiện toàn bộ các phần còn thiếu về ngôn ngữ, DX, đa ngữ, thư viện chuẩn, hệ sinh thái gói/`visup` và công cụ (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
-> 3. **MỞ TIẾP & TỰ CHỦ NỐI TIẾP (`ST-872b → ST-873..877 → ST-878..880c`)** — Agent 2 làm ngay **`ST-872b`** (Module v2.1: `/` thống nhất + `pub use`/`pub from`, [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) §6) trước khi vào **Pha 4B (`ST-873..877`) → Pha 5 (`ST-878..880c`, gồm [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) `vis.toml`/`vis.lock` v4/`vis pkg` v2/`visup` v2 & viết lại tài liệu)**, tự đánh số báo cáo `R176+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
+> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`ST-874..880`)** — **`ST-872b` DONE** (`081f63bd`, `VD-896`, Module v2.1 `/` + `pub use`/`pub from`, [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) §6) và **`ST-873` DONE** (`b153395b`, `VD-897`/`ADR-027`, `API-STD 424/27`); Agent 2 tiếp tục nốt **Pha 4B (`ST-874..877`) → Pha 5 (`ST-878..880`, gồm [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) `vis.toml`/`vis.lock` v4/`vis pkg` v2/`visup` v2 & viết lại tài liệu)**, tự đánh số báo cáo `R176+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
 > 4. **CHỜ CHỐT CUỐI (`ST-881..882`)** — Pre-Freeze 3-OS (`soak 24h` + `fuzz 8h`, `VD-288`) và tạo tag/Release công khai kế tiếp vẫn chờ xác nhận cuối của chủ dự án.
 
 ---
 
-## 0. Mốc đã hoàn thành (`R159..R175` + `v0.6.0`, `1420` hàng `QUEUE`, cuối `DONE` `ST-872`)
+## 0. Mốc đã hoàn thành (`R159..R175` + `v0.6.0`, `1420` hàng `QUEUE`, cuối `DONE` `ST-873`)
 
 - **Pha 1 Core Soundness (`ST-806..ST-813`)**: `SO-NO = 0 mở / 246 đóng`, `self` thật mọi `impl`, đóng `#235`/`#249`, `list[float]` rỗng `.sum()` = `0.0`, K3 `push`, `const` nâng `Option`.
 - **Pha 2 Cú pháp & Công thái học — Sóng E (`ST-814..ST-826`)**: 20 method `Option`/`Result` + vá soundness HOF, sugar `bytes`, pipe `|>` đa đối số + `_`, `with` lồng chấm, format spec mở rộng, nối dòng `.method()`, `in`/`not in`, cắt lát `xs[a..b]`, `Config()` mặc định + unit variant theo `expect`, REPL v2, chẩn đoán đa ngữ `MsgId`, LSP inlay + goto xuyên gói + VSIX closure.
@@ -26,9 +26,9 @@
 
 ---
 
-## 1. Ưu tiên 1 — Pha 4A: Hoàn thiện Ngôn ngữ, Module DX, Generic & Đa ngữ (`ST-868..872 DONE` + **`ST-872b READY`**)
+## 1. Ưu tiên 1 — Pha 4A: Hoàn thiện Ngôn ngữ, Module DX, Generic & Đa ngữ (`ST-868..872` + **`ST-872b DONE`**)
 
-*`ST-868..872` đã **DONE** (`R175`/`VD-895`). Bổ sung **`ST-872b`** (`VD-896`, [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) §6) chạy ngay trước `ST-873` để chốt dứt điểm đường dẫn `/` thống nhất và `pub use`/`pub from` trước khi viết API/test Pha 4B.*
+*`ST-868..872` đã **DONE** (`R175`/`VD-895`). **`ST-872b` DONE** (`081f63bd`, `VD-896`, [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) §6) chốt đường dẫn `/` thống nhất + `pub use`/`pub from` facade và migrate sạch 0 legacy.*
 
 | Task | Mục tiêu & Chỗ sửa chính xác | Tiêu chí xong & Cổng bắt buộc |
 |---|---|---|
@@ -38,15 +38,15 @@
 | **ST-870** | **(DONE `c46c5a63` + `ca8a70ee`)** Warning `VS0417`/`VS0418`, `MsgId` 100% 5 ngữ, `long_help` `zh`/`ko`, `API-CODES 57→59`. | DONE `R175`. |
 | **ST-871** | **(DONE `0517db55`)** Generic `derives Eq/Show/Json` theo instantiation, đệ quy `Node[T]?`, `from_json[T]`, audit `#237`. | DONE `R175`. |
 | **ST-872** | **(DONE `b2fb125b`)** Upcast cụ thể/bound `T → dyn Trait`, tầm nhìn `pub`/`pub(test)` `const`/alias/newtype/enum. | DONE `R175`. |
-| **ST-872b** | **(`READY` · Module v2.1 · `ADR-024` §6 / `VD-896`)** (a) **Thống nhất `/` cho mọi đường dẫn `use`/`from`** (`std/fs`, `pkg/web/router`, `./lib/db`, `../lib/auth`; cú pháp cũ `use std.fs`/`use pkg.x` ⇒ `VS0201` gợi ý `/`). (b) **Bổ sung `pub use` & `pub from ... use`** đóng gói mặt tiền thư viện (hỗ trợ chuỗi sub-namespace `web.router.get()`, chỉ re-export mục `pub`, chặn `private`/`pub(test)` ⇒ `VS0301`, cấm `pub(test) use` ⇒ `VS0201`, hiện đủ trên `vis doc --public-only` & LSP). (c) Chuyển sạch 0 legacy toàn repo (`web/server/**`, `test/**`, `docs/SPEC.md`, `doc-examples`, `examples/`, `vis new`, `vis lsp` quickfix, `bin/vis-wasm-suite`). | Test đỏ-trước theo `ADR-024` §6.3: đường dẫn `/` (`std/`, `pkg/`, `./`, `../`), cũ `.` ⇒ `VS0201`; facade `pub use`/`pub from` 1 & 2 tầng, không truyền bắc cầu khi bỏ `pub`, chặn `pub from` private/`pub(test)` ⇒ `VS0301`; `vis fmt` idempotent; `vis doc --public-only`; `gate --fast` + `vis-targets --wasm` + `vis-diff 100k lech=0`. |
+| **ST-872b** | **(DONE `081f63bd` · Module v2.1 · `ADR-024` §6 / `VD-896`)** (a) **Thống nhất `/` cho mọi đường dẫn `use`/`from`** (`std/fs`, `pkg/web/router`, `./lib/db`, `../lib/auth`; cú pháp cũ `use std.fs`/`use pkg.x` ⇒ `VS0201` gợi ý `/`). (b) **Bổ sung `pub use` & `pub from ... use`** đóng gói mặt tiền thư viện (hỗ trợ chuỗi sub-namespace `web.router.get()`, chỉ re-export mục `pub`, chặn `private`/`pub(test)` ⇒ `VS0301`, cấm `pub(test) use` ⇒ `VS0201`, hiện đủ trên `vis doc --public-only` & LSP). (c) Chuyển sạch 0 legacy toàn repo (`web/server/**`, `test/**`, `docs/SPEC.md`, `doc-examples`, `examples/`, `vis new`, `vis lsp` quickfix, `bin/vis-wasm-suite`). | Test đỏ-trước theo `ADR-024` §6.3: đường dẫn `/` (`std/`, `pkg/`, `./`, `../`), cũ `.` ⇒ `VS0201`; facade `pub use`/`pub from` 1 & 2 tầng, không truyền bắc cầu khi bỏ `pub`, chặn `pub from` private/`pub(test)` ⇒ `VS0301`; `vis fmt` idempotent; `vis doc --public-only`; `gate --fast` + `vis-targets --wasm` + `vis-diff 100k lech=0`. |
 
 ---
 
-## 2. Ưu tiên 2 — Pha 4B: Thư viện chuẩn Sản xuất & Nền tảng (`ST-873..877`, **`READY`** — sau `ST-872b`, nhánh `plan/pha4b-stdlib-san-xuat`)
+## 2. Ưu tiên 2 — Pha 4B: Thư viện chuẩn Sản xuất & Nền tảng (`ST-873` **DONE**, `ST-874..877` **`READY`** — nhánh `plan/pha4b-stdlib-san-xuat`)
 
 *Agent 2 soạn ADR ngắn cho từng sóng/lát thêm `API-STD` và tách `[ST-00]` regen `API-STD.txt` sau khi chốt code; đã được `VD-892` phê duyệt tổng thể.*
 
-- **ST-873 — CSPRNG Windows + Chuẩn hoá API di sản**: bật CSPRNG trên Windows (`ring::rand::SystemRandom` đã có sẵn trong `Cargo.toml` dưới `cfg(windows)`, giữ 0 `unsafe` và 0 dependency Cargo mới), gỡ hạn chế `VS0604` của `crypto.random_bytes`/`random_token`/`uuid_v4` trên Windows (`ADR-015` PA-B gọn); chuẩn hoá `fs.read_raw`/`fs.write_raw` dùng `bytes` thật; bổ sung `ProcOut{code, stdout, stderr}` cho `std/proc`.
+- **ST-873 — CSPRNG Windows + Chuẩn hoá API di sản — DONE (`b153395b`, `VD-897`/`ADR-027`, `API-STD 424/27`)**: bật CSPRNG trên Windows (`ring::rand::SystemRandom` feature `windows-csprng`, 0 `unsafe`/0 package mới), gỡ hạn chế `VS0604` của `crypto.random_bytes`/`random_token`/`uuid_v4` trên Windows; thêm `fs.read_raw`/`fs.write_raw` dùng `bytes` thật; thêm `proc.run_out`/`proc.run_with_out` trả bản ghi `ProcOut{code, stdout, stderr}`.
 - **ST-874 — Streaming I/O O(1) RAM**: `fs.read_lines_stream(p) -> stream[str]`, `csv.stream`, `json.decode_lines_stream` cho tệp lớn không nạp toàn bộ vào bộ nhớ; giữ nguyên sandbox/capability và giới hạn symlink/`openat2`.
 - **ST-875 — `std/bit` & nhị phân**: 7 phép bit từ `SPEC.md §12` (`band`, `bor`, `bxor`, `bnot`, `shl`, `shr`, `ushr`) + đọc/ghi `u16`/`u32`/`u64` LE/BE trên `std/bytes`.
 - **ST-876 — `sqlite.transaction` & tiện ích DB**: `sqlite.transaction(h, fn(): ...)` tự `COMMIT`/`ROLLBACK` an toàn (kể cả khi callback trả `Err`/trap) + helper `as_bool`/decode record gọn.
@@ -91,5 +91,5 @@
 - **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/examples-smoke.sh`.
 - **Kiểm đồng bộ sổ bằng máy trước khi push `[ST-00]`**: `./bin/vis-state-check`, `./bin/vis-docs-check`, `python3 test/report/check_report.py --all` (hoặc `--file agent/reports/R<n>-viscript.md` trên shallow clone).
 - **Tách bạch `[ST-00]` & `[ST-###]` (`VD-279`)**: commit `[ST-00]` chỉ chứa sổ/ADR/`API-STD`/`API-CODES`/`R<n>`; commit `[ST-###]` chỉ chứa mã nguồn & test. Mọi commit viết **tiếng Việt có dấu đầy đủ** (`VD-453`).
-- **Tự chủ giữa các sóng (`VD-892..896`)**: Agent 2 **tự động chuyển tiếp** `ST-872b → 4B (ST-873..877) → 5 (ST-878..880c)` sau mỗi lần ghép `--ff-only` vào `main` và xoá nhánh `plan/*` theo `VD-288`; chỉ dừng tại `ST-881..882` chờ xác nhận phát hành.
+- **Tự chủ giữa các sóng (`VD-892..897`)**: Agent 2 **tự động chuyển tiếp** `ST-872b → 4B (ST-873..877) → 5 (ST-878..880c)` sau mỗi lần ghép `--ff-only` vào `main` và xoá nhánh `plan/*` theo `VD-288`; chỉ dừng tại `ST-881..882` chờ xác nhận phát hành.
 - **Không tự tạo tag/Release mới** khi chưa có xác nhận cuối của chủ dự án; giữ R1-mềm **0 tệp > 1.000 dòng** và `R8 ≤ 40`.

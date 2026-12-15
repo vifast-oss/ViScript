@@ -114,12 +114,15 @@ fn main():
 stdout chỉ có `xong`; stderr (mặc định) là `[info] bắt đầu`, `[warn] cảnh báo nhẹ`,
 `[error] có lỗi`, `[info] kèm trường a=1 k=v` (khoá sắp theo tên).
 
-## 6. Tiến trình con: `proc.run`, `proc.run_with`
+## 6. Tiến trình con: `proc.run`, `proc.run_with`, `proc.run_out`, `proc.run_with_out`
 
-`proc.run(chương_trình, argv, stdin)` chạy **trực tiếp, không qua shell**; `run_with` thêm
+`proc.run(chương trình, argv, stdin)` chạy **trực tiếp, không qua shell**; `run_with` thêm
 `cwd` và map biến môi trường. Kết quả là map `{stdout, stderr, code, ok}` dạng **chuỗi**;
-mã thoát khác 0 vẫn là `Ok` — đọc `code`/`ok` để quyết định. Cần `cap[Proc]` (mặc định
-strict-caps bật); thiếu host/cap ⇒ trap `VS0604`.
+mã thoát khác 0 vẫn là `Ok` — đọc `code`/`ok` để quyết định. Từ `ST-873` (`VD-897`),
+`proc.run_out`/`proc.run_with_out` cùng cách gọi nhưng trả bản ghi dựng sẵn
+`ProcOut { code: int, stdout: str, stderr: str }` (chặt kiểu hơn, `code == 0` tương đương `ok`,
+không còn trường `ok` chuỗi; hai hàm map cũ vẫn giữ). Cần `cap[Proc]` (mặc định strict-caps
+bật); thiếu host/cap ⇒ trap `VS0604`; frame `async` ⇒ `Err` dữ liệu.
 
 ```python
 use std/map

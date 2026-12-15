@@ -79,6 +79,7 @@ fs.read_bytes	(str) -> Result[list[int], Error]
 fs.read_json	(str) -> Result[Json, Error]
 fs.read_lines	(str) -> Result[list[str], Error]
 fs.read_link	(str) -> Result[str, Error]
+fs.read_raw	(str) -> Result[bytes, Error]
 fs.remove	(str) -> Result[(), Error]
 fs.remove_all	(str) -> Result[(), Error]
 fs.remove_dir	(str) -> Result[(), Error]
@@ -90,6 +91,7 @@ fs.write	(str, str) -> Result[(), Error]
 fs.write_bytes	(str, list[int]) -> Result[(), Error]
 fs.write_json	(str, T) -> Result[(), Error]
 fs.write_lines	(str, list[str]) -> Result[(), Error]
+fs.write_raw	(str, bytes) -> Result[(), Error]
 hash.crc32	(bytes) -> int
 http.delete	(str) -> Result[HttpResp, Error]
 http.get	(str) -> Result[str, Error]
@@ -294,7 +296,9 @@ path.with_stem	(str, str) -> str
 proc.exit	(int) -> never
 proc.pid	() -> int
 proc.run	(str, list[str], str) -> Result[map[str, str], Error]
+proc.run_out	(str, list[str], str) -> Result[ProcOut, Error]
 proc.run_with	(str, list[str], str, str, map[str, str]) -> Result[map[str, str], Error]
+proc.run_with_out	(str, list[str], str, str, map[str, str]) -> Result[ProcOut, Error]
 rand.bool	() -> bool
 rand.bytes	(int) -> list[int]
 rand.choice	(list[T]) -> T

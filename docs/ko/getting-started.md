@@ -82,5 +82,5 @@ vis explain VS0412   # 오류 코드 설명
 - macOS 바이너리는 아직 Apple의 공증(notarization)을 받지 않았습니다. Gatekeeper가
   브라우저 다운로드를 차단하면,
   `xattr -d com.apple.quarantine <path-to-vis>`로 격리를 해제하세요.
-- Windows의 CSPRNG는 제한된 환경에서 `VS0604`로 거부를 반환할 수 있습니다.
+- `ST-873`(`main`) 이후 Windows CSPRNG는 `ring::rand::SystemRandom`(`windows-csprng` 기능)을 사용합니다. 해당 기능이 없는 환경은 여전히 `VS0604` 트랩입니다.
 - `visup update`는 설정된 채널(기본값 stable)을 따릅니다.
