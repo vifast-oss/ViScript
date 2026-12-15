@@ -4,7 +4,7 @@
 //! **ST-310b**: không tự phát CSI; mọi điều khiển con trỏ + SGR đi qua [`vish_term::Terminal`].
 //! `read_line_from` nhận reader/writer bất kỳ để test bằng **PTY giả** (chuỗi byte) trên 3 OS.
 
-use std::io::{self, Read, Write};
+use std::io::{self, BufRead, Read, Write};
 
 use vish_term::{AnsiPosix, ColorMode, Terminal};
 
@@ -20,6 +20,48 @@ pub enum Outcome {
     Interrupted,
     /// EOF stdin.
     Eof,
+}
+
+/// **ST-1080** — kết quả đọc một dòng từ ống có trần.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LineOng {
+    Line(String),
+    /// Dòng vượt trần — phần còn lại tới `\n`/EOF đã được xả khỏi luồng.
+    QuaDai,
+    Eof,
+}
+
+/// **ST-1080** — đọc một dòng từ ống tối đa `max` byte nội dung; dòng quá dài bị xả tới
+/// newline kế tiếp (chunk 4 KiB) để lần đọc sau đồng bộ đúng dòng, không nạp cả dòng khổng lồ.
+pub fn doc_dong_ong<R: BufRead>(input: &mut R, max: usize) -> io::Result<LineOng> {
+    let mut raw = Vec::new();
+    input
+        .by_ref()
+        .take(max.saturating_add(2) as u64)
+        .read_until(b'\n', &mut raw)?;
+    if raw.is_empty() {
+        return Ok(LineOng::Eof);
+    }
+    let co_xuong = raw.ends_with(b"\n");
+    let noi_dung = raw
+        .strip_suffix(b"\n")
+        .map_or(&raw[..], |b| b.strip_suffix(b"\r").unwrap_or(b));
+    let qua = noi_dung.len() > max || (!co_xuong && raw.len() >= max.saturating_add(2));
+    if qua && !co_xuong {
+        loop {
+            let mut bo = Vec::new();
+            let n = input.by_ref().take(4096).read_until(b'\n', &mut bo)?;
+            if n == 0 || bo.ends_with(b"\n") {
+                break;
+            }
+        }
+    }
+    if qua {
+        return Ok(LineOng::QuaDai);
+    }
+    String::from_utf8(raw)
+        .map(LineOng::Line)
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
 }
 
 /// Đọc một dòng (có thể nhiều dòng bằng Ctrl-J) từ terminal. `prompt` ghi ra stderr để stdout
@@ -70,5 +112,33 @@ pub fn read_line_from<R: Read, W: Write>(
                 return Ok(Outcome::Line(line));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st1080_doc_dong_ong_tran_va_xa_dong_sau() {
+        let mut r = io::Cursor::new(b"abc\ndef\n".to_vec());
+        assert_eq!(
+            doc_dong_ong(&mut r, 3).unwrap(),
+            LineOng::Line("abc\n".into())
+        );
+        assert_eq!(
+            doc_dong_ong(&mut r, 3).unwrap(),
+            LineOng::Line("def\n".into())
+        );
+        assert_eq!(doc_dong_ong(&mut r, 3).unwrap(), LineOng::Eof);
+        let mut r2 = io::Cursor::new(format!("{}\nprint(7)\n", "a".repeat(100)).into_bytes());
+        assert_eq!(doc_dong_ong(&mut r2, 10).unwrap(), LineOng::QuaDai);
+        assert_eq!(
+            doc_dong_ong(&mut r2, 10).unwrap(),
+            LineOng::Line("print(7)\n".into())
+        );
+        let mut r3 = io::Cursor::new(vec![b'x'; 20]);
+        assert_eq!(doc_dong_ong(&mut r3, 10).unwrap(), LineOng::QuaDai);
+        assert_eq!(doc_dong_ong(&mut r3, 10).unwrap(), LineOng::Eof);
     }
 }

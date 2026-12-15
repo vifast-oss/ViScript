@@ -28,4 +28,4 @@ pub use editor::{Action, Editor};
 pub use history::History;
 pub use job::{parse_command, JobCommand, JobControl, JobInfo, JobState};
 pub use key::{parse_keys, read_key, Key};
-pub use run::{read_line, read_line_from, Outcome};
+pub use run::{doc_dong_ong, read_line, read_line_from, LineOng, Outcome};

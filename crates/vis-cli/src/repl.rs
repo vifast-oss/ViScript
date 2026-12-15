@@ -27,7 +27,7 @@ use vis_hir::Type;
 use vis_loader::modules;
 use vis_syntax::Diagnostic;
 use vis_types::check;
-use vish_edit::{read_line_from, History, Outcome};
+use vish_edit::{doc_dong_ong, read_line_from, History, LineOng, Outcome};
 use vish_term::{AnsiPosix, ColorMode, Severity, Terminal, ViTermFramed};
 
 /// **ST-893** — trần buffer chờ đa dòng của REPL (chống treo khi dán khối khổng lồ).
@@ -690,11 +690,24 @@ pub fn run_with<R: BufRead, W: Write, E: Write>(
                 Outcome::Eof => break,
             }
         } else {
-            let mut buf = String::new();
-            if input.read_line(&mut buf)? == 0 {
-                break;
+            match doc_dong_ong(&mut *input, MAX_PENDING_BYTES)? {
+                LineOng::Eof => break,
+                LineOng::Line(buf) => buf.trim_end_matches(['\r', '\n']).to_string(),
+                LineOng::QuaDai => {
+                    ghi_su_kien(
+                        &mut ra,
+                        err,
+                        format,
+                        SuKien::Loi(format!(
+                            "vis repl: khối lệnh chờ vượt quá {} byte — đã xoá buffer",
+                            MAX_PENDING_BYTES
+                        )),
+                    )?;
+                    pending.clear();
+                    trong_khoi = false;
+                    continue;
+                }
             }
-            buf.trim_end_matches(['\r', '\n']).to_string()
         };
         if pending.is_empty() {
             let t = line.trim();

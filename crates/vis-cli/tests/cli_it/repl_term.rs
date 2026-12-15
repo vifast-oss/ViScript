@@ -197,3 +197,16 @@ fn st824_load_tep_nguyen_tu() {
     assert_eq!(out, "14\n=> 7 : int\n=> 6 : int\n", "stdout: {out:?}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn st1080_repl_ong_dong_qua_tran_van_dong_bo_dong_sau() {
+    let mut input = "a".repeat(2 * 1024 * 1024);
+    input.push_str("\nprint(7)\n:quit\n");
+    let (ma, out, err) = chay_vis(&["repl"], &input);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(out, "7\n", "stdout: {out:?}");
+    assert!(
+        err.contains("vượt quá 1048576 byte"),
+        "stderr phải báo vượt trần đúng một lần: {err:?}"
+    );
+}
