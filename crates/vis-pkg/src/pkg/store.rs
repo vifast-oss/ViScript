@@ -384,7 +384,10 @@ fn chmod(p: &Path, mode: u32) {
 /// **ST-883** — marker `.vis-tree.sha256` có khớp `tree_mong`? Dùng phân biệt thư mục
 /// dựng dở (được tự lành) với gói bị sửa nội dung (phải báo `VS0707`).
 pub fn marker_khop(root: &Path, tree_mong: &str) -> bool {
-    std::fs::read_to_string(root.join(".vis-tree.sha256"))
+    // **ST-1057**: marker chỉ 64 hex + newline; đọc có trần thay vì `read_to_string` mở.
+    doc_tep_co_tran(&root.join(".vis-tree.sha256"), 4096)
+        .ok()
+        .and_then(|b| String::from_utf8(b).ok())
         .map(|s| s.trim() == tree_mong)
         .unwrap_or(false)
 }
@@ -667,14 +670,17 @@ pub fn kiem_thu_muc(
             root.display()
         ));
     }
-    let marker = std::fs::read_to_string(root.join(".vis-tree.sha256")).map_err(|_| {
-        format!(
-            "`{}@{}`: thiếu `.vis-tree.sha256` trong `{}`",
-            name,
-            version,
-            root.display()
-        )
-    })?;
+    let marker = doc_tep_co_tran(&root.join(".vis-tree.sha256"), 4096)
+        .ok()
+        .and_then(|b| String::from_utf8(b).ok())
+        .ok_or_else(|| {
+            format!(
+                "`{}@{}`: thiếu `.vis-tree.sha256` trong `{}`",
+                name,
+                version,
+                root.display()
+            )
+        })?;
     if marker.trim() != tree_mong {
         return Err(format!(
             "`{}@{}`: `.vis-tree.sha256` lệch vis.lock",
@@ -767,13 +773,15 @@ pub fn ghi_nhan_goc_du_an(goc: &Path) {
 /// (không ghi xuyên link trồng sẵn — đồng bộ bất biến ST-994/1002).
 fn ghi_nhan_goc_vao(p: &Path, raw: &str) {
     if let Ok(md) = std::fs::symlink_metadata(p) {
-        if md.file_type().is_symlink() {
+        if md.file_type().is_symlink() || !md.file_type().is_file() {
             return;
         }
     }
-    if let Ok(txt) = std::fs::read_to_string(p) {
-        if giai_ma_cac_dong(&txt).iter().any(|x| x == raw) {
-            return;
+    if let Ok(b) = doc_tep_co_tran(p, 1024 * 1024) {
+        if let Ok(txt) = String::from_utf8(b) {
+            if giai_ma_cac_dong(&txt).iter().any(|x| x == raw) {
+                return;
+            }
         }
     }
     let dong = ma_hoa_dong(raw);
@@ -792,7 +800,9 @@ fn ghi_nhan_goc_vao(p: &Path, raw: &str) {
 
 /// Đọc danh sách gốc dự án đã biết.
 pub fn doc_goc_du_an() -> Vec<PathBuf> {
-    std::fs::read_to_string(home::store_known_roots())
+    doc_tep_co_tran(&home::store_known_roots(), 1024 * 1024)
+        .ok()
+        .and_then(|b| String::from_utf8(b).ok())
         .map(|t| {
             giai_ma_cac_dong(&t)
                 .into_iter()
@@ -914,6 +924,36 @@ mod tests_st994 {
         }
         let e = liet_ke_tat(&pkg).unwrap_err();
         assert!(e.contains("4096"), "{e}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1057_marker_co_tran_va_known_roots_fifo() {
+        let d = std::env::temp_dir().join(format!("vis-st1057-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join(".vis-tree.sha256"), "abc\n").unwrap();
+        assert!(marker_khop(&d, "abc"));
+        let f = std::fs::File::create(d.join(".vis-tree.sha256")).unwrap();
+        f.set_len(1024 * 1024).unwrap();
+        drop(f);
+        assert!(
+            !marker_khop(&d, "abc"),
+            "marker quá trần phải coi là không khớp"
+        );
+        let e = kiem_thu_muc(&d, "abc", "a", "1.0.0").unwrap_err();
+        assert!(e.contains("thiếu `.vis-tree.sha256`"), "{e}");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::FileTypeExt;
+            let fifo = d.join("fifo");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            ghi_nhan_goc_vao(&fifo, "/tmp/du-an");
+            assert!(fifo.symlink_metadata().unwrap().file_type().is_fifo());
+        }
         let _ = std::fs::remove_dir_all(&d);
     }
 }
