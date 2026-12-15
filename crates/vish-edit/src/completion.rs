@@ -255,7 +255,14 @@ impl CompletionContext {
             return Vec::new();
         };
         let mut out = Vec::new();
+        // **ST-1151**: ngân sách quét thư mục (tối đa 4096 mục, 256 ứng viên) để Tab trên
+        // thư mục khổng lồ không treo/ngốn RAM.
+        let mut da_quet = 0usize;
         for e in rd.flatten() {
+            da_quet += 1;
+            if da_quet > 4096 || out.len() >= 256 {
+                break;
+            }
             let name = e.file_name().to_string_lossy().to_string();
             if !name.starts_with(base) {
                 continue;

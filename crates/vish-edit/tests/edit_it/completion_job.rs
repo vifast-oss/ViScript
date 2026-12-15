@@ -69,6 +69,18 @@ fn completion_path() {
 }
 
 #[test]
+fn st1151_completion_path_co_ngan_sach() {
+    let d = tam("path-cap");
+    for i in 0..300 {
+        std::fs::write(d.join(format!("f{i:03}.txt")), "").unwrap();
+    }
+    let c = CompletionContext::new().with_cwd(&d);
+    let got = c.complete("./f", 3);
+    assert_eq!(got.len(), 256, "phải chặn tối đa 256 ứng viên đường dẫn");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn completion_from_source_record_enum_cmd() {
     let src = "type User:\n    name: str\n    age: int\n\nenum Color:\n    Red\n    Green\n\ncmd build(--release: bool):\n    pass\n";
     let mut c = CompletionContext::from_source(src);
