@@ -108,6 +108,9 @@ fn tach_host_port(hostport: &str) -> Result<(String, Option<String>), String> {
         };
     }
     match hostport.rsplit_once(':') {
+        Some((h, _)) if h.contains(':') => {
+            Err("host chứa `:` phải bọc trong `[` `]` (IPv6)".to_string())
+        }
         Some((h, p)) => Ok((h.to_string(), port_hop_le(p)?)),
         None => Ok((hostport.to_string(), None)),
     }
@@ -495,6 +498,8 @@ mod tests {
             "port không hợp lệ (phải là 0..=65535)"
         );
         assert!(tach_host_port("x:+80").is_err());
+        assert!(tach_host_port("a:80:90").is_err());
+        assert!(tach_host_port("a:b:80").is_err());
     }
 }
 
