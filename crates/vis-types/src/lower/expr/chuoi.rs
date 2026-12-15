@@ -229,7 +229,7 @@ impl<'a> Lowerer<'a> {
                     // **R6c (VD-178)**: tách `:spec` ở độ sâu ngoặc 0 (`.N` = N chữ số thập phân).
                     // **ST-784**: `"…{f(\"abc\")}…"` — giải mã escape của chuỗi ngoài trước khi
                     // parse mảnh; nếu không, `\"` thành backslash lạ trong mã nguồn mảnh.
-                    let (manh, _ban_do) = giai_escape_ngoai(&trong[start..end]);
+                    let (manh, ban_do) = giai_escape_ngoai(&trong[start..end]);
                     // **ST-786**: `:` của `if`/`match` **không** phải `:spec`. Thử parse **cả**
                     // mảnh trước; parse sạch ⇒ không tách spec. Chỉ tách khi cả mảnh không parse
                     // được (khi đó `:N` mới là spec).
@@ -241,7 +241,7 @@ impl<'a> Lowerer<'a> {
                     } else {
                         tach_spec(&manh)
                     };
-                    match self.ha_manh(src, off) {
+                    match self.ha_manh(src, off, &ban_do) {
                         Some(e) => match spec {
                             Some(sp) => parts.push(InterpPart::ExprSpec {
                                 expr: Box::new(e),
@@ -291,23 +291,22 @@ impl<'a> Lowerer<'a> {
         HExpr::Interp { parts, span }
     }
 
-    /// Hạ **một** mảnh `{…}` tại offset tuyệt đối `off` — đệm khoảng trắng để `span` tuyệt đối.
-    pub(super) fn ha_manh(&mut self, manh: &str, off: usize) -> Option<HExpr> {
+    /// Hạ **một** mảnh `{…}` tại offset `off` trong văn bản gốc R; span của CST được dịch bằng
+    /// bản đồ `ban_do` (C → R) thay vì đệm khoảng trắng O(off) (**ST-945**).
+    pub(super) fn ha_manh(&mut self, manh: &str, off: usize, ban_do: &[u32]) -> Option<HExpr> {
         // **ST-783**: `"{ a }"` — khoảng trắng **đầu** mảnh từng nằm ở cột 1 dòng 2 nên lexer
-        // phát `INDENT` giả ⇒ `VS0201 … thật ' ' (INDENT)`. Cắt khoảng trắng đầu và dời `off`
-        // đúng số byte đã cắt: token trong mảnh vẫn giữ offset tuyệt đối.
+        // phát `INDENT` giả ⇒ `VS0201 … thật ' ' (INDENT)`. Cắt khoảng trắng đầu và dời chỉ
+        // số bản đồ tương ứng: span của mọi token/node vẫn trỏ về offset tuyệt đối trong tệp.
         let dem_dau = manh.len() - manh.trim_start().len();
         let manh = &manh[dem_dau..];
-        let off = off + dem_dau;
-        // Đệm **đúng `off` byte** nhưng chèn `\n` ở byte cuối: giữ offset tuyệt đối mà **không**
-        // sinh `INDENT` giả ở đầu tệp (lexer coi dòng 1 là dòng trắng, mảnh bắt đầu ở cột 1).
-        let dem = " ".repeat(off.saturating_sub(1));
-        let src = if off == 0 {
-            manh.to_string()
-        } else {
-            format!("{dem}\n{manh}")
+        let dich = |p: usize| -> usize {
+            off + ban_do
+                .get(dem_dau + p)
+                .copied()
+                .unwrap_or_else(|| ban_do.last().copied().unwrap_or(0)) as usize
         };
-        let parsed = parse(&src, Mode::Script);
+        let sp_manh = Span::new_file(self.file, dich(0), dich(manh.len()));
+        let mut parsed = parse(manh, Mode::Script);
         if !parsed.diagnostics.is_empty() {
             for d in &parsed.diagnostics {
                 // **ST-592 (VD-660, nợ UX)**: JSON inline kiểu `"{\"a\":1}"` làm mảnh nội suy
@@ -318,21 +317,29 @@ impl<'a> Lowerer<'a> {
                         " (gợi ý: trong `{…}` dùng `{{`/`}}` cho ngoặc nhọn, hoặc chuỗi thô r\"\"\"…\"\"\" để in JSON)",
                     );
                 }
-                self.diag(
-                    d.code,
-                    msg,
-                    Span::new_file(self.file, off, off + manh.len()),
-                );
+                self.diag(d.code, msg, sp_manh);
             }
             return None;
         }
+        // **ST-945**: dịch mọi `Token.span`/`Node.span` từ toạ độ C của mảnh về toạ độ R
+        // tuyệt đối của tệp. `Token.line/.col` cố ý giữ tương đối-theo-mảnh: không consumer
+        // nào trong `lower/` đọc chúng (chẩn đoán đi qua `pos()` tính lại từ `self.text`).
+        fn dich_cay(node: &mut Node, file: u16, f: &impl Fn(usize) -> usize) {
+            node.span = Span::new_file(file, f(node.span.start), f(node.span.end));
+            for e in &mut node.elems {
+                if let vis_syntax::Elem::Node(c) = e {
+                    dich_cay(c, file, f);
+                }
+            }
+        }
+        let file = self.file;
+        for t in &mut parsed.cst.tokens {
+            t.span = Span::new_file(file, dich(t.span.start), dich(t.span.end));
+        }
+        dich_cay(&mut parsed.cst.root, file, &dich);
         let cst: &'static Cst = Box::leak(Box::new(parsed.cst));
-        let text: &'static str = Box::leak(src.into_boxed_str());
-        let _lex: &'static LexOutput = Box::leak(Box::new(lex(text, Mode::Script)));
         let cu_cst = self.cst;
-        let cu_text = self.text;
         self.cst = cst;
-        self.text = text;
         let mut ket_qua = None;
         let con: Vec<Node> = self.cst.root.children().cloned().collect();
         // Mảnh phải là **đúng một** câu lệnh biểu thức.
@@ -346,17 +353,16 @@ impl<'a> Lowerer<'a> {
                 _ => self.diag(
                     &vis_diag::SYNTAX_CODES[0],
                     "nội suy `{…}` chỉ nhận **một biểu thức**",
-                    Span::new_file(self.file, off, off + manh.len()),
+                    sp_manh,
                 ),
             },
             _ => self.diag(
                 &vis_diag::SYNTAX_CODES[0],
                 "nội suy `{…}` chỉ nhận **một biểu thức**",
-                Span::new_file(self.file, off, off + manh.len()),
+                sp_manh,
             ),
         }
         self.cst = cu_cst;
-        self.text = cu_text;
         ket_qua
     }
 }

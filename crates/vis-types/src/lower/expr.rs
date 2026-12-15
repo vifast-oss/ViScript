@@ -5,7 +5,7 @@
 //! literal và nhận ra enum literal khi tên biến thể đã khai trong tệp. Mọi thứ khác giữ
 //! `sym = None` / `Type::Error` và **không** sinh chẩn đoán (VD-44 #1).
 
-use vis_syntax::{lex, parse, Cst, Elem, Kind, LexOutput, Mode, Node, NodeKind, Span};
+use vis_syntax::{parse, Cst, Elem, Kind, Mode, Node, NodeKind, Span};
 
 use super::{bin_op, lit_kind, un_op, Lowerer};
 use vis_diag::{NAME_CODES, TYPE_CODES};
