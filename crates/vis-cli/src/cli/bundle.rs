@@ -179,6 +179,13 @@ impl GoiNguon {
                 "kind {kind} không hỗ trợ ở bản này (chỉ đọc kind {KIND_NGUON} = nguồn)"
             ));
         }
+        // **ST-1129**: trường flags dự trữ phải bằng 0; byte lạ không được bỏ qua âm thầm.
+        let flags = bytes[7];
+        if flags != 0 {
+            return Err(format!(
+                "flags {flags} không hỗ trợ (bản này chỉ đọc flags 0)"
+            ));
+        }
         let (than, trailer) = bytes.split_at(bytes.len() - 32);
         if vis_bytecode::format::bytes_hash(than) != trailer {
             return Err("sha256 không khớp — gói hỏng hoặc bị sửa".to_string());

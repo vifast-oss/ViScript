@@ -254,6 +254,17 @@ fn bundle_verify_va_list_goi() {
     assert!(dong[0].starts_with("app.vis\t"), "{o}");
     assert!(dong[1].starts_with("util.vis\t"), "{o}");
 
+    // **ST-1129**: flags lạ nhưng sha256 được tính lại vẫn phải bị từ chối.
+    let mut fb = std::fs::read(d.join("app.visb")).unwrap();
+    let n = fb.len();
+    fb[7] = 0xFF;
+    let h = vis_bytecode::format::bytes_hash(&fb[..n - 32]);
+    fb[n - 32..].copy_from_slice(&h);
+    std::fs::write(d.join("flags.visb"), &fb).unwrap();
+    let (cf, _of, ef) = chay(&d, &["bundle", "--verify", "flags.visb"]);
+    assert_eq!(cf, 2, "flags lạ phải bị từ chối: {ef}");
+    assert!(ef.contains("flags"), "{ef}");
+
     // Gói sửa 1 byte: cả --verify lẫn --list phải từ chối.
     let mut b = std::fs::read(d.join("app.visb")).unwrap();
     let n = b.len();
