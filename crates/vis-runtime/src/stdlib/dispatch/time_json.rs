@@ -418,8 +418,11 @@ fn parse_duration(s: &str) -> Result<i64, String> {
             "d" => 86_400_000,
             _ => unreachable!(),
         };
+        let thanh_phan = n
+            .checked_mul(he_so)
+            .ok_or_else(|| "tổng thời lượng tràn".to_string())?;
         total = total
-            .checked_add(n * he_so)
+            .checked_add(thanh_phan)
             .ok_or_else(|| "tổng thời lượng tràn".to_string())?;
         co = true;
     }
@@ -669,6 +672,10 @@ mod tests_duration {
         assert!(parse_duration("-1s").is_err());
         assert!(parse_duration("1x").is_err());
         assert!(parse_duration("1").is_err());
+        assert!(
+            parse_duration("170141183460469231731687303715884105727d").is_err(),
+            "nhân tràn i128 phải là Err dữ liệu, không panic/wrap"
+        );
         assert_eq!(format_duration(0).unwrap(), "0ms");
         assert_eq!(format_duration(1_500).unwrap(), "1s500ms");
         assert_eq!(format_duration(90_000).unwrap(), "1m30s");
