@@ -171,3 +171,28 @@ fn st1038_output_qua_tran_bi_cat_va_drain() {
     assert!(!qua_han, "không được quá hạn khi output > trần");
     assert_eq!(out.len(), 8 * 1024 * 1024, "phải cắt đúng trần 8 MiB");
 }
+
+#[cfg(unix)]
+#[test]
+fn st1082_doc_tep_test_tran_va_fifo_khong_treo() {
+    let d = std::env::temp_dir().join(format!("vis-st1082-vt-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let nho = d.join("a.out");
+    std::fs::write(&nho, "abc\n").unwrap();
+    assert_eq!(doc_tep_test(&nho).unwrap(), "abc\n");
+    let fifo = d.join("fifo.out");
+    assert!(Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .unwrap()
+        .success());
+    let e = doc_tep_test(&fifo).unwrap_err();
+    assert!(e.to_string().contains("tệp thường"), "{e}");
+    let lon = d.join("lon.out");
+    let f = std::fs::File::create(&lon).unwrap();
+    f.set_len(16 * 1024 * 1024 + 1).unwrap();
+    drop(f);
+    assert!(doc_tep_test(&lon).is_err());
+    let _ = std::fs::remove_dir_all(&d);
+}

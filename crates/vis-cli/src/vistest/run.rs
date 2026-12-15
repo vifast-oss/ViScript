@@ -383,7 +383,7 @@ pub fn run(args: &[String]) -> ExitCode {
     };
     let mut ca: Vec<(PathBuf, Option<String>)> = Vec::new();
     for p in files {
-        let text = std::fs::read_to_string(&p).unwrap_or_default();
+        let text = doc_tep_test(&p).unwrap_or_default();
         let tests = ds_test(&text);
         if tests.is_empty() {
             let rel = p.strip_prefix(&goc).unwrap_or(&p);

@@ -103,7 +103,7 @@ fn chay_mot_lan(
 
     // Bổ sung: helper đọc fixture `.exit` / dòng kỳ vọng đầu (SPDX-safe). Nested fn — không đụng module khác.
     fn doc_exit(p: &Path) -> Option<i32> {
-        let s = std::fs::read_to_string(p.with_extension("exit")).ok()?;
+        let s = doc_tep_test(&p.with_extension("exit")).ok()?;
         s.lines()
             .map(str::trim)
             .find(|l| !l.is_empty() && !l.starts_with('#'))?
@@ -111,7 +111,7 @@ fn chay_mot_lan(
             .ok()
     }
     fn dong_dau(p: &Path, ext: &str) -> String {
-        let s = std::fs::read_to_string(p.with_extension(ext)).unwrap_or_default();
+        let s = doc_tep_test(&p.with_extension(ext)).unwrap_or_default();
         s.lines()
             .map(str::trim)
             .find(|l| !l.is_empty() && !l.starts_with('#'))
@@ -141,7 +141,7 @@ fn chay_mot_lan(
 
     // `.out_prefix` (2 ca): stdout **bắt đầu bằng** prefix, sau `bo_spdx`; exit mặc định 0.
     if prefix.exists() {
-        let prefix_str = std::fs::read_to_string(&prefix).unwrap_or_default();
+        let prefix_str = doc_tep_test(&prefix).unwrap_or_default();
         let mong = bo_spdx(&prefix_str);
         let muon = doc_exit(p).unwrap_or(0);
         if code == muon && bo_spdx(&out).starts_with(mong) {
@@ -168,7 +168,7 @@ fn chay_mot_lan(
         );
     }
     let want_path = p.with_extension("out");
-    let want = std::fs::read_to_string(&want_path).unwrap_or_default();
+    let want = doc_tep_test(&want_path).unwrap_or_default();
     let want = bo_spdx(&want);
     if code == doc_exit(p).unwrap_or(0) && out == want {
         return Kq::ok();

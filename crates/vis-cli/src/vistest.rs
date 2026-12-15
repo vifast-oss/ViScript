@@ -67,6 +67,12 @@ use tien_trinh::*;
 pub use run::run;
 pub(crate) use run::usage_ok;
 
+/// **ST-1082** — đọc tệp test/fixture qua helper chung có trần 16 MiB + kiểm tệp thường
+/// (FIFO/quá trần không treo; lỗi → semantics `unwrap_or_default`/`.ok()?` tại caller).
+pub(super) fn doc_tep_test(p: &Path) -> std::io::Result<String> {
+    crate::cli::fmt::doc_tep_chuoi(p, crate::cli::fmt::TRAN_STDIN_BYTES)
+}
+
 /// **ST-101b (tạm)**: escape JSON hiện tại — tách để đo đỏ (sau thay bằng `json_esc`).
 fn esc_json(s: &str) -> String {
     crate::json_esc::esc(s)
