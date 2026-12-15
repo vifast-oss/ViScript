@@ -250,6 +250,8 @@ impl P<'_> {
             ds.push(Val::Tbl(Table::new()));
             *cur = Cur::Arr(duong.clone(), ds.len() - 1);
         } else {
+            // **ST-1097**: tiêu đề bảng thường `[a]` cũng tạo node — đếm để trần tổng node kín.
+            self.dem_node()?;
             let bang_cha = di_bang(root, &duong).map_err(|e| self.loi(&e))?;
             let _ = bang_cha;
             *cur = Cur::Tbl(duong);
@@ -690,5 +692,15 @@ mod tests {
         let e = parse(&s).unwrap_err();
         assert!(e.contains("trần"), "{e}");
         assert!(parse("a = [1, 2, 3]\n").is_ok());
+        let mut p = P {
+            s: "[a]\n",
+            i: 0,
+            line: 1,
+            node: MAX_NODE,
+        };
+        let mut root = Table::new();
+        let mut cur = Cur::Tbl(Vec::new());
+        let e2 = p.mo_dau_bang(&mut root, &mut cur).unwrap_err();
+        assert!(e2.contains("trần"), "{e2}");
     }
 }
