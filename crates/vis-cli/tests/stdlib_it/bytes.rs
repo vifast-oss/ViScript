@@ -119,3 +119,60 @@ fn bytes_muoi_ham_parity() {
         "stdout không khớp"
     );
 }
+
+#[test]
+fn st975_apigaps_bytes_list_base64_parity() {
+    let d = super::TamDir::moi("vis-st975-api");
+    let p: PathBuf = d.0.join("api.vis");
+    std::fs::write(
+        &p,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/bytes
+use std/list
+use std/base64
+
+fn main():
+    print(bytes.get(b"abc", 0))
+    print(bytes.get(b"abc", 2))
+    print(bytes.get(b"abc", 3))
+    let bb = b"abc"
+    print(bb.get(1))
+    print(list.get_or([1, 2], 1, 9))
+    print(list.get_or([1, 2], 5, 9))
+    print(list.get_or([1, 2], -1, 9))
+    let xs = [1, 2]
+    print(xs.get_or(0, 7))
+    print(base64.encode_bytes(b"\x00\xff"))
+    match base64.decode_bytes(base64.encode_bytes(b"\x00\xff")):
+        Ok(b): print(bytes.hex(b))
+        Err(e): print("err")
+    match base64.decode_bytes("!!"):
+        Ok(b): print("bad")
+        Err(e): print("err")
+"#,
+    )
+    .expect("ghi tệp");
+    let chay = |engine: &str| {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("run")
+            .arg("--no-cache")
+            .args(if engine == "--vm" { None } else { Some(engine) })
+            .arg(&p)
+            .output()
+            .expect("chạy vis");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).to_string(),
+            String::from_utf8_lossy(&o.stderr).to_string(),
+        )
+    };
+    let i = chay("--interp");
+    let v = chay("--vm");
+    assert_eq!(i.0, 0, "interp stderr={}", i.2);
+    assert_eq!(v.0, 0, "vm stderr={}", v.2);
+    assert_eq!(i.1, v.1, "interp ≠ VM");
+    assert_eq!(
+        i.1,
+        "Some(97)\nSome(99)\nNone\nSome(98)\n2\n9\n9\n1\nAP8=\n00ff\nerr\n"
+    );
+}

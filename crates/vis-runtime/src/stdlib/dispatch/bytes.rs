@@ -24,6 +24,18 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
         StdId::BytesLen => Ok(Value::Int(bytes_arg(args, 0, name).len() as i64)),
+        StdId::BytesGet => {
+            let bs = bytes_arg(args, 0, name);
+            let Value::Int(i) = &args[1] else {
+                unreachable!("`{name}`: đối số 2 đã được kiểm là int")
+            };
+            let v = if *i >= 0 {
+                bs.get(*i as usize).copied().map(|b| Value::Int(b as i64))
+            } else {
+                None
+            };
+            Ok(Value::opt(v))
+        }
         StdId::BytesSlice => {
             let bs = bytes_arg(args, 0, name);
             let Value::Int(start) = &args[1] else {
@@ -366,6 +378,25 @@ mod tests {
             goi1(StdId::BytesToStr, Value::Bytes(vec![255])),
             Value::Enum(_)
         ));
+    }
+
+    #[test]
+    fn st975_bytes_get_bien() {
+        let b = || Value::Bytes(b"abc".to_vec());
+        bang(
+            goi2(StdId::BytesGet, b(), Value::Int(0)),
+            Value::some(Value::Int(97)),
+        );
+        bang(
+            goi2(StdId::BytesGet, b(), Value::Int(2)),
+            Value::some(Value::Int(99)),
+        );
+        bang(goi2(StdId::BytesGet, b(), Value::Int(3)), Value::none());
+        bang(goi2(StdId::BytesGet, b(), Value::Int(-1)), Value::none());
+        bang(
+            goi2(StdId::BytesGet, Value::Bytes(vec![]), Value::Int(0)),
+            Value::none(),
+        );
     }
 
     #[test]

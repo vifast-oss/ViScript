@@ -183,7 +183,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::ListStdev | StdId::ListCount | StdId::ListTakeWhile
         | StdId::ListDropWhile | StdId::ListMinBy | StdId::ListMaxBy
         | StdId::ListRemoveAt | StdId::ListSumBy | StdId::ListInsert | StdId::ListTakeLast
-        | StdId::ListDropLast | StdId::ListSplitAt | StdId::ListRepeat | StdId::ListMinMax => {
+        | StdId::ListDropLast | StdId::ListSplitAt | StdId::ListRepeat | StdId::ListMinMax
+        | StdId::ListGetOr => {
             dispatch::list::goi(host, id, args, span)
         }
         StdId::MapIsEmpty | StdId::MapContainsKey | StdId::MapKeys
@@ -339,6 +340,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::JsonAsMap
         | StdId::JsonIsNull) => dispatch::json::goi(id, args, span),
         id @ (StdId::BytesLen
+        | StdId::BytesGet
         | StdId::BytesSlice
         | StdId::BytesConcat
         | StdId::BytesFromStr
@@ -418,7 +420,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::Base64Decode
         | StdId::Base64DecodeUrl
         | StdId::Base64EncodeStr
-        | StdId::Base64DecodeStr) => dispatch::base64::goi(id, args, span),
+        | StdId::Base64DecodeStr
+        | StdId::Base64EncodeBytes
+        | StdId::Base64DecodeBytes) => dispatch::base64::goi(id, args, span),
         id @ (StdId::IniParse | StdId::IniEncode) => dispatch::ini::goi(id, args, span),
         id @ (StdId::EnvGet
         | StdId::EnvHas

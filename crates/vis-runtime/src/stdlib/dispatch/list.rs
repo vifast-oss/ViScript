@@ -5,6 +5,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
     let name = id.as_str();
     match id {
         // ----- std.list -----
+        StdId::ListGetOr => {
+            let xs = danh_sach(name, &args[0], 0, span)?;
+            let n = so(name, &args[1], 1, span)?;
+            if n >= 0 {
+                if let Some(v) = xs.get(n as usize) {
+                    return Ok(v.clone());
+                }
+            }
+            Ok(args[2].clone())
+        }
         // **VD-270 (strlen)**: danh sách rỗng (0 phần tử) ⇒ `bool`.
         StdId::ListIsEmpty => {
             let xs = danh_sach(name, &args[0], 0, span)?;

@@ -148,6 +148,21 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
                 Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
             }
         }
+        StdId::Base64EncodeBytes => {
+            let Value::Bytes(b) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm bytes")
+            };
+            Ok(Value::Str(enc(b, STD, true)))
+        }
+        StdId::Base64DecodeBytes => {
+            let Value::Str(s) = &args[0] else {
+                unreachable!("kiem_by_id đã kiểm str")
+            };
+            match dec(s, STD) {
+                Ok(b) => Ok(Value::ok(Value::Bytes(b))),
+                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+            }
+        }
         _ => unreachable!("dispatch::base64::goi chỉ nhận StdId::Base64*"),
     }
 }
@@ -215,6 +230,36 @@ mod tests {
         assert_eq!(b, "-_8");
         let out = goi(StdId::Base64DecodeUrl, &[Value::Str(b)], Span::new(0, 0)).unwrap();
         assert!(matches!(&out, Value::Enum(e) if e.variant == "Ok"));
+    }
+
+    #[test]
+    fn st975_base64_bytes_roundtrip() {
+        let goc: Vec<u8> = (0u8..=255).collect();
+        let enc = goi(
+            StdId::Base64EncodeBytes,
+            &[Value::Bytes(goc.clone())],
+            Span::new(0, 0),
+        )
+        .unwrap();
+        let Value::Str(s) = enc else {
+            panic!("encode_bytes phải trả str")
+        };
+        let out = goi(StdId::Base64DecodeBytes, &[Value::Str(s)], Span::new(0, 0)).unwrap();
+        let Value::Enum(e) = &out else {
+            panic!("decode_bytes phải trả Result")
+        };
+        assert_eq!(e.variant, "Ok");
+        match e.args.get(0) {
+            Some(Value::Bytes(b)) => assert_eq!(b, &goc),
+            other => panic!("Ok phải chứa bytes, được {other:?}"),
+        }
+        let bad = goi(
+            StdId::Base64DecodeBytes,
+            &[Value::Str("!!".into())],
+            Span::new(0, 0),
+        )
+        .unwrap();
+        assert!(matches!(&bad, Value::Enum(e) if e.variant == "Err"));
     }
 
     #[test]

@@ -617,6 +617,11 @@ std_registry! {
     TermPaint => "term.paint": [Ty::Str, Ty::Str] -> Ty::ResultStrErr,
     TermTable => "term.table": [Ty::List(&Ty::Str), Ty::List(&Ty::List(&Ty::Str))] -> Ty::Str,
     TermWidth => "term.width": [Ty::Str] -> Ty::Int,
+    // ----- ST-975: bù API gap (append cuối bảng, index cũ giữ nguyên) -----
+    BytesGet => "bytes.get": [Ty::Bytes, Ty::Int] -> Ty::OptInt,
+    ListGetOr => "list.get_or": [Ty::List(&Ty::Var(0)), Ty::Int, Ty::Var(0)] -> Ty::Var(0),
+    Base64EncodeBytes => "base64.encode_bytes": [Ty::Bytes] -> Ty::Str,
+    Base64DecodeBytes => "base64.decode_bytes": [Ty::Str] -> Ty::ResultBytesErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
