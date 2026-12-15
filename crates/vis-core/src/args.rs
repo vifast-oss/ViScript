@@ -186,7 +186,7 @@ fn default_value(o: &Opt) -> Option<Value> {
 }
 
 fn so_am(s: &str) -> bool {
-    s.parse::<i64>().is_ok() || s.parse::<f64>().is_ok()
+    s.parse::<i64>().is_ok() || s.parse::<f64>().is_ok_and(|f| f.is_finite())
 }
 
 /// Phân tích `argv` theo `spec`; lỗi spec/argv ⇒ `Err` (dispatch đổi thành `Err(Error)`).
@@ -559,6 +559,13 @@ mod tests {
         let r = parse(&sv(&["-5", "-1.5", "-n", "-3"]), &spec2).unwrap();
         assert_eq!(strs(get(&r, "positionals")), sv(&["-5", "-1.5"]));
         assert_eq!(val(&r, "n").show(), "Num(-3)");
+        // **ST-1068**: `-inf`/`-nan`/`-1e999` không phải số hữu hạn ⇒ không được coi là số âm.
+        for bad in ["-inf", "-nan", "-1e999", "-infinity"] {
+            assert!(
+                parse(&sv(&[bad]), &spec2).is_err(),
+                "`{bad}` phải bị từ chối như tuỳ chọn ngắn lạ, không nuốt thành positional"
+            );
+        }
     }
 
     #[test]
