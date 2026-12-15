@@ -212,11 +212,15 @@ pub fn khoa_multi_voi_version(
     s.push('\n');
     s.push_str(che_do);
     s.push('\n');
+    // **ST-1018**: tiền tố độ dài từng trường để ranh giới tệp không thể dịch chuyển
+    // (hai đơn vị khác nhau không trùng khoá chỉ vì nội dung chứa `\n`/tên tệp giả).
     for f in files {
-        s.push_str(&f.rel);
-        s.push('\n');
-        s.push_str(&f.text);
-        s.push('\n');
+        for phan in [f.rel.as_str(), f.text.as_str(), f.owner.as_str()] {
+            s.push_str(&phan.len().to_string());
+            s.push('\n');
+            s.push_str(phan);
+            s.push('\n');
+        }
     }
     vis_bytecode::format::source_hash(&s)
 }
@@ -523,6 +527,52 @@ mod tests {
     /// **int→float runtime #227 (2026-12-11)**: literal Float thật ở tầng hạ tại biên
     /// coerce_e ⇒ `PHIEN_BAN` thêm hậu tố `intfloat`; cache `bprime` (`2b33fa90...`) tự vô hiệu.
     #[test]
+    fn st1018_khoa_cache_khong_trung_khi_dich_ranh_gioi() {
+        let a = vec![
+            FileUnit {
+                path: PathBuf::from("/tmp/vis/a.vis"),
+                rel: "a.vis".into(),
+                text: "b\n".into(),
+                owner: "goc".into(),
+            },
+            FileUnit {
+                path: PathBuf::from("/tmp/vis/c.vis"),
+                rel: "c.vis".into(),
+                text: "d\n".into(),
+                owner: "goc".into(),
+            },
+            FileUnit {
+                path: PathBuf::from("/tmp/vis/m.vis"),
+                rel: "m.vis".into(),
+                text: "M\n".into(),
+                owner: "goc".into(),
+            },
+        ];
+        let b = vec![
+            FileUnit {
+                path: PathBuf::from("/tmp/vis/a.vis"),
+                rel: "a.vis".into(),
+                text: "b\n\nc.vis\nd\n".into(),
+                owner: "goc".into(),
+            },
+            FileUnit {
+                path: PathBuf::from("/tmp/vis/m.vis"),
+                rel: "m.vis".into(),
+                text: "M\n".into(),
+                owner: "goc".into(),
+            },
+        ];
+        let ka = khoa_multi(&a, vis_syntax::Mode::Script);
+        let kb = khoa_multi(&b, vis_syntax::Mode::Script);
+        assert_ne!(ka, kb, "ranh giới tệp khác nhau phải khác khoá");
+        assert_eq!(
+            ka,
+            khoa_multi(&a, vis_syntax::Mode::Script),
+            "cùng đơn vị ổn định"
+        );
+    }
+
+    #[test]
     fn khoa_cache_ghim() {
         let k = hex(&khoa_multi(&don_vi(), vis_syntax::Mode::Script));
         // Cache bản 2.0.0-beta.1 và 2.0.0 GA cũ phải KHÔNG còn trùng.
@@ -608,8 +658,14 @@ mod tests {
         );
         // **SỬA KÈM LÝ DO (ST-888, 2026-12-15)**: hậu tố `-st888stdvalue` (giá trị `std.*`) ⇒
         // đổi khoá **có chủ ý** (VD-129), ghim lại.
-        assert_eq!(
+        // **SỬA KÈM LÝ DO (ST-1018, 2026-12-16)**: thêm tiền tố độ dài `rel`/`text`/`owner`
+        // (chống trùng khoá khi dịch ranh giới tệp) ⇒ đổi khoá **có chủ ý** (VD-129).
+        assert_ne!(
             k, "75e96d0df240915332478d46a612fe12fb0ed16d3b12cb50703ab6177bb0d935",
+            "ST-1018: cache sinh trước tiền tố độ dài khoá không được tái dùng"
+        );
+        assert_eq!(
+            k, "90f5aa1329929e1251449458e3d10768b8afb57e2615dd16e16b4b355aa52d33",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
