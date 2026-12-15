@@ -199,3 +199,25 @@ fn st1030_doc_lock_chan_qua_tran_va_ghi_khong_sot_tmp() {
     assert!(doc_lock(&p, true).is_ok());
     let _ = std::fs::remove_dir_all(&tmp);
 }
+
+#[cfg(unix)]
+#[test]
+fn st1074_doc_lock_tu_choi_fifo_va_thu_muc_khong_treo() {
+    let tmp = std::env::temp_dir().join(format!("vis-lock-1074-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).unwrap();
+    let fifo = tmp.join("vis.lock");
+    assert!(std::process::Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .unwrap()
+        .success());
+    let e = doc_lock(&fifo, true).unwrap_err();
+    assert!(e.contains("tệp thường"), "{e}");
+    let e2 = doc_lock(&tmp, true).unwrap_err();
+    assert!(e2.contains("tệp thường"), "{e2}");
+    let thieu = tmp.join("khong-co.lock");
+    assert!(doc_lock(&thieu, false).is_ok());
+    assert!(doc_lock(&thieu, true).is_err());
+    let _ = std::fs::remove_dir_all(&tmp);
+}

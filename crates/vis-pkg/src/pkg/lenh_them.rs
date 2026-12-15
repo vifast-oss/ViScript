@@ -11,7 +11,7 @@ use super::resolver::compat_major;
 use super::semver::{Version, VersionReq};
 use super::sua_toml;
 use super::vis_toml::{doc_toml_co_tran, la_ten_hop_le, parse_vis_toml, DepToml};
-use super::{nguon, store};
+use super::{nguon, sparse, store};
 
 fn chuan_req_cli(raw: &str) -> Result<String, String> {
     let t = raw.trim();
@@ -93,7 +93,7 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
     if lock_path.is_file() {
         let _ = doc_lock(&lock_path, true)?;
     }
-    let lock_cu = std::fs::read(&lock_path).ok();
+    let lock_cu = sparse::doc_bytes_gioi_han(&lock_path, 16 * 1024 * 1024).ok();
     let spec = tc.pos.first().cloned().unwrap_or_default();
 
     let mut dep = DepToml::default();
@@ -293,7 +293,7 @@ pub(super) fn lenh_remove(args: &[String], net: &mut dyn NetHost) -> Result<(), 
     if lock_path.is_file() {
         let _ = doc_lock(&lock_path, true)?;
     }
-    let lock_cu = std::fs::read(&lock_path).ok();
+    let lock_cu = sparse::doc_bytes_gioi_han(&lock_path, 16 * 1024 * 1024).ok();
     let (src2, xoa) = sua_toml::xoa_phu_thuoc(&src, ten)?;
     if !xoa {
         return Err(format!(
