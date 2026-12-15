@@ -139,12 +139,13 @@ fn doc_http_mot(
         if doc.is_empty() {
             let d = match info {
                 Some(d) => d,
-                None if du.is_empty() => {
+                None if du.is_empty() && so_tam == 0 => {
                     return Err(LoiHttp::ket_noi(
                         "phản hồi HTTP không đủ header (kết nối đóng sớm)",
                     ));
                 }
                 None => {
+                    // Đã nhận byte/đáp tạm 1xx ⇒ không retry.
                     return Err(LoiHttp::khong_thu_lai(
                         "phản hồi HTTP không đủ header (kết nối đóng sớm)",
                     ));
@@ -396,13 +397,24 @@ fn head_mot(
             ))
         })?;
         // Giữ nguyên clamp 2 000 ms **mỗi lần đọc** (VD-183) — không nới, không bỏ.
-        let doc = net
-            .read(tay, 16 * 1024, con.clamp(1, 2_000))
-            .map_err(loi_doc)?;
+        let doc = net.read(tay, 16 * 1024, con.clamp(1, 2_000)).map_err(|e| {
+            let l = loi_doc(e);
+            if du.is_empty() && so_tam == 0 {
+                l
+            } else {
+                // Đã nhận một phần phản hồi/1xx ⇒ không retry.
+                LoiHttp::khong_thu_lai(l.thong_diep)
+            }
+        })?;
         if doc.is_empty() {
-            let i = tim_header(&du).ok_or_else(|| {
-                LoiHttp::ket_noi("phản hồi HTTP không đủ header (kết nối đóng sớm)")
-            })?;
+            let Some(i) = tim_header(&du) else {
+                let msg = "phản hồi HTTP không đủ header (kết nối đóng sớm)";
+                return Err(if du.is_empty() && so_tam == 0 {
+                    LoiHttp::ket_noi(msg)
+                } else {
+                    LoiHttp::khong_thu_lai(msg)
+                });
+            };
             let d = doc_header_day_du(&du[..i])?;
             return Ok((d.status, d.headers, false));
         }

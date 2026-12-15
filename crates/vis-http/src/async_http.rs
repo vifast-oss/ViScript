@@ -803,7 +803,7 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
         // **ST-997**: `http.get` async (ThanStr) gặp 304 ⇒ Err("HTTP 304") như sync
         // (VD-920); DayDu vẫn trả map, 204/101 cuối vẫn Ok(""). Đáp tạm 1xx đã bị
         // bỏ ở vòng parse phía trên nên không tới được đây.
-        if status == 304 && st.hinh == HinhDang::ThanStr {
+        if (status == 304 || status == 101) && st.hinh == HinhDang::ThanStr {
             if giu && st.du.len() == st.than_bat_dau {
                 st.giu_ket_noi = true;
             }

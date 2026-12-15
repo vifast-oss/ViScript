@@ -426,8 +426,28 @@ fn st998_async_1xx_bien_va_304() {
         .expect("Error.message");
     assert!(matches!(msg, Value::Str(s) if s == "HTTP 304"), "{msg:?}");
 
-    // 101 là đáp cuối, không bị bỏ qua để đọc 200 phía sau.
+    // 101 là đáp cuối, không bị bỏ qua để đọc 200 phía sau; http.get (ThanStr) ⇒ Err HTTP 101.
     let resp = b"HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".to_vec();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp.clone()),
+    };
+    let v = http_get_async(&mut env, "http://127.0.0.1:1/x", 1000, Span::default())
+        .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result")
+    };
+    assert_eq!(e.variant.as_str(), "Err");
+    let Value::Record(r) = &e.args[0] else {
+        panic!("phải Error")
+    };
+    let msg = r
+        .fields
+        .iter()
+        .find(|(k, _)| k == "message")
+        .map(|(_, v)| v)
+        .expect("Error.message");
+    assert!(matches!(msg, Value::Str(s) if s == "HTTP 101"), "{msg:?}");
     let mut env = EnvGia {
         req: Vec::new(),
         resp: Some(resp),
