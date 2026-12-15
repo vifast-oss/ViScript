@@ -458,7 +458,7 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
             let sp = sig_path
                 .clone()
                 .unwrap_or_else(|| PathBuf::from(format!("{}.sig", p.display())));
-            let sig_content = match std::fs::read_to_string(&sp) {
+            let sig_content = match archive::doc_chuoi_co_tran(&sp, 64 * 1024) {
                 Ok(s) => s,
                 Err(e) => {
                     eprintln!(
