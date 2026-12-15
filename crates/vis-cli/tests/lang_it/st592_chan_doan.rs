@@ -66,6 +66,79 @@ fn path_join_van_chay() {
     assert_eq!(o.replace('\\', "/"), "a/b\n");
 }
 
+/// **ST-945** — chẩn đoán trong mảnh nội suy (kể cả lồng cấp 2/3/collapse) trỏ đúng
+/// `dòng:cột` trong tệp gốc, không lệch theo số byte escape bị nén.
+#[test]
+fn st945_chan_doan_noi_suy_long_dung_toa_do() {
+    for (tag, src, want) in [
+        (
+            "s1-bare",
+            r#"fn f(s: str) -> str:
+    s + "!"
+
+fn main():
+    print("X{f("a\\", zzz)}Y")
+"#,
+            "VS0301 5:23",
+        ),
+        (
+            "s2-esc",
+            r#"fn f(s: str) -> str:
+    s + "!"
+
+fn main():
+    print("X{f(\"a\\\\\", zzz)}Y")
+"#,
+            "VS0301 5:27",
+        ),
+        (
+            "s4-nest2",
+            r#"fn f(s: str) -> str:
+    s + "!"
+
+fn main():
+    print("A{f(\"B{zzz}C\")}D")
+"#,
+            "VS0301 5:20",
+        ),
+        (
+            "s4b-nest2-collapse",
+            r#"fn f(s: str) -> str:
+    s + "!"
+
+fn main():
+    print("A{f(\"B\\\\{zzz}C\")}D")
+"#,
+            "VS0301 5:24",
+        ),
+        (
+            "s4c-nest3-collapse",
+            r#"fn f(s: str) -> str:
+    s + "!"
+
+fn main():
+    print("A{f(\"B\\\\{f(\\\"C\\\\\\\\{zzz}D\\\")}E\")}F")
+"#,
+            "VS0301 5:40",
+        ),
+        (
+            "s7-type",
+            r#"fn f(s: str) -> str:
+    s + "!"
+
+fn main():
+    print("X{f(\"a\\\\\") + (1 + \"b\")}Y")
+"#,
+            "VS0414 5:30",
+        ),
+    ] {
+        let (c, o, e) = chay(tag, src, &["check"]);
+        let all = format!("{o}{e}");
+        assert_eq!(c, 1, "[{tag}] phải đỏ check: {all}");
+        assert!(all.contains(want), "[{tag}] cần `{want}`: {all}");
+    }
+}
+
 #[test]
 fn json_inline_co_goi_y() {
     let src = "fn main():\n    print(\"{\\\"a\\\":1}\")\n";

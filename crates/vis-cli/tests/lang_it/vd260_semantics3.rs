@@ -751,6 +751,48 @@ fn main():
     );
 }
 
+/// **ST-945** — ma trận nội suy lồng cấp 2/3, collapse và trộn vùng bare/escaped
+/// (giá trị C đúng sau khi giải escape mức ngoài theo vùng).
+#[test]
+fn st945_noi_suy_long_va_tron_vung() {
+    chay_duoc(
+        "interp_nested_mixed",
+        r#"fn f(s: str) -> str:
+    s + "!"
+
+fn g(x: int) -> int:
+    x + 1
+
+fn main():
+    print("A{f("B{g(1)}C")}D")
+    print("A{f(\"B{g(1)}C\")}D")
+    print("A{f(\"B{f(\\\"C{g(1)}D\\\")}E\")}F")
+    print("A{f(\"B\\\\{f(\\\"C\\\\\\\\{g(1)}D\\\")}E\")}F")
+    print("X{f("a\"b")}Y")
+    print("X{f("a\\\"b")}Y")
+    print("X{f("a\\\\\"b")}Y")
+    print("X{f("a\\") + f(\"b\\\\\")}Y")
+    print("X{f(\"a\\\\\") + f("b\\")}Y")
+"#,
+        "AB2C!D\nAB2C!D\nABC2D!E!F\nAB\\C\\2D!E!F\nXa\"b!Y\nXa\\\"b!Y\nXa\\\\\"b!Y\nXa\\!b\\!Y\nXa\\!b\\!Y\n",
+    );
+}
+
+/// **ST-945** — quote bare k=1 cuối không đóng nội suy ⇒ `VS0108` (không im lặng mất `Y`).
+#[test]
+fn st945_noi_suy_bare_k1_khong_dong() {
+    tu_choi(
+        "interp_bare_k1_unclosed",
+        r#"fn f(s: str) -> str:
+    s
+
+fn main():
+    print("X{f("a\")}")
+"#,
+        "VS0108",
+    );
+}
+
 /// Trường có giá trị mặc định vẫn dựng đúng ở cả hai engine (không bị luật mới làm hỏng).
 #[test]
 fn record_default_van_chay_hai_engine() {

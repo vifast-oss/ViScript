@@ -275,5 +275,12 @@ mod tests {
         assert_eq!(c, "a\\b\"c'd\\n");
         assert_eq!(m.len(), c.len() + 1);
         assert_eq!(*m.last().unwrap(), s.len() as u32);
+
+        // Nhánh dấu-nháy-còn-lại trong vùng Escaped: collapse nhưng KHÔNG đóng vùng.
+        let (c, _) = giai_escape_ngoai(r#"f(\"a\\\'b\")"#);
+        assert_eq!(c, r#"f("a\'b")"#);
+        // `\n` trong vùng Escaped giữ nguyên hai ký tự cho parser chuỗi lồng.
+        let (c, _) = giai_escape_ngoai(r#"f(\"a\nb\")"#);
+        assert_eq!(c, r#"f("a\nb")"#);
     }
 }
