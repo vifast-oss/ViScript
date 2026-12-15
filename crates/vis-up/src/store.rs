@@ -405,20 +405,74 @@ pub fn ensure_shim(home: &Path) -> Result<PathBuf, String> {
 }
 
 /// Đồng bộ shim `<home>/bin/vis(.exe)` tới `current_exe()` (tạo mới hoặc thay thế).
+/// **ST-1023**: dựng tệp tạm cạnh đích (create_new + fsync) rồi rename nguyên tử để
+/// không có cửa sổ mất shim khi cập nhật; chỉ xoá đích khi rename kiểu Windows cần.
 pub fn sync_shim(home: &Path) -> Result<PathBuf, String> {
     let bin_dir = home.join("bin");
     home::dam_bao_thu_muc(&bin_dir)?;
     let shim = bin_dir.join(home::vis_bin_name());
     let cur =
         std::env::current_exe().map_err(|e| format!("visup: không xác định current_exe: {e}"))?;
-    if shim.exists() {
-        let _ = std::fs::remove_file(&shim);
+    let mut tmp = None;
+    for thu in 0..8u32 {
+        let cand = bin_dir.join(format!(
+            ".{}.tmp-{}-{thu}",
+            home::vis_bin_name(),
+            std::process::id()
+        ));
+        match std::fs::remove_file(&cand) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => continue,
+        }
+        if std::fs::hard_link(&cur, &cand).is_ok() {
+            tmp = Some(cand);
+            break;
+        }
+        match std::fs::File::create(&cand) {
+            Ok(_) => {
+                if let Err(e) = std::fs::copy(&cur, &cand) {
+                    let _ = std::fs::remove_file(&cand);
+                    return Err(format!("visup: không tạo shim `{}`: {e}", shim.display()));
+                }
+                tmp = Some(cand);
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("visup: không tạo shim `{}`: {e}", shim.display())),
+        }
     }
-    if std::fs::hard_link(&cur, &shim).is_err() {
-        std::fs::copy(&cur, &shim)
-            .map_err(|e| format!("visup: không tạo shim `{}`: {e}", shim.display()))?;
+    let Some(tmp) = tmp else {
+        return Err(format!(
+            "visup: không tạo được tệp tạm cho shim `{}`",
+            shim.display()
+        ));
+    };
+    if let Err(e) = set_executable(&tmp) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
     }
-    set_executable(&shim)?;
+    if let Ok(f) = std::fs::File::open(&tmp) {
+        let _ = f.sync_all();
+    }
+    match std::fs::rename(&tmp, &shim) {
+        Ok(()) => {}
+        Err(e) => {
+            if shim.exists() {
+                let _ = std::fs::remove_file(&shim);
+            }
+            std::fs::rename(&tmp, &shim).map_err(|e2| {
+                let _ = std::fs::remove_file(&tmp);
+                format!(
+                    "visup: không đặt shim `{}`: {e}; lần hai: {e2}",
+                    shim.display()
+                )
+            })?;
+        }
+    }
+    if let Ok(d) = std::fs::File::open(&bin_dir) {
+        let _ = d.sync_all();
+    }
     Ok(shim)
 }
 
@@ -542,4 +596,29 @@ pub fn verify_all(home: &Path) -> Result<Vec<KetQuaVerify>, String> {
         });
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st1023_sync_shim_nguyen_tu_khong_sot_tmp() {
+        let d = std::env::temp_dir().join(format!("visup-st1023-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("bin")).unwrap();
+        let shim = d.join("bin").join(home::vis_bin_name());
+        std::fs::write(&shim, b"cu").unwrap();
+        let got = sync_shim(&d).expect("sync shim");
+        assert_eq!(got, shim);
+        let cur = std::env::current_exe().unwrap();
+        assert_eq!(std::fs::read(&shim).unwrap(), std::fs::read(&cur).unwrap());
+        let sot: Vec<_> = std::fs::read_dir(d.join("bin"))
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".tmp-"))
+            .collect();
+        assert!(sot.is_empty(), "không sót tmp: {sot:?}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }
