@@ -1334,3 +1334,67 @@ fn test_web_server_lib_xanh() {
     assert!(out.contains("ok "), "{out}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-994** — `pkg pack --dry-run` chỉ tính băm (không tạo tệp/thư mục), và pack thường ghi
+/// nguyên tử qua tmp+rename: đích symlink bị thay bằng archive thật, nạn nhân nguyên vẹn.
+#[test]
+fn st994_pack_dry_run_va_ghi_nguyen_tu() {
+    let d = tmp_dir("st994-pack");
+    let pkg = d.join("pkg");
+    let out_dir = d.join("out");
+    ghi(
+        &pkg.join("vis.toml"),
+        "[package]\nname = \"mini\"\nversion = \"1.0.0\"\nentry = \"src/lib.vis\"\nlicense = \"MIT OR Apache-2.0\"\ninclude = [\"src/**\", \"vis.toml\"]\n",
+    );
+    ghi(&pkg.join("src/lib.vis"), "pub fn so() -> int:\n    7\n");
+    let arc = out_dir.join("mini.tar.gz");
+    let arc_s = arc.to_str().unwrap();
+    let (c, o, e) = vis(&pkg, &["pkg", "pack", "--dry-run", "-o", arc_s]);
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(
+        o.contains("archive_sha256 = ") && o.contains("tree_sha256 = "),
+        "{o}"
+    );
+    assert!(o.contains("dry-run"), "{o}");
+    assert!(!arc.exists(), "dry-run không ghi tệp");
+    let lay_bam = |out: &str, khoa: &str| -> String {
+        out.split_once(khoa)
+            .map(|(_, sau)| {
+                sau.trim_start()
+                    .split(|c: char| !c.is_ascii_hexdigit())
+                    .next()
+                    .unwrap_or("")
+                    .to_string()
+            })
+            .unwrap_or_default()
+    };
+    let arc_sha = lay_bam(&o, "archive_sha256 = ");
+    let tree_sha = lay_bam(&o, "tree_sha256 = ");
+    assert_eq!(arc_sha.len(), 64);
+    assert_eq!(tree_sha.len(), 64);
+    let (c, o, e) = vis(&pkg, &["pkg", "pack", "-o", arc_s]);
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(arc.is_file());
+    assert_eq!(lay_bam(&o, "archive_sha256 = "), arc_sha, "{o}");
+    assert_eq!(lay_bam(&o, "tree_sha256 = "), tree_sha, "{o}");
+    #[cfg(unix)]
+    {
+        std::fs::create_dir_all(&out_dir).unwrap();
+        let victim = out_dir.join("victim.txt");
+        std::fs::write(&victim, b"NGUYEN").unwrap();
+        let link = out_dir.join("link.tar.gz");
+        std::os::unix::fs::symlink(&victim, &link).unwrap();
+        let link_s = link.to_str().unwrap();
+        let (c, o, e) = vis(&pkg, &["pkg", "pack", "-o", link_s]);
+        assert_eq!(c, 0, "{o}{e}");
+        assert_eq!(
+            std::fs::read(&victim).unwrap(),
+            b"NGUYEN",
+            "nạn nhân nguyên vẹn"
+        );
+        let md = std::fs::symlink_metadata(&link).unwrap();
+        assert!(md.file_type().is_file() && !md.file_type().is_symlink());
+        assert!(std::fs::metadata(&link).unwrap().len() > 20);
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

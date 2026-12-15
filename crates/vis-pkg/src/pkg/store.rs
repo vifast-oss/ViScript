@@ -350,6 +350,19 @@ pub fn marker_khop(root: &Path, tree_mong: &str) -> bool {
         .unwrap_or(false)
 }
 
+/// **ST-994** — tạo một thư mục tạm mới độc quyền trong `tmp_root` bằng `create_dir`
+/// (không `create_dir_all` trên tên đã trồng sẵn, không đi theo symlink thư mục).
+fn tao_tmp_kho_voi_stamp(
+    tmp_root: &Path,
+    pid: u32,
+    n: u64,
+    nano: u128,
+) -> std::io::Result<PathBuf> {
+    let tmp = tmp_root.join(format!("{pid}-{n}-{nano}"));
+    std::fs::create_dir(&tmp)?;
+    Ok(tmp)
+}
+
 pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
     ghi_kho_atomic2(g).map(|(p, _)| p)
 }
@@ -393,14 +406,37 @@ pub fn ghi_kho_atomic2(g: &GoiNoiDung) -> Result<(PathBuf, bool), String> {
     let tmp_root = home::store_tmp();
     std::fs::create_dir_all(&tmp_root)
         .map_err(|e| format!("không tạo được `{}`: {e}", tmp_root.display()))?;
-    let n = DEM_TMP.fetch_add(1, Ordering::Relaxed);
-    let nano = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let tmp = tmp_root.join(format!("{}-{}-{}", std::process::id(), n, nano));
-    std::fs::create_dir_all(&tmp)
-        .map_err(|e| format!("không tạo được `{}`: {e}", tmp.display()))?;
+    let mut tmp_chon: Option<PathBuf> = None;
+    let mut loi_cuoi: Option<std::io::Error> = None;
+    for _ in 0..8 {
+        let n = DEM_TMP.fetch_add(1, Ordering::Relaxed);
+        let nano = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        match tao_tmp_kho_voi_stamp(&tmp_root, std::process::id(), n, nano) {
+            Ok(t) => {
+                tmp_chon = Some(t);
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => loi_cuoi = Some(e),
+            Err(e) => {
+                return Err(format!(
+                    "không tạo được thư mục tạm trong `{}`: {e}",
+                    tmp_root.display()
+                ))
+            }
+        }
+    }
+    let Some(tmp) = tmp_chon else {
+        return Err(format!(
+            "không tạo được thư mục tạm duy nhất trong `{}` sau 8 lần thử: {}",
+            tmp_root.display(),
+            loi_cuoi
+                .map(|e| e.to_string())
+                .unwrap_or_else(|| "hết tên thử".to_string())
+        ));
+    };
     let mut da_tao = false;
     let kq = (|| -> Result<(), String> {
         for f in &g.files {
@@ -721,5 +757,33 @@ mod tests {
             vec!["/a".to_string(), "b".to_string()]
         );
         assert!(giai_ma_cac_dong("hex:").is_empty());
+    }
+}
+
+#[cfg(test)]
+mod tests_st994 {
+    use super::*;
+
+    #[test]
+    fn tao_tmp_kho_voi_stamp_khong_di_theo_symlink() {
+        let d = std::env::temp_dir().join(format!("vis-st994-kho-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let nan_nhan = d.join("nan_nhan");
+        std::fs::create_dir_all(&nan_nhan).unwrap();
+        std::fs::write(nan_nhan.join("sentinel"), b"nguyen").unwrap();
+        let pid = std::process::id();
+        let ten = d.join(format!("{pid}-42-7"));
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&nan_nhan, &ten).unwrap();
+        #[cfg(not(unix))]
+        std::fs::create_dir_all(&ten).unwrap();
+        let e = tao_tmp_kho_voi_stamp(&d, pid, 42, 7).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(std::fs::read(nan_nhan.join("sentinel")).unwrap(), b"nguyen");
+        let tmp = tao_tmp_kho_voi_stamp(&d, pid, 42, 8).unwrap();
+        let md = tmp.symlink_metadata().unwrap();
+        assert!(md.is_dir() && !md.file_type().is_symlink());
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

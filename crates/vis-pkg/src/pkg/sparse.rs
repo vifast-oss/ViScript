@@ -213,26 +213,10 @@ fn cache_index_paths(url: &str) -> (std::path::PathBuf, std::path::PathBuf) {
     )
 }
 
-/// **ST-898** — ghi cache nguyên tử (tmp duy nhất + rename) để tiến trình khác không đọc dở.
+/// **ST-898/ST-994** — ghi cache nguyên tử (tmp duy nhất `create_new` + rename) để tiến trình
+/// khác không đọc dở và không ghi xuyên symlink tên trồng sẵn.
 fn ghi_cache_atomic(p: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    if let Some(d) = p.parent() {
-        std::fs::create_dir_all(d)?;
-    }
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let mut os = p.as_os_str().to_os_string();
-    os.push(format!(".tmp-{}-{stamp}", std::process::id()));
-    let tmp = std::path::PathBuf::from(os);
-    let kq = (|| -> std::io::Result<()> {
-        std::fs::write(&tmp, bytes)?;
-        std::fs::rename(&tmp, p)
-    })();
-    if kq.is_err() {
-        let _ = std::fs::remove_file(&tmp);
-    }
-    kq
+    super::ghi_tmp_create_new(p, bytes)
 }
 
 pub(super) fn liet_ke_https(

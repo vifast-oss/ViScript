@@ -123,3 +123,88 @@ pub use lenh::{chay_cap1, dong_bo_tu_dong, run_cap1};
 pub fn dung_text() -> &'static str {
     lenh::dung()
 }
+
+/// **ST-994** — ghi tệp tạm độc quyền (`create_new`) cạnh đích, thử tối đa 8 tên, `sync_all`
+/// rồi `rename` nguyên tử; lỗi bất kỳ dọn tmp. Trả `AlreadyExists` nếu 8 lần đều trùng tên
+/// trồng sẵn (không bao giờ ghi xuyên symlink).
+fn ghi_tmp_create_new_voi(
+    p: &std::path::Path,
+    bytes: &[u8],
+    stamp: u128,
+    i: u32,
+) -> std::io::Result<()> {
+    use std::io::Write as _;
+    let mut os = p.as_os_str().to_os_string();
+    os.push(format!(".tmp-{}-{stamp}-{i}", std::process::id()));
+    let tmp = std::path::PathBuf::from(os);
+    let mut f = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&tmp)?;
+    if let Err(e) = f.write_all(bytes).and_then(|_| f.sync_all()) {
+        drop(f);
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
+    }
+    drop(f);
+    std::fs::rename(&tmp, p).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        e
+    })
+}
+
+pub(crate) fn ghi_tmp_create_new(p: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+    if let Some(d) = p.parent() {
+        std::fs::create_dir_all(d)?;
+    }
+    let mut loi_cuoi: Option<std::io::Error> = None;
+    for i in 0..8u32 {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        match ghi_tmp_create_new_voi(p, bytes, stamp, i) {
+            Ok(()) => return Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => loi_cuoi = Some(e),
+            Err(e) => return Err(e),
+        }
+    }
+    Err(loi_cuoi.unwrap_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::AlreadyExists,
+            "8 tên tạm đều đã tồn tại",
+        )
+    }))
+}
+
+#[cfg(test)]
+mod tests_ghi_tmp {
+    use super::*;
+
+    #[test]
+    fn ghi_tmp_create_new_khong_di_theo_symlink_va_retry_duoc() {
+        let d = std::env::temp_dir().join(format!("vis-st994-tmp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let victim = d.join("victim");
+        std::fs::write(&victim, b"nguyen").unwrap();
+        let out = d.join("out.tar.gz");
+        let tmp0 = d.join(format!("out.tar.gz.tmp-{}-42-0", std::process::id()));
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&victim, &tmp0).unwrap();
+        #[cfg(not(unix))]
+        std::fs::write(&tmp0, b"giu cho").unwrap();
+        let e = ghi_tmp_create_new_voi(&out, b"moi", 42, 0).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(std::fs::read(&victim).unwrap(), b"nguyen");
+        assert!(!out.exists());
+        // Thử tên khác (i=1) vẫn ghi được và không chạm nạn nhân.
+        ghi_tmp_create_new_voi(&out, b"moi", 42, 1).unwrap();
+        assert_eq!(std::fs::read(&out).unwrap(), b"moi");
+        assert_eq!(std::fs::read(&victim).unwrap(), b"nguyen");
+        let out2 = d.join("out2.bin");
+        ghi_tmp_create_new(&out2, b"hai").unwrap();
+        assert_eq!(std::fs::read(&out2).unwrap(), b"hai");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+}

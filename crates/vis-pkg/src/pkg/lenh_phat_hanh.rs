@@ -61,9 +61,6 @@ pub(super) fn lenh_pack(args: &[String]) -> Result<(), String> {
     if !tc.pos.is_empty() {
         return Err(format!("`pack` không nhận đối số — {}", dung()));
     }
-    if tc.dry_run {
-        return Err("`pkg pack --dry-run` chưa hỗ trợ — bỏ `--dry-run`".to_string());
-    }
     let cwd = cwd()?;
     let dg = dong_goi(&cwd, &tc)?;
     let out = tc
@@ -75,10 +72,20 @@ pub(super) fn lenh_pack(args: &[String]) -> Result<(), String> {
     } else {
         cwd.join(&out)
     };
-    if let Some(d) = out_p.parent() {
-        std::fs::create_dir_all(d).map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
+    if tc.dry_run {
+        println!(
+            "(dry-run) sẽ đóng gói {} ({} byte, archive_sha256 = {}, tree_sha256 = {}) — không ghi tệp",
+            out_p.display(),
+            dg.bytes.len(),
+            dg.archive_sha256,
+            dg.tree_sha256
+        );
+        if let Some(s) = &dg.sig {
+            println!("signature_ed25519 = {s}");
+        }
+        return Ok(());
     }
-    std::fs::write(&out_p, &dg.bytes)
+    super::ghi_tmp_create_new(&out_p, &dg.bytes)
         .map_err(|e| format!("không ghi được `{}`: {e}", out_p.display()))?;
     println!("đã đóng gói {}", out_p.display());
     println!("archive_sha256 = {}", dg.archive_sha256);

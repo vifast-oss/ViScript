@@ -43,19 +43,8 @@ fn tai_bytes(cat: &mut Catalog<'_>, url: &str) -> Result<Vec<u8>, String> {
 
 fn luu_cache(bytes: &[u8], hash: &str) -> Option<std::path::PathBuf> {
     let p = cache_path(hash);
-    if let Some(d) = p.parent() {
-        let _ = std::fs::create_dir_all(d);
-    }
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let mut os = p.as_os_str().to_os_string();
-    os.push(format!(".tmp-{}-{stamp}", std::process::id()));
-    let tmp = std::path::PathBuf::from(os);
-    if std::fs::write(&tmp, bytes).is_err() || std::fs::rename(&tmp, &p).is_err() {
-        let _ = std::fs::remove_file(&tmp);
-    }
+    // **ST-994**: dùng tmp `create_new` + retry dùng chung, không ghi xuyên symlink.
+    let _ = super::ghi_tmp_create_new(&p, bytes);
     Some(p)
 }
 
