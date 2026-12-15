@@ -647,12 +647,14 @@ fn giai_ma_cac_dong(txt: &str) -> Vec<String> {
             continue;
         }
         if let Some(h) = t.strip_prefix("hex:") {
-            if h.len() % 2 != 0 {
+            if h.is_empty() || h.len() % 2 != 0 {
                 continue;
             }
             if let Ok(b) = crate::pkg_sig::hex_giai(h, h.len() / 2) {
                 if let Ok(s) = String::from_utf8(b) {
-                    out.push(s);
+                    if !s.is_empty() {
+                        out.push(s);
+                    }
                 }
             }
         } else {
@@ -714,5 +716,10 @@ mod tests {
         }
         assert_eq!(ma_hoa_dong("/a/b"), "/a/b");
         assert_eq!(ma_hoa_dong(""), "");
+        assert_eq!(
+            giai_ma_cac_dong("hex:\n/a\nhex:62\n"),
+            vec!["/a".to_string(), "b".to_string()]
+        );
+        assert!(giai_ma_cac_dong("hex:").is_empty());
     }
 }

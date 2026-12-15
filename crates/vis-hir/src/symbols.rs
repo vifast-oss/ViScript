@@ -298,8 +298,8 @@ impl Symbols {
 
     /// **ST-316b (`#199`)** — chỉ số ký hiệu **cuối cùng** mang `(frame, name)`, `O(1)`.
     ///
-    /// Kết quả **y hệt** `syms.iter().rposition(|s| s.frame == frame && s.name == name)` mà
-    /// `in_frame` dùng trước đây; khi chỉ mục cũ/không đồng bộ thì quét tuyến tính như trước.
+    /// Kết quả **y hệt** quét tuyến tính khi chỉ mục được cập nhật qua `push_sym`/`doi_khung`;
+    /// sửa thẳng `name`/`frame` ngoài hai API này nằm ngoài hợp đồng (production chỉ sửa `ty`).
     pub fn last_id_in_frame(&self, frame: u32, name: &str) -> Option<u32> {
         if self.chi_muc_khop() {
             let id = *self.chi_muc.theo_khung.get(&frame)?.get(name)?;
@@ -315,13 +315,18 @@ impl Symbols {
             .map(|i| i as u32)
     }
 
-    /// **ST-899** — chỉ số ký hiệu **cuối cùng** mang `name` trên mọi khung, `O(1)`; tương
-    /// đương `syms.iter().rposition(|s| s.name == name)` (dùng cho `module_cua_ten`).
+    /// **ST-899/ST-920** — chỉ số ký hiệu **cuối cùng** mang `name` trên mọi khung; tương
+    /// đương `syms.iter().rposition(|s| s.name == name)` kể cả khi tên bị đổi tại chỗ
+    /// (miss trong chỉ mục hoặc còn bản sau trùng tên ⇒ quét lại; dùng cho `module_cua_ten`).
     pub fn last_id_by_name(&self, name: &str) -> Option<u32> {
         if self.chi_muc_khop() {
-            let id = *self.chi_muc.theo_ten.get(name)?;
-            if let Some(s) = self.syms.get(id as usize) {
-                if s.name == name {
+            if let Some(&id) = self.chi_muc.theo_ten.get(name) {
+                let khop = self.syms.get(id as usize).is_some_and(|s| s.name == name);
+                if khop
+                    && !self.syms[(id as usize) + 1..]
+                        .iter()
+                        .any(|s| s.name == name)
+                {
                     return Some(id);
                 }
             }
@@ -434,5 +439,28 @@ mod tests {
         s.doi_khung(0, 0);
         assert_eq!(s.in_frame(5, "x"), None);
         assert_eq!(s.in_frame(0, "x").map(|x| x.kind), Some(SymKind::Item));
+    }
+
+    #[test]
+    fn st920_last_id_by_name_rename_tai_cho_van_dung() {
+        let mut s = Symbols::default();
+        s.push_sym(sym("x", 0, SymKind::Item));
+        s.syms[0].name = "y".to_string();
+        assert_eq!(s.last_id_by_name("y"), Some(0));
+        assert_eq!(s.last_id_by_name("x"), None);
+
+        let mut s = Symbols::default();
+        s.push_sym(sym("a", 0, SymKind::Item));
+        s.push_sym(sym("b", 0, SymKind::Item));
+        s.syms[1].name = "a".to_string();
+        assert_eq!(s.last_id_by_name("a"), Some(1));
+        assert_eq!(s.last_id_by_name("b"), None);
+
+        let mut s = Symbols::default();
+        s.push_sym(sym("a", 0, SymKind::Item));
+        s.push_sym(sym("a", 0, SymKind::Item));
+        s.syms[1].name = "c".to_string();
+        assert_eq!(s.last_id_by_name("a"), Some(0));
+        assert_eq!(s.last_id_by_name("c"), Some(1));
     }
 }
