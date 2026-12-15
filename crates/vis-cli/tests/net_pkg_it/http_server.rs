@@ -225,11 +225,33 @@ fn tran_giao_thuc_va_server_van_song() {
     let hong = gui(&addr, b"GET / HTTP/1.1\r\nHost: x\r\nKhongColon\r\n\r\n");
     assert_eq!(status(&hong), 400, "{}", String::from_utf8_lossy(&hong));
 
+    // **ST-996**: BWS trước `:` và obs-fold đều 400 (chống request smuggling sau proxy).
+    let bws = gui(
+        &addr,
+        b"POST / HTTP/1.1\r\nHost: x\r\nContent-Length : 5\r\n\r\nhello",
+    );
+    assert_eq!(status(&bws), 400, "{}", String::from_utf8_lossy(&bws));
+    let fold = gui(
+        &addr,
+        b"GET / HTTP/1.1\r\nHost: x\r\nX-A: 1\r\n Y: 2\r\n\r\n",
+    );
+    assert_eq!(status(&fold), 400, "{}", String::from_utf8_lossy(&fold));
+    let fold_tab = gui(
+        &addr,
+        b"GET / HTTP/1.1\r\nHost: x\r\nX-A: 1\r\n\tY: 2\r\n\r\n",
+    );
+    assert_eq!(
+        status(&fold_tab),
+        400,
+        "{}",
+        String::from_utf8_lossy(&fold_tab)
+    );
+
     let ok = gui(
         &addr,
         b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
     );
-    assert_eq!(status(&ok), 200, "server phải sống sau 4 lỗi giao thức");
+    assert_eq!(status(&ok), 200, "server phải sống sau các lỗi giao thức");
     let _ = dung(c);
     let _ = std::fs::remove_dir_all(&d);
 }

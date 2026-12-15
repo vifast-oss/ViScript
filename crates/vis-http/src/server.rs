@@ -187,10 +187,24 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
         if dong.is_empty() {
             continue;
         }
+        // **ST-996** (RFC 9112 §5.2): obs-fold — dòng header bắt đầu bằng SP/HTAB — bị từ
+        // chối 400 thay vì gộp vào giá trị trước hoặc đọc thành header mới.
+        if dong.starts_with(' ') || dong.starts_with('\t') {
+            return Err((
+                400,
+                "obs-fold không được hỗ trợ: dòng header bắt đầu bằng khoảng trắng".to_string(),
+            ));
+        }
         let Some((k, v)) = dong.split_once(':') else {
             return Err((400, format!("header thiếu `:`: `{dong}`")));
         };
-        let k = k.trim();
+        // **ST-996** (RFC 9112 §5): không khoảng trắng (BWS) giữa tên header và dấu `:`.
+        if k.ends_with(' ') || k.ends_with('\t') {
+            return Err((
+                400,
+                format!("khoảng trắng giữa tên header và dấu `:`: `{k}`"),
+            ));
+        }
         let v = v.trim();
         if !hop_le_ten_header(k) {
             return Err((400, format!("tên header không hợp lệ: `{k}`")));
@@ -568,6 +582,45 @@ mod tests {
         assert_eq!(dau("get / HTTP/1.1\r\n").unwrap_err().0, 400);
         assert_eq!(dau("GET no-slash HTTP/1.1\r\n").unwrap_err().0, 400);
         assert_eq!(dau("GET /%XY HTTP/1.1\r\n").unwrap_err().0, 400);
+    }
+
+    /// **ST-996** — BWS trước `:` và obs-fold bị từ chối 400; OWS sau `:` vẫn hợp lệ.
+    #[test]
+    fn tu_choi_bws_truoc_hai_cham_va_obs_fold() {
+        assert_eq!(
+            dau("POST / HTTP/1.1\r\nContent-Length : 5\r\n")
+                .unwrap_err()
+                .0,
+            400
+        );
+        assert_eq!(
+            dau("POST / HTTP/1.1\r\nContent-Length\t: 5\r\n")
+                .unwrap_err()
+                .0,
+            400
+        );
+        assert_eq!(dau("GET / HTTP/1.1\r\nX-A : 1\r\n").unwrap_err().0, 400);
+        assert_eq!(
+            dau("GET / HTTP/1.1\r\nX-A: 1\r\n Y: 2\r\n").unwrap_err().0,
+            400
+        );
+        assert_eq!(
+            dau("GET / HTTP/1.1\r\nX-A: 1\r\n\t2\r\n").unwrap_err().0,
+            400
+        );
+        assert_eq!(
+            dau("GET / HTTP/1.1\r\nHost: x\r\n folded\r\n")
+                .unwrap_err()
+                .0,
+            400
+        );
+        assert!(dau("GET / HTTP/1.1\r\nX-A:\t1\r\nX-B:  2\r\nX-C:3\r\nX-D:\r\n").is_ok());
+        assert_eq!(
+            dau("POST / HTTP/1.1\r\nContent-Length:\t5\r\n")
+                .unwrap()
+                .content_length,
+            Some(5)
+        );
     }
 
     #[test]
