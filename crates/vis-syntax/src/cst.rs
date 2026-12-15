@@ -527,12 +527,25 @@ impl Cst {
         out
     }
 
+    /// **ST-954** — duyệt lá không cấp phát `Vec<u32>` trung gian (giữ `leaves()` công khai).
+    fn for_each_leaf(&self, mut f: impl FnMut(u32)) {
+        fn go(n: &Node, f: &mut impl FnMut(u32)) {
+            for e in &n.elems {
+                match e {
+                    Elem::Token(i) => f(*i),
+                    Elem::Node(c) => go(c, f),
+                }
+            }
+        }
+        go(&self.root, &mut f);
+    }
+
     /// Render **nguyên văn**: gap `text[prev_end..token.start]` + `text[token.span]`, cuối cùng là
     /// phần đuôi `text[last_end..]`. Phải bằng `LexOutput.text` với nguồn parse thành công.
     pub fn render(&self, text: &str) -> String {
         let mut out = String::with_capacity(text.len() + 16);
         let mut last = 0usize;
-        for idx in self.leaves() {
+        self.for_each_leaf(|idx| {
             let t = &self.tokens[idx as usize];
             let start = t.span.start.min(text.len());
             let end = t.span.end.min(text.len());
@@ -543,7 +556,7 @@ impl Cst {
                 out.push_str(&text[start..end]);
             }
             last = end;
-        }
+        });
         if last < text.len() && text.is_char_boundary(last) {
             out.push_str(&text[last..]);
         }
