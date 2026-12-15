@@ -827,4 +827,141 @@ mod tests_st928 {
             }
         }
     }
+
+    #[test]
+    fn st960_ghi_so_bien_va_range() {
+        for n in [
+            0,
+            1,
+            -1,
+            9,
+            10,
+            -10,
+            99,
+            100,
+            -100,
+            1234567890,
+            i64::MIN,
+            i64::MAX,
+        ] {
+            assert_eq!(Value::Int(n).show(), n.to_string(), "int {n}");
+        }
+        assert_eq!(
+            Value::Range(i64::MIN, i64::MAX, false).show(),
+            "-9223372036854775808..9223372036854775807"
+        );
+    }
+
+    #[test]
+    fn st960_show_luoi_byte_exact() {
+        let s = |x: &str| Value::Str(x.into());
+        let m = |pairs: Vec<(Value, Value)>| Value::map(pairs);
+        let rec = |ten: &str, fs: Vec<(&str, Value)>| {
+            Value::record(
+                ten,
+                fs.into_iter().map(|(k, v)| (k.to_string(), v)).collect(),
+            )
+        };
+        let cap_w = Value::cap("Dir", "./x", false);
+        let cases: Vec<(Value, &str)> = vec![
+            (Value::Unit, "()"),
+            (Value::Float(f64::NAN), "NaN"),
+            (Value::Float(f64::INFINITY), "inf"),
+            (Value::Float(f64::NEG_INFINITY), "-inf"),
+            (Value::Float(1.0), "1"),
+            (Value::Float(1.5), "1.5"),
+            (Value::Size(0), "0b"),
+            (Value::Size(1024), "1.02kb"),
+            (Value::Size(999_995), "1000kb"),
+            (Value::Size(-1024), "-1.02kb"),
+            (Value::Duration(0), "0ns"),
+            (Value::Duration(150_000_000), "150ms"),
+            (Value::Duration(90_000_000_000), "1m30s"),
+            (Value::Percent(0.5), "50pct"),
+            (Value::Percent(0.125), "12.5pct"),
+            (Value::Str("a\nb".into()), "a\nb"),
+            (Value::Bool(true), "true"),
+            (Value::Bool(false), "false"),
+            (Value::Bytes(vec![b'a', b'b', b'c']), "b\"abc\""),
+            (
+                Value::Bytes(vec![0, 34, 92, 255]),
+                "b\"\\x00\\x22\\x5c\\xff\"",
+            ),
+            (Value::Char('a'), "'a'"),
+            (Value::Char('\n'), "'\\n'"),
+            (Value::Char('\''), "'\\''"),
+            (Value::Path("a/b".into()), "a/b"),
+            (Value::list(vec![]), "[]"),
+            (Value::list(vec![Value::Int(1), Value::Int(2)]), "[1, 2]"),
+            (
+                Value::list(vec![Value::list(vec![Value::Int(1)]), Value::list(vec![])]),
+                "[[1], []]",
+            ),
+            (Value::set(vec![]), "set{}"),
+            (
+                Value::set(vec![Value::Int(2), Value::Int(1), Value::Int(2)]),
+                "set{2, 1}",
+            ),
+            (m(vec![]), "{}"),
+            (
+                m(vec![(s("b"), Value::Int(2)), (s("a"), Value::Int(1))]),
+                "{\"b\": 2, \"a\": 1}",
+            ),
+            (
+                m(vec![(s("a"), Value::Int(1)), (s("a"), Value::Int(2))]),
+                "{\"a\": 2}",
+            ),
+            (m(vec![(s("a\"b"), Value::Int(1))]), "{\"a\"b\": 1}"),
+            (m(vec![(Value::Int(1), Value::Int(2))]), "{1: 2}"),
+            (
+                m(vec![(
+                    Value::list(vec![Value::Int(1), Value::Int(2)]),
+                    Value::Bool(true),
+                )]),
+                "{[1, 2]: true}",
+            ),
+            (rec("", vec![]), "{}"),
+            (rec("", vec![("x", Value::Int(1))]), "{x: 1}"),
+            (
+                rec("Hop", vec![("a", Value::Int(1)), ("b", s("s"))]),
+                "Hop(a: 1, b: s)",
+            ),
+            (rec("Hop#R3", vec![("a", Value::Int(1))]), "Hop(a: 1)"),
+            (rec("Hop", vec![]), "Hop()"),
+            (Value::ban_ghi_error("lỗi!", None), "lỗi!"),
+            (Value::ban_ghi_error("lỗi!", Some(Value::Int(7))), "lỗi!"),
+            (
+                rec("Error", vec![("source", Value::none())]),
+                "{unknown Error}",
+            ),
+            (rec("Error", vec![("message", Value::Int(42))]), "42"),
+            (
+                rec("Error", vec![("message", s("dau")), ("message", s("sau"))]),
+                "dau",
+            ),
+            (Value::none(), "None"),
+            (Value::some(Value::Int(1)), "Some(1)"),
+            (
+                Value::enum_val("E", "A", vec![Value::Int(1), Value::Int(2)]),
+                "A(1, 2)",
+            ),
+            (Value::enum_val("E", "B", vec![]), "B"),
+            (Value::Range(0, 10, false), "0..10"),
+            (Value::Range(0, 10, true), "0..=10"),
+            (Value::Builtin("print"), "<builtin print>"),
+            (
+                Value::Vm(std::rc::Rc::new(VmFunc {
+                    idx: 0,
+                    captured: vec![],
+                })),
+                "<fn>",
+            ),
+            (Value::cap("Dir", "./x", true), "<cap[Dir] ./x>"),
+            (Value::cap("Dir", "", true), "<cap[Dir]>"),
+            (cap_w, "<cap[Dir] ./x>"),
+        ];
+        for (i, (v, want)) in cases.iter().enumerate() {
+            assert_eq!(&v.show(), want, "ca corpus {i}: {v:?}");
+        }
+    }
 }
