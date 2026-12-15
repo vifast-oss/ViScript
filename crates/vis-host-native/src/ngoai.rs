@@ -15,8 +15,8 @@ use vis_diag::RUNTIME_CODES;
 use vis_syntax::Span;
 
 use crate::ngoai_stream::{
-    doc_chuoi_duong_dan, doc_duong_dan, doc_ong_co_tran, doc_tep_tu_file, gop_doc, mo_tep_thuong,
-    MAX_DOC_FS, MAX_OUT,
+    doc_chuoi_duong_dan, doc_duong_dan, doc_ong_co_tran, doc_tep_tu_file, gop_doc,
+    mo_tep_ghi_thuong, mo_tep_thuong, MAX_DOC_FS, MAX_OUT,
 };
 
 /// Runner cho chương trình ngoài.
@@ -635,8 +635,11 @@ impl vis_core::host::FsHost for Runner {
     }
 
     fn write(&mut self, p: &str, s: &str) -> Result<(), String> {
+        use std::io::Write as _;
         self.nhat_ky("write", p);
-        std::fs::write(p, s).map_err(|e| format!("không ghi được `{p}`: {e}"))
+        let loi = |e: std::io::Error| format!("không ghi được `{p}`: {e}");
+        let mut f = mo_tep_ghi_thuong(p, false).map_err(loi)?;
+        f.write_all(s.as_bytes()).map_err(loi)
     }
 
     /// **VD-266**: thêm **cuối** tệp (tạo nếu thiếu), **không** cắt — `append(true)` + `create(true)`.
@@ -644,11 +647,7 @@ impl vis_core::host::FsHost for Runner {
         use std::io::Write as _;
         self.nhat_ky("append", p);
         let loi = |e: std::io::Error| format!("không ghi được `{p}`: {e}");
-        let mut f = std::fs::OpenOptions::new()
-            .append(true)
-            .create(true)
-            .open(p)
-            .map_err(loi)?;
+        let mut f = mo_tep_ghi_thuong(p, true).map_err(loi)?;
         f.write_all(s.as_bytes()).map_err(loi)
     }
 

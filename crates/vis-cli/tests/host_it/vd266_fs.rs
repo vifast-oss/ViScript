@@ -392,3 +392,26 @@ fn read_lines_ngoai_quyen_bi_chan() {
     assert!(r2.2.contains("VS0604"), "vm: {r2:?}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[cfg(unix)]
+#[test]
+fn st1089_write_append_fifo_tu_choi_khong_treo() {
+    let d = tam("fifo-ghi");
+    let fifo = d.join("f.fifo");
+    assert!(Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .unwrap()
+        .success());
+    let o = hai_duong(
+        &d,
+        "fifo-ghi",
+        &format!(
+            "use std/fs\nfn main() -> ():\n    match fs.write(\"{}\", \"x\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n    match fs.append(\"{}\", \"y\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n",
+            duong(&fifo),
+            duong(&fifo)
+        ),
+    );
+    assert_eq!(o, "err\nerr\n");
+    let _ = std::fs::remove_dir_all(&d);
+}

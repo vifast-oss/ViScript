@@ -48,6 +48,46 @@ pub(crate) fn mo_tep_thuong(p: &str) -> std::io::Result<std::fs::File> {
     Ok(f)
 }
 
+/// **ST-1089** — mở tệp để ghi/append an toàn: Unix dùng `O_NONBLOCK` để FIFO/thư mục
+/// không treo trước khi kiểm, rồi từ chối mọi loại không phải tệp thường trên handle.
+#[cfg(unix)]
+pub(crate) fn mo_tep_ghi_thuong(p: &str, append: bool) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let fl = rustix::fs::OFlags::NONBLOCK.bits() as i32;
+    let mut o = std::fs::OpenOptions::new();
+    if append {
+        o.append(true).create(true);
+    } else {
+        o.write(true).create(true).truncate(true);
+    }
+    let f = o.custom_flags(fl).open(p)?;
+    if !f.metadata()?.file_type().is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
+    Ok(f)
+}
+
+#[cfg(not(unix))]
+pub(crate) fn mo_tep_ghi_thuong(p: &str, append: bool) -> std::io::Result<std::fs::File> {
+    let mut o = std::fs::OpenOptions::new();
+    if append {
+        o.append(true).create(true);
+    } else {
+        o.write(true).create(true).truncate(true);
+    }
+    let f = o.open(p)?;
+    if !f.metadata()?.file_type().is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
+    Ok(f)
+}
+
 /// **ST-1042** — đọc từ handle đã mở có trần (`take(max+1)`) và kiểm tệp thường.
 pub(crate) fn doc_tep_tu_file(f: &mut std::fs::File, max: usize) -> std::io::Result<Vec<u8>> {
     use std::io::Read;
