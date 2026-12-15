@@ -773,9 +773,19 @@ pub fn run_with<R: BufRead, W: Write, E: Write>(
     Ok(ma)
 }
 
+fn usage_text() -> &'static str {
+    "dùng: vis repl [--format text|viterm]"
+}
+
 fn usage() -> ExitCode {
-    eprintln!("dùng: vis repl [--format text|viterm]");
+    eprintln!("{}", usage_text());
     ExitCode::from(2)
+}
+
+/// In dùng cho `vis repl --help` (stdout, exit 0); public vì `lib.rs` cũng xuất module repl.
+pub fn usage_ok() -> ExitCode {
+    println!("{}", usage_text());
+    ExitCode::SUCCESS
 }
 
 pub fn run(args: &[String]) -> ExitCode {

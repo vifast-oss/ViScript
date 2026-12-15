@@ -123,3 +123,24 @@ fn help_tong_va_pkg_du_option_thuc() {
         "help pkg thiếu gc --dry-run/--root: {o2}"
     );
 }
+
+#[test]
+fn help_moi_lenh_con_in_help_rieng_stdout_rc0() {
+    for cmd in [
+        "doc", "watch", "cache", "repl", "plugin", "lsp", "doctor", "version", "new", "init",
+    ] {
+        let canh = format!("dùng: vis {cmd}");
+        for args in [vec![cmd, "--help"], vec!["--help", cmd], vec!["help", cmd]] {
+            let (c, o, e) = chay(&args);
+            assert_eq!(c, 0, "{args:?}: stderr={e}");
+            assert!(
+                o.contains(&canh),
+                "{args:?} phải in help riêng `{canh}`: {o}"
+            );
+            assert!(
+                !e.contains("dùng: vis"),
+                "{args:?}: help phải ra stdout không phải stderr: {e}"
+            );
+        }
+    }
+}

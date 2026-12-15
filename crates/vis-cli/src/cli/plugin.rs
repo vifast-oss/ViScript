@@ -15,15 +15,22 @@ use std::process::ExitCode;
 use vis_plugin_host::convert::sang_value;
 use vis_plugin_host::{Cap, ChinhSach, Error, PluginValue, PluginWasi};
 
+fn usage_text() -> &'static str {
+    "dùng: vis plugin check <plugin.wasm> [--cap-dir <path>[=ro|rw]]… [--strict-caps] [--sandbox]\n  \
+     vis plugin run <plugin.wasm> <hàm> [giá trị…] [--cap-dir <path>[=ro|rw]]… [--strict-caps] [--sandbox]\n  \
+     --cap-dir: trao `cap[Dir]` cho plugin (mặc định `ro`; guest path `/cap0`, `/cap1`, …)\n  \
+     --strict-caps/--sandbox: tắt cứng plugin động (`VS0604`), không đọc tệp plugin\n  \
+     giá trị: int:5 | str:abc | bool:true | float:1.5 | bytes:<hex> | unit (không tiền tố ⇒ str)"
+}
+
 fn usage() -> ExitCode {
-    eprintln!(
-        "dùng: vis plugin check <plugin.wasm> [--cap-dir <path>[=ro|rw]]… [--strict-caps] [--sandbox]\n  \
-         vis plugin run <plugin.wasm> <hàm> [giá trị…] [--cap-dir <path>[=ro|rw]]… [--strict-caps] [--sandbox]\n  \
-         --cap-dir: trao `cap[Dir]` cho plugin (mặc định `ro`; guest path `/cap0`, `/cap1`, …)\n  \
-         --strict-caps/--sandbox: tắt cứng plugin động (`VS0604`), không đọc tệp plugin\n  \
-         giá trị: int:5 | str:abc | bool:true | float:1.5 | bytes:<hex> | unit (không tiền tố ⇒ str)"
-    );
+    eprintln!("{}", usage_text());
     ExitCode::from(2)
+}
+
+pub(crate) fn usage_ok() -> ExitCode {
+    println!("{}", usage_text());
+    ExitCode::SUCCESS
 }
 
 struct YeuCau {

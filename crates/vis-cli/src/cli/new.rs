@@ -112,9 +112,18 @@ test fn chao():
     assert lib.greeting() == "hello from ViScript"
 "#;
 
+fn usage_text() -> &'static str {
+    "dùng: vis new <dir> [--template bin|lib|cli|http|etl]"
+}
+
 fn usage() -> ExitCode {
-    eprintln!("dùng: vis new <dir> [--template bin|lib|cli|http|etl]");
+    eprintln!("{}", usage_text());
     ExitCode::from(2)
+}
+
+pub(crate) fn usage_ok() -> ExitCode {
+    println!("{}", usage_text());
+    ExitCode::SUCCESS
 }
 
 fn ghi(p: &Path, noi_dung: &str) -> Result<(), String> {

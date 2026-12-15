@@ -27,16 +27,23 @@ struct CauHinh {
     extra: Vec<String>,
 }
 
+fn usage_text() -> String {
+    format!(
+        "dùng: vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- <đối số>]\n  \
+         --poll <ms>  chu kỳ quét, mặc định {POLL_MAC_DINH_MS}, tối thiểu {POLL_TOI_THIEU_MS}\n  \
+         --once       chạy một lần rồi thoát (CI/test), không theo dõi\n  \
+         test nhận thư mục; check/run cần tệp\n"
+    )
+}
+
 fn usage() -> ExitCode {
-    eprintln!(
-        "dùng: vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- <đối số>]"
-    );
-    eprintln!(
-        "  --poll <ms>  chu kỳ quét, mặc định {POLL_MAC_DINH_MS}, tối thiểu {POLL_TOI_THIEU_MS}"
-    );
-    eprintln!("  --once       chạy một lần rồi thoát (CI/test), không theo dõi");
-    eprintln!("  test nhận thư mục; check/run cần tệp");
+    eprint!("{}", usage_text());
     ExitCode::from(2)
+}
+
+pub(crate) fn usage_ok() -> ExitCode {
+    print!("{}", usage_text());
+    ExitCode::SUCCESS
 }
 
 fn parse(args: &[String]) -> Result<CauHinh, ExitCode> {

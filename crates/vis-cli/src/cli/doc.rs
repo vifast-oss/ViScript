@@ -8,11 +8,18 @@ use std::process::ExitCode;
 
 use vis_syntax::{Elem, Kind, Mode, NodeKind};
 
+fn usage_text() -> &'static str {
+    "dùng: vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only]"
+}
+
 fn usage() -> ExitCode {
-    eprintln!(
-        "dùng: vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only]"
-    );
+    eprintln!("{}", usage_text());
     ExitCode::from(2)
+}
+
+pub(crate) fn usage_ok() -> ExitCode {
+    println!("{}", usage_text());
+    ExitCode::SUCCESS
 }
 
 fn la_item(k: NodeKind) -> bool {

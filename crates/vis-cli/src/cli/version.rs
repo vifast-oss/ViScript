@@ -3,11 +3,20 @@
 
 use std::process::ExitCode;
 
+fn usage_text() -> &'static str {
+    "dùng: vis version [--json]"
+}
+
+pub(crate) fn usage_ok() -> ExitCode {
+    println!("{}", usage_text());
+    ExitCode::SUCCESS
+}
+
 pub(crate) fn run(args: &[String]) -> ExitCode {
     for a in args {
         if a != "--json" {
             eprintln!("vis version: không hỗ trợ đối số `{a}`");
-            eprintln!("dùng: vis version [--json]");
+            eprintln!("{}", usage_text());
             return ExitCode::from(2);
         }
     }

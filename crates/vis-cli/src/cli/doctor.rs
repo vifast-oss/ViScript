@@ -47,12 +47,18 @@ fn co_sqlite() -> bool {
     cfg!(feature = "sqlite")
 }
 
+fn usage_text() -> &'static str {
+    "dùng: vis doctor [--json]\n  --json: in đúng một object JSON nén trên stdout (khoá version,os,arch,sqlite,features); không đọc môi trường/tệp/mạng"
+}
+
 fn usage_doctor() -> ExitCode {
-    eprintln!("dùng: vis doctor [--json]");
-    eprintln!(
-        "  --json: in đúng một object JSON nén trên stdout (khoá version,os,arch,sqlite,features); không đọc môi trường/tệp/mạng"
-    );
+    eprintln!("{}", usage_text());
     ExitCode::from(2)
+}
+
+pub(crate) fn usage_ok() -> ExitCode {
+    println!("{}", usage_text());
+    ExitCode::SUCCESS
 }
 
 /// Năm dòng người đọc, theo thứ tự cố định.

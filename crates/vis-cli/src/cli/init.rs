@@ -89,6 +89,15 @@ fn init_tai(dir: &Path) -> Result<bool, String> {
     Ok(moi)
 }
 
+fn usage_text() -> &'static str {
+    "dùng: vis init [--lib|--bin]"
+}
+
+pub(crate) fn usage_ok() -> ExitCode {
+    println!("{}", usage_text());
+    ExitCode::SUCCESS
+}
+
 pub(crate) fn run(args: &[String]) -> ExitCode {
     let mut lib = false;
     let mut bin = false;
@@ -96,10 +105,7 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         match a.as_str() {
             "--lib" => lib = true,
             "--bin" => bin = true,
-            "-h" | "--help" => {
-                println!("dùng: vis init [--lib|--bin]");
-                return ExitCode::SUCCESS;
-            }
+            "-h" | "--help" => return usage_ok(),
             khac => {
                 eprintln!("vis init: không hỗ trợ `{khac}` — dùng: vis init [--lib|--bin]");
                 return ExitCode::from(2);

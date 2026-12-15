@@ -67,6 +67,41 @@ fn usage_explain_ok(lang: Lang) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+fn usage_cache_ok() -> ExitCode {
+    print!("dùng: vis cache [--path|--clear]\n  --path   in thư mục cache bytecode\n  --clear  xoá tệp cache (*.vbc/.vbc.tmp)\n");
+    ExitCode::SUCCESS
+}
+
+fn usage_lsp_ok() -> ExitCode {
+    print!("dùng: vis lsp --stdio\n  --stdio  chạy LSP server trên stdin/stdout (mặc định)\n");
+    ExitCode::SUCCESS
+}
+
+/// **ST-1120** — help riêng cho từng lệnh con (thay vì rơi về usage tổng).
+fn help_lenh(cmd: &str) -> Option<ExitCode> {
+    Some(match cmd {
+        "explain" => usage_explain_ok(Lang::Vi),
+        "run" => cli::run::usage_run_ok(),
+        "test" => vistest::usage_ok(),
+        "bench" => visbench::usage_ok(),
+        "fmt" => cli::fmt::usage_fmt_ok(),
+        "check" => cli::check::usage_check_ok(),
+        "bundle" => cli::bundle::usage_bundle_ok(),
+        "pkg" | "add" | "remove" | "sync" | "install" | "update" => usage_pkg_ok(),
+        "doc" => cli::doc::usage_ok(),
+        "watch" => cli::watch::usage_ok(),
+        "cache" => usage_cache_ok(),
+        "repl" => repl::usage_ok(),
+        "plugin" => cli::plugin::usage_ok(),
+        "lsp" => usage_lsp_ok(),
+        "doctor" => cli::doctor::usage_ok(),
+        "version" => cli::version::usage_ok(),
+        "new" => cli::new::usage_ok(),
+        "init" => cli::init::usage_ok(),
+        _ => return None,
+    })
+}
+
 /// **Sóng 179 (VD-576)** — `--help`/`-h`/`help` là yêu cầu trợ giúp, không phải lỗi dùng:
 /// in ra **stdout**, exit **0** (trước đây mọi nhánh đều stderr+2). Quét tới `--` đầu tiên;
 /// với nhóm pkg/cap1 quét qua cả token vị trí (vd `vis pkg list --help`).
@@ -75,16 +110,7 @@ fn tro_giup(args: &[String]) -> Option<ExitCode> {
     let co = |a: &str| a == "--help" || a == "-h";
     if co(a1) || a1 == "help" {
         let cmd = args.get(1).map(String::as_str).unwrap_or("");
-        return Some(if cmd == "explain" {
-            usage_explain_ok(Lang::Vi)
-        } else if matches!(
-            cmd,
-            "pkg" | "add" | "remove" | "sync" | "install" | "update"
-        ) {
-            usage_pkg_ok()
-        } else {
-            usage_ok()
-        });
+        return Some(help_lenh(cmd).unwrap_or_else(usage_ok));
     }
     for a in &args[1..] {
         if a == "--" {
@@ -97,17 +123,7 @@ fn tro_giup(args: &[String]) -> Option<ExitCode> {
             break;
         }
         if co(a) {
-            return Some(match a1 {
-                "explain" => usage_explain_ok(Lang::Vi),
-                "run" => cli::run::usage_run_ok(),
-                "test" => vistest::usage_ok(),
-                "bench" => visbench::usage_ok(),
-                "fmt" => cli::fmt::usage_fmt_ok(),
-                "check" => cli::check::usage_check_ok(),
-                "bundle" => cli::bundle::usage_bundle_ok(),
-                "pkg" | "add" | "remove" | "sync" | "install" | "update" => usage_pkg_ok(),
-                _ => usage_ok(),
-            });
+            return Some(help_lenh(a1).unwrap_or_else(usage_ok));
         }
     }
     None
