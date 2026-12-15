@@ -53,6 +53,10 @@ fn doc_pax_path(data: &[u8]) -> Result<Option<String>, String> {
         let Some((len_s, rest)) = line.split_once(' ') else {
             return Err("pax header hỏng (thiếu độ dài)".to_string());
         };
+        // **ST-1136**: độ dài PAX chỉ chữ số thập phân (chặn `+7` làm tròn độ dài).
+        if len_s.is_empty() || !len_s.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(format!("pax header độ dài hỏng: `{len_s}`"));
+        }
         let len: usize = len_s
             .parse()
             .map_err(|_| format!("pax header độ dài hỏng: `{len_s}`"))?;
@@ -434,6 +438,14 @@ mod tests {
             d2.get("thu-muc-rat-dai/vis.toml").map(Vec::as_slice),
             Some(b"ok2".as_ref())
         );
+    }
+
+    #[test]
+    fn st1136_pax_do_dai_tu_choi_dau_cong() {
+        assert!(doc_pax_path(b"13 comment=x\n").unwrap().is_none());
+        let e = doc_pax_path(b"+7 a=1\n").unwrap_err();
+        assert!(e.contains("độ dài hỏng"), "{e}");
+        assert!(doc_pax_path(b"6 a=1\n").unwrap().is_none());
     }
 
     #[test]
