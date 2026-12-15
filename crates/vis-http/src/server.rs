@@ -133,6 +133,10 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     let text = String::from_utf8_lossy(dau);
     let mut lines = text.split("\r\n");
     let dong_dau = lines.next().unwrap_or("");
+    // **ST-1024** (RFC 9112 §2.2): bare CR/LF trong dòng yêu cầu/header ⇒ 400.
+    if dong_dau.bytes().any(|b| b == b'\r' || b == b'\n') {
+        return Err((400, "dòng yêu cầu chứa CR/LF trần".to_string()));
+    }
     let mut phan = dong_dau.split(' ').filter(|x| !x.is_empty());
     let method = phan.next().unwrap_or("").to_string();
     let target = phan.next().unwrap_or("").to_string();
@@ -188,6 +192,9 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     for dong in lines {
         if dong.is_empty() {
             continue;
+        }
+        if dong.bytes().any(|b| b == b'\r' || b == b'\n') {
+            return Err((400, "dòng header chứa CR/LF trần".to_string()));
         }
         // **ST-996** (RFC 9112 §5.2): obs-fold — dòng header bắt đầu bằng SP/HTAB — bị từ
         // chối 400 thay vì gộp vào giá trị trước hoặc đọc thành header mới.
@@ -422,6 +429,7 @@ impl DocChunked {
                         if dong.is_empty() {
                             return Ok(KetQuaChunked::Xong(du[i..].to_vec()));
                         }
+                        kiem_trailer_server(dong).map_err(|m| (400, m))?;
                         dong.clear();
                     } else if b == b'\n' {
                         return Err((400, "chunked: LF trần trong trailer".into()));
@@ -433,6 +441,24 @@ impl DocChunked {
         }
         Ok(KetQuaChunked::CanThem)
     }
+}
+
+/// **ST-1024** (RFC 9112 §6.5) — trailer phải là field-line hợp lệ (không lưu nội dung).
+fn kiem_trailer_server(dong: &[u8]) -> Result<(), String> {
+    let s = String::from_utf8_lossy(dong);
+    if s.starts_with(' ') || s.starts_with('\t') {
+        return Err("chunked: trailer obs-fold".to_string());
+    }
+    let Some((k, _)) = s.split_once(':') else {
+        return Err("chunked: trailer thiếu dấu `:`".to_string());
+    };
+    if k.ends_with(' ') || k.ends_with('\t') {
+        return Err("chunked: trailer có khoảng trắng trước `:`".to_string());
+    }
+    if !hop_le_ten_header(k) {
+        return Err(format!("chunked: trailer tên header không hợp lệ: `{k}`"));
+    }
+    Ok(())
 }
 
 /// Câu lý do chuẩn (rỗng nếu mã lạ — vẫn hợp lệ).

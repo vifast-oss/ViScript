@@ -353,3 +353,43 @@ fn st1022_te_status_cl_va_host() {
     assert!(crate::server::doc_dau(b"GET / HTTP/1.1\r\nHost: a\r\n\r\n").is_ok());
     assert!(crate::server::doc_dau(b"GET / HTTP/1.0\r\n\r\n").is_ok());
 }
+
+/// **ST-1024** — bare CR/LF trong header/status/request và trailer chunked sai cú pháp bị từ chối.
+#[test]
+fn st1024_bare_crlf_va_trailer_sai_cu_phap() {
+    use crate::doc_header_day_du;
+    for bad in [
+        b"HTTP/1.1 200 OK\r\nX-A: 1\nY: 2\r\n".as_slice(),
+        b"HTTP/1.1 200 OK\r\nX-A: 1\rY: 2\r\n",
+        b"HTTP/1.1 200 OK\nX-A: 1".as_slice(),
+        b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\nX: a\rb\r\n",
+    ] {
+        assert!(doc_header_day_du(bad).is_err(), "phải Err: {bad:?}");
+    }
+    let e = crate::server::doc_dau(b"GET / HTTP/1.1\r\nHost: a\nX: b\r\n").unwrap_err();
+    assert_eq!(e.0, 400);
+    let e = crate::server::doc_dau(b"GET / HTTP/1.1\nHost: a\r\n").unwrap_err();
+    assert_eq!(e.0, 400);
+    let e = crate::server::doc_dau(b"GET / HTTP/1.1\r\nHost: a\rX: b\r\n").unwrap_err();
+    assert_eq!(e.0, 400);
+
+    for bad in [
+        b"0\r\n X: 1\r\n\r\n".as_slice(),
+        b"0\r\nX A: 1\r\n\r\n",
+        b"0\r\n: 1\r\n\r\n",
+        b"0\r\nX: 1\r\nSaiKhongColon\r\n\r\n",
+        b"0\r\nX : 1\r\n\r\n",
+    ] {
+        assert!(
+            crate::header::ghep_chunked(bad).is_err(),
+            "client trailer hỏng: {bad:?}"
+        );
+        let mut d = crate::server::DocChunked::moi();
+        let e = d.doc(bad).unwrap_err();
+        assert_eq!(e.0, 400, "server trailer hỏng phải 400: {bad:?}");
+    }
+    // Trailer hợp lệ vẫn qua cả hai.
+    assert!(crate::header::ghep_chunked(b"0\r\nX-A: 1\r\n\r\n").is_ok());
+    let mut d = crate::server::DocChunked::moi();
+    assert!(d.doc(b"0\r\nX-A: 1\r\n\r\n").is_ok());
+}

@@ -65,6 +65,10 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
     let text = String::from_utf8_lossy(dau);
     let mut lines = text.split("\r\n");
     let status_line = lines.next().unwrap_or("");
+    // **ST-1024** (RFC 9112 §2.2): bare CR/LF trong status line/header là framing sai.
+    if status_line.bytes().any(|b| b == b'\r' || b == b'\n') {
+        return Err(format!("status line chứa CR/LF trần: `{status_line}`"));
+    }
     let mut phan = status_line.split_whitespace();
     let phien_ban = phan.next().unwrap_or("");
     // **ST-1022** (RFC 9112 §4): status-code đúng 3 DIGIT (không nhận `99`, `0200`, `+200`).
@@ -89,6 +93,9 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
         // khác ⇒ Err thay vì nuốt im lặng.
         if l.is_empty() {
             continue;
+        }
+        if l.bytes().any(|b| b == b'\r' || b == b'\n') {
+            return Err("dòng header chứa CR/LF trần".to_string());
         }
         // **ST-1004** (RFC 9112 §5.2, đối xứng ST-996 phía server): dòng bắt đầu bằng
         // SP/HTAB là obs-fold — từ chối thay vì trim-đọc-thành-header-mới ở dưới
@@ -272,6 +279,7 @@ pub fn ghep_chunked(du: &[u8]) -> Result<Option<(Vec<u8>, usize)>, String> {
         if n == 0 {
             // Trailer: 0+ dòng header rồi dòng trống; bỏ nội dung, nhưng phải đọc hết.
             let bat_dau = i;
+            let mut loi_trailer: Option<String> = None;
             loop {
                 let con_lai = &du[i..];
                 let da_dung = i - bat_dau;
@@ -296,7 +304,15 @@ pub fn ghep_chunked(du: &[u8]) -> Result<Option<(Vec<u8>, usize)>, String> {
                 }
                 i += pos + 2;
                 if dong.is_empty() {
+                    if let Some(e) = loi_trailer {
+                        return Err(e);
+                    }
                     return Ok(Some((out, i)));
+                }
+                if loi_trailer.is_none() {
+                    if let Err(e) = kiem_dong_trailer(dong) {
+                        loi_trailer = Some(e);
+                    }
                 }
             }
         }
@@ -361,6 +377,26 @@ pub fn giai_nen_than(raw: &[u8], content_encoding: Option<&str>) -> Result<Vec<u
         cur = out;
     }
     Ok(cur)
+}
+
+/// **ST-1024** (RFC 9112 §6.5) — trailer là field-line hợp lệ: không obs-fold/BWS,
+/// phải có `:` và tên token; nội dung trailer vẫn bị bỏ (không chuyển tiếp).
+fn kiem_dong_trailer(dong: &[u8]) -> Result<(), String> {
+    if dong.starts_with(b" ") || dong.starts_with(b"\t") {
+        return Err("chunk trailer bắt đầu bằng khoảng trắng (obs-fold)".to_string());
+    }
+    let Some(pos) = dong.iter().position(|b| *b == b':') else {
+        return Err("chunk trailer thiếu dấu `:`".to_string());
+    };
+    let ten = &dong[..pos];
+    if ten.ends_with(b" ") || ten.ends_with(b"\t") {
+        return Err("chunk trailer có khoảng trắng trước `:`".to_string());
+    }
+    let ten = std::str::from_utf8(ten).map_err(|_| "chunk trailer tên không ASCII".to_string())?;
+    if !crate::request::la_token_header(ten) {
+        return Err(format!("chunk trailer tên header không hợp lệ: `{ten}`"));
+    }
+    Ok(())
 }
 
 /// **ST-397d** — nén gzip thuần Rust (dùng cho test tích hợp không phụ thuộc `python3`).
