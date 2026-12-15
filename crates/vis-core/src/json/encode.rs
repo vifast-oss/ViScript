@@ -18,6 +18,14 @@ pub(super) const MSG_NAN: &str =
 pub(super) const MSG_HANDLE: &str =
     "json.encode: không mã hoá được giá trị handle (chan/stream/task)";
 
+/// **ST-935 (F7)** — trần độ sâu đệ quy của bộ mã hoá: giá trị tự dựng bằng chương
+/// trình có thể sâu hơn mọi trần của parser (decode 128). 512 nới hơn decode để
+/// dữ liệu hợp lệ từ JSON không bao giờ chạm trần, vẫn chặn abort do đệ quy.
+pub(super) const MAX_ENCODE_DEPTH: usize = 512;
+
+/// **ST-935** — thông điệp nguyên văn khi vượt trần độ sâu ở cửa nghiêm.
+pub(super) const MSG_SAU: &str = "json.encode: cấu trúc lồng quá sâu (vượt trần 512 mức)";
+
 /// Mã hoá `v` vào `out`. `strict` bật kiểm NaN/Inf trong **cùng lượt ghi** (trả `Err(MSG_NAN)`).
 pub(super) fn json_impl(
     v: &Value,
@@ -30,6 +38,7 @@ pub(super) fn json_impl(
         out,
         pretty,
         strict,
+        sau: 0,
     };
     e.tai(v, 0)
 }
@@ -38,6 +47,8 @@ struct Enc<'a> {
     out: &'a mut String,
     pretty: bool,
     strict: bool,
+    /// **ST-935**: đếm độ sâu thật (kể cả `Some` trong suốt với `depth` pretty).
+    sau: usize,
 }
 
 impl Enc<'_> {
@@ -110,7 +121,24 @@ impl Enc<'_> {
         }
     }
 
+    /// **ST-935** — guard độ sâu: mọi đường đệ quy đều qua đây (kể cả `Some` truyền
+    /// nguyên `depth` pretty). Strict ⇒ `Err(MSG_SAU)`; không nghiêm ⇒ thay cây con
+    /// bằng `null` (giữ JSON hợp lệ, giữ bất biến cửa `json()` ở `json/mod.rs`).
     fn tai(&mut self, v: &Value, depth: usize) -> Result<(), &'static str> {
+        if self.sau >= MAX_ENCODE_DEPTH {
+            if self.strict {
+                return Err(MSG_SAU);
+            }
+            self.out.push_str("null");
+            return Ok(());
+        }
+        self.sau += 1;
+        let kq = self.tai_than(v, depth);
+        self.sau -= 1;
+        kq
+    }
+
+    fn tai_than(&mut self, v: &Value, depth: usize) -> Result<(), &'static str> {
         match v {
             Value::Unit => self.out.push_str("null"),
             Value::Bool(b) => self.out.push_str(if *b { "true" } else { "false" }),
@@ -489,6 +517,62 @@ mod tests {
             let want = format!("\"{}\"", crate::json::esc(s));
             assert_eq!(enc(&Value::Str(s.into())), want, "{s:?}");
         }
+    }
+
+    #[test]
+    fn encode_sau_bien_511_512_va_khong_nghiem_null() {
+        // 511 list lồng + lá Int = 512 lần gọi `tai` ⇒ trọn vẹn.
+        let mut v = Value::Int(1);
+        for _ in 0..511 {
+            v = Value::list(vec![v]);
+        }
+        let want = format!("{}1{}", "[".repeat(511), "]".repeat(511));
+        assert_eq!(enc(&v), want);
+        assert_eq!(enc_pretty(&v).replace(['\n', ' '], ""), want);
+        let mut s = String::new();
+        json_impl(&v, false, &mut s, true).unwrap();
+        assert_eq!(s, want);
+        std::mem::forget(v);
+
+        // 512 list lồng + lá Int = 513 lần gọi ⇒ strict Err, không nghiêm thay lá bằng null.
+        let mut v = Value::Int(1);
+        for _ in 0..512 {
+            v = Value::list(vec![v]);
+        }
+        let mut s = String::new();
+        assert_eq!(json_impl(&v, false, &mut s, true), Err(MSG_SAU));
+        assert_eq!(
+            enc(&v),
+            format!("{}null{}", "[".repeat(512), "]".repeat(512))
+        );
+        std::mem::forget(v);
+    }
+
+    #[test]
+    fn encode_sau_vuot_tran_deep_va_some_long() {
+        let mut deep = Value::Int(1);
+        for _ in 0..100_000 {
+            deep = Value::list(vec![deep]);
+        }
+        let mut s = String::new();
+        assert_eq!(json_impl(&deep, false, &mut s, true), Err(MSG_SAU));
+        let mut s2 = String::new();
+        json_impl(&deep, false, &mut s2, false).unwrap();
+        assert_eq!(s2.matches('[').count(), MAX_ENCODE_DEPTH);
+        assert_eq!(s2.matches(']').count(), MAX_ENCODE_DEPTH);
+        assert!(s2.contains("null"));
+        std::mem::forget(deep);
+
+        let mut some = Value::Int(1);
+        for _ in 0..100_000 {
+            some = Value::some(some);
+        }
+        let mut s = String::new();
+        assert_eq!(json_impl(&some, false, &mut s, true), Err(MSG_SAU));
+        let mut s2 = String::new();
+        json_impl(&some, false, &mut s2, false).unwrap();
+        assert_eq!(s2, "null");
+        std::mem::forget(some);
     }
 
     #[test]
