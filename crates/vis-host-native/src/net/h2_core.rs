@@ -24,6 +24,11 @@ use vis_http::MAX_HTTP;
 /// Cap header phản hồi HTTP/2 (cùng ngưỡng HTTP/1.1 64 KiB) để server không làm phình bộ nhớ.
 pub(super) const MAX_HEADER: usize = 64 * 1024;
 
+/// **ST-1045** — trần header-list của crate `h2` (đếm thêm 32 B/header + pseudo-header theo RFC);
+/// rộng gấp đôi cap ứng dụng để phản hồi đúng 64 KiB `name+value` vẫn qua, đồng thời hạ 16 MiB
+/// mặc định của `h2` xuống 128 KiB.
+pub(super) const MAX_HEADER_LIST: u32 = (MAX_HEADER * 2) as u32;
+
 pub(super) fn loi_h2(e: &::h2::Error, viec: &str) -> String {
     let loai = if e.is_go_away() {
         "GOAWAY"

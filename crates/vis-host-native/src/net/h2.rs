@@ -23,7 +23,7 @@ use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 
 use vis_core::host::KetQuaHttp2;
 
-use super::h2_core::{H2Core, MAX_HEADER};
+use super::h2_core::{H2Core, MAX_HEADER_LIST};
 use super::tls::{self, CauHinh, KenhTls};
 
 /// Kết quả bước mở phiên: hoặc phiên h2 dùng lại được, hoặc trả lại kết nối TLS cho HTTP/1.1.
@@ -70,7 +70,7 @@ impl PhienH2 {
             han: Arc::clone(&han),
         };
         let mut b = ::h2::client::Builder::new();
-        b.max_header_list_size(MAX_HEADER as u32);
+        b.max_header_list_size(MAX_HEADER_LIST);
         let (send, conn) = cho(b.handshake(io))
             .map_err(|e| format!("lỗi HTTP/2 handshake tới `{dia_chi}`: {e}"))?;
         Ok(MoH2::Phien(Self {

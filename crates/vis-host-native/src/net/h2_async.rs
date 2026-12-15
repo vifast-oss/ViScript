@@ -38,7 +38,7 @@ use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 
 use vis_core::host::KetQuaHttp2;
 
-use super::h2_core::{H2Core, MAX_HEADER};
+use super::h2_core::{H2Core, MAX_HEADER_LIST};
 use super::tls::{self, CauHinh};
 
 /// Bit trong [`IoH2::co`]: lần `poll` gần nhất đã gặp `WouldBlock` ở chiều đọc/ghi.
@@ -436,7 +436,7 @@ impl H2Async {
             co: Rc::clone(&co),
         };
         let mut b = ::h2::client::Builder::new();
-        b.max_header_list_size(MAX_HEADER as u32);
+        b.max_header_list_size(MAX_HEADER_LIST);
         Self {
             trang_thai: TrangThai::DangBap(Box::pin(b.handshake(io))),
             authority: authority.to_string(),
