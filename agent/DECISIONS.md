@@ -12302,3 +12302,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   7. **Kênh `visup-channel2` sạch & phân giải toolchain 4 bậc**: `bin/vis-release-assets` sinh `channel-<name>.json` v2 chứa đầy đủ `targets[triple].{vis, visup}` (giữ `"version"` cấp 1 cho `install.sh`); `visup` chỉ đọc `$VIS_HOME` và `vis.toml [toolchain]`; `install.sh`/`install.ps1` và VS Code `extension.js` đồng bộ 100% theo `$VIS_HOME`.
 - **Bất biến**: `0 unsafe`, `0` dep Cargo ngoài mới, `VBC1 VERSION = 2`, `Value = 32B`, `R8 ≤ 40`, R1-mềm = 0, tách riêng `[ST-00]` và `[ST-###]`.
 - **Tiếp theo**: Agent 2 đóng `R176` (Pha 4B) và tự chủ thi công tuần tự Pha 5 `ST-878 → ST-879 → ST-880 → ST-880b → ST-880c` theo `ADR-026` (`VD-903`), dừng trước `ST-881..882` chờ duyệt phát hành `v0.7.0`.
+
+### VD-904 — Chốt `ST-878` (`ADR-032`): `assert_eq`/`assert_ne`/`assert_err`, `bench fn`/`vis bench` & `time.monotonic_ns` (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: Pha 5 (`VD-892`, tinh chỉnh bởi `VD-902`) cần bộ kiểm thử người dùng có chẩn đoán lệch
+  rõ ràng, công cụ micro-benchmark trong ngôn ngữ (median/p95/min/max tất định) và độ phân giải thời
+  gian dưới mili-giây; `VD-903` đã dùng cho đại tu hệ sinh thái gói/`visup` v2 nên quyết định này
+  mang số `VD-904`.
+- **Quyết định** (chi tiết [`ADR-032`](../docs/adr/ADR-032-assert-bench-time-ns.md)):
+  1. Thêm builtin `assert_eq(a, b[, msg])`, `assert_ne(a, b[, msg])`, `assert_err(r[, msg])` (chỉ
+     gọi được, không thuộc `API-STD`): `assert_eq` in diff cấu trúc đệ quy theo đường dẫn
+     (`$`, `[i]`, `["k"]`, `.field`, `::Variant.i`, bytes, độ dài) tối đa 8 mục; `assert_ne` in
+     `trái == phải`; `assert_err` đòi `Result::Err`; sai ⇒ trap `VS0501`, kiểm kiểu đối số/thông
+     điệp `str`.
+  2. Thêm cú pháp `bench fn <tên>():` (từ khoá ngữ cảnh, giữ nguyên bảng 40 từ khoá; CST
+     `BenchDecl`, `FnKind::Bench`) và lệnh `vis bench` (VM/interp, `--filter`, `--list`,
+     `--json`/`--json-out`, `--warmup`, `--iters`, `--samples`); đo **trong tiến trình** bằng
+     `time.monotonic_ns()` qua runner sinh trong bộ đệm giữ đường dẫn tệp gốc, hiệu chỉnh tới
+     ~50 ms/mẫu khi thiếu `--iters`, báo `min`/`median`/`p95` (thứ hạng gần nhất trên mẫu đã
+     sắp)/`max`/`mean` ns/vòng; `vis test`/`vis run` không chạy `bench fn`.
+  3. Thêm `time.monotonic_ns() -> int` vào module `std/time` (cùng mốc đơn điệu với
+     `monotonic_ms`; module giữ 29, `std/time` 14 hàm); `API-STD 456 → 457`; `API-CODES` giữ `59`;
+     0 `unsafe`, 0 dep Cargo ngoài mới, `Value` 32 B, `VBC1 VERSION = 2`.
+- **Tiếp theo**: `[ST-00]` regen `agent/API-STD.txt` (457/29), đồng bộ docs/state; mở `ST-879`.

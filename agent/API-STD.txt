@@ -451,6 +451,7 @@ time.format_duration	(int) -> Result[str, Error]
 time.format_utc	(int) -> Result[str, Error]
 time.from_utc	(int, int, int, int, int, int, int) -> Result[int, Error]
 time.monotonic_ms	() -> int
+time.monotonic_ns	() -> int
 time.now_ms	() -> int
 time.parse_duration	(str) -> Result[int, Error]
 time.parse_utc	(str) -> Result[int, Error]

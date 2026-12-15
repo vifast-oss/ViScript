@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-903`, 2026-12-15). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-904`, 2026-12-15). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **892** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **893** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -906,3 +906,4 @@
 | VD-901 | Chốt `ST-877` (`ADR-031`): `fs.temp_dir`/`fs.temp_file`, `proc.spawn` streaming & module `std/term` (Agent 0, 2026-12-15) | đã chốt | 12251 |
 | VD-902 | Chốt kế hoạch Đóng gói Phát hành **`v0.7.0`** & nâng cấp Pha 5 (`ST-878..882`) (Agent 0 & Chủ dự án, 2026-12-15) | đã chốt | 12271 |
 | VD-903 | Đại tu 100% sạch 0-legacy Hệ quản lý Gói, `vis.lock` v4 & `visup` v2 cho **`v0.7.0`** (Agent 0 & Chủ dự án, 2026-12-15) | đã chốt | 12290 |
+| VD-904 | Chốt `ST-878` (`ADR-032`): `assert_eq`/`assert_ne`/`assert_err`, `bench fn`/`vis bench` & `time.monotonic_ns` (Agent 0, 2026-12-15) | đã chốt | 12306 |

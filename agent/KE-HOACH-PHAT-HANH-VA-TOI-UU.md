@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, R176, VD-896..901) · Pha 5 ST-878..880c Hoàn thiện & Đóng gói v0.7.0 · Tạm hoãn Hiệu năng`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, R176, VD-896..901) · Pha 5 ST-878 DONE (VD-904) · ST-879..880c Hoàn thiện & Đóng gói v0.7.0 · Tạm hoãn Hiệu năng`)
 
 > **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`).
-> **Ưu tiên hiện hành (`VD-892..903`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
-> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**, **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**, **`ST-872b`** (`081f63bd`, Module v2.1 `/` + `pub use`/`pub from`) và **toàn bộ Pha 4B (`ST-873..877`, `VD-897..901`/`ADR-027..031`, `API-STD 456/29`, đã đóng `R176`)**.
+> **Ưu tiên hiện hành (`VD-892..904`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
+> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**, **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**, **`ST-872b`** (`081f63bd`, Module v2.1 `/` + `pub use`/`pub from`) và **toàn bộ Pha 4B (`ST-873..877`, `VD-897..901`/`ADR-027..031`, `API-STD 456/29`, đã đóng `R176`)** và **`ST-878`** (`85d8cf87`, `VD-904`/`ADR-032`, `API-STD 457/29`: `assert_eq`/`assert_ne`/`assert_err` diff cấu trúc, `bench fn`/`vis bench`, `time.monotonic_ns`).
 > 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới cho đến khi hoàn thiện toàn bộ các phần còn thiếu về ngôn ngữ, DX, đa ngữ, thư viện chuẩn, hệ sinh thái gói/`visup` và công cụ đóng gói phát hành (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
-> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`R176` đã đóng + Pha 5 `ST-878..880c`, `VD-902`/`VD-903`)** — đã xuất báo cáo **`R176`** đóng trọn `ST-872b + Pha 4B (ST-873..877)`, rồi thi công tuần tự **Pha 5 (`ST-878 → ST-879 → ST-880 → ST-880b → ST-880c`)** theo [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) đại tu **100% sạch 0-legacy** (`VD-903`), tự đánh số báo cáo `R177+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
+> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`R176` đã đóng + Pha 5 `ST-879..880c`, `VD-902`/`VD-903`/`VD-904`)** — đã xuất báo cáo **`R176`** đóng trọn `ST-872b + Pha 4B (ST-873..877)` và **`ST-878` DONE**; tiếp tục thi công tuần tự **Pha 5 (`ST-879 → ST-880 → ST-880b → ST-880c`)** theo [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) đại tu **100% sạch 0-legacy** (`VD-903`), tự đánh số báo cáo `R177+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
 > 4. **CHỜ CHỐT CUỐI (`ST-881..882` — phát hành **`v0.7.0`**, chưa nhảy `v1.0.0`)** — Pre-Freeze 3-OS (`soak 24h` + `fuzz 8h`, `VD-288`) và tạo tag/Release công khai `v0.7.0` vẫn chờ xác nhận cuối của chủ dự án.
 
 ---
@@ -54,13 +54,14 @@
 
 ---
 
-## 3. Ưu tiên 3 — Pha 5: Kiểm thử người dùng, Công cụ & Hệ sinh thái sạch 0-legacy / Đóng gói **`v0.7.0`** (`ST-878..882`, `ADR-026` + `VD-902`/`VD-903`)
+## 3. Ưu tiên 3 — Pha 5: Kiểm thử người dùng, Công cụ & Hệ sinh thái sạch 0-legacy / Đóng gói **`v0.7.0`** (`ST-878` DONE, `ST-879..882`, `ADR-026` + `VD-902`/`VD-903`/`VD-904`)
 
 *Đã đóng báo cáo **`R176`** cho trọn `ST-872b + Pha 4B (ST-873..877)`.*
 
-- **ST-878 (`READY` · `VD-892`/`VD-902`) — Kiểm thử & Benchmark người dùng**:
-  - `assert_eq(a, b)` / `assert_ne(a, b)` / `assert_err(r)` là **built-in sẵn dùng không cần `use`** (parity interp≡VM, in diff cấu trúc rõ nét khi thất bại, không đổi `API-STD`);
-  - `bench` là **từ khoá theo ngữ cảnh** (`bench fn`, giữ nguyên 40 `KEYWORDS`), bị bỏ qua khi `vis run`, thực thi bằng `vis bench [path] [--filter ...] [--iters N] [--warmup N] [--json]` (median/p95/min/max tất định).
+- **ST-878 — DONE (`85d8cf87`, `VD-904`/`ADR-032`, `API-STD 457/29`) — Kiểm thử & Benchmark người dùng**:
+  - `assert_eq(a, b)` / `assert_ne(a, b)` / `assert_err(r)` là **built-in sẵn dùng không cần `use`** (parity interp≡VM, diff cấu trúc đệ quy theo đường dẫn tối đa 8 mục, trap `VS0501`; không đổi `API-STD`);
+  - `bench` là **từ khoá theo ngữ cảnh** (`bench fn`, giữ nguyên 40 `KEYWORDS`, CST `BenchDecl`/`FnKind::Bench`), bị bỏ qua khi `vis run`/`vis test`, thực thi bằng `vis bench [path] [--filter ...] [--iters N] [--warmup N] [--samples N] [--json]` (min/median/p95/max/mean ns/vòng tất định, đo trong tiến trình bằng `time.monotonic_ns()`);
+  - thêm `time.monotonic_ns() -> int`; test `st878_assert_bench` 2 ca parity interp≡VM; `gate --fast` + `vis-diff 100k lech=0` + clippy + WASI xanh.
 - **ST-879 (`READY` · `VD-892`/`VD-902`) — Hoàn thiện Công cụ (`REPL`/`fmt`/`LSP`/`tmLanguage`/`bin`)**:
   - `vis repl` hỗ trợ giữ trạng thái đột biến qua `if`/`for` (nợ §12 còn lại);
   - `vis fmt` chuẩn hoá/gom sạch danh sách `use`/`from`/`pub use` & hỗ trợ `pub(test)`;
@@ -102,5 +103,5 @@
 - **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/examples-smoke.sh`.
 - **Kiểm đồng bộ sổ bằng máy trước khi push `[ST-00]`**: `./bin/vis-state-check`, `./bin/vis-docs-check`, `python3 test/report/check_report.py --all` (hoặc `--file agent/reports/R<n>-viscript.md` trên shallow clone).
 - **Tách bạch `[ST-00]` & `[ST-###]` (`VD-279`)**: commit `[ST-00]` chỉ chứa sổ/ADR/`API-STD`/`API-CODES`/`R<n>`; commit `[ST-###]` chỉ chứa mã nguồn & test. Mọi commit viết **tiếng Việt có dấu đầy đủ** (`VD-453`).
-- **Tự chủ giữa các sóng (`VD-892..903`)**: Agent 2 đã đóng **`R176`** (Pha 4B), rồi **tự động chuyển tiếp** tuần tự Pha 5 (`ST-878 → ST-879 → ST-880 → ST-880b → ST-880c`) sau mỗi lần ghép `--ff-only` vào `main` và xoá nhánh `plan/*` theo `VD-288`; chỉ dừng tại `ST-881..882` chờ xác nhận mở Pha Phát hành **`v0.7.0`**.
+- **Tự chủ giữa các sóng (`VD-892..904`)**: Agent 2 đã đóng **`R176`** (Pha 4B), **`ST-878` DONE**, rồi **tự động chuyển tiếp** tuần tự Pha 5 (`ST-879 → ST-880 → ST-880b → ST-880c`) sau mỗi lần ghép `--ff-only` vào `main` và xoá nhánh `plan/*` theo `VD-288`; chỉ dừng tại `ST-881..882` chờ xác nhận mở Pha Phát hành **`v0.7.0`**.
 - **Không tự tạo tag/Release mới** khi chưa có xác nhận cuối của chủ dự án; giữ R1-mềm **0 tệp > 1.000 dòng** và `R8 ≤ 40`.

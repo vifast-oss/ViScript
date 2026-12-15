@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **456 hàm / 29 module** (`API-STD = 456`, sau `ST-877/VD-901` thêm module `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; trước đó `ST-876/VD-900` thêm `sqlite.transaction`/`sqlite.as_bool`/`sqlite.row_map`; trước đó `ST-875/VD-899` thêm module `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; trước đó `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; trước đó `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
+Mốc hiện tại trên `main`: **457 hàm / 29 module** (`API-STD = 457`, sau `ST-878/VD-904` thêm `time.monotonic_ns`; trước đó `ST-877/VD-901` thêm module `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; trước đó `ST-876/VD-900` thêm `sqlite.transaction`/`sqlite.as_bool`/`sqlite.row_map`; trước đó `ST-875/VD-899` thêm module `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; trước đó `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; trước đó `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
 `ST-774/VD-808` thêm `list.dedup`, `ST-762/VD-796` thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
@@ -80,6 +80,12 @@ fn main():
 `Error` là bản ghi dựng sẵn `{ message: str, source: Error?, span: Span? }`; in lỗi bằng
 `e.message`, không nối chuỗi `e` trực tiếp.
 
+Khi viết `test fn`/`bench fn`: `assert_eq(a, b[, msg])` và `assert_ne(a, b[, msg])` so `==` ngữ
+nghĩa và khi sai trap `VS0501` kèm diff cấu trúc theo đường dẫn (`$`, `[i]`, `["k"]`, `.field`,
+`::Variant.i`, bytes); `assert_err(r[, msg])` đòi `Result.Err` (gặp `Ok`/không phải `Result` ⇒
+trap); `assert cond[, msg]` vẫn là dạng ngắn. `bench fn tên():` khai báo micro-benchmark, chạy
+bằng `vis bench` (đo trong tiến trình, `--warmup`/`--iters`/`--samples`, báo min/median/p95/max/mean ns/vòng; `--list`/`--json`/`--filter`).
+
 ## 3. Bản đồ 29 module
 
 | Module | Nhóm | Số hàm | Hàm tiêu biểu |
@@ -93,7 +99,7 @@ fn main():
 | `std.csv` | CSV RFC 4180 | 9 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records`, `stream` |
 | `std.toml` | TOML subset | 2 | `decode`, `encode` |
 | `std.ini` | INI phẳng | 2 | `parse`, `encode` |
-| `std.time` | Thời gian UTC | 13 | `now_ms`, `monotonic_ms`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_with`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts` |
+| `std.time` | Thời gian UTC | 14 | `now_ms`, `monotonic_ms`, `monotonic_ns`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_with`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts` |
 | `std.url` | URL/query | 6 | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
 | `std.regex` | Regex (`regex-lite`) | 11 | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
 | `std.math` | Toán | 44 | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `atan2`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, `exp2`, `ln`, `log2`, `log10`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
@@ -113,7 +119,7 @@ fn main():
 | `std.rand` | Ngẫu nhiên | 8 | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
 | `std.semver` | SemVer 2.0.0 | 2 | `is_valid`, `compare` |
 | `std.term` | Terminal/màu/bảng | 4 | `supports_color`, `paint`, `table`, `width` |
-| **Tổng** | **29 module** | **456** | `vis doc --std` in toàn bộ chữ ký |
+| **Tổng** | **29 module** | **457** | `vis doc --std` in toàn bộ chữ ký |
 
 Tra cứu nhanh toàn bộ chữ ký: `vis doc --std` (hoặc `--format html --out api/` để có trang
 tĩnh). Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng `std.*` trong
@@ -499,7 +505,7 @@ Hướng dẫn thực hành tệp/đường dẫn/quyền: [`xu-ly-tep.md`](xu-l
 
 ### 4.5. Thời gian UTC
 
-`time.now_ms()` là mili-giây từ epoch; `time.monotonic_ms()` chỉ tăng để đo khoảng (không nhảy khi chỉnh giờ); `from_utc` dựng mốc; `format_utc`/`parse_utc`
+`time.now_ms()` là mili-giây từ epoch; `time.monotonic_ms()` chỉ tăng để đo khoảng (không nhảy khi chỉnh giờ), `time.monotonic_ns()` cùng mốc đơn điệu đơn vị nano-giây (đo micro-benchmark); `from_utc` dựng mốc; `format_utc`/`parse_utc`
 dùng ISO-8601; `format(ms, fmt)` in tuỳ biến (`%Y %m %d %H %M %S %f %%`); `parse_duration`/`format_duration` cho `1h30m`, `1h1m1s1ms`.
 `sleep_ms` chỉ chạy đồng bộ, frame async trả `Err` thay vì chặn scheduler.
 

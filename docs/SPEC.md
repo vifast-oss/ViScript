@@ -11,7 +11,7 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `main` (`v0.6.0`; ngôn ngữ như `v0.5.0`, thêm Async v2 & hiệu năng Pha 7):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v3 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 456` / 29 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 59`, `http.resp_bytes` + `fs.read_raw`/`write_raw` + `proc.run_out`/`run_with_out` (`ProcOut`) + `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream` + `std/bit` 7 phép bit + `bytes.*_u16/32/64_le/be` + `sqlite.transaction`/`as_bool`/`row_map` + `fs.temp_dir`/`temp_file` + `proc.spawn` + `std/term` + CSPRNG Windows (ring) + HTTP server nhiều kết nối + HTTP async đủ method + timer hợp tác + `scope:` có cấu trúc + `spawn` closure + `async trait` + `spawn d.m()`, 7/12 bài benchmark thắng Python runtime, `visup`.
+**Tóm tắt mốc `main` (`v0.6.0`; ngôn ngữ như `v0.5.0`, thêm Async v2 & hiệu năng Pha 7):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v3 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 457` / 29 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 59`, `http.resp_bytes` + `fs.read_raw`/`write_raw` + `proc.run_out`/`run_with_out` (`ProcOut`) + `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream` + `std/bit` 7 phép bit + `bytes.*_u16/32/64_le/be` + `sqlite.transaction`/`as_bool`/`row_map` + `fs.temp_dir`/`temp_file` + `proc.spawn` + `std/term` + `time.monotonic_ns` + `assert_eq`/`assert_ne`/`assert_err` + `bench fn`/`vis bench` + CSPRNG Windows (ring) + HTTP server nhiều kết nối + HTTP async đủ method + timer hợp tác + `scope:` có cấu trúc + `spawn` closure + `async trait` + `spawn d.m()`, 7/12 bài benchmark thắng Python runtime, `visup`.
 
 ---
 
@@ -48,7 +48,7 @@ Phần này tóm tắt **chuẩn tắc** của [`SPEC-lex.md`](SPEC-lex.md) và 
 - Dòng đầu tuỳ chọn `#!/usr/bin/env vis` là chú thích.
 - Định danh theo **UAX #31** cộng `_`; chữ số không đứng đầu; so sánh sau NFC.
 - Ví dụ hợp lệ: `số_lượng`, `tính_tổng`, `_tmp`, `User`.
-- Từ khoá là tiếng Anh (danh sách §2.2). `test`, `assert`, `spawn` là **từ khoá mềm** theo ngữ cảnh.
+- Từ khoá là tiếng Anh (danh sách §2.2). `test`, `bench`, `assert`, `spawn` là **từ khoá mềm** theo ngữ cảnh.
 
 ### 2.2 Từ khoá
 
@@ -62,9 +62,9 @@ var while with
 
 Quy tắc đặc biệt:
 
-- `test` **không** nằm trong bảng; chỉ là từ khoá khi đứng đầu item và token kế là `fn`
-  (`test fn tên():`). Ở chỗ khác `test` là định danh.
-- `assert` là từ khoá mềm ở đầu câu lệnh (xem §3.3); `assert(...)` vẫn là lời gọi.
+- `test`/`bench` **không** nằm trong bảng; chỉ là từ khoá khi đứng đầu item và token kế là `fn`
+  (`test fn tên():`, `bench fn tên():`). Ở chỗ khác `test`/`bench` là định danh.
+- `assert` là từ khoá mềm ở đầu câu lệnh (xem §3.3); `assert(...)`, `assert_eq`, `assert_ne`, `assert_err` là lời gọi builtin.
 - `spawn` là định danh mềm: `spawn f(args)` là biểu thức spawn; `spawn(args)` là lời gọi hàm tên `spawn`.
 - `alias`, `newtype` và literal viết thường của `None` vẫn là từ khoá của lexer nhưng **bị từ chối** khi dùng (xem §3.1).
 - `Some`, `None`, `Ok`, `Err` là **định danh** (constructor/biến thể), không phải từ khoá.
@@ -169,7 +169,7 @@ HOA do lexer sinh; phần còn lại là terminal.
 ```ebnf
 file        := NEWLINE* (item | stmt)* EOF
 item        := use_decl | from_use_decl | fn_decl | cmd_decl | extern_decl | type_item
-             | enum_decl | trait_decl | impl_decl | const_decl | test_decl
+             | enum_decl | trait_decl | impl_decl | const_decl | test_decl | bench_decl
 
 use_decl      := ['pub'] 'use' (use_prefix ':' use_group | use_path_list)
 use_path_list := use_target (',' use_target)*
@@ -194,6 +194,7 @@ fn_decl     := [visibility] ['async'] 'fn' IDENT generics? '(' params? ')' ['->'
 cmd_decl    := [visibility] ['async'] 'cmd' IDENT '(' params? ')' ['->' type] ':' suite
 extern_decl := 'extern' 'cmd' IDENT '(' params? ')'
 test_decl   := 'test' 'fn' IDENT '(' ')' ':' suite
+bench_decl  := 'bench' 'fn' IDENT '(' ')' ':' suite
 const_decl  := [visibility] 'const' IDENT ':' type '=' expr
 
 params      := param (',' param)*
@@ -241,7 +242,7 @@ Ghi chú cú pháp:
   `async` được hỗ trợ cho `fn` cấp tệp, `fn` trong `impl` và `cmd`.
 - `const` **bắt buộc** ghi kiểu (`const N = 1` là `VS0204`, chốt ở `VD-291`); chu trình phụ thuộc
   giữa các `const` bị bắt tĩnh bằng **`VS0304`** (`ST-315d`, Tarjan lặp; runtime vẫn giữ hàng rào sâu).
-- `test fn` không nhận tham số, không có kiểu trả; thân là `suite`.
+- `test fn` và `bench fn` không nhận tham số, không có kiểu trả; thân là `suite`. `test fn` chạy bởi `vis test`; `bench fn` chạy bởi `vis bench` (không chạy bởi `vis run`/`vis test`).
 - Trường bản ghi bất biến; `= expr` là giá trị mặc định.
 - Biến thể enum có thể mang trường **vị trí** (`Circle(float)`) hoặc **có tên** (`Circle(r: float)`);
   nhiều biến thể cùng dòng ngăn bằng `,` (`Circle(float), Empty`).
@@ -294,7 +295,7 @@ match_arm   := pattern ['if' expr] ':' suite
   (`return`/`break`/`continue`/`panic` hoặc `if`/`match` mọi nhánh thoát), nếu không `VS0206`.
 - `var` chỉ nhận một tên (hoặc `self` trong `impl`); không nhận pattern.
 - Gán: vế trái là **đường** (`x`, `a.b`, `xs[i].f`) trên gốc `var`; gán vào `let`/tham số là `VS0413`.
-- `assert` nhận 1–2 biểu thức; `assert cond, "msg"`; sai ⇒ trap `VS0501` (exit `101`).
+- `assert` nhận 1–2 biểu thức; `assert cond, "msg"`; sai ⇒ trap `VS0501` (exit `101`). `assert_eq(a, b[, msg])`/`assert_ne(a, b[, msg])`/`assert_err(r[, msg])` là builtin kiểm thử; `assert_eq` sai in diff cấu trúc theo đường dẫn (`$`, `[i]`, `["k"]`, `.field`, `::Variant.i`, bytes), cả ba sai ⇒ trap `VS0501`.
 - `match` phải có ít nhất một nhánh; guard `if` **không** tính vào phủ.
 - `scope` (nhãn tuỳ chọn) là **structured concurrency**: task tạo trong khối là con của scope;
   ra khối bình thường thì join theo thứ tự tạo, `return`/`break`/trap xuyên khối thì huỷ anh em
@@ -954,9 +955,9 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
   lên định dạng v3.
 
-### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 456`)
+### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 457`)
 
-Gọi `module.hàm(...)` sau `use std/module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**456 hàm**
+Gọi `module.hàm(...)` sau `use std/module`. Danh sách chữ ký đầy đủ ở `agent/API-STD.txt` (**457 hàm**
 trên **29 module**):
 
 | Module | Hàm |
@@ -967,7 +968,7 @@ trên **29 module**):
 | `std.list` | `sort sort_by take drop min_by max_by remove_at drop_last repeat split_at insert sum_by take_last first last all any find position stdev count take_while drop_while slice chunk chunks_exact windows concat flatten reverse unique dedup zip min max min_max sum product mean median sum_float min_float max_float is_empty index_of last_index_of contains binary_search frequency group_by partition sort_desc sort_by_desc reduce` (`dedup` khử trùng phần tử kề nhau; `min_max` trả `(min, max)?`, rỗng ⇒ `None`; `frequency` đếm theo `==` cấu trúc, giữ thứ tự xuất hiện đầu; `group_by(xs, f)` gọi `f` một lần/phần tử, khoá **phải `str`**, giữ thứ tự khoá xuất hiện đầu; `partition(xs, f)` với `f` trả `bool`, trả `[đúng, sai]` giữ thứ tự; `sort_desc`/`sort_by_desc` là bản **giảm dần ổn định** của `sort`/`sort_by`, cùng phép so và cùng trap phần tử không so được; `reduce(xs, init, f)` fold **trái**, gọi `f(acc, x)` một lần/phần tử, rỗng ⇒ `init`; `f` phải trả **cùng kiểu** với `init` — lambda chú thích lệch kiểu ⇒ `VS0412`, lambda chưa chú thích bị trap `VS0501` tại runtime; `sum`/`product` rỗng ⇒ `0`/`1`, tràn (kể cả trung gian) ⇒ trap `VS0507`; `sum_float` rỗng ⇒ `0.0`, NaN lan truyền; `min`/`max` rỗng hoặc gặp NaN ⇒ trap `VS0501`; `mean` rỗng ⇒ `None` (NaN lan truyền), `median`/`min_float`/`max_float` rỗng-NaN ⇒ `None`; `take`/`drop` với `n` âm ⇒ trap `VS0501`, `n=0` ⇒ rỗng; **ST-518a**: `slice(xs, start, end)` nửa mở theo **phần tử**, âm tính từ cuối, clamp `0..=len`, `start >= end` ⇒ `[]` — **không trap**, khác `take`/`drop`) |
 | `std.map` | `keys keys_sorted values values_sorted merge remove insert get get_or is_empty contains_key invert filter from_entries` (`get` vắng khoá ⇒ `None` (không trap); `insert(m, k, v)`: upsert — khoá cũ giữ vị trí + cập nhật giá trị, khoá mới nối cuối; map gốc không đổi; gán lại đúng ô (`m = m.insert(k, v)` / `m = map.insert(m, k, v)`) tách ô nên upsert **tại chỗ O(1)** (alias khác vẫn giữ bản cũ); `invert`: giá trị → khoá; giá trị trùng ⇒ **khoá cuối thắng**, giữ vị trí xuất hiện đầu; khoá/giá trị bất kỳ; `filter(m, f)`: giữ cặp khi `f(k, v)` trả `true`, giữ thứ tự; lambda phải đủ 2 tham số (sai ⇒ `VS0401`), tham số chú thích sai kiểu ⇒ `VS0412`, `f` trả không phải `bool` ⇒ trap `VS0501`) |
 | `std.json` | `encode encode_lines decode decode_lines decode_lines_stream encode_pretty get_path get_path_str get_path_list get_path_map set_path remove_path set_pointer remove_pointer get_path_int get_path_bool get_path_float pointer_str pointer_int pointer_bool pointer_float as_str as_int as_float as_bool as_list as_map is_null pointer merge_patch` (helper trên `Json`; `get_path` dot-path `a.b.0`, gốc rỗng, sai/thiếu ⇒ `None`; `as_int` chỉ `Num(Int)`, `as_float` nhận cả `Num(Int)`/`Num(Float)` hữu hạn; `as_list`/`as_map` trả `Option`; `pointer` RFC 6901 (`~0`/`~1`, `""` gốc, chỉ số chính tắc), `merge_patch` RFC 7386 (`Null` trong patch ⇒ xoá khoá); `decode_lines` NDJSON: bỏ dòng trắng, parse strict từng dòng, lỗi nêu **dòng vật lý 1-based**, all-or-nothing, BOM bị từ chối) |
-| `std.time` | `now_ms monotonic_ms format format_utc parse_utc parse_with from_utc sleep_ms parse_duration format_duration weekday add_days parts` (thuần UTC, lịch Gregory dải `0000..=9999`, ISO-8601 + offset `±HH:MM`; `weekday`/`add_days`/`parts` theo `ADR-017`/`VD-765`, không cần tzdb; `sleep_ms` **sync-only**, validate âm/trần 24 h, frame async ⇒ `Err` dữ liệu — không block scheduler; `parse_duration` nhận `1h30m`/`500ms` (d/h/m/s/ms, số nguyên không âm), `format_duration` dạng gọn tất định) |
+| `std.time` | `now_ms monotonic_ms monotonic_ns format format_utc parse_utc parse_with from_utc sleep_ms parse_duration format_duration weekday add_days parts` (thuần UTC, lịch Gregory dải `0000..=9999`, ISO-8601 + offset `±HH:MM`; `weekday`/`add_days`/`parts` theo `ADR-017`/`VD-765`, không cần tzdb; `sleep_ms` **sync-only**, validate âm/trần 24 h, frame async ⇒ `Err` dữ liệu — không block scheduler; `parse_duration` nhận `1h30m`/`500ms` (d/h/m/s/ms, số nguyên không âm), `format_duration` dạng gọn tất định; `monotonic_ns` cùng mốc đơn điệu nano-giây cho micro-benchmark) |
 | `std.crypto` | `sha256 sha256_bytes sha512 sha512_bytes hmac_sha256 hmac_sha512 ct_eq hex_encode hex_decode random_bytes random_token uuid_v4` (SHA-256/SHA-512, RFC 2104 HMAC, so sánh thời gian hằng, hex thường; CSPRNG `random_bytes`/`random_token`/`uuid_v4`: Unix đọc `/dev/urandom` (`ADR-015`/`VD-765`), Windows dùng `ring::rand::SystemRandom` qua feature `windows-csprng` (`ADR-027`/`VD-897`), WASI/không bật feature trả `VS0604`) |
 | `std.bit` | `band bor bxor bnot shl shr ushr` (7 phép bit trên `int` 64-bit bù hai; `shl/shr/ushr` với số đếm `0..=63`, ngoài miền trap `VS0501`; `shr` số học, `ushr` logic) |
 | `std.hash` | `crc32` (CRC-32/ISO-HDLC IEEE, cùng giá trị Python `zlib.crc32`; không dùng cho bảo mật) |
@@ -1010,6 +1011,7 @@ vis run [cờ] <tệp.vis> [-- args…]
 vis <tệp.vis|.vish|.visb> [-- args…]
 vis check [cờ] <tệp…> | vis check --stdin
 vis test [cờ] [thư mục|tệp]
+vis bench [cờ] [thư mục|tệp]
 vis fmt ... | vis lsp --stdio | vis pkg ... | vis cache ... | vis plugin ...
 vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public-only] | vis repl
 vis bundle <tệp.vis> [-o ra.visb] [--force]
@@ -1095,6 +1097,24 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
 - `vis test` không nhận `--`/đối số chương trình: nó chạy test, không chạy `main`.
 - TAP: `TAP version 13`, `1..N`, `ok|not ok <i> - <tên>`; exit `0`/`1`/`2`.
 - Mặc định tìm `test/sem` từ cwd leo lên; truyền đường dẫn để đổi.
+
+### 9.4b `vis bench`
+
+- Chạy mọi `bench fn` khai báo cấp tệp trong `.vis` thuộc tệp/thư mục (quét đệ quy, bỏ
+  `.git`/`target`/`node_modules`/`.vis`/`vendor`), theo thứ tự tệp đã sắp rồi thứ tự khai báo.
+- Cờ: `--vm` (mặc định), `--interp`, `--strict-caps`/`--no-strict-caps`, `--cap <spec>`,
+  `--filter <substr>` (tên bench hoặc đường dẫn), `--list`, `--json`, `--json-out <path>`,
+  `--warmup <N>` (mặc định 2), `--iters <N>` (bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu),
+  `--samples <N>` (mặc định 5, 1..=10000).
+- Đo **trong tiến trình** (`time.monotonic_ns()` quanh `N` vòng gọi bench, sau `W` vòng khởi
+  động) nên không tính thời gian nạp/khởi động; mỗi mẫu là tiến trình con `vis run --no-cache`
+  trên đường dẫn tệp gốc (giữ `use ./`, `../`, `vis.lock`, `pub(test)`); `fn main` trong tệp không
+  chạy (được đổi tên khi sinh runner).
+- Bảng stdout: `bench <tên> (<tệp>): iters=<n> samples=<s> min=<ns>ns median=<ns>ns p95=<ns>ns
+  max=<ns>ns mean=<ns>ns`; `--json`: `{"total","ok","failed","benchmarks":[{"name","file","ok",
+  "iters","samples","min_ns","median_ns","p95_ns","max_ns","mean_ns","message"}]}` (`p95` theo
+  thứ hạng gần nhất trên mẫu đã sắp; `min`/`median`/`p95`/`max`/`mean` tất định theo mẫu). Exit:
+  `0` thành công, `1` có bench trap/lỗi, `2` lỗi dùng/không tìm thấy đường dẫn.
 
 ### 9.5 `vis fmt`
 
@@ -1275,7 +1295,7 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký thư viện chuẩn trên `main` (**456** hàm / 29 module; bản phát hành `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
+- `agent/API-STD.txt` — chữ ký thư viện chuẩn trên `main` (**457** hàm / 29 module; bản phát hành `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
 - `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.6.0` phát hành 2026-12-14; `v0.5.1`/`v0.5.0` trước đó, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
@@ -1295,7 +1315,7 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 |---|---|---|
 | `ref[T]`, `weak[T]` | Parser nhận cú pháp; tyck báo `VS0303` “chưa hỗ trợ” | `ref(expr)` được chấp nhận và **hạ như chính expr**; không có tham chiếu/ô nhớ |
 | `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (**8** phương thức lõi) và `for` lười trên range **đã có**; không có kiểu `Future`/`Iterator` tổng quát |
-| `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` đã có `format_utc`/`parse_utc`/`parse_with`/`from_utc`/`weekday`/`add_days`/`parts` bên cạnh `now_ms`/`monotonic_ms` (biểu diễn epoch `int` ms) |
+| `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std.time` đã có `format_utc`/`parse_utc`/`parse_with`/`from_utc`/`weekday`/`add_days`/`parts` bên cạnh `now_ms`/`monotonic_ms`/`monotonic_ns` (biểu diễn epoch `int` ms) |
 | `scope` structured concurrency | **Đã có** (ST-844b/b2): join con khi ra khối, huỷ anh em khi `return`/`break`/trap, đúng ở `--workers > 1` | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; chưa có cú pháp `select` tổng quát |
 | `spawn` closure/lambda inline | **Đã có** (ST-844c/c2): `spawn f(…)`, `spawn (fn…)(…)`, `spawn obj.m(…)`; `--tên` cho closure; capture chỉ đọc `VS0413`; `VS0508` khi `--workers > 1` | `spawn f` không gọi vẫn là lỗi cú pháp/kiểu |
 | `async` trait method | **Đã có** (ST-845/845b): khai báo `async` trong trait + `await` trên `dyn`; `spawn d.m()` | `async` chỉ hỗ trợ trên `fn`/method, không trên biến |
@@ -1331,9 +1351,9 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
 - **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
   `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
-  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 456` / 29 module (gồm
+  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 457` / 29 module (gồm
   `std.time` UTC/dân dụng, `std.crypto` + CSPRNG Unix; sau `ST-873`/`VD-897` trên `main` mở rộng
-  **456**/29: CSPRNG Windows qua `ring`, `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out`/`ProcOut`, `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream`, `std/bit` 7 phép bit + `bytes.*_u16/32/64_le/be`, `sqlite.transaction`/`as_bool`/`row_map`, `fs.temp_dir`/`temp_file`, `proc.spawn`, `std/term` 4 hàm), `std.http` client & server, `std.proc` +
+  **457**/29: CSPRNG Windows qua `ring`, `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out`/`ProcOut`, `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream`, `std/bit` 7 phép bit + `bytes.*_u16/32/64_le/be`, `sqlite.transaction`/`as_bool`/`row_map`, `fs.temp_dir`/`temp_file`, `proc.spawn`, `std/term` 4 hàm, `time.monotonic_ns`), `std.http` client & server, `std.proc` +
   `pid`/`exit`, `std.hash`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.bytes`),
   `API-CODES = 59`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
   `vis doc` thư mục/`--public-only`/`--std`, REPL v2, chẩn đoán đa ngữ `MsgId` (`--lang`), LSP +
