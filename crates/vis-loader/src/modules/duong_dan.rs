@@ -277,7 +277,58 @@ pub(super) fn liet_ke_tep(root: &Path) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+/// **ST-1122** — mở O_NONBLOCK trên Unix để khe symlink_metadata→open không treo FIFO.
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+fn mo_tep_goi(p: &Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    const O_NONBLOCK: i32 = 0o4000;
+    #[cfg(any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    ))]
+    const O_NONBLOCK: i32 = 0x0004;
+    std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(O_NONBLOCK)
+        .open(p)
+}
+
+#[cfg(not(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+)))]
+fn mo_tep_goi(p: &Path) -> std::io::Result<std::fs::File> {
+    std::fs::File::open(p)
+}
+
 /// **ST-1020** — đọc tệp thường trong gói có trần byte (chống OOM/TOCTOU metadata).
+/// **ST-1122**: kiểm lại loại/cỡ trên handle sau khi mở.
 fn doc_tep_co_tran(p: &Path) -> Result<Vec<u8>, std::io::Error> {
     use std::io::Read;
     let md = std::fs::symlink_metadata(p)?;
@@ -293,7 +344,20 @@ fn doc_tep_co_tran(p: &Path) -> Result<Vec<u8>, std::io::Error> {
             "vượt trần tệp gói",
         ));
     }
-    let f = std::fs::File::open(p)?;
+    let f = mo_tep_goi(p)?;
+    let md2 = f.metadata()?;
+    if !md2.file_type().is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "không phải tệp thường",
+        ));
+    }
+    if md2.len() > TRAN_TEP_GOI_BYTES {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "vượt trần tệp gói",
+        ));
+    }
     let mut bytes = Vec::new();
     f.take(TRAN_TEP_GOI_BYTES + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > TRAN_TEP_GOI_BYTES {
@@ -558,6 +622,18 @@ mod tests_tim_goc_khoa {
         let f = std::fs::File::create(d.join("lon.vis")).unwrap();
         f.set_len(TRAN_TEP_GOI_BYTES + 1).unwrap();
         assert!(doc_tep_co_tran(&d.join("lon.vis")).is_err());
+        #[cfg(unix)]
+        {
+            let fifo = d.join("fifo.vis");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            assert!(doc_tep_co_tran(&fifo).is_err());
+            let f = super::mo_tep_goi(&fifo).expect("O_NONBLOCK phải trả ngay");
+            assert!(!f.metadata().unwrap().file_type().is_file());
+        }
         let _ = std::fs::remove_dir_all(&d);
     }
 
