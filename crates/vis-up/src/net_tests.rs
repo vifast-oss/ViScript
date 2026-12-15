@@ -1,0 +1,114 @@
+
+use super::{decode_chunked, doc_toan_bo, parse_http_response, parse_json};
+use std::io::{self, Read};
+use std::time::{Duration, Instant};
+
+struct Cham;
+impl Read for Cham {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        std::thread::sleep(Duration::from_millis(2));
+        if buf.is_empty() {
+            return Ok(0);
+        }
+        buf[0] = b'x';
+        Ok(1)
+    }
+}
+
+#[test]
+fn doc_toan_bo_chan_deadline_tong() {
+    let han = Instant::now() + Duration::from_millis(15);
+    let e = doc_toan_bo(&mut Cham, 1_000_000, han).unwrap_err();
+    assert!(e.contains("hạn"), "{e}");
+}
+
+#[test]
+fn st890_json_surrogate_hop_le_va_loi() {
+    for bad in [
+        "\"\\uD800\\u0041\"",
+        "\"\\uD800\"",
+        "\"\\uDC00\"",
+        "\"\\uD800\\uD800\"",
+        "\"\\uD800\\u12\"",
+        "\"\\uD800\\u123\"",
+    ] {
+        let e = parse_json(bad).unwrap_err();
+        assert!(e.contains("surrogate") || e.contains("\\u"), "{bad}: {e}");
+    }
+    assert!(parse_json("\"\\uD83D\\uDE00\"").is_ok());
+    assert!(parse_json("\"\\u0041\\uDFFF\"").is_err());
+}
+
+#[test]
+fn st890_http_chunked_va_json_fuzz_khong_panic() {
+    let mut s: u64 = 0x1234_5678_9ABC_DEF0;
+    let corpus = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok";
+    let chunk = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n0\r\n\r\n";
+    for ca in 0..1200u32 {
+        s ^= s << 13;
+        s ^= s >> 7;
+        s ^= s << 17;
+        let mut v = if ca % 2 == 0 {
+            corpus.as_bytes().to_vec()
+        } else {
+            chunk.as_bytes().to_vec()
+        };
+        let i = (s as usize) % v.len();
+        v[i] = b"0123456789abcdef\r\n :"[((s >> 8) as usize) % 20];
+        let r = std::panic::catch_unwind(|| {
+            let _ = parse_http_response(&v, 1024);
+            let _ = decode_chunked(&v, 64);
+        });
+        assert!(r.is_ok(), "panic ca={ca}");
+        let mut j = b"{\"a\":[1,true,null,\"\\uD83D\\uDE00\"]}".to_vec();
+        let k = (s as usize) % j.len();
+        j[k] = b"{}\"\\u01[]:,"[(s as usize) % 11];
+        let text = String::from_utf8_lossy(&j).to_string();
+        let r = std::panic::catch_unwind(|| {
+            let _ = parse_json(&text);
+        });
+        assert!(r.is_ok(), "panic json ca={ca}");
+    }
+}
+#[test]
+fn st1028_ket_noi_co_han_va_parser_chat() {
+    use super::{ket_noi_co_han, parse_http_response as p};
+    let e = ket_noi_co_han("127.0.0.1:1").unwrap_err();
+    assert!(e.contains("không kết nối"), "{e}");
+    for bad in [
+        b"HTTP/1.1 99 X\r\n\r\n".as_slice(),
+        b"HTTP/1.1 0200 X\r\n\r\n",
+        b"HTTP/1.1 +200 X\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\nRac\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\nBad Name: x\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\nX : y\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\n X: y\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\nContent-Length: +5\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nContent-Length: 6\r\n\r\nhello",
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Length: 5\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\nLocation: /a\r\nLocation: /b\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabcXX0\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n+3\r\nabc\r\n0\r\n\r\n",
+    ] {
+        assert!(p(bad, 1024).is_err(), "phải Err: {bad:?}");
+    }
+    assert_eq!(
+        p(b"HTTP/1.1 200 OK\r\nContent-Length: 05\r\n\r\nhello", 1024)
+            .unwrap()
+            .body,
+        b"hello"
+    );
+    assert_eq!(
+        p(
+            b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nContent-Length: 5\r\n\r\nhello",
+            1024
+        )
+        .unwrap()
+        .body,
+        b"hello"
+    );
+    assert_eq!(p(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: gzip\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n0\r\n\r\n", 1024).unwrap().body, b"abc");
+    for bad in ["http://user@127.0.0.1/x", "http://127.0.0.1:abc/x"] {
+        assert!(super::parse_url(bad).is_err(), "{bad}");
+    }
+}

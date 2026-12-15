@@ -2,12 +2,14 @@
 //! **ST-404b (ADR-011 Pha 2)** — bộ tải HTTP/1.1 gọn (HTTPS qua `net-sig`).
 
 use std::io::{Read, Write};
-use std::net::{IpAddr, TcpStream};
+use std::net::{IpAddr, TcpStream, ToSocketAddrs};
 use std::time::{Duration, Instant};
 
 pub const GIOI_HAN_TAI: usize = 64 * 1024 * 1024;
 /// **ST-888**: deadline tổng cho một lượt tải (một hop HTTP/HTTPS) — chống server nhỏ giọt.
 const HAN_TAI_TONG: Duration = Duration::from_secs(300);
+/// **ST-1028** — hạn pha connect (trước khi kịp đặt read/write timeout).
+const HAN_KET_NOI: Duration = Duration::from_secs(10);
 pub const DEFAULT_DIST: &str = "https://github.com/vifast-oss/ViScript/releases/latest/download";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -131,6 +133,10 @@ fn parse_url(url: &str) -> Result<Url, String> {
         Some(i) => (&rest[..i], &rest[i..]),
         None => (rest, "/"),
     };
+    // **ST-1028**: userinfo không hỗ trợ (tránh hiểu nhầm host).
+    if auth.contains('@') {
+        return Err(format!("visup: URL chứa userinfo không hỗ trợ: {url}"));
+    }
     // S6: hỗ trợ IPv6 bracketed [::1]:port
     let (host, port) = if let Some(bracket_end) = auth.strip_prefix('[').and_then(|s| s.find(']')) {
         let host_inner = &auth[1..1 + bracket_end]; // without brackets
@@ -152,14 +158,14 @@ fn parse_url(url: &str) -> Result<Url, String> {
         };
         (format!("[{host_inner}]"), port)
     } else if let Some(i) = auth.rfind(':') {
-        if auth[i + 1..].chars().all(|c| c.is_ascii_digit()) && !auth[i + 1..].is_empty() {
-            let p: u16 = auth[i + 1..]
-                .parse()
-                .map_err(|_| format!("visup: port không hợp lệ: {url}"))?;
-            (auth[..i].to_string(), p)
-        } else {
-            (auth.to_string(), if scheme == "https" { 443 } else { 80 })
+        let pstr = &auth[i + 1..];
+        if pstr.is_empty() || !pstr.chars().all(|c| c.is_ascii_digit()) {
+            return Err(format!("visup: port không hợp lệ: {url}"));
         }
+        let p: u16 = pstr
+            .parse()
+            .map_err(|_| format!("visup: port không hợp lệ: {url}"))?;
+        (auth[..i].to_string(), p)
     } else {
         (auth.to_string(), if scheme == "https" { 443 } else { 80 })
     };
@@ -197,10 +203,30 @@ fn giai_url(base: &str, loc: &str) -> Result<String, String> {
     Ok(format!("{}://{}{}{}", b.scheme, b.host_header, dir, loc))
 }
 
+/// **ST-1028** — connect có hạn tổng (mọi SocketAddr dùng chung deadline 10 s).
+fn ket_noi_co_han(addr: &str) -> Result<TcpStream, String> {
+    let ds: Vec<_> = addr
+        .to_socket_addrs()
+        .map_err(|e| format!("visup: không phân giải được {addr}: {e}"))?
+        .collect();
+    let han = Instant::now() + HAN_KET_NOI;
+    let mut loi = "không có địa chỉ".to_string();
+    for sa in ds {
+        let con = han.saturating_duration_since(Instant::now());
+        if con.is_zero() {
+            break;
+        }
+        match TcpStream::connect_timeout(&sa, con) {
+            Ok(s) => return Ok(s),
+            Err(e) => loi = e.to_string(),
+        }
+    }
+    Err(format!("visup: không kết nối {addr}: {loi}"))
+}
+
 fn get_http(u: &Url, req: &[u8], limit: usize) -> Result<Vec<u8>, String> {
     let addr = format!("{}:{}", u.host, u.port);
-    let mut stream =
-        TcpStream::connect(&addr).map_err(|e| format!("visup: không kết nối {addr}: {e}"))?;
+    let mut stream = ket_noi_co_han(&addr)?;
     let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
     stream
@@ -345,8 +371,7 @@ fn get_https(u: &Url, req: &[u8], limit: usize) -> Result<Vec<u8>, String> {
         .with_no_client_auth();
     let server_name = server_name_tls(&u.host)?;
     let addr = format!("{}:{}", u.host, u.port);
-    let mut sock =
-        TcpStream::connect(&addr).map_err(|e| format!("visup: không kết nối {addr}: {e}"))?;
+    let mut sock = ket_noi_co_han(&addr)?;
     let _ = sock.set_read_timeout(Some(Duration::from_secs(30)));
     let _ = sock.set_write_timeout(Some(Duration::from_secs(30)));
     let mut conn = rustls::ClientConnection::new(Arc::new(config), server_name)
@@ -357,42 +382,142 @@ fn get_https(u: &Url, req: &[u8], limit: usize) -> Result<Vec<u8>, String> {
     doc_toan_bo(&mut tls, limit, Instant::now() + HAN_TAI_TONG)
 }
 
+/// **ST-1028** — tên header phải là token RFC 9110 (tchar), không BWS/trắng.
+fn la_token_header(s: &str) -> bool {
+    !s.is_empty()
+        && s.bytes().all(|b| {
+            b.is_ascii_alphanumeric()
+                || matches!(
+                    b,
+                    b'!' | b'#'
+                        | b'$'
+                        | b'%'
+                        | b'&'
+                        | b'\''
+                        | b'*'
+                        | b'+'
+                        | b'-'
+                        | b'.'
+                        | b'^'
+                        | b'_'
+                        | b'`'
+                        | b'|'
+                        | b'~'
+                )
+        })
+}
+
 fn parse_http_response(raw: &[u8], limit: usize) -> Result<HttpResp, String> {
     let sep = tim_crlfcrlf(raw).ok_or_else(|| "visup: phản hồi HTTP không hợp lệ".to_string())?;
     let head = &raw[..sep];
     let mut body = raw[sep + 4..].to_vec();
     let head_str = String::from_utf8_lossy(head);
-    let mut lines = head_str.lines();
+    let mut lines = head_str.split("\r\n");
     let status_line = lines
         .next()
         .ok_or_else(|| "visup: thiếu status line".to_string())?;
-    let status = status_line
+    if status_line.bytes().any(|b| b == b'\r' || b == b'\n') {
+        return Err("visup: status line chứa CR/LF trần".to_string());
+    }
+    let tok = status_line
         .split_whitespace()
         .nth(1)
-        .ok_or_else(|| "visup: status line không hợp lệ".to_string())?
-        .parse::<u16>()
+        .ok_or_else(|| "visup: status line không hợp lệ".to_string())?;
+    if tok.len() != 3 || !tok.bytes().all(|b| b.is_ascii_digit()) {
+        return Err("visup: status line không hợp lệ".to_string());
+    }
+    let status: u16 = tok
+        .parse()
         .map_err(|_| "visup: status code không hợp lệ".to_string())?;
-    let mut headers = Vec::new();
+    let mut headers: Vec<(String, String)> = Vec::new();
+    let mut location_dau: Option<String> = None;
     for line in lines {
-        if let Some((k, v)) = line.split_once(':') {
-            headers.push((k.trim().to_string(), v.trim().to_string()));
+        if line.is_empty() {
+            continue;
+        }
+        if line.bytes().any(|b| b == b'\r' || b == b'\n') {
+            return Err("visup: header chứa CR/LF trần".to_string());
+        }
+        if line.starts_with(' ') || line.starts_with('\t') {
+            return Err("visup: header obs-fold không hợp lệ".to_string());
+        }
+        let Some((k, v)) = line.split_once(':') else {
+            return Err(format!("visup: header thiếu dấu `:`: `{line}`"));
+        };
+        if !la_token_header(k) {
+            return Err(format!("visup: tên header không hợp lệ: `{k}`"));
+        }
+        let v = v.trim();
+        if k.eq_ignore_ascii_case("location") {
+            if let Some(cu) = &location_dau {
+                if cu != v {
+                    return Err("visup: Location lặp khác giá trị".to_string());
+                }
+            } else {
+                location_dau = Some(v.to_string());
+            }
+        }
+        headers.push((k.to_string(), v.to_string()));
+    }
+    let co_te = headers
+        .iter()
+        .any(|(k, _)| k.eq_ignore_ascii_case("transfer-encoding"));
+    let mut chunked = false;
+    let mut so_chunked = 0usize;
+    for (_, v) in headers
+        .iter()
+        .filter(|(k, _)| k.eq_ignore_ascii_case("transfer-encoding"))
+    {
+        for x in v.split(',') {
+            let x = x.trim();
+            if x.is_empty() {
+                continue;
+            }
+            let (ten, co_ts) = match x.split_once(';') {
+                Some((n, _)) => (n.trim(), true),
+                None => (x, false),
+            };
+            if !la_token_header(ten) {
+                return Err(format!("visup: Transfer-Encoding không hợp lệ: `{v}`"));
+            }
+            if ten.eq_ignore_ascii_case("chunked") {
+                if co_ts {
+                    return Err("visup: Transfer-Encoding: chunked không được có tham số".into());
+                }
+                so_chunked += 1;
+                if so_chunked > 1 {
+                    return Err("visup: Transfer-Encoding: chunked lặp".into());
+                }
+                chunked = true;
+            }
         }
     }
-    // handle chunked
-    let te = headers
+    let mut cl: Option<usize> = None;
+    for (_, v) in headers
         .iter()
-        .find(|(k, _)| k.eq_ignore_ascii_case("transfer-encoding"))
-        .map(|(_, v)| v.to_ascii_lowercase());
-    if te.as_deref().unwrap_or("").contains("chunked") {
-        body = decode_chunked(&body, limit)?;
-    } else if let Some(cl) = headers
-        .iter()
-        .find(|(k, _)| k.eq_ignore_ascii_case("content-length"))
+        .filter(|(k, _)| k.eq_ignore_ascii_case("content-length"))
     {
-        let n: usize =
-            cl.1.trim()
-                .parse()
-                .map_err(|_| "visup: Content-Length không hợp lệ".to_string())?;
+        let v = v.trim();
+        if v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
+            return Err("visup: Content-Length không hợp lệ".to_string());
+        }
+        let n: usize = v
+            .parse()
+            .map_err(|_| "visup: Content-Length không hợp lệ".to_string())?;
+        if let Some(cu) = cl {
+            if cu != n {
+                return Err("visup: Content-Length lặp khác giá trị".to_string());
+            }
+        } else {
+            cl = Some(n);
+        }
+    }
+    if co_te && cl.is_some() {
+        return Err("visup: Content-Length và Transfer-Encoding không được cùng có".to_string());
+    }
+    if chunked {
+        body = decode_chunked(&body, limit)?;
+    } else if let Some(n) = cl {
         if n > limit {
             return Err(format!("visup: phản hồi vượt giới hạn {limit} byte"));
         }
@@ -423,8 +548,14 @@ fn decode_chunked(mut data: &[u8], limit: usize) -> Result<Vec<u8>, String> {
             .position(|w| w == b"\r\n")
             .ok_or_else(|| "visup: chunked không hợp lệ".to_string())?;
         let line = &data[..line_end];
+        if line.iter().any(|b| *b == b'\r' || *b == b'\n') {
+            return Err("visup: chunk size chứa CR/LF trần".to_string());
+        }
         let size_str = String::from_utf8_lossy(line);
         let size_str = size_str.split(';').next().unwrap_or("").trim();
+        if size_str.is_empty() || !size_str.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err("visup: chunk size không hợp lệ".to_string());
+        }
         let size = usize::from_str_radix(size_str, 16)
             .map_err(|_| "visup: chunk size không hợp lệ".to_string())?;
         data = &data[line_end + 2..];
@@ -436,6 +567,9 @@ fn decode_chunked(mut data: &[u8], limit: usize) -> Result<Vec<u8>, String> {
         }
         if data.len() < size + 2 {
             return Err("visup: chunk bị cắt ngắn".to_string());
+        }
+        if &data[size..size + 2] != b"\r\n" {
+            return Err("visup: chunk thiếu CRLF sau dữ liệu".to_string());
         }
         out.extend_from_slice(&data[..size]);
         data = &data[size + 2..];
@@ -773,76 +907,5 @@ pub fn parse_json(s: &str) -> Result<JVal, String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{decode_chunked, doc_toan_bo, parse_http_response, parse_json};
-    use std::io::{self, Read};
-    use std::time::{Duration, Instant};
-
-    struct Cham;
-    impl Read for Cham {
-        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-            std::thread::sleep(Duration::from_millis(2));
-            if buf.is_empty() {
-                return Ok(0);
-            }
-            buf[0] = b'x';
-            Ok(1)
-        }
-    }
-
-    #[test]
-    fn doc_toan_bo_chan_deadline_tong() {
-        let han = Instant::now() + Duration::from_millis(15);
-        let e = doc_toan_bo(&mut Cham, 1_000_000, han).unwrap_err();
-        assert!(e.contains("hạn"), "{e}");
-    }
-
-    #[test]
-    fn st890_json_surrogate_hop_le_va_loi() {
-        for bad in [
-            "\"\\uD800\\u0041\"",
-            "\"\\uD800\"",
-            "\"\\uDC00\"",
-            "\"\\uD800\\uD800\"",
-            "\"\\uD800\\u12\"",
-            "\"\\uD800\\u123\"",
-        ] {
-            let e = parse_json(bad).unwrap_err();
-            assert!(e.contains("surrogate") || e.contains("\\u"), "{bad}: {e}");
-        }
-        assert!(parse_json("\"\\uD83D\\uDE00\"").is_ok());
-        assert!(parse_json("\"\\u0041\\uDFFF\"").is_err());
-    }
-
-    #[test]
-    fn st890_http_chunked_va_json_fuzz_khong_panic() {
-        let mut s: u64 = 0x1234_5678_9ABC_DEF0;
-        let corpus = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok";
-        let chunk = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n0\r\n\r\n";
-        for ca in 0..1200u32 {
-            s ^= s << 13;
-            s ^= s >> 7;
-            s ^= s << 17;
-            let mut v = if ca % 2 == 0 {
-                corpus.as_bytes().to_vec()
-            } else {
-                chunk.as_bytes().to_vec()
-            };
-            let i = (s as usize) % v.len();
-            v[i] = b"0123456789abcdef\r\n :"[((s >> 8) as usize) % 20];
-            let r = std::panic::catch_unwind(|| {
-                let _ = parse_http_response(&v, 1024);
-                let _ = decode_chunked(&v, 64);
-            });
-            assert!(r.is_ok(), "panic ca={ca}");
-            let mut j = b"{\"a\":[1,true,null,\"\\uD83D\\uDE00\"]}".to_vec();
-            let k = (s as usize) % j.len();
-            j[k] = b"{}\"\\u01[]:,"[(s as usize) % 11];
-            let text = String::from_utf8_lossy(&j).to_string();
-            let r = std::panic::catch_unwind(|| {
-                let _ = parse_json(&text);
-            });
-            assert!(r.is_ok(), "panic json ca={ca}");
-        }
-    }
-}
+#[path = "net_tests.rs"]
+mod tests;
