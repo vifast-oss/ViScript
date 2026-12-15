@@ -1142,9 +1142,13 @@ fn s4_lien_thong_vis_release_pack_dir_cai_bang_visup() {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&fake_cargo, std::fs::Permissions::from_mode(0o755));
     }
-    let mut path_env = fake_bin.as_os_str().to_os_string();
-    path_env.push(":");
-    path_env.push(std::env::var_os("PATH").unwrap_or_default());
+    // **ST-1010**: nối PATH bằng `join_paths` để đúng dấu phân cách trên Windows;
+    // trước đây ghép `:` cứng làm Windows không tìm thấy fake cargo.
+    let mut parts = vec![fake_bin.clone()];
+    parts.extend(std::env::split_paths(
+        &std::env::var_os("PATH").unwrap_or_default(),
+    ));
+    let path_env = std::env::join_paths(parts).expect("PATH phải hợp lệ");
     let cargo_target_dir_env = if cfg!(windows) {
         let s = target_dir.to_string_lossy().replace('\\', "/");
         if s.len() >= 2 && s.as_bytes().get(1) == Some(&b':') {

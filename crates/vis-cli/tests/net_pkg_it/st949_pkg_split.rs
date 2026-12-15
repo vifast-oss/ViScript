@@ -39,6 +39,7 @@ fn doc(p: &Path) -> String {
     std::fs::read_to_string(p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()))
 }
 
+#[cfg(unix)]
 fn snap_cay(root: &Path) -> Vec<(String, Vec<u8>)> {
     fn di(p: &Path, root: &Path, out: &mut Vec<(String, Vec<u8>)>) {
         let Ok(rd) = std::fs::read_dir(p) else { return };
@@ -169,12 +170,10 @@ fn ghi_cu(p: &Path, bytes: &[u8]) {
     f.set_modified(t).expect("set_modified");
 }
 
+/// **ST-1010**: `u32::MAX` không thể là pid thật trên mọi nền (Linux `/proc/<pid>`
+/// không tồn tại; macOS/Windows dùng mtime quá hạn trong `ghi_cu`) — bỏ giả định `/proc`.
 fn pid_chet() -> u32 {
-    let mut p = 999_999u32;
-    while p > 100 && Path::new("/proc").join(p.to_string()).exists() {
-        p -= 1;
-    }
-    p
+    u32::MAX
 }
 
 #[test]
