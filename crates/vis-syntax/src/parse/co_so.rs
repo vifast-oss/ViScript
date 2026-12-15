@@ -5,6 +5,11 @@
 //! token/AST/CST/thứ tự chẩn đoán/API không đổi.
 
 use super::{PErr, PResult, Parser};
+
+/// **ST-886**: trần độ sâu đệ quy cú pháp (ngoặc/lambda/khối/kiểu/mẫu/`-`/`not`/`??`).
+pub(super) const MAX_DO_SAU_CU_PHAP: u32 = 128;
+/// **ST-886**: trần chiều cao cây biểu thức (chặn cây trái-sâu `1+1+…`/`a.b.b…`).
+pub(super) const MAX_CAO_CAY: u32 = 192;
 use crate::cst::{Elem, Node, NodeKind};
 use crate::lex::token::{Kind, Span, Token};
 use crate::lex::Diagnostic;
@@ -25,7 +30,44 @@ impl<'a> Parser<'a> {
             da_bind: crate::parse::cmd::ten_mac_dinh(),
             delim: 0,
             loi: Vec::new(),
+            do_sau: 0,
         }
+    }
+
+    /// **ST-886**: vào một tầng đệ quy cú pháp; quá trần ⇒ `VS0201` thay vì tràn stack.
+    pub(super) fn vao_sau(&mut self) -> PResult<()> {
+        self.do_sau += 1;
+        if self.do_sau > MAX_DO_SAU_CU_PHAP {
+            self.do_sau -= 1;
+            return Err(self.err_code(
+                &vis_diag::SYNTAX_CODES[0],
+                format!("cú pháp lồng quá sâu (tối đa {MAX_DO_SAU_CU_PHAP} cấp)"),
+            ));
+        }
+        Ok(())
+    }
+
+    pub(super) fn ra_sau(&mut self) {
+        self.do_sau = self.do_sau.saturating_sub(1);
+    }
+
+    /// **ST-886**: bọc một hàm đệ quy bằng bộ đếm độ sâu.
+    pub(super) fn co_gioi_han<T>(&mut self, f: impl FnOnce(&mut Self) -> PResult<T>) -> PResult<T> {
+        self.vao_sau()?;
+        let r = f(self);
+        self.ra_sau();
+        r
+    }
+
+    /// **ST-886**: chặn cây biểu thức quá cao (chuỗi toán tử/postfix dài) ⇒ `VS0201`.
+    pub(super) fn kiem_cao(&self, n: &Node) -> PResult<()> {
+        if n.cao > MAX_CAO_CAY {
+            return Err(self.err_code(
+                &vis_diag::SYNTAX_CODES[0],
+                format!("biểu thức quá dài (quá {MAX_CAO_CAY} tầng) — tách bằng biến trung gian"),
+            ));
+        }
+        Ok(())
     }
 
     // ----- truy cập token -----

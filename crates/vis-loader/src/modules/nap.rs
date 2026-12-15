@@ -23,6 +23,9 @@ use super::state::LoadState;
 
 mod goi;
 
+/// **ST-886**: trần độ sâu chuỗi `use` module — quá trần ⇒ báo `VS0702` thay vì tràn stack.
+const MAX_DO_SAU_NAP: u32 = 128;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mau {
     DangTham,
@@ -136,7 +139,21 @@ impl Nap<'_> {
         Some((sym, self.symbols.visibility_of(sym as usize)))
     }
 
-    fn tham(&mut self, path: &Path) {
+    fn tham(&mut self, path: &Path, do_sau: u32) {
+        if do_sau > MAX_DO_SAU_NAP {
+            let path = chuan_hoa(path);
+            let rel = self.rel_cho(&path);
+            if !self.mau.contains_key(&rel) {
+                self.bao(
+                    &rel,
+                    &SYNTAX_CODES[0],
+                    format!("chuỗi `use` lồng quá sâu (giới hạn {MAX_DO_SAU_NAP} module)"),
+                    Span::new(0, 0),
+                );
+                self.mau.insert(rel, Mau::Xong);
+            }
+            return;
+        }
         let path = chuan_hoa(path);
         let rel = self.rel_cho(&path);
         if self.mau.contains_key(&rel) {
@@ -303,7 +320,7 @@ impl Nap<'_> {
                                 con.push(d_rel.clone());
                             }
                             if self.mau.get(d_rel) != Some(&Mau::Xong) {
-                                self.tham(p);
+                                self.tham(p, do_sau + 1);
                             }
                             Some(DichUse::Mod(p.clone(), d_rel.clone()))
                         }
@@ -799,7 +816,7 @@ pub(super) fn load_full_voi_tuy_chon(
         goi_goc: BTreeMap::new(),
         goi_da_kiem: BTreeSet::new(),
     };
-    n.tham(&main_path);
+    n.tham(&main_path, 0);
     let rel_chinh = n.rel_cho(&n.main);
     let hir = Hir {
         items: std::mem::take(&mut n.items),

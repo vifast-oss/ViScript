@@ -241,11 +241,26 @@ pub struct Node {
     pub kind: NodeKind,
     pub span: Span,
     pub elems: Vec<Elem>,
+    /// **ST-886**: chiều cao cây (lá = 1) — parser dùng để chặn cây trái-sâu trước khi hạ/tyck.
+    pub cao: u32,
 }
 
 impl Node {
     pub fn new(kind: NodeKind, span: Span, elems: Vec<Elem>) -> Self {
-        Self { kind, span, elems }
+        let con = elems
+            .iter()
+            .filter_map(|e| match e {
+                Elem::Node(n) => Some(n.cao),
+                Elem::Token(_) => None,
+            })
+            .max()
+            .unwrap_or(0);
+        Self {
+            kind,
+            span,
+            elems,
+            cao: con.saturating_add(1),
+        }
     }
 
     /// Node con đầu tiên có `kind` cho trước (tiện cho test/harness đi cây).

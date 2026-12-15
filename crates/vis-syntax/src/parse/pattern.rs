@@ -12,6 +12,10 @@ impl<'a> Parser<'a> {
     // ----- A.4 pattern -----
 
     pub(crate) fn parse_pattern(&mut self) -> PResult<Node> {
+        self.co_gioi_han(|p| p.parse_pattern_trong())
+    }
+
+    fn parse_pattern_trong(&mut self) -> PResult<Node> {
         let mut elems = Vec::new();
         let first = self.range_pattern()?;
         Self::push_node(&mut elems, first);

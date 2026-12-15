@@ -40,3 +40,5 @@ mod lsp_type_definition;
 mod lsp_v2;
 #[path = "lsp_it/lsp_workspace.rs"]
 mod lsp_workspace;
+#[path = "lsp_it/st886_deep.rs"]
+mod st886_deep;

@@ -11,6 +11,10 @@ use crate::lex::token::Kind;
 impl<'a> Parser<'a> {
     /// `type := type_primary '?'?` (A.5); trả `NodeKind::Type` bọc toàn bộ.
     pub(crate) fn parse_type(&mut self) -> PResult<Node> {
+        self.co_gioi_han(|p| p.parse_type_trong())
+    }
+
+    fn parse_type_trong(&mut self) -> PResult<Node> {
         let mut elems = Vec::new();
         let t = self.tok();
         match t.kind {

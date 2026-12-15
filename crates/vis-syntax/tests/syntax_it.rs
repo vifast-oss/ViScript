@@ -23,5 +23,7 @@ mod lex_float_dot;
 mod nfc;
 #[path = "syntax_it/regress.rs"]
 mod regress;
+#[path = "syntax_it/st886.rs"]
+mod st886;
 #[path = "syntax_it/vd37.rs"]
 mod vd37;

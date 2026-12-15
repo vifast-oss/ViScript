@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-886** — `vis check`/`fmt`/`run` gặp nguồn lồng sâu/chuỗi module dài trả chẩn đoán, không abort.
+
+use std::path::PathBuf;
+use std::process::Command;
+
+fn vis_bin() -> &'static str {
+    env!("CARGO_BIN_EXE_vis")
+}
+
+fn tmp_dir(tag: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("vis-st886-{}-{}", tag, std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tạo thư mục tạm");
+    d
+}
+
+#[test]
+fn check_fmt_run_nguon_long_sau_khong_abort() {
+    let d = tmp_dir("deep");
+    let file = d.join("sau.vis");
+    let src = format!(
+        "fn main():\n    print({}1{})\n",
+        "(".repeat(1000),
+        ")".repeat(1000)
+    );
+    std::fs::write(&file, &src).expect("ghi nguồn sâu");
+
+    let check = Command::new(vis_bin())
+        .args(["check", &file.to_string_lossy()])
+        .output()
+        .expect("chạy vis check");
+    assert_eq!(
+        check.status.code(),
+        Some(1),
+        "check phải thoát thường (không tín hiệu); stderr={}",
+        String::from_utf8_lossy(&check.stderr)
+    );
+    let out = String::from_utf8_lossy(&check.stdout);
+    assert!(out.contains("VS0201"), "check phải báo VS0201: {out}");
+
+    let fmt = Command::new(vis_bin())
+        .args(["fmt", "--write", &file.to_string_lossy()])
+        .output()
+        .expect("chạy vis fmt");
+    assert!(
+        !fmt.status.success(),
+        "fmt nguồn lồng sâu phải báo lỗi; stdout={} stderr={}",
+        String::from_utf8_lossy(&fmt.stdout),
+        String::from_utf8_lossy(&fmt.stderr)
+    );
+    assert!(fmt.status.code().is_some(), "fmt không được abort");
+    assert_eq!(
+        std::fs::read_to_string(&file).expect("đọc lại"),
+        src,
+        "fmt lỗi cú pháp không được sửa tệp"
+    );
+
+    let run = Command::new(vis_bin())
+        .args(["run", &file.to_string_lossy()])
+        .output()
+        .expect("chạy vis run");
+    assert_eq!(
+        run.status.code(),
+        Some(2),
+        "run phải dừng ở khâu nạp với exit 2"
+    );
+    let err = format!(
+        "{}{}",
+        String::from_utf8_lossy(&run.stdout),
+        String::from_utf8_lossy(&run.stderr)
+    );
+    assert!(err.contains("VS0201"), "run phải báo VS0201: {err}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn chuoi_module_qua_sau_bao_loi_khong_abort() {
+    let d = tmp_dir("chain");
+    std::fs::write(d.join("main.vis"), "use ./m0\nfn main():\n    print(1)\n").expect("ghi main");
+    for i in 0..170 {
+        let nxt = if i + 1 < 170 {
+            format!("use ./m{}\n", i + 1)
+        } else {
+            String::new()
+        };
+        std::fs::write(
+            d.join(format!("m{i}.vis")),
+            format!("{nxt}pub fn f{i}() -> int:\n    return {i}\n"),
+        )
+        .expect("ghi module");
+    }
+    let main = d.join("main.vis");
+    let check = Command::new(vis_bin())
+        .args(["check", &main.to_string_lossy()])
+        .output()
+        .expect("chạy vis check chuỗi module");
+    assert_eq!(
+        check.status.code(),
+        Some(1),
+        "chuỗi module quá sâu phải thoát thường; stderr={}",
+        String::from_utf8_lossy(&check.stderr)
+    );
+    let out = String::from_utf8_lossy(&check.stdout);
+    assert!(out.contains("quá sâu"), "phải báo chuỗi use quá sâu: {out}");
+    let _ = std::fs::remove_dir_all(&d);
+}

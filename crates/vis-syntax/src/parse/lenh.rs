@@ -38,6 +38,10 @@ impl<'a> Parser<'a> {
     /// **VD-266**: trong ngoặc (`delim > 0`) lexer **không** sinh NEWLINE/INDENT/DEDENT, nên khối
     /// một-dòng kết thúc ngầm ở dấu đóng `)`/`]`/`}`/`,` hoặc ở token đầu một dòng vật lý mới.
     pub(super) fn suite(&mut self) -> PResult<Node> {
+        self.co_gioi_han(|p| p.suite_trong())
+    }
+
+    fn suite_trong(&mut self) -> PResult<Node> {
         let mut elems = Vec::new();
         if self.at_kind(Kind::Newline) {
             elems.push(self.bump());

@@ -67,6 +67,8 @@ pub struct Parser<'a> {
     /// **VD-584**: chẩn đoán cú pháp đã thu hồi theo câu lệnh (thứ tự nguồn, trần
     /// `MAX_PARSER_DIAGS`); `api.rs` drain vào [`ParseOutput::diagnostics`] sau chẩn đoán lex.
     loi: Vec<Diagnostic>,
+    /// **ST-886**: độ sâu đệ quy cú pháp hiện tại — chặn tràn stack trên nguồn lồng sâu.
+    do_sau: u32,
 }
 
 /// **VD-584**: trần số chẩn đoán cú pháp thu hồi trong một tệp — đạt trần thì phần token

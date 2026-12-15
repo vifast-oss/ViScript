@@ -32,6 +32,12 @@ enum KhoaKhoa {
 impl<'a> Parser<'a> {
     /// `expr := lambda | pipe_expr`.
     pub(crate) fn expr(&mut self) -> PResult<Node> {
+        let n = self.co_gioi_han(|p| p.expr_trong())?;
+        self.kiem_cao(&n)?;
+        Ok(n)
+    }
+
+    fn expr_trong(&mut self) -> PResult<Node> {
         if self.at_lambda() {
             return self.lambda();
         }
@@ -170,6 +176,7 @@ impl<'a> Parser<'a> {
         while let Some(op) = self.eat_punct("|>") {
             let rhs = self.or_expr()?;
             lhs = self.binop(lhs, op, rhs);
+            self.kiem_cao(&lhs)?;
         }
         Ok(lhs)
     }
@@ -179,6 +186,7 @@ impl<'a> Parser<'a> {
         while let Some(op) = self.eat_kw("or") {
             let rhs = self.and_expr()?;
             lhs = self.binop(lhs, op, rhs);
+            self.kiem_cao(&lhs)?;
         }
         Ok(lhs)
     }
@@ -188,11 +196,16 @@ impl<'a> Parser<'a> {
         while let Some(op) = self.eat_kw("and") {
             let rhs = self.not_expr()?;
             lhs = self.binop(lhs, op, rhs);
+            self.kiem_cao(&lhs)?;
         }
         Ok(lhs)
     }
 
     fn not_expr(&mut self) -> PResult<Node> {
+        self.co_gioi_han(|p| p.not_expr_trong())
+    }
+
+    fn not_expr_trong(&mut self) -> PResult<Node> {
         if let Some(op) = self.eat_kw("not") {
             let x = self.not_expr()?;
             return Ok(self.unop(op, x));
@@ -259,6 +272,10 @@ impl<'a> Parser<'a> {
 
     /// `coalesce := range_expr ('??' range_expr)*` — kết hợp phải (A.5).
     fn coalesce(&mut self) -> PResult<Node> {
+        self.co_gioi_han(|p| p.coalesce_trong())
+    }
+
+    fn coalesce_trong(&mut self) -> PResult<Node> {
         let lhs = self.range_expr()?;
         if let Some(op) = self.eat_punct("??") {
             let rhs = self.coalesce()?;
@@ -297,6 +314,7 @@ impl<'a> Parser<'a> {
                 Some(op) => {
                     let rhs = self.mul_expr()?;
                     lhs = self.binop(lhs, op, rhs);
+                    self.kiem_cao(&lhs)?;
                 }
                 None => return Ok(lhs),
             }
@@ -345,6 +363,7 @@ impl<'a> Parser<'a> {
                 Some(op) => {
                     let rhs = self.unary_expr()?;
                     lhs = self.binop(lhs, op, rhs);
+                    self.kiem_cao(&lhs)?;
                 }
                 None => return Ok(lhs),
             }
@@ -353,6 +372,10 @@ impl<'a> Parser<'a> {
 
     /// `unary_expr := '-' unary_expr | power_expr` — một ngôi **thấp hơn** `**`.
     fn unary_expr(&mut self) -> PResult<Node> {
+        self.co_gioi_han(|p| p.unary_expr_trong())
+    }
+
+    fn unary_expr_trong(&mut self) -> PResult<Node> {
         if let Some(op) = self.eat_punct("-") {
             let x = self.unary_expr()?;
             return Ok(self.unop(op, x));
@@ -416,6 +439,7 @@ impl<'a> Parser<'a> {
     fn postfix(&mut self) -> PResult<Node> {
         let mut base = self.primary()?;
         loop {
+            self.kiem_cao(&base)?;
             if self.at_punct(".") {
                 let mut elems = vec![Elem::Node(Box::new(base))];
                 elems.push(self.bump());

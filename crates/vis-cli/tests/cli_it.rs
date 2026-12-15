@@ -175,3 +175,6 @@ mod watch;
 
 #[path = "cli_it/st880b_go_vm.rs"]
 mod st880b_go_vm;
+
+#[path = "cli_it/st886_stack.rs"]
+mod st886_stack;
