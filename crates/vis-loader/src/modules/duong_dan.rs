@@ -26,6 +26,10 @@ fn la_thu_muc_that(p: &Path) -> bool {
 /// Tối đa **8 bậc cha** tính từ `main_dir` (bậc 0).
 const TOI_DA_BAC_CHA: usize = 8;
 
+/// **ST-1020** — trần tệp gói (16 MiB) và số tệp gói (4096) khi đọc/kiểm vendor/store.
+const TRAN_TEP_GOI_BYTES: u64 = 16 * 1024 * 1024;
+const TRAN_SO_TEP_GOI: usize = 4096;
+
 /// `vis.lock` tại `lock_dir` có được dùng không? Chỉ nhận tệp thường; symlink chỉ được nhận
 /// khi đích (sau `canonicalize`) vẫn nằm **trong chính `lock_dir`**.
 pub(super) fn co_khoa_hop_le(lock_dir: &Path) -> bool {
@@ -247,6 +251,13 @@ pub(super) fn liet_ke_tep(root: &Path) -> Result<Vec<String>, String> {
                 if rel == ".vis-tree.sha256" {
                     continue;
                 }
+                if out.len() >= TRAN_SO_TEP_GOI {
+                    return Err(format!(
+                        "gói vượt trần {} tệp tại `{}`",
+                        TRAN_SO_TEP_GOI,
+                        p.display()
+                    ));
+                }
                 out.push(rel);
             } else {
                 return Err(format!("`{}` không phải tệp thường", p.display()));
@@ -264,6 +275,34 @@ pub(super) fn liet_ke_tep(root: &Path) -> Result<Vec<String>, String> {
     walk(root, root, &mut out)?;
     out.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
     Ok(out)
+}
+
+/// **ST-1020** — đọc tệp thường trong gói có trần byte (chống OOM/TOCTOU metadata).
+fn doc_tep_co_tran(p: &Path) -> Result<Vec<u8>, std::io::Error> {
+    use std::io::Read;
+    let md = std::fs::symlink_metadata(p)?;
+    if !md.file_type().is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "không phải tệp thường",
+        ));
+    }
+    if md.len() > TRAN_TEP_GOI_BYTES {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "vượt trần tệp gói",
+        ));
+    }
+    let f = std::fs::File::open(p)?;
+    let mut bytes = Vec::new();
+    f.take(TRAN_TEP_GOI_BYTES + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > TRAN_TEP_GOI_BYTES {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "vượt trần tệp gói",
+        ));
+    }
+    Ok(bytes)
 }
 
 /// Đọc một tệp trong gói và chuẩn hoá nội dung.
@@ -295,7 +334,7 @@ pub(super) fn doc_tep_goi_moi(
             ));
         }
     }
-    let bytes = std::fs::read(&full).map_err(|e| {
+    let bytes = doc_tep_co_tran(&full).map_err(|e| {
         (
             &vis_diag::MODULE_CODES[5],
             format!("không đọc được `{relpath}` của gói: {e}"),
@@ -315,7 +354,7 @@ pub(super) fn kiem_cay_goi(
     let ds = liet_ke_tep(root).map_err(|e| (&vis_diag::MODULE_CODES[5], e))?;
     let mut cap = Vec::with_capacity(ds.len());
     for rel in ds {
-        let bytes = std::fs::read(root.join(&rel)).map_err(|e| {
+        let bytes = doc_tep_co_tran(&root.join(&rel)).map_err(|e| {
             (
                 &vis_diag::MODULE_CODES[5],
                 format!(
@@ -508,6 +547,18 @@ mod tests_tim_goc_khoa {
         assert!(doc_tep_goi_moi(&that, "../vis.toml").is_err());
         assert!(doc_tep_goi_moi(&that, "a.vis").is_ok());
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn st1020_doc_tep_goi_chan_qua_tran() {
+        use super::{doc_tep_co_tran, TRAN_TEP_GOI_BYTES};
+        let d = tmp("tran-tep");
+        std::fs::write(d.join("nho.vis"), b"ok").unwrap();
+        assert_eq!(doc_tep_co_tran(&d.join("nho.vis")).unwrap(), b"ok");
+        let f = std::fs::File::create(d.join("lon.vis")).unwrap();
+        f.set_len(TRAN_TEP_GOI_BYTES + 1).unwrap();
+        assert!(doc_tep_co_tran(&d.join("lon.vis")).is_err());
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]
