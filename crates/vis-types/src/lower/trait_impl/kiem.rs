@@ -7,6 +7,7 @@ use super::sinh::co_float_sau;
 use super::*;
 use vis_diag::{NAME_CODES, TYPE_CODES};
 use vis_hir::hir::HFn;
+use vis_hir::symbols::Visibility;
 use vis_syntax::NodeKind;
 
 impl<'a> Lowerer<'a> {
@@ -58,8 +59,8 @@ impl<'a> Lowerer<'a> {
             supertraits,
             methods,
             bodies: Vec::new(),
-            test_only: false,
-            from_pkg: false,
+            vis: Visibility::Public,
+            cung_goi: true,
         });
     }
 
@@ -396,12 +397,12 @@ impl<'a> Lowerer<'a> {
                 if noi_tep.is_none()
                     && nhap
                         .as_ref()
-                        .is_some_and(|t| t.test_only && !self.test_only_duoc_thay(t.from_pkg))
+                        .is_some_and(|t| !self.vis_duoc_thay_ctx(t.vis, t.cung_goi))
                 {
                     self.diag(
                         &vis_diag::NAME_CODES[0],
                         format!(
-                            "trait `{tn}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
+                            "trait `{tn}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
                         ),
                         node.span,
                     );

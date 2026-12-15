@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! **ST-879** — chuẩn hoá/gom khối `use`/`from`/`pub use`/`pub from` (opt-in `normalize_use`).
+//! **ST-879/ST-880d** — chuẩn hoá/gom khối `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/
+//! `pub(pkg) from` (opt-in `normalize_use`).
 //!
 //! Quy tắc tất định, idempotent:
 //! - tách từng node `use`/`from` thành dạng chuẩn một dòng;
@@ -12,14 +13,31 @@
 
 use std::collections::BTreeMap;
 
-use vis_syntax::use_spec::{doc_use_node, UseBinding, UseMode};
+use vis_syntax::use_spec::{doc_use_node, UseBinding, UseMode, Visibility};
 use vis_syntax::{Node, NodeKind, ParseOutput};
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Khoa {
-    is_pub: bool,
+    /// 0 = private, 1 = `pub(pkg)`, 2 = `pub` — giữ ranh giới từng nhóm visibility.
+    vis: u8,
     mode: u8,
     prefix: String,
+}
+
+fn ma_vis(v: Visibility) -> u8 {
+    match v {
+        Visibility::Private => 0,
+        Visibility::Package => 1,
+        Visibility::Public => 2,
+    }
+}
+
+fn tien_to_vis(v: Visibility) -> &'static str {
+    match v {
+        Visibility::Private => "",
+        Visibility::Package => "pub(pkg) ",
+        Visibility::Public => "pub ",
+    }
 }
 
 impl Khoa {
@@ -30,7 +48,7 @@ impl Khoa {
             return None;
         }
         Some(Khoa {
-            is_pub: b.is_pub,
+            vis: ma_vis(b.vis),
             mode: match b.mode {
                 UseMode::Namespace => 0,
                 UseMode::From => 1,
@@ -73,12 +91,12 @@ fn duong_day_du(b: &UseBinding) -> String {
 }
 
 fn render_nhom(
-    is_pub: bool,
+    vis: Visibility,
     mode: UseMode,
     prefix: &str,
     items: &[(String, Option<String>)],
 ) -> String {
-    let pub_prefix = if is_pub { "pub " } else { "" };
+    let pub_prefix = tien_to_vis(vis);
     match mode {
         UseMode::Namespace => {
             if items.len() == 1 {
@@ -105,8 +123,8 @@ fn render_nhom(
 }
 
 fn render_flat(b: &[UseBinding]) -> String {
-    let is_pub = b.first().map(|x| x.is_pub).unwrap_or(false);
-    let pub_prefix = if is_pub { "pub " } else { "" };
+    let vis = b.first().map(|x| x.vis).unwrap_or(Visibility::Private);
+    let pub_prefix = tien_to_vis(vis);
     let mut ds: Vec<String> = b
         .iter()
         .map(|x| {
@@ -156,11 +174,8 @@ fn chuan_node(n: &Node, out: &ParseOutput) -> Option<(Option<Khoa>, String)> {
         map.insert((muc, b.alias.clone()), ());
     }
     let items: Vec<(String, Option<String>)> = map.into_keys().collect();
-    let is_pub = binds[0].is_pub;
-    Some((
-        Some(k0.clone()),
-        render_nhom(is_pub, mode, &k0.prefix, &items),
-    ))
+    let vis = binds[0].vis;
+    Some((Some(k0.clone()), render_nhom(vis, mode, &k0.prefix, &items)))
 }
 
 fn gom_items(b: &[UseBinding]) -> Vec<(String, Option<String>)> {
@@ -274,8 +289,13 @@ pub(crate) fn chuan_use(src: &str) -> String {
             dau.line.clone()
         } else {
             let items = gom_items(&combined);
+            let vis = match key.vis {
+                2 => Visibility::Public,
+                1 => Visibility::Package,
+                _ => Visibility::Private,
+            };
             render_nhom(
-                key.is_pub,
+                vis,
                 if key.mode == 0 {
                     UseMode::Namespace
                 } else {

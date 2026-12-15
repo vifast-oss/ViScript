@@ -10,7 +10,9 @@ impl<'a> Parser<'a> {
     /// Quét thử một đường dẫn module bắt đầu ở `k` (token tương đối), trả vị trí token ngay sau.
     pub(super) fn scan_mod_path(&self, mut k: usize) -> Option<usize> {
         let t = self.tok_at(k);
+        let mut tuong_doi = false;
         if t.is_punct("..") {
+            tuong_doi = true;
             while self.tok_at(k).is_punct("..") {
                 k += 1;
                 if self.tok_at(k).is_punct("/") {
@@ -20,12 +22,13 @@ impl<'a> Parser<'a> {
                 }
             }
         } else if t.is_punct(".") {
+            tuong_doi = true;
             k += 1;
             if self.tok_at(k).is_punct("/") {
                 k += 1;
             }
         }
-        if self.tok_at(k).kind != Kind::Ident {
+        if self.tok_at(k).kind != Kind::Ident && !(tuong_doi && self.tok_at(k).kind == Kind::Kw) {
             return None;
         }
         k += 1;
@@ -34,7 +37,7 @@ impl<'a> Parser<'a> {
                 break;
             }
             k += 1;
-            if !matches!(self.tok_at(k).kind, Kind::Ident | Kind::Int) {
+            if !matches!(self.tok_at(k).kind, Kind::Ident | Kind::Int | Kind::Kw) {
                 return None;
             }
             k += 1;
@@ -341,7 +344,9 @@ impl<'a> Parser<'a> {
                 "không hỗ trợ wildcard `*` trong `use` — liệt kê rõ tên hoặc dùng namespace mặc định",
             ));
         }
-        if self.tok().kind != Kind::Ident {
+        // **ST-880d**: đường dẫn kiểu `./impl/router` có thể chứa đoạn trùng từ khoá
+        // (`impl`); chỉ nới cho đoạn sau tiền tố tương đối, không đổi từ vựng.
+        if self.tok().kind != Kind::Ident && !(tuong_doi && self.tok().kind == Kind::Kw) {
             return Err(self.err_code(
                 &vis_diag::SYNTAX_CODES[0],
                 format!("mong tên module trong `use`, thật `{}`", self.tok().text),
@@ -364,7 +369,7 @@ impl<'a> Parser<'a> {
                         "không hỗ trợ wildcard `*` trong `use` — liệt kê rõ tên hoặc dùng namespace mặc định",
                     ));
                 }
-                if !matches!(self.tok().kind, Kind::Ident | Kind::Int) {
+                if !matches!(self.tok().kind, Kind::Ident | Kind::Int | Kind::Kw) {
                     return Err(self.err_code(
                         &vis_diag::SYNTAX_CODES[0],
                         format!(
@@ -393,7 +398,7 @@ impl<'a> Parser<'a> {
                     ));
                 }
                 elems.push(self.bump());
-                if !matches!(self.tok().kind, Kind::Ident | Kind::Int) {
+                if !matches!(self.tok().kind, Kind::Ident | Kind::Int | Kind::Kw) {
                     return Err(self.err_code(
                         &vis_diag::SYNTAX_CODES[0],
                         format!(

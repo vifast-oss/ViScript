@@ -2,6 +2,7 @@
 //! Khai báo cấp tệp của HIR: [`Hir`], [`HItem`] + struct item (hàm, bản ghi, enum, alias,
 //! `const`, `use`, `trait`, `impl`). Tách nguyên văn từ `hir.rs` (ST-318d).
 
+use vis_syntax::use_spec::Visibility;
 use vis_syntax::Span;
 
 use crate::ty::{EnumId, RecId, Type};
@@ -270,8 +271,8 @@ pub struct HUse {
     pub item: Option<String>,
     /// Bí danh `as`.
     pub alias: Option<String>,
-    /// **ST-872b (VD-896)**: khai báo có `pub` (facade re-export).
-    pub is_pub: bool,
+    /// **ST-880d (ADR-033)**: tầm nhìn của khai báo nhập (`Private`/`Package`/`Public`).
+    pub vis: Visibility,
     pub span: Span,
 }
 

@@ -1043,59 +1043,47 @@ fn lsp_completion_sub_namespace_facade_v21() {
 }
 
 // ---------------------------------------------------------------------------
-// **ST-879 (VD-892/VD-902)** — LSP Module v2.1 & `pub(test)`:
-// completion/goto/highlight chỉ lộ `pub(test)` trong `test fn`; alias `from ... use ... as`
-// nhảy tới khai báo gốc.
+// **ST-879/ST-880d (ADR-033)** — LSP Module v2.1 & `pub(pkg)`:
+// `pub(pkg)` lộ theo biên gói (cùng gói qua `./`/`../`), không còn nhánh `test fn`;
+// alias `from ... use ... as` nhảy tới khai báo gốc.
 // ---------------------------------------------------------------------------
 
 const UTIL_PUB_TEST: &str = "\
 pub fn cong() -> int:
     1
-pub(test) fn noi_bo() -> int:
+pub(pkg) fn noi_bo() -> int:
     2
 ";
 
 #[test]
-fn lsp_completion_pub_test_chi_trong_test_fn() {
-    let d = thu_muc("pubtest-comp");
+fn lsp_completion_pub_pkg_cung_goi() {
+    let d = thu_muc("pubpkg-comp");
     ghi(&d, "util.vis", UTIL_PUB_TEST);
-    {
-        let src = "use ./util\nfn san_pham():\n    util.\n";
-        let f = ghi(&d, "san_pham.vis", src);
+    for (ten, src) in [
+        ("san_pham.vis", "use ./util\nfn san_pham():\n    util.\n"),
+        ("kiem.vis", "use ./util\ntest fn kiem():\n    util.\n"),
+    ] {
+        let f = ghi(&d, ten, src);
         let uri = uri_f(&f);
         let vao = format!("{}{}", mo_uri(&f, src), khung(&completion(2, &uri, 2, 9)));
         let (code, out, err) = chay(&vao);
         assert_eq!(code, 0, "{err}");
         let body = frame_cuoi(&out);
-        assert!(body.contains("\"label\":\"cong\""), "thiếu pub: {body}");
         assert!(
-            !body.contains("\"label\":\"noi_bo\""),
-            "pub(test) lọt ngoài test fn: {body}"
+            body.contains("\"label\":\"cong\""),
+            "{ten} thiếu pub: {body}"
+        );
+        assert!(
+            body.contains("\"label\":\"noi_bo\""),
+            "{ten} thiếu pub(pkg) cùng gói: {body}"
         );
     }
-
-    let src_test = "use ./util\ntest fn kiem():\n    util.\n";
-    let f = ghi(&d, "kiem.vis", src_test);
-    let uri = uri_f(&f);
-    let vao = format!(
-        "{}{}",
-        mo_uri(&f, src_test),
-        khung(&completion(2, &uri, 2, 9))
-    );
-    let (code, out, err) = chay(&vao);
-    assert_eq!(code, 0, "{err}");
-    let body = frame_cuoi(&out);
-    assert!(body.contains("\"label\":\"cong\""), "thiếu pub: {body}");
-    assert!(
-        body.contains("\"label\":\"noi_bo\""),
-        "thiếu pub(test) trong test fn: {body}"
-    );
     let _ = std::fs::remove_dir_all(&d);
 }
 
 #[test]
-fn lsp_pub_test_goto_va_alias_from_as() {
-    let d = thu_muc("pubtest-goto");
+fn lsp_pub_pkg_goto_va_alias_from_as() {
+    let d = thu_muc("pubpkg-goto");
     let util = ghi(&d, "util.vis", UTIL_PUB_TEST);
     let util_uri = uri_f(&util);
     let src = "\
@@ -1116,10 +1104,10 @@ test fn kiem():
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "{err}");
     let body = frame_cuoi(&out);
-    assert!(body.contains(&util_uri), "goto pub(test) sai uri: {body}");
+    assert!(body.contains(&util_uri), "goto pub(pkg) sai uri: {body}");
     assert!(
         body.contains("\"line\":2"),
-        "goto pub(test) sai dòng: {body}"
+        "goto pub(pkg) sai dòng: {body}"
     );
 
     let vao2 = format!(
@@ -1135,7 +1123,7 @@ test fn kiem():
         "goto alias `c` phải về `cong` trong util: {body2}"
     );
 
-    // Ngoài `test fn`, mục `pub(test)` không được goto lộ ra.
+    // Cùng gói (`./util`), sản phẩm cũng goto được `pub(pkg)`.
     let src_prod = "use ./util\nfn san_pham():\n    print(util.noi_bo())\n";
     let f2 = ghi(&d, "san_pham.vis", src_prod);
     let uri2 = uri_f(&f2);
@@ -1146,19 +1134,19 @@ test fn kiem():
     );
     let (code, out, err) = chay(&vao3);
     assert_eq!(code, 0, "{err}");
-    assert_eq!(
-        frame_cuoi(&out),
-        r#"{"jsonrpc":"2.0","id":2,"result":null}"#,
-        "goto pub(test) ngoài test fn phải null"
+    let body3 = frame_cuoi(&out);
+    assert!(
+        body3.contains(&util_uri) && body3.contains("\"line\":2"),
+        "goto pub(pkg) cùng gói trong sản phẩm: {body3}"
     );
     let _ = std::fs::remove_dir_all(&d);
 }
 
 #[test]
-fn lsp_pub_test_highlight_ten_ham() {
-    let d = thu_muc("pubtest-hl");
+fn lsp_pub_pkg_highlight_ten_ham() {
+    let d = thu_muc("pubpkg-hl");
     let src = "\
-pub(test) fn noi_bo() -> int:
+pub(pkg) fn noi_bo() -> int:
     return 1
 
 test fn kiem():
@@ -1183,7 +1171,7 @@ test fn kiem():
     assert_eq!(
         body.matches("\"kind\":1").count(),
         2,
-        "highlight pub(test) phải có 2 vị trí: {body}"
+        "highlight pub(pkg) phải có 2 vị trí: {body}"
     );
     let _ = std::fs::remove_dir_all(&d);
 }

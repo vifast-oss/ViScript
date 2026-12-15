@@ -409,7 +409,15 @@ fn in_html_std(nhom: &[NhomStd]) -> String {
 }
 
 fn la_cong_khai(sig: &str) -> bool {
-    sig.starts_with("pub ") || sig.starts_with("cmd ") || sig.starts_with("extern ")
+    // **ST-880d (ADR-033)**: chỉ `pub` công khai thật (`pub ` + không phải `pub (pkg)`),
+    // cùng `cmd `/`extern ` (vốn công khai). `pub(pkg)`/`pub (pkg)` bị ẩn hoàn toàn.
+    if let Some(rest) = sig.strip_prefix("pub") {
+        if !rest.starts_with(char::is_whitespace) {
+            return false;
+        }
+        return rest.trim_start().chars().next().is_some_and(|c| c != '(');
+    }
+    sig.starts_with("cmd ") || sig.starts_with("extern ")
 }
 
 fn anchor_slug(s: &str) -> String {
@@ -569,12 +577,12 @@ fn chu_ky_pub_facade(
     n: &vis_syntax::Node,
     parsed: &vis_syntax::ParseOutput,
 ) -> Option<Vec<String>> {
-    let sig = chu_ky_item(&parsed.text, n);
-    if !sig.starts_with("pub ") {
-        return None;
-    }
     let binds = vis_syntax::use_spec::doc_use_node(n, &parsed.cst.tokens, &parsed.text);
-    if binds.is_empty() {
+    if binds.is_empty()
+        || !binds
+            .iter()
+            .all(|b| b.vis == vis_syntax::use_spec::Visibility::Public)
+    {
         return None;
     }
     let mut out = Vec::new();

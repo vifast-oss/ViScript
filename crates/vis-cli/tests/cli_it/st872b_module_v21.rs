@@ -141,7 +141,7 @@ impl Tr for Foo:
     fn ten(self) -> str:
         "foo"
 pub type Email(str)
-pub(test) fn bi() -> int:
+pub(pkg) fn bi() -> int:
     9
 fn rieng() -> int:
     2
@@ -206,25 +206,32 @@ fn main():
     let (c, o, e) = chay(&d, &["check", "nontrans2.vis"]);
     assert_ne!(c, 0, "from thường không được truyền bắc cầu: {o}\n{e}");
 
-    // `pub use` không lộ private / pub(test).
-    for (ten, src) in [
-        (
-            "hidden_private.vis",
-            "use ./lib/root as a\nfn main():\n    print(a.mid.s.rieng())\n",
-        ),
-        (
-            "hidden_test.vis",
-            "use ./lib/root as a\nfn main():\n    print(a.mid.s.bi())\n",
-        ),
-    ] {
-        ghi(&d.join(ten), src);
-        let (c, o, e) = chay(&d, &["check", ten]);
-        let all = format!("{o}\n{e}");
-        assert_ne!(c, 0, "{ten}: {all}");
-        assert!(all.contains("VS0301"), "{ten}: {all}");
-    }
+    // `pub use` không lộ private; `pub(pkg)` lộ trong cùng gói (ADR-033).
+    ghi(
+        &d.join("hidden_private.vis"),
+        "use ./lib/root as a\nfn main():\n    print(a.mid.s.rieng())\n",
+    );
+    let (c, o, e) = chay(&d, &["check", "hidden_private.vis"]);
+    let all = format!("{o}\n{e}");
+    assert_ne!(c, 0, "private: {all}");
+    assert!(all.contains("VS0301"), "private: {all}");
+    ghi(
+        &d.join("pubpkg_cung_goi.vis"),
+        "use ./lib/root as a\nfn main():\n    print(a.mid.s.bi())\n",
+    );
+    let (c, o, e) = chay(
+        &d,
+        &[
+            "run",
+            "--no-strict-caps",
+            "--no-cache",
+            "pubpkg_cung_goi.vis",
+        ],
+    );
+    assert_eq!(c, 0, "pub(pkg) cùng gói: {o}\n{e}");
+    assert_eq!(o.trim(), "9");
 
-    // `pub from` chỉ mục private / pub(test) ⇒ VS0301.
+    // `pub from` chỉ mục `pub` — `private` hoặc `pub(pkg)` ⇒ VS0301.
     for (ten, src, tu) in [
         ("pfrom_priv.vis", "pub from ./lib/sub use rieng\n", "rieng"),
         ("pfrom_test.vis", "pub from ./lib/sub use bi\n", "bi"),

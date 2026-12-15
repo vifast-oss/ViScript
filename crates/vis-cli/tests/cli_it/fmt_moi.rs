@@ -100,12 +100,12 @@ fn fmt_check_toan_bo_test() {
 }
 
 /// **ST-879**: `vis fmt --normalize-use` (stdin + tệp + `--check`) gom `use std:` và hỗ trợ
-/// `pub(test)`, idempotent.
+/// `pub(pkg)`, idempotent.
 #[test]
 fn fmt_normalize_use_stdin_tep_va_check() {
     let d = tam("norm-use");
     let p = d.join("a.vis");
-    let src = "use std/str\nuse std/fs\npub(test) fn f() -> int:\n  return 1\n";
+    let src = "use std/str\nuse std/fs\npub(pkg) fn f() -> int:\n  return 1\n";
     std::fs::write(&p, src).expect("ghi");
     let (c, o, e) = vis_stdin(
         &d,
@@ -113,7 +113,7 @@ fn fmt_normalize_use_stdin_tep_va_check() {
         src,
     );
     assert_eq!(c, 0, "stderr: {e}");
-    let muon = "use std: fs, str\npub(test) fn f() -> int:\n    return 1\n";
+    let muon = "use std: fs, str\npub(pkg) fn f() -> int:\n    return 1\n";
     assert_eq!(o, muon, "stdout normalize-use");
     let (c2, o2, e2) = vis_stdin(
         &d,

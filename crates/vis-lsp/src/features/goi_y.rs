@@ -282,16 +282,7 @@ fn goi_y_module(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
             })
             .map(|(_, m)| m.clone())
     };
-    let mut nhom = tim_ns(&kq.ns_goi_y, recv_trim);
-    // **ST-879**: `pub(test)` chỉ gợi ý khi con trỏ ở trong `test fn`/`bench fn`.
-    if super::phan_tich::trong_test_fn(&kq.hir, byte) {
-        if let Some(them) = tim_ns(&kq.ns_goi_y_test, recv_trim) {
-            match &mut nhom {
-                Some(m) => m.extend(them),
-                None => nhom = Some(them),
-            }
-        }
-    }
+    let nhom = tim_ns(&kq.ns_goi_y, recv_trim);
     let ten = ten_cuoi_sau_cham(text, byte)?;
     // **ST-868 (VD-894)**: namespace đã `use` (kể cả `as` / `../` / thư mục con) ⇒ gợi ý thành
     // viên của đúng module đích (`use ./util as u` ⇒ `u.`; `use std/fs as f` ⇒ `f.`).
@@ -413,18 +404,6 @@ pub fn ds_goi_y(kq: &KetQua, byte: usize) -> Vec<GoiY> {
                 kind: it.kind,
                 detail: it.detail.clone(),
             });
-        }
-    }
-    // **ST-879**: item `pub(test)` nhập từ module cục bộ — chỉ hiện trong `test fn`/`bench fn`.
-    if super::phan_tich::trong_test_fn(&kq.hir, byte) {
-        for it in &kq.items_test {
-            if da_co.insert(it.label.clone()) {
-                ds.push(GoiY {
-                    label: it.label.clone(),
-                    kind: it.kind,
-                    detail: it.detail.clone(),
-                });
-            }
         }
     }
     for (ten, _ty) in &kq.bien {

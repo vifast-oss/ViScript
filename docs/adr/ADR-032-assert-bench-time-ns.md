@@ -29,8 +29,9 @@
 
 - Cú pháp: `bench fn <tên>():` — từ khoá mềm `bench` chỉ khi đứng đầu item và token kế là `fn`
   (như `test fn`); CST `BenchDecl`, HIR `FnKind::Bench`, không tham số, không kiểu trả, thân `suite`.
-  Không được `vis run`/`vis test` chạy; được thấy `pub(test)` cục bộ (`use ./`, `../`) trong ngữ
-  cảnh bench, trừ `pkg.*`.
+  Không được `vis run`/`vis test` chạy; được thấy `pub(pkg)` cùng gói (`use ./`, `../`) trong mọi
+  tệp cùng gói (kể cả bench), còn xuyên `pkg.*`/gói khác vẫn bị `VS0301` (thay `pub(test)` đã bỏ
+  ở `v0.7.0` theo `ADR-033`).
 - `vis bench [--vm|--interp] [--strict-caps|--no-strict-caps] [--cap <spec>] [--filter <substr>]
   [--list] [--json] [--json-out <path>] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp]`
   (mặc định VM, quét `.vis` đệ quy, bỏ `.git`/`target`/`node_modules`/`.vis`/`vendor`).

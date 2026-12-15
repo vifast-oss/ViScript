@@ -15,6 +15,8 @@ pub struct FileUnit {
     /// Đường dẫn tương đối so với **tệp chính** (ổn định khi đổi `cwd`).
     pub rel: String,
     pub text: String,
+    /// **ST-880d (ADR-033)**: khoá chủ sở hữu gói (`ChuSoHuu`) — LSP dùng để lọc `pub(pkg)`.
+    pub owner: String,
 }
 
 /// Kết quả nạp một đơn vị biên dịch.

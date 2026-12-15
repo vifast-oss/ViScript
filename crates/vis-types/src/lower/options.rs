@@ -2,6 +2,7 @@
 //! **Tuỳ chọn hạ** — tách khỏi `lower.rs` cho luật R1 (≤ 1.500 dòng/tệp) ở **ST-57**.
 
 use vis_hir::ty::Type;
+use vis_syntax::use_spec::Visibility;
 use vis_syntax::Span;
 
 use super::TraitSig;
@@ -37,10 +38,10 @@ impl ImportTarget {
 pub struct NsImport {
     pub alias: String,
     pub target: ImportTarget,
-    /// Nhập qua `pkg.*` — không bao giờ thấy `pub(test)`.
+    /// Nhập qua `pkg.*` — `pub(pkg)` luôn ẩn xuyên biên gói.
     pub from_pkg: bool,
-    /// **ST-872b (VD-896)**: `pub use` — mở sub-namespace công khai cho consumer.
-    pub is_pub: bool,
+    /// **ST-880d (ADR-033)**: `Private` (`use`), `Package` (`pub(pkg) use`) hoặc `Public` (`pub use`).
+    pub vis: Visibility,
 }
 
 /// Một tên được nhập chọn lọc bởi `from <module> use <item> [as alias]`.
@@ -50,8 +51,8 @@ pub struct FromImport {
     pub item: String,
     pub target: ImportTarget,
     pub from_pkg: bool,
-    /// **ST-872b (VD-896)**: `pub from` — facade re-export mục `pub`.
-    pub is_pub: bool,
+    /// **ST-880d (ADR-033)**: `Private` (`from`), `Package` (`pub(pkg) from`) hoặc `Public` (`pub from`).
+    pub vis: Visibility,
     pub span: Span,
 }
 
@@ -59,14 +60,19 @@ pub struct FromImport {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ModExports {
     pub mod_id: u16,
-    pub types: Vec<(String, Type)>,
+    /// **ST-880d (ADR-033)**: khoá chủ sở hữu gói (`ChuSoHuu`) của module — dùng kiểm
+    /// `Visibility::Package` (`importer_owner == target_owner`).
+    pub owner: String,
+    /// Tên → kiểu → tầm nhìn hiệu lực tại module này.
+    pub types: Vec<(String, Type, Visibility)>,
     pub traits: Vec<TraitSig>,
     /// **ST-872**: tên các `type X(T)` newtype trong `types` (để module khác giữ constructor/pattern).
     pub newtypes: Vec<String>,
-    /// **ST-872b (VD-896)**: tên item công khai (kể cả re-export `pub from`) → ký hiệu gốc.
-    pub items: Vec<(String, u32)>,
-    /// **ST-872b (VD-896)**: sub-namespace `pub use ./sub [as x]` → module đích.
-    pub namespaces: Vec<(String, ImportTarget)>,
+    /// **ST-880d**: tên item xuất (kể cả re-export `pub from`/`pub(pkg) from`) → ký hiệu gốc
+    /// + tầm nhìn hiệu lực tại module này.
+    pub items: Vec<(String, u32, Visibility)>,
+    /// **ST-880d**: sub-namespace `pub use`/`pub(pkg) use` → module đích + tầm nhìn.
+    pub namespaces: Vec<(String, ImportTarget, Visibility)>,
 }
 
 /// Tuỳ chọn hạ.
@@ -103,8 +109,8 @@ pub struct LowerOptions {
     pub from_imports: Vec<FromImport>,
     /// **ST-868**: bảng xuất của các module đích (kiểu + trait `pub`) để phân giải `ns.Type`/`ns.Trait`.
     pub exports: Vec<ModExports>,
-    /// **ST-869**: đang hạ trong `vis test`/test fn — cho phép thấy `pub(test)` cục bộ.
-    pub cho_pub_test: bool,
+    /// **ST-880d (ADR-033)**: khoá chủ sở hữu gói của tệp đang hạ (`ChuSoHuu`).
+    pub owner: String,
 }
 
 impl Default for LowerOptions {
@@ -123,7 +129,7 @@ impl Default for LowerOptions {
             ns_imports: Vec::new(),
             from_imports: Vec::new(),
             exports: Vec::new(),
-            cho_pub_test: false,
+            owner: String::new(),
         }
     }
 }
@@ -156,7 +162,7 @@ impl LowerOptions {
                             alias,
                             target: ImportTarget::Std(m.clone()),
                             from_pkg: false,
-                            is_pub: b.is_pub,
+                            vis: b.vis,
                         });
                     }
                     if !self.std_mods.contains(m) {
@@ -172,7 +178,7 @@ impl LowerOptions {
                             item,
                             target: ImportTarget::Std(m.clone()),
                             from_pkg: false,
-                            is_pub: b.is_pub,
+                            vis: b.vis,
                             span: b.span,
                         });
                     }

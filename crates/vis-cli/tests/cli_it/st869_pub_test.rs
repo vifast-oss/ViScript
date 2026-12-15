@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-869 (VD-894 / ADR-024)** — `vis test` giữ ngữ cảnh module gốc (`--test-entry`) và
-//! tầm nhìn `pub(test)` bảo vệ đóng gói.
+//! **ST-869 (VD-894 / ADR-024) + ST-880d (ADR-033)** — `vis test` giữ ngữ cảnh module gốc
+//! (`--test-entry`) và tầm nhìn `pub(pkg)` theo biên gói (`ChuSoHuu`).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -83,14 +83,14 @@ fn vis_test_giu_ngu_canh_va_khong_dung_fn_main() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// `pub(test)` thấy qua `use ../lib/util` + `from ../lib/util use` trong `test fn`
-/// (`vis check` + `vis test`), bị `VS0301` ở mã sản phẩm, ẩn khỏi `vis doc --public-only`.
+/// `pub(pkg)` thấy qua `use ../lib/util` + `from ../lib/util use` trong cùng gói (sản phẩm,
+/// `test fn`), ẩn khỏi `vis doc --public-only`.
 #[test]
-fn pub_test_xanh_trong_test_va_bi_chan_o_san_pham() {
+fn pub_pkg_xanh_cung_goi_va_an_khoi_doc() {
     let d = tam("pubtest");
     ghi(
         &d.join("lib/util.vis"),
-        "pub fn cong_khai() -> int:\n    1\npub(test) fn noi_bo() -> int:\n    2\npub(test) const SO: int = 3\npub(test) type KiemTra:\n    x: int\npub(test) enum TrangThai:\n    Ok\n    Bad\npub(test) trait DacBiet:\n    fn ten(self) -> str\n",
+        "pub fn cong_khai() -> int:\n    1\npub(pkg) fn noi_bo() -> int:\n    2\npub(pkg) const SO: int = 3\npub(pkg) type KiemTra:\n    x: int\npub(pkg) enum TrangThai:\n    Ok\n    Bad\npub(pkg) trait DacBiet:\n    fn ten(self) -> str\n",
     );
     let tests = d.join("tests/t.vis");
     ghi(
@@ -109,35 +109,58 @@ fn pub_test_xanh_trong_test_va_bi_chan_o_san_pham() {
         );
     }
 
+    // **ST-880d (ADR-033)**: cùng gói (script rời không `vis.toml` ⇒ `ChuSoHuu::Goc`) thì
+    // mọi tệp sản phẩm đều thấy `pub(pkg)`.
     let san_ns = d.join("sp_ns.vis");
     ghi(
         &san_ns,
         "use ./lib/util as u\nfn f() -> int:\n    u.noi_bo()\nfn main():\n    print(f())\n",
     );
-    let (c, o, e) = chay(&d, &["check", san_ns.to_str().unwrap()]);
-    let all = format!("{o}\n{e}");
-    assert_ne!(c, 0, "phải chặn ns ở sản phẩm: {all}");
-    assert!(all.contains("VS0301") && all.contains("pub(test)"), "{all}");
+    let (c, o, e) = chay(
+        &d,
+        &[
+            "run",
+            "--no-strict-caps",
+            "--no-cache",
+            san_ns.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "ns cùng gói: {o}\n{e}");
+    assert_eq!(o.trim(), "2");
 
     let san_from = d.join("sp_from.vis");
     ghi(
         &san_from,
         "from ./lib/util use noi_bo\nfn f() -> int:\n    noi_bo()\nfn main():\n    print(f())\n",
     );
-    let (c, o, e) = chay(&d, &["check", san_from.to_str().unwrap()]);
-    let all = format!("{o}\n{e}");
-    assert_ne!(c, 0, "phải chặn from ở sản phẩm: {all}");
-    assert!(all.contains("VS0301") && all.contains("pub(test)"), "{all}");
+    let (c, o, e) = chay(
+        &d,
+        &[
+            "run",
+            "--no-strict-caps",
+            "--no-cache",
+            san_from.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "from cùng gói: {o}\n{e}");
+    assert_eq!(o.trim(), "2");
 
     let san_kieu = d.join("sp_kieu.vis");
     ghi(
         &san_kieu,
         "use ./lib/util as u\nfn f() -> int:\n    let k: u.KiemTra = u.KiemTra(x: 1)\n    k.x\nfn main():\n    print(f())\n",
     );
-    let (c, o, e) = chay(&d, &["check", san_kieu.to_str().unwrap()]);
-    let all = format!("{o}\n{e}");
-    assert_ne!(c, 0, "phải chặn kiểu pub(test): {all}");
-    assert!(all.contains("VS0301") && all.contains("pub(test)"), "{all}");
+    let (c, o, e) = chay(
+        &d,
+        &[
+            "run",
+            "--no-strict-caps",
+            "--no-cache",
+            san_kieu.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "kiểu pub(pkg) cùng gói: {o}\n{e}");
+    assert_eq!(o.trim(), "1");
 
     let san_trait = d.join("sp_trait.vis");
     ghi(
@@ -145,9 +168,7 @@ fn pub_test_xanh_trong_test_va_bi_chan_o_san_pham() {
         "use ./lib/util as u\ntype M:\n    x: int\nimpl u.DacBiet for M:\n    fn ten(self) -> str:\n        \"m\"\nfn main():\n    print(\"x\")\n",
     );
     let (c, o, e) = chay(&d, &["check", san_trait.to_str().unwrap()]);
-    let all = format!("{o}\n{e}");
-    assert_ne!(c, 0, "phải chặn trait pub(test): {all}");
-    assert!(all.contains("VS0301") && all.contains("pub(test)"), "{all}");
+    assert_eq!(c, 0, "trait pub(pkg) cùng gói: {o}\n{e}");
 
     let (c, o, e) = chay(
         &d,
@@ -161,14 +182,14 @@ fn pub_test_xanh_trong_test_va_bi_chan_o_san_pham() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// `pub(test)` **không bao giờ** thấy xuyên `pkg.*` (kể cả khi chạy `vis test`), và
-/// `pub(...)` khác `pub(test)` báo `VS0201`.
+/// `pub(pkg)` **không bao giờ** thấy xuyên `pkg.*` (kể cả khi chạy `vis test`), và
+/// `pub(...)` khác `pub(pkg)` (kể cả `pub(test)` đã bỏ) báo `VS0201`.
 #[test]
-fn pub_test_khong_xuyen_pkg_va_parser_am() {
+fn pub_pkg_khong_xuyen_pkg_va_parser_am() {
     let d = tam("pkg");
     cai_goi_gia(
         &d,
-        "pub fn cong_khai() -> int:\n    1\npub(test) fn bi_mat() -> int:\n    2\n",
+        "pub fn cong_khai() -> int:\n    1\npub(pkg) fn bi_mat() -> int:\n    2\n",
     );
     ghi(
         &d.join("t_from.vis"),
@@ -176,11 +197,11 @@ fn pub_test_khong_xuyen_pkg_va_parser_am() {
     );
     let (c, o, e) = chay(&d, &["check", "t_from.vis"]);
     let all = format!("{o}\n{e}");
-    assert_ne!(c, 0, "from pkg phải ẩn pub(test): {all}");
-    assert!(all.contains("VS0301") && all.contains("pub(test)"), "{all}");
+    assert_ne!(c, 0, "from pkg phải ẩn pub(pkg): {all}");
+    assert!(all.contains("VS0301") && all.contains("pub(pkg)"), "{all}");
     let (c, o, e) = chay(&d, &["test", "--no-strict-caps", "--interp", "t_from.vis"]);
     let all = format!("{o}\n{e}");
-    assert_ne!(c, 0, "vis test vẫn không thấy pub(test) từ pkg: {all}");
+    assert_ne!(c, 0, "vis test vẫn không thấy pub(pkg) từ pkg: {all}");
 
     ghi(
         &d.join("t_ns.vis"),
@@ -188,8 +209,8 @@ fn pub_test_khong_xuyen_pkg_va_parser_am() {
     );
     let (c, o, e) = chay(&d, &["check", "t_ns.vis"]);
     let all = format!("{o}\n{e}");
-    assert_ne!(c, 0, "ns pkg phải ẩn pub(test): {all}");
-    assert!(all.contains("VS0301") && all.contains("pub(test)"), "{all}");
+    assert_ne!(c, 0, "ns pkg phải ẩn pub(pkg): {all}");
+    assert!(all.contains("VS0301") && all.contains("pub(pkg)"), "{all}");
 
     for (ten, src) in [
         (
@@ -200,13 +221,21 @@ fn pub_test_khong_xuyen_pkg_va_parser_am() {
             "am2.vis",
             "pub() fn x() -> int:\n    1\nfn main(): print(x())\n",
         ),
+        (
+            "am3.vis",
+            "pub(test) fn x() -> int:\n    1\nfn main(): print(x())\n",
+        ),
+        ("am4.vis", "pub(test) use ./lib/util\nfn main(): print(1)\n"),
     ] {
         ghi(&d.join(ten), src);
         let (c, o, e) = chay(&d, &["check", ten]);
         let all = format!("{o}\n{e}");
         assert_ne!(c, 0, "{ten}: {all}");
         assert!(
-            all.contains("VS0201") && all.contains("chỉ hỗ trợ `pub` hoặc `pub(test)`"),
+            all.contains("VS0201")
+                && all.contains(
+                    "chỉ hỗ trợ `pub` hoặc `pub(pkg)` — `pub(test)` đã bỏ ở v0.7.0, dùng `test fn` cùng tệp hoặc `pub(pkg)`"
+                ),
             "{ten}: {all}"
         );
     }

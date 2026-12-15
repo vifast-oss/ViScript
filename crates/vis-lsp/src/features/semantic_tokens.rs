@@ -87,13 +87,14 @@ struct Khung {
     callee: Option<u32>,
 }
 
-/// **ST-879**: token `test` nằm trong `pub(test)` (không phải tên hàm/biến).
-fn la_test_pub_test(toks: &[Token], idx: usize) -> bool {
+/// **ST-880d (ADR-033)**: token `pkg` nằm trong `pub(pkg)` — tô `keyword`, không phải tên
+/// hàm/biến; tên khai báo sau đó vẫn nhận đúng token type (`function`/`type`…).
+fn la_pkg_pub_pkg(toks: &[Token], idx: usize) -> bool {
     let Some(t) = toks.get(idx) else {
         return false;
     };
     t.kind == Kind::Ident
-        && t.text == "test"
+        && t.text == "pkg"
         && idx >= 2
         && toks[idx - 1].is_punct("(")
         && toks[idx - 2].kind == Kind::Kw
@@ -106,7 +107,7 @@ fn ident_truc_tiep<'a>(n: &'a Node, toks: &'a [Token]) -> impl Iterator<Item = u
         Elem::Token(i) => {
             let idx = *i as usize;
             let t = toks.get(idx)?;
-            (t.kind == Kind::Ident && !la_test_pub_test(toks, idx)).then_some(*i)
+            (t.kind == Kind::Ident && !la_pkg_pub_pkg(toks, idx)).then_some(*i)
         }
         Elem::Node(_) => None,
     })
@@ -141,7 +142,7 @@ fn duyet(n: &Node, cha: &mut Vec<Khung>, toks: &[Token], vai: &mut [Option<u8>])
             Elem::Token(i) => {
                 let idx = *i as usize;
                 if toks.get(idx).is_some_and(|t| t.kind == Kind::Ident) {
-                    vai[idx] = if la_test_pub_test(toks, idx) {
+                    vai[idx] = if la_pkg_pub_pkg(toks, idx) {
                         Some(KW)
                     } else {
                         phan_loai(idx as u32, cha, toks)

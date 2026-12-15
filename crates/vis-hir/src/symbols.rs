@@ -44,21 +44,11 @@ pub enum SymKind {
     ScopeBind,
 }
 
-/// **ST-868/869 (VD-894)** — mức nhìn thấy của item cấp tệp.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Visibility {
-    #[default]
-    Private,
-    Public,
-    /// `pub(test)`: chỉ module cục bộ thấy khi hạ `test fn` / `vis test`, và không bao giờ qua `pkg.*`.
-    TestOnly,
-}
-
-impl Visibility {
-    pub fn is_pub(self) -> bool {
-        matches!(self, Visibility::Public)
-    }
-}
+/// **ST-880d (ADR-033/VD-909)** — ba mức tầm nhìn của item cấp tệp: `Private` (mặc định),
+/// `Package` (`pub(pkg)` — chỉ cùng gói `ChuSoHuu`) và `Public` (`pub`). Định nghĩa dùng chung
+/// tại `vis_syntax::use_spec::Visibility`; tái xuất ở đây để giữ đường dẫn
+/// `vis_hir::symbols::Visibility`.
+pub use vis_syntax::use_spec::Visibility;
 
 /// Một ký hiệu: tên + loại + khung + vị trí (+ kiểu nếu biết).
 #[derive(Debug, Clone, PartialEq, Eq)]

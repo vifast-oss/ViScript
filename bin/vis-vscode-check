@@ -158,8 +158,14 @@ for gone in ["alias", "newtype"]:
     if re.search(r"\b" + gone + r"\b", tm_txt):
         fail(f"grammar còn từ khoá di sản ST-879: {gone}")
 kw_txt = " ".join(str(p.get("match", "")) for p in kw_pats if isinstance(p, dict))
-if not ("pub" in kw_txt and "test" in kw_txt):
-    fail("grammar thiếu pattern pub(test)")
+def _chuan_regex(m):
+    return m.replace("\\s*", "").replace("\\b", "")
+if not any("pub\\(pkg\\)" in _chuan_regex(str(p.get("match", "")))
+           for p in kw_pats if isinstance(p, dict)):
+    fail("grammar thiếu pattern pub(pkg)")
+if any("pub\\(test\\)" in _chuan_regex(str(p.get("match", "")))
+       for p in kw_pats if isinstance(p, dict)):
+    fail("grammar còn pattern pub(test) sót lại")
 if not re.search(r"\(test\|bench\)", tm_txt):
     fail("grammar thiếu regex tên hàm cho test fn/bench fn")
 str_pats = tm.get("repository", {}).get("strings", {}).get("patterns", [])

@@ -42,8 +42,8 @@ const VS0107: u16 = 107;
 pub struct FmtOptions {
     /// Chuẩn hoá khoảng trắng biểu thức và gom dòng trống (chỉ `Mode::Script`, opt-in).
     pub normalize_space: bool,
-    /// **ST-879**: chuẩn hoá/gom danh sách `use`/`from`/`pub use`/`pub from` (chỉ
-    /// `Mode::Script`, opt-in).
+    /// **ST-879/ST-880d**: chuẩn hoá/gom danh sách `use`/`from`/`pub use`/`pub from`/
+    /// `pub(pkg) use`/`pub(pkg) from` (chỉ `Mode::Script`, opt-in).
     pub normalize_use: bool,
 }
 
@@ -193,20 +193,20 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
         }
     }
 
-    // **ST-879**: chuẩn hoá `pub ( test )` ⇒ `pub(test)` không phụ thuộc `normalize_space`;
-    // cú pháp này mới nên không phá bất biến byte-identical của tệp cũ.
-    let mut gap_pub_test = vec![false; toks.len()];
+    // **ST-880d (ADR-033)**: chuẩn hoá mặc định `pub ( pkg )` ⇒ `pub(pkg)` không phụ thuộc
+    // `normalize_space`; bỏ chuẩn hoá đặc biệt cho `pub(test)` (đã bị parser từ chối).
+    let mut gap_pub_pkg = vec![false; toks.len()];
     if toks.len() >= 4 {
         for i in 0..=toks.len() - 4 {
             if toks[i].kind == Kind::Kw
                 && toks[i].text == "pub"
                 && toks[i + 1].is_punct("(")
                 && toks[i + 2].kind == Kind::Ident
-                && toks[i + 2].text == "test"
+                && toks[i + 2].text == "pkg"
                 && toks[i + 3].is_punct(")")
             {
                 for j in 1..=3 {
-                    gap_pub_test[i + j] = true;
+                    gap_pub_pkg[i + j] = true;
                 }
             }
         }
@@ -229,7 +229,7 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
         } else {
             ""
         };
-        if gap_pub_test.get(i).copied().unwrap_or(false) {
+        if gap_pub_pkg.get(i).copied().unwrap_or(false) {
             gap = "";
         }
         if t.kind == Kind::Newline {
@@ -361,7 +361,7 @@ fn khoang_chuan(
     if gap.is_empty() && ct == "=" && matches!(pt, "+" | "-" | "*" | "/" | "%" | "//") {
         return "";
     }
-    // **ST-879**: `pub(test)` — không có khoảng trắng giữa `pub` và `(`.
+    // **ST-880d (ADR-033)**: `pub(pkg)` — không có khoảng trắng giữa `pub` và `(`.
     if pt == "pub" && ct == "(" {
         return "";
     }

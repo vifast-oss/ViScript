@@ -240,7 +240,8 @@ fn normalize_space_from_use_as_colon() {
 }
 
 // ---------------------------------------------------------------------------
-// **ST-879** — `--normalize-use`: chuẩn hoá/gom `use`/`from`/`pub use`/`pub from` và `pub(test)`.
+// **ST-879/ST-880d** — `--normalize-use`: chuẩn hoá/gom `use`/`from`/`pub use`/`pub from`/
+// `pub(pkg) use`/`pub(pkg) from`; `pub(pkg)` chuẩn hoá khoảng trắng.
 // ---------------------------------------------------------------------------
 
 fn fmt_use(src: &str) -> String {
@@ -259,12 +260,20 @@ use std/io
 use std/fs
 pub use ./router
 pub use ./middleware as mw
+pub(pkg) use ./router
+pub(pkg) use ./middleware as mw
+pub(pkg) use ./a/x
+pub(pkg) use ./a/y
 use ./lib/util
 use ./lib/db
 from ./m use c as cc
 from ./m use b, a
 pub from ./http use Response
 pub from ./http use Request
+pub(pkg) from ./http use Response
+pub(pkg) from ./http use Request
+pub(pkg) use ./c/x
+pub(pkg) use ./c/y
 fn main():
   print(1)
 ";
@@ -272,9 +281,14 @@ fn main():
 use std: fs, io, str as s
 pub use ./router
 pub use ./middleware as mw
+pub(pkg) use ./router
+pub(pkg) use ./middleware as mw
+pub(pkg) use ./a: x, y
 use ./lib: db, util
 from ./m use a, b, c as cc
 pub from ./http use Request, Response
+pub(pkg) from ./http use Request, Response
+pub(pkg) use ./c: x, y
 fn main():
     print(1)
 ";
@@ -330,32 +344,36 @@ fn normalize_use_khong_dung_pub_test_use_bi_parser_tu_choi() {
 }
 
 #[test]
-fn pub_test_duoc_dinh_dang_va_chuan_hoa_khoang() {
+fn pub_pkg_duoc_dinh_dang_va_chuan_hoa_khoang() {
     let src = "\
-pub ( test ) fn f() -> int:
+pub ( pkg ) fn f() -> int:
   return 1
-pub(test) const X: int = 2
-pub(test) type T:
+pub(pkg) const X: int = 2
+pub(pkg) type T:
   y: int
-pub(test) enum E:
+pub(pkg) enum E:
   A
   B
-pub(test) trait H:
+pub(pkg) trait H:
   fn h(self) -> int
+pub ( pkg ) use ./a
+pub ( pkg ) from ./b use x
 ";
     let muon = "\
-pub(test) fn f() -> int:
+pub(pkg) fn f() -> int:
     return 1
-pub(test) const X: int = 2
-pub(test) type T:
+pub(pkg) const X: int = 2
+pub(pkg) type T:
     y: int
-pub(test) enum E:
+pub(pkg) enum E:
     A
     B
-pub(test) trait H:
+pub(pkg) trait H:
     fn h(self) -> int
+pub(pkg) use ./a
+pub(pkg) from ./b use x
 ";
-    assert_eq!(fmt_ok(src), muon, "fmt mặc định hỗ trợ pub(test)");
+    assert_eq!(fmt_ok(src), muon, "fmt mặc định chuẩn hoá pub(pkg)");
     let opts = vis_fmt::FmtOptions {
         normalize_space: true,
         normalize_use: true,
@@ -363,10 +381,12 @@ pub(test) trait H:
     let ra = vis_fmt::format_mode_opts(src, Mode::Script, opts).expect("format");
     assert_eq!(
         ra, muon,
-        "normalize-space thu `pub ( test )` về `pub(test)`"
+        "normalize-space/normalize-use thu `pub ( pkg )` về `pub(pkg)`"
     );
     let lan2 = vis_fmt::format_mode_opts(&ra, Mode::Script, opts).expect("format lại");
     assert_eq!(lan2, ra, "idempotent");
+    // `pub(test)` đã bỏ: parser từ chối ⇒ fmt báo lỗi.
+    assert!(vis_fmt::format("pub(test) fn f() -> int:\n    1\n").is_err());
 }
 
 #[test]

@@ -3,7 +3,7 @@
 //!
 //! `bench fn <tên>():` là từ khoá mềm cấp tệp (giống `test fn`), chỉ chạy qua `vis bench`.
 //! Mỗi mẫu là một tiến trình con `vis run` trên **chính đường dẫn tệp gốc** (giữ `use ./`,
-//! `vis.lock`, `pub(test)`), với một `fn main` sinh tự động:
+//! `vis.lock`, `pub(pkg)`), với một `fn main` sinh tự động:
 //!
 //! ```text
 //! use std/time                      # chỉ thêm khi tệp chưa import

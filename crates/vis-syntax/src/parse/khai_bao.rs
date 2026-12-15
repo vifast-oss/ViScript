@@ -82,16 +82,12 @@ impl<'a> Parser<'a> {
         }
         let mut mods: Vec<Elem> = Vec::new();
         let mut co_async = false;
-        let mut pub_test = false;
         while self.at_kw("pub") || self.at_kw("async") {
             // **Sóng 169 (VD-567)**: `async` trên item không phải fn/cmd/type/enum/trait/const
             // (`use`/`impl`/`extern`/…) là `VS0415` (SPEC §"async sai chỗ"), không phải VS0201.
             if self.at_kw("pub") {
                 mods.push(self.bump());
-                if self.at_punct("(") {
-                    pub_test = true;
-                }
-                self.pub_test_opt(&mut mods)?;
+                self.pub_pkg_opt(&mut mods)?;
             } else {
                 co_async = true;
                 mods.push(self.bump());
@@ -126,12 +122,6 @@ impl<'a> Parser<'a> {
                 || (self.at_ident("from")
                     && (self.looks_like_from_use() || self.looks_like_from_import()))
             {
-                if pub_test {
-                    return Err(self.err_code(
-                        &vis_diag::SYNTAX_CODES[0],
-                        "không hỗ trợ `pub(test) use`/`pub(test) from` — chỉ dùng `pub use`/`pub from` hoặc bỏ `pub`",
-                    ));
-                }
                 if self.looks_like_from_import() {
                     return Err(self.err_code(
                         &vis_diag::SYNTAX_CODES[0],
@@ -458,7 +448,7 @@ impl<'a> Parser<'a> {
         while self.at_kw("pub") || self.at_kw("async") {
             if self.at_kw("pub") {
                 elems.push(self.bump());
-                self.pub_test_opt(&mut elems)?;
+                self.pub_pkg_opt(&mut elems)?;
             } else {
                 elems.push(self.bump());
             }
@@ -482,19 +472,20 @@ impl<'a> Parser<'a> {
         Ok(self.node(NodeKind::TraitItem, elems))
     }
 
-    /// **ST-869 (VD-894)**: hậu tố `(test)` của `pub(test)` — `test` là định danh theo ngữ cảnh;
-    /// nội dung khác trong `pub(...)` ⇒ `VS0201`.
-    fn pub_test_opt(&mut self, elems: &mut Vec<Elem>) -> PResult<()> {
+    /// **ST-880d (ADR-033/VD-909)**: hậu tố `(pkg)` của `pub(pkg)` — `pkg` là định danh theo
+    /// ngữ cảnh (giữ nguyên 40 `KEYWORDS`). Mọi nội dung khác — kể cả `pub(test)` đã bỏ ở
+    /// v0.7.0 — bị từ chối bằng `VS0201` kèm hướng dẫn dùng `test fn` cùng tệp hoặc `pub(pkg)`.
+    fn pub_pkg_opt(&mut self, elems: &mut Vec<Elem>) -> PResult<()> {
         if self.at_punct("(") {
             elems.push(self.bump());
-            if self.tok().kind == Kind::Ident && self.tok().text == "test" {
+            if self.tok().kind == Kind::Ident && self.tok().text == "pkg" {
                 elems.push(self.bump());
                 elems.push(self.expect_punct(")")?);
                 return Ok(());
             }
             return Err(self.err_code(
                 &vis_diag::SYNTAX_CODES[0],
-                "chỉ hỗ trợ `pub` hoặc `pub(test)` — nội dung khác trong `pub(...)` không hợp lệ",
+                "chỉ hỗ trợ `pub` hoặc `pub(pkg)` — `pub(test)` đã bỏ ở v0.7.0, dùng `test fn` cùng tệp hoặc `pub(pkg)`",
             ));
         }
         Ok(())

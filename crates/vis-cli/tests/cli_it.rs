@@ -63,6 +63,9 @@ mod span_tep;
 #[path = "cli_it/st869_pub_test.rs"]
 mod st869_pub_test;
 
+#[path = "cli_it/st880d_pub_pkg.rs"]
+mod st880d_pub_pkg;
+
 #[path = "cli_it/st870_diag.rs"]
 mod st870_diag;
 #[path = "cli_it/st872_nhat_quan.rs"]

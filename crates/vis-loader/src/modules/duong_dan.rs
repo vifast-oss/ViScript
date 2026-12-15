@@ -244,48 +244,6 @@ pub(super) fn liet_ke_tep(root: &Path) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-/// Chọn tệp module trong gói (không cần `files[]` — quét thư mục gói).
-pub(super) fn chon_tep_pkg(root: &Path, goi: &GoiKhoa, duoi: &[String]) -> Result<String, String> {
-    let co = |p: &str| root.join(p).is_file();
-    let mut ung: Vec<String> = Vec::new();
-    if duoi.is_empty() {
-        if co(&goi.entry) {
-            return Ok(goi.entry.clone());
-        }
-        return Err(format!(
-            "gói `{}@{}`: `entry` `{}` không có trong gói (VS0706)",
-            goi.name, goi.version, goi.entry
-        ));
-    } else {
-        let m = duoi.join("/");
-        for c in [
-            format!("{m}.vis"),
-            format!("src/{m}.vis"),
-            format!("{m}.vish"),
-            format!("src/{m}.vish"),
-        ] {
-            if co(&c) && !ung.contains(&c) {
-                ung.push(c);
-            }
-        }
-    }
-    match ung.len() {
-        1 => Ok(ung.remove(0)),
-        0 => Err(format!(
-            "gói `{}@{}` không có tệp module `{}`",
-            goi.name,
-            goi.version,
-            duoi.join("/")
-        )),
-        _ => Err(format!(
-            "gói `{}@{}`: module `{}` mơ hồ (nhiều tệp khớp)",
-            goi.name,
-            goi.version,
-            duoi.join("/")
-        )),
-    }
-}
-
 /// Đọc một tệp trong gói và chuẩn hoá nội dung.
 pub(super) fn doc_tep_goi_moi(
     root: &Path,

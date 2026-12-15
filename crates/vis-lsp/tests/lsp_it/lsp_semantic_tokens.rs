@@ -372,11 +372,11 @@ fn lsp_semtok_uri_chua_mo_va_truoc_initialize() {
     );
 }
 
-/// **ST-879**: `from`/`as` theo ngữ cảnh và `pub(test)` được tô keyword; tên hàm sau
-/// `pub(test) fn` vẫn là `function`.
+/// **ST-879/ST-880d**: `from`/`as` theo ngữ cảnh và `pub(pkg)` tô `pkg` keyword; tên hàm sau
+/// `pub(pkg) fn` vẫn là `function`; `pub(test)` không còn.
 #[test]
-fn lsp_semtok_from_as_va_pub_test() {
-    let src = "from ./m use a as b\npub(test) fn noi_bo() -> int:\n    return 1\n";
+fn lsp_semtok_from_as_va_pub_pkg() {
+    let src = "from ./m use a as b\npub(pkg) fn noi_bo() -> int:\n    return 1\n";
     let vao = format!(
         "{}{}{}",
         khung(&init()),
@@ -391,8 +391,8 @@ fn lsp_semtok_from_as_va_pub_test() {
     assert!(co_token(&ds, 0, 15, 2, 0), "`as` = keyword: {ds:?}");
     assert!(co_token(&ds, 1, 0, 3, 0), "`pub` = keyword: {ds:?}");
     assert!(
-        co_token(&ds, 1, 4, 4, 0),
-        "`test` trong pub(test) = keyword: {ds:?}"
+        co_token(&ds, 1, 4, 3, 0),
+        "`pkg` trong pub(pkg) = keyword: {ds:?}"
     );
-    assert!(co_token(&ds, 1, 13, 6, 2), "`noi_bo` = function: {ds:?}");
+    assert!(co_token(&ds, 1, 12, 6, 2), "`noi_bo` = function: {ds:?}");
 }

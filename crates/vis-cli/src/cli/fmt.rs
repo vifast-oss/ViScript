@@ -90,7 +90,7 @@ fn usage_fmt_text() -> String {
     s.push('\n');
     s.push_str("  --normalize-space: opt-in (ST-401a/ADR-009); chuẩn hoá khoảng trắng biểu thức và gom dòng trống (chỉ Mode::Script); mặc định tắt, không đổi hành vi cũ");
     s.push('\n');
-    s.push_str("  --normalize-use: opt-in (ST-879); chuẩn hoá/gom danh sách `use`/`from`/`pub use`/`pub from` (một dòng, sắp mục, khử trùng, gom tiền tố chung; chỉ Mode::Script) và chuẩn hoá `pub(test)`; mặc định tắt");
+    s.push_str("  --normalize-use: opt-in (ST-879); chuẩn hoá/gom danh sách `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` (một dòng, sắp mục, khử trùng, gom tiền tố chung, giữ ranh giới visibility; chỉ Mode::Script); mặc định tắt");
     s.push('\n');
     s
 }

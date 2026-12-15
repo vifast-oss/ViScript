@@ -46,8 +46,8 @@ pub fn load_full_voi_text(
     state::voi_trang_thai(|t| nap::load_full_voi(main, Some(text), cho_ngoai, kiem_kieu, false, t))
 }
 
-/// **ST-869 (VD-894)**: như [`load_full_voi_text`] nhưng nạp cho `vis test` — module cục bộ
-/// được thấy mục `pub(test)` (không bao giờ qua `pkg.*`).
+/// **ST-880d (ADR-033)**: như [`load_full_voi_text`] nhưng nạp cho `vis test`/`vis bench` —
+/// cấp phép `[dev-dependencies]` (`cho_dev_deps`); `pub(pkg)` vẫn ẩn xuyên gói.
 pub fn load_full_voi_text_test(
     main: &str,
     text: &str,

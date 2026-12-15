@@ -273,8 +273,6 @@ struct Lowerer<'a> {
     expect: Option<Type>,
     /// **VD-263**: kiểu trả về của hàm đang hạ (để `return`/biểu thức cuối mang instantiation).
     cur_ret: Option<Type>,
-    /// **ST-869 (VD-894)**: đang hạ thân `test fn` — cho phép thấy mục `pub(test)` cục bộ.
-    trong_test: bool,
     /// **VD-263**: `sym` hàm → danh sách `(tên, kiểu)` tham số (để đối số call-site mang
     /// instantiation như tham số khai báo). **VD-265**: pre-pass nạp **mọi** chữ ký trước khi hạ
     /// thân ⇒ hàm khai **sau** call-site vẫn có.

@@ -48,7 +48,7 @@
     },
     "keywords": {
       "patterns": [
-        { "name": "storage.modifier.viscript", "match": "\\bpub\\s*\\(\\s*test\\s*\\)" },
+        { "name": "storage.modifier.viscript", "match": "\\bpub\\s*\\(\\s*pkg\\s*\\)" },
         { "name": "keyword.control.viscript", "match": "\\b(if|else|elif|for|while|match|return|break|continue|in|and|or|not|loop|scope|has|await|async|spawn|panic|assert_eq|assert_ne|assert_err|assert)\\b" },
         { "name": "keyword.other.viscript", "match": "\\b(from|as|bench|weak)\\b" },
         { "name": "keyword.other.viscript", "match": "\\b(fn|cmd|test|let|var|const|type|enum|trait|impl|use|pub|extern|with|derives|dyn|ref|self)\\b" },

@@ -392,14 +392,13 @@ pub fn tra_loi_definition(
             }
         }
     }
-    let trong_test = super::phan_tich::trong_test_fn(&kq.hir, byte);
     let mut ds: Vec<&DinhNghia> = kq.dinh_nghia.iter().filter(|d| d.ten == ten).collect();
     if ds.is_empty() {
         // **ST-826**: khai báo cấp tệp của module đã nạp — không cần quét cả workspace.
         let ngoai: Vec<_> = kq
             .dinh_nghia_ngoai
             .iter()
-            .filter(|d| d.ten == ten_tra && (!d.test_only || trong_test))
+            .filter(|d| d.ten == ten_tra)
             .take(20)
             .collect();
         if !ngoai.is_empty() {

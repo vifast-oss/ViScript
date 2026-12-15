@@ -8,6 +8,30 @@
 use crate::cst::{Node, NodeKind};
 use crate::lex::token::{Kind, Span, Token};
 
+/// **ST-880d (ADR-033/VD-909)** — ba mức tầm nhìn của ViScript: `private` (mặc định),
+/// `pub(pkg)` (cùng gói) và `pub` (công khai). Định nghĩa tại `vis-syntax` để `use_spec`,
+/// `vis-fmt`, `vis-hir`, `vis-types` và `vis-lsp` dùng chung một kiểu; `vis_hir::symbols`
+/// tái xuất đúng tên này.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Visibility {
+    #[default]
+    Private,
+    Package,
+    Public,
+}
+
+impl Visibility {
+    /// `true` chỉ với `Public` (không bao gồm `pub(pkg)`).
+    pub fn is_pub(self) -> bool {
+        matches!(self, Visibility::Public)
+    }
+
+    /// `true` với `Public` hoặc `Package` (khác `Private`).
+    pub fn khong_private(self) -> bool {
+        !matches!(self, Visibility::Private)
+    }
+}
+
 /// Kiểu `use`: ràng namespace mặc định (`use ./math`) hay nhập chọn lọc (`from ./math use abc`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UseMode {
@@ -28,8 +52,9 @@ pub struct UseBinding {
     pub alias: Option<String>,
     /// Span của chính mục (gồm cả `as` nếu có).
     pub span: Span,
-    /// **ST-872b (VD-896)**: mục mở đầu bằng `pub` — facade re-export chỉ lộ mục `pub`.
-    pub is_pub: bool,
+    /// **ST-880d (ADR-033)**: tầm nhìn của khai báo nhập — `Private` (use/from thường),
+    /// `Package` (`pub(pkg) use/from`) hay `Public` (`pub use/from`).
+    pub vis: Visibility,
 }
 
 impl UseBinding {
@@ -102,10 +127,28 @@ pub fn ghep_duong_dan(prefix: &[String], suffix_raw: &str) -> Vec<String> {
     out
 }
 
-/// **ST-872b (VD-896)**: node `use`/`from` có modifier `pub` không.
-fn la_pub_node(n: &Node, toks: &[Token]) -> bool {
-    n.tokens(toks)
-        .any(|t| t.kind == Kind::Kw && t.text == "pub")
+/// **ST-880d (ADR-033)**: đọc tầm nhìn từ modifier đầu node `pub` / `pub(pkg)` / không có.
+/// `pkg` và `test` giữ là định danh theo ngữ cảnh (không thêm từ khoá cứng).
+pub fn visibility_cua_node(n: &Node, toks: &[Token]) -> Visibility {
+    let ds: Vec<&Token> = n
+        .tokens(toks)
+        .filter(|t| !matches!(t.kind, Kind::Comment | Kind::DocComment))
+        .collect();
+    for (i, t) in ds.iter().enumerate() {
+        if t.kind == Kind::Kw && t.text == "pub" {
+            let co_ngoac = ds.get(i + 1).is_some_and(|x| x.is_punct("("));
+            if co_ngoac {
+                let la_pkg = ds
+                    .get(i + 2)
+                    .is_some_and(|x| x.kind == Kind::Ident && x.text == "pkg");
+                if la_pkg {
+                    return Visibility::Package;
+                }
+            }
+            return Visibility::Public;
+        }
+    }
+    Visibility::Private
 }
 
 fn alias_cua(item: &Node, toks: &[Token]) -> Option<String> {
@@ -132,7 +175,7 @@ pub fn doc_use(root: &Node, toks: &[Token], text: &str) -> Vec<UseBinding> {
 /// Trích ràng buộc từ **một** node `UseDecl`/`FromUseDecl` (hoặc bỏ qua node khác).
 pub fn doc_use_node(n: &Node, toks: &[Token], text: &str) -> Vec<UseBinding> {
     let mut out = Vec::new();
-    let is_pub = la_pub_node(n, toks);
+    let vis = visibility_cua_node(n, toks);
     match n.kind {
         NodeKind::UseDecl => {
             let prefix_node = n.child(NodeKind::DottedPath);
@@ -156,7 +199,7 @@ pub fn doc_use_node(n: &Node, toks: &[Token], text: &str) -> Vec<UseBinding> {
                     item: None,
                     alias: alias_cua(item, toks),
                     span: item.span,
-                    is_pub,
+                    vis,
                 });
             }
         }
@@ -180,7 +223,7 @@ pub fn doc_use_node(n: &Node, toks: &[Token], text: &str) -> Vec<UseBinding> {
                     item: Some(ten),
                     alias: alias_cua(item, toks),
                     span: item.span,
-                    is_pub,
+                    vis,
                 });
             }
         }

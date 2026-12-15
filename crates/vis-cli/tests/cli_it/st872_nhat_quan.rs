@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-872 (VD-892)** — nhất quán ngôn ngữ: upcast `T` cụ thể/bound → `dyn Trait` qua
-//! container/hàm generic và kiểm `pub`/`pub(test)` cho `const`/alias/newtype/enum variant
+//! container/hàm generic và kiểm `pub`/`pub(pkg)` cho `const`/alias/newtype/enum variant
 //! xuyên `use ./`.
 
 use std::path::{Path, PathBuf};
@@ -142,20 +142,20 @@ fn main():
 }
 
 #[test]
-fn st872_pub_const_alias_newtype_enum_xuyen_module_va_pub_test() {
+fn st872_pub_const_alias_newtype_enum_xuyen_module_va_pub_pkg() {
     let d = tam("mod");
     ghi(
         &d.join("lib/util.vis"),
         r#"pub const SO: int = 42
-pub(test) const BI: int = 9
+pub(pkg) const BI: int = 9
 pub type MaSo = int
-pub(test) type Cam = int
+pub(pkg) type Cam = int
 pub type Email(str)
-pub(test) type BiMat(str)
+pub(pkg) type BiMat(str)
 pub enum Mau:
     Do
     Xanh(v: int)
-pub(test) enum Rieng:
+pub(pkg) enum Rieng:
     A
 "#,
     );
@@ -196,64 +196,45 @@ fn main():
     assert_eq!(oi, want, "stdout sản phẩm: {oi:?}");
     assert_eq!(oi, ov, "interp ≢ vm");
 
-    // `pub(test)` const/alias/newtype/enum vẫn ẩn ở mã sản phẩm qua cả namespace và from.
-    let blocked: [(&str, &str); 6] = [
-        (
-            "sp_bi_ns.vis",
-            "use ./lib/util as u\nfn main():\n    print(u.BI)\n",
-        ),
-        (
-            "sp_bi_from.vis",
-            "from ./lib/util use BI\nfn main():\n    print(BI)\n",
-        ),
-        (
-            "sp_cam_ns.vis",
-            "use ./lib/util as u\nfn main():\n    let x: u.Cam = 1\n    print(x)\n",
-        ),
-        (
-            "sp_cam_from.vis",
-            "from ./lib/util use Cam\nfn main():\n    let x: Cam = 1\n    print(x)\n",
-        ),
-        (
-            "sp_newtype_ns.vis",
-            "use ./lib/util as u\nfn main():\n    let x = u.BiMat(\"a\")\n    print(x)\n",
-        ),
-        (
-            "sp_newtype_from.vis",
-            "from ./lib/util use BiMat\nfn main():\n    let x = BiMat(\"a\")\n    print(x)\n",
-        ),
-    ];
-    for (ten, src) in blocked {
-        let p = d.join(ten);
-        ghi(&p, src);
-        let (c, o, e) = chay(&d, &["check", p.to_str().unwrap()]);
-        let all = format!("{o}\n{e}");
-        assert_ne!(c, 0, "{ten} phải bị chặn: {all}");
-        assert!(
-            all.contains("VS0301") && all.contains("pub(test)"),
-            "{ten} thiếu VS0301/pub(test): {all}"
-        );
-    }
-    for (ten, src) in [
-        (
-            "sp_enum_ns.vis",
-            "use ./lib/util as u\nfn main():\n    let b: u.Rieng = u.Rieng.A\n    match b:\n        u.Rieng.A: print(\"a\")\n",
-        ),
-        (
-            "sp_enum_from.vis",
-            "from ./lib/util use Rieng\nfn main():\n    let b: Rieng = Rieng.A\n    match b:\n        Rieng.A: print(\"a\")\n",
-        ),
-    ] {
-        let p = d.join(ten);
-        ghi(&p, src);
-        let (c, o, e) = chay(&d, &["check", p.to_str().unwrap()]);
-        let all = format!("{o}\n{e}");
-        assert_ne!(c, 0, "{ten} phải bị chặn: {all}");
-        assert!(
-            all.contains("VS0301") && all.contains("pub(test)"),
-            "{ten} thiếu VS0301/pub(test): {all}"
-        );
-    }
+    // **ST-880d (ADR-033 §5.1)**: `pub(pkg)` const/alias/newtype/enum dùng xanh giữa các tệp
+    // sản phẩm cùng gói qua cả namespace lẫn `from`, parity interp≡VM.
+    ghi(
+        &d.join("dung_pkg.vis"),
+        r#"use ./lib/util as u
+from ./lib/util use BI, Cam, BiMat, Rieng
+
+fn main():
+    print(u.BI + BI)
+    let x: u.Cam = 3
+    let y: Cam = 4
+    let t: u.BiMat = u.BiMat("k")
+    let u.BiMat(v) = t
+    let t2: BiMat = BiMat("m")
+    let BiMat(v2) = t2
+    let b: u.Rieng = u.Rieng.A
+    let b2: Rieng = Rieng.A
+    match b:
+        u.Rieng.A: print(1)
+    match b2:
+        Rieng.A: print(2)
+    print(x + y)
+    print(v + v2)
+"#,
+    );
+    let dung = d.join("dung_pkg.vis");
+    let dp = dung.to_str().unwrap();
+    let (c0, o0, e0) = chay(&d, &["check", dp]);
+    assert_eq!(c0, 0, "check pub(pkg) cùng gói: {o0}\n{e0}");
+    let want_pkg = "18\n1\n2\n7\nkm\n";
+    let (ci, oi, ei) = chay(
+        &d,
+        &["run", "--interp", "--no-cache", "--no-strict-caps", dp],
+    );
+    assert_eq!(ci, 0, "interp pub(pkg): {ei}");
+    let (cv, ov, ev) = chay(&d, &["run", "--no-cache", "--no-strict-caps", dp]);
+    assert_eq!(cv, 0, "vm pub(pkg): {ev}");
+    assert_eq!(oi, want_pkg, "stdout pub(pkg): {oi:?}");
+    assert_eq!(oi, ov, "interp ≢ vm");
 
     ghi(
         &d.join("tests/t.vis"),

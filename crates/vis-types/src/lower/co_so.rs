@@ -35,7 +35,7 @@ impl<'a> Lowerer<'a> {
             else {
                 continue;
             };
-            if let Some((_, t)) = ex.types.iter().find(|(n, _)| n == &fi.item) {
+            if let Some((_, t, _)) = ex.types.iter().find(|(n, _, _)| n == &fi.item) {
                 match t {
                     Type::Record(id) => rec_names.push((fi.local.clone(), *id)),
                     Type::Enum(id) => enum_names.push((fi.local.clone(), *id)),
@@ -52,12 +52,13 @@ impl<'a> Lowerer<'a> {
             if let Some(tr) = ex.traits.iter().find(|t| t.name == fi.item) {
                 let mut tr2 = tr.clone();
                 tr2.name = fi.local.clone();
-                tr2.from_pkg = fi.from_pkg;
+                tr2.cung_goi = !fi.from_pkg && ex.owner == opts.owner;
                 trait_ngoai.push(tr2);
             }
         }
         // Namespace local `use ./a` — trait/kiểu nhìn thấy dưới tên `a.Trait` / `a.Type`;
-        // **ST-872b (VD-896)**: đệ quy qua sub-namespace `pub use` (`a.b.Trait`, `a.b.Type`).
+        // **ST-880d (ADR-033)**: đệ quy qua sub-namespace `pub use`/`pub(pkg) use`, lọc theo
+        // cùng gói (`owner`) cho `Visibility::Package`.
         for ns in &opts.ns_imports {
             let mut stack = Vec::new();
             thu_thap_ns(
@@ -150,7 +151,6 @@ impl<'a> Lowerer<'a> {
             suppress_name_diag: false,
             expect: None,
             cur_ret: None,
-            trong_test: false,
             fn_params: std::collections::HashMap::new(),
             fn_ret: std::collections::HashMap::new(),
         }
@@ -322,7 +322,7 @@ impl<'a> Lowerer<'a> {
 
     /// Tên khai báo = token `Ident` đầu tiên của node (bỏ qua `pub`/`async`/từ khoá).
     pub(crate) fn decl_name(&self, node: &Node) -> Option<String> {
-        // **ST-869 (VD-894)**: bỏ modifier `pub(test)` trước khi lấy định danh tên — `test`
+        // **ST-880d (ADR-033)**: bỏ modifier `pub(pkg)` trước khi lấy định danh tên — `pkg`
         // bên trong ngoặc là định danh theo ngữ cảnh, không phải tên khai báo.
         let toks: Vec<&vis_syntax::Token> = node.tokens(&self.cst.tokens).collect();
         let mut i = 0;
@@ -661,21 +661,14 @@ impl<'a> Lowerer<'a> {
                     if let Some(e) = self.expr_nhap_from(name, span) {
                         return e;
                     }
-                    // **ST-869 (VD-894)**: `pub(test)` nhập bằng `from` nhưng dùng ngoài
-                    // `test fn`/`vis test` ⇒ `VS0301` nêu rõ lý do.
+                    // **ST-880d (ADR-033)**: mục `pub(pkg)` nhập bằng `from` nhưng dùng
+                    // xuyên gói ⇒ `VS0301` nêu rõ lý do.
                     if let ImportTarget::Mod(m) = fi.target {
-                        if let Some(sym) = self.xuat_item_mod(m, &fi.item) {
-                            if self.symbols.visibility_of(sym as usize) == Visibility::TestOnly
-                                && !self.test_only_duoc_thay(fi.from_pkg)
+                        if let Some((_sym, vis)) = self.xuat_item_mod(m, &fi.item) {
+                            if vis == Visibility::Package
+                                && !self.vis_duoc_thay_mod(m, vis, fi.from_pkg)
                             {
-                                self.diag(
-                                    &NAME_CODES[0],
-                                    format!(
-                                        "mục `{}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm",
-                                        fi.local
-                                    ),
-                                    span,
-                                );
+                                self.bao_pub_pkg(&fi.local, span);
                             }
                         }
                     }
@@ -827,7 +820,9 @@ impl<'a> Lowerer<'a> {
     // ----- kiểu -----
 }
 
-/// **ST-872b (VD-896)**: thu trait/kiểu/newtype nhìn thấy qua namespace (đệ quy `pub use`).
+/// **ST-880d (ADR-033)**: thu trait/kiểu/newtype nhìn thấy qua namespace (đệ quy `pub use`/
+/// `pub(pkg) use`). Quyền thấy `Visibility::Package` tính theo chủ sở hữu gói của từng module
+/// xuất (`ex.owner == opts.owner && !from_pkg`).
 #[allow(clippy::too_many_arguments)]
 fn thu_thap_ns(
     opts: &LowerOptions,
@@ -840,6 +835,13 @@ fn thu_thap_ns(
     kieu_ngoai: &mut Vec<String>,
     newtypes: &mut Vec<(String, Type)>,
 ) {
+    fn duoc_thay(vis: Visibility, ex_owner: &str, opts: &LowerOptions, from_pkg: bool) -> bool {
+        match vis {
+            Visibility::Public => true,
+            Visibility::Package => !from_pkg && ex_owner == opts.owner,
+            Visibility::Private => false,
+        }
+    }
     if depth > 12 {
         return;
     }
@@ -854,17 +856,18 @@ fn thu_thap_ns(
     };
     stack.push(*m);
     for tr in &ex.traits {
-        if depth > 0 && tr.test_only {
-            continue;
-        }
+        let cung_goi = !from_pkg && ex.owner == opts.owner;
         let mut tr2 = tr.clone();
         tr2.name = format!("{prefix}.{}", tr.name);
-        tr2.from_pkg = from_pkg;
+        tr2.cung_goi = cung_goi;
         if !trait_ngoai.iter().any(|t| t.name == tr2.name) {
             trait_ngoai.push(tr2);
         }
     }
-    for (tn, t) in &ex.types {
+    for (tn, t, tvis) in &ex.types {
+        if *tvis == Visibility::Private {
+            continue;
+        }
         if depth == 0 && !kieu_ngoai.contains(tn) {
             kieu_ngoai.push(tn.clone());
         }
@@ -876,8 +879,11 @@ fn thu_thap_ns(
             newtypes.push((q, t.clone()));
         }
     }
-    let subs: Vec<(String, ImportTarget)> = ex.namespaces.clone();
-    for (sub, st) in subs {
+    let subs: Vec<(String, ImportTarget, Visibility)> = ex.namespaces.clone();
+    for (sub, st, nvis) in subs {
+        if !duoc_thay(nvis, &ex.owner, opts, from_pkg) {
+            continue;
+        }
         let q = format!("{prefix}.{sub}");
         thu_thap_ns(
             opts,

@@ -320,11 +320,13 @@ mod tests {
                 path: PathBuf::from("/tmp/vis/vis-module-a.vis"),
                 rel: "a.vis".to_string(),
                 text: "fn a() -> int:\n    1\n".to_string(),
+                owner: "goc".to_string(),
             },
             FileUnit {
                 path: PathBuf::from("/tmp/vis/vis-module-f.vis"),
                 rel: "f.vis".to_string(),
                 text: "use ./a\n\nprint(a())\n".to_string(),
+                owner: "goc".to_string(),
             },
         ]
     }

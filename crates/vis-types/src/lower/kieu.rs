@@ -80,11 +80,12 @@ impl<'a> Lowerer<'a> {
                 .find(|n| n.kind == NodeKind::DottedPath)
             {
                 let name = self.dotted_text(p);
-                if self.trait_bi_an(&name) {
+                let noi_tep = self.traits.iter().any(|t| t.name == name);
+                if !noi_tep && self.trait_khong_thay(&name) {
                     self.diag(
                         &NAME_CODES[0],
                         format!(
-                            "trait `{name}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
+                            "trait `{name}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
                         ),
                         p.span,
                     );
@@ -188,17 +189,15 @@ impl<'a> Lowerer<'a> {
     }
 
     pub(crate) fn named_type(&mut self, name: &str, args: Vec<Type>, span: Span) -> Type {
-        // **ST-869 (VD-894)**: kiểu `pub(test)` nhập bằng `from` chỉ thấy trong `test fn`/`vis test`.
+        // **ST-880d (ADR-033)**: kiểu `pub(pkg)` nhập bằng `from` nhưng dùng xuyên gói ⇒ VS0301.
         if let Some(fi) = self.nhap_from(name).cloned() {
             if let ImportTarget::Mod(m) = fi.target {
-                if let Some(sym) = self.xuat_item_mod(m, &fi.item) {
-                    if self.symbols.visibility_of(sym as usize) == Visibility::TestOnly
-                        && !self.test_only_duoc_thay(fi.from_pkg)
-                    {
+                if let Some((_sym, vis)) = self.xuat_item_mod(m, &fi.item) {
+                    if vis == Visibility::Package && !self.vis_duoc_thay_mod(m, vis, fi.from_pkg) {
                         self.diag(
                             &NAME_CODES[0],
                             format!(
-                                "mục `{}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm",
+                                "mục `{}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói",
                                 fi.local
                             ),
                             span,

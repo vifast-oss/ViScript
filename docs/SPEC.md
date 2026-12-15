@@ -189,7 +189,7 @@ from_item     := IDENT ['as' IDENT]
 use_path      := (['..' '/'] | './')* IDENT ('/' IDENT)*
 dotted_path   := IDENT ('.' IDENT)*
 
-visibility  := 'pub' | 'pub' '(' 'test' ')'
+visibility  := 'pub' | 'pub' '(' 'pkg' ')'
 fn_decl     := [visibility] ['async'] 'fn' IDENT generics? '(' params? ')' ['->' type] ':' suite
 cmd_decl    := [visibility] ['async'] 'cmd' IDENT '(' params? ')' ['->' type] ':' suite
 extern_decl := 'extern' 'cmd' IDENT '(' params? ')'
@@ -236,9 +236,10 @@ Ghi chú cú pháp:
   `alias` và `newtype` (hai từ khoá cũ) bị từ chối bằng `VS0203` kèm gợi ý.
 - `enum X = T` / `enum X(T)` được parser chấp nhận như alias/newtype (cùng node), nhưng cách viết
   chuẩn là `type`.
-- `pub`/`pub(test)`/`async` đứng trước `fn/cmd/type/enum/trait/const`; `pub(test)` là tầm nhìn
-  trung gian chỉ mở cho `test fn`/`vis test` cục bộ (xem §8.1), nội dung khác trong `pub(...)`
-  ⇒ `VS0201`. `async` trên `type`/`enum`/`trait`/`const` bị kiểm kiểu từ chối (`VS0415`).
+- `pub`/`pub(pkg)`/`async` đứng trước `fn/cmd/type/enum/trait/const`; `pub(pkg)` là tầm nhìn
+  cùng gói (`ChuSoHuu`, xem §8.1), nội dung khác trong `pub(...)` — kể cả `pub(test)` đã bỏ ở
+  `v0.7.0` — ⇒ `VS0201` (gợi ý `test fn` cùng tệp hoặc `pub(pkg)`). `async` trên
+  `type`/`enum`/`trait`/`const` bị kiểm kiểu từ chối (`VS0415`).
   `async` được hỗ trợ cho `fn` cấp tệp, `fn` trong `impl` và `cmd`.
 - `const` **bắt buộc** ghi kiểu (`const N = 1` là `VS0204`, chốt ở `VD-291`); chu trình phụ thuộc
   giữa các `const` bị bắt tĩnh bằng **`VS0304`** (`ST-315d`, Tarjan lặp; runtime vẫn giữ hàng rào sâu).
@@ -256,9 +257,10 @@ Ghi chú cú pháp:
   `use ./lib/math as m` ⇒ `m.*`; `use pkg/tên/module` ⇒ namespace đoạn cuối. Có thể gọi nhóm
   `use std: fs, str as s` / khối thụt lề; `from <module> use <item> [as <local>]` nhập chọn lọc.
   `pub use <sub> [as x]` và `pub from <mod> use <item> [as x]` mở facade re-export chỉ mục `pub`
-  (không truyền bắc cầu với `use`/`from` thường; mục private/`pub(test)` ⇒ `VS0301`; trùng facade
-  ⇒ `VS0302`; cấm `pub(test) use`/`pub(test) from` ⇒ `VS0201`). Cấm `{}`/`*`, hậu tố
-  `.vis`/`.vish`; `use ../` hợp lệ trong gốc dự án (xem §8).
+  (`pub(pkg) use`/`pub(pkg) from` tạo facade nội bộ gói: `pub(pkg) from` chỉ re-export mục
+  `pub`/`pub(pkg)` cùng gói, mang tầm nhìn `Package`; không truyền bắc cầu với `use`/`from`
+  thường; mục private/không đủ tầm nhìn ⇒ `VS0301`; trùng facade ⇒ `VS0302`). Cấm `{}`/`*`, hậu
+  tố `.vis`/`.vish`; `use ../` hợp lệ trong gốc dự án/thư mục thành viên workspace (xem §8).
 
 ### 3.2 Khối và câu lệnh
 
@@ -892,12 +894,15 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 
 - Mỗi tệp là một **module cô lập** (`mod_id` riêng): hai module được phép cùng có `fn helper()` /
   `pub fn parse()` / `type Config` / `enum Status` mà không `VS0302`; import không truyền bắc cầu.
-  `pub` xuất item (`Private` mặc định, `Public` khi `pub`, `TestOnly` khi `pub(test)`); gọi mục
-  không visible ⇒ `VS0301`. `pub(test)` thấy qua module cục bộ (`./`/`../`) chỉ trong `test fn`
-  hoặc `vis test`; mã sản phẩm và mọi đường `pkg.*` (kể cả `vis test`) bị `VS0301` nêu rõ
-  `pub(test)`; `vis doc --public-only` ẩn mục `pub(test)`. Tầm nhìn áp cho cả `fn`/`const`/`type`
-  alias/`type X(T)` newtype (gồm constructor và pattern `X(x)`/`ns.X(x)`)/`enum` và biến thể
-  (`ns.Enum.Variant`) xuyên `use ./` (`ST-872`).
+  Ba mức tầm nhìn: `Private` mặc định (chỉ trong tệp), `Package` khi `pub(pkg)` (mọi tệp cùng
+  gói `ChuSoHuu`: `Goc`, cùng thành viên workspace hoặc cùng gói phụ thuộc), `Public` khi `pub`
+  (mọi nơi). Gọi mục không visible ⇒ `VS0301`; `pub(pkg)` bị ẩn tuyệt đối xuyên `use pkg/...`,
+  thành viên workspace khác (kể cả `vis test`/`vis bench`) với thông điệp
+  ``mục `<tên>` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói``;
+  `vis doc --public-only` ẩn hoàn toàn `pub(pkg)` (kể cả `pub (pkg)`) và `pub(pkg) use/from`.
+  Tầm nhìn áp cho cả `fn`/`async fn`/`cmd`/`const`/`type` alias/`type X(T)` newtype (gồm
+  constructor và pattern `X(x)`/`ns.X(x)`)/`enum` và biến thể (`ns.Enum.Variant`)/`trait` xuyên
+  `use ./`/`use ../` (`ST-872`, `ST-880d`).
 - **Namespace-by-default**: `use std/fs`, `use ./util`, `use ../lib/auth as a`,
   `use pkg/tên/module` đều ràng **đúng một namespace** (đoạn cuối hoặc sau `as`) — gọi
   `fs.exists(...)`, `util.fn()`, `a.verify()`, `math.Vector(...)`, `math.Shape.Circle(...)`,
@@ -913,15 +918,18 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   `from std/math use sin as s`).
 - **Đường dẫn & cấm**: `use` giải tương đối theo thư mục tệp đang nhập, thử `.vis` rồi `.vish`;
   mọi đường dẫn module dùng `/` (`std/`, `pkg/`, `./`, `../`), dạng dấu chấm cũ bị từ chối bằng
-  `VS0201` kèm gợi ý `/`; `use ../` hợp lệ khi nằm trong gốc dự án (`.git`/`vis.lock`), ghi `rel`
-  theo tương đối để không va chạm (`../a/auth` ≠ `../b/auth`); thoát biên/symlink ra ngoài ⇒
-  `VS0701`. Cấm `{}`, wildcard `*`, hậu tố `.vis`/`.vish`, trộn `,` với `:`, mục con tương đối
-  sau `:`, `pub(test) use`/`pub(test) from` ⇒ `VS0201`.
-- **Facade `pub use` / `pub from ... use`**: `pub use ./router [as r]` lộ sub-namespace
-  (`a.b.c.Item` nhiều tầng); `pub from ./http use Request, Status as HttpStatus` lộ tên trực tiếp;
-  chỉ re-export mục `pub` (không lộ private/`pub(test)` kể cả trong `vis test`); mục
-  private/`pub(test)` ⇒ `VS0301`; trùng mặt tiền ⇒ `VS0302`; `vis doc --public-only` và
-  completion LSP hiển thị đầy đủ facade.
+  `VS0201` kèm gợi ý `/`; `use ../` hợp lệ khi nằm trong gốc dự án (`.git`/`vis.lock`) hoặc
+  thư mục gốc của thành viên workspace đang nạp, ghi `rel` theo tương đối để không va chạm
+  (`../a/auth` ≠ `../b/auth`); thoát biên/symlink ra ngoài (kể cả `use ../other_member/...` giữa
+  hai thành viên workspace) ⇒ `VS0701`. Cấm `{}`, wildcard `*`, hậu tố `.vis`/`.vish`, trộn `,`
+  với `:`, mục con tương đối sau `:`, `pub(test) use`/`pub(test) from` ⇒ `VS0201`.
+- **Facade `pub` / `pub(pkg)`**: `pub use ./router [as r]` lộ sub-namespace công khai
+  (`a.b.c.Item` nhiều tầng); `pub from ./http use Request, Status as HttpStatus` lộ tên trực tiếp
+  và **chỉ** re-export mục `pub` (mục private/`pub(pkg)` ⇒ `VS0301`); `pub(pkg) from ./m use x`
+  cho phép mục `pub` hoặc `pub(pkg)` cùng gói và mang tầm nhìn `Package` (khác gói/private ⇒
+  `VS0301`); `pub(pkg) use ./m` tạo sub-namespace nội bộ gói (ngoài gói ⇒ `VS0301`); trùng mặt
+  tiền ⇒ `VS0302`; `vis doc --public-only` ẩn `pub(pkg) use/from` và completion LSP hiển thị
+  facade theo đúng biên gói.
 - Nạp đa tệp: DFS hậu duyệt theo thứ tự `use`, mỗi tệp một lần; cấm vòng (`VS0702`), `use` trùng
   (`VS0703`), thiếu tệp (`VS0701`).
 - `std.*` chỉ là các module chuẩn có trong §8.3; module khác là `VS0705`.
@@ -929,7 +937,13 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
   `vis.toml`/`vis.lock`, dừng ở `.git`/`$HOME`/gốc, cấm symlink thoát biên): `path` live-read
   nguồn thật, `./vendor/<name>@<ver>/` khi chạy vendored/`.visb`, hoặc kho toàn cục
   `$VIS_HOME/store/pkg/<name>@<ver>-<tree_sha16>/`; strict dependency isolation cấm nhập gói
-  bắc cầu không khai (`VS0706`), lệch toàn vẹn ⇒ `VS0701`/`VS0706`.
+  bắc cầu không khai (`VS0706`), lệch toàn vẹn ⇒ `VS0701`/`VS0706`. **Khoá cổng `entry`**
+  (Phương án A): `use pkg/<alias>` giải thẳng `goi.entry`; `use pkg/<alias>/<s1>[/...]` chỉ theo
+  chuỗi binding `UseMode::Namespace` mức `Public` (`pub use ... as ...`) từ `entry` (chống chu
+  trình tối đa 16 bước ⇒ `VS0702`), không dò tệp nội bộ trên đĩa; đi trượt/qua `pub(pkg)` hoặc
+  `private` ⇒ `VS0301` ``module `<s1/...>` là nội bộ của gói `<alias>` — chỉ nhập qua cổng công
+  khai `entry` hoặc khai `pub use` ở entry``. Mọi kết quả vẫn mang `from_pkg = true` nên item
+  `Private`/`Package` bên trong bị chặn `VS0301`.
 
 ### 8.2 Gói (`vis.toml` + `vis.lock` v4 + 4 nguồn)
 
@@ -1114,7 +1128,8 @@ Cờ chính: `--tap`, `--interp`, `--workers N`, `--stdin`, `--time`, `--max-bud
 - Chạy `test fn` trong tệp/thư mục và fixture `<tên>.vis|.vish` + `.out`/`.err`.
 - `test fn` chạy trên **đường dẫn tệp gốc** (không chép ra thư mục tạm) nên giữ nguyên `use ./`,
   `use ../`, `vis.lock`/`pkg.*`; tệp có đồng thời `fn main()` vẫn chạy test mà không trùng `VS0302`.
-  `pub(test)` cục bộ mở trong ngữ cảnh này (`vis test`), trừ đường `pkg.*`.
+  `[dev-dependencies]` mở trong `vis test` và tệp có `test fn`/`bench fn` (mã sản phẩm vẫn
+  chặn `VS0301`); `pub(pkg)` vẫn ẩn xuyên `pkg.*` kể cả trong `vis test`.
 - Fixture không có `.err`: exit 0 và stdout byte-khớp `.out` (bỏ dòng SPDX đầu của `.out`).
 - Có `.err`: phải đỏ đúng mã; `VS05xx` ⇒ exit `101`, còn lại `2`.
 - Cờ: `--interp`, `--strict-caps`, `--no-strict-caps`, `--timeout <ms>` (≥50), `--json`,
@@ -1135,7 +1150,7 @@ Cờ chính: `--tap`, `--interp`, `--workers N`, `--stdin`, `--time`, `--max-bud
   `--samples <N>` (mặc định 5, 1..=10000).
 - Đo **trong tiến trình** (`time.monotonic_ns()` quanh `N` vòng gọi bench, sau `W` vòng khởi
   động) nên không tính thời gian nạp/khởi động; mỗi mẫu là tiến trình con `vis run --no-cache`
-  trên đường dẫn tệp gốc (giữ `use ./`, `../`, `vis.lock`, `pub(test)`); `fn main` trong tệp không
+  trên đường dẫn tệp gốc (giữ `use ./`, `../`, `vis.lock`, `pub(pkg)` cùng gói, `[dev-dependencies]`); `fn main` trong tệp không
   chạy (được đổi tên khi sinh runner).
 - Bảng stdout: `bench <tên> (<tệp>): iters=<n> samples=<s> min=<ns>ns median=<ns>ns p95=<ns>ns
   max=<ns>ns mean=<ns>ns`; `--json`: `{"total","ok","failed","benchmarks":[{"name","file","ok",
@@ -1151,10 +1166,11 @@ Cờ chính: `--tap`, `--interp`, `--workers N`, `--stdin`, `--time`, `--max-bud
   trống liên tiếp (bảo toàn chuỗi/chú thích/`list[T]`/`-1`/`0..10`/`.`/`?`, idempotent); không truyền
   cờ thì giữ nguyên khoảng trắng biểu thức gốc.
 - `--normalize-use` (opt-in, 0 đổi mặc định): chuẩn hoá và gom danh sách `use`/`from`/`pub use`/
-  `pub from` — sắp xếp + khử trùng mục, gom tiền tố chung (`use std: …`), giữ node có chú thích bên
-  trong và không gom qua chú thích/dòng trống/khai báo khác (idempotent). `pub(test)` được chuẩn hoá
-  thành `pub(test)` mặc định (không cần cờ); `--normalize-space` cũng thu `pub(test)` và chuẩn hoá
-  khoảng trắng quanh `from`/`test`/`bench`/`weak`.
+  `pub from`/`pub(pkg) use`/`pub(pkg) from` — sắp xếp + khử trùng mục, gom tiền tố chung
+  (`use std: …`), giữ ranh giới từng nhóm tầm nhìn (không gộp lẫn `use`/`pub use`/`pub(pkg) use`),
+  giữ node có chú thích bên trong và không gom qua chú thích/dòng trống/khai báo khác
+  (idempotent). `pub ( pkg )` được chuẩn hoá mặc định thành `pub(pkg)` (không cần cờ);
+  `--normalize-space` cũng thu `pub(pkg)` và chuẩn hoá khoảng trắng quanh `from`/`test`/`bench`/`weak`.
 - `vis fmt <tệp|thư-mục>` in ra stdout; `--write` ghi đè; `--check` exit 0/1/2;
   `--json`, `--list`, `--diff`, `--stat`; `--stdin [--check] [--mode script|command]`;
   `--indent-report`.

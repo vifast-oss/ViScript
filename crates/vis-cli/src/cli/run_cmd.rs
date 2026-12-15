@@ -233,8 +233,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // tệp nhỏ lần 2 **~12 ms** (frontend ~1 ms), không hồi quy.
     // 1–3) nạp **module** (ST-25): đa tệp, `use`, cấm vòng, chẩn đoán đúng tên tệp.
     let nap = if test_entry.is_some() || la_bench {
-        // **ST-869 (VD-894)**: nạp văn bản đã biến đổi nhưng giữ đường dẫn gốc; cho phép thấy
-        // `pub(test)` cục bộ trong ngữ cảnh test.
+        // **ST-880d (ADR-033)**: nạp văn bản đã biến đổi nhưng giữ đường dẫn gốc; giữ nguyên
+        // cấp phép `[dev-dependencies]` trong `vis test`/`vis bench` (`cho_dev_deps`).
         modules::load_full_voi_text_test(&tep, &text, !co_no_extern, true)
     } else if nguon_chuoi {
         // **VD-270**: cùng pipeline tệp (lex → parse → hạ → tyck) với tệp chính ảo `-`.

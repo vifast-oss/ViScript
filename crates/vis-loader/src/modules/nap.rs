@@ -54,15 +54,18 @@ struct Nap<'a> {
     diags: Vec<(String, Diagnostic)>,
     deps: Vec<(String, Vec<String>)>,
     mau: BTreeMap<String, Mau>,
-    pub_types: BTreeMap<String, Vec<(String, Type)>>,
+    pub_types: BTreeMap<String, Vec<(String, Type, Visibility)>>,
     /// **ST-872**: tên newtype xuất của từng tệp (kèm trong `ModExports`).
     pub_newtypes: BTreeMap<String, Vec<String>>,
     /// **ST-57 (VD-98 (1))**: `trait` `pub` của từng tệp — để tệp `use` nó kiểm `impl`/siêu trait.
     pub_traits: BTreeMap<String, Vec<TraitSig>>,
-    /// **ST-872b (VD-896)**: tên item xuất → ký hiệu gốc (gồm re-export `pub from`).
-    pub_items: BTreeMap<String, Vec<(String, u32)>>,
-    /// **ST-872b (VD-896)**: sub-namespace `pub use` → đích.
-    pub_ns: BTreeMap<String, Vec<(String, ImportTarget)>>,
+    /// **ST-880d (ADR-033)**: tên item xuất (gồm re-export `pub from`/`pub(pkg) from`) →
+    /// ký hiệu gốc + tầm nhìn hiệu lực tại tệp.
+    pub_items: BTreeMap<String, Vec<(String, u32, Visibility)>>,
+    /// **ST-880d**: sub-namespace `pub use`/`pub(pkg) use` → đích + tầm nhìn.
+    pub_ns: BTreeMap<String, Vec<(String, ImportTarget, Visibility)>>,
+    /// **ST-880d**: `rel` → khoá chủ sở hữu gói (`ChuSoHuu`) của module.
+    mod_owner: BTreeMap<String, String>,
     cho_ngoai: bool,
     /// **ST-80**: văn bản tệp chính từ buffer LSP (`None` ⇒ đọc đĩa).
     main_text: Option<String>,
@@ -72,8 +75,9 @@ struct Nap<'a> {
     file_rel: Vec<String>,
     /// **ST-317c**: trạng thái nạp (overlay + cache) **tiêm từ ngoài** — không dùng `thread_local`.
     trang_thai: &'a mut LoadState,
-    /// **ST-869 (VD-894)**: đang nạp cho `vis test` — cho phép module cục bộ thấy `pub(test)`.
-    cho_pub_test: bool,
+    /// **ST-880d (ADR-033)**: đang nạp cho `vis test`/`vis bench` — cấp phép
+    /// `[dev-dependencies]` (giữ nguyên hành vi cũ; mã sản phẩm vẫn chặn `VS0301`).
+    cho_dev_deps: bool,
     /// **ST-880**: `vis.lock` v4 đã đọc (rỗng nếu chưa có lock).
     khoa: Result<Khoa, String>,
     /// Thư mục gốc gói đã giải (canonical) → `(name, version)`.
@@ -115,18 +119,20 @@ impl Nap<'_> {
         ));
     }
 
-    /// **ST-872b (VD-896)**: tra item xuất của module `mid` (ưu tiên bảng xuất, fallback ký hiệu).
+    /// **ST-880d (ADR-033)**: tra item xuất của module `mid` kèm **tầm nhìn hiệu lực** tại
+    /// module đó (ưu tiên bảng xuất kể cả re-export; fallback bảng ký hiệu).
     fn item_xuat_cua_mod(&self, mid: u16, item: &str) -> Option<(u32, Visibility)> {
         let rel = self
             .mod_cua_rel
             .iter()
             .find(|(_, id)| **id == mid)
             .map(|(r, _)| r.clone())?;
-        let sym = self
-            .pub_items
-            .get(&rel)
-            .and_then(|v| v.iter().find(|(n, _)| n == item).map(|(_, s)| *s))
-            .or_else(|| self.symbols.find_in_mod(mid, item))?;
+        if let Some(v) = self.pub_items.get(&rel) {
+            if let Some((_, sym, vis)) = v.iter().find(|(n, _, _)| n == item) {
+                return Some((*sym, *vis));
+            }
+        }
+        let sym = self.symbols.find_in_mod(mid, item)?;
         Some((sym, self.symbols.visibility_of(sym as usize)))
     }
 
@@ -251,7 +257,9 @@ impl Nap<'_> {
             )
         });
         let owner_cu = self.chu_so_huu(&path);
-        let cho_dev = self.cho_pub_test || file_co_test;
+        let owner_cu_key = owner_cu.khoa();
+        self.mod_owner.insert(rel.clone(), owner_cu_key.clone());
+        let cho_dev = self.cho_dev_deps || file_co_test;
         let mut dichs: Vec<Option<DichUse>> = Vec::with_capacity(binds.len());
         let mut con: Vec<String> = Vec::new();
         for b in &binds {
@@ -317,15 +325,23 @@ impl Nap<'_> {
         let mut std_mods: Vec<String> = Vec::new();
         let mut ns_ten: Vec<(String, Span)> = Vec::new();
         let mut ns_dich: Vec<(String, Span)> = Vec::new();
-        // **ST-872b (VD-896)**: metadata re-export của tệp hiện tại (`pub use` / `pub from`).
-        let mut them_types: Vec<(String, Type)> = Vec::new();
+        // **ST-880d (ADR-033)**: metadata re-export của tệp hiện tại (`pub`/`pub(pkg)`).
+        let mut them_types: Vec<(String, Type, Visibility)> = Vec::new();
         let mut them_traits: Vec<TraitSig> = Vec::new();
         let mut them_newtypes: Vec<String> = Vec::new();
-        let mut them_items: Vec<(String, u32)> = Vec::new();
-        let mut them_ns: Vec<(String, ImportTarget)> = Vec::new();
-        for (b, dich) in binds.iter().zip(dichs.iter()) {
+        let mut them_items: Vec<(String, u32, Visibility)> = Vec::new();
+        let mut them_ns: Vec<(String, ImportTarget, Visibility)> = Vec::new();
+        let owner_dich: Vec<Option<String>> = dichs
+            .iter()
+            .map(|d| match d {
+                Some(DichUse::Mod(p, _)) => Some(self.chu_so_huu(p).khoa()),
+                _ => None,
+            })
+            .collect();
+        for (idx, (b, dich)) in binds.iter().zip(dichs.iter()).enumerate() {
             let Some(dich) = dich else { continue };
             let from_pkg = b.path.first().map(String::as_str) == Some("pkg");
+            let cung_goi = !from_pkg && owner_dich[idx].as_deref() == Some(owner_cu_key.as_str());
             let target_rel = match dich {
                 DichUse::Mod(_, r) => Some(r.clone()),
                 _ => None,
@@ -373,14 +389,14 @@ impl Nap<'_> {
                             std_mods.push(m.clone());
                         }
                     }
-                    if b.is_pub {
-                        them_ns.push((alias.clone(), target.clone()));
+                    if b.vis.khong_private() {
+                        them_ns.push((alias.clone(), target.clone(), b.vis));
                     }
                     ns_imports.push(NsImport {
                         alias,
                         target,
                         from_pkg,
-                        is_pub: b.is_pub,
+                        vis: b.vis,
                     });
                 }
                 vis_syntax::use_spec::UseMode::From => {
@@ -406,22 +422,24 @@ impl Nap<'_> {
                             let xuat = self.item_xuat_cua_mod(*mid, &item);
                             let sym = xuat.map(|(s, _)| s);
                             let vis = xuat.map(|(_, v)| v);
-                            let ok = if b.is_pub {
-                                matches!(vis, Some(Visibility::Public))
-                            } else {
-                                match vis {
-                                    Some(vis) if vis.is_pub() => true,
-                                    Some(vis_hir::symbols::Visibility::TestOnly) => {
-                                        !from_pkg && (self.cho_pub_test || file_co_test)
-                                    }
+                            let ok = match b.vis {
+                                Visibility::Private => match vis {
+                                    Some(Visibility::Public) => true,
+                                    Some(Visibility::Package) => cung_goi,
                                     _ => false,
-                                }
+                                },
+                                Visibility::Public => matches!(vis, Some(Visibility::Public)),
+                                Visibility::Package => match vis {
+                                    Some(Visibility::Public) => true,
+                                    Some(Visibility::Package) => cung_goi,
+                                    _ => false,
+                                },
                             };
                             if !ok {
-                                let msg = if b.is_pub {
-                                    match vis {
-                                        Some(vis_hir::symbols::Visibility::TestOnly) => format!(
-                                            "`pub from` chỉ re-export mục `pub` — `{item}` là `pub(test)`, không lộ ra facade"
+                                let msg = match b.vis {
+                                    Visibility::Public => match vis {
+                                        Some(Visibility::Package) => format!(
+                                            "`pub from` chỉ re-export mục `pub` — `{item}` là `pub(pkg)`, không lộ ra facade"
                                         ),
                                         Some(_) => format!(
                                             "`pub from` chỉ re-export mục `pub` — `{item}` không phải `pub` của module đích"
@@ -429,32 +447,39 @@ impl Nap<'_> {
                                         None => format!(
                                             "`pub from` không tìm thấy mục `{item}` trong module đích"
                                         ),
-                                    }
-                                } else {
-                                    match vis {
-                                        Some(vis_hir::symbols::Visibility::TestOnly) => format!(
-                                            "mục `{item}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
+                                    },
+                                    Visibility::Package => match vis {
+                                        Some(Visibility::Package) => format!(
+                                            "`pub(pkg) from` không re-export được mục `{item}` là `pub(pkg)` của gói khác — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
+                                        ),
+                                        Some(Visibility::Public | Visibility::Private) | None => format!(
+                                            "`pub(pkg) from` chỉ re-export mục `pub` hoặc `pub(pkg)` cùng gói — `{item}` không hợp lệ"
+                                        ),
+                                    },
+                                    Visibility::Private => match vis {
+                                        Some(Visibility::Package) => format!(
+                                            "mục `{item}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
                                         ),
                                         Some(_) => format!(
                                             "mục `{item}` trong module đích không `pub` — không nhập được bằng `from`"
                                         ),
                                         None => format!("module đích không có mục `{item}`"),
-                                    }
+                                    },
                                 };
                                 self.bao(&rel, &NAME_CODES[0], msg, b.span);
                             }
-                            if b.is_pub && ok {
+                            if b.vis.khong_private() && ok {
                                 let local = b.alias.clone().unwrap_or_else(|| item.clone());
                                 if let Some(sym) = sym {
-                                    them_items.push((local.clone(), sym));
+                                    them_items.push((local.clone(), sym, b.vis));
                                 }
                                 if let Some(dr) = &target_rel {
-                                    if let Some((_, t)) = self
+                                    if let Some((_, t, _)) = self
                                         .pub_types
                                         .get(dr)
-                                        .and_then(|v| v.iter().find(|(n, _)| n == &item))
+                                        .and_then(|v| v.iter().find(|(n, _, _)| n == &item))
                                     {
-                                        them_types.push((local.clone(), t.clone()));
+                                        them_types.push((local.clone(), t.clone(), b.vis));
                                         if self
                                             .pub_newtypes
                                             .get(dr)
@@ -470,8 +495,8 @@ impl Nap<'_> {
                                     {
                                         let mut tr2 = tr.clone();
                                         tr2.name = local;
-                                        tr2.test_only = false;
-                                        tr2.from_pkg = false;
+                                        tr2.vis = b.vis;
+                                        tr2.cung_goi = true;
                                         them_traits.push(tr2);
                                     }
                                 }
@@ -483,14 +508,14 @@ impl Nap<'_> {
                         item,
                         target,
                         from_pkg,
-                        is_pub: b.is_pub,
+                        vis: b.vis,
                         span: b.span,
                     });
                 }
             }
         }
-        // **ST-872b (VD-896)**: cấp bảng xuất của **mọi** module đã nạp để tầng hạ đi được
-        // chuỗi sub-namespace `pub use` nhiều tầng (`a.b.c.Item`) không cần vòng lặp lại loader.
+        // **ST-880d**: cấp bảng xuất của **mọi** module đã nạp để tầng hạ đi được chuỗi
+        // sub-namespace `pub use` nhiều tầng (`a.b.c.Item`) không cần vòng lặp lại loader.
         let mut exports: Vec<ModExports> = Vec::new();
         for (r, id) in &self.mod_cua_rel {
             if r == &rel {
@@ -498,6 +523,7 @@ impl Nap<'_> {
             }
             exports.push(ModExports {
                 mod_id: *id,
+                owner: self.mod_owner.get(r).cloned().unwrap_or_default(),
                 types: self.pub_types.get(r).cloned().unwrap_or_default(),
                 traits: self.pub_traits.get(r).cloned().unwrap_or_default(),
                 newtypes: self.pub_newtypes.get(r).cloned().unwrap_or_default(),
@@ -521,7 +547,7 @@ impl Nap<'_> {
             ns_imports,
             from_imports,
             exports,
-            cho_pub_test: self.cho_pub_test,
+            owner: owner_cu_key.clone(),
         };
         let out = lower_into(
             &mut self.symbols,
@@ -568,18 +594,17 @@ impl Nap<'_> {
                 }
             }
         }
-        let mut pubt: Vec<(String, Type)> = Vec::new();
+        let mut pubt: Vec<(String, Type, Visibility)> = Vec::new();
         let mut pubt_newtype: Vec<String> = Vec::new();
         let mut pubt_trait: Vec<TraitSig> = Vec::new();
         for it in &out.hir.items {
-            // **ST-869 (VD-894)**: giữ cả mục `pub(test)` trong bảng xuất để module cục bộ
-            // phân giải trong `test fn`/`vis test`; phép kiểm visibility nằm ở tầng hạ.
+            // **ST-880d (ADR-033)**: giữ cả mục `pub(pkg)` trong bảng xuất kèm tầm nhìn hiệu
+            // lực; phép kiểm cùng gói/khác gói nằm ở tầng hạ.
             let la_xuat =
                 |sym: u32, s: &Symbols| s.visibility_of(sym as usize) != Visibility::Private;
             if let HItem::Trait(t) = it {
                 if la_xuat(t.sym, &self.symbols) {
-                    let test_only =
-                        self.symbols.visibility_of(t.sym as usize) == Visibility::TestOnly;
+                    let vis = self.symbols.visibility_of(t.sym as usize);
                     pubt_trait.push(TraitSig {
                         name: t.name.clone(),
                         supertraits: t.supertraits.clone(),
@@ -603,20 +628,23 @@ impl Nap<'_> {
                             .filter(|m| !m.body.is_empty())
                             .cloned()
                             .collect(),
-                        test_only,
-                        from_pkg: false,
+                        vis,
+                        cung_goi: true,
                     });
                 }
             }
             match it {
                 HItem::Rec(r) if la_xuat(r.sym, &self.symbols) => {
-                    pubt.push((r.name.clone(), Type::Record(r.id)));
+                    let vis = self.symbols.visibility_of(r.sym as usize);
+                    pubt.push((r.name.clone(), Type::Record(r.id), vis));
                 }
                 HItem::Enum(e) if la_xuat(e.sym, &self.symbols) => {
-                    pubt.push((e.name.clone(), Type::Enum(e.id)));
+                    let vis = self.symbols.visibility_of(e.sym as usize);
+                    pubt.push((e.name.clone(), Type::Enum(e.id), vis));
                 }
                 HItem::Alias(a) if la_xuat(a.sym, &self.symbols) => {
-                    pubt.push((a.name.clone(), a.ty.clone()));
+                    let vis = self.symbols.visibility_of(a.sym as usize);
+                    pubt.push((a.name.clone(), a.ty.clone(), vis));
                     if a.is_newtype {
                         pubt_newtype.push(a.name.clone());
                     }
@@ -624,20 +652,21 @@ impl Nap<'_> {
                 _ => {}
             }
         }
-        // **ST-872b (VD-896)**: item xuất của tệp = item khai tại chỗ (không private) + re-export.
-        let mut pubt_items: Vec<(String, u32)> = Vec::new();
+        // **ST-880d**: item xuất của tệp = item khai tại chỗ (không private) + re-export.
+        let mut pubt_items: Vec<(String, u32, Visibility)> = Vec::new();
         for it in &out.hir.items {
             let Some(sym) = it.sym() else { continue };
-            if self.symbols.visibility_of(sym as usize) == Visibility::Private {
+            let vis = self.symbols.visibility_of(sym as usize);
+            if vis == Visibility::Private {
                 continue;
             }
             if let Some(name) = it.name() {
-                pubt_items.push((name.to_string(), sym));
+                pubt_items.push((name.to_string(), sym, vis));
             }
         }
-        for (name, ty) in them_types {
-            if !pubt.iter().any(|(n, _)| n == &name) {
-                pubt.push((name, ty));
+        for (name, ty, vis) in them_types {
+            if !pubt.iter().any(|(n, _, _)| n == &name) {
+                pubt.push((name, ty, vis));
             }
         }
         for name in them_newtypes {
@@ -650,21 +679,22 @@ impl Nap<'_> {
                 pubt_trait.push(tr);
             }
         }
-        for (name, sym) in them_items {
-            if let Some(slot) = pubt_items.iter_mut().find(|(n, _)| n == &name) {
+        for (name, sym, vis) in them_items {
+            if let Some(slot) = pubt_items.iter_mut().find(|(n, _, _)| n == &name) {
                 slot.1 = sym;
+                slot.2 = vis;
             } else {
-                pubt_items.push((name, sym));
+                pubt_items.push((name, sym, vis));
             }
         }
         // Trùng facade: hai `pub from`/item cùng tên (lowering cũng báo `VS0302` cho `from`,
         // nhưng kiểm ở đây bắt cả `pub use ./sub as x` trùng item công khai).
-        if let Some((ten, _)) = pubt_items.iter().enumerate().find_map(|(i, (n, _))| {
+        if let Some((ten, _)) = pubt_items.iter().enumerate().find_map(|(i, (n, _, _))| {
             pubt_items
                 .iter()
                 .skip(i + 1)
-                .find(|(m, _)| m == n)
-                .map(|(m, _)| (m.clone(), ()))
+                .find(|(m, _, _)| m == n)
+                .map(|(m, _, _)| (m.clone(), ()))
         }) {
             self.bao(
                 &rel,
@@ -690,6 +720,7 @@ impl Nap<'_> {
             path: path.clone(),
             rel: rel.clone(),
             text,
+            owner: owner_cu_key.clone(),
         });
         self.mau.insert(rel, Mau::Xong);
     }
@@ -714,7 +745,7 @@ pub(super) fn load_full_voi_tuy_chon(
     cho_ngoai: bool,
     kiem_kieu: bool,
     main_ao: bool,
-    cho_pub_test: bool,
+    cho_dev_deps: bool,
     trang_thai: &mut LoadState,
 ) -> Result<Loaded, LoadError> {
     let main_path = PathBuf::from(main);
@@ -757,12 +788,13 @@ pub(super) fn load_full_voi_tuy_chon(
         pub_traits: BTreeMap::new(),
         pub_items: BTreeMap::new(),
         pub_ns: BTreeMap::new(),
+        mod_owner: BTreeMap::new(),
         cho_ngoai,
         main_text: text_chinh.map(str::to_string),
         file_id: 0,
         file_rel: Vec::new(),
         trang_thai,
-        cho_pub_test,
+        cho_dev_deps,
         khoa,
         goi_goc: BTreeMap::new(),
         goi_da_kiem: BTreeSet::new(),

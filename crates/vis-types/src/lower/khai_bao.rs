@@ -7,25 +7,31 @@ use super::*;
 impl<'a> Lowerer<'a> {
     // ----- lượt 1: khai báo trước -----
 
-    /// **ST-869 (VD-894)**: quyền thấy từ modifier của node: `pub(test)` ⇒ `TestOnly`, `pub` ⇒
-    /// `Public`, còn lại ⇒ `Private`.
-    /// **ST-869 (VD-894)**: HIR `is_pub` chỉ `true` với `pub` công khai; `pub(test)` ẩn khỏi
-    /// bề mặt tài liệu/LSP sản phẩm (vẫn giữ `Visibility::TestOnly` trong bảng ký hiệu).
+    /// **ST-880d (ADR-033)**: HIR `is_pub` chỉ `true` với `pub` công khai; `pub(pkg)` giữ
+    /// `Visibility::Package` trong bảng ký hiệu và ẩn khỏi bề mặt tài liệu/LSP công khai.
     fn la_cong_khai_node(&self, node: &Node) -> bool {
         self.visibility_cua_node(node) == Visibility::Public
     }
 
     fn visibility_cua_node(&self, node: &Node) -> Visibility {
-        let toks: Vec<&vis_syntax::Token> = node.tokens(&self.cst.tokens).collect();
-        for (i, t) in toks.iter().enumerate() {
-            if t.kind == Kind::Kw && t.text == "pub" {
-                if toks.get(i + 1).is_some_and(|x| x.is_punct("(")) {
-                    return Visibility::TestOnly;
+        vis_syntax::use_spec::visibility_cua_node(node, &self.cst.tokens)
+    }
+
+    /// **ST-880d (ADR-033)**: ràng buộc generic trỏ trait `pub(pkg)` ngoài gói ⇒ VS0301.
+    fn kiem_bounds_an(&mut self, bounds: &[(String, Vec<String>)], span: vis_syntax::Span) {
+        for (_, trs) in bounds {
+            for tr in trs {
+                if self.trait_khong_thay(tr) {
+                    self.diag(
+                        &vis_diag::NAME_CODES[0],
+                        format!(
+                            "trait `{tr}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
+                        ),
+                        span,
+                    );
                 }
-                return Visibility::Public;
             }
         }
-        Visibility::Private
     }
 
     pub(crate) fn predeclare_item(&mut self, node: &Node) {
@@ -98,8 +104,7 @@ impl<'a> Lowerer<'a> {
                 };
                 if let Some(name) = ten {
                     let id = self.declare(&name, SymKind::Item, node.span, None);
-                    // **ST-869 (VD-894)**: `pub` ⇒ `Public`; `pub(test)` ⇒ `TestOnly` (chỉ
-                    // `test fn`/`vis test` cục bộ thấy, không bao giờ qua `pkg.*`).
+                    // **ST-880d (ADR-033)**: `pub` ⇒ `Public`; `pub(pkg)` ⇒ `Package`.
                     let vis = self.visibility_cua_node(node);
                     if vis != Visibility::Private {
                         if let Some(p) = self.symbols.pub_of.get_mut(id as usize) {
@@ -157,7 +162,7 @@ impl<'a> Lowerer<'a> {
                             },
                             item: b.item,
                             alias: b.alias,
-                            is_pub: b.is_pub,
+                            vis: b.vis,
                             span: b.span,
                         })
                     })
@@ -404,15 +409,12 @@ impl<'a> Lowerer<'a> {
             }
         }
         let luu_ret = self.cur_ret.replace(ret.clone());
-        let luu_test = std::mem::replace(
-            &mut self.trong_test,
-            matches!(kind, FnKind::Test | FnKind::Bench),
-        );
         let body = node
             .child(NodeKind::Suite)
             .map(|s| self.lower_suite_ret(s, Some(ret.clone())))
             .unwrap_or_default();
-        self.trong_test = luu_test;
+        let generic_bounds = self.generic_bounds_of(node);
+        self.kiem_bounds_an(&generic_bounds, node.span);
         self.cur_ret = luu_ret;
         self.pop_frame();
         HFn {
@@ -423,7 +425,7 @@ impl<'a> Lowerer<'a> {
             is_pub,
             is_async,
             generics,
-            generic_bounds: self.generic_bounds_of(node),
+            generic_bounds,
             params,
             ret,
             body,
@@ -585,6 +587,8 @@ impl<'a> Lowerer<'a> {
                 .collect();
         }
         self.generic_scope = luu_generic;
+        let generic_bounds = self.generic_bounds_of(node);
+        self.kiem_bounds_an(&generic_bounds, node.span);
         Some(HRec {
             id,
             name,
@@ -593,7 +597,7 @@ impl<'a> Lowerer<'a> {
             // **ST-316b (`#48`)**: giữ cờ `pub` để LSP lọc item công khai của module.
             is_pub: self.la_cong_khai_node(node),
             generics: self.generics_of(node),
-            generic_bounds: self.generic_bounds_of(node),
+            generic_bounds,
             fields,
             derives,
         })
@@ -656,6 +660,8 @@ impl<'a> Lowerer<'a> {
                 .collect();
         }
         self.generic_scope = luu_generic;
+        let generic_bounds = self.generic_bounds_of(node);
+        self.kiem_bounds_an(&generic_bounds, node.span);
         Some(HEnum {
             id,
             name,
@@ -664,7 +670,7 @@ impl<'a> Lowerer<'a> {
             // **ST-316b (`#48`)**: giữ cờ `pub` để LSP lọc item công khai của module.
             is_pub: self.la_cong_khai_node(node),
             generics: self.generics_of(node),
-            generic_bounds: self.generic_bounds_of(node),
+            generic_bounds,
             variants,
             derives,
         })

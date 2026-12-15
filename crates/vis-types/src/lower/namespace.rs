@@ -1,17 +1,23 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-868 (VD-894)** — phân giải namespace / `from ... use` trong tầng hạ.
 //! **ST-872b (VD-896)** — mở rộng chuỗi sub-namespace `pub use` nhiều tầng (`a.b.c.Item`),
-//! item re-export qua facade và visibility `pub(test)` xuyên namespace.
+//! item re-export qua facade.
+//! **ST-880d (ADR-033)** — tầm nhìn 3 mức `Private`/`Package`/`Public` theo chủ sở hữu gói;
+//! `pub(pkg) use`/`pub(pkg) from` cùng gói, ẩn tuyệt đối xuyên gói.
 
 use super::*;
 use vis_hir::symbols::Visibility;
 
-/// Đích đã đi qua đường dẫn namespace (kể cả các đoạn `pub use ./sub`).
+/// Đích đã đi qua đường dẫn namespace (kể cả các đoạn `pub use`/`pub(pkg) use`).
 struct DichNs {
     target: ImportTarget,
     from_pkg: bool,
-    /// Đã đi qua ít nhất một sub-namespace re-export `pub use` ⇒ chỉ thấy mục `pub`.
-    qua_pub_ns: bool,
+}
+
+/// Lỗi giải đường namespace: không có, hoặc gặp sub-namespace `pub(pkg)` bị ẩn.
+enum LoiNs {
+    KhongCo,
+    An(String),
 }
 
 impl<'a> Lowerer<'a> {
@@ -36,64 +42,118 @@ impl<'a> Lowerer<'a> {
         self.ns_target(name).is_some()
     }
 
-    /// **ST-869 (VD-894)**: `pub(test)` chỉ thấy trong `test fn` / `vis test` cục bộ, không
-    /// bao giờ qua `pkg.*`.
-    pub(crate) fn test_only_duoc_thay(&self, from_pkg: bool) -> bool {
-        !from_pkg && (self.trong_test || self.opts.cho_pub_test)
+    /// **ST-880d**: cùng gói `ChuSoHuu` với module đích `m`? (`!from_pkg && owner_imp == owner_mod`)
+    pub(crate) fn cung_goi_mod(&self, m: u16, from_pkg: bool) -> bool {
+        !from_pkg
+            && self
+                .exports_cua(m)
+                .is_some_and(|e| e.owner == self.opts.owner)
     }
 
-    /// **ST-872b (VD-896)**: tra `segs` (bắt đầu bằng bí danh namespace đã `use`) qua các
-    /// sub-namespace `pub use`; trả đích cuối + cờ visibility.
-    fn ns_duong(&self, segs: &[String]) -> Option<DichNs> {
-        let dau = segs.first()?;
-        let ns = self.opts.ns_imports.iter().find(|n| &n.alias == dau)?;
+    /// **ST-880d**: tầm nhìn hiệu lực `vis` của mục trong module `m` có thấy từ tệp hiện tại không.
+    pub(crate) fn vis_duoc_thay_mod(&self, m: u16, vis: Visibility, from_pkg: bool) -> bool {
+        match vis {
+            Visibility::Public => true,
+            Visibility::Package => self.cung_goi_mod(m, from_pkg),
+            Visibility::Private => false,
+        }
+    }
+
+    /// **ST-880d**: như trên với ngữ cảnh `cung_goi` đã tính sẵn (dùng cho `TraitSig`).
+    pub(crate) fn vis_duoc_thay_ctx(&self, vis: Visibility, cung_goi: bool) -> bool {
+        match vis {
+            Visibility::Public => true,
+            Visibility::Package => cung_goi,
+            Visibility::Private => false,
+        }
+    }
+
+    /// **ST-880d**: chẩn đoán chuẩn khi gặp mục `pub(pkg)` ngoài gói.
+    pub(crate) fn bao_pub_pkg(&mut self, ten: &str, span: Span) {
+        self.diag(
+            &NAME_CODES[0],
+            format!(
+                "mục `{ten}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
+            ),
+            span,
+        );
+    }
+
+    /// Tra `segs` (bắt đầu bằng bí danh namespace đã `use`) qua các sub-namespace
+    /// `pub use`/`pub(pkg) use`; kiểm `Visibility::Package` theo chủ sở hữu từng module.
+    fn ns_duong(&self, segs: &[String]) -> Result<DichNs, LoiNs> {
+        let dau = segs.first().ok_or(LoiNs::KhongCo)?;
+        let ns = self
+            .opts
+            .ns_imports
+            .iter()
+            .find(|n| &n.alias == dau)
+            .ok_or(LoiNs::KhongCo)?;
         let mut dich = DichNs {
             target: ns.target.clone(),
             from_pkg: ns.from_pkg,
-            qua_pub_ns: false,
         };
         for seg in &segs[1..] {
             let ImportTarget::Mod(m) = dich.target else {
-                return None;
+                return Err(LoiNs::KhongCo);
             };
-            let ex = self.exports_cua(m)?;
-            let (_, t) = ex.namespaces.iter().find(|(n, _)| n == seg)?;
-            dich.target = t.clone();
-            dich.qua_pub_ns = true;
+            let ex = self.exports_cua(m).ok_or(LoiNs::KhongCo)?;
+            let (_, t, nvis) = ex
+                .namespaces
+                .iter()
+                .find(|(n, _, _)| n == seg)
+                .cloned()
+                .ok_or(LoiNs::KhongCo)?;
+            if !self.vis_duoc_thay_mod(m, nvis, dich.from_pkg) {
+                return Err(LoiNs::An(seg.clone()));
+            }
+            dich.target = t;
         }
-        Some(dich)
+        Ok(dich)
     }
 
-    /// **ST-872b**: tìm ký hiệu xuất `name` của module `m` (ưu tiên bảng xuất kể cả re-export).
-    pub(crate) fn xuat_item_mod(&self, m: u16, name: &str) -> Option<u32> {
+    /// **ST-880d**: tìm ký hiệu xuất `name` của module `m` kèm tầm nhìn hiệu lực tại `m`
+    /// (ưu tiên bảng xuất kể cả re-export `pub from`/`pub(pkg) from`; fallback bảng ký hiệu).
+    pub(crate) fn xuat_item_mod(&self, m: u16, name: &str) -> Option<(u32, Visibility)> {
         if let Some(ex) = self.exports_cua(m) {
-            if let Some((_, s)) = ex.items.iter().find(|(n, _)| n == name) {
-                return Some(*s);
+            if let Some((_, s, v)) = ex.items.iter().find(|(n, _, _)| n == name) {
+                return Some((*s, *v));
             }
         }
-        self.symbols.find_in_mod(m, name)
+        let s = self.symbols.find_in_mod(m, name)?;
+        Some((s, self.symbols.visibility_of(s as usize)))
     }
 
-    /// **ST-872b**: quyền thấy ký hiệu `sym` qua đường namespace `dich`.
-    fn sym_duoc_thay_ns(&self, target: &ImportTarget, sym: u32, dich: &DichNs) -> bool {
-        if dich.qua_pub_ns {
-            return self.symbols.visibility_of(sym as usize) == Visibility::Public;
+    /// **ST-880d**: quyền thấy ký hiệu `sym` (tầm nhìn hiệu lực `vis`) qua đường namespace `dich`.
+    fn sym_duoc_thay_ns(
+        &self,
+        target: &ImportTarget,
+        sym: u32,
+        vis: Visibility,
+        dich: &DichNs,
+    ) -> bool {
+        let ImportTarget::Mod(m) = target else {
+            return true;
+        };
+        let i = sym as usize;
+        let mh = self.symbols.mod_of.get(i).copied().unwrap_or(u16::MAX);
+        if mh == u16::MAX || mh == self.opts.mod_id || *m == self.opts.mod_id {
+            return true;
         }
-        self.thay_sym_module(target, sym, dich.from_pkg)
+        self.vis_duoc_thay_mod(*m, vis, dich.from_pkg)
     }
 
     /// Quyền thấy kiểu/trait tên `name` của đích `dich` (kiểm ký hiệu nếu có).
     fn ten_xuat_duoc_thay(&self, dich: &DichNs, name: &str) -> bool {
         if let ImportTarget::Mod(m) = &dich.target {
-            if let Some(sym) = self.xuat_item_mod(*m, name) {
-                return self.sym_duoc_thay_ns(&dich.target, sym, dich);
+            if let Some((sym, vis)) = self.xuat_item_mod(*m, name) {
+                return self.sym_duoc_thay_ns(&dich.target, sym, vis, dich);
             }
         }
         true
     }
 
-    /// **ST-869 (VD-894)**: `pub(test)` chỉ thấy trong `test fn` / `vis test` cục bộ, không
-    /// bao giờ qua `pkg.*`.
+    /// **ST-880d**: là pattern newtype nhìn thấy qua namespace (kiểm tầm nhìn hiệu lực).
     pub(crate) fn la_newtype_pattern(&self, path: &[String]) -> bool {
         if path.len() == 1 {
             return self.newtypes.iter().any(|(x, _)| x == &path[0]);
@@ -105,7 +165,7 @@ impl<'a> Lowerer<'a> {
         if self.newtypes.iter().any(|(x, _)| x == &joined) {
             return true;
         }
-        let Some(dich) = self.ns_duong(&path[..path.len() - 1]) else {
+        let Ok(dich) = self.ns_duong(&path[..path.len() - 1]) else {
             return false;
         };
         let ImportTarget::Mod(m) = &dich.target else {
@@ -130,37 +190,20 @@ impl<'a> Lowerer<'a> {
         self.la_newtype_pattern(&path)
     }
 
-    /// **ST-869 (VD-894)**: trait nhập từ module khác là `pub(test)` và bị ẩn ở ngữ cảnh hiện tại.
-    pub(crate) fn trait_bi_an(&self, name: &str) -> bool {
+    /// **ST-880d**: trait nhập từ module khác bị ẩn vì `pub(pkg)` ngoài gói.
+    pub(crate) fn trait_khong_thay(&self, name: &str) -> bool {
         self.traits_ngoai
             .iter()
-            .any(|t| t.name == name && t.test_only && !self.test_only_duoc_thay(t.from_pkg))
+            .any(|t| t.name == name && !self.vis_duoc_thay_ctx(t.vis, t.cung_goi))
     }
 
-    /// Quyền thấy ký hiệu `sym` của module đích từ tệp hiện tại.
-    pub(crate) fn thay_sym_module(&self, target: &ImportTarget, sym: u32, from_pkg: bool) -> bool {
-        let ImportTarget::Mod(m) = target else {
-            return true;
-        };
-        let i = sym as usize;
-        let mh = self.symbols.mod_of.get(i).copied().unwrap_or(u16::MAX);
-        if mh == u16::MAX || mh == self.opts.mod_id || *m == self.opts.mod_id {
-            return true;
-        }
-        match self.symbols.visibility_of(i) {
-            Visibility::Public => true,
-            Visibility::TestOnly => self.test_only_duoc_thay(from_pkg),
-            Visibility::Private => false,
-        }
-    }
-
-    /// Tìm ký hiệu cấp tệp `name` trong module đích theo phép kiểm visibility.
+    /// Tìm ký hiệu cấp tệp `name` trong module đích theo phép kiểm visibility hiệu lực.
     fn sym_xuat(&self, target: &ImportTarget, name: &str, from_pkg: bool) -> Option<u32> {
         let ImportTarget::Mod(m) = target else {
             return None;
         };
-        let sym = self.xuat_item_mod(*m, name)?;
-        if self.thay_sym_module(target, sym, from_pkg) {
+        let (sym, vis) = self.xuat_item_mod(*m, name)?;
+        if self.vis_duoc_thay_mod(*m, vis, from_pkg) {
             Some(sym)
         } else {
             None
@@ -173,8 +216,8 @@ impl<'a> Lowerer<'a> {
             ImportTarget::Mod(m) => self.exports_cua(*m).and_then(|e| {
                 e.types
                     .iter()
-                    .find(|(n, _)| n == name)
-                    .map(|(_, t)| t.clone())
+                    .find(|(n, _, _)| n == name)
+                    .map(|(_, t, _)| t.clone())
             }),
             ImportTarget::Std(m) => {
                 if m != "sqlite" {
@@ -209,21 +252,29 @@ impl<'a> Lowerer<'a> {
         if !self.la_ns_alias(&segs[0]) {
             return None;
         }
-        let dich = self.ns_duong(&segs[..segs.len() - 1])?;
+        let dich = match self.ns_duong(&segs[..segs.len() - 1]) {
+            Ok(d) => d,
+            Err(LoiNs::An(seg)) => {
+                self.bao_pub_pkg(&seg, span);
+                return Some(Type::Error);
+            }
+            Err(LoiNs::KhongCo) => return None,
+        };
         let last = segs[segs.len() - 1].clone();
         if let ImportTarget::Mod(m) = &dich.target {
-            if let Some(sym) = self.xuat_item_mod(*m, &last) {
-                if !self.sym_duoc_thay_ns(&dich.target, sym, &dich) {
-                    let msg = if self.symbols.visibility_of(sym as usize) == Visibility::TestOnly {
-                        format!(
-                            "mục `{last}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
-                        )
+            if let Some((sym, vis)) = self.xuat_item_mod(*m, &last) {
+                if !self.sym_duoc_thay_ns(&dich.target, sym, vis, &dich) {
+                    if vis == Visibility::Package {
+                        self.bao_pub_pkg(&last, span);
                     } else {
-                        format!(
-                            "mục `{last}` không phải `pub` hoặc không xuất hiện ở namespace này"
-                        )
-                    };
-                    self.diag(&NAME_CODES[0], msg, span);
+                        self.diag(
+                            &NAME_CODES[0],
+                            format!(
+                                "mục `{last}` không phải `pub` hoặc không xuất hiện ở namespace này"
+                            ),
+                            span,
+                        );
+                    }
                     return Some(Type::Error);
                 }
             }
@@ -263,7 +314,7 @@ impl<'a> Lowerer<'a> {
             return None;
         }
         let segs: Vec<String> = name.split('.').map(str::to_string).collect();
-        let dich = self.ns_duong(&segs[..segs.len() - 1])?;
+        let dich = self.ns_duong(&segs[..segs.len() - 1]).ok()?;
         let last = &segs[segs.len() - 1];
         if !self.ten_xuat_duoc_thay(&dich, last) {
             return None;
@@ -282,7 +333,7 @@ impl<'a> Lowerer<'a> {
             return None;
         }
         let segs: Vec<String> = name.split('.').map(str::to_string).collect();
-        let dich = self.ns_duong(&segs[..segs.len() - 1])?;
+        let dich = self.ns_duong(&segs[..segs.len() - 1]).ok()?;
         let last = &segs[segs.len() - 1];
         if !self.ten_xuat_duoc_thay(&dich, last) {
             return None;
@@ -342,9 +393,23 @@ impl<'a> Lowerer<'a> {
         let (_, name_span) = *path.last()?;
         let last = names[names.len() - 1].clone();
         let dich = if path.len() == 2 {
-            self.ns_duong(&names[..1])?
+            match self.ns_duong(&names[..1]) {
+                Ok(d) => d,
+                Err(LoiNs::An(seg)) => {
+                    self.bao_pub_pkg(&seg, name_span);
+                    return Some(HExpr::Error { span });
+                }
+                Err(LoiNs::KhongCo) => return None,
+            }
         } else {
-            self.ns_duong(&names[..names.len() - 1])?
+            match self.ns_duong(&names[..names.len() - 1]) {
+                Ok(d) => d,
+                Err(LoiNs::An(seg)) => {
+                    self.bao_pub_pkg(&seg, name_span);
+                    return Some(HExpr::Error { span });
+                }
+                Err(LoiNs::KhongCo) => return None,
+            }
         };
         let base_span = path[0].1;
         match &dich.target {
@@ -359,20 +424,20 @@ impl<'a> Lowerer<'a> {
                 let sym_opt = self.xuat_item_mod(m, &last);
                 let xuat_type = self
                     .exports_cua(m)
-                    .is_some_and(|e| e.types.iter().any(|(n, _)| n == &last));
-                if let Some(sym) = sym_opt {
-                    if !self.sym_duoc_thay_ns(&dich.target, sym, &dich) {
-                        let vis = self.symbols.visibility_of(sym as usize);
-                        let msg = if vis == Visibility::TestOnly {
-                            format!(
-                                "mục `{last}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
-                            )
+                    .is_some_and(|e| e.types.iter().any(|(n, _, _)| n == &last));
+                if let Some((sym, vis)) = sym_opt {
+                    if !self.sym_duoc_thay_ns(&dich.target, sym, vis, &dich) {
+                        if vis == Visibility::Package {
+                            self.bao_pub_pkg(&last, name_span);
                         } else {
-                            format!(
-                                "module `{first}` ({duong}) không có mục `{last}` hoặc mục không `pub`"
-                            )
-                        };
-                        self.diag(&NAME_CODES[0], msg, name_span);
+                            self.diag(
+                                &NAME_CODES[0],
+                                format!(
+                                    "module `{first}` ({duong}) không có mục `{last}` hoặc mục không `pub`"
+                                ),
+                                name_span,
+                            );
+                        }
                         return Some(HExpr::Error { span });
                     }
                     if xuat_type {
@@ -395,17 +460,9 @@ impl<'a> Lowerer<'a> {
                         span: name_span,
                     });
                 }
-                let chi_test = self.xuat_item_mod(m, &last).is_some_and(|sym| {
-                    self.symbols.visibility_of(sym as usize) == Visibility::TestOnly
-                        && !self.sym_duoc_thay_ns(&dich.target, sym, &dich)
-                });
-                let msg = if chi_test {
-                    format!(
-                        "mục `{last}` là `pub(test)` — chỉ dùng trong `test fn`/`vis test` cục bộ, không thấy ở mã sản phẩm"
-                    )
-                } else {
-                    format!("module `{first}` ({duong}) không có mục `{last}` hoặc mục không `pub`")
-                };
+                let msg = format!(
+                    "module `{first}` ({duong}) không có mục `{last}` hoặc mục không `pub`"
+                );
                 self.diag(&NAME_CODES[0], msg, name_span);
                 Some(HExpr::Error { span })
             }
@@ -472,7 +529,7 @@ impl<'a> Lowerer<'a> {
             .opts
             .ns_imports
             .iter()
-            .filter(|n| n.is_pub)
+            .filter(|n| n.vis != Visibility::Private)
             .map(|n| n.alias.clone())
             .collect();
         for alias in ns_pub {

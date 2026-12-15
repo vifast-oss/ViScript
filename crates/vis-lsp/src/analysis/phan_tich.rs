@@ -62,8 +62,6 @@ pub struct DinhNghiaNgoai {
     pub ten: String,
     pub uri: String,
     pub range: (u32, u32, u32, u32),
-    /// **ST-879**: khai báo `pub(test)` — chỉ hợp lệ khi con trỏ nằm trong `test fn`/`bench fn`.
-    pub test_only: bool,
 }
 
 /// Kết quả: văn bản **đã chuẩn hoá** (mốc của span) + chẩn đoán **đã sắp** + dữ liệu hover/completion.
@@ -72,13 +70,9 @@ pub struct KetQua {
     pub ds: Vec<ChanDoan>,
     /// Item cấp tệp (fn/record/enum/alias/const/trait) — thứ tự khai.
     pub items: Vec<GoiY>,
-    /// **ST-879**: item `pub(test)` nhập từ module cục bộ khác — chỉ gợi ý trong `test fn`.
-    pub items_test: Vec<GoiY>,
     /// **ST-868 (VD-894)**: namespace module đã `use` trong tệp chính — `(alias, thành viên)` cho
     /// completion sau `alias.` (`use ./util as u` ⇒ `u.`; `from` không nằm ở đây).
     pub ns_goi_y: Vec<(String, Vec<GoiY>)>,
-    /// **ST-879**: thành viên `pub(test)` của namespace cục bộ — chỉ gợi ý trong `test fn`.
-    pub ns_goi_y_test: Vec<(String, Vec<GoiY>)>,
     /// Biến/tham số có kiểu suy ra: `(tên, kiểu đã `show`)`.
     pub bien: Vec<(String, String)>,
     /// **ST-100**: trường của `type` — `(tên kiểu, gợi ý)` để hover `p.x` / khai báo `x: int`.
@@ -262,9 +256,7 @@ pub fn phan_tich(text: &str, mode: Mode) -> KetQua {
         text: lexed.text.clone(),
         ds,
         items,
-        items_test: Vec::new(),
         ns_goi_y: Vec::new(),
-        ns_goi_y_test: Vec::new(),
         bien,
         truong,
         phuong,
@@ -336,18 +328,6 @@ fn ten_pat(pat: &HPat, ten: &mut Vec<String>) {
         }
         _ => {}
     }
-}
-
-/// **ST-879**: byte có nằm trong thân `test fn`/`bench fn` cấp tệp không (để lọc `pub(test)`).
-pub(crate) fn trong_test_fn(hir: &vis_hir::hir::Hir, byte: usize) -> bool {
-    hir.items.iter().any(|it| match it {
-        HItem::Fn(f) => {
-            matches!(f.kind, vis_hir::FnKind::Test | vis_hir::FnKind::Bench)
-                && f.span.start <= byte
-                && byte <= f.span.end
-        }
-        _ => false,
-    })
 }
 
 /// Gom biến/tham số **có kiểu** từ HIR (syms của `let` là `PatBind` và không mang kiểu).

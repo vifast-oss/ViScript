@@ -736,13 +736,13 @@ fn rename_tham_so_trung_ten_ham_khong_cham_ten_ham() {
     );
 }
 
-/// **ST-879**: references xuyên tệp cho hàm `pub(test)` vẫn tìm thấy khai báo + lời gọi.
+/// **ST-880d**: references xuyên tệp cho hàm `pub(pkg)` cùng gói vẫn tìm thấy khai báo + lời gọi.
 #[test]
-fn references_xuyen_hai_tep_pub_test() {
+fn references_xuyen_hai_tep_pub_pkg() {
     let d = tmp("refs-pubtest");
     let util = d.join("util.vis");
     let main = d.join("main.vis");
-    std::fs::write(&util, "pub(test) fn noi_bo(a: int) -> int:\n    a\n").unwrap();
+    std::fs::write(&util, "pub(pkg) fn noi_bo(a: int) -> int:\n    a\n").unwrap();
     std::fs::write(
         &main,
         "use ./util\n\ntest fn kiem():\n    print(util.noi_bo(1))\n",

@@ -6,15 +6,18 @@ use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 
 use vis_diag::{MODULE_CODES, NAME_CODES};
+use vis_syntax::use_spec::{doc_use, UseBinding, UseMode, Visibility};
+use vis_syntax::NodeKind;
 
 use crate::lock_meta::{GoiKhoa, Khoa};
 
 use super::super::duong_dan::{
-    chon_tep_pkg, chuan_hoa, goc_goi_dir, kiem_cay_goi, rel_cua, ung_vien,
+    chuan_hoa, doc_tep_goi_moi, goc_goi_dir, kiem_cay_goi, rel_cua, ung_vien,
 };
 use super::{DichUse, Nap};
 
-/// Chủ sở hữu một tệp đang nạp — quyết định tập phụ thuộc được phép (`ADR-026` §2.3).
+/// Chủ sở hữu một tệp đang nạp — quyết định tập phụ thuộc được phép (`ADR-026` §2.3) và
+/// biên `Visibility::Package` cùng gói (`ADR-033`).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum ChuSoHuu {
     Goc,
@@ -33,6 +36,50 @@ impl ChuSoHuu {
             ChuSoHuu::Goi(n, v) => format!("`{n}@{v}`"),
         }
     }
+
+    /// **ST-880d (ADR-033)**: khoá ổn định để so cùng gói giữa loader và tầng hạ/LSP.
+    pub(super) fn khoa(&self) -> String {
+        match self {
+            ChuSoHuu::Goc => "goc".to_string(),
+            ChuSoHuu::ThanhVien(n) => format!("tv:{n}"),
+            ChuSoHuu::Goi(n, v) => format!("goi:{n}@{v}"),
+        }
+    }
+}
+
+/// **ST-880d (ADR-033)**: đọc `use_spec` của một tệp trong gói cho cổng `entry`
+/// (`.vish` đọc vùng khai báo đầu tệp như loader).
+fn bindings_cua_tep(
+    text: &str,
+    path: &Path,
+) -> Result<Vec<UseBinding>, (&'static vis_diag::Code, String)> {
+    let mode = match path.extension().and_then(|x| x.to_str()) {
+        Some("vish") => vis_syntax::Mode::Command,
+        _ => vis_syntax::Mode::Script,
+    };
+    let parsed = vis_syntax::parse(text, mode);
+    if let Some(d) = parsed.diagnostics.first() {
+        return Err((d.code, d.message.clone()));
+    }
+    if mode == vis_syntax::Mode::Command {
+        let norm = &parsed.text;
+        let mut end = 0usize;
+        let mut da_gap = false;
+        for n in parsed.cst.root.children() {
+            match n.kind {
+                NodeKind::CmdKhai => {
+                    end = end.max(n.span.end);
+                    da_gap = true;
+                }
+                _ if !da_gap => {}
+                _ => break,
+            }
+        }
+        let prefix = norm.get(..end.min(norm.len())).unwrap_or("");
+        let po = vis_syntax::parse(prefix, vis_syntax::Mode::Script);
+        return Ok(doc_use(&po.cst.root, &po.cst.tokens, &po.text));
+    }
+    Ok(doc_use(&parsed.cst.root, &parsed.cst.tokens, &parsed.text))
 }
 
 fn tim_alias(map: &BTreeMap<String, String>, alias: &str) -> Option<String> {
@@ -149,14 +196,16 @@ impl Nap<'_> {
         Ok((g, root))
     }
 
-    /// **ST-880 (ADR-026 §2.3)**: `use pkg/<alias>[/<module>]` — Strict Dependency Isolation
-    /// (cấm phantom ⇒ `VS0706`, dev-dep ở mã sản phẩm ⇒ `VS0301`), đa major theo `(name, ver)`.
+    /// **ST-880 (ADR-026 §2.3) + ST-880d (ADR-033 §3)**: `use pkg/<alias>` giải thẳng
+    /// `goi.entry`; `use pkg/<alias>/<s1>[/...]` chỉ đi theo chuỗi `pub use` mức `Public` từ
+    /// `entry` (Phương án A — khoá cổng `entry`, chặn deep-import tuyệt đối, chu trình
+    /// `VS0702`), không quét thẳng tệp nội bộ trên đĩa.
     fn giai_pkg(
         &mut self,
         seg: &[String],
         owner: &ChuSoHuu,
         cho_dev: bool,
-    ) -> Result<(PathBuf, String), (&'static vis_diag::Code, String)> {
+    ) -> Result<DichUse, (&'static vis_diag::Code, String)> {
         let Some(alias) = seg.get(1).filter(|s| !s.is_empty()) else {
             return Err((
                 &MODULE_CODES[5],
@@ -194,17 +243,99 @@ impl Nap<'_> {
         };
         let (name, ver) = (name.to_string(), ver.to_string());
         let (g, root) = self.lay_goi_root(&name, &ver)?;
-        let relpath = chon_tep_pkg(&root, &g, &seg[2..])
-            .map_err(|e| (&MODULE_CODES[5], format!("{e} (VS0706)")))?;
-        let full = chuan_hoa(&root.join(&relpath));
-        if !full.starts_with(&root) {
+        let entry_rel = g.entry.clone();
+        let mut cur_path = chuan_hoa(&root.join(&entry_rel));
+        if !cur_path.starts_with(&root) || !cur_path.is_file() {
             return Err((
                 &MODULE_CODES[5],
-                format!("đường dẫn `{relpath}` của gói `{name}@{ver}` thoát biên (VS0706)"),
+                format!(
+                    "gói `{name}@{ver}`: `entry` `{entry_rel}` không có hoặc thoát biên (VS0706)"
+                ),
             ));
         }
-        let rel = format!("pkg/{name}@{ver}/{relpath}");
-        Ok((full, rel))
+        if seg.len() == 2 {
+            let rel = format!("pkg/{name}@{ver}/{entry_rel}");
+            return Ok(DichUse::Mod(cur_path, rel));
+        }
+        // **ST-880d Phương án A**: khoá cổng `entry` — chỉ theo `pub use` (`Visibility::Public`).
+        let goi_owner = ChuSoHuu::Goi(name.clone(), ver.clone());
+        let segs = &seg[2..];
+        let mut da_tham: Vec<PathBuf> = vec![cur_path.clone()];
+        for (k, s_k) in segs.iter().enumerate() {
+            if k >= 16 || da_tham.len() > 16 {
+                return Err((
+                    &MODULE_CODES[1],
+                    format!("chu trình cổng `entry` của gói `{alias}` quá 16 bậc (VS0702)"),
+                ));
+            }
+            let cur_rel = cur_path
+                .strip_prefix(&root)
+                .map(|p| p.to_string_lossy().replace('\\', "/"))
+                .map_err(|_| {
+                    (
+                        &MODULE_CODES[5],
+                        format!("đường dẫn nội bộ của gói `{alias}` thoát biên (VS0706)"),
+                    )
+                })?;
+            let text = doc_tep_goi_moi(&root, &cur_rel)?;
+            let binds = bindings_cua_tep(&text, &cur_path)?;
+            let b = binds
+                .iter()
+                .find(|b| {
+                    b.mode == UseMode::Namespace
+                        && b.vis == Visibility::Public
+                        && b.local_name() == *s_k
+                })
+                .ok_or_else(|| {
+                    (
+                        &NAME_CODES[0],
+                        format!(
+                            "module `{}` là nội bộ của gói `{alias}` — chỉ nhập qua cổng công khai `entry` hoặc khai `pub use` ở entry",
+                            segs[..=k].join("/")
+                        ),
+                    )
+                })?;
+            let tu_dir = cur_path.parent().unwrap_or(&root).to_path_buf();
+            let dich = self.giai_use_moi(&b.path, &tu_dir, &goi_owner, false)?;
+            let cuoi = k + 1 == segs.len();
+            match dich {
+                DichUse::Std(m) => {
+                    if cuoi {
+                        return Ok(DichUse::Std(m));
+                    }
+                    return Err((
+                        &NAME_CODES[0],
+                        format!(
+                            "module `{}` là nội bộ của gói `{alias}` — chỉ nhập qua cổng công khai `entry` hoặc khai `pub use` ở entry",
+                            segs[..=k].join("/")
+                        ),
+                    ));
+                }
+                DichUse::Mod(p, rel) => {
+                    let p_can = chuan_hoa(&p);
+                    if !p_can.starts_with(&root) {
+                        return Err((
+                            &MODULE_CODES[5],
+                            format!("đường dẫn nội bộ của gói `{name}@{ver}` thoát biên (VS0706)"),
+                        ));
+                    }
+                    if cuoi {
+                        return Ok(DichUse::Mod(p_can, rel));
+                    }
+                    if da_tham.contains(&p_can) || da_tham.len() >= 16 {
+                        return Err((
+                            &MODULE_CODES[1],
+                            format!(
+                                "chu trình `pub use` tại cổng `entry` của gói `{alias}` (VS0702)"
+                            ),
+                        ));
+                    }
+                    da_tham.push(p_can.clone());
+                    cur_path = p_can;
+                }
+            }
+        }
+        unreachable!("vòng lặp cổng entry luôn trả ở đoạn cuối")
     }
 
     /// **ST-868 (VD-894)** — đích của một `use`/`from` sau khi giải đường dẫn.
@@ -221,8 +352,7 @@ impl Nap<'_> {
             return Ok(DichUse::Std(m2));
         }
         if dau == "pkg" {
-            let (p, r) = self.giai_pkg(path, owner, cho_dev)?;
-            return Ok(DichUse::Mod(p, r));
+            return self.giai_pkg(path, owner, cho_dev);
         }
         let mut ten_parts: Vec<&str> = Vec::new();
         for s in path {
@@ -244,7 +374,16 @@ impl Nap<'_> {
                 .find(|(_, (nn, vv))| nn == n && vv == v)
                 .map(|(r, _)| r.clone())
                 .unwrap_or_else(|| chuan_hoa(&self.goc_du_an)),
-            _ => chuan_hoa(&self.goc_du_an),
+            // **ST-880d (ADR-033 §2.3)**: thành viên workspace chỉ thấy trong thư mục chính
+            // mình — `use ../other_member/...` thoát biên ⇒ VS0701.
+            ChuSoHuu::ThanhVien(n) => match &self.khoa {
+                Ok(k) => match k.workspace_members.get(n) {
+                    Some(tv) => chuan_hoa(&self.goc_khoa.join(&tv.path)),
+                    None => chuan_hoa(&self.goc_du_an),
+                },
+                Err(_) => chuan_hoa(&self.goc_du_an),
+            },
+            ChuSoHuu::Goc => chuan_hoa(&self.goc_du_an),
         };
         let mut norm = base.clone();
         for comp in Path::new(&ten).components() {
