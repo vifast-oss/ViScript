@@ -14,6 +14,84 @@ use super::ngoai::{doc_dong_tran, loi, Runner, MAX_DONG, MAX_STDIN};
 /// **ST-950**: trần đầu ra mỗi chiều stdout/stderr của một stage ngoài (8 MiB).
 pub(crate) const MAX_OUT: usize = 8 * 1024 * 1024;
 
+/// **ST-1042** — trần đọc tệp qua `fs.read`/`read_bytes`/`read_lines`/`read_raw` (16 MiB).
+pub(crate) const MAX_DOC_FS: usize = 16 * 1024 * 1024;
+
+/// **ST-1042** — mở tệp thường an toàn (Unix dùng `O_NONBLOCK` để FIFO không treo trước
+/// khi `fstat` kịp từ chối; từ chối mọi loại không phải tệp thường).
+#[cfg(unix)]
+pub(crate) fn mo_tep_thuong(p: &str) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let fl = rustix::fs::OFlags::NONBLOCK.bits() as i32;
+    let f = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(fl)
+        .open(p)?;
+    if !f.metadata()?.file_type().is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
+    Ok(f)
+}
+
+#[cfg(not(unix))]
+pub(crate) fn mo_tep_thuong(p: &str) -> std::io::Result<std::fs::File> {
+    let f = std::fs::File::open(p)?;
+    if !f.metadata()?.file_type().is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
+    Ok(f)
+}
+
+/// **ST-1042** — đọc từ handle đã mở có trần (`take(max+1)`) và kiểm tệp thường.
+pub(crate) fn doc_tep_tu_file(f: &mut std::fs::File, max: usize) -> std::io::Result<Vec<u8>> {
+    use std::io::Read;
+    let md = f.metadata()?;
+    if !md.file_type().is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
+    if md.len() > max as u64 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("vượt trần {max} byte"),
+        ));
+    }
+    let mut b = Vec::new();
+    f.take((max as u64) + 1).read_to_end(&mut b)?;
+    if b.len() > max {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("vượt trần {max} byte"),
+        ));
+    }
+    Ok(b)
+}
+
+/// **ST-1042** — đọc byte một đường dẫn có trần.
+pub(crate) fn doc_duong_dan(p: &str, max: usize) -> std::io::Result<Vec<u8>> {
+    let mut f = mo_tep_thuong(p)?;
+    doc_tep_tu_file(&mut f, max)
+}
+
+/// **ST-1042** — đọc chuỗi UTF-8 một đường dẫn có trần.
+pub(crate) fn doc_chuoi_duong_dan(p: &str, max: usize) -> std::io::Result<String> {
+    let b = doc_duong_dan(p, max)?;
+    String::from_utf8(b).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "stream did not contain valid UTF-8",
+        )
+    })
+}
+
 /// Kết quả một luồng đọc ống ngoài: `(byte đã đọc tối đa trần, có vượt trần không)`.
 type KetDoc = std::io::Result<(Vec<u8>, bool)>;
 /// Handle luồng đọc ống ngoài (đặt alias tránh `clippy::type_complexity`).
@@ -271,5 +349,26 @@ mod tests {
         let mut big = Cursor::new(vec![b'a'; MAX_DONG + 1]);
         let e = doc_dong_tran(&mut big, MAX_DONG).unwrap_err();
         assert!(e.contains("vượt trần") && e.contains("8 MiB"), "{e}");
+    }
+    #[test]
+    fn st1042_doc_tep_tu_file_chan_qua_tran() {
+        let d = std::env::temp_dir().join(format!("vis-host-1042-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let nho = d.join("nho");
+        std::fs::write(&nho, b"abc").unwrap();
+        let lon = d.join("lon");
+        let f = std::fs::File::create(&lon).unwrap();
+        f.set_len(super::MAX_DOC_FS as u64 + 1).unwrap();
+        drop(f);
+        let mut f = std::fs::File::open(&lon).unwrap();
+        let e = super::doc_tep_tu_file(&mut f, super::MAX_DOC_FS).unwrap_err();
+        assert!(e.to_string().contains("vượt trần"), "{e}");
+        let mut f = std::fs::File::open(&nho).unwrap();
+        assert_eq!(
+            super::doc_tep_tu_file(&mut f, super::MAX_DOC_FS).unwrap(),
+            b"abc"
+        );
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

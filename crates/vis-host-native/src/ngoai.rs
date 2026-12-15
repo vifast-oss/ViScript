@@ -14,7 +14,10 @@ use vis_core::{Abort, Trap, Value};
 use vis_diag::RUNTIME_CODES;
 use vis_syntax::Span;
 
-use crate::ngoai_stream::{doc_ong_co_tran, gop_doc, MAX_OUT};
+use crate::ngoai_stream::{
+    doc_chuoi_duong_dan, doc_duong_dan, doc_ong_co_tran, doc_tep_tu_file, gop_doc, mo_tep_thuong,
+    MAX_DOC_FS, MAX_OUT,
+};
 
 /// Runner cho chương trình ngoài.
 pub struct Runner {
@@ -309,9 +312,8 @@ fn tach_dong(s: &str) -> Value {
 /// `goc_proc` = `/proc/self/fd` ở production; **tham số hoá** để test được nhánh "không đọc được
 /// `/proc`" mà không cần unmount procfs.
 pub(crate) fn doc_theo_handle(p: &str, goc_proc: &Path) -> Result<DocQuaHandle, String> {
-    use std::io::Read as _;
     let loi = |e: std::io::Error| format!("không đọc được `{p}`: {e}");
-    let mut f = std::fs::File::open(p).map_err(loi)?;
+    let mut f = mo_tep_thuong(p).map_err(loi)?;
     #[cfg(unix)]
     let danh_tinh = {
         use std::os::unix::fs::MetadataExt;
@@ -324,8 +326,9 @@ pub(crate) fn doc_theo_handle(p: &str, goc_proc: &Path) -> Result<DocQuaHandle, 
         (0u64, 0u64)
     };
     let duong_dan = duong_dan_cua_handle(&f, goc_proc);
-    let mut noi_dung = String::new();
-    f.read_to_string(&mut noi_dung).map_err(loi)?;
+    let bytes = doc_tep_tu_file(&mut f, MAX_DOC_FS).map_err(loi)?;
+    let noi_dung = String::from_utf8(bytes)
+        .map_err(|_| format!("không đọc được `{p}`: stream did not contain valid UTF-8"))?;
     Ok(DocQuaHandle {
         noi_dung,
         danh_tinh,
@@ -604,7 +607,7 @@ impl vis_core::host::LineReader for FileLines {
 impl vis_core::host::FsHost for Runner {
     fn read(&mut self, p: &str) -> Result<String, String> {
         self.nhat_ky("read", p);
-        std::fs::read_to_string(p).map_err(|e| format!("không đọc được `{p}`: {e}"))
+        doc_chuoi_duong_dan(p, MAX_DOC_FS).map_err(|e| format!("không đọc được `{p}`: {e}"))
     }
 
     /// **ST-124 (VD-130b)**: mở **một lần** rồi trả `(nội dung, dev, ino)` của **chính handle** đó —
@@ -612,14 +615,14 @@ impl vis_core::host::FsHost for Runner {
     /// trỏ tới (chống TOCTOU kiểm-rồi-mở) mà **không** cần `unsafe`.
     #[cfg(unix)]
     fn read_danh_tinh(&mut self, p: &str) -> Result<(String, u64, u64), String> {
-        use std::io::Read as _;
         use std::os::unix::fs::MetadataExt;
         self.nhat_ky("read", p);
         let loi = |e: std::io::Error| format!("không đọc được `{p}`: {e}");
-        let mut f = std::fs::File::open(p).map_err(loi)?;
+        let mut f = mo_tep_thuong(p).map_err(loi)?;
         let md = f.metadata().map_err(loi)?;
-        let mut s = String::new();
-        f.read_to_string(&mut s).map_err(loi)?;
+        let bytes = doc_tep_tu_file(&mut f, MAX_DOC_FS).map_err(loi)?;
+        let s = String::from_utf8(bytes)
+            .map_err(|_| format!("không đọc được `{p}`: stream did not contain valid UTF-8"))?;
         Ok((s, md.dev(), md.ino()))
     }
 
@@ -652,7 +655,7 @@ impl vis_core::host::FsHost for Runner {
     /// **cùng** ngữ nghĩa với mock.
     fn read_lines(&mut self, p: &str) -> Result<Vec<String>, String> {
         self.nhat_ky("read_lines", p);
-        std::fs::read_to_string(p)
+        doc_chuoi_duong_dan(p, MAX_DOC_FS)
             .map(|s| vis_core::host::chia_dong(&s))
             .map_err(|e| format!("không đọc được `{p}`: {e}"))
     }
@@ -661,7 +664,7 @@ impl vis_core::host::FsHost for Runner {
     /// **ST-888**: mỗi dòng có trần `MAX_DONG` (8 MiB), vượt ⇒ trap tại điểm kéo.
     fn open_lines(&mut self, p: &str) -> Result<Box<dyn vis_core::host::LineReader>, String> {
         self.nhat_ky("open_lines", p);
-        let f = std::fs::File::open(p).map_err(|e| format!("không đọc được `{p}`: {e}"))?;
+        let f = mo_tep_thuong(p).map_err(|e| format!("không đọc được `{p}`: {e}"))?;
         Ok(Box::new(FileLines::mo(f)))
     }
 
@@ -878,7 +881,7 @@ impl vis_core::host::FsHost for Runner {
     /// tệp/thư mục/lỗi đọc ⇒ `Err` **dữ liệu**.
     fn read_bytes(&mut self, p: &str) -> Result<Vec<u8>, String> {
         self.nhat_ky("read_bytes", p);
-        std::fs::read(p).map_err(|e| format!("không đọc được `{p}`: {e}"))
+        doc_duong_dan(p, MAX_DOC_FS).map_err(|e| format!("không đọc được `{p}`: {e}"))
     }
 
     /// **VD-270 (fsbytes)**: ghi **toàn bộ** `data` (`std::fs::write`: tạo mới hoặc cắt rồi ghi);

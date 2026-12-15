@@ -18,7 +18,7 @@
 
 use std::collections::VecDeque;
 use std::ffi::{OsStr, OsString};
-use std::io::{self, Read as _, Write as _};
+use std::io::{self, Write as _};
 use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 #[cfg(unix)]
 use std::os::unix::ffi::OsStrExt;
@@ -28,6 +28,7 @@ use rustix::fs::{self, AtFlags, Mode, OFlags};
 
 use vis_core::host::DAU_QUYEN;
 
+use crate::ngoai_stream::{doc_tep_tu_file, MAX_DOC_FS};
 use crate::quyen::{Quyen, QuyenCap};
 
 /// **ST-300m1** — `io::Error` từ errno **theo nền** (không hardcode số của Linux).
@@ -196,7 +197,7 @@ fn mo_duoi_goc(goc: &Path, rel: &Path, cuoi: OFlags, mode: Mode) -> io::Result<O
     #[cfg(target_os = "linux")]
     {
         use rustix::fs::{openat2, ResolveFlags};
-        let co = cuoi | OFlags::CLOEXEC | OFlags::NOFOLLOW;
+        let co = cuoi | OFlags::CLOEXEC | OFlags::NOFOLLOW | OFlags::NONBLOCK;
         match openat2(
             &root,
             rel,
@@ -211,12 +212,12 @@ fn mo_duoi_goc(goc: &Path, rel: &Path, cuoi: OFlags, mode: Mode) -> io::Result<O
     }
     // Fallback (macOS/BSD/kernel < 5.6): mở từng thành phần, không đi theo symlink ở bất kỳ cấp.
     // Không O_DIRECTORY: Darwin trả ENOTDIR cho symlink; ELOOP mới ánh xạ VS0604.
-    let giua = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+    let giua = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC | OFlags::NONBLOCK;
     let mut cur = root;
     let n = ds.len();
     for (i, x) in ds.iter().enumerate() {
         let fl = if i + 1 == n {
-            cuoi | OFlags::CLOEXEC | OFlags::NOFOLLOW
+            cuoi | OFlags::CLOEXEC | OFlags::NOFOLLOW | OFlags::NONBLOCK
         } else {
             giua
         };
@@ -229,25 +230,30 @@ fn mo_duoi_goc(goc: &Path, rel: &Path, cuoi: OFlags, mode: Mode) -> io::Result<O
 /// (dùng cho `fs.read_lines_stream` giữ fd, không mở lại theo tên).
 pub(crate) fn mo_doc_dong(goc: &Path, rel: &Path) -> io::Result<std::fs::File> {
     let fd = mo_duoi_goc(goc, rel, OFlags::RDONLY, Mode::empty())?;
+    kiem_tep_thuong(&fd)?;
     Ok(std::fs::File::from(fd))
 }
 
 /// Đọc UTF-8 từ `rel` dưới `goc`; từ chối symlink ở mọi thành phần.
 pub(crate) fn doc(goc: &Path, rel: &Path) -> io::Result<String> {
     let fd = mo_duoi_goc(goc, rel, OFlags::RDONLY, Mode::empty())?;
+    kiem_tep_thuong(&fd)?;
     let mut f = std::fs::File::from(fd);
-    let mut s = String::new();
-    f.read_to_string(&mut s)?;
-    Ok(s)
+    let bytes = doc_tep_tu_file(&mut f, MAX_DOC_FS)?;
+    String::from_utf8(bytes).map_err(|_| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "stream did not contain valid UTF-8",
+        )
+    })
 }
 
 /// Đọc byte thô.
 pub(crate) fn doc_byte(goc: &Path, rel: &Path) -> io::Result<Vec<u8>> {
     let fd = mo_duoi_goc(goc, rel, OFlags::RDONLY, Mode::empty())?;
+    kiem_tep_thuong(&fd)?;
     let mut f = std::fs::File::from(fd);
-    let mut b = Vec::new();
-    f.read_to_end(&mut b)?;
-    Ok(b)
+    doc_tep_tu_file(&mut f, MAX_DOC_FS)
 }
 
 /// **ST-310c** — đọc UTF-8 `rel` dưới gốc `goc` cho plugin tĩnh; cùng đường `openat2` với
@@ -278,6 +284,7 @@ pub(crate) fn ghi_de(goc: &Path, rel: &Path, data: &[u8]) -> io::Result<()> {
         OFlags::WRONLY | OFlags::CREATE | OFlags::TRUNC,
         Mode::from_raw_mode(0o666),
     )?;
+    kiem_tep_thuong(&fd)?;
     let mut f = std::fs::File::from(fd);
     f.write_all(data)
 }
@@ -290,6 +297,7 @@ pub(crate) fn ghi_them(goc: &Path, rel: &Path, data: &[u8]) -> io::Result<()> {
         OFlags::WRONLY | OFlags::CREATE | OFlags::APPEND,
         Mode::from_raw_mode(0o666),
     )?;
+    kiem_tep_thuong(&fd)?;
     let mut f = std::fs::File::from(fd);
     f.write_all(data)
 }
@@ -473,6 +481,7 @@ pub(crate) fn thay_the(goc_a: &Path, a: &Path, goc_b: &Path, b: &Path) -> io::Re
 /// Chép tệp: nguồn mở **đọc** an toàn, đích `O_CREAT|O_EXCL` (không ghi đè) như host cũ.
 pub(crate) fn chep(goc_a: &Path, a: &Path, goc_b: &Path, b: &Path) -> io::Result<()> {
     let fd = mo_duoi_goc(goc_a, a, OFlags::RDONLY, Mode::empty())?;
+    kiem_tep_thuong(&fd)?;
     let mut nguon = std::fs::File::from(fd);
     let fd = mo_duoi_goc(
         goc_b,
@@ -498,6 +507,15 @@ pub(crate) fn chep(goc_a: &Path, a: &Path, goc_b: &Path, b: &Path) -> io::Result
 /// Lỗi **dữ liệu** (không phải vi phạm quyền) cho metadata — `FsGuard` ghép tiền tố host cũ.
 fn loi_data(msg: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, msg)
+}
+
+fn kiem_tep_thuong(fd: &OwnedFd) -> io::Result<()> {
+    let st = fs::fstat(fd).map_err(io::Error::from)?;
+    if fs::FileType::from_raw_mode(st.st_mode).is_file() {
+        Ok(())
+    } else {
+        Err(loi_data("không phải tệp thường"))
+    }
 }
 
 /// Mở thư mục cho các thành phần `ds` (đã phân giải, không symlink) dưới `goc`.

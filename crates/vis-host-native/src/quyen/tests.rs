@@ -531,3 +531,51 @@ fn doc_proc_status_khi_proc_doc_duoc_khong_bi_vs0604() {
         c.display()
     );
 }
+
+/// **ST-1042** — đọc/ghi đường cap từ chối FIFO nhanh, chặn đọc tệp quá trần 16 MiB.
+#[cfg(unix)]
+#[test]
+fn st1042_fifo_va_tran_doc_duong_cap_va_khong_cap() {
+    let d = tam("st1042");
+    let root = d.join("root");
+    std::fs::create_dir_all(&root).expect("root");
+    let fifo = root.join("fifo");
+    let st = std::process::Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .expect("mkfifo");
+    assert!(st.success());
+    assert!(crate::quyen_mo::doc(&root, std::path::Path::new("fifo")).is_err());
+    assert!(crate::quyen_mo::doc_byte(&root, std::path::Path::new("fifo")).is_err());
+    assert!(crate::quyen_mo::ghi_de(&root, std::path::Path::new("fifo"), b"x").is_err());
+    assert!(crate::quyen_mo::chep(
+        &root,
+        std::path::Path::new("fifo"),
+        &root,
+        std::path::Path::new("out")
+    )
+    .is_err());
+    assert!(!root.join("out").exists(), "đích không được tạo");
+
+    let lon = root.join("lon");
+    let f = std::fs::File::create(&lon).unwrap();
+    f.set_len(crate::ngoai_stream::MAX_DOC_FS as u64 + 1)
+        .unwrap();
+    drop(f);
+    let e = crate::quyen_mo::doc(&root, std::path::Path::new("lon")).unwrap_err();
+    assert!(e.to_string().contains("vượt trần"), "{e}");
+    assert!(crate::quyen_mo::doc_byte(&root, std::path::Path::new("lon")).is_err());
+
+    // Nhánh không cap (Runner) cũng chặn FIFO và tệp quá trần.
+    let mut r = crate::ngoai::Runner::default();
+    let fifo_s = fifo.to_string_lossy().to_string();
+    let e = r.read(&fifo_s).unwrap_err();
+    assert!(e.contains("tệp thường"), "{e}");
+    let lon_s = lon.to_string_lossy().to_string();
+    let e = r.read(&lon_s).unwrap_err();
+    assert!(e.contains("vượt trần"), "{e}");
+    std::fs::write(root.join("ok"), "hi").unwrap();
+    let ok_s = root.join("ok").to_string_lossy().to_string();
+    assert_eq!(r.read(&ok_s).unwrap(), "hi");
+    let _ = std::fs::remove_dir_all(&d);
+}
