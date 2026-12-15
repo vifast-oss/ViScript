@@ -14,7 +14,7 @@ use super::resolver::{
 };
 use super::semver::{Version, VersionReq};
 use super::store::{duong_tuong_doi, GoiNoiDung};
-use super::vis_toml::{la_ten_hop_le, parse_vis_toml, DepToml, VisToml};
+use super::vis_toml::{doc_toml_co_tran, la_ten_hop_le, parse_vis_toml, DepToml, VisToml};
 
 pub const REGISTRY_MAC_DINH: &str = "https://pkg.vifast.org";
 
@@ -104,8 +104,7 @@ pub fn mo_rong_url(s: &str) -> Result<String, String> {
 
 fn doc_toml_dir(dir: &Path) -> Result<VisToml, String> {
     let p = dir.join("vis.toml");
-    let src = std::fs::read_to_string(&p)
-        .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    let src = doc_toml_co_tran(&p)?;
     parse_vis_toml(&src).map_err(|e| format!("{}: {e}", p.display()))
 }
 
@@ -429,16 +428,14 @@ pub struct ThanhVien {
 /// Đọc `vis.toml` gốc và các thành viên workspace.
 pub fn doc_du_an(goc: &Path) -> Result<DuAn, String> {
     let p = goc.join("vis.toml");
-    let root_src = std::fs::read_to_string(&p)
-        .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    let root_src = doc_toml_co_tran(&p)?;
     let root = parse_vis_toml(&root_src).map_err(|e| format!("{}: {e}", p.display()))?;
     let mut thanh_vien = Vec::new();
     if let Some(ws) = &root.workspace {
         for m in &ws.members {
             let dir = goc.join(m);
             let mp = dir.join("vis.toml");
-            let src = std::fs::read_to_string(&mp)
-                .map_err(|e| format!("không đọc được `{}`: {e}", mp.display()))?;
+            let src = doc_toml_co_tran(&mp)?;
             let tom = parse_vis_toml(&src).map_err(|e| format!("{}: {e}", mp.display()))?;
             if tom.name.is_empty() {
                 return Err(format!(

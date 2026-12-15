@@ -551,12 +551,58 @@ pub fn tim_vis_toml(bat_dau: &Path) -> Option<PathBuf> {
     None
 }
 
+/// **ST-1055** — trần manifest `vis.toml` (16 MiB, cùng ngưỡng lock/bundle).
+pub(super) const TRAN_TOML_BYTES: usize = 16 * 1024 * 1024;
+
+/// **ST-1055** — đọc `vis.toml` có trần: từ chối symlink/không-phải-tệp-thường trước khi mở
+/// (FIFO không treo), kiểm lại trên handle đã mở và đọc `take(max+1)` (chống phình sau kiểm).
+pub(super) fn doc_toml_co_tran(p: &Path) -> Result<String, String> {
+    use std::io::Read;
+    let loi = |e: std::io::Error| format!("không đọc được `{}`: {e}", p.display());
+    let md = std::fs::symlink_metadata(p).map_err(loi)?;
+    if !md.file_type().is_file() {
+        return Err(format!(
+            "`{}` không phải tệp thường (hoặc là symlink)",
+            p.display()
+        ));
+    }
+    if md.len() > TRAN_TOML_BYTES as u64 {
+        return Err(format!(
+            "`{}` vượt trần {} byte",
+            p.display(),
+            TRAN_TOML_BYTES
+        ));
+    }
+    let f = std::fs::File::open(p).map_err(loi)?;
+    if !f
+        .metadata()
+        .map(|m| m.file_type().is_file())
+        .unwrap_or(false)
+    {
+        return Err(format!(
+            "`{}` không phải tệp thường (hoặc là symlink)",
+            p.display()
+        ));
+    }
+    let mut b = Vec::new();
+    f.take((TRAN_TOML_BYTES as u64) + 1)
+        .read_to_end(&mut b)
+        .map_err(loi)?;
+    if b.len() > TRAN_TOML_BYTES {
+        return Err(format!(
+            "`{}` vượt trần {} byte",
+            p.display(),
+            TRAN_TOML_BYTES
+        ));
+    }
+    String::from_utf8(b).map_err(|_| format!("`{}` không phải UTF-8", p.display()))
+}
+
 pub fn doc_vis_toml(bat_dau: &Path) -> Result<Option<(PathBuf, VisToml)>, String> {
     let Some(p) = tim_vis_toml(bat_dau) else {
         return Ok(None);
     };
-    let src = std::fs::read_to_string(&p)
-        .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    let src = doc_toml_co_tran(&p)?;
     let t = parse_vis_toml(&src).map_err(|e| format!("{}: {e}", p.display()))?;
     Ok(Some((p, t)))
 }
@@ -587,8 +633,7 @@ pub fn tim_goc_workspace(bat_dau: &Path) -> Result<Option<PathBuf>, String> {
             {
                 return Ok(None);
             }
-            let src = std::fs::read_to_string(&cand)
-                .map_err(|e| format!("không đọc được `{}`: {e}", cand.display()))?;
+            let src = doc_toml_co_tran(&cand)?;
             let wt = parse_vis_toml(&src).map_err(|e| format!("{}: {e}", cand.display()))?;
             if let Some(ws) = &wt.workspace {
                 let goc_c = std::fs::canonicalize(&dir).unwrap_or_else(|_| dir.clone());
@@ -734,5 +779,39 @@ mod tests {
                 }
             }
         }
+    }
+    #[test]
+    fn st1055_doc_toml_co_tran_chan_qua_tran() {
+        let d = tmp("st1055");
+        let p = d.join("vis.toml");
+        let f = std::fs::File::create(&p).unwrap();
+        f.set_len(TRAN_TOML_BYTES as u64 + 1).unwrap();
+        drop(f);
+        let e = doc_vis_toml(&d).unwrap_err();
+        assert!(e.contains("vượt trần"), "{e}");
+        let e2 = doc_toml_co_tran(&p).unwrap_err();
+        assert!(e2.contains("vượt trần"), "{e2}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn st1055_doc_toml_co_tran_tu_choi_symlink_va_fifo() {
+        let d = tmp("st1055u");
+        let that = d.join("that.toml");
+        std::fs::write(&that, "[package]\nname = \"a\"\nversion = \"0.1.0\"\n").unwrap();
+        let link = d.join("vis.toml");
+        std::os::unix::fs::symlink(&that, &link).unwrap();
+        let e = doc_toml_co_tran(&link).unwrap_err();
+        assert!(e.contains("symlink"), "{e}");
+        let fifo = d.join("fifo.toml");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        let e2 = doc_toml_co_tran(&fifo).unwrap_err();
+        assert!(e2.contains("tệp thường"), "{e2}");
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

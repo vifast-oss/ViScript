@@ -10,7 +10,7 @@ use super::lenh::{chan_o_thanh_vien, cwd, dung, ghi_lock_cua, goc_du_an, phan_ti
 use super::resolver::compat_major;
 use super::semver::{Version, VersionReq};
 use super::sua_toml;
-use super::vis_toml::{la_ten_hop_le, parse_vis_toml, DepToml};
+use super::vis_toml::{doc_toml_co_tran, la_ten_hop_le, parse_vis_toml, DepToml};
 use super::{nguon, store};
 
 fn chuan_req_cli(raw: &str) -> Result<String, String> {
@@ -86,8 +86,8 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
     if !toml_path.is_file() {
         return Err("chưa có `vis.toml` — chạy `vis init` trước".to_string());
     }
-    let src = std::fs::read_to_string(&toml_path)
-        .map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
+    let src =
+        doc_toml_co_tran(&toml_path).map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
     let tom = parse_vis_toml(&src)?;
     let lock_path = cwd.join("vis.lock");
     if lock_path.is_file() {
@@ -107,7 +107,7 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
                 cwd.join(d)
             }
         };
-        let tsrc = std::fs::read_to_string(dir.join("vis.toml"))
+        let tsrc = doc_toml_co_tran(&dir.join("vis.toml"))
             .map_err(|e| format!("`{p}` không có vis.toml đọc được: {e}"))?;
         let t = parse_vis_toml(&tsrc).map_err(|e| format!("`{p}`: {e}"))?;
         if t.name.is_empty() {
@@ -287,8 +287,8 @@ pub(super) fn lenh_remove(args: &[String], net: &mut dyn NetHost) -> Result<(), 
     if !toml_path.is_file() {
         return Err("chưa có `vis.toml`".to_string());
     }
-    let src = std::fs::read_to_string(&toml_path)
-        .map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
+    let src =
+        doc_toml_co_tran(&toml_path).map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
     let lock_path = cwd.join("vis.lock");
     if lock_path.is_file() {
         let _ = doc_lock(&lock_path, true)?;

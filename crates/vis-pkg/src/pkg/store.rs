@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use vis_loader::home;
 use vis_loader::lock_meta::{bam as bam_noi_dung, bam_cay_v2, chuan_hoa, kiem_path};
 
-use super::vis_toml::{parse_vis_toml, DepToml};
+use super::vis_toml::{doc_toml_co_tran, parse_vis_toml, DepToml};
 
 /// Một tệp đã chuẩn hoá trong gói.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -42,8 +42,7 @@ impl GoiNoiDung {
             ));
         }
         let toml_path = root.join("vis.toml");
-        let src = std::fs::read_to_string(&toml_path)
-            .map_err(|e| format!("không đọc được `{}`: {e}", toml_path.display()))?;
+        let src = doc_toml_co_tran(&toml_path)?;
         let t = parse_vis_toml(&src).map_err(|e| format!("{}: {e}", toml_path.display()))?;
         if t.name.is_empty() {
             return Err(format!("`{}` thiếu `[package]`", toml_path.display()));
@@ -197,8 +196,7 @@ impl GoiNoiDung {
     /// đã cài (chặn lock bị sửa trỏ sang tệp khác có sẵn trong gói).
     pub fn kiem_entry(root: &Path, entry_mong: &str) -> Result<(), String> {
         let toml_path = root.join("vis.toml");
-        let src = std::fs::read_to_string(&toml_path)
-            .map_err(|e| format!("không đọc được `{}`: {e}", toml_path.display()))?;
+        let src = doc_toml_co_tran(&toml_path)?;
         let t = parse_vis_toml(&src).map_err(|e| format!("{}: {e}", toml_path.display()))?;
         let entry_thuc = t
             .entry

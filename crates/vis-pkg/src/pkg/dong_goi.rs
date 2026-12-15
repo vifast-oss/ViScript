@@ -10,7 +10,7 @@ use vis_loader::lock_meta::chuan_hoa;
 use super::archive;
 use super::lenh::TuyChon;
 use super::store::{self, GoiNoiDung};
-use super::vis_toml::{parse_vis_toml, DepToml, VisToml};
+use super::vis_toml::{doc_toml_co_tran, parse_vis_toml, DepToml, VisToml};
 use crate::pkg_sig;
 
 fn khop_seg(pat: &str, seg: &str) -> bool {
@@ -134,8 +134,7 @@ fn la_te_cam_goi(rel: &str, khoa_ky_rel: Option<&str>) -> bool {
 
 pub(super) fn dong_goi(cwd: &Path, tc: &TuyChon) -> Result<DongGoi, String> {
     let toml_p = cwd.join("vis.toml");
-    let src =
-        std::fs::read_to_string(&toml_p).map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
+    let src = doc_toml_co_tran(&toml_p).map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
     let t = parse_vis_toml(&src)?;
     if t.name.is_empty() {
         return Err("`vis.toml` thiếu `[package].name`".to_string());
