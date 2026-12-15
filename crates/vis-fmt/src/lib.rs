@@ -128,28 +128,18 @@ fn render_command(out: &ParseOutput) -> String {
 /// **chỉ có chú thích** (khi đó độ sâu lấy theo token thật kế tiếp, xem `dong_truoc` bên dưới).
 /// Đánh dấu mọi token nằm **trong** một node `Pattern` (kể cả node lồng) để `render` chỉ sửa
 /// hoa thường `some/ok/err` đúng ngữ cảnh pattern — không đụng tên hàm/phương thức.
-fn danh_dau_pattern(n: &Node, trong: &mut [bool]) {
-    if n.kind == NodeKind::Pattern {
-        for e in &n.elems {
-            danh_dau_subtree(e, trong);
-        }
-    }
-    for c in n.children() {
-        danh_dau_pattern(c, trong);
-    }
-}
-
-fn danh_dau_subtree(e: &Elem, trong: &mut [bool]) {
-    match e {
-        Elem::Token(i) => {
-            if let Some(o) = trong.get_mut(*i as usize) {
-                *o = true;
+fn danh_dau_pattern(n: &Node, trong_pat: bool, trong: &mut [bool]) {
+    let inp = trong_pat || n.kind == NodeKind::Pattern;
+    for e in &n.elems {
+        match e {
+            Elem::Token(i) => {
+                if inp {
+                    if let Some(o) = trong.get_mut(*i as usize) {
+                        *o = true;
+                    }
+                }
             }
-        }
-        Elem::Node(n) => {
-            for c in &n.elems {
-                danh_dau_subtree(c, trong);
-            }
+            Elem::Node(c) => danh_dau_pattern(c, inp, trong),
         }
     }
 }
@@ -162,7 +152,7 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
     // fmt đổi cả tên hàm/phương thức hợp lệ (`fn some`, `impl … fn ok`) khiến chương trình chạy
     // được thành `VS0302` sau khi format.
     let mut trong_pattern = vec![false; toks.len()];
-    danh_dau_pattern(&out.cst.root, &mut trong_pattern);
+    danh_dau_pattern(&out.cst.root, false, &mut trong_pattern);
 
     // Độ sâu khối **trước** mỗi token (INDENT/DEDENT là token rỗng, không in).
     let mut depth_truoc = Vec::with_capacity(toks.len());
@@ -289,7 +279,11 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
             // phần thụt lề, VD-39 không canh biểu thức ở vòng 1).
             if bracket_depth > 0 || matches!(t.text.as_str(), "|>" | "." | "?.") {
                 let tail = &gap[gap.rfind('\n').map_or(0, |k| k + 1)..];
-                dst.push_str(&tail.replace('\t', "    "));
+                if tail.contains('\t') {
+                    dst.push_str(&tail.replace('\t', "    "));
+                } else {
+                    dst.push_str(tail);
+                }
             } else {
                 push_indent(&mut dst, dong);
             }
