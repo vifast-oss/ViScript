@@ -153,7 +153,9 @@ pub(crate) fn percent_giai_ma(s: &str) -> Option<String> {
     while i < b.len() {
         if b[i] == b'%' && i + 2 < b.len() {
             let h = std::str::from_utf8(&b[i + 1..i + 3]).ok()?;
-            if let Ok(v) = u8::from_str_radix(h, 16) {
+            // **ST-1156**: chỉ đúng 2 chữ số hex (chặn `%+5` vì from_str_radix nhận `+`).
+            if h.bytes().all(|b| b.is_ascii_hexdigit()) {
+                let v = u8::from_str_radix(h, 16).ok()?;
                 out.push(v);
                 i += 3;
                 continue;

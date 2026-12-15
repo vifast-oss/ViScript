@@ -298,6 +298,13 @@ mod vd258_tests {
         );
         // `%` không hợp lệ được giữ nguyên (hành vi cũ), không panic.
         assert_eq!(percent_giai_ma("a%zzb").as_deref(), Some("a%zzb"));
+        // **ST-1156**: `%+5`/`%+A` không phải hex hợp lệ, giữ nguyên.
+        assert_eq!(percent_giai_ma("a%+5b").as_deref(), Some("a%+5b"));
+        assert_eq!(percent_giai_ma("%+A").as_deref(), Some("%+A"));
+        assert_eq!(
+            uri_thanh_duong_voi("file:///a%+5b.vis", false).as_deref(),
+            Some("/a%+5b.vis")
+        );
         assert_eq!(percent_giai_ma("%").as_deref(), Some("%"));
     }
 }
