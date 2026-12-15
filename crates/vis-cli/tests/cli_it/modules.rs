@@ -61,10 +61,15 @@ fn hai_tang_noi_dung_dung() {
 fn vm_va_interp_cung_ket_qua() {
     let p = tep("co-ban/main.vis");
     let a = chay(&["run", "--no-strict-caps", "--interp", &p], &[]);
+    // **ST-1011**: thư mục cache tạm riêng theo pid thay đường dẫn `/tmp/...` cứng
+    // (đúng dấu phân cách và không đua giữa các lần chạy song song trên Windows).
+    let cache = std::env::temp_dir().join(format!("vis-mod-cache-{}", std::process::id()));
+    let cache_s = cache.to_string_lossy().to_string();
     let b = chay(
         &["run", "--no-strict-caps", &p],
-        &[("XDG_CACHE_HOME", "/tmp/vis-mod-test-cache")],
+        &[("XDG_CACHE_HOME", &cache_s)],
     );
+    let _ = std::fs::remove_dir_all(&cache);
     assert_eq!(a.out, b.out);
     assert_eq!(a.code, b.code);
 }

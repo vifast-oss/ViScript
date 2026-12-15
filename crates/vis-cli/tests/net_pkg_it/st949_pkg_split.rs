@@ -268,6 +268,8 @@ fn st949_publish_don_tmp_mo_coi() {
 
 #[test]
 fn st949_publish_tmp_song_duoc_giu() {
+    // **ST-1011**: trên Linux giữ nhờ `/proc/<pid>` của tiến trình test còn sống;
+    // trên non-Linux cơ chế là mtime tươi (< 24h, tệp vừa ghi), không phải pid.
     let f = fixture("pubsong");
     let pid = std::process::id();
     let idx = f.chi_muc();
