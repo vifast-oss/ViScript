@@ -162,18 +162,12 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let v: i64 = match id {
                 StdId::BytesReadU16Le => u16::from_le_bytes([w[0], w[1]]) as i64,
                 StdId::BytesReadU16Be => u16::from_be_bytes([w[0], w[1]]) as i64,
-                StdId::BytesReadU32Le => {
-                    u32::from_le_bytes([w[0], w[1], w[2], w[3]]) as i64
+                StdId::BytesReadU32Le => u32::from_le_bytes([w[0], w[1], w[2], w[3]]) as i64,
+                StdId::BytesReadU32Be => u32::from_be_bytes([w[0], w[1], w[2], w[3]]) as i64,
+                StdId::BytesReadU64Le => {
+                    u64::from_le_bytes([w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]]) as i64
                 }
-                StdId::BytesReadU32Be => {
-                    u32::from_be_bytes([w[0], w[1], w[2], w[3]]) as i64
-                }
-                StdId::BytesReadU64Le => u64::from_le_bytes([
-                    w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7],
-                ]) as i64,
-                _ => u64::from_be_bytes([
-                    w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7],
-                ]) as i64,
+                _ => u64::from_be_bytes([w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]]) as i64,
             };
             Ok(Value::opt(Some(Value::Int(v))))
         }

@@ -18,6 +18,13 @@ base64.decode_url	(str) -> Result[list[int], Error]
 base64.encode	(list[int]) -> Result[str, Error]
 base64.encode_str	(str) -> str
 base64.encode_url	(list[int]) -> Result[str, Error]
+bit.band	(int, int) -> int
+bit.bnot	(int) -> int
+bit.bor	(int, int) -> int
+bit.bxor	(int, int) -> int
+bit.shl	(int, int) -> int
+bit.shr	(int, int) -> int
+bit.ushr	(int, int) -> int
 bytes.concat	(bytes, bytes) -> bytes
 bytes.ends_with	(bytes, bytes) -> bool
 bytes.from_hex	(str) -> Result[bytes, Error]
@@ -27,9 +34,21 @@ bytes.hex	(bytes) -> str
 bytes.index_of	(bytes, bytes) -> int?
 bytes.len	(bytes) -> int
 bytes.list	(bytes) -> list[int]
+bytes.read_u16_be	(bytes, int) -> int?
+bytes.read_u16_le	(bytes, int) -> int?
+bytes.read_u32_be	(bytes, int) -> int?
+bytes.read_u32_le	(bytes, int) -> int?
+bytes.read_u64_be	(bytes, int) -> int?
+bytes.read_u64_le	(bytes, int) -> int?
 bytes.slice	(bytes, int, int) -> bytes
 bytes.starts_with	(bytes, bytes) -> bool
 bytes.to_str	(bytes) -> Result[str, Error]
+bytes.write_u16_be	(bytes, int, int) -> Result[bytes, Error]
+bytes.write_u16_le	(bytes, int, int) -> Result[bytes, Error]
+bytes.write_u32_be	(bytes, int, int) -> Result[bytes, Error]
+bytes.write_u32_le	(bytes, int, int) -> Result[bytes, Error]
+bytes.write_u64_be	(bytes, int, int) -> Result[bytes, Error]
+bytes.write_u64_le	(bytes, int, int) -> Result[bytes, Error]
 crypto.ct_eq	(str, str) -> bool
 crypto.hex_decode	(str) -> Result[list[int], Error]
 crypto.hex_encode	(list[int]) -> Result[str, Error]

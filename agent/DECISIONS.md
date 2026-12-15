@@ -12213,3 +12213,19 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: 0 `unsafe`, 0 dep Cargo ngoài mới, `Value` 32 B, `VBC1 VERSION = 2`, `API-CODES = 59`,
   `R8 = 37/40`, R1-mềm 0 mục.
 - **Tiếp theo**: `[ST-00]` regen `agent/API-STD.txt` (427/27), đồng bộ docs/state; mở `ST-875`.
+
+### VD-899 — Chốt `ST-875` (`ADR-029`): `std/bit` 7 phép bit & đọc/ghi `u16/u32/u64` LE/BE trên `std/bytes` (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: Pha 4B (`VD-892`) hoàn thiện xử lý nhị phân: `SPEC.md` §4.6/§12 có 7 phép bit
+  nhưng chưa vào `std.*`, và `std/bytes` chưa có đọc/ghi số nguyên nhiều byte theo endian cho
+  giao thức/tệp nhị phân.
+- **Quyết định** (chi tiết [`ADR-029`](../docs/adr/ADR-029-bit-va-bytes-endian.md)):
+  1. Thêm module thứ **28** `std/bit` với 7 hàm `band/bor/bxor/bnot/shl/shr/ushr` trên `int` 64-bit
+     bù hai; `shl/shr/ushr` nhận `n ∈ 0..=63` (ngoài miền ⇒ trap `VS0501`), `shr` số học, `ushr` logic.
+  2. Thêm 12 hàm `bytes.read_u16_le/be`, `read_u32_le/be`, `read_u64_le/be` trả `int?` (`None` khi
+     offset/vượt biên; `u64` là bit pattern `i64` bù hai) và `bytes.write_u16_le/be`,
+     `write_u32_le/be`, `write_u64_le/be` trả `Result[bytes, Error]` (bytes mới; tràn `u16`/`u32`
+     hoặc vượt biên ⇒ `Err`).
+  3. `API-STD 427 → 446` (thêm 19 hàm), module **27 → 28**; `API-CODES` giữ `59`; 0 `unsafe`, 0 dep
+     Cargo ngoài mới, `Value` 32 B, `VBC1 VERSION = 2`.
+- **Tiếp theo**: `[ST-00]` regen `agent/API-STD.txt` (446/28), đồng bộ docs/state; mở `ST-876`.
