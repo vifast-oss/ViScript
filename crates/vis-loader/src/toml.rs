@@ -25,6 +25,8 @@ pub type Table = BTreeMap<String, Val>;
 const MAX_DO_SAU: usize = 64;
 /// **ST-890** — trần số đoạn trong một đường khoá chấm (`a.b.c…`).
 const MAX_DO_DAI_DUONG: usize = 64;
+/// **ST-1093** — trần tổng số giá trị/node TOML (chặn khuếch đại RAM từ vis.lock/vis.toml 16 MiB).
+const MAX_NODE: usize = 1_000_000;
 
 /// Phân tích toàn bộ văn bản TOML thành bảng gốc.
 pub fn parse(src: &str) -> Result<Table, String> {
@@ -32,6 +34,7 @@ pub fn parse(src: &str) -> Result<Table, String> {
         s: src,
         i: 0,
         line: 1,
+        node: 0,
     };
     let mut root = Table::new();
     let mut cur = Cur::Tbl(Vec::new());
@@ -146,6 +149,7 @@ struct P<'a> {
     s: &'a str,
     i: usize,
     line: usize,
+    node: usize,
 }
 
 impl P<'_> {
@@ -242,6 +246,7 @@ impl P<'_> {
             let Val::Arr(ds) = muc else {
                 return Err(self.loi(&format!("`{ten}` không phải bảng mảng")));
             };
+            self.dem_node()?;
             ds.push(Val::Tbl(Table::new()));
             *cur = Cur::Arr(duong.clone(), ds.len() - 1);
         } else {
@@ -292,10 +297,19 @@ impl P<'_> {
         }
     }
 
+    fn dem_node(&mut self) -> Result<(), String> {
+        self.node += 1;
+        if self.node > MAX_NODE {
+            return Err(self.loi(&format!("TOML vượt trần {MAX_NODE} node")));
+        }
+        Ok(())
+    }
+
     fn doc_val(&mut self, sau: usize) -> Result<Val, String> {
         if sau > MAX_DO_SAU {
             return Err(self.loi("giá trị lồng quá sâu (tối đa 64 tầng)"));
         }
+        self.dem_node()?;
         match self.peek() {
             Some('"') => {
                 if self.s[self.i..].starts_with("\"\"\"") {
@@ -662,5 +676,19 @@ mod tests {
             let r = std::panic::catch_unwind(|| parse(&text));
             assert!(r.is_ok(), "panic ca={ca} seed={} input={text:?}", s);
         }
+    }
+    #[test]
+    fn st1093_parser_tran_tong_node() {
+        let mut s = String::from("a = [");
+        for i in 0..=1_000_000 {
+            if i > 0 {
+                s.push(',');
+            }
+            s.push('0');
+        }
+        s.push(']');
+        let e = parse(&s).unwrap_err();
+        assert!(e.contains("trần"), "{e}");
+        assert!(parse("a = [1, 2, 3]\n").is_ok());
     }
 }
