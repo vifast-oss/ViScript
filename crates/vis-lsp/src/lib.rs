@@ -196,6 +196,15 @@ mod vd258_tests {
             duong_thanh_uri(Path::new("\\\\server\\share\\a b.vis"), true),
             "file://server/share/a%20b.vis"
         );
+        // Windows canonicalize() trả verbatim `\\?\...` — phải bỏ tiền tố, không mã hoá `?`.
+        assert_eq!(
+            duong_thanh_uri(Path::new("\\\\?\\C:\\a b\\é.vis"), true),
+            "file:///C:/a%20b/%C3%A9.vis"
+        );
+        assert_eq!(
+            duong_thanh_uri(Path::new("\\\\?\\UNC\\server\\share\\a b.vis"), true),
+            "file://server/share/a%20b.vis"
+        );
         assert_eq!(
             duong_thanh_uri(Path::new("/tmp/a#b%c?.vis"), false),
             "file:///tmp/a%23b%25c%3F.vis"

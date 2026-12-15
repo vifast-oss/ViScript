@@ -93,7 +93,14 @@ pub(crate) fn duong_thanh_uri(p: &std::path::Path, windows: bool) -> String {
     }
     let s = p.to_string_lossy();
     if windows {
-        let s = s.replace('\\', "/");
+        let mut s = s.replace('\\', "/");
+        // Windows `canonicalize()` trả đường dẫn verbatim `\\?\C:\...` (hoặc `\\?\UNC\server\share`)
+        // — bỏ tiền tố để URI chuẩn `file:///C:/...` / `file://server/share/...` (không thành `file://%3F/...`).
+        if let Some(rest) = s.strip_prefix("//?/UNC/") {
+            s = format!("//{rest}");
+        } else if let Some(rest) = s.strip_prefix("//?/") {
+            s = rest.to_string();
+        }
         if let Some(rest) = s.strip_prefix("//") {
             // UNC: `file://server/share/...` (authority), không phải `file:////`.
             return format!("file://{}", ma_hoa(rest));
