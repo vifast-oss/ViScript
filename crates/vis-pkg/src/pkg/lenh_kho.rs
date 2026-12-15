@@ -280,29 +280,42 @@ fn lay_noi_dung_cho_vendor(cwd: &Path, g: &GoiKhoa) -> Result<GoiNoiDung, String
             .join(format!("{a}.tar.gz"))
     });
     if let Some(p) = cache_arc {
-        if let Ok(bytes) = std::fs::read(&p) {
-            if let Some(a) = &g.archive_sha256 {
-                let thuc = archive::sha256_hex(&bytes);
-                if &thuc != a {
+        // **ST-1014**: không nạp cache archive quá trần vào bộ nhớ; cache lệch hash/quá
+        // lớn bị xoá để lần sync sau tải lại (khuôn `sparse::doc_cache`).
+        let cache_ok = match std::fs::metadata(&p) {
+            Ok(m) if m.len() as usize <= archive::MAX_TAR => true,
+            Ok(_) => {
+                let _ = std::fs::remove_file(&p);
+                false
+            }
+            Err(_) => false,
+        };
+        if cache_ok {
+            if let Ok(bytes) = std::fs::read(&p) {
+                if let Some(a) = &g.archive_sha256 {
+                    let thuc = archive::sha256_hex(&bytes);
+                    if &thuc != a {
+                        let _ = std::fs::remove_file(&p);
+                        return Err(format!(
+                            "{}: `{}@{}` archive_sha256 lệch vis.lock khi vendor",
+                            vis_diag::code(707),
+                            g.name,
+                            g.version
+                        ));
+                    }
+                }
+                let map = archive::boc_thu_muc_goc(archive::giai_tar_gz(&bytes)?);
+                let g2 = GoiNoiDung::tu_tar(&map, &g.name, &g.version, Some(&g.entry))?;
+                if g2.tree_sha256 != *tree {
                     return Err(format!(
-                        "{}: `{}@{}` archive_sha256 lệch vis.lock khi vendor",
+                        "{}: `{}@{}` tree_sha256 lệch khi vendor",
                         vis_diag::code(707),
                         g.name,
                         g.version
                     ));
                 }
+                return Ok(g2);
             }
-            let map = archive::boc_thu_muc_goc(archive::giai_tar_gz(&bytes)?);
-            let g2 = GoiNoiDung::tu_tar(&map, &g.name, &g.version, Some(&g.entry))?;
-            if g2.tree_sha256 != *tree {
-                return Err(format!(
-                    "{}: `{}@{}` tree_sha256 lệch khi vendor",
-                    vis_diag::code(707),
-                    g.name,
-                    g.version
-                ));
-            }
-            return Ok(g2);
         }
     }
     Err(format!(

@@ -703,14 +703,23 @@ fn giai_ma_cac_dong(txt: &str) -> Vec<String> {
 /// **ST-883** — ghi nhớ dự án đã dùng Global Store để `gc` giữ gói còn được tham chiếu.
 pub fn ghi_nhan_goc_du_an(goc: &Path) {
     let canon = std::fs::canonicalize(goc).unwrap_or_else(|_| goc.to_path_buf());
-    let raw = canon.to_string_lossy().to_string();
-    let p = home::store_known_roots();
-    if let Ok(txt) = std::fs::read_to_string(&p) {
-        if giai_ma_cac_dong(&txt).iter().any(|x| x == &raw) {
+    ghi_nhan_goc_vao(&home::store_known_roots(), &canon.to_string_lossy());
+}
+
+/// **ST-1014**: ghi một dòng vào tệp known-roots, từ chối nếu đích là symlink
+/// (không ghi xuyên link trồng sẵn — đồng bộ bất biến ST-994/1002).
+fn ghi_nhan_goc_vao(p: &Path, raw: &str) {
+    if let Ok(md) = std::fs::symlink_metadata(p) {
+        if md.file_type().is_symlink() {
             return;
         }
     }
-    let dong = ma_hoa_dong(&raw);
+    if let Ok(txt) = std::fs::read_to_string(p) {
+        if giai_ma_cac_dong(&txt).iter().any(|x| x == raw) {
+            return;
+        }
+    }
+    let dong = ma_hoa_dong(raw);
     if let Some(d) = p.parent() {
         let _ = std::fs::create_dir_all(d);
     }
@@ -718,7 +727,7 @@ pub fn ghi_nhan_goc_du_an(goc: &Path) {
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(&p)
+        .open(p)
     {
         let _ = writeln!(f, "{dong}");
     }
@@ -784,6 +793,21 @@ mod tests_st994 {
         let tmp = tao_tmp_kho_voi_stamp(&d, pid, 42, 8).unwrap();
         let md = tmp.symlink_metadata().unwrap();
         assert!(md.is_dir() && !md.file_type().is_symlink());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn st1014_known_roots_khong_ghi_xuyen_symlink() {
+        let d = std::env::temp_dir().join(format!("vis-st1014-kr-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let dich = d.join("dich");
+        std::fs::write(&dich, b"nguyen").unwrap();
+        let p = d.join("known-roots");
+        std::os::unix::fs::symlink(&dich, &p).unwrap();
+        ghi_nhan_goc_vao(&p, "/tmp/du-an");
+        assert_eq!(std::fs::read(&dich).unwrap(), b"nguyen");
+        assert!(p.symlink_metadata().unwrap().file_type().is_symlink());
         let _ = std::fs::remove_dir_all(&d);
     }
 }

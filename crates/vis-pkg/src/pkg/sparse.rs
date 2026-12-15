@@ -46,6 +46,11 @@ fn doc_chuoi_gioi_han(p: &Path, gioi_han: usize) -> Result<String, String> {
     String::from_utf8(b).map_err(|_| format!("`{}` không phải UTF-8", p.display()))
 }
 
+fn etag_hop_le(s: &str) -> bool {
+    let s = s.trim();
+    !s.is_empty() && s.len() <= 256 && !s.bytes().any(|b| b.is_ascii_control() || b == 0x7f)
+}
+
 fn doc_dep_json(alias: &str, v: &Value) -> Result<DepToml, String> {
     match v {
         Value::Str(s) => Ok(DepToml {
@@ -281,9 +286,12 @@ pub(super) fn liet_ke_https(
         }
         return Ok(ds);
     }
+    // **ST-1014**: ETag đọc từ cache không được chứa ký tự điều khiển (chặn header
+    // injection cục bộ vào `If-None-Match`) và có trần độ dài.
     let etag = std::fs::read_to_string(&p_etag)
         .ok()
-        .map(|s| s.trim().to_string());
+        .map(|s| s.trim().to_string())
+        .filter(|s| etag_hop_le(s));
     let mut headers = Vec::new();
     if let Some(e) = etag.clone() {
         if !e.is_empty() {
@@ -316,7 +324,8 @@ pub(super) fn liet_ke_https(
             .headers
             .iter()
             .find(|(k, _)| k.eq_ignore_ascii_case("etag"))
-            .map(|(_, v)| v.clone());
+            .map(|(_, v)| v.clone())
+            .filter(|v| etag_hop_le(v));
         can_ghi_cache = Some((s.clone(), etag));
         s
     } else {
@@ -791,5 +800,12 @@ mod tests {
         assert!(doc_cache(&big_cache, None).is_none());
         assert!(!big_cache.exists(), "cache quá trần phải bị xoá");
         let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1014_etag_loc_ky_tu_dieu_khien_bi_bo() {
+        assert!(etag_hop_le("\"abc\""));
+        assert!(!etag_hop_le(""));
+        assert!(!etag_hop_le("abc\r\nX-Evil: 1"));
+        assert!(!etag_hop_le(&"a".repeat(257)));
     }
 }

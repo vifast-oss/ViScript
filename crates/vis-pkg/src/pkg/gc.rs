@@ -139,6 +139,16 @@ fn vua_duoc_cai(p: &Path) -> bool {
     }
 }
 
+/// **ST-1014** — non-Linux không dò được pid: giữ khi mtime tươi (< 24h) hoặc ở tương lai
+/// (fail-safe giữ thừa hơn xoá nhầm tmp đang ghi; đối xứng `lenh_phat_hanh`).
+#[cfg(any(test, not(target_os = "linux")))]
+fn tmp_mtime_con_song(mt: std::time::SystemTime) -> bool {
+    match mt.elapsed() {
+        Ok(d) => d.as_secs() < 86400,
+        Err(_) => true,
+    }
+}
+
 /// **ST-883** — tmp đang được tiến trình còn sống giữ (`<pid>-<n>-<nano>`) thì không xoá.
 fn tmp_con_song(p: &Path) -> bool {
     let Some(ten) = p.file_name().and_then(|s| s.to_str()) else {
@@ -158,9 +168,25 @@ fn tmp_con_song(p: &Path) -> bool {
         p.metadata()
             .ok()
             .and_then(|m| m.modified().ok())
-            .and_then(|t| t.elapsed().ok())
-            .map(|d| d.as_secs() < 3600)
-            .unwrap_or(false)
+            .map(tmp_mtime_con_song)
+            .unwrap_or(true)
     };
     song
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st1014_tmp_mtime_tuong_lai_duoc_giu_va_nguong_24h() {
+        let now = std::time::SystemTime::now();
+        assert!(tmp_mtime_con_song(now));
+        assert!(tmp_mtime_con_song(
+            now + std::time::Duration::from_secs(3600)
+        ));
+        assert!(!tmp_mtime_con_song(
+            now - std::time::Duration::from_secs(86400 + 60)
+        ));
+    }
 }
