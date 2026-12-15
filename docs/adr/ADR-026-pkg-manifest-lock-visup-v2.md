@@ -1,38 +1,42 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ADR-026 — Hệ sinh thái Dự án, Quản lý Gói, `vis.lock` v4 & `visup` v2 (Thiết kế lại sạch 0-legacy)
+# ADR-026 — Hệ sinh thái Dự án, Quản lý Gói, `vis.lock` v4 & `visup` v2 (Thiết kế lại 100% sạch, 0-legacy cho `v0.7.0`)
 
 | Trường | Giá trị |
 |---|---|
-| **Trạng thái** | **`ACCEPTED`** — chốt bởi `VD-896` và mở rộng đóng gói phát hành bởi **`VD-902`** (Agent 0 & Chủ dự án, 2026-12-15); thay thế toàn bộ thiết kế cũ `ADR-011` / `ADR-013` ở phần tương thích v1/v2/v3; thi công **`ST-880` → `ST-880b` → `ST-880c`** → phát hành **`v0.7.0`** (`ST-881..882`) |
-| **Căn cứ** | Rà soát thực tế `crates/vis-pkg/src/pkg/{lenh.rs,vis_toml.rs,khoa.rs,goi.rs,nguon.rs,registry_http.rs,tar_b64.rs,gc.rs}`, `crates/vis-loader/src/lock_meta.rs`, `crates/vis-cli/src/cli/{new.rs,run.rs,check.rs,bundle.rs,doctor.rs}`, `crates/vis-up/src/{cli.rs,resolve.rs,self_cmd.rs,proxy.rs}`, `bin/vis-release`, `bin/vis-release-assets`, `editors/vscode/{package.json,extension.js,syntaxes/viscript.tmLanguage.json}`, `install.sh`/`install.ps1`, `docs/COMPATIBILITY.md` |
+| **Trạng thái** | **`ACCEPTED`** — chốt gốc bởi `VD-896`, bổ sung đóng gói phát hành bởi `VD-902`, và **đại tu sạch 0-legacy 100% cho `v0.7.0` bởi `VD-903`** (Agent 0 & Chủ dự án, 2026-12-15); thay thế hoàn toàn `ADR-011` / `ADR-013`; thi công **`ST-880` → `ST-880b` → `ST-880c`** → phát hành **`v0.7.0`** (`ST-881..882`) |
+| **Căn cứ** | Rà soát thực tế `crates/vis-pkg/src/pkg/{mod.rs,lenh.rs,vis_toml.rs,khoa.rs,goi.rs,nguon.rs,resolver.rs,registry_http.rs,tar_b64.rs,gc.rs}`, `crates/vis-loader/src/{lock_meta.rs,modules/nap.rs,modules/duong_dan.rs}`, `crates/vis-cli/src/{main.rs,cli/{new.rs,run.rs,check.rs,bundle.rs,doctor.rs}}`, `crates/vis-up/src/{cli.rs,resolve.rs,self_cmd.rs,proxy.rs}`, `bin/vis-release`, `bin/vis-release-assets`, `editors/vscode/{package.json,extension.js,syntaxes/viscript.tmLanguage.json}`, `install.sh`/`install.ps1`, `docs/COMPATIBILITY.md` |
 | **Phạm vi** | **0** `unsafe`; **0** phụ thuộc Cargo bên thứ ba mới (tái dùng `flate2` `rust_backend`, `sha2`, `ring`, `rustls`, `webpki-roots` đã có trong `Cargo.lock` & `vis-http`); **0** đổi `VBC1 VERSION = 2`, `Value = 32B`; giữ `R8 ≤ 40`, R1-mềm = 0 |
 
 ---
 
-## 1. Mười điểm nghẽn gốc trong hệ sinh thái hiện tại
+## 1. Mười hai điểm nghẽn gốc bị xoá sạch ở `v0.7.0` (0 tương thích ngược)
 
-1. **`vis.toml` không phải nguồn sự thật duy nhất**: `vis new` (`new.rs:119-149`) không tạo `vis.toml`; `vis pkg add`/`remove`/`update` (`lenh.rs:74-387`) chỉ đọc/ghi `vis.lock` mà **không đụng tới `vis.toml`** (làm lệch `manifest_hash` tự gãy `vis pkg install`); `vis_toml.rs:107` chỉ nhận 3 ngữ `vi|en|ja` (thiếu `zh`/`ko`) và parser `split(',')` vỡ khi chuỗi có dấu phẩy; không hỗ trợ `[dev-dependencies]`, `path = "../lib"`, hay `[workspace]`.
-2. **`vis pkg install` không tải được từ mạng**: `lenh.rs:132-207` chỉ đọc từ `.vis/store` cục bộ — dự án mới `git clone` chỉ có `vis.toml` + `vis.lock` chạy `vis pkg install` sẽ chết ngay với `"thiếu blob ... — chạy vis pkg add"`.
-3. **Nhân bản kho lưu trữ vào từng repo**: `goi.rs:150-172` chép cả `.vis/store/<sha>` lẫn `.vis/pkg/<name>/<ver>` vào từng dự án (10 dự án ⇒ 20 bản sao), làm phình đĩa và bẩn cây thư mục.
-4. **`vis.lock` nén thành 1 dòng JSON dài ngoằng (`khoa.rs:92-99`)**: không đọc nổi Git diff, dễ xung đột merge, mang nhiều mã di sản migrate v1/v2 (`so_phien_ban`, `nang_cap_lock`, `doc_lock_cho_migrate`), thiếu trường `source` từng gói.
-5. **Không thể phát triển & đóng gói thư viện thực tế**: không có `path` dependency (`{ path = "../mylib" }`), không có `vis pkg pack` / `publish` / `keygen` — tác giả phải tự viết `manifest.json` và tự tính SHA-256 từng file.
-6. **Giao thức Registry HTTP lỗi thời & tốn băng thông (`registry_http.rs`, `tar_b64.rs`)**: tải **một tệp `index.json` chứa cả thế giới** mỗi lần giải; bọc tarball không nén bằng **Base64 (`.tar.b64`)** làm phình +33% so với tar thô và gấp 4–6× so với `.tar.gz`; mặc định `VIS_REGISTRY` rơi về chuỗi thô `"registry"` trong CWD (`nguon.rs:137`).
-7. **Tên gói bất nhất**: `ADR-013` ví dụ `"vifast.org/vis/json"` có `/` nhưng `gc.rs:12` từ chối `/` và `duong_dan.rs:131` lấy component đầu làm tên gói đơn.
-8. **Phân mảnh 3 tệp cấu hình dự án & 2 thư mục home**: cùng một dự án có thể phải có `vis.toml` + `vis-toolchain.toml` + `.vis-version`; máy có `~/.visup`, cache bytecode riêng, và `.vis/` trong từng repo.
-9. **Vòng lặp cụt đường của `visup` (`cli.rs:143-205`, `self_cmd.rs:64-75`, `proxy.rs:62-68`)**: `visup toolchain install 0.6.0` **không tải được từ mạng** (đòi `--from-dir`/`--from-archive`), trong khi `visup update 0.6.0` từ chối số phiên bản rồi lại chỉ dẫn chạy `visup toolchain install 0.6.0`; `visup self update` đòi `--url`/`--sha256` thủ công; `visup update` không idempotent và không có `visup check`.
-10. **CLI chưa hiểu ngữ cảnh dự án**: không có `vis init`; không chạy được `vis run` / `vis check` / `vis fmt` / `vis doc` không tham số theo `vis.toml`; `[caps]` trong `vis.toml` mới parse chứ chưa nối vào `vis run`.
+Vì ViScript chưa phát hành ổn định `v1.0` và `v0.7.0` là bản đại tu kiến trúc sạch, **xoá bỏ triệt để mọi lớp di sản nửa vời** thay vì gánh mã tương thích cũ:
+
+1. **`vis.toml` không phải nguồn sự thật duy nhất**: `vis new` không tạo `vis.toml`; `vis pkg add`/`remove`/`update` chỉ chạm `vis.lock` không đụng `vis.toml`; `vis_toml.rs` chỉ nhận 3 ngữ và vỡ khi chuỗi có `,`; thiếu `[dev-dependencies]`, `path`, `url`, `[workspace]`.
+2. **Tồn tại `manifest.json` thủ công riêng cho từng gói**: tác giả gói phải viết thêm `manifest.json` và tự liệt kê SHA-256 từng tệp → **bỏ hoàn toàn `manifest.json`**; mỗi gói ViScript chỉ cần đúng **`vis.toml`**.
+3. **Không chia sẻ được thư viện khi chưa có central registry `pkg.vifast.org`**: nếu chỉ có registry + `path`, hai lập trình viên không thể cài gói của nhau qua GitHub → **thêm nguồn `url` `.tar.gz` trực tiếp & viết tắt `github:owner/repo@tag`** chạy được ngay ngày đầu `v0.7.0` không cần `git` hay server trung tâm.
+4. **`vis.lock` phình to & nén 1 dòng JSON + nhồi toàn bộ danh sách `files[]`**: khó đọc diff Git, phình hàng trăm dòng với gói nhiều tệp, cõng mã migrate v1/v2/v3 → **chuyển sang `vis.lock` v4 TOML nhiều dòng cực gọn** (~6 dòng/gói, chỉ lưu `archive_sha256` + `tree_sha256` Merkle root + `deps`, **bỏ `files[]`**, bỏ JSON/v1/v2/v3/`migrate`).
+5. **Nhân bản `.vis/store` & `.vis/pkg` vào từng repo + thiếu khoá đồng thời**: 10 dự án ⇒ 20 bản sao → **hợp nhất 1 kho toàn cục bất biến `$VIS_HOME/store/pkg/`** với ghi tạm + `rename` nguyên tử an toàn đa tiến trình.
+6. **Phân mảnh thư mục & tệp cấu hình di sản**: vừa có `~/.visup`/`VISUP_HOME`, vừa có `.vis/`, vừa có `vis-toolchain.toml` và `.vis-version` → **xoá hoàn toàn `VISUP_HOME`, `~/.visup`, `vis-toolchain.toml`, `.vis-version`**! Chỉ còn **1 gốc `$VIS_HOME` (`~/.vis`)** và **1 tệp dự án `vis.toml`**.
+7. **Không cách ly phụ thuộc & vỡ kim cương đa major**: `vis-loader` đọc phẳng `Vec<GoiKhoa>` cho phép ứng dụng `use pkg/sub_dep` không khai báo (phantom dependency), còn `resolver.rs` chết cứng `VS0704` khi gói A cần `http ^1.0` và gói B cần `http ^2.0` → **Strict Dependency Isolation + Multi-Major Coexistence (kiểu Cargo/pnpm)**.
+8. **`vis pkg install` không tải mạng & phải gõ 3 từ dài dòng**: dự án mới `git clone` không tự tải được; thao tác hằng ngày phải gõ `vis pkg add` → **đưa `vis add`/`remove`/`sync`/`update` lên cấp 1 (2 từ)** + **auto-sync minh bạch** khi `vis run`/`test`/`check`/`bench`.
+9. **Giao thức Registry HTTP lỗi thời**: tải `index.json` nguyên khối + gói `.tar.b64` phình 4–6× → **Sparse Index (`vispkg-sparse2`, ETag 304) + `.tar.gz` nhị phân** (`flate2` đã có, 0 dep mới).
+10. **Vòng lặp cụt đường của `visup` & kênh `visup-channel1` thiếu `visup`**: `visup install <ver>` không tải được mạng, `visup update` báo 404 khi default là version, `visup self update` đòi `--url`/`--sha256` tay → **`visup` v2 + kênh sạch `visup-channel2`** có đủ metadata `vis` & `visup`.
+11. **`vis bundle` sẽ gãy với Global Store**: chỉ whitelist `vis.lock`/`.vis`/`.vish` và đọc `.vis/pkg/` → **`vis bundle` v2** đóng `vis.toml` + gom gói vào `vendor/` trong `.visb` tự chứa 100% ngoại tuyến.
+12. **Rủi ro đóng gói thủ công**: build tay `visup --features net-sig`, `install.sh` sửa `.profile` bỏ sót `~/.zshrc` trên macOS, VS Code `tmLanguage.json` lỗi thời → **tự động hoá trọn gói bằng `bin/vis-release --with-visup` + `bin/vis-release-assets` + chuẩn hoá installer/VS Code**.
 
 ---
 
-## 2. Kiến trúc mới: Gọn, Thống nhất, Mượt từ đầu (0-legacy)
+## 2. Kiến trúc `v0.7.0`: Gọn, Thống nhất, Tối ưu từ đầu (0-legacy)
 
 ### 2.1 Một thư mục `$VIS_HOME` duy nhất (mặc định `~/.vis`, Windows `%USERPROFILE%\.vis`)
 
-Hợp nhất `visup`, global package store, index cache và bytecode cache về **một gốc `$VIS_HOME`** *(nếu người dùng đặt `VISUP_HOME` tường minh thì `visup` vẫn tôn trọng)*:
+**Xoá bỏ hoàn toàn `VISUP_HOME`, `~/.visup`, `.vis-version`, `vis-toolchain.toml`, và `.vis/store`/`.vis/pkg` trong repo dự án.**
 
 ```text
 ~/.vis/
-├── settings.toml                       # cấu hình visup + default_registry + auto_install
+├── settings.toml                       # default_toolchain, dist_server, default_registry, auto_install
 ├── bin/
 │   ├── visup(.exe)                     # trình quản lý đa phiên bản
 │   └── vis(.exe)                       # multi-call shim (hardlink/copy)
@@ -40,46 +44,54 @@ Hợp nhất `visup`, global package store, index cache và bytecode cache về 
 │   └── <ver>-<target>/                 # binary vis + SHA256SUMS + manifest + components/
 ├── channels/                           # ánh xạ kênh: stable -> 0.7.0, beta -> ..., nightly -> ...
 ├── store/
+│   ├── tmp/                            # thư mục giải nén tạm (cùng FS để rename nguyên tử)
 │   └── pkg/
-│       └── <name>@<ver>-<tree_sha16>/  # kho gói toàn cục BẤT BIẾN, dùng chung mọi dự án
+│       └── <name>@<ver>-<tree_sha16>/  # kho gói toàn cục BẤT BIẾN (read-only + .vis-tree.sha256)
 └── cache/
     ├── index/                          # cache Sparse Index (kèm ETag)
-    ├── downloads/                      # cache archive .tar.gz / .zip
+    ├── downloads/                      # cache archive .tar.gz
     └── bytecode/                       # cache VBC1
 ```
 
-**Trong mỗi dự án chỉ còn đúng 2 tệp cấu hình/khoá** (`vis.toml` + `vis.lock`) — **không tạo `.vis/store` hay `.vis/pkg` trong repo dự án**!
-- `vis-loader` nạp gói `use pkg/<tên>[/<submod>]` trực tiếp từ:
-  1. Thư mục gốc thật nếu là `path` dependency (`source = "path+../mylib"`, **live-read không cần copy hay cài lại**).
-  2. `./vendor/<name>@<ver>/` nếu dự án chạy chế độ vendored (`--offline`/`--frozen` hoặc có `vendor/` khớp `vis.lock`).
-  3. Kho toàn cục `$VIS_HOME/store/pkg/<name>@<ver>-<tree_sha16>/` (kiểm khớp `tree_sha256` khi nạp/verify).
+**Ghi kho an toàn đa tiến trình (Concurrency-Safe Atomic Store)**:
+- Khi nạp gói vào Global Store, giải nén vào `$VIS_HOME/store/tmp/<pid>-<rand>/` → chuẩn hoá & kiểm an toàn đường dẫn → tính Merkle `tree_sha256 = SHA256("vispkg2\n" + Σ sorted(relpath + "\0" + file_sha256 + "\n"))` → đối chiếu khớp `vis.lock` → ghi `.vis-tree.sha256` & đánh dấu chỉ đọc (`0555`/`0444`) → **`rename` nguyên tử** sang `$VIS_HOME/store/pkg/<name>@<ver>-<tree_sha16>/`.
+- Nếu đích đã tồn tại (tiến trình `vis`/LSP khác vừa hoàn tất đồng thời) ⇒ xoá thư mục tạm và dùng ngay đích, 0 race condition, 0 lockfile treo.
 
-### 2.2 `vis.toml` — Nguồn sự thật duy nhất của dự án
+**Trong mỗi dự án chỉ còn đúng 2 tệp** (`vis.toml` + `vis.lock`), **0 thư mục ẩn `.vis/`**:
+- `vis-loader` nạp `use pkg/<alias>[/<submod>]` trực tiếp từ:
+  1. Cây nguồn thật nếu là `path` dependency (`source = "path+../mylib"`, **live-read 0 copy**).
+  2. `./vendor/<name>@<ver>/` nếu dự án đang chạy vendored (`--offline`/`--frozen` hoặc chạy từ `.visb` bundle).
+  3. Kho toàn cục `$VIS_HOME/store/pkg/<name>@<ver>-<tree_sha16>/` (khởi động < 1 ms, kiểm toàn vẹn sâu khi chạy `vis pkg verify` hoặc `--verify-store`).
 
-Lược đồ `vis.toml` chuẩn (parser thuần Rust mới trong `crates/vis-pkg/src/pkg/vis_toml.rs` — hỗ trợ đúng chuẩn mảng nhiều dòng, chuỗi có dấu `,`/escape, comment cuối dòng, inline table, 0 dep ngoài):
+### 2.2 `vis.toml` — Nguồn sự thật duy nhất của dự án & gói (bỏ `manifest.json`)
+
+Parser TOML thuần Rust sạch trong `crates/vis-pkg/src/pkg/vis_toml.rs` (hỗ trợ đúng mảng nhiều dòng, chuỗi có dấu `,`/escape, comment cuối dòng, inline table, `[[...]]`, 0 dep ngoài):
 
 ```toml
 [package]
-name = "my-app"                         # bắt buộc: [a-z][a-z0-9_-]* (1..=64 ký tự, không `/`)
-version = "0.1.0"                       # SemVer chặt 3 thành phần X.Y.Z[-alpha.N|-rc.N]
+name = "my-app"                         # bắt buộc: [a-z][a-z0-9_-]* (1..=64 ký tự, không `/`, không trùng std/pkg)
+version = "0.1.0"                       # SemVer chặt X.Y.Z[-alpha.N|-rc.N]
 entry = "src/main.vis"                  # tuỳ chọn; mặc định: src/main.vis -> main.vis -> src/lib.vis -> lib.vis
 license = "MIT OR Apache-2.0"           # tuỳ chọn
 description = "Ứng dụng ViScript"       # tuỳ chọn
+include = ["src/**", "README.md", "LICENSE*"]   # tuỳ chọn khi `vis pkg pack`
+exclude = ["test/**", "*.tmp"]                  # tuỳ chọn khi `vis pkg pack`
 
 [toolchain]
-vis = "0.7.0"                           # hoặc "stable" — visup đọc trực tiếp (BỎ vis-toolchain.toml!)
+vis = "0.7.0"                           # hoặc "stable" — nguồn duy nhất cho visup (BỎ vis-toolchain.toml & .vis-version!)
 
 [dependencies]
-web = "^1.2.0"
+web = "^1.2.0"                          # từ default registry
 csv = { version = "=1.0.3", registry = "https://pkg.vifast.org" }
-mylib = { path = "../mylib" }
-web2 = { package = "web", version = "^2.0.0" }   # bí danh gói: `use pkg/web2` trỏ tới gói `web@2.x`
+mylib = { path = "../mylib" }           # phụ thuộc cục bộ live-read
+jsonrpc = { url = "https://github.com/alice/vis-jsonrpc/archive/refs/tags/v0.2.0.tar.gz" }
+web2 = { package = "web", version = "^2.0.0" }  # bí danh gói & đa major cùng tồn tại!
 
 [dev-dependencies]
-mock_http = "^0.3.0"                    # CHỈ thấy trong `test fn` / `vis test` cục bộ; bị chặn `VS0301` ở mã sản phẩm!
+mock_http = "^0.3.0"                    # CHỈ thấy trong `test fn` / `vis test` cục bộ; bị chặn `VS0301` ở mã sản phẩm
 
 [caps]
-dir = ["./data:read"]                   # quyền mặc định khi chạy `vis run` trong dự án (CLI `--grant`/`--strict-caps` ghi đè)
+dir = ["./data:read"]                   # quyền mặc định khi `vis run` (CLI `--grant`/`--strict-caps` ghi đè)
 net = ["api.example.com:443"]
 
 [trust]
@@ -90,20 +102,27 @@ lang = "vi"                             # đủ 5 ngữ: vi | en | ja | zh | ko
 
 [workspace]                             # tuỳ chọn cho monorepo (dùng chung 1 vis.lock ở gốc)
 members = ["app", "libs/core"]
+
+[workspace.dependencies]                # tuỳ chọn: chia sẻ khai báo version chung cho các member (`web = { workspace = true }`)
+web = "^1.2.0"
 ```
 
-Quy ước tên gói & đường dẫn `use pkg/...` (khớp 100% với [`ADR-024`](ADR-024-grouped-use-and-pub-test.md)):
-- Tên gói chuẩn là định danh ngắn `[a-z][a-z0-9_-]*` (không chứa `/`, không trùng `std`/`pkg`). Nếu tên gói có `-` (vd `http-client`), trong code có thể viết `use pkg/http_client` (chuẩn hoá `-` ↔ `_` khi đối chiếu hoặc dùng bí danh key trong `[dependencies]` như `http_client = { package = "http-client", version = "^1.0.0" }`).
+Quy ước tên gói & biên an toàn:
+- Tên gói chuẩn `[a-z][a-z0-9_-]*` (khớp 100% [`ADR-024`](ADR-024-grouped-use-and-pub-test.md)). Dấu `-` ánh xạ mượt sang `_` khi nhập (`http-client` ⇒ `use pkg/http_client`, hoặc đặt key bí danh trực tiếp trong `[dependencies]`).
 - Khuyến nghị đóng gói thư viện bằng `pub use` / `pub from ... use` tại `src/lib.vis` để người dùng chỉ cần `use pkg/web`.
 - **Biên an toàn tìm `vis.toml`**: parent-walk tối đa 8 bậc, dừng tại `.git` / `$HOME` / gốc, chặn symlink thoát biên.
 
-### 2.3 `vis.lock` v4 — Định dạng TOML nhiều dòng, tất định 100% (xoá sạch di sản v1/v2/JSON)
+### 2.3 `vis.lock` v4 — Siêu gọn, Không `files[]`, Đồ thị Tường minh (xoá sạch JSON/v1/v2/v3)
 
 ```toml
-# Tự sinh bởi `vis pkg` — không sửa tay.
+# Tự sinh bởi `vis` — không sửa tay.
 lock_version = 4
 manifest_hash = "e3b0c442..."
 checksum_db = "offline"
+
+[root]
+deps = ["csv = csv@1.0.3", "jsonrpc = vis-jsonrpc@0.2.0", "mylib = mylib@0.1.0", "web = web@1.2.3", "web2 = web@2.0.1"]
+dev_deps = ["mock_http = mock_http@0.3.1"]
 
 [[package]]
 name = "http"
@@ -121,6 +140,14 @@ source = "path+../mylib"
 entry = "src/lib.vis"
 
 [[package]]
+name = "vis-jsonrpc"
+version = "0.2.0"
+source = "url+https://github.com/alice/vis-jsonrpc/archive/refs/tags/v0.2.0.tar.gz"
+entry = "src/lib.vis"
+archive_sha256 = "<64-hex>"
+tree_sha256 = "<64-hex>"
+
+[[package]]
 name = "web"
 version = "1.2.3"
 source = "registry+https://pkg.vifast.org"
@@ -128,104 +155,101 @@ entry = "src/lib.vis"
 archive_sha256 = "<64-hex>"
 tree_sha256 = "<64-hex>"
 sig = "<128-hex-ed25519>"
-deps = ["http ^1.0.0"]
+deps = ["http = http@1.0.2"]
+
+[[package]]
+name = "web"
+version = "2.0.1"
+source = "registry+https://pkg.vifast.org"
+entry = "src/lib.vis"
+archive_sha256 = "<64-hex>"
+tree_sha256 = "<64-hex>"
+sig = "<128-hex-ed25519>"
+deps = ["http = http@2.0.0"]
 ```
 
-- **Tất định tuyệt đối**: sắp theo `(name, version)` byte-order; ghi 2 lần cho ra **cùng từng byte**; diff Git từng dòng cực sạch.
-- **Xoá sạch mã thừa**: bỏ JSON 1 dòng, bỏ `so_phien_ban()` lỏng, bỏ `nang_cap_lock()`, bỏ `doc_lock_cho_migrate()`, bỏ lệnh `vis pkg migrate`.
-- **Gói `path+...`**: không cần `archive_sha256`/`tree_sha256` cố định (đọc trực tiếp từ cây nguồn); `vis pkg publish` chặn xuất bản gói còn chứa `path` dependency chưa có `version` ở registry (`VS0706`).
-- **Bộ giải MVS (Minimal Version Selection)**: giữ nguyên ưu điểm tất định 100% (chọn bản nhỏ nhất không bị `yanked` thoả mọi ràng buộc, quay lui khi ngõ cụt, lỗi `VS0704` nêu rõ chuỗi xung đột), tách biệt cạnh `dependencies` và `dev-dependencies` (chỉ nạp `dev-dependencies` của dự án gốc, không kéo `dev-dependencies` bắc cầu của gói con!).
+Ba bước nhảy vọt so với thiết kế cũ:
+1. **Không còn mảng `files[]` phình to**: chỉ còn 1 `tree_sha256` (Merkle root) + `archive_sha256` ⇒ mỗi gói chỉ ~6–8 dòng trong `vis.lock`, diff Git sạch như `Cargo.lock`/`uv.lock`.
+2. **Đồ thị phụ thuộc tường minh (`[root]` + `deps = ["alias = name@ver"]`)**:
+   - **Strict Dependency Isolation (cấm phantom dependency)**: mỗi tệp thuộc gói `P` (hoặc gốc) **chỉ được phép** `use pkg/<alias>` nếu `<alias>` nằm trong danh sách `deps` của chính `P` (hoặc `dev_deps` ở gốc khi chạy `vis test`). Cố nhập phụ thuộc bắc cầu không khai ⇒ **`VS0706`** gợi ý chạy `vis add <tên>`.
+   - **Multi-Major Coexistence (không vỡ kim cương)**: bộ giải MVS hợp nhất theo khoá **`(name, compat_major)`** — với `major ≥ 1` là `(major, 0)`, với `0.x` là `(0, minor)`. Trong cùng 1 compat major chọn đúng 1 bản nhỏ nhất không bị `yanked` (tất định 100%, quay lui khi ngõ cụt, lỗi `VS0704` nêu rõ chuỗi xung đột); các major khác nhau (`web@1.2.3` và `web@2.0.1`) cùng tồn tại song song và được `vis-loader` + `Lowerer` cô lập hoàn toàn theo `mod_id` (`pkg/web@1.2.3/...` vs `pkg/web@2.0.1/...`).
+   - Workspace monorepo: có thêm bảng `[workspace_member.<name>]` ghi `deps`/`dev_deps` riêng cho từng thành viên nhưng dùng chung duy nhất 1 `vis.lock` ở gốc.
+3. **Xoá sạch mã thừa**: bỏ JSON 1 dòng, bỏ `TepKhoa`/`files[]` trong `vis.lock`, bỏ `so_phien_ban()`, `nang_cap_lock()`, `doc_lock_cho_migrate()`, `vis pkg migrate`. Lock `< 4` hoặc JSON cũ bị từ chối rõ ngay (`VS0706`: yêu cầu tạo lại bằng `vis sync`).
 
-### 2.4 Giao thức Registry HTTP v2: Sparse Index + `.tar.gz` chuẩn (0 dep mới!)
+### 2.4 Bốn nguồn gói đồng nhất: `path`, `url` / `github:`, Sparse Index HTTPS & Cục bộ (0 dep mới!)
 
-Thay thế hoàn toàn `index.json` nguyên khối và `.tar.b64`:
+1. **Nguồn `path`** (`{ path = "../mylib" }`): đọc trực tiếp cây nguồn, live-reload không copy; `vis pkg publish` chặn nếu phụ thuộc `path` không khai kèm `version` ở registry (`VS0706`).
+2. **Nguồn `url` `.tar.gz` trực tiếp & viết tắt `github:owner/repo@tag`** (**dùng được ngay không cần server registry!**):
+   - Gõ `vis add github:alice/vis-jsonrpc@v0.2.0` ⇒ mở rộng thành `https://github.com/alice/vis-jsonrpc/archive/refs/tags/v0.2.0.tar.gz` (hoặc `vis add --url https://...`).
+   - Tải qua `vis-http` (HTTPS `rustls` + `webpki-roots`, cấm hạ cấp HTTP), tự nhận diện & bóc 1 thư mục gốc chuẩn của archive GitHub (`<repo>-<tag>/vis.toml` → gốc gói), đọc `vis.toml` lấy tên/version/entry/deps, kiểm an toàn tar (chống path-traversal/symlink/hardlink/device/zip-bomb ≤ 16 MiB / 4.096 tệp), tính và ghim cứng `archive_sha256` + `tree_sha256` vào `vis.lock`. Mọi lần chạy/cài sau đều xác thực 100% theo hash đã ghim!
+3. **Sparse Index (`vispkg-sparse2`) + `.tar.gz` HTTPS**:
+   - Đường dẫn mỗi gói `<name>`: độ dài 1 (`index/1/<name>.json`), độ dài 2 (`index/2/<name>.json`), độ dài 3 (`index/3/<c0>/<name>.json`), độ dài ≥ 4 (`index/<c0c1>/<c2c3>/<name>.json`).
+   - Nội dung chỉ chứa phiên bản của đúng gói đó (`format: "vispkg-sparse2"`, `name`, `versions: [{ version, entry, deps, yanked, archive, archive_sha256, tree_sha256, signature_ed25519 }]`), hỗ trợ **`ETag` / `If-None-Match` (`304 Not Modified`)** cache tại `$VIS_HOME/cache/index/`.
+   - Chữ ký Ed25519 trên thông điệp chuẩn `vispkg-sig2:<name>@<version>:<archive_sha256>:<tree_sha256>` (bắt buộc cho HTTPS trừ `--allow-unsigned-local` với registry cục bộ/loopback), hỗ trợ xoay khoá (`[trust].keys` / `--registry-key` / `VIS_PKG_KEYS`) và SumDB tuỳ chọn (`VIS_SUMDB_URL`).
+   - Giải nén bằng **`flate2` (`rust_backend`, ĐÃ CÓ trong `Cargo.lock`)** — bỏ hoàn toàn `index.json` nguyên khối và `.tar.b64`.
+4. **Sparse Index cục bộ** (`--registry ./my-reg`): dùng chung y hệt cấu trúc Sparse Index + `.tar.gz` để kiểm thử & triển khai nội bộ 100% đồng nhất.
 
-1. **Sparse Index (`vispkg-sparse2`)**:
-   - Đường dẫn cho mỗi gói `<name>`:
-     - Độ dài 1: `<base>/index/1/<name>.json`
-     - Độ dài 2: `<base>/index/2/<name>.json`
-     - Độ dài 3: `<base>/index/3/<c0>/<name>.json`
-     - Độ dài ≥ 4: `<base>/index/<c0c1>/<c2c3>/<name>.json`
-   - Nội dung `<name>.json` chỉ chứa các phiên bản của **đúng gói đó** (`format: "vispkg-sparse2"`, `name`, `versions: [{ version, entry, deps, yanked, archive, archive_sha256, tree_sha256, signature_ed25519 }]`).
-   - Hỗ trợ **`ETag` / `If-None-Match`** (`304 Not Modified`) lưu tại `$VIS_HOME/cache/index/` ⇒ chạy `vis pkg add`/`update` gần như tức thì.
-   - Registry thư mục cục bộ (`--registry ./my-reg`) dùng **cùng cấu trúc Sparse Index + `.tar.gz`** để kiểm thử & triển khai nội bộ đồng nhất 100% với HTTPS registry.
-2. **Tarball `.tar.gz` nhị phân thật**:
-   - Tải trực tiếp nhị phân qua `vis-http::http_request` (`PhanHoiHttp` bytes — không qua Base64).
-   - Nén & giải nén bằng **`flate2` (`rust_backend` thuần Rust, ĐÃ CÓ trong `Cargo.lock`)** + kiểm an toàn chống path-traversal/symlink/hardlink/device/zip-bomb (tái dùng kỹ thuật `vis-up/src/archive.rs`, giới hạn 16 MiB / 4.096 tệp).
-3. **Chuỗi tin cậy fail-closed giữ nguyên độ chặt**:
-   - HTTPS bắt buộc `rustls` + `webpki-roots` (cấm hạ cấp `https → http`), chữ ký Ed25519 trên thông điệp chuẩn `vispkg-sig2:<name>@<version>:<archive_sha256>:<tree_sha256>` (bắt buộc cho HTTPS trừ khi dùng `--allow-unsigned-local` với registry cục bộ/loopback), hỗ trợ xoay khoá (`[trust].keys` / `--registry-key` / `VIS_PKG_KEYS`) và SumDB tuỳ chọn (`VIS_SUMDB_URL`).
+### 2.5 Bộ lệnh CLI Công thái học 2 từ, Auto-Sync & `vis bundle` v2
 
-### 2.5 Bộ lệnh CLI Dự án & `vis pkg` v2
-
-**Lệnh dự án mượt như Cargo**:
-- **`vis init [--lib|--bin]`**: tạo `vis.toml` (và `.gitignore` nếu chưa có) trong thư mục hiện tại mà không ghi đè mã nguồn sẵn có.
-- **`vis new <dir> [--template bin|lib|cli|http|etl]`**: luôn sinh kèm `vis.toml` hoàn chỉnh (`[package]`, `[toolchain]`, `[diagnostics]`), mẫu code theo Module v2 (`/`, `pub use` ở template `lib`), và unit test `test fn` thật.
-- **Chạy không cần gõ tên tệp khi đứng trong dự án có `vis.toml`**:
-  - `vis run [-- args...]` → tự mở `package.entry`, tự kiểm `vis.lock`/global store (nếu có deps), nạp `[caps]` & `[diagnostics].lang` từ `vis.toml`.
-  - `vis check` → kiểm toàn bộ entry & module dự án (hoặc mọi thành viên `[workspace]`).
-  - `vis fmt [--check|--write]` → định dạng toàn bộ `.vis`/`.vish` của dự án (bỏ qua `vendor/`, `.git/`, `target/`).
-  - `vis test` → chạy toàn bộ test dự án (mở `[dev-dependencies]` và `pub(test)`).
-  - `vis doc` → sinh tài liệu từ entry gói.
-
-**Lệnh `vis pkg` v2 (đồng bộ 2 chiều `vis.toml` ↔ `vis.lock`)**:
+**1. Lệnh dự án & gói hằng ngày ở cấp 1 (gọn 2 từ như `cargo` / `uv` / `bun`)**:
 
 | Lệnh | Hành vi |
 |---|---|
-| `vis pkg add <tên>[@req] [--dev] [--path <dir>] [--registry <url\|dir>]` | Giải MVS → tải/xác thực vào `$VIS_HOME/store/pkg` → cập nhật **cả `vis.toml` lẫn `vis.lock` nguyên tử** |
-| `vis pkg remove <tên>` | Gỡ khỏi `vis.toml` (`[dependencies]`/`[dev-dependencies]`) → giải lại cắt bỏ dep mồ côi → cập nhật `vis.lock` |
-| `vis pkg install` *(alias `sync`)* `[--locked \| --frozen \| --offline]` | Đọc `vis.toml` + `vis.lock`, **tự tải các gói còn thiếu vào global store** (hoặc đọc từ `./vendor/`); `--locked` chặn lệch `vis.toml`; `--frozen` chặn cả lệch lẫn mạng |
-| `vis pkg update [<tên>]` | Giải lại MVS trong phạm vi `vis.toml` (soft-pin gói khác khi nêu `<tên>`), cập nhật `vis.lock` + global store |
-| `vis pkg pack [-o <file.tar.gz>] [--sign-key <file>]` | Đóng gói dự án từ `vis.toml` thành `.tar.gz` chuẩn + tính `archive_sha256` & `tree_sha256` + ký Ed25519 tuỳ chọn |
+| `vis init [--lib\|--bin]` | Khởi tạo `vis.toml` (và `.gitignore` nếu chưa có) tại thư mục hiện tại, không ghi đè mã nguồn |
+| `vis new <dir> [--template bin\|lib\|cli\|http\|etl]` | Tạo dự án chuẩn kèm `vis.toml`, mã nguồn Module v2.1 (`/` + `pub use` ở `lib`) và `test fn` thật |
+| `vis add <spec> [--dev] [--path <dir>] [--url <https://...>] [--as <alias>] [--registry <url\|dir>]` | Nhận `<tên>[@req]`, `github:<owner>/<repo>@<tag>`, `--path`, `--url` → giải MVS → tải/xác thực vào Global Store → cập nhật nguyên tử **cả `vis.toml` lẫn `vis.lock`** |
+| `vis remove <tên>` | Gỡ khỏi `vis.toml` (`[dependencies]`/`[dev-dependencies]`) → giải lại cắt bỏ dep mồ côi → cập nhật `vis.lock` |
+| `vis sync` *(alias `vis install`)* `[--locked \| --frozen \| --offline]` | Đồng bộ `vis.toml` + `vis.lock` vào `$VIS_HOME/store/pkg/` (tự tải gói thiếu); `--locked` chặn lệch `vis.toml`; `--frozen` chặn cả lệch lẫn mạng |
+| `vis update [<tên>]` | Giải lại MVS trong phạm vi `vis.toml` (soft-pin gói khác khi nêu `<tên>`), cập nhật `vis.lock` + Global Store |
+| `vis run` / `check` / `test` / `bench` / `fmt` / `doc` `[-p <member>] [--offline\|--locked\|--frozen]` | Chạy **không cần gõ tên tệp** trong dự án có `vis.toml` (tự nạp `[caps]` & `[diagnostics].lang`); **auto-sync minh bạch** các gói còn thiếu vào Global Store trước khi chạy (hoặc fail-closed khi `--offline`/`--frozen`) |
+
+**2. Lệnh xuất bản & quản trị kho (`vis pkg ...`)**:
+*(Cũng giữ chuyển tiếp mỏng `vis pkg add|remove|install|sync|update` sang cùng hàm cấp 1 để không gây nhầm lẫn.)*
+
+| Lệnh | Hành vi |
+|---|---|
+| `vis pkg pack [-o <file.tar.gz>] [--sign-key <file>]` | Đọc trực tiếp `vis.toml` (`include`/`exclude`, **0 `manifest.json`**) → đóng `.tar.gz` chuẩn + tính `archive_sha256`/`tree_sha256` + ký Ed25519 tuỳ chọn |
 | `vis pkg publish --registry <dir\|https://...> [--sign-key <file>]` | `pack` + ghi/đẩy gói và cập nhật Sparse Index lên registry cục bộ hoặc HTTPS |
-| `vis pkg vendor [--out ./vendor]` | Chép mọi gói trong `vis.lock` vào `./vendor/` cho môi trường air-gapped / Docker |
-| `vis pkg list [--json]` · `vis pkg tree [--json]` · `vis pkg outdated` | Xem danh sách, cây phụ thuộc (tách rõ `[dev]`), và kiểm tra bản mới hơn trên registry |
-| `vis pkg verify` | Kiểm khớp `manifest_hash`, `archive_sha256`/`tree_sha256` và chữ ký Ed25519 của mọi gói trong `vis.lock` |
-| `vis pkg keygen [-o <dir>]` | Sinh cặp khoá Ed25519 (công khai 64 hex + bí mật quyền `0600`) cho tác giả gói/registry nội bộ |
-| `vis pkg gc [--dry-run] [--root <dir>]...` | Dọn gói không còn dùng trong `$VIS_HOME/store/pkg` và cache tải về quá hạn |
+| `vis pkg vendor [--out ./vendor]` | Chép mọi gói trong `vis.lock` vào `./vendor/<name>@<ver>/` kèm `.vis-tree.sha256` cho môi trường air-gapped / Docker |
+| `vis pkg list [--json]` · `vis pkg tree [--json]` · `vis pkg outdated` | Liệt kê gói, vẽ cây phụ thuộc (tách rõ `[dev]` và đa major), kiểm tra bản mới hơn trên registry |
+| `vis pkg verify` | Kiểm khớp `manifest_hash`, toàn bộ `tree_sha256` từng tệp trong Global Store/`./vendor/` và chữ ký Ed25519 |
+| `vis pkg keygen [-o <dir>]` | Sinh cặp khoá Ed25519 (công khai 64 hex + bí mật quyền `0600`) |
+| `vis pkg gc [--dry-run] [--root <dir>]...` | Dọn gói không còn dự án nào tham chiếu trong `$VIS_HOME/store/pkg` và cache quá hạn |
 
-**`vis bundle` v2 — Container `.visb` tự chứa hoàn toàn (`ST-880`, bổ sung `VD-902`)**:
-- Hiện trạng `crates/vis-cli/src/cli/bundle.rs` chỉ cho phép `vis.lock`, `.vis`, `.vish` và giả định gói nằm trong `.vis/pkg/<name>/<ver>/...` → sẽ hỏng ngay khi chuyển sang kho toàn cục `$VIS_HOME/store/pkg/`.
-- Cải tiến bắt buộc trong `ST-880`:
-  1. Cho phép đóng `vis.toml` vào container `VISB` và cho phép gọi `vis bundle [-o <out.visb>]` không cần truyền đường dẫn tệp nguồn khi đứng trong dự án có `vis.toml` (tự đọc `package.entry`).
-  2. Thu thập mọi gói đang dùng trong `vis.lock` từ `$VIS_HOME/store/pkg/` (và cây nguồn `path` dep) đưa vào đường dẫn `vendor/<name>@<ver>/...` bên trong `.visb` (kèm kiểm khớp `tree_sha256` trước khi đóng, chặn symlink/path-traversal).
-  3. Khi chạy `vis run app.visb`, `vis-loader` đọc trực tiếp từ `vendor/` trong `.visb` → gói `.visb` **tự chứa 100% ngoại tuyến** trên bất kỳ máy mới nào không có global store hay mạng.
+**3. `vis bundle` v2 — Container `.visb` tự chứa hoàn toàn (`ST-880`, `VD-902`)**:
+- Whitelist thêm `vis.toml` trong `crates/vis-cli/src/cli/bundle.rs`, hỗ trợ gọi `vis bundle [-o <out.visb>]` không tham số trong dự án.
+- Thu thập mọi gói trong `vis.lock` từ `$VIS_HOME/store/pkg/` (và cây nguồn `path` dep) đưa vào `vendor/<name>@<ver>/...` bên trong `.visb` (kiểm `tree_sha256`, chặn symlink/path-traversal).
+- Khi chạy `vis run app.visb`, `vis-loader` đọc thẳng `vis.toml` + `vis.lock` + `vendor/` trong `.visb` ⇒ **tự chứa 100% ngoại tuyến** trên bất kỳ máy sạch nào.
 
-### 2.6 `visup` v2 & Hạ tầng Đóng gói Phát hành không điểm chết
+### 2.6 `visup` v2 sạch 0-legacy & Hạ tầng Đóng gói Phát hành
 
-1. **Hợp nhất thư mục & cấu hình dự án**:
-   - Dùng chung `$VIS_HOME` (`~/.vis`, giữ ưu tiên `VISUP_HOME` nếu đặt).
-   - **Thứ tự phân giải 5 bậc mới (bỏ tệp `vis-toolchain.toml` rời)**:
+1. **Một gốc `$VIS_HOME` & Phân giải 4 bậc siêu sạch (bỏ `VISUP_HOME`, `~/.visup`, `vis-toolchain.toml`, `.vis-version`)**:
+   - Gốc duy nhất: `${VIS_HOME:-$HOME/.vis}` (Windows `%USERPROFILE%\.vis`).
+   - Thứ tự phân giải toolchain:
      1. Tham số `+<spec>` (`vis +0.7.0 run`)
      2. Biến môi trường `VIS_TOOLCHAIN`
      3. `visup override set <spec>` theo thư mục
-     4. **`vis.toml` (`[toolchain] vis = "..."`)** ưu tiên trên **`.vis-version`** (parent-walk có biên an toàn)
+     4. **`vis.toml` (`[toolchain] vis = "..."`)** (parent-walk biên an toàn)
      5. `default_toolchain` trong `$VIS_HOME/settings.toml`
-2. **Sửa triệt để vòng lặp cụt đường `install` / `update`**:
-   - **`visup install <ver|channel>`** *(alias `visup toolchain install`)*:
-     - Mặc định **tải trực tuyến** từ GitHub Releases (kênh `stable`/`beta`/`nightly` qua `channel-<kênh>.json`, hoặc số phiên bản cụ thể `0.7.0` qua URL release tag `v0.7.0` kèm kiểm `SHA256SUMS` + Ed25519!).
-     - Vẫn hỗ trợ `--from-dir <dir>` và `--from-archive <file>` cho CI/air-gapped.
-     - Nếu chưa có `default_toolchain`, tự đặt bản vừa cài làm mặc định.
-   - **`visup update [<channel>]`**:
-     - Gọi trần `visup update`: cập nhật **mọi kênh đang dùng** (`stable` mặc định) — **không còn lỗi 404** khi `default` là số phiên bản cố định (`0.6.0`/`0.7.0`)!
-     - **Idempotent**: so phiên bản/SHA trước khi tải và giải nén; nếu đã ở bản mới nhất thì in `"đã mới nhất (<ver>)"` và thoát 0.
-   - **`visup check`**: kiểm tra xem kênh đang cài và `visup` có bản mới hơn không mà chưa tải.
-   - **`visup self update`**: không cần `--url`/`--sha256` thủ công — mặc định tự tra bản mới nhất từ `dist_server` (đọc trường `visup` trong `channel-stable.json` hoặc fallback `SHA256SUMS`) + kiểm `SHA256SUMS`/Ed25519 + thay binary an toàn (kể cả `.old` trên Windows); vẫn giữ `--from-file`/`--url` cho offline/mirror.
-   - **Auto-install thông minh trong proxy `vis`**: khi vào dự án có `vis.toml` ghim `vis = "0.7.0"` mà máy chưa cài:
-     - Nếu `settings.toml` đặt `auto_install = true` (hoặc `VISUP_AUTO_INSTALL=1`) ⇒ tự tải, verify và `exec` mượt luôn.
-     - Nếu `auto_install = false` (mặc định an toàn cho CI air-gapped) ⇒ in lỗi rõ gợi ý **đúng lệnh `visup install 0.7.0`** (không còn xúi `--from-dir <dir>`!).
-3. **Chẩn đoán môi trường sống tách biệt hợp đồng `vis doctor` (`VD-902`)**:
-   - Giữ nguyên hợp đồng **tất định chỉ compile-time** của `vis doctor [--json]` (`crates/vis-cli/src/cli/doctor.rs`, không chạm đĩa/env/mạng để không vỡ test hợp đồng).
-   - Cung cấp **`visup doctor`** (và tuỳ chọn `vis doctor --env`) báo rõ `$VIS_HOME`, `visup` version + trạng thái `net-sig`, toolchain active + nguồn chọn 5 bậc, trạng thái shim `vis`, `vis.toml` hiện tại và tình trạng kho `$VIS_HOME/store/pkg`.
-4. **Khoá kín dây chuyền đóng gói Release (`VD-902`)**:
-   - **Mở rộng cộng thêm `channel-<name>.json` (`visup-channel1`)**: `bin/vis-release-assets` bổ sung trường tuỳ chọn `visup: { url, file, sha256, size }` theo từng target triple (đối chiếu chéo `SHA256SUMS` và tệp `visup` staged) bên cạnh `targets[triple]` của `vis` ⇒ một nguồn sự thật duy nhất cho `visup self update`, `visup check` và `install.sh`/`install.ps1`.
-   - **`bin/vis-release --with-visup` & kiểm `--features net-sig`**: thêm cờ `--with-visup` build tự động `cargo build --release -p vis-up --features net-sig --bin visup` và gom vào `--pack-dir` (chấm dứt bước build tay dễ quên làm hỏng HTTPS fail-closed); `visup --version` hiển thị rõ tính năng `(+net-sig)` và `bin/vis-release-assets` xác minh binary host có bật `net-sig`.
+2. **Sửa triệt để vòng lặp cụt đường `install` / `update` / `self update`**:
+   - **`visup install <ver|channel>`** *(alias `visup toolchain install`)*: mặc định **tải trực tuyến** từ GitHub Releases (kênh qua `channel-<kênh>.json` hoặc phiên bản `0.7.0` qua tag `v0.7.0` + `SHA256SUMS` + Ed25519); vẫn hỗ trợ `--from-dir`/`--from-archive` cho air-gapped; tự đặt `default_toolchain` nếu chưa có.
+   - **`visup update [<channel>]`**: gọi trần cập nhật mọi kênh đang dùng (`stable` mặc định), **không lỗi 404** khi `default` là số phiên bản; **idempotent** (so version/SHA trước khi tải, đã mới nhất ⇒ in rõ và thoát 0).
+   - **`visup check`**: kiểm tra bản mới cho kênh đang cài và `visup` mà chưa tải.
+   - **`visup self update`**: mặc định 1 lệnh tự tra bản mới nhất từ `channel-stable.json` (kênh v2) + kiểm `SHA256SUMS`/Ed25519 + thay binary an toàn (kể cả `.old` trên Windows); vẫn giữ `--from-file`/`--url` cho mirror/offline.
+   - **Auto-install thông minh trong proxy `vis`**: khi dự án có `vis.toml [toolchain]` chưa cài trên máy — nếu `auto_install = true` (hoặc `VIS_AUTO_INSTALL=1`) ⇒ tự tải, verify và `exec`; mặc định `false` ⇒ báo lỗi gọn gợi ý đúng lệnh `visup install <ver>`.
+3. **Chẩn đoán môi trường sống tách biệt hợp đồng `vis doctor`**:
+   - Giữ nguyên hợp đồng **tất định chỉ compile-time** của `vis doctor [--json]` (`crates/vis-cli/src/cli/doctor.rs`).
+   - Cung cấp **`visup doctor`** (và tuỳ chọn `vis doctor --env`) báo rõ `$VIS_HOME`, `visup` version + `(+net-sig)`, toolchain active + nguồn chọn, trạng thái shim `vis`, `vis.toml` hiện tại và tình trạng kho `$VIS_HOME/store/pkg`.
+4. **Khoá kín dây chuyền đóng gói Release (`visup-channel2` + `--with-visup` + installer + VS Code)**:
+   - **Định dạng kênh sạch `visup-channel2`** trong `bin/vis-release-assets`: giữ `"version": "<ver>"` cấp 1 (cho `install.sh` đọc nhanh bằng POSIX `sed`), có đủ `targets[triple] = { vis: { url, archive, sha256, size }, visup: { url, file, sha256, size } }` đối chiếu chéo `SHA256SUMS` ⇒ một nguồn sự thật duy nhất cho `visup`, `visup self update`, `visup check` và `install.sh`/`install.ps1`.
+   - **`bin/vis-release --with-visup` & kiểm `--features net-sig`**: build tự động `cargo build --release -p vis-up --features net-sig --bin visup` cùng bộ `vis` vào `--pack-dir`; `visup --version` báo rõ `(+net-sig)` và `bin/vis-release-assets` xác minh binary host.
    - **Chuẩn hoá `install.sh` & `install.ps1`**:
-     - Đổi gốc mặc định sang `${VIS_HOME:-${VISUP_HOME:-$HOME/.vis}}` (Windows `%USERPROFILE%\.vis`).
-     - Gọi trực tiếp `visup install "$VERSION"` thay cho mẹo giả kênh `update stable --dist-server .../v<ver>`.
-     - `install.sh` chọn tệp profile theo `$SHELL` hiện hành (vd `~/.zshrc` trên macOS/zsh thay vì ghi nhầm `.profile` rồi dừng) và in rõ lệnh nạp `PATH`; `install.ps1` thay thế `visup.exe` an toàn qua `.old` khi nâng cấp tại chỗ.
+     - Thuần `${VIS_HOME:-$HOME/.vis}` (Windows `%USERPROFILE%\.vis`).
+     - Gọi trực tiếp `VIS_HOME="$HOME_DIR" "$DEST" install "$VERSION"` (xoá sạch mẹo giả kênh `update stable --dist-server .../v<ver>`).
+     - `install.sh` chọn tệp profile theo `$SHELL` hiện hành (vd `~/.zshrc` trên macOS/zsh) và in rõ lệnh nạp `PATH`; `install.ps1` thay `visup.exe` an toàn qua `.old`.
    - **Đồng bộ VS Code extension (`editors/vscode/`)**:
-     - `extension.js`: tìm nhị phân theo thứ tự `configuredPath` → `$VIS_HOME/bin/vis` → `$VISUP_HOME/bin/vis` → `~/.vis/bin/vis` → `~/.visup/bin/vis` → `PATH` (bổ sung ca smoke `VIS_HOME` trong `bin/vis-vscode-check`).
-     - `syntaxes/viscript.tmLanguage.json` (triển khai ngay ở `ST-879`): thêm `from`, `as`, `pub(test)`, `bench`, `assert_eq`/`assert_ne`/`assert_err`, `ProcOut`/`SqlValue`/`RowSet`, `weak`; sửa regex tên hàm để bắt đúng `test fn ten` / `bench fn ten` (không bắt nhầm `"fn"`); gỡ từ khoá cũ `alias`/`newtype`.
+     - `extension.js`: thuần `configuredPath` → `$VIS_HOME/bin/vis` → `~/.vis/bin/vis` → `PATH` (cập nhật smoke trong `bin/vis-vscode-check`).
+     - `syntaxes/viscript.tmLanguage.json` (làm ở `ST-879`): thêm `from`, `as`, `pub(test)`, `bench`, `assert_eq`/`assert_ne`/`assert_err`, `ProcOut`/`SqlValue`/`RowSet`, `weak`; sửa regex tên hàm `test fn`/`bench fn`; gỡ `alias`/`newtype`.
    - Viết lại sạch toàn bộ tài liệu `docs/VISUP.md`, `docs/SPEC.md` §8–§9, `README.md`, hướng dẫn 5 ngữ web.
 
 ---
@@ -234,28 +258,28 @@ Thay thế hoàn toàn `index.json` nguyên khối và `.tar.b64`:
 
 | Lát | Phạm vi bàn giao chính xác | Cổng & Test đỏ-trước bắt buộc |
 |---|---|---|
-| **`ST-880`**<br>*`vis.toml` + Project CLI + `vis.lock` v4 + Global Store + `vis bundle` v2* | Nâng cấp `vis_toml.rs` (`[package]`, `[toolchain]`, `[dependencies]` + `path`/`registry`/`package`, `[dev-dependencies]`, `[caps]`, `[trust]`, `[diagnostics]` 5 ngữ, `[workspace]`); thống nhất `$VIS_HOME` (`~/.vis`) + global store `$VIS_HOME/store/pkg/`; chuyển `vis.lock` sang **TOML v4 nhiều dòng** (xoá sạch v1/v2/JSON/migrate); cập nhật `vis-loader` đọc thẳng global store / `path` dep / `./vendor/` và chặn `[dev-dependencies]` trong mã sản phẩm; nâng cấp **`vis bundle` v2** (đóng `vis.toml` + gom gói từ global store/`path` vào `vendor/` trong `.visb` + cho phép chạy không tham số); thêm `vis init`, nâng `vis new` sinh `vis.toml`, bật chạy không tham số `vis run`/`check`/`fmt`/`test`/`doc` theo `vis.toml`. | Test đỏ-trước: `vis init` & `vis new` sinh `vis.toml` chạy xanh `vis run`/`check`/`test`/`fmt`; `path = "../mylib"` live-reload 0 copy; `[dev-dependencies]` xanh trong `test fn` và bị `VS0301` trong `main.vis`; `vis.lock` TOML v4 ghi 2 lần byte-identical; `vis bundle` đóng dự án có `vis.toml` + dep chạy `vis run app.visb` xanh trong thư mục sạch không có `$VIS_HOME`; `[diagnostics] lang = "zh"/"ko"`; `[workspace]` chạy `vis check`/`vis test`; `gate --fast` + `vis-diff 100k lech=0`. |
-| **`ST-880b`**<br>*`vis pkg` v2 + Sparse Index + `.tar.gz` + `pack`/`publish`/`vendor`* | Đồng bộ 2 chiều `vis.toml` ↔ `vis.lock` ở `add`/`remove`/`update`; `install`/`sync` tải trực tuyến tự động vào global store (`--locked`/`--frozen`/`--offline`); chuyển registry sang **Sparse Index + `.tar.gz`** (`flate2` đã có, 0 dep mới, bỏ `index.json` & `.tar.b64`); thêm `pack`, `publish`, `vendor`, `outdated`, `keygen`, nâng `gc` cho global store; gỡ cờ legacy `--vm`; thêm `vis.toml` + bộ unit test `vis test` cho `web/server/lib/*.vis`. | Test đỏ-trước: mock HTTPS server Sparse Index + `.tar.gz` + Ed25519 + ETag 304; luồng end-to-end `keygen → pack → publish → add → git-clone-like install → vendor → --frozen → remove → gc` PASS 100%; từ chối path-traversal/symlink/sai chữ ký (`VS0708`); `web/server` test xanh; `gate --fast` + `vis-diff 100k lech=0`. |
-| **`ST-880c`**<br>*`visup` v2 + Release Packaging + Viết lại sạch toàn bộ tài liệu* | `visup` hợp nhất `$VIS_HOME` (tôn trọng `VISUP_HOME`), đọc `[toolchain]` từ `vis.toml` (bỏ `vis-toolchain.toml`, giữ `.vis-version`); **`visup install <ver|channel>` tải online**; `visup update` idempotent không lỗi 404 khi default là version; `visup check`; `visup self update` 1 lệnh mặc định; `visup doctor` + hiển thị `(+net-sig)`; `auto_install` tuỳ chọn; bổ sung trường `visup` vào `channel-<name>.json` (`bin/vis-release-assets`) + `bin/vis-release --with-visup`; chuẩn hoá `install.sh`/`install.ps1` (`$VIS_HOME`, `$SHELL` PATH, gọi `visup install`) & VS Code `extension.js` (`$VIS_HOME` trước `$VISUP_HOME`); viết lại sạch `docs/VISUP.md`, `docs/SPEC.md` §8–§9, `README.md`, hướng dẫn 5 ngữ web. | Test đỏ-trước: mock HTTPS server test `visup install 0.7.0` + `visup install stable` + `visup update` idempotent + `visup check` + `visup self update` (từ `channel-stable.json` có trường `visup`) + `visup doctor` + `vis.toml [toolchain]` 5 bậc + `auto_install`; `bin/vis-release-assets` self-test trường `visup`; `bin/vis-vscode-check` (có ca `VIS_HOME`); `test/visup/install_test.sh` PASS; `vis-docs-check` + `doc-examples` + `gate --fast` + `clippy --workspace --all-targets -D warnings` (3 OS) + `vis-targets --wasm`. |
+| **`ST-880`**<br>*`vis.toml` duy nhất + `$VIS_HOME` Atomic Store + `vis.lock` v4 (0 `files[]`) + Strict Loader + `vis bundle` v2* | Parser `vis.toml` sạch (`[package]` + `include`/`exclude`, `[toolchain]`, `[dependencies]` + `path`/`registry`/`url`/`package`, `[dev-dependencies]`, `[caps]`, `[trust]`, `[diagnostics]` 5 ngữ, `[workspace]` + `[workspace.dependencies]`); một gốc duy nhất `$VIS_HOME` (`~/.vis`, bỏ `VISUP_HOME`/`~/.visup`) + Global Store bất biến ghi nguyên tử (`tmp/ -> rename` + `.vis-tree.sha256` + read-only); **`vis.lock` v4 TOML gọn không `files[]`** với `[root]` & `deps = ["alias = name@ver"]` (xoá sạch JSON/v1/v2/v3/`migrate`/`manifest.json`); **`vis-loader` v2** cách ly phụ thuộc nghiêm ngặt (cấm phantom dep ⇒ `VS0706`, chặn `[dev-dependencies]` ở sản phẩm ⇒ `VS0301`, **đa major song song** cô lập theo `mod_id` `pkg/<name>@<ver>/...`, đọc live `path`/`./vendor/`/Global Store); **`vis bundle` v2** (đóng `vis.toml` + gom gói vào `vendor/` trong `.visb`, chạy không tham số); `vis init`, `vis new` sinh `vis.toml`, chạy không tham số `vis run`/`check`/`fmt`/`test`/`bench`/`doc` (kèm `-p <member>` cho workspace). | Test đỏ-trước: `vis init` & `vis new` chạy xanh không tham số; `path = "../mylib"` live-reload 0 copy; phantom dep bị `VS0706`; `[dev-dependencies]` xanh trong `test fn` và bị `VS0301` trong `main.vis`; hai major `web@1.x` và `web@2.x` cùng chạy xanh parity interp≡VM; `vis.lock` v4 không có `files[]`, ghi 2 lần byte-identical, từ chối lock v3/JSON; `vis bundle` chạy `vis run app.visb` xanh trong thư mục sạch không có `$VIS_HOME`; `[workspace]` + `-p <member>`; `[diagnostics] lang = "zh"/"ko"`; `gate --fast` + `vis-diff 100k lech=0`. |
+| **`ST-880b`**<br>*CLI 2 từ + MVS Multi-Major + `url`/`github:` + Sparse Index `.tar.gz` + Auto-sync + `pack`/`publish`/`vendor`* | Đưa lệnh hằng ngày lên cấp 1: **`vis add`**, **`vis remove`**, **`vis sync`** *(alias `vis install`)*, **`vis update`** (giữ chuyển tiếp mỏng `vis pkg add|remove|install|sync|update`); nâng MVS hỗ trợ **Multi-Major Coexistence** theo `(name, compat_major)` tách `dependencies`/`dev-dependencies`; hỗ trợ 4 nguồn đồng nhất: `path`, **`url` `.tar.gz` trực tiếp + viết tắt `github:owner/repo@tag`** (tự strip thư mục gốc GitHub, ghim `archive_sha256` + `tree_sha256`), **Sparse Index (`vispkg-sparse2`, ETag 304) + `.tar.gz`** (`flate2` đã có, 0 dep mới, bỏ `index.json` & `.tar.b64`), và Sparse Index cục bộ; **auto-sync minh bạch** khi `vis run`/`test`/`check`/`bench` (fail-closed với `--offline`/`--frozen`/`--locked`); `vis pkg pack` đọc thẳng `vis.toml` (`include`/`exclude`, 0 `manifest.json`), `publish`, `vendor`, `outdated`, `verify`, `keygen`, `gc`; gỡ cờ legacy `--vm`; thêm `vis.toml` + bộ unit test `vis test` cho `web/server/lib/*.vis`. | Test đỏ-trước: mock HTTPS server test `vis add github:user/repo@v0.1.0` (strip root dir + ghim hash), Sparse Index + `.tar.gz` + Ed25519 + ETag 304, đa major `A→c@1` + `B→c@2` giải xanh đồng thời; `git-clone-like` chạy thẳng `vis run` auto-sync vào Global Store (và `--frozen` chặn khi thiếu); luồng `keygen → pack (0 manifest.json) → publish → vis add → vis sync → vendor → --frozen → vis remove → gc` PASS 100%; từ chối path-traversal/symlink/sai chữ ký (`VS0708`); `web/server` test xanh; `gate --fast` + `vis-diff 100k lech=0`. |
+| **`ST-880c`**<br>*`visup` v2 sạch 0-legacy + `visup-channel2` + Release Packaging + Viết lại sạch toàn bộ tài liệu* | `visup` v2 thuần `$VIS_HOME` (**bỏ `VISUP_HOME`, `~/.visup`, `vis-toolchain.toml`, `.vis-version`**), phân giải 4 bậc từ `vis.toml [toolchain]`; **`visup install <ver|channel>` tải online**; `visup update` idempotent không lỗi 404; `visup check`; `visup self update` 1 lệnh mặc định; `visup doctor` + `visup --version` hiển thị `(+net-sig)`; `auto_install` tuỳ chọn; định dạng kênh **`visup-channel2`** (đủ `vis` + `visup`) trong `bin/vis-release-assets` + `bin/vis-release --with-visup`; chuẩn hoá `install.sh`/`install.ps1` (thuần `$VIS_HOME`, `$SHELL` PATH, thay `.old` Windows, gọi thẳng `visup install`) & VS Code `extension.js` (thuần `$VIS_HOME` → `PATH` + cập nhật `bin/vis-vscode-check`); viết lại sạch `docs/VISUP.md`, `docs/SPEC.md` §8–§9, `README.md`, hướng dẫn 5 ngữ web. | Test đỏ-trước: mock HTTPS server test `visup install 0.7.0` + `visup install stable` + `visup update` idempotent + `visup check` + `visup self update` (từ `visup-channel2`) + `visup doctor` + `vis.toml [toolchain]` + `auto_install`; `bin/vis-release-assets` self-test `visup-channel2`; `bin/vis-vscode-check` (`VIS_HOME`); `test/visup/install_test.sh` PASS; `vis-docs-check` + `doc-examples` + `gate --fast` + `clippy --workspace --all-targets -D warnings` (3 OS) + `vis-targets --wasm`. |
 
 ---
 
-## 4. Kế hoạch Đóng gói Phát hành tiếp theo: **`v0.7.0`** (`ST-881` → `ST-882`, `VD-902`)
+## 4. Kế hoạch Đóng gói Phát hành tiếp theo: **`v0.7.0`** (`ST-881` → `ST-882`, `VD-902`/`VD-903`)
 
 ### 4.1 Chốt phiên bản **`v0.7.0`** (chưa nhảy `v1.0.0`)
-- Đợt sau `v0.6.0` bao gồm **3 cải tổ lớn không tương thích ngược** (0-legacy): Module v2.1 (`/` + `pub use` + `pub(test)`), mở rộng thư viện chuẩn Sản xuất (+36 hàm `420 → 456/29` + `API-CODES 59`), và Hệ sinh thái v2 (`vis.toml` duy nhất + `vis.lock` v4 + `$VIS_HOME` Global Store + Sparse Index `.tar.gz` + `visup` v2).
+- Đợt sau `v0.6.0` bao gồm **3 cải tổ lớn bẻ gãy hoàn toàn 0-legacy**: Module v2.1 (`/` + `pub use` + `pub(test)`), mở rộng thư viện chuẩn Sản xuất (+36 hàm `420 → 456/29` + `API-CODES 59`), và Hệ sinh thái Quản lý Gói/`visup` v2 sạch từ đầu (`ADR-026` / `VD-903`).
 - Phát hành **`v0.7.0`** trước để người dùng và dự án dogfood (`web/server`, bộ `examples/`) trải nghiệm thực tế toàn bộ công thái học mới trước khi đóng băng cam kết ổn định dài hạn ở **`v1.0.0`**.
 
 ### 4.2 Checklist đóng gói phát hành **`v0.7.0`** (chỉ chạy sau khi chủ dự án duyệt mở `ST-881..882`)
 1. **Đồng bộ phiên bản & cache key (`ST-881`)**:
    - Bump `0.6.0 → 0.7.0` đồng nhất ở `Cargo.toml` workspace và `editors/vscode/package.json` (`bin/vis-release-assets` kiểm khớp chặt).
    - Cập nhật hằng khoá cache bytecode `PHIEN_BAN` (vô hiệu toàn bộ cache cũ của `v0.6.0`).
-   - Cập nhật đầy đủ `docs/COMPATIBILITY.md` (chuyển sang `v0.7.0`, `LOCK_PHIEN_BAN = 4`, đường dẫn `/`, `$VIS_HOME`, `API-STD 456/29`, `API-CODES 59`) và mục `v0.7.0` trong `CHANGELOG.md`.
+   - Cập nhật đầy đủ `docs/COMPATIBILITY.md` (chuyển sang `v0.7.0`, `LOCK_PHIEN_BAN = 4`, đường dẫn `/`, `$VIS_HOME`, `visup-channel2`, `API-STD 456/29`, `API-CODES 59`) và mục `v0.7.0` trong `CHANGELOG.md`.
 2. **Pre-Freeze 3-OS (`ST-881`, `VD-288`)**:
    - `clippy --workspace --all-targets -- -D warnings` trên cả 3 OS (`ps`, `mps`, `psvn`), `vis-targets --wasm` (`390+30+404×2`), soak 24h + fuzz 8h + `vis-diff 100k lech=0`.
    - Đóng băng mốc mã nguồn `H_code` (tách riêng commit `[ST-00]` tài liệu).
 3. **Đóng gói & Smoke 3 máy (`ST-882`)**:
    - Build & stage `vis` + `visup --features net-sig` trên cả 3 OS bằng `bin/vis-release --with-visup`; đóng gói VSIX bằng `bin/vis-vscode-pack`.
-   - Sinh `SHA256SUMS` + `channel-stable.json` (gồm cả `targets` cho `vis` lẫn `visup`) + ký Ed25519 bằng `bin/vis-release-assets`.
-   - Smoke end-to-end 3 máy thật trên artifact release: `install.sh`/`install.ps1` → `visup doctor` → `vis new` → `vis test` → `vis bench` → `vis bundle` & `vis run app.visb` ngoại tuyến → `vis pkg` Sparse Index; dựng lại site 5 ngữ bằng `bin/vis-web-build`.
+   - Sinh `SHA256SUMS` + `channel-stable.json` (`visup-channel2` gồm cả `vis` lẫn `visup`) + ký Ed25519 bằng `bin/vis-release-assets`.
+   - Smoke end-to-end 3 máy thật trên artifact release: `install.sh`/`install.ps1` → `visup doctor` → `vis new` → `vis add` (cả `path`/`url`/Sparse Index) → `vis run` auto-sync → `vis test` → `vis bench` → `vis bundle` & `vis run app.visb` ngoại tuyến; dựng lại site 5 ngữ bằng `bin/vis-web-build`.
    - **Dừng chờ xác nhận cuối của chủ dự án** trước khi tạo annotated tag `v0.7.0`, đăng GitHub Release và triển khai website.
