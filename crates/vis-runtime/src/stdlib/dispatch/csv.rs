@@ -98,11 +98,20 @@ fn parse_with(s: &str, delim: char) -> Result<Vec<Vec<String>>, String> {
     Ok(rows)
 }
 
-fn quote(f: &str, delim: char) -> String {
+/// **ST-954** — ghi thẳng một trường vào buffer, giữ điều kiện cần quote và escaping cũ.
+fn quote_into(f: &str, delim: char, out: &mut String) {
     if f.contains([delim, '"', '\r', '\n']) {
-        format!("\"{}\"", f.replace('"', "\"\""))
+        out.push('"');
+        for ch in f.chars() {
+            if ch == '"' {
+                out.push_str("\"\"");
+            } else {
+                out.push(ch);
+            }
+        }
+        out.push('"');
     } else {
-        f.to_string()
+        out.push_str(f);
     }
 }
 
@@ -111,16 +120,26 @@ fn encode(rows: &[Vec<String>]) -> String {
 }
 
 fn encode_with(rows: &[Vec<String>], delim: char) -> String {
-    let d = delim.to_string();
-    rows.iter()
-        .map(|r| {
-            r.iter()
-                .map(|f| quote(f, delim))
-                .collect::<Vec<_>>()
-                .join(&d)
-        })
-        .collect::<Vec<_>>()
-        .join("\r\n")
+    let mut total = 0usize;
+    for r in rows {
+        for f in r {
+            total = total.saturating_add(f.len() + 2);
+        }
+        total = total.saturating_add(r.len() + 1);
+    }
+    let mut out = String::with_capacity(total);
+    for (ri, r) in rows.iter().enumerate() {
+        if ri > 0 {
+            out.push_str("\r\n");
+        }
+        for (fi, f) in r.iter().enumerate() {
+            if fi > 0 {
+                out.push(delim);
+            }
+            quote_into(f, delim, &mut out);
+        }
+    }
+    out
 }
 
 pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
@@ -361,6 +380,17 @@ mod tests {
         );
         assert!(parse_with("a\tb", '\t').is_ok());
         assert!(parse_with("a,b", ';').unwrap()[0].len() == 1);
+    }
+
+    #[test]
+    fn st954_encode_bien_quote_cuoi_va_truong_rong() {
+        assert_eq!(encode_with(&[vec!["a\"".to_string()]], ','), "\"a\"\"\"");
+        assert_eq!(
+            encode(&[vec!["a".to_string(), String::new(), "c".to_string()]]),
+            "a,,c"
+        );
+        assert_eq!(encode(&[vec![]]), "");
+        assert_eq!(encode(&[vec![], vec![]]), "\r\n");
     }
 
     #[test]
