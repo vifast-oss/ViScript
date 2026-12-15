@@ -18,13 +18,7 @@ pub use duong_dan::vi_tri;
 pub use kieu::{FileUnit, LoadError, Loaded};
 pub use state::{dat_noi_dung_mo, xoa_cache_phu, xoa_noi_dung_mo, LoadState};
 
-/// Nạp `main` + toàn bộ phụ thuộc (ST-25).
-#[allow(dead_code)] // giữ API `load` (không cờ) cho test/đọc; sản phẩm dùng `load_with`.
-pub fn load(main: &str) -> Result<Loaded, LoadError> {
-    load_with(main, true)
-}
-
-/// Như [`load`] nhưng `cho_ngoai = false` ⇒ lệnh lạ báo `VS0601` (`vis check --no-extern`).
+/// Nạp `main` + toàn bộ phụ thuộc; `cho_ngoai = false` ⇒ lệnh lạ báo `VS0601` (`vis check --no-extern`).
 pub fn load_with(main: &str, cho_ngoai: bool) -> Result<Loaded, LoadError> {
     load_full(main, cho_ngoai, true)
 }

@@ -626,16 +626,6 @@ fn cmp_ver(a: &str, b: &str) -> std::cmp::Ordering {
     }
 }
 
-/// Danh sách gói của lock (đường dùng bởi loader).
-pub fn doc_khoa(duong: &Path, bat_buoc: bool) -> Result<Vec<GoiKhoa>, String> {
-    Ok(doc_lock(duong, bat_buoc)?.goi)
-}
-
-/// Đọc + validate `vis.lock` trong `dir`.
-pub fn doc_khoa_cua(dir: &Path) -> Result<Vec<GoiKhoa>, String> {
-    doc_khoa(&dir.join("vis.lock"), true)
-}
-
 /// Đọc `vis.lock` trong `dir` (cần toàn bộ đồ thị).
 pub fn doc_lock_cua(dir: &Path) -> Result<Khoa, String> {
     doc_lock(&dir.join("vis.lock"), true)

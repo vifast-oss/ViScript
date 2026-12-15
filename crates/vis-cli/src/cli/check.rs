@@ -173,11 +173,6 @@ fn thu_tu_nap(
     }
 }
 
-#[allow(dead_code)] // giữ API cũ (mặc định kiểm kiểu) cho người đọc/tests.
-fn check_one_co(path: &str, cho_ngoai: bool) -> Result<(), ChanDoanCheck> {
-    check_mode(path, cho_ngoai, true, Lang::Vi)
-}
-
 /// **ST-153 (VD-152)**: tên gốc của `path`, tách theo **cả** `/` (Unix) và `\` (Windows).
 /// Dùng để so với `rel` của chẩn đoán: sai ở đây thì trên Windows `phu` luôn khác rỗng và bộ lọc
 /// `--syntax` (QD §7.4) **giữ** chẩn đoán kiểu. Không đổi hành vi Unix.

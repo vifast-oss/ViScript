@@ -9,4 +9,4 @@ pub mod pkg;
 pub mod pkg_sig;
 
 /// Giữ đường `crate::json_esc::…` của mã pkg đã chuyển nguyên văn.
-pub(crate) use vis_loader::json_esc;
+pub(crate) use vis_core::json as json_esc;
