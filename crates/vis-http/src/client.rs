@@ -205,17 +205,11 @@ fn doc_http_mot(
                 }
                 h = i + 4;
                 let d = doc_header_day_du(&du[..i])?;
-                if let Some(n) = d.cl {
-                    if n > MAX_HTTP {
-                        return Err(LoiHttp::khong_thu_lai(format!(
-                            "phản hồi vượt giới hạn {MAX_HTTP} byte (8 MiB)"
-                        )));
-                    }
-                }
                 info = Some(d);
                 // **ST-953 (H4)**: 1xx/204/304 không có thân — trả ngay thay vì chờ đủ CL.
-                // **ST-984**: HEAD cũng không có thân dù server gửi `Content-Length` của GET;
-                // trả ngay với thân rỗng, chỉ tái dùng khi sạch byte dư sau header.
+                // **ST-984/ST-993**: HEAD cũng không có thân dù server gửi `Content-Length`
+                // của GET (kể cả giá trị > trần 8 MiB) — trả ngay với thân rỗng, chỉ tái dùng
+                // khi sạch byte dư sau header. Trần CL chỉ áp cho đáp thực sự có thân.
                 if crate::header::khong_co_than(info.as_ref().unwrap().status)
                     || method.eq_ignore_ascii_case("HEAD")
                 {
@@ -229,6 +223,13 @@ fn doc_http_mot(
                         giu,
                         set_cookie_cua(d0),
                     ));
+                }
+                if let Some(n) = info.as_ref().unwrap().cl {
+                    if n > MAX_HTTP {
+                        return Err(LoiHttp::khong_thu_lai(format!(
+                            "phản hồi vượt giới hạn {MAX_HTTP} byte (8 MiB)"
+                        )));
+                    }
                 }
             } else if du.len() > MAX_HEADER {
                 return Err(LoiHttp::khong_thu_lai(format!(

@@ -749,9 +749,6 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
             ));
         }
         let d = doc_header_day_du(&st.du[..i])?;
-        if d.cl.map(|n| n > MAX_HTTP).unwrap_or(false) {
-            return Err(format!("phản hồi vượt giới hạn {MAX_HTTP} byte (8 MiB)"));
-        }
         if let Ok(u) = tach_url(&st.url) {
             luu_set_cookie(host, &u, &d.headers);
         }
@@ -780,6 +777,9 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
             st.giu_ket_noi = true;
         }
         return Ok(Buoc::Xong(ket_qua_than(st, status, &headers, &[], None)?));
+    }
+    if cl.map(|n| n > MAX_HTTP).unwrap_or(false) {
+        return Err(format!("phản hồi vượt giới hạn {MAX_HTTP} byte (8 MiB)"));
     }
     // `DayDu` không theo redirect (khớp sync `http_request`); trả mã gốc cho người dùng.
     if st.hinh != HinhDang::DayDu && (300..400).contains(&status) {

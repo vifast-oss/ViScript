@@ -622,4 +622,22 @@ fn st984_sync_request_head_khong_doi_than() {
         Some(false),
         "byte lậu sau header ⇒ không tái dùng"
     );
+    // CL > trần 8 MiB trên HEAD vẫn hợp lệ (không có thân để đọc).
+    let mut m = Mock {
+        reads: VecDeque::from([
+            b"HTTP/1.1 200 OK\r\nContent-Length: 8388609\r\nConnection: close\r\n\r\n".to_vec(),
+        ]),
+        tra_giu: None,
+        da_ghi: Vec::new(),
+    };
+    let r = crate::http_request(&mut m, "HEAD", "http://127.0.0.1:1/x", &[], "", 1000).unwrap();
+    assert_eq!(r.status, 200);
+    assert!(r.body.is_empty());
+    assert_eq!(
+        r.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case("content-length"))
+            .map(|(_, v)| v.as_str()),
+        Some("8388609")
+    );
 }
