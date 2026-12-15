@@ -35,10 +35,13 @@ pub(crate) fn uri_thanh_duong_voi(uri: &str, windows: bool) -> Option<String> {
     };
     // **ST-883**: `file://localhost/...` (authority localhost) là path cục bộ, không phải UNC;
     // bỏ `localhost` giữ phần `/...` để nhánh Windows/POSIX xử lý như URI không authority.
-    let rest = if rest
-        .get(..9)
-        .map(|p| p.eq_ignore_ascii_case("localhost"))
-        .unwrap_or(false)
+    // **ST-1147**: chỉ bỏ authority `localhost` khi URI có `//`; `file:localhost/tmp/x` là
+    // URI tương đối không hợp lệ, không được biến thành `/tmp/x`.
+    let rest = if hai_slash
+        && rest
+            .get(..9)
+            .map(|p| p.eq_ignore_ascii_case("localhost"))
+            .unwrap_or(false)
         && rest.as_bytes().get(9) == Some(&b'/')
     {
         rest[9..].to_string()
