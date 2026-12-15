@@ -152,7 +152,12 @@ fn leb(b: &[u8], mut i: usize) -> Result<(usize, usize)> {
             .get(i)
             .ok_or_else(|| Error::new("VS0501", "wasm hỏng: LEB128 cụt"))?;
         i += 1;
-        ra |= ((x & 0x7f) as usize) << shift;
+        // **ST-1130**: chặn tràn trước khi OR (chunk vượt phần bit còn lại của usize).
+        let chunk = (x & 0x7f) as usize;
+        if shift >= usize::BITS || chunk > (usize::MAX >> shift) {
+            return Err(Error::new("VS0501", "wasm hỏng: LEB128 tràn"));
+        }
+        ra |= chunk << shift;
         if x & 0x80 == 0 {
             return Ok((ra, i));
         }
@@ -736,6 +741,24 @@ mod tests {
         b.push(sec.len() as u8); // section size (small)
         b.extend_from_slice(&sec);
         b
+    }
+
+    #[test]
+    fn st1130_leb128_tran_khong_cat_vong() {
+        assert_eq!(super::leb(&[0x05], 0).unwrap(), (5, 1));
+        assert_eq!(super::leb(&[0x81, 0x00], 0).unwrap(), (1, 2));
+        assert!(super::leb(&[0x80], 0).is_err());
+        // 9 byte 0x80 + chunk 2 tại shift 63 => tràn (2^64 + …) phải Err.
+        let mut tran = vec![0x80u8; 9];
+        tran.push(0x02);
+        let e = super::leb(&tran, 0).unwrap_err();
+        assert!(format!("{e}").contains("LEB128"), "{e}");
+        #[cfg(target_pointer_width = "64")]
+        {
+            let mut max = vec![0xFFu8; 9];
+            max.push(0x01);
+            assert_eq!(super::leb(&max, 0).unwrap().0, usize::MAX);
+        }
     }
 
     #[test]
