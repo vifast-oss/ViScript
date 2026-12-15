@@ -249,8 +249,10 @@ pub(super) fn chay_song_song(
     let tiep = AtomicUsize::new(0);
     let dung = AtomicBool::new(false);
     let (tx, rx) = std::sync::mpsc::channel::<(usize, String, Kq, std::time::Duration)>();
+    // **ST-1050**: trần cứng số luồng worker (kể cả khi `--jobs` khổng lồ).
+    const JOBS_TOI_DA: usize = 256;
     std::thread::scope(|s| {
-        for _ in 0..cfg.jobs.min(so_don_vi) {
+        for _ in 0..cfg.jobs.min(so_don_vi).min(JOBS_TOI_DA) {
             let tx = tx.clone();
             let tiep = &tiep;
             let dung = &dung;

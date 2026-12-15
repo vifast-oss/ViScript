@@ -493,3 +493,24 @@ fn repeat_sai_exit_2() {
 
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1050** — tổng đơn vị khổng lồ bị chặn exit 2 trước khi cấp phát (không panic),
+/// còn `--list` vẫn bỏ qua `--repeat` như thiết kế.
+#[test]
+fn repeat_qua_tran_khong_panic_va_list_bo_qua() {
+    let d = tam("tran");
+    ghi(&d, "a.vis", MOT);
+    let ds = d.to_str().unwrap();
+    let huge = usize::MAX.to_string();
+    let (c, _o, e) = vis(&["test", "--no-strict-caps", "--repeat", &huge, ds]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("--repeat"), "{e}");
+    assert!(!e.contains("panicked"), "{e}");
+    let (c2, _o2, e2) = vis(&["test", "--no-strict-caps", "--repeat", "1000001", ds]);
+    assert_eq!(c2, 2, "{e2}");
+    assert!(e2.contains("--repeat"), "{e2}");
+    let (cl, ol, el) = vis(&["test", "--no-strict-caps", "--list", "--repeat", &huge, ds]);
+    assert_eq!(cl, 0, "{ol} {el}");
+    assert!(ol.contains("mot"), "{ol}");
+    let _ = std::fs::remove_dir_all(&d);
+}
