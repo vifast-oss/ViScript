@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# R176 — ViScript, vòng 176 (ST-872b Module v2.1 + Pha 4B ST-873..877: stdlib sản xuất, streaming O(1), bit/endian, sqlite transaction, temp/proc.spawn/term)
