@@ -458,6 +458,12 @@ fn format_duration(ms: i64) -> Result<String, String> {
     Ok(out)
 }
 
+/// Mốc đơn điệu dùng chung cho `time.monotonic_ms` và `time.monotonic_ns` (ST-878).
+fn moc_don_dieu() -> &'static Instant {
+    static GOC: OnceLock<Instant> = OnceLock::new();
+    GOC.get_or_init(Instant::now)
+}
+
 pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
@@ -489,18 +495,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 .unwrap_or(0);
             Ok(Value::Int(ms))
         }
-        StdId::TimeMonotonicMs => {
-            static GOC: OnceLock<Instant> = OnceLock::new();
-            let goc = GOC.get_or_init(Instant::now);
-            Ok(Value::Int(goc.elapsed().as_millis() as i64))
-        }
-        // **ST-878 (VD-904)**: `time.monotonic_ns()` — cùng mốc đơn điệu, đơn vị nano-giây;
-        // micro-benchmark cần độ phân giải dưới mili-giây.
-        StdId::TimeMonotonicNs => {
-            static GOC: OnceLock<Instant> = OnceLock::new();
-            let goc = GOC.get_or_init(Instant::now);
-            Ok(Value::Int(goc.elapsed().as_nanos() as i64))
-        }
+        StdId::TimeMonotonicMs => Ok(Value::Int(moc_don_dieu().elapsed().as_millis() as i64)),
+        // **ST-878 (VD-904)**: `time.monotonic_ns()` — cùng mốc đơn điệu với `monotonic_ms`
+        // (dùng chung `Instant` gốc), đơn vị nano-giây.
+        StdId::TimeMonotonicNs => Ok(Value::Int(moc_don_dieu().elapsed().as_nanos() as i64)),
         StdId::TimeFormatUtc => {
             let ms = so(name, &args[0], 0, span)?;
             format_utc(ms)

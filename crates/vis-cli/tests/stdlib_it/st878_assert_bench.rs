@@ -67,6 +67,8 @@ fn main():
     let t = time.monotonic_ns()
     assert t >= 0
     assert time.monotonic_ns() >= t
+    let ms = time.monotonic_ms()
+    assert time.monotonic_ns() >= ms * 1000000
     print("ok")
 "#;
     let (ci, oi, ei) = chay_src(&d.0, "assert_ok", ok, "--interp");
@@ -113,6 +115,18 @@ fn main():
             "fn main():\n    assert_err(5)\n",
             "assert_err cần Result, được 5",
         ),
+        (
+            "enum M:\n    A(int)\n    B(int)\nfn main():\n    let a: M = M.A(1)\n    let b: M = M.B(2)\n    assert_eq(a, b)\n",
+            "tại $: trái = A(1), phải = B(2)",
+        ),
+        (
+            "fn main():\n    assert_eq(b\"ab\", b\"ac\")\n",
+            "tại $: bytes khác từ vị trí 1 (trái = 98, phải = 99)",
+        ),
+        (
+            "fn main():\n    assert_eq(b\"ab\", b\"ab\\x00\")\n",
+            "tại $: bytes khác từ vị trí 2 (trái = EOF, phải = 0)",
+        ),
     ];
     for (i, (src, mong)) in cases.iter().enumerate() {
         let tag = format!("assert_fail_{i}");
@@ -123,7 +137,18 @@ fn main():
         let (cv, _ov, ev) = chay_src(&d.0, &tag, src, "--vm");
         assert_eq!(cv, 101, "vm ca {i}: {ev}");
         assert!(ev.contains(mong), "vm ca {i} thiếu `{mong}`:\n{ev}");
+        assert_eq!(ei, ev, "stderr interp ≢ vm ca {i}");
     }
+
+    // Trần diff: đúng 8 mục + dòng báo còn khác biệt, tất định hai engine.
+    let trunc =
+        "fn main():\n    assert_eq([0,1,2,3,4,5,6,7,8,9], [10,11,12,13,14,15,16,17,18,19])\n";
+    let (ci, _, ei) = chay_src(&d.0, "assert_trunc", trunc, "--interp");
+    let (cv, _, ev) = chay_src(&d.0, "assert_trunc", trunc, "--vm");
+    assert_eq!((ci, cv), (101, 101));
+    assert_eq!(ei, ev);
+    assert_eq!(ei.matches("  tại $[").count(), 8, "{ei}");
+    assert!(ei.contains("… (còn khác biệt khác)"), "{ei}");
 
     // Thông điệp tuỳ chọn + đúng kiểu ở tầng tĩnh.
     let (c, _, e) = chay_src(
@@ -320,6 +345,32 @@ test fn khong_lien_quan():
     assert!(out.status.success());
     let formatted = String::from_utf8_lossy(&out.stdout);
     assert_eq!(formatted, src, "fmt không giữ nguyên bench fn");
+
+    // `use std/time as t` + `fn main` sẵn có: runner không ghi đè/không chạy main gốc.
+    let aliased = d.0.join("aliased.vis");
+    std::fs::write(
+        &aliased,
+        "use std/time as t\nfn main():\n    print(\"MAIN_GOC\")\nbench fn nhip():\n    assert t.monotonic_ns() >= 0\n",
+    )
+    .expect("ghi aliased");
+    let (c, o, e) = chay(
+        &d.0,
+        &[
+            "bench",
+            "--interp",
+            "--no-strict-caps",
+            "--warmup",
+            "0",
+            "--iters",
+            "1",
+            "--samples",
+            "1",
+            aliased.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "{o}\n{e}");
+    assert!(o.contains("bench nhip"), "{o}");
+    assert!(!o.contains("MAIN_GOC"), "{o}");
 
     let (c, o, e) = chay(
         &d.0,

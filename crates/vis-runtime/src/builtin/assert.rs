@@ -70,19 +70,21 @@ fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &
             }
         }
         (Value::Map(xs), Value::Map(ys)) => {
-            use std::collections::BTreeMap;
-            let mut keys: BTreeMap<String, Value> = BTreeMap::new();
-            for (k, _) in xs.iter() {
-                keys.insert(k.show(), k.clone());
+            // Khoá gộp theo `eq_value` (không chỉ `show()`): hai khoá khác kiểu có thể
+            // cùng chuỗi `show` nhưng vẫn là hai mục riêng; sắp theo `show` rồi thứ tự gốc.
+            let mut keys: Vec<Value> = Vec::new();
+            for (k, _) in xs.iter().chain(ys.iter()) {
+                if !keys.iter().any(|c| c.eq_value(k)) {
+                    keys.push(k.clone());
+                }
             }
-            for (k, _) in ys.iter() {
-                keys.insert(k.show(), k.clone());
-            }
-            for (shown, k) in keys {
+            keys.sort_by(|a, b| a.show().cmp(&b.show()));
+            for k in keys {
                 if *truncated || out.len() >= MAX_DIFF {
                     *truncated = true;
                     break;
                 }
+                let shown = k.show();
                 let p = format!("{path}[\"{shown}\"]");
                 match (xs.get(&k), ys.get(&k)) {
                     (Some(x), Some(y)) => diff_gt(x, y, &p, out, truncated),
@@ -149,10 +151,16 @@ fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &
                 .zip(y.iter())
                 .position(|(a, b)| a != b)
                 .unwrap_or(x.len().min(y.len()));
+            let trai = x
+                .get(i)
+                .map(|b| b.to_string())
+                .unwrap_or_else(|| "EOF".into());
+            let phai = y
+                .get(i)
+                .map(|b| b.to_string())
+                .unwrap_or_else(|| "EOF".into());
             out.push(format!(
-                "  tại {path}: bytes khác từ vị trí {i} (trái = {}, phải = {})",
-                a.show(),
-                b.show()
+                "  tại {path}: bytes khác từ vị trí {i} (trái = {trai}, phải = {phai})"
             ));
         }
         _ => out.push(format!(
