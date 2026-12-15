@@ -184,6 +184,25 @@ fn st1104_json_number_chuan_va_ky_tu_dieu_khien() {
 }
 
 #[test]
+fn st1159_url_fragment_ctl_va_json_unicode_plus() {
+    let u = super::parse_url("https://example.com/base#frag").unwrap();
+    assert_eq!(u.path_q, "/base");
+    let u = super::parse_url("https://example.com?x=1#frag").unwrap();
+    assert_eq!(u.path_q, "/?x=1");
+    let u = super::parse_url("https://example.com#frag/x").unwrap();
+    assert_eq!((u.host.as_str(), u.path_q.as_str()), ("example.com", "/"));
+    for bad in [
+        "https://example.com/a\x01b",
+        "https://example.com/a\x7fb",
+        "https://example.com/a\x0bb",
+    ] {
+        assert!(super::parse_url(bad).is_err(), "{bad:?}");
+    }
+    assert!(parse_json("\"\\u+041\"").is_err());
+    assert!(parse_json("\"\\u0041\"").is_ok());
+}
+
+#[test]
 fn st1111_parse_url_tu_choi_ipv6_tran_va_thieu_ngoac() {
     let ok = super::parse_url("http://[::1]:8080/x").unwrap();
     assert_eq!(ok.host, "[::1]");

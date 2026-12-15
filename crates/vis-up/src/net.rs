@@ -118,13 +118,10 @@ struct Url {
 }
 
 fn parse_url(url: &str) -> Result<Url, String> {
-    // S6: từ chối CRLF/NUL/whitespace để chống header injection.
-    if url
-        .chars()
-        .any(|c| c == '\r' || c == '\n' || c == '\0' || c.is_whitespace())
-    {
+    // S6: từ chối mọi ký tự điều khiển/whitespace để chống header injection.
+    if url.chars().any(|c| c.is_control() || c.is_whitespace()) {
         return Err(format!(
-            "visup: URL chứa ký tự không hợp lệ (CRLF/whitespace): `{url}`"
+            "visup: URL chứa ký tự không hợp lệ (điều khiển/whitespace): `{url}`"
         ));
     }
     // **ST-1040**: scheme không phân biệt hoa/thường (chuẩn hoá lowercase).
@@ -138,6 +135,8 @@ fn parse_url(url: &str) -> Result<Url, String> {
     };
     // **ST-1154**: tách authority tại `/`, `?` hoặc `#` đầu tiên; URL chỉ có query
     // (`https://host?x=1`) có path `/`.
+    // **ST-1159**: bỏ fragment trước khi tách authority/path; request-target không gửi `#`.
+    let rest = rest.split('#').next().unwrap_or("");
     let (auth, path_q) = match rest.find(['/', '?', '#']) {
         Some(i) if rest.as_bytes()[i] == b'/' => (&rest[..i], rest[i..].to_string()),
         Some(i) => (&rest[..i], format!("/{}", &rest[i..])),
@@ -762,6 +761,9 @@ impl<'a> Jp<'a> {
                             }
                             let hex =
                                 std::str::from_utf8(&self.b[self.i..self.i + 4]).unwrap_or("");
+                            if !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+                                return Err("visup: JSON \\u không hợp lệ".to_string());
+                            }
                             let cp = u16::from_str_radix(hex, 16)
                                 .map_err(|_| "visup: JSON \\u không hợp lệ".to_string())?;
                             self.i += 4;
@@ -776,6 +778,9 @@ impl<'a> Jp<'a> {
                                 }
                                 let hex2 =
                                     std::str::from_utf8(&self.b[self.i..self.i + 4]).unwrap_or("");
+                                if !hex2.bytes().all(|b| b.is_ascii_hexdigit()) {
+                                    return Err("visup: JSON surrogate".to_string());
+                                }
                                 let lo = u16::from_str_radix(hex2, 16)
                                     .map_err(|_| "visup: JSON surrogate".to_string())?;
                                 if !(0xDC00..=0xDFFF).contains(&lo) {
