@@ -28,6 +28,22 @@ fn ghi_publish(dest: &Path, bytes: &[u8]) -> Result<(), String> {
         .map_err(|e| format!("không ghi được `{}`: {e}", dest.display()))
 }
 
+/// **ST-1066** — đọc Sparse Index cũ nếu tồn tại: vắng ⇒ `Ok(None)`, tồn tại nhưng
+/// không phải tệp thường (FIFO/thư mục/symlink) ⇒ lỗi tường minh thay vì bỏ qua âm thầm;
+/// giữ tiền tố `không đọc được index` của thông điệp cũ.
+fn doc_index_cu(idx_p: &Path) -> Result<Option<String>, String> {
+    match std::fs::symlink_metadata(idx_p) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("không đọc được index `{}`: {e}", idx_p.display())),
+        Ok(md) if !md.file_type().is_file() => {
+            Err(format!("`{}` không phải tệp thường", idx_p.display()))
+        }
+        Ok(_) => doc_chuoi_gioi_han(idx_p, MAX_INDEX)
+            .map(Some)
+            .map_err(|e| format!("không đọc được index `{}`: {e}", idx_p.display())),
+    }
+}
+
 pub(super) fn lenh_pack(args: &[String]) -> Result<(), String> {
     let tc = phan_tich(args, "pkg pack")?;
     if !tc.pos.is_empty() {
@@ -362,8 +378,7 @@ pub(super) fn lenh_publish(args: &[String]) -> Result<(), String> {
         don_tmp_publish(d);
     }
     let mut versions: Vec<(Version, Value)> = Vec::new();
-    if idx_p.is_file() {
-        let text = doc_chuoi_gioi_han(&idx_p, MAX_INDEX)?;
+    if let Some(text) = doc_index_cu(&idx_p)? {
         let Value::Map(kv) = decode(&text).map_err(|e| {
             format!(
                 "{}: Sparse Index `{}` hỏng ({e}) — không ghi đè mất lịch sử",
@@ -599,6 +614,36 @@ mod tests {
         assert!(giu_khoa_thu_hoi(&khoa3).is_none());
         drop(g1);
         assert!(giu_khoa_thu_hoi(&khoa3).is_some());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1066_doc_index_cu_giu_tien_to_va_tu_choi_khong_thuong() {
+        let d = tmp_dir("idx");
+        let p = d.join("index.json");
+        assert!(doc_index_cu(&p).unwrap().is_none());
+        std::fs::write(&p, b"{}").unwrap();
+        assert_eq!(doc_index_cu(&p).unwrap().as_deref(), Some("{}"));
+        std::fs::write(&p, b"\xff\xfe").unwrap();
+        let e = doc_index_cu(&p).unwrap_err();
+        assert!(e.contains("không đọc được index"), "{e}");
+        let big = d.join("big.json");
+        let f = std::fs::File::create(&big).unwrap();
+        f.set_len(MAX_INDEX as u64 + 1).unwrap();
+        drop(f);
+        let e2 = doc_index_cu(&big).unwrap_err();
+        assert!(e2.contains("không đọc được index"), "{e2}");
+        assert!(e2.contains("vượt giới hạn"), "{e2}");
+        #[cfg(unix)]
+        {
+            let fifo = d.join("fifo");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let e3 = doc_index_cu(&fifo).unwrap_err();
+            assert!(e3.contains("tệp thường"), "{e3}");
+        }
         let _ = std::fs::remove_dir_all(&d);
     }
 }
