@@ -46,7 +46,7 @@ pub(crate) use header::doc_header;
 pub(crate) use header::{con_lai_ms, doc_header_day_du, ghep_chunked, tim_header, DauHttp};
 #[cfg(test)]
 pub(crate) use request::chuan_hoa_target;
-pub(crate) use request::{header_h2, noi_location};
+pub(crate) use request::noi_location;
 pub(crate) use url::{tach_url, GiaoThuc, UrlHttp};
 
 #[cfg(test)]

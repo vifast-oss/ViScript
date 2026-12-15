@@ -28,8 +28,8 @@ use vis_core::value::Value;
 
 use crate::request::{kiem_header_nguoi_dung, yeu_cau_http_than, HeaderThem};
 use crate::{
-    con_lai_ms, doc_header_day_du, ghep_chunked, header_h2, noi_location, tach_url, tim_header,
-    DauHttp, FrameReactorBackend, GiaoThuc, MAX_HEADER, MAX_HTTP,
+    con_lai_ms, doc_header_day_du, ghep_chunked, noi_location, tach_url, tim_header, DauHttp,
+    FrameReactorBackend, GiaoThuc, MAX_HEADER, MAX_HTTP,
 };
 
 /// **ST-312d (VD-289)** — môi trường scheduler + host mạng cho HTTP async.
@@ -646,17 +646,11 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
         // **ST-843b (ADR-021)**: h2 async nhận thân request (DATA frame) qua backend.
         let (auth, cookie) = thong_tin(host, &u);
         ghi_log(host, st.ten_method(), &u);
-        let mut hs = header_h2(auth.as_deref(), cookie.as_deref());
-        for (k, v) in &st.headers_nguoi_dung {
-            let thap = k.to_ascii_lowercase();
-            if matches!(
-                thap.as_str(),
-                "host" | "content-length" | "connection" | "transfer-encoding"
-            ) {
-                continue;
-            }
-            hs.push((thap, v.clone()));
-        }
+        let mut hs = crate::request::header_h2_nguoi_dung(
+            &st.headers_nguoi_dung,
+            auth.as_deref(),
+            cookie.as_deref(),
+        );
         if !st.than.is_empty() {
             hs.push(("content-length".to_string(), st.than.len().to_string()));
         }

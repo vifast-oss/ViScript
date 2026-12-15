@@ -702,8 +702,11 @@ pub fn http_get_bytes(
             )
         })?;
         if la_https {
-            let mut hs = hien_headers.clone();
-            hs.extend(header_h2(auth.as_deref(), cookie.as_deref()));
+            let hs = crate::request::header_h2_nguoi_dung(
+                &hien_headers,
+                auth.as_deref(),
+                cookie.as_deref(),
+            );
             if let Some(kq) = net.http2_get(&u.dia_chi(), &u.target, "GET", &hs, con)? {
                 net.ghi_nhat_ky(&format!(
                     "NET {} GET {authority}{}",

@@ -310,6 +310,29 @@ pub fn header_h2(auth: Option<&str>, cookie: Option<&str>) -> Vec<(String, Strin
     hs
 }
 
+/// **ST-1150** — ghép header H2 người dùng + auth/cookie tự sinh: bỏ header khung và bỏ
+/// `authorization`/`cookie` người dùng khi builder đã tự sinh (đồng bộ H1 ST-1139).
+pub(crate) fn header_h2_nguoi_dung(
+    nguoi: &[(String, String)],
+    auth: Option<&str>,
+    cookie: Option<&str>,
+) -> Vec<(String, String)> {
+    let mut hs = Vec::with_capacity(nguoi.len() + 2);
+    for (k, v) in nguoi {
+        let kl = k.to_ascii_lowercase();
+        let trung = matches!(
+            kl.as_str(),
+            "host" | "content-length" | "connection" | "transfer-encoding"
+        ) || (auth.is_some() && kl == "authorization")
+            || (cookie.is_some() && kl == "cookie");
+        if !trung {
+            hs.push((kl, v.clone()));
+        }
+    }
+    hs.extend(header_h2(auth, cookie));
+    hs
+}
+
 /// **ST-1021** — giá trị header duy nhất theo RFC (Location/Content-Encoding trên h2):
 /// lặp cùng giá trị ⇒ Ok, lặp khác giá trị ⇒ Err thay vì lặng lẽ lấy dòng đầu.
 pub(crate) fn header_gia_tri_duy_nhat(
@@ -392,6 +415,32 @@ mod tests_1128 {
         )
         .unwrap();
         assert!(req.contains("Authorization: Bearer USER\r\n"), "{req}");
+
+        // **ST-1150**: H2 cũng lọc trùng auth/cookie và header khung.
+        let hs = header_h2_nguoi_dung(
+            &[
+                ("Authorization".into(), "Bearer USER".into()),
+                ("Cookie".into(), "u=2".into()),
+                ("Host".into(), "evil".into()),
+                ("X-Ok".into(), "1".into()),
+            ],
+            Some("Bearer JAR"),
+            Some("sid=1"),
+        );
+        assert_eq!(
+            hs.iter().filter(|(k, _)| k == "authorization").count(),
+            1,
+            "{hs:?}"
+        );
+        assert!(hs.contains(&("authorization".into(), "Bearer JAR".into())));
+        assert_eq!(
+            hs.iter().filter(|(k, _)| k == "cookie").count(),
+            1,
+            "{hs:?}"
+        );
+        assert!(hs.contains(&("cookie".into(), "sid=1".into())));
+        assert!(!hs.iter().any(|(k, _)| k == "host"), "{hs:?}");
+        assert!(hs.contains(&("x-ok".into(), "1".into())));
     }
 
     #[test]
