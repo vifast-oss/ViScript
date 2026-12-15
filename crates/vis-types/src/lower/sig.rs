@@ -41,6 +41,7 @@ impl<'a> Lowerer<'a> {
                 NodeKind::FnDecl => self.chuan_bi_ham(node, FnKind::Fn),
                 NodeKind::CmdDecl => self.chuan_bi_ham(node, FnKind::Cmd),
                 NodeKind::TestDecl => self.chuan_bi_ham(node, FnKind::Test),
+                NodeKind::BenchDecl => self.chuan_bi_ham(node, FnKind::Bench),
                 NodeKind::ExternDecl => self.chuan_bi_ngoai(node),
                 NodeKind::ImplDecl => self.chuan_bi_impl(node),
                 _ => {}
@@ -179,7 +180,7 @@ impl<'a> Lowerer<'a> {
 
     fn chuan_bi_ham(&mut self, node: &Node, kind: FnKind) {
         // **R20b-fix (VD-178)**: `test fn tên()` — ident thứ hai.
-        let name = if kind == FnKind::Test {
+        let name = if matches!(kind, FnKind::Test | FnKind::Bench) {
             node.tokens(&self.cst.tokens)
                 .filter(|t| t.kind == vis_syntax::Kind::Ident)
                 .nth(1)

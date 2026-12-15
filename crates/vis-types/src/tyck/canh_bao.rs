@@ -89,7 +89,16 @@ impl<'a> Checker<'a> {
                         // Hàm dựng sẵn có side effect/IO/kiểm thử không cảnh báo.
                         return !matches!(
                             name.as_str(),
-                            "print" | "echo" | "assert" | "panic" | "lines" | "take" | "ref"
+                            "print"
+                                | "echo"
+                                | "assert"
+                                | "assert_eq"
+                                | "assert_ne"
+                                | "assert_err"
+                                | "panic"
+                                | "lines"
+                                | "take"
+                                | "ref"
                         );
                     }
                     // Hàm người dùng trả Result/Option bị bỏ rơi — hữu ích để bắt quên xử lý lỗi.

@@ -1,0 +1,568 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-878 (VD-904)** — `bench fn` + `vis bench`: đo micro-benchmark tất định.
+//!
+//! `bench fn <tên>():` là từ khoá mềm cấp tệp (giống `test fn`), chỉ chạy qua `vis bench`.
+//! Mỗi mẫu là một tiến trình con `vis run` trên **chính đường dẫn tệp gốc** (giữ `use ./`,
+//! `vis.lock`, `pub(test)`), với một `fn main` sinh tự động:
+//!
+//! ```text
+//! use std/time                      # chỉ thêm khi tệp chưa import
+//! fn main():
+//!     for __vis_bw in 0..<warmup>:  <bench>()
+//!     let __vis_t0 = time.monotonic_ns()
+//!     for __vis_bi in 0..<iters>:   <bench>()
+//!     print("__VIS_BENCH_NS__=" + str(time.monotonic_ns() - __vis_t0))
+//! ```
+//!
+//! Đo **bên trong** tiến trình nên không tính thời gian nạp/khởi động; `--iters` cố định ⇒
+//! cùng số vòng trên mọi mẫu; không `--iters` ⇒ hiệu chỉnh một lần tới ~50 ms/mẫu rồi lấy
+//! `samples` mẫu, báo `min`/`median`/`mean` (ns/vòng). Thứ tự bench = thứ tự tệp (sắp xếp) rồi
+//! thứ tự khai báo — ổn định giữa các lần chạy.
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode};
+
+use vis_syntax::{Kind, Mode, NodeKind, Span};
+
+/// Thời lượng mục tiêu cho một mẫu khi tự hiệu chỉnh số vòng (50 ms).
+const MUC_TIEU_NS: u64 = 50_000_000;
+/// Trần số vòng tự hiệu chỉnh (chống treo với bench rỗng).
+const TRAN_ITERS: u64 = 50_000_000;
+/// Trần an toàn cho mỗi mẫu.
+const TRAN_SAMPLES: u64 = 10_000;
+
+fn usage_text() -> String {
+    let mut s = String::new();
+    s.push_str("dùng: vis bench [--vm|--interp] [--strict-caps|--no-strict-caps] [--cap <spec>] [--filter <substr>] [--list] [--json] [--json-out <path>] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp]\n");
+    s.push_str("  --warmup <N>: số vòng khởi động trước mỗi mẫu (mặc định 2)\n");
+    s.push_str("  --iters <N>: số vòng cố định mỗi mẫu; bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu\n");
+    s.push_str("  --samples <N>: số mẫu mỗi bench (mặc định 5, tối đa 10000)\n");
+    s.push_str("  --list: chỉ in tên bench đã chọn, không chạy\n");
+    s.push_str(
+        "  --json/--json-out: đầu ra máy đọc; --json-out ghi thêm ra tệp (stdout vẫn bảng)\n",
+    );
+    s
+}
+
+fn usage() -> ExitCode {
+    eprint!("{}", usage_text());
+    ExitCode::from(2)
+}
+
+pub(crate) fn usage_ok() -> ExitCode {
+    print!("{}", usage_text());
+    ExitCode::SUCCESS
+}
+
+#[derive(Clone)]
+struct Bai {
+    tep: PathBuf,
+    ten: String,
+}
+
+/// **ST-878** — biến nguồn thành runner benchmark trong **bộ đệm**; `None` nếu không có
+/// `bench fn <ten>` ở cấp tệp. Đổi tên `fn main` sẵn có (nếu có) để không trùng `VS0302`.
+pub(crate) fn bien_doi_bench_thanh_runner(
+    text: &str,
+    ten: &str,
+    warmup: u64,
+    iters: u64,
+) -> Option<String> {
+    let norm = vis_syntax::lex::normalize_source(text);
+    let parsed = vis_syntax::parse(&norm, Mode::Script);
+    let cst = &parsed.cst;
+    let mut chon: Option<Span> = None;
+    let mut main_span: Option<Span> = None;
+    for n in cst.root.children() {
+        if n.kind == NodeKind::BenchDecl && chon.is_none() {
+            let toks: Vec<&vis_syntax::Token> = n.tokens(&cst.tokens).collect();
+            let mut idents = toks.iter().filter(|t| t.kind == Kind::Ident);
+            if let (Some(_bench_tok), Some(name_tok)) = (idents.next(), idents.next()) {
+                if name_tok.text == ten {
+                    chon = Some(name_tok.span);
+                }
+            }
+        } else if n.kind == NodeKind::FnDecl && main_span.is_none() {
+            let mut sau_fn = false;
+            for t in n.tokens(&cst.tokens) {
+                if t.kind == Kind::Kw && t.text == "fn" {
+                    sau_fn = true;
+                } else if sau_fn && t.kind == Kind::Ident && t.text == "main" {
+                    main_span = Some(t.span);
+                    break;
+                }
+            }
+        }
+    }
+    let name_span = chon?;
+    let ns = namespace_time(&norm).unwrap_or_else(|| "time".to_string());
+    let them_import = namespace_time(&norm).is_none();
+    let ten_goi = "__vis_bench_than";
+    let mut edits: Vec<(usize, usize, String)> =
+        vec![(name_span.start, name_span.end, ten_goi.to_string())];
+    if let Some(sp) = main_span {
+        edits.push((sp.start, sp.end, "__vis_bench_main_goc".to_string()));
+    }
+    edits.sort_by_key(|e| e.0);
+    let mut s = String::with_capacity(norm.len() + 320);
+    if them_import {
+        s.push_str("use std/time\n");
+    }
+    let mut pos = 0usize;
+    for (start, end, rep) in edits {
+        if start < pos || end > norm.len() {
+            continue;
+        }
+        s.push_str(&norm[pos..start]);
+        s.push_str(&rep);
+        pos = end;
+    }
+    s.push_str(&norm[pos..]);
+    if !s.ends_with('\n') {
+        s.push('\n');
+    }
+    s.push_str(&format!(
+        "fn main():\n    for __vis_bw in 0..{warmup}:\n        {ten_goi}()\n    let __vis_t0 = {ns}.monotonic_ns()\n    for __vis_bi in 0..{iters}:\n        {ten_goi}()\n    let __vis_t1 = {ns}.monotonic_ns()\n    print(\"__VIS_BENCH_NS__=\" + str(__vis_t1 - __vis_t0))\n"
+    ));
+    Some(s)
+}
+
+/// Tên namespace của `std/time` nếu tệp đã import (dạng `use std/time [as X]`), nếu không `None`.
+fn namespace_time(src: &str) -> Option<String> {
+    for line in src.lines() {
+        let l = line.trim();
+        let Some(rest) = l.strip_prefix("use ") else {
+            continue;
+        };
+        let rest = rest.trim_start();
+        let Some(sau) = rest.strip_prefix("std/time") else {
+            continue;
+        };
+        let sau = sau.trim_start();
+        if sau.is_empty() || sau.starts_with('#') {
+            return Some("time".to_string());
+        }
+        if let Some(alias) = sau.strip_prefix("as ") {
+            if let Some(t) = alias.split_whitespace().next() {
+                if t.chars()
+                    .next()
+                    .is_some_and(|c| c.is_alphabetic() || c == '_')
+                {
+                    return Some(t.to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Tên bench cấp tệp theo thứ tự khai báo (CST).
+fn ds_bench(text: &str) -> Vec<String> {
+    let norm = vis_syntax::lex::normalize_source(text);
+    let out = vis_syntax::parse(&norm, Mode::Script);
+    let cst = &out.cst;
+    let mut ds = Vec::new();
+    for n in cst.root.children() {
+        if n.kind != NodeKind::BenchDecl {
+            continue;
+        }
+        let toks: Vec<&vis_syntax::Token> = n.tokens(&cst.tokens).collect();
+        let mut idents = toks.iter().filter(|t| t.kind == Kind::Ident);
+        if let (Some(_bench), Some(name)) = (idents.next(), idents.next()) {
+            ds.push(name.text.clone());
+        }
+    }
+    ds
+}
+
+fn gom(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut ds: Vec<PathBuf> = rd.filter_map(|e| e.ok()).map(|e| e.path()).collect();
+    ds.sort();
+    for p in ds {
+        if p.is_dir() {
+            let ten = p.file_name().and_then(|x| x.to_str()).unwrap_or("");
+            if matches!(ten, ".git" | "target" | "node_modules" | ".vis" | "vendor") {
+                continue;
+            }
+            gom(&p, out);
+        } else if p.extension().and_then(|x| x.to_str()) == Some("vis") {
+            out.push(p);
+        }
+    }
+}
+
+fn thu_thap(duong: &Path) -> Result<Vec<Bai>, String> {
+    let mut tep = Vec::new();
+    if duong.is_dir() {
+        gom(duong, &mut tep);
+    } else if duong.is_file() {
+        tep.push(duong.to_path_buf());
+    } else {
+        return Err(format!("không tìm thấy `{}`", duong.display()));
+    }
+    let mut bai = Vec::new();
+    for p in tep {
+        let text = std::fs::read_to_string(&p)
+            .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+        for ten in ds_bench(&text) {
+            bai.push(Bai {
+                tep: p.clone(),
+                ten,
+            });
+        }
+    }
+    Ok(bai)
+}
+
+fn chay_mau(
+    bai: &Bai,
+    vm: bool,
+    strict: bool,
+    caps: &[String],
+    warmup: u64,
+    iters: u64,
+) -> Result<u64, String> {
+    let mut c = Command::new(std::env::current_exe().unwrap_or_else(|_| PathBuf::from("vis")));
+    c.arg("run").arg("--no-cache");
+    if vm {
+        c.arg("--vm");
+    } else {
+        c.arg("--interp");
+    }
+    if strict {
+        c.arg("--strict-caps");
+    } else {
+        c.arg("--no-strict-caps");
+    }
+    for cap in caps {
+        c.arg("--cap").arg(cap);
+    }
+    c.arg("--bench-entry")
+        .arg(&bai.ten)
+        .arg("--bench-warmup")
+        .arg(warmup.to_string())
+        .arg("--bench-iters")
+        .arg(iters.to_string())
+        .arg(&bai.tep);
+    let o = c
+        .output()
+        .map_err(|e| format!("không chạy được tiến trình con: {e}"))?;
+    if !o.status.success() {
+        let err = String::from_utf8_lossy(&o.stderr);
+        let dong = err
+            .lines()
+            .find(|l| l.contains("error VS") || l.contains("lỗi"))
+            .or_else(|| err.lines().next())
+            .unwrap_or("tiến trình con thất bại");
+        return Err(dong.trim().to_string());
+    }
+    let out = String::from_utf8_lossy(&o.stdout);
+    for l in out.lines().rev() {
+        if let Some(v) = l.trim().strip_prefix("__VIS_BENCH_NS__=") {
+            if let Ok(n) = v.trim().parse::<u64>() {
+                return Ok(n);
+            }
+        }
+    }
+    Err("tiến trình con không in mốc `__VIS_BENCH_NS__`".to_string())
+}
+
+fn median(xs: &[u64]) -> u64 {
+    let n = xs.len();
+    if n == 0 {
+        return 0;
+    }
+    if n % 2 == 1 {
+        xs[n / 2]
+    } else {
+        xs[n / 2 - 1] / 2 + xs[n / 2] / 2 + (xs[n / 2 - 1] % 2 + xs[n / 2] % 2) / 2
+    }
+}
+
+/// **ST-878**: p95 theo thứ hạng gần nhất (nearest-rank) trên mảng đã sắp — tất định theo mẫu.
+fn p95(xs: &[u64]) -> u64 {
+    let n = xs.len();
+    if n == 0 {
+        return 0;
+    }
+    let idx = (95usize * n).div_ceil(100).saturating_sub(1);
+    xs[idx.min(n - 1)]
+}
+
+fn esc(s: &str) -> String {
+    crate::json_esc::esc(s)
+}
+
+/// Một dòng kết quả JSON (object `benchmarks`).
+fn json_body(ds: &[KetQua]) -> String {
+    let mut cases = String::new();
+    for (i, k) in ds.iter().enumerate() {
+        if i > 0 {
+            cases.push(',');
+        }
+        let (ok, msg, iters, samples, min, med, p95, max, mean) = match &k.kq {
+            Ok(m) => (
+                true,
+                String::new(),
+                m.iters,
+                m.samples,
+                m.min,
+                m.median,
+                m.p95,
+                m.max,
+                m.mean,
+            ),
+            Err(e) => (false, e.clone(), 0, 0, 0, 0, 0, 0, 0),
+        };
+        cases.push_str(&format!(
+            "{{\"name\":\"{}\",\"file\":\"{}\",\"ok\":{},\"iters\":{},\"samples\":{},\"min_ns\":{},\"median_ns\":{},\"p95_ns\":{},\"max_ns\":{},\"mean_ns\":{},\"message\":\"{}\"}}",
+            esc(&k.ten),
+            esc(&k.tep.display().to_string()),
+            ok,
+            iters,
+            samples,
+            min,
+            med,
+            p95,
+            max,
+            mean,
+            esc(&msg)
+        ));
+    }
+    let ok = ds.iter().filter(|k| k.kq.is_ok()).count();
+    format!(
+        "{{\"total\":{},\"ok\":{},\"failed\":{},\"benchmarks\":[{cases}]}}\n",
+        ds.len(),
+        ok,
+        ds.len() - ok
+    )
+}
+
+struct So {
+    iters: u64,
+    samples: u64,
+    min: u64,
+    median: u64,
+    p95: u64,
+    max: u64,
+    mean: u64,
+}
+
+struct KetQua {
+    ten: String,
+    tep: PathBuf,
+    kq: Result<So, String>,
+}
+
+pub fn run(args: &[String]) -> ExitCode {
+    let mut vm = true;
+    let mut strict = true;
+    let mut caps: Vec<String> = Vec::new();
+    let mut loc: Option<String> = None;
+    let mut list = false;
+    let mut json = false;
+    let mut json_out: Option<String> = None;
+    let mut warmup: u64 = 2;
+    let mut iters: Option<u64> = None;
+    let mut samples: u64 = 5;
+    let mut duong: Option<PathBuf> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--vm" => vm = true,
+            "--interp" => vm = false,
+            "--strict-caps" => strict = true,
+            "--no-strict-caps" => strict = false,
+            "--cap" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis bench: `--cap` cần một đối số");
+                    return usage();
+                };
+                caps.push(v.clone());
+                i += 1;
+            }
+            "--filter" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis bench: `--filter` cần chuỗi con");
+                    return usage();
+                };
+                loc = Some(v.clone());
+                i += 1;
+            }
+            "--list" => list = true,
+            "--json" => json = true,
+            "--json-out" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis bench: `--json-out` cần đường dẫn tệp");
+                    return usage();
+                };
+                json_out = Some(v.clone());
+                i += 1;
+            }
+            "--warmup" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis bench: `--warmup` cần số nguyên >= 0");
+                    return usage();
+                };
+                match v.parse::<u64>() {
+                    Ok(n) => warmup = n,
+                    Err(_) => {
+                        eprintln!("vis bench: `--warmup` cần số nguyên >= 0, được `{v}`");
+                        return usage();
+                    }
+                }
+                i += 1;
+            }
+            "--iters" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis bench: `--iters` cần số nguyên >= 1");
+                    return usage();
+                };
+                match v.parse::<u64>() {
+                    Ok(n) if n >= 1 => iters = Some(n),
+                    _ => {
+                        eprintln!("vis bench: `--iters` cần số nguyên >= 1, được `{v}`");
+                        return usage();
+                    }
+                }
+                i += 1;
+            }
+            "--samples" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis bench: `--samples` cần số nguyên >= 1");
+                    return usage();
+                };
+                match v.parse::<u64>() {
+                    Ok(n) if (1..=TRAN_SAMPLES).contains(&n) => samples = n,
+                    _ => {
+                        eprintln!(
+                            "vis bench: `--samples` cần số nguyên 1..={TRAN_SAMPLES}, được `{v}`"
+                        );
+                        return usage();
+                    }
+                }
+                i += 1;
+            }
+            s if s.starts_with("--") => {
+                eprintln!("vis bench: cờ không hỗ trợ `{s}`");
+                return usage();
+            }
+            s => {
+                if duong.is_some() {
+                    eprintln!("vis bench: chỉ nhận một thư mục/tệp, thừa `{s}`");
+                    return usage();
+                }
+                duong = Some(PathBuf::from(s));
+            }
+        }
+        i += 1;
+    }
+    let duong = duong.unwrap_or_else(|| PathBuf::from("."));
+    let mut ds = match thu_thap(&duong) {
+        Ok(d) => d,
+        Err(e) => {
+            eprintln!("vis bench: {e}");
+            return ExitCode::from(2);
+        }
+    };
+    if let Some(loc) = &loc {
+        ds.retain(|b| b.ten.contains(loc) || b.tep.display().to_string().contains(loc));
+    }
+    if list {
+        if json {
+            let mut s = String::from("{\"benchmarks\":[");
+            for (i, b) in ds.iter().enumerate() {
+                if i > 0 {
+                    s.push(',');
+                }
+                s.push_str(&format!("\"{}\"", esc(&b.ten)));
+            }
+            s.push_str("]}\n");
+            print!("{s}");
+        } else {
+            for b in &ds {
+                println!("{}", b.ten);
+            }
+        }
+        return ExitCode::SUCCESS;
+    }
+    let mut kq: Vec<KetQua> = Vec::with_capacity(ds.len());
+    for b in &ds {
+        let r = (|| -> Result<So, String> {
+            let n_iters = match iters {
+                Some(n) => n,
+                None => {
+                    let mot = chay_mau(b, vm, strict, &caps, warmup, 1)?;
+                    (MUC_TIEU_NS / mot.max(1)).clamp(1, TRAN_ITERS)
+                }
+            };
+            let mut per: Vec<u64> = Vec::with_capacity(samples as usize);
+            for _ in 0..samples {
+                let ns = chay_mau(b, vm, strict, &caps, warmup, n_iters)?;
+                per.push(ns / n_iters);
+            }
+            per.sort_unstable();
+            let min = *per.first().unwrap_or(&0);
+            let med = median(&per);
+            let p95 = p95(&per);
+            let max = *per.last().unwrap_or(&0);
+            let mean = per.iter().sum::<u64>() / samples.max(1);
+            Ok(So {
+                iters: n_iters,
+                samples,
+                min,
+                median: med,
+                p95,
+                max,
+                mean,
+            })
+        })();
+        if let Err(e) = &r {
+            eprintln!("vis bench: `{}` lỗi: {e}", b.ten);
+        }
+        kq.push(KetQua {
+            ten: b.ten.clone(),
+            tep: b.tep.clone(),
+            kq: r,
+        });
+    }
+    let failed = kq.iter().filter(|k| k.kq.is_err()).count();
+    let mut body = String::new();
+    for k in &kq {
+        match &k.kq {
+            Ok(m) => body.push_str(&format!(
+                "bench {} ({}): iters={} samples={} min={}ns median={}ns p95={}ns max={}ns mean={}ns\n",
+                k.ten,
+                k.tep.display(),
+                m.iters,
+                m.samples,
+                m.min,
+                m.median,
+                m.p95,
+                m.max,
+                m.mean
+            )),
+            Err(_) => body.push_str(&format!("bench {} ({}): FAILED\n", k.ten, k.tep.display())),
+        }
+    }
+    let j = json_body(&kq);
+    if json {
+        print!("{j}");
+    } else {
+        print!("{body}");
+    }
+    if let Some(p) = &json_out {
+        if let Err(e) = std::fs::write(p, &j) {
+            eprintln!("vis bench: không ghi được `{p}`: {e}");
+            return ExitCode::from(2);
+        }
+    }
+    if failed > 0 {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    }
+}

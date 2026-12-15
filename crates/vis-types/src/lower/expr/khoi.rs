@@ -51,8 +51,11 @@ impl<'a> Lowerer<'a> {
     fn la_ten_goi_duoc(&self, ten: &str) -> bool {
         /// Builtin **chỉ** hợp lệ ở vị trí gọi (không phải giá trị hạng nhất) — danh sách khoá theo
         /// `ADR-014` #143; thêm/bớt phải qua Agent 0.
-        const BUILTIN_GOI_DUOC: [&str; 21] = [
+        const BUILTIN_GOI_DUOC: [&str; 24] = [
             "assert",
+            "assert_eq",
+            "assert_ne",
+            "assert_err",
             "select_recv",
             "select_recv_timeout",
             "select_send",

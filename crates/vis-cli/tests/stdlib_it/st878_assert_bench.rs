@@ -1,0 +1,329 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-878 (VD-904)** — `assert_eq`/`assert_ne`/`assert_err` có diff cấu trúc, `bench fn` +
+//! `vis bench` (đo trong tiến trình, parity interp↔VM), `time.monotonic_ns`.
+
+use std::path::Path;
+use std::process::Command;
+
+fn chay(cwd: &Path, args: &[&str]) -> (i32, String, String) {
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .current_dir(cwd)
+        .args(args)
+        .output()
+        .expect("chạy vis");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+fn chay_src(d: &Path, tag: &str, src: &str, engine: &str) -> (i32, String, String) {
+    let p = d.join(format!("{tag}.vis"));
+    std::fs::write(&p, src).expect("ghi tệp");
+    chay(
+        d,
+        &[
+            "run",
+            "--no-cache",
+            "--no-strict-caps",
+            engine,
+            p.to_str().unwrap(),
+        ],
+    )
+}
+
+#[test]
+fn st878_assert_eq_ne_err_parity() {
+    let d = super::TamDir::moi("vis-st878-assert");
+    let ok = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/time
+
+type Diem:
+    x: int
+    y: int
+
+enum Mau:
+    Do
+    Xanh(int)
+
+fn hong() -> Result[int, str]:
+    Err("boom")
+
+fn thanh_cong() -> Result[int, str]:
+    Ok(7)
+
+fn main():
+    assert_eq(1, 1)
+    assert_eq([1, 2], [1, 2])
+    assert_eq([[1, 2], [3, 4]], [[1, 2], [3, 4]])
+    assert_eq({"a": 1, "b": 2}, {"a": 1, "b": 2})
+    assert_eq(Diem(x: 1, y: 2), Diem(x: 1, y: 2))
+    assert_eq(Mau.Xanh(3), Mau.Xanh(3))
+    assert_ne(1, 2)
+    assert_ne("a", "b", "khác nhau")
+    assert_err(hong())
+    assert_err(hong(), "phải lỗi")
+    let t = time.monotonic_ns()
+    assert t >= 0
+    assert time.monotonic_ns() >= t
+    print("ok")
+"#;
+    let (ci, oi, ei) = chay_src(&d.0, "assert_ok", ok, "--interp");
+    assert_eq!(ci, 0, "interp stderr={ei}");
+    let (cv, ov, ev) = chay_src(&d.0, "assert_ok", ok, "--vm");
+    assert_eq!(cv, 0, "vm stderr={ev}");
+    assert_eq!(oi, "ok\n");
+    assert_eq!(oi, ov, "interp ≢ vm");
+
+    let cases: Vec<(&str, &str)> = vec![
+        (
+            "fn main():\n    assert_eq([[1, 2], [3, 4]], [[1, 2], [3, 9]])\n",
+            "tại $[1][1]: trái = 4, phải = 9",
+        ),
+        (
+            "fn main():\n    assert_eq([1, 2, 3], [1, 2])\n",
+            "độ dài trái 3 ≠ phải 2",
+        ),
+        (
+            "fn main():\n    assert_eq({\"a\": 1, \"b\": 2}, {\"a\": 1, \"b\": 3})\n",
+            "tại $[\"b\"]: trái = 2, phải = 3",
+        ),
+        (
+            "fn main():\n    assert_eq({\"a\": 1}, {})\n",
+            "tại $[\"a\"]: thiếu ở phải",
+        ),
+        (
+            "type D:\n    x: int\n    y: int\nfn main():\n    assert_eq(D(x: 1, y: 2), D(x: 1, y: 3))\n",
+            "tại $.y: trái = 2, phải = 3",
+        ),
+        (
+            "enum M:\n    A(int)\n    B(int)\nfn main():\n    let a: M = M.A(1)\n    let b: M = M.A(2)\n    assert_eq(a, b)\n",
+            "tại $::A.0: trái = 1, phải = 2",
+        ),
+        (
+            "fn main():\n    assert_ne([1, 2], [1, 2], \"phải khác\")\n",
+            "assert_ne thất bại: phải khác: trái == phải = [1, 2]",
+        ),
+        (
+            "fn main():\n    assert_err(Ok(5), \"không lỗi\")\n",
+            "assert_err thất bại: không lỗi: nhận Ok(5)",
+        ),
+        (
+            "fn main():\n    assert_err(5)\n",
+            "assert_err cần Result, được 5",
+        ),
+    ];
+    for (i, (src, mong)) in cases.iter().enumerate() {
+        let tag = format!("assert_fail_{i}");
+        let (ci, _oi, ei) = chay_src(&d.0, &tag, src, "--interp");
+        assert_eq!(ci, 101, "interp ca {i}: {ei}");
+        assert!(ei.contains("VS0501"), "mã trap: {ei}");
+        assert!(ei.contains(mong), "ca {i} thiếu `{mong}`:\n{ei}");
+        let (cv, _ov, ev) = chay_src(&d.0, &tag, src, "--vm");
+        assert_eq!(cv, 101, "vm ca {i}: {ev}");
+        assert!(ev.contains(mong), "vm ca {i} thiếu `{mong}`:\n{ev}");
+    }
+
+    // Thông điệp tuỳ chọn + đúng kiểu ở tầng tĩnh.
+    let (c, _, e) = chay_src(
+        &d.0,
+        "assert_msg_type",
+        "fn main():\n    assert_eq(1, 2, 3)\n",
+        "--interp",
+    );
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("VS0412"), "{e}");
+    let (c, _, e) = chay_src(
+        &d.0,
+        "assert_argc",
+        "fn main():\n    assert_err()\n",
+        "--interp",
+    );
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("VS0401"), "{e}");
+}
+
+#[test]
+fn st878_bench_cli_va_parity() {
+    let d = super::TamDir::moi("vis-st878-bench");
+    let file = d.0.join("benches.vis");
+    std::fs::write(
+        &file,
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+fn main():
+    print("KHONG_CHAY_MAIN")
+
+bench fn anh_xa():
+    var s = 0
+    for i in 0..200:
+        s += i % 7
+    assert s >= 0
+
+bench fn nhanh():
+    assert 1 + 1 == 2
+
+test fn khong_lien_quan():
+    print("KHONG_CHAY_TEST")
+"#,
+    )
+    .expect("ghi benches");
+
+    let f = file.to_str().unwrap();
+    for engine in ["--interp", "--vm"] {
+        let (c, o, e) = chay(
+            &d.0,
+            &[
+                "bench",
+                "--no-strict-caps",
+                engine,
+                "--warmup",
+                "1",
+                "--iters",
+                "2",
+                "--samples",
+                "2",
+                f,
+            ],
+        );
+        assert_eq!(c, 0, "{engine}: stdout={o}\nstderr={e}");
+        assert!(o.contains("bench anh_xa"), "{engine}: {o}");
+        assert!(o.contains("bench nhanh"), "{engine}: {o}");
+        assert!(
+            o.contains("iters=2 samples=2 min=") && o.contains(" p95=") && o.contains(" max="),
+            "{engine}: {o}"
+        );
+        assert!(!o.contains("KHONG_CHAY_MAIN"), "{engine}: {o}");
+        assert!(!o.contains("KHONG_CHAY_TEST"), "{engine}: {o}");
+        assert_eq!(o.lines().count(), 2, "{engine}: {o}");
+    }
+
+    let (c, o, _) = chay(&d.0, &["bench", "--list", f]);
+    assert_eq!(c, 0);
+    assert_eq!(o, "anh_xa\nnhanh\n");
+
+    let (c, o, _) = chay(&d.0, &["bench", "--list", "--json", f]);
+    assert_eq!(c, 0);
+    assert_eq!(o, "{\"benchmarks\":[\"anh_xa\",\"nhanh\"]}\n");
+
+    let json_out = d.0.join("out.json");
+    let jo = json_out.to_str().unwrap();
+    let (c, o, e) = chay(
+        &d.0,
+        &[
+            "bench",
+            "--interp",
+            "--no-strict-caps",
+            "--json",
+            "--json-out",
+            jo,
+            "--filter",
+            "nhanh",
+            "--warmup",
+            "0",
+            "--iters",
+            "3",
+            "--samples",
+            "1",
+            f,
+        ],
+    );
+    assert_eq!(c, 0, "{o}\n{e}");
+    assert!(o.starts_with('{'), "{o}");
+    assert!(o.contains("\"total\":1"), "{o}");
+    assert!(o.contains("\"name\":\"nhanh\""), "{o}");
+    assert!(o.contains("\"ok\":true"), "{o}");
+    assert!(o.contains("\"iters\":3"), "{o}");
+    assert!(o.contains("\"p95_ns\":"), "{o}");
+    assert!(o.contains("\"max_ns\":"), "{o}");
+    let ra = std::fs::read_to_string(&json_out).expect("đọc json-out");
+    assert_eq!(o, ra);
+
+    // Tự hiệu chỉnh số vòng khi không truyền --iters.
+    let (c, o, e) = chay(
+        &d.0,
+        &[
+            "bench",
+            "--interp",
+            "--no-strict-caps",
+            "--filter",
+            "nhanh",
+            "--warmup",
+            "0",
+            "--samples",
+            "1",
+            f,
+        ],
+    );
+    assert_eq!(c, 0, "{o}\n{e}");
+    let line = o.lines().next().unwrap_or("");
+    let iters: u64 = line
+        .split_whitespace()
+        .find_map(|w| w.strip_prefix("iters="))
+        .and_then(|n| n.parse().ok())
+        .unwrap_or(0);
+    assert!(iters >= 1 && line.contains("samples=1"), "{line}");
+
+    // `vis test` không chạy `bench fn`; `vis fmt` giữ `bench fn` idempotent.
+    let mix = d.0.join("mix.vis");
+    std::fs::write(
+        &mix,
+        "test fn t():\n    assert true\nbench fn no():\n    assert false\n",
+    )
+    .expect("ghi mix");
+    let (c, o, e) = chay(
+        &d.0,
+        &[
+            "test",
+            "--interp",
+            "--no-strict-caps",
+            mix.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "{o}\n{e}");
+    assert!(o.contains("ok 1 - t"), "{o}");
+    let (c, o, e) = chay(
+        &d.0,
+        &[
+            "bench",
+            "--interp",
+            "--no-strict-caps",
+            "--warmup",
+            "0",
+            "--iters",
+            "1",
+            "--samples",
+            "1",
+            mix.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 1, "{o}\n{e}");
+    assert!(e.contains("assert thất bại"), "{e}");
+    let src = std::fs::read_to_string(&file).expect("đọc benches");
+    let p = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .arg("fmt")
+        .arg("--stdin")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn();
+    let mut child = p.expect("fmt --stdin");
+    {
+        use std::io::Write;
+        child
+            .stdin
+            .as_mut()
+            .unwrap()
+            .write_all(src.as_bytes())
+            .unwrap();
+    }
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    let formatted = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(formatted, src, "fmt không giữ nguyên bench fn");
+
+    let (c, o, e) = chay(
+        &d.0,
+        &["bench", "--list", d.0.join("rong.vis").to_str().unwrap()],
+    );
+    assert_eq!(c, 2, "thiếu tệp phải là lỗi dùng: {o}\n{e}");
+}

@@ -43,7 +43,15 @@ impl<'a> Checker<'a> {
             // `get`/`sort_by` không nằm trong 8 tên giá trị dựng sẵn nhưng là Call có tên).
             let la_lenh = matches!(
                 name.as_str(),
-                "where" | "each" | "select" | "get" | "sort_by" | "assert"
+                "where"
+                    | "each"
+                    | "select"
+                    | "get"
+                    | "sort_by"
+                    | "assert"
+                    | "assert_eq"
+                    | "assert_ne"
+                    | "assert_err"
             );
             if la_builtin || la_lenh {
                 // **ST-783**: đối số có tên vẫn phải được kiểm kiểu (trước đây bị bỏ qua hoàn

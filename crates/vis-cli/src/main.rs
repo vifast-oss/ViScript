@@ -16,6 +16,7 @@ pub(crate) use cli::run_cmd::{dong_chan_doan, xuat_stdout};
 pub(crate) use vis_loader::{cache, json_esc, modules};
 pub(crate) use vis_pkg::pkg;
 use vis_syntax::Mode;
+mod visbench;
 mod vistest;
 
 use vis_diag::{
@@ -24,7 +25,7 @@ use vis_diag::{
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--long] [--lang vi|en|ja|zh|ko] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja|zh|ko] | vis explain --search <từ khoá> | vis run [--tap] [--stdin|-e <mã>] [--lang vi|en|ja|zh|ko] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--vm|--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] [--lang vi|en|ja|zh|ko] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
+    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--long] [--lang vi|en|ja|zh|ko] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja|zh|ko] | vis explain --search <từ khoá> | vis run [--tap] [--stdin|-e <mã>] [--lang vi|en|ja|zh|ko] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--vm|--interp] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json] [--lang vi|en|ja|zh|ko] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis bench [--vm|--interp] [--filter <substr>] [--list] [--json] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp] | vis lsp --stdio | vis pkg add|install|list|tree|verify | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
     s.push('\n');
     s.push_str("  vis test --timeout <ms>: áp mọi ca — `test fn` và fixture `.out/.err`; quá hạn ⇒ kill + `not ok` (`quá hạn <ms> ms`), mặc định không giới hạn");
     s.push('\n');
@@ -83,6 +84,7 @@ fn tro_giup(args: &[String]) -> Option<ExitCode> {
                 "explain" => usage_explain_ok(Lang::Vi),
                 "run" => cli::run::usage_run_ok(),
                 "test" => vistest::usage_ok(),
+                "bench" => visbench::usage_ok(),
                 "fmt" => cli::fmt::usage_fmt_ok(),
                 "check" => cli::check::usage_check_ok(),
                 "bundle" => cli::bundle::usage_bundle_ok(),
@@ -451,6 +453,8 @@ fn main() -> ExitCode {
         Some("plugin") => cli::plugin::run_plugin(&args[1..]),
         // ST-30: chạy bộ ca `test/sem/**` in TAP.
         Some("test") => vistest::run(&args[1..]),
+        // **ST-878 (VD-904)**: đo micro-benchmark `bench fn` — `vis bench`.
+        Some("bench") => visbench::run(&args[1..]),
         // ST-67 (VD-102): server LSP tối thiểu trên stdio (khung + JSON-RPC).
         Some("lsp") => vis_lsp::run(&args[1..]),
         // ST-70 (VD-101): registry **local** cho gói ViScript.

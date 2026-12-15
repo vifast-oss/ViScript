@@ -686,6 +686,9 @@ pub(super) fn ten_duoc_mien(c: &super::super::Checker<'_>, name: &str) -> bool {
     if matches!(
         name,
         "assert"
+            | "assert_eq"
+            | "assert_ne"
+            | "assert_err"
             | "sort_by"
             | "get"
             | "select"

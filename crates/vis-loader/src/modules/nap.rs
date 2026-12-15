@@ -480,11 +480,13 @@ impl Nap<'_> {
                             let xuat = self.item_xuat_cua_mod(*mid, &item);
                             let sym = xuat.map(|(s, _)| s);
                             let vis = xuat.map(|(_, v)| v);
-                            let file_co_test = parsed
-                                .cst
-                                .root
-                                .children()
-                                .any(|n| n.kind == vis_syntax::NodeKind::TestDecl);
+                            let file_co_test = parsed.cst.root.children().any(|n| {
+                                matches!(
+                                    n.kind,
+                                    vis_syntax::NodeKind::TestDecl
+                                        | vis_syntax::NodeKind::BenchDecl
+                                )
+                            });
                             let ok = if b.is_pub {
                                 matches!(vis, Some(Visibility::Public))
                             } else {

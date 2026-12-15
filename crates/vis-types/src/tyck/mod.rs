@@ -807,8 +807,13 @@ impl<'a> Checker<'a> {
                 // **VD-259**: `break`/`continue` không xuyên biên hàm — đặt lại ngữ cảnh.
                 let saved_loop = std::mem::replace(&mut self.loop_depth, 0);
                 let saved_value = std::mem::replace(&mut self.in_value, false);
-                let saved_test =
-                    std::mem::replace(&mut self.trong_test, f.kind == vis_hir::hir::FnKind::Test);
+                let saved_test = std::mem::replace(
+                    &mut self.trong_test,
+                    matches!(
+                        f.kind,
+                        vis_hir::hir::FnKind::Test | vis_hir::hir::FnKind::Bench
+                    ),
+                );
                 let saved_uses = std::mem::replace(&mut self.fn_uses, pat::than_uses(&f.body));
                 self.kiem_than(&f.body, &ret, f.span);
                 self.trong_test = saved_test;

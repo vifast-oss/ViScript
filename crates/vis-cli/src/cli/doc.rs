@@ -31,6 +31,7 @@ fn la_item(k: NodeKind) -> bool {
             | NodeKind::ImplDecl
             | NodeKind::ConstDecl
             | NodeKind::TestDecl
+            | NodeKind::BenchDecl
     )
 }
 

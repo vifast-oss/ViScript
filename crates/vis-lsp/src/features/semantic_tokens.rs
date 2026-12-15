@@ -161,7 +161,7 @@ fn phan_loai(idx: u32, cha: &[Khung]) -> Option<u8> {
                 }
             }
             // `test` là từ khoá theo ngữ cảnh; tên hàm là Ident thứ **hai**.
-            NodeKind::TestDecl => {
+            NodeKind::TestDecl | NodeKind::BenchDecl => {
                 if k.ten_dau == Some(idx) {
                     return Some(KW);
                 }

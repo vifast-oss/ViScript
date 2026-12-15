@@ -299,6 +299,7 @@ fn is_item(kind: NodeKind) -> bool {
             | NodeKind::ImplDecl
             | NodeKind::ConstDecl
             | NodeKind::TestDecl
+            | NodeKind::BenchDecl
     )
 }
 

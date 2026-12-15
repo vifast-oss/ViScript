@@ -212,7 +212,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::PathWithExtension
         | StdId::PathWithFileName
         | StdId::PathWithStem) => path_d::goi(id, args, span),
-        StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeFormatUtc | StdId::TimeFormat
+        StdId::TimeNowMs | StdId::TimeMonotonicMs | StdId::TimeMonotonicNs | StdId::TimeFormatUtc | StdId::TimeFormat
         | StdId::TimeParseUtc | StdId::TimeFromUtc | StdId::TimeParseWith | StdId::TimeParseDuration
         | StdId::TimeFormatDuration | StdId::TimeWeekday | StdId::TimeAddDays
         | StdId::TimeParts | StdId::JsonEncode | StdId::JsonEncodePretty

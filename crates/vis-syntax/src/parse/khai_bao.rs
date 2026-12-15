@@ -59,6 +59,9 @@ impl<'a> Parser<'a> {
         if self.at_ident("test") && self.peek_kw(1, "fn") {
             return true;
         }
+        if self.at_ident("bench") && self.peek_kw(1, "fn") {
+            return true;
+        }
         if self.at_ident("from") && (self.looks_like_from_use() || self.looks_like_from_import()) {
             return true;
         }
@@ -73,6 +76,9 @@ impl<'a> Parser<'a> {
     fn item(&mut self) -> PResult<Node> {
         if self.at_ident("test") && self.peek_kw(1, "fn") {
             return self.test_decl();
+        }
+        if self.at_ident("bench") && self.peek_kw(1, "fn") {
+            return self.bench_decl();
         }
         let mut mods: Vec<Elem> = Vec::new();
         let mut co_async = false;
@@ -269,6 +275,19 @@ impl<'a> Parser<'a> {
         let s = self.suite()?;
         Self::push_node(&mut elems, s);
         Ok(self.node(NodeKind::TestDecl, elems))
+    }
+
+    /// **ST-878 (VD-904)**: `bench fn <tên>():` — từ khoá mềm `bench`, thân như `fn` không tham số.
+    pub(super) fn bench_decl(&mut self) -> PResult<Node> {
+        let mut elems = vec![self.bump()];
+        elems.push(self.expect_kw("fn")?);
+        elems.push(self.expect_ident()?);
+        elems.push(self.expect_punct("(")?);
+        elems.push(self.expect_punct(")")?);
+        elems.push(self.expect_punct(":")?);
+        let s = self.suite()?;
+        Self::push_node(&mut elems, s);
+        Ok(self.node(NodeKind::BenchDecl, elems))
     }
 
     pub(super) fn type_decl(&mut self, mods: Vec<Elem>) -> PResult<Node> {

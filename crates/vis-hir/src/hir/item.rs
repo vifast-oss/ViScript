@@ -144,6 +144,8 @@ pub enum FnKind {
     Fn,
     Cmd,
     Test,
+    /// **ST-878 (VD-904)**: `bench fn <tên>():` — đo micro-benchmark qua `vis bench`.
+    Bench,
     TraitMethod,
     ImplMethod,
 }

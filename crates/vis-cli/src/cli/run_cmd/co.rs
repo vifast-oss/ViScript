@@ -36,6 +36,10 @@ pub(super) struct Co {
     pub(super) lang: vis_diag::Lang,
     /// **ST-869 (VD-894)**: cờ nội bộ `vis test` — chọn `test fn` trên đường dẫn tệp gốc.
     pub(super) test_entry: Option<String>,
+    /// **ST-878 (VD-904)**: cờ nội bộ `vis bench` — biến `bench fn` thành runner đo.
+    pub(super) bench_entry: Option<String>,
+    pub(super) bench_warmup: u64,
+    pub(super) bench_iters: u64,
 }
 
 /// Phân tích cờ + kiểm nguồn/tệp (phần đầu `run_run` cũ, **0 đổi thứ tự/không đổi câu lỗi**).
@@ -90,6 +94,9 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
     let mut prog_args: Vec<String> = Vec::new();
     let mut mock_tep: Option<String> = None;
     let mut test_entry: Option<String> = None;
+    let mut bench_entry: Option<String> = None;
+    let mut bench_warmup: u64 = 0;
+    let mut bench_iters: u64 = 1;
     let mut i = 0;
     while i < rest.len() {
         match rest[i].as_str() {
@@ -129,6 +136,44 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
                     return Err(ExitCode::from(2));
                 };
                 test_entry = Some(v.clone());
+            }
+            // **ST-878 (VD-904)**: nội bộ `vis bench` — tên `bench fn` + số vòng warmup/iters
+            // cho runner sinh trong bộ đệm (không ghi vào usage công khai).
+            "--bench-entry" => {
+                i += 1;
+                let Some(v) = rest.get(i) else {
+                    eprintln!("vis run: `--bench-entry` cần tên `bench fn`");
+                    return Err(ExitCode::from(2));
+                };
+                bench_entry = Some(v.clone());
+            }
+            "--bench-warmup" => {
+                i += 1;
+                let Some(v) = rest.get(i) else {
+                    eprintln!("vis run: `--bench-warmup` cần số nguyên >= 0");
+                    return Err(ExitCode::from(2));
+                };
+                match v.parse::<u64>() {
+                    Ok(n) => bench_warmup = n,
+                    Err(_) => {
+                        eprintln!("vis run: `--bench-warmup` cần số nguyên >= 0");
+                        return Err(ExitCode::from(2));
+                    }
+                }
+            }
+            "--bench-iters" => {
+                i += 1;
+                let Some(v) = rest.get(i) else {
+                    eprintln!("vis run: `--bench-iters` cần số nguyên >= 1");
+                    return Err(ExitCode::from(2));
+                };
+                match v.parse::<u64>() {
+                    Ok(n) if n >= 1 => bench_iters = n,
+                    _ => {
+                        eprintln!("vis run: `--bench-iters` cần số nguyên >= 1");
+                        return Err(ExitCode::from(2));
+                    }
+                }
             }
             "--dump-bytecode" => dump = true,
             // ST-23: cache bytecode bật **mặc định** cho đường VM; `--no-cache` để tắt.
@@ -309,5 +354,8 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
         mock_tep,
         lang,
         test_entry,
+        bench_entry,
+        bench_warmup,
+        bench_iters,
     })
 }

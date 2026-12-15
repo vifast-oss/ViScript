@@ -55,6 +55,9 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         mock_tep,
         lang,
         test_entry,
+        bench_entry,
+        bench_warmup,
+        bench_iters,
     } = match doc_co(rest) {
         Ok(c) => c,
         Err(e) => return e,
@@ -164,6 +167,23 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             }
         }
     }
+    // **ST-878 (VD-904)**: nội bộ `vis bench` — sinh `fn main` đo vòng lặp quanh `bench fn`
+    // trong bộ đệm, giữ nguyên đường dẫn tệp gốc khi nạp module.
+    let la_bench = bench_entry.is_some();
+    if let Some(ten_bench) = &bench_entry {
+        match crate::visbench::bien_doi_bench_thanh_runner(
+            &text,
+            ten_bench,
+            bench_warmup,
+            bench_iters,
+        ) {
+            Some(t) => text = t,
+            None => {
+                eprintln!("vis run: không tìm thấy `bench fn {ten_bench}` trong `{tep}`");
+                return ExitCode::from(2);
+            }
+        }
+    }
     // **ST-73 (VD-107)**: `--sandbox-check` — probe Landlock **chỉ đọc** + mức cưỡng chế runtime;
     // in **stdout**, exit 0/3/4, **không** chạy chương trình.
     if sandbox_check {
@@ -194,7 +214,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // nhánh chết. Đường duy nhất: nạp module → frontend → `khoa_multi` (cache hit bỏ codegen). Đo:
     // tệp nhỏ lần 2 **~12 ms** (frontend ~1 ms), không hồi quy.
     // 1–3) nạp **module** (ST-25): đa tệp, `use`, cấm vòng, chẩn đoán đúng tên tệp.
-    let nap = if test_entry.is_some() {
+    let nap = if test_entry.is_some() || la_bench {
         // **ST-869 (VD-894)**: nạp văn bản đã biến đổi nhưng giữ đường dẫn gốc; cho phép thấy
         // `pub(test)` cục bộ trong ngữ cảnh test.
         modules::load_full_voi_text_test(&tep, &text, !co_no_extern, true)
@@ -214,6 +234,9 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // **VD-270**: stdin không có khoá nguồn ổn định và **không** được ghi/đọc cache ⇒ hành vi
     // như `--no-cache` (áp trước cả nhánh `--vm`).
     if nguon_chuoi {
+        dung_cache = false;
+    }
+    if la_bench {
         dung_cache = false;
     }
     if dump_deps {

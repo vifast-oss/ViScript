@@ -170,6 +170,7 @@ std_registry! {
     // ----- std.time -----
     TimeNowMs => "time.now_ms": [] -> Ty::Int,
     TimeMonotonicMs => "time.monotonic_ms": [] -> Ty::Int,
+    TimeMonotonicNs => "time.monotonic_ns": [] -> Ty::Int,
     TimeFormatUtc => "time.format_utc": [Ty::Int] -> Ty::ResultStrErr,
     TimeParseUtc => "time.parse_utc": [Ty::Str] -> Ty::ResultIntErr,
     TimeFromUtc => "time.from_utc": [Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int, Ty::Int] -> Ty::ResultIntErr,

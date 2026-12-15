@@ -43,6 +43,8 @@ pub enum NodeKind {
     ImplDecl,
     ConstDecl,
     TestDecl,
+    /// **ST-878 (VD-904)**: `bench fn <name>():` — khai báo benchmark người dùng.
+    BenchDecl,
     TypeField,
     Variant,
     VariantField,
@@ -147,6 +149,7 @@ impl NodeKind {
             NodeKind::ImplDecl => "impl",
             NodeKind::ConstDecl => "const",
             NodeKind::TestDecl => "test_fn",
+            NodeKind::BenchDecl => "bench_fn",
             NodeKind::TypeField => "type_field",
             NodeKind::Variant => "variant",
             NodeKind::VariantField => "variant_field",

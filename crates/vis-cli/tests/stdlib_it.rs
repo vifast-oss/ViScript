@@ -226,6 +226,8 @@ mod st875_bit_bytes;
 mod st876_sqlite;
 #[path = "stdlib_it/st877_cli_devops.rs"]
 mod st877_cli_devops;
+#[path = "stdlib_it/st878_assert_bench.rs"]
+mod st878_assert_bench;
 #[path = "stdlib_it/vd270_str_is_ascii.rs"]
 mod vd270_str_is_ascii;
 #[path = "stdlib_it/vd270_str_strip.rs"]

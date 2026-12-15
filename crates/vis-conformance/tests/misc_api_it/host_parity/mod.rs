@@ -24,7 +24,7 @@ use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
 /// 113 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 113] = [
+pub const HOST_69: [&str; 114] = [
     // fs (31 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream; VD-901 temp_dir/temp_file)
     "fs.append",
     "fs.canonicalize",
@@ -137,6 +137,7 @@ pub const HOST_69: [&str; 113] = [
     "time.format_duration",
     "time.from_utc",
     "time.monotonic_ms",
+    "time.monotonic_ns",
     "time.now_ms",
     "time.parse_duration",
     "time.parse_utc",
@@ -373,7 +374,7 @@ fn phu_du_83_ham_host() {
     tu_all.sort_unstable();
     let mut bang = HOST_69.to_vec();
     bang.sort_unstable();
-    assert_eq!(tu_all.len(), 113, "StdId host phải đúng 113: {tu_all:?}");
+    assert_eq!(tu_all.len(), 114, "StdId host phải đúng 114: {tu_all:?}");
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
 
@@ -430,9 +431,11 @@ fn main():
     let b = time.monotonic_ms()
     let c = time.monotonic_ms()
     let d = time.now_ms()
+    let ns = time.monotonic_ns()
     print(a > 0)
     print(b >= 0)
     print(c >= b)
+    print(ns >= 0)
     print(d >= a)
     let ms = match time.from_utc(2026, 12, 1, 0, 0, 0, 0):
         Ok(v): v
@@ -492,7 +495,7 @@ fn time_hai_ham_parity_bat_bien() {
     let d = tam("time");
     let (out, err) = hai_duong(&d, "time", SRC_TIME);
     assert_eq!(
-        out, "true\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n1\nOk(1796169600000)\n2026\ntrue\n",
+        out, "true\ntrue\ntrue\ntrue\ntrue\n2026-12-01T00:00:00.000Z\n01/12/2026 00:00:00.000\ntrue\nsleep ok\ntrue\ntrue\n1\nOk(1796169600000)\n2026\ntrue\n",
         "time: {err}"
     );
 }

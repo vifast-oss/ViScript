@@ -358,6 +358,9 @@ pub fn call(
         // **ST-79 (VD-108)**: `assert(điều_kiện)` cho `test fn`; sai ⇒ trap `VS0501` để
         // `vis test` in `not ok` (không thêm mã mới — yêu cầu ST-79).
         "assert" => super::assert::assert_builtin(&args, span),
+        "assert_eq" => super::assert::assert_eq_builtin(&args, span),
+        "assert_ne" => super::assert::assert_ne_builtin(&args, span),
+        "assert_err" => super::assert::assert_err_builtin(&args, span),
         // **VD-267**: `panic(msg)` — trap `VS0501` (exit 101), không Rust panic/abort.
         "panic" => super::panic::panic_builtin(&args, span),
         // ST-18 — 3 lệnh builtin chế độ lệnh (`echo`/`lines`/`take`), thuần, không FS.

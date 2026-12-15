@@ -33,3 +33,227 @@ pub fn assert_builtin(args: &[Value], span: Span) -> R<Value> {
         )),
     }
 }
+
+/// **ST-878 (VD-904)** — diff cấu trúc cho `assert_eq`/`assert_ne`: đường dẫn tới chỗ lệch đầu
+/// tiên (tối đa 8 mục), dùng chung `eq_value` để nhất quán với `==`.
+fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &mut bool) {
+    const MAX_DIFF: usize = 8;
+    if *truncated || a.eq_value(b) {
+        return;
+    }
+    if out.len() >= MAX_DIFF {
+        *truncated = true;
+        return;
+    }
+    match (a, b) {
+        (Value::List(xs), Value::List(ys)) => {
+            if xs.len() != ys.len() {
+                out.push(format!(
+                    "  tại {path}: độ dài trái {} ≠ phải {}",
+                    xs.len(),
+                    ys.len()
+                ));
+            }
+            let n = xs.len().max(ys.len());
+            for i in 0..n {
+                if *truncated || out.len() >= MAX_DIFF {
+                    *truncated = true;
+                    break;
+                }
+                let p = format!("{path}[{i}]");
+                match (xs.get(i), ys.get(i)) {
+                    (Some(x), Some(y)) => diff_gt(x, y, &p, out, truncated),
+                    (Some(x), None) => out.push(format!("  tại {p}: chỉ có ở trái = {}", x.show())),
+                    (None, Some(y)) => out.push(format!("  tại {p}: chỉ có ở phải = {}", y.show())),
+                    _ => {}
+                }
+            }
+        }
+        (Value::Map(xs), Value::Map(ys)) => {
+            use std::collections::BTreeMap;
+            let mut keys: BTreeMap<String, Value> = BTreeMap::new();
+            for (k, _) in xs.iter() {
+                keys.insert(k.show(), k.clone());
+            }
+            for (k, _) in ys.iter() {
+                keys.insert(k.show(), k.clone());
+            }
+            for (shown, k) in keys {
+                if *truncated || out.len() >= MAX_DIFF {
+                    *truncated = true;
+                    break;
+                }
+                let p = format!("{path}[\"{shown}\"]");
+                match (xs.get(&k), ys.get(&k)) {
+                    (Some(x), Some(y)) => diff_gt(x, y, &p, out, truncated),
+                    (Some(x), None) => {
+                        out.push(format!("  tại {p}: thiếu ở phải (trái = {})", x.show()))
+                    }
+                    (None, Some(y)) => {
+                        out.push(format!("  tại {p}: thiếu ở trái (phải = {})", y.show()))
+                    }
+                    _ => {}
+                }
+            }
+        }
+        (Value::Record(xr), Value::Record(yr)) => {
+            let mut keys: Vec<&str> = xr
+                .fields
+                .iter()
+                .map(|(k, _)| k.as_str())
+                .chain(yr.fields.iter().map(|(k, _)| k.as_str()))
+                .collect();
+            keys.sort_unstable();
+            keys.dedup();
+            for k in keys {
+                if *truncated || out.len() >= MAX_DIFF {
+                    *truncated = true;
+                    break;
+                }
+                let p = format!("{path}.{k}");
+                let x = xr.fields.iter().find(|(n, _)| n == k).map(|(_, v)| v);
+                let y = yr.fields.iter().find(|(n, _)| n == k).map(|(_, v)| v);
+                match (x, y) {
+                    (Some(x), Some(y)) => diff_gt(x, y, &p, out, truncated),
+                    (Some(x), None) => {
+                        out.push(format!("  tại {p}: thiếu ở phải (trái = {})", x.show()))
+                    }
+                    (None, Some(y)) => {
+                        out.push(format!("  tại {p}: thiếu ở trái (phải = {})", y.show()))
+                    }
+                    _ => {}
+                }
+            }
+        }
+        (Value::Enum(xe), Value::Enum(ye))
+            if xe.enum_name == ye.enum_name && xe.variant == ye.variant =>
+        {
+            let n = xe.args.len().max(ye.args.len());
+            for i in 0..n {
+                if *truncated || out.len() >= MAX_DIFF {
+                    *truncated = true;
+                    break;
+                }
+                let p = format!("{path}::{}.{i}", xe.variant);
+                match (xe.args.get(i), ye.args.get(i)) {
+                    (Some(x), Some(y)) => diff_gt(x, y, &p, out, truncated),
+                    (Some(x), None) => out.push(format!("  tại {p}: chỉ có ở trái = {}", x.show())),
+                    (None, Some(y)) => out.push(format!("  tại {p}: chỉ có ở phải = {}", y.show())),
+                    _ => {}
+                }
+            }
+        }
+        (Value::Bytes(x), Value::Bytes(y)) => {
+            let i = x
+                .iter()
+                .zip(y.iter())
+                .position(|(a, b)| a != b)
+                .unwrap_or(x.len().min(y.len()));
+            out.push(format!(
+                "  tại {path}: bytes khác từ vị trí {i} (trái = {}, phải = {})",
+                a.show(),
+                b.show()
+            ));
+        }
+        _ => out.push(format!(
+            "  tại {path}: trái = {}, phải = {}",
+            a.show(),
+            b.show()
+        )),
+    }
+}
+
+fn msg_tuy_chon<'a>(
+    args: &'a [Value],
+    i: usize,
+    ten: &str,
+    span: Span,
+) -> Result<Option<&'a str>, vis_core::trap::Abort> {
+    match args.get(i) {
+        None => Ok(None),
+        Some(Value::Str(s)) => Ok(Some(s.as_str())),
+        Some(v) => Err(trap(
+            RT,
+            format!("`{ten}` thông điệp phải là `str`, được `{}`", v.show()),
+            span,
+        )),
+    }
+}
+
+fn thong_diep_diff(ten: &str, a: &Value, b: &Value, msg: Option<&str>) -> String {
+    let mut ds = Vec::new();
+    let mut truncated = false;
+    diff_gt(a, b, "$", &mut ds, &mut truncated);
+    let mut s = format!("{ten} thất bại");
+    if let Some(m) = msg {
+        s.push_str(&format!(": {m}"));
+    }
+    s.push_str(": trái ≠ phải");
+    for d in ds {
+        s.push('\n');
+        s.push_str(&d);
+    }
+    if truncated {
+        s.push_str("\n  … (còn khác biệt khác)");
+    }
+    s
+}
+
+/// **ST-878 (VD-904)** — `assert_eq(a, b[, msg])`: so ngữ nghĩa `eq_value`, sai ⇒ trap `VS0501`
+/// kèm diff cấu trúc theo đường dẫn.
+pub fn assert_eq_builtin(args: &[Value], span: Span) -> R<Value> {
+    if !(2..=3).contains(&args.len()) {
+        return Err(trap(RT, "`assert_eq` cần 2 hoặc 3 đối số", span));
+    }
+    let msg = msg_tuy_chon(args, 2, "assert_eq", span)?;
+    if args[0].eq_value(&args[1]) {
+        Ok(Value::Unit)
+    } else {
+        Err(trap(
+            RT,
+            thong_diep_diff("assert_eq", &args[0], &args[1], msg),
+            span,
+        ))
+    }
+}
+
+/// **ST-878 (VD-904)** — `assert_ne(a, b[, msg])`: trái `==` phải ⇒ trap `VS0501`.
+pub fn assert_ne_builtin(args: &[Value], span: Span) -> R<Value> {
+    if !(2..=3).contains(&args.len()) {
+        return Err(trap(RT, "`assert_ne` cần 2 hoặc 3 đối số", span));
+    }
+    let msg = msg_tuy_chon(args, 2, "assert_ne", span)?;
+    if !args[0].eq_value(&args[1]) {
+        Ok(Value::Unit)
+    } else {
+        let mut s = "assert_ne thất bại".to_string();
+        if let Some(m) = msg {
+            s.push_str(&format!(": {m}"));
+        }
+        s.push_str(&format!(": trái == phải = {}", args[0].show()));
+        Err(trap(RT, s, span))
+    }
+}
+
+/// **ST-878 (VD-904)** — `assert_err(result[, msg])`: chỉ chấp nhận `Result::Err`; `Ok`/không
+/// phải `Result` ⇒ trap `VS0501` nêu giá trị thật.
+pub fn assert_err_builtin(args: &[Value], span: Span) -> R<Value> {
+    if !(1..=2).contains(&args.len()) {
+        return Err(trap(RT, "`assert_err` cần 1 hoặc 2 đối số", span));
+    }
+    let msg = msg_tuy_chon(args, 1, "assert_err", span)?;
+    let suffix = msg.map(|m| format!(": {m}")).unwrap_or_default();
+    match args[0].as_enum() {
+        Some((en, var, ag)) if en == "Result" && var == "Err" && ag.len() == 1 => Ok(Value::Unit),
+        Some((en, var, ag)) if en == "Result" && var == "Ok" && ag.len() == 1 => Err(trap(
+            RT,
+            format!("assert_err thất bại{suffix}: nhận Ok({})", ag[0].show()),
+            span,
+        )),
+        _ => Err(trap(
+            RT,
+            format!("assert_err cần Result, được {}{suffix}", args[0].show()),
+            span,
+        )),
+    }
+}

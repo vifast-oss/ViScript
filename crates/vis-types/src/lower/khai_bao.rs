@@ -81,13 +81,14 @@ impl<'a> Lowerer<'a> {
             NodeKind::FnDecl
             | NodeKind::CmdDecl
             | NodeKind::TestDecl
+            | NodeKind::BenchDecl
             | NodeKind::TraitDecl
             | NodeKind::ExternDecl
             | NodeKind::AliasDecl
             | NodeKind::NewtypeDecl
             | NodeKind::ConstDecl => {
                 // **R20b-fix (VD-178)**: `test fn tên()` — `test` cũng là `Ident` ⇒ lấy ident **thứ hai**.
-                let ten = if node.kind == NodeKind::TestDecl {
+                let ten = if matches!(node.kind, NodeKind::TestDecl | NodeKind::BenchDecl) {
                     node.tokens(&self.cst.tokens)
                         .filter(|t| t.kind == Kind::Ident)
                         .nth(1)
@@ -133,6 +134,7 @@ impl<'a> Lowerer<'a> {
             NodeKind::FnDecl => vec![HItem::Fn(self.lower_fn(node, FnKind::Fn))],
             NodeKind::CmdDecl => vec![HItem::Fn(self.lower_fn(node, FnKind::Cmd))],
             NodeKind::TestDecl => vec![HItem::Fn(self.lower_fn(node, FnKind::Test))],
+            NodeKind::BenchDecl => vec![HItem::Fn(self.lower_fn(node, FnKind::Bench))],
             NodeKind::ExternDecl => vec![HItem::Extern(self.lower_extern(node))],
             NodeKind::TypeDecl => self.lower_rec(node).into_iter().map(HItem::Rec).collect(),
             NodeKind::EnumDecl => self.lower_enum(node).into_iter().map(HItem::Enum).collect(),
@@ -285,7 +287,7 @@ impl<'a> Lowerer<'a> {
 
     fn lower_fn(&mut self, node: &Node, kind: FnKind) -> HFn {
         // **R20b-fix (VD-178)**: `test fn tên()` — `test` cũng là `Ident` ⇒ lấy ident **thứ hai**.
-        let name = if kind == FnKind::Test {
+        let name = if matches!(kind, FnKind::Test | FnKind::Bench) {
             node.tokens(&self.cst.tokens)
                 .filter(|t| t.kind == Kind::Ident)
                 .nth(1)
@@ -305,7 +307,7 @@ impl<'a> Lowerer<'a> {
         let is_async = self.has_token(node, "async");
         self.push_frame(FrameKind::Fn, node.span);
         let sym = match kind {
-            FnKind::Fn | FnKind::Cmd | FnKind::Test => self.item_sym(&name),
+            FnKind::Fn | FnKind::Cmd | FnKind::Test | FnKind::Bench => self.item_sym(&name),
             FnKind::ImplMethod => {
                 // **ST-807 (đóng #235)**: tra `sym` O(1) trực tiếp theo `node.span` của `FnDecl`
                 // đã cấp ở lượt 1b (`collect_impl`) — loại bỏ hoàn toàn `.find()` nên hai `impl`
@@ -402,7 +404,10 @@ impl<'a> Lowerer<'a> {
             }
         }
         let luu_ret = self.cur_ret.replace(ret.clone());
-        let luu_test = std::mem::replace(&mut self.trong_test, kind == FnKind::Test);
+        let luu_test = std::mem::replace(
+            &mut self.trong_test,
+            matches!(kind, FnKind::Test | FnKind::Bench),
+        );
         let body = node
             .child(NodeKind::Suite)
             .map(|s| self.lower_suite_ret(s, Some(ret.clone())))

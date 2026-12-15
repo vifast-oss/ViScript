@@ -551,6 +551,54 @@ impl<'a> Checker<'a> {
                 }
                 Some(Type::Unit)
             }
+            // **ST-878 (VD-904)** — assert_eq/ne/err trả unit; kiểm thông điệp tuỳ chọn `str`.
+            "assert_eq" | "assert_ne" => {
+                if !(2..=3).contains(&args.len()) {
+                    self.diag(
+                        ARG_COUNT,
+                        format!("`{name}` cần 2 hoặc 3 đối số, được {}", args.len()),
+                        span,
+                    );
+                } else {
+                    for t in tys.iter().take(2) {
+                        let _ = t;
+                    }
+                    if let Some(t2) = tys.get(2) {
+                        if !matches!(t2, Type::Str | Type::Error) {
+                            self.diag(
+                                MISMATCH,
+                                format!(
+                                    "`{name}` thông điệp phải là `str`, được `{}`",
+                                    self.show(t2)
+                                ),
+                                args[2].span(),
+                            );
+                        }
+                    }
+                }
+                Some(Type::Unit)
+            }
+            "assert_err" => {
+                if !(1..=2).contains(&args.len()) {
+                    self.diag(
+                        ARG_COUNT,
+                        format!("`assert_err` cần 1 hoặc 2 đối số, được {}", args.len()),
+                        span,
+                    );
+                } else if let Some(t1) = tys.get(1) {
+                    if !matches!(t1, Type::Str | Type::Error) {
+                        self.diag(
+                            MISMATCH,
+                            format!(
+                                "`assert_err` thông điệp phải là `str`, được `{}`",
+                                self.show(t1)
+                            ),
+                            args[1].span(),
+                        );
+                    }
+                }
+                Some(Type::Unit)
+            }
             // ST-18: 3 lệnh builtin chế độ lệnh — chữ ký như `sig_builtin()` ở `lower/cmd.rs`.
             "echo" => {
                 if tys.len() > 4 {
