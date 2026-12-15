@@ -58,6 +58,57 @@ fn mo_history(p: &Path) -> io::Result<fs::File> {
     fs::File::open(p)
 }
 
+/// **ST-1165** — mở ghi append O_NONBLOCK (chặn treo FIFO khi `add`).
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+fn mo_history_ghi(p: &Path) -> io::Result<fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    const O_NONBLOCK: i32 = 0o4000;
+    #[cfg(any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    ))]
+    const O_NONBLOCK: i32 = 0x0004;
+    OpenOptions::new()
+        .create(true)
+        .append(true)
+        .custom_flags(O_NONBLOCK)
+        .open(p)
+}
+
+#[cfg(not(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+)))]
+fn mo_history_ghi(p: &Path) -> io::Result<fs::File> {
+    OpenOptions::new().create(true).append(true).open(p)
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct History {
     entries: Vec<String>,
@@ -124,18 +175,39 @@ impl History {
     }
 
     /// Thêm một dòng vào bộ nhớ + **append** file (nếu có). Dòng rỗng bị bỏ qua.
+    /// **ST-1165**: kiểm tệp thường + trần 16 MiB trước khi ghi; chặn treo FIFO.
     pub fn add(&mut self, line: &str) -> io::Result<()> {
         if line.is_empty() {
             return Ok(());
         }
-        self.entries.push(line.to_string());
+        let them = (line.len() as u64).saturating_add(1);
+        if them > MAX_HISTORY_BYTES {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("dòng vượt trần {MAX_HISTORY_BYTES} byte"),
+            ));
+        }
         if let Some(p) = &self.path {
             if let Some(d) = p.parent() {
                 fs::create_dir_all(d)?;
             }
-            let mut f = OpenOptions::new().create(true).append(true).open(p)?;
+            let mut f = mo_history_ghi(p)?;
+            let md = f.metadata()?;
+            if !md.is_file() {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "không phải tệp thường",
+                ));
+            }
+            if md.len().saturating_add(them) > MAX_HISTORY_BYTES {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!("vượt trần {MAX_HISTORY_BYTES} byte"),
+                ));
+            }
             writeln!(f, "{line}")?;
         }
+        self.entries.push(line.to_string());
         Ok(())
     }
 
@@ -227,8 +299,20 @@ mod tests_1125 {
                 .success());
             let f = mo_history(&fifo).expect("O_NONBLOCK phải trả ngay");
             assert!(!f.metadata().unwrap().is_file());
-            assert!(History::new(Some(fifo)).unwrap().entries().is_empty());
+            assert!(History::new(Some(fifo.clone()))
+                .unwrap()
+                .entries()
+                .is_empty());
+            let mut h = History::new(Some(fifo)).unwrap();
+            assert!(h.add("x").is_err(), "add vào FIFO phải từ chối");
         }
+        let day = d.join("day");
+        let mut h = History::new(Some(day.clone())).unwrap();
+        let f = fs::File::create(&day).unwrap();
+        f.set_len(MAX_HISTORY_BYTES).unwrap();
+        drop(f);
+        assert!(h.add("x").is_err(), "append vượt trần phải Err");
+        assert!(h.entries().is_empty());
         let _ = fs::remove_dir_all(&d);
     }
 }
