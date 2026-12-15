@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-404c (ADR-011 Pha 2)** — update, self update/uninstall, cache clean.
 
-use crate::{home, net, settings, sha, sig, store};
+use crate::{archive, home, net, settings, sha, sig, store};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -446,7 +446,7 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
     }
     let keys = sig::thu_thap_khoa(&keys);
     let data: Vec<u8> = if let Some(ref p) = from_file {
-        let b = match std::fs::read(p) {
+        let b = match archive::doc_tong_co_tran(p, net::GIOI_HAN_TAI as u64) {
             Ok(b) => b,
             Err(e) => {
                 eprintln!("visup: không đọc `{}`: {e}", p.display());

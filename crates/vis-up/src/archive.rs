@@ -14,6 +14,27 @@ const GIOI_HAN_TEP: usize = 256;
 /// Giới hạn kích thước PAX header (S5).
 const GIOI_HAN_PAX: u64 = 1024 * 1024;
 
+/// **ST-1053** — đọc trọn tệp có trần `max` byte: chỉ tệp thường (kiểm trước khi mở để
+/// FIFO không treo, kiểm lại trên handle chống đua), đọc `take(max+1)`.
+pub(crate) fn doc_tong_co_tran(p: &Path, max: u64) -> Result<Vec<u8>, String> {
+    let md = fs::metadata(p).map_err(|e| format!("không đọc metadata `{}`: {e}", p.display()))?;
+    if !md.is_file() {
+        return Err(format!("`{}` không phải tệp thường", p.display()));
+    }
+    let f = fs::File::open(p).map_err(|e| format!("không đọc `{}`: {e}", p.display()))?;
+    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
+        return Err(format!("`{}` không phải tệp thường", p.display()));
+    }
+    let mut b = Vec::new();
+    f.take(max.saturating_add(1))
+        .read_to_end(&mut b)
+        .map_err(|e| format!("không đọc `{}`: {e}", p.display()))?;
+    if b.len() as u64 > max {
+        return Err(format!("`{}` vượt quá giới hạn {max} byte", p.display()));
+    }
+    Ok(b)
+}
+
 /// Giải nén archive (`.tar.gz` hoặc `.zip`) vào `dst_dir`.
 pub fn giai_nen(archive: &Path, dst_dir: &Path) -> Result<(), String> {
     let name = archive
@@ -401,22 +422,10 @@ fn parse_cstr(buf: &[u8]) -> String {
 }
 
 fn giai_nen_zip(archive: &Path, dst_dir: &Path) -> Result<(), String> {
-    // S1: chặn đọc archive quá lớn vào RAM trước khi giải nén.
-    let meta = fs::metadata(archive).map_err(|e| {
-        format!(
-            "visup: không đọc metadata archive `{}`: {e}",
-            archive.display()
-        )
-    })?;
-    if meta.len() > GIOI_HAN_TONG {
-        return Err(format!(
-            "visup: archive `{}` vượt quá giới hạn {} byte",
-            archive.display(),
-            GIOI_HAN_TONG
-        ));
-    }
-    let data = fs::read(archive)
-        .map_err(|e| format!("visup: không đọc archive `{}`: {e}", archive.display()))?;
+    // S1 + **ST-1053**: đọc archive có trần qua `take(max+1)` từ handle đã kiểm tệp thường
+    // (đóng khe metadata→fs::read và chặn FIFO).
+    let data = doc_tong_co_tran(archive, GIOI_HAN_TONG)
+        .map_err(|e| format!("visup: archive `{}`: {e}", archive.display()))?;
     let eocd = tim_eocd(&data)?;
     let mut off = eocd.cd_off as usize;
     let cd_end = off.saturating_add(eocd.cd_size as usize);
@@ -456,7 +465,7 @@ fn giai_nen_zip(archive: &Path, dst_dir: &Path) -> Result<(), String> {
             return Err(format!("visup: zip mục mã hoá không được hỗ trợ: `{name}`"));
         }
         // symlink detection via Unix mode in upper 16 bits
-        let unix_mode = (ext_attr >> 16) as u32;
+        let unix_mode = ext_attr >> 16;
         let file_type = unix_mode & 0o170000;
         if file_type == 0o120000 {
             return Err(format!(
@@ -717,5 +726,33 @@ mod tests {
         let e = tim_eocd(&real).unwrap();
         assert_eq!(e.cd_off, 7);
         assert_eq!(e.cd_count, 1);
+    }
+    #[test]
+    fn st1053_doc_tong_co_tran_chan_qua_tran_va_khong_thuong() {
+        let d = std::env::temp_dir().join(format!("visup-st1053-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        let p = d.join("nho");
+        fs::write(&p, b"abc").unwrap();
+        assert_eq!(doc_tong_co_tran(&p, 3).unwrap(), b"abc");
+        assert!(doc_tong_co_tran(&p, 2).unwrap_err().contains("vượt quá"));
+        let lon = d.join("lon");
+        let f = fs::File::create(&lon).unwrap();
+        f.set_len(GIOI_HAN_TONG + 1).unwrap();
+        drop(f);
+        let e = doc_tong_co_tran(&lon, GIOI_HAN_TONG).unwrap_err();
+        assert!(e.contains("vượt quá"), "{e}");
+        #[cfg(unix)]
+        {
+            let fifo = d.join("fifo");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let e = doc_tong_co_tran(&fifo, GIOI_HAN_TONG).unwrap_err();
+            assert!(e.contains("tệp thường"), "{e}");
+        }
+        let _ = fs::remove_dir_all(&d);
     }
 }
