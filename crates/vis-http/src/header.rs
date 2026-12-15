@@ -265,6 +265,13 @@ pub fn ghep_chunked(du: &[u8]) -> Result<Option<(Vec<u8>, usize)>, String> {
             .next()
             .unwrap_or(line)
             .trim_ascii();
+        // **ST-1029** (RFC 9112 §7.1): chunk-size chỉ gồm hex digit (không nhận `+3`).
+        if size_txt.is_empty() || !size_txt.iter().all(|b| b.is_ascii_hexdigit()) {
+            return Err(format!(
+                "chunk size không hợp lệ: `{}`",
+                String::from_utf8_lossy(size_txt)
+            ));
+        }
         let n = usize::from_str_radix(
             std::str::from_utf8(size_txt).map_err(|_| "chunk size không phải ASCII".to_string())?,
             16,

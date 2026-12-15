@@ -411,3 +411,12 @@ fn st1025_ce_h2_khong_phan_biet_hoa_thuong() {
     ];
     assert!(crate::request::header_gia_tri_ce(&khac).is_err());
 }
+
+/// **ST-1029** — chunk-size không nhận dấu `+`, vẫn nhận phần mở rộng sau `;`.
+#[test]
+fn st1029_chunk_size_khong_nhan_dau_cong() {
+    use crate::header::ghep_chunked;
+    assert!(ghep_chunked(b"+3\r\nabc\r\n0\r\n\r\n").is_err());
+    assert!(ghep_chunked(b" 3 ;ext=1\r\nabc\r\n0\r\n\r\n").is_ok());
+    assert!(ghep_chunked(b"0x3\r\nabc\r\n0\r\n\r\n").is_err());
+}
