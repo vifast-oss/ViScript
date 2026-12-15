@@ -52,11 +52,9 @@ fn cong_tu_do() -> (GiuCong, u16) {
                 use std::io::Write;
                 let _ = writeln!(f, "{}", std::process::id());
                 // Với cổng suy ra ngoài base, xác nhận còn trống trước khi trả.
-                if off != 0 {
-                    if TcpListener::bind(("127.0.0.1", cand)).is_err() {
-                        let _ = std::fs::remove_file(&path);
-                        continue;
-                    }
+                if off != 0 && TcpListener::bind(("127.0.0.1", cand)).is_err() {
+                    let _ = std::fs::remove_file(&path);
+                    continue;
                 }
                 return (GiuCong { path }, cand);
             }

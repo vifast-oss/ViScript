@@ -99,12 +99,13 @@ pub(crate) fn in_thoi_gian(bat: bool, us: Option<u128>) {
 /// **VD-270**: `vis run --stdin` — đọc **toàn bộ** stdin theo UTF-8. Lỗi đọc hoặc byte không hợp
 /// UTF-8 là lỗi **đầu vào/dùng** ⇒ stderr + exit **2** (không in TAP), như `vis check --stdin`.
 pub(crate) fn doc_stdin() -> Result<String, ExitCode> {
-    use std::io::Read;
-    let mut raw = Vec::new();
-    if let Err(e) = std::io::stdin().read_to_end(&mut raw) {
-        eprintln!("vis run: không đọc được stdin: {e}");
-        return Err(ExitCode::from(2));
-    }
+    let raw = match crate::cli::fmt::doc_stdin_bytes(crate::cli::fmt::TRAN_STDIN_BYTES) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("vis run: không đọc được stdin: {e}");
+            return Err(ExitCode::from(2));
+        }
+    };
     String::from_utf8(raw).map_err(|_| {
         eprintln!("vis run: stdin không phải UTF-8 hợp lệ");
         ExitCode::from(2)

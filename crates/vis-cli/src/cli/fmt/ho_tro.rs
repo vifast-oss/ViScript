@@ -129,6 +129,26 @@ pub(super) fn xuat_fmt_json(entries: &[String], ok: bool, ma_thoat: u8) -> ExitC
     ExitCode::from(ma_thoat)
 }
 
+/// **ST-1035** — trần stdin cho `fmt/check/run --stdin` (16 MiB) và helper đọc có trần.
+pub(crate) const TRAN_STDIN_BYTES: usize = 16 * 1024 * 1024;
+
+pub(crate) fn doc_tu_co_tran<R: std::io::Read>(mut r: R, max: usize) -> std::io::Result<Vec<u8>> {
+    use std::io::Read;
+    let mut raw = Vec::new();
+    r.by_ref().take((max as u64) + 1).read_to_end(&mut raw)?;
+    if raw.len() > max {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("vượt trần {max} byte"),
+        ));
+    }
+    Ok(raw)
+}
+
+pub(crate) fn doc_stdin_bytes(max: usize) -> std::io::Result<Vec<u8>> {
+    doc_tu_co_tran(std::io::stdin().lock(), max)
+}
+
 /// **ST-1031** — ghi đè tệp nguyên tử (tmp `create_new` + fsync + rename + fsync cha),
 /// giữ quyền cũ và đi theo symlink tường minh tới đích thật (không tạo cửa sổ tệp cụt).
 pub(crate) fn ghi_tep_nguyen_tu(path: &std::path::Path, data: &[u8]) -> Result<(), String> {
@@ -230,5 +250,12 @@ mod tests {
             assert_eq!(std::fs::read(&dich).unwrap(), b"moi");
         }
         let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1035_doc_tu_co_tran_dung_bien() {
+        let ok = doc_tu_co_tran(std::io::Cursor::new(b"12345".to_vec()), 5).unwrap();
+        assert_eq!(ok, b"12345");
+        let e = doc_tu_co_tran(std::io::Cursor::new(b"123456".to_vec()), 5).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::InvalidData);
     }
 }

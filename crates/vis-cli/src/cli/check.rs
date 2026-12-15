@@ -642,12 +642,13 @@ fn run_check_stdin(
         eprintln!("vis check: --stdin không nhận đối số `{a}` (không nhận tệp)");
         return usage_check();
     }
-    use std::io::Read;
-    let mut raw = Vec::new();
-    if let Err(e) = std::io::stdin().read_to_end(&mut raw) {
-        eprintln!("vis check: không đọc được stdin: {e}");
-        return ExitCode::from(2);
-    }
+    let raw = match crate::cli::fmt::doc_stdin_bytes(crate::cli::fmt::TRAN_STDIN_BYTES) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("vis check: không đọc được stdin: {e}");
+            return ExitCode::from(2);
+        }
+    };
     let src = match String::from_utf8(raw) {
         Ok(s) => s,
         Err(_) => {

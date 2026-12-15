@@ -5,8 +5,8 @@ use crate::*;
 use std::process::ExitCode;
 
 mod ho_tro;
-pub(crate) use ho_tro::ghi_tep_nguyen_tu;
 use ho_tro::{diff_dong, tep_json, xuat_fmt_diff, xuat_fmt_json};
+pub(crate) use ho_tro::{doc_stdin_bytes, ghi_tep_nguyen_tu, TRAN_STDIN_BYTES};
 
 /// **ST-85**: đếm dòng lệch thụt lề của `.vish` theo chuẩn **4 × độ sâu khối**; `None` nếu tệp
 /// không parse được (tab cũng là lỗi lexer `VS0107`).
@@ -190,7 +190,6 @@ fn la_input_co_y(p: &std::path::Path) -> bool {
 /// Đường tệp biến thể `.vis` mặc định script; stdin không có phần mở rộng nên cũng dùng script.
 /// **VD-269**: `--mode script|command` chọn chế độ cho buffer không đuôi (mặc định script).
 fn run_fmt_stdin(args: &[String]) -> ExitCode {
-    use std::io::Read;
     let mut check = false;
     let mut json_ra = false;
     // **VD-270**: `--list` — biến thể máy đọc của `--check`; chỉ in `-` khi stdin cần sửa.
@@ -302,20 +301,30 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
         eprintln!("vis fmt: --diff chỉ dùng với --check");
         return usage_fmt();
     }
-    let mut src = String::new();
-    if let Err(e) = std::io::stdin().read_to_string(&mut src) {
-        let msg = format!("không đọc được stdin (cần UTF-8): {e}");
-        if stat_ra {
+    let doc_stdin = doc_stdin_bytes(TRAN_STDIN_BYTES).and_then(|raw| {
+        String::from_utf8(raw).map_err(|_| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "stream did not contain valid UTF-8",
+            )
+        })
+    });
+    let src = match doc_stdin {
+        Ok(s) => s,
+        Err(e) => {
+            let msg = format!("không đọc được stdin (cần UTF-8): {e}");
+            if stat_ra {
+                eprintln!("vis fmt: {msg}");
+                return xuat_fmt_stat_stdin(false, true);
+            }
+            if json_ra {
+                let entry = tep_json("-", false, Some(("VS0201", 1, 1, &msg)));
+                return xuat_fmt_json(&[entry], false, 2);
+            }
             eprintln!("vis fmt: {msg}");
-            return xuat_fmt_stat_stdin(false, true);
+            return ExitCode::from(2);
         }
-        if json_ra {
-            let entry = tep_json("-", false, Some(("VS0201", 1, 1, &msg)));
-            return xuat_fmt_json(&[entry], false, 2);
-        }
-        eprintln!("vis fmt: {msg}");
-        return ExitCode::from(2);
-    }
+    };
     // Đầu vào rỗng ⇒ đầu ra rỗng, kể cả `--check` (điểm bất động của chính nó).
     // **VD-270**: `--stat` vẫn tính stdin rỗng là **1 tệp**, 0 cần sửa.
     if src.is_empty() {
