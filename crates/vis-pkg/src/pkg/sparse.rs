@@ -569,9 +569,24 @@ pub(super) fn tai_noi_dung(
 
 /// **ST-1034** — đọc tệp có trần bằng `take(max+1)` (không tin metadata đơn thuần,
 /// đóng khe TOCTOU giữa kiểm cỡ và đọc).
+/// **ST-1072** — kiểm tệp thường trước khi mở và trên handle (FIFO/thư mục/tệp không
+/// thường ⇒ `InvalidInput`, không treo); vẫn trả `InvalidData` khi vượt trần.
 pub(super) fn doc_bytes_gioi_han(p: &Path, max: usize) -> std::io::Result<Vec<u8>> {
     use std::io::Read;
+    let md = std::fs::metadata(p)?;
+    if !md.is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "không phải tệp thường",
+        ));
+    }
     let f = std::fs::File::open(p)?;
+    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "không phải tệp thường",
+        ));
+    }
     let mut b = Vec::new();
     f.take((max as u64) + 1).read_to_end(&mut b)?;
     if b.len() > max {
@@ -863,6 +878,25 @@ mod tests {
         assert!(e.contains("tệp thường"), "{e}");
         let e2 = doc_chuoi_gioi_han(&d, MAX_INDEX).unwrap_err();
         assert!(e2.contains("tệp thường"), "{e2}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn st1072_doc_bytes_gioi_han_chan_fifo_va_thu_muc() {
+        let d = std::env::temp_dir().join(format!("vis-sparse-1072-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let fifo = d.join("fifo");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        let e = doc_bytes_gioi_han(&fifo, archive::MAX_TAR).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::InvalidInput);
+        assert!(e.to_string().contains("tệp thường"));
+        let e2 = doc_bytes_gioi_han(&d, archive::MAX_TAR).unwrap_err();
+        assert_eq!(e2.kind(), std::io::ErrorKind::InvalidInput);
         let _ = std::fs::remove_dir_all(&d);
     }
 }
