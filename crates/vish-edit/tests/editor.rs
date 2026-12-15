@@ -129,7 +129,7 @@ fn render_cst_co_mau_va_giu_byte() {
 
 #[test]
 fn st1144_render_loc_dieu_khien_va_bidi() {
-    let src = "print(\"a\x1b[31mb\u{85}c\u{202e}d\")\n";
+    let src = "print(\"a\x1b[31mb\u{85}c\u{202e}d\u{61c}\")\n";
     let r = vish_edit::render::render_cst(src);
     let hien = bo_ansi(&r);
     assert!(hien.contains('·'), "phải thay ký tự điều khiển: {hien:?}");
@@ -138,7 +138,7 @@ fn st1144_render_loc_dieu_khien_va_bidi() {
     assert!(!hien.contains('\u{202e}'));
     assert_eq!(
         hien.chars().filter(|c| *c == '·').count(),
-        3,
+        4,
         "1 scalar → 1 dấu hiển hình: {hien:?}"
     );
     let d = vish_edit::render::dim("a\x1bb\u{202e}c");

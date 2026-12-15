@@ -17,7 +17,10 @@ fn loc_hien_thi(text: &str) -> Cow<'_, str> {
         (u < 0x20 && c != '\n' && c != '\t')
             || c == '\x7f'
             || (0x80..=0x9f).contains(&u)
-            || matches!(u, 0x200e | 0x200f | 0x202a..=0x202e | 0x2066..=0x2069)
+            || matches!(
+                u,
+                0x061c | 0x200e | 0x200f | 0x202a..=0x202e | 0x2066..=0x2069
+            )
     }
     if !text.chars().any(xau) {
         return Cow::Borrowed(text);
