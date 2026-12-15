@@ -1429,6 +1429,7 @@ fn st1109_add_remove_tu_choi_vis_lock_khong_phai_tep_thuong() {
     assert!(e2.contains("tệp thường"), "phải nêu lý do tệp thường: {e2}");
     for argv in [
         &["update"][..],
+        &["sync"][..],
         &["sync", "--locked"][..],
         &["sync", "--offline"][..],
     ] {
@@ -1444,5 +1445,30 @@ fn st1109_add_remove_tu_choi_vis_lock_khong_phai_tep_thuong() {
             .is_fifo(),
         "FIFO vis.lock phải còn nguyên"
     );
+    // **ST-1149**: auto-sync dự án không phụ thuộc cũng fail-closed với vis.lock FIFO.
+    let d0 = tmp_dir("st1149-lock");
+    let app0 = d0.join("app");
+    ghi(
+        &app0.join("vis.toml"),
+        "[package]\nname = \"app0\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n",
+    );
+    ghi(&app0.join("src/main.vis"), "fn main():\n    print(1)\n");
+    let lock0 = app0.join("vis.lock");
+    assert!(Command::new("mkfifo")
+        .arg(&lock0)
+        .status()
+        .expect("mkfifo")
+        .success());
+    let (cx, ox, ex) = vis(&app0, &["run", "src/main.vis"]);
+    assert_eq!(cx, 2, "auto-sync phải từ chối vis.lock FIFO: {ox}{ex}");
+    assert!(ex.contains("tệp thường"), "{ex}");
+    assert!(
+        std::fs::symlink_metadata(&lock0)
+            .unwrap()
+            .file_type()
+            .is_fifo(),
+        "FIFO vis.lock (auto-sync) phải còn nguyên"
+    );
     let _ = std::fs::remove_dir_all(&d);
+    let _ = std::fs::remove_dir_all(&d0);
 }

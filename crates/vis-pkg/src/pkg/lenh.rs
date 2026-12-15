@@ -524,6 +524,15 @@ fn cai_tu_khoa(
     Ok(())
 }
 
+/// **ST-1149** — lock hiện hữu không phải tệp thường (FIFO/thư mục/symlink) hoặc quá lớn:
+/// lỗi `doc_lock` phải fail-closed, không bị coi là "lock cũ" rồi ghi đè.
+fn lock_khong_phai_tep_thuong(p: &Path) -> bool {
+    match std::fs::symlink_metadata(p) {
+        Ok(md) => !md.file_type().is_file() || md.len() > 16 * 1024 * 1024,
+        Err(_) => true,
+    }
+}
+
 fn lenh_sync(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     let tc = phan_tich(args, "sync")?;
     if !tc.pos.is_empty() {
@@ -599,8 +608,9 @@ fn lenh_sync(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
                 }
             }
             Err(e) => {
-                // Lock cũ/hỏng: `vis sync` (không --offline/--locked) là lệnh khởi tạo lại.
-                if tc.offline {
+                // Lock cũ/hỏng dạng tệp thường: `vis sync` (không --offline/--locked) khởi tạo
+                // lại; nhưng FIFO/thư mục/symlink/quá lớn phải báo lỗi (ST-1149).
+                if tc.offline || lock_khong_phai_tep_thuong(&lock_path) {
                     return Err(e);
                 }
             }
@@ -702,7 +712,7 @@ pub fn dong_bo_tu_dong(
                 }
             }
             Err(e) => {
-                if offline {
+                if offline || lock_khong_phai_tep_thuong(&lock_p) {
                     return Err(e);
                 }
             }
