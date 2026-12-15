@@ -196,7 +196,9 @@ fn cat_comment_ngoai_chuoi(s: &str) -> &str {
             if c == b'"' || c == b'\'' {
                 trong_nhay = c;
             } else if c == b'#'
-                && (i == 0 || b[i - 1].is_ascii_whitespace() || matches!(b[i - 1], b'"' | b'\''))
+                && (i == 0
+                    || b[i - 1].is_ascii_whitespace()
+                    || matches!(b[i - 1], b'"' | b'\'' | b']'))
             {
                 return &s[..i];
             }
@@ -268,8 +270,13 @@ fn parse_settings(content: &str) -> Result<Settings, String> {
     let mut st = Settings::default();
     let mut in_overrides = false;
     for (i, raw) in content.lines().enumerate() {
-        let line = raw.trim();
-        if line.is_empty() || line.starts_with('#') {
+        let raw_trim = raw.trim();
+        if raw_trim.is_empty() || raw_trim.starts_with('#') {
+            continue;
+        }
+        // **ST-1148**: cắt comment ở cấp dòng để nhận cả `[overrides] # chú thích`.
+        let line = cat_comment_ngoai_chuoi(raw_trim).trim();
+        if line.is_empty() {
             continue;
         }
         if line == "[overrides]" {
@@ -287,7 +294,7 @@ fn parse_settings(content: &str) -> Result<Settings, String> {
             ));
         };
         let key = k.trim().trim_matches('"');
-        let v_raw = cat_comment_ngoai_chuoi(v).trim();
+        let v_raw = v.trim();
         let val =
             unquote_toml(v_raw).map_err(|e| format!("visup: settings.toml dòng {}: {e}", i + 1))?;
         if in_overrides {
@@ -433,6 +440,10 @@ mod tests {
         assert_eq!(ok.default_toolchain.as_deref(), Some("😀"));
         let e = parse_settings("[overrides]\n\"a\\uD800\" = \"1\"\n").unwrap_err();
         assert!(e.contains("dòng 2"), "{e}");
+        let st = parse_settings("[overrides] # ghi chu\n\"a\" = \"1\" # x\n").unwrap();
+        assert_eq!(st.overrides.get("a").map(String::as_str), Some("1"));
+        let st = parse_settings("[overrides]#c\n\"b\" = \"2\"\n").unwrap();
+        assert_eq!(st.overrides.get("b").map(String::as_str), Some("2"));
     }
 
     #[test]
