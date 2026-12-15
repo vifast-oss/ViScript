@@ -149,7 +149,7 @@ pub(crate) fn giai_escape_ngoai(s: &str) -> (String, Vec<u32>) {
                 }
             },
             Vung::Bare(q) => {
-                let dong = c == q && run % 2 == 0;
+                let dong = c == q && run.is_multiple_of(2);
                 phat!(c, pos);
                 run = if c == '\\' { run + 1 } else { 0 };
                 if dong {
@@ -164,7 +164,7 @@ pub(crate) fn giai_escape_ngoai(s: &str) -> (String, Vec<u32>) {
                             run += 1;
                         }
                         Some((_, n)) if n == q => {
-                            let dong = run % 2 == 0;
+                            let dong = run.is_multiple_of(2);
                             phat!(n, pos);
                             run = 0;
                             if dong {
@@ -188,7 +188,7 @@ pub(crate) fn giai_escape_ngoai(s: &str) -> (String, Vec<u32>) {
                         }
                     }
                 } else if c == q {
-                    let dong = run % 2 == 0;
+                    let dong = run.is_multiple_of(2);
                     phat!(c, pos);
                     run = 0;
                     if dong {
@@ -213,33 +213,6 @@ pub(crate) fn bo_opt(t: &Type) -> &Type {
         cur = inner;
     }
     cur
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// **ST-945** — map R→C của vùng escaped: nháy nội dung `\"` (run lẻ) không đóng,
-    /// nháy đóng `\"` (run chẵn) đóng; mỗi byte C trỏ đầu cụm R sinh ra nó.
-    #[test]
-    fn st945_giai_escape_ngoai_map_va_vung() {
-        let (c, m) = giai_escape_ngoai(r#"f(\"a\\\"b\")"#);
-        assert_eq!(c, "f(\"a\\\"b\")");
-        assert_eq!(m, vec![0, 1, 2, 4, 5, 7, 9, 10, 12, 13]);
-
-        // Vùng bare: R ≡ C, backslash không bị collapse, map là đồng nhất.
-        let s = r#"id("a\\")"#;
-        let (c, m) = giai_escape_ngoai(s);
-        assert_eq!(c, s);
-        assert_eq!(m, (0..=s.len() as u32).collect::<Vec<_>>());
-
-        // Vùng Code: `\\`, `\"`, `\'` collapse; escape khác giữ nguyên.
-        let s = r#"a\\b\"c\'d\n"#;
-        let (c, m) = giai_escape_ngoai(s);
-        assert_eq!(c, "a\\b\"c'd\\n");
-        assert_eq!(m.len(), c.len() + 1);
-        assert_eq!(*m.last().unwrap(), s.len() as u32);
-    }
 }
 
 impl<'a> Lowerer<'a> {
@@ -275,5 +248,32 @@ impl<'a> Lowerer<'a> {
             ty: Type::Float,
             span,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// **ST-945** — map R→C của vùng escaped: nháy nội dung `\"` (run lẻ) không đóng,
+    /// nháy đóng `\"` (run chẵn) đóng; mỗi byte C trỏ đầu cụm R sinh ra nó.
+    #[test]
+    fn st945_giai_escape_ngoai_map_va_vung() {
+        let (c, m) = giai_escape_ngoai(r#"f(\"a\\\"b\")"#);
+        assert_eq!(c, "f(\"a\\\"b\")");
+        assert_eq!(m, vec![0, 1, 2, 4, 5, 7, 9, 10, 12, 13]);
+
+        // Vùng bare: R ≡ C, backslash không bị collapse, map là đồng nhất.
+        let s = r#"id("a\\")"#;
+        let (c, m) = giai_escape_ngoai(s);
+        assert_eq!(c, s);
+        assert_eq!(m, (0..=s.len() as u32).collect::<Vec<_>>());
+
+        // Vùng Code: `\\`, `\"`, `\'` collapse; escape khác giữ nguyên.
+        let s = r#"a\\b\"c\'d\n"#;
+        let (c, m) = giai_escape_ngoai(s);
+        assert_eq!(c, "a\\b\"c'd\\n");
+        assert_eq!(m.len(), c.len() + 1);
+        assert_eq!(*m.last().unwrap(), s.len() as u32);
     }
 }

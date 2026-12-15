@@ -388,7 +388,7 @@ fn scan_interp(body: &str, start: usize) -> Result<(String, Option<String>, usiz
                 let dong = if escaped_form {
                     (n / 2).is_multiple_of(2)
                 } else {
-                    n % 2 == 0
+                    n.is_multiple_of(2)
                 };
                 if sau == Some(q) && dong {
                     quote = None;

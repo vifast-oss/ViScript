@@ -170,7 +170,7 @@ impl<'a> Lowerer<'a> {
                                 let dong = if escaped_form {
                                     (nbs / 2).is_multiple_of(2)
                                 } else {
-                                    nbs % 2 == 0
+                                    nbs.is_multiple_of(2)
                                 };
                                 if sau == Some(q) && dong {
                                     quote = None;
