@@ -25,6 +25,12 @@ pub fn con_lai_ms(han: Instant) -> Option<u64> {
     }
 }
 
+/// **ST-953 (H4)** — trạng thái không được có thân theo khung hình HTTP: 1xx (kể cả 101 —
+/// sau đó là giao thức khác), 204, 304.
+pub fn khong_co_than(status: u16) -> bool {
+    (100..=199).contains(&status) || status == 204 || status == 304
+}
+
 /// Thông tin header cần cho giao thức.
 #[derive(Default)]
 #[doc(hidden)]

@@ -213,6 +213,19 @@ fn doc_http_mot(
                     }
                 }
                 info = Some(d);
+                // **ST-953 (H4)**: 1xx/204/304 không có thân — trả ngay thay vì chờ đủ CL.
+                if crate::header::khong_co_than(info.as_ref().unwrap().status) {
+                    let d0 = info.as_ref().unwrap();
+                    let giu = d0.giu_ket_noi && du.len() == h;
+                    return Ok((
+                        d0.status,
+                        d0.location.clone(),
+                        d0.headers.clone(),
+                        Vec::new(),
+                        giu,
+                        set_cookie_cua(d0),
+                    ));
+                }
             } else if du.len() > MAX_HEADER {
                 return Err(LoiHttp::khong_thu_lai(format!(
                     "phản hồi HTTP header quá lớn (> {MAX_HEADER} byte)"

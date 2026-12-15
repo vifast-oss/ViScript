@@ -474,3 +474,75 @@ fn yeu_cau_than_va_chan_header_injection() {
     )
     .is_err());
 }
+
+/// **ST-953 (H4)** — client sync coi 304/204 là không-thân: trả ngay, không chờ CL.
+#[test]
+fn st953_h4_sync_khong_than_304_204() {
+    use std::collections::VecDeque;
+    struct Mock {
+        reads: VecDeque<Vec<u8>>,
+        tra_giu: Option<bool>,
+    }
+    impl vis_core::host::NetHost for Mock {
+        fn connect(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn connect_http(
+            &mut self,
+            _: &str,
+            _: bool,
+            _: bool,
+            _: u64,
+        ) -> Result<(String, bool), String> {
+            Ok(("t1".into(), false))
+        }
+        fn tra_http(&mut self, _: &str, giu_lai: bool) -> Result<(), String> {
+            self.tra_giu = Some(giu_lai);
+            Ok(())
+        }
+        fn listen(&mut self, _: &str) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn local_addr(&mut self, _: &str) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn accept(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn read(&mut self, _: &str, _: usize, _: u64) -> Result<Vec<u8>, String> {
+            Ok(self.reads.pop_front().unwrap_or_default())
+        }
+        fn write(&mut self, _: &str, _: &[u8]) -> Result<(), String> {
+            Ok(())
+        }
+        fn close(&mut self, _: &str) -> Result<(), String> {
+            Ok(())
+        }
+    }
+    let mut m = Mock {
+        reads: VecDeque::from([
+            b"HTTP/1.1 304 Not Modified\r\nContent-Length: 4\r\nConnection: keep-alive\r\n\r\n"
+                .to_vec(),
+        ]),
+        tra_giu: None,
+    };
+    let r = crate::http_get_bytes(&mut m, "http://127.0.0.1:1/x", &[], 1000).unwrap();
+    assert_eq!(r.status, 304);
+    assert!(r.body.is_empty());
+    assert_eq!(m.tra_giu, Some(true), "304 không thân sạch ⇒ tái dùng được");
+    let mut m = Mock {
+        reads: VecDeque::from([
+            b"HTTP/1.1 204 No Content\r\nContent-Length: 4\r\nConnection: keep-alive\r\n\r\nrak!"
+                .to_vec(),
+        ]),
+        tra_giu: None,
+    };
+    let r = crate::http_get_bytes(&mut m, "http://127.0.0.1:1/x", &[], 1000).unwrap();
+    assert_eq!(r.status, 204);
+    assert!(r.body.is_empty());
+    assert_eq!(
+        m.tra_giu,
+        Some(false),
+        "có byte lậu sau header ⇒ không tái dùng"
+    );
+}

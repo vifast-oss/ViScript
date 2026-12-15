@@ -775,6 +775,12 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
         }
         return Ok(Buoc::Xong(ket_qua_head(d)));
     }
+    if crate::header::khong_co_than(status) {
+        if giu && st.du.len() == st.than_bat_dau {
+            st.giu_ket_noi = true;
+        }
+        return Ok(Buoc::Xong(ket_qua_than(st, status, &headers, &[], None)?));
+    }
     // `DayDu` không theo redirect (khớp sync `http_request`); trả mã gốc cho người dùng.
     if st.hinh != HinhDang::DayDu && (300..400).contains(&status) {
         let Some(loc) = location else {
