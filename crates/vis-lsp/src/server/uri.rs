@@ -21,7 +21,8 @@ pub(crate) fn uri_thanh_duong_voi(uri: &str, windows: bool) -> Option<String> {
         return None;
     }
     let tail = &uri[5..];
-    let rest = tail.strip_prefix("//").unwrap_or(tail);
+    let hai_slash = tail.starts_with("//");
+    let rest = if hai_slash { &tail[2..] } else { tail };
     // Percent-decode trước (UTF-8), rồi mới chuẩn hoá đường dẫn theo nền tảng.
     let rest = percent_giai_ma(rest)?;
     // **ST-297**: trên Windows `\` là dấu phân cách; chuẩn hoá **trước** khi nhận diện
@@ -70,6 +71,11 @@ pub(crate) fn uri_thanh_duong_voi(uri: &str, windows: bool) -> Option<String> {
         // `file:////server/share` (path `//server/share`) giữ nguyên.
         if rest.starts_with("//") {
             return Some(rest);
+        }
+        // **ST-1145**: `file:relative/x` (không `//`, không `/`, không drive) là URI tương đối
+        // không hợp lệ — không biến thành UNC `//relative/x`.
+        if !hai_slash && !tail.starts_with('/') {
+            return None;
         }
         // `file://server/share/a` — authority là UNC server; LSP file URI không có
         // authority nghĩa là path tương đối, nhưng trên Windows đây là UNC hợp lệ.

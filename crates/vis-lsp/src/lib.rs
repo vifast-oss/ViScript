@@ -277,6 +277,11 @@ mod vd258_tests {
             Some("/relative/x")
         );
         assert_eq!(uri_thanh_duong_voi("file:relative/x", false), None);
+        assert_eq!(uri_thanh_duong_voi("file:relative/x", true), None);
+        assert_eq!(
+            uri_thanh_duong_voi("file:C:/a", true).as_deref(),
+            Some("C:/a")
+        );
         assert_eq!(
             uri_thanh_duong_voi("FILE:///C:/a/b.vis", true).as_deref(),
             Some("C:/a/b.vis")
