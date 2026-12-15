@@ -127,7 +127,58 @@ pub(crate) fn ma_thoat_khi_loi(diags: &[(String, u32, u32, String)]) -> u8 {
     }
 }
 
+/// **ST-1121** — mở chỉ-đọc O_NONBLOCK trên Unix để khe metadata→open không treo FIFO.
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+fn mo_tran_ngan(p: &std::path::Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    const O_NONBLOCK: i32 = 0o4000;
+    #[cfg(any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    ))]
+    const O_NONBLOCK: i32 = 0x0004;
+    std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(O_NONBLOCK)
+        .open(p)
+}
+
+#[cfg(not(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+)))]
+fn mo_tran_ngan(p: &std::path::Path) -> std::io::Result<std::fs::File> {
+    std::fs::File::open(p)
+}
+
 /// **ST-1099** — đọc tệp nhỏ có trần `max` byte (FIFO/thiết bị không treo, quá trần lỗi).
+/// **ST-1121**: kiểm lại loại/cỡ trên handle sau khi mở (O_NONBLOCK trên Unix).
 fn doc_tran_ngan(p: &std::path::Path, max: usize) -> std::io::Result<String> {
     use std::io::Read;
     let md = std::fs::metadata(p)?;
@@ -137,7 +188,20 @@ fn doc_tran_ngan(p: &std::path::Path, max: usize) -> std::io::Result<String> {
             "không phải tệp thường",
         ));
     }
-    let f = std::fs::File::open(p)?;
+    let f = mo_tran_ngan(p)?;
+    let md2 = f.metadata()?;
+    if !md2.is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
+    if md2.len() > max as u64 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("vượt trần {max} byte"),
+        ));
+    }
     let mut b = Vec::new();
     f.take(max as u64 + 1).read_to_end(&mut b)?;
     if b.len() > max {
@@ -371,6 +435,36 @@ mod vd270_tests {
         assert_eq!(dong_thoi_gian(1_000), "# time: 1 ms");
         assert_eq!(dong_thoi_gian(1_999), "# time: 1 ms");
         assert_eq!(dong_thoi_gian(1_234_567), "# time: 1234 ms");
+    }
+
+    #[cfg(all(
+        unix,
+        any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "openbsd",
+            target_os = "netbsd",
+            target_os = "dragonfly"
+        )
+    ))]
+    #[test]
+    fn st1121_mo_tran_ngan_khong_treo_fifo() {
+        let d = std::env::temp_dir().join(format!("vis-run-1121-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let fifo = d.join("f");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        let f = super::mo_tran_ngan(&fifo).expect("O_NONBLOCK phải trả ngay");
+        assert!(!f.metadata().unwrap().is_file());
+        assert!(super::doc_tran_ngan(&fifo, 8192).is_err());
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]
