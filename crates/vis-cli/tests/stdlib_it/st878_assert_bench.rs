@@ -429,3 +429,15 @@ bench fn in_nhieu():
         o.len()
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn st1102_bench_bo_qua_symlink_vong() {
+    let d = super::TamDir::moi("vis-st1102-bench-sym");
+    let f = d.0.join("a.vis");
+    std::fs::write(&f, "bench fn b1():\n    assert 1 == 1\n").unwrap();
+    std::os::unix::fs::symlink(".", d.0.join("loop")).unwrap();
+    let (c, o, e) = chay(&d.0, &["bench", "--list", d.0.to_str().unwrap()]);
+    assert_eq!(c, 0, "{o}\n{e}");
+    assert_eq!(o, "b1\n");
+}

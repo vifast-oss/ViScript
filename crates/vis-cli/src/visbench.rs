@@ -182,7 +182,15 @@ fn gom(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut ds: Vec<PathBuf> = rd.filter_map(|e| e.ok()).map(|e| e.path()).collect();
     ds.sort();
     for p in ds {
-        if p.is_dir() {
+        // **ST-1102**: bỏ qua symlink dưới gốc (tránh vòng/ra ngoài cây); FIFO vẫn vào để báo
+        // lỗi tường minh ở bước đọc (ST-1078).
+        let Ok(ft) = std::fs::symlink_metadata(&p).map(|m| m.file_type()) else {
+            continue;
+        };
+        if ft.is_symlink() {
+            continue;
+        }
+        if ft.is_dir() {
             let ten = p.file_name().and_then(|x| x.to_str()).unwrap_or("");
             if matches!(ten, ".git" | "target" | "node_modules" | ".vis" | "vendor") {
                 continue;
