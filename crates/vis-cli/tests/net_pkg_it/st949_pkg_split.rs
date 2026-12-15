@@ -200,6 +200,34 @@ fn st949_vendor_thanh_cong_khong_sot_tmp_bak() {
     f.don();
 }
 
+/// **ST-984** — đích vendor là symlink tới thư mục nạn nhân: `pkg vendor` từ chối an toàn
+/// (không đi theo link, không sửa nội dung nạn nhân, không sót tmp).
+#[cfg(unix)]
+#[test]
+fn st984_vendor_dich_symlink_bi_tu_choi_an_toan() {
+    let f = fixture("vsym");
+    let (c, o, e) = f.vis(&["pkg", "vendor"]);
+    assert_eq!(c, 0, "{o}{e}");
+    let dest = f.app.join("vendor/foo@1.0.0");
+    std::fs::remove_dir_all(&dest).unwrap();
+    let nan = f.d.join("nan_nhan");
+    std::fs::create_dir_all(&nan).unwrap();
+    ghi(&nan.join("sentinel.txt"), "NGUYEN");
+    std::os::unix::fs::symlink(&nan, &dest).unwrap();
+    let (c, o, e) = f.vis(&["pkg", "vendor"]);
+    assert_ne!(c, 0, "symlink đích phải bị từ chối: {o}{e}");
+    assert_eq!(doc(&nan.join("sentinel.txt")), "NGUYEN");
+    assert!(dest.symlink_metadata().unwrap().file_type().is_symlink());
+    let sot: Vec<String> = std::fs::read_dir(f.app.join("vendor"))
+        .unwrap()
+        .flatten()
+        .map(|x| x.file_name().to_string_lossy().to_string())
+        .filter(|n| n.starts_with(".vendor-bak-") || n.starts_with(".vendor-tmp-"))
+        .collect();
+    assert!(sot.is_empty(), "không sót bak/tmp: {sot:?}");
+    f.don();
+}
+
 #[cfg(unix)]
 #[test]
 fn st949_vendor_loi_giu_ban_cu() {

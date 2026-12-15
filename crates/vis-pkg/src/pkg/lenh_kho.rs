@@ -4,7 +4,7 @@
 //! `dong_goi.rs`, `pack`/`publish` ở `lenh_phat_hanh.rs` (ST-949).
 
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use vis_core::host::NetHost;
 use vis_loader::home;
@@ -311,6 +311,46 @@ fn lay_noi_dung_cho_vendor(cwd: &Path, g: &GoiKhoa) -> Result<GoiNoiDung, String
     ))
 }
 
+/// **ST-984** — một lần thử tạo gốc staging với stamp cho trước bằng `create_dir` (không
+/// `create_dir_all`): tên đã bị trồng sẵn (thư mục thật hay symlink) trả `AlreadyExists`
+/// nguyên văn, tuyệt đối không đi theo link hay ghi vào đích ngoài.
+fn tao_staging_voi_stamp(
+    out_dir: &Path,
+    pid: u32,
+    stamp: u128,
+) -> std::io::Result<(PathBuf, PathBuf)> {
+    let tmp = out_dir.join(format!(".vendor-tmp-{pid}-{stamp}"));
+    std::fs::create_dir(&tmp)?;
+    Ok((tmp, out_dir.join(format!(".vendor-bak-{pid}-{stamp}"))))
+}
+
+/// **ST-984** — tạo gốc staging độc quyền kèm thử tối đa 8 tên mới khi va chạm (khuôn
+/// `tao_thu_muc_tam_rieng` của `vis-core::host::temp`): chỉ khi tự tạo được staging thì caller
+/// mới vào đường dọn `xoa_cay`, nên tên lạ trồng sẵn không bao giờ bị xoá/ghi nhầm.
+fn tao_staging(out_dir: &Path) -> Result<(PathBuf, PathBuf), String> {
+    let pid = std::process::id();
+    for _ in 0..8 {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        match tao_staging_voi_stamp(out_dir, pid, stamp) {
+            Ok(v) => return Ok(v),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => {
+                return Err(format!(
+                    "không tạo được thư mục staging trong `{}`: {e}",
+                    out_dir.display()
+                ))
+            }
+        }
+    }
+    Err(format!(
+        "không tạo được thư mục staging duy nhất trong `{}` sau 8 lần thử",
+        out_dir.display()
+    ))
+}
+
 fn lenh_vendor(args: &[String]) -> Result<(), String> {
     let tc = phan_tich(args, "pkg vendor")?;
     if !tc.pos.is_empty() {
@@ -338,16 +378,8 @@ fn lenh_vendor(args: &[String]) -> Result<(), String> {
         // **ST-949** — ghi staging kề đích rồi hoán đổi bằng rename cùng thư mục
         // (nguyên tử theo từng gói); lỗi giữa chừng không đụng vào bản vendor cũ.
         // Cố ý không fsync từng tệp: nhất quán với `store::ghi_kho_atomic2`.
-        let stamp = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0);
-        let pid = std::process::id();
-        let tmp = out_dir.join(format!(".vendor-tmp-{pid}-{stamp}"));
-        let bak = out_dir.join(format!(".vendor-bak-{pid}-{stamp}"));
+        let (tmp, bak) = tao_staging(&out_dir)?;
         let ket = (|| -> Result<(), String> {
-            std::fs::create_dir_all(&tmp)
-                .map_err(|e| format!("không tạo được thư mục staging `{}`: {e}", tmp.display()))?;
             for f in &nd.files {
                 let p = tmp.join(&f.path);
                 if let Some(d) = p.parent() {
@@ -528,4 +560,34 @@ fn lenh_keygen(args: &[String]) -> Result<(), String> {
     println!("public key: {pub_hex}");
     println!("secret: {}", sec_p.display());
     Ok(())
+}
+
+#[cfg(test)]
+mod tests_st984 {
+    use super::*;
+
+    /// **ST-984**: gốc staging không đi theo symlink/thư mục trồng sẵn tại đúng tên.
+    #[test]
+    fn staging_voi_stamp_khong_di_theo_symlink_va_duong_co_san() {
+        let d = std::env::temp_dir().join(format!("vis-st984-stage-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let pid = std::process::id();
+        let nan = d.join("nan_nhan");
+        std::fs::create_dir_all(&nan).unwrap();
+        std::fs::write(nan.join("sentinel.txt"), b"nguyen").unwrap();
+        let ten = d.join(format!(".vendor-tmp-{pid}-42"));
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&nan, &ten).unwrap();
+        #[cfg(not(unix))]
+        std::fs::create_dir(&ten).unwrap();
+        let e = tao_staging_voi_stamp(&d, pid, 42).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(std::fs::read(nan.join("sentinel.txt")).unwrap(), b"nguyen");
+        let (tmp, bak) = tao_staging_voi_stamp(&d, pid, 43).unwrap();
+        let md = tmp.symlink_metadata().unwrap();
+        assert!(md.is_dir() && !md.file_type().is_symlink());
+        assert_eq!(bak, d.join(format!(".vendor-bak-{pid}-43")));
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }
