@@ -288,7 +288,7 @@ pub(super) fn liet_ke_https(
     }
     // **ST-1014**: ETag đọc từ cache không được chứa ký tự điều khiển (chặn header
     // injection cục bộ vào `If-None-Match`) và có trần độ dài.
-    let etag = std::fs::read_to_string(&p_etag)
+    let etag = doc_chuoi_gioi_han(&p_etag, 1024)
         .ok()
         .map(|s| s.trim().to_string())
         .filter(|s| etag_hop_le(s));

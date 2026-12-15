@@ -109,10 +109,56 @@ impl Drop for KhoaPublish {
     }
 }
 
-/// **ST-1016** — thu hồi khoá publish khi chủ khoá chắc chắn đã chết (pid không còn trên
-/// Linux, hoặc khoá đã quá 24h trên nền khác), bằng rename-steal nguyên tử để chỉ một kẻ
-/// thu hồi thắng. Khoá mới (< 2s) hoặc không đọc được pid ⇒ giữ (fail-safe).
-fn thu_hoi_khoa_publish_voi_tuoi(p: &Path, tuoi: std::time::Duration) -> bool {
+/// **ST-1016** — khoá phụ tuần tự hoá việc thu hồi khoá publish chết (tránh hai kẻ thu hồi
+/// cùng rename-steal và cướp khoá mới). Tạo bằng `create_new`, xoá khi drop; khoá phụ
+/// quá 300s (tiến trình giữ đã chết) được dọn để không kẹt vĩnh viễn.
+struct KhoaThuHoi {
+    p: std::path::PathBuf,
+}
+
+impl Drop for KhoaThuHoi {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.p);
+    }
+}
+
+fn giu_khoa_thu_hoi(p: &Path) -> Option<KhoaThuHoi> {
+    let mut os = p.as_os_str().to_os_string();
+    os.push(".reclaim");
+    let rp = std::path::PathBuf::from(os);
+    for lan in 0..2 {
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&rp)
+        {
+            Ok(mut f) => {
+                use std::io::Write;
+                let _ = writeln!(f, "{}", std::process::id());
+                return Some(KhoaThuHoi { p: rp });
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && lan == 0 => {
+                let cu = std::fs::symlink_metadata(&rp)
+                    .and_then(|m| m.modified())
+                    .ok()
+                    .and_then(|t| t.elapsed().ok())
+                    .map(|d| d > std::time::Duration::from_secs(300))
+                    .unwrap_or(false);
+                if cu {
+                    let _ = std::fs::remove_file(&rp);
+                    continue;
+                }
+                return None;
+            }
+            Err(_) => return None,
+        }
+    }
+    None
+}
+
+/// Kiểm + thu hồi khi đã giữ `KhoaThuHoi` (hoặc trong test truyền tuổi giả lập).
+/// Chỉ rename-steal sau khi xác nhận lại pid chết dưới khoá phụ ⇒ không thể cướp khoá mới.
+fn thu_hoi_khoa_publish_duoi_khoa(p: &Path, tuoi: std::time::Duration) -> bool {
     if tuoi.as_secs() < 2 {
         return false;
     }
@@ -144,7 +190,7 @@ fn thu_hoi_khoa_publish_voi_tuoi(p: &Path, tuoi: std::time::Duration) -> bool {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let mut os = p.as_os_str().to_os_string();
-    os.push(format!(".reclaim-{}-{stamp}", std::process::id()));
+    os.push(format!(".reclaim-trash-{}-{stamp}", std::process::id()));
     let trash = std::path::PathBuf::from(os);
     if std::fs::rename(p, &trash).is_err() {
         return false;
@@ -154,6 +200,9 @@ fn thu_hoi_khoa_publish_voi_tuoi(p: &Path, tuoi: std::time::Duration) -> bool {
 }
 
 fn thu_hoi_khoa_publish(p: &Path) -> bool {
+    let Some(_claim) = giu_khoa_thu_hoi(p) else {
+        return false;
+    };
     let Ok(md) = std::fs::symlink_metadata(p) else {
         return false;
     };
@@ -166,7 +215,7 @@ fn thu_hoi_khoa_publish(p: &Path) -> bool {
     let Ok(tuoi) = mt.elapsed() else {
         return false; // mtime tương lai ⇒ không chắc, giữ
     };
-    thu_hoi_khoa_publish_voi_tuoi(p, tuoi)
+    thu_hoi_khoa_publish_duoi_khoa(p, tuoi)
 }
 
 fn khoa_publish(idx_p: &Path) -> Result<KhoaPublish, String> {
@@ -514,17 +563,22 @@ mod tests {
     #[test]
     fn st1016_thu_hoi_khoa_publish_pid_chet() {
         let d = tmp_dir("lock-reclaim");
+        let du_daid = if cfg!(target_os = "linux") {
+            std::time::Duration::from_secs(3)
+        } else {
+            std::time::Duration::from_secs(86400 + 60)
+        };
         let khoa = d.join("idx.json.publish-lock");
         std::fs::create_dir_all(&khoa).unwrap();
         std::fs::write(khoa.join("pid"), format!("{}\n", std::process::id())).unwrap();
         assert!(
-            !thu_hoi_khoa_publish_voi_tuoi(&khoa, std::time::Duration::from_secs(3)),
+            !thu_hoi_khoa_publish_duoi_khoa(&khoa, du_daid),
             "pid sống phải giữ khoá"
         );
         assert!(khoa.is_dir());
         std::fs::write(khoa.join("pid"), "4294967295").unwrap();
         assert!(
-            thu_hoi_khoa_publish_voi_tuoi(&khoa, std::time::Duration::from_secs(3)),
+            thu_hoi_khoa_publish_duoi_khoa(&khoa, du_daid),
             "pid chết phải thu hồi được"
         );
         assert!(!khoa.exists(), "khoá cũ phải biến mất sau thu hồi");
@@ -532,16 +586,19 @@ mod tests {
         let khoa2 = d.join("idx2.json.publish-lock");
         std::fs::create_dir_all(&khoa2).unwrap();
         std::fs::write(khoa2.join("pid"), "4294967295").unwrap();
-        assert!(!thu_hoi_khoa_publish_voi_tuoi(
+        assert!(!thu_hoi_khoa_publish_duoi_khoa(
             &khoa2,
             std::time::Duration::from_secs(1)
         ));
         let khoa3 = d.join("idx3.json.publish-lock");
         std::fs::create_dir_all(&khoa3).unwrap();
-        assert!(!thu_hoi_khoa_publish_voi_tuoi(
-            &khoa3,
-            std::time::Duration::from_secs(3)
-        ));
+        assert!(!thu_hoi_khoa_publish_duoi_khoa(&khoa3, du_daid));
+        // Khoá phụ thu hồi chỉ một tiến trình/thớt giành được tại một thời điểm.
+        let g1 = giu_khoa_thu_hoi(&khoa3);
+        assert!(g1.is_some());
+        assert!(giu_khoa_thu_hoi(&khoa3).is_none());
+        drop(g1);
+        assert!(giu_khoa_thu_hoi(&khoa3).is_some());
         let _ = std::fs::remove_dir_all(&d);
     }
 }
