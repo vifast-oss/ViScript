@@ -110,10 +110,13 @@ fn doc_gia_tri(v: &str, so: usize) -> Result<String, String> {
         return Ok(rest[..end].to_string());
     }
     let mut out = v;
-    if let Some(pos) = v.find([';', '#']).filter(|p| {
-        // Chỉ coi là comment khi đứng sau khoảng trắng (giữ URL có `#`).
-        *p > 0 && v[..*p].ends_with(char::is_whitespace)
-    }) {
+    // **ST-1062**: quét ứng viên kế tiếp — chỉ `;/#` đứng sau khoảng trắng là comment,
+    // nên `a#b ; ghi chú` vẫn cắt ở `;` (giữ `a#b`), không bỏ sót vì `#` đầu không hợp lệ.
+    let pos = v
+        .char_indices()
+        .find(|&(p, c)| (c == ';' || c == '#') && p > 0 && v[..p].ends_with(char::is_whitespace))
+        .map(|(p, _)| p);
+    if let Some(pos) = pos {
         out = &v[..pos];
     }
     Ok(out.trim().to_string())
@@ -260,5 +263,10 @@ mod tests {
             .unwrap_err()
             .contains("NUL"));
         assert!(parse("[a] # c\nk=1").is_ok());
+        let p = parse("a=a#b ; ghi chu\nb=a;b # ghi chu\nc=http://x/#frag ; c\n").unwrap();
+        assert_eq!(
+            p,
+            cap(&[("a", "a#b"), ("b", "a;b"), ("c", "http://x/#frag"),])
+        );
     }
 }
