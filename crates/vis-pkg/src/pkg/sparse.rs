@@ -544,29 +544,47 @@ pub(super) fn tai_noi_dung(
         return doc_archive(cat, m, base, &bytes);
     }
     let dir = Path::new(base).join(&archive_rel);
-    let meta = std::fs::metadata(&dir)
-        .map_err(|e| format!("không đọc được archive `{}`: {e}", dir.display()))?;
-    if meta.len() as usize > archive::MAX_TAR {
-        return Err(lo_i(format!(
-            "archive `{}` vượt giới hạn {} byte",
-            dir.display(),
-            archive::MAX_TAR
-        )));
-    }
-    let bytes = std::fs::read(&dir)
-        .map_err(|e| format!("không đọc được archive `{}`: {e}", dir.display()))?;
+    let bytes = match doc_bytes_gioi_han(&dir, archive::MAX_TAR) {
+        Ok(b) => b,
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+            return Err(lo_i(format!(
+                "archive `{}` vượt giới hạn {} byte",
+                dir.display(),
+                archive::MAX_TAR
+            )))
+        }
+        Err(e) => return Err(format!("không đọc được archive `{}`: {e}", dir.display())),
+    };
     doc_archive(cat, m, base, &bytes)
+}
+
+/// **ST-1034** — đọc tệp có trần bằng `take(max+1)` (không tin metadata đơn thuần,
+/// đóng khe TOCTOU giữa kiểm cỡ và đọc).
+pub(super) fn doc_bytes_gioi_han(p: &Path, max: usize) -> std::io::Result<Vec<u8>> {
+    use std::io::Read;
+    let f = std::fs::File::open(p)?;
+    let mut b = Vec::new();
+    f.take((max as u64) + 1).read_to_end(&mut b)?;
+    if b.len() > max {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "vượt trần kích thước",
+        ));
+    }
+    Ok(b)
 }
 
 /// **ST-890** — đọc cache tải; có `mong` mà lệch hash ⇒ xoá tệp hỏng, trả `None` để tải lại.
 fn doc_cache(p: &Path, mong: Option<&str>) -> Option<Vec<u8>> {
-    // **ST-1013**: chặn bằng metadata trước khi đọc tệp cache quá trần.
-    let meta = std::fs::metadata(p).ok()?;
-    if meta.len() as usize > archive::MAX_TAR {
-        let _ = std::fs::remove_file(p);
-        return None;
-    }
-    let b = std::fs::read(p).ok()?;
+    // **ST-1034**: đọc có trần thống nhất (metadata chỉ là gợi ý).
+    let b = match doc_bytes_gioi_han(p, archive::MAX_TAR) {
+        Ok(b) => b,
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+            let _ = std::fs::remove_file(p);
+            return None;
+        }
+        Err(_) => return None,
+    };
     if let Some(a) = mong {
         if archive::sha256_hex(&b) != a {
             let _ = std::fs::remove_file(p);
@@ -807,5 +825,17 @@ mod tests {
         assert!(!etag_hop_le(""));
         assert!(!etag_hop_le("abc\r\nX-Evil: 1"));
         assert!(!etag_hop_le(&"a".repeat(257)));
+    }
+    #[test]
+    fn st1034_doc_bytes_gioi_han_dung_tran_va_take() {
+        let d = std::env::temp_dir().join(format!("vis-sparse-1034-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("f");
+        std::fs::write(&p, b"12345").unwrap();
+        assert_eq!(doc_bytes_gioi_han(&p, 5).unwrap(), b"12345");
+        let e = doc_bytes_gioi_han(&p, 4).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::InvalidData);
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

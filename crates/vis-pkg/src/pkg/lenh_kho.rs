@@ -280,18 +280,9 @@ fn lay_noi_dung_cho_vendor(cwd: &Path, g: &GoiKhoa) -> Result<GoiNoiDung, String
             .join(format!("{a}.tar.gz"))
     });
     if let Some(p) = cache_arc {
-        // **ST-1014**: không nạp cache archive quá trần vào bộ nhớ; cache lệch hash/quá
-        // lớn bị xoá để lần sync sau tải lại (khuôn `sparse::doc_cache`).
-        let cache_ok = match std::fs::metadata(&p) {
-            Ok(m) if m.len() as usize <= archive::MAX_TAR => true,
-            Ok(_) => {
-                let _ = std::fs::remove_file(&p);
-                false
-            }
-            Err(_) => false,
-        };
-        if cache_ok {
-            if let Ok(bytes) = std::fs::read(&p) {
+        // **ST-1034**: đọc cache archive có trần bằng `take`; quá trần/lệch hash bị xoá.
+        match super::sparse::doc_bytes_gioi_han(&p, archive::MAX_TAR) {
+            Ok(bytes) => {
                 if let Some(a) = &g.archive_sha256 {
                     let thuc = archive::sha256_hex(&bytes);
                     if &thuc != a {
@@ -316,6 +307,10 @@ fn lay_noi_dung_cho_vendor(cwd: &Path, g: &GoiKhoa) -> Result<GoiNoiDung, String
                 }
                 return Ok(g2);
             }
+            Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+                let _ = std::fs::remove_file(&p);
+            }
+            Err(_) => {}
         }
     }
     Err(format!(

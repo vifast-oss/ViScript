@@ -112,21 +112,18 @@ pub(super) fn tai_noi_dung_url(
             ));
         }
         let p = cache_path(h);
-        // **ST-1013**: cache quá trần coi như cache hỏng ⇒ xoá + tải lại (không nạp cả tệp khổng lồ).
-        let cache_ok = match std::fs::metadata(&p) {
-            Ok(m) if m.len() as usize <= archive::MAX_TAR => true,
+        // **ST-1034**: đọc cache có trần bằng `take`; quá trần/lệch hash ⇒ xoá + tải lại.
+        let cached = match super::sparse::doc_bytes_gioi_han(&p, archive::MAX_TAR) {
+            Ok(b) if archive::sha256_hex(&b) == *h => Some(b),
             Ok(_) => {
                 let _ = std::fs::remove_file(&p);
-                false
+                None
             }
-            Err(_) => false,
-        };
-        let cached = if cache_ok {
-            std::fs::read(&p)
-                .ok()
-                .filter(|b| archive::sha256_hex(b) == *h)
-        } else {
-            None
+            Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+                let _ = std::fs::remove_file(&p);
+                None
+            }
+            Err(_) => None,
         };
         if let Some(b) = cached {
             b
