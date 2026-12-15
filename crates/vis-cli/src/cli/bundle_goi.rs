@@ -14,6 +14,36 @@ fn chuan_hoa_path(p: &Path) -> PathBuf {
     std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
 
+/// **ST-1037** — thư mục thật (không phải symlink).
+fn la_thu_muc_that(p: &Path) -> bool {
+    std::fs::symlink_metadata(p)
+        .map(|m| m.file_type().is_dir())
+        .unwrap_or(false)
+}
+
+/// **ST-1037** — đọc tệp khi đóng gói có trần (`take(max+1)`, không tin metadata).
+fn doc_co_tran(p: &Path, max: usize) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let f = std::fs::File::open(p).map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    let md = f
+        .metadata()
+        .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    if !md.is_file() || md.len() > max as u64 {
+        return Err(format!(
+            "`{}` không phải tệp thường hoặc vượt trần {max} byte",
+            p.display()
+        ));
+    }
+    let mut b = Vec::new();
+    f.take((max as u64) + 1)
+        .read_to_end(&mut b)
+        .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    if b.len() > max {
+        return Err(format!("`{}` vượt trần {max} byte", p.display()));
+    }
+    Ok(b)
+}
+
 fn liet_ke_gon(root: &Path) -> Result<Vec<String>, String> {
     fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), String> {
         let rd = std::fs::read_dir(dir)
@@ -46,12 +76,25 @@ fn liet_ke_gon(root: &Path) -> Result<Vec<String>, String> {
                     continue;
                 }
                 kiem_path(&rel)?;
+                if out.len() >= super::bundle::MAX_TEP {
+                    return Err(format!(
+                        "gói vượt trần {} tệp tại `{}`",
+                        super::bundle::MAX_TEP,
+                        p.display()
+                    ));
+                }
                 out.push(rel);
             } else {
                 return Err(format!("`{}` không phải tệp thường", p.display()));
             }
         }
         Ok(())
+    }
+    if !la_thu_muc_that(root) {
+        return Err(format!(
+            "`{}` không phải thư mục gói thật (hoặc là symlink)",
+            root.display()
+        ));
     }
     let mut out = Vec::new();
     walk(root, root, &mut out)?;
@@ -63,8 +106,8 @@ fn kiem_tree(root: &Path, tree: &str, ten: &str) -> Result<(), String> {
     let ds = liet_ke_gon(root)?;
     let mut cap = Vec::with_capacity(ds.len());
     for rel in &ds {
-        let bytes = std::fs::read(root.join(rel))
-            .map_err(|e| format!("không đọc được `{rel}` của `{ten}`: {e}"))?;
+        let bytes = doc_co_tran(&root.join(rel), super::bundle::MAX_TEP_BYTES)
+            .map_err(|e| format!("`{rel}` của `{ten}`: {e}"))?;
         let text = chuan_hoa(&bytes)?;
         cap.push((rel.clone(), bam(&text)));
     }
@@ -88,9 +131,9 @@ fn goc_goi_cho_bundle(goc: &Path, g: &GoiKhoa) -> Result<(PathBuf, bool), String
                 goc.join(d)
             }
         };
-        if !dir.is_dir() {
+        if !la_thu_muc_that(&dir) {
             return Err(format!(
-                "phụ thuộc `path` `{}` của `{}@{}` không tồn tại",
+                "phụ thuộc `path` `{}` của `{}@{}` không tồn tại hoặc là symlink",
                 dir.display(),
                 g.name,
                 g.version
@@ -99,7 +142,7 @@ fn goc_goi_cho_bundle(goc: &Path, g: &GoiKhoa) -> Result<(PathBuf, bool), String
         return Ok((chuan_hoa_path(&dir), false));
     }
     let vendor = goc.join("vendor").join(format!("{}@{}", g.name, g.version));
-    if vendor.is_dir() {
+    if la_thu_muc_that(&vendor) {
         return Ok((chuan_hoa_path(&vendor), true));
     }
     let tree = g.tree_sha256.as_deref().ok_or_else(|| {
@@ -111,7 +154,7 @@ fn goc_goi_cho_bundle(goc: &Path, g: &GoiKhoa) -> Result<(PathBuf, bool), String
         )
     })?;
     let kho = home::duong_kho(&g.name, &g.version, tree);
-    if kho.is_dir() {
+    if la_thu_muc_that(&kho) {
         return Ok((kho, true));
     }
     Err(format!(
@@ -146,16 +189,26 @@ pub(crate) fn tu_loaded_v2(loaded: &crate::modules::Loaded) -> Result<GoiNguon, 
         }
         them(rel, f.text.clone());
     }
-    // vis.toml + vis.lock ở gốc khoá.
-    if goc.join("vis.toml").is_file() {
-        let text = std::fs::read_to_string(goc.join("vis.toml"))
-            .map_err(|e| format!("không đọc được vis.toml: {e}"))?;
-        them("vis.toml".to_string(), text);
+    // vis.toml + vis.lock ở gốc khoá (đọc có trần 16 MiB).
+    if let Ok(md) = std::fs::symlink_metadata(goc.join("vis.toml")) {
+        if md.file_type().is_file() {
+            let text = String::from_utf8(
+                doc_co_tran(&goc.join("vis.toml"), 16 * 1024 * 1024)
+                    .map_err(|e| format!("vis.toml: {e}"))?,
+            )
+            .map_err(|_| "vis.toml không phải UTF-8 hợp lệ".to_string())?;
+            them("vis.toml".to_string(), text);
+        }
     }
     let lock_p = goc.join("vis.lock");
-    if lock_p.is_file() {
-        let text = std::fs::read_to_string(&lock_p)
-            .map_err(|e| format!("không đọc được vis.lock: {e}"))?;
+    if std::fs::symlink_metadata(&lock_p)
+        .map(|m| m.file_type().is_file())
+        .unwrap_or(false)
+    {
+        let text = String::from_utf8(
+            doc_co_tran(&lock_p, 16 * 1024 * 1024).map_err(|e| format!("vis.lock: {e}"))?,
+        )
+        .map_err(|_| "vis.lock không phải UTF-8 hợp lệ".to_string())?;
         them("vis.lock".to_string(), text);
         let khoa = doc_lock(&lock_p, true)?;
         for g in &khoa.goi {
@@ -173,9 +226,8 @@ pub(crate) fn tu_loaded_v2(loaded: &crate::modules::Loaded) -> Result<GoiNguon, 
             }
             let ds = liet_ke_gon(&root)?;
             for rel in ds {
-                let bytes = std::fs::read(root.join(&rel)).map_err(|e| {
-                    format!("không đọc được `{rel}` của `{}@{}`: {e}", g.name, g.version)
-                })?;
+                let bytes = doc_co_tran(&root.join(&rel), super::bundle::MAX_TEP_BYTES)
+                    .map_err(|e| format!("`{rel}` của `{}@{}`: {e}", g.name, g.version))?;
                 let text = chuan_hoa(&bytes)?;
                 them(format!("vendor/{}@{}/{}", g.name, g.version, rel), text);
             }
@@ -189,4 +241,31 @@ pub(crate) fn tu_loaded_v2(loaded: &crate::modules::Loaded) -> Result<GoiNguon, 
         .or_else(|| files.last().map(|(r, _)| r.clone()))
         .ok_or_else(|| "không xác định được tệp chính".to_string())?;
     GoiNguon::moi(main_rel, files)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st1037_doc_co_tran_va_root_symlink() {
+        let d = std::env::temp_dir().join(format!("vis-bg-1037-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("tep");
+        std::fs::write(&p, b"abc").unwrap();
+        assert_eq!(doc_co_tran(&p, 3).unwrap(), b"abc");
+        assert!(doc_co_tran(&p, 2).is_err());
+        #[cfg(unix)]
+        {
+            let that = d.join("that");
+            std::fs::create_dir_all(&that).unwrap();
+            std::fs::write(that.join("a.vis"), b"x").unwrap();
+            let link = d.join("link");
+            std::os::unix::fs::symlink(&that, &link).unwrap();
+            assert!(liet_ke_gon(&link).is_err(), "root symlink phải bị từ chối");
+            assert!(liet_ke_gon(&that).is_ok());
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }
