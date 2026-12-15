@@ -130,6 +130,14 @@ fn bam_meta(p: &Path, md: &std::fs::Metadata, h: &mut impl Hasher) {
     md.is_dir().hash(h);
 }
 
+/// **ST-1092** — gom tối đa `ngan_sach` mục rồi sắp theo tên: chặn `collect` cả thư mục
+/// khổng lồ vượt trần 20.000 trong khi giữ nguyên kết quả khi thư mục dưới trần.
+fn gom_muc(rd: std::fs::ReadDir, ngan_sach: usize) -> Vec<std::fs::DirEntry> {
+    let mut muc: Vec<_> = rd.filter_map(Result::ok).take(ngan_sach).collect();
+    muc.sort_by_key(|e| e.file_name());
+    muc
+}
+
 fn quet(dir: &Path, sau: usize, h: &mut impl Hasher, dem: &mut usize) {
     if sau > SAU_TOI_DA || *dem >= TOI_DA_TEP {
         return;
@@ -137,8 +145,7 @@ fn quet(dir: &Path, sau: usize, h: &mut impl Hasher, dem: &mut usize) {
     let Ok(rd) = std::fs::read_dir(dir) else {
         return;
     };
-    let mut muc: Vec<_> = rd.filter_map(Result::ok).collect();
-    muc.sort_by_key(|e| e.file_name());
+    let muc = gom_muc(rd, TOI_DA_TEP.saturating_sub(*dem));
     for e in muc {
         if *dem >= TOI_DA_TEP {
             break;
@@ -242,7 +249,7 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::{fingerprint, parse};
+    use super::{fingerprint, gom_muc, parse};
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn tam(tag: &str) -> std::path::PathBuf {
@@ -274,6 +281,27 @@ mod tests {
         std::fs::write(d.join("moi.vis"), "fn main():\n    ()\n").unwrap();
         let b = fingerprint(&d);
         assert_ne!(a, b, "tệp mới phải đổi fingerprint");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn st1092_gom_muc_ton_trong_ngan_sach_va_sap_ten() {
+        let d = tam("gom");
+        for ten in ["h", "b", "f", "a", "g", "c", "e", "d"] {
+            std::fs::write(d.join(ten), "x").unwrap();
+        }
+        let rd = std::fs::read_dir(&d).unwrap();
+        let muc = gom_muc(rd, 5);
+        assert_eq!(muc.len(), 5);
+        let ten: Vec<String> = muc
+            .iter()
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .collect();
+        assert!(
+            ten.windows(2).all(|w| w[0] <= w[1]),
+            "phải sắp tên: {ten:?}"
+        );
+        assert_eq!(gom_muc(std::fs::read_dir(&d).unwrap(), 0).len(), 0);
         let _ = std::fs::remove_dir_all(&d);
     }
 
