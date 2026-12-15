@@ -509,7 +509,7 @@ fn goi_handler(
     cx: &BoiCanh<'_>,
 ) -> TrangThai {
     let la_head = dau.method == "HEAD";
-    let giu = giu_hieu_luc(dau.giu_ket_noi, cx.mot, dem);
+    let mut giu = giu_hieu_luc(dau.giu_ket_noi, cx.mot, dem);
     let req = dung_yeu_cau(dau, body);
     let kq = host.call(cx.handler, vec![theo_map(&req)], cx.span);
     let (status, headers, body) = match kq {
@@ -528,6 +528,10 @@ fn goi_handler(
             )
         }
     };
+    // **ST-972** (review): 1xx (101/103…) không bao giờ được tái dùng kết nối.
+    if (100..=199).contains(&status) {
+        giu = false;
+    }
     let bytes = match &body {
         ThanDap::Chuoi(s) => dung_dap_co_than(status, &headers, s, la_head, giu),
         ThanDap::NhiPhan(b) => dung_dap_bytes_co_than(status, &headers, b, la_head, giu),

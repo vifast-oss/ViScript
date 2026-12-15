@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../thu-vien-chuan.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-`main` は ST-975/VD-922 で**29モジュール461関数**です。リリース`v0.7.0`では**29モジュール457関数**に固定されました（`std/bit`・`std/term` を追加、`fs.read_raw`/`write_raw`、`proc.run_out`/`run_with_out` + `ProcOut`、ストリーミングI/O、Windows CSPRNG を含む。前リリース`v0.6.0`は27モジュール420関数）。完全なシグネチャ一覧は
+`main` は ST-950b + ST-975/VD-922 で**29モジュール462関数**です。リリース`v0.7.0`では**29モジュール457関数**に固定されました（`std/bit`・`std/term` を追加、`fs.read_raw`/`write_raw`、`proc.run_out`/`run_with_out` + `ProcOut`、ストリーミングI/O、Windows CSPRNG を含む。前リリース`v0.6.0`は27モジュール420関数）。完全なシグネチャ一覧は
 リポジトリの`agent/API-STD.txt`に生成され、Webの[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)が
 フィルター付きで表示します。
 

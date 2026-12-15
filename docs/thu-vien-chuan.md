@@ -112,7 +112,7 @@ bằng `vis bench` (đo trong tiến trình, `--warmup`/`--iters`/`--samples`, b
 | `std.io` | Vào/ra | 5 | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
 | `std.args` | Tham số CLI | 2 | `parse`, `help` |
 | `std.log` | Log stderr | 5 | `debug`, `info`, `warn`, `error`, `with_fields` |
-| `std.proc` | Tiến trình ngoài | 7 | `run`, `run_with`, `run_out`, `run_with_out`, `spawn`, `pid`, `exit` |
+| `std.proc` | Tiến trình ngoài | 8 | `run`, `run_with`, `run_out`, `run_with_out`, `spawn`, `spawn_with`, `pid`, `exit` |
 | `std.net` | TCP | 10 | `listen`, `accept`, `accept_timeout`, `connect`, `connect_timeout`, `read`, `write`, `close`, `close_listen`, `local_addr` |
 | `std.http` | HTTP client + server | 20 | `get`, `get_json`, `get_json_timeout`, `get_resp`, `get_resp_timeout`, `get_timeout`, `head`, `head_timeout`, `post`, `post_json`, `request`, `request_timeout`, `put`, `patch`, `delete`, `serve`, `serve_once`, `resp`, `resp_bytes`, `json` |
 | `std.sqlite` | SQLite | 35 | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `transaction`, `as_int`, `as_str`, `as_float`, `as_bool`, `row_maps`, `row_map` |

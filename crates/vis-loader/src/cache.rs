@@ -119,7 +119,7 @@ use std::path::{Path, PathBuf};
 // **v0.7.0 (2026-12-15)**: bump `CARGO_PKG_VERSION` 0.6.0 → 0.7.0 + nhãn
 // `v070-2026-12-15-pubpkg-modulev2-ecosystemv2` ⇒ cache 0.6.0 tự vô hiệu; `VERSION` VBC1/ABI/định
 // dạng giữ nguyên (`pub(pkg)` 3 mức + khoá cổng `entry`, Module v2.1, hệ sinh thái gói/visup v2;
-// `API-STD = 461/29`, `API-CODES = 59`, `LOCK_PHIEN_BAN = 4`).
+// `API-STD = 461/29` (tới 0.7/ST-975; 0.8-ST-950b: 462/29), `API-CODES = 59`, `LOCK_PHIEN_BAN = 4`).
 // **SỬA KÈM LÝ DO (ST-888, 2026-12-15)**: thành viên `std.*` dùng như giá trị hạ thành `Var` và
 // codegen phát `$value:<module.ham>` ⇒ bytecode đổi nhưng `VERSION` VBC1 giữ 2; nhãn thêm hậu tố
 // `-st888stdvalue` buộc cache cũ tự vô hiệu.

@@ -440,6 +440,13 @@ struct ProcLines {
     xong: bool,
 }
 
+/// **ST-950b** — hạn từ mili-giây an toàn tràn (khớp `han_chet` nhưng dùng cho idle mọi nền).
+fn han_tu_ms(ms: u64) -> Instant {
+    let moc = Instant::now();
+    moc.checked_add(Duration::from_millis(ms))
+        .unwrap_or_else(|| moc + Duration::from_secs(31_536_000))
+}
+
 impl ProcLines {
     fn giet(&mut self) {
         if self.xong {
@@ -474,23 +481,28 @@ impl ProcLines {
         }
     }
 
-    fn cho_chet(&mut self) {
+    /// Chờ con thoát sau khi stdout đã EOF. Phân biệt hạn tổng/idle **trước** khi giết; khi
+    /// con đã thoát thì vẫn dọn process group để cháu không rò.
+    fn cho_chet(&mut self) -> Result<(), String> {
         if self.xong {
-            return;
+            return Ok(());
         }
-        let han = {
-            let mut h: Option<std::time::Instant> = self.han_tong;
-            if self.idle_ms > 0 {
-                let hi = Instant::now() + Duration::from_millis(self.idle_ms);
-                h = Some(h.map(|x| x.min(hi)).unwrap_or(hi));
-            }
-            h
+        let idle_han = if self.idle_ms > 0 {
+            Some(han_tu_ms(self.idle_ms))
+        } else {
+            None
+        };
+        let han = match (self.han_tong, idle_han) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
         };
         loop {
             match self.child.try_wait() {
                 Ok(Some(_)) => {
+                    // Leader đã thoát: cháu có thể còn giữ FD/tiến trình ⇒ dọn nhóm còn sót.
+                    giet_ca_nhom(self.child.id());
                     self.xong = true;
-                    return;
+                    return Ok(());
                 }
                 Ok(None) => {}
                 Err(_) => break,
@@ -502,8 +514,20 @@ impl ProcLines {
             }
             std::thread::sleep(Duration::from_millis(5));
         }
-        if !self.xong {
-            self.giet();
+        if self.xong {
+            return Ok(());
+        }
+        let now = Instant::now();
+        let qua_tong = self.han_tong.map(|h| now >= h).unwrap_or(false);
+        self.giet();
+        let err = self.hau_to_stderr();
+        if qua_tong {
+            Err(format!("quá thời gian tổng `{}`{}", self.ten, err))
+        } else {
+            Err(format!(
+                "quá thời gian chờ dòng stdout `{}` ({} ms không có dòng mới){}",
+                self.ten, self.idle_ms, err
+            ))
         }
     }
 }
@@ -522,7 +546,7 @@ impl vis_core::host::LineReader for ProcLines {
             }
         }
         let idle_han = if self.idle_ms > 0 {
-            Some(now + Duration::from_millis(self.idle_ms))
+            Some(han_tu_ms(self.idle_ms))
         } else {
             None
         };
@@ -541,23 +565,20 @@ impl vis_core::host::LineReader for ProcLines {
                 .map_err(|_| std::sync::mpsc::RecvTimeoutError::Disconnected),
         };
         match kq {
-            Ok(Ok(None)) => {
-                self.cho_chet();
-                Ok(None)
-            }
+            Ok(Ok(None)) => self.cho_chet().map(|_| None),
             Ok(Ok(Some(line))) => Ok(Some(line)),
             Ok(Err(e)) => {
                 self.giet();
                 Err(e)
             }
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+                // Quyết định nhãn TRƯỚC khi `giet()` (giet có sleep 50ms làm lệch mốc).
+                let now = Instant::now();
+                let qua_tong = self.han_tong.map(|h| now >= h).unwrap_or(false);
                 self.giet();
                 let err = self.hau_to_stderr();
-                let now = Instant::now();
-                if let Some(h) = self.han_tong {
-                    if now >= h {
-                        return Err(format!("quá thời gian tổng `{}`{}", self.ten, err));
-                    }
+                if qua_tong {
+                    return Err(format!("quá thời gian tổng `{}`{}", self.ten, err));
                 }
                 Err(format!(
                     "quá thời gian chờ dòng stdout `{}` ({} ms không có dòng mới){}",

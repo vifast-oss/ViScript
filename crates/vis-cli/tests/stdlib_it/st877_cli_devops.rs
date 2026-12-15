@@ -433,3 +433,91 @@ fn main():
     }
     assert!(!con_song, "cháu pid {pid} vẫn sống sau khi kill nhóm");
 }
+
+/// **ST-950b** (review) — EOF sớm + hạn tổng không được treo/nuốt timeout; idle overflow an toàn.
+#[cfg(unix)]
+#[test]
+fn st950b_eof_som_va_tran_idle_va_phan_loai_timeout() {
+    let d = super::TamDir::moi("vis-st950b-review");
+    // (a) con đóng stdout ngay rồi ngủ: timeout tổng 300ms phải trả lỗi tổng, không Ok(None) treo.
+    let src = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+
+fn main():
+    match proc.spawn_with("/bin/sh", ["-c", "exec >&-; sleep 30"], "", 300, 0, "inherit"):
+        Ok(s): print("count={s.count()}")
+        Err(e): print("bad=" + e.message)
+"#;
+    let t0 = std::time::Instant::now();
+    let (c, _o, e) = chay(&d.0, src, "--interp", "eof-tong");
+    let mat = t0.elapsed();
+    assert_ne!(c, 0, "phải trap: {e}");
+    assert!(e.contains("quá thời gian tổng"), "phải báo hạn tổng: {e}");
+    assert!(
+        mat < std::time::Duration::from_secs(8),
+        "không được treo: {mat:?}"
+    );
+    // (b) idle không tràn Instant với giá trị i64::MAX ms.
+    let src2 = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+
+fn main():
+    match proc.spawn_with("/bin/sh", ["-c", "echo mot"], "", 0, 9223372036854775807, "inherit"):
+        Ok(s): print("count={s.count()}")
+        Err(e): print("bad=" + e.message)
+"#;
+    let (c2, o2, e2) = chay(&d.0, src2, "--interp", "idle-max");
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert_eq!(o2, "count=1\n");
+    // (c) phân loại tổng vs idle trước khi giết: (1000, 980) phải là idle.
+    let src3 = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+
+fn main():
+    match proc.spawn_with("/bin/sleep", ["5"], "", 1000, 980, "inherit"):
+        Ok(s): print("count={s.count()}")
+        Err(e): print("bad=" + e.message)
+"#;
+    let (c3, _o3, e3) = chay(&d.0, src3, "--interp", "phan-loai");
+    assert_ne!(c3, 0, "phải trap: {e3}");
+    assert!(
+        e3.contains("quá thời gian chờ dòng stdout") && !e3.contains("quá thời gian tổng"),
+        "phải báo idle 980ms: {e3}"
+    );
+    // (d) con thoát 0 nhưng để cháu sống: nhóm cháu phải bị dọn sau EOF.
+    let pidfile = d.0.join("pid2.txt");
+    let pid_s = pidfile.to_str().expect("UTF-8");
+    let sh = format!("sleep 30 >/dev/null 2>&1 & echo $! > {pid_s}; exit 0");
+    let src4 = format!(
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+
+fn main():
+    match proc.spawn_with("/bin/sh", ["-c", "{sh}"], "", 3000, 3000, "inherit"):
+        Ok(s): print("count={{s.count()}}")
+        Err(e): print("bad=" + e.message)
+"#
+    );
+    let (c4, o4, e4) = chay(&d.0, &src4, "--interp", "chau-eof");
+    assert_eq!(c4, 0, "stderr: {e4}");
+    assert!(o4.contains("count="), "stdout: {o4:?}");
+    let pid: u32 = std::fs::read_to_string(&pidfile)
+        .expect("pidfile")
+        .trim()
+        .parse()
+        .expect("pid");
+    let mut con_song = true;
+    for _ in 0..30 {
+        let alive = Command::new("/bin/sh")
+            .args(["-c", &format!("kill -0 {pid} 2>/dev/null")])
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false);
+        if !alive {
+            con_song = false;
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    assert!(!con_song, "cháu pid {pid} vẫn sống sau EOF");
+}
