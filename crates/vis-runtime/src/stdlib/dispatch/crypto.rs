@@ -52,12 +52,8 @@ fn doc_ngau_nhien(n: usize) -> std::io::Result<Vec<u8>> {
     use ring::rand::SecureRandom;
     let rng = ring::rand::SystemRandom::new();
     let mut out = vec![0u8; n];
-    rng.fill(&mut out).map_err(|_| {
-        std::io::Error::new(
-            std::io::ErrorKind::Other,
-            "ring::rand::SystemRandom không lấy được entropy",
-        )
-    })?;
+    rng.fill(&mut out)
+        .map_err(|_| std::io::Error::other("ring::rand::SystemRandom không lấy được entropy"))?;
     Ok(out)
 }
 
