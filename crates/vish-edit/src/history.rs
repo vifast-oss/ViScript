@@ -2,8 +2,61 @@
 //! **ST-304** — lịch sử **append-only** + tìm mờ (subsequence) cho ViShell.
 
 use std::fs::{self, OpenOptions};
-use std::io::{self, Write};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
+
+/// **ST-1125** — trần nạp lịch sử (16 MiB) chống tệp khổng lồ.
+const MAX_HISTORY_BYTES: u64 = 16 * 1024 * 1024;
+
+/// **ST-1125** — mở chỉ-đọc O_NONBLOCK trên Unix để khe metadata→open không treo FIFO.
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+fn mo_history(p: &Path) -> io::Result<fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    const O_NONBLOCK: i32 = 0o4000;
+    #[cfg(any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    ))]
+    const O_NONBLOCK: i32 = 0x0004;
+    OpenOptions::new()
+        .read(true)
+        .custom_flags(O_NONBLOCK)
+        .open(p)
+}
+
+#[cfg(not(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+)))]
+fn mo_history(p: &Path) -> io::Result<fs::File> {
+    fs::File::open(p)
+}
 
 #[derive(Debug, Clone, Default)]
 pub struct History {
@@ -19,13 +72,44 @@ impl History {
             path,
         };
         if let Some(p) = &h.path {
-            if p.is_file() {
-                let s = fs::read_to_string(p)?;
-                h.entries = s
-                    .lines()
-                    .filter(|l| !l.is_empty())
-                    .map(str::to_string)
-                    .collect();
+            // **ST-1125**: giữ ngữ nghĩa vắng/không thường ⇒ rỗng; tệp thường đọc có trần và
+            // kiểm lại loại/cỡ trên handle sau khi mở.
+            if let Ok(md) = fs::metadata(p) {
+                if md.is_file() {
+                    if md.len() > MAX_HISTORY_BYTES {
+                        return Err(io::Error::new(
+                            io::ErrorKind::InvalidData,
+                            format!("vượt trần {MAX_HISTORY_BYTES} byte"),
+                        ));
+                    }
+                    let f = mo_history(p)?;
+                    let md2 = f.metadata()?;
+                    if !md2.is_file() {
+                        return Err(io::Error::new(
+                            io::ErrorKind::InvalidData,
+                            "không phải tệp thường",
+                        ));
+                    }
+                    if md2.len() > MAX_HISTORY_BYTES {
+                        return Err(io::Error::new(
+                            io::ErrorKind::InvalidData,
+                            format!("vượt trần {MAX_HISTORY_BYTES} byte"),
+                        ));
+                    }
+                    let mut s = String::new();
+                    f.take(MAX_HISTORY_BYTES + 1).read_to_string(&mut s)?;
+                    if s.len() as u64 > MAX_HISTORY_BYTES {
+                        return Err(io::Error::new(
+                            io::ErrorKind::InvalidData,
+                            format!("vượt trần {MAX_HISTORY_BYTES} byte"),
+                        ));
+                    }
+                    h.entries = s
+                        .lines()
+                        .filter(|l| !l.is_empty())
+                        .map(str::to_string)
+                        .collect();
+                }
             }
         }
         Ok(h)
@@ -97,4 +181,54 @@ fn score(hay: &str, needle: &str) -> Option<i32> {
         hi = i + nc.len_utf8();
     }
     Some(sc)
+}
+
+#[cfg(test)]
+mod tests_1125 {
+    use super::*;
+
+    #[test]
+    fn st1125_history_kiem_handle_va_tran() {
+        let d = std::env::temp_dir().join(format!("vish-edit-1125-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        let nho = d.join("nho");
+        fs::write(&nho, "a\n\nb\n").unwrap();
+        let h = History::new(Some(nho)).unwrap();
+        assert_eq!(h.entries(), ["a", "b"]);
+        assert!(History::new(Some(d.join("vang")))
+            .unwrap()
+            .entries()
+            .is_empty());
+        let lon = d.join("lon");
+        let f = fs::File::create(&lon).unwrap();
+        f.set_len(MAX_HISTORY_BYTES + 1).unwrap();
+        drop(f);
+        assert!(History::new(Some(lon)).is_err());
+        #[cfg(all(
+            unix,
+            any(
+                target_os = "linux",
+                target_os = "android",
+                target_os = "macos",
+                target_os = "ios",
+                target_os = "freebsd",
+                target_os = "openbsd",
+                target_os = "netbsd",
+                target_os = "dragonfly"
+            )
+        ))]
+        {
+            let fifo = d.join("fifo");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let f = mo_history(&fifo).expect("O_NONBLOCK phải trả ngay");
+            assert!(!f.metadata().unwrap().is_file());
+            assert!(History::new(Some(fifo)).unwrap().entries().is_empty());
+        }
+        let _ = fs::remove_dir_all(&d);
+    }
 }
