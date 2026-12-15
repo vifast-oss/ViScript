@@ -357,7 +357,15 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         // không phải sanitizer, không idempotent; văn bản không có ký tự đặc biệt ⇒ bản sao.
         StdId::StrEscapeHtml => {
             let s = chuoi(name, &args[0], 0, span)?;
-            Ok(Value::Str(stresc::escape_html(s)))
+            let out = stresc::escape_html(s);
+            // **ST-1155**: escape mở rộng tối đa 6× (vd `&` → `&amp;`), nên kiểm trần sau khi tính.
+            if out.len() > MAX_STR_BYTES {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({} byte > 10^7)", out.len()),
+                    span,
+                ));
+            }
+            Ok(Value::Str(out))
         }
         // **VD-270 (strlen)**: độ dài **byte UTF-8** (`str::len`), số **scalar Unicode**
         // (`chars().count()` — không phải grapheme), và rỗng. Không cấp phát.
@@ -472,5 +480,11 @@ mod tests_st1142 {
         )
         .unwrap();
         assert!(matches!(ok, Value::Str(ref s) if s == "abc"));
+        // **ST-1155**: escape_html vượt trần byte (2.5M `<` → 10.000.004 byte) phải trả lỗi.
+        let lon = "<".repeat(2_500_001);
+        let e = goi(StdId::StrEscapeHtml, &[Value::Str(lon)], Span::new(0, 0)).unwrap_err();
+        assert!(format!("{e:?}").contains("quá lớn"), "{e:?}");
+        let vua = "<".repeat(2_500_000);
+        assert!(goi(StdId::StrEscapeHtml, &[Value::Str(vua)], Span::new(0, 0)).is_ok());
     }
 }
