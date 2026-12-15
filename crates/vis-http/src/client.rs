@@ -570,7 +570,7 @@ pub fn http_request(
     timeout_ms: u64,
 ) -> Result<PhanHoiHttp, String> {
     let method = method.trim().to_ascii_uppercase();
-    if method.is_empty() || !method.bytes().all(|b| b.is_ascii_uppercase()) {
+    if !crate::request::la_method_hop_le(&method) {
         return Err(format!("HTTP method không hợp lệ: `{method}`"));
     }
     crate::request::kiem_header_nguoi_dung(headers)?;

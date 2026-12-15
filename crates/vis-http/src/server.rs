@@ -121,10 +121,6 @@ fn hop_le_ten_header(s: &str) -> bool {
         })
 }
 
-fn hop_le_method(s: &str) -> bool {
-    !s.is_empty() && s.bytes().all(|b| b.is_ascii_uppercase() || b == b'-')
-}
-
 /// Đọc dòng yêu cầu + header (khối **không** gồm `\r\n\r\n` cuối).
 pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     if dau.len() > MAX_HEADER {
@@ -144,7 +140,7 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     if method.is_empty() || target.is_empty() || phan.next().is_some() {
         return Err((400, "dòng yêu cầu không hợp lệ".to_string()));
     }
-    if !hop_le_method(&method) {
+    if !crate::request::la_method_hop_le(&method) {
         return Err((400, format!("method không hợp lệ: `{method}`")));
     }
     if !matches!(phien_ban, "HTTP/1.1" | "HTTP/1.0") {

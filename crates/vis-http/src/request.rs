@@ -198,6 +198,12 @@ pub(crate) fn kiem_header_nguoi_dung(headers: &[(String, String)]) -> Result<(),
     Ok(())
 }
 
+/// **ST-1128** — quy tắc method dùng chung client/async/server/builder:
+/// không rỗng, ký tự ASCII hoa hoặc `-` (RFC token rút gọn khớp server hiện hữu).
+pub(crate) fn la_method_hop_le(m: &str) -> bool {
+    !m.is_empty() && m.bytes().all(|b| b.is_ascii_uppercase() || b == b'-')
+}
+
 pub(crate) fn yeu_cau_http_than(
     method: &str,
     target: &str,
@@ -206,7 +212,7 @@ pub(crate) fn yeu_cau_http_than(
     headers: &[(String, String)],
     body: &[u8],
 ) -> Result<String, String> {
-    if !method.bytes().all(|b| b.is_ascii_uppercase()) {
+    if !la_method_hop_le(method) {
         return Err(format!("HTTP method không hợp lệ: `{method}`"));
     }
     kiem_header_nguoi_dung(headers)?;
@@ -328,4 +334,27 @@ pub(crate) fn header_gia_tri_ce(headers: &[(String, String)]) -> Result<Option<S
         return Err("content-encoding lặp khác giá trị".to_string());
     }
     Ok(Some(first))
+}
+
+#[cfg(test)]
+mod tests_1128 {
+    use super::*;
+
+    #[test]
+    fn st1128_method_hop_le_dong_bo_va_builder() {
+        for ok in ["GET", "POST", "M-SEARCH", "X-CUSTOM"] {
+            assert!(la_method_hop_le(ok), "{ok}");
+            assert!(
+                yeu_cau_http_than(ok, "/", "x", HeaderThem::default(), &[], b"").is_ok(),
+                "{ok}"
+            );
+        }
+        for bad in ["", "get", "GET POST", "G/T", "X-CUSTOM1", "M-SEARCH\r\n"] {
+            assert!(!la_method_hop_le(bad), "{bad:?}");
+            assert!(
+                yeu_cau_http_than(bad, "/", "x", HeaderThem::default(), &[], b"").is_err(),
+                "{bad:?}"
+            );
+        }
+    }
 }
