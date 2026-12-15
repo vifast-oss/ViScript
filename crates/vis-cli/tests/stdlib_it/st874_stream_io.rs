@@ -177,9 +177,9 @@ fn st874_read_lines_stream_giu_cap_va_chan_symlink() {
             .expect("cha")
             .join(format!("vis-st874-ngoai-{}.txt", std::process::id()));
     std::fs::write(&ngoai, "bi-mat\n").expect("ghi ngoai");
-    let link = d.0.join("link.txt");
     #[cfg(unix)]
     {
+        let link = d.0.join("link.txt");
         let _ = std::fs::remove_file(&link);
         std::os::unix::fs::symlink(&ngoai, &link).expect("symlink");
     }
