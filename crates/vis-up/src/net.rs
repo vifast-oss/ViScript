@@ -145,7 +145,11 @@ fn parse_url(url: &str) -> Result<Url, String> {
         return Err(format!("visup: URL chứa userinfo không hỗ trợ: {url}"));
     }
     // S6: hỗ trợ IPv6 bracketed [::1]:port
-    let (host, port) = if let Some(bracket_end) = auth.strip_prefix('[').and_then(|s| s.find(']')) {
+    let (host, port) = if let Some(sau) = auth.strip_prefix('[') {
+        // **ST-1111**: mở `[` phải có `]` đóng; thiếu là URL hỏng, không rơi nhánh host:port.
+        let Some(bracket_end) = sau.find(']') else {
+            return Err(format!("visup: URL thiếu `]` đóng IPv6: {url}"));
+        };
         let host_inner = &auth[1..1 + bracket_end]; // without brackets
         let after = &auth[1 + bracket_end + 1..]; // after ']'
         let port = if let Some(pstr) = after.strip_prefix(':') {
@@ -164,6 +168,11 @@ fn parse_url(url: &str) -> Result<Url, String> {
             return Err(format!("visup: URL không hợp lệ `{url}`"));
         };
         (format!("[{host_inner}]"), port)
+    } else if auth.matches(':').count() > 1 {
+        // **ST-1111**: IPv6 trần không bọc [] (nhiều `:`) bị từ chối, đồng nhất ST-1103.
+        return Err(format!(
+            "visup: authority chứa `:` phải bọc `[]` (IPv6): {url}"
+        ));
     } else if let Some(i) = auth.rfind(':') {
         let pstr = &auth[i + 1..];
         if pstr.is_empty() || !pstr.chars().all(|c| c.is_ascii_digit()) {

@@ -182,3 +182,31 @@ fn st1104_json_number_chuan_va_ky_tu_dieu_khien() {
     );
     assert!(parse_json("\"a\\nb\"").is_ok());
 }
+
+#[test]
+fn st1111_parse_url_tu_choi_ipv6_tran_va_thieu_ngoac() {
+    let ok = super::parse_url("http://[::1]:8080/x").unwrap();
+    assert_eq!(ok.host, "[::1]");
+    assert_eq!(ok.port, 8080);
+    let ok2 = super::parse_url("https://[2001:db8::1]/").unwrap();
+    assert_eq!(ok2.host, "[2001:db8::1]");
+    assert_eq!(ok2.port, 443);
+    for bad in [
+        "http://::1/x",
+        "http://::1:8080/x",
+        "https://2001:db8::1/x",
+        "http://[::1/x",
+        "http://[::1:8080/x",
+    ] {
+        let e = match super::parse_url(bad) {
+            Ok(_) => panic!("{bad}: phải Err"),
+            Err(e) => e,
+        };
+        assert!(
+            e.contains("bọc `[]`") || e.contains("thiếu `]`"),
+            "{bad}: {e}"
+        );
+    }
+    let u = super::parse_url("http://127.0.0.1:8080/x").unwrap();
+    assert_eq!((u.host.as_str(), u.port), ("127.0.0.1", 8080));
+}
