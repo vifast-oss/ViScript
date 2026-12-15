@@ -32,8 +32,7 @@ pub fn format_dep(d: &DepToml) -> String {
         && d.url.is_none()
         && d.registry.is_none()
         && d.package.is_none()
-        && !d.workspace
-        && d.source.is_none();
+        && !d.workspace;
     if don_gian {
         return quote(d.version.as_deref().unwrap_or(""));
     }
@@ -52,9 +51,6 @@ pub fn format_dep(d: &DepToml) -> String {
     }
     if let Some(v) = &d.package {
         phan.push(format!("package = {}", quote(v)));
-    }
-    if let Some(v) = &d.source {
-        phan.push(format!("source = {}", quote(v)));
     }
     if d.workspace {
         phan.push("workspace = true".to_string());

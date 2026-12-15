@@ -219,9 +219,6 @@ impl<'a> Catalog<'a> {
             } else if let Some(u) = &dep.url {
                 let url = mo_rong_url(u)?;
                 NguonChiDinh::Url { url }
-            } else if let Some(src) = &dep.source {
-                let url = mo_rong_url(src)?;
-                NguonChiDinh::Url { url }
             } else {
                 let base = match &dep.registry {
                     Some(r) => {

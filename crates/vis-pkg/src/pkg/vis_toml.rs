@@ -28,8 +28,6 @@ pub struct DepToml {
     pub package: Option<String>,
     /// `workspace = true` — lấy từ `[workspace.dependencies]` ở gốc.
     pub workspace: bool,
-    /// Trường cũ `source` (giữ mapping để tương thích parser; pkg mới dùng `registry`/`url`).
-    pub source: Option<String>,
 }
 
 impl DepToml {
@@ -53,10 +51,6 @@ pub struct VisToml {
     pub name: String,
     pub version: String,
     pub entry: Option<String>,
-    /// `package.edition` — nhãn phiên bản ngôn ngữ (tuỳ chọn).
-    pub edition: Option<String>,
-    /// `package.vis` cũ — giữ cho chương trình cũ; nguồn mới là `[toolchain].vis`.
-    pub vis: Option<String>,
     pub license: Option<String>,
     pub description: Option<String>,
     pub include: Vec<String>,
@@ -67,8 +61,6 @@ pub struct VisToml {
     pub deps: BTreeMap<String, String>,
     /// `[dependencies]` đầy đủ.
     pub dep_specs: BTreeMap<String, DepToml>,
-    /// Tương thích cũ: `source` trong bảng nội tuyến (nếu có).
-    pub dep_sources: BTreeMap<String, String>,
     /// `[dev-dependencies]`: alias → ràng buộc.
     pub dev_deps: BTreeMap<String, String>,
     /// `[dev-dependencies]` đầy đủ.
@@ -145,7 +137,7 @@ fn doc_dep(alias: &str, v: &Val) -> Result<DepToml, String> {
             for k in t.keys() {
                 if !matches!(
                     k.as_str(),
-                    "version" | "path" | "url" | "registry" | "package" | "workspace" | "source"
+                    "version" | "path" | "url" | "registry" | "package" | "workspace"
                 ) {
                     return Err(loi(format!(
                         "khoá `{k}` trong phụ thuộc `{alias}` không được hỗ trợ"
@@ -162,7 +154,6 @@ fn doc_dep(alias: &str, v: &Val) -> Result<DepToml, String> {
             let url = lay_str(t, "url", alias)?;
             let registry = lay_str(t, "registry", alias)?;
             let package = lay_str(t, "package", alias)?;
-            let source = lay_str(t, "source", alias)?;
             if let Some(p) = &package {
                 if !la_ten_hop_le(p) {
                     return Err(loi(format!("`{alias}.package` = `{p}` không hợp lệ")));
@@ -193,12 +184,7 @@ fn doc_dep(alias: &str, v: &Val) -> Result<DepToml, String> {
                     return Err(loi(format!("`{alias}.registry` rỗng")));
                 }
             }
-            if !workspace
-                && version.is_none()
-                && path.is_none()
-                && url.is_none()
-                && source.is_none()
-            {
+            if !workspace && version.is_none() && path.is_none() && url.is_none() {
                 return Err(loi(format!(
                     "`{alias}` phải có `version`, `path`, `url` hoặc `workspace = true`"
                 )));
@@ -210,7 +196,6 @@ fn doc_dep(alias: &str, v: &Val) -> Result<DepToml, String> {
                 registry,
                 package,
                 workspace,
-                source,
             })
         }
         _ => Err(loi(format!(
@@ -258,8 +243,6 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
     let mut name = String::new();
     let mut version = String::new();
     let mut entry = None;
-    let mut edition = None;
-    let mut vis = None;
     let mut license = None;
     let mut description = None;
     let mut include = Vec::new();
@@ -268,15 +251,7 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         for k in t.keys() {
             if !matches!(
                 k.as_str(),
-                "name"
-                    | "version"
-                    | "entry"
-                    | "edition"
-                    | "vis"
-                    | "license"
-                    | "description"
-                    | "include"
-                    | "exclude"
+                "name" | "version" | "entry" | "license" | "description" | "include" | "exclude"
             ) {
                 return Err(loi(format!("khoá `package.{k}` không được hỗ trợ")));
             }
@@ -298,11 +273,6 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
             }
             kiem_path(e).map_err(|e| loi(format!("`package.entry`: {e}")))?;
         }
-        edition = lay_str(t, "edition", "package")?;
-        if edition.as_deref() == Some("") {
-            return Err(loi("`package.edition` rỗng"));
-        }
-        vis = lay_str(t, "vis", "package")?;
         license = lay_str(t, "license", "package")?;
         description = lay_str(t, "description", "package")?;
         include = lay_mang_chuoi(t, "include", "package")?;
@@ -350,12 +320,8 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         }
     }
     let mut deps = BTreeMap::new();
-    let mut dep_sources = BTreeMap::new();
     for (a, d) in &dep_specs {
         deps.insert(a.clone(), d.version.clone().unwrap_or_default());
-        if let Some(s) = &d.source {
-            dep_sources.insert(a.clone(), s.clone());
-        }
     }
     let mut dev_deps = BTreeMap::new();
     for (a, d) in &dev_dep_specs {
@@ -490,8 +456,6 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         name,
         version,
         entry,
-        edition,
-        vis,
         license,
         description,
         include,
@@ -499,7 +463,6 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         toolchain_vis,
         deps,
         dep_specs,
-        dep_sources,
         dev_deps,
         dev_dep_specs,
         caps,
