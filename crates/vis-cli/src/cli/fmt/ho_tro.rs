@@ -167,6 +167,12 @@ pub(crate) fn doc_tep_chuoi(p: &std::path::Path, max: usize) -> std::io::Result<
         ));
     }
     let f = std::fs::File::open(p)?;
+    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
     let b = doc_tu_co_tran(f, max)?;
     String::from_utf8(b).map_err(|_| {
         std::io::Error::new(
