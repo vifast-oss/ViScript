@@ -14,6 +14,7 @@ use crate::value::Value;
 pub mod db;
 pub mod env;
 pub mod fs;
+pub mod fsio;
 pub mod io;
 pub mod rand;
 pub mod temp;

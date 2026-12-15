@@ -495,22 +495,9 @@ fn audit(l: &modules::Loaded) -> Kq {
 
 /// **ST-1100** — đọc tệp audit có trần 16 MiB + kiểm tệp thường (FIFO không treo).
 fn doc_audit_co_tran(p: &Path) -> Option<String> {
-    use std::io::Read;
+    // **ST-1169**: helper chung vis-core (O_NONBLOCK + kiểm lại handle + trần).
     const MAX: u64 = 16 * 1024 * 1024;
-    let md = std::fs::metadata(p).ok()?;
-    if !md.is_file() || md.len() > MAX {
-        return None;
-    }
-    let f = std::fs::File::open(p).ok()?;
-    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
-        return None;
-    }
-    let mut b = Vec::new();
-    f.take(MAX + 1).read_to_end(&mut b).ok()?;
-    if b.len() as u64 > MAX {
-        return None;
-    }
-    String::from_utf8(b).ok()
+    vis_core::host::fsio::doc_chuoi_thuong_co_tran(p, MAX, false).ok()
 }
 
 /// Nạp + audit một tệp chính; `None` khi không đa tệp (hoặc không nạp được).

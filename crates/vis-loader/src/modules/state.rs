@@ -15,35 +15,8 @@ pub(super) const TRAN_TEP_NGUON_BYTES: u64 = 16 * 1024 * 1024;
 /// **ST-1059** — đọc tệp nguồn UTF-8 có trần: kiểm metadata là tệp thường + kích thước trước khi
 /// mở (FIFO không treo), mở handle đọc `take(max+1)` rồi kiểm lại (chống phình sau kiểm).
 pub(super) fn doc_tep_co_tran_io(path: &Path, max: u64) -> std::io::Result<String> {
-    use std::io::Read;
-    let meta = std::fs::metadata(path)?;
-    if !meta.is_file() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "không phải tệp thường",
-        ));
-    }
-    if meta.len() > max {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            format!("vượt trần {max} byte"),
-        ));
-    }
-    let f = std::fs::File::open(path)?;
-    let mut raw = Vec::new();
-    f.take(max.saturating_add(1)).read_to_end(&mut raw)?;
-    if raw.len() as u64 > max {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            format!("vượt trần {max} byte"),
-        ));
-    }
-    String::from_utf8(raw).map_err(|_| {
-        std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "stream did not contain valid UTF-8",
-        )
-    })
+    // **ST-1169**: helper chung vis-core (O_NONBLOCK + kiểm lại handle + trần).
+    vis_core::host::fsio::doc_chuoi_thuong_co_tran(path, max, false)
 }
 
 /// **ST-100**: cache **nội dung tệp phụ** theo `(đường dẫn, mtime, size)` — chỉ dùng cho LSP; tệp chính
