@@ -91,13 +91,21 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
                 }
                 out.cl = Some(n);
             } else if k.eq_ignore_ascii_case("transfer-encoding") {
-                out.chunked = v
-                    .split(',')
-                    .any(|x| x.trim().eq_ignore_ascii_case("chunked"));
+                // **ST-999** (RFC 9110 §5.3 + RFC 9112 §6.1): nhiều dòng TE tương
+                // đương một danh sách gộp bằng dấu phẩy — `chunked` ở **bất kỳ**
+                // dòng nào cũng là khung thân, dòng sau không được đè mất nó.
+                out.chunked = out.chunked
+                    || v.split(',')
+                        .any(|x| x.trim().eq_ignore_ascii_case("chunked"));
             } else if k.eq_ignore_ascii_case("location") {
                 out.location = Some(v.to_string());
             } else if k.eq_ignore_ascii_case("connection") {
-                ket_noi = v.to_ascii_lowercase();
+                // **ST-999** (RFC 9110 §5.3, §7.6.1): nối các dòng bằng dấu phẩy rồi
+                // xét danh sách gộp ở dưới như một dòng duy nhất.
+                if !ket_noi.is_empty() {
+                    ket_noi.push(',');
+                }
+                ket_noi.push_str(&v.to_ascii_lowercase());
             } else if k.eq_ignore_ascii_case("content-encoding") {
                 out.content_encoding = Some(v.trim().to_ascii_lowercase());
             }

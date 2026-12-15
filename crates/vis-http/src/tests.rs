@@ -774,3 +774,133 @@ fn st997_sync_redirect_network_path_va_304() {
     assert_eq!(e, "HTTP 304");
     assert_eq!(m.connects.len(), 1, "304 không được theo redirect");
 }
+
+/// **ST-999** — nhiều dòng `Transfer-Encoding`/`Connection` được gộp theo danh sách
+/// (RFC 9110 §5.3): không dòng sau nào đè mất `chunked`/`close`.
+#[test]
+fn st999_header_trung_te_va_connection_gop() {
+    let d = doc_header_day_du(
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nTransfer-Encoding: identity\r\n",
+    )
+    .unwrap();
+    assert!(d.chunked);
+    let d = doc_header_day_du(
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: identity\r\nTransfer-Encoding: chunked\r\n",
+    )
+    .unwrap();
+    assert!(d.chunked);
+    let d = doc_header_day_du(
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: gzip\r\nTransfer-Encoding: chunked\r\n",
+    )
+    .unwrap();
+    assert!(d.chunked);
+    assert!(
+        doc_header_day_du(
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nTransfer-Encoding: identity\r\nContent-Length: 5\r\n",
+        )
+        .is_err(),
+        "TE chunked ở dòng đầu + CL phải Err như một dòng gộp"
+    );
+    let d = doc_header_day_du(b"HTTP/1.1 200 OK\r\nX-A: 1\r\n").unwrap();
+    assert!(!d.chunked);
+    let d = doc_header_day_du(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: gzip, chunked\r\n").unwrap();
+    assert!(d.chunked);
+
+    let d =
+        doc_header_day_du(b"HTTP/1.1 200 OK\r\nConnection: close\r\nConnection: keep-alive\r\n")
+            .unwrap();
+    assert!(!d.giu_ket_noi, "close ở dòng đầu không bị keep-alive rửa");
+    let d =
+        doc_header_day_du(b"HTTP/1.1 200 OK\r\nConnection: keep-alive\r\nConnection: close\r\n")
+            .unwrap();
+    assert!(!d.giu_ket_noi);
+    let d =
+        doc_header_day_du(b"HTTP/1.1 200 OK\r\nConnection: keep-alive\r\nConnection: upgrade\r\n")
+            .unwrap();
+    assert!(d.giu_ket_noi);
+    // HTTP/1.0: giữ nguyên luật cũ (chỉ keep-alive mới giữ) và tương đương dạng gộp.
+    let d1 =
+        doc_header_day_du(b"HTTP/1.0 200 OK\r\nConnection: keep-alive\r\nConnection: close\r\n")
+            .unwrap();
+    let d2 = doc_header_day_du(b"HTTP/1.0 200 OK\r\nConnection: keep-alive, close\r\n").unwrap();
+    assert_eq!(d1.giu_ket_noi, d2.giu_ket_noi);
+    assert!(d1.giu_ket_noi);
+
+    let d = doc_header_day_du(
+        b"HTTP/1.1 200 OK\r\nConnection: close\r\nConnection: keep-alive\r\nTransfer-Encoding: chunked\r\nTransfer-Encoding: identity\r\n",
+    )
+    .unwrap();
+    assert_eq!(
+        d.headers.iter().filter(|(k, _)| k == "connection").count(),
+        2,
+        "headers giữ đủ từng dòng theo thứ tự"
+    );
+    assert_eq!(
+        d.headers
+            .iter()
+            .filter(|(k, _)| k == "transfer-encoding")
+            .count(),
+        2
+    );
+}
+
+/// **ST-999** — sync nhận đúng thân chunked + không tái dùng kết nối khi TE/Connection trùng.
+#[test]
+fn st999_sync_te_trung_dong_dau_chunked() {
+    use std::collections::VecDeque;
+    struct Mock {
+        reads: VecDeque<Vec<u8>>,
+        tra_giu: Option<bool>,
+    }
+    impl vis_core::host::NetHost for Mock {
+        fn connect(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn connect_http(
+            &mut self,
+            _: &str,
+            _: bool,
+            _: bool,
+            _: u64,
+        ) -> Result<(String, bool), String> {
+            Ok(("t1".into(), false))
+        }
+        fn tra_http(&mut self, _: &str, giu_lai: bool) -> Result<(), String> {
+            self.tra_giu = Some(giu_lai);
+            Ok(())
+        }
+        fn listen(&mut self, _: &str) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn local_addr(&mut self, _: &str) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn accept(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn read(&mut self, _: &str, _: usize, _: u64) -> Result<Vec<u8>, String> {
+            Ok(self.reads.pop_front().unwrap_or_default())
+        }
+        fn write(&mut self, _: &str, _: &[u8]) -> Result<(), String> {
+            Ok(())
+        }
+        fn close(&mut self, _: &str) -> Result<(), String> {
+            Ok(())
+        }
+    }
+    let mut m = Mock {
+        reads: VecDeque::from([
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nTransfer-Encoding: identity\r\nConnection: close\r\nConnection: keep-alive\r\n\r\n2\r\nok\r\n0\r\n\r\n".to_vec(),
+        ]),
+        tra_giu: None,
+    };
+    assert_eq!(
+        crate::http_get(&mut m, "http://127.0.0.1:1/x", 1000).unwrap(),
+        "ok"
+    );
+    assert_eq!(
+        m.tra_giu,
+        Some(false),
+        "Connection close ở dòng đầu + keep-alive dòng sau ⇒ không tái dùng"
+    );
+}

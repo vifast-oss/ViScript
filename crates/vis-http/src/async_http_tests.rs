@@ -455,3 +455,35 @@ fn st998_async_1xx_bien_va_304() {
     });
     assert_eq!(status, Some(101));
 }
+
+/// **ST-999** — async dùng chung parser nên cũng nhận thân chunked khi TE trùng dòng.
+#[test]
+fn st999_async_te_trung_dong_dau_chunked() {
+    let resp = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nTransfer-Encoding: identity\r\nConnection: close\r\n\r\n2\r\nok\r\n0\r\n\r\n".to_vec();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp),
+    };
+    let v = http_request_async(
+        &mut env,
+        "GET",
+        "http://127.0.0.1:1/x",
+        &[],
+        "",
+        1000,
+        Span::default(),
+    )
+    .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result")
+    };
+    assert_eq!(e.variant.as_str(), "Ok");
+    let Value::Map(m) = &e.args[0] else {
+        panic!("phải map")
+    };
+    let body = m.iter().find_map(|(k, v)| match (k, v) {
+        (Value::Str(s), Value::Str(b)) if s == "body" => Some(b.clone()),
+        _ => None,
+    });
+    assert_eq!(body.as_deref(), Some("ok"));
+}
