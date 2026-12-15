@@ -219,12 +219,13 @@ pub(super) fn doc_index(
     Ok(out)
 }
 
-/// Có phải host loopback của URL HTTPS không (`localhost`, `127.0.0.1`, `[::1]`).
+/// Có phải host loopback của URL HTTPS không (`localhost`, `127.0.0.0/8`, `[::1]`).
+/// **ST-1168**: host không phân biệt hoa/thường; tách authority tại `/`, `?`, `#`.
 pub(super) fn la_loopback(base: &str) -> bool {
     let Some((_, rest)) = base.split_once("://") else {
         return false;
     };
-    let authority = rest.split('/').next().unwrap_or("");
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
     let host_port = authority.rsplit('@').next().unwrap_or(authority);
     let host = if let Some(sau) = host_port.strip_prefix('[') {
         match sau.split_once(']') {
@@ -234,7 +235,26 @@ pub(super) fn la_loopback(base: &str) -> bool {
     } else {
         host_port.split(':').next().unwrap_or("")
     };
-    matches!(host, "localhost" | "127.0.0.1" | "::1")
+    if host.eq_ignore_ascii_case("localhost") || host.eq_ignore_ascii_case("::1") {
+        return true;
+    }
+    let mut phan = host.split('.');
+    matches!(
+        (
+            phan.next(),
+            phan.next(),
+            phan.next(),
+            phan.next(),
+            phan.next(),
+        ),
+        (Some(a), Some(b), Some(c), Some(d), None)
+            if a == "127"
+                && [a, b, c, d].iter().all(|x| {
+                    !x.is_empty()
+                        && x.bytes().all(|b| b.is_ascii_digit())
+                        && x.parse::<u8>().is_ok()
+                })
+    )
 }
 
 fn kiem_ky(cat: &Catalog<'_>, base: &str, m: &BanMeta) -> Result<(), String> {
@@ -673,8 +693,12 @@ mod tests {
         assert!(la_loopback("https://localhost:8443/reg"));
         assert!(la_loopback("https://127.0.0.1:8443"));
         assert!(la_loopback("https://[::1]:8443/reg"));
+        assert!(la_loopback("https://LOCALHOST:8443/reg"));
+        assert!(la_loopback("https://127.0.0.2:8443"));
+        assert!(la_loopback("https://localhost?x=1"));
         assert!(!la_loopback("https://pkg.vifast.org"));
         assert!(!la_loopback("https://127.0.0.1.evil.example"));
+        assert!(!la_loopback("https://127.0.0.256"));
         assert!(!la_loopback("/tmp/registry"));
     }
 
