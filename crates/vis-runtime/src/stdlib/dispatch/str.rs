@@ -107,25 +107,43 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::Str(out))
         }
-        StdId::StrTrim
-        | StdId::StrTrimStart
-        | StdId::StrTrimEnd
-        | StdId::StrUpper
-        | StdId::StrLower => {
+        StdId::StrTrim | StdId::StrTrimStart | StdId::StrTrimEnd => {
             let s = chuoi(name, &args[0], 0, span)?;
             Ok(Value::Str(match name {
                 "str.trim" => s.trim().to_string(),
                 "str.trim_start" => s.trim_start().to_string(),
-                "str.trim_end" => s.trim_end().to_string(),
-                "str.upper" => s.to_uppercase(),
-                _ => s.to_lowercase(),
+                _ => s.trim_end().to_string(),
             }))
+        }
+        // **ST-1142**: case-fold mở rộng theo byte (ǰ 2B → J+caron 3B) nên kiểm trần sau khi
+        // tính, đồng bộ `repeat`/`join`/`replace`.
+        StdId::StrUpper | StdId::StrLower => {
+            let s = chuoi(name, &args[0], 0, span)?;
+            let out = if name == "str.upper" {
+                s.to_uppercase()
+            } else {
+                s.to_lowercase()
+            };
+            if out.len() > MAX_STR_BYTES {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({} byte > 10^7)", out.len()),
+                    span,
+                ));
+            }
+            Ok(Value::Str(out))
         }
         // **VD-270 (str-title)**: hoa **scalar đầu** mỗi từ, thường phần còn lại; biên từ là
         // **khoảng trắng Unicode** (giữ nguyên từng scalar), dấu câu không mở từ mới; `ß` ⇒ `SS`.
         StdId::StrTitle => {
             let s = chuoi(name, &args[0], 0, span)?;
-            Ok(Value::Str(strtitle::title(s)))
+            let out = strtitle::title(s);
+            if out.len() > MAX_STR_BYTES {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({} byte > 10^7)", out.len()),
+                    span,
+                ));
+            }
+            Ok(Value::Str(out))
         }
         // **VD-270 (strtrim)**: cắt theo **tập** scalar `chars`; rỗng ⇒ giữ nguyên, hết ⇒ `""`.
         StdId::StrTrimMatches | StdId::StrTrimStartMatches | StdId::StrTrimEndMatches => {
@@ -427,5 +445,32 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         // **VD-270 (is-blank)**: rỗng hoặc **mọi scalar** `char::is_whitespace` ⇒ `true`.
         StdId::StrIsBlank => Ok(strisblank::goi(chuoi(name, &args[0], 0, span)?)),
         _ => unreachable!("dispatch::str::goi chỉ nhận StdId::Str*"),
+    }
+}
+
+#[cfg(test)]
+mod tests_st1142 {
+    use super::*;
+
+    #[test]
+    fn st1142_upper_lower_title_kiem_tran() {
+        let exact = "a".repeat(MAX_STR_BYTES);
+        assert!(goi(StdId::StrUpper, &[Value::Str(exact)], Span::new(0, 0)).is_ok());
+        let over = "a".repeat(MAX_STR_BYTES + 1);
+        let e = goi(StdId::StrUpper, &[Value::Str(over)], Span::new(0, 0)).unwrap_err();
+        assert!(format!("{e:?}").contains("quá lớn"), "{e:?}");
+        let mo = "ǰ".repeat(4_000_000);
+        let e = goi(StdId::StrUpper, &[Value::Str(mo.clone())], Span::new(0, 0)).unwrap_err();
+        assert!(format!("{e:?}").contains("quá lớn"), "{e:?}");
+        let tieu_de = "ǰ ".repeat(3_000_000);
+        let e = goi(StdId::StrTitle, &[Value::Str(tieu_de)], Span::new(0, 0)).unwrap_err();
+        assert!(format!("{e:?}").contains("quá lớn"), "{e:?}");
+        let ok = goi(
+            StdId::StrLower,
+            &[Value::Str("ABC".into())],
+            Span::new(0, 0),
+        )
+        .unwrap();
+        assert!(matches!(ok, Value::Str(ref s) if s == "abc"));
     }
 }
