@@ -315,9 +315,10 @@ pub fn liet_ke_tat(root: &Path) -> Result<Vec<String>, String> {
     fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), String> {
         let rd = std::fs::read_dir(dir)
             .map_err(|e| format!("không đọc được thư mục `{}`: {e}", dir.display()))?;
-        let mut ds: Vec<PathBuf> = rd.filter_map(|e| e.ok()).map(|e| e.path()).collect();
-        ds.sort();
-        for p in ds {
+        // **ST-1108**: duyệt streaming, không collect+sort cả thư mục trước khi áp trần;
+        // đầu ra cuối vẫn được sắp theo byte tại cuối hàm.
+        for e in rd.flatten() {
+            let p = e.path();
             let meta = std::fs::symlink_metadata(&p)
                 .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
             let ft = meta.file_type();

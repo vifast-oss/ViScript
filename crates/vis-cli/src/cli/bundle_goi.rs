@@ -72,9 +72,9 @@ fn liet_ke_gon(root: &Path) -> Result<Vec<String>, String> {
     fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), String> {
         let rd = std::fs::read_dir(dir)
             .map_err(|e| format!("không đọc được `{}`: {e}", dir.display()))?;
-        let mut ds: Vec<PathBuf> = rd.filter_map(|e| e.ok()).map(|e| e.path()).collect();
-        ds.sort();
-        for p in ds {
+        // **ST-1108**: streaming per-dir (trần MAX_TEP áp ngay khi gặp tệp vượt), sắp cuối hàm.
+        for e in rd.flatten() {
+            let p = e.path();
             let meta = std::fs::symlink_metadata(&p)
                 .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
             let ft = meta.file_type();
@@ -276,6 +276,18 @@ mod tests {
             assert!(liet_ke_gon(&link).is_err(), "root symlink phải bị từ chối");
             assert!(liet_ke_gon(&that).is_ok());
         }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1108_liet_ke_gon_tu_choi_thu_muc_rong_vuot_tran() {
+        let d = std::env::temp_dir().join(format!("vis-bg-1108-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        for i in 0..=super::super::bundle::MAX_TEP {
+            std::fs::write(d.join(format!("f{i}")), b"").unwrap();
+        }
+        let e = liet_ke_gon(&d).unwrap_err();
+        assert!(e.contains("8192"), "{e}");
         let _ = std::fs::remove_dir_all(&d);
     }
     #[cfg(unix)]
