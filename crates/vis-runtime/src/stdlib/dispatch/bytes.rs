@@ -83,7 +83,14 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         StdId::BytesConcat => {
             let a = bytes_arg(args, 0, name);
             let b = bytes_arg(args, 1, name);
-            let mut out = Vec::with_capacity(a.len() + b.len());
+            let tong = a.len().saturating_add(b.len());
+            if tong > MAX_BYTES {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({tong} byte > 10^7)"),
+                    span,
+                ));
+            }
+            let mut out = Vec::with_capacity(tong);
             out.extend_from_slice(a);
             out.extend_from_slice(b);
             Ok(Value::Bytes(out))

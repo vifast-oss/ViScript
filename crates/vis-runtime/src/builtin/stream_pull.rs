@@ -48,7 +48,11 @@ pub(super) fn stream_pull(
             };
             if ok {
                 let v = Value::Int(*cur);
-                *cur += 1;
+                // **ST-897** — `..=` chạm `i64::MAX` không được cộng tràn panic (như `iter.rs`).
+                match cur.checked_add(1) {
+                    Some(n) => *cur = n,
+                    None => *inclusive = false,
+                }
                 Ok(Some(v))
             } else {
                 Ok(None)

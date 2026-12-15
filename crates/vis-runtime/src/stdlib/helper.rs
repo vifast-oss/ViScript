@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-296c** — gom các module `stdlib` miền `helper` (giữ nguyên nội dung/đường dẫn).
 
+/// **ST-897** — trần thống nhất kích thước chuỗi/bytes (10^7 byte) và danh sách (10^7 phần tử)
+/// cho các phép ghép/thay/lặp để chặn DoS cấp phát khổng lồ (cùng ngưỡng `str.repeat`/`list.repeat`).
+pub(crate) const MAX_STR_BYTES: usize = 10_000_000;
+pub(crate) const MAX_BYTES: usize = 10_000_000;
+pub(crate) const MAX_LIST_ELEMS: usize = 10_000_000;
+
 /// **ST-518a (VD-611)** — chuẩn hoá chỉ số `slice` kiểu Python: âm tính từ cuối,
 /// clamp vào `0..=len`; `start >= end` ⇒ rỗng. Dùng chung cho `bytes.slice`,
 /// `str.slice` (theo scalar Unicode) và `list.slice` (theo phần tử).
@@ -697,7 +703,14 @@ pub(crate) mod flatten {
     /// `Err` là câu lỗi (chưa kèm span) khi một phần tử không phải `Value::List`; caller bọc thành
     /// trap `VS0501` với span lời gọi.
     pub(crate) fn goi(name: &str, xs: &[Value]) -> Result<Value, String> {
-        let mut out: Vec<Value> = Vec::with_capacity(xs.iter().map(do_dai).sum());
+        let mut tong: usize = 0;
+        for x in xs {
+            tong = tong.saturating_add(do_dai(x));
+            if tong > super::MAX_LIST_ELEMS {
+                return Err(format!("`{name}`: kết quả quá lớn ({tong} phần tử > 10^7)"));
+            }
+        }
+        let mut out: Vec<Value> = Vec::with_capacity(tong);
         for x in xs {
             match x {
                 Value::List(inner) => out.extend_from_slice(inner),

@@ -9,7 +9,7 @@ use crate::codes::{OVERFLOW, RT};
 use vis_core::trap::Abort;
 use vis_core::value::{Value, VisMap};
 
-use crate::stdlib::helper::chuan_hoa_chi_so;
+use crate::stdlib::helper::{chuan_hoa_chi_so, MAX_LIST_ELEMS};
 
 mod opt;
 use opt::{option_method, result_method};
@@ -778,6 +778,13 @@ fn stream_method(
                 .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?;
             let mut out = Vec::new();
             while let Some(v) = stream_next(host, &mut st, span)? {
+                if out.len() >= MAX_LIST_ELEMS {
+                    return Err(trap(
+                        RT,
+                        format!("`collect`: kết quả quá lớn (> {MAX_LIST_ELEMS} phần tử)"),
+                        span,
+                    ));
+                }
                 out.push(v);
             }
             Ok(Value::list(out))
@@ -792,6 +799,13 @@ fn stream_method(
             let mut n: i64 = 0;
             while stream_next(host, &mut st, span)?.is_some() {
                 n += 1;
+                if n > MAX_LIST_ELEMS as i64 {
+                    return Err(trap(
+                        RT,
+                        format!("`count`: vượt quá {MAX_LIST_ELEMS} phần tử"),
+                        span,
+                    ));
+                }
             }
             Ok(Value::Int(n))
         }

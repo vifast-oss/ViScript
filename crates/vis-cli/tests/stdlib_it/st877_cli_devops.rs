@@ -175,7 +175,7 @@ fn st888_proc_spawn_tran_dong_8mib() {
     let child_s = esc(child.to_str().expect("UTF-8"));
     std::fs::write(
         &child,
-        "fn main():\n    var s = \"abcdefghijklmnop\"\n    while len(s) < 9000000:\n        s = s + s\n    print(s)\n",
+        "use std/str\nfn main():\n    print(str.repeat(\"a\", 9000000))\n",
     )
     .expect("ghi child");
     let src = format!(

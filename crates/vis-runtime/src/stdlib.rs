@@ -30,7 +30,9 @@ mod str;
 pub(crate) use fs_net::fs::{
     fsbytes, fscanonicalize, fscurrentdir, fsissymlink, fsmkdirall, fsreadlink,
 };
-pub(crate) use helper::{bisect, chuan_hoa_chi_so, chung, flatten, indexof};
+pub(crate) use helper::{
+    bisect, chuan_hoa_chi_so, chung, flatten, indexof, MAX_BYTES, MAX_LIST_ELEMS, MAX_STR_BYTES,
+};
 pub(crate) use list::math::{listchunksexact, listcontains, listmath, listmean, liststdev};
 pub(crate) use list::stats::{listmedian, listminmaxfloat, listsumfloat, mapcontainskey};
 pub(crate) use path::dispatch as path_d;

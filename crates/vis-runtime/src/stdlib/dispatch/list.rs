@@ -111,9 +111,17 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             Ok(Value::list(out))
         }
         StdId::ListConcat => {
-            let a = danh_sach(name, &args[0], 0, span)?.to_vec();
+            let a = danh_sach(name, &args[0], 0, span)?;
             let b = danh_sach(name, &args[1], 1, span)?;
-            let mut out = a;
+            let tong = a.len().saturating_add(b.len());
+            if tong > MAX_LIST_ELEMS {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({tong} phần tử > 10^7)"),
+                    span,
+                ));
+            }
+            let mut out = Vec::with_capacity(tong);
+            out.extend_from_slice(a);
             out.extend_from_slice(b);
             Ok(Value::list(out))
         }
@@ -157,9 +165,19 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             if n > xs.len() {
                 return Ok(Value::list(Vec::new()));
             }
-            Ok(Value::list(
-                xs.windows(n).map(|c| Value::list(c.to_vec())).collect(),
-            ))
+            let so_cua_so = xs.len() - n + 1;
+            let tong = so_cua_so.saturating_mul(n);
+            if tong > MAX_LIST_ELEMS {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({tong} phần tử > 10^7)"),
+                    span,
+                ));
+            }
+            let mut out = Vec::with_capacity(so_cua_so);
+            for c in xs.windows(n) {
+                out.push(Value::list(c.to_vec()));
+            }
+            Ok(Value::list(out))
         }
         // **ST-553 (VD-632)**: phần tử đầu/cuối, rỗng ⇒ `None` (không trap).
         StdId::ListFirst | StdId::ListLast => {

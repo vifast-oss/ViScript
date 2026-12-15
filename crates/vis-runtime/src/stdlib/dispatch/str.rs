@@ -2,6 +2,20 @@
 use super::super::str::split::strsplit;
 use super::super::*;
 
+/// **ST-897** — chặn kết quả `str.replace*` vượt trần trước khi cấp phát.
+fn kiem_ket_thay(name: &str, s: &str, from: &str, to: &str, lan: usize, span: Span) -> R<()> {
+    let giam = lan.saturating_mul(from.len());
+    let tang = lan.saturating_mul(to.len());
+    let tong = s.len().saturating_sub(giam).saturating_add(tang);
+    if tong > MAX_STR_BYTES {
+        return Err(loi(
+            format!("`{name}`: kết quả quá lớn ({tong} byte > 10^7)"),
+            span,
+        ));
+    }
+    Ok(())
+}
+
 pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
@@ -75,6 +89,12 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                         ))
                     }
                 }
+            }
+            if total > MAX_STR_BYTES {
+                return Err(loi(
+                    format!("`{name}`: kết quả quá lớn ({total} byte > 10^7)"),
+                    span,
+                ));
             }
             let mut out = String::with_capacity(total);
             for (i, v) in xs.iter().enumerate() {
@@ -160,7 +180,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             // Cap an toàn: 10^7 ký tự (như cap range) — tránh cấp phát khổng lồ.
             let tong = s.len().saturating_mul(n as usize);
-            if tong > 10_000_000 {
+            if tong > MAX_STR_BYTES {
                 return Err(loi(
                     format!("`{name}`: kết quả quá lớn ({tong} byte > 10^7)"),
                     span,
@@ -172,6 +192,12 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             let tu = chuoi(name, &args[1], 1, span)?;
             let den = chuoi(name, &args[2], 2, span)?;
+            let lan = if tu.is_empty() {
+                s.chars().count() + 1
+            } else {
+                s.match_indices(tu).count()
+            };
+            kiem_ket_thay(name, s, tu, den, lan, span)?;
             Ok(Value::Str(strreplace::replace(s, tu, den)))
         }
         // **VD-270 (replace-first)**: chỉ thay **lần đầu** (Rust `replacen(…, 1)`), cùng đơn vị
@@ -181,6 +207,8 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             let tu = chuoi(name, &args[1], 1, span)?;
             let den = chuoi(name, &args[2], 2, span)?;
+            let lan = usize::from(tu.is_empty() || s.contains(tu));
+            kiem_ket_thay(name, s, tu, den, lan, span)?;
             Ok(Value::Str(strreplace::replace_first(s, tu, den)))
         }
         // **VD-270 (replace-last)**: chỉ thay **lần cuối** (Rust `rfind` + ghép), cùng đơn vị
@@ -190,6 +218,8 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             let tu = chuoi(name, &args[1], 1, span)?;
             let den = chuoi(name, &args[2], 2, span)?;
+            let lan = usize::from(tu.is_empty() || s.contains(tu));
+            kiem_ket_thay(name, s, tu, den, lan, span)?;
             Ok(Value::Str(strreplacelast::replace_last(s, tu, den)))
         }
         // **VD-270 (replace-n)**: thay tối đa `n` lần khớp **không chồng** đầu tiên (trái →
@@ -210,6 +240,8 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             // Trên nền 32-bit, `i64` vượt `usize` ⇒ coi như vô hạn (mọi lần khớp).
             let n = usize::try_from(n).unwrap_or(usize::MAX);
+            let lan = s.match_indices(tu).take(n).count();
+            kiem_ket_thay(name, s, tu, den, lan, span)?;
             Ok(Value::Str(strreplacen::replace_n(s, tu, den, n)))
         }
         // **VD-270 (parse-int)**: chuỗi thập phân **chặt** → `int?`; sai cú pháp/tràn ⇒ `None`.

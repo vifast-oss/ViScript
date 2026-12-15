@@ -144,6 +144,14 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
         // `push_str` grow theo cấp số nhân ⇒ `s = s + x` trong vòng lặp là amortized O(n),
         // không còn O(n²); semantics không đổi vì `b` và mọi bản sao của `a` đều độc lập.
         (Add, Value::Str(mut a), Value::Str(b)) => {
+            let tong = a.len().saturating_add(b.len());
+            if tong > crate::stdlib::MAX_STR_BYTES {
+                return Err(trap(
+                    RT,
+                    format!("`str + str`: kết quả quá lớn ({tong} byte > 10^7)"),
+                    span,
+                ));
+            }
             a.push_str(&b);
             Ok(Value::Str(a))
         }
