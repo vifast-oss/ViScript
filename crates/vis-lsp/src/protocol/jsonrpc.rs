@@ -171,7 +171,8 @@ pub fn thay_doi_van_ban(kv: &[(Value, Value)]) -> Option<(String, Vec<ThayDoi>)>
 
 fn so_nguyen(v: &Value) -> Option<u32> {
     match v {
-        Value::Int(n) if *n >= 0 => Some(*n as u32),
+        // **ST-1127**: không cắt `as u32` (4294967296 từng thành dòng 0); ngoài miền ⇒ None.
+        Value::Int(n) if *n >= 0 => u32::try_from(*n).ok(),
         _ => None,
     }
 }
@@ -214,4 +215,37 @@ pub fn vi_tri_van_ban(kv: &[(Value, Value)]) -> Option<(String, u32, u32)> {
         so_nguyen(lay(pos, "line")?)?,
         so_nguyen(lay(pos, "character")?)?,
     ))
+}
+
+#[cfg(test)]
+mod tests_1127 {
+    use super::*;
+
+    fn req(line: i64, character: i64) -> Vec<(Value, Value)> {
+        vec![kv(
+            "params",
+            m(vec![
+                ("textDocument", m(vec![("uri", s("file:///x"))])),
+                (
+                    "position",
+                    m(vec![
+                        ("line", Value::Int(line)),
+                        ("character", Value::Int(character)),
+                    ]),
+                ),
+            ]),
+        )]
+    }
+
+    #[test]
+    fn st1127_so_nguyen_khong_tran_u32() {
+        assert_eq!(
+            vi_tri_van_ban(&req(1, 2)),
+            Some(("file:///x".to_string(), 1, 2))
+        );
+        assert_eq!(vi_tri_van_ban(&req(4_294_967_296, 0)), None);
+        assert_eq!(vi_tri_van_ban(&req(0, 4_294_967_296)), None);
+        assert_eq!(vi_tri_van_ban(&req(-1, 0)), None);
+        assert_eq!(vi_tri_van_ban(&req(4_294_967_295, 0)).unwrap().1, u32::MAX);
+    }
 }
