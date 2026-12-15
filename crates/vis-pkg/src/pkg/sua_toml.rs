@@ -2,6 +2,7 @@
 //! **ST-880/ST-880b** — sửa `vis.toml` giữ nguyên phần còn lại (thêm/xoá mục trong
 //! `[dependencies]`/`[dev-dependencies]`) và ghi nguyên tử.
 
+use std::io::Write;
 use std::path::Path;
 
 use vis_loader::lock_meta::la_hex64;
@@ -395,6 +396,9 @@ pub fn xoa_phu_thuoc(src: &str, alias: &str) -> Result<(String, bool), String> {
 }
 
 /// Ghi tệp nguyên tử qua tệp tạm cùng thư mục + `rename`.
+/// **ST-984**: tmp mở bằng `create_new` với tên có stamp nanos (không đoán trước) và thử tối đa
+/// 8 tên — symlink trồng tại tên tmp cũ chỉ-gồm-pid không còn bị đi theo/ghi đè; đường dọn tmp
+/// chỉ xoá tệp do chính lần ghi này tạo ra. Ghi xong `sync_all` như khuôn `ghi_co_sync` (ST-949).
 pub fn ghi_atomic(p: &Path, bytes: &[u8]) -> Result<(), String> {
     if let Some(d) = p.parent() {
         std::fs::create_dir_all(d).map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
@@ -403,15 +407,43 @@ pub fn ghi_atomic(p: &Path, bytes: &[u8]) -> Result<(), String> {
         .file_name()
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_else(|| "vis.toml".to_string());
-    let tmp = p.with_file_name(format!(".{ten}.tmp-{}", std::process::id()));
-    std::fs::write(&tmp, bytes).map_err(|e| {
-        let _ = std::fs::remove_file(&tmp);
-        format!("lỗi ghi `{}`: {e}", tmp.display())
-    })?;
-    std::fs::rename(&tmp, p).map_err(|e| {
-        let _ = std::fs::remove_file(&tmp);
-        format!("lỗi đổi tên `{}`: {e}", p.display())
-    })
+    let pid = std::process::id();
+    let mut loi_cuoi: Option<std::io::Error> = None;
+    for i in 0..8u32 {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let tmp = p.with_file_name(format!(".{ten}.tmp-{pid}-{stamp}-{i}"));
+        let mut f = match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp)
+        {
+            Ok(f) => f,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                loi_cuoi = Some(e);
+                continue;
+            }
+            Err(e) => return Err(format!("lỗi ghi `{}`: {e}", tmp.display())),
+        };
+        if let Err(e) = f.write_all(bytes).and_then(|_| f.sync_all()) {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(format!("lỗi ghi `{}`: {e}", tmp.display()));
+        }
+        drop(f);
+        return std::fs::rename(&tmp, p).map_err(|e| {
+            let _ = std::fs::remove_file(&tmp);
+            format!("lỗi đổi tên `{}`: {e}", p.display())
+        });
+    }
+    Err(format!(
+        "lỗi tạo tệp tạm cho `{}`: {}",
+        p.display(),
+        loi_cuoi
+            .map(|e| e.to_string())
+            .unwrap_or_else(|| "đã thử 8 tên".to_string())
+    ))
 }
 
 /// Thêm/sửa phụ thuộc rồi kiểm lại cú pháp `vis.toml`.
@@ -463,28 +495,57 @@ mod tests {
         assert!(r.is_ok(), "{r:?}");
     }
 
+    /// **ST-984**: symlink trồng tại tên tmp CŨ (chỉ-gồm-pid) trỏ tới tệp thường nạn nhân —
+    /// bản cũ ghi theo link rồi rename link vào đích; bản mới phải ghi đúng đích thật qua tên
+    /// tmp mới, nạn nhân và symlink trồng sẵn đều nguyên vẹn.
     #[cfg(unix)]
     #[test]
-    fn st949_ghi_atomic_don_tmp_khi_write_loi() {
+    fn st984_ghi_atomic_khong_theo_symlink_o_ten_cu() {
         use std::sync::atomic::{AtomicUsize, Ordering};
         static DEM: AtomicUsize = AtomicUsize::new(0);
         let n = DEM.fetch_add(1, Ordering::Relaxed);
-        let d = std::env::temp_dir().join(format!("vis-st949u4-{}-{n}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("vis-st984u4-{n}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         let dich = d.join("vis.toml");
-        let tmp = d.join(format!(".vis.toml.tmp-{}", std::process::id()));
-        // Symlink trỏ tới thư mục: `write` mở đích là thư mục ⇒ lỗi, tmp (symlink) phải bị dọn.
-        let thu_muc = d.join("dich_thu_muc");
-        std::fs::create_dir_all(&thu_muc).unwrap();
-        std::os::unix::fs::symlink(&thu_muc, &tmp).unwrap();
-        assert!(ghi_atomic(&dich, b"x = 1\n").is_err());
-        assert!(
-            tmp.symlink_metadata().is_err(),
-            "tmp phải bị dọn khi write lỗi"
+        let nan = d.join("nan_nhan.txt");
+        std::fs::write(&nan, b"VICTIM").unwrap();
+        let tmp_cu = d.join(format!(".vis.toml.tmp-{}", std::process::id()));
+        std::os::unix::fs::symlink(&nan, &tmp_cu).unwrap();
+        ghi_atomic(&dich, b"x = 1\n").expect("phải ghi được qua tên tmp mới");
+        assert_eq!(std::fs::read(&dich).unwrap(), b"x = 1\n");
+        assert_eq!(
+            std::fs::read(&nan).unwrap(),
+            b"VICTIM",
+            "nạn nhân không được bị ghi theo symlink"
         );
-        assert!(!dich.exists());
-        assert!(thu_muc.is_dir(), "không được đụng thư mục đích của symlink");
+        assert!(
+            tmp_cu.symlink_metadata().unwrap().file_type().is_symlink(),
+            "symlink trồng sẵn không bị đụng"
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// **ST-984**: rename lỗi (đích là thư mục không rỗng) vẫn dọn tmp do ta tạo, không sót rác.
+    #[test]
+    fn st984_ghi_atomic_don_tmp_khi_rename_loi() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static DEM: AtomicUsize = AtomicUsize::new(0);
+        let n = DEM.fetch_add(1, Ordering::Relaxed);
+        let d = std::env::temp_dir().join(format!("vis-st984u5-{n}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let dich = d.join("vis.toml");
+        std::fs::create_dir_all(&dich).unwrap();
+        std::fs::write(dich.join("giu.txt"), b"x").unwrap();
+        assert!(ghi_atomic(&dich, b"x = 1\n").is_err());
+        let rac: Vec<String> = std::fs::read_dir(&d)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|ten| ten.starts_with(".vis.toml.tmp-"))
+            .collect();
+        assert!(rac.is_empty(), "không sót tmp rác: {rac:?}");
+        assert_eq!(std::fs::read(dich.join("giu.txt")).unwrap(), b"x");
         let _ = std::fs::remove_dir_all(&d);
     }
 
