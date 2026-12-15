@@ -5,7 +5,12 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## Hậu `v0.7.0` — trên `main` (chưa phát hành, 2026-12-16, `R185`/`VD-926..927`)
 
-> `API-STD = 461/29`, `API-CODES = 59` (không đổi), `MsgId` 26 mẫu.
+> `API-STD = 462/29` (+`proc.spawn_with`, ST-950b; 0.8-A/B đang thi công), `API-CODES = 59` (không đổi), `MsgId` 26 mẫu.
+> **Sóng 0.8-A/B bắt đầu** (sau R185): TOML/escape CR, loopback sparse, helper fsio `doc_tep_thuong_co_tran`,
+> dọn code chết/shim + trường `vis.toml` cũ (`source`/`edition`/`package.vis`); HTTP/1.1 server keep-alive +
+> chunked request + pipelining có trần, HEAD/204/304, `serve_once` ép đóng (ADR-034); `proc.spawn_with`
+> (hạn tổng/idle, `stderr` 3 chế độ, kill process group + reap, `[proc.spawn.bad-arg]`); store lock toàn cục
+> `File::try_lock` quanh install/GC/publish + atomic check.
 > Sóng cứng hoá hậu phát hành ST-993..1166 (172 ID / 185 commit ST), `VD-926`; `VD-927` chốt kế hoạch `v0.8.0`.
 
 - **HTTP/URL/header/cookie** (`VD-926`, ST-993..1166): client sync/async không chờ thân HEAD,
