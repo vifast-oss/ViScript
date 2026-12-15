@@ -2,12 +2,12 @@
 # Xử lý hiệu năng thực hành
 
 Trang này là kinh nghiệm đo và các đường nhanh **có thật** trong VM ViScript, kèm bẫy O(n²).
-Số đo bên dưới chỉ để so **thứ tự độ lớn** trên một máy (`ps`, i5-1235U, release, `--vm
---no-cache`), không phải chuẩn tuyệt đối.
+Số đo bên dưới chỉ để so **thứ tự độ lớn** trên một máy (`ps`, i5-1235U, release, VM mặc định
+`--no-cache`), không phải chuẩn tuyệt đối.
 
 ## 1. Đo đúng cách
 
-- `--vm` là mặc định; `--interp` chậm hơn nhiều lần — đừng so kết quả hai engine rồi kết luận
+- VM là mặc định (`--vm` đã gỡ ở `v0.7.0`); `--interp` chậm hơn nhiều lần — đừng so kết quả hai engine rồi kết luận
   về tốc độ.
 - `--time` chỉ đo phần chạy (bỏ parse/cache/in); wall-clock còn khởi động + I/O.
 - `--no-cache` khi so runtime; cache chỉ bớt parse, **không** bớt thời gian chạy.
@@ -116,7 +116,7 @@ fn main():
 
 ## 7. Bảng số đo tham khảo & khi nào dừng
 
-| Mẫu (release, `--vm --no-cache`) | Thời gian |
+| Mẫu (release, VM mặc định `--no-cache`) | Thời gian |
 |---|---|
 | nối 1 MB: `s=s+t`, `s=s+const`, `s+=t`, `s+=const` | 2–3 ms |
 | nội suy `s="{s}{t}"` 10k → 20k → 40k | 31 → 148 → ~800 ms (bậc hai) |

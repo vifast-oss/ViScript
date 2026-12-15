@@ -7,9 +7,9 @@ Mỗi tệp `.vis` chạy được ngay, không cần cấu hình:
 vis run web/server/static/content/examples/xin-chao.vis
 ```
 
-Các ví dụ thuộc bộ smoke `test/web/server/static/content/examples-smoke.sh` được chạy trên **cả hai engine** (interp và VM)
+Các ví dụ thuộc bộ smoke `test/examples-smoke.sh` được chạy trên **cả hai engine** (interp và VM)
 ở mỗi lượt `./vis-dev gate --fast`; ví dụ cần hệ thống tệp ghi rõ `--no-strict-caps`.
-Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../docs/thu-vien-chuan.md).
+Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../../../../../docs/thu-vien-chuan.md).
 
 ## 1. Bắt đầu
 
@@ -113,4 +113,4 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../doc
 - Ví dụ dùng `std.fs`/`std.proc` cần quyền tương ứng; chạy tạm bằng
   `vis run --no-strict-caps <tệp>` khi học.
 - Thêm ví dụ mới: đặt tên không dấu, có SPDX, thêm một dòng vào bảng này và một cặp
-  `expect_grep` vào `test/web/server/static/content/examples-smoke.sh` để cổng kiểm cả hai engine.
+  `expect_grep` vào `test/examples-smoke.sh` để cổng kiểm cả hai engine.

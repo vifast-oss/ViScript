@@ -15,13 +15,13 @@ Liên quan: [`xu-ly-http.md`](xu-ly-http.md) §8 (server + trần), [`xu-ly-thoi
 ```bash
 vis new webhook --template http
 cd webhook
-vis check main.vis
+vis check src/main.vis
 vis test
 ```
 
 Template `http` (`VD-767`) đã có `http.serve_once` + `/health`; bài này thay bằng handler 2 tuyến.
 
-## 2. `main.vis` hoàn chỉnh
+## 2. `src/main.vis` hoàn chỉnh
 
 ```python
 use std/http
@@ -74,7 +74,7 @@ Vì sao viết như vậy:
 ## 3. Chạy thử
 
 ```bash
-vis run --no-strict-caps main.vis
+vis run --no-strict-caps src/main.vis
 ```
 
 Terminal khác:
@@ -98,11 +98,11 @@ curl -i -X POST --data 'khong phai json' http://127.0.0.1:8080/hook
 
 ## 4. Kiểm thử tự động
 
-`vis test` chạy `test/sem/**` (không khởi động server). Với webhook, thêm vào CI một bước
+`vis test` chạy `tests/**` (gồm `tests/smoke.vis`, không khởi động server). Với webhook, thêm vào CI một bước
 khởi động tiến trình nền + `curl --fail`:
 
 ```bash
-vis run --no-strict-caps main.vis &
+vis run --no-strict-caps src/main.vis &
 PID=$!
 sleep 0.5
 curl -fsS http://127.0.0.1:8080/health > /dev/null

@@ -3,7 +3,7 @@
 """`bin/vis-parity-sem` — kiểm **parity interp ↔ VM** trên toàn bộ fixture `test/sem`.
 
 Mỗi ca có `<ca>.out` (stdout kỳ vọng) hoặc `<ca>.err` (mã lỗi kỳ vọng) được chạy **hai lần**:
-`vis run --no-cache --no-strict-caps --tap --interp` và `… --vm`. Script so **exit code** và
+`vis run --no-cache --no-strict-caps --tap --interp` và đường VM mặc định (không truyền cờ). Script so **exit code** và
 **stdout** (ca `.out`) hoặc **exit code + mã `VSxxxx` cuối** (ca `.err`); lệch là FAIL, exit 1.
 
 Dùng khi rà soát ổn định ngôn ngữ (không thuộc `gate --fast` vì chạy ~500×2 tiến trình):

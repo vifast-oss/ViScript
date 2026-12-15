@@ -8,12 +8,15 @@
 | `vis run <file.vis>` | 在 VM 上运行程序（默认；用 `--interp` 选择 HIR 解释器） |
 | `vis run -e "<code>"` | 运行一行程序 |
 | `vis check <file.vis>` | 不运行而做类型检查；打印 `VSxxxx` 代码 |
-| `vis test` | 运行项目测试 |
-| `vis fmt <file.vis>` | 就地格式化（`--check` 仅验证） |
+| `vis test` | 运行项目测试（项目内为 `tests/`/`test/`，仓库根为 `test/sem`） |
+| `vis bench` | 测量 `bench fn` 微基准 |
+| `vis fmt <file.vis>` | 输出格式化源码到 stdout（`--write` 就地写入，`--check` 仅验证） |
 | `vis repl` | 交互式 REPL v2（多行代码块、表达式结果） |
-| `vis doc` | 呈现项目文档 |
+| `vis doc [path\|--std]` | 生成项目文档（`--format md\|json\|html`、`--out`、`--module`、`--public-only`） |
 | `vis explain VS0412` | 解释错误代码 |
-| `vis new <name>` | 生成新项目脚手架 |
+| `vis new <name> [--template bin\|lib\|cli\|http\|etl]` | 生成新项目脚手架（`vis.toml`、`src/`、`tests/smoke.vis`） |
+| `vis init [--lib\|--bin]` | 在当前目录初始化 `vis.toml` + `.gitignore` |
+| `vis add` / `remove` / `sync` / `update` | 管理包（`vis.toml` + `vis.lock` v4、`$VIS_HOME/store/pkg`） |
 | `vis pkg ...` | 包管理 |
 | `vis bundle ...` | 生成可分发包 |
 | `vis lsp` | 语言服务器（供 VS Code 扩展使用） |
@@ -41,5 +44,6 @@ playground 完全不授予文件系统、网络、进程或 SQLite 能力
 
 ## 退出码
 
-`0` 正常 · `1` `main` 返回 `Err` 或检查命令失败 · `2`
-语法/类型/权限错误 · `101` 运行时陷阱（`VS05xx`）。
+`0` 正常 · `1` `main` 返回 `Err` 或检查命令（`check`/`fmt --check`/`test`）失败 ·
+`2` 语法/类型/权限错误或命令用法错误 · `3` 无法强制执行沙箱内核 ·
+`4` `--sandbox-check` 无法读取 LSM 状态 · `101` 运行时陷阱（`VS05xx`） · `130` REPL 中 Ctrl-C。

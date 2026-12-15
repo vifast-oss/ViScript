@@ -43,7 +43,7 @@ vis run hello.vis
 
 ```sh
 vis check hello.vis   # 실행하지 않고 타입 검사
-vis fmt hello.vis     # 제자리 포맷
+vis fmt hello.vis     # 포맷 결과를 stdout으로 출력(저장은 --write)
 vis test              # 현재 프로젝트 테스트 실행
 vis new myapp         # 새 프로젝트 스캐폴드
 ```
@@ -61,8 +61,10 @@ vis repl
 | 0 | 깔끔하게 실행됨 |
 | 1 | `main`이 `Err`를 반환했거나, 검사 명령이 실패함 |
 | 2 | 실행 전 문법/타입 오류, 잘못된 명령 사용, 또는 기능 거부(`VS0604`) |
-| 3 | 예약됨(`vis --help` 참조) |
+| 3 | 샌드박스 커널을 강제할 수 없음(기능 거부는 `2`/`VS0604`) |
+| 4 | `--sandbox-check`가 LSM 상태를 읽을 수 없음 |
 | 101 | 런타임 트랩(`VS05xx`): `assert` 실패, 0으로 나누기, 범위 초과 인덱스, 예산 초과 |
+| 130 | REPL에서 Ctrl-C |
 
 참고: `fn main() -> int`가 `3`을 반환해도 종료 코드는 여전히 `0`입니다 — 반환된 정수는
 종료 코드가 아닙니다. `main`에서 `Result::Err`를 반환할 때만 종료 코드 `1`이 나옵니다.

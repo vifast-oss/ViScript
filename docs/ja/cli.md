@@ -8,12 +8,15 @@
 | `vis run <file.vis>` | VMでプログラムを実行（既定。`--interp`でHIRインタプリタ） |
 | `vis run -e "<code>"` | 1行プログラムを実行 |
 | `vis check <file.vis>` | 実行せず型検査。`VSxxxx`コードを表示 |
-| `vis test` | プロジェクトテストを実行 |
-| `vis fmt <file.vis>` | その場で整形（`--check`は検証のみ） |
+| `vis test` | プロジェクトテストを実行（プロジェクトは`tests/`/`test/`、リポジトリ直下は`test/sem`） |
+| `vis bench` | `bench fn`マイクロベンチマークを計測 |
+| `vis fmt <file.vis>` | 整形結果を標準出力へ（`--write`で上書き、`--check`は検証のみ） |
 | `vis repl` | 対話REPL v2（複数行ブロック、式の結果） |
-| `vis doc` | プロジェクトドキュメントを描画 |
+| `vis doc [path\|--std]` | プロジェクト文書を生成（`--format md\|json\|html`、`--out`、`--module`、`--public-only`） |
 | `vis explain VS0412` | エラーコードを解説 |
-| `vis new <name>` | 新規プロジェクトを作成 |
+| `vis new <name> [--template bin\|lib\|cli\|http\|etl]` | 新規プロジェクトを作成（`vis.toml`、`src/`、`tests/smoke.vis`） |
+| `vis init [--lib\|--bin]` | 現在のディレクトリに`vis.toml` + `.gitignore`を初期化 |
+| `vis add` / `remove` / `sync` / `update` | パッケージ管理（`vis.toml` + `vis.lock` v4、`$VIS_HOME/store/pkg`） |
 | `vis pkg ...` | パッケージ管理 |
 | `vis bundle ...` | 配布バンドルを作成 |
 | `vis lsp` | 言語サーバー（VS Code拡張が使用） |
@@ -38,4 +41,6 @@
 
 ## 終了コード
 
-`0`正常 · `1` `main`からの`Err`または検査コマンド失敗 · `2`構文／型／権限エラー · `101`実行時トラップ（`VS05xx`）。
+`0`正常 · `1` `main`からの`Err`または検査コマンド（`check`/`fmt --check`/`test`）失敗 ·
+`2`構文／型／権限エラーまたは誤ったコマンド使用 · `3`サンドボックスカーネルを強制できない ·
+`4` `--sandbox-check`がLSM状態を読めない · `101`実行時トラップ（`VS05xx`） · `130` REPLでのCtrl-C。

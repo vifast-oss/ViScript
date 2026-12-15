@@ -15,10 +15,10 @@ vis new so-viec --template cli
 cd so-viec
 ```
 
-Template `cli` có `args.parse` + `proc.exit`; bài này thay `main.vis` bằng CLI con (subcommand)
+Template `cli` có `args.parse` + `proc.exit`; bài này thay `src/main.vis` bằng CLI con (subcommand)
 và tệp JSON.
 
-## 2. `main.vis`
+## 2. `src/main.vis`
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
@@ -128,20 +128,20 @@ Vì sao viết như vậy:
 ## 3. Chạy thử
 
 ```bash
-vis check main.vis
+vis check src/main.vis
 rm -f todo.json
-vis run --no-strict-caps main.vis -- add mua sua
+vis run --no-strict-caps src/main.vis -- add mua sua
 # thêm #1: mua sua
-vis run --no-strict-caps main.vis -- add hoc bai
+vis run --no-strict-caps src/main.vis -- add hoc bai
 # thêm #2: hoc bai
-vis run --no-strict-caps main.vis -- list
+vis run --no-strict-caps src/main.vis -- list
 # 1 [ ] mua sua
 # 2 [ ] hoc bai
-vis run --no-strict-caps main.vis -- done 1
+vis run --no-strict-caps src/main.vis -- done 1
 # xong #1
-vis run --no-strict-caps main.vis -- rm 2
+vis run --no-strict-caps src/main.vis -- rm 2
 # xoá #2
-vis run --no-strict-caps main.vis -- list
+vis run --no-strict-caps src/main.vis -- list
 # 1 [x] mua sua
 ```
 
@@ -156,18 +156,18 @@ cho `main` (xem `xu-ly-du-an.md` §7).
 
 ## 4. Kiểm thử tự động
 
-`vis test` chỉ chạy `test/sem/**` và không truyền argv, nên với CLI hãy kiểm bằng shell:
+`vis test` chỉ chạy `tests/**` và không truyền argv, nên với CLI hãy kiểm bằng shell:
 
 ```bash
 rm -f todo.json
-vis run --no-strict-caps main.vis -- add test > /dev/null
-vis run --no-strict-caps main.vis -- list | grep -q '1 \[ \] test'
-vis run --no-strict-caps main.vis -- done 1 > /dev/null
-vis run --no-strict-caps main.vis -- list | grep -q '1 \[x\] test'
-vis run --no-strict-caps main.vis -- khong-co; test $? -eq 2
+vis run --no-strict-caps src/main.vis -- add test > /dev/null
+vis run --no-strict-caps src/main.vis -- list | grep -q '1 \[ \] test'
+vis run --no-strict-caps src/main.vis -- done 1 > /dev/null
+vis run --no-strict-caps src/main.vis -- list | grep -q '1 \[x\] test'
+vis run --no-strict-caps src/main.vis -- khong-co; test $? -eq 2
 ```
 
-Muốn `vis test` phủ logic, tách `doc`/`ghi` sang `lib.vis` và cho `main.vis` chỉ điều phối.
+Muốn `vis test` phủ logic, tách `doc`/`ghi` sang `src/lib.vis` và cho `src/main.vis` chỉ điều phối.
 
 ## 5. Bẫy thường gặp
 

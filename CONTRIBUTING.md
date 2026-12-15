@@ -9,7 +9,7 @@ Cảm ơn bạn muốn đóng góp! Dưới đây là những việc tối thi�
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
 ./bin/vis-release   # build + stage target/vis-release/vis (CHỈ vis, không test-child)
-./vis run vi-du/xin-chao.vis
+./vis run web/server/static/content/examples/xin-chao.vis
 ```
 
 Cần: Rust `1.100.1` (ghim tại `rust-toolchain.toml`, kèm `rustfmt` và `clippy`), `python3` (cho bộ kiểm báo cáo và `test/readme-examples.py`), `git`.

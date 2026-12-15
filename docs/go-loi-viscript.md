@@ -12,7 +12,7 @@ là bản thật của `0.4.0`.
 |---|---|---|
 | `vis check` đỏ, có `VSxxxx` + dòng/cột | cú pháp/kiểu/tên | `vis check --json` → `vis explain` |
 | `check` xanh nhưng chạy in trap `VS05xx`/`VS06xx` | runtime/quyền | đọc trap + `--audit-caps` |
-| chạy được nhưng kết quả sai | logic | thu nhỏ input, in trung gian, so `--interp`/`--vm` |
+| chạy được nhưng kết quả sai | logic | thu nhỏ input, in trung gian, so `--interp` với VM (mặc định) |
 | chậm | hiệu năng | `--time`, `vis test --slowest`, `--dump-bytecode` |
 
 `check` xanh **không** bảo đảm không trap: nhiều lỗi runtime (chia 0, chỉ số, quyền) chỉ lộ khi
@@ -21,7 +21,7 @@ chạy. Đừng bỏ qua bước chạy.
 ## 2. Thu nhỏ trước khi sửa
 
 Chép chương trình lỗi vào một tệp tối thiểu, bỏ dần phần không liên quan tới **một** chẩn đoán.
-Một tệp 10 dòng dễ thử `--interp`/`--vm` và dễ đưa vào `test/sem` hơn một dự án 500 dòng.
+Một tệp 10 dòng dễ thử `--interp` với VM (mặc định) và dễ đưa vào `test/sem` hơn một dự án 500 dòng.
 
 ## 3. Chẩn đoán có cấu trúc: `check --json`
 
@@ -55,7 +55,7 @@ tệp CRLF/không NFC; lỗi kiểu như `list[int]` chứa `"a"` vẫn phải s
 vis run --interp --time --no-cache x.vis
 # 499999500000
 # time: 207 ms
-vis run --vm --time --no-cache x.vis
+vis run --time --no-cache x.vis    # VM là mặc định (--vm đã gỡ)
 # 499999500000
 # time: 204 ms
 ```
@@ -128,7 +128,7 @@ symlink.
 
 1. Tái lập bằng **một tệp tối thiểu**, dán nguyên văn.
 2. Dán output `vis check --json` (hoặc ít nhất mã + dòng/cột).
-3. Nói rõ `--interp`/`--vm`, `--strict-caps` hay `--no-strict-caps`.
+3. Nói rõ `--interp` hay VM (mặc định), `--strict-caps` hay `--no-strict-caps`.
 4. Dán `vis doctor --json` nếu lỗi phụ thuộc môi trường.
 5. Nêu kỳ vọng vs thực tế, và đã thử gì.
 6. Với lỗi hiệu năng: kèm `--time` hai lần chạy và kích thước input.

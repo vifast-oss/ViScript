@@ -18,7 +18,7 @@ thêm `list.first`/`list.last`/`map.get`; trước đó `ST-536/VD-627` thêm
 `ST-525a/VD-619` (`math.signum`/`math.is_finite`/`bytes.from_hex`), `bytes.from_list` ở
 `ST-521c/VD-614`, `regex.escape`/`json.decode_lines` ở `ST-519a` và `str.slice`/`list.slice`
 ở `ST-518a`). Bản phát hành `v0.4.0` đóng băng 318 hàm; mọi hàm mới đều
-có test trong `test/std`/`test/conformance` và case smoke ở `test/web/server/static/content/examples-smoke.sh`.
+có test trong `test/std`/`test/conformance` và case smoke ở `test/examples-smoke.sh`.
 
 ## 1. Dùng thư viện trong 30 giây
 
@@ -1039,7 +1039,7 @@ Hướng dẫn thực hành xử lý lỗi (`?`, `else`, `??`, trap vs `Err`): [
   `self.diag(...)` trong `vis-types`, cộng các literal ở lexer/parser/loader.
 - Vì vậy `VIS_LANG=en` cho **chẩn đoán runtime** chỉ đổi được nhãn mức/câu sổ mã, còn câu
   chi tiết vẫn tiếng Việt — **nửa Việt nửa Anh**, tệ hơn để nguyên. Từ ST-680, `VIS_LANG`
-  **chỉ** đặt mặc định cho `vis explain` (sổ mã đã dịch đủ ba ngôn ngữ), không đổi
+  **chỉ** đặt mặc định cho `vis explain` (sổ mã đã dịch đủ năm ngôn ngữ), không đổi
   `vis check`/`vis run`. Từ ST-825, `--lang`/`VIS_LANG`/`[diagnostics] lang` áp cho
   `check`/`run` ở các mẫu đã có `MsgId`; phần chưa mẫu fallback im lặng (kiểu `VD-858`).
 
@@ -1049,12 +1049,12 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
 1. **Pha 1** — `Diagnostic` mang `code + tham số` (hoặc message key) thay vì `String` đã
    ghép; giữ nguyên văn tiếng Việt trong một bảng để test hiện tại không đổi.
 2. **Pha 2** — chuyển từng nhóm mã (ưu tiên `VS04xx` kiểu, `VS03xx` tên, `VS02xx` cú
-   pháp) sang mẫu có tham số; mỗi nhóm có test ba ngôn ngữ.
+   pháp) sang mẫu có tham số; mỗi nhóm có test năm ngôn ngữ.
 3. **Pha 3** — khi đã phủ đủ, mới thêm cấu hình `VIS_LANG`/`vis.toml [diagnostics]` **cho
    chẩn đoán runtime** và ghi rõ mã nào đã dịch; theo `VD-858` mã chưa dịch fallback
    **im lặng** bằng câu tiếng Việt gốc (không marker `[chưa dịch: vi]`) cho `v0.5.1`.
    Hiện `VIS_LANG`/`[diagnostics] lang` đã phủ `vis explain`, `cause`/`fix`
-   của `vis check --with-help` (ST-785/ST-792/ST-796) và `message` của 7+5 mẫu `MsgId`
+   của `vis check --with-help` (ST-785/ST-792/ST-796) và `message` của 17 mẫu `MsgId`
    ở `check`/`run` (ST-825); **chưa** phủ trap runtime và emitter còn lại.
 
 Trong lúc chờ, `vis explain --lang vi|en|ja|zh|ko` là đường tra cứu **đã có** cho 59 mã; dùng
@@ -1067,4 +1067,4 @@ Trong lúc chờ, `vis explain --lang vi|en|ja|zh|ko` là đường tra cứu **
 - Bảng biên/ngữ nghĩa: [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 - Ví dụ chạy thật: [`../web/server/static/content/examples/README.md`](../web/server/static/content/examples/README.md).
 - Đặc tả ngôn ngữ: [`SPEC.md`](SPEC.md); từ vựng/mã lỗi: [`SPEC-lex.md`](SPEC-lex.md).
-- Giải thích mã: `vis explain VSxxxx [--lang vi|en|ja]`.
+- Giải thích mã: `vis explain VSxxxx [--lang vi|en|ja|zh|ko]`.

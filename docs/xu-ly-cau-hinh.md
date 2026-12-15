@@ -156,7 +156,7 @@ fn main():
 
 Quy tắc: **không dịch chuỗi đã ghép** (tên khoá, số dòng, giá trị) — dịch **mẫu câu có tham số**;
 mã lỗi **không** phụ thuộc locale. Chẩn đoán của trình biên dịch (`VSxxxx`) là hợp đồng riêng:
-tra bằng `vis explain VS0412 --lang en|ja` — xem [`xu-ly-loi.md`](xu-ly-loi.md) §8 và
+tra bằng `vis explain VS0412 --lang en|ja|zh|ko` — xem [`xu-ly-loi.md`](xu-ly-loi.md) §8 và
 [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
 ## 7. Chọn nhanh & bẫy
@@ -181,5 +181,5 @@ Bẫy thường gặp:
   biến thật (cần host).
 - **Đọc tệp cần `cap[Dir]`** và `fs.read` lỗi UTF-8 ⇒ `Err`; đừng lẫn với `env.parse`.
 - **`vis.toml` của dự án** là manifest của `vis pkg`, không phải `std.toml` — xem
-  [`xu-ly-du-an.md`](xu-ly-du-an.md). Riêng `[diagnostics] lang = "vi"|"en"|"ja"` chọn ngôn ngữ
+  [`xu-ly-du-an.md`](xu-ly-du-an.md). Riêng `[diagnostics] lang = "vi"|"en"|"ja"|"zh"|"ko"` chọn ngôn ngữ
   `cause`/`fix` của `vis check --with-help` và `vis explain` (CLI/env thắng; ST-792/ST-796).

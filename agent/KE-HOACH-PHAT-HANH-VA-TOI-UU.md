@@ -104,6 +104,27 @@
 
 ---
 
+## 4b. Hậu `v0.7.0` → khung `v0.8`/`v1.0` (`ST-885`, đề xuất chờ A0 duyệt)
+
+Các phase đề xuất (chưa mở task mới trong `QUEUE` khi chưa có VD duyệt):
+
+1. **Ổn định hoá gói v2 + an ninh chuỗi cung ứng**: workspace member/update/dry-run/TOML alias/
+   rollback (`ST-889`), stress/fuzz giải nén + lock, ký số release Phase B.
+2. **Chẩn đoán đa ngữ đầy đủ**: mở rộng `MsgId` phủ trap runtime `VS05xx` + emitter còn lại
+   theo lộ trình 5 ngữ; giữ fallback im lặng và byte-identical mặc định `vi`.
+3. **Chuẩn & nền tảng**: `std.*` member-as-value parity + trần dòng stream (ST-888), bytes/compress
+   nếu cần, HTTP server v2 (keep-alive/chunked), REPL/LSP hardening.
+4. **Hiệu năng tùy chọn**: chỉ mở lại sau khi chốt hợp đồng, giữ chuẩn không hồi quy >2%.
+5. **Chốt hợp đồng + Pre-Freeze `v0.8`/`v1.0`**: sau khi có quyết định A0 về non-goal §12, BLOCKED,
+   registry/ký số, mức soak/fuzz và ngưỡng R1/R8.
+
+Câu hỏi A0 cần chốt: (a) hợp đồng `v1.0` và danh sách non-goal §12; (b) mục nào mở lại từ
+`BLOCKED`; (c) registry/ký số release Phase B (có cần Ed25519 cho asset release không);
+(d) ngưỡng soak/fuzz đủ-thiếu cho từng mốc; (e) mức phủ `MsgId` mục tiêu (chỉ trap hay toàn bộ
+emitter); (f) ngưỡng R1-mềm/R8 giữ nguyên hay nới.
+
+---
+
 ## 5. Nhắc việc vận hành cho Agent 2
 
 - **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/examples-smoke.sh`.

@@ -17,10 +17,10 @@ vis new api-ghi-chu --template http
 cd api-ghi-chu
 ```
 
-Template `http` có `http.serve_once` + `/health`; bài này thay `main.vis` bằng API CRUD và
+Template `http` có `http.serve_once` + `/health`; bài này thay `src/main.vis` bằng API CRUD và
 `http.serve` (chạy liên tục). Tệp DB mới `notes.db` nằm cạnh chương trình.
 
-## 2. `main.vis`
+## 2. `src/main.vis`
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
@@ -148,8 +148,8 @@ Vì sao viết như vậy:
 ## 3. Chạy thử
 
 ```bash
-vis check main.vis
-vis run --no-strict-caps main.vis
+vis check src/main.vis
+vis run --no-strict-caps src/main.vis
 ```
 
 `--no-strict-caps` là **bắt buộc** với DB tệp: strict-caps chặn SQLite mở journal/WAL
@@ -181,11 +181,11 @@ Dừng bằng `Ctrl-C`; dữ liệu còn trong `notes.db` cho lần chạy sau (
 
 ## 4. Kiểm thử tự động
 
-`vis test` chỉ chạy `test/sem/**` nên không khởi động server. Với API, thêm bước shell vào CI:
+`vis test` chỉ chạy `tests/**` nên không khởi động server. Với API, thêm bước shell vào CI:
 
 ```bash
 rm -f notes.db
-vis run --no-strict-caps main.vis &
+vis run --no-strict-caps src/main.vis &
 PID=$!
 sleep 0.5
 curl -fsS -X POST --data '{"text":"test"}' http://127.0.0.1:8080/notes > /tmp/note.json
@@ -194,7 +194,7 @@ curl -fsS -X DELETE http://127.0.0.1:8080/notes/1
 kill $PID
 ```
 
-Tách phần thuần (validate body, dựng `Note` từ row) sang `lib.vis` nếu muốn `vis test` phủ.
+Tách phần thuần (validate body, dựng `Note` từ row) sang `src/lib.vis` nếu muốn `vis test` phủ.
 
 ## 5. Triển khai
 

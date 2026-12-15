@@ -2,10 +2,11 @@
 # Chẩn đoán đa ngữ — hiện trạng và lộ trình
 
 > Trả lời câu hỏi: *“Mã lỗi có thể cấu hình để ra ngôn ngữ lỗi không?”*
-> Kết luận ngắn: **đã mở một phần từ `ST-825`** — 7 mã + 5 mẫu qua `MsgId`; phần chưa có
-> mẫu vẫn tiếng Việt (không trộn trong cùng một câu).
+> Kết luận ngắn (hiện hành): sổ mã **59 mã × 5 ngữ** (`vi/en/ja/zh/ko`), `MsgId` có **17 mẫu**;
+> phần chưa có mẫu (gồm phần lớn trap runtime `VS05xx`) fallback tiếng Việt im lặng (không trộn
+> trong cùng một câu).
 >
-> **Cập nhật 2026-12-14 (`ST-825`)**: đã triển khai Pha 1 + Pha 3 ở mức (a) —
+> **Cập nhật 2026-12-14 (`ST-825`, mốc lịch sử — số hiện hành ở §1)**: đã triển khai Pha 1 + Pha 3 ở mức (a) —
 > `Diagnostic.msg_id/args`, renderer `vis-diag::msg` cho **7 + 5 mẫu** (VS0412/0401/0402/
 > 0403/0405/0301/0303 + `BranchMismatch`/`CompareMismatch`/`TraitBoundMissing`/
 > `MatchUndetermined`/`MatchGenericUndetermined`), `ctx_en` 15 ngữ cảnh; `--lang`/
@@ -17,22 +18,23 @@
 
 ## 1. Hiện trạng trong 4 dòng
 
-- **57 mã** `VSxxxx` (`API-CODES = 57`) đã có **ba ngôn ngữ** vi/en/ja cho câu mô tả ngắn
-  trong `crates/vis-diag/src/books.rs`.
+- **59 mã** `VSxxxx` (`API-CODES = 59`) đã có **năm ngôn ngữ** vi/en/ja/zh/ko cho câu mô tả ngắn
+  trong `crates/vis-diag/src/books.rs` (và `long_help` cũng đủ 5 ngữ).
 - `vis explain VS0412 --lang en` và `--list --lang ja` đã chạy; đây là **tra cứu sổ mã**,
   không phải chẩn đoán của một chương trình cụ thể.
-- Từ `ST-825`, `Diagnostic` có `msg_id`/`args`; renderer dịch **mẫu** đã biết cho `check`/`run`
-  (TAP + JSON). Biến thể chưa có mẫu vẫn in câu tiếng Việt ghép tại chỗ — fallback theo
-  *điểm phát*, không theo mã.
+- Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **17 mẫu**); renderer dịch **mẫu** đã biết
+  cho `check`/`run` (TAP + JSON), nhưng mới **4 điểm** runtime (`value_ops.rs`: `IndexOutOfRange`,
+  `KeyNotInMap`) gọi `.dich()`. Biến thể chưa có mẫu vẫn in câu tiếng Việt ghép tại chỗ —
+  fallback theo *điểm phát*, không theo mã.
 - `vis check --json --with-help` khi fallback có thể trộn `message` tiếng Việt với
-  `cause`/`fix` en/ja; đây là giới hạn đã biết, không phải lỗi renderer.
+  `cause`/`fix` 5 ngữ; đây là giới hạn đã biết, không phải lỗi renderer.
 
 ## 2. Bằng chứng tái lập
 
 Chạy tại repo (HEAD bất kỳ sau `ST-518a`):
 
 ```sh
-# 57 mã, mỗi mã có message_vi/message_en/message_ja
+# 59 mã, mỗi mã có message_vi/message_en/message_ja/message_zh/message_ko
 grep -c 'message_vi:' crates/vis-diag/src/books.rs
 
 # ~290 điểm phát chẩn đoán có câu tiếng Việt ghép tại chỗ
@@ -45,7 +47,7 @@ grep -rn 'Diagnostic {' crates --include='*.rs' | wc -l
 grep -rn 'VS0[0-9][0-9][0-9]' crates/vis-syntax/src crates/vis-types/src \
   crates/vis-loader/src --include='*.rs' | wc -l
 
-# Sổ mã ba ngôn ngữ đã có
+# Sổ mã năm ngôn ngữ đã có
 vis explain VS0412 --lang en
 vis explain --list --lang ja | head
 ```
@@ -85,7 +87,7 @@ mới là thứ đổi theo ngôn ngữ.
 - **Đã làm một phần (ST-741/VD-775)**: `Diagnostic.suggestion` (B5c) nay được `vis check --json`
   phát ra thành `suggestion` có cấu trúc (`title`, `replacement`, `line/col/end_line/end_col`);
   khoá **tuỳ chọn** nên chẩn đoán không có gợi ý giữ nguyên byte. **`ST-825` đã thêm
-  `msg_id` + `args`** và renderer vi/en/ja; xem cập nhật đầu tệp.
+  `msg_id` + `args`** và renderer 5 ngữ; xem cập nhật đầu tệp.
 
 ### Pha 2 — Dịch theo nhóm mã
 
@@ -96,21 +98,21 @@ Thứ tự ưu tiên (theo tần suất người dùng gặp):
 3. `VS02xx` cú pháp (`VS0201` token, `VS0203` từ khoá bỏ, `VS0204` thiếu kiểu).
 4. `VS05xx` runtime/trap và `VS06xx` quyền, `VS07xx` gói — sau cùng.
 
-Mỗi nhóm: mẫu vi/en/ja + test ba ngôn ngữ + test fallback. Không dịch mã chưa có mẫu;
+Mỗi nhóm: mẫu 5 ngữ + test năm ngôn ngữ + test fallback. Không dịch mã chưa có mẫu;
 theo `VD-858` renderer fallback **im lặng** bằng câu tiếng Việt gốc (không marker
 `[chưa dịch: vi]`) cho tới khi phủ đủ `v0.6.0`.
 
 ### Pha 3 — Cấu hình ngôn ngữ
 
-- `VIS_LANG=vi|en|ja` (env) và `[diagnostics] lang = "en"` trong `vis.toml`; cờ
+- `VIS_LANG=vi|en|ja|zh|ko` (env) và `[diagnostics] lang = "en"` trong `vis.toml`; cờ
   `--lang` của `vis check`/`vis run` thắng env/tệp.
 - Chỉ bật khi **đã phủ đủ** nhóm mã người dùng; mã còn thiếu fallback **im lặng** bằng
   câu tiếng Việt gốc theo `VD-858` (không marker `[chưa dịch: vi]`).
 - `vis explain` giữ `--lang` như hiện tại; có thể dùng chung bảng mẫu.
-- **Đã làm một phần (ST-680/VD-730, ST-785/VD-819, ST-792/VD-826)**: `VIS_LANG=vi|en|ja`
+- **Đã làm một phần (ST-680/VD-730, ST-785/VD-819, ST-792/VD-826)**: `VIS_LANG=vi|en|ja|zh|ko`
   đặt mặc định cho `vis explain` và `cause`/`fix` của `check --with-help`; `[diagnostics] lang`
   trong `vis.toml` là mặc định cấp dự án (sau env); `--lang` thắng cả hai, giá trị lạ bỏ qua.
-  **`ST-825`**: `message` của 7+5 mẫu đã dịch qua `MsgId`; `vis run` đọc cả `[diagnostics] lang`;
+  **`ST-825`**: `message` của các mẫu đã có `MsgId` (nay 17 mẫu) được dịch; `vis run` đọc cả `[diagnostics] lang`;
   biến thể chưa có mẫu và trap runtime vẫn tiếng Việt.
 
 ## 5. Ước lượng và rủi ro
@@ -126,41 +128,41 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 
 ## 6. Trả lời trực tiếp
 
-- **Có ổn không?** Ổn về mục tiêu: đặc tả đã hứa vi/en/ja, người dùng quốc tế cần.
+- **Có ổn không?** Ổn về mục tiêu: đặc tả đã hứa đa ngữ (nay 5 ngữ), người dùng quốc tế cần.
 - **Có nên làm ngay bằng cách thêm biến môi trường?** Trước `ST-825` thì không — cần
   Pha 1 trước, nếu không sẽ tạo “bản dịch giả” chỉ ở nhãn mức. Từ `ST-825` đã mở một
-  phần: `--lang`/`VIS_LANG`/`[diagnostics] lang` cho `check`/`run` ở 12 mẫu `MsgId`.
-- **Bây giờ dùng gì?** `vis explain <mã> --lang vi|en|ja`, hoặc đặt một lần
+  phần: `--lang`/`VIS_LANG`/`[diagnostics] lang` cho `check`/`run` ở các mẫu `MsgId` (17 mẫu).
+- **Bây giờ dùng gì?** `vis explain <mã> --lang vi|en|ja|zh|ko`, hoặc đặt một lần
   `VIS_LANG=en` cho cả phiên; `--json` cho công cụ. Câu chẩn đoán của chương trình ở các
   mẫu có `MsgId` dịch theo ngôn ngữ đã chọn; biến thể chưa có mẫu vẫn tiếng Việt
   (fallback theo điểm phát, không trộn trong cùng một câu).
 - **Khi nào mở rộng tiếp?** Khi phần chưa có mẫu được cấp `MsgId` kèm golden byte
   trước/sau và tiêu chí phủ mã rõ ràng (A0 chốt ở `VD-858`: fallback im lặng, phủ đủ 100% ở `v0.6.0`).
 
-> **Cập nhật 2026-12-12 (ST-552/VD-634):** phase 1 đã có trong sản phẩm — catalog 57 mã ×
+> **Cập nhật 2026-12-12 (ST-552/VD-634) — *mốc lịch sử*:** phase 1 đã có trong sản phẩm — catalog 57 mã ×
 > `vi/en/ja` (Rust const, 0 dep), `vis explain <mã> --lang vi|en|ja`, `--list`, `--json`,
 > fail-closed exit 2; test vét cạn 57×3 ở `cli_it/explain_moi.rs`. *(Tại thời điểm đó)*
 > **không mở `VIS_LANG`** và không dịch thông điệp runtime cho tới khi có sóng i18n riêng —
 > nay đã thay đổi một phần từ `ST-825` (xem đầu tệp).
 
-> **Cập nhật 2026-12-12 (ST-680/VD-730):** `VIS_LANG=vi|en|ja` nay là **mặc định của
+> **Cập nhật 2026-12-12 (ST-680/VD-730) — *mốc lịch sử*:** `VIS_LANG=vi|en|ja` nay là **mặc định của
 > `vis explain`** (env → mặc định; `--lang` thắng; giá trị lạ fallback `vi`, không lỗi).
 > Phạm vi **lúc đó chỉ sổ mã** — `vis check`/`vis run` vẫn in câu chi tiết tiếng Việt; từ
 > `ST-825`, `MsgId` cho runtime đã triển khai một phần (xem đầu tệp). Test: `cli_it/explain.rs::vis_lang_lam_mac_dinh_cho_explain`.
 
-> **Cập nhật 2026-12-12 (ST-631/VD-697):** thêm `vis explain <mã> --lang all` (và
+> **Cập nhật 2026-12-12 (ST-631/VD-697) — *mốc lịch sử*:** thêm `vis explain <mã> --lang all` (và
 > `--list --lang all`) in **cùng lúc vi/en/ja** để người soát bản dịch/người đọc quốc tế
 > tra một lượt; mặc định và `--lang vi|en` giữ nguyên từng byte, `--json` vẫn một dòng.
 > *Trước `ST-825`* chưa mở `VIS_LANG` cho chẩn đoán runtime vì câu ghép tại chỗ chưa có
 > `MsgId` + tham số. Từ `ST-825`, các mẫu đã có `MsgId` được dịch; biến thể chưa mẫu vẫn
 > tiếng Việt (xem §1).
 
-> **Cập nhật 2026-12-13 (ST-785/VD-819):** `VIS_LANG=vi|en|ja` cũng là **mặc định** cho
+> **Cập nhật 2026-12-13 (ST-785/VD-819) — *mốc lịch sử*:** `VIS_LANG=vi|en|ja` cũng là **mặc định** cho
 > `cause`/`fix` của `vis check --json --with-help` (cùng nội dung `vis explain --long`);
 > `--lang` thắng env, env lạ fallback `vi`; khi đó `message` vẫn tiếng Việt (trước ST-825),
 > `vis run` không đổi.
 
-> **Cập nhật 2026-12-13 (ST-792/VD-826, ST-796/VD-830):** `[diagnostics] lang = "vi"|"en"|"ja"`
+> **Cập nhật 2026-12-13 (ST-792/VD-826, ST-796/VD-830) — *mốc lịch sử*:** `[diagnostics] lang = "vi"|"en"|"ja"`
 > trong `vis.toml` là mặc định **cấp dự án** cho `cause`/`fix` của `check --json --with-help`
 > và cho `explain`; thứ tự `--lang` > `VIS_LANG` > `vis.toml` > `vi`. Giai đoạn đó `message`
 > vẫn tiếng Việt; `vis run` chỉ đọc `--lang`/`VIS_LANG` từ `ST-825`.
@@ -184,7 +186,7 @@ VIS_LANG=ja vis explain VS0204              # env thắng vis.toml
 vis explain --lang vi VS0204                # cờ thắng tất cả
 ```
 
-`lang` chỉ nhận `vi`/`en`/`ja`; giá trị khác là lỗi parse `vis.toml` (khi dùng `vis pkg`),
+`lang` chỉ nhận `vi`/`en`/`ja`/`zh`/`ko`; giá trị khác là lỗi parse `vis.toml` (khi dùng gói),
 còn `vis check`/`vis explain` **bỏ qua** tệp hỏng và rơi về `vi` để không chặn CI.
 
 ## 7. Lỗi **ứng dụng** của bạn: mẫu đa ngữ (khác chẩn đoán biên dịch)
@@ -252,7 +254,6 @@ Quy tắc:
 > byte, và đây vẫn là sổ mã — kể từ ST-825, `check`/`run` dịch các mẫu đã có `MsgId`
 > (fallback im lặng phần còn lại theo `VD-858`; trap `VS05xx` chưa phủ).
 
-> **Cập nhật 2026-12-13 (ST-787/VD-821):** `--long` nay phủ **cả 57 mã** (thêm `VS0102`,
-> `VS0105`–`VS0107`, `VS0110`, `VS0208`, `VS0211`, `VS0509`, `VS0511`, `VS0512`, `VS0606`,
-> `VS0703`–`VS0708`), đủ **vi/en/ja**; unit test `long_help_phu_du_moi_ma_ba_ngon_ngu` đếm động
-> theo sổ nên mã mới thiếu mô tả dài sẽ đỏ. Mã ngoài sổ vẫn là lỗi dùng (exit 2, fail-closed).
+> **Cập nhật 2026-12-13 (ST-787/VD-821, mốc lịch sử):** khi đó `--long` phủ **cả 57 mã** đủ
+> **vi/en/ja**; hiện hành `long_help` đã phủ **cả 59 mã × 5 ngữ** (`ST-870` thêm `zh`/`ko`), unit test
+> `long_help_phu_du_moi_ma_nam_ngon_ngu` đếm động theo sổ. Mã ngoài sổ vẫn là lỗi dùng (exit 2, fail-closed).

@@ -43,7 +43,7 @@ vis run hello.vis
 
 ```sh
 vis check hello.vis   # 类型检查（不运行）
-vis fmt hello.vis     # 就地格式化
+vis fmt hello.vis     # 输出格式化源码到 stdout（保存用 --write）
 vis test              # 运行当前项目的测试
 vis new myapp         # 生成新项目脚手架
 ```
@@ -62,8 +62,10 @@ vis repl
 | 0 | 正常运行结束 |
 | 1 | `main` 返回 `Err`，或某个检查命令失败 |
 | 2 | 运行前的语法/类型错误、命令用法错误，或能力拒绝（`VS0604`） |
-| 3 | 保留（见 `vis --help`） |
+| 3 | 无法强制执行沙箱内核（能力拒绝为 `2`/`VS0604`） |
+| 4 | `--sandbox-check` 无法读取 LSM 状态 |
 | 101 | 运行时陷阱（`VS05xx`）：断言失败、除以零、索引越界、预算超限 |
+| 130 | REPL 中 Ctrl-C |
 
 注意：`fn main() -> int` 返回 `3` 时退出码仍为 `0`——返回的整数
 不是退出码。只有 `main` 返回 `Result::Err` 才产生退出码 `1`。

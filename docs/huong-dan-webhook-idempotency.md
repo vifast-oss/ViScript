@@ -16,9 +16,9 @@ vis new webhook-idem --template http
 cd webhook-idem
 ```
 
-Template `http` có `/health` và `http.serve_once`; bài này thay `main.vis` bằng webhook + `serve`.
+Template `http` có `/health` và `http.serve_once`; bài này thay `src/main.vis` bằng webhook + `serve`.
 
-## 2. `main.vis`
+## 2. `src/main.vis`
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
@@ -72,7 +72,7 @@ fn main():
 
 ```bash
 rm -f webhook.db
-vis run --no-strict-caps main.vis &
+vis run --no-strict-caps src/main.vis &
 ```
 
 Gửi cùng một sự kiện hai lần, rồi một sự kiện mới và một request thiếu khoá:
@@ -128,7 +128,7 @@ sqlite3 webhook.db 'SELECT khoa, body FROM su_kien ORDER BY khoa'
 
 ```bash
 rm -f webhook.db
-vis run --no-strict-caps main.vis > /dev/null 2>&1 &
+vis run --no-strict-caps src/main.vis > /dev/null 2>&1 &
 PID=$!
 sleep 1
 ma() {

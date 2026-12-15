@@ -110,7 +110,7 @@ tên test để kiểm phạm vi trước khi chạy CI.
 
 ```sh
 cargo build -p vis-cli            # tạo target/debug/vis
-./bin/vis-parity-sem --jobs 8     # 514 ca test/sem: chạy cả --interp và --vm
+./bin/vis-parity-sem --jobs 8     # 514 ca test/sem: chạy cả --interp và VM (mặc định)
 ./bin/vis-parity-sem --with-conformance --jobs 8   # thêm test/conformance (tổng 1074 ca)
 ```
 

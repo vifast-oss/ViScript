@@ -5,7 +5,7 @@
 
 发行版 `v0.7.0` 已冻结公开标准库 API，为 **29 个模块中的 457 个函数**（新增 `std/bit`、`std/term`，包含 `fs.read_raw`/`write_raw`、`proc.run_out`/`run_with_out` + `ProcOut`、流式 I/O、Windows CSPRNG；此前 `v0.6.0` 发行版为 27 个模块 420 个函数）。
 完整签名列表在仓库中生成到 `agent/API-STD.txt`，Web
-[参考页面](https://viscript.vifast.org/en/guide/reference)
+[参考页面](https://viscript.vifast.org/zh/guide/reference)
 带有过滤框呈现该列表。
 
 模块将 `std.*` 命名空间分组：参数、集合、字符串、

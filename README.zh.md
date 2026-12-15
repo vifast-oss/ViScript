@@ -95,9 +95,9 @@ vis repl
 ```sh
 vis new my-app
 cd my-app
-vis run main.vis      # 运行程序
-vis check main.vis    # 不运行，只检查语法和类型
-vis test              # 运行测试套件
+vis run               # 运行程序（vis.toml 中的 entry `src/main.vis`）
+vis check             # 不运行，只检查语法和类型
+vis test              # 运行测试套件（tests/smoke.vis）
 vis bench             # 运行 bench fn 基准测试
 vis fmt --write .     # 统一源代码格式
 ```
@@ -169,7 +169,7 @@ vis run read.vis --grant data=.
 prog.vis:3:7: error VS0414: 运算符 `+`：`str` 与 `int` 类型/单位不匹配
 ```
 
-用以下命令查阅详细解释（支持越南语、English、日本語）：
+用以下命令查阅详细解释（支持越南语、English、日本語、简体中文、한국어）：
 
 ```sh
 vis explain VS0412
@@ -416,7 +416,7 @@ ok 2 - add_negative
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**--有 `.tar.gz` 包、`visup`（无 Landlock；x86_64 版已在 Rosetta 下冒烟测试） |
 | **WASI（`wasm32-wasip1`）** | 带预打开（preopen）范围的运行器（`vis-host-wasm`） |
 
-**标准库（`v0.7.0` 中 `API-STD = 457`，共 29 个模块；在 `ST-878/VD-904`（`time.monotonic_ns`、`assert_eq`/`assert_ne`/`assert_err`、`bench fn`/`vis bench`）与 `ST-873/VD-897` 之后（`fs.read_raw`/`write_raw`、`proc.run_out`/`run_with_out` + `ProcOut`、Windows CSPRNG；更早 `ST-842/VD-875` 增加 `http.resp_bytes`、`ST-793/VD-827` 增加 `list.min_max`/`map.values_sorted`），共 29 个模块；发行版 `v0.4.0` 冻结为 318）：** `std.fs`、`std.path`、`std.str`、`std.list`、`std.map`、`std.json`、`std.time`、`std.crypto`、`std.hash`、`std.net`、`std.http`、`std.sqlite`、`std.math`、`std.base64`、`std.env`、`std.io`、`std.rand`、`std.url`、`std.csv`、`std.regex`、`std.proc`、`std.bytes`、`std.toml`、`std.args`、`std.log`、`std.ini`、`std.semver`。
+**标准库（`v0.7.0` 中 `API-STD = 457`，共 29 个模块；在 `ST-878/VD-904`（`time.monotonic_ns`、`assert_eq`/`assert_ne`/`assert_err`、`bench fn`/`vis bench`）与 `ST-873/VD-897` 之后（`fs.read_raw`/`write_raw`、`proc.run_out`/`run_with_out` + `ProcOut`、Windows CSPRNG；更早 `ST-842/VD-875` 增加 `http.resp_bytes`、`ST-793/VD-827` 增加 `list.min_max`/`map.values_sorted`），共 29 个模块；发行版 `v0.4.0` 冻结为 318）：** `std.fs`、`std.path`、`std.str`、`std.list`、`std.map`、`std.json`、`std.time`、`std.crypto`、`std.hash`、`std.net`、`std.http`、`std.sqlite`、`std.math`、`std.base64`、`std.env`、`std.io`、`std.rand`、`std.url`、`std.csv`、`std.regex`、`std.proc`、`std.bytes`、`std.toml`、`std.args`、`std.log`、`std.ini`、`std.semver`、`std.bit`（7 个位运算 `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr`）、`std.term`（`supports_color`/`paint`/`table`/`width`）。完整签名（包括 `fs.read_lines_stream`/`temp_dir`/`temp_file`、`proc.spawn`、`csv.stream`、`json.decode_lines_stream`、`bytes` 的 12 个字节序函数、`sqlite.transaction`/`as_bool`/`row_map`、`time.monotonic_ns`）：`vis doc --std` 或 [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md)。
 
 各模块要点（凝缩）：`std.fs` 含 read_json/write_json、remove_dir/remove_all 等文件与目录操作；`std.str` 在 Unicode 标量上做 `slice` 并提供 `parse_*_or` 回退解析；`std.list`/`std.map` 提供 `insert`、`dedup`、`sum_by`、`reduce`、`slice`、`invert`、`from_entries` 等集合操作；`std.json` 提供 NDJSON 与 `get_path`/`set_path`/`merge_patch` 等助手；`std.http` 支持 HTTP/1.1 keep-alive 与 HTTP/2、TLS、`gzip` 及 `serve`；`std.time` 输出 UTC ISO-8601 并支持自定义 `format` 与 `parse_duration`；`std.crypto` 提供 SHA-256/SHA-512、HMAC、恒时比较与随机令牌（CSPRNG：Unix 用 `/dev/urandom`，Windows 经 `windows-csprng` 特性用 `ring`，WASI 以 `VS0604` 拒绝）；`std.regex` 经 `regex-lite` 提供查找、捕获组与替换；`std.proc` 仅以 argv 方式运行外部程序（`run_out`/`run_with_out` 返回 `ProcOut{code:int, stdout:str, stderr:str}` 记录）。完整函数签名见仓库 `agent/API-STD.txt`（共 457 个函数、29 个模块）。
 
@@ -431,7 +431,7 @@ ok 2 - add_negative
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
 cd ViScript
-./vis run web/server/static/content/examples/xin-hello.vis
+./vis run web/server/static/content/examples/xin-chao.vis
 ```
 
 在 Windows 上，本节的 `sh` 命令请在 **Git Bash** 或 **WSL** 中运行（PowerShell 无法直接执行 `./` 形式的 sh 脚本）。

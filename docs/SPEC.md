@@ -11,7 +11,7 @@ Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `main` (`v0.7.0`; Module v2.1 `/`, `pub(pkg)`/`pub` + khoá cổng `entry`, hệ sinh thái gói v2, 457 hàm/29 module):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v4 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 457` / 29 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 59`, `http.resp_bytes` + `fs.read_raw`/`write_raw` + `proc.run_out`/`run_with_out` (`ProcOut`) + `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream` + `std/bit` 7 phép bit + `bytes.*_u16/32/64_le/be` + `sqlite.transaction`/`as_bool`/`row_map` + `fs.temp_dir`/`temp_file` + `proc.spawn` + `std/term` + `time.monotonic_ns` + `assert_eq`/`assert_ne`/`assert_err` + `bench fn`/`vis bench` + CSPRNG Windows (ring) + HTTP server nhiều kết nối + HTTP async đủ method + timer hợp tác + `scope:` có cấu trúc + `spawn` closure + `async trait` + `spawn d.m()`, 7/12 bài benchmark thắng Python runtime, `visup`.
+**Tóm tắt mốc `main` (`v0.7.0`; Module v2.1 `/`, `pub(pkg)`/`pub` + khoá cổng `entry`, hệ sinh thái gói v2, 457 hàm/29 module):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v4 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 457` / 29 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 59`, `http.resp_bytes` + `fs.read_raw`/`write_raw` + `proc.run_out`/`run_with_out` (`ProcOut`) + `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream` + `std/bit` 7 phép bit + `bytes.*_u16/32/64_le/be` + `sqlite.transaction`/`as_bool`/`row_map` + `fs.temp_dir`/`temp_file` + `proc.spawn` + `std/term` + `time.monotonic_ns` + `assert_eq`/`assert_ne`/`assert_err` + `bench fn`/`vis bench` + CSPRNG Windows (ring) + HTTP server nhiều kết nối + HTTP async đủ method + timer hợp tác + `scope:` có cấu trúc + `spawn` closure + `async trait` + `spawn d.m()`, 9/12 bài benchmark thắng Python runtime (`R174`), `visup`.
 
 ---
 
@@ -786,7 +786,7 @@ fn main(data: cap[Dir] @ p"./data", out: cap[Dir] @ p"./out" (write), net: cap[N
 | Linux x86_64 | `FsGuard`/`NetGuard` (`openat2`/`statat`), `VS0604`, `--strict-caps` mặc định | Landlock đàm phán mềm `[ABI::V5, ABI::V3]` (`--sandbox`, `crates/vis-host-linux`, 21/21 ca) | **Tier 1** — cổng Linux + phát hành `.tar.gz` & `visup` |
 | Windows x86_64 | cùng mã, **chỉ theo đường dẫn** | không | **Tier 1** — cổng Windows + phát hành `.zip` & `visup.exe`; caveat `FsGuard` |
 | macOS arm64 | cùng mã (`openat`/`statat`, `FsGuard`/`NetGuard`) | không (Darwin không có Landlock) | **Tier 1** (arm64; không Landlock) |
-| `wasm32-wasip1` | `WasiHost` preopen; từ chối net/proc/sqlite | preopen của runtime | runner thật có phạm vi (`vis-wasm-suite` 28/28, `vis-wasm-sem` 390/390, `vis-wasm-conformance` 400×2) |
+| `wasm32-wasip1` | `WasiHost` preopen; từ chối net/proc/sqlite | preopen của runtime | runner thật có phạm vi (`vis-wasm-suite` 30/30, `vis-wasm-sem` 390/390, `vis-wasm-conformance` 404×2) |
 | `wasm32-unknown-unknown` | — | — | **chỉ `cargo check` biên dịch chéo**, không chạy |
 
 Không được viết "macOS/Windows có Landlock" hoặc "wasm32-unknown-unknown chạy được".
@@ -1049,7 +1049,7 @@ vis test [cờ] [thư mục|tệp]
 vis bench [cờ] [thư mục|tệp]
 vis add <spec> … | vis remove <tên> | vis sync [--locked|--frozen|--offline] | vis update [<tên>]
 vis fmt ... | vis lsp --stdio | vis pkg ... | vis cache ... | vis plugin ...
-vis init [--lib|--bin] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path> [--format md|json] [--public-only] | vis repl
+vis init [--lib|--bin] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc [<path>|--std] [--format md|json|html] [--out <thư-mục>] [--module <tên>] [--public-only] | vis repl
 vis bundle [<tệp.vis>] [-o ra.visb] [--force]
 vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]
 vis doctor [--json] | vis version [--json]
@@ -1096,12 +1096,14 @@ Cờ chính: `--tap`, `--interp`, `--workers N`, `--stdin`, `--time`, `--max-bud
 
 ### 9.2b `vis bundle`
 
-`vis bundle <tệp.vis|tệp.vish> [-o <ra.visb>] [--force]` đóng gói **cả đồ thị module** (mọi tệp
-đã nạp, kể cả `use pkg/...` thì kèm `vis.lock` + cây `.vis/pkg/…`) thành **một** tệp `.visb`.
+`vis bundle [<tệp.vis|tệp.vish>] [-o <ra.visb>] [--force]` đóng gói **cả đồ thị module** (mọi tệp
+đã nạp, kể cả `use pkg/...` thì kèm `vis.toml` + `vis.lock` + `vendor/<name>@<ver>/…`) thành **một** tệp `.visb`.
+Trong dự án có `vis.toml`, bỏ trống đường dẫn sẽ dùng `entry` và sinh `<name>.visb`.
 
 - Container `VISB` v1, little-endian: `magic(4) · version u16=1 · kind u8 · flags u8 · main_rel ·
   n_files · [(rel, text)…] · sha256(32)`. `kind = 1` là **nguồn** (phase 1); `kind = 2` dành cho
-  bytecode về sau. `rel` tương đối so với gốc khoá, dùng `/`; tệp gói có dạng `.vis/pkg/<tên>/<ver>/…`.
+  bytecode về sau. `rel` tương đối so với gốc khoá, dùng `/`; bundle v2 có `rel` dạng
+  `vendor/<name>@<ver>/…` cùng `vis.toml`/`vis.lock` (header `VISB` v1 `PHIEN_BAN=1`, payload `kind=1`).
 - Đóng gói **từ chối** khi nạp còn lỗi, khi `rel` tuyệt đối/`..`/ổ đĩa/NUL, trùng tên (không phân
   biệt hoa/thường), tên thiết bị Windows, hoặc quá trần 8192 tệp / 32 MiB mỗi tệp / 128 MiB tổng.
   Ghi qua tệp tạm + `rename`; đã tồn tại ⇒ exit 2 trừ khi `--force`; `-o` trùng tệp đầu vào
@@ -1138,7 +1140,8 @@ Cờ chính: `--tap`, `--interp`, `--workers N`, `--stdin`, `--time`, `--max-bud
 - `--list`: chỉ in tên các ca đã chọn, **không chạy**; không đi với `--json-out`/`--slowest`.
 - `vis test` không nhận `--`/đối số chương trình: nó chạy test, không chạy `main`.
 - TAP: `TAP version 13`, `1..N`, `ok|not ok <i> - <tên>`; exit `0`/`1`/`2`.
-- Mặc định tìm `test/sem` từ cwd leo lên; truyền đường dẫn để đổi.
+- Trong dự án có `vis.toml`: mặc định chạy `tests/` (hoặc `test/`, entry) của gói; ngoài dự án:
+  leo lên tìm `test/sem` từ cwd. Truyền đường dẫn để đổi.
 
 ### 9.4b `vis bench`
 
@@ -1218,12 +1221,17 @@ vis pkg keygen [-o <dir>] | gc [--dry-run] [--root <dir>]... | add|remove|instal
 
 ### 9.9 `vis new`, `vis doc`, `vis repl`
 
-- `vis new <dir> [--template bin|lib]`: tạo dự án chạy được (`main.vis`, `test/sem/smoke.vis`,
-  README); từ chối thư mục đã có; exit 2 khi lỗi.
-- `vis doc <path> [--format md|json] [--public-only]`: trích `##` gắn với item cấp tệp bằng CST
-  (kể cả `cmd` cắt chuẩn trước `NodeKind::Suite` không nuốt thân lệnh); hỗ trợ tệp đơn (`path` +
-  `items`) lẫn thư mục đệ quy (mục lục, liên kết chéo `use ./`, JSON `dir` +
-  `files[{path, uses[], items[]}]`); `--public-only` lọc mục công khai; lỗi parse ⇒ exit 2.
+- `vis new <dir> [--template bin|lib|cli|http|etl]`: tạo dự án chạy được (`vis.toml`, `.gitignore`,
+  `README.md`, `src/main.vis` hoặc `src/lib.vis` + `src/greet.vis`, `tests/smoke.vis`);
+  từ chối thư mục đã có; exit 2 khi lỗi.
+- `vis init [--lib|--bin]`: khởi tạo `vis.toml` + `.gitignore` tại thư mục hiện tại, không ghi đè
+  mã nguồn; cờ sai ⇒ exit 2.
+- `vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--module <tên>] [--public-only]`:
+  trích `##` gắn với item cấp tệp bằng CST (kể cả `cmd` cắt chuẩn trước `NodeKind::Suite` không
+  nuốt thân lệnh); hỗ trợ tệp đơn (`path` + `items`) lẫn thư mục đệ quy (mục lục, liên kết chéo
+  `use ./`, JSON `dir` + `files[{path, uses[], items[]}]`); `--std` tra bảng `FUNCS` (`--module`
+  chỉ đi với `--std`); `--out` chỉ đi với `--format html` (ghi `index.html` + mỗi tệp một trang);
+  `--public-only` lọc mục công khai (ẩn cả `pub(pkg)`); lỗi parse ⇒ exit 2.
 - `vis repl`: đọc từng dòng; chỉ commit khi nạp + kiểm kiểu + chạy sạch; lệnh `:help`, `:type <expr>`,
   `:doc <tên>` (chữ ký std/builtin/method, vd `:doc str.split`), `:reset`, `:quit`; lỗi không
   làm mất trạng thái trước.
@@ -1327,7 +1335,7 @@ Crate `vis-plugin-abi` + `vis-plugin-macros` cung cấp ABI Rust **ổn định*
 
 Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`); Windows x86_64 Tier 1
 (path-only `FsGuard`); macOS arm64 Tier 1 (không Landlock); WASI preopen (runtime có phạm vi,
-`vis-wasm-sem` 390/390 với stack 12 MiB + Node 4096 KiB, `vis-wasm-conformance` 400×2);
+`vis-wasm-sem` 390/390 với stack 12 MiB + Node 4096 KiB, `vis-wasm-conformance` 404×2);
 `wasm32-unknown-unknown` chỉ `cargo check`.
 
 ### 11.2 Bộ kiểm trong repo
@@ -1335,12 +1343,12 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 | Bộ | Nội dung |
 |---|---|
 | `test/sem/**` | ca ngữ nghĩa `.vis`/`.vish` + `.out`/`.err`, chạy cả interp và VM |
-| `test/conformance/**` & `crates/vis-conformance` | corpus kiểm chuẩn dữ liệu `.vis` (+ `.out`/`.out_prefix`/`.err`/`.trap`/`.exit`/`.fmt`/`.skip-windows`), chạy thẳng API thư viện cả interp và VM (`vis-wasm-conformance` 400×2 WASI) |
+| `test/conformance/**` & `crates/vis-conformance` | corpus kiểm chuẩn dữ liệu `.vis` (+ `.out`/`.out_prefix`/`.err`/`.trap`/`.exit`/`.fmt`/`.skip-windows`), chạy thẳng API thư viện cả interp và VM (`vis-wasm-conformance` 404×2 WASI) |
 | `test/expr`, `crates/vis-syntax/tests` | golden từ vựng/parser/biểu thức; NFC, cột scalar, lỗi đầu |
 | `test/doc-examples` | mọi khối `vis`/`vish-session` trong `docs/*.md` phải parse/check được (trừ allowlist) |
 | `test/cmd`, `test/modules`, `test/pkg`, `test/plugin-wasi` | chế độ lệnh, module, gói, plugin WASI |
 | `crates/*/tests` | unit/integration toàn bộ 24 crate (gồm `crates/vis-host-linux/tests`), host conformance, LSP, security, Landlock (`R8 ≤ 40`, hiện `37/40`) |
-| `./vis-dev gate --fast` | fmt + clippy + luật R1..R10 + DAG 5 tầng + rustdoc + readme-examples + vscode-check + self-test + build + doc-examples + L0 + web/server/static/content/examples-smoke |
+| `./vis-dev gate --fast` | fmt + clippy + luật R1..R10 + DAG 5 tầng + rustdoc + readme-examples + vscode-check + self-test + build + doc-examples + L0 + `test/examples-smoke.sh` |
 | `./vis-dev nightly` | gate + fuzz parser + vòng tròn fmt |
 
 ### 11.3 Cách kiểm chứng bản đặc tả này

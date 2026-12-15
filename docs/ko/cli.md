@@ -8,12 +8,15 @@
 | `vis run <file.vis>` | VM에서 프로그램 실행(기본값. `--interp`로 HIR 인터프리터) |
 | `vis run -e "<code>"` | 한 줄 프로그램 실행 |
 | `vis check <file.vis>` | 실행하지 않고 타입 검사; `VSxxxx` 코드를 출력 |
-| `vis test` | 프로젝트 테스트 실행 |
-| `vis fmt <file.vis>` | 제자리 포맷(`--check`는 확인만 수행) |
+| `vis test` | 프로젝트 테스트 실행(프로젝트에서는 `tests/`/`test/`, 저장소 루트에서는 `test/sem`) |
+| `vis bench` | `bench fn` 마이크로 벤치마크 측정 |
+| `vis fmt <file.vis>` | 포맷 결과를 stdout으로 출력(`--write`로 저장, `--check`는 확인만 수행) |
 | `vis repl` | 대화형 REPL v2(여러 줄 블록, 식 결과) |
-| `vis doc` | 프로젝트 문서 렌더링 |
+| `vis doc [path\|--std]` | 프로젝트 문서 생성(`--format md\|json\|html`, `--out`, `--module`, `--public-only`) |
 | `vis explain VS0412` | 오류 코드 설명 |
-| `vis new <name>` | 새 프로젝트 스캐폴드 |
+| `vis new <name> [--template bin\|lib\|cli\|http\|etl]` | 새 프로젝트 스캐폴드(`vis.toml`, `src/`, `tests/smoke.vis`) |
+| `vis init [--lib\|--bin]` | 현재 디렉터리에 `vis.toml` + `.gitignore` 초기화 |
+| `vis add` / `remove` / `sync` / `update` | 패키지 관리(`vis.toml` + `vis.lock` v4, `$VIS_HOME/store/pkg`) |
 | `vis pkg ...` | 패키지 관리 |
 | `vis bundle ...` | 배포 가능한 번들 생성 |
 | `vis lsp` | 언어 서버(VS Code 확장이 사용) |
@@ -41,5 +44,6 @@
 
 ## 종료 코드
 
-`0` 정상 · `1` `main`의 `Err` 또는 실패한 검사 명령 · `2`
-문법/타입/권한 오류 · `101` 런타임 트랩(`VS05xx`).
+`0` 정상 · `1` `main`의 `Err` 또는 실패한 검사 명령(`check`/`fmt --check`/`test`) ·
+`2` 문법/타입/권한 오류 또는 잘못된 명령 사용 · `3` 샌드박스 커널을 강제할 수 없음 ·
+`4` `--sandbox-check`가 LSM 상태를 읽을 수 없음 · `101` 런타임 트랩(`VS05xx`) · `130` REPL에서 Ctrl-C.

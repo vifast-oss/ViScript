@@ -121,16 +121,15 @@ khi `check` (`VS0412`); khoá `NaN` vẫn là trap runtime `VS0501` vì `NaN` kh
 khoá sang số/`str`/`char`, hoặc lọc bỏ `NaN` trước khi sort. Chi tiết:
 [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
 
-## 9. Mã lỗi có đổi được sang tiếng Anh/Nhật không?
+## 9. Mã lỗi có đổi được sang tiếng Anh/Nhật/Trung/Hàn không?
 
-`vis explain <mã> --lang vi|en|ja` đổi **câu ngắn**; thêm `--long` để xem **Nguyên nhân + Cách sửa** (cả 57 mã, cả 3 ngôn ngữ). Không nhớ mã
-thì `vis explain --search <từ khoá>` tìm theo câu mô tả (vi/en/ja).
+`vis explain <mã> --lang vi|en|ja|zh|ko` đổi **câu ngắn**; thêm `--long` để xem **Nguyên nhân + Cách sửa** (cả 59 mã, cả 5 ngôn ngữ). Không nhớ mã
+thì `vis explain --search <từ khoá>` tìm theo câu mô tả (vi/en/ja/zh/ko).
 
-Có, nhưng **chỉ cho sổ mã**: `vis explain VS0412 --lang en|ja|all` (hoặc đặt `VIS_LANG=en`).
-Khuyến nghị: giữ **mã ổn định**, dịch **mẫu câu có tham số** — đừng mở `VIS_LANG` cho chẩn đoán
-runtime khi câu chi tiết còn ghép tại chỗ (sẽ ra bản dịch nửa Việt nửa Anh).
-Chẩn đoán runtime vẫn tiếng Việt — lý do ổn định thông điệp/golden và lộ trình 3 pha ở
-[`chan-doan-da-ngu.md`](chan-doan-da-ngu.md). Mã `VSxxxx` không đổi theo ngôn ngữ, nên script
+Có, nhưng **chỉ cho sổ mã**: `vis explain VS0412 --lang en|ja|zh|ko|all` (hoặc đặt `VIS_LANG=en`).
+Khuyến nghị: giữ **mã ổn định**, dịch **mẫu câu có tham số**. Chẩn đoán biên dịch/runtime mới dịch
+các mẫu đã có `MsgId` (17 mẫu; runtime 4 điểm `value_ops.rs`), phần còn lại fallback tiếng Việt —
+lý do ổn định thông điệp/golden và lộ trình ở [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md). Mã `VSxxxx` không đổi theo ngôn ngữ, nên script
 của bạn có thể bắt mã thay vì so chuỗi. `vis check --json` còn phát `suggestion`
 (`title`/`replacement`/vị trí) khi có gợi ý sửa máy đọc được — script/editor dùng trực tiếp,
 không phải so chuỗi thông điệp.
@@ -173,8 +172,9 @@ vis watch --once check app.vis   # CI: chạy một lần, trả mã thoát
 
 ## 12. `vis bundle` / tệp `.visb` là gì?
 
-Là cách gói **cả đồ thị module** (tệp chính + mọi `use`, kể cả `use pkg/...` thì kèm `vis.lock` và
-cây `.vis/pkg/…`) thành **một** tệp để copy/phát hành:
+Là cách gói **cả đồ thị module** (tệp chính + mọi `use`, kể cả `use pkg/...` thì kèm `vis.toml`,
+`vis.lock` và `vendor/<name>@<ver>/…`) thành **một** tệp để copy/phát hành (bundle v2, header `VISB`
+v1 `PHIEN_BAN=1`, payload `kind=1`):
 
 ```sh
 vis bundle app.vis -o dist/app.visb

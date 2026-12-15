@@ -43,7 +43,7 @@ Output: `Hello, ViScript!`
 
 ```sh
 vis check hello.vis   # type-check without running
-vis fmt hello.vis     # format in place
+vis fmt hello.vis     # print formatted source (use --write to save)
 vis test              # run tests in the current project
 vis new myapp         # scaffold a new project
 ```
@@ -62,8 +62,10 @@ vis repl
 | 0 | Ran cleanly |
 | 1 | `main` returned `Err`, or a check command failed |
 | 2 | Syntax/type error before running, wrong command use, or a capability refusal (`VS0604`) |
-| 3 | Reserved (see `vis --help`) |
+| 3 | Sandbox kernel cannot be enforced (capability refusal is `2`/`VS0604`) |
+| 4 | `--sandbox-check` cannot read LSM state |
 | 101 | Runtime trap (`VS05xx`): failed `assert`, division by zero, out-of-range index, budget exceeded |
+| 130 | Ctrl-C in the REPL |
 
 Note: `fn main() -> int` returning `3` still exits `0` — the returned integer
 is not an exit code. Only `Result::Err` from `main` yields exit code `1`.

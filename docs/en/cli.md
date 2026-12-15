@@ -8,12 +8,15 @@
 | `vis run <file.vis>` | Run a program on the VM (default; use `--interp` for the HIR interpreter) |
 | `vis run -e "<code>"` | Run a one-line program |
 | `vis check <file.vis>` | Type-check without running; prints `VSxxxx` codes |
-| `vis test` | Run project tests |
-| `vis fmt <file.vis>` | Format in place (`--check` verifies only) |
+| `vis test` | Run project tests (`tests/`/`test/` in a project; `test/sem` at repo root) |
+| `vis bench` | Measure `bench fn` micro-benchmarks |
+| `vis fmt <file.vis>` | Print formatted source to stdout (`--write` edits in place; `--check` verifies only) |
 | `vis repl` | Interactive REPL v2 (multi-line blocks, expression results) |
-| `vis doc` | Render project documentation |
+| `vis doc [path\|--std]` | Render project docs (`--format md\|json\|html`, `--out`, `--module`, `--public-only`) |
 | `vis explain VS0412` | Explain an error code |
-| `vis new <name>` | Scaffold a new project |
+| `vis new <name> [--template bin\|lib\|cli\|http\|etl]` | Scaffold a new project (`vis.toml`, `src/`, `tests/smoke.vis`) |
+| `vis init [--lib\|--bin]` | Initialize `vis.toml` + `.gitignore` in the current directory |
+| `vis add` / `remove` / `sync` / `update` | Manage packages (`vis.toml` + `vis.lock` v4, `$VIS_HOME/store/pkg`) |
 | `vis pkg ...` | Package management |
 | `vis bundle ...` | Produce a distributable bundle |
 | `vis lsp` | Language server (used by the VS Code extension) |
@@ -41,5 +44,6 @@ it there.
 
 ## Exit codes
 
-`0` clean · `1` `Err` from `main` or failed check command · `2`
-syntax/type/permission errors · `101` runtime traps (`VS05xx`).
+`0` clean · `1` `Err` from `main` or failed check command (`check`/`fmt --check`/`test`) ·
+`2` syntax/type/permission errors or wrong command use · `3` sandbox kernel cannot be enforced ·
+`4` `--sandbox-check` cannot read LSM state · `101` runtime traps (`VS05xx`) · `130` Ctrl-C in REPL.

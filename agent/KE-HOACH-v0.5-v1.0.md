@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Kế hoạch tương lai ViScript `v0.5.0 → v1.0.0` (`VD-764`)
 
+> **SUPERSEDED (2026-12-15)**: kế hoạch này lập tại `f4d6169e`; phần lớn Pha A–C đã xong qua
+> `v0.5.0`..`v0.7.0`. Hợp đồng hiện hành xem [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md)
+> và khung hậu `v0.7.0` (`ST-885`) chờ A0 duyệt. Nội dung dưới giữ nguyên làm lịch sử.
+
 > **Nguồn**: Agent 0 (kiến trúc), 2026-12-13, khảo sát tại `main` `f4d6169e` (sau `ST-712c`).
 > **Vai trò tệp**: kế hoạch nhiều pha cho Agent 2 thực thi tự chủ; tiến độ thật vẫn ghi ở
 > [`QUEUE.md`](QUEUE.md) / [`ACTIVE.md`](ACTIVE.md) / [`reports/`](reports/). Số `ST-###` cấp khi mở lát.

@@ -83,8 +83,8 @@
   `vis.lock` (rollback `vis.toml` khi lỗi); `add`/`remove`/`update` từ chối `--locked`/`--frozen` (dùng
   `vis sync`); `vis run`/`test`/`check`/`bench` **auto-sync minh bạch** (fail-closed với
   `--offline`/`--frozen`/`--locked`). Thêm `vis pkg pack|publish|vendor|outdated|verify|keygen|gc`.
-- **Gói một tệp**: `vis bundle <entry> [-o ra.visb]` tạo container `VISB` v2 (`kind = 1` gom đồ thị nguồn
-  cùng `vis.toml`/`vis.lock`/`vendor/`); `vis run <gói>.visb` chạy lại không tham số, ngoại tuyến, không
+- **Gói một tệp**: `vis bundle [<entry>] [-o ra.visb]` tạo bundle v2 (header `VISB` v1 `PHIEN_BAN=1`,
+  payload `kind = 1` gom đồ thị nguồn cùng `vis.toml`/`vis.lock`/`vendor/<name>@<ver>/…`); `vis run <gói>.visb` chạy lại không tham số, ngoại tuyến, không
   cần `$VIS_HOME`; `--verify`/`--list` để CI kiểm/liệt kê mà không chạy.
 - **Toolchain `visup` v2**: quản lý toolchain thuần `$VIS_HOME`; phân giải 5 bậc (`+spec` >
   `VIS_TOOLCHAIN` > `override` > `vis.toml [toolchain].vis` parent-walk 8 bậc dừng `.git`/HOME/gốc/symlink
@@ -133,7 +133,7 @@
 
 - Chuỗi thông điệp chẩn đoán (chỉ mã `VSxxyy`/mức là hợp đồng).
 - Nhãn khoá cache bytecode `PHIEN_BAN` và định dạng cache nội bộ (chỉ bất biến vô hiệu cache cũ là hợp đồng).
-- Định dạng container `.visb`/`VISB` v2 và các trường của nó; chỉ hành vi `vis bundle`/`vis run <gói>` là hợp đồng.
+- Định dạng bundle `.visb` v2 (header `VISB` v1 `PHIEN_BAN=1`) và các trường của nó; chỉ hành vi `vis bundle`/`vis run <gói>` là hợp đồng.
 - Định dạng văn bản con người của `vis fmt`/`vis doc` (trừ khi được ghi là hợp đồng).
 - Chi tiết hiệu năng/chiến lược lập lịch, miễn là bất biến ngữ nghĩa và giới hạn an toàn giữ nguyên.
 - API nội bộ crate (chỉ CLI/hành vi ngôn ngữ/bất biến trên là hợp đồng công khai).
@@ -149,5 +149,5 @@
 - Windows: `crypto.random_bytes/random_token/uuid_v4` dùng `ring::rand::SystemRandom` (feature
   `windows-csprng` bật mặc định ở `vis-cli`) từ `v0.7.0`; WASI runtime chưa được đo trên Windows trong
   bằng chứng 3-OS hiện hành.
-- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-15-v0.6.0-release.md` và báo cáo Pre-Freeze/Release
+- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-15-v0.7.0-release.md` và báo cáo Pre-Freeze/Release
   `v0.7.0` tại `agent/reports/`.

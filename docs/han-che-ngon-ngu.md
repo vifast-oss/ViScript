@@ -164,7 +164,7 @@ fn main():
 | `Future[T]`, `Iterator[T]` | Chưa có | `async`/`Task[T]`/`await`, `stream[T]`, vòng `for` |
 | `datetime`, `instant` | Chưa có kiểu | `std.time` với epoch `int` ms (`now_ms`, `format_utc`, `parse_utc`) |
 | `select` tổng quát | Chưa có | `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` |
-| `async` trait method | Bị từ chối | Hàm `async` cấp tệp hoặc trong `impl` |
+| `async` trait method | **Đã có** từ `ST-845`/`v0.6.0` (`async trait` + `spawn d.m()`) | — |
 
 ## 9. `T` → `dyn Trait`
 
@@ -218,29 +218,29 @@ lặp lại.
 ## 11. Đọc chẩn đoán
 
 - `vis check file.vis` in TAP; `vis run file.vis` in lỗi kèm mã `VSxxxx`.
-- `--lang vi|en|ja` đổi **câu chẩn đoán** của `check`/`run` (7 mã phổ biến + 5 mẫu mở rộng),
-  và `cause`/`fix` khi `check --json --with-help`; mặc định `vi` byte-identical. Thứ tự:
-  `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (`ST-825`).
-- `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja` đổi ngôn ngữ.
-- **Trap runtime** (`VS05xx`) vẫn tiếng Việt (chưa có `MsgId`); xem
-  [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
+- `--lang vi|en|ja|zh|ko` đổi **câu chẩn đoán** của `check`/`run` cho 17 mẫu `MsgId`
+  (mới 4 điểm runtime `value_ops.rs` gọi `.dich()`), và `cause`/`fix` khi `check --json --with-help`;
+  mặc định `vi` byte-identical. Thứ tự: `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (`ST-825`).
+- `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja|zh|ko|all` đổi ngôn ngữ.
+- **Trap runtime** (`VS05xx`) phần lớn vẫn tiếng Việt (chưa có `MsgId`, fallback im lặng theo `VD-858`);
+  xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
-## 12. Hạn chế công cụ/runtime đã biết (`v0.5.0`)
+## 12. Hạn chế công cụ/runtime đã biết (`v0.7.0` hiện hành)
 
 - **REPL**: đột biến phát sinh bên trong biểu thức/lệnh trần (`inc()`, `for` cộng dồn) chỉ có
   giá trị trong lượt; gán **trực tiếp** ở cấp tệp và `let`/`var`/`fn` vẫn giữ; gán trong
   `if`/`for` không giữ (xem `ST-824`, `docs/cli.md` §6).
-- **LSP quick-fix `VS0402`**: dò văn bản thuần nên có thể sinh mã hỏng với arm nhiều dòng,
-  comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách hoặc CRLF; **đã tắt ở `v0.5.0`** —
-  bản CST quay lại ở `v0.5.1` (`ST-829`, `VD-859`).
+- **LSP quick-fix `VS0402`**: từ `ST-835`/`v0.5.1` chạy trên **CST** nên xử lý được arm nhiều dòng,
+  comment/guard chứa `:`, record pattern, thụt lề 2 dấu cách và CRLF (`ST-829`, `VD-859`).
 - **CSPRNG trên Windows**: đã hỗ trợ từ `ST-873`/`VD-897` bằng `ring::rand::SystemRandom` (feature
   `windows-csprng`); chỉ WASI/không bật feature còn trap `VS0604`.
-- **`visup update`**: nhận **tên kênh** (`stable`/`beta`/`nightly`); gọi trần có thể lấy
-  `default_toolchain` dạng số phiên bản và 404 (`channel-0.4.0.json`), hiện chỉ `stable` có asset.
-- **WASI**: `vis-targets --wasm` còn 5 ca lệch oracle cũ (đã có patch 5 dòng chờ QA/A0);
-  không phải hồi quy runtime.
-- **Chẩn đoán đa ngữ**: chỉ 7 mã + 5 mẫu có `MsgId`; biến thể chưa có mẫu fallback tiếng Việt
-  (trap `VS05xx` cũng vậy).
+- **`visup update [<spec>]`**: idempotent, nhận tên kênh/phiên bản; gọi trần dùng toolchain mặc định
+  và không còn lỗi 404 trần (vá ở `ST-880c`/`VD-908`).
+- **WASI**: `vis-targets --wasm` xanh với sem **390/390**, suite **30/30**, conformance **404×2**
+  (`bin/vis-targets`); WASI runtime chưa được đo trên Windows.
+- **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 17 mẫu, mới
+  4 điểm runtime `value_ops.rs` dùng `.dich()`; phần chưa có mẫu fallback tiếng Việt im lặng
+  (`VD-858`).
 
 Xem thêm: [`getting-started.md`](getting-started.md), [`cli.md`](cli.md),
 [`phuong-thuc-loi.md`](phuong-thuc-loi.md).

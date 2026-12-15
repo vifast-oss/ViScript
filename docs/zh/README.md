@@ -13,8 +13,8 @@
 | 4 | [标准库概览](stdlib-overview.md) | 29 个模块 / 457 个函数的地图 |
 
 你也可以不安装任何东西，直接在浏览器中试用全部内容：
-[playground](https://viscript.vifast.org/en/playground) 在 WebAssembly 中运行
-同一种语言，并以英文显示诊断信息。
+[playground](https://viscript.vifast.org/zh/playground) 在 WebAssembly 中运行
+同一种语言，并以简体中文显示诊断信息。
 
 规范性规范为 [`../SPEC.md`](../SPEC.md)（以及词法规范
 [`../SPEC-lex.md`](../SPEC-lex.md)）；这些指南是入门介绍，不是

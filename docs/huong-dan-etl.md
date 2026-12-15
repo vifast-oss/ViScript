@@ -15,7 +15,7 @@ vis new bao-cao --template etl
 cd bao-cao
 ```
 
-Template `etl` (`VD-767`) đọc stdin và tính tổng/trung bình; bài này thay `main.vis` bằng pipeline
+Template `etl` (`VD-767`) đọc stdin và tính tổng/trung bình; bài này thay `src/main.vis` bằng pipeline
 CSV thật.
 
 ## 2. Dữ liệu mẫu `don-hang.csv`
@@ -30,7 +30,7 @@ Nam,Ca phe,1,130000
 Bac,Ca phe,4,118000
 ```
 
-## 3. `main.vis`
+## 3. `src/main.vis`
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
@@ -100,8 +100,8 @@ Vì sao viết như vậy:
 ## 4. Chạy
 
 ```bash
-vis check main.vis
-vis run --no-strict-caps main.vis -- don-hang.csv
+vis check src/main.vis
+vis run --no-strict-caps src/main.vis -- don-hang.csv
 ```
 
 Kết quả:
@@ -140,21 +140,21 @@ thông điệp ra stderr và thoát `2`.
 Dùng `jq` để kiểm nhanh:
 
 ```bash
-vis run --no-strict-caps main.vis -- don-hang.csv | jq -r '.[] | "\(.khu_vuc) \(.doanh_thu)"'
+vis run --no-strict-caps src/main.vis -- don-hang.csv | jq -r '.[] | "\(.khu_vuc) \(.doanh_thu)"'
 ```
 
 ## 6. Kiểm thử tự động
 
-`vis test` chỉ chạy `test/sem/**` (không có đối số dòng lệnh), nên với ETL hãy kiểm bằng shell:
+`vis test` chỉ chạy `tests/**` (không có đối số dòng lệnh), nên với ETL hãy kiểm bằng shell:
 
 ```bash
-vis run --no-strict-caps main.vis -- don-hang.csv > /tmp/kq.json
+vis run --no-strict-caps src/main.vis -- don-hang.csv > /tmp/kq.json
 jq -e '.[0].khu_vuc == "Bac" and .[0].doanh_thu == 802000' /tmp/kq.json
-vis run --no-strict-caps main.vis -- khong_ton_tai.csv; test $? -eq 2
+vis run --no-strict-caps src/main.vis -- khong_ton_tai.csv; test $? -eq 2
 ```
 
 Nếu muốn `vis test` phủ phần tính toán, tách `tong_hop(van_ban: str) -> Result[list[DongKQ], Error]`
-sang `lib.vis`, cho `main.vis` chỉ đọc tệp rồi gọi; `test/sem` kiểm `tong_hop` với CSV nhỏ.
+sang `src/lib.vis`, cho `src/main.vis` chỉ đọc tệp rồi gọi; `tests/` kiểm `tong_hop` với CSV nhỏ.
 
 ## 7. Bẫy thường gặp
 

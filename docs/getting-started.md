@@ -4,7 +4,7 @@
 **Tiếng Việt** · [English](en/getting-started.md) · [日本語](ja/getting-started.md) · [简体中文](zh/getting-started.md) · [한국어](ko/getting-started.md)
 
 Từ cài đặt tới chương trình đầu tiên trong khoảng 5 phút. Mọi lệnh dưới đây đã được kiểm
-chứng chạy thật (bộ kiểm `test/web/server/static/content/examples-smoke.sh` trong cổng `gate --fast`).
+chứng chạy thật (bộ kiểm `test/examples-smoke.sh` trong cổng `gate --fast`).
 
 ## 1. Cài đặt
 
@@ -91,11 +91,12 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 |---|---|
 | `vis run <tệp.vis>` | chạy chương trình |
 | `vis check <tệp…>` | kiểm cú pháp + kiểu, không chạy |
-| `vis fmt <tệp>` | định dạng lại mã nguồn |
+| `vis fmt <tệp>` | in bản đã định dạng (ghi đè bằng `--write`, kiểm bằng `--check`) |
 | `vis test` | chạy bộ kiểm thử của thư mục/dự án |
 | `vis watch <check\|run\|test> <tệp…>` | tự chạy lại khi tệp/thư mục đổi (`--once` cho CI) |
 | `vis bundle <tệp.vis> -o <ra.visb>` | đóng gói nhiều tệp thành một `.visb` để phát hành |
-| `vis new <thư-mục>` | tạo dự án mẫu |
+| `vis new <thư-mục>` | tạo dự án mẫu (`vis.toml`, `src/`, `tests/smoke.vis`) |
+| `vis init [--lib\|--bin]` | khởi tạo `vis.toml` + `.gitignore` tại thư mục hiện có |
 | `vis explain <VSxxxx>` | giải thích một mã chẩn đoán |
 | `vis --help` | trợ giúp (in ra stdout, exit 0) |
 
@@ -107,6 +108,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 | `1` | có chẩn đoán (`check`/compiler), `main` trả `Result.Err`, test đỏ, `fmt --check` cần sửa |
 | `2` | dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu) |
 | `3` | không cưỡng chế được sandbox kernel (cap bị từ chối là `2`/`VS0604`) |
+| `4` | `--sandbox-check` không đọc được trạng thái LSM |
 | `101` | trap runtime (ví dụ `assert` thất bại, chia cho 0) |
 | `130` | Ctrl-C trong REPL |
 

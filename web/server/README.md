@@ -64,7 +64,7 @@ Các tính năng quản trị:
 | CSV an toàn | Bọc RFC 4180 và chặn formula injection (`= + - @`, tab/CR) để mở bằng Excel/LibreOffice |
 | Dashboard `/admin` | Không JS: hôm nay/7n/30n + khách, biểu đồ 24 giờ & 14 ngày (ký tự khối), top trang/referrer/thiết bị/trình duyệt/ngôn ngữ, lượt gần nhất |
 | Xuất CSV | `/admin/stats.csv` (30 ngày), `/admin/export.csv` (toàn bộ hits) |
-| Đoán ngôn ngữ mặc định khi vào `/` | Cookie đã chọn > IP (header `CF-IPCountry`/`X-Country-Code`) > trình duyệt > `vi`; bản tĩnh dùng `web/lang-detect.js` (logic nguồn: `tools/lang-detect.vis`) |
+| Đoán ngôn ngữ mặc định khi vào `/` | Cookie đã chọn > IP (header `CF-IPCountry`/`X-Country-Code`) > trình duyệt > `vi`; bản tĩnh dùng `web/server/static/lang-detect.js` (logic nguồn: `tools/lang-detect.vis`) |
 
 ## Chạy thử cục bộ
 
@@ -109,7 +109,7 @@ ViScript, không tăng 33% base64.
 
 - `X-Vis-Body-Encoding: base64` là **legacy**, chỉ còn cho handler cũ trả `str`; handler mới
   dùng `http.resp_bytes`. Đừng đặt header này cho HTML/CSS/JS.
-- `http.resp` (`str`) giữ nguyên; `web/worker.js` đọc wasm bằng `arrayBuffer`/`compileStreaming`,
+- `http.resp` (`str`) giữ nguyên; `web/server/static/worker.js` đọc wasm bằng `arrayBuffer`/`compileStreaming`,
   không còn nhánh `b64:`.
 
 `http.serve` (ST-842) phục vụ **nhiều kết nối** bằng event loop một luồng: client chậm gửi

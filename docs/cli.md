@@ -23,8 +23,8 @@ Ba quy ước dễ nhầm:
 - Ví dụ dùng `sh`; trên PowerShell thay `< tệp` bằng `Get-Content tệp |`, `VAR=…` bằng
   `$env:VAR=…`, và `jq`/`sort` bằng lệnh PowerShell tương đương.
 - Mã thoát: `0` sạch; `1` có chẩn đoán (`check`/compiler), `main` trả `Result.Err`, test đỏ hoặc `fmt --check` cần sửa;
-  `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`, là `2`); `3` không cưỡng chế được sandbox kernel; `101` trap
-  runtime; `130` Ctrl-C trong REPL.
+  `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`, là `2`); `3` không cưỡng chế được sandbox kernel;
+  `4` `--sandbox-check` không đọc được trạng thái LSM; `101` trap runtime; `130` Ctrl-C trong REPL.
 
 ## 1. Chạy chương trình
 
@@ -56,7 +56,7 @@ vis check app.vis
 vis check --syntax app.vis          # chỉ lex/parse, bỏ kiểm kiểu
 vis check --no-extern app.vis       # tắt chương trình ngoài
 vis check --json app.vis            # một object JSON nén cho CI
-vis check --json --with-help app.vis  # thêm cause/fix cho cả 57 mã
+vis check --json --with-help app.vis  # thêm cause/fix cho cả 59 mã
 vis check --json --with-help --lang en app.vis  # cause/fix tiếng Anh
 vis check --lang en app.vis                     # câu chẩn đoán tiếng Anh (ST-825)
 vis run --lang ja app.vis                       # câu chẩn đoán tĩnh tiếng Nhật
@@ -82,9 +82,9 @@ Mặc định `vis check` in TAP (`ok 1 - <tệp>` / `not ok 1 - <tệp>` + ch�
 Chẩn đoán không có gợi ý thì khoá này **vắng mặt** (đầu ra cũ giữ nguyên byte).
 
 `--json --with-help` (ST-777, mở rộng ST-780) thêm `cause`/`fix` — **Nguyên nhân**/**Cách sửa**
-cho **cả 57 mã** (cùng nội dung `vis explain --long`).
-`--lang vi|en|ja` chọn ngôn ngữ cho **câu chẩn đoán** (`ST-825`: 12 mẫu `MsgId` phủ 7 mã VS)
-và `cause`/`fix` (phủ đủ 57 mã); thứ tự ưu tiên **`--lang` > `VIS_LANG` >
+cho **cả 59 mã** (cùng nội dung `vis explain --long`).
+`--lang vi|en|ja|zh|ko` chọn ngôn ngữ cho **câu chẩn đoán** (`MsgId` có 17 mẫu; biến thể chưa
+có mẫu và phần lớn trap runtime `VS05xx` fallback tiếng Việt) và `cause`/`fix` (phủ đủ 59 mã, cả 5 ngôn ngữ); thứ tự ưu tiên **`--lang` > `VIS_LANG` >
 `[diagnostics] lang` trong `vis.toml` > `vi`**. Mặc định `vi` giữ **nguyên văn byte-identical**;
 mã `VSxxxx` không đổi. `vis run` cũng đọc `[diagnostics] lang` gần tệp script. Khoá vắng mặt khi mã chưa có mô tả dài; **không** cờ thì đầu ra giữ nguyên byte:
 
@@ -131,6 +131,7 @@ Chương trình nhiều tệp có thể gói thành **một** tệp `.visb` đ�
 
 ```sh
 vis bundle app.vis                      # → app.visb (mặc định cùng tên)
+vis bundle                              # trong dự án có vis.toml: dùng entry, sinh <name>.visb
 vis bundle app.vis -o dist/app.visb     # chọn đích
 vis bundle app.vis --force              # ghi đè gói đã có
 vis run dist/app.visb -- --ten Minh     # chạy y như bản nguồn
@@ -138,8 +139,8 @@ vis bundle --verify dist/app.visb       # CI: kiểm sha256/định dạng, khô
 vis bundle --list dist/app.visb         # liệt kê `<rel>\t<số byte>` từng tệp
 ```
 
-Gói chứa **nguồn** của cả đồ thị module (kể cả `use pkg/...` thì kèm `vis.lock` + `.vis/pkg/…`),
-được kiểm `sha256` toàn khối khi mở. Đóng gói **từ chối** khi chương trình còn lỗi, khi `-o` trùng tệp đầu vào, hoặc đường dẫn
+Gói chứa **nguồn** của cả đồ thị module (kể cả `use pkg/...` thì kèm `vis.toml` + `vis.lock` +
+`vendor/<name>@<ver>/…`; bundle v2 với header `VISB` v1 `PHIEN_BAN=1`, `kind=1`), được kiểm `sha256` toàn khối khi mở. Đóng gói **từ chối** khi chương trình còn lỗi, khi `-o` trùng tệp đầu vào, hoặc đường dẫn
 không an toàn (tuyệt đối, `..`, trùng tên, tên thiết bị Windows…). Chạy `.visb` giữ nguyên cờ
 `vis run` (`--interp`, `--workers`, `--dry`, `--tap`, `--max-budget`…), đối số sau `--`, cwd và
 stdio; chẩn đoán hiện `<gói>!<rel>` thay vì đường tạm. Đuôi `.visb` là container `VISB` v1 —
@@ -168,6 +169,24 @@ vis test --timeout 2000          # mỗi ca ≤ 2000 ms
 - `--timeout <ms>` áp cho cả `test fn` và fixture.
 - `--interp` chọn engine thông dịch HIR (VM là mặc định; `--vm` đã gỡ); `--strict-caps`/`--no-strict-caps` như `vis run`.
 - `--json-out <tệp>` ghi **JSON** (không phải TAP); thêm `--json` để stdout cũng là JSON.
+
+## 3b. Đo hiệu năng: `vis bench`
+
+```sh
+vis bench                              # mọi bench fn trong dự án/thư mục hiện tại
+vis bench bench/so_sanh.vis            # tệp/thư mục cụ thể
+vis bench --filter map_build --json    # lọc theo tên bench/đường dẫn, đầu ra máy đọc
+vis bench --warmup 2 --iters 1000 --samples 7
+```
+
+Mỗi `bench fn` chạy trong tiến trình con `vis run --no-cache` trên đúng tệp gốc (giữ `use ./`,
+`../`, `vis.lock`, `pub(pkg)` cùng gói, `[dev-dependencies]`), đo bằng `time.monotonic_ns()`
+quanh `N` vòng sau `W` vòng khởi động. Cờ: `--interp`, `--strict-caps`/`--no-strict-caps`,
+`--cap <spec>`, `--filter <substr>`, `--list`, `--json`, `--json-out <path>`,
+`--warmup <N>` (mặc định 2), `--iters <N>` (bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu),
+`--samples <N>` (mặc định 5, 1..=10000). Bảng stdout:
+`bench <tên> (<tệp>): iters=<n> samples=<s> min=… median=… p95=… max=… mean=…`;
+exit `0` thành công, `1` có bench trap/lỗi, `2` lỗi dùng/không thấy đường dẫn.
 
 ## 4. Định dạng mã
 
@@ -298,36 +317,39 @@ vis lsp --stdio                   # Language Server cho trình soạn thảo
 `vis doctor` không đọc môi trường/tệp/mạng; đầu ra tất định cho CI.
 
 `vis new --template` có 5 khung chạy được ngay (`vis check`/`vis test` xanh, mỗi khung kèm
-`test/sem/smoke.vis`): `bin` (hello), `lib` (module + `use ./lib`), `cli` (`std.args` + `proc.exit` cho mã thoát thật),
-`http` (`http.serve_once` + `http.resp`, cổng lấy từ argv: `vis run main.vis -- 8080` rồi
+`vis.toml`, `.gitignore`, `README.md`, `tests/smoke.vis`): `bin` (`src/main.vis` hello),
+`lib` (`src/lib.vis` facade `pub use ./greet` + `src/greet.vis`), `cli` (`std.args` + `proc.exit` cho mã thoát thật),
+`http` (`http.serve_once` + `http.resp`, cổng lấy từ argv: `vis run -- 8080` rồi
 `curl -i http://127.0.0.1:8080/health`), `etl` (đọc stdin, tổng/trung bình).
+`vis init [--lib|--bin]` khởi tạo `vis.toml` + `.gitignore` tại thư mục hiện tại (không ghi đè mã nguồn).
 
 ## 10. Mã lỗi và giải thích
 
 ```sh
 vis explain VS0412
 vis explain --long VS0301         # thêm Nguyên nhân + Cách sửa (mã hay gặp)
-vis explain --search chia         # tìm mã theo từ khoá (cả vi/en/ja)
+vis explain --search chia         # tìm mã theo từ khoá (cả 5 ngôn ngữ)
 vis explain VS0412 --lang en
-vis explain VS0412 --lang all    # vi + en + ja cùng lúc
+vis explain VS0412 --lang all    # vi + en + ja + zh + ko cùng lúc
 vis explain --list --json
 ```
 
-- 57 mã có câu vi/en/ja; `--lang vi|en|ja` áp cho `explain` **và** chẩn đoán `check`/`run`; riêng `--lang all` chỉ dùng cho `vis explain`.
-- `VIS_LANG=vi|en|ja` đặt ngôn ngữ **mặc định** cho `vis explain` (ST-680), câu chẩn đoán của
+- 59 mã có câu vi/en/ja/zh/ko; `--lang vi|en|ja|zh|ko` áp cho `explain` **và** chẩn đoán `check`/`run`; riêng `--lang all` chỉ dùng cho `vis explain`.
+- `VIS_LANG=vi|en|ja|zh|ko` đặt ngôn ngữ **mặc định** cho `vis explain` (ST-680), câu chẩn đoán của
   `check`/`run` (ST-825) và `cause`/`fix` của
   `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
   env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
-  (`explain`: ST-796; `check`: ST-792). Với các mẫu đã có `MsgId` (7 mã + 5 mẫu), `message`
-  của `check`/`run` cũng được dịch; biến thể chưa có mẫu và trap runtime vẫn tiếng Việt.
-- `--lang all` với một mã in 3 dòng; với `--list` chia 3 khối `# vi`/`# en`/`# ja`.
+  (`explain`: ST-796; `check`: ST-792). Với 17 mẫu `MsgId` (mới 4 điểm runtime `value_ops.rs` gọi
+  `.dich()`), `message` của `check`/`run` cũng được dịch; biến thể chưa có mẫu và phần lớn trap
+  runtime vẫn tiếng Việt (fallback im lặng, `VD-858`).
+- `--lang all` với một mã in 5 dòng; với `--list` chia 5 khối `# vi`/`# en`/`# ja`/`# zh`/`# ko`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;
-  `--json` thêm `cause`/`fix`. Hiện **cả 57 mã** trong sổ đều có mô tả dài (đếm động theo
+  `--json` thêm `cause`/`fix`. Hiện **cả 59 mã** trong sổ đều có mô tả dài (đếm động theo
   `vis explain --list`); mã **ngoài sổ** là lỗi dùng (exit 2). Đây là **sổ mã**; không thay thế chẩn đoán của chương trình.
-- `--search <từ khoá>` lọc 57 mã theo **mã hoặc câu mô tả** cả ba ngôn ngữ (không phân biệt
+- `--search <từ khoá>` lọc 59 mã theo **mã hoặc câu mô tả** cả năm ngôn ngữ (không phân biệt
   hoa/thường); không khớp ⇒ không in gì, exit **0** (riêng `--json` trả `{"codes":[]}`); `--lang
-  all` chia ba khối. Không đi cùng mã/`--list`/`--long` (exit 2).
+  all` chia năm khối. Không đi cùng mã/`--list`/`--long` (exit 2).
 - Chẩn đoán của chương trình (`vis check`/`vis run`) đã đọc `--lang`/`VIS_LANG`/`[diagnostics]
   lang` cho các mẫu có `MsgId`; phần chưa có mẫu fallback tiếng Việt. Xem
   [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) để biết phạm vi.

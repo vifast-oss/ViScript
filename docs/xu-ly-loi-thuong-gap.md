@@ -7,15 +7,15 @@ Trang này là **mục lục theo mã `VSxxxx`**: thông điệp thật (rút g�
 trang chi tiết. Bảng đầy đủ hơn ở [`thu-vien-chuan.md`](thu-vien-chuan.md) §6; hướng dẫn
 `vis explain`/đa ngữ ở [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
-Cả 57 mã có `vis explain --long <mã>` — **Nguyên nhân** + **Cách sửa** theo
-`--lang vi|en|ja` (xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) và `docs/cli.md` §10).
+Cả 59 mã có `vis explain --long <mã>` — **Nguyên nhân** + **Cách sửa** theo
+`--lang vi|en|ja|zh|ko` (xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) và `docs/cli.md` §10).
 
 ## 1. Đọc chẩn đoán
 
 - `vis check file.vis` in TAP: `not ok` + dòng `# VSxxxx L:C thông_điệp`; exit **1**.
 - `vis run file.vis` in `file.vis:L:C: error VSxxxx: …`; exit **2** (lỗi tĩnh) hoặc **101**
   (trap runtime).
-- `vis explain VS0412` / `--lang en|ja|all` / `--list` / `--json` — tra **sổ mã**, không phải
+- `vis explain VS0412` / `--lang en|ja|zh|ko|all` / `--list` / `--json` — tra **sổ mã**, không phải
   chẩn đoán của chương trình cụ thể.
 
 ## 2. VS02xx — cú pháp quen tay ngôn ngữ khác
@@ -125,7 +125,7 @@ fn main():
 | VS0604 | thiếu `cap[Dir]`/`cap[Net]`/`cap[Proc]` | khai cap ở `main`; ghi cần `(write)` |
 | VS0701 | không thấy tệp module | tạo `./x.vis`/`./x.vish`, kiểm đường dẫn |
 | VS0705 | không có module `std.*` | dùng đúng tên (`std.str`, `std.list`…) |
-| VS0706 | chưa cài gói | `vis pkg add foo` |
+| VS0706 | chưa cài gói | `vis add foo` |
 
 ```python
 type Diem:
@@ -142,7 +142,7 @@ fn main():
 | Cần | Dùng |
 |---|---|
 | Xem nghĩa mã | `vis explain VS0412` |
-| Ba ngôn ngữ | `vis explain VS0412 --lang all` |
+| Năm ngôn ngữ | `vis explain VS0412 --lang all` |
 | Sổ mã máy đọc | `vis explain --list --json` |
 | Đúng/sai tĩnh | `vis check file.vis` (exit 1) |
 | Chạy | `vis run file.vis` (exit 2/101) |

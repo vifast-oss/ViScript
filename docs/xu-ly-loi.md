@@ -180,8 +180,9 @@ Bẫy thường gặp:
 ## 8. Mã lỗi ổn định & thông điệp đa ngữ
 
 Chẩn đoán **của trình biên dịch** (`VSxxxx`) là hợp đồng ổn định: **mã không đổi theo ngôn ngữ**,
-chỉ câu chữ đổi. Tra sổ mã ba ngôn ngữ bằng `vis explain VS0412 --lang en|ja|all` (hoặc đặt
-`VIS_LANG=en`); chẩn đoán runtime hiện vẫn tiếng Việt — lý do và lộ trình 3 pha ở
+chỉ câu chữ đổi. Tra sổ mã năm ngôn ngữ bằng `vis explain VS0412 --lang en|ja|zh|ko|all` (hoặc đặt
+`VIS_LANG=en`); chẩn đoán biên dịch/runtime mới dịch 17 mẫu `MsgId` (runtime 4 điểm `value_ops.rs`),
+phần còn lại vẫn tiếng Việt — lý do và lộ trình ở
 [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md). Vì mã ổn định, script nên bắt **mã** thay vì so chuỗi.
 
 Lỗi **của chương trình bạn** thì bạn chọn ngôn ngữ: giữ **mã nghiệp vụ ổn định** (một `str`/enum)

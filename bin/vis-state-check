@@ -8,7 +8,9 @@ Mục tiêu (A5, `VD-764`, mở rộng `VD-782`): một con số sai trong `agen
 
 Nguồn sống: `agent/API-STD.txt` (số hàm + số module), `agent/API-CODES.txt`,
 `agent/QUEUE.md` (số hàng `| ST-`/`| KT-` + ST lớn nhất), `crates/*/tests` (R8),
-`crates/*/src/**/*.rs` (tệp lớn nhất + số tệp > 1.000 dòng).
+`crates/*/src/**/*.rs` (tệp lớn nhất + số tệp > 1.000 dòng), phiên bản ba điểm
+(`Cargo.toml` / `editors/vscode/package.json` / `web/server/vis.toml`), số liệu
+SPEC/WASI/bench và các token tài liệu đã lỗi thời (ST-885).
 
     bin/vis-state-check
     bin/vis-state-check --root /đường/dẫn/repo --quiet
@@ -100,6 +102,38 @@ def max_src(root: Path) -> tuple[int, str, int] | None:
         if n > 1000:
             over += 1
     return mx, mf, over
+
+
+def count_wasi_moc(path: Path) -> dict[str, str]:
+    """Đọc bộ số WASI mốc H_code từ `bin/vis-targets` (nguồn hiển thị duy nhất)."""
+    s = read(path)
+    if s is None:
+        return {}
+    out: dict[str, str] = {}
+    for name in ("vis-wasm-sem", "vis-wasm-suite", "vis-wasm-conformance"):
+        m = re.search(
+            rf"printf[^\n]*\b{name}\b[^\n]*lần cuối H_code: (\d+)(?:/(\d+)|×2)",
+            s,
+        )
+        if m:
+            out[name] = f"{m.group(1)}/{m.group(2)}" if m.group(2) else f"{m.group(1)}×2"
+    return out
+
+
+def doc_lines_effective(text: str, historical_quotes: bool) -> list[tuple[int, str]]:
+    """Dòng tài liệu đang hiệu lực; bỏ khối trích dẫn lịch sử có nhãn ngày/mốc."""
+    out: list[tuple[int, str]] = []
+    skip_quote = False
+    for n, line in enumerate(text.splitlines(), 1):
+        if historical_quotes and line.startswith(">"):
+            if not skip_quote and re.search(r"mốc lịch sử|Cập nhật 2026-12-1\d", line):
+                skip_quote = True
+            if skip_quote:
+                continue
+        else:
+            skip_quote = False
+        out.append((n, line))
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -199,6 +233,134 @@ def main(argv: list[str] | None = None) -> int:
         one("max src", a_arch, r"max `src/` (\d+) dòng", str(mx), "agent/ACTIVE.md")
         one("tệp >1.000", r_inv, r"(\d+) tệp >1\.000", str(over), "agent/ROADMAP.md")
         one("max src (path)", a_arch, r"max `src/` \d+ dòng \(`([^`]+)`\)", mf, "agent/ACTIVE.md")
+
+    # ---------- ST-885: kiểm thật tài liệu & phiên bản ----------
+    # C1. Ba điểm phiên bản phải khớp nhau.
+    def _ver(text: str | None, pat: str) -> str | None:
+        if text is None:
+            return None
+        m = re.search(pat, text)
+        return m.group(1) if m else None
+
+    v_cargo = _ver(read(root / "Cargo.toml"),
+                   r"(?ms)^\[workspace\.package\].*?^version\s*=\s*\"([^\"]+)\"")
+    v_code = _ver(read(root / "editors/vscode/package.json"),
+                  r'"version"\s*:\s*"([^"]+)"')
+    v_web = _ver(read(root / "web/server/vis.toml"),
+                 r"(?ms)^\[package\].*?^version\s*=\s*\"([^\"]+)\"")
+    versions = {"Cargo.toml": v_cargo, "editors/vscode/package.json": v_code,
+                "web/server/vis.toml": v_web}
+    present = {k: v for k, v in versions.items() if v is not None}
+    if len(present) >= 2 and len(set(present.values())) > 1:
+        detail = ", ".join(f"{k}={v}" for k, v in present.items())
+        loi.append(f"SỐ-LIỆU phiên bản: lệch ba điểm ({detail})")
+
+    spec = read(root / "docs/SPEC.md")
+
+    # C2. API-STD (hàm + module) trong cả 5 README.
+    if api is not None:
+        n_api, m_api = api
+        for rname in ("README.md", "README.en.md", "README.ja.md", "README.zh.md", "README.ko.md"):
+            rt = read(root / rname)
+            if rt is None:
+                continue
+            hits = [l for l in rt.splitlines() if "API-STD = " in l]
+            if not hits:
+                loi.append(f"SỐ-LIỆU API-STD: thiếu `API-STD = ` ở {rname}")
+                continue
+            for line in hits:
+                m = re.search(r"API-STD = (\d+)", line)
+                if m and m.group(1) != str(n_api):
+                    loi.append(f"SỐ-LIỆU API-STD: {rname} ghi {m.group(1)} ≠ thực tế {n_api}")
+                mm = re.search(r"(?<!\d)(\d+)\s*(?:module|モジュール|个模块|개 모듈)", line)
+                if mm and int(mm.group(1)) != m_api:
+                    loi.append(f"SỐ-LIỆU API-STD module: {rname} ghi {mm.group(1)} ≠ thực tế {m_api}")
+
+    # C3/C4/C9. Sự thật trong SPEC.md.
+    if spec is not None:
+        m = re.search(r"(\d+)/12 bài benchmark thắng Python runtime", spec)
+        if not m:
+            loi.append("SỐ-LIỆU SPEC bench: thiếu mốc `N/12 bài benchmark thắng Python runtime`")
+        elif m.group(1) != "9":
+            loi.append(f"SỐ-LIỆU SPEC bench: ghi {m.group(1)}/12 ≠ thực tế 9/12 (R174)")
+        moc = count_wasi_moc(root / "bin/vis-targets")
+        if moc:
+            for name, pat in (
+                ("vis-wasm-suite", r"vis-wasm-suite`?\s+(\d+/\d+)"),
+                ("vis-wasm-sem", r"vis-wasm-sem`?\s+(\d+/\d+)"),
+                ("vis-wasm-conformance", r"vis-wasm-conformance`?\s+(\d+×2)"),
+            ):
+                want = moc.get(name)
+                if not want:
+                    continue
+                found = [x.group(1) for x in re.finditer(pat, spec)]
+                if not found:
+                    loi.append(f"SỐ-LIỆU SPEC WASI: thiếu số cho {name}")
+                for got in found:
+                    if got != want:
+                        loi.append(f"SỐ-LIỆU SPEC WASI: {name} ghi {got} ≠ vis-targets {want}")
+        if "bin|lib|cli|http|etl" not in spec:
+            loi.append("SỐ-LIỆU SPEC template: thiếu `bin|lib|cli|http|etl`")
+        if "vendor/<name>@<ver>" not in spec:
+            loi.append("SỐ-LIỆU SPEC bundle: thiếu `vendor/<name>@<ver>`")
+
+    # C5–C8/C10. Token tài liệu lỗi thời trên danh sách tệp đang hiệu lực.
+    effective = [
+        "README.md", "README.en.md", "README.ja.md", "README.zh.md", "README.ko.md",
+        "docs/SPEC.md", "docs/cli.md", "docs/getting-started.md", "CHEAT-SHEET-ViScript.md",
+        "docs/faq.md", "docs/han-che-ngon-ngu.md", "docs/chan-doan-da-ngu.md",
+        "docs/thu-vien-chuan.md", "docs/xu-ly-du-an.md", "docs/xu-ly-loi.md",
+        "docs/xu-ly-cau-hinh.md", "docs/xu-ly-loi-thuong-gap.md", "docs/go-loi-viscript.md",
+        "docs/xu-ly-hieu-nang.md", "docs/xu-ly-kiem-thu.md",
+        "docs/en/cli.md", "docs/ja/cli.md", "docs/zh/cli.md", "docs/ko/cli.md",
+        "docs/en/getting-started.md", "docs/ja/getting-started.md",
+        "docs/zh/getting-started.md", "docs/ko/getting-started.md",
+    ]
+    tokens = (
+        ("mã cũ 57", r"(?<!\d)57\s*(?:mã|codes|件|个|개)|API-CODES\s*=\s*57"),
+        ("ngôn ngữ 3 cũ", r"(?:--lang\s+vi\|en\|ja(?!\|zh))|(?:VIS_LANG=vi\|en\|ja(?!\|zh))"),
+        ("gói cũ", r"vis pkg migrate|vis\.lock v3|\.vis/pkg/|vis pkg lock\b"),
+        ("bố cục vis new cũ", r"test/sem/smoke\.vis|\bvis (?:run|check) main\.vis\b|xin-hello\.vis|cli-hello\.vis"),
+        ("fmt in-place", r"Format in place|format in place|その場で整形|就地格式化|제자리 포맷"),
+    )
+    allow_vm = re.compile(r"gỡ|legacy|removed|không còn|bị từ chối|削除|移除|제거|旧フラグ|旧标志|레거시|không truyền")
+    for rel in effective:
+        text = read(root / rel)
+        if text is None:
+            continue
+        lines = doc_lines_effective(text, historical_quotes=(rel == "docs/chan-doan-da-ngu.md"))
+        for idx, (n, line) in enumerate(lines):
+            for label, pat in tokens:
+                if re.search(pat, line):
+                    loi.append(f"SỐ-LIỆU token-cũ: {rel}:{n} chứa `{label}` — xem ST-885")
+            if "--vm" in line:
+                ctx = line + " " + (lines[idx + 1][1] if idx + 1 < len(lines) else "")
+                if not allow_vm.search(ctx):
+                    loi.append(f"SỐ-LIỆU token-cũ: {rel}:{n} nhắc `--vm` không kèm ngữ cảnh đã gỡ")
+
+    # C6. Exit 4 hiện diện ở mọi bảng mã thoát; bản dịch không ghi mã 3 = Reserved.
+    exit4_files = [
+        "docs/cli.md", "docs/getting-started.md", "CHEAT-SHEET-ViScript.md",
+        "docs/en/getting-started.md", "docs/ja/getting-started.md",
+        "docs/zh/getting-started.md", "docs/ko/getting-started.md",
+    ]
+    for rel in exit4_files:
+        text = read(root / rel)
+        if text is None:
+            continue
+        ok4 = any(
+            re.search(r"(?<!\d)4(?!\d)", l) and "sandbox-check" in l and "LSM" in l
+            for l in text.splitlines()
+        )
+        if not ok4:
+            loi.append(f"SỐ-LIỆU exit-4: {rel} thiếu hàng mã `4` nghĩa LSM (--sandbox-check)")
+    for rel in ("docs/en/getting-started.md", "docs/ja/getting-started.md",
+                "docs/zh/getting-started.md", "docs/ko/getting-started.md"):
+        text = read(root / rel)
+        if text is not None and re.search(
+            r"\|\s*3\s*\|\s*(?:Reserved|予約済み|保留|예약됨)", text
+        ):
+            loi.append(f"SỐ-LIỆU exit-3: {rel} còn ghi mã 3 là Reserved")
 
     if loi:
         for line in loi:

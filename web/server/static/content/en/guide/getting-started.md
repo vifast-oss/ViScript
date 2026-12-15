@@ -81,7 +81,7 @@ When you want to run real files, use the full standard library, or create a proj
 
 ## 5. Keep learning
 
-- **Tour**: 22 ordered lessons, each runs with one click.
+- **Tour**: 23 ordered lessons, each runs with one click.
 - **Reference**: condensed syntax for quick lookup while writing.
 - **Common errors**: exit-code table and fixes for the most frequent errors.
 

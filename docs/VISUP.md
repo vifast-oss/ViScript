@@ -82,13 +82,16 @@ $VIS_HOME/
       bin/vis(.exe)
       LICENSE-*
       SHA256SUMS
-      manifest.json
+      manifest.json   # metadata toolchain (không phải manifest.json gói cũ đã gỡ)
       components/
         <name>/...
+  store/
+    pkg/         # Global Store bất biến: <name>@<ver>/ + .vis-tree.sha256
+    tmp/         # staging ghi nguyên tử -> rename vào store/pkg
   channels/
     stable
     beta
-  cache/       # cache gói/registry (ST-880b)
+  cache/       # cache gói/registry/index (ST-880b)
   downloads/
   tmp/
   settings.toml

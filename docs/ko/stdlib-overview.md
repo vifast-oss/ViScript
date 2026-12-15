@@ -5,7 +5,7 @@
 
 릴리스 `v0.7.0`은 공개 표준 라이브러리 API를 **29개 모듈의 457개 함수**로
 동결했습니다(`std/bit`·`std/term` 추가, `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out` + `ProcOut`, 스트리밍 I/O, Windows CSPRNG 포함. 이전 릴리스 `v0.6.0`은 27개 모듈 420개 함수). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며,
-웹 [참조 페이지](https://viscript.vifast.org/en/guide/reference)는
+웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)는
 필터 상자와 함께 이를 렌더링합니다.
 
 모듈들은 `std.*` 네임스페이스를 그룹화합니다: 인수, 컬렉션, 문자열,
