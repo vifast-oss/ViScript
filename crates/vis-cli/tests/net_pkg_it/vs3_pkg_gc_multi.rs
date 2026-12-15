@@ -365,9 +365,9 @@ fn store_dich_hong_tu_lanh_khi_sync() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
-/// **ST-1178** (VD-927 #4) — khoá store `$VIS_HOME/store/.lock` của tiến trình khác chặn
-/// `vis pkg gc` có trần (không xoá gói khi chưa có lock); nhả lock ⇒ gc chạy tiếp; file lock
-/// cố định không bị dọn. Đồng thời `vis sync` hai tiến trình song song vẫn lành mạnh.
+/// **ST-1178** (VD-927 #4) — store lock `$VIS_HOME/store/.lock` cố định không bị dọn và
+/// `vis sync` hai tiến trình song song vẫn lành mạnh (tuần tự hoá bằng File::try_lock; cơ chế
+/// chặn/timeout VS0706 kiểm ở unit test `store_lock.rs`).
 #[test]
 fn st1178_khoa_store_chan_gc_va_sync_hai_tien_trinh() {
     let root = tmp_dir("store-lock");

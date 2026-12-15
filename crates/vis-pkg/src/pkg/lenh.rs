@@ -398,8 +398,18 @@ fn cai_tu_khoa(
                         return Err(e);
                     }
                     Err(_) => {
-                        // **ST-883/ST-1178**: tự lành dưới khoá store để khỏi đua install khác.
+                        // **ST-883/ST-1178**: tự lành dưới khoá store; kiểm lại dưới khoá để
+                        // không xoá gói hợp lệ vừa được tiến trình khác cài (TOCTOU).
                         let _khoa = super::store_lock::khoa_kho()?;
+                        let hop_le = std::fs::symlink_metadata(&dest)
+                            .map(|md| md.file_type().is_dir() && !md.file_type().is_symlink())
+                            .unwrap_or(false)
+                            && store::kiem_thu_muc(&dest, tree, &g.name, &g.version).is_ok();
+                        if hop_le {
+                            store::GoiNoiDung::kiem_entry(&dest, &g.entry)?;
+                            store::chan_dir(&dest);
+                            continue;
+                        }
                         store::xoa_cay(&dest).map_err(|e| {
                             format!(
                                 "không dọn được đích hỏng `{}` để tự lành: {e}",

@@ -42,10 +42,41 @@ pub(crate) fn khoa_tep(p: &Path, cho_toi_da: Duration) -> Result<KhoaTep, String
     {
         use std::os::unix::fs::OpenOptionsExt;
         #[cfg(any(target_os = "linux", target_os = "android"))]
-        const O_NONBLOCK: i32 = 0o4000;
+        const FLAGS: i32 = 0o4000; // O_NONBLOCK
         #[cfg(not(any(target_os = "linux", target_os = "android")))]
-        const O_NONBLOCK: i32 = 0x0004;
-        opts.custom_flags(O_NONBLOCK);
+        const FLAGS: i32 = 0x0004; // O_NONBLOCK
+        #[cfg(any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "openbsd",
+            target_os = "netbsd",
+            target_os = "dragonfly"
+        ))]
+        const NOFOLLOW: i32 = {
+            #[cfg(any(target_os = "linux", target_os = "android"))]
+            {
+                0o400000 // O_NOFOLLOW
+            }
+            #[cfg(not(any(target_os = "linux", target_os = "android")))]
+            {
+                0x0100 // O_NOFOLLOW
+            }
+        };
+        #[cfg(not(any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "openbsd",
+            target_os = "netbsd",
+            target_os = "dragonfly"
+        )))]
+        const NOFOLLOW: i32 = 0;
+        opts.custom_flags(FLAGS | NOFOLLOW);
     }
     let f = opts.open(p).map_err(|e| {
         format!(
@@ -68,8 +99,9 @@ pub(crate) fn khoa_tep(p: &Path, cho_toi_da: Duration) -> Result<KhoaTep, String
             p.display()
         ));
     }
-    if let Ok(md2) = std::fs::symlink_metadata(p) {
-        if md2.file_type().is_symlink() || !md2.file_type().is_file() {
+    match std::fs::symlink_metadata(p) {
+        Ok(md2) if md2.file_type().is_file() && !md2.file_type().is_symlink() => {}
+        _ => {
             return Err(format!(
                 "{}: `{}` bị đổi loại tệp khi mở khoá",
                 vis_diag::code(706),
@@ -110,7 +142,13 @@ pub(crate) fn khoa_tep(p: &Path, cho_toi_da: Duration) -> Result<KhoaTep, String
 pub(super) fn khoa_kho() -> Result<KhoaTep, String> {
     let p = duong_khoa_store();
     if let Some(d) = p.parent() {
-        std::fs::create_dir_all(d).map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
+        std::fs::create_dir_all(d).map_err(|e| {
+            format!(
+                "{}: không tạo được `{}`: {e}",
+                vis_diag::code(706),
+                d.display()
+            )
+        })?;
     }
     khoa_tep(&p, CHO_TOI_DA)
 }
