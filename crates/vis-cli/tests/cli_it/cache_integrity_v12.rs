@@ -437,3 +437,28 @@ fn cache_dich_khong_phai_file_thuong_van_chay_tu_nguon() {
         let _ = std::fs::remove_dir_all(&cache3);
     }
 }
+
+#[test]
+fn cache_khong_xac_dinh_duoc_thu_muc_exit_khac_0() {
+    for co in [&["--path"][..], &["--clear"][..], &[][..]] {
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .current_dir(goc())
+            .env_remove("VIS_CACHE_DIR")
+            .env_remove("XDG_CACHE_HOME")
+            .env_remove("HOME")
+            .env_remove("USERPROFILE")
+            .arg("cache")
+            .args(co)
+            .output()
+            .expect("chạy vis cache");
+        let c = o.status.code().unwrap_or(-1);
+        let e = String::from_utf8_lossy(&o.stderr);
+        assert_eq!(c, 2, "{co:?}: {e}");
+        assert!(e.contains("không xác định được thư mục cache"), "{e}");
+        assert!(
+            o.stdout.is_empty(),
+            "{co:?}: {:?}",
+            String::from_utf8_lossy(&o.stdout)
+        );
+    }
+}

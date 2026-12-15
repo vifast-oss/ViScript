@@ -174,17 +174,25 @@ fn main() -> ExitCode {
         // ST-23: quản lý cache bytecode.
         Some("cache") => match args.get(1).map(String::as_str) {
             Some("--clear") => {
+                // **ST-1107**: không suy ra được thư mục cache là lỗi môi trường, không exit 0.
+                if cache::thu_muc().is_none() {
+                    eprintln!("vis cache: không xác định được thư mục cache");
+                    return ExitCode::from(2);
+                }
                 let n = cache::xoa();
                 eprintln!("vis cache: đã xoá {n} tệp");
                 ExitCode::from(0)
             }
-            Some("--path") | None => {
-                match cache::thu_muc() {
-                    Some(p) => println!("{}", p.display()),
-                    None => eprintln!("vis cache: không xác định được thư mục cache"),
+            Some("--path") | None => match cache::thu_muc() {
+                Some(p) => {
+                    println!("{}", p.display());
+                    ExitCode::from(0)
                 }
-                ExitCode::from(0)
-            }
+                None => {
+                    eprintln!("vis cache: không xác định được thư mục cache");
+                    ExitCode::from(2)
+                }
+            },
             Some(khac) => {
                 eprintln!("vis cache: cờ lạ `{khac}` (dùng --clear | --path)");
                 ExitCode::from(2)
