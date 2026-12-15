@@ -33,6 +33,43 @@ use vish_term::{AnsiPosix, ColorMode, Severity, Terminal, ViTermFramed};
 /// **ST-893** — trần buffer chờ đa dòng của REPL (chống treo khi dán khối khổng lồ).
 const MAX_PENDING_BYTES: usize = 1024 * 1024;
 
+/// **ST-1064** — trần tệp `:load` (16 MiB, cùng trần nạp nguồn CLI/loader).
+const MAX_LOAD_BYTES: usize = 16 * 1024 * 1024;
+
+/// **ST-1064** — đọc tệp `:load` có trần: từ chối FIFO/không phải tệp thường trước khi mở,
+/// đọc handle `take(max+1)`, UTF-8 giữ nguyên thông điệp chuẩn thư viện.
+fn doc_tep_load(path: &str) -> io::Result<String> {
+    use std::io::Read;
+    let md = std::fs::metadata(path)?;
+    if !md.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
+    if md.len() > MAX_LOAD_BYTES as u64 {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("vượt trần {MAX_LOAD_BYTES} byte"),
+        ));
+    }
+    let f = std::fs::File::open(path)?;
+    let mut raw = Vec::new();
+    f.take((MAX_LOAD_BYTES as u64) + 1).read_to_end(&mut raw)?;
+    if raw.len() > MAX_LOAD_BYTES {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("vượt trần {MAX_LOAD_BYTES} byte"),
+        ));
+    }
+    String::from_utf8(raw).map_err(|_| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "stream did not contain valid UTF-8",
+        )
+    })
+}
+
 /// Định dạng đầu ra của `vis repl`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Format {
@@ -449,7 +486,7 @@ impl Phien {
                             true,
                         );
                     }
-                    return match std::fs::read_to_string(path) {
+                    return match doc_tep_load(path) {
                         Err(e) => (
                             vec![SuKien::Loi(format!(
                                 "vis repl: không đọc được `{path}`: {e}"
@@ -918,5 +955,21 @@ mod pty_tests {
             out.contains("1\n"),
             "khối comment lớn phải chạy: {out:?} {err:?}"
         );
+    }
+    #[test]
+    fn st1064_repl_load_tu_choi_tep_qua_tran() {
+        let d = std::env::temp_dir().join(format!("vis-repl-1064-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("lon.vis");
+        let f = std::fs::File::create(&p).unwrap();
+        f.set_len(16 * 1024 * 1024 + 1).unwrap();
+        drop(f);
+        let input = format!(":load {}\nprint(2)\n:quit\n", p.display());
+        let (ma, out, err) = chay_phien(&input, false, Format::Text);
+        assert_eq!(ma, 0, "{err}");
+        assert!(out.contains("2\n"), "phiên sống tiếp: {out:?}");
+        assert!(err.contains("vượt trần"), "{err:?}");
+        let _ = std::fs::remove_dir_all(&d);
     }
 }
