@@ -16,6 +16,7 @@ pub mod rand;
 #[path = "net/quyen.rs"]
 pub mod net_quyen;
 pub mod ngoai;
+mod ngoai_stream;
 pub mod quyen;
 #[path = "quyen/chuan.rs"]
 pub mod quyen_chuan;
