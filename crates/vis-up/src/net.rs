@@ -562,10 +562,11 @@ fn decode_chunked(mut data: &[u8], limit: usize) -> Result<Vec<u8>, String> {
         if size == 0 {
             break;
         }
-        if out.len() + size > limit {
+        // **ST-1036**: tránh tràn cộng khi chunk-size khổng lồ (usize::MAX).
+        if size > limit.saturating_sub(out.len()) {
             return Err(format!("visup: phản hồi vượt giới hạn {limit} byte"));
         }
-        if data.len() < size + 2 {
+        if data.len() < size.saturating_add(2) {
             return Err("visup: chunk bị cắt ngắn".to_string());
         }
         if &data[size..size + 2] != b"\r\n" {

@@ -666,6 +666,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn st1027_tar_khong_ghi_xuyen_symlink_trong_dich() {
         use std::io::Write;

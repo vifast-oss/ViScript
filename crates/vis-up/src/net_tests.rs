@@ -111,3 +111,14 @@ fn st1028_ket_noi_co_han_va_parser_chat() {
         assert!(super::parse_url(bad).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn st1036_chunk_size_khong_tran_so_hoc() {
+    // Chunk size usize::MAX sau chunk hợp lệ không được panic.
+    let raw =
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\nffffffffffffffff\r\n";
+    assert!(parse_http_response(raw, 64).is_err());
+    let raw2 =
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\nfffffffffffffffe\r\n";
+    assert!(parse_http_response(raw2, 64).is_err());
+}
