@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-906`, 2026-12-15). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-907`, 2026-12-15). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **895** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **896** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -909,3 +909,4 @@
 | VD-904 | Chốt `ST-878` (`ADR-032`): `assert_eq`/`assert_ne`/`assert_err`, `bench fn`/`vis bench` & `time.monotonic_ns` (Agent 0, 2026-12-15) | đã chốt | 12306 |
 | VD-905 | Chốt `ST-879`: Công cụ DX (`fmt --normalize-use`, LSP Module v2.1/`pub(test)`, REPL test, grammar VS Code, dogfood `use std:`, bin-hardening đợt 3 `-e`) | đã chốt | 12329 |
 | VD-906 | Chốt `ST-880`: `vis.toml` v2 duy nhất, `$VIS_HOME` Atomic Store, `vis.lock` v4 TOML & Strict Loader đa major (Agent 0, 2026-12-15) | đã chốt | 12368 |
+| VD-907 | Chốt `ST-880b`: CLI gói cấp 1, Sparse Index `vispkg-sparse2`, 4 nguồn, auto-sync & gỡ `--vm` (Agent 0, 2026-12-15) | đã chốt | 12380 |
