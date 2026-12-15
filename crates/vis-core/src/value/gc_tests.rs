@@ -593,6 +593,158 @@ fn st966_pha1a_stream_borrow_fail_khong_bi_dong_bang_cache() {
     drop(giu);
 }
 
+fn mk_chan_st966(id: u32, mark: Option<i64>) -> Rc<RefCell<crate::value::runtime::Chan>> {
+    let mut buf = std::collections::VecDeque::new();
+    if let Some(v) = mark {
+        buf.push_back(Value::Int(v));
+    }
+    Rc::new(RefCell::new(crate::value::runtime::Chan {
+        id,
+        cap: 4,
+        buf,
+        closed: false,
+        shared: None,
+        send_waiters: std::collections::VecDeque::new(),
+        recv_waiters: std::collections::VecDeque::new(),
+        recv_values: HashMap::new(),
+    }))
+}
+
+/// **ST-966 Pha 1B** — env chết giữ chuỗi list sâu 12 đáy là closure trỏ về env:
+/// cắt lặp theo gốc vẫn phát hiện cạnh biên và thu sạch chu trình.
+#[test]
+fn st966_gom1b_chuoi_chet_duoc_thu() {
+    reset_for_test();
+    let a = mk_env();
+    let mut v = mk_closure(Rc::clone(&a));
+    for _ in 0..12 {
+        v = Value::list(vec![v]);
+    }
+    a.borrow_mut().insert(1, v);
+    track_env(&a);
+    drop(a);
+    let st = collect();
+    assert_eq!(
+        st.live_after, 0,
+        "chuỗi chu trình chết phải thu sạch: {st:?}"
+    );
+    assert!(st.collected >= 1);
+}
+
+/// **ST-966 Pha 1B** — container chia sẻ trên cùng một gốc (list chứa hai bản closure
+/// cùng trỏ về env): lần bung thứ hai bị cắt nhưng chu trình vẫn được thu sạch.
+#[test]
+fn st966_gom1b_chia_se_cung_goc_van_thu() {
+    reset_for_test();
+    let a = mk_env();
+    let cl = mk_closure(Rc::clone(&a));
+    let shared = Value::list(vec![cl.clone(), cl]);
+    a.borrow_mut().insert(1, shared);
+    track_env(&a);
+    drop(a);
+    let st = collect();
+    assert_eq!(st.live_after, 0, "chu trình chia sẻ phải thu sạch: {st:?}");
+}
+
+/// **ST-966 Pha 1A** — chuỗi lồng sâu 300 vượt trần cache: đường fallback không cache
+/// vẫn cho bản đồ đếm khớp oracle.
+#[test]
+fn st966_pha1a_chuoi_sau_vuot_nguong_khop_oracle() {
+    let mut cur = Value::Int(1);
+    for _ in 0..300 {
+        cur = Value::list(vec![cur]);
+    }
+    let m = doi_chieu_dem(&[cur]);
+    assert_eq!(m.len(), 300);
+}
+
+/// **ST-966 Pha 1B** — DAG chia sẻ còn sống ngoài (đáy là Chan có đánh dấu) nằm trong
+/// env chết: `collect` không được xoá nhầm chan.
+#[test]
+fn st966_gom1b_dag_chia_se_giu_song() {
+    reset_for_test();
+    let c = mk_chan_st966(70, Some(42));
+    let mut root = Value::Chan(Rc::clone(&c));
+    for _ in 0..8 {
+        let r = root.clone();
+        root = Value::list(vec![r.clone(), r]);
+    }
+    let a = mk_env();
+    let self_cl = mk_closure(Rc::clone(&a));
+    a.borrow_mut().insert(1, self_cl);
+    a.borrow_mut().insert(2, root.clone());
+    track_env(&a);
+    track_chan(&c);
+    drop(a);
+    drop(c);
+    let _ = collect();
+    let mut cur = root.clone();
+    while let Value::List(xs) = cur {
+        cur = xs[0].clone();
+    }
+    match cur {
+        Value::Chan(ch) => {
+            assert!(matches!(ch.borrow().buf.front(), Some(Value::Int(42))));
+        }
+        other => panic!("đáy DAG phải là chan, được {other:?}"),
+    }
+}
+
+/// **ST-966 Pha 1B** — hai gốc cùng trỏ container chia sẻ X (X chứa Chan E): gốc chết A
+/// trừ ext của E về 0, gốc sống B phải vẫn ghi cạnh B→E (cắt lặp phải theo gốc).
+#[test]
+fn st966_gom1b_hai_goc_cung_dag() {
+    reset_for_test();
+    let e = mk_chan_st966(71, Some(99));
+    let x: Rc<Vec<Value>> = Rc::new(vec![Value::Chan(Rc::clone(&e))]);
+    let a = mk_env();
+    let self_cl = mk_closure(Rc::clone(&a));
+    a.borrow_mut().insert(1, self_cl);
+    a.borrow_mut().insert(2, Value::list_rc(Rc::clone(&x)));
+    let b = mk_env();
+    b.borrow_mut().insert(1, Value::list_rc(Rc::clone(&x)));
+    let keep_b = Rc::clone(&b);
+    track_env(&a);
+    track_env(&b);
+    track_chan(&e);
+    drop(a);
+    drop(b);
+    drop(e);
+    drop(x);
+    let st = collect();
+    let got = match &keep_b.borrow()[&1] {
+        Value::List(xs) => match &xs[0] {
+            Value::Chan(ch) => ch.borrow().buf.front().cloned(),
+            other => panic!("X[0] phải là chan: {other:?}"),
+        },
+        other => panic!("B[1] phải là list: {other:?}"),
+    };
+    assert!(
+        matches!(got, Some(Value::Int(99))),
+        "Chan E bị xoá nhầm: {st:?}"
+    );
+}
+
+/// **ST-966 Pha 1B** — env có hai ô cùng trỏ một container chia sẻ, container chứa chan,
+/// chan chứa closure trỏ lại env: thu sạch, không trừ thiếu/thừa ext_rc.
+#[test]
+fn st966_gom1b_chan_hai_o_cung_goc() {
+    reset_for_test();
+    let a = mk_env();
+    let ch = mk_chan_st966(72, None);
+    let cl = mk_closure(Rc::clone(&a));
+    ch.borrow_mut().buf.push_back(cl);
+    let shared = Value::list(vec![Value::Chan(Rc::clone(&ch))]);
+    a.borrow_mut().insert(1, shared.clone());
+    a.borrow_mut().insert(2, shared);
+    track_env(&a);
+    track_chan(&ch);
+    drop(a);
+    drop(ch);
+    let st = collect();
+    assert_eq!(st.live_after, 0, "chu trình phải thu sạch: {st:?}");
+}
+
 /// **ST-418a (VD-499)**: Bẫy 4 — StreamSrc::Set chia sẻ không được bị GC xoá nhầm.
 #[test]
 fn bay4_stream_set_chia_se_khong_xoa_nham() {
