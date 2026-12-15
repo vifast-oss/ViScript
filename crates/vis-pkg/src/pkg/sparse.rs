@@ -161,7 +161,18 @@ pub(super) fn doc_index(
         }
         let sig = json_ok_str(mk.as_slice(), "signature_ed25519")
             .or_else(|| json_ok_str(mk.as_slice(), "sig"));
-        let yanked = matches!(lay(mk.as_slice(), "yanked"), Some(Value::Bool(true)));
+        // **ST-1126**: fail-closed kiểu trường bảo mật: `yanked` chỉ bool/null (không nhận
+        // chuỗi "true" thành false), `deps` chỉ object/null (không nuốt mảng im lặng).
+        let yanked = match lay(mk.as_slice(), "yanked") {
+            None => false,
+            Some(v) if v.is_none() || matches!(v, Value::Unit) => false,
+            Some(Value::Bool(b)) => *b,
+            Some(_) => {
+                return Err(lo_i(format!(
+                    "Sparse Index `{ten}@{ver_s}`: `yanked` phải là bool"
+                )))
+            }
+        };
         let mut deps_toml: BTreeMap<String, DepToml> = BTreeMap::new();
         if let Some(dv) = lay(mk.as_slice(), "deps") {
             match dv {
@@ -176,7 +187,7 @@ pub(super) fn doc_index(
                         deps_toml.insert(alias.to_string(), d);
                     }
                 }
-                Value::List(_) | Value::Unit => {}
+                v if v.is_none() || matches!(v, Value::Unit) => {}
                 _ => {
                     return Err(lo_i(format!(
                         "Sparse Index `{ten}@{ver_s}`: `deps` phải là object"
@@ -898,5 +909,26 @@ mod tests {
         let e2 = doc_bytes_gioi_han(&d, archive::MAX_TAR).unwrap_err();
         assert_eq!(e2.kind(), std::io::ErrorKind::InvalidInput);
         let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1126_index_khong_fail_open_kieu_yanked_va_deps() {
+        let mut net = KhongMang;
+        let cat = Catalog::moi(PathBuf::from("."), "/tmp/reg".into(), &mut net);
+        let base = index_json("src/lib.vis");
+        let bad_yanked = base.replace("\"deps\":{}", "\"deps\":{},\"yanked\":\"true\"");
+        let e = doc_index(&cat, "aa", "/tmp/reg", &bad_yanked).unwrap_err();
+        assert!(e.contains("yanked") && e.contains("bool"), "{e}");
+        let bad_deps = base.replace("\"deps\":{}", "\"deps\":[]");
+        let e2 = doc_index(&cat, "aa", "/tmp/reg", &bad_deps).unwrap_err();
+        assert!(e2.contains("deps") && e2.contains("object"), "{e2}");
+        let ok_true = base.replace("\"deps\":{}", "\"deps\":{},\"yanked\":true");
+        let ds = doc_index(&cat, "aa", "/tmp/reg", &ok_true).unwrap();
+        assert_eq!(ds.len(), 1);
+        assert!(ds[0].yanked);
+        let ok_null = base.replace("\"deps\":{}", "\"deps\":null");
+        assert_eq!(
+            doc_index(&cat, "aa", "/tmp/reg", &ok_null).unwrap().len(),
+            1
+        );
     }
 }
