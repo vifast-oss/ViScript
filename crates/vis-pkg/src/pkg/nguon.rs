@@ -163,7 +163,7 @@ impl<'a> Catalog<'a> {
                     "`{alias}` dùng `workspace = true` nhưng không có `[workspace.dependencies]` tương ứng"
                 ));
             }
-            if !la_ten_hop_le(alias) && !alias.contains('_') && !alias.contains('-') {
+            if !la_ten_hop_le(alias) {
                 return Err(format!("tên phụ thuộc `{alias}` không hợp lệ"));
             }
             let mut target = dep.package.clone().unwrap_or_else(|| alias.clone());

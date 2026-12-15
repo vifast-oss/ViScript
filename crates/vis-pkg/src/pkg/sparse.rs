@@ -679,6 +679,25 @@ mod tests {
     }
 
     #[test]
+    fn st1158_alias_index_phai_hop_le() {
+        let mut net = KhongMang;
+        let cat = Catalog::moi(PathBuf::from("."), "/tmp/reg".into(), &mut net);
+        for bad in ["Bad_Alias", "Bad Alias_"] {
+            let body = index_json("src/lib.vis").replace(
+                "\"deps\":{}",
+                &format!("\"deps\":{{\"{bad}\":{{\"version\":\"^1.0.0\",\"package\":\"other\"}}}}"),
+            );
+            let e = doc_index(&cat, "aa", "/tmp/reg", &body).unwrap_err();
+            assert!(e.contains("tên phụ thuộc"), "{bad}: {e}");
+        }
+        let body = index_json("src/lib.vis").replace(
+            "\"deps\":{}",
+            "\"deps\":{\"good_alias\":{\"version\":\"^1.0.0\",\"package\":\"other\"}}",
+        );
+        assert!(doc_index(&cat, "aa", "/tmp/reg", &body).is_ok());
+    }
+
+    #[test]
     fn st890_entry_khong_an_toan_bi_tu_choi_va_fuzz_index() {
         let mut net = KhongMang;
         let cat = Catalog::moi(PathBuf::from("."), "/tmp/reg".into(), &mut net);
