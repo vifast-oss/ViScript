@@ -539,6 +539,37 @@ impl<'a> Parser<'a> {
             return Err(self.err("số nguyên không được có 0 đứng đầu"));
         }
         if is_float {
+            // **ST-1115** (TOML 1.0): float phải có `float-int-part` hợp lệ (không `.5`, không
+            // `1.`, không 0 đứng đầu) và exponent/fraction chỉ gồm chữ số.
+            let exp_pos = body.find(['e', 'E']);
+            let (mant, exp) = match exp_pos {
+                Some(i) => (&body[..i], Some(&body[i + 1..])),
+                None => (body, None),
+            };
+            let (int_part, frac) = match mant.split_once('.') {
+                Some((a, b)) => {
+                    if b.contains('.') {
+                        return Err(self.err("số thực không hợp lệ"));
+                    }
+                    (a, Some(b))
+                }
+                None => (mant, None),
+            };
+            let hop_int = !int_part.is_empty()
+                && int_part.bytes().all(|b| b.is_ascii_digit())
+                && !(int_part.len() > 1 && int_part.starts_with('0'));
+            let hop_frac =
+                frac.is_none_or(|b| !b.is_empty() && b.bytes().all(|b| b.is_ascii_digit()));
+            let hop_exp = match exp {
+                None => true,
+                Some(e) => {
+                    let e = e.strip_prefix(['+', '-']).unwrap_or(e);
+                    !e.is_empty() && e.bytes().all(|b| b.is_ascii_digit())
+                }
+            };
+            if !hop_int || !hop_frac || !hop_exp {
+                return Err(self.err("số thực không hợp lệ"));
+            }
             t.parse::<f64>()
                 .map(Node::Float)
                 .map_err(|_| self.err("số thực không hợp lệ"))
