@@ -100,11 +100,11 @@ fn help_tong_va_pkg_du_option_thuc() {
         "help tổng phải nêu lệnh cấp 1 add/remove/sync/update: {o}"
     );
     assert!(
-        o.contains("vis check [--syntax] [--no-extern] [--json] [--with-help]"),
+        o.contains("vis check [--syntax] [--no-extern] [--json [--with-help]]"),
         "help tổng check thiếu --with-help: {o}"
     );
     assert!(
-        o.contains("vis check --stdin [--syntax] [--no-extern] [--json] [--with-help]"),
+        o.contains("vis check --stdin [--syntax] [--no-extern] [--json [--with-help]]"),
         "help tổng check --stdin thiếu --with-help: {o}"
     );
     let (c2, o2, _e2) = chay(&["pkg", "--help"]);
