@@ -143,12 +143,19 @@ fn tach_authority(authority: &str, mac_dinh: u16) -> Result<(String, u16), Strin
             )
         };
         (h, c)
-    } else if authority.matches(':').count() == 1 {
-        let (h, c) = authority.rsplit_once(':').expect("đã kiểm một dấu `:`");
-        (h, Some(c))
     } else {
-        // Không có cổng (hoặc IPv6 trần — URL chuẩn phải bọc `[]`).
-        (authority, None)
+        let n = authority.matches(':').count();
+        if n == 1 {
+            let (h, c) = authority.rsplit_once(':').expect("đã kiểm một dấu `:`");
+            (h, Some(c))
+        } else if n > 1 {
+            // **ST-1103**: host nhiều `:` không bọc `[]` là authority không hợp lệ theo RFC 3986.
+            return Err(format!(
+                "authority chứa `:` phải bọc `[]` (IPv6): `{authority}`"
+            ));
+        } else {
+            (authority, None)
+        }
     };
     if host.is_empty() {
         return Err(format!("URL thiếu host: `{authority}`"));
@@ -265,5 +272,8 @@ mod tests {
         let e = tach_url("HTTP://example.com/").unwrap_err();
         assert!(e.contains("loopback"), "{e}");
         assert!(tach_url("ftp://127.0.0.1/").is_err());
+        assert!(tach_url("https://127.0.0.1:443:extra/").is_err());
+        assert!(tach_url("https://::1:8080/").is_err());
+        assert!(tach_url("https://[::1]:8443/x").is_ok());
     }
 }
