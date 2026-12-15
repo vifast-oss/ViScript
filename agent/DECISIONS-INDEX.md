@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-911`, 2026-12-15). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-912`, 2026-12-15). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **900** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **901** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -914,3 +914,4 @@
 | VD-909 | Chốt `ADR-033` (`ST-880d`: thay `pub(test)` → `pub(pkg)` + khoá cổng `entry` Phương án A) & duyệt mở Pha Phát hành **`v0.7.0`** (`ST-881`..`ST-882` READY) (Agent 0 & Chủ dự án, 2026-12-15) | đã chốt | 12408 |
 | VD-910 | Chốt `ST-880d` (`ADR-033`): `pub(pkg)` 3 mức tầm nhìn, `pub(pkg) use/from` & khoá cổng `entry` Phương án A (Agent 2, 2026-12-15) | đã chốt | 12426 |
 | VD-911 | Chốt `ST-881`: Pre-Freeze `v0.7.0` (bump `0.7.0`, tài liệu 5 ngữ, rà soát Module v2.1, 3-OS gates, soak/fuzz) (Agent 2, 2026-12-15) | đã chốt | 12438 |
+| VD-912 | Chốt `ST-882`: Phát hành `v0.7.0` Latest (3-OS + VSIX, 13 asset `visup-channel2`, tag annotated, smoke 3 máy, web 5 ngữ) (Agent 2, 2026-12-15) | đã chốt | 12450 |
