@@ -7,8 +7,15 @@ use std::path::Path;
 
 /// Tính SHA-256 của tệp, trả về chuỗi hex thường 64 ký tự.
 pub fn sha256_file(path: &Path) -> Result<String, String> {
-    let mut f = std::fs::File::open(path)
+    // **ST-1124**: mở O_NONBLOCK + chỉ nhận tệp thường trên handle (chặn FIFO/thiết bị).
+    let mut f = crate::archive::mo_tep_thuong(path)
         .map_err(|e| format!("visup: không đọc được `{}`: {e}", path.display()))?;
+    let md = f
+        .metadata()
+        .map_err(|e| format!("visup: không đọc được `{}`: {e}", path.display()))?;
+    if !md.file_type().is_file() {
+        return Err(format!("visup: `{}` không phải tệp thường", path.display()));
+    }
     let mut hasher = Sha256::new();
     let mut buf = [0u8; 64 * 1024];
     loop {
@@ -173,6 +180,17 @@ mod tests {
         drop(f);
         let e = super::verify_dir_sums(&d).unwrap_err();
         assert!(e.contains("vượt quá"), "{e}");
+        #[cfg(unix)]
+        {
+            let fifo = d.join("fifo");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let e2 = super::sha256_file(&fifo).unwrap_err();
+            assert!(e2.contains("tệp thường"), "{e2}");
+        }
         let _ = std::fs::remove_dir_all(&d);
     }
 }

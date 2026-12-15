@@ -42,8 +42,21 @@ impl Settings {
                 TRAN_SETTINGS_BYTES
             ));
         }
-        let mut f = std::fs::File::open(path)
+        let mut f = crate::archive::mo_tep_thuong(path)
             .map_err(|e| format!("visup: không đọc được `{}`: {e}", path.display()))?;
+        let md2 = f
+            .metadata()
+            .map_err(|e| format!("visup: không đọc được `{}`: {e}", path.display()))?;
+        if !md2.file_type().is_file() {
+            return Err(format!("visup: `{}` không phải tệp thường", path.display()));
+        }
+        if md2.len() > TRAN_SETTINGS_BYTES {
+            return Err(format!(
+                "visup: `{}` vượt trần {} byte",
+                path.display(),
+                TRAN_SETTINGS_BYTES
+            ));
+        }
         let mut content = String::new();
         let han = f
             .by_ref()
@@ -366,6 +379,14 @@ mod tests {
             let link = d.join("link.toml");
             std::os::unix::fs::symlink(&ok, &link).unwrap();
             assert!(Settings::load(&link).is_err(), "symlink phải bị từ chối");
+            let fifo = d.join("fifo.toml");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let e = Settings::load(&fifo).unwrap_err();
+            assert!(e.contains("tệp thường"), "{e}");
         }
         let st = Settings::default();
         // Ghi đè nhiều lần không để sót tmp.

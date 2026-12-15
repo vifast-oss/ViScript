@@ -104,7 +104,12 @@ fn doc_nho_gioi_han(p: &Path, max: u64) -> Option<String> {
     if !md.file_type().is_file() || md.len() > max {
         return None;
     }
-    let f = std::fs::File::open(p).ok()?;
+    // **ST-1124**: mở O_NONBLOCK + kiểm lại handle trước khi đọc.
+    let f = crate::archive::mo_tep_thuong(p).ok()?;
+    let md2 = f.metadata().ok()?;
+    if !md2.file_type().is_file() || md2.len() > max {
+        return None;
+    }
     let mut out = String::new();
     let mut take = f.take(max + 1);
     take.read_to_string(&mut out).ok()?;
@@ -267,6 +272,13 @@ mod tests {
             std::fs::write(d.join("that"), "1.2.3").unwrap();
             std::os::unix::fs::symlink(d.join("that"), ch.join("link")).unwrap();
             assert_eq!(giai_kenh(&d, "link").unwrap(), "link");
+            let fifo = ch.join("fifo");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            assert_eq!(giai_kenh(&d, "fifo").unwrap(), "fifo");
         }
         let _ = std::fs::remove_dir_all(&d);
     }

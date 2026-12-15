@@ -14,6 +14,57 @@ pub(crate) const GIOI_HAN_TEP: usize = 256;
 /// Giới hạn kích thước PAX header (S5).
 const GIOI_HAN_PAX: u64 = 1024 * 1024;
 
+/// **ST-1124** — mở chỉ-đọc O_NONBLOCK trên Unix (dùng chung vis-up) để khe metadata→open
+/// không treo FIFO; nền khác giữ `File::open`.
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+pub(crate) fn mo_tep_thuong(p: &Path) -> io::Result<fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    const O_NONBLOCK: i32 = 0o4000;
+    #[cfg(any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    ))]
+    const O_NONBLOCK: i32 = 0x0004;
+    fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(O_NONBLOCK)
+        .open(p)
+}
+
+#[cfg(not(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+)))]
+pub(crate) fn mo_tep_thuong(p: &Path) -> io::Result<fs::File> {
+    fs::File::open(p)
+}
+
 /// **ST-1053** — đọc trọn tệp có trần `max` byte: chỉ tệp thường (kiểm trước khi mở để
 /// FIFO không treo, kiểm lại trên handle chống đua), đọc `take(max+1)`.
 pub(crate) fn doc_tong_co_tran(p: &Path, max: u64) -> Result<Vec<u8>, String> {
@@ -21,7 +72,7 @@ pub(crate) fn doc_tong_co_tran(p: &Path, max: u64) -> Result<Vec<u8>, String> {
     if !md.is_file() {
         return Err(format!("`{}` không phải tệp thường", p.display()));
     }
-    let f = fs::File::open(p).map_err(|e| format!("không đọc `{}`: {e}", p.display()))?;
+    let f = mo_tep_thuong(p).map_err(|e| format!("không đọc `{}`: {e}", p.display()))?;
     if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
         return Err(format!("`{}` không phải tệp thường", p.display()));
     }
