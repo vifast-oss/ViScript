@@ -591,12 +591,12 @@ impl<'a> Parser<'a> {
     }
     fn parse_basic_body(&mut self, multi: bool) -> Result<String, String> {
         let mut out = Vec::new();
-        if multi && matches!(self.peek(), b'\n' | b'\r') {
-            if self.peek() == b'\r' {
-                self.i += 1;
-            }
+        if multi {
+            // **ST-1167**: chỉ nuốt newline mở đầu hợp lệ (LF/CRLF), không nuốt CR đơn.
             if self.peek() == b'\n' {
                 self.i += 1;
+            } else if self.peek() == b'\r' && self.s.get(self.i + 1) == Some(&b'\n') {
+                self.i += 2;
             }
         }
         loop {
@@ -631,12 +631,12 @@ impl<'a> Parser<'a> {
     }
     fn parse_literal_body(&mut self, multi: bool) -> Result<String, String> {
         let mut out = Vec::new();
-        if multi && matches!(self.peek(), b'\n' | b'\r') {
-            if self.peek() == b'\r' {
-                self.i += 1;
-            }
+        if multi {
+            // **ST-1167**: chỉ nuốt newline mở đầu hợp lệ (LF/CRLF), không nuốt CR đơn.
             if self.peek() == b'\n' {
                 self.i += 1;
+            } else if self.peek() == b'\r' && self.s.get(self.i + 1) == Some(&b'\n') {
+                self.i += 2;
             }
         }
         loop {

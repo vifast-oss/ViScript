@@ -470,13 +470,12 @@ impl P<'_> {
             for _ in 0..3 {
                 self.bump();
             }
-            if self.peek() == Some('\n') {
+            // **ST-1167**: chỉ nuốt LF/CRLF sau mở triple quote, không nuốt CR đơn.
+            if self.s[self.i..].starts_with("\r\n") {
                 self.bump();
-            } else if self.peek() == Some('\r') {
                 self.bump();
-                if self.peek() == Some('\n') {
-                    self.bump();
-                }
+            } else if self.peek() == Some('\n') {
+                self.bump();
             }
         } else {
             self.bump();
@@ -552,13 +551,12 @@ impl P<'_> {
             self.bump();
         }
         if ba_nhay {
-            if self.peek() == Some('\n') {
+            // **ST-1167**: chỉ nuốt LF/CRLF sau mở triple quote, không nuốt CR đơn.
+            if self.s[self.i..].starts_with("\r\n") {
                 self.bump();
-            } else if self.peek() == Some('\r') {
                 self.bump();
-                if self.peek() == Some('\n') {
-                    self.bump();
-                }
+            } else if self.peek() == Some('\n') {
+                self.bump();
             }
         }
         let mut out = String::new();
@@ -726,6 +724,8 @@ mod tests {
             "a = 'x\u{1}y'\n",
             "a = \"x\ry\"\n",
             "a = 'x\ry'\n",
+            "a = \"\"\"\rx\"\"\"\n",
+            "a = '''\rx'''\n",
         ] {
             assert!(parse(bad).is_err(), "{bad:?}");
         }

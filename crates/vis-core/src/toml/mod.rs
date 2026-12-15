@@ -264,6 +264,8 @@ world"""
             "x = 'a\rb'\n",
             "x = \"\"\"a\rb\"\"\"\n",
             "x = '''a\rb'''\n",
+            "x = \"\"\"\ra\"\"\"\n",
+            "x = '''\ra'''\n",
         ] {
             assert!(
                 decode(bad).is_err(),
