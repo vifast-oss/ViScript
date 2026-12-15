@@ -462,3 +462,32 @@ fn cache_khong_xac_dinh_duoc_thu_muc_exit_khac_0() {
         );
     }
 }
+
+#[test]
+fn cache_tu_choi_doi_so_thua_khong_xoa() {
+    let cache = std::env::temp_dir().join(format!("vis-cacheint-extra-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&cache);
+    std::fs::create_dir_all(&cache).unwrap();
+    std::fs::write(cache.join("giu.vbc"), b"x").unwrap();
+    for args in [
+        &["--path", "extra"][..],
+        &["--clear", "extra"][..],
+        &["--path", "--clear"][..],
+        &[][..],
+    ] {
+        let extra_arg = args.len() > 1;
+        if !extra_arg {
+            continue;
+        }
+        let (c, o, e) = chay_cache(&cache, args);
+        assert_eq!(c, 2, "{args:?}: out={o:?} err={e:?}");
+        assert!(o.is_empty(), "{args:?}: {o:?}");
+        assert!(e.contains("cờ lạ"), "{args:?}: {e}");
+        assert!(cache.join("giu.vbc").is_file(), "{args:?}: không được xoá");
+    }
+    // `vis cache` với đối số đầu là cờ lạ vẫn báo lỗi như cũ.
+    let (c2, _o2, e2) = chay_cache(&cache, &["--la"]);
+    assert_eq!(c2, 2);
+    assert!(e2.contains("cờ lạ"), "{e2}");
+    let _ = std::fs::remove_dir_all(&cache);
+}

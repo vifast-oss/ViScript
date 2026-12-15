@@ -431,3 +431,12 @@ fn explain_doc_toml_lang() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn explain_list_tu_choi_ma_thua() {
+    let (code, text) = vis(&["explain", "--list", "VS0101"]);
+    assert_eq!(code, 2, "mã thừa với --list phải exit 2: {text}");
+    assert!(text.contains("chỉ đi một mình"), "{text}");
+    let (ok_code, _) = vis(&["explain", "--list"]);
+    assert_eq!(ok_code, 0);
+}

@@ -172,32 +172,39 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         // ST-23: quản lý cache bytecode.
-        Some("cache") => match args.get(1).map(String::as_str) {
-            Some("--clear") => {
-                // **ST-1107**: không suy ra được thư mục cache là lỗi môi trường, không exit 0.
-                if cache::thu_muc().is_none() {
-                    eprintln!("vis cache: không xác định được thư mục cache");
-                    return ExitCode::from(2);
-                }
-                let n = cache::xoa();
-                eprintln!("vis cache: đã xoá {n} tệp");
-                ExitCode::from(0)
+        Some("cache") => {
+            // **ST-1117**: không nuốt đối số thừa (nhất là `--clear extra` không được xoá).
+            if let Some(extra) = args.get(2) {
+                eprintln!("vis cache: cờ lạ `{extra}` (dùng --clear | --path)");
+                return ExitCode::from(2);
             }
-            Some("--path") | None => match cache::thu_muc() {
-                Some(p) => {
-                    println!("{}", p.display());
+            match args.get(1).map(String::as_str) {
+                Some("--clear") => {
+                    // **ST-1107**: không suy ra được thư mục cache là lỗi môi trường, không exit 0.
+                    if cache::thu_muc().is_none() {
+                        eprintln!("vis cache: không xác định được thư mục cache");
+                        return ExitCode::from(2);
+                    }
+                    let n = cache::xoa();
+                    eprintln!("vis cache: đã xoá {n} tệp");
                     ExitCode::from(0)
                 }
-                None => {
-                    eprintln!("vis cache: không xác định được thư mục cache");
+                Some("--path") | None => match cache::thu_muc() {
+                    Some(p) => {
+                        println!("{}", p.display());
+                        ExitCode::from(0)
+                    }
+                    None => {
+                        eprintln!("vis cache: không xác định được thư mục cache");
+                        ExitCode::from(2)
+                    }
+                },
+                Some(khac) => {
+                    eprintln!("vis cache: cờ lạ `{khac}` (dùng --clear | --path)");
                     ExitCode::from(2)
                 }
-            },
-            Some(khac) => {
-                eprintln!("vis cache: cờ lạ `{khac}` (dùng --clear | --path)");
-                ExitCode::from(2)
             }
-        },
+        }
         Some("explain") => {
             // **ST-680 (VD-730)**: `VIS_LANG=vi|en|ja` đặt ngôn ngữ **mặc định** cho sổ mã
             // `vis explain`; `--lang` thắng env; giá trị lạ **bỏ qua** (không làm hỏng CLI).
@@ -346,6 +353,11 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             if list {
+                // **ST-1117**: `--list` chỉ đi một mình; mã thừa không được bị nuốt im lặng.
+                if ma.is_some() {
+                    eprintln!("vis explain: `--list` chỉ đi một mình (không đi với mã)");
+                    return ExitCode::from(2);
+                }
                 if long {
                     eprintln!("vis explain: `--long` chỉ đi với một mã (không đi với `--list`)");
                     return ExitCode::from(2);
