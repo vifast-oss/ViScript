@@ -48,6 +48,9 @@ fn main():
     match fs.read_lines(d + "/a.txt"):
         Ok(xs): print("lines=" + str(xs == ["hi"]))
         Err(e): print("lines loi=" + e.message)
+    match fs.read_lines_stream(d + "/a.txt"):
+        Ok(s): print("lines_stream=" + str(s.collect() == ["hi"]))
+        Err(e): print("lines_stream loi=" + e.message)
     match fs.read_bytes(d + "/bytes.bin"):
         Ok(xs): print("bytes=" + str(xs == [65, 66, 67]))
         Err(e): print("bytes loi=" + e.message)
@@ -279,6 +282,7 @@ fn fs_20_ham_parity_tren_tempdir() {
          size-a=3\n\
          read-a=true\n\
          lines=true\n\
+        lines_stream=true\n\
          bytes=true\n\
          write ok\n\
          write-noi-dung=true\n\

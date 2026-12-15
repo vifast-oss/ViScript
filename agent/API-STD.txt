@@ -50,6 +50,7 @@ csv.encode_with	(list[list[str]], str) -> Result[str, Error]
 csv.parse	(str) -> Result[list[list[str]], Error]
 csv.parse_with	(str, str) -> Result[list[list[str]], Error]
 csv.records	(list[list[str]]) -> list[map[str, str]]
+csv.stream	(str) -> Result[stream[list[str]], Error]
 env.arch	() -> str
 env.get	(str) -> str?
 env.get_or	(str, str) -> str
@@ -78,6 +79,7 @@ fs.read	(str) -> Result[str, Error]
 fs.read_bytes	(str) -> Result[list[int], Error]
 fs.read_json	(str) -> Result[Json, Error]
 fs.read_lines	(str) -> Result[list[str], Error]
+fs.read_lines_stream	(str) -> Result[stream[str], Error]
 fs.read_link	(str) -> Result[str, Error]
 fs.read_raw	(str) -> Result[bytes, Error]
 fs.remove	(str) -> Result[(), Error]
@@ -128,6 +130,7 @@ json.as_map	(Json) -> map[str, Json]?
 json.as_str	(Json) -> str?
 json.decode	(str) -> Result[Json, Error]
 json.decode_lines	(str) -> Result[list[Json], Error]
+json.decode_lines_stream	(str) -> Result[stream[Json], Error]
 json.encode	(T) -> Result[str, Error]
 json.encode_lines	(list[Json]) -> Result[str, Error]
 json.encode_pretty	(T) -> Result[str, Error]

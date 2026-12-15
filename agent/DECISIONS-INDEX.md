@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-896`, 2026-12-15). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **886** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **887** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -900,3 +900,4 @@
 | VD-895 | Chốt Pha 4A (`ST-868..872`): Module v2, `pub(test)`, cảnh báo đa ngữ, Generic derives & upcast `T → dyn Trait` (Agent 0, 2026-12-15) | đã chốt | 12151 |
 | VD-896 | Bổ sung Module v2.1 (`ST-872b`: `/` thống nhất + `pub use`, `ADR-024` §6) & Thiết kế lại Hệ sinh thái Gói/`vis.lock` v4/`visup` v2 (`ADR-026`, `ST-880..880c`) (Agent 0, 2026-12-15) | đã chốt | 12161 |
 | VD-897 | Chốt `ST-873` (`ADR-027`): thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` (`ProcOut`), CSPRNG Windows (Agent 0, 2026-12-15) | đã chốt | 12175 |
+| VD-898 | Chốt `ST-874` (`ADR-028`): streaming O(1) RAM `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream` (Agent 0, 2026-12-15) | đã chốt | 12200 |

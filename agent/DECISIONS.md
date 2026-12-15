@@ -12196,3 +12196,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `API-CODES = 59`, `R8 = 37/40`, R1-mềm 0 mục.
 - **Tiếp theo**: regen `agent/API-STD.txt` (424/27), đồng bộ docs/state, gate --fast + diff 100k + clippy +
   `vis-targets --wasm`; sau đó mở `ST-874` (Streaming I/O).
+
+### VD-898 — Chốt `ST-874` (`ADR-028`): streaming O(1) RAM `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream` (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: Pha 4B (`VD-892`) cần đọc tệp lớn (log/CSV/NDJSON) không nạp toàn bộ vào bộ nhớ
+  trong khi vẫn giữ sandbox `cap[Dir]`/openat2/`O_NOFOLLOW` và kiểu `stream[T]` lười hiện có.
+- **Quyết định** (chi tiết [`ADR-028`](../docs/adr/ADR-028-streaming-io-o1-ram.md)):
+  1. Thêm 3 hàm additive: `fs.read_lines_stream(str) -> Result[stream[str], Error]`,
+     `csv.stream(str) -> Result[stream[list[str]], Error]`,
+     `json.decode_lines_stream(str) -> Result[stream[Json], Error]` (`API-STD 424 → 427`, module giữ 27).
+  2. `FsHost::open_lines` mở reader **một lần** qua `FsGuard`/openat2 (`mo_doc_dong`) hoặc `BufReader<File>`;
+     `StreamSrc` thêm `Lines`/`JsonLines`/`CsvRows`; `stream_pull` tách tệp riêng, nhận host/span và
+     biến lỗi giữa luồng thành trap `VS0501` (dòng/hàng trước lỗi đã phát — khác bản eager all-or-nothing).
+  3. CSV dùng máy trạng thái RFC 4180 lười (quote nhiều dòng, `""`, CRLF/LF, BOM); NDJSON bỏ dòng
+     trắng và báo `dòng N` vật lý 1-based, khớp `json.decode_lines` về cú pháp.
+- **Bất biến**: 0 `unsafe`, 0 dep Cargo ngoài mới, `Value` 32 B, `VBC1 VERSION = 2`, `API-CODES = 59`,
+  `R8 = 37/40`, R1-mềm 0 mục.
+- **Tiếp theo**: `[ST-00]` regen `agent/API-STD.txt` (427/27), đồng bộ docs/state; mở `ST-875`.

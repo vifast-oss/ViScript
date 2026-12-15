@@ -61,10 +61,11 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     assert_eq!(
         FUNCS.len(),
         // ST-793/VD-827: 417→419 (`list.min_max`, `map.values_sorted`); ST-842/VD-875: 419→420
-        // (`http.resp_bytes`); ST-873/VD-896: 420→424 (`fs.read_raw`, `fs.write_raw`,
+        // (`http.resp_bytes`); ST-874/VD-898: 424→427 (`fs.read_lines_stream`, `csv.stream`,
+        // `json.decode_lines_stream`); ST-873/VD-896: 420→424 (`fs.read_raw`, `fs.write_raw`,
         // `proc.run_out`, `proc.run_with_out`).
-        424,
-        "bảng chữ ký phải đủ 424 hàm (ST-873/VD-896)"
+        427,
+        "bảng chữ ký phải đủ 427 hàm (ST-874/VD-898)"
     );
 }
 
