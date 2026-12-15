@@ -1,16 +1,16 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ST-873..ST-876 DONE (VD-897..VD-900) · ST-877..880 Hoàn thiện · Tạm hoãn Hiệu năng`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-873..ST-877, VD-897..VD-901) · Pha 5 ST-878..880 Hoàn thiện · Tạm hoãn Hiệu năng`)
 
 > **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`).
 > **Ưu tiên hiện hành (`VD-892..896`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
 > 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)** và **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**.
 > 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới cho đến khi hoàn thiện toàn bộ các phần còn thiếu về ngôn ngữ, DX, đa ngữ, thư viện chuẩn, hệ sinh thái gói/`visup` và công cụ (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
-> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`ST-877..880`)** — **`ST-872b` DONE** (`081f63bd`, `VD-896`, Module v2.1 `/` + `pub use`/`pub from`, [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) §6) và **`ST-873` DONE** (`b153395b`, `VD-897`/`ADR-027`) và **`ST-874` DONE** (`af2c5ab5`, `VD-898`/`ADR-028`) và **`ST-875` DONE** (`7887144a`, `VD-899`/`ADR-029`) và **`ST-876` DONE** (`133c4a53`, `VD-900`/`ADR-030`, `API-STD 449/28`); Agent 2 tiếp tục nốt **Pha 4B (`ST-874..877`) → Pha 5 (`ST-878..880`, gồm [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) `vis.toml`/`vis.lock` v4/`vis pkg` v2/`visup` v2 & viết lại tài liệu)**, tự đánh số báo cáo `R176+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
+> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`ST-878..880`)** — **`ST-872b` DONE** (`081f63bd`, `VD-896`, Module v2.1 `/` + `pub use`/`pub from`, [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) §6) và **`ST-873` DONE** (`b153395b`, `VD-897`/`ADR-027`) và **`ST-874` DONE** (`af2c5ab5`, `VD-898`/`ADR-028`) và **`ST-875` DONE** (`7887144a`, `VD-899`/`ADR-029`) và **`ST-876` DONE** (`133c4a53`, `VD-900`/`ADR-030`) và **`ST-877` DONE** (`dd8f66d0`, `VD-901`/`ADR-031`, `API-STD 456/29`); Agent 2 tiếp tục nốt **Pha 4B (`ST-874..877`) → Pha 5 (`ST-878..880`, gồm [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) `vis.toml`/`vis.lock` v4/`vis pkg` v2/`visup` v2 & viết lại tài liệu)**, tự đánh số báo cáo `R176+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
 > 4. **CHỜ CHỐT CUỐI (`ST-881..882`)** — Pre-Freeze 3-OS (`soak 24h` + `fuzz 8h`, `VD-288`) và tạo tag/Release công khai kế tiếp vẫn chờ xác nhận cuối của chủ dự án.
 
 ---
 
-## 0. Mốc đã hoàn thành (`R159..R175` + `v0.6.0`, `1420` hàng `QUEUE`, cuối `DONE` `ST-876`)
+## 0. Mốc đã hoàn thành (`R159..R175` + `v0.6.0`, `1420` hàng `QUEUE`, cuối `DONE` `ST-877`)
 
 - **Pha 1 Core Soundness (`ST-806..ST-813`)**: `SO-NO = 0 mở / 246 đóng`, `self` thật mọi `impl`, đóng `#235`/`#249`, `list[float]` rỗng `.sum()` = `0.0`, K3 `push`, `const` nâng `Option`.
 - **Pha 2 Cú pháp & Công thái học — Sóng E (`ST-814..ST-826`)**: 20 method `Option`/`Result` + vá soundness HOF, sugar `bytes`, pipe `|>` đa đối số + `_`, `with` lồng chấm, format spec mở rộng, nối dòng `.method()`, `in`/`not in`, cắt lát `xs[a..b]`, `Config()` mặc định + unit variant theo `expect`, REPL v2, chẩn đoán đa ngữ `MsgId`, LSP inlay + goto xuyên gói + VSIX closure.
@@ -42,7 +42,7 @@
 
 ---
 
-## 2. Ưu tiên 2 — Pha 4B: Thư viện chuẩn Sản xuất & Nền tảng (`ST-873`..`ST-876` **DONE**, `ST-877` **`READY`** — nhánh `plan/pha4b-stdlib-san-xuat`)
+## 2. Ưu tiên 2 — Pha 4B: Thư viện chuẩn Sản xuất & Nền tảng (`ST-873`..`ST-877` **DONE** — Pha 4B ĐÃ XONG)
 
 *Agent 2 soạn ADR ngắn cho từng sóng/lát thêm `API-STD` và tách `[ST-00]` regen `API-STD.txt` sau khi chốt code; đã được `VD-892` phê duyệt tổng thể.*
 
@@ -50,7 +50,7 @@
 - **ST-874 — Streaming I/O O(1) RAM — DONE (`af2c5ab5`, `VD-898`/`ADR-028`, `API-STD 427/27`)**: `fs.read_lines_stream(p) -> Result[stream[str], Error]`, `csv.stream(p) -> Result[stream[list[str]], Error]`, `json.decode_lines_stream(p) -> Result[stream[Json], Error]` qua `FsGuard`/openat2/`O_NOFOLLOW` + `BufReader<File>`/máy trạng thái lười; 0 nạp toàn tệp; giữ sandbox/capability.
 - **ST-875 — `std/bit` & nhị phân — DONE (`7887144a`, `VD-899`/`ADR-029`, `API-STD 446/28`)**: module thứ 28 `std/bit` (7 phép bit `band/bor/bxor/bnot/shl/shr/ushr`, `n ∈ 0..=63`) + 12 hàm `bytes.read/write_u16/32/64_le/be` (`None`/`Err` khi vượt biên, `u64` bit pattern `i64`).
 - **ST-876 — `sqlite.transaction` & tiện ích DB — DONE (`133c4a53`, `VD-900`/`ADR-030`, `API-STD 449/28`)**: `sqlite.transaction(str, fn() -> Result[T, Error]) -> Result[T, Error]` tự `COMMIT`/`ROLLBACK` (kể cả trap; chặn lồng), `sqlite.as_bool(SqlValue) -> bool?` nghiêm 0/1, `sqlite.row_map(RowSet, int) -> map[str, SqlValue]?` (âm/vượt biên ⇒ `None`).
-- **ST-877 — CLI / DevOps**: `fs.temp_file`/`fs.temp_dir` (`0700` dùng `tao_thu_muc_tam_rieng`/entropy OS), `proc.spawn` streaming, `std/term` (bảng/màu tôn trọng `NO_COLOR`, tái dùng `vish-term`).
+- **ST-877 — CLI / DevOps — DONE (`dd8f66d0`, `VD-901`/`ADR-031`, `API-STD 456/29`)**: `fs.temp_dir`/`temp_file` độc quyền 0700/0600 dùng chung helper `vis-core::host::temp`, `proc.spawn` streaming stdout theo dòng (reap/kill con), module 29 `std/term` (4 hàm tái dùng `vish-term`, tôn trọng `NO_COLOR`).
 
 ---
 
@@ -91,5 +91,5 @@
 - **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/examples-smoke.sh`.
 - **Kiểm đồng bộ sổ bằng máy trước khi push `[ST-00]`**: `./bin/vis-state-check`, `./bin/vis-docs-check`, `python3 test/report/check_report.py --all` (hoặc `--file agent/reports/R<n>-viscript.md` trên shallow clone).
 - **Tách bạch `[ST-00]` & `[ST-###]` (`VD-279`)**: commit `[ST-00]` chỉ chứa sổ/ADR/`API-STD`/`API-CODES`/`R<n>`; commit `[ST-###]` chỉ chứa mã nguồn & test. Mọi commit viết **tiếng Việt có dấu đầy đủ** (`VD-453`).
-- **Tự chủ giữa các sóng (`VD-892..900`)**: Agent 2 **tự động chuyển tiếp** `ST-872b → 4B (ST-873..877) → 5 (ST-878..880c)` sau mỗi lần ghép `--ff-only` vào `main` và xoá nhánh `plan/*` theo `VD-288`; chỉ dừng tại `ST-881..882` chờ xác nhận phát hành.
+- **Tự chủ giữa các sóng (`VD-892..901`)**: Agent 2 **tự động chuyển tiếp** `ST-872b → 4B (ST-873..877) → 5 (ST-878..880c)` sau mỗi lần ghép `--ff-only` vào `main` và xoá nhánh `plan/*` theo `VD-288`; chỉ dừng tại `ST-881..882` chờ xác nhận phát hành.
 - **Không tự tạo tag/Release mới** khi chưa có xác nhận cuối của chủ dự án; giữ R1-mềm **0 tệp > 1.000 dòng** và `R8 ≤ 40`.

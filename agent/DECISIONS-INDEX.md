@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-896`, 2026-12-15). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **889** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **890** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -903,3 +903,4 @@
 | VD-898 | Chốt `ST-874` (`ADR-028`): streaming O(1) RAM `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream` (Agent 0, 2026-12-15) | đã chốt | 12200 |
 | VD-899 | Chốt `ST-875` (`ADR-029`): `std/bit` 7 phép bit & đọc/ghi `u16/u32/u64` LE/BE trên `std/bytes` (Agent 0, 2026-12-15) | đã chốt | 12217 |
 | VD-900 | Chốt `ST-876` (`ADR-030`): `sqlite.transaction` tự `COMMIT`/`ROLLBACK` + `sqlite.as_bool` + `sqlite.row_map` (Agent 0, 2026-12-15) | đã chốt | 12233 |
+| VD-901 | Chốt `ST-877` (`ADR-031`): `fs.temp_dir`/`fs.temp_file`, `proc.spawn` streaming & module `std/term` (Agent 0, 2026-12-15) | đã chốt | 12251 |

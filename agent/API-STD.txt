@@ -107,6 +107,8 @@ fs.remove_dir	(str) -> Result[(), Error]
 fs.rename	(str, str) -> Result[(), Error]
 fs.replace	(str, str) -> Result[(), Error]
 fs.size	(str) -> Result[int, Error]
+fs.temp_dir	(str) -> Result[str, Error]
+fs.temp_file	(str) -> Result[str, Error]
 fs.walk	(str) -> Result[list[str], Error]
 fs.write	(str, str) -> Result[(), Error]
 fs.write_bytes	(str, list[int]) -> Result[(), Error]
@@ -321,6 +323,7 @@ proc.run	(str, list[str], str) -> Result[map[str, str], Error]
 proc.run_out	(str, list[str], str) -> Result[ProcOut, Error]
 proc.run_with	(str, list[str], str, str, map[str, str]) -> Result[map[str, str], Error]
 proc.run_with_out	(str, list[str], str, str, map[str, str]) -> Result[ProcOut, Error]
+proc.spawn	(str, list[str], str) -> Result[stream[str], Error]
 rand.bool	() -> bool
 rand.bytes	(int) -> list[int]
 rand.choice	(list[T]) -> T
@@ -438,6 +441,10 @@ str.trim_matches	(str, str) -> str
 str.trim_start	(str) -> str
 str.trim_start_matches	(str, str) -> str
 str.upper	(str) -> str
+term.paint	(str, str) -> Result[str, Error]
+term.supports_color	() -> bool
+term.table	(list[str], list[list[str]]) -> str
+term.width	(str) -> int
 time.add_days	(int, int) -> Result[int, Error]
 time.format	(int, str) -> Result[str, Error]
 time.format_duration	(int) -> Result[str, Error]

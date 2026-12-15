@@ -12247,3 +12247,23 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      callback trong tyck); `API-STD 446 → 449`, module giữ **28**; `API-CODES` giữ `59`; 0 `unsafe`,
      0 dep Cargo mới, `Value` 32 B, `VBC1 VERSION = 2`.
 - **Tiếp theo**: `[ST-00]` regen `agent/API-STD.txt` (449/28), đồng bộ docs/state; mở `ST-877`.
+
+### VD-901 — Chốt `ST-877` (`ADR-031`): `fs.temp_dir`/`fs.temp_file`, `proc.spawn` streaming & module `std/term` (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: Pha 4B (`VD-892`) hoàn thiện CLI/DevOps: thiếu tạo temp an toàn 0700/0600, thiếu
+  streaming tiến trình ngoài O(1) RAM và thiếu tiện ích hiển thị màu/bảng tôn trọng `NO_COLOR`.
+- **Quyết định** (chi tiết [`ADR-031`](../docs/adr/ADR-031-fs-temp-proc-spawn-std-term.md)):
+  1. Thêm `fs.temp_dir(str) -> Result[str, Error]` và `fs.temp_file(str) -> Result[str, Error]` tạo
+     độc quyền trong thư mục tạm OS (0700/0600 trên Unix; entropy OS + tên không đoán được, thử tối
+     đa 64 lần; cấm `/`, `\`, NUL, `..`; rỗng ⇒ `vis`); dùng chung helper `vis-core::host::temp`
+     (plugin-host WASI dùng lại); `FsGuard` không kiểm cap cho chính lời gọi tạo temp.
+  2. Thêm `proc.spawn(str, list[str], str) -> Result[stream[str], Error]` streaming stdout theo dòng
+     qua `Ngoai::chay_dong`: dùng chung kiểm `cap[Proc]`/allowlist/trần stdin/log với `proc.run`,
+     stderr kế thừa, reader reap/kill con khi EOF/drop; lỗi giữa luồng nêu nhãn `proc.spawn`.
+  3. Thêm module thứ **29** `std/term` (4 hàm: `term.supports_color() -> bool`,
+     `term.paint(str, str) -> Result[str, Error]`, `term.table(list[str], list[list[str]]) -> str`,
+     `term.width(str) -> int`) tái dùng `vish-term`, tôn trọng `NO_COLOR`/`CLICOLOR=0`/`TERM=dumb`
+     đọc qua `Host::env`; `vish_term::caps::color_mode_from` public dùng chung.
+  4. `API-STD 449 → 456`, module **28 → 29**; `API-CODES` giữ `59`; 0 `unsafe`, 0 dep Cargo mới,
+     `Value` 32 B, `VBC1 VERSION = 2`.
+- **Tiếp theo**: `[ST-00]` regen `agent/API-STD.txt` (456/29), đồng bộ docs/state; tiếp tục Pha 5 `ST-878..880c`.
