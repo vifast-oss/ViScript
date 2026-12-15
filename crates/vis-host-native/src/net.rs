@@ -361,8 +361,14 @@ fn ghi_co_han(s: &mut Kenh, tay: &str, du: &[u8], timeout_ms: u64) -> Result<(),
     };
     let mut off = 0;
     while off < du.len() {
-        s.set_write_timeout(Some(con()?))
+        let con_d = con()?;
+        s.set_write_timeout(Some(con_d))
             .map_err(|e| format!("không đặt được timeout ghi cho `{tay}`: {e}"))?;
+        if la_tls {
+            // `StreamOwned` có thể đọc sự kiện TLS khi đường ghi bị chặn: cùng hạn để không treo.
+            s.set_read_timeout(Some(con_d))
+                .map_err(|e| format!("không đặt được timeout đọc cho `{tay}`: {e}"))?;
+        }
         match s.write(&du[off..]) {
             Ok(0) => {
                 return Err(dinh_loi(std::io::Error::from(
@@ -370,14 +376,20 @@ fn ghi_co_han(s: &mut Kenh, tay: &str, du: &[u8], timeout_ms: u64) -> Result<(),
                 )))
             }
             Ok(n) => off += n,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
             Err(e) if la_het_gio(&e) => {
                 return Err(format!("quá thời gian ghi tới `{tay}` sau {timeout_ms} ms"))
             }
             Err(e) => return Err(dinh_loi(e)),
         }
     }
-    s.set_write_timeout(Some(con()?))
+    let con_d = con()?;
+    s.set_write_timeout(Some(con_d))
         .map_err(|e| format!("không đặt được timeout ghi cho `{tay}`: {e}"))?;
+    if la_tls {
+        s.set_read_timeout(Some(con_d))
+            .map_err(|e| format!("không đặt được timeout đọc cho `{tay}`: {e}"))?;
+    }
     s.flush().map_err(dinh_loi)
 }
 
