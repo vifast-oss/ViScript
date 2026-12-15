@@ -128,6 +128,46 @@ fn strict_cap_dir_ngoai_root() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// (d2) **ST-939**: `fs.temp_dir/temp_file` là thao tác ghi ⇒ strict không cap ⇒ `VS0604`;
+/// có `cap[Dir](write)` phủ thư mục tạm OS ⇒ chạy; cap chỉ-đọc ⇒ `VS0604` đòi `(write)`.
+#[test]
+fn strict_temp_dir_can_cap_dir_write() {
+    let d = tam("strict-temp");
+    let src = "use std/fs\n\nfn main():\n    match fs.temp_dir(\"vis-st939\"):\n        Ok(p):\n            let _ = fs.remove_all(p)\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n";
+    ghi(&d.join("f.vis"), src);
+    let (c, out, err) = ca(&d, &["--strict-caps"]);
+    assert_eq!(c, 2, "stderr: {err}");
+    assert!(err.contains("VS0604"), "{err}");
+    assert!(err.contains("cap[Dir]"), "{err}");
+    assert_eq!(out, "");
+
+    let root = std::env::temp_dir()
+        .canonicalize()
+        .unwrap_or_else(|_| std::env::temp_dir());
+    let root_s = root.display().to_string().replace('\\', "/");
+    ghi(
+        &d.join("f.vis"),
+        &format!(
+            "use std/fs\n\nfn main(tmp: cap[Dir] @ p\"{root_s}\" (write)):\n    match fs.temp_dir(\"vis-st939\"):\n        Ok(p):\n            let _ = fs.remove_all(p)\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
+        ),
+    );
+    let (c, out, err) = ca(&d, &["--strict-caps"]);
+    assert_eq!(c, 0, "stderr: {err}");
+    assert_eq!(out, "OK\n");
+
+    ghi(
+        &d.join("f.vis"),
+        &format!(
+            "use std/fs\n\nfn main(tmp: cap[Dir] @ p\"{root_s}\"):\n    match fs.temp_file(\"vis-st939\"):\n        Ok(p):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
+        ),
+    );
+    let (c, out, err) = ca(&d, &["--strict-caps"]);
+    assert_eq!(c, 2, "stderr: {err}");
+    assert!(err.contains("VS0604") && err.contains("(write)"), "{err}");
+    assert_eq!(out, "");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 /// (e) `--strict-caps`, không cap, `net.connect` loopback ⇒ `VS0604` **cần `cap[Net]`**.
 #[test]
 fn strict_khong_cap_net_thi_vs0604() {

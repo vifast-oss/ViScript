@@ -105,6 +105,14 @@ impl FsGuard<'_> {
         }
         format!("{tien_to} `{p}`: {e}")
     }
+
+    /// **ST-939**: tạo entry temp là thao tác **ghi** ⇒ kiểm như mọi đường ghi: `kiem_fs`
+    /// tự xử lý caps-tắt (audit + cho qua) và caps-bật (đòi `cap[Dir](write)` phủ thư mục
+    /// tạm OS). Thao tác sau trên đường dẫn trả về vẫn qua `FsGuard` như cũ.
+    fn kiem_temp(&self) -> Result<(), String> {
+        let goc = std::env::temp_dir();
+        self.quyen.kiem_fs(&goc.to_string_lossy(), true)
+    }
 }
 
 impl FsHost for FsGuard<'_> {
@@ -376,13 +384,14 @@ impl FsHost for FsGuard<'_> {
     fn current_dir(&mut self) -> Result<String, String> {
         self.trong.current_dir()
     }
-    /// **ST-877 (VD-901)**: `fs.temp_dir`/`fs.temp_file` không có đường dẫn người dùng (tên tự
-    /// sinh trong thư mục tạm OS) ⇒ không kiểm `cap`; thao tác sau trên đường dẫn trả về vẫn qua
-    /// `FsGuard` như mọi đường dẫn khác.
+    /// **ST-877 (VD-901)** + **ST-939**: `fs.temp_dir`/`fs.temp_file` kiểm cap ghi trên
+    /// thư mục tạm OS trước khi tạo.
     fn temp_dir(&mut self, prefix: &str) -> Result<String, String> {
+        self.kiem_temp()?;
         self.trong.temp_dir(prefix)
     }
     fn temp_file(&mut self, prefix: &str) -> Result<String, String> {
+        self.kiem_temp()?;
         self.trong.temp_file(prefix)
     }
     /// **VD-270 (fsbytes)**: đọc byte thô là thao tác **đọc** ⇒ kiểm `cap[Dir]`/`cap[File]`
