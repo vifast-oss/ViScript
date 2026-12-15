@@ -376,7 +376,28 @@ impl P<'_> {
         if s.is_empty() || s == "+" || s == "-" {
             return Err(self.loi("số không hợp lệ"));
         }
+        // **ST-1116**: cùng luật TOML/ST-1069 với parser core — `_` phải giữa hai chữ số,
+        // không 0 đứng đầu (sau dấu); parser này chỉ nhận số nguyên thập phân.
+        for (i, c) in s.char_indices() {
+            if c == '_' {
+                let truoc = s[..i]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_ascii_digit());
+                let sau = s[i + 1..]
+                    .chars()
+                    .next()
+                    .is_some_and(|c| c.is_ascii_digit());
+                if !truoc || !sau {
+                    return Err(self.loi("gạch dưới `_` phải nằm giữa hai chữ số"));
+                }
+            }
+        }
         let sach: String = s.chars().filter(|c| *c != '_').collect();
+        let chu_so = sach.trim_start_matches(['+', '-']);
+        if chu_so.len() > 1 && chu_so.starts_with('0') {
+            return Err(self.loi("số nguyên không được có 0 đứng đầu"));
+        }
         sach.parse::<i64>()
             .map(Val::Int)
             .map_err(|e| self.loi(&format!("số `{s}` không hợp lệ: {e}")))
@@ -679,6 +700,27 @@ mod tests {
             assert!(r.is_ok(), "panic ca={ca} seed={} input={text:?}", s);
         }
     }
+    #[test]
+    fn st1116_so_nguyen_toml_kiem_gach_duoi_va_so_0_dung_dau() {
+        for bad in [
+            "x = 01", "x = -01", "x = +01", "x = 0_1", "x = 1_", "x = 1__2", "x = +_1",
+        ] {
+            assert!(parse(bad).is_err(), "phải từ chối `{bad}`");
+        }
+        for (good, mong) in [
+            ("x = 0", 0i64),
+            ("x = -0", 0),
+            ("x = 1_000", 1000),
+            ("x = -1_2", -12),
+        ] {
+            assert_eq!(
+                parse(good).unwrap().get("x"),
+                Some(&Val::Int(mong)),
+                "{good}"
+            );
+        }
+    }
+
     #[test]
     fn st1093_parser_tran_tong_node() {
         let mut s = String::from("a = [");
