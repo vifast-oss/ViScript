@@ -34,7 +34,7 @@
   mỗi lần kéo chờ tối đa `timeout_ms` (env `VIS_CMD_TIMEOUT_MS`, cùng ngưỡng với `run`) mà không có
   dòng mới thì giết con và báo lỗi — hạn idle giữa hai dòng (VD-915, bổ sung cho ADR này). Sau EOF
   con được cho tối đa thêm `timeout_ms` để tự thoát rồi mới bị giết; stream vẫn kết thúc khi
-  EOF/drop và `take(2)` không để lại tiến trình con.
+  EOF/drop và `take(2)` không để lại tiến trình con. (Ngữ nghĩa chốt tại VD-915; thi công ở ST-950b.)
 - `StreamSrc::Lines` mang nhãn nguồn (`fs.read_lines_stream`/`proc.spawn`) để trap lỗi giữa luồng
   nêu đúng tên gọi.
 

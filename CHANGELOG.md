@@ -6,7 +6,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 ## Hậu `v0.7.0` — trên `main` (chưa phát hành, 2026-12-16, `R184`/`VD-913..925`)
 
 > `API-STD = 461/29` (+4 hàm ST-975), `API-CODES = 59` (không đổi), `MsgId` 26 mẫu.
-> Sóng cứng hoá hậu phát hành ST-883..984 (68 commit ST), `VD-913..925`.
+> Sóng cứng hoá hậu phát hành ST-883..984 (70 commit ST), `VD-913..925`.
 
 - **Siết bảo mật có thể cần sửa chương trình cũ** (`VD-917`, ST-935/ST-939):
   `cap[Net]` khai host cụ thể không còn tự mở loopback; `json.encode` lồng quá 512 cấp

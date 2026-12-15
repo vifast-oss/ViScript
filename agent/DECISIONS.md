@@ -12579,8 +12579,8 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   2. **Các đường kết thúc giữ nguyên kết hợp**: EOF sạch vẫn trả `Ok(None)` nhưng con được cho
      tối đa thêm `timeout_ms` để tự thoát rồi mới giết (`cho_chet`); bỏ stream sớm vẫn
      kill+wait qua `Drop` như `ADR-031` (`take(2)` không để lại tiến trình con); lỗi giữa
-     luồng giết con ngay trong `next_line`. Hàng đợi đọc có chặn ngược (`sync_channel(16)`),
-     trần mỗi dòng 8 MiB giữ nguyên.
+     luồng giết con ngay trong `next_line`. Đường thi công ST-950b dự kiến dùng hàng đợi chặn ngược
+     `sync_channel(16)`; trần mỗi dòng 8 MiB giữ nguyên.
   3. **Đi kèm trong cùng lát thi công**: `proc.run` đọc stdout/stderr bằng hai reader thread
      từ ngay sau spawn với trần 8 MiB mỗi chiều, drain-and-discard khi vượt trần rồi báo
      `Err` `VS0501` rõ chiều/stage thay vì timeout oan (đã land ở ST-950 Phần A `4c82e3df`,
@@ -12669,7 +12669,7 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   3. **`sua_toml` ghi nguyên tử**: ghi qua tệp tạm + rename, dọn tmp khi bước ghi lỗi; ST-984
      chuyển sang `create_new` + mốc nanos + thử 8 lần + `sync_all` để tránh symlink/đè tên
      đoán trước.
-  4. Tách tệp giữ `lenh_kho.rs` 531 dòng, `sua_toml.rs` 500 dòng (đo tại HEAD lúc rà soát).
+  4. Tách tệp giữ `lenh_kho.rs` 593 dòng, `sua_toml.rs` 562 dòng (đo tại HEAD chốt sổ `98462726`).
 - **Bất biến**: `0 unsafe`, `0` dep mới, không đổi định dạng `vis.toml`/`vis.lock`,
   `API-STD = 461/29`. Đây là cứng hoá nội bộ: hành vi người dùng chỉ đổi ở ca lỗi ghi.
 - **Tiếp theo**: dọn ba quan sát Thấp của st957 khi chạm lại các hàm này (một phần đã được
@@ -12835,7 +12835,7 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 ### VD-925 — Sửa lặt vặt và cứng hoá lưới test ST-984: pid tmp publish, staging vendor, `sua_toml` create_new, HTTP HEAD CL 0, test chẩn đoán/locale/proc.run và alias clippy (Agent 2, 2026-12-16)
 
 - **Bối cảnh**: rà soát độc lập sau ST-949/ST-953/ST-966/ST-975 (`st983`/`st986`) tổng hợp các
-  ca lỗi Thấp–Trung còn treo ở hệ gói, HTTP và lưới test chẩn đoán; sáu commit ST-984
+  ca lỗi Thấp–Trung còn treo ở hệ gói, HTTP và lưới test chẩn đoán; tám commit ST-984
   (`f2b40455`, `45798a33`, `59aed29e`, `dd0b4c66`, `9d34a561`, `04aefffe`, `72e334b1`, `10ccdb7a`) xử lý trong cùng sóng
   hậu `v0.7.0`, không đổi API hay mã chẩn đoán.
 - **Kết quả**:
