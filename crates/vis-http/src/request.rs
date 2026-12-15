@@ -194,6 +194,10 @@ pub(crate) fn kiem_header_nguoi_dung(headers: &[(String, String)]) -> Result<(),
         if v.contains('\r') || v.contains('\n') {
             return Err(format!("header `{k}` chứa CR/LF (bị từ chối)"));
         }
+        // **ST-1139**: field-value RFC 9110 không chứa CTL trừ HTAB (chặn 0x00..=0x1F và 0x7F).
+        if v.bytes().any(|b| (b < 0x20 && b != b'\t') || b == 0x7f) {
+            return Err(format!("header `{k}` chứa ký tự điều khiển (bị từ chối)"));
+        }
     }
     Ok(())
 }
@@ -231,10 +235,15 @@ pub(crate) fn yeu_cau_http_than(
         req.push_str("\r\n");
     }
     for (k, v) in headers {
-        if matches!(
-            k.to_ascii_lowercase().as_str(),
+        let kl = k.to_ascii_lowercase();
+        // **ST-1139**: không phát trùng `Authorization`/`Cookie` khi builder đã tự sinh từ
+        // userinfo URL / cookie jar.
+        let trung = matches!(
+            kl.as_str(),
             "host" | "content-length" | "connection" | "transfer-encoding"
-        ) {
+        ) || (them.auth.is_some() && kl == "authorization")
+            || (them.cookie.is_some() && kl == "cookie");
+        if trung {
             continue;
         }
         req.push_str(k);
@@ -339,6 +348,51 @@ pub(crate) fn header_gia_tri_ce(headers: &[(String, String)]) -> Result<Option<S
 #[cfg(test)]
 mod tests_1128 {
     use super::*;
+
+    #[test]
+    fn st1139_chan_ctl_va_khong_phat_trung_auth_cookie() {
+        for bad in ["a\x01b", "a\x7fb", "a\x00b", "a\x1fb"] {
+            let hs = vec![("X-Test".to_string(), bad.to_string())];
+            assert!(kiem_header_nguoi_dung(&hs).is_err(), "{bad:?}");
+            assert!(
+                yeu_cau_http_than("GET", "/", "x", HeaderThem::default(), &hs, b"").is_err(),
+                "{bad:?}"
+            );
+        }
+        let ok = vec![("X-Test".to_string(), "a\tb".to_string())];
+        assert!(kiem_header_nguoi_dung(&ok).is_ok());
+        assert!(kiem_header_nguoi_dung(&[("X-Test".into(), "giá trị".into())]).is_ok());
+
+        let hs = vec![
+            ("Authorization".into(), "Bearer USER".into()),
+            ("cookie".into(), "u=2".into()),
+            ("X-Ok".into(), "1".into()),
+        ];
+        let them = HeaderThem {
+            auth: Some("Bearer JAR"),
+            cookie: Some("sid=1"),
+        };
+        let req = yeu_cau_http_than("POST", "/", "x", them, &hs, b"").unwrap();
+        assert_eq!(req.matches("Authorization:").count(), 1, "{req}");
+        assert!(req.contains("Authorization: Bearer JAR\r\n"), "{req}");
+        assert!(!req.contains("Bearer USER"), "{req}");
+        assert_eq!(req.matches("Cookie:").count(), 1, "{req}");
+        assert!(req.contains("Cookie: sid=1\r\n"), "{req}");
+        assert!(!req.contains("u=2"), "{req}");
+        assert!(req.contains("X-Ok: 1\r\n"), "{req}");
+
+        // Không có userinfo/jar thì header người dùng Authorization/Cookie vẫn được giữ.
+        let req = yeu_cau_http_than(
+            "POST",
+            "/",
+            "x",
+            HeaderThem::default(),
+            &[("Authorization".into(), "Bearer USER".into())],
+            b"",
+        )
+        .unwrap();
+        assert!(req.contains("Authorization: Bearer USER\r\n"), "{req}");
+    }
 
     #[test]
     fn st1128_method_hop_le_dong_bo_va_builder() {
