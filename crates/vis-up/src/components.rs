@@ -284,3 +284,24 @@ fn cmd_remove(args: &[String]) -> ExitCode {
     println!("visup: đã gỡ component {name} khỏi {spec}");
     ExitCode::SUCCESS
 }
+
+/// **ST-1085** — lấy dòng đầu `--version` của toolchain, đọc tối đa 4 KiB rồi dừng con
+/// (tránh nạp vô hạn output lạ; vẫn giữ dạng `vis x.y.z` bình thường).
+pub(crate) fn doc_phien_ban(p: &std::path::Path) -> Option<String> {
+    use std::io::Read;
+    let mut con = std::process::Command::new(p)
+        .arg("--version")
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut raw = Vec::new();
+    if let Some(mut out) = con.stdout.take() {
+        let _ = out.by_ref().take(4096).read_to_end(&mut raw);
+    }
+    let _ = con.kill();
+    let _ = con.wait();
+    let s = String::from_utf8_lossy(&raw);
+    let dong = s.lines().next().unwrap_or("").trim();
+    (!dong.is_empty()).then(|| dong.to_string())
+}
