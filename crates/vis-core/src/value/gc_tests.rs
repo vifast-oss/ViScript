@@ -406,6 +406,193 @@ fn soundness_record_chia_se_khong_bi_xoa_nham() {
     }
 }
 
+/// **ST-966 Pha 1A** — oracle: bản đếm cây-con cũ (không cache) để đối chiếu.
+fn dem_cu(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
+    match v {
+        Value::Fn(c) => {
+            let p = Rc::as_ptr(c) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(c)));
+            e.0 += 1;
+        }
+        Value::Vm(c) => {
+            let p = Rc::as_ptr(c) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(c)));
+            e.0 += 1;
+            for it in c.captured.iter() {
+                dem_cu(it, seen);
+            }
+        }
+        Value::Chan(_) => {}
+        Value::List(xs) => {
+            let p = Rc::as_ptr(xs) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(xs)));
+            e.0 += 1;
+            for it in xs.iter() {
+                dem_cu(it, seen);
+            }
+        }
+        Value::Set(xs) => {
+            let p = Rc::as_ptr(xs) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(xs)));
+            e.0 += 1;
+            for it in xs.iter() {
+                dem_cu(it, seen);
+            }
+        }
+        Value::Map(m) => {
+            let p = Rc::as_ptr(m) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(m)));
+            e.0 += 1;
+            for (k, vv) in m.iter() {
+                dem_cu(k, seen);
+                dem_cu(vv, seen);
+            }
+        }
+        Value::Record(r) => {
+            let p = Rc::as_ptr(r) as usize;
+            let e = seen.entry(p).or_insert((0, Rc::strong_count(r)));
+            e.0 += 1;
+            for (_, vv) in &r.fields {
+                dem_cu(vv, seen);
+            }
+        }
+        Value::Enum(e) => {
+            let p = Rc::as_ptr(e) as usize;
+            let en = seen.entry(p).or_insert((0, Rc::strong_count(e)));
+            en.0 += 1;
+            for vv in e.args.iter() {
+                dem_cu(vv, seen);
+            }
+        }
+        Value::Stream(s) => {
+            let p = Rc::as_ptr(s) as usize;
+            let en = seen.entry(p).or_insert((0, Rc::strong_count(s)));
+            en.0 += 1;
+            if let Ok(st) = s.try_borrow() {
+                match &st.src {
+                    super::super::stream::StreamSrc::List { items, .. } => {
+                        let ip = Rc::as_ptr(items) as usize;
+                        let ien = seen.entry(ip).or_insert((0, Rc::strong_count(items)));
+                        ien.0 += 1;
+                        for it in items.iter() {
+                            dem_cu(it, seen);
+                        }
+                    }
+                    super::super::stream::StreamSrc::Set { items, .. } => {
+                        let ip = Rc::as_ptr(items) as usize;
+                        let ien = seen.entry(ip).or_insert((0, Rc::strong_count(items)));
+                        ien.0 += 1;
+                        for it in items.iter() {
+                            dem_cu(it, seen);
+                        }
+                    }
+                    _ => {}
+                }
+                for op in &st.ops {
+                    match op {
+                        super::super::stream::StreamOp::Map(f)
+                        | super::super::stream::StreamOp::FilterMap(f)
+                        | super::super::stream::StreamOp::Filter(f) => dem_cu(f, seen),
+                        _ => {}
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+fn doi_chieu_dem(goc: &[Value]) -> HashMap<usize, (usize, usize)> {
+    let mut cu = HashMap::new();
+    for v in goc {
+        dem_cu(v, &mut cu);
+    }
+    let mut moi = HashMap::new();
+    let mut cache = DemCache::new();
+    for v in goc {
+        dem_container(v, &mut moi, &mut cache);
+    }
+    assert_eq!(moi, cu, "Pha 1A cache lệch oracle cây-con");
+    moi
+}
+
+#[test]
+fn st966_pha1a_dag_list_sau_khop_oracle() {
+    for do_sau in 0..=12usize {
+        let mut cur = Value::Int(7);
+        for _ in 0..do_sau {
+            let c = cur.clone();
+            cur = Value::list(vec![c.clone(), c]);
+        }
+        let m = doi_chieu_dem(&[cur]);
+        if do_sau > 0 {
+            assert!(!m.is_empty());
+        }
+    }
+}
+
+#[test]
+fn st966_pha1a_chia_se_record_enum_map_set_khop_oracle() {
+    let la: Rc<Vec<Value>> = Rc::new(vec![Value::Int(1), Value::Int(2)]);
+    let list = Value::list_rc(Rc::clone(&la));
+    let rec = Value::record(
+        "R",
+        vec![("a".into(), list.clone()), ("b".into(), list.clone())],
+    );
+    let en = Value::enum_val("E", "V", vec![rec.clone(), list.clone(), rec.clone()]);
+    let set = Value::set(vec![list.clone(), Value::Int(9)]);
+    let map = Value::Map(Rc::new(crate::value::VisMap::from_pairs(vec![
+        (Value::Str("k".into()), en.clone()),
+        (list.clone(), Value::Int(3)),
+    ])));
+    let st = Value::Stream(Rc::new(RefCell::new(super::super::VisStream {
+        src: super::super::stream::StreamSrc::List {
+            items: Rc::clone(&la),
+            idx: 0,
+        },
+        ops: Vec::new(),
+        done: false,
+    })));
+    let m = doi_chieu_dem(&[list, rec, en, set, map, st]);
+    assert!(m.len() >= 5);
+}
+
+#[test]
+fn st966_pha1a_stream_borrow_fail_khong_bi_dong_bang_cache() {
+    let items: Rc<Vec<Value>> = Rc::new(vec![Value::Int(1)]);
+    let st = Value::Stream(Rc::new(RefCell::new(super::super::VisStream {
+        src: super::super::stream::StreamSrc::List {
+            items: Rc::clone(&items),
+            idx: 0,
+        },
+        ops: Vec::new(),
+        done: false,
+    })));
+    let sp = match &st {
+        Value::Stream(s) => Rc::as_ptr(s) as usize,
+        _ => unreachable!(),
+    };
+    let ip = Rc::as_ptr(&items) as usize;
+    let mut cache = DemCache::new();
+    let mut seen = HashMap::new();
+    dem_container(&st, &mut seen, &mut cache);
+    assert_eq!(seen.get(&sp).map(|x| x.0), Some(1));
+    assert_eq!(seen.get(&ip).map(|x| x.0), Some(1));
+    // Giữ borrow trong lúc gọi lại: stream chỉ đóng góp chính nó, items không được tái dùng cache.
+    let giu = match &st {
+        Value::Stream(s) => s.borrow_mut(),
+        _ => unreachable!(),
+    };
+    let mut seen2 = HashMap::new();
+    dem_container(&st, &mut seen2, &mut cache);
+    assert_eq!(seen2.get(&sp).map(|x| x.0), Some(1));
+    assert!(
+        !seen2.contains_key(&ip),
+        "stream borrow-fail không được dùng cache cũ"
+    );
+    drop(giu);
+}
+
 /// **ST-418a (VD-499)**: Bẫy 4 — StreamSrc::Set chia sẻ không được bị GC xoá nhầm.
 #[test]
 fn bay4_stream_set_chia_se_khong_xoa_nham() {

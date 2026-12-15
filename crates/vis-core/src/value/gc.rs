@@ -147,90 +147,130 @@ fn with_node_values(node: &StrongNode, mut f: impl FnMut(&Value)) -> bool {
     }
 }
 
-/// Pha 1A: đếm số lần container Rc trung gian được nhìn thấy từ các nút live.
-/// Dừng tại biên `Value::Chan` và `Closure.env` (nút được theo dõi riêng).
-fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
+/// **ST-966 Pha 1A** — đóng góp cây-con của một container: `(ptr, số_lần, strong_count)`.
+/// Chỉ chứa số, không giữ `Rc<Value>` nào sống; cache sống trọn một lượt `collect()`.
+type CayConGop = Rc<Vec<(usize, usize, usize)>>;
+type DemCache = HashMap<usize, CayConGop>;
+
+fn gop_vao(m: &mut HashMap<usize, (usize, usize)>, con: &[(usize, usize, usize)]) {
+    for &(p, c, sc) in con {
+        let e = m.entry(p).or_insert((0, sc));
+        e.0 += c;
+    }
+}
+
+/// Dựng/tra cache cho một container nội bộ: seed chính nó rồi gộp cây con qua `con`.
+fn cay_moi(
+    key: usize,
+    sc: usize,
+    cache: &mut DemCache,
+    con: impl FnOnce(&mut HashMap<usize, (usize, usize)>, &mut DemCache),
+) -> CayConGop {
+    if let Some(hit) = cache.get(&key) {
+        return Rc::clone(hit);
+    }
+    let mut m: HashMap<usize, (usize, usize)> = HashMap::new();
+    m.insert(key, (1, sc));
+    con(&mut m, cache);
+    let gop = Rc::new(m.into_iter().map(|(p, (c, sc))| (p, c, sc)).collect());
+    cache.insert(key, Rc::clone(&gop));
+    gop
+}
+
+fn dem_cay_con(v: &Value, cache: &mut DemCache) -> CayConGop {
     match v {
         Value::Fn(c) => {
-            let p = Rc::as_ptr(c) as usize;
-            let e = seen.entry(p).or_insert((0, Rc::strong_count(c)));
-            e.0 += 1;
             // không đi vào c.env (biên)
+            let p = Rc::as_ptr(c) as usize;
+            if let Some(hit) = cache.get(&p) {
+                return Rc::clone(hit);
+            }
+            let gop = Rc::new(vec![(p, 1, Rc::strong_count(c))]);
+            cache.insert(p, Rc::clone(&gop));
+            gop
         }
         Value::Vm(c) => {
             let p = Rc::as_ptr(c) as usize;
-            let e = seen.entry(p).or_insert((0, Rc::strong_count(c)));
-            e.0 += 1;
-            for it in c.captured.iter() {
-                dem_container(it, seen);
-            }
+            let sc = Rc::strong_count(c);
+            cay_moi(p, sc, cache, |m, cache| {
+                for it in c.captured.iter() {
+                    gop_vao(m, &dem_cay_con(it, cache));
+                }
+            })
         }
-        Value::Chan(_) => {
-            // biên tracked node
-        }
+        Value::Chan(_) => Rc::new(Vec::new()),
         Value::List(xs) => {
             let p = Rc::as_ptr(xs) as usize;
-            let e = seen.entry(p).or_insert((0, Rc::strong_count(xs)));
-            e.0 += 1;
-            for it in xs.iter() {
-                dem_container(it, seen);
-            }
+            let sc = Rc::strong_count(xs);
+            cay_moi(p, sc, cache, |m, cache| {
+                for it in xs.iter() {
+                    gop_vao(m, &dem_cay_con(it, cache));
+                }
+            })
         }
         Value::Set(xs) => {
             let p = Rc::as_ptr(xs) as usize;
-            let e = seen.entry(p).or_insert((0, Rc::strong_count(xs)));
-            e.0 += 1;
-            for it in xs.iter() {
-                dem_container(it, seen);
-            }
+            let sc = Rc::strong_count(xs);
+            cay_moi(p, sc, cache, |m, cache| {
+                for it in xs.iter() {
+                    gop_vao(m, &dem_cay_con(it, cache));
+                }
+            })
         }
-        Value::Map(m) => {
-            let p = Rc::as_ptr(m) as usize;
-            let e = seen.entry(p).or_insert((0, Rc::strong_count(m)));
-            e.0 += 1;
-            for (k, vv) in m.iter() {
-                dem_container(k, seen);
-                dem_container(vv, seen);
-            }
+        Value::Map(mp) => {
+            let p = Rc::as_ptr(mp) as usize;
+            let sc = Rc::strong_count(mp);
+            cay_moi(p, sc, cache, |m, cache| {
+                for (k, vv) in mp.iter() {
+                    gop_vao(m, &dem_cay_con(k, cache));
+                    gop_vao(m, &dem_cay_con(vv, cache));
+                }
+            })
         }
         Value::Record(r) => {
             let p = Rc::as_ptr(r) as usize;
-            let e = seen.entry(p).or_insert((0, Rc::strong_count(r)));
-            e.0 += 1;
-            for (_, vv) in &r.fields {
-                dem_container(vv, seen);
-            }
+            let sc = Rc::strong_count(r);
+            cay_moi(p, sc, cache, |m, cache| {
+                for (_, vv) in &r.fields {
+                    gop_vao(m, &dem_cay_con(vv, cache));
+                }
+            })
         }
         Value::Enum(e) => {
             let p = Rc::as_ptr(e) as usize;
-            let en = seen.entry(p).or_insert((0, Rc::strong_count(e)));
-            en.0 += 1;
-            for vv in e.args.iter() {
-                dem_container(vv, seen);
-            }
+            let sc = Rc::strong_count(e);
+            cay_moi(p, sc, cache, |m, cache| {
+                for vv in e.args.iter() {
+                    gop_vao(m, &dem_cay_con(vv, cache));
+                }
+            })
         }
         Value::Stream(s) => {
+            // Stream KHÔNG vào cache của chính nó (kết quả phụ thuộc try_borrow theo ngữ cảnh).
             let p = Rc::as_ptr(s) as usize;
-            let en = seen.entry(p).or_insert((0, Rc::strong_count(s)));
-            en.0 += 1;
+            let mut m: HashMap<usize, (usize, usize)> = HashMap::new();
+            m.insert(p, (1, Rc::strong_count(s)));
             if let Ok(st) = s.try_borrow() {
                 match &st.src {
                     super::stream::StreamSrc::List { items, .. } => {
-                        // B3: items là Rc<Vec<Value>> riêng — phải đếm như container (giống Value::List).
                         let ip = Rc::as_ptr(items) as usize;
-                        let ien = seen.entry(ip).or_insert((0, Rc::strong_count(items)));
-                        ien.0 += 1;
-                        for it in items.iter() {
-                            dem_container(it, seen);
-                        }
+                        let isc = Rc::strong_count(items);
+                        let gop = cay_moi(ip, isc, cache, |m2, cache| {
+                            for it in items.iter() {
+                                gop_vao(m2, &dem_cay_con(it, cache));
+                            }
+                        });
+                        gop_vao(&mut m, &gop);
                     }
                     super::stream::StreamSrc::Set { items, .. } => {
                         let ip = Rc::as_ptr(items) as usize;
-                        let ien = seen.entry(ip).or_insert((0, Rc::strong_count(items)));
-                        ien.0 += 1;
-                        for it in items.iter() {
-                            dem_container(it, seen);
-                        }
+                        let isc = Rc::strong_count(items);
+                        let gop = cay_moi(ip, isc, cache, |m2, cache| {
+                            for it in items.iter() {
+                                gop_vao(m2, &dem_cay_con(it, cache));
+                            }
+                        });
+                        gop_vao(&mut m, &gop);
                     }
                     super::stream::StreamSrc::Range { .. } => {}
                     super::stream::StreamSrc::Lines { .. }
@@ -241,14 +281,26 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
                     match op {
                         super::stream::StreamOp::Map(f)
                         | super::stream::StreamOp::FilterMap(f)
-                        | super::stream::StreamOp::Filter(f) => dem_container(f, seen),
+                        | super::stream::StreamOp::Filter(f) => {
+                            gop_vao(&mut m, &dem_cay_con(f, cache))
+                        }
                         super::stream::StreamOp::Take { .. }
                         | super::stream::StreamOp::Skip { .. } => {}
                     }
                 }
             }
+            Rc::new(m.into_iter().map(|(p, (c, sc))| (p, c, sc)).collect())
         }
-        _ => {}
+        _ => Rc::new(Vec::new()),
+    }
+}
+
+/// Pha 1A: đếm số lần container Rc trung gian được nhìn thấy từ các nút live.
+/// Dừng tại biên `Value::Chan` và `Closure.env` (nút được theo dõi riêng).
+fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>, cache: &mut DemCache) {
+    for &(p, c, sc) in dem_cay_con(v, cache).iter() {
+        let e = seen.entry(p).or_insert((0, sc));
+        e.0 += c;
     }
 }
 
@@ -586,16 +638,20 @@ pub fn collect() -> GcStats {
             ext_rc.insert(*p, sc.saturating_sub(1));
         }
 
-        // Pha 1A: đếm container Rc trung gian (không clone Value)
+        // Pha 1A: đếm container Rc trung gian (không clone Value), cache cục bộ cho một lượt
         let mut container_refs: HashMap<usize, (usize, usize)> = HashMap::new();
         let mut borrow_blocked: HashSet<usize> = HashSet::new();
-        for (p, n) in &live {
-            let ok = with_node_values(n, |v| dem_container(v, &mut container_refs));
-            if !ok {
-                // đang bị borrow trên stack Rust: coi là gốc sống bảo thủ
-                borrow_blocked.insert(*p);
-                if let Some(x) = ext_rc.get_mut(p) {
-                    *x += 1;
+        {
+            let mut dem_cache: DemCache = HashMap::new();
+            for (p, n) in &live {
+                let ok =
+                    with_node_values(n, |v| dem_container(v, &mut container_refs, &mut dem_cache));
+                if !ok {
+                    // đang bị borrow trên stack Rust: coi là gốc sống bảo thủ
+                    borrow_blocked.insert(*p);
+                    if let Some(x) = ext_rc.get_mut(p) {
+                        *x += 1;
+                    }
                 }
             }
         }
