@@ -21,6 +21,56 @@ fn la_thu_muc_that(p: &Path) -> bool {
         .unwrap_or(false)
 }
 
+/// **ST-1133** — mở O_NONBLOCK Unix để khe metadata→open không treo FIFO.
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+fn mo_doc_bundle(p: &Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    const O_NONBLOCK: i32 = 0o4000;
+    #[cfg(any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    ))]
+    const O_NONBLOCK: i32 = 0x0004;
+    std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(O_NONBLOCK)
+        .open(p)
+}
+
+#[cfg(not(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+)))]
+fn mo_doc_bundle(p: &Path) -> std::io::Result<std::fs::File> {
+    std::fs::File::open(p)
+}
+
 /// **ST-1037** — đọc tệp khi đóng gói có trần (`take(max+1)`, không tin metadata).
 fn doc_co_tran(p: &Path, max: usize) -> Result<Vec<u8>, String> {
     use std::io::Read;
@@ -29,7 +79,7 @@ fn doc_co_tran(p: &Path, max: usize) -> Result<Vec<u8>, String> {
     if !md0.is_file() {
         return Err(format!("`{}` không phải tệp thường", p.display()));
     }
-    let f = std::fs::File::open(p).map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    let f = mo_doc_bundle(p).map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
     let md = f
         .metadata()
         .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
@@ -275,6 +325,15 @@ mod tests {
             std::os::unix::fs::symlink(&that, &link).unwrap();
             assert!(liet_ke_gon(&link).is_err(), "root symlink phải bị từ chối");
             assert!(liet_ke_gon(&that).is_ok());
+            let fifo = d.join("fifo");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            assert!(doc_co_tran(&fifo, 16).is_err());
+            let f = mo_doc_bundle(&fifo).expect("O_NONBLOCK phải trả ngay");
+            assert!(!f.metadata().unwrap().is_file());
         }
         let _ = std::fs::remove_dir_all(&d);
     }
