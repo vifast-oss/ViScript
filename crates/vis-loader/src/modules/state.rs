@@ -10,7 +10,7 @@ use super::duong_dan::chuan_hoa;
 
 /// **ST-1059** — trần đọc một tệp nguồn (tệp phụ/chính ngoài gói): 16 MiB, cùng trần stdin
 /// ST-1035 và fs host-native ST-1042.
-const TRAN_TEP_NGUON_BYTES: u64 = 16 * 1024 * 1024;
+pub(super) const TRAN_TEP_NGUON_BYTES: u64 = 16 * 1024 * 1024;
 
 /// **ST-1059** — đọc tệp nguồn UTF-8 có trần: kiểm metadata là tệp thường + kích thước trước khi
 /// mở (FIFO không treo), mở handle đọc `take(max+1)` rồi kiểm lại (chống phình sau kiểm).

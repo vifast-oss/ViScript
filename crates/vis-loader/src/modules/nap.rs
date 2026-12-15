@@ -19,7 +19,7 @@ use super::duong_dan::{
     chuan_hoa, doc_khoa_v4, doc_tep_goi_moi, rel_cua, span_cua, tim_goc_du_an, tim_goc_khoa, vi_tri,
 };
 use super::kieu::{FileUnit, LoadError, Loaded};
-use super::state::{doc_tep_co_tran_io, LoadState};
+use super::state::{doc_tep_co_tran_io, LoadState, TRAN_TEP_NGUON_BYTES};
 
 mod goi;
 
@@ -98,7 +98,7 @@ impl Nap<'_> {
             .map(|f| f.text.clone())
             .or_else(|| {
                 if rel == rel_cua(&self.main_dir, &self.goc_khoa, &self.main) {
-                    doc_tep_co_tran_io(&self.main, 16 * 1024 * 1024).ok()
+                    doc_tep_co_tran_io(&self.main, TRAN_TEP_NGUON_BYTES).ok()
                 } else {
                     None
                 }
