@@ -132,6 +132,7 @@ fn main() -> ():
 
     let mut cmd1 = Command::new(vis_bin());
     cmd1.arg("run")
+        .arg("--interp")
         .arg("--no-cache")
         .arg("main.vis")
         .current_dir(&d)
@@ -195,6 +196,7 @@ fn main() -> ():
 
     let mut cmd1 = Command::new(vis_bin());
     cmd1.arg("run")
+        .arg("--interp")
         .arg("--no-cache")
         .arg("main.vis")
         .current_dir(&d)

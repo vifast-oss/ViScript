@@ -114,6 +114,7 @@ fn hai_duong(d: &Path, tag: &str, src: &str) -> (i32, String, String) {
         d,
         &[
             std::ffi::OsStr::new("run"),
+            std::ffi::OsStr::new("--interp"),
             std::ffi::OsStr::new("--no-strict-caps"),
             std::ffi::OsStr::new(&ten),
         ],

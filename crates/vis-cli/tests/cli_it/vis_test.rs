@@ -137,20 +137,33 @@ fn cac_dong_ok_dung_thu_tu_khong_lap() {
 /// có host `Ngoai`); nay VM nhận **cùng** host ⇒ **0 SKIP**, mọi ca phải `ok` như interp.
 #[test]
 fn vm_khop_interp_va_khong_con_skip() {
-    let (c, o, e) = vis(&["test", "--no-strict-caps"]);
-    let ls = dong(&o);
-    assert_eq!(c, 0, "VM: exit phải 0 (ca cần host thì SKIP): {e}");
-    assert_eq!(ls[1], format!("1..{SO_CA}"));
+    // **ST-1001**: chạy tường minh cả interp lẫn VM (mặc định hiện là VM) và so byte TAP.
+    let (ci, oi, ei) = vis(&["test", "--interp"]);
+    let li = dong(&oi);
+    assert_eq!(ci, 0, "interp: exit phải 0: {ei}");
+    assert_eq!(li[1], format!("1..{SO_CA}"));
     assert_eq!(
-        ls.iter().filter(|l| l.starts_with("not ok")).count(),
+        li.iter().filter(|l| l.starts_with("not ok")).count(),
+        0,
+        "interp không được có ca đỏ"
+    );
+    let skip_i = li.iter().filter(|l| l.contains("# SKIP")).count();
+    assert_eq!(skip_i, 0, "interp không được còn SKIP, thật {skip_i}");
+    let (cv, ov, ev) = vis(&["test"]);
+    let lv = dong(&ov);
+    assert_eq!(cv, 0, "VM: exit phải 0 (ca cần host thì SKIP): {ev}");
+    assert_eq!(lv[1], format!("1..{SO_CA}"));
+    assert_eq!(
+        lv.iter().filter(|l| l.starts_with("not ok")).count(),
         0,
         "--vm không được có ca đỏ"
     );
-    let skip = ls.iter().filter(|l| l.contains("# SKIP")).count();
+    let skip_v = lv.iter().filter(|l| l.contains("# SKIP")).count();
     assert_eq!(
-        skip, 0,
-        "VM có host Ngoai ⇒ không được còn SKIP, thật {skip}"
+        skip_v, 0,
+        "VM có host Ngoai ⇒ không được còn SKIP, thật {skip_v}"
     );
+    assert_eq!(oi, ov, "TAP interp ≠ VM");
 }
 
 #[test]

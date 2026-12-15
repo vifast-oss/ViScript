@@ -308,6 +308,7 @@ fn vm_co_host_chay_cung_interp() {
     let interp = Command::new(env!("CARGO_BIN_EXE_vis"))
         .env("PATH", path_voi_tc())
         .arg("run")
+        .arg("--interp")
         .arg("--no-strict-caps")
         .arg(&p)
         .output()

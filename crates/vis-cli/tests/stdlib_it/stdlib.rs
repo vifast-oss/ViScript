@@ -114,7 +114,7 @@ fn std_differential_interp_va_vm() {
     let env_cache = cache.to_string_lossy().to_string();
     let mut sai = Vec::new();
     for p in ds_ca() {
-        let a = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+        let a = chay(&["run", "--interp", "--no-strict-caps", p.to_str().unwrap()]);
         let b = Command::new(vis_bin())
             .args(["run", "--no-strict-caps", p.to_str().unwrap()])
             .env("XDG_CACHE_HOME", &env_cache)
