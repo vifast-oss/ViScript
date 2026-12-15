@@ -107,7 +107,10 @@ fn giai_nen_tar_gz(archive: &Path, dst_dir: &Path) -> Result<(), String> {
     let f = fs::File::open(archive)
         .map_err(|e| format!("visup: không mở archive `{}`: {e}", archive.display()))?;
     let gz = flate2::read::MultiGzDecoder::new(f);
-    let mut tar = TarReader { r: gz };
+    let mut tar = TarReader {
+        r: gz,
+        ten_cho: None,
+    };
     let mut tong: u64 = 0;
     let mut dem: usize = 0;
     let mut da_co: std::collections::BTreeSet<PathBuf> = std::collections::BTreeSet::new();
@@ -153,8 +156,8 @@ fn giai_nen_tar_gz(archive: &Path, dst_dir: &Path) -> Result<(), String> {
                     let _ = fs::set_permissions(&full, fs::Permissions::from_mode(mode));
                 }
             }
-            TarKind::Pax => {
-                // S5: đã skip data trong next(); chỉ đếm vào GIOI_HAN_TEP.
+            TarKind::Pax | TarKind::LongName => {
+                // S5: đã đọc/skip data trong next(); chỉ đếm vào GIOI_HAN_TEP.
             }
             TarKind::Unsupported => {
                 return Err(format!(
@@ -172,7 +175,33 @@ enum TarKind {
     Regular,
     Directory,
     Pax,
+    LongName,
     Unsupported,
+}
+
+/// Đọc tên `path` từ PAX header `x` (cùng luật độ dài record của `vis-pkg::archive`).
+fn doc_pax_path(data: &[u8]) -> Result<Option<String>, String> {
+    let s = std::str::from_utf8(data)
+        .map_err(|e| format!("visup: PAX header không phải UTF-8: {e}"))?;
+    let s = s.strip_suffix('\n').unwrap_or(s);
+    let mut path = None;
+    for line in s.split('\n') {
+        let Some((len_s, rest)) = line.split_once(' ') else {
+            return Err("visup: PAX header hỏng (thiếu độ dài)".to_string());
+        };
+        let len: usize = len_s
+            .parse()
+            .map_err(|_| format!("visup: PAX header độ dài hỏng: `{len_s}`"))?;
+        if len != line.len() + 1 || len < 4 {
+            return Err("visup: PAX header độ dài không khớp".to_string());
+        }
+        if let Some((k, v)) = rest.split_once('=') {
+            if k == "path" {
+                path = Some(v.to_string());
+            }
+        }
+    }
+    Ok(path)
 }
 struct TarEntry {
     name: String,
@@ -183,6 +212,8 @@ struct TarEntry {
 }
 struct TarReader<R: Read> {
     r: R,
+    /// Tên dài từ PAX `x`/GNU longname `L` chờ áp cho mục kế tiếp.
+    ten_cho: Option<String>,
 }
 
 impl<R: Read> TarReader<R> {
@@ -244,18 +275,31 @@ impl<R: Read> TarReader<R> {
             b'0' | 0 => TarKind::Regular,
             b'5' => TarKind::Directory,
             b'x' | b'g' | b'X' | b'G' => TarKind::Pax,
+            b'L' => TarKind::LongName,
             b'1' | b'2' | b'3' | b'4' | b'6' => TarKind::Unsupported,
             _ => TarKind::Unsupported,
         };
-        // S5: chặn PAX header quá lớn để tránh DoS.
-        if kind == TarKind::Pax && size > GIOI_HAN_PAX {
-            return Err(format!(
-                "visup: PAX header `{name}` vượt quá giới hạn {} byte",
-                GIOI_HAN_PAX
-            ));
-        }
-        if matches!(kind, TarKind::Pax) {
-            self.skip_data(size)?;
+        // S5: chặn PAX/longname quá lớn để tránh DoS.
+        if matches!(kind, TarKind::Pax | TarKind::LongName) {
+            if size > GIOI_HAN_PAX {
+                return Err(format!(
+                    "visup: PAX header `{name}` vượt quá giới hạn {} byte",
+                    GIOI_HAN_PAX
+                ));
+            }
+            let data = self.read_data(size)?;
+            if kind == TarKind::Pax {
+                if typeflag == b'x' {
+                    if let Some(p) = doc_pax_path(&data)? {
+                        self.ten_cho = Some(p);
+                    }
+                }
+            } else {
+                let end = data.iter().position(|&b| b == 0).unwrap_or(data.len());
+                let ten = std::str::from_utf8(&data[..end])
+                    .map_err(|e| format!("visup: GNU longname không phải UTF-8: {e}"))?;
+                self.ten_cho = Some(ten.to_string());
+            }
             return Ok(Some(TarEntry {
                 name,
                 size: 0,
@@ -263,6 +307,7 @@ impl<R: Read> TarReader<R> {
                 kind,
             }));
         }
+        let name = self.ten_cho.take().unwrap_or(name);
         if matches!(kind, TarKind::Directory) {
             self.skip_data(size)?;
             return Ok(Some(TarEntry {
@@ -287,6 +332,15 @@ impl<R: Read> TarReader<R> {
             mode,
             kind,
         }))
+    }
+
+    fn read_data(&mut self, size: u64) -> Result<Vec<u8>, String> {
+        let mut data = vec![0u8; size as usize];
+        self.r
+            .read_exact(&mut data)
+            .map_err(|e| format!("visup: lỗi đọc tar: {e}"))?;
+        self.skip_pad(size)?;
+        Ok(data)
     }
 
     fn skip_data(&mut self, size: u64) -> Result<(), String> {

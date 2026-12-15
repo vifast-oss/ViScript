@@ -333,6 +333,11 @@ pub fn call(
     if name.starts_with("std.") {
         return crate::stdlib::call(host, name.trim_start_matches("std."), args, span);
     }
+    // **ST-888**: `Value::Builtin` của `std.*` mang payload **ngắn** (`bytes.len`) — gọi qua
+    // biến/HOF (`let f = bytes.len; f(b)`) phải dispatch cùng bảng `std.*`, không rơi trap.
+    if vis_hir::stdlib::sig_of(name).is_some() {
+        return crate::stdlib::call(host, name, args, span);
+    }
     match name {
         "print" => {
             // **R6d (VD-178)**: nhiều đối số cách nhau **1 dấu cách**; `print()` ⇒ chỉ `\n`.

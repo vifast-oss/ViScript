@@ -50,6 +50,55 @@ pub(crate) fn loi(ma: &'static vis_diag::Code, msg: impl Into<String>, span: Spa
 /// Cap **stdin** mỗi stage ngoài (ST-34): 8 MiB. Vượt ⇒ `VS0501` **trước khi spawn**.
 pub(crate) const MAX_STDIN: usize = 8 * 1024 * 1024;
 
+/// **ST-888**: trần một dòng cho streaming (`fs.read_lines_stream`, `proc.spawn`) — 8 MiB,
+/// cùng mức `MAX_STDIN` và `IoHostNative::read_line`; vượt ⇒ `Err` ⇒ trap `VS0501` tại điểm kéo.
+pub(crate) const MAX_DONG: usize = 8 * 1024 * 1024;
+
+/// Đọc một dòng vật lý **có trần** (`max` byte, tính cả `\n`), dừng ngay khi vượt trần mà không
+/// đọc tiếp phần còn lại của dòng. `Ok(None)` = EOF; bỏ `\n` rồi `\r` cuối dòng như `read_line`.
+pub(crate) fn doc_dong_tran<R: std::io::BufRead>(
+    r: &mut R,
+    max: usize,
+) -> Result<Option<String>, String> {
+    let mut out: Vec<u8> = Vec::new();
+    'doc: loop {
+        let (n, co_xuong_dong) = {
+            let buf = r
+                .fill_buf()
+                .map_err(|e| format!("không đọc được dòng: {e}"))?;
+            if buf.is_empty() {
+                break 'doc;
+            }
+            let (n, co) = match buf.iter().position(|&b| b == b'\n') {
+                Some(i) => (i + 1, true),
+                None => (buf.len(), false),
+            };
+            if out.len().saturating_add(n) > max {
+                let muc = if max == MAX_DONG { " (8 MiB)" } else { "" };
+                return Err(format!("dòng vượt trần {max} byte{muc}"));
+            }
+            out.extend_from_slice(&buf[..n]);
+            (n, co)
+        };
+        r.consume(n);
+        if co_xuong_dong {
+            break;
+        }
+    }
+    if out.is_empty() {
+        return Ok(None);
+    }
+    if out.last() == Some(&b'\n') {
+        out.pop();
+        if out.last() == Some(&b'\r') {
+            out.pop();
+        }
+    }
+    String::from_utf8(out)
+        .map(Some)
+        .map_err(|e| format!("dòng không phải UTF-8: {e}"))
+}
+
 impl Runner {
     /// Chạy một chương trình ngoài, ghi `stdin` (thread riêng, đóng khi xong), có timeout.
     ///
@@ -520,21 +569,7 @@ impl FileLines {
 
 impl vis_core::host::LineReader for FileLines {
     fn next_line(&mut self) -> Result<Option<String>, String> {
-        use std::io::BufRead as _;
-        let mut s = String::new();
-        match self.reader.read_line(&mut s) {
-            Ok(0) => Ok(None),
-            Ok(_) => {
-                if s.ends_with('\n') {
-                    s.pop();
-                    if s.ends_with('\r') {
-                        s.pop();
-                    }
-                }
-                Ok(Some(s))
-            }
-            Err(e) => Err(format!("không đọc được dòng: {e}")),
-        }
+        doc_dong_tran(&mut self.reader, MAX_DONG)
     }
 }
 
@@ -598,7 +633,8 @@ impl vis_core::host::FsHost for Runner {
             .map_err(|e| format!("không đọc được `{p}`: {e}"))
     }
 
-    /// **ST-874 (VD-898)**: mở `BufReader<File>` một lần — O(1) RAM, không nạp toàn tệp.
+    /// **ST-874 (VD-898)**: mở `BufReader<File>` một lần — O(1) RAM, không nạp toàn tệp;
+    /// **ST-888**: mỗi dòng có trần `MAX_DONG` (8 MiB), vượt ⇒ trap tại điểm kéo.
     fn open_lines(&mut self, p: &str) -> Result<Box<dyn vis_core::host::LineReader>, String> {
         self.nhat_ky("open_lines", p);
         let f = std::fs::File::open(p).map_err(|e| format!("không đọc được `{p}`: {e}"))?;

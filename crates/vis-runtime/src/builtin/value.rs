@@ -25,6 +25,13 @@ pub(crate) fn value_builtin(ten: &str) -> Option<Value> {
         "ref" => Some(Value::Builtin("ref")),
         // **VD-267**: `panic` là giá trị gọi được (`let f = panic; f("x")`).
         "panic" => Some(Value::Builtin("panic")),
-        _ => None,
+        // **ST-888**: thành viên `std.*` dùng như giá trị — payload ngắn `module.ham` (cùng
+        // dạng `builtin_name` của interp để `print(f)` in `<builtin bytes.len>` ở mọi engine).
+        // Nhận cả tên đầy đủ `std.bytes.len` lẫn tên ngắn `bytes.len` (codegen phát tên ngắn).
+        _ => ten
+            .strip_prefix("std.")
+            .and_then(vis_hir::stdlib::sig_of)
+            .or_else(|| vis_hir::stdlib::sig_of(ten))
+            .map(|f| Value::Builtin(f.name)),
     }
 }

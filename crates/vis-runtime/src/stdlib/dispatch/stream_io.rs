@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-874 (VD-898)** — streaming O(1) RAM: `fs.read_lines_stream`, `csv.stream`,
 //! `json.decode_lines_stream`. Đọc từng dòng qua host (`BufReader<File>`/openat2), giải mã
-//! CSV/NDJSON lười từng record; không nạp toàn tệp vào bộ nhớ.
+//! CSV/NDJSON lười từng record; không nạp toàn tệp vào bộ nhớ. **ST-888**: mỗi dòng có trần
+//! 8 MiB (vượt ⇒ trap `VS0501` tại điểm kéo), cùng trần với `proc.spawn`.
 
 use super::super::*;
 

@@ -165,6 +165,45 @@ fn main():
     assert!(se.contains("VS0604"), "stderr: {se}");
 }
 
+/// **ST-888** — `proc.spawn` cũng áp trần dòng 8 MiB: con in một dòng khổng lồ ⇒ cha trap
+/// `VS0501` nhãn `proc.spawn` ở cả hai engine.
+#[test]
+fn st888_proc_spawn_tran_dong_8mib() {
+    let d = super::TamDir::moi("vis-st888-spawn-cap");
+    let vis = esc(env!("CARGO_BIN_EXE_vis"));
+    let child = d.0.join("con_to.vis");
+    let child_s = esc(child.to_str().expect("UTF-8"));
+    std::fs::write(
+        &child,
+        "fn main():\n    var s = \"abcdefghijklmnop\"\n    while len(s) < 9000000:\n        s = s + s\n    print(s)\n",
+    )
+    .expect("ghi child");
+    let src = format!(
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+
+fn main():
+    match proc.spawn("{vis}", ["run", "--no-cache", "--no-strict-caps", "{child_s}"], ""):
+        Ok(s): print(s.collect().len())
+        Err(e): print("spawn-err=" + e.message)
+"#
+    );
+    let (ci, oi, ei) = chay(&d.0, &src, "--interp", "spawn-cap-i");
+    assert_eq!(oi, "", "stdout interp phải rỗng: {oi:?}");
+    assert_ne!(ci, 0, "phải trap: {ei}");
+    assert!(
+        ei.contains("VS0501") && ei.contains("vượt trần") && ei.contains("proc.spawn"),
+        "stderr interp: {ei}"
+    );
+    let (cv, ov, ev) = chay(&d.0, &src, "--vm", "spawn-cap-v");
+    assert_eq!(ov, "", "stdout vm phải rỗng: {ov:?}");
+    assert_ne!(cv, 0, "phải trap: {ev}");
+    assert!(
+        ev.contains("VS0501") && ev.contains("vượt trần") && ev.contains("proc.spawn"),
+        "stderr vm: {ev}"
+    );
+}
+
 #[test]
 fn st877_term_color_va_no_color_parity() {
     let d = super::TamDir::moi("vis-st877-term");

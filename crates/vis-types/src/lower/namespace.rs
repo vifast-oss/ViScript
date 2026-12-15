@@ -470,18 +470,40 @@ impl<'a> Lowerer<'a> {
                 if path.len() != 2 {
                     return None;
                 }
-                let base = HExpr::Var {
-                    name: sm.clone(),
-                    sym: None,
-                    span: base_span,
-                };
-                Some(HExpr::Field {
-                    base: Box::new(base),
-                    name: last,
-                    optional: false,
-                    span,
-                    name_span,
-                })
+                // **ST-888**: `sqlite.SqlValue`/`sqlite.RowSet` là tên kiểu dựng sẵn dùng làm
+                // tiền tố ctor (`SqlValue.Integer(…)`) — giữ nguyên dạng `Field` cũ.
+                if sm == "sqlite" && matches!(last.as_str(), "SqlValue" | "RowSet") {
+                    let base = HExpr::Var {
+                        name: sm.clone(),
+                        sym: None,
+                        span: base_span,
+                    };
+                    return Some(HExpr::Field {
+                        base: Box::new(base),
+                        name: last,
+                        optional: false,
+                        span,
+                        name_span,
+                    });
+                }
+                let ngan = format!("{sm}.{last}");
+                if vis_hir::stdlib::la_std(&ngan) {
+                    return Some(HExpr::Var {
+                        name: format!("std.{ngan}"),
+                        sym: None,
+                        span,
+                    });
+                }
+                if vis_hir::stdlib::hoan(&ngan) {
+                    self.diag(&NAME_CODES[0], format!("`{ngan}` chưa hỗ trợ (VS1b)"), span);
+                } else {
+                    self.diag(
+                        &NAME_CODES[0],
+                        format!("module `std.{sm}` không có hàm `{last}`"),
+                        span,
+                    );
+                }
+                Some(HExpr::Error { span })
             }
         }
     }

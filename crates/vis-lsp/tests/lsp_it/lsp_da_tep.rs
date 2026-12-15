@@ -433,3 +433,31 @@ fn did_change_van_dung_a() {
     assert!(out.contains(r#""line":1,"character":13"#), "{out}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-888** — biên module: `use ../ngoai` thoát gốc khoá không được gợi ý thành viên từ tệp
+/// ngoài gốc (khớp loader `VS0701`).
+#[test]
+fn completion_khong_vuot_goc_khoa() {
+    let d = tam("bien-module");
+    std::fs::create_dir_all(d.join("sub")).expect("tạo sub");
+    ghi(&d, "ngoai.vis", "pub fn bi_mat() -> int:\n    return 1\n");
+    let src = "use ../ngoai\n\nfn main():\n    ngoai.\n";
+    ghi(&d, "sub/main.vis", src);
+    let us = uri(&d, "sub/main.vis");
+    let req = format!(
+        r#"{{"jsonrpc":"2.0","id":2,"method":"textDocument/completion","params":{{"textDocument":{{"uri":"{us}"}},"position":{{"line":3,"character":10}}}}}}"#
+    );
+    let out = chay(&format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(&us, src)),
+        khung(&req)
+    ));
+    let body = frame_id(&out, 2);
+    assert!(!body.is_empty(), "phải có phản hồi completion: {out}");
+    assert!(
+        !body.contains("bi_mat"),
+        "không được gợi ý thành viên tệp ngoài gốc: {body}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}

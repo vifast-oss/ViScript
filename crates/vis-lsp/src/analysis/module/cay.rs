@@ -286,9 +286,16 @@ pub(super) fn duong_dich_tu(
         b.set_extension("vish");
         cands.extend([a, b, p]);
     }
+    // **ST-888**: biên dự án — tệp đích của `use` tương đối không được thoát gốc khoá
+    // (`l.goc_khoa`, khớp loader `VS0701`). Gốc canonicalize hỏng ⇒ fail-open (giữ hành vi cũ).
+    let goc = std::fs::canonicalize(&l.goc_khoa).ok();
     for c in cands {
         if c.is_file() {
-            return Some(std::fs::canonicalize(&c).unwrap_or(c));
+            let cc = std::fs::canonicalize(&c).unwrap_or(c);
+            match &goc {
+                Some(r) if !cc.starts_with(r) => continue,
+                _ => return Some(cc),
+            }
         }
     }
     None

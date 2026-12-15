@@ -77,6 +77,61 @@ fn main():
     );
 }
 
+/// **ST-888** — trần dòng 8 MiB cho `fs.read_lines_stream`: dòng đúng trần (kể cả `\n`) chạy,
+/// vượt trần trap `VS0501` ở cả hai engine (parity stderr).
+#[test]
+fn st888_tran_dong_8mib_va_parity_trap() {
+    const MAX_DONG: usize = 8 * 1024 * 1024;
+    let d = super::TamDir::moi("vis-st888-lines-cap");
+    let dir = esc(d.0.to_str().expect("UTF-8"));
+    let mut vua = vec![b'a'; MAX_DONG - 1];
+    vua.push(b'\n');
+    std::fs::write(d.0.join("vua.txt"), vua).expect("ghi vua");
+    let qua = vec![b'b'; MAX_DONG + 5];
+    std::fs::write(d.0.join("qua.txt"), qua).expect("ghi qua");
+    let src_ok = format!(
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/fs
+
+fn main():
+    match fs.read_lines_stream("{dir}/vua.txt"):
+        Ok(s): print(s.take(1).collect().len())
+        Err(e): print("open-err")
+"#
+    );
+    let (ci, oi, ei) = chay(&d.0, &src_ok, "--interp", "cap-ok-i");
+    assert_eq!(ci, 0, "interp: {ei}");
+    let (cv, ov, ev) = chay(&d.0, &src_ok, "--vm", "cap-ok-v");
+    assert_eq!(cv, 0, "vm: {ev}");
+    assert_eq!(oi, ov, "interp ≢ vm");
+    assert_eq!(oi, "1\n");
+
+    let src_bad = format!(
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/fs
+
+fn main():
+    match fs.read_lines_stream("{dir}/qua.txt"):
+        Ok(s): print(s.collect().len())
+        Err(e): print("open-err")
+"#
+    );
+    let (ci, oi, ei) = chay(&d.0, &src_bad, "--interp", "cap-bad-i");
+    assert_eq!(oi, "", "stdout interp phải rỗng: {oi:?}");
+    assert_ne!(ci, 0, "phải trap: {ei}");
+    assert!(
+        ei.contains("VS0501") && ei.contains("vượt trần"),
+        "stderr interp: {ei}"
+    );
+    let (cv, ov, ev) = chay(&d.0, &src_bad, "--vm", "cap-bad-v");
+    assert_eq!(ov, "", "stdout vm phải rỗng: {ov:?}");
+    assert_ne!(cv, 0, "phải trap: {ev}");
+    assert!(
+        ev.contains("VS0501") && ev.contains("vượt trần"),
+        "stderr vm: {ev}"
+    );
+}
+
 #[test]
 fn st874_csv_stream_parity() {
     let d = super::TamDir::moi("vis-st874-csv");

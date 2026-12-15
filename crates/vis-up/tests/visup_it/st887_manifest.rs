@@ -4,6 +4,34 @@
 use super::net_update::{host_target, http_resp, run_visup, serve_once, tmp};
 use std::net::TcpListener;
 
+/// **ST-888** — `vis-up` giải tar PAX (`x` path dài) và GNU longname (`L`) đúng tên >100 byte.
+#[test]
+fn st888_tar_pax_va_gnu_longname() {
+    let long = format!("deep/{}/{}", "a".repeat(60), "b".repeat(60));
+    let long_file = format!("{long}/tep.txt");
+    for (tag, fmt) in [("pax", "PAX_FORMAT"), ("gnu", "GNU_FORMAT")] {
+        let home = tmp(&format!("tar-{tag}"));
+        let tgz = home.join(format!("long-{tag}.tar.gz"));
+        let py = format!(
+            "import tarfile,io,sys\nout=sys.argv[1]\nwith tarfile.open(out,'w:gz',format=tarfile.{fmt}) as tf:\n  data=b'noi-dung-dai\\n'\n  ti=tarfile.TarInfo(name=sys.argv[2])\n  ti.size=len(data)\n  tf.addfile(ti, io.BytesIO(data))\n"
+        );
+        let st = std::process::Command::new("python3")
+            .arg("-c")
+            .arg(&py)
+            .arg(&tgz)
+            .arg(&long_file)
+            .status()
+            .expect("chạy python3");
+        assert!(st.success(), "tạo tar {tag} lỗi");
+        let out = home.join("out");
+        vis_up::archive::giai_nen(&tgz, &out).unwrap_or_else(|e| panic!("{tag}: {e}"));
+        let got = std::fs::read_to_string(out.join(&long_file))
+            .unwrap_or_else(|e| panic!("{tag}: thiếu tệp dài: {e}"));
+        assert_eq!(got, "noi-dung-dai\n", "{tag}");
+        let _ = std::fs::remove_dir_all(&home);
+    }
+}
+
 #[test]
 fn st887_url_loopback_va_version_hop_le() {
     assert!(vis_up::net::kiem_url_an_toan("https://example.com/x").is_ok());

@@ -120,6 +120,9 @@ use std::path::PathBuf;
 // `v070-2026-12-15-pubpkg-modulev2-ecosystemv2` ⇒ cache 0.6.0 tự vô hiệu; `VERSION` VBC1/ABI/định
 // dạng giữ nguyên (`pub(pkg)` 3 mức + khoá cổng `entry`, Module v2.1, hệ sinh thái gói/visup v2;
 // `API-STD = 457/29`, `API-CODES = 59`, `LOCK_PHIEN_BAN = 4`).
+// **SỬA KÈM LÝ DO (ST-888, 2026-12-15)**: thành viên `std.*` dùng như giá trị hạ thành `Var` và
+// codegen phát `$value:<module.ham>` ⇒ bytecode đổi nhưng `VERSION` VBC1 giữ 2; nhãn thêm hậu tố
+// `-st888stdvalue` buộc cache cũ tự vô hiệu.
 // **SỬA KÈM LÝ DO (ST-845/ADR-023, 2026-12-14)**: codegen thêm hậu tố `$async` vào
 // `Func.name` cho hàm/trait method async để VM dựng `dyn_async`; cùng nguồn, bytecode đổi tên
 // nội bộ nhưng `VERSION` VBC1 giữ 2 ⇒ nhãn buộc cache cũ tự vô hiệu (`asyncv2-st845`).
@@ -128,7 +131,7 @@ use std::path::PathBuf;
 // đổi ngữ nghĩa nhưng `VERSION` VBC1 giữ 2; nhãn buộc cache cũ tự vô hiệu (`sumfloat-k3push`).
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v070-2026-12-15-pubpkg-modulev2-ecosystemv2"
+    "+v070-2026-12-15-pubpkg-modulev2-ecosystemv2-st888stdvalue"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -463,8 +466,14 @@ mod tests {
         );
         // **SỬA KÈM LÝ DO (ST-881/VD-911, 2026-12-15)**: bump `0.7.0` + nhãn
         // `v070-2026-12-15-pubpkg-modulev2-ecosystemv2` ⇒ đổi khoá **có chủ ý** (VD-129).
-        assert_eq!(
+        assert_ne!(
             k, "e3498298caa69206dc8ef5a9f20dd278e76363c5649cdf3fe0e44154b3c50bb1",
+            "ST-888: cache sinh trước hậu tố stdvalue không được tái dùng"
+        );
+        // **SỬA KÈM LÝ DO (ST-888, 2026-12-15)**: hậu tố `-st888stdvalue` (giá trị `std.*`) ⇒
+        // đổi khoá **có chủ ý** (VD-129), ghim lại.
+        assert_eq!(
+            k, "75e96d0df240915332478d46a612fe12fb0ed16d3b12cb50703ab6177bb0d935",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

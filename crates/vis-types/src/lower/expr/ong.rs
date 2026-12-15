@@ -38,6 +38,21 @@ impl<'a> Lowerer<'a> {
                 );
                 return HExpr::Error { span };
             }
+            // **ST-888**: callee `http.get` đã được hạ thành `Var{std.http.get}` ở tầng Field
+            // ⇒ giữ nguyên hợp đồng `std.*` chỉ nhận đối số vị trí (`VS0401`), không bỏ im lặng.
+            if name.starts_with("std.") {
+                if let Some((ten, a)) = named.first() {
+                    let span_a = a.span();
+                    self.diag(
+                        &vis_diag::TYPE_CODES[0],
+                        format!(
+                            "`{name}` không nhận tham số **tên** `--{ten}` — `std.*` chỉ có đối số vị trí"
+                        ),
+                        span_a,
+                    );
+                    return HExpr::Error { span };
+                }
+            }
         }
         // **ST-800**: HOF lệnh (`sort_by`/`where`/…) ở chế độ biểu thức thiếu đối số ⇒
         // `VS0401` sớm thay vì lọt `check` rồi trap `VS0501` (xem `goi.rs`).

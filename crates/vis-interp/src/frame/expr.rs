@@ -61,8 +61,8 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
                 })));
             } else if name == "None" {
                 frame.push_val(Value::none());
-            } else if let Some(sig) = crate::builtin::SIGS.iter().find(|s| s.name == name) {
-                frame.push_val(Value::Builtin(sig.name));
+            } else if let Some(b) = frame_builtin_name(name) {
+                frame.push_val(Value::Builtin(b));
             } else {
                 return Err(Abort::Trap(Trap::new(
                     RT,
@@ -841,11 +841,21 @@ pub(super) fn call_value<'a>(
 
 /// Tên builtin được frame evaluator chấp nhận: 8 tên ngắn (`SIGS`) **và** `std.*`.
 pub(super) fn is_builtin_name(name: &str) -> bool {
-    crate::builtin::SIGS.iter().any(|s| s.name == name)
-        || name
-            .strip_prefix("std.")
-            .and_then(vis_hir::stdlib::sig_of)
-            .is_some()
+    frame_builtin_name(name).is_some()
+}
+
+/// **ST-888**: payload ngắn (`&'static str`) của tên builtin/std — cùng dạng `builtin_name`
+/// của interp (không nhận `exec.*` ở vị trí giá trị).
+fn frame_builtin_name(name: &str) -> Option<&'static str> {
+    crate::builtin::SIGS
+        .iter()
+        .find(|s| s.name == name)
+        .map(|s| s.name)
+        .or_else(|| {
+            name.strip_prefix("std.")
+                .and_then(vis_hir::stdlib::sig_of)
+                .map(|f| f.name)
+        })
 }
 
 pub(super) fn classify_callee<'a>(it: &Interp<'a>, callee: &'a HExpr) -> Option<Callee<'a>> {

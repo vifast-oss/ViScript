@@ -9,7 +9,7 @@ use vis_core::Abort;
 use vis_diag::{COMMAND_CODES, RUNTIME_CODES};
 use vis_syntax::Span;
 
-use super::ngoai::{loi, Runner, MAX_STDIN};
+use super::ngoai::{doc_dong_tran, loi, Runner, MAX_DONG, MAX_STDIN};
 
 impl Runner {
     /// **ST-877 (VD-901)** — dùng chung kiểm cap/allowlist/canonicalize/trần stdin/log cho
@@ -131,25 +131,15 @@ struct ProcLines {
 
 impl vis_core::host::LineReader for ProcLines {
     fn next_line(&mut self) -> Result<Option<String>, String> {
-        use std::io::BufRead as _;
-        let mut s = String::new();
-        match self.out.read_line(&mut s) {
-            Ok(0) => {
+        match doc_dong_tran(&mut self.out, MAX_DONG) {
+            Ok(None) => {
                 if !self.xong {
                     let _ = self.child.wait();
                     self.xong = true;
                 }
                 Ok(None)
             }
-            Ok(_) => {
-                if s.ends_with('\n') {
-                    s.pop();
-                    if s.ends_with('\r') {
-                        s.pop();
-                    }
-                }
-                Ok(Some(s))
-            }
+            Ok(Some(s)) => Ok(Some(s)),
             Err(e) => Err(format!("không đọc được dòng stdout `{}`: {e}", self.ten)),
         }
     }
@@ -161,5 +151,44 @@ impl Drop for ProcLines {
             let _ = self.child.kill();
             let _ = self.child.wait();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::ngoai::{doc_dong_tran, MAX_DONG};
+    use std::io::Cursor;
+
+    #[test]
+    fn doc_dong_tran_bien_va_crlf() {
+        assert_eq!(
+            doc_dong_tran(&mut Cursor::new(b"abc\n".to_vec()), 4).unwrap(),
+            Some("abc".into())
+        );
+        // Đúng trần, không newline ở EOF vẫn hợp lệ.
+        assert_eq!(
+            doc_dong_tran(&mut Cursor::new(b"abcd".to_vec()), 4).unwrap(),
+            Some("abcd".into())
+        );
+        // Vượt trần 1 byte (tính cả `\n`) ⇒ lỗi.
+        let e = doc_dong_tran(&mut Cursor::new(b"abcd\n".to_vec()), 4).unwrap_err();
+        assert!(e.contains("vượt trần"), "{e}");
+        assert_eq!(
+            doc_dong_tran(&mut Cursor::new(b"ab\r\n".to_vec()), 4).unwrap(),
+            Some("ab".into())
+        );
+        let mut c = Cursor::new(b"x\ny\n".to_vec());
+        assert_eq!(doc_dong_tran(&mut c, 16).unwrap(), Some("x".into()));
+        assert_eq!(doc_dong_tran(&mut c, 16).unwrap(), Some("y".into()));
+        assert_eq!(doc_dong_tran(&mut c, 16).unwrap(), None);
+    }
+
+    #[test]
+    fn doc_dong_tran_utf8_va_tran_that() {
+        let e = doc_dong_tran(&mut Cursor::new(vec![0xff, b'\n']), MAX_DONG).unwrap_err();
+        assert!(e.contains("UTF-8"), "{e}");
+        let mut big = Cursor::new(vec![b'a'; MAX_DONG + 1]);
+        let e = doc_dong_tran(&mut big, MAX_DONG).unwrap_err();
+        assert!(e.contains("vượt trần") && e.contains("8 MiB"), "{e}");
     }
 }

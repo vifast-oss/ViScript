@@ -3,9 +3,11 @@
 
 use std::io::{Read, Write};
 use std::net::{IpAddr, TcpStream};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub const GIOI_HAN_TAI: usize = 64 * 1024 * 1024;
+/// **ST-888**: deadline tổng cho một lượt tải (một hop HTTP/HTTPS) — chống server nhỏ giọt.
+const HAN_TAI_TONG: Duration = Duration::from_secs(300);
 pub const DEFAULT_DIST: &str = "https://github.com/vifast-oss/ViScript/releases/latest/download";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -204,13 +206,19 @@ fn get_http(u: &Url, req: &[u8], limit: usize) -> Result<Vec<u8>, String> {
     stream
         .write_all(req)
         .map_err(|e| format!("visup: lỗi gửi HTTP: {e}"))?;
-    doc_toan_bo(&mut stream, limit)
+    doc_toan_bo(&mut stream, limit, Instant::now() + HAN_TAI_TONG)
 }
 
-fn doc_toan_bo<R: Read>(r: &mut R, limit: usize) -> Result<Vec<u8>, String> {
+fn doc_toan_bo<R: Read>(r: &mut R, limit: usize, han: Instant) -> Result<Vec<u8>, String> {
     let mut out = Vec::new();
     let mut buf = [0u8; 8192];
     loop {
+        if Instant::now() >= han {
+            return Err(format!(
+                "visup: tải quá hạn tổng {} giây",
+                HAN_TAI_TONG.as_secs()
+            ));
+        }
         let n = r
             .read(&mut buf)
             .map_err(|e| format!("visup: lỗi đọc HTTP: {e}"))?;
@@ -346,7 +354,7 @@ fn get_https(u: &Url, req: &[u8], limit: usize) -> Result<Vec<u8>, String> {
     let mut tls = rustls::Stream::new(&mut conn, &mut sock);
     tls.write_all(req)
         .map_err(|e| format!("visup: lỗi gửi HTTPS: {e}"))?;
-    doc_toan_bo(&mut tls, limit)
+    doc_toan_bo(&mut tls, limit, Instant::now() + HAN_TAI_TONG)
 }
 
 fn parse_http_response(raw: &[u8], limit: usize) -> Result<HttpResp, String> {
@@ -750,4 +758,30 @@ pub fn parse_json(s: &str) -> Result<JVal, String> {
         return Err("visup: JSON thừa dữ liệu sau giá trị".to_string());
     }
     Ok(v)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::doc_toan_bo;
+    use std::io::{self, Read};
+    use std::time::{Duration, Instant};
+
+    struct Cham;
+    impl Read for Cham {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            std::thread::sleep(Duration::from_millis(2));
+            if buf.is_empty() {
+                return Ok(0);
+            }
+            buf[0] = b'x';
+            Ok(1)
+        }
+    }
+
+    #[test]
+    fn doc_toan_bo_chan_deadline_tong() {
+        let han = Instant::now() + Duration::from_millis(15);
+        let e = doc_toan_bo(&mut Cham, 1_000_000, han).unwrap_err();
+        assert!(e.contains("hạn"), "{e}");
+    }
 }

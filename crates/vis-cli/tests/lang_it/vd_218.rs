@@ -99,3 +99,85 @@ fn disassemble_khong_lo_prefix() {
         "disassemble in builtin: {err}"
     );
 }
+
+/// **ST-888** — thành viên `std.*` dùng như **giá trị** (namespace, từ-import, frame async)
+/// chạy đúng ở cả hai engine, in payload ngắn; thành viên lạ/tham số tên bị chặn tĩnh.
+#[test]
+fn std_thanh_vien_nhu_gia_tri_va_chan_tinh() {
+    let src = r#"use std/http
+use std/bytes
+from std/bytes use len as blen
+
+async fn f11() -> int:
+    print(blen)
+    print(bytes.len(b"abcd"))
+    return 0
+
+fn main():
+    let g = http.get
+    print(g)
+    let f = bytes.len
+    print(f)
+    print(f(b"abc"))
+    let h = blen
+    print(h)
+    print(h(b"abcd"))
+    print(bytes.len(b"xy"))
+    print(await f11())
+"#;
+    let want = "<builtin http.get>\n<builtin bytes.len>\n3\n<builtin bytes.len>\n4\n2\n<builtin bytes.len>\n4\n0\n";
+    let (ci, oi, ei) = chay("stdval-vm", src, &[]);
+    let (cp, op, ep) = chay("stdval-interp", src, &["--interp"]);
+    assert_eq!(ci, 0, "vm stderr: {ei}");
+    assert_eq!(cp, 0, "interp stderr: {ep}");
+    assert_eq!(oi, want, "vm stdout");
+    assert_eq!(op, want, "interp stdout");
+    assert!(
+        ei.is_empty() && ep.is_empty(),
+        "stderr phải rỗng: {ei:?} / {ep:?}"
+    );
+    let (_, _, de) = chay(
+        "stdval-dump",
+        "use std/bytes\nfn main():\n    let f = bytes.len\n    print(f)\n",
+        &["--dump-bytecode"],
+    );
+    assert!(!de.contains("$value"), "dump lộ `$value`: {de}");
+    assert!(
+        de.contains("<builtin bytes.len>"),
+        "dump thiếu builtin: {de}"
+    );
+
+    for (tag, bad, ma) in [
+        (
+            "stdval-bad",
+            "use std/bytes\nfn main():\n    let g = bytes.nope\n    print(g)\n",
+            "VS0301",
+        ),
+        (
+            "stdval-named",
+            "use std/bytes\nfn main():\n    print(bytes.len(--x: b\"ab\"))\n",
+            "VS0401",
+        ),
+    ] {
+        let d = tam(tag);
+        let p = d.join(format!("{tag}.vis"));
+        std::fs::write(
+            &p,
+            format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{bad}"),
+        )
+        .expect("ghi tệp tạm");
+        let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+            .arg("check")
+            .arg(&p)
+            .output()
+            .expect("chạy vis check");
+        let so = String::from_utf8_lossy(&o.stdout);
+        let se = String::from_utf8_lossy(&o.stderr);
+        assert_eq!(o.status.code(), Some(1), "{tag} check phải đỏ: {so} {se}");
+        assert!(
+            so.contains(ma) || se.contains(ma),
+            "{tag} thiếu `{ma}`: {so} {se}"
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+}
