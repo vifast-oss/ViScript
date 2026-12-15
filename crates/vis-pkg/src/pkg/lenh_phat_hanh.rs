@@ -189,9 +189,27 @@ fn thu_hoi_khoa_publish_duoi_khoa(p: &Path, tuoi: std::time::Duration) -> bool {
     if !md.file_type().is_dir() {
         return false;
     }
-    let Ok(txt) = std::fs::read_to_string(p.join("pid")) else {
+    // **ST-1079**: `pid` chỉ đọc tệp thường ≤64 byte (FIFO/thiết bị không treo, tệp phình không nạp).
+    let pid_p = p.join("pid");
+    let Ok(md_pid) = std::fs::metadata(&pid_p) else {
         return false;
     };
+    if !md_pid.is_file() || md_pid.len() > 64 {
+        return false;
+    }
+    let Ok(f) = std::fs::File::open(&pid_p) else {
+        return false;
+    };
+    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
+        return false;
+    }
+    let mut txt = String::new();
+    {
+        use std::io::Read;
+        if f.take(64).read_to_string(&mut txt).is_err() {
+            return false;
+        }
+    }
     let Ok(pid) = txt.trim().parse::<u32>() else {
         return false;
     };
@@ -614,6 +632,21 @@ mod tests {
         assert!(giu_khoa_thu_hoi(&khoa3).is_none());
         drop(g1);
         assert!(giu_khoa_thu_hoi(&khoa3).is_some());
+        #[cfg(unix)]
+        {
+            let khoa4 = d.join("idx4.json.publish-lock");
+            std::fs::create_dir_all(&khoa4).unwrap();
+            assert!(std::process::Command::new("mkfifo")
+                .arg(khoa4.join("pid"))
+                .status()
+                .unwrap()
+                .success());
+            assert!(
+                !thu_hoi_khoa_publish_duoi_khoa(&khoa4, du_daid),
+                "pid FIFO phải giữ khoá, không treo"
+            );
+            assert!(khoa4.is_dir());
+        }
         let _ = std::fs::remove_dir_all(&d);
     }
     #[test]
