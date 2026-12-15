@@ -3,8 +3,8 @@
 
 | Trường | Giá trị |
 |---|---|
-| **Trạng thái** | **`ACCEPTED`** — chốt bởi `VD-896` (Agent 0 & Chủ dự án, 2026-12-15); thay thế toàn bộ thiết kế cũ `ADR-011` / `ADR-013` ở phần tương thích v1/v2/v3; thi công **`ST-880` → `ST-880b` → `ST-880c`** |
-| **Căn cứ** | Rà soát thực tế `crates/vis-pkg/src/pkg/{lenh.rs,vis_toml.rs,khoa.rs,goi.rs,nguon.rs,registry_http.rs,tar_b64.rs,gc.rs}`, `crates/vis-loader/src/lock_meta.rs`, `crates/vis-cli/src/cli/{new.rs,run.rs,check.rs}`, `crates/vis-up/src/{cli.rs,resolve.rs,self_cmd.rs,proxy.rs}`, `install.sh`/`install.ps1` |
+| **Trạng thái** | **`ACCEPTED`** — chốt bởi `VD-896` và mở rộng đóng gói phát hành bởi **`VD-902`** (Agent 0 & Chủ dự án, 2026-12-15); thay thế toàn bộ thiết kế cũ `ADR-011` / `ADR-013` ở phần tương thích v1/v2/v3; thi công **`ST-880` → `ST-880b` → `ST-880c`** → phát hành **`v0.7.0`** (`ST-881..882`) |
+| **Căn cứ** | Rà soát thực tế `crates/vis-pkg/src/pkg/{lenh.rs,vis_toml.rs,khoa.rs,goi.rs,nguon.rs,registry_http.rs,tar_b64.rs,gc.rs}`, `crates/vis-loader/src/lock_meta.rs`, `crates/vis-cli/src/cli/{new.rs,run.rs,check.rs,bundle.rs,doctor.rs}`, `crates/vis-up/src/{cli.rs,resolve.rs,self_cmd.rs,proxy.rs}`, `bin/vis-release`, `bin/vis-release-assets`, `editors/vscode/{package.json,extension.js,syntaxes/viscript.tmLanguage.json}`, `install.sh`/`install.ps1`, `docs/COMPATIBILITY.md` |
 | **Phạm vi** | **0** `unsafe`; **0** phụ thuộc Cargo bên thứ ba mới (tái dùng `flate2` `rust_backend`, `sha2`, `ring`, `rustls`, `webpki-roots` đã có trong `Cargo.lock` & `vis-http`); **0** đổi `VBC1 VERSION = 2`, `Value = 32B`; giữ `R8 ≤ 40`, R1-mềm = 0 |
 
 ---
@@ -183,7 +183,14 @@ Thay thế hoàn toàn `index.json` nguyên khối và `.tar.b64`:
 | `vis pkg keygen [-o <dir>]` | Sinh cặp khoá Ed25519 (công khai 64 hex + bí mật quyền `0600`) cho tác giả gói/registry nội bộ |
 | `vis pkg gc [--dry-run] [--root <dir>]...` | Dọn gói không còn dùng trong `$VIS_HOME/store/pkg` và cache tải về quá hạn |
 
-### 2.6 `visup` v2 — Quản lý Đa phiên bản không điểm chết
+**`vis bundle` v2 — Container `.visb` tự chứa hoàn toàn (`ST-880`, bổ sung `VD-902`)**:
+- Hiện trạng `crates/vis-cli/src/cli/bundle.rs` chỉ cho phép `vis.lock`, `.vis`, `.vish` và giả định gói nằm trong `.vis/pkg/<name>/<ver>/...` → sẽ hỏng ngay khi chuyển sang kho toàn cục `$VIS_HOME/store/pkg/`.
+- Cải tiến bắt buộc trong `ST-880`:
+  1. Cho phép đóng `vis.toml` vào container `VISB` và cho phép gọi `vis bundle [-o <out.visb>]` không cần truyền đường dẫn tệp nguồn khi đứng trong dự án có `vis.toml` (tự đọc `package.entry`).
+  2. Thu thập mọi gói đang dùng trong `vis.lock` từ `$VIS_HOME/store/pkg/` (và cây nguồn `path` dep) đưa vào đường dẫn `vendor/<name>@<ver>/...` bên trong `.visb` (kèm kiểm khớp `tree_sha256` trước khi đóng, chặn symlink/path-traversal).
+  3. Khi chạy `vis run app.visb`, `vis-loader` đọc trực tiếp từ `vendor/` trong `.visb` → gói `.visb` **tự chứa 100% ngoại tuyến** trên bất kỳ máy mới nào không có global store hay mạng.
+
+### 2.6 `visup` v2 & Hạ tầng Đóng gói Phát hành không điểm chết
 
 1. **Hợp nhất thư mục & cấu hình dự án**:
    - Dùng chung `$VIS_HOME` (`~/.vis`, giữ ưu tiên `VISUP_HOME` nếu đặt).
@@ -195,19 +202,31 @@ Thay thế hoàn toàn `index.json` nguyên khối và `.tar.b64`:
      5. `default_toolchain` trong `$VIS_HOME/settings.toml`
 2. **Sửa triệt để vòng lặp cụt đường `install` / `update`**:
    - **`visup install <ver|channel>`** *(alias `visup toolchain install`)*:
-     - Mặc định **tải trực tuyến** từ GitHub Releases (kênh `stable`/`beta`/`nightly` qua `channel-<kênh>.json`, hoặc số phiên bản cụ thể `0.6.0` qua URL release tag `v0.6.0` kèm kiểm `SHA256SUMS` + Ed25519!).
+     - Mặc định **tải trực tuyến** từ GitHub Releases (kênh `stable`/`beta`/`nightly` qua `channel-<kênh>.json`, hoặc số phiên bản cụ thể `0.7.0` qua URL release tag `v0.7.0` kèm kiểm `SHA256SUMS` + Ed25519!).
      - Vẫn hỗ trợ `--from-dir <dir>` và `--from-archive <file>` cho CI/air-gapped.
      - Nếu chưa có `default_toolchain`, tự đặt bản vừa cài làm mặc định.
    - **`visup update [<channel>]`**:
-     - Gọi trần `visup update`: cập nhật **mọi kênh đang dùng** (`stable` mặc định) — **không còn lỗi 404** khi `default` là số phiên bản cố định (`0.6.0`)!
+     - Gọi trần `visup update`: cập nhật **mọi kênh đang dùng** (`stable` mặc định) — **không còn lỗi 404** khi `default` là số phiên bản cố định (`0.6.0`/`0.7.0`)!
      - **Idempotent**: so phiên bản/SHA trước khi tải và giải nén; nếu đã ở bản mới nhất thì in `"đã mới nhất (<ver>)"` và thoát 0.
    - **`visup check`**: kiểm tra xem kênh đang cài và `visup` có bản mới hơn không mà chưa tải.
-   - **`visup self update`**: không cần `--url`/`--sha256` thủ công — mặc định tự tra bản mới nhất từ `dist_server` + kiểm `SHA256SUMS`/Ed25519 + thay binary an toàn (kể cả `.old` trên Windows); vẫn giữ `--from-file`/`--url` cho offline/mirror.
+   - **`visup self update`**: không cần `--url`/`--sha256` thủ công — mặc định tự tra bản mới nhất từ `dist_server` (đọc trường `visup` trong `channel-stable.json` hoặc fallback `SHA256SUMS`) + kiểm `SHA256SUMS`/Ed25519 + thay binary an toàn (kể cả `.old` trên Windows); vẫn giữ `--from-file`/`--url` cho offline/mirror.
    - **Auto-install thông minh trong proxy `vis`**: khi vào dự án có `vis.toml` ghim `vis = "0.7.0"` mà máy chưa cài:
      - Nếu `settings.toml` đặt `auto_install = true` (hoặc `VISUP_AUTO_INSTALL=1`) ⇒ tự tải, verify và `exec` mượt luôn.
      - Nếu `auto_install = false` (mặc định an toàn cho CI air-gapped) ⇒ in lỗi rõ gợi ý **đúng lệnh `visup install 0.7.0`** (không còn xúi `--from-dir <dir>`!).
-   - **`visup doctor`** / liên kết `vis doctor`: báo rõ `$VIS_HOME`, toolchain active, nguồn chọn, trạng thái shim, `vis.toml` & global store.
-   - **Cập nhật `install.sh`, `install.ps1` và VS Code extension**: đồng bộ `$VIS_HOME` (`~/.vis/bin`), `vis.toml` `[toolchain]`, và viết lại toàn bộ tài liệu `docs/VISUP.md`, `docs/SPEC.md` §8–§9, hướng dẫn 5 ngữ.
+3. **Chẩn đoán môi trường sống tách biệt hợp đồng `vis doctor` (`VD-902`)**:
+   - Giữ nguyên hợp đồng **tất định chỉ compile-time** của `vis doctor [--json]` (`crates/vis-cli/src/cli/doctor.rs`, không chạm đĩa/env/mạng để không vỡ test hợp đồng).
+   - Cung cấp **`visup doctor`** (và tuỳ chọn `vis doctor --env`) báo rõ `$VIS_HOME`, `visup` version + trạng thái `net-sig`, toolchain active + nguồn chọn 5 bậc, trạng thái shim `vis`, `vis.toml` hiện tại và tình trạng kho `$VIS_HOME/store/pkg`.
+4. **Khoá kín dây chuyền đóng gói Release (`VD-902`)**:
+   - **Mở rộng cộng thêm `channel-<name>.json` (`visup-channel1`)**: `bin/vis-release-assets` bổ sung trường tuỳ chọn `visup: { url, file, sha256, size }` theo từng target triple (đối chiếu chéo `SHA256SUMS` và tệp `visup` staged) bên cạnh `targets[triple]` của `vis` ⇒ một nguồn sự thật duy nhất cho `visup self update`, `visup check` và `install.sh`/`install.ps1`.
+   - **`bin/vis-release --with-visup` & kiểm `--features net-sig`**: thêm cờ `--with-visup` build tự động `cargo build --release -p vis-up --features net-sig --bin visup` và gom vào `--pack-dir` (chấm dứt bước build tay dễ quên làm hỏng HTTPS fail-closed); `visup --version` hiển thị rõ tính năng `(+net-sig)` và `bin/vis-release-assets` xác minh binary host có bật `net-sig`.
+   - **Chuẩn hoá `install.sh` & `install.ps1`**:
+     - Đổi gốc mặc định sang `${VIS_HOME:-${VISUP_HOME:-$HOME/.vis}}` (Windows `%USERPROFILE%\.vis`).
+     - Gọi trực tiếp `visup install "$VERSION"` thay cho mẹo giả kênh `update stable --dist-server .../v<ver>`.
+     - `install.sh` chọn tệp profile theo `$SHELL` hiện hành (vd `~/.zshrc` trên macOS/zsh thay vì ghi nhầm `.profile` rồi dừng) và in rõ lệnh nạp `PATH`; `install.ps1` thay thế `visup.exe` an toàn qua `.old` khi nâng cấp tại chỗ.
+   - **Đồng bộ VS Code extension (`editors/vscode/`)**:
+     - `extension.js`: tìm nhị phân theo thứ tự `configuredPath` → `$VIS_HOME/bin/vis` → `$VISUP_HOME/bin/vis` → `~/.vis/bin/vis` → `~/.visup/bin/vis` → `PATH` (bổ sung ca smoke `VIS_HOME` trong `bin/vis-vscode-check`).
+     - `syntaxes/viscript.tmLanguage.json` (triển khai ngay ở `ST-879`): thêm `from`, `as`, `pub(test)`, `bench`, `assert_eq`/`assert_ne`/`assert_err`, `ProcOut`/`SqlValue`/`RowSet`, `weak`; sửa regex tên hàm để bắt đúng `test fn ten` / `bench fn ten` (không bắt nhầm `"fn"`); gỡ từ khoá cũ `alias`/`newtype`.
+   - Viết lại sạch toàn bộ tài liệu `docs/VISUP.md`, `docs/SPEC.md` §8–§9, `README.md`, hướng dẫn 5 ngữ web.
 
 ---
 
@@ -215,6 +234,28 @@ Thay thế hoàn toàn `index.json` nguyên khối và `.tar.b64`:
 
 | Lát | Phạm vi bàn giao chính xác | Cổng & Test đỏ-trước bắt buộc |
 |---|---|---|
-| **`ST-880`**<br>*`vis.toml` + Project CLI + `vis.lock` v4 + Global Store* | Nâng cấp `vis_toml.rs` (`[package]`, `[toolchain]`, `[dependencies]` + `path`/`registry`/`package`, `[dev-dependencies]`, `[caps]`, `[trust]`, `[diagnostics]` 5 ngữ, `[workspace]`); thống nhất `$VIS_HOME` (`~/.vis`) + global store `$VIS_HOME/store/pkg/`; chuyển `vis.lock` sang **TOML v4 nhiều dòng** (xoá sạch v1/v2/JSON/migrate); cập nhật `vis-loader` đọc thẳng global store / `path` dep / `./vendor/` và chặn `[dev-dependencies]` trong mã sản phẩm; thêm `vis init`, nâng `vis new` sinh `vis.toml`, bật chạy không tham số `vis run`/`check`/`fmt`/`test`/`doc` theo `vis.toml`. | Test đỏ-trước: `vis init` & `vis new` sinh `vis.toml` chạy xanh `vis run`/`check`/`test`/`fmt`; `path = "../mylib"` live-reload 0 copy; `[dev-dependencies]` xanh trong `test fn` và bị `VS0301` trong `main.vis`; `vis.lock` TOML v4 ghi 2 lần byte-identical; `[diagnostics] lang = "zh"/"ko"`; `[workspace]` chạy `vis check`/`vis test`; `gate --fast` + `vis-diff 100k lech=0`. |
+| **`ST-880`**<br>*`vis.toml` + Project CLI + `vis.lock` v4 + Global Store + `vis bundle` v2* | Nâng cấp `vis_toml.rs` (`[package]`, `[toolchain]`, `[dependencies]` + `path`/`registry`/`package`, `[dev-dependencies]`, `[caps]`, `[trust]`, `[diagnostics]` 5 ngữ, `[workspace]`); thống nhất `$VIS_HOME` (`~/.vis`) + global store `$VIS_HOME/store/pkg/`; chuyển `vis.lock` sang **TOML v4 nhiều dòng** (xoá sạch v1/v2/JSON/migrate); cập nhật `vis-loader` đọc thẳng global store / `path` dep / `./vendor/` và chặn `[dev-dependencies]` trong mã sản phẩm; nâng cấp **`vis bundle` v2** (đóng `vis.toml` + gom gói từ global store/`path` vào `vendor/` trong `.visb` + cho phép chạy không tham số); thêm `vis init`, nâng `vis new` sinh `vis.toml`, bật chạy không tham số `vis run`/`check`/`fmt`/`test`/`doc` theo `vis.toml`. | Test đỏ-trước: `vis init` & `vis new` sinh `vis.toml` chạy xanh `vis run`/`check`/`test`/`fmt`; `path = "../mylib"` live-reload 0 copy; `[dev-dependencies]` xanh trong `test fn` và bị `VS0301` trong `main.vis`; `vis.lock` TOML v4 ghi 2 lần byte-identical; `vis bundle` đóng dự án có `vis.toml` + dep chạy `vis run app.visb` xanh trong thư mục sạch không có `$VIS_HOME`; `[diagnostics] lang = "zh"/"ko"`; `[workspace]` chạy `vis check`/`vis test`; `gate --fast` + `vis-diff 100k lech=0`. |
 | **`ST-880b`**<br>*`vis pkg` v2 + Sparse Index + `.tar.gz` + `pack`/`publish`/`vendor`* | Đồng bộ 2 chiều `vis.toml` ↔ `vis.lock` ở `add`/`remove`/`update`; `install`/`sync` tải trực tuyến tự động vào global store (`--locked`/`--frozen`/`--offline`); chuyển registry sang **Sparse Index + `.tar.gz`** (`flate2` đã có, 0 dep mới, bỏ `index.json` & `.tar.b64`); thêm `pack`, `publish`, `vendor`, `outdated`, `keygen`, nâng `gc` cho global store; gỡ cờ legacy `--vm`; thêm `vis.toml` + bộ unit test `vis test` cho `web/server/lib/*.vis`. | Test đỏ-trước: mock HTTPS server Sparse Index + `.tar.gz` + Ed25519 + ETag 304; luồng end-to-end `keygen → pack → publish → add → git-clone-like install → vendor → --frozen → remove → gc` PASS 100%; từ chối path-traversal/symlink/sai chữ ký (`VS0708`); `web/server` test xanh; `gate --fast` + `vis-diff 100k lech=0`. |
-| **`ST-880c`**<br>*`visup` v2 + Viết lại sạch toàn bộ tài liệu* | `visup` hợp nhất `$VIS_HOME` (tôn trọng `VISUP_HOME`), đọc `[toolchain]` từ `vis.toml` (bỏ `vis-toolchain.toml`, giữ `.vis-version`); **`visup install <ver|channel>` tải online**; `visup update` idempotent không lỗi 404 khi default là version; `visup check`; `visup self update` 1 lệnh mặc định; auto-install tuỳ chọn; cập nhật `install.sh`/`install.ps1`/VS Code extension; viết lại sạch `docs/VISUP.md`, `docs/SPEC.md` §8–§9, `README.md`, hướng dẫn 5 ngữ web. | Test đỏ-trước: mock HTTPS server test `visup install 0.7.0` + `visup install stable` + `visup update` idempotent + `visup check` + `visup self update` + `vis.toml [toolchain]` 5 bậc + `auto_install`; `test/visup/install_test.sh` PASS; `vis-docs-check` + `doc-examples` + `gate --fast` + `clippy --workspace --all-targets -D warnings` (3 OS) + `vis-targets --wasm`. |
+| **`ST-880c`**<br>*`visup` v2 + Release Packaging + Viết lại sạch toàn bộ tài liệu* | `visup` hợp nhất `$VIS_HOME` (tôn trọng `VISUP_HOME`), đọc `[toolchain]` từ `vis.toml` (bỏ `vis-toolchain.toml`, giữ `.vis-version`); **`visup install <ver|channel>` tải online**; `visup update` idempotent không lỗi 404 khi default là version; `visup check`; `visup self update` 1 lệnh mặc định; `visup doctor` + hiển thị `(+net-sig)`; `auto_install` tuỳ chọn; bổ sung trường `visup` vào `channel-<name>.json` (`bin/vis-release-assets`) + `bin/vis-release --with-visup`; chuẩn hoá `install.sh`/`install.ps1` (`$VIS_HOME`, `$SHELL` PATH, gọi `visup install`) & VS Code `extension.js` (`$VIS_HOME` trước `$VISUP_HOME`); viết lại sạch `docs/VISUP.md`, `docs/SPEC.md` §8–§9, `README.md`, hướng dẫn 5 ngữ web. | Test đỏ-trước: mock HTTPS server test `visup install 0.7.0` + `visup install stable` + `visup update` idempotent + `visup check` + `visup self update` (từ `channel-stable.json` có trường `visup`) + `visup doctor` + `vis.toml [toolchain]` 5 bậc + `auto_install`; `bin/vis-release-assets` self-test trường `visup`; `bin/vis-vscode-check` (có ca `VIS_HOME`); `test/visup/install_test.sh` PASS; `vis-docs-check` + `doc-examples` + `gate --fast` + `clippy --workspace --all-targets -D warnings` (3 OS) + `vis-targets --wasm`. |
+
+---
+
+## 4. Kế hoạch Đóng gói Phát hành tiếp theo: **`v0.7.0`** (`ST-881` → `ST-882`, `VD-902`)
+
+### 4.1 Chốt phiên bản **`v0.7.0`** (chưa nhảy `v1.0.0`)
+- Đợt sau `v0.6.0` bao gồm **3 cải tổ lớn không tương thích ngược** (0-legacy): Module v2.1 (`/` + `pub use` + `pub(test)`), mở rộng thư viện chuẩn Sản xuất (+36 hàm `420 → 456/29` + `API-CODES 59`), và Hệ sinh thái v2 (`vis.toml` duy nhất + `vis.lock` v4 + `$VIS_HOME` Global Store + Sparse Index `.tar.gz` + `visup` v2).
+- Phát hành **`v0.7.0`** trước để người dùng và dự án dogfood (`web/server`, bộ `examples/`) trải nghiệm thực tế toàn bộ công thái học mới trước khi đóng băng cam kết ổn định dài hạn ở **`v1.0.0`**.
+
+### 4.2 Checklist đóng gói phát hành **`v0.7.0`** (chỉ chạy sau khi chủ dự án duyệt mở `ST-881..882`)
+1. **Đồng bộ phiên bản & cache key (`ST-881`)**:
+   - Bump `0.6.0 → 0.7.0` đồng nhất ở `Cargo.toml` workspace và `editors/vscode/package.json` (`bin/vis-release-assets` kiểm khớp chặt).
+   - Cập nhật hằng khoá cache bytecode `PHIEN_BAN` (vô hiệu toàn bộ cache cũ của `v0.6.0`).
+   - Cập nhật đầy đủ `docs/COMPATIBILITY.md` (chuyển sang `v0.7.0`, `LOCK_PHIEN_BAN = 4`, đường dẫn `/`, `$VIS_HOME`, `API-STD 456/29`, `API-CODES 59`) và mục `v0.7.0` trong `CHANGELOG.md`.
+2. **Pre-Freeze 3-OS (`ST-881`, `VD-288`)**:
+   - `clippy --workspace --all-targets -- -D warnings` trên cả 3 OS (`ps`, `mps`, `psvn`), `vis-targets --wasm` (`390+30+404×2`), soak 24h + fuzz 8h + `vis-diff 100k lech=0`.
+   - Đóng băng mốc mã nguồn `H_code` (tách riêng commit `[ST-00]` tài liệu).
+3. **Đóng gói & Smoke 3 máy (`ST-882`)**:
+   - Build & stage `vis` + `visup --features net-sig` trên cả 3 OS bằng `bin/vis-release --with-visup`; đóng gói VSIX bằng `bin/vis-vscode-pack`.
+   - Sinh `SHA256SUMS` + `channel-stable.json` (gồm cả `targets` cho `vis` lẫn `visup`) + ký Ed25519 bằng `bin/vis-release-assets`.
+   - Smoke end-to-end 3 máy thật trên artifact release: `install.sh`/`install.ps1` → `visup doctor` → `vis new` → `vis test` → `vis bench` → `vis bundle` & `vis run app.visb` ngoại tuyến → `vis pkg` Sparse Index; dựng lại site 5 ngữ bằng `bin/vis-web-build`.
+   - **Dừng chờ xác nhận cuối của chủ dự án** trước khi tạo annotated tag `v0.7.0`, đăng GitHub Release và triển khai website.

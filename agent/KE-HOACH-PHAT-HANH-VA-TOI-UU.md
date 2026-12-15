@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-873..ST-877, VD-897..VD-901) · Pha 5 ST-878..880 Hoàn thiện · Tạm hoãn Hiệu năng`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, VD-896..901) · Pha 5 ST-878..880c Hoàn thiện & Đóng gói v0.7.0 · Tạm hoãn Hiệu năng`)
 
 > **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`).
-> **Ưu tiên hiện hành (`VD-892..896`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
-> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)** và **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**.
-> 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới cho đến khi hoàn thiện toàn bộ các phần còn thiếu về ngôn ngữ, DX, đa ngữ, thư viện chuẩn, hệ sinh thái gói/`visup` và công cụ (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
-> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`ST-878..880`)** — **`ST-872b` DONE** (`081f63bd`, `VD-896`, Module v2.1 `/` + `pub use`/`pub from`, [`ADR-024`](../docs/adr/ADR-024-grouped-use-and-pub-test.md) §6) và **`ST-873` DONE** (`b153395b`, `VD-897`/`ADR-027`) và **`ST-874` DONE** (`af2c5ab5`, `VD-898`/`ADR-028`) và **`ST-875` DONE** (`7887144a`, `VD-899`/`ADR-029`) và **`ST-876` DONE** (`133c4a53`, `VD-900`/`ADR-030`) và **`ST-877` DONE** (`dd8f66d0`, `VD-901`/`ADR-031`, `API-STD 456/29`); Agent 2 tiếp tục nốt **Pha 4B (`ST-874..877`) → Pha 5 (`ST-878..880`, gồm [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) `vis.toml`/`vis.lock` v4/`vis pkg` v2/`visup` v2 & viết lại tài liệu)**, tự đánh số báo cáo `R176+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
-> 4. **CHỜ CHỐT CUỐI (`ST-881..882`)** — Pre-Freeze 3-OS (`soak 24h` + `fuzz 8h`, `VD-288`) và tạo tag/Release công khai kế tiếp vẫn chờ xác nhận cuối của chủ dự án.
+> **Ưu tiên hiện hành (`VD-892..902`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
+> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**, **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**, **`ST-872b`** (`081f63bd`, Module v2.1 `/` + `pub use`/`pub from`) và **toàn bộ Pha 4B (`ST-873..877`, `VD-897..901`/`ADR-027..031`, `API-STD 456/29`)**.
+> 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới cho đến khi hoàn thiện toàn bộ các phần còn thiếu về ngôn ngữ, DX, đa ngữ, thư viện chuẩn, hệ sinh thái gói/`visup` và công cụ đóng gói phát hành (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
+> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`R176` + Pha 5 `ST-878..880c`, `VD-902`)** — Agent 2 xuất báo cáo **`R176`** đóng trọn `ST-872b + Pha 4B (ST-873..877)`, rồi thi công tuần tự **Pha 5 (`ST-878 → ST-879 → ST-880 → ST-880b → ST-880c`)** gồm [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) + gói nâng cấp đóng gói phát hành **`VD-902`**, tự đánh số báo cáo `R177+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
+> 4. **CHỜ CHỐT CUỐI (`ST-881..882` — phát hành **`v0.7.0`**, chưa nhảy `v1.0.0`)** — Pre-Freeze 3-OS (`soak 24h` + `fuzz 8h`, `VD-288`) và tạo tag/Release công khai `v0.7.0` vẫn chờ xác nhận cuối của chủ dự án.
 
 ---
 
@@ -54,35 +54,43 @@
 
 ---
 
-## 3. Ưu tiên 3 — Pha 5: Kiểm thử người dùng, Công cụ & Hệ sinh thái Gói/`visup` v2 (`ST-878..882`)
+## 3. Ưu tiên 3 — Pha 5: Kiểm thử người dùng, Công cụ & Hệ sinh thái / Đóng gói **`v0.7.0`** (`ST-878..882`, `ADR-026` + `VD-902`)
 
-- **ST-878 (`READY`) — Kiểm thử & Benchmark người dùng**: `assert_eq(a, b)`/`assert_ne`/`assert_err` in diff cấu trúc rõ nét khi thất bại; `bench fn` + `vis bench` đo micro-bench tất định cho người dùng ViScript.
-- **ST-879 (`READY`) — Hoàn thiện Công cụ (`REPL`/`fmt`/`LSP`/`bin`)**:
+*Trước hoặc cùng lúc mở `ST-878`, Agent 2 xuất báo cáo **`R176`** đóng trọn `ST-872b + Pha 4B (ST-873..877)`.*
+
+- **ST-878 (`READY` · `VD-892`/`VD-902`) — Kiểm thử & Benchmark người dùng**:
+  - `assert_eq(a, b)` / `assert_ne(a, b)` / `assert_err(r)` là **built-in sẵn dùng không cần `use`** (parity interp≡VM, in diff cấu trúc rõ nét khi thất bại, không đổi `API-STD`);
+  - `bench` là **từ khoá theo ngữ cảnh** (`bench fn`, giữ nguyên 40 `KEYWORDS`), bị bỏ qua khi `vis run`, thực thi bằng `vis bench [path] [--filter ...] [--iters N] [--warmup N] [--json]` (median/p95/min/max tất định).
+- **ST-879 (`READY` · `VD-892`/`VD-902`) — Hoàn thiện Công cụ (`REPL`/`fmt`/`LSP`/`tmLanguage`/`bin`)**:
   - `vis repl` hỗ trợ giữ trạng thái đột biến qua `if`/`for` (nợ §12 còn lại);
   - `vis fmt` chuẩn hoá/gom sạch danh sách `use`/`from`/`pub use` & hỗ trợ `pub(test)`;
   - `vis lsp` hoàn chỉnh completion/goto/references/highlight cho Module v2.1 và `pub(test)`;
+  - Cập nhật **`editors/vscode/syntaxes/viscript.tmLanguage.json`** (`from`, `as`, `pub(test)`, `bench`, `assert_eq`/`assert_ne`/`assert_err`, `ProcOut`/`SqlValue`/`RowSet`, `weak`; sửa regex tên hàm `test fn`/`bench fn`; gỡ `alias`/`newtype`) và dogfood khối `use std:` gọn trong `web/server/*.vis`;
   - `bin-hardening` đợt 3 (`-e` an toàn cho script cổng theo `ROADMAP` #88).
-- **ST-880 (`READY` · `ADR-026` Pha A) — `vis.toml` duy nhất, `$VIS_HOME` Global Store, `vis.lock` TOML v4 & Project CLI**:
+- **ST-880 (`READY` · `ADR-026` Pha A + `VD-902`) — `vis.toml` duy nhất, `$VIS_HOME` Global Store, `vis.lock` TOML v4, `vis bundle` v2 & Project CLI**:
   - Parser `vis.toml` hoàn chỉnh (`[package]`, `[toolchain]`, `[dependencies]` hỗ trợ `path`/`registry`/`package`, `[dev-dependencies]`, `[caps]`, `[trust]`, `[diagnostics]` đủ 5 ngữ, `[workspace]`);
   - Hợp nhất `$VIS_HOME` (`~/.vis`) + kho toàn cục `$VIS_HOME/store/pkg/` (không nhân bản `.vis/` vào từng repo) + `vis.lock` TOML v4 nhiều dòng (xoá sạch JSON 1 dòng & mã migrate v1/v2);
   - `vis-loader` đọc thẳng global store / `path` dep live / `./vendor/` và chặn `[dev-dependencies]` trong mã sản phẩm (`VS0301`);
+  - Nâng cấp **`vis bundle` v2** (`crates/vis-cli/src/cli/bundle.rs`): cho phép đóng `vis.toml` + gọi `vis bundle` không tham số trong dự án, gom mọi gói từ `$VIS_HOME/store/pkg/` (và `path` dep) vào `vendor/<name>@<ver>/...` bên trong `.visb` (kiểm `tree_sha256`) để `vis run app.visb` tự chứa 100% ngoại tuyến;
   - Thêm `vis init`, nâng `vis new` sinh `vis.toml`, bật chạy không tham số `vis run` / `vis check` / `vis fmt` / `vis test` / `vis doc` theo `vis.toml`.
 - **ST-880b (`READY` · `ADR-026` Pha B) — `vis pkg` v2, Sparse Index + `.tar.gz`, `pack`/`publish`/`vendor` & Dogfood Web**:
   - Đồng bộ 2 chiều `vis.toml` ↔ `vis.lock` (`add`/`remove`/`update`); `install`/`sync` tải trực tuyến tự động vào global store (`--locked`/`--frozen`/`--offline`);
   - Chuyển registry HTTP & cục bộ sang **Sparse Index (`vispkg-sparse2`, ETag 304) + `.tar.gz`** (`flate2` đã có, 0 dep mới, bỏ `index.json` nguyên khối & `.tar.b64`);
   - Thêm `vis pkg pack`, `publish`, `vendor`, `outdated`, `keygen`, nâng `gc` cho global store; gỡ cờ legacy `--vm`; thêm `vis.toml` + unit test `vis test` đầy đủ cho `web/server/lib/*.vis`.
-- **ST-880c (`READY` · `ADR-026` Pha C) — `visup` v2 & Viết lại sạch toàn bộ tài liệu**:
-  - Hợp nhất `$VIS_HOME` (tôn trọng `VISUP_HOME`), đọc `[toolchain] vis` ngay trong `vis.toml` (bỏ `vis-toolchain.toml`, giữ `.vis-version`), sửa **`visup install <ver|channel>` tải trực tuyến**, `visup update` idempotent không lỗi 404 khi default là version, `visup check`, `visup self update` 1 lệnh mặc định, `auto_install` tuỳ chọn; đồng bộ `install.sh`, `install.ps1` và VS Code extension;
+- **ST-880c (`READY` · `ADR-026` Pha C + `VD-902`) — `visup` v2, Hạ tầng Đóng gói Release & Viết lại sạch toàn bộ tài liệu**:
+  - Hợp nhất `$VIS_HOME` (tôn trọng `VISUP_HOME`), đọc `[toolchain] vis` ngay trong `vis.toml` (bỏ `vis-toolchain.toml`, giữ `.vis-version`), sửa **`visup install <ver|channel>` tải trực tuyến**, `visup update` idempotent không lỗi 404 khi default là version, `visup check`, `visup self update` 1 lệnh mặc định, `auto_install` tuỳ chọn;
+  - Tách **`visup doctor`** (và tuỳ chọn `vis doctor --env`) khỏi hợp đồng compile-time tất định của `vis doctor [--json]`; `visup --version` hiển thị `(+net-sig)`;
+  - Khoá kín dây chuyền đóng gói: `bin/vis-release-assets` thêm trường cộng thêm `visup: { url, file, sha256, size }` vào `channel-<name>.json` + kiểm `net-sig` binary host; `bin/vis-release --with-visup` build tự động `vis-up --features net-sig`; chuẩn hoá `install.sh`/`install.ps1` (`$VIS_HOME`, `$SHELL` PATH trên macOS/Linux, thay `.old` trên Windows, gọi thẳng `visup install`) và VS Code `extension.js` (ưu tiên `$VIS_HOME/bin/vis` trước `$VISUP_HOME/bin/vis` + ca smoke `bin/vis-vscode-check`);
   - Viết lại sạch toàn bộ tài liệu đồng bộ Module v2.1 + Hệ sinh thái v2: `docs/SPEC.md` §8–§9, `docs/VISUP.md`, `README.md`, hướng dẫn 5 ngôn ngữ trên web.
-- **ST-881 (`BLOCKED` — chờ xác nhận Pha Phát hành `VD-288`)**: cập nhật `COMPATIBILITY.md` + Pre-Freeze 3-OS (`ps`/`mps`/`psvn`) + soak 24h + fuzz 8h + WASI parity.
-- **ST-882 (`BLOCKED` — chờ duyệt cuối trước tag/Release)**: đóng gói phát hành kế tiếp (`v0.7.0` hoặc `v1.0.0`): VSIX/installer, ghi chú phát hành, smoke 3 máy (**không tự tạo tag/Release công khai khi chưa có xác nhận cuối của chủ dự án**).
+- **ST-881 (`BLOCKED` — chờ xác nhận Pha Phát hành `v0.7.0` theo `VD-288`/`VD-902`)**: bump đồng bộ `0.6.0 → 0.7.0` (`Cargo.toml` + `editors/vscode/package.json`), cập nhật `PHIEN_BAN` cache key, viết lại `docs/COMPATIBILITY.md` + `CHANGELOG.md` `v0.7.0`, Pre-Freeze 3-OS (`ps`/`mps`/`psvn`) + soak 24h + fuzz 8h + WASI parity.
+- **ST-882 (`BLOCKED` — chờ duyệt cuối trước tag/Release `v0.7.0`)**: đóng gói phát hành **`v0.7.0`** (`bin/vis-release --with-visup`, `bin/vis-vscode-pack`, `bin/vis-release-assets`), smoke end-to-end 3 máy thật, dựng lại site 5 ngữ (`bin/vis-web-build`), ghi chú phát hành (**không tự tạo tag/Release công khai khi chưa có xác nhận cuối của chủ dự án**).
 
 ---
 
 ## 4. Pha 7+ Hiệu năng — **TẠM HOÃN** (`VD-892`)
 
 - Đã đạt **9/12** bài benchmark thắng Python runtime (`R174`, `ST-867`).
-- Giữ nguyên chuẩn bảo trì **không hồi quy > 2%** (`bench-compare` khi chạm VM/runtime), **chưa** mở tối ưu thêm cho `set_ops` / `json_roundtrip` / `map_build` cho đến khi hoàn thành `ST-872b`, Pha 4B và `ST-878..880c`.
+- Giữ nguyên chuẩn bảo trì **không hồi quy > 2%** (`bench-compare` khi chạm VM/runtime), **chưa** mở tối ưu thêm cho `set_ops` / `json_roundtrip` / `map_build` cho đến khi hoàn thành `ST-878..880c` và chốt `v0.7.0`.
 
 ---
 
@@ -91,5 +99,5 @@
 - **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/examples-smoke.sh`.
 - **Kiểm đồng bộ sổ bằng máy trước khi push `[ST-00]`**: `./bin/vis-state-check`, `./bin/vis-docs-check`, `python3 test/report/check_report.py --all` (hoặc `--file agent/reports/R<n>-viscript.md` trên shallow clone).
 - **Tách bạch `[ST-00]` & `[ST-###]` (`VD-279`)**: commit `[ST-00]` chỉ chứa sổ/ADR/`API-STD`/`API-CODES`/`R<n>`; commit `[ST-###]` chỉ chứa mã nguồn & test. Mọi commit viết **tiếng Việt có dấu đầy đủ** (`VD-453`).
-- **Tự chủ giữa các sóng (`VD-892..901`)**: Agent 2 **tự động chuyển tiếp** `ST-872b → 4B (ST-873..877) → 5 (ST-878..880c)` sau mỗi lần ghép `--ff-only` vào `main` và xoá nhánh `plan/*` theo `VD-288`; chỉ dừng tại `ST-881..882` chờ xác nhận phát hành.
+- **Tự chủ giữa các sóng (`VD-892..902`)**: Agent 2 đóng **`R176`** (Pha 4B), rồi **tự động chuyển tiếp** tuần tự Pha 5 (`ST-878 → ST-879 → ST-880 → ST-880b → ST-880c`) sau mỗi lần ghép `--ff-only` vào `main` và xoá nhánh `plan/*` theo `VD-288`; chỉ dừng tại `ST-881..882` chờ xác nhận mở Pha Phát hành **`v0.7.0`**.
 - **Không tự tạo tag/Release mới** khi chưa có xác nhận cuối của chủ dự án; giữ R1-mềm **0 tệp > 1.000 dòng** và `R8 ≤ 40`.
