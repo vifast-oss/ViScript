@@ -381,12 +381,6 @@ mod tests {
         let f = std::fs::OpenOptions::new().write(true).open(&cu).unwrap();
         f.set_modified(t).unwrap();
         drop(f);
-        let f_moi = std::fs::OpenOptions::new()
-            .write(true)
-            .open(&cu_moi)
-            .unwrap();
-        f_moi.set_modified(t).unwrap();
-        drop(f_moi);
         assert!(tmp_publish_con_song(&moi));
         assert!(!tmp_publish_con_song(&cu));
         let _ = std::fs::remove_dir_all(&d);
@@ -405,6 +399,12 @@ mod tests {
         let f = std::fs::OpenOptions::new().write(true).open(&cu).unwrap();
         f.set_modified(t).unwrap();
         drop(f);
+        let f_moi = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&cu_moi)
+            .unwrap();
+        f_moi.set_modified(t).unwrap();
+        drop(f_moi);
         let song = file(&format!("y.tar.gz.tmp-{}-1", std::process::id()));
         std::fs::write(&song, b"song").unwrap();
         // **ST-984**: tên gói chứa ".tmp-" — pid thật nằm ở đoạn cuối.
