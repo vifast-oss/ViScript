@@ -128,6 +128,26 @@ fn render_cst_co_mau_va_giu_byte() {
 }
 
 #[test]
+fn st1144_render_loc_dieu_khien_va_bidi() {
+    let src = "print(\"a\x1b[31mb\u{85}c\u{202e}d\")\n";
+    let r = vish_edit::render::render_cst(src);
+    let hien = bo_ansi(&r);
+    assert!(hien.contains('·'), "phải thay ký tự điều khiển: {hien:?}");
+    assert!(!hien.contains('\x1b'));
+    assert!(!hien.contains('\u{85}'));
+    assert!(!hien.contains('\u{202e}'));
+    assert_eq!(
+        hien.chars().filter(|c| *c == '·').count(),
+        3,
+        "1 scalar → 1 dấu hiển hình: {hien:?}"
+    );
+    let d = vish_edit::render::dim("a\x1bb\u{202e}c");
+    let dh = bo_ansi(&d);
+    assert!(!dh.contains('\x1b') && !dh.contains('\u{202e}'));
+    assert_eq!(dh.chars().filter(|c| *c == '·').count(), 2, "{d:?}");
+}
+
+#[test]
 fn panic_giu_editor_va_history() {
     let d = tam("panic");
     let p = d.join("h");
