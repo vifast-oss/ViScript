@@ -116,6 +116,8 @@ struct EnvH2 {
     target: String,
     headers: Vec<(String, String)>,
     body: Vec<u8>,
+    status: u16,
+    loc: Option<String>,
 }
 
 impl AsyncHttpEnv for EnvH2 {
@@ -171,8 +173,14 @@ impl AsyncHttpEnv for EnvH2 {
         _span: Span,
     ) -> R<Result<ReactorH2Response, String>> {
         Ok(Ok(ReactorH2Response {
-            status: 200,
-            headers: vec![("content-type".to_string(), "text/plain".to_string())],
+            status: self.status,
+            headers: {
+                let mut hs = vec![("content-type".to_string(), "text/plain".to_string())];
+                if let Some(l) = &self.loc {
+                    hs.push(("location".to_string(), l.clone()));
+                }
+                hs
+            },
             body: b"ok".to_vec(),
         }))
     }
@@ -189,6 +197,8 @@ fn request_async_h2_gui_than_va_content_length() {
         target: String::new(),
         headers: Vec::new(),
         body: Vec::new(),
+        status: 200,
+        loc: None,
     };
     let v = http_request_async(
         &mut env,
@@ -219,4 +229,68 @@ fn request_async_h2_gui_than_va_content_length() {
         "{:?}",
         env.headers
     );
+}
+
+/// **ST-997** — async `http.get` gặp 304 kèm `Location` ⇒ `Err("HTTP 304")`
+/// (không theo redirect), khớp sync `http.get` và VD-920.
+#[test]
+fn async_get_304_co_location_khong_theo() {
+    let resp = b"HTTP/1.1 304 Not Modified\r\nLocation: /dich\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp),
+    };
+    let v = http_get_async(&mut env, "http://127.0.0.1:1/a", 1000, Span::default())
+        .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result: {v:?}")
+    };
+    assert_eq!(
+        (e.enum_name.as_str(), e.variant.as_str()),
+        ("Result", "Err")
+    );
+    let Value::Record(r) = &e.args[0] else {
+        panic!("phải Error record: {:?}", e.args[0])
+    };
+    let msg = r
+        .fields
+        .iter()
+        .find(|(k, _)| k == "message")
+        .map(|(_, v)| v)
+        .expect("Error.message");
+    assert!(matches!(msg, Value::Str(s) if s == "HTTP 304"), "{msg:?}");
+}
+
+/// **ST-997** — async h2 `http.get` gặp 304 kèm `Location` ⇒ `Err("HTTP 304")`,
+/// không gửi request thứ hai tới `/dich`.
+#[test]
+fn async_h2_get_304_co_location_khong_theo() {
+    let mut env = EnvH2 {
+        method: String::new(),
+        target: String::new(),
+        headers: Vec::new(),
+        body: Vec::new(),
+        status: 304,
+        loc: Some("/dich".to_string()),
+    };
+    let v = http_get_async(&mut env, "https://h/a", 1000, Span::default()).expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result: {v:?}")
+    };
+    assert_eq!(
+        (e.enum_name.as_str(), e.variant.as_str()),
+        ("Result", "Err")
+    );
+    let Value::Record(r) = &e.args[0] else {
+        panic!("phải Error record: {:?}", e.args[0])
+    };
+    let msg = r
+        .fields
+        .iter()
+        .find(|(k, _)| k == "message")
+        .map(|(_, v)| v)
+        .expect("Error.message");
+    assert!(matches!(msg, Value::Str(s) if s == "HTTP 304"), "{msg:?}");
+    assert_eq!(env.method, "GET");
+    assert_eq!(env.target, "/a", "không được theo redirect 304");
 }

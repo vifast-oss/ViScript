@@ -776,6 +776,9 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
         // **ST-997**: `http.get` async (ThanStr) gặp 304 ⇒ Err("HTTP 304") như sync
         // (VD-920); DayDu vẫn trả map, 204/1xx vẫn Ok("").
         if status == 304 && st.hinh == HinhDang::ThanStr {
+            if giu && st.du.len() == st.than_bat_dau {
+                st.giu_ket_noi = true;
+            }
             return Ok(Buoc::Xong(loi_http(format!("HTTP {status}"))));
         }
         if giu && st.du.len() == st.than_bat_dau {
