@@ -212,4 +212,9 @@ fn st1111_parse_url_tu_choi_ipv6_tran_va_thieu_ngoac() {
     }
     let u = super::parse_url("http://127.0.0.1:8080/x").unwrap();
     assert_eq!((u.host.as_str(), u.port), ("127.0.0.1", 8080));
+    let q = super::parse_url("https://example.com?x=1").unwrap();
+    assert_eq!(
+        (q.host.as_str(), q.path_q.as_str()),
+        ("example.com", "/?x=1")
+    );
 }

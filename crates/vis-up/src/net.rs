@@ -136,9 +136,12 @@ fn parse_url(url: &str) -> Result<Url, String> {
     } else {
         return Err(format!("visup: URL không hợp lệ `{url}`"));
     };
-    let (auth, path_q) = match rest.find('/') {
-        Some(i) => (&rest[..i], &rest[i..]),
-        None => (rest, "/"),
+    // **ST-1154**: tách authority tại `/`, `?` hoặc `#` đầu tiên; URL chỉ có query
+    // (`https://host?x=1`) có path `/`.
+    let (auth, path_q) = match rest.find(['/', '?', '#']) {
+        Some(i) if rest.as_bytes()[i] == b'/' => (&rest[..i], rest[i..].to_string()),
+        Some(i) => (&rest[..i], format!("/{}", &rest[i..])),
+        None => (rest, "/".to_string()),
     };
     // **ST-1028**: userinfo không hỗ trợ (tránh hiểu nhầm host).
     if auth.contains('@') {
@@ -201,7 +204,7 @@ fn parse_url(url: &str) -> Result<Url, String> {
         scheme,
         host,
         port,
-        path_q: path_q.to_string(),
+        path_q,
         host_header,
     })
 }
