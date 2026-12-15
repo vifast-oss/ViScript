@@ -716,7 +716,8 @@ fn sua_mot_tep(
     for (g, a, b) in giu.iter().rev() {
         moi.replace_range(*a..*b, &g.replacement);
     }
-    std::fs::write(abs, &moi).map_err(|e| format!("không ghi được `{hien}`: {e}"))?;
+    crate::cli::fmt::ghi_tep_nguyen_tu(std::path::Path::new(abs), moi.as_bytes())
+        .map_err(|e| format!("không ghi được `{hien}`: {e}"))?;
     eprintln!("vis check --fix: {hien}: đã sửa {} gợi ý", giu.len());
     Ok(giu.len())
 }

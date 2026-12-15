@@ -128,3 +128,107 @@ pub(super) fn xuat_fmt_json(entries: &[String], ok: bool, ma_thoat: u8) -> ExitC
     }
     ExitCode::from(ma_thoat)
 }
+
+/// **ST-1031** — ghi đè tệp nguyên tử (tmp `create_new` + fsync + rename + fsync cha),
+/// giữ quyền cũ và đi theo symlink tường minh tới đích thật (không tạo cửa sổ tệp cụt).
+pub(crate) fn ghi_tep_nguyen_tu(path: &std::path::Path, data: &[u8]) -> Result<(), String> {
+    use std::io::Write;
+    let dest = match std::fs::symlink_metadata(path) {
+        Ok(m) if m.file_type().is_symlink() => {
+            std::fs::canonicalize(path).map_err(|e| format!("không phân giải được symlink: {e}"))?
+        }
+        _ => path.to_path_buf(),
+    };
+    let quyen_cu = std::fs::metadata(&dest).ok().map(|m| m.permissions());
+    let dir = dest
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| std::path::Path::new("."));
+    let ten = dest
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "tep".to_string());
+    let nano = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut tmp = None;
+    for thu in 0..8u32 {
+        let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&cand)
+        {
+            Ok(mut f) => {
+                let kq = f.write_all(data).and_then(|_| f.sync_all());
+                drop(f);
+                if let Err(e) = kq {
+                    let _ = std::fs::remove_file(&cand);
+                    return Err(format!("ghi tệp tạm: {e}"));
+                }
+                if let Some(q) = quyen_cu.clone() {
+                    let _ = std::fs::set_permissions(&cand, q);
+                }
+                tmp = Some(cand);
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("tạo tệp tạm: {e}")),
+        }
+    }
+    let Some(tmp) = tmp else {
+        return Err("không tạo được tệp tạm sau 8 lần".to_string());
+    };
+    if let Err(e) = std::fs::rename(&tmp, &dest) {
+        if dest.exists() {
+            let _ = std::fs::remove_file(&dest);
+            if std::fs::rename(&tmp, &dest).is_ok() {
+                if let Ok(d) = std::fs::File::open(dir) {
+                    let _ = d.sync_all();
+                }
+                return Ok(());
+            }
+        }
+        let _ = std::fs::remove_file(&tmp);
+        return Err(format!("đổi tên: {e}"));
+    }
+    if let Ok(d) = std::fs::File::open(dir) {
+        let _ = d.sync_all();
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st1031_ghi_tep_nguyen_tu_khong_sot_tmp_va_giu_symlink() {
+        let d = std::env::temp_dir().join(format!("vis-ho-tro-1031-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("a.vis");
+        ghi_tep_nguyen_tu(&p, b"mot").unwrap();
+        ghi_tep_nguyen_tu(&p, b"hai").unwrap();
+        assert_eq!(std::fs::read(&p).unwrap(), b"hai");
+        let sot: Vec<_> = std::fs::read_dir(&d)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".tmp-"))
+            .collect();
+        assert!(sot.is_empty(), "sót tmp: {sot:?}");
+        #[cfg(unix)]
+        {
+            let dich = d.join("dich.vis");
+            std::fs::write(&dich, b"cu").unwrap();
+            let link = d.join("link.vis");
+            std::os::unix::fs::symlink(&dich, &link).unwrap();
+            ghi_tep_nguyen_tu(&link, b"moi").unwrap();
+            let md = std::fs::symlink_metadata(&link).unwrap();
+            assert!(md.file_type().is_symlink(), "phải giữ symlink");
+            assert_eq!(std::fs::read(&dich).unwrap(), b"moi");
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+}

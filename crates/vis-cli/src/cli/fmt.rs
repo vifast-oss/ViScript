@@ -5,6 +5,7 @@ use crate::*;
 use std::process::ExitCode;
 
 mod ho_tro;
+pub(crate) use ho_tro::ghi_tep_nguyen_tu;
 use ho_tro::{diff_dong, tep_json, xuat_fmt_diff, xuat_fmt_json};
 
 /// **ST-85**: đếm dòng lệch thụt lề của `.vish` theo chuẩn **4 × độ sâu khối**; `None` nếu tệp
@@ -870,7 +871,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             FmtMode::Write => {
                 if moi == src {
                     ra.push_str(&format!("giữ nguyên {}\n", path.display()));
-                } else if let Err(e) = std::fs::write(path, &moi) {
+                } else if let Err(e) = ghi_tep_nguyen_tu(path, moi.as_bytes()) {
                     eprintln!("# không ghi được {}: {e}", path.display());
                     co_loi = true;
                 } else {
