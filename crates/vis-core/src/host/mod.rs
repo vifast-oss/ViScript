@@ -42,6 +42,33 @@ pub struct KetQua {
     pub code: i32,
 }
 
+/// **ST-950b** (VD-927) — chế độ `stderr` của `proc.spawn_with`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StderrMode {
+    Inherit,
+    Pipe,
+    Discard,
+}
+
+/// **ST-950b** (VD-927) — tuỳ chọn cho `proc.spawn_with`: hạn tổng, hạn idle mỗi lần kéo
+/// (`0` = không hạn) và chế độ `stderr`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpawnOpts {
+    pub timeout_ms: u64,
+    pub idle_timeout_ms: u64,
+    pub stderr: StderrMode,
+}
+
+impl Default for SpawnOpts {
+    fn default() -> Self {
+        Self {
+            timeout_ms: 0,
+            idle_timeout_ms: 0,
+            stderr: StderrMode::Inherit,
+        }
+    }
+}
+
 pub trait Ngoai {
     /// Chạy `ten` với `args`; `stdin` (ST-34) ghi vào stdin rồi **đóng**;
     /// `raw` ⇒ trả `str` (nguyên văn) thay vì `list[str]`.
@@ -96,6 +123,24 @@ pub trait Ngoai {
         Err(Abort::Trap(Trap::new(
             &vis_diag::COMMAND_CODES[3],
             "`spawn` chưa hỗ trợ ở host này",
+            span,
+        )))
+    }
+
+    /// **ST-950b** (VD-927) — như [`Ngoai::chay_dong`] nhưng có hạn tổng/idle và chế độ stderr.
+    /// Host cũ mặc định trap `VS0604` (`spawn_with` chưa hỗ trợ).
+    fn chay_dong_voi(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        opts: &SpawnOpts,
+        span: Span,
+    ) -> Result<Box<dyn LineReader>, Abort> {
+        let _ = (ten, args, stdin, opts);
+        Err(Abort::Trap(Trap::new(
+            &vis_diag::COMMAND_CODES[3],
+            "`spawn_with` chưa hỗ trợ ở host này",
             span,
         )))
     }

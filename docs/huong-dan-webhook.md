@@ -118,7 +118,7 @@ hỗ trợ (TE khác ⇒ 501), đọc quá 5 s ⇒ 408, idle keep-alive 20 s, t�
 ```bash
 vis doc .                                  # Markdown từ chú thích ##
 vis doc . --format html --out site/        # bộ trang tĩnh: index.html + mỗi tệp
-vis doc --std --format html --out api/     # tra cứu 461 hàm std.*
+vis doc --std --format html --out api/     # tra cứu 462 hàm std.*
 ```
 
 Mở `site/index.html` hoặc `api/index.html` bằng trình duyệt; cả hai tự chứa CSS, không cần mạng.

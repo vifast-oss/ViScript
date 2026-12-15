@@ -328,6 +328,7 @@ proc.run_out	(str, list[str], str) -> Result[ProcOut, Error]
 proc.run_with	(str, list[str], str, str, map[str, str]) -> Result[map[str, str], Error]
 proc.run_with_out	(str, list[str], str, str, map[str, str]) -> Result[ProcOut, Error]
 proc.spawn	(str, list[str], str) -> Result[stream[str], Error]
+proc.spawn_with	(str, list[str], str, int, int, str) -> Result[stream[str], Error]
 rand.bool	() -> bool
 rand.bytes	(int) -> list[int]
 rand.choice	(list[T]) -> T

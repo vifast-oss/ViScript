@@ -622,6 +622,8 @@ std_registry! {
     ListGetOr => "list.get_or": [Ty::List(&Ty::Var(0)), Ty::Int, Ty::Var(0)] -> Ty::Var(0),
     Base64EncodeBytes => "base64.encode_bytes": [Ty::Bytes] -> Ty::Str,
     Base64DecodeBytes => "base64.decode_bytes": [Ty::Str] -> Ty::ResultBytesErr,
+    // ----- ST-950b (VD-927): proc.spawn_with (append cuối bảng, index cũ giữ nguyên) -----
+    ProcSpawnWith => "proc.spawn_with": [Ty::Str, Ty::List(&Ty::Str), Ty::Str, Ty::Int, Ty::Int, Ty::Str] -> Ty::ResultStreamStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

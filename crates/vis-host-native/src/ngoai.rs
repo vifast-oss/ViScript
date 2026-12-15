@@ -285,6 +285,17 @@ impl vis_core::host::Ngoai for Runner {
     ) -> Result<Box<dyn vis_core::host::LineReader>, Abort> {
         self.mo_proc_dong(ten, args, stdin, span)
     }
+
+    fn chay_dong_voi(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        opts: &vis_core::host::SpawnOpts,
+        span: Span,
+    ) -> Result<Box<dyn vis_core::host::LineReader>, Abort> {
+        self.mo_proc_dong_voi(ten, args, stdin, opts, span)
+    }
 }
 
 /// Tách `stdout` thành `list[str]` — **bỏ** newline cuối, không sinh dòng rỗng thừa.

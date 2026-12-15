@@ -153,6 +153,79 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 Some(Err(other)) => Err(other),
             }
         }
+        // **ST-950b** (VD-927) — `proc.spawn_with(cmd, args, stdin, timeout_ms, idle_timeout_ms, stderr)`.
+        StdId::ProcSpawnWith => {
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+                    None,
+                )));
+            }
+            let cmd = chuoi(name, &args[0], 0, span)?;
+            let argv = danh_sach(name, &args[1], 1, span)?;
+            let mut ds = Vec::with_capacity(argv.len());
+            for (i, v) in argv.iter().enumerate() {
+                let Value::Str(s) = v else {
+                    return Err(loi(format!("`{name}`: args[{i}] phải là `str`"), span));
+                };
+                ds.push(s.clone());
+            }
+            let stdin = chuoi(name, &args[2], 2, span)?;
+            let timeout = so(name, &args[3], 3, span)?;
+            let idle = so(name, &args[4], 4, span)?;
+            let stderr_s = chuoi(name, &args[5], 5, span)?;
+            if timeout < 0 {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("[proc.spawn.bad-arg] `timeout_ms` phải >= 0, được {timeout}"),
+                    None,
+                )));
+            }
+            if idle < 0 {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("[proc.spawn.bad-arg] `idle_timeout_ms` phải >= 0, được {idle}"),
+                    None,
+                )));
+            }
+            let stderr = match stderr_s {
+                "inherit" => vis_core::host::StderrMode::Inherit,
+                "discard" => vis_core::host::StderrMode::Discard,
+                "pipe" => vis_core::host::StderrMode::Pipe,
+                khac => {
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!(
+                            "[proc.spawn.bad-arg] `stderr` phải là \"inherit\", \"discard\" hoặc \"pipe\", được \"{khac}\""
+                        ),
+                        None,
+                    )));
+                }
+            };
+            let opts = vis_core::host::SpawnOpts {
+                timeout_ms: timeout as u64,
+                idle_timeout_ms: idle as u64,
+                stderr,
+            };
+            match host.ngoai_dong_voi(cmd, &ds, stdin, &opts, span) {
+                None => Err(khong_host(name, span)),
+                Some(Ok(reader)) => {
+                    let st = vis_core::value::VisStream {
+                        src: vis_core::value::StreamSrc::Lines {
+                            reader: vis_core::value::stream::SharedLineReader(std::rc::Rc::new(
+                                std::cell::RefCell::new(reader),
+                            )),
+                            label: "proc.spawn",
+                        },
+                        ops: Vec::new(),
+                        done: false,
+                    };
+                    Ok(Value::ok(Value::Stream(std::rc::Rc::new(
+                        std::cell::RefCell::new(st),
+                    ))))
+                }
+                Some(Err(Abort::Trap(t))) if t.code.short == "VS0604" => Err(Abort::Trap(t)),
+                Some(Err(Abort::Trap(t))) => Ok(Value::err(Value::ban_ghi_error(t.msg, None))),
+                Some(Err(other)) => Err(other),
+            }
+        }
         _ => unreachable!("dispatch::proc::goi chỉ nhận StdId::Proc*"),
     }
 }

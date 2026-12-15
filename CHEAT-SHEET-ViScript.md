@@ -34,7 +34,7 @@ vis fmt --normalize-space x.vis  # opt-in: chuẩn hoá khoảng trắng biểu 
 vis fmt --check --stat x.vis     # CI: <N> tệp, <M> cần sửa, <K> lỗi
 vis fmt --stdin --mode command < x.vish
 vis doc <path> --public-only     # Markdown/JSON/HTML API từ chú thích ## (hỗ trợ thư mục, --format md|json|html, --out)
-vis doc --std --module http      # tra cứu 461 hàm std.* (--module lọc một module, --format md|json|html, --out)
+vis doc --std --module http      # tra cứu 462 hàm std.* (--module lọc một module, --format md|json|html, --out)
 vis test --filter cong --fail-fast x.vis
 vis test --repeat 3 --shuffle --seed 7 x.vis
 vis test --list x.vis            # chỉ in tên ca, không chạy (`--list` là MỘT cờ của vis test)
@@ -231,7 +231,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn — 461 hàm / 29 module (hậu `v0.7.0`/ST-975; bản `v0.7.0`: 457; bản phát hành `v0.4.0`: 318)
+## 9. Thư viện chuẩn — 462 hàm / 29 module (hậu `v0.7.0`/ST-975; bản `v0.7.0`: 457; bản phát hành `v0.4.0`: 318)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std/<module>`:
 

@@ -224,6 +224,18 @@ impl crate::builtin::Host for Interp<'_> {
         Some(n.chay_dong(ten, args, stdin, span))
     }
 
+    fn ngoai_dong_voi(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        opts: &vis_core::host::SpawnOpts,
+        span: Span,
+    ) -> Option<Result<Box<dyn vis_core::host::LineReader>, Abort>> {
+        let n = self.ngoai.as_mut()?;
+        Some(n.chay_dong_voi(ten, args, stdin, opts, span))
+    }
+
     // **ST-292 (P4)** — hook frame driver ↔ evaluator worker (default no-op ở trait).
     fn worker_is_task(&self, id: u32) -> bool {
         crate::rt::exec::is_worker_task(&self.sched.borrow(), id)

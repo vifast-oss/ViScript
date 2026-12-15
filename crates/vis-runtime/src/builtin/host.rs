@@ -175,6 +175,18 @@ pub trait Host {
         None
     }
 
+    /// **ST-950b** (VD-927) — `proc.spawn_with` (hạn tổng/idle + stderr); host cũ `None`.
+    fn ngoai_dong_voi(
+        &mut self,
+        _ten: &str,
+        _args: &[String],
+        _stdin: &str,
+        _opts: &vis_core::host::SpawnOpts,
+        _span: Span,
+    ) -> Option<Result<Box<dyn vis_core::host::LineReader>, vis_core::trap::Abort>> {
+        None
+    }
+
     // -----------------------------------------------------------------------
     // **ST-292 (VD-275/VD-280/VD-281/VD-282)** — hook evaluator worker cho frame driver.
     // Mặc định no-op ⇒ `Off`/`Local`/non-frame P1..P3 giữ nguyên hành vi. Interp và VM

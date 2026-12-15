@@ -253,7 +253,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::TermWidth) => dispatch::term::goi(host, id, args, span),
         id @ (StdId::ProcRun
         | StdId::ProcRunWith
-        | StdId::ProcRunOut | StdId::ProcSpawn
+        | StdId::ProcRunOut | StdId::ProcSpawn | StdId::ProcSpawnWith
         | StdId::ProcRunWithOut
         | StdId::ProcPid
         | StdId::ProcExit) => dispatch::proc::goi(host, id, args, span),

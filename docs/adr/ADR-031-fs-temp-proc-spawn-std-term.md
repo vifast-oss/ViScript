@@ -60,3 +60,7 @@
 - `host_parity/fs.rs` gọi thật `fs.temp_dir`/`fs.temp_file` (`HOST_69` 111→113); `stdid_tests`/
   `stdlib_ty` khoá `456/29`; `[ST-00]` regen API-STD sau `VD-901`; cổng `gate --fast`,
   `vis-diff 100k` (`lech=0`), clippy workspace, `vis-targets --wasm`.
+
+## Bổ sung ST-950b (VD-927)
+
+- `proc.spawn_with(cmd, args, stdin, timeout_ms, idle_timeout_ms, stderr)` thêm hạn **tổng** (từ lúc spawn), hạn **idle** mỗi lần kéo dòng (`0` = không hạn), `stderr` = `inherit`/`discard`/`pipe` (pipe đưa stderr vào thông điệp trap), kill cả **process group** rồi reap trên Unix (`process_group(0)` + `kill -TERM/-KILL -pgid`), `taskkill /T /F` trên Windows; sai tham số là `Err` dữ liệu `[proc.spawn.bad-arg]`. `proc.spawn` cũ giữ nguyên hành vi (idle = `VIS_CMD_TIMEOUT_MS`, stderr inherit).

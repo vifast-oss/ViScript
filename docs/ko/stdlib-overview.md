@@ -3,7 +3,7 @@
 
 [Tiếng Việt](../thu-vien-chuan.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · **한국어**
 
-`main`은 ST-975/VD-922 후 **29개 모듈의 461개 함수**입니다. 릴리스 `v0.7.0`은 공개 표준 라이브러리 API를 **29개 모듈의 457개 함수**로
+`main`은 ST-975/VD-922 후 **29개 모듈의 462개 함수**입니다. 릴리스 `v0.7.0`은 공개 표준 라이브러리 API를 **29개 모듈의 457개 함수**로
 동결했습니다(`std/bit`·`std/term` 추가, `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out` + `ProcOut`, 스트리밍 I/O, Windows CSPRNG 포함. 이전 릴리스 `v0.6.0`은 27개 모듈 420개 함수). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며,
 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)는
 필터 상자와 함께 이를 렌더링합니다.

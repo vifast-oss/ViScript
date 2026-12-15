@@ -68,15 +68,15 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         FUNCS.len(),
         // ST-793/VD-827: 417→419 (`list.min_max`, `map.values_sorted`); ST-842/VD-875: 419→420
         // (`http.resp_bytes`); ST-878/VD-904: 456→457 (`time.monotonic_ns`);
-        // ST-975: 457→461 (`bytes.get`, `list.get_or`, `base64.*_bytes`);
+        // ST-975: 457→461; ST-950b: 461→462 (`proc.spawn_with`) (`bytes.get`, `list.get_or`, `base64.*_bytes`);
         // ST-877/VD-901: 449→456 (+2 `fs.temp_*`, `proc.spawn`, 4 `term.*`, module 29);
         // ST-876/VD-900: 446→449 (`sqlite.transaction`, `sqlite.as_bool`,
         // `sqlite.row_map`); ST-875/VD-899: 427→446 (7 `bit.*` + 12 `bytes.*` endian, 28 module);
         // ST-874/VD-898: 424→427 (`fs.read_lines_stream`, `csv.stream`,
         // `json.decode_lines_stream`); ST-873/VD-896: 420→424 (`fs.read_raw`, `fs.write_raw`,
         // `proc.run_out`, `proc.run_with_out`).
-        461,
-        "bảng chữ ký phải đủ 461 hàm (ST-975)"
+        462,
+        "bảng chữ ký phải đủ 462 hàm (ST-975)"
     );
 }
 

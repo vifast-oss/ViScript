@@ -4,6 +4,7 @@
 
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
 use vis_core::Abort;
 use vis_diag::{COMMAND_CODES, RUNTIME_CODES};
@@ -254,15 +255,40 @@ impl Runner {
         stdin: &str,
         span: Span,
     ) -> Result<Box<dyn vis_core::host::LineReader>, Abort> {
+        let opts = vis_core::host::SpawnOpts {
+            timeout_ms: 0,
+            idle_timeout_ms: self.timeout_ms,
+            stderr: vis_core::host::StderrMode::Inherit,
+        };
+        self.mo_proc_dong_voi(ten, args, stdin, &opts, span)
+    }
+
+    pub(crate) fn mo_proc_dong_voi(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        opts: &vis_core::host::SpawnOpts,
+        span: Span,
+    ) -> Result<Box<dyn vis_core::host::LineReader>, Abort> {
         let duong_chay = self.chuan_bi_chay(ten, args, stdin, span)?;
         let mut cmd = match &duong_chay {
             Some(p) => Command::new(p),
             None => Command::new(ten),
         };
-        cmd.args(args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::inherit());
+        cmd.args(args).stdin(Stdio::piped()).stdout(Stdio::piped());
+        match opts.stderr {
+            vis_core::host::StderrMode::Inherit => {
+                cmd.stderr(Stdio::inherit());
+            }
+            vis_core::host::StderrMode::Discard => {
+                cmd.stderr(Stdio::null());
+            }
+            vis_core::host::StderrMode::Pipe => {
+                cmd.stderr(Stdio::piped());
+            }
+        }
+        dat_nhom_rieng(&mut cmd);
         let mut con = match cmd.spawn() {
             Ok(c) => c,
             Err(e) => {
@@ -281,52 +307,277 @@ impl Runner {
                 let _ = si.flush();
             });
         }
-        let out = con.stdout.take().ok_or_else(|| {
-            loi(
+        let Some(out) = con.stdout.take() else {
+            // Vá rò tiến trình: lấy stdout lỗi ⇒ kill+reap con vừa spawn rồi báo lỗi.
+            let _ = con.kill();
+            let _ = con.wait();
+            return Err(loi(
                 &RUNTIME_CODES[0],
                 format!("không lấy được stdout của `{ten}`"),
                 span,
-            )
-        })?;
+            ));
+        };
+        let err_rx = if opts.stderr == vis_core::host::StderrMode::Pipe {
+            let er = con.stderr.take();
+            let (tx, rx) = std::sync::mpsc::channel();
+            if let Some(mut er) = er {
+                std::thread::spawn(move || {
+                    let mut buf = [0u8; 8192];
+                    let mut out: Vec<u8> = Vec::new();
+                    let mut qua = false;
+                    loop {
+                        match std::io::Read::read(&mut er, &mut buf) {
+                            Ok(0) => break,
+                            Ok(n) => {
+                                let room = MAX_OUT.saturating_sub(out.len());
+                                out.extend_from_slice(&buf[..n.min(room)]);
+                                if n > room {
+                                    qua = true;
+                                }
+                            }
+                            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                            Err(_) => break,
+                        }
+                    }
+                    let _ = tx.send((out, qua));
+                });
+            }
+            Some(rx)
+        } else {
+            None
+        };
+        let (tx, rx) = std::sync::mpsc::sync_channel::<Result<Option<String>, String>>(16);
+        let ten_doc = ten.to_string();
+        std::thread::spawn(move || {
+            let mut br = std::io::BufReader::new(out);
+            loop {
+                match doc_dong_tran(&mut br, MAX_DONG) {
+                    Ok(None) => {
+                        let _ = tx.send(Ok(None));
+                        break;
+                    }
+                    Ok(Some(s)) => {
+                        if tx.send(Ok(Some(s))).is_err() {
+                            break;
+                        }
+                    }
+                    Err(e) => {
+                        let _ =
+                            tx.send(Err(format!("không đọc được dòng stdout `{ten_doc}`: {e}")));
+                        break;
+                    }
+                }
+            }
+        });
+        let han_tong = if opts.timeout_ms == 0 {
+            None
+        } else {
+            Some(super::ngoai::han_chet(opts.timeout_ms))
+        };
         Ok(Box::new(ProcLines {
             child: con,
-            out: std::io::BufReader::new(out),
+            rx,
+            err_rx,
             ten: ten.to_string(),
+            han_tong,
+            idle_ms: opts.idle_timeout_ms,
             xong: false,
         }))
     }
 }
 
-/// **ST-877 (VD-901)** — reader dòng cho `proc.spawn`: giữ `Child` để reap/kill khi Drop.
+/// **ST-950b** — đặt process group riêng trên Unix để kill cả cây con (`process_group(0)`,
+/// không unsafe; khuôn ST-324a `vistest/tien_trinh.rs`).
+#[cfg(unix)]
+fn dat_nhom_rieng(c: &mut Command) {
+    use std::os::unix::process::CommandExt;
+    c.process_group(0);
+}
+
+#[cfg(not(unix))]
+fn dat_nhom_rieng(_c: &mut Command) {}
+
+/// **ST-950b** — giết cả nhóm tiến trình của `pid` (Unix `kill -SIG -pgid`, Windows `taskkill /T`).
+pub(crate) fn giet_ca_nhom(pid: u32) {
+    #[cfg(unix)]
+    {
+        for sig in ["TERM", "KILL"] {
+            let _ = Command::new("/bin/sh")
+                .args(["-c", &format!("kill -{sig} -{pid}")])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+            if sig == "TERM" {
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+        }
+    }
+    #[cfg(windows)]
+    {
+        let _ = Command::new("taskkill")
+            .args(["/T", "/F", "/PID", &pid.to_string()])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = pid;
+    }
+}
+
+/// **ST-950b** (VD-927) — reader dòng cho `proc.spawn`/`proc.spawn_with`: reader thread +
+/// hàng đợi có trần, hạn tổng/idle, kill cả nhóm rồi reap khi Drop/lỗi.
 struct ProcLines {
     child: std::process::Child,
-    out: std::io::BufReader<std::process::ChildStdout>,
+    rx: std::sync::mpsc::Receiver<Result<Option<String>, String>>,
+    err_rx: Option<std::sync::mpsc::Receiver<(Vec<u8>, bool)>>,
     ten: String,
+    han_tong: Option<std::time::Instant>,
+    idle_ms: u64,
     xong: bool,
+}
+
+impl ProcLines {
+    fn giet(&mut self) {
+        if self.xong {
+            return;
+        }
+        let pid = self.child.id();
+        giet_ca_nhom(pid);
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+        self.xong = true;
+    }
+
+    fn hau_to_stderr(&mut self) -> String {
+        let rx = self.err_rx.take();
+        let Some(rx) = rx else {
+            return String::new();
+        };
+        match rx.recv_timeout(std::time::Duration::from_millis(500)) {
+            Ok((b, qua)) => {
+                let s = String::from_utf8_lossy(&b);
+                let mut t: String = s.trim().chars().take(512).collect();
+                if qua {
+                    t.push('…');
+                }
+                if t.is_empty() {
+                    String::new()
+                } else {
+                    format!("; stderr: {t}")
+                }
+            }
+            Err(_) => String::new(),
+        }
+    }
+
+    fn cho_chet(&mut self) {
+        if self.xong {
+            return;
+        }
+        let han = {
+            let mut h: Option<std::time::Instant> = self.han_tong;
+            if self.idle_ms > 0 {
+                let hi = Instant::now() + Duration::from_millis(self.idle_ms);
+                h = Some(h.map(|x| x.min(hi)).unwrap_or(hi));
+            }
+            h
+        };
+        loop {
+            match self.child.try_wait() {
+                Ok(Some(_)) => {
+                    self.xong = true;
+                    return;
+                }
+                Ok(None) => {}
+                Err(_) => break,
+            }
+            if let Some(h) = han {
+                if Instant::now() >= h {
+                    break;
+                }
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        if !self.xong {
+            self.giet();
+        }
+    }
 }
 
 impl vis_core::host::LineReader for ProcLines {
     fn next_line(&mut self) -> Result<Option<String>, String> {
-        match doc_dong_tran(&mut self.out, MAX_DONG) {
-            Ok(None) => {
-                if !self.xong {
-                    let _ = self.child.wait();
-                    self.xong = true;
-                }
+        if self.xong {
+            return Ok(None);
+        }
+        let now = Instant::now();
+        if let Some(h) = self.han_tong {
+            if now >= h {
+                self.giet();
+                let err = self.hau_to_stderr();
+                return Err(format!("quá thời gian tổng `{}`{}", self.ten, err));
+            }
+        }
+        let idle_han = if self.idle_ms > 0 {
+            Some(now + Duration::from_millis(self.idle_ms))
+        } else {
+            None
+        };
+        let cho = match (self.han_tong, idle_han) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        let kq = match cho {
+            Some(h) => {
+                let dur = h.saturating_duration_since(Instant::now());
+                self.rx.recv_timeout(dur)
+            }
+            None => self
+                .rx
+                .recv()
+                .map_err(|_| std::sync::mpsc::RecvTimeoutError::Disconnected),
+        };
+        match kq {
+            Ok(Ok(None)) => {
+                self.cho_chet();
                 Ok(None)
             }
-            Ok(Some(s)) => Ok(Some(s)),
-            Err(e) => Err(format!("không đọc được dòng stdout `{}`: {e}", self.ten)),
+            Ok(Ok(Some(line))) => Ok(Some(line)),
+            Ok(Err(e)) => {
+                self.giet();
+                Err(e)
+            }
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+                self.giet();
+                let err = self.hau_to_stderr();
+                let now = Instant::now();
+                if let Some(h) = self.han_tong {
+                    if now >= h {
+                        return Err(format!("quá thời gian tổng `{}`{}", self.ten, err));
+                    }
+                }
+                Err(format!(
+                    "quá thời gian chờ dòng stdout `{}` ({} ms không có dòng mới){}",
+                    self.ten, self.idle_ms, err
+                ))
+            }
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
+                self.giet();
+                Err(format!(
+                    "không đọc được dòng stdout `{}`: luồng đọc đã dừng",
+                    self.ten
+                ))
+            }
         }
     }
 }
 
 impl Drop for ProcLines {
     fn drop(&mut self) {
-        if !self.xong {
-            let _ = self.child.kill();
-            let _ = self.child.wait();
-        }
+        self.giet();
     }
 }
 

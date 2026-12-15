@@ -262,3 +262,174 @@ fn main():
     assert!(noi.contains("table=ten   diem\n"), "table plain: {noi:?}");
     assert!(noi.contains("An    9\n"), "table row: {noi:?}");
 }
+
+/// **ST-950b** (VD-927) — `proc.spawn_with`: bad-arg ⇒ Err dữ liệu (rc 0), hạn tổng/idle và
+/// stderr 3 chế độ, parity interp ≡ VM.
+#[test]
+fn st950b_spawn_with_bad_arg_la_err() {
+    let d = super::TamDir::moi("vis-st950b-badarg");
+    let src = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+
+fn main():
+    match proc.spawn_with("/bin/echo", [], "", -1, 0, "inherit"):
+        Ok(_): print("bad-timeout")
+        Err(e): print("timeout-err=" + (if e.message.contains("[proc.spawn.bad-arg]") and e.message.contains("timeout_ms"): "ok" else: "sai: " + e.message))
+    match proc.spawn_with("/bin/echo", [], "", 0, -5, "inherit"):
+        Ok(_): print("bad-idle")
+        Err(e): print("idle-err=" + (if e.message.contains("[proc.spawn.bad-arg]") and e.message.contains("idle_timeout_ms"): "ok" else: "sai: " + e.message))
+    match proc.spawn_with("/bin/echo", [], "", 0, 0, "la"):
+        Ok(_): print("bad-stderr")
+        Err(e): print("stderr-err=" + (if e.message.contains("[proc.spawn.bad-arg]") and e.message.contains("stderr"): "ok" else: "sai: " + e.message))
+"#;
+    let (ci, oi, ei) = chay(&d.0, src, "--interp", "badarg");
+    let (cv, ov, ev) = chay(&d.0, src, "--vm", "badarg");
+    assert_eq!((ci, cv), (0, 0), "interp: {ei}\nvm: {ev}");
+    assert_eq!(oi, ov, "interp ≢ vm");
+    assert_eq!(
+        oi, "timeout-err=ok\nidle-err=ok\nstderr-err=ok\n",
+        "stdout: {oi:?}"
+    );
+}
+
+#[test]
+fn st950b_spawn_idle_timeout_tong_va_stderr_ba_che_do() {
+    let d = super::TamDir::moi("vis-st950b-modes");
+    let vis = esc(env!("CARGO_BIN_EXE_vis"));
+    let child = d.0.join("con_im.vis");
+    let child_s = esc(child.to_str().expect("UTF-8"));
+    // Con in stderr rồi ngủ; dùng timeout ngắn để trap trên cả hai engine.
+    std::fs::write(
+        &child,
+        "use std/time\nuse std/io\nfn main():\n    let _ = io.eprint(\"err-danh-dau\")\n    let _ = time.sleep_ms(30000)\n",
+    )
+    .expect("ghi child im");
+    let src = format!(
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+
+fn main():
+    match proc.spawn_with("{vis}", ["run", "--no-cache", "--no-strict-caps", "{child_s}"], "", 0, 800, "inherit"):
+        Ok(s): print("inherit-count={{s.count()}}")
+        Err(e): print("bad-inherit=" + e.message)
+"#
+    );
+    let (ci, oi, ei) = chay(&d.0, &src, "--interp", "idle-i");
+    let (cv, ov, ev) = chay(&d.0, &src, "--vm", "idle-v");
+    assert_ne!(ci, 0, "interp phải trap: {ei}");
+    assert_ne!(cv, 0, "vm phải trap: {ev}");
+    for (eng, e) in [("interp", &ei), ("vm", &ev)] {
+        assert!(
+            e.contains("VS0501")
+                && e.contains("quá thời gian chờ dòng stdout")
+                && e.contains("proc.spawn"),
+            "{eng} stderr: {e}"
+        );
+    }
+    assert_eq!(oi, ov, "stdout rỗng cả hai");
+    // inherit: marker có trong stderr tiến trình cha (gộp vào ei/ev).
+    assert!(
+        ei.contains("err-danh-dau") && ev.contains("err-danh-dau"),
+        "inherit phải giữ stderr"
+    );
+
+    // discard: marker KHÔNG có trong stderr cha; pipe: marker nằm trong thông điệp trap.
+    for mode in ["discard", "pipe"] {
+        let src_m = format!(
+            r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+
+fn main():
+    match proc.spawn_with("{vis}", ["run", "--no-cache", "--no-strict-caps", "{child_s}"], "", 0, 800, "{mode}"):
+        Ok(s): print("count={{s.count()}}")
+        Err(e): print("bad=" + e.message)
+"#
+        );
+        let (c, _o, e) = chay(&d.0, &src_m, "--interp", &format!("stderr-{mode}"));
+        assert_ne!(c, 0, "{mode} phải trap: {e}");
+        if mode == "discard" {
+            assert!(!e.contains("err-danh-dau"), "discard lọt stderr: {e}");
+        } else {
+            assert!(
+                e.contains("quá thời gian chờ dòng stdout")
+                    && e.contains("stderr: ")
+                    && e.contains("err-danh-dau"),
+                "pipe phải đưa stderr vào thông điệp trap: {e}"
+            );
+        }
+    }
+
+    // Hạn tổng thắng idle khi ngắn hơn: con liên tục in dòng, tổng 900 ms ⇒ quá thời gian tổng.
+    let child_deu = d.0.join("con_deu.vis");
+    let child_deu_s = esc(child_deu.to_str().expect("UTF-8"));
+    std::fs::write(
+        &child_deu,
+        "use std/time\nfn main():\n    var i = 0\n    while i < 100:\n        print(\"d-{i}\")\n        time.sleep_ms(150)\n        i = i + 1\n",
+    )
+    .expect("ghi child đều");
+    let src_tong = format!(
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+
+fn main():
+    match proc.spawn_with("{vis}", ["run", "--no-cache", "--no-strict-caps", "{child_deu_s}"], "", 700, 3000, "inherit"):
+        Ok(s): print("count={{s.count()}}")
+        Err(e): print("bad=" + e.message)
+"#
+    );
+    let (c, _o, e) = chay(&d.0, &src_tong, "--interp", "tong");
+    assert_ne!(c, 0, "tổng phải trap: {e}");
+    assert!(
+        e.contains("quá thời gian tổng") && !e.contains("chờ dòng stdout"),
+        "tổng: {e}"
+    );
+}
+
+/// **ST-950b** (VD-927) — kill cả process group: cháu `sleep` không được sống sót sau trap idle.
+#[cfg(unix)]
+#[test]
+fn st950b_spawn_with_giet_ca_nhom() {
+    let d = super::TamDir::moi("vis-st950b-pgid");
+    let pidfile = d.0.join("pid.txt");
+    let pid_s = pidfile.to_str().expect("UTF-8");
+    let sh = "sleep 30 & echo $! > PIDFILE; wait";
+    let sh = sh.replace("PIDFILE", pid_s);
+    let src = format!(
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+
+fn main():
+    match proc.spawn_with("/bin/sh", ["-c", "{sh}"], "", 0, 700, "inherit"):
+        Ok(s): print(s.count())
+        Err(e): print("bad=" + e.message)
+"#
+    );
+    let (c, o, e) = chay(&d.0, &src, "--interp", "pgid");
+    assert_ne!(c, 0, "phải trap: {e}");
+    assert_eq!(o, "", "stdout phải rỗng: {o:?}");
+    assert!(e.contains("quá thời gian chờ dòng stdout"), "stderr: {e}");
+    let han = std::time::Instant::now() + std::time::Duration::from_secs(2);
+    let pid = loop {
+        if let Ok(t) = std::fs::read_to_string(&pidfile) {
+            if let Ok(p) = t.trim().parse::<u32>() {
+                break p;
+            }
+        }
+        assert!(std::time::Instant::now() < han, "không thấy pidfile");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    };
+    let mut con_song = true;
+    for _ in 0..40 {
+        let alive = Command::new("/bin/sh")
+            .args(["-c", &format!("kill -0 {pid} 2>/dev/null")])
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false);
+        if !alive {
+            con_song = false;
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    assert!(!con_song, "cháu pid {pid} vẫn sống sau khi kill nhóm");
+}
