@@ -355,7 +355,10 @@ fn cai_tu_khoa(
             }
             Ok(md) if md.file_type().is_dir() => {
                 match store::kiem_thu_muc(&dest, tree, &g.name, &g.version) {
-                    Ok(_) => continue,
+                    Ok(_) => {
+                        store::chan_dir(&dest);
+                        continue;
+                    }
                     Err(e) if store::marker_khop(&dest, tree) => {
                         // Marker khớp nhưng nội dung lệch ⇒ gói bị sửa: giữ nguyên lỗi VS0707.
                         return Err(e);

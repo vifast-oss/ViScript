@@ -76,6 +76,12 @@ pub fn lenh(args: &[String]) -> Result<(), String> {
             if giu.contains(ten) {
                 continue;
             }
+            if vua_duoc_cai(&d) {
+                if dry {
+                    println!("giữ {ten} (vừa cài)");
+                }
+                continue;
+            }
             if dry {
                 println!("sẽ xoá {ten}");
             } else {
@@ -104,6 +110,22 @@ pub fn lenh(args: &[String]) -> Result<(), String> {
     );
     let _ = Path::new("");
     Ok(())
+}
+
+/// **ST-890** — gói có marker `.vis-tree.sha256` mà thư mục vừa được tạo/sửa (<60s) có thể là
+/// `sync` đồng thời vừa rename xong trước khi ghi lock; GC chừa lượt này, lượt sau dọn tiếp.
+fn vua_duoc_cai(p: &Path) -> bool {
+    let marker = p.join(".vis-tree.sha256");
+    let co_marker = std::fs::symlink_metadata(&marker)
+        .map(|m| m.file_type().is_file())
+        .unwrap_or(false);
+    if !co_marker {
+        return false;
+    }
+    std::fs::symlink_metadata(p)
+        .and_then(|m| m.modified())
+        .map(|t| t.elapsed().map(|d| d.as_secs() < 60).unwrap_or(true))
+        .unwrap_or(true)
 }
 
 /// **ST-883** — tmp đang được tiến trình còn sống giữ (`<pid>-<n>-<nano>`) thì không xoá.

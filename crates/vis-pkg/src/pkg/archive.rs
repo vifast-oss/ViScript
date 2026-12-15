@@ -7,7 +7,8 @@ use std::io::{Read, Write};
 
 use vis_loader::lock_meta::kiem_path;
 
-const MAX_TAR: usize = 16 * 1024 * 1024;
+pub(crate) const MAX_TAR: usize = 16 * 1024 * 1024;
+const MAX_PAX: usize = 1024 * 1024;
 const MAX_TEP: usize = 4_096;
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
@@ -48,11 +49,7 @@ fn chuoi_c(b: &[u8]) -> &[u8] {
 fn doc_pax_path(data: &[u8]) -> Result<Option<String>, String> {
     let s = std::str::from_utf8(data).map_err(|e| format!("pax header không phải UTF-8: {e}"))?;
     let mut path = None;
-    let mut phan: Vec<&str> = s.split('\n').collect();
-    if phan.last() == Some(&"") {
-        phan.pop();
-    }
-    for line in phan {
+    for line in s.split_terminator('\n') {
         let Some((len_s, rest)) = line.split_once(' ') else {
             return Err("pax header hỏng (thiếu độ dài)".to_string());
         };
@@ -149,6 +146,9 @@ pub fn tar_doc(bytes: &[u8]) -> Result<BTreeMap<String, Vec<u8>>, String> {
                 continue;
             }
             b'x' | b'g' => {
+                if data.len() > MAX_PAX {
+                    return Err(format!("pax header vượt giới hạn {MAX_PAX} byte"));
+                }
                 if typeflag == b'x' {
                     if let Some(p) = doc_pax_path(data)? {
                         kiem_path(&p)?;
@@ -251,6 +251,9 @@ pub fn boc_thu_muc_goc(map: BTreeMap<String, Vec<u8>>) -> BTreeMap<String, Vec<u
 fn header(path: &str, len: usize) -> Result<[u8; 512], String> {
     if path.len() > 100 {
         return Err(format!("đường dẫn tar quá dài: `{path}`"));
+    }
+    if len > 0o77_777_777_777 {
+        return Err(format!("tệp quá lớn để đóng tar: {len} byte"));
     }
     let mut h = [0u8; 512];
     let p = path.as_bytes();
@@ -379,6 +382,83 @@ mod tests {
             d2.get("thu-muc-rat-dai/vis.toml").map(Vec::as_slice),
             Some(b"ok2".as_ref())
         );
+    }
+
+    #[test]
+    fn st890_pax_vuot_gioi_han_header_tran_va_fuzz() {
+        assert!(header("a", 0o100_000_000_000).is_err());
+        let mut pax = Vec::new();
+        pax.extend_from_slice(&header_muc("PaxHeaders/x", &vec![b'x'; MAX_PAX + 1], b'x'));
+        let e = tar_doc(&pax).unwrap_err();
+        assert!(e.contains("pax"), "{e}");
+        let mut s: u64 = 0xD1B5_4A32_D192_ED03;
+        let base = tao_tar_gz(&map(&[("vis.toml", "x"), ("src/lib.vis", "y")])).unwrap();
+        for ca in 0..1000u32 {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            let mut v = base.clone();
+            let n = (s as usize) % 6 + 1;
+            for _ in 0..n {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                let op = (s as usize) % 3;
+                let i = (s as usize) % v.len();
+                match op {
+                    0 => v[i] ^= 1 << ((s >> 8) as u8 % 8),
+                    1 => v.truncate(i.max(1)),
+                    _ => v[i] = (s >> 16) as u8,
+                }
+                if v.is_empty() {
+                    v.push(0);
+                }
+            }
+            let r = std::panic::catch_unwind(|| {
+                let _ = tar_doc(&v);
+                let _ = giai_tar_gz(&v);
+            });
+            assert!(r.is_ok(), "panic ca={ca}");
+        }
+        let mut rnd: u64 = 0x5EED_CAFE_1234_5678;
+        for ca in 0..600u32 {
+            rnd ^= rnd << 13;
+            rnd ^= rnd >> 7;
+            rnd ^= rnd << 17;
+            let len = (rnd as usize) % 2048;
+            let v: Vec<u8> = (0..len)
+                .map(|_| {
+                    rnd ^= rnd << 13;
+                    rnd ^= rnd >> 7;
+                    rnd ^= rnd << 17;
+                    (rnd >> 24) as u8
+                })
+                .collect();
+            let r = std::panic::catch_unwind(|| {
+                let _ = tar_doc(&v);
+                let _ = giai_tar_gz(&v);
+            });
+            assert!(r.is_ok(), "panic random ca={ca}");
+        }
+    }
+
+    #[test]
+    fn st890_roundtrip_property_tar_gz() {
+        let mut s: u64 = 0x1234_ABCD_5678_EF01;
+        for ca in 0..80u32 {
+            let mut m = BTreeMap::new();
+            let n = (ca % 5) + 1;
+            for i in 0..n {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                let p = format!("dir{}/f{}.vis", i % 2, i);
+                let len = (s as usize) % 200;
+                m.insert(p, vec![(ca as u8).wrapping_add(i as u8); len]);
+            }
+            let gz = tao_tar_gz(&m).unwrap();
+            assert_eq!(giai_tar_gz(&gz).unwrap(), m, "ca={ca}");
+        }
     }
 
     #[test]

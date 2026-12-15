@@ -21,6 +21,11 @@ pub enum Val {
 /// Bảng TOML (khoá → giá trị, thứ tự tất định).
 pub type Table = BTreeMap<String, Val>;
 
+/// **ST-890** — trần lồng giá trị (mảng/bảng nội tuyến), cùng tinh thần `JSON_MAX_DEPTH=64`.
+const MAX_DO_SAU: usize = 64;
+/// **ST-890** — trần số đoạn trong một đường khoá chấm (`a.b.c…`).
+const MAX_DO_DAI_DUONG: usize = 64;
+
 /// Phân tích toàn bộ văn bản TOML thành bảng gốc.
 pub fn parse(src: &str) -> Result<Table, String> {
     let mut p = P {
@@ -62,7 +67,7 @@ pub fn parse(src: &str) -> Result<Table, String> {
             p.bo_qua_hspace();
             p.expect('=', "`=` sau khoá")?;
             p.bo_qua_hspace();
-            let v = p.doc_val()?;
+            let v = p.doc_val(0)?;
             p.bo_qua_hspace();
             if p.peek() == Some('#') {
                 p.bo_comment();
@@ -253,6 +258,9 @@ impl P<'_> {
             self.bo_qua_hspace();
             let k = self.doc_key_don()?;
             out.push(k);
+            if out.len() > MAX_DO_DAI_DUONG {
+                return Err(self.loi("đường khoá lồng quá sâu (tối đa 64 đoạn)"));
+            }
             self.bo_qua_hspace();
             if self.peek() == Some('.') {
                 self.bump();
@@ -284,7 +292,10 @@ impl P<'_> {
         }
     }
 
-    fn doc_val(&mut self) -> Result<Val, String> {
+    fn doc_val(&mut self, sau: usize) -> Result<Val, String> {
+        if sau > MAX_DO_SAU {
+            return Err(self.loi("giá trị lồng quá sâu (tối đa 64 tầng)"));
+        }
         match self.peek() {
             Some('"') => {
                 if self.s[self.i..].starts_with("\"\"\"") {
@@ -300,8 +311,8 @@ impl P<'_> {
                     Ok(Val::Str(self.doc_chuoi_literal(false)?))
                 }
             }
-            Some('[') => self.doc_mang(),
-            Some('{') => self.doc_bang_noi_tuyet(),
+            Some('[') => self.doc_mang(sau),
+            Some('{') => self.doc_bang_noi_tuyet(sau),
             Some('t') if self.s[self.i..].starts_with("true") => {
                 for _ in 0..4 {
                     self.bump();
@@ -355,7 +366,7 @@ impl P<'_> {
             .map_err(|e| self.loi(&format!("số `{s}` không hợp lệ: {e}")))
     }
 
-    fn doc_mang(&mut self) -> Result<Val, String> {
+    fn doc_mang(&mut self, sau: usize) -> Result<Val, String> {
         self.expect('[', "`[`")?;
         let mut ds = Vec::new();
         loop {
@@ -364,7 +375,7 @@ impl P<'_> {
                 self.bump();
                 break;
             }
-            let v = self.doc_val()?;
+            let v = self.doc_val(sau + 1)?;
             ds.push(v);
             self.bo_qua_ws_va_comment();
             match self.peek() {
@@ -382,7 +393,7 @@ impl P<'_> {
         Ok(Val::Arr(ds))
     }
 
-    fn doc_bang_noi_tuyet(&mut self) -> Result<Val, String> {
+    fn doc_bang_noi_tuyet(&mut self, sau: usize) -> Result<Val, String> {
         self.expect('{', "`{`")?;
         let mut t = Table::new();
         loop {
@@ -395,7 +406,7 @@ impl P<'_> {
             self.bo_qua_hspace();
             self.expect('=', "`=` trong bảng nội tuyến")?;
             self.bo_qua_hspace();
-            let v = self.doc_val()?;
+            let v = self.doc_val(sau + 1)?;
             chen_duong(&mut t, &duong, v).map_err(|e| self.loi(&e))?;
             self.bo_qua_ws_va_comment();
             match self.peek() {
@@ -581,5 +592,75 @@ mod tests {
         assert!(parse("a = \"x\n").is_err());
         assert!(parse("a = 1\na = 2\n").is_err());
         assert!(parse("[a\n").is_err());
+    }
+
+    #[test]
+    fn st890_tran_do_sau_va_duong_khoa() {
+        let mang = format!("x = {}{}", "[".repeat(5000), "]".repeat(5000));
+        let e = parse(&mang).unwrap_err();
+        assert!(e.contains("lồng quá sâu"), "{e}");
+        let bang = format!(
+            "x = {}{}",
+            "{a=".repeat(200),
+            "1".to_string() + &"}".repeat(200)
+        );
+        assert!(parse(&bang).is_err());
+        let dotted = format!("{}b = 1\n", "a.".repeat(100));
+        let e = parse(&dotted).unwrap_err();
+        assert!(e.contains("đường khoá"), "{e}");
+        let header = format!("[{}]\nx = 1\n", vec!["a"; 100].join("."));
+        let e = parse(&header).unwrap_err();
+        assert!(e.contains("đường khoá"), "{e}");
+        let ok = format!("x = {}{}\n", "[".repeat(32), "]".repeat(32));
+        assert!(parse(&ok).is_ok());
+        let ok_inline = format!("x = {}1{}\n", "{a=".repeat(32), "}".repeat(32));
+        assert!(parse(&ok_inline).is_ok());
+    }
+
+    #[test]
+    fn st890_fuzz_toml_khong_panic() {
+        let corpus = [
+            "a = \"x\" # c\n[b]\nk = 1\narr = [1, 2, {x = \"y\"}]\n",
+            "[[package]]\nname = \"a\"\nversion = \"1.0.0\"\n",
+            "x = { a = [true, false], b = 'lit' }\n",
+        ];
+        let mut s: u64 = 0x9E37_79B9_7F4A_7C15;
+        for ca in 0..1500u32 {
+            let mut v: Vec<u8> = corpus[(ca as usize) % corpus.len()].as_bytes().to_vec();
+            let n = (s as usize) % 8 + 1;
+            for _ in 0..n {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                let op = (s as usize) % 4;
+                match op {
+                    0 if !v.is_empty() => {
+                        let i = (s as usize) % v.len();
+                        let pat = b"[]{}\"'#=.\\\n abc0123";
+                        v[i] = pat[((s >> 8) as usize) % pat.len()];
+                    }
+                    1 => {
+                        let i = (s as usize) % (v.len() + 1);
+                        let pat = b"[{=.\"\n#";
+                        v.insert(i, pat[((s >> 8) as usize) % pat.len()]);
+                    }
+                    2 if !v.is_empty() => {
+                        let i = (s as usize) % v.len();
+                        v.remove(i);
+                    }
+                    _ => {
+                        let i = (s as usize) % (v.len() + 1);
+                        let n = ((s >> 16) as usize) % 8 + 1;
+                        let pat = b"[]{}a=1\n";
+                        for k in 0..n {
+                            v.insert(i, pat[(k + (s as usize)) % pat.len()]);
+                        }
+                    }
+                }
+            }
+            let text = String::from_utf8_lossy(&v).to_string();
+            let r = std::panic::catch_unwind(|| parse(&text));
+            assert!(r.is_ok(), "panic ca={ca} seed={} input={text:?}", s);
+        }
     }
 }

@@ -32,6 +32,12 @@ fn tai_bytes(cat: &mut Catalog<'_>, url: &str) -> Result<Vec<u8>, String> {
     if !(200..300).contains(&resp.status) {
         return Err(format!("tải `{url}`: HTTP {}", resp.status));
     }
+    if resp.body.len() > archive::MAX_TAR {
+        return Err(format!(
+            "nguồn URL `{url}` vượt giới hạn {} byte",
+            archive::MAX_TAR
+        ));
+    }
     Ok(resp.body)
 }
 

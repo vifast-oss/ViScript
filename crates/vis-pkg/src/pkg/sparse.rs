@@ -19,6 +19,8 @@ use super::vis_toml::DepToml;
 
 const TIMEOUT_MS: u64 = 30_000;
 const DINH_DANG: &str = "vispkg-sparse2";
+/// **ST-890** — trần thân Sparse Index JSON (2 MiB) và kiểm `entry` tại biên tin cậy.
+const MAX_INDEX: usize = 2 * 1024 * 1024;
 
 fn json_ok_str(kv: &[(Value, Value)], k: &str) -> Option<String> {
     lay_chuoi(kv, k)
@@ -93,6 +95,11 @@ pub(super) fn doc_index(
             .map_err(|e| lo_i(format!("Sparse Index `{ten}`: version `{ver_s}` hỏng: {e}")))?;
         let entry = json_ok_str(mk.as_slice(), "entry")
             .ok_or_else(|| lo_i(format!("Sparse Index `{ten}@{ver_s}` thiếu entry")))?;
+        kiem_path(&entry).map_err(|e| {
+            lo_i(format!(
+                "Sparse Index `{ten}@{ver_s}`: `entry` không an toàn: {e}"
+            ))
+        })?;
         let archive_sha = json_ok_str(mk.as_slice(), "archive_sha256")
             .ok_or_else(|| lo_i(format!("Sparse Index `{ten}@{ver_s}` thiếu archive_sha256")))?;
         let tree_sha = json_ok_str(mk.as_slice(), "tree_sha256")
@@ -235,9 +242,19 @@ pub(super) fn liet_ke_https(
     }
     let resp = vis_http::http_get_bytes(cat.net, &url, &headers, TIMEOUT_MS)
         .map_err(|e| lo_i(format!("tải Sparse Index `{url}`: {e}")))?;
+    if resp.body.len() > MAX_INDEX {
+        return Err(lo_i(format!(
+            "Sparse Index `{url}` vượt giới hạn {MAX_INDEX} byte"
+        )));
+    }
     let body = if resp.status == 304 {
         let cached = std::fs::read_to_string(&p_body)
             .map_err(|_| lo_i(format!("Sparse Index `{url}` trả 304 nhưng cache rỗng")))?;
+        if cached.len() > MAX_INDEX {
+            return Err(lo_i(format!(
+                "Sparse Index cache `{url}` vượt giới hạn {MAX_INDEX} byte"
+            )));
+        }
         cached
     } else if (200..300).contains(&resp.status) {
         let s = String::from_utf8(resp.body.clone())
@@ -285,6 +302,12 @@ pub(super) fn liet_ke_cuc_bo(
             p.display()
         ))
     })?;
+    if body.len() > MAX_INDEX {
+        return Err(lo_i(format!(
+            "Sparse Index `{}` vượt giới hạn {MAX_INDEX} byte",
+            p.display()
+        )));
+    }
     let ds = doc_index(cat, ten, base, &body)?;
     for m in &ds {
         kiem_ky(cat, base, m)?;
@@ -355,7 +378,7 @@ pub(super) fn tai_noi_dung(
             .clone()
             .unwrap_or_else(|| archive::sha256_hex(format!("{}@{}", m.name, m.version).as_bytes()));
         let cache_p = cache_dir.join(format!("{key}.tar.gz"));
-        let bytes = if let Ok(b) = std::fs::read(&cache_p) {
+        let bytes = if let Some(b) = doc_cache(&cache_p, m.archive_sha256.as_deref()) {
             b
         } else {
             let url = format!(
@@ -367,6 +390,12 @@ pub(super) fn tai_noi_dung(
                 .map_err(|e| lo_i(format!("tải archive `{url}`: {e}")))?;
             if !(200..300).contains(&resp.status) {
                 return Err(lo_i(format!("tải archive `{url}`: HTTP {}", resp.status)));
+            }
+            if resp.body.len() > archive::MAX_TAR {
+                return Err(lo_i(format!(
+                    "archive `{url}` vượt giới hạn {} byte",
+                    archive::MAX_TAR
+                )));
             }
             if let Some(a) = &m.archive_sha256 {
                 let thuc = archive::sha256_hex(&resp.body);
@@ -380,20 +409,91 @@ pub(super) fn tai_noi_dung(
                 }
             }
             let _ = std::fs::create_dir_all(&cache_dir);
-            let _ = std::fs::write(&cache_p, &resp.body);
+            let tmp = cache_p.with_extension(format!(
+                "tar.gz.tmp-{}-{}",
+                std::process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_nanos())
+                    .unwrap_or(0)
+            ));
+            if std::fs::write(&tmp, &resp.body).is_ok() && std::fs::rename(&tmp, &cache_p).is_err()
+            {
+                let _ = std::fs::remove_file(&tmp);
+            }
             resp.body
         };
         return doc_archive(cat, m, base, &bytes);
     }
     let dir = Path::new(base).join(&archive_rel);
+    let meta = std::fs::metadata(&dir)
+        .map_err(|e| format!("không đọc được archive `{}`: {e}", dir.display()))?;
+    if meta.len() as usize > archive::MAX_TAR {
+        return Err(lo_i(format!(
+            "archive `{}` vượt giới hạn {} byte",
+            dir.display(),
+            archive::MAX_TAR
+        )));
+    }
     let bytes = std::fs::read(&dir)
         .map_err(|e| format!("không đọc được archive `{}`: {e}", dir.display()))?;
     doc_archive(cat, m, base, &bytes)
 }
 
+/// **ST-890** — đọc cache tải; có `mong` mà lệch hash ⇒ xoá tệp hỏng, trả `None` để tải lại.
+fn doc_cache(p: &Path, mong: Option<&str>) -> Option<Vec<u8>> {
+    let b = std::fs::read(p).ok()?;
+    if b.len() > archive::MAX_TAR {
+        let _ = std::fs::remove_file(p);
+        return None;
+    }
+    if let Some(a) = mong {
+        if archive::sha256_hex(&b) != a {
+            let _ = std::fs::remove_file(p);
+            return None;
+        }
+    }
+    Some(b)
+}
+
 #[cfg(test)]
 mod tests {
-    use super::la_loopback;
+    use super::*;
+    use std::path::PathBuf;
+    use vis_core::host::NetHost;
+
+    struct KhongMang;
+    impl NetHost for KhongMang {
+        fn connect(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("không mạng".into())
+        }
+        fn listen(&mut self, _: &str) -> Result<String, String> {
+            Err("không mạng".into())
+        }
+        fn local_addr(&mut self, _: &str) -> Result<String, String> {
+            Err("không mạng".into())
+        }
+        fn accept(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("không mạng".into())
+        }
+        fn read(&mut self, _: &str, _: usize, _: u64) -> Result<Vec<u8>, String> {
+            Err("không mạng".into())
+        }
+        fn write(&mut self, _: &str, _: &[u8]) -> Result<(), String> {
+            Err("không mạng".into())
+        }
+        fn close(&mut self, _: &str) -> Result<(), String> {
+            Err("không mạng".into())
+        }
+    }
+
+    fn index_json(entry: &str) -> String {
+        format!(
+            "{{\"format\":\"{DINH_DANG}\",\"name\":\"aa\",\"versions\":[{{\"version\":\"1.0.0\",\"entry\":\"{entry}\",\"archive_sha256\":\"{}\",\"tree_sha256\":\"{}\",\"archive\":\"aa/1.0.0.tar.gz\",\"deps\":{{}}}}]}}",
+            "a".repeat(64),
+            "b".repeat(64)
+        )
+    }
 
     #[test]
     fn loopback_chi_nhan_host_cuc_bo() {
@@ -403,5 +503,58 @@ mod tests {
         assert!(!la_loopback("https://pkg.vifast.org"));
         assert!(!la_loopback("https://127.0.0.1.evil.example"));
         assert!(!la_loopback("/tmp/registry"));
+    }
+
+    #[test]
+    fn st890_entry_khong_an_toan_bi_tu_choi_va_fuzz_index() {
+        let mut net = KhongMang;
+        let cat = Catalog::moi(PathBuf::from("."), "/tmp/reg".into(), &mut net);
+        let ok = index_json("src/lib.vis");
+        assert!(doc_index(&cat, "aa", "/tmp/reg", &ok).is_ok());
+        for bad in ["../x", "/abs", "a\\\\b"] {
+            let e = doc_index(&cat, "aa", "/tmp/reg", &index_json(bad)).unwrap_err();
+            assert!(e.contains("entry"), "{bad}: {e}");
+        }
+        let mut s: u64 = 0x0BADF00DCAFE1234;
+        let base = index_json("src/lib.vis");
+        for ca in 0..800u32 {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            let mut v = base.as_bytes().to_vec();
+            let i = (s as usize) % v.len();
+            let pat = b"{}[]\":,0123456789abcxyz-+";
+            v[i] = pat[((s >> 8) as usize) % pat.len()];
+            if ca % 3 == 0 {
+                v.truncate(i.max(1));
+            }
+            let text = String::from_utf8_lossy(&v).to_string();
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                doc_index(&cat, "aa", "/tmp/reg", &text)
+            }));
+            assert!(r.is_ok(), "panic ca={ca}");
+            if let Ok(Ok(ds)) = r {
+                for m in ds {
+                    assert!(kiem_path(&m.entry).is_ok());
+                    assert!(m.name == "aa");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn st890_doc_cache_tu_lanh_khi_lech_hash() {
+        let d = std::env::temp_dir().join(format!("vis-sparse-cache-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("x.tar.gz");
+        std::fs::write(&p, b"bad").unwrap();
+        assert!(doc_cache(&p, Some(&"0".repeat(64))).is_none());
+        assert!(!p.exists(), "cache lệch hash phải bị xoá");
+        std::fs::write(&p, b"tot").unwrap();
+        let h = archive::sha256_hex(b"tot");
+        assert_eq!(doc_cache(&p, Some(&h)).as_deref(), Some(b"tot".as_ref()));
+        assert!(p.exists());
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

@@ -680,4 +680,59 @@ mod tests {
         let e = parse_vis_toml(src).unwrap_err();
         assert!(e.contains("trùng") && e.contains('x'), "{e}");
     }
+
+    #[test]
+    fn st890_fuzz_parse_vis_toml_va_bat_bien() {
+        let corpus = [
+            "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nhttp = { version = \"^1.0.0\", registry = \"https://pkg.vifast.org\" }\n\n[trust]\nkeys = [\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]\n",
+            "[workspace]\nmembers = [\"app\"]\n\n[workspace.dependencies]\nx = { path = \"../x\" }\n",
+            "[package]\nname = \"a\"\nversion = \"0.1.0\"\n[dev-dependencies]\nd = { url = \"https://x/y.tar.gz\", version = \"^0.2.0\" }\n[caps]\nfs = [\"src/**\"]\n",
+        ];
+        let mut s: u64 = 0xCAFE_BABE_1234_5678;
+        for ca in 0..1200u32 {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            let mut v = corpus[(ca as usize) % corpus.len()].as_bytes().to_vec();
+            let n = (s as usize) % 5 + 1;
+            for _ in 0..n {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                if v.is_empty() {
+                    break;
+                }
+                let i = (s as usize) % v.len();
+                match (s as usize) % 3 {
+                    0 => {
+                        let pat = b"[]{}\"=.\\#\n abc0123";
+                        v[i] = pat[((s >> 8) as usize) % pat.len()];
+                    }
+                    1 => {
+                        v.insert(i, b"[]{}\"=\n#"[((s >> 8) as usize) % 8]);
+                    }
+                    _ => {
+                        v.remove(i);
+                    }
+                }
+            }
+            let text = String::from_utf8_lossy(&v).to_string();
+            let r = std::panic::catch_unwind(|| parse_vis_toml(&text));
+            assert!(r.is_ok(), "panic ca={ca} input={text:?}");
+            if let Ok(Ok(t)) = r {
+                if !t.name.is_empty() {
+                    assert!(la_ten_hop_le(&t.name), "name lạ: {}", t.name);
+                }
+                if let Some(e) = &t.entry {
+                    assert!(vis_loader::lock_meta::kiem_path(e).is_ok(), "entry {e:?}");
+                }
+                for (a, d) in t.dep_specs.iter().chain(t.dev_dep_specs.iter()) {
+                    assert!(la_ten_hop_le(a), "alias {a:?}");
+                    if let Some(rq) = &d.version {
+                        assert!(VersionReq::parse(rq).is_ok(), "req {rq:?}");
+                    }
+                }
+            }
+        }
+    }
 }

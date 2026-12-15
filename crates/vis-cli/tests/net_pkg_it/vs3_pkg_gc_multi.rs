@@ -224,6 +224,38 @@ fn chmod_w_tat_ca(p: &Path) {
     let _ = p;
 }
 
+#[cfg(unix)]
+#[test]
+fn st890_gc_giu_goi_moi_co_marker_va_don_khi_da_cu() {
+    let root = tmp_dir("grace");
+    let a = root.join("a");
+    them_util(&a);
+    let store = vis_home(&root).join("store/pkg");
+    let moi = store.join("moi@0.1.0-0000000000000000");
+    std::fs::create_dir_all(&moi).unwrap();
+    std::fs::write(
+        moi.join(".vis-tree.sha256"),
+        format!("{}\n", "a".repeat(64)),
+    )
+    .unwrap();
+    let (c, o, e) = vis(&a, &["pkg", "gc", "--root", "a", "--dry-run"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(o.contains("giữ moi@") && !o.contains("sẽ xoá moi@"), "{o}");
+    let (c, o, e) = vis(&a, &["pkg", "gc", "--root", "a"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(moi.is_dir(), "gói mới có marker phải được giữ");
+    assert!(!o.contains("đã xoá moi@"), "{o}");
+    let f = std::fs::File::open(&moi).unwrap();
+    let cu = std::time::SystemTime::now() - std::time::Duration::from_secs(120);
+    f.set_modified(cu).unwrap();
+    drop(f);
+    let (c, o, e) = vis(&a, &["pkg", "gc", "--root", "a"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(o.contains("đã xoá moi@"), "{o}");
+    assert!(!moi.exists());
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[test]
 fn store_dich_hong_tu_lanh_khi_sync() {
     let root = tmp_dir("selfheal");

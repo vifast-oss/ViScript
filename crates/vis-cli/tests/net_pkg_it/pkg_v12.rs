@@ -285,6 +285,27 @@ fn st887_store_marker_dung_sua_noi_dung_sync_giu_vs0707() {
 
 #[cfg(unix)]
 #[test]
+fn st890_store_khoi_phuc_readonly_tren_duong_hit() {
+    use std::os::unix::fs::PermissionsExt;
+    let d = tmp_dir("store-ro");
+    du_an(&d);
+    let fx = fixture();
+    let (c, _o, e) = vis(&d, &["add", "http", "--registry", fx.to_str().unwrap()]);
+    assert_eq!(c, 0, "stderr: {e}");
+    let http = store_pkg_dir(&d, "http");
+    mo_quyen(&http);
+    let (c, _o, e) = vis(&d, &["sync"]);
+    assert_eq!(c, 0, "{e}");
+    let mode = std::fs::metadata(&http).unwrap().permissions().mode() & 0o777;
+    assert_eq!(mode, 0o555, "đường hit phải áp lại read-only");
+    let f = http.join("src/main.vis");
+    let fm = std::fs::metadata(&f).unwrap().permissions().mode() & 0o777;
+    assert_eq!(fm, 0o444, "tệp store phải read-only");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[cfg(unix)]
+#[test]
 fn st887_store_dich_symlink_hoac_file_bi_tu_choi() {
     use std::os::unix::fs::symlink;
     let d = tmp_dir("store-symlink");

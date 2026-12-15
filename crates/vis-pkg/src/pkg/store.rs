@@ -316,7 +316,10 @@ pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
         }
         if ft.is_dir() {
             match kiem_thu_muc(&dest, &g.tree_sha256, &g.name, &g.version) {
-                Ok(_) => return Ok(dest),
+                Ok(_) => {
+                    chan_dir(&dest);
+                    return Ok(dest);
+                }
                 Err(e) if marker_khop(&dest, &g.tree_sha256) => return Err(e),
                 Err(_) => {
                     // **ST-883**: đích dựng dở/thiếu marker ⇒ tự lành bằng cách xoá rồi ghi lại.
@@ -376,6 +379,7 @@ pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
                 if la_thu_muc_that(&dest)
                     && kiem_thu_muc(&dest, &g.tree_sha256, &g.name, &g.version).is_ok()
                 {
+                    chan_dir(&dest);
                     Ok(())
                 } else {
                     Err(format!(
@@ -460,15 +464,15 @@ pub(super) fn cai_noi_dung(kq: &super::nguon::KetQuaGiai) -> Result<(), String> 
     Ok(())
 }
 
-fn chan_dir(dir: &Path) {
+pub(super) fn chan_dir(dir: &Path) {
     if let Ok(rd) = std::fs::read_dir(dir) {
         for e in rd.flatten() {
             let p = e.path();
-            if std::fs::symlink_metadata(&p)
-                .map(|m| m.file_type().is_dir())
-                .unwrap_or(false)
-            {
+            let ft = std::fs::symlink_metadata(&p).map(|m| m.file_type());
+            if ft.as_ref().map(|f| f.is_dir()).unwrap_or(false) {
                 chan_dir(&p);
+            } else if ft.as_ref().map(|f| f.is_file()).unwrap_or(false) {
+                chmod(&p, 0o444);
             }
         }
     }

@@ -736,9 +736,41 @@ pub fn ghi_lock(duong: &Path, khoa: &Khoa) -> Result<(), String> {
         .file_name()
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_else(|| "vis.lock".to_string());
-    let tmp = dir.join(format!(".{ten}.tmp-{}", std::process::id()));
-    std::fs::write(&tmp, text.as_bytes())
-        .map_err(|e| format!("lỗi ghi `{}`: {e}", tmp.display()))?;
+    use std::io::Write;
+    let mut tmp = dir.join(format!(".{ten}.tmp-{}", std::process::id()));
+    let mut file = {
+        let mut f = None;
+        for thu in 0..8 {
+            let cand = if thu == 0 {
+                tmp.clone()
+            } else {
+                dir.join(format!(".{ten}.tmp-{}-{thu}", std::process::id()))
+            };
+            match std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&cand)
+            {
+                Ok(m) => {
+                    tmp = cand;
+                    f = Some(m);
+                    break;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(format!("lỗi tạo `{}`: {e}", cand.display())),
+            }
+        }
+        f.ok_or_else(|| format!("không tạo được tệp tạm cho `{}` sau 8 lần", duong.display()))?
+    };
+    if let Err(e) = file
+        .write_all(text.as_bytes())
+        .and_then(|_| file.sync_all())
+    {
+        drop(file);
+        let _ = std::fs::remove_file(&tmp);
+        return Err(format!("lỗi ghi `{}`: {e}", tmp.display()));
+    }
+    drop(file);
     std::fs::rename(&tmp, duong).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         format!("lỗi đổi tên `{}`: {e}", duong.display())
@@ -905,6 +937,23 @@ mod tests {
         let src = "lock_version = 4\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"vendor+bad\"\nentry = \"src/lib.vis\"\ntree_sha256 = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\ndeps = []\n";
         let e = doc_tam("src", src).unwrap_err();
         assert!(e.contains("source"), "{e}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn st890_ghi_lock_khong_theo_symlink_tmp() {
+        let tmp = std::env::temp_dir().join(format!("vis-lock-tmp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        std::fs::create_dir_all(&tmp).unwrap();
+        let victim = tmp.join("victim");
+        std::fs::write(&victim, b"nguyen ven").unwrap();
+        let cand = tmp.join(format!(".vis.lock.tmp-{}", std::process::id()));
+        std::os::unix::fs::symlink(&victim, &cand).unwrap();
+        let duong = tmp.join("vis.lock");
+        ghi_lock(&duong, &mau()).unwrap();
+        assert_eq!(std::fs::read(&victim).unwrap(), b"nguyen ven");
+        assert!(doc_lock(&duong, true).is_ok());
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 
     #[test]

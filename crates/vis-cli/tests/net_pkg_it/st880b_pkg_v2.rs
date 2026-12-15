@@ -192,6 +192,18 @@ fn sparse_cuc_bo_keygen_pack_publish_add_vendor_remove_gc() {
     );
     assert_eq!(c, 0, "{o}{e}");
     assert!(!doc(&app.join("vis.lock")).contains("name = \"foo\""));
+    let store = home.join("store/pkg");
+    // ST-890: GC có grace 60s cho gói vừa cài còn marker — làm cũ mtime để kiểm dọn mồ côi.
+    #[cfg(unix)]
+    if let Ok(rd) = std::fs::read_dir(&store) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if let Ok(f) = std::fs::File::open(&p) {
+                let cu = std::time::SystemTime::now() - std::time::Duration::from_secs(120);
+                let _ = f.set_modified(cu);
+            }
+        }
+    }
     let (c, o, e) = vis_env(
         &app,
         &["pkg", "gc", "--root", app.to_str().unwrap()],
@@ -199,7 +211,6 @@ fn sparse_cuc_bo_keygen_pack_publish_add_vendor_remove_gc() {
         &[],
     );
     assert_eq!(c, 0, "{o}{e}");
-    let store = home.join("store/pkg");
     let con_lai = if store.is_dir() {
         std::fs::read_dir(&store).unwrap().count()
     } else {

@@ -309,7 +309,9 @@ impl<R: Read> TarReader<R> {
         }
         let name = self.ten_cho.take().unwrap_or(name);
         if matches!(kind, TarKind::Directory) {
-            self.skip_data(size)?;
+            if size > 0 {
+                return Err(format!("visup: thư mục tar `{name}` có dữ liệu"));
+            }
             return Ok(Some(TarEntry {
                 name,
                 size: 0,
@@ -318,13 +320,9 @@ impl<R: Read> TarReader<R> {
             }));
         }
         if matches!(kind, TarKind::Unsupported) {
-            self.skip_data(size)?;
-            return Ok(Some(TarEntry {
-                name,
-                size,
-                mode,
-                kind,
-            }));
+            return Err(format!(
+                "visup: archive chứa mục không hỗ trợ (symlink/hardlink/device): `{name}`"
+            ));
         }
         Ok(Some(TarEntry {
             name,
@@ -341,19 +339,6 @@ impl<R: Read> TarReader<R> {
             .map_err(|e| format!("visup: lỗi đọc tar: {e}"))?;
         self.skip_pad(size)?;
         Ok(data)
-    }
-
-    fn skip_data(&mut self, size: u64) -> Result<(), String> {
-        let mut left = size;
-        let mut buf = [0u8; 8192];
-        while left > 0 {
-            let take = left.min(buf.len() as u64) as usize;
-            self.r
-                .read_exact(&mut buf[..take])
-                .map_err(|e| format!("visup: lỗi đọc tar: {e}"))?;
-            left -= take as u64;
-        }
-        self.skip_pad(size)
     }
 }
 
@@ -558,6 +543,10 @@ fn tim_eocd(data: &[u8]) -> Result<Eocd, String> {
     let max_back = data.len().min(22 + 65535);
     for i in (data.len() - max_back..=data.len() - 22).rev() {
         if u32_le(&data[i..i + 4]) == 0x06054b50 {
+            let comment_len = u16_le(&data[i + 20..i + 22]) as usize;
+            if i + 22 + comment_len != data.len() {
+                continue;
+            }
             let cd_count = u16_le(&data[i + 10..i + 12]) as u32;
             let cd_size = u32_le(&data[i + 12..i + 16]);
             let cd_off = u32_le(&data[i + 16..i + 20]);
@@ -576,4 +565,97 @@ fn u16_le(b: &[u8]) -> u16 {
 }
 fn u32_le(b: &[u8]) -> u32 {
     u32::from_le_bytes([b[0], b[1], b[2], b[3]])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn t_entry(typeflag: u8, name: &str, size: u64, data: &[u8]) -> Vec<u8> {
+        let mut h = [0u8; 512];
+        let nb = name.as_bytes();
+        h[..nb.len()].copy_from_slice(nb);
+        h[100..108].copy_from_slice(b"0000644\0");
+        let sz = format!("{size:011o}\0");
+        h[124..136].copy_from_slice(sz.as_bytes());
+        h[156] = typeflag;
+        for x in &mut h[148..156] {
+            *x = b' ';
+        }
+        let sum: u32 = h.iter().map(|&x| x as u32).sum();
+        h[148..156].copy_from_slice(format!("{sum:06o}\0 ").as_bytes());
+        let mut out = h.to_vec();
+        out.extend_from_slice(data);
+        let pad = (512 - (data.len() % 512)) % 512;
+        out.extend(std::iter::repeat_n(0u8, pad));
+        out
+    }
+
+    #[test]
+    fn st890_tar_thu_muc_co_du_lieu_va_unsupported_tu_choi() {
+        // Directory size=0 hợp lệ
+        let d = t_entry(b'5', "dir", 0, b"");
+        let mut r = TarReader {
+            r: &d[..],
+            ten_cho: None,
+        };
+        assert!(r.next_entry().unwrap().is_some());
+        let d0 = t_entry(b'5', "dir", 3, b"abc");
+        let mut r = TarReader {
+            r: &d0[..],
+            ten_cho: None,
+        };
+        let e = r.next_entry().err().unwrap();
+        assert!(e.contains("có dữ liệu"), "{e}");
+        let un = t_entry(b'1', "link", 0, b"");
+        let mut r = TarReader {
+            r: &un[..],
+            ten_cho: None,
+        };
+        let e = r.next_entry().err().unwrap();
+        assert!(e.contains("không hỗ trợ"), "{e}");
+    }
+
+    #[test]
+    fn st890_next_entry_fuzz_khong_panic() {
+        let mut s: u64 = 0xA5A5_1234_DEAD_BEEF;
+        for ca in 0..800u32 {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            let len = (s as usize) % 1600;
+            let mut v = vec![0u8; len];
+            for b in &mut v {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                *b = (s >> 32) as u8;
+            }
+            let r = std::panic::catch_unwind(|| {
+                let mut tr = TarReader {
+                    r: &v[..],
+                    ten_cho: None,
+                };
+                let _ = tr.next_entry();
+            });
+            assert!(r.is_ok(), "panic ca={ca}");
+        }
+    }
+
+    #[test]
+    fn st890_eocd_eocd_gia_trong_comment_bi_bo_qua() {
+        let mut real = vec![0u8; 22];
+        real[0..4].copy_from_slice(&0x06054b50u32.to_le_bytes());
+        real[10..12].copy_from_slice(&1u16.to_le_bytes());
+        real[12..16].copy_from_slice(&10u32.to_le_bytes());
+        real[16..20].copy_from_slice(&7u32.to_le_bytes());
+        let mut comment = b"note".to_vec();
+        comment.extend_from_slice(&0x06054b50u32.to_le_bytes());
+        comment.extend_from_slice(&[1, 2, 3, 4]);
+        real[20..22].copy_from_slice(&(comment.len() as u16).to_le_bytes());
+        real.extend_from_slice(&comment);
+        let e = tim_eocd(&real).unwrap();
+        assert_eq!(e.cd_off, 7);
+        assert_eq!(e.cd_count, 1);
+    }
 }

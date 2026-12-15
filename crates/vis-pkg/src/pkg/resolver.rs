@@ -368,6 +368,7 @@ impl<'a> Resolver<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeSet;
 
     struct KhoGia(BTreeMap<String, Vec<BanMeta>>);
     impl KhoNguon for KhoGia {
@@ -539,6 +540,70 @@ mod tests {
             .unwrap_err()
             .to_string();
         assert!(e.contains("nguồn"), "{e}");
+    }
+
+    #[test]
+    fn st890_property_do_thi_nho_mvs_khong_panic() {
+        let mut s: u64 = 0x1357_9BDF_2468_ACE0;
+        for ca in 0..50u32 {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            let ten_ds = ["a", "b", "c", "d", "e"];
+            let nten = (s as usize) % 4 + 2;
+            let mut m: BTreeMap<String, Vec<BanMeta>> = BTreeMap::new();
+            for i in 0..nten {
+                let name = ten_ds[i];
+                let mut ds = Vec::new();
+                for ver in ["1.0.0", "1.1.0", "2.0.0"] {
+                    let mut deps = Vec::new();
+                    for t in ten_ds.iter().take(nten).skip(i + 1) {
+                        s ^= s << 13;
+                        s ^= s >> 7;
+                        s ^= s << 17;
+                        if (s as usize).is_multiple_of(2) {
+                            let r = if (s >> 8) & 1 == 0 {
+                                ">=1.0.0"
+                            } else {
+                                "^1.0.0"
+                            };
+                            deps.push((t.to_string(), t.to_string(), r.to_string()));
+                        }
+                    }
+                    let dr: Vec<(&str, &str, &str)> = deps
+                        .iter()
+                        .map(|(a, b, c)| (a.as_str(), b.as_str(), c.as_str()))
+                        .collect();
+                    let mut bm = meta(name, ver, &dr);
+                    s ^= s << 13;
+                    s ^= s >> 7;
+                    s ^= s << 17;
+                    bm.yanked = (s as usize).is_multiple_of(9) && ver != "1.0.0";
+                    ds.push(bm);
+                }
+                m.insert(name.to_string(), ds);
+            }
+            let reqs: Vec<YeuCauGoc> = (0..nten)
+                .map(|i| req(ten_ds[i], ten_ds[i], ">=1.0.0"))
+                .collect();
+            let mut kho = KhoGia(m.clone());
+            let g = Resolver::moi(&mut kho).giai(&reqs);
+            if let Ok(g) = g {
+                let mut seen: BTreeSet<(String, Compat)> = BTreeSet::new();
+                for b in &g.chon {
+                    assert!(!b.yanked);
+                    assert!(
+                        seen.insert((b.name.clone(), compat_major(&b.version))),
+                        "ca={ca}"
+                    );
+                    let ds = &m[&b.name];
+                    assert!(
+                        ds.iter().any(|x| x.version == b.version && !x.yanked),
+                        "chọn bản lạ ca={ca}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

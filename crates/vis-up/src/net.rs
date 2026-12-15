@@ -584,22 +584,34 @@ impl<'a> Jp<'a> {
                                 .map_err(|_| "visup: JSON \\u không hợp lệ".to_string())?;
                             self.i += 4;
                             if (0xD800..=0xDBFF).contains(&cp) {
-                                // surrogate pair
-                                if self.b.get(self.i..self.i + 2) == Some(b"\\u") {
-                                    self.i += 2;
-                                    let hex2 = std::str::from_utf8(&self.b[self.i..self.i + 4])
-                                        .unwrap_or("");
-                                    let lo = u16::from_str_radix(hex2, 16)
-                                        .map_err(|_| "visup: JSON surrogate".to_string())?;
-                                    self.i += 4;
-                                    let cp = 0x10000
-                                        + (((cp as u32 - 0xD800) << 10) | (lo as u32 - 0xDC00));
-                                    if let Some(ch) = char::from_u32(cp) {
-                                        out.push(ch);
-                                    }
+                                // ST-890: bắt buộc cặp surrogate thấp hợp lệ, không panic/trừ tràn.
+                                if self.b.get(self.i..self.i + 2) != Some(b"\\u") {
+                                    return Err("visup: JSON surrogate không có cặp".to_string());
                                 }
+                                self.i += 2;
+                                if self.i + 4 > self.b.len() {
+                                    return Err("visup: JSON surrogate không hợp lệ".to_string());
+                                }
+                                let hex2 =
+                                    std::str::from_utf8(&self.b[self.i..self.i + 4]).unwrap_or("");
+                                let lo = u16::from_str_radix(hex2, 16)
+                                    .map_err(|_| "visup: JSON surrogate".to_string())?;
+                                if !(0xDC00..=0xDFFF).contains(&lo) {
+                                    return Err("visup: JSON surrogate không hợp lệ".to_string());
+                                }
+                                self.i += 4;
+                                let cp =
+                                    0x10000 + (((cp as u32 - 0xD800) << 10) | (lo as u32 - 0xDC00));
+                                out.push(
+                                    char::from_u32(cp)
+                                        .ok_or_else(|| "visup: JSON surrogate".to_string())?,
+                                );
+                            } else if (0xDC00..=0xDFFF).contains(&cp) {
+                                return Err("visup: JSON surrogate lẻ".to_string());
                             } else if let Some(ch) = char::from_u32(cp as u32) {
                                 out.push(ch);
+                            } else {
+                                return Err("visup: JSON \\u ngoài miền".to_string());
                             }
                         }
                         _ => return Err("visup: JSON escape không hợp lệ".to_string()),
@@ -762,7 +774,7 @@ pub fn parse_json(s: &str) -> Result<JVal, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::doc_toan_bo;
+    use super::{decode_chunked, doc_toan_bo, parse_http_response, parse_json};
     use std::io::{self, Read};
     use std::time::{Duration, Instant};
 
@@ -783,5 +795,54 @@ mod tests {
         let han = Instant::now() + Duration::from_millis(15);
         let e = doc_toan_bo(&mut Cham, 1_000_000, han).unwrap_err();
         assert!(e.contains("hạn"), "{e}");
+    }
+
+    #[test]
+    fn st890_json_surrogate_hop_le_va_loi() {
+        for bad in [
+            "\"\\uD800\\u0041\"",
+            "\"\\uD800\"",
+            "\"\\uDC00\"",
+            "\"\\uD800\\uD800\"",
+            "\"\\uD800\\u12\"",
+            "\"\\uD800\\u123\"",
+        ] {
+            let e = parse_json(bad).unwrap_err();
+            assert!(e.contains("surrogate") || e.contains("\\u"), "{bad}: {e}");
+        }
+        assert!(parse_json("\"\\uD83D\\uDE00\"").is_ok());
+        assert!(parse_json("\"\\u0041\\uDFFF\"").is_err());
+    }
+
+    #[test]
+    fn st890_http_chunked_va_json_fuzz_khong_panic() {
+        let mut s: u64 = 0x1234_5678_9ABC_DEF0;
+        let corpus = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok";
+        let chunk = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n0\r\n\r\n";
+        for ca in 0..1200u32 {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            let mut v = if ca % 2 == 0 {
+                corpus.as_bytes().to_vec()
+            } else {
+                chunk.as_bytes().to_vec()
+            };
+            let i = (s as usize) % v.len();
+            v[i] = b"0123456789abcdef\r\n :"[((s >> 8) as usize) % 20];
+            let r = std::panic::catch_unwind(|| {
+                let _ = parse_http_response(&v, 1024);
+                let _ = decode_chunked(&v, 64);
+            });
+            assert!(r.is_ok(), "panic ca={ca}");
+            let mut j = b"{\"a\":[1,true,null,\"\\uD83D\\uDE00\"]}".to_vec();
+            let k = (s as usize) % j.len();
+            j[k] = b"{}\"\\u01[]:,"[(s as usize) % 11];
+            let text = String::from_utf8_lossy(&j).to_string();
+            let r = std::panic::catch_unwind(|| {
+                let _ = parse_json(&text);
+            });
+            assert!(r.is_ok(), "panic json ca={ca}");
+        }
     }
 }
