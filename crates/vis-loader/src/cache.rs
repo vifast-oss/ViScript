@@ -8,7 +8,7 @@
 //! **Luôn** nạp qua [`vis_bytecode::load_verified`]: bytes hỏng/lệch ⇒ biên dịch lại và ghi lại;
 //! **không bao giờ** chạy bytecode chưa xác minh (VD-52 #3).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Phiên bản compiler dùng trong hash (đổi ⇒ cache cũ tự vô hiệu).
 // **SỬA KÈM LÝ DO (ST-41)**: `Render` đổi **cách hiển thị** giá trị cuối pipeline ⇒ module đã cache
@@ -231,12 +231,67 @@ pub fn duong_dan(k: &[u8; 32]) -> Option<PathBuf> {
     Some(thu_muc()?.join(ten))
 }
 
+/// **ST-907** — trần cache class-1 (đủ cho module hợp lệ, chặn OOM từ tệp độc hại).
+const TRAN_CACHE_BYTES: u64 = 64 * 1024 * 1024;
+
+fn la_symlink(p: &Path) -> bool {
+    std::fs::symlink_metadata(p)
+        .map(|m| m.file_type().is_symlink())
+        .unwrap_or(false)
+}
+
+/// Tạo/kiểm thư mục cache thật (không symlink), siết 0700 trên Unix.
+fn dam_bao_thu_muc(dir: &Path) -> bool {
+    if la_symlink(dir) {
+        return false;
+    }
+    if std::fs::create_dir_all(dir).is_err() || la_symlink(dir) {
+        return false;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700));
+    }
+    #[cfg(not(unix))]
+    let _ = dir;
+    true
+}
+
+/// Đọc cache qua đường canonical của thư mục, chặn symlink/không-file/quá trần ngay trước đọc.
+fn doc_cache_co_tran(p: &Path) -> Option<Vec<u8>> {
+    let dir = p.parent()?;
+    if la_symlink(dir) {
+        return None;
+    }
+    let dir_c = std::fs::canonicalize(dir).ok()?;
+    let pc = dir_c.join(p.file_name()?);
+    let meta = std::fs::symlink_metadata(&pc).ok()?;
+    if meta.file_type().is_symlink() || !meta.file_type().is_file() {
+        return None;
+    }
+    if meta.len() > TRAN_CACHE_BYTES {
+        return None;
+    }
+    use std::io::Read;
+    let f = std::fs::File::open(&pc).ok()?;
+    let mut bytes = Vec::new();
+    f.take(TRAN_CACHE_BYTES + 1).read_to_end(&mut bytes).ok()?;
+    if bytes.len() as u64 > TRAN_CACHE_BYTES {
+        return None;
+    }
+    Some(bytes)
+}
+
 /// **ST-396a (ADR-006 #114)** — helper nội bộ: nạp artifact từ bytes và đối chiếu `m.source_hash`
 /// với băm nguồn mong đợi. Lệch ⇒ trả `None` để biên dịch lại từ nguồn thật.
 pub(crate) fn nap_tu_bytes_kiem(
     bytes: &[u8],
     nguon_hash: Option<&[u8; 32]>,
 ) -> Option<(vis_bytecode::Module, vis_bytecode::fee::FeeTable)> {
+    if bytes.len() as u64 > TRAN_CACHE_BYTES {
+        return None;
+    }
     let (mut m, fee) = vis_bytecode::load_verified_with_fee(bytes).ok()?;
     if let Some(expected) = nguon_hash {
         if m.source_hash != *expected {
@@ -254,7 +309,7 @@ pub fn nap_co_phi_kiem(
     nguon_hash: &[u8; 32],
 ) -> Option<(vis_bytecode::Module, vis_bytecode::fee::FeeTable)> {
     let p = duong_dan(k)?;
-    let bytes = std::fs::read(&p).ok()?;
+    let bytes = doc_cache_co_tran(&p)?;
     nap_tu_bytes_kiem(&bytes, Some(nguon_hash))
 }
 
@@ -268,20 +323,83 @@ pub fn luu_co_phi(
     if vis_bytecode::verify(m).is_err() {
         return false;
     }
+    let bytes = vis_bytecode::encode_with_fee(m, fee);
+    if bytes.len() as u64 > TRAN_CACHE_BYTES {
+        return false;
+    }
     let Some(p) = duong_dan(k) else {
         return false;
     };
-    if let Some(dir) = p.parent() {
-        if std::fs::create_dir_all(dir).is_err() {
-            return false;
-        }
-    }
-    let bytes = vis_bytecode::encode_with_fee(m, fee);
-    let tmp = p.with_extension("vbc.tmp");
-    if std::fs::write(&tmp, &bytes).is_err() {
+    let Some(dir) = p.parent() else {
+        return false;
+    };
+    if !dam_bao_thu_muc(dir) {
         return false;
     }
-    std::fs::rename(&tmp, &p).is_ok()
+    let Ok(dir_c) = std::fs::canonicalize(dir) else {
+        return false;
+    };
+    let Some(ten) = p.file_name().and_then(|s| s.to_str()) else {
+        return false;
+    };
+    let pc = dir_c.join(ten);
+    if la_symlink(&pc) {
+        return false;
+    }
+    if std::fs::symlink_metadata(&pc)
+        .map(|m| m.file_type().is_dir())
+        .unwrap_or(false)
+    {
+        return false;
+    }
+    let nano = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut file = None;
+    let mut tmp = PathBuf::new();
+    for thu in 0..8u32 {
+        let cand = dir_c.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        match opts.open(&cand) {
+            Ok(f) => {
+                tmp = cand;
+                file = Some(f);
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(_) => return false,
+        }
+    }
+    let Some(mut f) = file else {
+        return false;
+    };
+    use std::io::Write;
+    if f.write_all(&bytes).and_then(|_| f.sync_all()).is_err() {
+        drop(f);
+        let _ = std::fs::remove_file(&tmp);
+        return false;
+    }
+    drop(f);
+    if la_symlink(&pc) {
+        let _ = std::fs::remove_file(&tmp);
+        return false;
+    }
+    if std::fs::rename(&tmp, &pc).is_err() {
+        let _ = std::fs::remove_file(&tmp);
+        return false;
+    }
+    #[cfg(unix)]
+    if let Ok(d) = std::fs::File::open(&dir_c) {
+        let _ = d.sync_all();
+    }
+    true
 }
 
 /// Xoá toàn bộ cache; trả số tệp đã xoá.
@@ -289,17 +407,27 @@ pub fn xoa() -> usize {
     let Some(dir) = thu_muc() else {
         return 0;
     };
-    let Ok(ds) = std::fs::read_dir(&dir) else {
+    if la_symlink(&dir) {
+        return 0;
+    }
+    let Ok(dir_c) = std::fs::canonicalize(&dir) else {
+        return 0;
+    };
+    let Ok(ds) = std::fs::read_dir(&dir_c) else {
         return 0;
     };
     let mut n = 0;
     for e in ds.flatten() {
         let p = e.path();
-        if p.extension()
-            .map(|x| x == "vbc" || x == "tmp")
-            .unwrap_or(false)
-            && std::fs::remove_file(&p).is_ok()
-        {
+        let ten = e.file_name().to_string_lossy().into_owned();
+        if !(ten.ends_with(".vbc") || ten.contains(".tmp")) {
+            continue;
+        }
+        match std::fs::symlink_metadata(&p) {
+            Ok(m) if !m.file_type().is_dir() => {}
+            _ => continue,
+        }
+        if std::fs::remove_file(&p).is_ok() {
             n += 1;
         }
     }

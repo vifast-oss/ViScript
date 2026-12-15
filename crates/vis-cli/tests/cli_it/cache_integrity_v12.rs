@@ -145,3 +145,232 @@ fn cache_sai_kieu_qua_dyn_van_choi_o_luot_sau() {
     );
     let _ = std::fs::remove_dir_all(&cache);
 }
+
+fn tao_symlink_tep(link: &Path, target: &Path) -> bool {
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(target, link).is_ok()
+    }
+    #[cfg(windows)]
+    {
+        std::os::windows::fs::symlink_file(target, link).is_ok()
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = (link, target);
+        false
+    }
+}
+
+fn tao_symlink_thu_muc(link: &Path, target: &Path) -> bool {
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(target, link).is_ok()
+    }
+    #[cfg(windows)]
+    {
+        std::os::windows::fs::symlink_dir(target, link).is_ok()
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = (link, target);
+        false
+    }
+}
+
+fn xoa_link(p: &Path) {
+    let _ = std::fs::remove_file(p);
+    let _ = std::fs::remove_dir(p);
+}
+
+fn chay_cache(cache: &Path, args: &[&str]) -> (i32, String, String) {
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .current_dir(goc())
+        .env("VIS_CACHE_DIR", cache)
+        .arg("cache")
+        .args(args)
+        .output()
+        .expect("chạy vis cache");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+fn setup_a(tag: &str) -> (PathBuf, PathBuf, PathBuf) {
+    let cache = std::env::temp_dir().join(format!("vis-cacheint-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&cache);
+    std::fs::create_dir_all(cache.join("work")).expect("tmp");
+    let a = cache.join("work/a.vis");
+    std::fs::write(&a, "fn main():\n    print(\"A\")\n").expect("ghi");
+    let work = cache.join("work");
+    (cache, a, work)
+}
+
+#[test]
+fn cache_symlink_tmp_khong_ghi_de_nan_nhan() {
+    let (cache, a, _) = setup_a("symtmp");
+    let (c1, _) = chay(&cache, &a, &[]);
+    assert_eq!(c1, 0);
+    let vbc = tim_vbc(&cache);
+    assert_eq!(vbc.len(), 1);
+    let pa = vbc[0].clone();
+    let victim = cache.join("victim.txt");
+    std::fs::write(&victim, b"MARKER").unwrap();
+    std::fs::remove_file(&pa).unwrap();
+    let tmp_cu = pa.with_extension("vbc.tmp");
+    if !tao_symlink_tep(&tmp_cu, &victim) {
+        let _ = std::fs::remove_dir_all(&cache);
+        return;
+    }
+    let (c2, out2) = chay(&cache, &a, &[]);
+    assert_eq!(c2, 0);
+    assert_eq!(String::from_utf8_lossy(&out2), "A\n");
+    assert_eq!(std::fs::read(&victim).unwrap(), b"MARKER");
+    let vbc = tim_vbc(&cache);
+    assert_eq!(vbc.len(), 1);
+    let m = std::fs::symlink_metadata(&vbc[0]).unwrap();
+    assert!(m.file_type().is_file() && !m.file_type().is_symlink());
+    let _ = std::fs::remove_dir_all(&cache);
+}
+
+#[test]
+fn cache_symlink_dich_khong_bi_ghi_de_va_van_dung_nguon() {
+    let (cache, a, work) = setup_a("symdst");
+    let (c1, _) = chay(&cache, &a, &[]);
+    assert_eq!(c1, 0);
+    let vbc = tim_vbc(&cache);
+    assert_eq!(vbc.len(), 1);
+    let pa = vbc[0].clone();
+    let victim = work.join("victim.bin");
+    std::fs::write(&victim, b"VICTIM").unwrap();
+    std::fs::remove_file(&pa).unwrap();
+    if !tao_symlink_tep(&pa, &victim) {
+        let _ = std::fs::remove_dir_all(&cache);
+        return;
+    }
+    let (c2, out2) = chay(&cache, &a, &[]);
+    assert_eq!(c2, 0);
+    assert_eq!(String::from_utf8_lossy(&out2), "A\n");
+    assert_eq!(std::fs::read(&victim).unwrap(), b"VICTIM");
+    assert!(
+        std::fs::symlink_metadata(&pa)
+            .map(|m| m.file_type().is_symlink())
+            .unwrap_or(false),
+        "đích symlink không được ghi đè"
+    );
+    // dangling symlink cũng bị từ chối, vẫn biên dịch chạy đúng.
+    std::fs::remove_file(&pa).unwrap();
+    let khong_co = work.join("khong-ton-tai");
+    let _ = tao_symlink_tep(&pa, &khong_co);
+    let (c3, out3) = chay(&cache, &a, &[]);
+    assert_eq!(c3, 0);
+    assert_eq!(String::from_utf8_lossy(&out3), "A\n");
+    let _ = std::fs::remove_dir_all(&cache);
+}
+
+#[test]
+fn cache_symlink_thu_muc_bi_tu_choi() {
+    let (cache, _a, _) = setup_a("symdir");
+    let real = cache.with_file_name(format!("vis-cacheint-real-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&real);
+    std::fs::create_dir_all(&real).unwrap();
+    let link = cache.clone();
+    let _ = std::fs::remove_dir_all(&cache);
+    if !tao_symlink_thu_muc(&link, &real) {
+        let _ = std::fs::remove_dir_all(&real);
+        return;
+    }
+    let work = real.with_file_name(format!("vis-cacheint-work-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&work);
+    std::fs::create_dir_all(&work).unwrap();
+    let f = work.join("a.vis");
+    std::fs::write(&f, "fn main():\n    print(\"A\")\n").unwrap();
+    let (c, out) = chay(&cache, &f, &[]);
+    assert_eq!(c, 0);
+    assert_eq!(String::from_utf8_lossy(&out), "A\n");
+    assert!(
+        tim_vbc(&real).is_empty(),
+        "không được ghi cache qua symlink"
+    );
+    xoa_link(&link);
+    let _ = std::fs::remove_dir_all(&real);
+    let _ = std::fs::remove_dir_all(&work);
+}
+
+#[test]
+fn cache_qua_tran_bi_bo_qua_va_ghi_lai_hop_le() {
+    let (cache, a, _) = setup_a("big");
+    let (c1, _) = chay(&cache, &a, &[]);
+    assert_eq!(c1, 0);
+    let pa = tim_vbc(&cache)[0].clone();
+    let f = std::fs::OpenOptions::new().write(true).open(&pa).unwrap();
+    f.set_len(64 * 1024 * 1024 + 1).unwrap();
+    drop(f);
+    let (c2, out2) = chay(&cache, &a, &[]);
+    assert_eq!(c2, 0);
+    assert_eq!(String::from_utf8_lossy(&out2), "A\n");
+    let m = std::fs::symlink_metadata(&pa).unwrap();
+    assert!(m.file_type().is_file());
+    assert!(m.len() <= 64 * 1024 * 1024);
+    let _ = std::fs::remove_dir_all(&cache);
+}
+
+#[cfg(unix)]
+#[test]
+fn cache_mode_0700_va_0600() {
+    use std::os::unix::fs::PermissionsExt;
+    let (cache, a, _) = setup_a("mode");
+    let (c, _) = chay(&cache, &a, &[]);
+    assert_eq!(c, 0);
+    let dm = std::fs::metadata(&cache).unwrap().permissions().mode() & 0o777;
+    assert_eq!(dm, 0o700, "mode thư mục cache: {dm:o}");
+    let pa = tim_vbc(&cache)[0].clone();
+    let fm = std::fs::metadata(&pa).unwrap().permissions().mode() & 0o777;
+    assert_eq!(fm, 0o600, "mode tệp cache: {fm:o}");
+    let _ = std::fs::remove_dir_all(&cache);
+}
+
+#[test]
+fn cache_clear_don_tmp_moi_va_khong_di_theo_symlink_dir() {
+    let cache = std::env::temp_dir().join(format!("vis-cacheint-clear-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&cache);
+    std::fs::create_dir_all(&cache).unwrap();
+    std::fs::write(cache.join("a.vbc"), b"x").unwrap();
+    std::fs::write(cache.join("a.vbc.tmp"), b"x").unwrap();
+    std::fs::write(cache.join(".a.vbc.tmp-999-1-0"), b"x").unwrap();
+    std::fs::write(cache.join("note.txt"), b"x").unwrap();
+    let victim = cache.with_file_name(format!("vis-cacheint-victim-{}", std::process::id()));
+    std::fs::write(&victim, b"VICTIM").unwrap();
+    let link_tmp = cache.join(".a.vbc.tmp-1-2-3");
+    let co_link = tao_symlink_tep(&link_tmp, &victim);
+    let (c, _o, e) = chay_cache(&cache, &["--clear"]);
+    assert_eq!(c, 0);
+    assert!(e.contains("đã xoá"), "{e}");
+    assert!(!cache.join("a.vbc").exists());
+    assert!(!cache.join("a.vbc.tmp").exists());
+    assert!(!cache.join(".a.vbc.tmp-999-1-0").exists());
+    if co_link {
+        assert!(!link_tmp.exists());
+        assert_eq!(std::fs::read(&victim).unwrap(), b"VICTIM");
+    }
+    assert!(cache.join("note.txt").is_file());
+    let _ = std::fs::remove_file(&victim);
+    let _ = std::fs::remove_dir_all(&cache);
+
+    let real = std::env::temp_dir().join(format!("vis-cacheint-clearreal-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&real);
+    std::fs::create_dir_all(&real).unwrap();
+    std::fs::write(real.join("x.vbc"), b"x").unwrap();
+    let link = std::env::temp_dir().join(format!("vis-cacheint-clearlink-{}", std::process::id()));
+    xoa_link(&link);
+    if tao_symlink_thu_muc(&link, &real) {
+        let (c2, _o2, e2) = chay_cache(&link, &["--clear"]);
+        assert_eq!(c2, 0);
+        assert!(e2.contains("0 tệp"), "{e2}");
+        assert!(real.join("x.vbc").is_file());
+        xoa_link(&link);
+    }
+    let _ = std::fs::remove_dir_all(&real);
+}
