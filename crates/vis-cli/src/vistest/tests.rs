@@ -160,3 +160,14 @@ fn st1017_gom_vistest_bo_qua_symlink_va_vong_lap() {
     assert_eq!(out, vec![trong.join("a.vis")]);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1038** — output con vượt trần bị cắt ở 8 MiB nhưng vẫn drain hết (không quá hạn oan).
+#[cfg(unix)]
+#[test]
+fn st1038_output_qua_tran_bi_cat_va_drain() {
+    let script = "i=0; while [ $i -lt 900 ]; do printf '%010000d' 0; i=$((i+1)); done";
+    let (ma, out, _err, qua_han) = chay_co_han(&mut sh(script), 10_000);
+    assert_eq!(ma, 0);
+    assert!(!qua_han, "không được quá hạn khi output > trần");
+    assert_eq!(out.len(), 8 * 1024 * 1024, "phải cắt đúng trần 8 MiB");
+}

@@ -40,15 +40,8 @@ pub(super) fn chay_theo_han(
 ) -> (i32, String, String, bool) {
     match timeout_han {
         Some(ms) => chay_co_han(c, ms),
-        None => match c.output() {
-            Ok(o) => (
-                o.status.code().unwrap_or(-1),
-                String::from_utf8_lossy(&o.stdout).to_string(),
-                String::from_utf8_lossy(&o.stderr).to_string(),
-                false,
-            ),
-            Err(e) => (-1, String::new(), format!("không chạy được: {e}"), false),
-        },
+        // **ST-1038**: nhánh không timeout cũng gom ống có trần + drain như nhánh có hạn.
+        None => chay_co_han(c, u64::MAX),
     }
 }
 
@@ -128,8 +121,12 @@ pub(super) fn chan_doan(stderr: &str) -> Option<(String, u32, u32, String)> {
 /// (phòng tiến trình thoát nhóm) — hết hạn thì bỏ phần output chưa về, **không** chờ.
 const HAN_GOM_OUTPUT: std::time::Duration = std::time::Duration::from_millis(500);
 
+/// **ST-1038** — trần stdout/stderr mỗi chiều của tiến trình con `vis test` (8 MiB).
+const MAX_OUT: usize = 8 * 1024 * 1024;
+
 /// Một luồng đọc `ong` tới EOF rồi gửi `(la_stderr, byte)` về kênh. Luồng chạy **song song** với
 /// vòng poll ⇒ con in quá buffer pipe (~64 KiB) không bị chặn ở `write` (nợ #89, issue #23).
+/// **ST-1038**: giữ tối đa [`MAX_OUT`] byte đầu nhưng vẫn drain tới EOF để con không deadlock.
 fn doc_nen(
     ong: Option<impl std::io::Read + Send + 'static>,
     la_stderr: bool,
@@ -138,7 +135,20 @@ fn doc_nen(
     let Some(mut ong) = ong else { return };
     std::thread::spawn(move || {
         let mut b = Vec::new();
-        let _ = ong.read_to_end(&mut b);
+        let mut buf = [0u8; 8192];
+        loop {
+            match ong.read(&mut buf) {
+                Ok(0) => break,
+                Ok(n) => {
+                    let con = MAX_OUT.saturating_sub(b.len());
+                    if con > 0 {
+                        let lay = n.min(con);
+                        b.extend_from_slice(&buf[..lay]);
+                    }
+                }
+                Err(_) => break,
+            }
+        }
         let _ = tx.send((la_stderr, b));
     });
 }
