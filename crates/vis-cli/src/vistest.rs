@@ -122,7 +122,11 @@ fn gom(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut ds: Vec<PathBuf> = rd.filter_map(|e| e.ok()).map(|e| e.path()).collect();
     ds.sort();
     for p in ds {
-        if p.is_dir() {
+        // **ST-1017**: bỏ qua symlink dưới gốc (tránh chạy ca ngoài cây / vòng lặp).
+        let Some(ft) = std::fs::symlink_metadata(&p).map(|m| m.file_type()).ok() else {
+            continue;
+        };
+        if ft.is_dir() && !ft.is_symlink() {
             // **VD-258** — cấu hình core không có host `std.sqlite`; bỏ nhóm này thay vì
             // chạy 38 ca chắc chắn đỏ. Cấu hình mặc định (`sqlite`) không đổi.
             #[cfg(not(feature = "sqlite"))]
@@ -130,10 +134,12 @@ fn gom(dir: &Path, out: &mut Vec<PathBuf>) {
                 continue;
             }
             gom(&p, out);
-        } else if matches!(
-            p.extension().and_then(|x| x.to_str()),
-            Some("vis") | Some("vish")
-        ) {
+        } else if ft.is_file()
+            && matches!(
+                p.extension().and_then(|x| x.to_str()),
+                Some("vis") | Some("vish")
+            )
+        {
             out.push(p);
         }
     }

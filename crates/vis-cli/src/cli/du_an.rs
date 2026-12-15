@@ -66,15 +66,21 @@ fn gom_nguon(dir: &Path, out: &mut Vec<PathBuf>) {
         let Some(ten) = p.file_name().and_then(|s| s.to_str()) else {
             continue;
         };
-        if p.is_dir() {
+        // **ST-1017**: bỏ qua symlink dưới gốc (mục đích interp/fmt không ghi ra ngoài cây).
+        let Some(ft) = std::fs::symlink_metadata(&p).map(|m| m.file_type()).ok() else {
+            continue;
+        };
+        if ft.is_dir() && !ft.is_symlink() {
             if ten.starts_with('.') || matches!(ten, "vendor" | "target" | "node_modules") {
                 continue;
             }
             gom_nguon(&p, out);
-        } else if matches!(
-            p.extension().and_then(|x| x.to_str()),
-            Some("vis") | Some("vish")
-        ) {
+        } else if ft.is_file()
+            && matches!(
+                p.extension().and_then(|x| x.to_str()),
+                Some("vis") | Some("vish")
+            )
+        {
             out.push(p);
         }
     }
@@ -452,5 +458,29 @@ pub(crate) fn ap_caps_tu_vis_toml(
                 c.path = raw.clone();
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn st1017_gom_nguon_bo_qua_symlink_va_vong_lap() {
+        let d = std::env::temp_dir().join(format!("vis-st1017-duan-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let trong = d.join("trong");
+        let ngoai = d.join("ngoai");
+        std::fs::create_dir_all(&trong).unwrap();
+        std::fs::create_dir_all(&ngoai).unwrap();
+        std::fs::write(trong.join("a.vis"), "print(1)").unwrap();
+        std::fs::write(ngoai.join("b.vis"), "print(2)").unwrap();
+        std::os::unix::fs::symlink(&ngoai, trong.join("ext")).unwrap();
+        std::os::unix::fs::symlink(&trong, trong.join("loop")).unwrap();
+        let mut out = Vec::new();
+        gom_nguon(&trong, &mut out);
+        assert_eq!(out, vec![trong.join("a.vis")]);
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

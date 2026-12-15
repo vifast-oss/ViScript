@@ -133,12 +133,17 @@ fn gom_nguon(goc: &std::path::Path, ra: &mut Vec<(std::path::PathBuf, bool)>) {
     };
     for e in ds.flatten() {
         let p = e.path();
-        if p.is_dir() {
+        // **ST-1017**: không đi theo symlink thư mục/tệp dưới gốc (tránh fmt --write
+        // ghi đè tệp ngoài cây hoặc lặp vô hạn với symlink vòng).
+        let Some(ft) = std::fs::symlink_metadata(&p).map(|m| m.file_type()).ok() else {
+            continue;
+        };
+        if ft.is_dir() && !ft.is_symlink() {
             gom_nguon(&p, ra);
-        } else if p
-            .extension()
-            .map(|x| x == "vis" || x == "vish")
-            .unwrap_or(false)
+        } else if ft.is_file()
+            && p.extension()
+                .map(|x| x == "vis" || x == "vish")
+                .unwrap_or(false)
         {
             // `false` = phát hiện khi duyệt thư mục (chịu quy tắc loại trừ).
             ra.push((p, false));

@@ -141,3 +141,22 @@ fn path_voi_muc_dau_them_dau_va_giu_phan_con_lai() {
         "thư mục rỗng ⇒ không đổi PATH"
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn st1017_gom_vistest_bo_qua_symlink_va_vong_lap() {
+    let d = std::env::temp_dir().join(format!("vis-st1017-vt-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let trong = d.join("trong");
+    let ngoai = d.join("ngoai");
+    std::fs::create_dir_all(&trong).unwrap();
+    std::fs::create_dir_all(&ngoai).unwrap();
+    std::fs::write(trong.join("a.vis"), "test fn x():\n    1\n").unwrap();
+    std::fs::write(ngoai.join("b.vis"), "test fn y():\n    1\n").unwrap();
+    std::os::unix::fs::symlink(&ngoai, trong.join("ext")).unwrap();
+    std::os::unix::fs::symlink(&trong, trong.join("loop")).unwrap();
+    let mut out = Vec::new();
+    gom(&trong, &mut out);
+    assert_eq!(out, vec![trong.join("a.vis")]);
+    let _ = std::fs::remove_dir_all(&d);
+}

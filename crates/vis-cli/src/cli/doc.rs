@@ -693,16 +693,20 @@ fn gom_tep_thu_muc(dir: &Path) -> Vec<PathBuf> {
         let mut entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
         entries.sort();
         for p in entries {
-            if p.is_dir() {
+            // **ST-1017**: bỏ qua symlink dưới gốc (tránh vòng lặp / đọc ngoài cây).
+            let Some(ft) = std::fs::symlink_metadata(&p).map(|m| m.file_type()).ok() else {
+                continue;
+            };
+            if ft.is_dir() && !ft.is_symlink() {
                 let name = p.file_name().and_then(|x| x.to_str()).unwrap_or("");
                 if name == ".git" || name == "target" || name == ".vis" {
                     continue;
                 }
                 walk(&p, out);
-            } else if p
-                .extension()
-                .and_then(|x| x.to_str())
-                .is_some_and(|x| x == "vis" || x == "vish")
+            } else if ft.is_file()
+                && p.extension()
+                    .and_then(|x| x.to_str())
+                    .is_some_and(|x| x == "vis" || x == "vish")
             {
                 out.push(p);
             }
