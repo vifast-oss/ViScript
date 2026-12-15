@@ -112,7 +112,15 @@ TMPDIR="$SOAK_TMP"
 TMP="$SOAK_TMP"
 TEMP="$SOAK_TMP"
 export TMPDIR TMP TEMP
-trap 'rm -rf "$SOAK_TMP"' EXIT INT TERM HUP
+# Đa số store pkg trong test bị chmod read-only để kiểm ca từ chối ghi; `rm -rf` không xoá được
+# trong thư mục read-only nên trap cũ trả 1 dù 10/10 vòng xanh. Mở quyền rồi xoá, và không để
+# lỗi dọn dẹp thay đổi mã thoát của soak (giữ đúng quy ước bin-hardening).
+don_tmp() {
+    chmod -R u+w "$SOAK_TMP" 2>/dev/null || :
+    rm -rf "$SOAK_TMP" 2>/dev/null || :
+    return 0
+}
+trap 'don_tmp' EXIT INT TERM HUP
 echo "vis-soak: TMPDIR=$TMPDIR (ngoài repo, dọn khi thoát)" >&2
 
 mkdir -p "$(dirname "$LOG")" || exit 2
