@@ -154,9 +154,11 @@ fn khoa_publish(idx_p: &Path) -> Result<KhoaPublish, String> {
 }
 
 /// **ST-949** — dọn `*.tmp-<pid>-*` mồ côi (crash giữa ghi và rename) trong một
-/// thư mục đích của registry. Best-effort tuyệt đối: lỗi đọc thư mục/metadata
-/// đều bỏ qua, không bao giờ làm hỏng phiên publish đang chạy.
-fn don_tmp_publish(dir: &Path) {
+/// thư mục đích của registry. **ST-1005**: dùng chung cho publish/pack/cache
+/// (sparse cache/index, cache/downloads qua `ghi_cache_atomic`/`luu_cache`).
+/// Best-effort tuyệt đối: lỗi đọc thư mục/metadata đều bỏ qua, không bao giờ
+/// làm hỏng phiên đang chạy.
+pub(super) fn don_tmp_publish(dir: &Path) {
     let Ok(rd) = std::fs::read_dir(dir) else {
         return;
     };

@@ -44,6 +44,11 @@ fn tai_bytes(cat: &mut Catalog<'_>, url: &str) -> Result<Vec<u8>, String> {
 fn luu_cache(bytes: &[u8], hash: &str) -> Option<std::path::PathBuf> {
     let p = cache_path(hash);
     // **ST-994**: dùng tmp `create_new` + retry dùng chung, không ghi xuyên symlink.
+    // **ST-1005**: quét tmp mồ côi của thư mục downloads dùng chung trước khi ghi (ST-949);
+    // downloads dùng chung với sparse nên thư mục này hưởng cả hai đường quét.
+    if let Some(d) = p.parent() {
+        super::lenh_phat_hanh::don_tmp_publish(d);
+    }
     let _ = super::ghi_tmp_create_new(&p, bytes);
     Some(p)
 }

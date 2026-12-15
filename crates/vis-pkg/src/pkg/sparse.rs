@@ -215,7 +215,13 @@ fn cache_index_paths(url: &str) -> (std::path::PathBuf, std::path::PathBuf) {
 
 /// **ST-898/ST-994** — ghi cache nguyên tử (tmp duy nhất `create_new` + rename) để tiến trình
 /// khác không đọc dở và không ghi xuyên symlink tên trồng sẵn.
+/// **ST-1005**: trước khi ghi, quét tmp mồ côi trong thư mục cache cha (khuôn ST-949);
+/// tmp của tiến trình còn sống được giữ (Linux `/proc/<pid>`, non-Linux mtime < 24h)
+/// nên không đua được với tiến trình ghi song song.
 fn ghi_cache_atomic(p: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    if let Some(d) = p.parent() {
+        super::lenh_phat_hanh::don_tmp_publish(d);
+    }
     super::ghi_tmp_create_new(p, bytes)
 }
 
@@ -690,6 +696,30 @@ mod tests {
         let h = archive::sha256_hex(b"tot");
         assert_eq!(doc_cache(&p, Some(&h)).as_deref(), Some(b"tot".as_ref()));
         assert!(p.exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// **ST-1005** — `ghi_cache_atomic` quét tmp mồ côi của thư mục cache trước khi ghi:
+    /// tmp pid chết bị dọn, tmp của tiến trình mình được giữ, đích có nội dung mới.
+    #[test]
+    fn st1005_ghi_cache_atomic_quet_tmp_mo_coi() {
+        let d = std::env::temp_dir().join(format!("vis-st1005-cache-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let chet = d.join("x.json.tmp-4294967295-123456789-0");
+        std::fs::write(&chet, b"cu").unwrap();
+        // non-Linux giữ tmp < 24h ⇒ đặt mtime quá hạn như khuôn ST-949
+        let t = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 86400);
+        let f = std::fs::OpenOptions::new().write(true).open(&chet).unwrap();
+        f.set_modified(t).unwrap();
+        drop(f);
+        let song = d.join(format!("y.json.tmp-{}-1", std::process::id()));
+        std::fs::write(&song, b"song").unwrap();
+        let dich = d.join("aa.json");
+        ghi_cache_atomic(&dich, b"{}").expect("ghi cache phải thành công");
+        assert_eq!(std::fs::read(&dich).unwrap(), b"{}");
+        assert!(!chet.exists(), "tmp pid chết phải bị quét");
+        assert!(song.exists(), "tmp của tiến trình sống phải được giữ");
         let _ = std::fs::remove_dir_all(&d);
     }
 }
