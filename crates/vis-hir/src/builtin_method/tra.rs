@@ -96,6 +96,10 @@ pub enum BuiltinMethodId {
     ResultAndThen,
     ResultContext,
     ResultExpect,
+    /// **[ST-975]** — bóc giá trị, trap khi vắng mặt (đối xứng `expect`).
+    OptionUnwrap,
+    ResultUnwrap,
+    ResultUnwrapErr,
 }
 
 /// Loại receiver của một hàng (khoá chính khi tra ở tyck/runtime).

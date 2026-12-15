@@ -83,6 +83,10 @@ pub(super) fn option_method(
                 _ => Value::err(err),
             })
         }
+        "unwrap" => match payload {
+            Some(v) if co => Ok(v),
+            _ => Err(trap(RT, "`unwrap` trên `None`", span)),
+        },
         "expect" => {
             let msg = match args.into_iter().next() {
                 Some(Value::Str(m)) => m,
@@ -197,6 +201,20 @@ pub(super) fn result_method(
                 None => Ok(Value::err(Value::ban_ghi_error(msg, None))),
             }
         }
+        "unwrap" => match payload {
+            Some(v) if oker => Ok(v),
+            Some(x) => Err(trap(RT, format!("`unwrap` trên `Err({})`", x.show()), span)),
+            None => Err(trap(RT, "`unwrap` trên `Err(())`", span)),
+        },
+        "unwrap_err" => match payload {
+            Some(x) if co_loi => Ok(x),
+            Some(v) => Err(trap(
+                RT,
+                format!("`unwrap_err` trên `Ok({})`", v.show()),
+                span,
+            )),
+            None => Err(trap(RT, "`unwrap_err` trên `Ok(())`", span)),
+        },
         "expect" => {
             let msg = match args.into_iter().next() {
                 Some(Value::Str(m)) => m,

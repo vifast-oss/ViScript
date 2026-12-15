@@ -790,6 +790,17 @@ pub const METHODS: &[BuiltinMethod] = &[
         hien_thi: "Option.expect(Option[T], str) -> T",
         dac_thu: DacThu::Thuong,
     },
+    BuiltinMethod {
+        id: BuiltinMethodId::OptionUnwrap,
+        recv: RecvKind::Option,
+        recv_ten: "Option",
+        ten: "unwrap",
+        arity: 0,
+        params: &[],
+        ret: Ty::Var(0),
+        hien_thi: "Option.unwrap(Option[T]) -> T",
+        dac_thu: DacThu::Thuong,
+    },
     // ----- **ST-815**: `Result[T, E]` -----
     BuiltinMethod {
         id: BuiltinMethodId::ResultIsOk,
@@ -912,6 +923,28 @@ pub const METHODS: &[BuiltinMethod] = &[
         hien_thi: "Result.expect(Result[T, E], str) -> T",
         dac_thu: DacThu::Thuong,
     },
+    BuiltinMethod {
+        id: BuiltinMethodId::ResultUnwrap,
+        recv: RecvKind::Result,
+        recv_ten: "Result",
+        ten: "unwrap",
+        arity: 0,
+        params: &[],
+        ret: Ty::Var(0),
+        hien_thi: "Result.unwrap(Result[T, E]) -> T",
+        dac_thu: DacThu::Thuong,
+    },
+    BuiltinMethod {
+        id: BuiltinMethodId::ResultUnwrapErr,
+        recv: RecvKind::Result,
+        recv_ten: "Result",
+        ten: "unwrap_err",
+        arity: 0,
+        params: &[],
+        ret: Ty::Var(1),
+        hien_thi: "Result.unwrap_err(Result[T, E]) -> E",
+        dac_thu: DacThu::Thuong,
+    },
 ];
 
 #[cfg(test)]
@@ -925,8 +958,8 @@ mod tests {
         // (không tính vào `METHODS` — docs đếm 62 gồm cả `show`).
         assert_eq!(
             METHODS.len(),
-            81,
-            "METHODS phải là 2 hàng nền + 59 method lõi + 20 method Option/Result (ST-814/815)"
+            84,
+            "METHODS phải là 2 hàng nền + 59 method lõi + 23 method Option/Result (ST-814/815, ST-975)"
         );
         let mut id_seen = HashSet::new();
         let mut pair_seen = HashSet::new();

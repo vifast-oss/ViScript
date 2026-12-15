@@ -111,7 +111,8 @@ pub(crate) fn doc_dong_tran<R: std::io::BufRead>(
 impl Runner {
     /// Chạy một chương trình ngoài, ghi `stdin` (thread riêng, đóng khi xong), có timeout.
     ///
-    /// **Không** deadlock: writer chạy song song, `wait_with_output()` đọc stdout/stderr.
+    /// **Không** deadlock: writer stdin + reader stdout/stderr chạy song song (ST-950),
+    /// mỗi chiều có trần 8 MiB và rút tiếp tới EOF khi vượt trần.
     /// Timeout **10 s/stage** (VD-60); thông điệp nêu **stage nào** (ST-34).
     fn chay_raw(
         &mut self,

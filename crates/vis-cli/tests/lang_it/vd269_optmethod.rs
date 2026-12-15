@@ -426,3 +426,50 @@ fn loi_base_khong_option() {
         &["`?.`", "Option"],
     );
 }
+
+#[test]
+fn st975_unwrap_va_unwrap_err() {
+    chay_duoc(
+        "unwrap-ok",
+        r#"fn main():
+    let a: int? = Some(5)
+    let b: int? = None
+    let r: Result[int, str] = Ok(5)
+    let e: Result[int, str] = Err("e")
+    print(a.unwrap())
+    print(r.unwrap())
+    print(e.unwrap_err())
+"#,
+        "5\n5\ne\n",
+    );
+    for (tag, src, manh) in [
+        (
+            "unwrap-none",
+            "fn main():\n    let a: int? = None\n    print(a.unwrap())\n",
+            "`unwrap` trên `None`",
+        ),
+        (
+            "unwrap-err",
+            "fn main():\n    let r: Result[int, str] = Err(\"e\")\n    print(r.unwrap())\n",
+            "`unwrap` trên `Err(e)`",
+        ),
+        (
+            "unwrap-err-on-ok",
+            "fn main():\n    let r: Result[int, str] = Ok(1)\n    print(r.unwrap_err())\n",
+            "`unwrap_err` trên `Ok(1)`",
+        ),
+    ] {
+        let (d, _p) = ghi_tep(tag, src);
+        let [a, b] = hai_duong(tag, src);
+        let _ = std::fs::remove_dir_all(&d);
+        for (name, o) in [("interp", &a), ("vm", &b)] {
+            assert_eq!(o.0, 101, "{tag} [{name}]: stderr={}", o.2);
+            assert!(o.2.contains("VS0501"), "{tag} [{name}]: {}", o.2);
+            assert!(
+                o.2.contains(manh),
+                "{tag} [{name}]: thiếu `{manh}`: {}",
+                o.2
+            );
+        }
+    }
+}
