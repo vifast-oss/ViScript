@@ -592,16 +592,13 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
         }
     };
     let parent = cur.parent().unwrap_or(Path::new("."));
-    let tmp = parent.join(format!(".vis-self-tmp-{}", std::process::id()));
-    if let Err(e) = std::fs::write(&tmp, &data) {
-        eprintln!("visup: không ghi tệp tạm `{}`: {e}", tmp.display());
-        return ExitCode::from(1);
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755));
-    }
+    let tmp = match settings::ghi_tmp_create_new(parent, "vis-self-tmp", &data, 0o755) {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!("visup: không ghi được tệp tạm: {e}");
+            return ExitCode::from(1);
+        }
+    };
     let old = cur.with_extension("old");
     // Windows: rename running exe to .old first
     if cur.exists() {

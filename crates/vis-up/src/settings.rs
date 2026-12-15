@@ -36,10 +36,9 @@ impl Settings {
             std::fs::create_dir_all(parent)
                 .map_err(|e| format!("visup: không tạo được `{}`: {e}", parent.display()))?;
         }
-        let tmp = path.with_file_name(format!("settings.toml.tmp.{}", std::process::id()));
+        let dir = path.parent().unwrap_or_else(|| Path::new("."));
         let content = self.to_toml();
-        std::fs::write(&tmp, content)
-            .map_err(|e| format!("visup: không ghi được `{}`: {e}", tmp.display()))?;
+        let tmp = ghi_tmp_create_new(dir, "settings.toml", content.as_bytes(), 0o666)?;
         atomic_rename(&tmp, path)
     }
 
@@ -74,6 +73,52 @@ impl Settings {
 /// Đường dẫn tệp settings trong home.
 pub fn settings_path(home: &Path) -> PathBuf {
     home.join("settings.toml")
+}
+
+/// **ST-939** — ghi `data` vào tệp tmp **mới toanh** (`create_new`, không bao giờ theo
+/// symlink trồng trước) trong `dir`, sync trước khi trả đường dẫn để caller rename.
+/// Thử tối đa 8 tên `.{ten}.tmp-{pid}-{nano}-{thu}`; `mode` chỉ áp lúc mở trên Unix.
+pub(crate) fn ghi_tmp_create_new(
+    dir: &Path,
+    ten: &str,
+    data: &[u8],
+    mode: u32,
+) -> Result<PathBuf, String> {
+    use std::io::Write;
+    #[cfg(not(unix))]
+    let _ = mode;
+    let nano = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    for thu in 0..8u32 {
+        let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(mode);
+        }
+        match opts.open(&cand) {
+            Ok(mut f) => {
+                let kq = f.write_all(data).and_then(|_| f.sync_all());
+                drop(f);
+                return match kq {
+                    Ok(()) => Ok(cand),
+                    Err(e) => {
+                        let _ = std::fs::remove_file(&cand);
+                        Err(format!("visup: không ghi được `{}`: {e}", cand.display()))
+                    }
+                };
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("visup: không tạo được `{}`: {e}", cand.display())),
+        }
+    }
+    Err(format!(
+        "visup: không tạo được tệp tạm cho `{ten}` sau 8 lần"
+    ))
 }
 
 fn quote_toml(s: &str) -> String {
@@ -211,5 +256,50 @@ fn atomic_rename(tmp: &Path, dst: &Path) -> Result<(), String> {
             let _ = std::fs::remove_file(tmp);
             Ok(())
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn save_round_trip_va_khong_ghi_symlink_tmp_cu() {
+        let d = std::env::temp_dir().join(format!("visup-settings-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let path = d.join("settings.toml");
+        let st = Settings {
+            default_toolchain: Some("stable".into()),
+            ..Default::default()
+        };
+        st.save(&path).unwrap();
+        assert_eq!(Settings::load(&path).unwrap(), st);
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+            let victim = d.join("victim.txt");
+            std::fs::write(&victim, b"VICTIM").unwrap();
+            let old_tmp = d.join(format!("settings.toml.tmp.{}", std::process::id()));
+            let _ = std::fs::remove_file(&old_tmp);
+            symlink(&victim, &old_tmp).unwrap();
+            let st2 = Settings {
+                default_toolchain: Some("beta".into()),
+                ..Default::default()
+            };
+            st2.save(&path).unwrap();
+            assert_eq!(std::fs::read(&victim).unwrap(), b"VICTIM");
+            assert_eq!(Settings::load(&path).unwrap(), st2);
+
+            let p = ghi_tmp_create_new(&d, "x", b"abc", 0o755).unwrap();
+            let m = std::fs::symlink_metadata(&p).unwrap();
+            assert!(m.file_type().is_file() && !m.file_type().is_symlink());
+            assert_eq!(std::fs::read(&p).unwrap(), b"abc");
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(m.permissions().mode() & 0o777, 0o755);
+            let _ = std::fs::remove_file(&p);
+        }
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

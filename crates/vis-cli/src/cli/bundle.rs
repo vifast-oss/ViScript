@@ -653,11 +653,21 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
         eprintln!("vis bundle: `{out}` đã tồn tại (dùng `--force` để ghi đè)");
         return ExitCode::from(2);
     }
-    let tam = p.with_extension(format!("visb.tmp{}", std::process::id()));
-    if let Err(e) = std::fs::write(&tam, &bytes) {
-        eprintln!("vis bundle: không ghi được `{}`: {e}", tam.display());
-        return ExitCode::from(2);
-    }
+    let dir = p
+        .parent()
+        .filter(|s| !s.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let ten = p
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("bundle.visb");
+    let tam = match ghi_tmp_bundle(dir, ten, &bytes) {
+        Ok(p2) => p2,
+        Err(e) => {
+            eprintln!("vis bundle: {e}");
+            return ExitCode::from(2);
+        }
+    };
     if let Err(e) = std::fs::rename(&tam, p) {
         let _ = std::fs::remove_file(&tam);
         eprintln!(
@@ -672,6 +682,42 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
         bytes.len()
     );
     ExitCode::SUCCESS
+}
+
+/// **ST-939** — tạo tệp tmp mới bằng `create_new` + sync, tên khó đoán trước; không ghi
+/// theo symlink trồng sẵn.
+fn ghi_tmp_bundle(dir: &Path, ten: &str, data: &[u8]) -> Result<PathBuf, String> {
+    use std::io::Write;
+    let nano = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    for thu in 0..8u32 {
+        let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o666);
+        }
+        match opts.open(&cand) {
+            Ok(mut f) => {
+                let kq = f.write_all(data).and_then(|_| f.sync_all());
+                drop(f);
+                return match kq {
+                    Ok(()) => Ok(cand),
+                    Err(e) => {
+                        let _ = std::fs::remove_file(&cand);
+                        Err(format!("không ghi được `{}`: {e}", cand.display()))
+                    }
+                };
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("không tạo được `{}`: {e}", cand.display())),
+        }
+    }
+    Err(format!("không tạo được tệp tạm cho `{ten}` sau 8 lần"))
 }
 
 #[cfg(test)]
@@ -690,6 +736,37 @@ mod tests {
             ],
         )
         .unwrap()
+    }
+
+    #[test]
+    fn ghi_tmp_bundle_create_new_khong_theo_symlink_cu() {
+        let d = std::env::temp_dir().join(format!("vis-bundle-tmp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let ten = "app.visb";
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+            let victim = d.join("victim.txt");
+            std::fs::write(&victim, b"VICTIM").unwrap();
+            let old = d.join(format!("{ten}.tmp{}", std::process::id()));
+            let _ = std::fs::remove_file(&old);
+            symlink(&victim, &old).unwrap();
+            let p = ghi_tmp_bundle(&d, ten, b"PAYLOAD").unwrap();
+            assert_ne!(p, old);
+            assert_eq!(std::fs::read(&p).unwrap(), b"PAYLOAD");
+            assert_eq!(std::fs::read(&victim).unwrap(), b"VICTIM");
+            assert!(std::fs::symlink_metadata(&old)
+                .unwrap()
+                .file_type()
+                .is_symlink());
+            let _ = std::fs::remove_file(&p);
+        }
+        let p = ghi_tmp_bundle(&d, ten, b"DATA").unwrap();
+        let m = std::fs::symlink_metadata(&p).unwrap();
+        assert!(m.file_type().is_file() && !m.file_type().is_symlink());
+        assert_eq!(std::fs::read(&p).unwrap(), b"DATA");
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]
