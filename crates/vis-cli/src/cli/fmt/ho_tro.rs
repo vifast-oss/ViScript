@@ -153,33 +153,8 @@ pub(crate) fn doc_stdin_bytes(max: usize) -> std::io::Result<Vec<u8>> {
 /// (FIFO/thiết bị bị loại không treo), rồi đọc handle bằng [`doc_tu_co_tran`] (`take(max+1)`).
 /// Symlink→tệp thường được đi theo (đường dẫn người dùng truyền tường minh).
 pub(crate) fn doc_tep_chuoi(p: &std::path::Path, max: usize) -> std::io::Result<String> {
-    let md = std::fs::metadata(p)?;
-    if !md.is_file() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "không phải tệp thường",
-        ));
-    }
-    if md.len() > max as u64 {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            format!("vượt trần {max} byte"),
-        ));
-    }
-    let f = std::fs::File::open(p)?;
-    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "không phải tệp thường",
-        ));
-    }
-    let b = doc_tu_co_tran(f, max)?;
-    String::from_utf8(b).map_err(|_| {
-        std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "stream did not contain valid UTF-8",
-        )
-    })
+    // **ST-1172**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), giữ thông điệp cũ.
+    vis_core::host::fsio::doc_chuoi_thuong_co_tran(p, max as u64, false)
 }
 
 /// **ST-1031** — ghi đè tệp nguyên tử (tmp `create_new` + fsync + rename + fsync cha),

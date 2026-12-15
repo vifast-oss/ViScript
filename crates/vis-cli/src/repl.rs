@@ -39,35 +39,12 @@ const MAX_LOAD_BYTES: usize = 16 * 1024 * 1024;
 /// **ST-1064** — đọc tệp `:load` có trần: từ chối FIFO/không phải tệp thường trước khi mở,
 /// đọc handle `take(max+1)`, UTF-8 giữ nguyên thông điệp chuẩn thư viện.
 fn doc_tep_load(path: &str) -> io::Result<String> {
-    use std::io::Read;
-    let md = std::fs::metadata(path)?;
-    if !md.is_file() {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "không phải tệp thường",
-        ));
-    }
-    if md.len() > MAX_LOAD_BYTES as u64 {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            format!("vượt trần {MAX_LOAD_BYTES} byte"),
-        ));
-    }
-    let f = std::fs::File::open(path)?;
-    let mut raw = Vec::new();
-    f.take((MAX_LOAD_BYTES as u64) + 1).read_to_end(&mut raw)?;
-    if raw.len() > MAX_LOAD_BYTES {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            format!("vượt trần {MAX_LOAD_BYTES} byte"),
-        ));
-    }
-    String::from_utf8(raw).map_err(|_| {
-        io::Error::new(
-            io::ErrorKind::InvalidData,
-            "stream did not contain valid UTF-8",
-        )
-    })
+    // **ST-1172**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), giữ thông điệp cũ.
+    vis_core::host::fsio::doc_chuoi_thuong_co_tran(
+        std::path::Path::new(path),
+        MAX_LOAD_BYTES as u64,
+        false,
+    )
 }
 
 /// Định dạng đầu ra của `vis repl`.
