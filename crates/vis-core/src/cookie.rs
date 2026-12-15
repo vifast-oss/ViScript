@@ -134,13 +134,13 @@ impl CookieJar {
                         Some(x) => (true, x),
                         None => (false, t),
                     };
-                    if !so.is_empty()
-                        && so.bytes().all(|b| b.is_ascii_digit())
-                        && (!am || !so.is_empty())
-                    {
-                        if let Ok(n) = t.parse::<i64>() {
-                            max_age = Some(n);
-                        }
+                    if !so.is_empty() && so.bytes().all(|b| b.is_ascii_digit()) {
+                        // **ST-1143**: tràn i64 clamp (dương ⇒ gần như vô hạn, âm ⇒ xoá ngay)
+                        // thay vì bỏ qua thuộc tính lặng lẽ.
+                        let n = t
+                            .parse::<i64>()
+                            .unwrap_or(if am { i64::MIN } else { i64::MAX });
+                        max_age = Some(n);
                     }
                 }
                 "expires" => {
@@ -300,7 +300,20 @@ fn doc_http_date(s: &str) -> Option<SystemTime> {
     let h = hs.parse::<u32>().ok()?;
     let m = ms.parse::<u32>().ok()?;
     let giay = ss.parse::<u32>().ok()?;
-    if ngay == 0 || ngay > 31 || h > 23 || m > 59 || giay > 60 {
+    // **ST-1143**: kiểm ngày-trong-tháng (kể cả năm nhuận) thay vì cuộn ngày qua tháng.
+    let so_ngay = match thang {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 => {
+            if nam % 4 == 0 && (nam % 100 != 0 || nam % 400 == 0) {
+                29
+            } else {
+                28
+            }
+        }
+        _ => return None,
+    };
+    if ngay == 0 || ngay > so_ngay || h > 23 || m > 59 || giay > 60 {
         return None;
     }
     let giay_unix = ngay_den_giay(nam, thang, ngay)? * 86_400
@@ -468,6 +481,43 @@ mod tests {
         let mut q = CookieJar::new();
         set(&mut q, "example.com", "/", "c=1; Max-Age=-5");
         assert_eq!(q.header("example.com", "/", true), None, "-5 nghĩa xoá");
+    }
+
+    #[test]
+    fn st1143_cookie_tran_max_age_va_ngay_trong_thang() {
+        // Tràn dương => lưu bền, không bỏ thuộc tính; tràn âm => xoá.
+        let mut j = CookieJar::new();
+        set(
+            &mut j,
+            "example.com",
+            "/",
+            "a=1; Max-Age=9999999999999999999",
+        );
+        assert!(j.header("example.com", "/", true).is_some());
+        let mut q = CookieJar::new();
+        set(
+            &mut q,
+            "example.com",
+            "/",
+            "b=1; Max-Age=-9999999999999999999",
+        );
+        assert_eq!(q.header("example.com", "/", true), None);
+        // Ngày không tồn tại phải bị từ chối (không cuộn sang tháng sau).
+        for bad in [
+            "Sat, 31 Feb 2026 00:00:00 GMT",
+            "Sun, 29 Feb 2026 00:00:00 GMT",
+            "Mon, 29 Feb 2100 00:00:00 GMT",
+            "Tue, 31 Apr 2026 00:00:00 GMT",
+        ] {
+            assert!(super::doc_http_date(bad).is_none(), "{bad}");
+        }
+        for ok in [
+            "Thu, 29 Feb 2024 00:00:00 GMT",
+            "Tue, 29 Feb 2000 00:00:00 GMT",
+            "Sat, 31 Jan 2026 00:00:00 GMT",
+        ] {
+            assert!(super::doc_http_date(ok).is_some(), "{ok}");
+        }
     }
 
     #[test]
