@@ -428,6 +428,7 @@ pub fn ghi_atomic(p: &Path, bytes: &[u8]) -> Result<(), String> {
             Err(e) => return Err(format!("lỗi ghi `{}`: {e}", tmp.display())),
         };
         if let Err(e) = f.write_all(bytes).and_then(|_| f.sync_all()) {
+            drop(f);
             let _ = std::fs::remove_file(&tmp);
             return Err(format!("lỗi ghi `{}`: {e}", tmp.display()));
         }
