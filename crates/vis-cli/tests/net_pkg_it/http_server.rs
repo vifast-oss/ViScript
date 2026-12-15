@@ -18,10 +18,53 @@ fn tam(tag: &str) -> PathBuf {
     d
 }
 
-/// Cổng trống: bind `:0` rồi nhả ngay (race nhỏ, chấp nhận trong test).
-fn cong_tu_do() -> u16 {
-    let l = TcpListener::bind("127.0.0.1:0").expect("bind :0");
-    l.local_addr().expect("local_addr").port()
+/// **ST-1033** — giữ khoá file theo cổng tới hết phạm vi test để nhiều tiến trình
+/// nextest không nhận trùng một cổng trước khi child kịp bind.
+struct GiuCong {
+    path: PathBuf,
+}
+
+impl Drop for GiuCong {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.path);
+    }
+}
+
+/// Cổng trống kèm khoá liên tiến trình (bind `:0` rồi thử file `create_new` cho cổng đó).
+fn cong_tu_do() -> (GiuCong, u16) {
+    let base = {
+        let l = TcpListener::bind("127.0.0.1:0").expect("bind :0");
+        l.local_addr().expect("local_addr").port()
+    };
+    for off in 0..128usize {
+        let cand = if off == 0 {
+            base
+        } else {
+            (20000 + ((base as usize + off * 37) % 40000)) as u16
+        };
+        let path = std::env::temp_dir().join(format!("vis-http-srv-{cand}.lock"));
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
+            Ok(mut f) => {
+                use std::io::Write;
+                let _ = writeln!(f, "{}", std::process::id());
+                // Với cổng suy ra ngoài base, xác nhận còn trống trước khi trả.
+                if off != 0 {
+                    if TcpListener::bind(("127.0.0.1", cand)).is_err() {
+                        let _ = std::fs::remove_file(&path);
+                        continue;
+                    }
+                }
+                return (GiuCong { path }, cand);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => panic!("tạo khoá cổng: {e}"),
+        }
+    }
+    panic!("không cấp được cổng trống cho test http_server");
 }
 
 fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
@@ -143,7 +186,7 @@ fn main():
 fn serve_once_parity_hai_engine() {
     for vm in [false, true] {
         let d = tam(if vm { "once-vm" } else { "once-i" });
-        let port = cong_tu_do();
+        let (_giu, port) = cong_tu_do();
         let p = ghi(&d, "srv", &chuong_trinh_once(port));
         let c = spawn(&p, vm);
         let resp = gui(
@@ -168,7 +211,7 @@ fn serve_once_parity_hai_engine() {
 fn serve_song_tiep_sau_handler_trap() {
     for vm in [false, true] {
         let d = tam(if vm { "loop-vm" } else { "loop-i" });
-        let port = cong_tu_do();
+        let (_giu, port) = cong_tu_do();
         let p = ghi(&d, "srv", &chuong_trinh_loop(port));
         let c = spawn(&p, vm);
         let addr = format!("127.0.0.1:{port}");
@@ -192,7 +235,7 @@ fn serve_song_tiep_sau_handler_trap() {
 #[test]
 fn tran_giao_thuc_va_server_van_song() {
     let d = tam("limits");
-    let port = cong_tu_do();
+    let (_giu, port) = cong_tu_do();
     let p = ghi(&d, "srv", &chuong_trinh_loop(port));
     let c = spawn(&p, false);
     let addr = format!("127.0.0.1:{port}");
@@ -260,7 +303,7 @@ fn tran_giao_thuc_va_server_van_song() {
 fn thieu_cap_net_la_vs0604_hai_engine() {
     let d = tam("caps");
     for vm in [false, true] {
-        let port = cong_tu_do();
+        let (_giu, port) = cong_tu_do();
         let p = ghi(
             &d,
             if vm { "caps-vm" } else { "caps-i" },
@@ -300,7 +343,7 @@ fn resp_bytes_nhi_phan_parity_hai_engine() {
     const THAN: [u8; 6] = [137, 80, 78, 71, 0, 255];
     for vm in [false, true] {
         let d = tam(if vm { "bytes-vm" } else { "bytes-i" });
-        let port = cong_tu_do();
+        let (_giu, port) = cong_tu_do();
         let p = ghi(&d, "srv", &chuong_trinh_resp_bytes(port));
         let c = spawn(&p, vm);
         let resp = gui(
@@ -349,7 +392,7 @@ fn main():
 #[test]
 fn client_cham_khong_chan_client_nhanh() {
     let d = tam("concurrent");
-    let port = cong_tu_do();
+    let (_giu, port) = cong_tu_do();
     let p = ghi(&d, "srv", &chuong_trinh_loop_don_gian(port));
     let c = spawn(&p, false);
     let addr = format!("127.0.0.1:{port}");
