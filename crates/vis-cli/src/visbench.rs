@@ -205,7 +205,7 @@ fn thu_thap(duong: &Path) -> Result<Vec<Bai>, String> {
     }
     let mut bai = Vec::new();
     for p in tep {
-        let text = std::fs::read_to_string(&p)
+        let text = crate::cli::fmt::doc_tep_chuoi(&p, crate::cli::fmt::TRAN_STDIN_BYTES)
             .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
         for ten in ds_bench(&text) {
             bai.push(Bai {

@@ -375,3 +375,19 @@ test fn khong_lien_quan():
     );
     assert_eq!(c, 2, "thiếu tệp phải là lỗi dùng: {o}\n{e}");
 }
+
+#[cfg(unix)]
+#[test]
+fn st1078_bench_quet_thu_muc_tu_choi_fifo_khong_treo() {
+    let d = super::TamDir::moi("vis-st1078-bench-fifo");
+    let fifo = d.0.join("b.vis");
+    assert!(Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .unwrap()
+        .success());
+    let (c, o, e) = chay(&d.0, &["bench", "--list", d.0.to_str().unwrap()]);
+    assert_ne!(c, 0, "{o}\n{e}");
+    assert!(e.contains("b.vis"), "{e}");
+    assert!(e.contains("tệp thường"), "{e}");
+}
