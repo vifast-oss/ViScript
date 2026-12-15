@@ -425,3 +425,17 @@ fn bundle_tu_choi_dau_ra_trung_dau_vao() {
     assert_eq!(std::fs::read_to_string(d.join("app.vis")).unwrap(), goc);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[cfg(unix)]
+#[test]
+fn st1081_visb_fifo_bi_tu_choi_khong_treo() {
+    let d = tam("fifo-visb");
+    let g = d.join("g.visb");
+    assert!(Command::new("mkfifo").arg(&g).status().unwrap().success());
+    for args in [vec!["bundle", "--verify", "g.visb"], vec!["run", "g.visb"]] {
+        let (c, _o, e) = chay(&d, &args);
+        assert_eq!(c, 2, "{args:?}: {e}");
+        assert!(e.contains("tệp thường"), "{args:?}: {e}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

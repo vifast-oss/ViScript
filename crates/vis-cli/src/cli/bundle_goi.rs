@@ -24,6 +24,11 @@ fn la_thu_muc_that(p: &Path) -> bool {
 /// **ST-1037** — đọc tệp khi đóng gói có trần (`take(max+1)`, không tin metadata).
 fn doc_co_tran(p: &Path, max: usize) -> Result<Vec<u8>, String> {
     use std::io::Read;
+    // **ST-1081**: chặn FIFO/không-phải-tệp-thường trước khi mở (khuôn doc_goi_bytes).
+    let md0 = std::fs::metadata(p).map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    if !md0.is_file() {
+        return Err(format!("`{}` không phải tệp thường", p.display()));
+    }
     let f = std::fs::File::open(p).map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
     let md = f
         .metadata()

@@ -58,6 +58,11 @@ const MAX_GOI_BYTES: u64 = MAX_TONG_BYTES as u64 + 16 * 1024 * 1024;
 /// khi `GoiNguon::giai_ma` kịp kiểm trần nội dung.
 fn doc_goi_bytes(path: &Path) -> Result<Vec<u8>, String> {
     use std::io::Read;
+    // **ST-1081**: kiểm tệp thường + cỡ trước khi mở để `.visb` FIFO không treo; kiểm lại trên handle.
+    let md0 = std::fs::metadata(path).map_err(|e| format!("không đọc metadata gói: {e}"))?;
+    if !md0.is_file() {
+        return Err("gói không phải tệp thường".to_string());
+    }
     let f = std::fs::File::open(path).map_err(|e| format!("không mở được gói: {e}"))?;
     let md = f
         .metadata()
