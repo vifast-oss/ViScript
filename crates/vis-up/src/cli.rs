@@ -606,6 +606,27 @@ fn cmd_override_list(args: &[String]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+/// **ST-1085** — lấy dòng đầu `--version` của toolchain, đọc tối đa 4 KiB rồi dừng con
+/// (tránh nạp vô hạn output lạ; vẫn giữ dạng `vis x.y.z` bình thường).
+fn doc_phien_ban(p: &std::path::Path) -> Option<String> {
+    use std::io::Read;
+    let mut con = std::process::Command::new(p)
+        .arg("--version")
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut raw = Vec::new();
+    if let Some(mut out) = con.stdout.take() {
+        let _ = out.by_ref().take(4096).read_to_end(&mut raw);
+    }
+    let _ = con.kill();
+    let _ = con.wait();
+    let s = String::from_utf8_lossy(&raw);
+    let dong = s.lines().next().unwrap_or("").trim();
+    (!dong.is_empty()).then(|| dong.to_string())
+}
+
 fn cmd_show(args: &[String]) -> ExitCode {
     let mut json = false;
     for a in args {
@@ -666,15 +687,8 @@ fn cmd_show(args: &[String]) -> ExitCode {
             println!("active_source={}", mo_ta_nguon(&a.nguon));
             println!("active_vis={}", a.vis_bin.display());
             if a.vis_bin.is_file() {
-                if let Ok(out) = std::process::Command::new(&a.vis_bin)
-                    .arg("--version")
-                    .output()
-                {
-                    let s = String::from_utf8_lossy(&out.stdout);
-                    let s = s.trim();
-                    if !s.is_empty() {
-                        println!("active_vis_version={s}");
-                    }
+                if let Some(s) = doc_phien_ban(&a.vis_bin) {
+                    println!("active_vis_version={s}");
                 }
             } else {
                 println!("active_vis_version=(chưa cài)");

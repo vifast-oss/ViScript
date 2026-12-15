@@ -532,3 +532,48 @@ fn st406c_show_json_parse_duoc_va_giu_text_mac_dinh() {
     assert!(aobj.get("vis_bin").and_then(|v| v.as_str()).is_some());
     let _ = std::fs::remove_dir_all(&home);
 }
+
+#[cfg(unix)]
+#[test]
+fn st1085_show_cat_dong_version_qua_tran() {
+    use std::os::unix::fs::PermissionsExt;
+    let home = tmp("show-big-version");
+    let src = home.join("src-1.4.0");
+    write_fake_release(&src, "1.4.0");
+    let (c, _, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "1.4.0",
+            "--from-dir",
+            src.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, 0, "install: {e}");
+    let (c, _, e) = run_visup(&home, &["default", "1.4.0"]);
+    assert_eq!(c, 0, "default: {e}");
+    let (_, o0, e0) = run_visup(&home, &["show"]);
+    assert!(
+        e0.is_empty() || o0.contains("active_vis="),
+        "{o0}
+{e0}"
+    );
+    let vis = o0
+        .lines()
+        .find_map(|l| l.strip_prefix("active_vis="))
+        .expect("show phải in active_vis")
+        .to_string();
+    let script = "#!/bin/sh\ni=0\nwhile [ $i -lt 1024 ]; do printf '%01024d' 0; i=$((i+1)); done\n";
+    std::fs::write(&vis, script).unwrap();
+    std::fs::set_permissions(&vis, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let (c, o, e) = run_visup(&home, &["show"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(o.contains("active_vis_version="), "còn in version: {o}");
+    assert!(
+        o.len() < 64 * 1024,
+        "show không được xả output khổng lồ: {}",
+        o.len()
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}
