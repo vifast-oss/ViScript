@@ -139,15 +139,36 @@ pub(crate) fn doc_header(dau: &[u8]) -> Result<(u16, Option<usize>), String> {
 /// Ghép thân **chunked** (RFC 7230 §4.1). `None` = còn thiếu byte; `Err` = cú pháp/chunk quá cap.
 /// Hỗ trợ **chunk mở rộng** `<hex>;ext=1\r\n` (bỏ phần sau `;`); chunk `0` kết thúc, **bỏ trailer**
 /// nhưng đọc hết trailer để kết nối có thể tái dùng. Trả `(body, số byte đã dùng)`.
+///
+/// **ST-1002**: dòng size/trailer bị chặn độ dài và kiểm CR/LF trần như `DocChunked` phía
+/// server — (1) cửa sổ tìm CRLF bị chặn theo trần, dòng đã vượt trần mà chưa CRLF ⇒ `Err`
+/// ngay thay vì `Ok(None)`; (2) trần trailer tính trước khi tiêu thụ dòng và trước khi
+/// nhận dòng trống kết thúc; (3) còn `\r`/`\n` nào trong dòng ngoài CRLF kết thúc ⇒ Err
+/// (trước đây `trim_ascii()` nuốt `\r` trần ở cuối dòng size, vd `3\r\r\n` từng được nhận).
 #[doc(hidden)]
 pub fn ghep_chunked(du: &[u8]) -> Result<Option<(Vec<u8>, usize)>, String> {
     let mut i = 0usize;
     let mut out = Vec::new();
     loop {
-        let Some(pos) = du[i..].windows(2).position(|w| w == b"\r\n") else {
+        let con_lai = &du[i..];
+        let tim = &con_lai[..con_lai.len().min(MAX_DONG_SIZE + 2)];
+        let Some(pos) = tim.windows(2).position(|w| w == b"\r\n") else {
+            // Chưa thấy CRLF trong cửa sổ: vượt trần ⇒ Err ngay. Ân huệ đúng 1 byte `\r`
+            // treo ở cuối buffer (dòng bị cắt giữa CR|LF giữa hai lần đọc): khi đó độ dài
+            // hiệu dụng vẫn ≤ trần và phải chờ tiếp, không được Err oan.
+            let hieu_dung = con_lai.len() - usize::from(con_lai.last() == Some(&b'\r'));
+            if hieu_dung > MAX_DONG_SIZE {
+                return Err(format!("chunk size line quá dài (> {MAX_DONG_SIZE} byte)"));
+            }
             return Ok(None);
         };
-        let line = &du[i..i + pos];
+        if pos > MAX_DONG_SIZE {
+            return Err(format!("chunk size line quá dài (> {MAX_DONG_SIZE} byte)"));
+        }
+        let line = &con_lai[..pos];
+        if line.iter().any(|b| *b == b'\r' || *b == b'\n') {
+            return Err("chunk size chứa CR/LF trần".to_string());
+        }
         let size_txt = line
             .split(|b| *b == b';')
             .next()
@@ -168,16 +189,30 @@ pub fn ghep_chunked(du: &[u8]) -> Result<Option<(Vec<u8>, usize)>, String> {
             // Trailer: 0+ dòng header rồi dòng trống; bỏ nội dung, nhưng phải đọc hết.
             let bat_dau = i;
             loop {
-                let Some(pos) = du[i..].windows(2).position(|w| w == b"\r\n") else {
+                let con_lai = &du[i..];
+                let da_dung = i - bat_dau;
+                // Phần trần còn lại trong lần gọi này (đếm cả CRLF của từng dòng,
+                // khớp DocChunked đếm từng byte). Cửa sổ tìm CRLF bị chặn theo đó.
+                let han_con = MAX_HEADER - da_dung;
+                let tim = &con_lai[..con_lai.len().min(han_con + 2)];
+                let Some(pos) = tim.windows(2).position(|w| w == b"\r\n") else {
+                    if con_lai.len() > han_con {
+                        return Err(format!("chunk trailer quá lớn (> {MAX_HEADER} byte)"));
+                    }
                     return Ok(None);
                 };
+                // Kiểm trần TRƯỚC khi tiêu thụ dòng và trước khi nhận dòng trống:
+                // tổng chạm/vượt trần ở đúng dòng trống vẫn phải Err.
+                if da_dung + pos + 2 > MAX_HEADER {
+                    return Err(format!("chunk trailer quá lớn (> {MAX_HEADER} byte)"));
+                }
                 let dong = &du[i..i + pos];
+                if dong.iter().any(|b| *b == b'\r' || *b == b'\n') {
+                    return Err("chunk trailer chứa CR/LF trần".to_string());
+                }
                 i += pos + 2;
                 if dong.is_empty() {
                     return Ok(Some((out, i)));
-                }
-                if i - bat_dau > MAX_HEADER {
-                    return Err(format!("chunk trailer quá lớn (> {MAX_HEADER} byte)"));
                 }
             }
         }
@@ -195,6 +230,9 @@ pub fn ghep_chunked(du: &[u8]) -> Result<Option<(Vec<u8>, usize)>, String> {
         i += 2;
     }
 }
+
+/// **ST-1002** — trần dòng kích thước chunk (kể cả phần mở rộng sau `;`, không kể CRLF).
+const MAX_DONG_SIZE: usize = 8192;
 
 /// **ST-397a (ADR-004 #83)** — giải nén thân HTTP theo `Content-Encoding` (chỉ gzip supported).
 /// Trần chống zip-bomb: thân sau giải nén không vượt `MAX_HTTP`.

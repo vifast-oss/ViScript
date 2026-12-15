@@ -180,6 +180,58 @@ fn chunked_doc_trailer_va_byte_da_dung() {
 }
 
 #[test]
+fn st1002_chunked_size_line_qua_tran_va_cr_tran() {
+    // Đủ CRLF nhưng quá trần (8193 chữ số hex, toàn '0' lẽ ra là chunk 0)
+    let mut dai = vec![b'0'; 8193];
+    dai.extend_from_slice(b"\r\n\r\n");
+    assert!(ghep_chunked(&dai).unwrap_err().contains("quá dài"));
+    // Biên 8192 vẫn nhận: chunk 0 + trailer trống
+    let mut dung = vec![b'0'; 8192];
+    dung.extend_from_slice(b"\r\n\r\n");
+    assert_eq!(
+        ghep_chunked(&dung).unwrap().unwrap(),
+        (Vec::new(), dung.len())
+    );
+    // Chưa CRLF đã vượt trần ⇒ Err ngay, không phải Ok(None)
+    assert!(ghep_chunked(&vec![b'1'; 8193])
+        .unwrap_err()
+        .contains("quá dài"));
+    // 8192 byte + '\r' chờ '\n' (cắt giữa hai lần đọc) ⇒ Ok(None), không Err oan
+    let mut cat = vec![b'0'; 8192];
+    cat.push(b'\r');
+    assert!(ghep_chunked(&cat).unwrap().is_none());
+    // CR trần trước CRLF kết thúc: trước đây trim_ascii nuốt `\r` và nhận size 3
+    assert!(ghep_chunked(b"3\r\r\nabc\r\n0\r\n\r\n").is_err());
+    assert!(ghep_chunked(b"3\nabc\r\n0\r\n\r\n").is_err());
+    // BWS + chunk mở rộng giữ nguyên tương thích
+    let (body, _) = ghep_chunked(b" 3 ;ext=1\r\nabc\r\n0\r\n\r\n")
+        .unwrap()
+        .expect("đủ chunk");
+    assert_eq!(body, b"abc");
+}
+
+#[test]
+fn st1002_chunked_trailer_qua_tran_truoc_khi_nhan_dong_trong() {
+    use crate::MAX_HEADER;
+    // Chưa CRLF đã vượt trần ⇒ Err (trước: Ok(None))
+    let mut chua_xong = b"0\r\n".to_vec();
+    chua_xong.extend_from_slice(&vec![b'a'; MAX_HEADER + 1]);
+    assert!(ghep_chunked(&chua_xong)
+        .unwrap_err()
+        .contains("trailer quá lớn"));
+    // Dòng trailer chạm đúng trần, dòng trống đẩy vượt ⇒ Err trước khi nhận
+    let mut day = b"0\r\n".to_vec();
+    day.extend_from_slice(&vec![b'a'; MAX_HEADER - 2]);
+    day.extend_from_slice(b"\r\n\r\n");
+    assert!(ghep_chunked(&day).unwrap_err().contains("trailer quá lớn"));
+    // Trailer hợp lệ dưới trần + trailer thiếu CRLF cuối vẫn Ok(None) như cũ
+    assert!(ghep_chunked(b"0\r\nX-A: 1\r\n\r\n").is_ok());
+    assert!(ghep_chunked(b"0\r\nX-A: 1").unwrap().is_none());
+    // CR trần trong trailer ⇒ Err như DocChunked
+    assert!(ghep_chunked(b"0\r\nX: a\rb\r\n\r\n").is_err());
+}
+
+#[test]
 fn gzip_giai_nen_hop_le() {
     use flate2::write::GzEncoder;
     use flate2::Compression;
