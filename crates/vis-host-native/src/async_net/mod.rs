@@ -171,6 +171,9 @@ impl AsyncNet {
         let han = Instant::now() + Duration::from_millis(timeout_ms.max(1));
         let mut off = 0;
         while off < du_lieu.len() {
+            if Instant::now() >= han {
+                return Err(format!("quá thời gian ghi `{tay}` sau {timeout_ms} ms"));
+            }
             match s.write(&du_lieu[off..]) {
                 Ok(0) => return Err(format!("ghi `{tay}` trả 0 byte")),
                 Ok(n) => off += n,
@@ -836,7 +839,7 @@ mod tests {
         let mut net = AsyncNet::try_new(false).expect("try_new");
         let tay = net.connect(&addr.to_string(), 2_000).expect("connect");
         let (_peer, _) = l.accept().expect("accept");
-        let b = vec![7u8; 4 * 1024 * 1024];
+        let b = vec![7u8; 16 * 1024 * 1024];
         let t0 = Instant::now();
         let e = net.ghi_plain(&tay, &b, 150).unwrap_err();
         assert!(e.contains("quá thời gian ghi"), "{e}");

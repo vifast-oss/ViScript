@@ -390,7 +390,13 @@ fn ghi_co_han(s: &mut Kenh, tay: &str, du: &[u8], timeout_ms: u64) -> Result<(),
         s.set_read_timeout(Some(con_d))
             .map_err(|e| format!("không đặt được timeout đọc cho `{tay}`: {e}"))?;
     }
-    s.flush().map_err(dinh_loi)
+    s.flush().map_err(|e| {
+        if la_het_gio(&e) {
+            format!("quá thời gian ghi tới `{tay}` sau {timeout_ms} ms")
+        } else {
+            dinh_loi(e)
+        }
+    })
 }
 
 /// **ST-65**: `accept` trên listener; `timeout_ms = 0` ⇒ **chặn** tới khi có kết nối; ngược lại
@@ -889,7 +895,7 @@ mod tests {
         let s = TcpStream::connect(l.local_addr().expect("addr")).expect("connect");
         let (peer, _) = l.accept().expect("accept");
         let mut k = Kenh::Tho(s.try_clone().expect("clone"));
-        let b = vec![7u8; 4 * 1024 * 1024];
+        let b = vec![7u8; 16 * 1024 * 1024];
         let t0 = Instant::now();
         let e = super::ghi_co_han(&mut k, "C1", &b, 150).unwrap_err();
         assert!(e.contains("quá thời gian ghi"), "{e}");
