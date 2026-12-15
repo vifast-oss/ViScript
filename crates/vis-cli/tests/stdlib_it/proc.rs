@@ -138,3 +138,53 @@ fn main():
         );
     }
 }
+
+/// **ST-950 (Part A)** — `proc.run` đọc stdout/stderr song song: đầu ra > dung lượng ống
+/// (khoảng 330 KiB) vẫn thành công thay vì deadlock/timeout.
+#[test]
+fn st950_proc_run_dau_ra_lon_khong_deadlock() {
+    let d = super::TamDir::moi("vis-proc-bigout");
+    let con_p: PathBuf = d.0.join("in.vis");
+    std::fs::write(
+        &con_p,
+        "fn main():\n    for i in 0..30000:\n        print(\"1234567890\")\n",
+    )
+    .expect("ghi con");
+    let p: PathBuf = d.0.join("cha.vis");
+    let vis = esc(env!("CARGO_BIN_EXE_vis"));
+    let con = esc(con_p.to_str().unwrap());
+    let src = format!(
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+use std/str
+
+fn main():
+    match proc.run("{vis}", ["run", "--no-cache", "--no-strict-caps", "{con}"], ""):
+        Ok(m):
+            print(m["ok"])
+            print(m["code"])
+            print(m["stdout"] != "")
+        Err(e): print("err:" + e.message)
+"#
+    );
+    std::fs::write(&p, src).expect("ghi cha");
+    for engine in ["--interp", ""] {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+        c.args(["run", "--no-cache", "--no-strict-caps"]);
+        if !engine.is_empty() {
+            c.arg(engine);
+        }
+        let o = c.arg(&p).output().expect("chạy vis");
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "{engine}: stderr={}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&o.stdout),
+            "true\n0\ntrue\n",
+            "{engine}"
+        );
+    }
+}

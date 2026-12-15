@@ -14,6 +14,8 @@ use vis_core::{Abort, Trap, Value};
 use vis_diag::RUNTIME_CODES;
 use vis_syntax::Span;
 
+use crate::ngoai_stream::{doc_ong_co_tran, gop_doc, MAX_OUT};
+
 /// Runner cho chương trình ngoài.
 pub struct Runner {
     /// In `EXEC …` ra stderr trước mỗi lần chạy (nhật ký quyền).
@@ -53,6 +55,13 @@ pub(crate) const MAX_STDIN: usize = 8 * 1024 * 1024;
 /// **ST-888**: trần một dòng cho streaming (`fs.read_lines_stream`, `proc.spawn`) — 8 MiB,
 /// cùng mức `MAX_STDIN` và `IoHostNative::read_line`; vượt ⇒ `Err` ⇒ trap `VS0501` tại điểm kéo.
 pub(crate) const MAX_DONG: usize = 8 * 1024 * 1024;
+
+/// **ST-950**: hạn chót từ `timeout_ms` không panic khi env cực lớn; tràn ⇒ 1 năm.
+pub(crate) fn han_chet(timeout_ms: u64) -> Instant {
+    let moc = Instant::now();
+    moc.checked_add(Duration::from_millis(timeout_ms))
+        .unwrap_or_else(|| moc + Duration::from_secs(31_536_000))
+}
 
 /// Đọc một dòng vật lý **có trần** (`max` byte, tính cả `\n`), dừng ngay khi vượt trần mà không
 /// đọc tiếp phần còn lại của dòng. `Ok(None)` = EOF; bỏ `\n` rồi `\r` cuối dòng như `read_line`.
@@ -149,7 +158,10 @@ impl Runner {
                 ));
             }
         };
-        // Ghi stdin ở **thread riêng** rồi **đóng** (drop) — nếu không `cat`/`grep` treo.
+        // **ST-950**: đọc stdout/stderr song song ở thread riêng để tránh deadlock khi
+        // đầu ra vượt dung lượng ống; trần mỗi chiều 8 MiB, vượt thì rút tiếp tới EOF rồi báo.
+        let doc_out = con.stdout.take().map(|o| doc_ong_co_tran(o, MAX_OUT));
+        let doc_err = con.stderr.take().map(|e| doc_ong_co_tran(e, MAX_OUT));
         if let Some(mut si) = con.stdin.take() {
             let du_lieu = stdin.as_bytes().to_vec();
             std::thread::spawn(move || {
@@ -159,10 +171,10 @@ impl Runner {
                 let _ = si.flush();
             });
         }
-        let han = Instant::now() + Duration::from_millis(self.timeout_ms);
-        loop {
+        let han = han_chet(self.timeout_ms);
+        let status = loop {
             match con.try_wait() {
-                Ok(Some(_)) => break,
+                Ok(Some(s)) => break s,
                 Ok(None) => {
                     if Instant::now() >= han {
                         let _ = con.kill();
@@ -176,25 +188,36 @@ impl Runner {
                     std::thread::sleep(Duration::from_millis(5));
                 }
                 Err(e) => {
+                    let _ = con.kill();
+                    let _ = con.wait();
                     return Err(loi(
                         &RUNTIME_CODES[0],
                         format!("lỗi chờ `{ten}`: {e}"),
                         span,
-                    ))
+                    ));
                 }
             }
-        }
-        let out = con.wait_with_output().map_err(|e| {
-            Abort::Trap(Trap::new(
+        };
+        let (out, qua_out) = gop_doc(ten, "stdout", span, doc_out)?;
+        let (err, qua_err) = gop_doc(ten, "stderr", span, doc_err)?;
+        if qua_out {
+            return Err(loi(
                 &RUNTIME_CODES[0],
-                format!("lỗi đọc kết quả `{ten}`: {e}"),
+                format!("đầu ra stdout của stage `{ten}` vượt quá trần {MAX_OUT} byte (8 MiB)"),
                 span,
-            ))
-        })?;
+            ));
+        }
+        if qua_err {
+            return Err(loi(
+                &RUNTIME_CODES[0],
+                format!("đầu ra stderr của stage `{ten}` vượt quá trần {MAX_OUT} byte (8 MiB)"),
+                span,
+            ));
+        }
         Ok(vis_core::host::KetQua {
-            stdout: String::from_utf8_lossy(&out.stdout).to_string(),
-            stderr: String::from_utf8_lossy(&out.stderr).to_string(),
-            code: out.status.code().unwrap_or(-1),
+            stdout: String::from_utf8_lossy(&out).to_string(),
+            stderr: String::from_utf8_lossy(&err).to_string(),
+            code: status.code().unwrap_or(-1),
         })
     }
 }

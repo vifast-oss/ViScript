@@ -11,6 +11,62 @@ use vis_syntax::Span;
 
 use super::ngoai::{doc_dong_tran, loi, Runner, MAX_DONG, MAX_STDIN};
 
+/// **ST-950**: trần đầu ra mỗi chiều stdout/stderr của một stage ngoài (8 MiB).
+pub(crate) const MAX_OUT: usize = 8 * 1024 * 1024;
+
+/// Đọc một ống tới EOF ở thread riêng; tích luỹ tối đa `tran` byte đầu, vượt thì
+/// tiếp tục rút ống bỏ dữ liệu (không deadlock) và báo cờ `qua`.
+pub(crate) fn doc_ong_co_tran<R: std::io::Read + Send + 'static>(
+    mut r: R,
+    tran: usize,
+) -> std::thread::JoinHandle<std::io::Result<(Vec<u8>, bool)>> {
+    std::thread::spawn(move || {
+        let mut out: Vec<u8> = Vec::new();
+        let mut buf = [0u8; 8192];
+        let mut qua = false;
+        loop {
+            match r.read(&mut buf) {
+                Ok(0) => break,
+                Ok(n) => {
+                    let room = tran.saturating_sub(out.len());
+                    out.extend_from_slice(&buf[..n.min(room)]);
+                    if n > room {
+                        qua = true;
+                    }
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(e) => return Err(e),
+            }
+        }
+        Ok((out, qua))
+    })
+}
+
+/// Gom kết quả reader thread; thread panic/đọc lỗi đều thành trap có tên chiều.
+pub(crate) fn gop_doc(
+    ten: &str,
+    chieu: &str,
+    span: Span,
+    h: Option<std::thread::JoinHandle<std::io::Result<(Vec<u8>, bool)>>>,
+) -> Result<(Vec<u8>, bool), Abort> {
+    match h {
+        None => Ok((Vec::new(), false)),
+        Some(h) => match h.join() {
+            Ok(Ok(v)) => Ok(v),
+            Ok(Err(e)) => Err(loi(
+                &RUNTIME_CODES[0],
+                format!("không đọc được {chieu} `{ten}`: {e}"),
+                span,
+            )),
+            Err(_) => Err(loi(
+                &RUNTIME_CODES[0],
+                format!("lỗi luồng đọc {chieu} `{ten}`"),
+                span,
+            )),
+        },
+    }
+}
+
 impl Runner {
     /// **ST-877 (VD-901)** — dùng chung kiểm cap/allowlist/canonicalize/trần stdin/log cho
     /// `run`, `run_out`, `run_with` và `spawn` (một nguồn, không lệch luật quyền).
@@ -157,7 +213,30 @@ impl Drop for ProcLines {
 #[cfg(test)]
 mod tests {
     use super::super::ngoai::{doc_dong_tran, MAX_DONG};
+    use super::doc_ong_co_tran;
     use std::io::Cursor;
+
+    #[test]
+    fn st950_doc_ong_co_tran_chia_tran_va_drain() {
+        let (out, qua) = doc_ong_co_tran(std::io::Cursor::new(vec![b'a'; 100]), 10)
+            .join()
+            .unwrap()
+            .unwrap();
+        assert_eq!(out.len(), 10);
+        assert!(qua);
+        let (out, qua) = doc_ong_co_tran(std::io::Cursor::new(vec![b'b'; 10]), 10)
+            .join()
+            .unwrap()
+            .unwrap();
+        assert_eq!(out, vec![b'b'; 10]);
+        assert!(!qua, "đúng trần không được coi là vượt");
+        let (out, qua) = doc_ong_co_tran(std::io::Cursor::new(Vec::<u8>::new()), 10)
+            .join()
+            .unwrap()
+            .unwrap();
+        assert!(out.is_empty() && !qua);
+        assert!(super::super::ngoai::han_chet(u64::MAX) > std::time::Instant::now());
+    }
 
     #[test]
     fn doc_dong_tran_bien_va_crlf() {
