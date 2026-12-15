@@ -270,21 +270,8 @@ fn doc_cache_co_tran(p: &Path) -> Option<Vec<u8>> {
     }
     let dir_c = std::fs::canonicalize(dir).ok()?;
     let pc = dir_c.join(p.file_name()?);
-    let meta = std::fs::symlink_metadata(&pc).ok()?;
-    if meta.file_type().is_symlink() || !meta.file_type().is_file() {
-        return None;
-    }
-    if meta.len() > TRAN_CACHE_BYTES {
-        return None;
-    }
-    use std::io::Read;
-    let f = std::fs::File::open(&pc).ok()?;
-    let mut bytes = Vec::new();
-    f.take(TRAN_CACHE_BYTES + 1).read_to_end(&mut bytes).ok()?;
-    if bytes.len() as u64 > TRAN_CACHE_BYTES {
-        return None;
-    }
-    Some(bytes)
+    // **ST-1175**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), từ chối symlink.
+    vis_core::host::fsio::doc_tep_thuong_co_tran(&pc, TRAN_CACHE_BYTES, true).ok()
 }
 
 /// **ST-396a (ADR-006 #114)** — helper nội bộ: nạp artifact từ bytes và đối chiếu `m.source_hash`

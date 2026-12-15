@@ -57,30 +57,16 @@ const MAX_GOI_BYTES: u64 = MAX_TONG_BYTES as u64 + 16 * 1024 * 1024;
 /// **ST-1032** — đọc container `.visb` có trần (metadata + `take`), tránh OOM trước
 /// khi `GoiNguon::giai_ma` kịp kiểm trần nội dung.
 fn doc_goi_bytes(path: &Path) -> Result<Vec<u8>, String> {
-    use std::io::Read;
-    // **ST-1081**: kiểm tệp thường + cỡ trước khi mở để `.visb` FIFO không treo; kiểm lại trên handle.
-    let md0 = std::fs::metadata(path).map_err(|e| format!("không đọc metadata gói: {e}"))?;
-    if !md0.is_file() {
-        return Err("gói không phải tệp thường".to_string());
-    }
-    let f = std::fs::File::open(path).map_err(|e| format!("không mở được gói: {e}"))?;
-    let md = f
-        .metadata()
-        .map_err(|e| format!("không đọc metadata gói: {e}"))?;
-    if !md.is_file() {
-        return Err("gói không phải tệp thường".to_string());
-    }
-    if md.len() > MAX_GOI_BYTES {
-        return Err(format!("gói vượt trần {MAX_GOI_BYTES} byte ({})", md.len()));
-    }
-    let mut bytes = Vec::new();
-    f.take(MAX_GOI_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|e| format!("không đọc được gói: {e}"))?;
-    if bytes.len() as u64 > MAX_GOI_BYTES {
-        return Err(format!("gói vượt trần {MAX_GOI_BYTES} byte"));
-    }
-    Ok(bytes)
+    // **ST-1175**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), theo symlink như cũ.
+    vis_core::host::fsio::doc_tep_thuong_co_tran(path, MAX_GOI_BYTES, false).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::InvalidData {
+            if e.to_string() == "không phải tệp thường" {
+                return "gói không phải tệp thường".to_string();
+            }
+            return format!("gói vượt trần {MAX_GOI_BYTES} byte");
+        }
+        format!("không đọc được gói: {e}")
+    })
 }
 
 /// Gói nguồn đã giải mã: `main_rel` + danh sách `(rel, text)`.

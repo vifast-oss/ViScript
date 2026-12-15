@@ -83,27 +83,24 @@ impl PluginWasi {
                 MAX_WASM_BYTES
             )));
         }
-        use std::io::Read;
-        let f = fs::File::open(&path)
-            .map_err(|e| Error::io(format!("không đọc được plugin `{}`: {e}", path.display())))?;
-        if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
-            return Err(Error::io(format!(
-                "không đọc được plugin `{}`: không phải tệp thường",
-                path.display()
-            )));
-        }
-        let mut bytes = Vec::new();
-        f.take(MAX_WASM_BYTES as u64 + 1)
-            .read_to_end(&mut bytes)
-            .map_err(|e| Error::io(format!("không đọc được plugin `{}`: {e}", path.display())))?;
-        if bytes.len() > MAX_WASM_BYTES {
-            return Err(Error::io(format!(
-                "plugin `{}` quá lớn ({} byte > {} byte)",
-                path.display(),
-                bytes.len(),
-                MAX_WASM_BYTES
-            )));
-        }
+        // **ST-1175**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), theo symlink như cũ.
+        let bytes =
+            vis_core::host::fsio::doc_tep_thuong_co_tran(&path, MAX_WASM_BYTES as u64, false)
+                .map_err(|e| {
+                    let msg = e.to_string();
+                    let loi = if e.kind() == std::io::ErrorKind::InvalidData
+                        && msg.starts_with("vượt trần ")
+                    {
+                        format!(
+                            "plugin `{}` quá lớn (> {} byte)",
+                            path.display(),
+                            MAX_WASM_BYTES
+                        )
+                    } else {
+                        format!("không đọc được plugin `{}`: {msg}", path.display())
+                    };
+                    Error::io(loi)
+                })?;
         protocol::kiem_wasm_abi(&bytes)?;
 
         let runtime = tim_runtime()?;
