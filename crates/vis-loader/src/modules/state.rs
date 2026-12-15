@@ -8,6 +8,44 @@ use std::time::SystemTime;
 
 use super::duong_dan::chuan_hoa;
 
+/// **ST-1059** — trần đọc một tệp nguồn (tệp phụ/chính ngoài gói): 16 MiB, cùng trần stdin
+/// ST-1035 và fs host-native ST-1042.
+const TRAN_TEP_NGUON_BYTES: u64 = 16 * 1024 * 1024;
+
+/// **ST-1059** — đọc tệp nguồn UTF-8 có trần: kiểm metadata là tệp thường + kích thước trước khi
+/// mở (FIFO không treo), mở handle đọc `take(max+1)` rồi kiểm lại (chống phình sau kiểm).
+pub(super) fn doc_tep_co_tran_io(path: &Path, max: u64) -> std::io::Result<String> {
+    use std::io::Read;
+    let meta = std::fs::metadata(path)?;
+    if !meta.is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
+    if meta.len() > max {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("vượt trần {max} byte"),
+        ));
+    }
+    let f = std::fs::File::open(path)?;
+    let mut raw = Vec::new();
+    f.take(max.saturating_add(1)).read_to_end(&mut raw)?;
+    if raw.len() as u64 > max {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("vượt trần {max} byte"),
+        ));
+    }
+    String::from_utf8(raw).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "stream did not contain valid UTF-8",
+        )
+    })
+}
+
 /// **ST-100**: cache **nội dung tệp phụ** theo `(đường dẫn, mtime, size)` — chỉ dùng cho LSP; tệp chính
 /// lấy từ buffer. `mtime` đổi ⇒ đọc lại; `didClose` ⇒ [`xoa_cache_phu`].
 struct MucTepPhu {
@@ -73,12 +111,24 @@ impl LoadState {
         let meta = std::fs::metadata(path)?;
         let mtime = meta.modified().ok();
         let size = meta.len();
+        if !meta.is_file() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "không phải tệp thường",
+            ));
+        }
+        if size > TRAN_TEP_NGUON_BYTES {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("vượt trần {TRAN_TEP_NGUON_BYTES} byte"),
+            ));
+        }
         if let Some(m) = self.cache_phu.get(path) {
             if m.mtime == mtime && m.size == size {
                 return Ok(m.text.clone());
             }
         }
-        let text = std::fs::read_to_string(path)?;
+        let text = doc_tep_co_tran_io(path, TRAN_TEP_NGUON_BYTES)?;
         self.cache_phu.insert(
             path.to_path_buf(),
             MucTepPhu {
@@ -150,6 +200,30 @@ mod tests_overlay {
         assert_eq!(doc_cache_phu(&moi).unwrap(), "moi\n");
         xoa_noi_dung_mo(&moi);
         assert!(doc_cache_phu(&moi).is_err());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1059_doc_tep_phu_chan_qua_tran_va_fifo() {
+        let d = std::env::temp_dir().join(format!("vis-phu-tran-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("lon.vis");
+        let f = std::fs::File::create(&p).unwrap();
+        f.set_len(16 * 1024 * 1024 + 1).unwrap();
+        drop(f);
+        let e = doc_cache_phu(&p).unwrap_err();
+        assert!(e.to_string().contains("vượt trần"), "{e}");
+        #[cfg(unix)]
+        {
+            let fifo = d.join("fifo.vis");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let e2 = doc_cache_phu(&fifo).unwrap_err();
+            assert!(e2.to_string().contains("tệp thường"), "{e2}");
+        }
         let _ = std::fs::remove_dir_all(&d);
     }
 }
