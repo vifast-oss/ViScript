@@ -158,7 +158,10 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             Err(ma) => return ma,
         }
     } else {
-        match std::fs::read_to_string(&tep) {
+        match crate::cli::fmt::doc_tep_chuoi(
+            std::path::Path::new(&tep),
+            crate::cli::fmt::TRAN_STDIN_BYTES,
+        ) {
             Ok(t) => t,
             Err(e) => {
                 eprintln!("vis run: không đọc được `{tep}`: {e}");

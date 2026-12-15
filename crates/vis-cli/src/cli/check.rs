@@ -192,7 +192,10 @@ fn check_mode(
     kiem_kieu: bool,
     lang: Lang,
 ) -> Result<(), ChanDoanCheck> {
-    if let Err(e) = std::fs::read_to_string(path) {
+    if let Err(e) = crate::cli::fmt::doc_tep_chuoi(
+        std::path::Path::new(path),
+        crate::cli::fmt::TRAN_STDIN_BYTES,
+    ) {
         return Err(ChanDoanCheck {
             ma: "VS0201",
             line: 1,
@@ -311,7 +314,10 @@ fn severity_cua(s: vis_diag::Severity) -> &'static str {
 /// **ST-101**: như [`check_mode`] nhưng trả **mọi** chẩn đoán (giữ thứ tự phát hiện) — cho `--json`.
 /// `vis check` TAP vẫn chỉ báo chẩn đoán **đầu** như trước; JSON cần đủ.
 fn check_all(path: &str, cho_ngoai: bool, kiem_kieu: bool) -> KetQuaCheck {
-    if let Err(e) = std::fs::read_to_string(path) {
+    if let Err(e) = crate::cli::fmt::doc_tep_chuoi(
+        std::path::Path::new(path),
+        crate::cli::fmt::TRAN_STDIN_BYTES,
+    ) {
         return ket_qua_loi_io(path, e.to_string());
     }
     match modules::load_full(path, cho_ngoai, kiem_kieu) {
@@ -703,7 +709,11 @@ fn sua_mot_tep(
     bam_goc: &str,
     dry_run: bool,
 ) -> Result<usize, String> {
-    let raw = std::fs::read_to_string(abs).map_err(|e| format!("không đọc được `{hien}`: {e}"))?;
+    let raw = crate::cli::fmt::doc_tep_chuoi(
+        std::path::Path::new(abs),
+        crate::cli::fmt::TRAN_STDIN_BYTES,
+    )
+    .map_err(|e| format!("không đọc được `{hien}`: {e}"))?;
     if raw.contains("\r\n") || vis_syntax::lex::normalize_source(&raw) != raw {
         return Err(format!(
             "`{hien}` không ở dạng NFC/LF — không sửa để tránh lệch vị trí"

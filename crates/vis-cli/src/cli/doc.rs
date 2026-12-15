@@ -843,7 +843,8 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         let mut files: Vec<TaiLieuTep> = Vec::new();
         for fp in &files_p {
             let rel = rel_slash(p, fp);
-            let Ok(text) = std::fs::read_to_string(fp) else {
+            let Ok(text) = crate::cli::fmt::doc_tep_chuoi(fp, crate::cli::fmt::TRAN_STDIN_BYTES)
+            else {
                 eprintln!("vis doc: không đọc được `{}`", fp.display());
                 return ExitCode::from(2);
             };
@@ -913,7 +914,9 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     }
 
     // tệp đơn: giữ tương thích ngược
-    let Ok(text) = std::fs::read_to_string(&path_s) else {
+    let Ok(text) =
+        crate::cli::fmt::doc_tep_chuoi(Path::new(&path_s), crate::cli::fmt::TRAN_STDIN_BYTES)
+    else {
         eprintln!("vis doc: không đọc được `{path_s}`");
         return ExitCode::from(2);
     };

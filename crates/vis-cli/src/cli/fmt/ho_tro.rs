@@ -149,6 +149,30 @@ pub(crate) fn doc_stdin_bytes(max: usize) -> std::io::Result<Vec<u8>> {
     doc_tu_co_tran(std::io::stdin().lock(), max)
 }
 
+/// **ST-1058** — đọc tệp nguồn UTF-8 có trần `max` byte: kiểm `metadata` trước khi mở
+/// (FIFO/thiết bị bị loại không treo), rồi đọc handle bằng [`doc_tu_co_tran`] (`take(max+1)`).
+/// Symlink→tệp thường được đi theo (đường dẫn người dùng truyền tường minh).
+pub(crate) fn doc_tep_chuoi(p: &std::path::Path, max: usize) -> std::io::Result<String> {
+    let md = std::fs::metadata(p)?;
+    if !md.is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
+    if md.len() > max as u64 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("vượt trần {max} byte"),
+        ));
+    }
+    let f = std::fs::File::open(p)?;
+    let b = doc_tu_co_tran(f, max)?;
+    String::from_utf8(b).map_err(|_| {
+        std::io::Error::new(std::io::ErrorKind::InvalidData, "không phải UTF-8 hợp lệ")
+    })
+}
+
 /// **ST-1031** — ghi đè tệp nguyên tử (tmp `create_new` + fsync + rename + fsync cha),
 /// giữ quyền cũ và đi theo symlink tường minh tới đích thật (không tạo cửa sổ tệp cụt).
 pub(crate) fn ghi_tep_nguyen_tu(path: &std::path::Path, data: &[u8]) -> Result<(), String> {
@@ -257,5 +281,33 @@ mod tests {
         assert_eq!(ok, b"12345");
         let e = doc_tu_co_tran(std::io::Cursor::new(b"123456".to_vec()), 5).unwrap_err();
         assert_eq!(e.kind(), std::io::ErrorKind::InvalidData);
+    }
+    #[test]
+    fn st1058_doc_tep_chuoi_tran_va_loai_tep() {
+        let d = std::env::temp_dir().join(format!("vis-ho-tro-1058-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("a.vis");
+        std::fs::write(&p, b"12345").unwrap();
+        assert_eq!(doc_tep_chuoi(&p, 5).unwrap(), "12345");
+        assert!(doc_tep_chuoi(&p, 4)
+            .unwrap_err()
+            .to_string()
+            .contains("vượt trần"));
+        #[cfg(unix)]
+        {
+            let fifo = d.join("fifo");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let e = doc_tep_chuoi(&fifo, 100).unwrap_err();
+            assert!(e.to_string().contains("tệp thường"), "{e}");
+            let link = d.join("link.vis");
+            std::os::unix::fs::symlink(&p, &link).unwrap();
+            assert_eq!(doc_tep_chuoi(&link, 5).unwrap(), "12345");
+        }
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

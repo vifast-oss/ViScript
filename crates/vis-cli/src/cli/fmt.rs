@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 mod ho_tro;
 use ho_tro::{diff_dong, tep_json, xuat_fmt_diff, xuat_fmt_json};
-pub(crate) use ho_tro::{doc_stdin_bytes, ghi_tep_nguyen_tu, TRAN_STDIN_BYTES};
+pub(crate) use ho_tro::{doc_stdin_bytes, doc_tep_chuoi, ghi_tep_nguyen_tu, TRAN_STDIN_BYTES};
 
 /// **ST-85**: đếm dòng lệch thụt lề của `.vish` theo chuẩn **4 × độ sâu khối**; `None` nếu tệp
 /// không parse được (tab cũng là lỗi lexer `VS0107`).
@@ -419,7 +419,7 @@ enum KetQuaDoc {
 
 /// Đọc **một** tệp và gọi đúng formatter hiện có: `.vish` = chế độ lệnh, còn lại = script.
 fn doc_va_dinh_dang(path: &std::path::Path, opts: vis_fmt::FmtOptions) -> KetQuaDoc {
-    let src = match std::fs::read_to_string(path) {
+    let src = match ho_tro::doc_tep_chuoi(path, TRAN_STDIN_BYTES) {
         Ok(s) => s,
         Err(e) => return KetQuaDoc::DocLoi(e.to_string()),
     };
@@ -810,7 +810,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             if path.extension().map(|x| x != "vish").unwrap_or(true) {
                 continue;
             }
-            let Ok(src) = std::fs::read_to_string(path) else {
+            let Ok(src) = ho_tro::doc_tep_chuoi(path, TRAN_STDIN_BYTES) else {
                 continue;
             };
             if let Some(n) = dem_lech_thut_le(&src) {
