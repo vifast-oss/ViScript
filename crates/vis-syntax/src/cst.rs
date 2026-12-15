@@ -453,6 +453,20 @@ impl Cst {
         self.cmd_sexp = Some(sexp);
     }
 
+    /// **ST-954** — đánh dấu chỉ số token đang là lá trong cây (thay `HashSet<u32>`).
+    fn danh_dau_la_cua_cay(node: &Node, present: &mut [bool]) {
+        for e in &node.elems {
+            match e {
+                Elem::Token(i) => {
+                    if let Some(p) = present.get_mut(*i as usize) {
+                        *p = true;
+                    }
+                }
+                Elem::Node(c) => Self::danh_dau_la_cua_cay(c, present),
+            }
+        }
+    }
+
     /// Gắn **chú thích** (`COMMENT`/`DOC_COMMENT`) vào node sâu nhất chứa nó.
     ///
     /// Khoảng trắng không cần bước này (đã là gap); chú thích có token nên phải có mặt tường
@@ -470,12 +484,17 @@ impl Cst {
             })
             .map(|(i, _)| i as u32)
             .collect();
+        // **ST-954** — không có chú thích ⇒ `pending` chắc chắn rỗng; bỏ qua DFS/đánh dấu.
+        if comments.is_empty() {
+            return;
+        }
         // Bỏ qua chú thích đã có trong cây (parser đã bỏ chú thích khỏi luồng cú pháp, nhưng
         // hàm này phải idempotent để test/harness dựng cây tay cũng gọi được).
-        let existing: std::collections::HashSet<u32> = self.leaves().into_iter().collect();
+        let mut present = vec![false; self.tokens.len()];
+        Self::danh_dau_la_cua_cay(&self.root, &mut present);
         let pending: std::collections::VecDeque<u32> = comments
             .into_iter()
-            .filter(|i| !existing.contains(i))
+            .filter(|i| !present.get(*i as usize).copied().unwrap_or(false))
             .collect();
         if pending.is_empty() {
             return;
@@ -867,6 +886,16 @@ mod tests {
             let (cst, text) = build(src);
             assert_eq!(cst.render(&text), text, "render phải lossless: {src:?}");
         }
+    }
+
+    #[test]
+    fn st954_attach_comments_khong_comment_idempotent() {
+        let (mut cst, text) = build("let x = 1\n");
+        let truoc = cst.leaves();
+        cst.attach_comments();
+        cst.attach_comments();
+        assert_eq!(cst.render(&text), text);
+        assert_eq!(cst.leaves(), truoc);
     }
 
     #[test]
