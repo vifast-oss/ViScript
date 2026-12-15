@@ -19,6 +19,17 @@ use super::vi_tri::khoang;
 const MAX_FILES: usize = 2000;
 const MAX_DEPTH: usize = 8;
 const MAX_SYMS: usize = 200;
+/// **ST-913** — trần byte cho từng tệp quét workspace (khớp cap body khung LSP).
+const MAX_TEP_BYTE: u64 = 16 * 1024 * 1024;
+
+fn doc_tep(p: &Path) -> Option<String> {
+    if let Ok(m) = std::fs::metadata(p) {
+        if m.len() > MAX_TEP_BYTE {
+            return None;
+        }
+    }
+    std::fs::read_to_string(p).ok()
+}
 
 fn la_tep(p: &Path) -> bool {
     matches!(
@@ -87,7 +98,7 @@ pub fn tra_loi_symbol(root: Option<&Path>, query: &str, id: &Value) -> Vec<u8> {
     gom(root, &mut files, 0);
     let mut out: Vec<Value> = Vec::new();
     for p in files {
-        let Ok(text) = std::fs::read_to_string(&p) else {
+        let Some(text) = doc_tep(&p) else {
             continue;
         };
         let mode = if p.extension().and_then(|e| e.to_str()) == Some("vish") {
@@ -158,7 +169,7 @@ pub(crate) fn thu_thap_van_ban_workspace(
         if !da_co.insert(uri.clone()) {
             continue;
         }
-        let Ok(text) = std::fs::read_to_string(&p) else {
+        let Some(text) = doc_tep(&p) else {
             continue;
         };
         let chuan = if text.contains('\r') {
@@ -185,7 +196,7 @@ pub fn tra_loi_definition(root: Option<&Path>, ten: &str, id: &Value) -> Vec<u8>
     gom(root, &mut files, 0);
     let mut locs: Vec<Value> = Vec::new();
     for p in files {
-        let Ok(text) = std::fs::read_to_string(&p) else {
+        let Some(text) = doc_tep(&p) else {
             continue;
         };
         let mode = if p.extension().and_then(|e| e.to_str()) == Some("vish") {

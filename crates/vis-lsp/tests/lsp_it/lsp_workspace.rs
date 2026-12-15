@@ -71,6 +71,15 @@ fn init_root(uri: &str) -> String {
     ]))
 }
 
+fn init_params(id: i64, params: Value) -> String {
+    so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(id)),
+        ("method", s("initialize")),
+        ("params", params),
+    ]))
+}
+
 fn symbol(id: i64, query: &str) -> String {
     so(&m(vec![
         ("jsonrpc", s("2.0")),
@@ -240,5 +249,135 @@ fn definition_xuyen_tep_khong_can_root() {
     assert!(
         body.contains(r#""line":0"#) && body.contains(r#""character":7"#),
         "phải trỏ đúng tên `alpha` (0:7): {body}"
+    );
+}
+
+// ===== ST-913: fallback workspaceFolders/rootPath, ưu tiên rootUri, double-init, trần 16 MiB =====
+
+#[test]
+fn workspace_symbol_qua_workspace_folders_va_root_path() {
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vis-lsp-wsf-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(d.join("a.vis"), "fn alpha():\n    print(1)\n").expect("a");
+    let uri = format!("file://{}", d.display());
+
+    let p_ws = m(vec![
+        ("rootUri", Value::none()),
+        (
+            "workspaceFolders",
+            Value::list(vec![m(vec![("uri", s(&uri)), ("name", s("ws"))])]),
+        ),
+    ]);
+    let vao = format!(
+        "{}{}",
+        khung(&init_params(1, p_ws)),
+        khung(&symbol(2, "alph"))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""name":"alpha""#),
+        "workspaceFolders phải được dùng: {body}"
+    );
+
+    let p_root = m(vec![("rootPath", s(&d.to_string_lossy()))]);
+    let vao = format!(
+        "{}{}",
+        khung(&init_params(1, p_root)),
+        khung(&symbol(2, "alph"))
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""name":"alpha""#),
+        "rootPath phải được dùng: {body}"
+    );
+}
+
+#[test]
+fn workspace_symbol_uu_tien_root_uri_va_khong_reset_khi_initialize_lai() {
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let a = std::env::temp_dir().join(format!("vis-lsp-wsa-{}-{n}", std::process::id()));
+    let b = std::env::temp_dir().join(format!("vis-lsp-wsb-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&a);
+    let _ = std::fs::remove_dir_all(&b);
+    std::fs::create_dir_all(&a).expect("a");
+    std::fs::create_dir_all(&b).expect("b");
+    std::fs::write(a.join("a.vis"), "fn alpha():\n    print(1)\n").expect("a");
+    std::fs::write(b.join("b.vis"), "fn beta():\n    print(2)\n").expect("b");
+    let ua = format!("file://{}", a.display());
+    let ub = format!("file://{}", b.display());
+
+    let p_uu_tien = m(vec![
+        ("rootUri", s(&ua)),
+        (
+            "workspaceFolders",
+            Value::list(vec![m(vec![("uri", s(&ub)), ("name", s("b"))])]),
+        ),
+    ]);
+    let vao = format!(
+        "{}{}",
+        khung(&init_params(1, p_uu_tien)),
+        khung(&symbol(2, ""))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""name":"alpha""#) && !body.contains(r#""name":"beta""#),
+        "rootUri phải thắng workspaceFolders: {body}"
+    );
+
+    let vao = format!(
+        "{}{}{}",
+        khung(&init_params(1, m(vec![("rootUri", s(&ua))]))),
+        khung(&init_params(2, m(vec![("rootUri", s(&ub))]))),
+        khung(&symbol(3, ""))
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&a);
+    let _ = std::fs::remove_dir_all(&b);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(
+        out.contains(
+            r#"{"jsonrpc":"2.0","id":2,"error":{"code":-32600,"message":"đã initialize","data":null}}"#
+        ),
+        "initialize lần hai phải lỗi: {out}"
+    );
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""name":"alpha""#) && !body.contains(r#""name":"beta""#),
+        "root phiên đầu phải giữ nguyên: {body}"
+    );
+}
+
+#[test]
+fn workspace_symbol_bo_tep_qua_16_mib() {
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vis-lsp-wsbig-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(d.join("a.vis"), "fn alpha():\n    print(1)\n").expect("a");
+    let mut lon = String::with_capacity(16 * 1024 * 1024 + 128);
+    while lon.len() <= 16 * 1024 * 1024 {
+        lon.push_str("# pad\n");
+    }
+    lon.push_str("fn khung_lon():\n    print(1)\n");
+    std::fs::write(d.join("zzz_khung_lon.vis"), &lon).expect("lon");
+    let uri = format!("file://{}", d.display());
+    let vao = format!("{}{}", khung(&init_root(&uri)), khung(&symbol(2, "")));
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""name":"alpha""#), "thiếu alpha: {body}");
+    assert!(
+        !body.contains("khung_lon"),
+        "tệp >16 MiB phải bị bỏ qua: {body}"
     );
 }

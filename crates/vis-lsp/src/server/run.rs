@@ -113,16 +113,96 @@ pub fn run(args: &[String]) -> ExitCode {
             }
             continue;
         };
+        // **ST-913**: sau shutdown chỉ còn `exit`; request khác ⇒ -32600, notification bị bỏ.
+        if da_shutdown && method != "exit" {
+            if let Some(id) = &id {
+                gui!(jsonrpc::loi(
+                    id,
+                    -32600,
+                    "server đã shutdown",
+                    Value::none()
+                ));
+            }
+            continue;
+        }
+        // **ST-913**: `initialize` chỉ một lần; lần hai giữ nguyên root phiên đầu.
+        if method == "initialize" && da_khoi_tao {
+            if let Some(id) = &id {
+                gui!(jsonrpc::loi(id, -32600, "đã initialize", Value::none()));
+            }
+            continue;
+        }
+        // **ST-913**: request có id nhưng thiếu/sai params bắt buộc ⇒ -32602 (không treo client).
+        if da_khoi_tao {
+            if let Some(id) = &id {
+                let thieu = match method.as_str() {
+                    "textDocument/completion"
+                    | "textDocument/hover"
+                    | "textDocument/definition"
+                    | "textDocument/typeDefinition"
+                    | "textDocument/implementation"
+                    | "textDocument/signatureHelp"
+                    | "textDocument/prepareRename"
+                    | "textDocument/documentHighlight"
+                    | "textDocument/references" => jsonrpc::vi_tri_van_ban(kv).is_none(),
+                    "textDocument/rename" => {
+                        jsonrpc::vi_tri_van_ban(kv).is_none()
+                            || jsonrpc::lay_params(kv)
+                                .and_then(|p| match p {
+                                    Value::Map(p) => jsonrpc::lay(p, "newName"),
+                                    _ => None,
+                                })
+                                .and_then(jsonrpc::chuoi)
+                                .is_none()
+                    }
+                    "textDocument/documentSymbol"
+                    | "textDocument/codeLens"
+                    | "textDocument/semanticTokens/full"
+                    | "textDocument/inlayHint"
+                    | "textDocument/foldingRange"
+                    | "textDocument/formatting"
+                    | "textDocument/codeAction" => jsonrpc::uri_cua(kv).is_none(),
+                    _ => false,
+                };
+                if thieu {
+                    gui!(jsonrpc::loi(
+                        id,
+                        -32602,
+                        "tham số không hợp lệ",
+                        Value::none()
+                    ));
+                    continue;
+                }
+            }
+        }
         match method.as_str() {
             "initialize" => {
                 da_khoi_tao = true;
                 let root = jsonrpc::lay_params(kv)
                     .and_then(|p| match p {
-                        Value::Map(p) => jsonrpc::lay(p, "rootUri"),
+                        Value::Map(p) => {
+                            let tu_uri = |v: Option<&Value>| {
+                                v.and_then(jsonrpc::chuoi).and_then(uri_thanh_duong)
+                            };
+                            tu_uri(jsonrpc::lay(p, "rootUri"))
+                                .or_else(|| {
+                                    jsonrpc::lay(p, "workspaceFolders").and_then(|v| match v {
+                                        Value::List(xs) => xs.iter().find_map(|f| match f {
+                                            Value::Map(f) => tu_uri(jsonrpc::lay(f, "uri")),
+                                            _ => None,
+                                        }),
+                                        _ => None,
+                                    })
+                                })
+                                .or_else(|| {
+                                    jsonrpc::lay(p, "rootPath")
+                                        .and_then(jsonrpc::chuoi)
+                                        .filter(|s| std::path::Path::new(*s).is_absolute())
+                                        .map(str::to_string)
+                                })
+                        }
                         _ => None,
                     })
-                    .and_then(jsonrpc::chuoi)
-                    .and_then(uri_thanh_duong)
                     .map(std::path::PathBuf::from);
                 host.dat_root(root);
                 if let Some(id) = id {

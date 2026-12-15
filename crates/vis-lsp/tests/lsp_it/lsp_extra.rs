@@ -336,3 +336,130 @@ fn lsp_completion_sau_std_lieu_module() {
         "thiếu module str: {body}"
     );
 }
+
+// ===== ST-913: params thiếu ⇒ -32602, shutdown, double initialize =====
+
+#[test]
+fn lsp_thieu_params_tra_32602_khong_treo() {
+    let text = "fn add(a: int) -> int:\n    a\n\nfn main():\n    print(add(1))\n";
+    let thieu_completion = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(42)),
+        ("method", s("textDocument/completion")),
+        (
+            "params",
+            m(vec![("textDocument", m(vec![("uri", s(URI))]))]),
+        ),
+    ]));
+    let thieu_doc_symbol = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(44)),
+        ("method", s("textDocument/documentSymbol")),
+        ("params", m(vec![])),
+    ]));
+    let thieu_rename = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(45)),
+        ("method", s("textDocument/rename")),
+        (
+            "params",
+            m(vec![
+                ("textDocument", m(vec![("uri", s(URI))])),
+                ("position", pos(0, 4)),
+            ]),
+        ),
+    ]));
+    let thong_bao_thieu = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("method", s("textDocument/completion")),
+        ("params", m(vec![])),
+    ]));
+    let vao = format!(
+        "{}{}{}{}{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&thieu_completion),
+        khung(&thieu_doc_symbol),
+        khung(&thieu_rename),
+        khung(&thong_bao_thieu),
+        khung(&hover(43, URI, 0, 4))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    for id in [42, 44, 45] {
+        let f = format!(
+            r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":-32602,"message":"tham số không hợp lệ","data":null}}}}"#
+        );
+        assert!(out.contains(&f), "thiếu frame -32602 id {id}: {out}");
+    }
+    assert_eq!(
+        out.matches(r#""code":-32602"#).count(),
+        3,
+        "notification không được sinh frame: {out}"
+    );
+    let body = frame_cuoi(&out);
+    assert!(
+        body.starts_with(r#"{"jsonrpc":"2.0","id":43,"result""#),
+        "server phải còn sống sau lỗi params: {body}"
+    );
+}
+
+#[test]
+fn lsp_sau_shutdown_bi_chan() {
+    let shutdown = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(90)),
+        ("method", s("shutdown")),
+        ("params", m(vec![])),
+    ]));
+    let exit = so(&m(vec![("jsonrpc", s("2.0")), ("method", s("exit"))]));
+    let vao = format!(
+        "{}{}{}{}{}",
+        khung(&init()),
+        khung(&shutdown),
+        khung(&hover(91, URI, 0, 4)),
+        khung(&did_open(URI, "fn main():\n    pass\n")),
+        khung(&exit)
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "exit sau shutdown phải mã 0; stderr: {err}");
+    assert!(
+        out.contains(
+            r#"{"jsonrpc":"2.0","id":91,"error":{"code":-32600,"message":"server đã shutdown","data":null}}"#
+        ),
+        "request sau shutdown phải nhận -32600: {out}"
+    );
+    assert!(
+        !out.contains(r#""id":91,"result""#),
+        "không được xử lý request sau shutdown: {out}"
+    );
+}
+
+#[test]
+fn lsp_initialize_lan_hai_bi_chan() {
+    let init2 = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(2)),
+        ("method", s("initialize")),
+        ("params", m(vec![])),
+    ]));
+    let vao = format!(
+        "{}{}{}{}",
+        khung(&init()),
+        khung(&init2),
+        khung(&did_open(URI, "fn main():\n    pass\n")),
+        khung(&hover(3, URI, 0, 4))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(
+        out.contains(
+            r#"{"jsonrpc":"2.0","id":2,"error":{"code":-32600,"message":"đã initialize","data":null}}"#
+        ),
+        "initialize lần hai phải nhận -32600: {out}"
+    );
+    assert!(
+        frame_cuoi(&out).starts_with(r#"{"jsonrpc":"2.0","id":3,"result""#),
+        "phiên đầu phải còn sống: {out}"
+    );
+}

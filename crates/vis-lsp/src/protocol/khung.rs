@@ -75,11 +75,16 @@ impl<R: BufRead> Doc<R> {
                 continue; // header lạ không có `:` — bỏ qua
             };
             if k.trim().eq_ignore_ascii_case("content-length") {
-                content_length = Some(
-                    v.trim()
-                        .parse::<usize>()
-                        .map_err(|_| format!("Content-Length không hợp lệ: `{}`", v.trim()))?,
-                );
+                let moi = v
+                    .trim()
+                    .parse::<usize>()
+                    .map_err(|_| format!("Content-Length không hợp lệ: `{}`", v.trim()))?;
+                if let Some(cu) = content_length {
+                    if cu != moi {
+                        return Err(format!("Content-Length trùng khác giá trị: {cu} ≠ {moi}"));
+                    }
+                }
+                content_length = Some(moi);
             }
         }
         let n = content_length.ok_or("frame LSP thiếu `Content-Length`")?;
@@ -224,5 +229,30 @@ mod st240_tests {
             d.doc_frame().expect("Interrupted phải retry"),
             Some(body.to_vec())
         );
+    }
+
+    #[test]
+    fn content_length_trung_cung_gia_tri_va_khac_gia_tri() {
+        let body = br#"{"jsonrpc":"2.0"}"#;
+        let ok = format!(
+            "Content-Length: {n}\r\nContent-Length: {n}\r\n\r\n{}",
+            String::from_utf8_lossy(body),
+            n = body.len()
+        );
+        let mut d = Doc::moi(Cursor::new(ok.into_bytes()));
+        assert_eq!(
+            d.doc_frame().expect("trùng cùng giá trị"),
+            Some(body.to_vec())
+        );
+
+        let bad = format!(
+            "Content-Length: {}\r\nContent-Length: {}\r\n\r\n{}",
+            body.len(),
+            body.len() + 1,
+            String::from_utf8_lossy(body)
+        );
+        let mut d = Doc::moi(Cursor::new(bad.into_bytes()));
+        let e = d.doc_frame().expect_err("trùng khác giá trị phải lỗi");
+        assert!(e.contains("trùng khác giá trị"), "{e}");
     }
 }
