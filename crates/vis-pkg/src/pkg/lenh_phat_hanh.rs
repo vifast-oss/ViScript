@@ -202,10 +202,11 @@ fn tmp_publish_con_song(p: &Path) -> bool {
     let Some(ten) = p.file_name().and_then(|s| s.to_str()) else {
         return true;
     };
+    // **ST-984**: lấy đoạn sau ".tmp-" CUỐI CÙNG (đúng `<pid>-<stamp>` thật) — tên gói chứa
+    // ".tmp-" (vd `a.tmp-5.json.tmp-<pid>-<stamp>`) không còn làm lệch pid như `split().nth(1)` cũ.
     let Some(pid) = ten
-        .split(".tmp-")
-        .nth(1)
-        .and_then(|s| s.split('-').next())
+        .rsplit_once(".tmp-")
+        .and_then(|(_, sau)| sau.split('-').next())
         .and_then(|s| s.parse::<u32>().ok())
     else {
         return true;
@@ -400,6 +401,17 @@ mod tests {
         drop(f);
         let song = file(&format!("y.tar.gz.tmp-{}-1", std::process::id()));
         std::fs::write(&song, b"song").unwrap();
+        // **ST-984**: tên gói chứa ".tmp-" — pid thật nằm ở đoạn cuối.
+        let giu_la = file(&format!("a.tmp-999999.tar.gz.tmp-{}-1", std::process::id()));
+        std::fs::write(&giu_la, b"song").unwrap();
+        let xoa_la = file(&format!("b.tmp-{}.tar.gz.tmp-999999-1", std::process::id()));
+        std::fs::write(&xoa_la, b"cu").unwrap();
+        let f2 = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&xoa_la)
+            .unwrap();
+        f2.set_modified(t).unwrap();
+        drop(f2);
         let khong_parse = file("khong.tmp-abc");
         std::fs::write(&khong_parse, b"x").unwrap();
         let thu_muc = file("dir.tmp-999999-2");
@@ -409,6 +421,11 @@ mod tests {
         don_tmp_publish(&d);
         assert!(!cu.exists(), "tmp pid chết phải bị dọn");
         assert!(song.exists(), "tmp pid đang sống phải được giữ");
+        assert!(
+            giu_la.exists(),
+            "pid thật (đoạn cuối) đang sống ⇒ giữ dù tên gói chứa .tmp-"
+        );
+        assert!(!xoa_la.exists(), "pid thật ở đoạn cuối đã chết ⇒ dọn");
         assert!(khong_parse.exists(), "tên không parse được phải được giữ");
         assert!(thu_muc.exists(), "thư mục không được xoá");
         assert!(thuong.exists(), "tệp thường khác không được xoá");
