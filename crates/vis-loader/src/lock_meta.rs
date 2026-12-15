@@ -474,48 +474,24 @@ const TRAN_LOCK_BYTES: u64 = 16 * 1024 * 1024;
 
 /// Đọc `vis.lock` v4; vắng tệp + `!bat_buoc` ⇒ [`Khoa::default`].
 pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
-    use std::io::Read;
-    // **ST-1074**: kiểm tệp thường + cỡ trước khi mở để `vis.lock` là FIFO không treo
-    // (metadata đi theo symlink như hành vi cũ); rồi kiểm lại trên handle chống đua.
-    match std::fs::metadata(duong) {
-        Ok(md) if !md.is_file() || md.len() > TRAN_LOCK_BYTES => {
+    // **ST-1170**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), giữ chính sách theo symlink.
+    let bytes = match vis_core::host::fsio::doc_tep_thuong_co_tran(duong, TRAN_LOCK_BYTES, false) {
+        Ok(b) => b,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound && !bat_buoc => {
+            return Ok(Khoa::default())
+        }
+        Err(e)
+            if e.kind() == std::io::ErrorKind::InvalidData
+                && (e.to_string() == "không phải tệp thường"
+                    || e.to_string().starts_with("vượt trần ")) =>
+        {
             return Err(format!(
                 "không đọc được `{}`: không phải tệp thường hoặc vượt trần {TRAN_LOCK_BYTES} byte",
                 duong.display()
             ));
         }
-        Ok(_) => {}
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound && !bat_buoc => {
-            return Ok(Khoa::default())
-        }
-        Err(e) => return Err(format!("không đọc được `{}`: {e}", duong.display())),
-    }
-    let f = match std::fs::File::open(duong) {
-        Ok(f) => f,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound && !bat_buoc => {
-            return Ok(Khoa::default())
-        }
         Err(e) => return Err(format!("không đọc được `{}`: {e}", duong.display())),
     };
-    let meta = f
-        .metadata()
-        .map_err(|e| format!("không đọc được `{}`: {e}", duong.display()))?;
-    if !meta.is_file() || meta.len() > TRAN_LOCK_BYTES {
-        return Err(format!(
-            "không đọc được `{}`: không phải tệp thường hoặc vượt trần {TRAN_LOCK_BYTES} byte",
-            duong.display()
-        ));
-    }
-    let mut bytes = Vec::new();
-    f.take(TRAN_LOCK_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|e| format!("không đọc được `{}`: {e}", duong.display()))?;
-    if bytes.len() as u64 > TRAN_LOCK_BYTES {
-        return Err(format!(
-            "không đọc được `{}`: vượt trần {TRAN_LOCK_BYTES} byte",
-            duong.display()
-        ));
-    }
     let text =
         std::str::from_utf8(&bytes).map_err(|e| loi_lock(&format!("không phải UTF-8: {e}")))?;
     let trim = text.trim_start();
