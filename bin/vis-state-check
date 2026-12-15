@@ -136,6 +136,212 @@ def doc_lines_effective(text: str, historical_quotes: bool) -> list[tuple[int, s
     return out
 
 
+def _mask_rust(text: str) -> tuple[str, list[tuple[int, int, str]]]:
+    """Che son comment/string literal (giữ độ dài, giữ newline) + danh sách string literal.
+
+    Dùng cho parity-guard: cấu trúc `for ... in [...]` chỉ quét ngoài comment/string,
+    còn giá trị literal `"--vm"`/`"run"` lấy từ danh sách string đã ghi lại.
+    """
+    n = len(text)
+    out = list(text)
+    strings: list[tuple[int, int, str]] = []
+
+    def blank(a: int, b: int) -> None:
+        for k in range(a, b):
+            if out[k] != "\n":
+                out[k] = " "
+
+    i = 0
+    while i < n:
+        c = text[i]
+        if c == "/" and i + 1 < n and text[i + 1] == "/":
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            blank(i, j)
+            i = j
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "*":
+            j = i + 2
+            depth = 1
+            while j < n and depth:
+                if text.startswith("/*", j):
+                    depth += 1
+                    j += 2
+                elif text.startswith("*/", j):
+                    depth -= 1
+                    j += 2
+                else:
+                    j += 1
+            blank(i, j)
+            i = j
+            continue
+        raw_start = i
+        j = i
+        if c == "b" and j + 1 < n and text[j + 1] == "r":
+            j += 1
+        if text[j] == "r":
+            k = j + 1
+            hashes = 0
+            while k < n and text[k] == "#":
+                hashes += 1
+                k += 1
+            if k < n and text[k] == '"':
+                end_marker = '"' + "#" * hashes
+                end = text.find(end_marker, k + 1)
+                if end < 0:
+                    end = n
+                    val = text[k + 1 : end]
+                else:
+                    val = text[k + 1 : end]
+                    end += len(end_marker)
+                strings.append((raw_start, end, val))
+                blank(raw_start, end)
+                i = end
+                continue
+        if c == '"':
+            j = i + 1
+            esc = False
+            while j < n:
+                if esc:
+                    esc = False
+                elif text[j] == "\\":
+                    esc = True
+                elif text[j] == '"':
+                    j += 1
+                    break
+                j += 1
+            strings.append((i, j, text[i + 1 : j - 1]))
+            blank(i, j)
+            i = j
+            continue
+        if c == "'":
+            j = i + 1
+            if j < n and text[j] == "\\":
+                j += 2
+            else:
+                j += 1
+            if j < n and text[j] == "'":
+                blank(i, j + 1)
+                i = j + 1
+                continue
+        i += 1
+    return "".join(out), strings
+
+
+def check_parity_guard(root: Path, loi: list[str]) -> None:
+    """**ST-1012** — chống tái phát parity VM–VM sau ST-880b (đề xuất st1008 parity-guard).
+
+    - P1: mảng/tuple args CLI trùng lặp trong cùng `for ... in [...]`.
+    - P2: `let _ = vm;` (nhánh interp bị vô hiệu hoá thầm lặng).
+    - P3: literal `"--vm"` dùng làm cờ CLI thật (trừ test âm `st880b_go_vm.rs`).
+    Thư mục thiếu (`crates/vis-cli/tests`) ⇒ bỏ qua để fixtures sổ cũ giữ xanh.
+    """
+    tests = root / "crates/vis-cli/tests"
+    if not tests.is_dir():
+        return
+    for p in sorted(tests.rglob("*.rs")):
+        if not p.is_file():
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        rel = str(p.relative_to(root))
+        masked, strings = _mask_rust(text)
+        # P2: `let _ = vm;`
+        for m in re.finditer(r"\blet\s+_\s*=\s*vm\s*;", masked):
+            ln = text.count("\n", 0, m.start()) + 1
+            loi.append(f"PARITY {rel}:{ln}: `let _ = vm` vô hiệu hoá nhánh interp — thêm --interp")
+        # P1: `for <pat> in (vec!)?[ ... ]` với phần tử mảng/tuple CLI trùng
+        for m in re.finditer(
+            r"\bfor\s+(?:\([^)]*\)|[A-Za-z_][A-Za-z0-9_]*)\s+in\s+(?:vec!)?\[", masked
+        ):
+            ob = m.end() - 1
+            depth = 0
+            cb = -1
+            for k in range(ob, len(masked)):
+                if masked[k] == "[":
+                    depth += 1
+                elif masked[k] == "]":
+                    depth -= 1
+                    if depth == 0:
+                        cb = k
+                        break
+            if cb < 0:
+                continue
+            inner = masked[ob + 1 : cb]
+            elems = []
+            dep = 0
+            st = 0
+            for k, ch in enumerate(inner):
+                if ch in "([{":
+                    dep += 1
+                elif ch in ")]}":
+                    dep -= 1
+                elif ch == "," and dep == 0:
+                    elems.append(text[ob + 1 + st : ob + 1 + k])
+                    st = k + 1
+            elems.append(text[ob + 1 + st : cb])
+            norms = []
+            for e in elems:
+                norm = re.sub(r"\s+", " ", e).strip()
+                if not norm:
+                    continue
+                # chỉ xét phần tử dạng mảng/tuple có literal giống args CLI
+                if not re.search(r'"(?:--[^"]*|run|check|test|bench|build)"', norm):
+                    continue
+                if not (norm.startswith("&[") or norm.startswith("vec![") or norm.startswith("[") or norm.startswith("(")):
+                    continue
+                norms.append(norm)
+            seen = {}
+            for norm in norms:
+                if norm in seen:
+                    seen[norm] += 1
+                else:
+                    seen[norm] = 1
+            for norm, cnt in seen.items():
+                if cnt > 1:
+                    ln = text.count("\n", 0, m.start()) + 1
+                    loi.append(
+                        f"PARITY {rel}:{ln}: mảng args CLI trùng {cnt} lần trong vòng for: {norm[:100]}"
+                    )
+        # P3: literal `"--vm"` là cờ CLI thật (không phải nhãn/sentinel/args sau `--`)
+        if p.name == "st880b_go_vm.rs":
+            continue
+        for s, e, val in strings:
+            if val != "--vm":
+                continue
+            ln = text.count("\n", 0, s) + 1
+            pre = text[max(0, s - 24) : s]
+            if re.search(r"\.arg\(\s*$", pre):
+                loi.append(f"PARITY {rel}:{ln}: `.arg(\"--vm\")` — cờ --vm đã bị gỡ")
+                continue
+            stack: list[int] = []
+            for idx, ch in enumerate(masked[:s]):
+                if ch == "[":
+                    stack.append(idx)
+                elif ch == "]" and stack:
+                    stack.pop()
+            if not stack:
+                continue
+            ob = stack[-1]
+            depth = 0
+            cb = -1
+            for idx in range(ob, len(masked)):
+                if masked[idx] == "[":
+                    depth += 1
+                elif masked[idx] == "]":
+                    depth -= 1
+                    if depth == 0:
+                        cb = idx
+                        break
+            if cb < 0:
+                continue
+            vals = [(a, b, v) for (a, b, v) in strings if ob < a < cb]
+            if not any(v in {"run", "check", "test", "bench", "build"} for _, _, v in vals):
+                continue
+            if any(v == "--" and a < s for a, _, v in vals):
+                continue
+            loi.append(f"PARITY {rel}:{ln}: mảng args CLI chứa `\"--vm\"` — cờ --vm đã bị gỡ")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Đối chiếu số liệu sổ điều khiển ViScript")
     ap.add_argument("--root", default=str(ROOT), help="gốc repo (mặc định: repo hiện tại)")
@@ -362,6 +568,7 @@ def main(argv: list[str] | None = None) -> int:
         ):
             loi.append(f"SỐ-LIỆU exit-3: {rel} còn ghi mã 3 là Reserved")
 
+    check_parity_guard(root, loi)
     if loi:
         for line in loi:
             print(line)

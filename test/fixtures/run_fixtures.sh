@@ -17,7 +17,7 @@ REAL_GREP="$(command -v grep)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..57"
+echo "1..61"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -546,5 +546,52 @@ mkdir -p "$tmp/57/stubbin"
 printf '#!/bin/sh\nexit 1\n' >"$tmp/57/stubbin/df"; chmod +x "$tmp/57/stubbin/df"
 expect_fail_b "B: vis-gc-targets df hỏng bị bắt" "không đọc được dung lượng trống" \
     env PATH="$tmp/57/stubbin:$PATH" bash "$VIS_ROOT/bin/vis-gc-targets"
+# --- parity-guard (ST-1012): chống test parity VM–VM tái phát ---
+mk_pg() {
+    local d="$1"
+    mkdir -p "$d/agent" "$d/crates/x/src" "$d/crates/vis-cli/tests"
+    printf '// x\n' > "$d/crates/x/src/a.rs"
+    { echo '# SPDX-License-Identifier: MIT OR Apache-2.0'; printf 'f\tf()\n'; } > "$d/agent/API-STD.txt"
+    { echo '# SPDX-License-Identifier: MIT OR Apache-2.0'; printf 'VS0001\tx\n'; } > "$d/agent/API-CODES.txt"
+    { echo '# SPDX-License-Identifier: MIT OR Apache-2.0'; echo '| ST-1 | x |'; } > "$d/agent/QUEUE.md"
+    { echo '# Trạng thái hiện hành ViScript (API-STD 1/1 module · `1` QUEUE (cuối `ST-1` DONE))'
+      echo '- **Kiến trúc & Chất lượng kho**: `API-STD = 1`, `API-CODES = 1`, `R8 = 1/40`, max `src/` 1 dòng (`crates/x/src/a.rs`)'
+    } > "$d/agent/ACTIVE.md"
+}
+# 58) mảng args CLI trùng trong vòng for ⇒ đỏ
+mk_pg "$tmp/58"
+cat >"$tmp/58/crates/vis-cli/tests/p1.rs" <<'EOS'
+fn t() {
+    for co in [&["--time"][..], &["--time"][..]] {}
+}
+EOS
+expect_fail_dev "parity-guard: mảng args trùng bị bắt" "PARITY" "$SL" --root "$tmp/58"
+# 59) let _ = vm ⇒ đỏ
+mk_pg "$tmp/59"
+cat >"$tmp/59/crates/vis-cli/tests/p2.rs" <<'EOS'
+fn f(vm: bool) {
+    let _ = vm;
+}
+EOS
+expect_fail_dev "parity-guard: let _ = vm bị bắt" "PARITY" "$SL" --root "$tmp/59"
+# 60) truyền --vm như cờ CLI thật ⇒ đỏ
+mk_pg "$tmp/60"
+cat >"$tmp/60/crates/vis-cli/tests/p3.rs" <<'EOS'
+fn t() {
+    let _ = chay(&["run", "--vm", "x"]);
+}
+EOS
+expect_fail_dev "parity-guard: cờ --vm CLI bị bắt" "PARITY" "$SL" --root "$tmp/60"
+# 61) nhãn sentinel --vm, sau `--`, và cặp interp/VM hợp lệ ⇒ xanh
+mk_pg "$tmp/61"
+cat >"$tmp/61/crates/vis-cli/tests/ok.rs" <<'EOS'
+fn t() {
+    if engine == "--vm" {}
+    let _ = chay("--vm");
+    for co in [&["--time"][..], &["--time", "--interp"][..]] {}
+    Command::new("vis").arg("run").arg("--").args(["--time", "--vm"]);
+}
+EOS
+expect_ok_cmd "parity-guard: sentinel/sau --/hai engine xanh" "$SL" --root "$tmp/61"
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"

@@ -6,7 +6,7 @@
 | `vis` | chạy chương trình `.vis` (shim gọi `crates/vis-cli`) | mọi người |
 | `vis-dev` | cổng phát triển: `check`, `gate --fast`, `core-test`, `nightly`, `doc-examples`, `rules` | người đóng góp |
 | `vis-docs-check` | cổng tài liệu: liên kết tương đối, index archive/DECISIONS, trần `STATE`/`ROADMAP`/`HOST`/`SO-NO` (`--self-test`) | người đóng góp |
-| `vis-state-check` | đối chiếu số liệu sống (`API-STD`, `API-CODES`, QUEUE, R8, tệp `src/` lớn nhất) với `ACTIVE`/`STATE`/`ROADMAP`, phiên bản 3 điểm, số SPEC/WASI/bench và token tài liệu lỗi thời (ST-885); là R11 của `vis-dev rules` (`--root`, `--quiet`) | người đóng góp |
+| `vis-state-check` | đối chiếu số liệu sống (`API-STD`, `API-CODES`, QUEUE, R8, tệp `src/` lớn nhất) với `ACTIVE`/`STATE`/`ROADMAP`, phiên bản 3 điểm, số SPEC/WASI/bench và token tài liệu lỗi thời (ST-885); là R11 của `vis-dev rules` (`--root`, `--quiet`) và có parity-guard chống test parity VM–VM tái phát (ST-1012) | người đóng góp |
 | `vis-release` | build + stage artifact phát hành `vis` + đóng gói `channel-*.json`/`SHA256SUMS` (không kèm `test-child`); **`visup` build riêng** `cargo build --release -p vis-up --bin visup --features net-sig` | phát hành |
 | `vis-release-assets` | lắp 13 asset từ stage 4 host + `.vsix` có sẵn (kiểm sha/size–channel, Identity vsix, `date`, `SHA256SUMS` 12 dòng; fail-closed); không build/tag/push | phát hành |
 | `vis-diff` | so sánh kết quả hai lần chạy (differential) | kiểm thử |
