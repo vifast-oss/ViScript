@@ -550,6 +550,40 @@ fn tao_thu_muc_de_quy(p: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// **ST-874 (VD-898)** — đọc dòng lười bằng `BufReader<File>`: mỗi pull đọc đủ một dòng,
+/// bỏ `\n` rồi `\r` cuối dòng — cùng ngữ nghĩa [`vis_core::host::chia_dong`].
+pub(crate) struct FileLines {
+    reader: std::io::BufReader<std::fs::File>,
+}
+
+impl FileLines {
+    pub(crate) fn mo(f: std::fs::File) -> Self {
+        Self {
+            reader: std::io::BufReader::new(f),
+        }
+    }
+}
+
+impl vis_core::host::LineReader for FileLines {
+    fn next_line(&mut self) -> Result<Option<String>, String> {
+        use std::io::BufRead as _;
+        let mut s = String::new();
+        match self.reader.read_line(&mut s) {
+            Ok(0) => Ok(None),
+            Ok(_) => {
+                if s.ends_with('\n') {
+                    s.pop();
+                    if s.ends_with('\r') {
+                        s.pop();
+                    }
+                }
+                Ok(Some(s))
+            }
+            Err(e) => Err(format!("không đọc được dòng: {e}")),
+        }
+    }
+}
+
 /// **Host hệ thống tệp** (ST-33) — `std::fs` **chỉ** ở đây; `vis-interp`/`vis-vm` chỉ thấy trait.
 ///
 /// Chốt an toàn (Agent 0 duyệt): **cho phép** đường dẫn tuyệt đối và `..` (không sandbox — consent
@@ -608,6 +642,14 @@ impl vis_core::host::FsHost for Runner {
         std::fs::read_to_string(p)
             .map(|s| vis_core::host::chia_dong(&s))
             .map_err(|e| format!("không đọc được `{p}`: {e}"))
+    }
+
+    /// **ST-874 (VD-898)**: mở `BufReader<File>` một lần — O(1) RAM, không nạp toàn tệp.
+    fn open_lines(&mut self, p: &str) -> Result<Box<dyn vis_core::host::LineReader>, String> {
+        self.nhat_ky("open_lines", p);
+        let f = std::fs::File::open(p)
+            .map_err(|e| format!("không đọc được `{p}`: {e}"))?;
+        Ok(Box::new(FileLines::mo(f)))
     }
 
     /// **VD-266**: tạo **một** thư mục (`create_dir`, không phải `mkdir -p`).

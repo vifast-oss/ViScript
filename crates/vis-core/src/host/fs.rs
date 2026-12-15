@@ -54,6 +54,33 @@ pub fn chia_dong(s: &str) -> Vec<String> {
     ds
 }
 
+/// **ST-874 (VD-898)** — nguồn dòng lười cho `fs.read_lines_stream` (O(1) RAM). Host trả
+/// reader sở hữu handle đã mở; mỗi lần `next_line` chỉ đọc đủ một dòng, bỏ `\r` cuối dòng và
+/// không sinh dòng rỗng cuối — cùng ngữ nghĩa [`chia_dong`].
+pub trait LineReader {
+    /// Dòng kế; `Ok(None)` hết tệp; `Err(msg)` lỗi đọc/UTF-8 giữa luồng.
+    fn next_line(&mut self) -> Result<Option<String>, String>;
+}
+
+/// Reader lười trên `Vec<String>` (mock/WASI/no-cap fallback) — giữ nguyên đường ống stream.
+pub struct VecLines {
+    lines: std::vec::IntoIter<String>,
+}
+
+impl VecLines {
+    pub fn new(lines: Vec<String>) -> Self {
+        Self {
+            lines: lines.into_iter(),
+        }
+    }
+}
+
+impl LineReader for VecLines {
+    fn next_line(&mut self) -> Result<Option<String>, String> {
+        Ok(self.lines.next())
+    }
+}
+
 pub trait FsHost {
     /// Đọc cả tệp thành chuỗi (UTF-8).
     fn read(&mut self, p: &str) -> Result<String, String>;
@@ -251,6 +278,13 @@ pub trait FsHost {
     /// Tầng `stdlib` kiểm `0..=255` **trước** khi gọi host (không ghi một phần vì dữ liệu sai);
     /// lỗi ghi ⇒ `Err` dữ liệu. Default: **chưa hỗ trợ**.
     fn write_bytes(&mut self, _p: &str, _data: &[u8]) -> Result<(), String> {
+        Err("chưa hỗ trợ".to_string())
+    }
+
+    /// **ST-874 (VD-898)**: mở **nguồn dòng lười** cho `fs.read_lines_stream` — O(1) RAM.
+    /// Host thật mở tệp qua đúng đường openat2/cap; lỗi mở ⇒ `Err` (dữ liệu), symlink/thoát gốc
+    /// giữ dấu `DAU_QUYEN` ⇒ `VS0604`. Default: chưa hỗ trợ.
+    fn open_lines(&mut self, _p: &str) -> Result<Box<dyn LineReader>, String> {
         Err("chưa hỗ trợ".to_string())
     }
 }

@@ -580,6 +580,10 @@ std_registry! {
     // ----- ST-793: 2 hàm tiện dụng thường gặp (append cuối giữ nguyên index cũ) -----
     ListMinMax => "list.min_max": [Ty::List(&Ty::Var(0))] -> Ty::Opt(&Ty::Tuple(&[Ty::Var(0), Ty::Var(0)])),
     MapValuesSorted => "map.values_sorted": [Ty::Map(&Ty::Var(1), &Ty::Var(2))] -> Ty::List(&Ty::Var(2)),
+    // ----- ST-874 (VD-898): streaming O(1) RAM, append cuối giữ nguyên index cũ -----
+    FsReadLinesStream => "fs.read_lines_stream": [Ty::Str] -> Ty::ResultStreamStrErr,
+    CsvStream => "csv.stream": [Ty::Str] -> Ty::ResultStreamListStrErr,
+    JsonDecodeLinesStream => "json.decode_lines_stream": [Ty::Str] -> Ty::ResultStreamJsonErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

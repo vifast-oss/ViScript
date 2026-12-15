@@ -241,6 +241,9 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CsvColumn => {
             dispatch::csv::goi(id, args, span)
         }
+        StdId::FsReadLinesStream | StdId::CsvStream | StdId::JsonDecodeLinesStream => {
+            dispatch::stream_io::goi(host, id, args, span)
+        }
         id @ (StdId::ProcRun
         | StdId::ProcRunWith
         | StdId::ProcRunOut

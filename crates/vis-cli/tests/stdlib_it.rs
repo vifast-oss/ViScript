@@ -218,6 +218,8 @@ mod vd270_splitn;
 
 #[path = "stdlib_it/st873_stdlib.rs"]
 mod st873_stdlib;
+#[path = "stdlib_it/st874_stream_io.rs"]
+mod st874_stream_io;
 #[path = "stdlib_it/vd270_str_is_ascii.rs"]
 mod vd270_str_is_ascii;
 #[path = "stdlib_it/vd270_str_strip.rs"]

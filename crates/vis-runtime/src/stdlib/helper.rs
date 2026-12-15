@@ -287,6 +287,9 @@ pub(crate) mod chung {
             | Ty::ListRowSet
             | Ty::ResultListRowSetErr
             | Ty::ResultProcOutErr
+            | Ty::ResultStreamStrErr
+            | Ty::ResultStreamListStrErr
+            | Ty::ResultStreamJsonErr
             // **VD-270 (fsbytes)**: `Result[list[int], Error]` là kiểu **trả** của `fs.read_bytes`.
             | Ty::ResultListIntErr
             // **Sóng 123 (VD-520)**: `Result[list[list[str]], Error]` là kiểu **trả** của `csv.parse`.

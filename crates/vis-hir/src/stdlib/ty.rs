@@ -107,6 +107,12 @@ pub enum Ty {
     ProcOut,
     /// **ST-873 (VD-896)** — `Result[ProcOut, Error]`.
     ResultProcOutErr,
+    /// **ST-874 (VD-898)** — `Result[stream[str], Error]` (`fs.read_lines_stream`).
+    ResultStreamStrErr,
+    /// **ST-874 (VD-898)** — `Result[stream[list[str]], Error]` (`csv.stream`).
+    ResultStreamListStrErr,
+    /// **ST-874 (VD-898)** — `Result[stream[Json], Error]` (`json.decode_lines_stream`).
+    ResultStreamJsonErr,
     /// **Sóng 123 (VD-520)** — `Result[list[list[str]], Error]` (`std.csv.parse`).
     /// Biểu diễn dưới là `list[list[str]]`; thêm biến riêng để tên hiển thị đúng lớp.
     ResultListListStrErr,
@@ -228,6 +234,18 @@ impl Ty {
             Ty::ProcOut => Type::Record(crate::ty::RecId(3)),
             Ty::ResultProcOutErr => Type::Result(
                 Box::new(Ty::ProcOut.sang_type()),
+                Box::new(Self::Error.sang_type()),
+            ),
+            Ty::ResultStreamStrErr => Type::Result(
+                Box::new(Type::Stream(Box::new(Type::Str))),
+                Box::new(Self::Error.sang_type()),
+            ),
+            Ty::ResultStreamListStrErr => Type::Result(
+                Box::new(Type::Stream(Box::new(Type::List(Box::new(Type::Str))))),
+                Box::new(Self::Error.sang_type()),
+            ),
+            Ty::ResultStreamJsonErr => Type::Result(
+                Box::new(Type::Stream(Box::new(Type::Enum(crate::ty::EnumId(0))))),
                 Box::new(Self::Error.sang_type()),
             ),
             // **Sóng 123 (VD-520)** — `Result[list[list[str]], Error]` (`std.csv.parse`).
@@ -373,6 +391,9 @@ impl Ty {
             // **ST-873 (VD-896)**
             Ty::ProcOut => "ProcOut",
             Ty::ResultProcOutErr => "Result[ProcOut, Error]",
+            Ty::ResultStreamStrErr => "Result[stream[str], Error]",
+            Ty::ResultStreamListStrErr => "Result[stream[list[str]], Error]",
+            Ty::ResultStreamJsonErr => "Result[stream[Json], Error]",
             Ty::ResultListListStrErr => "Result[list[list[str]], Error]",
             Ty::ResultMapStrErr => "Result[map[str, str], Error]",
             Ty::ResultMapStrIntErr => "Result[map[str, int], Error]",
@@ -470,6 +491,9 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::ResultListRowSetErr => "Result[list[RowSet], Error]".to_string(),
         Ty::ProcOut => "ProcOut".to_string(),
         Ty::ResultProcOutErr => "Result[ProcOut, Error]".to_string(),
+        Ty::ResultStreamStrErr => "Result[stream[str], Error]".to_string(),
+        Ty::ResultStreamListStrErr => "Result[stream[list[str]], Error]".to_string(),
+        Ty::ResultStreamJsonErr => "Result[stream[Json], Error]".to_string(),
         Ty::ResultListListStrErr => "Result[list[list[str]], Error]".to_string(),
         Ty::ResultMapStrErr => "Result[map[str, str], Error]".to_string(),
         Ty::ResultMapStrIntErr => "Result[map[str, int], Error]".to_string(),

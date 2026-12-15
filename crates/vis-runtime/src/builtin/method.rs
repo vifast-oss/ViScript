@@ -816,47 +816,7 @@ fn stream_method(
     }
 }
 
-fn stream_pull(src: &mut vis_core::value::StreamSrc) -> Option<Value> {
-    match src {
-        vis_core::value::StreamSrc::List { items, idx } => {
-            if *idx < items.len() {
-                let v = items[*idx].clone();
-                *idx += 1;
-                Some(v)
-            } else {
-                None
-            }
-        }
-        vis_core::value::StreamSrc::Set { items, idx } => {
-            if *idx < items.len() {
-                let v = items.as_slice()[*idx].clone();
-                *idx += 1;
-                Some(v)
-            } else {
-                None
-            }
-        }
-        vis_core::value::StreamSrc::Range {
-            cur,
-            end,
-            inclusive,
-        } => {
-            let ok = if *inclusive {
-                *cur <= *end
-            } else {
-                *cur < *end
-            };
-            if ok {
-                let v = Value::Int(*cur);
-                *cur += 1;
-                Some(v)
-            } else {
-                None
-            }
-        }
-    }
-}
-
+use super::stream_pull::stream_pull;
 pub fn stream_next_rc(
     host: &mut dyn Host,
     s: &std::rc::Rc<std::cell::RefCell<vis_core::value::VisStream>>,
@@ -877,11 +837,15 @@ pub(crate) fn stream_next(
         return Ok(None);
     }
     'outer: loop {
-        let mut v = match stream_pull(&mut st.src) {
-            Some(v) => v,
-            None => {
+        let mut v = match stream_pull(host, &mut st.src, span) {
+            Ok(Some(v)) => v,
+            Ok(None) => {
                 st.done = true;
                 return Ok(None);
+            }
+            Err(e) => {
+                st.done = true;
+                return Err(e);
             }
         };
         // apply ops

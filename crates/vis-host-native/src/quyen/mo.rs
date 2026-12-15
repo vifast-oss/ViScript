@@ -225,6 +225,13 @@ fn mo_duoi_goc(goc: &Path, rel: &Path, cuoi: OFlags, mode: Mode) -> io::Result<O
     Ok(cur)
 }
 
+/// **ST-874 (VD-898)** — mở `rel` dưới `goc` trả `File` đã mở qua openat2/O_NOFOLLOW
+/// (dùng cho `fs.read_lines_stream` giữ fd, không mở lại theo tên).
+pub(crate) fn mo_doc_dong(goc: &Path, rel: &Path) -> io::Result<std::fs::File> {
+    let fd = mo_duoi_goc(goc, rel, OFlags::RDONLY, Mode::empty())?;
+    Ok(std::fs::File::from(fd))
+}
+
 /// Đọc UTF-8 từ `rel` dưới `goc`; từ chối symlink ở mọi thành phần.
 pub(crate) fn doc(goc: &Path, rel: &Path) -> io::Result<String> {
     let fd = mo_duoi_goc(goc, rel, OFlags::RDONLY, Mode::empty())?;

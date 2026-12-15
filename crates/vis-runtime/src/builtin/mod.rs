@@ -17,6 +17,7 @@ pub(crate) use vis_core::host::DbHost;
 mod goi;
 mod host;
 mod method;
+mod stream_pull;
 mod toan_tu;
 
 pub use method::*;

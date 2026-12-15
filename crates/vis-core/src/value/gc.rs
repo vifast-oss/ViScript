@@ -233,6 +233,9 @@ fn dem_container(v: &Value, seen: &mut HashMap<usize, (usize, usize)>) {
                         }
                     }
                     super::stream::StreamSrc::Range { .. } => {}
+                    super::stream::StreamSrc::Lines { .. }
+                    | super::stream::StreamSrc::JsonLines { .. }
+                    | super::stream::StreamSrc::CsvRows { .. } => {}
                 }
                 for op in &st.ops {
                     match op {
@@ -509,6 +512,9 @@ fn visit_edges(
                         }
                     }
                     super::stream::StreamSrc::Range { .. } => {}
+                    super::stream::StreamSrc::Lines { .. }
+                    | super::stream::StreamSrc::JsonLines { .. }
+                    | super::stream::StreamSrc::CsvRows { .. } => {}
                 }
                 for op in &st.ops {
                     match op {

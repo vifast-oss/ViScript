@@ -19,7 +19,10 @@ pub mod rand;
 
 pub use db::DbHost;
 pub use env::EnvHost;
-pub use fs::{chia_dong, goi_metadata, DocQuaHandle, DuongDanHandle, FsHost, MetadataOp, MucFs};
+pub use fs::{
+    chia_dong, goi_metadata, DocQuaHandle, DuongDanHandle, FsHost, LineReader, MetadataOp, MucFs,
+    VecLines,
+};
 pub use io::IoHost;
 pub use rand::RandHost;
 

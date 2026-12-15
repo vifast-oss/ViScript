@@ -156,6 +156,21 @@ impl FsHost for FsGuard<'_> {
     fn read_lines(&mut self, p: &str) -> Result<Vec<String>, String> {
         self.read(p).map(|s| vis_core::host::chia_dong(&s))
     }
+
+    /// **ST-874 (VD-898)**: mở reader dòng **một lần** qua openat2/O_NOFOLLOW (có cap) hoặc
+    /// kiểm canonical rồi mở ở host (không cap/mock); không TOCTOU khi kéo dòng.
+    fn open_lines(
+        &mut self,
+        p: &str,
+    ) -> Result<Box<dyn vis_core::host::LineReader>, String> {
+        #[cfg(unix)]
+        if let Some((goc, rel)) = self.goc_an_toan(p, false)? {
+            let f = crate::quyen_mo::mo_doc_dong(&goc, &rel).map_err(|e| Self::loi_mo(p, e, false))?;
+            return Ok(Box::new(crate::ngoai::FileLines::mo(f)));
+        }
+        let _ = self.quyen.kiem_fs_canon(p, false)?;
+        self.trong.open_lines(p)
+    }
     /// **VD-266**: thao tác **ghi** ⇒ cùng kiểm quyền như [`write`](Self::write) (`(write)` trên root).
     fn append(&mut self, p: &str, s: &str) -> Result<(), String> {
         #[cfg(unix)]
