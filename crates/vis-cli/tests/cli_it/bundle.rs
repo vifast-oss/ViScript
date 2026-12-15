@@ -214,7 +214,7 @@ fn bundle_giu_goi_va_chan_lock_gia_o_thu_muc_cha() {
     .unwrap();
     std::fs::write(
         tmp.join("vis.lock"),
-        "lock_version = 4\nmanifest_hash = \"0000000000000000000000000000000000000000000000000000000000000000\"\nchecksum_db = \"offline\"\n\n[root]\ndeps = [\"demo = demo@0.1.0\"]\ndev_deps = []\n\n[[package]]\nname = \"demo\"\nversion = \"0.1.0\"\nsource = \"vendor+bad\"\nentry = \"src/lib.vis\"\n",
+        "lock_version = 4\nmanifest_hash = \"0000000000000000000000000000000000000000000000000000000000000000\"\nchecksum_db = \"offline\"\n\n[root]\ndeps = [\"demo = demo@0.1.0\"]\ndev_deps = []\n\n[[package]]\nname = \"demo\"\nversion = \"0.1.0\"\nsource = \"registry+https://pkg.invalid\"\nentry = \"src/lib.vis\"\ntree_sha256 = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\ndeps = []\n",
     )
     .unwrap();
 

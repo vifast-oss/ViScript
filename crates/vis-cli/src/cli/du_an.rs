@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vis_pkg::pkg::vis_toml::{doc_vis_toml, entry_du_an, VisToml};
+use vis_pkg::pkg::vis_toml::{doc_vis_toml, entry_du_an, tim_goc_workspace, VisToml};
 
 /// Chế độ đồng bộ đi kèm lệnh dự án.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -140,14 +140,32 @@ pub fn boi_canh(cwd: &Path, member: Option<&str>) -> Result<Option<BoiCanh>, Str
         .map(Path::to_path_buf)
         .unwrap_or_else(|| PathBuf::from("."));
     if let Some(m) = member {
-        let Some(ws) = &tom.workspace else {
+        // **ST-889**: từ thư mục thành viên, `-p <member>` nhận diện workspace gốc qua
+        // `tim_goc_workspace` thay vì đòi `[workspace]` ngay trong member.
+        let (ws_toml, ws_tom, ws_goc) = if tom.workspace.is_some() {
+            (toml_path.clone(), tom.clone(), goc.clone())
+        } else if let Some(root) = tim_goc_workspace(cwd)? {
+            let Some((p2, t2)) = doc_vis_toml(&root)? else {
+                return Err(format!(
+                    "`-p {m}`: không đọc được workspace `{}`",
+                    root.display()
+                ));
+            };
+            (p2, t2, root)
+        } else {
             return Err(format!(
                 "`-p {m}` chỉ dùng trong workspace có `[workspace]` (không thấy ở `{}`)",
                 toml_path.display()
             ));
         };
+        let Some(ws) = &ws_tom.workspace else {
+            return Err(format!(
+                "`-p {m}` chỉ dùng trong workspace có `[workspace]` (không thấy ở `{}`)",
+                ws_toml.display()
+            ));
+        };
         for p in &ws.members {
-            let dir = goc.join(p);
+            let dir = ws_goc.join(p);
             let (mp, mt) =
                 doc_vis_toml(&dir)?.ok_or_else(|| format!("thành viên `{p}` thiếu `vis.toml`"))?;
             if p == m || mt.name == m || mt.name.replace('_', "-") == m.replace('_', "-") {
@@ -190,6 +208,7 @@ fn tu_dong_dong_bo(cwd: &Path, mode: SyncMode) -> Result<(), String> {
     if doc_vis_toml(cwd)?.is_none() {
         return Ok(());
     }
+    // **ST-889**: gốc workspace được `dong_bo_tu_dong` tự nhận diện qua `tim_goc_workspace`.
     let mut net = vis_host_native::net::Net::moi(false);
     vis_pkg::pkg::dong_bo_tu_dong(
         cwd,

@@ -332,6 +332,14 @@ fn doc_goi_khoa(t: &crate::toml::Table) -> Result<GoiKhoa, String> {
     if source.is_empty() {
         return Err(loi_lock("package `source` rỗng"));
     }
+    if !(source.starts_with("registry+")
+        || source.starts_with("path+")
+        || source.starts_with("url+"))
+    {
+        return Err(loi_lock(&format!(
+            "`source` của `{name}` không hợp lệ (`{source}`; cần registry+/path+/url+)"
+        )));
+    }
     let entry = lay_s("entry")?;
     kiem_path(&entry).map_err(|e| loi_lock(&e))?;
     let archive_sha256 = match t.get("archive_sha256") {
@@ -412,10 +420,24 @@ fn doc_root(v: &Val) -> Result<CapMaps, String> {
         Some(v) => doc_mang_cap(v, "root.dev_deps")?,
         None => BTreeMap::new(),
     };
+    for a in deps.keys() {
+        if dev.contains_key(a) {
+            return Err(loi_lock(&format!(
+                "alias `{a}` trùng giữa root.deps và root.dev_deps"
+            )));
+        }
+    }
     Ok((deps, dev))
 }
 
-fn doc_thanh_vien(t: &crate::toml::Table) -> Result<ThanhVienKhoa, String> {
+fn doc_thanh_vien(ten: &str, t: &crate::toml::Table) -> Result<ThanhVienKhoa, String> {
+    for k in t.keys() {
+        if !matches!(k.as_str(), "path" | "deps" | "dev_deps") {
+            return Err(loi_lock(&format!(
+                "workspace_member.{ten} có khoá lạ `{k}`"
+            )));
+        }
+    }
     let path = match t.get("path") {
         Some(Val::Str(s)) => s.clone(),
         _ => return Err(loi_lock("workspace_member thiếu `path`")),
@@ -429,6 +451,13 @@ fn doc_thanh_vien(t: &crate::toml::Table) -> Result<ThanhVienKhoa, String> {
         Some(v) => doc_mang_cap(v, "workspace_member.dev_deps")?,
         None => BTreeMap::new(),
     };
+    for a in deps.keys() {
+        if dev_deps.contains_key(a) {
+            return Err(loi_lock(&format!(
+                "alias `{a}` trùng giữa workspace_member.{ten}.deps và dev_deps"
+            )));
+        }
+    }
     Ok(ThanhVienKhoa {
         path,
         deps,
@@ -504,7 +533,7 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
             let Val::Tbl(tt) = tv else {
                 return Err(loi_lock(&format!("`workspace_member.{name}` phải là bảng")));
             };
-            workspace_members.insert(name.clone(), doc_thanh_vien(tt)?);
+            workspace_members.insert(name.clone(), doc_thanh_vien(name, tt)?);
         }
     }
     let mut goi = Vec::new();
@@ -533,6 +562,35 @@ pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
             .cmp(b.name.as_bytes())
             .then_with(|| cmp_ver(&a.version, &b.version))
     });
+    // **ST-889**: mọi cạnh phụ thuộc phải trỏ tới một `[[package]]` có thật trong lock.
+    let co_goi: BTreeSet<(String, String)> = goi
+        .iter()
+        .map(|g| (g.name.clone(), g.version.clone()))
+        .collect();
+    let kiem_canh = |noi: &str, ds: &BTreeMap<String, String>| -> Result<(), String> {
+        for (alias, cap) in ds {
+            let Some((n, v)) = GoiKhoa::tach_dep(cap) else {
+                return Err(loi_lock(&format!(
+                    "cạnh `{alias} = {cap}` ({noi}) sai định dạng name@version"
+                )));
+            };
+            if !co_goi.contains(&(n.to_string(), v.to_string())) {
+                return Err(loi_lock(&format!(
+                    "cạnh `{alias} = {cap}` ({noi}) trỏ tới gói không có trong vis.lock — chạy `vis sync`"
+                )));
+            }
+        }
+        Ok(())
+    };
+    kiem_canh("root.deps", &root_deps)?;
+    kiem_canh("root.dev_deps", &root_dev_deps)?;
+    for (name, tv) in &workspace_members {
+        kiem_canh(&format!("workspace_member.{name}.deps"), &tv.deps)?;
+        kiem_canh(&format!("workspace_member.{name}.dev_deps"), &tv.dev_deps)?;
+    }
+    for g in &goi {
+        kiem_canh(&format!("{}@{}", g.name, g.version), &g.deps)?;
+    }
     Ok(Khoa {
         manifest_hash,
         checksum_db,
@@ -721,6 +779,26 @@ mod tests {
             workspace_members: BTreeMap::new(),
             goi: vec![
                 GoiKhoa {
+                    name: "http".into(),
+                    version: "1.0.2".into(),
+                    source: "registry+https://pkg.vifast.org".into(),
+                    entry: "src/lib.vis".into(),
+                    archive_sha256: Some(arc.clone()),
+                    tree_sha256: Some(tree.clone()),
+                    sig: None,
+                    deps: BTreeMap::new(),
+                },
+                GoiKhoa {
+                    name: "mock".into(),
+                    version: "0.3.1".into(),
+                    source: "registry+https://pkg.vifast.org".into(),
+                    entry: "src/lib.vis".into(),
+                    archive_sha256: Some(arc.clone()),
+                    tree_sha256: Some(tree.clone()),
+                    sig: None,
+                    deps: BTreeMap::new(),
+                },
+                GoiKhoa {
                     name: "mylib".into(),
                     version: "0.1.0".into(),
                     source: "path+../mylib".into(),
@@ -800,6 +878,33 @@ mod tests {
         ] {
             assert!(super::kiem_path(x).is_err(), "phải từ chối {x:?}");
         }
+    }
+
+    fn doc_tam(tag: &str, s: &str) -> Result<Khoa, String> {
+        let tmp = std::env::temp_dir().join(format!("vis-lock-{tag}-{}", std::process::id()));
+        std::fs::create_dir_all(&tmp).unwrap();
+        let p = tmp.join("vis.lock");
+        std::fs::write(&p, s).unwrap();
+        let r = doc_lock(&p, true);
+        let _ = std::fs::remove_dir_all(&tmp);
+        r
+    }
+
+    #[test]
+    fn tu_choi_khoang_la_canh_treo_alias_trung_source_la() {
+        let base = "lock_version = 4\nmanifest_hash = \"0000000000000000000000000000000000000000000000000000000000000000\"\nchecksum_db = \"offline\"\n\n[root]\ndeps = []\ndev_deps = []\n";
+        let la = format!("{base}\n[workspace_member.app]\npath = \"app\"\nla = 1\n");
+        let e = doc_tam("la", &la).unwrap_err();
+        assert!(e.contains("khoá lạ"), "{e}");
+        let treo = "lock_version = 4\nmanifest_hash = \"0000000000000000000000000000000000000000000000000000000000000000\"\nchecksum_db = \"offline\"\n\n[root]\ndeps = [\"a = a@1.0.0\"]\ndev_deps = []\n";
+        let e = doc_tam("treo", treo).unwrap_err();
+        assert!(e.contains("không có trong vis.lock"), "{e}");
+        let alias = "lock_version = 4\n\n[root]\ndeps = [\"a = a@1.0.0\"]\ndev_deps = [\"a = a@1.0.0\"]\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"registry+x\"\nentry = \"src/lib.vis\"\ntree_sha256 = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\ndeps = []\n";
+        let e = doc_tam("alias", alias).unwrap_err();
+        assert!(e.contains("trùng"), "{e}");
+        let src = "lock_version = 4\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"vendor+bad\"\nentry = \"src/lib.vis\"\ntree_sha256 = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\ndeps = []\n";
+        let e = doc_tam("src", src).unwrap_err();
+        assert!(e.contains("source"), "{e}");
     }
 
     #[test]

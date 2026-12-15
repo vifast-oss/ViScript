@@ -22,7 +22,7 @@ use super::vis_toml::{parse_vis_toml, DepToml};
 use super::{gop_trust_keys, store::GoiNoiDung, vis_toml::VisToml};
 use crate::pkg_sig;
 
-use super::lenh::{cwd, dung, kiem_goi_trong_kho, phan_tich, TuyChon};
+use super::lenh::{cwd, dung, goc_du_an, kiem_goi_trong_kho, phan_tich, TuyChon};
 
 pub(super) fn chay(lenh: &str, args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     match lenh {
@@ -43,7 +43,7 @@ fn lenh_list(args: &[String]) -> Result<(), String> {
     if !tc.pos.is_empty() {
         return Err(format!("`list` không nhận đối số — {}", dung()));
     }
-    let cwd = cwd()?;
+    let cwd = goc_du_an()?;
     let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
     if tc.json {
         let mut out = String::from("{\"packages\":[");
@@ -81,7 +81,7 @@ fn lenh_tree(args: &[String]) -> Result<(), String> {
     if !tc.pos.is_empty() {
         return Err(format!("`tree` không nhận đối số — {}", dung()));
     }
-    let cwd = cwd()?;
+    let cwd = goc_du_an()?;
     let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
     let tim = |cap: &str| khoa.tim_theo_cap(cap);
     if tc.json {
@@ -186,7 +186,7 @@ fn lenh_verify(args: &[String]) -> Result<(), String> {
     if !tc.pos.is_empty() {
         return Err(format!("`verify` không nhận đối số — {}", dung()));
     }
-    let cwd = cwd()?;
+    let cwd = goc_du_an()?;
     let da = nguon::doc_du_an(&cwd)?;
     let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
     let Some(mh) = &khoa.manifest_hash else {
@@ -399,6 +399,9 @@ fn lenh_pack(args: &[String]) -> Result<(), String> {
     if !tc.pos.is_empty() {
         return Err(format!("`pack` không nhận đối số — {}", dung()));
     }
+    if tc.dry_run {
+        return Err("`pkg pack --dry-run` chưa hỗ trợ — bỏ `--dry-run`".to_string());
+    }
     let cwd = cwd()?;
     let dg = dong_goi(&cwd, &tc)?;
     let out = tc
@@ -456,6 +459,9 @@ fn lenh_publish(args: &[String]) -> Result<(), String> {
     if !tc.pos.is_empty() {
         return Err(format!("`publish` không nhận đối số — {}", dung()));
     }
+    if tc.dry_run {
+        return Err("`pkg publish --dry-run` chưa hỗ trợ — bỏ `--dry-run`".to_string());
+    }
     let Some(reg_raw) = &tc.registry else {
         return Err("`publish` cần `--registry <dir|https://...>`".to_string());
     };
@@ -509,11 +515,26 @@ fn lenh_publish(args: &[String]) -> Result<(), String> {
             }
         }
     }
-    let tmp_arc = arc_p.with_extension("tar.gz.tmp");
+    let ver_new = Version::parse(&dg.version).map_err(|e| format!("version: {e}"))?;
+    if versions.iter().any(|(v, _)| v == &ver_new) {
+        return Err(format!(
+            "{}: phiên bản `{}@{}` đã tồn tại trong registry — không ghi đè; xoá thủ công archive/index nếu cố ý phát lại",
+            vis_diag::code(706),
+            dg.name,
+            dg.version
+        ));
+    }
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let tmp_arc = arc_p.with_extension(format!("tar.gz.tmp-{}-{stamp}", std::process::id()));
     std::fs::write(&tmp_arc, &dg.bytes)
         .map_err(|e| format!("không ghi được `{}`: {e}", tmp_arc.display()))?;
-    std::fs::rename(&tmp_arc, &arc_p)
-        .map_err(|e| format!("không ghi được `{}`: {e}", arc_p.display()))?;
+    std::fs::rename(&tmp_arc, &arc_p).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp_arc);
+        format!("không ghi được `{}`: {e}", arc_p.display())
+    })?;
     let mut kv = vec![
         (Value::Str("version".into()), Value::Str(dg.version.clone())),
         (Value::Str("entry".into()), Value::Str(dg.entry.clone())),
@@ -535,8 +556,6 @@ fn lenh_publish(args: &[String]) -> Result<(), String> {
             Value::Str(s.clone()),
         ));
     }
-    let ver_new = Version::parse(&dg.version).map_err(|e| format!("version: {e}"))?;
-    versions.retain(|(v, _)| v != &ver_new);
     versions.push((ver_new, Value::map(kv)));
     versions.sort_by_key(|a| a.0);
     let mut list = Vec::new();
@@ -554,11 +573,13 @@ fn lenh_publish(args: &[String]) -> Result<(), String> {
     let mut out = String::new();
     json(&root, false, &mut out);
     out.push('\n');
-    let tmp = idx_p.with_extension("json.tmp");
+    let tmp = idx_p.with_extension(format!("json.tmp-{}-{stamp}", std::process::id()));
     std::fs::write(&tmp, out.as_bytes())
         .map_err(|e| format!("không ghi được `{}`: {e}", tmp.display()))?;
-    std::fs::rename(&tmp, &idx_p)
-        .map_err(|e| format!("không cập nhật được `{}`: {e}", idx_p.display()))?;
+    std::fs::rename(&tmp, &idx_p).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("không cập nhật được `{}`: {e}", idx_p.display())
+    })?;
     println!("đã publish {} {} → {}", dg.name, dg.version, reg.display());
     Ok(())
 }
@@ -637,7 +658,10 @@ fn lenh_vendor(args: &[String]) -> Result<(), String> {
     if !tc.pos.is_empty() {
         return Err(format!("`vendor` không nhận đối số — {}", dung()));
     }
-    let cwd = cwd()?;
+    if tc.dry_run {
+        return Err("`pkg vendor --dry-run` chưa hỗ trợ — bỏ `--dry-run`".to_string());
+    }
+    let cwd = goc_du_an()?;
     let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
     let out_dir = {
         let o = tc.out.clone().unwrap_or_else(|| "vendor".to_string());
@@ -681,14 +705,16 @@ fn lenh_outdated(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     if !tc.pos.is_empty() {
         return Err(format!("`outdated` không nhận đối số — {}", dung()));
     }
-    let cwd = cwd()?;
+    let cwd = goc_du_an()?;
     let da = nguon::doc_du_an(&cwd)?;
     let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
     let keys = gop_trust_keys(&da.root, &tc.keys)?;
     let mut diffs: Vec<(String, String, String)> = Vec::new();
     let mut up_to_date: Vec<(String, String)> = Vec::new();
+    let mut skipped: Vec<(String, String, String)> = Vec::new();
     for g in &khoa.goi {
         let Some(base_raw) = g.source.strip_prefix("registry+") else {
+            skipped.push((g.name.clone(), g.version.clone(), g.source.clone()));
             continue;
         };
         let base = nguon::chuan_hoa_registry(base_raw, &cwd)?;
@@ -723,6 +749,29 @@ fn lenh_outdated(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
                 crate::json_esc::esc(m)
             ));
         }
+        s.push_str("],\"up_to_date\":[");
+        for (i, (n, c)) in up_to_date.iter().enumerate() {
+            if i > 0 {
+                s.push(',');
+            }
+            s.push_str(&format!(
+                "{{\"name\":\"{}\",\"current\":\"{}\"}}",
+                crate::json_esc::esc(n),
+                crate::json_esc::esc(c)
+            ));
+        }
+        s.push_str("],\"skipped\":[");
+        for (i, (n, c, src)) in skipped.iter().enumerate() {
+            if i > 0 {
+                s.push(',');
+            }
+            s.push_str(&format!(
+                "{{\"name\":\"{}\",\"current\":\"{}\",\"source\":\"{}\"}}",
+                crate::json_esc::esc(n),
+                crate::json_esc::esc(c),
+                crate::json_esc::esc(src)
+            ));
+        }
         s.push_str("]}");
         println!("{s}");
         return Ok(());
@@ -733,6 +782,9 @@ fn lenh_outdated(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     for (n, c) in &up_to_date {
         println!("{n} {c} (mới nhất)");
     }
+    for (n, c, src) in &skipped {
+        println!("{n} {c} (bỏ qua: nguồn {src})");
+    }
     Ok(())
 }
 
@@ -740,6 +792,9 @@ fn lenh_keygen(args: &[String]) -> Result<(), String> {
     let tc = phan_tich(args, "pkg keygen")?;
     if !tc.pos.is_empty() {
         return Err(format!("`keygen` không nhận đối số — {}", dung()));
+    }
+    if tc.dry_run {
+        return Err("`pkg keygen --dry-run` chưa hỗ trợ — bỏ `--dry-run`".to_string());
     }
     let dir_raw = tc.out.clone().unwrap_or_else(|| ".".to_string());
     let dir = if Path::new(&dir_raw).is_absolute() {

@@ -168,6 +168,8 @@ struct TrangThai {
 pub struct Resolver<'a> {
     kho: &'a mut dyn KhoNguon,
     xung_dot: Option<LoiXungDot>,
+    /// **ST-889**: ghim cứng phiên bản cho gói ngoài mục tiêu `update <tên>`.
+    ghim_cung: BTreeMap<KhoaGoi, Version>,
 }
 
 impl<'a> Resolver<'a> {
@@ -175,6 +177,18 @@ impl<'a> Resolver<'a> {
         Resolver {
             kho,
             xung_dot: None,
+            ghim_cung: BTreeMap::new(),
+        }
+    }
+
+    /// **ST-889**: ghim cứng `(name, compat_major) → version` (dùng cho `update <tên>`);
+    /// ràng buộc sau phải khớp đúng version đã ghim, mâu thuẫn ⇒ giải thất bại để tầng gọi quyết định.
+    pub fn dat_ghim_cung(&mut self, ghim: &BTreeMap<(String, (u64, u64)), String>) {
+        self.ghim_cung.clear();
+        for ((name, comp), ver) in ghim {
+            if let Ok(v) = Version::parse(ver) {
+                self.ghim_cung.insert((name.clone(), *comp), v);
+            }
         }
     }
 
@@ -209,7 +223,9 @@ impl<'a> Resolver<'a> {
         let mut da_chon: Vec<(KhoaGoi, BanMeta)> = tt
             .chon
             .iter()
-            .filter(|(_, m)| m.name == yc.dep.target && yc.dep.req.khop(&m.version))
+            .filter(|(_, m)| {
+                m.name == yc.dep.target && yc.dep.req.khop(&m.version) && m.nguon == yc.dep.nguon
+            })
             .map(|(k, m)| (k.clone(), m.clone()))
             .collect();
         da_chon.sort_by_key(|a| a.1.version);
@@ -246,6 +262,12 @@ impl<'a> Resolver<'a> {
             .filter(|m| m.name == yc.dep.target && !m.yanked && yc.dep.req.khop(&m.version))
             .cloned()
             .collect();
+        if !self.ghim_cung.is_empty() {
+            ung.retain(|m| {
+                let key = (m.name.clone(), compat_major(&m.version));
+                self.ghim_cung.get(&key).is_none_or(|pv| pv == &m.version)
+            });
+        }
         ung.sort_by_key(|a| a.version);
         if ung.is_empty() {
             let mut rb = vec![(owner_ten, yc.dep.req.clone())];
@@ -267,17 +289,25 @@ impl<'a> Resolver<'a> {
             let comp = compat_major(&m.version);
             let key = (m.name.clone(), comp);
             if let Some(sel) = tt.chon.get(&key) {
-                if sel.version != m.version {
+                if sel.version != m.version || sel.nguon != m.nguon {
                     let mut rb = tt.rang.get(&key).cloned().unwrap_or_default();
                     rb.push((owner_ten.clone(), yc.dep.req.clone()));
+                    let ly_do = if sel.version != m.version {
+                        format!(
+                            "compat {:?} đã chọn `{}@{}` (không thể chọn thêm `{}`)",
+                            comp, sel.name, sel.version, m.version
+                        )
+                    } else {
+                        format!(
+                            "đã chọn `{}@{}` từ nguồn `{}` — không thể dùng lại cho nguồn `{}`",
+                            sel.name, sel.version, sel.source, m.source
+                        )
+                    };
                     self.ghi_nho(LoiXungDot {
                         ten: yc.dep.target.clone(),
                         rang_buoc: rb,
                         co: co.clone(),
-                        loi_manh: vec![format!(
-                            "compat {:?} đã chọn `{}@{}` (không thể chọn thêm `{}`)",
-                            comp, sel.name, sel.version, m.version
-                        )],
+                        loi_manh: vec![ly_do],
                     });
                 }
                 continue;
@@ -442,6 +472,73 @@ mod tests {
             .unwrap();
         let b = g.chon.iter().find(|x| x.name == "b").unwrap();
         assert_eq!(b.version.to_string(), "1.1.0");
+    }
+
+    #[test]
+    fn ghim_cung_giu_ban_cu_va_loi_khi_buoc_doi() {
+        let mut m = BTreeMap::new();
+        m.insert(
+            "a".to_string(),
+            vec![meta("a", "1.0.0", &[("b", "b", ">=1.0.0")])],
+        );
+        m.insert(
+            "b".to_string(),
+            vec![meta("b", "1.0.0", &[]), meta("b", "1.1.0", &[])],
+        );
+        let mut ghim = BTreeMap::new();
+        ghim.insert(("b".to_string(), (1, 0)), "1.0.0".to_string());
+        let mut kho = KhoGia(m);
+        let mut r = Resolver::moi(&mut kho);
+        r.dat_ghim_cung(&ghim);
+        let g = r.giai(&[req("a", "a", "^1.0.0")]).unwrap();
+        let b = g.chon.iter().find(|x| x.name == "b").unwrap();
+        assert_eq!(b.version.to_string(), "1.0.0");
+        let mut kho2 = KhoGia({
+            let mut x = BTreeMap::new();
+            x.insert(
+                "b".to_string(),
+                vec![meta("b", "1.0.0", &[]), meta("b", "1.1.0", &[])],
+            );
+            x
+        });
+        let mut r2 = Resolver::moi(&mut kho2);
+        r2.dat_ghim_cung(&ghim);
+        let e = r2.giai(&[req("b", "b", ">=1.1.0")]).unwrap_err();
+        assert!(e.to_string().contains('b'), "{e}");
+    }
+
+    #[test]
+    fn xung_dot_nguon_khac_khong_dung_ke() {
+        struct KhoNguonHai(Vec<BanMeta>);
+        impl KhoNguon for KhoNguonHai {
+            fn liet_ke(&mut self, ten: &str, nguon: &NguonChiDinh) -> Result<Vec<BanMeta>, String> {
+                Ok(self
+                    .0
+                    .iter()
+                    .filter(|m| m.name == ten && &m.nguon == nguon)
+                    .cloned()
+                    .collect())
+            }
+        }
+        let mut ma = meta("a", "1.0.0", &[("x", "x", "^1.0.0")]);
+        let mut mb = meta("b", "1.0.0", &[("x", "x", "^1.0.0")]);
+        ma.nguon = NguonChiDinh::Registry("reg-a".into());
+        ma.source = "registry+reg-a".into();
+        mb.nguon = NguonChiDinh::Registry("reg-b".into());
+        mb.source = "registry+reg-b".into();
+        let mut mx_a = meta("x", "1.0.0", &[]);
+        mx_a.nguon = NguonChiDinh::Registry("reg-a".into());
+        mx_a.source = "registry+reg-a".into();
+        let mut mx_b = meta("x", "1.0.0", &[]);
+        mx_b.nguon = NguonChiDinh::Registry("reg-b".into());
+        mx_b.source = "registry+reg-b".into();
+        let mut kho = KhoNguonHai(vec![ma, mx_a, mx_b, mb]);
+        let mut r = Resolver::moi(&mut kho);
+        let e = r
+            .giai(&[req("a", "a", "^1.0.0"), req("b", "b", "^1.0.0")])
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("nguồn"), "{e}");
     }
 
     #[test]

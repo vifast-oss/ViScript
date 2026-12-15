@@ -57,6 +57,38 @@ fn doc(p: &Path) -> String {
     std::fs::read_to_string(p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()))
 }
 
+fn ghi_goi_reg(reg: &Path, ten: &str, ver: &str, entry: &str, than: &str) {
+    let dir = reg.join(ten).join(ver);
+    ghi(
+        &dir.join("vis.toml"),
+        &format!("[package]\nname = \"{ten}\"\nversion = \"{ver}\"\nentry = \"{entry}\"\n"),
+    );
+    ghi(&dir.join(entry), than);
+}
+
+fn snap_cay(root: &Path) -> Vec<(String, Vec<u8>)> {
+    fn di(p: &Path, root: &Path, out: &mut Vec<(String, Vec<u8>)>) {
+        let Ok(rd) = std::fs::read_dir(p) else { return };
+        let mut ds: Vec<_> = rd.flatten().map(|e| e.path()).collect();
+        ds.sort();
+        for x in ds {
+            if x.is_dir() {
+                di(&x, root, out);
+            } else if let Ok(b) = std::fs::read(&x) {
+                let rel = x
+                    .strip_prefix(root)
+                    .unwrap_or(&x)
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                out.push((rel, b));
+            }
+        }
+    }
+    let mut out = Vec::new();
+    di(root, root, &mut out);
+    out
+}
+
 #[test]
 fn sparse_cuc_bo_keygen_pack_publish_add_vendor_remove_gc() {
     let d = tmp_dir("flow");
@@ -284,27 +316,58 @@ fn chu_ky_sai_bi_tu_choi_vs0708() {
     );
     assert_eq!(c, 2, "{e}");
     assert!(e.contains("VS0708"), "{e}");
-    // ký đúng rồi publish lại; key sai ⇒ VS0708
+    // ký đúng bản 1.0.1 (ST-889: không ghi đè 1.0.0); key đúng chạy, key sai ⇒ VS0708.
+    let reg_signed = d.join("reg-signed");
+    let rs = reg_signed.to_str().unwrap();
+    std::fs::write(
+        pkg.join("vis.toml"),
+        "[package]\nname = \"baz\"\nversion = \"1.0.1\"\nentry = \"src/lib.vis\"\ninclude = [\"src/**\", \"vis.toml\"]\n",
+    )
+    .unwrap();
     let (c, o, e) = vis(
         &pkg,
         &[
             "pkg",
             "publish",
             "--registry",
-            reg.to_str().unwrap(),
+            rs,
             "--sign-key",
             "keys/ed25519.key",
         ],
     );
     assert_eq!(c, 0, "{o}{e}");
-    let bad_key = "00".repeat(32);
-    let (c, _o, e) = vis(
-        &app,
+    let app2 = d.join("app2");
+    ghi(
+        &app2.join("vis.toml"),
+        "[package]\nname = \"app2\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n",
+    );
+    ghi(&app2.join("src/main.vis"), "fn main():\n    pass\n");
+    let (c, o, e) = vis(
+        &app2,
         &[
             "add",
-            "baz",
+            "baz@1.0.1",
             "--registry",
-            reg.to_str().unwrap(),
+            rs,
+            "--registry-key",
+            &pub_hex,
+        ],
+    );
+    assert_eq!(c, 0, "{o}{e}");
+    let bad_key = "00".repeat(32);
+    let app3 = d.join("app3");
+    ghi(
+        &app3.join("vis.toml"),
+        "[package]\nname = \"app3\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n",
+    );
+    ghi(&app3.join("src/main.vis"), "fn main():\n    pass\n");
+    let (c, _o, e) = vis(
+        &app3,
+        &[
+            "add",
+            "baz@1.0.1",
+            "--registry",
+            rs,
             "--registry-key",
             &bad_key,
         ],
@@ -709,6 +772,387 @@ fn remove_rollback_khi_giai_lai_loi_va_keygen_khong_ghi_de() {
     assert_eq!(doc(&toml_p), toml_hong, "remove lỗi phải rollback vis.toml");
     assert_eq!(doc(&lock_p), lock_goc, "remove lỗi không được đổi vis.lock");
     assert!(toml_hong.contains("foo"), "{toml_hong}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st889_workspace_member_chay_tu_thu_muc_member() {
+    let d = tmp_dir("ws-member");
+    let home = vis_home(&d);
+    let reg = d.join("reg");
+    ghi_goi_reg(
+        &reg,
+        "bar",
+        "1.0.0",
+        "src/lib.vis",
+        "pub fn gia_tri() -> int:\n    7\n",
+    );
+    ghi(
+        &d.join("vis.toml"),
+        "[workspace]\nmembers = [\"app\"]\n\n[workspace.dependencies]\nbar = \"^1.0.0\"\n",
+    );
+    let app = d.join("app");
+    ghi(
+        &app.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nbar = { workspace = true }\n",
+    );
+    ghi(
+        &app.join("src/main.vis"),
+        "use pkg/bar as b\nfn main():\n    print(b.gia_tri())\n",
+    );
+    let renv = reg.to_str().unwrap();
+    let (c, o, e) = vis_env(&app, &["run"], &home, &[("VIS_REGISTRY", renv)]);
+    assert_eq!(c, 0, "{o}{e}");
+    assert_eq!(o.trim(), "7");
+    assert!(d.join("vis.lock").is_file(), "lock phải ở gốc workspace");
+    assert!(
+        !app.join("vis.lock").exists(),
+        "không tạo lock trong member"
+    );
+    let (c, o, e) = vis_env(
+        &app,
+        &["run", "-p", "app"],
+        &home,
+        &[("VIS_REGISTRY", renv)],
+    );
+    assert_eq!(c, 0, "{o}{e}");
+    assert_eq!(o.trim(), "7");
+    let (c, o, e) = vis_env(&app, &["sync"], &home, &[("VIS_REGISTRY", renv)]);
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(!app.join("vis.lock").exists());
+    let (c, _o, e) = vis_env(&app, &["add", "bar", "--registry", renv], &home, &[]);
+    assert_eq!(c, 2, "add trong member phải bị chặn: {e}");
+    assert!(e.contains("gốc workspace"), "{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st889_update_theo_ten_giu_goi_khac_va_canh_bao() {
+    let d = tmp_dir("upd-pin");
+    let reg = d.join("reg");
+    for (n, v) in [
+        ("a", "1.0.0"),
+        ("a", "1.1.0"),
+        ("b", "1.0.0"),
+        ("b", "1.1.0"),
+    ] {
+        ghi_goi_reg(
+            &reg,
+            n,
+            v,
+            "src/lib.vis",
+            &format!("pub fn v() -> str:\n    \"{n}{v}\"\n"),
+        );
+    }
+    let app = d.join("app");
+    ghi(
+        &app.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\na = \">=1.0.0\"\nb = \">=1.0.0\"\n",
+    );
+    ghi(&app.join("src/main.vis"), "fn main():\n    pass\n");
+    let r = reg.to_str().unwrap();
+    let (c, o, e) = vis(&app, &["sync", "--registry", r]);
+    assert_eq!(c, 0, "{o}{e}");
+    let lock1 = doc(&app.join("vis.lock"));
+    assert!(
+        lock1.contains("name = \"a\"\nversion = \"1.0.0\""),
+        "{lock1}"
+    );
+    assert!(
+        lock1.contains("name = \"b\"\nversion = \"1.0.0\""),
+        "{lock1}"
+    );
+    std::fs::remove_dir_all(reg.join("a/1.0.0")).unwrap();
+    let (c, o, e) = vis(&app, &["update", "a", "--registry", r]);
+    assert_eq!(c, 0, "{o}{e}");
+    let lock2 = doc(&app.join("vis.lock"));
+    assert!(
+        lock2.contains("name = \"a\"\nversion = \"1.1.0\""),
+        "{lock2}"
+    );
+    assert!(
+        lock2.contains("name = \"b\"\nversion = \"1.0.0\""),
+        "{lock2}"
+    );
+    assert!(
+        !e.contains("lưu ý"),
+        "không được cảnh báo khi giữ được b: {e}"
+    );
+    std::fs::remove_dir_all(reg.join("b/1.0.0")).unwrap();
+    let (c, o, e) = vis(&app, &["update", "a", "--registry", r]);
+    assert_eq!(c, 0, "{o}{e}");
+    let lock3 = doc(&app.join("vis.lock"));
+    assert!(
+        lock3.contains("name = \"b\"\nversion = \"1.1.0\""),
+        "{lock3}"
+    );
+    assert!(e.contains("lưu ý") && e.contains("ghim"), "{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st889_dry_run_va_verify_store() {
+    let d = tmp_dir("dry");
+    let home = vis_home(&d);
+    let reg = d.join("reg");
+    ghi_goi_reg(
+        &reg,
+        "foo",
+        "1.0.0",
+        "src/lib.vis",
+        "pub fn f() -> int:\n    1\n",
+    );
+    ghi_goi_reg(
+        &reg,
+        "bar",
+        "1.0.0",
+        "src/lib.vis",
+        "pub fn g() -> int:\n    2\n",
+    );
+    let app = d.join("app");
+    ghi(
+        &app.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nfoo = \"^1.0.0\"\n",
+    );
+    ghi(&app.join("src/main.vis"), "fn main():\n    pass\n");
+    let r = reg.to_str().unwrap();
+    let (c, o, e) = vis(&app, &["sync", "--registry", r]);
+    assert_eq!(c, 0, "{o}{e}");
+    let app_snap = snap_cay(&app);
+    let home_snap = snap_cay(&home);
+    for args in [
+        vec!["sync", "--dry-run"],
+        vec!["update", "foo", "--dry-run", "--registry", r],
+        vec!["pkg", "lock", "--dry-run", "--registry", r],
+    ] {
+        let (c, o, e) = vis(&app, &args);
+        assert_eq!(c, 0, "{args:?}: {o}{e}");
+        assert!(o.contains("dry-run"), "{args:?}: {o}");
+    }
+    assert_eq!(snap_cay(&app), app_snap, "dry-run không được đổi tệp dự án");
+    assert_eq!(snap_cay(&home), home_snap, "dry-run không được đổi store");
+    for args in [
+        vec!["add", "bar", "--dry-run", "--registry", r],
+        vec!["remove", "foo", "--dry-run"],
+    ] {
+        let (c, o, e) = vis(&app, &args);
+        assert_eq!(c, 2, "{args:?}: {o}{e}");
+        assert_eq!(snap_cay(&app), app_snap, "{args:?} không đổi dự án");
+    }
+    let app2 = d.join("app2");
+    ghi(
+        &app2.join("vis.toml"),
+        "[package]\nname = \"app2\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nfoo = \"^1.0.0\"\n",
+    );
+    ghi(&app2.join("src/main.vis"), "fn main():\n    pass\n");
+    let (c, o, e) = vis(&app2, &["update", "foo", "--dry-run", "--registry", r]);
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(o.contains("dry-run"), "{o}");
+    assert!(!app2.join("vis.lock").exists(), "dry-run không tạo lock");
+
+    // --verify-store phát hiện nội dung store bị sửa.
+    let pkg_dir = home.join("store/pkg");
+    let store_dir = std::fs::read_dir(&pkg_dir)
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .find(|p| {
+            p.file_name()
+                .and_then(|s| s.to_str())
+                .map(|s| s.starts_with("foo@1.0.0-"))
+                .unwrap_or(false)
+        })
+        .expect("phải có gói foo trong store");
+    let lib = store_dir.join("src/lib.vis");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&lib, std::fs::Permissions::from_mode(0o644));
+    }
+    std::fs::write(&lib, "pub fn f() -> int:\n    999\n").unwrap();
+    let (c, _o, e) = vis(&app, &["sync", "--verify-store"]);
+    assert_ne!(c, 0, "verify-store phải phát hiện sửa đổi");
+    assert!(e.contains("VS0707"), "{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st889_alias_trung_sua_toml_va_entry_bi_tu_choi() {
+    let d = tmp_dir("toml-edit");
+    let home = vis_home(&d);
+    let reg = d.join("reg");
+    ghi_goi_reg(
+        &reg,
+        "aa",
+        "1.0.0",
+        "src/lib.vis",
+        "pub fn f() -> int:\n    1\n",
+    );
+    ghi_goi_reg(
+        &reg,
+        "bb",
+        "1.0.0",
+        "src/lib.vis",
+        "pub fn g() -> int:\n    2\n",
+    );
+    let r = reg.to_str().unwrap();
+    let app = d.join("app");
+    ghi(
+        &app.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\naa = \"^1.0.0\"\n\n[dev-dependencies]\naa = \"^1.0.0\"\n",
+    );
+    ghi(&app.join("src/main.vis"), "fn main():\n    pass\n");
+    let (c, _o, e) = vis(&app, &["sync", "--registry", r]);
+    assert_eq!(c, 2, "alias trùng phải bị từ chối: {e}");
+    assert!(e.contains("trùng"), "{e}");
+
+    ghi(
+        &app.join("vis.toml"),
+        &format!(
+            "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies] # chú thích\naa = {{\n  version = \"^1.0.0\",\n  registry = \"{r}\"\n}}\n"
+        ),
+    );
+    let src1 = doc(&app.join("vis.toml"));
+    let (c, _o, e) = vis(&app, &["add", "aa", "--dev", "--registry", r]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("đã có trong [dependencies]"), "{e}");
+    assert_eq!(doc(&app.join("vis.toml")), src1, "lỗi không được sửa tệp");
+    let (c, _o, e) = vis(
+        &app,
+        &["add", "bb", "--entry", "src/lib.vis", "--registry", r],
+    );
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("--entry"), "{e}");
+    assert_eq!(doc(&app.join("vis.toml")), src1);
+    let (c, o, e) = vis_env(&app, &["add", "bb", "--registry", r], &home, &[]);
+    assert_eq!(c, 0, "{o}{e}");
+    let toml = doc(&app.join("vis.toml"));
+    assert!(toml.contains("bb = { version = "), "{toml}");
+    let lock = doc(&app.join("vis.lock"));
+    assert!(
+        lock.contains("name = \"aa\"") && lock.contains("name = \"bb\""),
+        "{lock}"
+    );
+    let (c, o, e) = vis_env(&app, &["remove", "aa"], &home, &[]);
+    assert_eq!(c, 0, "{o}{e}");
+    let lock = doc(&app.join("vis.lock"));
+    assert!(!lock.contains("name = \"aa\""), "{lock}");
+    let (c, o, e) = vis(&app, &["sync", "--registry", r]);
+    assert_eq!(c, 0, "{o}{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st889_rollback_store_khi_cai_loi_va_publish_outdated() {
+    let d = tmp_dir("rb-store");
+    let home = vis_home(&d);
+    let reg = d.join("reg");
+    ghi_goi_reg(
+        &reg,
+        "aaa",
+        "1.0.0",
+        "src/lib.vis",
+        "pub fn a() -> int:\n    1\n",
+    );
+    ghi_goi_reg(
+        &reg,
+        "zzz",
+        "1.0.0",
+        "src/lib.vis",
+        "pub fn z() -> int:\n    1\n",
+    );
+    let r = reg.to_str().unwrap();
+    let app1 = d.join("app1");
+    ghi(
+        &app1.join("vis.toml"),
+        "[package]\nname = \"a1\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nzzz = \"^1.0.0\"\n",
+    );
+    ghi(&app1.join("src/main.vis"), "fn main():\n    pass\n");
+    let (c, o, e) = vis(&app1, &["sync", "--registry", r]);
+    assert_eq!(c, 0, "{o}{e}");
+    let pkg_dir = home.join("store/pkg");
+    let zzz_dir = std::fs::read_dir(&pkg_dir)
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .find(|p| {
+            p.file_name()
+                .and_then(|s| s.to_str())
+                .map(|s| s.starts_with("zzz@1.0.0-"))
+                .unwrap_or(false)
+        })
+        .expect("zzz phải trong store");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fn mo(p: &Path) {
+            if let Ok(rd) = std::fs::read_dir(p) {
+                for e in rd.flatten() {
+                    mo(&e.path());
+                }
+            }
+            let _ = std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o755));
+        }
+        mo(&zzz_dir);
+    }
+    std::fs::remove_dir_all(&zzz_dir).unwrap();
+    std::fs::write(&zzz_dir, "chan").unwrap();
+    let app2 = d.join("app2");
+    ghi(
+        &app2.join("vis.toml"),
+        "[package]\nname = \"a2\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\naaa = \"^1.0.0\"\nzzz = \"^1.0.0\"\n",
+    );
+    ghi(&app2.join("src/main.vis"), "fn main():\n    pass\n");
+    let (c, _o, e) = vis(&app2, &["sync", "--registry", r]);
+    assert_eq!(c, 2, "phải lỗi khi store đích bị chặn: {e}");
+    assert!(!app2.join("vis.lock").exists(), "không được ghi lock dở");
+    let aaa_con = std::fs::read_dir(&pkg_dir)
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .any(|p| {
+            p.file_name()
+                .and_then(|s| s.to_str())
+                .map(|s| s.starts_with("aaa@1.0.0-"))
+                .unwrap_or(false)
+        });
+    assert!(!aaa_con, "rollback phải dọn gói aaa mới cài");
+    assert!(zzz_dir.is_file(), "tệp chặn phải còn nguyên");
+
+    // Publish không ghi đè; outdated có skipped cho dep path.
+    let pkg = d.join("pkg");
+    ghi(
+        &pkg.join("vis.toml"),
+        "[package]\nname = \"pub\"\nversion = \"1.0.0\"\nentry = \"src/lib.vis\"\ninclude = [\"src/**\", \"vis.toml\"]\n",
+    );
+    ghi(&pkg.join("src/lib.vis"), "pub fn f() -> int:\n    1\n");
+    let reg2 = d.join("reg2");
+    let r2 = reg2.to_str().unwrap();
+    let (c, o, e) = vis(&pkg, &["pkg", "publish", "--registry", r2]);
+    assert_eq!(c, 0, "{o}{e}");
+    let idx = reg2.join("index/3/p/pub.json");
+    let idx_bytes = std::fs::read(&idx).unwrap_or_default();
+    let (c, o, e) = vis(&pkg, &["pkg", "publish", "--registry", r2]);
+    assert_eq!(c, 2, "{o}{e}");
+    assert!(e.contains("đã tồn tại"), "{e}");
+    assert_eq!(std::fs::read(&idx).unwrap_or_default(), idx_bytes);
+    let app3 = d.join("app3");
+    ghi(
+        &app3.join("vis.toml"),
+        "[package]\nname = \"a3\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nzp = { path = \"../pkg\" }\n",
+    );
+    ghi(&app3.join("src/main.vis"), "fn main():\n    pass\n");
+    let (c, o, e) = vis(&app3, &["sync"]);
+    assert_eq!(c, 0, "{o}{e}");
+    let (c, o, e) = vis(&app3, &["pkg", "outdated", "--json"]);
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(
+        o.contains("\"skipped\":[") && o.contains("\"name\":\"pub\""),
+        "{o}"
+    );
+    let (c, o, e) = vis(&app3, &["pkg", "outdated"]);
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(o.contains("bỏ qua"), "{o}");
     let _ = std::fs::remove_dir_all(&d);
 }
 

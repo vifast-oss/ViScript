@@ -397,6 +397,69 @@ pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
     Ok(dest)
 }
 
+/// **ST-889** — lắp toàn bộ nội dung đã tải vào Global Store; nếu một gói lỗi giữa chừng thì
+/// hoàn tác (best-effort) các thư mục **mới tạo trong giao dịch này** (chỉ cây hợp lệ đúng tree,
+/// không đụng gói đã tồn tại trước đó).
+pub(super) fn cai_noi_dung(kq: &super::nguon::KetQuaGiai) -> Result<(), String> {
+    let mut da_tao: Vec<(PathBuf, String, String, String)> = Vec::new();
+    let mut ket: Result<(), String> = Ok(());
+    for g in &kq.khoa.goi {
+        if g.source.starts_with("path+") {
+            continue;
+        }
+        let Some(nd) = kq.noi_dung.iter().find(|n| {
+            n.name == g.name
+                && n.version == g.version
+                && (g.tree_sha256.is_none()
+                    || g.tree_sha256.as_deref() == Some(n.tree_sha256.as_str()))
+        }) else {
+            ket = Err(format!(
+                "thiếu nội dung đã tải cho `{}@{}`",
+                g.name, g.version
+            ));
+            break;
+        };
+        if let Some(t) = &g.tree_sha256 {
+            if t != &nd.tree_sha256 {
+                ket = Err(format!(
+                    "{}: {}@{} tree_sha256 lệch khi lắp (`{}` vs `{t}`)",
+                    vis_diag::code(707),
+                    g.name,
+                    g.version,
+                    nd.tree_sha256
+                ));
+                break;
+            }
+        }
+        let dest = home::duong_kho(&g.name, &g.version, &nd.tree_sha256);
+        let da_co = std::fs::symlink_metadata(&dest).is_ok();
+        if let Err(e) = ghi_kho_atomic(nd) {
+            ket = Err(e);
+            break;
+        }
+        if !da_co {
+            da_tao.push((
+                dest,
+                nd.tree_sha256.clone(),
+                g.name.clone(),
+                g.version.clone(),
+            ));
+        }
+    }
+    if let Err(e) = ket {
+        for (dest, tree, name, ver) in da_tao.iter().rev() {
+            let ok = std::fs::symlink_metadata(dest)
+                .map(|m| m.file_type().is_dir() && !m.file_type().is_symlink())
+                .unwrap_or(false);
+            if ok && kiem_thu_muc(dest, tree, name, ver).is_ok() {
+                let _ = xoa_cay(dest);
+            }
+        }
+        return Err(e);
+    }
+    Ok(())
+}
+
 fn chan_dir(dir: &Path) {
     if let Ok(rd) = std::fs::read_dir(dir) {
         for e in rd.flatten() {

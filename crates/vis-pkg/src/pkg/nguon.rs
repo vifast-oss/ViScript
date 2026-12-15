@@ -9,7 +9,9 @@ use std::path::{Path, PathBuf};
 use vis_core::host::NetHost;
 use vis_loader::lock_meta::GoiKhoa;
 
-use super::resolver::{BanMeta, ChuSoHuu, KhoNguon, LoiGiai, NguonChiDinh, YeuCauDep, YeuCauGoc};
+use super::resolver::{
+    BanMeta, ChuSoHuu, KhoNguon, LoiGiai, NguonChiDinh, Resolver, YeuCauDep, YeuCauGoc,
+};
 use super::semver::{Version, VersionReq};
 use super::store::{duong_tuong_doi, GoiNoiDung};
 use super::vis_toml::{la_ten_hop_le, parse_vis_toml, DepToml, VisToml};
@@ -675,4 +677,40 @@ pub fn dung_khoa_va_noi_dung(
         goi: goi_khoa,
     };
     Ok(KetQuaGiai { khoa, noi_dung })
+}
+
+/// **ST-889** — giải toàn dự án với bảng ghim cứng `(name, compat_major) → version` cho
+/// `update <tên>`. `ghim` rỗng ⇒ hành vi cũ nguyên vẹn.
+pub fn giai_moi_ghim(
+    cwd: &Path,
+    tc: &super::lenh::TuyChon,
+    net: &mut dyn NetHost,
+    ghim: &BTreeMap<(String, (u64, u64)), String>,
+) -> Result<(DuAn, KetQuaGiai), String> {
+    let da = doc_du_an(cwd)?;
+    let default_reg = super::lenh::default_registry(cwd, tc)?;
+    let keys = super::gop_trust_keys(&da.root, &tc.keys)?;
+    let mut cat = Catalog::moi(cwd.to_path_buf(), default_reg.clone(), net);
+    cat.trust_keys = keys;
+    cat.require_sig = tc.require_sig;
+    cat.allow_unsigned_local = tc.allow_unsigned;
+    cat.offline = tc.offline;
+    let reqs: Vec<YeuCauGoc> = yeu_cau_du_an(&da, &cat, &default_reg)?;
+    let giai = {
+        let mut r = Resolver::moi(&mut cat);
+        r.dat_ghim_cung(ghim);
+        r.giai(&reqs)
+            .map_err(|e| format!("{}: {e}", vis_diag::code(704)))?
+    };
+    let kq = dung_khoa_va_noi_dung(&da, giai, &mut cat, Some("offline".to_string()))?;
+    Ok((da, kq))
+}
+
+/// Giải toàn dự án không ghim (tương đương `giai_moi_ghim` với bảng rỗng).
+pub fn giai_moi(
+    cwd: &Path,
+    tc: &super::lenh::TuyChon,
+    net: &mut dyn NetHost,
+) -> Result<(DuAn, KetQuaGiai), String> {
+    giai_moi_ghim(cwd, tc, net, &BTreeMap::new())
 }

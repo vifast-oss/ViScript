@@ -304,6 +304,47 @@ fn workspace_ghi_thanh_vien_va_workspace_dependencies() {
 }
 
 #[test]
+fn st889_lock_kiem_do_thi_khoa_la_va_source() {
+    let d = tmp_dir("graph");
+    du_an(&d);
+    let fx = fixture();
+    let (c, _o, e) = vis(
+        &d,
+        &["add", "http@^1.0.0", "--registry", fx.to_str().unwrap()],
+    );
+    assert_eq!(c, 0, "{e}");
+    let lock_p = d.join("vis.lock");
+    let goc = doc(&lock_p);
+    assert!(goc.contains("deps = [\"http = http@1.0.0\"]"), "{goc}");
+    let treo = goc.replace("http = http@1.0.0", "http = http@9.9.9");
+    std::fs::write(&lock_p, &treo).unwrap();
+    let (c, o, e) = vis(&d, &["pkg", "tree"]);
+    let all = format!("{o}{e}");
+    assert_eq!(c, 2, "{all}");
+    assert!(
+        all.contains("VS0706") && all.contains("không có trong vis.lock"),
+        "{all}"
+    );
+    let khoa_la = format!("{goc}\n[workspace_member.x]\npath = \"x\"\nla = 1\n");
+    std::fs::write(&lock_p, &khoa_la).unwrap();
+    let (c, o, e) = vis(&d, &["pkg", "tree"]);
+    let all = format!("{o}{e}");
+    assert_eq!(c, 2, "{all}");
+    assert!(all.contains("VS0706") && all.contains("khoá lạ"), "{all}");
+    let src_la = goc.replacen("source = \"registry+", "source = \"vendor+", 1);
+    assert_ne!(src_la, goc);
+    std::fs::write(&lock_p, &src_la).unwrap();
+    let (c, o, e) = vis(&d, &["pkg", "tree"]);
+    let all = format!("{o}{e}");
+    assert_eq!(c, 2, "{all}");
+    assert!(all.contains("VS0706") && all.contains("source"), "{all}");
+    std::fs::write(&lock_p, &goc).unwrap();
+    let (c, o, e) = vis(&d, &["pkg", "tree"]);
+    assert_eq!(c, 0, "{o}{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn list_json_khong_con_version_req_ma_co_tree_sha() {
     let d = tmp_dir("list-json");
     du_an(&d);

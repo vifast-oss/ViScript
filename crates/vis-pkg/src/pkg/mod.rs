@@ -7,6 +7,7 @@ mod archive;
 mod gc;
 mod lenh;
 mod lenh_kho;
+mod lenh_them;
 mod nguon;
 pub mod resolver;
 mod sparse;

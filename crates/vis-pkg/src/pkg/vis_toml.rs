@@ -341,6 +341,14 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         };
         dev_dep_specs = doc_bang_dep(t, "dev-dependencies")?;
     }
+    // **ST-889**: hai bảng không dùng chung alias (nếu không dev ghi đè deps trong lock).
+    for a in dep_specs.keys() {
+        if dev_dep_specs.contains_key(a) {
+            return Err(loi(format!(
+                "alias `{a}` trùng giữa [dependencies] và [dev-dependencies] — xoá một bên trước (hai bảng không dùng chung alias)"
+            )));
+        }
+    }
     let mut deps = BTreeMap::new();
     let mut dep_sources = BTreeMap::new();
     for (a, d) in &dep_specs {
@@ -553,6 +561,59 @@ pub fn doc_vis_toml(bat_dau: &Path) -> Result<Option<(PathBuf, VisToml)>, String
     Ok(Some((p, t)))
 }
 
+/// **ST-889** — gốc workspace chứa `bat_dau`: chính nó nếu `vis.toml` gần nhất có `[workspace]`;
+/// nếu không, leo tối đa 8 bậc cha tìm `[workspace]` khai thành viên chứa thư mục đó.
+/// `None` = dự án đơn (hành vi cũ giữ nguyên); gặp workspace không khai member ⇒ dừng, không leo qua.
+pub fn tim_goc_workspace(bat_dau: &Path) -> Result<Option<PathBuf>, String> {
+    let Some((p, tom)) = doc_vis_toml(bat_dau)? else {
+        return Ok(None);
+    };
+    let gan = p
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| PathBuf::from("."));
+    if tom.workspace.is_some() {
+        return Ok(Some(gan));
+    }
+    let gan_c = std::fs::canonicalize(&gan).unwrap_or_else(|_| gan.clone());
+    let mut cur = gan.parent().map(Path::to_path_buf);
+    for _ in 0..8 {
+        let Some(dir) = cur else { break };
+        let cand = dir.join("vis.toml");
+        if cand.is_file() {
+            if std::fs::symlink_metadata(&cand)
+                .map(|m| m.file_type().is_symlink())
+                .unwrap_or(false)
+            {
+                return Ok(None);
+            }
+            let src = std::fs::read_to_string(&cand)
+                .map_err(|e| format!("không đọc được `{}`: {e}", cand.display()))?;
+            let wt = parse_vis_toml(&src).map_err(|e| format!("{}: {e}", cand.display()))?;
+            if let Some(ws) = &wt.workspace {
+                let goc_c = std::fs::canonicalize(&dir).unwrap_or_else(|_| dir.clone());
+                let khop = gan_c
+                    .strip_prefix(&goc_c)
+                    .map(|r| {
+                        let rel = r.to_string_lossy().replace('\\', "/");
+                        let rel = rel.trim_start_matches("./").trim_end_matches('/');
+                        ws.members.iter().any(|m| {
+                            let m = m.trim_start_matches("./").trim_end_matches('/');
+                            m == rel
+                        })
+                    })
+                    .unwrap_or(false);
+                return Ok(khop.then_some(dir));
+            }
+        }
+        if dir.join(".git").exists() {
+            break;
+        }
+        cur = dir.parent().map(Path::to_path_buf);
+    }
+    Ok(None)
+}
+
 /// Entry của dự án: `package.entry` nếu có; nếu không, thử theo thứ tự
 /// `src/main.vis` → `main.vis` → `src/lib.vis` → `lib.vis`. Trả `None` nếu không tìm thấy.
 pub fn entry_du_an(goc: &Path, t: &VisToml) -> Option<PathBuf> {
@@ -572,4 +633,51 @@ pub fn entry_du_an(goc: &Path, t: &VisToml) -> Option<PathBuf> {
 /// Thư mục gốc của dự án chứa `vis.toml` (parent-walk), `None` nếu không có.
 pub fn goc_du_an(bat_dau: &Path) -> Option<PathBuf> {
     tim_vis_toml(bat_dau).and_then(|p| p.parent().map(Path::to_path_buf))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tmp(tag: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("vis-toml-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    #[test]
+    fn tim_goc_workspace_nhan_thanh_vien() {
+        let d = tmp("ws");
+        std::fs::write(d.join("vis.toml"), "[workspace]\nmembers = [\"app\"]\n").unwrap();
+        std::fs::create_dir_all(d.join("app/src")).unwrap();
+        std::fs::write(
+            d.join("app/vis.toml"),
+            "[package]\nname = \"app\"\nversion = \"0.1.0\"\n",
+        )
+        .unwrap();
+        let dc = std::fs::canonicalize(&d).unwrap();
+        assert_eq!(tim_goc_workspace(&d.join("app")).unwrap(), Some(dc.clone()));
+        assert_eq!(
+            tim_goc_workspace(&d.join("app/src")).unwrap(),
+            Some(dc.clone())
+        );
+        assert_eq!(tim_goc_workspace(&d).unwrap(), Some(dc));
+        let single = tmp("single");
+        std::fs::write(
+            single.join("vis.toml"),
+            "[package]\nname = \"x\"\nversion = \"0.1.0\"\n",
+        )
+        .unwrap();
+        assert_eq!(tim_goc_workspace(&single).unwrap(), None);
+        let _ = std::fs::remove_dir_all(&d);
+        let _ = std::fs::remove_dir_all(&single);
+    }
+
+    #[test]
+    fn tu_choi_alias_trung_deps_dev() {
+        let src = "[package]\nname = \"a\"\nversion = \"0.1.0\"\n\n[dependencies]\nx = \"^1.0.0\"\n\n[dev-dependencies]\nx = \"^1.0.0\"\n";
+        let e = parse_vis_toml(src).unwrap_err();
+        assert!(e.contains("trùng") && e.contains('x'), "{e}");
+    }
 }

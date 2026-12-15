@@ -61,15 +61,142 @@ pub fn format_dep(d: &DepToml) -> String {
     format!("{{ {} }}", phan.join(", "))
 }
 
-fn ten_khoa(line: &str) -> Option<&str> {
-    let t = line.trim();
+/// **ST-889** — bỏ comment `#` ngoài chuỗi (hỗ trợ escape trong `"..."` và literal `'...'`).
+fn bo_comment_ngoai_chuoi(s: &str) -> &str {
+    let mut trong: Option<char> = None;
+    let mut esc = false;
+    for (i, c) in s.char_indices() {
+        if let Some(q) = trong {
+            if q == '"' && esc {
+                esc = false;
+                continue;
+            }
+            if q == '"' && c == '\\' {
+                esc = true;
+                continue;
+            }
+            if c == q {
+                trong = None;
+            }
+        } else if c == '"' || c == '\'' {
+            trong = Some(c);
+        } else if c == '#' {
+            return &s[..i];
+        }
+    }
+    s
+}
+
+/// Tiêu đề bảng `[a.b]` (bỏ comment, chuẩn hoá khoảng trắng quanh `.`); từ chối `[[...]]`.
+fn tieu_de_bang(line: &str) -> Option<String> {
+    let t = bo_comment_ngoai_chuoi(line).trim();
+    if !t.starts_with('[') || !t.ends_with(']') || t.starts_with("[[") {
+        return None;
+    }
+    let inner = &t[1..t.len() - 1];
+    let phan: Vec<&str> = inner.split('.').map(str::trim).collect();
+    if phan.iter().any(|p| p.is_empty()) {
+        return None;
+    }
+    Some(format!("[{}]", phan.join(".")))
+}
+
+fn la_dau_bang(line: &str) -> bool {
+    let t = bo_comment_ngoai_chuoi(line).trim();
+    t.starts_with("[[") || tieu_de_bang(line).is_some()
+}
+
+/// Số ngoặc `{}[]()` đang mở (ngoài chuỗi/comment) của một dòng — phát hiện giá trị nhiều dòng.
+fn thu_can_bang(line: &str) -> i32 {
+    let t = bo_comment_ngoai_chuoi(line);
+    let mut depth = 0i32;
+    let mut trong: Option<char> = None;
+    let mut esc = false;
+    for c in t.chars() {
+        if let Some(q) = trong {
+            if q == '"' && esc {
+                esc = false;
+                continue;
+            }
+            if q == '"' && c == '\\' {
+                esc = true;
+                continue;
+            }
+            if c == q {
+                trong = None;
+            }
+        } else {
+            match c {
+                '"' | '\'' => trong = Some(c),
+                '{' | '[' | '(' => depth += 1,
+                '}' | ']' | ')' => depth -= 1,
+                _ => {}
+            }
+        }
+    }
+    depth
+}
+
+/// Dòng cuối của giá trị gán tại `bat_dau` (gộp bảng nội tuyến/mảng nhiều dòng).
+fn cuoi_gia_tri(lines: &[String], bat_dau: usize, het: usize) -> usize {
+    let mut depth = thu_can_bang(&lines[bat_dau]);
+    let mut i = bat_dau;
+    while depth > 0 && i + 1 < het {
+        i += 1;
+        depth += thu_can_bang(&lines[i]);
+    }
+    i
+}
+
+/// Tên khoá (đoạn đầu trước `.` ngoài chuỗi) + có phải dotted key không.
+fn ten_khoa_va_dotted(line: &str) -> Option<(String, bool)> {
+    let t = bo_comment_ngoai_chuoi(line).trim();
     let (k, _) = t.split_once('=')?;
     let k = k.trim();
-    if k.len() >= 2 && k.starts_with('"') && k.ends_with('"') {
-        Some(&k[1..k.len() - 1])
-    } else {
-        Some(k)
+    if k.is_empty() {
+        return None;
     }
+    let mut trong: Option<char> = None;
+    let mut esc = false;
+    let mut cut: Option<usize> = None;
+    for (i, c) in k.char_indices() {
+        if let Some(q) = trong {
+            if q == '"' && esc {
+                esc = false;
+                continue;
+            }
+            if q == '"' && c == '\\' {
+                esc = true;
+                continue;
+            }
+            if c == q {
+                trong = None;
+            }
+        } else if c == '"' || c == '\'' {
+            trong = Some(c);
+        } else if c == '.' {
+            cut = Some(i);
+            break;
+        }
+    }
+    let (first_raw, dotted) = match cut {
+        Some(i) => (&k[..i], true),
+        None => (k, false),
+    };
+    let first = first_raw.trim();
+    let first = if first.len() >= 2
+        && ((first.starts_with('"') && first.ends_with('"'))
+            || (first.starts_with('\'') && first.ends_with('\'')))
+    {
+        &first[1..first.len() - 1]
+    } else {
+        first
+    };
+    Some((first.to_string(), dotted))
+}
+
+fn ten_khoa(line: &str) -> Option<String> {
+    ten_khoa_va_dotted(line).map(|(k, _)| k)
 }
 
 /// Thêm khoá công khai Ed25519 vào `[trust].keys` (giữ phần còn lại của `vis.toml`).
@@ -111,12 +238,11 @@ pub fn them_trust_keys(src: &str, keys: &[String]) -> Result<String, String> {
     let mut st: Option<usize> = None;
     let mut end = lines.len();
     for (i, l) in lines.iter().enumerate() {
-        let t = l.trim();
-        if t == "[trust]" {
+        if tieu_de_bang(l).as_deref() == Some("[trust]") {
             st = Some(i);
             continue;
         }
-        if st.is_some() && t.starts_with('[') && t.ends_with(']') {
+        if st.is_some() && la_dau_bang(l) {
             end = i;
             break;
         }
@@ -124,17 +250,19 @@ pub fn them_trust_keys(src: &str, keys: &[String]) -> Result<String, String> {
     if let Some(s0) = st {
         let mut kh: Option<usize> = None;
         for (i, dong) in lines.iter().enumerate().take(end).skip(s0 + 1) {
-            if ten_khoa(dong) == Some("keys") {
+            if ten_khoa(dong).as_deref() == Some("keys") {
                 kh = Some(i);
                 break;
             }
         }
         if let Some(k) = kh {
             let mut het = k;
-            while het < end && !lines[het].contains(']') {
+            let mut depth = thu_can_bang(&lines[k]);
+            while het + 1 < end && depth > 0 {
                 het += 1;
+                depth += thu_can_bang(&lines[het]);
             }
-            if het < end {
+            if het < end && depth <= 0 {
                 lines.splice(k..=het, std::iter::once(format!("keys = {mang}\n")));
                 let out = lines.concat();
                 parse_vis_toml(&out)?;
@@ -172,12 +300,11 @@ pub fn them_phu_thuoc(src: &str, alias: &str, value: &str, dev: bool) -> Result<
     let mut start: Option<usize> = None;
     let mut end = lines.len();
     for (i, l) in lines.iter().enumerate() {
-        let t = l.trim();
-        if t == header {
+        if tieu_de_bang(l).as_deref() == Some(header) {
             start = Some(i);
             continue;
         }
-        if start.is_some() && t.starts_with('[') && t.ends_with(']') {
+        if start.is_some() && la_dau_bang(l) {
             end = i;
             break;
         }
@@ -185,9 +312,19 @@ pub fn them_phu_thuoc(src: &str, alias: &str, value: &str, dev: bool) -> Result<
     let dong_moi = format!("{alias} = {value}\n");
     if let Some(st) = start {
         for i in (st + 1)..end {
-            if ten_khoa(&lines[i]) == Some(alias) {
-                lines[i] = dong_moi;
-                return Ok(lines.concat());
+            if let Some((k, dotted)) = ten_khoa_va_dotted(&lines[i]) {
+                if k == alias {
+                    if dotted {
+                        return Err(format!(
+                            "khoá dạng dotted `{alias}.*` chưa sửa tự động được — hãy viết lại dạng bảng nội tuyến trong vis.toml"
+                        ));
+                    }
+                    let het = cuoi_gia_tri(&lines, i, end);
+                    lines.splice(i..=het, std::iter::once(dong_moi));
+                    let out = lines.concat();
+                    parse_vis_toml(&out)?;
+                    return Ok(out);
+                }
             }
         }
         let mut pos = end;
@@ -210,28 +347,51 @@ pub fn them_phu_thuoc(src: &str, alias: &str, value: &str, dev: bool) -> Result<
 }
 
 /// Xoá `alias` khỏi `[dependencies]`/`[dev-dependencies]`; trả `(nội dung mới, có xoá)`.
-pub fn xoa_phu_thuoc(src: &str, alias: &str) -> (String, bool) {
+/// **ST-889**: tiêu đề có comment, giá trị bảng nội tuyến/mảng nhiều dòng; giá trị chưa đóng ⇒ lỗi.
+pub fn xoa_phu_thuoc(src: &str, alias: &str) -> Result<(String, bool), String> {
     let mut lines: Vec<String> = src.split_inclusive('\n').map(str::to_string).collect();
     let mut section = String::new();
     let mut xoa = false;
     let mut i = 0;
     while i < lines.len() {
-        let t = lines[i].trim().to_string();
-        if t.starts_with('[') && t.ends_with(']') {
-            section = t;
+        if let Some(h) = tieu_de_bang(&lines[i]) {
+            section = h;
             i += 1;
             continue;
         }
-        if (section == "[dependencies]" || section == "[dev-dependencies]")
-            && ten_khoa(&lines[i]) == Some(alias)
-        {
-            lines.remove(i);
-            xoa = true;
+        if la_dau_bang(&lines[i]) {
+            section.clear();
+            i += 1;
             continue;
+        }
+        if section == "[dependencies]" || section == "[dev-dependencies]" {
+            if let Some((k, dotted)) = ten_khoa_va_dotted(&lines[i]) {
+                if k == alias {
+                    let mut depth = thu_can_bang(&lines[i]);
+                    let mut j = i;
+                    while depth > 0 && j + 1 < lines.len() && !la_dau_bang(&lines[j + 1]) {
+                        j += 1;
+                        depth += thu_can_bang(&lines[j]);
+                    }
+                    if depth > 0 {
+                        return Err(format!(
+                            "phụ thuộc `{alias}` có giá trị nhiều dòng chưa đóng — sửa vis.toml thủ công"
+                        ));
+                    }
+                    if dotted && j > i {
+                        return Err(format!(
+                            "khoá dotted `{alias}.*` nhiều dòng chưa xoá tự động được — sửa vis.toml thủ công"
+                        ));
+                    }
+                    lines.splice(i..=j, std::iter::empty());
+                    xoa = true;
+                    continue;
+                }
+            }
         }
         i += 1;
     }
-    (lines.concat(), xoa)
+    Ok((lines.concat(), xoa))
 }
 
 /// Ghi tệp nguyên tử qua tệp tạm cùng thư mục + `rename`.
@@ -255,4 +415,58 @@ pub fn ghi_atomic(p: &Path, bytes: &[u8]) -> Result<(), String> {
 pub fn sua_va_kiem(p: &Path, src_moi: &str) -> Result<(), String> {
     parse_vis_toml(src_moi)?;
     ghi_atomic(p, src_moi.as_bytes())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SRC: &str = "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies] # chú thích\na = {\n  version = \"^1.0.0\",\n  registry = \"https://pkg.vifast.org\"\n}\nb = \"^0.5.0\"\n\n[dev-dependencies] # dev\nd = { version = \"^0.2.0\", path = \"../d\",\n  package = \"dd\" }\n";
+
+    #[test]
+    fn tieu_de_co_comment_va_gia_tri_nhieu_dong() {
+        let out = them_phu_thuoc(SRC, "b", "\"^0.6.0\"", false).unwrap();
+        assert!(parse_vis_toml(&out).is_ok());
+        assert!(out.contains("b = \"^0.6.0\""), "{out}");
+        assert!(out.contains("[dependencies] # chú thích"), "{out}");
+        let thay = them_phu_thuoc(SRC, "a", "{ version = \"^1.2.0\" }", false).unwrap();
+        assert!(parse_vis_toml(&thay).is_ok());
+        assert!(!thay.contains("version = \"^1.0.0\""), "{thay}");
+        assert!(thay.contains("a = { version = \"^1.2.0\" }"), "{thay}");
+        let them = them_phu_thuoc(SRC, "c", "\"^2.0.0\"", false).unwrap();
+        let t = parse_vis_toml(&them).unwrap();
+        assert_eq!(t.deps.get("c").map(String::as_str), Some("^2.0.0"));
+        assert!(them.find("c = ").unwrap() < them.find("[dev-dependencies]").unwrap());
+        let (xoa, co) = xoa_phu_thuoc(SRC, "a").unwrap();
+        assert!(co);
+        let tx = parse_vis_toml(&xoa).unwrap();
+        assert!(!tx.deps.contains_key("a"), "{xoa}");
+        assert!(xoa.contains("b = \"^0.5.0\""), "{xoa}");
+        let (xoa2, co2) = xoa_phu_thuoc(SRC, "d").unwrap();
+        assert!(co2);
+        let td = parse_vis_toml(&xoa2).unwrap();
+        assert!(!td.dev_deps.contains_key("d"), "{xoa2}");
+    }
+
+    #[test]
+    fn tu_choi_dotted_khi_them_va_dotted_nhieu_dong_khi_xoa() {
+        let dotted = "[dependencies]\na.version = \"^1.0.0\"\n";
+        assert!(them_phu_thuoc(dotted, "a", "\"^1.0.0\"", false).is_err());
+        let unclosed = "[dependencies]\na = {\n  version = \"^1.0.0\"\n";
+        assert!(xoa_phu_thuoc(unclosed, "a").is_err());
+        let multi_dotted = "[dependencies]\na = {\n  version = \"^1.0.0\"\n}\na.path = \"../a\"\n";
+        let r = xoa_phu_thuoc(multi_dotted, "a");
+        // `a = {…}` xoá được cả khối; dòng dotted còn lại tách thành thao tác riêng.
+        assert!(r.is_ok(), "{r:?}");
+    }
+
+    #[test]
+    fn trust_header_co_comment_va_mang_nhieu_dong() {
+        let src = "[package]\nname = \"app\"\nversion = \"0.1.0\"\n\n[trust] # khoa\nkeys = [\n  \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n]\n\n[caps]\nfs = [\"src/**\"]\n";
+        let k = "ab".repeat(32);
+        let out = them_trust_keys(src, std::slice::from_ref(&k)).unwrap();
+        let t = parse_vis_toml(&out).unwrap();
+        assert!(t.trust_keys.contains(&k), "{out}");
+        assert!(out.contains("[caps]"), "{out}");
+    }
 }
