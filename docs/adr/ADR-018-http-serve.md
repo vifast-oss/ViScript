@@ -49,7 +49,7 @@ không đụng bảng record dựng sẵn / `Value` 32 B; `Ty::HttpReq => Type::
 | Kết nối đồng thời | **1** (tuần tự, PA-A) | backlog của `listen` giữ phần còn lại; PA-B mới mở pool |
 
 Header lạ/trùng: khoá hạ chữ thường, trùng thì nối `", "` theo RFC 9110 §5.3; header không có `:` ⇒ `400`.
-`Connection: keep-alive` bị bỏ qua (luôn `Connection: close` ở bản này).
+`Connection: keep-alive` bị bỏ qua ở bản PA-A; **từ 0.8 xem [ADR-034](ADR-034-http-keep-alive-chunked.md)** (keep-alive + chunked thay thế các dòng §3/§4 liên quan).
 
 ## 4. Xử lý lỗi và trap
 

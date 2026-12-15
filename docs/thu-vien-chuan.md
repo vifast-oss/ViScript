@@ -905,8 +905,9 @@ Tên đầy đủ của các biến thể timeout/ghi đè:
 (như trên, đúng một kết nối), `http.json(status, value)` cho đáp JSON compact (`VD-779`); `http.serve_once`
 đúng một kết nối rồi `Ok(())`; `xu_ly` nhận map `{method, path, query, headers, body}` (path đã
 percent-decode, header khoá thường) và trả `HttpResp` dựng bằng `http.resp`/`http.resp_bytes(status, headers, body)`.
-Một yêu cầu một kết nối, không TLS/keep-alive/chunked; trần header 64 KiB (431), body 8 MiB (413),
-timeout đọc 5 s (408), handler trap ⇒ 500 rồi tiếp tục. Cần `cap[Net]`; WASI ⇒ `VS0604`. Ví dụ:
+Keep-alive nhiều yêu cầu tuần tự + chunked request đứng một mình (ST-972/ADR-034), không TLS; trần header
+64 KiB (431), body 8 MiB (413), timeout đọc 5 s (408), idle keep-alive 20 s, tối đa 1000 yêu cầu/kết nối;
+handler trap ⇒ 500 rồi tiếp tục (`serve_once` luôn đóng sau một đáp). Cần `cap[Net]`; WASI ⇒ `VS0604`. Ví dụ:
 [`../web/server/static/content/examples/http-server.vis`](../web/server/static/content/examples/http-server.vis); hướng dẫn:
 [`xu-ly-http.md`](xu-ly-http.md) §8.
 

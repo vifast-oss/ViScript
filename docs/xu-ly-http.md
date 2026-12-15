@@ -229,8 +229,7 @@ Bẫy thường gặp:
 
 ## 8. Server: `http.serve` / `http.serve_once`
 
-Từ `VD-766` (ADR-018), `std.http` có server HTTP/1.1 PA-A: **một yêu cầu một kết nối**, không TLS,
-không keep-alive, không chunked; nhiều kết nối bằng event loop một luồng (ST-842/ADR-020: client chậm gửi header không chặn client khác; handler vẫn chạy tuần tự). Cần `cap[Net]` như `net.listen`;
+Từ `VD-766` (ADR-018), `std.http` có server HTTP/1.1; từ 0.8 (ST-972/ADR-034) hỗ trợ **keep-alive** nhiều yêu cầu tuần tự trên một kết nối, **chunked** request đứng một mình và **pipelining có trần**; vẫn không TLS. Nhiều kết nối bằng event loop một luồng (ST-842/ADR-020: client chậm gửi header không chặn client khác; handler vẫn chạy tuần tự). Cần `cap[Net]` như `net.listen`;
 WASI/không host ⇒ trap `VS0604`; lỗi bind ⇒ `Err` dữ liệu.
 
 | Hàm | Việc |
@@ -270,9 +269,10 @@ Chạy rồi `curl -i http://127.0.0.1:8080/health`. Ví dụ đầy đủ:
 [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
 
 Trần fail-closed (ADR-018 §3): header + dòng yêu cầu **64 KiB** (431), body **8 MiB** (413),
-`Content-Length` + `Transfer-Encoding` cùng lúc ⇒ 400, chunked ⇒ 501, mỗi lần đọc chờ **5 000 ms**
-(408 chống Slowloris), tối đa **100** header. Handler trap ⇒ log stderr + đáp 500 rồi **tiếp tục**
-(riêng `serve_once` kết thúc sau kết nối đó). `Content-Length`/`Transfer-Encoding` do handler đặt bị
+`Content-Length` + `Transfer-Encoding` cùng lúc ⇒ 400, `Transfer-Encoding: chunked` đứng một mình được giải mã
+(các TE khác ⇒ 501), mỗi lần đọc chờ **5 000 ms** (408 chống Slowloris), idle keep-alive **20 s**, tối đa **100** header
+và **1000** yêu cầu/kết nối. Handler trap ⇒ log stderr + đáp 500 rồi **tiếp tục**
+(riêng `serve_once` kết thúc sau kết nối đó và luôn ép `Connection: close`). `Content-Length`/`Transfer-Encoding` do handler đặt bị
 bỏ; runtime tự tính từ `body` (chống response splitting).
 
 ### 8.1 Tự dựng bằng `std.net` (khi cần kiểm soát khác)
@@ -354,8 +354,8 @@ Vận hành:
   proxy trả 502, nên stop lúc rảnh hoặc sau healthcheck.
 - **Giới hạn**: một kết nối một lúc; proxy nên đặt `proxy_read_timeout` ngắn và
   `limit_conn`/rate-limit; body/header vượt trần đã bị 413/431 (proxy nên chặn sớm cùng ngưỡng).
-- **Không** mở cổng ViScript trực tiếp ra Internet: không TLS, không keep-alive, không chống
-  slowloris phân tán (chỉ có timeout 5 s mỗi lần đọc).
+- **Không** mở cổng ViScript trực tiếp ra Internet: không TLS, không chống slowloris phân tán
+  (dù có timeout 5 s mỗi lần đọc và idle 20 s cho keep-alive).
 - **Kiểm tra sức khoẻ**: `curl -fsS https://example.com/health` trong cron/uptime check.
 
 ### 8.3 Log và đo độ trễ: bọc handler

@@ -3,7 +3,9 @@
 //!
 //! Phủ: (1) `serve_once` parity interp ≡ VM, path percent-decode + header do handler đặt;
 //! (2) `serve` sống tiếp sau handler trap (500 rồi 200); (3) trần giao thức 431/413/501/400 và
-//! server vẫn phục vụ tiếp; (4) thiếu `cap[Net]` ⇒ `VS0604` cả hai engine.
+//! server vẫn phục vụ tiếp; (4) thiếu `cap[Net]` ⇒ `VS0604` cả hai engine; (5) **ST-972**
+//! keep-alive nhiều yêu cầu, chunked hợp lệ/không hợp lệ, pipelining, HEAD/204/304 và
+//! `serve_once` ép đóng.
 
 use std::io::{Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
@@ -150,6 +152,113 @@ fn co_header(resp: &[u8], ten: &str, gia_tri: &str) -> bool {
     })
 }
 
+/// Đọc tuần tự nhiều đáp trên một socket keep-alive (giữ byte dư cho đáp kế tiếp).
+struct BoDoc {
+    s: TcpStream,
+    buf: Vec<u8>,
+}
+
+impl BoDoc {
+    fn moi(s: TcpStream) -> Self {
+        s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        Self { s, buf: Vec::new() }
+    }
+
+    fn doc_mot(&mut self, la_head: bool) -> (u16, Vec<(String, String)>, Vec<u8>) {
+        let sep = loop {
+            if let Some(i) = self.buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                break i;
+            }
+            let mut tmp = [0u8; 1024];
+            let n = self.s.read(&mut tmp).expect("đọc header");
+            assert!(
+                n > 0,
+                "EOF trước header: {:?}",
+                String::from_utf8_lossy(&self.buf)
+            );
+            self.buf.extend_from_slice(&tmp[..n]);
+        };
+        let head = String::from_utf8_lossy(&self.buf[..sep]).to_string();
+        let mut lines = head.split("\r\n");
+        let status: u16 = lines
+            .next()
+            .and_then(|l| l.split_whitespace().nth(1))
+            .and_then(|x| x.parse().ok())
+            .unwrap_or(0);
+        let mut headers = Vec::new();
+        let mut cl = 0usize;
+        for l in lines {
+            if let Some((k, v)) = l.split_once(':') {
+                let (k, v) = (k.trim().to_string(), v.trim().to_string());
+                if k.eq_ignore_ascii_case("content-length") {
+                    cl = v.parse().unwrap_or(0);
+                }
+                headers.push((k, v));
+            }
+        }
+        self.buf.drain(..sep + 4);
+        let khong_than = la_head || (100..=199).contains(&status) || status == 204 || status == 304;
+        let can = if khong_than { 0 } else { cl };
+        while self.buf.len() < can {
+            let mut tmp = [0u8; 1024];
+            let n = self.s.read(&mut tmp).expect("đọc thân");
+            assert!(
+                n > 0,
+                "EOF trước thân: {:?}",
+                String::from_utf8_lossy(&self.buf)
+            );
+            self.buf.extend_from_slice(&tmp[..n]);
+        }
+        let body = self.buf.drain(..can).collect();
+        (status, headers, body)
+    }
+
+    fn ket_thuc(&mut self) {
+        let mut tmp = [0u8; 64];
+        let n = self.s.read(&mut tmp).unwrap_or(0);
+        assert_eq!(n, 0, "phải EOF sau Connection: close");
+    }
+}
+
+fn gap_bo_doc(dia_chi: &str) -> BoDoc {
+    let han = Instant::now() + Duration::from_secs(5);
+    loop {
+        match TcpStream::connect(dia_chi) {
+            Ok(s) => return BoDoc::moi(s),
+            Err(e) => {
+                assert!(Instant::now() < han, "quá 5 s chưa nối được {dia_chi}: {e}");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        }
+    }
+}
+
+fn header_gia_tri<'a>(headers: &'a [(String, String)], ten: &str) -> Option<&'a str> {
+    headers
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case(ten))
+        .map(|(_, v)| v.as_str())
+}
+
+fn chuong_trinh_echo(port: u16) -> String {
+    r#"use std/http
+use std/map
+
+fn main():
+    let xu_ly = fn(req):
+        let p = map.get_or(req, "path", "")
+        match p:
+            "/echo": http.resp(200, {}, map.get_or(req, "body", ""))
+            "/204": http.resp(204, {}, "than-phai-bo")
+            "/304": http.resp(304, {}, "than-phai-bo")
+            _: http.resp(200, {}, "ok")
+    match http.serve("127.0.0.1:{port}", xu_ly):
+        Ok(_): print("ket thuc")
+        Err(e): print("loi: " + e.message)
+"#
+    .replace("{port}", &port.to_string())
+}
+
 fn chuong_trinh_once(port: u16) -> String {
     r#"use std/http
 use std/map
@@ -240,14 +349,19 @@ fn tran_giao_thuc_va_server_van_song() {
 
     let chunked = gui(
         &addr,
-        b"POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n",
+        b"POST / HTTP/1.1\r\nHost: x\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2\r\nok\r\n0\r\n\r\n",
     );
     assert_eq!(
         status(&chunked),
-        501,
+        200,
         "{}",
         String::from_utf8_lossy(&chunked)
     );
+    let te_gop = gui(
+        &addr,
+        b"POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: gzip, chunked\r\n\r\n",
+    );
+    assert_eq!(status(&te_gop), 501, "{}", String::from_utf8_lossy(&te_gop));
 
     let lon = gui(
         &addr,
@@ -433,6 +547,230 @@ fn client_cham_khong_chan_client_nhanh() {
     assert_eq!(status(&ra), 200, "A phải 200 sau khi gửi nốt");
     // `http.serve` chạy vô hạn: dừng ngay sau khi kiểm xong, không giữ cổng 5 s.
     let mut c = c;
+    let _ = c.kill();
+    let _ = c.wait();
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-972** — keep-alive nhiều request, chunked, pipelining, HEAD/204/304, serve_once ép đóng.
+#[test]
+fn st972_keep_alive_chunked_pipelining_hai_engine() {
+    for vm in [false, true] {
+        let d = tam(if vm { "ka-vm" } else { "ka-i" });
+        let (_giu, port) = cong_tu_do();
+        let p = ghi(&d, "srv", &chuong_trinh_echo(port));
+        let mut c = spawn(&p, vm);
+        let addr = format!("127.0.0.1:{port}");
+
+        // E1: 3 GET cùng socket; hai đáp đầu keep-alive, đáp cuối close rồi EOF.
+        let mut bo = gap_bo_doc(&addr);
+        for i in 0..2 {
+            bo.s.write_all(b"GET /ok HTTP/1.1\r\nHost: x\r\n\r\n")
+                .unwrap();
+            let (st, hs, body) = bo.doc_mot(false);
+            assert_eq!(
+                (st, body.as_slice()),
+                (200, b"ok".as_slice()),
+                "vm={vm} req{i}"
+            );
+            assert_eq!(header_gia_tri(&hs, "connection"), Some("keep-alive"));
+        }
+        bo.s.write_all(b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        let (st, hs, body) = bo.doc_mot(false);
+        assert_eq!((st, body.as_slice()), (200, b"ok".as_slice()));
+        assert_eq!(header_gia_tri(&hs, "connection"), Some("close"));
+        bo.ket_thuc();
+
+        // E2: HTTP/1.0 mặc định đóng; có keep-alive thì dùng lại được.
+        let mut bo = gap_bo_doc(&addr);
+        bo.s.write_all(b"GET /ok HTTP/1.0\r\n\r\n").unwrap();
+        let (st, hs, _) = bo.doc_mot(false);
+        assert_eq!(st, 200);
+        assert_eq!(header_gia_tri(&hs, "connection"), Some("close"));
+        bo.ket_thuc();
+        let mut bo = gap_bo_doc(&addr);
+        bo.s.write_all(b"GET /ok HTTP/1.0\r\nConnection: keep-alive\r\n\r\n")
+            .unwrap();
+        let (st, hs, _) = bo.doc_mot(false);
+        assert_eq!(st, 200);
+        assert_eq!(header_gia_tri(&hs, "connection"), Some("keep-alive"));
+        bo.s.write_all(b"GET /ok HTTP/1.0\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        let (st, _, body) = bo.doc_mot(false);
+        assert_eq!((st, body.as_slice()), (200, b"ok".as_slice()));
+        bo.ket_thuc();
+
+        // E3: chunked hợp lệ có extension + trailer, ghi chia lát; GET ngay sau cùng socket.
+        let mut bo = gap_bo_doc(&addr);
+        bo.s.write_all(
+            b"POST /echo HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n4;ext=1\r\nXi",
+        )
+        .unwrap();
+        std::thread::sleep(Duration::from_millis(60));
+        bo.s.write_all(b"n \r\n5\r\nch\xc3\xa0o\r\n0\r\nX-T: 1\r\n\r\n")
+            .unwrap();
+        let (st, _, body) = bo.doc_mot(false);
+        assert_eq!(st, 200, "vm={vm} chunked");
+        assert_eq!(body, "Xin chào".as_bytes());
+        bo.s.write_all(b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        let (st, _, body) = bo.doc_mot(false);
+        assert_eq!((st, body.as_slice()), (200, b"ok".as_slice()));
+        bo.ket_thuc();
+
+        // E4: chunked lỗi ⇒ 400 + EOF, server vẫn sống cho kết nối mới.
+        let mut bo = gap_bo_doc(&addr);
+        bo.s.write_all(
+            b"POST /echo HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n",
+        )
+        .unwrap();
+        let (st, hs, _) = bo.doc_mot(false);
+        assert_eq!(st, 400, "vm={vm} hex sai");
+        assert_eq!(header_gia_tri(&hs, "connection"), Some("close"));
+        bo.ket_thuc();
+        let ok = gui(
+            &addr,
+            b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
+        );
+        assert_eq!(status(&ok), 200, "server phải sống sau chunked lỗi");
+
+        // E5: dòng size > 8 MiB ⇒ 413 ngay, không cần gửi thân.
+        let mut bo = gap_bo_doc(&addr);
+        bo.s.write_all(
+            b"POST /echo HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n800001\r\n",
+        )
+        .unwrap();
+        let (st, hs, _) = bo.doc_mot(false);
+        assert_eq!(st, 413, "vm={vm} chunk quá lớn");
+        assert_eq!(header_gia_tri(&hs, "connection"), Some("close"));
+        bo.ket_thuc();
+
+        // E6: pipelining hai request trọn + nửa request kế tiếp.
+        let mut bo = gap_bo_doc(&addr);
+        let r1 = b"POST /echo HTTP/1.1\r\nHost: x\r\nContent-Length: 3\r\n\r\nmot";
+        let r2 =
+            b"POST /echo HTTP/1.1\r\nHost: x\r\nContent-Length: 3\r\nConnection: close\r\n\r\nhai";
+        let mut hai = Vec::new();
+        hai.extend_from_slice(r1);
+        hai.extend_from_slice(r2);
+        bo.s.write_all(&hai).unwrap();
+        let (st, _, body) = bo.doc_mot(false);
+        assert_eq!(
+            (st, body.as_slice()),
+            (200, b"mot".as_slice()),
+            "vm={vm} pipe1"
+        );
+        let (st, _, body) = bo.doc_mot(false);
+        assert_eq!(
+            (st, body.as_slice()),
+            (200, b"hai".as_slice()),
+            "vm={vm} pipe2"
+        );
+        bo.ket_thuc();
+
+        let mut bo = gap_bo_doc(&addr);
+        let nua1 = b"GET /ok HTTP/1.1\r\nHost: x\r\n\r\nPOST /echo HTTP/1.1\r\nHost: x\r\nContent-Length: 3\r\n\r\nh";
+        bo.s.write_all(nua1).unwrap();
+        let (st, _, body) = bo.doc_mot(false);
+        assert_eq!((st, body.as_slice()), (200, b"ok".as_slice()));
+        bo.s.write_all(b"ai").unwrap();
+        let (st, _, body) = bo.doc_mot(false);
+        assert_eq!(
+            (st, body.as_slice()),
+            (200, b"hai".as_slice()),
+            "vm={vm} nửa pipe"
+        );
+
+        // E7: HEAD rồi GET cùng socket — HEAD không được làm lệch khung byte.
+        let mut bo = gap_bo_doc(&addr);
+        bo.s.write_all(b"HEAD /ok HTTP/1.1\r\nHost: x\r\n\r\n")
+            .unwrap();
+        let (st, hs, body) = bo.doc_mot(true);
+        assert_eq!(st, 200);
+        assert_eq!(header_gia_tri(&hs, "content-length"), Some("2"));
+        assert!(body.is_empty());
+        bo.s.write_all(b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        let (st, _, body) = bo.doc_mot(false);
+        assert_eq!((st, body.as_slice()), (200, b"ok".as_slice()));
+        bo.ket_thuc();
+
+        // E8: 204/304 giữ keep-alive (khác bản cũ luôn close).
+        for (path, code) in [("/204", 204u16), ("/304", 304u16)] {
+            let mut bo = gap_bo_doc(&addr);
+            let req = format!("GET {path} HTTP/1.1\r\nHost: x\r\n\r\n");
+            bo.s.write_all(req.as_bytes()).unwrap();
+            let (st, hs, body) = bo.doc_mot(false);
+            assert_eq!(st, code, "vm={vm} {path}");
+            assert_eq!(header_gia_tri(&hs, "content-length"), Some("0"));
+            assert_eq!(header_gia_tri(&hs, "connection"), Some("keep-alive"));
+            assert!(body.is_empty());
+            bo.s.write_all(b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+                .unwrap();
+            let (st, _, body) = bo.doc_mot(false);
+            assert_eq!((st, body.as_slice()), (200, b"ok".as_slice()));
+            bo.ket_thuc();
+        }
+
+        let _ = c.kill();
+        let _ = c.wait();
+        let _ = std::fs::remove_dir_all(&d);
+    }
+}
+
+/// **ST-972** — `serve_once` ép đóng kể cả khi client xin keep-alive (không treo tới HAN_IDLE).
+#[test]
+fn st972_serve_once_ep_dong_du_client_xin_keep_alive() {
+    for vm in [false, true] {
+        let d = tam(if vm { "once-ka-vm" } else { "once-ka-i" });
+        let (_giu, port) = cong_tu_do();
+        let p = ghi(&d, "srv", &chuong_trinh_once(port));
+        let c = spawn(&p, vm);
+        let addr = format!("127.0.0.1:{port}");
+        let mut bo = gap_bo_doc(&addr);
+        bo.s.write_all(
+            b"POST /x HTTP/1.1\r\nHost: x\r\nConnection: keep-alive\r\nContent-Length: 2\r\n\r\nhi",
+        )
+        .unwrap();
+        let (st, hs, body) = bo.doc_mot(false);
+        assert_eq!(st, 200, "vm={vm}");
+        assert_eq!(header_gia_tri(&hs, "connection"), Some("close"), "vm={vm}");
+        assert_eq!(String::from_utf8_lossy(&body), "POST /x");
+        bo.ket_thuc();
+        let ma = dung(c);
+        assert_eq!(ma, 0, "vm={vm}: serve_once phải thoát 0");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+}
+
+/// **ST-972** — chunked chậm không chặn client khác (event loop hợp tác vẫn xen lát).
+#[test]
+fn st972_chunked_cham_khong_chan_client_khac() {
+    let d = tam("chunked-slow");
+    let (_giu, port) = cong_tu_do();
+    let p = ghi(&d, "srv", &chuong_trinh_echo(port));
+    let mut c = spawn(&p, false);
+    let addr = format!("127.0.0.1:{port}");
+    let mut a = gap_bo_doc(&addr);
+    a.s.write_all(
+        b"POST /echo HTTP/1.1\r\nHost: x\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nXi",
+    )
+    .unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    let t0 = Instant::now();
+    let b = gui(
+        &addr,
+        b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
+    );
+    let mat = t0.elapsed();
+    assert_eq!(status(&b), 200, "{}", String::from_utf8_lossy(&b));
+    assert!(mat < Duration::from_millis(300), "B bị chặn {mat:?}");
+    a.s.write_all(b"n \r\n0\r\n\r\n").unwrap();
+    let (st, _, body) = a.doc_mot(false);
+    assert_eq!(st, 200);
+    assert_eq!(body, b"Xin ");
+    a.ket_thuc();
     let _ = c.kill();
     let _ = c.wait();
     let _ = std::fs::remove_dir_all(&d);

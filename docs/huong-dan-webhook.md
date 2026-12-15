@@ -110,7 +110,8 @@ kill $PID
 ```
 
 Các trần đã được runtime chặn sẵn (không cần tự viết): header 64 KiB ⇒ 431, body 8 MiB ⇒ 413,
-`Content-Length` + `Transfer-Encoding` cùng lúc ⇒ 400, chunked ⇒ 501, đọc quá 5 s ⇒ 408.
+`Content-Length` + `Transfer-Encoding` cùng lúc ⇒ 400, `Transfer-Encoding: chunked` đứng một mình được
+hỗ trợ (TE khác ⇒ 501), đọc quá 5 s ⇒ 408, idle keep-alive 20 s, tối đa 1000 yêu cầu/kết nối.
 
 ## 5. Sinh tài liệu cho dự án
 
@@ -136,7 +137,6 @@ Khi bật `--strict-caps`, nhớ khai `cap[Net]` (ví dụ `fn main(p: cap[Net])
   khi so sánh/lưu.
 - **`json.get_path_str` trả `None`** khi thiếu khoá hoặc sai kiểu — đừng `panic`, trả 400 như trên.
 - **Ghép chuỗi vào JSON**: dữ liệu người dùng có `"`/`\` sẽ làm hỏng JSON; dùng `json.encode`.
-- **`serve` không keep-alive**: mỗi request một kết nối; client/proxy phải mở lại.
 - **Handler trap** (assert, chia 0): runtime trả 500 cho request đó và **tiếp tục** (với `serve`);
   xem `journalctl` nếu chạy systemd.
 - **Body nhị phân**: `body` là UTF-8 lossy; nhận file phải dùng base64 trong JSON.

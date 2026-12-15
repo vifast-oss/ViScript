@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-732a (ADR-018/VD-765)** — phía **server** của HTTP/1.1: đọc một yêu cầu, dựng một đáp.
 //!
-//! Thuần byte, **không** socket (socket do `vis-runtime` gọi qua `NetHost`) nên test được bằng
-//! unit test và dùng chung cho interp ↔ VM. Phạm vi PA-A: **một yêu cầu một kết nối**, không TLS,
-//! không chunked, không keep-alive; mọi trần theo ADR-018 §3.
+//! Thuần byte, **không** socket (socket do `vis-runtime` gọi qua `NetHost`); dùng chung cho
+//! interp ↔ VM. Keep-alive nhiều yêu cầu + chunked đứng một mình (ST-972); không TLS.
 
 use crate::{MAX_HEADER, MAX_HTTP};
 
@@ -258,17 +257,16 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
             headers.push((kl, v.to_string()));
         }
     }
-    let chunked = te.iter().any(|x| x == "chunked");
+    // **ST-972** (VD-927): chỉ nhận `Transfer-Encoding: chunked` đứng một mình; mọi TE
+    // khác (rỗng/gộp/lạ/lặp/tham số) ⇒ 501 và đóng (fail-closed).
+    let chunked = te.len() == 1 && te[0] == "chunked";
     if co_te && content_length.is_some() {
         return Err((
             400,
             "Content-Length và Transfer-Encoding không được cùng có".to_string(),
         ));
     }
-    if chunked {
-        return Err((501, "Transfer-Encoding: chunked chưa hỗ trợ".to_string()));
-    }
-    if co_te {
+    if co_te && !chunked {
         return Err((501, "Transfer-Encoding chưa hỗ trợ".to_string()));
     }
     if let Some(n) = content_length {
@@ -295,7 +293,9 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     let http11 = phien_ban == "HTTP/1.1";
     // **ST-1008** (RFC 9112 §9.3, đối xứng client ST-1006): `close` thắng tuyệt đối;
     // HTTP/1.1 mặc định giữ, HTTP/1.0 chỉ giữ khi có `keep-alive` (và không `close`).
-    let giu_ket_noi = !co_close && (http11 || (phien_ban == "HTTP/1.0" && co_keep));
+    // HTTP/1.0 mang chunked: giải mã xong rồi đóng (khớp luật client `header.rs`).
+    let giu_ket_noi =
+        !co_close && (http11 || (phien_ban == "HTTP/1.0" && co_keep)) && !(chunked && !http11);
     Ok(DauYeuCau {
         method,
         path,
@@ -508,7 +508,7 @@ pub fn dung_dap_bytes(status: u16, headers: &[(String, String)], body: &[u8]) ->
 }
 
 /// **ST-953 (H1)** — dựng đáp có kiểm `HEAD` / trạng thái không thân (1xx/204/304) và
-/// `Connection: keep-alive` khi `giu_ket_noi` (vẫn đóng nếu trạng thái không thân).
+/// `Connection: keep-alive` khi `giu_ket_noi` (chỉ `101` buộc đóng — ST-972).
 pub fn dung_dap_co_than(
     status: u16,
     headers: &[(String, String)],
@@ -536,7 +536,9 @@ pub fn dung_dap_bytes_co_than(
     // **ST-984**: không-thân thắng HEAD — đáp 1xx/204/304 luôn `Content-Length: 0` kể cả khi
     // handler HEAD trả thân (trước đây nhánh HEAD thắng nên phát CL = độ dài thân mà không có thân).
     let cl = if khong_than { 0 } else { body.len() };
-    let conn = if giu_ket_noi && !khong_than {
+    // **ST-972 C1a** (RFC 9112 §9.3): 204/304 có khung biết trước (CL 0, không thân) nên
+    // được giữ kết nối; chỉ 101 (nâng giao thức) buộc đóng.
+    let conn = if giu_ket_noi && status != 101 {
         "keep-alive"
     } else {
         "close"
@@ -680,12 +682,14 @@ mod tests {
             s.push_str(&format!("X-{i}: v\r\n"));
         }
         assert_eq!(dau(&s).unwrap_err().0, 431);
-        assert_eq!(
-            dau("POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n")
-                .unwrap_err()
-                .0,
-            501
-        );
+        let d_ch = dau("POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n").unwrap();
+        assert!(d_ch.chunked && d_ch.content_length.is_none());
+        for te in ["gzip, chunked", "chunked, chunked", "gzip", "chunked;ext=1"] {
+            let r = dau(&format!(
+                "POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: {te}\r\n"
+            ));
+            assert_eq!(r.unwrap_err().0, 501, "{te}");
+        }
         assert_eq!(
             dau("POST / HTTP/1.1\r\nContent-Length: 3\r\nTransfer-Encoding: chunked\r\n")
                 .unwrap_err()
@@ -802,6 +806,13 @@ mod tests {
         let d304 = dung_dap_bytes_co_than(304, &[], b"abc", false, true);
         let s = String::from_utf8_lossy(&d304);
         assert!(s.contains("Content-Length: 0\r\n"), "{s}");
+        assert!(s.contains("Connection: keep-alive\r\n"), "{s}");
+        let d204g = dung_dap_co_than(204, &[], "x", false, true);
+        let s = String::from_utf8_lossy(&d204g);
+        assert!(s.contains("Content-Length: 0\r\n"), "{s}");
+        assert!(s.contains("Connection: keep-alive\r\n"), "{s}");
+        let d101 = dung_dap_co_than(101, &[], "", false, true);
+        let s = String::from_utf8_lossy(&d101);
         assert!(s.contains("Connection: close\r\n"), "{s}");
         let d200 = dung_dap_co_than(200, &[], "ok", false, false);
         assert_eq!(d200, dung_dap(200, &[], "ok"));
@@ -928,16 +939,25 @@ mod tests {
                 .giu_ket_noi
         );
         assert!(dau("GET / HTTP/1.1\r\nHost: x\r\n").unwrap().giu_ket_noi);
-        assert_eq!(
-            dau("GET / HTTP/1.1\r\n").unwrap_err().0,
-            400,
-            "HTTP/1.1 thiếu Host phải 400"
+        assert!(
+            !dau("POST / HTTP/1.0\r\nConnection: keep-alive\r\nTransfer-Encoding: chunked\r\n")
+                .unwrap()
+                .giu_ket_noi
         );
-        assert_eq!(
-            dau("GET / HTTP/1.1\r\nHost:\r\n").unwrap_err().0,
-            400,
-            "Host rỗng phải 400"
+        assert!(
+            dau("POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n")
+                .unwrap()
+                .giu_ket_noi
         );
+        assert!(
+            !dau(
+                "POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n"
+            )
+            .unwrap()
+            .giu_ket_noi
+        );
+        assert_eq!(dau("GET / HTTP/1.1\r\n").unwrap_err().0, 400);
+        assert_eq!(dau("GET / HTTP/1.1\r\nHost:\r\n").unwrap_err().0, 400);
         assert!(
             dau("GET / HTTP/1.0\r\n").is_ok(),
             "HTTP/1.0 không bắt buộc Host"
