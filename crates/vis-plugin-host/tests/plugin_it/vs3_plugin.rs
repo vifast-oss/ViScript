@@ -506,3 +506,27 @@ fn codec_gia_tri_tron_vong_va_sai_thi_loi() {
         );
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn st1075_nap_tu_choi_fifo_va_tep_qua_tran() {
+    let d = thu_muc_tam("st1075");
+    let fifo = d.join("fifo.wasm");
+    assert!(Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .unwrap()
+        .success());
+    let e = PluginWasi::nap(&fifo, Vec::new(), ChinhSach::moi())
+        .expect_err("FIFO phải bị từ chối không treo");
+    assert!(e.message.contains("tệp thường"), "{e}");
+    let lon = d.join("lon.wasm");
+    let f = std::fs::File::create(&lon).unwrap();
+    f.set_len(vis_plugin_host::wasi::MAX_WASM_BYTES as u64 + 1)
+        .unwrap();
+    drop(f);
+    let e2 = PluginWasi::nap(&lon, Vec::new(), ChinhSach::moi())
+        .expect_err("tệp quá trần phải bị từ chối");
+    assert!(e2.message.contains("quá lớn"), "{e2}");
+    let _ = std::fs::remove_dir_all(&d);
+}

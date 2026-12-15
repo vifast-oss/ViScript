@@ -67,7 +67,34 @@ impl PluginWasi {
         chinh_sach.kiem_tra()?;
 
         let path = path.as_ref().to_path_buf();
-        let bytes = fs::read(&path)
+        let md = fs::metadata(&path)
+            .map_err(|e| Error::io(format!("không đọc được plugin `{}`: {e}", path.display())))?;
+        if !md.is_file() {
+            return Err(Error::io(format!(
+                "không đọc được plugin `{}`: không phải tệp thường",
+                path.display()
+            )));
+        }
+        if md.len() > MAX_WASM_BYTES as u64 {
+            return Err(Error::io(format!(
+                "plugin `{}` quá lớn ({} byte > {} byte)",
+                path.display(),
+                md.len(),
+                MAX_WASM_BYTES
+            )));
+        }
+        use std::io::Read;
+        let f = fs::File::open(&path)
+            .map_err(|e| Error::io(format!("không đọc được plugin `{}`: {e}", path.display())))?;
+        if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
+            return Err(Error::io(format!(
+                "không đọc được plugin `{}`: không phải tệp thường",
+                path.display()
+            )));
+        }
+        let mut bytes = Vec::new();
+        f.take(MAX_WASM_BYTES as u64 + 1)
+            .read_to_end(&mut bytes)
             .map_err(|e| Error::io(format!("không đọc được plugin `{}`: {e}", path.display())))?;
         if bytes.len() > MAX_WASM_BYTES {
             return Err(Error::io(format!(
