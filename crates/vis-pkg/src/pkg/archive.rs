@@ -134,6 +134,12 @@ pub fn tar_doc(bytes: &[u8]) -> Result<BTreeMap<String, Vec<u8>>, String> {
         let next_off = end
             .checked_add(pad)
             .ok_or_else(|| format!("tệp `{path_hdr}`: cỡ tràn khi padding"))?;
+        // **ST-1013**: thiếu padding/dữ liệu sau header cũng là tar bị cắt.
+        if next_off > bytes.len() {
+            return Err(format!(
+                "tar bị cắt: thiếu dữ liệu/padding của `{path_hdr}`"
+            ));
+        }
         match typeflag {
             b'L' => {
                 let raw = chuoi_c(data);
@@ -196,6 +202,10 @@ pub fn tar_doc(bytes: &[u8]) -> Result<BTreeMap<String, Vec<u8>>, String> {
             return Err(format!("tar có quá {MAX_TEP} tệp"));
         }
         off = next_off;
+    }
+    // **ST-1013**: còn dư header cụt (< 512 byte) sau vòng lặp ⇒ tar bị cắt.
+    if off != bytes.len() && off + 512 > bytes.len() {
+        return Err("tar bị cắt: header cụt".to_string());
     }
     if out.is_empty() {
         return Err("tarball không có tệp thường nào".to_string());
@@ -540,5 +550,24 @@ mod tests {
         let m = BTreeMap::from([("data.bin".to_string(), data)]);
         let e = tao_tar_gz(&m).unwrap_err();
         assert!(e.contains("nén vượt giới hạn"), "{e}");
+    }
+    /// **ST-1013** — `tar_doc` từ chối tar bị cắt (thiếu padding/dữ liệu hoặc header cụt).
+    #[test]
+    fn st1013_tar_tu_choi_bi_cat_thieu_padding_va_header_cut() {
+        let mut full = header_muc("a", b"x", b'0');
+        full.extend(std::iter::repeat_n(0u8, 1024));
+        assert!(tar_doc(&full).unwrap().contains_key("a"));
+        // Thiếu padding của mục (cắt 100 byte cuối của khối dữ liệu+padding).
+        let cut = full[..full.len() - 1024 - 100].to_vec();
+        let e = tar_doc(&cut).unwrap_err();
+        assert!(e.contains("bị cắt"), "{e}");
+        // Còn header cụt (< 512 byte) sau mục hợp lệ.
+        let mut cut2 = header_muc("a", b"x", b'0');
+        cut2.extend(std::iter::repeat_n(0x41u8, 200));
+        let e2 = tar_doc(&cut2).unwrap_err();
+        assert!(e2.contains("bị cắt"), "{e2}");
+        // Không có zero-block nhưng kết thúc đúng sau padding vẫn nhận.
+        let no_zero = header_muc("a", b"x", b'0');
+        assert!(tar_doc(&no_zero).unwrap().contains_key("a"));
     }
 }

@@ -123,7 +123,13 @@ fn la_te_cam_goi(rel: &str, khoa_ky_rel: Option<&str>) -> bool {
         return true;
     }
     let ten = thap.rsplit('/').next().unwrap_or(&thap);
-    ten == ".env" || ten.starts_with(".env.") || ten == "ed25519.key"
+    // **ST-1013**: mở rộng chặn bí mật phổ biến (.envrc, *.key, *.pem, khoá SSH).
+    ten == ".env"
+        || ten.starts_with(".env.")
+        || ten == ".envrc"
+        || ten.ends_with(".key")
+        || ten.ends_with(".pem")
+        || matches!(ten, "id_rsa" | "id_ed25519" | "id_ecdsa" | "id_dsa")
 }
 
 pub(super) fn dong_goi(cwd: &Path, tc: &TuyChon) -> Result<DongGoi, String> {
@@ -213,10 +219,24 @@ mod tests {
         ghi(".env.local", "KEY=bi-mat\n");
         ghi("keys/ed25519.key", "bi-mat\n");
         ghi("out.tar.gz", "artifact\n");
+        // **ST-1013**: mở rộng mẫu bí mật phổ biến.
+        ghi(".envrc", "export TOKEN=bi-mat\n");
+        ghi("keys/private.pem", "bi-mat\n");
+        ghi("cert.key", "bi-mat\n");
+        ghi("id_rsa", "bi-mat\n");
         let dg = dong_goi(&d, &TuyChon::default()).expect("dong_goi");
         let map = archive::giai_tar_gz(&dg.bytes).unwrap();
         assert!(map.contains_key("vis.toml") && map.contains_key("src/lib.vis"));
-        for te in [".env", ".env.local", "keys/ed25519.key", "out.tar.gz"] {
+        for te in [
+            ".env",
+            ".env.local",
+            ".envrc",
+            "keys/ed25519.key",
+            "keys/private.pem",
+            "cert.key",
+            "id_rsa",
+            "out.tar.gz",
+        ] {
             assert!(!map.contains_key(te), "không được đóng `{te}`");
         }
         let _ = std::fs::remove_dir_all(&d);

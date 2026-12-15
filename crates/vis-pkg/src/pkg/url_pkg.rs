@@ -112,22 +112,24 @@ pub(super) fn tai_noi_dung_url(
             ));
         }
         let p = cache_path(h);
-        if let Ok(b) = std::fs::read(&p) {
-            if archive::sha256_hex(&b) == *h {
-                b
-            } else {
-                let b = tai_bytes(cat, url)?;
-                if archive::sha256_hex(&b) != *h {
-                    return Err(format!(
-                        "{}: `archive_sha256` lệch vis.lock cho `{}@{}`",
-                        vis_diag::code(707),
-                        m.name,
-                        m.version
-                    ));
-                }
-                luu_cache(&b, h);
-                b
+        // **ST-1013**: cache quá trần coi như cache hỏng ⇒ xoá + tải lại (không nạp cả tệp khổng lồ).
+        let cache_ok = match std::fs::metadata(&p) {
+            Ok(m) if m.len() as usize <= archive::MAX_TAR => true,
+            Ok(_) => {
+                let _ = std::fs::remove_file(&p);
+                false
             }
+            Err(_) => false,
+        };
+        let cached = if cache_ok {
+            std::fs::read(&p)
+                .ok()
+                .filter(|b| archive::sha256_hex(b) == *h)
+        } else {
+            None
+        };
+        if let Some(b) = cached {
+            b
         } else {
             let b = tai_bytes(cat, url)?;
             if archive::sha256_hex(&b) != *h {

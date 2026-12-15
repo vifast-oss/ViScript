@@ -31,6 +31,21 @@ fn lo_i(msg: impl Into<String>) -> String {
     vis_diag::code(706).to_string() + ": " + &msg.into()
 }
 
+/// **ST-1013**: đọc tệp tối đa `gioi_han` byte (không nạp cả tệp quá trần vào RAM);
+/// trả `Err` chứa "vượt giới hạn" khi vượt trần.
+fn doc_chuoi_gioi_han(p: &Path, gioi_han: usize) -> Result<String, String> {
+    use std::io::Read;
+    let f = std::fs::File::open(p).map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    let mut b = Vec::new();
+    f.take((gioi_han as u64) + 1)
+        .read_to_end(&mut b)
+        .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    if b.len() > gioi_han {
+        return Err(format!("`{}` vượt giới hạn {gioi_han} byte", p.display()));
+    }
+    String::from_utf8(b).map_err(|_| format!("`{}` không phải UTF-8", p.display()))
+}
+
 fn doc_dep_json(alias: &str, v: &Value) -> Result<DepToml, String> {
     match v {
         Value::Str(s) => Ok(DepToml {
@@ -46,7 +61,15 @@ fn doc_dep_json(alias: &str, v: &Value) -> Result<DepToml, String> {
                 url: json_ok_str(kv, "url"),
                 ..Default::default()
             };
-            if d.version.is_none() && d.path.is_none() && d.url.is_none() {
+            // **ST-1013**: Sparse Index chuẩn hoá chỉ nhận version/package/registry;
+            // `path`/`url` ở index sẽ khiến resolver đọc/tải trước khi kiểm chéo archive
+            // (publish chuẩn không bao giờ sinh hai trường này).
+            if d.path.is_some() || d.url.is_some() {
+                return Err(lo_i(format!(
+                    "Sparse Index: phụ thuộc `{alias}` khai `path`/`url` — index chuẩn hoá chỉ nhận `version`/`package`/`registry`"
+                )));
+            }
+            if d.version.is_none() {
                 return Err(format!("index: phụ thuộc `{alias}` thiếu version"));
             }
             Ok(d)
@@ -239,18 +262,19 @@ pub(super) fn liet_ke_https(
     let url = format!("{}/{}", base.trim_end_matches('/'), rel);
     let (p_body, p_etag) = cache_index_paths(&url);
     if cat.offline {
-        let cached = std::fs::read_to_string(&p_body).map_err(|_| {
-            format!(
-                "{}: --offline và không có cache Sparse Index cho `{url}` (`{}`) — chạy `vis sync` khi có mạng trước",
-                vis_diag::code(706),
-                p_body.display()
-            )
+        let cached = doc_chuoi_gioi_han(&p_body, MAX_INDEX).map_err(|e| {
+            if e.contains("vượt giới hạn") {
+                lo_i(format!(
+                    "Sparse Index cache `{url}` vượt giới hạn {MAX_INDEX} byte"
+                ))
+            } else {
+                format!(
+                    "{}: --offline và không có cache Sparse Index cho `{url}` (`{}`) — chạy `vis sync` khi có mạng trước",
+                    vis_diag::code(706),
+                    p_body.display()
+                )
+            }
         })?;
-        if cached.len() > MAX_INDEX {
-            return Err(lo_i(format!(
-                "Sparse Index cache `{url}` vượt giới hạn {MAX_INDEX} byte"
-            )));
-        }
         let ds = doc_index(cat, ten, base, &cached)?;
         for m in &ds {
             kiem_ky(cat, base, m)?;
@@ -275,13 +299,15 @@ pub(super) fn liet_ke_https(
     }
     let mut can_ghi_cache: Option<(String, Option<String>)> = None;
     let body = if resp.status == 304 {
-        let cached = std::fs::read_to_string(&p_body)
-            .map_err(|_| lo_i(format!("Sparse Index `{url}` trả 304 nhưng cache rỗng")))?;
-        if cached.len() > MAX_INDEX {
-            return Err(lo_i(format!(
-                "Sparse Index cache `{url}` vượt giới hạn {MAX_INDEX} byte"
-            )));
-        }
+        let cached = doc_chuoi_gioi_han(&p_body, MAX_INDEX).map_err(|e| {
+            if e.contains("vượt giới hạn") {
+                lo_i(format!(
+                    "Sparse Index cache `{url}` vượt giới hạn {MAX_INDEX} byte"
+                ))
+            } else {
+                lo_i(format!("Sparse Index `{url}` trả 304 nhưng cache rỗng"))
+            }
+        })?;
         cached
     } else if (200..300).contains(&resp.status) {
         let s = String::from_utf8(resp.body.clone())
@@ -327,18 +353,19 @@ pub(super) fn liet_ke_cuc_bo(
     if !p.is_file() {
         return Ok(Vec::new());
     }
-    let body = std::fs::read_to_string(&p).map_err(|e| {
-        lo_i(format!(
-            "không đọc được Sparse Index `{}`: {e}",
-            p.display()
-        ))
+    let body = doc_chuoi_gioi_han(&p, MAX_INDEX).map_err(|e| {
+        if e.contains("vượt giới hạn") {
+            lo_i(format!(
+                "Sparse Index `{}` vượt giới hạn {MAX_INDEX} byte",
+                p.display()
+            ))
+        } else {
+            lo_i(format!(
+                "không đọc được Sparse Index `{}`: {e}",
+                p.display()
+            ))
+        }
     })?;
-    if body.len() > MAX_INDEX {
-        return Err(lo_i(format!(
-            "Sparse Index `{}` vượt giới hạn {MAX_INDEX} byte",
-            p.display()
-        )));
-    }
     let ds = doc_index(cat, ten, base, &body)?;
     for m in &ds {
         kiem_ky(cat, base, m)?;
@@ -524,11 +551,13 @@ pub(super) fn tai_noi_dung(
 
 /// **ST-890** — đọc cache tải; có `mong` mà lệch hash ⇒ xoá tệp hỏng, trả `None` để tải lại.
 fn doc_cache(p: &Path, mong: Option<&str>) -> Option<Vec<u8>> {
-    let b = std::fs::read(p).ok()?;
-    if b.len() > archive::MAX_TAR {
+    // **ST-1013**: chặn bằng metadata trước khi đọc tệp cache quá trần.
+    let meta = std::fs::metadata(p).ok()?;
+    if meta.len() as usize > archive::MAX_TAR {
         let _ = std::fs::remove_file(p);
         return None;
     }
+    let b = std::fs::read(p).ok()?;
     if let Some(a) = mong {
         if archive::sha256_hex(&b) != a {
             let _ = std::fs::remove_file(p);
@@ -720,6 +749,47 @@ mod tests {
         assert_eq!(std::fs::read(&dich).unwrap(), b"{}");
         assert!(!chet.exists(), "tmp pid chết phải bị quét");
         assert!(song.exists(), "tmp của tiến trình sống phải được giữ");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    /// **ST-1013** — index dep `path`/`url` bị từ chối tại biên; đọc index/cache quá
+    /// trần bị chặn trước khi nạp cả tệp vào bộ nhớ.
+    #[test]
+    fn st1013_index_dep_path_url_va_tran_doc_som() {
+        let mut net = KhongMang;
+        let cat = Catalog::moi(PathBuf::from("."), "/tmp/reg".into(), &mut net);
+        for field in ["path", "url"] {
+            let body = index_json("src/lib.vis").replace(
+                "\"deps\":{}",
+                &format!("\"deps\":{{\"bb\":{{\"{field}\":\"/tmp/x\",\"version\":\"^1.0.0\"}}}}"),
+            );
+            let e = doc_index(&cat, "aa", "/tmp/reg", &body).unwrap_err();
+            assert!(e.contains(field), "phải từ chối `{field}`: {e}");
+        }
+        let d = std::env::temp_dir().join(format!("vis-st1013-limit-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let big = d.join("big.json");
+        let f = std::fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .open(&big)
+            .unwrap();
+        f.set_len((MAX_INDEX as u64) + 1).unwrap();
+        drop(f);
+        let e = doc_chuoi_gioi_han(&big, MAX_INDEX).unwrap_err();
+        assert!(e.contains("vượt giới hạn"), "{e}");
+        let big_cache = d.join("big.tar.gz");
+        let f = std::fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .open(&big_cache)
+            .unwrap();
+        f.set_len((archive::MAX_TAR as u64) + 1).unwrap();
+        drop(f);
+        assert!(doc_cache(&big_cache, None).is_none());
+        assert!(!big_cache.exists(), "cache quá trần phải bị xoá");
         let _ = std::fs::remove_dir_all(&d);
     }
 }
