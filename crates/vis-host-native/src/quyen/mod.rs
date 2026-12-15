@@ -535,7 +535,9 @@ impl Quyen {
         !self.siet && self.audit && !self.moc.iter().any(|c| c.kind == "Proc")
     }
 
-    /// Kiểm thao tác mạng: host khớp `cap[Net]` đã khai **hoặc** loopback khi có `cap[Net]`.
+    /// Kiểm thao tác mạng: host phải khớp literal một `cap[Net]` đã khai
+    /// (cap trần rỗng khớp mọi host loopback). **ST-935**: bỏ tự phát loopback
+    /// khi đã khai host cụ thể — khai `api.example.com` không còn mở loopback.
     pub fn kiem_net(&self, dia_chi: &str) -> Result<(), String> {
         if !self.bat {
             if self.audit {
@@ -543,18 +545,21 @@ impl Quyen {
             }
             return Ok(());
         }
-        let host = crate::net_quyen::host_cua(dia_chi);
+        let host = chuan_host(crate::net_quyen::host_cua(dia_chi));
         let co_net = self.moc.iter().any(|q| q.kind == "Net");
-        let khop = self.moc.iter().any(|q| {
-            let root = crate::net_quyen::host_cua(&q.root);
-            q.kind == "Net" && (root == host || (root.is_empty() && host == "localhost"))
-        });
+        // Host loopback theo nghĩa hẹp: tên localhost hoặc IP literal loopback.
+        // Chỉ dùng cho cap trần rỗng (giữ đúng bề mặt cũ của cap không `@`),
+        // KHÔNG dùng để tự cho qua khi đã khai host cụ thể.
         let loopback = host == "localhost"
             || host
                 .parse::<IpAddr>()
                 .map(|ip| ip.is_loopback())
                 .unwrap_or(false);
-        if khop || (loopback && co_net) {
+        let khop = self.moc.iter().any(|q| {
+            let root = chuan_host(crate::net_quyen::host_cua(&q.root));
+            q.kind == "Net" && (root == host || (root.is_empty() && loopback))
+        });
+        if khop {
             Ok(())
         } else if self.siet && !co_net {
             // **ST-81**: strict + không khai `cap[Net]` ⇒ nêu rõ cần khai.
@@ -567,6 +572,11 @@ impl Quyen {
             ))
         }
     }
+}
+
+/// Chuẩn hoá host để so cap: hạ thường + bỏ chấm cuối (ST-935 F11).
+fn chuan_host(s: &str) -> String {
+    s.trim_end_matches('.').to_ascii_lowercase()
 }
 
 /// **ST-174 (VD-176 §2) — ĐIỂM CHÈN chỉ test**, nằm **giữa** `canonicalize` và bước kiểm

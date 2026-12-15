@@ -190,6 +190,33 @@ mod tests {
         );
     }
 
+    /// **ST-935 (F3)**: cap host cụ thể không tự mở loopback; cap trần chỉ mở loopback.
+    #[test]
+    fn kiem_net_cap_cu_the_khong_tu_mo_loopback() {
+        let q = quyen_co_net(&["api.example.com"]);
+        assert!(q.kiem_net("api.example.com:443").is_ok());
+        assert!(q.kiem_net("127.0.0.1:8080").is_err());
+        assert!(q.kiem_net("localhost:9999").is_err());
+        assert!(q.kiem_net("[::1]:443").is_err());
+
+        let q = quyen_co_net(&[""]); // cap trần
+        assert!(q.kiem_net("localhost:9999").is_ok());
+        assert!(q.kiem_net("127.0.0.1:8080").is_ok());
+        assert!(q.kiem_net("[::1]:443").is_ok());
+        assert!(q.kiem_net("api.example.com:443").is_err());
+
+        let q = quyen_co_net(&["127.0.0.1"]);
+        assert!(q.kiem_net("127.0.0.1:65000").is_ok());
+        assert!(q.kiem_net("127.0.0.2:80").is_err());
+        assert!(q.kiem_net("localhost:80").is_err());
+
+        // F11: chuẩn hoá hoa/thường + chấm cuối.
+        let q = quyen_co_net(&["API.Example.COM."]);
+        assert!(q.kiem_net("api.example.com:443").is_ok());
+        let q = quyen_co_net(&["localhost"]);
+        assert!(q.kiem_net("LOCALHOST:9").is_ok());
+    }
+
     /// `NetGuard` chuyển tiếp `connect_tls` + `connect_http`/`tra_http` (thêm ở VS3-4b) qua cùng
     /// một lần kiểm cap; ca này khoá việc guard không bỏ qua cap với TLS.
     #[test]
