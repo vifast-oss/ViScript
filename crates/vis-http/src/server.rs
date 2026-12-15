@@ -273,7 +273,9 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
         .split(',')
         .any(|x| x.trim().eq_ignore_ascii_case("keep-alive"));
     let http11 = phien_ban == "HTTP/1.1";
-    let giu_ket_noi = if http11 { !co_close } else { co_keep };
+    // **ST-1008** (RFC 9112 §9.3, đối xứng client ST-1006): `close` thắng tuyệt đối;
+    // HTTP/1.1 mặc định giữ, HTTP/1.0 chỉ giữ khi có `keep-alive` (và không `close`).
+    let giu_ket_noi = !co_close && (http11 || (phien_ban == "HTTP/1.0" && co_keep));
     Ok(DauYeuCau {
         method,
         path,
@@ -852,5 +854,31 @@ mod tests {
         assert_eq!(d.than(), b"");
         let mut d = DocChunked::moi();
         assert_eq!(d.doc(b"1\rX\n").unwrap_err().0, 400);
+    }
+    /// **ST-1008** (RFC 9112 §9.3) — `close` thắng `keep-alive` ở cả HTTP/1.0 và 1.1.
+    #[test]
+    fn st1008_close_thang_keep_alive_o_server() {
+        assert!(
+            !dau("GET / HTTP/1.0\r\nConnection: keep-alive, close\r\n")
+                .unwrap()
+                .giu_ket_noi
+        );
+        assert!(
+            !dau("GET / HTTP/1.0\r\nConnection: keep-alive\r\nConnection: close\r\n")
+                .unwrap()
+                .giu_ket_noi
+        );
+        assert!(
+            dau("GET / HTTP/1.0\r\nConnection: keep-alive\r\n")
+                .unwrap()
+                .giu_ket_noi
+        );
+        assert!(!dau("GET / HTTP/1.0\r\n").unwrap().giu_ket_noi);
+        assert!(
+            !dau("GET / HTTP/1.1\r\nConnection: keep-alive, close\r\n")
+                .unwrap()
+                .giu_ket_noi
+        );
+        assert!(dau("GET / HTTP/1.1\r\n").unwrap().giu_ket_noi);
     }
 }
