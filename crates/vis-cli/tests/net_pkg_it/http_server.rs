@@ -38,7 +38,9 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 fn spawn(p: &Path, vm: bool) -> Child {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-cache").arg("--no-strict-caps");
-    let _ = vm;
+    if !vm {
+        c.arg("--interp");
+    }
     c.arg(p)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
