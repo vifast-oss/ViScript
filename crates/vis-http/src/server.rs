@@ -150,16 +150,13 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     if !matches!(phien_ban, "HTTP/1.1" | "HTTP/1.0") {
         return Err((400, format!("phiên bản HTTP không hỗ trợ: `{phien_ban}`")));
     }
-    // absolute-form (`http://host/path`) vẫn nhận: bỏ scheme + authority.
+    // absolute-form (`http://host/path`) vẫn nhận: bỏ scheme + authority (**ST-1118** helper
+    // không phân biệt hoa/thường, giữ query khi thiếu `/`).
+    let chuan_hoa;
     let mut duong = target.as_str();
-    if let Some(sau) = duong
-        .strip_prefix("http://")
-        .or_else(|| duong.strip_prefix("https://"))
-    {
-        duong = match sau.find('/') {
-            Some(i) => &sau[i..],
-            None => "/",
-        };
+    if let Some(sau) = crate::url::target_absolute(&target) {
+        chuan_hoa = sau;
+        duong = chuan_hoa.as_str();
     }
     if !duong.starts_with('/') {
         return Err((400, format!("target không hợp lệ: `{target}`")));
@@ -618,6 +615,9 @@ mod tests {
         assert_eq!(d.path, "/p");
         assert!(d.query.is_empty());
         assert_eq!(d.method, "GET");
+        let d2 = dau("GET HTTP://host:8080?q=1 HTTP/1.1\r\nHost: host\r\n").unwrap();
+        assert_eq!(d2.path, "/");
+        assert_eq!(d2.query, vec![("q".to_string(), "1".to_string())]);
     }
 
     #[test]

@@ -169,6 +169,35 @@ fn tach_authority(authority: &str, mac_dinh: u16) -> Result<(String, u16), Strin
     Ok((host.to_string(), cong))
 }
 
+/// **ST-1118** — chuẩn hoá `request-target` dạng absolute-form cho HTTP server:
+/// scheme `http`/`https` không phân biệt hoa/thường; authority kết thúc ở `/` hoặc `?`;
+/// thiếu path mà có query ⇒ `/?query` (giữ query); thiếu cả hai ⇒ `/`.
+/// Trả `None` nếu không phải absolute-form (giữ nguyên origin-form cho caller).
+pub(crate) fn target_absolute(target: &str) -> Option<String> {
+    let rest = if target
+        .get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case("http://"))
+    {
+        &target[7..]
+    } else if target
+        .get(..8)
+        .is_some_and(|p| p.eq_ignore_ascii_case("https://"))
+    {
+        &target[8..]
+    } else {
+        return None;
+    };
+    let i = rest.find(['/', '?']).unwrap_or(rest.len());
+    let sau = &rest[i..];
+    Some(if sau.is_empty() {
+        "/".to_string()
+    } else if sau.starts_with('/') {
+        sau.to_string()
+    } else {
+        format!("/{sau}")
+    })
+}
+
 /// Host có phải loopback cho `http://`: `localhost`, `127.0.0.0/8`, `::1`.
 fn la_host_loopback(host: &str) -> bool {
     host.eq_ignore_ascii_case("localhost")
@@ -256,7 +285,7 @@ pub fn tach_url(url: &str) -> Result<UrlHttp, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{tach_url, GiaoThuc};
+    use super::{tach_url, target_absolute, GiaoThuc};
 
     #[test]
     fn st1049_tach_url_scheme_hoa_thuong_va_localhost_hoa() {
@@ -275,5 +304,20 @@ mod tests {
         assert!(tach_url("https://127.0.0.1:443:extra/").is_err());
         assert!(tach_url("https://::1:8080/").is_err());
         assert!(tach_url("https://[::1]:8443/x").is_ok());
+    }
+
+    #[test]
+    fn st1118_target_absolute_scheme_hoa_thuong_va_query_khong_path() {
+        assert_eq!(
+            target_absolute("HtTp://example.com/p?q=1").as_deref(),
+            Some("/p?q=1")
+        );
+        assert_eq!(
+            target_absolute("HTTPS://example.com?q=/x").as_deref(),
+            Some("/?q=/x")
+        );
+        assert_eq!(target_absolute("http://host:8080").as_deref(), Some("/"));
+        assert_eq!(target_absolute("/origin?x=1"), None);
+        assert_eq!(target_absolute("no-slash"), None);
     }
 }
