@@ -12,6 +12,14 @@ fn parse(s: &str) -> Result<Vec<Vec<String>>, String> {
 }
 
 fn parse_with(s: &str, delim: char) -> Result<Vec<Vec<String>>, String> {
+    parse_with_gioi_han(s, delim, MAX_LIST_ELEMS)
+}
+
+fn parse_with_gioi_han(
+    s: &str,
+    delim: char,
+    max_fields: usize,
+) -> Result<Vec<Vec<String>>, String> {
     let s = s.strip_prefix('\u{feff}').unwrap_or(s);
     if s.is_empty() {
         return Ok(Vec::new());
@@ -24,6 +32,7 @@ fn parse_with(s: &str, delim: char) -> Result<Vec<Vec<String>>, String> {
     let mut i = 0;
     let mut ket_thuc_bang_newline = false;
     let mut co_du_lieu = false;
+    let mut tong_truong = 0usize;
     while i < cs.len() {
         let c = cs[i];
         if in_quotes {
@@ -62,6 +71,10 @@ fn parse_with(s: &str, delim: char) -> Result<Vec<Vec<String>>, String> {
                 i += 1;
             }
             c if c == delim => {
+                tong_truong += 1;
+                if tong_truong > max_fields {
+                    return Err(format!("vượt trần {max_fields} trường"));
+                }
                 row.push(std::mem::take(&mut field));
                 co_du_lieu = true;
                 i += 1;
@@ -72,6 +85,10 @@ fn parse_with(s: &str, delim: char) -> Result<Vec<Vec<String>>, String> {
                     i += 2;
                 } else {
                     i += 1;
+                }
+                tong_truong += 1;
+                if tong_truong > max_fields {
+                    return Err(format!("vượt trần {max_fields} trường"));
                 }
                 row.push(std::mem::take(&mut field));
                 rows.push(std::mem::take(&mut row));
@@ -90,6 +107,10 @@ fn parse_with(s: &str, delim: char) -> Result<Vec<Vec<String>>, String> {
         return Err("quote chưa được đóng".to_string());
     }
     if co_du_lieu || !ket_thuc_bang_newline {
+        tong_truong += 1;
+        if tong_truong > max_fields {
+            return Err(format!("vượt trần {max_fields} trường"));
+        }
         row.push(field);
         if !row.is_empty() || !rows.is_empty() {
             rows.push(row);
@@ -391,6 +412,14 @@ mod tests {
         );
         assert_eq!(encode(&[vec![]]), "");
         assert_eq!(encode(&[vec![], vec![]]), "\r\n");
+    }
+
+    #[test]
+    fn st1091_tran_tong_truong_csv() {
+        assert!(parse_with_gioi_han("a,b,c", ',', 3).is_ok());
+        assert!(parse_with_gioi_han("a,b,c,d", ',', 3).is_err());
+        assert!(parse_with_gioi_han("1;2;3\r\n4;5", ';', 5).is_ok());
+        assert!(parse_with_gioi_han("1;2;3\r\n4;5;6", ';', 5).is_err());
     }
 
     #[test]
