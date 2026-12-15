@@ -816,7 +816,8 @@ pub fn doc_goc_du_an() -> Vec<PathBuf> {
 }
 
 /// **ST-1178** — lắp store + ghi `vis.lock` trong cùng khoá store để GC không thể xoá gói
-/// mới lắp trước khi lock dự án trỏ tới.
+/// mới lắp trước khi lock dự án trỏ tới. Nếu `ghi_lock` lỗi, gói mới vẫn nằm trong store
+/// (bất biến, không nguy hại; GC dọn khi không còn lock tham chiếu).
 pub(super) fn cai_va_ghi_lock(
     cwd: &Path,
     kq: &super::nguon::KetQuaGiai,

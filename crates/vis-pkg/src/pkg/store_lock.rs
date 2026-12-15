@@ -25,35 +25,87 @@ impl Drop for KhoaTep {
 
 /// Khoá tệp `p` độc quyền, chờ tối đa `cho_toi_da` (trả lỗi `VS0706` nếu hết hạn).
 pub(crate) fn khoa_tep(p: &Path, cho_toi_da: Duration) -> Result<KhoaTep, String> {
-    let f = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .open(p)
-        .map_err(|e| format!("không mở được khoá `{}`: {e}", p.display()))?;
+    // **ST-1178** (review): từ chối symlink/thư mục/FIFO trước khi mở; Unix O_NONBLOCK để
+    // FIFO tráo giữa kiểm và mở không treo; kiểm lại trên handle sau khi mở.
+    if let Ok(md) = std::fs::symlink_metadata(p) {
+        if md.file_type().is_symlink() || !md.file_type().is_file() {
+            return Err(format!(
+                "{}: `{}` không phải tệp thường — từ chối mở khoá",
+                vis_diag::code(706),
+                p.display()
+            ));
+        }
+    }
+    let mut opts = OpenOptions::new();
+    opts.read(true).write(true).create(true).truncate(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        #[cfg(any(target_os = "linux", target_os = "android"))]
+        const O_NONBLOCK: i32 = 0o4000;
+        #[cfg(not(any(target_os = "linux", target_os = "android")))]
+        const O_NONBLOCK: i32 = 0x0004;
+        opts.custom_flags(O_NONBLOCK);
+    }
+    let f = opts.open(p).map_err(|e| {
+        format!(
+            "{}: không mở được khoá `{}`: {e}",
+            vis_diag::code(706),
+            p.display()
+        )
+    })?;
+    let md = f.metadata().map_err(|e| {
+        format!(
+            "{}: không kiểm được khoá `{}`: {e}",
+            vis_diag::code(706),
+            p.display()
+        )
+    })?;
+    if !md.is_file() {
+        return Err(format!(
+            "{}: `{}` không phải tệp thường — từ chối khoá",
+            vis_diag::code(706),
+            p.display()
+        ));
+    }
+    if let Ok(md2) = std::fs::symlink_metadata(p) {
+        if md2.file_type().is_symlink() || !md2.file_type().is_file() {
+            return Err(format!(
+                "{}: `{}` bị đổi loại tệp khi mở khoá",
+                vis_diag::code(706),
+                p.display()
+            ));
+        }
+    }
     let bat_dau = Instant::now();
     loop {
         match f.try_lock() {
             Ok(()) => return Ok(KhoaTep { f }),
             Err(TryLockError::WouldBlock) => {
                 if bat_dau.elapsed() >= cho_toi_da {
+                    let thoi = if cho_toi_da.as_secs() == 0 {
+                        format!("{} ms", cho_toi_da.as_millis())
+                    } else {
+                        format!("{}s", cho_toi_da.as_secs())
+                    };
                     return Err(format!(
-                        "{}: `{}` đang bị khoá bởi tiến trình khác quá {}s — thử lại sau",
+                        "{}: `{}` đang bị khoá bởi tiến trình khác quá {thoi} — thử lại sau",
                         vis_diag::code(706),
-                        p.display(),
-                        cho_toi_da.as_secs()
+                        p.display()
                     ));
                 }
                 std::thread::sleep(Duration::from_millis(25));
             }
             Err(TryLockError::Error(e)) => {
-                return Err(format!("không khoá được `{}`: {e}", p.display()));
+                return Err(format!(
+                    "{}: không khoá được `{}`: {e}",
+                    vis_diag::code(706),
+                    p.display()
+                ));
             }
         }
     }
 }
-
 /// Khoá store toàn cục (`$VIS_HOME/store/.lock`) với hạn mặc định.
 pub(super) fn khoa_kho() -> Result<KhoaTep, String> {
     let p = duong_khoa_store();
@@ -89,7 +141,7 @@ mod tests {
         assert!(matches!(f2.try_lock(), Err(TryLockError::WouldBlock)));
         // Hết hạn chờ ngắn ⇒ lỗi VS0706, không treo.
         let e = khoa_tep(&p, Duration::from_millis(60)).unwrap_err();
-        assert!(e.contains("VS0706") || e.contains("đang bị khoá"), "{e}");
+        assert!(e.contains("VS0706") && e.contains("đang bị khoá"), "{e}");
         drop(f2);
         drop(g);
         // Drop guard đã nhả lock ⇒ mở lại được.
@@ -103,7 +155,29 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         let e = khoa_tep(&d, Duration::ZERO).unwrap_err();
-        assert!(e.contains("không mở được khoá"), "{e}");
+        assert!(e.contains("không phải tệp thường"), "{e}");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+            let that = d.join("that");
+            std::fs::write(&that, "x").unwrap();
+            let link = d.join("link.lock");
+            symlink(&that, &link).unwrap();
+            let e = khoa_tep(&link, Duration::ZERO).unwrap_err();
+            assert!(e.contains("không phải tệp thường"), "symlink: {e}");
+            let dangling = d.join("dangling.lock");
+            symlink(d.join("khong-co"), &dangling).unwrap();
+            let e = khoa_tep(&dangling, Duration::ZERO).unwrap_err();
+            assert!(e.contains("không phải tệp thường"), "dangling: {e}");
+            let fifo = d.join("fifo.lock");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let e = khoa_tep(&fifo, Duration::ZERO).unwrap_err();
+            assert!(e.contains("không phải tệp thường"), "fifo: {e}");
+        }
         let _ = std::fs::remove_dir_all(&d);
     }
 }
