@@ -14,12 +14,14 @@ use super::ngoai::{doc_dong_tran, loi, Runner, MAX_DONG, MAX_STDIN};
 /// **ST-950**: trần đầu ra mỗi chiều stdout/stderr của một stage ngoài (8 MiB).
 pub(crate) const MAX_OUT: usize = 8 * 1024 * 1024;
 
+/// Kết quả một luồng đọc ống ngoài: `(byte đã đọc tối đa trần, có vượt trần không)`.
+type KetDoc = std::io::Result<(Vec<u8>, bool)>;
+/// Handle luồng đọc ống ngoài (đặt alias tránh `clippy::type_complexity`).
+type TayDoc = std::thread::JoinHandle<KetDoc>;
+
 /// Đọc một ống tới EOF ở thread riêng; tích luỹ tối đa `tran` byte đầu, vượt thì
 /// tiếp tục rút ống bỏ dữ liệu (không deadlock) và báo cờ `qua`.
-pub(crate) fn doc_ong_co_tran<R: std::io::Read + Send + 'static>(
-    mut r: R,
-    tran: usize,
-) -> std::thread::JoinHandle<std::io::Result<(Vec<u8>, bool)>> {
+pub(crate) fn doc_ong_co_tran<R: std::io::Read + Send + 'static>(mut r: R, tran: usize) -> TayDoc {
     std::thread::spawn(move || {
         let mut out: Vec<u8> = Vec::new();
         let mut buf = [0u8; 8192];
@@ -47,7 +49,7 @@ pub(crate) fn gop_doc(
     ten: &str,
     chieu: &str,
     span: Span,
-    h: Option<std::thread::JoinHandle<std::io::Result<(Vec<u8>, bool)>>>,
+    h: Option<TayDoc>,
 ) -> Result<(Vec<u8>, bool), Abort> {
     match h {
         None => Ok((Vec::new(), false)),
