@@ -252,4 +252,31 @@ world"""
         let scalar = crate::value::Value::Int(1);
         assert!(encode(&scalar).is_err());
     }
+    #[test]
+    fn parse_number_tu_choi_dau_va_gach_duoi_sai() {
+        for bad in [
+            "--0x10", "+-0x10", "-0x10", "+0x10", "-0o10", "-0b10", "1_", "1__2", "_1", "0x_1",
+            "0x1_", "1_.5", "1._5", "1_e2", "--inf", "+-1", "1_a",
+        ] {
+            assert!(
+                decode(&format!("x = {bad}\n")).is_err(),
+                "TOML phải từ chối `{bad}`"
+            );
+        }
+        for good in [
+            "1_000",
+            "0xdead_beef",
+            "0o7_7",
+            "0b1_0",
+            "1_0.5",
+            "1e-5",
+            "-inf",
+            "+1",
+        ] {
+            assert!(
+                decode(&format!("x = {good}\n")).is_ok(),
+                "TOML phải nhận `{good}`"
+            );
+        }
+    }
 }

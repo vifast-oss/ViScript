@@ -463,6 +463,41 @@ impl<'a> Parser<'a> {
         }
         let raw =
             std::str::from_utf8(&self.s[start..self.i]).map_err(|_| self.err("số không UTF-8"))?;
+        // **ST-1069**: chỉ tối đa một dấu đầu; hex/oct/bin không nhận dấu; `_` chỉ giữa hai chữ số.
+        let sau_dau = raw.strip_prefix(['+', '-']).unwrap_or(raw);
+        if sau_dau.is_empty() {
+            return Err(self.err("cần giá trị"));
+        }
+        if sau_dau.starts_with(['+', '-']) {
+            return Err(self.err("số có nhiều dấu đầu"));
+        }
+        let co_dau = sau_dau.len() != raw.len();
+        let la_hex = sau_dau.starts_with("0x");
+        let la_oct = sau_dau.starts_with("0o");
+        let la_bin = sau_dau.starts_with("0b");
+        if co_dau && (la_hex || la_oct || la_bin) {
+            return Err(self.err("số hex/octal/nhị phân không nhận dấu"));
+        }
+        let hop_chu_so = |c: char| {
+            if la_hex {
+                c.is_ascii_hexdigit()
+            } else if la_oct {
+                matches!(c, '0'..='7')
+            } else if la_bin {
+                matches!(c, '0' | '1')
+            } else {
+                c.is_ascii_digit()
+            }
+        };
+        for (i, c) in sau_dau.char_indices() {
+            if c == '_' {
+                let truoc = sau_dau[..i].chars().next_back().is_some_and(hop_chu_so);
+                let sau = sau_dau[i + 1..].chars().next().is_some_and(hop_chu_so);
+                if !truoc || !sau {
+                    return Err(self.err("gạch dưới `_` phải nằm giữa hai chữ số"));
+                }
+            }
+        }
         let t = raw.replace('_', "");
         if t.is_empty() {
             return Err(self.err("cần giá trị"));
