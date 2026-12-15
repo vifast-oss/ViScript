@@ -297,7 +297,11 @@ fn st956_test_bench_lang_chuyen_tiep_va_exit2() {
         format!("{o}{e}").contains("chỉ số âm"),
         "mặc định phải giữ tiếng Việt: {o}{e}"
     );
-    for args in [vec!["test", "--lang"], vec!["test", "--lang", "xx"]] {
+    for args in [
+        vec!["test", "--lang"],
+        vec!["test", "--lang", "xx"],
+        vec!["bench", "--lang"],
+    ] {
         let (c, _o, e) = vis(&args);
         assert_eq!(c, 2, "{args:?}: {e}");
         assert!(e.contains("--lang"), "{args:?}: {e}");
@@ -324,6 +328,19 @@ fn st956_test_bench_lang_chuyen_tiep_va_exit2() {
         "bench thiếu bản dịch en: {all}"
     );
     assert!(!all.contains("chỉ số âm"), "bench còn tiếng Việt: {all}");
+    // Đường fixture (không phải `test fn`): file `.vis` không kèm `.err` chạy qua
+    // `vistest::tien_trinh::chay` — ca đỏ khi trap và TAP mang message đã dịch (ST-956 D4/st973-T3).
+    let fx = d.join("am.vis");
+    std::fs::write(&fx, "fn main():\n    let xs = [1]\n    print(xs[-1])\n").expect("ghi fixture");
+    let fxp = fx.to_str().unwrap();
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--lang", "en", fxp]);
+    assert_ne!(c, 0, "{o}{e}");
+    let all = format!("{o}{e}");
+    assert!(
+        all.contains("negative index"),
+        "fixture thiếu bản dịch en: {all}"
+    );
+    assert!(!all.contains("chỉ số âm"), "fixture còn tiếng Việt: {all}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -376,5 +393,27 @@ fn st870_long_help_zh_ko_va_explain() {
         out.contains("\"cause\":\"") && !out.contains("irrefutable pattern"),
         "{out}"
     );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-984** — tràn i64 lúc chạy dịch qua funnel `overflow()` (`OverflowI64`, ST-955/st973-T1).
+#[test]
+fn st984_overflow_lang_en() {
+    let d = tmp_dir("overflow-lang");
+    let p = d.join("o.vis");
+    std::fs::write(
+        &p,
+        "fn main():\n    let x = 9223372036854775807 + 1\n    print(x)\n",
+    )
+    .expect("ghi");
+    let path = p.to_str().unwrap();
+    let (c, _o, e) = vis(&["run", "--no-cache", "--lang", "en", path]);
+    assert_eq!(c, 101, "{e}");
+    assert!(e.contains("VS0507"), "{e}");
+    assert!(e.contains("overflow at runtime"), "thiếu bản dịch en: {e}");
+    assert!(!e.contains("tràn i64 lúc chạy"), "còn tiếng Việt: {e}");
+    let (c2, _o2, e2) = vis(&["run", "--no-cache", path]);
+    assert_eq!(c2, 101, "{e2}");
+    assert!(e2.contains("tràn i64 lúc chạy"), "{e2}");
     let _ = std::fs::remove_dir_all(&d);
 }

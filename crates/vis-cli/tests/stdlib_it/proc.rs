@@ -188,3 +188,96 @@ fn main():
         );
     }
 }
+
+/// **ST-984** — vượt trần 8 MiB một chiều: `proc.run` trả `Err` dữ liệu nêu chiều + trần
+/// (đọc trọn tới EOF rồi mới báo — st950/st976-T2a), cha không trap/deadlock.
+#[test]
+fn st984_proc_run_vuot_tran_8mib_la_err() {
+    let d = super::TamDir::moi("vis-proc-overcap");
+    let con_p: PathBuf = d.0.join("in.vis");
+    std::fs::write(
+        &con_p,
+        "use std/str\nfn main():\n    print(str.repeat(\"a\", 9000000))\n",
+    )
+    .expect("ghi con");
+    let p: PathBuf = d.0.join("cha.vis");
+    let vis = esc(env!("CARGO_BIN_EXE_vis"));
+    let con = esc(con_p.to_str().unwrap());
+    let src = format!(
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+fn main():
+    match proc.run("{vis}", ["run", "--no-cache", "--no-strict-caps", "{con}"], ""):
+        Ok(m): print("ok:" + m["ok"])
+        Err(e): print(e.message)
+"#
+    );
+    std::fs::write(&p, src).expect("ghi cha");
+    for engine in ["--interp", ""] {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+        c.args(["run", "--no-cache", "--no-strict-caps"]);
+        if !engine.is_empty() {
+            c.arg(engine);
+        }
+        let o = c.arg(&p).output().expect("chạy vis");
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "{engine}: stderr={}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        let out = String::from_utf8_lossy(&o.stdout);
+        assert!(
+            out.contains("stdout") && out.contains("vượt quá trần") && out.contains("8 MiB"),
+            "{engine}: {out}"
+        );
+    }
+}
+
+/// **ST-984** — stdout+stderr đồng thời lớn nhưng dưới trần: cả hai chiều được rút trọn thành
+/// công (st976-T2b; kiểm trần stdout trước stderr chỉ áp cho đường vượt trần).
+#[test]
+fn st984_proc_run_hai_chieu_dong_thoi() {
+    let d = super::TamDir::moi("vis-proc-bothdir");
+    let con_p: PathBuf = d.0.join("in.vis");
+    std::fs::write(
+        &con_p,
+        "use std/io\nfn main():\n    for i in 0..30000:\n        print(\"1234567890\")\n        io.eprint(\"1234567890\")\n",
+    )
+    .expect("ghi con");
+    let p: PathBuf = d.0.join("cha.vis");
+    let vis = esc(env!("CARGO_BIN_EXE_vis"));
+    let con = esc(con_p.to_str().unwrap());
+    let src = format!(
+        r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/proc
+fn main():
+    match proc.run("{vis}", ["run", "--no-cache", "--no-strict-caps", "{con}"], ""):
+        Ok(m):
+            print(m["ok"])
+            print(m["stdout"].len())
+            print(m["stderr"].len())
+        Err(e): print("err:" + e.message)
+"#
+    );
+    std::fs::write(&p, src).expect("ghi cha");
+    for engine in ["--interp", ""] {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+        c.args(["run", "--no-cache", "--no-strict-caps"]);
+        if !engine.is_empty() {
+            c.arg(engine);
+        }
+        let o = c.arg(&p).output().expect("chạy vis");
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "{engine}: stderr={}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&o.stdout),
+            "true\n330000\n300000\n",
+            "{engine}"
+        );
+    }
+}

@@ -176,3 +176,46 @@ fn main():
         "Some(97)\nSome(99)\nNone\nSome(98)\n2\n9\n9\n1\nAP8=\n00ff\nerr\n"
     );
 }
+
+/// **ST-984** — `list.get_or` lệch kiểu phần tử/mặc định bị tyck từ chối `VS0412` ở cả hai dạng
+/// hàm lẫn sugar method (hành vi đã probe ở st980 §3.2 nhưng chưa có chốt hồi quy trong repo).
+#[test]
+fn st984_list_get_or_sai_kieu_mac_dinh_vs0412() {
+    let cases: [(&str, &str); 2] = [
+        (
+            "ham",
+            "use std/list\nfn main():\n    print(list.get_or([1, 2], 0, \"x\"))\n",
+        ),
+        (
+            "method",
+            "use std/list\nfn main():\n    let xs = [1, 2]\n    print(xs.get_or(0, \"x\"))\n",
+        ),
+    ];
+    for (ten, src) in cases {
+        let d = super::TamDir::moi(&format!("vis-getor-{ten}"));
+        let p: PathBuf = d.0.join("x.vis");
+        std::fs::write(
+            &p,
+            format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{src}"),
+        )
+        .expect("ghi tệp");
+        for args in [&["check"][..], &["run", "--no-cache"][..]] {
+            let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+                .args(args)
+                .arg(&p)
+                .output()
+                .expect("chạy vis");
+            let so = String::from_utf8_lossy(&o.stdout).to_string();
+            let se = String::from_utf8_lossy(&o.stderr).to_string();
+            assert_ne!(
+                o.status.code().unwrap_or(-1),
+                0,
+                "{ten} {args:?}: phải đỏ\n{so}{se}"
+            );
+            assert!(
+                so.contains("VS0412") || se.contains("VS0412"),
+                "{ten} {args:?}: thiếu VS0412\n{so}{se}"
+            );
+        }
+    }
+}

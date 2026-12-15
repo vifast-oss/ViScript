@@ -305,6 +305,9 @@ fn st960_show_luoi_byte_exact() {
         )
     };
     let cap_w = Value::cap("Dir", "./x", false);
+    // **ST-984**: Task/Chan/Stream chưa có ca unit (handle khó dựng trong unit test này);
+    // ba nhánh đó là hằng-chuỗi chép nguyên văn khỏi thân cũ (st971 §4.3) — ghi nhận tại đây
+    // thay vì dựng handle đắt đỏ. `Fn` (Closure) thì dựng được rẻ và đã thêm ca ngay dưới.
     let cases: Vec<(Value, &str)> = vec![
         (Value::Unit, "()"),
         (Value::Float(f64::NAN), "NaN"),
@@ -395,6 +398,18 @@ fn st960_show_luoi_byte_exact() {
             Value::Vm(std::rc::Rc::new(VmFunc {
                 idx: 0,
                 captured: vec![],
+            })),
+            "<fn>",
+        ),
+        (
+            Value::Fn(std::rc::Rc::new(Closure {
+                name: "cl".into(),
+                params: vec![],
+                param_depths: vec![],
+                body: vis_hir::hir::HBody::Stmts(vec![]),
+                env: std::rc::Rc::new(std::cell::RefCell::new(std::collections::HashMap::new())),
+                ret_depth: 0,
+                frame_body: std::cell::OnceCell::new(),
             })),
             "<fn>",
         ),

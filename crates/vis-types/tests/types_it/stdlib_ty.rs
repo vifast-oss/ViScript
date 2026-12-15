@@ -68,6 +68,7 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         FUNCS.len(),
         // ST-793/VD-827: 417→419 (`list.min_max`, `map.values_sorted`); ST-842/VD-875: 419→420
         // (`http.resp_bytes`); ST-878/VD-904: 456→457 (`time.monotonic_ns`);
+        // ST-975: 457→461 (`bytes.get`, `list.get_or`, `base64.*_bytes`);
         // ST-877/VD-901: 449→456 (+2 `fs.temp_*`, `proc.spawn`, 4 `term.*`, module 29);
         // ST-876/VD-900: 446→449 (`sqlite.transaction`, `sqlite.as_bool`,
         // `sqlite.row_map`); ST-875/VD-899: 427→446 (7 `bit.*` + 12 `bytes.*` endian, 28 module);

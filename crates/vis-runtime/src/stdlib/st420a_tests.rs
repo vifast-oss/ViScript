@@ -255,6 +255,13 @@ fn loi_msg(e: Abort) -> String {
     }
 }
 
+fn loi_trap(e: Abort) -> vis_core::trap::Trap {
+    match e {
+        Abort::Trap(t) => t,
+        other => panic!("chờ Trap, được {other:?}"),
+    }
+}
+
 /// Bảng `FUNCS` dựng đúng thứ tự `StdId::index()` ⇒ tra O(1) phải trỏ đúng chữ ký của tên.
 /// Nếu macro registry đổi thứ tự, test này bắt ngay thay vì lỗi kiểu lúc chạy.
 #[test]
@@ -282,6 +289,37 @@ fn kiem_by_id_cung_thong_diep_voi_call() {
         let b = goi_so_huu(id, thua).expect_err("thừa đối số phải lỗi");
         assert_eq!(loi_msg(a), loi_msg(b), "`{}`", id.as_str());
     }
+}
+
+/// **ST-984** — hai điểm funnel của `kiem_sig` mang đúng `MsgId`/args (st955 gắn, st973-T1 chỉ ra
+/// chưa ca nào assert): arity dùng mẫu `Arity` sẵn có; sai kiểu dùng `ArgTypeMismatch`.
+#[test]
+fn kiem_sig_gan_msgid_va_args() {
+    let e = chung::kiem_by_id(
+        StdId::StrUpper,
+        &[Value::Str("a".into()), Value::Int(1)],
+        Span::default(),
+    )
+    .unwrap_err();
+    let t = loi_trap(e);
+    assert_eq!(t.msg_id, Some(vis_diag::MsgId::Arity));
+    assert_eq!(
+        t.args,
+        vec!["str.upper".to_string(), "1".to_string(), "2".to_string()]
+    );
+    let e = chung::kiem_by_id(StdId::StrUpper, &[Value::Int(1)], Span::default()).unwrap_err();
+    let t = loi_trap(e);
+    assert_eq!(t.msg_id, Some(vis_diag::MsgId::ArgTypeMismatch));
+    assert_eq!(
+        t.args,
+        vec![
+            "str.upper".to_string(),
+            "1".to_string(),
+            "str".to_string(),
+            "1".to_string()
+        ]
+    );
+    assert!(t.msg.contains("đối số 1 cần `str`, được `1`"), "{}", t.msg);
 }
 
 /// Hàm thuần chỉ-đọc: lát mượn và Vec sở hữu phải cho **cùng giá trị**.

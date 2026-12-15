@@ -546,6 +546,31 @@ fn lsp_khong_locale_giu_tieng_viet() {
     assert!(out.contains("VS0412"), "thiếu mã VS0412: {out}");
 }
 
+/// **ST-984** — `ja_JP` được chuẩn hoá tại lớp LSP và dịch diagnostic (st973-T2).
+#[test]
+fn lsp_locale_ja_jp_dich_publish_diagnostics() {
+    let text = "fn main():\n    let x: int = \"a\"\n";
+    let init_ja = init_voi_params(m(vec![("locale", s("ja_JP"))]));
+    let vao = format!("{}{}", khung(&init_ja), khung(&did_open(URI, text)));
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(out.contains("型の不一致"), "thiếu bản dịch ja: {out}");
+    assert!(out.contains("VS0412"), "thiếu mã VS0412: {out}");
+    assert!(!out.contains("khai báo"), "còn tiếng Việt: {out}");
+}
+
+/// **ST-984** — locale lạ rơi xuống mặc định Vi thay vì lỗi/rỗng (st973-T2).
+#[test]
+fn lsp_locale_la_roi_xuong_mac_dinh_vi() {
+    let text = "fn main():\n    let x: int = \"a\"\n";
+    let init_la = init_voi_params(m(vec![("locale", s("xx"))]));
+    let vao = format!("{}{}", khung(&init_la), khung(&did_open(URI, text)));
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(out.contains("khai báo"), "locale lạ phải rơi về Vi: {out}");
+    assert!(out.contains("VS0412"), "thiếu mã VS0412: {out}");
+}
+
 #[test]
 fn lsp_initialize_lan_hai_bi_chan() {
     let init2 = so(&m(vec![

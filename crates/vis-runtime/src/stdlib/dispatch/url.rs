@@ -450,32 +450,52 @@ mod tests {
         let out = goi(StdId::UrlBuildQuery, &[v], Span::default()).unwrap();
         assert!(matches!(out, Value::Str(s) if s == "a=1&b=x%20y&flag="));
     }
-}
 
-#[test]
-fn st975_url_port_hop_le_bien() {
-    assert_eq!(port_hop_le("").unwrap(), None);
-    assert_eq!(port_hop_le("80").unwrap(), Some("80".to_string()));
-    assert_eq!(port_hop_le("080").unwrap(), Some("080".to_string()));
-    assert_eq!(port_hop_le("65535").unwrap(), Some("65535".to_string()));
-    assert!(port_hop_le("65536").is_err());
-    assert!(port_hop_le("99999").is_err());
-    assert!(port_hop_le("12345678901234567890").is_err());
-    assert!(port_hop_le("80x").is_err());
-    assert_eq!(
-        tach_host_port("[::1]:99999").unwrap_err(),
-        "port không hợp lệ (phải là 0..=65535)"
-    );
-    assert_eq!(
-        tach_host_port("[::1]:65535").unwrap(),
-        ("[::1]".to_string(), Some("65535".to_string()))
-    );
-    assert_eq!(
-        tach_host_port("x:080").unwrap(),
-        ("x".to_string(), Some("080".to_string()))
-    );
-    assert!(tach_host_port("x:99999").is_err());
-    assert_eq!(tach_host_port("x:").unwrap(), ("x".to_string(), None));
+    #[test]
+    fn st975_url_port_hop_le_bien() {
+        assert_eq!(port_hop_le("").unwrap(), None);
+        assert_eq!(port_hop_le("0").unwrap(), Some("0".to_string()));
+        assert_eq!(port_hop_le("80").unwrap(), Some("80".to_string()));
+        assert_eq!(port_hop_le("080").unwrap(), Some("080".to_string()));
+        assert_eq!(port_hop_le("65535").unwrap(), Some("65535".to_string()));
+        assert!(port_hop_le("65536").is_err());
+        assert!(port_hop_le("99999").is_err());
+        assert!(port_hop_le("12345678901234567890").is_err());
+        assert!(port_hop_le("80x").is_err());
+        assert!(port_hop_le("+80").is_err());
+        assert!(port_hop_le(" 80").is_err());
+        assert!(port_hop_le("80 ").is_err());
+        assert_eq!(
+            tach_host_port("[::1]:99999").unwrap_err(),
+            "port không hợp lệ (phải là 0..=65535)"
+        );
+        assert_eq!(
+            tach_host_port("[::1]:65535").unwrap(),
+            ("[::1]".to_string(), Some("65535".to_string()))
+        );
+        assert_eq!(
+            tach_host_port("[::1]:0").unwrap(),
+            ("[::1]".to_string(), Some("0".to_string()))
+        );
+        assert_eq!(
+            tach_host_port("[::1]:").unwrap(),
+            ("[::1]".to_string(), None)
+        );
+        assert_eq!(
+            tach_host_port("x:080").unwrap(),
+            ("x".to_string(), Some("080".to_string()))
+        );
+        assert_eq!(
+            tach_host_port("x:0").unwrap(),
+            ("x".to_string(), Some("0".to_string()))
+        );
+        assert_eq!(tach_host_port("x:").unwrap(), ("x".to_string(), None));
+        assert_eq!(
+            tach_host_port("x:65536").unwrap_err(),
+            "port không hợp lệ (phải là 0..=65535)"
+        );
+        assert!(tach_host_port("x:+80").is_err());
+    }
 }
 
 #[cfg(test)]

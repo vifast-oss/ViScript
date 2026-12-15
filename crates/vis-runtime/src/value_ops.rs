@@ -461,6 +461,19 @@ mod s164_tests {
         );
     }
 
+    /// **ST-984** — funnel `overflow()` (ST-955) mang `MsgId::OverflowI64`, mã VS0507, câu vi nguyên văn.
+    #[test]
+    fn st984_overflow_gan_msgid() {
+        let t = match crate::builtin::overflow(Span::default()) {
+            Abort::Trap(t) => t,
+            other => panic!("mong Trap, được {other:?}"),
+        };
+        assert_eq!(t.code.short, "VS0507");
+        assert_eq!(t.msg, "tràn i64 lúc chạy (VD-43 #2)");
+        assert_eq!(t.msg_id, Some(MsgId::OverflowI64));
+        assert!(t.args.is_empty());
+    }
+
     #[test]
     fn st955_diem_phat_gan_msgid_va_args() {
         let trap = |r: R<Value>| match r {

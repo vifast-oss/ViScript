@@ -153,10 +153,10 @@ fn st928_dag_eq_nhanh_va_show_giu_nguyen() {
         String::from_utf8_lossy(&o.stderr)
     );
     let out = String::from_utf8_lossy(&o.stdout);
-    assert!(out.contains("true"), "DAG eq phải true: {out}");
-    assert!(
-        out.contains("[[1], [2]]"),
-        "show phải giữ nguyên byte: {out}"
+    // **ST-984**: so toàn bộ stdout (hai dòng duy nhất của chương trình) thay vì `contains` lỏng.
+    assert_eq!(
+        out, "true\n[[1], [2]]\n",
+        "DAG eq + show phải giữ nguyên byte"
     );
     let _ = std::fs::remove_dir_all(&d);
 }

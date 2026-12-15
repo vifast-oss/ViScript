@@ -74,7 +74,7 @@ pub enum BuiltinMethodId {
     ChanRecvTimeout,
     ChanSendTimeout,
     ChanClose,
-    /// **ST-814**: phương thức lõi `Option[T]` (9 hàm).
+    /// **ST-814**: phương thức lõi `Option[T]` (10 hàm).
     OptionIsSome,
     OptionIsNone,
     OptionUnwrapOr,
@@ -84,7 +84,7 @@ pub enum BuiltinMethodId {
     OptionFilter,
     OptionOkOr,
     OptionExpect,
-    /// **ST-815**: phương thức lõi `Result[T, E]` (11 hàm).
+    /// **ST-815**: phương thức lõi `Result[T, E]` (13 hàm).
     ResultIsOk,
     ResultIsErr,
     ResultOk,
