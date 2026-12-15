@@ -154,6 +154,7 @@ impl<'a> Lowerer<'a> {
             fn_params: std::collections::HashMap::new(),
             fn_ret: std::collections::HashMap::new(),
             do_sau_noi_suy: 0,
+            dich_stack: Vec::new(),
         }
     }
 

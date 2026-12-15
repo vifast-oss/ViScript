@@ -2,6 +2,7 @@
 //! **ST-296c** — literal chuỗi/nội suy/escape của `lower::expr`.
 
 use super::*;
+use crate::lower::DichManh;
 
 /// **ST-514 lát 2**: chuẩn hoá text số nguyên (thập phân/hex/bin, bỏ `_`) về thập
 /// phân để phát lại thành literal `Float`. `Err` (dương `2^63`) ⇒ giữ `Int` để tyck
@@ -210,14 +211,12 @@ impl<'a> Lowerer<'a> {
                         j += d.len_utf8();
                     }
                     let Some(end) = end else {
+                        let a = self.vi_tuyet_doi_trong_token(span.start, ngoac + i);
+                        let b = self.vi_tuyet_doi_trong_token(span.start, ngoac + trong.len());
                         self.diag(
                             &vis_diag::SYNTAX_CODES[0],
                             "nội suy `{` không có `}` đóng (§A.6)",
-                            Span::new_file(
-                                self.file,
-                                span.start + ngoac + i,
-                                span.start + ngoac + trong.len(),
-                            ),
+                            Span::new_file(self.file, a, b),
                         );
                         hong = true;
                         break;
@@ -225,7 +224,7 @@ impl<'a> Lowerer<'a> {
                     if !chu.is_empty() {
                         parts.push(InterpPart::Str(std::mem::take(&mut chu)));
                     }
-                    let off = span.start + ngoac + start;
+                    let off = self.goc_cha_cua_token(span.start, ngoac + start);
                     // **R6c (VD-178)**: tách `:spec` ở độ sâu ngoặc 0 (`.N` = N chữ số thập phân).
                     // **ST-784**: `"…{f(\"abc\")}…"` — giải mã escape của chuỗi ngoài trước khi
                     // parse mảnh; nếu không, `\"` thành backslash lạ trong mã nguồn mảnh.
@@ -263,15 +262,14 @@ impl<'a> Lowerer<'a> {
                     }
                     Err(_) => {
                         let file = self.file;
+                        let a = self.vi_tuyet_doi_trong_token(span.start, ngoac + i);
+                        let b = self.vi_tuyet_doi_trong_token(span.start, ngoac + i + n);
                         self.diag(
-                                &vis_diag::CODES[1],
-                                "escape chuỗi không hợp lệ (`\\u{XXXXXX}`?) (§3) — `vis explain VS0102`".to_string(),
-                                Span::new_file(
-                                    file,
-                                    span.start + ngoac + i,
-                                    span.start + ngoac + (i + n),
-                                ),
-                            );
+                            &vis_diag::CODES[1],
+                            "escape chuỗi không hợp lệ (`\\u{XXXXXX}`?) (§3) — `vis explain VS0102`"
+                                .to_string(),
+                            Span::new_file(file, a, b),
+                        );
                         hong = true;
                         i += n + 1;
                     }
@@ -291,7 +289,44 @@ impl<'a> Lowerer<'a> {
         HExpr::Interp { parts, span }
     }
 
-    /// Hạ **một** mảnh `{…}` tại offset `off` trong văn bản gốc R; span của CST được dịch bằng
+    /// **ST-945** — toạ độ trong hệ cha của vị trí `rel` tính từ đầu token chuỗi có
+    /// `span.start` đã dịch `start_da_dich`. Ngăn xếp rỗng (token tệp gốc): hệ cha là tệp.
+    fn goc_cha_cua_token(&self, start_da_dich: usize, rel: usize) -> usize {
+        match self.dich_stack.last() {
+            None => start_da_dich + rel,
+            Some(f) => match f.tok_map.binary_search_by_key(&start_da_dich, |e| e.0) {
+                Ok(i) => f.tok_map[i].1 + rel,
+                Err(_) => {
+                    debug_assert!(false, "token chuỗi ngoài tok_map: start={start_da_dich}");
+                    start_da_dich + rel
+                }
+            },
+        }
+    }
+
+    /// **ST-945** — hợp toạ độ trong hệ cha hiện hành xuống toạ độ tệp gốc F qua mọi
+    /// khung dịch đang hoạt động (khung trên cùng trước).
+    fn dich_tuyet_doi(&self, mut c: usize) -> usize {
+        for f in self.dich_stack.iter().rev() {
+            let idx = f.dem_dau + c;
+            debug_assert!(idx < f.ban_do.len(), "chỉ số bản đồ vượt biên");
+            let r = f
+                .ban_do
+                .get(idx)
+                .copied()
+                .unwrap_or_else(|| f.ban_do.last().copied().unwrap_or(0));
+            c = f.goc + r as usize;
+        }
+        c
+    }
+
+    /// **ST-945** — toạ độ tuyệt đối trong tệp của vị trí `rel` bên trong token chuỗi.
+    fn vi_tuyet_doi_trong_token(&self, token_start: usize, rel: usize) -> usize {
+        let goc = self.goc_cha_cua_token(token_start, rel);
+        self.dich_tuyet_doi(goc)
+    }
+
+    /// Hạ **một** mảnh `{…}` tại offset `off` trong hệ cha; span của CST được dịch bằng
     /// bản đồ `ban_do` (C → R) thay vì đệm khoảng trắng O(off) (**ST-945**).
     pub(super) fn ha_manh(&mut self, manh: &str, off: usize, ban_do: &[u32]) -> Option<HExpr> {
         // **ST-783**: `"{ a }"` — khoảng trắng **đầu** mảnh từng nằm ở cột 1 dòng 2 nên lexer
@@ -300,10 +335,13 @@ impl<'a> Lowerer<'a> {
         let dem_dau = manh.len() - manh.trim_start().len();
         let manh = &manh[dem_dau..];
         let dich = |p: usize| -> usize {
-            off + ban_do
-                .get(dem_dau + p)
+            let idx = dem_dau + p;
+            debug_assert!(idx < ban_do.len(), "chỉ số bản đồ vượt biên");
+            let r = ban_do
+                .get(idx)
                 .copied()
-                .unwrap_or_else(|| ban_do.last().copied().unwrap_or(0)) as usize
+                .unwrap_or_else(|| ban_do.last().copied().unwrap_or(0));
+            self.dich_tuyet_doi(off + r as usize)
         };
         let sp_manh = Span::new_file(self.file, dich(0), dich(manh.len()));
         let mut parsed = parse(manh, Mode::Script);
@@ -333,13 +371,28 @@ impl<'a> Lowerer<'a> {
             }
         }
         let file = self.file;
+        let mut tok_map: Vec<(usize, usize)> = Vec::new();
         for t in &mut parsed.cst.tokens {
-            t.span = Span::new_file(file, dich(t.span.start), dich(t.span.end));
+            let local = t.span.start;
+            let abs_start = dich(local);
+            let abs_end = dich(t.span.end);
+            if !t.text.is_empty() {
+                tok_map.push((abs_start, local));
+            }
+            t.span = Span::new_file(file, abs_start, abs_end);
         }
+        tok_map.sort_unstable_by_key(|e| e.0);
+        tok_map.dedup_by_key(|e| e.0);
         dich_cay(&mut parsed.cst.root, file, &dich);
         let cst: &'static Cst = Box::leak(Box::new(parsed.cst));
         let cu_cst = self.cst;
         self.cst = cst;
+        self.dich_stack.push(DichManh {
+            dem_dau,
+            ban_do: ban_do.to_vec(),
+            goc: off,
+            tok_map,
+        });
         let mut ket_qua = None;
         let con: Vec<Node> = self.cst.root.children().cloned().collect();
         // Mảnh phải là **đúng một** câu lệnh biểu thức.
@@ -362,6 +415,7 @@ impl<'a> Lowerer<'a> {
                 sp_manh,
             ),
         }
+        self.dich_stack.pop();
         self.cst = cu_cst;
         ket_qua
     }

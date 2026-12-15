@@ -281,6 +281,20 @@ struct Lowerer<'a> {
     fn_ret: std::collections::HashMap<u32, Type>,
     /// **ST-899** — độ sâu nội suy chuỗi đang hạ (chặn đệ quy parse-lại mảnh gây tràn stack).
     do_sau_noi_suy: u32,
+    /// **ST-945** — ngăn xếp khung dịch bản đồ offset của các mảnh nội suy đang hạ
+    /// (ngoài cùng trước, trong cùng sau) để hợp toạ độ khi nội suy lồng cấp ≥2.
+    pub(crate) dich_stack: Vec<DichManh>,
+}
+
+/// **ST-945** — một tầng đã parse lại mảnh nội suy: `ban_do` ánh xạ byte C của mảnh
+/// (sau `dem_dau` cắt khoảng trắng đầu) về offset trong R; `goc` là toạ độ trong hệ
+/// cha của byte đầu R; `tok_map` ghi `(span.start tuyệt đối sau dịch, start trong C)`
+/// cho từng token không rỗng để con tính đúng toạ độ cha khi nội suy tiếp.
+pub(crate) struct DichManh {
+    pub(crate) dem_dau: usize,
+    pub(crate) ban_do: Vec<u32>,
+    pub(crate) goc: usize,
+    pub(crate) tok_map: Vec<(usize, usize)>,
 }
 
 fn is_item(kind: NodeKind) -> bool {
