@@ -288,7 +288,7 @@ fn da_tep_relative_use_ca_hai_engine() {
     );
     ghi(
         &root.join("main.vis"),
-        "use ./util\n\nfn main():\n    print(cong(2, 3))\n",
+        "use ./util\n\nfn main():\n    print(util.cong(2, 3))\n",
     );
     std::fs::create_dir_all(d.p.join("data")).unwrap();
     let pre = vis_host_wasm::Preopen::moi("/data", d.p.join("data"));
