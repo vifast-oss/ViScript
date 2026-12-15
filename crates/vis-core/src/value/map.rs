@@ -369,6 +369,49 @@ impl VisMap {
         None
     }
 
+    /// **ST-884** — như [`Self::insert`] cho khoá `Str` đã sở hữu: băm thẳng `bam_str`, so trực
+    /// tiếp `Value::Str` (bỏ dựng `Value::Str(k)` trung gian + `eq_value` tổng quát) — dùng cho
+    /// `json.decode` và `map.from_entries`.
+    pub fn insert_str(&mut self, k: String, v: Value) -> Option<Value> {
+        if self.index.is_none() && self.entries.len() >= NGUONG_CHI_MUC {
+            self.index = MapIndex::dung(&self.entries);
+        }
+        let h = if self.index.is_some() {
+            Some(bam_str(&k))
+        } else {
+            None
+        };
+        if let (Some(ix), Some(h)) = (self.index.as_mut(), h) {
+            if ix.ix.so_none == 0 {
+                let i = self.entries.len();
+                let tim = {
+                    let entries = &self.entries;
+                    ix.ix
+                        .tim_hoac_them(h, i, |j| matches!(&entries[j].0, Value::Str(s) if s == &k))
+                };
+                if let Some(j) = tim {
+                    return Some(std::mem::replace(&mut self.entries[j].1, v));
+                }
+                self.entries.push((Value::Str(k), v));
+                return None;
+            }
+        }
+        let da_co = self
+            .entries
+            .iter()
+            .position(|(kk, _)| matches!(kk, Value::Str(s) if s == &k));
+        if let Some(i) = da_co {
+            return Some(std::mem::replace(&mut self.entries[i].1, v));
+        }
+        self.entries.push((Value::Str(k), v));
+        let i = self.entries.len() - 1;
+        match self.index.as_mut() {
+            Some(ix) => ix.them_bam(h, i),
+            None => self.index = MapIndex::dung(&self.entries),
+        }
+        None
+    }
+
     /// Xoá khoá `k`, trả giá trị cũ. Các entry còn lại **giữ nguyên thứ tự**; `set` lại sau đó
     /// chèn **cuối** (Q3).
     pub fn remove(&mut self, k: &Value) -> Option<Value> {

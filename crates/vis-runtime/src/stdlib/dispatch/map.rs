@@ -40,7 +40,14 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                         span,
                     ));
                 }
-                m.insert(kv[0].clone(), kv[1].clone());
+                match &kv[0] {
+                    Value::Str(s) => {
+                        m.insert_str(s.clone(), kv[1].clone());
+                    }
+                    other => {
+                        m.insert(other.clone(), kv[1].clone());
+                    }
+                }
             }
             Ok(Value::map_tu(m))
         }

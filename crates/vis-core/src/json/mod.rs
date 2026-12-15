@@ -24,11 +24,7 @@ const MAX_DEPTH: usize = 128;
 
 /// Parse `s` thành [`Value`]; lỗi cú pháp ⇒ `Err` **có byte offset** (không panic).
 pub fn decode(s: &str) -> Result<Value, String> {
-    let mut p = P {
-        s,
-        b: s.as_bytes(),
-        i: 0,
-    };
+    let mut p = P::new(s);
     p.khoang_trang();
     let v = p.gia_tri(0)?;
     p.khoang_trang();
@@ -38,13 +34,80 @@ pub fn decode(s: &str) -> Result<Value, String> {
     Ok(v)
 }
 
+/// Tên enum `Json`/biến thể dựng một lần cho cả cây khi parse strict trực tiếp.
+struct TenJson {
+    json: Name,
+    num: Name,
+    bool_: Name,
+    str_: Name,
+    arr: Name,
+    obj: Name,
+    null: Name,
+}
+
+impl TenJson {
+    fn new() -> Self {
+        Self {
+            json: Name::new("Json"),
+            num: Name::new("Num"),
+            bool_: Name::new("Bool"),
+            str_: Name::new("Str"),
+            arr: Name::new("Arr"),
+            obj: Name::new("Obj"),
+            null: Name::new("Null"),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum NutJson {
+    Num,
+    Bool,
+    Str,
+    Arr,
+    Obj,
+    Null,
+}
+
 struct P<'a> {
     s: &'a str,
     b: &'a [u8],
     i: usize,
+    ten: Option<TenJson>,
 }
 
 impl<'a> P<'a> {
+    fn new(s: &'a str) -> Self {
+        P {
+            s,
+            b: s.as_bytes(),
+            i: 0,
+            ten: None,
+        }
+    }
+
+    fn new_boc(s: &'a str) -> Self {
+        P {
+            s,
+            b: s.as_bytes(),
+            i: 0,
+            ten: Some(TenJson::new()),
+        }
+    }
+
+    fn dong(&self, nut: NutJson, args: EnumArgs) -> Value {
+        let ten = self.ten.as_ref().expect("chỉ gọi ở chế độ strict-boc");
+        let bien = match nut {
+            NutJson::Num => &ten.num,
+            NutJson::Bool => &ten.bool_,
+            NutJson::Str => &ten.str_,
+            NutJson::Arr => &ten.arr,
+            NutJson::Obj => &ten.obj,
+            NutJson::Null => &ten.null,
+        };
+        Value::enum_tu(ten.json.clone(), bien.clone(), args)
+    }
+
     fn loi(&self, msg: &str) -> String {
         format!("JSON không hợp lệ ở byte {}: {msg}", self.i)
     }
@@ -65,19 +128,47 @@ impl<'a> P<'a> {
         match c {
             b'{' => self.doi_tuong(depth),
             b'[' => self.mang(depth),
-            b'"' => Ok(Value::Str(self.chuoi()?)),
-            b't' => self.hang("true", Value::Bool(true)),
-            b'f' => self.hang("false", Value::Bool(false)),
-            b'n' => self.hang("null", Value::none()),
+            b'"' => {
+                let s = self.chuoi()?;
+                if self.ten.is_some() {
+                    Ok(self.dong(NutJson::Str, EnumArgs::One(Value::Str(s))))
+                } else {
+                    Ok(Value::Str(s))
+                }
+            }
+            b't' => {
+                self.hang("true")?;
+                if self.ten.is_some() {
+                    Ok(self.dong(NutJson::Bool, EnumArgs::One(Value::Bool(true))))
+                } else {
+                    Ok(Value::Bool(true))
+                }
+            }
+            b'f' => {
+                self.hang("false")?;
+                if self.ten.is_some() {
+                    Ok(self.dong(NutJson::Bool, EnumArgs::One(Value::Bool(false))))
+                } else {
+                    Ok(Value::Bool(false))
+                }
+            }
+            b'n' => {
+                self.hang("null")?;
+                if self.ten.is_some() {
+                    Ok(self.dong(NutJson::Null, EnumArgs::Zero))
+                } else {
+                    Ok(Value::none())
+                }
+            }
             b'-' | b'0'..=b'9' => self.so(),
             _ => Err(self.loi("ký tự không mở đầu giá trị JSON hợp lệ")),
         }
     }
 
-    fn hang(&mut self, tu: &str, v: Value) -> Result<Value, String> {
+    fn hang(&mut self, tu: &str) -> Result<(), String> {
         if self.b[self.i..].starts_with(tu.as_bytes()) {
             self.i += tu.len();
-            Ok(v)
+            Ok(())
         } else {
             Err(self.loi("literal không hợp lệ (chờ `true`/`false`/`null`)"))
         }
@@ -92,7 +183,12 @@ impl<'a> P<'a> {
         self.khoang_trang();
         if self.b.get(self.i) == Some(&b'}') {
             self.i += 1;
-            return Ok(Value::map(Vec::new()));
+            let v = Value::map(Vec::new());
+            return Ok(if self.ten.is_some() {
+                self.dong(NutJson::Obj, EnumArgs::One(v))
+            } else {
+                v
+            });
         }
         loop {
             self.khoang_trang();
@@ -107,7 +203,7 @@ impl<'a> P<'a> {
             self.i += 1;
             self.khoang_trang();
             let v = self.gia_tri(depth + 1)?;
-            m.insert(Value::Str(k), v);
+            m.insert_str(k, v);
             self.khoang_trang();
             match self.b.get(self.i) {
                 Some(b',') => {
@@ -115,7 +211,12 @@ impl<'a> P<'a> {
                 }
                 Some(b'}') => {
                     self.i += 1;
-                    return Ok(Value::map_tu(m));
+                    let v = Value::map_tu(m);
+                    return Ok(if self.ten.is_some() {
+                        self.dong(NutJson::Obj, EnumArgs::One(v))
+                    } else {
+                        v
+                    });
                 }
                 _ => return Err(self.loi("thiếu `,` hoặc `}` trong object")),
             }
@@ -128,7 +229,12 @@ impl<'a> P<'a> {
         self.khoang_trang();
         if self.b.get(self.i) == Some(&b']') {
             self.i += 1;
-            return Ok(Value::list(xs));
+            let v = Value::list(xs);
+            return Ok(if self.ten.is_some() {
+                self.dong(NutJson::Arr, EnumArgs::One(v))
+            } else {
+                v
+            });
         }
         loop {
             self.khoang_trang();
@@ -140,7 +246,12 @@ impl<'a> P<'a> {
                 }
                 Some(b']') => {
                     self.i += 1;
-                    return Ok(Value::list(xs));
+                    let v = Value::list(xs);
+                    return Ok(if self.ten.is_some() {
+                        self.dong(NutJson::Arr, EnumArgs::One(v))
+                    } else {
+                        v
+                    });
                 }
                 _ => return Err(self.loi("thiếu `,` hoặc `]` trong array")),
             }
@@ -311,12 +422,54 @@ impl<'a> P<'a> {
                     "JSON không hợp lệ ở byte {bat_dau}: số thực tràn (không hữu hạn)"
                 ));
             }
-            Ok(Value::Float(f))
+            let v = Value::Float(f);
+            Ok(if self.ten.is_some() {
+                self.dong(NutJson::Num, EnumArgs::One(v))
+            } else {
+                v
+            })
         } else {
-            let n: i64 = tok
-                .parse()
-                .map_err(|_| format!("JSON không hợp lệ ở byte {bat_dau}: số nguyên tràn i64"))?;
-            Ok(Value::Int(n))
+            // **ST-884**: cộng chữ số thủ công (bỏ `str::parse::<i64>()`), giữ nguyên biên
+            // `i64::MIN` và thông điệp tràn i64.
+            let bytes = tok.as_bytes();
+            let (am, digits) = match bytes.first() {
+                Some(b'-') => (true, &bytes[1..]),
+                _ => (false, bytes),
+            };
+            let mut acc: u64 = 0;
+            for &d in digits {
+                acc = acc
+                    .checked_mul(10)
+                    .and_then(|v| v.checked_add((d - b'0') as u64))
+                    .ok_or_else(|| {
+                        format!("JSON không hợp lệ ở byte {bat_dau}: số nguyên tràn i64")
+                    })?;
+            }
+            let gioi_han: u64 = if am {
+                9_223_372_036_854_775_808
+            } else {
+                9_223_372_036_854_775_807
+            };
+            if acc > gioi_han {
+                return Err(format!(
+                    "JSON không hợp lệ ở byte {bat_dau}: số nguyên tràn i64"
+                ));
+            }
+            let n = if am {
+                if acc == gioi_han {
+                    i64::MIN
+                } else {
+                    -(acc as i64)
+                }
+            } else {
+                acc as i64
+            };
+            let v = Value::Int(n);
+            Ok(if self.ten.is_some() {
+                self.dong(NutJson::Num, EnumArgs::One(v))
+            } else {
+                v
+            })
         }
     }
 }
@@ -507,12 +660,46 @@ pub fn decode_strict_boc(s: &str) -> Result<Value, String> {
     if let Some(off) = zero_dau(s) {
         return Err(format!("JSON không hợp lệ ở byte {off}: số có số 0 đầu"));
     }
-    decode(s).map(boc)
+    // **ST-884**: parse thẳng ra cây enum `Json` (bỏ lượt `boc` thứ hai trên toàn cây).
+    let mut p = P::new_boc(s);
+    p.khoang_trang();
+    let v = p.gia_tri(0)?;
+    p.khoang_trang();
+    if p.i != p.b.len() {
+        return Err(p.loi("còn ký tự thừa sau giá trị"));
+    }
+    Ok(v)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn strict_parse_thang_khop_boc_decode_va_loi_giu_nguyen() {
+        for src in [
+            r#"{"b":2,"a":[1,true,null]}"#,
+            r#"{"n":-9223372036854775808,"m":9223372036854775807,"s":"ế ă","a":[],"o":{},"x":null}"#,
+            r#"[1.0,2e3,-0,false,true,null,"a\"b\u00e9"]"#,
+        ] {
+            let thang = decode_strict_boc(src).unwrap();
+            let cu = boc(decode(src).unwrap());
+            assert_eq!(
+                json_strict(&thang, false).unwrap(),
+                json_strict(&cu, false).unwrap(),
+                "lệch {src}"
+            );
+        }
+        for (src, msg) in [
+            ("01", "số có số 0 đầu"),
+            ("-01", "số có số 0 đầu"),
+            ("9223372036854775808", "số nguyên tràn i64"),
+            ("-9223372036854775809", "số nguyên tràn i64"),
+        ] {
+            let e = decode_strict_boc(src).unwrap_err();
+            assert!(e.contains(msg), "{src}: {e}");
+        }
+    }
 
     #[test]
     fn boc_giu_thu_tu_va_roundtrip() {

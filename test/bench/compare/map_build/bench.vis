@@ -11,14 +11,15 @@ fn main():
     while i < n:
         pairs.push(("k{i}", i * 3))
         i = i + 1
-    let t0 = time.monotonic_ms()
+    let t0 = time.monotonic_ns()
     let m = map.from_entries(pairs)
-    let t1 = time.monotonic_ms()
+    let t1 = time.monotonic_ns()
+    let us = (t1 - t0) // 1000
     let v = m.get("k19999") ?? -1
     print("map_build")
     print(n)
     print(m.len())
     print(v)
-    match io.eprintln("# time: {t1 - t0} ms"):
+    match io.eprintln("# time: {us} us"):
         Ok(_): ()
         Err(e): panic(e.message)
