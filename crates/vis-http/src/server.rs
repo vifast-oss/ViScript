@@ -271,6 +271,139 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     })
 }
 
+/// **ST-953 (H2)** — bộ giải `Transfer-Encoding: chunked` tăng dần thuần byte.
+///
+/// Mỗi lần [`DocChunked::doc`] tiêu thụ một lát byte; trả [`KetQuaChunked::CanThem`] khi
+/// chưa xong, hoặc [`KetQuaChunked::Xong`] kèm `du_lai` sau chunk 0 (cho pipelining).
+#[derive(Debug)]
+pub struct DocChunked {
+    than: Vec<u8>,
+    trang: TrangChunk,
+}
+
+#[derive(Debug)]
+enum TrangChunk {
+    KichThuoc(Vec<u8>),
+    DuLieu { con: usize },
+    XuongDongSauDuLieu { da_thay_cr: bool },
+    Trailer { dong: Vec<u8>, tong: usize },
+}
+
+/// Kết quả một lát giải chunked.
+#[derive(Debug, PartialEq, Eq)]
+pub enum KetQuaChunked {
+    CanThem,
+    Xong(Vec<u8>),
+}
+
+impl DocChunked {
+    pub fn moi() -> Self {
+        Self {
+            than: Vec::new(),
+            trang: TrangChunk::KichThuoc(Vec::new()),
+        }
+    }
+
+    pub fn doc(&mut self, du: &[u8]) -> Result<KetQuaChunked, Loi> {
+        let mut i = 0usize;
+        while i < du.len() {
+            match &mut self.trang {
+                TrangChunk::KichThuoc(buf) => {
+                    let b = du[i];
+                    i += 1;
+                    if buf.last() == Some(&b'\r') {
+                        if b != b'\n' {
+                            return Err((400, "chunked: CRLF dòng kích thước không hợp lệ".into()));
+                        }
+                        buf.pop();
+                        let dong = std::mem::take(buf);
+                        let co = dong.split(|&c| c == b';').next().unwrap_or(&[]);
+                        if co.is_empty() || !co.iter().all(|c| c.is_ascii_hexdigit()) {
+                            return Err((400, "chunked: kích thước chunk không hợp lệ".into()));
+                        }
+                        let mut n: u64 = 0;
+                        for c in co {
+                            let v = (*c as char).to_digit(16).unwrap() as u64;
+                            n = n
+                                .checked_mul(16)
+                                .and_then(|x| x.checked_add(v))
+                                .ok_or_else(|| (400, "chunked: kích thước chunk tràn".into()))?;
+                        }
+                        if n == 0 {
+                            self.trang = TrangChunk::Trailer {
+                                dong: Vec::new(),
+                                tong: 0,
+                            };
+                        } else {
+                            let con = usize::try_from(n)
+                                .ok()
+                                .filter(|&k| k <= MAX_BODY - self.than.len())
+                                .ok_or_else(|| {
+                                    (413, format!("thân chunked quá lớn (> {MAX_BODY} byte)"))
+                                })?;
+                            self.trang = TrangChunk::DuLieu { con };
+                        }
+                    } else if b == b'\n' {
+                        return Err((400, "chunked: LF trần trong dòng kích thước".into()));
+                    } else {
+                        buf.push(b);
+                        if buf.len() > 8192 {
+                            return Err((400, "chunked: dòng kích thước quá dài".into()));
+                        }
+                    }
+                }
+                TrangChunk::DuLieu { con } => {
+                    let lay = (*con).min(du.len() - i);
+                    self.than.extend_from_slice(&du[i..i + lay]);
+                    i += lay;
+                    *con -= lay;
+                    if *con == 0 {
+                        self.trang = TrangChunk::XuongDongSauDuLieu { da_thay_cr: false };
+                    }
+                }
+                TrangChunk::XuongDongSauDuLieu { da_thay_cr } => {
+                    let b = du[i];
+                    i += 1;
+                    if !*da_thay_cr {
+                        if b != b'\r' {
+                            return Err((400, "chunked: thiếu CR sau dữ liệu chunk".into()));
+                        }
+                        *da_thay_cr = true;
+                    } else {
+                        if b != b'\n' {
+                            return Err((400, "chunked: thiếu LF sau dữ liệu chunk".into()));
+                        }
+                        self.trang = TrangChunk::KichThuoc(Vec::new());
+                    }
+                }
+                TrangChunk::Trailer { dong, tong } => {
+                    let b = du[i];
+                    i += 1;
+                    *tong += 1;
+                    if *tong > MAX_HEADER {
+                        return Err((431, "chunked: trailer quá lớn (> 64 KiB)".into()));
+                    }
+                    if dong.last() == Some(&b'\r') {
+                        if b != b'\n' {
+                            return Err((400, "chunked: CRLF trailer không hợp lệ".into()));
+                        }
+                        dong.pop();
+                        if dong.is_empty() {
+                            return Ok(KetQuaChunked::Xong(du[i..].to_vec()));
+                        }
+                        dong.clear();
+                    } else if b == b'\n' {
+                        return Err((400, "chunked: LF trần trong trailer".into()));
+                    } else {
+                        dong.push(b);
+                    }
+                }
+            }
+        }
+        Ok(KetQuaChunked::CanThem)
+    }
+}
+
 /// Câu lý do chuẩn (rỗng nếu mã lạ — vẫn hợp lệ).
 pub fn ly_do(status: u16) -> &'static str {
     match status {
@@ -560,5 +693,58 @@ mod tests {
         assert!(s.contains("Connection: close\r\n"), "{s}");
         let d200 = dung_dap_co_than(200, &[], "ok", false, false);
         assert_eq!(d200, dung_dap(200, &[], "ok"));
+    }
+
+    #[test]
+    fn st953_h2_chunked_cat_moi_diem_va_bien() {
+        let mau = b"4;ext=1\r\nWiki\r\n5\r\npedia\r\n0\r\nX-T: 1\r\n\r\nGET /2 HTTP/1.1\r\n";
+        let mut dc = DocChunked::moi();
+        assert_eq!(
+            dc.doc(mau).unwrap(),
+            KetQuaChunked::Xong(b"GET /2 HTTP/1.1\r\n".to_vec())
+        );
+        let het = mau.len() - b"GET /2 HTTP/1.1\r\n".len();
+        for cat in 0..het {
+            let mut d = DocChunked::moi();
+            let r1 = d.doc(&mau[..cat]).unwrap();
+            assert_eq!(r1, KetQuaChunked::CanThem, "cat {cat}");
+            let r2 = d.doc(&mau[cat..]).unwrap();
+            assert_eq!(
+                r2,
+                KetQuaChunked::Xong(b"GET /2 HTTP/1.1\r\n".to_vec()),
+                "cat {cat}"
+            );
+        }
+        let mut d = DocChunked::moi();
+        assert_eq!(d.doc(&mau[..het]).unwrap(), KetQuaChunked::Xong(Vec::new()));
+        let mut d = DocChunked::moi();
+        let qua = format!("{:x}\r\n", MAX_BODY + 1);
+        assert_eq!(d.doc(qua.as_bytes()).unwrap_err().0, 413);
+        assert_eq!(d.doc(b"zz\r\n").unwrap_err().0, 400);
+        assert_eq!(d.doc(b"1\n").unwrap_err().0, 400);
+        let mut d = DocChunked::moi();
+        assert_eq!(
+            d.doc(b"1\r\naX\r\n").unwrap_err().0,
+            400,
+            "thiếu CRLF sau dữ liệu"
+        );
+        let mut d = DocChunked::moi();
+        assert_eq!(d.doc(b"0\r\n").unwrap(), KetQuaChunked::CanThem);
+        let lon: Vec<u8> = vec![b'a'; MAX_HEADER + 1];
+        assert_eq!(d.doc(&lon).unwrap_err().0, 431);
+        let mut d = DocChunked::moi();
+        let mot = b"1\r\nx\r\n";
+        for _ in 0..MAX_BODY {
+            assert_eq!(d.doc(mot).unwrap(), KetQuaChunked::CanThem);
+        }
+        assert_eq!(d.doc(b"1\r\n").unwrap_err().0, 413);
+        // Dữ liệu cắt đúng sau \r của dòng kích thước / CRLF sau dữ liệu.
+        let mut d = DocChunked::moi();
+        assert_eq!(d.doc(b"3\r").unwrap(), KetQuaChunked::CanThem);
+        assert_eq!(d.doc(b"\nabc\r").unwrap(), KetQuaChunked::CanThem);
+        assert_eq!(
+            d.doc(b"\n0\r\n\r\n").unwrap(),
+            KetQuaChunked::Xong(Vec::new())
+        );
     }
 }
