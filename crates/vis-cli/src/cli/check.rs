@@ -145,6 +145,8 @@ struct TepJson {
     hien: String,
     /// **ST-754a (VD-788)**: đường dẫn tuyệt đối để `--fix` sửa cả module được `use`.
     abs: String,
+    /// **ST-1039**: băm văn bản đã nạp lúc chẩn đoán để chốt tệp chưa đổi trước `--fix`.
+    bam_goc: String,
 }
 
 /// Kết quả `check_all`: **mọi tệp đã nạp** (chính trước, module theo thứ tự `use`) + chẩn đoán.
@@ -333,6 +335,7 @@ fn ket_qua_loi_io(path: &str, detail: String) -> KetQuaCheck {
             rel: path.to_string(),
             hien: path.to_string(),
             abs: path.to_string(),
+            bam_goc: String::new(),
         }],
         diags: vec![ChanDoanCheck {
             ma: "VS0201",
@@ -355,6 +358,7 @@ fn ket_qua_loi(path: &str, msg: String) -> KetQuaCheck {
             rel: path.to_string(),
             hien: path.to_string(),
             abs: path.to_string(),
+            bam_goc: String::new(),
         }],
         diags: vec![ChanDoanCheck {
             ma: "VS0201",
@@ -460,7 +464,18 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
             } else {
                 rel.clone()
             };
-            TepJson { hien, rel, abs }
+            let bam_goc = loaded
+                .files
+                .iter()
+                .find(|f| f.rel == rel)
+                .map(|f| vis_loader::lock_meta::bam(&f.text))
+                .unwrap_or_default();
+            TepJson {
+                hien,
+                rel,
+                abs,
+                bam_goc,
+            }
         })
         .collect();
     KetQuaCheck { files, diags }
@@ -685,6 +700,7 @@ fn sua_mot_tep(
     hien: &str,
     abs: &str,
     mut sua: Vec<(&GoiYSua, usize, usize)>,
+    bam_goc: &str,
     dry_run: bool,
 ) -> Result<usize, String> {
     let raw = std::fs::read_to_string(abs).map_err(|e| format!("không đọc được `{hien}`: {e}"))?;
@@ -693,7 +709,15 @@ fn sua_mot_tep(
             "`{hien}` không ở dạng NFC/LF — không sửa để tránh lệch vị trí"
         ));
     }
-    sua.retain(|(_, a, b)| a <= b && *b <= raw.len());
+    // **ST-1039**: tệp đổi giữa chẩn đoán và ghi ⇒ từ chối để không áp offset cũ.
+    if vis_loader::lock_meta::bam(&raw) != bam_goc {
+        return Err(format!(
+            "`{hien}` đã thay đổi sau khi chẩn đoán — chạy lại `vis check --fix`"
+        ));
+    }
+    sua.retain(|(_, a, b)| {
+        a <= b && *b <= raw.len() && raw.is_char_boundary(*a) && raw.is_char_boundary(*b)
+    });
     sua.sort_by_key(|(_, a, _)| *a);
     let mut giu: Vec<(&GoiYSua, usize, usize)> = Vec::new();
     let mut cuoi = 0usize;
@@ -757,7 +781,7 @@ fn run_check_fix_voi_lang(
             if sua.is_empty() {
                 continue;
             }
-            match sua_mot_tep(&tep.hien, &tep.abs, sua, dry_run) {
+            match sua_mot_tep(&tep.hien, &tep.abs, sua, &tep.bam_goc, dry_run) {
                 Ok(n) => tong += n,
                 Err(msg) => {
                     eprintln!("vis check --fix: {msg}");
@@ -953,39 +977,5 @@ pub(crate) fn lang_tu_duong(p: &std::path::Path) -> Option<Lang> {
 }
 
 #[cfg(test)]
-mod tests {
-    /// **ST-153 (VD-152)**: đường dẫn Windows dùng `\` ⇒ tên gốc **không** còn dấu phân cách
-    /// (trước ST-153 hàm này trả nguyên cả đường dẫn).
-    #[test]
-    fn ten_goc_windows() {
-        assert_eq!(super::ten_goc(r"C:\x\a.vis"), "a.vis");
-    }
-
-    /// **ST-153 (VD-152)**: đường dẫn Unix giữ **nguyên** hành vi cũ (`rsplit('/')`).
-    #[test]
-    fn ten_goc_unix() {
-        assert_eq!(super::ten_goc("d/a.vis"), "a.vis");
-    }
-
-    /// **ST-153 (VD-152)**: tên **không** có dấu phân cách ⇒ nguyên vẹn.
-    #[test]
-    fn ten_goc_khong_co_dau() {
-        assert_eq!(super::ten_goc("a.vis"), "a.vis");
-    }
-
-    /// **ST-211 (VD-184)**: bộ ca khoá đầy đủ cho tên gốc đường dẫn — tương đối, tuyệt đối `/…`,
-    /// dấu Windows `C:\` + `C:/…`, tên chứa khoảng trắng, và Unix với dấu chết `\` (thái Long
-    /// lưu ý: tách theo **cả** `\` và `/` — ST-153).
-    #[test]
-    fn ten_goc_du() {
-        assert_eq!(super::ten_goc("./a.vis"), "a.vis"); // tương đối
-        assert_eq!(super::ten_goc("/etc/vis/a.vis"), "a.vis"); // tuyệt đối Unix
-        assert_eq!(super::ten_goc(r"C:\dir\a.vis"), "a.vis"); // Windows C:\
-        assert_eq!(super::ten_goc("C:/dir/a.vis"), "a.vis"); // Windows C:/
-        assert_eq!(super::ten_goc(r"C:/dir\a.vis"), "a.vis"); // hỗn hợp
-        assert_eq!(super::ten_goc("my dir/a.vis"), "a.vis"); // khoảng trắng
-        assert_eq!(super::ten_goc(""), ""); // rỗng (không panic)
-        assert_eq!(super::ten_goc("dir/"), ""); // đuôi cắt
-        assert_eq!(super::ten_goc("d\\a.vis"), "a.vis"); // \ trên cả Windows & Unix (ST-153)
-    }
-}
+#[path = "check_tests.rs"]
+mod check_tests;
