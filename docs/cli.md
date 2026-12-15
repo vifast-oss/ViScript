@@ -277,6 +277,7 @@ vis pkg tree --json
 vis pkg outdated
 vis pkg verify
 vis pkg pack -o mypkg.tar.gz
+vis pkg pack --dry-run         # chỉ tính băm và in; không ghi tệp
 vis pkg publish --registry ./registry
 vis pkg keygen -o keys
 vis pkg gc --dry-run --root .

@@ -90,3 +90,36 @@ fn help_pkg_sau_dash_dash_khong_bi_nuot() {
     assert_eq!(c, 2, "qua `--` phải rơi xuống parser pkg như cũ: {o}");
     assert!(!o.contains("vis pkg"), "không được in trợ giúp: {o}");
 }
+
+#[test]
+fn help_tong_va_pkg_du_option_thuc() {
+    let (c, o, _e) = chay(&["--help"]);
+    assert_eq!(c, 0);
+    assert!(
+        o.contains("vis add|remove|sync|update"),
+        "help tổng phải nêu lệnh cấp 1 add/remove/sync/update: {o}"
+    );
+    assert!(
+        o.contains("vis check [--syntax] [--no-extern] [--json] [--with-help]"),
+        "help tổng check thiếu --with-help: {o}"
+    );
+    assert!(
+        o.contains("vis check --stdin [--syntax] [--no-extern] [--json] [--with-help]"),
+        "help tổng check --stdin thiếu --with-help: {o}"
+    );
+    let (c2, o2, _e2) = chay(&["pkg", "--help"]);
+    assert_eq!(c2, 0);
+    assert_eq!(
+        o2.matches("vis pkg list|tree").count(),
+        1,
+        "help pkg không được lặp list/tree: {o2}"
+    );
+    assert!(
+        o2.contains("vis pkg pack [-o <tệp>] [--dry-run]"),
+        "help pkg thiếu pack --dry-run: {o2}"
+    );
+    assert!(
+        o2.contains("vis pkg gc [--dry-run] [--root <dir>]"),
+        "help pkg thiếu gc --dry-run/--root: {o2}"
+    );
+}
