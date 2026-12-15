@@ -164,7 +164,7 @@ fn tach_authority(authority: &str, mac_dinh: u16) -> Result<(String, u16), Strin
 
 /// Host có phải loopback cho `http://`: `localhost`, `127.0.0.0/8`, `::1`.
 fn la_host_loopback(host: &str) -> bool {
-    host == "localhost"
+    host.eq_ignore_ascii_case("localhost")
         || host
             .parse::<IpAddr>()
             .map(|ip| ip.is_loopback())
@@ -186,10 +186,16 @@ pub fn tach_url(url: &str) -> Result<UrlHttp, String> {
     // **ST-883**: fragment không bao giờ gửi lên wire; cắt trước khi tách authority/path để
     // `http://host#frag` không biến host thành `host#frag`.
     let url = url.split('#').next().unwrap_or("");
-    let (giao_thuc, rest) = if let Some(r) = url.strip_prefix("http://") {
-        (GiaoThuc::Http, r)
-    } else if let Some(r) = url.strip_prefix("https://") {
-        (GiaoThuc::Https, r)
+    let (giao_thuc, rest) = if url
+        .get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case("http://"))
+    {
+        (GiaoThuc::Http, &url[7..])
+    } else if url
+        .get(..8)
+        .is_some_and(|p| p.eq_ignore_ascii_case("https://"))
+    {
+        (GiaoThuc::Https, &url[8..])
     } else {
         return Err(format!(
             "chỉ hỗ trợ `http://` hoặc `https://`, được `{}`",
@@ -239,4 +245,25 @@ pub fn tach_url(url: &str) -> Result<UrlHttp, String> {
         cong,
         target,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{tach_url, GiaoThuc};
+
+    #[test]
+    fn st1049_tach_url_scheme_hoa_thuong_va_localhost_hoa() {
+        let u = tach_url("HTTP://127.0.0.1:8080/x").expect("HTTP hoa");
+        assert_eq!(u.giao_thuc, GiaoThuc::Http);
+        assert_eq!(u.host, "127.0.0.1");
+        assert_eq!(u.target, "/x");
+        let u = tach_url("HtTpS://example.com/").expect("HtTpS");
+        assert_eq!(u.giao_thuc, GiaoThuc::Https);
+        assert_eq!(u.host, "example.com");
+        assert!(tach_url("http://LOCALHOST:8080/x").is_ok());
+        assert!(tach_url("http://LocalHost").is_ok());
+        let e = tach_url("HTTP://example.com/").unwrap_err();
+        assert!(e.contains("loopback"), "{e}");
+        assert!(tach_url("ftp://127.0.0.1/").is_err());
+    }
 }

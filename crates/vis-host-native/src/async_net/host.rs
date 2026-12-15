@@ -65,7 +65,7 @@ impl NetHost for AsyncNetHost {
 /// Resolve **loopback only** (giữ chính sách VD-100/105; async net không mở Internet).
 pub(super) fn loopback_addr(dia_chi: &str) -> Result<SocketAddr, String> {
     let (host, cong) = tach(dia_chi)?;
-    if !(host == "localhost"
+    if !(host.eq_ignore_ascii_case("localhost")
         || host
             .parse::<std::net::IpAddr>()
             .map(|ip| ip.is_loopback())
@@ -80,7 +80,7 @@ pub(super) fn loopback_addr(dia_chi: &str) -> Result<SocketAddr, String> {
         .map_err(|e| format!("địa chỉ `{dia_chi}` không phân giải được: {e}"))?
         .filter(|a| a.ip().is_loopback())
         .collect();
-    if host == "localhost" {
+    if host.eq_ignore_ascii_case("localhost") {
         let v4 = SocketAddr::from(([127, 0, 0, 1], cong));
         if !ds.contains(&v4) {
             ds.push(v4);
@@ -117,4 +117,17 @@ pub(super) fn tach(dia_chi: &str) -> Result<(&str, u16), String> {
         .parse::<u16>()
         .map_err(|_| format!("cổng `{cong}` không hợp lệ (0..65535)"))?;
     Ok((host, cong))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::loopback_addr;
+
+    #[test]
+    fn st1049_loopback_async_nhan_localhost_hoa() {
+        let a = loopback_addr("LOCALHOST:8080").expect("LOCALHOST");
+        assert!(a.ip().is_loopback());
+        assert_eq!(a.port(), 8080);
+        assert!(loopback_addr("example.com:80").is_err());
+    }
 }

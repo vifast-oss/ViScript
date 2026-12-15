@@ -301,7 +301,7 @@ fn dia_chi_nghe(dia_chi: &str) -> Result<Vec<SocketAddr>, String> {
 /// [`dia_chi_nghe`] (VD-867).
 fn chi_loopback(dia_chi: &str) -> Result<Vec<SocketAddr>, String> {
     let (host, cong) = tach_dia_chi(dia_chi)?;
-    let ten_loopback = host == "localhost"
+    let ten_loopback = host.eq_ignore_ascii_case("localhost")
         || host
             .parse::<IpAddr>()
             .map(|ip| ip.is_loopback())
@@ -318,7 +318,7 @@ fn chi_loopback(dia_chi: &str) -> Result<Vec<SocketAddr>, String> {
         .collect();
     // Windows có thể trả `::1` trước/không trả 127 cho `localhost`; vẫn phải nối được server
     // bind `127.0.0.1` (ca release blocker). Chỉ thêm địa chỉ loopback.
-    if host == "localhost" {
+    if host.eq_ignore_ascii_case("localhost") {
         let v4 = SocketAddr::from(([127, 0, 0, 1], cong));
         if !ds.contains(&v4) {
             ds.push(v4);
@@ -846,6 +846,10 @@ mod tests {
         assert!(
             chi_loopback("127.0.0.2:80").is_ok(),
             "127.0.0.0/8 là loopback"
+        );
+        assert!(
+            chi_loopback("LOCALHOST:80").is_ok(),
+            "localhost không phân biệt hoa/thường"
         );
         assert!(chi_loopback("127.0.0.1:99999").is_err());
         assert!(chi_loopback("example.com:80").is_err());
