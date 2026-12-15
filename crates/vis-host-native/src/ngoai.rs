@@ -647,8 +647,7 @@ impl vis_core::host::FsHost for Runner {
     /// **ST-874 (VD-898)**: mở `BufReader<File>` một lần — O(1) RAM, không nạp toàn tệp.
     fn open_lines(&mut self, p: &str) -> Result<Box<dyn vis_core::host::LineReader>, String> {
         self.nhat_ky("open_lines", p);
-        let f = std::fs::File::open(p)
-            .map_err(|e| format!("không đọc được `{p}`: {e}"))?;
+        let f = std::fs::File::open(p).map_err(|e| format!("không đọc được `{p}`: {e}"))?;
         Ok(Box::new(FileLines::mo(f)))
     }
 

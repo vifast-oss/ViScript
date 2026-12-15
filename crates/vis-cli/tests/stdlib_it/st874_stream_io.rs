@@ -72,8 +72,7 @@ fn main():
     assert_eq!(cv, 0, "vm: {ev}");
     assert_eq!(oi, ov, "interp ≢ vm");
     assert_eq!(
-        oi,
-        "4\n[a]\n[]\n[b]\n[c]\n0\nmissing\n[dong-0, dong-1, dong-2]\n20000\n",
+        oi, "4\n[a]\n[]\n[b]\n[c]\n0\nmissing\n[dong-0, dong-1, dong-2]\n20000\n",
         "stdout: {oi:?}"
     );
 }
@@ -169,15 +168,14 @@ fn main():
     assert!(eb.contains("dòng 2"), "stderr thiếu số dòng: {eb}");
 }
 
-
 #[test]
 fn st874_read_lines_stream_giu_cap_va_chan_symlink() {
     let d = super::TamDir::moi("vis-st874-cap");
     let dir = esc(d.0.to_str().expect("UTF-8"));
-    let ngoai = d.0.parent().expect("cha").join(format!(
-        "vis-st874-ngoai-{}.txt",
-        std::process::id()
-    ));
+    let ngoai =
+        d.0.parent()
+            .expect("cha")
+            .join(format!("vis-st874-ngoai-{}.txt", std::process::id()));
     std::fs::write(&ngoai, "bi-mat\n").expect("ghi ngoai");
     let link = d.0.join("link.txt");
     #[cfg(unix)]

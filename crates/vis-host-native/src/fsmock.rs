@@ -213,10 +213,7 @@ impl FsHost for FsMock {
         self.read(p).map(|s| vis_core::host::chia_dong(&s))
     }
 
-    fn open_lines(
-        &mut self,
-        p: &str,
-    ) -> Result<Box<dyn vis_core::host::LineReader>, String> {
+    fn open_lines(&mut self, p: &str) -> Result<Box<dyn vis_core::host::LineReader>, String> {
         self.read_lines(p).map(|xs| {
             Box::new(vis_core::host::VecLines::new(xs)) as Box<dyn vis_core::host::LineReader>
         })

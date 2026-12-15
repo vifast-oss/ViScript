@@ -54,10 +54,7 @@ impl vis_core::host::FsHost for HostFs {
         }
     }
     /// **ST-874 (VD-898)**: chuyển tiếp reader dòng lười (không rơi mặc định "chưa hỗ trợ").
-    fn open_lines(
-        &mut self,
-        p: &str,
-    ) -> Result<Box<dyn vis_core::host::LineReader>, String> {
+    fn open_lines(&mut self, p: &str) -> Result<Box<dyn vis_core::host::LineReader>, String> {
         match self {
             HostFs::That(r) => r.open_lines(p),
             HostFs::Mock(m) => m.open_lines(p),

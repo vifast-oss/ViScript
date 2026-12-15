@@ -5,8 +5,8 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
 
-use crate::host::LineReader;
 use super::Value;
+use crate::host::LineReader;
 
 /// **ST-874 (VD-898)** — con trỏ dùng chung tới reader dòng của host (giữ `StreamSrc: Clone`).
 #[derive(Clone)]

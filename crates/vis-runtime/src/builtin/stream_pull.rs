@@ -76,7 +76,11 @@ pub(super) fn stream_pull(
             loop {
                 let v = {
                     let mut ir = inner.try_borrow_mut().map_err(|_| {
-                        trap(RT, "`json.decode_lines_stream` đang được tiêu thụ lồng nhau", span)
+                        trap(
+                            RT,
+                            "`json.decode_lines_stream` đang được tiêu thụ lồng nhau",
+                            span,
+                        )
                     })?;
                     stream_next(host, &mut ir, span)?
                 };
@@ -124,9 +128,9 @@ pub(super) fn stream_pull(
                     )));
                 }
                 let v = {
-                    let mut ir = inner.try_borrow_mut().map_err(|_| {
-                        trap(RT, "`csv.stream` đang được tiêu thụ lồng nhau", span)
-                    })?;
+                    let mut ir = inner
+                        .try_borrow_mut()
+                        .map_err(|_| trap(RT, "`csv.stream` đang được tiêu thụ lồng nhau", span))?;
                     stream_next(host, &mut ir, span)?
                 };
                 let Some(v) = v else {
