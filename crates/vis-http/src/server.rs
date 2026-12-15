@@ -181,6 +181,7 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     let mut headers: Vec<(String, String)> = Vec::new();
     let mut content_length: Option<usize> = None;
     let mut te: Vec<String> = Vec::new();
+    let mut co_te = false;
     let mut so_dong = 0usize;
     for dong in lines {
         if dong.is_empty() {
@@ -213,6 +214,7 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
             }
             content_length = Some(n);
         } else if kl == "transfer-encoding" {
+            co_te = true;
             for x in v.split(',') {
                 let x = x.trim().to_ascii_lowercase();
                 if !x.is_empty() {
@@ -227,7 +229,6 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
             headers.push((kl, v.to_string()));
         }
     }
-    let co_te = !te.is_empty();
     let chunked = te.iter().any(|x| x == "chunked");
     if co_te && content_length.is_some() {
         return Err((
@@ -304,6 +305,12 @@ impl DocChunked {
         }
     }
 
+    /// Thân đã giải mã tới thời điểm hiện tại (chỉ đầy đủ khi [`KetQuaChunked::Xong`]).
+    pub fn than(&self) -> &[u8] {
+        &self.than
+    }
+
+    /// Ghi chú hợp đồng: sau khi nhận `Xong`, caller không gọi `doc` tiếp trên cùng đối tượng.
     pub fn doc(&mut self, du: &[u8]) -> Result<KetQuaChunked, Loi> {
         let mut i = 0usize;
         while i < du.len() {
@@ -675,6 +682,12 @@ mod tests {
             dau("POST / HTTP/1.1\r\nContent-Length:\r\n").unwrap_err().0,
             400
         );
+        assert_eq!(
+            dau("POST / HTTP/1.1\r\nTransfer-Encoding:\r\n")
+                .unwrap_err()
+                .0,
+            501
+        );
     }
 
     #[test]
@@ -703,6 +716,7 @@ mod tests {
             dc.doc(mau).unwrap(),
             KetQuaChunked::Xong(b"GET /2 HTTP/1.1\r\n".to_vec())
         );
+        assert_eq!(dc.than(), b"Wikipedia");
         let het = mau.len() - b"GET /2 HTTP/1.1\r\n".len();
         for cat in 0..het {
             let mut d = DocChunked::moi();
@@ -714,6 +728,7 @@ mod tests {
                 KetQuaChunked::Xong(b"GET /2 HTTP/1.1\r\n".to_vec()),
                 "cat {cat}"
             );
+            assert_eq!(d.than(), b"Wikipedia", "cat {cat}");
         }
         let mut d = DocChunked::moi();
         assert_eq!(d.doc(&mau[..het]).unwrap(), KetQuaChunked::Xong(Vec::new()));
@@ -738,6 +753,21 @@ mod tests {
             assert_eq!(d.doc(mot).unwrap(), KetQuaChunked::CanThem);
         }
         assert_eq!(d.doc(b"1\r\n").unwrap_err().0, 413);
+        let mut d = DocChunked::moi();
+        let dai = vec![b'0'; 8193];
+        let mut qua_dai = dai;
+        qua_dai.extend_from_slice(b"\r\n");
+        assert_eq!(d.doc(&qua_dai).unwrap_err().0, 400);
+        let mut d = DocChunked::moi();
+        assert_eq!(
+            d.doc(b"fffffffffffffffff\r\n").unwrap_err().0,
+            400,
+            "hex tràn u64"
+        );
+        let mut d = DocChunked::moi();
+        assert_eq!(d.doc(b"1\r\na\rX").unwrap_err().0, 400);
+        let mut d = DocChunked::moi();
+        assert_eq!(d.doc(b"0\r\nX: 1\n\n").unwrap_err().0, 400);
         // Dữ liệu cắt đúng sau \r của dòng kích thước / CRLF sau dữ liệu.
         let mut d = DocChunked::moi();
         assert_eq!(d.doc(b"3\r").unwrap(), KetQuaChunked::CanThem);
