@@ -48,6 +48,80 @@ pub(crate) fn mac_dinh() -> Result<CauHinh, String> {
     boi_canh(goc)
 }
 
+/// **ST-1114** — đọc file DER test có trần 1 MiB, chỉ tệp thường (FIFO không treo).
+#[cfg(debug_assertions)]
+fn doc_der_co_tran(duong: &std::path::Path) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    const MAX: u64 = 1024 * 1024;
+    let md = std::fs::metadata(duong).map_err(|e| {
+        format!(
+            "VIS_TLS_TEST_ROOT_DER `{}` không đọc được: {e}",
+            duong.display()
+        )
+    })?;
+    if !md.is_file() {
+        return Err(format!(
+            "VIS_TLS_TEST_ROOT_DER `{}` không đọc được: không phải tệp thường",
+            duong.display()
+        ));
+    }
+    if md.len() > MAX {
+        return Err(format!(
+            "VIS_TLS_TEST_ROOT_DER `{}` không đọc được: vượt trần {MAX} byte",
+            duong.display()
+        ));
+    }
+    #[cfg(unix)]
+    let f = {
+        use std::os::unix::fs::OpenOptionsExt;
+        let fl = rustix::fs::OFlags::NONBLOCK.bits() as i32;
+        std::fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(fl)
+            .open(duong)
+    };
+    #[cfg(not(unix))]
+    let f = std::fs::File::open(duong);
+    let f = f.map_err(|e| {
+        format!(
+            "VIS_TLS_TEST_ROOT_DER `{}` không đọc được: {e}",
+            duong.display()
+        )
+    })?;
+    let md2 = f.metadata().map_err(|e| {
+        format!(
+            "VIS_TLS_TEST_ROOT_DER `{}` không đọc được: {e}",
+            duong.display()
+        )
+    })?;
+    if !md2.is_file() {
+        return Err(format!(
+            "VIS_TLS_TEST_ROOT_DER `{}` không đọc được: không phải tệp thường",
+            duong.display()
+        ));
+    }
+    if md2.len() > MAX {
+        return Err(format!(
+            "VIS_TLS_TEST_ROOT_DER `{}` không đọc được: vượt trần {MAX} byte",
+            duong.display()
+        ));
+    }
+    let mut der = Vec::new();
+    f.take(MAX + 1).read_to_end(&mut der).map_err(|e| {
+        format!(
+            "VIS_TLS_TEST_ROOT_DER `{}` không đọc được: {e}",
+            duong.display()
+        )
+    })?;
+    if der.len() as u64 > MAX {
+        return Err(format!(
+            "VIS_TLS_TEST_ROOT_DER `{}` không đọc được: vượt trần {MAX} byte",
+            duong.display()
+        ));
+    }
+    Ok(der)
+}
+
 /// **CHỈ BẢN DEBUG**: nếu `VIS_TLS_TEST_ROOT_DER` trỏ tới một chứng chỉ DER, dùng nó làm root store
 /// duy nhất. Release **không** biên dịch hàm này; mục đích là để integration test chạy `vis pkg` với
 /// registry TLS local (chứng chỉ fixture) mà không cần Internet hay cài root vào máy.
@@ -57,12 +131,7 @@ fn goc_kiem_thu() -> Result<Option<RootCertStore>, String> {
         return Ok(None);
     };
     let duong = std::path::Path::new(&p);
-    let der = std::fs::read(duong).map_err(|e| {
-        format!(
-            "VIS_TLS_TEST_ROOT_DER `{}` không đọc được: {e}",
-            duong.display()
-        )
-    })?;
+    let der = doc_der_co_tran(duong)?;
     let mut goc = RootCertStore::empty();
     goc.add(CertificateDer::from(der))
         .map_err(|e| format!("VIS_TLS_TEST_ROOT_DER không phải DER hợp lệ: {e}"))?;
@@ -185,4 +254,38 @@ pub(super) fn noi(cfg: &CauHinh, dia_chi: &str, timeout_ms: u64) -> Result<KenhT
     let _ = sock.set_write_timeout(None);
     let _ = sock.set_read_timeout(None);
     Ok(StreamOwned::new(conn, sock))
+}
+
+#[cfg(all(test, debug_assertions))]
+mod tests_1114 {
+    use super::*;
+
+    #[test]
+    fn st1114_doc_der_co_tran_chan_qua_tran_va_fifo() {
+        let d = std::env::temp_dir().join(format!("vis-tls-1114-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let ok = d.join("ok.der");
+        std::fs::write(&ok, b"\x30\x82").unwrap();
+        assert_eq!(doc_der_co_tran(&ok).unwrap(), b"\x30\x82");
+        let big = d.join("big.der");
+        let f = std::fs::File::create(&big).unwrap();
+        f.set_len(1024 * 1024 + 1).unwrap();
+        drop(f);
+        let e = doc_der_co_tran(&big).unwrap_err();
+        assert!(e.contains("trần"), "{e}");
+        assert!(e.contains("VIS_TLS_TEST_ROOT_DER"), "{e}");
+        #[cfg(unix)]
+        {
+            let fifo = d.join("ca.fifo");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let e2 = doc_der_co_tran(&fifo).unwrap_err();
+            assert!(e2.contains("tệp thường"), "{e2}");
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }
