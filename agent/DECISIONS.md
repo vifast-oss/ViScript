@@ -12364,3 +12364,15 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `API-STD 457/29`, `API-CODES 59`, `R8 = 37/40`, R1-mềm **0 mục**; không đổi hành vi mặc định
   của `vis fmt`/REPL/VM/interp.
 - **Tiếp theo**: `[ST-00]` đồng bộ sổ/R177; mở `ST-880` theo `ADR-026` (`VD-903`).
+
+### VD-906 — Chốt `ST-880`: `vis.toml` v2 duy nhất, `$VIS_HOME` Atomic Store, `vis.lock` v4 TOML & Strict Loader đa major (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: Pha 5 theo `ADR-026`/`VD-903` cần thay toàn bộ hệ quản lý gói/lock cũ (`manifest.json`, lock JSON/v1–v3/`migrate`, `.vis/store` trong repo, loader phẳng cho phantom dep) bằng nền v2 sạch 0-legacy, trước khi làm CLI 2 từ/Sparse Index (`ST-880b`) và `visup` v2 (`ST-880c`).
+- **Quyết định** (chi tiết ở `agent/reports/R178-viscript.md`):
+  1. **`vis.toml` v2 là nguồn sự thật duy nhất**: parser TOML dùng chung `vis_loader::toml` (0 dep mới), hỗ trợ `[package]` (`include`/`exclude`/`license`/`description`), `[toolchain]`, `[dependencies]` (`path`/`registry`/`url`/`package`/`workspace=true`), `[dev-dependencies]`, `[caps]`, `[trust]`, `[diagnostics]` đủ 5 ngữ (`vi|en|ja|zh|ko`), `[workspace]` + `[workspace.dependencies]`; `vis init`/`vis new` sinh `vis.toml`.
+  2. **Một gốc `$VIS_HOME` (`~/.vis`) + Global Store bất biến**: kho `store/pkg/<name>@<ver>-<tree_sha16>/` ghi nguyên tử qua `store/tmp` → `rename`, ghi `.vis-tree.sha256`, đặt read-only; bỏ `manifest.json` và `.vis/store`/`.vis/pkg` trong dự án.
+  3. **`vis.lock` v4 TOML nhiều dòng**: `lock_version = 4`, `manifest_hash`, `checksum_db`, `[root]` + `[[package]]` với `deps = ["alias = name@ver"]`, chỉ `archive_sha256` + `tree_sha256` (bỏ `files[]`); từ chối lock JSON/v1–v3 và `migrate` bằng `VS0706` (trừ `vis sync` thường được ghi đè lock cũ/hỏng).
+  4. **`vis-loader` v2 Strict Isolation + Multi-Major**: mỗi chủ sở hữu chỉ thấy phụ thuộc khai báo của mình (phantom ⇒ `VS0706`), `[dev-dependencies]` chỉ thấy trong `test fn`/`vis test` (mã sản phẩm ⇒ `VS0301`), các major khác nhau cùng tồn tại qua `mod_id` `pkg/<name>@<ver>/...`; đọc live `path`, `./vendor/` hoặc Global Store và kiểm `tree_sha256` ⇒ `VS0707`.
+  5. **`vis bundle` v2 & CLI không tham số**: whitelist `vis.toml`, gom `vendor/<name>@<ver>/` vào `.visb`, `vis run app.visb` chạy offline không cần `$VIS_HOME`; `vis run/check/fmt/test/bench/doc` tự tìm `vis.toml`/entry, nhận `-p <member>`, tự nạp `[caps]` (CLI `--grant` thắng) và `[diagnostics].lang`.
+- **Bất biến**: `0 unsafe`, `0` dep Cargo ngoài mới, `VBC1 VERSION = 2`, `Value = 32 B`, `FastOp ≤ 32 B`, `R8 = 37/40`, R1-mềm **0 mục** (max `src/` 998 dòng `crates/vis-pkg/src/pkg/lenh.rs`).
+- **Tiếp theo**: `[ST-00]` đồng bộ sổ/R178; mở `ST-880b` (CLI 2 từ, Sparse Index `.tar.gz`, `url`/`github:`, auto-sync, `pack`/`publish`/`vendor`, gỡ `--vm`).

@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, R176, VD-896..901) · Pha 5 ST-878 DONE (VD-904) + ST-879 DONE (R177, VD-905) · ST-880..880c Hoàn thiện & Đóng gói v0.7.0 · Tạm hoãn Hiệu năng`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, R176, VD-896..901) · Pha 5 ST-878..880 DONE (VD-904..906, R177/R178) · ST-880b..880c Hoàn thiện & Đóng gói v0.7.0 · Tạm hoãn Hiệu năng`)
 
 > **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`).
 > **Ưu tiên hiện hành (`VD-892..905`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
-> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**, **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**, **`ST-872b`** (`081f63bd`, Module v2.1 `/` + `pub use`/`pub from`) và **toàn bộ Pha 4B (`ST-873..877`, `VD-897..901`/`ADR-027..031`, `API-STD 456/29`, đã đóng `R176`)**, **`ST-878`** (`85d8cf87`, `VD-904`/`ADR-032`, `API-STD 457/29`: `assert_eq`/`assert_ne`/`assert_err` diff cấu trúc, `bench fn`/`vis bench`, `time.monotonic_ns`) và **`ST-879`** (`810baa66`, `VD-905`, đã đóng `R177`: `vis fmt --normalize-use`, LSP `pub(test)`/Module v2.1, REPL test, VS Code grammar, dogfood `use std:`, bin-hardening đợt 3 `-e` + fail-injection).
+> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**, **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**, **`ST-872b`** (`081f63bd`, Module v2.1 `/` + `pub use`/`pub from`) và **toàn bộ Pha 4B (`ST-873..877`, `VD-897..901`/`ADR-027..031`, `API-STD 456/29`, đã đóng `R176`)**, **`ST-878`** (`85d8cf87`, `VD-904`/`ADR-032`, `API-STD 457/29`: `assert_eq`/`assert_ne`/`assert_err` diff cấu trúc, `bench fn`/`vis bench`, `time.monotonic_ns`) và **`ST-879`** (`810baa66`, `VD-905`, đã đóng `R177`: `vis fmt --normalize-use`, LSP `pub(test)`/Module v2.1, REPL test, VS Code grammar, dogfood `use std:`, bin-hardening đợt 3 `-e` + fail-injection), **`ST-880`** (`fcf2a6ce`, `VD-906`, đã đóng `R178`: `vis.toml` v2, `$VIS_HOME` Atomic Store, `vis.lock` v4, Strict Loader đa major, `vis bundle` v2, `init`/`new`/no-arg/`-p`, `[caps]`/`[diagnostics]`).
 > 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới cho đến khi hoàn thiện toàn bộ các phần còn thiếu về ngôn ngữ, DX, đa ngữ, thư viện chuẩn, hệ sinh thái gói/`visup` và công cụ đóng gói phát hành (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
-> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`R176`/`R177` đã đóng + Pha 5 `ST-880..880c`, `VD-902`/`VD-903`/`VD-904`/`VD-905`)** — đã xuất báo cáo **`R176`** đóng trọn `ST-872b + Pha 4B (ST-873..877)` và **`R177`** đóng **`ST-879` DONE**; tiếp tục thi công tuần tự **Pha 5 (`ST-880 → ST-880b → ST-880c`)** theo [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) đại tu **100% sạch 0-legacy** (`VD-903`), tự đánh số báo cáo `R178+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
+> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`R176`/`R177`/`R178` đã đóng + Pha 5 `ST-880b..880c`, `VD-902`..`VD-906`)** — đã xuất báo cáo **`R176`** đóng trọn `ST-872b + Pha 4B (ST-873..877)` và **`R177`** đóng **`ST-879` DONE**, **`R178`** đóng **`ST-880` DONE**; tiếp tục thi công tuần tự **Pha 5 (`ST-880b → ST-880c`)** theo [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) đại tu **100% sạch 0-legacy** (`VD-903`), tự đánh số báo cáo `R179+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
 > 4. **CHỜ CHỐT CUỐI (`ST-881..882` — phát hành **`v0.7.0`**, chưa nhảy `v1.0.0`)** — Pre-Freeze 3-OS (`soak 24h` + `fuzz 8h`, `VD-288`) và tạo tag/Release công khai `v0.7.0` vẫn chờ xác nhận cuối của chủ dự án.
 
 ---
@@ -22,7 +22,7 @@
 - **Async v2 + Pha 7 + `v0.6.0` (`ST-842..867`, `VD-875..891`, `R167..R174`)**:
   - Async v2: `http.resp_bytes` (`API-STD 420/27`), HTTP server đa kết nối event loop, 7 HTTP client method async (kể cả h2 body), timer hợp tác `time.sleep_ms`, `scope:` có cấu trúc (W=1/2/4), `spawn` closure + capture tĩnh `VS0413`, `async fn` trong `trait` + `spawn d.m()`.
   - **`v0.6.0` Latest** (`2026-12-14`, `6bd68c8e`): 13 asset, smoke 3 máy PASS, web `build-20261215022302`.
-  - Pha 7 (`ST-857..867`): **9/12 bài benchmark thắng Python runtime** (`str_transform` 0,48×, `fib_rec` 0,90×, `stream_pipeline` 0,97×, `sort_records` 0,96×); R1-mềm allowlist **0 mục** (`max src/` 995 `goi.rs`, `fast_exec.rs` 991, `fast_ops.rs` 994, `FastOp ≤ 32 B`).
+  - Pha 7 (`ST-857..867`): **9/12 bài benchmark thắng Python runtime** (`str_transform` 0,48×, `fib_rec` 0,90×, `stream_pipeline` 0,97×, `sort_records` 0,96×); R1-mềm allowlist **0 mục** (`max src/` 998 `lenh.rs`, `fast_exec.rs` 991, `fast_ops.rs` 994, `FastOp ≤ 32 B`).
 
 ---
 
@@ -54,7 +54,7 @@
 
 ---
 
-## 3. Ưu tiên 3 — Pha 5: Kiểm thử người dùng, Công cụ & Hệ sinh thái sạch 0-legacy / Đóng gói **`v0.7.0`** (`ST-878` + `ST-879` DONE, `ST-880..882`, `ADR-026` + `VD-902`/`VD-903`/`VD-904`/`VD-905`)
+## 3. Ưu tiên 3 — Pha 5: Kiểm thử người dùng, Công cụ & Hệ sinh thái sạch 0-legacy / Đóng gói **`v0.7.0`** (`ST-878`..`ST-880` DONE, `ST-880b..882`, `ADR-026` + `VD-902`/`VD-903`/`VD-904`/`VD-905`)
 
 *Đã đóng báo cáo **`R176`** cho trọn `ST-872b + Pha 4B (ST-873..877)`.*
 

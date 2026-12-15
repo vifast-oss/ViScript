@@ -16,10 +16,10 @@
 
 1. **Khóa gói (`vis.lock`) hiện tại**:
    - [`crates/vis-loader/src/lock_meta.rs:121`](../../crates/vis-loader/src/lock_meta.rs): `pub const LOCK_PHIEN_BAN: u16 = 2;`
-   - [`crates/vis-pkg/src/pkg/khoa.rs`](../../crates/vis-pkg/src/pkg/khoa.rs): lưu JSON phẳng với `packages[]` (đã có `deps` từ `v1.1.0` `#119`) và `roots`. Chưa có tệp manifest dự án chuẩn `vis.toml` — người dùng chỉ quản lý phụ thuộc qua lệnh `vis pkg add` ghi trực tiếp vào `vis.lock`.
+   - [`crates/vis-pkg/src/pkg/khoa.rs`](../../crates/vis-pkg/src/pkg/lenh.rs): lưu JSON phẳng với `packages[]` (đã có `deps` từ `v1.1.0` `#119`) và `roots`. Chưa có tệp manifest dự án chuẩn `vis.toml` — người dùng chỉ quản lý phụ thuộc qua lệnh `vis pkg add` ghi trực tiếp vào `vis.lock`.
 2. **Quy ước SemVer lỏng (`#115`)**:
    - [`crates/vis-loader/src/semver.rs:12-14,56-89`](../../crates/vis-loader/src/semver.rs): `tac_so()` chấp nhận `1`, `1.2` trong ràng buộc và điền `0` cho thành phần thiếu.
-   - [`crates/vis-pkg/src/pkg/khoa.rs:118-120`](../../crates/vis-pkg/src/pkg/khoa.rs) và [`crates/vis-pkg/src/pkg/manifest.rs:168-177`](../../crates/vis-pkg/src/pkg/manifest.rs): `so_phien_ban()` chấp nhận phiên bản thiếu thành phần (`"1.0" → [1, 0]`) cho lock cũ.
+   - [`crates/vis-pkg/src/pkg/khoa.rs:118-120`](../../crates/vis-pkg/src/pkg/lenh.rs) và [`crates/vis-pkg/src/pkg/manifest.rs:168-177`](../../crates/vis-pkg/src/pkg/vis_toml.rs): `so_phien_ban()` chấp nhận phiên bản thiếu thành phần (`"1.0" → [1, 0]`) cho lock cũ.
 3. **Chuỗi tin cậy gói (`#118`)**:
    - `v1.2.0` (`ADR-006`) đã đóng pha 1 cục bộ (`"yanked": bool`, `vis pkg tree [--json]`, `vis pkg verify`); [`crates/vis-pkg/src/pkg_sig.rs`](../../crates/vis-pkg/src/pkg_sig.rs) đã có xác thực Ed25519 cục bộ nhưng chưa bắt buộc mặc định trên nguồn mạng và chưa có sổ băm độc lập (checksum DB).
 
