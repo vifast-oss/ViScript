@@ -116,6 +116,10 @@ use std::path::PathBuf;
 // **v0.6.0 (2026-12-14)**: bump `CARGO_PKG_VERSION` 0.5.1 → 0.6.0 + nhãn
 // `v060-2026-12-14-asyncv2-perf-pha7-st861` ⇒ cache 0.5.1 tự vô hiệu; `VERSION` VBC1/ABI/định
 // dạng giữ nguyên (`API-STD = 420/27` thêm `http.resp_bytes`; API-CODES = 59).
+// **v0.7.0 (2026-12-15)**: bump `CARGO_PKG_VERSION` 0.6.0 → 0.7.0 + nhãn
+// `v070-2026-12-15-pubpkg-modulev2-ecosystemv2` ⇒ cache 0.6.0 tự vô hiệu; `VERSION` VBC1/ABI/định
+// dạng giữ nguyên (`pub(pkg)` 3 mức + khoá cổng `entry`, Module v2.1, hệ sinh thái gói/visup v2;
+// `API-STD = 457/29`, `API-CODES = 59`, `LOCK_PHIEN_BAN = 4`).
 // **SỬA KÈM LÝ DO (ST-845/ADR-023, 2026-12-14)**: codegen thêm hậu tố `$async` vào
 // `Func.name` cho hàm/trait method async để VM dựng `dyn_async`; cùng nguồn, bytecode đổi tên
 // nội bộ nhưng `VERSION` VBC1 giữ 2 ⇒ nhãn buộc cache cũ tự vô hiệu (`asyncv2-st845`).
@@ -124,7 +128,7 @@ use std::path::PathBuf;
 // đổi ngữ nghĩa nhưng `VERSION` VBC1 giữ 2; nhãn buộc cache cũ tự vô hiệu (`sumfloat-k3push`).
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v060-2026-12-14-asyncv2-perf-pha7-st861"
+    "+v070-2026-12-15-pubpkg-modulev2-ecosystemv2"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -416,8 +420,8 @@ mod tests {
             "dynlit bprime (2026-12-11): cache sinh trước int→float runtime không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.starts_with("0.6.0+"),
-            "PHIEN_BAN phải bắt đầu 0.6.0+"
+            PHIEN_BAN.starts_with("0.7.0+"),
+            "PHIEN_BAN phải bắt đầu 0.7.0+"
         );
         assert_ne!(
             k, "72e9de95a87b5e8116301f3f6dcb7bb4dd18cc86bf4abc448ac306a69204c7e5",
@@ -444,8 +448,12 @@ mod tests {
             "dynlit show (2026-12-11): cache sinh trước B′ không được tái dùng"
         );
         assert!(
-            PHIEN_BAN.contains("v060-2026-12-14-asyncv2-perf-pha7-st861"),
-            "cache phải mang nhãn v0.6.0 + Async v2 + Pha 7 (ST-857..861) 2026-12-14"
+            PHIEN_BAN.contains("v070-2026-12-15-pubpkg-modulev2-ecosystemv2"),
+            "cache phải mang nhãn v0.7.0 + pub(pkg) + Module v2.1 + hệ sinh thái v2 2026-12-15"
+        );
+        assert_ne!(
+            k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
+            "v0.6.0 + Async v2 + Pha 7 ST-861: cache sinh trước bump v0.7.0 không được tái dùng"
         );
         // **SỬA KÈM LÝ DO (ST-845/ADR-023, 2026-12-14)**: hậu tố `$async` trong `Func.name` đổi
         // bytecode đã serialize ⇒ đổi khoá **có chủ ý** (VD-129) để cache cũ tự vô hiệu.
@@ -453,10 +461,10 @@ mod tests {
             k, "8598aad600221002b900f8c1edd747c4f72f11a12eb36b078cabd994326e903f",
             "v0.5.1 + Async v2 ST-845: cache sinh trước bump v0.6.0 không được tái dùng"
         );
-        // **SỬA KÈM LÝ DO (ST-842..861, VD-887, 2026-12-14)**: bump `0.6.0` + nhãn
-        // `v060-2026-12-14-asyncv2-perf-pha7-st861` ⇒ đổi khoá **có chủ ý** (VD-129).
+        // **SỬA KÈM LÝ DO (ST-881/VD-911, 2026-12-15)**: bump `0.7.0` + nhãn
+        // `v070-2026-12-15-pubpkg-modulev2-ecosystemv2` ⇒ đổi khoá **có chủ ý** (VD-129).
         assert_eq!(
-            k, "861413e231bdb83086aacbaa061b70430f96028316b228329fe2f2a727ec1231",
+            k, "e3498298caa69206dc8ef5a9f20dd278e76363c5649cdf3fe0e44154b3c50bb1",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
