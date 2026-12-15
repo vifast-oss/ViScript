@@ -32,6 +32,10 @@ fn chay(p: &Path, vm: bool) -> (i32, String, String) {
     c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--no-cache");
+    } else {
+        // **ST-1000** — nhánh "interp" phải thực sự chạy interpreter (`--interp`),
+        // trước đây cả hai nhánh đều chạy VM nên parity interp ≡ VM không được kiểm.
+        c.arg("--interp");
     }
     let o = c.arg(p).output().expect("chạy `vis run`");
     (
