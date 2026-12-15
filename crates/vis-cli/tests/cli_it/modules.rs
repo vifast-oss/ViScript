@@ -63,7 +63,7 @@ fn vm_va_interp_cung_ket_qua() {
     let a = chay(&["run", "--no-strict-caps", "--interp", &p], &[]);
     // **ST-1011**: thư mục cache tạm riêng theo pid thay đường dẫn `/tmp/...` cứng
     // (đúng dấu phân cách và không đua giữa các lần chạy song song trên Windows).
-    let cache = std::env::temp_dir().join(format!("vis-mod-cache-{}", std::process::id()));
+    let cache = std::env::temp_dir().join(format!("vis-mod-cache-vm-{}", std::process::id()));
     let cache_s = cache.to_string_lossy().to_string();
     let b = chay(
         &["run", "--no-strict-caps", &p],
