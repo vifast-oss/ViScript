@@ -36,7 +36,10 @@ pub fn get(url: &str) -> Result<HttpResp, String> {
 
 /// S6: từ chối redirect hạ cấp https -> http.
 pub fn kiem_redirect_khong_ha_cap(from: &str, to: &str) -> Result<(), String> {
-    if from.starts_with("https://") && to.starts_with("http://") {
+    // **ST-1040**: so scheme không phân biệt hoa/thường để không lách chặn hạ cấp.
+    if from.to_ascii_lowercase().starts_with("https://")
+        && to.to_ascii_lowercase().starts_with("http://")
+    {
         return Err(format!(
             "visup: từ chối redirect hạ cấp https -> http: {from} -> {to}"
         ));
@@ -122,10 +125,12 @@ fn parse_url(url: &str) -> Result<Url, String> {
             "visup: URL chứa ký tự không hợp lệ (CRLF/whitespace): `{url}`"
         ));
     }
-    let (scheme, rest) = if let Some(r) = url.strip_prefix("https://") {
-        ("https".to_string(), r)
-    } else if let Some(r) = url.strip_prefix("http://") {
-        ("http".to_string(), r)
+    // **ST-1040**: scheme không phân biệt hoa/thường (chuẩn hoá lowercase).
+    let lower = url.to_ascii_lowercase();
+    let (scheme, rest) = if lower.starts_with("https://") {
+        ("https".to_string(), &url[8..])
+    } else if lower.starts_with("http://") {
+        ("http".to_string(), &url[7..])
     } else {
         return Err(format!("visup: URL không hợp lệ `{url}`"));
     };
@@ -187,10 +192,15 @@ fn parse_url(url: &str) -> Result<Url, String> {
 }
 
 fn giai_url(base: &str, loc: &str) -> Result<String, String> {
-    if loc.starts_with("https://") || loc.starts_with("http://") {
+    // **ST-1040**: scheme hoa/thường và protocol-relative `//host/...`.
+    let lower = loc.to_ascii_lowercase();
+    if lower.starts_with("https://") || lower.starts_with("http://") {
         return Ok(loc.to_string());
     }
     let b = parse_url(base)?;
+    if loc.starts_with("//") {
+        return Ok(format!("{}:{}", b.scheme, loc));
+    }
     if loc.starts_with('/') {
         return Ok(format!("{}://{}{}", b.scheme, b.host_header, loc));
     }

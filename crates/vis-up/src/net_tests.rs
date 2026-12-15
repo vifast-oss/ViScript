@@ -122,3 +122,22 @@ fn st1036_chunk_size_khong_tran_so_hoc() {
         b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\nfffffffffffffffe\r\n";
     assert!(parse_http_response(raw2, 64).is_err());
 }
+
+#[test]
+fn st1040_url_scheme_hoa_thuong_va_protocol_relative() {
+    let u = super::parse_url("HTTPS://Example.COM:8443/a?b=1").unwrap();
+    assert_eq!(u.scheme, "https");
+    assert_eq!(u.host, "Example.COM");
+    assert_eq!(u.port, 8443);
+    assert_eq!(
+        super::giai_url("https://a.example/x/y", "//b.example/z").unwrap(),
+        "https://b.example/z"
+    );
+    assert_eq!(
+        super::giai_url("https://a.example/x/y", "HTTPS://C.example/q").unwrap(),
+        "HTTPS://C.example/q"
+    );
+    assert!(
+        super::kiem_redirect_khong_ha_cap("HTTPS://a.example/x", "http://a.example/y").is_err()
+    );
+}
