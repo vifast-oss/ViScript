@@ -110,7 +110,8 @@ pub fn parse_sha256sums(content: &str) -> Result<Vec<(String, String)>, String> 
 /// Trả về danh sách tên tệp đã xác thực.
 pub fn verify_dir_sums(dir: &Path) -> Result<Vec<String>, String> {
     let sums_path = dir.join("SHA256SUMS");
-    let content = std::fs::read_to_string(&sums_path)
+    // **ST-1054**: trần 1 MiB + chỉ tệp thường (SHA256SUMS thật chỉ vài KB).
+    let content = crate::archive::doc_chuoi_co_tran(&sums_path, 1024 * 1024)
         .map_err(|e| format!("visup: không đọc được `{}`: {e}", sums_path.display()))?;
     let entries = parse_sha256sums(&content)?;
     if entries.is_empty() {
@@ -160,5 +161,18 @@ mod tests {
         }
         let ok = format!("{h}  bin/vis.exe\n");
         assert!(parse_sha256sums(&ok).is_ok());
+    }
+    #[test]
+    fn st1054_verify_dir_sums_tu_choi_qua_tran() {
+        let d = std::env::temp_dir().join(format!("visup-st1054-sums-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("SHA256SUMS");
+        let f = std::fs::File::create(&p).unwrap();
+        f.set_len(1024 * 1024 + 1).unwrap();
+        drop(f);
+        let e = super::verify_dir_sums(&d).unwrap_err();
+        assert!(e.contains("vượt quá"), "{e}");
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

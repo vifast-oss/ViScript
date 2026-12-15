@@ -35,6 +35,12 @@ pub(crate) fn doc_tong_co_tran(p: &Path, max: u64) -> Result<Vec<u8>, String> {
     Ok(b)
 }
 
+/// **ST-1054** — đọc chuỗi UTF-8 có trần qua [`doc_tong_co_tran`].
+pub(crate) fn doc_chuoi_co_tran(p: &Path, max: u64) -> Result<String, String> {
+    let b = doc_tong_co_tran(p, max)?;
+    String::from_utf8(b).map_err(|_| format!("`{}` không phải UTF-8", p.display()))
+}
+
 /// Giải nén archive (`.tar.gz` hoặc `.zip`) vào `dst_dir`.
 pub fn giai_nen(archive: &Path, dst_dir: &Path) -> Result<(), String> {
     let name = archive

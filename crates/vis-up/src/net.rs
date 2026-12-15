@@ -366,8 +366,10 @@ fn get_https(u: &Url, req: &[u8], limit: usize) -> Result<Vec<u8>, String> {
     if let Ok(ca_path) = std::env::var("VISUP_CA_CERT") {
         let ca_path = ca_path.trim().to_string();
         if !ca_path.is_empty() {
-            let pem = std::fs::read_to_string(&ca_path)
-                .map_err(|e| format!("visup: không đọc VISUP_CA_CERT `{ca_path}`: {e}"))?;
+            // **ST-1054**: trần 4 MiB + chỉ tệp thường, chặn FIFO/OOM từ biến môi trường.
+            let pem =
+                crate::archive::doc_chuoi_co_tran(std::path::Path::new(&ca_path), 4 * 1024 * 1024)
+                    .map_err(|e| format!("visup: không đọc VISUP_CA_CERT `{ca_path}`: {e}"))?;
             let certs = doc_pem_certs(&pem)?;
             for c in certs {
                 roots.add(c).map_err(|e| {
