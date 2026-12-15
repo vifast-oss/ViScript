@@ -155,6 +155,12 @@ impl<'a> Lexer<'a> {
         true
     }
 
+    /// **ST-893** — báo lỗi trong token số toàn ASCII: cột = cột đầu token + độ lệch byte.
+    fn bao_loi_so(&mut self, id: u16, start: usize, line: u32, col: u32, off: usize) {
+        let col = col + off.saturating_sub(start) as u32;
+        self.error(id, Span::new(off, self.i.max(off)), line, col);
+    }
+
     pub(super) fn scan_number(&mut self) {
         let start = self.i;
         let (line, col) = (self.line, self.col);
@@ -199,7 +205,7 @@ impl<'a> Lexer<'a> {
                                 }
                                 Some(b'_') => {
                                     let off = self.i;
-                                    self.error_at(104, off);
+                                    self.bao_loi_so(104, start, line, col, off);
                                     break;
                                 }
                                 _ => break,
@@ -214,7 +220,7 @@ impl<'a> Lexer<'a> {
                     _ => {
                         // §1: `1.` / `1.e3` sai ⇒ VS0104 (dấu `.` để token sau xử lý).
                         let off = self.i;
-                        self.error_at(104, off);
+                        self.bao_loi_so(104, start, line, col, off);
                     }
                 }
             }
@@ -243,7 +249,7 @@ impl<'a> Lexer<'a> {
         let magnitude = match lit::decode_int_magnitude(text) {
             Ok(v) => v,
             Err(e) => {
-                self.error_at(e.code, start + e.at);
+                self.bao_loi_so(e.code, start, line, col, start + e.at);
                 return;
             }
         };
@@ -253,7 +259,7 @@ impl<'a> Lexer<'a> {
         // độ lớn 2^63 (và chỉ khi có dấu `-`).
         if let Some(n) = scan_size_suffix(self.rest()) {
             if magnitude > i64::MAX as u64 {
-                self.error_at(104, start + text.len());
+                self.bao_loi_so(104, start, line, col, start + text.len());
                 return;
             }
             for _ in 0..n {
@@ -264,7 +270,7 @@ impl<'a> Lexer<'a> {
         }
         if let Some(n) = scan_duration_suffix(self.rest()) {
             if magnitude > i64::MAX as u64 {
-                self.error_at(104, start + text.len());
+                self.bao_loi_so(104, start, line, col, start + text.len());
                 return;
             }
             for _ in 0..n {

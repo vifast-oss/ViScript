@@ -8,6 +8,9 @@ use super::Node;
 /// Dấu phân cách khoá chuẩn hoá — không xuất hiện trong key thực dụng; tránh nhập nhằng
 /// với `.` nằm trong key chuỗi (`"a.b" = 1`).
 const SEP: char = '\u{1}';
+/// **ST-893** — trần lồng giá trị và số đoạn đường khoá (cùng bậc JSON 128).
+const MAX_DO_SAU: usize = 128;
+const MAX_DO_DAI_DUONG: usize = 128;
 
 #[derive(Default)]
 struct Ctx {
@@ -55,7 +58,7 @@ pub(super) fn parse(src: &str) -> Result<Node, String> {
             p.skip_ws();
             p.expect(b'=')?;
             p.skip_ws();
-            let val = p.parse_value()?;
+            let val = p.parse_value(0)?;
             let mut full = current.clone();
             full.extend(key);
             insert_value(&mut root, &full, val, &mut ctx.sealed)?;
@@ -319,6 +322,9 @@ impl<'a> Parser<'a> {
             }
             self.i += 1;
             self.skip_ws();
+            if out.len() >= MAX_DO_DAI_DUONG {
+                return Err(self.err("đường khoá lồng quá sâu (tối đa 128 đoạn)"));
+            }
             out.push(self.parse_key()?);
         }
         Ok(out)
@@ -347,7 +353,10 @@ impl<'a> Parser<'a> {
             }
         }
     }
-    fn parse_value(&mut self) -> Result<Node, String> {
+    fn parse_value(&mut self, sau: usize) -> Result<Node, String> {
+        if sau > MAX_DO_SAU {
+            return Err(self.err("giá trị lồng quá sâu (tối đa 128 tầng)"));
+        }
         self.skip_ws_nl_comments();
         match self.peek() {
             b'"' => {
@@ -368,8 +377,8 @@ impl<'a> Parser<'a> {
                     self.parse_literal_body(false).map(Node::Str)
                 }
             }
-            b'[' => self.parse_array(),
-            b'{' => self.parse_inline_table(),
+            b'[' => self.parse_array(sau + 1),
+            b'{' => self.parse_inline_table(sau + 1),
             b't' => {
                 self.word("true")?;
                 Ok(Node::Bool(true))
@@ -389,7 +398,7 @@ impl<'a> Parser<'a> {
             Err(self.err("từ khoá không hợp lệ"))
         }
     }
-    fn parse_array(&mut self) -> Result<Node, String> {
+    fn parse_array(&mut self, sau: usize) -> Result<Node, String> {
         self.expect(b'[')?;
         let mut out = Vec::new();
         loop {
@@ -398,7 +407,7 @@ impl<'a> Parser<'a> {
                 self.i += 1;
                 break;
             }
-            out.push(self.parse_value()?);
+            out.push(self.parse_value(sau)?);
             self.skip_ws_nl_comments();
             match self.peek() {
                 b',' => {
@@ -413,7 +422,7 @@ impl<'a> Parser<'a> {
         }
         Ok(Node::Arr(out))
     }
-    fn parse_inline_table(&mut self) -> Result<Node, String> {
+    fn parse_inline_table(&mut self, sau: usize) -> Result<Node, String> {
         self.expect(b'{')?;
         let mut map = BTreeMap::new();
         loop {
@@ -426,7 +435,7 @@ impl<'a> Parser<'a> {
             self.skip_ws();
             self.expect(b'=')?;
             self.skip_ws();
-            let val = self.parse_value()?;
+            let val = self.parse_value(sau)?;
             insert_inline(&mut map, &key, val)?;
             self.skip_ws_nl_comments();
             match self.peek() {

@@ -667,7 +667,7 @@ impl<'a> Parser<'a> {
                         || self.spawn_lambda_ngoac()) =>
             {
                 let mut elems = vec![self.bump()];
-                let goi = self.postfix()?;
+                let goi = self.co_gioi_han(|p| p.postfix())?;
                 if !matches!(goi.kind, NodeKind::Call | NodeKind::GenericCall) {
                     return Err(self.err_here(
                         "`spawn` cần lời gọi hàm/phương thức: `spawn f(…)` hoặc `spawn obj.m(…)`",
@@ -738,7 +738,7 @@ impl<'a> Parser<'a> {
             }
             Kind::Kw if t.text == "await" => {
                 let mut elems = vec![self.bump()];
-                let x = self.postfix()?;
+                let x = self.co_gioi_han(|p| p.postfix())?;
                 elems.push(Elem::Node(Box::new(x)));
                 return Ok(self.node(NodeKind::AwaitExpr, elems));
             }

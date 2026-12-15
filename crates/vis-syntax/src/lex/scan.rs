@@ -69,23 +69,6 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    /// Toạ độ (dòng, cột) tại một offset bất kỳ — dùng để quy vị trí lỗi trong literal.
-    pub(super) fn line_col_at(&self, offset: usize) -> (u32, u32) {
-        let mut line = 1u32;
-        let mut col = 1u32;
-        for c in self.src[..offset].chars() {
-            if c == '\n' {
-                line += 1;
-                col = 1;
-            } else if c == '\t' {
-                col += 4;
-            } else {
-                col += 1;
-            }
-        }
-        (line, col)
-    }
-
     // ---------------------------------------------------------------- phát
 
     pub(super) fn push_at(&mut self, kind: Kind, start: usize, line: u32, col: u32) {
@@ -146,12 +129,6 @@ impl<'a> Lexer<'a> {
             msg_id: None,
             args: Vec::new(),
         });
-    }
-
-    /// Báo lỗi tại một offset byte (tự tính dòng/cột).
-    pub(super) fn error_at(&mut self, id: u16, offset: usize) {
-        let (line, col) = self.line_col_at(offset);
-        self.error(id, Span::new(offset, self.i.max(offset)), line, col);
     }
 
     // ---------------------------------------------------------------- vòng chính
@@ -288,7 +265,6 @@ impl<'a> Lexer<'a> {
     /// `\n`: NEWLINE/`|>`/nuốt theo §4 (CRLF đã được chuẩn hoá thành LF trước khi lex).
     pub(super) fn finish_newline(&mut self, start: usize, line: u32, col: u32) {
         let had_code = self.line_has_code;
-        let cont = self.peek_join_next();
         self.i += 1; // '\n'
         self.line += 1;
         self.col = 1;
@@ -298,7 +274,7 @@ impl<'a> Lexer<'a> {
         if self.depth > 0 || !had_code {
             return;
         }
-        if cont {
+        if self.peek_join_next() {
             self.joined = true;
             return;
         }
@@ -319,7 +295,7 @@ impl<'a> Lexer<'a> {
     /// lệnh (`.vish`) giữ nguyên vì `./script`/`.hidden` là đường dẫn/tên tệp.
     pub(super) fn peek_join_next(&self) -> bool {
         let bytes = self.src.as_bytes();
-        let mut j = self.i + 1;
+        let mut j = self.i;
         while j < bytes.len() && matches!(bytes[j], b' ' | b'\t' | b'\r' | b'\n') {
             j += 1;
         }

@@ -7,12 +7,28 @@
 
 use super::{ParseOutput, Parser};
 use crate::cst::{Cst, Elem, Node};
-use crate::lex::token::Token;
+use crate::lex::token::{Kind, Span, Token};
 use crate::lex::{self, LexOutput, Mode};
 
 /// **ST-48**: parse với **token đã lex sẵn** (span tuyệt đối) — dùng cho thân `cmd` lệnh: lex
 /// phần thân đã bỏ thụt rồi **dịch span** về vị trí thật trong tệp, giữ `text` = văn bản tệp.
 pub fn parse_voi(text: &str, tokens: Vec<Token>, mode: Mode) -> ParseOutput {
+    let mut tokens = tokens;
+    if tokens.last().map(|t| t.kind) != Some(Kind::Eof) {
+        let (mut line, mut col) = (1u32, 1u32);
+        for ch in text.chars() {
+            match ch {
+                '\n' => {
+                    line += 1;
+                    col = 1;
+                }
+                '\t' => col += 4,
+                _ => col += 1,
+            }
+        }
+        let end = text.len();
+        tokens.push(Token::new(Kind::Eof, "", Span::new(end, end), line, col));
+    }
     let mut diags = Vec::new();
     let mut cmd_sexp = None;
     let root = if mode == Mode::Command {

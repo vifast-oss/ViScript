@@ -191,6 +191,61 @@ world"""
     }
 
     #[test]
+    fn st893_tran_do_sau_toml_va_fuzz() {
+        let mang = format!("a = {}{}\n", "[".repeat(1000), "]".repeat(1000));
+        let e = decode(&mang).unwrap_err();
+        assert!(e.contains("lồng quá sâu"), "{e}");
+        let inline = format!("a = {}1{}\n", "{b=".repeat(1000), "}".repeat(1000));
+        let e = decode(&inline).unwrap_err();
+        assert!(e.contains("lồng quá sâu"), "{e}");
+        let dotted = format!("{}b = 1\n", "a.".repeat(1000));
+        let e = decode(&dotted).unwrap_err();
+        assert!(e.contains("quá sâu"), "{e}");
+        let header = format!("[{}]\nx = 1\n", vec!["a"; 1000].join("."));
+        let e = decode(&header).unwrap_err();
+        assert!(e.contains("quá sâu"), "{e}");
+        assert!(decode(&format!("a = {}{}\n", "[".repeat(32), "]".repeat(32))).is_ok());
+        let corpus = [
+            "a = 1\n[b]\nc = [\"x\", {y = true}]\n",
+            "[[fruit]]\nname = \"apple\"\n[fruit.x]\ny = 2\n",
+            "s = \"\"\"multi\nline\"\"\"\nz = 0x10\n",
+        ];
+        let mut s: u64 = 0xA1B2_C3D4_E5F6_0718;
+        for ca in 0..1200u32 {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            let mut v = corpus[(ca as usize) % corpus.len()].as_bytes().to_vec();
+            let n = (s as usize) % 5 + 1;
+            for _ in 0..n {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                if v.is_empty() {
+                    break;
+                }
+                let i = (s as usize) % v.len();
+                match (s as usize) % 3 {
+                    0 => {
+                        let pat = b"[]{}\"=.\\#\n abc0123";
+                        v[i] = pat[((s >> 8) as usize) % pat.len()];
+                    }
+                    1 => {
+                        let pat = b"[]{}\"=\n#";
+                        v.insert(i, pat[((s >> 8) as usize) % pat.len()]);
+                    }
+                    _ => {
+                        v.remove(i);
+                    }
+                }
+            }
+            let text = String::from_utf8_lossy(&v).to_string();
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| decode(&text)));
+            assert!(r.is_ok(), "panic ca={ca} input={text:?}");
+        }
+    }
+
+    #[test]
     fn encode_null_va_root_sai_loi() {
         let null = crate::value::Value::enum_val("Json", "Null", Vec::new());
         assert!(encode(&null).is_err());

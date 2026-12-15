@@ -767,6 +767,17 @@ mod tests {
     }
 
     #[test]
+    fn st893_parse_voi_token_rong_hoac_thieu_eof() {
+        let out = crate::parse_voi("", vec![], Mode::Script);
+        assert_eq!(out.cst.render(&out.text), "");
+        let out = crate::parse_voi("abc", vec![], Mode::Script);
+        assert_eq!(out.cst.render(&out.text), "abc");
+        let tok = Token::new(crate::lex::token::Kind::Ident, "x", Span::new(1, 2), 1, 2);
+        let out = crate::parse_voi(" x", vec![tok], Mode::Script);
+        assert_eq!(out.cst.render(&out.text), " x");
+    }
+
+    #[test]
     fn sexp_literal_va_nhi_phan() {
         // Dựng tay một BinOp(+, Literal(1), Literal(2)) để khoá định dạng.
         let toks = vec![

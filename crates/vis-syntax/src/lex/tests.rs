@@ -29,6 +29,29 @@ fn codes_cmd(src: &str) -> Vec<&'static str> {
 }
 
 #[test]
+fn st893_khoi_comment_va_so_xau_khong_bac_hai() {
+    let src = format!(
+        "let x = 1\n{}print(x)\n",
+        "# comment line here\n".repeat(20_000)
+    );
+    let out = lex(&src, Mode::Script);
+    assert!(out.diagnostics.is_empty());
+    assert_eq!(
+        out.tokens
+            .iter()
+            .filter(|t| t.kind == Kind::Comment)
+            .count(),
+        20_000
+    );
+    let bad = format!("if true:\n    let x = 1.\n{}", "let a = 1.\n".repeat(2000));
+    let out = lex(&bad, Mode::Script);
+    let d0 = &out.diagnostics[0];
+    assert_eq!(d0.code_str(), "VS0104");
+    assert_eq!((d0.line, d0.col), (2, 14), "cột lỗi số phải giữ nguyên");
+    assert_eq!(out.diagnostics.len(), 2001);
+}
+
+#[test]
 fn nfc_duoc_ap_truoc_khi_lex() {
     let nfd = "'o\u{302}\u{301}'";
     let out = lex(nfd, Mode::Script);

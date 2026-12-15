@@ -75,6 +75,38 @@ fn check_fmt_run_nguon_long_sau_khong_abort() {
 }
 
 #[test]
+fn st893_await_va_spawn_long_sau_khong_abort() {
+    let d = tmp_dir("await");
+    for (ten, src) in [
+        ("await", format!("let x = {}f()\n", "await ".repeat(1000))),
+        ("spawn", format!("let x = {}f(1)\n", "spawn ".repeat(1000))),
+    ] {
+        let f = d.join(format!("{ten}.vis"));
+        std::fs::write(&f, &src).expect("ghi nguồn");
+        let check = Command::new(vis_bin())
+            .args(["check", "--syntax", &f.to_string_lossy()])
+            .output()
+            .expect("chạy vis check");
+        assert_eq!(
+            check.status.code(),
+            Some(1),
+            "{ten}: check phải thoát thường; stderr={}",
+            String::from_utf8_lossy(&check.stderr)
+        );
+        let out = String::from_utf8_lossy(&check.stdout);
+        assert!(out.contains("VS0201"), "{ten}: phải báo VS0201: {out}");
+        let fmt = Command::new(vis_bin())
+            .args(["fmt", "--write", &f.to_string_lossy()])
+            .output()
+            .expect("chạy vis fmt");
+        assert!(fmt.status.code().is_some(), "{ten}: fmt không được abort");
+        assert!(!fmt.status.success());
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), src);
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn chuoi_module_qua_sau_bao_loi_khong_abort() {
     let d = tmp_dir("chain");
     std::fs::write(d.join("main.vis"), "use ./m0\nfn main():\n    print(1)\n").expect("ghi main");

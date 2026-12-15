@@ -30,6 +30,9 @@ use vis_types::check;
 use vish_edit::{read_line_from, History, Outcome};
 use vish_term::{AnsiPosix, ColorMode, Severity, Terminal, ViTermFramed};
 
+/// **ST-893** — trần buffer chờ đa dòng của REPL (chống treo khi dán khối khổng lồ).
+const MAX_PENDING_BYTES: usize = 1024 * 1024;
+
 /// Định dạng đầu ra của `vis repl`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Format {
@@ -674,6 +677,20 @@ pub fn run_with<R: BufRead, W: Write, E: Write>(
         }
         pending.push_str(&line);
         pending.push('\n');
+        if pending.len() > MAX_PENDING_BYTES {
+            ghi_su_kien(
+                &mut ra,
+                err,
+                format,
+                SuKien::Loi(format!(
+                    "vis repl: khối lệnh chờ vượt quá {} byte — đã xoá buffer",
+                    MAX_PENDING_BYTES
+                )),
+            )?;
+            pending.clear();
+            trong_khoi = false;
+            continue;
+        }
         let tt = phan_tich_khoi(&pending, trong_khoi);
         if line.trim().is_empty() && trong_khoi && tt.do_sau <= 0 && !tt.chuoi_nhieu_dong {
             let su_kien = phien.xu_ly_khoi(&pending, true);
@@ -883,5 +900,23 @@ mod pty_tests {
         let (ma, out, _err) = chay_phien("print(1)\r\x03", true, Format::ViTerm);
         assert_eq!(ma, 130);
         assert_eq!(out.lines().last(), Some(r#"{"v":1,"t":"bye"}"#));
+    }
+
+    #[test]
+    fn st893_repl_tran_buffer_va_khoi_comment_lon() {
+        let mut input = String::from("let x = (\n");
+        input.push_str(&format!("# {}\n", "a".repeat(1024 * 1024 + 10)));
+        input.push_str("print(2)\n:quit\n");
+        let (ma, out, err) = chay_phien(&input, false, Format::Text);
+        assert_eq!(ma, 0);
+        assert!(out.contains("2\n"), "phiên phải sống tiếp: {out:?} {err:?}");
+        assert!(err.contains("vượt quá"), "phải báo tràn buffer: {err:?}");
+        let input = format!("let x = (\n{}1)\nprint(x)\n:quit\n", "# c\n".repeat(2000));
+        let (ma, out, err) = chay_phien(&input, false, Format::Text);
+        assert_eq!(ma, 0, "{err}");
+        assert!(
+            out.contains("1\n"),
+            "khối comment lớn phải chạy: {out:?} {err:?}"
+        );
     }
 }
