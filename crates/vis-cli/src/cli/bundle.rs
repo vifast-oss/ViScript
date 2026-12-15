@@ -51,6 +51,32 @@ pub(crate) const MAX_TEP_BYTES: usize = 32 * 1024 * 1024;
 pub(crate) const MAX_TONG_BYTES: usize = 128 * 1024 * 1024;
 /// Trần độ dài `rel` (byte).
 pub(crate) const MAX_REL_BYTES: usize = 1024;
+/// **ST-1032** — trần đọc tệp gói `.visb` (tổng nội dung + header/khoảng dư an toàn).
+const MAX_GOI_BYTES: u64 = MAX_TONG_BYTES as u64 + 16 * 1024 * 1024;
+
+/// **ST-1032** — đọc container `.visb` có trần (metadata + `take`), tránh OOM trước
+/// khi `GoiNguon::giai_ma` kịp kiểm trần nội dung.
+fn doc_goi_bytes(path: &Path) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let f = std::fs::File::open(path).map_err(|e| format!("không mở được gói: {e}"))?;
+    let md = f
+        .metadata()
+        .map_err(|e| format!("không đọc metadata gói: {e}"))?;
+    if !md.is_file() {
+        return Err("gói không phải tệp thường".to_string());
+    }
+    if md.len() > MAX_GOI_BYTES {
+        return Err(format!("gói vượt trần {MAX_GOI_BYTES} byte ({})", md.len()));
+    }
+    let mut bytes = Vec::new();
+    f.take(MAX_GOI_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("không đọc được gói: {e}"))?;
+    if bytes.len() as u64 > MAX_GOI_BYTES {
+        return Err(format!("gói vượt trần {MAX_GOI_BYTES} byte"));
+    }
+    Ok(bytes)
+}
 
 /// Gói nguồn đã giải mã: `main_rel` + danh sách `(rel, text)`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -298,7 +324,7 @@ pub(crate) fn tu_loaded(loaded: &crate::modules::Loaded) -> Result<GoiNguon, Str
 /// Giải nén gói rồi chạy lại **chính binary `vis`** với nguyên `rest` (chỉ thay token tệp gói
 /// bằng tệp chính đã giải nén) — giữ cwd, stdio, mọi cờ và argv sau `--`.
 pub(crate) fn chay_goi(tep: &str, rest: &[String], tep_i: usize) -> ExitCode {
-    let bytes = match std::fs::read(tep) {
+    let bytes = match doc_goi_bytes(Path::new(tep)) {
         Ok(b) => b,
         Err(e) => {
             eprintln!("vis run: không đọc được gói `{tep}`: {e}");
@@ -555,7 +581,7 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
         return ExitCode::from(2);
     }
     if kiem || liet_ke {
-        let bytes = match std::fs::read(&tep) {
+        let bytes = match doc_goi_bytes(Path::new(&tep)) {
             Ok(b) => b,
             Err(e) => {
                 eprintln!("vis bundle: không đọc được gói `{tep}`: {e}");
@@ -937,5 +963,21 @@ mod tests {
         }
         // Cắt đúng sau magic+header nhưng còn trailer sai kích thước.
         assert!(GoiNguon::giai_ma(&good[..20]).is_err());
+    }
+    #[test]
+    fn st1032_doc_goi_bytes_chan_qua_tran() {
+        let d = std::env::temp_dir().join(format!("vis-bundle-1032-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let lon = d.join("lon.visb");
+        let f = std::fs::File::create(&lon).unwrap();
+        f.set_len(MAX_GOI_BYTES + 1).unwrap();
+        drop(f);
+        let e = doc_goi_bytes(&lon).unwrap_err();
+        assert!(e.contains("vượt trần"), "{e}");
+        let nho = d.join("nho.visb");
+        std::fs::write(&nho, b"abc").unwrap();
+        assert_eq!(doc_goi_bytes(&nho).unwrap(), b"abc");
+        let _ = std::fs::remove_dir_all(&d);
     }
 }
