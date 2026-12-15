@@ -17,7 +17,7 @@
 use std::fmt;
 use std::ops::Deref;
 
-use super::show_eq::bam_khoa;
+use super::show_eq::{bam_khoa, EqMemo};
 use super::Value;
 
 /// Ngưỡng dựng chỉ mục băm (số phần tử). Dưới ngưỡng, quét tuyến tính rẻ hơn cấp phát `HashMap`.
@@ -59,12 +59,12 @@ impl SetIndex {
     }
 
     /// **ST-420b (VD-503)** — chỉ cần **có/không**: thoát ngay ở phần tử khớp đầu tiên.
-    fn co(&self, items: &[Value], h: u64, v: &Value) -> bool {
+    fn co_voi(&self, items: &[Value], h: u64, v: &Value, memo: &mut EqMemo) -> bool {
         let Some(mut i) = self.ix.dau.get(&h).copied() else {
             return false;
         };
         while i != usize::MAX {
-            if items[i].eq_value(v) {
+            if items[i].eq_voi(v, memo) {
                 return true;
             }
             i = self.ix.sau[i];
@@ -205,16 +205,22 @@ impl VisSet {
         self.items.iter().position(|x| x.eq_value(v))
     }
 
-    /// Có phần tử `v` không.
-    pub fn contains(&self, v: &Value) -> bool {
+    /// **ST-928 (911-A)** — như [`Self::contains`] nhưng dùng chung memo của lần `eq_value`
+    /// gốc quanh nó. `contains` công khai bọc hàm này với memo rỗng.
+    pub(super) fn contains_voi(&self, v: &Value, memo: &mut EqMemo) -> bool {
         if let Some(ix) = &self.index {
             if ix.ix.so_none == 0 {
                 if let Some(h) = bam_khoa(v) {
-                    return ix.co(&self.items, h, v);
+                    return ix.co_voi(&self.items, h, v, memo);
                 }
             }
         }
-        self.items.iter().any(|x| x.eq_value(v))
+        self.items.iter().any(|x| x.eq_voi(v, memo))
+    }
+
+    /// Có phần tử `v` không.
+    pub fn contains(&self, v: &Value) -> bool {
+        self.contains_voi(v, &mut EqMemo::default())
     }
 
     /// **ST-420b (VD-503)** — dựng set từ các phần tử **đã duy nhất** (caller bảo đảm; dùng cho
@@ -261,11 +267,12 @@ impl VisSet {
         let usable = other.index.as_ref().filter(|ix| ix.ix.so_none == 0);
         if let Some(ix) = usable {
             let mut hashes: Vec<Option<u64>> = Vec::with_capacity(cap);
+            let mut memo = EqMemo::default();
             for v in &self.items {
                 let h = bam_khoa(v);
                 let co = match h {
-                    Some(hh) => ix.co(&other.items, hh, v),
-                    None => other.items.iter().any(|x| x.eq_value(v)),
+                    Some(hh) => ix.co_voi(&other.items, hh, v, &mut memo),
+                    None => other.items.iter().any(|x| x.eq_voi(v, &mut memo)),
                 };
                 if co == giu_khi_co {
                     out.push(v.clone());
@@ -316,7 +323,9 @@ impl VisSet {
             }
         }
         let da_co = match (&self.index, h) {
-            (Some(ix), Some(h)) if ix.ix.so_none == 0 => ix.co(&self.items, h, &v),
+            (Some(ix), Some(h)) if ix.ix.so_none == 0 => {
+                ix.co_voi(&self.items, h, &v, &mut EqMemo::default())
+            }
             _ => self.items.iter().any(|x| x.eq_value(&v)),
         };
         if da_co {

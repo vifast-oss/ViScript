@@ -131,6 +131,36 @@ fn st893_await_va_spawn_long_sau_khong_abort() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// **ST-928**: DAG chia sẻ 25 tầng `==` vẫn nhanh (memo cặp Rc) và `show` không đổi byte.
+#[test]
+fn st928_dag_eq_nhanh_va_show_giu_nguyen() {
+    let d = tmp_dir("st928dag");
+    let mut src = String::from("fn main():\n    let x0 = [1]\n");
+    for i in 1..=25 {
+        src.push_str(&format!("    let x{i} = [x{}, x{}]\n", i - 1, i - 1));
+    }
+    src.push_str("    print(x25 == x25)\n    print([[1], [2]])\n");
+    let f = d.join("dag.vis");
+    std::fs::write(&f, src).expect("ghi dag");
+    let o = Command::new(vis_bin())
+        .args(["run", "--no-cache", &f.to_string_lossy()])
+        .output()
+        .expect("chạy vis run dag");
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "stderr={}",
+        String::from_utf8_lossy(&o.stderr)
+    );
+    let out = String::from_utf8_lossy(&o.stdout);
+    assert!(out.contains("true"), "DAG eq phải true: {out}");
+    assert!(
+        out.contains("[[1], [2]]"),
+        "show phải giữ nguyên byte: {out}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 #[test]
 fn chuoi_module_qua_sau_bao_loi_khong_abort() {
     let d = tmp_dir("chain");

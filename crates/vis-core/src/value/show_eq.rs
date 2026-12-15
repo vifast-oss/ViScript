@@ -98,7 +98,38 @@ impl Value {
     /// So khớp **cấu trúc** (dùng cho `==`/`!=` và pattern literal); `Percent` so với `Float`
     /// **theo tỉ lệ** (§3.6: `50pct == 0.5`).
     pub fn eq_value(&self, other: &Value) -> bool {
-        match (self, other) {
+        self.eq_voi(other, &mut EqMemo::default())
+    }
+
+    /// **ST-928 (911-A)** — lõi `eq_value` có ghi nhớ. Khóa memo chỉ cho cặp Rc-backed cùng
+    /// variant; lá (gồm `Float`/NaN) không memo nên giữ nguyên ngữ nghĩa từng lá. **Không**
+    /// shortcut cùng-ptr: container cùng Rc chứa NaN tính thật ra `false` rồi memo cặp `(p, p)`.
+    pub(super) fn eq_voi(&self, other: &Value, memo: &mut EqMemo) -> bool {
+        let khoa: Option<(usize, usize)> = match (self, other) {
+            (Value::List(a), Value::List(b)) => {
+                Some((Rc::as_ptr(a) as usize, Rc::as_ptr(b) as usize))
+            }
+            (Value::Set(a), Value::Set(b)) => {
+                Some((Rc::as_ptr(a) as usize, Rc::as_ptr(b) as usize))
+            }
+            (Value::Map(a), Value::Map(b)) => {
+                Some((Rc::as_ptr(a) as usize, Rc::as_ptr(b) as usize))
+            }
+            (Value::Record(a), Value::Record(b)) => {
+                Some((Rc::as_ptr(a) as usize, Rc::as_ptr(b) as usize))
+            }
+            (Value::Enum(a), Value::Enum(b)) => {
+                Some((Rc::as_ptr(a) as usize, Rc::as_ptr(b) as usize))
+            }
+            _ => None,
+        };
+        if let Some(k) = khoa {
+            if let Some(&v) = memo.get(&k) {
+                return v;
+            }
+        }
+        // Mọi đường ra gom về `kq` — cấm `return` giữa chừng.
+        let kq = match (self, other) {
             (Value::Percent(a), Value::Float(b)) | (Value::Float(b), Value::Percent(a)) => *a == *b,
             (Value::Int(a), Value::Float(b)) | (Value::Float(b), Value::Int(a)) => {
                 (*a as f64) == *b
@@ -114,13 +145,14 @@ impl Value {
             (Value::Bytes(a), Value::Bytes(b)) => a == b,
             (Value::Unit, Value::Unit) => true,
             (Value::List(a), Value::List(b)) => {
-                a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| x.eq_value(y))
+                a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| x.eq_voi(y, memo))
             }
             (Value::Set(a), Value::Set(b)) => {
                 if a.len() != b.len() {
-                    return false;
+                    false
+                } else {
+                    a.iter().all(|x| b.contains_voi(x, memo))
                 }
-                a.iter().all(|x| b.contains(x))
             }
             (Value::Map(a), Value::Map(b)) => {
                 // **ST-239 (VD-242 §3.4)**: so **ánh xạ khoá → giá trị**, không phụ thuộc entry
@@ -130,32 +162,28 @@ impl Value {
                 // **ST-315b**: hai vế đều có chỉ mục băm (map đủ lớn, khoá vô hướng) ⇒ tra
                 // thẳng bucket O(1)/khoá; bất biến "một khoá một entry" cho phép so độ dài.
                 if a.co_chi_muc() && b.co_chi_muc() {
-                    a.len() == b.len() && a.iter().all(|(k, v)| b.co_cap(k, v))
+                    a.len() == b.len() && a.iter().all(|(k, v)| b.co_cap_voi(k, v, memo))
                 } else {
-                    match eq_map_vo_huong(a.as_slice(), b.as_slice()) {
-                        Some(kq) => kq,
-                        None => eq_map_cham(a.as_slice(), b.as_slice()),
+                    match eq_map_vo_huong(a.as_slice(), b.as_slice(), memo) {
+                        Some(kq2) => kq2,
+                        None => eq_map_cham(a.as_slice(), b.as_slice(), memo),
                     }
                 }
             }
             (Value::Record(ra), Value::Record(rb)) => {
                 let (a, b) = (&ra.fields, &rb.fields);
                 if a.len() != b.len() {
-                    return false;
-                }
-                // **VD-270**: mọi cặp bản ghi cùng độ dài đều thử **đường nhanh theo vị trí**
-                // trước — nếu tên + giá trị từng trường khớp thì chắc chắn phép đa tập cũng
-                // khớp, bất kể tên kiểu rỗng/khác nhau (ngữ nghĩa cũ **bỏ qua** tên kiểu).
-                // Lệch bất kỳ vị trí nào ⇒ **rơi về** phép so đa tập cũ, nên không đổi ngữ nghĩa
-                // với bản ghi đảo thứ tự hoặc có tên trường trùng (đường dựng động).
-                if a.iter()
+                    false
+                } else if a
+                    .iter()
                     .zip(b)
-                    .all(|((n1, v1), (n2, v2))| n1 == n2 && v1.eq_value(v2))
+                    .all(|((n1, v1), (n2, v2))| n1 == n2 && v1.eq_voi(v2, memo))
                 {
                     true
                 } else {
+                    // **VD-270**: đường nhanh theo vị trí lệch ⇒ phép so đa tập cũ.
                     a.iter()
-                        .all(|(n, v)| b.iter().any(|(n2, v2)| n == n2 && v.eq_value(v2)))
+                        .all(|(n, v)| b.iter().any(|(n2, v2)| n == n2 && v.eq_voi(v2, memo)))
                 }
             }
             (Value::Enum(a), Value::Enum(b)) => {
@@ -164,10 +192,17 @@ impl Value {
                 a.enum_name == b.enum_name
                     && a.variant == b.variant
                     && a.args.len() == b.args.len()
-                    && a.args.iter().zip(b.args.iter()).all(|(x, y)| x.eq_value(y))
+                    && a.args
+                        .iter()
+                        .zip(b.args.iter())
+                        .all(|(x, y)| x.eq_voi(y, memo))
             }
             _ => false,
+        };
+        if let Some(k) = khoa {
+            memo.insert(k, kq);
         }
+        kq
     }
 
     /// `total_cmp` cho kiểu sắp được; `None` = không so được.
@@ -258,6 +293,37 @@ impl Hasher for IdHash {
     }
 }
 
+/// **ST-928 (911-A)** — hasher cho bảng memo của một lần `eq_value`/`bam_khoa` gốc.
+/// Khóa là con trỏ Rc (hoặc cặp con trỏ có thứ tự) ⇒ trộn splitmix64 tích lũy; không dùng
+/// [`IdHash`] (nó *thay* state mỗi `write` nên khóa cặp chỉ phụ thuộc thành phần cuối).
+#[derive(Default)]
+pub(super) struct PairHash(u64);
+
+impl Hasher for PairHash {
+    fn write(&mut self, bytes: &[u8]) {
+        let mut h = Fnv::default();
+        h.write(bytes);
+        self.0 = mix64(self.0 ^ h.finish());
+    }
+    fn write_usize(&mut self, v: usize) {
+        self.0 = mix64(self.0 ^ (v as u64).wrapping_add(0x9E37_79B9_7F4A_7C15));
+    }
+    fn write_u64(&mut self, v: u64) {
+        self.0 = mix64(self.0 ^ v.wrapping_add(0x9E37_79B9_7F4A_7C15));
+    }
+    fn finish(&self) -> u64 {
+        self.0
+    }
+}
+
+/// Bảng memo của **một** lần `eq_value` gốc: cặp ptr Rc **có thứ tự** → kết quả đã tính xong.
+pub(super) type EqMemo =
+    std::collections::HashMap<(usize, usize), bool, BuildHasherDefault<PairHash>>;
+
+/// Bảng memo của **một** lần `bam_khoa` gốc: ptr Rc → băm đã tính (`None` cũng cache).
+pub(super) type HashMemo =
+    std::collections::HashMap<usize, Option<u64>, BuildHasherDefault<PairHash>>;
+
 /// **ST-420b (VD-503)** — băm **thẳng** một `str` theo cùng tag/đường của
 /// [`bam_khoa_vo_huong`] (`Value::Str`), để tra map bằng `&str` không phải dựng `Value::Str`.
 pub(super) fn bam_str(s: &str) -> u64 {
@@ -293,60 +359,84 @@ pub(super) fn bam_khoa_vo_huong(v: &Value) -> Option<u64> {
 /// của một đa tập khoá-duy-nhất); `Set`/`Map` gộp giao hoán; `Enum` gồm cả
 /// tên enum. `None` lan truyền — caller giữ đường quét tuyến tính cũ.
 pub(super) fn bam_khoa(v: &Value) -> Option<u64> {
+    bam_voi(v, &mut HashMemo::default())
+}
+
+/// **ST-928 (911-A)** — như thân cũ nhưng memo theo ptr Rc của nút (gồm cả `None`: là hàm
+/// thuần của nút bất biến). Vô hướng vẫn đi đường tắt không memo ở đầu hàm; công thức từng
+/// nhánh giữ nguyên từng phép trộn ⇒ hợp đồng `eq ⇒ cùng băm` giữ nguyên.
+fn bam_voi(v: &Value, memo: &mut HashMemo) -> Option<u64> {
     if let Some(h) = bam_khoa_vo_huong(v) {
         return Some(h);
     }
-    match v {
-        Value::Unit => Some(bam_raw(9, &[])),
-        Value::List(xs) => {
-            let mut h = bam_raw(10, &xs.len().to_ne_bytes());
-            for x in xs.iter() {
-                let xh = bam_khoa(x)?;
-                h = mix64(h ^ xh);
-            }
-            Some(h)
-        }
-        Value::Record(r) => {
-            let mut sum = bam_raw(11, &r.fields.len().to_ne_bytes());
-            for (idx, (n, val)) in r.fields.iter().enumerate() {
-                // Trùng tên trường ⇒ `None` (xem `so_none` ở `HashIndex` cho
-                // ca chéo trùng/không-trùng) — kiểm O(f²) không cấp phát.
-                if r.fields[..idx].iter().any(|(pn, _)| pn == n) {
-                    return None;
-                }
-                let vh = bam_khoa(val)?;
-                sum = sum.wrapping_add(mix64(bam_raw(12, n.as_bytes()) ^ vh));
-            }
-            Some(sum)
-        }
-        Value::Set(xs) => {
-            let mut sum = bam_raw(13, &xs.len().to_ne_bytes());
-            for x in xs.iter() {
-                sum = sum.wrapping_add(mix64(bam_khoa(x)?));
-            }
-            Some(sum)
-        }
-        Value::Map(m) => {
-            let mut sum = bam_raw(14, &m.len().to_ne_bytes());
-            for (k, val) in m.iter() {
-                let kh = bam_khoa(k)?;
-                let vh = bam_khoa(val)?;
-                sum = sum.wrapping_add(mix64(kh ^ vh));
-            }
-            Some(sum)
-        }
-        Value::Enum(e) => {
-            let mut h = bam_raw(15, e.enum_name.as_bytes());
-            h = mix64(h ^ bam_raw(16, e.variant.as_bytes()));
-            h = mix64(h ^ (e.args.len() as u64));
-            for a in e.args.iter() {
-                let ah = bam_khoa(a)?;
-                h = mix64(h ^ ah);
-            }
-            Some(h)
-        }
+    let khoa: Option<usize> = match v {
+        Value::List(xs) => Some(Rc::as_ptr(xs) as usize),
+        Value::Set(xs) => Some(Rc::as_ptr(xs) as usize),
+        Value::Map(m) => Some(Rc::as_ptr(m) as usize),
+        Value::Record(r) => Some(Rc::as_ptr(r) as usize),
+        Value::Enum(e) => Some(Rc::as_ptr(e) as usize),
         _ => None,
+    };
+    if let Some(k) = khoa {
+        if let Some(&r) = memo.get(&k) {
+            return r;
+        }
     }
+    let kq: Option<u64> = (|| -> Option<u64> {
+        match v {
+            Value::Unit => Some(bam_raw(9, &[])),
+            Value::List(xs) => {
+                let mut h = bam_raw(10, &xs.len().to_ne_bytes());
+                for x in xs.iter() {
+                    h = mix64(h ^ bam_voi(x, memo)?);
+                }
+                Some(h)
+            }
+            Value::Record(r) => {
+                let mut sum = bam_raw(11, &r.fields.len().to_ne_bytes());
+                for (idx, (n, val)) in r.fields.iter().enumerate() {
+                    // Trùng tên trường ⇒ `None` (xem `so_none` ở `HashIndex` cho
+                    // ca chéo trùng/không-trùng) — kiểm O(f²) không cấp phát.
+                    if r.fields[..idx].iter().any(|(pn, _)| pn == n) {
+                        return None;
+                    }
+                    let vh = bam_voi(val, memo)?;
+                    sum = sum.wrapping_add(mix64(bam_raw(12, n.as_bytes()) ^ vh));
+                }
+                Some(sum)
+            }
+            Value::Set(xs) => {
+                let mut sum = bam_raw(13, &xs.len().to_ne_bytes());
+                for x in xs.iter() {
+                    sum = sum.wrapping_add(mix64(bam_voi(x, memo)?));
+                }
+                Some(sum)
+            }
+            Value::Map(m) => {
+                let mut sum = bam_raw(14, &m.len().to_ne_bytes());
+                for (k, val) in m.iter() {
+                    let kh = bam_voi(k, memo)?;
+                    let vh = bam_voi(val, memo)?;
+                    sum = sum.wrapping_add(mix64(kh ^ vh));
+                }
+                Some(sum)
+            }
+            Value::Enum(e) => {
+                let mut h = bam_raw(15, e.enum_name.as_bytes());
+                h = mix64(h ^ bam_raw(16, e.variant.as_bytes()));
+                h = mix64(h ^ (e.args.len() as u64));
+                for a in e.args.iter() {
+                    h = mix64(h ^ bam_voi(a, memo)?);
+                }
+                Some(h)
+            }
+            _ => None,
+        }
+    })();
+    if let Some(k) = khoa {
+        memo.insert(k, kq);
+    }
+    kq
 }
 
 /// Chỉ mục băm một vế map đã gộp (`dau` mở, `sau` liên kết; không `Vec` cho từng bucket).
@@ -366,12 +456,13 @@ impl ChiMucKhoa {
         h: u64,
         k: &Value,
         gia_tri: Option<&Value>,
+        memo: &mut EqMemo,
     ) -> Option<usize> {
         let mut i = *self.dau.get(&h)?;
         let mut tim = None;
         while i != usize::MAX {
             let (k2, v2) = &xs[gop[i].0];
-            if k2.eq_value(k) && gia_tri.is_none_or(|v| v.eq_value(v2)) {
+            if k2.eq_voi(k, memo) && gia_tri.is_none_or(|v| v.eq_voi(v2, memo)) {
                 if gia_tri.is_some() {
                     return Some(i);
                 }
@@ -389,12 +480,15 @@ impl ChiMucKhoa {
 }
 
 /// Gộp **last-wins** đúng `gop` cũ + dựng chỉ mục băm song song; `None` nếu khoá không vô hướng.
-fn gop_vo_huong(xs: &[(Value, Value)]) -> Option<(Vec<(usize, u64)>, ChiMucKhoa)> {
+fn gop_vo_huong(
+    xs: &[(Value, Value)],
+    memo: &mut EqMemo,
+) -> Option<(Vec<(usize, u64)>, ChiMucKhoa)> {
     let mut gop: Vec<(usize, u64)> = Vec::with_capacity(xs.len());
     let mut cm = ChiMucKhoa::default();
     for (j, (k, _)) in xs.iter().enumerate() {
         let h = bam_khoa_vo_huong(k)?;
-        match cm.tim(xs, &gop, h, k, None) {
+        match cm.tim(xs, &gop, h, k, None, memo) {
             Some(i) => gop[i].0 = j,
             None => {
                 cm.them(h);
@@ -409,7 +503,7 @@ const NGUONG_MAP_NHANH: usize = 200;
 
 /// **VD-270 (perf-map-eq)** — đường nhanh O(n) trung bình khi mọi khoá hai vế vô hướng và map
 /// đủ lớn: gộp last-wins + chỉ mục băm, tra từng khoá trong bucket (`eq_value`). `None` ⇒ logic cũ.
-fn eq_map_vo_huong(a: &[(Value, Value)], b: &[(Value, Value)]) -> Option<bool> {
+fn eq_map_vo_huong(a: &[(Value, Value)], b: &[(Value, Value)], memo: &mut EqMemo) -> Option<bool> {
     // Nhỏ hơn ngưỡng (crossover debug ~96 khoá/vế): O(n²) cũ rẻ hơn dựng chỉ mục.
     if a.len() + b.len() < NGUONG_MAP_NHANH {
         return None;
@@ -417,14 +511,14 @@ fn eq_map_vo_huong(a: &[(Value, Value)], b: &[(Value, Value)]) -> Option<bool> {
     if a.iter().any(|(k, _)| !khoa_vo_huong(k)) || b.iter().any(|(k, _)| !khoa_vo_huong(k)) {
         return None;
     }
-    let (ga, _) = gop_vo_huong(a)?;
-    let (gb, cmb) = gop_vo_huong(b)?;
+    let (ga, _) = gop_vo_huong(a, memo)?;
+    let (gb, cmb) = gop_vo_huong(b, memo)?;
     if ga.len() != gb.len() {
         return Some(false);
     }
     for &(ia, h) in &ga {
         let (ka, va) = &a[ia];
-        if cmb.tim(b, &gb, h, ka, Some(va)).is_none() {
+        if cmb.tim(b, &gb, h, ka, Some(va), memo).is_none() {
             return Some(false);
         }
     }
@@ -432,11 +526,11 @@ fn eq_map_vo_huong(a: &[(Value, Value)], b: &[(Value, Value)]) -> Option<bool> {
 }
 
 /// Logic map O(n²) cũ — **nguyên văn** cho map có khoá không vô hướng.
-fn eq_map_cham(a: &[(Value, Value)], b: &[(Value, Value)]) -> bool {
-    fn gop(xs: &[(Value, Value)]) -> Vec<&(Value, Value)> {
-        let mut out: Vec<&(Value, Value)> = Vec::with_capacity(xs.len());
+fn eq_map_cham(a: &[(Value, Value)], b: &[(Value, Value)], memo: &mut EqMemo) -> bool {
+    fn gop<'v>(xs: &'v [(Value, Value)], memo: &mut EqMemo) -> Vec<&'v (Value, Value)> {
+        let mut out: Vec<&'v (Value, Value)> = Vec::with_capacity(xs.len());
         for e in xs {
-            if let Some(prev) = out.iter_mut().find(|p| p.0.eq_value(&e.0)) {
+            if let Some(prev) = out.iter_mut().find(|p| p.0.eq_voi(&e.0, memo)) {
                 *prev = e;
             } else {
                 out.push(e);
@@ -444,15 +538,293 @@ fn eq_map_cham(a: &[(Value, Value)], b: &[(Value, Value)]) -> bool {
         }
         out
     }
-    let (a, b) = (gop(a), gop(b));
-    a.len() == b.len()
-        && a.iter()
-            .all(|(k, v)| b.iter().any(|(k2, v2)| k.eq_value(k2) && v.eq_value(v2)))
+    let (ga, gb) = (gop(a, memo), gop(b, memo));
+    ga.len() == gb.len()
+        && ga.iter().all(|(k, v)| {
+            gb.iter()
+                .any(|(k2, v2)| k.eq_voi(k2, memo) && v.eq_voi(v2, memo))
+        })
 }
 
 fn show_map_key(k: &Value) -> String {
     match k {
         Value::Str(s) => format!("\"{s}\""),
         other => other.show(),
+    }
+}
+
+#[cfg(test)]
+mod tests_st928 {
+    use super::*;
+
+    fn dag_list_voi_day(depth: usize, day: i64) -> Value {
+        let mut x = Value::list(vec![Value::Int(day)]);
+        for _ in 0..depth {
+            x = Value::list(vec![x.clone(), x.clone()]);
+        }
+        x
+    }
+
+    fn dag_list(depth: usize) -> Value {
+        dag_list_voi_day(depth, 1)
+    }
+
+    fn dag_map_voi(depth: usize, lech: bool) -> Value {
+        let mut m = Value::map(
+            (0..8)
+                .map(|i| (Value::Str(format!("k{i}")), Value::Int(i)))
+                .collect(),
+        );
+        for lv in 0..depth {
+            let mut pairs: Vec<(Value, Value)> = vec![
+                (Value::Str("a".into()), m.clone()),
+                (Value::Str("b".into()), m.clone()),
+            ];
+            for i in 0..6 {
+                let val = if lech && lv == depth - 1 && i == 0 {
+                    Value::Int(999)
+                } else {
+                    Value::Int(i)
+                };
+                pairs.push((Value::Str(format!("pad{lv}_{i}")), val));
+            }
+            m = Value::map(pairs);
+        }
+        m
+    }
+
+    fn dag_map(depth: usize) -> Value {
+        dag_map_voi(depth, false)
+    }
+
+    fn dag_set(depth: usize) -> Value {
+        let mut x = Value::set(vec![Value::list(vec![Value::Int(1)])]);
+        for _ in 0..depth {
+            x = Value::set(vec![Value::map(vec![(Value::Str("x".into()), x.clone())])]);
+        }
+        x
+    }
+
+    #[test]
+    fn st928_dag_list_map_set_khong_mu() {
+        let a = dag_list(24);
+        let b = dag_list(24);
+        assert!(a.eq_value(&b) && b.eq_value(&a));
+        let khac = dag_list_voi_day(24, 2);
+        assert!(!a.eq_value(&khac) && !khac.eq_value(&a));
+
+        let a = dag_map(14);
+        let b = dag_map(14);
+        assert!(a.eq_value(&b) && b.eq_value(&a));
+        let khac = dag_map_voi(14, true);
+        assert!(!a.eq_value(&khac) && !khac.eq_value(&a));
+
+        let a = dag_set(14);
+        let b = dag_set(14);
+        assert!(a.eq_value(&b) && b.eq_value(&a));
+        assert_eq!(bam_khoa(&a), bam_khoa(&b));
+        assert!(bam_khoa(&a).is_some());
+
+        let a = dag_list(24);
+        let b = dag_list(24);
+        assert!(bam_khoa(&a).is_some() && bam_khoa(&a) == bam_khoa(&b));
+        let a = dag_map(14);
+        let b = dag_map(14);
+        assert!(bam_khoa(&a).is_some() && bam_khoa(&a) == bam_khoa(&b));
+    }
+
+    #[test]
+    fn st928_cung_rc_chua_nan_van_false_va_thu_tu_khoa() {
+        let x = Value::list(vec![Value::Float(f64::NAN)]);
+        assert!(!x.eq_value(&x.clone()), "cùng Rc nhưng NaN vẫn false");
+        assert!(!x.eq_value(&x));
+
+        let dup = Value::record(
+            "",
+            vec![("a".into(), Value::Int(1)), ("a".into(), Value::Int(1))],
+        );
+        let nodup = Value::record(
+            "",
+            vec![("a".into(), Value::Int(1)), ("b".into(), Value::Int(1))],
+        );
+        for _ in 0..2 {
+            assert!(dup.eq_value(&nodup));
+            assert!(!nodup.eq_value(&dup));
+        }
+        assert_eq!(bam_khoa(&dup), None);
+    }
+
+    fn oracle_eq(a: &Value, b: &Value) -> bool {
+        match (a, b) {
+            (Value::Percent(x), Value::Float(y)) | (Value::Float(y), Value::Percent(x)) => *x == *y,
+            (Value::Int(x), Value::Float(y)) | (Value::Float(y), Value::Int(x)) => {
+                (*x as f64) == *y
+            }
+            (Value::Float(x), Value::Float(y)) => x == y,
+            (Value::List(x), Value::List(y)) => {
+                x.len() == y.len() && x.iter().zip(y.iter()).all(|(u, v)| oracle_eq(u, v))
+            }
+            (Value::Set(x), Value::Set(y)) => {
+                x.len() == y.len() && x.iter().all(|u| y.iter().any(|v| oracle_eq(u, v)))
+            }
+            (Value::Map(x), Value::Map(y)) => {
+                fn gop(m: &VisMap) -> Vec<&(Value, Value)> {
+                    let mut out: Vec<&(Value, Value)> = Vec::new();
+                    for e in m.iter() {
+                        if let Some(p) = out.iter_mut().find(|p| oracle_eq(&p.0, &e.0)) {
+                            *p = e;
+                        } else {
+                            out.push(e);
+                        }
+                    }
+                    out
+                }
+                let (ga, gb) = (gop(x), gop(y));
+                ga.len() == gb.len()
+                    && ga.iter().all(|(k, v)| {
+                        gb.iter()
+                            .any(|(k2, v2)| oracle_eq(k, k2) && oracle_eq(v, v2))
+                    })
+            }
+            (Value::Record(x), Value::Record(y)) => {
+                x.fields.len() == y.fields.len()
+                    && x.fields
+                        .iter()
+                        .all(|(n, v)| y.fields.iter().any(|(n2, v2)| n == n2 && oracle_eq(v, v2)))
+            }
+            (Value::Enum(x), Value::Enum(y)) => {
+                x.enum_name == y.enum_name
+                    && x.variant == y.variant
+                    && x.args.len() == y.args.len()
+                    && x.args
+                        .iter()
+                        .zip(y.args.iter())
+                        .all(|(u, v)| oracle_eq(u, v))
+            }
+            (Value::Int(x), Value::Int(y)) => x == y,
+            (Value::Size(x), Value::Size(y)) | (Value::Duration(x), Value::Duration(y)) => x == y,
+            (Value::Percent(x), Value::Percent(y)) => x == y,
+            (Value::Str(x), Value::Str(y)) | (Value::Path(x), Value::Path(y)) => x == y,
+            (Value::Bool(x), Value::Bool(y)) => x == y,
+            (Value::Char(x), Value::Char(y)) => x == y,
+            (Value::Bytes(x), Value::Bytes(y)) => x == y,
+            (Value::Unit, Value::Unit) => true,
+            _ => false,
+        }
+    }
+
+    struct Lcg(u64);
+    impl Lcg {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1);
+            self.0 >> 33
+        }
+    }
+
+    fn sinh_gia_tri(rng: &mut Lcg, depth: usize, kho: &mut Vec<Value>) -> Value {
+        if depth == 0 || rng.next().is_multiple_of(4) {
+            return match rng.next() % 10 {
+                0 => Value::Int((rng.next() % 3) as i64 - 1),
+                1 => Value::Float(match rng.next() % 4 {
+                    0 => f64::NAN,
+                    1 => 0.0,
+                    2 => -0.0,
+                    _ => (rng.next() % 3) as f64 - 1.0,
+                }),
+                2 => Value::Percent(match rng.next() % 3 {
+                    0 => 0.5,
+                    1 => 1.0,
+                    _ => f64::NAN,
+                }),
+                3 => {
+                    let s = ["a", "b", "x"][(rng.next() as usize) % 3];
+                    Value::Str(s.to_string())
+                }
+                4 => Value::Bool(rng.next().is_multiple_of(2)),
+                5 => Value::Unit,
+                6 => Value::Char(if rng.next().is_multiple_of(2) {
+                    'a'
+                } else {
+                    'b'
+                }),
+                7 => Value::Bytes(vec![(rng.next() % 3) as u8]),
+                8 => Value::Size((rng.next() % 3) as i64),
+                _ => Value::Duration((rng.next() % 3) as i64),
+            };
+        }
+        if !kho.is_empty() && rng.next().is_multiple_of(4) {
+            return kho[(rng.next() as usize) % kho.len()].clone();
+        }
+        let n = (rng.next() % 4) as usize;
+        let v = match rng.next() % 5 {
+            0 => Value::list((0..n).map(|_| sinh_gia_tri(rng, depth - 1, kho)).collect()),
+            1 => Value::set((0..n).map(|_| sinh_gia_tri(rng, depth - 1, kho)).collect()),
+            2 => {
+                let pairs = (0..n)
+                    .map(|_| {
+                        (
+                            sinh_gia_tri(rng, depth - 1, kho),
+                            sinh_gia_tri(rng, depth - 1, kho),
+                        )
+                    })
+                    .collect();
+                Value::map(pairs)
+            }
+            3 => {
+                let fs: Vec<(String, Value)> = (0..n)
+                    .map(|_i| {
+                        let ten = match rng.next() % 3 {
+                            0 => "a",
+                            1 => "b",
+                            _ => "c",
+                        };
+                        (ten.to_string(), sinh_gia_tri(rng, depth - 1, kho))
+                    })
+                    .collect();
+                Value::record(
+                    if rng.next().is_multiple_of(2) {
+                        ""
+                    } else {
+                        "R"
+                    },
+                    fs,
+                )
+            }
+            _ => {
+                if rng.next().is_multiple_of(2) {
+                    Value::some(sinh_gia_tri(rng, depth - 1, kho))
+                } else {
+                    Value::none()
+                }
+            }
+        };
+        if kho.len() < 400 {
+            kho.push(v.clone());
+        }
+        v
+    }
+
+    #[test]
+    fn st928_oracle_differential() {
+        let mut rng = Lcg(0x5eed_9280_1234_abcd);
+        let mut kho = Vec::new();
+        let mut vals = Vec::new();
+        for _ in 0..180 {
+            vals.push(sinh_gia_tri(&mut rng, 3, &mut kho));
+        }
+        for a in &vals {
+            for b in &vals {
+                let got = a.eq_value(b);
+                let want = oracle_eq(a, b);
+                assert_eq!(got, want, "lệch oracle: {a:?} vs {b:?}");
+                if want {
+                    assert_eq!(
+                        bam_khoa(a),
+                        bam_khoa(b),
+                        "eq nhưng lệch băm: {a:?} vs {b:?}"
+                    );
+                }
+            }
+        }
     }
 }

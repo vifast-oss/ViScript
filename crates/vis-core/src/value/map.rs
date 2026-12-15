@@ -32,7 +32,7 @@
 use std::fmt;
 use std::ops::Deref;
 
-use super::show_eq::{bam_khoa, bam_str};
+use super::show_eq::{bam_khoa, bam_str, EqMemo};
 use super::Value;
 
 /// Ngưỡng dựng chỉ mục băm (số entry). Dưới ngưỡng, quét tuyến tính rẻ hơn cấp phát `HashMap`.
@@ -86,14 +86,22 @@ impl MapIndex {
         tim
     }
 
-    /// `true` nếu bucket `h` có entry khớp **cả** khoá `k` lẫn giá trị `v`.
-    fn co_cap(&self, entries: &[(Value, Value)], h: u64, k: &Value, v: &Value) -> bool {
+    /// `true` nếu bucket `h` có entry khớp **cả** khoá `k` lẫn giá trị `v`
+    /// (dùng chung memo của lần `eq_value` gốc quanh nó — ST-928).
+    fn co_cap_voi(
+        &self,
+        entries: &[(Value, Value)],
+        h: u64,
+        k: &Value,
+        v: &Value,
+        memo: &mut EqMemo,
+    ) -> bool {
         let Some(mut i) = self.ix.dau.get(&h).copied() else {
             return false;
         };
         while i != usize::MAX {
             let (k2, v2) = &entries[i];
-            if k2.eq_value(k) && v2.eq_value(v) {
+            if k2.eq_voi(k, memo) && v2.eq_voi(v, memo) {
                 return true;
             }
             i = self.ix.sau[i];
@@ -307,19 +315,25 @@ impl VisMap {
         self.vi_tri(k).is_some()
     }
 
-    /// Có **cặp** khoá `k` + giá trị `v` không (dùng cho so map: `eq_value` cũ xét *một* cặp
-    /// bất kỳ khớp cả khoá lẫn giá trị, không chỉ entry đầu khớp khoá).
-    pub fn co_cap(&self, k: &Value, v: &Value) -> bool {
+    /// **ST-928 (911-A)** — như [`Self::co_cap`] nhưng dùng chung memo của lần `eq_value`
+    /// gốc quanh nó, để DAG lồng qua map không bùng nổ mũ.
+    pub(super) fn co_cap_voi(&self, k: &Value, v: &Value, memo: &mut EqMemo) -> bool {
         if let Some(ix) = &self.index {
             if ix.ix.so_none == 0 {
                 if let Some(h) = bam_khoa(k) {
-                    return ix.co_cap(&self.entries, h, k, v);
+                    return ix.co_cap_voi(&self.entries, h, k, v, memo);
                 }
             }
         }
         self.entries
             .iter()
-            .any(|(k2, v2)| k2.eq_value(k) && v2.eq_value(v))
+            .any(|(k2, v2)| k2.eq_voi(k, memo) && v2.eq_voi(v, memo))
+    }
+
+    /// Có **cặp** khoá `k` + giá trị `v` không (dùng cho so map: `eq_value` cũ xét *một* cặp
+    /// bất kỳ khớp cả khoá lẫn giá trị, không chỉ entry đầu khớp khoá).
+    pub fn co_cap(&self, k: &Value, v: &Value) -> bool {
+        self.co_cap_voi(k, v, &mut EqMemo::default())
     }
 
     /// Chèn/cập nhật **last-wins**: khoá trùng ⇒ giá trị tại chỗ, giữ khoá gốc + vị trí đầu.
