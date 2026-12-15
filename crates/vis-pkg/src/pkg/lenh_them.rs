@@ -90,7 +90,9 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
         doc_toml_co_tran(&toml_path).map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
     let tom = parse_vis_toml(&src)?;
     let lock_path = cwd.join("vis.lock");
-    if lock_path.is_file() {
+    // **ST-1109**: mọi mục `vis.lock` hiện hữu (kể cả FIFO/thư mục/symlink hỏng) phải qua
+    // `doc_lock` để từ chối tường minh, không im lặng bỏ qua như `is_file()` cũ.
+    if lock_path.symlink_metadata().is_ok() {
         let _ = doc_lock(&lock_path, true)?;
     }
     let lock_cu = sparse::doc_bytes_gioi_han(&lock_path, 16 * 1024 * 1024).ok();
@@ -290,7 +292,9 @@ pub(super) fn lenh_remove(args: &[String], net: &mut dyn NetHost) -> Result<(), 
     let src =
         doc_toml_co_tran(&toml_path).map_err(|e| format!("không đọc được `vis.toml`: {e}"))?;
     let lock_path = cwd.join("vis.lock");
-    if lock_path.is_file() {
+    // **ST-1109**: mọi mục `vis.lock` hiện hữu (kể cả FIFO/thư mục/symlink hỏng) phải qua
+    // `doc_lock` để từ chối tường minh, không im lặng bỏ qua như `is_file()` cũ.
+    if lock_path.symlink_metadata().is_ok() {
         let _ = doc_lock(&lock_path, true)?;
     }
     let lock_cu = sparse::doc_bytes_gioi_han(&lock_path, 16 * 1024 * 1024).ok();

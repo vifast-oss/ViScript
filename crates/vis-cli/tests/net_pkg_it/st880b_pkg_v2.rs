@@ -1398,3 +1398,42 @@ fn st994_pack_dry_run_va_ghi_nguyen_tu() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[cfg(unix)]
+#[test]
+fn st1109_add_remove_tu_choi_vis_lock_khong_phai_tep_thuong() {
+    let d = tmp_dir("st1109-lock");
+    let app = d.join("app");
+    ghi(
+        &app.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nfoo = { path = \"../foo\" }\n",
+    );
+    ghi(&app.join("src/main.vis"), "fn main():\n    print(1)\n");
+    let dep = d.join("foo");
+    ghi(
+        &dep.join("vis.toml"),
+        "[package]\nname = \"foo\"\nversion = \"1.0.0\"\nentry = \"src/lib.vis\"\n",
+    );
+    ghi(&dep.join("src/lib.vis"), "pub fn so() -> int:\n    1\n");
+    let lock = app.join("vis.lock");
+    assert!(Command::new("mkfifo")
+        .arg(&lock)
+        .status()
+        .expect("mkfifo")
+        .success());
+    let (c, o, e) = vis(&app, &["add", "foo", "--path", "../foo"]);
+    assert_eq!(c, 2, "add phải từ chối vis.lock FIFO: {o}{e}");
+    assert!(e.contains("tệp thường"), "phải nêu lý do tệp thường: {e}");
+    let (c2, o2, e2) = vis(&app, &["remove", "foo"]);
+    assert_eq!(c2, 2, "remove phải từ chối vis.lock FIFO: {o2}{e2}");
+    assert!(e2.contains("tệp thường"), "phải nêu lý do tệp thường: {e2}");
+    use std::os::unix::fs::FileTypeExt;
+    assert!(
+        std::fs::symlink_metadata(&lock)
+            .unwrap()
+            .file_type()
+            .is_fifo(),
+        "FIFO vis.lock phải còn nguyên"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
