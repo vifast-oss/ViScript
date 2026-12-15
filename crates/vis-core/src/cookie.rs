@@ -127,8 +127,20 @@ impl CookieJar {
                 "secure" => secure = true,
                 "httponly" => http_only = true,
                 "max-age" => {
-                    if let Ok(n) = v.trim().parse::<i64>() {
-                        max_age = Some(n);
+                    // **ST-1134**: RFC 6265 delta-seconds chỉ chữ số (tùy chọn '-' đầu),
+                    // không nhận `+5` do parse::<i64> của Rust chấp nhận.
+                    let t = v.trim();
+                    let (am, so) = match t.strip_prefix('-') {
+                        Some(x) => (true, x),
+                        None => (false, t),
+                    };
+                    if !so.is_empty()
+                        && so.bytes().all(|b| b.is_ascii_digit())
+                        && (!am || !so.is_empty())
+                    {
+                        if let Ok(n) = t.parse::<i64>() {
+                            max_age = Some(n);
+                        }
                     }
                 }
                 "expires" => {
@@ -258,11 +270,20 @@ fn gia_tri_hop_le(value: &str) -> bool {
 
 /// Parse `Expires` dạng IMF-fixdate: `Wed, 21 Oct 2015 07:28:00 GMT`.
 fn doc_http_date(s: &str) -> Option<SystemTime> {
+    let chi_so = |x: &str| !x.is_empty() && x.bytes().all(|b| b.is_ascii_digit());
     let mut p = s.split_whitespace();
     let _thu = p.next()?;
-    let ngay = p.next()?.trim_end_matches(',').parse::<u32>().ok()?;
+    let ngay_s = p.next()?.trim_end_matches(',');
+    if !chi_so(ngay_s) {
+        return None;
+    }
+    let ngay = ngay_s.parse::<u32>().ok()?;
     let thang = thang_so(p.next()?)?;
-    let nam = p.next()?.parse::<i32>().ok()?;
+    let nam_s = p.next()?;
+    if !chi_so(nam_s) {
+        return None;
+    }
+    let nam = nam_s.parse::<i32>().ok()?;
     // **ST-1090**: IMF-fixdate chỉ có năm 4 chữ số; chặn năm ngoài 0..=9999 để
     // `ngay_den_giay` (y - 1 / y - 399) không tràn i32 và không tạo SystemTime vô hạn.
     if !(0..=9999).contains(&nam) {
@@ -270,9 +291,15 @@ fn doc_http_date(s: &str) -> Option<SystemTime> {
     }
     let gio = p.next()?;
     let mut t = gio.split(':');
-    let h = t.next()?.parse::<u32>().ok()?;
-    let m = t.next()?.parse::<u32>().ok()?;
-    let giay = t.next()?.parse::<u32>().ok()?;
+    let hs = t.next()?;
+    let ms = t.next()?;
+    let ss = t.next()?;
+    if !chi_so(hs) || !chi_so(ms) || !chi_so(ss) {
+        return None;
+    }
+    let h = hs.parse::<u32>().ok()?;
+    let m = ms.parse::<u32>().ok()?;
+    let giay = ss.parse::<u32>().ok()?;
     if ngay == 0 || ngay > 31 || h > 23 || m > 59 || giay > 60 {
         return None;
     }
@@ -421,6 +448,26 @@ mod tests {
         assert!(super::doc_http_date("Wed, 01 Jan -2147483648 00:00:00 GMT").is_none());
         assert!(super::doc_http_date("Wed, 01 Jan 10000 00:00:00 GMT").is_none());
         assert!(super::doc_http_date("Fri, 31 Dec 9999 23:59:59 GMT").is_some());
+        assert!(super::doc_http_date("Thu, +01 Jan 2100 00:00:00 GMT").is_none());
+        assert!(super::doc_http_date("Thu, 01 Jan +2100 00:00:00 GMT").is_none());
+        assert!(super::doc_http_date("Thu, 01 Jan 2100 +1:00:00 GMT").is_none());
+    }
+
+    #[test]
+    fn st1134_max_age_khong_nhan_dau_cong() {
+        let mut j = CookieJar::new();
+        set(&mut j, "example.com", "/", "a=1; Max-Age=+5");
+        assert!(j.header("example.com", "/", true).is_some());
+        assert!(
+            j.ds[0].expires.is_none(),
+            "+5 phải bị bỏ qua (session cookie)"
+        );
+        let mut k = CookieJar::new();
+        set(&mut k, "example.com", "/", "b=1; Max-Age=5");
+        assert!(k.ds[0].expires.is_some(), "Max-Age=5 phải có hạn");
+        let mut q = CookieJar::new();
+        set(&mut q, "example.com", "/", "c=1; Max-Age=-5");
+        assert_eq!(q.header("example.com", "/", true), None, "-5 nghĩa xoá");
     }
 
     #[test]
