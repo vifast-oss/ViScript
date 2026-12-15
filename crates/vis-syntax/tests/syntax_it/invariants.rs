@@ -223,6 +223,160 @@ fn gen_node(rng: &mut Rng, depth: usize, ntok: usize) -> Node {
     Node::new(NodeKind::Program, Span::new(start, end), elems)
 }
 
+/// **ST-942 (F1)** — cây laminar theo cấu trúc: khoảng chỉ-số ident chia đoạn liên tiếp
+/// đệ quy ⇒ sibling rời nhau, start phần tử không giảm, span hợp lệ (điều kiện đường
+/// nhanh `cay_hop_le` đạt theo cấu trúc). Comment xen timeline nhưng không nằm trong cây.
+fn gen_laminar(rng: &mut Rng, depth: usize) -> (Node, Vec<Token>) {
+    let n_ident = 6 + (rng.next() as usize % 9);
+    let mut toks: Vec<Token> = Vec::new();
+    let mut idents: Vec<u32> = Vec::new();
+    let mut cur = (rng.next() % 4) as usize;
+    for _ in 0..n_ident {
+        if rng.next().is_multiple_of(3) {
+            let w = 1 + (rng.next() as usize % 3);
+            toks.push(Token::new(Kind::Comment, "", Span::new(cur, cur + w), 1, 1));
+            cur += w + (rng.next() as usize % 3);
+        }
+        let w = 1 + (rng.next() as usize % 4);
+        idents.push(toks.len() as u32);
+        toks.push(Token::new(Kind::Ident, "", Span::new(cur, cur + w), 1, 1));
+        cur += w + (rng.next() as usize % 3);
+    }
+    if rng.next().is_multiple_of(2) {
+        let w = 1 + (rng.next() as usize % 3);
+        toks.push(Token::new(Kind::Comment, "", Span::new(cur, cur + w), 1, 1));
+    }
+    fn build(
+        rng: &mut Rng,
+        toks: &[Token],
+        idents: &[u32],
+        a: usize,
+        b: usize,
+        depth: usize,
+    ) -> Node {
+        let start = toks[idents[a] as usize].span.start;
+        let end = toks[idents[b - 1] as usize].span.end;
+        let mut elems = Vec::new();
+        let mut i = a;
+        while i < b {
+            if depth > 0 && b - i >= 3 && rng.next().is_multiple_of(3) {
+                let take = 1 + (rng.next() as usize % ((b - i) / 2).max(1));
+                elems.push(Elem::Node(Box::new(build(
+                    rng,
+                    toks,
+                    idents,
+                    i,
+                    i + take,
+                    depth - 1,
+                ))));
+                i += take;
+            } else {
+                elems.push(Elem::Token(idents[i]));
+                i += 1;
+            }
+        }
+        Node::new(NodeKind::Program, Span::new(start, end), elems)
+    }
+    let root = build(rng, &toks, &idents, 0, idents.len(), depth);
+    (root, toks)
+}
+
+#[test]
+fn st923_attach_laminar_khop_oracle() {
+    let mut rng = Rng(0x0f1e_2d3c_4b5a_6978);
+    for ca in 0..800 {
+        let (root, tokens) = gen_laminar(&mut rng, 3);
+        let mut got = Cst::new(root.clone(), tokens.clone());
+        got.attach_comments();
+        let mut want = Cst::new(root, tokens);
+        oracle_attach(&mut want);
+        assert_eq!(got.root, want.root, "lệch oracle laminar ở ca {ca}");
+        let starts: Vec<usize> = got
+            .leaves()
+            .iter()
+            .map(|i| got.tokens[*i as usize].span.start)
+            .collect();
+        assert!(
+            starts.windows(2).all(|w| w[0] <= w[1]),
+            "lá phải theo thứ tự start ở ca {ca}: {starts:?}"
+        );
+        let truoc = got.clone();
+        got.attach_comments();
+        assert_eq!(got, truoc, "không idempotent ở ca {ca}");
+    }
+}
+
+#[test]
+fn st923_bon_ca_bien_duong_nhanh() {
+    let tok = |k: Kind, s: usize, e: usize| Token::new(k, "", Span::new(s, e), 1, 1);
+
+    // 1) Comment trùng start với token: đứng sau token cùng start, trước node kế.
+    let toks = vec![
+        tok(Kind::Ident, 10, 11),
+        tok(Kind::Comment, 10, 12),
+        tok(Kind::Ident, 35, 36),
+    ];
+    let b = Node::new(NodeKind::Suite, Span::new(30, 40), vec![Elem::Token(2)]);
+    let root = Node::new(
+        NodeKind::Program,
+        Span::new(0, 50),
+        vec![Elem::Token(0), Elem::Node(Box::new(b))],
+    );
+    let mut c = Cst::new(root, toks);
+    c.attach_comments();
+    assert_eq!(c.leaves(), vec![0, 1, 2]);
+
+    // 2) Straddle-phải tại đúng biên trái của con: gắn ở cha sau con.
+    let toks = vec![
+        tok(Kind::Ident, 35, 36),
+        tok(Kind::Comment, 30, 45),
+        tok(Kind::Ident, 55, 56),
+    ];
+    let b = Node::new(NodeKind::Suite, Span::new(30, 40), vec![Elem::Token(0)]);
+    let cnode = Node::new(NodeKind::Suite, Span::new(50, 60), vec![Elem::Token(2)]);
+    let root = Node::new(
+        NodeKind::Program,
+        Span::new(0, 100),
+        vec![Elem::Node(Box::new(b)), Elem::Node(Box::new(cnode))],
+    );
+    let mut c2 = Cst::new(root, toks);
+    c2.attach_comments();
+    assert_eq!(c2.leaves(), vec![0, 1, 2]);
+
+    // 3) Straddle tầng cháu: vẫn gắn trong A giữa A1 và A2, không văng lên root.
+    let toks = vec![
+        tok(Kind::Ident, 5, 6),
+        tok(Kind::Comment, 15, 25),
+        tok(Kind::Ident, 25, 26),
+    ];
+    let a1 = Node::new(NodeKind::Suite, Span::new(0, 20), vec![Elem::Token(0)]);
+    let a2 = Node::new(NodeKind::Suite, Span::new(20, 40), vec![Elem::Token(2)]);
+    let a = Node::new(
+        NodeKind::Suite,
+        Span::new(0, 40),
+        vec![Elem::Node(Box::new(a1)), Elem::Node(Box::new(a2))],
+    );
+    let root = Node::new(
+        NodeKind::Program,
+        Span::new(0, 40),
+        vec![Elem::Node(Box::new(a))],
+    );
+    let mut c3 = Cst::new(root, toks);
+    c3.attach_comments();
+    assert_eq!(c3.leaves(), vec![0, 1, 2]);
+
+    // 4) Comment ngoài span root: trước phần tử đầu và nối cuối tại root.
+    let toks = vec![
+        tok(Kind::Comment, 0, 5),
+        tok(Kind::Ident, 12, 13),
+        tok(Kind::Comment, 25, 30),
+    ];
+    let root = Node::new(NodeKind::Program, Span::new(10, 20), vec![Elem::Token(1)]);
+    let mut c4 = Cst::new(root, toks);
+    c4.attach_comments();
+    assert_eq!(c4.leaves(), vec![0, 1, 2]);
+}
+
 #[test]
 fn st923_attach_mot_luot_khop_oracle_ngau_nhien() {
     let mut rng = Rng(0x1234_5678_9abc_def0);
