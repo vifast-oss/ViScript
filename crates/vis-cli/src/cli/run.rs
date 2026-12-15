@@ -127,6 +127,33 @@ pub(crate) fn ma_thoat_khi_loi(diags: &[(String, u32, u32, String)]) -> u8 {
     }
 }
 
+/// **ST-1099** — đọc tệp nhỏ có trần `max` byte (FIFO/thiết bị không treo, quá trần lỗi).
+fn doc_tran_ngan(p: &std::path::Path, max: usize) -> std::io::Result<String> {
+    use std::io::Read;
+    let md = std::fs::metadata(p)?;
+    if !md.is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "không phải tệp thường",
+        ));
+    }
+    let f = std::fs::File::open(p)?;
+    let mut b = Vec::new();
+    f.take(max as u64 + 1).read_to_end(&mut b)?;
+    if b.len() > max {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("vượt trần {max} byte"),
+        ));
+    }
+    String::from_utf8(b).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "stream did not contain valid UTF-8",
+        )
+    })
+}
+
 /// **ST-73 (VD-107)**: probe Landlock **chỉ đọc tệp** (không syscall, không `unsafe`).
 /// Trả `(dòng in, mã thoát)`: Linux có ⇒ 0, không ⇒ 3, không đọc được ⇒ 4; nền khác ⇒ 3.
 pub(crate) fn probe_landlock() -> (String, u8) {
@@ -134,7 +161,7 @@ pub(crate) fn probe_landlock() -> (String, u8) {
     if os != "linux" {
         return (format!("landlock: không hỗ trợ trên {os}"), 3);
     }
-    match std::fs::read_to_string("/sys/kernel/security/lsm") {
+    match doc_tran_ngan(std::path::Path::new("/sys/kernel/security/lsm"), 8192) {
         Ok(raw) => {
             let lsm: Vec<String> = raw
                 .trim()
@@ -333,7 +360,7 @@ pub(crate) fn ap_sandbox(_q: &quyen::Quyen) -> Result<(), ExitCode> {
 
 #[cfg(test)]
 mod vd270_tests {
-    use super::dong_thoi_gian;
+    use super::{doc_tran_ngan, dong_thoi_gian};
 
     /// **VD-270**: biên đơn vị — dưới 1 ms là `us` (chia nguyên), từ 1 ms là `ms` (làm tròn xuống).
     #[test]
@@ -344,6 +371,24 @@ mod vd270_tests {
         assert_eq!(dong_thoi_gian(1_000), "# time: 1 ms");
         assert_eq!(dong_thoi_gian(1_999), "# time: 1 ms");
         assert_eq!(dong_thoi_gian(1_234_567), "# time: 1234 ms");
+    }
+
+    #[test]
+    fn st1099_doc_tran_ngan_chan_qua_tran() {
+        let d = std::env::temp_dir().join(format!("vis-run-1099-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("lsm");
+        std::fs::write(&p, "capability,landlock\n").unwrap();
+        assert_eq!(
+            doc_tran_ngan(&p, 8192).unwrap().trim(),
+            "capability,landlock"
+        );
+        let f = std::fs::OpenOptions::new().write(true).open(&p).unwrap();
+        f.set_len(8193).unwrap();
+        drop(f);
+        assert!(doc_tran_ngan(&p, 8192).is_err());
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     /// **ST-418c (VD-499)**: `VIS_TIME_US=1` ép in µs; mặc định giữ nguyên ms.
