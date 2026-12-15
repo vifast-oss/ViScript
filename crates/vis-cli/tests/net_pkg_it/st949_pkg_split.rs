@@ -65,6 +65,7 @@ fn snap_cay(root: &Path) -> Vec<(String, Vec<u8>)> {
 struct Fixture {
     d: PathBuf,
     home: PathBuf,
+    pkg: PathBuf,
     app: PathBuf,
     reg: PathBuf,
 }
@@ -117,16 +118,63 @@ fn fixture(tag: &str) -> Fixture {
         ],
     );
     assert_eq!(c, 0, "{o}{e}");
-    Fixture { d, home, app, reg }
+    Fixture {
+        d,
+        home,
+        pkg,
+        app,
+        reg,
+    }
 }
 
 impl Fixture {
     fn vis(&self, args: &[&str]) -> (i32, String, String) {
         vis_home(&self.app, &self.home, args)
     }
+    fn bump_va_publish(&self, ver: &str) -> (i32, String, String) {
+        ghi(
+            &self.pkg.join("vis.toml"),
+            &format!(
+                "[package]\nname = \"foo\"\nversion = \"{ver}\"\nentry = \"src/lib.vis\"\ninclude = [\"src/**\", \"vis.toml\"]\n"
+            ),
+        );
+        vis_home(
+            &self.pkg,
+            &self.home,
+            &[
+                "pkg",
+                "publish",
+                "--registry",
+                self.reg.to_str().unwrap(),
+                "--sign-key",
+                "keys/ed25519.key",
+            ],
+        )
+    }
+    fn chi_muc(&self) -> PathBuf {
+        self.reg.join("index/3/f/foo.json")
+    }
     fn don(&self) {
         let _ = std::fs::remove_dir_all(&self.d);
     }
+}
+
+fn ghi_cu(p: &Path, bytes: &[u8]) {
+    if let Some(d) = p.parent() {
+        std::fs::create_dir_all(d).expect("mkdir");
+    }
+    std::fs::write(p, bytes).expect("ghi");
+    let f = std::fs::OpenOptions::new().write(true).open(p).expect("mở");
+    let t = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 86400);
+    f.set_modified(t).expect("set_modified");
+}
+
+fn pid_chet() -> u32 {
+    let mut p = 999_999u32;
+    while p > 100 && Path::new("/proc").join(p.to_string()).exists() {
+        p -= 1;
+    }
+    p
 }
 
 #[test]
@@ -169,5 +217,40 @@ fn st949_vendor_loi_giu_ban_cu() {
     std::fs::set_permissions(&vroot, std::fs::Permissions::from_mode(0o755)).unwrap();
     assert_ne!(c, 0, "vendor phải lỗi khi gốc vendor chỉ-đọc: {o}{e}");
     assert_eq!(sau, truoc, "lỗi giữa chừng phải giữ nguyên bản cũ");
+    f.don();
+}
+
+#[test]
+fn st949_publish_don_tmp_mo_coi() {
+    let f = fixture("pubdon");
+    let pid = pid_chet();
+    let idx = f.chi_muc();
+    let t1 = f.reg.join(format!("archives/foo/1.0.0.tar.gz.tmp-{pid}-1"));
+    let t2 = idx.parent().unwrap().join(format!("foo.json.tmp-{pid}-1"));
+    ghi_cu(&t1, b"rac");
+    ghi_cu(&t2, b"rac");
+    let (c, o, e) = f.bump_va_publish("1.1.0");
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(!t1.exists(), "tmp archive mồ côi phải bị dọn");
+    assert!(!t2.exists(), "tmp index mồ côi phải bị dọn");
+    assert!(f.reg.join("archives/foo/1.1.0.tar.gz").is_file());
+    let vt = doc(&idx);
+    assert!(vt.contains("\"1.1.0\""), "index thiếu 1.1.0: {vt}");
+    f.don();
+}
+
+#[test]
+fn st949_publish_tmp_song_duoc_giu() {
+    let f = fixture("pubsong");
+    let pid = std::process::id();
+    let idx = f.chi_muc();
+    let t1 = f.reg.join(format!("archives/foo/1.0.0.tar.gz.tmp-{pid}-1"));
+    let t2 = idx.parent().unwrap().join(format!("foo.json.tmp-{pid}-1"));
+    ghi(&t1, "song");
+    ghi(&t2, "song");
+    let (c, o, e) = f.bump_va_publish("1.1.0");
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(t1.exists(), "tmp của tiến trình sống phải được giữ");
+    assert!(t2.exists(), "tmp của tiến trình sống phải được giữ");
     f.don();
 }

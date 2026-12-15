@@ -33,6 +33,17 @@ fn ghi_co_sync(p: &Path, bytes: &[u8]) -> std::io::Result<()> {
     }
     kq
 }
+/// **ST-949** — ghi tmp đã sync, rename vào đích rồi fsync thư mục cha; lỗi ở
+/// bước nào cũng dọn tmp. (Hai điểm gọi ở publish trước đây lặp cùng mẫu này.)
+fn ghi_tmp_sync_rename(tmp: &Path, dest: &Path, bytes: &[u8]) -> Result<(), String> {
+    ghi_co_sync(tmp, bytes).map_err(|e| format!("không ghi được `{}`: {e}", tmp.display()))?;
+    std::fs::rename(tmp, dest).map_err(|e| {
+        let _ = std::fs::remove_file(tmp);
+        format!("không ghi được `{}`: {e}", dest.display())
+    })?;
+    dong_bo_cha(dest);
+    Ok(())
+}
 /// **ST-898** — fsync thư mục cha (Unix) để tên tệp sau rename bền qua sự cố.
 fn dong_bo_cha(p: &Path) {
     #[cfg(unix)]
@@ -164,6 +175,59 @@ fn khoa_publish(idx_p: &Path) -> Result<KhoaPublish, String> {
     }
 }
 
+/// **ST-949** — dọn `*.tmp-<pid>-*` mồ côi (crash giữa ghi và rename) trong một
+/// thư mục đích của registry. Best-effort tuyệt đối: lỗi đọc thư mục/metadata
+/// đều bỏ qua, không bao giờ làm hỏng phiên publish đang chạy.
+fn don_tmp_publish(dir: &Path) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for e in rd.flatten() {
+        let p = e.path();
+        let Ok(md) = p.symlink_metadata() else {
+            continue;
+        };
+        if !md.file_type().is_file() {
+            continue; // chỉ tệp thường — không symlink, không thư mục
+        }
+        if !tmp_publish_con_song(&p) {
+            let _ = std::fs::remove_file(&p);
+        }
+    }
+}
+
+/// Tmp thuộc tiến trình còn sống thì giữ. Không parse được pid ⇒ giữ (fail-safe:
+/// sót một tệp rác còn hơn xoá nhầm tệp đang ghi).
+fn tmp_publish_con_song(p: &Path) -> bool {
+    let Some(ten) = p.file_name().and_then(|s| s.to_str()) else {
+        return true;
+    };
+    let Some(pid) = ten
+        .split(".tmp-")
+        .nth(1)
+        .and_then(|s| s.split('-').next())
+        .and_then(|s| s.parse::<u32>().ok())
+    else {
+        return true;
+    };
+    if pid == std::process::id() {
+        return true;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        Path::new("/proc").join(pid.to_string()).exists()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        // Không có API dò pid sống trong std cho nền khác: chỉ coi là chết khi
+        // mtime đã quá 24 giờ. Mới/tương lai ⇒ giữ (fail-safe giữ-thừa vô hại).
+        match p.metadata().and_then(|m| m.modified()) {
+            Ok(t) => t.elapsed().map(|d| d.as_secs() >= 86400).unwrap_or(true),
+            Err(_) => true,
+        }
+    }
+}
+
 pub(super) fn lenh_publish(args: &[String]) -> Result<(), String> {
     let tc = phan_tich(args, "pkg publish")?;
     if !tc.pos.is_empty() {
@@ -198,6 +262,10 @@ pub(super) fn lenh_publish(args: &[String]) -> Result<(), String> {
     // **ST-896** — giữ khoá suốt đọc index → kiểm trùng → ghi archive/index để hai publish
     // song song không ghi đè mất version của nhau.
     let _khoa_publish = khoa_publish(&idx_p)?;
+    don_tmp_publish(arc_p.parent().unwrap_or(Path::new("")));
+    if let Some(d) = idx_p.parent() {
+        don_tmp_publish(d);
+    }
     let mut versions: Vec<(Version, Value)> = Vec::new();
     if idx_p.is_file() {
         let text = std::fs::read_to_string(&idx_p)
@@ -242,13 +310,7 @@ pub(super) fn lenh_publish(args: &[String]) -> Result<(), String> {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let tmp_arc = arc_p.with_extension(format!("tar.gz.tmp-{}-{stamp}", std::process::id()));
-    ghi_co_sync(&tmp_arc, &dg.bytes)
-        .map_err(|e| format!("không ghi được `{}`: {e}", tmp_arc.display()))?;
-    std::fs::rename(&tmp_arc, &arc_p).map_err(|e| {
-        let _ = std::fs::remove_file(&tmp_arc);
-        format!("không ghi được `{}`: {e}", arc_p.display())
-    })?;
-    dong_bo_cha(&arc_p);
+    ghi_tmp_sync_rename(&tmp_arc, &arc_p, &dg.bytes)?;
     let mut kv = vec![
         (Value::Str("version".into()), Value::Str(dg.version.clone())),
         (Value::Str("entry".into()), Value::Str(dg.entry.clone())),
@@ -288,13 +350,68 @@ pub(super) fn lenh_publish(args: &[String]) -> Result<(), String> {
     json(&root, false, &mut out);
     out.push('\n');
     let tmp = idx_p.with_extension(format!("json.tmp-{}-{stamp}", std::process::id()));
-    ghi_co_sync(&tmp, out.as_bytes())
-        .map_err(|e| format!("không ghi được `{}`: {e}", tmp.display()))?;
-    std::fs::rename(&tmp, &idx_p).map_err(|e| {
-        let _ = std::fs::remove_file(&tmp);
-        format!("không cập nhật được `{}`: {e}", idx_p.display())
-    })?;
-    dong_bo_cha(&idx_p);
+    ghi_tmp_sync_rename(&tmp, &idx_p, out.as_bytes())?;
     println!("đã publish {} {} → {}", dg.name, dg.version, reg.display());
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tmp_dir(tag: &str) -> std::path::PathBuf {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static DEM: AtomicUsize = AtomicUsize::new(0);
+        let n = DEM.fetch_add(1, Ordering::Relaxed);
+        let d = std::env::temp_dir().join(format!("vis-st949u-{tag}-{}-{n}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).expect("tmp");
+        d
+    }
+
+    #[test]
+    fn st949_ghi_tmp_sync_rename_thanh_cong_va_don_tmp_khi_loi() {
+        let d = tmp_dir("rename");
+        let tmp = d.join("a.tmp-1");
+        let dest = d.join("a");
+        ghi_tmp_sync_rename(&tmp, &dest, b"noi-dung").unwrap();
+        assert_eq!(std::fs::read(&dest).unwrap(), b"noi-dung");
+        assert!(!tmp.exists(), "tmp phải được rename đi");
+        // Đích là thư mục không rỗng ⇒ rename tệp→thư mục lỗi, tmp phải được dọn.
+        let dest_dir = d.join("b");
+        std::fs::create_dir_all(&dest_dir).unwrap();
+        std::fs::write(dest_dir.join("giu.txt"), b"x").unwrap();
+        let tmp2 = d.join("b.tmp-2");
+        assert!(ghi_tmp_sync_rename(&tmp2, &dest_dir, b"moi").is_err());
+        assert!(!tmp2.exists(), "rename lỗi phải dọn tmp");
+        assert_eq!(std::fs::read(dest_dir.join("giu.txt")).unwrap(), b"x");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn st949_don_tmp_publish_chi_xoa_tmp_pid_chet() {
+        let d = tmp_dir("don");
+        let file = |ten: &str| d.join(ten);
+        let cu = file("x.tar.gz.tmp-999999-1");
+        std::fs::write(&cu, b"cu").unwrap();
+        let t = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 86400);
+        let f = std::fs::OpenOptions::new().write(true).open(&cu).unwrap();
+        f.set_modified(t).unwrap();
+        drop(f);
+        let song = file(&format!("y.tar.gz.tmp-{}-1", std::process::id()));
+        std::fs::write(&song, b"song").unwrap();
+        let khong_parse = file("khong.tmp-abc");
+        std::fs::write(&khong_parse, b"x").unwrap();
+        let thu_muc = file("dir.tmp-999999-2");
+        std::fs::create_dir_all(&thu_muc).unwrap();
+        let thuong = file("thuong.txt");
+        std::fs::write(&thuong, b"x").unwrap();
+        don_tmp_publish(&d);
+        assert!(!cu.exists(), "tmp pid chết phải bị dọn");
+        assert!(song.exists(), "tmp pid đang sống phải được giữ");
+        assert!(khong_parse.exists(), "tên không parse được phải được giữ");
+        assert!(thu_muc.exists(), "thư mục không được xoá");
+        assert!(thuong.exists(), "tệp thường khác không được xoá");
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }
