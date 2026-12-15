@@ -50,7 +50,6 @@ các khoá khác tuỳ chọn:
 name = "duan-demo"
 version = "0.1.0"
 entry = "src/main.vis"    # tuỳ chọn (mặc định dò src/main.vis → main.vis → src/lib.vis → lib.vis)
-edition = "2026"
 
 [dependencies]            # chỉ khi dùng gói (vis add)
 # util = "0.1"

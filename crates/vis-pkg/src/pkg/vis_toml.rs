@@ -721,6 +721,22 @@ mod tests {
         }
     }
     #[test]
+    fn st1177_truong_legacy_bi_tu_choi_va_format_dep_khong_sinh_source() {
+        let ek = "[package]\nname = \"a\"\nversion = \"0.1.0\"\nedition = \"2026\"\n";
+        assert!(parse_vis_toml(ek).unwrap_err().contains("edition"));
+        let vk = "[package]\nname = \"a\"\nversion = \"0.1.0\"\nvis = \"0.7.0\"\n";
+        assert!(parse_vis_toml(vk).is_err());
+        let sd = "[package]\nname = \"a\"\nversion = \"0.1.0\"\n[dependencies]\nx = { version = \"^1.0.0\", source = \"https://x\" }\n";
+        assert!(parse_vis_toml(sd).unwrap_err().contains("source"));
+        let d = DepToml {
+            version: Some("^1.0.0".into()),
+            url: Some("https://x".into()),
+            ..Default::default()
+        };
+        assert!(!super::super::sua_toml::format_dep(&d).contains("source"));
+    }
+
+    #[test]
     fn st1055_doc_toml_co_tran_chan_qua_tran() {
         let d = tmp("st1055");
         let p = d.join("vis.toml");
