@@ -89,29 +89,59 @@ open(p,'wb').write(b)
   [ ! -x "$BAD_HOME/bin/visup" ]; check $? "tamper không cài visup"
 
   # 5) không đụng $HOME thật (sentinel)
-  [ ! -e "$HOME/.visup-installed-by-test" ]; check $? "không đụng $HOME thật (sentinel)"
+  [ ! -e "$HOME/.vis-installed-by-test" ]; check $? "không đụng $HOME thật (sentinel)"
 
   # 7) mock HTTP server cục bộ cho chế độ mạng
   MOCK_PORT_FILE="$TMP/mock.port"
   MOCK_LOG="$TMP/mock.log"
   python3 - "$VISUP_BIN" "$MOCK_PORT_FILE" >"$MOCK_LOG" 2>&1 <<'PYMOCK' &
-import http.server, os, sys, hashlib
+import http.server, os, sys, hashlib, io, tarfile, json, platform
 visup_bin = sys.argv[1]
 port_file = sys.argv[2]
 data = open(visup_bin,'rb').read()
 sha = hashlib.sha256(data).hexdigest()
+_sys = platform.system().lower(); _mach = platform.machine().lower()
+target = {'linux': {'x86_64':'x86_64-unknown-linux-gnu','amd64':'x86_64-unknown-linux-gnu','aarch64':'aarch64-unknown-linux-gnu','arm64':'aarch64-unknown-linux-gnu'},
+          'darwin': {'arm64':'aarch64-apple-darwin','x86_64':'x86_64-apple-darwin'},
+          'windows': {'amd64':'x86_64-pc-windows-msvc','x86_64':'x86_64-pc-windows-msvc'}}.get(_sys, {}).get(_mach, 'x86_64-unknown-linux-gnu')
+exe = '.exe' if _sys == 'windows' else ''
+vis_bytes = b'#!/bin/sh\necho "vis 1.4.0"\n'
+buf = io.BytesIO()
+with tarfile.open(fileobj=buf, mode='w:gz') as tf:
+    ti = tarfile.TarInfo('bin/vis' + exe); ti.size = len(vis_bytes); ti.mode = 0o755; ti.mtime = 0
+    tf.addfile(ti, io.BytesIO(vis_bytes))
+archive = buf.getvalue()
+arch_sha = hashlib.sha256(archive).hexdigest()
+arch_name = f'vis-1.4.0-{target}.tar.gz'
+visup_name = f'visup-1.4.0-{target}{exe}'
+
+def channel_doc(ch, host):
+    base = f'http://{host}'
+    return json.dumps({
+        'format': 'visup-channel2', 'channel': ch, 'version': '1.4.0', 'date': '2026-12-15',
+        'targets': {target: {
+            'vis': {'url': f'{base}/dl/{arch_name}', 'archive': arch_name, 'sha256': arch_sha, 'size': len(archive)},
+            'visup': {'url': f'{base}/v1.4.0/{visup_name}', 'file': visup_name, 'sha256': sha, 'size': len(data)},
+        }},
+    }).encode()
 
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
     def do_GET(self):
         p = self.path
+        host = self.headers.get('Host', '127.0.0.1')
         if p == '/channel-stable.json':
-            body = b'{"version":"1.4.0","channel":"stable"}'
+            body = channel_doc('stable', host)
             self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
         if p == '/channel-beta.json':
-            body = b'{"version":"1.4.0","channel":"beta"}'
+            body = channel_doc('beta', host)
             self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if p == '/v1.4.0/channel-stable.json':
+            body = channel_doc('stable', host)
+            self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if p == f'/dl/{arch_name}':
+            self.send_response(200); self.send_header('Content-Type','application/octet-stream'); self.send_header('Content-Length',str(len(archive))); self.end_headers(); self.wfile.write(archive); return
         if p.endswith('/SHA256SUMS'):
             # tạo SHA256SUMS bao gồm tên được yêu cầu nếu có trước đó? đơn giản: trả nhiều dòng khả dĩ
             # client sẽ tìm theo tên file trong URL tải
@@ -158,6 +188,7 @@ PYMOCK
     [ -e "$NET_HOME/bin/vis" ]; check $? "mock HTTP bản cụ thể có shim bin/vis"
     vout="$("$NET_HOME/bin/visup" --version 2>&1)"; rc=$?
     [ "$rc" -eq 0 ]; check $? "mock HTTP bản cụ thể visup --version exit 0 (thật: $rc; $vout)"
+    grep -q '1.4.0' "$NET_HOME/settings.toml" 2>/dev/null; check $? "mock HTTP bản cụ thể đặt default_toolchain 1.4.0"
 
     # 7b) tải theo kênh stable qua mock HTTP
     NET_HOME2="$TMP/net-ch"
@@ -167,6 +198,10 @@ PYMOCK
     [ -x "$NET_HOME2/bin/visup" ]; check $? "mock HTTP kênh stable cài <home>/bin/visup"
     vout="$("$NET_HOME2/bin/visup" --version 2>&1)"; rc=$?
     [ "$rc" -eq 0 ]; check $? "mock HTTP kênh stable visup --version exit 0 (thật: $rc; $vout)"
+    [ -f "$NET_HOME2/channels/stable" ]; check $? "mock HTTP kênh stable ghi channels/stable"
+    dout="$(VIS_HOME="$NET_HOME2" "$NET_HOME2/bin/visup" doctor 2>&1)"; rc=$?
+    [ "$rc" -eq 0 ]; check $? "mock HTTP doctor exit 0 (thật: $rc)"
+    printf '%s' "$dout" | grep -q "VIS_HOME=$NET_HOME2"; check $? "doctor in VIS_HOME đúng"
 
     # 7c) SHA256SUMS bị sửa 1 byte -> từ chối, không tạo bin/visup
     # tạo mock server riêng phục vụ SHA256SUMS sai
@@ -326,8 +361,11 @@ else
   printf 'not ok - không tìm thấy visup binary để test offline\n'; fail=$((fail+1))
 fi
 
-# 6) install.ps1 có đủ tham số
+# 6) install.ps1 có đủ tham số + thuần VIS_HOME/.old
 [ -f "$INSTALL_PS1" ]; check $? "install.ps1 tồn tại"
+grep -q 'VIS_HOME' "$INSTALL_SH"; check $? "install.sh dùng VIS_HOME"
+grep -q '\.old' "$INSTALL_PS1"; check $? "install.ps1 thay visup.exe qua .old"
+! grep -q 'VISUP_HOME\|\.visup' "$INSTALL_SH" "$INSTALL_PS1"; check $? "installer không còn VISUP_HOME/.visup"
 grep -q 'DryRun' "$INSTALL_PS1"; check $? "install.ps1 có tham số DryRun"
 grep -q 'NoModifyPath' "$INSTALL_PS1"; check $? "install.ps1 có tham số NoModifyPath"
 grep -q 'FromDir' "$INSTALL_PS1"; check $? "install.ps1 có tham số FromDir"

@@ -76,7 +76,7 @@
         <div role="tabpanel" id="dl-panel-unix" aria-labelledby="dl-tab-unix">
           <p class="dl-cmd-row"><code id="cmd-unix">curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code>
           <button type="button" class="btn-copy-cmd" data-copy-target="cmd-unix"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>Sao chép</span></button></p>
-          <p class="dl-note">macOS bị Gatekeeper chặn? Gỡ cách ly: <code>xattr -d com.apple.quarantine ~/.visup/bin/vis</code></p>
+          <p class="dl-note">macOS bị Gatekeeper chặn? Gỡ cách ly: <code>xattr -d com.apple.quarantine ~/.vis/bin/vis</code></p>
         </div>
         <div role="tabpanel" id="dl-panel-windows" aria-labelledby="dl-tab-windows" hidden>
           <p class="dl-cmd-row"><code id="cmd-win">irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
@@ -220,9 +220,11 @@ fn main():
         <pre><code>curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code></pre></li>
       <li><strong>Cài đặt.</strong> Bộ cài <code>visup</code> tự tải bản phát hành chính thức từ
         GitHub Releases, xác thực SHA-256 bắt buộc, cài lệnh <code>vis</code> rồi đặt làm mặc định,
-        không cần cài Rust. Mở lại terminal mới (hoặc thêm <code>export PATH="$HOME/.visup/bin:$PATH"</code> vào
-        <code>~/.bashrc</code> / <code>~/.zshrc</code>) để dùng lệnh <code>vis</code> ở mọi thư mục.
-        Chạy lại đúng một dòng cài đặt bất cứ lúc nào để cập nhật cả <code>visup</code> lẫn toolchain.
+        không cần cài Rust. Mở lại terminal mới (installer tự ghi <code>PATH</code> vào
+        <code>~/.zshrc</code> hoặc <code>~/.bashrc</code>/<code>~/.profile</code> theo <code>$SHELL</code>; có thể thêm
+        <code>export PATH="$HOME/.vis/bin:$PATH"</code>) để dùng lệnh <code>vis</code> ở mọi thư mục.
+        Mọi dữ liệu nằm trong <code>$VIS_HOME</code> (mặc định <code>~/.vis</code>): cập nhật bằng
+        <code>visup self update</code> và <code>visup update stable</code>, kiểm tra bằng <code>visup doctor</code>.
         <p>Trên Windows (PowerShell): <code>irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
         rồi chạy <code>.\install.ps1</code>. Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper
         chặn khi tải bằng trình duyệt, gỡ cách ly bằng <code>xattr -d com.apple.quarantine</code> đường dẫn tới <code>vis</code>.</p></li>

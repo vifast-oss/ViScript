@@ -28,9 +28,10 @@ curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/insta
 ```
 
 Installer tự cài `visup`, tải toolchain mới nhất của kênh stable và đặt làm mặc định.
-Mở lại terminal mới để nhận `PATH` mới (installer đã ghi vào `~/.profile`/`~/.bashrc`/`~/.zshrc`),
-hoặc thêm `export PATH="$HOME/.visup/bin:$PATH"` cho terminal hiện tại. Chạy lại đúng một dòng
-trên bất cứ lúc nào để cập nhật cả `visup` lẫn toolchain.
+Mở lại terminal mới để nhận `PATH` mới (installer tự chọn tệp profile theo `$SHELL`: `~/.zshrc` cho
+zsh, `~/.bashrc`/`~/.profile` cho bash và in rõ lệnh nạp), hoặc thêm
+`export PATH="$HOME/.vis/bin:$PATH"` cho terminal hiện tại. Chạy lại đúng một dòng trên bất cứ lúc nào
+để cập nhật cả `visup` lẫn toolchain (`visup self update` + `visup update stable`).
 
 ### Windows (PowerShell)
 
@@ -39,7 +40,7 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-*(Mở lại PowerShell sau khi chạy `install.ps1` để nhận `PATH` mới, hoặc thêm `$env:USERPROFILE\.visup\bin` vào `PATH`. Chạy lại hai dòng trên để cập nhật.)*
+*(Mở lại PowerShell sau khi chạy `install.ps1` để nhận `PATH` mới, hoặc thêm `$env:USERPROFILE\.vis\bin` vào `PATH`. Chạy lại hai dòng trên để cập nhật.)*
 
 > **Mới dùng ViScript?** Đọc [Bắt đầu nhanh](docs/getting-started.md) - 5 phút từ cài đặt
 > tới chương trình đầu tiên, kèm bảng mã thoát và giới hạn thật cần biết.
@@ -48,7 +49,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 ```sh
 vis --version     # vis 0.6.0
-visup --version   # visup 0.6.0
+visup --version   # visup 0.6.0 (+net-sig)
 ```
 
 ### Tiện ích VS Code (tuỳ chọn)
@@ -151,7 +152,7 @@ chmod +x chao.vis
 
 ### Máy ảo bytecode (mặc định) và `--interp`
 
-Mặc định `vis run`/`vis test` chạy trên **máy ảo bytecode** (nhanh hơn engine thông dịch 4–19×, tự động lưu cache bytecode cho lần chạy sau). Thêm `--interp` để chạy bằng trình thông dịch HIR (engine tham chiếu/debug); `--vm` vẫn được nhận để tương thích script cũ:
+Mặc định `vis run`/`vis test`/`vis bench` chạy trên **máy ảo bytecode** (nhanh hơn engine thông dịch 4–19×, tự động lưu cache bytecode cho lần chạy sau). Thêm `--interp` để chạy bằng trình thông dịch HIR (engine tham chiếu/debug). Cờ legacy `--vm` đã bị gỡ (bị từ chối như cờ lạ, exit 2).
 
 ```sh
 vis run chao.vis
@@ -199,18 +200,28 @@ vis explain --lang en VS0412
 vis explain --list
 ```
 
-### Quản lý gói (`vis pkg`) & phiên bản (`visup`)
+### Quản lý gói (`vis add`, `vis pkg`) & phiên bản (`visup`)
 
 ```sh
-vis pkg add <ten>@<phien-ban>   # thêm gói vào dự án
-vis pkg lock                    # giải phụ thuộc MVS từ vis.toml và ghi vis.lock v3
-vis pkg install                 # cài lại đúng phiên bản từ vis.lock (ngoại tuyến)
-vis pkg tree                    # xem cây phụ thuộc
-vis pkg verify                  # kiểm tra toàn vẹn vis.lock ↔ store ↔ .vis/pkg
+vis add <ten>[@<phien-ban>]     # thêm gói vào vis.toml + vis.lock rồi tải vào kho
+vis add github:user/repo@v0.2.0 # gói trực tiếp từ GitHub (không cần registry)
+vis remove <ten>                # gỡ gói và cập nhật vis.lock
+vis sync                        # đồng bộ vis.toml + vis.lock vào $VIS_HOME/store
+vis update                      # cập nhật trong phạm vi ràng buộc hiện có
+vis pkg vendor                  # chép gói vào ./vendor cho môi trường ngoại tuyến
+vis pkg verify                  # kiểm toàn vẹn manifest/tree (và chữ ký nếu có)
+vis pkg pack | publish | keygen # đóng gói, xuất bản Sparse Index, sinh khoá
 
+visup install stable            # cài toolchain từ kênh visup-channel2
+visup check                     # kiểm tra bản mới trên kênh
+visup update                    # cập nhật (idempotent nếu đã mới nhất)
+visup self update               # tự cập nhật chính visup
+visup doctor                    # chẩn đoán VIS_HOME/toolchain/shim
 visup show                      # xem phiên bản vis đang dùng
-visup toolchain list            # liệt kê các phiên bản đã cài
 ```
+
+Dữ liệu `visup` nằm trong một gốc `$VIS_HOME` (mặc định `~/.vis`); ghim phiên bản theo dự án bằng
+`[toolchain] vis = "..."` trong `vis.toml`. Chi tiết: [`docs/VISUP.md`](docs/VISUP.md).
 
 ### Tóm tắt các lệnh hay dùng
 
@@ -219,8 +230,9 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 | `vis run [cờ] <tệp.vis> [-- args…]` | Chạy chương trình (mặc định **VM**; `-e <mã>`, `--interp`, `--stdin`, `--time`, `--grant`, `--dry`, `--sandbox`, `--workers N`) |
 | `vis <tệp.vis\|.vish\|.visb> [-- args…]` | Tự định tuyến như `vis run` |
 | `vis check [--stdin] [--json] <tệp…>` | Kiểm tra cú pháp và kiểu mà không chạy |
-| `vis test [--vm|--interp] [--filter <tên>] [đường-dẫn]` | Chạy các hàm `test fn` và bộ fixture (mặc định **VM**) |
-| `vis bench [--vm|--interp] [--filter <tên>] [--list] [--json] [đường-dẫn]` | Đo micro-benchmark các hàm `bench fn` (mặc định **VM**, đo trong tiến trình) |
+| `vis test [--interp] [--filter <tên>] [đường-dẫn]` | Chạy các hàm `test fn` và bộ fixture (mặc định **VM**) |
+| `vis bench [--interp] [--filter <tên>] [--list] [--json] [đường-dẫn]` | Đo micro-benchmark các hàm `bench fn` (mặc định **VM**, đo trong tiến trình) |
+| `vis add <spec> … \| vis remove <tên> \| vis sync \| vis update` | Thêm/gỡ/đồng bộ/cập nhật gói (`vis.toml` + `vis.lock` v4) |
 | `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <tệp\|thư-mục>` | Định dạng mã nguồn (hỗ trợ `--normalize-space`, `--normalize-use`) |
 | `vis new <thư-mục> [--template bin\|lib\|http\|cli\|etl]` | Tạo nhanh cấu trúc dự án mẫu |
 | `vis watch [--once] <check\|run\|test> <tệp> [-- args…]` | Tự chạy lại khi tệp đổi (polling, debounce) |
@@ -228,7 +240,7 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 | `vis repl` | Mở môi trường chạy tương tác từng dòng |
 | `vis explain [--lang vi\|en\|ja] <VSxxxx>` | Giải thích chi tiết mã lỗi |
 | `vis doc <đường-dẫn> [--public-only]` | Sinh tài liệu Markdown/JSON từ chú thích `##` |
-| `vis pkg <lệnh>` | Quản lý gói (`add`, `lock`, `install`, `update`, `list`, `tree`, `verify`, `remove`, `gc`) |
+| `vis pkg <lệnh>` | Xuất bản & quản trị kho (`pack`, `publish`, `vendor`, `list`, `tree`, `outdated`, `verify`, `keygen`, `gc`) |
 | `vis cache [--path\|--clear]` | Xem hoặc xoá bộ đệm bytecode |
 | `vis version [--json]` | In phiên bản `vis`/toolchain (JSON cho CI) |
 | `vis plugin check\|run <plugin.wasm>` | Kiểm/chạy plugin WASI |

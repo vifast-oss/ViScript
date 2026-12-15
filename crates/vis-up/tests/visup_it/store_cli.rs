@@ -20,7 +20,7 @@ fn tmp(tag: &str) -> PathBuf {
 
 fn run_visup(home: &Path, args: &[&str]) -> (i32, String, String) {
     let mut cmd = Command::new(visup_bin());
-    cmd.env("VISUP_HOME", home)
+    cmd.env("VIS_HOME", home)
         .env_remove("VIS_TOOLCHAIN")
         .env_remove("VISUP_RECURSION_DEPTH")
         .args(args);
@@ -110,7 +110,7 @@ fn cai_hai_ban_list_default_show_which_verify() {
 
     let (c, o, e) = run_visup(&home, &["show"]);
     assert_eq!(c, 0, "show: {e}");
-    assert!(o.contains("VISUP_HOME="), "show thiếu VISUP_HOME: {o}");
+    assert!(o.contains("VIS_HOME="), "show thiếu VIS_HOME: {o}");
     assert!(o.contains("default_toolchain=1.4.0"), "show default: {o}");
 
     let (c, o, e) = run_visup(&home, &["which", "vis"]);
@@ -503,7 +503,7 @@ fn st406c_show_json_parse_duoc_va_giu_text_mac_dinh() {
 
     let (c, o, e) = run_visup(&home, &["show"]);
     assert_eq!(c, 0, "show text: {e}");
-    assert!(o.contains("VISUP_HOME="), "show text home: {o}");
+    assert!(o.contains("VIS_HOME="), "show text home: {o}");
     assert!(
         o.contains("default_toolchain=1.4.0"),
         "show text default: {o}"
@@ -517,7 +517,7 @@ fn st406c_show_json_parse_duoc_va_giu_text_mac_dinh() {
         obj.get("default_toolchain").and_then(|v| v.as_str()),
         Some("1.4.0")
     );
-    assert!(obj.get("visup_home").and_then(|v| v.as_str()).is_some());
+    assert!(obj.get("vis_home").and_then(|v| v.as_str()).is_some());
     let inst = obj
         .get("installed_toolchains")
         .expect("installed_toolchains");

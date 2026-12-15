@@ -23,16 +23,21 @@ function resolveVisCommand(configuredPath, env, homeDir, existsSyncFn) {
   if (cfg && cfg !== 'vis') {
     return cfg;
   }
-  const visupHome =
-    (env && env.VISUP_HOME) || path.join(homeDir || os.homedir(), '.visup');
-  const shim = path.join(
-    visupHome,
-    'bin',
-    process.platform === 'win32' ? 'vis.exe' : 'vis',
-  );
+  const binName = process.platform === 'win32' ? 'vis.exe' : 'vis';
   const exists = existsSyncFn || fs.existsSync;
-  if (exists(shim)) {
-    return shim;
+  const candidates = [];
+  if (env && env.VIS_HOME) {
+    candidates.push(path.join(env.VIS_HOME, 'bin', binName));
+  }
+  const defaultHome = homeDir || os.homedir();
+  if (defaultHome) {
+    const def = path.join(defaultHome, '.vis', 'bin', binName);
+    if (!candidates.includes(def)) candidates.push(def);
+  }
+  for (const candidate of candidates) {
+    if (exists(candidate)) {
+      return candidate;
+    }
   }
   return 'vis';
 }

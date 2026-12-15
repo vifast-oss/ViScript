@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Đường dẫn `$VISUP_HOME`, nhận diện host target và quy ước tên toolchain.
+//! Đường dẫn `$VIS_HOME`, nhận diện host target và quy ước tên toolchain.
 
 use std::path::{Path, PathBuf};
 
-/// Trả về thư mục gốc của `visup`.
+/// Trả về gốc duy nhất của ViScript.
 ///
-/// Ưu tiên `VISUP_HOME`; fallback `$HOME/.visup` (Unix) hoặc `%USERPROFILE%\.visup` (Windows).
-pub fn visup_home() -> Result<PathBuf, String> {
-    if let Some(v) = std::env::var_os("VISUP_HOME") {
+/// Ưu tiên `VIS_HOME`; fallback `$HOME/.vis` (Unix) hoặc `%USERPROFILE%\.vis` (Windows).
+pub fn vis_home() -> Result<PathBuf, String> {
+    if let Some(v) = std::env::var_os("VIS_HOME") {
         if !v.is_empty() {
             return Ok(PathBuf::from(v));
         }
@@ -15,7 +15,7 @@ pub fn visup_home() -> Result<PathBuf, String> {
     let base = std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
         .ok_or_else(|| "visup: không xác định được thư mục HOME/USERPROFILE".to_string())?;
-    Ok(PathBuf::from(base).join(".visup"))
+    Ok(PathBuf::from(base).join(".vis"))
 }
 
 /// Phần mở rộng nhị phân theo nền tảng (`.exe` trên Windows).

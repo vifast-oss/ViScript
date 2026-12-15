@@ -13,10 +13,8 @@ pub enum NguonChon {
     Env,
     /// Ghi đè theo thư mục trong `settings.toml`.
     Override(PathBuf),
-    /// Tệp `vis-toolchain.toml` trong dự án.
-    ToolchainFile(PathBuf),
-    /// Tệp `.vis-version` trong dự án.
-    VersionFile(PathBuf),
+    /// `vis.toml` của dự án (mục `[toolchain] vis = "..."`).
+    VisToml(PathBuf),
     /// `default_toolchain` trong `settings.toml`.
     Default,
 }
@@ -68,20 +66,15 @@ pub fn giai_quyet(home: &Path, cwd: &Path, args: &[String]) -> Result<KetQuaChon
     if let Some((spec, path)) = tim_override(cwd, &st) {
         return ket_qua_tu_spec(home, spec, NguonChon::Override(path));
     }
-    // Bậc 4: vis-toolchain.toml / .vis-version parent-walk
-    if let Some((spec, path, la_toml)) = tim_tep_ghim(cwd) {
-        let nguon = if la_toml {
-            NguonChon::ToolchainFile(path)
-        } else {
-            NguonChon::VersionFile(path)
-        };
-        return ket_qua_tu_spec(home, spec, nguon);
+    // Bậc 4: `vis.toml [toolchain].vis` parent-walk có biên an toàn.
+    if let Some((spec, path)) = tim_vis_toml(cwd) {
+        return ket_qua_tu_spec(home, spec, NguonChon::VisToml(path));
     }
     // Bậc 5: default
     if let Some(spec) = st.default_toolchain.clone() {
         return ket_qua_tu_spec(home, spec, NguonChon::Default);
     }
-    Err("visup: không tìm thấy toolchain (chưa có default, VIS_TOOLCHAIN, override, vis-toolchain.toml/.vis-version, hoặc +<spec>)".to_string())
+    Err("visup: không tìm thấy toolchain (chưa có default, VIS_TOOLCHAIN, override, vis.toml [toolchain].vis, hoặc +<spec>)".to_string())
 }
 
 /// Phân giải chỉ spec (bỏ qua +spec trong args) — dùng cho `visup which/show`.
@@ -143,8 +136,9 @@ fn tim_override(cwd: &Path, st: &settings::Settings) -> Option<(String, PathBuf)
     best.map(|(_, v, p)| (v, p))
 }
 
-/// Tìm `vis-toolchain.toml` hoặc `.vis-version` bằng parent-walk có biên an toàn kiểu #31.
-pub fn tim_tep_ghim(cwd: &Path) -> Option<(String, PathBuf, bool)> {
+/// Tìm `vis.toml` có `[toolchain].vis` bằng parent-walk tối đa 8 bậc; dừng tại `.git`,
+/// `$HOME`, gốc hoặc symlink (không leo qua biên).
+pub fn tim_vis_toml(cwd: &Path) -> Option<(String, PathBuf)> {
     let mut cur = if cwd.is_absolute() {
         cwd.to_path_buf()
     } else {
@@ -156,41 +150,24 @@ pub fn tim_tep_ghim(cwd: &Path) -> Option<(String, PathBuf, bool)> {
         .map(PathBuf::from)
         .map(|p| canon(&p));
 
-    #[cfg(unix)]
-    let mut last_dev: Option<u64> = None;
-
-    for _ in 0..64 {
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::MetadataExt;
-            if let Ok(m) = std::fs::metadata(&cur) {
-                let dev = m.dev();
-                if let Some(ld) = last_dev {
-                    if dev != ld {
-                        break;
-                    }
-                }
-                last_dev = Some(dev);
+    for _ in 0..8 {
+        if let Ok(m) = std::fs::symlink_metadata(&cur) {
+            if m.file_type().is_symlink() {
+                break;
             }
         }
-
-        let toml_p = cur.join("vis-toolchain.toml");
+        let toml_p = cur.join("vis.toml");
         if toml_p.is_file() {
-            if let Some(spec) = doc_channel_toml(&toml_p) {
-                return Some((spec, toml_p, true));
+            if let Some(spec) = doc_vis_toml_toolchain(&toml_p) {
+                return Some((spec, toml_p));
             }
         }
-        let ver_p = cur.join(".vis-version");
-        if ver_p.is_file() {
-            if let Some(spec) = doc_version_file(&ver_p) {
-                return Some((spec, ver_p, false));
-            }
-        }
-
-        // dừng sau khi kiểm tra tới HOME hoặc gốc
         let at_home = home_dir.as_ref().is_some_and(|h| &cur == h);
         let at_root = cur.parent().is_none() || cur.parent() == Some(cur.as_path());
         if at_home || at_root {
+            break;
+        }
+        if cur.join(".git").exists() {
             break;
         }
         if let Some(p) = cur.parent() {
@@ -222,7 +199,7 @@ fn cat_comment_ngoai_ngoac(line: &str) -> &str {
     line
 }
 
-fn doc_channel_toml(path: &Path) -> Option<String> {
+fn doc_vis_toml_toolchain(path: &Path) -> Option<String> {
     let s = std::fs::read_to_string(path).ok()?;
     let mut in_toolchain = false;
     for raw in s.lines() {
@@ -240,7 +217,7 @@ fn doc_channel_toml(path: &Path) -> Option<String> {
         }
         if in_toolchain {
             if let Some((k, v)) = line.split_once('=') {
-                if k.trim() == "channel" {
+                if k.trim() == "vis" {
                     let v = cat_comment_ngoai_ngoac(v).trim();
                     let val = v.trim_matches('"').trim_matches('\'').trim();
                     if !val.is_empty() {
@@ -249,18 +226,6 @@ fn doc_channel_toml(path: &Path) -> Option<String> {
                 }
             }
         }
-    }
-    None
-}
-
-fn doc_version_file(path: &Path) -> Option<String> {
-    let s = std::fs::read_to_string(path).ok()?;
-    for raw in s.lines() {
-        let line = cat_comment_ngoai_ngoac(raw).trim();
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        return Some(line.to_string());
     }
     None
 }

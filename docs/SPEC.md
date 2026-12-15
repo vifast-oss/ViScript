@@ -925,35 +925,56 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 - Nạp đa tệp: DFS hậu duyệt theo thứ tự `use`, mỗi tệp một lần; cấm vòng (`VS0702`), `use` trùng
   (`VS0703`), thiếu tệp (`VS0701`).
 - `std.*` chỉ là các module chuẩn có trong §8.3; module khác là `VS0705`.
-- `pkg.*` đọc `.vis/pkg` theo `vis.lock` (tìm từ thư mục tệp chính đi ngược tối đa 8 bậc cha tới
-  `vis.lock` thường, dừng ở `.git`/`$HOME`/gốc, cấm symlink thoát biên), kiểm SHA-256 nội dung;
-  lệch ⇒ `VS0701` (gói bị sửa).
+- `pkg.*` nạp theo `vis.lock` v4 (tìm từ thư mục tệp chính đi ngược tối đa 8 bậc cha tới
+  `vis.toml`/`vis.lock`, dừng ở `.git`/`$HOME`/gốc, cấm symlink thoát biên): `path` live-read
+  nguồn thật, `./vendor/<name>@<ver>/` khi chạy vendored/`.visb`, hoặc kho toàn cục
+  `$VIS_HOME/store/pkg/<name>@<ver>-<tree_sha16>/`; strict dependency isolation cấm nhập gói
+  bắc cầu không khai (`VS0706`), lệch toàn vẹn ⇒ `VS0701`/`VS0706`.
 
-### 8.2 Gói (`vis pkg`)
+### 8.2 Gói (`vis.toml` + `vis.lock` v4 + 4 nguồn)
 
-- **Manifest `vis.toml`**: parser thuần Rust (0 phụ thuộc ngoài mới) khai báo `[package]` (`name`,
-  `version` SemVer chặt 3 thành phần), `[dependencies]`, `[trust]` (`keys`, `sumdb`) và
-  `[diagnostics]` (`lang = "vi"|"en"|"ja"` — ngôn ngữ `cause`/`fix` của `check --with-help`).
-- **Registry**: hỗ trợ registry thư mục cục bộ (mặc định `./registry`) hoặc HTTP(S); mỗi gói có
-  `manifest.json` khai `name`, `version`, `entry`, `deps`, `files[{path, sha256}]` và trường tuỳ
-  chọn `"yanked": bool` (mặc định `false`, sai kiểu ⇒ lỗi).
-- Nội dung tệp được chuẩn hoá (bỏ BOM, CRLF→LF, đúng một LF cuối) khi ingest; hash cây theo
-  `vispkg1` + danh sách `(path, sha256)` sắp theo byte.
-- **Bộ giải MVS (Minimal Version Selection)**: chọn một phiên bản nhỏ nhất thoả mọi ràng buộc SemVer,
-  bỏ qua bản `"yanked": true` trừ khi đã khoá trong `vis.lock`; xung đột ⇒ `VS0704`.
-- **`vis.lock` v3 (`LOCK_PHIEN_BAN = 3`)**: ghi `roots`, `manifest_hash` (SHA-256 chuẩn của
-  `vis.toml`), mọi gói đã cài cùng `deps`, `sig` và `checksum_db`. `vis pkg lock` sinh/cập nhật
-  `vis.lock` trực tiếp từ `vis.toml`; `vis pkg install` chỉ đọc `vis.lock` + `.vis/store/<sha256>`,
-  không cần registry (bảo đảm tái lập ngay cả với bản đã đánh dấu `yanked`).
-- **Toàn vẹn & Chữ ký HTTP(S)**: tải `index.json`, chọn phiên bản, tải tarball; kiểm SHA-256 tarball
-  và từng tệp trước khi ghi `.vis`; hash sai ⇒ `VS0707`. Xác minh chữ ký **Ed25519**
-  (`--registry-key` / `VIS_REGISTRY_KEY` / `[trust].keys`, thông điệp `vispkg-sig1`) và
-  **Checksum DB** (`sumdb.rs`, `VIS_SUMDB_URL` / `[trust].sumdb`) theo chế độ **fail-closed** —
-  sai, thiếu hoặc bị hạ cấp ⇒ **`VS0708`**.
-- **Lệnh ngoại tuyến bổ sung**: `tree [--json]` in cây phụ thuộc từ `GoiKhoa.deps` (tất định, chống
-  vòng); `verify` đối chiếu toàn vẹn 3 phía `vis.lock` ↔ `.vis/store` ↔ `.vis/pkg` (cấm symlink,
-  kiểm `tree_sha` và từng tệp); `gc` dọn blob/phiên bản không còn trong lock; `migrate` nâng lock cũ
-  lên định dạng v3.
+- **Manifest duy nhất `vis.toml`** (0 `manifest.json`, 0 thư mục ẩn `.vis/`): parser thuần Rust khai
+  báo `[package]` (`name` chuẩn `[a-z][a-z0-9_-]*`, `version` SemVer chặt 3 thành phần, `entry`,
+  `license`, `description`, `include`/`exclude`), `[dependencies]`/`[dev-dependencies]` (version,
+  `path`, `url`, bí danh `package`), `[toolchain].vis` (cho `visup`), `[trust]` (`keys`, `sumdb`),
+  `[diagnostics].lang = "vi"|"en"|"ja"|"zh"|"ko"`, `[workspace]`/`[workspace.dependencies]`.
+- **Bốn nguồn gói đồng nhất** (0 dependency Cargo mới):
+  1. `path` (`{ path = "../mylib" }`): đọc trực tiếp cây nguồn, live-read 0 copy.
+  2. `url` `.tar.gz` hoặc viết tắt `github:owner/repo@tag` → URL archive GitHub; tải qua `vis-http`
+     HTTPS (cấm hạ cấp HTTP), bóc một thư mục gốc chuẩn, kiểm an toàn tar (chống
+     path-traversal/symlink/hardlink/device/zip-bomb), ghim `archive_sha256` + `tree_sha256`.
+  3. **Sparse Index `vispkg-sparse2`** HTTPS/cục bộ + `.tar.gz`: đường dẫn
+     `index/1/<name>.json`, `index/2/<name>.json`, `index/3/<c0>/<name>.json`,
+     `index/<c0c1>/<c2c3>/<name>.json`; nội dung `{format:"vispkg-sparse2", name, versions:[{version,
+     entry, deps, yanked, archive, archive_sha256, tree_sha256, signature_ed25519}]}`; ETag/
+     `If-None-Match` (`304 Not Modified`) cache `$VIS_HOME/cache/index/`, archive cache
+     `$VIS_HOME/cache/downloads/`; chữ ký Ed25519 thông điệp
+     `vispkg-sig2:<name>@<version>:<archive_sha256>:<tree_sha256>`, xoay khoá
+     (`--registry-key`/`[trust].keys`/`VIS_PKG_KEYS`); HTTPS hoặc `--require-sig` bắt buộc khoá;
+     `--allow-unsigned-local` chỉ miễn cho registry thư mục cục bộ hoặc host loopback
+     (`localhost`/`127.0.0.1`/`[::1]`), sai/thiếu chữ ký khi đã có khoá ⇒ `VS0708`.
+  4. Sparse Index cục bộ (`--registry ./dir`): cùng cấu trúc `vispkg-sparse2` + `.tar.gz`.
+- **Bộ giải MVS đa major**: khoá `(name, compat_major)` (`major ≥ 1` → `(major, 0)`; `0.x` tách
+  theo minor); trong cùng compat major chọn bản nhỏ nhất không `yanked` (quay lui tất định);
+  các major khác nhau cùng tồn tại và cô lập theo `mod_id`; xung đột ⇒ `VS0704`.
+- **`vis.lock` v4 (`lock_version = 4`, TOML nhiều dòng, 0 `files[]`)**: ghi `manifest_hash`,
+  `checksum_db`, `[root]` (`deps`/`dev_deps = ["alias = name@ver", …]`), `[workspace_member.<tên>]`,
+  `[[package]]` (`name`, `version`, `source`, `entry`, `archive_sha256`, `tree_sha256`, `sig`,
+  `deps`); lock `< 4` hoặc JSON cũ bị từ chối (`VS0706`). `vis sync` sinh/cập nhật lock từ
+  `vis.toml`; `--locked` chặn lệch manifest; `--frozen` chặn cả mạng/ghi.
+- **Auto-sync minh bạch**: `vis run`/`check`/`test`/`bench` tự đồng bộ gói còn thiếu vào Global
+  Store trước khi chạy (fail-closed với `--offline`/`--frozen`/`--locked`), hỗ trợ workspace
+  `-p <member>`; chỉ kiểm chữ ký khi thực sự tải từ registry.
+- **Lệnh cấp 1**: `vis add`, `vis remove`, `vis sync` (alias `vis install`), `vis update` — cập
+  nhật nguyên tử `vis.toml` + `vis.lock` (rollback `vis.toml` khi lỗi); giữ chuyển tiếp mỏng
+  `vis pkg add|remove|install|sync|update`.
+- **Lệnh xuất bản/quản trị kho** (`vis pkg ...`): `pack` (đọc thẳng `vis.toml`, `include`/`exclude`,
+  `.tar.gz` + `archive_sha256`/`tree_sha256` + ký Ed25519 tuỳ chọn), `publish` (kiểm dữ liệu trước,
+  cập nhật Sparse Index nguyên tử, không ghi đè index hỏng), `vendor` (chép vào
+  `./vendor/<name>@<ver>/` kèm `.vis-tree.sha256`, bắt buộc marker), `list`/`tree`/`outdated`
+  (cùng compat major, `--json`), `verify` (manifest/tree/chữ ký), `keygen` (khoá bí mật `0600`,
+  không ghi đè), `gc`. Bộ giải nén chặn symlink/hardlink/device/fifo/path-traversal; `kiem_path`
+  trong lock chỉ nhận component thường (cấm rỗng/`.`/`..`/`//`/`\`/NUL/tuyệt đối).
 
 ### 8.3 Thư viện chuẩn (mặt API đóng băng — `API-STD = 457`)
 
@@ -1012,23 +1033,29 @@ vis <tệp.vis|.vish|.visb> [-- args…]
 vis check [cờ] <tệp…> | vis check --stdin
 vis test [cờ] [thư mục|tệp]
 vis bench [cờ] [thư mục|tệp]
+vis add <spec> … | vis remove <tên> | vis sync [--locked|--frozen|--offline] | vis update [<tên>]
 vis fmt ... | vis lsp --stdio | vis pkg ... | vis cache ... | vis plugin ...
-vis new <dir> [--template bin|lib] | vis doc <path> [--format md|json] [--public-only] | vis repl
-vis bundle <tệp.vis> [-o ra.visb] [--force]
+vis init [--lib|--bin] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path> [--format md|json] [--public-only] | vis repl
+vis bundle [<tệp.vis>] [-o ra.visb] [--force]
 vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]
 vis doctor [--json] | vis version [--json]
 ```
 
-Từ `v0.1.1`, `vis run`/`vis test` mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` vẫn được nhận để tương thích script cũ. Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua). `--help`/`-h`/`help` và `vis <lệnh> --help` in trợ giúp ra **stdout**, exit **0** (không phải lỗi dùng); đối số sau `--` không bị nuốt.
+Từ `v0.1.1`, `vis run`/`vis test`/`vis bench` mặc định chạy **VM (+cache)**; `--interp` chọn engine
+thông dịch HIR (tham chiếu/debug). Cờ legacy `--vm` **đã bị gỡ** (bị từ chối như cờ lạ, exit 2; help
+không còn `--vm`). Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
+`--help`/`-h`/`help` và `vis <lệnh> --help` in trợ giúp ra **stdout**, exit **0** (không phải lỗi
+dùng); đối số sau `--` không bị nuốt.
 
 ### 9.2 `vis run`
 
-Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdin`, `--time`, `--max-budget N`,
+Cờ chính: `--tap`, `--interp`, `--workers N`, `--stdin`, `--time`, `--max-budget N`,
 `--unlimited-budget`, `--dump-bytecode`, `--dump-deps`, `--dry`, `--sandbox`, `--sandbox-check`,
 `--strict-caps`, `--no-strict-caps`, `--audit-caps`, `--grant tên=path`, `--no-cache`,
 `--sqlite-debug`.
 
-- Mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` giữ tương thích.
+- Mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug); `--vm`
+  đã gỡ (exit 2) — giữ `--vm` sau `--` khi là đối số chương trình.
 - `--stdin`: đọc UTF-8 từ stdin như tệp ảo `-`; không đọc/ghi cache; không đi với `--dump-*`/`--dry`.
 - `-e '<mã>'`: biên dịch/chạy mã nguồn inline như tệp ảo `-`; **không** đọc/ghi cache bytecode; không đi với tệp/`--stdin`.
 - **Tự định tuyến**: `vis <tệp.vis|.vish|.visb> [-- args…]` tương đương `vis run <tệp> [-- args…]` (cờ `vis run` đứng trước tệp vẫn được nhận).
@@ -1090,7 +1117,7 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
   `pub(test)` cục bộ mở trong ngữ cảnh này (`vis test`), trừ đường `pkg.*`.
 - Fixture không có `.err`: exit 0 và stdout byte-khớp `.out` (bỏ dòng SPDX đầu của `.out`).
 - Có `.err`: phải đỏ đúng mã; `VS05xx` ⇒ exit `101`, còn lại `2`.
-- Cờ: `--vm` (mặc định), `--interp`, `--strict-caps`, `--no-strict-caps`, `--timeout <ms>` (≥50), `--json`,
+- Cờ: `--interp`, `--strict-caps`, `--no-strict-caps`, `--timeout <ms>` (≥50), `--json`,
   `--json-out <path>`, `--filter <substr>`, `--fail-fast`, `--list`, `--repeat N`,
   `--shuffle [--seed u64]`, `--shard I/N`, `--jobs N`, `--slowest N`.
 - `--list`: chỉ in tên các ca đã chọn, **không chạy**; không đi với `--json-out`/`--slowest`.
@@ -1102,7 +1129,7 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
 
 - Chạy mọi `bench fn` khai báo cấp tệp trong `.vis` thuộc tệp/thư mục (quét đệ quy, bỏ
   `.git`/`target`/`node_modules`/`.vis`/`vendor`), theo thứ tự tệp đã sắp rồi thứ tự khai báo.
-- Cờ: `--vm` (mặc định), `--interp`, `--strict-caps`/`--no-strict-caps`, `--cap <spec>`,
+- Cờ: `--interp`, `--strict-caps`/`--no-strict-caps`, `--cap <spec>`,
   `--filter <substr>` (tên bench hoặc đường dẫn), `--list`, `--json`, `--json-out <path>`,
   `--warmup <N>` (mặc định 2), `--iters <N>` (bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu),
   `--samples <N>` (mặc định 5, 1..=10000).
@@ -1133,16 +1160,27 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
   `--indent-report`.
 - Tệp lỗi cú pháp: không sửa, exit 2.
 
-### 9.6 `vis pkg`
+### 9.6 `vis add|remove|sync|update` và `vis pkg`
 
 ```text
-vis pkg add <tên>[@<req>] [--entry <path>] [--registry <dir|http://…|https://…>] [--registry-key <64-hex>]…
-vis pkg lock | install | update [<tên>] [--registry …] [--registry-key …]…
-vis pkg list [--json] | tree [--json] | verify | remove <tên>
-vis pkg gc [--dry-run] [--lock <path>]… [--root <dir>]… | migrate
+vis add <tên>[@<req>] [--dev] [--path <dir> | --url <https://…>] [--as <alias>] [--registry <dir|https://…>] [--registry-key <64-hex>]…
+vis add github:<owner>/<repo>@<tag> | vis add --url <https://…> [--as <alias>]
+vis remove <tên>
+vis sync | vis install       [--locked | --frozen | --offline] [--verify-store]
+vis update [<tên>] [--registry …] [--registry-key …]…
+
+vis pkg pack [-o <file.tar.gz>] [--sign-key <file>]
+vis pkg publish --registry <dir|https://…> [--sign-key <file>]
+vis pkg vendor [--out ./vendor]
+vis pkg list [--json] | tree [--json] | outdated [--json] | verify
+vis pkg keygen [-o <dir>] | gc [--dry-run] [--root <dir>]... | add|remove|install|sync|update (chuyển tiếp)
 ```
 
-Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ `VS07xx` khi nạp).
+- `add`/`remove`/`update` từ chối `--locked`/`--frozen`; `add --registry-key` ghi bền vào
+  `[trust].keys`; registry `http://` từ xa bị từ chối; `remove` rollback `vis.toml` khi lỗi.
+- `vis pkg keygen` sinh cặp Ed25519 (công khai 64 hex, bí mật `0600`), không ghi đè.
+- Mọi lỗi gói là `vis pkg: …` / `vis add: …` + exit 2 (trừ lỗi ngôn ngữ `VS07xx` khi nạp).
+  Chi tiết mô hình `vis.toml`/`vis.lock`/4 nguồn ở §8.2.
 
 ### 9.7 `vis cache`
 
@@ -1187,23 +1225,32 @@ Xem §8.2. Mọi lỗi gói là `vis pkg: …` + exit 2 (trừ lỗi ngôn ngữ
 - `vis version [--json]`: `vis <version>` hoặc `{"name":"vis","version":"<version>"}`.
 - `vis explain`: xem §7.1.
 
-### 9.11 `visup` — Trình quản lý đa phiên bản
+### 9.11 `visup` v2 — Trình quản lý đa phiên bản
 
 - Binary đồng hành `visup` (`crates/vis-up`, Tầng 4 DAG, `#![forbid(unsafe_code)]`) quản lý nhiều
-  phiên bản `vis` trong `$VISUP_HOME` (mặc định `~/.visup` / `%USERPROFILE%\.visup`) và cung cấp
-  shim multi-call `bin/vis(.exe)` phân giải 5 bậc (`+<spec>` > `VIS_TOOLCHAIN` > `override` >
-  `vis-toolchain.toml`/`.vis-version` parent-walk có biên an toàn > `default`).
-- Lệnh chính: `toolchain install|uninstall|list [--json]` (`--from-dir`/`--from-archive`), `default`,
-  `override set|unset|list`, `show [--json]`, `which vis`, `run`, `verify`, `update`,
-  `self update|uninstall`, `cache clean`, `component list|add|remove` (`wasm-runtime`, `vscode-ext`),
-  `shim sync`.
-- Hỗ trợ xác thực SHA-256 + Ed25519 đa khoá (`visup-sig1`) và HTTPS (`rustls` + `webpki-roots`,
-  hỗ trợ thêm CA PEM tuỳ chỉnh qua `VISUP_CA_CERT`) dưới feature `net-sig` (**fail-closed** khi tắt
-  `net-sig`), cùng `install.sh`/`install.ps1` (ngoại tuyến & trực tuyến bắt buộc SHA-256) và tích
-  hợp VS Code (`resolveVisCommand` ưu tiên shim `visup` theo workspace). Chi tiết tại
+  phiên bản `vis` trong **một gốc duy nhất** `$VIS_HOME` (mặc định `~/.vis` /
+  `%USERPROFILE%\.vis`; bỏ `VISUP_HOME`, `~/.visup`, `vis-toolchain.toml`, `.vis-version`).
+  Cung cấp shim multi-call `bin/vis(.exe)` phân giải 5 bậc: `+<spec>` > `VIS_TOOLCHAIN` >
+  `override` theo thư mục > `vis.toml [toolchain].vis` (parent-walk tối đa 8 bậc, dừng ở
+  `.git`/`$HOME`/gốc/symlink) > `default_toolchain` trong `settings.toml`.
+- Lệnh chính: `install <ver|channel> [--dist-server <url>] [--key <64-hex>]...` (alias
+  `toolchain install`; mặc định tải trực tuyến từ `visup-channel2`, vẫn hỗ trợ
+  `--from-dir`/`--from-archive`), `check [<spec>]`, `update [<spec>]` (idempotent, không 404 khi
+  default là số phiên bản), `doctor [--json]`, `toolchain uninstall|list`, `default`,
+  `override set|unset|list`, `show [--json]`, `which vis`, `run`, `verify`,
+  `self update [--dist-server <url>] [--key …] | --from-file <path> | --url <url>`,
+  `self uninstall --yes`, `cache clean`, `component list|add|remove`, `shim sync`.
+- `settings.toml` có thêm `auto_install` (hoặc `VIS_AUTO_INSTALL=1`): proxy tự tải toolchain chưa
+  cài theo `vis.toml [toolchain]`; mặc định tắt, báo lỗi gợi ý `visup install <spec>`.
+- Kênh phân phối **`visup-channel2`**: `format:"visup-channel2"`, `version` cấp 1,
+  `targets[triple] = { vis: {url, archive, sha256, size}, visup: {url, file, sha256, size} }`;
+  kênh v1 bị từ chối. `visup --version` in thêm `(+net-sig)` khi build có `net-sig`; xác thực
+  SHA-256 + Ed25519 (`visup-sig1`) + HTTPS (`rustls` + `webpki-roots`, CA tuỳ chỉnh qua
+  `VISUP_CA_CERT`) dưới feature `net-sig`, fail-closed khi tắt. `bin/vis-release --with-visup`
+  build kèm `visup --features net-sig`; `bin/vis-release-assets` gộp 4 host + VSIX; `install.sh`/
+  `install.ps1` thuần `$VIS_HOME` (chọn profile theo `$SHELL`, thay `.old` trên Windows); VS Code
+  ưu tiên `configuredPath` → `$VIS_HOME/bin/vis` → `~/.vis/bin/vis` → `PATH`. Chi tiết tại
   [`docs/VISUP.md`](VISUP.md).
-
----
 
 ### 9.12 `vis watch`
 

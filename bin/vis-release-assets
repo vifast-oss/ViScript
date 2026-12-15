@@ -3,6 +3,7 @@
 # Lắp 13 asset phát hành từ stage 4 host + .vsix có sẵn; fail-closed, không build/tag/push.
 #   bin/vis-release-assets --stage DIR --vsix FILE --out DIR [--channel stable]
 #                          [--url-base URL] [--force]
+#   bin/vis-release-assets --self-test    # sinh stage giả 4 host + .vsix rồi lắp thử ngoài repo
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -10,9 +11,10 @@ usage() {
   cat >&2 <<'EOF'
 dùng: bin/vis-release-assets --stage DIR --vsix FILE --out DIR [--channel stable]
                              [--url-base URL] [--force]
+      bin/vis-release-assets --self-test
   --stage DIR   thư mục chứa linux-x64/ macos-arm/ macos-x64/ windows-x64/,
                 mỗi nơi: 1 archive vis-<ver>-<triple> + 1 visup-<ver>-<triple>
-                (+ channel-stable.json của host đó)
+                (+ channel-stable.json visup-channel2 của host đó)
   --vsix FILE   viscript-<ver>.vsix có sẵn (đã pack --verify ở máy khác)
   --out DIR     thư mục đích (đúng 13 file); đã tồn tại cần --force
   --channel     kênh phân phối (mặc định stable)
@@ -24,9 +26,10 @@ EOF
   exit 2
 }
 
-STAGE="" VSIX="" OUT="" CHANNEL="stable" URL_BASE="" FORCE=0
+STAGE="" VSIX="" OUT="" CHANNEL="stable" URL_BASE="" FORCE=0 SELFTEST=0
 while [ $# -gt 0 ]; do
   case "$1" in
+    --self-test) SELFTEST=1; shift ;;
     --stage) [ $# -ge 2 ] || usage; STAGE="$2"; shift 2 ;;
     --vsix) [ $# -ge 2 ] || usage; VSIX="$2"; shift 2 ;;
     --out) [ $# -ge 2 ] || usage; OUT="$2"; shift 2 ;;
@@ -37,7 +40,7 @@ while [ $# -gt 0 ]; do
     *) echo "vis-release-assets: cờ/tham số không hỗ trợ: $1" >&2; usage ;;
   esac
 done
-[ -n "$STAGE" ] && [ -n "$VSIX" ] && [ -n "$OUT" ] || usage
+[ "$SELFTEST" -eq 1 ] || { [ -n "$STAGE" ] && [ -n "$VSIX" ] && [ -n "$OUT" ]; } || usage
 
 PYTHON="${PYTHON:-}"
 if [ -z "$PYTHON" ]; then
@@ -46,6 +49,110 @@ if [ -z "$PYTHON" ]; then
   done
 fi
 [ -n "$PYTHON" ] || { echo "vis-release-assets: không thấy python3/python" >&2; exit 2; }
+
+if [ "$SELFTEST" -eq 1 ]; then
+  TD="$(mktemp -d)" || { echo "vis-release-assets: self-test không tạo được thư mục tạm" >&2; exit 2; }
+  trap 'rm -rf "$TD"' EXIT INT TERM
+  "$PYTHON" - "$root" "$TD" <<'PYST'
+import hashlib, io, json, os, re, sys, tarfile, zipfile
+root, td = sys.argv[1], sys.argv[2]
+cargo = open(os.path.join(root, 'Cargo.toml'), encoding='utf-8').read()
+ver = re.search(r'(?ms)^\[workspace\.package\].*?^version\s*=\s*"([^"]+)"', cargo).group(1)
+pkg = json.load(open(os.path.join(root, 'editors/vscode/package.json'), encoding='utf-8'))
+HOSTS = [
+    ('linux-x64', 'x86_64-unknown-linux-gnu', 'tar.gz', ''),
+    ('macos-arm', 'aarch64-apple-darwin', 'tar.gz', ''),
+    ('macos-x64', 'x86_64-apple-darwin', 'tar.gz', ''),
+    ('windows-x64', 'x86_64-pc-windows-msvc', 'zip', '.exe'),
+]
+stage = os.path.join(td, 'stage')
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+def make_archive(path, zipfmt, exe):
+    exe_b = exe.encode()
+    vis = b'#!/bin/sh\necho vis-selftest\n'
+    visup = b'#!/bin/sh\necho visup-selftest\n'
+    lic_a = b'apache\n'; lic_m = b'mit\n'
+    files = {('bin/vis' + exe): vis, ('bin/visup' + exe): visup,
+             'LICENSE-APACHE': lic_a, 'LICENSE-MIT': lic_m}
+    sums = ''.join(f'{sha(files[n])}  {n}\n' for n in sorted(files)).encode()
+    files['SHA256SUMS'] = sums
+    if zipfmt:
+        with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+            for name, data in files.items():
+                zi = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.create_system = 3
+                zi.external_attr = (0o755 if name.startswith('bin/') else 0o644) << 16
+                z.writestr(zi, data)
+    else:
+        with tarfile.open(path, 'w:gz') as t:
+            for name, data in sorted(files.items()):
+                ti = tarfile.TarInfo(name)
+                ti.size = len(data); ti.mtime = 0; ti.mode = 0o755 if name.startswith('bin/') else 0o644
+                t.addfile(ti, io.BytesIO(data))
+for host, triple, ext, exe in HOSTS:
+    hdir = os.path.join(stage, host)
+    os.makedirs(hdir, exist_ok=True)
+    arc_name = f'vis-{ver}-{triple}.{ext}'
+    arc = os.path.join(hdir, arc_name)
+    make_archive(arc, ext == 'zip', exe)
+    visup_name = f'visup-{ver}-{triple}{exe}'
+    vp = os.path.join(hdir, visup_name)
+    vb = f'#!/bin/sh\nexit 0\n'.encode()
+    open(vp, 'wb').write(vb)
+    os.chmod(vp, 0o755)
+    a = open(arc, 'rb').read()
+    urlb = f'https://github.com/vifast-oss/ViScript/releases/download/v{ver}'
+    ch = {
+        'format': 'visup-channel2', 'channel': 'stable', 'version': ver, 'date': '2026-12-15',
+        'targets': {triple: {
+            'vis': {'url': f'{urlb}/{arc_name}', 'archive': arc_name, 'sha256': sha(a), 'size': len(a)},
+            'visup': {'url': f'{urlb}/{visup_name}', 'file': visup_name, 'sha256': sha(vb), 'size': len(vb)},
+        }},
+    }
+    open(os.path.join(hdir, 'channel-stable.json'), 'w', encoding='utf-8').write(json.dumps(ch, indent=2) + '\n')
+vsix = os.path.join(td, f'viscript-{ver}.vsix')
+manifest = f'<PackageManifest><Metadata><Identity Id="{pkg["name"]}" Version="{pkg["version"]}" Publisher="{pkg["publisher"]}" /></Metadata></PackageManifest>'
+inner_pkg = json.dumps({'name': pkg['name'], 'version': pkg['version'], 'publisher': pkg['publisher'], 'main': './extension.js'})
+dep_pkg = json.dumps({'name': 'vscode-languageclient', 'version': '0.0.0'})
+with zipfile.ZipFile(vsix, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+    z.writestr('extension.vsixmanifest', manifest)
+    z.writestr('extension/package.json', inner_pkg)
+    z.writestr('extension/extension.js', '// selftest\n')
+    z.writestr('extension/language-configuration.json', '{}')
+    z.writestr('extension/syntaxes/viscript.tmLanguage.json', '{}')
+    z.writestr('extension/node_modules/vscode-languageclient/package.json', dep_pkg)
+PYST
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "vis-release-assets: self-test sinh stage lỗi (rc=$rc)" >&2
+    exit 2
+  fi
+  VSIX_GEN="$(ls "$TD"/viscript-*.vsix | head -n 1)"
+  if ! "$0" --stage "$TD/stage" --vsix "$VSIX_GEN" --out "$TD/out"; then
+    echo "vis-release-assets: self-test lắp thất bại" >&2
+    exit 2
+  fi
+  "$PYTHON" - "$TD/out" <<'PYCK'
+import json, os, sys
+out = sys.argv[1]
+files = sorted(os.listdir(out))
+assert len(files) == 13, files
+ch = json.load(open(os.path.join(out, 'channel-stable.json'), encoding='utf-8'))
+assert ch.get('format') == 'visup-channel2', ch.get('format')
+assert len(ch.get('targets', {})) == 4
+for k, t in ch['targets'].items():
+    assert 'vis' in t and 'visup' in t, k
+assert os.path.isfile(os.path.join(out, 'SHA256SUMS'))
+PYCK
+  if [ $? -ne 0 ]; then
+    echo "vis-release-assets: self-test kiểm kết quả lỗi" >&2
+    exit 2
+  fi
+  echo "vis-release-assets: self-test PASS (visup-channel2, 4 host, 13 asset)"
+  exit 0
+fi
 
 "$PYTHON" - "$root" "$STAGE" "$VSIX" "$OUT" "$CHANNEL" "$URL_BASE" "$FORCE" <<'PY'
 import datetime, hashlib, io, json, os, re, shutil, sys, tarfile, zipfile
@@ -121,7 +228,8 @@ def check_archive_inner(path, triple):
     members = {k: v for k, v in members.items() if not k.endswith('/')}
     if any('test-child' in k for k in members):
         fail(f'{os.path.basename(path)}: ruột chứa test-child (cấm trong artifact phát hành)')
-    expected_members = {bin_name, 'LICENSE-APACHE', 'LICENSE-MIT', 'SHA256SUMS'}
+    expected_members = {bin_name, 'bin/visup' + ('.exe' if path.endswith('.zip') else ''),
+                        'LICENSE-APACHE', 'LICENSE-MIT', 'SHA256SUMS'}
     if set(members) != expected_members:
         fail(f'{os.path.basename(path)}: ruột lệch mẫu phát hành '
              f'(thiếu {sorted(expected_members - set(members))}, thừa {sorted(set(members) - expected_members)})')
@@ -213,33 +321,55 @@ for host, triple, ext, exe in HOSTS:
         ch = json.load(open(ch_path, encoding='utf-8'))
     except Exception as e:
         fail(f'channel của {host} không parse được: {e}')
-    if ch.get('format') != 'visup-channel1' or ch.get('channel') != channel \
+    if ch.get('format') != 'visup-channel2' or ch.get('channel') != channel \
             or ch.get('version') != ver:
         fail(f'channel của {host} lệch format/channel/version (ver={ver})')
     entry = (ch.get('targets') or {}).get(triple)
     if not isinstance(entry, dict):
         fail(f'channel của {host} thiếu target {triple}')
-    if entry.get('archive') != arc_name:
-        fail(f'channel {triple}: archive={entry.get("archive")} lệch kỳ vọng {arc_name}')
+    vis_entry = entry.get('vis') or {}
+    visup_entry = entry.get('visup') or {}
+    if vis_entry.get('archive') != arc_name:
+        fail(f'channel {triple}.vis: archive={vis_entry.get("archive")} lệch kỳ vọng {arc_name}')
+    if visup_entry.get('file') != vis_name:
+        fail(f'channel {triple}.visup: file={visup_entry.get("file")} lệch kỳ vọng {vis_name}')
     real_sha, real_size = sha256_file(arc), os.path.getsize(arc)
-    if entry.get('sha256') != real_sha or entry.get('size') != real_size:
-        fail(f'channel {triple}: sha256/size lệch file thật '
-             f'(channel {entry.get("sha256")}/{entry.get("size")} vs thật {real_sha}/{real_size})')
-    if url_base and entry.get('url') != url_base.rstrip('/') + '/' + arc_name:
-        fail(f'channel {triple}: url lệch <url-base>/<archive>: {entry.get("url")}')
-    if not url_base:
-        if not isinstance(entry.get('url'), str):
-            fail(f'channel {triple}: url không phải chuỗi: {entry.get("url")!r}')
-        u = entry.get('url') or ''
-        if not u.endswith(f'/download/v{ver}/{arc_name}'):
-            fail(f'channel {triple}: url phải dạng .../download/v{ver}/{arc_name} '
-                 f'(hoặc truyền --url-base): {u}')
+    if vis_entry.get('sha256') != real_sha or vis_entry.get('size') != real_size:
+        fail(f'channel {triple}.vis: sha256/size lệch file thật '
+             f'(channel {vis_entry.get("sha256")}/{vis_entry.get("size")} vs thật {real_sha}/{real_size})')
+    visup_sha, visup_size = sha256_file(vis), os.path.getsize(vis)
+    if visup_entry.get('sha256') != visup_sha or visup_entry.get('size') != visup_size:
+        fail(f'channel {triple}.visup: sha256/size lệch file thật '
+             f'(channel {visup_entry.get("sha256")}/{visup_entry.get("size")} vs thật {visup_sha}/{visup_size})')
+    if url_base:
+        if vis_entry.get('url') != url_base.rstrip('/') + '/' + arc_name:
+            fail(f'channel {triple}.vis: url lệch <url-base>/<archive>: {vis_entry.get("url")}')
+        if visup_entry.get('url') != url_base.rstrip('/') + '/' + vis_name:
+            fail(f'channel {triple}.visup: url lệch <url-base>/<file>: {visup_entry.get("url")}')
+    else:
+        for label, got, want_suffix in (
+            ('vis', vis_entry.get('url'), f'/download/v{ver}/{arc_name}'),
+            ('visup', visup_entry.get('url'), f'/download/v{ver}/{vis_name}'),
+        ):
+            if not isinstance(got, str):
+                fail(f'channel {triple}.{label}: url không phải chuỗi: {got!r}')
+            if not got.endswith(want_suffix):
+                fail(f'channel {triple}.{label}: url phải dạng ...{want_suffix} '
+                     f'(hoặc truyền --url-base): {got}')
     check_archive_inner(arc, triple)
     targets[triple] = {
-        'url': entry.get('url', ''),
-        'archive': arc_name,
-        'sha256': real_sha,
-        'size': real_size,
+        'vis': {
+            'url': vis_entry.get('url', ''),
+            'archive': arc_name,
+            'sha256': real_sha,
+            'size': real_size,
+        },
+        'visup': {
+            'url': visup_entry.get('url', ''),
+            'file': vis_name,
+            'sha256': visup_sha,
+            'size': visup_size,
+        },
     }
     dates.append(ch.get('date'))
     staged.append((triple, arc, vis))
@@ -324,7 +454,7 @@ if len(set(dates)) != 1:
 date_final = dates[0]
 assert date_final != '1970-01-01' and len(targets) == 4
 channel_doc = {
-    'format': 'visup-channel1',
+    'format': 'visup-channel2',
     'channel': channel,
     'version': ver,
     'date': date_final,

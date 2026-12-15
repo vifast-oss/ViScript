@@ -43,9 +43,10 @@ FORCE=0
 PACK_DIR=""
 CHANNEL=""
 URL_BASE=""
+WITH_VISUP=0
 
 usage() {
-    echo "dùng: vis-release [--out-dir DIR] [--target TRIPLE] [--dry-run] [--force] [--pack-dir DIR] [--channel NAME] [--url-base URL]" >&2
+    echo "dùng: vis-release [--out-dir DIR] [--target TRIPLE] [--dry-run] [--force] [--pack-dir DIR] [--channel NAME] [--url-base URL] [--with-visup]" >&2
 }
 
 while [ "$#" -gt 0 ]; do
@@ -77,6 +78,10 @@ while [ "$#" -gt 0 ]; do
             ;;
         --dry-run)
             DRY_RUN=1
+            shift
+            ;;
+        --with-visup)
+            WITH_VISUP=1
             shift
             ;;
         --force)
@@ -251,6 +256,10 @@ if [ -n "$CHANNEL" ] && [ -z "$PACK_DIR_ABS" ]; then
     echo "vis-release: --channel cần đi kèm --pack-dir" >&2
     exit 1
 fi
+if [ -n "$CHANNEL" ] && [ "$WITH_VISUP" -eq 0 ]; then
+    echo "vis-release: --channel cần --with-visup (kênh visup-channel2 cần cả vis lẫn visup)" >&2
+    exit 1
+fi
 if [ -n "$URL_BASE" ] && [ -z "$PACK_DIR_ABS" ]; then
     echo "vis-release: --url-base cần đi kèm --pack-dir" >&2
     exit 1
@@ -342,7 +351,10 @@ for a in "${build_args[@]}"; do echo -n " $a"; done
 echo
 
 if [ "$DRY_RUN" -eq 1 ]; then
-    echo "vis-release: dry-run — release-bins: ${BINS[*]}; KHÔNG có test-child; EXE_EXT='${EXE_EXT}'"
+    echo "vis-release: dry-run — release-bins: ${BINS[*]}; KHÔNG có test-child; EXE_EXT='${EXE_EXT}'; with-visup=${WITH_VISUP}"
+    if [ "$WITH_VISUP" -eq 1 ]; then
+        echo "vis-release: sẽ build visup: cargo build --release -p vis-up --features net-sig --bin visup"
+    fi
     exit 0
 fi
 
@@ -350,6 +362,20 @@ fi
     echo "vis-release: build release THẤT BẠI" >&2
     exit 1
 }
+
+if [ "$WITH_VISUP" -eq 1 ]; then
+    build_visup=(build --release --manifest-path "$MANIFEST" -p vis-up --features net-sig --bin visup)
+    if [ -n "$TARGET" ]; then
+        build_visup+=(--target "$TARGET")
+    fi
+    echo -n "vis-release: lệnh: $CARGO"
+    for a in "${build_visup[@]}"; do echo -n " $a"; done
+    echo
+    "$CARGO" "${build_visup[@]}" || {
+        echo "vis-release: build visup (net-sig) THẤT BẠI" >&2
+        exit 1
+    }
+fi
 
 # `CARGO_TARGET_DIR` thay cho `target/`; `--target` chèn thêm một tầng.
 if [ -n "${CARGO_TARGET_DIR:-}" ]; then
@@ -376,6 +402,9 @@ vis_release_expected_name() {
     for _b in "${BINS[@]}"; do
         [ "$1" = "$_b$EXE_EXT" ] && return 0
     done
+    if [ "$WITH_VISUP" -eq 1 ] && [ "$1" = "visup$EXE_EXT" ]; then
+        return 0
+    fi
     return 1
 }
 
@@ -480,15 +509,17 @@ vis_release_pack() {
     _exe="$5"
     _channel="$6"
     _urlbase="$7"
+    _with_visup="$8"
     mkdir -p "$_pack" || return 1
     _py="$(vis_release_find_py 2>/dev/null)" || {
         echo "vis-release: không tìm thấy python3/python/py -3 cho --pack-dir" >&2
         return 1
     }
     # shellcheck disable=SC2086
-    $_py - "$_out" "$_pack" "$_ver" "$_target" "$_exe" "$_channel" "$_urlbase" <<'PY'
+    $_py - "$_out" "$_pack" "$_ver" "$_target" "$_exe" "$_channel" "$_urlbase" "$_with_visup" <<'PY'
 import hashlib, json, os, sys, tarfile, zipfile, io
-out, pack, ver, target, exe, channel, urlbase = sys.argv[1:8]
+out, pack, ver, target, exe, channel, urlbase, with_visup = sys.argv[1:9]
+with_visup = with_visup == "1"
 vis_name = "vis" + exe
 if exe == ".exe":
     archive = f"vis-{ver}-{target}.zip"
@@ -500,6 +531,11 @@ archive_path = os.path.join(pack, archive)
 entries = []  # (arcname, src_path_or_bytes, mode, is_bytes)
 bin_src = os.path.join(out, vis_name)
 entries.append((f"bin/{vis_name}", bin_src, 0o755, False))
+visup_src = os.path.join(out, "visup" + exe)
+if with_visup:
+    if not os.path.isfile(visup_src):
+        raise SystemExit("vis-release: thiếu visup trong --out-dir để đóng gói")
+    entries.append((f"bin/visup{exe}", visup_src, 0o755, False))
 for name in ["LICENSE-APACHE", "LICENSE-MIT"]:
     p = os.path.join(out, name)
     if os.path.isfile(p):
@@ -567,9 +603,9 @@ if channel:
             doc = json.loads(open(ch_path, "r", encoding="utf-8").read())
         except Exception:
             doc = None
-    if not isinstance(doc, dict) or doc.get("format") != "visup-channel1" or doc.get("channel") != channel or doc.get("version") != ver:
+    if not isinstance(doc, dict) or doc.get("format") != "visup-channel2" or doc.get("channel") != channel or doc.get("version") != ver:
         doc = {
-            "format": "visup-channel1",
+            "format": "visup-channel2",
             "channel": channel,
             "version": ver,
             "date": "1970-01-01",
@@ -582,12 +618,30 @@ if channel:
     if not isinstance(doc.get("targets"), dict):
         doc["targets"] = {}
     url = urlbase.rstrip("/") + "/" + archive
-    doc["targets"][target] = {
-        "url": url,
-        "archive": archive,
-        "sha256": sha,
-        "size": size,
+    entry = {
+        "vis": {
+            "url": url,
+            "archive": archive,
+            "sha256": sha,
+            "size": size,
+        },
     }
+    if with_visup:
+        visup_asset = f"visup-{ver}-{target}{exe}"
+        visup_copy = os.path.join(pack, visup_asset)
+        with open(visup_src, "rb") as fh:
+            data = fh.read()
+        with open(visup_copy, "wb") as fh:
+            fh.write(data)
+        import stat as _stat
+        os.chmod(visup_copy, 0o755)
+        entry["visup"] = {
+            "url": urlbase.rstrip("/") + "/" + visup_asset,
+            "file": visup_asset,
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "size": len(data),
+        }
+    doc["targets"][target] = entry
     doc["targets"] = {k: doc["targets"][k] for k in sorted(doc["targets"].keys())}
     tmp = ch_path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
@@ -645,6 +699,15 @@ for b in "${BINS[@]}"; do
     cp "$src" "$dst" || exit 1
     chmod 755 "$dst" || exit 1
 done
+if [ "$WITH_VISUP" -eq 1 ]; then
+    src="$BIN_DIR/visup$EXE_EXT"
+    if [ ! -f "$src" ]; then
+        echo "vis-release: không thấy artifact visup $src (build net-sig xong nhưng thiếu?)" >&2
+        exit 1
+    fi
+    cp "$src" "$OUT_DIR/visup$EXE_EXT" || exit 1
+    chmod 755 "$OUT_DIR/visup$EXE_EXT" || exit 1
+fi
 for f in LICENSE-APACHE LICENSE-MIT; do
     if [ ! -f "$VIS_ROOT/$f" ]; then
         echo "vis-release: thiếu $VIS_ROOT/$f" >&2
@@ -703,7 +766,7 @@ if [ -n "$PACK_DIR_ABS" ]; then
         echo "vis-release: không xác định được target triple cho --pack-dir" >&2
         exit 1
     fi
-    pack_out="$(vis_release_pack "$OUT_DIR" "$PACK_DIR_ABS" "$VIS_RELEASE_VERSION" "$REL_TARGET" "$EXE_EXT" "$CHANNEL" "$URL_BASE")" || {
+    pack_out="$(vis_release_pack "$OUT_DIR" "$PACK_DIR_ABS" "$VIS_RELEASE_VERSION" "$REL_TARGET" "$EXE_EXT" "$CHANNEL" "$URL_BASE" "$WITH_VISUP")" || {
         echo "vis-release: đóng gói --pack-dir THẤT BẠI" >&2
         exit 1
     }

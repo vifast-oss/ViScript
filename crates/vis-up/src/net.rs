@@ -426,16 +426,24 @@ pub fn dist_server(st: &crate::settings::Settings) -> String {
     DEFAULT_DIST.to_string()
 }
 
-/// Mục tiêu trong channel manifest.
+/// Một tệp phát hành trong kênh `visup-channel2`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ChannelTarget {
+pub struct ChannelAsset {
     pub url: String,
-    pub archive: String,
+    /// Tên tệp phẳng (`archive` cho `vis`, `file` cho `visup`).
+    pub file: String,
     pub sha256: String,
     pub size: u64,
 }
 
-/// Manifest kênh `visup-channel1`.
+/// Mục tiêu trong channel manifest: đủ `vis` và `visup`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChannelTarget {
+    pub vis: ChannelAsset,
+    pub visup: ChannelAsset,
+}
+
+/// Manifest kênh `visup-channel2`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChannelManifest {
     pub format: String,
@@ -464,7 +472,59 @@ pub fn kiem_ten_archive_an_toan(name: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Parse JSON tối giản cho `visup-channel1` (đủ cho schema đã định).
+/// S2: tên tệp phẳng an toàn (dùng cho `visup` binary trong channel2).
+pub fn kiem_ten_tep_an_toan(name: &str) -> Result<(), String> {
+    if name.is_empty()
+        || name.starts_with('.')
+        || name.contains('/')
+        || name.contains('\\')
+        || name.contains(':')
+        || name.contains("..")
+    {
+        return Err(format!("visup: tên tệp không an toàn `{name}`"));
+    }
+    Ok(())
+}
+
+fn doc_asset(
+    obj: &std::collections::BTreeMap<String, JVal>,
+    k: &str,
+    ten_truong: &str,
+    la_archive: bool,
+) -> Result<ChannelAsset, String> {
+    let url = obj
+        .get("url")
+        .and_then(|x| x.as_str())
+        .unwrap_or("")
+        .to_string();
+    let file = obj
+        .get(ten_truong)
+        .and_then(|x| x.as_str())
+        .unwrap_or("")
+        .to_string();
+    let sha256 = obj
+        .get("sha256")
+        .and_then(|x| x.as_str())
+        .unwrap_or("")
+        .to_string();
+    let size = obj.get("size").and_then(|x| x.as_u64()).unwrap_or(0);
+    if url.is_empty() || file.is_empty() || sha256.len() != 64 {
+        return Err(format!("visup: target `{k}` thiếu url/{ten_truong}/sha256"));
+    }
+    if la_archive {
+        kiem_ten_archive_an_toan(&file).map_err(|e| format!("{e} (target `{k}`)"))?;
+    } else {
+        kiem_ten_tep_an_toan(&file).map_err(|e| format!("{e} (target `{k}`)"))?;
+    }
+    Ok(ChannelAsset {
+        url,
+        file,
+        sha256,
+        size,
+    })
+}
+
+/// Parse JSON tối giản cho `visup-channel2` (đủ `vis` + `visup`).
 pub fn parse_channel_manifest(json: &str) -> Result<ChannelManifest, String> {
     let v = parse_json(json)?;
     let obj = v
@@ -475,8 +535,10 @@ pub fn parse_channel_manifest(json: &str) -> Result<ChannelManifest, String> {
         .and_then(|x| x.as_str())
         .unwrap_or("")
         .to_string();
-    if format != "visup-channel1" {
-        return Err(format!("visup: format channel không hỗ trợ `{format}`"));
+    if format != "visup-channel2" {
+        return Err(format!(
+            "visup: format channel không hỗ trợ `{format}` — cần `visup-channel2`"
+        ));
     }
     let channel = obj
         .get("channel")
@@ -488,8 +550,8 @@ pub fn parse_channel_manifest(json: &str) -> Result<ChannelManifest, String> {
         .and_then(|x| x.as_str())
         .unwrap_or("")
         .to_string();
-    if channel.is_empty() || version.is_empty() {
-        return Err("visup: channel manifest thiếu channel/version".to_string());
+    if version.is_empty() {
+        return Err("visup: channel manifest thiếu version".to_string());
     }
     let targets_v = obj
         .get("targets")
@@ -500,35 +562,17 @@ pub fn parse_channel_manifest(json: &str) -> Result<ChannelManifest, String> {
         let to = tv
             .as_obj()
             .ok_or_else(|| format!("visup: target `{k}` không hợp lệ"))?;
-        let url = to
-            .get("url")
-            .and_then(|x| x.as_str())
-            .unwrap_or("")
-            .to_string();
-        let archive = to
-            .get("archive")
-            .and_then(|x| x.as_str())
-            .unwrap_or("")
-            .to_string();
-        let sha256 = to
-            .get("sha256")
-            .and_then(|x| x.as_str())
-            .unwrap_or("")
-            .to_string();
-        let size = to.get("size").and_then(|x| x.as_u64()).unwrap_or(0);
-        if url.is_empty() || archive.is_empty() || sha256.len() != 64 {
-            return Err(format!("visup: target `{k}` thiếu url/archive/sha256"));
-        }
-        kiem_ten_archive_an_toan(&archive).map_err(|e| format!("{e} (target `{k}`)"))?;
-        targets.insert(
-            k.clone(),
-            ChannelTarget {
-                url,
-                archive,
-                sha256,
-                size,
-            },
-        );
+        let vis_obj = to
+            .get("vis")
+            .and_then(|x| x.as_obj())
+            .ok_or_else(|| format!("visup: target `{k}` thiếu `vis`"))?;
+        let visup_obj = to
+            .get("visup")
+            .and_then(|x| x.as_obj())
+            .ok_or_else(|| format!("visup: target `{k}` thiếu `visup`"))?;
+        let vis = doc_asset(vis_obj, k, "archive", true)?;
+        let visup = doc_asset(visup_obj, k, "file", false)?;
+        targets.insert(k.clone(), ChannelTarget { vis, visup });
     }
     Ok(ChannelManifest {
         format,

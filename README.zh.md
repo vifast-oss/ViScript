@@ -27,7 +27,7 @@
 curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh
 ```
 
-安装程序会自动安装 `visup`、下载 stable 频道最新的工具链并设为默认。打开新终端以获得新的 `PATH`（安装程序已写入 `~/.profile`/`~/.bashrc`/`~/.zshrc`），或为当前终端添加 `export PATH="$HOME/.visup/bin:$PATH"`。随时重新运行上面同一行命令即可同时更新 `visup` 与工具链。
+安装程序会自动安装 `visup`、下载 stable 频道最新的工具链并设为默认。打开新终端以获得新的 `PATH`（安装程序按 `$SHELL` 选择 `~/.zshrc` 或 `~/.bashrc`/`~/.profile`，并打印加载命令），或为当前终端添加 `export PATH="$HOME/.vis/bin:$PATH"`。随时重新运行上面同一行命令即可同时更新 `visup` 与工具链（`visup self update` + `visup update stable`）。
 
 ### Windows（PowerShell）
 
@@ -36,7 +36,7 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-*（运行 `install.ps1` 后重新打开 PowerShell 以获得新的 `PATH`，或将 `$env:USERPROFILE\.visup\bin` 加入 `PATH`。重新运行上面两行命令即可更新。）*
+*（运行 `install.ps1` 后重新打开 PowerShell 以获得新的 `PATH`，或将 `$env:USERPROFILE\.vis\bin` 加入 `PATH`。重新运行上面两行命令即可更新。）*
 
 > **第一次使用 ViScript？** 阅读[快速开始](docs/zh/getting-started.md)--从安装到第一个程序只需 5 分钟，并附退出码表与你需要了解的真实限制。
 
@@ -44,7 +44,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 ```sh
 vis --version     # vis 0.6.0
-visup --version   # visup 0.6.0
+visup --version   # visup 0.6.0 (+net-sig)
 ```
 
 ### VS Code 扩展（可选）
@@ -137,7 +137,7 @@ chmod +x hello.vis
 ./hello.vis
 ```
 
-默认 `vis run`/`vis test` 运行在**字节码 VM** 上（比解释引擎快 4–19 倍，会自动缓存字节码供后续运行）。加 `--interp` 则用 HIR 解释器（参考/调试引擎）运行；`--vm` 仍可识别以兼容旧脚本：
+默认 `vis run`/`vis test`/`vis bench` 运行在**字节码 VM** 上（比解释引擎快 4–19 倍，会自动缓存字节码供后续运行）。加 `--interp` 则用 HIR 解释器（参考/调试引擎）运行。旧标志 `--vm` 已移除（作为未知标志拒绝，退出码 2）。
 
 ```sh
 vis run hello.vis
@@ -177,18 +177,28 @@ vis explain --lang en VS0412
 vis explain --list
 ```
 
-包管理（`vis pkg`）与版本管理（`visup`）：
+包管理（`vis add`、`vis pkg`）与版本管理（`visup`）：
 
 ```sh
-vis pkg add <name>@<version>   # 向项目添加包
-vis pkg lock                    # 从 vis.toml 解析 MVS 依赖并写入 vis.lock v3
-vis pkg install                 # 按 vis.lock 精确重装已锁定版本（离线）
-vis pkg tree                    # 显示依赖树
-vis pkg verify                  # 校验完整性：vis.lock ↔ store ↔ .vis/pkg
+vis add <name>[@<req>]          # 添加到 vis.toml + vis.lock 并下载到仓库
+vis add github:user/repo@v0.2.0 # 直接从 GitHub 添加（无需 registry）
+vis remove <name>               # 移除包并更新 vis.lock
+vis sync                        # 将 vis.toml + vis.lock 同步到 $VIS_HOME/store
+vis update                      # 在现有约束范围内更新
+vis pkg vendor                  # 复制到 ./vendor 供离线环境使用
+vis pkg verify                  # 校验 manifest/tree（有签名时也校验签名）
+vis pkg pack | publish | keygen # 打包、发布到 Sparse Index、生成密钥
 
+visup install stable            # 从 visup-channel2 频道安装工具链
+visup check                     # 检查频道是否有新版本
+visup update                    # 更新（已是最新则幂等）
+visup self update               # 更新 visup 自身
+visup doctor                    # 诊断 VIS_HOME/工具链/shim
 visup show                      # 显示正在使用的 vis 版本
-visup toolchain list            # 列出已安装版本
 ```
+
+`visup` 的全部数据位于单一 `$VIS_HOME`（默认 `~/.vis`）；在 `vis.toml` 中用
+`[toolchain] vis = "..."` 固定项目工具链。详见 [`docs/VISUP.md`](docs/VISUP.md)。
 
 ---
 

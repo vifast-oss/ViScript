@@ -13,7 +13,7 @@ pub fn main_entry() -> ExitCode {
 
     // Chế độ proxy: argv[0] là vis / vis.exe
     if proxy::la_che_do_proxy(arg0.as_deref()) {
-        let home = match home::visup_home() {
+        let home = match home::vis_home() {
             Ok(h) => h,
             Err(e) => {
                 eprintln!("{e}");
@@ -32,7 +32,12 @@ pub fn main_entry() -> ExitCode {
     let cmd = args[1].as_str();
     match cmd {
         "--version" | "-V" => {
-            println!("visup {}", env!("CARGO_PKG_VERSION"));
+            let feat = if cfg!(feature = "net-sig") {
+                " (+net-sig)"
+            } else {
+                ""
+            };
+            println!("visup {}{feat}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
         "--help" | "-h" | "help" => {
@@ -49,6 +54,8 @@ pub fn main_entry() -> ExitCode {
         "which" => cmd_which(&args[2..]),
         "run" => cmd_run(&args[2..]),
         "verify" => cmd_verify(&args[2..]),
+        "check" => cmd_check(&args[2..]),
+        "doctor" => cmd_doctor(&args[2..]),
         "shim" => cmd_shim(&args[2..]),
         "update" => self_cmd::cmd_update(&args[2..]),
         "self" => self_cmd::cmd_self(&args[2..]),
@@ -90,8 +97,10 @@ fn in_tro_giup() {
     eprintln!();
     eprintln!("Cách dùng:");
     eprintln!(
-        "  visup toolchain install <spec> (--from-dir <dir> | --from-archive <file>) [--force]"
+        "  visup install <ver|channel> [--dist-server <url>] [--key <64-hex>]... | --from-dir <dir> | --from-archive <file> [--force]"
     );
+    eprintln!("  visup check [<ver|channel>] [--dist-server <url>] [--key <64-hex>]...");
+    eprintln!("  visup doctor [--json]");
     eprintln!("  visup toolchain uninstall <spec> [--force]");
     eprintln!("  visup toolchain list [--json]");
     eprintln!("  visup default [<spec>]");
@@ -103,7 +112,7 @@ fn in_tro_giup() {
     eprintln!("  visup run <spec> [--] <args...>");
     eprintln!("  visup verify [<spec>]");
     eprintln!("  visup update [<spec>] [--dist-server <url>] [--key <64-hex>]...");
-    eprintln!("  visup self update [--from-file <path> | --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]...");
+    eprintln!("  visup self update [--dist-server <url>] [--from-file <path> | --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]...");
     eprintln!("  visup self uninstall --yes");
     eprintln!("  visup cache clean");
     eprintln!("  visup component list [--toolchain <spec>]");
@@ -114,7 +123,7 @@ fn in_tro_giup() {
 }
 
 fn lay_home() -> Result<PathBuf, ExitCode> {
-    home::visup_home().map_err(|e| {
+    home::vis_home().map_err(|e| {
         eprintln!("{e}");
         ExitCode::from(2)
     })
@@ -145,6 +154,8 @@ fn cmd_toolchain_install(args: &[String]) -> ExitCode {
     let mut from_dir: Option<PathBuf> = None;
     let mut from_archive: Option<PathBuf> = None;
     let mut force = false;
+    let mut dist_server: Option<String> = None;
+    let mut keys: Vec<String> = Vec::new();
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -165,6 +176,22 @@ fn cmd_toolchain_install(args: &[String]) -> ExitCode {
                 from_archive = Some(PathBuf::from(&args[i]));
             }
             "--force" => force = true,
+            "--dist-server" => {
+                i += 1;
+                if i >= args.len() {
+                    eprintln!("visup: --dist-server thiếu URL");
+                    return ExitCode::from(2);
+                }
+                dist_server = Some(args[i].clone());
+            }
+            "--key" => {
+                i += 1;
+                if i >= args.len() {
+                    eprintln!("visup: --key thiếu giá trị");
+                    return ExitCode::from(2);
+                }
+                keys.push(args[i].clone());
+            }
             s if s.starts_with('-') => {
                 eprintln!("visup: cờ không hỗ trợ `{s}`");
                 return ExitCode::from(2);
@@ -192,26 +219,38 @@ fn cmd_toolchain_install(args: &[String]) -> ExitCode {
         Ok(h) => h,
         Err(c) => return c,
     };
-    let ket_qua = if let Some(archive) = from_archive {
-        if from_dir.is_some() {
-            eprintln!("visup: chỉ dùng một trong --from-dir hoặc --from-archive");
-            return ExitCode::from(2);
-        }
-        store::install_from_archive(&home, &spec, &archive, force)
-    } else if let Some(from_dir) = from_dir {
-        store::install_from_dir(&home, &spec, &from_dir, force)
-    } else {
-        eprintln!("visup: cần `--from-dir <dir>` hoặc `--from-archive <file>`");
+    if from_archive.is_some() && from_dir.is_some() {
+        eprintln!("visup: chỉ dùng một trong --from-dir hoặc --from-archive");
         return ExitCode::from(2);
-    };
-    match ket_qua {
-        Ok(info) => {
-            println!(
+    }
+    let ket_qua = if let Some(archive) = from_archive {
+        store::install_from_archive(&home, &spec, &archive, force).map(|info| {
+            format!(
                 "visup: đã cài {} ({}) tại {}",
                 info.spec,
                 info.target,
                 info.path.display()
-            );
+            )
+        })
+    } else if let Some(from_dir) = from_dir {
+        store::install_from_dir(&home, &spec, &from_dir, force).map(|info| {
+            format!(
+                "visup: đã cài {} ({}) tại {}",
+                info.spec,
+                info.target,
+                info.path.display()
+            )
+        })
+    } else {
+        let st = settings::Settings::load(&settings::settings_path(&home)).unwrap_or_default();
+        let dist = dist_server.unwrap_or_else(|| crate::net::dist_server(&st));
+        let keys = crate::sig::thu_thap_khoa(&keys);
+        self_cmd::cai_online(&home, &spec, &dist, &keys)
+            .map(|v| format!("visup: đã cài (online) {v}"))
+    };
+    match ket_qua {
+        Ok(msg) => {
+            println!("{msg}");
             ExitCode::SUCCESS
         }
         Err(e) => {
@@ -354,8 +393,7 @@ fn mo_ta_nguon(n: &resolve::NguonChon) -> String {
         resolve::NguonChon::PlusArg => "+spec".to_string(),
         resolve::NguonChon::Env => "VIS_TOOLCHAIN".to_string(),
         resolve::NguonChon::Override(p) => format!("override {}", p.display()),
-        resolve::NguonChon::ToolchainFile(p) => format!("vis-toolchain.toml {}", p.display()),
-        resolve::NguonChon::VersionFile(p) => format!(".vis-version {}", p.display()),
+        resolve::NguonChon::VisToml(p) => format!("vis.toml [toolchain] {}", p.display()),
         resolve::NguonChon::Default => "default".to_string(),
     }
 }
@@ -605,7 +643,7 @@ fn cmd_show(args: &[String]) -> ExitCode {
             Err(_) => "null".to_string(),
         };
         println!(
-            "{{\"visup_home\":{},\"default_toolchain\":{},\"installed_toolchains\":[{}],\"active\":{}}}",
+            "{{\"vis_home\":{},\"default_toolchain\":{},\"installed_toolchains\":[{}],\"active\":{}}}",
             json_escape(&home.display().to_string()),
             default_s,
             installed.join(","),
@@ -613,7 +651,7 @@ fn cmd_show(args: &[String]) -> ExitCode {
         );
         return ExitCode::SUCCESS;
     }
-    println!("VISUP_HOME={}", home.display());
+    println!("VIS_HOME={}", home.display());
     println!(
         "default_toolchain={}",
         st.default_toolchain.as_deref().unwrap_or("(chưa đặt)")
@@ -788,4 +826,160 @@ fn cmd_shim(args: &[String]) -> ExitCode {
             ExitCode::from(1)
         }
     }
+}
+
+fn cmd_check(args: &[String]) -> ExitCode {
+    let mut spec: Option<String> = None;
+    let mut dist: Option<String> = None;
+    let mut keys: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--dist-server" => {
+                i += 1;
+                if i >= args.len() {
+                    eprintln!("visup: --dist-server thiếu URL");
+                    return ExitCode::from(2);
+                }
+                dist = Some(args[i].clone());
+            }
+            "--key" => {
+                i += 1;
+                if i >= args.len() {
+                    eprintln!("visup: --key thiếu giá trị");
+                    return ExitCode::from(2);
+                }
+                keys.push(args[i].clone());
+            }
+            s if s.starts_with('-') => {
+                eprintln!("visup: cờ không hỗ trợ `{s}`");
+                return ExitCode::from(2);
+            }
+            s => {
+                if spec.is_none() {
+                    spec = Some(s.to_string());
+                } else {
+                    eprintln!("visup: tham số thừa `{s}`");
+                    return ExitCode::from(2);
+                }
+            }
+        }
+        i += 1;
+    }
+    let home = match lay_home() {
+        Ok(h) => h,
+        Err(c) => return c,
+    };
+    let st = settings::Settings::load(&settings::settings_path(&home)).unwrap_or_default();
+    let mut spec = spec
+        .or_else(|| st.default_toolchain.clone())
+        .unwrap_or_else(|| "stable".to_string());
+    if !self_cmd::la_ten_kenh(&spec) {
+        spec = "stable".to_string();
+    }
+    let dist = dist.unwrap_or_else(|| crate::net::dist_server(&st));
+    let keys = crate::sig::thu_thap_khoa(&keys);
+    match self_cmd::tai_manifest(&spec, &dist, &keys) {
+        Ok(m) => {
+            let da_cai = store::list(&home)
+                .map(|ds| ds.iter().any(|e| e.spec == m.version))
+                .unwrap_or(false);
+            if da_cai {
+                println!("visup: {} — {} đã cài (mới nhất)", spec, m.version);
+            } else {
+                println!(
+                    "visup: {} — có bản mới {} (chưa cài); chạy `visup update {}`",
+                    spec, m.version, spec
+                );
+            }
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::from(1)
+        }
+    }
+}
+
+fn cmd_doctor(args: &[String]) -> ExitCode {
+    let mut json = false;
+    for a in args {
+        match a.as_str() {
+            "--json" => json = true,
+            s if s.starts_with('-') => {
+                eprintln!("visup: cờ không hỗ trợ `{s}`");
+                return ExitCode::from(2);
+            }
+            s => {
+                eprintln!("visup: tham số thừa `{s}`");
+                return ExitCode::from(2);
+            }
+        }
+    }
+    let home = match lay_home() {
+        Ok(h) => h,
+        Err(c) => return c,
+    };
+    let st = settings::Settings::load(&settings::settings_path(&home)).unwrap_or_default();
+    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let active = resolve::giai_quyet_khong_plus(&home, &cwd);
+    let shim = home.join("bin").join(home::vis_bin_name());
+    let so_goi = store::list(&home).map(|d| d.len()).unwrap_or(0);
+    let feat = if cfg!(feature = "net-sig") {
+        " (+net-sig)"
+    } else {
+        ""
+    };
+    if json {
+        let active_json = match &active {
+            Ok(k) => format!(
+                "{{\"spec\":{},\"source\":{},\"installed\":{}}}",
+                json_escape(&k.spec),
+                json_escape(&mo_ta_nguon(&k.nguon)),
+                k.vis_bin.is_file()
+            ),
+            Err(e) => format!("{{\"error\":{}}}", json_escape(e)),
+        };
+        println!(
+            "{{\"vis_home\":{},\"visup_version\":{},\"net_sig\":{},\"default_toolchain\":{},\"active\":{},\"shim\":{},\"shim_ok\":{},\"packages\":{},\"settings\":{}}}",
+            json_escape(&home.display().to_string()),
+            json_escape(env!("CARGO_PKG_VERSION")),
+            cfg!(feature = "net-sig"),
+            json_escape(st.default_toolchain.as_deref().unwrap_or("")),
+            active_json,
+            json_escape(&shim.display().to_string()),
+            shim.is_file(),
+            so_goi,
+            json_escape(&settings::settings_path(&home).display().to_string()),
+        );
+        return ExitCode::SUCCESS;
+    }
+    println!("VIS_HOME={}", home.display());
+    println!("visup {}{feat}", env!("CARGO_PKG_VERSION"));
+    match &active {
+        Ok(k) => println!(
+            "toolchain: {} ({}){}",
+            k.spec,
+            mo_ta_nguon(&k.nguon),
+            if k.vis_bin.is_file() {
+                ""
+            } else {
+                " [CHƯA CÀI]"
+            }
+        ),
+        Err(e) => println!("toolchain: {e}"),
+    }
+    println!(
+        "shim: {} ({})",
+        shim.display(),
+        if shim.is_file() { "OK" } else { "THIẾU" }
+    );
+    println!(
+        "vis.toml: {}",
+        st.default_toolchain
+            .as_deref()
+            .unwrap_or("(chưa có default)")
+    );
+    println!("store/pkg: {so_goi} gói");
+    ExitCode::SUCCESS
 }

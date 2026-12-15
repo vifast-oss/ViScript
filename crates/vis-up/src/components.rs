@@ -66,7 +66,7 @@ fn cmd_list(args: &[String]) -> ExitCode {
         }
         i += 1;
     }
-    let home = match home::visup_home() {
+    let home = match home::vis_home() {
         Ok(h) => h,
         Err(e) => {
             eprintln!("{e}");
@@ -159,7 +159,7 @@ fn cmd_add(args: &[String]) -> ExitCode {
         eprintln!("visup: không tìm thấy tệp `{}`", from_file.display());
         return ExitCode::from(1);
     }
-    let home = match home::visup_home() {
+    let home = match home::vis_home() {
         Ok(h) => h,
         Err(e) => {
             eprintln!("{e}");
@@ -258,7 +258,7 @@ fn cmd_remove(args: &[String]) -> ExitCode {
         eprintln!("visup: thành phần không hỗ trợ `{name}`");
         return ExitCode::from(2);
     }
-    let home = match home::visup_home() {
+    let home = match home::vis_home() {
         Ok(h) => h,
         Err(e) => {
             eprintln!("{e}");

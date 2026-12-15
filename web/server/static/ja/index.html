@@ -74,7 +74,7 @@
         <div role="tabpanel" id="dl-panel-unix" aria-labelledby="dl-tab-unix">
           <p class="dl-cmd-row"><code id="cmd-unix">curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code>
           <button type="button" class="btn-copy-cmd" data-copy-target="cmd-unix"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>コピー</span></button></p>
-          <p class="dl-note">macOS Gatekeeperにブロックされましたか？隔離を解除: <code>xattr -d com.apple.quarantine ~/.visup/bin/vis</code></p>
+          <p class="dl-note">macOS Gatekeeperにブロックされましたか？隔離を解除: <code>xattr -d com.apple.quarantine ~/.vis/bin/vis</code></p>
         </div>
         <div role="tabpanel" id="dl-panel-windows" aria-labelledby="dl-tab-windows" hidden>
           <p class="dl-cmd-row"><code id="cmd-win">irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
@@ -212,9 +212,11 @@ fn main():
         <pre><code>curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code></pre></li>
       <li><strong>インストール。</strong> <code>visup</code> インストーラーはGitHub Releasesから公式リリースを
         SHA-256検証必須でダウンロードし、<code>vis</code> をインストールして既定に設定します -
-        Rustは不要です。新しいターミナルを開く（または <code>export PATH="$HOME/.visup/bin:$PATH"</code> を
-        <code>~/.bashrc</code> / <code>~/.zshrc</code> に追加して）どこでも <code>vis</code> を使えます。
-        同じワンライナーを再実行すれば <code>visup</code> とツールチェーンの両方が更新されます。
+        Rustは不要です。新しいターミナルを開く（インストーラーは <code>$SHELL</code> に応じて <code>~/.zshrc</code> または
+        <code>~/.bashrc</code>/<code>~/.profile</code> に <code>PATH</code> を書き込みます。または
+        <code>export PATH="$HOME/.vis/bin:$PATH"</code> を追加）と、どこでも <code>vis</code> を使えます。
+        データはすべて <code>$VIS_HOME</code>（既定 <code>~/.vis</code>）に置かれます: 更新は
+        <code>visup self update</code> と <code>visup update stable</code>、診断は <code>visup doctor</code>。
         <p>Windows（PowerShell）では: <code>irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
         の後に <code>.\install.ps1</code> を実行します。macOSバイナリはまだApple公証を受けていません；Gatekeeperがブロックした場合は <code>xattr -d com.apple.quarantine</code> で <code>vis</code> の隔離を解除してください。</p></li>
       <li><strong>確認。</strong> 試す:

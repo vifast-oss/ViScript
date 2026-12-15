@@ -28,9 +28,10 @@ curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/insta
 ```
 
 The installer automatically installs `visup`, downloads the latest toolchain from the stable channel and sets it as the default.
-Open a new terminal to pick up the new `PATH` (the installer has already written it to `~/.profile`/`~/.bashrc`/`~/.zshrc`),
-or add `export PATH="$HOME/.visup/bin:$PATH"` for the current terminal. Run the exact same one-liner
-above at any time to update both `visup` and the toolchain.
+Open a new terminal to pick up the new `PATH` (the installer selects the profile file from `$SHELL`:
+`~/.zshrc` for zsh, `~/.bashrc`/`~/.profile` for bash, and prints the load command), or add
+`export PATH="$HOME/.vis/bin:$PATH"` for the current terminal. Run the exact same one-liner above at any
+time to update both `visup` and the toolchain (`visup self update` + `visup update stable`).
 
 ### Windows (PowerShell)
 
@@ -39,7 +40,7 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-*(Reopen PowerShell after running `install.ps1` to pick up the new `PATH`, or add `$env:USERPROFILE\.visup\bin` to `PATH`. Run the two lines above again to update.)*
+*(Reopen PowerShell after running `install.ps1` to pick up the new `PATH`, or add `$env:USERPROFILE\.vis\bin` to `PATH`. Run the two lines above again to update.)*
 
 > **New to ViScript?** Read [Quick start](docs/en/getting-started.md) - 5 minutes from installation
 > to your first program, with an exit-code table and the real limitations you need to know.
@@ -48,7 +49,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 ```sh
 vis --version     # vis 0.6.0
-visup --version   # visup 0.6.0
+visup --version   # visup 0.6.0 (+net-sig)
 ```
 
 ### VS Code extension (optional)
@@ -151,7 +152,7 @@ chmod +x hello.vis
 
 ### Bytecode VM (default) and `--interp`
 
-By default `vis run`/`vis test` run on the **bytecode VM** (4–19× faster than the interpreter engine, automatically caching bytecode for the next run). Add `--interp` to run with the HIR interpreter (the reference/debug engine); `--vm` is still accepted for compatibility with old scripts:
+By default `vis run`/`vis test`/`vis bench` run on the **bytecode VM** (4–19× faster than the interpreter engine, automatically caching bytecode for the next run). Add `--interp` to run with the HIR interpreter (the reference/debug engine). The legacy `--vm` flag has been removed (rejected as an unknown flag, exit 2).
 
 ```sh
 vis run hello.vis
@@ -198,18 +199,28 @@ vis explain --lang en VS0412
 vis explain --list
 ```
 
-### Package management (`vis pkg`) & version management (`visup`)
+### Package management (`vis add`, `vis pkg`) & version management (`visup`)
 
 ```sh
-vis pkg add <name>@<version>   # add a package to the project
-vis pkg lock                    # resolve MVS deps from vis.toml and write vis.lock v3
-vis pkg install                 # reinstall exactly the locked versions from vis.lock (offline)
-vis pkg tree                    # show the dependency tree
-vis pkg verify                  # verify integrity: vis.lock ↔ store ↔ .vis/pkg
+vis add <name>[@<req>]          # add a package to vis.toml + vis.lock and fetch into the store
+vis add github:user/repo@v0.2.0 # package straight from GitHub (no registry needed)
+vis remove <name>               # remove a package and update vis.lock
+vis sync                        # sync vis.toml + vis.lock into $VIS_HOME/store
+vis update                      # update within existing constraints
+vis pkg vendor                  # copy packages into ./vendor for offline/air-gapped use
+vis pkg verify                  # verify manifest/tree integrity (and signature when present)
+vis pkg pack | publish | keygen # pack, publish to a Sparse Index, generate keys
 
+visup install stable            # install toolchain from the visup-channel2 channel
+visup check                     # check for a newer channel release
+visup update                    # update (idempotent when already current)
+visup self update               # update visup itself
+visup doctor                    # diagnose VIS_HOME/toolchain/shim
 visup show                      # show the vis version in use
-visup toolchain list            # list installed versions
 ```
+
+`visup` keeps everything under a single `$VIS_HOME` (default `~/.vis`); pin a project toolchain with
+`[toolchain] vis = "..."` in `vis.toml`. Details: [`docs/VISUP.md`](docs/VISUP.md).
 
 ### Summary of commonly used commands
 
@@ -218,8 +229,9 @@ visup toolchain list            # list installed versions
 | `vis run [flags] <file.vis> [-- args…]` | Run a program (default **VM**; `-e <code>`, `--interp`, `--stdin`, `--time`, `--grant`, `--dry`, `--sandbox`, `--workers N`) |
 | `vis <file.vis\|.vish\|.visb> [-- args…]` | Auto-routes like `vis run` |
 | `vis check [--stdin] [--json] <files…>` | Check syntax and types without running |
-| `vis test [--vm\|--interp] [--filter <name>] [path]` | Run `test fn` functions and the fixture suite (default **VM**) |
-| `vis bench [--vm\|--interp] [--filter <name>] [--list] [--json] [path]` | Measure `bench fn` micro-benchmarks (default **VM**, in-process timing) |
+| `vis test [--interp] [--filter <name>] [path]` | Run `test fn` functions and the fixture suite (default **VM**) |
+| `vis bench [--interp] [--filter <name>] [--list] [--json] [path]` | Measure `bench fn` micro-benchmarks (default **VM**, in-process timing) |
+| `vis add <spec> … \| vis remove <name> \| vis sync \| vis update` | Add/remove/sync/update packages (`vis.toml` + `vis.lock` v4) |
 | `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <file\|directory>` | Format source code (supports `--normalize-space`, `--normalize-use`) |
 | `vis new <directory> [--template bin\|lib\|http\|cli\|etl]` | Quickly create a sample project structure |
 | `vis watch [--once] <check\|run\|test> <file> [-- args…]` | Automatically re-run when a file changes (polling, debounce) |
@@ -227,7 +239,7 @@ visup toolchain list            # list installed versions
 | `vis repl` | Open a line-by-line interactive runtime environment |
 | `vis explain [--lang vi\|en\|ja] <VSxxxx>` | Explain an error code in detail |
 | `vis doc <path> [--public-only]` | Generate Markdown/JSON documentation from `##` doc comments |
-| `vis pkg <command>` | Manage packages (`add`, `lock`, `install`, `update`, `list`, `tree`, `verify`, `remove`, `gc`) |
+| `vis pkg <command>` | Publish & manage registries (`pack`, `publish`, `vendor`, `list`, `tree`, `outdated`, `verify`, `keygen`, `gc`) |
 | `vis cache [--path\|--clear]` | View or clear the bytecode cache |
 | `vis version [--json]` | Print the `vis`/toolchain version (JSON for CI) |
 | `vis plugin check\|run <plugin.wasm>` | Check/run a WASI plugin |

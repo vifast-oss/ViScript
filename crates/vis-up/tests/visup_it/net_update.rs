@@ -23,7 +23,7 @@ fn tmp(tag: &str) -> PathBuf {
 
 fn run_visup(home: &Path, args: &[&str]) -> (i32, String, String) {
     let mut cmd = Command::new(visup_bin());
-    cmd.env("VISUP_HOME", home)
+    cmd.env("VIS_HOME", home)
         .env_remove("VIS_TOOLCHAIN")
         .env_remove("VISUP_RECURSION_DEPTH")
         .env_remove("VISUP_DIST_SERVER")
@@ -303,8 +303,9 @@ fn update_qua_mock_http_redirect_va_tu_choi_archive_tamper() {
     let addr = listener.local_addr().unwrap();
     let base = format!("http://127.0.0.1:{}", addr.port());
     let manifest = format!(
-        "{{\"format\":\"visup-channel1\",\"channel\":\"stable\",\"version\":\"{ver}\",\"date\":\"2026-12-01\",\"targets\":{{\"{target}\":{{\"url\":\"{base}/dl/{archive_name}\",\"archive\":\"{archive_name}\",\"sha256\":\"{sha}\",\"size\":{}}}}}}}",
-        archive_bytes.len()
+        "{{\"format\":\"visup-channel2\",\"channel\":\"stable\",\"version\":\"{ver}\",\"targets\":{{\"{target}\":{{\"vis\":{{\"url\":\"{base}/dl/{archive_name}\",\"archive\":\"{archive_name}\",\"sha256\":\"{sha}\",\"size\":{}}},\"visup\":{{\"url\":\"{base}/dl/visup\",\"file\":\"visup\",\"sha256\":\"{zeros}\",\"size\":0}}}}}}}}",
+        archive_bytes.len(),
+        zeros = "00".repeat(32)
     );
     let responses = vec![
         http_redirect(302, &format!("{base}/redir/channel-stable.json")),
@@ -333,6 +334,9 @@ fn update_qua_mock_http_redirect_va_tu_choi_archive_tamper() {
         tampered[idx] ^= 0x01;
     }
     let _ = std::fs::remove_file(home.join("downloads").join(&archive_name));
+    // gỡ toolchain đã cài để `update` không đi nhánh idempotent mà thực sự tải archive
+    let _ = std::fs::remove_dir_all(home.join("toolchains"));
+    let _ = std::fs::remove_dir_all(home.join("channels"));
     let listener2 = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr2 = listener2.local_addr().unwrap();
     let base2 = format!("http://127.0.0.1:{}", addr2.port());
@@ -394,7 +398,7 @@ fn self_uninstall_can_yes_va_self_update_from_file() {
     }
 
     let mut cmd = Command::new(&bin);
-    cmd.env("VISUP_HOME", &home).arg("self").arg("uninstall");
+    cmd.env("VIS_HOME", &home).arg("self").arg("uninstall");
     let out = crate::run_cmd(&mut cmd).unwrap();
     assert_eq!(
         out.status.code().unwrap_or(-1),
@@ -406,7 +410,7 @@ fn self_uninstall_can_yes_va_self_update_from_file() {
     let new_bin_src = visup_bin();
     let (c, o, e) = {
         let mut cmd = Command::new(&bin);
-        cmd.env("VISUP_HOME", &home)
+        cmd.env("VIS_HOME", &home)
             .arg("self")
             .arg("update")
             .arg("--from-file")
@@ -429,7 +433,7 @@ fn self_uninstall_can_yes_va_self_update_from_file() {
 
     // self uninstall --yes
     let mut cmd = Command::new(&bin);
-    cmd.env("VISUP_HOME", &home)
+    cmd.env("VIS_HOME", &home)
         .arg("self")
         .arg("uninstall")
         .arg("--yes");
@@ -466,10 +470,10 @@ fn net_sig_fail_closed_khi_tat_feature() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
     let base = format!("http://127.0.0.1:{}", addr.port());
+    let zeros = "00".repeat(32);
     let manifest = format!(
-        r#"{{"format":"visup-channel1","channel":"stable","version":"1.4.0","date":"2026-12-01","targets":{{"{}":{{"url":"{base}/a.tar.gz","archive":"a.tar.gz","sha256":"{}","size":1}}}}}}"#,
-        host_target(),
-        "00".repeat(32)
+        r#"{{"format":"visup-channel2","channel":"stable","version":"1.4.0","targets":{{"{}":{{"vis":{{"url":"{base}/a.tar.gz","archive":"a.tar.gz","sha256":"{zeros}","size":1}},"visup":{{"url":"{base}/visup","file":"visup","sha256":"{zeros}","size":0}}}}}}}}"#,
+        host_target()
     );
     let sig_body = "visup-sig1\n".to_string() + &"00".repeat(64) + "\n";
     let responses = vec![
@@ -540,8 +544,9 @@ fn net_sig_ed25519_xac_minh_xoay_khoa_va_tu_choi_tamper_manifest() {
     let addr = listener.local_addr().unwrap();
     let base = format!("http://127.0.0.1:{}", addr.port());
     let manifest = format!(
-        "{{\"format\":\"visup-channel1\",\"channel\":\"stable\",\"version\":\"{ver}\",\"date\":\"2026-12-01\",\"targets\":{{\"{target}\":{{\"url\":\"{base}/dl/{archive_name}\",\"archive\":\"{archive_name}\",\"sha256\":\"{sha}\",\"size\":{}}}}}}}",
-        archive_bytes.len()
+        "{{\"format\":\"visup-channel2\",\"channel\":\"stable\",\"version\":\"{ver}\",\"targets\":{{\"{target}\":{{\"vis\":{{\"url\":\"{base}/dl/{archive_name}\",\"archive\":\"{archive_name}\",\"sha256\":\"{sha}\",\"size\":{}}},\"visup\":{{\"url\":\"{base}/dl/visup\",\"file\":\"visup\",\"sha256\":\"{zeros}\",\"size\":0}}}}}}}}",
+        archive_bytes.len(),
+        zeros = "00".repeat(32)
     );
     let sig = kp.sign(manifest.as_bytes());
     let sig_hex: String = sig.as_ref().iter().map(|b| format!("{b:02x}")).collect();
@@ -626,7 +631,7 @@ fn self_update_sha256_khong_khop_bi_tu_choi() {
     }
     let src = visup_bin();
     let mut cmd = Command::new(&bin);
-    cmd.env("VISUP_HOME", &home)
+    cmd.env("VIS_HOME", &home)
         .arg("self")
         .arg("update")
         .arg("--from-file")
@@ -648,7 +653,8 @@ fn update_khong_co_target_phai_loi_ro() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
     let base = format!("http://127.0.0.1:{}", addr.port());
-    let manifest = r#"{"format":"visup-channel1","channel":"stable","version":"9.9.9","date":"2026-12-01","targets":{}}"#;
+    let manifest =
+        r#"{"format":"visup-channel2","channel":"stable","version":"9.9.9","targets":{}}"#;
     let responses = vec![http_resp(
         200,
         manifest.as_bytes(),
@@ -726,10 +732,10 @@ fn s2_archive_path_traversal_bi_tu_choi() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
     let base = format!("http://127.0.0.1:{}", addr.port());
+    let zeros = "00".repeat(32);
     let manifest = format!(
-        r#"{{"format":"visup-channel1","channel":"stable","version":"1.4.0","date":"2026-12-01","targets":{{"{}":{{"url":"{base}/dl/evil.tar.gz","archive":"../../evil.tar.gz","sha256":"{}","size":1}}}}}}"#,
-        host_target(),
-        "00".repeat(32)
+        r#"{{"format":"visup-channel2","channel":"stable","version":"1.4.0","targets":{{"{}":{{"vis":{{"url":"{base}/dl/evil.tar.gz","archive":"../../evil.tar.gz","sha256":"{zeros}","size":1}},"visup":{{"url":"{base}/visup","file":"visup","sha256":"{zeros}","size":0}}}}}}}}"#,
+        host_target()
     );
     let responses = vec![http_resp(
         200,
@@ -779,7 +785,7 @@ fn s3_self_uninstall_don_sach_va_khong_xoa_binary_ngoai_home_bin() {
         let _ = std::fs::set_permissions(&bin_outside, std::fs::Permissions::from_mode(0o755));
     }
     let mut cmd = Command::new(&bin_outside);
-    cmd.env("VISUP_HOME", &home)
+    cmd.env("VIS_HOME", &home)
         .arg("self")
         .arg("uninstall")
         .arg("--yes");
@@ -957,8 +963,9 @@ fn s7_tai_su_dung_cache_hop_le() {
     let archive_bytes = std::fs::read(&arc_path).unwrap();
     let sha = sha256_hex_bytes(&archive_bytes);
     let manifest = format!(
-        r#"{{"format":"visup-channel1","channel":"stable","version":"{ver}","date":"2026-12-01","targets":{{"{target}":{{"url":"http://127.0.0.1:1/dl/{archive_name}","archive":"{archive_name}","sha256":"{sha}","size":{}}}}}}}"#,
-        archive_bytes.len()
+        r#"{{"format":"visup-channel2","channel":"stable","version":"{ver}","targets":{{"{target}":{{"vis":{{"url":"http://127.0.0.1:1/dl/{archive_name}","archive":"{archive_name}","sha256":"{sha}","size":{}}},"visup":{{"url":"http://127.0.0.1:1/visup","file":"visup","sha256":"{zeros}","size":0}}}}}}}}"#,
+        archive_bytes.len(),
+        zeros = "00".repeat(32)
     );
     // Pre-populate cache with valid archive
     let downloads = home.join("downloads");
@@ -995,7 +1002,7 @@ fn s3_self_update_from_file_voi_key_fail_closed_khi_tat_net_sig() {
     }
     let src = visup_bin();
     let mut cmd = Command::new(&bin);
-    cmd.env("VISUP_HOME", &home)
+    cmd.env("VIS_HOME", &home)
         .arg("self")
         .arg("update")
         .arg("--from-file")
@@ -1049,7 +1056,7 @@ fn s3_self_update_from_file_voi_key_xac_minh_that() {
     std::fs::write(&sig_path, format!("visup-sig1\n{sig_hex}\n")).unwrap();
 
     let mut cmd = Command::new(&bin);
-    cmd.env("VISUP_HOME", &home)
+    cmd.env("VIS_HOME", &home)
         .arg("self")
         .arg("update")
         .arg("--from-file")
@@ -1158,8 +1165,6 @@ fn s4_lien_thong_vis_release_pack_dir_cai_bang_visup() {
         .arg(home.join("out2"))
         .arg("--pack-dir")
         .arg(&pack_dir)
-        .arg("--channel")
-        .arg("stable")
         .arg("--force")
         .env("CARGO_TARGET_DIR", &cargo_target_dir_env)
         .env("PATH", &path_env)
@@ -1370,14 +1375,10 @@ fn st405c_e2e_lien_chuoi_130_140_pin_plus_component_verify() {
     );
     assert_eq!(c, 0, "install 1.4.0: {e}\n{o}");
 
-    // ghim vis-toolchain.toml vào project
+    // ghim `vis.toml [toolchain]` vào project
     let proj = home.join("proj");
     std::fs::create_dir_all(&proj).unwrap();
-    std::fs::write(
-        proj.join("vis-toolchain.toml"),
-        "[toolchain]\nchannel = \"1.4.0\"\n",
-    )
-    .unwrap();
+    std::fs::write(proj.join("vis.toml"), "[toolchain]\nvis = \"1.4.0\"\n").unwrap();
 
     // chuyển qua vis +1.3.0 (proxy)
     let vis_proxy = home.join(if cfg!(windows) { "vis.exe" } else { "vis" });
@@ -1388,7 +1389,7 @@ fn st405c_e2e_lien_chuoi_130_140_pin_plus_component_verify() {
         let _ = std::fs::set_permissions(&vis_proxy, std::fs::Permissions::from_mode(0o755));
     }
     let mut cmd = Command::new(&vis_proxy);
-    cmd.env("VISUP_HOME", &home)
+    cmd.env("VIS_HOME", &home)
         .current_dir(&proj)
         .arg("+1.3.0")
         .arg("--version");
@@ -1441,10 +1442,7 @@ fn st835_update_chi_nhan_ten_kenh() {
     assert_eq!(c, 2, "update số version phải exit 2: {o}\n{e}");
     assert!(e.contains("chỉ nhận tên kênh"), "{e}");
     assert!(e.contains("stable"), "phải chỉ tên kênh hợp lệ: {e}");
-    assert!(
-        e.contains("toolchain install"),
-        "phải chỉ cách ghim bản: {e}"
-    );
+    assert!(e.contains("visup install"), "phải chỉ cách ghim bản: {e}");
 
     std::fs::write(
         home.join("settings.toml"),

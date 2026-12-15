@@ -28,8 +28,8 @@ curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/insta
 ```
 
 インストーラは自動で`visup`をインストールし、stableチャンネルの最新ツールチェーンをダウンロードしてデフォルトに設定します。
-新しい`PATH`を有効にするためターミナルを再起動してください（インストーラは`~/.profile`/`~/.bashrc`/`~/.zshrc`に記録しています）。
-または、現在のターミナル用に`export PATH="$HOME/.visup/bin:$PATH"`を追加してください。いつでも同じ1行を再実行すれば、`visup`とツールチェーンの両方を更新できます。
+新しい`PATH`を有効にするためターミナルを再起動してください（インストーラは`$SHELL`に応じて`~/.zshrc`または`~/.bashrc`/`~/.profile`を選び、読み込みコマンドも表示します）。
+または、現在のターミナル用に`export PATH="$HOME/.vis/bin:$PATH"`を追加してください。いつでも同じ1行を再実行すれば、`visup`とツールチェーンの両方を更新できます（`visup self update` + `visup update stable`）。
 
 ### Windows（PowerShell）
 
@@ -38,7 +38,7 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-*（`install.ps1`を実行した後、新しい`PATH`を有効にするためPowerShellを再起動するか、`$env:USERPROFILE\.visup\bin`を`PATH`に追加してください。更新するには上の2行を再実行してください。）*
+*（`install.ps1`を実行した後、新しい`PATH`を有効にするためPowerShellを再起動するか、`$env:USERPROFILE\.vis\bin`を`PATH`に追加してください。更新するには上の2行を再実行してください。）*
 
 > **ViScriptを初めて使う方へ？** [クイックスタート](docs/ja/getting-started.md)をお読みください――インストールから初めてのプログラムまで5分で、終了コードの表と、知っておくべき実際の制限付きです。
 
@@ -46,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 ```sh
 vis --version     # vis 0.6.0
-visup --version   # visup 0.6.0
+visup --version   # visup 0.6.0 (+net-sig)
 ```
 
 ### VS Code拡張機能（オプション）
@@ -147,7 +147,7 @@ chmod +x hello.vis
 
 ### バイトコードVM（デフォルト）と`--interp`
 
-デフォルトでは`vis run`/`vis test`は**バイトコードVM**上で実行されます（インタプリタエンジンより4～19倍高速で、次回実行のためにバイトコードキャッシュを自動保存します）。HIRインタプリタ（リファレンス／デバッグ用エンジン）で実行するには`--interp`を追加してください。旧スクリプトとの互換性のため`--vm`も受け付けられます：
+デフォルトでは`vis run`/`vis test`/`vis bench`は**バイトコードVM**上で実行されます（インタプリタエンジンより4～19倍高速で、次回実行のためにバイトコードキャッシュを自動保存します）。HIRインタプリタ（リファレンス／デバッグ用エンジン）で実行するには`--interp`を追加してください。旧フラグ`--vm`は削除されました（未知のフラグとして終了コード2）。
 
 ```sh
 vis run hello.vis
@@ -194,18 +194,28 @@ vis explain --lang en VS0412
 vis explain --list
 ```
 
-### パッケージ管理（`vis pkg`）とバージョン管理（`visup`）
+### パッケージ管理（`vis add`、`vis pkg`）とバージョン管理（`visup`）
 
 ```sh
-vis pkg add <name>@<version>   # プロジェクトにパッケージを追加
-vis pkg lock                    # vis.toml から MVS 依存を解決し vis.lock v3 を書き出す
-vis pkg install                 # vis.lock の固定バージョンを再インストール（オフライン）
-vis pkg tree                    # 依存ツリーを表示
-vis pkg verify                  # 整合性を検証: vis.lock ↔ store ↔ .vis/pkg
+vis add <name>[@<req>]          # vis.toml + vis.lock に追加しストアへ取得
+vis add github:user/repo@v0.2.0 # GitHub から直接（レジストリ不要）
+vis remove <name>               # パッケージを削除し vis.lock を更新
+vis sync                        # vis.toml + vis.lock を $VIS_HOME/store に同期
+vis update                      # 既存制約の範囲で更新
+vis pkg vendor                  # オフライン用に ./vendor へコピー
+vis pkg verify                  # manifest/tree の整合性（署名があれば署名も）を検証
+vis pkg pack | publish | keygen # パッケージ化、Sparse Index へ公開、鍵生成
 
+visup install stable            # visup-channel2 からツールチェーンをインストール
+visup check                     # チャンネルの最新版を確認
+visup update                    # 更新（最新なら冪等）
+visup self update               # visup 自体を更新
+visup doctor                    # VIS_HOME／ツールチェーン／shim を診断
 visup show                      # 使用中の vis バージョンを表示
-visup toolchain list            # インストール済みバージョンを一覧
 ```
+
+`visup` のデータは単一の `$VIS_HOME`（既定 `~/.vis`）に置かれます。プロジェクトのツールチェーンは
+`vis.toml` の `[toolchain] vis = "..."` で固定します。詳細: [`docs/VISUP.md`](docs/VISUP.md)。
 
 ### よく使うコマンドのまとめ
 
@@ -214,8 +224,9 @@ visup toolchain list            # インストール済みバージョンを一�
 | `vis run [フラグ] <ファイル.vis> [-- 引数…]` | プログラムを実行する（デフォルトは**VM**。`-e <コード>`、`--interp`、`--stdin`、`--time`、`--grant`、`--dry`、`--sandbox`、`--workers N`） |
 | `vis <ファイル.vis\|.vish\|.visb> [-- 引数…]` | `vis run`として自動振り分けする |
 | `vis check [--stdin] [--json] <ファイル…>` | 実行せずに構文と型をチェックする |
-| `vis test [--vm\|--interp] [--filter <名前>] [パス]` | `test fn`関数とフィクスチャを実行する（デフォルトは**VM**） |
-| `vis bench [--vm\|--interp] [--filter <名前>] [--list] [--json] [パス]` | `bench fn`マイクロベンチマークを計測（デフォルト**VM**、プロセス内計時） |
+| `vis test [--interp] [--filter <名前>] [パス]` | `test fn`関数とフィクスチャを実行する（デフォルトは**VM**） |
+| `vis bench [--interp] [--filter <名前>] [--list] [--json] [パス]` | `bench fn`マイクロベンチマークを計測（デフォルト**VM**、プロセス内計時） |
+| `vis add <spec> … \| vis remove <名前> \| vis sync \| vis update` | パッケージの追加・削除・同期・更新（`vis.toml` + `vis.lock` v4） |
 | `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <ファイル\|ディレクトリ>` | ソースコードを整形する（`--normalize-space`、`--normalize-use`をサポート） |
 | `vis new <ディレクトリ> [--template bin\|lib\|http\|cli\|etl]` | サンプルプロジェクト構成を素早く作成する |
 | `vis watch [--once] <check\|run\|test> <ファイル> [-- 引数…]` | ファイルが変更されたら自動で再実行する（ポーリング、デバウンス） |
@@ -223,7 +234,7 @@ visup toolchain list            # インストール済みバージョンを一�
 | `vis repl` | 1行ずつ対話的に実行できる環境を開く |
 | `vis explain [--lang vi\|en\|ja] <VSxxxx>` | エラーコードの詳細を解説する |
 | `vis doc <パス> [--public-only]` | `##`注釈からMarkdown/JSONドキュメントを生成する |
-| `vis pkg <コマンド>` | パッケージを管理する（`add`、`lock`、`install`、`update`、`list`、`tree`、`verify`、`remove`、`gc`） |
+| `vis pkg <コマンド>` | レジストリ公開・管理（`pack`、`publish`、`vendor`、`list`、`tree`、`outdated`、`verify`、`keygen`、`gc`） |
 | `vis cache [--path\|--clear]` | バイトコードキャッシュを表示する、または削除する |
 | `vis version [--json]` | `vis`／ツールチェーンのバージョンを表示する（CI用のJSON） |
 | `vis plugin check\|run <plugin.wasm>` | WASIプラグインをチェック／実行する |

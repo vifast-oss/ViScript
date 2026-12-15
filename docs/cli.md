@@ -32,7 +32,7 @@ Ba quy ước dễ nhầm:
 vis run app.vis
 vis run app.vis -- --ten Minh --lan 3   # main(args) nhận ["--ten","Minh","--lan","3"]
 vis run --interp app.vis                # engine thông dịch HIR (đối chiếu/debug)
-vis run --vm --no-cache app.vis         # VM, không đọc/ghi cache
+vis run --no-cache app.vis              # VM (mặc định), không đọc/ghi cache
 vis run -e 'print("hi")'                # mã inline, không cache
 vis run --stdin < app.vis               # đọc chương trình từ stdin
 vis run --time app.vis                  # thêm "# time: …" ra stderr
@@ -166,7 +166,7 @@ vis test --timeout 2000          # mỗi ca ≤ 2000 ms
 - Fixture `<tên>.vis` + `.out` so byte stdout (bỏ dòng SPDX đầu của `.out`);
   `.err` yêu cầu đỏ đúng mã (`VS05xx` ⇒ exit 101, còn lại 2).
 - `--timeout <ms>` áp cho cả `test fn` và fixture.
-- `--vm`/`--interp` chọn engine; `--strict-caps`/`--no-strict-caps` như `vis run`.
+- `--interp` chọn engine thông dịch HIR (VM là mặc định; `--vm` đã gỡ); `--strict-caps`/`--no-strict-caps` như `vis run`.
 - `--json-out <tệp>` ghi **JSON** (không phải TAP); thêm `--json` để stdout cũng là JSON.
 
 ## 4. Định dạng mã
@@ -245,26 +245,30 @@ Chẩn đoán kiểu ngay trong REPL có thể in `0:0` thay vì dòng/cột nh�
 ## 7. Gói và phụ thuộc
 
 ```sh
-vis pkg add mypkg@0.1.0
-vis pkg lock
-vis pkg install
-vis pkg update
-vis pkg remove mypkg
+vis add mypkg@^1.0.0
+vis add github:user/repo@v0.2.0
+vis add mylib --path ../mylib
+vis remove mypkg
+vis sync [--locked|--frozen|--offline]
+vis update [mypkg]
+vis pkg vendor
 vis pkg list --json
 vis pkg tree --json
+vis pkg outdated
 vis pkg verify
-vis pkg add mypkg --entry src/lib.vis --registry ./registry
-vis pkg install --locked
-vis pkg gc --dry-run --lock vis.lock --root .vis
-vis pkg migrate
+vis pkg pack -o mypkg.tar.gz
+vis pkg publish --registry ./registry
+vis pkg keygen -o keys
+vis pkg gc --dry-run --root .
 ```
 
-- `vis.toml` khai phụ thuộc; `vis.lock` v3 ghim MVS + hash.
-- `pkg add --entry <path>` chọn điểm vào; `--registry <dir|url>` và `--registry-key` chọn nguồn;
-  `pkg install --locked` đòi lock khớp; `pkg gc --lock/--root` giới hạn phạm vi dọn.
-- Mọi lỗi gói in `vis pkg: …` và exit 2 (trừ `VS07xx` khi nạp).
+- `vis.toml` là nguồn sự thật duy nhất (kèm `[toolchain].vis` cho `visup`); `vis.lock` v4 TOML
+  ghim MVS đa major + `archive_sha256`/`tree_sha256`; kho toàn cục `$VIS_HOME/store/pkg/`.
+- `vis add`/`remove`/`update` cập nhật nguyên tử `vis.toml` + `vis.lock`; `--registry <dir|url>`
+  và `--registry-key` chọn nguồn; `vis sync --locked/--frozen` kiểm lock chặt.
+- Mọi lỗi gói in `vis pkg: …`/`vis add: …` và exit 2 (trừ `VS07xx` khi nạp).
 - Registry HTTPS cần khoá Ed25519 (`--registry-key`, `VIS_PKG_KEYS`, `VIS_REGISTRY_KEY`
-  hoặc `[trust].keys`); nguồn cục bộ không HTTPS dùng `--allow-unsigned-local`.
+  hoặc `[trust].keys`); `--allow-unsigned-local` chỉ miễn cho registry thư mục cục bộ/loopback.
 
 ## 8. Plugin WASI
 

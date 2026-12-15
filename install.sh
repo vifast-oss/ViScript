@@ -10,7 +10,7 @@ usage() {
 dùng: install.sh [tùy chọn]
   --version <ver>        Phiên bản/kênh (mặc định: stable)
   --dist-server <url>    Máy chủ phân phối (mặc định: VISUP_DIST_SERVER hoặc GitHub releases)
-  --home <dir>           Thư mục cài (mặc định: ${VISUP_HOME:-$HOME/.visup})
+  --home <dir>           Thư mục cài (mặc định: ${VIS_HOME:-$HOME/.vis})
   --key <64-hex>         Khoá Ed25519 hex (có thể lặp lại)
   --from-dir <dir>       Cài ngoại tuyến từ thư mục cục bộ (không tải mạng)
   --url <url>            Tải trực tiếp binary visup từ URL
@@ -24,7 +24,7 @@ USAGE
 
 VERSION="stable"
 DIST_SERVER="${VISUP_DIST_SERVER:-https://github.com/vifast-oss/ViScript/releases/download}"
-HOME_DIR="${VISUP_HOME:-${HOME:-}/.visup}"
+HOME_DIR="${VIS_HOME:-${HOME:-}/.vis}"
 FROM_DIR=""
 URL_DL=""
 SHA256_EXPECT=""
@@ -301,19 +301,31 @@ TMP_DEST=""
 
 # shim sync (**VD-586/P12**: hỏng vẫn thử lần hai như cũ, nhưng phải in cảnh báo
 # stderr — không nuốt lặng; không đổi mã thoát của installer ở sóng này)
-VISUP_HOME="$HOME_DIR" "$DEST" shim sync >/dev/null 2>&1 || VISUP_HOME="$HOME_DIR" "$DEST" shim sync || echo "cảnh báo: visup shim sync hỏng (tiếp tục cài đặt; shim có thể thiếu — chạy lại 'visup shim sync' sau)" >&2
+VIS_HOME="$HOME_DIR" "$DEST" shim sync >/dev/null 2>&1 || VIS_HOME="$HOME_DIR" "$DEST" shim sync || echo "cảnh báo: visup shim sync hỏng (tiếp tục cài đặt; shim có thể thiếu — chạy lại 'visup shim sync' sau)" >&2
 
-# thêm PATH vào profile nếu cần
+# thêm PATH vào profile theo $SHELL hiện hành nếu cần
 if [ "$NO_MODIFY_PATH" -eq 0 ]; then
   export_line="export PATH=\"$HOME_DIR/bin:\$PATH\""
-  for prof in "$HOME/.profile" "$HOME/.bashrc" "$HOME/.zshrc"; do
-    [ -f "$prof" ] || continue
-    if grep -F "$HOME_DIR/bin" "$prof" >/dev/null 2>&1; then
-      continue
-    fi
-    printf '\n# visup\n%s\n' "$export_line" >> "$prof"
-    break
-  done
+  shell_name="$(basename "${SHELL:-sh}" 2>/dev/null || echo sh)"
+  case "$shell_name" in
+    zsh) prof="$HOME/.zshrc" ;;
+    bash)
+      if [ -f "$HOME/.bashrc" ]; then prof="$HOME/.bashrc"; else prof="$HOME/.profile"; fi
+      ;;
+    fish)
+      prof="$HOME/.config/fish/config.fish"
+      export_line="set -gx PATH \"$HOME_DIR/bin\" \$PATH"
+      mkdir -p "$HOME/.config/fish" 2>/dev/null || true
+      ;;
+    *) prof="$HOME/.profile" ;;
+  esac
+  if [ -f "$prof" ] && grep -F "$HOME_DIR/bin" "$prof" >/dev/null 2>&1; then
+    echo "PATH đã có trong $prof"
+  else
+    printf '\n# ViScript (visup)\n%s\n' "$export_line" >> "$prof" 2>/dev/null || true
+    echo "đã thêm PATH vào $prof"
+  fi
+  echo "nạp lại shell hoặc chạy: $export_line"
 fi
 
 # Tự tải toolchain và đặt mặc định để `vis` chạy ngay sau cài 1 dòng:
@@ -327,8 +339,8 @@ tc_done=0
 if [ "$NO_TOOLCHAIN" -eq 0 ]; then
   if [ -n "$FROM_DIR" ]; then
     echo "cảnh báo: bỏ qua tự tải toolchain vì cài ngoại tuyến bằng --from-dir (không gọi mạng); khi có mạng chạy tay:" >&2
-    echo "  VISUP_HOME=\"$HOME_DIR\" \"$DEST\" update stable" >&2
-    echo "  VISUP_HOME=\"$HOME_DIR\" \"$DEST\" default stable" >&2
+    echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" install stable" >&2
+    echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" default stable" >&2
   else
     # Chuyển tiếp khoá ký cho visup update nếu người dùng truyền --key.
     set -f
@@ -338,35 +350,35 @@ if [ "$NO_TOOLCHAIN" -eq 0 ]; then
     if is_channel "$VERSION"; then
       tc_spec="$VERSION"
       tc_default="$VERSION"
-      tc_bases="${DIST_SERVER%/}/v${VER} ${DIST_SERVER%/}"
+      tc_bases="${DIST_SERVER%/}"
     elif [ -n "$URL_DL" ]; then
       tc_spec="stable"
       tc_default="stable"
       tc_bases="$(dirname "$URL_DL")"
     else
-      tc_spec="stable"
+      tc_spec="$VER"
       tc_default="$VER"
-      tc_bases="${DIST_SERVER%/}/v${VER}"
+      tc_bases="${DIST_SERVER%/}"
     fi
-    echo "đang tải toolchain kênh $tc_spec ..."
+    echo "đang tải toolchain $tc_spec ..."
     for tc_base in $tc_bases; do
-      if VISUP_HOME="$HOME_DIR" "$DEST" update "$tc_spec" --dist-server "$tc_base" "$@"; then
+      if VIS_HOME="$HOME_DIR" "$DEST" install "$tc_spec" --dist-server "$tc_base" "$@"; then
         tc_done=1
         break
       fi
     done
-    if [ "$tc_done" -eq 0 ] && is_channel "$VERSION" && [ -z "$URL_DL" ]; then
+    if [ "$tc_done" -eq 0 ] && [ -z "$URL_DL" ]; then
       # Dự phòng cuối: dist mặc định của visup (GitHub Releases bản mới nhất).
-      if VISUP_HOME="$HOME_DIR" "$DEST" update "$tc_spec" "$@"; then
+      if VIS_HOME="$HOME_DIR" "$DEST" install "$tc_spec" "$@"; then
         tc_done=1
       fi
     fi
-    if [ "$tc_done" -eq 1 ] && VISUP_HOME="$HOME_DIR" "$DEST" default "$tc_default"; then
+    if [ "$tc_done" -eq 1 ] && VIS_HOME="$HOME_DIR" "$DEST" default "$tc_default"; then
       echo "toolchain mặc định: $tc_default"
     else
       echo "cảnh báo: tự tải toolchain thất bại (visup đã cài; 'vis' có thể chưa chạy được). Chạy tay:" >&2
-      echo "  VISUP_HOME=\"$HOME_DIR\" \"$DEST\" update $tc_spec --dist-server ${tc_bases%% *}" >&2
-      echo "  VISUP_HOME=\"$HOME_DIR\" \"$DEST\" default $tc_default" >&2
+      echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" install $tc_spec --dist-server ${tc_bases%% *}" >&2
+      echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" default $tc_default" >&2
     fi
   fi
 fi

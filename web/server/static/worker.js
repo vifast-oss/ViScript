@@ -96,7 +96,7 @@ self.onmessage = async (ev) => {
       }
       const diagLang = ["vi", "en", "ja", "zh", "ko"].includes(msg.lang) ? msg.lang : "vi";
       const wasi = new WASI(
-        ["vis-wasm-run", msg.engine === "vm" ? "--vm" : "--interp", "--stdin"],
+        msg.engine === "vm" ? ["vis-wasm-run", "--stdin"] : ["vis-wasm-run", "--interp", "--stdin"],
         [...(inputText ? [`VIS_INPUT=${inputText}`] : []), `VIS_LANG=${diagLang}`],
         [
           new OpenFile(new File(srcBytes, { readonly: true })),

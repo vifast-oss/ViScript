@@ -5,7 +5,7 @@
 param(
   [string]$Version = "stable",
   [string]$DistServer = $(if ($env:VISUP_DIST_SERVER) { $env:VISUP_DIST_SERVER } else { "https://github.com/vifast-oss/ViScript/releases/download" }),
-  [string]$HomeDir = $(if ($env:VISUP_HOME) { $env:VISUP_HOME } else { Join-Path $env:USERPROFILE ".visup" }),
+  [string]$HomeDir = $(if ($env:VIS_HOME) { $env:VIS_HOME } else { Join-Path $env:USERPROFILE ".vis" }),
   [string[]]$Key = @(),
   [string]$FromDir = "",
   [string]$Url = "",
@@ -24,7 +24,7 @@ function Show-Usage {
 dùng: install.ps1 [tùy chọn]
   -Version <ver>        Phiên bản/kênh (mặc định: stable)
   -DistServer <url>     Máy chủ phân phối
-  -HomeDir <dir>        Thư mục cài (mặc định: %USERPROFILE%\.visup)
+  -HomeDir <dir>        Thư mục cài (mặc định: %USERPROFILE%\.vis)
   -Key <64-hex>         Khoá Ed25519 hex (có thể lặp lại)
   -FromDir <dir>        Cài ngoại tuyến từ thư mục cục bộ
   -Url <url>            Tải trực tiếp binary visup từ URL
@@ -207,14 +207,29 @@ try {
   }
 
   $dest = Join-Path $binDir "visup.exe"
-  Copy-Item -Force -Path $visupSrc -Destination $dest
+  $tmpDest = Join-Path $binDir ("visup.exe.new." + [System.Guid]::NewGuid().ToString("N"))
+  Copy-Item -Force -Path $visupSrc -Destination $tmpDest
+  if (Test-Path $dest) {
+    $oldDest = "$dest.old"
+    if (Test-Path $oldDest) { Remove-Item -Force $oldDest }
+    try {
+      Move-Item -Force -Path $dest -Destination $oldDest
+      Move-Item -Force -Path $tmpDest -Destination $dest
+    } catch {
+      if (-not (Test-Path $dest) -and (Test-Path $oldDest)) { Move-Item -Force $oldDest $dest }
+      Remove-Item -Force -ErrorAction SilentlyContinue $tmpDest
+      throw
+    }
+  } else {
+    Move-Item -Force -Path $tmpDest -Destination $dest
+  }
 
-  $oldVisupHome = $env:VISUP_HOME
+  $oldVisHome = $env:VIS_HOME
   try {
-    $env:VISUP_HOME = $HomeDir
+    $env:VIS_HOME = $HomeDir
     try { & $dest shim sync | Out-Null } catch { try { & $dest shim sync } catch {} }
   } finally {
-    $env:VISUP_HOME = $oldVisupHome
+    $env:VIS_HOME = $oldVisHome
   }
 
   if (-not $NoModifyPath) {
@@ -233,23 +248,23 @@ try {
   # phải đi qua kênh stable trên dist của chính bản đó rồi mới `default <ver>`.
   if (-not $NoToolchain -and -not $FromDir -and -not $Url) {
     $isChannel = $Version -in @('stable', 'beta', 'nightly')
-    $tcSpec = if ($isChannel) { $Version } else { "stable" }
-    $tcDefault = if ($isChannel) { $Version } else { $ver }
+    $tcSpec = if ($isChannel) { $Version } else { $ver }
+    $tcDefault = $tcSpec
     $baseTc = $DistServer.TrimEnd('/')
-    $tcBases = if ($isChannel) { @("$baseTc/v$ver", "$baseTc") } else { @("$baseTc/v$ver") }
+    $tcBases = @("$baseTc")
     $keyArgs = @()
     foreach ($k in $Key) { $keyArgs += @("--key", "$k") }
     $tcDone = $false
-    $oldVisupHome2 = $env:VISUP_HOME
+    $oldVisHome2 = $env:VIS_HOME
     try {
-      $env:VISUP_HOME = $HomeDir
+      $env:VIS_HOME = $HomeDir
       Write-Output "đang tải toolchain kênh $tcSpec ..."
       foreach ($tcBase in $tcBases) {
-        & $dest update $tcSpec --dist-server $tcBase @keyArgs
+        & $dest install $tcSpec --dist-server $tcBase @keyArgs
         if ($LASTEXITCODE -eq 0) { $tcDone = $true; break }
       }
-      if (-not $tcDone -and $isChannel) {
-        & $dest update $tcSpec @keyArgs
+      if (-not $tcDone) {
+        & $dest install $tcSpec @keyArgs
         if ($LASTEXITCODE -eq 0) { $tcDone = $true }
       }
       if ($tcDone) {
@@ -261,15 +276,15 @@ try {
     } catch {
       $tcDone = $false
     } finally {
-      $env:VISUP_HOME = $oldVisupHome2
+      $env:VIS_HOME = $oldVisHome2
     }
     if (-not $tcDone) {
       [Console]::Error.WriteLine("cảnh báo: tự tải toolchain thất bại (visup đã cài; 'vis' có thể chưa chạy được). Chạy tay:")
-      [Console]::Error.WriteLine("  & `"$dest`" update $tcSpec --dist-server $($tcBases[0])")
+      [Console]::Error.WriteLine("  & `"$dest`" install $tcSpec --dist-server $($tcBases[0])")
       [Console]::Error.WriteLine("  & `"$dest`" default $tcDefault")
     }
   } elseif (-not $NoToolchain -and ($FromDir -or $Url)) {
-    [Console]::Error.WriteLine("cảnh báo: bỏ qua tự tải toolchain ở chế độ ngoại tuyến/URL trực tiếp; khi có mạng chạy tay: & `"$dest`" update stable; & `"$dest`" default stable")
+    [Console]::Error.WriteLine("cảnh báo: bỏ qua tự tải toolchain ở chế độ ngoại tuyến/URL trực tiếp; khi có mạng chạy tay: & `"$dest`" install stable; & `"$dest`" default stable")
   }
   if (-not $NoModifyPath -and $env:Path -notlike "*$binDir*") {
     $env:Path = "$binDir;$env:Path"

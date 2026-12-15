@@ -5,7 +5,7 @@
 
 | 命令 | 用途 |
 |---|---|
-| `vis run <file.vis>` | 在 VM 上运行程序（`--vm` 显式选择字节码 VM） |
+| `vis run <file.vis>` | 在 VM 上运行程序（默认；用 `--interp` 选择 HIR 解释器） |
 | `vis run -e "<code>"` | 运行一行程序 |
 | `vis check <file.vis>` | 不运行而做类型检查；打印 `VSxxxx` 代码 |
 | `vis test` | 运行项目测试 |

@@ -85,6 +85,10 @@ if [ "${1:-}" = "build" ]; then
     chmod +x "$dir/vis"
     printf 'MZ fake vis.exe\n' >"$dir/vis.exe"
     chmod +x "$dir/vis.exe"
+    printf '#!/bin/sh\nexit 0\n' >"$dir/visup"
+    chmod +x "$dir/visup"
+    printf 'MZ fake visup.exe\n' >"$dir/visup.exe"
+    chmod +x "$dir/visup.exe"
     printf 'stale test-child — phải bị loại khỏi artifact\n' >"$dir/test-child"
     printf 'stale test-child.exe — phải bị loại khỏi artifact\n' >"$dir/test-child.exe"
     exit 0
@@ -101,6 +105,11 @@ rc=$?
 printf '%s' "$out" | grep -q -- '--bin vis'; check $? 'dry-run: có `--bin vis`'
 printf '%s' "$out" | grep -q -- '--bins'; [ $? -ne 0 ]; check $? 'dry-run: KHÔNG dùng `--bins`'
 printf '%s' "$out" | grep -q -- '--bin test-child'; [ $? -ne 0 ]; check $? 'dry-run: không có `--bin test-child`'
+out="$(PATH="$FAKE_PATH" "$REL" --dry-run --with-visup 2>&1)"
+rc=$?
+[ "$rc" -eq 0 ]; check $? "dry-run --with-visup exit 0 (thật: $rc)"
+printf '%s' "$out" | grep -q 'net-sig'; check $? 'dry-run --with-visup nêu net-sig'
+printf '%s' "$out" | grep -q -- '--bin visup'; check $? 'dry-run --with-visup có `--bin visup`'
 
 # 3b) ST-388b: --target windows được nhận diện hậu tố .exe ngay cả trên host Linux.
 out="$(PATH="$FAKE_PATH" "$REL" --target x86_64-pc-windows-msvc --dry-run 2>&1)"
@@ -219,8 +228,12 @@ rc=$?
 [ "$rc" -ne 0 ]; check $? '--force với test-child.exe ⇒ bị từ chối'
 [ -e "$TMP/foreign-exe/test-child.exe" ]; check $? 'test-child.exe trong out-dir còn nguyên'
 
-# 10) ST-404a: --pack-dir + --channel stable + tái lập SHA-256 2 lần.
-out="$(CARGO_TARGET_DIR="$TMP/target-pack" PATH="$FAKE_PATH" "$REL" --out-dir "$TMP/out-pack" --pack-dir "$TMP/pack1" --channel stable --url-base https://example.invalid/dl --force 2>&1)"
+out="$(CARGO_TARGET_DIR="$TMP/target" PATH="$FAKE_PATH" "$REL" --out-dir "$TMP/out-ch1" --pack-dir "$TMP/pack-ch1" --channel stable --force 2>&1)"
+rc=$?
+[ "$rc" -ne 0 ]; check $? '--channel thiếu --with-visup ⇒ bị từ chối (kênh v2 cần vis+visup)'
+
+# 10) ST-880c: --pack-dir + --channel stable + --with-visup + tái lập SHA-256 2 lần.
+out="$(CARGO_TARGET_DIR="$TMP/target-pack" PATH="$FAKE_PATH" "$REL" --out-dir "$TMP/out-pack" --pack-dir "$TMP/pack1" --channel stable --url-base https://example.invalid/dl --with-visup --force 2>&1)"
 rc=$?
 [ "$rc" -eq 0 ]; check $? "pack-dir+channel stable exit 0 (thật: $rc; $out)"
 [ -f "$TMP/pack1/channel-stable.json" ]; check $? 'channel-stable.json được sinh'
@@ -236,7 +249,7 @@ if [ -n "$_pack_file" ] && [ -f "$_pack_file" ]; then
     _pack_sha1="$(sha256sum "$_pack_file" | awk '{print $1}')"
 fi
 # đóng gói lần 2 sang pack2, so sha256
-out="$(CARGO_TARGET_DIR="$TMP/target-pack" PATH="$FAKE_PATH" "$REL" --out-dir "$TMP/out-pack2" --pack-dir "$TMP/pack2" --channel stable --url-base https://example.invalid/dl --force 2>&1)"
+out="$(CARGO_TARGET_DIR="$TMP/target-pack" PATH="$FAKE_PATH" "$REL" --out-dir "$TMP/out-pack2" --pack-dir "$TMP/pack2" --channel stable --url-base https://example.invalid/dl --with-visup --force 2>&1)"
 rc=$?
 [ "$rc" -eq 0 ]; check $? "pack-dir lần 2 exit 0 (thật: $rc)"
 _pack_file2="$(ls "$TMP/pack2"/vis-* 2>/dev/null | head -n 1)"
@@ -251,21 +264,27 @@ PY_BIN="$(find_py 2>/dev/null)" || PY_BIN="python3"
 $PY_BIN - "$TMP/pack1/channel-stable.json" <<'PY'
 import json, sys
 d=json.load(open(sys.argv[1],encoding='utf-8'))
-assert d.get('format')=='visup-channel1'
+assert d.get('format')=='visup-channel2'
 assert d.get('channel')=='stable'
 assert isinstance(d.get('version'), str) and d['version']
 assert isinstance(d.get('date'), str) and d['date'] != '1970-01-01' and len(d['date']) == 10, d.get('date')
 tg=d.get('targets')
 assert isinstance(tg, dict) and tg
 for k,v in tg.items():
-    assert isinstance(v.get('url'), str) and v['url'].startswith('https://example.invalid/dl/')
-    assert isinstance(v.get('archive'), str)
-    assert isinstance(v.get('sha256'), str) and len(v['sha256'])==64
-    assert isinstance(v.get('size'), int) and v['size']>0
+    vis=v.get('vis'); visup=v.get('visup')
+    assert isinstance(vis, dict) and isinstance(visup, dict)
+    assert isinstance(vis.get('url'), str) and vis['url'].startswith('https://example.invalid/dl/')
+    assert isinstance(vis.get('archive'), str)
+    assert isinstance(vis.get('sha256'), str) and len(vis['sha256'])==64
+    assert isinstance(vis.get('size'), int) and vis['size']>0
+    assert isinstance(visup.get('url'), str) and visup['url'].startswith('https://example.invalid/dl/')
+    assert isinstance(visup.get('file'), str) and visup['file'].startswith('visup-')
+    assert isinstance(visup.get('sha256'), str) and len(visup['sha256'])==64
+    assert isinstance(visup.get('size'), int) and visup['size']>0
 print('ok')
 PY
 rc=$?
-[ "$rc" -eq 0 ]; check $? 'channel-stable.json đúng schema visup-channel1 tối thiểu'
+[ "$rc" -eq 0 ]; check $? 'channel-stable.json đúng schema visup-channel2 tối thiểu'
 
 # **VD-586 (A1 Bước 9/M2)**: `ls` hỏng khi đọc thư mục cũ ⇒ dừng exit 1 TRƯỚC vòng
 # xoá, thư mục cũ nguyên vẹn, không in PASS giả.

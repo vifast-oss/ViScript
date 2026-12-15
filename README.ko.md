@@ -28,8 +28,8 @@ curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/insta
 ```
 
 설치 프로그램은 `visup`을 설치하고, stable 채널의 최신 툴체인을 다운로드하여 기본값으로 설정합니다.
-새 `PATH`를 적용하려면 새 터미널을 여세요(설치 프로그램이 `~/.profile`/`~/.bashrc`/`~/.zshrc`에 기록했습니다).
-또는 현재 터미널에 `export PATH="$HOME/.visup/bin:$PATH"`를 추가하세요. 같은 한 줄 명령을 언제든 다시 실행하면 `visup`과 툴체인이 모두 업데이트됩니다.
+새 `PATH`를 적용하려면 새 터미널을 여세요(설치 프로그램이 `$SHELL`에 따라 `~/.zshrc` 또는 `~/.bashrc`/`~/.profile`을 고르고 로드 명령을 출력합니다).
+또는 현재 터미널에 `export PATH="$HOME/.vis/bin:$PATH"`를 추가하세요. 같은 한 줄 명령을 언제든 다시 실행하면 `visup`과 툴체인이 모두 업데이트됩니다(`visup self update` + `visup update stable`).
 
 ### Windows (PowerShell)
 
@@ -38,7 +38,7 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-*(PowerShell을 다시 열면 새 `PATH`가 적용되며, 또는 `$env:USERPROFILE\.visup\bin`을 `PATH`에 추가하세요. 업데이트하려면 위 두 줄을 다시 실행하세요.)*
+*(PowerShell을 다시 열면 새 `PATH`가 적용되며, 또는 `$env:USERPROFILE\.vis\bin`을 `PATH`에 추가하세요. 업데이트하려면 위 두 줄을 다시 실행하세요.)*
 
 > **ViScript가 처음인가요?** [빠른 시작](docs/ko/getting-started.md)을 읽으세요 - 설치부터 첫 프로그램까지 5분, 알아야 할 종료 코드 표와 실제 제한을 함께 다룹니다.
 
@@ -46,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 ```sh
 vis --version     # vis 0.6.0
-visup --version   # visup 0.6.0
+visup --version   # visup 0.6.0 (+net-sig)
 ```
 
 ### VS Code 유틸리티 (선택 사항)
@@ -147,7 +147,7 @@ chmod +x hello.vis
 
 ### 바이트코드 VM(기본값)과 `--interp`
 
-기본적으로 `vis run`/`vis test`는 **바이트코드 가상 머신**에서 실행됩니다(인터프리터 엔진보다 4–19배 빠르고, 다음 실행을 위해 바이트코드 캐시를 자동 저장합니다). `--interp`를 추가하면 HIR 인터프리터(참조/디버그 엔진)로 실행합니다. `--vm`도 이전 스크립트와의 호환을 위해 계속 받아들입니다:
+기본적으로 `vis run`/`vis test`/`vis bench`는 **바이트코드 가상 머신**에서 실행됩니다(인터프리터 엔진보다 4–19배 빠르고, 다음 실행을 위해 바이트코드 캐시를 자동 저장합니다). `--interp`를 추가하면 HIR 인터프리터(참조/디버그 엔진)로 실행합니다. 레거시 `--vm` 플래그는 제거되었습니다(알 수 없는 플래그로 거부, 종료 코드 2).
 
 ```sh
 vis run hello.vis
@@ -193,18 +193,28 @@ vis explain --lang en VS0412
 vis explain --list
 ```
 
-### 패키지 관리 (`vis pkg`) 및 버전 (`visup`)
+### 패키지 관리 (`vis add`, `vis pkg`) 및 버전 (`visup`)
 
 ```sh
-vis pkg add <name>@<version>   # 프로젝트에 패키지 추가
-vis pkg lock                    # vis.toml에서 MVS 의존성을 해석하고 vis.lock v3 작성
-vis pkg install                 # vis.lock의 고정 버전을 그대로 재설치(오프라인)
-vis pkg tree                    # 의존성 트리 표시
-vis pkg verify                  # 무결성 검증: vis.lock ↔ store ↔ .vis/pkg
+vis add <name>[@<req>]          # vis.toml + vis.lock에 추가하고 저장소로 가져오기
+vis add github:user/repo@v0.2.0 # GitHub에서 직접 추가(레지스트리 불필요)
+vis remove <name>               # 패키지 제거 및 vis.lock 갱신
+vis sync                        # vis.toml + vis.lock을 $VIS_HOME/store로 동기화
+vis update                      # 기존 제약 범위 내에서 갱신
+vis pkg vendor                  # 오프라인용으로 ./vendor에 복사
+vis pkg verify                  # manifest/tree 무결성(및 서명) 검증
+vis pkg pack | publish | keygen # 패키징, Sparse Index 게시, 키 생성
 
+visup install stable            # visup-channel2 채널에서 툴체인 설치
+visup check                     # 채널 최신 버전 확인
+visup update                    # 갱신(이미 최신이면 멱등)
+visup self update               # visup 자체 갱신
+visup doctor                    # VIS_HOME/툴체인/shim 진단
 visup show                      # 사용 중인 vis 버전 표시
-visup toolchain list            # 설치된 버전 목록
 ```
+
+`visup` 데이터는 단일 `$VIS_HOME`(기본값 `~/.vis`)에 저장되며, 프로젝트 툴체인은 `vis.toml`의
+`[toolchain] vis = "..."`로 고정합니다. 자세한 내용: [`docs/VISUP.md`](docs/VISUP.md).
 
 ### 자주 쓰는 명령 요약
 
@@ -213,8 +223,9 @@ visup toolchain list            # 설치된 버전 목록
 | `vis run [플래그] <파일.vis> [-- 인수…]` | 프로그램 실행(기본 **VM**; `-e <코드>`, `--interp`, `--stdin`, `--time`, `--grant`, `--dry`, `--sandbox`, `--workers N`) |
 | `vis <파일.vis\|.vish\|.visb> [-- 인수…]` | `vis run`처럼 자동 라우팅 |
 | `vis check [--stdin] [--json] <파일…>` | 실행하지 않고 구문과 타입 검사 |
-| `vis test [--vm\|--interp] [--filter <이름>] [경로]` | `test fn` 함수와 픽스처 실행(기본 **VM**) |
-| `vis bench [--vm\|--interp] [--filter <이름>] [--list] [--json] [경로]` | `bench fn` 마이크로 벤치마크 측정(기본 **VM**, 프로세스 내 타이밍) |
+| `vis test [--interp] [--filter <이름>] [경로]` | `test fn` 함수와 픽스처 실행(기본 **VM**) |
+| `vis bench [--interp] [--filter <이름>] [--list] [--json] [경로]` | `bench fn` 마이크로 벤치마크 측정(기본 **VM**, 프로세스 내 타이밍) |
+| `vis add <spec> … \| vis remove <이름> \| vis sync \| vis update` | 패키지 추가/제거/동기화/갱신(`vis.toml` + `vis.lock` v4) |
 | `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <파일\|폴더>` | 소스 포맷(`--normalize-space`, `--normalize-use` 지원) |
 | `vis new <폴더> [--template bin\|lib\|http\|cli\|etl]` | 샘플 프로젝트 구조 빠르게 생성 |
 | `vis watch [--once] <check\|run\|test> <파일> [-- 인수…]` | 파일 변경 시 자동 재실행(폴링, 디바운스) |
@@ -222,7 +233,7 @@ visup toolchain list            # 설치된 버전 목록
 | `vis repl` | 한 줄씩 대화형 실행 환경 열기 |
 | `vis explain [--lang vi\|en\|ja] <VSxxxx>` | 오류 코드 상세 설명 |
 | `vis doc <경로> [--public-only]` | `##` 주석에서 Markdown/JSON 문서 생성 |
-| `vis pkg <명령>` | 패키지 관리(`add`, `lock`, `install`, `update`, `list`, `tree`, `verify`, `remove`, `gc`) |
+| `vis pkg <명령>` | 레지스트리 게시 및 관리(`pack`, `publish`, `vendor`, `list`, `tree`, `outdated`, `verify`, `keygen`, `gc`) |
 | `vis cache [--path\|--clear]` | 바이트코드 캐시 조회 또는 삭제 |
 | `vis version [--json]` | `vis`/툴체인 버전 출력(JSON은 CI용) |
 | `vis plugin check\|run <plugin.wasm>` | WASI 플러그인 검사/실행 |

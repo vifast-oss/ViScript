@@ -5,7 +5,7 @@
 
 | コマンド | 用途 |
 |---|---|
-| `vis run <file.vis>` | VMでプログラムを実行（`--vm`でバイトコードVMを明示） |
+| `vis run <file.vis>` | VMでプログラムを実行（既定。`--interp`でHIRインタプリタ） |
 | `vis run -e "<code>"` | 1行プログラムを実行 |
 | `vis check <file.vis>` | 実行せず型検査。`VSxxxx`コードを表示 |
 | `vis test` | プロジェクトテストを実行 |

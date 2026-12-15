@@ -18,7 +18,7 @@ curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/insta
 ```
 
 Installer tự cài `visup`, tải toolchain mới nhất của kênh stable và đặt làm mặc định.
-Mở lại terminal mới (để nhận `PATH` mới), hoặc thêm `export PATH="$HOME/.visup/bin:$PATH"`
+Mở lại terminal mới (để nhận `PATH` mới; installer chọn `~/.zshrc`/`~/.bashrc`/`~/.profile` theo `$SHELL`), hoặc thêm `export PATH="$HOME/.vis/bin:$PATH"`
 cho terminal hiện tại, rồi kiểm tra:
 
 ```sh

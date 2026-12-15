@@ -4,13 +4,17 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-/// Cấu hình `~/.visup/settings.toml`.
+/// Cấu hình `~/.vis/settings.toml`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Settings {
     /// Toolchain mặc định.
     pub default_toolchain: Option<String>,
     /// Máy chủ phân phối (Pha 2 dùng; Pha 1 lưu/đọc được).
     pub dist_server: Option<String>,
+    /// Registry gói mặc định cho dự án (tuỳ chọn).
+    pub default_registry: Option<String>,
+    /// Tự tải toolchain khi proxy `vis` gặp `vis.toml [toolchain]` chưa cài.
+    pub auto_install: bool,
     /// Ghi đè theo thư mục: đường dẫn chuẩn -> spec.
     pub overrides: BTreeMap<String, String>,
 }
@@ -47,6 +51,12 @@ impl Settings {
         }
         if let Some(v) = &self.dist_server {
             out.push_str(&format!("dist_server = {}\n", quote_toml(v)));
+        }
+        if let Some(v) = &self.default_registry {
+            out.push_str(&format!("default_registry = {}\n", quote_toml(v)));
+        }
+        if self.auto_install {
+            out.push_str("auto_install = true\n");
         }
         if !self.overrides.is_empty() {
             if !out.is_empty() {
@@ -163,6 +173,14 @@ fn parse_settings(content: &str) -> Result<Settings, String> {
             match key {
                 "default_toolchain" => st.default_toolchain = Some(val),
                 "dist_server" => st.dist_server = Some(val),
+                "default_registry" => {
+                    if !val.is_empty() {
+                        st.default_registry = Some(val)
+                    }
+                }
+                "auto_install" => {
+                    st.auto_install = matches!(val.as_str(), "true" | "1" | "yes" | "on")
+                }
                 _ => {} // bỏ qua khoá lạ để tương lai mở rộng
             }
         }

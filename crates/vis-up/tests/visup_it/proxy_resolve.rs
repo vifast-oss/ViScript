@@ -114,7 +114,7 @@ fn run_visup(
     envs: &[(&str, &str)],
 ) -> (i32, String, String) {
     let mut cmd = Command::new(visup_bin());
-    cmd.env("VISUP_HOME", home)
+    cmd.env("VIS_HOME", home)
         .env_remove("VIS_TOOLCHAIN")
         .env_remove("VISUP_RECURSION_DEPTH")
         .current_dir(cwd)
@@ -155,7 +155,7 @@ fn run_proxy(
     envs: &[(&str, &str)],
 ) -> (i32, String, String) {
     let mut cmd = Command::new(shim);
-    cmd.env("VISUP_HOME", home)
+    cmd.env("VIS_HOME", home)
         .env_remove("VIS_TOOLCHAIN")
         .env_remove("VISUP_RECURSION_DEPTH")
         .current_dir(cwd)
@@ -217,29 +217,16 @@ fn uu_tien_5_bac_plus_env_override_toolchain_version_default() {
     assert_eq!(c, 0, "default: {e}\n{o}");
     assert!(o.contains("vis-stub 1.4.0"), "default phải chọn 1.4.0: {o}");
 
-    // Bậc 4b: .vis-version
-    std::fs::write(proj.join(".vis-version"), "1.3.0\n").unwrap();
+    // Bậc 4: vis.toml [toolchain].vis
+    std::fs::write(proj.join("vis.toml"), "[toolchain]\nvis = \"1.3.0\"\n").unwrap();
     let (c, o, e) = run_proxy(&shim, &home, &sub, &["--version"], &[]);
-    assert_eq!(c, 0, ".vis-version: {e}\n{o}");
+    assert_eq!(c, 0, "vis.toml: {e}\n{o}");
     assert!(
         o.contains("vis-stub 1.3.0"),
-        ".vis-version phải chọn 1.3.0: {o}"
+        "vis.toml phải chọn 1.3.0: {o}"
     );
 
-    // Bậc 4a: vis-toolchain.toml thắng .vis-version
-    std::fs::write(
-        proj.join("vis-toolchain.toml"),
-        "[toolchain]\nchannel = \"1.4.0\"\n",
-    )
-    .unwrap();
-    let (c, o, e) = run_proxy(&shim, &home, &sub, &["--version"], &[]);
-    assert_eq!(c, 0, "toolchain.toml: {e}\n{o}");
-    assert!(
-        o.contains("vis-stub 1.4.0"),
-        "toolchain.toml phải thắng .vis-version: {o}"
-    );
-
-    // Bậc 3: override thắng toolchain.toml
+    // Bậc 3: override thắng vis.toml
     write_settings(&home, Some("1.4.0"), &[(&proj, "1.3.0")]);
     let (c, o, e) = run_proxy(&shim, &home, &sub, &["--version"], &[]);
     assert_eq!(c, 0, "override: {e}\n{o}");
@@ -309,7 +296,7 @@ fn proxy_tuoc_plus_spec_va_chuyen_tiep_nguyen_ven_args() {
 }
 
 #[test]
-fn parent_walk_tim_vis_toolchain_toml_tu_thu_muc_con() {
+fn parent_walk_tim_vis_toml_toolchain_tu_thu_muc_con() {
     let root = tmp("walk");
     let home = root.join("home");
     let b130 = root.join("build-130");
@@ -325,11 +312,7 @@ fn parent_walk_tim_vis_toolchain_toml_tu_thu_muc_con() {
     let proj = root.join("proj");
     let deep = proj.join("a/b/c");
     std::fs::create_dir_all(&deep).unwrap();
-    std::fs::write(
-        proj.join("vis-toolchain.toml"),
-        "[toolchain]\nchannel = \"1.3.0\"\n",
-    )
-    .unwrap();
+    std::fs::write(proj.join("vis.toml"), "[toolchain]\nvis = \"1.3.0\"\n").unwrap();
 
     let shim_dir = root.join("bin");
     std::fs::create_dir_all(&shim_dir).unwrap();
@@ -339,7 +322,7 @@ fn parent_walk_tim_vis_toolchain_toml_tu_thu_muc_con() {
     assert_eq!(c, 0, "walk: {e}\n{o}");
     assert!(
         o.contains("vis-stub 1.3.0"),
-        "phải tìm thấy toolchain.toml ở cha: {o}"
+        "phải tìm thấy vis.toml ở cha: {o}"
     );
 
     let _ = std::fs::remove_dir_all(&root);
@@ -361,20 +344,20 @@ fn parent_walk_dung_tai_bien_home() {
     install_stub_toolchain(&home, "1.4.0", &stub140);
     write_settings(&home, Some("1.4.0"), &[]);
 
-    // .vis-version nằm trên fake_home (ngoài biên) - không được chọn
+    // vis.toml nằm trên fake_home (ngoài biên) - không được chọn
     let above = root.join("above");
     let work = above.join("work");
     std::fs::create_dir_all(&work).unwrap();
-    // Đặt fake_home = work để walk dừng tại work, còn .vis-version ở above
-    std::fs::write(above.join(".vis-version"), "1.3.0\n").unwrap();
+    // Đặt fake_home = work để walk dừng tại work, còn vis.toml ở above
+    std::fs::write(above.join("vis.toml"), "[toolchain]\nvis = \"1.3.0\"\n").unwrap();
 
     let shim_dir = root.join("bin");
     std::fs::create_dir_all(&shim_dir).unwrap();
     let shim = make_proxy_shim(&shim_dir);
 
-    // chạy với HOME=fake_home=work, cwd=work -> không thấy .vis-version ở above
+    // chạy với HOME=fake_home=work, cwd=work -> không thấy vis.toml ở above
     let mut cmd = Command::new(&shim);
-    cmd.env("VISUP_HOME", &home)
+    cmd.env("VIS_HOME", &home)
         .env("HOME", &work)
         .env("USERPROFILE", &work)
         .env_remove("VIS_TOOLCHAIN")
@@ -482,7 +465,7 @@ fn visup_run_ephemeral_khong_doi_default() {
 }
 
 #[test]
-fn a4_inline_comment_trong_toolchain_toml_va_version_file() {
+fn a4_inline_comment_trong_vis_toml_toolchain() {
     let root = tmp("a4-comment");
     let home = root.join("home");
     let b130 = root.join("build-130");
@@ -499,8 +482,8 @@ fn a4_inline_comment_trong_toolchain_toml_va_version_file() {
     let sub = proj.join("sub");
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::write(
-        proj.join("vis-toolchain.toml"),
-        "[toolchain]\nchannel = \"1.3.0\" # ghi chú\n",
+        proj.join("vis.toml"),
+        "[toolchain]\nvis = \"1.3.0\" # ghi chú\n",
     )
     .unwrap();
 
@@ -510,15 +493,6 @@ fn a4_inline_comment_trong_toolchain_toml_va_version_file() {
     let (c, o, e) = run_proxy(&shim, &home, &sub, &["--version"], &[]);
     assert_eq!(c, 0, "toml comment: {e}\n{o}");
     assert!(o.contains("vis-stub 1.3.0"), "phải bỏ comment toml: {o}");
-
-    std::fs::remove_file(proj.join("vis-toolchain.toml")).unwrap();
-    std::fs::write(proj.join(".vis-version"), "1.3.0 # ghi chú\n").unwrap();
-    let (c, o, e) = run_proxy(&shim, &home, &sub, &["--version"], &[]);
-    assert_eq!(c, 0, "version comment: {e}\n{o}");
-    assert!(
-        o.contains("vis-stub 1.3.0"),
-        "phải bỏ comment .vis-version: {o}"
-    );
 
     let _ = std::fs::remove_dir_all(&root);
 }

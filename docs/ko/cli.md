@@ -5,7 +5,7 @@
 
 | 명령 | 목적 |
 |---|---|
-| `vis run <file.vis>` | VM에서 프로그램 실행(`--vm`은 바이트코드 VM을 명시적으로 선택) |
+| `vis run <file.vis>` | VM에서 프로그램 실행(기본값. `--interp`로 HIR 인터프리터) |
 | `vis run -e "<code>"` | 한 줄 프로그램 실행 |
 | `vis check <file.vis>` | 실행하지 않고 타입 검사; `VSxxxx` 코드를 출력 |
 | `vis test` | 프로젝트 테스트 실행 |

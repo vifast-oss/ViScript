@@ -77,7 +77,7 @@
         <div role="tabpanel" id="dl-panel-unix" aria-labelledby="dl-tab-unix">
           <p class="dl-cmd-row"><code id="cmd-unix">curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code>
           <button type="button" class="btn-copy-cmd" data-copy-target="cmd-unix"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>复制</span></button></p>
-          <p class="dl-note">被 macOS Gatekeeper 拦截？请解除隔离：<code>xattr -d com.apple.quarantine ~/.visup/bin/vis</code></p>
+          <p class="dl-note">被 macOS Gatekeeper 拦截？请解除隔离：<code>xattr -d com.apple.quarantine ~/.vis/bin/vis</code></p>
         </div>
         <div role="tabpanel" id="dl-panel-windows" aria-labelledby="dl-tab-windows" hidden>
           <p class="dl-cmd-row"><code id="cmd-win">irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
@@ -214,9 +214,10 @@ fn main():
         <pre><code>curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code></pre></li>
       <li><strong>安装。</strong><code>visup</code> 安装器会从 GitHub Releases 下载官方版本，
         强制校验 SHA-256，安装 <code>vis</code> 并将其设为默认版本--无需 Rust。
-        打开新的终端（或把 <code>export PATH="$HOME/.visup/bin:$PATH"</code> 加入
-        <code>~/.bashrc</code> / <code>~/.zshrc</code>），即可在任何位置使用 <code>vis</code>。
-        随时重跑同一条命令即可同时更新 <code>visup</code> 与工具链。
+        打开新的终端（安装器会按 <code>$SHELL</code> 写入 <code>~/.zshrc</code> 或 <code>~/.bashrc</code>/<code>~/.profile</code>；
+        也可把 <code>export PATH="$HOME/.vis/bin:$PATH"</code> 加入当前 shell），即可在任何位置使用 <code>vis</code>。
+        所有数据位于 <code>$VIS_HOME</code>（默认 <code>~/.vis</code>）：用 <code>visup self update</code> 与
+        <code>visup update stable</code> 更新，用 <code>visup doctor</code> 诊断。
         <p>Windows（PowerShell）：<code>irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
         然后运行 <code>.\install.ps1</code>。macOS 二进制尚未通过 Apple 公证；若 Gatekeeper 拦截浏览器下载，
         可对 <code>vis</code> 路径执行 <code>xattr -d com.apple.quarantine</code> 解除隔离。</p></li>

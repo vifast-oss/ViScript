@@ -57,16 +57,43 @@ pub fn chay_proxy(home: &Path, cwd: &Path, raw_args: &[String]) -> ExitCode {
         }
     };
 
-    let target_vis = &ket_qua.vis_bin;
-    if !target_vis.is_file() {
-        eprintln!(
-            "visup: toolchain `{}` chưa cài (không thấy `{}`); chạy `visup toolchain install {} --from-dir <dir>`",
-            ket_qua.spec,
-            target_vis.display(),
-            ket_qua.spec
-        );
-        return ExitCode::from(2);
+    let mut ket_qua = ket_qua;
+    if !ket_qua.vis_bin.is_file() {
+        let st = crate::settings::Settings::load(&crate::settings::settings_path(home))
+            .unwrap_or_default();
+        let auto = st.auto_install
+            || std::env::var("VIS_AUTO_INSTALL")
+                .map(|v| matches!(v.as_str(), "1" | "true" | "yes" | "on"))
+                .unwrap_or(false);
+        if auto {
+            let dist = crate::net::dist_server(&st);
+            let keys = crate::sig::thu_thap_khoa(&[]);
+            match crate::self_cmd::cai_online(home, &ket_qua.spec, &dist, &keys) {
+                Ok(v) => {
+                    eprintln!("visup: auto_install đã cài toolchain {v}");
+                    // Nạp lại phân giải: nếu spec là kênh (`stable`) vừa được
+                    // ghi `channels/stable`, đường dẫn toolchain đổi sang <version>.
+                    if let Ok(k) = resolve::giai_quyet(home, cwd, raw_args) {
+                        ket_qua = k;
+                    }
+                }
+                Err(e) => {
+                    eprintln!("visup: auto_install thất bại cho `{}`: {e}", ket_qua.spec);
+                    return ExitCode::from(2);
+                }
+            }
+        }
+        if !ket_qua.vis_bin.is_file() {
+            eprintln!(
+                "visup: toolchain `{}` chưa cài (không thấy `{}`); chạy `visup install {}`",
+                ket_qua.spec,
+                ket_qua.vis_bin.display(),
+                ket_qua.spec
+            );
+            return ExitCode::from(2);
+        }
     }
+    let target_vis = &ket_qua.vis_bin;
 
     if let Err(c) = kiem_chong_de_quy(target_vis, depth) {
         return c;

@@ -5,7 +5,7 @@ Extension VS Code cho **ViScript `v0.6.0`** (bản công khai hiện hành): tô
 
 - `package.json`: khai báo language `viscript` (`.vis`, `.vish`), grammar, cấu hình `viscript.serverPath` (mặc định `vis`), version `0.6.0`.
 - `syntaxes/viscript.tmLanguage.json`: tô màu cú pháp (chú thích `#`, chuỗi/nội suy, số/đơn vị, từ khoá, kiểu dựng sẵn và `dyn`/`set`/`stream`/`bytes`/`Error`/`Span`/`Chan`/`Task`).
-- `extension.js`: `LanguageClient` nối JSON-RPC tới `vis lsp --stdio` (completion gồm `std.*` và sau dấu `.`, hover, definition, references, rename, codeAction, semantic tokens, inlay hint, type definition, implementation, documentSymbol, codeLens kèm lệnh `vis.test.run`, foldingRange, workspaceSymbol, formatting, documentHighlight, selectionRange, signatureHelp, prepareRename và diagnostics). Hàm `resolveVisCommand()` ưu tiên `viscript.serverPath` (khi khác `vis`) → `<VISUP_HOME>/bin/vis(.exe)` (mặc định `~/.visup/bin/vis`) → `vis` trên `PATH`.
+- `extension.js`: `LanguageClient` nối JSON-RPC tới `vis lsp --stdio` (completion gồm `std.*` và sau dấu `.`, hover, definition, references, rename, codeAction, semantic tokens, inlay hint, type definition, implementation, documentSymbol, codeLens kèm lệnh `vis.test.run`, foldingRange, workspaceSymbol, formatting, documentHighlight, selectionRange, signatureHelp, prepareRename và diagnostics). Hàm `resolveVisCommand()` ưu tiên `viscript.serverPath` (khi khác `vis`) → `$VIS_HOME/bin/vis(.exe)` → `~/.vis/bin/vis(.exe)` (mặc định) → `vis` trên `PATH`.
 - **Cài đặt từ phát hành**: tải `viscript-0.6.0.vsix` từ [GitHub Release `v0.6.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.6.0) rồi chạy:
   ```sh
   code --install-extension viscript-0.6.0.vsix

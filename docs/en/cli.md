@@ -5,7 +5,7 @@
 
 | Command | Purpose |
 |---|---|
-| `vis run <file.vis>` | Run a program on the VM (`--vm` selects the bytecode VM explicitly) |
+| `vis run <file.vis>` | Run a program on the VM (default; use `--interp` for the HIR interpreter) |
 | `vis run -e "<code>"` | Run a one-line program |
 | `vis check <file.vis>` | Type-check without running; prints `VSxxxx` codes |
 | `vis test` | Run project tests |

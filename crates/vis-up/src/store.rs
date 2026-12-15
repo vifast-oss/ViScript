@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Cài đặt, gỡ, liệt kê và xác thực toolchain trong `$VISUP_HOME`.
+//! Cài đặt, gỡ, liệt kê và xác thực toolchain trong `$VIS_HOME`.
 
 use crate::{home, settings, sha};
 use std::path::{Path, PathBuf};

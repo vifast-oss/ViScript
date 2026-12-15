@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 /// **ST-835 (`VD-860`)** — tên kênh hợp lệ cho `visup update` (không phải số phiên bản).
-fn la_ten_kenh(spec: &str) -> bool {
+pub fn la_ten_kenh(spec: &str) -> bool {
     matches!(spec, "stable" | "beta" | "nightly")
 }
 
@@ -48,7 +48,7 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
         }
         i += 1;
     }
-    let home = match home::visup_home() {
+    let home = match home::vis_home() {
         Ok(h) => h,
         Err(e) => {
             eprintln!("{e}");
@@ -61,17 +61,20 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
             .clone()
             .unwrap_or_else(|| "stable".to_string())
     });
-    // **ST-835 (`VD-860`)** — `update` chỉ hiểu **tên kênh**; số phiên bản (`0.5.0`) hay
-    // `default_toolchain` dạng version sẽ ghép `channel-0.5.0.json` ⇒ HTTP 404 khó hiểu.
-    // Chặn sớm, exit 2, chỉ rõ cách dùng thay thế.
+    // `update` nhận tên kênh; nếu default là số phiên bản đã cài thì idempotent (không 404).
     if !la_ten_kenh(&spec) {
-        eprintln!(
-            "visup: `update` chỉ nhận tên kênh (`stable`, `beta`, `nightly`) — không nhận số phiên bản `{spec}`"
-        );
-        eprintln!(
-            "visup: để ghim bản cụ thể: `visup toolchain install {spec}` rồi `visup default {spec}` (không dùng `visup update`)"
-        );
-        return ExitCode::from(2);
+        match store::verify_installed(&home, &spec) {
+            Ok(_) => {
+                println!("visup: {spec} đã cài và là bản hiện tại (idempotent)");
+                return ExitCode::SUCCESS;
+            }
+            Err(_) => {
+                eprintln!(
+                    "visup: `update` chỉ nhận tên kênh (`stable`, `beta`, `nightly`) — chưa cài `{spec}`; dùng `visup install {spec}`"
+                );
+                return ExitCode::from(2);
+            }
+        }
     }
     let spec_resolved = match crate::resolve::giai_kenh(&home, &spec) {
         Ok(s) => s,
@@ -144,8 +147,16 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
         }
     };
 
+    // Idempotent: đã cài đúng version của kênh ⇒ chỉ làm mới channels/<ten>.
+    if store::verify_installed(&home, &manifest.version).is_ok() {
+        let ch_dir = home.join("channels");
+        let _ = std::fs::create_dir_all(&ch_dir);
+        let _ = std::fs::write(ch_dir.join(&spec), format!("{}\n", manifest.version));
+        println!("visup: {} đã là bản mới nhất ({})", spec, manifest.version);
+        return ExitCode::SUCCESS;
+    }
     // S2: kiểm phòng thủ tên archive từ manifest.
-    if let Err(e) = net::kiem_ten_archive_an_toan(&t.archive) {
+    if let Err(e) = net::kiem_ten_archive_an_toan(&t.vis.file) {
         eprintln!("{e}");
         return ExitCode::from(1);
     }
@@ -154,18 +165,18 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
         eprintln!("{e}");
         return ExitCode::from(1);
     }
-    let archive_path = downloads.join(&t.archive);
+    let archive_path = downloads.join(&t.vis.file);
 
     // S7: tái sử dụng cache hợp lệ.
     let mut dung_cache = false;
     if archive_path.is_file() {
-        let size_ok = t.size == 0
+        let size_ok = t.vis.size == 0
             || std::fs::metadata(&archive_path)
-                .map(|m| m.len() == t.size)
+                .map(|m| m.len() == t.vis.size)
                 .unwrap_or(false);
         if size_ok {
             if let Ok(got) = sha::sha256_file(&archive_path) {
-                if got.eq_ignore_ascii_case(&t.sha256) {
+                if got.eq_ignore_ascii_case(&t.vis.sha256) {
                     dung_cache = true;
                 }
             }
@@ -173,7 +184,7 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
     }
 
     if !dung_cache {
-        let ar_resp = match net::get(&t.url) {
+        let ar_resp = match net::get(&t.vis.url) {
             Ok(r) => r,
             Err(e) => {
                 eprintln!("{e}");
@@ -184,19 +195,19 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
             eprintln!("visup: tải archive thất bại: HTTP {}", ar_resp.status);
             return ExitCode::from(1);
         }
-        if ar_resp.body.len() as u64 != t.size && t.size != 0 {
+        if ar_resp.body.len() as u64 != t.vis.size && t.vis.size != 0 {
             eprintln!(
                 "visup: kích thước archive không khớp (mong {}, có {})",
-                t.size,
+                t.vis.size,
                 ar_resp.body.len()
             );
             return ExitCode::from(1);
         }
         let got_sha = sha256_bytes(&ar_resp.body);
-        if !got_sha.eq_ignore_ascii_case(&t.sha256) {
+        if !got_sha.eq_ignore_ascii_case(&t.vis.sha256) {
             eprintln!(
                 "visup: SHA-256 archive không khớp (mong {}, có {got_sha})",
-                t.sha256
+                t.vis.sha256
             );
             return ExitCode::from(1);
         }
@@ -227,6 +238,127 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
             ExitCode::from(1)
         }
     }
+}
+
+/// Tải + xác minh manifest kênh v2 (`stable` hoặc version cụ thể).
+pub fn tai_manifest(
+    spec: &str,
+    dist_server: &str,
+    keys: &[String],
+) -> Result<net::ChannelManifest, String> {
+    let base = dist_server.trim_end_matches('/');
+    let url = if la_ten_kenh(spec) {
+        format!("{base}/channel-{spec}.json")
+    } else {
+        format!("{base}/v{spec}/channel-stable.json")
+    };
+    let resp = net::get(&url)?;
+    if resp.status != 200 {
+        return Err(format!(
+            "visup: tải channel manifest thất bại: HTTP {}",
+            resp.status
+        ));
+    }
+    if !keys.is_empty() {
+        let sig_url = format!("{url}.sig");
+        let sig_resp = net::get(&sig_url)?;
+        if sig_resp.status != 200 {
+            return Err(format!(
+                "visup: tải chữ ký channel thất bại: HTTP {}",
+                sig_resp.status
+            ));
+        }
+        let sig_content = String::from_utf8_lossy(&sig_resp.body).to_string();
+        sig::xac_minh_ed25519(keys, &sig_content, &resp.body).map_err(|e| e.0)?;
+    }
+    let m = net::parse_channel_manifest(&String::from_utf8_lossy(&resp.body))?;
+    if !la_ten_kenh(spec) && m.version != spec {
+        return Err(format!(
+            "visup: channel manifest khai version `{}` ≠ `{spec}`",
+            m.version
+        ));
+    }
+    Ok(m)
+}
+
+/// Cài online một kênh/phiên bản `vis` từ `visup-channel2`; trả version đã cài.
+pub fn cai_online(
+    home: &Path,
+    spec: &str,
+    dist_server: &str,
+    keys: &[String],
+) -> Result<String, String> {
+    let st = settings::Settings::load(&settings::settings_path(home)).unwrap_or_default();
+    let manifest = tai_manifest(spec, dist_server, keys)?;
+    if store::verify_installed(home, &manifest.version).is_ok() {
+        let ch = home.join("channels");
+        let _ = std::fs::create_dir_all(&ch);
+        if la_ten_kenh(spec) {
+            let _ = std::fs::write(ch.join(spec), format!("{}\n", manifest.version));
+        }
+        if st.default_toolchain.is_none() {
+            let mut st2 = st.clone();
+            st2.default_toolchain = Some(manifest.version.clone());
+            let _ = st2.save(&settings::settings_path(home));
+        }
+        return Ok(manifest.version);
+    }
+    let target = home::host_target();
+    let t = manifest
+        .targets
+        .get(target)
+        .ok_or_else(|| format!("visup: channel `{spec}` không có target `{target}`"))?;
+    let downloads = home.join("downloads");
+    home::dam_bao_thu_muc(&downloads)?;
+    let archive_path = downloads.join(&t.vis.file);
+    let mut dung_cache = false;
+    if archive_path.is_file() {
+        let size_ok = t.vis.size == 0
+            || std::fs::metadata(&archive_path)
+                .map(|m| m.len() == t.vis.size)
+                .unwrap_or(false);
+        if size_ok {
+            if let Ok(got) = sha::sha256_file(&archive_path) {
+                if got.eq_ignore_ascii_case(&t.vis.sha256) {
+                    dung_cache = true;
+                }
+            }
+        }
+    }
+    if !dung_cache {
+        let ar = net::get(&t.vis.url)?;
+        if ar.status != 200 {
+            return Err(format!("visup: tải archive thất bại: HTTP {}", ar.status));
+        }
+        if t.vis.size != 0 && ar.body.len() as u64 != t.vis.size {
+            return Err(format!(
+                "visup: kích thước archive không khớp (mong {}, có {})",
+                t.vis.size,
+                ar.body.len()
+            ));
+        }
+        let got = sha256_bytes(&ar.body);
+        if !got.eq_ignore_ascii_case(&t.vis.sha256) {
+            return Err(format!(
+                "visup: SHA-256 archive không khớp (mong {}, có {got})",
+                t.vis.sha256
+            ));
+        }
+        std::fs::write(&archive_path, &ar.body)
+            .map_err(|e| format!("visup: không ghi cache `{}`: {e}", archive_path.display()))?;
+    }
+    store::install_from_archive(home, &manifest.version, &archive_path, true)?;
+    if la_ten_kenh(spec) {
+        let ch = home.join("channels");
+        let _ = std::fs::create_dir_all(&ch);
+        let _ = std::fs::write(ch.join(spec), format!("{}\n", manifest.version));
+    }
+    if st.default_toolchain.is_none() {
+        let mut st2 = st.clone();
+        st2.default_toolchain = Some(manifest.version.clone());
+        let _ = st2.save(&settings::settings_path(home));
+    }
+    Ok(manifest.version)
 }
 
 fn sha256_bytes(b: &[u8]) -> String {
@@ -262,6 +394,7 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
     let mut url: Option<String> = None;
     let mut sha256_want: Option<String> = None;
     let mut sig_path: Option<PathBuf> = None;
+    let mut dist_server: Option<String> = None;
     let mut keys: Vec<String> = Vec::new();
     let mut i = 0;
     while i < args.len() {
@@ -305,6 +438,14 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
                     return ExitCode::from(2);
                 }
                 keys.push(args[i].clone());
+            }
+            "--dist-server" => {
+                i += 1;
+                if i >= args.len() {
+                    eprintln!("visup: --dist-server thiếu URL");
+                    return ExitCode::from(2);
+                }
+                dist_server = Some(args[i].clone());
             }
             s if s.starts_with('-') => {
                 eprintln!("visup: cờ không hỗ trợ `{s}`");
@@ -397,8 +538,71 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
             resp.body
         }
     } else {
-        eprintln!("visup: cần --from-file <path> hoặc --url <url>");
-        return ExitCode::from(2);
+        let home = match home::vis_home() {
+            Ok(h) => h,
+            Err(e) => {
+                eprintln!("{e}");
+                return ExitCode::from(2);
+            }
+        };
+        let st = settings::Settings::load(&settings::settings_path(&home)).unwrap_or_default();
+        let dist = dist_server.unwrap_or_else(|| net::dist_server(&st));
+        let manifest = match tai_manifest("stable", &dist, &keys) {
+            Ok(m) => m,
+            Err(e) => {
+                eprintln!("{e}");
+                return ExitCode::from(1);
+            }
+        };
+        let target = home::host_target();
+        let Some(t) = manifest.targets.get(target) else {
+            eprintln!("visup: channel `stable` không có target `{target}`");
+            return ExitCode::from(1);
+        };
+        let resp = match net::get(&t.visup.url) {
+            Ok(r) => r,
+            Err(e) => {
+                eprintln!("{e}");
+                return ExitCode::from(1);
+            }
+        };
+        if resp.status != 200 {
+            eprintln!("visup: tải self update thất bại: HTTP {}", resp.status);
+            return ExitCode::from(1);
+        }
+        if t.visup.size != 0 && resp.body.len() as u64 != t.visup.size {
+            eprintln!(
+                "visup: kích thước self update không khớp (mong {}, có {})",
+                t.visup.size,
+                resp.body.len()
+            );
+            return ExitCode::from(1);
+        }
+        let got = sha256_bytes(&resp.body);
+        if !got.eq_ignore_ascii_case(&t.visup.sha256) {
+            eprintln!(
+                "visup: SHA-256 self update không khớp (mong {}, có {got})",
+                t.visup.sha256
+            );
+            return ExitCode::from(1);
+        }
+        if !keys.is_empty() {
+            let sig_url = format!("{}.sig", t.visup.url);
+            match net::get(&sig_url) {
+                Ok(sr) if sr.status == 200 => {
+                    let sig_content = String::from_utf8_lossy(&sr.body).to_string();
+                    if let Err(e) = sig::xac_minh_ed25519(&keys, &sig_content, &resp.body) {
+                        eprintln!("{e}");
+                        return ExitCode::from(1);
+                    }
+                }
+                _ => {
+                    eprintln!("visup: thiếu chữ ký `{sig_url}` (fail-closed)");
+                    return ExitCode::from(1);
+                }
+            }
+        }
+        resp.body
     };
 
     if let Some(want) = sha256_want {
@@ -420,7 +624,7 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
         }
     };
     let parent = cur.parent().unwrap_or(Path::new("."));
-    let tmp = parent.join(format!(".visup-self-tmp-{}", std::process::id()));
+    let tmp = parent.join(format!(".vis-self-tmp-{}", std::process::id()));
     if let Err(e) = std::fs::write(&tmp, &data) {
         eprintln!("visup: không ghi tệp tạm `{}`: {e}", tmp.display());
         return ExitCode::from(1);
@@ -451,7 +655,7 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&cur, std::fs::Permissions::from_mode(0o755));
     }
-    if let Ok(home) = home::visup_home() {
+    if let Ok(home) = home::vis_home() {
         let _ = store::sync_shim(&home);
     }
     println!("visup: đã tự cập nhật {}", cur.display());
@@ -479,7 +683,7 @@ fn cmd_self_uninstall(args: &[String]) -> ExitCode {
         );
         return ExitCode::from(2);
     }
-    let home = match home::visup_home() {
+    let home = match home::vis_home() {
         Ok(h) => h,
         Err(e) => {
             eprintln!("{e}");
@@ -563,7 +767,7 @@ pub fn cmd_cache(args: &[String]) -> ExitCode {
         eprintln!("visup: cache clean không nhận tham số thêm");
         return ExitCode::from(2);
     }
-    let home = match home::visup_home() {
+    let home = match home::vis_home() {
         Ok(h) => h,
         Err(e) => {
             eprintln!("{e}");

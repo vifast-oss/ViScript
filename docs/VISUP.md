@@ -1,18 +1,20 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# VISUP — Trình quản lý đa phiên bản ViScript (ADR-011)
+# VISUP — Trình quản lý đa phiên bản ViScript (v2, `ADR-026`)
 
-`visup` quản lý nhiều phiên bản/kênh ViScript trong một máy, tương tự `rustup`. Mỗi phiên bản được cài vào `$VISUP_HOME/toolchains/` và được chọn tự động theo ngữ cảnh dự án.
+`visup` quản lý nhiều phiên bản/kênh ViScript trong một máy, tương tự `rustup`. Toàn bộ dữ liệu
+nằm trong **một gốc duy nhất** `$VIS_HOME` (mặc định `~/.vis` trên Unix, `%USERPROFILE%\.vis` trên
+Windows) — không còn `VISUP_HOME`, `~/.visup`, `vis-toolchain.toml` hay `.vis-version`.
 
 ## Cài đặt nhanh
 
 ### Linux / macOS (`install.sh`)
 
-```bash
+```sh
 # xem kế hoạch (không đụng đĩa)
 sh install.sh --dry-run
 
 # cài ngoại tuyến từ thư mục có visup + SHA256SUMS
-sh install.sh --from-dir ./dist --home "$HOME/.visup" --no-modify-path
+sh install.sh --from-dir ./dist --home "$HOME/.vis" --no-modify-path
 
 # cài trực tuyến (tải kênh stable, xác thực SHA-256 bắt buộc)
 sh install.sh --version stable --dist-server https://github.com/vifast-oss/ViScript/releases/download
@@ -21,29 +23,35 @@ sh install.sh --version stable --dist-server https://github.com/vifast-oss/ViScr
 sh install.sh --url https://example.invalid/visup --sha256 <64-hex>
 ```
 
-Tuỳ chọn: `--version`, `--dist-server`, `--home`, `--key`, `--from-dir`, `--url`, `--sha256`, `--dry-run`, `--no-modify-path`, `--no-toolchain`, `-h|--help`.
+Tuỳ chọn: `--version`, `--dist-server`, `--home`, `--key`, `--from-dir`, `--url`, `--sha256`,
+`--dry-run`, `--no-modify-path`, `--no-toolchain`, `-h|--help`.
+
+Installer tự chọn tệp profile theo `$SHELL` (`zsh` → `~/.zshrc`, `bash` → `~/.bashrc` nếu có,
+còn lại `~/.profile`) và in rõ lệnh nạp `PATH`.
 
 ### Windows (`install.ps1`)
 
 ```powershell
 .\install.ps1 -DryRun
-.\install.ps1 -FromDir .\dist -HomeDir $env:USERPROFILE\.visup -NoModifyPath
+.\install.ps1 -FromDir .\dist -HomeDir $env:USERPROFILE\.vis -NoModifyPath
 
 # cài trực tuyến (TLS 1.2, xác thực SHA-256 bắt buộc)
 .\install.ps1 -Version stable -DistServer https://github.com/vifast-oss/ViScript/releases/download
 
-# cài từ URL trực tiếp
+# cài trực tuyến từ URL trực tiếp
 .\install.ps1 -Url https://example.invalid/visup.exe -Sha256 <64-hex>
 ```
 
-Tuỳ chọn: `-Version`, `-DistServer`, `-HomeDir`, `-Key`, `-FromDir`, `-Url`, `-Sha256`, `-DryRun`, `-NoModifyPath`, `-NoToolchain`, `-Help`.
+Tuỳ chọn: `-Version`, `-DistServer`, `-HomeDir`, `-Key`, `-FromDir`, `-Url`, `-Sha256`, `-DryRun`,
+`-NoModifyPath`, `-NoToolchain`, `-Help`. Khi thay `visup.exe` đã có, installer đổi tên bản cũ
+sang `visup.exe.old` rồi mới ghi bản mới (an toàn cho tiến trình đang giữ tệp).
 
 ### Cài trực tuyến từ GitHub Release (curl / irm)
 
-Installer cài `visup` rồi tự tải toolchain mới nhất của kênh stable và đặt làm mặc định,
-nên một dòng là đủ cho cả máy mới lẫn máy đã có bản cũ (chạy lại installer để cập nhật):
+Installer cài `visup` rồi gọi `visup install stable` để tải toolchain mới nhất từ kênh
+`visup-channel2` (đủ cả `vis` lẫn `visup`) và đặt làm mặc định:
 
-```bash
+```sh
 curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh
 ```
 
@@ -52,22 +60,20 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Muốn ghim đúng một bản: thêm `--version <x.y.z>` (sh) hoặc `-Version <x.y.z>` (PowerShell);
-khi chạy qua pipe phải chuyển cờ sau `-s --`, ví dụ
-`curl -fsSL …/install.sh | sh -s -- --version 0.4.0`;
-muốn chỉ cài `visup` mà chưa tải toolchain: thêm `--no-toolchain` / `-NoToolchain` rồi tự
-chạy `visup update stable` và `visup default stable` (hai lệnh này không gộp làm một:
-`update` tải toolchain; `default` đặt bản đang dùng — ngoại lệ: nhà chưa có default nào
-thì `update` tự đặt version vừa cài làm default).
+Ghim đúng một bản: thêm `--version <x.y.z>` (sh) hoặc `-Version <x.y.z>` (PowerShell); khi chạy
+qua pipe phải chuyển cờ sau `-s --`, ví dụ
+`curl -fsSL …/install.sh | sh -s -- --version 0.7.0`. Muốn chỉ cài `visup` mà chưa tải toolchain:
+thêm `--no-toolchain` / `-NoToolchain` rồi tự chạy `visup install stable`.
 
-> Chế độ mạng bắt buộc xác thực SHA-256 trước khi cài (`SHA256SUMS` từ dist hoặc `--sha256`/`-Sha256`). Nếu không có hash tin cậy, trình cài sẽ từ chối.
+> Chế độ mạng bắt buộc xác thực SHA-256 trước khi cài (`SHA256SUMS` từ dist hoặc
+> `--sha256`/`-Sha256`). Nếu không có hash tin cậy, trình cài sẽ từ chối.
 
-## Bố cục `$VISUP_HOME`
+## Bố cục `$VIS_HOME`
 
-Mặc định: `~/.visup` (hoặc `%USERPROFILE%\.visup` trên Windows). Có thể ghi đè bằng `VISUP_HOME`.
+Mặc định: `~/.vis` (hoặc `%USERPROFILE%\.vis` trên Windows). Có thể ghi đè bằng `VIS_HOME`.
 
 ```text
-$VISUP_HOME/
+$VIS_HOME/
   bin/
     visup
     vis        # shim/proxy (multi-call)
@@ -82,91 +88,115 @@ $VISUP_HOME/
   channels/
     stable
     beta
+  cache/       # cache gói/registry (ST-880b)
   downloads/
   tmp/
   settings.toml
 ```
 
+`settings.toml` nhận các khoá: `default_toolchain`, `dist_server`, `default_registry`,
+`auto_install` và `[overrides]` theo thư mục.
+
 ## Phân giải toolchain (ưu tiên 5 bậc)
 
 Khi chạy `vis ...` (proxy `visup`), toolchain được chọn theo thứ tự:
 
-1. `+spec` ở đối số đầu tiên (ví dụ `vis +0.4.0 run app.vis`) — chỉ áp dụng một lần.
+1. `+spec` ở đối số đầu tiên (ví dụ `vis +0.7.0 run app.vis`) — chỉ áp dụng một lần.
 2. Biến môi trường `VIS_TOOLCHAIN`.
 3. `override` theo thư mục (`visup override set ...`).
-4. Tệp ghim `vis-toolchain.toml` hoặc `.vis-version` (tìm từ CWD đi lên).
+4. `vis.toml` của dự án — mục `[toolchain] vis = "…"` — tìm ngược từ CWD tối đa 8 bậc cha, dừng ở
+   `.git`, `$HOME`, gốc hệ thống hoặc symlink (không leo qua biên).
 5. `default_toolchain` trong `settings.toml` (`visup default ...`).
 
-Nếu không xác định được, `visup` báo lỗi rõ và gợi ý lệnh cài/đặt.
+Nếu toolchain được chọn chưa cài và `auto_install = true` (trong `settings.toml`) hoặc biến
+`VIS_AUTO_INSTALL=1`, proxy tự tải bản đó từ `dist_server`/channel2 rồi chạy. Khi không bật
+`auto_install`, `visup` báo lỗi rõ và gợi ý `visup install <spec>`.
 
-## Ghim phiên bản
+## Ghim phiên bản trong dự án
 
-`vis-toolchain.toml`:
+`vis.toml` (cùng tệp với manifest gói/đặc tả dự án):
 
 ```toml
 [toolchain]
-channel = "stable"
-# hoặc
-# channel = "0.4.0"
-```
-
-`.vis-version`:
-
-```text
-0.4.0
+vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
 ```
 
 ## Bảng lệnh CLI
 
 | Lệnh | Mô tả |
 |---|---|
-| `visup toolchain install <spec> (--from-dir <dir> \| --from-archive <file>) [--force]` | Cài toolchain từ thư mục hoặc archive `.tar.gz`/`.zip` |
+| `visup install <ver\|channel> [--dist-server <url>] [--key <64-hex>]...` | Cài trực tuyến từ `visup-channel2`; alias cũ `visup toolchain install` |
+| `visup toolchain install <spec> (--from-dir <dir> \| --from-archive <file>) [--force]` | Cài ngoại tuyến từ thư mục/archive `.tar.gz`/`.zip` |
+| `visup check [<ver\|channel>] [--dist-server <url>] [--key <64-hex>]...` | So bản mới nhất trên kênh với bản đã cài (không ghi đĩa) |
+| `visup update [<kênh>] [--dist-server <url>] [--key <64-hex>]...` | Cập nhật từ kênh; idempotent nếu đã cài đúng bản (không còn 404 khi default là số phiên bản) |
+| `visup doctor [--json]` | Kiểm tra sức khoẻ: `VIS_HOME`, toolchain đang chọn, shim, đặc tả, số gói đã cài |
 | `visup toolchain uninstall <spec> [--force]` | Gỡ toolchain (chặn gỡ default nếu thiếu `--force`) |
-| `visup toolchain list [--json]` | Liệt kê toolchain đã cài (JSON khi có `--json`) |
+| `visup toolchain list [--json]` | Liệt kê toolchain đã cài |
 | `visup default [<spec>]` | Xem/đặt toolchain mặc định |
 | `visup override set <spec> [--path <dir>]` | Ghim override theo thư mục |
 | `visup override unset [--path <dir>]` | Gỡ override |
 | `visup override list` | Liệt kê override |
-| `visup show [--json]` | Hiển thị trạng thái visup/toolchain đang hoạt động (JSON khi có `--json`) |
+| `visup show [--json]` | Hiển thị trạng thái visup/toolchain đang hoạt động |
 | `visup which vis` | In đường dẫn `vis` đang được chọn |
 | `visup run <spec> [--] <args...>` | Chạy tạm với toolchain chỉ định |
 | `visup verify [<spec>]` | Kiểm tra SHA256SUMS toolchain |
-| `visup update [<kênh>] [--dist-server <url>] [--key <64-hex>]...` | Cập nhật từ kênh phân phối; `<kênh>` là **tên kênh** (`stable`/`beta`/`nightly`), không phải số phiên bản — xem lưu ý bên dưới |
-| `visup self update [--from-file <path> \| --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]...` | Tự cập nhật binary visup |
-| `visup self uninstall --yes` | Gỡ visup khỏi `$VISUP_HOME` (cần xác nhận) |
+| `visup self update [--dist-server <url>] [--key <64-hex>]...` | Tự cập nhật 1 lệnh từ `channel-stable.json` (`visup` asset trong channel2); vẫn hỗ trợ `--from-file`/`--url`/`--sha256`/`--sig` |
+| `visup self uninstall --yes` | Gỡ visup khỏi `$VIS_HOME` (cần xác nhận) |
 | `visup cache clean` | Dọn `downloads/` và `tmp/` |
-| `visup component list [--toolchain <spec>]` | Liệt kê thành phần (wasm-runtime, vscode-ext) |
-| `visup component add <name> --from-file <path> [--sha256 <64-hex>] [--toolchain <spec>] [--force]` | Cài thành phần vào toolchain |
-| `visup component remove <name> [--toolchain <spec>]` | Gỡ thành phần |
+| `visup component list/add/remove` | Quản lý thành phần (`wasm-runtime`, `vscode-ext`) |
 | `visup shim sync` | Đồng bộ shim `bin/vis` |
+| `visup --version` | In phiên bản; build có HTTPS/Ed25519 hiển thị `(+net-sig)` |
 
-> **Lưu ý `update`**: hiện chỉ kênh `stable` có `channel-stable.json`;
-> `beta`/`nightly` chưa có asset. Luôn gọi `visup update stable` rồi `visup default stable`;
-> gọi trần khi nhà **chưa có** default thì lấy `stable` (chạy được), khi default đã là
-> **số phiên bản** thì tìm `channel-0.4.0.json`-dạng-số và 404. Code
-> chưa whitelist tên kênh — chỉ chặn đường dẫn, nên tên kênh sai cũng lỗi tải.
+## Định dạng kênh `visup-channel2`
+
+`channel-<kênh>.json` (sinh bởi `bin/vis-release --with-visup --channel <kênh> --pack-dir …` và gộp
+4 host bởi `bin/vis-release-assets`):
+
+```json
+{
+  "format": "visup-channel2",
+  "channel": "stable",
+  "version": "0.7.0",
+  "date": "2026-12-15",
+  "targets": {
+    "x86_64-unknown-linux-gnu": {
+      "vis":   { "url": "…/vis-0.7.0-x86_64-unknown-linux-gnu.tar.gz", "archive": "…", "sha256": "<64-hex>", "size": 123 },
+      "visup": { "url": "…/visup-0.7.0-x86_64-unknown-linux-gnu", "file": "…", "sha256": "<64-hex>", "size": 456 }
+    }
+  }
+}
+```
+
+`"version"` luôn ở cấp 1 (để `install.sh` đọc nhanh bằng POSIX `sed`). Kênh v1
+(`visup-channel1`) bị từ chối rõ ràng.
 
 ## Bảo mật & xác thực
 
-- Archive/toolchain có `SHA256SUMS`; `visup verify` và luồng cài đặt kiểm tra hash.
-- Xác thực chữ ký Ed25519 (`visup-sig1`) dùng cờ `--key <64-hex>` (lặp lại để xoay khoá) hoặc biến môi trường `VISUP_DIST_KEY`.
-- Build có feature `net-sig` bật HTTPS (`rustls` + `webpki-roots`) và xác minh Ed25519. Khi tắt `net-sig`, các luồng yêu cầu HTTPS/xác minh chữ ký sẽ **fail-closed** với thông báo rõ ràng.
-- Biến môi trường `VISUP_CA_CERT` (chỉ khi build có `net-sig`) nạp thêm chứng chỉ CA PEM tin cậy cho mirror nội bộ/kiểm thử TLS; lỗi đọc hoặc PEM sai bị từ chối rõ ràng (không im lặng).
-- Trình tải HTTP/HTTPS từ chối redirect hạ cấp `https -> http`, từ chối URL có CRLF/NUL/whitespace, và giới hạn kích thước phản hồi.
-- Bộ giải nén archive chặn path traversal, symlink/hardlink/device, zip-bomb, và giới hạn kích thước/tệp.
+- Archive/toolchain có `SHA256SUMS`; `visup verify` và luồng cài đặt kiểm tra hash; kênh có
+  `.sig` Ed25519 tuỳ chọn (`visup-sig1`), dùng `--key <64-hex>` (lặp lại để xoay khoá) hoặc
+  `VISUP_DIST_KEY`.
+- Build có feature `net-sig` bật HTTPS (`rustls` + `webpki-roots`) và xác minh Ed25519. Khi tắt
+  `net-sig`, các luồng yêu cầu HTTPS/xác minh chữ ký **fail-closed** với thông báo rõ ràng.
+- Biến môi trường `VISUP_CA_CERT` (chỉ khi có `net-sig`) nạp thêm CA PEM tin cậy cho mirror nội
+  bộ/kiểm thử TLS; lỗi đọc hoặc PEM sai bị từ chối rõ ràng.
+- Trình tải HTTP/HTTPS từ chối redirect hạ cấp `https -> http`, từ chối URL có CRLF/NUL/whitespace,
+  giới hạn kích thước phản hồi; bộ giải nén chặn path traversal, symlink/hardlink/device, zip-bomb.
 
 ## Tích hợp VS Code
 
-Extension ViScript ưu tiên `vis` theo thứ tự: `viscript.serverPath` (nếu người dùng đặt tường minh khác `vis`) → shim `$VISUP_HOME/bin/vis(.exe)` (hoặc `~/.visup/bin/vis(.exe)`) → `vis` trên PATH. Khi khởi động LSP, extension truyền `cwd` của workspace để `visup` chọn đúng toolchain theo `vis-toolchain.toml`/`.vis-version`.
+Extension ViScript ưu tiên `vis` theo thứ tự: `viscript.serverPath` (nếu đặt tường minh khác
+`vis`) → shim `$VIS_HOME/bin/vis(.exe)` → `~/.vis/bin/vis(.exe)` → `vis` trên PATH. Khi khởi động
+LSP, extension truyền `cwd` của workspace để `visup` chọn đúng toolchain theo `vis.toml`.
 
 ## Thành phần (components)
 
-Thành phần hỗ trợ: `wasm-runtime`, `vscode-ext`. Tệp cài đặt được lưu tại `<toolchain>/components/<name>/` cùng `SHA256SUMS` và `component.meta`.
+Thành phần hỗ trợ: `wasm-runtime`, `vscode-ext`. Tệp cài đặt ở
+`<toolchain>/components/<name>/` cùng `SHA256SUMS` và `component.meta`.
 
-```bash
-visup component list --toolchain 0.4.0
-visup component add vscode-ext --from-file ./viscript.vsix --sha256 <64-hex> --toolchain 0.4.0
-visup component remove vscode-ext --toolchain 0.4.0
+```sh
+visup component list --toolchain 0.7.0
+visup component add vscode-ext --from-file ./viscript.vsix --sha256 <64-hex> --toolchain 0.7.0
+visup component remove vscode-ext --toolchain 0.7.0
 ```
 
 ## CI / Air-gapped
@@ -175,18 +205,19 @@ visup component remove vscode-ext --toolchain 0.4.0
 
 ```yaml
 - name: Cài visup
-  run: sh install.sh --from-dir ./dist --home $HOME/.visup --no-modify-path
+  run: sh install.sh --from-dir ./dist --home $HOME/.vis --no-modify-path
 - name: Cài toolchain
-  run: $HOME/.visup/bin/visup toolchain install 0.4.0 --from-archive ./dist/vis-0.4.0-x86_64-unknown-linux-gnu.tar.gz
+  run: $HOME/.vis/bin/visup toolchain install 0.7.0 --from-archive ./dist/vis-0.7.0-x86_64-unknown-linux-gnu.tar.gz
 - name: Kiểm tra
-  run: $HOME/.visup/bin/visup verify 0.4.0
+  run: $HOME/.vis/bin/visup verify 0.7.0
 ```
 
 ### Mirror nội bộ / air-gapped
 
-```bash
+```sh
 export VISUP_DIST_SERVER="https://mirror.noi-bo.example/viscript/releases"
-visup update stable --dist-server "$VISUP_DIST_SERVER" --key <PUBKEY_HEX>
+visup install stable --dist-server "$VISUP_DIST_SERVER" --key <PUBKEY_HEX>
 ```
 
-Trong môi trường không có mạng, ưu tiên `--from-dir`/`--from-archive` và kiểm tra `SHA256SUMS` trước khi cài.
+Trong môi trường không có mạng, ưu tiên `--from-dir`/`--from-archive` và kiểm tra `SHA256SUMS`
+trước khi cài.

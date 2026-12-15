@@ -56,3 +56,6 @@ mod net_update;
 
 #[path = "visup_it/net_tls.rs"]
 mod net_tls;
+
+#[path = "visup_it/st880c_visup_v2.rs"]
+mod st880c_visup_v2;
