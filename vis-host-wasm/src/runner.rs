@@ -10,7 +10,7 @@
 
 use vis_diag::Severity;
 use vis_hir::hir::HItem;
-use vis_syntax::{Diagnostic, NodeKind};
+use vis_syntax::Diagnostic;
 
 use crate::{Preopen, WasiHost};
 
@@ -129,33 +129,6 @@ fn co_async(h: &vis_hir::Hir) -> bool {
         HItem::Trait(t) => t.methods.iter().any(|f| f.is_async),
         _ => false,
     })
-}
-
-/// Các module `std.*` đã `use` (cùng luật CLI) — cần cho `LowerOptions::std_mods`.
-fn std_mods(cst: &vis_syntax::Cst, text: &str) -> Vec<String> {
-    let mut ra: Vec<String> = Vec::new();
-    for n in cst.root.children() {
-        if n.kind != NodeKind::UseDecl {
-            continue;
-        }
-        let Some(dp) = n.child(NodeKind::DottedPath) else {
-            continue;
-        };
-        let raw = text.get(dp.span.start..dp.span.end).unwrap_or("").trim();
-        let seg: Vec<&str> = if raw.contains('/') {
-            vec![raw]
-        } else {
-            raw.split('.').collect()
-        };
-        if seg.first() == Some(&"std") {
-            if let Some(m2) = seg.get(1) {
-                if vis_hir::stdlib::module_ho_tro(m2) && !ra.iter().any(|x| x == m2) {
-                    ra.push((*m2).to_string());
-                }
-            }
-        }
-    }
-    ra
 }
 
 fn ma_thoat(out: &vis_core::RunOutput) -> u8 {
@@ -334,10 +307,7 @@ pub fn chay(yc: &YeuCau) -> KetQua {
         };
     }
     let lexed = vis_syntax::lex(&yc.nguon, yc.mode);
-    let opts = vis_types::LowerOptions {
-        std_mods: std_mods(&parsed.cst, &parsed.text),
-        ..Default::default()
-    };
+    let opts = vis_types::LowerOptions::default().nap_std_use(&parsed.cst, &parsed.text);
     let mut h = vis_types::lower_with(&parsed.cst, &lexed, opts);
     if in_chan_doan(&mut stderr, &yc.ten, &h.diagnostics, yc.lang, &yc.nguon) {
         return KetQua {
