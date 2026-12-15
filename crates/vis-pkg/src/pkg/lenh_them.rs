@@ -384,7 +384,8 @@ pub(super) fn lenh_update(args: &[String], net: &mut dyn NetHost) -> Result<(), 
         muc_tieu = ten_goi_muc_tieu(&da, ten);
     }
     let lock_p = cwd.join("vis.lock");
-    let old = if lock_p.is_file() {
+    // **ST-1119**: giống add/remove (ST-1109), mọi mục vis.lock hiện hữu phải qua doc_lock.
+    let old = if lock_p.symlink_metadata().is_ok() {
         Some(doc_lock(&lock_p, true)?)
     } else {
         None

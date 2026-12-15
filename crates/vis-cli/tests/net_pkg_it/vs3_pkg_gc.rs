@@ -143,3 +143,45 @@ fn migrate_da_go_va_lock_giu_nguyen() {
     assert_eq!(doc(&d.join("vis.lock")), lock);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[cfg(unix)]
+#[test]
+fn st1119_gc_tu_choi_lock_khong_phai_tep_thuong_thay_vi_bo_qua() {
+    let d = tmp_dir("gc-fifo-lock");
+    let r1 = d.join("r1");
+    let r2 = d.join("r2");
+    std::fs::create_dir_all(&r1).unwrap();
+    du_an(&r1);
+    them_util(&r1);
+    std::fs::create_dir_all(&r2).unwrap();
+    du_an(&r2);
+    let fifo = r2.join("vis.lock");
+    assert!(Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .expect("mkfifo")
+        .success());
+    let store = vis_home(&d).join("store/pkg");
+    let rac = store.join("mo-coi@1.0.0-0000000000000000");
+    std::fs::create_dir_all(&rac).unwrap();
+    let (c, o, e) = vis(
+        &r1,
+        &[
+            "pkg",
+            "gc",
+            "--dry-run",
+            "--root",
+            r1.to_str().unwrap(),
+            "--root",
+            r2.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(
+        c, 2,
+        "FIFO vis.lock phải làm gc fail-closed: out={o} err={e}"
+    );
+    assert!(e.contains("tệp thường"), "phải nêu lý do tệp thường: {e}");
+    assert!(!o.contains("sẽ xoá mo-coi@"), "không được dọn mù: {o}");
+    assert!(rac.is_dir());
+    let _ = std::fs::remove_dir_all(&d);
+}

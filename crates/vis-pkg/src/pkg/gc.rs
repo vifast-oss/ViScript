@@ -43,7 +43,9 @@ pub fn lenh(args: &[String]) -> Result<(), String> {
     let mut co_lock = false;
     for r in &tat_ca {
         let lock = r.join("vis.lock");
-        if !lock.is_file() {
+        // **ST-1119**: mục lock hiện hữu (FIFO/thư mục/symlink hỏng) phải fail-closed qua
+        // doc_lock, không bị bỏ qua như `is_file()` cũ rồi dọn nhầm gói của dự án đó.
+        if lock.symlink_metadata().is_err() {
             continue;
         }
         co_lock = true;

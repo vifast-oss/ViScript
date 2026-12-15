@@ -538,7 +538,9 @@ fn lenh_sync(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     let hien_tai = nguon::bam_manifest_du_an(&da);
     let chan_tai = tc.offline || tc.frozen;
     if tc.locked || tc.frozen {
-        if !lock_path.is_file() {
+        // **ST-1119**: lock hiện hữu nhưng không phải tệp thường phải báo đúng lỗi doc_lock,
+        // không bị coi như "chưa có vis.lock".
+        if lock_path.symlink_metadata().is_err() {
             return Err(format!(
                 "{}: chế độ --locked/--frozen cần `vis.lock` — chạy `vis sync` trước",
                 vis_diag::code(706)
@@ -571,7 +573,7 @@ fn lenh_sync(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
         println!("đã đồng bộ {} gói (--locked)", khoa.goi.len());
         return Ok(());
     }
-    if lock_path.is_file() {
+    if lock_path.symlink_metadata().is_ok() {
         match doc_lock(&lock_path, true) {
             Ok(khoa) => {
                 if khoa.manifest_hash.as_deref() == Some(hien_tai.as_str()) {
@@ -651,7 +653,7 @@ pub fn dong_bo_tu_dong(
             .iter()
             .any(|tv| !tv.tom.dep_specs.is_empty() || !tv.tom.dev_dep_specs.is_empty());
     let lock_p = goc.join("vis.lock");
-    if !co_dep && !lock_p.is_file() {
+    if !co_dep && lock_p.symlink_metadata().is_err() {
         return Ok(());
     }
     let tc = TuyChon {
@@ -663,7 +665,7 @@ pub fn dong_bo_tu_dong(
     let hien_tai = nguon::bam_manifest_du_an(&da);
     let chan_tai = offline || frozen;
     if locked || frozen {
-        if !lock_p.is_file() {
+        if lock_p.symlink_metadata().is_err() {
             return Err(format!(
                 "{}: chế độ --locked/--frozen cần `vis.lock` — chạy `vis sync` trước",
                 vis_diag::code(706)
@@ -685,7 +687,7 @@ pub fn dong_bo_tu_dong(
         cai_tu_khoa(&goc, &da, &khoa, !chan_tai, &tc, net)?;
         return Ok(());
     }
-    if lock_p.is_file() {
+    if lock_p.symlink_metadata().is_ok() {
         match doc_lock(&lock_p, true) {
             Ok(khoa) => {
                 if khoa.manifest_hash.as_deref() == Some(hien_tai.as_str()) {

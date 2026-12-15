@@ -1427,6 +1427,15 @@ fn st1109_add_remove_tu_choi_vis_lock_khong_phai_tep_thuong() {
     let (c2, o2, e2) = vis(&app, &["remove", "foo"]);
     assert_eq!(c2, 2, "remove phải từ chối vis.lock FIFO: {o2}{e2}");
     assert!(e2.contains("tệp thường"), "phải nêu lý do tệp thường: {e2}");
+    for argv in [
+        &["update"][..],
+        &["sync", "--locked"][..],
+        &["sync", "--offline"][..],
+    ] {
+        let (cx, ox, ex) = vis(&app, argv);
+        assert_eq!(cx, 2, "{argv:?} phải từ chối vis.lock FIFO: {ox}{ex}");
+        assert!(ex.contains("tệp thường"), "{argv:?}: {ex}");
+    }
     use std::os::unix::fs::FileTypeExt;
     assert!(
         std::fs::symlink_metadata(&lock)
