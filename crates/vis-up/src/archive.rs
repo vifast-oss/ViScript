@@ -77,7 +77,29 @@ fn kiem_ten_an_toan(name: &str) -> Result<PathBuf, String> {
     Ok(rel)
 }
 
+/// **ST-1027** — không cho ghi/đi xuyên qua bất kỳ thành phần symlink có sẵn trong đích.
+fn kiem_khong_symlink(dst_dir: &Path, rel: &Path) -> Result<(), String> {
+    let mut cur = dst_dir.to_path_buf();
+    for comp in rel.components() {
+        cur.push(comp.as_os_str());
+        match fs::symlink_metadata(&cur) {
+            Ok(md) => {
+                if md.file_type().is_symlink() {
+                    return Err(format!(
+                        "visup: đích giải nén chứa symlink `{}`",
+                        cur.display()
+                    ));
+                }
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => break,
+            Err(e) => return Err(format!("visup: không đọc được `{}`: {e}", cur.display())),
+        }
+    }
+    Ok(())
+}
+
 fn dam_bao_cha(dst_dir: &Path, rel: &Path) -> Result<PathBuf, String> {
+    kiem_khong_symlink(dst_dir, rel)?;
     let full = dst_dir.join(rel);
     if let Some(parent) = full.parent() {
         fs::create_dir_all(parent)
@@ -122,6 +144,7 @@ fn giai_nen_tar_gz(archive: &Path, dst_dir: &Path) -> Result<(), String> {
         let rel = kiem_ten_an_toan(&ent.name)?;
         match ent.kind {
             TarKind::Directory => {
+                kiem_khong_symlink(dst_dir, &rel)?;
                 fs::create_dir_all(dst_dir.join(&rel))
                     .map_err(|e| format!("visup: không tạo thư mục `{}`: {e}", rel.display()))?;
             }
@@ -453,6 +476,7 @@ fn giai_nen_zip(archive: &Path, dst_dir: &Path) -> Result<(), String> {
         }
 
         if is_dir || file_type == 0o040000 {
+            kiem_khong_symlink(dst_dir, &rel)?;
             fs::create_dir_all(dst_dir.join(&rel))
                 .map_err(|e| format!("visup: không tạo thư mục `{}`: {e}", rel.display()))?;
             continue;
@@ -640,6 +664,41 @@ mod tests {
             });
             assert!(r.is_ok(), "panic ca={ca}");
         }
+    }
+
+    #[test]
+    fn st1027_tar_khong_ghi_xuyen_symlink_trong_dich() {
+        use std::io::Write;
+        let d = std::env::temp_dir().join(format!("visup-st1027-arch-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        let dst = d.join("dst");
+        let victim = d.join("victim");
+        fs::create_dir_all(&dst).unwrap();
+        fs::create_dir_all(&victim).unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&victim, dst.join("link")).unwrap();
+        let mut tar = Vec::new();
+        tar.extend(t_entry(b'0', "link/evil.txt", 4, b"evil"));
+        tar.extend(vec![0u8; 1024]);
+        let mut enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+        enc.write_all(&tar).unwrap();
+        let gz = enc.finish().unwrap();
+        let arc = d.join("a.tar.gz");
+        fs::write(&arc, &gz).unwrap();
+        let e = giai_nen_tar_gz(&arc, &dst).unwrap_err();
+        assert!(e.contains("symlink"), "{e}");
+        assert!(!victim.join("evil.txt").exists());
+        // Mục Directory dưới symlink cũng bị chặn.
+        let mut tar = Vec::new();
+        tar.extend(t_entry(b'5', "link/sub", 0, b""));
+        tar.extend(vec![0u8; 1024]);
+        let mut enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+        enc.write_all(&tar).unwrap();
+        let gz = enc.finish().unwrap();
+        fs::write(&arc, &gz).unwrap();
+        let e = giai_nen_tar_gz(&arc, &dst).unwrap_err();
+        assert!(e.contains("symlink"), "{e}");
+        let _ = fs::remove_dir_all(&d);
     }
 
     #[test]

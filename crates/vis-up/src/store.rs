@@ -46,15 +46,7 @@ pub fn install_from_archive(
     }
     let tmp_root = home.join("tmp");
     home::dam_bao_thu_muc(&tmp_root)?;
-    let unpack = tmp_root.join(format!(
-        "unpack-{}-{}",
-        std::process::id(),
-        safe_file_name(spec)
-    ));
-    if unpack.exists() {
-        let _ = std::fs::remove_dir_all(&unpack);
-    }
-    home::dam_bao_thu_muc(&unpack)?;
+    let unpack = tao_muc_tam_moi(&tmp_root, &format!("unpack-{}", safe_file_name(spec)))?;
     let r = crate::archive::giai_nen(archive, &unpack);
     if let Err(e) = r {
         let _ = std::fs::remove_dir_all(&unpack);
@@ -120,14 +112,7 @@ pub fn install_from_dir(
 
     let tmp_root = home.join("tmp");
     home::dam_bao_thu_muc(&tmp_root)?;
-    let stage = tmp_root.join(format!(
-        "install-{}-{}",
-        std::process::id(),
-        safe_file_name(spec)
-    ));
-    if stage.exists() {
-        let _ = std::fs::remove_dir_all(&stage);
-    }
+    let stage = tao_muc_tam_moi(&tmp_root, &format!("install-{}", safe_file_name(spec)))?;
     let stage_bin = stage.join("bin");
     home::dam_bao_thu_muc(&stage_bin)?;
 
@@ -300,24 +285,71 @@ fn dong_bo_cha(p: &Path) {
     }
 }
 
+/// **ST-1027** — tạo thư mục tạm mới bằng `create_dir` với tên ngẫu nhiên (nano),
+/// không xoá/tái dùng đường dẫn đoán được (tránh symlink/dangling DoS).
+fn tao_muc_tam_moi(root: &Path, stem: &str) -> Result<PathBuf, String> {
+    let nano = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    for thu in 0..8u32 {
+        let cand = root.join(format!("{stem}-{}-{nano}-{thu}", std::process::id()));
+        match std::fs::create_dir(&cand) {
+            Ok(()) => return Ok(cand),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => {
+                return Err(format!(
+                    "visup: không tạo được thư mục tạm `{}`: {e}",
+                    cand.display()
+                ))
+            }
+        }
+    }
+    Err(format!(
+        "visup: không tạo được thư mục tạm cho `{stem}` sau 8 lần"
+    ))
+}
+
 fn remove_dir_safe(p: &Path) -> Result<(), String> {
     std::fs::remove_dir_all(p).map_err(|e| format!("visup: không xoá được `{}`: {e}", p.display()))
 }
 
 fn atomic_dir_swap(stage: &Path, dst: &Path) -> Result<(), String> {
     // A1 (ST-403d): không xoá dst trước khi stage sẵn sàng; backup + rollback.
-    let backup = dst.with_file_name(format!(
-        "{}.old.{}",
-        dst.file_name()
-            .and_then(|s| s.to_str())
-            .unwrap_or("toolchain"),
-        std::process::id()
-    ));
+    let nano = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let base = dst
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("toolchain")
+        .to_string();
+    let mut backup = None;
+    for thu in 0..8u32 {
+        let cand = dst.with_file_name(format!("{base}.old-{}-{nano}-{thu}", std::process::id()));
+        match std::fs::symlink_metadata(&cand) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                backup = Some(cand);
+                break;
+            }
+            Ok(_) => continue,
+            Err(e) => {
+                return Err(format!(
+                    "visup: không kiểm tra được backup `{}`: {e}",
+                    cand.display()
+                ))
+            }
+        }
+    }
+    let Some(backup) = backup else {
+        return Err(format!(
+            "visup: không tạo được tên backup cho `{}`",
+            dst.display()
+        ));
+    };
     let had_dst = dst.exists();
     if had_dst {
-        if backup.exists() {
-            let _ = std::fs::remove_dir_all(&backup);
-        }
         std::fs::rename(dst, &backup).map_err(|e| {
             format!(
                 "visup: không di chuyển backup `{}` -> `{}`: {e}",
@@ -634,6 +666,26 @@ pub fn verify_all(home: &Path) -> Result<Vec<KetQuaVerify>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn st1027_tao_muc_tam_moi_khong_dung_ten_doan_duoc() {
+        let d = std::env::temp_dir().join(format!("visup-st1027-store-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let a = tao_muc_tam_moi(&d, "install-x").unwrap();
+        let b = tao_muc_tam_moi(&d, "install-x").unwrap();
+        assert_ne!(a, b);
+        assert!(a.is_dir() && b.is_dir());
+        // Tên cũ đoán được không ảnh hưởng tạo mới.
+        #[cfg(unix)]
+        {
+            let victim = d.join("victim");
+            std::os::unix::fs::symlink(d.join("khong-co"), &victim).unwrap();
+            let c = tao_muc_tam_moi(&d, "unpack-x").unwrap();
+            assert!(c.is_dir());
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     #[test]
     fn st1023_sync_shim_nguyen_tu_khong_sot_tmp() {
