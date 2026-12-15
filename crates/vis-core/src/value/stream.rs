@@ -48,9 +48,10 @@ pub enum StreamSrc {
         end: i64,
         inclusive: bool,
     },
-    /// **ST-874 (VD-898)** — dòng từ `fs.read_lines_stream` (host reader sở hữu fd).
+    /// **ST-874 (VD-898)** — dòng từ `fs.read_lines_stream`/`proc.spawn` (nhãn lỗi nguồn).
     Lines {
         reader: SharedLineReader,
+        label: &'static str,
     },
     /// **ST-874 (VD-898)** — NDJSON lười: giải mã `Json` từng dòng của stream con.
     JsonLines {

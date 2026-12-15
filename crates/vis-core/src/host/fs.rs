@@ -287,6 +287,17 @@ pub trait FsHost {
     fn open_lines(&mut self, _p: &str) -> Result<Box<dyn LineReader>, String> {
         Err("chưa hỗ trợ".to_string())
     }
+
+    /// **ST-877 (VD-901)** — `fs.temp_dir(prefix)` tạo thư mục tạm độc quyền 0700. Default: chưa
+    /// hỗ trợ (host cũ/mock vẫn biên dịch).
+    fn temp_dir(&mut self, _prefix: &str) -> Result<String, String> {
+        Err("chưa hỗ trợ".to_string())
+    }
+
+    /// **ST-877 (VD-901)** — `fs.temp_file(prefix)` tạo tệp tạm độc quyền rỗng 0600.
+    fn temp_file(&mut self, _prefix: &str) -> Result<String, String> {
+        Err("chưa hỗ trợ".to_string())
+    }
 }
 
 /// **VD-270 / ST-314a / ST-566** — bốn phép metadata **chỉ đọc**; enum thay chuỗi để dispatch

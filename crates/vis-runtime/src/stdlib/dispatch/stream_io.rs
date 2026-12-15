@@ -18,6 +18,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             reader: vis_core::value::stream::SharedLineReader(std::rc::Rc::new(
                 std::cell::RefCell::new(reader),
             )),
+            label: "fs.read_lines_stream",
         },
         ops: Vec::new(),
         done: false,

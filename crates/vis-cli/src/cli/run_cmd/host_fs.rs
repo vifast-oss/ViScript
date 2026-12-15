@@ -60,6 +60,19 @@ impl vis_core::host::FsHost for HostFs {
             HostFs::Mock(m) => m.open_lines(p),
         }
     }
+    /// **ST-877 (VD-901)**: thư mục/tệp tạm — host thật hoặc mock, cùng chữ ký.
+    fn temp_dir(&mut self, prefix: &str) -> Result<String, String> {
+        match self {
+            HostFs::That(r) => r.temp_dir(prefix),
+            HostFs::Mock(m) => m.temp_dir(prefix),
+        }
+    }
+    fn temp_file(&mut self, prefix: &str) -> Result<String, String> {
+        match self {
+            HostFs::That(r) => r.temp_file(prefix),
+            HostFs::Mock(m) => m.temp_file(prefix),
+        }
+    }
     fn append(&mut self, p: &str, s: &str) -> Result<(), String> {
         match self {
             HostFs::That(r) => r.append(p, s),

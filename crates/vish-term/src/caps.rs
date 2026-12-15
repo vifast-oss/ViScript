@@ -112,19 +112,25 @@ pub(crate) fn size_from_env() -> Size {
     }
 }
 
-/// Dò mức màu từ môi trường: `NO_COLOR`/`CLICOLOR=0`/`TERM=dumb` ⇒ không màu.
-pub(crate) fn detect_color() -> ColorMode {
-    if std::env::var_os("NO_COLOR").is_some() {
+/// **ST-877 (VD-901)** — quyết định mức màu từ **giá trị môi trường đã cho** (dùng chung cho
+/// backend đọc `std::env` và `std/term` đọc qua `Host::env`): `NO_COLOR` (hiện diện, kể cả rỗng)
+/// /`CLICOLOR=0`/`TERM=dumb` ⇒ không màu.
+pub fn color_mode_from(
+    no_color: bool,
+    clicolor: Option<&str>,
+    term: &str,
+    colorterm: Option<&str>,
+) -> ColorMode {
+    if no_color {
         return ColorMode::None;
     }
-    if std::env::var("CLICOLOR").ok().as_deref() == Some("0") {
+    if clicolor == Some("0") {
         return ColorMode::None;
     }
-    let term = std::env::var("TERM").unwrap_or_default();
     if term == "dumb" {
         return ColorMode::None;
     }
-    if let Ok(ct) = std::env::var("COLORTERM") {
+    if let Some(ct) = colorterm {
         if ct == "truecolor" || ct == "24bit" {
             return ColorMode::TrueColor;
         }
@@ -133,4 +139,13 @@ pub(crate) fn detect_color() -> ColorMode {
         return ColorMode::Ansi256;
     }
     ColorMode::Ansi16
+}
+
+/// Dò mức màu từ môi trường: `NO_COLOR`/`CLICOLOR=0`/`TERM=dumb` ⇒ không màu.
+pub(crate) fn detect_color() -> ColorMode {
+    let no_color = std::env::var_os("NO_COLOR").is_some();
+    let clicolor = std::env::var("CLICOLOR").ok();
+    let term = std::env::var("TERM").unwrap_or_default();
+    let colorterm = std::env::var("COLORTERM").ok();
+    color_mode_from(no_color, clicolor.as_deref(), &term, colorterm.as_deref())
 }

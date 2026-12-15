@@ -14,6 +14,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         | StdId::FsIsDir
         | StdId::FsIsFile
         | StdId::FsIsSymlink
+        | StdId::FsTempDir
+        | StdId::FsTempFile
         | StdId::FsList
         | StdId::FsMkdir
         | StdId::FsMkdirAll

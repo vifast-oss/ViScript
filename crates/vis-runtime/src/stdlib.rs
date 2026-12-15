@@ -244,9 +244,13 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         StdId::FsReadLinesStream | StdId::CsvStream | StdId::JsonDecodeLinesStream => {
             dispatch::stream_io::goi(host, id, args, span)
         }
+        id @ (StdId::TermSupportsColor
+        | StdId::TermPaint
+        | StdId::TermTable
+        | StdId::TermWidth) => dispatch::term::goi(host, id, args, span),
         id @ (StdId::ProcRun
         | StdId::ProcRunWith
-        | StdId::ProcRunOut
+        | StdId::ProcRunOut | StdId::ProcSpawn
         | StdId::ProcRunWithOut
         | StdId::ProcPid
         | StdId::ProcExit) => dispatch::proc::goi(host, id, args, span),
@@ -267,6 +271,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::FsGlob | StdId::FsSize | StdId::FsModified | StdId::FsIsFile | StdId::FsIsDir
         | StdId::FsIsSymlink | StdId::FsReadLink | StdId::FsCanonicalize
         | StdId::FsReadBytes | StdId::FsWriteBytes | StdId::FsReadRaw | StdId::FsWriteRaw
+        | StdId::FsTempDir | StdId::FsTempFile
         | StdId::FsRemoveDir
         | StdId::FsRemoveAll | StdId::FsReadJson
         | StdId::FsWriteJson | StdId::FsWriteLines | StdId::FsCopyAll | StdId::NetConnect

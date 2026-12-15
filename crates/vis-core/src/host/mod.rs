@@ -16,6 +16,7 @@ pub mod env;
 pub mod fs;
 pub mod io;
 pub mod rand;
+pub mod temp;
 
 pub use db::DbHost;
 pub use env::EnvHost;
@@ -25,6 +26,7 @@ pub use fs::{
 };
 pub use io::IoHost;
 pub use rand::RandHost;
+pub use temp::{tao_tep_tam_rieng, tao_thu_muc_tam_rieng};
 
 /// **ST-72b (VD-103/VD-106)**: dấu **cưỡng chế quyền** trong `Err` của host — `hop_nhat_fs` đổi
 /// thành trap `VS0604` (không bắt được), thay vì `Err(str)` dữ liệu (vượt quyền là lỗi **môi
@@ -76,6 +78,23 @@ pub trait Ngoai {
         Err(Abort::Trap(Trap::new(
             &vis_diag::COMMAND_CODES[3],
             "`run_with` chưa hỗ trợ ở host này",
+            span,
+        )))
+    }
+
+    /// **ST-877 (VD-901)** — `proc.spawn` streaming stdout theo dòng; host trả reader sở hữu
+    /// tiến trình con (tự kill/reap khi drop). Mặc định: chưa hỗ trợ.
+    fn chay_dong(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        span: Span,
+    ) -> Result<Box<dyn LineReader>, Abort> {
+        let _ = (ten, args, stdin);
+        Err(Abort::Trap(Trap::new(
+            &vis_diag::COMMAND_CODES[3],
+            "`spawn` chưa hỗ trợ ở host này",
             span,
         )))
     }

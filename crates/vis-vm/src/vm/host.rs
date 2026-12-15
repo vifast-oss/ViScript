@@ -468,6 +468,18 @@ impl Host for Vm<'_> {
             .map(|n| (**n).chay_day_du_with(ten, args, stdin, cwd, env, span))
     }
 
+    fn ngoai_dong(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        span: Span,
+    ) -> Option<Result<Box<dyn vis_core::host::LineReader>, vis_core::trap::Abort>> {
+        self.ngoai
+            .as_mut()
+            .map(|n| (**n).chay_dong(ten, args, stdin, span))
+    }
+
     fn sched(&self) -> &std::cell::RefCell<vis_runtime::Scheduler> {
         &self.sched
     }

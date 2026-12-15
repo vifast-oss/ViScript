@@ -113,7 +113,47 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let stdin = chuoi(name, &args[2], 2, span)?;
             ket_qua_out(host.ngoai_day_du(cmd, &ds, stdin, span), name, span)
         }
-        _ => unreachable!("dispatch::proc::goi chỉ nhận StdId::ProcRun*"),
+        // **ST-877 (VD-901)** — `proc.spawn(cmd, args, stdin) -> Result[stream[str], Error]`.
+        StdId::ProcSpawn => {
+            if host.sched().borrow().frame.enabled {
+                return Ok(Value::err(Value::ban_ghi_error(
+                    format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
+                    None,
+                )));
+            }
+            let cmd = chuoi(name, &args[0], 0, span)?;
+            let argv = danh_sach(name, &args[1], 1, span)?;
+            let mut ds = Vec::with_capacity(argv.len());
+            for (i, v) in argv.iter().enumerate() {
+                let Value::Str(s) = v else {
+                    return Err(loi(format!("`{name}`: args[{i}] phải là `str`"), span));
+                };
+                ds.push(s.clone());
+            }
+            let stdin = chuoi(name, &args[2], 2, span)?;
+            match host.ngoai_dong(cmd, &ds, stdin, span) {
+                None => Err(khong_host(name, span)),
+                Some(Ok(reader)) => {
+                    let st = vis_core::value::VisStream {
+                        src: vis_core::value::StreamSrc::Lines {
+                            reader: vis_core::value::stream::SharedLineReader(std::rc::Rc::new(
+                                std::cell::RefCell::new(reader),
+                            )),
+                            label: "proc.spawn",
+                        },
+                        ops: Vec::new(),
+                        done: false,
+                    };
+                    Ok(Value::ok(Value::Stream(std::rc::Rc::new(
+                        std::cell::RefCell::new(st),
+                    ))))
+                }
+                Some(Err(Abort::Trap(t))) if t.code.short == "VS0604" => Err(Abort::Trap(t)),
+                Some(Err(Abort::Trap(t))) => Ok(Value::err(Value::ban_ghi_error(t.msg, None))),
+                Some(Err(other)) => Err(other),
+            }
+        }
+        _ => unreachable!("dispatch::proc::goi chỉ nhận StdId::Proc*"),
     }
 }
 

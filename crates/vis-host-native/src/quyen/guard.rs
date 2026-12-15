@@ -376,6 +376,15 @@ impl FsHost for FsGuard<'_> {
     fn current_dir(&mut self) -> Result<String, String> {
         self.trong.current_dir()
     }
+    /// **ST-877 (VD-901)**: `fs.temp_dir`/`fs.temp_file` không có đường dẫn người dùng (tên tự
+    /// sinh trong thư mục tạm OS) ⇒ không kiểm `cap`; thao tác sau trên đường dẫn trả về vẫn qua
+    /// `FsGuard` như mọi đường dẫn khác.
+    fn temp_dir(&mut self, prefix: &str) -> Result<String, String> {
+        self.trong.temp_dir(prefix)
+    }
+    fn temp_file(&mut self, prefix: &str) -> Result<String, String> {
+        self.trong.temp_file(prefix)
+    }
     /// **VD-270 (fsbytes)**: đọc byte thô là thao tác **đọc** ⇒ kiểm `cap[Dir]`/`cap[File]`
     /// (`can_write=false`) trước khi chạm đĩa; lỗi host giữ nguyên `Err` dữ liệu.
     fn read_bytes(&mut self, p: &str) -> Result<Vec<u8>, String> {

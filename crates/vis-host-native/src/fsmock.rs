@@ -213,6 +213,16 @@ impl FsHost for FsMock {
         self.read(p).map(|s| vis_core::host::chia_dong(&s))
     }
 
+    /// **ST-877 (VD-901)**: kịch bản `--fs-mock` không có thư mục tạm OS thật ⇒ lỗi dữ liệu tất định.
+    fn temp_dir(&mut self, _prefix: &str) -> Result<String, String> {
+        Err(
+            "không tạo được thư mục tạm: kịch bản `--fs-mock` không có thư mục tạm thật"
+                .to_string(),
+        )
+    }
+    fn temp_file(&mut self, _prefix: &str) -> Result<String, String> {
+        Err("không tạo được tệp tạm: kịch bản `--fs-mock` không có thư mục tạm thật".to_string())
+    }
     fn open_lines(&mut self, p: &str) -> Result<Box<dyn vis_core::host::LineReader>, String> {
         self.read_lines(p).map(|xs| {
             Box::new(vis_core::host::VecLines::new(xs)) as Box<dyn vis_core::host::LineReader>

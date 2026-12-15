@@ -21,6 +21,17 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.write(p, v).map(|()| Value::Unit), span)
         }
+        // **ST-877 (VD-901)** — thư mục/tệp tạm độc quyền (0700/0600 trên Unix).
+        StdId::FsTempDir | StdId::FsTempFile => {
+            let prefix = chuoi(name, &args[0], 0, span)?;
+            let host = host.fs().ok_or_else(|| khong_host(name, span))?;
+            let r = if id == StdId::FsTempDir {
+                host.temp_dir(prefix)
+            } else {
+                host.temp_file(prefix)
+            };
+            hop_nhat_fs(r.map(Value::Str), span)
+        }
         // **Sóng 150 (VD-548)** — đọc/ghi JSON qua tệp: `read_json` strict (cùng cửa
         // `decode_strict_boc`), `write_json` compact (cùng `json_strict`, từ chối NaN/inf).
         // Lỗi cú pháp/mã hoá/IO đều là `Err(Error)` dữ liệu; thiếu host ⇒ `VS0604`.

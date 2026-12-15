@@ -23,9 +23,9 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 111 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 111] = [
-    // fs (29 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream)
+/// 113 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 113] = [
+    // fs (31 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream; VD-901 temp_dir/temp_file)
     "fs.append",
     "fs.canonicalize",
     "fs.copy",
@@ -53,6 +53,8 @@ pub const HOST_69: [&str; 111] = [
     "fs.rename",
     "fs.replace",
     "fs.size",
+    "fs.temp_dir",
+    "fs.temp_file",
     "fs.walk",
     "fs.write",
     "fs.write_bytes",
@@ -371,7 +373,7 @@ fn phu_du_83_ham_host() {
     tu_all.sort_unstable();
     let mut bang = HOST_69.to_vec();
     bang.sort_unstable();
-    assert_eq!(tu_all.len(), 111, "StdId host phải đúng 111: {tu_all:?}");
+    assert_eq!(tu_all.len(), 113, "StdId host phải đúng 113: {tu_all:?}");
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
 

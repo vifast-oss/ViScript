@@ -66,18 +66,15 @@ impl Runner {
     }
 
     /// **Sóng 143 (VD-541)** — như [`Runner::chay_raw`] nhưng đặt `cwd`/`env` cho tiến trình con.
-    fn chay_raw_full(
+    /// **ST-877 (VD-901)** — dùng chung kiểm cap/allowlist/canonicalize/trần stdin/log cho
+    /// `run`, `run_out`, `run_with` và `spawn` (một nguồn, không lệch luật quyền).
+    fn chuan_bi_chay(
         &mut self,
         ten: &str,
         args: &[String],
         stdin: &str,
-        cwd: Option<&str>,
-        env: &[(String, String)],
         span: Span,
-    ) -> Result<vis_core::host::KetQua, Abort> {
-        // **ST-93 (VD-111)**: cưỡng chế **ở biên host**, dùng chung cho interp + VM
-        // (`Ngoai::Runner` là host duy nhất); `cap[Proc]` là quyền chạy tiến trình, **không**
-        // allowlist danh sách lệnh.
+    ) -> Result<Option<PathBuf>, Abort> {
         if !self.cho_phep_proc {
             return Err(loi(
                 &COMMAND_CODES[3],
@@ -88,14 +85,7 @@ impl Runner {
         if self.audit_proc {
             eprintln!("[audit-caps] thiếu cap[Proc] cho `{ten}`");
         }
-        // **ST-97 (VD-112)**: allowlist chỉ áp khi người dùng đã `--grant` cho `cap[Proc]`; không grant
-        // ⇒ không giới hạn (tương thích).
-        // **ST-123 (VD-130c)**: khớp theo **đường dẫn tuyệt đối đã canonicalize** (hai phía), không
-        // theo basename.
-        // **ST-314a (W3 C2)**: phân giải `ten` qua PATH **một lần**, kiểm allowlist, rồi
-        // **exec chính đường tuyệt đối đó**. Trước đây `Command::new(ten)` tra PATH lần hai ⇒
-        // đổi symlink/PATH giữa hai lần tra chạy được binary ngoài allowlist (TOCTOU).
-        let mut duong_chay: Option<std::path::PathBuf> = None;
+        let mut duong_chay: Option<PathBuf> = None;
         if let Some(ds) = &self.allow_proc {
             let Some(d) = crate::quyen::chuan_lenh(ten) else {
                 return Err(loi(
@@ -132,6 +122,19 @@ impl Runner {
                 eprintln!("PIPE stdin {ten} ({} byte)", stdin.len());
             }
         }
+        Ok(duong_chay)
+    }
+
+    fn chay_raw_full(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        cwd: Option<&str>,
+        env: &[(String, String)],
+        span: Span,
+    ) -> Result<vis_core::host::KetQua, Abort> {
+        let duong_chay = self.chuan_bi_chay(ten, args, stdin, span)?;
         let mut cmd = match &duong_chay {
             Some(p) => Command::new(p),
             None => Command::new(ten),
@@ -254,6 +257,55 @@ impl vis_core::host::Ngoai for Runner {
         span: Span,
     ) -> Result<vis_core::host::KetQua, Abort> {
         self.chay_raw_full(ten, args, stdin, cwd, env, span)
+    }
+
+    fn chay_dong(
+        &mut self,
+        ten: &str,
+        args: &[String],
+        stdin: &str,
+        span: Span,
+    ) -> Result<Box<dyn vis_core::host::LineReader>, Abort> {
+        let duong_chay = self.chuan_bi_chay(ten, args, stdin, span)?;
+        let mut cmd = match &duong_chay {
+            Some(p) => Command::new(p),
+            None => Command::new(ten),
+        };
+        cmd.args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::inherit());
+        let mut con = match cmd.spawn() {
+            Ok(c) => c,
+            Err(e) => {
+                return Err(loi(
+                    &RUNTIME_CODES[0],
+                    format!("không chạy được chương trình ngoài `{ten}`: {e}"),
+                    span,
+                ));
+            }
+        };
+        if let Some(mut si) = con.stdin.take() {
+            let du_lieu = stdin.as_bytes().to_vec();
+            std::thread::spawn(move || {
+                use std::io::Write;
+                let _ = si.write_all(&du_lieu);
+                let _ = si.flush();
+            });
+        }
+        let out = con.stdout.take().ok_or_else(|| {
+            loi(
+                &RUNTIME_CODES[0],
+                format!("không lấy được stdout của `{ten}`"),
+                span,
+            )
+        })?;
+        Ok(Box::new(ProcLines {
+            child: con,
+            out: std::io::BufReader::new(out),
+            ten: ten.to_string(),
+            xong: false,
+        }))
     }
 }
 
@@ -552,6 +604,49 @@ fn tao_thu_muc_de_quy(p: &str) -> Result<(), String> {
 
 /// **ST-874 (VD-898)** — đọc dòng lười bằng `BufReader<File>`: mỗi pull đọc đủ một dòng,
 /// bỏ `\n` rồi `\r` cuối dòng — cùng ngữ nghĩa [`vis_core::host::chia_dong`].
+/// **ST-877 (VD-901)** — reader dòng cho `proc.spawn`: giữ `Child` để reap/kill khi Drop.
+struct ProcLines {
+    child: std::process::Child,
+    out: std::io::BufReader<std::process::ChildStdout>,
+    ten: String,
+    xong: bool,
+}
+
+impl vis_core::host::LineReader for ProcLines {
+    fn next_line(&mut self) -> Result<Option<String>, String> {
+        use std::io::BufRead as _;
+        let mut s = String::new();
+        match self.out.read_line(&mut s) {
+            Ok(0) => {
+                if !self.xong {
+                    let _ = self.child.wait();
+                    self.xong = true;
+                }
+                Ok(None)
+            }
+            Ok(_) => {
+                if s.ends_with('\n') {
+                    s.pop();
+                    if s.ends_with('\r') {
+                        s.pop();
+                    }
+                }
+                Ok(Some(s))
+            }
+            Err(e) => Err(format!("không đọc được dòng stdout `{}`: {e}", self.ten)),
+        }
+    }
+}
+
+impl Drop for ProcLines {
+    fn drop(&mut self) {
+        if !self.xong {
+            let _ = self.child.kill();
+            let _ = self.child.wait();
+        }
+    }
+}
+
 pub(crate) struct FileLines {
     reader: std::io::BufReader<std::fs::File>,
 }
@@ -649,6 +744,27 @@ impl vis_core::host::FsHost for Runner {
         self.nhat_ky("open_lines", p);
         let f = std::fs::File::open(p).map_err(|e| format!("không đọc được `{p}`: {e}"))?;
         Ok(Box::new(FileLines::mo(f)))
+    }
+
+    /// **ST-877 (VD-901)**: thư mục tạm độc quyền 0700 (entropy OS), không qua cap vì không có
+    /// đường dẫn người dùng; thao tác sau trên đường dẫn trả về vẫn qua cap như mọi đường dẫn.
+    fn temp_dir(&mut self, prefix: &str) -> Result<String, String> {
+        self.nhat_ky("temp_dir", prefix);
+        let p = vis_core::host::temp::tao_thu_muc_tam_rieng(prefix)
+            .map_err(|e| format!("không tạo được thư mục tạm: {e}"))?;
+        p.into_os_string()
+            .into_string()
+            .map_err(|_| "đường dẫn thư mục tạm không phải UTF-8".to_string())
+    }
+
+    /// **ST-877 (VD-901)**: tệp tạm rỗng độc quyền 0600 (entropy OS).
+    fn temp_file(&mut self, prefix: &str) -> Result<String, String> {
+        self.nhat_ky("temp_file", prefix);
+        let p = vis_core::host::temp::tao_tep_tam_rieng(prefix)
+            .map_err(|e| format!("không tạo được tệp tạm: {e}"))?;
+        p.into_os_string()
+            .into_string()
+            .map_err(|_| "đường dẫn tệp tạm không phải UTF-8".to_string())
     }
 
     /// **VD-266**: tạo **một** thư mục (`create_dir`, không phải `mkdir -p`).

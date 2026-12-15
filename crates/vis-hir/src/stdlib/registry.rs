@@ -608,15 +608,23 @@ std_registry! {
     SqliteTransaction => "sqlite.transaction": [Ty::Str, Ty::FnResult] -> Ty::ResultVarErr,
     SqliteAsBool => "sqlite.as_bool": [Ty::SqlValue] -> Ty::OptBool,
     SqliteRowMap => "sqlite.row_map": [Ty::RowSet, Ty::Int] -> Ty::Opt(&Ty::Map(&Ty::Str, &Ty::SqlValue)),
+    // ----- ST-877 (VD-901): fs temp, proc.spawn streaming, std/term -----
+    FsTempDir => "fs.temp_dir": [Ty::Str] -> Ty::ResultStrErr,
+    FsTempFile => "fs.temp_file": [Ty::Str] -> Ty::ResultStrErr,
+    ProcSpawn => "proc.spawn": [Ty::Str, Ty::List(&Ty::Str), Ty::Str] -> Ty::ResultStreamStrErr,
+    TermSupportsColor => "term.supports_color": [] -> Ty::Bool,
+    TermPaint => "term.paint": [Ty::Str, Ty::Str] -> Ty::ResultStrErr,
+    TermTable => "term.table": [Ty::List(&Ty::Str), Ty::List(&Ty::List(&Ty::Str))] -> Ty::Str,
+    TermWidth => "term.width": [Ty::Str] -> Ty::Int,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 28] = [
+pub const MODULES: [&str; 29] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
     "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args", "log",
-    "ini", "semver", "hash", "bit",
+    "ini", "semver", "hash", "bit", "term",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

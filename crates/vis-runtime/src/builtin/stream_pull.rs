@@ -54,7 +54,7 @@ pub(super) fn stream_pull(
                 Ok(None)
             }
         }
-        StreamSrc::Lines { reader } => {
+        StreamSrc::Lines { reader, label } => {
             let mut r = reader
                 .0
                 .try_borrow_mut()
@@ -62,7 +62,7 @@ pub(super) fn stream_pull(
             match r.next_line() {
                 Ok(Some(s)) => Ok(Some(Value::Str(s))),
                 Ok(None) => Ok(None),
-                Err(e) => Err(trap(RT, format!("`fs.read_lines_stream`: {e}"), span)),
+                Err(e) => Err(trap(RT, format!("`{label}`: {e}"), span)),
             }
         }
         StreamSrc::JsonLines {

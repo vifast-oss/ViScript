@@ -192,6 +192,20 @@ fn main():
                 Ok(s): print("replace-noi-dung=" + str(s == "moi"))
                 Err(e): print("replace-doc loi=" + e.message)
         Err(e): print("replace-write loi=" + e.message)
+    match fs.temp_dir("vis-parity"):
+        Ok(p):
+            match fs.is_dir(p):
+                Ok(b): print("temp_dir=" + str(b))
+                Err(e): print("temp_dir loi=" + e.message)
+            let _ = fs.remove_all(p)
+        Err(e): print("temp_dir loi=" + e.message)
+    match fs.temp_file("vis-parity"):
+        Ok(p):
+            match fs.is_file(p):
+                Ok(b): print("temp_file=" + str(b))
+                Err(e): print("temp_file loi=" + e.message)
+            let _ = fs.remove(p)
+        Err(e): print("temp_file loi=" + e.message)
     match fs.modified(d + "/a.txt"):
         Ok(ms): print("modified-khong-am=" + str(ms > 0))
         Err(e): print("modified loi=" + e.message)
@@ -330,6 +344,8 @@ fn fs_20_ham_parity_tren_tempdir() {
          write_lines=true\n\
          replace ok\n\
          replace-noi-dung=true\n\
+         temp_dir=true\n\
+         temp_file=true\n\
          modified-khong-am=true\n"
     );
     assert_eq!(out, mong, "fs đường thành công: {out}\nstderr: {err}");
