@@ -12,7 +12,7 @@ fn visup_bin() -> PathBuf {
     PathBuf::from(env!("CARGO_BIN_EXE_visup"))
 }
 
-fn tmp(tag: &str) -> PathBuf {
+pub(crate) fn tmp(tag: &str) -> PathBuf {
     static N: AtomicUsize = AtomicUsize::new(0);
     let n = N.fetch_add(1, Ordering::Relaxed);
     let d = std::env::temp_dir().join(format!("visup-it-{tag}-{}-{n}", std::process::id()));
@@ -21,7 +21,7 @@ fn tmp(tag: &str) -> PathBuf {
     d
 }
 
-fn run_visup(home: &Path, args: &[&str]) -> (i32, String, String) {
+pub(crate) fn run_visup(home: &Path, args: &[&str]) -> (i32, String, String) {
     let mut cmd = Command::new(visup_bin());
     cmd.env("VIS_HOME", home)
         .env_remove("VIS_TOOLCHAIN")
@@ -56,7 +56,7 @@ fn vis_name() -> &'static str {
         "vis"
     }
 }
-fn host_target() -> &'static str {
+pub(crate) fn host_target() -> &'static str {
     match (std::env::consts::OS, std::env::consts::ARCH) {
         ("linux", "x86_64") => "x86_64-unknown-linux-gnu",
         ("linux", "aarch64") => "aarch64-unknown-linux-gnu",
@@ -243,7 +243,7 @@ fn tu_choi_zip_slip_traversal_va_symlink() {
     let _ = std::fs::remove_dir_all(&home);
 }
 
-fn serve_once(listener: TcpListener, responses: Vec<Vec<u8>>) {
+pub(crate) fn serve_once(listener: TcpListener, responses: Vec<Vec<u8>>) {
     thread::spawn(move || {
         for resp in responses {
             if let Ok((mut s, _)) = listener.accept() {
@@ -256,7 +256,7 @@ fn serve_once(listener: TcpListener, responses: Vec<Vec<u8>>) {
     });
 }
 
-fn http_resp(status: u16, body: &[u8], extra_headers: &[(&str, &str)]) -> Vec<u8> {
+pub(crate) fn http_resp(status: u16, body: &[u8], extra_headers: &[(&str, &str)]) -> Vec<u8> {
     let mut h = format!(
         "HTTP/1.1 {status} OK\r\nContent-Length: {}\r\nConnection: close\r\n",
         body.len()
@@ -303,7 +303,7 @@ fn update_qua_mock_http_redirect_va_tu_choi_archive_tamper() {
     let addr = listener.local_addr().unwrap();
     let base = format!("http://127.0.0.1:{}", addr.port());
     let manifest = format!(
-        "{{\"format\":\"visup-channel2\",\"channel\":\"stable\",\"version\":\"{ver}\",\"targets\":{{\"{target}\":{{\"vis\":{{\"url\":\"{base}/dl/{archive_name}\",\"archive\":\"{archive_name}\",\"sha256\":\"{sha}\",\"size\":{}}},\"visup\":{{\"url\":\"{base}/dl/visup\",\"file\":\"visup\",\"sha256\":\"{zeros}\",\"size\":0}}}}}}}}",
+        "{{\"format\":\"visup-channel2\",\"channel\":\"stable\",\"version\":\"{ver}\",\"targets\":{{\"{target}\":{{\"vis\":{{\"url\":\"{base}/dl/{archive_name}\",\"archive\":\"{archive_name}\",\"sha256\":\"{sha}\",\"size\":{}}},\"visup\":{{\"url\":\"{base}/dl/visup\",\"file\":\"visup\",\"sha256\":\"{zeros}\",\"size\":1}}}}}}}}",
         archive_bytes.len(),
         zeros = "00".repeat(32)
     );
@@ -472,7 +472,7 @@ fn net_sig_fail_closed_khi_tat_feature() {
     let base = format!("http://127.0.0.1:{}", addr.port());
     let zeros = "00".repeat(32);
     let manifest = format!(
-        r#"{{"format":"visup-channel2","channel":"stable","version":"1.4.0","targets":{{"{}":{{"vis":{{"url":"{base}/a.tar.gz","archive":"a.tar.gz","sha256":"{zeros}","size":1}},"visup":{{"url":"{base}/visup","file":"visup","sha256":"{zeros}","size":0}}}}}}}}"#,
+        r#"{{"format":"visup-channel2","channel":"stable","version":"1.4.0","targets":{{"{}":{{"vis":{{"url":"{base}/a.tar.gz","archive":"a.tar.gz","sha256":"{zeros}","size":1}},"visup":{{"url":"{base}/visup","file":"visup","sha256":"{zeros}","size":1}}}}}}}}"#,
         host_target()
     );
     let sig_body = "visup-sig1\n".to_string() + &"00".repeat(64) + "\n";
@@ -544,7 +544,7 @@ fn net_sig_ed25519_xac_minh_xoay_khoa_va_tu_choi_tamper_manifest() {
     let addr = listener.local_addr().unwrap();
     let base = format!("http://127.0.0.1:{}", addr.port());
     let manifest = format!(
-        "{{\"format\":\"visup-channel2\",\"channel\":\"stable\",\"version\":\"{ver}\",\"targets\":{{\"{target}\":{{\"vis\":{{\"url\":\"{base}/dl/{archive_name}\",\"archive\":\"{archive_name}\",\"sha256\":\"{sha}\",\"size\":{}}},\"visup\":{{\"url\":\"{base}/dl/visup\",\"file\":\"visup\",\"sha256\":\"{zeros}\",\"size\":0}}}}}}}}",
+        "{{\"format\":\"visup-channel2\",\"channel\":\"stable\",\"version\":\"{ver}\",\"targets\":{{\"{target}\":{{\"vis\":{{\"url\":\"{base}/dl/{archive_name}\",\"archive\":\"{archive_name}\",\"sha256\":\"{sha}\",\"size\":{}}},\"visup\":{{\"url\":\"{base}/dl/visup\",\"file\":\"visup\",\"sha256\":\"{zeros}\",\"size\":1}}}}}}}}",
         archive_bytes.len(),
         zeros = "00".repeat(32)
     );
@@ -734,7 +734,7 @@ fn s2_archive_path_traversal_bi_tu_choi() {
     let base = format!("http://127.0.0.1:{}", addr.port());
     let zeros = "00".repeat(32);
     let manifest = format!(
-        r#"{{"format":"visup-channel2","channel":"stable","version":"1.4.0","targets":{{"{}":{{"vis":{{"url":"{base}/dl/evil.tar.gz","archive":"../../evil.tar.gz","sha256":"{zeros}","size":1}},"visup":{{"url":"{base}/visup","file":"visup","sha256":"{zeros}","size":0}}}}}}}}"#,
+        r#"{{"format":"visup-channel2","channel":"stable","version":"1.4.0","targets":{{"{}":{{"vis":{{"url":"{base}/dl/evil.tar.gz","archive":"../../evil.tar.gz","sha256":"{zeros}","size":1}},"visup":{{"url":"{base}/visup","file":"visup","sha256":"{zeros}","size":1}}}}}}}}"#,
         host_target()
     );
     let responses = vec![http_resp(
@@ -963,7 +963,7 @@ fn s7_tai_su_dung_cache_hop_le() {
     let archive_bytes = std::fs::read(&arc_path).unwrap();
     let sha = sha256_hex_bytes(&archive_bytes);
     let manifest = format!(
-        r#"{{"format":"visup-channel2","channel":"stable","version":"{ver}","targets":{{"{target}":{{"vis":{{"url":"http://127.0.0.1:1/dl/{archive_name}","archive":"{archive_name}","sha256":"{sha}","size":{}}},"visup":{{"url":"http://127.0.0.1:1/visup","file":"visup","sha256":"{zeros}","size":0}}}}}}}}"#,
+        r#"{{"format":"visup-channel2","channel":"stable","version":"{ver}","targets":{{"{target}":{{"vis":{{"url":"http://127.0.0.1:1/dl/{archive_name}","archive":"{archive_name}","sha256":"{sha}","size":{}}},"visup":{{"url":"http://127.0.0.1:1/visup","file":"visup","sha256":"{zeros}","size":1}}}}}}}}"#,
         archive_bytes.len(),
         zeros = "00".repeat(32)
     );

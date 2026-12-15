@@ -59,3 +59,6 @@ mod net_tls;
 
 #[path = "visup_it/st880c_visup_v2.rs"]
 mod st880c_visup_v2;
+
+#[path = "visup_it/st887_manifest.rs"]
+mod st887_manifest;

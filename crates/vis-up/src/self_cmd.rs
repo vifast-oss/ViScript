@@ -86,49 +86,9 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
     let server = dist_server.unwrap_or_else(|| net::dist_server(&st));
     let keys = sig::thu_thap_khoa(&keys);
 
-    // tải channel manifest
+    // **ST-887**: tải + xác minh manifest qua một đường chung (resolver, kênh, chữ ký).
     let channel_name = spec.clone();
-    let manifest_url = format!(
-        "{}/channel-{}.json",
-        server.trim_end_matches('/'),
-        channel_name
-    );
-    let resp = match net::get(&manifest_url) {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("{e}");
-            return ExitCode::from(1);
-        }
-    };
-    if resp.status != 200 {
-        eprintln!("visup: tải channel manifest thất bại: HTTP {}", resp.status);
-        return ExitCode::from(1);
-    }
-    let manifest_bytes = resp.body.clone();
-    if !keys.is_empty() {
-        let sig_url = format!("{manifest_url}.sig");
-        let sig_resp = match net::get(&sig_url) {
-            Ok(r) => r,
-            Err(e) => {
-                eprintln!("{e}");
-                return ExitCode::from(1);
-            }
-        };
-        if sig_resp.status != 200 {
-            eprintln!(
-                "visup: tải chữ ký channel thất bại: HTTP {}",
-                sig_resp.status
-            );
-            return ExitCode::from(1);
-        }
-        let sig_content = String::from_utf8_lossy(&sig_resp.body).to_string();
-        if let Err(e) = sig::xac_minh_ed25519(&keys, &sig_content, &manifest_bytes) {
-            eprintln!("{e}");
-            return ExitCode::from(1);
-        }
-    }
-
-    let manifest = match net::parse_channel_manifest(&String::from_utf8_lossy(&manifest_bytes)) {
+    let manifest = match tai_manifest(&spec, &server, &keys) {
         Ok(m) => m,
         Err(e) => {
             eprintln!("{e}");
@@ -246,37 +206,57 @@ pub fn tai_manifest(
     dist_server: &str,
     keys: &[String],
 ) -> Result<net::ChannelManifest, String> {
-    let base = dist_server.trim_end_matches('/');
-    let url = if la_ten_kenh(spec) {
-        format!("{base}/channel-{spec}.json")
-    } else {
-        format!("{base}/v{spec}/channel-stable.json")
-    };
-    let resp = net::get(&url)?;
-    if resp.status != 200 {
-        return Err(format!(
-            "visup: tải channel manifest thất bại: HTTP {}",
-            resp.status
-        ));
+    let mut da_thu: Vec<String> = Vec::new();
+    let mut ok: Option<(String, Vec<u8>)> = None;
+    for url in net::ung_vien_manifest(dist_server, spec) {
+        da_thu.push(url.clone());
+        match net::get(&url)? {
+            r if r.status == 200 => {
+                ok = Some((url, r.body));
+                break;
+            }
+            _ => {}
+        }
     }
+    let (url, body) = ok.ok_or_else(|| {
+        format!(
+            "visup: tải channel manifest thất bại cho `{spec}` (đã thử: {})",
+            da_thu.join(", ")
+        )
+    })?;
     if !keys.is_empty() {
         let sig_url = format!("{url}.sig");
         let sig_resp = net::get(&sig_url)?;
         if sig_resp.status != 200 {
+            let hint = if sig_resp.status == 404 {
+                " (bản phát hành có thể chưa ký)"
+            } else {
+                ""
+            };
             return Err(format!(
-                "visup: tải chữ ký channel thất bại: HTTP {}",
+                "visup: tải chữ ký channel thất bại: HTTP {}{hint}",
                 sig_resp.status
             ));
         }
         let sig_content = String::from_utf8_lossy(&sig_resp.body).to_string();
-        sig::xac_minh_ed25519(keys, &sig_content, &resp.body).map_err(|e| e.0)?;
+        sig::xac_minh_ed25519(keys, &sig_content, &body).map_err(|e| e.0)?;
     }
-    let m = net::parse_channel_manifest(&String::from_utf8_lossy(&resp.body))?;
-    if !la_ten_kenh(spec) && m.version != spec {
-        return Err(format!(
-            "visup: channel manifest khai version `{}` ≠ `{spec}`",
-            m.version
-        ));
+    let m = net::parse_channel_manifest(&String::from_utf8_lossy(&body))?;
+    if la_ten_kenh(spec) {
+        if m.channel != spec {
+            return Err(format!(
+                "visup: channel manifest khai channel `{}` ≠ `{spec}`",
+                m.channel
+            ));
+        }
+    } else {
+        let want = spec.strip_prefix('v').unwrap_or(spec);
+        if m.channel != "stable" || m.version != want {
+            return Err(format!(
+                "visup: channel manifest khai channel/version `{}`/`{}` ≠ `stable`/`{want}`",
+                m.channel, m.version
+            ));
+        }
     }
     Ok(m)
 }
@@ -308,6 +288,8 @@ pub fn cai_online(
         .targets
         .get(target)
         .ok_or_else(|| format!("visup: channel `{spec}` không có target `{target}`"))?;
+    net::kiem_ten_archive_an_toan(&t.vis.file)?;
+    net::kiem_url_an_toan(&t.vis.url)?;
     let downloads = home.join("downloads");
     home::dam_bao_thu_muc(&downloads)?;
     let archive_path = downloads.join(&t.vis.file);
@@ -586,22 +568,8 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
             );
             return ExitCode::from(1);
         }
-        if !keys.is_empty() {
-            let sig_url = format!("{}.sig", t.visup.url);
-            match net::get(&sig_url) {
-                Ok(sr) if sr.status == 200 => {
-                    let sig_content = String::from_utf8_lossy(&sr.body).to_string();
-                    if let Err(e) = sig::xac_minh_ed25519(&keys, &sig_content, &resp.body) {
-                        eprintln!("{e}");
-                        return ExitCode::from(1);
-                    }
-                }
-                _ => {
-                    eprintln!("visup: thiếu chữ ký `{sig_url}` (fail-closed)");
-                    return ExitCode::from(1);
-                }
-            }
-        }
+        // **ST-887**: `tai_manifest` đã xác minh chữ ký manifest (khi có khoá) và
+        // sha256/size trong manifest đã ký là neo tin cậy — không đòi thêm `.sig` asset.
         resp.body
     };
 

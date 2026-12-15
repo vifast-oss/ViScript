@@ -241,3 +241,72 @@ fn pkg_verify_phat_hien_marker_sai_va_thieu_tep() {
     assert_eq!(code, 2, "thiếu tệp phải lỗi: {err}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn st887_store_thieu_marker_sync_tu_lanh() {
+    let d = tmp_dir("store-heal");
+    du_an(&d);
+    let fx = fixture();
+    let (code, _o, err) = vis(&d, &["add", "http", "--registry", fx.to_str().unwrap()]);
+    assert_eq!(code, 0, "stderr: {err}");
+    let http = store_pkg_dir(&d, "http");
+    mo_quyen(&http);
+    std::fs::remove_file(http.join(".vis-tree.sha256")).unwrap();
+    let (code, _o, err) = vis(&d, &["sync"]);
+    assert_eq!(code, 0, "sync phải tự lành thư mục thiếu marker: {err}");
+    let (code, out, err) = vis(&d, &["pkg", "verify"]);
+    assert_eq!(code, 0, "verify sau tự lành: {err}");
+    assert!(out.contains("OK"), "{out}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st887_store_marker_dung_sua_noi_dung_sync_giu_vs0707() {
+    let d = tmp_dir("store-tamper");
+    du_an(&d);
+    let fx = fixture();
+    let (code, _o, err) = vis(&d, &["add", "http", "--registry", fx.to_str().unwrap()]);
+    assert_eq!(code, 0, "stderr: {err}");
+    let http = store_pkg_dir(&d, "http");
+    let tep = http.join("src/main.vis");
+    mo_quyen(&http);
+    let mut s = doc(&tep);
+    s.push_str("# sửa tay\n");
+    std::fs::write(&tep, &s).unwrap();
+    let (code, _o, err) = vis(&d, &["sync"]);
+    assert_eq!(
+        code, 2,
+        "marker khớp + nội dung lệch phải lỗi VS0707: {err}"
+    );
+    assert!(err.contains("VS0707"), "{err}");
+    assert_eq!(doc(&tep), s, "không được tự lành gói bị sửa tay");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[cfg(unix)]
+#[test]
+fn st887_store_dich_symlink_hoac_file_bi_tu_choi() {
+    use std::os::unix::fs::symlink;
+    let d = tmp_dir("store-symlink");
+    du_an(&d);
+    let fx = fixture();
+    let (code, _o, err) = vis(&d, &["add", "http", "--registry", fx.to_str().unwrap()]);
+    assert_eq!(code, 0, "stderr: {err}");
+    let http = store_pkg_dir(&d, "http");
+    mo_quyen(&http);
+    let bak = http.with_file_name("http@backup");
+    std::fs::rename(&http, &bak).unwrap();
+    symlink(&bak, &http).unwrap();
+    let (code, _o, err) = vis(&d, &["sync"]);
+    assert_eq!(code, 2, "đích symlink phải bị từ chối: {err}");
+    assert!(err.to_lowercase().contains("symlink"), "{err}");
+    assert!(
+        bak.join("src/main.vis").is_file(),
+        "đích bị trỏ không được sửa"
+    );
+    std::fs::remove_file(&http).unwrap();
+    std::fs::write(&http, b"not a dir").unwrap();
+    let (code, _o, err) = vis(&d, &["sync"]);
+    assert_eq!(code, 2, "đích là tệp thường phải bị từ chối: {err}");
+    let _ = std::fs::remove_dir_all(&d);
+}

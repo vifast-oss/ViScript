@@ -60,11 +60,25 @@ function Get-Sha256Hex([string]$Path) {
 }
 
 function Assert-Sha256([string]$Path, [string]$Want) {
-  $got = Get-Sha256Hex $Path
   $wantL = $Want.Trim().ToLower()
+  if ($wantL -notmatch '^[0-9a-f]{64}$') {
+    throw "install.ps1: SHA-256 mong đợi không phải 64 ký tự hex: $wantL"
+  }
+  $got = Get-Sha256Hex $Path
   if ($got -ne $wantL) {
     throw "install.ps1: SHA-256 không khớp cho $Path (mong $wantL, có $got)"
   }
+}
+
+function Assert-HttpsUrl([string]$Uri) {
+  if ($Uri -match '^https://') { return }
+  if ($Uri -match '^http://(127\.0\.0\.1|localhost|\[::1\])([:/]|$)') { return }
+  throw "install.ps1: từ chối URL không an toàn (chỉ HTTPS hoặc HTTP loopback): $Uri"
+}
+
+function Invoke-SafeWebRequest([string]$Uri, [string]$OutFile) {
+  Assert-HttpsUrl $Uri
+  Invoke-WebRequest -UseBasicParsing -Uri $Uri -OutFile $OutFile
 }
 
 function Find-Sha256InSums([string]$SumsPath, [string]$Name) {
@@ -94,17 +108,24 @@ if ($DryRun) {
     Write-Output "  url=$Url"
   } else {
     $base = $DistServer.TrimEnd('/')
+    $dlBase = $base
+    if ($base -match '/releases/latest/download$') { $dlBase = ($base -replace '/latest/download$', '/download') }
     if ($Version -in @('stable','beta','nightly')) {
-      Write-Output "  url=$base/channel-$Version.json (fallback releases/latest/download/SHA256SUMS) -> v<ver>/visup-<ver>-$target.exe"
+      $chFirst = if ($base -match '/releases/download$') { ($base -replace '/releases/download$', '') + "/releases/latest/download/channel-$Version.json" } else { "$base/channel-$Version.json" }
+      Write-Output "  url=$chFirst (fallback releases/latest/download/SHA256SUMS) -> $dlBase/v<ver>/visup-<ver>-$target.exe"
     } else {
       $ver = $Version.TrimStart('v')
-      Write-Output "  url=$base/v$ver/visup-$ver-$target.exe"
+      Write-Output "  url=$dlBase/v$ver/visup-$ver-$target.exe"
     }
   }
   Write-Output ("  modify_path=" + ($(if ($NoModifyPath) { "no" } else { "yes" })))
   $tcDry = if ($NoToolchain -or $FromDir -or $Url) { "skip" } else { "auto ($Version)" }
   Write-Output "  toolchain=$tcDry"
   exit 0
+}
+
+if ($Key -and $Key.Count -gt 0) {
+  throw "install.ps1: từ chối -Key vì bootstrap chưa xác minh được chữ ký Ed25519 của binary visup (chỉ có SHA256SUMS qua HTTPS) — bỏ -Key, hoặc cài visup sẵn có rồi dùng 'visup install/update --key'"
 }
 
 $binDir = Join-Path $HomeDir "bin"
@@ -127,11 +148,8 @@ try {
     if (Test-Path $sumsPath) {
       $baseName = [System.IO.Path]::GetFileName($visupSrc)
       $want = Find-Sha256InSums $sumsPath $baseName
-      if (-not $want) {
-        $first = (Get-Content $sumsPath | Where-Object { $_.Trim() } | Select-Object -First 1)
-        if ($first) { $want = ($first -split '\s+')[0].ToLower() }
-      }
-      if ($want) { Assert-Sha256 $visupSrc $want }
+      if (-not $want) { throw "install.ps1: không tìm thấy SHA-256 cho $baseName trong SHA256SUMS" }
+      Assert-Sha256 $visupSrc $want
     }
   } else {
     $tmpDl = Join-Path ([System.IO.Path]::GetTempPath()) ("visup-install-" + [System.Guid]::NewGuid().ToString("N"))
@@ -139,7 +157,7 @@ try {
 
     if ($Url) {
       $out = Join-Path $tmpDl "visup.dl.exe"
-      Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $out
+      Invoke-SafeWebRequest -Uri $Url -OutFile $out
       if ($Sha256) {
         Assert-Sha256 $out $Sha256
       } else {
@@ -149,15 +167,14 @@ try {
         try {
           $shaUrl = "$urlDir/$name.sha256"
           $shaOut = Join-Path $tmpDl "file.sha256"
-          Invoke-WebRequest -UseBasicParsing -Uri $shaUrl -OutFile $shaOut
+          Invoke-SafeWebRequest -Uri $shaUrl -OutFile $shaOut
           $want = ((Get-Content $shaOut | Where-Object { $_.Trim() } | Select-Object -First 1) -split '\s+')[0].ToLower()
         } catch {
           try {
             $sumsUrl = "$urlDir/SHA256SUMS"
             $sumsOut = Join-Path $tmpDl "SHA256SUMS"
-            Invoke-WebRequest -UseBasicParsing -Uri $sumsUrl -OutFile $sumsOut
+            Invoke-SafeWebRequest -Uri $sumsUrl -OutFile $sumsOut
             $want = Find-Sha256InSums $sumsOut $name
-            if (-not $want) { $want = ((Get-Content $sumsOut | Where-Object { $_.Trim() } | Select-Object -First 1) -split '\s+')[0].ToLower() }
           } catch {}
         }
         if (-not $want) { throw "install.ps1: tải mạng yêu cầu -Sha256 hoặc SHA256SUMS/.sha256 cùng URL để xác thực" }
@@ -166,20 +183,35 @@ try {
       $visupSrc = $out
     } else {
       $base = $DistServer.TrimEnd('/')
+      $dlBase = $base
+      if ($base -match '/releases/latest/download$') {
+        $dlBase = ($base -replace '/latest/download$', '/download')
+      }
       if ($Version -in @('stable','beta','nightly')) {
         $ver = $null
-        try {
+        $chUrls = @()
+        if ($base -match '/releases/download$') {
+          $latestRoot = $base -replace '/releases/download$', ''
+          $chUrls += "$latestRoot/releases/latest/download/channel-$Version.json"
+          $chUrls += "$base/channel-$Version.json"
+        } else {
+          $chUrls += "$base/channel-$Version.json"
+        }
+        foreach ($chUrl in $chUrls) {
           $chOut = Join-Path $tmpDl "channel-$Version.json"
-          Invoke-WebRequest -UseBasicParsing -Uri "$base/channel-$Version.json" -OutFile $chOut
-          $ch = Get-Content $chOut -Raw | ConvertFrom-Json
-          $ver = [string]$ch.version
-        } catch { $ver = $null }
+          try {
+            Invoke-SafeWebRequest -Uri $chUrl -OutFile $chOut
+            $ch = Get-Content $chOut -Raw | ConvertFrom-Json
+            $ver = [string]$ch.version
+          } catch { $ver = $null }
+          if ($ver) { break }
+        }
         if (-not $ver) {
           # GitHub Releases không lưu asset ở gốc download/: phân giải qua latest/SHA256SUMS.
           $latestRoot = $base -replace '/releases/download$', ''
           $sumsLatest = Join-Path $tmpDl "SHA256SUMS.latest"
-          try { Invoke-WebRequest -UseBasicParsing -Uri "$latestRoot/releases/latest/download/SHA256SUMS" -OutFile $sumsLatest }
-          catch { Invoke-WebRequest -UseBasicParsing -Uri "$base/latest/download/SHA256SUMS" -OutFile $sumsLatest }
+          try { Invoke-SafeWebRequest -Uri "$latestRoot/releases/latest/download/SHA256SUMS" -OutFile $sumsLatest }
+          catch { Invoke-SafeWebRequest -Uri "$base/latest/download/SHA256SUMS" -OutFile $sumsLatest }
           $m = Select-String -Path $sumsLatest -Pattern ("visup-([0-9][^ \t]*?)-" + [regex]::Escape($target)) | Select-Object -First 1
           if ($m) { $ver = $m.Matches[0].Groups[1].Value }
         }
@@ -190,12 +222,12 @@ try {
         Assert-SafeVersion $ver
       }
       $name = "visup-$ver-$target.exe"
-      $binUrl = "$base/v$ver/$name"
-      $sumUrl = "$base/v$ver/SHA256SUMS"
+      $binUrl = "$dlBase/v$ver/$name"
+      $sumUrl = "$dlBase/v$ver/SHA256SUMS"
       $out = Join-Path $tmpDl "visup.dl.exe"
       $sumsOut = Join-Path $tmpDl "SHA256SUMS"
-      Invoke-WebRequest -UseBasicParsing -Uri $binUrl -OutFile $out
-      Invoke-WebRequest -UseBasicParsing -Uri $sumUrl -OutFile $sumsOut
+      Invoke-SafeWebRequest -Uri $binUrl -OutFile $out
+      Invoke-SafeWebRequest -Uri $sumUrl -OutFile $sumsOut
       $want = Find-Sha256InSums $sumsOut $name
       if (-not $want) { throw "install.ps1: không tìm thấy SHA-256 cho $name trong SHA256SUMS" }
       if ($Sha256) {
@@ -227,7 +259,10 @@ try {
   $oldVisHome = $env:VIS_HOME
   try {
     $env:VIS_HOME = $HomeDir
-    try { & $dest shim sync | Out-Null } catch { try { & $dest shim sync } catch {} }
+    $shimCode = 0
+    try { & $dest shim sync | Out-Null; $shimCode = $LASTEXITCODE }
+    catch { try { & $dest shim sync; $shimCode = $LASTEXITCODE } catch { $shimCode = 1 } }
+    if ($shimCode -ne 0) { [Console]::Error.WriteLine("cảnh báo: visup shim sync hỏng (mã $shimCode); chạy lại 'visup shim sync' sau") }
   } finally {
     $env:VIS_HOME = $oldVisHome
   }
@@ -252,19 +287,17 @@ try {
     $tcDefault = $tcSpec
     $baseTc = $DistServer.TrimEnd('/')
     $tcBases = @("$baseTc")
-    $keyArgs = @()
-    foreach ($k in $Key) { $keyArgs += @("--key", "$k") }
     $tcDone = $false
     $oldVisHome2 = $env:VIS_HOME
     try {
       $env:VIS_HOME = $HomeDir
       Write-Output "đang tải toolchain kênh $tcSpec ..."
       foreach ($tcBase in $tcBases) {
-        & $dest install $tcSpec --dist-server $tcBase @keyArgs
+        & $dest install $tcSpec --dist-server $tcBase
         if ($LASTEXITCODE -eq 0) { $tcDone = $true; break }
       }
       if (-not $tcDone) {
-        & $dest install $tcSpec @keyArgs
+        & $dest install $tcSpec
         if ($LASTEXITCODE -eq 0) { $tcDone = $true }
       }
       if ($tcDone) {

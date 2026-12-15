@@ -399,6 +399,15 @@ fn cai_tu_khoa(
         if vendor.is_dir() {
             store::kiem_thu_muc(&vendor, tree, &g.name, &g.version)?;
             let nd = store::GoiNoiDung::tu_thu_muc_da_cai(&vendor, &g.name, &g.version, &g.entry)?;
+            if nd.tree_sha256 != tree {
+                return Err(format!(
+                    "{}: `{}@{}` tree_sha256 lệch vis.lock (`{}` vs `{tree}`)",
+                    vis_diag::code(707),
+                    g.name,
+                    g.version,
+                    nd.tree_sha256
+                ));
+            }
             store::ghi_kho_atomic(&nd)?;
             continue;
         }

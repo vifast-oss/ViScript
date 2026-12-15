@@ -2,7 +2,7 @@
 //! **ST-404b (ADR-011 Pha 2)** — bộ tải HTTP/1.1 gọn (HTTPS qua `net-sig`).
 
 use std::io::{Read, Write};
-use std::net::TcpStream;
+use std::net::{IpAddr, TcpStream};
 use std::time::Duration;
 
 pub const GIOI_HAN_TAI: usize = 64 * 1024 * 1024;
@@ -40,6 +40,26 @@ pub fn kiem_redirect_khong_ha_cap(from: &str, to: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// **ST-887**: host loopback (`localhost`, `127.0.0.0/8`, `::1` dạng có/không ngoặc).
+pub fn la_loopback_host(host: &str) -> bool {
+    let h = host.trim_start_matches('[').trim_end_matches(']');
+    h.eq_ignore_ascii_case("localhost")
+        || h.parse::<IpAddr>()
+            .map(|ip| ip.is_loopback())
+            .unwrap_or(false)
+}
+
+/// **ST-887**: chỉ HTTPS; HTTP chỉ cho loopback (mock/test cục bộ).
+pub fn kiem_url_an_toan(url: &str) -> Result<(), String> {
+    let u = parse_url(url)?;
+    if u.scheme == "http" && !la_loopback_host(&u.host) {
+        return Err(format!(
+            "visup: từ chối `http://` ngoài loopback cho `{url}` — dùng `https://`"
+        ));
+    }
+    Ok(())
+}
+
 pub fn get_gioi_han(url: &str, limit: usize) -> Result<HttpResp, String> {
     let mut cur = url.to_string();
     for _ in 0..=5 {
@@ -50,6 +70,7 @@ pub fn get_gioi_han(url: &str, limit: usize) -> Result<HttpResp, String> {
                 .ok_or_else(|| format!("visup: redirect thiếu Location: {cur}"))?;
             let next = giai_url(&cur, loc)?;
             kiem_redirect_khong_ha_cap(&cur, &next)?;
+            kiem_url_an_toan(&next)?;
             cur = next;
             continue;
         }
@@ -60,6 +81,11 @@ pub fn get_gioi_han(url: &str, limit: usize) -> Result<HttpResp, String> {
 
 fn get_mot_lan(url: &str, limit: usize) -> Result<HttpResp, String> {
     let u = parse_url(url)?;
+    if u.scheme == "http" && !la_loopback_host(&u.host) {
+        return Err(format!(
+            "visup: từ chối `http://` ngoài loopback cho `{url}` — dùng `https://`"
+        ));
+    }
     let req = format!(
         "GET {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: visup/{}\r\nAccept: */*\r\nConnection: close\r\n\r\n",
         u.path_q, u.host_header, env!("CARGO_PKG_VERSION")
@@ -426,161 +452,10 @@ pub fn dist_server(st: &crate::settings::Settings) -> String {
     DEFAULT_DIST.to_string()
 }
 
-/// Một tệp phát hành trong kênh `visup-channel2`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ChannelAsset {
-    pub url: String,
-    /// Tên tệp phẳng (`archive` cho `vis`, `file` cho `visup`).
-    pub file: String,
-    pub sha256: String,
-    pub size: u64,
-}
-
-/// Mục tiêu trong channel manifest: đủ `vis` và `visup`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ChannelTarget {
-    pub vis: ChannelAsset,
-    pub visup: ChannelAsset,
-}
-
-/// Manifest kênh `visup-channel2`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ChannelManifest {
-    pub format: String,
-    pub channel: String,
-    pub version: String,
-    pub targets: std::collections::BTreeMap<String, ChannelTarget>,
-}
-
-/// S2: kiểm `t.archive` là basename phẳng an toàn.
-pub fn kiem_ten_archive_an_toan(name: &str) -> Result<(), String> {
-    if name.is_empty() {
-        return Err("visup: tên archive rỗng".to_string());
-    }
-    if name.contains('/') || name.contains('\\') || name.contains(':') || name.contains("..") {
-        return Err(format!("visup: tên archive không an toàn `{name}`"));
-    }
-    if name.starts_with('.') {
-        return Err(format!("visup: tên archive không an toàn `{name}`"));
-    }
-    let lower = name.to_ascii_lowercase();
-    if !(lower.ends_with(".tar.gz") || lower.ends_with(".tgz") || lower.ends_with(".zip")) {
-        return Err(format!(
-            "visup: tên archive phải kết thúc bằng .tar.gz/.tgz/.zip: `{name}`"
-        ));
-    }
-    Ok(())
-}
-
-/// S2: tên tệp phẳng an toàn (dùng cho `visup` binary trong channel2).
-pub fn kiem_ten_tep_an_toan(name: &str) -> Result<(), String> {
-    if name.is_empty()
-        || name.starts_with('.')
-        || name.contains('/')
-        || name.contains('\\')
-        || name.contains(':')
-        || name.contains("..")
-    {
-        return Err(format!("visup: tên tệp không an toàn `{name}`"));
-    }
-    Ok(())
-}
-
-fn doc_asset(
-    obj: &std::collections::BTreeMap<String, JVal>,
-    k: &str,
-    ten_truong: &str,
-    la_archive: bool,
-) -> Result<ChannelAsset, String> {
-    let url = obj
-        .get("url")
-        .and_then(|x| x.as_str())
-        .unwrap_or("")
-        .to_string();
-    let file = obj
-        .get(ten_truong)
-        .and_then(|x| x.as_str())
-        .unwrap_or("")
-        .to_string();
-    let sha256 = obj
-        .get("sha256")
-        .and_then(|x| x.as_str())
-        .unwrap_or("")
-        .to_string();
-    let size = obj.get("size").and_then(|x| x.as_u64()).unwrap_or(0);
-    if url.is_empty() || file.is_empty() || sha256.len() != 64 {
-        return Err(format!("visup: target `{k}` thiếu url/{ten_truong}/sha256"));
-    }
-    if la_archive {
-        kiem_ten_archive_an_toan(&file).map_err(|e| format!("{e} (target `{k}`)"))?;
-    } else {
-        kiem_ten_tep_an_toan(&file).map_err(|e| format!("{e} (target `{k}`)"))?;
-    }
-    Ok(ChannelAsset {
-        url,
-        file,
-        sha256,
-        size,
-    })
-}
-
-/// Parse JSON tối giản cho `visup-channel2` (đủ `vis` + `visup`).
-pub fn parse_channel_manifest(json: &str) -> Result<ChannelManifest, String> {
-    let v = parse_json(json)?;
-    let obj = v
-        .as_obj()
-        .ok_or_else(|| "visup: channel manifest phải là object JSON".to_string())?;
-    let format = obj
-        .get("format")
-        .and_then(|x| x.as_str())
-        .unwrap_or("")
-        .to_string();
-    if format != "visup-channel2" {
-        return Err(format!(
-            "visup: format channel không hỗ trợ `{format}` — cần `visup-channel2`"
-        ));
-    }
-    let channel = obj
-        .get("channel")
-        .and_then(|x| x.as_str())
-        .unwrap_or("")
-        .to_string();
-    let version = obj
-        .get("version")
-        .and_then(|x| x.as_str())
-        .unwrap_or("")
-        .to_string();
-    if version.is_empty() {
-        return Err("visup: channel manifest thiếu version".to_string());
-    }
-    let targets_v = obj
-        .get("targets")
-        .and_then(|x| x.as_obj())
-        .ok_or_else(|| "visup: channel manifest thiếu targets".to_string())?;
-    let mut targets = std::collections::BTreeMap::new();
-    for (k, tv) in targets_v {
-        let to = tv
-            .as_obj()
-            .ok_or_else(|| format!("visup: target `{k}` không hợp lệ"))?;
-        let vis_obj = to
-            .get("vis")
-            .and_then(|x| x.as_obj())
-            .ok_or_else(|| format!("visup: target `{k}` thiếu `vis`"))?;
-        let visup_obj = to
-            .get("visup")
-            .and_then(|x| x.as_obj())
-            .ok_or_else(|| format!("visup: target `{k}` thiếu `visup`"))?;
-        let vis = doc_asset(vis_obj, k, "archive", true)?;
-        let visup = doc_asset(visup_obj, k, "file", false)?;
-        targets.insert(k.clone(), ChannelTarget { vis, visup });
-    }
-    Ok(ChannelManifest {
-        format,
-        channel,
-        version,
-        targets,
-    })
-}
+pub use crate::manifest::{
+    kiem_ten_archive_an_toan, kiem_ten_tep_an_toan, la_version_hop_le, parse_channel_manifest,
+    ung_vien_manifest, ChannelAsset, ChannelManifest, ChannelTarget,
+};
 
 // ---- minimal JSON parser ----
 #[derive(Debug, Clone, PartialEq)]
@@ -777,6 +652,10 @@ impl<'a> Jp<'a> {
             self.skip_ws();
             self.expect(b":")?;
             let v = self.parse_val()?;
+            if m.contains_key(&k) {
+                self.ra_ngoai();
+                return Err(format!("visup: JSON object trùng khoá `{k}`"));
+            }
             m.insert(k, v);
             self.skip_ws();
             match self.peek() {

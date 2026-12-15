@@ -19,6 +19,22 @@ check() {
 sh -n "$INSTALL_SH" >/dev/null 2>&1
 check $? "sh -n install.sh"
 
+# **ST-887**: --key bị từ chối sớm (bootstrap chưa xác minh chữ ký binary visup)
+KEY_HOME="$TMP/key-home"
+out="$(HOME="$TMP/fakehome-key" sh "$INSTALL_SH" --key "$(printf '11%.0s' $(seq 1 32))" --dist-server "http://127.0.0.1:1" --home "$KEY_HOME" --no-modify-path 2>&1)"
+rc=$?
+[ "$rc" -ne 0 ]; check $? "ST-887: --key bị từ chối trước khi tải (thật: $rc)"
+printf '%s' "$out" | grep -q "từ chối"; check $? "ST-887: --key nêu rõ từ chối"
+[ ! -e "$KEY_HOME/bin/visup" ]; check $? "ST-887: --key không tạo bin/visup"
+
+# **ST-887**: --url http ngoài loopback bị từ chối ở cổng scheme
+HTTP_HOME="$TMP/http-home"
+out="$(HOME="$TMP/fakehome-http" sh "$INSTALL_SH" --url "http://example.com/visup" --sha256 "$(printf '11%.0s' $(seq 1 32))" --home "$HTTP_HOME" --no-modify-path 2>&1)"
+rc=$?
+[ "$rc" -ne 0 ]; check $? "ST-887: --url http ngoài loopback bị từ chối (thật: $rc)"
+printf '%s' "$out" | grep -q "từ chối URL"; check $? "ST-887: --url nêu rõ cổng scheme"
+[ ! -e "$HTTP_HOME/bin/visup" ]; check $? "ST-887: --url http không tạo bin/visup"
+
 # 2) --dry-run không đụng đĩa
 DRY_HOME="$TMP/dry-home"
 out="$(sh "$INSTALL_SH" --dry-run --home "$DRY_HOME" --no-modify-path 2>&1)"
@@ -87,6 +103,22 @@ open(p,'wb').write(b)
   rc=$?
   [ "$rc" -ne 0 ]; check $? "SHA256SUMS tamper 1 byte bị từ chối (thật: $rc)"
   [ ! -x "$BAD_HOME/bin/visup" ]; check $? "tamper không cài visup"
+
+  # **ST-887**: from-dir SHA256SUMS thiếu đúng basename phải lỗi (không fallback dòng đầu)
+  MISS_SRC="$TMP/from-miss"
+  MISS_HOME="$TMP/home-miss"
+  mkdir -p "$MISS_SRC"
+  cp "$VISUP_BIN" "$MISS_SRC/visup"
+  chmod 755 "$MISS_SRC/visup"
+  if [ -f "$SRC_DIR/SHA256SUMS" ]; then
+    awk '{print $1 "  ten-khac"}' "$SRC_DIR/SHA256SUMS" > "$MISS_SRC/SHA256SUMS"
+  else
+    : > "$MISS_SRC/SHA256SUMS"
+  fi
+  out="$(HOME="$TMP/fakehome-miss" sh "$INSTALL_SH" --from-dir "$MISS_SRC" --home "$MISS_HOME" --no-modify-path 2>&1)"
+  rc=$?
+  [ "$rc" -ne 0 ]; check $? "ST-887: from-dir thiếu basename trong SHA256SUMS bị từ chối (thật: $rc)"
+  [ ! -e "$MISS_HOME/bin/visup" ]; check $? "ST-887: from-dir thiếu basename không cài visup"
 
   # 5) không đụng $HOME thật (sentinel)
   [ ! -e "$HOME/.vis-installed-by-test" ]; check $? "không đụng $HOME thật (sentinel)"
@@ -379,6 +411,10 @@ grep -q '\-Sha256' "$INSTALL_PS1" || grep -q '\[string\]\$Sha256' "$INSTALL_PS1"
 grep -q 'Assert-SafeVersion' "$INSTALL_PS1"; check $? "install.ps1 có hàm Assert-SafeVersion"
 grep -q 'visup.dl.exe' "$INSTALL_PS1"; check $? "install.ps1 tải về tên tạm cố định visup.dl.exe"
 
+
+grep -q 'Assert-HttpsUrl' "$INSTALL_PS1"; check $? "ST-887: install.ps1 có Assert-HttpsUrl"
+grep -q 'từ chối -Key' "$INSTALL_PS1"; check $? "ST-887: install.ps1 từ chối -Key"
+grep -q 'Invoke-SafeWebRequest' "$INSTALL_PS1"; check $? "ST-887: install.ps1 dùng Invoke-SafeWebRequest"
 
 if [ "$fail" -ne 0 ]; then
   printf '# %s mục sai\n' "$fail" >&2

@@ -158,7 +158,7 @@ fn manifest2(base: &str, ver: &str, archive_name: &str, sha: &str, size: usize) 
     let target = host_target();
     let visup_file = visup_name();
     format!(
-        r#"{{"format":"visup-channel2","channel":"stable","version":"{ver}","targets":{{"{target}":{{"vis":{{"url":"{base}/dl/{archive_name}","archive":"{archive_name}","sha256":"{sha}","size":{size}}},"visup":{{"url":"{base}/dl/{visup_file}","file":"{visup_file}","sha256":"{zeros}","size":0}}}}}}}}"#,
+        r#"{{"format":"visup-channel2","channel":"stable","version":"{ver}","targets":{{"{target}":{{"vis":{{"url":"{base}/dl/{archive_name}","archive":"{archive_name}","sha256":"{sha}","size":{size}}},"visup":{{"url":"{base}/dl/{visup_file}","file":"{visup_file}","sha256":"{zeros}","size":1}}}}}}}}"#,
         zeros = "00".repeat(32)
     )
 }
@@ -326,7 +326,7 @@ fn self_update_tu_channel2() {
     let base = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
     let visup_file = visup_name();
     let manifest = format!(
-        r#"{{"format":"visup-channel2","channel":"stable","version":"1.4.0","targets":{{"{target}":{{"vis":{{"url":"{base}/dl/{archive_name}","archive":"{archive_name}","sha256":"{zeros}","size":0}},"visup":{{"url":"{base}/dl/{visup_file}","file":"{visup_file}","sha256":"{bin_sha}","size":{bin_len}}}}}}}}}"#,
+        r#"{{"format":"visup-channel2","channel":"stable","version":"1.4.0","targets":{{"{target}":{{"vis":{{"url":"{base}/dl/{archive_name}","archive":"{archive_name}","sha256":"{zeros}","size":1}},"visup":{{"url":"{base}/dl/{visup_file}","file":"{visup_file}","sha256":"{bin_sha}","size":{bin_len}}}}}}}}}"#,
         zeros = "00".repeat(32),
         bin_len = bin_bytes.len()
     );

@@ -96,12 +96,27 @@ sha256_file() {
   fi
 }
 
+is_hex64() {
+  case "$1" in
+    *[!0-9a-fA-F]*) return 1 ;;
+  esac
+  [ "${#1}" -eq 64 ]
+}
+
 sha256_check() {
   file="$1"
   want="$2"
+  if ! is_hex64 "$want"; then
+    echo "install.sh: SHA-256 mong đợi không phải 64 ký tự hex: $want" >&2
+    exit 1
+  fi
   got="$(sha256_file "$file")"
   got_l="$(printf '%s' "$got" | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz')"
   want_l="$(printf '%s' "$want" | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz')"
+  if ! is_hex64 "$got_l"; then
+    echo "install.sh: SHA-256 tính được không hợp lệ cho $file: $got_l" >&2
+    exit 1
+  fi
   if [ "$got_l" != "$want_l" ]; then
     echo "install.sh: SHA-256 không khớp cho $file (mong $want_l, có $got_l)" >&2
     exit 1
@@ -111,6 +126,11 @@ sha256_check() {
 download_file() {
   url="$1"
   out="$2"
+  case "$url" in
+    https://*) ;;
+    http://127.0.0.1[:/]*|http://localhost[:/]*|http://\[::1\][:/]*) ;;
+    *) echo "install.sh: từ chối URL không an toàn (chỉ HTTPS hoặc HTTP loopback): $url" >&2; exit 1 ;;
+  esac
   if command -v curl >/dev/null 2>&1; then
     curl -fsSL -o "$out" "$url"
   elif command -v wget >/dev/null 2>&1; then
@@ -174,11 +194,19 @@ if [ "$DRY_RUN" -eq 1 ]; then
     echo "  url=$URL_DL"
   else
     base="${DIST_SERVER%/}"
+    dl_base="$base"
+    case "$base" in
+      */releases/latest/download) dl_base="${base%/latest/download}/download" ;;
+    esac
     if is_channel "$VERSION"; then
-      echo "  url=${base}/channel-${VERSION}.json (fallback releases/latest/download/SHA256SUMS) -> v<ver>/visup-<ver>-${TARGET}"
+      case "$base" in
+        */releases/download) ch_url="${base%/releases/download}/releases/latest/download/channel-${VERSION}.json" ;;
+        *) ch_url="${base}/channel-${VERSION}.json" ;;
+      esac
+      echo "  url=${ch_url} (fallback releases/latest/download/SHA256SUMS) -> ${dl_base}/v<ver>/visup-<ver>-${TARGET}"
     else
       ver="${VERSION#v}"
-      echo "  url=${base}/v${ver}/visup-${ver}-${TARGET}"
+      echo "  url=${dl_base}/v${ver}/visup-${ver}-${TARGET}"
     fi
   fi
   echo "  modify_path=$([ "$NO_MODIFY_PATH" -eq 1 ] && echo no || echo yes)"
@@ -204,6 +232,11 @@ cleanup_tmp() {
 }
 trap cleanup_tmp EXIT INT TERM
 
+if [ -n "${KEYS# }" ] || [ -n "${VISUP_DIST_KEY:-}" ]; then
+  echo "install.sh: từ chối --key/VISUP_DIST_KEY vì bootstrap chưa xác minh được chữ ký Ed25519 của binary visup (chỉ có SHA256SUMS qua HTTPS) — bỏ --key, hoặc cài visup sẵn có rồi dùng 'visup install/update --key'" >&2
+  exit 2
+fi
+
 mkdir -p "$HOME_DIR/bin"
 
 VISUP_SRC=""
@@ -224,7 +257,7 @@ if [ -n "$FROM_DIR" ]; then
   if [ -f "$FROM_DIR/SHA256SUMS" ]; then
     base="$(basename "$VISUP_SRC")"
     VISUP_SHA="$(sha256_from_sums "$FROM_DIR/SHA256SUMS" "$base")"
-    [ -n "$VISUP_SHA" ] || VISUP_SHA="$(awk 'NF>=1{print $1; exit}' "$FROM_DIR/SHA256SUMS")"
+    [ -n "$VISUP_SHA" ] || { echo "install.sh: không tìm thấy SHA-256 cho $base trong SHA256SUMS" >&2; exit 1; }
     sha256_check "$VISUP_SRC" "$VISUP_SHA"
   fi
 else
@@ -243,17 +276,31 @@ else
         got_hash="$(awk 'NF>=1{print $1; exit}' "$TMP_DL/file.sha256")"
       elif download_file "$url_dir/SHA256SUMS" "$TMP_DL/SHA256SUMS" 2>/dev/null; then
         got_hash="$(sha256_from_sums "$TMP_DL/SHA256SUMS" "$name")"
-        [ -n "$got_hash" ] || got_hash="$(awk 'NF>=1{print $1; exit}' "$TMP_DL/SHA256SUMS")"
       fi
       [ -n "$got_hash" ] || { echo "install.sh: tải mạng yêu cầu --sha256 hoặc SHA256SUMS/.sha256 cùng URL để xác thực" >&2; exit 1; }
       sha256_check "$VISUP_SRC" "$got_hash"
     fi
   else
     base="${DIST_SERVER%/}"
+    dl_base="$base"
+    case "$base" in
+      */releases/latest/download) dl_base="${base%/latest/download}/download" ;;
+    esac
     if is_channel "$VERSION"; then
       VER=""
-      if download_file "${base}/channel-${VERSION}.json" "$TMP_DL/channel.json" 2>/dev/null; then
+      case "$base" in
+        */releases/download)
+          ch_first="${base%/releases/download}/releases/latest/download/channel-${VERSION}.json"
+          ch_second="${base}/channel-${VERSION}.json" ;;
+        *) ch_first="${base}/channel-${VERSION}.json"; ch_second="" ;;
+      esac
+      if download_file "$ch_first" "$TMP_DL/channel.json" 2>/dev/null; then
         VER="$(parse_channel_version "$TMP_DL/channel.json")"
+      fi
+      if [ -z "$VER" ] && [ -n "$ch_second" ]; then
+        if download_file "$ch_second" "$TMP_DL/channel.json" 2>/dev/null; then
+          VER="$(parse_channel_version "$TMP_DL/channel.json")"
+        fi
       fi
       if [ -z "$VER" ]; then
         # GitHub Releases không lưu asset ở gốc download/: phân giải kênh qua
@@ -272,8 +319,8 @@ else
       validate_version "$VER"
     fi
     NAME="visup-${VER}-${TARGET}"
-    BIN_URL="${base}/v${VER}/${NAME}"
-    SUM_URL="${base}/v${VER}/SHA256SUMS"
+    BIN_URL="${dl_base}/v${VER}/${NAME}"
+    SUM_URL="${dl_base}/v${VER}/SHA256SUMS"
     VISUP_SRC="$TMP_DL/visup.dl"
     download_file "$BIN_URL" "$VISUP_SRC"
     download_file "$SUM_URL" "$TMP_DL/SHA256SUMS"
@@ -342,11 +389,6 @@ if [ "$NO_TOOLCHAIN" -eq 0 ]; then
     echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" install stable" >&2
     echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" default stable" >&2
   else
-    # Chuyển tiếp khoá ký cho visup update nếu người dùng truyền --key.
-    set -f
-    set --
-    for k in $KEYS; do set -- "$@" --key "$k"; done
-    set +f
     if is_channel "$VERSION"; then
       tc_spec="$VERSION"
       tc_default="$VERSION"
@@ -362,14 +404,14 @@ if [ "$NO_TOOLCHAIN" -eq 0 ]; then
     fi
     echo "đang tải toolchain $tc_spec ..."
     for tc_base in $tc_bases; do
-      if VIS_HOME="$HOME_DIR" "$DEST" install "$tc_spec" --dist-server "$tc_base" "$@"; then
+      if VIS_HOME="$HOME_DIR" "$DEST" install "$tc_spec" --dist-server "$tc_base"; then
         tc_done=1
         break
       fi
     done
     if [ "$tc_done" -eq 0 ] && [ -z "$URL_DL" ]; then
       # Dự phòng cuối: dist mặc định của visup (GitHub Releases bản mới nhất).
-      if VIS_HOME="$HOME_DIR" "$DEST" install "$tc_spec" "$@"; then
+      if VIS_HOME="$HOME_DIR" "$DEST" install "$tc_spec"; then
         tc_done=1
       fi
     fi

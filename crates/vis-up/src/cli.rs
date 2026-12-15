@@ -871,12 +871,9 @@ fn cmd_check(args: &[String]) -> ExitCode {
         Err(c) => return c,
     };
     let st = settings::Settings::load(&settings::settings_path(&home)).unwrap_or_default();
-    let mut spec = spec
+    let spec = spec
         .or_else(|| st.default_toolchain.clone())
         .unwrap_or_else(|| "stable".to_string());
-    if !self_cmd::la_ten_kenh(&spec) {
-        spec = "stable".to_string();
-    }
     let dist = dist.unwrap_or_else(|| crate::net::dist_server(&st));
     let keys = crate::sig::thu_thap_khoa(&keys);
     match self_cmd::tai_manifest(&spec, &dist, &keys) {

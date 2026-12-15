@@ -34,7 +34,7 @@ fn to_hex_lower(bytes: &[u8]) -> String {
     out
 }
 
-fn la_hex64(s: &str) -> bool {
+pub(crate) fn la_hex64(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
