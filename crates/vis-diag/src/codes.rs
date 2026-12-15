@@ -37,8 +37,9 @@ pub struct Code {
 }
 
 /// Ngôn ngữ thông điệp (ST-03): mặc định `Vi`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Lang {
+    #[default]
     Vi,
     En,
     Ja,
@@ -49,6 +50,17 @@ pub enum Lang {
 }
 
 impl Lang {
+    /// **ST-956 (D4)**: dạng chuỗi chuẩn `vi|en|ja|zh|ko` (đối xứng `parse`).
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Vi => "vi",
+            Self::En => "en",
+            Self::Ja => "ja",
+            Self::Zh => "zh",
+            Self::Ko => "ko",
+        }
+    }
+
     /// `vi`/`en`/`ja` (không phân biệt hoa thường); sai ⇒ `None`.
     pub fn parse(s: &str) -> Option<Self> {
         match s.to_ascii_lowercase().as_str() {

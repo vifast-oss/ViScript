@@ -206,6 +206,9 @@ pub fn run(args: &[String]) -> ExitCode {
                     })
                     .map(std::path::PathBuf::from);
                 host.dat_root(root);
+                if let Some(l) = locale_cua(kv) {
+                    host.dat_lang(l);
+                }
                 if let Some(id) = id {
                     gui!(jsonrpc::phan_hoi(&id, ket_qua_khoi_tao()));
                 }
@@ -779,4 +782,38 @@ pub fn run(args: &[String]) -> ExitCode {
             }
         }
     }
+}
+
+/// **ST-956 (D2)** — locale của client cho message chẩn đoán. Thứ tự thắng:
+/// `initializationOptions.lang` > `initializationOptions.locale` > `params.locale` >
+/// `VIS_LANG` > `Vi`. Chuẩn hoá subtag đầu (`en-US` → `en`) tại lớp LSP.
+fn locale_cua(kv: &[(Value, Value)]) -> Option<vis_diag::Lang> {
+    fn chuan(s: &str) -> Option<vis_diag::Lang> {
+        let dau = s.split(['-', '_']).next()?;
+        vis_diag::Lang::parse(dau.trim())
+    }
+    let Some(Value::Map(p)) = jsonrpc::lay_params(kv) else {
+        return std::env::var("VIS_LANG").ok().and_then(|v| chuan(&v));
+    };
+    if let Some(Value::Map(o)) = jsonrpc::lay(p, "initializationOptions") {
+        if let Some(l) = jsonrpc::lay(o, "lang")
+            .and_then(jsonrpc::chuoi)
+            .and_then(chuan)
+        {
+            return Some(l);
+        }
+        if let Some(l) = jsonrpc::lay(o, "locale")
+            .and_then(jsonrpc::chuoi)
+            .and_then(chuan)
+        {
+            return Some(l);
+        }
+    }
+    if let Some(l) = jsonrpc::lay(p, "locale")
+        .and_then(jsonrpc::chuoi)
+        .and_then(chuan)
+    {
+        return Some(l);
+    }
+    std::env::var("VIS_LANG").ok().and_then(|v| chuan(&v))
 }

@@ -116,6 +116,7 @@ pub fn than(
     text: Option<&str>,
     mode: Mode,
     load: &mut vis_loader::modules::LoadState,
+    lang: vis_diag::Lang,
 ) -> Vec<u8> {
     let ds = match text {
         None => Vec::new(),
@@ -128,11 +129,11 @@ pub fn than(
             // `line` bị lùi một dòng so với tệp LF cùng nội dung.
             Some(ds) => {
                 let norm = vis_syntax::lex::normalize_source(t);
-                ds.iter().map(|d| gia_tri(&norm, d)).collect()
+                ds.iter().map(|d| gia_tri(&norm, d, lang)).collect()
             }
             None => {
                 let kq = phan_tich::phan_tich(t, mode);
-                kq.ds.iter().map(|d| gia_tri(&kq.text, d)).collect()
+                kq.ds.iter().map(|d| gia_tri(&kq.text, d, lang)).collect()
             }
         },
     };
@@ -142,7 +143,7 @@ pub fn than(
     )
 }
 
-fn gia_tri(text: &str, d: &ChanDoan) -> Value {
+fn gia_tri(text: &str, d: &ChanDoan, lang: vis_diag::Lang) -> Value {
     let ((l0, c0), (l1, c1)) = vi_tri::khoang(text, d.span);
     let pos = |line: u32, character: u32| {
         m(vec![
@@ -158,6 +159,14 @@ fn gia_tri(text: &str, d: &ChanDoan) -> Value {
         ("severity", Value::Int(d.severity as i64)),
         ("code", s(d.ma)),
         ("source", s("vis")),
-        ("message", s(&d.message)),
+        (
+            "message",
+            s(&match vis_diag::lookup_str(d.ma) {
+                Some(code) => {
+                    vis_diag::render_chi_tiet(code, d.msg_id, &d.msg_args, lang, &d.message)
+                }
+                None => d.message.clone(),
+            }),
+        ),
     ])
 }

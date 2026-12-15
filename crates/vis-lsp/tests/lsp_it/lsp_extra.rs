@@ -16,6 +16,7 @@ fn khung(body: &str) -> String {
 fn chay(dau_vao: &str) -> (i32, String, String) {
     let mut con = Command::new(crate::common::vis_bin())
         .args(["lsp", "--stdio"])
+        .env_remove("VIS_LANG")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -510,6 +511,39 @@ fn lsp_content_length_trung_khac_gia_tri_thoat_1() {
         !out.contains("\"id\":2"),
         "không được trả lời frame hỏng: {out}"
     );
+}
+
+fn init_voi_params(params: Value) -> String {
+    so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(1)),
+        ("method", s("initialize")),
+        ("params", params),
+    ]))
+}
+
+#[test]
+fn lsp_locale_en_dich_publish_diagnostics() {
+    let text = "fn main():\n    let x: int = \"a\"\n";
+    let init_en = init_voi_params(m(vec![("locale", s("en-US"))]));
+    let vao = format!("{}{}", khung(&init_en), khung(&did_open(URI, text)));
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(out.contains("expected `int`"), "thiếu bản dịch en: {out}");
+    assert!(!out.contains("khai báo"), "còn tiếng Việt: {out}");
+}
+
+#[test]
+fn lsp_khong_locale_giu_tieng_viet() {
+    let text = "fn main():\n    let x: int = \"a\"\n";
+    let vao = format!("{}{}", khung(&init()), khung(&did_open(URI, text)));
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(
+        out.contains("khai báo"),
+        "mặc định phải giữ tiếng Việt: {out}"
+    );
+    assert!(out.contains("VS0412"), "thiếu mã VS0412: {out}");
 }
 
 #[test]

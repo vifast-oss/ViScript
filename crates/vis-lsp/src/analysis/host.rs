@@ -48,6 +48,7 @@ pub struct AnalysisHost {
     tv_cache: CacheThanhVien,
     load: LoadState,
     root: Option<PathBuf>,
+    lang: vis_diag::Lang,
 }
 
 impl AnalysisHost {
@@ -64,6 +65,12 @@ impl AnalysisHost {
     /// Đặt `rootUri` (đã giải mã) cho `workspace/symbol`.
     pub fn dat_root(&mut self, root: Option<PathBuf>) {
         self.root = root;
+    }
+
+    /// **ST-956 (D2)**: ngôn ngữ message của `publishDiagnostics` cho phiên này
+    /// (mặc định Vi — client không xin thì byte-identical như cũ).
+    pub fn dat_lang(&mut self, lang: vis_diag::Lang) {
+        self.lang = lang;
     }
 
     /// `didOpen`/`didChange` (full hoặc sau khi áp incremental): lưu buffer, đăng ký overlay module
@@ -130,7 +137,7 @@ impl AnalysisHost {
     }
 
     fn chan_doan_voi(&mut self, uri: &str, text: Option<&str>) -> Vec<u8> {
-        chan_doan::than(uri, text, super::mode_cua(uri), &mut self.load)
+        chan_doan::than(uri, text, super::mode_cua(uri), &mut self.load, self.lang)
     }
 
     /// URI các tài liệu **đang mở** phụ thuộc tài liệu vừa đổi (VS3-7) — sắp theo URI.
