@@ -77,7 +77,19 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
     };
     let mut ket_noi = String::new();
     for l in lines {
+        // **ST-1004** (RFC 9112 §5.2, đối xứng ST-996 phía server): dòng bắt đầu bằng
+        // SP/HTAB là obs-fold — từ chối thay vì trim-đọc-thành-header-mới ở dưới
+        // (đặc biệt nguy khi dòng gấp chứa `Content-Length:`/`Transfer-Encoding:`).
+        if l.starts_with(' ') || l.starts_with('\t') {
+            return Err(
+                "obs-fold không được hỗ trợ: dòng header bắt đầu bằng khoảng trắng".to_string(),
+            );
+        }
         if let Some((k, v)) = l.split_once(':') {
+            // **ST-1004** (RFC 9112 §5): không khoảng trắng (BWS) giữa tên header và `:`.
+            if k.ends_with(' ') || k.ends_with('\t') {
+                return Err(format!("khoảng trắng giữa tên header và dấu `:`: `{k}`"));
+            }
             let k = k.trim();
             let v = v.trim();
             if k.eq_ignore_ascii_case("content-length") {

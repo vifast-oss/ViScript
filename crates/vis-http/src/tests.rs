@@ -956,3 +956,35 @@ fn st999_sync_te_trung_dong_dau_chunked() {
         "Connection close ở dòng đầu + keep-alive dòng sau ⇒ không tái dùng"
     );
 }
+
+/// **ST-1004** (RFC 9112 §5/§5.2, đối xứng ST-996 server) — client từ chối BWS trước
+/// `:` và obs-fold ở response; OWS sau `:` vẫn hợp lệ.
+#[test]
+fn st1004_client_tu_choi_bws_va_obs_fold() {
+    for bad in [
+        b"HTTP/1.1 200 OK\r\nContent-Length : 5".as_slice(),
+        b"HTTP/1.1 200 OK\r\nContent-Length\t: 5".as_slice(),
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding : chunked".as_slice(),
+        b"HTTP/1.1 200 OK\r\nX-A : 1".as_slice(),
+    ] {
+        assert!(
+            doc_header_day_du(bad).is_err(),
+            "BWS phải bị từ chối: {bad:?}"
+        );
+    }
+    for bad in [
+        b"HTTP/1.1 200 OK\r\nX-A: 1\r\n folded".as_slice(),
+        b"HTTP/1.1 200 OK\r\nX-A: 1\r\n\t2".as_slice(),
+        b"HTTP/1.1 200 OK\r\nX-A: 1\r\n Content-Length: 999".as_slice(),
+        b"HTTP/1.1 200 OK\r\n X-A: 1".as_slice(),
+    ] {
+        assert!(
+            doc_header_day_du(bad).is_err(),
+            "obs-fold phải bị từ chối: {bad:?}"
+        );
+    }
+    let d = doc_header_day_du(b"HTTP/1.1 200 OK\r\nX-A:\t1\r\nX-B:  2\r\nX-D:\r\n").unwrap();
+    assert_eq!(d.headers[0], ("x-a".into(), "1".into()));
+    let d = doc_header_day_du(b"HTTP/1.1 200 OK\r\nContent-Length:\t5").unwrap();
+    assert_eq!(d.cl, Some(5));
+}
