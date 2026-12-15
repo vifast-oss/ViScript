@@ -75,10 +75,14 @@ impl<R: BufRead> Doc<R> {
                 continue; // header lạ không có `:` — bỏ qua
             };
             if k.trim().eq_ignore_ascii_case("content-length") {
-                let moi = v
-                    .trim()
+                let vs = v.trim();
+                // **ST-1131**: chỉ chữ số thập phân (chặn `+5` mà parse::<usize> nhận).
+                if vs.is_empty() || !vs.bytes().all(|b| b.is_ascii_digit()) {
+                    return Err(format!("Content-Length không hợp lệ: `{vs}`"));
+                }
+                let moi = vs
                     .parse::<usize>()
-                    .map_err(|_| format!("Content-Length không hợp lệ: `{}`", v.trim()))?;
+                    .map_err(|_| format!("Content-Length không hợp lệ: `{vs}`"))?;
                 if let Some(cu) = content_length {
                     if cu != moi {
                         return Err(format!("Content-Length trùng khác giá trị: {cu} ≠ {moi}"));
@@ -229,6 +233,19 @@ mod st240_tests {
             d.doc_frame().expect("Interrupted phải retry"),
             Some(body.to_vec())
         );
+    }
+
+    #[test]
+    fn st1131_content_length_tu_choi_dau_cong_va_rong() {
+        for bad in ["+5", "", "-1", "1 2", "0x5"] {
+            let raw = format!("Content-Length: {bad}\r\n\r\nhello");
+            let mut d = Doc::moi(Cursor::new(raw.into_bytes()));
+            let e = d.doc_frame().expect_err(bad);
+            assert!(e.contains("Content-Length không hợp lệ"), "{bad:?}: {e}");
+        }
+        let raw = b"Content-Length: 05\r\n\r\nhello";
+        let mut d = Doc::moi(Cursor::new(raw.to_vec()));
+        assert_eq!(d.doc_frame().unwrap(), Some(b"hello".to_vec()));
     }
 
     #[test]

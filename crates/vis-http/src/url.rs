@@ -161,9 +161,14 @@ fn tach_authority(authority: &str, mac_dinh: u16) -> Result<(String, u16), Strin
         return Err(format!("URL thiếu host: `{authority}`"));
     }
     let cong = match cong {
-        Some(c) => c
-            .parse::<u16>()
-            .map_err(|_| format!("cổng `{c}` không hợp lệ (0..65535)"))?,
+        Some(c) => {
+            // **ST-1131**: cổng chỉ gồm chữ số thập phân (chặn `+443` mà parse::<u16> nhận).
+            if c.is_empty() || !c.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(format!("cổng `{c}` không hợp lệ (0..65535)"));
+            }
+            c.parse::<u16>()
+                .map_err(|_| format!("cổng `{c}` không hợp lệ (0..65535)"))?
+        }
         None => mac_dinh,
     };
     Ok((host.to_string(), cong))
@@ -304,6 +309,8 @@ mod tests {
         assert!(tach_url("https://127.0.0.1:443:extra/").is_err());
         assert!(tach_url("https://::1:8080/").is_err());
         assert!(tach_url("https://[::1]:8443/x").is_ok());
+        assert!(tach_url("https://example.com:+443/x").is_err());
+        assert!(tach_url("https://example.com:443/x").is_ok());
     }
 
     #[test]
