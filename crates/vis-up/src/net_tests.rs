@@ -184,6 +184,22 @@ fn st1104_json_number_chuan_va_ky_tu_dieu_khien() {
 }
 
 #[test]
+fn st1166_parse_http_response_tu_choi_ctl_giu_htab() {
+    for bad in [
+        b"HTTP/1.1 200 OK\r\nX-A: a\x01b\r\nContent-Length: 0\r\n\r\n".as_slice(),
+        b"HTTP/1.1 200 OK\r\nX-A: a\x7fb\r\nContent-Length: 0\r\n\r\n",
+        b"HTTP/1.1 200 OK\r\nX-A: a\x0bb\r\nContent-Length: 0\r\n\r\n",
+    ] {
+        assert!(parse_http_response(bad, 1024).is_err(), "{bad:?}");
+    }
+    assert!(parse_http_response(
+        b"HTTP/1.1 200 OK\r\nX-A: a\tb\r\nContent-Length: 0\r\n\r\n",
+        1024
+    )
+    .is_ok());
+}
+
+#[test]
 fn st1159_url_fragment_ctl_va_json_unicode_plus() {
     let u = super::parse_url("https://example.com/base#frag").unwrap();
     assert_eq!(u.path_q, "/base");

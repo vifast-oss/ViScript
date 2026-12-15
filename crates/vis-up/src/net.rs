@@ -493,6 +493,10 @@ fn parse_http_response(raw: &[u8], limit: usize) -> Result<HttpResp, String> {
         if !la_token_header(k) {
             return Err(format!("visup: tên header không hợp lệ: `{k}`"));
         }
+        // **ST-1166**: field-value RFC 9110 không chứa CTL trừ HTAB (kiểm trước trim).
+        if v.bytes().any(|b| (b < 0x20 && b != b'\t') || b == 0x7f) {
+            return Err(format!("visup: header `{k}` chứa ký tự điều khiển"));
+        }
         let v = v.trim();
         if k.eq_ignore_ascii_case("location") {
             if let Some(cu) = &location_dau {
