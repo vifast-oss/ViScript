@@ -136,7 +136,7 @@ fn copy_tep_sang_tep_moi_giu_nguyen_byte() {
         &d,
         "copy-moi",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.remove(\"{}\"):\n        Ok(_):\n            print(\"x\")\n        Err(e):\n            print(\"x\")\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"copy-ok\")\n        Err(e):\n            print(\"copy-err\")\n    print(fs.exists(\"{}\"))\n",
+            "use std/fs\nfn main() -> ():\n    match fs.remove(\"{}\"):\n        Ok(_):\n            print(\"x\")\n        Err(e):\n            print(\"x\")\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"copy-ok\")\n        Err(e):\n            print(\"copy-err\")\n    print(fs.exists(\"{}\"))\n",
             duong(&dst),
             duong(&src),
             duong(&dst),
@@ -165,7 +165,7 @@ fn copy_dich_da_ton_tai_bi_tu_choi_va_khong_ghi_de() {
         &d,
         "copy-dich",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"copy-ok\")\n        Err(e):\n            print(\"copy-err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"copy-ok\")\n        Err(e):\n            print(\"copy-err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n",
             duong(&src),
             duong(&dst),
             duong(&dst)
@@ -194,7 +194,7 @@ fn copy_nguon_thieu_la_err_khong_tao_dich() {
         &d,
         "copy-thieu",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"{}\"))\n",
+            "use std/fs\nfn main() -> ():\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"{}\"))\n",
             duong(&src),
             duong(&dst),
             duong(&dst)
@@ -222,7 +222,7 @@ fn copy_tu_choi_thu_muc_hai_dau() {
         &d,
         "copy-dir",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"src-dir-ok\")\n        Err(e):\n            print(\"src-dir-err\")\n    print(fs.exists(\"{}\"))\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"dst-dir-ok\")\n        Err(e):\n            print(\"dst-dir-err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"src-dir-ok\")\n        Err(e):\n            print(\"src-dir-err\")\n    print(fs.exists(\"{}\"))\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"dst-dir-ok\")\n        Err(e):\n            print(\"dst-dir-err\")\n",
             duong(&thu_muc),
             duong(&dst_moi),
             duong(&dst_moi),
@@ -257,7 +257,7 @@ fn copy_tu_choi_symlink_hai_dau() {
         &d,
         "copy-sym",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"src-link-ok\")\n        Err(e):\n            print(\"src-link-err\")\n    print(fs.exists(\"{}\"))\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"dst-link-ok\")\n        Err(e):\n            print(\"dst-link-err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"src-link-ok\")\n        Err(e):\n            print(\"src-link-err\")\n    print(fs.exists(\"{}\"))\n    match fs.copy(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"dst-link-ok\")\n        Err(e):\n            print(\"dst-link-err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n",
             duong(&link_nguon),
             duong(&dst_moi),
             duong(&dst_moi),
@@ -289,7 +289,7 @@ fn rename_tep_sang_dich_moi() {
         &d,
         "rename",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.remove(\"{}\"):\n        Ok(_):\n            print(\"x\")\n        Err(e):\n            print(\"x\")\n    match fs.write(\"{}\", \"noi-dung\"):\n        Ok(_):\n            print(\"w\")\n        Err(e):\n            print(\"w-err\")\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"rename-ok\")\n        Err(e):\n            print(\"rename-err\")\n    print(fs.exists(\"{}\"))\n    print(fs.exists(\"{}\"))\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.remove(\"{}\"):\n        Ok(_):\n            print(\"x\")\n        Err(e):\n            print(\"x\")\n    match fs.write(\"{}\", \"noi-dung\"):\n        Ok(_):\n            print(\"w\")\n        Err(e):\n            print(\"w-err\")\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"rename-ok\")\n        Err(e):\n            print(\"rename-err\")\n    print(fs.exists(\"{}\"))\n    print(fs.exists(\"{}\"))\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n",
             duong(&dst),
             duong(&src),
             duong(&src),
@@ -317,7 +317,7 @@ fn rename_dich_da_ton_tai_bi_tu_choi_va_khong_ghi_de() {
         &d,
         "rename-dich",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"rename-ok\")\n        Err(e):\n            print(\"rename-err\")\n    print(fs.exists(\"{}\"))\n    print(fs.exists(\"{}\"))\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-src-err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-dst-err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"rename-ok\")\n        Err(e):\n            print(\"rename-err\")\n    print(fs.exists(\"{}\"))\n    print(fs.exists(\"{}\"))\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-src-err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-dst-err\")\n",
             duong(&src),
             duong(&dst),
             duong(&src),
@@ -344,7 +344,7 @@ fn rename_tu_choi_thu_muc_hai_dau() {
         &d,
         "rename-dir",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"src-dir-ok\")\n        Err(e):\n            print(\"src-dir-err\")\n    print(fs.exists(\"{}\"))\n    print(fs.exists(\"{}\"))\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"dst-dir-ok\")\n        Err(e):\n            print(\"dst-dir-err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"src-dir-ok\")\n        Err(e):\n            print(\"src-dir-err\")\n    print(fs.exists(\"{}\"))\n    print(fs.exists(\"{}\"))\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"dst-dir-ok\")\n        Err(e):\n            print(\"dst-dir-err\")\n",
             duong(&thu_muc),
             duong(&dst_moi),
             duong(&thu_muc),
@@ -380,7 +380,7 @@ fn rename_tu_choi_symlink_hai_dau() {
         &d,
         "rename-sym",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"src-link-ok\")\n        Err(e):\n            print(\"src-link-err\")\n    print(fs.exists(\"{}\"))\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"dst-link-ok\")\n        Err(e):\n            print(\"dst-link-err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"src-link-ok\")\n        Err(e):\n            print(\"src-link-err\")\n    print(fs.exists(\"{}\"))\n    match fs.rename(\"{}\", \"{}\"):\n        Ok(_):\n            print(\"dst-link-ok\")\n        Err(e):\n            print(\"dst-link-err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n",
             duong(&link_nguon),
             duong(&dst_moi),
             duong(&dst_moi),
@@ -436,7 +436,7 @@ fn copy_quyen_doc_nguon_va_ghi_dich() {
     ];
     for (i, (chu_ky, op, manh, co_write)) in ca.iter().enumerate() {
         let src = format!(
-            "use std.fs\n\n{chu_ky}\n    match {op}:\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
+            "use std/fs\n\n{chu_ky}\n    match {op}:\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
         );
         viet_tep(&d.join("f.vis"), &src);
         let r1 = chay(&d, &["run", "--strict-caps", "f.vis"]);
@@ -497,7 +497,7 @@ fn rename_quyen_ghi_hai_dau() {
     ];
     for (i, (chu_ky, op, manh)) in ca.iter().enumerate() {
         let src = format!(
-            "use std.fs\n\n{chu_ky}\n    match {op}:\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
+            "use std/fs\n\n{chu_ky}\n    match {op}:\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
         );
         viet_tep(&d.join("f.vis"), &src);
         let r1 = chay(&d, &["run", "--strict-caps", "f.vis"]);
@@ -538,7 +538,7 @@ fn mock_host_copy_rename() {
         &d,
         "mock",
         mock,
-        "use std.fs\nfn main() -> ():\n    match fs.copy(\"a.txt\", \"b.txt\"):\n        Ok(_):\n            print(\"copy-ok\")\n        Err(e):\n            print(\"copy-err\")\n    match fs.read(\"b.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n    match fs.copy(\"a.txt\", \"b.txt\"):\n        Ok(_):\n            print(\"copy2-ok\")\n        Err(e):\n            print(\"copy2-err\")\n    match fs.rename(\"b.txt\", \"c.txt\"):\n        Ok(_):\n            print(\"rename-ok\")\n        Err(e):\n            print(\"rename-err\")\n    print(fs.exists(\"b.txt\"))\n    print(fs.exists(\"c.txt\"))\n    match fs.read(\"c.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-c-err\")\n    match fs.rename(\"c.txt\", \"a.txt\"):\n        Ok(_):\n            print(\"rename2-ok\")\n        Err(e):\n            print(\"rename2-err\")\n    match fs.mkdir(\"d\"):\n        Ok(_):\n            print(\"mkdir-ok\")\n        Err(e):\n            print(\"mkdir-err\")\n    match fs.copy(\"d\", \"e\"):\n        Ok(_):\n            print(\"copy-dir-ok\")\n        Err(e):\n            print(\"copy-dir-err\")\n    match fs.rename(\"d\", \"e\"):\n        Ok(_):\n            print(\"rename-dir-ok\")\n        Err(e):\n            print(\"rename-dir-err\")\n    match fs.copy(\"thieu\", \"e\"):\n        Ok(_):\n            print(\"copy-missing-ok\")\n        Err(e):\n            print(\"copy-missing-err\")\n    print(fs.exists(\"e\"))\n",
+        "use std/fs\nfn main() -> ():\n    match fs.copy(\"a.txt\", \"b.txt\"):\n        Ok(_):\n            print(\"copy-ok\")\n        Err(e):\n            print(\"copy-err\")\n    match fs.read(\"b.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n    match fs.copy(\"a.txt\", \"b.txt\"):\n        Ok(_):\n            print(\"copy2-ok\")\n        Err(e):\n            print(\"copy2-err\")\n    match fs.rename(\"b.txt\", \"c.txt\"):\n        Ok(_):\n            print(\"rename-ok\")\n        Err(e):\n            print(\"rename-err\")\n    print(fs.exists(\"b.txt\"))\n    print(fs.exists(\"c.txt\"))\n    match fs.read(\"c.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-c-err\")\n    match fs.rename(\"c.txt\", \"a.txt\"):\n        Ok(_):\n            print(\"rename2-ok\")\n        Err(e):\n            print(\"rename2-err\")\n    match fs.mkdir(\"d\"):\n        Ok(_):\n            print(\"mkdir-ok\")\n        Err(e):\n            print(\"mkdir-err\")\n    match fs.copy(\"d\", \"e\"):\n        Ok(_):\n            print(\"copy-dir-ok\")\n        Err(e):\n            print(\"copy-dir-err\")\n    match fs.rename(\"d\", \"e\"):\n        Ok(_):\n            print(\"rename-dir-ok\")\n        Err(e):\n            print(\"rename-dir-err\")\n    match fs.copy(\"thieu\", \"e\"):\n        Ok(_):\n            print(\"copy-missing-ok\")\n        Err(e):\n            print(\"copy-missing-err\")\n    print(fs.exists(\"e\"))\n",
     );
     assert_eq!(
         o,

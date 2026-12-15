@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # **ST-812**: `const` dùng **cùng** biên nâng `Option` 1 lớp như `let` (VD-258), ở cả
 # interp lẫn VM; `int → int??` vẫn bị chối (nâng đúng một lớp).
-use std.json
+use std/json
 const A: int? = 1
 const B: int? = None
 const C: int? = Some(7)

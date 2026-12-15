@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Bộ công cụ đường dẫn: ghép, tách, chuẩn hoá, đổi đuôi.
-use std.path
+use std/path
 
 fn main():
     let p = path.join_all(["du-an", "src", "main.vis"])

@@ -22,7 +22,7 @@ fn check(tag: &str, body: &str) -> String {
     let p = d.join("main.vis");
     std::fs::write(
         &p,
-        format!("use std.list\nuse std.math\nuse std.str\n\nfn main():\n    {body}\n"),
+        format!("use std/list\nuse std/math\nuse std/str\n\nfn main():\n    {body}\n"),
     )
     .expect("ghi tệp");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))

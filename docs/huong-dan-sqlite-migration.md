@@ -20,11 +20,11 @@ hơn.
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.io
-use std.proc
-use std.sqlite
-from std.sqlite use SqlValue
-use std.time
+use std/io
+use std/proc
+use std/sqlite
+from std/sqlite use SqlValue
+use std/time
 
 const DB: str = "mig.db"
 

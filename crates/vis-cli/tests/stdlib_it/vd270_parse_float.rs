@@ -127,7 +127,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn hop_le_bang_cu_phap_rust() {
     dung(
         "valid",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.parse_float("42"))
@@ -159,7 +159,7 @@ Some(0.5)\nSome(-0.5)\nSome(500)\nSome(50)\nSome(7)\nSome(0.1)\nSome(-0.025)\n",
 fn underflow_thanh_zero_van_some() {
     dung(
         "underflow",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.parse_float("1e-400"))
@@ -181,7 +181,7 @@ fn main():
 fn khong_huu_han_va_tran_tra_none() {
     dung(
         "nonfinite",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.parse_float("inf"))
@@ -210,7 +210,7 @@ fn main():
 fn sai_cu_phap_tra_none() {
     dung(
         "invalid",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.parse_float(""))
@@ -245,7 +245,7 @@ fn main():
 fn ket_qua_la_option_float_that() {
     dung(
         "option",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let a: float? = str.parse_float("2.5")
@@ -263,13 +263,13 @@ fn main():
     );
     tu_choi(
         "option-kieu-sai",
-        "use std.str\n\nfn main():\n    let x: float = str.parse_float(\"1.5\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: float = str.parse_float(\"1.5\")\n    print(x)\n",
         "VS0412",
     );
 }
 
 // ===========================================================================
-// 6 — sugar R5c `s.parse_float()` (không cần `use std.str`)
+// 6 — sugar R5c `s.parse_float()` (không cần `use std/str`)
 // ===========================================================================
 
 /// Sugar phương thức ≡ gọi module; kiểu trả qua sugar vẫn `float?`; match được `Some/None`.
@@ -312,7 +312,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-arity", "\"1\".parse_float(1)", "VS0401"),
         ("sugar-doi-tuong", "1.parse_float()", "VS0403"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

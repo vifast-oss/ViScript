@@ -19,7 +19,7 @@ Unicode nâng cao (ba thước byte/scalar/grapheme, NFD, sort, emoji): [`xu-ly-
   chuẩn hoá lại — cùng một chữ có thể ra số scalar khác nhau.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.byte_len("đ😀x"))
@@ -39,7 +39,7 @@ fn main():
 - `str.repeat(s, n)`: `n < 0` ⇒ trap `VS0501`; `n = 0` ⇒ `""`.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.slice("ViScript", 2, 7))
@@ -65,7 +65,7 @@ Lưu ý: `str.split(s, "")` trả từng scalar `[a, b, c]` (nghĩa Rust), còn 
 `"abc".split("")` **trap** `VS0501` — trong tài liệu này luôn dùng dạng `str.split(s, sep)`.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.split("a,b,", ","))
@@ -87,7 +87,7 @@ fn main():
   (`n < 0` ⇒ trap); `from = ""` chèn tại mọi biên scalar.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.trim("  an  "))
@@ -113,7 +113,7 @@ fn main():
   dữ liệu (không trap).
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.parse_int("42"))
@@ -143,7 +143,7 @@ fn main():
   `width` ≤ 4096, `prec` ≤ 17; sai kiểu/sai spec báo tĩnh `VS0412` trước khi chạy.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.repeat("ab", 3))
@@ -209,7 +209,7 @@ Năm dạng chuỗi + literal `path` khác nhau ở **escape** và **nội suy**
 | `p"..."` | **không** (giữ `\`) | **có** | literal `path` |
 
 ```python
-use std.fs
+use std/fs
 
 fn main():
     let ten = "bao"

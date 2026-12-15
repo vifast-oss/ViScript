@@ -52,12 +52,12 @@ EXCLUDE_GROUP = {
     "cap": "cap/host quyền ngoài phạm vi chương trình thuần WASI",
 }
 EXCLUDE_PAT = (
-    ("use std.net", "net host bị từ chối trên WASI"),
-    ("use std.proc", "proc host bị từ chối trên WASI"),
-    ("use std.sqlite", "sqlite host bị từ chối trên WASI"),
-    ("use std.fs", "fs cần preopen/host path ngoài phạm vi sem thuần"),
+    ("use std/net", "net host bị từ chối trên WASI"),
+    ("use std/proc", "proc host bị từ chối trên WASI"),
+    ("use std/sqlite", "sqlite host bị từ chối trên WASI"),
+    ("use std/fs", "fs cần preopen/host path ngoài phạm vi sem thuần"),
     ("use ./", "module phụ ngoài entrypoint đơn tệp"),
-    ("use pkg.", "pkg/module ngoài entrypoint đơn tệp"),
+    ("use pkg/", "pkg/module ngoài entrypoint đơn tệp"),
 )
 
 NODE_DRIVER = r"""

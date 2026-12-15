@@ -217,7 +217,7 @@ fn kiem_ca_huy(out: &FrameOutput, dereg: &[u64], closes: &[String], co_dereg: bo
 
 fn nguon_op(op: &str) -> String {
     format!(
-        "use std.net\n\nasync fn victim() -> int:\n    print(\"V:pre\")\n    let r = {op}\n    print(\"V:post\")\n    print(r)\n    1\n\nfn main():\n    let t = spawn victim()\n    print(\"main\")\n"
+        "use std/net\n\nasync fn victim() -> int:\n    print(\"V:pre\")\n    let r = {op}\n    print(\"V:post\")\n    print(r)\n    1\n\nfn main():\n    let t = spawn victim()\n    print(\"main\")\n"
     )
 }
 
@@ -424,7 +424,7 @@ fn cancel_mot_trong_hai_waiter_cung_handle_khong_deregister() {
     assert_eq!(s.diag_snapshot().waiters, 0);
 }
 
-const P_SHARED_WAIT: &str = r#"use std.net
+const P_SHARED_WAIT: &str = r#"use std/net
 
 async fn a() -> int:
     print("A:pre")

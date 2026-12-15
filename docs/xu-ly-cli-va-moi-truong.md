@@ -32,8 +32,8 @@ Spec dạng `"long|short:kind=default"` (`str`, `int`, `float`, `flag`); gọi
 `json.get_path` (`values.<tên>`, `flags`, `positionals`). Tuỳ chọn lạ ⇒ `Err` dữ liệu.
 
 ```python
-use std.args
-use std.json
+use std/args
+use std/json
 
 fn main(argv: list[str]):
     let spec = ["mode:str=dev", "port|p:int=8080", "verbose|v:flag"]
@@ -59,7 +59,7 @@ khi thiếu (không trap, trừ khi thiếu host). `env.vars` trả map đã s�
 UTF-8 bị lọc. `env.parse("A=1\nB=2")` đọc dotenv từ chuỗi.
 
 ```python
-use std.env
+use std/env
 
 fn main():
     print(env.get_or("VIS_DEMO", "mặc định"))
@@ -78,7 +78,7 @@ Chạy không đặt biến ⇒ `mặc định` + lỗi thiếu `VIS_DEMO`; `VIS
 UTF-8 lossy, trần 8 MiB). `io.is_tty` chỉ xét **stdout**.
 
 ```python
-use std.io
+use std/io
 
 fn main():
     io.eprint("Tên: ")
@@ -100,7 +100,7 @@ Log có cấu trúc (timestamp + `request_id`, `jq`, job/systemd):
 [`huong-dan-log-cau-truc.md`](huong-dan-log-cau-truc.md).
 
 ```python
-use std.log
+use std/log
 
 fn main():
     log.debug("ẩn mặc định")
@@ -122,8 +122,8 @@ mã thoát khác 0 vẫn là `Ok` — đọc `code`/`ok` để quyết định. 
 strict-caps bật); thiếu host/cap ⇒ trap `VS0604`.
 
 ```python
-use std.map
-use std.proc
+use std/map
+use std/proc
 
 fn main(p: cap[Proc]):
     match proc.run("echo", ["xin chào"], ""):

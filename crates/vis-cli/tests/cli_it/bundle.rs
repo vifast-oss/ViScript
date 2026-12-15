@@ -203,7 +203,7 @@ fn bundle_giu_goi_va_chan_lock_gia_o_thu_muc_cha() {
     .unwrap();
     std::fs::write(
         d.join("app.vis"),
-        "from pkg.demo use chao\n\nfn main():\n    print(chao())\n",
+        "from pkg/demo use chao\n\nfn main():\n    print(chao())\n",
     )
     .unwrap();
 
@@ -317,7 +317,7 @@ fn bundle_giu_cap_dir_va_chan_doc_ngoai_goc() {
     std::fs::write(d.join("data/hello.txt"), "xin chao cap\n").unwrap();
     std::fs::write(
         d.join("app.vis"),
-        "use std.fs\n\nfn main(goc: cap[Dir] @ p\"./data\"):\n    match fs.read(\"data/hello.txt\"):\n        Ok(s): print(\"OK:\" + s)\n        Err(e): print(\"ERR:\" + e.message)\n    match fs.read(\"app.vis\"):\n        Ok(_): print(\"RO!\")\n        Err(e): print(\"CHAN:\" + e.message)\n",
+        "use std/fs\n\nfn main(goc: cap[Dir] @ p\"./data\"):\n    match fs.read(\"data/hello.txt\"):\n        Ok(s): print(\"OK:\" + s)\n        Err(e): print(\"ERR:\" + e.message)\n    match fs.read(\"app.vis\"):\n        Ok(_): print(\"RO!\")\n        Err(e): print(\"CHAN:\" + e.message)\n",
     )
     .unwrap();
 

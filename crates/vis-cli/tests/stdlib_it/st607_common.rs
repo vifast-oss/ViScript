@@ -38,8 +38,8 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn csv_records_parity() {
-    let src = r#"use std.csv
-use std.json
+    let src = r#"use std/csv
+use std/json
 
 fn main():
     let rows = match csv.parse("ten,diem\nAn,8\nBinh,9\nCu\n"):

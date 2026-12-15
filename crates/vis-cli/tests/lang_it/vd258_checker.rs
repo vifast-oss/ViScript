@@ -670,7 +670,7 @@ fn da_tep_sqlvalue_ctor_duoi_strict() {
             ("base.vis", "pub type Base:\n    n: int\n"),
             (
                 "util.vis",
-                "use ./base\nfrom std.sqlite use SqlValue\n\npub fn lam() -> SqlValue:\n    SqlValue.Integer(3)\n",
+                "use ./base\nfrom std/sqlite use SqlValue\n\npub fn lam() -> SqlValue:\n    SqlValue.Integer(3)\n",
             ),
             ("main.vis", "from ./util use lam\n\nfn main():\n    print(lam())\n"),
         ],
@@ -862,7 +862,7 @@ fn st815b_hof_tham_so_phai_nhan_phan_tu() {
 fn st840_http_head_va_hof_generic_mot_phia() {
     let (c, out, err) = check_src(
         "st840_http_head",
-        "use std.http\nfn main():\n    let x: int = http.head(\"http://127.0.0.1:1/\")\n    print(x)\n",
+        "use std/http\nfn main():\n    let x: int = http.head(\"http://127.0.0.1:1/\")\n    print(x)\n",
     );
     assert_ne!(c, 0, "http.head gán vào int phải đỏ: {out}{err}");
     assert!(out.contains("VS0412"), "phải là VS0412: {out}");

@@ -10,7 +10,7 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.bytes
+use std/bytes
 
 fn main():
     print(bytes.len(b"a\x00\xff"))
@@ -62,7 +62,7 @@ fn bytes_from_hex_parity() {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.bytes
+use std/bytes
 
 fn main():
     match bytes.from_hex("00ffAB"):

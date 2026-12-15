@@ -40,7 +40,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn map_filter_giu_thu_tu_va_khoa_int() {
-    let src = r#"use std.map
+    let src = r#"use std/map
 fn main():
     print(map.filter({"a": 1, "b": 2, "c": 3}, (k, v) => v > 1))
     print(map.filter({}, (k, v) => true))
@@ -53,7 +53,7 @@ fn main():
 
 #[test]
 fn map_filter_tra_khong_bool_la_trap() {
-    let src = r#"use std.map
+    let src = r#"use std/map
 fn main():
     print(map.filter({"a": 1}, (k, v) => v))
 "#;
@@ -64,7 +64,7 @@ fn main():
 
 #[test]
 fn map_filter_goi_dung_mot_lan_moi_cap() {
-    let src = r#"use std.map
+    let src = r#"use std/map
 var dem = 0
 fn dem_roi(k: str, v: int) -> bool:
     dem = dem + 1
@@ -82,7 +82,7 @@ fn main():
 #[test]
 fn map_filter_arity_va_kieu_tham_sai_bi_tu_choi() {
     // **Sóng 157 (VD-555)**: lambda 1 tham số ⇒ VS0401; `k: int` trên `map[str,int]` ⇒ VS0412.
-    let arity = r#"use std.map
+    let arity = r#"use std/map
 fn main():
     print(map.filter({"a": 1}, k => true))
 "#;
@@ -90,7 +90,7 @@ fn main():
     assert_eq!(c, 2, "phải bị từ chối tĩnh; stderr: {e}");
     assert!(e.contains("VS0401"), "stderr: {e}");
 
-    let sai_kieu = r#"use std.map
+    let sai_kieu = r#"use std/map
 fn main():
     print(map.filter({"a": 1}, (k: int, v: int) -> bool => k == 0))
 "#;
@@ -103,7 +103,7 @@ fn main():
 fn map_filter_callback_trap_khong_in_ket_qua_dang_do() {
     // **Sóng 176 (VD-574)** — callback trap giữa chừng: exit 101, stdout rỗng (không lộ map
     // dở dang), mã VS0501 + thông điệp gốc; hai engine phải giống nhau từng byte.
-    let src = r#"use std.map
+    let src = r#"use std/map
 fn hong(k: str, v: int) -> bool:
     assert(false, "hỏng giữa chừng")
     return true

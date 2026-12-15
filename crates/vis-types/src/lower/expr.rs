@@ -29,6 +29,30 @@ struct NutWith {
 }
 
 impl<'a> Lowerer<'a> {
+    /// **ST-872b (VD-896)**: gom chuỗi `Field`/`Ident` đơn giản (`a.b.c`) thành đường dẫn + span.
+    fn duong_field_chain(&self, node: &Node) -> Option<Vec<(String, Span)>> {
+        match node.kind {
+            NodeKind::Ident => {
+                let ten = self.text_of(node.span).trim().to_string();
+                if ten.is_empty() || !ten.chars().all(|c| c.is_alphanumeric() || c == '_') {
+                    return None;
+                }
+                Some(vec![(ten, node.span)])
+            }
+            NodeKind::Field => {
+                let base = node.children().next()?;
+                let mut path = self.duong_field_chain(base)?;
+                let (ten, sp) = node.elems.iter().rev().find_map(|e| match e {
+                    Elem::Token(i) => self.tok(*i).map(|t| (t.text.clone(), t.span)),
+                    _ => None,
+                })?;
+                path.push((ten, sp));
+                Some(path)
+            }
+            _ => None,
+        }
+    }
+
     /// Hạ một biểu thức; không bao giờ panic — node lạ ⇒ [`HExpr::Error`].
     ///
     /// **VD-263**: `expect` (do [`Lowerer::lower_expr_as`] đặt) chỉ tiêu thụ ở **node hiện tại**
@@ -447,17 +471,13 @@ impl<'a> Lowerer<'a> {
                         Elem::Node(_) => None,
                     })
                     .unwrap_or_default();
-                // **ST-868 (VD-894)**: `ns.member` — namespace mặc định cho mọi `use`.
+                // **ST-868 (VD-894) / ST-872b (VD-896)**: `ns.member` và chuỗi
+                // sub-namespace `a.b.c.member` — gom cả chuỗi Field/Ident rồi phân giải.
                 if node.kind == NodeKind::Field {
-                    if let Some(c) = node.children().next() {
-                        if c.kind == NodeKind::Ident {
-                            let alias = self.text_of(c.span).to_string();
-                            if self.la_ns_alias(&alias) {
-                                if let Some(e) =
-                                    self.ns_member_expr(&alias, &name, c.span, name_span, span)
-                                {
-                                    return e;
-                                }
+                    if let Some(path) = self.duong_field_chain(node) {
+                        if path.len() >= 2 && self.la_ns_alias(&path[0].0) {
+                            if let Some(e) = self.ns_member_path_expr(&path, span) {
+                                return e;
                             }
                         }
                     }

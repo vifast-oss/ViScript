@@ -40,7 +40,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn reduce_fold_trai_va_rang() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 fn main():
     print(list.reduce([1, 2, 3, 4], 0, (acc, x) => acc + x))
     print(list.reduce(["a", "b", "c"], "", (acc, x) => acc + x))
@@ -57,7 +57,7 @@ fn main():
 #[test]
 fn reduce_annot_sai_kieu_bi_tu_choi() {
     // **Sóng 157 (VD-555)**: `x: int` mâu thuẫn `list[str]` — trước đây lọt `check` rồi trả `str`.
-    let src = r#"use std.list
+    let src = r#"use std/list
 fn main():
     let r: int = list.reduce(["a"], 0, (acc: int, x: int) -> int => x)
     print(r)
@@ -71,7 +71,7 @@ fn main():
 #[test]
 fn reduce_doi_kieu_khong_chu_thich_bi_trap() {
     // Lambda chưa chú thích: tyck không biết kiểu `x` ⇒ tầng chạy phải trap, không trả `str` lặng lẽ.
-    let src = r#"use std.list
+    let src = r#"use std/list
 fn main():
     print(list.reduce(["a"], 0, (acc, x) => x))
 "#;

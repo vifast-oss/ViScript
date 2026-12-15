@@ -1193,7 +1193,7 @@ fn dyn_sub_method_thua_huong_float() {
     std::fs::write(
         &f,
         r#"
-use std.json
+use std/json
 trait Base:
     fn bf(self, x: float) -> float:
         x

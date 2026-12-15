@@ -15,7 +15,7 @@ các bẫy (PII, log injection, log lỗi chính nó). Liên quan:
 - Tất cả ghi **stderr**; stdout dành cho dữ liệu (để pipe/`jq`). Không có timestamp tự động.
 
 ```python
-use std.log
+use std/log
 
 fn main():
     log.debug("ẩn mặc định")
@@ -45,10 +45,10 @@ log lỗi thì `match` và trả mã thoát.
 `with_fields` nhận `map[str, str]` nên mọi giá trị phải là chuỗi.
 
 ```python
-use std.log
-use std.map
-use std.rand
-use std.time
+use std/log
+use std/map
+use std/rand
+use std/time
 
 fn luc() -> str:
     match time.format_utc(time.now_ms()):

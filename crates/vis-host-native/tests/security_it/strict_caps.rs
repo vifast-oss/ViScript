@@ -51,7 +51,7 @@ fn ca(d: &Path, them: &[&str]) -> (i32, String, String) {
     r1
 }
 
-const DOC: &str = "use std.fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
+const DOC: &str = "use std/fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
 
 /// (a) **Không** cờ, **không** `cap` ⇒ **siết mặc định** `VS0604` exit 2; `--no-strict-caps` mới chạy.
 #[test]
@@ -94,7 +94,7 @@ fn strict_cap_dir_trong_root() {
     ghi(
         &d.join("f.vis"),
         &format!(
-            "use std.fs\n\nfn main(d: cap[Dir] @ p\"{}\"):\n    match fs.read(\"{}/a.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n",
+            "use std/fs\n\nfn main(d: cap[Dir] @ p\"{}\"):\n    match fs.read(\"{}/a.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n",
             r.display().to_string().replace('\\', "/"),
             r.display().to_string().replace('\\', "/")
         ),
@@ -116,7 +116,7 @@ fn strict_cap_dir_ngoai_root() {
     ghi(
         &d.join("f.vis"),
         &format!(
-            "use std.fs\n\nfn main(d: cap[Dir] @ p\"{}\"):\n    match fs.read(\"{}/../ngoai.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n",
+            "use std/fs\n\nfn main(d: cap[Dir] @ p\"{}\"):\n    match fs.read(\"{}/../ngoai.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n",
             r.display().to_string().replace('\\', "/"),
             r.display().to_string().replace('\\', "/")
         ),
@@ -134,7 +134,7 @@ fn strict_khong_cap_net_thi_vs0604() {
     let d = tam("strict-net");
     ghi(
         &d.join("f.vis"),
-        "use std.net\n\nfn main():\n    match net.connect(\"127.0.0.1:9\"):\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
+        "use std/net\n\nfn main():\n    match net.connect(\"127.0.0.1:9\"):\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
     );
     let (c, out, err) = ca(&d, &["--strict-caps"]);
     assert_eq!(c, 2, "stderr: {err}");
@@ -154,7 +154,7 @@ fn strict_van_kiem_tren_fs_mock() {
     );
     ghi(
         &d.join("f.vis"),
-        "use std.fs\n\nfn main():\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n",
+        "use std/fs\n\nfn main():\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n",
     );
     let (c, out, err) = ca(&d, &["--strict-caps", "--fs-mock", "mock.json"]);
     assert_eq!(c, 2, "stderr: {err}");
@@ -170,7 +170,7 @@ fn vis_test_strict_caps_truyen_co() {
     ghi(&d.join("in.txt"), "xin chào\n");
     ghi(
         &d.join("t.vis"),
-        "use std.fs\n\ntest fn t_doc():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n",
+        "use std/fs\n\ntest fn t_doc():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n",
     );
     let (c1, o1, e1) = chay(&d, &["test", "--strict-caps", "t.vis"]);
     let (c2, o2, e2) = chay(&d, &["test", "--strict-caps", "--vm", "t.vis"]);

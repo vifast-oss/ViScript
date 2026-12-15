@@ -74,7 +74,7 @@ fn symlink_ten_cuoi_ra_ngoai_root_bi_chan_ca_doc_va_ghi() {
     ghi(
         &d.join("f.vis"),
         &format!(
-            "use std.fs\n\nfn main(d: cap[Dir] @ p\"{}\"):\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n",
+            "use std/fs\n\nfn main(d: cap[Dir] @ p\"{}\"):\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n",
             duong(&root),
             duong(&link)
         ),
@@ -89,7 +89,7 @@ fn symlink_ten_cuoi_ra_ngoai_root_bi_chan_ca_doc_va_ghi() {
     ghi(
         &d.join("f.vis"),
         &format!(
-            "use std.fs\n\nfn main(d: cap[Dir] @ p\"{}\" (write)):\n    match fs.write(\"{}\", \"GHI-DE\"):\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
+            "use std/fs\n\nfn main(d: cap[Dir] @ p\"{}\" (write)):\n    match fs.write(\"{}\", \"GHI-DE\"):\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
             duong(&root),
             duong(&link)
         ),
@@ -122,7 +122,7 @@ fn sandbox_chan_ghi_ngoai_khi_khong_khai_cap() {
     ghi(
         &d.join("f.vis"),
         &format!(
-            "use std.fs\n\nfn main():\n    match fs.write(\"{}\", \"GHI\"):\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
+            "use std/fs\n\nfn main():\n    match fs.write(\"{}\", \"GHI\"):\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
             duong(&ngoai)
         ),
     );

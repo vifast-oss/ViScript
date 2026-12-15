@@ -71,7 +71,7 @@ fn vis_test_giu_ngu_canh_va_khong_dung_fn_main() {
     ghi(&d.join("mod/sib.vis"), "pub fn ban() -> int:\n    1\n");
     ghi(
         &d.join("mod/t.vis"),
-        "use ./sib\nuse ../shared as sh\nfrom pkg.tpl use tra_loi\nfn main():\n    print(\"KHONG_PHAI_TEST\")\ntest fn kiem_ngu_canh():\n    assert sib.ban() == 1\n    assert sh.gia_tri() == 41\n    assert tra_loi() == 9\n",
+        "use ./sib\nuse ../shared as sh\nfrom pkg/tpl use tra_loi\nfn main():\n    print(\"KHONG_PHAI_TEST\")\ntest fn kiem_ngu_canh():\n    assert sib.ban() == 1\n    assert sh.gia_tri() == 41\n    assert tra_loi() == 9\n",
     );
     for engine in ["--interp", "--vm"] {
         let (c, o, e) = chay(
@@ -176,7 +176,7 @@ fn pub_test_khong_xuyen_pkg_va_parser_am() {
     );
     ghi(
         &d.join("t_from.vis"),
-        "from pkg.tpl use bi_mat\ntest fn thu():\n    assert bi_mat() == 2\n",
+        "from pkg/tpl use bi_mat\ntest fn thu():\n    assert bi_mat() == 2\n",
     );
     let (c, o, e) = chay(&d, &["check", "t_from.vis"]);
     let all = format!("{o}\n{e}");
@@ -188,7 +188,7 @@ fn pub_test_khong_xuyen_pkg_va_parser_am() {
 
     ghi(
         &d.join("t_ns.vis"),
-        "use pkg.tpl as p\ntest fn thu():\n    assert p.bi_mat() == 2\n",
+        "use pkg/tpl as p\ntest fn thu():\n    assert p.bi_mat() == 2\n",
     );
     let (c, o, e) = chay(&d, &["check", "t_ns.vis"]);
     let all = format!("{o}\n{e}");

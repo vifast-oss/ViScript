@@ -9,7 +9,7 @@
 //! - Cả hai gộp **trái → phải** (fold trái), dừng ngay tại bước tràn: `[MAX, 1, -1]` **trap**
 //!   ở `MAX + 1` dù kết quả toán học bằng `MAX`; `[MAX, 2, 0]` **trap** ở `MAX * 2` dù tích
 //!   cuối bằng `0`.
-//! - Sugar R5c: `xs.product()` ≡ `list.product(xs)` (không cần `use std.list`).
+//! - Sugar R5c: `xs.product()` ≡ `list.product(xs)` (không cần `use std/list`).
 //!   `xs.sum()` **giữ** phương thức lõi `sum` (đứng trước R5c): với `list[int]` nó cộng
 //!   checked y hệt `list.sum`, nên **không hồi quy**; nó vẫn nhận `list[float]` (tổng float)
 //!   như trước, còn `list.sum` chỉ nhận `list[int]` — khác biệt có chủ đích, ghi trong
@@ -21,7 +21,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `a456c5a`):
 //!
 //! ```text
-//! $ vis check probe.vis                  # probe: list.sum + list.product, có use std.list
+//! $ vis check probe.vis                  # probe: list.sum + list.product, có use std/list
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -170,7 +170,7 @@ fn trap_hai_engine(tag: &str, src: &str, stdout_truoc: &str) {
 fn rong_duong_am_tron_va_so_khong() {
     dung(
         "co-ban",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let r: list[int] = []
@@ -195,7 +195,7 @@ fn main():
 fn bien_i64_khong_tran() {
     dung(
         "bien-i64",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let max = 9223372036854775807
@@ -230,7 +230,7 @@ fn tran_cong_trap_hai_engine() {
         ("sum-trung-gian", format!("[{max}, 1, -1]")),
     ] {
         let src = format!(
-            "use std.list\n\nfn main():\n    print(\"truoc\")\n    print(list.sum({xs}))\n"
+            "use std/list\n\nfn main():\n    print(\"truoc\")\n    print(list.sum({xs}))\n"
         );
         trap_hai_engine(tag, &src, "truoc\n");
     }
@@ -249,7 +249,7 @@ fn tran_nhan_trap_hai_engine() {
         ("product-3037000500", "[3037000500, 3037000500]".to_string()),
     ] {
         let src = format!(
-            "use std.list\n\nfn main():\n    print(\"truoc\")\n    print(list.product({xs}))\n"
+            "use std/list\n\nfn main():\n    print(\"truoc\")\n    print(list.product({xs}))\n"
         );
         trap_hai_engine(tag, &src, "truoc\n");
     }
@@ -265,7 +265,7 @@ fn tran_nhan_trap_hai_engine() {
 // 3 — sugar R5c và không hồi quy `sum()` lõi
 // ===========================================================================
 
-/// `xs.product()` là sugar R5c của `list.product` (không cần `use std.list`); `xs.sum()`
+/// `xs.product()` là sugar R5c của `list.product` (không cần `use std/list`); `xs.sum()`
 /// vẫn là phương thức lõi nhưng với `list[int]` cho **cùng** kết quả `list.sum`.
 #[test]
 fn sugar_product_va_sum_loi() {
@@ -317,7 +317,7 @@ fn sum_loi_khong_hoi_quy() {
 fn ket_qua_la_int_that() {
     dung(
         "int-that",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs: list[int] = [1, 2, 3]
@@ -351,7 +351,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-product-arity", "[1, 2].product(3)", "VS0401"),
         ("sugar-sum-arity", "[1, 2].sum(3)", "VS0401"),
     ] {
-        let src = format!("use std.list\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/list\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -361,12 +361,12 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_int_khong_gan_sang_kieu_khac() {
     tu_choi(
         "sum-sang-list",
-        "use std.list\n\nfn main():\n    let x: list[int] = list.sum([1, 2])\n    print(x)\n",
+        "use std/list\n\nfn main():\n    let x: list[int] = list.sum([1, 2])\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "product-sang-str",
-        "use std.list\n\nfn main():\n    let x: str = list.product([1, 2])\n    print(x)\n",
+        "use std/list\n\nfn main():\n    let x: str = list.product([1, 2])\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

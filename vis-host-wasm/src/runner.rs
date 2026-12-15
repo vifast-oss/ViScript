@@ -553,7 +553,7 @@ mod tests {
 
     #[test]
     fn thieu_preopen_thi_std_fs_bi_tu_choi() {
-        let src = "use std.fs\nfn main():\n    match fs.read(\"/data/x\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"CHAN\")\n";
+        let src = "use std/fs\nfn main():\n    match fs.read(\"/data/x\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"CHAN\")\n";
         let kq = chay_nguon(src, Engine::Interp);
         // Thiếu preopen ⇒ host trả `DAU_QUYEN` ⇒ trap VS0604, không phải Err dữ liệu.
         assert_eq!(kq.exit, 2, "stdout={:?} stderr={}", kq.stdout, kq.stderr);
@@ -563,7 +563,7 @@ mod tests {
 
     #[test]
     fn tu_choi_net_ro_rang() {
-        let src = "use std.net\nfn main():\n    match net.connect(\"127.0.0.1:9\"):\n        Ok(t):\n            print(\"NO\")\n        Err(e):\n            print(\"CHAN\")\n";
+        let src = "use std/net\nfn main():\n    match net.connect(\"127.0.0.1:9\"):\n        Ok(t):\n            print(\"NO\")\n        Err(e):\n            print(\"CHAN\")\n";
         for engine in [Engine::Interp, Engine::Vm] {
             let kq = chay_nguon(src, engine);
             assert_eq!(kq.exit, 0, "{:?}: {}", engine, kq.stderr);

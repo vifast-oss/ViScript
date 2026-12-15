@@ -21,7 +21,7 @@ pub(crate) mod listmedian {
     //!   thay vì trả `None` sớm. Checker đã buộc `list[float]` nên đường thường không tới đây.
     //!
     //! **Sugar R5c**: `median` không phải phương thức lõi của `list`, nên `xs.median()` đi R5c tới
-    //! `std.list.median` — cùng một hiện thực, không cần `use std.list`.
+    //! `std.list.median` — cùng một hiện thực, không cần `use std/list`.
     //!
     //! Cấp phát **một** `Vec<f64>` cỡ `len` (snapshot để sắp); không đổi giá trị `Value` nào.
 
@@ -210,7 +210,7 @@ pub(crate) mod listminmaxfloat {
     //!
     //! **Sugar R5c**: `min_float`/`max_float` không phải phương thức lõi của `list` (không đụng
     //! `list.min`/`list.max` nhận `list[T]`), nên `xs.min_float()`/`xs.max_float()` đi R5c tới
-    //! `std.list.*` — cùng một hiện thực, không cần `use std.list`.
+    //! `std.list.*` — cùng một hiện thực, không cần `use std/list`.
     //!
     //! Không cấp phát: một lượt quét, một biến tích luỹ `f64` và cờ `NaN`.
 
@@ -440,7 +440,7 @@ pub(crate) mod listsumfloat {
     //!   nêu vị trí; checker đã buộc `list[float]` nên đường thường không tới đây.
     //!
     //! **Sugar R5c**: `sum_float` không phải phương thức lõi của `list`, nên `xs.sum_float()` đi R5c
-    //! tới `std.list.sum_float` — cùng một hiện thực, không cần `use std.list`. Phương thức lõi
+    //! tới `std.list.sum_float` — cùng một hiện thực, không cần `use std/list`. Phương thức lõi
     //! `xs.sum()` **không** đổi (vẫn nhận `list[float]` với hạt giống phần tử đầu).
     //!
     //! Không cấp phát danh sách trung gian: một lượt quét, một biến tích luỹ `f64`.

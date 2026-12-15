@@ -88,8 +88,8 @@ fn thay_db(src: &str, db: &Path) -> String {
 /// `EXPLAIN QUERY PLAN` (**không** trả dữ liệu câu gốc); thiếu/thừa params ⇒ `Err`.
 #[test]
 fn plan_select_tham_so_va_with() {
-    const SRC: &str = r#"use std.sqlite
-from std.sqlite use SqlValue
+    const SRC: &str = r#"use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     match sqlite.open_with("__DB__", true, 5000):
@@ -132,8 +132,8 @@ fn main():
 /// không tạo bảng, không đổi dữ liệu.
 #[test]
 fn chi_select_hoac_with_va_comment_dau() {
-    const SRC: &str = r#"use std.sqlite
-from std.sqlite use SqlValue
+    const SRC: &str = r#"use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     match sqlite.open(":memory:"):
@@ -198,8 +198,8 @@ fn main():
 /// chặn, handle đóng/params sai kiểu/multi-statement ⇒ `Err` dữ liệu (không trap).
 #[test]
 fn authorizer_tran_va_handle_giu_nguyen() {
-    const SRC: &str = r#"use std.sqlite
-from std.sqlite use SqlValue
+    const SRC: &str = r#"use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     match sqlite.open(":memory:"):

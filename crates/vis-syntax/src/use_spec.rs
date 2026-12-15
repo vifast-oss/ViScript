@@ -28,6 +28,8 @@ pub struct UseBinding {
     pub alias: Option<String>,
     /// Span của chính mục (gồm cả `as` nếu có).
     pub span: Span,
+    /// **ST-872b (VD-896)**: mục mở đầu bằng `pub` — facade re-export chỉ lộ mục `pub`.
+    pub is_pub: bool,
 }
 
 impl UseBinding {
@@ -45,7 +47,7 @@ impl UseBinding {
 
 /// Chuẩn hoá một chuỗi đường dẫn `use`/`from` thành các đoạn, giữ dấu `"."`/`".."` ở đầu.
 ///
-/// - `std.fs` → `["std","fs"]`, `pkg.web.router` → `["pkg","web","router"]`
+/// - `std/fs` → `["std","fs"]`, `pkg/web/router` → `["pkg","web","router"]`
 /// - `./lib/db` → `[".","lib","db"]`
 /// - `../lib/auth` → `["..","lib","auth"]`, `../../shared/cfg` → `["..","..","shared","cfg"]`
 /// - tên thư mục có dấu chấm (`./v1.2/util`) giữ nguyên `v1.2` khi có `/`.
@@ -72,7 +74,8 @@ pub fn tach_duong_dan(raw: &str) -> Vec<String> {
         out.push(".".into());
         return out;
     } else if let Some(r) = rest.strip_prefix('.') {
-        // Dạng cũ `.util` — vẫn là tương đối `./util`.
+        // Tương đối `.util` (tương đương `./util`) — giữ cho tương thích; phần còn lại không
+        // bao giờ tách theo `.` nữa.
         if !r.starts_with('.') && !r.starts_with('/') && !r.is_empty() {
             out.push(".".into());
             rest = r;
@@ -81,15 +84,8 @@ pub fn tach_duong_dan(raw: &str) -> Vec<String> {
     if rest.is_empty() {
         return out;
     }
-    let slash = rest.contains('/');
-    if slash {
-        for s in rest.split('/').filter(|s| !s.is_empty()) {
-            out.push(s.to_string());
-        }
-    } else {
-        for s in rest.split('.').filter(|s| !s.is_empty()) {
-            out.push(s.to_string());
-        }
+    for s in rest.split('/').filter(|s| !s.is_empty()) {
+        out.push(s.to_string());
     }
     out
 }
@@ -104,6 +100,12 @@ pub fn ghep_duong_dan(prefix: &[String], suffix_raw: &str) -> Vec<String> {
         out.push(s);
     }
     out
+}
+
+/// **ST-872b (VD-896)**: node `use`/`from` có modifier `pub` không.
+fn la_pub_node(n: &Node, toks: &[Token]) -> bool {
+    n.tokens(toks)
+        .any(|t| t.kind == Kind::Kw && t.text == "pub")
 }
 
 fn alias_cua(item: &Node, toks: &[Token]) -> Option<String> {
@@ -130,6 +132,7 @@ pub fn doc_use(root: &Node, toks: &[Token], text: &str) -> Vec<UseBinding> {
 /// Trích ràng buộc từ **một** node `UseDecl`/`FromUseDecl` (hoặc bỏ qua node khác).
 pub fn doc_use_node(n: &Node, toks: &[Token], text: &str) -> Vec<UseBinding> {
     let mut out = Vec::new();
+    let is_pub = la_pub_node(n, toks);
     match n.kind {
         NodeKind::UseDecl => {
             let prefix_node = n.child(NodeKind::DottedPath);
@@ -153,6 +156,7 @@ pub fn doc_use_node(n: &Node, toks: &[Token], text: &str) -> Vec<UseBinding> {
                     item: None,
                     alias: alias_cua(item, toks),
                     span: item.span,
+                    is_pub,
                 });
             }
         }
@@ -176,6 +180,7 @@ pub fn doc_use_node(n: &Node, toks: &[Token], text: &str) -> Vec<UseBinding> {
                     item: Some(ten),
                     alias: alias_cua(item, toks),
                     span: item.span,
+                    is_pub,
                 });
             }
         }
@@ -184,7 +189,7 @@ pub fn doc_use_node(n: &Node, toks: &[Token], text: &str) -> Vec<UseBinding> {
     out
 }
 
-/// Danh sách module `std.<m>` đã ràng buộc qua `use` hoặc `from` trong tệp.
+/// Danh sách module `std/<m>` đã ràng buộc qua `use` hoặc `from` trong tệp.
 pub fn std_mods(root: &Node, toks: &[Token], text: &str) -> Vec<String> {
     let mut out = Vec::new();
     for b in doc_use(root, toks, text) {

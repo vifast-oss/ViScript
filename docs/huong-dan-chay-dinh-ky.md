@@ -19,8 +19,8 @@ Fixed-delay: nghỉ **60 s sau khi việc xong**. Chu kỳ thật = thời gian 
 dần (drift) — chấp nhận được cho job quét thư mục, không phù hợp khi cần đúng mốc phút.
 
 ```python
-use std.io
-use std.time
+use std/io
+use std/time
 
 fn canh_bao(s: str):
     match io.eprintln(s):
@@ -48,7 +48,7 @@ Fixed-rate: mốc kế tiếp = mốc trước + chu kỳ, nhờ đó sai số k
 kỳ, **bỏ mốc cũ** thay vì chạy bù liên tiếp (tránh bão việc sau khi máy ngủ/treo).
 
 ```python
-use std.time
+use std/time
 
 fn main():
     let chu_ky = 60_000
@@ -75,9 +75,9 @@ một lần trễ dài, `con` luôn âm và vòng lặp quay nóng 100% CPU.
 nhận `Err`. Dùng thư mục khoá thay vì tệp khoá (API hiện tại không có `O_EXCL` cho tệp).
 
 ```python
-use std.fs
-use std.io
-use std.proc
+use std/fs
+use std/io
+use std/proc
 
 fn canh_bao(s: str):
     match io.eprintln(s):

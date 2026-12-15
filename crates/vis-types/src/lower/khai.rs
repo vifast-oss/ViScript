@@ -134,6 +134,8 @@ pub(crate) fn tach(text: &str) -> (usize, bool) {
 /// (trước ST-85b chúng bị **bỏ im lặng**). Trả `(dòng 1-based, cột 1-based)`.
 pub(crate) fn dong_thut_sai(text: &str) -> Vec<(u32, u32)> {
     fn mo_khoi(code: &str) -> bool {
+        // **ST-872b (VD-896)**: `pub use ./lib:` / `pub from ./lib use:` cũng mở khối `:`.
+        let code = code.strip_prefix("pub ").unwrap_or(code).trim_start();
         let tu = code
             .split(|c: char| !(c.is_alphanumeric() || c == '_'))
             .next()

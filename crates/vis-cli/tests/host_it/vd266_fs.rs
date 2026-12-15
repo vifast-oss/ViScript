@@ -138,7 +138,7 @@ fn read_lines_crlf_va_newline_cuoi() {
         &d,
         "rl",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.read_lines(\"{}\"):\n        Ok(xs):\n            print(xs.len())\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"err\")\n    match fs.read_lines(\"{}\"):\n        Ok(xs):\n            print(xs.len())\n        Err(e):\n            print(\"err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.read_lines(\"{}\"):\n        Ok(xs):\n            print(xs.len())\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"err\")\n    match fs.read_lines(\"{}\"):\n        Ok(xs):\n            print(xs.len())\n        Err(e):\n            print(\"err\")\n",
             duong(&p),
             duong(&rong)
         ),
@@ -157,7 +157,7 @@ fn read_lines_khong_newline_cuoi_va_dong_trong() {
         &d,
         "rl2",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.read_lines(\"{}\"):\n        Ok(xs):\n            print(xs.len())\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.read_lines(\"{}\"):\n        Ok(xs):\n            print(xs.len())\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"err\")\n",
             duong(&p)
         ),
     );
@@ -174,7 +174,7 @@ fn read_lines_tep_thieu_la_err() {
         &d,
         "rl3",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.read_lines(\"{}\"):\n        Ok(xs):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.read_lines(\"{}\"):\n        Ok(xs):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n",
             duong(&p)
         ),
     );
@@ -194,7 +194,7 @@ fn append_hai_lan_khong_truncate() {
         &d,
         "ap",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.write(\"{}\", \"A\"):\n        Ok(_):\n            print(\"w\")\n        Err(e):\n            print(\"err\")\n    match fs.append(\"{}\", \"B\"):\n        Ok(_):\n            print(\"a1\")\n        Err(e):\n            print(\"err\")\n    match fs.append(\"{}\", \"B\"):\n        Ok(_):\n            print(\"a2\")\n        Err(e):\n            print(\"err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.write(\"{}\", \"A\"):\n        Ok(_):\n            print(\"w\")\n        Err(e):\n            print(\"err\")\n    match fs.append(\"{}\", \"B\"):\n        Ok(_):\n            print(\"a1\")\n        Err(e):\n            print(\"err\")\n    match fs.append(\"{}\", \"B\"):\n        Ok(_):\n            print(\"a2\")\n        Err(e):\n            print(\"err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"err\")\n",
             duong(&p),
             duong(&p),
             duong(&p),
@@ -219,7 +219,7 @@ fn append_tao_tep_khi_thieu() {
         &d,
         "ap2",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.remove(\"{}\"):\n        Ok(_):\n            print(\"r\")\n        Err(e):\n            print(\"r\")\n    match fs.append(\"{}\", \"moi\"):\n        Ok(_):\n            print(\"a\")\n        Err(e):\n            print(\"err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.remove(\"{}\"):\n        Ok(_):\n            print(\"r\")\n        Err(e):\n            print(\"r\")\n    match fs.append(\"{}\", \"moi\"):\n        Ok(_):\n            print(\"a\")\n        Err(e):\n            print(\"err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"err\")\n",
             duong(&p),
             duong(&p),
             duong(&p)
@@ -239,7 +239,7 @@ fn mkdir_mot_cap_va_loi_khi_da_ton_tai() {
     let nd = |tag: &str| d.join(format!("thu-muc-{tag}"));
     let ct = |p: &Path| {
         format!(
-            "use std.fs\nfn main() -> ():\n    match fs.mkdir(\"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"{}\"))\n    match fs.mkdir(\"{}\"):\n        Ok(_):\n            print(\"ok2\")\n        Err(e):\n            print(\"err2\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.mkdir(\"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"{}\"))\n    match fs.mkdir(\"{}\"):\n        Ok(_):\n            print(\"ok2\")\n        Err(e):\n            print(\"err2\")\n",
             duong(p),
             duong(p),
             duong(p)
@@ -261,7 +261,7 @@ fn mkdir_thieu_cha_la_err() {
         &d,
         "mk2",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.mkdir(\"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.mkdir(\"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n",
             duong(&p)
         ),
     );
@@ -281,7 +281,7 @@ fn remove_chi_tep_tu_choi_thu_muc() {
         &d,
         "rm",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.write(\"{}\", \"x\"):\n        Ok(_):\n            print(\"w\")\n        Err(e):\n            print(\"err\")\n    match fs.remove(\"{}\"):\n        Ok(_):\n            print(\"rm\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"{}\"))\n    match fs.remove(\"{}\"):\n        Ok(_):\n            print(\"rmdir\")\n        Err(e):\n            print(\"err-dir\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.write(\"{}\", \"x\"):\n        Ok(_):\n            print(\"w\")\n        Err(e):\n            print(\"err\")\n    match fs.remove(\"{}\"):\n        Ok(_):\n            print(\"rm\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"{}\"))\n    match fs.remove(\"{}\"):\n        Ok(_):\n            print(\"rmdir\")\n        Err(e):\n            print(\"err-dir\")\n",
             duong(&p),
             duong(&p),
             duong(&p),
@@ -305,7 +305,7 @@ fn mock_host_bon_helper() {
         &d,
         "mock",
         mock,
-        "use std.fs\nfn main() -> ():\n    match fs.read_lines(\"a.txt\"):\n        Ok(xs):\n            print(xs.len())\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"err-read\")\n    match fs.append(\"a.txt\", \"-them\"):\n        Ok(_):\n            print(\"append-ok\")\n        Err(e):\n            print(\"append-err\")\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"err\")\n    match fs.mkdir(\"thu-muc\"):\n        Ok(_):\n            print(\"mkdir-ok\")\n        Err(e):\n            print(\"mkdir-err\")\n    match fs.remove(\"a.txt\"):\n        Ok(_):\n            print(\"remove-ok\")\n        Err(e):\n            print(\"remove-err\")\n    print(fs.exists(\"a.txt\"))\n",
+        "use std/fs\nfn main() -> ():\n    match fs.read_lines(\"a.txt\"):\n        Ok(xs):\n            print(xs.len())\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"err-read\")\n    match fs.append(\"a.txt\", \"-them\"):\n        Ok(_):\n            print(\"append-ok\")\n        Err(e):\n            print(\"append-err\")\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"err\")\n    match fs.mkdir(\"thu-muc\"):\n        Ok(_):\n            print(\"mkdir-ok\")\n        Err(e):\n            print(\"mkdir-err\")\n    match fs.remove(\"a.txt\"):\n        Ok(_):\n            print(\"remove-ok\")\n        Err(e):\n            print(\"remove-err\")\n    print(fs.exists(\"a.txt\"))\n",
     );
     assert_eq!(
         o,
@@ -344,7 +344,7 @@ fn ghi_thieu_write_bi_chan() {
     ];
     for (i, op) in ops.iter().enumerate() {
         let src = format!(
-            "use std.fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    match {op}:\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
+            "use std/fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    match {op}:\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
             duong(&root)
         );
         viet_tep(&d.join("f.vis"), &src);
@@ -377,7 +377,7 @@ fn read_lines_ngoai_quyen_bi_chan() {
     let ngoai = d.join("ngoai.txt");
     std::fs::write(&ngoai, "bi mat\n").expect("tệp ngoài");
     let src = format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    match fs.read_lines(\"{}/../ngoai.txt\"):\n        Ok(xs):\n            print(xs.len())\n        Err(e):\n            print(\"ERR\")\n",
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    match fs.read_lines(\"{}/../ngoai.txt\"):\n        Ok(xs):\n            print(xs.len())\n        Err(e):\n            print(\"ERR\")\n",
         duong(&root),
         duong(&root)
     );

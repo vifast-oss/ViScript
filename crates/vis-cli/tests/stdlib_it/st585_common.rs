@@ -39,7 +39,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn list_drop_last_split_at_repeat_parity() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     print(list.drop_last([1, 2, 3], 0))
@@ -69,11 +69,11 @@ fn main():
 
 #[test]
 fn sqlite_as_str_float_parity() {
-    let src = r#"use std.env
-use std.fs
-use std.path
-use std.rand
-use std.sqlite
+    let src = r#"use std/env
+use std/fs
+use std/path
+use std/rand
+use std/sqlite
 
 fn main():
     let base = match env.temp_dir():
@@ -115,21 +115,21 @@ fn list_v7_trap_bien() {
     for (tag, src) in [
         (
             "drop",
-            r#"use std.list
+            r#"use std/list
 fn main():
     print(list.drop_last([1, 2], -1))
 "#,
         ),
         (
             "split",
-            r#"use std.list
+            r#"use std/list
 fn main():
     print(list.split_at([1, 2], 3))
 "#,
         ),
         (
             "repeat",
-            r#"use std.list
+            r#"use std/list
 fn main():
     print(list.repeat([1, 2], 5000001))
 "#,

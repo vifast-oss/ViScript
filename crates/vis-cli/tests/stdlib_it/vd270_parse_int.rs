@@ -52,7 +52,7 @@ fn hai_engine(src: &str) -> (i32, String, String) {
 
 #[test]
 fn parse_hop_le_va_sugar() {
-    const SRC: &str = r#"use std.str
+    const SRC: &str = r#"use std/str
 
 fn main():
     print(str.parse_int("42"))
@@ -73,7 +73,7 @@ fn main():
 
 #[test]
 fn parse_sai_va_tran_tra_none() {
-    const SRC: &str = r#"use std.str
+    const SRC: &str = r#"use std/str
 
 fn main():
     print(str.parse_int(""))
@@ -98,7 +98,7 @@ fn main():
 fn sai_kieu_va_arity_bi_checker_chan() {
     for src in [
         "fn main():\n    print(1.parse_int())\n",
-        "use std.str\n\nfn main():\n    print(str.parse_int(1))\n",
+        "use std/str\n\nfn main():\n    print(str.parse_int(1))\n",
     ] {
         let (ma, _out, err) = hai_engine(src);
         assert_eq!(ma, 2, "checker phải chặn trước khi chạy; stderr: {err}");

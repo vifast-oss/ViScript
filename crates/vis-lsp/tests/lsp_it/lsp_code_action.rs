@@ -486,7 +486,7 @@ fn lsp_code_action_vish_dung_che_do_lenh() {
 #[test]
 fn lsp_code_action_them_cap_proc() {
     let text =
-        "use std.proc\n\nfn main():\n    let _ = proc.run(\"echo\", [\"x\"], \"\")\n    ()\n";
+        "use std/proc\n\nfn main():\n    let _ = proc.run(\"echo\", [\"x\"], \"\")\n    ()\n";
     let vao = format!(
         "{}{}{}",
         khung(&init()),
@@ -533,7 +533,7 @@ fn lsp_code_action_them_cap_proc() {
 /// **B5b (VD-764)** — gộp `cap[Dir]` + `cap[Net]` vào **một** chỗ sửa, không đụng `main` khác.
 #[test]
 fn lsp_code_action_them_cap_dir_net_gop() {
-    let text = "use std.fs\nuse std.net\n\nfn main():\n    let _ = fs.read(\"a\")\n    let _ = net.listen(\"127.0.0.1:0\")\n    ()\n";
+    let text = "use std/fs\nuse std/net\n\nfn main():\n    let _ = fs.read(\"a\")\n    let _ = net.listen(\"127.0.0.1:0\")\n    ()\n";
     let vao = format!(
         "{}{}{}",
         khung(&init()),
@@ -581,7 +581,7 @@ fn lsp_code_action_them_cap_dir_net_gop() {
 /// **B5b (VD-764)** — đã khai đủ cap ⇒ không sinh quick-fix trùng.
 #[test]
 fn lsp_code_action_khong_them_cap_trung() {
-    let text = "use std.proc\n\nfn main(proc_cap: cap[Proc]):\n    let _ = proc.run(\"echo\", [\"x\"], \"\")\n    ()\n";
+    let text = "use std/proc\n\nfn main(proc_cap: cap[Proc]):\n    let _ = proc.run(\"echo\", [\"x\"], \"\")\n    ()\n";
     let vao = format!(
         "{}{}{}",
         khung(&init()),
@@ -602,7 +602,7 @@ fn lsp_code_action_khong_them_cap_trung() {
 #[test]
 fn lsp_code_action_cap_chi_xet_than_main() {
     let text =
-        "use std.fs\n\nfn phu():\n    let _ = fs.read(\"a\")\n    ()\n\nfn main():\n    print(1)\n";
+        "use std/fs\n\nfn phu():\n    let _ = fs.read(\"a\")\n    ()\n\nfn main():\n    print(1)\n";
     let vao = format!(
         "{}{}{}",
         khung(&init()),

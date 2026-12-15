@@ -10,7 +10,7 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.csv
+use std/csv
 
 fn main():
     let rows = match csv.parse_with("a\tb\r\n1\t2", "\t"):

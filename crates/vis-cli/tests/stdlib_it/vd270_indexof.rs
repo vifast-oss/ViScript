@@ -9,14 +9,14 @@
 //! - Kiểu trả **`int?`** (`Ty::OptInt` → `Option[int]`), chữ ký `(list[T], T) -> int?`; `T`
 //!   buộc từ `xs` nên `value` phải cùng kiểu phần tử (sai ⇒ `VS0412`).
 //! - Sugar R5c `xs.index_of(v)` / `xs.last_index_of(v)` ≡ `list.*(xs, v)`, không cần
-//!   `use std.list`.
+//!   `use std/list`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `c40afb4`):
 //!
 //! ```text
-//! $ vis check probe.vis                  # có use std.list
+//! $ vis check probe.vis                  # có use std/list
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -148,7 +148,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn dau_cuoi_va_trung_lap() {
     dung(
         "dau-cuoi",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs = [10, 20, 30, 20, 10]
@@ -168,7 +168,7 @@ fn main():
 fn khong_co_va_danh_sach_rong() {
     dung(
         "not-found",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs: list[int] = [1, 2, 3]
@@ -194,7 +194,7 @@ fn main():
 fn list_long_nhau() {
     dung(
         "nested",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs = [[1, 2], [3, 4], [1, 2]]
@@ -212,7 +212,7 @@ fn main():
 fn ban_ghi() {
     dung(
         "record",
-        r#"use std.list
+        r#"use std/list
 
 type P:
     x: int
@@ -237,7 +237,7 @@ fn main():
 fn ket_qua_la_option_int_that() {
     dung(
         "option-that",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs = [5, 6]
@@ -299,7 +299,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-last-1", "list.last_index_of([1, 2])", "VS0401"),
         ("sugar-kieu", "[1, 2].index_of(\"x\")", "VS0412"),
     ] {
-        let src = format!("use std.list\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/list\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -309,7 +309,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn sai_kieu_ket_qua_bi_chan() {
     tu_choi(
         "ket-qua-sang-int",
-        "use std.list\n\nfn main():\n    let x: int = list.index_of([1, 2], 2)\n    print(x)\n",
+        "use std/list\n\nfn main():\n    let x: int = list.index_of([1, 2], 2)\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

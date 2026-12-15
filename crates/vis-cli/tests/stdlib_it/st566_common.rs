@@ -39,11 +39,11 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn fs_modified_parity() {
-    let src = r#"use std.env
-use std.fs
-use std.path
-use std.rand
-use std.time
+    let src = r#"use std/env
+use std/fs
+use std/path
+use std/rand
+use std/time
 
 fn main():
     let base = match env.temp_dir():
@@ -102,7 +102,7 @@ fn fs_modified_pre_1970_va_fifo() {
     assert!(st.success(), "mkfifo thất bại: {st:?}");
 
     let src = format!(
-        r#"use std.fs
+        r#"use std/fs
 fn main():
     match fs.modified("{old}"):
         Ok(ms): print("old: {{ms}}")

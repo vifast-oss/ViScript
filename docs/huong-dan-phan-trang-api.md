@@ -13,8 +13,8 @@ Liên quan: [`xu-ly-http.md`](xu-ly-http.md) (get_json/timeout/retry), [`xu-ly-j
 ## 1. Server thử (ba trang)
 
 ```python
-use std.http
-use std.map
+use std/http
+use std/map
 
 type Trang derives Json:
     items: list[int]
@@ -42,8 +42,8 @@ không viết được bằng map literal của ViScript (`http.json` sẽ báo 
 ## 2. Client
 
 ```python
-use std.http
-use std.json
+use std/http
+use std/json
 
 fn lay_tat_ca(url: str) -> list[int]:
     var ds: list[int] = []

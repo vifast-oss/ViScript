@@ -140,7 +140,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// có ⇒ **không đổi**.
 #[test]
 fn khoi_tao_ddl_tang_truy_van_va_temp_khong_doi() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -227,7 +227,7 @@ fn main():
 /// — không trap, không panic.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -265,7 +265,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "sqlite.schema_version()", "VS0401"),
         ("arity-2", "sqlite.schema_version(\"h\", \"x\")", "VS0401"),
     ] {
-        let src = format!("use std.sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

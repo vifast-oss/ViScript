@@ -12,7 +12,7 @@ chuẩn hoá ngầm ngoài hàm được gọi, và giữ nguyên `..`/`.` nếu
 Đường dẫn tương đối trong `fs.*` tính theo **cwd của tiến trình**, không theo vị trí tệp nguồn. `fs.canonicalize`/`fs.current_dir` là ngoại lệ: chúng **chạm đĩa/cwd** (khác `path.*`).
 
 ```python
-use std.path
+use std/path
 
 fn main():
     print(path.join("./", "a/../b.txt"))
@@ -32,7 +32,7 @@ Ví dụ dưới tự tạo và dọn thư mục `vis-tmp-doc` trong cwd; cần 
 (`cap[Dir] @ p"." (write)`).
 
 ```python
-use std.fs
+use std/fs
 
 fn main(goc: cap[Dir] @ p"." (write)):
     let d = "vis-tmp-doc/van-ban"
@@ -67,8 +67,8 @@ fn main(goc: cap[Dir] @ p"." (write)):
   phần tử trước khi chạm đĩa. `fs.size` trả số byte.
 
 ```python
-use std.fs
-use std.json
+use std/fs
+use std/json
 
 fn main(goc: cap[Dir] @ p"." (write)):
     let d = "vis-tmp-json"
@@ -110,7 +110,7 @@ fn main(goc: cap[Dir] @ p"." (write)):
 - `fs.exists` trên symlink gãy trả `false`, dù `is_symlink` vẫn `true`. `exists` trả `bool` nhưng ra ngoài `cap` vẫn trap `VS0604`.
 
 ```python
-use std.fs
+use std/fs
 
 fn main(goc: cap[Dir] @ p"." (write)):
     let d = "vis-tmp-meta"
@@ -159,7 +159,7 @@ fn main(goc: cap[Dir] @ p"." (write)):
   không đi theo).
 
 ```python
-use std.fs
+use std/fs
 
 fn main(goc: cap[Dir] @ p"." (write)):
     let d = "vis-tmp-copy"

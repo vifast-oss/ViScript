@@ -21,8 +21,8 @@ fn kiem(src: &str, muon: &str) {
 #[test]
 fn cap_nhieu_tham_so() {
     kiem(
-        "use std.fs\nfn main(d: cap[Dir] @ p\"./x\", n: cap[Net] @ \"localhost\", f: cap[File] @ p\"a.txt\"):\n  print(fs.exists(\"a\"))\n",
-        "use std.fs\nfn main(d: cap[Dir] @ p\"./x\", n: cap[Net] @ \"localhost\", f: cap[File] @ p\"a.txt\"):\n    print(fs.exists(\"a\"))\n",
+        "use std/fs\nfn main(d: cap[Dir] @ p\"./x\", n: cap[Net] @ \"localhost\", f: cap[File] @ p\"a.txt\"):\n  print(fs.exists(\"a\"))\n",
+        "use std/fs\nfn main(d: cap[Dir] @ p\"./x\", n: cap[Net] @ \"localhost\", f: cap[File] @ p\"a.txt\"):\n    print(fs.exists(\"a\"))\n",
     );
 }
 
@@ -80,8 +80,8 @@ fn chan_co_comment() {
 #[test]
 fn use_pkg_canh_std() {
     kiem(
-        "use std.fs\nuse pkg.math.mod\nfn main():\n  print(math.add(1, 2))\n",
-        "use std.fs\nuse pkg.math.mod\nfn main():\n    print(math.add(1, 2))\n",
+        "use std/fs\nuse pkg/math/mod\nfn main():\n  print(math.add(1, 2))\n",
+        "use std/fs\nuse pkg/math/mod\nfn main():\n    print(math.add(1, 2))\n",
     );
 }
 
@@ -180,8 +180,8 @@ fn none_trong_pattern_thanh_none_hoa() {
 #[test]
 fn use_danh_sach_phang_as_va_tuong_doi() {
     kiem(
-        "use std.fs, std.str as s, ./math, ../lib/auth as a\nfn main():\n  print(1)\n",
-        "use std.fs, std.str as s, ./math, ../lib/auth as a\nfn main():\n    print(1)\n",
+        "use std/fs, std/str as s, ./math, ../lib/auth as a\nfn main():\n  print(1)\n",
+        "use std/fs, std/str as s, ./math, ../lib/auth as a\nfn main():\n    print(1)\n",
     );
 }
 
@@ -204,8 +204,8 @@ fn use_nhom_khoi_thut_le_va_comment() {
 #[test]
 fn from_use_phang_va_khoi_indent() {
     kiem(
-        "from std.math use sin, cos, sqrt, PI\nfrom ./math use abc, Vector, PI as MATH_PI\nfrom ../lib/shapes use:\n  Point, Shape\n  Area, area\nfn main():\n  print(1)\n",
-        "from std.math use sin, cos, sqrt, PI\nfrom ./math use abc, Vector, PI as MATH_PI\nfrom ../lib/shapes use:\n    Point, Shape\n    Area, area\nfn main():\n    print(1)\n",
+        "from std/math use sin, cos, sqrt, PI\nfrom ./math use abc, Vector, PI as MATH_PI\nfrom ../lib/shapes use:\n  Point, Shape\n  Area, area\nfn main():\n  print(1)\n",
+        "from std/math use sin, cos, sqrt, PI\nfrom ./math use abc, Vector, PI as MATH_PI\nfrom ../lib/shapes use:\n    Point, Shape\n    Area, area\nfn main():\n    print(1)\n",
     );
 }
 
@@ -236,4 +236,23 @@ fn normalize_space_from_use_as_colon() {
     );
     let lan2 = vis_fmt::format_mode_opts(&ra, Mode::Script, opts).expect("format lại");
     assert_eq!(lan2, ra, "phải idempotent");
+}
+
+#[test]
+fn pub_use_pub_from_va_duong_dan_slash_idempotent() {
+    let src = "pub use ./router\npub use ./middleware as mw\npub from ./http use Request, Response, Status as HttpStatus\nuse pkg/web: router, auth\nuse ./lib:\n    db as database, util\nfn main():\n    print(1)\n";
+    let ra = vis_fmt::format(src).expect("format facade");
+    assert_eq!(ra, src, "idempotent");
+    let lan2 = vis_fmt::format(&ra).expect("format lại");
+    assert_eq!(lan2, ra);
+    for old in [
+        "use std.fs\n",
+        "use pkg.web.router\n",
+        "from std.math use sin\n",
+        "use std.fs, std.str as s\n",
+    ] {
+        let e = vis_fmt::format(old).expect_err("phải từ chối dấu chấm cũ");
+        assert_eq!(e.code, "VS0201", "{old}: {e:?}");
+        assert!(e.message.contains("dùng dấu `/`"), "{old}: {e:?}");
+    }
 }

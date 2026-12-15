@@ -113,7 +113,7 @@ fn request_post_body_header_va_response() {
     let d = tam("post");
     let (addr, log) = server(dap_ung("200 OK", "nhận".as_bytes()), 2);
     let src = format!(
-        "use std.http\nfn main():\n    match http.request(\"POST\", \"http://{addr}/p\", \"chào 😀\", {{\"x-test\": \"1\"}}):\n        Ok(r):\n            print(r[\"status\"])\n            print(r[\"body\"])\n        Err(e): print(e)\n"
+        "use std/http\nfn main():\n    match http.request(\"POST\", \"http://{addr}/p\", \"chào 😀\", {{\"x-test\": \"1\"}}):\n        Ok(r):\n            print(r[\"status\"])\n            print(r[\"body\"])\n        Err(e): print(e)\n"
     );
     let (code, out, err) = ca(&d, "post", &src);
     assert_eq!(code, 0, "stderr: {err}");
@@ -129,7 +129,7 @@ fn post_json_dat_content_type() {
     let d = tam("json");
     let (addr, log) = server(dap_ung("201 Created", b"{\"ok\":true}"), 2);
     let src = format!(
-        "use std.http\nfn main():\n    match http.post_json(\"http://{addr}/j\", \"a1\"):\n        Ok(r): print(r[\"body\"])\n        Err(e): print(e)\n"
+        "use std/http\nfn main():\n    match http.post_json(\"http://{addr}/j\", \"a1\"):\n        Ok(r): print(r[\"body\"])\n        Err(e): print(e)\n"
     );
     let (code, out, err) = ca(&d, "json", &src);
     assert_eq!(code, 0, "stderr: {err}");
@@ -149,7 +149,7 @@ fn get_resp_tra_ca_404() {
     let d = tam("404");
     let (addr, _log) = server(dap_ung("404 Not Found", b"khong"), 2);
     let src = format!(
-        "use std.http\nfn main():\n    match http.get_resp(\"http://{addr}/x\"):\n        Ok(r):\n            print(r[\"status\"])\n            print(r[\"body\"])\n        Err(e): print(e)\n"
+        "use std/http\nfn main():\n    match http.get_resp(\"http://{addr}/x\"):\n        Ok(r):\n            print(r[\"status\"])\n            print(r[\"body\"])\n        Err(e): print(e)\n"
     );
     let (code, out, err) = ca(&d, "resp404", &src);
     assert_eq!(code, 0, "stderr: {err}");
@@ -161,7 +161,7 @@ fn put_patch_delete_dung_method() {
     let d = tam("methods");
     let (addr, log) = server(dap_ung("200 OK", b"ok"), 6);
     let src = format!(
-        "use std.http\nfn main():\n    match http.put(\"http://{addr}/u\", \"a\"):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n    match http.patch(\"http://{addr}/p\", \"b\"):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n    match http.delete(\"http://{addr}/d\"):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n"
+        "use std/http\nfn main():\n    match http.put(\"http://{addr}/u\", \"a\"):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n    match http.patch(\"http://{addr}/p\", \"b\"):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n    match http.delete(\"http://{addr}/d\"):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n"
     );
     let (code, out, err) = ca(&d, "methods", &src);
     assert_eq!(code, 0, "stderr: {err}");
@@ -175,7 +175,7 @@ fn put_patch_delete_dung_method() {
 #[test]
 fn header_injection_bi_tu_choi_truoc_khi_noi() {
     let d = tam("inject");
-    let src = "use std.http\nfn main():\n    match http.request(\"GET\", \"http://127.0.0.1:1/x\", \"\", {\"x-a\": \"1\\r\\nX-B: 2\"}):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n";
+    let src = "use std/http\nfn main():\n    match http.request(\"GET\", \"http://127.0.0.1:1/x\", \"\", {\"x-a\": \"1\\r\\nX-B: 2\"}):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n";
     let (code, out, err) = ca(&d, "inject", src);
     assert_eq!(code, 0, "stderr: {err}");
     assert!(out.contains("CR/LF"), "stdout: {out:?}");
@@ -188,7 +188,7 @@ fn get_resp_chunked() {
     let resp = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n".to_vec();
     let (addr, _log) = server(resp, 2);
     let src = format!(
-        "use std.http\nfn main():\n    match http.get_resp(\"http://{addr}/c\"):\n        Ok(r): print(r[\"body\"])\n        Err(e): print(e)\n"
+        "use std/http\nfn main():\n    match http.get_resp(\"http://{addr}/c\"):\n        Ok(r): print(r[\"body\"])\n        Err(e): print(e)\n"
     );
     let (code, out, err) = ca(&d, "chunked", &src);
     assert_eq!(code, 0, "stderr: {err}");
@@ -203,7 +203,7 @@ fn request_khong_tu_theo_redirect() {
     let resp = b"HTTP/1.1 302 Found\r\nLocation: /khac\r\nContent-Length: 0\r\n\r\n".to_vec();
     let (addr, log) = server(resp, 2);
     let src = format!(
-        "use std.http\nfn main():\n    match http.request(\"POST\", \"http://{addr}/r\", \"x\", {{}}):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n"
+        "use std/http\nfn main():\n    match http.request(\"POST\", \"http://{addr}/r\", \"x\", {{}}):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n"
     );
     let (code, out, err) = ca(&d, "redirect", &src);
     assert_eq!(code, 0, "stderr: {err}");

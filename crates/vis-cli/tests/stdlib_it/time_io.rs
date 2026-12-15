@@ -13,8 +13,8 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.time
-use std.io
+use std/time
+use std/io
 
 fn main():
     match time.sleep_ms(0):

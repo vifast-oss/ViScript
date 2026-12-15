@@ -84,7 +84,7 @@ fn assert_diag_parity(i: &FrameOutput, v: &FrameOutput) {
 /// đối số (`"C1"`, 8, 1000) thì `==` so nhầm `1000` với `Result` ⇒ sai kết quả (cũ: `false`).
 #[test]
 fn redispatch_khong_chen_rac_vao_ngan_xep_toan_hang() {
-    let src = r#"use std.net
+    let src = r#"use std/net
 fn main():
     let okr = Ok("DATA")
     print(okr == net.read("C1", 8, 1000))
@@ -112,7 +112,7 @@ fn main():
 /// Nay vòng callback nằm trên `Th`: `idx`/`acc` sống qua suspend.
 #[test]
 fn vm_map_callback_await_khong_hong_bytecode() {
-    let src = r#"use std.net
+    let src = r#"use std/net
 fn main():
     let xs = [1, 2, 3]
     let f = fn(x: int) -> str:
@@ -138,7 +138,7 @@ fn main():
 /// `RedispatchMethod` chạy lại cả phương thức ⇒ in lặp 1,1,1,… rồi deadlock).
 #[test]
 fn each_callback_await_khong_lap_side_effect() {
-    let src = r#"use std.net
+    let src = r#"use std/net
 fn main():
     let xs = [1, 2, 3, 4]
     let pred = fn(x: int) -> bool:
@@ -360,7 +360,7 @@ fn closure_bien_bat_giu_qua_cac_lan_goi() {
 /// waiter được giao ngay ở `frame_next`, nên I/O hoàn tất trước khi CPU xong.
 #[test]
 fn event_reactor_khong_chet_doi_sau_hang_ready() {
-    let src = r#"use std.net
+    let src = r#"use std/net
 async fn cpu(n: int) -> ():
     var i = 0
     while i < n:

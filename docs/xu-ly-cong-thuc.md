@@ -7,7 +7,7 @@ Mười ba mẩu ngắn tra nhanh; mỗi mục link trang chi tiết. Khối có
 ## 1. Đọc tệp, đếm dòng → [`xu-ly-tep.md`](xu-ly-tep.md)
 
 ```python
-use std.fs
+use std/fs
 
 fn main(goc: cap[Dir] @ p"." (write)):
     fs.write("tmp.txt", "a\nb\nc\n")
@@ -22,7 +22,7 @@ fn main(goc: cap[Dir] @ p"." (write)):
 ## 2. JSON get/set → [`xu-ly-json.md`](xu-ly-json.md)
 
 ```python
-use std.json
+use std/json
 
 fn main():
     let v = match json.decode(r"""{"server":{"port":8080}}"""):
@@ -40,7 +40,7 @@ fn main():
 `csv.encode` trả `str` (không `Result`) và dùng CRLF giữa hàng.
 
 ```python
-use std.csv
+use std/csv
 
 fn main():
     let rows = match csv.parse("ten,diem\nAn,8\nBình,9\n"):
@@ -56,8 +56,8 @@ fn main():
 Chạy tay với mock (`python3 web/server/static/content/examples/http-mock.py`); `get_json` là `Err` khi ≠ 2xx hoặc JSON hỏng.
 
 ```python
-use std.http
-use std.json
+use std/http
+use std/json
 
 fn main(net: cap[Net] @ "127.0.0.1"):
     match http.get_json("http://127.0.0.1:8765/data.json"):
@@ -73,8 +73,8 @@ fn main(net: cap[Net] @ "127.0.0.1"):
 `:memory:` không cần tệp/cap; luôn dùng `?` cho dữ liệu.
 
 ```python
-use std.sqlite
-from std.sqlite use SqlValue
+use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):
@@ -93,7 +93,7 @@ fn main():
 Nhóm bắt là `str?`; in thẳng ra `Some(...)`, nên dùng `??`.
 
 ```python
-use std.regex
+use std/regex
 
 fn main():
     match regex.captures(r"(\d{4}-\d{2}-\d{2}) (\w+) (.+)", "2026-12-12 ERROR mat ket noi"):
@@ -109,8 +109,8 @@ fn main():
 `--` tách argv của chương trình; `args.parse(argv, spec)` trả `Json`.
 
 ```python
-use std.args
-use std.json
+use std/args
+use std/json
 
 fn main(argv: list[str]):
     match args.parse(argv, ["mode:str=dev", "port|p:int=8080"]):
@@ -125,8 +125,8 @@ fn main(argv: list[str]):
 `env.parse` đọc chuỗi `.env`; `env.get_or` đọc biến tiến trình. Precedence tự viết: env > file > mặc định.
 
 ```python
-use std.env
-use std.map
+use std/env
+use std/map
 
 fn main():
     let tu_file = {"APP_MUC": "info"}
@@ -172,9 +172,9 @@ test fn cong_dung():
 Tuple không chỉ số được — chuyển sang record khi cần `sort_by`.
 
 ```python
-use std.list
-use std.map
-use std.str
+use std/list
+use std/map
+use std/str
 
 fn main():
     let dem = list.frequency(str.split("vi script vi chạy nhanh vi script", " "))
@@ -194,8 +194,8 @@ fn main():
 `bytes.len` đếm **byte**, khác `str.char_count` (scalar Unicode).
 
 ```python
-use std.bytes
-use std.crypto
+use std/bytes
+use std/crypto
 
 fn main():
     let bs = bytes.from_str("ViScript")

@@ -134,7 +134,7 @@ fn tao_de_quy_va_idempotent() {
     let ct = |p: &Path| {
         let goc = p.parent().unwrap().parent().unwrap().parent().unwrap();
         format!(
-            "use std.fs\nfn main() -> ():\n    match fs.mkdir_all(\"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"{}\"))\n    print(fs.exists(\"{}\"))\n    print(fs.exists(\"{}\"))\n    match fs.mkdir_all(\"{}\"):\n        Ok(_):\n            print(\"ok2\")\n        Err(e):\n            print(\"err2\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.mkdir_all(\"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"{}\"))\n    print(fs.exists(\"{}\"))\n    print(fs.exists(\"{}\"))\n    match fs.mkdir_all(\"{}\"):\n        Ok(_):\n            print(\"ok2\")\n        Err(e):\n            print(\"err2\")\n",
             duong(p),
             duong(&goc.join("a")),
             duong(&goc.join("a").join("b")),
@@ -159,7 +159,7 @@ fn thu_muc_da_ton_tai_la_ok() {
     std::fs::create_dir_all(&pv).expect("thư mục sẵn v");
     let ct = |p: &Path| {
         format!(
-            "use std.fs\nfn main() -> ():\n    match fs.mkdir_all(\"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.mkdir_all(\"{}\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n",
             duong(p)
         )
     };
@@ -183,7 +183,7 @@ fn tep_tren_duong_la_err() {
     std::fs::write(v.join("chan"), "x").expect("tệp chặn v");
     let ct = |goc: &Path| {
         format!(
-            "use std.fs\nfn main() -> ():\n    match fs.mkdir_all(\"{}/chan/a/b\"):\n        Ok(_):\n            print(\"ok1\")\n        Err(e):\n            print(\"err1\")\n    match fs.mkdir_all(\"{}/chan\"):\n        Ok(_):\n            print(\"ok2\")\n        Err(e):\n            print(\"err2\")\n    print(fs.exists(\"{}/chan/a\"))\n",
+            "use std/fs\nfn main() -> ():\n    match fs.mkdir_all(\"{}/chan/a/b\"):\n        Ok(_):\n            print(\"ok1\")\n        Err(e):\n            print(\"err1\")\n    match fs.mkdir_all(\"{}/chan\"):\n        Ok(_):\n            print(\"ok2\")\n        Err(e):\n            print(\"err2\")\n    print(fs.exists(\"{}/chan/a\"))\n",
             duong(goc),
             duong(goc),
             duong(goc)
@@ -217,7 +217,7 @@ fn symlink_tren_duong_la_err() {
     }
     let ct = |goc: &Path| {
         format!(
-            "use std.fs\nfn main() -> ():\n    match fs.mkdir_all(\"{}/link/con\"):\n        Ok(_):\n            print(\"ok1\")\n        Err(e):\n            print(\"err1\")\n    match fs.mkdir_all(\"{}/link\"):\n        Ok(_):\n            print(\"ok2\")\n        Err(e):\n            print(\"err2\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.mkdir_all(\"{}/link/con\"):\n        Ok(_):\n            print(\"ok1\")\n        Err(e):\n            print(\"err1\")\n    match fs.mkdir_all(\"{}/link\"):\n        Ok(_):\n            print(\"ok2\")\n        Err(e):\n            print(\"err2\")\n",
             duong(goc),
             duong(goc)
         )
@@ -262,7 +262,7 @@ fn quyen_read_only_va_ngoai_root_bi_chan() {
     ];
     for (i, (op, trong_root, tao)) in ops.iter().enumerate() {
         let src = format!(
-            "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match {op}:\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
+            "use std/fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match {op}:\n        Ok(_):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
         );
         viet_tep(&d.join("f.vis"), &src);
         let r1 = chay(&d, &["run", "--strict-caps", "f.vis"]);
@@ -305,7 +305,7 @@ fn mock_de_quy_va_parity() {
         &d,
         "mock",
         mock,
-        "use std.fs\nfn main() -> ():\n    match fs.mkdir_all(\"x/y/z\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"x/y\"))\n    match fs.is_dir(\"x/y/z\"):\n        Ok(b):\n            print(b)\n        Err(e):\n            print(\"dir-err\")\n    match fs.mkdir_all(\"co\"):\n        Ok(_):\n            print(\"co-ok\")\n        Err(e):\n            print(\"co-err\")\n    match fs.mkdir_all(\"tep/a\"):\n        Ok(_):\n            print(\"tep-ok\")\n        Err(e):\n            print(\"tep-err\")\n    match fs.mkdir_all(\"x\"):\n        Ok(_):\n            print(\"lai-ok\")\n        Err(e):\n            print(\"lai-err\")\n",
+        "use std/fs\nfn main() -> ():\n    match fs.mkdir_all(\"x/y/z\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n    print(fs.exists(\"x/y\"))\n    match fs.is_dir(\"x/y/z\"):\n        Ok(b):\n            print(b)\n        Err(e):\n            print(\"dir-err\")\n    match fs.mkdir_all(\"co\"):\n        Ok(_):\n            print(\"co-ok\")\n        Err(e):\n            print(\"co-err\")\n    match fs.mkdir_all(\"tep/a\"):\n        Ok(_):\n            print(\"tep-ok\")\n        Err(e):\n            print(\"tep-err\")\n    match fs.mkdir_all(\"x\"):\n        Ok(_):\n            print(\"lai-ok\")\n        Err(e):\n            print(\"lai-err\")\n",
     );
     assert_eq!(o, "ok\ntrue\ntrue\nco-ok\ntep-err\nlai-ok\n");
     let _ = std::fs::remove_dir_all(&d);
@@ -319,15 +319,15 @@ fn sai_kieu_va_arity() {
     let d = tam("kieu");
     let cases = [
         (
-            "use std.fs\nfn main() -> ():\n    match fs.mkdir_all(123):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"e\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.mkdir_all(123):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"e\")\n",
             "VS0412",
         ),
         (
-            "use std.fs\nfn main() -> ():\n    match fs.mkdir_all():\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"e\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.mkdir_all():\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"e\")\n",
             "VS0401",
         ),
         (
-            "use std.fs\nfn main() -> ():\n    match fs.mkdir_all(\"a\", \"b\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"e\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.mkdir_all(\"a\", \"b\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"e\")\n",
             "VS0401",
         ),
     ];

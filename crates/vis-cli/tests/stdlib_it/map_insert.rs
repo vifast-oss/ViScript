@@ -40,7 +40,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn map_insert_upsert_giu_vi_tri_va_cow() {
-    let src = r#"use std.map
+    let src = r#"use std/map
 fn main():
     let m = {"a": 1, "b": 2}
     let n = map.insert(m, "a", 9)
@@ -68,7 +68,7 @@ fn main():
 fn map_insert_khoa_dac_biet_va_remove_roi_insert() {
     // **Sóng 160 (VD-558)**: remove→insert đưa khoá về cuối (Q3); NaN không `eq` chính nó
     // ⇒ mỗi lần chèn một entry; khoá list lồng so cấu trúc ⇒ cập nhật tại chỗ.
-    let src = r#"use std.map
+    let src = r#"use std/map
 fn main():
     let m = {"a": 1, "b": 2}
     let r = map.remove(m, "a")
@@ -111,7 +111,7 @@ fn main():
 /// lại được (khớp `NaN` sẵn có của khoá float trực tiếp trong cùng file).
 #[test]
 fn map_khoa_ban_ghi_chua_nan() {
-    let src = r#"use std.map
+    let src = r#"use std/map
 type D:
     x: float
 fn main():
@@ -140,7 +140,7 @@ fn map_khoa_fn_bi_tu_choi() {
 
 #[test]
 fn map_insert_sai_arity_va_sai_kieu_bi_tu_choi() {
-    let arity = r#"use std.map
+    let arity = r#"use std/map
 fn main():
     print(map.insert({"a": 1}, "b"))
 "#;
@@ -148,7 +148,7 @@ fn main():
     assert_eq!(c, 2, "phải bị từ chối tĩnh; stderr: {e}");
     assert!(e.contains("VS0401"), "stderr: {e}");
 
-    let sai_kieu = r#"use std.map
+    let sai_kieu = r#"use std/map
 fn main():
     print(map.insert(1, "a", 2))
 "#;
@@ -161,7 +161,7 @@ fn main():
 /// (CoW), `k`/`v` đọc receiver trước khi tách ô, `remove`/`merge` cả hai dạng, interp ≡ VM.
 #[test]
 fn map_insert_fast_path_alias_remove_merge() {
-    let src = r#"use std.map
+    let src = r#"use std/map
 
 fn main():
     var m = {"a": 1}

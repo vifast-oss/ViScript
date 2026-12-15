@@ -8,14 +8,14 @@
 //!   `[[[1], [2]], [[3]]]` ⇒ `[[1], [2], [3]]`.
 //! - Chữ ký `(list[list[T]]) -> list[T]` (`Ty::List(&Ty::List(&Ty::Var(0)))` → `Ty::List(&Ty::Var(0))`);
 //!   `T` buộc từ `xs`, sai kiểu/sai số đối số bị checker chặn (`VS0412`/`VS0401`).
-//! - Sugar R5c `xs.flatten()` ≡ `list.flatten(xs)`, không cần `use std.list`.
+//! - Sugar R5c `xs.flatten()` ≡ `list.flatten(xs)`, không cần `use std/list`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `580123b`):
 //!
 //! ```text
-//! $ vis check probe.vis                  # use std.list; list.flatten(xs), xs.flatten()
+//! $ vis check probe.vis                  # use std/list; list.flatten(xs), xs.flatten()
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -144,7 +144,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn nhieu_do_dai_va_thu_tu() {
     dung(
         "fl-do-dai",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs: list[list[int]] = [[1, 2, 3], [], [4], [5, 6]]
@@ -166,7 +166,7 @@ fn main():
 fn xs_rong_va_list_con_rong() {
     dung(
         "fl-rong",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let r: list[list[int]] = []
@@ -189,7 +189,7 @@ fn main():
 fn giu_nguyen_phan_tu_list_khong_de_quy() {
     dung(
         "fl-mot-cap",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xss = [[[1], [2]], [[3], []], []]
@@ -211,7 +211,7 @@ fn main():
 fn kieu_tra_mot_cap_qua_bien_gan() {
     dung(
         "fl-kieu",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs: list[list[int]] = [[3, 1], [4, 1, 5]]
@@ -231,7 +231,7 @@ fn main():
 // ===========================================================================
 
 /// `xs.flatten()` ≡ `list.flatten(xs)`; chạy trên `list[list[int]]` lẫn `list[list[list[int]]]`,
-/// không cần `use std.list`.
+/// không cần `use std/list`.
 #[test]
 fn sugar_phuong_thuc_khong_can_use() {
     dung(
@@ -265,17 +265,17 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "list.flatten()", "VS0401"),
         ("arity-2", "list.flatten([[]], 1)", "VS0401"),
     ] {
-        let src = format!("use std.list\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/list\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
     tu_choi(
         "kieu-ket-qua-hai-cap",
-        "use std.list\n\nfn main():\n    let r: list[list[int]] = list.flatten([[1], [2]])\n    print(r)\n",
+        "use std/list\n\nfn main():\n    let r: list[list[int]] = list.flatten([[1], [2]])\n    print(r)\n",
         "VS0412",
     );
     tu_choi(
         "kieu-ket-qua-mot-cap",
-        "use std.list\n\nfn main():\n    let r: list[int] = list.flatten([[[1]]])\n    print(r)\n",
+        "use std/list\n\nfn main():\n    let r: list[int] = list.flatten([[[1]]])\n    print(r)\n",
         "VS0412",
     );
     tu_choi(
@@ -310,7 +310,7 @@ fn sugar_thua_doi_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "fl-hai-engine",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs: list[list[int]] = [[1, 2, 3], [], [4], [5, 6]]

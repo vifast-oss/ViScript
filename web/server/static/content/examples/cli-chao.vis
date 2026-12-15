@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # CLI nhận tham số sau `--`: --ten (bắt buộc), --so-lan (mặc định 3), --nga, --giup.
 # ViScript chưa có eprint/exit: lỗi hợp lệ = in thông điệp rồi `assert false` (exit 101).
-use std.str
+use std/str
 
 fn in_huong_dan():
     print("dùng: vis run web/server/static/content/examples/cli-chao.vis -- --ten TEN [--so-lan N] [--nga] [--giup]")

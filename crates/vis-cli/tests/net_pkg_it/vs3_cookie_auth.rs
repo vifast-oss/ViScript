@@ -139,7 +139,7 @@ fn basic_auth_dung_va_khong_lo_credential() {
     std::fs::write(
         &p,
         format!(
-            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.http\n\
+            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/http\n\
              match http.get(\"http://user:pass@{}/auth\"):\n\
              \x20   Ok(s): print(s)\n\
              \x20   Err(e): print(e)\n",
@@ -169,7 +169,7 @@ fn strict_caps_kiem_localhost() {
     std::fs::write(
         &p,
         format!(
-            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.http\n\
+            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/http\n\
              fn main(net: cap[Net] @ \"localhost\"):\n\
              \x20   match http.get(\"http://localhost:{port}/x\"):\n\
              \x20       Ok(s): print(s)\n\
@@ -190,7 +190,7 @@ fn strict_caps_kiem_localhost() {
     std::fs::write(
         &p2,
         format!(
-            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.http\n\
+            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/http\n\
              fn main():\n\
              \x20   match http.get(\"http://localhost:{port}/x\"):\n\
              \x20       Ok(s): print(s)\n\

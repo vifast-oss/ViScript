@@ -15,7 +15,7 @@ cắt, hex, base64, băm/HMAC và các bẫy nhị phân — phần băm/rand n�
 - So sánh `bytes == bytes` và `<` theo thứ tự từ điển; `bytes == "abc"` là `VS0412`.
 
 ```python
-use std.bytes
+use std/bytes
 
 fn main():
     print(b"Vi")
@@ -48,7 +48,7 @@ buộc để gọi `crypto.sha256_bytes`, `base64.encode`, `crypto.hex_encode` (
 `list[int]`, **không** nhận `bytes`).
 
 ```python
-use std.bytes
+use std/bytes
 
 fn main():
     let b = bytes.from_str("ViScript ✓")
@@ -79,7 +79,7 @@ fn main():
   base64 trước.
 
 ```python
-use std.bytes
+use std/bytes
 
 fn main():
     let bad = match bytes.from_list([255]):
@@ -107,7 +107,7 @@ fn main():
 - `decode_str` giải mã UTF-8; byte không hợp lệ ⇒ `Err` (dùng `decode` nếu cần byte thô).
 
 ```python
-use std.base64
+use std/base64
 
 fn main():
     print(base64.encode_str("foo"))
@@ -135,8 +135,8 @@ fn main():
   0-based).
 
 ```python
-use std.bytes
-use std.crypto
+use std/bytes
+use std/crypto
 
 fn main():
     print(crypto.sha256("abc"))

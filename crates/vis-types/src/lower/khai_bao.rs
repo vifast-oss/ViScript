@@ -155,6 +155,7 @@ impl<'a> Lowerer<'a> {
                             },
                             item: b.item,
                             alias: b.alias,
+                            is_pub: b.is_pub,
                             span: b.span,
                         })
                     })

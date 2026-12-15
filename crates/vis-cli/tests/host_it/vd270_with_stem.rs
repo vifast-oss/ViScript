@@ -160,7 +160,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn thay_than_giu_phan_mo_rong() {
     dung(
         "pws-co-ext",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_stem("a/b.txt", "c"))
@@ -188,7 +188,7 @@ fn main():
 fn khong_co_phan_mo_rong() {
     dung(
         "pws-khong-ext",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_stem("a/b", "c"))
@@ -218,7 +218,7 @@ fn main():
 fn ten_bat_dau_bang_cham() {
     dung(
         "pws-cham-dau",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_stem(".gitignore", "c"))
@@ -241,7 +241,7 @@ fn main():
 fn slash_cuoi() {
     dung(
         "pws-slash-cuoi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_stem("a/b.txt/", "c"))
@@ -263,7 +263,7 @@ fn main():
 fn khong_co_ten_tep() {
     dung(
         "pws-khong-ten",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_stem("", "c"))
@@ -287,7 +287,7 @@ fn main():
 fn stem_rong_va_dau_cham_cuoi() {
     dung(
         "pws-stem-rong",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_stem("a/b.txt", ""))
@@ -311,7 +311,7 @@ fn main():
 fn stem_nguyen_van() {
     dung(
         "pws-stem-nguyen-van",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_stem("a/b.txt", "c.d"))
@@ -336,7 +336,7 @@ fn main():
 fn unicode_giu_nguyen_scalar() {
     dung(
         "pws-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_stem("thư/mục/tệp.txt", "mới"))
@@ -359,7 +359,7 @@ fn main():
 fn bat_bien_stem_va_ext() {
     dung(
         "pws-bat-bien",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     let ps = ["a/b.txt", "a/b.tar.gz", ".gitignore", "a/.a.b", "foo.", "a/b", "/a/b.txt", "a/b/", "thư/tệp.txt"]
@@ -377,7 +377,7 @@ fn main():
 // ===========================================================================
 
 /// `p.with_stem(...)` **không** phải sugar: `str` không có trường `with_stem` ⇒ `VS0403`,
-/// kể cả khi đã `use std.path`.
+/// kể cả khi đã `use std/path`.
 #[test]
 fn khong_sugar_module_only() {
     for (tag, src) in [
@@ -391,7 +391,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "pws-sugar-co-use",
-            "use std.path\n\nfn main():\n    print(\"a.txt\".with_stem(\"c\"))\n",
+            "use std/path\n\nfn main():\n    print(\"a.txt\".with_stem(\"c\"))\n",
         ),
     ] {
         tu_choi(tag, src, "VS0403");
@@ -416,7 +416,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             "VS0401",
         ),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -431,7 +431,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "pws-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_stem("a/b.txt", "c"))

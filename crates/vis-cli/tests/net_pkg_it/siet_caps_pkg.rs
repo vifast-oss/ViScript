@@ -60,7 +60,7 @@ fn ca(d: &Path, them: &[&str], tep: &str) -> (i32, String, String) {
     r1
 }
 
-/// Cài gói `http` từ registry mẫu ⇒ `.vis/pkg/**` + `vis.lock` (để `use pkg.http` nạp được).
+/// Cài gói `http` từ registry mẫu ⇒ `.vis/pkg/**` + `vis.lock` (để `use pkg/http` nạp được).
 fn cai_http(d: &Path) {
     let (c, _o, e) = chay(
         d,
@@ -90,7 +90,7 @@ fn co_pkg_thieu_cap_bao_vs0604() {
     ghi(&d.join("a.txt"), "x");
     ghi(
         &d.join("f.vis"),
-        "use std.fs\nfrom pkg.http use http_version\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n    print(http_version())\n",
+        "use std/fs\nfrom pkg/http use http_version\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n    print(http_version())\n",
     );
     let (c, out, err) = ca(&d, &[], "f.vis");
     assert_eq!(c, 2, "stderr: {err}");
@@ -108,7 +108,7 @@ fn thoat_bang_no_strict_caps_chay_va_canh_bao_mot_dong() {
     ghi(&d.join("a.txt"), "x");
     ghi(
         &d.join("f.vis"),
-        "use std.fs\nfrom pkg.http use http_version\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n    print(http_version())\n",
+        "use std/fs\nfrom pkg/http use http_version\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n    print(http_version())\n",
     );
     let (c, out, err) = ca(&d, &["--no-strict-caps"], "f.vis");
     assert_eq!(c, 0, "stderr: {err}");
@@ -131,7 +131,7 @@ fn khong_pkg_van_siet_mac_dinh() {
     ghi(&d.join("a.txt"), "x");
     ghi(
         &d.join("f.vis"),
-        "use std.fs\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n",
+        "use std/fs\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n",
     );
     let (c, _out, err) = ca(&d, &[], "f.vis");
     assert_eq!(c, 2, "mặc định v2.0 phải siết: {err}");
@@ -152,7 +152,7 @@ fn strict_caps_tuong_minh_van_siet() {
     ghi(&d.join("a.txt"), "x");
     ghi(
         &d.join("f.vis"),
-        "use std.fs\nuse pkg.http\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n",
+        "use std/fs\nuse pkg/http\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n",
     );
     let (c, out, err) = ca(&d, &["--strict-caps"], "f.vis");
     assert_eq!(c, 2, "stderr: {err}");
@@ -169,7 +169,7 @@ fn co_pkg_khong_cham_cap_ma_van_thoat_thi_canh_bao() {
     cai_http(&d);
     ghi(
         &d.join("f.vis"),
-        "from pkg.http use http_version\n\nfn main():\n    print(http_version())\n",
+        "from pkg/http use http_version\n\nfn main():\n    print(http_version())\n",
     );
     let (c, out, err) = ca(&d, &[], "f.vis");
     assert_eq!(c, 0, "không chạm fs/net ⇒ chạy được: {err}");
@@ -201,7 +201,7 @@ fn co_pkg_va_khai_du_cap_thi_chay() {
     ghi(
         &d.join("f.vis"),
         &format!(
-            "use std.fs\nfrom pkg.http use http_version\n\nfn main(d: cap[Dir] @ p\"{}\"):\n    print(fs.exists(\"{}/a.txt\"))\n    print(http_version())\n",
+            "use std/fs\nfrom pkg/http use http_version\n\nfn main(d: cap[Dir] @ p\"{}\"):\n    print(fs.exists(\"{}/a.txt\"))\n    print(http_version())\n",
             r.display().to_string().replace('\\', "/"),
             r.display().to_string().replace('\\', "/")
         ),
@@ -220,7 +220,7 @@ fn hai_co_mau_thuan_exit_2() {
     cai_http(&d);
     ghi(
         &d.join("f.vis"),
-        "use pkg.http\n\nfn main():\n    print(1)\n",
+        "use pkg/http\n\nfn main():\n    print(1)\n",
     );
     let (c, out, err) = chay(&d, &["run", "--strict-caps", "--no-strict-caps", "f.vis"]);
     assert_eq!(c, 2, "stderr: {err}");
@@ -230,7 +230,7 @@ fn hai_co_mau_thuan_exit_2() {
 }
 
 /// (h) **Ca thứ 8 (VD-133, 23b §2)** — chương trình có **`use` module nội bộ** (`use ./util`) +
-/// `use std.fs`, **không** `pkg.*`, **không** khai `cap`, đọc một tệp ⇒ chạy được, **không** `VS0604`.
+/// `use std/fs`, **không** `pkg.*`, **không** khai `cap`, đọc một tệp ⇒ chạy được, **không** `VS0604`.
 ///
 /// Đây là ca khoá câu: "chương trình có `use` nhưng **không** dùng `pkg.*` phải giữ hành vi cũ về
 /// caps". Sự tồn tại của `use`, kể cả `use` module nội bộ (kéo theo `NamePolicy::Strict`), **không**
@@ -246,7 +246,7 @@ fn use_module_noi_bo_va_std_nhung_khong_pkg_giu_hanh_vi_cu() {
     ghi(&d.join("util.vis"), "pub fn g() -> int:\n    7\n");
     ghi(
         &d.join("f.vis"),
-        "from ./util use g\nuse std.fs\n\nfn main():\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n            print(g())\n        Err(e):\n            print(\"err\")\n",
+        "from ./util use g\nuse std/fs\n\nfn main():\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n            print(g())\n        Err(e):\n            print(\"err\")\n",
     );
     // `track/v2.0` (`ADR-014` #33): **không** cần `pkg.*` cũng siết ⇒ `VS0604` khi thiếu `cap[Dir]`.
     let (c, _out, err) = ca(&d, &[], "f.vis");

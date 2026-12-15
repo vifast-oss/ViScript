@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::process::Command;
 
 const CHUONG_TRINH: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.log
+use std/log
 
 fn main():
     match log.debug("bỏ"):

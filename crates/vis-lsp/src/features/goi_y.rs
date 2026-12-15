@@ -270,10 +270,21 @@ fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>
 /// xử lý trước nên không bị ghi đè.
 fn goi_y_module(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
     let text = &kq.text;
+    let recv = nhan_sau_cham(text, byte)?;
+    let recv_trim = recv.trim();
+    // **ST-872b (VD-896)**: ưu tiên khóa đường dẫn đầy đủ `web.router` cho sub-namespace.
+    let khoa_ns = kq
+        .ns_goi_y
+        .iter()
+        .find(|(a, _)| a == recv_trim)
+        .or_else(|| {
+            let ten = recv_trim.rsplit('.').next()?.trim();
+            kq.ns_goi_y.iter().find(|(a, _)| a == ten)
+        });
     let ten = ten_cuoi_sau_cham(text, byte)?;
     // **ST-868 (VD-894)**: namespace đã `use` (kể cả `as` / `../` / thư mục con) ⇒ gợi ý thành
-    // viên của đúng module đích (`use ./util as u` ⇒ `u.`; `use std.fs as f` ⇒ `f.`).
-    if let Some((_, members)) = kq.ns_goi_y.iter().find(|(a, _)| a == &ten) {
+    // viên của đúng module đích (`use ./util as u` ⇒ `u.`; `use std/fs as f` ⇒ `f.`).
+    if let Some((_, members)) = khoa_ns {
         let mut ds: Vec<GoiY> = members
             .iter()
             .filter(|g| g.label.starts_with(tien_to))

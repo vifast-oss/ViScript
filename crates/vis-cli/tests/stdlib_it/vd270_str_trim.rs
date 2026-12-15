@@ -17,7 +17,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `target/debug/vis` dựng từ cây này @ `4babfb0`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.str, 3 lời gọi
+//! $ vis check probe.vis                    # có use std/str, 3 lời gọi
 //! TAP version 13
 //! 1..1
 //! not ok 1 - /tmp/opencode/vd270-strtrim-red/probe.vis
@@ -152,7 +152,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn ascii_tap_ky_tu() {
     dung(
         "ascii",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.trim_matches("--x--", "-"))
@@ -175,7 +175,7 @@ fn main():
 fn unicode_va_emoji_theo_scalar() {
     dung(
         "unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.trim_matches("đ😀đxđ😀đ", "đ😀"))
@@ -198,7 +198,7 @@ fn main():
 fn chars_rong_va_toan_bo_stripped() {
     dung(
         "rong-toan-bo",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.char_count(str.trim_matches("abc", "")))
@@ -224,7 +224,7 @@ fn main():
 fn chi_mot_phia() {
     dung(
         "mot-phia",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.trim_start_matches("  x  ", " "))
@@ -238,7 +238,7 @@ fn main():
 }
 
 // ===========================================================================
-// 5 — sugar phương thức R5c (không cần `use std.str`)
+// 5 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 #[test]
@@ -267,7 +267,7 @@ fn sugar_phuong_thuc_khong_can_use() {
 fn ket_qua_la_str() {
     dung(
         "kieu-str",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let a: str = str.trim_matches("--x--", "-")
@@ -302,12 +302,12 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-4", "str.trim_end_matches(\"a\")", "VS0401"),
         ("sugar-kieu", "\"a\".trim_matches(1)", "VS0412"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
     tu_choi(
         "ket-qua-sang-int",
-        "use std.str\n\nfn main():\n    let x: int = str.trim_matches(\"abc\", \"a\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: int = str.trim_matches(\"abc\", \"a\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

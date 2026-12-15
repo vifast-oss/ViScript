@@ -167,7 +167,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn rong_va_goc_tuyet_doi() {
     dung(
         "pa-rong-goc",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     let z = path.ancestors("")
@@ -193,7 +193,7 @@ fn main():
 fn tuong_doi_bo_slash_cuoi() {
     dung(
         "pa-tuong-doi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.ancestors("a"))
@@ -220,7 +220,7 @@ fn main():
 fn tuyet_doi_goc_la_cuoi() {
     dung(
         "pa-tuyet-doi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.ancestors("/a"))
@@ -246,7 +246,7 @@ fn main():
 fn cham_va_cham_cham_nguyen_van() {
     dung(
         "pa-cham",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.ancestors("."))
@@ -271,7 +271,7 @@ fn main():
 fn unicode_giu_nguyen_scalar() {
     dung(
         "pa-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.ancestors("thư/mục/tệp.txt"))
@@ -292,7 +292,7 @@ fn main():
 fn backslash_va_nul_la_ky_tu_thuong() {
     dung(
         "pa-thuong",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.ancestors("a\\b"))
@@ -313,7 +313,7 @@ fn main():
 fn ket_qua_la_list_str_that() {
     dung(
         "pa-list-str",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     let xs: list[str] = path.ancestors("a/b/c")
@@ -333,7 +333,7 @@ fn main():
 // ===========================================================================
 
 /// `p.ancestors()` **không** phải sugar: `str` không có trường `ancestors` ⇒ `VS0403`,
-/// kể cả khi đã `use std.path`.
+/// kể cả khi đã `use std/path`.
 #[test]
 fn khong_sugar_module_only() {
     for (tag, src) in [
@@ -347,7 +347,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "pa-sugar-co-use",
-            "use std.path\n\nfn main():\n    print(\"a/b\".ancestors())\n",
+            "use std/path\n\nfn main():\n    print(\"a/b\".ancestors())\n",
         ),
     ] {
         tu_choi(tag, src, "VS0403");
@@ -367,7 +367,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("pa-arity-0", "path.ancestors()", "VS0401"),
         ("pa-arity-2", "path.ancestors(\"a\", \"b\")", "VS0401"),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -382,7 +382,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "pa-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.ancestors(""))

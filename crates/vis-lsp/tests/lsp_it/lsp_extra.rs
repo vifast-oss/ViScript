@@ -178,7 +178,7 @@ fn lsp_folding_range_hai_ham() {
 /// Ca 36 — `fs.` ⇒ gợi ý hàm của `std.fs` (kể cả helper mới).
 #[test]
 fn lsp_completion_sau_module_fs() {
-    let text = "use std.fs\n\nfs.";
+    let text = "use std/fs\n\nfs.";
     let vao = format!(
         "{}{}{}",
         khung(&init()),
@@ -198,7 +198,7 @@ fn lsp_completion_sau_module_fs() {
 /// Ca 37 — `sqlite.` ⇒ gợi ý `query_one`.
 #[test]
 fn lsp_completion_sau_module_sqlite() {
-    let text = "use std.sqlite\n\nsqlite.";
+    let text = "use std/sqlite\n\nsqlite.";
     let vao = format!(
         "{}{}{}",
         khung(&init()),
@@ -320,7 +320,7 @@ fn lsp_document_highlight_dem_hai() {
 /// Ca — `std.` ⇒ gợi ý module (`fs`, `str`, …), không chỉ hàm sau `fs.`.
 #[test]
 fn lsp_completion_sau_std_lieu_module() {
-    let text = "use std.fs\n\nstd.";
+    let text = "use std/fs\n\nstd.";
     let vao = format!(
         "{}{}{}",
         khung(&init()),

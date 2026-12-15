@@ -10,7 +10,7 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.json
+use std/json
 
 fn main():
     let j = match json.decode(r"""{"a":{"b":[10,20]},"a/b":3,"x":{"y":1},"k":null}"""):

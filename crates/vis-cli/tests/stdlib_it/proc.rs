@@ -13,8 +13,8 @@ fn chay_voi(engine: &str, strict: bool) -> (i32, String, String) {
     let vis = esc(env!("CARGO_BIN_EXE_vis"));
     let src = format!(
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.proc
-use std.str
+use std/proc
+use std/str
 
 fn main():
     match proc.run("{vis}", ["--version"], ""):
@@ -86,7 +86,7 @@ fn proc_exit_va_pid_tren_hai_engine() {
         std::fs::write(
             &p,
             r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.proc
+use std/proc
 
 fn main():
     print("truoc")
@@ -116,7 +116,7 @@ fn main():
         let p2: PathBuf = d.0.join("proc_exit_ngoai_dai.vis");
         std::fs::write(
             &p2,
-            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.proc\n\nfn main():\n    proc.exit(256)\n",
+            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/proc\n\nfn main():\n    proc.exit(256)\n",
         )
         .expect("ghi tệp");
         let o2 = Command::new(env!("CARGO_BIN_EXE_vis"))

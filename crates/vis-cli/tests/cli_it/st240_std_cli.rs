@@ -66,7 +66,7 @@ fn sort_nan_bao_loi_khong_sap_mot_phan() {
     viet(
         &d,
         "sort.vis",
-        "use std.list\nprint(list.sort([3.0, 0.0/0.0, 1.0, 2.0]))\n",
+        "use std/list\nprint(list.sort([3.0, 0.0/0.0, 1.0, 2.0]))\n",
     );
     for (ma, out, err) in chay_hai(&d, "sort.vis") {
         assert_ne!(ma, 0, "sort NaN phải lỗi: {out} / {err}");
@@ -82,7 +82,7 @@ fn sort_nan_bao_loi_khong_sap_mot_phan() {
 #[test]
 fn sort_mot_phan_tu_nan_cung_bao_loi() {
     let d = tam("sort1");
-    viet(&d, "s.vis", "use std.list\nprint(list.sort([0.0/0.0]))\n");
+    viet(&d, "s.vis", "use std/list\nprint(list.sort([0.0/0.0]))\n");
     for (ma, out, err) in chay_hai(&d, "s.vis") {
         assert_ne!(ma, 0, "phần tử đơn NaN cũng phải lỗi: {out}");
         assert!(err.contains("VS0501"), "{err}");
@@ -98,7 +98,7 @@ fn json_float_giu_dau_va_zero_dau_bi_tu_choi() {
         &d,
         "j.vis",
         concat!(
-            "use std.json\n",
+            "use std/json\n",
             "print(json.encode(1.0))\n",
             "match json.decode(\"01\"):\n",
             "  Ok(v): print(\"chuoi01\")\n",
@@ -122,7 +122,7 @@ fn json_non_finite_va_path_goc() {
     viet(
         &d,
         "p.vis",
-        "use std.path\nprint(path.basename(\"/\"))\nprint(path.dirname(\"/\"))\n",
+        "use std/path\nprint(path.basename(\"/\"))\nprint(path.dirname(\"/\"))\n",
     );
     for (ma, out, err) in chay_hai(&d, "p.vis") {
         assert_eq!(ma, 0, "{err}");
@@ -133,14 +133,14 @@ fn json_non_finite_va_path_goc() {
     viet(
         &d,
         "r.vis",
-        "use std.path\nprint(path.basename(\"\"))\nprint(path.dirname(\"\"))\n",
+        "use std/path\nprint(path.basename(\"\"))\nprint(path.dirname(\"\"))\n",
     );
     for (ma, out, _) in chay_hai(&d, "r.vis") {
         assert_eq!(ma, 0);
         assert_eq!(out, "\n.\n", "{out}");
     }
     // #169 (đóng ở ST-238), đổi kênh ở VD-582 — kiểm tích hợp: non-finite thành `Err` dữ liệu.
-    viet(&d, "nf.vis", "use std.json\nprint(json.encode(0.0/0.0))\n");
+    viet(&d, "nf.vis", "use std/json\nprint(json.encode(0.0/0.0))\n");
     for (ma, out, err) in chay_hai(&d, "nf.vis") {
         assert_eq!(ma, 0, "non-finite giờ là Err dữ liệu, không trap: {err}");
         assert!(
@@ -265,7 +265,7 @@ fn check_json_warning_mem_tra_ok_va_exit_zero() {
     viet(
         &d,
         "w.vis",
-        "use std.str\n\nfn main():\n    let str = \"z\"\n    print(str)\n",
+        "use std/str\n\nfn main():\n    let str = \"z\"\n    print(str)\n",
     );
     let tap = mot(&d, &["check", "w.vis"]);
     let js = mot(&d, &["check", "--json", "w.vis"]);

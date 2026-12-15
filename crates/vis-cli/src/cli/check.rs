@@ -114,7 +114,13 @@ fn goi_y_use_std(
     let mut off = 0usize;
     for line in text.split_inclusive('\n') {
         let t = line.trim();
-        if t.is_empty() || t.starts_with('#') || t.starts_with("use ") || t.starts_with("from ") {
+        if t.is_empty()
+            || t.starts_with('#')
+            || t.starts_with("use ")
+            || t.starts_with("from ")
+            || t.starts_with("pub use ")
+            || t.starts_with("pub from ")
+        {
             off += line.len();
         } else {
             break;
@@ -122,8 +128,8 @@ fn goi_y_use_std(
     }
     let (line, col) = vis_loader::modules::vi_tri(text, vis_syntax::Span::new(off, off));
     Some(GoiYSua {
-        title: format!("Thêm `use std.{m}`"),
-        replacement: format!("use std.{m}\n"),
+        title: format!("Thêm `use std/{m}`"),
+        replacement: format!("use std/{m}\n"),
         line,
         col,
         end_line: line,

@@ -20,7 +20,7 @@
 //! RED-BEFORE (ghi lúc làm VD-270, trước khi thêm hàm):
 //!
 //! ```text
-//! $ vis check probe.vis                    # use std.fs + fs.canonicalize("x")
+//! $ vis check probe.vis                    # use std/fs + fs.canonicalize("x")
 //! not ok 1 - probe.vis
 //! # VS0301 5:11 module `std.fs` không có hàm `canonicalize`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2 (cùng lỗi)
@@ -211,8 +211,8 @@ fn tep_thu_muc_that_tuong_doi_tuyet_doi_va_cham_dia() {
     let abs_thu_muc = duong(&d.join("thu-muc"));
 
     let src = format!(
-        r#"use std.fs
-use std.path
+        r#"use std/fs
+use std/path
 
 fn main():
     for p in ["tep.txt", "./tep.txt", "thu-muc/../tep.txt", "thu-muc", ".", "thu-muc/..", "{abs_tep}", "{abs_thu_muc}"]:
@@ -241,8 +241,8 @@ fn khac_path_normalize_thuan_tu_vung() {
     std::fs::write(d.join("b"), "x").expect("ghi b");
     let b = canon(&d.join("b"));
 
-    let src = r#"use std.fs
-use std.path
+    let src = r#"use std/fs
+use std/path
 
 fn main():
     print(path.normalize("a/../b"))
@@ -307,7 +307,7 @@ fn symlink_trong_root_duoc_phan_giai_va_dangling_la_err() {
     let tep = canon(&d.join("tep.txt"));
     let thu_muc = canon(&d.join("thu-muc"));
 
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     for p in ["link-tep", "link-thu-muc", "link1", "link2", "link-missing"]:
@@ -339,7 +339,7 @@ fn dich_khong_utf8_la_err() {
         eprintln!("bỏ qua: nền không tạo được symlink ({e})");
         return;
     }
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     match fs.canonicalize("link-khong-utf8"):
@@ -363,7 +363,7 @@ fn main():
 fn rong_thieu_enotdir_la_err_khong_trap() {
     let d = tam("thieu");
     std::fs::write(d.join("tep.txt"), "x").expect("ghi tệp");
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     for p in ["", "khong-co", "khong/co", "tep.txt/con"]:
@@ -404,7 +404,7 @@ fn quyen_doc_trong_root_khong_can_write() {
         format!("\"{r}/tep.txt\", \"{r}/thu-muc\"")
     };
     let src = format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    for p in [{danh_sach}]:\n        match fs.canonicalize(p):\n            Ok(t):\n                print(t)\n            Err(e):\n                print(\"err\")\n    print(\"xong\")\n"
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    for p in [{danh_sach}]:\n        match fs.canonicalize(p):\n            Ok(t):\n                print(t)\n            Err(e):\n                print(\"err\")\n    print(\"xong\")\n"
     );
     let ky_vong = if co_link {
         format!("{tep}\n{thu_muc}\n{tep}\nxong\n")
@@ -436,12 +436,12 @@ fn quyen_ngoai_root_bi_chan() {
     std::fs::create_dir_all(&root).expect("root");
     std::fs::write(d.join("ngoai.txt"), "bi mat").expect("tệp ngoài");
     let mut chuong_trinh = vec![format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{root_disp}\"):\n    match fs.canonicalize(\"{root_disp}/../ngoai.txt\"):\n        Ok(t):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{root_disp}\"):\n    match fs.canonicalize(\"{root_disp}/../ngoai.txt\"):\n        Ok(t):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
         root_disp = duong(&root)
     )];
     if tao_link_tep(Path::new("../ngoai.txt"), &root.join("link-ra-ngoai")).is_ok() {
         chuong_trinh.push(format!(
-            "use std.fs\n\nfn main(r: cap[Dir] @ p\"{root_disp}\"):\n    match fs.canonicalize(\"{root_disp}/link-ra-ngoai\"):\n        Ok(t):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
+            "use std/fs\n\nfn main(r: cap[Dir] @ p\"{root_disp}\"):\n    match fs.canonicalize(\"{root_disp}/link-ra-ngoai\"):\n        Ok(t):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n",
             root_disp = duong(&root)
         ));
     } else {
@@ -497,7 +497,7 @@ fn mock_host_luon_err() {
     let mock = r#"{ "files": { "a.txt": "abc" }, "dirs": { "thu-muc": [] } }"#;
     let m = d.join("mock.json");
     std::fs::write(&m, mock).expect("ghi kịch bản mock");
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     for p in ["a.txt", "thu-muc", "thieu", ""]:
@@ -543,7 +543,7 @@ fn main():
 // ===========================================================================
 
 /// `p.canonicalize()` **không** phải sugar (giống `fs.read`/`fs.read_link`): `str` không có trường
-/// `canonicalize` ⇒ `VS0403`, kể cả khi đã `use std.fs`.
+/// `canonicalize` ⇒ `VS0403`, kể cả khi đã `use std/fs`.
 #[test]
 fn khong_sugar_module_only() {
     let d = tam("sugar");
@@ -558,7 +558,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "sugar-co-use",
-            "use std.fs\n\nfn main():\n    print(\"a\".canonicalize())\n",
+            "use std/fs\n\nfn main():\n    print(\"a\".canonicalize())\n",
         ),
     ] {
         tu_choi(&d, tag, src, "VS0403");
@@ -580,7 +580,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "fs.canonicalize()", "VS0401"),
         ("arity-2", "fs.canonicalize(\"a\", \"b\")", "VS0401"),
     ] {
-        let src = format!("use std.fs\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/fs\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(&d, tag, &src, ma);
     }
     let _ = std::fs::remove_dir_all(&d);

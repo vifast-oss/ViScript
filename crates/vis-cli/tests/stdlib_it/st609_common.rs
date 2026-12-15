@@ -38,7 +38,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn csv_encode_records_parity() {
-    let src = r#"use std.csv
+    let src = r#"use std/csv
 
 fn main():
     let recs: list[map[str, str]] = [{"ten": "An", "diem": "8"}, {"ten": "Bình, \"B\"", "diem": "9"}]

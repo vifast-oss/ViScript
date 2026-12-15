@@ -31,7 +31,7 @@ WASM = TARGET / "wasm32-wasip1/release/vis-wasm-run.wasm"
 CORPUS = ROOT / "test/conformance"
 WASM_STACK_MB = int(os.environ.get("VIS_WASM_STACK_MB", "12"))
 NODE_STACK_KB = int(os.environ.get("VIS_WASM_NODE_STACK_KB", "4096"))
-BO_QUA = ("use std.fs", "use std.net", "use std.sqlite", "use std.proc", "use pkg.", "use ./")
+BO_QUA = ("use std/fs", "use std/net", "use std/sqlite", "use std/proc", "use pkg/", "use ./")
 
 NODE_DRIVER = r"""
 import { WASI } from 'node:wasi';

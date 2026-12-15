@@ -9,7 +9,7 @@
 //! - Đơn vị là **scalar**, không byte/grapheme: dấu kết hợp `U+0301` **không** phải khoảng
 //!   trắng nên `" \u{301} "` ⇒ `false`.
 //! - Không trap, không cấp phát, O(số scalar), dừng ở scalar không phải khoảng trắng đầu tiên.
-//! - Chữ ký `(str) -> bool`; sugar R5c `s.is_blank()` chạy **không** cần `use std.str`.
+//! - Chữ ký `(str) -> bool`; sugar R5c `s.is_blank()` chạy **không** cần `use std/str`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so **byte** stdout/stderr/exit;
 //! ca âm chạy `vis check` + cả hai engine.
@@ -151,7 +151,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn rong_va_khoang_trang_ascii() {
     dung(
         "ascii",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_blank(""))
@@ -181,7 +181,7 @@ fn main():
 fn khoang_trang_unicode() {
     dung(
         "unicode-ws",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_blank("\u{00A0}"))
@@ -208,7 +208,7 @@ fn main():
 fn hon_hop_khoang_trang() {
     dung(
         "hon-hop",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_blank(" \t\r\n\u{00A0}\u{3000}"))
@@ -229,7 +229,7 @@ fn main():
 fn khong_blank() {
     dung(
         "khong-blank",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_blank("a"))
@@ -260,7 +260,7 @@ fn main():
 fn unicode_va_khoang_trang() {
     dung(
         "unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_blank("xin chào"))
@@ -313,7 +313,7 @@ fn sugar_phuong_thuc_khong_can_use() {
 fn kieu_tra_bool_qua_bien_gan() {
     dung(
         "kieu",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let a: bool = str.is_blank("")
@@ -336,12 +336,12 @@ fn main():
 fn sai_kieu_bi_chan() {
     tu_choi(
         "sai-kieu-doi-so",
-        "use std.str\n\nfn main():\n    print(str.is_blank(1))\n",
+        "use std/str\n\nfn main():\n    print(str.is_blank(1))\n",
         "VS0412",
     );
     tu_choi(
         "ket-qua-sang-int",
-        "use std.str\n\nfn main():\n    let x: int = str.is_blank(\" \")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: int = str.is_blank(\" \")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
@@ -364,7 +364,7 @@ fn sai_so_doi_bi_chan() {
         ("sugar-thua", "\"a\".is_blank(1)"),
         ("sugar-thua-str", "\"a\".is_blank(\"b\")"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    print({call})\n");
+        let src = format!("use std/str\n\nfn main():\n    print({call})\n");
         tu_choi(tag, &src, "VS0401");
     }
 }

@@ -158,7 +158,7 @@ vis run --interp hello.vis   # 参照エンジン（低速）
 `v0.1.0`以降、ViScriptは**デフォルトで権限保護を有効にします（`--strict-caps`）**。プログラムは、`main`に権限`cap[...]`を宣言していない限り、勝手にファイルを読み書きしたりネットワークを呼び出したりできません：
 
 ```python title="ViScript"
-use std.fs
+use std/fs
 
 fn main(du_lieu: cap[Dir] @ p"./data") -> Result[(), Error]:
     let noi_dung = fs.read("./data/ghi-chu.txt")?
@@ -369,7 +369,7 @@ Err(0で割る)
 ### 組み込みの単位とJSON
 
 ```python title="ViScript"
-use std.json
+use std/json
 
 type Loan:
     name: str

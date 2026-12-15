@@ -9,7 +9,7 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.url
+use std/url
 
 fn main():
     match url.parse("https://user:pass@example.com:8080/p/a?q=1#f"):

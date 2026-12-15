@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.sqlite
+use std/sqlite
 
 # Mọi PRAGMA ngoài allow-list (`table_info` + đọc `user_version`) đều bị chặn — kể cả
 # ghi `user_version`, `temp_store`, `journal_mode`, `synchronous`, `cache_size`.

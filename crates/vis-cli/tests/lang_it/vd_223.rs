@@ -56,12 +56,12 @@ fn ten_cu_phap_flag_hop_le_ca_hai_duong() {
     }
 }
 
-/// (2) `let str = …` với `use std.str` ⇒ **cảnh báo `VS0211`** (không chặn), cả hai đường cùng byte.
+/// (2) `let str = …` với `use std/str` ⇒ **cảnh báo `VS0211`** (không chặn), cả hai đường cùng byte.
 #[test]
 fn trung_ten_module_std_ra_vs0211() {
     let d = tam("shadow");
     let p = d.join("shadow.vis");
-    std::fs::write(&p, "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.str\n\nfn main():\n    let str = \"z\"\n    print(str)\n").expect("ghi");
+    std::fs::write(&p, "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/str\n\nfn main():\n    let str = \"z\"\n    print(str)\n").expect("ghi");
     for engine in ["", "--vm"] {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
         c.arg("run").arg("--no-strict-caps").arg("--no-cache");
@@ -81,7 +81,7 @@ fn trung_ten_module_std_ra_vs0211() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// (3) Không `use std.str` ⇒ không cảnh báo VS0211 (tên `str` bình thường).
+/// (3) Không `use std/str` ⇒ không cảnh báo VS0211 (tên `str` bình thường).
 #[test]
 fn khong_use_thi_khong_canh_bao() {
     let src = "fn main():\n    let str = \"z\"\n    print(str)\n";
@@ -97,10 +97,10 @@ fn khong_use_thi_khong_canh_bao() {
     }
 }
 
-/// (4) **std module call giữ nguyên**: `str.upper(...)` khi đã `use std.str` vẫn là std, không upstream.
+/// (4) **std module call giữ nguyên**: `str.upper(...)` khi đã `use std/str` vẫn là std, không upstream.
 #[test]
 fn std_call_van_giu_nguyen_sau_dang_ky_bien() {
-    let src = "use std.str\n\nfn main():\n    print(str.upper(\"việt\"))\n    let s = \"z\"\n    print(str.join([\"a\", \"b\"], \"-\"))\n";
+    let src = "use std/str\n\nfn main():\n    print(str.upper(\"việt\"))\n    let s = \"z\"\n    print(str.join([\"a\", \"b\"], \"-\"))\n";
     let [a, b] = chay_ca_hai("keepstd", src);
     for r in [&a, &b] {
         assert_eq!(r.0, 0, "{r:?}");
@@ -113,7 +113,7 @@ fn std_call_van_giu_nguyen_sau_dang_ky_bien() {
 fn goi_tran_str_sau_bien_tru_vs0412() {
     let d = tam("callshadow");
     let p = d.join("callshadow.vis");
-    std::fs::write(&p, "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.str\n\nfn main():\n    let str = \"z\"\n    print(str(\"a\"))\n").expect("ghi");
+    std::fs::write(&p, "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/str\n\nfn main():\n    let str = \"z\"\n    print(str(\"a\"))\n").expect("ghi");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
         .arg("--no-strict-caps")

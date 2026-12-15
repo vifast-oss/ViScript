@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Cây tệp tạm dưới env.temp_dir(): walk/glob, copy, size, write_bytes; cuối cùng
 # remove_all dọn cả cây (symlink bên trong bị xoá chính nó, không đi theo).
-use std.env
-use std.fs
-use std.path
-use std.rand
+use std/env
+use std/fs
+use std/path
+use std/rand
 
 fn main():
     let base = match env.temp_dir():

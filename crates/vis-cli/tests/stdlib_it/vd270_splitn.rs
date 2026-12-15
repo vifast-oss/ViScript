@@ -18,14 +18,14 @@
 //!   `str.split("abc", "")` ⇒ `["a", "b", "c"]`).
 //! - `n < 0` là trap `VS0501` nêu `str.splitn`, exit 101 ở **cả hai** engine.
 //! - Chữ ký `(str, str, int) -> list[str]`; sugar R5c `s.splitn(sep, n)` ≡
-//!   `str.splitn(s, sep, n)`, không cần `use std.str`.
+//!   `str.splitn(s, sep, n)`, không cần `use std/str`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `254c03f` + commit report):
 //!
 //! ```text
-//! $ vis check probe.vis                  # use std.str; str.splitn(...), "...".splitn(...)
+//! $ vis check probe.vis                  # use std/str; str.splitn(...), "...".splitn(...)
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -171,7 +171,7 @@ fn trap_ca_hai(tag: &str, src: &str, needle: &str) {
 fn co_ban_toi_da_n_phan() {
     dung(
         "spn-co-ban",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.splitn("a,b,c", ",", 2))
@@ -195,7 +195,7 @@ fn main():
 fn n_bang_khong_va_n_bang_mot() {
     dung(
         "spn-n-01",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.splitn("a,b,c", ",", 0))
@@ -220,7 +220,7 @@ fn main():
 fn dau_phan_cach_cuoi_sinh_phan_rong() {
     dung(
         "spn-trailing",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.splitn("a,b,", ",", 2))
@@ -247,7 +247,7 @@ fn main():
 fn sep_rong_theo_bang_rust() {
     dung(
         "spn-empty-sep",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.splitn("abc", "", 2))
@@ -278,7 +278,7 @@ fn main():
 fn unicode_emoji_khong_cat_scalar() {
     dung(
         "spn-unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.splitn("đ,😀,x", ",", 2))
@@ -295,7 +295,7 @@ fn main():
 }
 
 // ===========================================================================
-// 6 — sugar phương thức R5c (không cần `use std.str`)
+// 6 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.splitn(sep, n)` ≡ `str.splitn(s, sep, n)`; kết quả là `list[str]` thật.
@@ -326,7 +326,7 @@ fn sugar_phuong_thuc_khong_can_use() {
 fn n_am_la_trap_ca_hai_engine() {
     trap_ca_hai(
         "spn-n-am",
-        "use std.str\n\nfn main():\n    print(str.splitn(\"a,b\", \",\", -1))\n",
+        "use std/str\n\nfn main():\n    print(str.splitn(\"a,b\", \",\", -1))\n",
         "str.splitn",
     );
     trap_ca_hai(
@@ -355,7 +355,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-kieu", "\"a\".splitn(1, 2)", "VS0412"),
         ("sugar-kieu-2", "\"a\".splitn(\",\", \"2\")", "VS0412"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -365,12 +365,12 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_la_list_str_that() {
     tu_choi(
         "spn-ket-qua-sang-str",
-        "use std.str\n\nfn main():\n    let x: str = str.splitn(\"a,b\", \",\", 2)\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: str = str.splitn(\"a,b\", \",\", 2)\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "spn-ket-qua-sang-list-int",
-        "use std.str\n\nfn main():\n    let x: list[int] = str.splitn(\"a,b\", \",\", 2)\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: list[int] = str.splitn(\"a,b\", \",\", 2)\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
@@ -408,7 +408,7 @@ fn sugar_sai_arity_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "spn-hai-engine",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let s: str = "a,b,c"

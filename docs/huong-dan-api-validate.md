@@ -13,10 +13,10 @@ Liên quan: [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) (CRUD + `http.j
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.http
-use std.json
-use std.map
-use std.str
+use std/http
+use std/json
+use std/map
+use std/str
 
 type Loi derives Json:
     error: str

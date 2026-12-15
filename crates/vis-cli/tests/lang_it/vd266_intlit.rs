@@ -438,27 +438,27 @@ fn tu_choi_ma(tag: &str, src: &str, ma: &str) {
 fn intfloat_cac_bien_luu_float_that() {
     chay_sach(
         "intfloat-bien",
-        "use std.json\nuse std.math\nconst C: float = 1\nfn mac_dinh(x: float = 1) -> float:\n    x\nfn main():\n    let a: float = 1\n    var b: float = 0x10\n    b = 2\n    print(json.encode(a))\n    print(json.encode(b))\n    print(json.encode(C))\n    print(json.encode(mac_dinh()))\n    print(json.encode(math.abs(a)))\n    let big: float = 9007199254740993\n    print(json.encode(big))\n",
+        "use std/json\nuse std/math\nconst C: float = 1\nfn mac_dinh(x: float = 1) -> float:\n    x\nfn main():\n    let a: float = 1\n    var b: float = 0x10\n    b = 2\n    print(json.encode(a))\n    print(json.encode(b))\n    print(json.encode(C))\n    print(json.encode(mac_dinh()))\n    print(json.encode(math.abs(a)))\n    let big: float = 9007199254740993\n    print(json.encode(big))\n",
         "Ok(1.0)\nOk(2.0)\nOk(1.0)\nOk(1.0)\nOk(1.0)\nOk(9007199254740992.0)\n",
     );
     chay_sach(
         "intfloat-ctor",
-        "use std.json\ntype Ten:\n    x: float\nfn lam() -> Ten:\n    return Ten(x: 1)\nfn main():\n    let a = Ten(x: 1)\n    print(json.encode(a.x))\n    print(json.encode(lam().x))\n    let b: Ten = {x: 1}\n    print(json.encode(b.x))\n    let c = b with x: 2\n    print(json.encode(c.x))\n",
+        "use std/json\ntype Ten:\n    x: float\nfn lam() -> Ten:\n    return Ten(x: 1)\nfn main():\n    let a = Ten(x: 1)\n    print(json.encode(a.x))\n    print(json.encode(lam().x))\n    let b: Ten = {x: 1}\n    print(json.encode(b.x))\n    let c = b with x: 2\n    print(json.encode(c.x))\n",
         "Ok(1.0)\nOk(1.0)\nOk(1.0)\nOk(2.0)\n",
     );
     chay_sach(
         "intfloat-newtype-namedfn",
-        "use std.json\ntype F(float)\nfn main():\n    let x: float = F(1)\n    print(json.encode(x))\n    let f: fn(float) -> float = fn(v: float) -> float: v\n    print(json.encode(f(--v: 1)))\n",
+        "use std/json\ntype F(float)\nfn main():\n    let x: float = F(1)\n    print(json.encode(x))\n    let f: fn(float) -> float = fn(v: float) -> float: v\n    print(json.encode(f(--v: 1)))\n",
         "Ok(1.0)\nOk(1.0)\n",
     );
     chay_sach(
         "intfloat-hop-anh-em",
-        "use std.json\ntype Hop[T]:\n    v: T\nfn main():\n    let xs = [Hop(v: 1.0), Hop(v: 1)]\n    print(json.encode(xs[1].v))\n    var m = {\"a\": Hop(v: 1.0), \"b\": Hop(v: 1)}\n    print(json.encode(m[\"b\"].v))\n",
+        "use std/json\ntype Hop[T]:\n    v: T\nfn main():\n    let xs = [Hop(v: 1.0), Hop(v: 1)]\n    print(json.encode(xs[1].v))\n    var m = {\"a\": Hop(v: 1.0), \"b\": Hop(v: 1)}\n    print(json.encode(m[\"b\"].v))\n",
         "Ok(1.0)\nOk(1.0)\n",
     );
     chay_sach(
         "intfloat-container-tron",
-        "use std.json\nfn main():\n    let xs = [1.0, 1]\n    print(json.encode(xs))\n    let ys: list[float] = [1.0, 2]\n    print(json.encode(ys))\n    var m = {\"a\": 1.0, \"b\": 2}\n    print(json.encode(m))\n",
+        "use std/json\nfn main():\n    let xs = [1.0, 1]\n    print(json.encode(xs))\n    let ys: list[float] = [1.0, 2]\n    print(json.encode(ys))\n    var m = {\"a\": 1.0, \"b\": 2}\n    print(json.encode(m))\n",
         "Ok([1.0,1.0])\nOk([1.0,2.0])\nOk({\"a\":1.0,\"b\":2.0})\n",
     );
 }
@@ -471,17 +471,17 @@ fn intfloat_cac_bien_luu_float_that() {
 fn intfloat_mo_return_container() {
     chay_sach(
         "intfloat-mo-ret",
-        "use std.json\nfn f() -> float:\n    return 1\nfn main():\n    print(json.encode(f()))\n",
+        "use std/json\nfn f() -> float:\n    return 1\nfn main():\n    print(json.encode(f()))\n",
         "Ok(1.0)\n",
     );
     chay_sach(
         "intfloat-mo-list",
-        "use std.json\nfn main():\n    let ys: list[float] = [1, 2]\n    print(json.encode(ys))\n    let x: float? = Some(1)\n    print(json.encode(x))\n",
+        "use std/json\nfn main():\n    let ys: list[float] = [1, 2]\n    print(json.encode(ys))\n    let x: float? = Some(1)\n    print(json.encode(x))\n",
         "Ok([1.0,2.0])\nOk(1.0)\n",
     );
     chay_sach(
         "intfloat-plain-opt",
-        "use std.json\nfn main():\n    let x: float? = 1\n    let y: float? = -1\n    print(json.encode(x))\n    print(json.encode(y))\n",
+        "use std/json\nfn main():\n    let x: float? = 1\n    let y: float? = -1\n    print(json.encode(x))\n    print(json.encode(y))\n",
         "Ok(1.0)\nOk(-1.0)\n",
     );
     tu_choi_ma(
@@ -506,7 +506,7 @@ fn intfloat_mo_return_container() {
 fn intfloat_neg_literal() {
     chay_sach(
         "intfloat-neg",
-        "use std.json\nfn f() -> float:\n    return -1\nfn g(x: float) -> float:\n    return x\nfn main():\n    let a: float = -1\n    let b: float = --1\n    print(json.encode(a))\n    print(json.encode(b))\n    print(json.encode(f()))\n    print(json.encode(g(-2)))\n    let xs: list[float] = [1.0, -1]\n    print(json.encode(xs))\n",
+        "use std/json\nfn f() -> float:\n    return -1\nfn g(x: float) -> float:\n    return x\nfn main():\n    let a: float = -1\n    let b: float = --1\n    print(json.encode(a))\n    print(json.encode(b))\n    print(json.encode(f()))\n    print(json.encode(g(-2)))\n    let xs: list[float] = [1.0, -1]\n    print(json.encode(xs))\n",
         "Ok(-1.0)\nOk(1.0)\nOk(-1.0)\nOk(-2.0)\nOk([1.0,-1.0])\n",
     );
 }

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.sqlite
+use std/sqlite
 
 # `load_extension` / `sqlite_load_extension` — SQL function này **tắt ở tầng C** khi connection
 # không `sqlite3_enable_load_extension` (host không bật bao giờ) ⇒ câu lệnh lỗi mọi chế độ;

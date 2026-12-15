@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Báo cáo doanh số theo khu vực: group_by + frequency + math.
-use std.list
-use std.map
-use std.math
-use std.str
+use std/list
+use std/map
+use std/math
+use std/str
 
 fn main():
     let revenue = [120, 95, 30, 95, 120, 60]

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # CSV có header → list[map[str,str]] bằng csv.records; ghi lại theo schema cols bằng
 # csv.encode_records (round-trip). Chạy: ./vis run web/server/static/content/examples/csv-ban-ghi.vis
-use std.csv
+use std/csv
 
 fn main():
     let text = "ten,diem\nAn,8\nBinh,9\n"

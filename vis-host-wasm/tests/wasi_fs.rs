@@ -214,7 +214,7 @@ fn chay_voi_preopen(src: &str, engine: Engine, root: &Path) -> vis_host_wasm::ru
 
 #[test]
 fn runner_parity_doc_ghi_fs() {
-    let src = "use std.fs\nfn main():\n    match fs.write(\"/data/ra.txt\", \"nội dung\"):\n        Ok(_):\n            match fs.read(\"/data/ra.txt\"):\n                Ok(s):\n                    print(s)\n                Err(e):\n                    print(\"ERR-DOC\")\n        Err(e):\n            print(\"ERR-GHI\")\n";
+    let src = "use std/fs\nfn main():\n    match fs.write(\"/data/ra.txt\", \"nội dung\"):\n        Ok(_):\n            match fs.read(\"/data/ra.txt\"):\n                Ok(s):\n                    print(s)\n                Err(e):\n                    print(\"ERR-DOC\")\n        Err(e):\n            print(\"ERR-GHI\")\n";
     let a_dir = tam("parity-a");
     let b_dir = tam("parity-b");
     fs::create_dir_all(&a_dir.p).unwrap();
@@ -229,13 +229,13 @@ fn runner_parity_doc_ghi_fs() {
 
 #[test]
 fn runner_dong_ho_va_tu_choi_sqlite() {
-    let clock = "use std.time\nfn main():\n    if time.now_ms() > 0 and time.monotonic_ms() >= 0:\n        print(\"CLOCK\")\n    else:\n        print(\"BAD\")\n";
+    let clock = "use std/time\nfn main():\n    if time.now_ms() > 0 and time.monotonic_ms() >= 0:\n        print(\"CLOCK\")\n    else:\n        print(\"BAD\")\n";
     for engine in [Engine::Interp, Engine::Vm] {
         let kq = chay_voi_preopen(clock, engine, Path::new("/tmp"));
         assert_eq!(kq.exit, 0, "{engine:?}: {}", kq.stderr);
         assert_eq!(kq.stdout, "CLOCK\n", "{engine:?}: {}", kq.stderr);
     }
-    let sqlite = "use std.sqlite\nfn main():\n    match sqlite.open(\":memory:\"):\n        Ok(h):\n            print(\"NO\")\n        Err(e):\n            print(\"CHAN\")\n";
+    let sqlite = "use std/sqlite\nfn main():\n    match sqlite.open(\":memory:\"):\n        Ok(h):\n            print(\"NO\")\n        Err(e):\n            print(\"CHAN\")\n";
     for engine in [Engine::Interp, Engine::Vm] {
         let kq = chay_voi_preopen(sqlite, engine, Path::new("/tmp"));
         assert_eq!(kq.exit, 0, "{engine:?}: {}", kq.stderr);
@@ -262,7 +262,7 @@ fn runner_chan_doan_kieu_co_dong_cot_that() {
 
 #[test]
 fn runner_tu_choi_ghi_ngoai_preopen() {
-    let src = "use std.fs\nfn main():\n    match fs.write(\"/etc/x\", \"x\"):\n        Ok(_):\n            print(\"GHI\")\n        Err(e):\n            print(\"CHAN\")\n";
+    let src = "use std/fs\nfn main():\n    match fs.write(\"/etc/x\", \"x\"):\n        Ok(_):\n            print(\"GHI\")\n        Err(e):\n            print(\"CHAN\")\n";
     let d = tam("runner-ngoai");
     fs::create_dir_all(&d.p).unwrap();
     for engine in [Engine::Interp, Engine::Vm] {

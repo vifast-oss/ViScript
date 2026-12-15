@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # ST-518a (VD-611): list.slice theo phần tử — âm tính từ cuối, clamp, start>=end ⇒ [].
-use std.list
+use std/list
 
 fn main():
     let xs = [1, 2, 3, 4]

@@ -195,11 +195,11 @@ Câu hỏi “mã lỗi cấu hình được ngôn ngữ” thường áp cho **
 ghép. Ví dụ chạy được:
 
 ```python
-use std.env
-use std.io
-use std.map
-use std.proc
-use std.str
+use std/env
+use std/io
+use std/map
+use std/proc
+use std/str
 
 fn thong_diep(ma: str, lang: str) -> str:
     let vi = match ma:

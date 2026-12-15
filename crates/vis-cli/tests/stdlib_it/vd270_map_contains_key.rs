@@ -7,14 +7,14 @@
 //! - Không có khoá bằng hoặc `m` rỗng ⇒ `false` (không trap); khác kiểu khoá ⇒ `false` ở tầng
 //!   chạy, còn checker bắt `VS0412` khi kiểu tĩnh biết trước.
 //! - Chữ ký `(map[K, V], K) -> bool`; `K` buộc từ `m` nên `key` phải cùng kiểu khoá.
-//! - Sugar R5c `m.contains_key(k)` ≡ `map.contains_key(m, k)`, không cần `use std.map`.
+//! - Sugar R5c `m.contains_key(k)` ≡ `map.contains_key(m, k)`, không cần `use std/map`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `330d86c`):
 //!
 //! ```text
-//! $ vis check probe.vis                  # có use std.map
+//! $ vis check probe.vis                  # có use std/map
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -143,7 +143,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn co_khong_co_rong_va_gia_tri_bien() {
     dung(
         "co-khong",
-        r#"use std.map
+        r#"use std/map
 
 fn main():
     let m = {"a": 1, "b": 2, "c": 3}
@@ -165,7 +165,7 @@ fn main():
 fn ket_qua_la_bool_that() {
     dung(
         "bool-that",
-        r#"use std.map
+        r#"use std/map
 
 fn main():
     let m = {"k": 1}
@@ -191,7 +191,7 @@ fn main():
 fn khoa_list_long_nhau() {
     dung(
         "nested-list",
-        r#"use std.map
+        r#"use std/map
 
 fn main():
     let m: map[list[int], str] = {([1, 2]): "a", ([3, 4]): "b"}
@@ -210,7 +210,7 @@ fn main():
 fn khoa_map_long_nhau() {
     dung(
         "nested-map",
-        r#"use std.map
+        r#"use std/map
 
 fn main():
     let m: map[map[str, int], str] = {({"a": 1, "b": 2}): "x", ({"c": 3}): "y"}
@@ -229,7 +229,7 @@ fn main():
 fn khoa_ban_ghi() {
     dung(
         "record",
-        r#"use std.map
+        r#"use std/map
 
 type P:
     x: int
@@ -251,7 +251,7 @@ fn main():
 fn khoa_enum_lit() {
     dung(
         "enum",
-        r#"use std.map
+        r#"use std/map
 
 enum E:
     A(x: int)
@@ -273,7 +273,7 @@ fn main():
 // ===========================================================================
 
 /// `m.contains_key(k)` ≡ `map.contains_key(m, k)`; chạy trên map `str`, list/map/record/enum
-/// lồng nhau — không cần `use std.map`.
+/// lồng nhau — không cần `use std/map`.
 #[test]
 fn sugar_phuong_thuc_khong_can_use() {
     dung(
@@ -337,7 +337,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ),
         ("sugar-kieu", "{\"a\": 1}.contains_key(1)", "VS0412"),
     ] {
-        let src = format!("use std.map\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/map\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -347,7 +347,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_bool_khong_gan_sang_int() {
     tu_choi(
         "ket-qua-sang-int",
-        "use std.map\n\nfn main():\n    let x: int = map.contains_key({\"a\": 1}, \"a\")\n    print(x)\n",
+        "use std/map\n\nfn main():\n    let x: int = map.contains_key({\"a\": 1}, \"a\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

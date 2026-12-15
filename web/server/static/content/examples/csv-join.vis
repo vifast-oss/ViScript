@@ -34,10 +34,10 @@
 #   * Header trùng tên cột ở hai tệp (cùng tên tuyệt đối) ⇒ cột bên phải bị lược; cột `id`
 #     bên phải luôn lược vì ID đã có một lần ở đầu mỗi dòng kết quả.
 
-use std.fs
-use std.list
-use std.proc
-use std.str
+use std/fs
+use std/list
+use std/proc
+use std/str
 
 # ---------------------------------------------------------------- CSV mini
 

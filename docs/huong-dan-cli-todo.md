@@ -22,12 +22,12 @@ và tệp JSON.
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.fs
-use std.io
-use std.json
-use std.list
-use std.proc
-use std.str
+use std/fs
+use std/io
+use std/json
+use std/list
+use std/proc
+use std/str
 
 type Viec derives Json:
     id: int

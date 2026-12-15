@@ -39,7 +39,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn json_get_path_typed_parity() {
-    let src = r#"use std.json
+    let src = r#"use std/json
 
 fn main():
     let j = match json.decode("\{\"server\":\{\"port\":9090,\"ratio\":2.5,\"name\":\"api\",\"same\":7,\"tls\":\{\"enabled\":true\}\},\"arr\":[10,20]\}"):
@@ -72,7 +72,7 @@ fn main():
 
 #[test]
 fn parse_float_or_parity() {
-    let src = r#"use std.str
+    let src = r#"use std/str
 
 fn main():
     print(str.parse_float_or("3.14", 0.0))

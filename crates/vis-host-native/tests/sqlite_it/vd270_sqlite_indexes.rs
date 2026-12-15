@@ -130,7 +130,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// bảng thiếu ⇒ `Ok([])`.
 #[test]
 fn sap_byte_autoindex_va_bang_khac() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -170,7 +170,7 @@ fn main():
 /// thuộc kết quả schema chính, trong khi bảng chính cùng tên vẫn trả index của nó.
 #[test]
 fn view_va_schema_chinh_khong_loat_index_temp() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -204,7 +204,7 @@ fn main():
 /// `Ok([])`, và bảng thật + index của nó **không** đổi (không có tác dụng phụ).
 #[test]
 fn ten_bang_injection_chi_la_ten() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -236,7 +236,7 @@ fn main():
 /// không trap, không panic; khác với bảng thiếu ⇒ `Ok([])`.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -281,7 +281,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-1", "sqlite.indexes(\"h\")", "VS0401"),
         ("arity-3", "sqlite.indexes(\"h\", \"t\", \"x\")", "VS0401"),
     ] {
-        let src = format!("use std.sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

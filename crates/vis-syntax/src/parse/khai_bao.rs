@@ -76,11 +76,15 @@ impl<'a> Parser<'a> {
         }
         let mut mods: Vec<Elem> = Vec::new();
         let mut co_async = false;
+        let mut pub_test = false;
         while self.at_kw("pub") || self.at_kw("async") {
             // **Sóng 169 (VD-567)**: `async` trên item không phải fn/cmd/type/enum/trait/const
             // (`use`/`impl`/`extern`/…) là `VS0415` (SPEC §"async sai chỗ"), không phải VS0201.
             if self.at_kw("pub") {
                 mods.push(self.bump());
+                if self.at_punct("(") {
+                    pub_test = true;
+                }
                 self.pub_test_opt(&mut mods)?;
             } else {
                 co_async = true;
@@ -116,10 +120,23 @@ impl<'a> Parser<'a> {
                 || (self.at_ident("from")
                     && (self.looks_like_from_use() || self.looks_like_from_import()))
             {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "chưa hỗ trợ re-export `pub use` / `pub from` — bỏ `pub` hoặc khai lại item trong tệp này",
-                ));
+                if pub_test {
+                    return Err(self.err_code(
+                        &vis_diag::SYNTAX_CODES[0],
+                        "không hỗ trợ `pub(test) use`/`pub(test) from` — chỉ dùng `pub use`/`pub from` hoặc bỏ `pub`",
+                    ));
+                }
+                if self.looks_like_from_import() {
+                    return Err(self.err_code(
+                        &vis_diag::SYNTAX_CODES[0],
+                        "cú pháp nhập chọn lọc là `from <module> use <tên>` (ViScript không dùng `from … import …`) — bỏ `import`",
+                    ));
+                }
+                return if self.at_kw("use") {
+                    self.use_decl(mods)
+                } else {
+                    self.use_from_decl(mods)
+                };
             }
             return Err(self.err_here(format!(
                 "`pub`/`async` phải đứng trước fn/cmd/type/enum/trait/const, thật `{}`",
@@ -127,17 +144,17 @@ impl<'a> Parser<'a> {
             )));
         }
         if self.at_kw("use") {
-            return self.use_decl();
+            return self.use_decl(Vec::new());
         }
         if self.at_ident("from") {
-            if self.looks_like_from_use() {
-                return self.use_from_decl();
-            }
             if self.looks_like_from_import() {
                 return Err(self.err_code(
                     &vis_diag::SYNTAX_CODES[0],
                     "cú pháp nhập chọn lọc là `from <module> use <tên>` (ViScript không dùng `from … import …`) — bỏ `import`",
                 ));
+            }
+            if self.looks_like_from_use() {
+                return self.use_from_decl(Vec::new());
             }
         }
         if self.at_kw("impl") {

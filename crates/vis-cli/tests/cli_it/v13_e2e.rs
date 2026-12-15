@@ -33,12 +33,12 @@ fn viet_du_an_v13(d: &std::path::Path) {
     std::fs::create_dir_all(d.join("lib")).unwrap();
     std::fs::write(
         d.join("lib/auth.vis"),
-        "use std.crypto\n\n## Ký thông điệp\npub fn ky(khoa: str, msg: str) -> str:\n    return crypto.hmac_sha256(khoa, msg)\n\npub fn khop(a: str, b: str) -> bool:\n    return crypto.ct_eq(a, b)\n\nfn bi_mat() -> int:\n    return 42\n",
+        "use std/crypto\n\n## Ký thông điệp\npub fn ky(khoa: str, msg: str) -> str:\n    return crypto.hmac_sha256(khoa, msg)\n\npub fn khop(a: str, b: str) -> bool:\n    return crypto.ct_eq(a, b)\n\nfn bi_mat() -> int:\n    return 42\n",
     )
     .unwrap();
     std::fs::write(
         d.join("lib/clock.vis"),
-        "use std.time\n\n## Định dạng mốc UTC\npub fn moc_chuan() -> str:\n    let ms = match time.parse_utc(\"2026-12-01T00:00:00.000Z\"):\n        Ok(v): v\n        Err(_): 0\n    let ms2 = match time.from_utc(2026, 12, 1, 0, 0, 0, 0):\n        Ok(v): v\n        Err(_): -1\n    if ms == ms2:\n        return match time.format_utc(ms):\n            Ok(s): s\n            Err(_): \"\"\n    return \"\"\n",
+        "use std/time\n\n## Định dạng mốc UTC\npub fn moc_chuan() -> str:\n    let ms = match time.parse_utc(\"2026-12-01T00:00:00.000Z\"):\n        Ok(v): v\n        Err(_): 0\n    let ms2 = match time.from_utc(2026, 12, 1, 0, 0, 0, 0):\n        Ok(v): v\n        Err(_): -1\n    if ms == ms2:\n        return match time.format_utc(ms):\n            Ok(s): s\n            Err(_): \"\"\n    return \"\"\n",
     )
     .unwrap();
     // Khoảng trắng lộn xộn để fmt --normalize-space sửa.

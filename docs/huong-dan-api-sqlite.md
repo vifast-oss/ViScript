@@ -24,12 +24,12 @@ Template `http` có `http.serve_once` + `/health`; bài này thay `main.vis` b�
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.http
-use std.json
-use std.map
-use std.sqlite
-from std.sqlite use SqlValue
-use std.str
+use std/http
+use std/json
+use std/map
+use std/sqlite
+from std/sqlite use SqlValue
+use std/str
 
 type Note derives Json:
     id: int

@@ -62,8 +62,8 @@ edition = "2026"
 `use` giải **tương đối theo thư mục của tệp đang nhập**, thử `.vis` rồi `.vish`; mọi `use` ràng
 **đúng một namespace** (đoạn cuối đường dẫn hoặc tên sau `as`): `use ./lib` ⇒ `lib.greeting()`,
 `use ./lib as l` ⇒ `l.greeting()`, `use ./lib/sub` ⇒ `sub.greeting()`, `use ../lib/auth as a` ⇒
-`a.verify()`, `use pkg.util` ⇒ `util.*`, `use std.fs` ⇒ `fs.*`. Muốn gọi tên trần thì
-`from ./lib use greeting` hoặc `from std.math use sin, cos as c`; gom nhóm bằng `:` hoặc dấu phẩy
+`a.verify()`, `use pkg/util` ⇒ `util.*`, `use std/fs` ⇒ `fs.*`. Muốn gọi tên trần thì
+`from ./lib use greeting` hoặc `from std/math use sin, cos as c`; gom nhóm bằng `:` hoặc dấu phẩy
 (`use std: fs, str as s`, `use ./lib: db as d, util`). Cấm `{}`/wildcard `*`, cấm `use ../` thoát
 gốc dự án/symlink (`VS0701`); không có index thư mục. Mặc định **private**; `pub` đặt trước
 `fn`/`cmd`/`type`/`enum`/`trait`/`const`, gọi mục không `pub` ⇒ `VS0301`. Mỗi tệp là một module
@@ -84,7 +84,7 @@ fn main():
 
 Hai tệp cùng có `main` (module được nhập) ⇒ `VS0302`. Tệp `./json` sống chung `std.json`;
 `use ./json` ràng namespace `json` trỏ tệp cục bộ. `SqlValue`/`RowSet` của `std.sqlite` chỉ hiện
-khi `from std.sqlite use SqlValue, RowSet` (`use std.sqlite` chỉ ràng namespace `sqlite`).
+khi `from std/sqlite use SqlValue, RowSet` (`use std/sqlite` chỉ ràng namespace `sqlite`).
 
 ## 4. Test: fixture và `test fn`
 
@@ -153,7 +153,7 @@ vis pkg install                 # khôi phục offline từ store
 vis pkg add util@0.1 --registry ./registry   # offline hoàn toàn
 ```
 
-Không có `--registry` mà cần tải ⇒ `VS0704`; HTTPS cần khoá Ed25519. `use pkg.util` đọc
+Không có `--registry` mà cần tải ⇒ `VS0704`; HTTPS cần khoá Ed25519. `use pkg/util` đọc
 `.vis/pkg` theo lock và kiểm sha; chưa cài ⇒ `VS0706`.
 
 ## 7. Entrypoint, `cap` và bẫy
@@ -168,7 +168,7 @@ fn main(argv: list[str]):
 ```
 
 ```python
-use std.fs
+use std/fs
 
 fn main(goc: cap[Dir] @ p"."):
     print(fs.exists("vis.toml"))
@@ -177,7 +177,7 @@ fn main(goc: cap[Dir] @ p"."):
 Bẫy thường gặp:
 
 - **`use ./sub/`** không hợp lệ — `use` không có index thư mục; cấm `use ./m.vis`/`use ./m.vish`
-  (bỏ đuôi), cấm `use std.*`/`use ./lib/*`/`{}`/`pub use`.
+  (bỏ đuôi), cấm `use std/*`/`use ./lib/*`/`{}`; từ Module v2.1 cho phép `pub use`/`pub from` facade chỉ re-export mục `pub`.
 - **`use ../x`** hợp lệ khi vẫn nằm trong gốc dự án (chứa `.git`/`vis.lock`); thoát biên hoặc
   symlink ra ngoài là `VS0701`.
 - **Mặc định private** — quên `pub` là `VS0301` khi tệp khác gọi.

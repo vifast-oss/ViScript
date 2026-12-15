@@ -225,7 +225,7 @@ impl<'a> Lowerer<'a> {
         self.rec_names.push(("Error".into(), error_id));
         // **VD-241 (Gate 1, 2026-11-19)** — `std.sqlite` MVP: enum `SqlValue` (`EnumId(1)`) và
         // bản ghi `RowSet` (`RecId(1)`). **Không** vào prelude toàn cục theo nghĩa API: tên chỉ
-        // **hiện ra** khi tệp `use std.sqlite` (hạ gate ở `named_type`/`ctor`; pattern **không**
+        // **hiện ra** khi tệp `use std/sqlite` (hạ gate ở `named_type`/`ctor`; pattern **không**
         // gate — xem §2 hợp đồng VD-241, pattern là theo scrutinee). `Value::Enum`/`Value::Record`
         // sẵn có — **không** thêm variant ABI, không thêm opcode.
         let sqlvalue_id = EnumId(self.tbl.enums().len() as u32);

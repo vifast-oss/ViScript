@@ -13,14 +13,14 @@
 //!   `[1e-16, 1.0, -1.0]` ⇒ `0`.
 //! - Chữ ký `(list[float]) -> float` (`Ty::Float`, **không** `float?`); sai kiểu ⇒ `VS0412`,
 //!   sai arity ⇒ `VS0401`; kết quả gán được `float`, không gán được `int`.
-//! - Sugar R5c `xs.sum_float()` ≡ `list.sum_float(xs)`, không cần `use std.list`.
+//! - Sugar R5c `xs.sum_float()` ≡ `list.sum_float(xs)`, không cần `use std/list`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so **byte** stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `9099201`):
 //!
 //! ```text
-//! $ vis check probe.vis                  # probe: print(list.sum_float([1.0, 2.0])), có use std.list
+//! $ vis check probe.vis                  # probe: print(list.sum_float([1.0, 2.0])), có use std/list
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -153,7 +153,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn rong_tra_zero() {
     dung(
         "rong",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let r: list[float] = []
@@ -174,7 +174,7 @@ fn main():
 fn mot_phan_tu() {
     dung(
         "mot",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.sum_float([1.5]))
@@ -195,7 +195,7 @@ fn main():
 fn duong_am_va_tron() {
     dung(
         "dau",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.sum_float([1.0, 2.0, 3.0]))
@@ -218,7 +218,7 @@ fn main():
 fn do_chinh_xac_va_thu_tu() {
     dung(
         "chinh-xac",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.sum_float([0.1, 0.2]))
@@ -241,7 +241,7 @@ fn main():
 fn nan_va_inf_lan_truyen() {
     dung(
         "nan-inf",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let nan = 0.0 / 0.0
@@ -269,7 +269,7 @@ fn main():
 fn zero_co_dau_theo_hat_giong_duong() {
     dung(
         "zero-dau",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.sum_float([-0.0]))
@@ -288,7 +288,7 @@ fn main():
 // 7 — `float` thật (không `Option`) + sugar R5c
 // ===========================================================================
 
-/// Kết quả gán được `float`; sugar `xs.sum_float()` không cần `use std.list`, kể cả trên
+/// Kết quả gán được `float`; sugar `xs.sum_float()` không cần `use std/list`, kể cả trên
 /// biến `list[float]`, literal và literal rỗng.
 #[test]
 fn float_that_va_sugar_phuong_thuc() {
@@ -326,7 +326,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-kieu", "[1, 2].sum_float()", "VS0403"),
         ("sugar-arity", "[1.0, 2.0].sum_float(1)", "VS0401"),
     ] {
-        let src = format!("use std.list\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/list\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -336,7 +336,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn kieu_tra_la_float_khong_option() {
     tu_choi(
         "ket-qua-sang-int",
-        "use std.list\n\nfn main():\n    let x: int = list.sum_float([1.0, 2.0])\n    print(x)\n",
+        "use std/list\n\nfn main():\n    let x: int = list.sum_float([1.0, 2.0])\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

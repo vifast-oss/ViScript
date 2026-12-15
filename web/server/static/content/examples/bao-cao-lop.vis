@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Báo cáo lớp học - filter + map + ?? + match + ? trong một pipeline có nghĩa.
-use std.list
-use std.str
+use std/list
+use std/str
 
 type Student:
     name: str

@@ -3,7 +3,7 @@
 
 ViScript có **82 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
 `stream`, `chan`, `Option`, `Result`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
-`std.*` (gọi đầy đủ `module.hàm(...)` sau `use std.<module>`). Ngoài ra nhiều hàm `std.*` có
+`std.*` (gọi đầy đủ `module.hàm(...)` sau `use std/<module>`). Ngoài ra nhiều hàm `std.*` có
 đối số đầu cùng kiểu giá trị nhận cũng gọi được **dạng chấm** — sugar, **không cần** `use`
 (ví dụ `xs.sort()`, `s.trim()`, `m.get_or("k", 0)`); danh sách chuẩn vẫn ở
 [`thu-vien-chuan.md`](thu-vien-chuan.md). Cùng một tên có thể có ở nhiều kiểu
@@ -13,7 +13,7 @@ ViScript có **82 phương thức lõi** gắn với kiểu của giá trị nh�
 > có nghĩa là tồn tại hàm module cùng tên. Gọi dạng hàm `list.x(xs, …)` khi tên **chỉ-method**
 > ⇒ `VS0301`; gọi dạng chấm `xs.x(…)` luôn đúng. Tên **chỉ-hàm** vẫn gọi được dạng chấm nhờ
 > sugar R5c (`xs.sort()`, `s.trim()`, `m.get_or(…)`) mà **không** cần `use`. Chỉ khi bảng ghi
-> “cả hai” mới gọi được `std.<module>.x(…)` sau `use std.<module>`.
+> “cả hai” mới gọi được `std.<module>.x(…)` sau `use std/<module>`.
 
 > Các khối mã dùng thẻ ```` ```python ```` theo quy ước tô màu của repo; nội dung bên trong là **ViScript** và đã chạy thật.
 
@@ -88,7 +88,7 @@ Hàm truyền vào `map/filter/any/all/find/each` là hàm **1 tham số**; hàm
 ## 2. `str`
 
 - `len` **chỉ-method** (`str.len(s)` ⇒ `VS0301`); muốn đếm byte/scalar dùng `str.byte_len`/
-  `str.char_count`. Sáu tên còn lại có **cả hàm** (`use std.str`).
+  `str.char_count`. Sáu tên còn lại có **cả hàm** (`use std/str`).
 - `str.join(xs, sep)` là **hàm** (chỉ `list[str]`); `xs.join(sep)` là method lõi của `list`,
   nối bằng `show()` nên chạy với mọi phần tử.
 
@@ -242,7 +242,7 @@ fn main():
 | `show` phổ quát | `*.show() -> str` | dạng hiển thị: `123` ⇒ `"123"`, chuỗi không thêm nháy, list `[1, 2]` |
 
 ```python
-use std.json
+use std/json
 
 fn main():
     match json.decode("[1,"):
@@ -278,7 +278,7 @@ Ba dấu này là **toán tử/cú pháp**, không phải phương thức lõi; 
 - `f()?`: trong hàm trả `Result`, lỗi ⇒ `return Err(...)` sớm; với `Option` cần hàm trả `Option`.
 
 ```python
-use std.csv
+use std/csv
 
 type Diem:
     x: int
@@ -304,7 +304,7 @@ fn main():
 
 ## 10. Ghi chú
 
-- Phương thức lõi **không** cần `use`; hàm `std.*` cần `use std.<module>`.
+- Phương thức lõi **không** cần `use`; hàm `std.*` cần `use std/<module>`.
 - Lambda viết trực tiếp trả sai kiểu (ví dụ `xs.filter(x => x + 1)`) bị **chối tĩnh**
   `VS0412` (`filter` cần hàm trả `bool`); callback truyền qua biến/giá trị hàm chỉ còn
   trap `VS0501` lúc chạy.

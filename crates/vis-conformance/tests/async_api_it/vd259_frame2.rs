@@ -231,7 +231,7 @@ fn main():
 /// bản cũ đo sau `frame_reactor_shutdown()` nên luôn 0 và không có bằng chứng vòng đời.
 #[test]
 fn snapshot_ro_live_frame_waiter_reg_truoc_shutdown() {
-    let src = r#"use std.net
+    let src = r#"use std/net
 async fn victim() -> int:
     let r = net.read("C1", 8, 1000)
     print("V:post")
@@ -289,7 +289,7 @@ fn snapshot_timer_truoc_shutdown_khong_vacuous() {
 /// (15 ms) rồi fire timer `seq=0` sớm ~65 ms. Nay phải đủ ~80 ms.
 #[test]
 fn timer_khong_fire_som_du_deadline_khac_nho_hon() {
-    let src = r#"use std.net
+    let src = r#"use std/net
 async fn io() -> int:
     let r = net.read("C1", 8, 1000)
     1

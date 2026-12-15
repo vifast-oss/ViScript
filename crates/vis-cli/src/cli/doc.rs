@@ -546,6 +546,57 @@ fn chu_ky_item(text: &str, n: &vis_syntax::Node) -> String {
     )
 }
 
+/// **ST-872b (VD-896)**: hiển thị đường dẫn module dạng `/` (`./lib`, `../a/b`, `std/fs`).
+fn hien_duong_module(p: &[String]) -> String {
+    let mut out = String::new();
+    let mut i = 0;
+    while p.get(i).map(String::as_str) == Some("..") {
+        out.push_str("../");
+        i += 1;
+    }
+    if p.get(i).map(String::as_str) == Some(".") {
+        out.push_str("./");
+        i += 1;
+    }
+    out.push_str(&p[i..].join("/"));
+    out
+}
+
+/// Mở rộng một khai báo `pub use` / `pub from` thành từng mục facade (hiển thị đủ cả nhóm
+/// khối thụt lề trên `vis doc --public-only`).
+fn chu_ky_pub_facade(
+    n: &vis_syntax::Node,
+    parsed: &vis_syntax::ParseOutput,
+) -> Option<Vec<String>> {
+    let sig = chu_ky_item(&parsed.text, n);
+    if !sig.starts_with("pub ") {
+        return None;
+    }
+    let binds = vis_syntax::use_spec::doc_use_node(n, &parsed.cst.tokens, &parsed.text);
+    if binds.is_empty() {
+        return None;
+    }
+    let mut out = Vec::new();
+    for b in binds {
+        let duong = hien_duong_module(&b.path);
+        let alias = b
+            .alias
+            .as_deref()
+            .map(|a| format!(" as {a}"))
+            .unwrap_or_default();
+        let line = match b.mode {
+            vis_syntax::use_spec::UseMode::Namespace => {
+                format!("pub use {duong}{alias}")
+            }
+            vis_syntax::use_spec::UseMode::From => {
+                format!("pub from {duong} use {}{alias}", b.item.unwrap_or_default())
+            }
+        };
+        out.push(line);
+    }
+    Some(out)
+}
+
 fn trich_tep(path: &str, text: &str, mode: Mode, public_only: bool) -> Result<TaiLieuTep, String> {
     let parsed = vis_syntax::parse(text, mode);
     if !parsed.diagnostics.is_empty() {
@@ -565,6 +616,14 @@ fn trich_tep(path: &str, text: &str, mode: Mode, public_only: bool) -> Result<Ta
         let Elem::Node(n) = e else { continue };
         if !la_item(n.kind) {
             continue;
+        }
+        if matches!(n.kind, NodeKind::UseDecl | NodeKind::FromUseDecl) {
+            if let Some(ds_pub) = chu_ky_pub_facade(n, &parsed) {
+                for sig in ds_pub {
+                    ds.push((n.span.start as u32, n.span.end as u32, sig, n.kind));
+                }
+                continue;
+            }
         }
         let sig = chu_ky_item(&parsed.text, n);
         ds.push((n.span.start as u32, n.span.end as u32, sig, n.kind));

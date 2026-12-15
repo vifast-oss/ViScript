@@ -13,7 +13,7 @@ ETag mạnh là chuỗi trong ngoặc kép; cùng nội dung ⇒ cùng ETag, kh�
 SHA-256 hex của **đúng byte** sẽ gửi cho client, không phải của bản nháp trước khi format.
 
 ```python
-use std.crypto
+use std/crypto
 
 fn etag(body: str) -> str:
     "\"" + crypto.sha256(body) + "\""
@@ -29,8 +29,8 @@ Header có thể là một tag, danh sách cách nhau dấu phẩy, hoặc `*` (
 khi trim** từng phần tử; so tuyệt đối, không phân biệt hoa/thường cho phần `W/`.
 
 ```python
-use std.map
-use std.str
+use std/map
+use std/str
 
 fn khop(inm: str, tag: str) -> bool:
     if inm == "*":
@@ -44,10 +44,10 @@ fn khop(inm: str, tag: str) -> bool:
 ## 3. Handler trả 200 hoặc 304
 
 ```python
-use std.crypto
-use std.http
-use std.map
-use std.str
+use std/crypto
+use std/http
+use std/map
+use std/str
 
 fn etag(body: str) -> str:
     "\"" + crypto.sha256(body) + "\""

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # INI: parse phẳng `section.key` (trùng khoá last-wins) rồi encode lại.
-use std.ini
-use std.map
+use std/ini
+use std/map
 
 fn main():
     let raw = "[server]\nhost = 127.0.0.1\nport = 8080\n\n[database]\nname = demo\n"

@@ -87,7 +87,7 @@ fn thay_db(src: &str, db: &Path) -> String {
 /// thấy dữ liệu đã ghi.
 #[test]
 fn migration_nhieu_cau_va_tach_an_toan() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open_with("__DB__", true, 5000):
@@ -175,7 +175,7 @@ INSERT INTO [a;b] ([c;d]) VALUES ('a');
 /// dùng tự `BEGIN` trong batch thì lỗi **không** rollback hộ — transaction vẫn mở để họ quyết định.
 #[test]
 fn loi_giua_batch_giu_tac_dung_mot_phan() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -228,7 +228,7 @@ fn main():
 /// chạy nếu từng câu dưới trần), câu sau lỗi không xoá tác dụng câu trước.
 #[test]
 fn chinh_sach_va_cap_moi_cau() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -287,7 +287,7 @@ fn main():
 /// trước đã chạy, handler reset để batch sau chạy bình thường.
 #[test]
 fn timeout_moi_cau_va_handler_reset() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):

@@ -311,7 +311,7 @@ fn ten_chua_phan_giai_trong_loi_goi_bi_tu_choi() {
 fn builtin_va_std_khong_bi_bao_oan() {
     chay_duoc(
         "builtin_ok",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(len("ab"))
@@ -654,7 +654,7 @@ fn st789_optional_show_hai_engine() {
 fn st789_json_encode_handle_tra_err() {
     chay_duoc(
         "json_handle",
-        "use std.json\n\nfn main():\n    let c = chan[int](1)\n    match json.encode(c):\n        Ok(s): print(\"unexpected \" + s)\n        Err(e): print(e.message)\n    let xs = [1, 2].stream()\n    match json.encode(xs):\n        Ok(s): print(\"unexpected \" + s)\n        Err(e): print(e.message)\n",
+        "use std/json\n\nfn main():\n    let c = chan[int](1)\n    match json.encode(c):\n        Ok(s): print(\"unexpected \" + s)\n        Err(e): print(e.message)\n    let xs = [1, 2].stream()\n    match json.encode(xs):\n        Ok(s): print(\"unexpected \" + s)\n        Err(e): print(e.message)\n",
         "json.encode: không mã hoá được giá trị handle (chan/stream/task)\njson.encode: không mã hoá được giá trị handle (chan/stream/task)\n",
     );
 }
@@ -707,7 +707,7 @@ fn st791_truong_tren_gia_tri_dung_san_bi_chan() {
     // Sugar `<module>.<hàm>(…)` vẫn chạy.
     chay_duoc(
         "str_sugar",
-        "use std.str\n\nfn main():\n    print(str.upper(\"ab\"))\n    print(\"ab\".upper())\n",
+        "use std/str\n\nfn main():\n    print(str.upper(\"ab\"))\n    print(\"ab\".upper())\n",
         "AB\nAB\n",
     );
 }

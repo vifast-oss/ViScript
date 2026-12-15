@@ -132,7 +132,7 @@ derive Json: variant rỗng thành chuỗi (`"Dung"`), variant payload thành `{
 trường hàm/`cap` và kiểu generic; khoá `map[int,…]` khi encode là trap.
 
 ```python
-use std.json
+use std/json
 
 type CauHinh derives Json:
     host: str

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Cấu hình mẫu: TOML nền + JSON Merge Patch (RFC 7386) ghi đè.
-use std.json
-use std.toml
+use std/json
+use std/toml
 
 fn main():
     let base_toml = r"""

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.bytes
-use std.crypto
+use std/bytes
+use std/crypto
 
 fn main():
     match crypto.random_bytes(16):

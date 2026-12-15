@@ -25,13 +25,13 @@ Sai bất kỳ bước nào trả `401`, **không** tiết lộ bước nào sai
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.crypto
-use std.env
-use std.http
-use std.json
-use std.map
-use std.str
-use std.time
+use std/crypto
+use std/env
+use std/http
+use std/json
+use std/map
+use std/str
+use std/time
 
 type Loi derives Json:
     error: str

@@ -46,7 +46,7 @@ fn chuan(s: &str) -> String {
 
 #[test]
 fn hof_tiny_ket_qua_parity() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 fn main():
     let xs = list.repeat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 2)
     print(xs.map(x => x * x).len())
@@ -72,7 +72,7 @@ fn hof_arity_va_tran_byte_bang() {
     // **ST-690 (VD-742)**: lambda 2 đối số cho HOF 1 đối số bị chối tại `check` (VS0412);
     // trước đây `check` xanh rồi trap `VS0501` ở lúc chạy.
     let arity =
-        "use std.list\nfn main():\n    let xs = [1, 2, 3]\n    print(xs.map((a, b) => a + b))\n";
+        "use std/list\nfn main():\n    let xs = [1, 2, 3]\n    print(xs.map((a, b) => a + b))\n";
     let a = chay("arity", arity, false);
     let b = chay("arity", arity, true);
     assert_eq!(a.0, 2, "interp stderr: {}", a.2);
@@ -87,7 +87,7 @@ fn hof_arity_va_tran_byte_bang() {
     }
     assert_eq!(chuan(&a.2), chuan(&b.2), "arity interp ≢ vm");
     // Tràn i64 trong thân lambda tí hon (`x * 2`) ⇒ `VS0507` byte-bằng.
-    let ovf = "use std.list\nfn main():\n    let xs = list.repeat([9223372036854775807], 4)\n    let ys = xs.map(x => x * 2)\n    print(ys.len())\n";
+    let ovf = "use std/list\nfn main():\n    let xs = list.repeat([9223372036854775807], 4)\n    let ys = xs.map(x => x * 2)\n    print(ys.len())\n";
     let c = chay("ovf", ovf, false);
     let d = chay("ovf", ovf, true);
     assert_eq!(c.0, 101, "interp stderr: {}", c.2);

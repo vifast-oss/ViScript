@@ -128,7 +128,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// không PK và view ⇒ `Ok([])`; bảng thiếu ⇒ `Ok([])`.
 #[test]
 fn khoa_don_khoa_phuc_hop_va_khong_pk() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -171,7 +171,7 @@ fn main():
 /// `WITHOUT ROWID` cũng giữ thứ tự khai `PRIMARY KEY (b, a)` ⇒ `[b, a]`.
 #[test]
 fn integer_primary_key_va_without_rowid() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -207,7 +207,7 @@ fn main():
 /// khai; tra cứu tên bảng không phân biệt hoa thường **ASCII** như SQLite.
 #[test]
 fn ten_cot_unicode_va_dau_nhay() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -240,7 +240,7 @@ fn main():
 /// `Ok([])`, và bảng thật + khoá của nó **không** đổi (không có tác dụng phụ).
 #[test]
 fn ten_bang_injection_chi_la_ten() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -270,7 +270,7 @@ fn main():
 /// Schema **chính**: bảng TEMP trùng tên **không** che bảng chính và bảng TEMP-only ⇒ `Ok([])`.
 #[test]
 fn schema_chinh_khong_bi_temp_che() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -302,7 +302,7 @@ fn main():
 /// không trap, không panic; khác với bảng thiếu ⇒ `Ok([])`.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -350,7 +350,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             "VS0401",
         ),
     ] {
-        let src = format!("use std.sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

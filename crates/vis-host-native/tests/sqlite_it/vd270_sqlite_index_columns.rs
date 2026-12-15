@@ -150,7 +150,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// `ASC`/`DESC`/ngoặc dư không đổi tên cột.
 #[test]
 fn thu_tu_index_va_unique() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -194,7 +194,7 @@ fn main():
 /// hoa/thường ASCII như SQLite.
 #[test]
 fn thieu_bang_khac_autoindex_temp() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -235,7 +235,7 @@ fn main():
 /// toàn biểu thức ⇒ `Ok([])`; ngoặc/`COLLATE`/`DESC` quanh tên cột vẫn là cột.
 #[test]
 fn bieu_thuc_bi_bo_qua() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -277,7 +277,7 @@ fn main():
 /// liệu **không** đổi (không tác dụng phụ).
 #[test]
 fn ten_index_injection_chi_la_ten() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -312,7 +312,7 @@ fn main():
 /// không trap, không panic; khác với index thiếu ⇒ `Ok([])`.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -361,7 +361,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             "VS0401",
         ),
     ] {
-        let src = format!("use std.sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

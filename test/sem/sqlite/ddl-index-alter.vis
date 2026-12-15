@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.sqlite
+use std/sqlite
 
 # DDL thường + maintenance: CREATE/DROP INDEX, ALTER TABLE, CREATE/DROP VIEW ⇒ được phép.
 fn main():

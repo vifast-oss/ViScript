@@ -57,10 +57,11 @@ impl<'a> Parser<'a> {
         t.kind == Kind::Ident && t.text == "import"
     }
 
-    pub(super) fn use_decl(&mut self) -> PResult<Node> {
-        let mut elems = vec![self.expect_kw("use")?];
+    pub(super) fn use_decl(&mut self, mut mods: Vec<Elem>) -> PResult<Node> {
+        let mut elems = std::mem::take(&mut mods);
+        elems.push(self.expect_kw("use")?);
         self.reject_use_wildcard_or_braces()?;
-        let first = self.use_path(true)?;
+        let first = self.use_path(true, false)?;
         if self.at_punct(":") {
             elems.push(Elem::Node(Box::new(first)));
             self.elems_use_group(&mut elems, false)?;
@@ -84,7 +85,7 @@ impl<'a> Parser<'a> {
                 ));
             }
             self.reject_use_wildcard_or_braces()?;
-            let p = self.use_path(true)?;
+            let p = self.use_path(true, false)?;
             if self.at_punct(":") {
                 return Err(self.err_code(
                     &vis_diag::SYNTAX_CODES[0],
@@ -98,9 +99,10 @@ impl<'a> Parser<'a> {
         Ok(self.node(NodeKind::UseDecl, elems))
     }
 
-    pub(super) fn use_from_decl(&mut self) -> PResult<Node> {
-        let mut elems = vec![self.bump()]; // `from` (Ident theo ngữ cảnh)
-        let mp = self.use_path(true)?;
+    pub(super) fn use_from_decl(&mut self, mut mods: Vec<Elem>) -> PResult<Node> {
+        let mut elems = std::mem::take(&mut mods);
+        elems.push(self.bump()); // `from` (Ident theo ngữ cảnh)
+        let mp = self.use_path(true, true)?;
         elems.push(Elem::Node(Box::new(mp)));
         elems.push(self.expect_kw("use")?);
         if self.at_punct("{") {
@@ -274,7 +276,7 @@ impl<'a> Parser<'a> {
         let p = if la_from {
             self.item_from_name()?
         } else {
-            self.use_path(false)?
+            self.use_path(false, la_from)?
         };
         Self::push_node(&mut ie, p);
         self.use_alias_opt(&mut ie)?;
@@ -297,12 +299,15 @@ impl<'a> Parser<'a> {
         Ok(Node::new(NodeKind::DottedPath, span, vec![t]))
     }
 
-    /// Phân tích một đường dẫn module trong `use` / `from`. `allow_root` cho phép tiền tố
-    /// `.`/`..`/`/`; mục con trong nhóm `:` không được có tiền tố.
-    fn use_path(&mut self, allow_root: bool) -> PResult<Node> {
+    /// Đường dẫn module trong `use` / `from` dùng duy nhất dấu `/` (`std/fs`, `pkg/web/router`,
+    /// `./lib/db`, `../lib/auth`). Dạng dấu chấm cũ (`use std/fs`, `from std/math`) bị từ chối
+    /// bằng `VS0201` kèm gợi ý đổi sang `/`.
+    fn use_path(&mut self, allow_root: bool, la_from: bool) -> PResult<Node> {
         let mut elems: Vec<Elem> = Vec::new();
+        let mut tuong_doi = false;
         if allow_root {
             if self.at_punct("..") {
+                tuong_doi = true;
                 while self.at_punct("..") {
                     elems.push(self.bump());
                     if self.at_punct("/") {
@@ -312,6 +317,7 @@ impl<'a> Parser<'a> {
                     }
                 }
             } else if self.at_punct(".") {
+                tuong_doi = true;
                 elems.push(self.bump());
                 if self.at_punct("/") {
                     elems.push(self.bump());
@@ -342,30 +348,64 @@ impl<'a> Parser<'a> {
             ));
         }
         elems.push(self.bump());
-        while self.at_punct(".") || self.at_punct("/") {
-            elems.push(self.bump());
-            if self.at_punct("{") {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "`use` không dùng `{}` — dùng `:` cho nhóm tiền tố hoặc danh sách `,`",
-                ));
+        let mut da_slash = tuong_doi;
+        loop {
+            if self.at_punct("/") {
+                elems.push(self.bump());
+                if self.at_punct("{") {
+                    return Err(self.err_code(
+                        &vis_diag::SYNTAX_CODES[0],
+                        "`use` không dùng `{}` — dùng `:` cho nhóm tiền tố hoặc danh sách `,`",
+                    ));
+                }
+                if self.at_punct("*") {
+                    return Err(self.err_code(
+                        &vis_diag::SYNTAX_CODES[0],
+                        "không hỗ trợ wildcard `*` trong `use` — liệt kê rõ tên hoặc dùng namespace mặc định",
+                    ));
+                }
+                if !matches!(self.tok().kind, Kind::Ident | Kind::Int) {
+                    return Err(self.err_code(
+                        &vis_diag::SYNTAX_CODES[0],
+                        format!(
+                            "mong tên đoạn đường dẫn sau `/`, thật `{}`",
+                            self.tok().text
+                        ),
+                    ));
+                }
+                elems.push(self.bump());
+                da_slash = true;
+            } else if self.at_punct(".") {
+                // Tên thư mục có dấu chấm chỉ hợp lệ trong đường dẫn tương đối đã có `/`
+                // (vd `../v1.2/util`), hoặc sau một `/` khác. Ngoài ra `.` là cú pháp cũ.
+                if !tuong_doi && !da_slash {
+                    let raw = self.duong_dan_cu_goi_y(&elems);
+                    let goi_y = if la_from {
+                        format!("from {raw} use …")
+                    } else {
+                        format!("use {raw}")
+                    };
+                    return Err(self.err_code(
+                        &vis_diag::SYNTAX_CODES[0],
+                        format!(
+                            "đường dẫn module dùng dấu `/` (không dùng `.`) — dùng dấu `/`: `{goi_y}`"
+                        ),
+                    ));
+                }
+                elems.push(self.bump());
+                if !matches!(self.tok().kind, Kind::Ident | Kind::Int) {
+                    return Err(self.err_code(
+                        &vis_diag::SYNTAX_CODES[0],
+                        format!(
+                            "mong tên đoạn đường dẫn sau dấu `.`, thật `{}`",
+                            self.tok().text
+                        ),
+                    ));
+                }
+                elems.push(self.bump());
+            } else {
+                break;
             }
-            if self.at_punct("*") {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "không hỗ trợ wildcard `*` trong `use` — liệt kê rõ tên hoặc dùng namespace mặc định",
-                ));
-            }
-            if !matches!(self.tok().kind, Kind::Ident | Kind::Int) {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[0],
-                    format!(
-                        "mong tên đoạn đường dẫn sau dấu phân cách, thật `{}`",
-                        self.tok().text
-                    ),
-                ));
-            }
-            elems.push(self.bump());
         }
         let n = self.node(NodeKind::DottedPath, elems);
         let raw = self.text.get(n.span.start..n.span.end).unwrap_or("");
@@ -376,5 +416,58 @@ impl<'a> Parser<'a> {
             ));
         }
         Ok(n)
+    }
+
+    /// Đọc lại đường dẫn cũ dạng `a.b.c` từ token đã ăn + phía trước để sinh gợi ý `/` đầy đủ.
+    fn duong_dan_cu_goi_y(&self, elems: &[Elem]) -> String {
+        let mut out = String::new();
+        for e in elems {
+            if let Elem::Token(i) = e {
+                if let Some(t) = self.tok_index(*i) {
+                    append_path_tok(&mut out, &t.text);
+                }
+            }
+        }
+        let mut k = 0usize;
+        loop {
+            let t = self.tok_at(k);
+            if t.kind == Kind::Ident && t.text == "as" {
+                break;
+            }
+            if matches!(t.kind, Kind::Ident | Kind::Int) {
+                append_path_tok(&mut out, &t.text);
+                k += 1;
+            } else if t.is_punct(".") {
+                if !out.is_empty() && !out.ends_with('/') {
+                    out.push('/');
+                }
+                k += 1;
+            } else {
+                break;
+            }
+        }
+        out
+    }
+
+    fn tok_index(&self, raw: u32) -> Option<&crate::lex::token::Token> {
+        self.toks.get(raw as usize)
+    }
+}
+
+fn append_path_tok(out: &mut String, text: &str) {
+    match text {
+        "." => {
+            if out.is_empty() {
+                out.push('.');
+            } else if !out.ends_with('.') && !out.ends_with('/') {
+                out.push('/');
+            }
+        }
+        "/" => {
+            if !out.ends_with('/') {
+                out.push('/');
+            }
+        }
+        _ => out.push_str(text),
     }
 }

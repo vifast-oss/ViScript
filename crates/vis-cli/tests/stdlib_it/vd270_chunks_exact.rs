@@ -14,7 +14,7 @@
 //! - Kiểu trả **`list[list[T]]`** (`Ty::List(&Ty::List(&Ty::Var(0)))`, cùng `T` với
 //!   `list.chunk`/`list.windows`); `T` suy từ `xs` nên gán `list[list[int]]` hợp lệ, gán sang
 //!   `list[int]`/`list[list[str]]` bị `VS0412`.
-//! - Sugar R5c `xs.chunks_exact(n)` ≡ `list.chunks_exact(xs, n)` (không cần `use std.list`);
+//! - Sugar R5c `xs.chunks_exact(n)` ≡ `list.chunks_exact(xs, n)` (không cần `use std/list`);
 //!   sai kiểu đối số ⇒ `VS0412`, sai arity module/sugar ⇒ `VS0401` (checker chặn trước khi chạy).
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
@@ -167,7 +167,7 @@ fn trap_ca_hai(tag: &str, src: &str, needle: &str) {
 fn n_1_2_3_chia_het_va_du() {
     dung(
         "cx-bien",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.chunks_exact([1, 2, 3, 4, 5, 6], 1))
@@ -201,7 +201,7 @@ fn main():
 fn n_lon_hon_len_va_rong() {
     dung(
         "cx-rong",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.chunks_exact([1, 2, 3], 4))
@@ -225,7 +225,7 @@ fn main():
 fn nhom_la_list_moi_khong_alias() {
     dung(
         "cx-alias",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     var xs: list[int] = [1, 2, 3, 4, 5]
@@ -252,7 +252,7 @@ fn main():
 fn phan_tu_long_list_va_record() {
     dung(
         "cx-long",
-        r#"use std.list
+        r#"use std/list
 
 type P:
     a: int
@@ -278,7 +278,7 @@ fn main():
 // 5 — sugar R5c + kiểu trả `list[list[T]]` qua biến gán
 // ===========================================================================
 
-/// `xs.chunks_exact(n)` ≡ `list.chunks_exact(xs, n)`, không cần `use std.list`; kiểu trả lồng.
+/// `xs.chunks_exact(n)` ≡ `list.chunks_exact(xs, n)`, không cần `use std/list`; kiểu trả lồng.
 #[test]
 fn sugar_phuong_thuc_va_kieu_tra() {
     dung(
@@ -308,32 +308,32 @@ fn sugar_phuong_thuc_va_kieu_tra() {
 fn n_khong_duong_la_trap_ca_hai_engine() {
     trap_ca_hai(
         "cx-0",
-        "use std.list\n\nfn main():\n    print(list.chunks_exact([1, 2, 3], 0))\n",
+        "use std/list\n\nfn main():\n    print(list.chunks_exact([1, 2, 3], 0))\n",
         "list.chunks_exact",
     );
     trap_ca_hai(
         "cx-am",
-        "use std.list\n\nfn main():\n    print(list.chunks_exact([1, 2, 3], -2))\n",
+        "use std/list\n\nfn main():\n    print(list.chunks_exact([1, 2, 3], -2))\n",
         "list.chunks_exact",
     );
     trap_ca_hai(
         "cx-bien-0",
-        "use std.list\n\nfn main():\n    let n = 0\n    print(list.chunks_exact([1, 2, 3], n))\n",
+        "use std/list\n\nfn main():\n    let n = 0\n    print(list.chunks_exact([1, 2, 3], n))\n",
         "list.chunks_exact",
     );
     trap_ca_hai(
         "cx-bien-am",
-        "use std.list\n\nfn main():\n    let n = -3\n    print(list.chunks_exact([1, 2, 3], n))\n",
+        "use std/list\n\nfn main():\n    let n = -3\n    print(list.chunks_exact([1, 2, 3], n))\n",
         "list.chunks_exact",
     );
     trap_ca_hai(
         "cx-rong-0",
-        "use std.list\n\nfn main():\n    let xs: list[int] = []\n    print(list.chunks_exact(xs, 0))\n",
+        "use std/list\n\nfn main():\n    let xs: list[int] = []\n    print(list.chunks_exact(xs, 0))\n",
         "list.chunks_exact",
     );
     trap_ca_hai(
         "cx-sugar-0",
-        "use std.list\n\nfn main():\n    let xs: list[int] = [1]\n    print(xs.chunks_exact(0))\n",
+        "use std/list\n\nfn main():\n    let xs: list[int] = [1]\n    print(xs.chunks_exact(0))\n",
         "list.chunks_exact",
     );
     trap_ca_hai(
@@ -359,17 +359,17 @@ fn sai_kieu_bi_chan() {
             "VS0412",
         ),
     ] {
-        let src = format!("use std.list\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/list\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
     tu_choi(
         "cx-kieu-ket-qua-phang",
-        "use std.list\n\nfn main():\n    let r: list[int] = list.chunks_exact([1, 2, 3], 1)\n    print(r)\n",
+        "use std/list\n\nfn main():\n    let r: list[int] = list.chunks_exact([1, 2, 3], 1)\n    print(r)\n",
         "VS0412",
     );
     tu_choi(
         "cx-kieu-ket-qua-sai-t",
-        "use std.list\n\nfn main():\n    let r: list[list[str]] = list.chunks_exact([1, 2, 3], 1)\n    print(r)\n",
+        "use std/list\n\nfn main():\n    let r: list[list[str]] = list.chunks_exact([1, 2, 3], 1)\n    print(r)\n",
         "VS0412",
     );
     tu_choi(
@@ -387,7 +387,7 @@ fn sai_arity_bi_chan() {
         ("cx-arity-1", "list.chunks_exact([1, 2])"),
         ("cx-arity-3", "list.chunks_exact([1, 2], 1, 3)"),
     ] {
-        let src = format!("use std.list\n\nfn main():\n    print({call})\n");
+        let src = format!("use std/list\n\nfn main():\n    print({call})\n");
         tu_choi(tag, &src, "VS0401");
     }
     for (tag, call) in [
@@ -408,7 +408,7 @@ fn sai_arity_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "cx-hai-engine",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs: list[int] = [1, 2, 3, 4, 5, 6, 7]

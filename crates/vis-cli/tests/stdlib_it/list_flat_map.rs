@@ -41,7 +41,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 fn check(tag: &str, body: &str) -> String {
     let d = super::TamDir::moi(tag);
     let p = d.0.join("main.vis");
-    std::fs::write(&p, format!("use std.list\n\nfn main():\n    {body}\n")).expect("ghi tệp");
+    std::fs::write(&p, format!("use std/list\n\nfn main():\n    {body}\n")).expect("ghi tệp");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("check")
         .arg(&p)
@@ -56,7 +56,7 @@ fn check(tag: &str, body: &str) -> String {
 
 #[test]
 fn flat_map_noi_va_giu_cow() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 fn main():
     print([1, 2].flat_map(x => [x, x * 10]))
     print([].flat_map(x => [x]))

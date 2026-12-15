@@ -9,7 +9,7 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.url
+use std/url
 
 fn main():
     print(url.encode("a b/中?"))

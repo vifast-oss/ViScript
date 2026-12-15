@@ -20,7 +20,7 @@
 //!   bao giờ** cắt giữa scalar: `rsplit("đ😀x😀", "😀")` ⇒ `["", "x", "đ"]`; ZWJ trong emoji
 //!   không phải biên đặc biệt: `rsplit("👨‍👩‍👧x", "👩")` ⇒ `["‍👧x", "👨‍"]`.
 //! - Chữ ký `(str, str) -> list[str]`; sugar R5c `s.rsplit(sep)` ≡ `str.rsplit(s, sep)`,
-//!   không cần `use std.str`. Không đụng `str.split`/`str.splitn`/`str.rsplit_once`.
+//!   không cần `use std/str`. Không đụng `str.split`/`str.splitn`/`str.rsplit_once`.
 //!
 //! Bảng probe `rustc 1.100.0` (toolchain ghim, chạy lại trong `strrsplit.rs` unit test):
 //!
@@ -174,7 +174,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn bang_probe_rust_thu_tu_nguoc() {
     dung(
         "rsp-bang",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.rsplit("a,b,c", ","))
@@ -203,7 +203,7 @@ fn main():
 fn s_rong_sep_khong_rong_tra_mot_phan_rong() {
     dung(
         "rsp-s-rong",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.rsplit("", ","))
@@ -226,7 +226,7 @@ fn main():
 fn sep_rong_theo_bang_rust() {
     dung(
         "rsp-empty-sep",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.rsplit("abc", ""))
@@ -253,7 +253,7 @@ fn main():
 fn chong_lan_khong_khop_lai() {
     dung(
         "rsp-chong-lan",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.rsplit("aaa", "aa"))
@@ -277,7 +277,7 @@ fn main():
 fn unicode_emoji_zwj() {
     dung(
         "rsp-unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.rsplit("đ😀x😀", "😀"))
@@ -294,7 +294,7 @@ fn main():
 }
 
 // ===========================================================================
-// 6 — sugar phương thức R5c (không cần `use std.str`)
+// 6 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.rsplit(sep)` ≡ `str.rsplit(s, sep)`; kết quả là `list[str]` thật; `sep` rỗng theo Rust.
@@ -334,7 +334,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-arity-1", "\"a\".rsplit()", "VS0401"),
         ("sugar-arity-2", "\"a\".rsplit(\",\", 1)", "VS0401"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -344,12 +344,12 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_la_list_str_that() {
     tu_choi(
         "rsp-ket-qua-sang-str",
-        "use std.str\n\nfn main():\n    let x: str = str.rsplit(\"a,b\", \",\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: str = str.rsplit(\"a,b\", \",\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "rsp-ket-qua-sang-list-int",
-        "use std.str\n\nfn main():\n    let x: list[int] = str.rsplit(\"a,b\", \",\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: list[int] = str.rsplit(\"a,b\", \",\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
@@ -369,7 +369,7 @@ fn ket_qua_la_list_str_that() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "rsp-hai-engine",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let s: str = "a,b,c"

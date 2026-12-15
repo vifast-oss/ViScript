@@ -55,7 +55,7 @@ fn main():
 - `for x in xs` và `0..n` (nửa mở); `for (i, x) in xs.enumerate()`.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     let xs = [1, 2, 3, 4]
@@ -79,7 +79,7 @@ fn main():
 - `JSON` → `json.decode/encode` trả `Result`; `json.get_path` + `as_int/as_str` để bóc.
 
 ```python
-use std.json
+use std/json
 
 fn main():
     let m = {"b": 2, "a": 1}

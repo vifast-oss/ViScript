@@ -313,8 +313,8 @@ fn gan_trong_dieu_kien_if_while_goi_y_so_sanh() {
 #[test]
 fn goi_y_python_import_def_class_from() {
     for (src, goi_y) in [
-        ("import std.str\n", "use std.<module>"),
-        ("from std.str import upper\n", "from … import …"),
+        ("import std.str\n", "use std/<module>"),
+        ("from std/str import upper\n", "from … import …"),
         ("def f():\n    1\n", "`fn tên"),
         ("class A:\n    1\n", "`type`/`enum`"),
     ] {

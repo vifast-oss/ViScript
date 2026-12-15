@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/util.vis - Tiện ích chuỗi, header, form, MIME và đường dẫn ngôn ngữ.
 
-use std.fs
-use std.map
-use std.str
-use std.crypto
-use std.list
-use std.url
+use std/fs
+use std/map
+use std/str
+use std/crypto
+use std/list
+use std/url
 
 pub fn tim(s: str, sub: str) -> int:
     match str.find(s, sub):

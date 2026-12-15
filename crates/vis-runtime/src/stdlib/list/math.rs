@@ -413,7 +413,7 @@ pub(crate) mod listmean {
     //!   nêu vị trí; checker đã buộc `list[float]` nên đường thường không tới đây.
     //!
     //! **Sugar R5c**: `mean` không phải phương thức lõi của `list`, nên `xs.mean()` đi R5c tới
-    //! `std.list.mean` — cùng một hiện thực, không cần `use std.list`.
+    //! `std.list.mean` — cùng một hiện thực, không cần `use std/list`.
     //!
     //! Không cấp phát danh sách trung gian: một lượt quét, một biến tích luỹ `f64`.
 

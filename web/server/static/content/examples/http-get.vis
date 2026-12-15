@@ -4,7 +4,7 @@
 # HttpResp cho mọi mã và không tự theo redirect.
 # Chạy trước: python3 web/server/static/content/examples/http-mock.py  (terminal khác)
 # Rồi:        ./vis run --no-strict-caps web/server/static/content/examples/http-get.vis  (cần cap[Net])
-use std.http
+use std/http
 
 fn main():
     match http.get("http://127.0.0.1:8765/x"):

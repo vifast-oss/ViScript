@@ -113,7 +113,7 @@ fn dap_ung(status: &str, body: &[u8], cl: usize) -> Vec<u8> {
 /// Chương trình in **body** (Ok) hoặc **thông điệp lỗi** (Err) — không nối chuỗi.
 fn chuong_trinh(url: &str) -> String {
     format!(
-        "use std.http\n\
+        "use std/http\n\
          match http.get(\"{url}\"):\n\
          \x20   Ok(s): print(s)\n\
          \x20   Err(e): print(e)\n"
@@ -160,7 +160,7 @@ fn http_het_gio() {
     let d = tam("timeout");
     let (addr, _log) = server(dap_ung("200 OK", b"muon", 4), 2, 300);
     let src = format!(
-        "use std.http\n\
+        "use std/http\n\
          match http.get_timeout(\"http://{addr}/\", 80):\n\
          \x20   Ok(s): print(s)\n\
          \x20   Err(e): print(e)\n"
@@ -280,7 +280,7 @@ fn http_head_header_cap_64kib() {
     for (tag, tong, vuot) in [("sat", 64 * 1024, false), ("vuot-1", 64 * 1024 + 1, true)] {
         let (addr, _log) = server(dap_ung_header_co_dung(tong), 2, 0);
         let src = format!(
-            "use std.http\n\
+            "use std/http\n\
              match http.head(\"http://{addr}/x\"):\n\
              \x20   Ok(m): print(m[\"status\"])\n\
              \x20   Err(e): print(e)\n"
@@ -302,14 +302,14 @@ fn http_head_header_cap_64kib() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 6 — sai kiểu `http.get(42)` ⇒ **`VS0412` tĩnh**; thiếu `use std.http` ⇒ **`VS0301` tĩnh**
+/// Ca 6 — sai kiểu `http.get(42)` ⇒ **`VS0412` tĩnh**; thiếu `use std/http` ⇒ **`VS0301` tĩnh**
 /// (**ST-327d/#24**): `vis check` TAP + exit 1, `vis run` (cả `--vm --no-cache`) exit 2, cùng mã.
 /// Trước ST-327d: `check` exit 0 (permissive), `run` trap `VS0501` exit 101.
 #[test]
 fn http_sai_kieu() {
     let _k = kho();
     let d = tam("type");
-    let p = ghi(&d, "sai-kieu", "use std.http\nprint(http.get(42))\n");
+    let p = ghi(&d, "sai-kieu", "use std/http\nprint(http.get(42))\n");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("check")
         .arg(&p)
@@ -321,7 +321,7 @@ fn http_sai_kieu() {
         out.contains("VS0412") && out.contains("cần `str`"),
         "phải là lỗi **kiểu** VS0412: {out}"
     );
-    // **ST-327d/#24**: thiếu `use std.http` ⇒ `VS0301` tĩnh, `check`/`run` cùng chẩn đoán.
+    // **ST-327d/#24**: thiếu `use std/http` ⇒ `VS0301` tĩnh, `check`/`run` cùng chẩn đoán.
     let p2 = ghi(&d, "thieu-use", "print(http.get(\"http://127.0.0.1:1\"))\n");
     let o2 = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("check")
@@ -357,7 +357,7 @@ fn http_duong_mac_dinh() {
     let d = tam("path");
     let (addr, log) = server(dap_ung("200 OK", b"ok", 2), 2, 0);
     let src = format!(
-        "use std.http\n\
+        "use std/http\n\
          match http.get(\"http://{addr}\"):\n\
          \x20   Ok(s): print(s)\n\
          \x20   Err(e): print(e)\n"
@@ -420,7 +420,7 @@ fn http_body_rong() {
     let d = tam("rong");
     let (addr, _log) = server(dap_ung("204 No Content", b"", 0), 2, 0);
     let src = format!(
-        "use std.http\n\
+        "use std/http\n\
          match http.get(\"http://{addr}/rong\"):\n\
          \x20   Ok(s): print(\"({{s}})\")\n\
          \x20   Err(e): print(e)\n"
@@ -703,7 +703,7 @@ fn http_head_khong_doc_than() {
     resp.extend_from_slice(&vec![b'X'; 1_000]);
     let addr = server_thân_giả_giu(4, resp, 1_500);
     let src = format!(
-        "use std.http\n\
+        "use std/http\n\
          match http.head(\"http://{addr}/x\"):\n\
          \x20   Ok(m):\n\
          \x20       print(m[\"status\"])\n\
@@ -732,7 +732,7 @@ fn http_head_khong_theo_redirect() {
     let d = tam("head-redir");
     let addr = server_theo_duong(2, |_, _| dap_302("/b"));
     let src = format!(
-        "use std.http\n\
+        "use std/http\n\
          match http.head(\"http://{addr}/a\"):\n\
          \x20   Ok(m):\n\
          \x20       print(m[\"status\"])\n\
@@ -776,8 +776,8 @@ fn http148_timeout_mot_deadline_qua_moi_hop_redirect() {
         }
     });
     let src = format!(
-        "use std.http\n\
-         use std.time\n\
+        "use std/http\n\
+         use std/time\n\
          let t0 = time.monotonic_ms()\n\
          match http.get_timeout(\"http://{addr}/a\", 300):\n\
          \x20   Ok(s): print(s)\n\
@@ -852,7 +852,7 @@ fn http_head_hai_set_cookie_map_last_wins_jar_du_hai() {
         }
     });
     let src = format!(
-        "use std.http\n\
+        "use std/http\n\
          match http.head(\"http://{addr}/mot\"):\n\
          \x20   Ok(m):\n\
          \x20       print(m[\"status\"])\n\

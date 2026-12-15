@@ -46,7 +46,7 @@ vis check --fix --dry-run loi.vis   # liệt kê sẽ sửa, KHÔNG ghi
 vis check --fix loi.vis             # sửa rồi kiểm lại, in TAP còn lại
 ```
 
-`--fix` chỉ sửa được các gợi ý **máy móc** (đổi `contains`→`has`, chèn `use std.<m>`) và từ chối
+`--fix` chỉ sửa được các gợi ý **máy móc** (đổi `contains`→`has`, chèn `use std/<m>`) và từ chối
 tệp CRLF/không NFC; lỗi kiểu như `list[int]` chứa `"a"` vẫn phải sửa tay.
 
 ## 4. So hai engine và đo thời gian

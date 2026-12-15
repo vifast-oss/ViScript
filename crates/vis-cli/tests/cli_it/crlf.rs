@@ -52,7 +52,7 @@ fn run(tag: &str, body: &str, cap: &[&str]) -> (i32, String, String) {
 #[test]
 fn crlf_import_std_json_giai_duoc() {
     // Span của `std.json` trỏ vào chữ `std.json` — trước fix, span lệch `\r` khiến tên bị cắt thành `std.jso`
-    let body = "use std.json\r\nfn main():\r\n    print(json.encode(Arr([])))\r\n";
+    let body = "use std/json\r\nfn main():\r\n    print(json.encode(Arr([])))\r\n";
     let (rc, out, err) = run("crlf_import", body, &[]);
     assert_eq!(rc, 0, "check phải pass; stdout={out} stderr={err}");
     assert!(!out.contains("std.jso"), "module name bị cắt: {out} {err}");

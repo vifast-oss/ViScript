@@ -30,7 +30,7 @@ print(name.unwrap_or("友達"))
 ## 入力の読み取り
 
 ```vis
-use std.io
+use std/io
 
 io.eprint("お名前は？ ")
 let name = match io.read_line():

@@ -149,12 +149,12 @@ fn std_fs_bao_st27() {
     // **SỬA KÈM LÝ DO (ST-33/VD-515)**: `std.fs` và `std.io` **đã có** (qua `Host`) ⇒ `use std.*`
     // nay hợp lệ; ca module lạ `VS0705` giữ ở `std_la_bao_vs0705` (`std.khong_co`).
     let tmp = std::env::temp_dir().join(format!("vis-std-fs-{}.vis", std::process::id()));
-    std::fs::write(&tmp, "use std.fs\nprint(1)\n").expect("ghi");
+    std::fs::write(&tmp, "use std/fs\nprint(1)\n").expect("ghi");
     let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     assert_eq!(k.code, 0, "stderr: {}", k.err);
     let tmp2 = std::env::temp_dir().join(format!("vis-std-io-{}.vis", std::process::id()));
-    std::fs::write(&tmp2, "use std.io\nprint(1)\n").expect("ghi");
+    std::fs::write(&tmp2, "use std/io\nprint(1)\n").expect("ghi");
     let k2 = chay(&["run", "--no-strict-caps", tmp2.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp2);
     assert_eq!(k2.code, 0, "stderr: {}", k2.err);
@@ -163,7 +163,7 @@ fn std_fs_bao_st27() {
 #[test]
 fn std_la_bao_vs0705() {
     let tmp = std::env::temp_dir().join(format!("vis-std-la-{}.vis", std::process::id()));
-    std::fs::write(&tmp, "use std.khong_co\nprint(1)\n").expect("ghi");
+    std::fs::write(&tmp, "use std/khong_co\nprint(1)\n").expect("ghi");
     let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     assert_eq!(k.code, 2);
@@ -175,7 +175,7 @@ fn std_la_bao_vs0705() {
 #[test]
 fn json_decode_da_co() {
     let tmp = std::env::temp_dir().join(format!("vis-std-json-{}.vis", std::process::id()));
-    std::fs::write(&tmp, "use std.json\nprint(json.decode(\"1\"))\n").expect("ghi");
+    std::fs::write(&tmp, "use std/json\nprint(json.decode(\"1\"))\n").expect("ghi");
     let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     assert_eq!(k.code, 0, "stderr: {}", k.err);
@@ -189,7 +189,7 @@ fn json_decode_da_co() {
 #[test]
 fn sai_kieu_bi_tyck_bat_tinh() {
     let tmp = std::env::temp_dir().join(format!("vis-std-sai-{}.vis", std::process::id()));
-    let src = "use std.list\nprint(list.sort(\"khong phai list\"))\n";
+    let src = "use std/list\nprint(list.sort(\"khong phai list\"))\n";
     std::fs::write(&tmp, src).expect("ghi");
     let p = tmp.to_str().unwrap();
     // `check` = **1** ↔ `run`/`run --vm` = **2** (ánh xạ exit đã khoá ở diag_cmp, ST-54).
@@ -220,17 +220,17 @@ fn ba_ca_am_tinh_cua_chu_ky_generic() {
     let ca = [
         (
             "concat-tron",
-            "use std.list\nlet xs: list[int] = list.concat([1], [\"a\"])\nprint(xs)\n",
+            "use std/list\nlet xs: list[int] = list.concat([1], [\"a\"])\nprint(xs)\n",
             "list.concat",
         ),
         (
             "sort-sai-kieu",
-            "use std.list\nprint(list.sort(\"khong phai list\"))\n",
+            "use std/list\nprint(list.sort(\"khong phai list\"))\n",
             "list.sort",
         ),
         (
             "get-or-sai-kieu",
-            "use std.map\nprint(map.get_or({\"a\": 1}, \"a\", \"x\"))\n",
+            "use std/map\nprint(map.get_or({\"a\": 1}, \"a\", \"x\"))\n",
             "map.get_or",
         ),
     ];
@@ -253,7 +253,7 @@ fn ba_ca_am_tinh_cua_chu_ky_generic() {
 #[test]
 fn sai_so_doi_so_bi_tyck_bat() {
     let tmp = std::env::temp_dir().join(format!("vis-std-so-{}.vis", std::process::id()));
-    std::fs::write(&tmp, "use std.str\nprint(str.upper())\n").expect("ghi");
+    std::fs::write(&tmp, "use std/str\nprint(str.upper())\n").expect("ghi");
     let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     assert_eq!(k.code, 2, "stderr: {}", k.err);
@@ -277,7 +277,7 @@ fn khong_use_thi_khong_goi_duoc_std() {
 #[test]
 fn str_repeat_am_la_vs0501() {
     let tmp = std::env::temp_dir().join(format!("vis-std-rep-{}.vis", std::process::id()));
-    std::fs::write(&tmp, "use std.str\nprint(str.repeat(\"ab\", 0 - 1))\n").expect("ghi");
+    std::fs::write(&tmp, "use std/str\nprint(str.repeat(\"ab\", 0 - 1))\n").expect("ghi");
     let k = chay(&["run", "--no-strict-caps", tmp.to_str().unwrap()]);
     let _ = std::fs::remove_file(&tmp);
     // **R9 (VD-178, C1)**: lỗi chạy có mã ⇒ exit **101** (trước: 1).
@@ -292,7 +292,7 @@ fn str_repeat_am_la_vs0501() {
 #[test]
 fn map_get_or_remove_khoa_int_khong_con_vs0412() {
     let src = concat!(
-        "use std.map\n",
+        "use std/map\n",
         "fn main():\n",
         "    let m = {1: \"a\", 2: \"b\"}\n",
         "    print(map.get_or(m, 2, \"z\"))\n",

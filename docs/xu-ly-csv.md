@@ -17,7 +17,7 @@ nhóm và các bẫy thường gặp. Bài đầu-cuối (CSV → nhóm/tổng �
   hàng và **không** thêm CRLF cuối.
 
 ```python
-use std.csv
+use std/csv
 
 fn main():
     let rows = match csv.parse("\u{feff}ten,diem\r\nAn,8\nBình,\"9\"\"x\""):
@@ -38,7 +38,7 @@ fn main():
 - `[]` hoặc chỉ có header ⇒ `[]`.
 
 ```python
-use std.csv
+use std/csv
 
 fn main():
     let rows = match csv.parse("ten,ten,lop\nAn,2\nBình,7C,3\n"):
@@ -57,7 +57,7 @@ fn main():
   `VS0501` (exit `101`).
 
 ```python
-use std.csv
+use std/csv
 
 fn main():
     let rows = match csv.parse(" Ten ,DIEM\nAn,8\nBinh\n"):
@@ -76,9 +76,9 @@ fn main():
 Đi theo `csv.records` rồi dùng `map`/`str.parse_int_or`; không cần tự cắt chuỗi.
 
 ```python
-use std.csv
-use std.map
-use std.str
+use std/csv
+use std/map
+use std/str
 
 fn main():
     let rows = match csv.parse("khu,tien\nBắc,12\nNam,7\nBắc,9\n"):
@@ -101,7 +101,7 @@ Muốn **lọc**, thêm `if so >= 10:` quanh phần cộng dồn; muốn giữ t
 rỗng/nhiều ký tự/`"`/CR/LF/NUL) ⇒ `Err`, không panic. Field chứa dấu phân cách vẫn được quote.
 
 ```python
-use std.csv
+use std/csv
 
 fn main():
     let rows = match csv.parse_with("ten;ghi chú\nAn;\"a;b\"\nBình;x,y\n", ";"):
@@ -122,7 +122,7 @@ fn main():
 - Dùng CRLF giữa hàng, không CRLF cuối.
 
 ```python
-use std.csv
+use std/csv
 
 fn main():
     let recs: list[map[str, str]] = [{"ten": "An", "diem": "8"}, {"ten": "Bình", "lop": "7C"}]

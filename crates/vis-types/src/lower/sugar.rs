@@ -13,7 +13,7 @@ use vis_hir::ty::Type;
 
 impl<'a> super::Lowerer<'a> {
     /// **ST-53**: stage `to json` (`--pretty`) — hạ thành `std.json.encode[_pretty]`
-    /// (**không** cần `use std.json`: shell sugar tự phân giải), kiểu `str`.
+    /// (**không** cần `use std/json`: shell sugar tự phân giải), kiểu `str`.
     pub(super) fn la_to_json(&self, node: &Node) -> bool {
         let Some(txt) = self.text.get(node.span.start..node.span.end) else {
             return false;

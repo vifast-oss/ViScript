@@ -18,7 +18,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `0eb6b32`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.path, 7 lời gọi is_relative
+//! $ vis check probe.vis                    # có use std/path, 7 lời gọi is_relative
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -157,7 +157,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn rong_va_tuong_doi_thuong() {
     dung(
         "pir-rong",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_relative(""))
@@ -179,7 +179,7 @@ fn main():
 fn tuyet_doi_posix_va_hai_slash() {
     dung(
         "pir-tuyet-doi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_relative("/"))
@@ -205,7 +205,7 @@ fn main():
 fn cham_va_cham_cham() {
     dung(
         "pir-cham",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_relative("."))
@@ -228,7 +228,7 @@ fn main():
 fn phan_bu_cua_is_abs() {
     dung(
         "pir-phan-bu",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     let ps = ["", "/", "a", "a/b", "/a", "/a/b", "//", "//a", ".", "..", "../a", "đ😀"]
@@ -248,7 +248,7 @@ fn main():
 fn backslash_va_nul_thuong() {
     dung(
         "pir-backslash",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_relative("a\\b"))
@@ -274,7 +274,7 @@ fn main():
 fn unicode_giu_nguyen_scalar() {
     dung(
         "pir-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_relative("thư/mục/tệp.txt"))
@@ -308,7 +308,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "pir-sugar-co-use",
-            "use std.path\n\nfn main():\n    print(\"a\".is_relative())\n",
+            "use std/path\n\nfn main():\n    print(\"a\".is_relative())\n",
         ),
     ] {
         tu_choi(tag, src, "VS0403");
@@ -328,7 +328,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("pir-arity-0", "path.is_relative()", "VS0401"),
         ("pir-arity-2", "path.is_relative(\"a\", \"b\")", "VS0401"),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -343,7 +343,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "pir-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_relative(""))

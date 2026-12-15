@@ -12,7 +12,7 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.rand
+use std/rand
 fn main():
     rand.seeded(42)
     print(rand.int(0, 10))

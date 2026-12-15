@@ -18,7 +18,7 @@ Việt, NFC/NFD, thứ tự so sánh và emoji. Phần API chuỗi cơ bản xem
 `graphemes()`: chuỗi emoji gia đình là 5 scalar (bố, ZWJ, mẹ, ZWJ, con gái).
 
 ```python
-use std.str
+use std/str
 
 fn main():
     let s = "Việt"
@@ -44,8 +44,8 @@ fn main():
 - **Không có** `s[i]`, `s.get(i)`, `str.len`, `str.take` — chỉ số luôn là scalar, không byte.
 
 ```python
-use std.str
-use std.list
+use std/str
+use std/list
 
 fn main():
     let s = "Việt"
@@ -65,7 +65,7 @@ fn main():
 `char` literal viết `'ố'`; `char` **khác** `str` (`'a'` không truyền được vào chỗ nhận `str`).
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.chars("đ😀x"))
@@ -86,7 +86,7 @@ fn main():
 `upper` không ghép lại thành `Ế`.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.upper("tiếng việt đ"))
@@ -117,7 +117,7 @@ So sánh `str` là so **codepoint**, không phải bảng chữ tiếng Việt h
   thứ tự từ điển tiếng Việt (`ă`/`â`/`đ` chen giữa bảng chữ).
 
 ```python
-use std.list
+use std/list
 
 fn main():
     print(list.sort(["ế", "a", "đ", "b", "á", "â"]))
@@ -137,7 +137,7 @@ Mọi API chuỗi đi theo scalar, nên **grapheme cluster bị tách**:
 - `reverse("aế😀")` vẫn đúng `😀ếa` vì các scalar này độc lập.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     let fam = "👨‍👩‍👧"

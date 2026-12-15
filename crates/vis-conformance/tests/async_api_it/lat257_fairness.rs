@@ -364,7 +364,7 @@ fn hai_engine_cung_hanh_vi_voi_quota() {
 // 3 — B2 mixed CPU+I/O + task ngắn (acceptance, deterministic)
 // ===========================================================================
 
-const MIX: &str = r#"use std.net
+const MIX: &str = r#"use std/net
 async fn cpu(n: int) -> ():
     var i = 0
     while i < n:

@@ -22,8 +22,8 @@ lớn, kiểm `fs.size(path)` và đặt ngưỡng; tệp quá lớn phải chia
 Nhớ `cap[Dir]`; ghi cần `(write)`:
 
 ```python
-use std.fs
-use std.str
+use std/fs
+use std/str
 
 fn main(goc: cap[Dir] @ p"." (write)):
     match fs.mkdir_all("vis-tmp-lon"):
@@ -60,7 +60,7 @@ giữa vẫn giữ. Duyệt list một lần, tránh `str.split("\n")` (giữ c�
 - Ghi từng dòng trong vòng lặp lớn là nhiều syscall; gom lô rồi `append` một lần.
 
 ```python
-use std.fs
+use std/fs
 
 fn main(goc: cap[Dir] @ p"." (write)):
     match fs.mkdir_all("vis-tmp-lon"):
@@ -95,7 +95,7 @@ fn main(goc: cap[Dir] @ p"." (write)):
 - Hiện **chưa có** `csv.read`/`csv.rows`/streaming CSV — tệp lớn phải chia trước.
 
 ```python
-use std.csv
+use std/csv
 
 fn main():
     let rows = match csv.parse("An,8.5\nBình,9\n"):
@@ -114,8 +114,8 @@ fn main():
 - `.stream().take(k)` lười **tính toán**, nhưng nguồn vẫn nằm trong RAM — không cứu OOM.
 
 ```python
-use std.json
-use std.list
+use std/json
+use std/list
 
 fn main():
     let lines = [r"""{"a":1}""", "hong", r"""{"a":2}"""]
@@ -140,8 +140,8 @@ fn main():
 - Đọc nhiều dòng dùng `query`/`query_one`, bóc `SqlValue` bằng `sqlite.as_int/as_str/as_float`.
 
 ```python
-use std.sqlite
-from std.sqlite use SqlValue
+use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):

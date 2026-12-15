@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/i18n.vis - nạp bảng ngôn ngữ do build sinh và ánh xạ path -> ngữ.
 
-use std.fs
-use std.json
-use std.map
+use std/fs
+use std/json
+use std/map
 
 # Tải `dist/i18n.json` do vis-web-build sinh từ web/server/i18n/*.json. Trả map
 # lang -> JSON compact của đúng bảng ngôn ngữ; server nhúng vào HTML để client

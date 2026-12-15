@@ -13,8 +13,8 @@ dựng router nhỏ nhưng đủ thật: khớp `method` + `path`, tham số đ�
 mẫu `:ten` khớp **một** đoạn bất kỳ và trả tham số trong map.
 
 ```python
-use std.map
-use std.str
+use std/map
+use std/str
 
 fn tach(p: str) -> list[str]:
     let s = str.trim_start_matches(str.trim_end_matches(p, "/"), "/")
@@ -50,10 +50,10 @@ trị lấy nguyên đoạn (không cắt) nên tiếng Việt/emoji không bị
 Handler viết dạng lambda trong `main` để suy kiểu `HttpReq`/`HttpResp` tự động.
 
 ```python
-use std.http
-use std.json
-use std.map
-use std.str
+use std/http
+use std/json
+use std/map
+use std/str
 
 type Loi derives Json:
     error: str
@@ -118,10 +118,10 @@ Muốn chạy đúng **một** request khi test: đổi `http.serve` thành `htt
 Bọc handler gốc; `http.serve` tuần tự nên log ra đúng thứ tự request. Không log body/header thô.
 
 ```python
-use std.http
-use std.io
-use std.map
-use std.time
+use std/http
+use std/io
+use std/map
+use std/time
 
 fn main():
     let goc = fn(req): http.json(200, {"ok": true})
@@ -162,10 +162,10 @@ Kỳ vọng: `{"ok":true,"id":""}`; `{"ok":true,"id":"42"}`; `405` + `Allow: GET
 ## 5. Thêm tuyến `POST /users` có body
 
 ```python
-use std.http
-use std.json
-use std.map
-use std.str
+use std/http
+use std/json
+use std/map
+use std/str
 
 type Loi derives Json:
     error: str

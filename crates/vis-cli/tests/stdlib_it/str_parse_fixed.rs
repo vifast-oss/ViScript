@@ -40,7 +40,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn parse_bool_chi_true_false() {
-    let src = r#"use std.str
+    let src = r#"use std/str
 fn main():
     print(str.parse_bool("true"))
     print(str.parse_bool("false"))
@@ -56,7 +56,7 @@ fn main():
 
 #[test]
 fn to_fixed_dinh_dang_va_loi_du_lieu() {
-    let src = r#"use std.str
+    let src = r#"use std/str
 fn main():
     print(str.to_fixed(12.3456, 2))
     print(str.to_fixed(2.0, 0))

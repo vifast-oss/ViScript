@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Môi trường: os/arch, home/temp, get/get_or/has/require, vars, parse dotenv.
-use std.env
-use std.map
+use std/env
+use std/map
 
 fn main():
     print("os: " + env.os())

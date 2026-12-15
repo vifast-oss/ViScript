@@ -80,7 +80,7 @@ fn sandbox_khong_ghi_duoc_vao_usr_lib() {
     let d = tam("lib");
     std::fs::write(
         d.join("ghi.vis"),
-        "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.fs\nfn main(d: cap[Dir] @ p\"/usr/lib\" (write)):\n    match fs.write(\"/usr/lib/vis-st295-khong-duoc\", \"x\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n",
+        "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/fs\nfn main(d: cap[Dir] @ p\"/usr/lib\" (write)):\n    match fs.write(\"/usr/lib/vis-st295-khong-duoc\", \"x\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"err\")\n",
     )
     .expect("ghi .vish");
     let (ma, out, err) = chay(&d, "ghi.vis", &["--sandbox", "--strict-caps"]);

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # ETL mẫu: CSV → SQLite in-memory → báo cáo tổng hợp.
-use std.csv
-use std.sqlite
-from std.sqlite use SqlValue
-use std.str
+use std/csv
+use std/sqlite
+from std/sqlite use SqlValue
+use std/str
 
 fn main():
     let du_lieu = "id,khu vực,doanh thu\n1,Bắc,120\n2,Nam,95\n3,Bắc,30\n"

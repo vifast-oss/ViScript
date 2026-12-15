@@ -34,11 +34,11 @@ Chạy `vis run main.vis` trong thư mục dự án ghi `ket-qua.json`:
 - `list.mean/median` cần `list[float]`, trả `float?`; list rỗng ⇒ `None`.
 
 ```python
-use std.csv
-use std.json
-use std.list
-use std.map
-use std.str
+use std/csv
+use std/json
+use std/list
+use std/map
+use std/str
 
 pub type HocSinh:
     ten: str
@@ -90,9 +90,9 @@ test fn danh_sach_rong_khong_trap():
 
 ```python
 # doc-smoke: skip
-use std.args
-use std.fs
-use std.json
+use std/args
+use std/fs
+use std/json
 use ./thongke
 
 fn main(argv: list[str], goc: cap[Dir] @ p"." (write)) -> Result[(), Error]:

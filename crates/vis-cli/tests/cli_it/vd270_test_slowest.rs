@@ -60,7 +60,7 @@ fn vis(args: &[&str]) -> (i32, String, String) {
 
 /// Ca chậm **tất định tương đối**: busy loop tới khi `monotonic_ms` đi qua ~1000 ms. Không dùng
 /// `sleep` (stdlib chưa có) và không phụ thuộc tốc độ CPU — chỉ cần đồng hồ thật.
-const CHAM: &str = r#"use std.time
+const CHAM: &str = r#"use std/time
 test fn cham():
     let t0 = time.monotonic_ms()
     var x = 0

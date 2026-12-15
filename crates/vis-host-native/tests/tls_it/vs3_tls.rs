@@ -465,7 +465,7 @@ fn vis_run_https_loi_tls_khong_panic() {
     std::fs::write(
         &p,
         format!(
-            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.http\n\
+            "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/http\n\
              match http.get(\"https://{}/\"):\n\
              \x20   Ok(s): print(s)\n\
              \x20   Err(e): print(e)\n",
@@ -532,7 +532,7 @@ fn goc_localhost() -> PathBuf {
 }
 
 #[cfg(any(unix, windows))]
-const ASYNC_HTTPS_GET: &str = r#"use std.http
+const ASYNC_HTTPS_GET: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 3000):
@@ -544,7 +544,7 @@ fn main(args: list[str]):
 "#;
 
 #[cfg(any(unix, windows))]
-const ASYNC_HTTPS_HEAD: &str = r#"use std.http
+const ASYNC_HTTPS_HEAD: &str = r#"use std/http
 
 async fn h(url: str) -> int:
     match http.head_timeout(url, 3000):
@@ -559,7 +559,7 @@ fn main(args: list[str]):
 "#;
 
 #[cfg(any(unix, windows))]
-const ASYNC_HTTPS_LOI: &str = r#"use std.http
+const ASYNC_HTTPS_LOI: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 300):
@@ -699,7 +699,7 @@ fn async_https_tu_choi_chung_chi_sai_hai_engine() {
 }
 
 #[cfg(any(unix, windows))]
-const ASYNC_HTTPS_LON: &str = r#"use std.http
+const ASYNC_HTTPS_LON: &str = r#"use std/http
 
 async fn lay(url: str) -> int:
     match http.get_timeout(url, 5000):

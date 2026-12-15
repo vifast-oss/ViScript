@@ -44,7 +44,7 @@ fn ca(src: &str, mong: &str) {
 #[test]
 fn math_co_ban_parity() {
     ca(
-        r#"use std.math
+        r#"use std/math
 fn main():
     print(math.sqrt(9.0) == 3.0)
     print(math.pow(2.0, 10.0) == 1024.0)
@@ -65,7 +65,7 @@ fn main():
 #[test]
 fn math_signum_va_is_finite() {
     ca(
-        r#"use std.math
+        r#"use std/math
 fn main():
     print(math.signum(-3.5) == -1.0)
     print(math.signum(3.5) == 1.0)
@@ -85,7 +85,7 @@ fn main():
 #[test]
 fn math_atan_cbrt_tanh() {
     ca(
-        r#"use std.math
+        r#"use std/math
 fn main():
     print(math.atan(0.0) == 0.0)
     print(math.atan(1.0) > 0.78)
@@ -103,7 +103,7 @@ fn main():
 #[test]
 fn math_goc_va_tran_abs_int() {
     ca(
-        r#"use std.math
+        r#"use std/math
 fn main():
     print(math.abs(-2.5) == 2.5)
     print(math.trunc(-2.9) == -2.0)
@@ -124,7 +124,7 @@ fn math_abs_int_tran_trap() {
     let p = d.join("trap.vis");
     std::fs::write(
         &p,
-        "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.math\nfn main():\n    print(math.abs_int(-9223372036854775808))\n",
+        "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/math\nfn main():\n    print(math.abs_int(-9223372036854775808))\n",
     )
     .expect("ghi tệp");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
@@ -145,7 +145,7 @@ fn _giu_path(_p: &Path) {}
 #[test]
 fn base64_encode_parity() {
     ca(
-        r#"use std.base64
+        r#"use std/base64
 fn main():
     print(base64.encode_str("foo"))
     print(base64.encode([251, 255]))
@@ -160,7 +160,7 @@ fn main():
 #[test]
 fn math_hyperbolic_va_exp2() {
     ca(
-        r#"use std.math
+        r#"use std/math
 fn main():
     print(math.sinh(0.0) == 0.0)
     print(1.0 / math.sinh(-0.0) < 0.0)

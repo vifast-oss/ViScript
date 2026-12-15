@@ -13,14 +13,14 @@
 //!   scalar): `"đ😀x"` bỏ `"đ"` ⇒ `Some("😀x")`, bỏ hậu tố `"😀x"` ⇒ `Some("đ")`.
 //! - Kiểu trả **`str?`** (`Ty::OptStr` → `Option[str]`) là `Option` **thật**: `match Some/None`,
 //!   `let x: str? = …` hợp lệ, gán vào `str` ⇒ `VS0412`.
-//! - Sugar R5c `s.strip_prefix(…)`/`s.strip_suffix(…)` ≡ `str.*(s, …)`, không cần `use std.str`.
+//! - Sugar R5c `s.strip_prefix(…)`/`s.strip_suffix(…)` ≡ `str.*(s, …)`, không cần `use std/str`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `78b9626`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.str
+//! $ vis check probe.vis                    # có use std/str
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -152,7 +152,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn ascii_khop_va_khong_khop() {
     dung(
         "ascii",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.strip_prefix("banana", "ban"))
@@ -179,7 +179,7 @@ fn main():
 fn moc_rong_tra_nguyen_chuoi() {
     dung(
         "empty-needle",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.strip_prefix("abc", ""))
@@ -205,7 +205,7 @@ fn main():
 fn chong_lan_chi_bo_mot_lan() {
     dung(
         "overlap",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.strip_prefix("aaa", "a"))
@@ -232,7 +232,7 @@ fn main():
 fn unicode_theo_scalar_khong_phai_byte() {
     dung(
         "unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.strip_prefix("đ😀x", "đ"))
@@ -259,7 +259,7 @@ fn main():
 fn ket_qua_la_option_str_that() {
     dung(
         "option-that",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     match str.strip_prefix("banana", "ban"):
@@ -284,7 +284,7 @@ fn main():
 }
 
 // ===========================================================================
-// 6 — sugar phương thức R5c (không cần `use std.str`)
+// 6 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.strip_prefix(…)`/`s.strip_suffix(…)` ≡ `str.*(s, …)`; kiểu trả qua sugar vẫn `str?`.
@@ -331,7 +331,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-kieu", "\"a\".strip_prefix(1)", "VS0412"),
         ("sugar-kieu-2", "\"a\".strip_suffix(1)", "VS0412"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -341,12 +341,12 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn sai_kieu_ket_qua_bi_chan() {
     tu_choi(
         "prefix-sang-str",
-        "use std.str\n\nfn main():\n    let x: str = str.strip_prefix(\"abc\", \"a\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: str = str.strip_prefix(\"abc\", \"a\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "suffix-sang-str",
-        "use std.str\n\nfn main():\n    let x: str = str.strip_suffix(\"abc\", \"c\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: str = str.strip_suffix(\"abc\", \"c\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

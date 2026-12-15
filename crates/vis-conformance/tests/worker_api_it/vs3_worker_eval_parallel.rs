@@ -263,7 +263,7 @@ fn chan0_trong_task_bi_tu_choi_ro() {
     );
 }
 
-const HOST_FS: &str = r#"use std.fs
+const HOST_FS: &str = r#"use std/fs
 
 async fn doc() -> int:
     let _ = fs.current_dir()

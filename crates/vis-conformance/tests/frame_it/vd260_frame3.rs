@@ -117,7 +117,7 @@ fn dang_ky_cho_reactor(s: &mut Scheduler, frame: u32, key: u64) {
 
 fn nguon_cpu_io(n: u32) -> String {
     format!(
-        r#"use std.net
+        r#"use std/net
 async fn cpu(n: int) -> ():
     var i = 0
     while i < n:
@@ -373,7 +373,7 @@ fn fake_event_stale_roi_hop_le_sau_hang_ready() {
 /// thời điểm chụp ⇒ `frames == 2` là bằng chứng thật, không phải 0 mặc định.
 #[test]
 fn snapshot_frames_dem_dung_frame_dang_treo() {
-    let src = r#"use std.net
+    let src = r#"use std/net
 async fn victim() -> int:
     let r = net.read("C1", 8, 1000)
     1

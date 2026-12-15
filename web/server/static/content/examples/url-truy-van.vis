@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Tách/ghép URL và chuỗi truy vấn.
-use std.map
-use std.url
+use std/map
+use std/url
 
 fn main():
     let u = "https://viscript.vifast.org/guide/tour.html?lang=vi&utm=doc#phan-2"

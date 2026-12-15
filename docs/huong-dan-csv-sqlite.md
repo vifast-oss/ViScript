@@ -27,14 +27,14 @@ Chi,8,10B
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.csv
-use std.fs
-use std.io
-use std.map
-use std.proc
-use std.sqlite
-from std.sqlite use SqlValue
-use std.str
+use std/csv
+use std/fs
+use std/io
+use std/map
+use std/proc
+use std/sqlite
+from std/sqlite use SqlValue
+use std/str
 
 fn main():
     let h = match sqlite.open("diem.db"):

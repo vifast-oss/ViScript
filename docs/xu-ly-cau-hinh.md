@@ -24,8 +24,8 @@ Dùng `json.get_path_str/int/bool/float` (trả `Option`) rồi `??` cho mặc �
 phải lỗi** — đó là chỗ đặt mặc định.
 
 ```python
-use std.toml
-use std.json
+use std/toml
+use std/json
 
 fn main():
     let cfg = match toml.decode("[server]\nhost = \"127.0.0.1\"\nport = 8080\n"):
@@ -42,8 +42,8 @@ fn main():
 khoá. Tiện cho file mặc định + file ghi đè theo môi trường.
 
 ```python
-use std.toml
-use std.json
+use std/toml
+use std/json
 
 fn main():
     let goc = match toml.decode("[server]\nhost = \"127.0.0.1\"\nport = 8080\n"):
@@ -64,8 +64,8 @@ fn main():
 file cấu hình ổn định trong git.
 
 ```python
-use std.ini
-use std.map
+use std/ini
+use std/map
 
 fn main():
     let goc = {"app.ten": "demo", "app.muc": "info"}
@@ -85,8 +85,8 @@ Không có precedence dựng sẵn — chương trình tự chọn. Mẫu: đọ
 đè, cuối cùng mới tới mặc định. `A=` là **rỗng**, khác "thiếu" (kiểm bằng `map.contains_key`).
 
 ```python
-use std.env
-use std.map
+use std/env
+use std/map
 
 fn main():
     let tu_file = {"APP_MUC": "info"}
@@ -109,8 +109,8 @@ Sau khi decode, kiểm kiểu bằng `get_path_*`/`json.as_*`; thiếu/sai kiể
 báo `Err` có ngữ cảnh.
 
 ```python
-use std.toml
-use std.json
+use std/toml
+use std/json
 
 fn main():
     match toml.decode("a = 1\na = 2\n"):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.sqlite
+use std/sqlite
 
 # `CREATE VIRTUAL TABLE … USING fts5(x)` — authorizer chặn `SQLITE_CREATE_VTABLE` **trước**
 # khi SQLite kịp báo thiếu module.

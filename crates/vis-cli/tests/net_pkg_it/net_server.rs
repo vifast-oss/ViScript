@@ -90,8 +90,8 @@ fn dung(mut c: Child) -> i32 {
 fn chuong_trinh_server(duong: &str) -> String {
     let duong = &duong.replace('\\', "/");
     format!(
-        "use std.net\n\
-         use std.fs\n\
+        "use std/net\n\
+         use std/fs\n\
          \n\
          fn phuc_vu(duong: str) -> Result[(), Error]:\n\
          \x20   let l = net.listen(\"127.0.0.1:0\")?\n\
@@ -112,7 +112,7 @@ fn chuong_trinh_server(duong: &str) -> String {
 /// Chương trình client: nối tới `host:port` đã biết (địa chỉ nhúng trong nguồn).
 fn chuong_trinh_client(dia_chi: &str) -> String {
     format!(
-        "use std.net\n\
+        "use std/net\n\
          \n\
          fn lay(a: str) -> Result[str, Error]:\n\
          \x20   let c = net.connect(a)?\n\
@@ -224,8 +224,8 @@ fn server_hai_ket_noi_lien_tiep() {
     let src = |duong: &str| {
         let duong = &duong.replace('\\', "/");
         format!(
-            "use std.net\n\
-             use std.fs\n\
+            "use std/net\n\
+             use std/fs\n\
              \n\
              fn phuc_vu(duong: str) -> Result[(), Error]:\n\
              \x20   let l = net.listen(\"127.0.0.1:0\")?\n\
@@ -283,7 +283,7 @@ fn server_hai_ket_noi_lien_tiep() {
 fn accept_het_gio() {
     let _k = kho();
     let d = tam("timeout");
-    let src = "use std.net\n\
+    let src = "use std/net\n\
                \n\
                fn thu() -> Result[str, Error]:\n\
                \x20   let l = net.listen(\"127.0.0.1:0\")?\n\
@@ -320,7 +320,7 @@ fn cong_ban() {
     let l = TcpListener::bind("127.0.0.1:0").expect("bind giữ cổng");
     let addr = l.local_addr().expect("addr").to_string();
     let src = format!(
-        "use std.net\n\
+        "use std/net\n\
          match net.listen(\"{addr}\"):\n\
          \x20   Ok(l): print(\"không ngờ \" + l)\n\
          \x20   Err(e): print(e)\n"
@@ -344,7 +344,7 @@ fn cong_ban() {
 #[test]
 fn server_khong_host() {
     let _k = kho();
-    let src = "use std.net\n\
+    let src = "use std/net\n\
                fn main():\n\
                \x20   match net.listen(\"127.0.0.1:0\"):\n\
                \x20       Ok(l): print(l)\n\

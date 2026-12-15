@@ -191,7 +191,7 @@ impl<'a> Lowerer<'a> {
         // **ST-869 (VD-894)**: kiểu `pub(test)` nhập bằng `from` chỉ thấy trong `test fn`/`vis test`.
         if let Some(fi) = self.nhap_from(name).cloned() {
             if let ImportTarget::Mod(m) = fi.target {
-                if let Some(sym) = self.symbols.find_in_mod(m, &fi.item) {
+                if let Some(sym) = self.xuat_item_mod(m, &fi.item) {
                     if self.symbols.visibility_of(sym as usize) == Visibility::TestOnly
                         && !self.test_only_duoc_thay(fi.from_pkg)
                     {
@@ -221,7 +221,7 @@ impl<'a> Lowerer<'a> {
                     && matches!(fi.item.as_str(), "SqlValue" | "RowSet")
                     && fi.item != name
                 {
-                    // Bí danh `from std.sqlite use SqlValue as V`: đã hợp lệ bởi chính import.
+                    // Bí danh `from std/sqlite use SqlValue as V`: đã hợp lệ bởi chính import.
                     if fi.item == "SqlValue" {
                         let id = self.sqlvalue_id().unwrap_or(vis_hir::ty::EnumId(0));
                         if args.is_empty() {
@@ -248,8 +248,8 @@ impl<'a> Lowerer<'a> {
                 }
             }
         }
-        // **ST-868 (VD-894)**: `SqlValue`/`RowSet` thuộc module `std.sqlite`; `use std.sqlite`
-        // chỉ ràng namespace, muốn dùng tên trần phải `from std.sqlite use <tên>`.
+        // **ST-868 (VD-894)**: `SqlValue`/`RowSet` thuộc module `std.sqlite`; `use std/sqlite`
+        // chỉ ràng namespace, muốn dùng tên trần phải `from std/sqlite use <tên>`.
         if name == "SqlValue" || name == "RowSet" {
             let imported = self.nhap_from(name).is_some_and(|fi| {
                 matches!(&fi.target, ImportTarget::Std(sm) if sm == "sqlite") && fi.item == name
@@ -258,7 +258,7 @@ impl<'a> Lowerer<'a> {
                 self.diag(
                     &NAME_CODES[0],
                     format!(
-                        "không thấy tên `{name}`: module `std.sqlite` chưa được `use` — dùng `from std.sqlite use {name}`"
+                        "không thấy tên `{name}`: module `std.sqlite` chưa được `use` — dùng `from std/sqlite use {name}`"
                     ),
                     span,
                 );

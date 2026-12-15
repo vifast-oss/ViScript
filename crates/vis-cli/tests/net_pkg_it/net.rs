@@ -114,7 +114,7 @@ fn tcp_noi_va_doc() {
     let d = tam("doc");
     let addr = server_n("hi", 3);
     let src = format!(
-        "use std.net\n\
+        "use std/net\n\
          \n\
          fn doc(t: str) -> str:\n\
          \x20   let r = match net.read(t, 64, 500):\n\
@@ -149,7 +149,7 @@ fn tcp_tu_choi() {
     let addr = l.local_addr().expect("addr").to_string();
     drop(l); // đóng listener ⇒ connect bị từ chối
     let src = format!(
-        "use std.net\n\
+        "use std/net\n\
          fn main():\n\
          \x20   match net.connect(\"{addr}\"):\n\
          \x20       Ok(t): print(\"nối {{t}}\")\n\
@@ -192,7 +192,7 @@ fn tcp_het_gio_doc() {
         }
     });
     let src = format!(
-        "use std.net\n\
+        "use std/net\n\
          fn doc(t: str) -> str:\n\
          \x20   let r = match net.read(t, 64, 80):\n\
          \x20       Ok(s): s\n\
@@ -227,7 +227,7 @@ fn tcp_het_gio_doc() {
 fn tcp_tay_la() {
     let _k = kho();
     let d = tam("tay-la");
-    let src = "use std.net\n\
+    let src = "use std/net\n\
                fn main():\n\
                \x20   print(net.read(\"C99\", 10, 100))\n\
                \x20   print(net.write(\"C99\", \"x\"))\n\
@@ -250,7 +250,7 @@ fn tcp_tay_la() {
 #[test]
 fn tcp_khong_host() {
     let _k = kho();
-    let src = "use std.net\n\
+    let src = "use std/net\n\
                fn main():\n\
                \x20   match net.connect(\"127.0.0.1:1\"):\n\
                \x20       Ok(t): print(t)\n\
@@ -309,7 +309,7 @@ fn tcp_explain_perms() {
     let d = tam("perms");
     let addr = server_n("hi", 2);
     let src = format!(
-        "use std.net\n\
+        "use std/net\n\
          fn doc(t: str) -> str:\n\
          \x20   let r = match net.read(t, 64, 500):\n\
          \x20       Ok(s): s\n\
@@ -340,7 +340,7 @@ fn tcp_doc_ghi_sau_close() {
     let d = tam("sau-close");
     let addr = server_n("hi", 2);
     let src = format!(
-        "use std.net\n\
+        "use std/net\n\
          \n\
          fn main():\n\
          \x20   match net.connect(\"{addr}\"):\n\
@@ -381,7 +381,7 @@ fn tcp_read_cap_64() {
     let d = tam("cap-64");
     let addr = server_bytes(vec![b'A'; 1024 * 1024], 2);
     let src = format!(
-        "use std.net\n\
+        "use std/net\n\
          \n\
          fn lay(t: str) -> str:\n\
          \x20   match net.read(t, 64, 500):\n\
@@ -436,8 +436,8 @@ fn tcp_explain_tong() {
         }
     });
     let src = format!(
-        "use std.net\n\
-         use std.http\n\
+        "use std/net\n\
+         use std/http\n\
          \n\
          fn lam(raw: str, web: str) -> Result[str, Error]:\n\
          \x20   let l = net.listen(\"127.0.0.1:0\")?\n\

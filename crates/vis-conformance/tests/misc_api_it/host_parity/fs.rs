@@ -19,9 +19,9 @@ fn dat_fixture(work: &Path) {
 
 /// 20 hàm `fs` **đường thành công**: mỗi hàm in **giá trị thật** (bool/số/nội dung so sánh),
 /// không còn nhãn `E`/`W` chung — F3 review.
-pub(super) const SRC_FS: &str = r#"use std.fs
-use std.json
-use std.path
+pub(super) const SRC_FS: &str = r#"use std/fs
+use std/json
+use std/path
 
 fn main():
     let d = "__W__"
@@ -189,7 +189,7 @@ fn main():
 
 /// 17 hàm `fs` **nhánh lỗi** trên tệp/thư mục thiếu hoặc sai loại; in **nguyên văn**
 /// `e.message` (F1 review). Đường dẫn tempdir được chuẩn hoá thành `<W>` trước khi so.
-pub(super) const SRC_FS_LOI: &str = r#"use std.fs
+pub(super) const SRC_FS_LOI: &str = r#"use std/fs
 
 fn main():
     let d = "__W__"
@@ -402,8 +402,8 @@ fn fs_loi_moi_ham_parity() {
 }
 
 /// `fs.is_symlink` + `fs.read_link` (POSIX; Windows không tạo symlink không đặc quyền).
-pub(super) const SRC_FS_LINK: &str = r#"use std.fs
-use std.path
+pub(super) const SRC_FS_LINK: &str = r#"use std/fs
+use std/path
 
 fn main():
     let d = "__W__"

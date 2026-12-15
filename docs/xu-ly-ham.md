@@ -96,7 +96,7 @@ Tên hàm đặt tên dùng làm giá trị được (`xs.map(inc)`); hàm `std.
 `list.reduce(xs, init, f)` fold trái; `sort_by` nhận hàm khoá.
 
 ```python
-use std.list
+use std/list
 
 fn la_chan(x: int) -> bool:
     x % 2 == 0

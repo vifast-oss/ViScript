@@ -320,7 +320,7 @@ fn server(
 }
 
 fn program_read(n: usize, timeout: u64) -> String {
-    let mut src = String::from("use std.net\n");
+    let mut src = String::from("use std/net\n");
     for i in 1..=n {
         src.push_str(&format!(
             "async fn r{i}() -> int:\n    let x = net.read(\"C{i}\", 64, {timeout})\n    print(x)\n    {i}\n\n"
@@ -358,7 +358,7 @@ fn setup_reads(
 // ---------------------------------------------------------------------------
 // (1) Đọc thật: dữ liệu, EOF, lỗi, timeout — cả hai engine.
 // ---------------------------------------------------------------------------
-const READ_ONE: &str = r#"use std.net
+const READ_ONE: &str = r#"use std/net
 
 async fn r() -> int:
     print("PRE")
@@ -424,7 +424,7 @@ fn t4_read_timeout_wakes_once() {
     let l = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = l.local_addr().unwrap();
     let _keep = std::net::TcpStream::connect(addr).unwrap(); // peer giữ kết nối, không ghi
-    let src = r#"use std.net
+    let src = r#"use std/net
 
 async fn r() -> int:
     let x = net.read("C1", 8, 80)
@@ -457,7 +457,7 @@ fn main():
 // ---------------------------------------------------------------------------
 // (2) accept thật: chưa có client rồi client nối; nhiều waiter đồng thời.
 // ---------------------------------------------------------------------------
-const ACCEPT_ONE: &str = r#"use std.net
+const ACCEPT_ONE: &str = r#"use std/net
 
 async fn server() -> int:
     print("S:pre")
@@ -500,7 +500,7 @@ fn t5_accept_no_client_then_client_connects() {
     }
 }
 
-const ACCEPT_TWO: &str = r#"use std.net
+const ACCEPT_TWO: &str = r#"use std/net
 
 async fn s1() -> int:
     let c = net.accept_timeout("L1", 2000)
@@ -546,7 +546,7 @@ fn t6_multiple_simultaneous_accepts() {
 // ---------------------------------------------------------------------------
 // (3) close-while-waiting: đóng tay đang chờ ⇒ stale event vô hiệu, Err đúng một lần.
 // ---------------------------------------------------------------------------
-const CLOSE_WAIT: &str = r#"use std.net
+const CLOSE_WAIT: &str = r#"use std/net
 
 async fn r() -> int:
     print("R:pre")
@@ -705,7 +705,7 @@ fn t9_token_generation_stale_and_reuse_deterministic() {
 // ---------------------------------------------------------------------------
 // (5b) Resume builtin KHÔNG eval lại đối số ⇒ không lặp side-effect.
 // ---------------------------------------------------------------------------
-const ARG_SIDE_EFFECT: &str = r#"use std.net
+const ARG_SIDE_EFFECT: &str = r#"use std/net
 
 fn tay() -> str:
     print("ARG")
@@ -743,7 +743,7 @@ fn t11_builtin_resume_does_not_reevaluate_args() {
 // ---------------------------------------------------------------------------
 // (5c) Nhiều waiter trên CÙNG một listener: mỗi client được phục vụ, không mất wake.
 // ---------------------------------------------------------------------------
-const ACCEPT_SAME: &str = r#"use std.net
+const ACCEPT_SAME: &str = r#"use std/net
 
 async fn s() -> int:
     let c = net.accept_timeout("L1", 2000)

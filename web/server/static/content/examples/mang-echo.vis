@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Echo TCP loopback trong một tiến trình: nghe ở cổng trống, kết nối xếp vào
 # backlog rồi mới accept - client gửi "ping", server đáp "pong", sau EOF là "".
-use std.net
+use std/net
 
 fn phuc_vu() -> Result[(), Error]:
     let l = net.listen("127.0.0.1:0")?

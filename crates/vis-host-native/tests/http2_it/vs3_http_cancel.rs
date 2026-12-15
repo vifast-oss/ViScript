@@ -198,7 +198,7 @@ fn cfg_huy(net: &Rc<RefCell<AsyncNet>>) -> FrameConfig {
 
 fn nguon_cham(url: &str) -> String {
     format!(
-        r#"use std.http
+        r#"use std/http
 
 async fn cham(url: str) -> int:
     print("V:pre")
@@ -314,7 +314,7 @@ fn cancel_http_h1_dong_socket_va_parity() {
 
 fn nguon_thuong(url: &str) -> String {
     format!(
-        r#"use std.http
+        r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 3000):
@@ -407,7 +407,7 @@ fn cancel_http_h1_server_khong_tra_header() {
 
 fn nguon_hai_task(slow: &str, fast: &str) -> String {
     format!(
-        r#"use std.http
+        r#"use std/http
 
 async fn cham(url: str) -> int:
     print("V:pre")
@@ -788,7 +788,7 @@ mod h2 {
 
     fn nguon_hai_cham(url: &str) -> String {
         format!(
-            r#"use std.http
+            r#"use std/http
 
 async fn cham(url: str) -> int:
     print("V:pre")

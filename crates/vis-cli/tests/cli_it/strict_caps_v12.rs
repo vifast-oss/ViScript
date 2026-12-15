@@ -106,7 +106,7 @@ fn vis_test_strict_caps_conformance_mau() {
     assert_eq!(c, 0, "stderr: {e}");
     let dirty = d.join("dirty.vis");
     let src = format!(
-        "use std.fs\n\ntest fn bad():\n    match fs.read(\"{}\"):\n        Ok(s):\n            assert s == \"ok\"\n        Err(_):\n            assert false\n",
+        "use std/fs\n\ntest fn bad():\n    match fs.read(\"{}\"):\n        Ok(s):\n            assert s == \"ok\"\n        Err(_):\n            assert false\n",
         path
     );
     std::fs::write(&dirty, src).expect("ghi");

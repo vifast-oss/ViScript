@@ -19,7 +19,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `target/debug/vis` dựng từ cây này @ `e8e5332`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # use std.str/list/map, 5 lời gọi
+//! $ vis check probe.vis                    # use std/str/list/map, 5 lời gọi
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -152,7 +152,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn byte_len_char_count_ascii_unicode_emoji() {
     dung(
         "dai",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.byte_len(""))
@@ -178,7 +178,7 @@ fn main():
 fn is_empty_chuoi_rong_va_khoang_trang() {
     dung(
         "rong",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_empty(""))
@@ -201,8 +201,8 @@ fn main():
 fn is_empty_list_map() {
     dung(
         "rong-lm",
-        r#"use std.list
-use std.map
+        r#"use std/list
+use std/map
 
 fn main():
     let a: list[int] = []
@@ -267,9 +267,9 @@ fn sugar_phuong_thuc_khong_can_use() {
 fn kieu_tra_int_bool_qua_bien_gan() {
     dung(
         "kieu",
-        r#"use std.str
-use std.list
-use std.map
+        r#"use std/str
+use std/list
+use std/map
 
 fn main():
     let b: int = str.byte_len("đ")
@@ -303,7 +303,7 @@ fn sai_kieu_doi_so_bi_chan() {
         ("m-list", "map.is_empty([])"),
     ] {
         let src =
-            format!("use std.str\nuse std.list\nuse std.map\n\nfn main():\n    print({call})\n");
+            format!("use std/str\nuse std/list\nuse std/map\n\nfn main():\n    print({call})\n");
         tu_choi(tag, &src, "VS0412");
     }
 }
@@ -321,7 +321,7 @@ fn sai_so_doi_bi_chan() {
         ("sugar-is-empty-thua", "\"a\".is_empty(1)"),
     ] {
         let src =
-            format!("use std.str\nuse std.list\nuse std.map\n\nfn main():\n    print({call})\n");
+            format!("use std/str\nuse std/list\nuse std/map\n\nfn main():\n    print({call})\n");
         tu_choi(tag, &src, "VS0401");
     }
 }
@@ -331,27 +331,27 @@ fn sai_so_doi_bi_chan() {
 fn sai_kieu_ket_qua_bi_chan() {
     tu_choi(
         "byte-len-sang-str",
-        "use std.str\n\nfn main():\n    let x: str = str.byte_len(\"a\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: str = str.byte_len(\"a\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "char-count-sang-bool",
-        "use std.str\n\nfn main():\n    let x: bool = str.char_count(\"a\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: bool = str.char_count(\"a\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "is-empty-sang-int",
-        "use std.str\n\nfn main():\n    let x: int = str.is_empty(\"\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: int = str.is_empty(\"\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "list-is-empty-sang-int",
-        "use std.list\n\nfn main():\n    let x: int = list.is_empty([])\n    print(x)\n",
+        "use std/list\n\nfn main():\n    let x: int = list.is_empty([])\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "map-is-empty-sang-str",
-        "use std.map\n\nfn main():\n    let x: str = map.is_empty({})\n    print(x)\n",
+        "use std/map\n\nfn main():\n    let x: str = map.is_empty({})\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

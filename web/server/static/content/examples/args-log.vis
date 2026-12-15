@@ -2,11 +2,11 @@
 # CLI mẫu: `std.args` + `std.log` + `std.env`.
 #       VIS_LOG_LEVEL=debug ./vis run web/server/static/content/examples/args-log.vis -- -p 8080
 #       ./vis run web/server/static/content/examples/args-log.vis -- --help
-use std.args
-use std.env
-use std.json
-use std.log
-use std.proc
+use std/args
+use std/env
+use std/json
+use std/log
+use std/proc
 
 fn lay(j: Json, p: str) -> Json:
     match json.get_path(j, p):

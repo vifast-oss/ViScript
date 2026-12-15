@@ -7,8 +7,8 @@
 #
 # Dừng bằng Ctrl-C. Trên máy chủ thật, đặt reverse proxy TLS phía trước
 # (xem docs/xu-ly-http.md §8.2) và khai cap[Net] khi bật strict-caps.
-use std.http
-use std.map
+use std/http
+use std/map
 
 fn main():
     let xu_ly = fn(req):

@@ -7,14 +7,14 @@
 //! - Không có phần tử bằng hoặc `xs` rỗng ⇒ `false` (không trap); khác kiểu phần tử ⇒ `false`
 //!   ở tầng chạy, còn checker bắt `VS0412` khi kiểu tĩnh biết trước.
 //! - Chữ ký `(list[T], T) -> bool`; `T` buộc từ `xs` nên `value` phải cùng kiểu phần tử.
-//! - Sugar R5c `xs.contains(v)` ≡ `list.contains(xs, v)`, không cần `use std.list`.
+//! - Sugar R5c `xs.contains(v)` ≡ `list.contains(xs, v)`, không cần `use std/list`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `c75c0da`):
 //!
 //! ```text
-//! $ vis check probe.vis                  # có use std.list
+//! $ vis check probe.vis                  # có use std/list
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -145,7 +145,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn co_khong_co_rong_va_trung_lap() {
     dung(
         "co-khong",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs = [10, 20, 30, 20, 10]
@@ -170,7 +170,7 @@ fn main():
 fn ket_qua_la_bool_that() {
     dung(
         "bool-that",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs = [5, 6]
@@ -196,7 +196,7 @@ fn main():
 fn list_long_nhau() {
     dung(
         "nested-list",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs = [[1, 2], [3, 4], [1, 2]]
@@ -215,7 +215,7 @@ fn main():
 fn map_long_nhau() {
     dung(
         "nested-map",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs: list[map[str, int]] = [{"a": 1}, {"b": 2}, {"a": 1, "c": 3}]
@@ -234,7 +234,7 @@ fn main():
 fn ban_ghi() {
     dung(
         "record",
-        r#"use std.list
+        r#"use std/list
 
 type P:
     x: int
@@ -256,7 +256,7 @@ fn main():
 fn enum_lit() {
     dung(
         "enum",
-        r#"use std.list
+        r#"use std/list
 
 enum E:
     A(x: int)
@@ -278,7 +278,7 @@ fn main():
 // ===========================================================================
 
 /// `xs.contains(v)` ≡ `list.contains(xs, v)`; `T` buộc từ `xs` nên sugar chạy trên list
-/// `int`, `str`, list lồng nhau — không cần `use std.list`.
+/// `int`, `str`, list lồng nhau — không cần `use std/list`.
 #[test]
 fn sugar_phuong_thuc_khong_can_use() {
     dung(
@@ -319,7 +319,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-3", "list.contains([1, 2], 2, 3)", "VS0401"),
         ("sugar-kieu", "[1, 2].contains(\"x\")", "VS0412"),
     ] {
-        let src = format!("use std.list\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/list\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -329,7 +329,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_bool_khong_gan_sang_int() {
     tu_choi(
         "ket-qua-sang-int",
-        "use std.list\n\nfn main():\n    let x: int = list.contains([1, 2], 2)\n    print(x)\n",
+        "use std/list\n\nfn main():\n    let x: int = list.contains([1, 2], 2)\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

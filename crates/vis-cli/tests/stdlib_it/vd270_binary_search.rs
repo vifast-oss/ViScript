@@ -12,14 +12,14 @@
 //!   dù phần tử có mặt). Ca dưới chỉ khẳng định "chạy sạch + đúng hình dạng `int?`".
 //! - Chữ ký `(list[T], T) -> int?` (`Ty::OptInt` → `Option[int]`); `T` buộc từ `xs` nên
 //!   `value` sai kiểu ⇒ `VS0412`, sai arity ⇒ `VS0401`.
-//! - Sugar R5c `xs.binary_search(v)` ≡ `list.binary_search(xs, v)`, không cần `use std.list`.
+//! - Sugar R5c `xs.binary_search(v)` ≡ `list.binary_search(xs, v)`, không cần `use std/list`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so **byte** stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `e17998f`):
 //!
 //! ```text
-//! $ vis check probe.vis                  # có use std.list
+//! $ vis check probe.vis                  # có use std/list
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -159,7 +159,7 @@ fn la_option_int(dong: &str) -> bool {
 fn dau_giua_cuoi() {
     dung(
         "dau-giua-cuoi",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs = [10, 20, 30, 40, 50]
@@ -182,7 +182,7 @@ fn main():
 fn khong_co_duoi_tren_va_kep_giua() {
     dung(
         "khong-co",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs = [10, 20, 30, 40]
@@ -207,7 +207,7 @@ fn main():
 fn danh_sach_rong() {
     dung(
         "rong",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let r: list[int] = []
@@ -229,7 +229,7 @@ fn main():
 fn trung_lap_tra_bien_duoi() {
     dung(
         "trung-lap",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs = [1, 2, 2, 2, 2, 3, 5, 5, 9]
@@ -256,7 +256,7 @@ fn main():
 fn so_am_va_chuoi() {
     dung(
         "am-chuoi",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let am = [-100, -9, -5, -5, -1, 0, 3]
@@ -287,7 +287,7 @@ fn main():
 fn chua_sap_chay_duoc_khong_trap() {
     let (code, out, err) = hai_engine(
         "chua-sap",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs = [3, 1, 2, 5, 4]
@@ -317,7 +317,7 @@ fn main():
 // ===========================================================================
 
 /// Kết quả gán được `int?`, `match Some/None` chạy; sugar `xs.binary_search(v)` không cần
-/// `use std.list` và dùng **đúng** kiểu phần tử (int/str).
+/// `use std/list` và dùng **đúng** kiểu phần tử (int/str).
 #[test]
 fn option_that_va_sugar_phuong_thuc() {
     dung(
@@ -359,7 +359,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-3", "list.binary_search([1, 2], 2, 3)", "VS0401"),
         ("sugar-kieu", "[1, 2].binary_search(\"x\")", "VS0412"),
     ] {
-        let src = format!("use std.list\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/list\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -369,7 +369,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn sai_kieu_ket_qua_bi_chan() {
     tu_choi(
         "ket-qua-sang-int",
-        "use std.list\n\nfn main():\n    let x: int = list.binary_search([1, 2], 2)\n    print(x)\n",
+        "use std/list\n\nfn main():\n    let x: int = list.binary_search([1, 2], 2)\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

@@ -46,10 +46,10 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn remove_dir_va_remove_all_parity() {
-    let src = r#"use std.env
-use std.fs
-use std.path
-use std.rand
+    let src = r#"use std/env
+use std/fs
+use std/path
+use std/rand
 fn main():
     let base = match env.temp_dir():
         Ok(s): s
@@ -114,7 +114,7 @@ fn remove_all_khong_di_theo_symlink() {
         let linkgoc = d.join("linkgoc");
         symlink(&ngoai, &linkgoc).expect("tạo symlink ở gốc");
         let src = format!(
-            r#"use std.fs
+            r#"use std/fs
 fn main():
     match fs.remove_all("{cay}"):
         Ok(_): print("cay: ok")

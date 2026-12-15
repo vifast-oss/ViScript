@@ -96,7 +96,7 @@ mã `VSxxxx` không đổi. `vis run` cũng đọc `[diagnostics] lang` gần t�
 
 `vis check --fix` áp các gợi ý đó vào **mọi tệp của chương trình** (tệp chính + module được `use`):
 mỗi tệp sắp theo offset, bỏ gợi ý chồng lấn, ghi rồi kiểm lại và in TAP còn lại.
-Ngoài gợi ý thay thế của bộ kiểu, `--fix` còn chèn `use std.<module>` khi chẩn đoán `VS0301` báo
+Ngoài gợi ý thay thế của bộ kiểu, `--fix` còn chèn `use std/<module>` khi chẩn đoán `VS0301` báo
 module chưa được `use` (sau khối chú thích `#`/`use` đầu tệp). Tệp phải ở dạng **NFC/LF** (span byte trỏ
 vào văn bản đã chuẩn hoá; CRLF/không NFC ⇒ exit 2, không sửa). `--dry-run` không ghi, thoát 1 nếu
 còn gợi ý; `--fix` không đi với `--json`/`--stdin`.

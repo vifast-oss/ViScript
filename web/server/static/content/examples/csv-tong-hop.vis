@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Đọc CSV có dấu phẩy trong ngoặc kép, cộng theo nhóm.
-use std.csv
-use std.str
+use std/csv
+use std/str
 
 fn main():
     let du_lieu = "khu,vung,so\nBắc,Hà Nội,12\nNam,\"Hồ Chí Minh, trung tâm\",7\nBắc,Hải Phòng,9\n"

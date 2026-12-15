@@ -97,7 +97,7 @@ fn bay_method_async_parity_hai_engine() {
     let d = tam("methods");
     let (addr, log) = server(14);
     let src = format!(
-        r#"use std.http
+        r#"use std/http
 
 async fn moc() -> int:
     1
@@ -164,7 +164,7 @@ fn main():
 #[test]
 fn timer_await_timeout_va_cancel_giua_sleep() {
     let d = tam("timer");
-    let src = r#"use std.time
+    let src = r#"use std/time
 
 async fn cham() -> int:
     time.sleep_ms(3000)

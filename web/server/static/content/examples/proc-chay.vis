@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Tiến trình con trực tiếp (không qua shell): proc.run + proc.run_with (cwd + env).
-use std.map
-use std.proc
+use std/map
+use std/proc
 
 fn main(p: cap[Proc]):
     match proc.run("echo", ["xin chào"], ""):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.str
+use std/str
 
 fn main():
     print(str.is_blank(" \t\r\n\u{00A0}\u{3000}"))

@@ -91,7 +91,7 @@ fn baseline() -> DiagSnapshot {
 
 /// A treo ở `net.read` (chưa sẵn) ⇒ B chạy ⇒ event fire ⇒ A resume đúng chỗ,
 /// không đọc lại từ đầu, không side-effect lặp.
-const R1: &str = r#"use std.net
+const R1: &str = r#"use std/net
 
 async fn reader() -> int:
     print("R:pre")
@@ -122,7 +122,7 @@ fn r1_read_pending_other_runs_then_resume() {
 }
 
 /// `net.accept` cũng đi reactor giả (handshake server tối giản).
-const R2: &str = r#"use std.net
+const R2: &str = r#"use std/net
 
 async fn server() -> int:
     print("S:pre")
@@ -297,7 +297,7 @@ fn r6_eof_removes_waiter_exactly_once() {
 
 /// Tay "C1" được mở lại sau khi đóng: đăng ký mới phải có `key` mới, event cũ (key0)
 /// không được đánh thức nhầm task mới.
-const R7: &str = r#"use std.net
+const R7: &str = r#"use std/net
 
 async fn reuse() -> int:
     let a = net.read("C1", 8, 1000)
@@ -336,7 +336,7 @@ fn r7_reused_handle_does_not_wake_wrong_task() {
 }
 
 /// Nhiều waiter cùng lúc: fire theo `seq` recorded ⇒ wake FIFO, không hash/random.
-const R8: &str = r#"use std.net
+const R8: &str = r#"use std/net
 
 async fn w1() -> int:
     let a = net.read("A", 8, 1000)
@@ -467,7 +467,7 @@ fn r11_captured_task_rejected_clearly() {
 // ---------------------------------------------------------------------------
 
 fn b1_src() -> String {
-    let mut s = String::from("use std.net\n\n");
+    let mut s = String::from("use std/net\n\n");
     for i in 0..20 {
         s.push_str(&format!(
             "async fn r{i}() -> int:\n    let x = net.read(\"C{i}\", 64, 1000)\n    0\n\n"

@@ -130,7 +130,7 @@ fn roundtrip_du_256_byte_gom_00_va_ff() {
         &d,
         "rt",
         &format!(
-            "use std.fs\nfn main() -> ():\n    var xs: list[int] = []\n    for i in 0..256:\n        xs.push(i)\n    match fs.write_bytes(\"{}\", xs):\n        Ok(_):\n            print(\"w-ok\")\n        Err(e):\n            print(\"w-err\")\n    match fs.read_bytes(\"{}\"):\n        Ok(ys):\n            print(ys.len())\n            print(ys[0])\n            print(ys[1])\n            print(ys[127])\n            print(ys[254])\n            print(ys[255])\n        Err(e):\n            print(\"r-err\")\n",
+            "use std/fs\nfn main() -> ():\n    var xs: list[int] = []\n    for i in 0..256:\n        xs.push(i)\n    match fs.write_bytes(\"{}\", xs):\n        Ok(_):\n            print(\"w-ok\")\n        Err(e):\n            print(\"w-err\")\n    match fs.read_bytes(\"{}\"):\n        Ok(ys):\n            print(ys.len())\n            print(ys[0])\n            print(ys[1])\n            print(ys[127])\n            print(ys[254])\n            print(ys[255])\n        Err(e):\n            print(\"r-err\")\n",
             duong(&p),
             duong(&p)
         ),
@@ -160,7 +160,7 @@ fn write_bytes_cat_tep_dai_hon() {
     viet_tep(
         &prog,
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.write_bytes(\"{}\", [1, 2, 3]):\n        Ok(_):\n            print(\"w-ok\")\n        Err(e):\n            print(\"w-err\")\n    match fs.read_bytes(\"{}\"):\n        Ok(xs):\n            print(xs.len())\n            for b in xs:\n                print(b)\n        Err(e):\n            print(\"r-err\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.write_bytes(\"{}\", [1, 2, 3]):\n        Ok(_):\n            print(\"w-ok\")\n        Err(e):\n            print(\"w-err\")\n    match fs.read_bytes(\"{}\"):\n        Ok(xs):\n            print(xs.len())\n            for b in xs:\n                print(b)\n        Err(e):\n            print(\"r-err\")\n",
             duong(&p),
             duong(&p)
         ),
@@ -201,7 +201,7 @@ fn rong_va_ghi_doc_lai() {
         &d,
         "rong",
         &format!(
-            "use std.fs\nfn main() -> ():\n    let khong: list[int] = []\n    match fs.write_bytes(\"{}\", khong):\n        Ok(_):\n            print(\"rong-ok\")\n        Err(e):\n            print(\"rong-err\")\n    print(fs.exists(\"{}\"))\n    match fs.size(\"{}\"):\n        Ok(n):\n            print(n)\n        Err(e):\n            print(\"size-err\")\n    match fs.read_bytes(\"{}\"):\n        Ok(ys):\n            print(ys.len())\n        Err(e):\n            print(\"doc-err\")\n    let ba: list[int] = [0, 128, 255]\n    match fs.write_bytes(\"{}\", ba):\n        Ok(_):\n            print(\"ba-ok\")\n        Err(e):\n            print(\"ba-err\")\n    match fs.read_bytes(\"{}\"):\n        Ok(ys):\n            for b in ys:\n                print(b)\n        Err(e):\n            print(\"doc2-err\")\n",
+            "use std/fs\nfn main() -> ():\n    let khong: list[int] = []\n    match fs.write_bytes(\"{}\", khong):\n        Ok(_):\n            print(\"rong-ok\")\n        Err(e):\n            print(\"rong-err\")\n    print(fs.exists(\"{}\"))\n    match fs.size(\"{}\"):\n        Ok(n):\n            print(n)\n        Err(e):\n            print(\"size-err\")\n    match fs.read_bytes(\"{}\"):\n        Ok(ys):\n            print(ys.len())\n        Err(e):\n            print(\"doc-err\")\n    let ba: list[int] = [0, 128, 255]\n    match fs.write_bytes(\"{}\", ba):\n        Ok(_):\n            print(\"ba-ok\")\n        Err(e):\n            print(\"ba-err\")\n    match fs.read_bytes(\"{}\"):\n        Ok(ys):\n            for b in ys:\n                print(b)\n        Err(e):\n            print(\"doc2-err\")\n",
             duong(&rong),
             duong(&rong),
             duong(&rong),
@@ -237,7 +237,7 @@ fn thieu_tep_va_thu_muc_la_err() {
         &d,
         "loi",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.read_bytes(\"{}\"):\n        Ok(ys):\n            print(\"thieu-ok\")\n        Err(e):\n            print(\"thieu-err\")\n    match fs.read_bytes(\"{}\"):\n        Ok(ys):\n            print(\"dir-ok\")\n        Err(e):\n            print(\"dir-err\")\n    print(\"xong\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.read_bytes(\"{}\"):\n        Ok(ys):\n            print(\"thieu-ok\")\n        Err(e):\n            print(\"thieu-err\")\n    match fs.read_bytes(\"{}\"):\n        Ok(ys):\n            print(\"dir-ok\")\n        Err(e):\n            print(\"dir-err\")\n    print(\"xong\")\n",
             duong(&thieu),
             duong(&thu_muc)
         ),
@@ -260,7 +260,7 @@ fn ngoai_pham_vi_la_err_khong_tao_khong_cat() {
         &d,
         "mien",
         &format!(
-            "use std.fs\nfn main() -> ():\n    let cao: list[int] = [0, 256]\n    match fs.write_bytes(\"{moi}\", cao):\n        Ok(_):\n            print(\"cao-ok\")\n        Err(e):\n            print(\"cao-err\")\n    print(fs.exists(\"{moi}\"))\n    let am: list[int] = [-1]\n    match fs.write_bytes(\"{moi}\", am):\n        Ok(_):\n            print(\"am-ok\")\n        Err(e):\n            print(\"am-err\")\n    print(fs.exists(\"{moi}\"))\n    let hong: list[int] = [7, 255, 999999999999]\n    match fs.write_bytes(\"{giu}\", hong):\n        Ok(_):\n            print(\"giu-ok\")\n        Err(e):\n            print(\"giu-err\")\n    match fs.read(\"{giu}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"doc-err\")\n",
+            "use std/fs\nfn main() -> ():\n    let cao: list[int] = [0, 256]\n    match fs.write_bytes(\"{moi}\", cao):\n        Ok(_):\n            print(\"cao-ok\")\n        Err(e):\n            print(\"cao-err\")\n    print(fs.exists(\"{moi}\"))\n    let am: list[int] = [-1]\n    match fs.write_bytes(\"{moi}\", am):\n        Ok(_):\n            print(\"am-ok\")\n        Err(e):\n            print(\"am-err\")\n    print(fs.exists(\"{moi}\"))\n    let hong: list[int] = [7, 255, 999999999999]\n    match fs.write_bytes(\"{giu}\", hong):\n        Ok(_):\n            print(\"giu-ok\")\n        Err(e):\n            print(\"giu-err\")\n    match fs.read(\"{giu}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"doc-err\")\n",
             moi = duong(&moi),
             giu = duong(&giu)
         ),
@@ -283,22 +283,22 @@ fn sai_kieu_va_arity() {
     let d = tam("kieu");
     let cases = [
         (
-            "use std.fs\nfn main() -> ():\n    match fs.read_bytes(123):\n        Ok(x):\n            print(x)\n        Err(e):\n            print(\"e\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.read_bytes(123):\n        Ok(x):\n            print(x)\n        Err(e):\n            print(\"e\")\n",
             "read_bytes",
             "VS0412",
         ),
         (
-            "use std.fs\nfn main() -> ():\n    match fs.write_bytes(\"a.bin\", \"abc\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"e\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.write_bytes(\"a.bin\", \"abc\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"e\")\n",
             "write_bytes",
             "VS0412",
         ),
         (
-            "use std.fs\nfn main() -> ():\n    match fs.write_bytes(\"a.bin\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"e\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.write_bytes(\"a.bin\"):\n        Ok(_):\n            print(\"ok\")\n        Err(e):\n            print(\"e\")\n",
             "write_bytes",
             "VS0401",
         ),
         (
-            "use std.fs\nfn main() -> ():\n    match fs.read_bytes():\n        Ok(x):\n            print(x)\n        Err(e):\n            print(\"e\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.read_bytes():\n        Ok(x):\n            print(x)\n        Err(e):\n            print(\"e\")\n",
             "read_bytes",
             "VS0401",
         ),
@@ -336,7 +336,7 @@ fn mock_host_bytes() {
         &d,
         "mock",
         mock,
-        "use std.fs\nfn main() -> ():\n    match fs.read_bytes(\"a.txt\"):\n        Ok(xs):\n            print(xs.len())\n            for b in xs:\n                print(b)\n        Err(e):\n            print(\"r-err\")\n    let moi: list[int] = [0, 255, 128]\n    match fs.write_bytes(\"a.txt\", moi):\n        Ok(_):\n            print(\"w-ok\")\n        Err(e):\n            print(\"w-err\")\n    match fs.read_bytes(\"a.txt\"):\n        Ok(xs):\n            for b in xs:\n                print(b)\n        Err(e):\n            print(\"r2-err\")\n    match fs.size(\"a.txt\"):\n        Ok(n):\n            print(n)\n        Err(e):\n            print(\"size-err\")\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"str-err\")\n    match fs.write_bytes(\"moi.bin\", [1, 2, 3]):\n        Ok(_):\n            print(\"moi-ok\")\n        Err(e):\n            print(\"moi-err\")\n    print(fs.exists(\"moi.bin\"))\n",
+        "use std/fs\nfn main() -> ():\n    match fs.read_bytes(\"a.txt\"):\n        Ok(xs):\n            print(xs.len())\n            for b in xs:\n                print(b)\n        Err(e):\n            print(\"r-err\")\n    let moi: list[int] = [0, 255, 128]\n    match fs.write_bytes(\"a.txt\", moi):\n        Ok(_):\n            print(\"w-ok\")\n        Err(e):\n            print(\"w-err\")\n    match fs.read_bytes(\"a.txt\"):\n        Ok(xs):\n            for b in xs:\n                print(b)\n        Err(e):\n            print(\"r2-err\")\n    match fs.size(\"a.txt\"):\n        Ok(n):\n            print(n)\n        Err(e):\n            print(\"size-err\")\n    match fs.read(\"a.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"str-err\")\n    match fs.write_bytes(\"moi.bin\", [1, 2, 3]):\n        Ok(_):\n            print(\"moi-ok\")\n        Err(e):\n            print(\"moi-err\")\n    print(fs.exists(\"moi.bin\"))\n",
     );
     assert_eq!(
         o,
@@ -364,7 +364,7 @@ fn quyen_read_bytes_va_write_bytes() {
     ];
     for (i, op) in ops.iter().enumerate() {
         let src = format!(
-            "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match {op}:\n        Ok(v):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
+            "use std/fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match {op}:\n        Ok(v):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
         );
         viet_tep(&d.join("f.vis"), &src);
         let r1 = chay(&d, &["run", "--strict-caps", "f.vis"]);

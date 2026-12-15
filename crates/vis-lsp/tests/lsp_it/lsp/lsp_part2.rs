@@ -16,13 +16,13 @@ fn mo_va_lay(d: &Path, f: &Path) -> Vec<(String, u32, u32)> {
 }
 
 const STD_OK: &str =
-    "use std.str\n\nfn main():\n    let xs = str.split(\"a,b\", \",\")\n    print(xs)\n";
+    "use std/str\n\nfn main():\n    let xs = str.split(\"a,b\", \",\")\n    print(xs)\n";
 const STD_SAI: &str =
-    "use std.str\n\nfn main():\n    let xs = str.khong_co(\"a,b\")\n    print(xs)\n";
+    "use std/str\n\nfn main():\n    let xs = str.khong_co(\"a,b\")\n    print(xs)\n";
 const UTIL_OK: &str = "from ./util use f\n\nfn main():\n    print(f())\n";
 const UTIL_THIEU: &str = "use ./khong_co\n\nfn main():\n    print(1)\n";
 
-/// (a) `use std.str` + `str.split` hợp lệ ⇒ **không** chẩn đoán giả.
+/// (a) `use std/str` + `str.split` hợp lệ ⇒ **không** chẩn đoán giả.
 #[test]
 fn lsp_module_std_hop_le_khong_bao_gia() {
     let d = thu_muc("std-ok");
@@ -190,11 +190,11 @@ fn lsp_hover_ham_module() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// (c) `from std.str use split` ⇒ completion tiền tố `sp` thấy `split` (detail `std.str:`).
+/// (c) `from std/str use split` ⇒ completion tiền tố `sp` thấy `split` (detail `std.str:`).
 #[test]
 fn lsp_completion_thay_std_da_use() {
     let d = thu_muc("mod-std");
-    let src = "from std.str use split\n\nfn main():\n    sp\n";
+    let src = "from std/str use split\n\nfn main():\n    sp\n";
     let f = ghi(&d, "main.vis", src);
     let uri = uri_f(&f);
     let vao = format!("{}{}", mo_uri(&f, src), khung(&completion(2, &uri, 3, 6)));
@@ -995,5 +995,49 @@ fn lsp_completion_module_chi_item_pub() {
             "item không `pub` `{ten}` không được gợi ý: {body}"
         );
     }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-872b (VD-896)**: completion sub-namespace facade nhiều tầng (`web.`, `web.s.`).
+#[test]
+fn lsp_completion_sub_namespace_facade_v21() {
+    let d = thu_muc("mod-v21-sub");
+    std::fs::create_dir_all(d.join("lib")).expect("mkdir lib");
+    ghi(
+        &d,
+        "lib/sub.vis",
+        "pub fn cong(x: int) -> int:\n    return x + 1\n\npub type Foo:\n    x: int\n\nfn rieng() -> int:\n    return 0\n",
+    );
+    ghi(
+        &d,
+        "lib/root.vis",
+        "pub use ./sub as s\npub from ./sub use Foo, cong\n",
+    );
+    let src = "use ./lib/root as web\nfn main():\n    web.\n    web.s.\n";
+    let f = ghi(&d, "main.vis", src);
+    let uri = uri_f(&f);
+    let vao = format!("{}{}", mo_uri(&f, src), khung(&completion(2, &uri, 2, 8)));
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "{err}");
+    let body = frame_cuoi(&out);
+    for ten in ["s", "Foo", "cong"] {
+        assert!(
+            body.contains(&format!("\"label\":\"{ten}\"")),
+            "web. thiếu `{ten}`: {body}"
+        );
+    }
+    assert!(!body.contains("rieng"), "lộ private: {body}");
+
+    let vao2 = format!("{}{}", mo_uri(&f, src), khung(&completion(3, &uri, 3, 10)));
+    let (code, out, err) = chay(&vao2);
+    assert_eq!(code, 0, "{err}");
+    let body2 = frame_cuoi(&out);
+    for ten in ["Foo", "cong"] {
+        assert!(
+            body2.contains(&format!("\"label\":\"{ten}\"")),
+            "web.s. thiếu `{ten}`: {body2}"
+        );
+    }
+    assert!(!body2.contains("rieng"), "lộ private: {body2}");
     let _ = std::fs::remove_dir_all(&d);
 }

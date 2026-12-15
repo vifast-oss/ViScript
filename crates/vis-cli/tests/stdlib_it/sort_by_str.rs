@@ -59,7 +59,7 @@ const DS: &str = r#"["b", "Á", "a", "à", "🍎", "z"]"#;
 fn khoa_str_chay_hai_duong_cung_byte() {
     let d = tam("co-ban");
     let src = format!(
-        "use std.list\nfn main():\n    print(list.sort_by({DS}, s => s))\n    \
+        "use std/list\nfn main():\n    print(list.sort_by({DS}, s => s))\n    \
          print(list.sort_by([{{k: \"b\", i: 1}}, {{k: \"a\", i: 2}}, {{k: \"b\", i: 3}}], r => r.k).map(r => r.i))\n"
     );
     let (c, o, e) = hai_duong(&d, "co-ban", &src, "vis");
@@ -77,7 +77,7 @@ fn khoa_str_nhat_quan_voi_shell_sort_by() {
     let a = hai_duong(
         &d,
         "std",
-        &format!("use std.list\nfn main():\n    print(list.sort_by({DS}, s => s))\n"),
+        &format!("use std/list\nfn main():\n    print(list.sort_by({DS}, s => s))\n"),
         "vis",
     );
     let b = hai_duong(
@@ -102,7 +102,7 @@ fn khoa_int_cu_khong_doi() {
     let (c, o, e) = hai_duong(
         &d,
         "int-cu",
-        "use std.list\nfn main():\n    print(list.sort_by([3, 1, 2], x => 0 - x))\n    \
+        "use std/list\nfn main():\n    print(list.sort_by([3, 1, 2], x => 0 - x))\n    \
          print(list.sort_by([3, 2, 1], x => 0))\n    print(list.sort_by([10, 2, 33], x => x % 10))\n",
         "vis",
     );
@@ -116,7 +116,7 @@ fn khoa_int_cu_khong_doi() {
 /// không còn "front end sạch" — `list.sort_by` cần `list[_]`, `Json` không phải `list` ⇒ **tyck tĩnh
 /// `VS0412`** (exit 2). Bất biến thay thế (thay ST-58): "dữ liệu không kiểu từ JSON không thể ghép
 /// vào `list.sort_by` im lặng" nay mạnh hơn — lỗi là tĩnh.
-const TRON: &str = "use std.json\nuse std.list\nfn main():\n    match json.decode(\"[1, \\\"a\\\"]\"):\n        Ok(xs):\n            print(list.sort_by(xs, x => x))\n        Err(e):\n            print(e)\n";
+const TRON: &str = "use std/json\nuse std/list\nfn main():\n    match json.decode(\"[1, \\\"a\\\"]\"):\n        Ok(xs):\n            print(list.sort_by(xs, x => x))\n        Err(e):\n            print(e)\n";
 
 #[test]
 fn tron_int_va_str_la_vs0412_tinh() {
@@ -146,7 +146,7 @@ fn tron_int_va_str_la_vs0412_tinh() {
 #[test]
 fn khoa_bool_bi_choli_tai_check() {
     let d = tam("bool");
-    let src = "use std.list\nfn main():\n    print(list.sort_by([1, 2], x => x > 1))\n";
+    let src = "use std/list\nfn main():\n    print(list.sort_by([1, 2], x => x > 1))\n";
     let (c, _, e) = hai_duong(&d, "bool", src, "vis");
     // **ST-690 (VD-741)**: khoá `bool` bị chối tại `check` (VS0412), không còn trap 101.
     assert_eq!(c, 2, "stderr: {e}");
@@ -163,7 +163,7 @@ fn khoa_khong_goi_duoc_neu_ten_hien_thi_moi() {
     // `Ty::FnIntInt.ten()` cũ nói "fn(int) -> int"; khoá giờ nhận cả `str` ⇒ `Ty::FnKhoa` phải
     // hiển thị đúng hợp đồng mới.
     let d = tam("khong-goi");
-    let src = "use std.list\nfn main():\n    print(list.sort_by([1, 2], 3))\n";
+    let src = "use std/list\nfn main():\n    print(list.sort_by([1, 2], 3))\n";
     let (c, _, e) = hai_duong(&d, "khong-goi", src, "vis");
     // **R9 (VD-178, C1)**: lỗi chạy có mã ⇒ exit **101** (trước: 1).
     assert_eq!(c, 101, "stderr: {e}");
@@ -188,11 +188,11 @@ fn lambda_hai_doi_so_trap_arity_cung_byte() {
     for (tag, src) in [
         (
             "lambda",
-            "use std.list\nfn main():\n    print(list.sort_by([3, 1, 2], (a, b) => a - b))\n",
+            "use std/list\nfn main():\n    print(list.sort_by([3, 1, 2], (a, b) => a - b))\n",
         ),
         (
             "fn",
-            "use std.list\nfn main():\n    print(list.sort_by([3, 1, 2], fn(a, b): a - b))\n",
+            "use std/list\nfn main():\n    print(list.sort_by([3, 1, 2], fn(a, b): a - b))\n",
         ),
     ] {
         let (c, _, e) = hai_duong(&d, tag, src, "vis");

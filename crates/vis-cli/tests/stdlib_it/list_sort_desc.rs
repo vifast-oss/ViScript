@@ -40,7 +40,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn sort_desc_va_sort_by_desc_on_dinh() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 fn main():
     print(list.sort_desc([3, 1, 2]))
     print(list.sort_desc(["b", "A", "a"]))
@@ -60,7 +60,7 @@ fn main():
 
 #[test]
 fn sort_desc_gap_phan_tu_khong_so_duoc_la_trap() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 fn main():
     print(list.sort_desc([0.0 / 0.0]))
 "#;

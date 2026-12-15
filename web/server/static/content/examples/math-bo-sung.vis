@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Toán bổ sung: abs_int, atan2, ceil/trunc/round, hypot, ln/log2/log10, pi, is_inf.
-use std.math
+use std/math
 
 fn main():
     print("abs_int(-7): {math.abs_int(-7)}")

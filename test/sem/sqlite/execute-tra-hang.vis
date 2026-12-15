@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.sqlite
+use std/sqlite
 
 # `INSERT … RETURNING` qua `sqlite.execute`: phát hiện **trước** step ⇒ Err, **không** insert.
 fn main():

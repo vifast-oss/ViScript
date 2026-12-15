@@ -144,7 +144,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// truy vấn chỉ đọc vẫn chạy được.
 #[test]
 fn khoi_tao_0_va_ddl_du_lieu_khong_doi() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -202,7 +202,7 @@ fn chay_tren_tep(tag: &str, db: &Path, than: &str, vm: bool) -> (i32, String, St
     // Dùng `/` trong literal VS (SQLite nhận cả `\` trên Windows); đường dẫn tệp tạm không chứa
     // dấu `"` nên không cần escape thêm.
     let db = db.display().to_string().replace('\\', "/");
-    let src = format!("use std.sqlite\n\nfn main():\n    let db = \"{db}\"\n{than}");
+    let src = format!("use std/sqlite\n\nfn main():\n    let db = \"{db}\"\n{than}");
     chay_nguon(tag, &src, vm)
 }
 
@@ -306,7 +306,7 @@ fn gia_tri_luu_theo_tep_va_ngoai_pham_vi_la_err() {
 /// `pragma_user_version` **không** ảnh hưởng đường đọc pragma. Giá trị vẫn `0`.
 #[test]
 fn ghi_pragma_bi_chan_va_tvf_trung_ten_khong_anh_huong() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -333,7 +333,7 @@ fn main():
 /// — không trap, không panic.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -371,7 +371,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "sqlite.user_version()", "VS0401"),
         ("arity-2", "sqlite.user_version(\"h\", \"x\")", "VS0401"),
     ] {
-        let src = format!("use std.sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

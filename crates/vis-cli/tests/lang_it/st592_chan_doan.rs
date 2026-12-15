@@ -46,7 +46,7 @@ fn chay(tag: &str, src: &str, mode: &[&str]) -> (i32, String, String) {
 
 #[test]
 fn path_goi_nhu_ham_bi_bat_som() {
-    let src = "use std.path\nfn main():\n    print(path(\"a/b\"))\n";
+    let src = "use std/path\nfn main():\n    print(path(\"a/b\"))\n";
     let (c, o, e) = chay("path-bad", src, &["check"]);
     assert_eq!(c, 1, "phải là TAP not ok: {o} {e}");
     assert!(o.contains("VS0301"), "cần VS0301: {o}");
@@ -59,7 +59,7 @@ fn path_goi_nhu_ham_bi_bat_som() {
 
 #[test]
 fn path_join_van_chay() {
-    let src = "use std.path\nfn main():\n    print(path.join(\"a\", \"b\"))\n";
+    let src = "use std/path\nfn main():\n    print(path.join(\"a\", \"b\"))\n";
     let (c, o, e) = chay("path-ok", src, &["run", "--no-cache"]);
     assert_eq!(c, 0, "path.join phải chạy: {o} {e}");
     // Windows dùng `\`; chuẩn hoá để cùng kỳ vọng.
@@ -131,7 +131,7 @@ fn str_index_goi_y_dung_ham_co_that() {
     );
 
     // Ba hàm được gợi ý phải chạy thật và cho kết quả đúng.
-    let ok = "use std.str\nfn main():\n    let s = \"đ😀x\"\n    print(s.chars())\n    print(s.char_at(1))\n    print(s.slice(1, 2))\n";
+    let ok = "use std/str\nfn main():\n    let s = \"đ😀x\"\n    print(s.chars())\n    print(s.char_at(1))\n    print(s.slice(1, 2))\n";
     let (c, out, err) = chay("str-index-ok", ok, &["run", "--no-cache", "--vm"]);
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "[đ, 😀, x]\nSome(😀)\n😀\n");
@@ -320,7 +320,7 @@ fn tu_khoa_python_duoc_goi_y_cu_phap() {
         (
             "import",
             "import std.fs\nfn main():\n    print(1)\n",
-            "`use std.<module>`",
+            "`use std/<module>`",
         ),
         (
             "def",

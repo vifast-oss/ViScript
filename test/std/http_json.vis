@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.http
-use std.map
+use std/http
+use std/map
 
 type KQ derives Json:
     ok: bool

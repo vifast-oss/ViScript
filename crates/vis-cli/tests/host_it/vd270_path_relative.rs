@@ -17,7 +17,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `5dead58`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.path
+//! $ vis check probe.vis                    # có use std/path
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -148,7 +148,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn cung_duong_dan_tra_cham() {
     dung(
         "pr-cung",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.relative("a/b", "a/b"))
@@ -171,7 +171,7 @@ fn main():
 fn con_va_chau() {
     dung(
         "pr-con",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.relative("a", "a/b"))
@@ -193,7 +193,7 @@ fn main():
 fn anh_em_phat_cham_cham() {
     dung(
         "pr-anh-em",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.relative("a/b", "a/c"))
@@ -214,7 +214,7 @@ fn main():
 fn co_so_sau_hon() {
     dung(
         "pr-sau",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.relative("a/b/c", "a"))
@@ -236,7 +236,7 @@ fn main():
 fn tuyet_doi_va_tron_loai() {
     dung(
         "pr-tuyet-doi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.relative("/a", "/b"))
@@ -262,7 +262,7 @@ fn main():
 fn cham_cham_la_thanh_phan_thuong() {
     dung(
         "pr-cham-cham",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.relative("../a", "../b"))
@@ -284,7 +284,7 @@ fn main():
 fn goc_va_slash_cuoi() {
     dung(
         "pr-goc",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.relative("/", "/"))
@@ -306,7 +306,7 @@ fn main():
 fn thanh_phan_unicode() {
     dung(
         "pr-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.relative("/thư/mục", "/thư/tệp.txt"))
@@ -327,7 +327,7 @@ fn main():
 fn rong_va_chuan_hoa_dung_chung() {
     dung(
         "pr-rong",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.relative("", "a"))
@@ -356,7 +356,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-1", "path.relative(\"a\")", "VS0401"),
         ("arity-3", "path.relative(\"a\", \"b\", \"c\")", "VS0401"),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -392,7 +392,7 @@ fn khong_sugar_module_only() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "pr-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.relative("a/b", "a/c"))

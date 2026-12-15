@@ -25,7 +25,7 @@ move**, gán là **copy-on-write**, và không có `unsafe`/macro. Các trang ch
 | `trait` / `dyn Trait` | `trait` / `dyn Trait` |
 | `#[derive(...)]` | `derives Show/Eq/Json` (chỉ 3) |
 | `async fn` / `await` | `async fn` trả `Task[T]` / `await` |
-| `std::` | `use std.<module>` hoặc `from std.<module> use ...` |
+| `std::` | `use std/<module>` hoặc `from std/<module> use ...` |
 | `mod` + `pub` | tệp riêng + `use ./lib` (`lib.fn()`) hoặc `from ./lib use fn` + `pub fn` |
 | `unsafe` / lifetime / macro | **không có** |
 
@@ -36,7 +36,7 @@ move**, gán là **copy-on-write**, và không có `unsafe`/macro. Các trang ch
 - `String`/`&str` → `str`; `Vec[int]`/`String` là `VS0303` (dùng `list[int]`/`str`).
 
 ```python
-use std.list
+use std/list
 
 fn main():
     var xs = [1, 2, 3]
@@ -97,7 +97,7 @@ fn main():
 ## 5. Collection và iterator
 
 - `Vec<T>` → `list[T]`; `HashMap` → `map` (giữ **thứ tự chèn**); `HashSet` → `set{…}`
-  (không có `use std.set`).
+  (không có `use std/set`).
 - `.map/.filter/.flat_map/.filter_map` trực tiếp trên list; `filter_map` nhận hàm trả `Option`; `.collect()` chỉ có trên `.stream()`.
 - `push` trên `var` sửa tại chỗ; `sort` trả list mới (gán lại).
 

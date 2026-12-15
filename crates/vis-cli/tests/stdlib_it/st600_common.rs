@@ -37,7 +37,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn remove_path_parity() {
-    let src = r#"use std.json
+    let src = r#"use std/json
 
 fn enc(j: Json) -> str:
     match json.encode(j):

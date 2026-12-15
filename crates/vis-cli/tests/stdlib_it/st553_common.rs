@@ -53,7 +53,7 @@ fn chay_duoc(tag: &str, src: &str, mong: &str) {
 fn list_first_last_int_str_rong() {
     chay_duoc(
         "list",
-        r#"use std.list
+        r#"use std/list
 fn main():
     let xs: list[int] = [10, 20, 30]
     print(list.first(xs) ?? -1)
@@ -75,7 +75,7 @@ fn main():
 fn map_get_khoa_van_none() {
     chay_duoc(
         "map",
-        r#"use std.map
+        r#"use std/map
 fn main():
     let m: map[str, int] = {"a": 1, "b": 2}
     print(map.get(m, "b") ?? -1)

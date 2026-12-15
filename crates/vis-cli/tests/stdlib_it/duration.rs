@@ -10,7 +10,7 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.time
+use std/time
 
 fn main():
     match time.parse_duration("1h30m"):

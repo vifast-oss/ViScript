@@ -28,7 +28,7 @@ Mọi hàm nhận URL `str` và trả `Result[_, Error]`; timeout tính bằng *
 ## 2. `get`: thân khi 2xx
 
 ```python
-use std.http
+use std/http
 
 fn main(net: cap[Net] @ "127.0.0.1"):
     match http.get("http://127.0.0.1:8765/x"):
@@ -45,7 +45,7 @@ fn main(net: cap[Net] @ "127.0.0.1"):
 chữ thường; body là UTF-8 (byte không hợp lệ được thay, không phải `bytes`).
 
 ```python
-use std.http
+use std/http
 
 fn main(net: cap[Net] @ "127.0.0.1"):
     match http.get_resp("http://127.0.0.1:8765/x"):
@@ -67,8 +67,8 @@ fn main(net: cap[Net] @ "127.0.0.1"):
 `get` rồi `json.decode` khi cần xử lý body thô trước.
 
 ```python
-use std.http
-use std.json
+use std/http
+use std/json
 
 fn main(net: cap[Net] @ "127.0.0.1"):
     match http.get_json("http://127.0.0.1:8765/data.json"):
@@ -96,7 +96,7 @@ Bài phân trang (`next`/cursor, trần trang, lỗi giữa chừng):
 - Header `host`/`content-length`/`connection`/`transfer-encoding` do client tự đặt, không ghi đè.
 
 ```python
-use std.http
+use std/http
 
 fn main(net: cap[Net] @ "127.0.0.1"):
     match http.post_json("http://127.0.0.1:8765/echo", r"""{"a":1}"""):
@@ -129,7 +129,7 @@ fn main(net: cap[Net] @ "127.0.0.1"):
   thân chưa hỗ trợ (trả `Err`, không fallback blocking).
 
 ```python
-use std.http
+use std/http
 
 fn main(net: cap[Net] @ "127.0.0.1"):
     match http.head("http://127.0.0.1:8765/x"):
@@ -159,9 +159,9 @@ không thử lại `POST`/`PATCH` khi chưa có khoá idempotency — có thể 
 `[0, 200, 500, 1000, 2000]` ms.
 
 ```python
-use std.http
-use std.map
-use std.time
+use std/http
+use std/map
+use std/time
 
 fn thu_lai(url: str) -> Result[str, str]:
     let cho = [0, 200, 500, 1000, 2000]
@@ -250,8 +250,8 @@ muốn nhiều trường khác kiểu (`bool` + `int`), dựng bản ghi `type K
 map literal của ViScript phải đồng nhất kiểu.
 
 ```python
-use std.http
-use std.map
+use std/http
+use std/map
 
 fn main():
     let xu_ly = fn(req):
@@ -365,10 +365,10 @@ thật, đo thời gian rồi in **một dòng** ra stderr (stdout để dành c
 log ra theo đúng thứ tự request; dưới systemd/proxy chúng vào `journalctl`.
 
 ```python
-use std.http
-use std.io
-use std.map
-use std.time
+use std/http
+use std/io
+use std/map
+use std/time
 
 fn main():
     let xu_ly = fn(req):
@@ -413,8 +413,8 @@ dùng gửi lên phải được **thoát** trước khi ghép vào thẻ, nếu
 `str.escape_html` thoát đúng 5 ký tự `& < > " '` — dùng được cho cả nội dung lẫn giá trị thuộc tính:
 
 ```python
-use std.http
-use std.str
+use std/http
+use std/str
 
 fn trang(tieu_de: str, ten: str) -> str:
     let d = "<h1>" + str.escape_html(tieu_de) + "</h1>"

@@ -106,7 +106,7 @@ fn main():
   với hàm trả `Option` (`Some`/`None`).
 
 ```python
-use std.list
+use std/list
 
 fn main():
     let xs = [1, 2, 3]

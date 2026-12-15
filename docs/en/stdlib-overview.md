@@ -34,7 +34,7 @@ print(name.unwrap_or("friend"))
 ## Reading input
 
 ```vis
-use std.io
+use std/io
 
 io.eprint("Your name? ")
 let name = match io.read_line():

@@ -17,7 +17,7 @@ chi tiết: [`xu-ly-ham.md`](xu-ly-ham.md), [`xu-ly-danh-sach.md`](xu-ly-danh-sa
 | `lambda x: x*2` | `x => x * 2`; `(x: int) => x * 2` |
 | `class A:` + kế thừa | `type A:` + `impl A:`; **không kế thừa** |
 | `try/except` | `Result` + `?`/`match`; `panic` là trap |
-| `import math` | `use std.math` |
+| `import math` | `use std/math` |
 | `[x*x for x in xs]` | `xs.map(x => x * x)` |
 | `[y for x in xs for y in f(x)]` | `xs.flat_map(x => f(x))` |
 | `[v for v in map(f, xs) if v is not None]` | `xs.filter_map(x => f(x))` |
@@ -29,7 +29,7 @@ chi tiết: [`xu-ly-ham.md`](xu-ly-ham.md), [`xu-ly-danh-sach.md`](xu-ly-danh-sa
 | `x in xs` / `x not in xs` | Dùng thẳng `in`/`not in` (list/set/map/str/range — ST-821) |
 | `x is None` | `==` hoặc `match`/`??` cho `Option` |
 | `7 / 2`, `7 // 2` | `7.0 / 2.0` = `3.5`; `7 // 2` = `3` (tròn xuống) |
-| `with open(...)` | `use std.fs` + `fs.read` (cần `cap[Dir]`) |
+| `with open(...)` | `use std/fs` + `fs.read` (cần `cap[Dir]`) |
 
 ## 2. Biến, kiểu, in
 
@@ -54,7 +54,7 @@ fn main():
 - Set viết `set{3, 1, 3, 2}` hoặc `[..].to_set()`; khử trùng giữ thứ tự.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     print(list.sort([3, 1, 2]))
@@ -75,7 +75,7 @@ fn main():
   `split` không nhận maxsplit (dùng `str.splitn`).
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.trim("  ViScript  "))
@@ -94,7 +94,7 @@ fn main():
   `for (a, b) in zip(...)` — duyệt `for p in ...` rồi `p[0]`/`p[1]`.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     for i in 0..3:

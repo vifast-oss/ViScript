@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.map
+use std/map
 
 fn main():
     let n = 1000

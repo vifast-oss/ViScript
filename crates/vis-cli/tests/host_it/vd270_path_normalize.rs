@@ -10,14 +10,14 @@
 //! - Đầu vào rỗng/tương đối rỗng ⇒ `"."`; chỉ toàn `/` tuyệt đối ⇒ `"/"`.
 //! - `\` và NUL là ký tự **thường** (helper POSIX thuần từ vựng, không có trap); thành phần
 //!   Unicode giữ nguyên từng scalar.
-//! - Sugar R5c `p.normalize()` ≡ `path.normalize(p)`, không cần `use std.path`.
+//! - Sugar R5c `p.normalize()` ≡ `path.normalize(p)`, không cần `use std/path`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `484dd7c`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.path
+//! $ vis check probe.vis                    # có use std/path
 //! TAP version 13
 //! 1..1
 //! not ok 1 - /tmp/opencode/vd270-path-red/probe.vis
@@ -148,7 +148,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn tuyet_doi_tuong_doi_va_gop_slash() {
     dung(
         "pn-tuyet-doi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.normalize("/a//b/./c/../d/"))
@@ -171,7 +171,7 @@ fn main():
 fn cham_va_cham_cham() {
     dung(
         "pn-cham",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.normalize("a/../b"))
@@ -195,7 +195,7 @@ fn main():
 fn giu_cham_cham_dau_chuoi() {
     dung(
         "pn-giu-cham-cham",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.normalize("../a"))
@@ -218,7 +218,7 @@ fn main():
 fn rong_goc_va_slash_cuoi() {
     dung(
         "pn-rong",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.normalize(""))
@@ -243,7 +243,7 @@ fn main():
 fn thanh_phan_unicode() {
     dung(
         "pn-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.normalize("/thư/mục/../tệp.txt"))
@@ -265,7 +265,7 @@ fn main():
 fn backslash_va_nul_thuong() {
     dung(
         "pn-backslash",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.normalize("a\\b\\c"))
@@ -279,7 +279,7 @@ fn main():
 }
 
 // ===========================================================================
-// 7 — sugar R5c, không cần `use std.path`
+// 7 — sugar R5c, không cần `use std/path`
 // ===========================================================================
 
 /// `p.normalize()` ≡ `path.normalize(p)`; biến `str` và literal đều nhận.
@@ -312,7 +312,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "path.normalize()", "VS0401"),
         ("arity-2", "path.normalize(\"a\", \"b\")", "VS0401"),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -340,7 +340,7 @@ fn sugar_thua_doi_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "pn-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.normalize("/a//b/./c/../d/"))

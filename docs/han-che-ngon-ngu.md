@@ -102,7 +102,7 @@ in ngoặc nhọn trong chuỗi có nội suy.
 constructor `path("a/b")`. Câu gọi dạng đó nay bị chặn sớm bằng `VS0301`.
 
 ```python
-use std.path
+use std/path
 
 fn main():
     print(path.join("a", "b"))
@@ -117,7 +117,7 @@ fn main():
 - `float` không có `Eq`; `NaN == NaN` là `false`. So sánh số thực nên dùng sai số.
 
 ```python
-use std.math
+use std/math
 
 fn main():
     print(-7 % 2)

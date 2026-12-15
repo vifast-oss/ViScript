@@ -34,7 +34,7 @@ print(name.unwrap_or("朋友"))
 ## 读取输入
 
 ```vis
-use std.io
+use std/io
 
 io.eprint("你的名字？ ")
 let name = match io.read_line():

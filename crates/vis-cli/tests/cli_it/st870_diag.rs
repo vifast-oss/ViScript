@@ -44,8 +44,8 @@ fn check_nguon(d: &Path, tag: &str, src: &str, extra: &[&str]) -> (i32, String, 
 #[test]
 fn st870_vs0417_must_use_va_mien_tru() {
     let d = tmp_dir("must-use");
-    let nguon = r#"use std.fs
-use std.str
+    let nguon = r#"use std/fs
+use std/str
 
 fn f_result() -> Result[int, str]:
     Ok(1)

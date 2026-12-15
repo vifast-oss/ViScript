@@ -67,16 +67,16 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
         },
         "VS0301" => match lang {
             Lang::Vi => (
-                "Tên không có trong scope: sai chính tả, thiếu `use std.<module>`, hoặc mục không `pub`.",
-                "Kiểm chính tả; thêm `use std.<module>` (hoặc `vis check --fix`); đánh dấu `pub` cho mục dùng từ module khác.",
+                "Tên không có trong scope: sai chính tả, thiếu `use std/<module>`, hoặc mục không `pub`.",
+                "Kiểm chính tả; thêm `use std/<module>` (hoặc `vis check --fix`); đánh dấu `pub` cho mục dùng từ module khác.",
             ),
             Lang::En => (
-                "The name is not in scope: typo, missing `use std.<module>`, or the item is not `pub`.",
-                "Check spelling; add `use std.<module>` (or run `vis check --fix`); mark the item `pub` when used across modules.",
+                "The name is not in scope: typo, missing `use std/<module>`, or the item is not `pub`.",
+                "Check spelling; add `use std/<module>` (or run `vis check --fix`); mark the item `pub` when used across modules.",
             ),
             Lang::Ja => (
-                "名前がスコープにありません。綴り間違い、`use std.<module>` の不足、または `pub` でない項目です。",
-                "綴りを確認し、`use std.<module>` を追加します（`vis check --fix` でも可）。別モジュールから使う項目は `pub` にします。",
+                "名前がスコープにありません。綴り間違い、`use std/<module>` の不足、または `pub` でない項目です。",
+                "綴りを確認し、`use std/<module>` を追加します（`vis check --fix` でも可）。別モジュールから使う項目は `pub` にします。",
             ),
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
         },
@@ -835,30 +835,30 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
         "VS0705" => match lang {
             // **ST-812**: không chép tay danh sách module (từng lệch 10/27) — trỏ nguồn sự thật.
             Lang::Vi => (
-                "`use std`/`use std.<m>` trỏ module `std` không tồn tại (hoặc bị hoãn).",
+                "`use std`/`use std/<m>` trỏ module `std` không tồn tại (hoặc bị hoãn).",
                 "Chọn một module có trong bảng `std.*` (`agent/API-STD.txt` / `vis doc --std`).",
             ),
             Lang::En => (
-                "`use std`/`use std.<m>` points to a `std` module that does not exist (or is deferred).",
+                "`use std`/`use std/<m>` points to a `std` module that does not exist (or is deferred).",
                 "Pick a module listed in `std.*` (`agent/API-STD.txt` / `vis doc --std`).",
             ),
             Lang::Ja => (
-                "`use std`/`use std.<m>` が存在しない（または保留中の）`std` モジュールを指しています。",
+                "`use std`/`use std/<m>` が存在しない（または保留中の）`std` モジュールを指しています。",
                 "`std.*` の一覧（`agent/API-STD.txt` / `vis doc --std`）から選んでください。",
             ),
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
         },
         "VS0706" => match lang {
             Lang::Vi => (
-                "`use pkg.<tên>` không nạp được gói: chưa cài, sai tên/phiên bản, hoặc lỗi `vis.lock`.",
+                "`use pkg/<tên>` không nạp được gói: chưa cài, sai tên/phiên bản, hoặc lỗi `vis.lock`.",
                 "Chạy `vis pkg install`/`vis pkg add …`, kiểm `vis.lock`, rồi chạy lại; lỗi chi tiết in kèm.",
             ),
             Lang::En => (
-                "`use pkg.<name>` cannot load the package: not installed, wrong name/version, or a `vis.lock` error.",
+                "`use pkg/<name>` cannot load the package: not installed, wrong name/version, or a `vis.lock` error.",
                 "Run `vis pkg install`/`vis pkg add …`, check `vis.lock`, then retry; the detailed error is printed with it.",
             ),
             Lang::Ja => (
-                "`use pkg.<名前>` がパッケージを読み込めません。未インストール、名前/バージョンの誤り、または `vis.lock` のエラーです。",
+                "`use pkg/<名前>` がパッケージを読み込めません。未インストール、名前/バージョンの誤り、または `vis.lock` のエラーです。",
                 "`vis pkg install`/`vis pkg add …` を実行し、`vis.lock` を確認してから再実行します。詳細エラーも併記されます。",
             ),
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),

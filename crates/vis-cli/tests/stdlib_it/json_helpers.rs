@@ -10,7 +10,7 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.json
+use std/json
 
 fn lay(j: Json, p: str) -> Json:
     match json.get_path(j, p):
@@ -100,7 +100,7 @@ fn json_encode_lines_ndjson() {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.json
+use std/json
 
 fn main():
     match json.decode_lines(r"""{"a":1}

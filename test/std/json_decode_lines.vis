@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # ST-519a (VD-612): json.decode_lines — NDJSON strict, bỏ dòng trắng, lỗi dòng vật lý.
-use std.json
-use std.str
+use std/json
+use std/str
 
 fn main():
     let rong = match json.decode_lines(""):

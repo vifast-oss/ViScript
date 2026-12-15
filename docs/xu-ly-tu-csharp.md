@@ -29,7 +29,7 @@ collection là COW. Trang chi tiết: [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-m
 | `7 / 2` (int) | `7 / 2` ra `float`; `7 // 2` mới là `3` |
 | `s.Length` | `s.len()` đếm **scalar**; byte là `str.byte_len(s)` |
 | `null` | `None` |
-| `using`/namespace | `use std.<module>` / module `pub` |
+| `using`/namespace | `use std/<module>` / module `pub` |
 
 ## 2. Biến, hàm, vòng lặp
 
@@ -105,7 +105,7 @@ fn main():
 - Không có LINQ query syntax (`from x in xs select …`).
 
 ```python
-use std.list
+use std/list
 
 type Nv:
     ten: str

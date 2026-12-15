@@ -53,7 +53,7 @@ fn ca(d: &Path, them: &[&str]) -> ((i32, String, String), (i32, String, String))
 fn audit_caps_fs_doc_ghi_log_nhung_khong_chan() {
     let d = tam("fs");
     ghi(&d.join("in.txt"), "xin chào\n");
-    let src = "use std.fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
+    let src = "use std/fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
     ghi(&d.join("f.vis"), src);
     let (r1, r2) = ca(&d, &["--audit-caps"]);
     assert_eq!(r1.0, 0, "stderr: {}", r1.2);
@@ -86,7 +86,7 @@ fn audit_caps_fs_doc_ghi_log_nhung_khong_chan() {
 fn audit_caps_fs_vm_parity() {
     let d = tam("fsp");
     ghi(&d.join("in.txt"), "par\n");
-    let src = "use std.fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
+    let src = "use std/fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
     ghi(&d.join("f.vis"), src);
     let (r1, r2) = ca(&d, &["--audit-caps"]);
     assert_eq!(r1.0, 0, "stderr: {}", r1.2);
@@ -166,7 +166,7 @@ fn audit_caps_mau_thuan_strict_caps_exit_2() {
 fn mac_dinh_khong_co_audit_caps_im_lang() {
     let d = tam("default");
     ghi(&d.join("in.txt"), "xin chào\n");
-    let src = "use std.fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
+    let src = "use std/fs\n\nfn main():\n    match fs.read(\"in.txt\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"ERR\")\n";
     ghi(&d.join("f.vis"), src);
     // **ST-409e (`ADR-014` #33)**: mặc định v2.0 **siết** ⇒ `VS0604`, và **không** in audit.
     let (r1, r2) = ca(&d, &[]);

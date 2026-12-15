@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.math
+use std/math
 
 fn main():
     let nan = 0.0 / 0.0

@@ -151,7 +151,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn rong_va_goc_tuyet_doi() {
     dung(
         "pc-rong-goc",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     let rong = path.components("")
@@ -176,7 +176,7 @@ fn main():
 fn slash_lap_va_tuyet_doi() {
     dung(
         "pc-slash",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.components("a"))
@@ -203,7 +203,7 @@ fn main():
 fn cham_va_cham_cham_nguyen_van() {
     dung(
         "pc-cham",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.components("."))
@@ -233,7 +233,7 @@ fn main():
 fn unicode_giu_nguyen_scalar() {
     dung(
         "pc-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.components("thư/mục/tệp.txt"))
@@ -254,7 +254,7 @@ fn main():
 fn backslash_va_nul_la_ky_tu_thuong() {
     dung(
         "pc-thuong",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.components("a\\b"))
@@ -276,7 +276,7 @@ fn main():
 fn ket_qua_la_list_str_that() {
     dung(
         "pc-list-str",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     let xs: list[str] = path.components("a/b/c")
@@ -297,7 +297,7 @@ fn main():
 // ===========================================================================
 
 /// `p.components()` **không** phải sugar: `str` không có trường `components` ⇒ `VS0403`,
-/// kể cả khi đã `use std.path`.
+/// kể cả khi đã `use std/path`.
 #[test]
 fn khong_sugar_module_only() {
     for (tag, src) in [
@@ -311,7 +311,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "pc-sugar-co-use",
-            "use std.path\n\nfn main():\n    print(\"a/b\".components())\n",
+            "use std/path\n\nfn main():\n    print(\"a/b\".components())\n",
         ),
     ] {
         tu_choi(tag, src, "VS0403");
@@ -331,7 +331,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("pc-arity-0", "path.components()", "VS0401"),
         ("pc-arity-2", "path.components(\"a\", \"b\")", "VS0401"),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -346,7 +346,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "pc-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.components(""))

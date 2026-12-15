@@ -162,7 +162,7 @@ vis run --interp hello.vis   # reference engine (slower)
 From `v0.1.0`, ViScript **enables permission protection by default (`--strict-caps`)**: a program cannot arbitrarily read/write files or call the network if it has not declared the `cap[...]` permission on `main`:
 
 ```python title="ViScript"
-use std.fs
+use std/fs
 
 fn main(data: cap[Dir] @ p"./data") -> Result[(), Error]:
     let content = fs.read("./data/notes.txt")?
@@ -373,7 +373,7 @@ error: division by zero
 ### Built-in measurement units & JSON
 
 ```python title="ViScript"
-use std.json
+use std/json
 
 type Loan:
     name: str

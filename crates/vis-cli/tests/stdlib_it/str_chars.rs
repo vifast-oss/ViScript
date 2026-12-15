@@ -40,7 +40,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn chars_va_from_chars_tron_vong() {
-    let src = r#"use std.str
+    let src = r#"use std/str
 fn main():
     print(str.chars("đ😀x"))
     print(str.chars(""))

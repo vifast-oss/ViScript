@@ -410,7 +410,7 @@ fn code_action_quickfix_them_use_std_fs() {
         "thiếu quickfix: {body}"
     );
     assert!(
-        body.contains("\"newText\":\"use std.fs\\n\""),
+        body.contains("\"newText\":\"use std/fs\\n\""),
         "thiếu chèn đúng dòng: {body}"
     );
     assert!(
@@ -525,8 +525,8 @@ fn code_action_quickfix_them_use_std_crypto() {
         "thiếu quickfix: {body}"
     );
     assert!(
-        body.contains("\"newText\":\"use std.crypto\\n\""),
-        "thiếu chèn use std.crypto: {body}"
+        body.contains("\"newText\":\"use std/crypto\\n\""),
+        "thiếu chèn use std/crypto: {body}"
     );
 }
 
@@ -560,8 +560,8 @@ fn code_action_quickfix_tep_chua_luu_virtual_uri() {
         "thiếu quickfix: {body}"
     );
     assert!(
-        body.contains("\"newText\":\"use std.fs\\n\""),
-        "thiếu chèn use std.fs: {body}"
+        body.contains("\"newText\":\"use std/fs\\n\""),
+        "thiếu chèn use std/fs: {body}"
     );
 }
 

@@ -233,7 +233,7 @@ fn probe_rust_path_with_file_name() {
 fn thay_toan_bo_ten_giu_tien_to() {
     dung(
         "pfn-co-ban",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_file_name("a/b.txt", "c"))
@@ -262,7 +262,7 @@ fn main():
 fn ten_nguyen_van() {
     dung(
         "pfn-ten-nguyen-van",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_file_name("a/b.txt", "c.d"))
@@ -290,7 +290,7 @@ fn main():
 fn ten_rong_bo_thanh_phan_cuoi() {
     dung(
         "pfn-ten-rong",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_file_name("a/b.txt", ""))
@@ -316,7 +316,7 @@ fn main():
 fn slash_cuoi() {
     dung(
         "pfn-slash-cuoi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_file_name("a/b/", "c"))
@@ -340,7 +340,7 @@ fn main():
 fn tien_to_nguyen_van() {
     dung(
         "pfn-tien-to",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_file_name("a//b", "c"))
@@ -366,7 +366,7 @@ fn main():
 fn khong_co_ten_tep() {
     dung(
         "pfn-khong-ten",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_file_name("", "x"))
@@ -396,7 +396,7 @@ fn main():
 fn cham_dau_va_cham_cuoi_khong_dac_biet() {
     dung(
         "pfn-cham",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_file_name(".gitignore", "c"))
@@ -419,7 +419,7 @@ fn main():
 fn unicode_giu_nguyen_scalar() {
     dung(
         "pfn-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_file_name("thư/mục/tệp.txt", "mới"))
@@ -442,7 +442,7 @@ fn main():
 fn bat_bien_voi_basename() {
     dung(
         "pfn-bat-bien",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     let ps = ["a/b.txt", "a//b", "a/./b", "./a", "../a", "/a/b", "foo.", ".gitignore", "thư/tệp.txt"]
@@ -459,7 +459,7 @@ fn main():
 // ===========================================================================
 
 /// `p.with_file_name(...)` **không** phải sugar: `str` không có trường `with_file_name` ⇒
-/// `VS0403`, kể cả khi đã `use std.path`.
+/// `VS0403`, kể cả khi đã `use std/path`.
 #[test]
 fn khong_sugar_module_only() {
     for (tag, src) in [
@@ -473,7 +473,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "pfn-sugar-co-use",
-            "use std.path\n\nfn main():\n    print(\"a.txt\".with_file_name(\"c\"))\n",
+            "use std/path\n\nfn main():\n    print(\"a.txt\".with_file_name(\"c\"))\n",
         ),
     ] {
         tu_choi(tag, src, "VS0403");
@@ -502,7 +502,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             "VS0401",
         ),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -517,7 +517,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "pfn-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_file_name("a/b.txt", "c"))

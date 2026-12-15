@@ -117,7 +117,7 @@ fn hai_duong_mock(d: &Path, tag: &str, mock: &str, src: &str) -> String {
 /// Chương trình in **độ dài + từng mục** của `fs.glob(root, pattern)`.
 fn ct_glob(root: &Path, mau: &str) -> String {
     format!(
-        "use std.fs\nfn main() -> ():\n    match fs.glob(\"{}\", \"{mau}\"):\n        Ok(xs):\n            print(xs.len())\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"loi\")\n",
+        "use std/fs\nfn main() -> ():\n    match fs.glob(\"{}\", \"{mau}\"):\n        Ok(xs):\n            print(xs.len())\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"loi\")\n",
         duong(root)
     )
 }
@@ -298,7 +298,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("thieu", "fs.glob(\".\")", "VS0401"),
         ("arity", "fs.glob(\".\", \"*\", 1)", "VS0401"),
     ] {
-        let src = format!("use std.fs\nfn main() -> ():\n    let x = {call}\n    print(\"x\")\n");
+        let src = format!("use std/fs\nfn main() -> ():\n    let x = {call}\n    print(\"x\")\n");
         let p = d.join(format!("{tag}.vis"));
         viet_tep(&p, &src);
         let r1 = vis(&[
@@ -349,7 +349,7 @@ fn glob_ngoai_quyen_bi_chan() {
     std::fs::create_dir_all(&ngoai).expect("ngoai");
     std::fs::write(ngoai.join("bi-mat.txt"), "x").expect("tệp ngoài");
     let src = format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    match fs.glob(\"{}/../ngoai\", \"*.txt\"):\n        Ok(xs):\n            print(xs.len())\n        Err(e):\n            print(\"ERR\")\n",
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    match fs.glob(\"{}/../ngoai\", \"*.txt\"):\n        Ok(xs):\n            print(xs.len())\n        Err(e):\n            print(\"ERR\")\n",
         duong(&root),
         duong(&root)
     );

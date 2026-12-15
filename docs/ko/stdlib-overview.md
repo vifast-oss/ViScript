@@ -34,7 +34,7 @@ print(name.unwrap_or("친구"))
 ## 입력 읽기
 
 ```vis
-use std.io
+use std/io
 
 io.eprint("이름이 무엇인가요? ")
 let name = match io.read_line():

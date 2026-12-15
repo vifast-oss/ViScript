@@ -7,8 +7,8 @@
 #
 # Cần cap[Net] khi bật strict-caps (thêm `p: cap[Net]` vào `main`).
 # Không TLS, không keep-alive, một yêu cầu một kết nối (ADR-018, VD-766).
-use std.http
-use std.map
+use std/http
+use std/map
 
 fn main():
     let xu_ly = fn(req):

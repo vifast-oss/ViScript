@@ -24,11 +24,11 @@ Template `http` (`VD-767`) đã có `http.serve_once` + `/health`; bài này tha
 ## 2. `main.vis` hoàn chỉnh
 
 ```python
-use std.http
-use std.json
-use std.map
-use std.str
-use std.time
+use std/http
+use std/json
+use std/map
+use std/str
+use std/time
 
 type KQ derives Json:
     ok: bool

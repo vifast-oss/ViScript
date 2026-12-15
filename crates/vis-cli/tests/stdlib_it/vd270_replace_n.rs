@@ -29,14 +29,14 @@
 //!   `replace_n("aaaa", "aa", "b", 2)` ⇒ `"bb"`, `replace_n("aaa", "aa", "b", 9)` ⇒ `"ba"`.
 //! - `n < 0` là trap `VS0501` nêu `str.replace_n`, exit 101 ở **cả hai** engine.
 //! - Kết quả là **`str`** (không phải `str?`); sugar R5c `s.replace_n(from, to, n)` ≡
-//!   `str.replace_n(s, from, to, n)`, không cần `use std.str`.
+//!   `str.replace_n(s, from, to, n)`, không cần `use std/str`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `ff780d4`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.str
+//! $ vis check probe.vis                    # có use std/str
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -179,7 +179,7 @@ fn trap_ca_hai(tag: &str, src: &str, needle: &str) {
 fn n_0_1_2_tat_ca_va_qua_so_lan() {
     dung(
         "n-bounded",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_n("aaaa", "a", "b", 0))
@@ -211,7 +211,7 @@ fn main():
 fn khong_khop_tra_nguyen_ven() {
     dung(
         "no-match",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_n("abc", "z", "X", 0))
@@ -234,7 +234,7 @@ fn main():
 fn from_rong_bang_rust() {
     dung(
         "empty-from",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_n("abc", "", "-", 0))
@@ -262,7 +262,7 @@ fn main():
 fn s_rong_va_to_rong() {
     dung(
         "empty-s-to",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_n("", "a", "b", 1))
@@ -287,7 +287,7 @@ fn main():
 fn chong_lan_khong_chong() {
     dung(
         "overlap",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_n("aaaa", "aa", "b", 1))
@@ -313,7 +313,7 @@ fn main():
 fn unicode_emoji() {
     dung(
         "unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_n("đ😀x😀", "😀", "Z", 1))
@@ -338,7 +338,7 @@ fn main():
 fn n_am_la_trap_ca_hai_engine() {
     trap_ca_hai(
         "n-am",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_n("abc", "a", "b", -1))
@@ -354,7 +354,7 @@ fn main():
     );
     trap_ca_hai(
         "n-am-bien",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let n: int = 0 - 7
@@ -365,7 +365,7 @@ fn main():
 }
 
 // ===========================================================================
-// 8 — sugar phương thức R5c (không cần `use std.str`)
+// 8 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.replace_n(…)` ≡ `str.replace_n(s, …)`; kết quả vẫn là `str`.
@@ -423,7 +423,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             "VS0412",
         ),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -433,7 +433,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_la_str_that() {
     tu_choi(
         "ket-qua-sang-int",
-        "use std.str\n\nfn main():\n    let x: int = str.replace_n(\"abc\", \"b\", \"X\", 1)\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: int = str.replace_n(\"abc\", \"b\", \"X\", 1)\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

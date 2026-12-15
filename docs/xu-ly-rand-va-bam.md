@@ -16,8 +16,8 @@ Bytes chuyên sâu (literal, hex/list, slice, base64 chuẩn & URL, SHA/HMAC, JS
 - `crypto.sha256`/`sha512`/`hmac_*` nhận `str`; bản `*_bytes` nhận `list[int]` và trả `Result`.
 
 ```python
-use std.bytes
-use std.crypto
+use std/bytes
+use std/crypto
 
 fn main():
     let b = bytes.from_str("abc")
@@ -37,7 +37,7 @@ cùng kết quả ở mọi lần chạy — dùng trong test/giáo trình. `ran
 đầu**; `rand.shuffle` trả **list mới**, list gốc không đổi.
 
 ```python
-use std.rand
+use std/rand
 
 fn main():
     rand.seeded(42)
@@ -56,7 +56,7 @@ trị thô trong tài liệu/test. `rand.bytes(n)` trả `list[int]` (trần 1 M
 chuỗi 36 ký tự. Đây **không phải CSPRNG**: không dùng cho mật khẩu/token bảo mật.
 
 ```python
-use std.rand
+use std/rand
 
 fn main():
     print(rand.bytes(16).len())
@@ -74,7 +74,7 @@ Từ `VD-765` (ADR-015), `std.crypto` có ba hàm đọc nguồn ngẫu nhiên *
 - `crypto.uuid_v4()` → `Result[str, Error]` — UUID v4 chuẩn (36 ký tự, bit version/variant đã đặt).
 
 ```python
-use std.crypto
+use std/crypto
 
 fn main():
     match crypto.random_token(16):
@@ -97,7 +97,7 @@ SHA-256 **không phải** hàm băm mật khẩu: ví dụ dưới chỉ minh ho
 Argon2/bcrypt (chưa có trong `std`).
 
 ```python
-use std.crypto
+use std/crypto
 
 fn main():
     let ho = crypto.sha256("salt-co-dinh-de-minh-hoa:mat-khau-123")
@@ -116,7 +116,7 @@ MAC/token, dùng `crypto.ct_eq(a, b)` thay `==` để giảm lộ thời gian; h
 (so sánh trên độ dài ngắn hơn + cờ lệch độ dài).
 
 ```python
-use std.crypto
+use std/crypto
 
 fn main():
     let mac = crypto.hmac_sha256("key", "msg")
@@ -134,7 +134,7 @@ bảng hoặc ký tự lạ ⇒ `Err` (không trap). `encode_str`/`decode_str` l
 UTF-8; `decode_str` từ chối byte không phải UTF-8.
 
 ```python
-use std.base64
+use std/base64
 
 fn main():
     print(base64.encode_str("foo"))
@@ -156,8 +156,8 @@ dùng thay `crypto.sha256` khi cần chống giả mạo. Đầu vào là `bytes
 `bytes.from_str`.
 
 ```python
-use std.bytes
-use std.hash
+use std/bytes
+use std/hash
 
 fn main():
     print(hash.crc32(bytes.from_str("")))                         # 0

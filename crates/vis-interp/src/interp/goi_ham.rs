@@ -32,7 +32,7 @@ impl<'a> Interp<'a> {
         }
         // 1) Phương thức: `xs.push(1)`, `s.upper()` — **mọi** `recv` đi cùng một hiện thực
         // `builtin::method`, đúng như opcode `CallMethod` của VM. Ca `recv` không phải
-        // list/str/map/chan (vd `str.join` thiếu `use std.str`) vì thế cũng trả **cùng mã +
+        // list/str/map/chan (vd `str.join` thiếu `use std/str`) vì thế cũng trả **cùng mã +
         // cùng thông điệp** `không có phương thức` ở hai engine (trước đây interp rơi vào
         // đường truy cập trường ⇒ `không có trường`, lệch thông điệp với VM).
         if let HExpr::Field {

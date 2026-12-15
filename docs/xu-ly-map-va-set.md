@@ -16,7 +16,7 @@ bảng API đầy đủ xem [`thu-vien-chuan.md`](thu-vien-chuan.md) §4.2.
   (nhanh hơn `m = m.insert(...)` lặp — mỗi vòng trả map mới).
 
 ```python
-use std.map
+use std/map
 
 fn main():
     let m = {"b": 2, "a": 1}
@@ -44,7 +44,7 @@ Chú ý: `insert` **trả map mới**; muốn giữ kết quả phải gán lạ
 - `map.remove(m, "k")` trả map mới **không có** khoá; gốc không đổi.
 
 ```python
-use std.map
+use std/map
 
 fn main():
     let m = {"a": 1}
@@ -65,7 +65,7 @@ fn main():
 - `map.merge(a, b)` ghép nông: khoá trùng lấy giá trị từ `b`, giữ vị trí lần xuất hiện đầu.
 
 ```python
-use std.map
+use std/map
 
 fn main():
     let m = map.merge({"x": 1, "y": 2}, {"y": 9, "z": 3})
@@ -129,7 +129,7 @@ fn main():
   `json.as_*`. Lưu ý `json.as_map` trả `map[str, Json]` — in ra `Num(1)`, phải bóc tiếp.
 
 ```python
-use std.json
+use std/json
 
 fn main():
     let cfg = {"server": {"port": 8080}}
@@ -194,7 +194,7 @@ Bẫy thường gặp:
 | `map.from_entries(pairs)` | dựng từ list cặp | last-wins, O(n) |
 
 ```python
-use std.map
+use std/map
 
 fn main():
     let diem = {"An": 9, "Bình": 4, "Chi": 7}

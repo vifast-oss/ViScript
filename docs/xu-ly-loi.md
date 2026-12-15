@@ -14,7 +14,7 @@ chia 0…) là **trap**. Trang này gom `?`, `else`, `??`, `?.` và cách chọn
   phải `match`/`else` rồi `print`.
 
 ```python
-use std.str
+use std/str
 
 fn lay(s: str) -> Result[int, str]:
     match str.parse_int(s):
@@ -68,7 +68,7 @@ Dùng `else e:` để nhận lỗi. Khối `else` **phải thoát mọi nhánh**
 hoặc `if`/`match` mọi nhánh thoát); rơi xuống cuối ⇒ `VS0206`.
 
 ```python
-use std.str
+use std/str
 
 fn lay(s: str) -> Result[int, str]:
     match str.parse_int(s):

@@ -40,7 +40,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn map_invert_trung_gia_tri_last_wins() {
-    let src = r#"use std.map
+    let src = r#"use std/map
 fn main():
     print(map.invert({"a": 1, "b": 2, "c": 1}))
     print(map.invert({"x": "một", "y": "hai"}))
@@ -60,7 +60,7 @@ fn main():
 fn map_invert_gia_tri_dac_biet_va_chi_muc() {
     // **Sóng 157 (VD-555)**: `VisMap` + chỉ mục băm phải giữ đúng `1` vs `1.0` (cùng float) và
     // NaN (không bao giờ `eq` chính nó) trên map ≥ 8 entry.
-    let src = r#"use std.map
+    let src = r#"use std/map
 fn main():
     var m: map[str, float] = {}
     m["a"] = 1

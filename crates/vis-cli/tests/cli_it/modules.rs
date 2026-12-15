@@ -84,7 +84,7 @@ fn thieu_tep_la_vs0701() {
 #[test]
 fn std_fs_bao_st27() {
     // **SỬA KÈM LÝ DO (ST-33/VD-515)**: `std.fs` và `std.io` **đã có** (qua `Host`) ⇒ fixture
-    // `std/main.vis` và `use std.io` nay hợp lệ, chương trình chạy được (exit 0).
+    // `std/main.vis` và `use std/io` nay hợp lệ, chương trình chạy được (exit 0).
     let k = run("std/main.vis");
     assert_eq!(k.code, 0, "stderr: {}", k.err);
     let d = std::env::temp_dir().join(format!("vis-std-io-{}", std::process::id()));
@@ -92,7 +92,7 @@ fn std_fs_bao_st27() {
     let p = d.join("io.vis");
     std::fs::write(
         &p,
-        "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std.io\nprint(1)\n",
+        "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/io\nprint(1)\n",
     )
     .expect("ghi");
     let k2 = chay(&["run", "--no-strict-caps", p.to_str().unwrap()], &[]);
@@ -443,7 +443,7 @@ fn module_v2_from_use_nhom_as_va_vish() {
     let vsh = viet_v2(
         &d,
         "run.vish",
-        "use std:\n    fs, math\n    env\nuse ./lib:\n    db as database\nfrom std.math use sin as ss\nfrom ./lib/math use abc as inc\nprint(ss(0.0))\nprint(math.floor(2.9))\nprint(database.connect())\nprint(inc(1))\n",
+        "use std:\n    fs, math\n    env\nuse ./lib:\n    db as database\nfrom std/math use sin as ss\nfrom ./lib/math use abc as inc\nprint(ss(0.0))\nprint(math.floor(2.9))\nprint(database.connect())\nprint(inc(1))\n",
     );
     let k = chay(
         &[
@@ -534,7 +534,7 @@ fn module_v2_am_tinh_ma_chan_doan() {
         ("w6", "use std:\nfn main(): print(1)\n", "VS0201"),
         ("w7", "use std: ./u\nfn main(): print(1)\n", "VS0201"),
         ("w8", "use ./m, std: fs\nfn main(): print(1)\n", "VS0201"),
-        ("w9", "pub use ./m\nfn main(): print(1)\n", "VS0201"),
+        ("w9", "pub(test) use ./m\nfn main(): print(1)\n", "VS0201"),
         (
             "w10",
             "use ./sub/a\nuse ./sub/b as b\nuse ./sub/b\nfn main(): print(1)\n",

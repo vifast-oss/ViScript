@@ -39,8 +39,8 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn parse_int_or_va_sum_by_parity() {
-    let src = r#"use std.list
-use std.str
+    let src = r#"use std/list
+use std/str
 
 fn main():
     print(str.parse_int_or("42", 0))
@@ -69,7 +69,7 @@ fn main():
 #[test]
 fn sum_by_tran_va_khoa_khong_int_parity() {
     // Tràn i64 ⇒ trap VS0507 ở cả hai engine.
-    let tran = r#"use std.list
+    let tran = r#"use std/list
 fn main():
     print(list.sum_by([9223372036854775807, 1], x => x))
 "#;
@@ -83,8 +83,8 @@ fn main():
 
 #[test]
 fn math_int_va_list_insert_parity() {
-    let src = r#"use std.list
-use std.math
+    let src = r#"use std/list
+use std/math
 
 fn main():
     print(math.min_int(3, 5))
@@ -123,7 +123,7 @@ fn main():
 fn list_insert_ngoai_bien_trap() {
     for chi_so in ["-1", "4"] {
         let src = format!(
-            r#"use std.list
+            r#"use std/list
 fn main():
     print(list.insert([1, 2, 3], {chi_so}, 0))
 "#

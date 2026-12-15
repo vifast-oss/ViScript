@@ -8,7 +8,7 @@
 //!   byte: chỉ số đếm theo **scalar**, không phải byte UTF-8.
 //! - Kết quả là **một scalar** (`char`), **không** phải grapheme: `"e\u{301}"` có 2 scalar,
 //!   `"👨‍👩‍👧"` tách theo từng scalar (emoji + ZWJ), mỗi kết quả dài đúng số byte của scalar đó.
-//! - Sugar R5c `s.char_at(i)` chạy **không** cần `use std.str`; sai kiểu/sai arity bị checker
+//! - Sugar R5c `s.char_at(i)` chạy **không** cần `use std/str`; sai kiểu/sai arity bị checker
 //!   chặn tĩnh (`VS0412`/`VS0401`), kết quả `str?` gán vào `int` cũng bị chặn.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
@@ -16,7 +16,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `target/debug/vis` dựng từ cây này @ `330d86c`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # use std.str, 2 lời gọi
+//! $ vis check probe.vis                    # use std/str, 2 lời gọi
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -146,7 +146,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn ascii_zero_based() {
     dung(
         "ascii",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.char_at("abc", 0))
@@ -173,7 +173,7 @@ fn main():
 fn unicode_emoji_theo_scalar() {
     dung(
         "unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn do_dai(c: str?) -> int:
     match c:
@@ -203,7 +203,7 @@ fn main():
 fn option_str_that() {
     dung(
         "option",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let a: str? = str.char_at("abc", 1)
@@ -232,7 +232,7 @@ fn main():
 fn chi_so_am_tra_none_khong_trap() {
     dung(
         "am",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.char_at("abc", -1))
@@ -255,7 +255,7 @@ fn main():
 fn qua_dai_tra_none_khong_trap() {
     dung(
         "qua-dai",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.char_at("abc", 3))
@@ -279,7 +279,7 @@ fn main():
 fn rong_tra_none() {
     dung(
         "rong",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.char_at("", 0))
@@ -293,7 +293,7 @@ fn main():
 }
 
 // ===========================================================================
-// 6 — sugar phương thức R5c (không cần `use std.str`)
+// 6 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.char_at(i)` ≡ `str.char_at(s, i)`; giữ nguyên `str?` và các biên.
@@ -337,7 +337,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-arity", "\"abc\".char_at()", "VS0401"),
         ("sugar-arity-2", "\"abc\".char_at(0, 1)", "VS0401"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -347,7 +347,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_la_str_option_khong_phai_int() {
     tu_choi(
         "ket-qua-sang-int",
-        "use std.str\n\nfn main():\n    let x: int = str.char_at(\"abc\", 0)\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: int = str.char_at(\"abc\", 0)\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

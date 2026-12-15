@@ -16,7 +16,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `target/debug/vis` dựng từ cây này @ `09823e1`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.str, 2 lời gọi
+//! $ vis check probe.vis                    # có use std/str, 2 lời gọi
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -147,7 +147,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn ascii_hoa_dau_tu_va_tron_hoa_thuong() {
     dung(
         "ascii",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.title("hello world"))
@@ -168,7 +168,7 @@ fn main():
 fn khoang_trang_giu_nguyen_tung_scalar() {
     dung(
         "khoang-trang",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.title("a  b\tc\nd"))
@@ -188,7 +188,7 @@ fn main():
 fn rong_va_chi_khoang_trang_nguyen_ven() {
     dung(
         "rong",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.title(""))
@@ -209,7 +209,7 @@ fn main():
 fn dau_cau_va_gach_noi() {
     dung(
         "dau-cau",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.title("hello-world"))
@@ -229,7 +229,7 @@ fn main():
 fn unicode_viet_va_astral() {
     dung(
         "unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.title("đẶNG văn hÙNG"))
@@ -250,7 +250,7 @@ fn main():
 fn ss_no_thanh_hai_scalar() {
     dung(
         "ss",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.title("ßig ß"))
@@ -295,12 +295,12 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-arity-thua", "\"a\".title(\"b\")", "VS0401"),
         ("sugar-nhan-sai-kieu", "(1).title()", "VS0403"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
     tu_choi(
         "ket-qua-sang-int",
-        "use std.str\n\nfn main():\n    let x: int = str.title(\"abc\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: int = str.title(\"abc\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

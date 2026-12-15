@@ -23,7 +23,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `146cf32`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.path
+//! $ vis check probe.vis                    # có use std/path
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -164,7 +164,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn danh_sach_rong_tra_chuoi_rong() {
     dung(
         "pja-rong",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print("[" + path.join_all([]) + "]")
@@ -183,7 +183,7 @@ fn main():
 fn mot_phan_tu_giu_nguyen() {
     dung(
         "pja-mot",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print("[" + path.join_all(["a"]) + "]")
@@ -204,7 +204,7 @@ fn main():
 fn hai_va_ba_phan_tu() {
     dung(
         "pja-hai-ba",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print("[" + path.join_all(["a", "b"]) + "]")
@@ -227,7 +227,7 @@ fn main():
 fn thanh_phan_rong() {
     dung(
         "pja-rong-thanh-phan",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print("[" + path.join_all(["", ""]) + "]")
@@ -252,7 +252,7 @@ fn main():
 fn slash_dau_va_cuoi() {
     dung(
         "pja-slash",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print("[" + path.join_all(["a/", "b"]) + "]")
@@ -280,7 +280,7 @@ fn main():
 fn tuyet_doi_dau() {
     dung(
         "pja-tuyet-doi-dau",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print("[" + path.join_all(["/a", "b"]) + "]")
@@ -303,7 +303,7 @@ fn main():
 fn tuyet_doi_giua_va_cuoi() {
     dung(
         "pja-tuyet-doi-giua",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print("[" + path.join_all(["a", "/b", "c"]) + "]")
@@ -328,7 +328,7 @@ fn main():
 fn thanh_phan_unicode() {
     dung(
         "pja-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print("[" + path.join_all(["thư", "mục", "tệp.txt"]) + "]")
@@ -358,7 +358,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "path.join_all()", "VS0401"),
         ("arity-2", "path.join_all([\"a\"], [\"b\"])", "VS0401"),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -396,7 +396,7 @@ fn khong_sugar_module_only() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "pja-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.join_all([]))

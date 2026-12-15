@@ -10,7 +10,7 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.regex
+use std/regex
 
 fn main():
     match regex.captures(r"(\w+)-(\d+)", "abc-12 xyz-34"):

@@ -40,7 +40,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn gcd_lcm_is_prime_chay_hai_duong() {
-    let src = r#"use std.math
+    let src = r#"use std/math
 fn main():
     print(math.gcd(12, 18))
     print(math.gcd(-12, 18))
@@ -60,7 +60,7 @@ fn main():
 
 #[test]
 fn lcm_tran_la_trap_hai_duong() {
-    let src = r#"use std.math
+    let src = r#"use std/math
 fn main():
     print(math.lcm(9223372036854775807, 2))
 "#;

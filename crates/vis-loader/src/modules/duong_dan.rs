@@ -235,13 +235,13 @@ pub(super) fn chon_tep_pkg(goi: &GoiKhoa, duoi: &[String]) -> Result<String, Str
             "gói `{}@{}` không có tệp module `{}`",
             goi.name,
             goi.version,
-            duoi.join(".")
+            duoi.join("/")
         )),
         _ => Err(format!(
             "gói `{}@{}`: module `{}` mơ hồ (nhiều tệp khớp)",
             goi.name,
             goi.version,
-            duoi.join(".")
+            duoi.join("/")
         )),
     }
 }

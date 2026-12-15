@@ -229,7 +229,7 @@ var while with`
 
 ## 9. Thư viện chuẩn — 420 hàm / 27 module trên `main` (bản phát hành `v0.4.0`: 318)
 
-Gọi dạng **module.chấm_hàm**, sau khi `use std.<module>`:
+Gọi dạng **module.chấm_hàm**, sau khi `use std/<module>`:
 
 | Module | Hàm chính | Ví dụ đã chạy ✔ |
 |---|---|---|
@@ -289,7 +289,7 @@ Method trên giá trị (không cần `use`):
 | Soạn thảo | `completion` (kể cả module `std.*` và **sau dấu `.`**: gợi ý method cho `str`/`list`/`map`/`set`/`stream`/`dyn`), `hover` (biến, trường, biến thể enum, phương thức người dùng, phương thức lõi + builtin), `signatureHelp`, `documentHighlight`, `selectionRange`, `inlayHint` |
 | Tô màu ngữ nghĩa | `semanticTokens/full` — legend 9 loại `keyword,type,function,variable,string,number,comment,operator,parameter`; mã hoá 5 số/token, **UTF-16**, không chồng lấn; chỉ full (chưa delta/range) |
 | Điều hướng | `definition` (trong tệp + qua `rootUri`), `typeDefinition`, `implementation`, `references`, `documentSymbol`, `workspace/symbol`, `foldingRange` |
-| Sửa | `rename` + `prepareRename`, `codeAction` (`quickfix` chèn `use std.<module>`), `formatting` (dùng `vis fmt`) |
+| Sửa | `rename` + `prepareRename`, `codeAction` (`quickfix` chèn `use std/<module>`), `formatting` (dùng `vis fmt`) |
 | Chẩn đoán | publish diagnostics khi mở/đổi/lưu; module-aware; UTF-16 |
 
 ## 11. Những thứ **không có** (và thay bằng gì)

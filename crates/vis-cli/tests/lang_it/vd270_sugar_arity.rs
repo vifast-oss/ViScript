@@ -25,7 +25,7 @@
 //! $ vis run --no-cache --vm s.vis   ⇒ exit 101 (cùng VS0501)
 //! ```
 //!
-//! Module call cùng ca (`str.trim_matches("a")` + `use std.str`) **đã** là `VS0401`/exit 1 —
+//! Module call cùng ca (`str.trim_matches("a")` + `use std/str`) **đã** là `VS0401`/exit 1 —
 //! bản vá chỉ đưa sugar về cùng đường.
 
 use std::path::{Path, PathBuf};
@@ -245,7 +245,7 @@ fn sugar_hop_le_van_chay() {
 fn module_call_van_vs0401() {
     let (d, p) = ghi_tep(
         "module",
-        "use std.str\n\nfn main():\n    print(str.trim_matches(\"a\"))\n",
+        "use std/str\n\nfn main():\n    print(str.trim_matches(\"a\"))\n",
     );
     let (code, out, err) = check_tep(&p);
     assert_eq!(

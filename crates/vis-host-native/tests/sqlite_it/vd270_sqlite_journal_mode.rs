@@ -144,7 +144,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// giá trị là `str` dùng được như chuỗi.
 #[test]
 fn memory_mac_dinh_va_doc_lap_khong_doi() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -257,7 +257,7 @@ fn chay_tren_tep(tag: &str, db: &Path, than: &str, vm: bool) -> (i32, String, St
     // Dùng `/` trong literal VS (SQLite nhận cả `\` trên Windows); đường dẫn tệp tạm không chứa
     // dấu `"` nên không cần escape thêm.
     let db = db.display().to_string().replace('\\', "/");
-    let src = format!("use std.sqlite\n\nfn main():\n    let db = \"{db}\"\n{than}");
+    let src = format!("use std/sqlite\n\nfn main():\n    let db = \"{db}\"\n{than}");
     chay_nguon(tag, &src, vm)
 }
 
@@ -266,7 +266,7 @@ fn chay_tren_tep(tag: &str, db: &Path, than: &str, vm: bool) -> (i32, String, St
 /// trùng tên TVF `pragma_journal_mode` **che** TVF nhưng **không** ảnh hưởng pragma.
 #[test]
 fn ghi_pragma_bi_chan_va_tvf_trung_ten_khong_anh_huong() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -312,7 +312,7 @@ fn main():
 /// — không trap, không panic.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -350,7 +350,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "sqlite.journal_mode()", "VS0401"),
         ("arity-2", "sqlite.journal_mode(\"h\", \"x\")", "VS0401"),
     ] {
-        let src = format!("use std.sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

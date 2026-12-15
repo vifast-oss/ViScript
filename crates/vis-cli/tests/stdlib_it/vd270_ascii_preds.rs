@@ -19,7 +19,7 @@
 //!   ⇒ `false`; non-ASCII (kể cả emoji/astral) ⇒ `false`.
 //! - Không trap, không cấp phát, O(số scalar), dừng ở scalar sai đầu tiên.
 //! - Chữ ký `(str) -> bool`; sugar R5c `s.is_ascii_digit()`, `s.is_ascii_alphabetic()`,
-//!   `s.is_ascii_alphanumeric()`, `s.is_ascii_whitespace()` chạy **không** cần `use std.str`.
+//!   `s.is_ascii_alphanumeric()`, `s.is_ascii_whitespace()` chạy **không** cần `use std/str`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so **byte** stdout/stderr/exit;
 //! ca âm chạy `vis check` + cả hai engine.
@@ -166,7 +166,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn unicode_alphabetic_tieng_viet() {
     dung(
         "unicode-alpha",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_alphabetic("Nguyễn"))
@@ -184,7 +184,7 @@ fn main():
 fn rong_luon_false() {
     dung(
         "rong",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_ascii_digit(""))
@@ -207,7 +207,7 @@ fn main():
 fn digit_chi_0_den_9() {
     dung(
         "digit",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_ascii_digit("0"))
@@ -239,7 +239,7 @@ fn main():
 fn alphabetic_chi_a_z() {
     dung(
         "alpha",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_ascii_alphabetic("a"))
@@ -268,7 +268,7 @@ fn main():
 fn alphanumeric_hop_hai_tap() {
     dung(
         "alnum",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_ascii_alphanumeric("abc123"))
@@ -297,7 +297,7 @@ fn main():
 fn whitespace_ascii_khong_co_vt() {
     dung(
         "ws",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_ascii_whitespace(" "))
@@ -330,7 +330,7 @@ fn main():
 fn tron_va_nhom_cheo() {
     dung(
         "tron",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_ascii_digit("123a"))
@@ -366,7 +366,7 @@ fn main():
 fn unicode_nbsp_emoji_va_nul() {
     dung(
         "unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.is_ascii_digit("đ"))
@@ -433,7 +433,7 @@ fn sugar_phuong_thuc_khong_can_use() {
 fn kieu_tra_bool_qua_bien_gan() {
     dung(
         "kieu",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let a: bool = str.is_ascii_digit("7")
@@ -464,12 +464,12 @@ fn sai_kieu_bi_chan() {
         ("alnum", "str.is_ascii_alphanumeric(1)"),
         ("ws", "str.is_ascii_whitespace(1)"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    print({call})\n");
+        let src = format!("use std/str\n\nfn main():\n    print({call})\n");
         tu_choi(tag, &src, "VS0412");
     }
     tu_choi(
         "ket-qua-sang-int",
-        "use std.str\n\nfn main():\n    let x: int = str.is_ascii_digit(\"1\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: int = str.is_ascii_digit(\"1\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
@@ -495,7 +495,7 @@ fn sai_so_doi_bi_chan() {
         ("sugar-alpha-thua", "\"a\".is_ascii_alphabetic(\"b\")"),
         ("sugar-ws-thua", "\" \".is_ascii_whitespace(1)"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    print({call})\n");
+        let src = format!("use std/str\n\nfn main():\n    print({call})\n");
         tu_choi(tag, &src, "VS0401");
     }
 }

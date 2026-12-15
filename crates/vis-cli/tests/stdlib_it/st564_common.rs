@@ -39,7 +39,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn list_get_va_stdev_parity() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     let xs = [10, 20, 30]

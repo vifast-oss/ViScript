@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.sqlite
+use std/sqlite
 
 # Authorizer cài **trước** prepare người dùng — ATTACH/VACUUM/… đều bị từ chối.
 fn main():

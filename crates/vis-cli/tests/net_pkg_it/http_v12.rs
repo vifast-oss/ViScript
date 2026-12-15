@@ -53,7 +53,7 @@ fn http_gzip_sync_va_async_giai_nen_dung() {
     let addr = server_gzip("hello gzip");
     let url = format!("http://{}/", addr);
     let src = format!(
-        "use std.http\n\nfn main():\n    match http.get(\"{}\"): \n        Ok(s): print(s)\n        Err(e): print(\"ERR {{e}}\")\n",
+        "use std/http\n\nfn main():\n    match http.get(\"{}\"): \n        Ok(s): print(s)\n        Err(e): print(\"ERR {{e}}\")\n",
         url
     );
     let o = chay_vis_stdin(&src);
@@ -65,7 +65,7 @@ fn http_gzip_sync_va_async_giai_nen_dung() {
     let addr2 = server_gzip("hello gzip");
     let url2 = format!("http://{}/", addr2);
     let src2 = format!(
-        "use std.http\n\nasync fn lay(url: str) -> str:\n    match http.get(url):\n        Ok(s): s\n        Err(e): \"loi-http: {{e}}\"\n\nfn main():\n    print(await spawn lay(\"{}\"))\n",
+        "use std/http\n\nasync fn lay(url: str) -> str:\n    match http.get(url):\n        Ok(s): s\n        Err(e): \"loi-http: {{e}}\"\n\nfn main():\n    print(await spawn lay(\"{}\"))\n",
         url2
     );
     let o2 = chay_vis_stdin(&src2);
@@ -97,7 +97,7 @@ fn http_gzip_zip_bomb_tra_err_sach() {
     });
     let url = format!("http://{}/", addr);
     let src = format!(
-        "use std.http\n\nfn main():\n    match http.get(\"{}\"): \n        Ok(s): print(\"OK\")\n        Err(e): print(\"ERR {{e}}\")\n",
+        "use std/http\n\nfn main():\n    match http.get(\"{}\"): \n        Ok(s): print(\"OK\")\n        Err(e): print(\"ERR {{e}}\")\n",
         url
     );
     let o = chay_vis_stdin(&src);
@@ -127,7 +127,7 @@ fn http_khong_nen_giu_nguyen_hanh_vi() {
     });
     let url = format!("http://{}/", addr);
     let src = format!(
-        "use std.http\n\nfn main():\n    match http.get(\"{}\"): \n        Ok(s): print(s)\n        Err(e): print(\"ERR {{e}}\")\n",
+        "use std/http\n\nfn main():\n    match http.get(\"{}\"): \n        Ok(s): print(s)\n        Err(e): print(\"ERR {{e}}\")\n",
         url
     );
     let o = chay_vis_stdin(&src);
@@ -181,7 +181,7 @@ fn async_http1_keep_alive_tai_su_dung_ket_noi() {
     });
     let url = format!("http://{}/", addr);
     let src = format!(
-        "use std.http\n\nasync fn lay(url: str) -> str:\n    match http.get(url):\n        Ok(s): s\n        Err(e): \"loi-http: {{e}}\"\n\nfn main():\n    let a = await spawn lay(\"{}\")\n    let b = await spawn lay(\"{}\")\n    print(a)\n    print(b)\n",
+        "use std/http\n\nasync fn lay(url: str) -> str:\n    match http.get(url):\n        Ok(s): s\n        Err(e): \"loi-http: {{e}}\"\n\nfn main():\n    let a = await spawn lay(\"{}\")\n    let b = await spawn lay(\"{}\")\n    print(a)\n    print(b)\n",
         url, url
     );
     let o = chay_vis_stdin(&src);
@@ -223,7 +223,7 @@ fn async_http1_connection_close_mo_ket_noi_moi() {
     });
     let url = format!("http://{}/", addr);
     let src = format!(
-        "use std.http\n\nasync fn lay(url: str) -> str:\n    match http.get(url):\n        Ok(s): s\n        Err(e): \"loi-http: {{e}}\"\n\nfn main():\n    let a = await spawn lay(\"{}\")\n    let b = await spawn lay(\"{}\")\n    print(a)\n    print(b)\n",
+        "use std/http\n\nasync fn lay(url: str) -> str:\n    match http.get(url):\n        Ok(s): s\n        Err(e): \"loi-http: {{e}}\"\n\nfn main():\n    let a = await spawn lay(\"{}\")\n    let b = await spawn lay(\"{}\")\n    print(a)\n    print(b)\n",
         url, url
     );
     let o = chay_vis_stdin(&src);
@@ -268,7 +268,7 @@ fn async_http1_stale_idle_tu_thu_lai_mot_lan() {
     });
     let url = format!("http://{}/", addr);
     let src = format!(
-        "use std.http\n\nasync fn lay(url: str) -> str:\n    match http.get(url):\n        Ok(s): s\n        Err(e): \"loi-http: {{e}}\"\n\nfn main():\n    let a = await spawn lay(\"{}\")\n    let b = await spawn lay(\"{}\")\n    print(a)\n    print(b)\n",
+        "use std/http\n\nasync fn lay(url: str) -> str:\n    match http.get(url):\n        Ok(s): s\n        Err(e): \"loi-http: {{e}}\"\n\nfn main():\n    let a = await spawn lay(\"{}\")\n    let b = await spawn lay(\"{}\")\n    print(a)\n    print(b)\n",
         url, url
     );
     let o = chay_vis_stdin(&src);
@@ -319,7 +319,7 @@ fn async_http1_head_keep_alive_tai_su_dung_ket_noi() {
     });
     let url = format!("http://{}/", addr);
     let src = format!(
-        "use std.http\n\nasync fn lay(url: str) -> int:\n    match http.head(url):\n        Ok(m): m[\"status\"]\n        Err(e): -1\n\nfn main():\n    let a = await spawn lay(\"{}\")\n    let b = await spawn lay(\"{}\")\n    print(a)\n    print(b)\n",
+        "use std/http\n\nasync fn lay(url: str) -> int:\n    match http.head(url):\n        Ok(m): m[\"status\"]\n        Err(e): -1\n\nfn main():\n    let a = await spawn lay(\"{}\")\n    let b = await spawn lay(\"{}\")\n    print(a)\n    print(b)\n",
         url, url
     );
     let o = chay_vis_stdin(&src);
@@ -382,7 +382,7 @@ fn http_get_json_sync_va_async_hai_engine() {
         // Sync: interp + VM.
         let addr = server_json(body, 1);
         let src = format!(
-            "use std.http\nuse std.json\n\nfn main():\n    match http.get_json(\"http://{addr}/\"):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.1\"):\n                Some(n): print(\"b1={{n}}\")\n                None: print(\"b1=?\")\n            match json.get_path_bool(v, \"ok\"):\n                Some(b): print(\"ok={{b}}\")\n                None: print(\"ok=?\")\n        Err(e): print(\"loi: \" + e.message)\n"
+            "use std/http\nuse std/json\n\nfn main():\n    match http.get_json(\"http://{addr}/\"):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.1\"):\n                Some(n): print(\"b1={{n}}\")\n                None: print(\"b1=?\")\n            match json.get_path_bool(v, \"ok\"):\n                Some(b): print(\"ok={{b}}\")\n                None: print(\"ok=?\")\n        Err(e): print(\"loi: \" + e.message)\n"
         );
         let o = chay_vis_stdin_vm(&src, vm);
         let stdout = String::from_utf8_lossy(&o.stdout);
@@ -397,7 +397,7 @@ fn http_get_json_sync_va_async_hai_engine() {
         // Async: `await spawn` (frame/reactor) cũng trả `Result[Json, Error]`.
         let addr2 = server_json(body, 1);
         let src2 = format!(
-            "use std.http\nuse std.json\n\nasync fn lay(url: str) -> str:\n    match http.get_json(url):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.2\"):\n                Some(n): \"b2=\" + str(n)\n                None: \"b2=?\"\n        Err(e): \"loi: \" + e.message\n\nfn main():\n    print(await spawn lay(\"http://{addr2}/\"))\n"
+            "use std/http\nuse std/json\n\nasync fn lay(url: str) -> str:\n    match http.get_json(url):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.2\"):\n                Some(n): \"b2=\" + str(n)\n                None: \"b2=?\"\n        Err(e): \"loi: \" + e.message\n\nfn main():\n    print(await spawn lay(\"http://{addr2}/\"))\n"
         );
         let o2 = chay_vis_stdin_vm(&src2, vm);
         let stdout2 = String::from_utf8_lossy(&o2.stdout);
@@ -416,7 +416,7 @@ fn http_get_json_sync_va_async_hai_engine() {
 fn http_get_json_loi_json_va_http_la_err_du_lieu() {
     let addr = server_json("not json", 2);
     let src = format!(
-        "use std.http\n\nfn main():\n    match http.get_json(\"http://{addr}/\"):\n        Ok(_): print(\"KHONG-DUOC\")\n        Err(e): print(\"json-err: \" + str(e.message.len() > 0))\n"
+        "use std/http\n\nfn main():\n    match http.get_json(\"http://{addr}/\"):\n        Ok(_): print(\"KHONG-DUOC\")\n        Err(e): print(\"json-err: \" + str(e.message.len() > 0))\n"
     );
     for vm in [false, true] {
         let o = chay_vis_stdin_vm(&src, vm);
@@ -430,7 +430,7 @@ fn http_get_json_loi_json_va_http_la_err_du_lieu() {
     let dia_chi = l.local_addr().unwrap().to_string();
     drop(l);
     let src2 = format!(
-        "use std.http\n\nfn main():\n    match http.get_json(\"http://{dia_chi}/\"):\n        Ok(_): print(\"KHONG-DUOC\")\n        Err(e): print(\"http-err: \" + str(e.message.len() > 0))\n"
+        "use std/http\n\nfn main():\n    match http.get_json(\"http://{dia_chi}/\"):\n        Ok(_): print(\"KHONG-DUOC\")\n        Err(e): print(\"http-err: \" + str(e.message.len() > 0))\n"
     );
     for vm in [false, true] {
         let o = chay_vis_stdin_vm(&src2, vm);
@@ -472,7 +472,7 @@ fn http_get_json_timeout_sync_va_async() {
     for vm in [false, true] {
         let addr = server_json_ngu(body, 1, 0);
         let src = format!(
-            "use std.http\nuse std.json\n\nfn main():\n    match http.get_json_timeout(\"http://{addr}/\", 2000):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.1\"):\n                Some(n): print(\"b1={{n}}\")\n                None: print(\"b1=?\")\n        Err(e): print(\"loi: \" + e.message)\n"
+            "use std/http\nuse std/json\n\nfn main():\n    match http.get_json_timeout(\"http://{addr}/\", 2000):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.1\"):\n                Some(n): print(\"b1={{n}}\")\n                None: print(\"b1=?\")\n        Err(e): print(\"loi: \" + e.message)\n"
         );
         let o = chay_vis_stdin_vm(&src, vm);
         let stdout = String::from_utf8_lossy(&o.stdout);
@@ -486,7 +486,7 @@ fn http_get_json_timeout_sync_va_async() {
 
         let addr2 = server_json_ngu(body, 1, 0);
         let src2 = format!(
-            "use std.http\nuse std.json\n\nasync fn lay(url: str) -> str:\n    match http.get_json_timeout(url, 2000):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.2\"):\n                Some(n): \"b2=\" + str(n)\n                None: \"b2=?\"\n        Err(e): \"loi: \" + e.message\n\nfn main():\n    print(await spawn lay(\"http://{addr2}/\"))\n"
+            "use std/http\nuse std/json\n\nasync fn lay(url: str) -> str:\n    match http.get_json_timeout(url, 2000):\n        Ok(v):\n            match json.get_path_int(v, \"a.b.2\"):\n                Some(n): \"b2=\" + str(n)\n                None: \"b2=?\"\n        Err(e): \"loi: \" + e.message\n\nfn main():\n    print(await spawn lay(\"http://{addr2}/\"))\n"
         );
         let o2 = chay_vis_stdin_vm(&src2, vm);
         let stdout2 = String::from_utf8_lossy(&o2.stdout);
@@ -501,7 +501,7 @@ fn http_get_json_timeout_sync_va_async() {
         // Timeout 80 ms, server ngủ 300 ms ⇒ Err (không panic, không treo).
         let addr3 = server_json_ngu(body, 1, 300);
         let src3 = format!(
-            "use std.http\n\nfn main():\n    match http.get_json_timeout(\"http://{addr3}/\", 80):\n        Ok(_): print(\"KHONG-DUOC\")\n        Err(e): print(\"timeout-err: \" + str(e.message.contains(\"thời gian\")))\n"
+            "use std/http\n\nfn main():\n    match http.get_json_timeout(\"http://{addr3}/\", 80):\n        Ok(_): print(\"KHONG-DUOC\")\n        Err(e): print(\"timeout-err: \" + str(e.message.contains(\"thời gian\")))\n"
         );
         let o3 = chay_vis_stdin_vm(&src3, vm);
         let stdout3 = String::from_utf8_lossy(&o3.stdout);
@@ -518,7 +518,7 @@ fn http_get_json_timeout_sync_va_async() {
 
         let addr4 = server_json_ngu(body, 1, 300);
         let src4 = format!(
-            "use std.http\n\nasync fn lay(url: str) -> str:\n    match http.get_json_timeout(url, 80):\n        Ok(_): \"KHONG-DUOC\"\n        Err(e): \"timeout-err: \" + str(e.message.contains(\"thời gian\"))\n\nfn main():\n    print(await spawn lay(\"http://{addr4}/\"))\n"
+            "use std/http\n\nasync fn lay(url: str) -> str:\n    match http.get_json_timeout(url, 80):\n        Ok(_): \"KHONG-DUOC\"\n        Err(e): \"timeout-err: \" + str(e.message.contains(\"thời gian\"))\n\nfn main():\n    print(await spawn lay(\"http://{addr4}/\"))\n"
         );
         let o4 = chay_vis_stdin_vm(&src4, vm);
         let stdout4 = String::from_utf8_lossy(&o4.stdout);

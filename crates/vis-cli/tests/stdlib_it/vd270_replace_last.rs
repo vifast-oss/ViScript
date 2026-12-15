@@ -16,14 +16,14 @@
 //! - Chồng lấn: chỉ thay **một** lần, chọn lần khớp **cuối**: `replace_last("aaa", "aa", "b")`
 //!   ⇒ `"ab"` (khớp ở offset 1), `replace_last("aaaa", "aa", "b")` ⇒ `"aab"`.
 //! - Kết quả là **`str`** (không phải `str?`); sugar R5c `s.replace_last(from, to)` ≡
-//!   `str.replace_last(s, from, to)`, không cần `use std.str`.
+//!   `str.replace_last(s, from, to)`, không cần `use std/str`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `e047dff`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.str
+//! $ vis check probe.vis                    # có use std/str
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -152,7 +152,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn chi_thay_lan_cuoi() {
     dung(
         "last-only",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_last("aaa", "a", "b"))
@@ -175,7 +175,7 @@ fn main():
 fn khong_khop_tra_nguyen_ven() {
     dung(
         "no-match",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_last("abc", "z", "X"))
@@ -197,7 +197,7 @@ fn main():
 fn from_rong_noi_cuoi_mot_lan() {
     dung(
         "empty-from",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_last("abc", "", "-"))
@@ -220,7 +220,7 @@ fn main():
 fn s_rong_va_to_rong() {
     dung(
         "empty-s-to",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_last("", "a", "b"))
@@ -243,7 +243,7 @@ fn main():
 fn unicode_theo_scalar_khong_phai_byte() {
     dung(
         "unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_last("đ😀x😀", "😀", "Z"))
@@ -268,7 +268,7 @@ fn main():
 fn chong_lan_chon_lan_cuoi() {
     dung(
         "overlap",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.replace_last("aaa", "aa", "b"))
@@ -283,7 +283,7 @@ fn main():
 }
 
 // ===========================================================================
-// 7 — sugar phương thức R5c (không cần `use std.str`)
+// 7 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.replace_last(…)` ≡ `str.replace_last(s, …)`; kết quả vẫn là `str`.
@@ -329,7 +329,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-kieu", "\"a\".replace_last(1, \"b\")", "VS0412"),
         ("sugar-kieu-2", "\"a\".replace_last(\"b\", 1)", "VS0412"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -339,7 +339,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_la_str_that() {
     tu_choi(
         "ket-qua-sang-int",
-        "use std.str\n\nfn main():\n    let x: int = str.replace_last(\"abc\", \"b\", \"X\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: int = str.replace_last(\"abc\", \"b\", \"X\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

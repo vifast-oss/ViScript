@@ -2,7 +2,7 @@
 # **ST-811**: `list[float]` rỗng `.sum()` phải là `0.0` (kiểu tyck là `float`), không
 # phải `Int(0)` trá hình; `list[int]` rỗng giữ `0`; danh sách không rỗng giữ nguyên.
 # `json.encode` trả `Result` nên in nguyên `Ok(...)` — chuỗi `0.0`/`0` phân biệt kiểu thật.
-use std.json
+use std/json
 let khong: list[float] = []
 print(json.encode(khong.sum()))
 let khong_int: list[int] = []

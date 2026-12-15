@@ -160,7 +160,7 @@ fn trap_ca_hai(tag: &str, src: &str, needle: &str) {
 fn windows_hop_le_moi_do_dai() {
     dung(
         "win-bien",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.windows([1, 2, 3, 4], 1))
@@ -183,7 +183,7 @@ fn main():
 fn windows_danh_sach_long() {
     dung(
         "win-long",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.windows([[1, 2], [3, 4], [5, 6]], 2))
@@ -203,7 +203,7 @@ fn main():
 fn windows_giu_kieu_long_qua_bien_gan() {
     dung(
         "win-kieu",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs: list[int] = [3, 1, 4, 1, 5]
@@ -222,7 +222,7 @@ fn main():
 fn windows_sai_kieu_ket_qua_bi_tu_choi() {
     tu_choi(
         "win-kieu-sai",
-        "use std.list\n\nfn main():\n    let w: list[list[str]] = list.windows([1, 2, 3], 2)\n    print(w)\n",
+        "use std/list\n\nfn main():\n    let w: list[list[str]] = list.windows([1, 2, 3], 2)\n    print(w)\n",
         "VS0412",
     );
 }
@@ -236,7 +236,7 @@ fn windows_sai_kieu_ket_qua_bi_tu_choi() {
 fn sugar_phuong_thuc_list() {
     dung(
         "win-sugar",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs: list[int] = [1, 2, 3]
@@ -258,22 +258,22 @@ fn main():
 fn windows_n_khong_duong_la_trap() {
     trap_ca_hai(
         "win-0",
-        "use std.list\n\nfn main():\n    print(list.windows([1, 2, 3], 0))\n",
+        "use std/list\n\nfn main():\n    print(list.windows([1, 2, 3], 0))\n",
         "list.windows",
     );
     trap_ca_hai(
         "win-am",
-        "use std.list\n\nfn main():\n    print(list.windows([1, 2, 3], -2))\n",
+        "use std/list\n\nfn main():\n    print(list.windows([1, 2, 3], -2))\n",
         "list.windows",
     );
     trap_ca_hai(
         "win-rong-0",
-        "use std.list\n\nfn main():\n    let xs: list[int] = []\n    print(list.windows(xs, 0))\n",
+        "use std/list\n\nfn main():\n    let xs: list[int] = []\n    print(list.windows(xs, 0))\n",
         "list.windows",
     );
     trap_ca_hai(
         "win-sugar-0",
-        "use std.list\n\nfn main():\n    let xs: list[int] = [1]\n    print(xs.windows(0))\n",
+        "use std/list\n\nfn main():\n    let xs: list[int] = [1]\n    print(xs.windows(0))\n",
         "list.windows",
     );
 }
@@ -287,12 +287,12 @@ fn windows_n_khong_duong_la_trap() {
 fn windows_sai_kieu_doi_so_bi_tu_choi() {
     tu_choi(
         "win-n-str",
-        "use std.list\n\nfn main():\n    print(list.windows([1, 2], \"2\"))\n",
+        "use std/list\n\nfn main():\n    print(list.windows([1, 2], \"2\"))\n",
         "VS0412",
     );
     tu_choi(
         "win-xs-str",
-        "use std.list\n\nfn main():\n    print(list.windows(\"abc\", 2))\n",
+        "use std/list\n\nfn main():\n    print(list.windows(\"abc\", 2))\n",
         "VS0412",
     );
 }
@@ -302,12 +302,12 @@ fn windows_sai_kieu_doi_so_bi_tu_choi() {
 fn windows_sai_so_doi_bi_tu_choi() {
     tu_choi(
         "win-thieu",
-        "use std.list\n\nfn main():\n    print(list.windows([1, 2]))\n",
+        "use std/list\n\nfn main():\n    print(list.windows([1, 2]))\n",
         "VS0401",
     );
     tu_choi(
         "win-thua",
-        "use std.list\n\nfn main():\n    print(list.windows([1, 2], 1, 3))\n",
+        "use std/list\n\nfn main():\n    print(list.windows([1, 2], 1, 3))\n",
         "VS0401",
     );
 }

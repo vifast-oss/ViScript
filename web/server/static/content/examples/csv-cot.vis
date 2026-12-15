@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # CSV → cột: csv.parse rồi csv.column; hàng ngắn trả "" (không trap), idx âm trap.
-use std.csv
+use std/csv
 
 fn main():
     let text = "ten,diem\nAn,8\nBinh,9\n"

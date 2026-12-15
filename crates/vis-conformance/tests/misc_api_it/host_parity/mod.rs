@@ -404,7 +404,7 @@ fn moi_ham_host_co_loi_goi_trong_harness() {
 /// dấu `#` trong chuỗi vẫn giữ nguyên (nền tảng cho F4).
 #[test]
 fn bo_chu_thich_vis_khong_tinh_lenh_bi_comment() {
-    let gia = "use std.fs\n# fs.read_bytes(\nprint(\"# fs.size(\")\nfs.read(\"x\")\n";
+    let gia = "use std/fs\n# fs.read_bytes(\nprint(\"# fs.size(\")\nfs.read(\"x\")\n";
     let s = bo_chu_thich_vis(gia);
     assert!(!s.contains("fs.read_bytes("), "chú thích bị tính: {s}");
     assert!(s.contains("fs.read("), "lời gọi thật bị mất: {s}");
@@ -415,7 +415,7 @@ fn bo_chu_thich_vis_khong_tinh_lenh_bi_comment() {
 }
 
 /// `time`: chỉ so **kiểu + bất biến** (đồng hồ thật) — **không** ghim mốc tuyệt đối 2023 (F11).
-const SRC_TIME: &str = r#"use std.time
+const SRC_TIME: &str = r#"use std/time
 
 fn main():
     let a = time.now_ms()
@@ -463,7 +463,7 @@ fn main():
 "#;
 
 /// **ST-732a (VD-766)** — chỉ để **quét tên** trong test phủ host (không chạy: server cần client).
-const SRC_HTTP_SERVER: &str = r#"use std.http
+const SRC_HTTP_SERVER: &str = r#"use std/http
 
 fn xu_ly(req):
     http.resp(200, {}, "ok")

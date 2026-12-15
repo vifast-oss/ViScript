@@ -56,27 +56,21 @@ impl<'a> Lowerer<'a> {
                 trait_ngoai.push(tr2);
             }
         }
-        // Namespace local `use ./a` — trait/kiểu nhìn thấy dưới tên `a.Trait` / `a.Type`.
+        // Namespace local `use ./a` — trait/kiểu nhìn thấy dưới tên `a.Trait` / `a.Type`;
+        // **ST-872b (VD-896)**: đệ quy qua sub-namespace `pub use` (`a.b.Trait`, `a.b.Type`).
         for ns in &opts.ns_imports {
-            if let ImportTarget::Mod(m) = &ns.target {
-                if let Some(ex) = opts.exports.iter().find(|e| e.mod_id == *m) {
-                    for tr in &ex.traits {
-                        let mut tr2 = tr.clone();
-                        tr2.name = format!("{}.{}", ns.alias, tr.name);
-                        tr2.from_pkg = ns.from_pkg;
-                        trait_ngoai.push(tr2);
-                    }
-                    for (tn, t) in &ex.types {
-                        if !kieu_ngoai.contains(tn) {
-                            kieu_ngoai.push(tn.clone());
-                        }
-                        // **ST-872**: ctor/pattern newtype qua namespace `u.Email("a")`.
-                        if ex.newtypes.iter().any(|n| n == tn) {
-                            newtypes.push((format!("{}.{}", ns.alias, tn), t.clone()));
-                        }
-                    }
-                }
-            }
+            let mut stack = Vec::new();
+            thu_thap_ns(
+                &opts,
+                &ns.target,
+                &ns.alias,
+                ns.from_pkg,
+                0,
+                &mut stack,
+                &mut trait_ngoai,
+                &mut kieu_ngoai,
+                &mut newtypes,
+            );
         }
         // **ST-868 (VD-894)**: trait nhập qua namespace / `from ... use` (có thể đổi bí danh)
         // phải có hàng chữ ký trong `TypeTable.trait_methods` dưới đúng tên cục bộ để
@@ -601,8 +595,8 @@ impl<'a> Lowerer<'a> {
         self.opts.imports.contains(&m) && self.symbols.visibility_of(i).is_pub()
     }
 
-    /// **ST-868 (VD-894)**: `SqlValue`/`RowSet` chỉ thấy bằng tên trần khi đã `from std.sqlite
-    /// use <item>` — `use std.sqlite` chỉ ràng namespace `sqlite`, không đổ tên kiểu ra tệp.
+    /// **ST-868 (VD-894)**: `SqlValue`/`RowSet` chỉ thấy bằng tên trần khi đã `from std/sqlite
+    /// use <item>` — `use std/sqlite` chỉ ràng namespace `sqlite`, không đổ tên kiểu ra tệp.
     pub(crate) fn sqlite_item_duoc_nhap(&self, item: &str) -> bool {
         self.opts
             .from_imports
@@ -660,7 +654,7 @@ impl<'a> Lowerer<'a> {
                     // **ST-869 (VD-894)**: `pub(test)` nhập bằng `from` nhưng dùng ngoài
                     // `test fn`/`vis test` ⇒ `VS0301` nêu rõ lý do.
                     if let ImportTarget::Mod(m) = fi.target {
-                        if let Some(sym) = self.symbols.find_in_mod(m, &fi.item) {
+                        if let Some(sym) = self.xuat_item_mod(m, &fi.item) {
                             if self.symbols.visibility_of(sym as usize) == Visibility::TestOnly
                                 && !self.test_only_duoc_thay(fi.from_pkg)
                             {
@@ -702,7 +696,7 @@ impl<'a> Lowerer<'a> {
                 }
                 // **ST-130 (VD-124)**: tên **module `std`** đã `use` (`fs`, `net`, …) không phải biến —
                 // nó là **tiền tố** của lời gọi `fs.exists(…)` nên phải **im lặng** cả dưới Strict.
-                // Trước ST-130, tệp vừa `use pkg.*` (⇒ Strict) vừa `use std.fs` bị `VS0301` ở `fs`,
+                // Trước ST-130, tệp vừa `use pkg.*` (⇒ Strict) vừa `use std/fs` bị `VS0301` ở `fs`,
                 // tức chương trình dùng gói **không thể** chạm fs/net ⇒ không kiểm được VD-124.
                 // **ST-409e (`ADR-014` #143)**: chế độ **lệnh** (`.vish`) tự phân giải module
                 // `std.*` (`time.now()`, `fs.exists(…)`) nên không áp luật `use std.<m>` ở đây —
@@ -821,4 +815,71 @@ impl<'a> Lowerer<'a> {
     }
 
     // ----- kiểu -----
+}
+
+/// **ST-872b (VD-896)**: thu trait/kiểu/newtype nhìn thấy qua namespace (đệ quy `pub use`).
+#[allow(clippy::too_many_arguments)]
+fn thu_thap_ns(
+    opts: &LowerOptions,
+    target: &ImportTarget,
+    prefix: &str,
+    from_pkg: bool,
+    depth: usize,
+    stack: &mut Vec<u16>,
+    trait_ngoai: &mut Vec<TraitSig>,
+    kieu_ngoai: &mut Vec<String>,
+    newtypes: &mut Vec<(String, Type)>,
+) {
+    if depth > 12 {
+        return;
+    }
+    let ImportTarget::Mod(m) = target else {
+        return;
+    };
+    if stack.contains(m) {
+        return;
+    }
+    let Some(ex) = opts.exports.iter().find(|e| e.mod_id == *m) else {
+        return;
+    };
+    stack.push(*m);
+    for tr in &ex.traits {
+        if depth > 0 && tr.test_only {
+            continue;
+        }
+        let mut tr2 = tr.clone();
+        tr2.name = format!("{prefix}.{}", tr.name);
+        tr2.from_pkg = from_pkg;
+        if !trait_ngoai.iter().any(|t| t.name == tr2.name) {
+            trait_ngoai.push(tr2);
+        }
+    }
+    for (tn, t) in &ex.types {
+        if depth == 0 && !kieu_ngoai.contains(tn) {
+            kieu_ngoai.push(tn.clone());
+        }
+        let q = format!("{prefix}.{tn}");
+        if !kieu_ngoai.contains(&q) {
+            kieu_ngoai.push(q.clone());
+        }
+        if ex.newtypes.iter().any(|n| n == tn) {
+            newtypes.push((q, t.clone()));
+        }
+    }
+    let subs: Vec<(String, ImportTarget)> = ex.namespaces.clone();
+    for (sub, st) in subs {
+        let q = format!("{prefix}.{sub}");
+        thu_thap_ns(
+            opts,
+            &st,
+            &q,
+            from_pkg,
+            depth + 1,
+            stack,
+            trait_ngoai,
+            kieu_ngoai,
+            newtypes,
+        );
+    }
+    stack.pop();
 }

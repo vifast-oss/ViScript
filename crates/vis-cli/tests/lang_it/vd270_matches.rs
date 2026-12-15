@@ -13,7 +13,7 @@
 //!   `matches("đ😀x😀", "😀")` ⇒ `["😀", "😀"]`; ZWJ không phải biên đặc biệt:
 //!   `matches("👨‍👩‍👧x", "👩")` ⇒ `["👩"]`, cả cụm ZWJ vẫn khớp nguyên vẹn.
 //! - Chữ ký `(str, str) -> list[str]`; sugar R5c `s.matches(pat)` ≡ `str.matches(s, pat)`,
-//!   không cần `use std.str`. Không đụng `find`/`rfind`/`count`/`split`.
+//!   không cần `use std/str`. Không đụng `find`/`rfind`/`count`/`split`.
 //!
 //! Bảng probe `rustc 1.100.0` (toolchain ghim):
 //!
@@ -166,7 +166,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn bang_probe_rust_khong_chong() {
     dung(
         "mat-bang",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.matches("banana", "ana"))
@@ -195,7 +195,7 @@ fn main():
 fn pat_rong_va_s_rong_theo_nghia_rust() {
     dung(
         "mat-rong",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let a = str.matches("", "")
@@ -225,7 +225,7 @@ fn main():
 fn khong_khop_tra_list_rong() {
     dung(
         "mat-khong",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.matches("abc", "z"))
@@ -249,7 +249,7 @@ fn main():
 fn chong_lan_khong_khop_lai() {
     dung(
         "mat-chong",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(len(str.matches("aaaa", "aa")))
@@ -274,7 +274,7 @@ fn main():
 fn unicode_emoji_zwj() {
     dung(
         "mat-unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.matches("đ😀x😀", "😀"))
@@ -291,7 +291,7 @@ fn main():
 }
 
 // ===========================================================================
-// 6 — sugar phương thức R5c (không cần `use std.str`)
+// 6 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.matches(pat)` ≡ `str.matches(s, pat)`; kết quả là `list[str]` thật; không cần `use`.
@@ -327,7 +327,7 @@ fn sugar_phuong_thuc_khong_can_use() {
 fn ket_qua_la_list_str_that() {
     dung(
         "mat-kieu",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let xs: list[str] = str.matches("abcabc", "abc")
@@ -343,7 +343,7 @@ fn main():
     );
     tu_choi(
         "mat-kieu-sai",
-        "use std.str\n\nfn main():\n    let x: str = str.matches(\"abc\", \"a\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: str = str.matches(\"abc\", \"a\")\n    print(x)\n",
         "VS0412",
     );
 }
@@ -366,7 +366,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-arity-1", "\"a\".matches()", "VS0401"),
         ("sugar-arity-2", "\"a\".matches(\"b\", 1)", "VS0401"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -380,7 +380,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn khong_hoi_quy_find_count_split() {
     dung(
         "mat-hoi-quy",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.find("banana", "ana"))

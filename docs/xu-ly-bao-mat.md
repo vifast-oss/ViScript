@@ -15,7 +15,7 @@ các **giới hạn** — strict-caps không phải sandbox OS. Nền tảng quy
 - Khai cap hẹp nhất: `cap[Dir] @ p"./data"` thay vì `p"."`.
 
 ```python
-use std.fs
+use std/fs
 
 fn main(goc: cap[Dir] @ p"./data"):
     match fs.read("data/../outside.txt"):
@@ -36,7 +36,7 @@ Cap `Dir` được cưỡng chế bằng `openat2` với `RESOLVE_BENEATH | NO_S
 - Đừng tự `canonicalize` rồi mở bằng đường khác (TOCTOU) — để `fs.*` tự kiểm lúc mở.
 
 ```python
-use std.fs
+use std/fs
 
 fn main(goc: cap[Dir] @ p"./data"):
     match fs.canonicalize("data/inside.txt"):
@@ -69,8 +69,8 @@ Chạy tay: `ln -s ../outside/secret.txt data/link_out.txt` rồi chạy — k�
   `commit` (lỗi tự `rollback`).
 
 ```python
-use std.sqlite
-from std.sqlite use SqlValue
+use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):
@@ -117,7 +117,7 @@ fn main():
   [`huong-dan-webhook-hmac.md`](huong-dan-webhook-hmac.md).
 
 ```python
-use std.crypto
+use std/crypto
 
 fn main():
     let mac = crypto.hmac_sha256("key", "msg")
@@ -127,8 +127,8 @@ fn main():
 ```
 
 ```python
-use std.env
-use std.log
+use std/env
+use std/log
 
 fn main():
     match env.get("MY_SECRET"):

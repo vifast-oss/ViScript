@@ -25,8 +25,8 @@ có test trong `test/std`/`test/conformance` và case smoke ở `test/web/server
 Mỗi module phải `use` trước khi gọi:
 
 ```python
-use std.json
-use std.str
+use std/json
+use std/str
 
 fn main():
     let s = str.trim("  ViScript  ")
@@ -60,7 +60,7 @@ Ba kiểu lỗi khác nhau, đừng trộn:
 | trap `VS05xx` | Bất biến lập trình bị phá (chia 0, index OOB, tràn `i64`, `panic`) | Không bắt; sửa chương trình |
 
 ```python
-use std.json
+use std/json
 
 fn doc_cong(text: str) -> int:
     let v = match json.decode(text):
@@ -127,7 +127,7 @@ ViScript đếm **scalar Unicode**, không phải byte: `str.byte_len("ế")` = 
 `str.char_count("ế")` = 1. `str.slice` cũng theo scalar.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     let dong = "  an:12  "
@@ -180,8 +180,8 @@ sort/chunk/analytics. `slice` cắt theo phần tử, âm tính từ cuối, **k
 `drop` vẫn trap khi `n < 0` (quy ước cũ).
 
 ```python
-use std.list
-use std.map
+use std/list
+use std/map
 
 fn main():
     let xs = [3, 1, 2, 4]
@@ -241,7 +241,7 @@ Hướng dẫn thực hành list/map/set (pipeline, sort_by, group_by/frequency,
 `pointer` (RFC 6901). `merge_patch` theo RFC 7386: `Null` trong patch **xoá** khoá.
 
 ```python
-use std.json
+use std/json
 
 fn main():
     let cfg = match json.decode(r"""{"server":{"port":8080},"bat":false}"""):
@@ -265,7 +265,7 @@ fn main():
 ```
 
 ```python
-use std.json
+use std/json
 
 fn main():
     let v = match json.decode(r"""{"a":{"b":1},"arr":[1]}"""):
@@ -340,7 +340,7 @@ Bảng bóc kiểu còn lại (đều **không trap**, sai kiểu/thiếu ⇒ `N
   chỉ header; dùng CRLF giữa hàng, không CRLF cuối.
 
 ```python
-use std.csv
+use std/csv
 
 fn main():
     let recs: list[map[str, str]] = [{"ten": "An", "diem": "8"}, {"ten": "Bình", "diem": "9"}]
@@ -350,8 +350,8 @@ fn main():
 ```
 
 ```python
-use std.csv
-use std.json
+use std/csv
+use std/json
 
 fn main():
     let rows = match csv.parse("ten,diem\nAn,8\nBinh,9\n"):
@@ -364,7 +364,7 @@ fn main():
 ```
 
 ```python
-use std.csv
+use std/csv
 
 fn main():
     let rows = match csv.parse("ten,diem\nAn,8\nBinh,9"):
@@ -391,9 +391,9 @@ Hướng dẫn thực hành cấu hình (TOML/INI/dotenv, merge, precedence, val
 ghi compact, từ chối `NaN`/`inf`; `fs.read_json` đọc strict.
 
 ```python
-use std.fs
-use std.json
-use std.path
+use std/fs
+use std/json
+use std/path
 
 fn main():
     let p = path.join(".", "cau-hinh.json")
@@ -424,14 +424,14 @@ fn main():
         Err(e): print("lỗi: " + e.message)
 ```
 
-Cần `use std.json` khi dùng `json.get_path`. Mẫu chạy thật cho walk/glob/copy/size/write_bytes:
+Cần `use std/json` khi dùng `json.get_path`. Mẫu chạy thật cho walk/glob/copy/size/write_bytes:
 [`../web/server/static/content/examples/tep-walk.vis`](../web/server/static/content/examples/tep-walk.vis). Ví dụ JSON:
 [`../web/server/static/content/examples/json-cau-hinh.vis`](../web/server/static/content/examples/json-cau-hinh.vis) (chạy `--no-strict-caps`).
 
 `fs.modified(p)` trả mốc sửa **epoch ms** cho tệp/thư mục thường (symlink/FIFO ⇒ `Err`; trước 1970 trả số âm). `fs.*` trả `Result` — in thẳng để thấy `Ok`/`Err` (chương trình thật match như đoạn trên): `fs.walk(root)` duyệt đệ quy tương đối so root (thư mục kèm `/`, DFS, mỗi cấp sắp theo byte, mục ẩn vẫn gồm), **bỏ symlink bên trong** nhưng **chính root thì theo** (`walk("link")` với `link -> dir` vẫn liệt kê nội dung đích); `fs.glob(root, mau)` lọc danh sách `walk`, sắp theo byte, mẫu không `/` khớp **basename** mọi tầng (`**/` gồm 0 thư mục; `"sub/"` chỉ chọn thư mục; `"sub/**"` gồm cả `sub/`; `"a**b"` ⇒ `Err`). Ví dụ tự tạo cây `demo-fs/`:
 
 ```python
-use std.fs
+use std/fs
 
 fn main():
     fs.mkdir_all("demo-fs/sub")
@@ -452,7 +452,7 @@ fn main():
 `path.*` thuần chuỗi (không chạm đĩa): `components` tách thành phần, `ancestors` gồm cả chính `p`, `relative` từ vựng, `strip_prefix` theo **thành phần**, `with_stem` giữ đuôi, `is_relative` là bù của `is_absolute` (`""` ⇒ `true`):
 
 ```python
-use std.path
+use std/path
 
 fn main():
     print(path.components("/a//b/./c/.."))   # [/, a, b, ., c, ..]
@@ -483,8 +483,8 @@ Bảng bổ sung cho đường dẫn (thuần chuỗi, không chạm đĩa):
 (không ghi đè), bỏ qua symlink; lỗi giữa chừng trả `Err`, không rollback.
 
 ```python
-use std.fs
-use std.path
+use std/fs
+use std/path
 
 fn main():
     let dich = path.join(".", "ban-sao")
@@ -502,7 +502,7 @@ dùng ISO-8601; `format(ms, fmt)` in tuỳ biến (`%Y %m %d %H %M %S %f %%`); `
 `sleep_ms` chỉ chạy đồng bộ, frame async trả `Err` thay vì chặn scheduler.
 
 ```python
-use std.time
+use std/time
 
 fn main():
     let ms = match time.from_utc(2026, 12, 12, 9, 30, 0, 0):
@@ -524,9 +524,9 @@ Mẫu: [`../web/server/static/content/examples/thoi-gian.vis`](../web/server/sta
 ### 4.6. URL, regex, semver
 
 ```python
-use std.regex
-use std.semver
-use std.url
+use std/regex
+use std/semver
+use std/url
 
 fn main():
     let q = url.parse_query("lang=vi&q=ViScript")
@@ -568,10 +568,10 @@ hex của `bytes`, còn `bytes.from_hex` là nghịch đảo (nhận hoa/thườ
 `math.is_finite` bù `is_inf`/`is_nan` — chỉ `false` cho `±inf`/`NaN`, `-0.0` vẫn `true`.
 
 ```python
-use std.base64
-use std.bytes
-use std.crypto
-use std.math
+use std/base64
+use std/bytes
+use std/crypto
+use std/math
 
 fn main():
     let b = bytes.from_str("ViScript ✓")
@@ -619,10 +619,10 @@ tiếp, **không qua shell**, và trả map `stdout/stderr/code/ok`. `proc.pid()
 `main` khi chỉ cần 0/1.
 
 ```python
-use std.args
-use std.json
-use std.log
-use std.proc
+use std/args
+use std/json
+use std/log
+use std/proc
 
 fn main(argv: list[str]) -> int:
     let spec = ["port|p:int=8080", "verbose|v:flag"]
@@ -646,7 +646,7 @@ Nhập bàn phím: không có `io.prompt`; ghép `io.eprint` (stderr) + `io.read
 (EOF ⇒ `Ok("")`). Cả hai bị chặn trong frame async như `io.read_line` hiện hành.
 
 ```python
-use std.io
+use std/io
 
 fn main():
     match io.eprint("Tên: "):
@@ -664,7 +664,7 @@ UTF-8 ⇒ `None`), `env.temp_dir()` ⇒ `Result[str, Error]` (đường dẫn t�
 `env.parse(chuỗi)` đọc nội dung `.env` ⇒ `Result[map[str, str], Error]`, **không** đọc môi
 trường tiến trình. `io.eprintln(s)` như `io.eprint` nhưng thêm `\n` và xả stderr.
 
-Cần `use std.json` cho `json.get_path`. Mẫu đầy đủ:
+Cần `use std/json` cho `json.get_path`. Mẫu đầy đủ:
 [`../web/server/static/content/examples/args-log.vis`](../web/server/static/content/examples/args-log.vis), [`../web/server/static/content/examples/cli-chao.vis`](../web/server/static/content/examples/cli-chao.vis).
 Ví dụ tiến trình con (cwd/env, exit ≠ 0): [`../web/server/static/content/examples/proc-chay.vis`](../web/server/static/content/examples/proc-chay.vis).
 
@@ -699,8 +699,8 @@ Bảng bổ sung (IEEE-754, **không trap** trừ `math.abs_int(i64::MIN)`):
 | `math.is_inf(x)` | `true` cho `±inf` (bù `is_nan`/`is_finite`). |
 
 ```python
-use std.json
-use std.math
+use std/json
+use std/math
 
 fn main():
     print(math.atan(1.0) > 0.78)
@@ -726,7 +726,7 @@ fn main():
 `str.is_ascii_alphabetic` chỉ `A-Z`/`a-z`; lưu ý `str.is_ascii("")` ⇒ `true` còn bốn vị từ ASCII digit/alpha/alnum/whitespace trên `""` ⇒ `false`:
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.is_alphabetic("Nguyễn"))
@@ -760,8 +760,8 @@ Metadata/chẩn đoán chạy được: [`../web/server/static/content/examples/
 **Bẫy NULL:** dựng giá trị NULL bằng `SqlValue.Null()` (**có ngoặc**), nhưng pattern trong `match` viết trần `Null:` (dạng có tiền tố `SqlValue.Null:` cũng được) — hai phía là hai cú pháp khác nhau.
 
 ```python
-use std.sqlite
-from std.sqlite use SqlValue
+use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     match sqlite.open(":memory:"):
@@ -804,8 +804,8 @@ fn main():
 hàng ngắn được pad `SqlValue.Null()`. Dùng `sqlite.as_int/as_str/as_float` để bóc giá trị.
 
 ```python
-use std.sqlite
-from std.sqlite use SqlValue
+use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):
@@ -845,7 +845,7 @@ lần đọc, **EOF ⇒ `Ok("")`**; hết giờ/peer đóng bất hợp lệ ⇒
 listener; `close_listen` đóng riêng listener.
 
 ```python
-use std.net
+use std/net
 
 fn phuc_vu() -> Result[(), Error]:
     let l = net.listen("127.0.0.1:0")?
@@ -906,8 +906,8 @@ timeout đọc 5 s (408), handler trap ⇒ 500 rồi tiếp tục. Cần `cap[Ne
 `json.decode(http.get_timeout(url, ms)?)`.
 
 ```python
-use std.http
-use std.json
+use std/http
+use std/json
 
 fn main():
     match http.get_json("http://127.0.0.1:8765/data.json"):
@@ -919,7 +919,7 @@ fn main():
 ```
 
 ```python
-use std.http
+use std/http
 
 fn main():
     match http.get_resp("http://127.0.0.1:8765/x"):
@@ -955,13 +955,13 @@ fn main():
 
 | Hiện tượng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| `VS0301` không thấy hàm `std.x` | Thiếu `use std.x` hoặc sai tên hàm | Thêm `use`, đối chiếu `agent/API-STD.txt` |
+| `VS0301` không thấy hàm `std.x` | Thiếu `use std/x` hoặc sai tên hàm | Thêm `use`, đối chiếu `agent/API-STD.txt` |
 | `VS0604` thiếu quyền/host | `--strict-caps` chặn, hoặc chạy WASM không có host | Khai `cap` đúng, hoặc `--no-strict-caps` khi học |
 | `VS0414` `str` + `int` | Ghép chuỗi với số bằng `+` | Dùng f-string `"{x}"` hoặc `str(x)`; thông điệp đã kèm gợi ý |
 | `VS0414` toán tử cùng kiểu không hỗ trợ | `bool + bool`, `"a" - "b"`, `1.5 % 2.0`, `1.5 // 2.0` | Đổi phép/kiểu; `//`/`%` float có gợi ý `math.floor(a/b)` / `a - math.floor(a/b)*b` |
 | `VS0412` so sánh thứ tự không hỗ trợ | `true < false` | Chỉ so được kiểu sắp được (số/`str`/`char`…); bool không sắp được |
 | `VS0416` range không phải `int` | `1.5..3.0`, `for … in 1mb..2mb` | Dùng range `int`; `let r = 1mb..2mb` qua check nhưng trap `VS0501` — kiểm đơn vị trước |
-| `VS0201` `import`/`def`/`class`/`f"..."` | Viết theo cú pháp Python | Dùng `use std.<module>`, `fn tên(...):`, `type`/`enum`, chuỗi nội suy trực tiếp |
+| `VS0201` `import`/`def`/`class`/`f"..."` | Viết theo cú pháp Python | Dùng `use std/<module>`, `fn tên(...):`, `type`/`enum`, chuỗi nội suy trực tiếp |
 | `VS0301` `sorted`/`sum`/`min`/`max`/`zip`/`enumerate` | Gọi hàm dựng sẵn kiểu Python | `list.sort`/`list.sum`/`math.min`/`math.max`/`list.zip`; `enumerate` dùng method `xs.enumerate()` |
 | `VS0301` `println`/`null`/`range` | Tên quen từ Python/JS/Rust | Dùng `print(...)`, `None`, range `0..n`; thông điệp đã kèm gợi ý |
 | `VS0201` `!x` | Viết phủ định kiểu C/Rust/JS | Dùng `not x`; thông điệp đã kèm gợi ý |

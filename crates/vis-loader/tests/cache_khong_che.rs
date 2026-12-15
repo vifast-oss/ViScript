@@ -222,7 +222,7 @@ fn strict_caps_khong_bi_cache_che() {
     let f = d.join("a.vis");
     std::fs::write(
         &f,
-        "use std.fs\nfn main():\n    print(fs.exists(\"khong.txt\"))\n",
+        "use std/fs\nfn main():\n    print(fs.exists(\"khong.txt\"))\n",
     )
     .expect("ghi");
     // **ST-409e (`ADR-014` #33)**: mặc định `track/v2.0` **đã siết** ⇒ đường "thường" dùng cờ

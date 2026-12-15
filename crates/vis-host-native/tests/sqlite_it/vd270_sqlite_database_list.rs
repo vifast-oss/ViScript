@@ -160,7 +160,7 @@ fn kiem_memory(ds: &str) {
 
 #[test]
 fn memory_tra_main_temp_file_rong() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -201,7 +201,7 @@ fn tep_db_duong_dan_main_va_temp_rong() {
     let duong = db.to_string_lossy().to_string();
     let duong_src = duong.replace('\\', "\\\\");
     let src = format!(
-        r#"use std.sqlite
+        r#"use std/sqlite
 
 fn main():
     match sqlite.open("{duong_src}"):
@@ -252,7 +252,7 @@ fn attach_bi_chan_danh_sach_giu_nguyen() {
     let duong = aux.to_string_lossy().to_string();
     let duong_src = duong.replace('\\', "\\\\");
     let src = format!(
-        r#"use std.sqlite
+        r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -288,7 +288,7 @@ fn main():
 /// và danh sách đúng.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -340,7 +340,7 @@ fn main():
 fn sai_kieu_sai_arity_bi_chan() {
     tu_choi(
         "sai-kieu",
-        r#"use std.sqlite
+        r#"use std/sqlite
 
 fn main():
     let h = 1
@@ -351,7 +351,7 @@ fn main():
     );
     tu_choi(
         "thieu-arity",
-        r#"use std.sqlite
+        r#"use std/sqlite
 
 fn main():
     match sqlite.database_list():
@@ -361,7 +361,7 @@ fn main():
     );
     tu_choi(
         "thua-arity",
-        r#"use std.sqlite
+        r#"use std/sqlite
 
 fn main():
     let h = "x"
@@ -373,7 +373,7 @@ fn main():
     // Module-only: không có sugar `h.database_list()` (method trên `str`).
     tu_choi(
         "sugar",
-        r#"use std.sqlite
+        r#"use std/sqlite
 
 fn main():
     let h = "x"

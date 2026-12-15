@@ -14,7 +14,7 @@ kiếm nhị phân và thống kê. Trang này chỉ phủ phần **nâng cao**;
 - **Không có** `list.enumerate(xs)` — gọi kiểu hàm là `VS0301`.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     print(list.zip([1, 2, 3], [10, 20]))
@@ -33,7 +33,7 @@ fn main():
 `n = 0` hoặc âm ⇒ trap `VS0501`; `windows` ngắn hơn `n` trả `[]`, không trap.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     let xs = [1, 2, 3, 4, 5]
@@ -54,7 +54,7 @@ fn main():
   `list.split_at(xs, i)` trả `[[đầu], [sau]]`, `i` ngoài miền là `VS0501`.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     print(list.flatten([[[1], [2]], [[3]]]))
@@ -76,7 +76,7 @@ fn main():
 - `sum_by` yêu cầu khoá `int`; khoá `str`/`float` bị chối tại `check` (`VS0412`).
 
 ```python
-use std.list
+use std/list
 
 fn main():
     print(list.group_by(["an", "bo", "an", "chi"], s => s))
@@ -97,7 +97,7 @@ fn main():
   có thể trả `None` dù phần tử có mặt — luôn sort trước.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     let xs = list.sort([5, 1, 3, 7])
@@ -114,7 +114,7 @@ fn main():
   (chia `N`, không phải `N-1`).
 
 ```python
-use std.list
+use std/list
 
 fn main():
     print(list.mean([1.0, 2.0, 3.0, 4.0]))

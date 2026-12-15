@@ -2,7 +2,7 @@
 # Nhập từ bàn phím: io.eprint in câu hỏi không xuống dòng, io.read_line đọc một dòng.
 # Trên sân chơi web, gõ dữ liệu vào ô "Dữ liệu đầu vào" rồi bấm Chạy.
 
-use std.io
+use std/io
 
 fn main():
     io.eprint("Tên bạn là gì? ")

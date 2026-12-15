@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Regex thực dụng: kiểm, tìm, nhóm bắt, thay, tách - đều trả Result (mẫu sai ⇒ Err).
-use std.regex
+use std/regex
 
 fn main():
     match regex.is_match(r"^\d{3}-\d{4}$", "123-4567"):

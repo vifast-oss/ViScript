@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/headers.vis - header bảo mật dùng chung cho mọi đáp của máy chủ web.
 
-use std.map
+use std/map
 
 pub fn bao_mat(hs: map[str, str]) -> map[str, str]:
     var out = map.insert(hs, "X-Content-Type-Options", "nosniff")

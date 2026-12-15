@@ -49,7 +49,7 @@ fn parity(tag: &str, src: &str, want: &str) {
 
 #[test]
 fn st871_record_generic_derive_eq_show_json() {
-    let src = r#"use std.json
+    let src = r#"use std/json
 
 type Hop[T] derives Eq, Show, Json:
     val: T
@@ -88,7 +88,7 @@ fn main():
 
 #[test]
 fn st871_enum_generic_derive_eq_show_json() {
-    let src = r#"use std.json
+    let src = r#"use std/json
 
 enum Either[A, B] derives Eq, Show, Json:
     Trai(a: A)
@@ -170,7 +170,7 @@ fn main():
 
 #[test]
 fn st871_enum_generic_de_quy_va_nested_json() {
-    let src = r#"use std.json
+    let src = r#"use std/json
 
 enum Cay[T] derives Eq, Show:
     La(v: T)
@@ -212,7 +212,7 @@ fn main():
 
 #[test]
 fn st871_from_json_tinh_suy_theo_instantiation_hoac_expect() {
-    let src = r#"use std.json
+    let src = r#"use std/json
 
 type Hop[T] derives Json:
     val: T

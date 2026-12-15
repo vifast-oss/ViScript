@@ -67,6 +67,8 @@ mod st869_pub_test;
 mod st870_diag;
 #[path = "cli_it/st872_nhat_quan.rs"]
 mod st872_nhat_quan;
+#[path = "cli_it/st872b_module_v21.rs"]
+mod st872b_module_v21;
 
 #[path = "cli_it/st240_std_cli.rs"]
 mod st240_std_cli;

@@ -40,11 +40,11 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn doc_ghi_json_tron_vong_va_loi_du_lieu() {
-    let src = r#"use std.env
-use std.fs
-use std.json
-use std.path
-use std.rand
+    let src = r#"use std/env
+use std/fs
+use std/json
+use std/path
+use std/rand
 
 fn main():
     let d = match env.temp_dir():

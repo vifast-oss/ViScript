@@ -115,17 +115,64 @@ fn thanh_vien_module(l: &vis_loader::modules::Loaded, rel: &str) -> Vec<GoiY> {
         .collect()
 }
 
-/// Đường dẫn tệp đích của một `use` cục bộ (theo tương đối từ thư mục của tệp chính).
-fn duong_dich_cua_use(main_path: &Path, path: &[String]) -> Option<PathBuf> {
-    let mut p = main_path
+/// **ST-872b (VD-896)**: cây thành viên + sub-namespace của facade (dùng cho LSP completion).
+struct CayNs {
+    items: Vec<GoiY>,
+    subs: Vec<(String, CayNs)>,
+}
+
+/// Đường dẫn tệp đích của `use` tính từ **tệp chứa** `base_file` (kể cả `pkg/...` đã nạp).
+fn duong_dich_tu(
+    base_file: &Path,
+    path: &[String],
+    l: &vis_loader::modules::Loaded,
+) -> Option<PathBuf> {
+    let root = path.first().map(String::as_str).unwrap_or("");
+    if root == "std" || path.is_empty() {
+        return None;
+    }
+    if root == "pkg" {
+        let ten = path.get(1)?;
+        let duoi: Vec<&str> = path.iter().skip(2).map(String::as_str).collect();
+        let ung: Vec<String> = if duoi.is_empty() {
+            vec![
+                "src/main.vis".into(),
+                "src/lib.vis".into(),
+                "main.vis".into(),
+                "lib.vis".into(),
+            ]
+        } else {
+            let m = duoi.join("/");
+            vec![
+                format!("src/{m}.vis"),
+                format!("{m}.vis"),
+                format!("src/{m}.vish"),
+                format!("{m}.vish"),
+            ]
+        };
+        let dau_pkg = format!("/pkg/{ten}/");
+        for f in &l.files {
+            let p = f.path.to_string_lossy().replace('\\', "/");
+            if let Some(i) = p.find(&dau_pkg) {
+                let sau = &p[i + dau_pkg.len()..];
+                // `<version>/<relpath>`
+                if let Some((_ver, relp)) = sau.split_once('/') {
+                    if ung.iter().any(|u| u.as_str() == relp) {
+                        return Some(f.path.clone());
+                    }
+                }
+            }
+        }
+        return None;
+    }
+    let dir = base_file
         .parent()
         .filter(|d| !d.as_os_str().is_empty())
-        .unwrap_or_else(|| Path::new("."))
-        .to_path_buf();
+        .unwrap_or_else(|| Path::new("."));
+    let mut p = dir.to_path_buf();
     for seg in path {
         match seg.as_str() {
             "" | "." => {}
-            ".." => p.push(".."),
             s => p.push(s),
         }
     }
@@ -141,9 +188,7 @@ fn duong_dich_cua_use(main_path: &Path, path: &[String]) -> Option<PathBuf> {
         a.set_extension("vis");
         let mut b = p.clone();
         b.set_extension("vish");
-        cands.push(a);
-        cands.push(b);
-        cands.push(p);
+        cands.extend([a, b, p]);
     }
     for c in cands {
         if c.is_file() {
@@ -153,9 +198,134 @@ fn duong_dich_cua_use(main_path: &Path, path: &[String]) -> Option<PathBuf> {
     None
 }
 
-/// Item `pub` của một tệp module — dùng HIR hợp nhất nếu có, ngược lại hạ riêng tệp đó (đường
-/// chính đang gõ dở như `util.` khiến loader không sinh HIR tổng).
-fn thanh_vien_tep(p: &Path, l: &vis_loader::modules::Loaded) -> Vec<GoiY> {
+/// Thu thành viên công khai + `pub use`/`pub from` facade của một tệp module.
+fn cay_facade_tep(p: &Path, l: &vis_loader::modules::Loaded, depth: usize) -> CayNs {
+    if depth > 8 {
+        return CayNs {
+            items: Vec::new(),
+            subs: Vec::new(),
+        };
+    }
+    let Some(f) = l.files.iter().find(|f| f.path == p) else {
+        return cay_facade_chua_nap(p, l, depth);
+    };
+    let rel = f.rel.clone();
+    let mut items = thanh_vien_module(l, &rel);
+    let mut subs: Vec<(String, CayNs)> = Vec::new();
+    for (it, r) in l.hir.items.iter().zip(l.item_rel.iter()) {
+        if r != &rel {
+            continue;
+        }
+        let HItem::Use(u) = it else { continue };
+        if !u.is_pub {
+            continue;
+        }
+        match u.mode {
+            vis_hir::hir::UseMode::Namespace => {
+                let Some(target) = duong_dich_tu(p, &u.path, l) else {
+                    continue;
+                };
+                let alias = u
+                    .alias
+                    .clone()
+                    .or_else(|| u.path.last().cloned())
+                    .unwrap_or_default();
+                if alias.is_empty() || subs.iter().any(|(a, _)| a == &alias) {
+                    continue;
+                }
+                let cay = cay_facade_tep(&target, l, depth + 1);
+                let nguon = target
+                    .file_stem()
+                    .map(|s| s.to_string_lossy().to_string())
+                    .unwrap_or_default();
+                items.push(GoiY {
+                    label: alias.clone(),
+                    kind: 9,
+                    detail: Some(format!("ns ./{nguon}")),
+                });
+                subs.push((alias, cay));
+            }
+            vis_hir::hir::UseMode::From => {
+                let Some(target) = duong_dich_tu(p, &u.path, l) else {
+                    continue;
+                };
+                let Some(item) = u.item.as_deref() else {
+                    continue;
+                };
+                let cay = cay_facade_tep(&target, l, depth + 1);
+                if let Some(mut g) = cay.items.into_iter().find(|g| g.label == item) {
+                    let local = u.alias.clone().unwrap_or_else(|| item.to_string());
+                    g.label = local;
+                    if !items.iter().any(|x| x.label == g.label) {
+                        items.push(g);
+                    }
+                }
+            }
+        }
+    }
+    CayNs { items, subs }
+}
+
+/// Facade của tệp **chưa được loader nạp** (vd tệp chính đang gõ dở khiến loader dừng sớm):
+/// đọc trực tiếp `use_spec` trên đĩa.
+fn cay_facade_chua_nap(p: &Path, l: &vis_loader::modules::Loaded, depth: usize) -> CayNs {
+    let Ok(text) = std::fs::read_to_string(p) else {
+        return CayNs {
+            items: Vec::new(),
+            subs: Vec::new(),
+        };
+    };
+    let mode = if p.extension().and_then(|x| x.to_str()) == Some("vish") {
+        Mode::Command
+    } else {
+        Mode::Script
+    };
+    let mut items = thanh_vien_tep_goc(p, l);
+    let mut subs: Vec<(String, CayNs)> = Vec::new();
+    for b in use_trong_tep(&text, mode) {
+        if !b.is_pub {
+            continue;
+        }
+        let Some(target) = duong_dich_tu(p, &b.path, l) else {
+            continue;
+        };
+        match b.mode {
+            vis_syntax::use_spec::UseMode::Namespace => {
+                let alias = b.local_name();
+                if alias.is_empty() || subs.iter().any(|(a, _)| a == &alias) {
+                    continue;
+                }
+                let cay = cay_facade_tep(&target, l, depth + 1);
+                let nguon = target
+                    .file_stem()
+                    .map(|s| s.to_string_lossy().to_string())
+                    .unwrap_or_default();
+                items.push(GoiY {
+                    label: alias.clone(),
+                    kind: 9,
+                    detail: Some(format!("ns ./{nguon}")),
+                });
+                subs.push((alias, cay));
+            }
+            vis_syntax::use_spec::UseMode::From => {
+                let Some(item) = b.item.as_deref() else {
+                    continue;
+                };
+                let cay = cay_facade_tep(&target, l, depth + 1);
+                if let Some(mut g) = cay.items.into_iter().find(|g| g.label == item) {
+                    g.label = b.alias.clone().unwrap_or_else(|| item.to_string());
+                    if !items.iter().any(|x| x.label == g.label) {
+                        items.push(g);
+                    }
+                }
+            }
+        }
+    }
+    CayNs { items, subs }
+}
+
+/// Bản gốc `thanh_vien_tep` (không đệ quy facade) — gọi lại logic cũ.
+fn thanh_vien_tep_goc(p: &Path, l: &vis_loader::modules::Loaded) -> Vec<GoiY> {
     if let Some(f) = l.files.iter().find(|f| f.path == p) {
         return thanh_vien_module(l, &f.rel);
     }
@@ -190,6 +360,23 @@ fn thanh_vien_tep(p: &Path, l: &vis_loader::modules::Loaded) -> Vec<GoiY> {
         .iter()
         .filter_map(|it| goi_y_module(it, &tbl, &nguon))
         .collect()
+}
+
+fn flatten_ns(prefix: &str, cay: &CayNs, out: &mut Vec<(String, Vec<GoiY>)>) {
+    let mut members = cay.items.clone();
+    for (sub, _) in &cay.subs {
+        if !members.iter().any(|g| g.label == *sub) {
+            members.push(GoiY {
+                label: sub.clone(),
+                kind: 9,
+                detail: Some("module".to_string()),
+            });
+        }
+    }
+    out.push((prefix.to_string(), members));
+    for (sub, c) in &cay.subs {
+        flatten_ns(&format!("{prefix}.{sub}"), c, out);
+    }
 }
 
 fn phu_con_nguyen(phu: &[MucPhu]) -> bool {
@@ -318,18 +505,22 @@ pub(crate) fn phan_tich_module(
                         }
                     }
                     (ds, format!("std.{m}"))
-                } else if root == "pkg" {
-                    continue;
                 } else {
-                    let Some(f) = duong_dich_cua_use(path, &b.path) else {
+                    let Some(f) = duong_dich_tu(path, &b.path, &l) else {
                         continue;
                     };
-                    let members = thanh_vien_tep(&f, &l);
+                    let cay = cay_facade_tep(&f, &l, 0);
                     let nguon = f
                         .file_stem()
                         .map(|s| s.to_string_lossy().to_string())
                         .unwrap_or_default();
-                    (members, format!("./{nguon}"))
+                    let detail = if root == "pkg" {
+                        format!("pkg/{nguon}")
+                    } else {
+                        format!("./{nguon}")
+                    };
+                    flatten_ns(&alias, &cay, &mut ns_goi_y);
+                    (cay.items, detail)
                 };
                 if da.insert(alias.clone()) {
                     phu_items.push(GoiY {
@@ -351,13 +542,14 @@ pub(crate) fn phan_tich_module(
                         .iter()
                         .find(|f| f.name == full)
                         .and_then(|f| goi_y_std(&m, f))
-                } else if root == "pkg" {
-                    None
                 } else {
-                    let Some(f) = duong_dich_cua_use(path, &b.path) else {
+                    let Some(f) = duong_dich_tu(path, &b.path, &l) else {
                         continue;
                     };
-                    thanh_vien_tep(&f, &l).into_iter().find(|g| g.label == item)
+                    cay_facade_tep(&f, &l, 0)
+                        .items
+                        .into_iter()
+                        .find(|g| g.label == item)
                 };
                 if let Some(mut g) = muc {
                     g.label = alias;

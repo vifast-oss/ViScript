@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.sqlite
+use std/sqlite
 
 # `VACUUM INTO '<file>'` — luôn bị chặn, không tạo tệp.
 fn main():

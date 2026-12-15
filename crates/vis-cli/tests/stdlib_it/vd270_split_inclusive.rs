@@ -23,7 +23,7 @@
 //!   `["đ😀", "x😀"]`; ZWJ trong emoji không phải biên đặc biệt:
 //!   `split_inclusive("👨‍👩‍👧x", "👩")` ⇒ `["👨‍👩", "‍👧x"]`, phần còn lại vẫn là UTF-8 hợp lệ.
 //! - Chữ ký `(str, str) -> list[str]` (tái dùng `Ty::ListStr`, **không** thêm biến thể `Ty`);
-//!   sugar R5c `s.split_inclusive(sep)` ≡ `str.split_inclusive(s, sep)`, không cần `use std.str`.
+//!   sugar R5c `s.split_inclusive(sep)` ≡ `str.split_inclusive(s, sep)`, không cần `use std/str`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
@@ -179,7 +179,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn bang_probe_rust_giu_dau_phan_cach() {
     dung(
         "spi-probe",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.split_inclusive("a,b,c", ","))
@@ -218,7 +218,7 @@ fn main():
 fn sep_rong_va_s_rong_theo_bang_rust() {
     dung(
         "spi-empty",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.split_inclusive("abc", ""))
@@ -250,7 +250,7 @@ fn main():
 fn unicode_emoji_khong_cat_scalar() {
     dung(
         "spi-unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.split_inclusive("đ,😀,x", ","))
@@ -270,7 +270,7 @@ fn main():
 }
 
 // ===========================================================================
-// 4 — sugar phương thức R5c (không cần `use std.str`)
+// 4 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.split_inclusive(sep)` ≡ `str.split_inclusive(s, sep)`; kết quả `list[str]` thật.
@@ -313,7 +313,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-arity-1", "\"a\".split_inclusive()", "VS0401"),
         ("sugar-arity-2", "\"a\".split_inclusive(\",\", 3)", "VS0401"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -324,12 +324,12 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_la_list_str_that() {
     tu_choi(
         "spi-ket-qua-sang-str",
-        "use std.str\n\nfn main():\n    let x: str = str.split_inclusive(\"a,b\", \",\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: str = str.split_inclusive(\"a,b\", \",\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "spi-ket-qua-sang-list-int",
-        "use std.str\n\nfn main():\n    let x: list[int] = str.split_inclusive(\"a,b\", \",\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: list[int] = str.split_inclusive(\"a,b\", \",\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
@@ -349,7 +349,7 @@ fn ket_qua_la_list_str_that() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "spi-hai-engine",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let s: str = "a,b,c"

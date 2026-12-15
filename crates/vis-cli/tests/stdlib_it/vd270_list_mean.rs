@@ -12,14 +12,14 @@
 //!   `f64`, không dùng tổng chính xác/format lại thành `0.15`.
 //! - Chữ ký `(list[float]) -> float?` (`Ty::OptFloat` → `Option[float]`); sai kiểu ⇒ `VS0412`,
 //!   sai arity ⇒ `VS0401`; kết quả `float?` **không** gán được `float`.
-//! - Sugar R5c `xs.mean()` ≡ `list.mean(xs)`, không cần `use std.list`.
+//! - Sugar R5c `xs.mean()` ≡ `list.mean(xs)`, không cần `use std/list`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so **byte** stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `146cf32`):
 //!
 //! ```text
-//! $ vis check probe.vis                  # probe: print(list.mean(xs)), có use std.list
+//! $ vis check probe.vis                  # probe: print(list.mean(xs)), có use std/list
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -151,7 +151,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn rong_tra_none() {
     dung(
         "rong",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let r: list[float] = []
@@ -171,7 +171,7 @@ fn main():
 fn mot_phan_tu() {
     dung(
         "mot",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.mean([1.5]))
@@ -191,7 +191,7 @@ fn main():
 fn duong_am_va_tron() {
     dung(
         "dau",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.mean([1.0, 2.0, 3.0]))
@@ -214,7 +214,7 @@ fn main():
 fn do_chinh_xac_f64() {
     dung(
         "chinh-xac",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.mean([0.1, 0.2]))
@@ -234,7 +234,7 @@ fn main():
 fn nan_va_inf_lan_truyen() {
     dung(
         "nan-inf",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let nan = 0.0 / 0.0
@@ -260,7 +260,7 @@ fn main():
 fn zero_co_dau() {
     dung(
         "zero-dau",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.mean([-0.0]))
@@ -276,7 +276,7 @@ fn main():
 // ===========================================================================
 
 /// Kết quả gán được `float?`, `match Some/None` chạy; sugar `xs.mean()` không cần
-/// `use std.list`, kể cả trên biến `list[float]` và literal.
+/// `use std/list`, kể cả trên biến `list[float]` và literal.
 #[test]
 fn option_that_va_sugar_phuong_thuc() {
     dung(
@@ -318,7 +318,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-kieu", "[1, 2].mean()", "VS0403"),
         ("sugar-arity", "[1.0, 2.0].mean(1)", "VS0401"),
     ] {
-        let src = format!("use std.list\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/list\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -328,7 +328,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn sai_kieu_ket_qua_bi_chan() {
     tu_choi(
         "ket-qua-sang-float",
-        "use std.list\n\nfn main():\n    let x: float = list.mean([1.0, 2.0])\n    print(x)\n",
+        "use std/list\n\nfn main():\n    let x: float = list.mean([1.0, 2.0])\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

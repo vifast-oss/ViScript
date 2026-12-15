@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Dựng map 20.000 cặp bằng `map.from_entries` (một lần O(n)).
-use std.io
-use std.map
-use std.time
+use std/io
+use std/map
+use std/time
 
 fn main():
     let n = 20000

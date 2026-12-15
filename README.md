@@ -162,7 +162,7 @@ vis run --interp chao.vis   # engine tham chiếu (chậm hơn)
 Từ `v0.1.0`, ViScript **bật bảo vệ quyền mặc định (`--strict-caps`)**: chương trình không thể tự ý đọc/ghi tệp hay gọi mạng nếu chưa khai báo quyền `cap[...]` trên `main`:
 
 ```python title="ViScript"
-use std.fs
+use std/fs
 
 fn main(du_lieu: cap[Dir] @ p"./data") -> Result[(), Error]:
     let noi_dung = fs.read("./data/ghi-chu.txt")?
@@ -374,7 +374,7 @@ lỗi: chia cho 0
 ### Đơn vị đo tích hợp & JSON
 
 ```python title="ViScript"
-use std.json
+use std/json
 
 type Khoan:
     ten: str

@@ -152,7 +152,7 @@ impl<'a> Lowerer<'a> {
         {
             if let HExpr::Var { name: m, .. } = &**base {
                 // **VD-223 (điểm 2, amendment VD-224)**: gọi `str.join(…)` luôn rơi về
-                // module std khi tài liệu đã `use std.str` — vị trí module là ý định;
+                // module std khi tài liệu đã `use std/str` — vị trí module là ý định;
                 // user bind chỉ ảnh hưởng tới **dùng trần** tên (`str(…)`) — gọi trùng
                 // `str(…)` sẽ là `VS0412` nếu `str` là biến (đã có thông điệp riêng).
                 // Tên bị che ở vị trí module được báo **lúc khai báo** bằng `VS0211`.
@@ -190,7 +190,7 @@ impl<'a> Lowerer<'a> {
         }
         // **R12a (VD-178)**: `Email("a@b")` — newtype **trong suốt** ⇒ hạ thẳng đối số.
         if let HExpr::Var { name, .. } = &callee {
-            if self.newtypes.iter().any(|(n, _)| n == name) && args.len() == 1 && named.is_empty() {
+            if self.la_newtype_name(name) && args.len() == 1 && named.is_empty() {
                 let mut a = args.into_iter().next().unwrap();
                 // **ST-514 lát 2**: newtype trong suốt dưới expect Float
                 // (vd `let x: float = F(1)`) phải lưu Float thật như biên trực tiếp.

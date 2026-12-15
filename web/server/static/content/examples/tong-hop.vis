@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Tổng hợp đơn hàng: reduce, sort_desc, map.invert.
-use std.list
-use std.map
+use std/list
+use std/map
 
 fn main():
     let amounts = [120, 95, 30, 60]

@@ -36,7 +36,7 @@ fn sugar_generic_list_chay_hai_engine() {
     let p = d.join("r5c.vis");
     std::fs::write(
         &p,
-        r#"use std.list
+        r#"use std/list
 fn main():
     let xs = [3, 1, 2]
     print(xs.sort())

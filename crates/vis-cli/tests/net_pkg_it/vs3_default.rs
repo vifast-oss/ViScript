@@ -87,7 +87,7 @@ fn cli_async_chan0_va_sync_byte_identical() {
     }
 }
 
-const ASYNC_FS: &str = r#"use std.fs
+const ASYNC_FS: &str = r#"use std/fs
 
 async fn read() -> str:
     match fs.read("x.txt"):
@@ -171,7 +171,7 @@ fn async_net_khong_ro_ri_tay_sau_200_vong() {
 }
 
 #[cfg(any(unix, windows))]
-const ASYNC_NET_READ: &str = r#"use std.net
+const ASYNC_NET_READ: &str = r#"use std/net
 
 async fn doc(addr: str) -> str:
     match net.connect_timeout(addr, 1000):
@@ -224,7 +224,7 @@ fn server_http_mot_lan() -> String {
 }
 
 #[cfg(any(unix, windows))]
-const ASYNC_HTTP: &str = r#"use std.http
+const ASYNC_HTTP: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get(url):
@@ -256,8 +256,8 @@ fn server_dem(so_byte: usize) -> (String, thread::JoinHandle<Vec<u8>>) {
 }
 
 #[cfg(any(unix, windows))]
-const ASYNC_NET_WRITE: &str = r#"use std.net
-use std.str
+const ASYNC_NET_WRITE: &str = r#"use std/net
+use std/str
 
 async fn ghi(addr: str) -> int:
     let data = str.repeat("x", 300_000)
@@ -274,7 +274,7 @@ fn main(args: list[str]):
 "#;
 
 #[cfg(any(unix, windows))]
-const ASYNC_NET_ACCEPT: &str = r#"use std.net
+const ASYNC_NET_ACCEPT: &str = r#"use std/net
 
 async fn serve(addr: str) -> int:
     match net.listen(addr):
@@ -294,7 +294,7 @@ fn main(args: list[str]):
 "#;
 
 #[cfg(any(unix, windows))]
-const ASYNC_NET_TIMEOUT: &str = r#"use std.net
+const ASYNC_NET_TIMEOUT: &str = r#"use std/net
 
 async fn cho(addr: str) -> int:
     match net.connect_timeout(addr, 1000):
@@ -485,7 +485,7 @@ fn server_http_chuyen_huong() -> (String, thread::JoinHandle<Vec<String>>) {
 }
 
 #[cfg(any(unix, windows))]
-const ASYNC_HTTP_LON: &str = r#"use std.http
+const ASYNC_HTTP_LON: &str = r#"use std/http
 
 async fn lay(url: str) -> int:
     match http.get_timeout(url, 5000):
@@ -497,7 +497,7 @@ fn main(args: list[str]):
 "#;
 
 #[cfg(any(unix, windows))]
-const ASYNC_HTTP_REDIRECT: &str = r#"use std.http
+const ASYNC_HTTP_REDIRECT: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 3000):
@@ -509,7 +509,7 @@ fn main(args: list[str]):
 "#;
 
 #[cfg(any(unix, windows))]
-const ASYNC_HTTP_HEAD: &str = r#"use std.http
+const ASYNC_HTTP_HEAD: &str = r#"use std/http
 
 async fn h(url: str) -> int:
     match http.head_timeout(url, 3000):
@@ -524,7 +524,7 @@ fn main(args: list[str]):
 "#;
 
 #[cfg(any(unix, windows))]
-const ASYNC_HTTP_TIMEOUT: &str = r#"use std.http
+const ASYNC_HTTP_TIMEOUT: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 300):
@@ -536,7 +536,7 @@ fn main(args: list[str]):
 "#;
 
 #[cfg(any(unix, windows))]
-const ASYNC_HTTP_HAI_TAC_VU: &str = r#"use std.http
+const ASYNC_HTTP_HAI_TAC_VU: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 3000):
@@ -743,7 +743,7 @@ fn cli_async_http_khong_bo_qua_cap_net() {
     let root = d.join("root");
     std::fs::create_dir_all(&root).expect("root");
     let src = format!(
-        "use std.http\n\n\
+        "use std/http\n\n\
          async fn lay(url: str) -> str:\n\
          \x20   match http.get_timeout(url, 300):\n\
          \x20       Ok(s): s\n\

@@ -34,15 +34,15 @@ Bac,Ca phe,4,118000
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.args
-use std.csv
-use std.fs
-use std.io
-use std.json
-use std.list
-use std.map
-use std.proc
-use std.str
+use std/args
+use std/csv
+use std/fs
+use std/io
+use std/json
+use std/list
+use std/map
+use std/proc
+use std/str
 
 type DongKQ derives Json:
     khu_vuc: str

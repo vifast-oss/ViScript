@@ -656,24 +656,24 @@ fn fix_chen_use_std() {
     .expect("ghi tệp");
     let o = run_strs(&["--fix", "--dry-run", p.to_str().unwrap()]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(stderr(&o).contains("Thêm `use std.json`"), "{}", stderr(&o));
+    assert!(stderr(&o).contains("Thêm `use std/json`"), "{}", stderr(&o));
     let o = run_strs(&["--fix", p.to_str().unwrap()]);
     assert_eq!(o.status.code(), Some(0), "{}{}", stdout(&o), stderr(&o));
     let sau = std::fs::read_to_string(&p).unwrap();
-    assert!(sau.contains("use std.json"), "{sau}");
-    assert_eq!(sau.matches("use std.json").count(), 1, "{sau}");
+    assert!(sau.contains("use std/json"), "{sau}");
+    assert_eq!(sau.matches("use std/json").count(), 1, "{sau}");
     // Chèn **sau** khối `use` sẵn có, không chen trước.
     let q = d.join("b.vis");
     std::fs::write(
         &q,
-        "use std.http\n\nfn main():\n    print(json.encode({\"a\": 1}))\n",
+        "use std/http\n\nfn main():\n    print(json.encode({\"a\": 1}))\n",
     )
     .expect("ghi tệp");
     let o = run_strs(&["--fix", q.to_str().unwrap()]);
     assert_eq!(o.status.code(), Some(0), "{}{}", stdout(&o), stderr(&o));
     let sau = std::fs::read_to_string(&q).unwrap();
-    let i_http = sau.find("use std.http").expect("http");
-    let i_json = sau.find("use std.json").expect("json");
+    let i_http = sau.find("use std/http").expect("http");
+    let i_json = sau.find("use std/json").expect("json");
     assert!(i_http < i_json, "{sau}");
     let _ = std::fs::remove_dir_all(&d);
 }

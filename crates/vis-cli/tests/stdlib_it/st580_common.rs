@@ -39,7 +39,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn json_pointer_typed_parity() {
-    let src = r#"use std.json
+    let src = r#"use std/json
 
 fn main():
     let j = match json.decode("\{\"a\":\{\"b\":[10,\{\"ok\":true\}],\"s\":\"x\",\"f\":2.5\},\"n\":7\}"):
@@ -72,7 +72,7 @@ fn main():
 
 #[test]
 fn parse_bool_or_parity() {
-    let src = r#"use std.str
+    let src = r#"use std/str
 
 fn main():
     print(str.parse_bool_or("true", false))

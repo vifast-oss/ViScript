@@ -6,7 +6,7 @@
 # Khoá đi qua `id(...)` (kiểu `{error}`, "lan truyền im lặng") — đường duy nhất trong ngôn ngữ
 # tạo được map khoá hỗn hợp; literal trực tiếp `{1: .., 100pct: ..}` bị checker chặn VS0412.
 # Lưu ý: `Float(1.0)` và `Percent(1.0)` **eq nhau** nên mỗi map `b` chỉ mang **một** trong hai.
-use std.map
+use std/map
 
 fn main():
     let id = fn(x): x

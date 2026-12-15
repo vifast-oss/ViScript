@@ -277,7 +277,7 @@ fn call_charge_parity_method_host() {
 /// **không** cộng `E_EXPR` cho chính tên callee (codegen trước đây cộng thừa).
 #[test]
 fn call_charge_parity_std_callee() {
-    let src = "use std.str\nfn main():\n    print(str.upper(\"a\"))\n";
+    let src = "use std/str\nfn main():\n    print(str.upper(\"a\"))\n";
     let tr = trace_interp_vm(src);
     let callee_site = src.find("str.upper").expect("site str.upper") as u32;
     assert!(

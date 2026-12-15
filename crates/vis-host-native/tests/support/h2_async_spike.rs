@@ -569,7 +569,7 @@ fn chay_bang_bin(
     )
 }
 
-const BON_TAC_VU: &str = r#"use std.http
+const BON_TAC_VU: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 10000):
@@ -626,7 +626,7 @@ fn async_h2_production_post_than() {
         return;
     }
     let s = MayChuSpike::moi(Kieu::EchoThan);
-    let src = r#"use std.http
+    let src = r#"use std/http
 
 async fn moc() -> int:
     1
@@ -657,7 +657,7 @@ fn async_h2_production_timeout_va_goaway() {
         return;
     }
     let treo = MayChuSpike::moi(Kieu::Treo);
-    let src = r#"use std.http
+    let src = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 400):
@@ -688,7 +688,7 @@ fn async_h2_production_cookie_redirect() {
         return;
     }
     let s = MayChuSpike::moi(Kieu::Thuong);
-    let src = r#"use std.http
+    let src = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 3000):
@@ -722,7 +722,7 @@ fn async_h2_production_cap_body() {
         return;
     }
     let s = MayChuSpike::moi(Kieu::Thuong);
-    let src = r#"use std.http
+    let src = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 20000):
@@ -741,7 +741,7 @@ fn main(args: list[str]):
     assert!(bat < Duration::from_secs(30), "cap không treo");
 }
 
-const BON_TAC_VU_COLD: &str = r#"use std.http
+const BON_TAC_VU_COLD: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 10000):
@@ -811,7 +811,7 @@ fn async_h2_production_redirect() {
         return;
     }
     let s = MayChuSpike::moi(Kieu::Thuong);
-    let src = r#"use std.http
+    let src = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 3000):
@@ -898,7 +898,7 @@ fn pct(ds: &mut [f64], p: f64) -> f64 {
     ds[i]
 }
 
-const SOAK_TIMEOUT_SRC: &str = r#"use std.http
+const SOAK_TIMEOUT_SRC: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 400):
@@ -909,7 +909,7 @@ fn main(args: list[str]):
     print(await spawn lay(args[0]))
 "#;
 
-const SOAK_GOAWAY_SRC: &str = r#"use std.http
+const SOAK_GOAWAY_SRC: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 3000):
@@ -920,7 +920,7 @@ fn main(args: list[str]):
     print(await spawn lay(args[0]))
 "#;
 
-const SOAK_CAP_SRC: &str = r#"use std.http
+const SOAK_CAP_SRC: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 20000):
@@ -931,7 +931,7 @@ fn main(args: list[str]):
     print(await spawn lay(args[0]))
 "#;
 
-const SOAK_REDIRECT_SRC: &str = r#"use std.http
+const SOAK_REDIRECT_SRC: &str = r#"use std/http
 
 async fn lay(url: str) -> str:
     match http.get_timeout(url, 3000):

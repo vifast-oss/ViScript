@@ -22,7 +22,7 @@
 //!   không bao giờ cắt giữa scalar: `"đ😀x😀"` cắt `"😀"` ⇒ `["đ", "x"]`; ZWJ trong emoji
 //!   không phải biên đặc biệt: `"👨‍👩‍👧x"` cắt `"👩"` ⇒ `["👨‍", "‍👧x"]`.
 //! - Chữ ký `(str, str) -> list[str]` (tái dùng `Ty::ListStr`); sugar R5c
-//!   `s.split_terminator(sep)` ≡ `str.split_terminator(s, sep)`, không cần `use std.str`.
+//!   `s.split_terminator(sep)` ≡ `str.split_terminator(s, sep)`, không cần `use std/str`.
 //!   **Không** đụng `str.split`/`splitn`/`split_inclusive`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
@@ -180,7 +180,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn bang_probe_rust_bo_phan_rong_cuoi() {
     dung(
         "spt-probe",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.split_terminator("a,b,c", ","))
@@ -229,7 +229,7 @@ fn main():
 fn so_sanh_truc_tiep_voi_split() {
     dung(
         "spt-so-sanh",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let a = "a,b,c"
@@ -270,7 +270,7 @@ fn main():
 fn sep_rong_va_s_rong_theo_bang_rust() {
     dung(
         "spt-empty",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.split_terminator("abc", ""))
@@ -308,7 +308,7 @@ fn main():
 fn khong_khop_lap_unicode_emoji_zwj() {
     dung(
         "spt-unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.split_terminator("a,b,c", "x"))
@@ -336,7 +336,7 @@ fn main():
 }
 
 // ===========================================================================
-// 5 — sugar phương thức R5c (không cần `use std.str`)
+// 5 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.split_terminator(sep)` ≡ `str.split_terminator(s, sep)`; kết quả `list[str]` thật.
@@ -384,7 +384,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             "VS0401",
         ),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -395,12 +395,12 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_la_list_str_that() {
     tu_choi(
         "spt-ket-qua-sang-str",
-        "use std.str\n\nfn main():\n    let x: str = str.split_terminator(\"a,b\", \",\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: str = str.split_terminator(\"a,b\", \",\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "spt-ket-qua-sang-list-int",
-        "use std.str\n\nfn main():\n    let x: list[int] = str.split_terminator(\"a,b\", \",\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: list[int] = str.split_terminator(\"a,b\", \",\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
@@ -420,7 +420,7 @@ fn ket_qua_la_list_str_that() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "spt-hai-engine",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let s: str = "a,b,c"

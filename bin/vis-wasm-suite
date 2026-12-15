@@ -89,7 +89,7 @@ sys.exit(code)
 """
 
 FS_READ = """\
-use std.fs
+use std/fs
 fn main():
     match fs.read("/data/in.txt"):
         Ok(s):
@@ -99,7 +99,7 @@ fn main():
 """
 
 FS_WRITE = """\
-use std.fs
+use std/fs
 fn main():
     match fs.write("/data/out.txt", "đã ghi"):
         Ok(_):
@@ -113,7 +113,7 @@ fn main():
 """
 
 FS_LIST = """\
-use std.fs
+use std/fs
 fn main():
     match fs.list("/data"):
         Ok(xs):
@@ -123,14 +123,14 @@ fn main():
 """
 
 FS_RO = """\
-use std.fs
+use std/fs
 fn main():
     fs.write("/data/x.txt", "x")
     print("GHI-DUOC")
 """
 
 FS_ESCAPE = """\
-use std.fs
+use std/fs
 fn main():
     match fs.read("/data/../outside.txt"):
         Ok(s):
@@ -140,7 +140,7 @@ fn main():
 """
 
 FS_SYMLINK = """\
-use std.fs
+use std/fs
 fn main():
     match fs.read("/data/link-ra"):
         Ok(s):
@@ -150,7 +150,7 @@ fn main():
 """
 
 NET_TU_CHOI = """\
-use std.net
+use std/net
 fn main():
     match net.connect("127.0.0.1:9"):
         Ok(t):
@@ -160,7 +160,7 @@ fn main():
 """
 
 SQLITE_TU_CHOI = """\
-use std.sqlite
+use std/sqlite
 fn main():
     match sqlite.open(":memory:"):
         Ok(h):
@@ -170,7 +170,7 @@ fn main():
 """
 
 CLOCK = """\
-use std.time
+use std/time
 fn main():
     if time.now_ms() > 0 and time.monotonic_ms() >= 0:
         print("CLOCK")
@@ -198,7 +198,7 @@ CASES = [
     dict(name="so_hoc", src="print(1 + 2)\n", out="3\n"),
     # **VD-588**: khóa kênh Result của json.encode_pretty (S185/VD-582) trên wasm —
     # wasm đóng băng trước S185 trả `str` trần và sẽ đỏ ở đây.
-    dict(name="json_encode_result", src='use std.json\nprint(json.encode_pretty({"a": 1}))\n', out='Ok({\n  "a": 1\n})\n'),
+    dict(name="json_encode_result", src='use std/json\nprint(json.encode_pretty({"a": 1}))\n', out='Ok({\n  "a": 1\n})\n'),
     dict(
         name="da_tep",
         src=DA_TEP,

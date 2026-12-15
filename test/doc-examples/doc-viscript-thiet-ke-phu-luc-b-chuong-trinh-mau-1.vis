@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 #!/usr/bin/env vis
-use std.json
-use std.time
+use std/json
+use std/time
 
 type Entry derives Json, Show:
     path: str

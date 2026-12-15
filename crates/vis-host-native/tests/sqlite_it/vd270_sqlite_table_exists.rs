@@ -129,7 +129,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// cũng **không** tính (chỉ `table`/`view`).
 #[test]
 fn bang_view_true_thieu_index_trigger_false() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -156,7 +156,7 @@ fn main():
 /// So khớp **BINARY** — phân biệt hoa/thường: `Bang` ⇒ `true`, `bang`/`BANG` ⇒ `false`.
 #[test]
 fn phan_biet_hoa_thuong() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -183,7 +183,7 @@ fn main():
 /// `sqlite_master`/autoindex ⇒ `false`; TEMP trùng tên bảng chính không che bảng chính.
 #[test]
 fn bang_tam_va_noi_bo_theo_truy_van() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -226,7 +226,7 @@ fn main():
 /// và bảng thật + dữ liệu + schema **không** đổi (không tác dụng phụ).
 #[test]
 fn ten_injection_chi_la_ten() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -269,7 +269,7 @@ fn main():
 /// không trap, không panic.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -314,7 +314,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             "VS0401",
         ),
     ] {
-        let src = format!("use std.sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

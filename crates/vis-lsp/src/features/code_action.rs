@@ -42,7 +42,7 @@ fn cho_phep(only: Option<&[String]>, kind: &str) -> bool {
 }
 
 /// **ST-868 (VD-894)**: đã có namespace `std.<module>` chưa (kể cả `use std: a, b`,
-/// `use std.a, std.b`, `as` hay khối thụt lề) — đọc từ `HItem::Use` thay vì quét dòng.
+/// `use std/a, std.b`, `as` hay khối thụt lề) — đọc từ `HItem::Use` thay vì quét dòng.
 fn da_co_use(kq: &KetQua, module: &str) -> bool {
     kq.hir.items.iter().any(|it| {
         matches!(
@@ -55,7 +55,7 @@ fn da_co_use(kq: &KetQua, module: &str) -> bool {
     })
 }
 
-/// Ánh xạ bí danh namespace → module `std.<m>` (`use std.fs as f` ⇒ `f -> fs`).
+/// Ánh xạ bí danh namespace → module `std.<m>` (`use std/fs as f` ⇒ `f -> fs`).
 fn std_ns_map(kq: &KetQua) -> std::collections::HashMap<String, String> {
     let mut out = std::collections::HashMap::new();
     for it in &kq.hir.items {
@@ -102,12 +102,12 @@ fn vi_tri_chen_use(text: &str) -> (u32, u32, bool) {
 fn tao_quickfix(uri: &str, module: &str, text: &str) -> Value {
     let (line, character, prefix_nl) = vi_tri_chen_use(text);
     let new_text = if prefix_nl {
-        format!("\nuse std.{module}\n")
+        format!("\nuse std/{module}\n")
     } else {
-        format!("use std.{module}\n")
+        format!("use std/{module}\n")
     };
     m(vec![
-        ("title", s(&format!("Thêm `use std.{module}`"))),
+        ("title", s(&format!("Thêm `use std/{module}`"))),
         ("kind", s(LOAI_QUICKFIX)),
         (
             "edit",

@@ -106,7 +106,7 @@ fn entries_lambda_kieu_khoa_va_gia_tri_suy_ra() {
 
 #[test]
 fn from_entries_nghich_dao_entries_va_last_wins() {
-    let src = r#"use std.map
+    let src = r#"use std/map
 fn main():
     let m = map.from_entries([("b", 2), ("a", 1), ("b", 9)])
     print(m, m.get("b"), m.len())
@@ -128,7 +128,7 @@ fn from_entries_chan_list_khong_phai_cap_va_suy_k_v() {
     let p = d.0.join("main.vis");
     std::fs::write(
         &p,
-        "use std.map\nfn main():\n    print(map.from_entries([[1, 2]]))\n",
+        "use std/map\nfn main():\n    print(map.from_entries([[1, 2]]))\n",
     )
     .expect("ghi tệp");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))

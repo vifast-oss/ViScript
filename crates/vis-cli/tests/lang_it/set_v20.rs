@@ -204,7 +204,7 @@ fn set_fn_bi_tu_choi() {
 fn set_map_node_tu_tham_chieu() {
     ok_eq(
         "node_selfref",
-        "use std.map\ntype Node:\n    v: int\n    next: Node?\nfn main() -> ():\n    let s = set{Node(v: 1, next: None)}\n    print(s.len())\n    var m: map[Node, int] = {}\n    m = map.insert(m, Node(v: 1, next: None), 9)\n    print(m[Node(v: 1, next: None)])\n",
+        "use std/map\ntype Node:\n    v: int\n    next: Node?\nfn main() -> ():\n    let s = set{Node(v: 1, next: None)}\n    print(s.len())\n    var m: map[Node, int] = {}\n    m = map.insert(m, Node(v: 1, next: None), 9)\n    print(m[Node(v: 1, next: None)])\n",
         "1\n9\n",
     );
 }

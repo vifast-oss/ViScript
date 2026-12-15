@@ -358,7 +358,7 @@ impl Gen {
     fn nhom_loi_chay(&mut self) -> String {
         match self.rng.duoi(4) {
             0 => "fn main():\n    let c = chan[int](0)\n    let _ = c.send(1)\n".to_string(),
-            1 => "use pkg.khong_co\n\nprint(1)\n".to_string(),
+            1 => "use pkg/khong_co\n\nprint(1)\n".to_string(),
             2 => "assert 1 == 2\n".to_string(),
             _ => "fn main():\n    let c = chan[int](1)\n    c.close()\n    let _ = c.send(1)\n"
                 .to_string(),
@@ -758,7 +758,7 @@ fn bo_sinh_hon_hop_du_nhom() {
             "derives Show, Eq",
             "trait B: A",
             "assert ",
-            "use pkg.khong_co",
+            "use pkg/khong_co",
             "await 5",
             "int(",
             "float(",
@@ -816,7 +816,7 @@ fn loi_chay_cu_phap_moi_hai_duong_cung_ma() {
             gap.insert(m);
         }
     }
-    // `use pkg.khong_co` (`VS0701`) do **CLI** phân giải gói, không qua `vis_interp::run`/VM ⇒
+    // `use pkg/khong_co` (`VS0701`) do **CLI** phân giải gói, không qua `vis_interp::run`/VM ⇒
     // kiểm riêng ở `crates/vis-cli/tests/diff_loi.rs` (hai đường CLI cùng mã).
     for m in ["VS0505", "VS0501", "VS0504"] {
         assert!(gap.contains(m), "thiếu mã {m} trong {gap:?}");

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.sqlite
+use std/sqlite
 
 # Tổng kết quả > 16 MiB ⇒ `Err`, không trả dữ liệu cắt.
 fn main():

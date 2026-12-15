@@ -41,7 +41,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn list_analytics_parity() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     let xs = [1, 2, 3, 4, 5, 2, 3, 2]
@@ -68,7 +68,7 @@ fn main():
 
 #[test]
 fn list_analytics_loi_kieu_khoa_va_loc() {
-    let khoa = r#"use std.list
+    let khoa = r#"use std/list
 fn main():
     print(list.group_by([1, 2], n => n))
 "#;
@@ -80,7 +80,7 @@ fn main():
         "stderr: {e}"
     );
 
-    let loc = r#"use std.list
+    let loc = r#"use std/list
 fn main():
     print(list.partition([1, 2], n => n + 1))
 "#;
@@ -101,7 +101,7 @@ fn main():
 /// `1`/`1.0` cùng miền số; `group_by` dùng `HashMap<String, _>` nhưng vẫn giữ thứ tự.
 #[test]
 fn list_analytics_bam_giu_nguyen_ngu_nghia_va_thu_tu() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     var xs: list[int] = []
@@ -135,7 +135,7 @@ fn main():
 /// (list lồng), NaN không bằng chính nó nên không gộp; list rỗng ⇒ `[]`.
 #[test]
 fn list_dedup_bo_trung_lien_ke() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     print(list.dedup([1, 1, 2, 2, 1, 3, 3]))

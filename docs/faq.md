@@ -34,8 +34,8 @@ Trộn `size` với `int` là lỗi tĩnh `VS0414`; tràn `i64` trap `VS0507`, c
 thực; so hiệu tuyệt đối với epsilon, hoặc in/so chuỗi đã làm tròn bằng `str.to_fixed`.
 
 ```python
-use std.math
-use std.str
+use std/math
+use std/str
 
 fn main():
     print(0.1 + 0.2)                            # 0.30000000000000004
@@ -54,7 +54,7 @@ fn main():
 - `int(x)` **cắt về 0** (`int(-2.9) == -2`), khác `math.floor` (`-3.0`).
 
 ```python
-use std.math
+use std/math
 
 fn main():
     print(7 / 2, 7 // 2)          # 3.5 3
@@ -72,7 +72,7 @@ không theo byte, nên dùng method rõ nghĩa:
 - `s.char_at(i)` — `str?`; `s.slice(start, end)` — nửa mở theo scalar.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     let s = "đ😀"
@@ -89,7 +89,7 @@ Một số lỗi **cố ý** để runtime vì phụ thuộc dữ liệu: chỉ 
 (`m["z"]`), `panic`, `2 ** -1`, `NaN`, tràn `i64`. Muốn an toàn, dùng API trả `Option`:
 
 ```python
-use std.list
+use std/list
 
 fn main():
     let xs = [10, 20]
@@ -143,7 +143,7 @@ khoá trùng **last-wins** (giữ vị trí chèn đầu), dựng một lần O(
 trong vòng lặp vì mỗi lần trả map mới (COW, O(n²) cho n phần tử).
 
 ```python
-use std.map
+use std/map
 
 fn main():
     let m = {"b": 2, "a": 1}
@@ -173,7 +173,7 @@ vis watch --once check app.vis   # CI: chạy một lần, trả mã thoát
 
 ## 12. `vis bundle` / tệp `.visb` là gì?
 
-Là cách gói **cả đồ thị module** (tệp chính + mọi `use`, kể cả `use pkg.*` thì kèm `vis.lock` và
+Là cách gói **cả đồ thị module** (tệp chính + mọi `use`, kể cả `use pkg/...` thì kèm `vis.lock` và
 cây `.vis/pkg/…`) thành **một** tệp để copy/phát hành:
 
 ```sh
@@ -198,7 +198,7 @@ vis check --fix --dry-run app.vis
 vis check --fix app.vis
 ```
 
-Sửa **mọi tệp của chương trình** (tệp chính + module được `use`), kể cả chèn `use std.<module>`
+Sửa **mọi tệp của chương trình** (tệp chính + module được `use`), kể cả chèn `use std/<module>`
 còn thiếu; tệp phải ở dạng **NFC/LF** (CRLF bị từ chối). `--fix` không đi với `--json`/`--stdin`.
 Chi tiết: [`cli.md`](cli.md) §2.
 
@@ -208,8 +208,8 @@ Handler của `http.serve`/`http.serve_once` trả `HttpResp`; dùng `http.json(
 mã hoá JSON compact và tự đặt `Content-Type: application/json`:
 
 ```python
-use std.http
-use std.map
+use std/http
+use std/map
 
 fn main():
     let xu_ly = fn(req):

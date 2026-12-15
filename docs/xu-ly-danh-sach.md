@@ -19,7 +19,7 @@ Map/set chuyên sâu: [`xu-ly-map-va-set.md`](xu-ly-map-va-set.md). Biến đổ
 - `for` duyệt **snapshot** lúc bắt đầu; sửa list trong vòng lặp không đổi vòng đang chạy.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     print([1, 2, 3, 4].map(x => x * x))
@@ -44,7 +44,7 @@ fn main():
   không so được (NaN) ⇒ trap như `min`/`max`.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     print(list.sort([3, 1, 2]))
@@ -70,7 +70,7 @@ fn main():
   `zip` dừng ở list ngắn hơn; `partition` trả `[đúng, sai]`.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     print(list.partition([1, 2, 3, 4], n => n % 2 == 0))
@@ -88,7 +88,7 @@ fn main():
 cũng trả `Option` — dùng khi dữ liệu có thể rỗng/thiếu.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     print([10, 20, 30].get(9))
@@ -104,7 +104,7 @@ fn main():
 **giá trị theo thứ tự khoá**; `invert` với giá trị trùng thì **khoá cuối thắng**.
 
 ```python
-use std.map
+use std/map
 
 fn main():
     print(map.insert({"a": 1, "b": 2}, "a", 9))

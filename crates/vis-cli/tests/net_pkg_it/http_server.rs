@@ -110,8 +110,8 @@ fn co_header(resp: &[u8], ten: &str, gia_tri: &str) -> bool {
 }
 
 fn chuong_trinh_once(port: u16) -> String {
-    r#"use std.http
-use std.map
+    r#"use std/http
+use std/map
 
 fn main():
     match http.serve_once("127.0.0.1:{port}", req =>
@@ -123,8 +123,8 @@ fn main():
 }
 
 fn chuong_trinh_loop(port: u16) -> String {
-    r#"use std.http
-use std.map
+    r#"use std/http
+use std/map
 
 fn main():
     let xu_ly = fn(req):
@@ -258,8 +258,8 @@ fn thieu_cap_net_la_vs0604_hai_engine() {
 }
 
 fn chuong_trinh_resp_bytes(port: u16) -> String {
-    r#"use std.bytes
-use std.http
+    r#"use std/bytes
+use std/http
 
 fn main():
     match http.serve_once("127.0.0.1:{port}", req =>
@@ -312,7 +312,7 @@ fn resp_bytes_nhi_phan_parity_hai_engine() {
 }
 
 fn chuong_trinh_loop_don_gian(port: u16) -> String {
-    r#"use std.http
+    r#"use std/http
 
 fn main():
     match http.serve("127.0.0.1:{port}", req => http.resp(200, {}, "ok")):

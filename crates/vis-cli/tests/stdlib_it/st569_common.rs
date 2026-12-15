@@ -39,7 +39,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn min_max_by_va_remove_at_parity() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     let ds = [{ten: "A", diem: 9}, {ten: "B", diem: 8}, {ten: "C", diem: 8}]
@@ -97,7 +97,7 @@ fn main():
 
 #[test]
 fn remove_at_ngoai_bien_trap() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     print(list.remove_at([1, 2], 2))
@@ -106,7 +106,7 @@ fn main():
     let (cv, _, _) = chay("vm", src, true);
     assert_ne!(ci, 0, "interp phải trap");
     assert_ne!(cv, 0, "VM phải trap");
-    let am = r#"use std.list
+    let am = r#"use std/list
 
 fn main():
     print(list.remove_at([1, 2], -1))
@@ -117,7 +117,7 @@ fn main():
 
 #[test]
 fn min_max_by_khoa_float_va_so_sanh_duoc() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     match list.min_by([9.5, 8.0, 8.0], x => x):
@@ -142,7 +142,7 @@ fn main():
 
 #[test]
 fn sort_by_khoa_float_va_record() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     print(list.sort_by([3.5, 1.5, 2.5], x => x))

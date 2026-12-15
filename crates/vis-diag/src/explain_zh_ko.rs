@@ -115,10 +115,10 @@ pub(super) fn long_help_zh_ko(short: &str, lang: Lang) -> Option<LongHelp> {
             "변수/매개변수 이름을 std 모듈과 겹치지 않게 바꾸고, 모듈은 올바른 이름(`str.…`, `list.…`)으로 호출하세요.",
         ),
         "VS0301" => (
-            "名称不在作用域中：拼写错误、缺少 `use std.<module>`，或项目不是 `pub`。",
-            "检查拼写；添加 `use std.<module>`（或运行 `vis check --fix`）；跨模块使用时给项目加 `pub`。",
-            "이름이 스코프에 없습니다. 철자 오류, `use std.<module>` 누락, 또는 항목이 `pub`가 아닙니다.",
-            "철자를 확인하고 `use std.<module>`를 추가하거나 `vis check --fix`를 실행하세요. 다른 모듈에서 쓸 항목은 `pub`로 표시하세요.",
+            "名称不在作用域中：拼写错误、缺少 `use std/<module>`，或项目不是 `pub`。",
+            "检查拼写；添加 `use std/<module>`（或运行 `vis check --fix`）；跨模块使用时给项目加 `pub`。",
+            "이름이 스코프에 없습니다. 철자 오류, `use std/<module>` 누락, 또는 항목이 `pub`가 아닙니다.",
+            "철자를 확인하고 `use std/<module>`를 추가하거나 `vis check --fix`를 실행하세요. 다른 모듈에서 쓸 항목은 `pub`로 표시하세요.",
         ),
         "VS0302" => (
             "同一作用域内有两个同名声明（函数、变量、record、模块…）。",
@@ -337,15 +337,15 @@ pub(super) fn long_help_zh_ko(short: &str, lang: Lang) -> Option<LongHelp> {
             "제약을 완화(`^1.2` → `>=1.2 <2`)하거나 패키지를 갱신하고, `vis pkg tree`로 충돌 체인을 확인하세요.",
         ),
         "VS0705" => (
-            "`use std`/`use std.<m>` 指向不存在的 `std` 模块（或被推迟）。",
+            "`use std`/`use std/<m>` 指向不存在的 `std` 模块（或被推迟）。",
             "从 `std.*` 表中选择模块（`agent/API-STD.txt` / `vis doc --std`）。",
-            "`use std`/`use std.<m>`가 존재하지 않는(또는 연기된) `std` 모듈을 가리킵니다.",
+            "`use std`/`use std/<m>`가 존재하지 않는(또는 연기된) `std` 모듈을 가리킵니다.",
             "`std.*` 표(`agent/API-STD.txt` / `vis doc --std`)에 있는 모듈을 고르세요.",
         ),
         "VS0706" => (
-            "`use pkg.<名>` 无法加载包：未安装、名称/版本错误，或 `vis.lock` 出错。",
+            "`use pkg/<名>` 无法加载包：未安装、名称/版本错误，或 `vis.lock` 出错。",
             "运行 `vis pkg install`/`vis pkg add …`，检查 `vis.lock` 后重试；详细错误会一并输出。",
-            "`use pkg.<이름>`이 패키지를 불러오지 못했습니다. 미설치, 이름/버전 오류, 또는 `vis.lock` 오류입니다.",
+            "`use pkg/<이름>`이 패키지를 불러오지 못했습니다. 미설치, 이름/버전 오류, 또는 `vis.lock` 오류입니다.",
             "`vis pkg install`/`vis pkg add …`를 실행하고 `vis.lock`를 확인한 뒤 다시 시도하세요. 자세한 오류가 함께 출력됩니다.",
         ),
         "VS0707" => (

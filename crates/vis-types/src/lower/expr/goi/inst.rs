@@ -557,7 +557,7 @@ impl<'a> Lowerer<'a> {
                     .cloned()
                 {
                     // **VD-241**: ctor dựng sẵn của enum `SqlValue` (thuộc module `std.sqlite`)
-                    // ngoài phạm vi `use std.sqlite` ⇒ **không** phân giải thành biến thể — rơi
+                    // ngoài phạm vi `use std/sqlite` ⇒ **không** phân giải thành biến thể — rơi
                     // qua đường gọi hàm (báo lỗi tên), tránh âm thầm tạo `SqlValue` "miễn phí".
                     let la_sqlvalue = self.sqlvalue_id() == Some(eid);
                     if la_sqlvalue && !self.sqlite_item_duoc_nhap("SqlValue") {
@@ -606,7 +606,7 @@ impl<'a> Lowerer<'a> {
                 } = &**base
                 {
                     if let Some(eid) = self.enum_ten(enum_name) {
-                        // **VD-241**: ctor có tiền tố `SqlValue.` ngoài `use std.sqlite` ⇒ từ chối.
+                        // **VD-241**: ctor có tiền tố `SqlValue.` ngoài `use std/sqlite` ⇒ từ chối.
                         if self.sqlvalue_id() == Some(eid)
                             && !self.sqlite_item_duoc_nhap("SqlValue")
                         {

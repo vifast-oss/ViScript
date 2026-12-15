@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Thời gian UTC: dựng mốc, định dạng, đọc lại, đo khoảng.
-use std.time
+use std/time
 
 fn main():
     let ms = match time.from_utc(2026, 12, 12, 9, 30, 0, 0):

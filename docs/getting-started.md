@@ -113,7 +113,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 
 - **Quyền truy cập mặc định bật siết (strict-caps):** chương trình chỉ đọc/ghi/tải mạng trong
   phạm vi đã khai bằng `cap`. Khi học tập với ví dụ đọc tệp tùy ý, chạy tạm bằng
-  `vis run --no-strict-caps <tệp>` (chương trình dùng gói `use pkg.*` sẽ được cảnh báo).
+  `vis run --no-strict-caps <tệp>` (chương trình dùng gói `use pkg/...` sẽ được cảnh báo).
 - **Parser thu hồi theo câu lệnh:** nhiều lỗi độc lập được báo cùng lúc, sửa từng lỗi được báo rồi chạy lại.
 - **JSON trong chuỗi `"..."`:** `{` mở nội suy và `:` bị hiểu là format spec, nên `"{\"a\":1}"`
   báo `VS0412` (gợi ý đã nêu cách sửa). Dùng chuỗi thô `r"""{"a":1}"""` hoặc escape ngoặc

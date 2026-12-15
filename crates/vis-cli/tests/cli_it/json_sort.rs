@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-53** — `select` (bản ghi ẩn danh) đi `to json` + **hợp nhất** hai `sort_by`.
 //!
-//! Khoá: `to json` là **stage lệnh** (không cần `use std.json`), `--pretty` ⇒ encode_pretty;
+//! Khoá: `to json` là **stage lệnh** (không cần `use std/json`), `--pretty` ⇒ encode_pretty;
 //! JSON của bản ghi (kể cả **ẩn danh**) theo **khoá trường + thứ tự**; shell `sort_by` khoá
 //! `str/size/duration` ổn định + `--desc`; `std.list.sort_by` cũ (`fn(int)->int`) không đổi;
 //! khoá `bool` ⇒ `VS0412`; interp ↔ `--vm` **cùng byte**.
@@ -147,7 +147,7 @@ fn literal_ban_ghi_an_danh_ra_object() {
 
 #[test]
 fn to_json_khong_can_use_std_json() {
-    // Không hề có `use std.json` ⇒ shell sugar tự phân giải `std.json.encode`.
+    // Không hề có `use std/json` ⇒ shell sugar tự phân giải `std.json.encode`.
     let d = tam("use");
     let (c, o, e) = chay(&d, "l", "( [1, 2] ) | to json\n", false, None);
     assert_eq!(c, 0, "stderr: {e}");
@@ -231,7 +231,7 @@ fn sort_by_khoa_bool_la_vs0412() {
 #[test]
 fn std_list_sort_by_cu_van_chay() {
     let d = tam("std");
-    let src = "use std.list\nprint(list.sort_by([3, 1, 2], x => 0 - x))\n";
+    let src = "use std/list\nprint(list.sort_by([3, 1, 2], x => 0 - x))\n";
     let (c, o, e) = chay_vis(&d, "l", src);
     assert_eq!(c, 0, "stderr: {e}");
     assert_eq!(o, "[3, 2, 1]\n");
@@ -248,7 +248,7 @@ fn round_trip_encode_decode_map_list_int_str() {
         ("\"xin chào\"", "\"xin chào\""),
     ] {
         let src = format!(
-            "use std.json\nfn main() -> ():\n    let s = json.encode({literal}) else err:\n        print(\"E\")\n        print(err)\n        return\n    print(s)\n    match json.decode(s):\n        Ok(v):\n            print(json.encode(v))\n        Err(e):\n            print(\"E\")\n            print(e)\n"
+            "use std/json\nfn main() -> ():\n    let s = json.encode({literal}) else err:\n        print(\"E\")\n        print(err)\n        return\n    print(s)\n    match json.decode(s):\n        Ok(v):\n            print(json.encode(v))\n        Err(e):\n            print(\"E\")\n            print(e)\n"
         );
         let (c, o, e) = chay_vis(&d, "rt", &src);
         assert_eq!(c, 0, "stderr: {e}");
@@ -264,7 +264,7 @@ fn round_trip_encode_decode_map_list_int_str() {
 #[test]
 fn json_encode_list_ban_ghi_co_ten_va_an_danh() {
     let d = tam("enc");
-    let src = "use std.json\ntype P:\n  pid: int\n  name: str\nlet p: P = {pid: 1, name: \"a\"}\nlet q = {pid: 2, name: \"b\"}\nprint(json.encode(p))\nprint(json.encode([p, q]))\n";
+    let src = "use std/json\ntype P:\n  pid: int\n  name: str\nlet p: P = {pid: 1, name: \"a\"}\nlet q = {pid: 2, name: \"b\"}\nprint(json.encode(p))\nprint(json.encode([p, q]))\n";
     let (c, o, e) = chay_vis(&d, "l", src);
     assert_eq!(c, 0, "stderr: {e}");
     assert_eq!(

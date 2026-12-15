@@ -49,7 +49,7 @@ Với dữ liệu lớn, gom vào `list` rồi `str.join` là đường **portab
 engine), dù trên VM fast-path nối chuỗi có thể còn nhanh hơn `join`.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     var xs: list[str] = []
@@ -66,7 +66,7 @@ fn main():
   O(n) mỗi thao tác; đừng làm trong vòng lặp lớn.
 
 ```python
-use std.list
+use std/list
 
 fn main():
     var ys = [5, 3, 1, 4]
@@ -89,7 +89,7 @@ fn main():
   Ghi lại kết quả âm để lần sau không thử lại mù.
 
 ```python
-use std.map
+use std/map
 
 fn main():
     var m = {}

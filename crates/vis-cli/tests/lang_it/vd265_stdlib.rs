@@ -140,7 +140,7 @@ fn trap_ca_hai(tag: &str, src: &str, needle: &str) {
 fn zip_hop_le_bien_do_dai() {
     dung(
         "zip-bien",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.zip([1, 2, 3], [10, 20, 30]))
@@ -161,7 +161,7 @@ fn main():
 fn zip_giu_kieu_qua_bien_gan() {
     dung(
         "zip-kieu",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let z: list[list[int]] = list.zip([1, 2], [3, 4])
@@ -180,7 +180,7 @@ fn main():
 fn min_max_hop_le() {
     dung(
         "minmax",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.min([3, 1, 2]))
@@ -205,7 +205,7 @@ fn main():
 fn min_max_giu_kieu_phan_tu() {
     dung(
         "minmax-kieu",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let n: int = list.min([3, 1, 2])
@@ -224,12 +224,12 @@ fn main():
 fn min_max_danh_sach_rong_la_trap() {
     trap_ca_hai(
         "min-rong",
-        "use std.list\n\nfn main():\n    print(list.min([]))\n",
+        "use std/list\n\nfn main():\n    print(list.min([]))\n",
         "list.min",
     );
     trap_ca_hai(
         "max-rong-bien",
-        "use std.list\n\nfn main():\n    let xs: list[int] = []\n    print(list.max(xs))\n",
+        "use std/list\n\nfn main():\n    let xs: list[int] = []\n    print(list.max(xs))\n",
         "list.max",
     );
 }
@@ -240,7 +240,7 @@ fn min_max_danh_sach_rong_la_trap() {
 fn min_khong_so_duoc_la_trap() {
     trap_ca_hai(
         "min-khong-so",
-        "use std.list\n\nfn main():\n    print(list.min([[1], [2]]))\n",
+        "use std/list\n\nfn main():\n    print(list.min([[1], [2]]))\n",
         "list.min",
     );
 }
@@ -250,12 +250,12 @@ fn min_khong_so_duoc_la_trap() {
 fn min_max_nan_la_trap() {
     trap_ca_hai(
         "min-nan",
-        "use std.list\n\nfn main():\n    let xs: list[float] = [1.0, 0.0 / 0.0]\n    print(list.min(xs))\n",
+        "use std/list\n\nfn main():\n    let xs: list[float] = [1.0, 0.0 / 0.0]\n    print(list.min(xs))\n",
         "list.min",
     );
     trap_ca_hai(
         "max-nan-mot",
-        "use std.list\n\nfn main():\n    let xs: list[float] = [0.0 / 0.0]\n    print(list.max(xs))\n",
+        "use std/list\n\nfn main():\n    let xs: list[float] = [0.0 / 0.0]\n    print(list.max(xs))\n",
         "list.max",
     );
 }
@@ -269,7 +269,7 @@ fn min_max_nan_la_trap() {
 fn lines_hop_le_bien() {
     dung(
         "lines",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let a = str.lines("")
@@ -293,7 +293,7 @@ fn main():
 fn split_whitespace_hop_le_bien() {
     dung(
         "ws",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.split_whitespace(""))
@@ -311,7 +311,7 @@ fn main():
 fn sugar_phuong_thuc_str() {
     dung(
         "sugar-str",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print("a\r\nb\n".lines())
@@ -331,7 +331,7 @@ fn main():
 fn zip_lech_kieu_bi_tu_choi() {
     tu_choi(
         "zip-lech",
-        "use std.list\n\nfn main():\n    print(list.zip([1, 2], [\"a\"]))\n",
+        "use std/list\n\nfn main():\n    print(list.zip([1, 2], [\"a\"]))\n",
         "VS0412",
     );
 }
@@ -341,7 +341,7 @@ fn zip_lech_kieu_bi_tu_choi() {
 fn zip_sai_so_doi_bi_tu_choi() {
     tu_choi(
         "zip-arity",
-        "use std.list\n\nfn main():\n    print(list.zip([1]))\n",
+        "use std/list\n\nfn main():\n    print(list.zip([1]))\n",
         "VS0401",
     );
 }
@@ -351,7 +351,7 @@ fn zip_sai_so_doi_bi_tu_choi() {
 fn lines_sai_kieu_bi_tu_choi() {
     tu_choi(
         "lines-kieu",
-        "use std.str\n\nfn main():\n    print(str.lines(1))\n",
+        "use std/str\n\nfn main():\n    print(str.lines(1))\n",
         "VS0412",
     );
 }
@@ -361,7 +361,7 @@ fn lines_sai_kieu_bi_tu_choi() {
 fn min_ket_qua_sai_kieu_bi_tu_choi() {
     tu_choi(
         "min-ketqua",
-        "use std.list\n\nfn main():\n    let s: str = list.min([3, 1])\n    print(s)\n",
+        "use std/list\n\nfn main():\n    let s: str = list.min([3, 1])\n    print(s)\n",
         "VS0412",
     );
 }
@@ -371,7 +371,7 @@ fn min_ket_qua_sai_kieu_bi_tu_choi() {
 fn min_sai_kieu_doi_so_bi_tu_choi() {
     tu_choi(
         "min-doi",
-        "use std.list\n\nfn main():\n    print(list.min(\"abc\"))\n",
+        "use std/list\n\nfn main():\n    print(list.min(\"abc\"))\n",
         "VS0412",
     );
 }

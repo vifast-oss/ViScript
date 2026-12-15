@@ -446,7 +446,7 @@ fn thoi_gian_cli_bao_phu_thoi_gian_chuong_trinh_tu_do() {
     let f = ghi(
         &d,
         "do.vis",
-        "use std.time\nfn main():\n    let t0 = time.monotonic_ms()\n    var s = 0\n    for i in 0..200000:\n        s += i % 7\n    print(time.monotonic_ms() - t0)\n",
+        "use std/time\nfn main():\n    let t0 = time.monotonic_ms()\n    var s = 0\n    for i in 0..200000:\n        s += i % 7\n    print(time.monotonic_ms() - t0)\n",
     );
     let (ma, out, err) = chay_tep(&["--time"], &f);
     assert_eq!(ma, 0, "stderr: {err}");

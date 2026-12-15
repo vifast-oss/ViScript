@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Metadata & chẩn đoán SQLite: primary_keys, index_columns, tables, explain,
 # schema_version/user_version/application_id/data_version, database_list.
-use std.sqlite
-from std.sqlite use SqlValue
+use std/sqlite
+from std/sqlite use SqlValue
 
 fn hien_thi(nhan: str, xs: list[str]):
     print("{nhan}: {xs}")

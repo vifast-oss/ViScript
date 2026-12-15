@@ -47,7 +47,7 @@ fn parity(tag: &str, src: &str, want: &str) {
 
 #[test]
 fn derive_json_record_khoa_chuan() {
-    let src = r#"use std.json
+    let src = r#"use std/json
 
 type CauHinh derives Json:
     port: int
@@ -81,7 +81,7 @@ fn main():
 
 #[test]
 fn derive_json_enum_va_map() {
-    let src = r#"use std.json
+    let src = r#"use std/json
 
 enum Lenh derives Json:
     Dung

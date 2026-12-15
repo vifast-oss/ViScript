@@ -48,7 +48,7 @@ fn parity(tag: &str, src: &str, want: &str) {
 
 #[test]
 fn json_get_path_list_map() {
-    let src = r#"use std.json
+    let src = r#"use std/json
 
 fn main():
     let v = match json.decode(r"""{"a":[1,2],"m":{"x":1}}"""):
@@ -69,7 +69,7 @@ fn main():
 
 #[test]
 fn csv_column_ke_ca_hang_ngan() {
-    let src = r#"use std.csv
+    let src = r#"use std/csv
 
 fn main():
     let rows = match csv.parse("a,b\n1,2"):
@@ -85,7 +85,7 @@ fn main():
 
 #[test]
 fn csv_column_am_trap_hai_engine() {
-    let src = r#"use std.csv
+    let src = r#"use std/csv
 
 fn main():
     print(csv.column([["a"]], -1))
@@ -99,10 +99,10 @@ fn main():
 
 #[test]
 fn fs_copy_all_cay_va_chan_ghi_de() {
-    let src = r#"use std.env
-use std.fs
-use std.path
-use std.rand
+    let src = r#"use std/env
+use std/fs
+use std/path
+use std/rand
 
 fn main():
     let base = match env.temp_dir():
@@ -137,11 +137,11 @@ fn main():
 
 #[test]
 fn sqlite_row_maps() {
-    let src = r#"use std.env
-use std.fs
-use std.path
-use std.rand
-use std.sqlite
+    let src = r#"use std/env
+use std/fs
+use std/path
+use std/rand
+use std/sqlite
 
 fn main():
     let base = match env.temp_dir():

@@ -17,7 +17,7 @@ Tạo `Json` trực tiếp bằng constructor của enum: `Json.Num(9090)` (int 
 `Json.Str("x")`, `Json.Bool(true)`, `Json.Null()`, `Json.Arr([...])`, `Json.Obj({"k": …})`.
 
 ```python
-use std.json
+use std/json
 
 fn main():
     let v = match json.decode(r"""{"ten":"An","diem":[8,9]}"""):
@@ -37,7 +37,7 @@ fn main():
 “sai kiểu” thành `None`, nên không cần lồng `match` hai lớp.
 
 ```python
-use std.json
+use std/json
 
 fn main():
     let v = match json.decode(r"""{"server":{"port":8080},"bat":true}"""):
@@ -59,7 +59,7 @@ chấm làm dấu phân cách nên **không** dùng được cho khoá chứa d�
 thật (khác `merge_patch`).
 
 ```python
-use std.json
+use std/json
 
 fn enc(j: Json) -> str:
     match json.encode(j):
@@ -88,7 +88,7 @@ khoá, nên `/a.b` là khoá `"a.b"` ở gốc, còn `/server/host` mới là `h
 Trong đoạn, `/` viết `~1`, `~` viết `~0`. `-` (append) **không** hỗ trợ — trả `Err`.
 
 ```python
-use std.json
+use std/json
 
 fn main():
     let v = match json.decode(r"""{"server":{"host":"127.0.0.1","port":8080},"a.b":1}"""):
@@ -111,7 +111,7 @@ fn main():
 khoá, còn lại thay thế. Đây là cách gọn để áp “lớp phủ” cấu hình mặc định.
 
 ```python
-use std.json
+use std/json
 
 fn main():
     let goc = match json.decode(r"""{"a":1,"giu":true}"""):
@@ -131,7 +131,7 @@ fn main():
 là `Err` toàn bộ. `json.encode_lines` làm chiều ngược, không thêm newline cuối.
 
 ```python
-use std.json
+use std/json
 
 fn main():
     let text = r"""{"a":1}
@@ -155,8 +155,8 @@ fn main():
 đều là `Err(Error)` dữ liệu. Mặc định 5000 ms; cần hạn riêng dùng `http.get_json_timeout(url, ms)`.
 
 ```python
-use std.http
-use std.json
+use std/http
+use std/json
 
 fn main():
     match http.get_json("https://example.com/data.json"):
@@ -178,7 +178,7 @@ có nhiều instantiation. Kiểu generic **đệ quy** vẫn bị từ chối k
 hữu hạn không biểu diễn chu trình).
 
 ```python
-use std.json
+use std/json
 
 type CauHinh derives Json:
     port: int

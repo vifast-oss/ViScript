@@ -158,7 +158,7 @@ vis run --interp hello.vis   # 참조 엔진(더 느림)
 `v0.1.0`부터 ViScript는 **기본 권한 보호(`--strict-caps`)를 켭니다**: 프로그램은 `main`에 권한 `cap[...]`를 선언하지 않으면 마음대로 파일을 읽거나 쓰거나 네트워크를 호출할 수 없습니다:
 
 ```python title="ViScript"
-use std.fs
+use std/fs
 
 fn main(data: cap[Dir] @ p"./data") -> Result[(), Error]:
     let content = fs.read("./data/notes.txt")?
@@ -368,7 +368,7 @@ Err(0으로 나누기)
 ### 내장 측정 단위와 JSON
 
 ```python title="ViScript"
-use std.json
+use std/json
 
 type Loan:
     name: str

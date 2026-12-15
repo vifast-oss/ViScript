@@ -154,9 +154,9 @@ src_path = root / "web" / "server" / "static" / "examples.json"
 entries = json.loads(src_path.read_text(encoding="utf-8"))
 
 TOPICS = {"in", "bien", "ham", "list", "chuoi", "dieu-kien", "du-lieu", "map", "cau-hinh", "tong-hop"}
-ALLOW = {"std.list", "std.str", "std.map", "std.math", "std.csv", "std.regex",
-         "std.json", "std.toml", "std.semver", "std.io", "std.time", "std.url"}
-FORBIDDEN = {"std.fs", "std.net", "std.proc", "std.sqlite", "std.env", "std.args", "std.http"}
+ALLOW = {"std/list", "std/str", "std/map", "std/math", "std/csv", "std/regex",
+         "std/json", "std/toml", "std/semver", "std/io", "std/time", "std/url"}
+FORBIDDEN = {"std/fs", "std/net", "std/proc", "std/sqlite", "std/env", "std/args", "std/http"}
 
 seen, result = set(), []
 for e in entries:
@@ -185,7 +185,7 @@ for e in entries:
         fail("level phải nguyên 1..5")
     if not (e.get("title") or "").strip() or not (e.get("description") or "").strip():
         fail("title/description rỗng")
-    uses = set(re.findall(r"use\s+(std\.[\w.]+)", code))
+    uses = set(re.findall(r"use\s+(std/[\w/]+)", code))
     bad = uses & FORBIDDEN
     if bad:
         fail(f"use bị cấm trên web MVP: {sorted(bad)}")

@@ -25,7 +25,7 @@
 `regex.find` trả `str?`, nên in ra `Some(...)`/`None`. `is_match` tiện cho validate.
 
 ```python
-use std.regex
+use std/regex
 
 fn la_sdt_vn(s: str) -> bool:
     match regex.is_match(r"^0\d{9}$", s):
@@ -46,7 +46,7 @@ fn main():
 `group(mẫu, s, i)` lấy trực tiếp nhóm `i`; `i` âm là **trap** `VS0501`.
 
 ```python
-use std.regex
+use std/regex
 
 fn main():
     let dong = "2026-12-12 ERROR mất kết nối"
@@ -66,7 +66,7 @@ Thay thế dùng `$1`/`${ten}` (không phải `\1`); `$$` là một `$` literal.
 được hiểu là regex. `replace_first` chỉ thay lần đầu.
 
 ```python
-use std.regex
+use std/regex
 
 fn main():
     let s = "An: 0901234567, Bình: 0912345678"
@@ -82,7 +82,7 @@ fn main():
 người dùng nhập). `is_valid` chỉ kiểm cú pháp, không chạy khớp.
 
 ```python
-use std.regex
+use std/regex
 
 fn main():
     print(regex.split(r",\s*", "a, b,c"))
@@ -101,7 +101,7 @@ dòng, `(?s)` `.` khớp cả xuống dòng, `(?x)` bỏ khoảng trắng/chú t
 riêng. `\w`/`\d`/`\b` chỉ ASCII: `"café"` tách bằng `\w+` sẽ mất `é`.
 
 ```python
-use std.regex
+use std/regex
 
 fn main():
     print(regex.is_match(r"(?i)^xin chao$", "XIN CHAO"))

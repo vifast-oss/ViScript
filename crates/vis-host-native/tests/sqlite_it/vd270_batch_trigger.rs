@@ -79,7 +79,7 @@ fn thay_db(src: &str, db: &Path) -> String {
 /// câu `INSERT` sau trigger chạy như câu riêng; batch trả đúng số câu (tính trigger là 1).
 #[test]
 fn trigger_nhieu_cau_case_va_cau_sau() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open_with("__DB__", true, 5000):
@@ -114,7 +114,7 @@ INSERT INTO t (a) VALUES (1);
 /// chạy. Trigger thật sự bắn sau `INSERT` (log temp có 2 hàng).
 #[test]
 fn trigger_temp_ten_va_comment() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open_with("__DB__", true, 5000):
@@ -155,7 +155,7 @@ INSERT INTO t (a) VALUES (1);
 /// nhiều câu "hợp lệ" giả.
 #[test]
 fn trigger_thieu_end_tra_err() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open_with("__DB__", true, 5000):

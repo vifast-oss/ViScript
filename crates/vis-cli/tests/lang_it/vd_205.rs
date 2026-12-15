@@ -64,7 +64,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> [(u32, String, String); 2] {
 fn decode_ok_match_json_arr() {
     let [a, b] = chay_ca_hai(
         "arr",
-        "use std.json\nfn main() -> ():\n    match json.decode(\"[1, \\\"x\\\"]\"):\n        Ok(j):\n            match j:\n                Arr(_): print(\"arr\")\n                _: print(\"other\")\n        Err(_):\n            print(\"E\")\n",
+        "use std/json\nfn main() -> ():\n    match json.decode(\"[1, \\\"x\\\"]\"):\n        Ok(j):\n            match j:\n                Arr(_): print(\"arr\")\n                _: print(\"other\")\n        Err(_):\n            print(\"E\")\n",
     );
     assert_eq!(a.0, 0, "interp: {}", a.2);
     assert_eq!(a.1, "arr\n");
@@ -78,7 +78,7 @@ fn decode_ok_match_json_arr() {
 fn decode_null_bool_num() {
     for (json, mong) in [("null", "null"), ("true", "bool"), ("1.5", "num")] {
         let src = format!(
-            "use std.json\nfn main() -> ():\n    match json.decode(\"{json}\"):\n        Ok(j):\n            match j:\n                Null: print(\"null\")\n                Bool(_): print(\"bool\")\n                Num(_): print(\"num\")\n                Str(_): print(\"str\")\n                Arr(_): print(\"arr\")\n                Obj(_): print(\"obj\")\n        Err(e):\n            print(e.message)\n"
+            "use std/json\nfn main() -> ():\n    match json.decode(\"{json}\"):\n        Ok(j):\n            match j:\n                Null: print(\"null\")\n                Bool(_): print(\"bool\")\n                Num(_): print(\"num\")\n                Str(_): print(\"str\")\n                Arr(_): print(\"arr\")\n                Obj(_): print(\"obj\")\n        Err(e):\n            print(e.message)\n"
         );
         let [a, b] = chay_ca_hai("scalar", &src);
         assert_eq!(a.1, format!("{mong}\n"), "interp json={json}: {a:?}");
@@ -92,7 +92,7 @@ fn decode_null_bool_num() {
 fn decode_err_ban_ghi_error() {
     let [a, b] = chay_ca_hai(
         "err",
-        "use std.json\nfn main() -> ():\n    match json.decode(\"nul\"):\n        Ok(_):\n            print(\"o\")\n        Err(e):\n            print(e)\n            print(e.message)\n            match e.source:\n                Some(_): print(\"s\")\n                None: print(\"none-source\")\n            match e.span:\n                Some(_): print(\"sp\")\n                None: print(\"none-span\")\n",
+        "use std/json\nfn main() -> ():\n    match json.decode(\"nul\"):\n        Ok(_):\n            print(\"o\")\n        Err(e):\n            print(e)\n            print(e.message)\n            match e.source:\n                Some(_): print(\"s\")\n                None: print(\"none-source\")\n            match e.span:\n                Some(_): print(\"sp\")\n                None: print(\"none-span\")\n",
     );
     for r in [&a, &b] {
         assert_eq!(r.0, 0, "{r:?}");
@@ -111,7 +111,7 @@ fn decode_err_ban_ghi_error() {
 fn error_record_co_du_truong() {
     let [a, b] = chay_ca_hai(
         "fields",
-        "use std.json\nfn main() -> ():\n    match json.decode(\"nul\"):\n        Ok(_): print(\"o\")\n        Err(e):\n            let m: str = e.message\n            let _s: Error? = e.source\n            let _p: Span? = e.span\n            print(\"fields-ok\")\n",
+        "use std/json\nfn main() -> ():\n    match json.decode(\"nul\"):\n        Ok(_): print(\"o\")\n        Err(e):\n            let m: str = e.message\n            let _s: Error? = e.source\n            let _p: Span? = e.span\n            print(\"fields-ok\")\n",
     );
     for r in [&a, &b] {
         assert_eq!(r.0, 0, "{r:?}");
@@ -165,7 +165,7 @@ fn error_span_chuoi_cu_bi_tu_choi() {
 fn json_encode_error_span_co_cau_truc() {
     let [a, b] = chay_ca_hai(
         "span_json",
-        "use std.json\nfn main() -> ():\n    let sp = Span(file: \"f.vis\", line: 1, col: 2, end_line: 1, end_col: 3)\n    let e = Error(message: \"m\", source: None, span: Some(sp))\n    let s = json.encode(e) else err:\n        print(\"E\")\n        return\n    print(s.contains(\"\\\"file\\\":\\\"f.vis\\\"\"))\n    print(s.contains(\"\\\"line\\\":1\"))\n    let e2 = Error(message: \"m2\", source: None, span: None)\n    let s2 = json.encode(e2) else err:\n        print(\"E\")\n        return\n    print(s2.contains(\"\\\"span\\\":null\"))\n",
+        "use std/json\nfn main() -> ():\n    let sp = Span(file: \"f.vis\", line: 1, col: 2, end_line: 1, end_col: 3)\n    let e = Error(message: \"m\", source: None, span: Some(sp))\n    let s = json.encode(e) else err:\n        print(\"E\")\n        return\n    print(s.contains(\"\\\"file\\\":\\\"f.vis\\\"\"))\n    print(s.contains(\"\\\"line\\\":1\"))\n    let e2 = Error(message: \"m2\", source: None, span: None)\n    let s2 = json.encode(e2) else err:\n        print(\"E\")\n        return\n    print(s2.contains(\"\\\"span\\\":null\"))\n",
     );
     for r in [&a, &b] {
         assert_eq!(r.0, 0, "{r:?}");
@@ -300,7 +300,7 @@ fn impl_error_du_ba_phuong_thuc_chay() {
 /// (9) `match` thiếu nhánh ⇒ VS0402 `NOT_EXHAUSTIVE` — enum `Json` bắt buột như enum thường.
 #[test]
 fn match_json_khong_du_nhanh_bao_vs0402() {
-    let src = "use std.json\nfn main() -> ():\n    match json.decode(\"1\"):\n        Ok(j):\n            match j:\n                Num(_): print(\"n\")\n        Err(_): print(\"E\")\n";
+    let src = "use std/json\nfn main() -> ():\n    match json.decode(\"1\"):\n        Ok(j):\n            match j:\n                Num(_): print(\"n\")\n        Err(_): print(\"E\")\n";
     let d = tam("khongdu");
     let p = d.join("khongdu.vis");
     std::fs::write(
@@ -322,7 +322,7 @@ fn match_json_khong_du_nhanh_bao_vs0402() {
 /// (10) `json.encode` round-trip trên cây `Json` mới — byte-đối-byte.
 #[test]
 fn encode_decode_round_trip() {
-    let src = "use std.json\nfn main() -> ():\n    let s = \"[1, true, null, 3.5]\"\n    match json.decode(s):\n        Ok(j):\n            print(json.encode(j))\n        Err(_):\n            print(\"E\")\n";
+    let src = "use std/json\nfn main() -> ():\n    let s = \"[1, true, null, 3.5]\"\n    match json.decode(s):\n        Ok(j):\n            print(json.encode(j))\n        Err(_):\n            print(\"E\")\n";
     let [a, b] = chay_ca_hai("roundtrip", src);
     for r in [&a, &b] {
         assert_eq!(r.0, 0, "{r:?}");
@@ -674,7 +674,7 @@ fn none_tran_cho_option_la_ok() {
 fn json_encode_owned_value_engine_parity() {
     let [a, b] = chay_ca_hai(
         "json_owned",
-        "use std.json\nfn main() -> ():\n    print(json.encode(Arr([])))\n    print(json.encode(Str(\"x\")))\n    print(json.encode(Num(1)))\n    print(json.encode(Obj({\"k\": Num(1)})))\n",
+        "use std/json\nfn main() -> ():\n    print(json.encode(Arr([])))\n    print(json.encode(Str(\"x\")))\n    print(json.encode(Num(1)))\n    print(json.encode(Obj({\"k\": Num(1)})))\n",
     );
     let ky_vong = "Ok([])\nOk(\"x\")\nOk(1)\nOk({\"k\":1})\n";
     assert_eq!(a.1, ky_vong, "interp phải in kỳ vọng; stderr={}", a.2);
@@ -743,12 +743,12 @@ fn main_result_err_exits_1_engine_parity() {
     for (tag, src, mong) in [
         (
             "main_err",
-            "use std.json\nfn main() -> Result[int, str]:\n    Err(\"that bai\")\n",
+            "use std/json\nfn main() -> Result[int, str]:\n    Err(\"that bai\")\n",
             1u32,
         ),
         (
             "main_ok",
-            "use std.json\nfn main() -> Result[int, str]:\n    Ok(0)\n",
+            "use std/json\nfn main() -> Result[int, str]:\n    Ok(0)\n",
             0u32,
         ),
         ("main_unit", "fn main() -> ():\n    print(\"h\")\n", 0u32),

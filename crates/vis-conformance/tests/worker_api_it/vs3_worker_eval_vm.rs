@@ -156,7 +156,7 @@ fn main():
     print(await t)
 "#;
 
-const HOST_FS: &str = r#"use std.fs
+const HOST_FS: &str = r#"use std/fs
 
 async fn doc() -> int:
     let _ = fs.current_dir()

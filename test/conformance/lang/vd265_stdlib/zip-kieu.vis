@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.list
+use std/list
 
 fn main():
     let z: list[list[int]] = list.zip([1, 2], [3, 4])

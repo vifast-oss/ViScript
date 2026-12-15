@@ -599,7 +599,7 @@ fn t1_connect_refused_both_engines() {
     drop(l); // không còn ai listen ⇒ connect bị từ chối
 
     let src = format!(
-        r#"use std.net
+        r#"use std/net
 
 async fn c() -> int:
     let r = net.connect_timeout("127.0.0.1:{port}", 1500)
@@ -633,7 +633,7 @@ fn run_connect_write(is_i: bool) -> (FrameOutput, Vec<u8>) {
     let addr = l.local_addr().unwrap();
     let (srv, rx) = reader_server(l, 0, 1024, 0);
     let src = format!(
-        r#"use std.net
+        r#"use std/net
 
 async fn c() -> int:
     print("C:pre")
@@ -682,7 +682,7 @@ fn t2_connect_then_write_real_both_engines() {
 fn t3_peer_reads_slowly_both_engines() {
     let expected = payload(4096);
     let src = format!(
-        r#"use std.net
+        r#"use std/net
 
 async fn w() -> int:
     let r = net.write("C1", "{data}")
@@ -730,7 +730,7 @@ fn t4_large_write_backpressure_no_duplicate_both_engines() {
     const N: usize = 1_048_576; // 1 MiB — vượt xa send buffer ⇒ bắt buộc partial write
     let expected = payload(N);
     let src = format!(
-        r#"use std.net
+        r#"use std/net
 
 async fn w() -> int:
     print("W:pre")
@@ -784,7 +784,7 @@ fn main():
 fn t5_close_while_write_in_flight_both_engines() {
     let expected = payload(1_048_576);
     let src = format!(
-        r#"use std.net
+        r#"use std/net
 
 async fn w() -> int:
     print("W:pre")
@@ -841,7 +841,7 @@ fn main():
 fn t6_other_task_progresses_during_write_both_engines() {
     let expected = payload(1_048_576);
     let src = format!(
-        r#"use std.net
+        r#"use std/net
 
 async fn a() -> int:
     print("A:pre")
@@ -895,7 +895,7 @@ fn main():
 fn t7_other_task_progresses_during_connect_both_engines() {
     fn src_for(addr: SocketAddr) -> String {
         format!(
-            r#"use std.net
+            r#"use std/net
 
 async fn a() -> int:
     print("A:pre")
@@ -954,8 +954,8 @@ fn main():
 fn t8_write_timeout_is_bounded_and_cleans_up() {
     vis_core::reactor::frame_net_set_write_timeout(Some(300));
     // 4 MiB sinh bởi `str.repeat` ⇒ chắc chắn vượt send buffer dù peer không đọc.
-    let src = r#"use std.net
-use std.str
+    let src = r#"use std/net
+use std/str
 
 async fn w() -> int:
     let data = str.repeat("0123456789", 400000)

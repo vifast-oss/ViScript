@@ -18,7 +18,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `330d86c`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.path, lời gọi is_absolute
+//! $ vis check probe.vis                    # có use std/path, lời gọi is_absolute
 //! not ok 1 - probe.vis
 //! # VS0301 module `std.path` không có hàm `is_absolute`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2
@@ -158,7 +158,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn tuyet_doi_posix_va_hai_slash() {
     dung(
         "pia-tuyet-doi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_absolute("/"))
@@ -184,7 +184,7 @@ fn main():
 fn rong_va_tuong_doi_thuong() {
     dung(
         "pia-rong",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_absolute(""))
@@ -206,7 +206,7 @@ fn main():
 fn cham_va_cham_cham() {
     dung(
         "pia-cham",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_absolute("."))
@@ -229,7 +229,7 @@ fn main():
 fn trung_khit_is_abs() {
     dung(
         "pia-trung-khit",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     let ps = ["", "/", "a", "a/b", "/a", "/a/b", "//", "//a", ".", "..", "../a", "đ😀"]
@@ -249,7 +249,7 @@ fn main():
 fn backslash_va_nul_thuong() {
     dung(
         "pia-backslash",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_absolute("a\\b"))
@@ -275,7 +275,7 @@ fn main():
 fn unicode_giu_nguyen_scalar() {
     dung(
         "pia-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_absolute("thư/mục/tệp.txt"))
@@ -309,7 +309,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "pia-sugar-co-use",
-            "use std.path\n\nfn main():\n    print(\"a\".is_absolute())\n",
+            "use std/path\n\nfn main():\n    print(\"a\".is_absolute())\n",
         ),
     ] {
         tu_choi(tag, src, "VS0403");
@@ -329,7 +329,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("pia-arity-0", "path.is_absolute()", "VS0401"),
         ("pia-arity-2", "path.is_absolute(\"a\", \"b\")", "VS0401"),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -344,7 +344,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "pia-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.is_absolute(""))

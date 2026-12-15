@@ -127,7 +127,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// nguyên chữ hoa/thường (`Alpha`).
 #[test]
 fn rong_va_bang_view_sap_byte() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -159,7 +159,7 @@ fn main():
 /// `sqlite_`) vẫn xuất hiện — escape `_` chỉ loại đúng tiền tố `sqlite_`.
 #[test]
 fn bang_tam_va_noi_bo() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -192,7 +192,7 @@ fn main():
 /// không trap, không panic.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -230,7 +230,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "sqlite.tables()", "VS0401"),
         ("arity-2", "sqlite.tables(\"a\", \"b\")", "VS0401"),
     ] {
-        let src = format!("use std.sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

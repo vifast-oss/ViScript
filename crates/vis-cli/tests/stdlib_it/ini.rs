@@ -10,8 +10,8 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.ini
-use std.map
+use std/ini
+use std/map
 
 fn main():
     let src = "; c\nroot=1\n[srv]\nhost=127.0.0.1\nport=8080\n[a.b]\nx='giữ ; #'\n"

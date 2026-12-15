@@ -313,7 +313,7 @@ fn cai_http(d: &Path, ver: &str) {
 /// Ghi một gói tối giản vào registry tạm (nội dung đã chuẩn hoá — một LF cuối).
 fn ghi_goi_vong(reg: &Path, ten: &str, dep: &str) {
     let src = format!(
-        "# SPDX-License-Identifier: MIT OR Apache-2.0\n\nuse pkg.{dep}\n\npub fn f{ten}() -> int:\n    1\n"
+        "# SPDX-License-Identifier: MIT OR Apache-2.0\n\nuse pkg/{dep}\n\npub fn f{ten}() -> int:\n    1\n"
     );
     let sha = hex(&vis_bytecode::source_hash(&src));
     let goc = reg.join(ten).join("1.0.0");
@@ -324,14 +324,14 @@ fn ghi_goi_vong(reg: &Path, ten: &str, dep: &str) {
     ghi(&goc.join("manifest.json"), &man);
 }
 
-/// Ca 7 (CLI) — `use pkg.http` chạy thật; interp và VM (`--no-cache`) cùng byte.
+/// Ca 7 (CLI) — `use pkg/http` chạy thật; interp và VM (`--no-cache`) cùng byte.
 #[test]
 fn use_pkg_chay_that() {
     let d = tmp_dir("use-chay");
     cai_http(&d, "1.0.0");
     ghi(
         &d.join("app.vis"),
-        "from pkg.http use http_version\n\nprint(http_version())\n",
+        "from pkg/http use http_version\n\nprint(http_version())\n",
     );
     for args in [
         vec!["run", "--no-strict-caps", "app.vis"],
@@ -351,7 +351,7 @@ fn pkg_bi_sua_bao_vs0707() {
     cai_http(&d, "1.0.0");
     ghi(
         &d.join("app.vis"),
-        "from pkg.http use http_version\n\nprint(http_version())\n",
+        "from pkg/http use http_version\n\nprint(http_version())\n",
     );
     let tep = d.join(".vis/pkg/http/1.0.0/src/main.vis");
     let cu = doc(&tep);
@@ -368,7 +368,7 @@ fn pkg_bi_sua_bao_vs0707() {
 #[test]
 fn pkg_chua_cai() {
     let d = tmp_dir("use-chua-cai");
-    ghi(&d.join("app.vis"), "use pkg.http\n\nprint(1)\n");
+    ghi(&d.join("app.vis"), "use pkg/http\n\nprint(1)\n");
     let (code, _out, err) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code, 2, "stderr: {err}");
     assert!(err.contains("chưa cài gói `http`"), "stderr: {err}");
@@ -405,7 +405,7 @@ fn hai_goi_cung_ten_tep() {
     assert_eq!(c, 0, "cài util: {e}");
     ghi(
         &d.join("app.vis"),
-        "from pkg.http use http_version\nfrom pkg.util use util_version\n\nprint(http_version() + util_version())\n",
+        "from pkg/http use http_version\nfrom pkg/util use util_version\n\nprint(http_version() + util_version())\n",
     );
     let (code, out, err) = vis(&d, &["run", "--no-strict-caps", "--dump-deps", "app.vis"]);
     assert_eq!(code, 0, "stderr: {err}");
@@ -433,7 +433,7 @@ fn pkg_vong_lap() {
         &["pkg", "add", "a@1.0.0", "--registry", reg.to_str().unwrap()],
     );
     assert_eq!(code, 0, "cài a: {err}");
-    ghi(&d.join("app.vis"), "from pkg.a use fa\n\nprint(fa())\n");
+    ghi(&d.join("app.vis"), "from pkg/a use fa\n\nprint(fa())\n");
     let (code2, _out, err2) = vis(&d, &["run", "--no-strict-caps", "app.vis"]);
     assert_eq!(code2, 2, "stderr: {err2}");
     assert!(err2.contains("VS0702"), "stderr: {err2}");
@@ -460,7 +460,7 @@ fn add_fixture(d: &Path, spec: &str) -> (i32, String, String) {
 
 fn chuong_trinh_use(d: &Path, ten: &str) -> PathBuf {
     let p = d.join("main.vis");
-    ghi(&p, &format!("use pkg.{ten}\nprint(1)\n"));
+    ghi(&p, &format!("use pkg/{ten}\nprint(1)\n"));
     p
 }
 
@@ -511,7 +511,7 @@ fn lock_cu_khong_entry_van_chay() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// (d) `pkg remove` xoá lock + `.vis/pkg` + blob **không còn dùng**; chạy lại `use pkg.x` ⇒ `VS0701`.
+/// (d) `pkg remove` xoá lock + `.vis/pkg` + blob **không còn dùng**; chạy lại `use pkg/x` ⇒ `VS0701`.
 #[test]
 fn remove_xoa_lock_store_va_bao_chua_cai() {
     let d = tmp_dir("remove");

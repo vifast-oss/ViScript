@@ -330,7 +330,7 @@ fn gan_long_goc_let_bao_bat_bien_hai_duong() {
 #[test]
 fn std_khong_nhan_tham_so_ten() {
     let d = tam("std-ten");
-    let src = "use std.list\nprint(list.sort_by([3, 1, 2], x => 0 - x, --desc))\n";
+    let src = "use std/list\nprint(list.sort_by([3, 1, 2], x => 0 - x, --desc))\n";
     let (c, o, e) = hai_duong(&d, "stdten", src);
     assert_eq!(c, 2, "stdout: {o:?} stderr: {e}");
     assert!(e.contains("VS0401"), "stderr: {e}");

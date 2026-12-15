@@ -19,7 +19,7 @@ Chạy việc định kỳ (fixed-rate, khoá chống chồng, timer/cron):
 - Mốc trước 1970 là số âm; `format_utc` vẫn in đúng.
 
 ```python
-use std.time
+use std/time
 
 fn main():
     let ms = match time.from_utc(2024, 2, 29, 23, 59, 59, 999):
@@ -46,7 +46,7 @@ fn main():
   phải dùng hết chuỗi; thiếu/thừa/ngoài biên ⇒ `Err`. Không có múi giờ — mốc trả về là UTC.
 
 ```python
-use std.time
+use std/time
 
 fn main():
     let ms = match time.from_utc(2026, 12, 12, 9, 30, 0, 0):
@@ -73,7 +73,7 @@ fn main():
 - Chữ `T`/`t` bắt buộc; thiếu múi giờ, ký tự thừa, thành phần ngoài biên ⇒ `Err`.
 
 ```python
-use std.time
+use std/time
 
 fn main():
     match time.parse_utc("2026-12-12T09:30:00Z"):
@@ -98,7 +98,7 @@ fn main():
   thời lượng âm ⇒ `Err`.
 
 ```python
-use std.time
+use std/time
 
 fn main():
     for s in ["1h 30m", "90061001ms", "1.5s", "-5m"]:
@@ -119,7 +119,7 @@ fn main():
   `let dau_ngay = ms // 86_400_000 * 86_400_000`.
 
 ```python
-use std.time
+use std/time
 
 fn main():
     let t0 = time.monotonic_ms()
@@ -169,7 +169,7 @@ Ba hàm thuần UTC, **không** tzdb, dải năm `0000..=9999` (ADR-017, `VD-765
   `day` (1..31), `hour`, `minute`, `second`, `millisecond`, `weekday`.
 
 ```python
-use std.time
+use std/time
 
 fn main():
     print(time.weekday(0))            # 3 — 1970-01-01 là thứ Năm

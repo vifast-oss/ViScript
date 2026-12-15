@@ -12,7 +12,7 @@
 //!   danh sách (`min([0.0, -0.0])` ⇒ `Some(+0)`, `min([-0.0, 0.0])` ⇒ `Some(-0)`).
 //! - Chữ ký `(list[float]) -> float?` (`Ty::OptFloat` → `Option[float]`); sai kiểu ⇒ `VS0412`,
 //!   sai arity ⇒ `VS0401`; kết quả `float?` **không** gán được `int`/`float`.
-//! - Sugar R5c `xs.min_float()`/`xs.max_float()` ≡ lời gọi module, không cần `use std.list`.
+//! - Sugar R5c `xs.min_float()`/`xs.max_float()` ≡ lời gọi module, không cần `use std/list`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so **byte** stdout/stderr/exit.
 //!
@@ -21,7 +21,7 @@
 //! ```text
 //! $ cargo test -p vis-cli --test vd270_minmax_float
 //! test result: FAILED. 0 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out
-//! $ vis check probe.vis                  # probe: print(list.min_float(xs)), có use std.list
+//! $ vis check probe.vis                  # probe: print(list.min_float(xs)), có use std/list
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -151,7 +151,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn rong_tra_none() {
     dung(
         "rong",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let r: list[float] = []
@@ -173,7 +173,7 @@ fn main():
 fn mot_phan_tu() {
     dung(
         "mot",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     print(list.min_float([1.5]))
@@ -196,7 +196,7 @@ fn main():
 fn co_ban_tron() {
     dung(
         "tron",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let xs: list[float] = [3.0, 1.0, 2.0]
@@ -223,7 +223,7 @@ fn main():
 fn inf_so_binh_thuong() {
     dung(
         "inf",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let inf = 1.0 / 0.0
@@ -249,7 +249,7 @@ fn main():
 fn nan_tra_none() {
     dung(
         "nan",
-        r#"use std.list
+        r#"use std/list
 
 fn main():
     let nan = 0.0 / 0.0
@@ -278,7 +278,7 @@ fn main():
 fn zero_giu_dau_va_vi_tri_dau() {
     dung(
         "zero",
-        r#"use std.list
+        r#"use std/list
 
 fn dau(v: float?) -> str:
     match v:
@@ -313,7 +313,7 @@ fn main():
 // 7 — `float?` là `Option[float]` thật; sugar R5c
 // ===========================================================================
 
-/// Kết quả gán được `float?`, `match Some/None` chạy; sugar không cần `use std.list`, kể cả
+/// Kết quả gán được `float?`, `match Some/None` chạy; sugar không cần `use std/list`, kể cả
 /// trên biến `list[float]` và literal.
 #[test]
 fn option_that_va_sugar_phuong_thuc() {
@@ -359,7 +359,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             ("sugar-kieu", format!("[1, 2].{ham}()"), "VS0403"),
             ("sugar-arity", format!("[1.0, 2.0].{ham}(1)"), "VS0401"),
         ] {
-            let src = format!("use std.list\n\nfn main():\n    let x = {call}\n    print(x)\n");
+            let src = format!("use std/list\n\nfn main():\n    let x = {call}\n    print(x)\n");
             tu_choi(&format!("{ham}-{tag}"), &src, ma);
         }
     }
@@ -372,7 +372,7 @@ fn sai_kieu_ket_qua_bi_chan() {
         tu_choi(
             &format!("{ham}-ket-qua-sang-int"),
             &format!(
-                "use std.list\n\nfn main():\n    let x: int = list.{ham}([1.0, 2.0])\n    print(x)\n"
+                "use std/list\n\nfn main():\n    let x: int = list.{ham}([1.0, 2.0])\n    print(x)\n"
             ),
             "VS0412",
         );

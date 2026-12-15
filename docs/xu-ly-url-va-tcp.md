@@ -21,7 +21,7 @@ query/fragment` (vắng ⇒ `""`); không percent-decode thành phần. `url.joi
 3986, **base phải tuyệt đối** (có scheme), nếu không ⇒ `Err`.
 
 ```python
-use std.url
+use std/url
 
 fn main():
     let u = match url.parse("https://user:pass@example.com:8080/a/b?x=1&y=2#top"):
@@ -46,7 +46,7 @@ fn main():
   round-trip có thể đổi thứ tự/`+`.
 
 ```python
-use std.url
+use std/url
 
 fn main():
     let q = url.parse_query("a=1&b=hai+ba&c=%C3%A9")
@@ -61,7 +61,7 @@ fn main():
 hỏng/byte không UTF-8. Đừng encode chuỗi đã encode — `%` sẽ thành `%25`.
 
 ```python
-use std.url
+use std/url
 
 fn main():
     print(url.encode("a b/c?"))
@@ -82,7 +82,7 @@ Một tiến trình, không cần thread/spawn: `listen("127.0.0.1:0")` chọn c
 Khai `cap[Net] @ "127.0.0.1"` để strict-caps cho phép loopback.
 
 ```python
-use std.net
+use std/net
 
 fn phuc_vu() -> Result[(), Error]:
     let l = net.listen("127.0.0.1:0")?
@@ -117,7 +117,7 @@ Chạy thử: `vis run tcp.vis` (cap đã khai) hoặc `--no-strict-caps` khi h�
 - Địa chỉ IPv6 phải `[::1]:port`; host remote bị chặn ở cả quyền lẫn kiểm loopback.
 
 ```python
-use std.url
+use std/url
 
 fn main():
     match url.parse("http://[::1]:8080/x"):

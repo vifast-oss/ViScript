@@ -138,7 +138,7 @@ fn size_dem_byte_va_bien_rong_mot() {
         &d,
         "size",
         &format!(
-            "use std.fs\nfn main() -> ():\n    for p in [\"{}\", \"{}\", \"{}\", \"{}\"]:\n        match fs.size(p):\n            Ok(n):\n                print(n)\n            Err(e):\n                print(\"err\")\n",
+            "use std/fs\nfn main() -> ():\n    for p in [\"{}\", \"{}\", \"{}\", \"{}\"]:\n        match fs.size(p):\n            Ok(n):\n                print(n)\n            Err(e):\n                print(\"err\")\n",
             duong(&rong),
             duong(&mot),
             duong(&utf8),
@@ -162,7 +162,7 @@ fn size_thu_muc_va_thieu_la_err() {
         &d,
         "size-err",
         &format!(
-            "use std.fs\nfn main() -> ():\n    match fs.size(\"{}\"):\n        Ok(n):\n            print(\"dir-ok\")\n        Err(e):\n            print(\"dir-err\")\n    match fs.size(\"{}\"):\n        Ok(n):\n            print(\"thieu-ok\")\n        Err(e):\n            print(\"thieu-err\")\n    print(\"xong\")\n",
+            "use std/fs\nfn main() -> ():\n    match fs.size(\"{}\"):\n        Ok(n):\n            print(\"dir-ok\")\n        Err(e):\n            print(\"dir-err\")\n    match fs.size(\"{}\"):\n        Ok(n):\n            print(\"thieu-ok\")\n        Err(e):\n            print(\"thieu-err\")\n    print(\"xong\")\n",
             duong(&thu_muc),
             duong(&thieu)
         ),
@@ -188,7 +188,7 @@ fn predicate_tep_thu_muc_va_thieu() {
         &d,
         "pred",
         &format!(
-            "use std.fs\nfn main() -> ():\n    for p in [\"{tep}\", \"{dir}\", \"{thieu}\"]:\n        match fs.is_file(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n        match fs.is_dir(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n",
+            "use std/fs\nfn main() -> ():\n    for p in [\"{tep}\", \"{dir}\", \"{thieu}\"]:\n        match fs.is_file(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n        match fs.is_dir(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n",
             tep = duong(&tep),
             dir = duong(&thu_muc),
             thieu = duong(&thieu)
@@ -219,7 +219,7 @@ fn symlink_khong_phai_tep_cung_khong_phai_thu_muc() {
         &d,
         "sym",
         &format!(
-            "use std.fs\nfn main() -> ():\n    for p in [\"{}\", \"{}\"]:\n        match fs.is_file(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n        match fs.is_dir(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n        match fs.size(p):\n            Ok(n):\n                print(n)\n            Err(e):\n                print(\"size-err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n",
+            "use std/fs\nfn main() -> ():\n    for p in [\"{}\", \"{}\"]:\n        match fs.is_file(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n        match fs.is_dir(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n        match fs.size(p):\n            Ok(n):\n                print(n)\n            Err(e):\n                print(\"size-err\")\n    match fs.read(\"{}\"):\n        Ok(s):\n            print(s)\n        Err(e):\n            print(\"read-err\")\n",
             duong(&link_tep),
             duong(&link_thu_muc),
             duong(&link_tep)
@@ -244,7 +244,7 @@ fn mock_host_metadata() {
         &d,
         "mock",
         mock,
-        "use std.fs\nfn main() -> ():\n    for p in [\"a.txt\", \"utf8.txt\", \"thu-muc\", \"thieu\"]:\n        match fs.is_file(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n        match fs.is_dir(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n        match fs.size(p):\n            Ok(n):\n                print(n)\n            Err(e):\n                print(\"size-err\")\n",
+        "use std/fs\nfn main() -> ():\n    for p in [\"a.txt\", \"utf8.txt\", \"thu-muc\", \"thieu\"]:\n        match fs.is_file(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n        match fs.is_dir(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n        match fs.size(p):\n            Ok(n):\n                print(n)\n            Err(e):\n                print(\"size-err\")\n",
     );
     assert_eq!(
         o,
@@ -264,7 +264,7 @@ fn quyen_doc_trong_root_khong_can_write() {
     std::fs::write(root.join("a.txt"), "abc").expect("tệp");
     let r = duong(&root);
     let src = format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.size(\"{r}/a.txt\"):\n        Ok(n):\n            print(n)\n        Err(e):\n            print(\"err\")\n    match fs.is_file(\"{r}/a.txt\"):\n        Ok(b):\n            print(b)\n        Err(e):\n            print(\"err\")\n    match fs.is_dir(\"{r}\"):\n        Ok(b):\n            print(b)\n        Err(e):\n            print(\"err\")\n"
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.size(\"{r}/a.txt\"):\n        Ok(n):\n            print(n)\n        Err(e):\n            print(\"err\")\n    match fs.is_file(\"{r}/a.txt\"):\n        Ok(b):\n            print(b)\n        Err(e):\n            print(\"err\")\n    match fs.is_dir(\"{r}\"):\n        Ok(b):\n            print(b)\n        Err(e):\n            print(\"err\")\n"
     );
     viet_tep(&d.join("f.vis"), &src);
     for args in [
@@ -294,7 +294,7 @@ fn quyen_ngoai_root_bi_chan() {
     ];
     for (i, op) in ops.iter().enumerate() {
         let src = format!(
-            "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match {op}:\n        Ok(v):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
+            "use std/fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match {op}:\n        Ok(v):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
         );
         viet_tep(&d.join("f.vis"), &src);
         let r1 = chay(&d, &["run", "--strict-caps", "f.vis"]);

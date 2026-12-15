@@ -181,8 +181,8 @@ fn goi_that_tra_tuyet_doi_va_ton_tai() {
     } else {
         canon(&d)
     };
-    let src = r#"use std.fs
-use std.path
+    let src = r#"use std/fs
+use std/path
 
 fn main():
     match fs.current_dir():
@@ -207,7 +207,7 @@ fn main():
 #[test]
 fn kieu_tra_khop_result_str_error() {
     let d = tam("kieu-tra");
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn lay() -> Result[str, Error]:
     return fs.current_dir()
@@ -236,7 +236,7 @@ fn mock_luon_err_tat_dinh() {
     let mock = r#"{ "files": { "a.txt": "abc" }, "dirs": { "thu-muc": [] } }"#;
     let m = d.join("mock.json");
     std::fs::write(&m, mock).expect("ghi kịch bản mock");
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     for i in [0, 1]:
@@ -284,7 +284,7 @@ fn main():
 // ===========================================================================
 
 /// `current_dir` **không** phải sugar (giống mọi hàm `fs`): `str` không có trường `current_dir`
-/// ⇒ `VS0403`, kể cả khi đã `use std.fs`; gọi đúng dạng `fs.current_dir()` mới là hàm.
+/// ⇒ `VS0403`, kể cả khi đã `use std/fs`; gọi đúng dạng `fs.current_dir()` mới là hàm.
 #[test]
 fn khong_sugar_module_only() {
     let d = tam("sugar");
@@ -299,7 +299,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "sugar-co-use",
-            "use std.fs\n\nfn main():\n    print(\"a\".current_dir())\n",
+            "use std/fs\n\nfn main():\n    print(\"a\".current_dir())\n",
         ),
     ] {
         tu_choi(&d, tag, src, "VS0403");
@@ -333,7 +333,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             "VS0412",
         ),
     ] {
-        let src = format!("use std.fs\n\nfn main():\n    {body}\n");
+        let src = format!("use std/fs\n\nfn main():\n    {body}\n");
         tu_choi(&d, tag, &src, ma);
     }
     let _ = std::fs::remove_dir_all(&d);
@@ -403,7 +403,7 @@ fn cwd_bi_xoa_la_err_khong_trap() {
     let prog = d.join("p.vis");
     viet_tep(
         &prog,
-        r#"use std.fs
+        r#"use std/fs
 
 fn main():
     match fs.current_dir():
@@ -445,7 +445,7 @@ fn cwd_khong_utf8_la_err_khong_trap() {
     let prog = d.join("p.vis");
     viet_tep(
         &prog,
-        r#"use std.fs
+        r#"use std/fs
 
 fn main():
     match fs.current_dir():

@@ -89,10 +89,10 @@ impl HItem {
             HItem::Extern(x) => format!("(extern {})", x.name),
             HItem::Const(c) => format!("(const {} = {})", c.name, c.value.sexp()),
             HItem::Use(u) => match u.mode {
-                UseMode::Namespace => format!("(use {})", u.path.join(".")),
+                UseMode::Namespace => format!("(use {})", u.path.join("/")),
                 UseMode::From => format!(
                     "(from {} use {}{})",
-                    u.path.join("."),
+                    u.path.join("/"),
                     u.item.clone().unwrap_or_default(),
                     u.alias
                         .as_deref()
@@ -268,6 +268,8 @@ pub struct HUse {
     pub item: Option<String>,
     /// Bí danh `as`.
     pub alias: Option<String>,
+    /// **ST-872b (VD-896)**: khai báo có `pub` (facade re-export).
+    pub is_pub: bool,
     pub span: Span,
 }
 

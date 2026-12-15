@@ -39,7 +39,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn find_position_any_all_parity() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     let xs = [3, 1, 4]
@@ -81,8 +81,8 @@ fn main():
 
 #[test]
 fn keys_sorted_va_reverse_parity() {
-    let src = r#"use std.map
-use std.str
+    let src = r#"use std/map
+use std/str
 
 fn main():
     let m = {"b": 2, "a": 1, "c": 3}
@@ -113,8 +113,8 @@ fn main():
 /// **ST-793** — `list.min_max` + `map.values_sorted`: parity interp ≡ VM, rỗng ⇒ `None`/`[]`.
 #[test]
 fn st793_min_max_values_sorted_parity() {
-    let src = r#"use std.list
-use std.map
+    let src = r#"use std/list
+use std/map
 
 fn main():
     print(list.min_max([3, 1, 4]))

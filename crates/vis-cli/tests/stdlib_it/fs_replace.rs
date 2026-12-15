@@ -19,10 +19,10 @@ fn tam(tag: &str) -> PathBuf {
 
 fn chay(tag: &str, vm: bool) -> (i32, String, String) {
     let d = tam(tag);
-    let src = r#"use std.env
-use std.fs
-use std.path
-use std.rand
+    let src = r#"use std/env
+use std/fs
+use std/path
+use std/rand
 
 fn main():
     let base = match env.temp_dir():

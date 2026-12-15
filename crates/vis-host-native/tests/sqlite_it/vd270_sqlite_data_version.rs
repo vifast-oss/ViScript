@@ -147,7 +147,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// transaction **của chính connection** **không** đổi `data_version`; truy vấn chỉ đọc vẫn chạy.
 #[test]
 fn khoi_tao_1_va_ghi_ddl_cua_minh_khong_doi() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -208,7 +208,7 @@ fn main():
 /// đường đọc `PRAGMA data_version`.
 #[test]
 fn tvf_trung_ten_khong_che_pragma() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -241,7 +241,7 @@ fn main():
 /// giá trị của connection thứ nhất (và ghi của chính nó cũng không đổi giá trị của nó).
 #[test]
 fn memory_hai_connection_doc_lap() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -287,7 +287,7 @@ fn connection_thu_hai_commit_doi_gia_tri() {
         // chứa dấu `"` nên không cần escape thêm.
         let db = db.display().to_string().replace('\\', "/");
         let src = format!(
-            r#"use std.sqlite
+            r#"use std/sqlite
 
 fn main():
     let db = "{db}"
@@ -374,7 +374,7 @@ fn main():
 /// — không trap, không panic.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -412,7 +412,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "sqlite.data_version()", "VS0401"),
         ("arity-2", "sqlite.data_version(\"h\", \"x\")", "VS0401"),
     ] {
-        let src = format!("use std.sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

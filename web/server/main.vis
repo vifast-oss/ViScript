@@ -17,18 +17,18 @@
 # STATIC_DIR (mặc định ./web/dist), SITE_HOST (mặc định viscript.vifast.org).
 # Chạy: ./vis run --no-strict-caps web/server/main.vis
 
-use std.bytes
-use std.crypto
-use std.env
-use std.fs
-use std.http
-use std.io
-use std.list
-use std.map
-use std.sqlite
-use std.str
-use std.time
-use std.url
+use std/bytes
+use std/crypto
+use std/env
+use std/fs
+use std/http
+use std/io
+use std/list
+use std/map
+use std/sqlite
+use std/str
+use std/time
+use std/url
 from ./lib/db use mo
 from ./lib/i18n use tai_i18n
 from ./lib/headers use bao_mat

@@ -10,8 +10,8 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.env
-use std.map
+use std/env
+use std/map
 
 fn main():
     print(env.get_or("VIS_KHONG_TON_TAI_XYZ", "mặc định"))

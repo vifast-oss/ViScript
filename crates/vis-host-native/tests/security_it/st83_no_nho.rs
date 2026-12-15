@@ -62,7 +62,7 @@ fn exists_ngoai_quyen_trap() {
     ghi(
         &d.join("f.vis"),
         &format!(
-            "use std.fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    print(fs.exists(\"{}\"))\n",
+            "use std/fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    print(fs.exists(\"{}\"))\n",
             r.display().to_string().replace('\\', "/"),
             ngoai.display().to_string().replace('\\', "/")
         ),
@@ -88,7 +88,7 @@ fn exists_trong_quyen_tra_bool() {
     ghi(
         &d.join("f.vis"),
         &format!(
-            "use std.fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    print(fs.exists(\"{}/a.txt\"))\n    print(fs.exists(\"{}/khong.txt\"))\n",
+            "use std/fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    print(fs.exists(\"{}/a.txt\"))\n    print(fs.exists(\"{}/khong.txt\"))\n",
             r.display().to_string().replace('\\', "/"),
             r.display().to_string().replace('\\', "/"),
             r.display().to_string().replace('\\', "/")
@@ -107,7 +107,7 @@ fn exists_strict_khong_cap_trap() {
     ghi(&d.join("a.txt"), "x");
     ghi(
         &d.join("f.vis"),
-        "use std.fs\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n",
+        "use std/fs\n\nfn main():\n    print(fs.exists(\"a.txt\"))\n",
     );
     let (c, out, err) = ca(&d, &["--strict-caps"]);
     assert_eq!(c, 2, "stderr: {err}");

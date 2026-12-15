@@ -246,7 +246,7 @@ fn c4_unawaited_task_still_final_joined() {
 // (3) Handle ngôn ngữ (net "C<n>") sống qua lần task kết thúc — KHÔNG bị đóng.
 // ===========================================================================
 
-const P_SHARED_HANDLE: &str = r#"use std.net
+const P_SHARED_HANDLE: &str = r#"use std/net
 
 async fn first() -> int:
     let r = net.read("C1", 8, 1000)
@@ -486,7 +486,7 @@ fn c8_timeout_deregisters_once_no_late_wake() {
 fn c9_error_during_wait_deregisters_once_and_cannot_wake_wrong_task() {
     // Fake reactor: event Error cho key0 (task A) + event Ready cho key1 (task B).
     // Error ⇒ Result.Err đúng một lần; event key0 lặp/gen lệch ⇒ stale, không wake nhầm B.
-    let src = r#"use std.net
+    let src = r#"use std/net
 
 async fn a() -> int:
     let r = net.read("A", 8, 1000)

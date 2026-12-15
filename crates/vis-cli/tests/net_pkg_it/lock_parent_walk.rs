@@ -72,7 +72,7 @@ fn symlink(tu: &Path, den: &Path) {
 }
 
 /// Nội dung chương trình mẫu: in `http_version()` của gói `http@1.0.0` ⇒ `100`.
-const APP: &str = "from pkg.http use http_version\n\nprint(http_version())\n";
+const APP: &str = "from pkg/http use http_version\n\nprint(http_version())\n";
 
 /// (a) Lock ngay tại `main_dir` — hành vi **đồng nhất từng byte** với v1.0.0 (interp + VM).
 #[test]
@@ -96,7 +96,7 @@ fn khoa_tai_main_dir_dong_nhat_voi_v10() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// (b) `src/app/main.vis` nạp `use pkg.http` từ `vis.lock` ở cha 3 bậc; `rel` trong `--dump-deps`
+/// (b) `src/app/main.vis` nạp `use pkg/http` từ `vis.lock` ở cha 3 bậc; `rel` trong `--dump-deps`
 /// vẫn là `pkg/http/1.0.0/src/main.vis` (không bị rớt về `main.vis`).
 #[test]
 fn khoa_cha_2_3_bac_nap_duoc() {

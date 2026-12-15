@@ -109,7 +109,7 @@ fn hai_duong_mock(d: &Path, tag: &str, mock: &str, src: &str) -> String {
 /// Chương trình in **độ dài + từng mục** của `fs.walk(path)`.
 fn ct_walk(p: &Path) -> String {
     format!(
-        "use std.fs\nfn main() -> ():\n    match fs.walk(\"{}\"):\n        Ok(xs):\n            print(xs.len())\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"loi\")\n",
+        "use std/fs\nfn main() -> ():\n    match fs.walk(\"{}\"):\n        Ok(xs):\n            print(xs.len())\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"loi\")\n",
         duong(p)
     )
 }
@@ -203,7 +203,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("kieu", "fs.walk(1)", "VS0412"),
         ("arity", "fs.walk()", "VS0401"),
     ] {
-        let src = format!("use std.fs\nfn main() -> ():\n    let x = {call}\n    print(\"x\")\n");
+        let src = format!("use std/fs\nfn main() -> ():\n    let x = {call}\n    print(\"x\")\n");
         let p = d.join(format!("{tag}.vis"));
         viet_tep(&p, &src);
         let r1 = vis(&[
@@ -252,7 +252,7 @@ fn walk_ngoai_quyen_bi_chan() {
     std::fs::create_dir_all(&ngoai).expect("ngoai");
     std::fs::write(ngoai.join("bi-mat.txt"), "x").expect("tệp ngoài");
     let src = format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    match fs.walk(\"{}/../ngoai\"):\n        Ok(xs):\n            print(xs.len())\n        Err(e):\n            print(\"ERR\")\n",
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{}\"):\n    match fs.walk(\"{}/../ngoai\"):\n        Ok(xs):\n            print(xs.len())\n        Err(e):\n            print(\"ERR\")\n",
         duong(&root),
         duong(&root)
     );
@@ -304,7 +304,7 @@ fn strict_cap_list_walk_khong_lot_dot_va_khong_treo() {
     std::fs::write(root.join("sub").join("b.txt"), "b").expect("ghi sub/b.txt");
     let r = duong(&root);
     let src = format!(
-        "use std.fs\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.list(\"{r}\"):\n        Ok(xs):\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"loi\")\n    match fs.walk(\"{r}\"):\n        Ok(xs):\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"loi\")\n"
+        "use std/fs\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.list(\"{r}\"):\n        Ok(xs):\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"loi\")\n    match fs.walk(\"{r}\"):\n        Ok(xs):\n            for x in xs:\n                print(x)\n        Err(e):\n            print(\"loi\")\n"
     );
     let p = d.join("strict.vis");
     viet_tep(&p, &src);

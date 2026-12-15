@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-use std.time
+use std/time
 
 fn in_ra(s: str, f: str):
     match time.parse_with(s, f):

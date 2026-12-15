@@ -40,8 +40,8 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn crc32_vector_chuan_va_parity() {
-    let src = r#"use std.bytes
-use std.hash
+    let src = r#"use std/bytes
+use std/hash
 fn main():
     print(hash.crc32(bytes.from_str("")))
     print(hash.crc32(bytes.from_str("123456789")))
@@ -59,7 +59,7 @@ fn crc32_chan_sai_kieu() {
     let p = d.0.join("main.vis");
     std::fs::write(
         &p,
-        "use std.hash\n\nfn main():\n    print(hash.crc32(\"x\"))\n",
+        "use std/hash\n\nfn main():\n    print(hash.crc32(\"x\"))\n",
     )
     .expect("ghi tệp");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))

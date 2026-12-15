@@ -18,7 +18,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `3d30be1`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.str
+//! $ vis check probe.vis                    # có use std/str
 //! TAP version 13
 //! 1..1
 //! not ok 1 - /tmp/opencode/vd270-strfind-red/probe.vis
@@ -149,7 +149,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn find_rfind_ascii_unicode_emoji() {
     dung(
         "first-last",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.find("banana", "na"))
@@ -170,7 +170,7 @@ fn main():
 fn ket_qua_la_option_int_that() {
     dung(
         "option-that",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     match str.find("banana", "na"):
@@ -200,7 +200,7 @@ fn main():
 fn count_khong_chong() {
     dung(
         "count",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.count("aaaa", "aa"))
@@ -225,7 +225,7 @@ fn main():
 fn needle_rong_nghia_rust() {
     dung(
         "empty-needle",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.find("abc", ""))
@@ -244,7 +244,7 @@ fn main():
 }
 
 // ===========================================================================
-// 4 — sugar phương thức R5c (không cần `use std.str`)
+// 4 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.find(...)`/`s.rfind(...)`/`s.count(...)` ≡ `str.*(s, ...)`; kiểu trả qua sugar vẫn
@@ -289,7 +289,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-4", "str.count(\"a\")", "VS0401"),
         ("sugar-kieu", "\"a\".find(1)", "VS0412"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -313,12 +313,12 @@ fn sugar_sai_arity_bi_chan() {
 fn sai_kieu_ket_qua_bi_chan() {
     tu_choi(
         "find-sang-int",
-        "use std.str\n\nfn main():\n    let x: int = str.find(\"abc\", \"b\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: int = str.find(\"abc\", \"b\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "count-sang-str",
-        "use std.str\n\nfn main():\n    let x: str = str.count(\"abc\", \"b\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: str = str.count(\"abc\", \"b\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(

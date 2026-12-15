@@ -163,13 +163,13 @@ impl<'a> Parser<'a> {
             match self.tok().text.as_str() {
                 "import" => {
                     return Err(
-                        self.err_here("ViScript dùng `use std.<module>` (không dùng `import`)")
+                        self.err_here("ViScript dùng `use std/<module>` (không dùng `import`)")
                     )
                 }
-                // **ST-794**: `from std.str import upper` — cùng gợi ý `use`.
+                // **ST-794**: `from std/str import upper` — cùng gợi ý `use`.
                 "from" => {
                     return Err(self.err_here(
-                        "ViScript dùng `use std.<module>` (không dùng `from … import …`)",
+                        "ViScript dùng `use std/<module>` (không dùng `from … import …`)",
                     ))
                 }
                 "def" => {

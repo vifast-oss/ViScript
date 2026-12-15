@@ -106,7 +106,7 @@ fn v12_e2e_pkg_yanked_tree_verify_va_run_vm_cache() {
     let script = d.join("app.vis");
     std::fs::write(
         &script,
-        "from pkg.http use http_version\n\nfn main():\n    print(http_version())\n",
+        "from pkg/http use http_version\n\nfn main():\n    print(http_version())\n",
     )
     .expect("write script");
     let (c, o, e) = vis_env(
@@ -162,7 +162,7 @@ fn v12_e2e_audit_caps_va_cache_source_hash_parity() {
     std::fs::write(
         &script,
         format!(
-            "use std.fs\n\nfn main():\n    match fs.read(\"{}\"): \n        Ok(s): print(s)\n        Err(e): print(\"ERR {{e}}\")\n",
+            "use std/fs\n\nfn main():\n    match fs.read(\"{}\"): \n        Ok(s): print(s)\n        Err(e): print(\"ERR {{e}}\")\n",
             data_s
         ),
     )

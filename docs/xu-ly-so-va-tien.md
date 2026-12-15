@@ -33,8 +33,8 @@ fn main():
 - Muốn chuỗi tiền theo kiểu Việt Nam, thay `.` bằng `,` sau `to_fixed`.
 
 ```python
-use std.math
-use std.str
+use std/math
+use std/str
 
 fn main():
     print(math.round(2.5))
@@ -69,7 +69,7 @@ fn main():
 `math.pow(2, 10)` là `VS0412` **kèm gợi ý**; luỹ thừa `int` dùng toán tử `2**10`.
 
 ```python
-use std.math
+use std/math
 
 fn main():
     print(math.is_prime(97))
@@ -92,9 +92,9 @@ fn main():
 `list.map(xs, …)` — `VS0301`). Khoảng tin cậy 95% xấp xỉ `mean ± 1.96·stdev/√n`.
 
 ```python
-use std.list
-use std.math
-use std.str
+use std/list
+use std/math
+use std/str
 
 fn main():
     let xs = [2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]
@@ -118,7 +118,7 @@ fn main():
 Dữ liệu người dùng thường có khoảng trắng/dấu phẩy — `trim` và thay dấu trước khi parse.
 
 ```python
-use std.str
+use std/str
 
 fn main():
     print(str.parse_int("+42"))

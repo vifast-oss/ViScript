@@ -17,8 +17,8 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &noi,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.env
-use std.fs
+use std/env
+use std/fs
 
 fn main():
     let e = env.get_or("VIS_143", "?")
@@ -36,8 +36,8 @@ fn main():
         &p,
         format!(
             r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.proc
-use std.str
+use std/proc
+use std/str
 
 fn main():
     match proc.run_with("{vis}", ["run", "--no-cache", "--no-strict-caps", "{noi}"], "", "{cwd}", {{"VIS_143": "abc"}}):

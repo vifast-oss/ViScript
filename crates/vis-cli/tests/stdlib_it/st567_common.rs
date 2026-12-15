@@ -39,7 +39,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn count_va_while_parity() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 
 fn main():
     let xs = [1, 2, 3, 4, 5]
@@ -73,7 +73,7 @@ fn main():
 
 #[test]
 fn remove_prefix_suffix_parity() {
-    let src = r#"use std.str
+    let src = r#"use std/str
 
 fn main():
     print(str.remove_prefix("abcabc", "ab"))

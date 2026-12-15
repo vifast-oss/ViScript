@@ -25,7 +25,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `9099201`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.path, 4 lời gọi with_extension
+//! $ vis check probe.vis                    # có use std/path, 4 lời gọi with_extension
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -157,7 +157,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn thay_phan_mo_rong_hien_co() {
     dung(
         "pwe-thay",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension("a/b.txt", "md"))
@@ -180,7 +180,7 @@ fn main():
 fn khong_co_phan_mo_rong_thi_them() {
     dung(
         "pwe-them",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension("a", "txt"))
@@ -202,7 +202,7 @@ fn main():
 fn ext_rong_thi_xoa() {
     dung(
         "pwe-xoa",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension("a/b.txt", ""))
@@ -224,7 +224,7 @@ fn main():
 fn ten_bat_dau_bang_cham() {
     dung(
         "pwe-cham-dau",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension(".gitignore", "txt"))
@@ -247,7 +247,7 @@ fn main():
 fn nhieu_cham_va_thu_muc_co_cham() {
     dung(
         "pwe-nhieu-cham",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension("a.b/c", "txt"))
@@ -268,7 +268,7 @@ fn main():
 fn slash_cuoi() {
     dung(
         "pwe-slash-cuoi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension("a/b/", "md"))
@@ -291,7 +291,7 @@ fn main():
 fn tuyet_doi_va_tuong_doi() {
     dung(
         "pwe-tuyet-doi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension("/a/b.txt", "md"))
@@ -313,7 +313,7 @@ fn main():
 fn unicode_giu_nguyen_scalar() {
     dung(
         "pwe-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension("thư/mục/tệp.txt", "md"))
@@ -335,7 +335,7 @@ fn main():
 fn khong_co_ten_tep() {
     dung(
         "pwe-khong-ten",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension("", "txt"))
@@ -361,7 +361,7 @@ fn main():
 fn ext_dung_nguyen_van() {
     dung(
         "pwe-ext-nguyen-van",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension("a/b", "tar.gz"))
@@ -379,7 +379,7 @@ fn main():
 // ===========================================================================
 
 /// `p.with_extension(...)` **không** phải sugar: `str` không có trường `with_extension` ⇒
-/// `VS0403`, kể cả khi đã `use std.path`.
+/// `VS0403`, kể cả khi đã `use std/path`.
 #[test]
 fn khong_sugar_module_only() {
     for (tag, src) in [
@@ -393,7 +393,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "pwe-sugar-co-use",
-            "use std.path\n\nfn main():\n    print(\"a.txt\".with_extension(\"md\"))\n",
+            "use std/path\n\nfn main():\n    print(\"a.txt\".with_extension(\"md\"))\n",
         ),
     ] {
         tu_choi(tag, src, "VS0403");
@@ -422,7 +422,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             "VS0401",
         ),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -437,7 +437,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "pwe-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.with_extension("a/b.txt", "md"))

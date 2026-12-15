@@ -12,7 +12,7 @@ không phải cặp `(T, error)`. Trang chi tiết: [`xu-ly-kieu-va-match.md`](x
 
 | Go | ViScript |
 |---|---|
-| `package` + `import` | tệp = module; `use ./lib` (gọi `lib.fn()`), `from ./lib use fn` (gọi trần), `use std.<module>` |
+| `package` + `import` | tệp = module; `use ./lib` (gọi `lib.fn()`), `from ./lib use fn` (gọi trần), `use std/<module>` |
 | `func f()` | `fn f()`; method trong `impl Ten:` |
 | `:=` / `var` | `let` / `var` (gán lại `let` ⇒ `VS0413`) |
 | `struct` + receiver | `type S:` + `impl S:` (`self`) |

@@ -39,13 +39,13 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn fs_write_lines_va_csv_regex_list_parity() {
-    let src = r#"use std.csv
-use std.env
-use std.fs
-use std.list
-use std.path
-use std.rand
-use std.regex
+    let src = r#"use std/csv
+use std/env
+use std/fs
+use std/list
+use std/path
+use std/rand
+use std/regex
 
 fn main():
     let base = match env.temp_dir():
@@ -98,10 +98,10 @@ fn main():
 
 #[test]
 fn sqlite_as_int_parity() {
-    let src = r#"use std.env
-use std.path
-use std.rand
-use std.sqlite
+    let src = r#"use std/env
+use std/path
+use std/rand
+use std/sqlite
 
 fn main():
     let base = match env.temp_dir():
@@ -128,8 +128,8 @@ fn fs_remove(p: str):
         Ok(_): return
         Err(_): return
 "#;
-    // `fs_remove` cần `use std.fs`; chèn qua thay thế để giữ src gọn ở trên.
-    let src = src.replace("use std.sqlite", "use std.fs\nuse std.sqlite");
+    // `fs_remove` cần `use std/fs`; chèn qua thay thế để giữ src gọn ở trên.
+    let src = src.replace("use std/sqlite", "use std/fs\nuse std/sqlite");
     let a = chay("sqlite", &src, false);
     let b = chay("sqlite", &src, true);
     assert_eq!(a.0, 0, "interp stderr: {}", a.2);
@@ -143,14 +143,14 @@ fn take_last_am_va_regex_group_am_trap() {
     for (tag, src) in [
         (
             "take",
-            r#"use std.list
+            r#"use std/list
 fn main():
     print(list.take_last([1, 2, 3], -1))
 "#,
         ),
         (
             "group",
-            r#"use std.regex
+            r#"use std/regex
 fn main():
     print(regex.group(r"(\w+)", "abc", -1))
 "#,

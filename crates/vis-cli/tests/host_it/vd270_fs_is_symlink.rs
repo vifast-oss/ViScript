@@ -19,7 +19,7 @@
 //! RED-BEFORE (ghi lúc làm VD-270, trước khi thêm hàm):
 //!
 //! ```text
-//! $ vis check probe.vis                    # use std.fs + fs.is_symlink("x")
+//! $ vis check probe.vis                    # use std/fs + fs.is_symlink("x")
 //! not ok 1 - probe.vis
 //! # VS0301 module `std.fs` không có hàm `is_symlink`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2 (cùng lỗi)
@@ -217,7 +217,7 @@ fn symlink_tep_thu_muc_dangling() {
         return;
     }
 
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     for p in ["tep.txt", "thu-muc", "link-tep", "link-thu-muc", "link-missing", "khong-co"]:
@@ -251,7 +251,7 @@ fn symlink_khong_bi_di_theo_boi_isfile_isdir() {
         return;
     }
 
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     match fs.is_file("link-tep"):
@@ -296,7 +296,7 @@ fn tuong_doi_va_tuyet_doi() {
     let tep = duong(&d.join("tep.txt"));
     let link = duong(&d.join("link-tuyet-doi"));
     let src = format!(
-        "use std.fs\n\nfn main():\n    for p in [\"link-tuyet-doi\", \"{link}\", \"tep.txt\", \"{tep}\"]:\n        match fs.is_symlink(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n"
+        "use std/fs\n\nfn main():\n    for p in [\"link-tuyet-doi\", \"{link}\", \"tep.txt\", \"{tep}\"]:\n        match fs.is_symlink(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n"
     );
     // Trong `for`, hai đầu tương đối là 2 phần tử đầu; hai đầu tuyệt đối là 2 phần tử cuối.
     dung(&d, "tuyet-doi", &src, "true\ntrue\nfalse\nfalse\n");
@@ -313,7 +313,7 @@ fn tuong_doi_va_tuyet_doi() {
 fn loi_metadata_la_err_khong_trap() {
     let d = tam("metadata-err");
     std::fs::write(d.join("tep.txt"), "x").expect("ghi tệp");
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     match fs.is_symlink("tep.txt/con"):
@@ -356,7 +356,7 @@ fn quyen_doc_trong_root_khong_can_write() {
     }
     let r = duong(&root);
     let src = format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    for p in [\"{r}/tep.txt\", \"{r}/link-tep\", \"{r}/link-missing\"]:\n        match fs.is_symlink(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n"
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    for p in [\"{r}/tep.txt\", \"{r}/link-tep\", \"{r}/link-missing\"]:\n        match fs.is_symlink(p):\n            Ok(b):\n                print(b)\n            Err(e):\n                print(\"err\")\n"
     );
     viet_tep(&d.join("f.vis"), &src);
     for args in [
@@ -382,7 +382,7 @@ fn quyen_ngoai_root_bi_chan() {
     std::fs::write(d.join("ngoai.txt"), "bi mat").expect("tệp ngoài");
     let r = duong(&root);
     let src = format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.is_symlink(\"{r}/../ngoai.txt\"):\n        Ok(b):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.is_symlink(\"{r}/../ngoai.txt\"):\n        Ok(b):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
     );
     viet_tep(&d.join("f.vis"), &src);
     let r1 = chay(
@@ -432,7 +432,7 @@ fn mock_host_khong_bieu_dien_symlink() {
     let mock = r#"{ "files": { "a.txt": "abc" }, "dirs": { "thu-muc": [] } }"#;
     let m = d.join("mock.json");
     std::fs::write(&m, mock).expect("ghi kịch bản mock");
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     for p in ["a.txt", "thu-muc", "thieu"]:
@@ -478,7 +478,7 @@ fn main():
 // ===========================================================================
 
 /// `p.is_symlink()` **không** phải sugar (giống `is_file`/`is_dir`): `str` không có trường
-/// `is_symlink` ⇒ `VS0403`, kể cả khi đã `use std.fs`.
+/// `is_symlink` ⇒ `VS0403`, kể cả khi đã `use std/fs`.
 #[test]
 fn khong_sugar_module_only() {
     let d = tam("sugar");
@@ -493,7 +493,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "sugar-co-use",
-            "use std.fs\n\nfn main():\n    print(\"a\".is_symlink())\n",
+            "use std/fs\n\nfn main():\n    print(\"a\".is_symlink())\n",
         ),
     ] {
         tu_choi(&d, tag, src, "VS0403");
@@ -515,7 +515,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "fs.is_symlink()", "VS0401"),
         ("arity-2", "fs.is_symlink(\"a\", \"b\")", "VS0401"),
     ] {
-        let src = format!("use std.fs\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/fs\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(&d, tag, &src, ma);
     }
     let _ = std::fs::remove_dir_all(&d);

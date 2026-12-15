@@ -16,7 +16,7 @@
 //!   gồm NBSP U+00A0 và U+3000).
 //! - trần phần đệm 10^7 scalar (cùng mức `str.repeat`): `width` khổng lồ ⇒ trap `VS0501`.
 //! - `s.pad_left(...)`/`s.trim_start()` là sugar R5c (`s.f(a) ≡ std.str.f(s, a)`), không cần
-//!   `use std.str`.
+//!   `use std/str`.
 //!
 //! RED-BEFORE (HEAD `55756dd`, trước khi thêm): cả **interp** và `--vm --no-cache` đều báo
 //! `VS0301: module std.str không có hàm pad_left`, exit 2 (tương tự các tên còn lại).
@@ -149,7 +149,7 @@ fn trap_ca_hai(tag: &str, src: &str, needle: &str) {
 fn pad_ascii_va_bien_width() {
     dung(
         "pad-bien",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print("[" + str.pad_left("a", 0, "-") + "]")
@@ -183,7 +183,7 @@ fn main():
 fn pad_unicode_emoji_va_fill_nhieu_ky_tu() {
     dung(
         "pad-unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print("[" + str.pad_left("đ", 3, "-") + "]")
@@ -212,7 +212,7 @@ fn main():
 fn center_chan_le_du_ben_phai() {
     dung(
         "center",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print("[" + str.center("ab", 5, "-") + "]")
@@ -237,7 +237,7 @@ fn main():
 fn trim_start_end_mot_phia() {
     dung(
         "trim-mot-phia",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print("[" + str.trim_start("  x  ") + "]")
@@ -266,17 +266,17 @@ fn main():
 fn fill_rong_la_trap() {
     trap_ca_hai(
         "fill-rong-trai",
-        "use std.str\n\nfn main():\n    print(str.pad_left(\"a\", 5, \"\"))\n",
+        "use std/str\n\nfn main():\n    print(str.pad_left(\"a\", 5, \"\"))\n",
         "fill",
     );
     trap_ca_hai(
         "fill-rong-phai",
-        "use std.str\n\nfn main():\n    print(str.pad_right(\"abc\", 1, \"\"))\n",
+        "use std/str\n\nfn main():\n    print(str.pad_right(\"abc\", 1, \"\"))\n",
         "fill",
     );
     trap_ca_hai(
         "fill-rong-giua",
-        "use std.str\n\nfn main():\n    print(str.center(\"a\", 5, \"\"))\n",
+        "use std/str\n\nfn main():\n    print(str.center(\"a\", 5, \"\"))\n",
         "fill",
     );
 }
@@ -287,13 +287,13 @@ fn fill_rong_la_trap() {
 fn width_khong_lo_la_trap() {
     trap_ca_hai(
         "width-khong-lo",
-        "use std.str\n\nfn main():\n    print(str.pad_left(\"a\", 100000000, \"-\"))\n",
+        "use std/str\n\nfn main():\n    print(str.pad_left(\"a\", 100000000, \"-\"))\n",
         "quá lớn",
     );
 }
 
 // ===========================================================================
-// 6 — sugar phương thức R5c (không cần `use std.str`)
+// 6 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.pad_left(...)`/`s.trim_start()` ≡ `std.str.*(s, ...)`; dùng được khi **không** import module.
@@ -331,7 +331,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("trim-arity", "str.trim_end()", "VS0401"),
         ("sugar-kieu", "\"a\".pad_right(5, 1)", "VS0412"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

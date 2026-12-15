@@ -22,7 +22,7 @@
 //! RED-BEFORE (ghi lúc làm VD-270, trước khi thêm hàm):
 //!
 //! ```text
-//! $ vis check probe.vis                    # use std.fs + fs.read_link("x")
+//! $ vis check probe.vis                    # use std/fs + fs.read_link("x")
 //! not ok 1 - probe.vis
 //! # VS0301 module `std.fs` không có hàm `read_link`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2 (cùng lỗi)
@@ -231,7 +231,7 @@ fn dich_tuong_doi_tuyet_doi_va_dangling() {
         return;
     }
 
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     for p in ["link-tep", "link-thu-muc", "link-missing", "link-tuyet-doi", "tep.txt", "thu-muc", "khong-co"]:
@@ -270,7 +270,7 @@ fn khong_di_theo_link() {
         return;
     }
 
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     match fs.read_link("link2"):
@@ -300,7 +300,7 @@ fn tep_thu_muc_thieu_la_err_khong_trap() {
     let d = tam("khong-phai-link");
     std::fs::write(d.join("tep.txt"), "x").expect("ghi tệp");
     std::fs::create_dir_all(d.join("thu-muc")).expect("mkdir");
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     for p in ["tep.txt", "thu-muc", "khong-co"]:
@@ -321,7 +321,7 @@ fn main():
 fn enotdir_la_err_khong_trap() {
     let d = tam("enotdir");
     std::fs::write(d.join("tep.txt"), "x").expect("ghi tệp");
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     match fs.read_link("tep.txt/con"):
@@ -357,7 +357,7 @@ fn quyen_doc_trong_root_khong_can_write() {
     }
     let r = duong(&root);
     let src = format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    for p in [\"{r}/link-tep\", \"{r}/link-missing\", \"{r}/tep.txt\"]:\n        match fs.read_link(p):\n            Ok(t):\n                print(t)\n            Err(e):\n                print(\"err\")\n    print(\"xong\")\n"
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    for p in [\"{r}/link-tep\", \"{r}/link-missing\", \"{r}/tep.txt\"]:\n        match fs.read_link(p):\n            Ok(t):\n                print(t)\n            Err(e):\n                print(\"err\")\n    print(\"xong\")\n"
     );
     viet_tep(&d.join("f.vis"), &src);
     for args in [
@@ -393,10 +393,10 @@ fn quyen_ngoai_root_bi_chan() {
     let r = duong(&root);
     let mut chuong_trinh = Vec::new();
     chuong_trinh.push(format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.read_link(\"{r}/../ngoai.txt\"):\n        Ok(t):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.read_link(\"{r}/../ngoai.txt\"):\n        Ok(t):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
     ));
     chuong_trinh.push(format!(
-        "use std.fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.read_link(\"{r}/link-ra-ngoai\"):\n        Ok(t):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
+        "use std/fs\n\nfn main(r: cap[Dir] @ p\"{r}\"):\n    match fs.read_link(\"{r}/link-ra-ngoai\"):\n        Ok(t):\n            print(\"OK\")\n        Err(e):\n            print(\"ERR\")\n"
     ));
     for (i, src) in chuong_trinh.iter().enumerate() {
         viet_tep(&d.join("f.vis"), src);
@@ -448,7 +448,7 @@ fn mock_host_luon_err() {
     let mock = r#"{ "files": { "a.txt": "abc" }, "dirs": { "thu-muc": [] } }"#;
     let m = d.join("mock.json");
     std::fs::write(&m, mock).expect("ghi kịch bản mock");
-    let src = r#"use std.fs
+    let src = r#"use std/fs
 
 fn main():
     for p in ["a.txt", "thu-muc", "thieu"]:
@@ -494,7 +494,7 @@ fn main():
 // ===========================================================================
 
 /// `p.read_link()` **không** phải sugar (giống `fs.read`): `str` không có trường `read_link` ⇒
-/// `VS0403`, kể cả khi đã `use std.fs`.
+/// `VS0403`, kể cả khi đã `use std/fs`.
 #[test]
 fn khong_sugar_module_only() {
     let d = tam("sugar");
@@ -509,7 +509,7 @@ fn khong_sugar_module_only() {
         ),
         (
             "sugar-co-use",
-            "use std.fs\n\nfn main():\n    print(\"a\".read_link())\n",
+            "use std/fs\n\nfn main():\n    print(\"a\".read_link())\n",
         ),
     ] {
         tu_choi(&d, tag, src, "VS0403");
@@ -531,7 +531,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-0", "fs.read_link()", "VS0401"),
         ("arity-2", "fs.read_link(\"a\", \"b\")", "VS0401"),
     ] {
-        let src = format!("use std.fs\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/fs\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(&d, tag, &src, ma);
     }
     let _ = std::fs::remove_dir_all(&d);

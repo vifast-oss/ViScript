@@ -40,7 +40,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 
 #[test]
 fn semver_chay_hai_duong_cung_byte() {
-    let src = r#"use std.semver
+    let src = r#"use std/semver
 fn main():
     print(semver.is_valid("1.2.3"))
     print(semver.is_valid("01.2.3"))
@@ -65,7 +65,7 @@ fn main():
 
 #[test]
 fn semver_thu_tu_prerelease() {
-    let src = r#"use std.semver
+    let src = r#"use std/semver
 fn main():
     print(semver.compare("1.0.0-alpha", "1.0.0-alpha.1"))
     print(semver.compare("1.0.0-alpha.1", "1.0.0-alpha.beta"))

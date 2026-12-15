@@ -16,8 +16,8 @@ Bài đầu-cuối API CRUD (server + SQLite + JSON): [`huong-dan-api-sqlite.md`
 - `sqlite.changes(h)` và `sqlite.last_insert_rowid(h)` đọc sau khi ghi.
 
 ```python
-use std.sqlite
-from std.sqlite use SqlValue
+use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):
@@ -48,8 +48,8 @@ fn main():
 - `sqlite.as_int/as_str/as_float(v)` trả `Option` — `None` nếu NULL hoặc khác kiểu.
 
 ```python
-use std.sqlite
-from std.sqlite use SqlValue
+use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):
@@ -77,8 +77,8 @@ Kiểm trạng thái bằng `sqlite.in_transaction(h)`. Lỗi giữa chừng **k
 chương trình phải gọi `rollback` (hoặc đóng handle) theo ý mình.
 
 ```python
-use std.sqlite
-from std.sqlite use SqlValue
+use std/sqlite
+from std/sqlite use SqlValue
 
 fn dem(h: str) -> int:
     match sqlite.query_one(h, "SELECT COUNT(*) AS n FROM t", []):
@@ -119,8 +119,8 @@ Mọi lỗi dưới đây là `Err`, không trap:
 - Dùng handle đã `close`.
 
 ```python
-use std.sqlite
-from std.sqlite use SqlValue
+use std/sqlite
+from std/sqlite use SqlValue
 
 fn main():
     let h = match sqlite.open(":memory:"):
@@ -149,7 +149,7 @@ schema/migration mà không cần nhớ SQL; `primary_keys`/`index_columns` cho 
 `explain` trả `RowSet` kế hoạch, `database_list` liệt kê DB đang gắn.
 
 ```python
-use std.sqlite
+use std/sqlite
 
 fn main():
     let h = match sqlite.open(":memory:"):

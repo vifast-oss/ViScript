@@ -20,7 +20,7 @@ fn tam(tag: &str) -> PathBuf {
 fn check(tag: &str, body: &str) -> (i32, String) {
     let d = tam(tag);
     let p = d.join("main.vis");
-    std::fs::write(&p, format!("use std.list\n\nfn main():\n    {body}\n")).expect("ghi tệp");
+    std::fs::write(&p, format!("use std/list\n\nfn main():\n    {body}\n")).expect("ghi tệp");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("check")
         .arg(&p)

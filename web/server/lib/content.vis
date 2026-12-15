@@ -4,8 +4,8 @@
 # Nguồn: STATIC_DIR/content/<lang>/guide/<slug>.md. Chỉ đọc dưới content root;
 # route không khớp hoặc thiếu tệp thì trả "" để SSR dùng HTML tĩnh cũ.
 
-use std.fs
-use std.str
+use std/fs
+use std/str
 from ./i18n use ngon_ngu_trang
 from ./markdown use render_markdown
 from ./util use tim, tim_tu, la_tap_tin

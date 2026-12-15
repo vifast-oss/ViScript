@@ -114,12 +114,12 @@ fn main():
 
 ## 4. `use`, `cap`, `test`, `pub`
 
-- `use std.str` / `use ./module` (gọi `module.fn()`); `from ./module use fn` gọi trần; `pub fn` chỉ cần khi xuất khẩu module.
+- `use std/str` / `use ./module` (gọi `module.fn()`); `from ./module use fn` gọi trần; `pub fn` chỉ cần khi xuất khẩu module.
 - `cap[Dir]` khai **ở chữ ký `main`**; ghi cần `(write)`; truyền biến xuống hàm phụ.
 - `test fn` đặt tệp riêng (không có `fn main`) và chạy bằng `vis test`.
 
 ```python
-use std.str
+use std/str
 
 fn main(goc: cap[Dir] @ p"." (write)):
     print(str.parse_int("42") ?? 0)
@@ -140,7 +140,7 @@ test fn cong_dung():
 | Lambda | `x => x*2` · `(x: int) => x*2` · `fn(x): …` |
 | Vòng | `0..n` nửa mở · `0..=n` · `while` · `loop:`+`break` |
 | Lỗi/vắng | `T?`+`??` · `Result[T,E]`+`?`/`match`/`else` |
-| Module/quyền/test | `use std.str` · `use ./lib` (`lib.fn()`) · `from ./lib use fn` · `cap[Dir]` ở `main` · `test fn` tệp riêng |
+| Module/quyền/test | `use std/str` · `use ./lib` (`lib.fn()`) · `from ./lib use fn` · `cap[Dir]` ở `main` · `test fn` tệp riêng |
 | Chú thích | `#` · `##` cho `vis doc` · `pub fn/type/const` |
 
 Bẫy đã kiểm:

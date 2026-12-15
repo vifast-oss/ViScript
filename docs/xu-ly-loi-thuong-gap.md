@@ -108,8 +108,8 @@ fn main():
 - `main() -> Result` trả `Err` ⇒ exit **1 im lặng** (stdout/stderr rỗng) — tự `match` + print.
 
 ```python
-use std.list
-use std.str
+use std/list
+use std/str
 
 fn main():
     var xs = [3, 1, 2]

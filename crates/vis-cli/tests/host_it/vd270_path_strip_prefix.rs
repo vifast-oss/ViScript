@@ -27,7 +27,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `f00bc50`):
 //!
 //! ```text
-//! $ vis check probe.vis                    # có use std.path
+//! $ vis check probe.vis                    # có use std/path
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -251,7 +251,7 @@ fn probe_rust_path_strip_prefix() {
 fn rong_va_bang_nhau() {
     dung(
         "sp-rong",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.strip_prefix("a/b", ""))
@@ -282,7 +282,7 @@ fn main():
 fn bien_thanh_phan() {
     dung(
         "sp-bien",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.strip_prefix("a/b/c", "a"))
@@ -310,7 +310,7 @@ fn main():
 fn slash_cuoi_cua_base() {
     dung(
         "sp-slash-cuoi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.strip_prefix("a/b", "a/"))
@@ -339,7 +339,7 @@ fn main():
 fn goc_va_nhieu_slash_dau() {
     dung(
         "sp-goc",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.strip_prefix("/", "/"))
@@ -367,7 +367,7 @@ fn main():
 fn tuyet_doi_vs_tuong_doi() {
     dung(
         "sp-tuyet-doi",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.strip_prefix("/a", "a"))
@@ -394,7 +394,7 @@ fn main():
 fn cham_cham_va_cham_thuong() {
     dung(
         "sp-cham",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.strip_prefix("a/../b", "a"))
@@ -428,7 +428,7 @@ fn main():
 fn hai_slash_trong_p() {
     dung(
         "sp-hai-slash",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.strip_prefix("a//b", "a"))
@@ -457,7 +457,7 @@ fn main():
 fn unicode_nfd_va_ky_tu_thuong() {
     dung(
         "sp-unicode",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.strip_prefix("thư/mục/tệp.txt", "thư"))
@@ -487,7 +487,7 @@ fn main():
 fn ket_qua_la_option_str_that() {
     dung(
         "sp-option",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     match path.strip_prefix("a/b", "a"):
@@ -516,7 +516,7 @@ fn main():
 fn khong_sugar_path_do_trung_ten_str() {
     dung(
         "sp-sugar-path",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     let p: str = "a//b"
@@ -553,7 +553,7 @@ fn sai_kieu_sai_arity_bi_chan() {
             "VS0401",
         ),
     ] {
-        let src = format!("use std.path\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/path\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -563,7 +563,7 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_sang_str_bi_chan() {
     tu_choi(
         "sp-ket-qua-sang-str",
-        "use std.path\n\nfn main():\n    let x: str = path.strip_prefix(\"a/b\", \"a\")\n    print(x)\n",
+        "use std/path\n\nfn main():\n    let x: str = path.strip_prefix(\"a/b\", \"a\")\n    print(x)\n",
         "VS0412",
     );
 }
@@ -578,7 +578,7 @@ fn ket_qua_sang_str_bi_chan() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "sp-hai-engine",
-        r#"use std.path
+        r#"use std/path
 
 fn main():
     print(path.strip_prefix("a/b/c", ""))

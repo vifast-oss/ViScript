@@ -128,7 +128,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// view giữ thứ tự cột của câu `SELECT` (khác bảng gốc) và giữ nguyên hoa/thường (`Giữa`).
 #[test]
 fn thu_tu_khai_bao_va_view() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -162,7 +162,7 @@ fn main():
 /// khai báo giữ nguyên từng ký tự.
 #[test]
 fn ten_cot_unicode_va_dau_nhay() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -191,7 +191,7 @@ fn main():
 /// `Ok([])`, và bảng thật + cột của nó **không** đổi (không có tác dụng phụ).
 #[test]
 fn ten_bang_injection_chi_la_ten() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -222,7 +222,7 @@ fn main():
 /// `Ok([])` (không thuộc `main`). `tables` vẫn bỏ bảng TEMP như hợp đồng cũ.
 #[test]
 fn schema_chinh_khong_bi_temp_che() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -251,7 +251,7 @@ fn main():
 /// không trap, không panic; khác với bảng thiếu ⇒ `Ok([])`.
 #[test]
 fn handle_dong_va_sai_dang_la_err_du_lieu() {
-    const SRC: &str = r#"use std.sqlite
+    const SRC: &str = r#"use std/sqlite
 
 fn main():
     match sqlite.open(":memory:"):
@@ -295,7 +295,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("arity-1", "sqlite.columns(\"h\")", "VS0401"),
         ("arity-3", "sqlite.columns(\"h\", \"t\", \"x\")", "VS0401"),
     ] {
-        let src = format!("use std.sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/sqlite\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }

@@ -41,7 +41,7 @@ fn hai_duong(src: &str) -> (i32, String, String) {
 fn check(tag: &str, body: &str) -> String {
     let d = super::TamDir::moi(tag);
     let p = d.0.join("main.vis");
-    std::fs::write(&p, format!("use std.list\n\nfn main():\n    {body}\n")).expect("ghi tệp");
+    std::fs::write(&p, format!("use std/list\n\nfn main():\n    {body}\n")).expect("ghi tệp");
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("check")
         .arg(&p)
@@ -56,7 +56,7 @@ fn check(tag: &str, body: &str) -> String {
 
 #[test]
 fn stream_filter_map_luoi_va_parity() {
-    let src = r#"use std.list
+    let src = r#"use std/list
 fn main():
     let s = [0, 1, 2, 3, 4, 5, 6].stream().filter_map(x => if x % 3 == 0: Some(x * 10) else: None)
     print(s.collect())

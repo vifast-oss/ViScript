@@ -39,6 +39,8 @@ pub struct NsImport {
     pub target: ImportTarget,
     /// Nhập qua `pkg.*` — không bao giờ thấy `pub(test)`.
     pub from_pkg: bool,
+    /// **ST-872b (VD-896)**: `pub use` — mở sub-namespace công khai cho consumer.
+    pub is_pub: bool,
 }
 
 /// Một tên được nhập chọn lọc bởi `from <module> use <item> [as alias]`.
@@ -48,6 +50,8 @@ pub struct FromImport {
     pub item: String,
     pub target: ImportTarget,
     pub from_pkg: bool,
+    /// **ST-872b (VD-896)**: `pub from` — facade re-export mục `pub`.
+    pub is_pub: bool,
     pub span: Span,
 }
 
@@ -59,6 +63,10 @@ pub struct ModExports {
     pub traits: Vec<TraitSig>,
     /// **ST-872**: tên các `type X(T)` newtype trong `types` (để module khác giữ constructor/pattern).
     pub newtypes: Vec<String>,
+    /// **ST-872b (VD-896)**: tên item công khai (kể cả re-export `pub from`) → ký hiệu gốc.
+    pub items: Vec<(String, u32)>,
+    /// **ST-872b (VD-896)**: sub-namespace `pub use ./sub [as x]` → module đích.
+    pub namespaces: Vec<(String, ImportTarget)>,
 }
 
 /// Tuỳ chọn hạ.
@@ -148,6 +156,7 @@ impl LowerOptions {
                             alias,
                             target: ImportTarget::Std(m.clone()),
                             from_pkg: false,
+                            is_pub: b.is_pub,
                         });
                     }
                     if !self.std_mods.contains(m) {
@@ -163,6 +172,7 @@ impl LowerOptions {
                             item,
                             target: ImportTarget::Std(m.clone()),
                             from_pkg: false,
+                            is_pub: b.is_pub,
                             span: b.span,
                         });
                     }

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # PRNG tất định cho test/giáo trình: seeded + int/float/bool/bytes/choice/shuffle/uuid.
 # KHÔNG phải CSPRNG - không dùng cho token/khoá (xem docs/xu-ly-rand-va-bam.md).
-use std.list
-use std.rand
+use std/list
+use std/rand
 
 fn main():
     match rand.seeded(42):

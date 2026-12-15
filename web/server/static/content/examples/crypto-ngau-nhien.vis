@@ -3,10 +3,10 @@
 #
 # Khác `rand.*` (PRNG tất định, hợp mô phỏng): `crypto.random_*` đọc nguồn ngẫu nhiên của
 # HĐH (`/dev/urandom`) nên **không** tái lập được - dùng cho token/khoá/nonce.
-use std.bytes
-use std.crypto
-use std.proc
-use std.time
+use std/bytes
+use std/crypto
+use std/proc
+use std/time
 
 fn main():
     match crypto.random_bytes(16):

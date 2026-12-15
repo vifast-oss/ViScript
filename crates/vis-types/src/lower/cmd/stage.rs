@@ -497,7 +497,7 @@ impl<'a> Lowerer<'a> {
                     NodeKind::CmdEnv => {
                         self.diag(
                             &COMMAND_CODES[3],
-                            "`$env.NAME` chưa hỗ trợ (VS1) — dùng `env.get_or(\"NAME\", \"\")` (cần `use std.env`)",
+                            "`$env.NAME` chưa hỗ trợ (VS1) — dùng `env.get_or(\"NAME\", \"\")` (cần `use std/env`)",
                             n.span,
                         );
                         return None;

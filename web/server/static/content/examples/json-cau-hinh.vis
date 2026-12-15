@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Ghi/đọc cấu hình JSON qua tệp tạm, rồi dọn sạch.
-use std.env
-use std.fs
-use std.json
-use std.path
-use std.rand
-use std.str
+use std/env
+use std/fs
+use std/json
+use std/path
+use std/rand
+use std/str
 
 fn main():
     let d = match env.temp_dir():

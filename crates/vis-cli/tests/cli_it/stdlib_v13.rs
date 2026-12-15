@@ -44,7 +44,7 @@ fn chay_hai_duong(tag: &str, src: &str) -> String {
 
 #[test]
 fn time_format_utc_roundtrip() {
-    let src = r#"use std.time
+    let src = r#"use std/time
 
 fn main():
     let ms = match time.from_utc(2026, 12, 1, 0, 0, 0, 0):
@@ -68,7 +68,7 @@ fn main():
 
 #[test]
 fn time_bien_va_loi() {
-    let src = r#"use std.time
+    let src = r#"use std/time
 
 fn main():
     match time.format_utc(-62167219200001):
@@ -87,7 +87,7 @@ fn main():
 
 #[test]
 fn crypto_sha256_va_bytes() {
-    let src = r#"use std.crypto
+    let src = r#"use std/crypto
 
 fn main():
     print(crypto.sha256("abc"))
@@ -106,7 +106,7 @@ fn main():
 
 #[test]
 fn crypto_hmac_va_ct_eq() {
-    let src = r#"use std.crypto
+    let src = r#"use std/crypto
 
 fn main():
     print(crypto.hmac_sha256("key", "msg"))
@@ -121,7 +121,7 @@ fn main():
 
 #[test]
 fn crypto_hex_encode_decode() {
-    let src = r#"use std.crypto
+    let src = r#"use std/crypto
 
 fn main():
     match crypto.hex_encode([0, 15, 255, 16]):
@@ -143,7 +143,7 @@ fn main():
 
 #[test]
 fn crypto_hex_roundtrip_bytes() {
-    let src = r#"use std.crypto
+    let src = r#"use std/crypto
 
 fn main():
     let bs = [1, 2, 3, 254, 255]
@@ -164,7 +164,7 @@ fn main():
 
 #[test]
 fn crypto_hmac_rfc4231_va_key_dai() {
-    let src = r#"use std.crypto
+    let src = r#"use std/crypto
 
 fn main():
     print(crypto.hmac_sha256("Jefe", "what do ya want for nothing?"))
@@ -179,7 +179,7 @@ fn main():
 
 #[test]
 fn time_truoc_1970_va_nam_nhuan() {
-    let src = r#"use std.time
+    let src = r#"use std/time
 
 fn main():
     match time.format_utc(-86400000):
@@ -216,7 +216,7 @@ fn main():
 
 #[test]
 fn crypto_sha256_rong_va_byte_sai() {
-    let src = r#"use std.crypto
+    let src = r#"use std/crypto
 
 fn main():
     print(crypto.sha256(""))

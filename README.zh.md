@@ -146,7 +146,7 @@ vis run --interp hello.vis   # 参考引擎（较慢）
 用 `cap[...]` 权限安全读写文件。自 `v0.1.0` 起，ViScript **默认开启权限保护（`--strict-caps`）**：程序未经在 `main` 上声明 `cap[...]` 权限不得自行读写文件或调用网络：
 
 ```python title="ViScript"
-use std.fs
+use std/fs
 
 fn main(data: cap[Dir] @ p"./data") -> Result[(), Error]:
     let content = fs.read("./data/notes.txt")?
@@ -330,7 +330,7 @@ Err(除以零)
 ### 内置度量单位与 JSON
 
 ```python title="ViScript"
-use std.json
+use std/json
 
 type Loan:
     name: str

@@ -143,7 +143,7 @@ impl<'a> Lowerer<'a> {
                 }
             }
         }
-        // ST-53: `to json` ⇒ `str` (shell sugar tự phân giải, **không** cần `use std.json`).
+        // ST-53: `to json` ⇒ `str` (shell sugar tự phân giải, **không** cần `use std/json`).
         if self.la_to_json(node) {
             return Type::Str;
         }

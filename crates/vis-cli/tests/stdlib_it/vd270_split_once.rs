@@ -17,7 +17,7 @@
 //!   `Some(["👨‍", "‍👧x"])`, phần còn lại vẫn là UTF-8 hợp lệ.
 //! - `Some` luôn có **đúng 2** phần tử; chỉ cấp phát hai chuỗi kết quả.
 //! - Chữ ký `(str, str) -> list[str]?` (`Ty::OptListStr` = `Option[list[str]]` thật); sugar
-//!   R5c `s.split_once(sep)` ≡ `str.split_once(s, sep)`, không cần `use std.str`.
+//!   R5c `s.split_once(sep)` ≡ `str.split_once(s, sep)`, không cần `use std/str`.
 //!
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
@@ -45,7 +45,7 @@
 //! **RED-BEFORE** (trước khi thêm hàm, binary `vis` của cây này @ `c6e0a2a` + commit report):
 //!
 //! ```text
-//! $ vis check probe.vis                  # use std.str; str.split_once(...), "...".split_once(...)
+//! $ vis check probe.vis                  # use std/str; str.split_once(...), "...".split_once(...)
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
@@ -177,7 +177,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn khop_va_khong_khop_chi_lan_dau() {
     dung(
         "spo-co-ban",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.split_once("a,b,c", ","))
@@ -206,7 +206,7 @@ fn main():
 fn sep_rong_va_s_rong_theo_bang_rust() {
     dung(
         "spo-empty",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.split_once("abc", ""))
@@ -228,7 +228,7 @@ fn main():
 fn unicode_emoji_khong_cat_scalar() {
     dung(
         "spo-unicode",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     print(str.split_once("đ,😀,x", ","))
@@ -258,7 +258,7 @@ fn main():
 fn some_dung_hai_phan_va_option_that() {
     dung(
         "spo-hai-phan",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     match str.split_once("a,b,c", ","):
@@ -286,7 +286,7 @@ fn main():
 }
 
 // ===========================================================================
-// 5 — sugar phương thức R5c (không cần `use std.str`)
+// 5 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
 /// `s.split_once(sep)` ≡ `str.split_once(s, sep)`; kiểu trả qua sugar vẫn `list[str]?`.
@@ -329,7 +329,7 @@ fn sai_kieu_sai_arity_bi_chan() {
         ("sugar-arity-1", "\"a\".split_once()", "VS0401"),
         ("sugar-arity-2", "\"a\".split_once(\",\", 3)", "VS0401"),
     ] {
-        let src = format!("use std.str\n\nfn main():\n    let x = {call}\n    print(x)\n");
+        let src = format!("use std/str\n\nfn main():\n    let x = {call}\n    print(x)\n");
         tu_choi(tag, &src, ma);
     }
 }
@@ -340,17 +340,17 @@ fn sai_kieu_sai_arity_bi_chan() {
 fn ket_qua_la_list_str_option_that() {
     tu_choi(
         "spo-ket-qua-sang-list-str",
-        "use std.str\n\nfn main():\n    let x: list[str] = str.split_once(\"a,b\", \",\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: list[str] = str.split_once(\"a,b\", \",\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "spo-ket-qua-sang-list-int-opt",
-        "use std.str\n\nfn main():\n    let x: list[int]? = str.split_once(\"a,b\", \",\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: list[int]? = str.split_once(\"a,b\", \",\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
         "spo-ket-qua-sang-str-opt",
-        "use std.str\n\nfn main():\n    let x: str? = str.split_once(\"a,b\", \",\")\n    print(x)\n",
+        "use std/str\n\nfn main():\n    let x: str? = str.split_once(\"a,b\", \",\")\n    print(x)\n",
         "VS0412",
     );
     tu_choi(
@@ -370,7 +370,7 @@ fn ket_qua_la_list_str_option_that() {
 fn hai_engine_byte_identical_toan_bo() {
     dung(
         "spo-hai-engine",
-        r#"use std.str
+        r#"use std/str
 
 fn main():
     let s: str = "a,b,c"

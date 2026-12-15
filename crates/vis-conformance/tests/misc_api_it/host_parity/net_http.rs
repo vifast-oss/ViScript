@@ -18,7 +18,7 @@ use super::{chuan_hoa_cong, hai_duong, hai_duong_chuan_hoa, tam};
 /// `local_addr`, `connect`, `accept`, `read`, `write`, `close`, `accept_timeout` 80 ms,
 /// `close_listen`, `connect_timeout`; mọi nhánh `Err` in **nguyên văn `e.message`** (F2 review).
 /// Kết nối trước `accept` dựa vào backlog TCP của kernel nên **không cần** canh thời gian.
-pub(super) const SRC_NET: &str = r#"use std.net
+pub(super) const SRC_NET: &str = r#"use std/net
 
 fn main():
     match net.listen("127.0.0.1:0"):
@@ -212,7 +212,7 @@ fn tcp_server(
     (addr, stop, h)
 }
 
-pub(super) const SRC_NET_CLIENT: &str = r#"use std.net
+pub(super) const SRC_NET_CLIENT: &str = r#"use std/net
 
 fn main():
     match net.connect("__A__"):
@@ -357,9 +357,9 @@ fn http_server(
 }
 
 /// Script 4 hàm `http`; mỗi URL là một token để test gắn cổng loopback thật.
-pub(super) const SRC_HTTP: &str = r#"use std.http
-use std.json
-use std.bytes
+pub(super) const SRC_HTTP: &str = r#"use std/http
+use std/json
+use std/bytes
 
 fn main():
     match http.get("__OK__"):

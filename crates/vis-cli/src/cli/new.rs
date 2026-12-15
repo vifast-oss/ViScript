@@ -29,10 +29,10 @@ fn main():
 const CLI_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 # CLI mẫu: tham số có mặc định, mã thoát.
 # Chạy: vis run main.vis -- --ten Minh --lan 2
-use std.args
-use std.json
-use std.log
-use std.proc
+use std/args
+use std/json
+use std/log
+use std/proc
 
 fn main(argv: list[str]) -> int:
     let spec = ["ten|t:str=ban", "lan|l:int=1"]
@@ -55,11 +55,11 @@ fn main(argv: list[str]) -> int:
 const HTTP_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 # Server HTTP mẫu: http.serve_once + http.resp (ADR-018).
 # Chạy: vis run main.vis -- 8080   rồi: curl -i http://127.0.0.1:8080/health
-use std.http
-use std.log
-use std.map
-use std.proc
-use std.str
+use std/http
+use std/log
+use std/map
+use std/proc
+use std/str
 
 fn main(argv: list[str]) -> int:
     let cong = if argv.len() > 0: str.parse_int_or(argv[0], 8080) else: 8080
@@ -81,9 +81,9 @@ fn main(argv: list[str]) -> int:
 const ETL_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 # ETL mẫu: đọc stdin (mỗi dòng một số), tổng và trung bình.
 # Chạy: printf '1\n2\n3\n' | vis run main.vis
-use std.io
-use std.list
-use std.str
+use std/io
+use std/list
+use std/str
 
 fn main():
     match io.read_stdin():

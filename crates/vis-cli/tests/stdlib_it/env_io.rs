@@ -20,8 +20,8 @@ fn chay(engine: &str) -> (i32, String, String) {
     std::fs::write(
         &p,
         r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-use std.env
-use std.io
+use std/env
+use std/io
 fn main():
     print(env.get("VIS_S118_X"))
     print(env.has("VIS_S118_X"))

@@ -130,7 +130,7 @@ fn main():
 #[test]
 fn show_eq_clone_va_json_giu_nguyen() {
     let src = "\
-use std.json
+use std/json
 
 enum E:
     A(x: int)

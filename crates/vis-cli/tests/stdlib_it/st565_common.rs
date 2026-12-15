@@ -39,7 +39,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
 
 #[test]
 fn time_format_parity() {
-    let src = r#"use std.time
+    let src = r#"use std/time
 
 fn main():
     match time.format(0, "%Y-%m-%d %H:%M:%S.%f"):
