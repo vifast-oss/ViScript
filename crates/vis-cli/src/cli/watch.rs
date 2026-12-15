@@ -155,6 +155,13 @@ fn quet(dir: &Path, sau: usize, h: &mut impl Hasher, dem: &mut usize) {
         if matches!(ten.as_ref(), "target" | ".git" | ".vis" | "node_modules") {
             continue;
         }
+        // **ST-1098**: không đi theo symlink (tránh vòng/ra ngoài gốc, cùng quy ước ST-1017).
+        let Ok(ft) = e.file_type() else {
+            continue;
+        };
+        if ft.is_symlink() {
+            continue;
+        }
         let p = e.path();
         let Ok(md) = e.metadata() else {
             continue;
@@ -303,6 +310,25 @@ mod tests {
         );
         assert_eq!(gom_muc(std::fs::read_dir(&d).unwrap(), 0).len(), 0);
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn st1098_fingerprint_bo_qua_symlink() {
+        let d = tam("sym");
+        let ngoai = tam("sym-ngoai");
+        let f = d.join("a.vis");
+        std::fs::write(&f, "x").unwrap();
+        std::os::unix::fs::symlink(&ngoai, d.join("lien-ket")).unwrap();
+        let a = fingerprint(&d);
+        std::fs::write(ngoai.join("moi.vis"), "doi noi dung").unwrap();
+        let b = fingerprint(&d);
+        assert_eq!(
+            a, b,
+            "thay đổi đích symlink ngoài gốc không được đổi fingerprint"
+        );
+        let _ = std::fs::remove_dir_all(&d);
+        let _ = std::fs::remove_dir_all(&ngoai);
     }
 
     #[test]
