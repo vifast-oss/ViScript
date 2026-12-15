@@ -493,9 +493,29 @@ fn audit(l: &modules::Loaded) -> Kq {
     kq
 }
 
+/// **ST-1100** — đọc tệp audit có trần 16 MiB + kiểm tệp thường (FIFO không treo).
+fn doc_audit_co_tran(p: &Path) -> Option<String> {
+    use std::io::Read;
+    const MAX: u64 = 16 * 1024 * 1024;
+    let md = std::fs::metadata(p).ok()?;
+    if !md.is_file() || md.len() > MAX {
+        return None;
+    }
+    let f = std::fs::File::open(p).ok()?;
+    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
+        return None;
+    }
+    let mut b = Vec::new();
+    f.take(MAX + 1).read_to_end(&mut b).ok()?;
+    if b.len() as u64 > MAX {
+        return None;
+    }
+    String::from_utf8(b).ok()
+}
+
 /// Nạp + audit một tệp chính; `None` khi không đa tệp (hoặc không nạp được).
 fn audit_tep(chinh: &Path) -> Option<Kq> {
-    let text = std::fs::read_to_string(chinh).ok()?;
+    let text = doc_audit_co_tran(chinh)?;
     if !co_the_da_tep(&text) {
         return None;
     }
@@ -562,4 +582,30 @@ fn moi_node_hir_mang_dung_file_cua_tep_sinh_ra_no() {
         sai.len(),
         sai.join("\n")
     );
+}
+
+#[test]
+fn st1100_doc_audit_co_tran_chan_qua_tran_va_fifo() {
+    let d = std::env::temp_dir().join(format!("vis-audit-1100-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let ok = d.join("ok.vis");
+    std::fs::write(&ok, "print(1)\n").unwrap();
+    assert!(doc_audit_co_tran(&ok).is_some());
+    let big = d.join("big.vis");
+    let f = std::fs::File::create(&big).unwrap();
+    f.set_len(16 * 1024 * 1024 + 1).unwrap();
+    drop(f);
+    assert!(doc_audit_co_tran(&big).is_none());
+    #[cfg(unix)]
+    {
+        let fifo = d.join("f.vis");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        assert!(doc_audit_co_tran(&fifo).is_none());
+    }
+    let _ = std::fs::remove_dir_all(&d);
 }
