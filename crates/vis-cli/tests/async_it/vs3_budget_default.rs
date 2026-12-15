@@ -97,7 +97,10 @@ fn mac_dinh_bat_ngan_sach_cho_interp_khong_can_hook() {
 #[test]
 fn cli_max_budget_trap_vs0510_ca_hai_engine_va_cache_am() {
     let (goc, tep) = tep_tam(LOOP_100K, ".vis");
-    for co in [vec!["--max-budget", "1000"], vec!["--max-budget", "1000"]] {
+    for co in [
+        vec!["--interp", "--max-budget", "1000"],
+        vec!["--max-budget", "1000"],
+    ] {
         // Lần 1: biên dịch + ghi cache (VM) / chạy trực tiếp (interp).
         let a = chay_vis(&goc, &tep, &co);
         assert_eq!(a.ma, 101, "{co:?} lần 1: {a:?}", a = (a.ma, &a.stderr));
@@ -122,7 +125,10 @@ fn cli_max_budget_trap_vs0510_ca_hai_engine_va_cache_am() {
 #[test]
 fn cli_duong_async_frame_cung_trap_vs0510() {
     let (goc, tep) = tep_tam(ASYNC_LOOP_100K, ".vis");
-    for co in [vec!["--max-budget", "1000"], vec!["--max-budget", "1000"]] {
+    for co in [
+        vec!["--interp", "--max-budget", "1000"],
+        vec!["--max-budget", "1000"],
+    ] {
         let a = chay_vis(&goc, &tep, &co);
         assert_eq!(a.ma, 101, "{co:?} async: {}", a.stderr);
         assert!(a.stderr.contains("VS0510"), "{co:?}: {}", a.stderr);
@@ -134,7 +140,10 @@ fn cli_duong_async_frame_cung_trap_vs0510() {
 fn cli_unlimited_budget_bo_gioi_han_nhung_giu_fuel() {
     assert_eq!(vis_vm::vm::SAFETY_FUEL as u64, 100_000_000);
     let (goc, tep) = tep_tam(LOOP_100K, ".vis");
-    for co in [vec!["--unlimited-budget"], vec!["--unlimited-budget"]] {
+    for co in [
+        vec!["--interp", "--unlimited-budget"],
+        vec!["--unlimited-budget"],
+    ] {
         let a = chay_vis(&goc, &tep, &co);
         assert_eq!(a.ma, 0, "{co:?}: {}", a.stderr);
         assert_eq!(a.stdout, "100000\n", "{co:?}");
