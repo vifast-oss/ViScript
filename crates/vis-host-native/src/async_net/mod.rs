@@ -50,6 +50,7 @@ use rustls::{ClientConfig, ClientConnection};
 
 use mio::{Events, Interest, Poll, Token, Waker};
 
+use crate::net::GHI_HAN_MS;
 use vis_core::host::NetHost;
 #[cfg(feature = "async-h2")]
 use vis_core::reactor::ReactorH2Outcome;
@@ -160,6 +161,29 @@ impl AsyncNet {
             ds.retain(|(h, _)| h != handle);
             !ds.is_empty()
         });
+    }
+
+    /// **ST-1044** — ghi nhánh TCP trần có hạn tổng `timeout_ms` (peer ngừng đọc ⇒ lỗi, không treo).
+    fn ghi_plain(&mut self, tay: &str, du_lieu: &[u8], timeout_ms: u64) -> Result<(), String> {
+        let Some(s) = self.streams.get_mut(tay) else {
+            return Err(format!("tay mạng `{tay}` không tồn tại"));
+        };
+        let han = Instant::now() + Duration::from_millis(timeout_ms.max(1));
+        let mut off = 0;
+        while off < du_lieu.len() {
+            match s.write(&du_lieu[off..]) {
+                Ok(0) => return Err(format!("ghi `{tay}` trả 0 byte")),
+                Ok(n) => off += n,
+                Err(e) if la_would_block(&e) || e.kind() == ErrorKind::Interrupted => {
+                    if Instant::now() >= han {
+                        return Err(format!("quá thời gian ghi `{tay}` sau {timeout_ms} ms"));
+                    }
+                    std::thread::sleep(Duration::from_millis(2));
+                }
+                Err(e) => return Err(format!("lỗi ghi `{tay}`: {e}")),
+            }
+        }
+        s.flush().map_err(|e| format!("lỗi flush `{tay}`: {e}"))
     }
 }
 
@@ -280,25 +304,9 @@ impl NetHost for AsyncNet {
     fn write(&mut self, tay: &str, du_lieu: &[u8]) -> Result<(), String> {
         #[cfg(feature = "tls")]
         if self.tls.contains_key(tay) {
-            // Host API không có tham số timeout cho `write`; HTTP đã cắt deadline ở read/connect.
-            // Vẫn dùng hạn rộng để không treo vô hạn nếu peer ngừng đọc.
-            return self.ghi_tls(tay, du_lieu, 5_000);
+            return self.ghi_tls(tay, du_lieu, GHI_HAN_MS);
         }
-        let Some(s) = self.streams.get_mut(tay) else {
-            return Err(format!("tay mạng `{tay}` không tồn tại"));
-        };
-        let mut off = 0;
-        while off < du_lieu.len() {
-            match s.write(&du_lieu[off..]) {
-                Ok(0) => return Err(format!("ghi `{tay}` trả 0 byte")),
-                Ok(n) => off += n,
-                Err(e) if la_would_block(&e) || e.kind() == ErrorKind::Interrupted => {
-                    std::thread::sleep(Duration::from_millis(2));
-                }
-                Err(e) => return Err(format!("lỗi ghi `{tay}`: {e}")),
-            }
-        }
-        s.flush().map_err(|e| format!("lỗi flush `{tay}`: {e}"))
+        self.ghi_plain(tay, du_lieu, GHI_HAN_MS)
     }
 
     /// **ST-842 (ADR-020)** — lát accept không chờ cho event loop `http.serve`.
@@ -812,5 +820,26 @@ impl FrameReactorBackend for AsyncNet {
             ds.retain(|(h, i)| !(h == handle && *i == id));
         }
         self.h2_cancel_impl(handle, id);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::AsyncNet;
+    use std::time::{Duration, Instant};
+    use vis_core::host::NetHost;
+
+    #[test]
+    fn st1044_ghi_plain_co_han_khong_treo() {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let addr = l.local_addr().expect("addr");
+        let mut net = AsyncNet::try_new(false).expect("try_new");
+        let tay = net.connect(&addr.to_string(), 2_000).expect("connect");
+        let (_peer, _) = l.accept().expect("accept");
+        let b = vec![7u8; 4 * 1024 * 1024];
+        let t0 = Instant::now();
+        let e = net.ghi_plain(&tay, &b, 150).unwrap_err();
+        assert!(e.contains("quá thời gian ghi"), "{e}");
+        assert!(t0.elapsed() < Duration::from_secs(3), "treo quá lâu");
     }
 }

@@ -181,7 +181,7 @@ pub(super) fn noi(cfg: &CauHinh, dia_chi: &str, timeout_ms: u64) -> Result<KenhT
             }
         }
     }
-    // Handshake xong: bỏ timeout ghi của handshake (đường `Net::write` hiện không đặt timeout).
+    // Handshake xong: bỏ timeout ghi của handshake (`Net::write` tự đặt hạn từng vòng ST-1044).
     let _ = sock.set_write_timeout(None);
     Ok(StreamOwned::new(conn, sock))
 }

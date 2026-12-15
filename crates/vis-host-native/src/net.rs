@@ -57,6 +57,10 @@ const POOL_TOI_DA: usize = 8;
 /// **VS3-4b**: kết nối idle quá hạn bị đóng khi lần kế tiếp chạm pool.
 const POOL_IDLE: Duration = Duration::from_secs(15);
 
+/// **ST-1044**: hạn ghi tổng cho `NetHost::write` (trait không có tham số timeout), cùng mức
+/// 5 s của đường frame/TLS và async TLS.
+pub(crate) const GHI_HAN_MS: u64 = 5_000;
+
 /// Khoá tái dùng: **tách TLS/trần** để không bao giờ trả nhầm kênh.
 fn khoa_http(tls: bool, dia_chi: &str) -> String {
     format!("{}|{dia_chi}", if tls { "tls" } else { "tcp" })
@@ -117,6 +121,14 @@ impl Kenh {
             Kenh::Tho(s) => s.set_read_timeout(d),
             #[cfg(all(feature = "tls", not(target_arch = "wasm32")))]
             Kenh::Tls(s) => s.sock.set_read_timeout(d),
+        }
+    }
+
+    fn set_write_timeout(&self, d: Option<Duration>) -> std::io::Result<()> {
+        match self {
+            Kenh::Tho(s) => s.set_write_timeout(d),
+            #[cfg(all(feature = "tls", not(target_arch = "wasm32")))]
+            Kenh::Tls(s) => s.sock.set_write_timeout(d),
         }
     }
 
@@ -328,6 +340,45 @@ fn la_het_gio(e: &std::io::Error) -> bool {
         e.kind(),
         std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
     )
+}
+
+/// **ST-1044** — ghi trọn `du` trong một hạn monotonic duy nhất (không reset theo tiến độ);
+/// mỗi vòng đặt lại timeout ghi bằng phần còn lại. Peer ngừng đọc ⇒ lỗi hết giờ, không treo.
+fn ghi_co_han(s: &mut Kenh, tay: &str, du: &[u8], timeout_ms: u64) -> Result<(), String> {
+    let la_tls = s.la_tls();
+    let han = Instant::now() + Duration::from_millis(timeout_ms.max(1));
+    let con = || {
+        han.checked_duration_since(Instant::now())
+            .filter(|d| !d.is_zero())
+            .ok_or_else(|| format!("quá thời gian ghi tới `{tay}` sau {timeout_ms} ms"))
+    };
+    let dinh_loi = |e: std::io::Error| {
+        if la_tls {
+            format!("lỗi TLS khi ghi tới `{tay}`: {e}")
+        } else {
+            format!("lỗi ghi tới `{tay}`: {e}")
+        }
+    };
+    let mut off = 0;
+    while off < du.len() {
+        s.set_write_timeout(Some(con()?))
+            .map_err(|e| format!("không đặt được timeout ghi cho `{tay}`: {e}"))?;
+        match s.write(&du[off..]) {
+            Ok(0) => {
+                return Err(dinh_loi(std::io::Error::from(
+                    std::io::ErrorKind::WriteZero,
+                )))
+            }
+            Ok(n) => off += n,
+            Err(e) if la_het_gio(&e) => {
+                return Err(format!("quá thời gian ghi tới `{tay}` sau {timeout_ms} ms"))
+            }
+            Err(e) => return Err(dinh_loi(e)),
+        }
+    }
+    s.set_write_timeout(Some(con()?))
+        .map_err(|e| format!("không đặt được timeout ghi cho `{tay}`: {e}"))?;
+    s.flush().map_err(dinh_loi)
 }
 
 /// **ST-65**: `accept` trên listener; `timeout_ms = 0` ⇒ **chặn** tới khi có kết nối; ngược lại
@@ -712,14 +763,7 @@ impl NetHost for Net {
 
     fn write(&mut self, tay: &str, du_lieu: &[u8]) -> Result<(), String> {
         let s = self.tim(tay)?;
-        let la_tls = s.la_tls();
-        s.write_all(du_lieu).and_then(|()| s.flush()).map_err(|e| {
-            if la_tls {
-                format!("lỗi TLS khi ghi tới `{tay}`: {e}")
-            } else {
-                format!("lỗi ghi tới `{tay}`: {e}")
-            }
-        })
+        ghi_co_han(s, tay, du_lieu, GHI_HAN_MS)
     }
 
     fn close(&mut self, tay: &str) -> Result<(), String> {
@@ -824,5 +868,32 @@ mod tests {
         }
         net.don_ho();
         assert_eq!(net.ho.len(), POOL_TOI_DA, "pool phải bị cắt về trần");
+    }
+
+    #[test]
+    fn st1044_ghi_co_han_khong_treo_khi_peer_khong_doc() {
+        use std::io::Read;
+        let l = TcpListener::bind("127.0.0.1:0").expect("bind");
+        let s = TcpStream::connect(l.local_addr().expect("addr")).expect("connect");
+        let (peer, _) = l.accept().expect("accept");
+        let mut k = Kenh::Tho(s.try_clone().expect("clone"));
+        let b = vec![7u8; 4 * 1024 * 1024];
+        let t0 = Instant::now();
+        let e = super::ghi_co_han(&mut k, "C1", &b, 150).unwrap_err();
+        assert!(e.contains("quá thời gian ghi"), "{e}");
+        assert!(t0.elapsed() < Duration::from_secs(3), "treo quá lâu");
+
+        drop(peer);
+        let l2 = TcpListener::bind("127.0.0.1:0").expect("bind2");
+        let s2 = TcpStream::connect(l2.local_addr().expect("addr2")).expect("connect2");
+        let (mut peer2, _) = l2.accept().expect("accept2");
+        let mut k2 = Kenh::Tho(s2);
+        super::ghi_co_han(&mut k2, "C2", b"hi", 1_000).expect("ghi nhỏ");
+        peer2
+            .set_read_timeout(Some(Duration::from_secs(1)))
+            .unwrap();
+        let mut buf = [0u8; 2];
+        peer2.read_exact(&mut buf).expect("peer đọc");
+        assert_eq!(&buf, b"hi");
     }
 }
