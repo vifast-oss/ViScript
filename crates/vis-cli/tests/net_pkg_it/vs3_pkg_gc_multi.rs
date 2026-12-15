@@ -165,3 +165,88 @@ fn gc_khong_theo_symlink_va_khong_xoa_ngoai_store() {
     );
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[test]
+fn gc_mot_root_giu_goi_cua_du_an_da_biet_va_giu_tmp_dang_song() {
+    let root = tmp_dir("known");
+    let a = root.join("a");
+    let b = root.join("b");
+    them_util(&a);
+    them_util(&b);
+    let store = vis_home(&root).join("store/pkg");
+    let util: Vec<PathBuf> = std::fs::read_dir(&store)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter(|p| {
+            p.is_dir()
+                && !p
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .starts_with("mo-coi")
+        })
+        .collect();
+    assert!(!util.is_empty(), "phải có gói util trong kho");
+    let tmp = vis_home(&root).join("store/tmp");
+    std::fs::create_dir_all(&tmp).unwrap();
+    let song = tmp.join(format!("{}-999-1", std::process::id()));
+    let rac = tmp.join("rac-tmp");
+    std::fs::create_dir_all(&song).unwrap();
+    std::fs::create_dir_all(&rac).unwrap();
+    std::fs::create_dir_all(store.join("mo-coi@0.1.0-0000000000000000")).unwrap();
+    // Chỉ truyền --root a: b vẫn được bảo vệ nhờ known-roots đã ghi lúc add.
+    let (c, o, e) = vis(&root, &["pkg", "gc", "--root", "a"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(o.contains("đã xoá mo-coi@"), "{o}");
+    for u in &util {
+        assert!(u.is_dir(), "gói của dự án khác phải còn: {}", u.display());
+    }
+    assert!(song.is_dir(), "tmp của tiến trình còn sống phải được giữ");
+    assert!(!rac.exists(), "tmp mồ côi/không đúng dạng phải bị dọn");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+fn chmod_w_tat_ca(p: &Path) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o755));
+        if p.is_dir() {
+            if let Ok(rd) = std::fs::read_dir(p) {
+                for e in rd.flatten() {
+                    chmod_w_tat_ca(&e.path());
+                }
+            }
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = p;
+}
+
+#[test]
+fn store_dich_hong_tu_lanh_khi_sync() {
+    let root = tmp_dir("selfheal");
+    let a = root.join("a");
+    them_util(&a);
+    let store = vis_home(&root).join("store/pkg");
+    let util = std::fs::read_dir(&store)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .find(|p| p.is_dir())
+        .expect("có gói util");
+    chmod_w_tat_ca(&util);
+    std::fs::remove_dir_all(&util).expect("xoá gói hợp lệ để dựng đích hỏng");
+    std::fs::create_dir_all(&util).expect("đích rỗng hỏng");
+    let (c, _o, e) = vis(&a, &["sync"]);
+    assert_eq!(c, 0, "sync phải tự lành đích hỏng: {e}");
+    assert!(
+        util.join(".vis-tree.sha256").is_file(),
+        "đích phải được ghi lại đủ marker"
+    );
+    let (c, o, e) = vis(&a, &["pkg", "verify"]);
+    assert_eq!(c, 0, "verify sau tự lành: {e}");
+    assert!(o.contains("OK"), "{o}");
+    let _ = std::fs::remove_dir_all(&root);
+}

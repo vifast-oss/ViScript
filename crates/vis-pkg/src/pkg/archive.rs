@@ -205,7 +205,7 @@ pub fn tar_doc(bytes: &[u8]) -> Result<BTreeMap<String, Vec<u8>>, String> {
 
 /// Giải `.tar.gz` (giới hạn 16 MiB sau giải nén).
 pub fn giai_tar_gz(gz: &[u8]) -> Result<BTreeMap<String, Vec<u8>>, String> {
-    let mut dec = flate2::read::GzDecoder::new(gz);
+    let mut dec = flate2::read::MultiGzDecoder::new(gz);
     let mut tar = Vec::new();
     let n = dec
         .by_ref()

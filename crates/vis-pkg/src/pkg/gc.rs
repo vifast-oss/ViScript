@@ -30,9 +30,18 @@ pub fn lenh(args: &[String]) -> Result<(), String> {
     if roots.is_empty() {
         roots.push(std::env::current_dir().map_err(|e| format!("cwd: {e}"))?);
     }
+    // **ST-883**: quét thêm mọi dự án đã từng dùng Global Store để không xoá gói còn được
+    // `vis.lock` của dự án khác tham chiếu khi người dùng chỉ định `--root` một dự án.
+    let mut tat_ca: Vec<PathBuf> = Vec::new();
+    for r in roots.into_iter().chain(super::store::doc_goc_du_an()) {
+        let canon = std::fs::canonicalize(&r).unwrap_or(r);
+        if !tat_ca.iter().any(|x| x == &canon) {
+            tat_ca.push(canon);
+        }
+    }
     let mut giu: BTreeSet<String> = BTreeSet::new();
     let mut co_lock = false;
-    for r in &roots {
+    for r in &tat_ca {
         let lock = r.join("vis.lock");
         if !lock.is_file() {
             continue;
@@ -80,7 +89,11 @@ pub fn lenh(args: &[String]) -> Result<(), String> {
     if tmp_dir.is_dir() && !dry {
         if let Ok(rd) = std::fs::read_dir(&tmp_dir) {
             for e in rd.flatten() {
-                let _ = xoa_cay(&e.path());
+                let p = e.path();
+                if tmp_con_song(&p) {
+                    continue;
+                }
+                let _ = xoa_cay(&p);
             }
         }
     }
@@ -91,4 +104,30 @@ pub fn lenh(args: &[String]) -> Result<(), String> {
     );
     let _ = Path::new("");
     Ok(())
+}
+
+/// **ST-883** — tmp đang được tiến trình còn sống giữ (`<pid>-<n>-<nano>`) thì không xoá.
+fn tmp_con_song(p: &Path) -> bool {
+    let Some(ten) = p.file_name().and_then(|s| s.to_str()) else {
+        return false;
+    };
+    let Some(pid) = ten.split('-').next().and_then(|s| s.parse::<u32>().ok()) else {
+        return false;
+    };
+    if pid == std::process::id() {
+        return true;
+    }
+    #[cfg(target_os = "linux")]
+    let song = Path::new("/proc").join(pid.to_string()).exists();
+    #[cfg(not(target_os = "linux"))]
+    let song = {
+        let _ = pid;
+        p.metadata()
+            .ok()
+            .and_then(|m| m.modified().ok())
+            .and_then(|t| t.elapsed().ok())
+            .map(|d| d.as_secs() < 3600)
+            .unwrap_or(false)
+    };
+    song
 }

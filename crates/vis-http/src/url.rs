@@ -178,10 +178,14 @@ fn la_host_loopback(host: &str) -> bool {
 #[doc(hidden)]
 pub fn tach_url(url: &str) -> Result<UrlHttp, String> {
     // **ST-314a (W3 H1)**: URL chứa CR/LF/CTL từng chèn được header/request thứ hai vào
-    // `request-target` (CRLF injection / request smuggling). Từ chối sớm toàn bộ CTL.
-    if url.bytes().any(|b| b < 0x20 || b == 0x7f) {
-        return Err("URL chứa ký tự điều khiển (CR/LF/CTL) — từ chối".to_string());
+    // `request-target` (CRLF injection / request smuggling). Từ chối sớm toàn bộ CTL và
+    // khoảng trắng (space lọt vào request-line / authority).
+    if url.bytes().any(|b| b <= b' ' || b == 0x7f) {
+        return Err("URL chứa ký tự điều khiển hoặc khoảng trắng — từ chối".to_string());
     }
+    // **ST-883**: fragment không bao giờ gửi lên wire; cắt trước khi tách authority/path để
+    // `http://host#frag` không biến host thành `host#frag`.
+    let url = url.split('#').next().unwrap_or("");
     let (giao_thuc, rest) = if let Some(r) = url.strip_prefix("http://") {
         (GiaoThuc::Http, r)
     } else if let Some(r) = url.strip_prefix("https://") {

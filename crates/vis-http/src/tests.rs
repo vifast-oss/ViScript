@@ -225,6 +225,212 @@ fn gzip_none_hoac_identity_giu_nguyen_byte() {
     );
 }
 
+#[test]
+fn tach_url_cat_fragment_va_tu_choi_khoang_trang() {
+    let u = tach_url("http://127.0.0.1:8080/echo#frag").unwrap();
+    assert_eq!(u.target, "/echo");
+    let u = tach_url("http://127.0.0.1:8080#frag").unwrap();
+    assert_eq!(u.target, "/");
+    assert_eq!(u.authority(), "127.0.0.1:8080");
+    let e = tach_url("http://127.0.0.1:8080/x y").unwrap_err();
+    assert!(e.contains("khoảng trắng"), "{e}");
+    let e = tach_url("http://127.0.0.1:8080/a b#x").unwrap_err();
+    assert!(e.contains("khoảng trắng"), "{e}");
+}
+
+#[test]
+fn header_tu_choi_content_length_trung_khac_va_cl_te() {
+    assert!(
+        doc_header_day_du(b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nContent-Length: 6").is_err()
+    );
+    assert!(
+        doc_header_day_du(b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nContent-Length: 5").is_ok()
+    );
+    assert!(doc_header_day_du(
+        b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nTransfer-Encoding: chunked"
+    )
+    .is_err());
+}
+
+#[test]
+fn gzip_da_member_giai_nen_du() {
+    use flate2::write::GzEncoder;
+    use flate2::Compression;
+    use std::io::Write;
+    let mut gz = Vec::new();
+    for part in [b"PART1-".as_slice(), b"PART2".as_slice()] {
+        let mut enc = GzEncoder::new(Vec::new(), Compression::default());
+        enc.write_all(part).unwrap();
+        gz.extend_from_slice(&enc.finish().unwrap());
+    }
+    let out = crate::header::giai_nen_than(&gz, Some("gzip")).unwrap();
+    assert_eq!(out, b"PART1-PART2");
+}
+
+/// **ST-883**: mock NetHost cho retry HTTP/1.1 — POST không được gửi lại, GET không retry
+/// khi đã nhận một phần phản hồi; kết nối idle chết hẳn (0 byte) vẫn retry cho GET.
+#[test]
+fn http_request_khong_retry_post_va_khong_retry_phan_hoi_do() {
+    use std::collections::{BTreeMap, VecDeque};
+
+    struct MockNet {
+        connect_count: usize,
+        write_count: usize,
+        pooled: Option<String>,
+        partial_on_reuse: bool,
+        reads: BTreeMap<String, VecDeque<Result<Vec<u8>, String>>>,
+    }
+    impl MockNet {
+        fn moi(partial_on_reuse: bool) -> Self {
+            Self {
+                connect_count: 0,
+                write_count: 0,
+                pooled: None,
+                partial_on_reuse,
+                reads: BTreeMap::new(),
+            }
+        }
+    }
+    impl vis_core::host::NetHost for MockNet {
+        fn connect(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn connect_http(
+            &mut self,
+            _: &str,
+            _: bool,
+            cho_phep_pool: bool,
+            _: u64,
+        ) -> Result<(String, bool), String> {
+            self.connect_count += 1;
+            if cho_phep_pool {
+                if let Some(t) = self.pooled.take() {
+                    if self.partial_on_reuse {
+                        self.reads.entry(t.clone()).or_default().push_back(Ok(
+                            b"HTTP/1.1 200 OK\r\nContent-Length: 10\r\nConnection: keep-alive\r\n\r\nok"
+                                .to_vec(),
+                        ));
+                    }
+                    return Ok((t, true));
+                }
+            }
+            let t = format!("t{}", self.connect_count);
+            let resp = if self.connect_count == 1 {
+                b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: keep-alive\r\n\r\nok".to_vec()
+            } else {
+                b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".to_vec()
+            };
+            self.reads.entry(t.clone()).or_default().push_back(Ok(resp));
+            Ok((t, false))
+        }
+        fn tra_http(&mut self, tay: &str, giu_lai: bool) -> Result<(), String> {
+            if giu_lai {
+                self.pooled = Some(tay.to_string());
+            } else {
+                self.reads.remove(tay);
+            }
+            Ok(())
+        }
+        fn listen(&mut self, _: &str) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn local_addr(&mut self, _: &str) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn accept(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn read(&mut self, tay: &str, _: usize, _: u64) -> Result<Vec<u8>, String> {
+            let q = self.reads.get_mut(tay).ok_or("no handle")?;
+            Ok(q.pop_front().and_then(Result::ok).unwrap_or_default())
+        }
+        fn write(&mut self, _: &str, _: &[u8]) -> Result<(), String> {
+            self.write_count += 1;
+            Ok(())
+        }
+        fn close(&mut self, _: &str) -> Result<(), String> {
+            Ok(())
+        }
+    }
+
+    // POST + phản hồi dở: request 1 thành công; request 2 nhận dở rồi EOF ⇒ KHÔNG retry.
+    let mut net = MockNet::moi(true);
+    assert_eq!(
+        crate::http_request(
+            &mut net,
+            "POST",
+            "http://127.0.0.1:1/x",
+            &[],
+            "PAYLOAD",
+            2000
+        )
+        .unwrap()
+        .body,
+        "ok"
+    );
+    assert!(crate::http_request(
+        &mut net,
+        "POST",
+        "http://127.0.0.1:1/x",
+        &[],
+        "PAYLOAD",
+        2000
+    )
+    .is_err());
+    assert_eq!(net.connect_count, 2, "POST dở không mở kết nối thứ 3");
+    assert_eq!(net.write_count, 2, "POST dở không gửi lại");
+
+    // GET + phản hồi dở: cũng không retry vì đã có byte phản hồi.
+    let mut net = MockNet::moi(true);
+    assert_eq!(
+        crate::http_get(&mut net, "http://127.0.0.1:1/x", 2000).unwrap(),
+        "ok"
+    );
+    assert!(crate::http_get(&mut net, "http://127.0.0.1:1/x", 2000).is_err());
+    assert_eq!(net.connect_count, 2, "GET dở không retry");
+    assert_eq!(net.write_count, 2);
+
+    // GET + kết nối idle chết hẳn (0 byte): retry một lần và thành công.
+    let mut net = MockNet::moi(false);
+    assert_eq!(
+        crate::http_get(&mut net, "http://127.0.0.1:1/x", 2000).unwrap(),
+        "ok"
+    );
+    assert_eq!(
+        crate::http_get(&mut net, "http://127.0.0.1:1/x", 2000).unwrap(),
+        "ok"
+    );
+    assert_eq!(net.connect_count, 3, "GET stale retry đúng một lần");
+    assert_eq!(net.write_count, 3);
+
+    // POST + kết nối idle chết hẳn (0 byte): KHÔNG retry vì không idempotent.
+    let mut net = MockNet::moi(false);
+    assert_eq!(
+        crate::http_request(
+            &mut net,
+            "POST",
+            "http://127.0.0.1:1/x",
+            &[],
+            "PAYLOAD",
+            2000
+        )
+        .unwrap()
+        .body,
+        "ok"
+    );
+    assert!(crate::http_request(
+        &mut net,
+        "POST",
+        "http://127.0.0.1:1/x",
+        &[],
+        "PAYLOAD",
+        2000
+    )
+    .is_err());
+    assert_eq!(net.connect_count, 2, "POST stale không retry");
+    assert_eq!(net.write_count, 2);
+}
+
 /// **Sóng 119 (VD-516)** — request có thân: Content-Length đúng **byte**, header người dùng
 /// được ghi, header khung bị bỏ, CR/LF bị từ chối (chống header injection).
 #[test]

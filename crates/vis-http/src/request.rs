@@ -4,6 +4,15 @@
 use crate::header::DauHttp;
 use crate::url::{tach_url, GiaoThuc, UrlHttp};
 
+/// **ST-883** — method an toàn để thử lại khi kết nối idle chết (idempotent).
+#[doc(hidden)]
+pub fn la_idempotent(method: &str) -> bool {
+    matches!(
+        method,
+        "GET" | "HEAD" | "PUT" | "DELETE" | "OPTIONS" | "TRACE"
+    )
+}
+
 /// Chuẩn hoá path+query: bỏ `.`/`..`, giữ `/` đầu và query; `..` vượt gốc bị kẹp.
 pub(crate) fn chuan_hoa_target(target: &str) -> String {
     let (path, query) = target.split_once('?').unwrap_or((target, ""));

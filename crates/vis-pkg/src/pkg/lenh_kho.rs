@@ -214,7 +214,7 @@ fn lenh_verify(args: &[String]) -> Result<(), String> {
         }
         if let Some(base) = g.source.strip_prefix("registry+") {
             let base_n = nguon::chuan_hoa_registry(base, &cwd)?;
-            let https = base_n.starts_with("https://") || base_n.starts_with("http://");
+            let https = base_n.starts_with("https://");
             let duoc_mien = tc.allow_unsigned && (!https || super::sparse::la_loopback(&base_n));
             super::kiem_chu_ky_goi(
                 &g.name,

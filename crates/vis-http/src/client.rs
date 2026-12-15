@@ -7,7 +7,7 @@ use vis_core::host::NetHost;
 
 use crate::header::{con_lai_ms, doc_header_day_du, ghep_chunked, tim_header, DauHttp};
 use crate::request::{
-    header_gia_tri, header_h2, loi_doc, noi_location, set_cookie_cua, yeu_cau_http,
+    header_gia_tri, header_h2, la_idempotent, loi_doc, noi_location, set_cookie_cua, yeu_cau_http,
     yeu_cau_http_than, HeaderThem, KetQuaGet, KetQuaHead, LoiHttp,
 };
 use crate::url::{tach_url, GiaoThuc, UrlHttp};
@@ -126,13 +126,29 @@ fn doc_http_mot(
             ))
         })?;
         // Giữ nguyên clamp 2 000 ms **mỗi lần đọc** (VD-183) — không nới, không bỏ.
-        let doc = net
-            .read(tay, 16 * 1024, con.clamp(1, 2_000))
-            .map_err(loi_doc)?;
+        let doc = net.read(tay, 16 * 1024, con.clamp(1, 2_000)).map_err(|e| {
+            let l = loi_doc(e);
+            if du.is_empty() && info.is_none() {
+                l
+            } else {
+                // Đã nhận một phần phản hồi ⇒ không retry (tránh xử lý trùng).
+                LoiHttp::khong_thu_lai(l.thong_diep)
+            }
+        })?;
         if doc.is_empty() {
-            let d = info.ok_or_else(|| {
-                LoiHttp::ket_noi("phản hồi HTTP không đủ header (kết nối đóng sớm)")
-            })?;
+            let d = match info {
+                Some(d) => d,
+                None if du.is_empty() => {
+                    return Err(LoiHttp::ket_noi(
+                        "phản hồi HTTP không đủ header (kết nối đóng sớm)",
+                    ));
+                }
+                None => {
+                    return Err(LoiHttp::khong_thu_lai(
+                        "phản hồi HTTP không đủ header (kết nối đóng sớm)",
+                    ));
+                }
+            };
             let set = set_cookie_cua(&d);
             if d.chunked {
                 return match ghep_chunked(&du[h..])? {
@@ -140,11 +156,13 @@ fn doc_http_mot(
                         let body_b = than_byte(d.status, &body, d.content_encoding.as_deref())?;
                         Ok((d.status, d.location, d.headers.clone(), body_b, false, set))
                     }
-                    None => Err(LoiHttp::ket_noi("chunked: kết nối đóng khi chưa đủ chunk")),
+                    None => Err(LoiHttp::khong_thu_lai(
+                        "chunked: kết nối đóng khi chưa đủ chunk",
+                    )),
                 };
             }
             return match d.cl {
-                Some(n) if du.len() < h + n => Err(LoiHttp::ket_noi(format!(
+                Some(n) if du.len() < h + n => Err(LoiHttp::khong_thu_lai(format!(
                     "Content-Length {n} nhưng mới đọc {} byte (kết nối đóng sớm)",
                     du.len() - h
                 ))),
@@ -551,7 +569,7 @@ pub fn http_request(
             }
             Err(e) => {
                 let _ = net.tra_http(&tay, false);
-                if tai_su_dung && !da_thu_lai && e.retry_duoc {
+                if la_idempotent(&method) && tai_su_dung && !da_thu_lai && e.retry_duoc {
                     da_thu_lai = true;
                     continue;
                 }
@@ -559,6 +577,27 @@ pub fn http_request(
             }
         }
     }
+}
+
+fn khac_origin(a: &UrlHttp, b: &UrlHttp) -> bool {
+    a.giao_thuc != b.giao_thuc || !a.host.eq_ignore_ascii_case(&b.host) || a.cong != b.cong
+}
+
+fn chuyen_huong_headers(
+    u: &UrlHttp,
+    url_moi: &str,
+    headers: &mut Vec<(String, String)>,
+) -> Result<(), String> {
+    let moi = tach_url(url_moi)?;
+    if khac_origin(u, &moi) {
+        headers.retain(|(k, _)| {
+            !matches!(
+                k.to_ascii_lowercase().as_str(),
+                "authorization" | "cookie" | "proxy-authorization"
+            )
+        });
+    }
+    Ok(())
 }
 
 /// Phản hồi HTTP nhị phân cho registry/package tải `.tar.gz`.
@@ -581,6 +620,7 @@ pub fn http_get_bytes(
     let timeout = timeout_ms.max(1);
     let han = Instant::now() + Duration::from_millis(timeout);
     let mut hien_tai = url.to_string();
+    let mut hien_headers = headers.to_vec();
     let mut so = 0u8;
     let mut da_thu_lai = false;
     loop {
@@ -599,7 +639,7 @@ pub fn http_get_bytes(
             )
         })?;
         if la_https {
-            let mut hs = headers.to_vec();
+            let mut hs = hien_headers.clone();
             hs.extend(header_h2(auth.as_deref(), cookie.as_deref()));
             if let Some(kq) = net.http2_get(&u.dia_chi(), &u.target, "GET", &hs, con)? {
                 net.ghi_nhat_ky(&format!(
@@ -634,6 +674,7 @@ pub fn http_get_bytes(
                     if so > 5 {
                         return Err("quá 5 lần chuyển hướng HTTP (tối đa 5)".to_string());
                     }
+                    chuyen_huong_headers(&u, &url2, &mut hien_headers)?;
                     hien_tai = url2;
                     da_thu_lai = false;
                     continue;
@@ -665,7 +706,7 @@ pub fn http_get_bytes(
             han,
             timeout,
             "GET",
-            headers,
+            &hien_headers,
             b"",
             HeaderThem {
                 auth: auth.as_deref(),
@@ -696,6 +737,7 @@ pub fn http_get_bytes(
                     if so > 5 {
                         return Err("quá 5 lần chuyển hướng HTTP (tối đa 5)".to_string());
                     }
+                    chuyen_huong_headers(&u, &url2, &mut hien_headers)?;
                     hien_tai = url2;
                     da_thu_lai = false;
                     continue;

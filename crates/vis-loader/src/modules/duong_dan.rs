@@ -8,11 +8,19 @@ use vis_syntax::{Mode, Span};
 
 use crate::home;
 use crate::lock_meta::{
-    bam as bam_noi_dung, bam_cay_v2, chuan_hoa as chuan_hoa_noi_dung, doc_lock_cua, GoiKhoa, Khoa,
+    bam as bam_noi_dung, bam_cay_v2, chuan_hoa as chuan_hoa_noi_dung, doc_lock_cua, kiem_path,
+    GoiKhoa, Khoa,
 };
 
 pub(super) fn chuan_hoa(p: &Path) -> PathBuf {
     std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
+}
+
+/// **ST-883** — thư mục thật (không phải symlink). Gốc gói/vendor/store phải qua kiểm này.
+fn la_thu_muc_that(p: &Path) -> bool {
+    std::fs::symlink_metadata(p)
+        .map(|m| m.file_type().is_dir())
+        .unwrap_or(false)
 }
 
 /// Tối đa **8 bậc cha** tính từ `main_dir` (bậc 0).
@@ -169,12 +177,12 @@ pub(super) fn goc_goi_dir(goc_khoa: &Path, g: &GoiKhoa) -> Result<PathBuf, Strin
         .join("vendor")
         .join(format!("{}@{}", g.name, g.version));
     if let Some(p) = g.source.strip_prefix("path+") {
-        if dang_trong_bundle(goc_khoa) && vendor.is_dir() {
+        if dang_trong_bundle(goc_khoa) && la_thu_muc_that(&vendor) {
             return Ok(chuan_hoa(&vendor));
         }
         let dir = goc_khoa.join(Path::new(p));
-        if !dir.is_dir() {
-            if vendor.is_dir() {
+        if !dir.exists() {
+            if la_thu_muc_that(&vendor) {
                 return Ok(chuan_hoa(&vendor));
             }
             return Err(format!(
@@ -184,9 +192,17 @@ pub(super) fn goc_goi_dir(goc_khoa: &Path, g: &GoiKhoa) -> Result<PathBuf, Strin
                 g.version
             ));
         }
+        if !la_thu_muc_that(&dir) {
+            return Err(format!(
+                "phụ thuộc `path` {} của `{}@{}` không phải thư mục thật (hoặc là symlink)",
+                dir.display(),
+                g.name,
+                g.version
+            ));
+        }
         return Ok(chuan_hoa(&dir));
     }
-    if vendor.is_dir() {
+    if la_thu_muc_that(&vendor) {
         return Ok(chuan_hoa(&vendor));
     }
     let Some(tree) = g.tree_sha256.as_deref() else {
@@ -196,7 +212,7 @@ pub(super) fn goc_goi_dir(goc_khoa: &Path, g: &GoiKhoa) -> Result<PathBuf, Strin
         ));
     };
     let kho = home::duong_kho(&g.name, &g.version, tree);
-    if kho.is_dir() {
+    if la_thu_muc_that(&kho) {
         return Ok(chuan_hoa(&kho));
     }
     Err(thong_diep_thieu_goi(&g.name, &g.version))
@@ -238,6 +254,12 @@ pub(super) fn liet_ke_tep(root: &Path) -> Result<Vec<String>, String> {
         }
         Ok(())
     }
+    if !la_thu_muc_that(root) {
+        return Err(format!(
+            "`{}` không phải thư mục gói thật (hoặc là symlink)",
+            root.display()
+        ));
+    }
     let mut out = Vec::new();
     walk(root, root, &mut out)?;
     out.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
@@ -249,7 +271,30 @@ pub(super) fn doc_tep_goi_moi(
     root: &Path,
     relpath: &str,
 ) -> Result<String, (&'static vis_diag::Code, String)> {
+    kiem_path(relpath).map_err(|e| (&vis_diag::MODULE_CODES[5], e))?;
     let full = root.join(relpath);
+    let md = std::fs::symlink_metadata(&full).map_err(|e| {
+        (
+            &vis_diag::MODULE_CODES[5],
+            format!("không đọc được `{relpath}` của gói: {e}"),
+        )
+    })?;
+    if !md.file_type().is_file() {
+        return Err((
+            &vis_diag::MODULE_CODES[5],
+            format!("`{relpath}` của gói không phải tệp thường (hoặc là symlink)"),
+        ));
+    }
+    let goc = std::fs::canonicalize(root).ok();
+    let that = std::fs::canonicalize(&full).ok();
+    if let (Some(g), Some(t)) = (goc, that) {
+        if !t.starts_with(&g) {
+            return Err((
+                &vis_diag::MODULE_CODES[5],
+                format!("`{relpath}` của gói thoát biên thư mục gốc"),
+            ));
+        }
+    }
     let bytes = std::fs::read(&full).map_err(|e| {
         (
             &vis_diag::MODULE_CODES[5],
@@ -442,6 +487,26 @@ mod tests_tim_goc_khoa {
         }
         assert_eq!(tim_goc_khoa(&cac[8]), cac[8]);
         assert_eq!(tim_goc_khoa(&cac[7]), std::fs::canonicalize(&base).unwrap());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn goc_symlink_va_doc_tep_thoat_bien_bi_tu_choi() {
+        use super::{doc_tep_goi_moi, liet_ke_tep};
+        let base = tmp("root-symlink");
+        let that = base.join("that");
+        std::fs::create_dir_all(&that).unwrap();
+        std::fs::write(that.join("a.vis"), "fn main():\n    pass\n").unwrap();
+        let link = base.join("link");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&that, &link).unwrap();
+        #[cfg(windows)]
+        std::os::windows::fs::symlink_dir(&that, &link).unwrap();
+        if link.exists() {
+            assert!(liet_ke_tep(&link).is_err(), "root symlink phải bị từ chối");
+        }
+        assert!(doc_tep_goi_moi(&that, "../vis.toml").is_err());
+        assert!(doc_tep_goi_moi(&that, "a.vis").is_ok());
         let _ = std::fs::remove_dir_all(&base);
     }
 

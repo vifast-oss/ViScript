@@ -303,7 +303,13 @@ impl<'a> Catalog<'a> {
                 Ok(vec![b])
             }
             NguonChiDinh::Registry(base) => {
-                if base.starts_with("https://") || base.starts_with("http://") {
+                if base.starts_with("http://") {
+                    return Err(format!(
+                        "{}: registry `{base}` dùng HTTP không được phép — chỉ hỗ trợ HTTPS (không hạ cấp)",
+                        vis_diag::code(706)
+                    ));
+                }
+                if base.starts_with("https://") {
                     // Sparse Index HTTPS — triển khai ở ST-880b (cùng hàm `sparse.rs`).
                     super::sparse::liet_ke_https(self, ten, base)
                 } else {
@@ -362,7 +368,13 @@ impl<'a> Catalog<'a> {
                 Ok(g)
             }
             NguonChiDinh::Registry(base) => {
-                if base.starts_with("https://") || base.starts_with("http://") {
+                if base.starts_with("http://") {
+                    return Err(format!(
+                        "{}: registry `{base}` dùng HTTP không được phép — chỉ hỗ trợ HTTPS (không hạ cấp)",
+                        vis_diag::code(706)
+                    ));
+                }
+                if base.starts_with("https://") {
                     return super::sparse::tai_noi_dung(self, m, base);
                 }
                 if let Some(dir) = &m.vi_tri {

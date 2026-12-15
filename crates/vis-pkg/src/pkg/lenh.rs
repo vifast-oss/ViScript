@@ -254,6 +254,7 @@ fn cai_noi_dung(kq: &nguon::KetQuaGiai) -> Result<(), String> {
 }
 
 fn ghi_lock_cua(cwd: &Path, khoa: &Khoa) -> Result<(), String> {
+    store::ghi_nhan_goc_du_an(cwd);
     ghi_lock(&cwd.join("vis.lock"), khoa)
 }
 
@@ -341,6 +342,7 @@ fn cai_tu_khoa(
     tc: &TuyChon,
     net: &mut dyn NetHost,
 ) -> Result<(), String> {
+    store::ghi_nhan_goc_du_an(cwd);
     let keys = gop_trust_keys(&da.root, &tc.keys)?;
     for g in &khoa.goi {
         if g.source.starts_with("path+") {
@@ -356,9 +358,41 @@ fn cai_tu_khoa(
             )
         })?;
         let dest = home::duong_kho(&g.name, &g.version, tree);
-        if dest.is_dir() {
-            store::kiem_thu_muc(&dest, tree, &g.name, &g.version)?;
-            continue;
+        match std::fs::symlink_metadata(&dest) {
+            Ok(md) if md.file_type().is_symlink() => {
+                return Err(format!(
+                    "`{}` là symlink trong Global Store — từ chối dùng",
+                    dest.display()
+                ));
+            }
+            Ok(md) if md.file_type().is_dir() => {
+                match store::kiem_thu_muc(&dest, tree, &g.name, &g.version) {
+                    Ok(_) => continue,
+                    Err(e) if store::marker_khop(&dest, tree) => {
+                        // Marker khớp nhưng nội dung lệch ⇒ gói bị sửa: giữ nguyên lỗi VS0707.
+                        return Err(e);
+                    }
+                    Err(_) => {
+                        // **ST-883**: đích dựng dở/thiếu marker ⇒ dọn để cài lại (tự lành).
+                        store::xoa_cay(&dest).map_err(|e| {
+                            format!(
+                                "không dọn được đích hỏng `{}` để tự lành: {e}",
+                                dest.display()
+                            )
+                        })?;
+                    }
+                }
+            }
+            Ok(_) => {
+                return Err(format!(
+                    "`{}` đã tồn tại nhưng không phải thư mục gói",
+                    dest.display()
+                ));
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => {
+                return Err(format!("không đọc được metadata `{}`: {e}", dest.display()));
+            }
         }
         // thử vendor/ cục bộ trước khi tải mạng
         let vendor = cwd.join("vendor").join(format!("{}@{}", g.name, g.version));
@@ -376,7 +410,7 @@ fn cai_tu_khoa(
         }
         if let Some(base) = g.source.strip_prefix("registry+") {
             let base_n = nguon::chuan_hoa_registry(base, cwd)?;
-            let https = base_n.starts_with("https://") || base_n.starts_with("http://");
+            let https = base_n.starts_with("https://");
             let duoc_mien = tc.allow_unsigned && (!https || super::sparse::la_loopback(&base_n));
             super::kiem_chu_ky_goi(
                 &g.name,

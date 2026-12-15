@@ -31,6 +31,12 @@ pub fn store_tmp() -> PathBuf {
     vis_home().join("store").join("tmp")
 }
 
+/// **ST-883** — danh sách dự án đã dùng Global Store (mỗi dòng một gốc tuyệt đối) để `gc`
+/// không xoá gói còn được `vis.lock` của dự án khác tham chiếu.
+pub fn store_known_roots() -> PathBuf {
+    vis_home().join("store").join("known-roots")
+}
+
 /// Tên thư mục kho cho gói: `<name>@<ver>-<tree_sha16>`.
 pub fn ten_kho(name: &str, version: &str, tree_sha256: &str) -> String {
     let ngan: String = tree_sha256.chars().take(16).collect();

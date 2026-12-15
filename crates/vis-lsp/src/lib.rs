@@ -227,6 +227,26 @@ mod vd258_tests {
     }
 
     #[test]
+    fn uri_localhost_authority_la_path_cuc_bo() {
+        assert_eq!(
+            uri_thanh_duong_voi("file://localhost/tmp/a.vis", false).as_deref(),
+            Some("/tmp/a.vis")
+        );
+        assert_eq!(
+            uri_thanh_duong_voi("file://localhost/C:/a/b.vis", true).as_deref(),
+            Some("C:/a/b.vis")
+        );
+        assert_eq!(
+            uri_thanh_duong_voi("file://LOCALHOST/C:/a%20b.vis", true).as_deref(),
+            Some("C:/a b.vis")
+        );
+        assert_eq!(
+            uri_thanh_duong_voi("file://server/share/a.vis", true).as_deref(),
+            Some("//server/share/a.vis")
+        );
+    }
+
+    #[test]
     fn uri_posix_giu_nguyen() {
         assert_eq!(
             uri_thanh_duong_voi("file:///a%20b/c.vis", false).as_deref(),

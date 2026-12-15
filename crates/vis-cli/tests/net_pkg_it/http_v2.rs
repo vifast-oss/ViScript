@@ -100,7 +100,7 @@ fn server(phan_hoi: Vec<u8>, so_ket_noi: usize) -> (String, Arc<Mutex<Vec<u8>>>)
 
 fn dap_ung(status: &str, body: &[u8]) -> Vec<u8> {
     let mut r = format!(
-        "HTTP/1.1 {status}\r\nContent-Length: {}\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n",
+        "HTTP/1.1 {status}\r\nContent-Length: {}\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\n\r\n",
         body.len()
     )
     .into_bytes();
@@ -185,7 +185,7 @@ fn header_injection_bi_tu_choi_truoc_khi_noi() {
 #[test]
 fn get_resp_chunked() {
     let d = tam("chunked");
-    let resp = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n".to_vec();
+    let resp = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n".to_vec();
     let (addr, _log) = server(resp, 2);
     let src = format!(
         "use std/http\nfn main():\n    match http.get_resp(\"http://{addr}/c\"):\n        Ok(r): print(r[\"body\"])\n        Err(e): print(e)\n"
@@ -200,7 +200,9 @@ fn get_resp_chunked() {
 #[test]
 fn request_khong_tu_theo_redirect() {
     let d = tam("redirect");
-    let resp = b"HTTP/1.1 302 Found\r\nLocation: /khac\r\nContent-Length: 0\r\n\r\n".to_vec();
+    let resp =
+        b"HTTP/1.1 302 Found\r\nLocation: /khac\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            .to_vec();
     let (addr, log) = server(resp, 2);
     let src = format!(
         "use std/http\nfn main():\n    match http.request(\"POST\", \"http://{addr}/r\", \"x\", {{}}):\n        Ok(r): print(r[\"status\"])\n        Err(e): print(e)\n"

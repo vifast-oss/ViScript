@@ -61,6 +61,22 @@ pub fn la_hex64(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+/// **ST-883** — segment nguy hiểm trên Windows: kết thúc bằng space/chấm (Win32 cắt thành
+/// `..`/tên khác) hoặc tên thiết bị (`CON`, `NUL`, `COM1`, `LPT9`…). Kiểm vô điều kiện để
+/// gói di động an toàn cả khi giải nén/đọc trên Windows.
+fn seg_windows_nguy_hiem(seg: &str) -> bool {
+    if seg.ends_with(' ') || seg.ends_with('.') {
+        return true;
+    }
+    let stem = seg.split('.').next().unwrap_or("").trim_end();
+    let upper = stem.to_ascii_uppercase();
+    if matches!(upper.as_str(), "CON" | "PRN" | "AUX" | "NUL") {
+        return true;
+    }
+    let b = upper.as_bytes();
+    b.len() == 4 && (upper.starts_with("COM") || upper.starts_with("LPT")) && b[3].is_ascii_digit()
+}
+
 /// Đường dẫn tương đối an toàn: chỉ component `Normal`, không `..`/tuyệt đối/`\`.
 pub fn kiem_path(p: &str) -> Result<(), String> {
     if p.is_empty() || p.contains('\\') || p.contains('\0') || p.starts_with('/') {
@@ -68,7 +84,7 @@ pub fn kiem_path(p: &str) -> Result<(), String> {
     }
     let mut co = false;
     for seg in p.split('/') {
-        if seg.is_empty() || seg == "." || seg == ".." {
+        if seg.is_empty() || seg == "." || seg == ".." || seg_windows_nguy_hiem(seg) {
             return Err(format!("đường dẫn `{p}` phải tương đối, không `..`/gốc"));
         }
         co = true;
@@ -765,7 +781,22 @@ mod tests {
         assert!(super::kiem_path("src/lib.vis").is_ok());
         assert!(super::kiem_path("vis.toml").is_ok());
         for x in [
-            "", "/x", "a/../b", "a//b", "a/./b", "a\\b", "a\0b", "../x", "./x",
+            "",
+            "/x",
+            "a/../b",
+            "a//b",
+            "a/./b",
+            "a\\b",
+            "a\0b",
+            "../x",
+            "./x",
+            ".. /x",
+            "a/foo.",
+            "a/foo ",
+            "CON",
+            "nul.txt",
+            "a/COM1.vis",
+            "a/LPT9",
         ] {
             assert!(super::kiem_path(x).is_err(), "phải từ chối {x:?}");
         }

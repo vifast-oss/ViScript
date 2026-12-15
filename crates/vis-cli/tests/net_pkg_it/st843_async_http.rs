@@ -83,7 +83,7 @@ fn server(n: usize) -> (String, Arc<Mutex<Vec<u8>>>) {
             }
             log2.lock().expect("log").extend_from_slice(&req);
             let _ = s.write_all(
-                b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Type: text/plain\r\n\r\nok",
+                b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\nok",
             );
             let _ = s.shutdown(Shutdown::Both);
         }

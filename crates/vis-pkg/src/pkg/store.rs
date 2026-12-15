@@ -35,6 +35,12 @@ pub struct GoiNoiDung {
 impl GoiNoiDung {
     /// Đọc một thư mục gói chứa `vis.toml` + mã nguồn; chuẩn hoá mọi tệp UTF-8.
     pub fn tu_thu_muc(root: &Path, entry_override: Option<&str>) -> Result<Self, String> {
+        if !la_thu_muc_that(root) {
+            return Err(format!(
+                "`{}` không phải thư mục gói thật (hoặc là symlink)",
+                root.display()
+            ));
+        }
         let toml_path = root.join("vis.toml");
         let src = std::fs::read_to_string(&toml_path)
             .map_err(|e| format!("không đọc được `{}`: {e}", toml_path.display()))?;
@@ -213,8 +219,21 @@ impl GoiNoiDung {
     }
 }
 
+/// **ST-883** — thư mục thật, không phải symlink.
+fn la_thu_muc_that(p: &Path) -> bool {
+    std::fs::symlink_metadata(p)
+        .map(|m| m.file_type().is_dir())
+        .unwrap_or(false)
+}
+
 /// Liệt kê an toàn mọi tệp thường của thư mục gói (bỏ `.vis-tree.sha256`, `.git`, `.vis`, `target`).
 pub fn liet_ke_tat(root: &Path) -> Result<Vec<String>, String> {
+    if !la_thu_muc_that(root) {
+        return Err(format!(
+            "`{}` không phải thư mục gói thật (hoặc là symlink)",
+            root.display()
+        ));
+    }
     fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), String> {
         let rd = std::fs::read_dir(dir)
             .map_err(|e| format!("không đọc được thư mục `{}`: {e}", dir.display()))?;
@@ -277,10 +296,44 @@ fn chmod(p: &Path, mode: u32) {
 }
 
 /// Ghi gói vào Global Store nguyên tử + chỉ đọc. Nếu đích đã tồn tại ⇒ dùng ngay đích.
+/// **ST-883** — marker `.vis-tree.sha256` có khớp `tree_mong`? Dùng phân biệt thư mục
+/// dựng dở (được tự lành) với gói bị sửa nội dung (phải báo `VS0707`).
+pub fn marker_khop(root: &Path, tree_mong: &str) -> bool {
+    std::fs::read_to_string(root.join(".vis-tree.sha256"))
+        .map(|s| s.trim() == tree_mong)
+        .unwrap_or(false)
+}
+
 pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
     let dest = home::duong_kho(&g.name, &g.version, &g.tree_sha256);
-    if dest.is_dir() {
-        return Ok(dest);
+    if let Ok(md) = std::fs::symlink_metadata(&dest) {
+        let ft = md.file_type();
+        if ft.is_symlink() {
+            return Err(format!(
+                "`{}` là symlink trong Global Store — từ chối dùng",
+                dest.display()
+            ));
+        }
+        if ft.is_dir() {
+            match kiem_thu_muc(&dest, &g.tree_sha256, &g.name, &g.version) {
+                Ok(_) => return Ok(dest),
+                Err(e) if marker_khop(&dest, &g.tree_sha256) => return Err(e),
+                Err(_) => {
+                    // **ST-883**: đích dựng dở/thiếu marker ⇒ tự lành bằng cách xoá rồi ghi lại.
+                    xoa_cay(&dest).map_err(|e| {
+                        format!(
+                            "không dọn được đích hỏng `{}` để tự lành: {e}",
+                            dest.display()
+                        )
+                    })?;
+                }
+            }
+        } else {
+            return Err(format!(
+                "`{}` đã tồn tại nhưng không phải thư mục gói",
+                dest.display()
+            ));
+        }
     }
     let tmp_root = home::store_tmp();
     std::fs::create_dir_all(&tmp_root)
@@ -319,8 +372,17 @@ pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
                 Ok(())
             }
             Err(_) if dest.is_dir() => {
-                // tiến trình khác vừa thắng đua — bỏ bản tạm
-                Ok(())
+                // tiến trình khác vừa thắng đua — chỉ chấp nhận nếu đích hợp lệ
+                if la_thu_muc_that(&dest)
+                    && kiem_thu_muc(&dest, &g.tree_sha256, &g.name, &g.version).is_ok()
+                {
+                    Ok(())
+                } else {
+                    Err(format!(
+                        "đích `{}` tồn tại sau đua nhưng không hợp lệ — chạy lại sync",
+                        dest.display()
+                    ))
+                }
             }
             Err(e) => Err(format!(
                 "không chuyển được gói vào kho `{}`: {e}",
@@ -381,6 +443,14 @@ pub fn kiem_thu_muc(
     name: &str,
     version: &str,
 ) -> Result<usize, String> {
+    if !la_thu_muc_that(root) {
+        return Err(format!(
+            "`{}@{}`: `{}` không phải thư mục thật (hoặc là symlink)",
+            name,
+            version,
+            root.display()
+        ));
+    }
     let marker = std::fs::read_to_string(root.join(".vis-tree.sha256")).map_err(|_| {
         format!(
             "`{}@{}`: thiếu `.vis-tree.sha256` trong `{}`",
@@ -434,4 +504,40 @@ pub fn duong_tuong_doi(from: &Path, to: &Path) -> String {
     } else {
         out.join("/")
     }
+}
+
+/// **ST-883** — ghi nhớ dự án đã dùng Global Store để `gc` giữ gói còn được tham chiếu.
+pub fn ghi_nhan_goc_du_an(goc: &Path) {
+    let canon = std::fs::canonicalize(goc).unwrap_or_else(|_| goc.to_path_buf());
+    let dong = canon.to_string_lossy().to_string();
+    let p = home::store_known_roots();
+    if let Ok(txt) = std::fs::read_to_string(&p) {
+        if txt.lines().any(|l| l.trim() == dong) {
+            return;
+        }
+    }
+    if let Some(d) = p.parent() {
+        let _ = std::fs::create_dir_all(d);
+    }
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&p)
+    {
+        let _ = writeln!(f, "{dong}");
+    }
+}
+
+/// Đọc danh sách gốc dự án đã biết.
+pub fn doc_goc_du_an() -> Vec<PathBuf> {
+    std::fs::read_to_string(home::store_known_roots())
+        .map(|t| {
+            t.lines()
+                .map(str::trim)
+                .filter(|l| !l.is_empty())
+                .map(PathBuf::from)
+                .collect()
+        })
+        .unwrap_or_default()
 }

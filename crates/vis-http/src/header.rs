@@ -65,10 +65,15 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
             let k = k.trim();
             let v = v.trim();
             if k.eq_ignore_ascii_case("content-length") {
-                out.cl = Some(
-                    v.parse::<usize>()
-                        .map_err(|_| format!("Content-Length không hợp lệ: `{v}`"))?,
-                );
+                let n = v
+                    .parse::<usize>()
+                    .map_err(|_| format!("Content-Length không hợp lệ: `{v}`"))?;
+                if let Some(cu) = out.cl {
+                    if cu != n {
+                        return Err("Content-Length lặp khác giá trị".to_string());
+                    }
+                }
+                out.cl = Some(n);
             } else if k.eq_ignore_ascii_case("transfer-encoding") {
                 out.chunked = v
                     .split(',')
@@ -82,6 +87,9 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
             }
             out.headers.push((k.to_ascii_lowercase(), v.to_string()));
         }
+    }
+    if out.chunked && out.cl.is_some() {
+        return Err("Content-Length và Transfer-Encoding không được cùng có".to_string());
     }
     let dong = ket_noi.split(',').any(|x| x.trim() == "close");
     let giu = ket_noi.split(',').any(|x| x.trim() == "keep-alive");
@@ -173,9 +181,9 @@ pub fn giai_nen_than(raw: &[u8], content_encoding: Option<&str>) -> Result<Vec<u
         return Ok(raw.to_vec());
     }
     if ce == "gzip" || ce == "x-gzip" {
-        use flate2::read::GzDecoder;
+        use flate2::read::MultiGzDecoder;
         use std::io::Read;
-        let dec = GzDecoder::new(raw);
+        let dec = MultiGzDecoder::new(raw);
         let mut out = Vec::new();
         match dec.take((MAX_HTTP as u64) + 1).read_to_end(&mut out) {
             Ok(_) => {}

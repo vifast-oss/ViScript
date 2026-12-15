@@ -268,7 +268,7 @@ fn net_client_toi_server_rust_parity() {
 /// Dựng phản hồi HTTP/1.1 với `Content-Length` **tường minh** + một header phụ.
 fn dap_ung(status: &str, body: &[u8], extra: &str) -> Vec<u8> {
     let mut r = format!(
-        "HTTP/1.1 {status}\r\nContent-Length: {}\r\nContent-Type: text/plain; charset=utf-8\r\n{extra}\r\n\r\n",
+        "HTTP/1.1 {status}\r\nContent-Length: {}\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\n{extra}\r\n\r\n",
         body.len()
     )
     .into_bytes();
@@ -326,7 +326,7 @@ fn http_server(
                         "/ok" => dap_ung("200 OK", "xin chào".as_bytes(), "X-Test: yes"),
                         "/json" => dap_ung("200 OK", br#"{"a":1}"#, "X-Test: yes"),
                         "/head" => {
-                            b"HTTP/1.1 200 OK\r\nContent-Length: 999999\r\nX-Test: yes\r\n\r\n"
+                            b"HTTP/1.1 200 OK\r\nContent-Length: 999999\r\nX-Test: yes\r\nConnection: close\r\n\r\n"
                                 .to_vec()
                         }
                         "/nhanh" => dap_ung("200 OK", b"nhanh", "X-Test: yes"),

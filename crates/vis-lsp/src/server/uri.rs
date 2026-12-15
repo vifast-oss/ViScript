@@ -26,6 +26,18 @@ pub(crate) fn uri_thanh_duong_voi(uri: &str, windows: bool) -> Option<String> {
     } else {
         rest
     };
+    // **ST-883**: `file://localhost/...` (authority localhost) là path cục bộ, không phải UNC;
+    // bỏ `localhost` giữ phần `/...` để nhánh Windows/POSIX xử lý như URI không authority.
+    let rest = if rest
+        .get(..9)
+        .map(|p| p.eq_ignore_ascii_case("localhost"))
+        .unwrap_or(false)
+        && rest.as_bytes().get(9) == Some(&b'/')
+    {
+        rest[9..].to_string()
+    } else {
+        rest
+    };
     // **VD-241 § fix(Windows/CRLF #psvn-A5)**: LSP trên Windows gửi `file:///c:/path` (3 slash)
     // hoặc `file:///c:\path`; chuẩn hoá về `c:/...` khi phát hiện drive letter.
     fn trim_win_drive(r: &str) -> Option<String> {

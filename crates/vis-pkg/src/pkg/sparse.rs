@@ -182,7 +182,7 @@ pub(super) fn la_loopback(base: &str) -> bool {
 }
 
 fn kiem_ky(cat: &Catalog<'_>, base: &str, m: &BanMeta) -> Result<(), String> {
-    let https = base.starts_with("https://") || base.starts_with("http://");
+    let https = base.starts_with("https://");
     let duoc_mien = cat.allow_unsigned_local && (!https || la_loopback(base));
     let can_ky = https || cat.require_sig;
     super::kiem_chu_ky_goi(
@@ -210,6 +210,11 @@ pub(super) fn liet_ke_https(
     ten: &str,
     base: &str,
 ) -> Result<Vec<BanMeta>, String> {
+    if base.starts_with("http://") {
+        return Err(lo_i(format!(
+            "registry `{base}` dùng HTTP không được phép — chỉ hỗ trợ HTTPS (không hạ cấp)"
+        )));
+    }
     if cat.offline {
         return Err(format!(
             "{}: --offline chặn tải Sparse Index HTTPS `{base}`",
@@ -331,7 +336,12 @@ pub(super) fn tai_noi_dung(
         .archive
         .clone()
         .unwrap_or_else(|| format!("{}/{}.tar.gz", m.name, m.version));
-    if base.starts_with("https://") || base.starts_with("http://") {
+    if base.starts_with("http://") {
+        return Err(lo_i(format!(
+            "registry `{base}` dùng HTTP không được phép — chỉ hỗ trợ HTTPS (không hạ cấp)"
+        )));
+    }
+    if base.starts_with("https://") {
         if cat.offline {
             return Err(format!(
                 "{}: --offline chặn tải archive `{}`",

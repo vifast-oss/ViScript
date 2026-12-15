@@ -72,11 +72,29 @@ pub fn parse_sha256sums(content: &str) -> Result<Vec<(String, String)>, String> 
                 i + 1
             ));
         }
-        // Cho phép đường dẫn tương đối đơn giản (vd bin/vis.exe), cấm rỗng/.. / tuyệt đối.
-        if name
-            .split('/')
-            .any(|seg| seg.is_empty() || seg == "." || seg == "..")
-        {
+        // Cho phép đường dẫn tương đối đơn giản (vd bin/vis.exe), cấm rỗng/.. / tuyệt đối
+        // và segment nguy hiểm trên Windows (đuôi space/chấm, tên thiết bị).
+        if name.split('/').any(|seg| {
+            if seg.is_empty() || seg == "." || seg == ".." {
+                return true;
+            }
+            if seg.ends_with(' ') || seg.ends_with('.') {
+                return true;
+            }
+            let stem = seg
+                .split('.')
+                .next()
+                .unwrap_or("")
+                .trim_end()
+                .to_ascii_uppercase();
+            if matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL") {
+                return true;
+            }
+            let b = stem.as_bytes();
+            b.len() == 4
+                && (stem.starts_with("COM") || stem.starts_with("LPT"))
+                && b[3].is_ascii_digit()
+        }) {
             return Err(format!(
                 "visup: SHA256SUMS dòng {}: tên tệp không an toàn `{name}`",
                 i + 1
@@ -120,4 +138,27 @@ pub fn verify_dir_sums(dir: &Path) -> Result<Vec<String>, String> {
         ok_names.push(name.clone());
     }
     Ok(ok_names)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_sha256sums;
+
+    #[test]
+    fn tu_choi_ten_windows_nguy_hiem() {
+        let h = "a".repeat(64);
+        for ten in [
+            ".. /x",
+            "a/foo.",
+            "CON",
+            "nul.txt",
+            "bin/COM1.exe",
+            "a/LPT9",
+        ] {
+            let s = format!("{h}  {ten}\n");
+            assert!(parse_sha256sums(&s).is_err(), "phải từ chối {ten:?}");
+        }
+        let ok = format!("{h}  bin/vis.exe\n");
+        assert!(parse_sha256sums(&ok).is_ok());
+    }
 }

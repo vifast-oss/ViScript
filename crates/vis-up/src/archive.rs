@@ -33,6 +33,20 @@ pub fn giai_nen(archive: &Path, dst_dir: &Path) -> Result<(), String> {
     }
 }
 
+/// **ST-883** — segment nguy hiểm trên Windows (đuôi space/chấm hoặc tên thiết bị).
+fn seg_windows_nguy_hiem(seg: &str) -> bool {
+    if seg.ends_with(' ') || seg.ends_with('.') {
+        return true;
+    }
+    let stem = seg.split('.').next().unwrap_or("").trim_end();
+    let upper = stem.to_ascii_uppercase();
+    if matches!(upper.as_str(), "CON" | "PRN" | "AUX" | "NUL") {
+        return true;
+    }
+    let b = upper.as_bytes();
+    b.len() == 4 && (upper.starts_with("COM") || upper.starts_with("LPT")) && b[3].is_ascii_digit()
+}
+
 fn kiem_ten_an_toan(name: &str) -> Result<PathBuf, String> {
     if name.is_empty() {
         return Err("visup: archive chứa tên tệp rỗng".to_string());
@@ -49,6 +63,11 @@ fn kiem_ten_an_toan(name: &str) -> Result<PathBuf, String> {
         }
         if seg == ".." {
             return Err(format!("visup: archive chứa path traversal `{name}`"));
+        }
+        if seg_windows_nguy_hiem(seg) {
+            return Err(format!(
+                "visup: archive chứa tên không an toàn trên Windows `{name}`"
+            ));
         }
         rel.push(seg);
     }
@@ -87,10 +106,11 @@ impl<'a, R: Read> Read for GioiHanR<'a, R> {
 fn giai_nen_tar_gz(archive: &Path, dst_dir: &Path) -> Result<(), String> {
     let f = fs::File::open(archive)
         .map_err(|e| format!("visup: không mở archive `{}`: {e}", archive.display()))?;
-    let gz = flate2::read::GzDecoder::new(f);
+    let gz = flate2::read::MultiGzDecoder::new(f);
     let mut tar = TarReader { r: gz };
     let mut tong: u64 = 0;
     let mut dem: usize = 0;
+    let mut da_co: std::collections::BTreeSet<PathBuf> = std::collections::BTreeSet::new();
     while let Some(ent) = tar.next_entry()? {
         dem += 1;
         if dem > GIOI_HAN_TEP {
@@ -103,6 +123,12 @@ fn giai_nen_tar_gz(archive: &Path, dst_dir: &Path) -> Result<(), String> {
                     .map_err(|e| format!("visup: không tạo thư mục `{}`: {e}", rel.display()))?;
             }
             TarKind::Regular => {
+                if !da_co.insert(rel.clone()) {
+                    return Err(format!(
+                        "visup: archive chứa mục trùng lặp `{}`",
+                        rel.display()
+                    ));
+                }
                 if tong.saturating_add(ent.size) > GIOI_HAN_TONG {
                     return Err("visup: archive vượt quá giới hạn 64 MiB".to_string());
                 }
@@ -337,6 +363,7 @@ fn giai_nen_zip(archive: &Path, dst_dir: &Path) -> Result<(), String> {
     }
     let mut tong: u64 = 0;
     let mut dem: usize = 0usize;
+    let mut da_co: std::collections::BTreeSet<PathBuf> = std::collections::BTreeSet::new();
     for _ in 0..eocd.cd_count {
         if off + 46 > cd_end {
             return Err("visup: zip CD bị cắt ngắn".to_string());
@@ -390,6 +417,9 @@ fn giai_nen_zip(archive: &Path, dst_dir: &Path) -> Result<(), String> {
             fs::create_dir_all(dst_dir.join(&rel))
                 .map_err(|e| format!("visup: không tạo thư mục `{}`: {e}", rel.display()))?;
             continue;
+        }
+        if !da_co.insert(rel.clone()) {
+            return Err(format!("visup: zip chứa mục trùng lặp `{}`", rel.display()));
         }
         // regular file (or unknown mode - treat as regular)
         if file_type != 0 && file_type != 0o100000 {

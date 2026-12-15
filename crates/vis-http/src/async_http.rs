@@ -553,7 +553,11 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
                 if la_het_gio(&v) {
                     return Ok(Some(het_gio(st)));
                 }
-                if st.tai_su_dung && !st.da_thu_lai && st.du.is_empty() {
+                if st.tai_su_dung
+                    && !st.da_thu_lai
+                    && st.du.is_empty()
+                    && crate::request::la_idempotent(st.ten_method())
+                {
                     st.giu_ket_noi = false;
                     st.dong(host);
                     st.da_thu_lai = true;
@@ -578,7 +582,11 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
             match host.poll_bytes(&handle, 16 * 1024, con.clamp(1, 2_000) as i64, span) {
                 Ok(Ok(bytes)) => {
                     if bytes.is_empty() {
-                        if st.tai_su_dung && !st.da_thu_lai && st.du.is_empty() {
+                        if st.tai_su_dung
+                            && !st.da_thu_lai
+                            && st.du.is_empty()
+                            && crate::request::la_idempotent(st.ten_method())
+                        {
                             st.giu_ket_noi = false;
                             st.dong(host);
                             st.da_thu_lai = true;
@@ -592,7 +600,11 @@ fn drive(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<Optio
                 }
                 Ok(Err(e)) if e.contains("quá thời gian") => return Ok(Some(het_gio(st))),
                 Ok(Err(e)) => {
-                    if st.tai_su_dung && !st.da_thu_lai && st.du.is_empty() {
+                    if st.tai_su_dung
+                        && !st.da_thu_lai
+                        && st.du.is_empty()
+                        && crate::request::la_idempotent(st.ten_method())
+                    {
                         st.giu_ket_noi = false;
                         st.dong(host);
                         st.da_thu_lai = true;

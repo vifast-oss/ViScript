@@ -342,6 +342,14 @@ fn atomic_dir_swap(stage: &Path, dst: &Path) -> Result<(), String> {
 }
 
 fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
+    let md_goc = std::fs::symlink_metadata(src)
+        .map_err(|e| format!("visup: không đọc metadata `{}`: {e}", src.display()))?;
+    if md_goc.file_type().is_symlink() || !md_goc.file_type().is_dir() {
+        return Err(format!(
+            "visup: nguồn sao chép `{}` không phải thư mục thật (hoặc là symlink)",
+            src.display()
+        ));
+    }
     home::dam_bao_thu_muc(dst)?;
     for entry in
         std::fs::read_dir(src).map_err(|e| format!("visup: không đọc `{}`: {e}", src.display()))?
@@ -349,17 +357,29 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
         let entry = entry.map_err(|e| format!("visup: lỗi đọc dir: {e}"))?;
         let p = entry.path();
         let to = dst.join(entry.file_name());
-        if p.is_dir() {
+        let md = std::fs::symlink_metadata(&p)
+            .map_err(|e| format!("visup: không đọc `{}`: {e}", p.display()))?;
+        let ft = md.file_type();
+        if ft.is_symlink() {
+            return Err(format!(
+                "visup: không sao chép symlink `{}` trong fallback",
+                p.display()
+            ));
+        }
+        if ft.is_dir() {
             copy_dir_recursive(&p, &to)?;
-        } else {
+        } else if ft.is_file() {
             std::fs::copy(&p, &to)
                 .map_err(|e| format!("visup: không sao chép `{}`: {e}", p.display()))?;
             #[cfg(unix)]
             {
-                if let Ok(m) = std::fs::metadata(&p) {
-                    let _ = std::fs::set_permissions(&to, m.permissions());
-                }
+                let _ = std::fs::set_permissions(&to, md.permissions());
             }
+        } else {
+            return Err(format!(
+                "visup: không sao chép mục đặc biệt `{}` trong fallback",
+                p.display()
+            ));
         }
     }
     Ok(())
