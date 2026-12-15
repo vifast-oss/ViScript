@@ -23,6 +23,57 @@ const MAX_SYMS: usize = 200;
 /// **ST-913** — trần byte cho từng tệp quét workspace (khớp cap body khung LSP).
 const MAX_TEP_BYTE: u64 = 16 * 1024 * 1024;
 
+/// **ST-1110** — mở chỉ-đọc không chặn trên Unix (O_NONBLOCK) để khe metadata→open
+/// không thể treo trên FIFO; nền khác giữ `File::open` (không có FIFO POSIX).
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+fn mo_doc(p: &Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    const O_NONBLOCK: i32 = 0o4000;
+    #[cfg(any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    ))]
+    const O_NONBLOCK: i32 = 0x0004;
+    std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(O_NONBLOCK)
+        .open(p)
+}
+
+#[cfg(not(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+)))]
+fn mo_doc(p: &Path) -> std::io::Result<std::fs::File> {
+    std::fs::File::open(p)
+}
+
 fn doc_tep(p: &Path) -> Option<String> {
     use std::io::Read;
     if let Ok(m) = std::fs::metadata(p) {
@@ -32,7 +83,8 @@ fn doc_tep(p: &Path) -> Option<String> {
         }
     }
     // **ST-930**: trần cứng cả khi tệp phình giữa metadata và đọc (cắt giữa UTF-8 ⇒ None).
-    let f = std::fs::File::open(p).ok()?;
+    // **ST-1110**: mở O_NONBLOCK để FIFO tráo giữa metadata và open không treo.
+    let f = mo_doc(p).ok()?;
     let md = f.metadata().ok()?;
     if !md.is_file() || md.len() > MAX_TEP_BYTE {
         return None;
@@ -300,6 +352,36 @@ mod tests {
         assert_eq!(super::doc_tep(&ok).as_deref(), Some("print(1)\n"));
         let _ = std::fs::remove_dir_all(&d);
     }
+    #[cfg(all(
+        unix,
+        any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "openbsd",
+            target_os = "netbsd",
+            target_os = "dragonfly"
+        )
+    ))]
+    #[test]
+    fn st1110_mo_doc_khong_treo_fifo() {
+        let d = std::env::temp_dir().join(format!("vis-lsp-1110-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let fifo = d.join("f.vis");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        let f = super::mo_doc(&fifo).expect("O_NONBLOCK mở FIFO phải trả ngay");
+        assert!(!f.metadata().unwrap().is_file());
+        assert!(super::doc_tep(&fifo).is_none());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     #[test]
     fn st1105_gom_muc_ton_trong_ngan_sach_va_sap_duong_dan() {
         let d = std::env::temp_dir().join(format!("vis-lsp-ws1105-{}", std::process::id()));
