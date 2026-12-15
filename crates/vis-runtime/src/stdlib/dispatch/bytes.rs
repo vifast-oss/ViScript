@@ -246,10 +246,15 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                     out[start..end].copy_from_slice(&w);
                 }
                 _ => {
+                    // **ST-1137**: Value::Int âm không được bọc thành u64 khổng lồ; đồng bộ
+                    // với u16/u32 ở trên (trả Err dữ liệu ngoài miền).
+                    let Ok(n) = u64::try_from(*v) else {
+                        return err(format!("`{name}`: giá trị {v} ngoài miền không âm (u64)"));
+                    };
                     let w = if matches!(id, StdId::BytesWriteU64Le) {
-                        (*v as u64).to_le_bytes()
+                        n.to_le_bytes()
                     } else {
-                        (*v as u64).to_be_bytes()
+                        n.to_be_bytes()
                     };
                     out[start..end].copy_from_slice(&w);
                 }
@@ -397,6 +402,29 @@ mod tests {
             goi2(StdId::BytesGet, Value::Bytes(vec![]), Value::Int(0)),
             Value::none(),
         );
+    }
+
+    #[test]
+    fn st1137_write_u64_tu_choi_gia_tri_am() {
+        let arg = |v: i64, id: StdId| {
+            goi(
+                id,
+                &[Value::Bytes(vec![0; 8]), Value::Int(0), Value::Int(v)],
+                Span::new(0, 0),
+            )
+            .unwrap()
+        };
+        for id in [StdId::BytesWriteU64Le, StdId::BytesWriteU64Be] {
+            let Value::Enum(e) = arg(-1, id) else {
+                panic!("âm phải trả Err");
+            };
+            assert_eq!(e.variant, "Err");
+            let ok = arg(1, id);
+            let Value::Enum(eo) = &ok else {
+                panic!("dương phải trả Ok");
+            };
+            assert_eq!(eo.variant, "Ok");
+        }
     }
 
     #[test]
