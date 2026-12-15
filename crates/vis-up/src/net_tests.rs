@@ -165,3 +165,20 @@ fn st1094_giai_url_query_fragment_rong() {
         Some("https://a.example/x/z")
     );
 }
+
+#[test]
+fn st1104_json_number_chuan_va_ky_tu_dieu_khien() {
+    for bad in [
+        "01", "00", "-01", "1.", "1.e5", "1e999", "-1e999", ".5", "+1",
+    ] {
+        assert!(parse_json(bad).is_err(), "phải từ chối số `{bad}`");
+    }
+    for good in ["0", "-0", "1", "1.5", "1e3", "-12.5e-2"] {
+        assert!(parse_json(good).is_ok(), "phải nhận số `{good}`");
+    }
+    assert!(
+        parse_json("\"a\nb\"").is_err(),
+        "control thô trong string phải Err"
+    );
+    assert!(parse_json("\"a\\nb\"").is_ok());
+}

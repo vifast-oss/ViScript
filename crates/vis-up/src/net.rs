@@ -786,6 +786,9 @@ impl<'a> Jp<'a> {
                 _ => {
                     // utf-8 byte
                     if c < 0x80 {
+                        if c < 0x20 {
+                            return Err("visup: JSON string chứa ký tự điều khiển".to_string());
+                        }
                         out.push(c as char);
                     } else {
                         // decode utf8 sequence
@@ -897,13 +900,28 @@ impl<'a> Jp<'a> {
         if self.peek() == Some(b'-') {
             self.i += 1;
         }
-        while self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
+        // **ST-1104** (RFC 8259): phần nguyên `0 | [1-9][0-9]*`, không leading zero.
+        if self.i >= self.b.len() || !self.b[self.i].is_ascii_digit() {
+            return Err("visup: JSON number lỗi".to_string());
+        }
+        if self.b[self.i] == b'0' {
             self.i += 1;
+            if self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
+                return Err("visup: JSON number lỗi".to_string());
+            }
+        } else {
+            while self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
+                self.i += 1;
+            }
         }
         if self.i < self.b.len() && self.b[self.i] == b'.' {
             self.i += 1;
+            let dau = self.i;
             while self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
                 self.i += 1;
+            }
+            if self.i == dau {
+                return Err("visup: JSON number lỗi".to_string());
             }
         }
         if self.i < self.b.len() && (self.b[self.i] == b'e' || self.b[self.i] == b'E') {
@@ -911,8 +929,12 @@ impl<'a> Jp<'a> {
             if self.i < self.b.len() && (self.b[self.i] == b'+' || self.b[self.i] == b'-') {
                 self.i += 1;
             }
+            let dau = self.i;
             while self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
                 self.i += 1;
+            }
+            if self.i == dau {
+                return Err("visup: JSON number lỗi".to_string());
             }
         }
         let s = std::str::from_utf8(&self.b[start..self.i])
@@ -920,6 +942,9 @@ impl<'a> Jp<'a> {
         let n: f64 = s
             .parse()
             .map_err(|_| "visup: JSON number lỗi".to_string())?;
+        if !n.is_finite() {
+            return Err("visup: JSON number vượt miền".to_string());
+        }
         Ok(JVal::Num(n))
     }
 }
