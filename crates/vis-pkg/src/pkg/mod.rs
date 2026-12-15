@@ -147,9 +147,8 @@ fn ghi_tmp_create_new_voi(
         return Err(e);
     }
     drop(f);
-    std::fs::rename(&tmp, p).map_err(|e| {
+    std::fs::rename(&tmp, p).inspect_err(|_| {
         let _ = std::fs::remove_file(&tmp);
-        e
     })
 }
 
