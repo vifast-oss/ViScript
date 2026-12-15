@@ -6,7 +6,7 @@
 
 use unicode_normalization::UnicodeNormalization;
 use vis_syntax::lex::verify;
-use vis_syntax::{lex, Kind, LexOutput, Mode};
+use vis_syntax::{lex, parse, Cst, Elem, Kind, LexOutput, Mode, Node, NodeKind, Span, Token};
 
 /// Đoạn mã đại diện cho từng vùng của SPEC-lex (§2 số, §3 chuỗi, §4 thụt lề, §5 nhập nhằng, §6 lệnh).
 const CORPUS: &[&str] = &[
@@ -148,4 +148,244 @@ fn span_phu_kin_vung_khong_trong() {
     }
     assert!(out.tokens.iter().any(|t| t.kind == Kind::Indent));
     assert!(out.tokens.iter().any(|t| t.kind == Kind::Dedent));
+}
+
+// ===== ST-923: attach_comments một lượt khớp oracle cũ =====
+
+fn oracle_deepest(node: &mut Node, span: Span) -> &mut Node {
+    let child = node.elems.iter().position(|e| match e {
+        Elem::Node(n) => n.span.start <= span.start && span.end <= n.span.end,
+        Elem::Token(_) => false,
+    });
+    match child {
+        Some(i) => match &mut node.elems[i] {
+            Elem::Node(n) => oracle_deepest(n, span),
+            Elem::Token(_) => unreachable!(),
+        },
+        None => node,
+    }
+}
+
+fn oracle_insert(node: &mut Node, idx: u32, span: Span, toks: &[Token]) {
+    let pos = node
+        .elems
+        .iter()
+        .position(|e| match e {
+            Elem::Token(i) => toks[*i as usize].span.start > span.start,
+            Elem::Node(n) => n.span.start > span.start,
+        })
+        .unwrap_or(node.elems.len());
+    node.elems.insert(pos, Elem::Token(idx));
+}
+
+fn oracle_attach(cst: &mut Cst) {
+    let comments: Vec<u32> = cst
+        .tokens
+        .iter()
+        .enumerate()
+        .filter(|(_, t)| matches!(t.kind, Kind::Comment | Kind::DocComment))
+        .map(|(i, _)| i as u32)
+        .collect();
+    let existing: std::collections::HashSet<u32> = cst.leaves().into_iter().collect();
+    let Cst { root, tokens, .. } = cst;
+    for idx in comments {
+        if existing.contains(&idx) {
+            continue;
+        }
+        let span = tokens[idx as usize].span;
+        let node = oracle_deepest(root, span);
+        oracle_insert(node, idx, span, tokens);
+    }
+}
+
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0
+    }
+}
+
+fn gen_node(rng: &mut Rng, depth: usize, ntok: usize) -> Node {
+    let start = (rng.next() % 30) as usize;
+    let end = start + (rng.next() % 30) as usize;
+    let mut elems = Vec::new();
+    let n = (rng.next() % 4) as usize;
+    for _ in 0..n {
+        if depth > 0 && rng.next().is_multiple_of(3) {
+            elems.push(Elem::Node(Box::new(gen_node(rng, depth - 1, ntok))));
+        } else {
+            elems.push(Elem::Token((rng.next() as usize % ntok) as u32));
+        }
+    }
+    Node::new(NodeKind::Program, Span::new(start, end), elems)
+}
+
+#[test]
+fn st923_attach_mot_luot_khop_oracle_ngau_nhien() {
+    let mut rng = Rng(0x1234_5678_9abc_def0);
+    for ca in 0..1200 {
+        let mut tokens = Vec::new();
+        for i in 0..6 {
+            let start = (rng.next() % 40) as usize;
+            let width = (rng.next() % 5) as usize;
+            let kind = if i < 3 { Kind::Comment } else { Kind::Ident };
+            tokens.push(Token::new(kind, "", Span::new(start, start + width), 1, 1));
+        }
+        let root = gen_node(&mut rng, 2, tokens.len());
+        let mut got = Cst::new(root.clone(), tokens.clone());
+        got.attach_comments();
+        let mut want = Cst::new(root, tokens);
+        oracle_attach(&mut want);
+        assert_eq!(got.root, want.root, "lệch oracle ở ca {ca}");
+        let truoc = got.clone();
+        got.attach_comments();
+        assert_eq!(got, truoc, "không idempotent ở ca {ca}");
+    }
+}
+
+#[test]
+fn st923_straddle_zero_width_va_du_phong() {
+    let tok = |k: Kind, s: usize, e: usize| Token::new(k, "", Span::new(s, e), 1, 1);
+    // Straddle phải: c1 [15,25] ở cha, c2 [16,17] vẫn vào con A.
+    let toks = vec![
+        tok(Kind::Ident, 10, 11),
+        tok(Kind::Ident, 16, 17),
+        tok(Kind::Comment, 15, 25),
+        tok(Kind::Ident, 30, 31),
+        tok(Kind::Comment, 16, 17),
+    ];
+    let a = Node::new(
+        NodeKind::Suite,
+        Span::new(10, 20),
+        vec![Elem::Token(0), Elem::Token(1)],
+    );
+    let b = Node::new(NodeKind::Suite, Span::new(30, 40), vec![Elem::Token(3)]);
+    let root = Node::new(
+        NodeKind::Program,
+        Span::new(0, 50),
+        vec![Elem::Node(Box::new(a)), Elem::Node(Box::new(b))],
+    );
+    let mut cst = Cst::new(root, toks);
+    cst.attach_comments();
+    assert_eq!(cst.leaves(), vec![0, 1, 4, 2, 3]);
+
+    // Zero-width tại biên chung: một chú thích [3,3] thuộc con trước A.
+    let two = |cs: Vec<(Kind, usize, usize)>| {
+        let toks = vec![
+            tok(Kind::Ident, 0, 1),
+            tok(Kind::Ident, 4, 5),
+            tok(cs[0].0, cs[0].1, cs[0].2),
+        ];
+        let a = Node::new(NodeKind::Suite, Span::new(0, 3), vec![Elem::Token(0)]);
+        let b = Node::new(NodeKind::Suite, Span::new(3, 11), vec![Elem::Token(1)]);
+        let root = Node::new(
+            NodeKind::Program,
+            Span::new(0, 11),
+            vec![Elem::Node(Box::new(a)), Elem::Node(Box::new(b))],
+        );
+        let mut c = Cst::new(root, toks);
+        c.attach_comments();
+        c.leaves()
+    };
+    assert_eq!(two(vec![(Kind::Comment, 3, 3)]), vec![0, 2, 1]);
+    assert_eq!(two(vec![(Kind::Comment, 3, 8)]), vec![0, 2, 1]);
+
+    // Hai chú thích cùng start: phải rơi dự phòng oracle (A nhận [3,3], B nhận [3,8]).
+    let toks = vec![
+        tok(Kind::Ident, 0, 1),
+        tok(Kind::Ident, 4, 5),
+        tok(Kind::Comment, 3, 8),
+        tok(Kind::Comment, 3, 3),
+    ];
+    let a = Node::new(NodeKind::Suite, Span::new(0, 3), vec![Elem::Token(0)]);
+    let b = Node::new(NodeKind::Suite, Span::new(3, 11), vec![Elem::Token(1)]);
+    let root = Node::new(
+        NodeKind::Program,
+        Span::new(0, 11),
+        vec![Elem::Node(Box::new(a)), Elem::Node(Box::new(b))],
+    );
+    let mut cst = Cst::new(root, toks);
+    cst.attach_comments();
+    assert_eq!(cst.leaves(), vec![0, 3, 2, 1]);
+}
+
+#[test]
+fn st923_khong_laminar_va_idempotent_parse() {
+    let tok = |k: Kind, s: usize, e: usize| Token::new(k, "", Span::new(s, e), 1, 1);
+    let toks = vec![
+        tok(Kind::Ident, 5, 6),
+        tok(Kind::Ident, 25, 26),
+        tok(Kind::Comment, 12, 15),
+    ];
+    let a = Node::new(NodeKind::Suite, Span::new(0, 20), vec![Elem::Token(0)]);
+    let b = Node::new(NodeKind::Suite, Span::new(10, 30), vec![Elem::Token(1)]);
+    let root = Node::new(
+        NodeKind::Program,
+        Span::new(0, 30),
+        vec![Elem::Node(Box::new(a)), Elem::Node(Box::new(b))],
+    );
+    let mut cst = Cst::new(root, toks);
+    cst.attach_comments();
+    assert_eq!(cst.leaves(), vec![0, 2, 1], "con đầu tiên chứa trọn thắng");
+
+    for (src, mode) in [
+        (
+            "# đầu\nlet x = 1 # đuôi\nfn f():\n    ## doc\n    x\n",
+            Mode::Script,
+        ),
+        ("echo hi # c\nls -la # đuôi\n", Mode::Command),
+    ] {
+        let out = parse(src, mode);
+        assert_eq!(out.cst.render(&out.text), out.text, "lossless: {src:?}");
+        let mut got = out.cst.clone();
+        got.attach_comments();
+        assert_eq!(got, out.cst, "attach lặp phải idempotent: {src:?}");
+        let so_comment = out
+            .cst
+            .tokens
+            .iter()
+            .filter(|t| matches!(t.kind, Kind::Comment | Kind::DocComment))
+            .count();
+        let leaves = out.cst.leaves();
+        let tap: std::collections::HashSet<u32> = leaves.iter().copied().collect();
+        let co_comment = leaves
+            .iter()
+            .filter(|i| {
+                matches!(
+                    out.cst.tokens[**i as usize].kind,
+                    Kind::Comment | Kind::DocComment
+                )
+            })
+            .count();
+        assert_eq!(co_comment, so_comment, "đủ chú thích: {src:?}");
+        assert_eq!(tap.len(), leaves.len(), "không lá trùng: {src:?}");
+    }
+}
+
+#[test]
+fn st923_attach_quy_mo_20k_dong() {
+    let mut src = String::with_capacity(20_000 * 24);
+    for i in 0..20_000 {
+        src.push_str(&format!("let x{i} = {i} # c{i}\n"));
+    }
+    let mut out = parse(&src, Mode::Script);
+    assert_eq!(out.cst.render(&out.text), out.text);
+    let so_comment = out
+        .cst
+        .tokens
+        .iter()
+        .filter(|t| t.kind == Kind::Comment)
+        .count();
+    assert_eq!(so_comment, 20_000);
+    let leaves = out.cst.leaves();
+    let tap: std::collections::HashSet<u32> = leaves.iter().copied().collect();
+    assert_eq!(tap.len(), leaves.len());
+    out.cst.attach_comments();
+    assert_eq!(out.cst.render(&src), src);
+    let leaves2 = out.cst.leaves();
+    let tap2: std::collections::HashSet<u32> = leaves2.iter().copied().collect();
+    assert_eq!(tap2.len(), leaves2.len());
 }
