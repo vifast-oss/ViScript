@@ -132,9 +132,11 @@ pub fn install_from_dir(
     home::dam_bao_thu_muc(&stage_bin)?;
 
     // Copy vis binary
-    std::fs::copy(&src_vis, stage_bin.join(&vis_name))
+    let vis_stage = stage_bin.join(&vis_name);
+    std::fs::copy(&src_vis, &vis_stage)
         .map_err(|e| format!("visup: không sao chép vis vào stage: {e}"))?;
-    set_executable(&stage_bin.join(&vis_name))?;
+    set_executable(&vis_stage)?;
+    dong_bo_tep(&vis_stage);
 
     // Copy LICENSE-* and SHA256SUMS
     let mut staged_files: Vec<(String, PathBuf)> = Vec::new();
@@ -144,6 +146,7 @@ pub fn install_from_dir(
         if p.is_file() {
             let dst = stage.join(name);
             std::fs::copy(&p, &dst).map_err(|e| format!("visup: không sao chép {name}: {e}"))?;
+            dong_bo_tep(&dst);
             staged_files.push((name.to_string(), dst));
         }
     }
@@ -153,6 +156,7 @@ pub fn install_from_dir(
     let sums_path = stage.join("SHA256SUMS");
     std::fs::write(&sums_path, sums_content)
         .map_err(|e| format!("visup: không ghi SHA256SUMS: {e}"))?;
+    dong_bo_tep(&sums_path);
 
     // manifest.json
     let manifest = format!(
@@ -162,8 +166,11 @@ pub fn install_from_dir(
         json_str(&vis_sha256),
         json_str(&src_dir.display().to_string())
     );
-    std::fs::write(stage.join("manifest.json"), manifest)
+    let manifest_path = stage.join("manifest.json");
+    std::fs::write(&manifest_path, manifest)
         .map_err(|e| format!("visup: không ghi manifest.json: {e}"))?;
+    dong_bo_tep(&manifest_path);
+    dong_bo_cha(&stage.join("SHA256SUMS"));
 
     // Đảm bảo thư mục cha toolchains tồn tại
     if let Some(parent) = dst_dir.parent() {
@@ -278,6 +285,21 @@ fn build_sums_for_stage(stage: &Path, vis_name: &str) -> Result<String, String> 
     Ok(out)
 }
 
+/// **ST-1026** — fsync tệp/thư mục best-effort (bền nội dung/tên qua mất điện).
+fn dong_bo_tep(p: &Path) {
+    if let Ok(f) = std::fs::File::open(p) {
+        let _ = f.sync_all();
+    }
+}
+
+fn dong_bo_cha(p: &Path) {
+    if let Some(d) = p.parent().filter(|x| !x.as_os_str().is_empty()) {
+        if let Ok(f) = std::fs::File::open(d) {
+            let _ = f.sync_all();
+        }
+    }
+}
+
 fn remove_dir_safe(p: &Path) -> Result<(), String> {
     std::fs::remove_dir_all(p).map_err(|e| format!("visup: không xoá được `{}`: {e}", p.display()))
 }
@@ -308,6 +330,7 @@ fn atomic_dir_swap(stage: &Path, dst: &Path) -> Result<(), String> {
     let rename_result = std::fs::rename(stage, dst);
     match rename_result {
         Ok(()) => {
+            dong_bo_cha(dst);
             if had_dst {
                 let _ = std::fs::remove_dir_all(&backup);
             }
@@ -318,6 +341,7 @@ fn atomic_dir_swap(stage: &Path, dst: &Path) -> Result<(), String> {
             let copy_result = copy_dir_recursive(stage, dst);
             match copy_result {
                 Ok(()) => {
+                    dong_bo_cha(dst);
                     let _ = std::fs::remove_dir_all(stage);
                     if had_dst {
                         let _ = std::fs::remove_dir_all(&backup);
@@ -329,6 +353,7 @@ fn atomic_dir_swap(stage: &Path, dst: &Path) -> Result<(), String> {
                     let _ = std::fs::remove_dir_all(dst);
                     if had_dst {
                         let _ = std::fs::rename(&backup, dst);
+                        dong_bo_cha(dst);
                     }
                     Err(format!(
                         "visup: không đổi tên `{}` -> `{}`: {e}; copy fallback: {e2}",
@@ -371,6 +396,7 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
         } else if ft.is_file() {
             std::fs::copy(&p, &to)
                 .map_err(|e| format!("visup: không sao chép `{}`: {e}", p.display()))?;
+            dong_bo_tep(&to);
             #[cfg(unix)]
             {
                 let _ = std::fs::set_permissions(&to, md.permissions());
@@ -390,18 +416,15 @@ pub fn ensure_shim(home: &Path) -> Result<PathBuf, String> {
     let bin_dir = home.join("bin");
     home::dam_bao_thu_muc(&bin_dir)?;
     let shim = bin_dir.join(home::vis_bin_name());
-    if shim.exists() {
-        return Ok(shim);
+    // **ST-1026**: chỉ chấp nhận tệp thường thật; symlink/dangling/khác ⇒ sync_shim
+    // (nguyên tử, thay link chứ không ghi xuyên qua đích của link).
+    if let Ok(md) = std::fs::symlink_metadata(&shim) {
+        if md.file_type().is_file() {
+            return Ok(shim);
+        }
+        return sync_shim(home);
     }
-    let cur =
-        std::env::current_exe().map_err(|e| format!("visup: không xác định current_exe: {e}"))?;
-    // chỉ tạo shim nếu current_exe trông giống visup; nếu không vẫn tạo (test có thể muốn)
-    if std::fs::hard_link(&cur, &shim).is_err() {
-        std::fs::copy(&cur, &shim)
-            .map_err(|e| format!("visup: không tạo shim `{}`: {e}", shim.display()))?;
-        set_executable(&shim)?;
-    }
-    Ok(shim)
+    sync_shim(home)
 }
 
 /// Đồng bộ shim `<home>/bin/vis(.exe)` tới `current_exe()` (tạo mới hoặc thay thế).
@@ -413,25 +436,35 @@ pub fn sync_shim(home: &Path) -> Result<PathBuf, String> {
     let shim = bin_dir.join(home::vis_bin_name());
     let cur =
         std::env::current_exe().map_err(|e| format!("visup: không xác định current_exe: {e}"))?;
+    let nano = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
     let mut tmp = None;
     for thu in 0..8u32 {
         let cand = bin_dir.join(format!(
-            ".{}.tmp-{}-{thu}",
+            ".{}.tmp-{}-{nano}-{thu}",
             home::vis_bin_name(),
             std::process::id()
         ));
-        match std::fs::remove_file(&cand) {
-            Ok(()) => {}
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(_) => continue,
+        match std::fs::hard_link(&cur, &cand) {
+            Ok(()) => {
+                tmp = Some(cand);
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(_) => {}
         }
-        if std::fs::hard_link(&cur, &cand).is_ok() {
-            tmp = Some(cand);
-            break;
-        }
-        match std::fs::File::create(&cand) {
-            Ok(_) => {
-                if let Err(e) = std::fs::copy(&cur, &cand) {
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        match opts.open(&cand) {
+            Ok(mut out) => {
+                let kq = (|| -> std::io::Result<()> {
+                    let mut inp = std::fs::File::open(&cur)?;
+                    std::io::copy(&mut inp, &mut out)?;
+                    out.sync_all()
+                })();
+                if let Err(e) = kq {
                     let _ = std::fs::remove_file(&cand);
                     return Err(format!("visup: không tạo shim `{}`: {e}", shim.display()));
                 }
@@ -619,6 +652,36 @@ mod tests {
             .filter(|e| e.file_name().to_string_lossy().contains(".tmp-"))
             .collect();
         assert!(sot.is_empty(), "không sót tmp: {sot:?}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn st1026_ensure_shim_khong_ghi_xuyen_symlink() {
+        let d = std::env::temp_dir().join(format!("visup-st1026-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("bin")).unwrap();
+        std::fs::create_dir_all(d.join("kit")).unwrap();
+        let victim = d.join("kit").join("victim");
+        std::fs::write(&victim, b"NAN").unwrap();
+        let shim = d.join("bin").join(home::vis_bin_name());
+        std::os::unix::fs::symlink(&victim, &shim).unwrap();
+        ensure_shim(&d).unwrap();
+        assert_eq!(std::fs::read(&victim).unwrap(), b"NAN");
+        let md = std::fs::symlink_metadata(&shim).unwrap();
+        assert!(md.file_type().is_file(), "shim phải thành tệp thường");
+        // Dangling symlink không được tạo tệp tại đích link.
+        let victim2 = d.join("kit").join("missing");
+        let shim2 = d.join("bin2");
+        std::fs::create_dir_all(&shim2).unwrap();
+        let s2 = shim2.join(home::vis_bin_name());
+        std::os::unix::fs::symlink(&victim2, &s2).unwrap();
+        let home2 = d.join("h2");
+        std::fs::create_dir_all(home2.join("bin")).unwrap();
+        let s3 = home2.join("bin").join(home::vis_bin_name());
+        std::os::unix::fs::symlink(&victim2, &s3).unwrap();
+        ensure_shim(&home2).unwrap();
+        assert!(!victim2.exists(), "không được ghi qua dangling symlink");
         let _ = std::fs::remove_dir_all(&d);
     }
 }
