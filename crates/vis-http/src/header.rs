@@ -67,10 +67,14 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
     let status_line = lines.next().unwrap_or("");
     let mut phan = status_line.split_whitespace();
     let phien_ban = phan.next().unwrap_or("");
-    let status: u16 = phan
-        .next()
-        .and_then(|s| s.parse().ok())
-        .ok_or_else(|| format!("status line HTTP không hợp lệ: `{status_line}`"))?;
+    // **ST-1022** (RFC 9112 §4): status-code đúng 3 DIGIT (không nhận `99`, `0200`, `+200`).
+    let tok = phan.next().unwrap_or("");
+    if tok.len() != 3 || !tok.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(format!("status line HTTP không hợp lệ: `{status_line}`"));
+    }
+    let status: u16 = tok
+        .parse()
+        .map_err(|_| format!("status line HTTP không hợp lệ: `{status_line}`"))?;
     let mut out = DauHttp {
         status,
         ..Default::default()
@@ -78,6 +82,8 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
     let mut ket_noi = String::new();
     // **ST-1006**: có mặt TE (bất kỳ coding nào) để xét tổ hợp TE+CL ở cuối hàm.
     let mut co_te = false;
+    // **ST-1022**: đếm `chunked` để chặn lặp (RFC 9112 §6.1) và tham số trái phép (§7.1).
+    let mut so_chunked = 0usize;
     for l in lines {
         // **ST-1009**: dòng rỗng cuối khối (split thừa sau CRLF) bỏ qua; dòng không-`:`
         // khác ⇒ Err thay vì nuốt im lặng.
@@ -107,6 +113,10 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
         }
         let v = v.trim();
         if k.eq_ignore_ascii_case("content-length") {
+            // **ST-1022** (RFC 9112 §6.2): CL chỉ gồm DIGIT (không nhận `+5`).
+            if v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(format!("Content-Length không hợp lệ: `{v}`"));
+            }
             let n = v
                 .parse::<usize>()
                 .map_err(|_| format!("Content-Length không hợp lệ: `{v}`"))?;
@@ -121,9 +131,33 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
             // **ST-999** (RFC 9110 §5.3 + RFC 9112 §6.1): nhiều dòng TE tương
             // đương một danh sách gộp bằng dấu phẩy — `chunked` ở **bất kỳ**
             // dòng nào cũng là khung thân, dòng sau không được đè mất nó.
-            out.chunked = out.chunked
-                || v.split(',')
-                    .any(|x| x.trim().eq_ignore_ascii_case("chunked"));
+            // **ST-1022** (RFC 9112 §6.1/§7.1): chunked lặp hoặc có tham số ⇒ Err;
+            // tên coding phải là token hợp lệ.
+            for x in v.split(',') {
+                let x = x.trim();
+                if x.is_empty() {
+                    continue;
+                }
+                let (ten_c, co_ts) = match x.split_once(';') {
+                    Some((n, _)) => (n.trim(), true),
+                    None => (x, false),
+                };
+                if !crate::request::la_token_header(ten_c) {
+                    return Err(format!("Transfer-Encoding không hợp lệ: `{v}`"));
+                }
+                if ten_c.eq_ignore_ascii_case("chunked") {
+                    if co_ts {
+                        return Err("Transfer-Encoding: chunked không được có tham số".to_string());
+                    }
+                    so_chunked += 1;
+                    if so_chunked > 1 {
+                        return Err(
+                            "Transfer-Encoding: chunked lặp (áp dụng hơn một lần)".to_string()
+                        );
+                    }
+                    out.chunked = true;
+                }
+            }
         } else if k.eq_ignore_ascii_case("location") {
             // **ST-1021** (RFC 9110 §10.2.2): Location là một URI-reference đơn;
             // lặp khác giá trị ⇒ từ chối (lặp cùng giá trị giữ như CL/CE).

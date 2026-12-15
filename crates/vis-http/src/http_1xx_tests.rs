@@ -314,3 +314,42 @@ fn st1021_location_lap_va_ce_danh_sach() {
     assert_eq!(giai_nen_than(&mot, Some("br, gzip")).unwrap(), mot);
     assert!(giai_nen_than(b"hong", Some("gzip, identity")).is_err());
 }
+
+/// **ST-1022** — TE chunked lặp/có tham số, status không 3 DIGIT, CL dấu `+`, server nhiều Host.
+#[test]
+fn st1022_te_status_cl_va_host() {
+    use crate::doc_header_day_du;
+    for bad in [
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked, chunked\r\n".as_slice(),
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nTransfer-Encoding: chunked\r\n",
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked;ext=1\r\n",
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked chunked\r\n",
+    ] {
+        assert!(doc_header_day_du(bad).is_err(), "TE hỏng phải Err: {bad:?}");
+    }
+    let d = doc_header_day_du(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: gzip, chunked\r\n").unwrap();
+    assert!(d.chunked);
+    let d =
+        doc_header_day_du(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked, identity\r\n").unwrap();
+    assert!(d.chunked);
+
+    for bad in [
+        b"HTTP/1.1 99 OK\r\n".as_slice(),
+        b"HTTP/1.1 0200 OK\r\n",
+        b"HTTP/1.1 +200 OK\r\n",
+        b"HTTP/1.1 200 OK\r\nContent-Length: +5\r\n",
+    ] {
+        assert!(doc_header_day_du(bad).is_err(), "phải Err: {bad:?}");
+    }
+    assert_eq!(
+        doc_header_day_du(b"HTTP/1.1 200 OK\r\nContent-Length: 05\r\n")
+            .unwrap()
+            .cl,
+        Some(5)
+    );
+
+    let e = crate::server::doc_dau(b"GET / HTTP/1.1\r\nHost: a\r\nHost: b\r\n\r\n").unwrap_err();
+    assert_eq!(e.0, 400);
+    assert!(crate::server::doc_dau(b"GET / HTTP/1.1\r\nHost: a\r\n\r\n").is_ok());
+    assert!(crate::server::doc_dau(b"GET / HTTP/1.0\r\n\r\n").is_ok());
+}

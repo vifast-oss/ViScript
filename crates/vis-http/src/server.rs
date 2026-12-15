@@ -183,6 +183,8 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     let mut te: Vec<String> = Vec::new();
     let mut co_te = false;
     let mut so_dong = 0usize;
+    // **ST-1022** (RFC 9112 §3.2): hơn một dòng Host ⇒ 400.
+    let mut so_host = 0usize;
     for dong in lines {
         if dong.is_empty() {
             continue;
@@ -214,6 +216,12 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
             return Err((431, "quá 100 header".to_string()));
         }
         let kl = k.to_ascii_lowercase();
+        if kl == "host" {
+            so_host += 1;
+            if so_host > 1 {
+                return Err((400, "nhiều dòng Host".to_string()));
+            }
+        }
         if kl == "content-length" {
             if v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
                 return Err((400, format!("Content-Length không hợp lệ: `{v}`")));
