@@ -21,7 +21,7 @@ use vis_loader::semver::VersionReq;
 const TIMEOUT_MS: u64 = 30_000;
 const DINH_DANG: &str = "vispkg-sparse2";
 /// **ST-890** — trần thân Sparse Index JSON (2 MiB) và kiểm `entry` tại biên tin cậy.
-const MAX_INDEX: usize = 2 * 1024 * 1024;
+pub(super) const MAX_INDEX: usize = 2 * 1024 * 1024;
 
 fn json_ok_str(kv: &[(Value, Value)], k: &str) -> Option<String> {
     lay_chuoi(kv, k)
@@ -33,9 +33,18 @@ fn lo_i(msg: impl Into<String>) -> String {
 
 /// **ST-1013**: đọc tệp tối đa `gioi_han` byte (không nạp cả tệp quá trần vào RAM);
 /// trả `Err` chứa "vượt giới hạn" khi vượt trần.
-fn doc_chuoi_gioi_han(p: &Path, gioi_han: usize) -> Result<String, String> {
+pub(super) fn doc_chuoi_gioi_han(p: &Path, gioi_han: usize) -> Result<String, String> {
     use std::io::Read;
+    // **ST-1052**: kiểm tệp thường trước khi mở để FIFO/thiết bị không làm treo; kiểm lại
+    // trên handle đã mở để đóng khe đổi tệp giữa metadata và open.
+    let md = std::fs::metadata(p).map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    if !md.is_file() {
+        return Err(format!("`{}` không phải tệp thường", p.display()));
+    }
     let f = std::fs::File::open(p).map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
+        return Err(format!("`{}` không phải tệp thường", p.display()));
+    }
     let mut b = Vec::new();
     f.take((gioi_han as u64) + 1)
         .read_to_end(&mut b)
@@ -836,6 +845,24 @@ mod tests {
         assert_eq!(doc_bytes_gioi_han(&p, 5).unwrap(), b"12345");
         let e = doc_bytes_gioi_han(&p, 4).unwrap_err();
         assert_eq!(e.kind(), std::io::ErrorKind::InvalidData);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn st1052_doc_chuoi_gioi_han_tu_choi_fifo_va_thu_muc() {
+        let d = std::env::temp_dir().join(format!("vis-sparse-1052-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let fifo = d.join("fifo");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        let e = doc_chuoi_gioi_han(&fifo, MAX_INDEX).unwrap_err();
+        assert!(e.contains("tệp thường"), "{e}");
+        let e2 = doc_chuoi_gioi_han(&d, MAX_INDEX).unwrap_err();
+        assert!(e2.contains("tệp thường"), "{e2}");
         let _ = std::fs::remove_dir_all(&d);
     }
 }

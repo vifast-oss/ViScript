@@ -13,6 +13,7 @@ use super::archive;
 use super::dong_goi::dong_goi;
 use super::nguon;
 use super::semver::Version;
+use super::sparse::{doc_chuoi_gioi_han, MAX_INDEX};
 use super::vis_toml::DepToml;
 
 use super::lenh::{cwd, dung, phan_tich};
@@ -362,8 +363,7 @@ pub(super) fn lenh_publish(args: &[String]) -> Result<(), String> {
     }
     let mut versions: Vec<(Version, Value)> = Vec::new();
     if idx_p.is_file() {
-        let text = std::fs::read_to_string(&idx_p)
-            .map_err(|e| format!("không đọc được index `{}`: {e}", idx_p.display()))?;
+        let text = doc_chuoi_gioi_han(&idx_p, MAX_INDEX)?;
         let Value::Map(kv) = decode(&text).map_err(|e| {
             format!(
                 "{}: Sparse Index `{}` hỏng ({e}) — không ghi đè mất lịch sử",
