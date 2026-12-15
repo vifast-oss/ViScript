@@ -374,19 +374,41 @@ fn lsp_thieu_params_tra_32602_khong_treo() {
         ("method", s("textDocument/completion")),
         ("params", m(vec![])),
     ]));
+    let sai_kieu = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(46)),
+        ("method", s("textDocument/hover")),
+        (
+            "params",
+            m(vec![
+                ("textDocument", m(vec![("uri", s(URI))])),
+                (
+                    "position",
+                    m(vec![("line", s("0")), ("character", Value::Int(4))]),
+                ),
+            ]),
+        ),
+    ]));
+    let thieu_params = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(47)),
+        ("method", s("textDocument/hover")),
+    ]));
     let vao = format!(
-        "{}{}{}{}{}{}{}",
+        "{}{}{}{}{}{}{}{}{}",
         khung(&init()),
         khung(&did_open(URI, text)),
         khung(&thieu_completion),
         khung(&thieu_doc_symbol),
         khung(&thieu_rename),
         khung(&thong_bao_thieu),
+        khung(&sai_kieu),
+        khung(&thieu_params),
         khung(&hover(43, URI, 0, 4))
     );
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "stderr: {err}");
-    for id in [42, 44, 45] {
+    for id in [42, 44, 45, 46, 47] {
         let f = format!(
             r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":-32602,"message":"tham số không hợp lệ","data":null}}}}"#
         );
@@ -394,7 +416,7 @@ fn lsp_thieu_params_tra_32602_khong_treo() {
     }
     assert_eq!(
         out.matches(r#""code":-32602"#).count(),
-        3,
+        5,
         "notification không được sinh frame: {out}"
     );
     let body = frame_cuoi(&out);
@@ -432,6 +454,61 @@ fn lsp_sau_shutdown_bi_chan() {
     assert!(
         !out.contains(r#""id":91,"result""#),
         "không được xử lý request sau shutdown: {out}"
+    );
+}
+
+#[test]
+fn lsp_selection_range_thieu_params_tra_32602() {
+    let text = "fn main():\n    let x = 1\n";
+    let thieu = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(48)),
+        ("method", s("textDocument/selectionRange")),
+        (
+            "params",
+            m(vec![("textDocument", m(vec![("uri", s(URI))]))]),
+        ),
+    ]));
+    let vao = format!(
+        "{}{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&thieu),
+        khung(&hover(49, URI, 0, 3))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(
+        out.contains(
+            r#"{"jsonrpc":"2.0","id":48,"error":{"code":-32602,"message":"tham số không hợp lệ","data":null}}"#
+        ),
+        "selectionRange thiếu positions phải nhận -32602: {out}"
+    );
+    assert!(
+        frame_cuoi(&out).starts_with(r#"{"jsonrpc":"2.0","id":49,"result""#),
+        "server phải còn sống: {out}"
+    );
+}
+
+#[test]
+fn lsp_content_length_trung_khac_gia_tri_thoat_1() {
+    let body = r#"{"jsonrpc":"2.0","id":2,"method":"shutdown","params":{}}"#;
+    let bad = format!(
+        "Content-Length: {}\r\nContent-Length: {}\r\n\r\n{}",
+        body.len(),
+        body.len() + 1,
+        body
+    );
+    let vao = format!("{}{}", khung(&init()), bad);
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 1, "frame hỏng phải thoát lỗi: stderr={err}");
+    assert!(
+        err.contains("trùng khác giá trị"),
+        "stderr phải nêu trùng khác giá trị: {err}"
+    );
+    assert!(
+        !out.contains("\"id\":2"),
+        "không được trả lời frame hỏng: {out}"
     );
 }
 

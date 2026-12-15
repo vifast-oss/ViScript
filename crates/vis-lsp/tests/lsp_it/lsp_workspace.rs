@@ -381,3 +381,29 @@ fn workspace_symbol_bo_tep_qua_16_mib() {
         "tệp >16 MiB phải bị bỏ qua: {body}"
     );
 }
+
+#[test]
+fn workspace_symbol_nhan_tep_dung_16_mib() {
+    const MAX: usize = 16 * 1024 * 1024;
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vis-lsp-wsedges-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    let ham = "fn khung_dung312():\n    print(1)\n";
+    let can = MAX - ham.len();
+    let mut lon = "#".repeat(can - 1);
+    lon.push('\n');
+    lon.push_str(ham);
+    assert_eq!(lon.len(), MAX);
+    std::fs::write(d.join("edge.vis"), &lon).expect("edge");
+    let uri = format!("file://{}", d.display());
+    let vao = format!("{}{}", khung(&init_root(&uri)), khung(&symbol(2, "")));
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""name":"khung_dung312""#),
+        "tệp đúng 16 MiB (biên bao hàm) phải được quét: {body}"
+    );
+}

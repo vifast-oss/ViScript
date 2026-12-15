@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-277** — `workspace/symbol` cho LSP.
 //!
-//! Quét **thư mục gốc** (`initialize.params.rootUri`) tìm `*.vis`/`*.vish`, dùng cây ký hiệu
-//! (`phan_tich`) để trả `SymbolInformation[]`. Giới hạn an toàn: 2.000 tệp, độ sâu 8, bỏ
-//! `.git`/`target`/`node_modules`, không đi theo symlink; 200 ký hiệu.
+//! Quét **thư mục gốc phiên** (`initialize.params.rootUri`, fallback `workspaceFolders[0].uri`,
+//! rồi `rootPath` tuyệt đối — xem `server/run.rs`) tìm `*.vis`/`*.vish`, dùng cây ký hiệu
+//! (`phan_tich`) để trả `SymbolInformation[]`. Giới hạn an toàn: 2.000 tệp, độ sâu 8,
+//! mỗi tệp tối đa 16 MiB, bỏ `.git`/`target`/`node_modules`, không đi theo symlink; 200 ký hiệu.
 //!
-//! Không có `rootUri` ⇒ mảng rỗng (không đoán thư mục hiện tại).
+//! Không có root hợp lệ ⇒ mảng rỗng (không đoán thư mục hiện tại).
 
 use std::path::{Path, PathBuf};
 
@@ -23,12 +24,20 @@ const MAX_SYMS: usize = 200;
 const MAX_TEP_BYTE: u64 = 16 * 1024 * 1024;
 
 fn doc_tep(p: &Path) -> Option<String> {
+    use std::io::Read;
     if let Ok(m) = std::fs::metadata(p) {
         if m.len() > MAX_TEP_BYTE {
             return None;
         }
     }
-    std::fs::read_to_string(p).ok()
+    // **ST-930**: trần cứng cả khi tệp phình giữa metadata và đọc (cắt giữa UTF-8 ⇒ None).
+    let f = std::fs::File::open(p).ok()?;
+    let mut s = String::new();
+    f.take(MAX_TEP_BYTE + 1).read_to_string(&mut s).ok()?;
+    if s.len() as u64 > MAX_TEP_BYTE {
+        return None;
+    }
+    Some(s)
 }
 
 fn la_tep(p: &Path) -> bool {

@@ -145,6 +145,7 @@ pub fn run(args: &[String]) -> ExitCode {
                     | "textDocument/prepareRename"
                     | "textDocument/documentHighlight"
                     | "textDocument/references" => jsonrpc::vi_tri_van_ban(kv).is_none(),
+                    "textDocument/selectionRange" => jsonrpc::vi_tri_nhieu(kv).is_none(),
                     "textDocument/rename" => {
                         jsonrpc::vi_tri_van_ban(kv).is_none()
                             || jsonrpc::lay_params(kv)
