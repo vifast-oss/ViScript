@@ -420,3 +420,13 @@ fn st1029_chunk_size_khong_nhan_dau_cong() {
     assert!(ghep_chunked(b" 3 ;ext=1\r\nabc\r\n0\r\n\r\n").is_ok());
     assert!(ghep_chunked(b"0x3\r\nabc\r\n0\r\n\r\n").is_err());
 }
+
+/// **ST-1164** — client response parser từ chối CTL trong giá trị header, giữ HTAB.
+#[test]
+fn st1164_client_tu_choi_ctl_trong_header() {
+    use crate::doc_header_day_du;
+    assert!(doc_header_day_du(b"HTTP/1.1 200 OK\r\nX-A: a\x01b\r\n").is_err());
+    assert!(doc_header_day_du(b"HTTP/1.1 200 OK\r\nX-A: a\x7fb\r\n").is_err());
+    assert!(doc_header_day_du(b"HTTP/1.1 200 OK\r\nX-A: a\x0bb\r\n").is_err());
+    assert!(doc_header_day_du(b"HTTP/1.1 200 OK\r\nX-A: a\tb\r\n").is_ok());
+}

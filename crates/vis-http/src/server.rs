@@ -208,6 +208,9 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
                 format!("khoảng trắng giữa tên header và dấu `:`: `{k}`"),
             ));
         }
+        if crate::request::co_ctl_header(v) {
+            return Err((400, format!("header `{k}` chứa ký tự điều khiển")));
+        }
         let v = v.trim();
         if !hop_le_ten_header(k) {
             return Err((400, format!("tên header không hợp lệ: `{k}`")));
@@ -549,7 +552,11 @@ pub fn dung_dap_bytes_co_than(
         ) {
             continue;
         }
-        if !hop_le_ten_header(k) || v.contains('\r') || v.contains('\n') {
+        if !hop_le_ten_header(k)
+            || v.contains('\r')
+            || v.contains('\n')
+            || crate::request::co_ctl_header(v)
+        {
             continue;
         }
         if da.contains(&kl) {
@@ -935,5 +942,30 @@ mod tests {
             dau("GET / HTTP/1.0\r\n").is_ok(),
             "HTTP/1.0 không bắt buộc Host"
         );
+    }
+
+    #[test]
+    fn st1164_server_tu_choi_ctl_trong_header() {
+        for bad in [
+            "GET / HTTP/1.1\r\nHost: x\r\nX-Ctl: a\x01b\r\n",
+            "GET / HTTP/1.1\r\nHost: x\r\nX-Ctl: a\x7fb\r\n",
+            "GET / HTTP/1.1\r\nHost: x\r\nX-Ctl: a\x0bb\r\n",
+        ] {
+            assert_eq!(dau(bad).unwrap_err().0, 400, "{bad:?}");
+        }
+        assert!(dau("GET / HTTP/1.1\r\nHost: x\r\nX-OK: a\tb\r\n").is_ok());
+        let dap = dung_dap_bytes_co_than(
+            200,
+            &[
+                ("X-Ctl".into(), "a\x01b".into()),
+                ("X-OK".into(), "ok".into()),
+            ],
+            b"x",
+            false,
+            false,
+        );
+        let s = String::from_utf8_lossy(&dap);
+        assert!(!s.contains("X-Ctl"), "{s}");
+        assert!(s.contains("X-OK: ok"), "{s}");
     }
 }

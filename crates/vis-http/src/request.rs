@@ -194,12 +194,18 @@ pub(crate) fn kiem_header_nguoi_dung(headers: &[(String, String)]) -> Result<(),
         if v.contains('\r') || v.contains('\n') {
             return Err(format!("header `{k}` chứa CR/LF (bị từ chối)"));
         }
-        // **ST-1139**: field-value RFC 9110 không chứa CTL trừ HTAB (chặn 0x00..=0x1F và 0x7F).
-        if v.bytes().any(|b| (b < 0x20 && b != b'\t') || b == 0x7f) {
+        // **ST-1139/ST-1164**: field-value RFC 9110 không chứa CTL trừ HTAB.
+        if co_ctl_header(v) {
             return Err(format!("header `{k}` chứa ký tự điều khiển (bị từ chối)"));
         }
     }
     Ok(())
+}
+
+/// **ST-1164** — giá trị header chứa CTL ngoài HTAB (0x00..=0x1F trừ 0x09, và 0x7F)?
+/// Dùng chung request/response/client/server để chặn cả ba đường.
+pub(crate) fn co_ctl_header(v: &str) -> bool {
+    v.bytes().any(|b| (b < 0x20 && b != b'\t') || b == 0x7f)
 }
 
 /// **ST-1128** — quy tắc method dùng chung client/async/server/builder:

@@ -118,6 +118,10 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
         if !crate::request::la_token_header(k) {
             return Err(format!("tên header không hợp lệ: `{k}`"));
         }
+        // **ST-1164**: kiểm CTL trên giá trị thô trước trim (VT/FF không bị trim nuốt).
+        if crate::request::co_ctl_header(v) {
+            return Err(format!("header `{k}` chứa ký tự điều khiển"));
+        }
         let v = v.trim();
         if k.eq_ignore_ascii_case("content-length") {
             // **ST-1022** (RFC 9112 §6.2): CL chỉ gồm DIGIT (không nhận `+5`).
