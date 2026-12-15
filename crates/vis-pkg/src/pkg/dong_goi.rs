@@ -96,7 +96,9 @@ fn ky_hop_dong(tc: &TuyChon, msg: &[u8]) -> Result<Option<String>, String> {
     let Some(p) = &tc.sign_key else {
         return Ok(None);
     };
-    let raw = std::fs::read(p).map_err(|e| {
+    // **ST-1076**: khoá hợp lệ ≤64 byte — đọc qua helper có trần 1 MiB + kiểm tệp thường
+    // để FIFO/thiết bị không treo và không nạp cả tệp khổng lồ vào RAM.
+    let raw = super::sparse::doc_bytes_gioi_han(Path::new(p), 1024 * 1024).map_err(|e| {
         format!(
             "{}: không đọc được khoá bí mật `{p}`: {e}",
             vis_diag::code(708)
@@ -260,6 +262,37 @@ mod tests {
         };
         assert!(e.contains("vượt trần"), "{e}");
         assert!(!e.contains("tổng kích thước"), "{e}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn st1076_ky_hop_dong_tu_choi_fifo_va_khoa_qua_tran() {
+        let d = std::env::temp_dir().join(format!("vis-pkg-1076-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let fifo = d.join("key.fifo");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        let tc = TuyChon {
+            sign_key: Some(fifo.display().to_string()),
+            ..TuyChon::default()
+        };
+        let e = ky_hop_dong(&tc, b"msg").unwrap_err();
+        assert!(e.contains("tệp thường"), "{e}");
+        assert!(e.contains("VS0708"), "{e}");
+        let lon = d.join("key.lon");
+        let f = std::fs::File::create(&lon).unwrap();
+        f.set_len(1024 * 1024 + 1).unwrap();
+        drop(f);
+        let tc2 = TuyChon {
+            sign_key: Some(lon.display().to_string()),
+            ..TuyChon::default()
+        };
+        let e2 = ky_hop_dong(&tc2, b"msg").unwrap_err();
+        assert!(e2.contains("vượt trần"), "{e2}");
         let _ = std::fs::remove_dir_all(&d);
     }
 }
