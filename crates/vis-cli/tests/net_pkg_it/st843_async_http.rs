@@ -232,3 +232,39 @@ fn main():
         assert_eq!(out, "304\n\n", "vm={vm}: out={out:?} err={err}");
     }
 }
+
+/// **ST-984** — client async coi 204 là không-thân, không treo chờ CL.
+#[test]
+fn st984_h4_async_204_khong_than() {
+    let l = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
+    let addr = l.local_addr().expect("local_addr").to_string();
+    std::thread::spawn(move || {
+        for _ in 0..2 {
+            if let Ok((mut s, _)) = l.accept() {
+                let mut buf = [0u8; 4096];
+                let _ = s.read(&mut buf);
+                let _ = s.write_all(
+                    b"HTTP/1.1 204 No Content\r\nContent-Length: 7\r\nConnection: close\r\n\r\n",
+                );
+                let _ = s.shutdown(Shutdown::Both);
+            }
+        }
+    });
+    let d = tam("h4-204");
+    let src = format!(
+        r#"use std/http
+fn main():
+    match http.get_resp("http://{addr}/a"):
+        Ok(r):
+            print(r["status"])
+            print(r["body"])
+        Err(e): print("ERR:" + str(e))
+"#
+    );
+    let p = ghi(&d, "h4-204", &src);
+    for vm in [false, true] {
+        let (code, out, err) = chay(&p, vm);
+        assert_eq!(code, 0, "vm={vm} stderr: {err}");
+        assert_eq!(out, "204\n\n", "vm={vm}: out={out:?} err={err}");
+    }
+}

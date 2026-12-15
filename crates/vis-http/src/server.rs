@@ -478,13 +478,9 @@ pub fn dung_dap_bytes_co_than(
         500
     };
     let khong_than = (100..=199).contains(&status) || status == 204 || status == 304;
-    let cl = if la_head {
-        body.len()
-    } else if khong_than {
-        0
-    } else {
-        body.len()
-    };
+    // **ST-984**: không-thân thắng HEAD — đáp 1xx/204/304 luôn `Content-Length: 0` kể cả khi
+    // handler HEAD trả thân (trước đây nhánh HEAD thắng nên phát CL = độ dài thân mà không có thân).
+    let cl = if khong_than { 0 } else { body.len() };
     let conn = if giu_ket_noi && !khong_than {
         "keep-alive"
     } else {
@@ -706,6 +702,11 @@ mod tests {
         assert!(s.contains("Connection: close\r\n"), "{s}");
         let d200 = dung_dap_co_than(200, &[], "ok", false, false);
         assert_eq!(d200, dung_dap(200, &[], "ok"));
+        // **ST-984**: HEAD kết hợp 204 — CL 0 như mọi đáp không-thân, không thân theo sau.
+        let dhead204 = dung_dap_co_than(204, &[], "thân", true, false);
+        let s = String::from_utf8_lossy(&dhead204);
+        assert!(s.contains("Content-Length: 0\r\n"), "{s}");
+        assert!(s.ends_with("\r\n\r\n"), "{s:?}");
     }
 
     #[test]
@@ -776,5 +777,27 @@ mod tests {
             d.doc(b"\n0\r\n\r\n").unwrap(),
             KetQuaChunked::Xong(Vec::new())
         );
+        // **ST-984**: `than()` từng phần trước `Xong` là tiền tố đã giải mã.
+        let mut d = DocChunked::moi();
+        assert_eq!(
+            d.doc(b"4\r\nWiki\r\n5\r\nped").unwrap(),
+            KetQuaChunked::CanThem
+        );
+        // `than()` phản ánh byte đã nhận vào bộ giải, kể cả phần dữ liệu chunk dở (`ped`).
+        assert_eq!(d.than(), b"Wikiped");
+        assert_eq!(
+            d.doc(b"ia\r\n0\r\n\r\n").unwrap(),
+            KetQuaChunked::Xong(Vec::new())
+        );
+        assert_eq!(d.than(), b"Wikipedia");
+        // Chunk cuối có extension; dòng kích thước vỡ CRLF thành `\rX` ⇒ 400.
+        let mut d = DocChunked::moi();
+        assert_eq!(
+            d.doc(b"0;ext\r\n\r\n").unwrap(),
+            KetQuaChunked::Xong(Vec::new())
+        );
+        assert_eq!(d.than(), b"");
+        let mut d = DocChunked::moi();
+        assert_eq!(d.doc(b"1\rX\n").unwrap_err().0, 400);
     }
 }
