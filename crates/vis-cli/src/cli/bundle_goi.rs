@@ -44,6 +44,25 @@ fn doc_co_tran(p: &Path, max: usize) -> Result<Vec<u8>, String> {
     Ok(b)
 }
 
+/// **ST-1041** — đọc tệp gốc `vis.toml`/`vis.lock`: vắng ⇒ `Ok(None)`; tồn tại nhưng
+/// không phải tệp thường (vd symlink) ⇒ lỗi tường minh, không bỏ qua âm thầm.
+fn doc_tep_goc(goc: &Path, ten: &str) -> Result<Option<String>, String> {
+    let p = goc.join(ten);
+    match std::fs::symlink_metadata(&p) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("không đọc được metadata `{ten}`: {e}")),
+        Ok(md) if !md.file_type().is_file() => Err(format!(
+            "`{ten}` của dự án không phải tệp thường (hoặc là symlink) — không đóng gói"
+        )),
+        Ok(_) => {
+            let bytes = doc_co_tran(&p, 16 * 1024 * 1024).map_err(|e| format!("{ten}: {e}"))?;
+            String::from_utf8(bytes)
+                .map(Some)
+                .map_err(|_| format!("{ten} không phải UTF-8 hợp lệ"))
+        }
+    }
+}
+
 fn liet_ke_gon(root: &Path) -> Result<Vec<String>, String> {
     fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), String> {
         let rd = std::fs::read_dir(dir)
@@ -190,25 +209,11 @@ pub(crate) fn tu_loaded_v2(loaded: &crate::modules::Loaded) -> Result<GoiNguon, 
         them(rel, f.text.clone());
     }
     // vis.toml + vis.lock ở gốc khoá (đọc có trần 16 MiB).
-    if let Ok(md) = std::fs::symlink_metadata(goc.join("vis.toml")) {
-        if md.file_type().is_file() {
-            let text = String::from_utf8(
-                doc_co_tran(&goc.join("vis.toml"), 16 * 1024 * 1024)
-                    .map_err(|e| format!("vis.toml: {e}"))?,
-            )
-            .map_err(|_| "vis.toml không phải UTF-8 hợp lệ".to_string())?;
-            them("vis.toml".to_string(), text);
-        }
+    if let Some(text) = doc_tep_goc(&goc, "vis.toml")? {
+        them("vis.toml".to_string(), text);
     }
     let lock_p = goc.join("vis.lock");
-    if std::fs::symlink_metadata(&lock_p)
-        .map(|m| m.file_type().is_file())
-        .unwrap_or(false)
-    {
-        let text = String::from_utf8(
-            doc_co_tran(&lock_p, 16 * 1024 * 1024).map_err(|e| format!("vis.lock: {e}"))?,
-        )
-        .map_err(|_| "vis.lock không phải UTF-8 hợp lệ".to_string())?;
+    if let Some(text) = doc_tep_goc(&goc, "vis.lock")? {
         them("vis.lock".to_string(), text);
         let khoa = doc_lock(&lock_p, true)?;
         for g in &khoa.goi {
@@ -266,6 +271,27 @@ mod tests {
             assert!(liet_ke_gon(&link).is_err(), "root symlink phải bị từ chối");
             assert!(liet_ke_gon(&that).is_ok());
         }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn st1041_doc_tep_goc_tu_choi_symlink_khong_bo_qua_am_tham() {
+        let d = std::env::temp_dir().join(format!("vis-bg-1041-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let that = d.join("that");
+        std::fs::write(&that, b"abc").unwrap();
+        let link = d.join("vis.toml");
+        std::os::unix::fs::symlink(&that, &link).unwrap();
+        let e = doc_tep_goc(&d, "vis.toml").unwrap_err();
+        assert!(e.contains("symlink"), "{e}");
+        let _ = std::fs::remove_file(&link);
+        std::fs::write(&link, b"x = 1").unwrap();
+        assert_eq!(
+            doc_tep_goc(&d, "vis.toml").unwrap().as_deref(),
+            Some("x = 1")
+        );
+        assert_eq!(doc_tep_goc(&d, "vis.lock").unwrap(), None);
         let _ = std::fs::remove_dir_all(&d);
     }
 }
