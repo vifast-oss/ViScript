@@ -14,7 +14,8 @@ use std::time::{Duration, Instant};
 use super::*;
 use vis_core::host::KetQuaThuDoc;
 use vis_http::server::{
-    doc_dau, dung_dap, dung_dap_bytes, dung_yeu_cau, tim_header, DauYeuCau, YeuCau,
+    doc_dau, dung_dap, dung_dap_bytes_co_than, dung_dap_co_than, dung_yeu_cau, tim_header,
+    DauYeuCau, YeuCau,
 };
 
 /// Thân đáp: chuỗi UTF-8 thông thường, hoặc byte thô (ảnh/font/wasm).
@@ -364,6 +365,7 @@ fn goi_handler(
     handler: &Value,
     span: Span,
 ) -> TrangThai {
+    let la_head = dau.method == "HEAD";
     let req = dung_yeu_cau(dau, body);
     let kq = host.call(handler, vec![theo_map(&req)], span);
     let (status, headers, body) = match kq {
@@ -383,8 +385,8 @@ fn goi_handler(
         }
     };
     let bytes = match &body {
-        ThanDap::Chuoi(s) => dung_dap(status, &headers, s),
-        ThanDap::NhiPhan(b) => dung_dap_bytes(status, &headers, b),
+        ThanDap::Chuoi(s) => dung_dap_co_than(status, &headers, s, la_head, false),
+        ThanDap::NhiPhan(b) => dung_dap_bytes_co_than(status, &headers, b, la_head, false),
     };
     TrangThai::GhiDap {
         bytes,

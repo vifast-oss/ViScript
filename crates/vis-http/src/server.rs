@@ -29,6 +29,10 @@ pub struct DauYeuCau {
     pub headers: Vec<(String, String)>,
     pub content_length: Option<usize>,
     pub chunked: bool,
+    /// **ST-953 (H1)**: phiên bản HTTP/1.1 (đã kiểm khi parse).
+    pub http11: bool,
+    /// **ST-953 (H1)**: kết nối được phép tái dùng theo Connection + version.
+    pub giu_ket_noi: bool,
 }
 
 /// Yêu cầu hoàn chỉnh đưa vào handler.
@@ -176,8 +180,8 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
 
     let mut headers: Vec<(String, String)> = Vec::new();
     let mut content_length: Option<usize> = None;
-    let mut co_te = false;
-    let mut chunked = false;
+    let mut te: Vec<String> = Vec::new();
+    let mut so_dong = 0usize;
     for dong in lines {
         if dong.is_empty() {
             continue;
@@ -190,12 +194,13 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
         if !hop_le_ten_header(k) {
             return Err((400, format!("tên header không hợp lệ: `{k}`")));
         }
-        if headers.len() >= MAX_HEADERS {
+        so_dong += 1;
+        if so_dong > MAX_HEADERS {
             return Err((431, "quá 100 header".to_string()));
         }
         let kl = k.to_ascii_lowercase();
         if kl == "content-length" {
-            if !v.bytes().all(|b| b.is_ascii_digit()) {
+            if v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
                 return Err((400, format!("Content-Length không hợp lệ: `{v}`")));
             }
             let n: usize = v
@@ -208,11 +213,11 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
             }
             content_length = Some(n);
         } else if kl == "transfer-encoding" {
-            co_te = true;
-            if v.split(',')
-                .any(|x| x.trim().eq_ignore_ascii_case("chunked"))
-            {
-                chunked = true;
+            for x in v.split(',') {
+                let x = x.trim().to_ascii_lowercase();
+                if !x.is_empty() {
+                    te.push(x);
+                }
             }
         }
         if let Some((_, cu)) = headers.iter_mut().find(|(a, _)| *a == kl) {
@@ -222,6 +227,8 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
             headers.push((kl, v.to_string()));
         }
     }
+    let co_te = !te.is_empty();
+    let chunked = te.iter().any(|x| x == "chunked");
     if co_te && content_length.is_some() {
         return Err((
             400,
@@ -239,6 +246,19 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
             return Err((413, format!("thân yêu cầu quá lớn ({n} > {MAX_BODY} byte)")));
         }
     }
+    let conn = headers
+        .iter()
+        .find(|(k, _)| k == "connection")
+        .map(|(_, v)| v.as_str())
+        .unwrap_or("");
+    let co_close = conn
+        .split(',')
+        .any(|x| x.trim().eq_ignore_ascii_case("close"));
+    let co_keep = conn
+        .split(',')
+        .any(|x| x.trim().eq_ignore_ascii_case("keep-alive"));
+    let http11 = phien_ban == "HTTP/1.1";
+    let giu_ket_noi = if http11 { !co_close } else { co_keep };
     Ok(DauYeuCau {
         method,
         path,
@@ -246,6 +266,8 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
         headers,
         content_length,
         chunked,
+        http11,
+        giu_ket_noi,
     })
 }
 
@@ -281,16 +303,52 @@ pub fn ly_do(status: u16) -> &'static str {
 /// Dựng đáp HTTP/1.1: tự tính `Content-Length`, bỏ `Content-Length`/`Transfer-Encoding`/
 /// `Connection` do handler đặt (chống response splitting), thêm `Connection: close`.
 pub fn dung_dap(status: u16, headers: &[(String, String)], body: &str) -> Vec<u8> {
-    dung_dap_bytes(status, headers, body.as_bytes())
+    dung_dap_bytes_co_than(status, headers, body.as_bytes(), false, false)
 }
 
 /// Như [`dung_dap`] nhưng thân là byte thô — dùng cho ảnh/font nhị phân mà máy chủ ViScript
 /// phục vụ trực tiếp (xem `X-Vis-Body-Encoding: base64` ở `web/server/README.md`).
 pub fn dung_dap_bytes(status: u16, headers: &[(String, String)], body: &[u8]) -> Vec<u8> {
+    dung_dap_bytes_co_than(status, headers, body, false, false)
+}
+
+/// **ST-953 (H1)** — dựng đáp có kiểm `HEAD` / trạng thái không thân (1xx/204/304) và
+/// `Connection: keep-alive` khi `giu_ket_noi` (vẫn đóng nếu trạng thái không thân).
+pub fn dung_dap_co_than(
+    status: u16,
+    headers: &[(String, String)],
+    body: &str,
+    la_head: bool,
+    giu_ket_noi: bool,
+) -> Vec<u8> {
+    dung_dap_bytes_co_than(status, headers, body.as_bytes(), la_head, giu_ket_noi)
+}
+
+/// Như [`dung_dap_co_than`] nhưng thân là byte thô.
+pub fn dung_dap_bytes_co_than(
+    status: u16,
+    headers: &[(String, String)],
+    body: &[u8],
+    la_head: bool,
+    giu_ket_noi: bool,
+) -> Vec<u8> {
     let status = if (100..=599).contains(&status) {
         status
     } else {
         500
+    };
+    let khong_than = (100..=199).contains(&status) || status == 204 || status == 304;
+    let cl = if la_head {
+        body.len()
+    } else if khong_than {
+        0
+    } else {
+        body.len()
+    };
+    let conn = if giu_ket_noi && !khong_than {
+        "keep-alive"
+    } else {
+        "close"
     };
     let mut out = format!("HTTP/1.1 {status} {}\r\n", ly_do(status)).into_bytes();
     let mut co_ct = false;
@@ -318,14 +376,10 @@ pub fn dung_dap_bytes(status: u16, headers: &[(String, String)], body: &[u8]) ->
     if !co_ct {
         out.extend_from_slice(b"Content-Type: text/plain; charset=utf-8\r\n");
     }
-    out.extend_from_slice(
-        format!(
-            "Content-Length: {}\r\nConnection: close\r\n\r\n",
-            body.len()
-        )
-        .as_bytes(),
-    );
-    out.extend_from_slice(body);
+    out.extend_from_slice(format!("Content-Length: {cl}\r\nConnection: {conn}\r\n\r\n").as_bytes());
+    if !la_head && !khong_than {
+        out.extend_from_slice(body);
+    }
     out
 }
 
@@ -465,5 +519,46 @@ mod tests {
         assert!(head.contains("Content-Type: image/png\r\n"), "{head}");
         assert!(head.contains("Content-Length: 6\r\n"), "{head}");
         assert_eq!(tail, body);
+    }
+
+    #[test]
+    fn st953_h1_connection_va_dem_dong_header() {
+        let d = dau("GET / HTTP/1.1\r\n").unwrap();
+        assert!(d.http11 && d.giu_ket_noi);
+        let d = dau("GET / HTTP/1.1\r\nConnection: close\r\n").unwrap();
+        assert!(!d.giu_ket_noi);
+        let d = dau("GET / HTTP/1.0\r\n").unwrap();
+        assert!(!d.giu_ket_noi);
+        let d = dau("GET / HTTP/1.0\r\nConnection: Keep-Alive\r\n").unwrap();
+        assert!(d.giu_ket_noi);
+        let mut trung = String::from("GET / HTTP/1.1\r\n");
+        for _ in 0..100 {
+            trung.push_str("X-A: 1\r\n");
+        }
+        assert!(dau(&trung).is_ok());
+        trung.push_str("X-A: 1\r\n");
+        assert_eq!(dau(&trung).unwrap_err().0, 431);
+        assert_eq!(
+            dau("POST / HTTP/1.1\r\nContent-Length:\r\n").unwrap_err().0,
+            400
+        );
+    }
+
+    #[test]
+    fn st953_h1_khung_head_204_304_va_giu_ket_noi() {
+        let head = dung_dap_co_than(200, &[], "xin chào", true, false);
+        let s = String::from_utf8_lossy(&head);
+        assert!(s.contains("Content-Length: 9\r\n"), "{s}");
+        assert!(s.ends_with("\r\n\r\n"), "HEAD không có thân: {s:?}");
+        let d204 = dung_dap_co_than(204, &[], "thân", false, false);
+        let s = String::from_utf8_lossy(&d204);
+        assert!(s.contains("Content-Length: 0\r\n"), "{s}");
+        assert!(s.ends_with("\r\n\r\n"), "{s:?}");
+        let d304 = dung_dap_bytes_co_than(304, &[], b"abc", false, true);
+        let s = String::from_utf8_lossy(&d304);
+        assert!(s.contains("Content-Length: 0\r\n"), "{s}");
+        assert!(s.contains("Connection: close\r\n"), "{s}");
+        let d200 = dung_dap_co_than(200, &[], "ok", false, false);
+        assert_eq!(d200, dung_dap(200, &[], "ok"));
     }
 }
