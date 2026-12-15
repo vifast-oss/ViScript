@@ -104,8 +104,69 @@ struct KhoaPublish {
 
 impl Drop for KhoaPublish {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.p);
+        // **ST-1016**: dùng chung `store::xoa_cay` (không đi theo symlink) cho nhất quán.
+        let _ = super::store::xoa_cay(&self.p);
     }
+}
+
+/// **ST-1016** — thu hồi khoá publish khi chủ khoá chắc chắn đã chết (pid không còn trên
+/// Linux, hoặc khoá đã quá 24h trên nền khác), bằng rename-steal nguyên tử để chỉ một kẻ
+/// thu hồi thắng. Khoá mới (< 2s) hoặc không đọc được pid ⇒ giữ (fail-safe).
+fn thu_hoi_khoa_publish_voi_tuoi(p: &Path, tuoi: std::time::Duration) -> bool {
+    if tuoi.as_secs() < 2 {
+        return false;
+    }
+    #[cfg(not(target_os = "linux"))]
+    if tuoi.as_secs() < 86400 {
+        return false;
+    }
+    let Ok(md) = std::fs::symlink_metadata(p) else {
+        return false;
+    };
+    if !md.file_type().is_dir() {
+        return false;
+    }
+    let Ok(txt) = std::fs::read_to_string(p.join("pid")) else {
+        return false;
+    };
+    let Ok(pid) = txt.trim().parse::<u32>() else {
+        return false;
+    };
+    if pid == std::process::id() {
+        return false;
+    }
+    #[cfg(target_os = "linux")]
+    if Path::new("/proc").join(pid.to_string()).exists() {
+        return false;
+    }
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut os = p.as_os_str().to_os_string();
+    os.push(format!(".reclaim-{}-{stamp}", std::process::id()));
+    let trash = std::path::PathBuf::from(os);
+    if std::fs::rename(p, &trash).is_err() {
+        return false;
+    }
+    let _ = super::store::xoa_cay(&trash);
+    true
+}
+
+fn thu_hoi_khoa_publish(p: &Path) -> bool {
+    let Ok(md) = std::fs::symlink_metadata(p) else {
+        return false;
+    };
+    if !md.file_type().is_dir() {
+        return false;
+    }
+    let Ok(mt) = md.modified() else {
+        return false;
+    };
+    let Ok(tuoi) = mt.elapsed() else {
+        return false; // mtime tương lai ⇒ không chắc, giữ
+    };
+    thu_hoi_khoa_publish_voi_tuoi(p, tuoi)
 }
 
 fn khoa_publish(idx_p: &Path) -> Result<KhoaPublish, String> {
@@ -120,6 +181,9 @@ fn khoa_publish(idx_p: &Path) -> Result<KhoaPublish, String> {
                 return Ok(KhoaPublish { p });
             }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                if thu_hoi_khoa_publish(&p) {
+                    continue;
+                }
                 let cu = std::fs::symlink_metadata(&p)
                     .and_then(|m| m.modified())
                     .ok()
@@ -444,6 +508,40 @@ mod tests {
         assert!(khong_parse.exists(), "tên không parse được phải được giữ");
         assert!(thu_muc.exists(), "thư mục không được xoá");
         assert!(thuong.exists(), "tệp thường khác không được xoá");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    /// **ST-1016** — thu hồi khoá publish pid chết bằng rename-steal; giữ khoá pid sống/thiếu pid.
+    #[test]
+    fn st1016_thu_hoi_khoa_publish_pid_chet() {
+        let d = tmp_dir("lock-reclaim");
+        let khoa = d.join("idx.json.publish-lock");
+        std::fs::create_dir_all(&khoa).unwrap();
+        std::fs::write(khoa.join("pid"), format!("{}\n", std::process::id())).unwrap();
+        assert!(
+            !thu_hoi_khoa_publish_voi_tuoi(&khoa, std::time::Duration::from_secs(3)),
+            "pid sống phải giữ khoá"
+        );
+        assert!(khoa.is_dir());
+        std::fs::write(khoa.join("pid"), "4294967295").unwrap();
+        assert!(
+            thu_hoi_khoa_publish_voi_tuoi(&khoa, std::time::Duration::from_secs(3)),
+            "pid chết phải thu hồi được"
+        );
+        assert!(!khoa.exists(), "khoá cũ phải biến mất sau thu hồi");
+        // Khoá mới < 2s hoặc thiếu pid => giữ.
+        let khoa2 = d.join("idx2.json.publish-lock");
+        std::fs::create_dir_all(&khoa2).unwrap();
+        std::fs::write(khoa2.join("pid"), "4294967295").unwrap();
+        assert!(!thu_hoi_khoa_publish_voi_tuoi(
+            &khoa2,
+            std::time::Duration::from_secs(1)
+        ));
+        let khoa3 = d.join("idx3.json.publish-lock");
+        std::fs::create_dir_all(&khoa3).unwrap();
+        assert!(!thu_hoi_khoa_publish_voi_tuoi(
+            &khoa3,
+            std::time::Duration::from_secs(3)
+        ));
         let _ = std::fs::remove_dir_all(&d);
     }
 }
