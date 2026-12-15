@@ -425,3 +425,31 @@ fn main():
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(c3, 0, "bản đã fmt phải check xanh:\n{o3}{e3}");
 }
+
+/// **ST-1048** — `vis doc --out` từ chối ghi xuyên symlink đích, nạn nhân nguyên vẹn.
+#[cfg(unix)]
+#[test]
+fn doc_out_tu_choi_symlink_dich() {
+    let d = tmp_dir("doclink");
+    let out = d.join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    let victim = d.join("victim.txt");
+    std::fs::write(&victim, "VICTIM-ORIGINAL").unwrap();
+    std::os::unix::fs::symlink(&victim, out.join("index.html")).unwrap();
+    let (c, _o, e) = vis(&d, &["doc", "--std", "--format", "html", "--out", "out"]);
+    assert_eq!(c, 2, "phải lỗi exit 2, stderr: {e}");
+    assert!(e.contains("symlink"), "stderr phải nêu symlink: {e}");
+    assert_eq!(
+        std::fs::read_to_string(&victim).unwrap(),
+        "VICTIM-ORIGINAL",
+        "nạn nhân không được ghi đè"
+    );
+    assert!(
+        std::fs::symlink_metadata(out.join("index.html"))
+            .unwrap()
+            .file_type()
+            .is_symlink(),
+        "symlink giữ nguyên"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -243,6 +243,11 @@ fn ghi_trang(p: &Path, noi_dung: &str) -> Result<(), String> {
     if let Some(d) = p.parent() {
         std::fs::create_dir_all(d).map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
     }
+    if let Ok(md) = std::fs::symlink_metadata(p) {
+        if md.file_type().is_symlink() {
+            return Err(format!("`{}` là symlink — từ chối ghi trang", p.display()));
+        }
+    }
     std::fs::write(p, noi_dung).map_err(|e| format!("không ghi được `{}`: {e}", p.display()))
 }
 
