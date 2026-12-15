@@ -125,6 +125,13 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
                 || v.split(',')
                     .any(|x| x.trim().eq_ignore_ascii_case("chunked"));
         } else if k.eq_ignore_ascii_case("location") {
+            // **ST-1021** (RFC 9110 §10.2.2): Location là một URI-reference đơn;
+            // lặp khác giá trị ⇒ từ chối (lặp cùng giá trị giữ như CL/CE).
+            if let Some(cu) = &out.location {
+                if *cu != v {
+                    return Err("Location lặp khác giá trị".to_string());
+                }
+            }
             out.location = Some(v.to_string());
         } else if k.eq_ignore_ascii_case("connection") {
             // **ST-999** (RFC 9110 §5.3, §7.6.1): nối các dòng bằng dấu phẩy rồi
@@ -285,10 +292,28 @@ pub fn giai_nen_than(raw: &[u8], content_encoding: Option<&str>) -> Result<Vec<u
     if ce.is_empty() || ce == "identity" {
         return Ok(raw.to_vec());
     }
-    if ce == "gzip" || ce == "x-gzip" {
-        use flate2::read::MultiGzDecoder;
-        use std::io::Read;
-        let dec = MultiGzDecoder::new(raw);
+    // **ST-1021** (RFC 9110 §8.4): CE là danh sách coding theo thứ tự áp dụng;
+    // giải nén theo thứ tự ngược. Gồm `identity` và gzip nhiều lớp. Token lạ ⇒
+    // giữ nguyên như chính sách cũ (không giải được thì trả đúng byte nhận).
+    let toks: Vec<&str> = ce
+        .split(',')
+        .map(|x| x.trim())
+        .filter(|x| !x.is_empty())
+        .collect();
+    if toks
+        .iter()
+        .any(|t| !matches!(*t, "gzip" | "x-gzip" | "identity"))
+    {
+        return Ok(raw.to_vec());
+    }
+    use flate2::read::MultiGzDecoder;
+    use std::io::Read;
+    let mut cur = raw.to_vec();
+    for t in toks.iter().rev() {
+        if *t == "identity" {
+            continue;
+        }
+        let dec = MultiGzDecoder::new(&cur[..]);
         let mut out = Vec::new();
         match dec.take((MAX_HTTP as u64) + 1).read_to_end(&mut out) {
             Ok(_) => {}
@@ -299,11 +324,9 @@ pub fn giai_nen_than(raw: &[u8], content_encoding: Option<&str>) -> Result<Vec<u
                 "phản hồi gzip sau giải nén vượt giới hạn {MAX_HTTP} byte (8 MiB)"
             ));
         }
-        Ok(out)
-    } else {
-        // Mã nén lạ ⇒ giữ nguyên (không giải).
-        Ok(raw.to_vec())
+        cur = out;
     }
+    Ok(cur)
 }
 
 /// **ST-397d** — nén gzip thuần Rust (dùng cho test tích hợp không phụ thuộc `python3`).

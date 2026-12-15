@@ -293,9 +293,21 @@ pub fn header_h2(auth: Option<&str>, cookie: Option<&str>) -> Vec<(String, Strin
     hs
 }
 
-pub(crate) fn header_gia_tri(headers: &[(String, String)], ten: &str) -> Option<String> {
-    headers
+/// **ST-1021** — giá trị header duy nhất theo RFC (Location/Content-Encoding trên h2):
+/// lặp cùng giá trị ⇒ Ok, lặp khác giá trị ⇒ Err thay vì lặng lẽ lấy dòng đầu.
+pub(crate) fn header_gia_tri_duy_nhat(
+    headers: &[(String, String)],
+    ten: &str,
+) -> Result<Option<String>, String> {
+    let mut it = headers
         .iter()
-        .find(|(k, _)| k.eq_ignore_ascii_case(ten))
-        .map(|(_, v)| v.clone())
+        .filter(|(k, _)| k.eq_ignore_ascii_case(ten))
+        .map(|(_, v)| v.trim().to_string());
+    let Some(first) = it.next() else {
+        return Ok(None);
+    };
+    if it.any(|v| v != first) {
+        return Err(format!("{ten} lặp khác giá trị"));
+    }
+    Ok(Some(first))
 }

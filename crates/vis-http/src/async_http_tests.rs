@@ -507,3 +507,60 @@ fn st999_async_te_trung_dong_dau_chunked() {
     });
     assert_eq!(body.as_deref(), Some("ok"));
 }
+
+/// **ST-1021** — async cũng từ chối Location lặp khác giá trị và giải CE danh sách.
+#[test]
+fn st1021_async_location_lap_va_ce_danh_sach() {
+    let resp = b"HTTP/1.1 302 Found\r\nLocation: /a\r\nLocation: /b\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec();
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(resp),
+    };
+    let v = http_request_async(
+        &mut env,
+        "GET",
+        "http://127.0.0.1:1/x",
+        &[],
+        "",
+        1000,
+        Span::default(),
+    )
+    .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result")
+    };
+    assert_eq!(e.variant.as_str(), "Err");
+
+    let gz = crate::header::nen_gzip(b"async ok");
+    let mut raw =
+        b"HTTP/1.1 200 OK\r\nContent-Encoding: gzip, identity\r\nContent-Length: ".to_vec();
+    raw.extend_from_slice(gz.len().to_string().as_bytes());
+    raw.extend_from_slice(b"\r\nConnection: close\r\n\r\n");
+    raw.extend_from_slice(&gz);
+    let mut env = EnvGia {
+        req: Vec::new(),
+        resp: Some(raw),
+    };
+    let v = http_request_async(
+        &mut env,
+        "GET",
+        "http://127.0.0.1:1/x",
+        &[],
+        "",
+        1000,
+        Span::default(),
+    )
+    .expect("không trap");
+    let Value::Enum(e) = &v else {
+        panic!("phải Result")
+    };
+    assert_eq!(e.variant.as_str(), "Ok");
+    let Value::Map(m) = &e.args[0] else {
+        panic!("phải map")
+    };
+    let body = m.iter().find_map(|(k, v)| match (k, v) {
+        (Value::Str(s), Value::Str(b)) if s == "body" => Some(b.clone()),
+        _ => None,
+    });
+    assert_eq!(body.as_deref(), Some("async ok"));
+}

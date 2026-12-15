@@ -7,8 +7,8 @@ use vis_core::host::NetHost;
 
 use crate::header::{con_lai_ms, doc_header_day_du, ghep_chunked, tim_header, DauHttp};
 use crate::request::{
-    header_gia_tri, header_h2, la_idempotent, loi_doc, noi_location, set_cookie_cua, yeu_cau_http,
-    yeu_cau_http_than, HeaderThem, KetQuaGet, KetQuaHead, LoiHttp,
+    header_gia_tri_duy_nhat, header_h2, la_idempotent, loi_doc, noi_location, set_cookie_cua,
+    yeu_cau_http, yeu_cau_http_than, HeaderThem, KetQuaGet, KetQuaHead, LoiHttp,
 };
 use crate::url::{tach_url, GiaoThuc, UrlHttp};
 use crate::{MAX_HEADER, MAX_HTTP};
@@ -33,7 +33,7 @@ fn xu_ly_h2(
         j.nhan_set_cookie(&u.host, path, &set_cookie);
     }
     if (300..400).contains(&kq.status) && kq.status != 304 {
-        let Some(loc) = header_gia_tri(&kq.headers, "location") else {
+        let Some(loc) = header_gia_tri_duy_nhat(&kq.headers, "location")? else {
             return Err(format!("HTTP {}", kq.status));
         };
         let Some(url) = noi_location(u, &loc)? else {
@@ -50,7 +50,7 @@ fn xu_ly_h2(
     if !(200..300).contains(&kq.status) {
         return Err(format!("HTTP {}", kq.status));
     }
-    let ce = header_gia_tri(&kq.headers, "content-encoding");
+    let ce = header_gia_tri_duy_nhat(&kq.headers, "content-encoding")?;
     let body = crate::header::giai_nen_than(&kq.body, ce.as_deref())?;
     Ok(Some(String::from_utf8_lossy(&body).into_owned()))
 }
@@ -727,7 +727,7 @@ pub fn http_get_bytes(
                     });
                 }
                 if (300..400).contains(&kq.status) {
-                    let Some(loc) = header_gia_tri(&kq.headers, "location") else {
+                    let Some(loc) = header_gia_tri_duy_nhat(&kq.headers, "location")? else {
                         return Err(format!("HTTP {}", kq.status));
                     };
                     let Some(url2) = noi_location(&u, &loc)? else {
@@ -742,7 +742,7 @@ pub fn http_get_bytes(
                     da_thu_lai = false;
                     continue;
                 }
-                let ce = header_gia_tri(&kq.headers, "content-encoding");
+                let ce = header_gia_tri_duy_nhat(&kq.headers, "content-encoding")?;
                 let body =
                     than_byte(kq.status, &kq.body, ce.as_deref()).map_err(|e| e.thong_diep)?;
                 if !(200..300).contains(&kq.status) {

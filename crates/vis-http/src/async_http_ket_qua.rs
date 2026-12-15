@@ -10,13 +10,6 @@ use vis_core::value::Value;
 use super::{AsyncHttpEnv, PhuongThuc};
 use crate::{DauHttp, GiaoThuc, UrlHttp};
 
-pub(super) fn tim_header_gia_tri(headers: &[(String, String)], ten: &str) -> Option<String> {
-    headers
-        .iter()
-        .find(|(k, _)| k.eq_ignore_ascii_case(ten))
-        .map(|(_, v)| v.clone())
-}
-
 pub(super) fn ket_qua_head_meta(status: u16, headers: &[(String, String)]) -> Value {
     let headers = Value::map(
         headers

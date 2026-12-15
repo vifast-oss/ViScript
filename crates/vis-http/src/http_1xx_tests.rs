@@ -283,3 +283,34 @@ fn st1009_client_tu_choi_dong_thieu_colon_va_ten_header_khong_token() {
         ]
     );
 }
+
+/// **ST-1021** — Location lặp khác giá trị bị từ chối; CE danh sách giải nén ngược thứ tự.
+#[test]
+fn st1021_location_lap_va_ce_danh_sach() {
+    use crate::doc_header_day_du;
+    use crate::header::{giai_nen_than, nen_gzip};
+    assert!(doc_header_day_du(b"HTTP/1.1 302 Found\r\nLocation: /a\r\nLocation: /b\r\n").is_err());
+    assert_eq!(
+        doc_header_day_du(b"HTTP/1.1 302 Found\r\nLocation: /a\r\nLocation: /a\r\n")
+            .unwrap()
+            .location
+            .as_deref(),
+        Some("/a")
+    );
+    let mut m = Mock::moi(vec![
+        b"HTTP/1.1 302 Found\r\nLocation: /a\r\nLocation: /b\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec(),
+    ]);
+    let e = http_get(&mut m, "http://127.0.0.1:1/x", 1000).unwrap_err();
+    assert!(e.contains("Location lặp"), "{e}");
+    assert_eq!(m.connects.len(), 1, "không theo redirect nào");
+
+    let goc = b"than goc st1021";
+    let mot = nen_gzip(goc);
+    assert_eq!(giai_nen_than(&mot, Some("gzip")).unwrap(), goc);
+    assert_eq!(giai_nen_than(&mot, Some("identity, gzip")).unwrap(), goc);
+    assert_eq!(giai_nen_than(&mot, Some("gzip, identity")).unwrap(), goc);
+    let hai = nen_gzip(&mot);
+    assert_eq!(giai_nen_than(&hai, Some("gzip, gzip")).unwrap(), goc);
+    assert_eq!(giai_nen_than(&mot, Some("br, gzip")).unwrap(), mot);
+    assert!(giai_nen_than(b"hong", Some("gzip, identity")).is_err());
+}

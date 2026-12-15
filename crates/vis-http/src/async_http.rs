@@ -160,7 +160,7 @@ struct HttpAsync {
 mod ket_qua;
 use ket_qua::{
     ghi_log, ket_qua_head, ket_qua_head_meta, la_het_gio, loi_http, luu_set_cookie, nhan_ok,
-    ok_body, phan_hoi_map, thong_tin, tim_header_gia_tri, yeu_cau,
+    ok_body, phan_hoi_map, thong_tin, yeu_cau,
 };
 
 thread_local! {
@@ -696,8 +696,10 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
         }));
     }
     if st.hinh != HinhDang::DayDu && (300..400).contains(&resp.status) && resp.status != 304 {
-        let Some(loc) = tim_header_gia_tri(&resp.headers, "location") else {
-            return Ok(H2Buoc::Xong(loi_http(format!("HTTP {}", resp.status))));
+        let loc = match crate::request::header_gia_tri_duy_nhat(&resp.headers, "location") {
+            Ok(Some(loc)) => loc,
+            Ok(None) => return Ok(H2Buoc::Xong(loi_http(format!("HTTP {}", resp.status)))),
+            Err(e) => return Ok(H2Buoc::Xong(loi_http(e))),
         };
         let u = match tach_url(&st.url) {
             Ok(u) => u,
@@ -725,7 +727,10 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
     let body = if st.hinh == HinhDang::DayDu && !(200..300).contains(&resp.status) {
         resp.body.clone()
     } else {
-        let ce = tim_header_gia_tri(&resp.headers, "content-encoding");
+        let ce = match crate::request::header_gia_tri_duy_nhat(&resp.headers, "content-encoding") {
+            Ok(v) => v,
+            Err(e) => return Ok(H2Buoc::Xong(loi_http(e))),
+        };
         match crate::header::giai_nen_than(&resp.body, ce.as_deref()) {
             Ok(b) => b,
             Err(e) => return Ok(H2Buoc::Xong(loi_http(e))),
