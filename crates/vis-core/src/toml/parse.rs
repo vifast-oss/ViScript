@@ -515,17 +515,27 @@ impl<'a> Parser<'a> {
         if body.contains(':') || (body.contains('-') && !body.contains(['e', 'E'])) {
             return Err(self.err("date/time chưa hỗ trợ"));
         }
+        // **ST-1157**: from_str_radix nhận dấu `+`; kiểm đúng tập chữ số của cơ số.
         if let Some(rest) = body.strip_prefix("0x") {
+            if rest.is_empty() || !rest.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return Err(self.err("số hex không hợp lệ"));
+            }
             return i64::from_str_radix(rest, 16)
                 .map(|n| Node::Int(if neg { -n } else { n }))
                 .map_err(|_| self.err("số hex không hợp lệ"));
         }
         if let Some(rest) = body.strip_prefix("0o") {
+            if rest.is_empty() || !rest.bytes().all(|b| (b'0'..=b'7').contains(&b)) {
+                return Err(self.err("số octal không hợp lệ"));
+            }
             return i64::from_str_radix(rest, 8)
                 .map(|n| Node::Int(if neg { -n } else { n }))
                 .map_err(|_| self.err("số octal không hợp lệ"));
         }
         if let Some(rest) = body.strip_prefix("0b") {
+            if rest.is_empty() || !rest.bytes().all(|b| b == b'0' || b == b'1') {
+                return Err(self.err("số nhị phân không hợp lệ"));
+            }
             return i64::from_str_radix(rest, 2)
                 .map(|n| Node::Int(if neg { -n } else { n }))
                 .map_err(|_| self.err("số nhị phân không hợp lệ"));
@@ -665,6 +675,9 @@ impl<'a> Parser<'a> {
                 }
                 let hex = std::str::from_utf8(&self.s[self.i..self.i + n])
                     .map_err(|_| self.err("escape unicode không UTF-8"))?;
+                if !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    return Err(self.err("escape unicode không hợp lệ"));
+                }
                 let cp = u32::from_str_radix(hex, 16)
                     .map_err(|_| self.err("escape unicode không hợp lệ"))?;
                 let ch =

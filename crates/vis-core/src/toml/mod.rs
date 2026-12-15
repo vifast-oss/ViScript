@@ -253,6 +253,20 @@ world"""
         assert!(encode(&scalar).is_err());
     }
     #[test]
+    fn st1157_toml_tu_choi_dau_cong_trong_radix_va_escape() {
+        for bad in ["0x+10", "0o+7", "0b+1", "0x++1", "0o+_7", "0b+1_0"] {
+            assert!(
+                decode(&format!("x = {bad}\n")).is_err(),
+                "TOML phải từ chối `{bad}`"
+            );
+        }
+        for bad in ["x = \"\\u+041\"\n", "x = \"\\U+0000041\"\n"] {
+            assert!(decode(bad).is_err(), "TOML phải từ chối {bad:?}");
+        }
+        assert!(decode("x = \"\\u0041\"\n").is_ok());
+    }
+
+    #[test]
     fn parse_number_tu_choi_dau_va_gach_duoi_sai() {
         for bad in [
             "--0x10", "+-0x10", "-0x10", "+0x10", "-0o10", "-0b10", "1_", "1__2", "_1", "0x_1",
