@@ -8,8 +8,8 @@ use std::fs;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
-const GIOI_HAN_TONG: u64 = 64 * 1024 * 1024;
-const GIOI_HAN_TEP: usize = 256;
+pub(crate) const GIOI_HAN_TONG: u64 = 64 * 1024 * 1024;
+pub(crate) const GIOI_HAN_TEP: usize = 256;
 
 /// Giới hạn kích thước PAX header (S5).
 const GIOI_HAN_PAX: u64 = 1024 * 1024;

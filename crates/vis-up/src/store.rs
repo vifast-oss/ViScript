@@ -399,6 +399,19 @@ fn atomic_dir_swap(stage: &Path, dst: &Path) -> Result<(), String> {
 }
 
 fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
+    let mut dem_tep = 0usize;
+    let mut tong_byte = 0u64;
+    copy_dir_recursive_dem(src, dst, &mut dem_tep, &mut tong_byte)
+}
+
+/// **ST-1113** — bản đệ quy có bộ đếm tệp/tổng byte dùng chung với trần giải nén archive
+/// (256 tệp / 64 MiB), tránh fallback copy phình vô hạn khi rename thất bại.
+fn copy_dir_recursive_dem(
+    src: &Path,
+    dst: &Path,
+    dem_tep: &mut usize,
+    tong_byte: &mut u64,
+) -> Result<(), String> {
     let md_goc = std::fs::symlink_metadata(src)
         .map_err(|e| format!("visup: không đọc metadata `{}`: {e}", src.display()))?;
     if md_goc.file_type().is_symlink() || !md_goc.file_type().is_dir() {
@@ -424,8 +437,23 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
             ));
         }
         if ft.is_dir() {
-            copy_dir_recursive(&p, &to)?;
+            copy_dir_recursive_dem(&p, &to, dem_tep, tong_byte)?;
         } else if ft.is_file() {
+            *dem_tep = dem_tep.saturating_add(1);
+            if *dem_tep > crate::archive::GIOI_HAN_TEP {
+                return Err(format!(
+                    "visup: thư mục nguồn vượt quá {} tệp trong fallback",
+                    crate::archive::GIOI_HAN_TEP
+                ));
+            }
+            let tong = tong_byte.saturating_add(md.len());
+            if tong > crate::archive::GIOI_HAN_TONG {
+                return Err(format!(
+                    "visup: thư mục nguồn vượt quá giới hạn {} byte trong fallback",
+                    crate::archive::GIOI_HAN_TONG
+                ));
+            }
+            *tong_byte = tong;
             std::fs::copy(&p, &to)
                 .map_err(|e| format!("visup: không sao chép `{}`: {e}", p.display()))?;
             dong_bo_tep(&to);
@@ -666,6 +694,32 @@ pub fn verify_all(home: &Path) -> Result<Vec<KetQuaVerify>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn st1113_copy_dir_recursive_chan_tran_tep_va_tong_byte() {
+        let d = std::env::temp_dir().join(format!("visup-st1113-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let nhieu = d.join("nhieu");
+        std::fs::create_dir_all(&nhieu).unwrap();
+        for i in 0..=crate::archive::GIOI_HAN_TEP {
+            std::fs::write(nhieu.join(format!("f{i}")), b"").unwrap();
+        }
+        let e = copy_dir_recursive(&nhieu, &d.join("dst-nhieu")).unwrap_err();
+        assert!(e.contains("256 tệp"), "{e}");
+        let lon = d.join("lon");
+        std::fs::create_dir_all(&lon).unwrap();
+        let f = std::fs::File::create(lon.join("big")).unwrap();
+        f.set_len(crate::archive::GIOI_HAN_TONG + 1).unwrap();
+        drop(f);
+        let e2 = copy_dir_recursive(&lon, &d.join("dst-lon")).unwrap_err();
+        assert!(e2.contains("byte"), "{e2}");
+        let nho = d.join("nho");
+        std::fs::create_dir_all(&nho).unwrap();
+        std::fs::write(nho.join("a"), b"abc").unwrap();
+        copy_dir_recursive(&nho, &d.join("dst-nho")).unwrap();
+        assert_eq!(std::fs::read(d.join("dst-nho/a")).unwrap(), b"abc");
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     #[test]
     fn st1027_tao_muc_tam_moi_khong_dung_ten_doan_duoc() {
