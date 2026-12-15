@@ -9,7 +9,7 @@ nằm ở [`SPEC.md`](SPEC.md) §9; trang này chỉ đưa ví dụ và mẹo CI
 ## 0. Một phút làm quen
 
 ```sh
-vis --version            # vis 0.6.0
+vis --version            # vis 0.7.0
 vis run chao.vis         # chạy (mặc định VM + cache)
 vis check chao.vis       # chỉ kiểm cú pháp + kiểu
 vis fmt --check chao.vis # CI: mã đã đúng định dạng chưa
@@ -198,7 +198,7 @@ vis doc src/                    # Markdown cho cả thư mục
 vis doc src/ --format json      # máy đọc
 vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duyệt)
 vis doc src/ --format html --out site/   # ghi bộ trang tĩnh: index.html + mỗi tệp
-vis doc --std                   # tra cứu 424 hàm std.* (nhóm theo module)
+vis doc --std                   # tra cứu 457 hàm std.* (nhóm theo module)
 vis doc --std --module http     # chỉ một module (http, str, time, …)
 vis doc --std --format html --out api/   # API HTML tĩnh, không cần mã nguồn
 vis doc src/ --public-only      # chỉ mục công khai
@@ -209,7 +209,7 @@ Chú thích `##` gắn với item cấp tệp; `vis doc` hỗ trợ tệp đơn 
 inline tự chứa — **không** JS/asset ngoài; `--public-only` áp cho cả ba định dạng. Đầu ra `md`/`json`
 giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` + một trang cho mỗi tệp
 (`<slug>.html`), liên kết tương đối, chạy lại ghi đè; tệp đơn ghi `index.html`.
-`--std` sinh trang tra cứu **từ bảng `FUNCS`** (tên + chữ ký, nhóm theo 27 module), không cần
+`--std` sinh trang tra cứu **từ bảng `FUNCS`** (tên + chữ ký, nhóm theo 29 module), không cần
 `<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `md`/`json`/`html` như trên,
 `--out` ghi `index.html`.
 

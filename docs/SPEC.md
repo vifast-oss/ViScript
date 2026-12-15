@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # SPEC — Đặc tả ngôn ngữ ViScript
 
-**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.6.0`** (phát hành 2026-12-14; thêm Pha 3 Async v2: `http.resp_bytes`, HTTP async đủ method, timer hợp tác, `scope:` có cấu trúc, `spawn` closure, `async trait`; Pha 7 hiệu năng VM/Runtime; `v0.5.1` 2026-12-14, `v0.5.0` 2026-12-13, `v0.4.0` trước đó; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) đồng bộ tới **mốc `main` `v0.6.0`**. Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
+**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.7.0`** (phát hành 2026-12-15; bổ sung Module v2.1 đường dẫn `/`, ba mức tầm nhìn `private`/`pub(pkg)`/`pub` với **khoá cổng `entry`** thay `pub(test)`, hệ sinh thái gói v2 `vis.toml`/`vis.lock` v4/`$VIS_HOME`/`visup` v2, thư viện chuẩn `API-STD = 457/29`; `v0.6.0` 2026-12-14, `v0.5.1` 2026-12-14, `v0.5.0` 2026-12-13, `v0.4.0` trước đó; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) đồng bộ tới **mốc `main` `v0.7.0`**. Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
 
 **Thứ tự nguồn sự thật** (khi tệp này lệch): (1) mã + test trong repo; (2) [`SPEC-lex.md`](SPEC-lex.md)
 cho từ vựng; (3) tệp này; (4) [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) (đích thiết kế).
 Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện thực" nghĩa là hành vi của
-`crates/` trên `main` (`v0.6.0`), không phải ý định thiết kế.
+`crates/` trên `main` (`v0.7.0`), không phải ý định thiết kế.
 
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc `main` (`v0.6.0`; ngôn ngữ như `v0.5.0`, thêm Async v2 & hiệu năng Pha 7):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v3 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 457` / 29 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 59`, `http.resp_bytes` + `fs.read_raw`/`write_raw` + `proc.run_out`/`run_with_out` (`ProcOut`) + `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream` + `std/bit` 7 phép bit + `bytes.*_u16/32/64_le/be` + `sqlite.transaction`/`as_bool`/`row_map` + `fs.temp_dir`/`temp_file` + `proc.spawn` + `std/term` + `time.monotonic_ns` + `assert_eq`/`assert_ne`/`assert_err` + `bench fn`/`vis bench` + CSPRNG Windows (ring) + HTTP server nhiều kết nối + HTTP async đủ method + timer hợp tác + `scope:` có cấu trúc + `spawn` closure + `async trait` + `spawn d.m()`, 7/12 bài benchmark thắng Python runtime, `visup`.
+**Tóm tắt mốc `main` (`v0.7.0`; Module v2.1 `/`, `pub(pkg)`/`pub` + khoá cổng `entry`, hệ sinh thái gói v2, 457 hàm/29 module):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`), `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()` (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b` (`ST-822`), `Config()` mặc định + unit variant theo `expect` (`ST-823`), REPL v2 (`ST-824`), chẩn đoán đa ngữ `MsgId` (`ST-825`), `dyn Trait` / `list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v4 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 457` / 29 module trên `main` (bản `v0.4.0` công khai đóng băng 318), `API-CODES = 59`, `http.resp_bytes` + `fs.read_raw`/`write_raw` + `proc.run_out`/`run_with_out` (`ProcOut`) + `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream` + `std/bit` 7 phép bit + `bytes.*_u16/32/64_le/be` + `sqlite.transaction`/`as_bool`/`row_map` + `fs.temp_dir`/`temp_file` + `proc.spawn` + `std/term` + `time.monotonic_ns` + `assert_eq`/`assert_ne`/`assert_err` + `bench fn`/`vis bench` + CSPRNG Windows (ring) + HTTP server nhiều kết nối + HTTP async đủ method + timer hợp tác + `scope:` có cấu trúc + `spawn` closure + `async trait` + `spawn d.m()`, 7/12 bài benchmark thắng Python runtime, `visup`.
 
 ---
 
@@ -1203,7 +1203,7 @@ vis pkg keygen [-o <dir>] | gc [--dry-run] [--root <dir>]... | add|remove|instal
 - `vis cache --path` in thư mục cache (`$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`).
 - `vis cache --clear` xoá tệp cache; in số tệp đã xoá ra stderr.
 - Cache khoá theo **hash closure**: nội dung tệp chính + phụ thuộc + phiên bản compiler
-  (`PHIEN_BAN` = `0.6.0+v060-2026-12-14-asyncv2-perf-pha7-st861`) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
+  (`PHIEN_BAN` = `0.7.0+v070-2026-12-15-pubpkg-modulev2-ecosystemv2`) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
   `load_verified` **và** đối chiếu `source_hash` của VBC1 với nguồn hiện hành để chặn tráo artifact
   `.vbc` — bytecode hỏng/lệch tự biên dịch lại, không bao giờ chạy chưa xác minh.
 
@@ -1365,7 +1365,7 @@ Bản này **không** thay thế:
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
 - `agent/API-STD.txt` — chữ ký thư viện chuẩn trên `main` (**457** hàm / 29 module; bản phát hành `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
-- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.6.0` phát hành 2026-12-14; `v0.5.1`/`v0.5.0` trước đó, SemVer `0.x`).
+- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.7.0` phát hành 2026-12-15; `v0.6.0`/`v0.5.1`/`v0.5.0` trước đó, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
 
 ---
@@ -1396,16 +1396,17 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 | `vis plugin` liên kết tĩnh | ABI V2 (`vis-plugin-abi`) + macro có sẵn, nhưng bản `vis` phát hành không đăng ký sẵn plugin tĩnh | Cần bản build tuỳ biến |
 | `vis lsp` đặc tả giao thức đầy đủ | Mô tả tính năng ở mức CLI; chưa có tài liệu JSON-RPC độc lập | Dùng nguồn `crates/vis-lsp` làm tham chiếu |
 | `size`/`duration`/`percent` biên | Có giới hạn biểu diễn/làm tròn (R10); ca cực trị cần kiểm riêng | Tràn phép tính `percent` báo `VS0507` |
-| `bit_and`/`bit_or`/`bit_xor`/`bit_not`/`shl`/`shr`/`ushr` | Chưa có trong `std.*` tại mốc hiện hành | Thiết kế có đủ bảy hàm trên `int` (đếm dịch chuyển ngoài `0..63` là panic); `|` không phải bit-or (xem §4.6) |
+| `bit_and`/`bit_or`/`bit_xor`/`bit_not`/`shl`/`shr`/`ushr` | **Đã có** `std/bit` (`ST-875`) với tên `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` | Bảy hàm trên `int`; đếm dịch chuyển ngoài `0..63` ⇒ trap `VS0501`; `|` không phải bit-or (xem §4.6) |
 
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Mọi thay đổi ngữ nghĩa hoặc mở rộng
 từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md`).
 
-### 12.1 Phạm vi phát hành `v0.6.0` & định hướng `0.x`
+### 12.1 Phạm vi phát hành `v0.7.0` & định hướng `0.x`
 
-**`ViScript v0.6.0`** (phát hành 2026-12-14; thêm Async v2 và tối ưu hiệu năng Pha 7 so với `v0.5.1`/`v0.5.0`)
+**`ViScript v0.7.0`** (phát hành 2026-12-15; bổ sung Module v2.1 đường dẫn `/`, `pub(pkg)` + khoá cổng `entry`, hệ sinh thái gói v2 0-legacy và `API-STD = 457/29` so với `v0.6.0`)
 (SemVer `0.x`, xem hợp đồng chi tiết tại [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)). Toàn bộ nền tảng lõi đã hợp nhất trên `main`:
 
+- **Module v2.1 & tầm nhìn**: đường dẫn `/` thống nhất (`std/fs`, `pkg/x`, `./x`, `../x`; dấu `.` cũ ⇒ `VS0201`); ba mức `private`/`pub(pkg)`/`pub` thay `pub(test)` (`VS0201`); `pub use`/`pub from` facade công khai; **khoá cổng `entry`** (Phương án A): `use pkg/<alias>/<đường-dẫn>` chỉ theo chuỗi `pub use ... as ...` từ `entry` (chống chu trình 16 bậc `VS0702`, trượt cổng `VS0301`); biên workspace `VS0701`; `[dev-dependencies]` mở trong `vis test`/`bench fn`.
 - **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương
   thức lõi gồm `filter_map`), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi
   `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`),
@@ -1418,14 +1419,16 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   (`VIS_WORKERS`), `SendValue`/`SharedChan`, `Rc + CycleTracker` thu hồi chu trình cục bộ (0 `unsafe`),
   `size_of::<Value>() == 32`, `VBC1 VERSION = 2` (55 thẻ).
 - **An ninh, Gói & Công cụ**: `--strict-caps` bật mặc định (`--no-strict-caps` tắt tường minh,
-  `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` + MVS + `vis.lock` v3
-  (`LOCK_PHIEN_BAN = 3`) + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 457` / 29 module (gồm
+  `--audit-caps` ghi nhật ký), Landlock Linux `[ABI::V5, ABI::V3]`, `vis.toml` duy nhất + MVS Multi-Major +
+  `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`, không `files[]`) + 4 nguồn `path`/`url`/`github:`/Sparse Index `vispkg-sparse2`
+  + `$VIS_HOME` Atomic Store (`~/.vis`) + auto-sync + `vis add`/`remove`/`sync`/`update` + `vis bundle` v2
+  + Ed25519/SumDB fail-closed (`VS0708`), `API-STD = 457` / 29 module (gồm
   `std.time` UTC/dân dụng, `std.crypto` + CSPRNG Unix; sau `ST-873`/`VD-897` trên `main` mở rộng
   **457**/29: CSPRNG Windows qua `ring`, `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out`/`ProcOut`, `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream`, `std/bit` 7 phép bit + `bytes.*_u16/32/64_le/be`, `sqlite.transaction`/`as_bool`/`row_map`, `fs.temp_dir`/`temp_file`, `proc.spawn`, `std/term` 4 hàm, `time.monotonic_ns`), `std.http` client & server, `std.proc` +
   `pid`/`exit`, `std.hash`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.bytes`),
   `API-CODES = 59`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`/`--normalize-use`,
   `vis doc` thư mục/`--public-only`/`--std`, REPL v2, chẩn đoán đa ngữ `MsgId` (`--lang`), LSP +
-  VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
+  VS Code extension `.vsix`, và trình quản lý toolchain `visup` v2 thuần `$VIS_HOME` với kênh `visup-channel2`.
 
 Các hạng mục chưa làm ở bảng §12 sẽ được đánh giá và bổ sung dần qua các mốc `0.x` kèm ghi chú rõ
 trong `CHANGELOG.md`.
@@ -1564,4 +1567,4 @@ fn main():
 
 ---
 
-*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.6.0` (2026-12-14).*
+*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.7.0` (2026-12-15).*

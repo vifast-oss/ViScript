@@ -9,12 +9,12 @@
 | [`hoc-tap/README.md`](hoc-tap/README.md) | Tài liệu học kể chuyện trình kiểm kiểu theo ví dụ (không thay đặc tả `SPEC.md`). |
 | [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ đầy đủ: cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
-| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định & tương thích công khai cho `v0.6.0` (phát hành 2026-12-14; SemVer `0.x`). |
-| [`phat-hanh-v0.5.0.md`](phat-hanh-v0.5.0.md) | Runbook ngày tag `v0.5.0` (đã phát hành 2026-12-13); `v0.6.0` dùng cùng quy trình gate/build 4 host/lắp 13 asset/tag/smoke sống. |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định & tương thích công khai cho `v0.7.0` (phát hành 2026-12-15; SemVer `0.x`). |
+| [`phat-hanh-v0.5.0.md`](phat-hanh-v0.5.0.md) | Runbook ngày tag `v0.5.0` (đã phát hành 2026-12-13); `v0.6.0`/`v0.7.0` dùng cùng quy trình gate/build 4 host/lắp 13 asset/tag/smoke sống. |
 | [`BENCHMARKS.md`](BENCHMARKS.md) | Kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 micro-benchmark. |
 | [`VISUP.md`](VISUP.md) | Hướng dẫn `visup` (trình quản lý toolchain): cài đặt, lệnh, xác thực, tích hợp. |
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Thiết kế ngôn ngữ: kiểu, hàm, module, lỗi, thư viện chuẩn, kiến trúc. |
-| [`thu-vien-chuan.md`](thu-vien-chuan.md) | Hướng dẫn dùng 27 module thư viện chuẩn theo tác vụ, kèm ví dụ chạy thật. |
+| [`thu-vien-chuan.md`](thu-vien-chuan.md) | Hướng dẫn dùng 29 module thư viện chuẩn theo tác vụ, kèm ví dụ chạy thật. |
 | [`faq.md`](faq.md) | Câu hỏi thường gặp: `size`/`kib`, float, `//`/`%`, `s.len()` vs `byte_len`, check xanh vẫn trap, `main -> Result`, đa ngữ. |
 | [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) | Lộ trình học 5 cấp: chạy chương trình đầu → dữ liệu → kiểu/lỗi → hệ thống → dự án, kèm bài tập. |
 | [`xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md) | Dự án mẫu end-to-end: CLI CSV→JSON, `args.parse`, cap, `Result`/`?`, `test fn`, bảng bẫy. |

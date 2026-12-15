@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Cheat sheet — ViScript ↔ Python ↔ Rust ↔ TS/JS
 
-> **Tài liệu học nhanh cho ViScript `v0.6.0`** (bản công khai hiện hành `v0.6.0`, 2026-12-14; không thay thế đặc tả chuẩn tắc).
+> **Tài liệu học nhanh cho ViScript `v0.7.0`** (bản công khai hiện hành `v0.7.0`, 2026-12-15; không thay thế đặc tả chuẩn tắc).
 > Nguồn sự thật của ngôn ngữ: mã nguồn + `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md) và [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 >
 > **Doc-test tự động**: ✔ = đã kiểm chạy thật bởi [`crates/vis-cli/tests/cli_it/cheatsheet.rs`](crates/vis-cli/tests/cli_it/cheatsheet.rs) (module trong aggregator `cli_it`, **11 ca** tại `test/cheatsheet/*.vis`).
@@ -227,7 +227,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn — 424 hàm / 27 module trên `main` (bản phát hành `v0.4.0`: 318)
+## 9. Thư viện chuẩn — 457 hàm / 29 module (`v0.7.0`; bản phát hành `v0.4.0`: 318)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std/<module>`:
 
@@ -251,6 +251,8 @@ Gọi dạng **module.chấm_hàm**, sau khi `use std/<module>`:
 | `std.env` | `get` `has` `vars` `os` `arch` `home_dir` `temp_dir` `get_or` `require` `parse` | `env.get("HOME")` → `Some(/home/user)`; `env.has("HOME")` → `true`; `env.os()` → `linux`; `env.vars()` → `map[str, str]` sắp theo tên; `env.temp_dir()` → `Ok(/tmp)`; `env.get_or("X","m")` → `str`; `env.require("X")` → `Err` nếu thiếu; `env.parse("A=1\nB=\"x\"")` → `Ok(map)` (.env; `#` comment, `export`, quote đơn/kép, last-wins) (`get`/`home_dir` trả `str?`; thiếu host/WASI ⇒ `VS0604`) |
 | `std.io` | `eprint` `eprintln` `is_tty` `read_line` `read_stdin` | `io.eprint("x")`/`io.eprintln("y")` ghi **stderr** (không vào stdout); `io.is_tty()` → `false` khi stdout bị pipe; `io.read_line()` đọc một dòng (bỏ xuống dòng cuối; EOF ⇒ `Ok("")`; trên web đọc từ ô dữ liệu đầu vào); `io.read_stdin()` → `Ok(str)` tới EOF (cap 8 MiB, UTF-8 lossy, frame async ⇒ `Err`); lỗi ghi ⇒ `Err`, không trap; thiếu host ⇒ `VS0604` |
 | `std.bytes` | `len` `slice` `concat` `from_str` `from_list` `from_hex` `to_str` `hex` `list` `starts_with` `ends_with` `index_of` | `bytes.hex(bytes.from_str("abc"))` → `"616263"` (sugar `b.hex()` ≡ `bytes.hex(b)`, R5c); `bytes.to_str(b"\xff")` → `Err`; `bytes.slice(b"abcd", -2, 99)` → `b"cd"`; `bytes.list(b"\x00\xff")` → `[0, 255]`; `bytes.from_hex("00ff")` → `Ok(b"\x00\xff")` |
+| `std.bit` | `band` `bor` `bxor` `bnot` `shl` `shr` `ushr` | `bit.band(6, 3)` → `2`; `shr` số học / `ushr` logic; đếm dịch chuyển ngoài `0..63` ⇒ trap `VS0501` |
+| `std.term` | `supports_color` `paint` `table` `width` | `term.paint("ok", "green")` (tôn trọng `NO_COLOR`/`CLICOLOR=0`/`TERM=dumb`); `term.table(...)`; `term.width(s)` |
 | `std.log` | `debug` `info` `warn` `error` `with_fields` | `log.info("xin chào")` → `[info] xin chào` (stderr); `log.with_fields("warn", "x", {"a": "1"})` → `[warn] x a=1`; `VIS_LOG_LEVEL=debug`, `VIS_LOG_FORMAT=json` |
 | `std.ini` | `parse` `encode` | `ini.parse("[a]\nx=1")` → `Ok({"a.x":"1"})`; `ini.encode({"a.x":"1"})` → `"[a]\nx=1\n"` (comment `;`/`#`, quote đơn/kép; section chứa `.`, khoá không) |
 | `std.semver` | `is_valid` `compare` | `semver.is_valid("1.2.3")` → `true`, `semver.is_valid("01.2.3")` → `false`; `semver.compare("1.0.0-alpha", "1.0.0")` → `Ok(-1)`, `semver.compare("1.0.0", "1.0.0+build")` → `Ok(0)` (SemVer 2.0.0; build không tham gia thứ tự; chuỗi sai ⇒ `Err` dữ liệu) |
@@ -323,7 +325,7 @@ Method trên giá trị (không cần `use`):
 10. **`print` nhận nhiều đối số**, cách nhau 1 dấu cách — giống Python; `print()` in dòng trống.
 11. **Thụt lề**: đơn vị thụt lề do **cấp đầu tiên trong tệp** quyết định; trộn 2 và 4 dấu cách là lỗi; tab báo `VS0107` (vẫn lex tiếp để `vis fmt` sửa).
 
-## 13. Phụ lục — kiểm chứng & lưu ý thực tế (`v0.6.0`)
+## 13. Phụ lục — kiểm chứng & lưu ý thực tế (`v0.7.0`)
 
 - **Doc-test tự động**: `cargo test -p vis-cli --test cli_it cheatsheet` chạy **11 ca** `test/cheatsheet/*.vis`
   (mỗi ca = một chương trình hoàn chỉnh ghép từ ô ✔; so **stdout** nếu tệp có dòng `# kỳ vọng:`).
@@ -336,7 +338,7 @@ Method trên giá trị (không cần `use`):
   - Các mục chỉ mới ở mức thiết kế (`ref[T]`/`weak[T]`, `Future[T]`/`Iterator[T]`, `datetime`/`instant`, `path(x)`) xem [`docs/SPEC.md` §12](docs/SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế).
 - **Nguồn đọc thêm**: [`docs/han-che-ngon-ngu.md`](docs/han-che-ngon-ngu.md) (hạn chế + workaround), `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), và mục "Mức hiện thực hiện hành" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 
-## Tính năng cốt lõi trong `v0.6.0`
+## Tính năng cốt lõi trong `v0.7.0`
 
 - **CLI**: `vis run`/`vis test` mặc định **VM (+cache)**; `--interp` là engine tham chiếu/debug;
   `vis run -e`, tự định tuyến `vis <tệp.vis>`, shebang `#!...` dòng 1.

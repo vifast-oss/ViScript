@@ -1029,7 +1029,7 @@ Mã lỗi ổn định (`VS` + 4 chữ số, quy tắc cấp ở `ST-02b`), `vis
 | `vis new`, `vis add` | tạo gói, thêm phụ thuộc |
 | `vis repl` / `vish` | REPL thuần / ViShell |
 
-> **Hiện trạng `0.6.0` (`VD-290`)**: `vis` có `run`, `check`, `fmt`, `test`, `doc`, `explain`,
+> **Hiện trạng `0.7.0` (`VD-290`, cập nhật `VD-911`)**: `vis` có `run`, `check`, `fmt`, `test`, `doc`, `explain`,
 > `lsp`, `pkg`, `plugin`, `new`, `repl` (đã đấu nối `vish-edit` + `vish-term`, hỗ trợ `--format viterm`),
 > `doctor`, `cache`, `version`; **chưa** có `vis add` hay binary riêng `vish`. Thêm gói bằng `vis pkg add`.
 
@@ -1245,7 +1245,7 @@ Nhãn task đổi **VT → ST** (QD §2.1); cột Trạng thái dùng `READY | B
 
 ## Phụ lục A. EBNF tự chứa (chế độ script + chế độ lệnh)
 
-Đây là **bản EBNF gốc v1** (`ST-05`/`ST-06`, giữ nguyên để bảo toàn chỉ mục khối mẫu tài liệu); **văn phạm chuẩn tắc hiện hành `0.6.0`** (gồm `stmt` cấp tệp, `use ./`, `async cmd`, `spawn`, `while let`, `let … else`, `shell_item` mở rộng, bỏ `alias`/`newtype`) nằm tại **`docs/SPEC.md` §3**. Token viết HOA do `vis-syntax` sinh theo `SPEC-lex.md`.
+Đây là **bản EBNF gốc v1** (`ST-05`/`ST-06`, giữ nguyên để bảo toàn chỉ mục khối mẫu tài liệu); **văn phạm chuẩn tắc hiện hành `0.7.0`** (gồm `stmt` cấp tệp, `use ./`, `async cmd`, `spawn`, `while let`, `let … else`, `shell_item` mở rộng, bỏ `alias`/`newtype`) nằm tại **`docs/SPEC.md` §3**. Token viết HOA do `vis-syntax` sinh theo `SPEC-lex.md`.
 
 ```ebnf
 (* ===== A.1 Khung tệp và item ===== *)

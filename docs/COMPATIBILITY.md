@@ -1,54 +1,38 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hợp đồng ổn định & tương thích — ViScript `v0.6.0` (phát hành 2026-12-14; SemVer `0.x`)
+# Hợp đồng ổn định & tương thích — ViScript `v0.7.0` (phát hành 2026-12-15; SemVer `0.x`)
 
-> **Trạng thái**: bản phát hành công khai hiện hành là `v0.6.0` (2026-12-14, `VD-887`); trước đó `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
+> **Trạng thái**: bản phát hành công khai hiện hành là `v0.7.0` (2026-12-15, `VD-911`); trước đó `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
 > **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
-> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.6.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
+> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.7.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
-## 1. Bất biến phát hành `v0.6.0`
+## 1. Bất biến phát hành `v0.7.0`
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 457` (`main` hiện hành 457; bản `v0.6.0` phát hành 2026-12-14 có 420 sau `ST-842/VD-875` thêm `http.resp_bytes`; `main` sau `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out`/`ProcOut`; `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; `ST-875/VD-899` thêm 7 phép `std/bit` + 12 hàm `bytes` endian, module 28; `ST-876/VD-900` thêm `sqlite.transaction`, `sqlite.as_bool`, `sqlite.row_map`; `ST-877/VD-901` thêm module 29 `std/term` (4 hàm), `fs.temp_dir`/`temp_file`, `proc.spawn`; `ST-878/VD-904` thêm `time.monotonic_ns`; `v0.5.1` trước đó có 419; 27 module) (`std.fs` (kèm read_raw/write_raw dùng `bytes` thật; read_bytes/write_bytes legacy `list[int]`), `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc` (run; run_with đặt cwd + env; run_out/run_with_out trả `ProcOut`; pid/exit), `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 457` hàm, **29 module** (`main` hiện hành 457; bản `v0.7.0` phát hành 2026-12-15). Gồm 27 module của `v0.6.0` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc`, `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) và hai module mới `std.bit`, `std.term`. `std.fs` có `read_raw`/`write_raw`, `read_lines_stream`, `remove_dir`/`remove_all`, `temp_dir`/`temp_file`, `copy_all`, `write_lines`; `std.proc` có `run`/`run_with`, `run_out`/`run_with_out` trả `ProcOut`, `spawn`, `pid`/`exit`; `std.bytes` có 12 hàm đọc/ghi endian `read/write_u16/32/64_le/be`; `std.sqlite` có `transaction`, `as_bool`, `row_map`; `std.time` có `monotonic_ns` |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 59` |
-
-> **Trên `main` sau `ST-873` (2026-12-15, `VD-897`, [`ADR-027`](adr/ADR-027-fs-raw-procout-csprng-windows.md))**:
-> `API-STD = 457` (module **29**: thêm `std/bit`, `std/term`) do thêm `ST-878/VD-904` (`time.monotonic_ns`), `ST-877/VD-901` (`fs.temp_dir`/`temp_file`, `proc.spawn`, `term.*`), `ST-876/VD-900` (`sqlite.transaction`, `sqlite.as_bool`, `sqlite.row_map`), `ST-875/VD-899` (`bit.*`, `bytes.read/write_u16/32/64_le/be`), `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream` (`ST-874/VD-898`), `fs.read_raw`/`fs.write_raw`, `proc.run_out`/`proc.run_with_out`
-> + bản ghi `ProcOut`, và CSPRNG Windows qua `ring::rand::SystemRandom` (feature `windows-csprng`).
->
-> **Trong `v0.6.0` (2026-12-14)**: `API-STD = 420` do thêm `http.resp_bytes` (`ST-842`, `VD-875`),
-> kèm Async v2: HTTP server sản xuất nhiều kết nối, HTTP async đủ method, timer hợp tác,
-> `scope:` có cấu trúc, `spawn` closure, `async trait`, `spawn d.m()` trên `dyn Trait`;
-> Pha 7 hiệu năng VM/Runtime (`ST-857..861`, 7/12 bài benchmark thắng Python runtime).
-> **Trong `v0.5.1`/`v0.5.0` (2026-12-14/2026-12-13)**: `API-STD = 419` do thêm
-> `list.min_max`/`map.values_sorted` (`ST-793`, `VD-827`),
-> `list.dedup` (`ST-774`, `VD-808`), `fs.replace` (`ST-762`, `VD-796`), `str.escape_html` (`ST-759`, `VD-793`), `http.json` (`ST-745`, `VD-779`), `time.parse_with` (`ST-734`, `VD-768`), `http.serve`/`serve_once`/`resp` (`ST-732`, `VD-766`),
-> `crypto.random_bytes`/`random_token`/`uuid_v4`/`proc.pid`/`proc.exit`/`time.weekday`/`add_days`/`parts`
-> (`ST-731`, `VD-765`), `map.from_entries` (`ST-706`, `VD-757`) — module 27; trước đó `hash.crc32` (`ST-702`, `VD-753`),
-> `math.sinh`/`math.cosh`/`math.asinh`/`math.acosh`/`math.atanh`/`math.exp2` (`ST-536`, `VD-627`),
-> `str.slice`/`list.slice` (`ST-518a`, `VD-611`), `regex.escape`/`json.decode_lines`
-> (`ST-519a`, `VD-612`), `bytes.from_list` (`ST-521c`, `VD-614`),
-> `math.signum`/`math.is_finite`/`bytes.from_hex` (`ST-525a`, `VD-619`),
-> `math.atan`/`math.cbrt`/`math.tanh`/`json.encode_lines`/`str.is_alphabetic`
-> (`ST-528a`, `VD-622`), `list.first`/`list.last`/`map.get` (`ST-553`, `VD-632`),
-> `str.parse_int_or`/`list.sum_by`/`list.insert`/`math.{min,max,clamp,signum}_int`
-> (`ST-575`, `VD-650`), `json.get_path_str/int/bool/float`/`str.parse_float_or`
-> (`ST-579`, `VD-651`), `json.pointer_str/int/bool/float`/`str.parse_bool_or`
-> (`ST-580`, `VD-652`), `fs.write_lines`/`csv.column_index`/`regex.group`/
-> `sqlite.as_int`/`list.take_last` (`ST-583`, `VD-654`),
-> `list.drop_last`/`list.split_at`/`list.repeat`/`sqlite.as_str`/`sqlite.as_float`
-> (`ST-585`, `VD-656`), `json.get_path_list`/`json.get_path_map`/`csv.column`/
-> `fs.copy_all`/`sqlite.row_maps` (`ST-594`, `VD-663`), `json.set_path`
-> (`ST-597`, `VD-664`), `json.remove_path` (`ST-600`, `VD-667`),
-> `http.get_json` (`ST-601`, `VD-668`), `csv.records` (`ST-607`, `VD-674`), `csv.encode_records` (`ST-609`, `VD-676`), `http.get_json_timeout` (`ST-608`, `VD-675`), cùng `fs.remove_dir`/`remove_all`
-> (`ST-557`, `VD-637`) và 12 hàm list/map/str/time/fs (`ST-560/564..569`,
-> `VD-641..647`); `ST-570` chỉ FastOp, không đổi API; các bất biến khác giữ nguyên.
-
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
 | ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |
-| Khoá gói `vis.lock` (`crates/vis-loader/src/lock_meta.rs`) | `LOCK_PHIEN_BAN = 3` (trường `manifest_hash`, `sig`, `checksum_db`, `deps`) |
+| Khoá gói `vis.lock` (`crates/vis-loader/src/lock_meta.rs`) | `LOCK_PHIEN_BAN = 4` (TOML gọn, **không có `files[]`**; `[root]`, `deps = ["alias = name@ver"]`, `entry`, `archive_sha256`, `tree_sha256`, `sig`) |
 | Giá trị lõi | `size_of::<Value>() == 32` |
 | Mã thoát CLI | `0` (thành công) / `1` (lỗi chẩn đoán/thất bại) / `2` (dùng sai) / `3`/`4` (sandbox không cưỡng chế/đọc được) / `101` (panic) / `130` (ngắt) |
+
+> **Trong `v0.7.0` (2026-12-15)**: gom trọn Pha 4A/4B/5 (`ST-868..880d`, đóng `R175..R181`):
+> Module v2.1 dùng `/` thống nhất (`std/fs`, `pkg/...`, `./...`, `../...`), hệ 3 mức tầm nhìn
+> `private`/`pub(pkg)`/`pub` thay `pub(test)` (**bỏ `pub(test)`** — `VS0201`), facade `pub use`/`pub from`,
+> **khoá cổng `entry`** cho `use pkg/<alias>/<đường-dẫn>` (Phương án A), thư viện chuẩn 420/27 → **457/29**
+> (+37 hàm: `fs.*_raw`/stream/`temp_*`, `proc.run_out`/`spawn`, `std/bit`, `std/term`, `bytes` endian,
+> `sqlite.transaction`/`as_bool`/`row_map`, `time.monotonic_ns`, `assert_eq`/`assert_ne`/`assert_err`,
+> `bench fn`/`vis bench`), mã chẩn đoán 57 → **59**, hệ sinh thái gói `vis.toml` đơn nhất + `vis.lock` v4
+> + `$VIS_HOME` Atomic Store + `visup` v2 kênh `visup-channel2`. Chi tiết từng đợt ở `CHANGELOG.md`.
+>
+> **Trong `v0.6.0` (2026-12-14)**: `API-STD = 420/27` (thêm `http.resp_bytes`), `API-CODES = 57`,
+> Async v2 (HTTP server đa kết nối, HTTP async đủ method, timer hợp tác, `scope:` có cấu trúc,
+> `spawn` closure, `async trait`, `spawn d.m()` trên `dyn Trait`), Pha 7 hiệu năng VM/Runtime
+> (`ST-857..861`, 7/12 bài benchmark thắng Python runtime) và `vis.lock`/`manifest.json` cũ.
+> **Trong `v0.5.1`/`v0.5.0` (2026-12-14/2026-12-13)**: `API-STD = 419/27` (`list.min_max`,
+> `map.values_sorted`, `list.dedup`, `fs.replace`, `str.escape_html`, `http.json`, `time.parse_with`,
+> `http.serve`/`serve_once`/`resp`, `crypto.random_*`, `proc.pid`/`exit`, `map.from_entries`, …).
 
 ## 2. Hợp đồng ngôn ngữ & an toàn
 
@@ -60,41 +44,110 @@
 - **`chan(0)`**: rendezvous; `chan(n>0)`: đệm hữu hạn. Mô hình chạy M:N `StealPool` (biến `VIS_WORKERS`), `CycleTracker` thu hồi chu trình cục bộ (0 `unsafe`).
 - **An ninh mặc định**: `--strict-caps` bật mặc định (cờ tắt tường minh `--no-strict-caps`); `NamePolicy::Strict` mặc định cho định danh.
 - **`unsafe`**: 0 trong mã nguồn sản phẩm workspace.
+- **Ba mức tầm nhìn** (`ADR-033`/`VD-909`): **private** (mặc định, chỉ trong tệp), **`pub(pkg)`**
+  (mọi tệp cùng gói theo `ChuSoHuu` — `Goc` của gói hiện tại hoặc `Goi`/`ThanhVien` khớp owner ổn định;
+  ẩn tuyệt đối xuyên gói và qua facade), **`pub`** (mọi nơi). `pub(test)` và mọi `pub(...)` khác `pub(pkg)`
+  bị từ chối bằng `VS0201` (dùng `test fn`/`bench fn` cùng tệp hoặc `pub(pkg)`). Truy cập mục không
+  hiển thị ⇒ `VS0301`.
+- **Đường dẫn module v2.1** (`ADR-024`/`VD-896`): `/` thống nhất (`use std/fs`, `use pkg/web/router`,
+  `use ./lib/db`, `use ../lib/auth`); cú pháp cũ dùng `.` (`use std.fs`) ⇒ `VS0201`. `pub use ...`
+  công khai sub-namespace chỉ chứa mục `pub` (mục private/`pub(pkg)` ⇒ `VS0301`); `pub from ... use x`
+  chỉ re-export mục `pub`; `pub(pkg) use/from` mở facade nội bộ gói, mang tầm nhìn `Package`.
+- **Khoá cổng `entry` cho gói phụ thuộc** (`ADR-033` Phương án A): `use pkg/<alias>` nạp thẳng `entry`
+  của gói; `use pkg/<alias>/<đường-dẫn>` chỉ đi theo chuỗi binding `pub use ... as ...` mức `Public`
+  khai từ `entry` (chống chu trình tối đa 16 bước ⇒ `VS0702`), không dò tệp nội bộ trên đĩa. Trượt cổng
+  ⇒ `VS0301`: *“module `<đường-dẫn>` là nội bộ của gói `<alias>` — chỉ nhập qua cổng công khai `entry`
+  hoặc khai `pub use` ở entry”*. Thành viên workspace chỉ dùng `../` trong chính thư mục thành viên
+  (ra ngoài ⇒ `VS0701`).
+- **Dev-dependencies**: `[dev-dependencies]` của `vis.toml` mở trong `vis test`/`vis bench` và tệp có
+  `test fn`/`bench fn`; trong sản phẩm hoặc `vis run`/`vis check` bị chặn `VS0301`. Gói phantom (không
+  khai trong `vis.toml`) bị chặn `VS0706`.
 
 ## 3. Hợp đồng gói & phân phối
 
-- **Manifest**: `vis.toml` (parser thuần Rust, 0 dep ngoài mới), SemVer chặt 3 thành phần.
-- **Khoá**: `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`), bộ giải MVS, `manifest_hash` SHA-256; xác minh Ed25519 + Checksum DB (`sumdb.rs`) fail-closed (`VS0708`).
-- **Công cụ**: `vis pkg add|install|update|list|remove|gc|lock|tree|verify|migrate`, `visup` quản lý toolchain.
-- **Gói một tệp**: `vis bundle <entry> [-o ra.visb]` tạo container `VISB` v1 (`kind = 1`: nguồn cả đồ thị
-  module + `vis.lock`/`.vis/pkg/…` khi dùng gói) có `sha256` toàn khối; `vis run <gói>.visb` chạy lại
-  với nguyên cờ/argv; `--verify`/`--list` để CI kiểm/liệt kê mà không chạy.
+- **Manifest duy nhất**: `vis.toml` (`[package] name/version/entry/license/description/include/exclude`,
+  `[toolchain] vis`, `[dependencies]`/`[dev-dependencies]` với nguồn `path`/`url`/`github:`/`version`,
+  `[caps]`, `[trust]`, `[diagnostics]`, `[workspace]` + `[workspace.dependencies]`); parser thuần Rust,
+  0 dep ngoài mới, SemVer chặt 3 thành phần. Không còn `manifest.json`.
+- **Khoá `vis.lock` v4** (`LOCK_PHIEN_BAN = 4`): TOML gọn không `files[]`, `[root]` + `deps = ["alias = name@ver"]`,
+  `entry`, `archive_sha256`, `tree_sha256`, `sig`; giải **MVS Multi-Major** (cùng compat chọn bản nhỏ nhất
+  không yanked, khác major cùng tồn tại); từ chối lock v1/v2/v3/JSON; ghi 2 lần byte-identical;
+  xác minh Ed25519 + Checksum DB (`sumdb.rs`) fail-closed (`VS0708`).
+- **Bốn nguồn gói**: `path` (đọc live, 0 copy), `url` `.tar.gz`, `github:owner/repo@tag` (tự strip một
+  thư mục gốc, ghim `archive_sha256`/`tree_sha256`), **Sparse Index** `vispkg-sparse2` (HTTPS hoặc cục bộ,
+  `ETag`/304, cache `$VIS_HOME/cache/index`, archive `.tar.gz` cache bộ nhớ đệm).
+- **`$VIS_HOME` Atomic Store**: gốc duy nhất `$VIS_HOME` (mặc định `~/.vis`, bỏ `VISUP_HOME`/`~/.visup`),
+  Global Store bất biến ghi nguyên tử (`tmp/ -> rename` + `.vis-tree.sha256` + read-only).
+- **CLI gói cấp 1**: `vis add`, `vis remove`, `vis sync` (alias `vis install`), `vis update`; giữ chuyển
+  tiếp mỏng `vis pkg add|remove|install|sync|update`; `vis add/remove` cập nhật nguyên tử `vis.toml` +
+  `vis.lock` (rollback `vis.toml` khi lỗi); `add`/`remove`/`update` từ chối `--locked`/`--frozen` (dùng
+  `vis sync`); `vis run`/`test`/`check`/`bench` **auto-sync minh bạch** (fail-closed với
+  `--offline`/`--frozen`/`--locked`). Thêm `vis pkg pack|publish|vendor|outdated|verify|keygen|gc`.
+- **Gói một tệp**: `vis bundle <entry> [-o ra.visb]` tạo container `VISB` v2 (`kind = 1` gom đồ thị nguồn
+  cùng `vis.toml`/`vis.lock`/`vendor/`); `vis run <gói>.visb` chạy lại không tham số, ngoại tuyến, không
+  cần `$VIS_HOME`; `--verify`/`--list` để CI kiểm/liệt kê mà không chạy.
+- **Toolchain `visup` v2**: quản lý toolchain thuần `$VIS_HOME`; phân giải 5 bậc (`+spec` >
+  `VIS_TOOLCHAIN` > `override` > `vis.toml [toolchain].vis` parent-walk 8 bậc dừng `.git`/HOME/gốc/symlink
+  > `default`); `visup install <ver|channel>` (alias `toolchain install`), `visup update` idempotent,
+  `visup check`, `visup doctor [--json]`, `visup self update`, `auto_install`/`default_registry` trong
+  `settings.toml`; kênh phát hành **`visup-channel2`** gồm cả `vis` lẫn `visup` (từ chối channel1).
 - **Plugin**: WASI/WASM, ABI V2 tương thích V1, kiểm ABI bắt buộc.
-- **Thư viện thực dụng `v0.2.0`**: thêm `std.math` (26), `std.base64` (6), `std.env` (10), `std.io` (3 + `read_stdin`), `std.http` v2 (9), `std.rand` (8, Xoshiro256** seed tường minh), `std.url` (6), `std.csv` (4, RFC 4180 + delimiter tuỳ chỉnh), `std.regex` (9, `regex-lite` + captures), `std.proc` (2: run, run_with), `time.parse_duration`/`format_duration`, `crypto.sha512`/`sha512_bytes`/`hmac_sha512`; `std.bytes` (10 hàm trên kiểu `bytes` thật), 10 helper `std.json` (`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch`), `std.toml` (2 hàm decode/encode subset), `std.args` (2 hàm parse/help), `std.log` (5 hàm debug/info/warn/error/with_fields), `std.ini` (2 hàm parse/encode), `std.list` (+3 hàm frequency/group_by/partition), `std.str` (+4 hàm parse_bool/to_fixed/chars/from_chars), `std.semver` (2 hàm is_valid/compare), `std.math` (+3 hàm gcd/lcm/is_prime), `std.list` (+3 hàm sort_desc/sort_by_desc/reduce), `std.fs` (+2 hàm read_json/write_json), `std.map` (+3 hàm insert/invert/filter).
+- **Thư viện chuẩn**: xem bảng §1; `v0.2.0` từng thêm `std.math`/`base64`/`env`/`io`/`rand`/`url`/`csv`/
+  `regex`/`proc`/`bytes`/`toml`/`args`/`log`/`ini`/`semver` cùng helpers `json`/`list`/`str`/`fs`/`map`;
+  bản `v0.7.0` giữ toàn bộ các hàm đó và bổ sung 37 hàm liệt kê ở §1, kèm `assert_eq`/`assert_ne`/`assert_err`
+  (diff cấu trúc), `bench fn` + lệnh `vis bench`, và CSPRNG Windows `ring` bật mặc định ở `vis-cli`.
 
-### 3.1 CLI `v0.6.0`
+### 3.1 CLI `v0.7.0`
 
-- `vis run`/`vis test` mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR (tham chiếu/debug), `--vm` vẫn tương thích.
+- `vis run`/`vis test`/`vis check`/`vis fmt`/`vis bench`/`vis doc` chạy không tham số trong dự án có
+  `vis.toml` (kèm `-p <member>` cho `[workspace]`); `vis init`/`vis new` sinh `vis.toml`.
+- `vis run`/`vis test` mặc định chạy **VM (+cache)**; `--interp` chọn engine thông dịch HIR
+  (tham chiếu/debug). Cờ legacy `--vm` đã gỡ ở `v0.7.0` (không còn trong hợp đồng CLI).
 - `vis run -e '<mã>'` chạy mã nguồn inline (không dùng cache bytecode).
 - Tự định tuyến `vis <tệp.vis|.vish|.visb> [-- args…]` tương đương `vis run <tệp> [-- args…]`.
 - Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
 - `vis repl` giữ engine interp.
+- `vis fmt` chuẩn hoá `pub ( pkg )` → `pub(pkg)`; `--normalize-use` gom/sắp/khử trùng `use`/`from` giữ
+  đúng ranh giới ba mức tầm nhìn.
+- `vis doc --public-only` ẩn hoàn toàn `pub(pkg)` (kể cả cách viết có khoảng trắng `pub (pkg)`) và
+  `pub(pkg) use/from`.
+- `vis lsp` hỗ trợ Module v2.1, lọc `pub(pkg)` theo owner gói, giải `pkg/<alias>/…` theo cổng `entry`,
+  semantic token `pkg`; bộ ngữ pháp VS Code nhận `pub(pkg)` và từ chối `pub(test)`.
 
-## 4. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
+## 4. Thay đổi phá vỡ tương thích trong `v0.7.0` (0-legacy)
+
+`v0.7.0` là mốc dọn sạch 0-legacy trước `v1.0.0`; các điểm sau **không tương thích ngược** với `v0.6.0`:
+
+1. **Bỏ `pub(test)`** — thay bằng ba mức `private`/`pub(pkg)`/`pub`; mọi `pub(test)` cũ báo `VS0201`.
+   LSP bỏ nhánh chỉ-test; `vis doc --public-only` ẩn `pub(pkg)`.
+2. **Khoá cổng `entry`** — `use pkg/<alias>/<đường-dẫn>` không còn dò tệp nội bộ trên đĩa; phải công khai
+   qua `entry` bằng `pub use ...` (hoặc nhập thẳng `use pkg/<alias>`). `pub(pkg)` không thấy xuyên gói.
+3. **Module v2.1 dùng `/`** — cú pháp `use std.fs`/`use pkg.x` cũ báo `VS0201`; `use ../` của thành viên
+   workspace ra ngoài thư mục thành viên báo `VS0701`.
+4. **Hệ sinh thái gói v2** — bỏ `manifest.json`, `vis.lock` v1/v2/v3/JSON, `migrate`; một `vis.toml`
+   duy nhất; `$VIS_HOME` (`~/.vis`) là gốc duy nhất, bỏ `VISUP_HOME`/`~/.visup`, `vis-toolchain.toml`,
+   `.vis-version`; `vis.lock` v4 không `files[]`; kênh `visup-channel2` thay channel1.
+5. **CLI** — `vis add`/`remove`/`sync`/`update` lên cấp 1; gỡ cờ runtime legacy `--vm`; `vis bundle` v2.
+
+## 5. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
 
 - Chuỗi thông điệp chẩn đoán (chỉ mã `VSxxyy`/mức là hợp đồng).
-- Định dạng container `.visb`/`VISB` v1 và các trường của nó — còn trong `0.x`, có thể đổi khi thêm
-  `kind = 2` (bytecode); chỉ hành vi `vis bundle`/`vis run <gói>` là hợp đồng.
+- Nhãn khoá cache bytecode `PHIEN_BAN` và định dạng cache nội bộ (chỉ bất biến vô hiệu cache cũ là hợp đồng).
+- Định dạng container `.visb`/`VISB` v2 và các trường của nó; chỉ hành vi `vis bundle`/`vis run <gói>` là hợp đồng.
 - Định dạng văn bản con người của `vis fmt`/`vis doc` (trừ khi được ghi là hợp đồng).
 - Chi tiết hiệu năng/chiến lược lập lịch, miễn là bất biến ngữ nghĩa và giới hạn an toàn giữ nguyên.
 - API nội bộ crate (chỉ CLI/hành vi ngôn ngữ/bất biến trên là hợp đồng công khai).
 
-## 5. Nguồn kiểm chứng
+## 6. Nguồn kiểm chứng
 
 - Kiểm bất biến: `./vis-dev rules`, `./bin/vis-dag-check`, `./bin/vis-vscode-check`.
-- Cổng nhanh: `./vis-dev gate --fast` (gồm doc-examples `BLOCK_COUNT = 31`, `ALLOW_COUNT = 5`).
-- Bằng chứng đa nền: `./bin/vis-gate-windows`, `./bin/vis-gate-macos`. `./bin/vis-targets --wasm`
-  đạt 390/390, `rc=0` kể từ ST-828 (patch 5 dòng oracle + `ORACLE_SHA` mới, `VD-860`).
-- Windows host: từ `ST-873` (`main`) `crypto.random_bytes/random_token/uuid_v4` dùng
-  `ring::rand::SystemRandom` (feature `windows-csprng` bật mặc định ở `vis-cli`); bản release `v0.6.0`
-  cũ vẫn trap `VS0604`. WASI runtime chưa được đo trên Windows trong bằng chứng 3-OS hiện hành.
+- Cổng nhanh: `./vis-dev gate --fast` (gồm doc-examples `BLOCK_COUNT = 31`, `ALLOW_COUNT = 5`,
+  `vis-diff` ngắn, WASI sem/suite/conformance).
+- Bằng chứng đa nền: `./bin/vis-gate-windows`, `./bin/vis-gate-macos`, `./bin/vis-targets --wasm`
+  (sem **390/390** eligible, suite **30**, conformance **404×2**), `VIS_DIFF_N=100000 ./bin/vis-diff`
+  (`lech=0`).
+- Windows: `crypto.random_bytes/random_token/uuid_v4` dùng `ring::rand::SystemRandom` (feature
+  `windows-csprng` bật mặc định ở `vis-cli`) từ `v0.7.0`; WASI runtime chưa được đo trên Windows trong
+  bằng chứng 3-OS hiện hành.
+- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-15-v0.6.0-release.md` và báo cáo Pre-Freeze/Release
+  `v0.7.0` tại `agent/reports/`.

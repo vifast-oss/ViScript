@@ -3,6 +3,70 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.7.0 — 2026-12-15
+
+> Mốc **Module v2.1 + `pub(pkg)` khoá cổng `entry` + Hệ sinh thái v2 0-legacy**:
+> `API-STD = 457/29` (+37 hàm), `API-CODES = 59`, `VBC1 = 2`, `Value = 32 B`, `LOCK_PHIEN_BAN = 4`,
+> `VIS_PLUGIN_ABI_V2 = 2`, 0 `unsafe`, 0 dependency Cargo mới.
+>
+> **THAY ĐỔI PHÁ VỠ TƯƠNG THÍCH (0-legacy) — đọc trước khi nâng từ `v0.6.0`**:
+> - **Bỏ `pub(test)`** (⇒ `VS0201`), thay bằng ba mức `private` / `pub(pkg)` / `pub`; `pub(pkg)` chỉ
+>   thấy trong cùng gói, ẩn tuyệt đối xuyên gói/facade (`VS0301`).
+> - **Khoá cổng `entry`** (Phương án A): `use pkg/<alias>/<đường-dẫn>` chỉ đi qua các binding
+>   `pub use ... as ...` mức công khai khai từ `entry` (chống chu trình 16 bậc ⇒ `VS0702`); không còn
+>   dò tệp nội bộ trên đĩa; trượt cổng ⇒ `VS0301`.
+> - **Module v2.1 dùng `/` thống nhất**: `use std/fs`, `use ./lib/db`, `use ../lib/auth`, `use pkg/x`;
+>   cú pháp `.` cũ (`use std.fs`) ⇒ `VS0201`; `use ../` của thành viên workspace ra ngoài thư mục
+>   thành viên ⇒ `VS0701`.
+> - **Hệ sinh thái gói v2**: một `vis.toml` duy nhất (bỏ `manifest.json`), `vis.lock` v4 TOML không
+>   `files[]` (từ chối v1/v2/v3/JSON, bỏ `migrate`), Global Store bất biến thuần `$VIS_HOME` (`~/.vis`;
+>   bỏ `VISUP_HOME`/`~/.visup`/`vis-toolchain.toml`/`.vis-version`), kênh `visup-channel2` (gồm `vis`
+>   + `visup`; từ chối `visup-channel1`), gỡ cờ legacy `--vm`.
+> - **Cache bytecode**: nhãn `PHIEN_BAN = 0.7.0+v070-2026-12-15-pubpkg-modulev2-ecosystemv2` — cache
+>   `0.6.0` tự vô hiệu.
+
+- **Module v2.1 & ngôn ngữ** (`ST-868..872b`, `ADR-024`, `VD-895`/`VD-896`): đường dẫn `/` thống nhất
+  (`std/`, `pkg/`, `./`, `../`), `use` nhóm `,`/`:`/`INDENT`, `from ... use`, `as`, `pub use`/`pub from`
+  facade chỉ re-export mục `pub`, sub-namespace đa tầng; `dyn Trait` upcast từ `T`/kiểu cụ thể qua
+  generic và container; derives `Eq/Show/Json` theo instantiation concrete; `Option`/`Result` 20 phương
+  thức lõi; warning `VS0417` (`must_use`) và `VS0418` (`if let` bất khả bác); `API-CODES 57 → 59`.
+- **Tầm nhìn & khoá cổng `entry`** (`ST-880d`, `ADR-033`, `VD-909`): `Visibility::{Private,Package,Public}`
+  dùng chung; `pub(pkg)` cho mọi loại item (fn/cmd/type/enum/trait/const/alias/newtype/use/from) và
+  `test fn`/`bench fn` cùng tệp; `pub(pkg) use`/`pub(pkg) from` facade nội bộ gói; `pub from` chỉ
+  re-export mục `pub`; `[dev-dependencies]` mở trong `vis test`/`vis bench`/tệp test-bench (`VS0301` ở
+  sản phẩm); trait `pub(pkg)` ẩn trong bound generic; `vis fmt` chuẩn hoá `pub(pkg)` + `--normalize-use`
+  giữ ba mức; `vis doc --public-only` ẩn `pub(pkg)`/`pub (pkg)`/`pub(pkg) use/from`; LSP lọc theo owner
+  gói, giải `pkg/<alias>/…` qua cổng `entry`, semantic token `pkg`; grammar VS Code + `vis-vscode-check`.
+- **Thư viện chuẩn sản xuất** (`ST-873..878`, `ADR-027..032`, `VD-897..904`, **API-STD 420/27 → 457/29**):
+  `fs.read_raw`/`write_raw` trên `Value::Bytes`, `fs.read_lines_stream`, `csv.stream`,
+  `json.decode_lines_stream` (streaming O(1) RAM); `proc.run_out`/`run_with_out` + `ProcOut`, `proc.spawn`
+  streaming; `std/bit` (7 phép bit) + 12 hàm `bytes.read/write_u16/32/64_le/be`; `sqlite.transaction`
+  tự COMMIT/ROLLBACK, `sqlite.as_bool`, `sqlite.row_map`; `std/term` (4 hàm màu/bảng/độ rộng);
+  `fs.temp_dir`/`temp_file`; CSPRNG Windows `ring::rand::SystemRandom` (`windows-csprng` bật mặc định);
+  `assert_eq`/`assert_ne`/`assert_err` diff cấu trúc; `bench fn` + `vis bench`; `time.monotonic_ns`.
+- **Hệ sinh thái gói v2 0-legacy** (`ST-880`, `ST-880b`, `ST-880c`, `ADR-026`, `VD-902`/`903`):
+  `vis.toml` duy nhất (`[package]`, `include`/`exclude`, `[toolchain]`, `[dependencies]`
+  `path`/`registry`/`url`/`package`/`workspace`, `[dev-dependencies]`, `[caps]`, `[trust]`,
+  `[diagnostics]` 5 ngữ, `[workspace]`); `$VIS_HOME` Atomic Store (`tmp/ -> rename` + `.vis-tree.sha256`
+  + read-only); `vis.lock` v4 TOML gọn; resolver **MVS Multi-Major** (`web@1.x` + `web@2.x` song song);
+  Strict Loader (phantom dep ⇒ `VS0706`, khoá chân lý `VS0707`, chữ ký `VS0708`); 4 nguồn `path`/`url`/
+  `github:owner/repo@tag`/Sparse Index `vispkg-sparse2` HTTPS/cục bộ + `.tar.gz` (ETag 304, cache);
+  `vis add`/`remove`/`sync` (alias `install`)/`update` cấp 1 + chuyển tiếp `vis pkg *`; auto-sync minh
+  bạch trên `run`/`test`/`check`/`bench` (fail-closed `--offline`/`--frozen`/`--locked`); `pack`/`publish`/
+  `vendor`/`outdated`/`verify`/`keygen`/`gc`; `vis bundle` v2 (gom `vis.toml`/`vis.lock`/`vendor/`,
+  `vis run app.visb` ngoại tuyến không cần `$VIS_HOME`); `vis init`/`vis new` + lệnh không tham số
+  (kèm `-p <member>`).
+- **`visup` v2 & đóng gói** (`ST-880c`, `ADR-026`): thuần `$VIS_HOME`, phân giải 5 bậc kể cả
+  `vis.toml [toolchain].vis` parent-walk 8 bậc; `install <ver|channel>`, `update` idempotent, `check`,
+  `doctor [--json]`, `self update`, `auto_install`/`default_registry`; kênh **`visup-channel2`** (`vis`
+  + `visup`) trong `net.rs`/`bin/vis-release --with-visup`/`bin/vis-release-assets --self-test`;
+  `install.sh`/`install.ps1` chọn profile theo `$SHELL`, thay `.old` trên Windows; VS Code
+  `configuredPath → $VIS_HOME/bin → ~/.vis/bin → PATH`.
+- **Công cụ & web**: `vis fmt --normalize-use`, REPL test, `use std:` dogfood toàn `web/server`; `web/server/vis.toml`
+  + 12 `test fn`; tài liệu 5 ngữ cập nhật `vis.toml`/`$VIS_HOME`/`visup doctor`; biên bản ghi chép
+  Pre-Freeze/Release tại `agent/reports/R182+` và `agent/JOURNAL/`.
+- **Cache**: nhãn `0.7.0+v070-2026-12-15-pubpkg-modulev2-ecosystemv2` (cache `0.6.0` tự vô hiệu).
+
 ## v0.6.0 — 2026-12-14
 
 > Mốc **Async v2 + hiệu năng Pha 7**: `API-STD = 420/27` (`http.resp_bytes`), `API-CODES = 57`,
