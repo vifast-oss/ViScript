@@ -393,3 +393,21 @@ fn st1024_bare_crlf_va_trailer_sai_cu_phap() {
     let mut d = crate::server::DocChunked::moi();
     assert!(d.doc(b"0\r\nX-A: 1\r\n\r\n").is_ok());
 }
+
+/// **ST-1025** — CE trên h2 so không phân biệt hoa/thường và chuẩn hoá lowercase.
+#[test]
+fn st1025_ce_h2_khong_phan_biet_hoa_thuong() {
+    let hs = vec![
+        ("Content-Encoding".to_string(), "GZIP".to_string()),
+        ("content-encoding".to_string(), "gzip".to_string()),
+    ];
+    assert_eq!(
+        crate::request::header_gia_tri_ce(&hs).unwrap().as_deref(),
+        Some("gzip")
+    );
+    let khac = vec![
+        ("content-encoding".to_string(), "gzip".to_string()),
+        ("content-encoding".to_string(), "identity".to_string()),
+    ];
+    assert!(crate::request::header_gia_tri_ce(&khac).is_err());
+}

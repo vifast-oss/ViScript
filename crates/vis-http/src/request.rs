@@ -311,3 +311,19 @@ pub(crate) fn header_gia_tri_duy_nhat(
     }
     Ok(Some(first))
 }
+
+/// **ST-1025** — như `header_gia_tri_duy_nhat` nhưng so không phân biệt hoa/thường
+/// (Content-Encoding là token không phân biệt hoa/thường; đồng bộ với h1 đã lowercase).
+pub(crate) fn header_gia_tri_ce(headers: &[(String, String)]) -> Result<Option<String>, String> {
+    let mut it = headers
+        .iter()
+        .filter(|(k, _)| k.eq_ignore_ascii_case("content-encoding"))
+        .map(|(_, v)| v.trim().to_ascii_lowercase());
+    let Some(first) = it.next() else {
+        return Ok(None);
+    };
+    if it.any(|v| v != first) {
+        return Err("content-encoding lặp khác giá trị".to_string());
+    }
+    Ok(Some(first))
+}

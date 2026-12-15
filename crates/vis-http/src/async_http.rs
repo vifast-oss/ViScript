@@ -727,7 +727,7 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
     let body = if st.hinh == HinhDang::DayDu && !(200..300).contains(&resp.status) {
         resp.body.clone()
     } else {
-        let ce = match crate::request::header_gia_tri_duy_nhat(&resp.headers, "content-encoding") {
+        let ce = match crate::request::header_gia_tri_ce(&resp.headers) {
             Ok(v) => v,
             Err(e) => return Ok(H2Buoc::Xong(loi_http(e))),
         };
