@@ -52,6 +52,17 @@ fn la_tep(p: &Path) -> bool {
     )
 }
 
+/// **ST-1105** — gom tối đa `ngan_sach` mục rồi sắp (chặn collect+sort cả thư mục khổng lồ).
+fn gom_muc(rd: std::fs::ReadDir, ngan_sach: usize) -> Vec<PathBuf> {
+    let mut ds: Vec<PathBuf> = rd
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .take(ngan_sach)
+        .collect();
+    ds.sort();
+    ds
+}
+
 fn gom(p: &Path, out: &mut Vec<PathBuf>, depth: usize) {
     if out.len() >= MAX_FILES || depth > MAX_DEPTH {
         return;
@@ -59,8 +70,7 @@ fn gom(p: &Path, out: &mut Vec<PathBuf>, depth: usize) {
     let Ok(rd) = std::fs::read_dir(p) else {
         return;
     };
-    let mut ds: Vec<PathBuf> = rd.filter_map(|e| e.ok()).map(|e| e.path()).collect();
-    ds.sort();
+    let ds = gom_muc(rd, MAX_FILES.saturating_sub(out.len()));
     for x in ds {
         if out.len() >= MAX_FILES {
             break;
@@ -288,6 +298,20 @@ mod tests {
         let ok = d.join("ok.vis");
         std::fs::write(&ok, "print(1)\n").unwrap();
         assert_eq!(super::doc_tep(&ok).as_deref(), Some("print(1)\n"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1105_gom_muc_ton_trong_ngan_sach_va_sap_duong_dan() {
+        let d = std::env::temp_dir().join(format!("vis-lsp-ws1105-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        for ten in ["h", "b", "f", "a", "g"] {
+            std::fs::write(d.join(ten), "x").unwrap();
+        }
+        let ds = super::gom_muc(std::fs::read_dir(&d).unwrap(), 3);
+        assert_eq!(ds.len(), 3);
+        assert!(ds.windows(2).all(|w| w[0] <= w[1]), "{ds:?}");
+        assert!(super::gom_muc(std::fs::read_dir(&d).unwrap(), 0).is_empty());
         let _ = std::fs::remove_dir_all(&d);
     }
 }
