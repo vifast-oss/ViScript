@@ -465,15 +465,38 @@ fn doc_thanh_vien(ten: &str, t: &crate::toml::Table) -> Result<ThanhVienKhoa, St
     })
 }
 
+/// **ST-1030** — trần kích thước `vis.lock` (16 MiB).
+const TRAN_LOCK_BYTES: u64 = 16 * 1024 * 1024;
+
 /// Đọc `vis.lock` v4; vắng tệp + `!bat_buoc` ⇒ [`Khoa::default`].
 pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
-    let bytes = match std::fs::read(duong) {
-        Ok(b) => b,
+    use std::io::Read;
+    let f = match std::fs::File::open(duong) {
+        Ok(f) => f,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound && !bat_buoc => {
             return Ok(Khoa::default())
         }
         Err(e) => return Err(format!("không đọc được `{}`: {e}", duong.display())),
     };
+    let meta = f
+        .metadata()
+        .map_err(|e| format!("không đọc được `{}`: {e}", duong.display()))?;
+    if !meta.is_file() || meta.len() > TRAN_LOCK_BYTES {
+        return Err(format!(
+            "không đọc được `{}`: không phải tệp thường hoặc vượt trần {TRAN_LOCK_BYTES} byte",
+            duong.display()
+        ));
+    }
+    let mut bytes = Vec::new();
+    f.take(TRAN_LOCK_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("không đọc được `{}`: {e}", duong.display()))?;
+    if bytes.len() as u64 > TRAN_LOCK_BYTES {
+        return Err(format!(
+            "không đọc được `{}`: vượt trần {TRAN_LOCK_BYTES} byte",
+            duong.display()
+        ));
+    }
     let text =
         std::str::from_utf8(&bytes).map_err(|e| loi_lock(&format!("không phải UTF-8: {e}")))?;
     let trim = text.trim_start();
@@ -774,7 +797,12 @@ pub fn ghi_lock(duong: &Path, khoa: &Khoa) -> Result<(), String> {
     std::fs::rename(&tmp, duong).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         format!("lỗi đổi tên `{}`: {e}", duong.display())
-    })
+    })?;
+    // **ST-1030**: fsync thư mục cha best-effort sau rename.
+    if let Ok(d) = std::fs::File::open(dir) {
+        let _ = d.sync_all();
+    }
+    Ok(())
 }
 
 /// Băm SHA-256 nội dung `vis.toml` sau khi chuẩn hoá CRLF→LF.
@@ -790,181 +818,5 @@ pub fn chuan_hoa_req(s: &str) -> Result<String, String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn mau() -> Khoa {
-        let mut root_deps = BTreeMap::new();
-        root_deps.insert("web".into(), "web@1.2.3".into());
-        root_deps.insert("mylib".into(), "mylib@0.1.0".into());
-        let mut dev = BTreeMap::new();
-        dev.insert("mock".into(), "mock@0.3.1".into());
-        let mut gdeps = BTreeMap::new();
-        gdeps.insert("http".into(), "http@1.0.2".into());
-        let tree = "a".repeat(64);
-        let arc = "b".repeat(64);
-        Khoa {
-            manifest_hash: Some("c".repeat(64)),
-            checksum_db: Some("offline".into()),
-            root_deps,
-            root_dev_deps: dev,
-            workspace_members: BTreeMap::new(),
-            goi: vec![
-                GoiKhoa {
-                    name: "http".into(),
-                    version: "1.0.2".into(),
-                    source: "registry+https://pkg.vifast.org".into(),
-                    entry: "src/lib.vis".into(),
-                    archive_sha256: Some(arc.clone()),
-                    tree_sha256: Some(tree.clone()),
-                    sig: None,
-                    deps: BTreeMap::new(),
-                },
-                GoiKhoa {
-                    name: "mock".into(),
-                    version: "0.3.1".into(),
-                    source: "registry+https://pkg.vifast.org".into(),
-                    entry: "src/lib.vis".into(),
-                    archive_sha256: Some(arc.clone()),
-                    tree_sha256: Some(tree.clone()),
-                    sig: None,
-                    deps: BTreeMap::new(),
-                },
-                GoiKhoa {
-                    name: "mylib".into(),
-                    version: "0.1.0".into(),
-                    source: "path+../mylib".into(),
-                    entry: "src/lib.vis".into(),
-                    archive_sha256: None,
-                    tree_sha256: None,
-                    sig: None,
-                    deps: BTreeMap::new(),
-                },
-                GoiKhoa {
-                    name: "web".into(),
-                    version: "1.2.3".into(),
-                    source: "registry+https://pkg.vifast.org".into(),
-                    entry: "src/lib.vis".into(),
-                    archive_sha256: Some(arc),
-                    tree_sha256: Some(tree),
-                    sig: None,
-                    deps: gdeps,
-                },
-            ],
-        }
-    }
-
-    #[test]
-    fn vong_trit_toml_v4_va_tat_dinh() {
-        let k = mau();
-        let a = khoa_thanh_toml(&k);
-        let b = khoa_thanh_toml(&k);
-        assert_eq!(a, b);
-        assert!(a.contains("lock_version = 4"));
-        assert!(a.contains("[[package]]"));
-        assert!(!a.contains("files"));
-        let tmp = std::env::temp_dir().join(format!("vis-lock-v4-{}", std::process::id()));
-        std::fs::create_dir_all(&tmp).unwrap();
-        let p = tmp.join("vis.lock");
-        std::fs::write(&p, &a).unwrap();
-        let doc = doc_lock(&p, true).unwrap();
-        assert_eq!(doc, k);
-        let _ = std::fs::remove_dir_all(&tmp);
-    }
-
-    #[test]
-    fn tu_choi_lock_cu_va_json() {
-        let tmp = std::env::temp_dir().join(format!("vis-lock-cu-{}", std::process::id()));
-        std::fs::create_dir_all(&tmp).unwrap();
-        let p = tmp.join("vis.lock");
-        std::fs::write(&p, "{\"lock\":3}").unwrap();
-        let e = doc_lock(&p, true).unwrap_err();
-        assert!(e.contains("VS0706") && e.contains("vis sync"), "{e}");
-        std::fs::write(&p, "lock_version = 3\n").unwrap();
-        let e = doc_lock(&p, true).unwrap_err();
-        assert!(e.contains("VS0706") && e.contains("vis sync"), "{e}");
-        let _ = std::fs::remove_dir_all(&tmp);
-    }
-
-    #[test]
-    fn kiem_path_chat_chan_rong_cham_va_nul() {
-        assert!(super::kiem_path("src/lib.vis").is_ok());
-        assert!(super::kiem_path("vis.toml").is_ok());
-        for x in [
-            "",
-            "/x",
-            "a/../b",
-            "a//b",
-            "a/./b",
-            "a\\b",
-            "a\0b",
-            "../x",
-            "./x",
-            ".. /x",
-            "a/foo.",
-            "a/foo ",
-            "CON",
-            "nul.txt",
-            "a/COM1.vis",
-            "a/LPT9",
-        ] {
-            assert!(super::kiem_path(x).is_err(), "phải từ chối {x:?}");
-        }
-    }
-
-    fn doc_tam(tag: &str, s: &str) -> Result<Khoa, String> {
-        let tmp = std::env::temp_dir().join(format!("vis-lock-{tag}-{}", std::process::id()));
-        std::fs::create_dir_all(&tmp).unwrap();
-        let p = tmp.join("vis.lock");
-        std::fs::write(&p, s).unwrap();
-        let r = doc_lock(&p, true);
-        let _ = std::fs::remove_dir_all(&tmp);
-        r
-    }
-
-    #[test]
-    fn tu_choi_khoang_la_canh_treo_alias_trung_source_la() {
-        let base = "lock_version = 4\nmanifest_hash = \"0000000000000000000000000000000000000000000000000000000000000000\"\nchecksum_db = \"offline\"\n\n[root]\ndeps = []\ndev_deps = []\n";
-        let la = format!("{base}\n[workspace_member.app]\npath = \"app\"\nla = 1\n");
-        let e = doc_tam("la", &la).unwrap_err();
-        assert!(e.contains("khoá lạ"), "{e}");
-        let treo = "lock_version = 4\nmanifest_hash = \"0000000000000000000000000000000000000000000000000000000000000000\"\nchecksum_db = \"offline\"\n\n[root]\ndeps = [\"a = a@1.0.0\"]\ndev_deps = []\n";
-        let e = doc_tam("treo", treo).unwrap_err();
-        assert!(e.contains("không có trong vis.lock"), "{e}");
-        let alias = "lock_version = 4\n\n[root]\ndeps = [\"a = a@1.0.0\"]\ndev_deps = [\"a = a@1.0.0\"]\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"registry+x\"\nentry = \"src/lib.vis\"\ntree_sha256 = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\ndeps = []\n";
-        let e = doc_tam("alias", alias).unwrap_err();
-        assert!(e.contains("trùng"), "{e}");
-        let src = "lock_version = 4\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"vendor+bad\"\nentry = \"src/lib.vis\"\ntree_sha256 = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\ndeps = []\n";
-        let e = doc_tam("src", src).unwrap_err();
-        assert!(e.contains("source"), "{e}");
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn st890_ghi_lock_khong_theo_symlink_tmp() {
-        let tmp = std::env::temp_dir().join(format!("vis-lock-tmp-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&tmp);
-        std::fs::create_dir_all(&tmp).unwrap();
-        let victim = tmp.join("victim");
-        std::fs::write(&victim, b"nguyen ven").unwrap();
-        let cand = tmp.join(format!(".vis.lock.tmp-{}", std::process::id()));
-        std::os::unix::fs::symlink(&victim, &cand).unwrap();
-        let duong = tmp.join("vis.lock");
-        ghi_lock(&duong, &mau()).unwrap();
-        assert_eq!(std::fs::read(&victim).unwrap(), b"nguyen ven");
-        assert!(doc_lock(&duong, true).is_ok());
-        let _ = std::fs::remove_dir_all(&tmp);
-    }
-
-    #[test]
-    fn tu_choi_files_va_hash_sai() {
-        let s = "lock_version = 4\n[root]\ndeps = []\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"registry+x\"\nentry = \"src/lib.vis\"\nfiles = []\n";
-        let tmp = std::env::temp_dir().join(format!("vis-lock-files-{}", std::process::id()));
-        std::fs::create_dir_all(&tmp).unwrap();
-        let p = tmp.join("vis.lock");
-        std::fs::write(&p, s).unwrap();
-        let e = doc_lock(&p, true).unwrap_err();
-        assert!(e.contains("files"), "{e}");
-        let _ = std::fs::remove_dir_all(&tmp);
-    }
-}
+#[path = "lock_meta_tests.rs"]
+mod tests;
