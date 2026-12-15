@@ -66,25 +66,56 @@ pub(crate) fn noi_dung_vis_toml(name: &str, entry: Option<&str>, template: Optio
     s
 }
 
+/// **ST-1141** — kiểm đích trước khi ghi: symlink (kể cả gãy) bị từ chối.
+fn kiem_dich_symlink(p: &Path) -> Result<(), String> {
+    match fs::symlink_metadata(p) {
+        Ok(md) if md.file_type().is_symlink() => {
+            Err(format!("`{}` là symlink — từ chối ghi xuyên", p.display()))
+        }
+        Ok(_) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("không kiểm được `{}`: {e}", p.display())),
+    }
+}
+
+/// Trả `true` nếu đã tạo mới; `false` nếu tệp đã có (giữ nguyên). Không ghi xuyên symlink:
+/// kiểm `symlink_metadata` rồi mở `create_new` (chốt cả khe race).
+fn tao_tep_moi(p: &Path, noi_dung: &str) -> Result<bool, String> {
+    use std::io::Write;
+    match fs::symlink_metadata(p) {
+        Ok(md) if md.file_type().is_symlink() => {
+            return Err(format!("`{}` là symlink — từ chối ghi xuyên", p.display()));
+        }
+        Ok(_) => return Ok(false),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(format!("không kiểm được `{}`: {e}", p.display())),
+    }
+    let mut f = match fs::OpenOptions::new().write(true).create_new(true).open(p) {
+        Ok(f) => f,
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+            kiem_dich_symlink(p)?;
+            return Ok(false);
+        }
+        Err(e) => return Err(format!("không ghi được `{}`: {e}", p.display())),
+    };
+    f.write_all(noi_dung.as_bytes())
+        .map_err(|e| format!("không ghi được `{}`: {e}", p.display()))?;
+    Ok(true)
+}
+
 pub(crate) fn ghi_gitignore(dir: &Path) -> Result<(), String> {
     let p = dir.join(".gitignore");
-    if !p.exists() {
-        fs::write(&p, ".vis/\n*.visb\n")
-            .map_err(|e| format!("không ghi được `{}`: {e}", p.display()))?;
-    }
-    Ok(())
+    tao_tep_moi(&p, ".vis/\n*.visb\n").map(|_| ())
 }
 
 fn init_tai(dir: &Path) -> Result<bool, String> {
     let name = ten_goi_tu_dir(dir);
     let toml_p = dir.join("vis.toml");
-    let moi = if toml_p.exists() {
-        false
-    } else {
-        fs::write(&toml_p, noi_dung_vis_toml(&name, None, None))
-            .map_err(|e| format!("không ghi được `{}`: {e}", toml_p.display()))?;
-        true
-    };
+    let ignore_p = dir.join(".gitignore");
+    // Kiểm cả hai đích trước khi ghi để lỗi symlink không để lại tệp dở dang.
+    kiem_dich_symlink(&toml_p)?;
+    kiem_dich_symlink(&ignore_p)?;
+    let moi = tao_tep_moi(&toml_p, &noi_dung_vis_toml(&name, None, None))?;
     ghi_gitignore(dir)?;
     Ok(moi)
 }
@@ -136,5 +167,52 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             eprintln!("vis init: {e}");
             ExitCode::from(2)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests_st1141 {
+    use super::*;
+
+    #[test]
+    fn st1141_init_tu_choi_symlink_gay_va_giu_tep_thuong() {
+        let goc = std::env::temp_dir().join(format!("vis-init-st1141-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&goc);
+        let d = goc.join("proj");
+        fs::create_dir_all(&d).unwrap();
+        assert!(init_tai(&d).unwrap());
+        assert!(d.join("vis.toml").is_file());
+        assert!(d.join(".gitignore").is_file());
+        fs::write(d.join("vis.toml"), "GIU").unwrap();
+        assert!(!init_tai(&d).unwrap(), "vis.toml có sẵn không ghi đè");
+        assert_eq!(fs::read_to_string(d.join("vis.toml")).unwrap(), "GIU");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+            let d2 = goc.join("p2");
+            fs::create_dir_all(&d2).unwrap();
+            let victim = goc.join("victim.toml");
+            symlink(&victim, d2.join("vis.toml")).unwrap();
+            let e = init_tai(&d2).unwrap_err();
+            assert!(e.contains("symlink"), "{e}");
+            assert!(!victim.exists(), "không được tạo tệp đích ngoài");
+            assert!(
+                !d2.join(".gitignore").exists(),
+                "lỗi trước khi ghi .gitignore"
+            );
+
+            let d3 = goc.join("p3");
+            fs::create_dir_all(&d3).unwrap();
+            let victim2 = goc.join("victim-ignore");
+            symlink(&victim2, d3.join(".gitignore")).unwrap();
+            let e = init_tai(&d3).unwrap_err();
+            assert!(e.contains("symlink"), "{e}");
+            assert!(!victim2.exists());
+            assert!(
+                !d3.join("vis.toml").exists(),
+                "kiểm symlink trước khi ghi vis.toml"
+            );
+        }
+        let _ = fs::remove_dir_all(&goc);
     }
 }
