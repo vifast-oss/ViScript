@@ -399,6 +399,8 @@ pub fn xoa_phu_thuoc(src: &str, alias: &str) -> Result<(String, bool), String> {
 /// **ST-984**: tmp mở bằng `create_new` với tên có stamp nanos (không đoán trước) và thử tối đa
 /// 8 tên — symlink trồng tại tên tmp cũ chỉ-gồm-pid không còn bị đi theo/ghi đè; đường dọn tmp
 /// chỉ xoá tệp do chính lần ghi này tạo ra. Ghi xong `sync_all` như khuôn `ghi_co_sync` (ST-949).
+/// **ST-1003**: rename xong gọi `super::dong_bo_cha` (như ST-1002 ở `ghi_tmp_create_new`)
+/// để tên đích bền qua sự cố; lỗi fsync thư mục được helper nuốt (best-effort).
 pub fn ghi_atomic(p: &Path, bytes: &[u8]) -> Result<(), String> {
     if let Some(d) = p.parent() {
         std::fs::create_dir_all(d).map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
@@ -433,10 +435,12 @@ pub fn ghi_atomic(p: &Path, bytes: &[u8]) -> Result<(), String> {
             return Err(format!("lỗi ghi `{}`: {e}", tmp.display()));
         }
         drop(f);
-        return std::fs::rename(&tmp, p).map_err(|e| {
+        if let Err(e) = std::fs::rename(&tmp, p) {
             let _ = std::fs::remove_file(&tmp);
-            format!("lỗi đổi tên `{}`: {e}", p.display())
-        });
+            return Err(format!("lỗi đổi tên `{}`: {e}", p.display()));
+        }
+        super::dong_bo_cha(p);
+        return Ok(());
     }
     Err(format!(
         "lỗi tạo tệp tạm cho `{}`: {}",
@@ -547,6 +551,31 @@ mod tests {
             .collect();
         assert!(rac.is_empty(), "không sót tmp rác: {rac:?}");
         assert_eq!(std::fs::read(dich.join("giu.txt")).unwrap(), b"x");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// **ST-1003**: ghi đè lên tệp đã có vẫn đúng nội dung đích và không sót tmp
+    /// (đường thành công sau khi thêm fsync thư mục cha — fsync tự nó chỉ kiểm chứng
+    /// được bằng parity với ST-1002/`dong_bo_cha`).
+    #[test]
+    fn st1003_ghi_atomic_ghi_de_thanh_cong_khong_sot_tmp() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static DEM: AtomicUsize = AtomicUsize::new(0);
+        let n = DEM.fetch_add(1, Ordering::Relaxed);
+        let d = std::env::temp_dir().join(format!("vis-st1003-atomic-{n}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let dich = d.join("vis.toml");
+        std::fs::write(&dich, b"cu = 1\n").unwrap();
+        ghi_atomic(&dich, b"x = 1\n").expect("ghi đè phải thành công");
+        assert_eq!(std::fs::read(&dich).unwrap(), b"x = 1\n");
+        let rac: Vec<String> = std::fs::read_dir(&d)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|t| t.starts_with(".vis.toml.tmp-"))
+            .collect();
+        assert!(rac.is_empty(), "không sót tmp rác: {rac:?}");
         let _ = std::fs::remove_dir_all(&d);
     }
 
