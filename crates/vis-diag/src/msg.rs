@@ -60,6 +60,9 @@ pub enum MsgId {
     OverflowI64,
     /// `[name, pos, want, got]` — đối số thứ pos của hàm `std.*` sai kiểu lúc chạy.
     ArgTypeMismatch,
+    /// `[kind, sym]` — chia/lấy dư cho 0 lúc chạy (VS0502); `kind ∈ {"div","rem"}`,
+    /// `sym ∈ {"/","//","%",""}` (rỗng = điểm phát không nêu dấu toán tử).
+    DivByZero,
 }
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -389,6 +392,49 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             Lang::Ko => "런타임에 `i64` 오버플로가 발생했습니다".to_string(),
             Lang::Vi => return fallback.to_string(),
         },
+        MsgId::DivByZero => {
+            let (kind, sym) = match (a(0), a(1)) {
+                (Some(k), Some(s)) => (k, s),
+                _ => return fallback.to_string(),
+            };
+            let co = if sym.is_empty() {
+                String::new()
+            } else {
+                format!(" (`{sym}0`)")
+            };
+            let goc = match lang {
+                Lang::En => {
+                    if kind == "rem" {
+                        "remainder by zero"
+                    } else {
+                        "division by zero"
+                    }
+                }
+                Lang::Ja => {
+                    if kind == "rem" {
+                        "0 による剰余"
+                    } else {
+                        "0 による除算"
+                    }
+                }
+                Lang::Zh => {
+                    if kind == "rem" {
+                        "对零取余"
+                    } else {
+                        "除以零"
+                    }
+                }
+                Lang::Ko => {
+                    if kind == "rem" {
+                        "0으로 나눈 나머지"
+                    } else {
+                        "0으로 나누기"
+                    }
+                }
+                Lang::Vi => return fallback.to_string(),
+            };
+            format!("{goc}{co}")
+        }
         MsgId::ArgTypeMismatch => {
             let (Some(name), Some(pos), Some(want), Some(got)) = (a(0), a(1), a(2), a(3)) else {
                 return fallback.to_string();
@@ -477,6 +523,20 @@ mod tests {
     }
 
     #[test]
+    fn st963_divbyzero_render_va_fallback() {
+        let fb = "chia hoặc lấy dư cho 0";
+        let a = vec!["rem".to_string(), "".to_string()];
+        assert_eq!(
+            render(MsgId::DivByZero, &a, Lang::En, fb),
+            "remainder by zero"
+        );
+        let b = vec!["div".to_string(), "//".to_string()];
+        assert!(render(MsgId::DivByZero, &b, Lang::En, fb).contains("(`//0`)"));
+        assert_eq!(render(MsgId::DivByZero, &[], Lang::En, fb), fb);
+        assert_eq!(render(MsgId::DivByZero, &a, Lang::Vi, fb), fb);
+    }
+
+    #[test]
     fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
         let type_args = vec!["let declaration".to_string(), "int".into(), "str".into()];
         let cases: Vec<(MsgId, Vec<String>, &str)> = vec![
@@ -520,6 +580,16 @@ mod tests {
                 MsgId::ArgTypeMismatch,
                 vec!["str.trim".into(), "1".into(), "str".into(), "5".into()],
                 "str.trim",
+            ),
+            (
+                MsgId::DivByZero,
+                vec!["div".into(), "/".into()],
+                "chia cho 0 (`/0`)",
+            ),
+            (
+                MsgId::DivByZero,
+                vec!["rem".into(), "%".into()],
+                "lấy dư cho 0 (`%0`)",
             ),
         ];
         for (id, args, fb) in cases {

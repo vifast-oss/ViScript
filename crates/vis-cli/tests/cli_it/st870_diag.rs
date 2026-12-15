@@ -240,6 +240,47 @@ fn st870_ngon_ngu_chan_doan_va_trap() {
 }
 
 #[test]
+fn st963_divbyzero_lang_en_va_vi_byte_identical() {
+    let d = tmp_dir("div0-lang");
+    let p = d.join("div0.vis");
+    std::fs::write(
+        &p,
+        "fn main():\n    let a = 10\n    let b = 0\n    print(a / b)\n",
+    )
+    .expect("ghi");
+    let path = p.to_str().unwrap();
+    let mac_dinh = vis(&["run", "--no-cache", path]);
+    let vi = vis(&["run", "--no-cache", "--lang", "vi", path]);
+    assert_eq!(mac_dinh, vi, "mặc định và --lang vi phải byte-identical");
+    assert_eq!(mac_dinh.0, 101, "{:?}", mac_dinh);
+    assert!(mac_dinh.2.contains("chia cho 0 (`/0`)"), "{:?}", mac_dinh);
+    let en = vis(&["run", "--no-cache", "--lang", "en", path]);
+    assert_eq!(en.0, 101, "{en:?}");
+    assert!(en.2.contains("division by zero (`/0`)"), "{en:?}");
+    assert!(!en.2.contains("chia cho 0"), "{en:?}");
+    for (expr, want, khong) in [
+        ("a // b", "division by zero (`//0`)", "chia cho 0"),
+        ("a % b", "remainder by zero (`%0`)", "lấy dư cho 0"),
+    ] {
+        std::fs::write(
+            &p,
+            format!("fn main():\n    let a = 10\n    let b = 0\n    print({expr})\n"),
+        )
+        .expect("ghi");
+        let en = vis(&["run", "--no-cache", "--lang", "en", path]);
+        assert_eq!(en.0, 101, "{expr}: {en:?}");
+        assert!(en.2.contains(want), "{expr}: {en:?}");
+        assert!(!en.2.contains(khong), "{expr}: {en:?}");
+    }
+    std::fs::write(&p, "fn main():\n    let s = 10kb\n    print(s % 0)\n").expect("ghi");
+    let en = vis(&["run", "--no-cache", "--lang", "en", path]);
+    assert_eq!(en.0, 101, "{en:?}");
+    assert!(en.2.contains("remainder by zero"), "{en:?}");
+    assert!(!en.2.contains("(`"), "không được thừa hậu tố: {en:?}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn st956_test_bench_lang_chuyen_tiep_va_exit2() {
     let d = tmp_dir("lang-testbench");
     let t = d.join("t.vis");

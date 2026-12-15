@@ -7,7 +7,7 @@ use vis_syntax::Span;
 use crate::codes::{DIV0, RT};
 use vis_core::value::Value;
 
-use super::{overflow, pct_moi, pct_nhan_f64, trap};
+use super::{overflow, pct_moi, pct_nhan_f64, trap, trap_dich};
 
 pub fn bin(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> {
     use BinOp::*;
@@ -80,7 +80,13 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
             }
             (Div, Value::Int(n)) => {
                 if *n == 0 {
-                    return Err(trap(DIV0, "chia cho 0", span));
+                    return Err(trap_dich(
+                        DIV0,
+                        "chia cho 0",
+                        span,
+                        vis_diag::MsgId::DivByZero,
+                        ["div".to_string(), String::new()],
+                    ));
                 }
                 return Ok(Value::Percent(pct_moi(p / (*n as f64), span)?));
             }
@@ -108,13 +114,25 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
             // VD-48(b): `percent / percent` ⇒ **float** (tỉ lệ của hai tỉ lệ).
             Div => {
                 if *b == 0.0 {
-                    return Err(trap(DIV0, "chia cho 0", span));
+                    return Err(trap_dich(
+                        DIV0,
+                        "chia cho 0",
+                        span,
+                        vis_diag::MsgId::DivByZero,
+                        ["div".to_string(), String::new()],
+                    ));
                 }
                 return Ok(Value::Float(a / b));
             }
             Rem => {
                 if *b == 0.0 {
-                    return Err(trap(DIV0, "lấy dư cho 0", span));
+                    return Err(trap_dich(
+                        DIV0,
+                        "lấy dư cho 0",
+                        span,
+                        vis_diag::MsgId::DivByZero,
+                        ["rem".to_string(), String::new()],
+                    ));
                 }
                 return Ok(Value::Percent(pct_moi(a % b, span)?));
             }
@@ -124,7 +142,13 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
     if let (Value::Size(a), Value::Size(b)) = (&l, &r) {
         if matches!(op, Rem) {
             if *b == 0 {
-                return Err(trap(DIV0, "lấy dư cho 0", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "lấy dư cho 0",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["rem".to_string(), String::new()],
+                ));
             }
             return Ok(Value::Size(a % b));
         }
@@ -132,7 +156,13 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
     if let (Value::Duration(a), Value::Duration(b)) = (&l, &r) {
         if matches!(op, Rem) {
             if *b == 0 {
-                return Err(trap(DIV0, "lấy dư cho 0", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "lấy dư cho 0",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["rem".to_string(), String::new()],
+                ));
             }
             return Ok(Value::Duration(a % b));
         }
@@ -168,7 +198,13 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
         // **R7 (VD-178)**: `/` **luôn** `float` (kể cả `int / int`).
         (Div, Value::Int(a), Value::Int(b)) => {
             if b == 0 {
-                return Err(trap(DIV0, "chia cho 0 (`/0`)", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "chia cho 0 (`/0`)",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["div".to_string(), "/".to_string()],
+                ));
             }
             Ok(Value::Float(a as f64 / b as f64))
         }
@@ -177,7 +213,13 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
         // `checked_*` để `i64::MIN // -1` ra `VS0501` (tràn) thay vì panic Rust.
         (FloorDiv, Value::Int(a), Value::Int(b)) => {
             if b == 0 {
-                return Err(trap(DIV0, "chia cho 0 (`//0`)", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "chia cho 0 (`//0`)",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["div".to_string(), "//".to_string()],
+                ));
             }
             let q = a.checked_div_euclid(b).ok_or_else(|| overflow(span))?;
             let r = a.checked_rem_euclid(b).ok_or_else(|| overflow(span))?;
@@ -186,7 +228,13 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
         // **R7 (VD-178)**: `%` khớp `//` — dư **cùng dấu số chia** (Python).
         (Rem, Value::Int(a), Value::Int(b)) => {
             if b == 0 {
-                return Err(trap(DIV0, "lấy dư cho 0 (`%0`)", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "lấy dư cho 0 (`%0`)",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["rem".to_string(), "%".to_string()],
+                ));
             }
             let r = a.checked_rem_euclid(b).ok_or_else(|| overflow(span))?;
             Ok(Value::Int(if r != 0 && b < 0 { r + b } else { r }))
@@ -220,19 +268,37 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
         }
         (Div, Value::Size(a), Value::Int(b)) => {
             if b == 0 {
-                return Err(trap(DIV0, "chia cho 0", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "chia cho 0",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["div".to_string(), String::new()],
+                ));
             }
             Ok(Value::Size(a / b))
         }
         (Div, Value::Size(a), Value::Size(b)) => {
             if b == 0 {
-                return Err(trap(DIV0, "chia cho 0", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "chia cho 0",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["div".to_string(), String::new()],
+                ));
             }
             Ok(Value::Float(a as f64 / b as f64))
         }
         (Rem, Value::Size(a), Value::Int(b)) => {
             if b == 0 {
-                return Err(trap(DIV0, "lấy dư cho 0", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "lấy dư cho 0",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["rem".to_string(), String::new()],
+                ));
             }
             Ok(Value::Size(a % b))
         }
@@ -251,19 +317,37 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
         )),
         (Div, Value::Duration(a), Value::Int(b)) => {
             if b == 0 {
-                return Err(trap(DIV0, "chia cho 0", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "chia cho 0",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["div".to_string(), String::new()],
+                ));
             }
             Ok(Value::Duration(a / b))
         }
         (Div, Value::Duration(a), Value::Duration(b)) => {
             if b == 0 {
-                return Err(trap(DIV0, "chia cho 0", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "chia cho 0",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["div".to_string(), String::new()],
+                ));
             }
             Ok(Value::Float(a as f64 / b as f64))
         }
         (Rem, Value::Duration(a), Value::Int(b)) => {
             if b == 0 {
-                return Err(trap(DIV0, "lấy dư cho 0", span));
+                return Err(trap_dich(
+                    DIV0,
+                    "lấy dư cho 0",
+                    span,
+                    vis_diag::MsgId::DivByZero,
+                    ["rem".to_string(), String::new()],
+                ));
             }
             Ok(Value::Duration(a % b))
         }
