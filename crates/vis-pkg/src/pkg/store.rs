@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use vis_loader::home;
 use vis_loader::lock_meta::{bam as bam_noi_dung, bam_cay_v2, chuan_hoa, kiem_path};
 
+use super::archive;
 use super::vis_toml::{doc_toml_co_tran, parse_vis_toml, DepToml};
 
 /// Một tệp đã chuẩn hoá trong gói.
@@ -80,8 +81,7 @@ impl GoiNoiDung {
         let mut files = Vec::with_capacity(ds.len());
         for rel in ds {
             let full = root.join(&rel);
-            let bytes = std::fs::read(&full)
-                .map_err(|e| format!("không đọc được `{}`: {e}", full.display()))?;
+            let bytes = doc_tep_co_tran(&full, archive::MAX_TAR)?;
             let noi_dung =
                 chuan_hoa(&bytes).map_err(|e| format!("`{rel}` của gói `{}`: {e}", t.name))?;
             let sha256 = bam_noi_dung(&noi_dung);
@@ -236,7 +236,7 @@ impl GoiNoiDung {
         let ds = liet_ke_tat(root)?;
         let mut files = Vec::new();
         for rel in ds {
-            let bytes = std::fs::read(root.join(&rel))
+            let bytes = doc_tep_co_tran(&root.join(&rel), archive::MAX_TAR)
                 .map_err(|e| format!("không đọc được `{rel}` trong `{}`: {e}", root.display()))?;
             let noi_dung = chuan_hoa(&bytes)?;
             let sha256 = bam_noi_dung(&noi_dung);
@@ -268,6 +268,40 @@ fn la_thu_muc_that(p: &Path) -> bool {
     std::fs::symlink_metadata(p)
         .map(|m| m.file_type().is_dir())
         .unwrap_or(false)
+}
+
+/// **ST-1056** — đọc tệp gói có trần `max` byte (16 MiB): chỉ tệp thường/không symlink,
+/// kiểm trước khi mở để FIFO không treo, kiểm lại trên handle và đọc `take(max+1)`.
+pub(super) fn doc_tep_co_tran(p: &Path, max: usize) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let loi = |e: std::io::Error| format!("không đọc được `{}`: {e}", p.display());
+    let md = std::fs::symlink_metadata(p).map_err(loi)?;
+    if !md.file_type().is_file() {
+        return Err(format!(
+            "`{}` không phải tệp thường (hoặc là symlink)",
+            p.display()
+        ));
+    }
+    if md.len() > max as u64 {
+        return Err(format!("`{}` vượt trần {} byte", p.display(), max));
+    }
+    let f = std::fs::File::open(p).map_err(loi)?;
+    if !f
+        .metadata()
+        .map(|m| m.file_type().is_file())
+        .unwrap_or(false)
+    {
+        return Err(format!(
+            "`{}` không phải tệp thường (hoặc là symlink)",
+            p.display()
+        ));
+    }
+    let mut b = Vec::new();
+    f.take((max as u64) + 1).read_to_end(&mut b).map_err(loi)?;
+    if b.len() > max {
+        return Err(format!("`{}` vượt trần {} byte", p.display(), max));
+    }
+    Ok(b)
 }
 
 /// Liệt kê an toàn mọi tệp thường của thư mục gói (bỏ `.vis-tree.sha256`, `.git`, `.vis`, `target`).
@@ -312,6 +346,13 @@ pub fn liet_ke_tat(root: &Path) -> Result<Vec<String>, String> {
                     continue;
                 }
                 kiem_path(&rel)?;
+                if out.len() >= archive::MAX_TEP {
+                    return Err(format!(
+                        "gói vượt trần {} tệp tại `{}`",
+                        archive::MAX_TEP,
+                        p.display()
+                    ));
+                }
                 out.push(rel);
             } else {
                 return Err(format!("`{}` không phải tệp thường", p.display()));
@@ -643,7 +684,7 @@ pub fn kiem_thu_muc(
     let ds = liet_ke_tat(root)?;
     let mut cap = Vec::with_capacity(ds.len());
     for rel in &ds {
-        let bytes = std::fs::read(root.join(rel))
+        let bytes = doc_tep_co_tran(&root.join(rel), archive::MAX_TAR)
             .map_err(|e| format!("không đọc được `{rel}` của `{name}@{version}`: {e}"))?;
         let text = chuan_hoa(&bytes)?;
         cap.push((rel.clone(), bam_noi_dung(&text)));
@@ -837,6 +878,42 @@ mod tests_st994 {
         let e = ghi_file_sync(&p, b"khac").unwrap_err();
         assert!(e.contains("lỗi ghi"), "{e}");
         assert_eq!(std::fs::read(&p).unwrap(), b"abc");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1056_doc_tep_co_tran_tran_va_liet_ke_tat_4096() {
+        let d = std::env::temp_dir().join(format!("vis-st1056-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("nho");
+        std::fs::write(&p, b"abc").unwrap();
+        assert_eq!(doc_tep_co_tran(&p, 3).unwrap(), b"abc");
+        assert!(doc_tep_co_tran(&p, 2).unwrap_err().contains("vượt trần"));
+        let lon = d.join("lon");
+        let f = std::fs::File::create(&lon).unwrap();
+        f.set_len(archive::MAX_TAR as u64 + 1).unwrap();
+        drop(f);
+        let e = doc_tep_co_tran(&lon, archive::MAX_TAR).unwrap_err();
+        assert!(e.contains("vượt trần"), "{e}");
+        #[cfg(unix)]
+        {
+            let fifo = d.join("fifo");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            assert!(doc_tep_co_tran(&fifo, archive::MAX_TAR)
+                .unwrap_err()
+                .contains("tệp thường"));
+        }
+        let pkg = d.join("pkg");
+        std::fs::create_dir_all(&pkg).unwrap();
+        for i in 0..=archive::MAX_TEP {
+            std::fs::write(pkg.join(format!("f{i}")), b"").unwrap();
+        }
+        let e = liet_ke_tat(&pkg).unwrap_err();
+        assert!(e.contains("4096"), "{e}");
         let _ = std::fs::remove_dir_all(&d);
     }
 }

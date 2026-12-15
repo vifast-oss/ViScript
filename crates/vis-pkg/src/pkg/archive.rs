@@ -9,7 +9,7 @@ use vis_loader::lock_meta::kiem_path;
 
 pub(crate) const MAX_TAR: usize = 16 * 1024 * 1024;
 const MAX_PAX: usize = 1024 * 1024;
-const MAX_TEP: usize = 4_096;
+pub(crate) const MAX_TEP: usize = 4_096;
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
     let h = vis_bytecode::bytes_hash(bytes);

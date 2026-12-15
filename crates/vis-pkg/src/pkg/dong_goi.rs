@@ -166,8 +166,8 @@ pub(super) fn dong_goi(cwd: &Path, tc: &TuyChon) -> Result<DongGoi, String> {
         if !co_include || t.exclude.iter().any(|p| khop_mau(p, &rel)) {
             continue;
         }
-        let raw =
-            std::fs::read(cwd.join(&rel)).map_err(|e| format!("không đọc được `{rel}`: {e}"))?;
+        let raw = store::doc_tep_co_tran(&cwd.join(&rel), archive::MAX_TAR)
+            .map_err(|e| format!("không đọc được `{rel}`: {e}"))?;
         let chu = chuan_hoa(&raw).map_err(|e| format!("`{rel}`: {e}"))?;
         map.insert(rel, chu.into_bytes());
     }
@@ -238,6 +238,28 @@ mod tests {
         ] {
             assert!(!map.contains_key(te), "không được đóng `{te}`");
         }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1056_dong_goi_tu_choi_tep_qua_tran_som() {
+        let d = std::env::temp_dir().join(format!("vis-pkg-tran-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("src")).unwrap();
+        std::fs::write(
+            d.join("vis.toml"),
+            "[package]\nname = \"big\"\nversion = \"1.0.0\"\nentry = \"src/lib.vis\"\n",
+        )
+        .unwrap();
+        std::fs::write(d.join("src/lib.vis"), "pub fn f() -> int:\n    1\n").unwrap();
+        let f = std::fs::File::create(d.join("big.bin")).unwrap();
+        f.set_len(archive::MAX_TAR as u64 + 1).unwrap();
+        drop(f);
+        let e = match dong_goi(&d, &TuyChon::default()) {
+            Ok(_) => panic!("phải từ chối tệp quá trần"),
+            Err(e) => e,
+        };
+        assert!(e.contains("vượt trần"), "{e}");
+        assert!(!e.contains("tổng kích thước"), "{e}");
         let _ = std::fs::remove_dir_all(&d);
     }
 }
