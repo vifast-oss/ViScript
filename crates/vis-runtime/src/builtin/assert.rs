@@ -78,7 +78,7 @@ fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &
                     keys.push(k.clone());
                 }
             }
-            keys.sort_by(|a, b| a.show().cmp(&b.show()));
+            keys.sort_by_key(|a| a.show());
             for k in keys {
                 if *truncated || out.len() >= MAX_DIFF {
                     *truncated = true;
