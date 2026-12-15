@@ -75,6 +75,31 @@ fn check_fmt_run_nguon_long_sau_khong_abort() {
 }
 
 #[test]
+fn st899_noi_suy_long_sau_khong_abort() {
+    let d = tmp_dir("interp-depth");
+    let mut e = "1".to_string();
+    for _ in 0..200 {
+        e = format!("\"{{{}}}\"", e);
+    }
+    let f = d.join("sau.vis");
+    std::fs::write(&f, format!("fn main():\n    print({e})\n")).expect("ghi");
+    let check = Command::new(vis_bin())
+        .args(["check", "--syntax", &f.to_string_lossy()])
+        .output()
+        .expect("chạy vis check");
+    assert_eq!(check.status.code(), Some(1), "check phải báo lỗi gọn");
+    let out = String::from_utf8_lossy(&check.stdout);
+    assert!(out.contains("VS0201") && out.contains("nội suy"), "{out}");
+    let run = Command::new(vis_bin())
+        .args(["run", "--no-cache", &f.to_string_lossy()])
+        .output()
+        .expect("chạy vis run");
+    assert!(run.status.code().is_some(), "run không được abort");
+    assert!(run.status.code() != Some(101), "không được là trap runtime");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn st893_await_va_spawn_long_sau_khong_abort() {
     let d = tmp_dir("await");
     for (ten, src) in [

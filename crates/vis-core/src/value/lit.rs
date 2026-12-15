@@ -160,14 +160,11 @@ pub(crate) fn show_percent(r: f64) -> String {
 
 pub(crate) fn show_bytes(b: &[u8]) -> String {
     let mut s = String::from("b\"");
-    for x in b {
-        match x {
-            b'\n' => s.push_str("\\n"),
-            b'\t' => s.push_str("\\t"),
-            b'"' => s.push_str("\\\""),
-            b'\\' => s.push_str("\\\\"),
-            0x20..=0x7e => s.push(*x as char),
-            _ => s.push_str(&format!("\\x{x:02x}")),
+    for &x in b {
+        if (0x20..=0x7e).contains(&x) && x != b'"' && x != b'\\' {
+            s.push(x as char);
+        } else {
+            s.push_str(&format!("\\x{x:02x}"));
         }
     }
     s.push('"');
@@ -404,5 +401,23 @@ mod tests_show_char {
         assert_eq!(show_char('\t'), "'\\t'");
         assert_eq!(show_char('\''), "'\\''");
         assert_eq!(show_char('a'), "'a'");
+    }
+}
+
+#[cfg(test)]
+mod tests_show_bytes {
+    use super::show_bytes;
+
+    #[test]
+    fn st899_show_bytes_literal_doc_lai_duoc() {
+        let bs = b"a\n\t\"\\\x00\x7f\xff";
+        let s = show_bytes(bs);
+        assert_eq!(s, "b\"a\\x0a\\x09\\x22\\x5c\\x00\\x7f\\xff\"");
+        assert_eq!(
+            vis_syntax::lit::decode_bytes(&s).expect("literal bytes phải đọc lại được"),
+            bs,
+            "repr bytes phải roundtrip qua lexer"
+        );
+        assert_eq!(show_bytes(b"abc XYZ~"), "b\"abc XYZ~\"");
     }
 }

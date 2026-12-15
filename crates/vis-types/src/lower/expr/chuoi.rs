@@ -99,6 +99,30 @@ impl<'a> Lowerer<'a> {
         no_escape: bool,
         span: Span,
     ) -> HExpr {
+        // **ST-899** — mỗi mảnh `{…}` được parse lại bằng Parser mới nên trần độ sâu parser
+        // không cộng dồn; chặn độ sâu nội suy ở đây để nguồn lồng sâu báo VS0201 thay vì abort.
+        const TRAN_NOI_SUY: u32 = 128;
+        if self.do_sau_noi_suy >= TRAN_NOI_SUY {
+            self.diag(
+                &vis_diag::SYNTAX_CODES[0],
+                format!("nội suy chuỗi lồng quá sâu (tối đa {TRAN_NOI_SUY} cấp)"),
+                span,
+            );
+            return HExpr::Error { span };
+        }
+        self.do_sau_noi_suy += 1;
+        let out = self.chuoi_noi_suy_ben_trong(trong, ngoac, no_escape, span);
+        self.do_sau_noi_suy -= 1;
+        out
+    }
+
+    fn chuoi_noi_suy_ben_trong(
+        &mut self,
+        trong: &str,
+        ngoac: usize,
+        no_escape: bool,
+        span: Span,
+    ) -> HExpr {
         let mut parts: Vec<InterpPart> = Vec::new();
         let mut chu = String::new();
         let mut i = 0usize;

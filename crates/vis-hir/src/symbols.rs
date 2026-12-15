@@ -105,6 +105,8 @@ pub struct ImplDangKy {
 #[derive(Debug, Clone, Default)]
 pub struct ChiMuc {
     theo_khung: HashMap<u32, HashMap<String, u32>>,
+    /// **ST-899** — tên trần → id ký hiệu **cuối** mang tên (mọi khung), cho `module_cua_ten`.
+    theo_ten: HashMap<String, u32>,
     so_sym: usize,
 }
 
@@ -120,6 +122,7 @@ impl ChiMuc {
     /// Dựng lại từ đầu (dùng khi phát hiện `syms` bị sửa ngoài `push_sym`).
     fn dung_lai(&mut self, syms: &[HSym]) {
         self.theo_khung.clear();
+        self.theo_ten.clear();
         for (i, s) in syms.iter().enumerate() {
             self.ghi(s.frame, s.name.clone(), i as u32);
         }
@@ -127,7 +130,11 @@ impl ChiMuc {
     }
 
     fn ghi(&mut self, frame: u32, name: String, id: u32) {
-        self.theo_khung.entry(frame).or_default().insert(name, id);
+        self.theo_khung
+            .entry(frame)
+            .or_default()
+            .insert(name.clone(), id);
+        self.theo_ten.insert(name, id);
         self.so_sym += 1;
     }
 }
@@ -308,6 +315,23 @@ impl Symbols {
             .map(|i| i as u32)
     }
 
+    /// **ST-899** — chỉ số ký hiệu **cuối cùng** mang `name` trên mọi khung, `O(1)`; tương
+    /// đương `syms.iter().rposition(|s| s.name == name)` (dùng cho `module_cua_ten`).
+    pub fn last_id_by_name(&self, name: &str) -> Option<u32> {
+        if self.chi_muc_khop() {
+            let id = *self.chi_muc.theo_ten.get(name)?;
+            if let Some(s) = self.syms.get(id as usize) {
+                if s.name == name {
+                    return Some(id);
+                }
+            }
+        }
+        self.syms
+            .iter()
+            .rposition(|s| s.name == name)
+            .map(|i| i as u32)
+    }
+
     /// Ký hiệu theo tên trong **một** khung (lần khai báo cuối trong khung đó).
     pub fn in_frame(&self, frame: u32, name: &str) -> Option<&HSym> {
         self.last_id_in_frame(frame, name)
@@ -368,7 +392,17 @@ mod tests {
                 .find(|(_, x)| x.frame == 0 && x.name == ten)
                 .map(|(k, _)| k as u32);
             assert_eq!(s.last_id_in_frame(0, &ten), tuyen, "lệch ở {ten}");
+            let tuyen_ten = s
+                .syms
+                .iter()
+                .enumerate()
+                .rev()
+                .find(|(_, x)| x.name == ten)
+                .map(|(k, _)| k as u32);
+            assert_eq!(s.last_id_by_name(&ten), tuyen_ten, "lệch tên {ten}");
         }
+        assert_eq!(s.last_id_by_name("x1"), Some(1001), "bản cuối mọi khung");
+        assert_eq!(s.last_id_by_name("khong_co"), None);
     }
 
     /// Chỉ mục **cũ** (ai đó đẩy thẳng vào `syms`) ⇒ `in_frame` quay về quét tuyến tính, không

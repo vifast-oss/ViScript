@@ -332,6 +332,11 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
                 _ => {}
             }
         }
+        // **ST-899** — `set{` là token `SetLbrace` (không phải `Punct`), vẫn phải tăng độ sâu
+        // ngoặc để phần tử đa dòng giữ thụt lề như list/map; `}` đóng là `Punct` như thường.
+        if t.kind == Kind::SetLbrace {
+            bracket_depth += 1;
+        }
         at_line_start = false;
         last_end = t.span.end;
         prev_tok = Some(t);

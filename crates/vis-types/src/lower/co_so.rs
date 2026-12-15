@@ -153,6 +153,7 @@ impl<'a> Lowerer<'a> {
             cur_ret: None,
             fn_params: std::collections::HashMap::new(),
             fn_ret: std::collections::HashMap::new(),
+            do_sau_noi_suy: 0,
         }
     }
 
@@ -636,8 +637,8 @@ impl<'a> Lowerer<'a> {
 
     /// Tên module sở hữu ký hiệu đầu tiên mang `name` (dùng cho thông điệp `VS0301`).
     pub(crate) fn module_cua_ten(&self, name: &str) -> Option<&str> {
-        let i = self.symbols.syms.iter().rposition(|s| s.name == name)?;
-        let m = *self.symbols.mod_of.get(i)?;
+        let i = self.symbols.last_id_by_name(name)?;
+        let m = *self.symbols.mod_of.get(i as usize)?;
         if m == u16::MAX {
             return None;
         }

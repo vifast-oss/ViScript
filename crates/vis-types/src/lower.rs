@@ -279,6 +279,8 @@ struct Lowerer<'a> {
     fn_params: std::collections::HashMap<u32, Vec<(String, Type)>>,
     /// **VD-265**: `sym` hàm → kiểu trả về (dựng `fn(…) -> …` cho **giá trị hàm** ở call-site).
     fn_ret: std::collections::HashMap<u32, Type>,
+    /// **ST-899** — độ sâu nội suy chuỗi đang hạ (chặn đệ quy parse-lại mảnh gây tràn stack).
+    do_sau_noi_suy: u32,
 }
 
 fn is_item(kind: NodeKind) -> bool {

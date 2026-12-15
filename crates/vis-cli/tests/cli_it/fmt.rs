@@ -235,3 +235,21 @@ fn khong_panic_khi_pipe_dong() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn st899_fmt_set_da_dong_giu_thut_le_va_idempotent() {
+    let dir = tmp_dir("set-thut-le");
+    let file = dir.join("set.vis");
+    let src = "fn main():\n    let s = set{\n        1,\n        2,\n    }\n    print(s)\n";
+    std::fs::write(&file, src).expect("ghi");
+    let o1 = run_strs(&["fmt", &s(&file)]);
+    assert_eq!(o1.status.code(), Some(0), "stderr: {}", stderr(&o1));
+    let out1 = stdout(&o1);
+    assert!(
+        out1.contains("    let s = set{\n        1,\n        2,\n    }\n"),
+        "{out1:?}"
+    );
+    let o2 = run_strs(&["fmt", &s(&file)]);
+    assert_eq!(stdout(&o2), out1, "fmt phải idempotent");
+    let _ = std::fs::remove_dir_all(&dir);
+}
