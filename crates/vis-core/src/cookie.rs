@@ -263,6 +263,11 @@ fn doc_http_date(s: &str) -> Option<SystemTime> {
     let ngay = p.next()?.trim_end_matches(',').parse::<u32>().ok()?;
     let thang = thang_so(p.next()?)?;
     let nam = p.next()?.parse::<i32>().ok()?;
+    // **ST-1090**: IMF-fixdate chỉ có năm 4 chữ số; chặn năm ngoài 0..=9999 để
+    // `ngay_den_giay` (y - 1 / y - 399) không tràn i32 và không tạo SystemTime vô hạn.
+    if !(0..=9999).contains(&nam) {
+        return None;
+    }
     let gio = p.next()?;
     let mut t = gio.split(':');
     let h = t.next()?.parse::<u32>().ok()?;
@@ -413,6 +418,9 @@ mod tests {
         assert!(t > std::time::SystemTime::now());
         assert!(super::doc_http_date("Thu, 01 Jan 1970 00:00:00 GMT").is_some());
         assert!(super::doc_http_date("khong-phai-ngay").is_none());
+        assert!(super::doc_http_date("Wed, 01 Jan -2147483648 00:00:00 GMT").is_none());
+        assert!(super::doc_http_date("Wed, 01 Jan 10000 00:00:00 GMT").is_none());
+        assert!(super::doc_http_date("Fri, 31 Dec 9999 23:59:59 GMT").is_some());
     }
 
     #[test]
