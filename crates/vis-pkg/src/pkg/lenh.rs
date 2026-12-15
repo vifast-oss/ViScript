@@ -315,6 +315,7 @@ pub(super) fn kiem_goi_trong_kho(cwd: &Path, g: &GoiKhoa, kiem_sau: bool) -> Res
             g.name, g.version
         ));
     }
+    store::GoiNoiDung::kiem_entry(&dir, &g.entry)?;
     if kiem_sau {
         store::kiem_thu_muc(&dir, tree, &g.name, &g.version)
     } else {
@@ -356,6 +357,7 @@ fn cai_tu_khoa(
             Ok(md) if md.file_type().is_dir() => {
                 match store::kiem_thu_muc(&dest, tree, &g.name, &g.version) {
                     Ok(_) => {
+                        store::GoiNoiDung::kiem_entry(&dest, &g.entry)?;
                         store::chan_dir(&dest);
                         continue;
                     }

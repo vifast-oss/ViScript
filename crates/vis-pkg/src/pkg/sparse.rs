@@ -213,6 +213,28 @@ fn cache_index_paths(url: &str) -> (std::path::PathBuf, std::path::PathBuf) {
     )
 }
 
+/// **ST-898** — ghi cache nguyên tử (tmp duy nhất + rename) để tiến trình khác không đọc dở.
+fn ghi_cache_atomic(p: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    if let Some(d) = p.parent() {
+        std::fs::create_dir_all(d)?;
+    }
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut os = p.as_os_str().to_os_string();
+    os.push(format!(".tmp-{}-{stamp}", std::process::id()));
+    let tmp = std::path::PathBuf::from(os);
+    let kq = (|| -> std::io::Result<()> {
+        std::fs::write(&tmp, bytes)?;
+        std::fs::rename(&tmp, p)
+    })();
+    if kq.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    kq
+}
+
 pub(super) fn liet_ke_https(
     cat: &mut Catalog<'_>,
     ten: &str,
@@ -261,6 +283,7 @@ pub(super) fn liet_ke_https(
             "Sparse Index `{url}` vượt giới hạn {MAX_INDEX} byte"
         )));
     }
+    let mut can_ghi_cache: Option<(String, Option<String>)> = None;
     let body = if resp.status == 304 {
         let cached = std::fs::read_to_string(&p_body)
             .map_err(|_| lo_i(format!("Sparse Index `{url}` trả 304 nhưng cache rỗng")))?;
@@ -273,20 +296,12 @@ pub(super) fn liet_ke_https(
     } else if (200..300).contains(&resp.status) {
         let s = String::from_utf8(resp.body.clone())
             .map_err(|_| lo_i(format!("Sparse Index `{url}` không phải UTF-8")))?;
-        if let Some(d) = p_body.parent() {
-            let _ = std::fs::create_dir_all(d);
-        }
-        let _ = std::fs::write(&p_body, s.as_bytes());
-        if let Some(e) = resp
+        let etag = resp
             .headers
             .iter()
             .find(|(k, _)| k.eq_ignore_ascii_case("etag"))
-            .map(|(_, v)| v.clone())
-        {
-            let _ = std::fs::write(&p_etag, e);
-        } else {
-            let _ = std::fs::remove_file(&p_etag);
-        }
+            .map(|(_, v)| v.clone());
+        can_ghi_cache = Some((s.clone(), etag));
         s
     } else {
         return Err(lo_i(format!(
@@ -297,6 +312,18 @@ pub(super) fn liet_ke_https(
     let ds = doc_index(cat, ten, base, &body)?;
     for m in &ds {
         kiem_ky(cat, base, m)?;
+    }
+    // Chỉ ghi cache sau khi JSON + chữ ký hợp lệ (không lưu body hỏng/chưa xác thực).
+    if let Some((s, etag)) = can_ghi_cache {
+        let _ = ghi_cache_atomic(&p_body, s.as_bytes());
+        match etag {
+            Some(e) => {
+                let _ = ghi_cache_atomic(&p_etag, e.as_bytes());
+            }
+            None => {
+                let _ = std::fs::remove_file(&p_etag);
+            }
+        }
     }
     Ok(ds)
 }
@@ -485,19 +512,7 @@ pub(super) fn tai_noi_dung(
                     ));
                 }
             }
-            let _ = std::fs::create_dir_all(&cache_dir);
-            let tmp = cache_p.with_extension(format!(
-                "tar.gz.tmp-{}-{}",
-                std::process::id(),
-                std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .map(|d| d.as_nanos())
-                    .unwrap_or(0)
-            ));
-            if std::fs::write(&tmp, &resp.body).is_ok() && std::fs::rename(&tmp, &cache_p).is_err()
-            {
-                let _ = std::fs::remove_file(&tmp);
-            }
+            let _ = ghi_cache_atomic(&cache_p, &resp.body);
             resp.body
         };
         return doc_archive(cat, m, base, &bytes);

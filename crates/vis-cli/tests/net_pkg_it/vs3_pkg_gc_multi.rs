@@ -311,6 +311,33 @@ fn st896_known_roots_duong_dan_xuong_dong_duoc_ma_hoa_hex() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+#[cfg(unix)]
+#[test]
+fn st898_gc_khong_mien_vo_han_khi_mtime_tuong_lai() {
+    let root = tmp_dir("tuong-lai");
+    let a = root.join("a");
+    them_util(&a);
+    let store = vis_home(&root).join("store/pkg");
+    let dir = store.join("tuong-lai@0.1.0-0000000000000000");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join(".vis-tree.sha256"),
+        format!("{}\n", "a".repeat(64)),
+    )
+    .unwrap();
+    let f = std::fs::File::open(&dir).unwrap();
+    f.set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(10 * 365 * 86400))
+        .unwrap();
+    drop(f);
+    let (c, o, e) = vis(&a, &["pkg", "gc", "--root", "a", "--dry-run"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(
+        o.contains("sẽ xoá tuong-lai@"),
+        "mtime tương lai xa phải bị dọn: {o}"
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[test]
 fn store_dich_hong_tu_lanh_khi_sync() {
     let root = tmp_dir("selfheal");

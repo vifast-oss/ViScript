@@ -249,15 +249,34 @@ pub fn boc_thu_muc_goc(map: BTreeMap<String, Vec<u8>>) -> BTreeMap<String, Vec<u
 }
 
 fn header(path: &str, len: usize) -> Result<[u8; 512], String> {
-    if path.len() > 100 {
-        return Err(format!("đường dẫn tar quá dài: `{path}`"));
-    }
     if len > 0o77_777_777_777 {
         return Err(format!("tệp quá lớn để đóng tar: {len} byte"));
     }
+    let (name, prefix): (&str, &str) = if path.len() <= 100 {
+        (path, "")
+    } else {
+        // **ST-898** — dùng trường ustar `prefix` (155 byte) + `name` (100 byte); reader đã nối lại.
+        let b = path.as_bytes();
+        let mut tach = None;
+        for i in (1..b.len()).rev() {
+            if b[i] == b'/' && i <= 155 && b.len() - i - 1 <= 100 && b.len() - i - 1 > 0 {
+                tach = Some(i);
+                break;
+            }
+        }
+        let Some(i) = tach else {
+            return Err(format!("đường dẫn tar quá dài: `{path}`"));
+        };
+        (&path[i + 1..], &path[..i])
+    };
+    if name.len() > 100 || prefix.len() > 155 {
+        return Err(format!("đường dẫn tar quá dài: `{path}`"));
+    }
     let mut h = [0u8; 512];
-    let p = path.as_bytes();
-    h[..p.len()].copy_from_slice(p);
+    h[..name.len()].copy_from_slice(name.as_bytes());
+    if !prefix.is_empty() {
+        h[345..345 + prefix.len()].copy_from_slice(prefix.as_bytes());
+    }
     h[100..108].copy_from_slice(b"0000644\0");
     h[108..116].copy_from_slice(b"0000000\0");
     h[116..124].copy_from_slice(b"0000000\0");
@@ -283,9 +302,25 @@ pub fn tao_tar_gz(map: &BTreeMap<String, Vec<u8>>) -> Result<Vec<u8>, String> {
     if map.len() > MAX_TEP {
         return Err(format!("quá nhiều tệp ({}) — trần {MAX_TEP}", map.len()));
     }
-    let mut tar = Vec::new();
+    // **ST-898** — chặn tổng kích thước tar trước khi dựng để gói tự tạo luôn đọc lại được.
+    let mut tong = 1_024usize;
     for (path, data) in map {
         kiem_path(path)?;
+        let _ = header(path, data.len())?;
+        let pad = (512 - (data.len() % 512)) % 512;
+        let khoi = 512usize
+            .checked_add(data.len())
+            .and_then(|x| x.checked_add(pad))
+            .ok_or_else(|| format!("tệp `{path}` quá lớn để đóng tar"))?;
+        tong = tong
+            .checked_add(khoi)
+            .ok_or_else(|| "tổng kích thước tar tràn".to_string())?;
+        if tong > MAX_TAR {
+            return Err(format!("tổng kích thước gói vượt giới hạn {MAX_TAR} byte"));
+        }
+    }
+    let mut tar = Vec::with_capacity(tong);
+    for (path, data) in map {
         let h = header(path, data.len())?;
         tar.extend_from_slice(&h);
         tar.extend_from_slice(data);
@@ -296,7 +331,14 @@ pub fn tao_tar_gz(map: &BTreeMap<String, Vec<u8>>) -> Result<Vec<u8>, String> {
     let mut enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
     enc.write_all(&tar)
         .map_err(|e| format!("nén gzip lỗi: {e}"))?;
-    enc.finish().map_err(|e| format!("nén gzip lỗi: {e}"))
+    let gz = enc.finish().map_err(|e| format!("nén gzip lỗi: {e}"))?;
+    if gz.len() > vis_http::MAX_HTTP {
+        return Err(format!(
+            "gói nén vượt giới hạn tải HTTPS {} byte",
+            vis_http::MAX_HTTP
+        ));
+    }
+    Ok(gz)
 }
 
 #[cfg(test)]
@@ -471,5 +513,32 @@ mod tests {
         // Tên không ASCII không được panic khi cắt theo ký tự.
         assert_eq!(duong_index("mít"), "index/3/m/mít.json");
         assert_eq!(duong_index("mítx"), "index/mí/tx/mítx.json");
+    }
+    #[test]
+    fn st898_ustar_prefix_duong_dai_va_tran_tong_goi() {
+        let path = format!("{}/{}/vis.toml", "a".repeat(70), "b".repeat(50));
+        assert!(path.len() > 100);
+        let m = BTreeMap::from([(path, b"x".to_vec())]);
+        let gz = tao_tar_gz(&m).unwrap();
+        assert_eq!(giai_tar_gz(&gz).unwrap(), m);
+        assert!(header(&"z".repeat(120), 0).is_err());
+        let big = BTreeMap::from([("big".to_string(), vec![0u8; MAX_TAR])]);
+        let e = tao_tar_gz(&big).unwrap_err();
+        assert!(e.contains("vượt giới hạn"), "{e}");
+    }
+
+    #[test]
+    fn st898_goi_nen_vuot_tran_https_bi_tu_choi() {
+        let mut s: u32 = 0x1234_5678;
+        let mut data = Vec::with_capacity(9_000_000);
+        for _ in 0..9_000_000 {
+            s ^= s << 13;
+            s ^= s >> 17;
+            s ^= s << 5;
+            data.push((s >> 24) as u8);
+        }
+        let m = BTreeMap::from([("data.bin".to_string(), data)]);
+        let e = tao_tar_gz(&m).unwrap_err();
+        assert!(e.contains("nén vượt giới hạn"), "{e}");
     }
 }

@@ -347,6 +347,45 @@ fn ky_hop_dong(tc: &TuyChon, msg: &[u8]) -> Result<Option<String>, String> {
     Ok(Some(pkg_sig::hex_ma(&ky)))
 }
 
+/// **ST-898** — ghi tệp mới (`create_new`) rồi `sync_all`; lỗi thì dọn tmp, trước khi rename.
+fn ghi_co_sync(p: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let kq = (|| -> std::io::Result<()> {
+        let mut f = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(p)?;
+        f.write_all(bytes)?;
+        f.sync_all()
+    })();
+    if kq.is_err() {
+        let _ = std::fs::remove_file(p);
+    }
+    kq
+}
+/// **ST-898** — fsync thư mục cha (Unix) để tên tệp sau rename bền qua sự cố.
+fn dong_bo_cha(p: &Path) {
+    #[cfg(unix)]
+    if let Some(d) = p.parent() {
+        if let Ok(f) = std::fs::File::open(d) {
+            let _ = f.sync_all();
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = p;
+}
+/// **ST-898** — tệp bí mật/artifacts không bao giờ được đóng vào gói (kể cả khi thiếu `include`).
+fn la_te_cam_goi(rel: &str, khoa_ky_rel: Option<&str>) -> bool {
+    if khoa_ky_rel == Some(rel) {
+        return true;
+    }
+    let thap = rel.to_ascii_lowercase();
+    if thap.ends_with(".tar.gz") {
+        return true;
+    }
+    let ten = thap.rsplit('/').next().unwrap_or(&thap);
+    ten == ".env" || ten.starts_with(".env.") || ten == "ed25519.key"
+}
+
 fn dong_goi(cwd: &Path, tc: &TuyChon) -> Result<DongGoi, String> {
     let toml_p = cwd.join("vis.toml");
     let src =
@@ -356,10 +395,24 @@ fn dong_goi(cwd: &Path, tc: &TuyChon) -> Result<DongGoi, String> {
         return Err("`vis.toml` thiếu `[package].name`".to_string());
     }
     let entry = entry_cua(&t, cwd)?;
+    let cwd_canon = std::fs::canonicalize(cwd).unwrap_or_else(|_| cwd.to_path_buf());
+    let khoa_ky_rel = tc.sign_key.as_ref().and_then(|p| {
+        let raw = Path::new(p);
+        let abs = if raw.is_absolute() {
+            raw.to_path_buf()
+        } else {
+            cwd.join(raw)
+        };
+        let canon = std::fs::canonicalize(&abs).unwrap_or(abs);
+        canon
+            .strip_prefix(&cwd_canon)
+            .ok()
+            .map(|r| r.to_string_lossy().replace('\\', "/"))
+    });
     let ds = store::liet_ke_tat(cwd)?;
     let mut map: BTreeMap<String, Vec<u8>> = BTreeMap::new();
     for rel in ds {
-        if rel == "vis.lock" {
+        if rel == "vis.lock" || la_te_cam_goi(&rel, khoa_ky_rel.as_deref()) {
             continue;
         }
         let co_include = t.include.is_empty()
@@ -591,12 +644,13 @@ fn lenh_publish(args: &[String]) -> Result<(), String> {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let tmp_arc = arc_p.with_extension(format!("tar.gz.tmp-{}-{stamp}", std::process::id()));
-    std::fs::write(&tmp_arc, &dg.bytes)
+    ghi_co_sync(&tmp_arc, &dg.bytes)
         .map_err(|e| format!("không ghi được `{}`: {e}", tmp_arc.display()))?;
     std::fs::rename(&tmp_arc, &arc_p).map_err(|e| {
         let _ = std::fs::remove_file(&tmp_arc);
         format!("không ghi được `{}`: {e}", arc_p.display())
     })?;
+    dong_bo_cha(&arc_p);
     let mut kv = vec![
         (Value::Str("version".into()), Value::Str(dg.version.clone())),
         (Value::Str("entry".into()), Value::Str(dg.entry.clone())),
@@ -636,12 +690,13 @@ fn lenh_publish(args: &[String]) -> Result<(), String> {
     json(&root, false, &mut out);
     out.push('\n');
     let tmp = idx_p.with_extension(format!("json.tmp-{}-{stamp}", std::process::id()));
-    std::fs::write(&tmp, out.as_bytes())
+    ghi_co_sync(&tmp, out.as_bytes())
         .map_err(|e| format!("không ghi được `{}`: {e}", tmp.display()))?;
     std::fs::rename(&tmp, &idx_p).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         format!("không cập nhật được `{}`: {e}", idx_p.display())
     })?;
+    dong_bo_cha(&idx_p);
     println!("đã publish {} {} → {}", dg.name, dg.version, reg.display());
     Ok(())
 }
@@ -900,4 +955,40 @@ fn lenh_keygen(args: &[String]) -> Result<(), String> {
     println!("public key: {pub_hex}");
     println!("secret: {}", sec_p.display());
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st898_dong_goi_an_bi_mat_va_tar_gz() {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let d = std::env::temp_dir().join(format!("vis-pkg-cam-{}-{stamp}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let ghi = |rel: &str, s: &str| {
+            let p = d.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, s).unwrap();
+        };
+        ghi(
+            "vis.toml",
+            "[package]\nname = \"secret\"\nversion = \"1.0.0\"\nentry = \"src/lib.vis\"\n",
+        );
+        ghi("src/lib.vis", "pub fn f() -> int:\n    1\n");
+        ghi(".env", "TOKEN=bi-mat\n");
+        ghi(".env.local", "KEY=bi-mat\n");
+        ghi("keys/ed25519.key", "bi-mat\n");
+        ghi("out.tar.gz", "artifact\n");
+        let dg = dong_goi(&d, &TuyChon::default()).expect("dong_goi");
+        let map = archive::giai_tar_gz(&dg.bytes).unwrap();
+        assert!(map.contains_key("vis.toml") && map.contains_key("src/lib.vis"));
+        for te in [".env", ".env.local", "keys/ed25519.key", "out.tar.gz"] {
+            assert!(!map.contains_key(te), "không được đóng `{te}`");
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }

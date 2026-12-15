@@ -129,10 +129,14 @@ fn vua_duoc_cai(p: &Path) -> bool {
     if !co_marker {
         return false;
     }
-    std::fs::symlink_metadata(p)
-        .and_then(|m| m.modified())
-        .map(|t| t.elapsed().map(|d| d.as_secs() < 60).unwrap_or(true))
-        .unwrap_or(true)
+    let Ok(mt) = std::fs::symlink_metadata(p).and_then(|m| m.modified()) else {
+        return true;
+    };
+    match std::time::SystemTime::now().duration_since(mt) {
+        Ok(d) => d.as_secs() < 60,
+        // mtime tương lai chỉ miễn trong cửa sổ lệch giờ nhỏ; +năm không được giữ vĩnh viễn.
+        Err(e) => e.duration().as_secs() <= 120,
+    }
 }
 
 /// **ST-883** — tmp đang được tiến trình còn sống giữ (`<pid>-<n>-<nano>`) thì không xoá.

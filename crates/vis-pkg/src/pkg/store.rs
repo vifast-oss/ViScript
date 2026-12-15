@@ -193,6 +193,40 @@ impl GoiNoiDung {
         })
     }
 
+    /// **ST-898** — đối chiếu `entry` trong `vis.lock` với `vis.toml` thật của thư mục gói/gói
+    /// đã cài (chặn lock bị sửa trỏ sang tệp khác có sẵn trong gói).
+    pub fn kiem_entry(root: &Path, entry_mong: &str) -> Result<(), String> {
+        let toml_path = root.join("vis.toml");
+        let src = std::fs::read_to_string(&toml_path)
+            .map_err(|e| format!("không đọc được `{}`: {e}", toml_path.display()))?;
+        let t = parse_vis_toml(&src).map_err(|e| format!("{}: {e}", toml_path.display()))?;
+        let entry_thuc = t
+            .entry
+            .clone()
+            .or_else(|| {
+                ["src/main.vis", "main.vis", "src/lib.vis", "lib.vis"]
+                    .into_iter()
+                    .find(|c| root.join(c).is_file())
+                    .map(str::to_string)
+            })
+            .ok_or_else(|| {
+                format!(
+                    "gói `{}` ({}) thiếu entry trong vis.toml",
+                    t.name,
+                    root.display()
+                )
+            })?;
+        if entry_thuc != entry_mong {
+            return Err(format!(
+                "{}: gói `{}@{}` entry trong vis.lock `{entry_mong}` lệch vis.toml (`{entry_thuc}`)",
+                vis_diag::code(707),
+                t.name,
+                t.version
+            ));
+        }
+        Ok(())
+    }
+
     /// Đọc lại thư mục đã cài/bé để kiểm toàn vẹn.
     pub fn tu_thu_muc_da_cai(
         root: &Path,
@@ -200,6 +234,7 @@ impl GoiNoiDung {
         version: &str,
         entry: &str,
     ) -> Result<Self, String> {
+        Self::kiem_entry(root, entry)?;
         let ds = liet_ke_tat(root)?;
         let mut files = Vec::new();
         for rel in ds {

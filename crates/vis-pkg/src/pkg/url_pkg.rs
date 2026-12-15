@@ -46,7 +46,16 @@ fn luu_cache(bytes: &[u8], hash: &str) -> Option<std::path::PathBuf> {
     if let Some(d) = p.parent() {
         let _ = std::fs::create_dir_all(d);
     }
-    let _ = std::fs::write(&p, bytes);
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut os = p.as_os_str().to_os_string();
+    os.push(format!(".tmp-{}-{stamp}", std::process::id()));
+    let tmp = std::path::PathBuf::from(os);
+    if std::fs::write(&tmp, bytes).is_err() || std::fs::rename(&tmp, &p).is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
     Some(p)
 }
 
@@ -141,7 +150,7 @@ pub(super) fn tai_noi_dung_url(
     } else {
         tai_bytes(cat, url)?
     };
-    let (mut g, archive_sha, tree) = doc_tu_bytes(&bytes, &m.name)?;
+    let (g, archive_sha, tree) = doc_tu_bytes(&bytes, &m.name)?;
     if let Some(t) = &m.tree_sha256 {
         if t != &tree {
             return Err(format!(
@@ -168,6 +177,15 @@ pub(super) fn tai_noi_dung_url(
             m.name, m.version, g.version
         ));
     }
-    g.entry = m.entry.clone();
+    if g.entry != m.entry {
+        return Err(format!(
+            "{}: `{}@{}` entry `{}` lệch vis.toml trong archive (`{}`)",
+            vis_diag::code(707),
+            m.name,
+            m.version,
+            m.entry,
+            g.entry
+        ));
+    }
     Ok(g)
 }

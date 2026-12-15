@@ -1249,6 +1249,76 @@ fn st896_publish_dong_thoi_khong_mat_version_va_khoa_duoc_don() {
 }
 
 #[test]
+fn st898_pack_an_bi_mat_va_kiem_entry_lock() {
+    let d = tmp_dir("st898");
+    let pkg = d.join("pkg");
+    ghi(
+        &pkg.join("vis.toml"),
+        "[package]\nname = \"secret\"\nversion = \"1.0.0\"\nentry = \"src/lib.vis\"\n",
+    );
+    ghi(
+        &pkg.join("src/lib.vis"),
+        "pub fn so() -> str:\n    \"GOOD\"\n",
+    );
+    ghi(
+        &pkg.join("src/evil.vis"),
+        "pub fn so() -> str:\n    \"EVIL\"\n",
+    );
+    ghi(&pkg.join(".env"), "TOKEN=super-secret\n");
+    let (c, o, e) = vis(&pkg, &["pkg", "keygen", "-o", "keys"]);
+    assert_eq!(c, 0, "{o}{e}");
+    let (c, o, e) = vis(
+        &pkg,
+        &[
+            "pkg",
+            "pack",
+            "--sign-key",
+            "keys/ed25519.key",
+            "-o",
+            "out.tar.gz",
+        ],
+    );
+    assert_eq!(
+        c, 0,
+        "pack phải bỏ qua khoá/bí mật, không chết UTF-8: {o}{e}"
+    );
+    let reg = d.join("reg");
+    let (c, o, e) = vis(
+        &pkg,
+        &[
+            "pkg",
+            "publish",
+            "--registry",
+            reg.to_str().unwrap(),
+            "--sign-key",
+            "keys/ed25519.key",
+        ],
+    );
+    assert_eq!(c, 0, "publish sau pack phải sống: {o}{e}");
+    assert!(reg.join("index/se/cr/secret.json").is_file());
+    let app = d.join("app");
+    ghi(
+        &app.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n",
+    );
+    ghi(&app.join("src/main.vis"), "fn main():\n    pass\n");
+    let (c, o, e) = vis(
+        &app,
+        &["add", "secret", "--registry", reg.to_str().unwrap()],
+    );
+    assert_eq!(c, 0, "{o}{e}");
+    let lock = doc(&app.join("vis.lock"));
+    assert!(lock.contains("entry = \"src/lib.vis\""), "{lock}");
+    let lock2 = lock.replacen("entry = \"src/lib.vis\"", "entry = \"src/evil.vis\"", 1);
+    assert_ne!(lock2, lock);
+    std::fs::write(app.join("vis.lock"), lock2).unwrap();
+    let (c, _o, e) = vis(&app, &["sync", "--locked"]);
+    assert_eq!(c, 2, "lock entry bị sửa phải bị từ chối: {e}");
+    assert!(e.contains("VS0707") && e.contains("entry"), "{e}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn test_web_server_lib_xanh() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let d = tmp_dir("web");
