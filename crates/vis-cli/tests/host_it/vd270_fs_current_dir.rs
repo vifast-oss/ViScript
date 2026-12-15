@@ -254,6 +254,7 @@ fn main():
         &[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
+            std::ffi::OsStr::new("--interp"),
             std::ffi::OsStr::new("--fs-mock"),
             m,
             std::ffi::OsStr::new("m.vis"),

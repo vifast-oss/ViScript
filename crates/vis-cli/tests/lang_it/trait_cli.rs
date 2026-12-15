@@ -48,7 +48,7 @@ fn dispatch_inherent_hai_duong() {
         "inherent",
         "type Hop:\n    gia_tri: int\n\nimpl Hop:\n    fn gap(self) -> int:\n        self.gia_tri\n\nfn main() -> ():\n    let h: Hop = {gia_tri: 7}\n    print(h.gap())\n",
     );
-    let (_, oi, _) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (_, oi, _) = chay(&["run", "--no-strict-caps", "--interp", p.to_str().unwrap()]);
     let (_, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(oi, "7\n");
     assert_eq!(ov, oi, "vm: {ev}");
@@ -60,7 +60,7 @@ fn derives_eq_show_json_chay_that() {
         "derives",
         "type Hop derives Eq, Show, Json:\n    gia_tri: int\n\nfn main() -> ():\n    let a: Hop = {gia_tri: 1}\n    let b: Hop = {gia_tri: 1}\n    print(a == b)\n    print(a)\n",
     );
-    let (c, o, e) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (c, o, e) = chay(&["run", "--no-strict-caps", "--interp", p.to_str().unwrap()]);
     assert_eq!(c, 0, "stderr: {e}");
     assert_eq!(o, "true\nHop(gia_tri: 1)\n");
     let (c2, o2, _) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);

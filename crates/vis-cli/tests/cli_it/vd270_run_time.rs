@@ -165,7 +165,7 @@ fn dong_thoi_gian_cuoi(err: &str) -> u128 {
 fn sach_in_stdout_va_mot_dong_thoi_gian() {
     let d = tam("sach");
     let f = ghi(&d, "ok.vis", "fn main():\n    print(\"xin chao\")\n");
-    for co in [&["--time"][..], &["--time"][..]] {
+    for co in [&["--time"][..], &["--time", "--interp"][..]] {
         let (ma, out, err) = chay_tep(co, &f);
         assert_eq!(ma, 0, "co={co:?}; stderr: {err}");
         assert_eq!(out, "xin chao\n", "co={co:?}");
@@ -225,7 +225,11 @@ fn time_khong_doi_stdout_va_ma_thoat() {
 fn loi_truoc_khi_chay_khong_co_dong_thoi_gian() {
     let d = tam("loi-kieu");
     let f = ghi(&d, "type.vis", "let x: int = \"s\"\n");
-    for co in [&["--time"][..], &["--time"][..], &["--time", "--tap"][..]] {
+    for co in [
+        &["--time"][..],
+        &["--time", "--interp"][..],
+        &["--time", "--tap"][..],
+    ] {
         let (ma, out, err) = chay_tep(co, &f);
         assert_eq!(ma, 2, "co={co:?}; stderr: {err}");
         assert_eq!(out, "", "co={co:?}");
@@ -261,7 +265,7 @@ fn trap_luc_chay_van_co_dong_thoi_gian() {
         "panic.vis",
         "fn main():\n    print(\"truoc\")\n    panic(\"hỏng\")\n    print(\"sau\")\n",
     );
-    for co in [&["--time"][..], &["--time"][..]] {
+    for co in [&["--time"][..], &["--time", "--interp"][..]] {
         let (ma, out, err) = chay_tep(co, &f);
         assert_eq!(ma, 101, "trap ⇒ 101; co={co:?}; stderr: {err}");
         assert_eq!(out, "truoc\n", "co={co:?}");
@@ -281,7 +285,7 @@ fn result_err_exit_1_van_co_dong_thoi_gian() {
         "err.vis",
         "fn main() -> Result[int, str]:\n    Err(\"that bai\")\n",
     );
-    for co in [&["--time"][..], &["--time"][..]] {
+    for co in [&["--time"][..], &["--time", "--interp"][..]] {
         let (ma, out, err) = chay_tep(co, &f);
         assert_eq!(ma, 1, "co={co:?}; stderr: {err}");
         assert_eq!(out, "", "co={co:?}");
@@ -353,7 +357,10 @@ fn tap_trap_time_sau_dong_not_ok() {
 #[test]
 fn stdin_va_vm_cung_hop_dong() {
     let src = "fn main(args: list[str]):\n    print(args)\n";
-    for co in [&["--time", "--stdin"][..], &["--time", "--stdin"][..]] {
+    for co in [
+        &["--time", "--stdin"][..],
+        &["--time", "--stdin", "--interp"][..],
+    ] {
         let (ma, out, err) = chay_stdin(co, src);
         assert_eq!(ma, 0, "co={co:?}; stderr: {err}");
         assert_eq!(out, "[]\n", "co={co:?}");

@@ -76,7 +76,7 @@ fn generic_hai_kieu_cung_chuong_trinh_hai_duong() {
         "haikieu",
         "fn giu[T](x: T) -> T:\n    x\n\nfn main() -> ():\n    print(giu(1))\n    print(giu(\"a\"))\n",
     );
-    let (_, oi, _) = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
+    let (_, oi, _) = chay(&["run", "--no-strict-caps", "--interp", p.to_str().unwrap()]);
     let (_, ov, _) = chay(&["run", "--no-strict-caps", "--no-cache", p.to_str().unwrap()]);
     assert_eq!(oi, "1\na\n");
     assert_eq!(ov, oi);

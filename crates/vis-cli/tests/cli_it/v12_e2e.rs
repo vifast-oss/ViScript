@@ -174,6 +174,7 @@ fn v12_e2e_audit_caps_va_cache_source_hash_parity() {
         &[
             "run",
             "--no-strict-caps",
+            "--interp",
             "--audit-caps",
             script.to_str().unwrap(),
         ],

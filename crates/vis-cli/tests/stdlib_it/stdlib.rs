@@ -192,7 +192,7 @@ fn sai_kieu_bi_tyck_bat_tinh() {
     for (args, ma, tap) in [
         (vec!["check", p], 1, true),
         (vec!["run", "--no-strict-caps", p], 2, false),
-        (vec!["run", "--no-strict-caps", p], 2, false),
+        (vec!["run", "--no-strict-caps", "--interp", p], 2, false),
     ] {
         let k = chay(&args);
         let cd = if tap { &k.out } else { &k.err };

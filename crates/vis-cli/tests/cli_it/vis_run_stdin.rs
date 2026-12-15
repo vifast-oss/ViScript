@@ -257,7 +257,7 @@ fn stdin_rong_la_chuong_trinh_rong() {
 fn utf8_khong_hop_le_exit_2() {
     for args in [
         &["run", "--no-strict-caps", "--stdin"][..],
-        &["run", "--no-strict-caps", "--stdin"][..],
+        &["run", "--no-strict-caps", "--stdin", "--interp"][..],
         &["run", "--no-strict-caps", "--stdin", "--tap"][..],
     ] {
         let (ma, out, err) = chay(args, &[0xff, 0xfe, 0xfd]);

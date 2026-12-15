@@ -307,6 +307,7 @@ fn strict_cap_list_walk_khong_lot_dot_va_khong_treo() {
     viet_tep(&p, &src);
     let (c1, o1, e1) = vis(&[
         std::ffi::OsStr::new("run"),
+        std::ffi::OsStr::new("--interp"),
         std::ffi::OsStr::new("--strict-caps"),
         p.as_os_str(),
     ]);
