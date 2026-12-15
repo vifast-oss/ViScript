@@ -103,6 +103,10 @@ pub fn so_phien_ban(v: &str) -> Result<Vec<u64>, String> {
     }
     let mut ds = Vec::new();
     for p in v.split('.') {
+        // **ST-1135**: chỉ chữ số thập phân (chặn `+5` do parse::<u64> của Rust nhận).
+        if p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(format!("version `{v}` không phải số (phần `{p}`"));
+        }
         ds.push(
             p.parse::<u64>()
                 .map_err(|_| format!("version `{v}` không phải số (phần `{p}`"))?,

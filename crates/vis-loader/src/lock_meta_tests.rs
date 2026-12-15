@@ -221,3 +221,12 @@ fn st1074_doc_lock_tu_choi_fifo_va_thu_muc_khong_treo() {
     assert!(doc_lock(&thieu, true).is_err());
     let _ = std::fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn st1135_so_phien_ban_chi_nhan_chu_so_thap_phan() {
+    assert_eq!(so_phien_ban("1.2.3").unwrap(), vec![1, 2, 3]);
+    assert_eq!(so_phien_ban("0").unwrap(), vec![0]);
+    for bad in ["+1.2.3", "1.+2.3", "1. 2", "1..2", "", "1.", ".1", "1_2"] {
+        assert!(so_phien_ban(bad).is_err(), "phải từ chối `{bad}`");
+    }
+}
