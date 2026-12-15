@@ -129,6 +129,46 @@ fn st839_state_ben_qua_ham_va_vong_lap() {
     );
 }
 
+/// **ST-879 (VD-892/VD-902)** — đột biến `var` cấp tệp qua `if`/`elif`/`while`/`for` lồng nhau
+/// phải sống sang lượt sau, không phụ thuộc prefix chỉ giữ câu lệnh cấp tệp.
+#[test]
+fn st879_dot_bien_qua_if_elif_while_for_long_nhau() {
+    let (ma, out, err) = chay_vis(
+        &["repl"],
+        "\
+var c = 0
+let n = 0
+if c == 0:
+    c = 1
+if false:
+    c = 99
+elif c == 1:
+    c = 2
+else:
+    c = 50
+
+c
+while c < 5:
+    c = c + 1
+
+c
+for i in 0..3:
+    if i % 2 == 0:
+        c = c + 10
+    else:
+        c = c + 1
+
+c
+:quit
+",
+    );
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(
+        out, "=> 2 : int\n=> 5 : int\n=> 26 : int\n",
+        "stdout: {out:?} stderr: {err:?}"
+    );
+}
+
 /// **ST-839** — khai báo mới dựa trên state đã đột biến phải giữ đúng giá trị qua lượt.
 #[test]
 fn st839_khai_bao_moi_doc_state_da_dot_bien() {

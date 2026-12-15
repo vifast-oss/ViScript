@@ -33,7 +33,7 @@
 #
 # Mã thoát: 0 xanh · 1 lệnh trên host trả lỗi · 2 dùng sai (`--check-sync`: 2 = thiếu mục) ·
 #           3 BLOCKED-ENV (không có nền Linux)
-set -uo pipefail
+set -euo pipefail
 
 # **ST-151 (nợ #135)**: danh sách đồng bộ là MỘT nguồn ở đây. `sync_tree()` chỉ đọc hai biến này,
 # `--check-sync` in trạng thái từng mục tại `$REPO_ROOT` — đừng thêm đường dẫn rải rác trong code.
@@ -59,7 +59,7 @@ ssh_ok() {
 }
 
 find_docker() {
-    [ -n "$docker_bin" ] && return 0
+    if [ -n "$docker_bin" ]; then return 0; fi
     local c
     for c in docker podman nerdctl; do
         if command -v "$c" >/dev/null 2>&1; then docker_bin="$c"; return 0; fi
@@ -284,7 +284,7 @@ cmd_setup() {
     out="$(setup_body)" || return $?
     printf '%s\n' "$out"
     echo "sha256: $(printf '%s\n' "$out" | sha256_stdin)"
-    [ -n "$log" ] && write_log "$out" "$log"
+    if [ -n "$log" ]; then write_log "$out" "$log"; fi
     return 0
 }
 
@@ -304,13 +304,13 @@ cmd_probe() {
         docker) build_image; out="$(probe_body | docker_run bash -s)" || die 1 "probe trong container lỗi" ;;
     esac
     printf '%s\n' "$out"
-    [ -n "$log" ] && write_log "$out" "$log"
+    if [ -n "$log" ]; then write_log "$out" "$log"; fi
     return 0
 }
 
 cmd_run() {
     [ $# -gt 0 ] || die 2 "run: cần lệnh"
-    [ "$1" = "--" ] && shift
+    if [ "$1" = "--" ]; then shift; fi
     # **ST-314a (hậu-kiểm low-peak)**: `run --` (không có lệnh) từng chạy `ssh ... &&` rỗng ⇒ exit 0 giả.
     [ $# -gt 0 ] || die 2 "run: cần lệnh sau '--'"
     pick_backend

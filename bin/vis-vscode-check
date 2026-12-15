@@ -138,9 +138,23 @@ kw_words = set()
 for pat in kw_pats:
     if isinstance(pat, dict) and "match" in pat:
         kw_words.update(re.findall(r"[a-z]+", pat["match"]))
-missing_kw = [k for k in keywords if k not in kw_words]
+# `alias`/`newtype` vẫn trong bảng KEYWORDS của lexer nhưng parser đã từ chối từ
+# VD-291/ADR-024 nên grammar gỡ khỏi tô sáng (ST-879).
+missing_kw = [k for k in keywords if k not in kw_words and k not in {"alias", "newtype"}]
 if missing_kw:
     fail(f"grammar thiếu từ khoá của lexer: {', '.join(missing_kw)}")
+tm_txt = open(tm_path, encoding="utf-8").read()
+for must in ["from", "as", "bench", "assert_eq", "assert_ne", "assert_err", "ProcOut", "SqlValue", "RowSet", "weak"]:
+    if must not in tm_txt:
+        fail(f"grammar thiếu token bắt buộc ST-879: {must}")
+for gone in ["alias", "newtype"]:
+    if re.search(r"\b" + gone + r"\b", tm_txt):
+        fail(f"grammar còn từ khoá di sản ST-879: {gone}")
+kw_txt = " ".join(str(p.get("match", "")) for p in kw_pats if isinstance(p, dict))
+if not ("pub" in kw_txt and "test" in kw_txt):
+    fail("grammar thiếu pattern pub(test)")
+if not re.search(r"\(test\|bench\)", tm_txt):
+    fail("grammar thiếu regex tên hàm cho test fn/bench fn")
 str_pats = tm.get("repository", {}).get("strings", {}).get("patterns", [])
 if not any(isinstance(p, dict) and p.get("begin") == '"' and p.get("end") == '"' for p in str_pats):
     fail('grammar thiếu chuỗi begin/end `"` (tokenizer chuỗi sẽ vỡ)')

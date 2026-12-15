@@ -3,8 +3,9 @@
 //! **thư mục** (và toàn `test/`). Ba ca mạnh: trước ST-77 fmt **bail out** `.vish`, **không nhận**
 //! thư mục, và làm **mất thụt lề** khối `cmd` nếu chỉ dùng render script.
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 fn tam(tag: &str) -> PathBuf {
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -21,6 +22,29 @@ fn vis(args: &[&str]) -> (i32, String, String) {
         .args(args)
         .output()
         .expect("chạy `vis`");
+    (
+        o.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&o.stdout).to_string(),
+        String::from_utf8_lossy(&o.stderr).to_string(),
+    )
+}
+
+fn vis_stdin(cwd: &Path, args: &[&str], stdin: &str) -> (i32, String, String) {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .current_dir(cwd)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn vis");
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(stdin.as_bytes())
+        .unwrap();
+    let o = child.wait_with_output().expect("wait");
     (
         o.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&o.stdout).to_string(),
@@ -73,6 +97,43 @@ fn fmt_check_toan_bo_test() {
     let (ma, out, err) = vis(&["fmt", "--check", viscript.join("test").to_str().unwrap()]);
     assert_eq!(ma, 0, "stdout: {out}\nstderr: {err}");
     assert_eq!(out, "", "không được còn tệp lệch");
+}
+
+/// **ST-879**: `vis fmt --normalize-use` (stdin + tệp + `--check`) gom `use std:` và hỗ trợ
+/// `pub(test)`, idempotent.
+#[test]
+fn fmt_normalize_use_stdin_tep_va_check() {
+    let d = tam("norm-use");
+    let p = d.join("a.vis");
+    let src = "use std/str\nuse std/fs\npub(test) fn f() -> int:\n  return 1\n";
+    std::fs::write(&p, src).expect("ghi");
+    let (c, o, e) = vis_stdin(
+        &d,
+        &["fmt", "--stdin", "--normalize-use", "--normalize-space"],
+        src,
+    );
+    assert_eq!(c, 0, "stderr: {e}");
+    let muon = "use std: fs, str\npub(test) fn f() -> int:\n    return 1\n";
+    assert_eq!(o, muon, "stdout normalize-use");
+    let (c2, o2, e2) = vis_stdin(
+        &d,
+        &["fmt", "--stdin", "--normalize-use", "--normalize-space"],
+        &o,
+    );
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert_eq!(o2, o, "idempotent");
+    let (c, _, e) = vis(&[
+        "fmt",
+        "--normalize-use",
+        "--normalize-space",
+        "--write",
+        p.to_str().unwrap(),
+    ]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert_eq!(std::fs::read_to_string(&p).expect("đọc"), muon, "ghi tệp");
+    let (c, out, e) = vis(&["fmt", "--check", "--normalize-use", p.to_str().unwrap()]);
+    assert_eq!(c, 0, "stderr: {e}; stdout: {out}");
+    let _ = std::fs::remove_dir_all(&d);
 }
 
 /// **ST-868b (VD-894)**: `.vish` vùng khai báo có `use` nhóm `:` + `from ... use ... as` — giữ

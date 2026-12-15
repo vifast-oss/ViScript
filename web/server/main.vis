@@ -17,24 +17,13 @@
 # STATIC_DIR (mặc định ./web/dist), SITE_HOST (mặc định viscript.vifast.org).
 # Chạy: ./vis run --no-strict-caps web/server/main.vis
 
-use std/bytes
-use std/crypto
-use std/env
-use std/fs
-use std/http
-use std/io
-use std/list
-use std/map
-use std/sqlite
-use std/str
-use std/time
-use std/url
+use std: bytes, crypto, env, fs, http, io, list, map, sqlite, str, time, url
 from ./lib/db use mo
 from ./lib/i18n use tai_i18n
 from ./lib/headers use bao_mat
-from ./lib/util use admin_trang_thai, chuan_hoa_duong, client_ip, cookie_gia_tri, co_the_chuyen_ngon_ngu, duong_dich, hdr, kieu_noi_dung, la_nhi_phan, la_tap_tin, la_thu_muc, next_an_toan, phan_tich_form
+from ./lib/util use admin_trang_thai, chuan_hoa_duong, client_ip, co_the_chuyen_ngon_ngu, cookie_gia_tri, duong_dich, hdr, kieu_noi_dung, la_nhi_phan, la_tap_tin, la_thu_muc, next_an_toan, phan_tich_form
 from ./lib/tracking use doan_ngon_ngu, ghi_luot
-from ./lib/auth use cookie_phien, gioi_han_login, ghi_lan_login, phien_hop_le, PORTAL_CSS, trang_login
+from ./lib/auth use PORTAL_CSS, cookie_phien, ghi_lan_login, gioi_han_login, phien_hop_le, trang_login
 from ./lib/admin use csv_export, csv_stats, trang_admin
 from ./lib/ssr use render_trang, tai_ma
 

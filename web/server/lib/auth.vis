@@ -1,13 +1,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/auth.vis - Phiên đăng nhập HMAC, rate-limit và trang `/login`.
 
-use std/crypto
-use std/map
-use std/sqlite
-use std/str
-use std/time
+use std: crypto, map, sqlite, str, time
 from std/sqlite use SqlValue
-from ./util use cookie_gia_tri, tim, ip_hash
+from ./util use cookie_gia_tri, ip_hash, tim
 
 fn bi_mat(site: str, password: str, salt_env: str) -> str:
     crypto.sha256(site + "|" + password + "|" + salt_env)

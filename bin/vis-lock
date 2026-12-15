@@ -30,7 +30,7 @@
 # Vi du:
 #   bin/vis-lock -- env VIS_TASK_ID=176 bin/vis-soak --log "$PWD/agent/archive/journal-pre-v040/st176-soak-macos.log" --append
 #   bin/vis-lock --timeout 60 --log /tmp/do.log -- sh -c 'time cargo test -p vis-interp'
-set -u
+set -eu
 
 usage() {
     cat >&2 <<'USAGE'

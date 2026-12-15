@@ -48,20 +48,22 @@
     },
     "keywords": {
       "patterns": [
-        { "name": "keyword.control.viscript", "match": "\\b(if|else|elif|for|while|match|return|break|continue|in|and|or|not|loop|scope|has|await|async|spawn|panic|assert)\\b" },
-        { "name": "keyword.other.viscript", "match": "\\b(fn|cmd|test|let|var|const|type|enum|trait|impl|use|pub|extern|with|derives|dyn|alias|newtype|ref|self)\\b" },
+        { "name": "storage.modifier.viscript", "match": "\\bpub\\s*\\(\\s*test\\s*\\)" },
+        { "name": "keyword.control.viscript", "match": "\\b(if|else|elif|for|while|match|return|break|continue|in|and|or|not|loop|scope|has|await|async|spawn|panic|assert_eq|assert_ne|assert_err|assert)\\b" },
+        { "name": "keyword.other.viscript", "match": "\\b(from|as|bench|weak)\\b" },
+        { "name": "keyword.other.viscript", "match": "\\b(fn|cmd|test|let|var|const|type|enum|trait|impl|use|pub|extern|with|derives|dyn|ref|self)\\b" },
         { "name": "constant.language.viscript", "match": "\\b(true|false|none|None|Some|Ok|Err)\\b" },
         { "name": "keyword.operator.viscript", "match": "\\|>" }
       ]
     },
     "types": {
       "patterns": [
-        { "name": "storage.type.viscript", "match": "\\b(int|float|bool|str|list|map|tuple|cap|Result|Option|Json|set|stream|bytes|Error|Span|Chan|Task)\\b" }
+        { "name": "storage.type.viscript", "match": "\\b(int|float|bool|str|list|map|tuple|cap|Result|Option|Json|set|stream|bytes|Error|Span|Chan|Task|ProcOut|SqlValue|RowSet|weak)\\b" }
       ]
     },
     "functions": {
       "patterns": [
-        { "name": "entity.name.function.viscript", "match": "\\b(fn|cmd|test)\\s+([A-Za-z_][A-Za-z0-9_]*)" , "captures": { "2": { "name": "entity.name.function.viscript" } } }
+        { "name": "entity.name.function.viscript", "match": "\\b(?:(test|bench)\\s+)?(fn|cmd)\\s+([A-Za-z_][A-Za-z0-9_]*)", "captures": { "3": { "name": "entity.name.function.viscript" } } }
       ]
     }
   }

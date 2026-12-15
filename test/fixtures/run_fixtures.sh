@@ -17,7 +17,7 @@ REAL_GREP="$(command -v grep)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..46"
+echo "1..57"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -56,6 +56,20 @@ expect_exit3() {
         echo "ok $n - $name BLOCKED-ENV exit 3 ($want)"
     else
         echo "not ok $n - $name exit 3 nhưng sai lý do"; sed 's/^/    /' "$tmp/out"; bad=$((bad + 1))
+    fi
+}
+# **ST-879 (bin-hardening đợt 3 B)**: fail-injection cho script bật `set -e` —
+# chờ lệnh đỏ (rc ≠ 0) và, nếu có, thông điệp chẩn đoán khớp (want rỗng = chỉ cần đỏ).
+expect_fail_b() {
+    n=$((n + 1))
+    local name="$1" want="$2"
+    shift 2
+    if "$@" >"$tmp/out" 2>&1; then
+        echo "not ok $n - $name KHÔNG bị bắt"; bad=$((bad + 1))
+    elif [ -z "$want" ] || grep -q "$want" "$tmp/out"; then
+        echo "ok $n - $name (${want:-đỏ đúng})"
+    else
+        echo "not ok $n - $name bị bắt nhưng sai lý do"; sed 's/^/    /' "$tmp/out"; bad=$((bad + 1))
     fi
 }
 expect_ok_dev() {
@@ -460,5 +474,77 @@ chmod +x "$tmp/45/stubbin/rustc"
 expect_exit3 "A6: vis-wasm-suite thiếu runtime" "BLOCKED-ENV: không có wasmtime" \
     env PATH="$tmp/45/stubbin:$PATH" RUSTC="$tmp/45/stubbin/rustc" CARGO=true \
     python3 "$tmp/45/bin/vis-wasm-suite" --preflight --runtime wasmtime
+
+# --- **ST-879 (bin-hardening đợt 3 B)**: fail-injection `set -e` cho từng script cổng ---
+# 47) bin/vis: thiếu _vis-toolchain.sh ⇒ `source` lỗi phải dừng ngay (rc=1), không đi tiếp tới exit 78.
+mkdir -p "$tmp/47/bin"
+cp "$VIS_ROOT/bin/vis" "$tmp/47/bin/vis"
+expect_fail_b "B: vis source hỏng dừng ngay" "_vis-toolchain" bash "$tmp/47/bin/vis" explain VS0107
+# 48) bin/vis-dev: `dirname` hỏng ⇒ VIS_ROOT hỏng, source thiếu ⇒ dừng (không thành exit 78).
+mkdir -p "$tmp/48/stubbin" "$tmp/48/root"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/48/stubbin/dirname"; chmod +x "$tmp/48/stubbin/dirname"
+expect_fail_b "B: vis-dev dirname hỏng bị bắt" "_vis-toolchain" \
+    env PATH="$tmp/48/stubbin:$PATH" bash "$DEV" rules --root "$tmp/48/root"
+# 49) bin/vis-lock: `cat` hỏng khi dựng PYCODE ⇒ dừng (trước đây chạy python rỗng exit 0).
+mkdir -p "$tmp/49/stubbin"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/49/stubbin/cat"; chmod +x "$tmp/49/stubbin/cat"
+expect_fail_b "B: vis-lock cat hỏng bị bắt" "" \
+    env PATH="$tmp/49/stubbin:$PATH" bash "$VIS_ROOT/bin/vis-lock" -- true
+# 50) bin/vis-remote: `mktemp` hỏng ở đầu ⇒ die 3 rõ.
+mkdir -p "$tmp/50/stubbin"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/50/stubbin/mktemp"; chmod +x "$tmp/50/stubbin/mktemp"
+expect_fail_b "B: vis-remote mktemp hỏng bị bắt" "không tạo được thư mục tạm" \
+    env PATH="$tmp/50/stubbin:$PATH" bash "$VIS_ROOT/bin/vis-remote" --hosts
+# 51) bin/vis-release: `awk` đọc version hỏng ⇒ thông điệp rõ (không chết mơ hồ).
+mkdir -p "$tmp/51/stubbin"
+printf '#!/bin/sh\nexit 2\n' >"$tmp/51/stubbin/awk"; chmod +x "$tmp/51/stubbin/awk"
+expect_fail_b "B: vis-release awk hỏng bị bắt" "không đọc được version" \
+    env PATH="$tmp/51/stubbin:$PATH" bash "$VIS_ROOT/bin/vis-release" --dry-run
+# 52) bin/vis-linux: backend ssh lỗi ⇒ die 3 BLOCKED-ENV.
+mkdir -p "$tmp/52/stubbin"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/52/stubbin/ssh"; chmod +x "$tmp/52/stubbin/ssh"
+expect_fail_b "B: vis-linux ssh hỏng bị bắt" "không ssh được" \
+    env VIS_LINUX_BACKEND=ssh VIS_LINUX_SSH=fake PATH="$tmp/52/stubbin:$PATH" \
+    bash "$VIS_ROOT/bin/vis-linux" probe
+# 53) bin/vis-status: `sed` in bảng job hỏng ⇒ dừng non-zero (trước đây nuốt lỗi rồi exit 0).
+mkdir -p "$tmp/53/bin" "$tmp/53/agent/JOURNAL" "$tmp/53/stubbin"
+cp "$VIS_ROOT/bin/vis-status" "$tmp/53/bin/vis-status"
+cat >"$tmp/53/bin/vis-jobs" <<'EOS'
+#!/bin/sh
+printf 'PID CMD\n123 cargo build\n'
+EOS
+chmod +x "$tmp/53/bin/vis-jobs"
+printf '#!/bin/sh\nfor a in "$@"; do case "$a" in "s/^/  /") exit 1;; esac; done\nexec "%s" "$@"\n' "$REAL_SED" >"$tmp/53/stubbin/sed"
+chmod +x "$tmp/53/stubbin/sed"
+expect_fail_b "B: vis-status sed hỏng bị bắt" "" \
+    env PATH="$tmp/53/stubbin:$PATH" bash "$tmp/53/bin/vis-status"
+# 54) bin/vis-targets: `tr` hỏng sau khi lấy metadata ⇒ báo không đọc được, exit 2.
+mkdir -p "$tmp/54/bin" "$tmp/54/stubbin"
+cp "$VIS_ROOT/bin/vis-targets" "$tmp/54/bin/vis-targets"
+printf '[workspace]\nmembers = ["crates/x"]\n' >"$tmp/54/Cargo.toml"
+cat >"$tmp/54/stubbin/cargo" <<'EOS'
+#!/bin/sh
+case "$*" in *metadata*) echo '{"packages":[{"name":"x"}]}' ;; *) exit 0 ;; esac
+EOS
+chmod +x "$tmp/54/stubbin/cargo"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/54/stubbin/tr"; chmod +x "$tmp/54/stubbin/tr"
+expect_fail_b "B: vis-targets tr hỏng bị bắt" "không đọc được workspace metadata" \
+    env PATH="$tmp/54/stubbin:$PATH" CARGO="$tmp/54/stubbin/cargo" bash "$tmp/54/bin/vis-targets"
+# 55) bin/vis-soak: vòng gate đỏ (exit 7) ⇒ dừng đúng mã 7 + ghi log, không chạy tiếp vòng sau.
+mkdir -p "$tmp/55/bin" "$tmp/55/tmp"
+cp "$VIS_ROOT/bin/vis-soak" "$tmp/55/bin/vis-soak"
+printf '#!/bin/sh\nexit 7\n' >"$tmp/55/vis-dev"; chmod +x "$tmp/55/vis-dev"
+expect_fail_b "B: vis-soak vòng đỏ dừng" "DỪNG ở gate-1" \
+    env VIS_SOAK_TMPDIR="$tmp/55/tmp" bash "$tmp/55/bin/vis-soak" --log "$tmp/55/soak.log"
+# 56) bin/vis-dag-check: `mktemp` hỏng ⇒ exit 2 + thông điệp rõ.
+mkdir -p "$tmp/56/stubbin"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/56/stubbin/mktemp"; chmod +x "$tmp/56/stubbin/mktemp"
+expect_fail_b "B: vis-dag-check mktemp hỏng bị bắt" "không tạo được tệp tạm metadata" \
+    env PATH="$tmp/56/stubbin:$PATH" CARGO=true bash "$VIS_ROOT/bin/vis-dag-check"
+# 57) bin/vis-gc-targets: `df` hỏng ⇒ từ chối dọn (exit 3), không coi đĩa rỗng/đủ.
+mkdir -p "$tmp/57/stubbin"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/57/stubbin/df"; chmod +x "$tmp/57/stubbin/df"
+expect_fail_b "B: vis-gc-targets df hỏng bị bắt" "không đọc được dung lượng trống" \
+    env PATH="$tmp/57/stubbin:$PATH" bash "$VIS_ROOT/bin/vis-gc-targets"
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"

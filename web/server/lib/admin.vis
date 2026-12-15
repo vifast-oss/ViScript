@@ -1,11 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/admin.vis - Dashboard `/admin` không JS và xuất CSV.
 
-use std/list
-use std/map
-use std/sqlite
-use std/str
-use std/time
+use std: list, map, sqlite, str, time
 from std/sqlite use SqlValue
 from ./tracking use ngay_gio
 from ./auth use thanh_admin
@@ -301,4 +297,3 @@ pub fn csv_export(db: str, site: str) -> str:
                 vals = list.concat(vals, [o_csv(cot_chu(dong, i))])
         out = out + str.join(vals, ",") + "\n"
     out
-

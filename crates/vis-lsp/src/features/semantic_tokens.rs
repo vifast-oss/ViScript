@@ -87,13 +87,27 @@ struct Khung {
     callee: Option<u32>,
 }
 
+/// **ST-879**: token `test` nằm trong `pub(test)` (không phải tên hàm/biến).
+fn la_test_pub_test(toks: &[Token], idx: usize) -> bool {
+    let Some(t) = toks.get(idx) else {
+        return false;
+    };
+    t.kind == Kind::Ident
+        && t.text == "test"
+        && idx >= 2
+        && toks[idx - 1].is_punct("(")
+        && toks[idx - 2].kind == Kind::Kw
+        && toks[idx - 2].text == "pub"
+}
+
 /// Token `Ident` trực tiếp (lá của chính node, không vào node con) theo thứ tự nguồn.
 fn ident_truc_tiep<'a>(n: &'a Node, toks: &'a [Token]) -> impl Iterator<Item = u32> + 'a {
     n.elems.iter().filter_map(move |e| match e {
-        Elem::Token(i) => toks
-            .get(*i as usize)
-            .filter(|t| t.kind == Kind::Ident)
-            .map(|_| *i),
+        Elem::Token(i) => {
+            let idx = *i as usize;
+            let t = toks.get(idx)?;
+            (t.kind == Kind::Ident && !la_test_pub_test(toks, idx)).then_some(*i)
+        }
         Elem::Node(_) => None,
     })
 }
@@ -127,7 +141,11 @@ fn duyet(n: &Node, cha: &mut Vec<Khung>, toks: &[Token], vai: &mut [Option<u8>])
             Elem::Token(i) => {
                 let idx = *i as usize;
                 if toks.get(idx).is_some_and(|t| t.kind == Kind::Ident) {
-                    vai[idx] = phan_loai(idx as u32, cha);
+                    vai[idx] = if la_test_pub_test(toks, idx) {
+                        Some(KW)
+                    } else {
+                        phan_loai(idx as u32, cha, toks)
+                    };
                 }
             }
             Elem::Node(c) => duyet(c, cha, toks, vai),
@@ -137,7 +155,7 @@ fn duyet(n: &Node, cha: &mut Vec<Khung>, toks: &[Token], vai: &mut [Option<u8>])
 }
 
 /// Vai trò của token `Ident` `idx` theo khung **gần nhất** có luật; mặc định `variable`.
-fn phan_loai(idx: u32, cha: &[Khung]) -> Option<u8> {
+fn phan_loai(idx: u32, cha: &[Khung], toks: &[Token]) -> Option<u8> {
     for k in cha.iter().rev() {
         match k.kind {
             // Mọi định danh trong cây kiểu là `type` (trừ tên trường do `TypeField` chặn dưới).
@@ -152,6 +170,18 @@ fn phan_loai(idx: u32, cha: &[Khung]) -> Option<u8> {
             | NodeKind::OptField => {
                 if k.ten_dau == Some(idx) {
                     return Some(VAR);
+                }
+            }
+            // **ST-879** — `from` là từ khoá theo ngữ cảnh đầu `FromUseDecl`.
+            NodeKind::FromUseDecl => {
+                if k.ten_dau == Some(idx) {
+                    return Some(KW);
+                }
+            }
+            // **ST-879** — `as` là từ khoá theo ngữ cảnh trong mục `use`/`from`.
+            NodeKind::UseItem => {
+                if toks.get(idx as usize).is_some_and(|t| t.text == "as") {
+                    return Some(KW);
                 }
             }
             // Tên hàm/phương thức (kể cả `cmd`/`extern cmd`).

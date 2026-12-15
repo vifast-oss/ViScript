@@ -122,8 +122,8 @@ fn vis_linux_hop_le_va_hai_bien_nam_o_dau_tep() {
         "thiếu dòng SPDX `#`"
     );
     assert!(
-        s.lines().any(|l| l.trim_end() == "set -u"),
-        "thiếu `set -u`"
+        s.lines().any(|l| l.trim_end() == "set -euo pipefail"),
+        "thiếu `set -euo pipefail`"
     );
     // "Một nguồn ở đầu tệp": cả hai biến phải khai báo TRƯỚC `sync_tree()`.
     let dong_sync_tree = so_dong(&s, "sync_tree() {");

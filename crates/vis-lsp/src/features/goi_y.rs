@@ -273,24 +273,36 @@ fn goi_y_module(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
     let recv = nhan_sau_cham(text, byte)?;
     let recv_trim = recv.trim();
     // **ST-872b (VD-896)**: ưu tiên khóa đường dẫn đầy đủ `web.router` cho sub-namespace.
-    let khoa_ns = kq
-        .ns_goi_y
-        .iter()
-        .find(|(a, _)| a == recv_trim)
-        .or_else(|| {
-            let ten = recv_trim.rsplit('.').next()?.trim();
-            kq.ns_goi_y.iter().find(|(a, _)| a == ten)
-        });
+    let tim_ns = |ds: &[(String, Vec<GoiY>)], khoa: &str| -> Option<Vec<GoiY>> {
+        ds.iter()
+            .find(|(a, _)| a == khoa)
+            .or_else(|| {
+                let ten = khoa.rsplit('.').next()?.trim();
+                ds.iter().find(|(a, _)| a == ten)
+            })
+            .map(|(_, m)| m.clone())
+    };
+    let mut nhom = tim_ns(&kq.ns_goi_y, recv_trim);
+    // **ST-879**: `pub(test)` chỉ gợi ý khi con trỏ ở trong `test fn`/`bench fn`.
+    if super::phan_tich::trong_test_fn(&kq.hir, byte) {
+        if let Some(them) = tim_ns(&kq.ns_goi_y_test, recv_trim) {
+            match &mut nhom {
+                Some(m) => m.extend(them),
+                None => nhom = Some(them),
+            }
+        }
+    }
     let ten = ten_cuoi_sau_cham(text, byte)?;
     // **ST-868 (VD-894)**: namespace đã `use` (kể cả `as` / `../` / thư mục con) ⇒ gợi ý thành
     // viên của đúng module đích (`use ./util as u` ⇒ `u.`; `use std/fs as f` ⇒ `f.`).
-    if let Some((_, members)) = khoa_ns {
+    if let Some(members) = nhom {
         let mut ds: Vec<GoiY> = members
             .iter()
             .filter(|g| g.label.starts_with(tien_to))
             .cloned()
             .collect();
         ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));
+        ds.dedup_by(|a, b| a.label == b.label);
         ds.truncate(200);
         return Some(ds);
     }
@@ -401,6 +413,18 @@ pub fn ds_goi_y(kq: &KetQua, byte: usize) -> Vec<GoiY> {
                 kind: it.kind,
                 detail: it.detail.clone(),
             });
+        }
+    }
+    // **ST-879**: item `pub(test)` nhập từ module cục bộ — chỉ hiện trong `test fn`/`bench fn`.
+    if super::phan_tich::trong_test_fn(&kq.hir, byte) {
+        for it in &kq.items_test {
+            if da_co.insert(it.label.clone()) {
+                ds.push(GoiY {
+                    label: it.label.clone(),
+                    kind: it.kind,
+                    detail: it.detail.clone(),
+                });
+            }
         }
     }
     for (ten, _ty) in &kq.bien {

@@ -12,7 +12,7 @@
 # An toàn: KHÔNG bao giờ xoá `target/` của chính repo hiện tại; bỏ qua worktree đang có tiến
 # trình nhắc tới đường dẫn; chỉ xoá khi HEAD của worktree đã là tổ tiên của `main` (đã merge)
 # **hoặc** `target/` cũ hơn `--age-days`; không đụng nguồn/log.
-set -u
+set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 APPLY=0
 FORCE=0
@@ -35,7 +35,7 @@ done
 case "$MIN_FREE_GB$TARGET_FREE_GB$AGE_DAYS" in *[!0-9]*) echo "vis-gc-targets: tham số phải là số nguyên" >&2; exit 2 ;; esac
 
 free_gb() { df -Pk "$REPO" 2>/dev/null | awk 'NR==2 { printf "%d", $4 / 1024 / 1024 }'; }
-free="$(free_gb)"
+free="$(free_gb)" || free=""
 # **ST-314a (hậu-kiểm low-peak)**: `df` lỗi/không đọc được ⇒ `free` rỗng; trước đây `[ "" -ge 10 ]` chỉ in
 # "integer expected" rồi tiếp tục (kể cả `--apply`) như thể đĩa đã đủ. Từ chối rõ.
 case "$free" in
@@ -85,8 +85,8 @@ for wt in ${worktrees[@]+"${worktrees[@]}"}; do
     # **VD-764 A6**: `grep` hỏng (rc 2) từng bị coi là "không khớp" ⇒ có thể xoá `target/`
     # đang build. Tách 2 bước, rc 2 ⇒ từ chối dọn.
     grep_ps="$(mktemp "${TMPDIR:-/tmp}/vis-gc-ps.XXXXXX")" || { echo "vis-gc-targets: không tạo được tệp tạm" >&2; exit 3; }
-    printf '%s\n' "$ps_args" | grep -F -- "$wt_real" >"$grep_ps" 2>/dev/null
-    g_rc=$?
+    g_rc=0
+    printf '%s\n' "$ps_args" | grep -F -- "$wt_real" >"$grep_ps" 2>/dev/null || g_rc=$?
     if [ "$g_rc" -eq 2 ]; then
         echo "vis-gc-targets: grep lỗi — không kiểm được worktree đang dùng; từ chối dọn" >&2
         rm -f "$grep_ps"
@@ -116,7 +116,7 @@ for wt in ${worktrees[@]+"${worktrees[@]}"}; do
             # sẽ xoá target đang build.
             pid="${pc#/proc/}"
             pid="${pid%/cwd}"
-            td="$(tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null | sed -n 's/^CARGO_TARGET_DIR=//p' | head -1)"
+            td="$(tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null | sed -n 's/^CARGO_TARGET_DIR=//p' | head -1)" || td=""
             case "$td" in
                 "")
                     ;;
@@ -153,7 +153,7 @@ for wt in ${worktrees[@]+"${worktrees[@]}"}; do
         echo "SKIP (chưa merge và chưa cũ): $wt_real"
         continue
     fi
-    size_k="$(du -sk "$t" 2>/dev/null | awk '{print $1}')"
+    size_k="$(du -sk "$t" 2>/dev/null | awk '{print $1}')" || size_k=""
     case "$size_k" in
         '' | *[!0-9]*)
             echo "vis-gc-targets: không đo được dung lượng $t (du hỏng) — tính 0, đánh dấu lỗi" >&2
@@ -175,7 +175,7 @@ for wt in ${worktrees[@]+"${worktrees[@]}"}; do
     fi
 done
 
-after="$(free_gb)"
+after="$(free_gb)" || after=""
 if [ "$APPLY" -eq 1 ]; then
     echo "vis-gc-targets: đã xoá $removed target, ước ${freed}K; free ${free}G -> ${after}G"
 else

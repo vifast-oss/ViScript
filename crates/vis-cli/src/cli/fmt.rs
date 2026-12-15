@@ -90,6 +90,8 @@ fn usage_fmt_text() -> String {
     s.push('\n');
     s.push_str("  --normalize-space: opt-in (ST-401a/ADR-009); chuẩn hoá khoảng trắng biểu thức và gom dòng trống (chỉ Mode::Script); mặc định tắt, không đổi hành vi cũ");
     s.push('\n');
+    s.push_str("  --normalize-use: opt-in (ST-879); chuẩn hoá/gom danh sách `use`/`from`/`pub use`/`pub from` (một dòng, sắp mục, khử trùng, gom tiền tố chung; chỉ Mode::Script) và chuẩn hoá `pub(test)`; mặc định tắt");
+    s.push('\n');
     s
 }
 
@@ -192,6 +194,7 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
     // **VD-270**: `--stat` — một dòng tổng hợp của stdin khi `--check`.
     let mut stat_ra = false;
     let mut normalize_space = false;
+    let mut normalize_use = false;
     let mut che_do = Mode::Script;
     let mut da_mode = false;
     let mut i = 0;
@@ -206,6 +209,7 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
             "--diff" => diff_ra = true,
             "--stat" => stat_ra = true,
             "--normalize-space" => normalize_space = true,
+            "--normalize-use" => normalize_use = true,
             "--mode" => {
                 let Some(v) = args.get(i + 1) else {
                     eprintln!("vis fmt: --mode thiếu giá trị (script|command)");
@@ -317,7 +321,10 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
         }
         return ExitCode::SUCCESS;
     }
-    let opts = vis_fmt::FmtOptions { normalize_space };
+    let opts = vis_fmt::FmtOptions {
+        normalize_space,
+        normalize_use,
+    };
     match vis_fmt::format_mode_opts(&src, che_do, opts) {
         Err(e) => {
             if stat_ra {
@@ -564,7 +571,11 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
         return run_fmt_stdin(args);
     }
     let normalize_space = args.iter().any(|a| a == "--normalize-space");
-    let opts = vis_fmt::FmtOptions { normalize_space };
+    let normalize_use = args.iter().any(|a| a == "--normalize-use");
+    let opts = vis_fmt::FmtOptions {
+        normalize_space,
+        normalize_use,
+    };
     // **VD-269**: đường tệp tự suy chế độ từ đuôi (`.vish` = command, còn lại = script);
     // `--mode` ở đây là nhầm lẫn ⇒ từ chối rõ thay vì coi là tên tệp.
     if args
@@ -657,25 +668,28 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             return usage_fmt();
         }
     }
-    let loc: Vec<String> = if json_ra || list_ra || diff_ra || stat_ra || normalize_space {
-        args.iter()
-            .filter(|a| {
-                a.as_str() != "--json"
-                    && a.as_str() != "--list"
-                    && a.as_str() != "--diff"
-                    && a.as_str() != "--stat"
-                    && a.as_str() != "--normalize-space"
-            })
-            .cloned()
-            .collect()
-    } else {
-        Vec::new()
-    };
-    let args: &[String] = if json_ra || list_ra || diff_ra || stat_ra || normalize_space {
-        &loc
-    } else {
-        args
-    };
+    let loc: Vec<String> =
+        if json_ra || list_ra || diff_ra || stat_ra || normalize_space || normalize_use {
+            args.iter()
+                .filter(|a| {
+                    a.as_str() != "--json"
+                        && a.as_str() != "--list"
+                        && a.as_str() != "--diff"
+                        && a.as_str() != "--stat"
+                        && a.as_str() != "--normalize-space"
+                        && a.as_str() != "--normalize-use"
+                })
+                .cloned()
+                .collect()
+        } else {
+            Vec::new()
+        };
+    let args: &[String] =
+        if json_ra || list_ra || diff_ra || stat_ra || normalize_space || normalize_use {
+            &loc
+        } else {
+            args
+        };
     let (mode, files): (FmtMode, &[String]) = match args.first().map(String::as_str) {
         None => return usage_fmt(),
         Some("--write") => (FmtMode::Write, &args[1..]),

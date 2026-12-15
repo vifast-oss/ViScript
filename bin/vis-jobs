@@ -11,7 +11,7 @@
 #
 # Chỉ đọc `ps`; không kill, không đổi trạng thái tiến trình. Dùng trước khi
 # `bin/vis-gc-targets --apply` hoặc trước khi dọn worktree.
-set -uo pipefail
+set -euo pipefail
 JSON=0
 CHECK=0
 PROTECT=" "
@@ -87,7 +87,7 @@ else
 fi
 
 if [ "$CHECK" -eq 1 ]; then
-    active=$(printf '%s\n' "$jobs" | awk -F'\t' '$4 != "PROTECTED" && $1 != "" { n++ } END { print n + 0 }')
+    active=$(printf '%s\n' "$jobs" | awk -F'\t' '$4 != "PROTECTED" && $1 != "" { n++ } END { print n + 0 }') || active=""
     case "$active" in
         '' | *[!0-9]*)
             echo "vis-jobs: không đếm được job nền (BLOCKED-ENV)" >&2

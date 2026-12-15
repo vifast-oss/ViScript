@@ -22,7 +22,7 @@
 # ST-300 — thêm **báo cáo** `wasm32-wasip1 (runtime)` (không phải ô cargo check): coverage
 # `test/sem` eligible + suite runtime + known gaps, để không tuyên bố "full" khi còn 2 stack
 # overflow interp. Row này **không** tham gia PASS/FAIL của hai ma trận check.
-set -uo pipefail
+set -euo pipefail
 # **ST-314a (hậu-kiểm low-peak)**: `--wasm` đo lại runtime WASI; mặc định chỉ in **mốc lần đo cuối**
 # (trước đây in hằng số 390/390, 28/28 như thể vừa đo — bằng chứng sai thời điểm).
 WASM_DO=0
@@ -115,7 +115,7 @@ check_workspace_coverage() {
     rm -f "$meta_json" "$meta_err"
     return 1
   fi
-  actual=$("$PYTHON" -c 'import json,sys; print("\n".join(sorted(p["name"] for p in json.load(sys.stdin)["packages"])))' < "$meta_json" | tr -d '\r')
+  actual=$("$PYTHON" -c 'import json,sys; print("\n".join(sorted(p["name"] for p in json.load(sys.stdin)["packages"])))' < "$meta_json" | tr -d '\r') || actual=""
   rm -f "$meta_json" "$meta_err"
   if [ -z "$actual" ]; then
     echo "vis-targets: không đọc được workspace metadata từ $MANIFEST" >&2
@@ -212,10 +212,10 @@ run_matrix() {
   return "$bad"
 }
 
-run_matrix "$CORE_LABEL" --no-default-features
-core_bad=$?
-run_matrix "$SQLITE_LABEL"
-sqlite_bad=$?
+core_bad=0
+run_matrix "$CORE_LABEL" --no-default-features || core_bad=$?
+sqlite_bad=0
+run_matrix "$SQLITE_LABEL" || sqlite_bad=$?
 
 if [ "$core_bad" -ne 0 ] || [ "$sqlite_bad" -ne 0 ]; then
   echo "vis-targets: core FAIL=$core_bad, sqlite FAIL=$sqlite_bad (ô kỳ vọng xanh bị đỏ)" >&2
@@ -225,10 +225,10 @@ echo
 if [ "$WASM_DO" = 1 ]; then
   echo "=== wasm32-wasip1 (runtime) — ĐO LẠI trong lượt này ==="
   printf '%-24s %-28s %s\n' hạng-mục target kết-quả
-  sem_out="$(cd "$ROOT" && ./bin/vis-wasm-sem 2>&1)"; sem_rc=$?
+  sem_rc=0; sem_out="$(cd "$ROOT" && ./bin/vis-wasm-sem 2>&1)" || sem_rc=$?
   # `--require-runtime`: thiếu runtime là exit 2, không được coi là "đo xong" (W4 F4).
-  suite_out="$(cd "$ROOT" && ./bin/vis-wasm-suite --require-runtime 2>&1)"; suite_rc=$?
-  conf_out="$(cd "$ROOT" && ./bin/vis-wasm-conformance 2>&1)"; conf_rc=$?
+  suite_rc=0; suite_out="$(cd "$ROOT" && ./bin/vis-wasm-suite --require-runtime 2>&1)" || suite_rc=$?
+  conf_rc=0; conf_out="$(cd "$ROOT" && ./bin/vis-wasm-conformance 2>&1)" || conf_rc=$?
   sem_sum="$(printf '%s\n' "$sem_out" | sed -n 's/^# SUMMARY /sem /p' | tail -1)"
   suite_sum="$(printf '%s\n' "$suite_out" | sed -n 's/^# tổng: /suite /p' | tail -1)"
   conf_sum="$(printf '%s\n' "$conf_out" | sed -n 's/^# tổng: /conformance /p' | tail -1)"

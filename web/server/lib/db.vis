@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/db.vis - mở SQLite, đặt PRAGMA và tạo bảng/index cho máy chủ web.
 
-use std/fs
-use std/sqlite
+use std: fs, sqlite
 
 pub fn mo(data_dir: str) -> (str, str):
     fs.mkdir_all(data_dir)

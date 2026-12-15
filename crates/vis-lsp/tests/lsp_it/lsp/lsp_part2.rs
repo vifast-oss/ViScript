@@ -1041,3 +1041,195 @@ fn lsp_completion_sub_namespace_facade_v21() {
     assert!(!body2.contains("rieng"), "lộ private: {body2}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+// ---------------------------------------------------------------------------
+// **ST-879 (VD-892/VD-902)** — LSP Module v2.1 & `pub(test)`:
+// completion/goto/highlight chỉ lộ `pub(test)` trong `test fn`; alias `from ... use ... as`
+// nhảy tới khai báo gốc.
+// ---------------------------------------------------------------------------
+
+const UTIL_PUB_TEST: &str = "\
+pub fn cong() -> int:
+    1
+pub(test) fn noi_bo() -> int:
+    2
+";
+
+#[test]
+fn lsp_completion_pub_test_chi_trong_test_fn() {
+    let d = thu_muc("pubtest-comp");
+    ghi(&d, "util.vis", UTIL_PUB_TEST);
+    {
+        let src = "use ./util\nfn san_pham():\n    util.\n";
+        let f = ghi(&d, "san_pham.vis", src);
+        let uri = uri_f(&f);
+        let vao = format!("{}{}", mo_uri(&f, src), khung(&completion(2, &uri, 2, 9)));
+        let (code, out, err) = chay(&vao);
+        assert_eq!(code, 0, "{err}");
+        let body = frame_cuoi(&out);
+        assert!(body.contains("\"label\":\"cong\""), "thiếu pub: {body}");
+        assert!(
+            !body.contains("\"label\":\"noi_bo\""),
+            "pub(test) lọt ngoài test fn: {body}"
+        );
+    }
+
+    let src_test = "use ./util\ntest fn kiem():\n    util.\n";
+    let f = ghi(&d, "kiem.vis", src_test);
+    let uri = uri_f(&f);
+    let vao = format!(
+        "{}{}",
+        mo_uri(&f, src_test),
+        khung(&completion(2, &uri, 2, 9))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "{err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains("\"label\":\"cong\""), "thiếu pub: {body}");
+    assert!(
+        body.contains("\"label\":\"noi_bo\""),
+        "thiếu pub(test) trong test fn: {body}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn lsp_pub_test_goto_va_alias_from_as() {
+    let d = thu_muc("pubtest-goto");
+    let util = ghi(&d, "util.vis", UTIL_PUB_TEST);
+    let util_uri = uri_f(&util);
+    let src = "\
+use ./util
+from ./util use cong as c
+
+test fn kiem():
+    print(util.noi_bo())
+    print(c())
+";
+    let f = ghi(&d, "main.vis", src);
+    let uri = uri_f(&f);
+    let vao = format!(
+        "{}{}",
+        mo_uri(&f, src),
+        khung(&req_vi_tri(2, "textDocument/definition", &uri, 4, 16))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "{err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(&util_uri), "goto pub(test) sai uri: {body}");
+    assert!(
+        body.contains("\"line\":2"),
+        "goto pub(test) sai dòng: {body}"
+    );
+
+    let vao2 = format!(
+        "{}{}",
+        mo_uri(&f, src),
+        khung(&req_vi_tri(2, "textDocument/definition", &uri, 5, 10))
+    );
+    let (code, out, err) = chay(&vao2);
+    assert_eq!(code, 0, "{err}");
+    let body2 = frame_cuoi(&out);
+    assert!(
+        body2.contains(&util_uri) && body2.contains("\"line\":0"),
+        "goto alias `c` phải về `cong` trong util: {body2}"
+    );
+
+    // Ngoài `test fn`, mục `pub(test)` không được goto lộ ra.
+    let src_prod = "use ./util\nfn san_pham():\n    print(util.noi_bo())\n";
+    let f2 = ghi(&d, "san_pham.vis", src_prod);
+    let uri2 = uri_f(&f2);
+    let vao3 = format!(
+        "{}{}",
+        mo_uri(&f2, src_prod),
+        khung(&req_vi_tri(2, "textDocument/definition", &uri2, 2, 17))
+    );
+    let (code, out, err) = chay(&vao3);
+    assert_eq!(code, 0, "{err}");
+    assert_eq!(
+        frame_cuoi(&out),
+        r#"{"jsonrpc":"2.0","id":2,"result":null}"#,
+        "goto pub(test) ngoài test fn phải null"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn lsp_pub_test_highlight_ten_ham() {
+    let d = thu_muc("pubtest-hl");
+    let src = "\
+pub(test) fn noi_bo() -> int:
+    return 1
+
+test fn kiem():
+    print(noi_bo())
+";
+    let f = ghi(&d, "main.vis", src);
+    let uri = uri_f(&f);
+    let vao = format!(
+        "{}{}",
+        mo_uri(&f, src),
+        khung(&req_vi_tri(
+            2,
+            "textDocument/documentHighlight",
+            &uri,
+            0,
+            13
+        ))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "{err}");
+    let body = frame_cuoi(&out);
+    assert_eq!(
+        body.matches("\"kind\":1").count(),
+        2,
+        "highlight pub(test) phải có 2 vị trí: {body}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-879**: completion với `use nhóm` (`use ./lib: a, b`) và `from ... use:` khối thụt lề.
+#[test]
+fn lsp_completion_use_nhom_module_v21() {
+    let d = thu_muc("use-nhom");
+    std::fs::create_dir_all(d.join("lib")).expect("mkdir");
+    ghi(&d, "lib/a.vis", "pub fn aa() -> int:\n    1\n");
+    ghi(&d, "lib/b.vis", "pub fn bb() -> int:\n    2\n");
+    ghi(
+        &d,
+        "util.vis",
+        "pub fn cong() -> int:\n    1\npub fn hai() -> int:\n    2\n",
+    );
+
+    let src1 = "use ./lib: a, b\nfn main():\n    a.\n";
+    let f1 = ghi(&d, "m1.vis", src1);
+    let uri1 = uri_f(&f1);
+    let (code, out, err) = chay(&format!(
+        "{}{}",
+        mo_uri(&f1, src1),
+        khung(&completion(2, &uri1, 2, 6))
+    ));
+    assert_eq!(code, 0, "{err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains("\"label\":\"aa\""),
+        "use nhóm `a.` thiếu aa: {body}"
+    );
+    assert!(!body.contains("bb"), "use nhóm `a.` lộ bb: {body}");
+
+    let src2 = "from ./util use:\n    cong, hai\nfn main():\n    h\n";
+    let f2 = ghi(&d, "m2.vis", src2);
+    let uri2 = uri_f(&f2);
+    let (code, out, err) = chay(&format!(
+        "{}{}",
+        mo_uri(&f2, src2),
+        khung(&completion(2, &uri2, 3, 5))
+    ));
+    assert_eq!(code, 0, "{err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains("\"label\":\"hai\""),
+        "from nhóm thiếu hai: {body}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}

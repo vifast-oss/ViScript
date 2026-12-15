@@ -4,7 +4,7 @@
 #   check      : fmt + clippy + rustdoc (-D warnings) + luật R1..R10 + self-test case âm + tài liệu + build
 #   gate --fast: check + L0 test
 #   nightly    : gate --fast + fuzz parser (--fuzz-minutes, mặc định 2) + vòng tròn fmt (idempotent)
-set -uo pipefail
+set -euo pipefail
 # **SỬA KÈM LÝ DO (ST-147, VD-150)**: trên Windows (psvn) python3 ghi stdout/stderr bằng bảng mã
 # console (cp1252) + backslashreplace, nên mọi chuỗi tiếng Việt của doc_examples.py / check_report.py
 # ra `ph\u1ea3i \u0111�ng …` thay vì UTF-8 ⇒ `grep` của test/fixtures/run_fixtures.sh trượt và 7 ca
@@ -48,7 +48,7 @@ fi
 if [ -z "${CARGO_BUILD_JOBS+x}" ]; then
     nproc_vis="$(getconf _NPROCESSORS_ONLN 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
     case "$nproc_vis" in '' | *[!0-9]*) nproc_vis=4 ;; esac
-    active_vis="$(ps -eo comm= 2>/dev/null | grep -Ec '^(cargo|rustc|cargo-nextest|nextest)$')"
+    active_vis="$(ps -eo comm= 2>/dev/null | grep -Ec '^(cargo|rustc|cargo-nextest|nextest)$')" || active_vis=0
     [ "${active_vis:-0}" -lt 1 ] && active_vis=1
     jobs_vis=$((nproc_vis / active_vis))
     [ "$jobs_vis" -lt 2 ] && jobs_vis=2
@@ -122,6 +122,7 @@ rule_forbidden_list() {
         return 1
     fi
     local out rc
+    rc=0
     out=$(awk -v LIST="$list" -v EXC="$except" -v ROOT="$root" '
         function rel(p) { sub("^" ROOT "/", "", p); return p }
         BEGIN {
@@ -154,8 +155,7 @@ rule_forbidden_list() {
             for (j = 1; j <= m; j++) if (index(low, exc[j]) > 0) next
             for (i = 1; i <= n; i++) if ($0 ~ pat[i]) printf "R6 %s:%d: từ khoá bị bỏ ở pha 1 (`%s`) — dùng bản mới\n", relcur, FNR, word[i]
         }
-    ' "${scan[@]}")
-    rc=$?
+    ' "${scan[@]}") || rc=$?
     # **VD-764 A6**: awk chết (rc ≠ 0) không được thành "không có vi phạm".
     if [ "$rc" -ne 0 ]; then
         [ -n "$out" ] && printf '%s\n' "$out" >&2
@@ -1146,7 +1146,11 @@ case "${1:-}" in
             esac
             i=$((i + 1))
         done
-        run_rules "$root" && echo "--- rules: OK"
+        if run_rules "$root"; then
+            echo "--- rules: OK"
+        else
+            exit 1
+        fi
         ;;
     *) usage ;;
 esac

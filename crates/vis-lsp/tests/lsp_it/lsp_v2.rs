@@ -735,3 +735,38 @@ fn rename_tham_so_trung_ten_ham_khong_cham_ten_ham() {
         "đổi nhầm tên hàm: {body}"
     );
 }
+
+/// **ST-879**: references xuyên tệp cho hàm `pub(test)` vẫn tìm thấy khai báo + lời gọi.
+#[test]
+fn references_xuyen_hai_tep_pub_test() {
+    let d = tmp("refs-pubtest");
+    let util = d.join("util.vis");
+    let main = d.join("main.vis");
+    std::fs::write(&util, "pub(test) fn noi_bo(a: int) -> int:\n    a\n").unwrap();
+    std::fs::write(
+        &main,
+        "use ./util\n\ntest fn kiem():\n    print(util.noi_bo(1))\n",
+    )
+    .unwrap();
+    let util_uri = uri_file(&util);
+    let main_uri = uri_file(&main);
+    let root_uri = uri_file(&d);
+    let util_text = std::fs::read_to_string(&util).unwrap();
+    let vao = format!(
+        "{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&util_uri, &util_text)),
+        khung(&refs_req(2, &util_uri, 0, 14))
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_id(&out, 2);
+    assert!(body.contains(&util_uri), "thiếu util: {body}");
+    assert!(body.contains(&main_uri), "thiếu main: {body}");
+}

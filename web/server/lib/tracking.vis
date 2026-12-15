@@ -1,14 +1,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/tracking.vis - Đoán ngôn ngữ, lọc bot, hash khách và ghi bảng `hits`.
 
-use std/crypto
-use std/list
-use std/map
-use std/sqlite
-use std/str
-use std/time
+use std: crypto, list, map, sqlite, str, time
 from std/sqlite use SqlValue
-from ./util use hdr, tim, cookie_gia_tri, ua_nho, client_ip
+from ./util use client_ip, cookie_gia_tri, hdr, tim, ua_nho
 
 fn la_bot(ua: str) -> bool:
     let tokens = ["bot", "crawl", "spider", "slurp", "scrape", "preview", "monitor",

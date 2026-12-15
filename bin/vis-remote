@@ -79,7 +79,7 @@
 #           (`--allow-dirty` để bỏ kiểm; chỉ dùng để chẩn đoán).
 #
 # KHÔNG đồng bộ cây nguồn (khác `bin/vis-linux`): muốn đồng bộ thì chạy `bin/vis-linux sync` trước.
-set -uo pipefail
+set -euo pipefail
 
 VIS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO_ROOT="$VIS_ROOT"
@@ -378,10 +378,10 @@ run_once() {
         printf '# ---------- HET ST-242 ----------\n'
     } >>"$log" || die 3 "không ghi được log '$log'"
 
-    truoc="$(wc -l <"$log" 2>/dev/null | tr -d ' ')"
+    truoc="$(wc -l <"$log" 2>/dev/null | tr -d ' ')" || truoc=""
     case "$truoc" in '' | *[!0-9]*) truoc=0 ;; esac
-    transport_run "$host" "$script" 2>&1 | tee -a "$log"
-    rc=$?                                   # mã của `tee`/ssh: CHỈ để chẩn đoán, không phải bằng chứng
+    rc=0
+    transport_run "$host" "$script" 2>&1 | tee -a "$log" || rc=$?  # mã ssh/tee: CHỈ để chẩn đoán, không phải bằng chứng
     # **ST-314a (hậu-kiểm low-peak)**: chỉ đọc marker trong **phần log mới của lần chạy này** — không quét lại
     # marker của lần trước khi `--log` được dùng lại (trước đây `tail -40` có thể đọc marker cũ).
     marker="$(tail -n +"$((truoc + 1))" "$log" 2>/dev/null | tr -d '\r' | sed -n 's/^vis-remote-exit=//p' | tail -1)"
@@ -422,7 +422,7 @@ read_exit_file() { # $1 host, $2 đường tuyệt đối trên máy đích
         printf '# đọc TỆP .exit (không dùng $?)\n'
         printf 'cat %s 2>/dev/null || true\n' "$(printf '%q' "$p")"
     } >"$f"
-    out="$(transport_run "$host" "$f" 2>/dev/null | tr -d '\r' | tr -d '\n')"
+    out="$(transport_run "$host" "$f" 2>/dev/null | tr -d '\r' | tr -d '\n')" || out=""
     printf '%s\n' "$out"
 }
 
@@ -434,7 +434,7 @@ remote_sha256() { # $1 host, $2 đường tuyệt đối trên máy đích
 elif command -v sha256sum >/dev/null 2>&1; then sha256sum "$f" | cut -d" " -f1
 else echo khong-co-sha256; fi'
     } >"$f"
-    out="$(transport_run "$host" "$f" 2>/dev/null | tr -d '\r' | tr -d '\n')"
+    out="$(transport_run "$host" "$f" 2>/dev/null | tr -d '\r' | tr -d '\n')" || out=""
     printf '%s\n' "${out:-?}"
 }
 
@@ -486,22 +486,22 @@ printf 'vis-remote-home: %s\n' "${STUB_HOME:-/tmp}"
 STUB
     chmod +x "$stub/ssh" || die 3 "self-test: không chmod được stub ssh"
 
-    out="$(PATH="$stub:$PATH" STUB_KERNEL=Linux "$0" mps -- true 2>&1)"; rc=$?
+    rc=0; out="$(PATH="$stub:$PATH" STUB_KERNEL=Linux "$0" mps -- true 2>&1)" || rc=$?
     if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep -q 'KHÔNG phải Darwin'; then
         ok=$((ok + 1)); echo "ok 1 - may dich tra uname=Linux => 'mps' tu choi ro (exit=$rc)"
     else
         fail=$((fail + 1)); printf 'not ok 1 - mps/Linux: rc=%s out=%s\n' "$rc" "$out"
     fi
 
-    out="$(PATH="$stub:$PATH" STUB_KERNEL=Linux "$0" macos -- true 2>&1)"; rc=$?
+    rc=0; out="$(PATH="$stub:$PATH" STUB_KERNEL=Linux "$0" macos -- true 2>&1)" || rc=$?
     if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep -q 'KHÔNG phải Darwin'; then
         ok=$((ok + 1)); echo "ok 2 - alias 'macos' cung tu choi (exit=$rc)"
     else
         fail=$((fail + 1)); printf 'not ok 2 - macos/Linux: rc=%s out=%s\n' "$rc" "$out"
     fi
 
-    out="$(PATH="$stub:$PATH" STUB_KERNEL=Darwin STUB_HOME="$TMPDIR_VR" \
-        "$0" mps --log "$TMPDIR_VR/selftest-darwin.log" -- true 2>&1)"; rc=$?
+    rc=0; out="$(PATH="$stub:$PATH" STUB_KERNEL=Darwin STUB_HOME="$TMPDIR_VR" \
+        "$0" mps --log "$TMPDIR_VR/selftest-darwin.log" -- true 2>&1)" || rc=$?
     # Bất biến cần kiểm: cổng Darwin **không** từ chối khi máy đích trả Darwin (rc ≠ 0 sau đó là
     # chuyện của ssh/`.exit`, KHÔNG phải của cổng Darwin).
     if ! printf '%s\n' "$out" | grep -q 'KHÔNG phải Darwin'; then
@@ -510,8 +510,8 @@ STUB
         fail=$((fail + 1)); printf 'not ok 3 - mps/Darwin bi tu choi oan: rc=%s out=%s\n' "$rc" "$out"
     fi
 
-    out="$(PATH="$stub:$PATH" STUB_KERNEL=Linux VIS_REMOTE_PS_HOME="$TMPDIR_VR" \
-        "$0" ps --log "$TMPDIR_VR/selftest-ps.log" -- true 2>&1)"; rc=$?
+    rc=0; out="$(PATH="$stub:$PATH" STUB_KERNEL=Linux VIS_REMOTE_PS_HOME="$TMPDIR_VR" \
+        "$0" ps --log "$TMPDIR_VR/selftest-ps.log" -- true 2>&1)" || rc=$?
     if [ "$rc" -eq 0 ]; then
         ok=$((ok + 1)); echo "ok 4 - 'ps' (local) khong kiem Darwin, chay duoc (exit=0)"
     else

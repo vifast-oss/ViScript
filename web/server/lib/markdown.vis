@@ -5,9 +5,7 @@
 # fenced code, blockquote, table, hr, directive ví dụ. Không phải CommonMark;
 # mọi text đều escape, không cho HTML thô, link được lọc scheme.
 
-use std/list
-use std/map
-use std/str
+use std: list, map, str
 from ./util use tim, tim_tu
 
 fn heading_level(t: str) -> int:

@@ -227,6 +227,7 @@ fn normalize_space_from_use_as_colon() {
     let src = "use std:  fs , math\nfrom  ./m use  a  as  b\nfn main():\n    print(1)\n";
     let opts = vis_fmt::FmtOptions {
         normalize_space: true,
+        ..Default::default()
     };
     let ra = vis_fmt::format_mode_opts(src, Mode::Script, opts).expect("format");
     assert!(ra.contains("use std: fs, math"), "colon normalize: {ra:?}");
@@ -236,6 +237,136 @@ fn normalize_space_from_use_as_colon() {
     );
     let lan2 = vis_fmt::format_mode_opts(&ra, Mode::Script, opts).expect("format lại");
     assert_eq!(lan2, ra, "phải idempotent");
+}
+
+// ---------------------------------------------------------------------------
+// **ST-879** — `--normalize-use`: chuẩn hoá/gom `use`/`from`/`pub use`/`pub from` và `pub(test)`.
+// ---------------------------------------------------------------------------
+
+fn fmt_use(src: &str) -> String {
+    let opts = vis_fmt::FmtOptions {
+        normalize_use: true,
+        ..Default::default()
+    };
+    vis_fmt::format_mode_opts(src, Mode::Script, opts).expect("format normalize-use")
+}
+
+#[test]
+fn normalize_use_gom_theo_tien_to_va_sap_muc() {
+    let src = "\
+use std/str as s
+use std/io
+use std/fs
+pub use ./router
+pub use ./middleware as mw
+use ./lib/util
+use ./lib/db
+from ./m use c as cc
+from ./m use b, a
+pub from ./http use Response
+pub from ./http use Request
+fn main():
+  print(1)
+";
+    let muon = "\
+use std: fs, io, str as s
+pub use ./router
+pub use ./middleware as mw
+use ./lib: db, util
+from ./m use a, b, c as cc
+pub from ./http use Request, Response
+fn main():
+    print(1)
+";
+    let ra = fmt_use(src);
+    assert_eq!(ra, muon, "snapshot normalize-use");
+    assert_eq!(fmt_use(&ra), ra, "phải idempotent");
+}
+
+#[test]
+fn normalize_use_giu_chu_thich_va_dong_trong_lam_ranh_gioi() {
+    let src = "\
+use std/io
+use std/fs  # giữ chú thích
+use std/time
+
+use std/str
+use std/env
+";
+    let muon = "\
+use std/io
+use std/fs  # giữ chú thích
+use std/time
+
+use std: env, str
+";
+    let ra = fmt_use(src);
+    assert_eq!(ra, muon, "chú thích/dòng trống là rào gom");
+    assert_eq!(fmt_use(&ra), ra);
+}
+
+#[test]
+fn normalize_use_chuan_hoa_don_le_va_danh_sach_phang() {
+    // Một mục cùng tiền tố ⇒ dạng đường đầy đủ; một mục alias cũng vậy.
+    assert_eq!(fmt_use("use std: fs\n"), "use std/fs\n");
+    assert_eq!(fmt_use("use std: io as i\n"), "use std/io as i\n");
+    // Danh sách phẳng khác tiền tố: sắp theo đường đầy đủ, không bịa nhóm.
+    assert_eq!(
+        fmt_use("use std/fs, pkg/foo/a, ./x\n"),
+        "use ./x, pkg/foo/a, std/fs\n"
+    );
+    // Khối `from ... use:` nhiều dòng gom về một dòng đã sắp.
+    assert_eq!(
+        fmt_use("from ./m use:\n    b, a\n    c as cc\n"),
+        "from ./m use a, b, c as cc\n"
+    );
+}
+
+#[test]
+fn normalize_use_khong_dung_pub_test_use_bi_parser_tu_choi() {
+    // `pub(test) use`/`from` bị parser từ chối ⇒ fmt báo lỗi, không sửa.
+    assert!(vis_fmt::format("pub(test) use ./a\n").is_err());
+    assert!(vis_fmt::format("pub(test) from ./a use x\n").is_err());
+}
+
+#[test]
+fn pub_test_duoc_dinh_dang_va_chuan_hoa_khoang() {
+    let src = "\
+pub ( test ) fn f() -> int:
+  return 1
+pub(test) const X: int = 2
+pub(test) type T:
+  y: int
+pub(test) enum E:
+  A
+  B
+pub(test) trait H:
+  fn h(self) -> int
+";
+    let muon = "\
+pub(test) fn f() -> int:
+    return 1
+pub(test) const X: int = 2
+pub(test) type T:
+    y: int
+pub(test) enum E:
+    A
+    B
+pub(test) trait H:
+    fn h(self) -> int
+";
+    assert_eq!(fmt_ok(src), muon, "fmt mặc định hỗ trợ pub(test)");
+    let opts = vis_fmt::FmtOptions {
+        normalize_space: true,
+        normalize_use: true,
+    };
+    let ra = vis_fmt::format_mode_opts(src, Mode::Script, opts).expect("format");
+    assert_eq!(
+        ra, muon,
+        "normalize-space thu `pub ( test )` về `pub(test)`"
+    );
+    let lan2 = vis_fmt::format_mode_opts(&ra, Mode::Script, opts).expect("format lại");
+    assert_eq!(lan2, ra, "idempotent");
 }
 
 #[test]

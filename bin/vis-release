@@ -23,7 +23,7 @@
 # Tương đương thủ công (chỉ `vis`, không bao giờ `test-child`):
 #   cargo build --release -p vis-cli --bin vis
 #   cargo install --path crates/vis-cli --bin vis
-set -uo pipefail
+set -euo pipefail
 
 case "$0" in
     */*) _vis_dir="${0%/*}" ;;
@@ -131,9 +131,9 @@ vis_release_canon() {
         _vr_try="$(realpath -m "$1" 2>/dev/null | tr -d '\r')" || _vr_try=""
         [ -n "$_vr_try" ] && _vr_path="$_vr_try"
     elif [ -d "$1" ]; then
-        _vr_path="$(cd "$1" && pwd -P)"
+        _vr_path="$(cd "$1" && pwd -P)" || _vr_path=""
     elif [ -d "$(dirname "$1")" ]; then
-        _vr_path="$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")"
+        _vr_path="$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")" || _vr_path=""
     fi
     case "$_vr_path" in
         [A-Za-z]:/* | [A-Za-z]:\\*)
@@ -265,7 +265,7 @@ vis_release_version() {
         }
     ' "$MANIFEST"
 }
-VIS_RELEASE_VERSION="$(vis_release_version)"
+VIS_RELEASE_VERSION="$(vis_release_version)" || VIS_RELEASE_VERSION=""
 if [ -z "$VIS_RELEASE_VERSION" ]; then
     echo "vis-release: không đọc được version từ $MANIFEST" >&2
     exit 1

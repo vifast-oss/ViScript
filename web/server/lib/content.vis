@@ -4,11 +4,10 @@
 # Nguồn: STATIC_DIR/content/<lang>/guide/<slug>.md. Chỉ đọc dưới content root;
 # route không khớp hoặc thiếu tệp thì trả "" để SSR dùng HTML tĩnh cũ.
 
-use std/fs
-use std/str
+use std: fs, str
 from ./i18n use ngon_ngu_trang
 from ./markdown use render_markdown
-from ./util use tim, tim_tu, la_tap_tin
+from ./util use la_tap_tin, tim, tim_tu
 
 pub fn duong_md(static_dir: str, p: str) -> str:
     if not p.contains("/guide/"):

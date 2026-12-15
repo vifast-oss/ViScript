@@ -50,7 +50,7 @@ fn vis_soak_hop_le_va_in_du_10_vong() {
             .any(|l| l.starts_with("# SPDX-License-Identifier: MIT OR Apache-2.0")),
         "thiếu dòng SPDX `#`"
     );
-    assert!(s.contains("set -u"), "thiếu `set -u`");
+    assert!(s.contains("set -eu"), "thiếu `set -eu` (bin-hardening B)");
     assert!(!s.contains("--ignore"), "không được né bằng --ignore");
     assert!(!s.contains("|| true"), "không được `|| true`");
     assert!(

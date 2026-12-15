@@ -23,6 +23,8 @@
 
 use vis_syntax::{Elem, Kind, Mode, Node, NodeKind, ParseOutput};
 
+mod chuan_use;
+
 /// Lỗi cú pháp/từ vựng chặn định dạng (ST-07 (d)): `fmt` **không sửa** tệp lỗi.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FmtError {
@@ -40,6 +42,9 @@ const VS0107: u16 = 107;
 pub struct FmtOptions {
     /// Chuẩn hoá khoảng trắng biểu thức và gom dòng trống (chỉ `Mode::Script`, opt-in).
     pub normalize_space: bool,
+    /// **ST-879**: chuẩn hoá/gom danh sách `use`/`from`/`pub use`/`pub from` (chỉ
+    /// `Mode::Script`, opt-in).
+    pub normalize_use: bool,
 }
 
 /// Định dạng `text` (mã nguồn ViScript, chế độ script). Trả về bản đã chuẩn hoá hoặc [`FmtError`].
@@ -78,7 +83,11 @@ pub fn format_mode_opts(text: &str, mode: Mode, opts: FmtOptions) -> Result<Stri
         // (sẽ làm lệch 50 fixture `.vish` đang đúng). Vẫn lossless token + idempotent.
         return Ok(render_command(&out));
     }
-    Ok(render(&out, opts))
+    let mut s = render(&out, opts);
+    if opts.normalize_use {
+        s = chuan_use::chuan_use(&s);
+    }
+    Ok(s)
 }
 
 /// Dựng lại `.vish` (chế độ lệnh) từ văn bản đã chuẩn hoá: giữ nguyên thụt lề gốc (chỉ tab → 4
@@ -184,6 +193,25 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
         }
     }
 
+    // **ST-879**: chuẩn hoá `pub ( test )` ⇒ `pub(test)` không phụ thuộc `normalize_space`;
+    // cú pháp này mới nên không phá bất biến byte-identical của tệp cũ.
+    let mut gap_pub_test = vec![false; toks.len()];
+    if toks.len() >= 4 {
+        for i in 0..=toks.len() - 4 {
+            if toks[i].kind == Kind::Kw
+                && toks[i].text == "pub"
+                && toks[i + 1].is_punct("(")
+                && toks[i + 2].kind == Kind::Ident
+                && toks[i + 2].text == "test"
+                && toks[i + 3].is_punct(")")
+            {
+                for j in 1..=3 {
+                    gap_pub_test[i + j] = true;
+                }
+            }
+        }
+    }
+
     let mut dst = String::with_capacity(src.len() + 16);
     let mut last_end = 0usize;
     let mut at_line_start = true;
@@ -196,11 +224,14 @@ fn render(out: &ParseOutput, opts: FmtOptions) -> String {
             Kind::Indent | Kind::Dedent => continue,
             _ => {}
         }
-        let gap = if last_end <= t.span.start {
+        let mut gap = if last_end <= t.span.start {
             &src[last_end..t.span.start]
         } else {
             ""
         };
+        if gap_pub_test.get(i).copied().unwrap_or(false) {
+            gap = "";
+        }
         if t.kind == Kind::Newline {
             // Bỏ khoảng trắng trước NEWLINE = "khoảng trắng cuối dòng".
             if opts.normalize_space && dst.ends_with("\n\n") {
@@ -330,6 +361,10 @@ fn khoang_chuan(
     if gap.is_empty() && ct == "=" && matches!(pt, "+" | "-" | "*" | "/" | "%" | "//") {
         return "";
     }
+    // **ST-879**: `pub(test)` — không có khoảng trắng giữa `pub` và `(`.
+    if pt == "pub" && ct == "(" {
+        return "";
+    }
     // Sau mở ngoặc / trước đóng ngoặc, dấu phẩy, chấm phẩy, hai chấm
     if matches!(pt, "(" | "[" | "{") {
         return "";
@@ -353,9 +388,9 @@ fn khoang_chuan(
     const KWS: &[&str] = &[
         "let", "var", "fn", "pub", "cmd", "type", "enum", "alias", "const", "trait", "impl", "use",
         "if", "elif", "for", "while", "match", "return", "and", "or", "in", "not", "as", "with",
-        "async", "await", "spawn",
+        "async", "await", "spawn", "from", "test", "bench", "weak",
     ];
-    if prev.kind == Kind::Kw
+    if (prev.kind == Kind::Kw || matches!(pt, "from" | "test" | "bench" | "weak"))
         && KWS.contains(&pt)
         && !matches!(ct, "(" | ")" | "," | ":" | ";" | "]")
     {
@@ -437,6 +472,7 @@ mod tests {
             vis_syntax::Mode::Script,
             crate::FmtOptions {
                 normalize_space: true,
+                ..Default::default()
             },
         )
         .unwrap();
@@ -451,6 +487,7 @@ mod tests {
             vis_syntax::Mode::Script,
             crate::FmtOptions {
                 normalize_space: true,
+                ..Default::default()
             },
         )
         .unwrap();
@@ -466,6 +503,7 @@ mod tests {
             vis_syntax::Mode::Script,
             crate::FmtOptions {
                 normalize_space: true,
+                ..Default::default()
             },
         )
         .unwrap();
@@ -477,6 +515,7 @@ mod tests {
             vis_syntax::Mode::Script,
             crate::FmtOptions {
                 normalize_space: true,
+                ..Default::default()
             },
         )
         .unwrap();
@@ -491,6 +530,7 @@ mod tests {
             vis_syntax::Mode::Script,
             crate::FmtOptions {
                 normalize_space: true,
+                ..Default::default()
             },
         )
         .unwrap();
@@ -502,6 +542,7 @@ mod tests {
         let src = "fn f():\n    1\n\n\n\n    2\n";
         let opts = crate::FmtOptions {
             normalize_space: true,
+            ..Default::default()
         };
         let got = crate::format_mode_opts(src, vis_syntax::Mode::Script, opts).unwrap();
         assert_eq!(got, "fn f():\n    1\n\n    2\n");

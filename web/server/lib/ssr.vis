@@ -6,11 +6,7 @@
 # HTML đầu tiên), chèn JSON-LD theo loại trang, rồi trả HTML cuối. `playground.js`
 # vẫn thay phần fallback bằng editor khi JS chạy; không JS thì vẫn đọc được code.
 
-use std/fs
-use std/json
-use std/list
-use std/map
-use std/str
+use std: fs, json, list, map, str
 from ./i18n use ngon_ngu_trang
 from ./content use tai_noi_dung, thay_main
 

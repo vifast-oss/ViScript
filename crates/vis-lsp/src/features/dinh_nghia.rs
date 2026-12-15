@@ -379,14 +379,27 @@ pub fn tra_loi_definition(
     if start == end {
         return phan_hoi(id, Value::none());
     }
-    let ten = &kq.text[start..end];
+    let ten = kq.text[start..end].to_string();
+    // **ST-879**: con trỏ trên bí danh `from … use gốc as bí_danh` ⇒ nhảy tới khai báo gốc.
+    let mut ten_tra = ten.clone();
+    for it in &kq.hir.items {
+        if let HItem::Use(u) = it {
+            if u.mode == vis_hir::hir::UseMode::From && u.alias.as_deref() == Some(ten.as_str()) {
+                if let Some(itm) = &u.item {
+                    ten_tra = itm.clone();
+                    break;
+                }
+            }
+        }
+    }
+    let trong_test = super::phan_tich::trong_test_fn(&kq.hir, byte);
     let mut ds: Vec<&DinhNghia> = kq.dinh_nghia.iter().filter(|d| d.ten == ten).collect();
     if ds.is_empty() {
         // **ST-826**: khai báo cấp tệp của module đã nạp — không cần quét cả workspace.
         let ngoai: Vec<_> = kq
             .dinh_nghia_ngoai
             .iter()
-            .filter(|d| d.ten == ten)
+            .filter(|d| d.ten == ten_tra && (!d.test_only || trong_test))
             .take(20)
             .collect();
         if !ngoai.is_empty() {
@@ -411,7 +424,7 @@ pub fn tra_loi_definition(
                 .collect();
             return phan_hoi(id, Value::list(locs));
         }
-        return super::workspace::tra_loi_definition(root, ten, id);
+        return super::workspace::tra_loi_definition(root, &ten_tra, id);
     }
     // Gần con trỏ trước; cùng khoảng cách thì theo vị trí khai báo.
     ds.sort_by_key(|d| (d.span.start.abs_diff(start), d.span.start));

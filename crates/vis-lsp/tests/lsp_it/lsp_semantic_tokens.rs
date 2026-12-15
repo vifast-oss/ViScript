@@ -371,3 +371,28 @@ fn lsp_semtok_uri_chua_mo_va_truoc_initialize() {
         r#"{"jsonrpc":"2.0","id":2,"error":{"code":-32002,"message":"chưa `initialize`","data":null}}"#
     );
 }
+
+/// **ST-879**: `from`/`as` theo ngữ cảnh và `pub(test)` được tô keyword; tên hàm sau
+/// `pub(test) fn` vẫn là `function`.
+#[test]
+fn lsp_semtok_from_as_va_pub_test() {
+    let src = "from ./m use a as b\npub(test) fn noi_bo() -> int:\n    return 1\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, src)),
+        khung(&semantic_full(2, URI))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = body_id(&out, 2);
+    let ds = giai_ma(&data_cua(body));
+    assert!(co_token(&ds, 0, 0, 4, 0), "`from` = keyword: {ds:?}");
+    assert!(co_token(&ds, 0, 15, 2, 0), "`as` = keyword: {ds:?}");
+    assert!(co_token(&ds, 1, 0, 3, 0), "`pub` = keyword: {ds:?}");
+    assert!(
+        co_token(&ds, 1, 4, 4, 0),
+        "`test` trong pub(test) = keyword: {ds:?}"
+    );
+    assert!(co_token(&ds, 1, 13, 6, 2), "`noi_bo` = function: {ds:?}");
+}
