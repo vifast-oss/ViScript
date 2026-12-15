@@ -266,6 +266,32 @@ fn unquote_toml(s: &str) -> Result<String, String> {
     }
 }
 
+/// **ST-1161** — tách `key = value` tại `=` ngoài chuỗi (khoá `[overrides]` được quote có thể
+/// chứa `=` như `/tmp/dir=eq`).
+fn tach_key_value(line: &str) -> Option<(&str, &str)> {
+    let b = line.as_bytes();
+    let mut trong_nhay = 0u8;
+    let mut i = 0;
+    while i < b.len() {
+        let c = b[i];
+        if trong_nhay == 0 {
+            if c == b'=' {
+                return Some((&line[..i], &line[i + 1..]));
+            }
+            if c == b'"' || c == b'\'' {
+                trong_nhay = c;
+            }
+        } else if trong_nhay == b'"' && c == b'\\' {
+            i += 2;
+            continue;
+        } else if c == trong_nhay {
+            trong_nhay = 0;
+        }
+        i += 1;
+    }
+    None
+}
+
 fn parse_settings(content: &str) -> Result<Settings, String> {
     let mut st = Settings::default();
     let mut in_overrides = false;
@@ -287,7 +313,7 @@ fn parse_settings(content: &str) -> Result<Settings, String> {
             in_overrides = false;
             continue;
         }
-        let Some((k, v)) = line.split_once('=') else {
+        let Some((k, v)) = tach_key_value(line) else {
             return Err(format!(
                 "visup: settings.toml dòng {}: cú pháp không hợp lệ",
                 i + 1
@@ -444,6 +470,16 @@ mod tests {
         assert_eq!(st.overrides.get("a").map(String::as_str), Some("1"));
         let st = parse_settings("[overrides]#c\n\"b\" = \"2\"\n").unwrap();
         assert_eq!(st.overrides.get("b").map(String::as_str), Some("2"));
+        // **ST-1161**: `=` trong khoá quote không bị cắt sai; escape `\"` vẫn quét đúng.
+        let st = parse_settings("[overrides]\n\"/tmp/a=b\" = \"stable\"\n").unwrap();
+        assert_eq!(
+            st.overrides.get("/tmp/a=b").map(String::as_str),
+            Some("stable")
+        );
+        let st = parse_settings("[overrides]\n\"a\\\"b=c#d\" = \"v\"\n").unwrap();
+        assert_eq!(st.overrides.get("a\"b=c#d").map(String::as_str), Some("v"));
+        let st = parse_settings("default_toolchain = \"x=y\"\n").unwrap();
+        assert_eq!(st.default_toolchain.as_deref(), Some("x=y"));
     }
 
     #[test]
