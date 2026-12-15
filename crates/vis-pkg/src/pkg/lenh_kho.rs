@@ -335,23 +335,55 @@ fn lenh_vendor(args: &[String]) -> Result<(), String> {
     for g in &khoa.goi {
         let nd = lay_noi_dung_cho_vendor(&cwd, g)?;
         let dest = out_dir.join(format!("{}@{}", g.name, g.version));
-        if dest.exists() {
-            let _ = store::xoa_cay(&dest);
-        }
-        std::fs::create_dir_all(&dest)
-            .map_err(|e| format!("không tạo được `{}`: {e}", dest.display()))?;
-        for f in &nd.files {
-            let p = dest.join(&f.path);
-            if let Some(d) = p.parent() {
-                std::fs::create_dir_all(d)
-                    .map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
+        // **ST-949** — ghi staging kề đích rồi hoán đổi bằng rename cùng thư mục
+        // (nguyên tử theo từng gói); lỗi giữa chừng không đụng vào bản vendor cũ.
+        // Cố ý không fsync từng tệp: nhất quán với `store::ghi_kho_atomic2`.
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let pid = std::process::id();
+        let tmp = out_dir.join(format!(".vendor-tmp-{pid}-{stamp}"));
+        let bak = out_dir.join(format!(".vendor-bak-{pid}-{stamp}"));
+        let ket = (|| -> Result<(), String> {
+            std::fs::create_dir_all(&tmp)
+                .map_err(|e| format!("không tạo được thư mục staging `{}`: {e}", tmp.display()))?;
+            for f in &nd.files {
+                let p = tmp.join(&f.path);
+                if let Some(d) = p.parent() {
+                    std::fs::create_dir_all(d)
+                        .map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
+                }
+                std::fs::write(&p, f.noi_dung.as_bytes())
+                    .map_err(|e| format!("không ghi được `{}`: {e}", p.display()))?;
             }
-            std::fs::write(&p, f.noi_dung.as_bytes())
-                .map_err(|e| format!("không ghi được `{}`: {e}", p.display()))?;
+            let tree = g.tree_sha256.as_deref().unwrap_or(&nd.tree_sha256);
+            std::fs::write(tmp.join(".vis-tree.sha256"), format!("{tree}\n"))
+                .map_err(|e| format!("không ghi được `.vis-tree.sha256`: {e}"))?;
+            if dest.symlink_metadata().is_ok() {
+                // Có đích cũ (kể cả symlink hỏng): đổi chỗ trước vì rename thư mục
+                // đè lên thư mục tồn tại bị từ chối trên cả Linux lẫn Windows.
+                std::fs::rename(&dest, &bak)
+                    .map_err(|e| format!("không đổi được `{}`: {e}", dest.display()))?;
+                if let Err(e) = std::fs::rename(&tmp, &dest) {
+                    let _ = std::fs::rename(&bak, &dest); // hoàn nguyên best-effort
+                    return Err(format!(
+                        "không thay được vendor `{}` — bản cũ nằm ở `{}` nếu hoàn nguyên thất bại: {e}",
+                        dest.display(),
+                        bak.display()
+                    ));
+                }
+                let _ = store::xoa_cay(&bak);
+            } else {
+                std::fs::rename(&tmp, &dest)
+                    .map_err(|e| format!("không chuyển staging vào `{}`: {e}", dest.display()))?;
+            }
+            Ok(())
+        })();
+        if ket.is_err() {
+            let _ = store::xoa_cay(&tmp);
         }
-        let tree = g.tree_sha256.as_deref().unwrap_or(&nd.tree_sha256);
-        std::fs::write(dest.join(".vis-tree.sha256"), format!("{tree}\n"))
-            .map_err(|e| format!("không ghi được `.vis-tree.sha256`: {e}"))?;
+        ket?;
         n += 1;
     }
     println!("đã vendor {n} gói vào {}", out_dir.display());

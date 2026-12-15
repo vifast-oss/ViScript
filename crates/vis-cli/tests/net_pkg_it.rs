@@ -52,3 +52,5 @@ mod st880_pkg_v2;
 mod st880b_pkg_v2;
 #[path = "net_pkg_it/st922_url_sig.rs"]
 mod st922_url_sig;
+#[path = "net_pkg_it/st949_pkg_split.rs"]
+mod st949_pkg_split;
