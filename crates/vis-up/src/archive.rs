@@ -204,8 +204,23 @@ impl<'a, R: Read> Read for GioiHanR<'a, R> {
 }
 
 fn giai_nen_tar_gz(archive: &Path, dst_dir: &Path) -> Result<(), String> {
-    let f = fs::File::open(archive)
+    // **ST-1163**: chỉ tệp thường + mở O_NONBLOCK (chống treo FIFO kể cả khe metadata→open).
+    let md = fs::metadata(archive)
         .map_err(|e| format!("visup: không mở archive `{}`: {e}", archive.display()))?;
+    if !md.is_file() {
+        return Err(format!(
+            "visup: không mở archive `{}`: không phải tệp thường",
+            archive.display()
+        ));
+    }
+    let f = mo_tep_thuong(archive)
+        .map_err(|e| format!("visup: không mở archive `{}`: {e}", archive.display()))?;
+    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
+        return Err(format!(
+            "visup: không mở archive `{}`: không phải tệp thường",
+            archive.display()
+        ));
+    }
     let gz = flate2::read::MultiGzDecoder::new(f);
     let mut tar = TarReader {
         r: gz,
@@ -290,6 +305,10 @@ fn doc_pax_path(data: &[u8]) -> Result<Option<String>, String> {
         let Some((len_s, rest)) = line.split_once(' ') else {
             return Err("visup: PAX header hỏng (thiếu độ dài)".to_string());
         };
+        // **ST-1163**: độ dài PAX chỉ chữ số thập phân (chặn `+11`, parse nhận `+`).
+        if len_s.is_empty() || !len_s.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(format!("visup: PAX header độ dài hỏng: `{len_s}`"));
+        }
         let len: usize = len_s
             .parse()
             .map_err(|_| format!("visup: PAX header độ dài hỏng: `{len_s}`"))?;
@@ -811,5 +830,30 @@ mod tests {
             assert!(e.contains("tệp thường"), "{e}");
         }
         let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn st1163_tar_gz_tu_choi_fifo_va_pax_do_dai_chi_so() {
+        assert!(doc_pax_path(b"+11 path=x\n")
+            .unwrap_err()
+            .contains("độ dài hỏng"));
+        assert_eq!(doc_pax_path(b"10 path=x\n").unwrap().as_deref(), Some("x"));
+        assert!(doc_pax_path(b" path=x\n").is_err());
+        #[cfg(unix)]
+        {
+            let d = std::env::temp_dir().join(format!("visup-st1163-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&d);
+            fs::create_dir_all(&d).unwrap();
+            let fifo = d.join("hang.tar.gz");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let dst = d.join("dst");
+            let e = giai_nen_tar_gz(&fifo, &dst).unwrap_err();
+            assert!(e.contains("tệp thường"), "{e}");
+            let _ = fs::remove_dir_all(&d);
+        }
     }
 }
