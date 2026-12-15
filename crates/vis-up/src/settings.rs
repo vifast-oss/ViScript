@@ -292,7 +292,9 @@ fn parse_settings(content: &str) -> Result<Settings, String> {
             unquote_toml(v_raw).map_err(|e| format!("visup: settings.toml dòng {}: {e}", i + 1))?;
         if in_overrides {
             let raw_key = k.trim();
-            let real_key = unquote_toml(raw_key)?;
+            // **ST-1146**: lỗi escape trong khoá `[overrides]` cũng nêu số dòng.
+            let real_key = unquote_toml(raw_key)
+                .map_err(|e| format!("visup: settings.toml dòng {}: {e}", i + 1))?;
             st.overrides.insert(real_key, val);
         } else {
             match key {
@@ -429,6 +431,8 @@ mod tests {
         }
         let ok = parse_settings("default_toolchain = \"\\U0001F600\"\n").unwrap();
         assert_eq!(ok.default_toolchain.as_deref(), Some("😀"));
+        let e = parse_settings("[overrides]\n\"a\\uD800\" = \"1\"\n").unwrap_err();
+        assert!(e.contains("dòng 2"), "{e}");
     }
 
     #[test]
