@@ -68,6 +68,9 @@ fn chuan_hoa_va_location_day_du() {
     assert_eq!(chuan_hoa_target("/a/b/../c?x=1"), "/a/c?x=1");
     assert_eq!(chuan_hoa_target("/a/./b/"), "/a/b/");
     assert_eq!(chuan_hoa_target("/../x"), "/x");
+    assert_eq!(chuan_hoa_target("/a//b"), "/a//b");
+    assert_eq!(chuan_hoa_target("/a/b/."), "/a/b/");
+    assert_eq!(chuan_hoa_target("/a/b/.."), "/a/");
     let co_so = tach_url("http://127.0.0.1:1/a").unwrap();
     assert_eq!(
         noi_location(&co_so, "/a/b/../c?x=1").unwrap(),

@@ -13,14 +13,16 @@ pub fn la_idempotent(method: &str) -> bool {
     )
 }
 
-/// Chuẩn hoá path+query: bỏ `.`/`..`, giữ `/` đầu và query; `..` vượt gốc bị kẹp.
+/// Chuẩn hoá path+query: bỏ `.`/`..`, giữ `/` đầu, segment rỗng giữa và query; `..` vượt gốc bị kẹp.
 pub(crate) fn chuan_hoa_target(target: &str) -> String {
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
-    let trailing = path.ends_with('/') && path != "/";
+    // **ST-1065**: `.`/`..` cuối path cần `/` cuối như RFC 3986 §5.2.4; `/` cuối đã sinh segment rỗng.
+    let trailing = matches!(path.rsplit('/').next(), Some("." | ".."));
     let mut seg: Vec<&str> = Vec::new();
-    for p in path.split('/') {
+    for (i, p) in path.split('/').enumerate() {
         match p {
-            "" | "." => {}
+            "" if i == 0 => {}
+            "." => {}
             ".." => {
                 seg.pop();
             }
