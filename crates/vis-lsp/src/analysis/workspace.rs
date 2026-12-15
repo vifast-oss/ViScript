@@ -26,12 +26,17 @@ const MAX_TEP_BYTE: u64 = 16 * 1024 * 1024;
 fn doc_tep(p: &Path) -> Option<String> {
     use std::io::Read;
     if let Ok(m) = std::fs::metadata(p) {
-        if m.len() > MAX_TEP_BYTE {
+        // **ST-1087**: chỉ tệp thường (FIFO/thiết bị không treo), thêm kiểm trên handle.
+        if !m.is_file() || m.len() > MAX_TEP_BYTE {
             return None;
         }
     }
     // **ST-930**: trần cứng cả khi tệp phình giữa metadata và đọc (cắt giữa UTF-8 ⇒ None).
     let f = std::fs::File::open(p).ok()?;
+    let md = f.metadata().ok()?;
+    if !md.is_file() || md.len() > MAX_TEP_BYTE {
+        return None;
+    }
     let mut s = String::new();
     f.take(MAX_TEP_BYTE + 1).read_to_string(&mut s).ok()?;
     if s.len() as u64 > MAX_TEP_BYTE {
@@ -265,5 +270,24 @@ mod tests {
             !s.contains(r"C:\\"),
             "không được có backslash trong URI: {s}"
         );
+    }
+    #[cfg(unix)]
+    #[test]
+    fn st1087_doc_tep_tu_choi_fifo_va_thu_muc() {
+        let d = std::env::temp_dir().join(format!("vis-lsp-ws1087-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let fifo = d.join("a.vis");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        assert!(super::doc_tep(&fifo).is_none());
+        assert!(super::doc_tep(&d).is_none());
+        let ok = d.join("ok.vis");
+        std::fs::write(&ok, "print(1)\n").unwrap();
+        assert_eq!(super::doc_tep(&ok).as_deref(), Some("print(1)\n"));
+        let _ = std::fs::remove_dir_all(&d);
     }
 }
