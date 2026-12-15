@@ -63,7 +63,8 @@ fn thu_ghi(&mut self, tay: &str, du_lieu: &[u8]) -> Result<usize, String>;
 - Hạn **tuyệt đối**: header 5 s từ accept, thân 5 s từ khi đủ header, ghi 30 s. Quá hạn ⇒ `408`
   (đọc) hoặc đóng (ghi). Đây là thay đổi có chủ ý so với ADR-018 ("5 s mỗi lần read") để chặn
   slowloris nhỏ giọt.
-- Trần sẵn có giữ nguyên: header 64 KiB, 100 header, thân 8 MiB, không chunked, không keep-alive,
+- Trần sẵn có giữ nguyên: header 64 KiB, 100 header, thân 8 MiB; từ 0.8 (ADR-034/ST-972) có chunked
+  đứng một mình + keep-alive nhiều yêu cầu + pipelining có trần (trước đó không chunked, không keep-alive),
   không TLS, `Connection: close`.
 - Turn không có tiến triển ⇒ `sleep 1 ms` (không quay nóng). `serve_once` trả `Ok` sau khi kết nối
   duy nhất đóng; `serve` chỉ trả `Err` khi listener/accept lỗi thật.
