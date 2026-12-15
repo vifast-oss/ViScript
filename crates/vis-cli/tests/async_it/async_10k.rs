@@ -41,6 +41,8 @@ fn chay(p: &Path, vm: bool) -> (i32, String, String, u128) {
     c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--no-cache");
+    } else {
+        c.arg("--interp");
     }
     let t0 = Instant::now();
     let o = c.arg(p).output().expect("chạy `vis run`");

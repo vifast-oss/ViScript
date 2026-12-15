@@ -19,7 +19,9 @@ fn tam() -> PathBuf {
 fn chay(p: &PathBuf, vm: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps").arg("--no-cache");
-    let _ = vm;
+    if !vm {
+        c.arg("--interp");
+    }
     let o = c.arg(p).output().expect("chạy vis");
     (
         o.status.code().unwrap_or(-1),

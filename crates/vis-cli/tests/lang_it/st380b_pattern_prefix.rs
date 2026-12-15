@@ -33,7 +33,9 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
     let p = ghi(tag, src);
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.args(["run", "--no-strict-caps", "--no-cache"]);
-    let _ = vm;
+    if !vm {
+        c.arg("--interp");
+    }
     let o = c.arg(&p).output().expect("chạy vis run");
     let r = (
         o.status.code().unwrap_or(-1),

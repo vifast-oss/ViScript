@@ -268,7 +268,9 @@ fn thieu_cap_net_la_vs0604_hai_engine() {
         );
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
         c.arg("run").arg("--no-cache").arg("--strict-caps");
-        let _ = vm;
+        if !vm {
+            c.arg("--interp");
+        }
         let o = c.arg(&p).output().expect("chạy vis");
         assert_eq!(o.status.code(), Some(2), "vm={vm}: thiếu cap phải exit 2");
         let err = String::from_utf8_lossy(&o.stderr);

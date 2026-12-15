@@ -24,7 +24,9 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
     std::fs::write(&f, src).expect("ghi tệp tạm");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.args(["run", "--no-cache", "--unlimited-budget"]);
-    let _ = vm;
+    if !vm {
+        c.arg("--interp");
+    }
     let o = c.arg(&f).output().expect("chạy vis run");
     let r = (
         o.status.code().unwrap_or(-1),

@@ -29,7 +29,9 @@ fn chay(d: &Path, tag: &str, src: &str, vm: bool, mock: Option<&Path>) -> (i32, 
     .expect("ghi");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps");
-    let _ = vm;
+    if !vm {
+        c.arg("--interp");
+    }
     if let Some(m) = mock {
         c.arg("--fs-mock").arg(m);
     }
@@ -77,7 +79,9 @@ fn fixture_pipeline_dai_to_json() {
     for vm in [false, true] {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
         c.arg("run").arg("--no-strict-caps");
-        let _ = vm;
+        if !vm {
+            c.arg("--interp");
+        }
         c.arg("--fs-mock").arg(&m).arg(&f);
         let o = c.output().expect("chạy fixture");
         assert_eq!(

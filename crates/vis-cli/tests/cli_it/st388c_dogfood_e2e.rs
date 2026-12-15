@@ -59,6 +59,8 @@ fn chay(vm: bool, args: &[&str]) -> Kq {
     c.current_dir(root()).arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--no-cache");
+    } else {
+        c.arg("--interp");
     }
     kq(c.args(args).output().expect("chạy vis run"))
 }

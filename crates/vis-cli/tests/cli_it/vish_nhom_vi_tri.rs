@@ -42,7 +42,9 @@ fn vi_tri_check(p: &Path, ma: &str) -> String {
 fn vi_tri_run(p: &Path, vm: bool, ma: &str) -> String {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps");
-    let _ = vm;
+    if !vm {
+        c.arg("--interp");
+    }
     let o = c.arg(p).output().expect("chạy vis run");
     let err = String::from_utf8_lossy(&o.stderr).to_string();
     err.lines()

@@ -106,6 +106,8 @@ fn chay_mot(d: &Path, src: &str, duoi: &str, flags: &[String], vm: bool) -> (i32
     c.current_dir(d).arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--no-cache");
+    } else {
+        c.arg("--interp");
     }
     for f in flags {
         c.arg(f);

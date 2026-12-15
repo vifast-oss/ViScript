@@ -39,7 +39,9 @@ fn chay1(tag: &str, src: &str, vm: bool) -> (i32, String, String, u128) {
     .expect("ghi");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps").arg("--no-cache");
-    let _ = vm;
+    if !vm {
+        c.arg("--interp");
+    }
     c.arg(&p);
     let t0 = Instant::now();
     let o = c.output().expect("chạy vis");

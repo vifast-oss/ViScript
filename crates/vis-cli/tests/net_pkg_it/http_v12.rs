@@ -358,6 +358,8 @@ fn chay_vis_stdin_vm(src: &str, vm: bool) -> std::process::Output {
     c.args(["run", "--no-strict-caps", "--stdin"]);
     if vm {
         c.args(["--no-cache"]);
+    } else {
+        c.arg("--interp");
     }
     let mut child = c
         .stdin(std::process::Stdio::piped())

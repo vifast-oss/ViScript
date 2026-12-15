@@ -23,6 +23,8 @@ fn chay(f: &Path, vm: bool) -> (i32, Vec<u8>, Vec<u8>) {
     c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--no-cache");
+    } else {
+        c.arg("--interp");
     }
     let o = c.arg(f).output().expect("chạy vis");
     (o.status.code().unwrap_or(-1), o.stdout, o.stderr)

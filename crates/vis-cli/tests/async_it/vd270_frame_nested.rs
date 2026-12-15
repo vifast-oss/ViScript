@@ -25,6 +25,8 @@ fn chay_cli(p: &Path, vm: bool) -> (i32, String, String) {
     c.arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--no-cache");
+    } else {
+        c.arg("--interp");
     }
     let o = c.arg(p).output().expect("chạy `vis run`");
     (

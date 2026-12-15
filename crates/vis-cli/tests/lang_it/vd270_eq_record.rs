@@ -53,7 +53,9 @@ fn main():
     let chay = |vm: bool| -> (i32, String) {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
         c.arg("run").arg("--no-strict-caps").arg("--no-cache");
-        let _ = vm;
+        if !vm {
+            c.arg("--interp");
+        }
         c.arg(&p);
         let o = c.output().expect("chạy vis run");
         (

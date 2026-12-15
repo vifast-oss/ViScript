@@ -40,7 +40,9 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 fn chay(p: &Path, vm: bool, no_cache: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps");
-    if vm && no_cache {
+    if !vm {
+        c.arg("--interp");
+    } else if no_cache {
         c.arg("--no-cache");
     }
     let o = c.arg(p).output().expect("chạy `vis run`");
@@ -246,6 +248,8 @@ fn server_hai_ket_noi_lien_tiep() {
         cmd.arg("run").arg("--no-strict-caps");
         if vm {
             cmd.arg("--no-cache");
+        } else {
+            cmd.arg("--interp");
         }
         let t0 = Instant::now();
         let con = cmd.arg(&p).spawn().expect("spawn server");

@@ -169,6 +169,8 @@ fn write_bytes_cat_tep_dai_hon() {
         let mut args: Vec<&OsStr> = vec![OsStr::new("run"), OsStr::new("--no-strict-caps")];
         if vm {
             args.push(OsStr::new("--no-cache"));
+        } else {
+            args.push(OsStr::new("--interp"));
         }
         args.push(prog.as_os_str());
         let (c, o, e) = vis(&args);

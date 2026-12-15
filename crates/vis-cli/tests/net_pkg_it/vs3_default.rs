@@ -72,6 +72,8 @@ fn cli_async_chan0_va_sync_byte_identical() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         let mut aa = args.clone();
         aa.push(a.to_str().unwrap());
@@ -107,6 +109,8 @@ fn cli_async_noi_host_fs() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         let (c, out, err) = chay(&d, &args);
@@ -198,6 +202,8 @@ fn cli_async_net_read_loopback_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         args.push("--");
@@ -325,6 +331,8 @@ fn cli_async_net_read_timeout_loopback_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         args.push("--");
@@ -356,6 +364,8 @@ fn cli_async_net_accept_loopback_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         args.push("--");
@@ -377,6 +387,8 @@ fn cli_async_net_write_partial_loopback_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         args.push("--");
@@ -400,6 +412,8 @@ fn cli_async_http_get_loopback_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         let url = format!("http://{addr}/");
@@ -581,6 +595,8 @@ fn cli_async_http_hai_tac_vu_cung_host_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         args.extend(["--", &url, &url]);
@@ -618,6 +634,8 @@ fn cli_async_http_body_lon_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         args.extend(["--", &url]);
@@ -639,6 +657,8 @@ fn cli_async_http_redirect_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         args.extend(["--", &url]);
@@ -666,6 +686,8 @@ fn cli_async_http_head_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         args.extend(["--", &url]);
@@ -687,6 +709,8 @@ fn cli_async_http_timeout_than_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         args.extend(["--", &url]);
@@ -719,6 +743,8 @@ fn cli_async_http_hai_tac_vu_khong_block_hai_engine() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         args.extend(["--", &u1, &u2]);
@@ -751,6 +777,8 @@ fn cli_async_http_khong_bo_qua_cap_net() {
         let mut args = vec!["run", "--no-strict-caps"];
         if vm {
             args.extend(["--no-cache"]);
+        } else {
+            args.extend(["--interp"]);
         }
         args.push(p.to_str().unwrap());
         let (c, _out, err) = chay(&d, &args);

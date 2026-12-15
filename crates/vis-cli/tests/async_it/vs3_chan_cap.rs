@@ -24,6 +24,8 @@ fn cli_async_cap1_chay_frame_hai_duong() {
         c.current_dir(&d).arg("run").arg("--no-strict-caps");
         if vm {
             c.arg("--no-cache");
+        } else {
+            c.arg("--interp");
         }
         let o = c.arg(p.to_str().unwrap()).output().expect("vis run");
         kq.push((

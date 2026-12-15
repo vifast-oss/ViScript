@@ -60,7 +60,9 @@ fn chay_run(p: &Path, vm: bool) -> (i32, String, String) {
         OsStr::new("--no-strict-caps"),
         OsStr::new("--no-cache"),
     ];
-    let _ = vm;
+    if !vm {
+        a.push(OsStr::new("--interp"));
+    }
     a.push(p.as_os_str());
     chay(&a)
 }

@@ -32,6 +32,8 @@ fn chay(d: &Path, ten: &str, vm: bool) -> (Kq, Duration) {
     c.current_dir(d).arg("run").arg("--no-strict-caps");
     if vm {
         c.arg("--no-cache");
+    } else {
+        c.arg("--interp");
     }
     let t0 = Instant::now();
     let o = c.arg(ten).output().expect("chạy vis");

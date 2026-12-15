@@ -24,7 +24,9 @@ fn chay_vis(tag: &str, lenh: &str, src: &str, vm: bool) -> (i32, String, String)
     c.arg(lenh);
     if lenh == "run" {
         c.args(["--no-cache"]);
-        let _ = vm;
+        if !vm {
+            c.arg("--interp");
+        }
     }
     let o = c.arg(&f).output().expect("chạy vis");
     let r = (
