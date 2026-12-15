@@ -70,13 +70,12 @@ pub fn lenh(args: &[String]) -> Result<(), String> {
     let pkg_dir = home::store_pkg();
     let mut xoa = 0usize;
     if pkg_dir.is_dir() {
-        let mut ds: Vec<PathBuf> = std::fs::read_dir(&pkg_dir)
-            .map_err(|e| format!("đọc `{}`: {e}", pkg_dir.display()))?
-            .filter_map(|e| e.ok())
-            .map(|e| e.path())
-            .collect();
-        ds.sort();
-        for d in ds {
+        // **ST-1112**: duyệt streaming từng mục store, không collect+sort toàn bộ thư mục
+        // trước khi dọn (tránh phình RAM với store nhiều gói/rác); thứ tự in không là hợp đồng.
+        let rd =
+            std::fs::read_dir(&pkg_dir).map_err(|e| format!("đọc `{}`: {e}", pkg_dir.display()))?;
+        for e in rd.flatten() {
+            let d = e.path();
             let Some(ten) = d.file_name().and_then(|s| s.to_str()) else {
                 continue;
             };
