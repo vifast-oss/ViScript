@@ -24,6 +24,19 @@
 use std::path::{Component, Path, PathBuf};
 use std::process::ExitCode;
 
+fn la_tep_cho_phep(rel: &str) -> bool {
+    if matches!(rel, "vis.toml" | "vis.lock") {
+        return true;
+    }
+    if rel.ends_with(".vis") || rel.ends_with(".vish") {
+        return true;
+    }
+    if rel.starts_with("vendor/") {
+        return rel.ends_with("/vis.toml") || rel.ends_with("/.vis-tree.sha256");
+    }
+    false
+}
+
 /// Magic container (`VISB`), độc lập magic bytecode `VBC1`.
 pub(crate) const MAGIC: [u8; 4] = *b"VISB";
 /// Phiên bản khung container.
@@ -64,11 +77,10 @@ impl GoiNguon {
         let mut thay = std::collections::HashSet::new();
         for (rel, text) in &files {
             kiem_rel(rel)?;
-            // `kind = 1` chỉ chứa **nguồn** + `vis.lock`: loader chỉ đọc `.vis`/`.vish`, nên
-            // whitelist này vừa đủ và chặn mọi tệp lạ bị nhét vào gói.
-            if rel != "vis.lock" && !rel.ends_with(".vis") && !rel.ends_with(".vish") {
+            // `kind = 1` chỉ chứa nguồn + `vis.toml`/`vis.lock` + `vendor/…` (ADR-026 §2.5).
+            if !la_tep_cho_phep(rel) {
                 return Err(format!(
-                    "tệp `{rel}` không phải nguồn `.vis`/`.vish` hay `vis.lock`"
+                    "tệp `{rel}` không thuộc whitelist (nguồn `.vis`/`.vish`, `vis.toml`, `vis.lock`, `vendor/…`)"
                 ));
             }
             if text.len() > MAX_TEP_BYTES {
@@ -278,45 +290,9 @@ impl<'a> Doc<'a> {
     }
 }
 
-/// Dựng gói từ một lần nạp **thành công**: mọi tệp đã nạp (kể cả tệp gói) quy về `rel` so với
-/// `goc_khoa`; kèm `vis.lock` khi chương trình thật sự dùng gói (`use pkg.*`).
+/// Dựng gói từ một lần nạp **thành công** (bản v2 — `vis.toml` + `vis.lock` + `vendor/`).
 pub(crate) fn tu_loaded(loaded: &crate::modules::Loaded) -> Result<GoiNguon, String> {
-    let mut files = Vec::with_capacity(loaded.files.len() + 1);
-    let mut dung_goi = false;
-    // `goc_khoa` có thể là đường dẫn **thô** (`.` khi chạy `vis bundle app.vis`), còn
-    // `FileUnit.path` đã canonicalize ⇒ chuẩn hoá gốc trước khi `strip_prefix`.
-    let goc = std::fs::canonicalize(&loaded.goc_khoa).unwrap_or_else(|_| loaded.goc_khoa.clone());
-    for f in &loaded.files {
-        let rel = f
-            .path
-            .strip_prefix(&goc)
-            .map_err(|_| {
-                format!(
-                    "tệp `{}` nằm ngoài gốc khoá `{}` — hãy đặt trong cây dự án hoặc dùng gói",
-                    f.path.display(),
-                    goc.display()
-                )
-            })?
-            .to_string_lossy()
-            .replace('\\', "/");
-        dung_goi |= rel.starts_with(".vis/pkg/");
-        files.push((rel, f.text.clone()));
-    }
-    let main_rel = files
-        .last()
-        .map(|(r, _)| r.clone())
-        .ok_or_else(|| "không có tệp nào đã nạp".to_string())?;
-    if dung_goi {
-        let lock = loaded.goc_khoa.join("vis.lock");
-        let text = std::fs::read_to_string(&lock).map_err(|e| {
-            format!(
-                "chương trình dùng gói nhưng đọc `{}` lỗi: {e}",
-                lock.display()
-            )
-        })?;
-        files.push(("vis.lock".to_string(), text));
-    }
-    GoiNguon::moi(main_rel, files)
+    super::bundle_goi::tu_loaded_v2(loaded)
 }
 
 /// Giải nén gói rồi chạy lại **chính binary `vis`** với nguyên `rest` (chỉ thay token tệp gói
@@ -488,11 +464,20 @@ fn usage_bundle() -> ExitCode {
 /// `vis bundle <entry> [-o ra.visb] [--force]` — nạp đầy đủ, từ chối khi còn lỗi, rồi ghi
 /// container bằng tệp tạm + `rename` (không bao giờ để lại gói cụt).
 pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
+    let dt = match crate::cli::du_an::tach_tuy_chon(rest) {
+        Ok(d) => d,
+        Err(e) => {
+            eprintln!("vis bundle: {e}");
+            return ExitCode::from(2);
+        }
+    };
+    let rest = &dt.rest[..];
     let mut out: Option<String> = None;
     let mut force = false;
     let mut kiem = false;
     let mut liet_ke = false;
     let mut tep: Option<String> = None;
+    let mut default_out: Option<PathBuf> = None;
     let mut i = 0;
     while i < rest.len() {
         match rest[i].as_str() {
@@ -521,6 +506,46 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
             }
         }
         i += 1;
+    }
+    if tep.is_none() {
+        let cwd = match std::env::current_dir() {
+            Ok(c) => c,
+            Err(e) => {
+                eprintln!("vis bundle: không lấy được thư mục hiện tại: {e}");
+                return ExitCode::from(2);
+            }
+        };
+        match crate::cli::du_an::boi_canh(&cwd, dt.member.as_deref()) {
+            Ok(Some(bc)) => {
+                let name = if bc.tom.name.is_empty() {
+                    cwd.file_name()
+                        .map(|s| s.to_string_lossy().to_string())
+                        .unwrap_or_else(|| "app".to_string())
+                } else {
+                    bc.tom.name.clone()
+                };
+                let dout = cwd.join(format!("{name}.visb"));
+                if kiem || liet_ke {
+                    tep = Some(dout.to_string_lossy().to_string());
+                } else {
+                    match bc.entry() {
+                        Ok(e) => {
+                            default_out = Some(dout);
+                            tep = Some(e.to_string_lossy().to_string());
+                        }
+                        Err(e) => {
+                            eprintln!("vis bundle: {e}");
+                            return ExitCode::from(2);
+                        }
+                    }
+                }
+            }
+            Ok(None) => return usage_bundle(),
+            Err(e) => {
+                eprintln!("vis bundle: {e}");
+                return ExitCode::from(2);
+            }
+        }
     }
     let Some(tep) = tep else {
         return usage_bundle();
@@ -569,6 +594,9 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
         return ExitCode::from(2);
     }
     let out = out.unwrap_or_else(|| {
+        if let Some(d) = default_out {
+            return d.to_string_lossy().into_owned();
+        }
         Path::new(&tep)
             .with_extension("visb")
             .to_string_lossy()

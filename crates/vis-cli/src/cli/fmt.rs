@@ -570,6 +570,17 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
     if args.iter().any(|a| a == "--stdin") {
         return run_fmt_stdin(args);
     }
+    let args_vec;
+    let args = match crate::cli::du_an::chuan_bi_fmt(args) {
+        Ok(r) => {
+            args_vec = r;
+            &args_vec[..]
+        }
+        Err(e) => {
+            eprintln!("vis fmt: {e}");
+            return ExitCode::from(2);
+        }
+    };
     let normalize_space = args.iter().any(|a| a == "--normalize-space");
     let normalize_use = args.iter().any(|a| a == "--normalize-use");
     let opts = vis_fmt::FmtOptions {

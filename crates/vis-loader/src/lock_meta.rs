@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-296b (VD-281/VD-282)** — metadata thuần cho `vis.lock` + băm/chuẩn hoá nội dung.
+//! **ST-880 (ADR-026 §2.3)** — `vis.lock` v4: TOML nhiều dòng, **không `files[]`**, đồ thị
+//! phụ thuộc tường minh `[root]`/`deps = ["alias = name@ver"]`, Merkle `tree_sha256` kiểu
+//! `vispkg2`. Xoá sạch JSON/v1/v2/v3/`migrate`; lock định dạng cũ bị từ chối rõ (`VS0706`).
 //!
-//! Tách khỏi `vis-cli::pkg` để `vis-loader` (và WASI) dùng được mà không kéo OS/TLS/SQLite.
-//! Đây là **chuyển nguyên** `{bam, chuan_hoa, doc_khoa_cua, GoiKhoa}` cùng các helper đọc lock;
-//! `vis-cli::pkg` re-export lại nên mọi đường gọi cũ giữ nguyên hành vi.
+//! Tệp này cũng giữ các tiện ích thuần dùng chung: băm hex, chuẩn hoá nội dung, kiểm đường dẫn
+//! tương đối an toàn.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path};
 
 use vis_core::value::Value;
 
 use crate::semver::{Version, VersionReq};
+use crate::toml::Val;
 
-/// Băm hex của một chuỗi (SHA-256 thật, qua `vis-bytecode`).
+/// Băm hex SHA-256 của chuỗi (dùng `vis-bytecode`).
 pub fn bam(s: &str) -> String {
     let h = vis_bytecode::source_hash(s);
     let mut out = String::with_capacity(64);
@@ -35,7 +37,7 @@ pub fn chuan_hoa(bytes: &[u8]) -> Result<String, String> {
     }
 }
 
-// ----- JSON tiện ích -----
+// ----- tiện ích JSON cũ (còn dùng bởi registry/checksum DB) -----
 
 pub fn lay<'a>(kv: &'a [(Value, Value)], k: &str) -> Option<&'a Value> {
     kv.iter().find_map(|(kk, v)| match kk {
@@ -78,8 +80,7 @@ pub fn kiem_path(p: &str) -> Result<(), String> {
     }
 }
 
-// ----- phiên bản theo **số** -----
-
+/// Tách phiên bản theo dấu `.` (số) — tiện ích dùng cho semver/kiểm định dạng.
 pub fn so_phien_ban(v: &str) -> Result<Vec<u64>, String> {
     if v.is_empty() {
         return Err("version rỗng".to_string());
@@ -88,320 +89,686 @@ pub fn so_phien_ban(v: &str) -> Result<Vec<u64>, String> {
     for p in v.split('.') {
         ds.push(
             p.parse::<u64>()
-                .map_err(|_| format!("version `{v}` không phải số (phần `{p}`)"))?,
+                .map_err(|_| format!("version `{v}` không phải số (phần `{p}`"))?,
         );
     }
     Ok(ds)
 }
 
-// ----- vis.lock -----
+// ============================================================================
+// vis.lock v4
+// ============================================================================
 
-pub struct TepKhoa {
-    pub path: String,
-    pub sha256: String,
-}
+/// Phiên bản `vis.lock` hiện tại (v4 TOML; không còn JSON/v1/v2/v3).
+pub const LOCK_PHIEN_BAN: u16 = 4;
 
+/// Một gói đã ghim trong `vis.lock` v4.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GoiKhoa {
     pub name: String,
     pub version: String,
-    pub sha256: String,
-    /// **ST-90 (VD-110)**: entry của gói; `None` = lock **cũ** (fallback quy ước).
-    pub entry: Option<String>,
-    pub files: Vec<TepKhoa>,
-    /// **ST-129 (VD-125)**: ràng buộc đã chọn ra phiên bản này (dạng **chuẩn hoá**);
-    /// `None` = lock **định dạng cũ** (không có trường) ⇒ khi ghi lại phải sinh `=<version>`.
-    pub version_req: Option<String>,
-    /// **ADR-003-B / `#119` (VD-449 W3)**: cạnh phụ thuộc `name → req` của **gói này**
-    /// (đọc từ manifest `deps`), đã chuẩn hoá bằng cùng bộ với `roots`. Tuỳ chọn: vắng/`{}` ⇒
-    /// không ghi khoá (byte-identical với lock `1.0.0`). `LOCK_PHIEN_BAN` vẫn `2`.
-    pub deps: BTreeMap<String, String>,
-    /// **ST-412a (ADR-013 Pha 3)**: chữ ký Ed25519 của gói (128 hex). `None` khi chưa ký/offline.
+    /// `registry+https://…`, `path+../mylib`, `url+https://…` (hoặc `registry+<thư mục>`).
+    pub source: String,
+    /// Entry tương đối trong gói (vd `src/lib.vis`).
+    pub entry: String,
+    /// SHA-256 archive `.tar.gz` (không có với phụ thuộc `path`).
+    pub archive_sha256: Option<String>,
+    /// Merkle root `vispkg2` (không có với phụ thuộc `path`).
+    pub tree_sha256: Option<String>,
+    /// Chữ ký Ed25519 128 hex nếu có.
     pub sig: Option<String>,
+    /// Cạnh phụ thuộc của gói này: alias → `name@ver`.
+    pub deps: BTreeMap<String, String>,
 }
 
-/// Định dạng **hiện tại** của `vis.lock` (ST-409c/ADR-013: v3).
-pub const LOCK_PHIEN_BAN: u16 = 3;
+impl GoiKhoa {
+    /// Khoá định danh `name@version`.
+    pub fn key(&self) -> String {
+        format!("{}@{}", self.name, self.version)
+    }
 
-/// Toàn bộ `vis.lock` đã đọc.
+    /// Tách giá trị `name@ver` của một cạnh phụ thuộc.
+    pub fn tach_dep(s: &str) -> Option<(&str, &str)> {
+        let (name, ver) = s.rsplit_once('@')?;
+        if name.is_empty() || ver.is_empty() {
+            return None;
+        }
+        Some((name, ver))
+    }
+
+    /// Tên thư mục kho `name@ver-<tree16>` nếu có `tree_sha256`.
+    pub fn ten_kho(&self) -> Option<String> {
+        self.tree_sha256
+            .as_deref()
+            .map(|t| crate::home::ten_kho(&self.name, &self.version, t))
+    }
+}
+
+/// Mục `[workspace_member.<name>]` — phụ thuộc riêng của một thành viên workspace.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ThanhVienKhoa {
+    /// Đường dẫn tương đối từ gốc workspace (vd `app`).
+    pub path: String,
+    pub deps: BTreeMap<String, String>,
+    pub dev_deps: BTreeMap<String, String>,
+}
+
+/// Toàn bộ `vis.lock` v4 đã đọc.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Khoa {
-    /// `1` = cũ, `2` = có roots/version_req, `3` = v2.0 (manifest_hash/checksum_db).
-    pub phien_ban: u16,
-    /// Ràng buộc **gốc** người dùng đòi (`pkg add`), đã chuẩn hoá.
-    pub roots: BTreeMap<String, String>,
-    pub goi: Vec<GoiKhoa>,
-    /// **ADR-013 (v3)**: SHA-256 của `vis.toml` (nếu có). Vắng ở lock cũ/migrate thuần.
     pub manifest_hash: Option<String>,
-    /// **ADR-013 (v3)**: nguồn checksum DB (`url|offline`).
     pub checksum_db: Option<String>,
+    /// `[root].deps`: alias → `name@ver`.
+    pub root_deps: BTreeMap<String, String>,
+    /// `[root].dev_deps`: alias → `name@ver`.
+    pub root_dev_deps: BTreeMap<String, String>,
+    /// `[workspace_member.<name>]`.
+    pub workspace_members: BTreeMap<String, ThanhVienKhoa>,
+    pub goi: Vec<GoiKhoa>,
 }
 
-/// Đọc một map `tên → ràng buộc` (`roots` hoặc `deps`) từ JSON lock bằng **cùng** bộ chuẩn hoá.
-/// Khoá vắng ⇒ map rỗng (tương thích ngược); sai kiểu / req hỏng ⇒ lỗi rõ, không đổi mã cũ.
-fn doc_map_req(kv: &[(Value, Value)], field: &str) -> Result<BTreeMap<String, String>, String> {
+impl Khoa {
+    /// Tìm gói theo `name@version`.
+    pub fn tim(&self, name: &str, version: &str) -> Option<&GoiKhoa> {
+        self.goi
+            .iter()
+            .find(|g| g.name == name && g.version == version)
+    }
+
+    /// Tìm gói theo giá trị cạnh `name@ver`.
+    pub fn tim_theo_cap(&self, cap: &str) -> Option<&GoiKhoa> {
+        let (n, v) = GoiKhoa::tach_dep(cap)?;
+        self.tim(n, v)
+    }
+
+    /// Tập `name@ver` mà bất kỳ thành viên/root nào tham chiếu (dùng cho `gc`/`vendor`).
+    pub fn tat_ca_cap(&self) -> BTreeSet<String> {
+        let mut out = BTreeSet::new();
+        out.extend(self.root_deps.values().cloned());
+        out.extend(self.root_dev_deps.values().cloned());
+        for m in self.workspace_members.values() {
+            out.extend(m.deps.values().cloned());
+            out.extend(m.dev_deps.values().cloned());
+        }
+        for g in &self.goi {
+            out.extend(g.deps.values().cloned());
+        }
+        out
+    }
+}
+
+/// Merkle `vispkg2`: `SHA256("vispkg2\n" + Σ sorted(relpath + "\0" + file_sha + "\n"))`.
+pub fn bam_cay_v2(files: &[(String, String)]) -> String {
+    let mut ds = files.to_vec();
+    ds.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
+    let mut s = String::from("vispkg2\n");
+    for (p, h) in ds {
+        s.push_str(&p);
+        s.push('\0');
+        s.push_str(&h);
+        s.push('\n');
+    }
+    bam(&s)
+}
+
+fn loi_lock(m: &str) -> String {
+    format!("{}: `vis.lock` hỏng: {m}", vis_diag::code(706))
+}
+
+fn loi_dinh_dang_cu(chi_tiet: &str) -> String {
+    format!(
+        "{}: `vis.lock` {chi_tiet} không còn được dùng trên v4 — hãy tạo lại bằng `vis sync`",
+        vis_diag::code(706)
+    )
+}
+
+fn kiem_ten_goi(s: &str) -> Result<(), String> {
+    if s.is_empty() || s.len() > 64 || !s.as_bytes()[0].is_ascii_lowercase() {
+        return Err(format!("tên gói `{s}` không hợp lệ"));
+    }
+    if !s
+        .bytes()
+        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+    {
+        return Err(format!("tên gói `{s}` không hợp lệ"));
+    }
+    Ok(())
+}
+
+fn kiem_alias(s: &str) -> Result<(), String> {
+    if s.is_empty() || s.len() > 64 {
+        return Err(format!("alias phụ thuộc `{s}` không hợp lệ"));
+    }
+    if !s
+        .bytes()
+        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+    {
+        return Err(format!("alias phụ thuộc `{s}` không hợp lệ"));
+    }
+    Ok(())
+}
+
+fn doc_mang_cap(v: &Val, ten: &str) -> Result<BTreeMap<String, String>, String> {
+    let Val::Arr(ds) = v else {
+        return Err(loi_lock(&format!("`{ten}` phải là mảng chuỗi")));
+    };
     let mut out = BTreeMap::new();
-    if let Some(rv) = lay(kv, field) {
-        let Value::Map(rm) = rv else {
-            return Err(format!("`vis.lock` hỏng: `{field}` phải là object"));
+    for x in ds {
+        let Val::Str(s) = x else {
+            return Err(loi_lock(&format!("`{ten}[]` phải là chuỗi")));
         };
-        for (k, v) in rm.iter() {
-            let Some(ten) = chuoi(k) else {
-                return Err(format!(
-                    "`vis.lock` hỏng: tên trong `{field}` phải là chuỗi"
-                ));
-            };
-            let Some(req) = chuoi(v) else {
-                return Err(format!("`vis.lock` hỏng: `{field}.{ten}` phải là chuỗi"));
-            };
-            let chuan = VersionReq::parse(req)
-                .map_err(|e| format!("`vis.lock` hỏng: `{field}.{ten}`: {e}"))?
-                .chuan_hoa();
-            out.insert(ten.to_string(), chuan);
+        let Some((alias, cap)) = s.split_once('=') else {
+            return Err(loi_lock(&format!(
+                "`{ten}` mục `{s}` phải dạng `alias = name@version`"
+            )));
+        };
+        let alias = alias.trim();
+        let cap = cap.trim();
+        kiem_alias(alias).map_err(|e| loi_lock(&e))?;
+        let Some((n, ver)) = GoiKhoa::tach_dep(cap) else {
+            return Err(loi_lock(&format!("`{ten}` mục `{s}` thiếu `name@version`")));
+        };
+        kiem_ten_goi(n).map_err(|e| loi_lock(&e))?;
+        Version::parse(ver).map_err(|e| loi_lock(&format!("version `{ver}`: {e}")))?;
+        if out
+            .insert(alias.to_string(), format!("{n}@{ver}"))
+            .is_some()
+        {
+            return Err(loi_lock(&format!("`{ten}` trùng alias `{alias}`")));
         }
     }
     Ok(out)
 }
 
-impl Khoa {
-    /// Lock định dạng cũ (hoặc thiếu trường mới) ⇒ cần **migrate** khi ghi.
-    pub fn can_migrate(&self) -> bool {
-        self.phien_ban < LOCK_PHIEN_BAN || self.goi.iter().any(|g| g.version_req.is_none())
-    }
-}
-
-/// **VS3-5b**: nâng lock cũ lên [`LOCK_PHIEN_BAN`] **an toàn** — mỗi gói thiếu `version_req` được
-/// **ghim** đúng phiên bản đang có (`=<version>`), không nới ràng buộc; `roots` giữ nguyên (lock cũ
-/// không có `roots` ⇒ để trống, `roots_tu_lock` đã ghim khi cần). Trả `true` nếu cần ghi.
-pub fn nang_cap_lock(khoa: &mut Khoa) -> bool {
-    let can = khoa.can_migrate();
-    if can {
-        for g in &mut khoa.goi {
-            if g.version_req.is_none() {
-                g.version_req = Some(format!("={}.0.0", g.version).replacen("=.0.0", "=", 0));
-                // chuẩn hoá: nếu version đã đủ 3 thành phần thì giữ; nếu thiếu thì đệm 0.
-                let req = match VersionReq::parse(&format!("={}", g.version)) {
-                    Ok(r) => r.chuan_hoa(),
-                    Err(_) => {
-                        // version cũ có thể thiếu thành phần => đệm 0
-                        let v = dem_du_3(&g.version);
-                        format!("={v}")
-                    }
-                };
-                g.version_req = Some(req);
-            } else if let Some(r) = &g.version_req {
-                // chuẩn hoá req cũ thiếu thành phần khi migrate
-                if VersionReq::parse(r).is_err() {
-                    if let Some(fixed) = chuan_hoa_req_loi(r) {
-                        g.version_req = Some(fixed);
-                    }
-                }
-            }
+fn doc_goi_khoa(t: &crate::toml::Table) -> Result<GoiKhoa, String> {
+    for k in t.keys() {
+        if matches!(
+            k.as_str(),
+            "name"
+                | "version"
+                | "source"
+                | "entry"
+                | "archive_sha256"
+                | "tree_sha256"
+                | "sig"
+                | "deps"
+        ) {
+            continue;
         }
-        khoa.phien_ban = LOCK_PHIEN_BAN;
-        if khoa.manifest_hash.is_none() {
-            khoa.manifest_hash = None;
+        if k == "files" {
+            return Err(loi_lock(
+                "`[[package]]` v4 không có `files[]` — chỉ `tree_sha256` (hãy tạo lại bằng `vis sync`)",
+            ));
         }
-        if khoa.checksum_db.is_none() {
-            khoa.checksum_db = None;
+        return Err(loi_lock(&format!("`[[package]]` có khoá lạ `{k}`")));
+    }
+    let lay_s = |k: &str| -> Result<String, String> {
+        match t.get(k) {
+            Some(Val::Str(s)) => Ok(s.clone()),
+            _ => Err(loi_lock(&format!("package thiếu `{k}`"))),
         }
-    }
-    can
-}
-
-/// Đệm phiên bản thiếu thành phần thành `MAJOR.MINOR.PATCH` (chỉ dùng cho migrate v2->v3).
-pub fn dem_du_3(v: &str) -> String {
-    let parts: Vec<&str> = v.trim().split('.').collect();
-    match parts.len() {
-        1 => format!("{}.0.0", parts[0]),
-        2 => format!("{}.{}.0", parts[0], parts[1]),
-        _ => v.trim().to_string(),
-    }
-}
-
-/// Cố chuẩn hoá req thiếu thành phần (migrate v2->v3). Trả None nếu không cứu được.
-fn chuan_hoa_req_loi(r: &str) -> Option<String> {
-    let r = r.trim();
-    // tách toán tử
-    let (op, rest) = if let Some(x) = r.strip_prefix(">=") {
-        (">=", x)
-    } else if let Some(x) = r.strip_prefix("<=") {
-        ("<=", x)
-    } else if let Some(x) = r.strip_prefix('^') {
-        ("^", x)
-    } else if let Some(x) = r.strip_prefix('~') {
-        ("~", x)
-    } else if let Some(x) = r.strip_prefix('=') {
-        ("=", x)
-    } else if let Some(x) = r.strip_prefix('>') {
-        (">", x)
-    } else if let Some(x) = r.strip_prefix('<') {
-        ("<", x)
-    } else {
-        ("^", r)
     };
-    let fixed = dem_du_3(rest);
-    let out = format!("{op}{fixed}");
-    VersionReq::parse(&out).ok().map(|v| v.chuan_hoa())
+    let name = lay_s("name")?;
+    let version = lay_s("version")?;
+    kiem_ten_goi(&name).map_err(|e| loi_lock(&e))?;
+    Version::parse(&version).map_err(|e| loi_lock(&format!("version `{version}`: {e}")))?;
+    let source = lay_s("source")?;
+    if source.is_empty() {
+        return Err(loi_lock("package `source` rỗng"));
+    }
+    let entry = lay_s("entry")?;
+    kiem_path(&entry).map_err(|e| loi_lock(&e))?;
+    let archive_sha256 = match t.get("archive_sha256") {
+        Some(Val::Str(s)) => {
+            if !la_hex64(s) {
+                return Err(loi_lock("`archive_sha256` phải 64 hex"));
+            }
+            Some(s.to_ascii_lowercase())
+        }
+        Some(_) => return Err(loi_lock("`archive_sha256` phải là chuỗi")),
+        None => None,
+    };
+    let tree_sha256 = match t.get("tree_sha256") {
+        Some(Val::Str(s)) => {
+            if !la_hex64(s) {
+                return Err(loi_lock("`tree_sha256` phải 64 hex"));
+            }
+            Some(s.to_ascii_lowercase())
+        }
+        Some(_) => return Err(loi_lock("`tree_sha256` phải là chuỗi")),
+        None => None,
+    };
+    let la_path = source.starts_with("path+");
+    if !la_path {
+        if tree_sha256.is_none() {
+            return Err(loi_lock(&format!(
+                "package `{name}@{version}` thiếu `tree_sha256`"
+            )));
+        }
+        if archive_sha256.is_none() && source.starts_with("url+") {
+            return Err(loi_lock(&format!(
+                "package `{name}@{version}` nguồn url thiếu `archive_sha256`"
+            )));
+        }
+    }
+    let sig = match t.get("sig") {
+        Some(Val::Str(s)) => {
+            if s.len() != 128 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return Err(loi_lock("`sig` phải 128 hex"));
+            }
+            Some(s.to_ascii_lowercase())
+        }
+        Some(_) => return Err(loi_lock("`sig` phải là chuỗi")),
+        None => None,
+    };
+    let deps = match t.get("deps") {
+        Some(v) => doc_mang_cap(v, "deps")?,
+        None => BTreeMap::new(),
+    };
+    Ok(GoiKhoa {
+        name,
+        version,
+        source,
+        entry,
+        archive_sha256,
+        tree_sha256,
+        sig,
+        deps,
+    })
 }
 
+type CapMaps = (BTreeMap<String, String>, BTreeMap<String, String>);
+
+fn doc_root(v: &Val) -> Result<CapMaps, String> {
+    let Val::Tbl(t) = v else {
+        return Err(loi_lock("`root` phải là bảng"));
+    };
+    for k in t.keys() {
+        if !matches!(k.as_str(), "deps" | "dev_deps") {
+            return Err(loi_lock(&format!("`[root]` có khoá lạ `{k}`")));
+        }
+    }
+    let deps = match t.get("deps") {
+        Some(v) => doc_mang_cap(v, "root.deps")?,
+        None => BTreeMap::new(),
+    };
+    let dev = match t.get("dev_deps") {
+        Some(v) => doc_mang_cap(v, "root.dev_deps")?,
+        None => BTreeMap::new(),
+    };
+    Ok((deps, dev))
+}
+
+fn doc_thanh_vien(t: &crate::toml::Table) -> Result<ThanhVienKhoa, String> {
+    let path = match t.get("path") {
+        Some(Val::Str(s)) => s.clone(),
+        _ => return Err(loi_lock("workspace_member thiếu `path`")),
+    };
+    kiem_path(&path).map_err(|e| loi_lock(&e))?;
+    let deps = match t.get("deps") {
+        Some(v) => doc_mang_cap(v, "workspace_member.deps")?,
+        None => BTreeMap::new(),
+    };
+    let dev_deps = match t.get("dev_deps") {
+        Some(v) => doc_mang_cap(v, "workspace_member.dev_deps")?,
+        None => BTreeMap::new(),
+    };
+    Ok(ThanhVienKhoa {
+        path,
+        deps,
+        dev_deps,
+    })
+}
+
+/// Đọc `vis.lock` v4; vắng tệp + `!bat_buoc` ⇒ [`Khoa::default`].
 pub fn doc_lock(duong: &Path, bat_buoc: bool) -> Result<Khoa, String> {
-    doc_lock_noi_bo(duong, bat_buoc, false)
-}
-
-/// Đọc lock cho `vis pkg migrate`: chấp nhận v2/v1 để nâng cấp lên v3.
-pub fn doc_lock_cho_migrate(duong: &Path) -> Result<Khoa, String> {
-    doc_lock_noi_bo(duong, true, true)
-}
-
-fn doc_lock_noi_bo(duong: &Path, bat_buoc: bool, cho_migrate: bool) -> Result<Khoa, String> {
     let bytes = match std::fs::read(duong) {
         Ok(b) => b,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound && !bat_buoc => {
-            return Ok(Khoa {
-                phien_ban: LOCK_PHIEN_BAN,
-                roots: BTreeMap::new(),
-                goi: Vec::new(),
-                manifest_hash: None,
-                checksum_db: None,
-            })
+            return Ok(Khoa::default())
         }
         Err(e) => return Err(format!("không đọc được `{}`: {e}", duong.display())),
     };
     let text =
-        std::str::from_utf8(&bytes).map_err(|e| format!("`vis.lock` không phải UTF-8: {e}"))?;
-    let v = vis_core::json::decode(text).map_err(|e| format!("`vis.lock` hỏng: {e}"))?;
-    let Value::Map(kv) = &v else {
-        return Err("`vis.lock` hỏng: phải là object".to_string());
-    };
-    let phien_ban = match lay(kv, "lock") {
-        Some(Value::Int(1)) => 1u16,
-        Some(Value::Int(2)) => 2u16,
-        Some(Value::Int(3)) => 3u16,
-        _ => {
-            return Err(format!(
-                "`vis.lock` hỏng: thiếu `lock` = 1, 2 hoặc {LOCK_PHIEN_BAN}"
+        std::str::from_utf8(&bytes).map_err(|e| loi_lock(&format!("không phải UTF-8: {e}")))?;
+    let trim = text.trim_start();
+    if trim.starts_with('{') {
+        return Err(loi_dinh_dang_cu("JSON v1/v2/v3"));
+    }
+    let root = crate::toml::parse(text).map_err(|e| loi_lock(&e))?;
+    for k in root.keys() {
+        if !matches!(
+            k.as_str(),
+            "lock_version"
+                | "manifest_hash"
+                | "checksum_db"
+                | "root"
+                | "package"
+                | "workspace_member"
+        ) {
+            return Err(loi_lock(&format!("khoá cấp gốc lạ `{k}`")));
+        }
+    }
+    let phien = match root.get("lock_version") {
+        Some(Val::Int(4)) => 4,
+        Some(Val::Int(v)) => return Err(loi_dinh_dang_cu(&format!("v{v}"))),
+        Some(_) => return Err(loi_lock("`lock_version` phải là số 4")),
+        None => {
+            return Err(loi_dinh_dang_cu(
+                "thiếu `lock_version = 4` (định dạng JSON/v1-v3)",
             ))
         }
     };
-    if !cho_migrate && phien_ban < LOCK_PHIEN_BAN {
-        return Err(format!(
-            "`vis.lock` định dạng v{phien_ban} không còn được dùng trên v2.0; hãy chạy `vis pkg migrate` để nâng lên v{LOCK_PHIEN_BAN} (ADR-013/#115)"
-        ));
-    }
-    // `roots` có ở định dạng 2/3; vắng ⇒ map rỗng.
-    let roots = doc_map_req(kv, "roots")?;
-    let manifest_hash = lay_chuoi(kv, "manifest_hash");
-    let checksum_db = lay_chuoi(kv, "checksum_db");
-    let Some(Value::List(ps)) = lay(kv, "packages") else {
-        return Err("`vis.lock` hỏng: thiếu `packages`".to_string());
+    let _ = phien;
+    let manifest_hash = match root.get("manifest_hash") {
+        Some(Val::Str(s)) => {
+            if !la_hex64(s) {
+                return Err(loi_lock("`manifest_hash` phải 64 hex"));
+            }
+            Some(s.to_ascii_lowercase())
+        }
+        Some(_) => return Err(loi_lock("`manifest_hash` phải là chuỗi")),
+        None => None,
     };
-    let mut out = Vec::new();
-    for p in ps.iter() {
-        let Value::Map(p) = p else {
-            return Err("`vis.lock` hỏng: `packages[]` phải là object".to_string());
+    let checksum_db = match root.get("checksum_db") {
+        Some(Val::Str(s)) => Some(s.clone()),
+        Some(_) => return Err(loi_lock("`checksum_db` phải là chuỗi")),
+        None => None,
+    };
+    let (root_deps, root_dev_deps) = match root.get("root") {
+        Some(v) => doc_root(v)?,
+        None => (BTreeMap::new(), BTreeMap::new()),
+    };
+    let mut workspace_members = BTreeMap::new();
+    if let Some(v) = root.get("workspace_member") {
+        let Val::Tbl(t) = v else {
+            return Err(loi_lock("`workspace_member` phải là bảng"));
         };
-        let name = lay_chuoi(p, "name")
-            .ok_or_else(|| "`vis.lock` hỏng: package thiếu `name`".to_string())?;
-        let mut version = lay_chuoi(p, "version")
-            .ok_or_else(|| "`vis.lock` hỏng: package thiếu `version`".to_string())?;
-        if cho_migrate {
-            // v2->v3: chuẩn hoá version thiếu thành phần.
-            if Version::parse(&version).is_err() {
-                version = dem_du_3(&version);
-            }
-            Version::parse(&version)
-                .map_err(|e| format!("`vis.lock` hỏng: version `{version}`: {e}"))?;
-        } else {
-            // v3: bắt buộc đủ 3 thành phần (#115).
-            Version::parse(&version)
-                .map_err(|e| format!("`vis.lock` hỏng: version `{version}`: {e}"))?;
-        }
-        let sha256 = lay_chuoi(p, "sha256")
-            .ok_or_else(|| "`vis.lock` hỏng: package thiếu `sha256`".to_string())?;
-        if !la_hex64(&sha256) {
-            return Err("`vis.lock` hỏng: `sha256` package không phải 64 hex".to_string());
-        }
-        let Some(Value::List(fs)) = lay(p, "files") else {
-            return Err("`vis.lock` hỏng: package thiếu `files`".to_string());
-        };
-        let mut files = Vec::new();
-        for f in fs.iter() {
-            let Value::Map(f) = f else {
-                return Err("`vis.lock` hỏng: `files[]` phải là object".to_string());
+        for (name, tv) in t {
+            let Val::Tbl(tt) = tv else {
+                return Err(loi_lock(&format!("`workspace_member.{name}` phải là bảng")));
             };
-            let path = lay_chuoi(f, "path")
-                .ok_or_else(|| "`vis.lock` hỏng: file thiếu `path`".to_string())?;
-            kiem_path(&path)?;
-            let sha = lay_chuoi(f, "sha256")
-                .ok_or_else(|| "`vis.lock` hỏng: file thiếu `sha256`".to_string())?;
-            if !la_hex64(&sha) {
-                return Err("`vis.lock` hỏng: `sha256` file không phải 64 hex".to_string());
-            }
-            files.push(TepKhoa {
-                path,
-                sha256: sha.to_ascii_lowercase(),
-            });
+            workspace_members.insert(name.clone(), doc_thanh_vien(tt)?);
         }
-        files.sort_by(|a, b| a.path.as_bytes().cmp(b.path.as_bytes()));
-        let entry = match lay_chuoi(p, "entry") {
-            Some(e) => {
-                kiem_path(&e)?;
-                Some(e)
-            }
-            None => None, // lock cũ: fallback quy ước (không cảnh báo)
-        };
-        // **ST-129**: `version_req` (định dạng cũ **không** có) — chuẩn hoá khi đọc.
-        let version_req = match lay_chuoi(p, "version_req") {
-            Some(r) => {
-                let parsed = if cho_migrate {
-                    match VersionReq::parse(&r) {
-                        Ok(v) => v,
-                        Err(_) => {
-                            let fixed = chuan_hoa_req_loi(&r).ok_or_else(|| {
-                                format!("`vis.lock` hỏng: `version_req` của `{name}`: `{r}` không hợp lệ")
-                            })?;
-                            VersionReq::parse(&fixed).map_err(|e| {
-                                format!("`vis.lock` hỏng: `version_req` của `{name}`: {e}")
-                            })?
-                        }
-                    }
-                } else {
-                    VersionReq::parse(&r)
-                        .map_err(|e| format!("`vis.lock` hỏng: `version_req` của `{name}`: {e}"))?
-                };
-                Some(parsed.chuan_hoa())
-            }
-            None => None,
-        };
-        // **ADR-003-B / `#119` (VD-449 W3)**: `deps` của gói (vắng/`{}` ⇒ rỗng).
-        let deps = doc_map_req(p, "deps")?;
-        let sig = lay_chuoi(p, "sig");
-        out.push(GoiKhoa {
-            name,
-            version,
-            sha256: sha256.to_ascii_lowercase(),
-            entry,
-            files,
-            version_req,
-            deps,
-            sig,
-        });
     }
-    out.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()));
+    let mut goi = Vec::new();
+    if let Some(v) = root.get("package") {
+        let Val::Arr(ds) = v else {
+            return Err(loi_lock("`package` phải là mảng `[[package]]`"));
+        };
+        let mut thay = BTreeSet::new();
+        for x in ds {
+            let Val::Tbl(t) = x else {
+                return Err(loi_lock("`[[package]]` phải là bảng"));
+            };
+            let g = doc_goi_khoa(t)?;
+            if !thay.insert((g.name.clone(), g.version.clone())) {
+                return Err(loi_lock(&format!(
+                    "package `{}@{}` lặp lại",
+                    g.name, g.version
+                )));
+            }
+            goi.push(g);
+        }
+    }
+    goi.sort_by(|a, b| {
+        a.name
+            .as_bytes()
+            .cmp(b.name.as_bytes())
+            .then_with(|| cmp_ver(&a.version, &b.version))
+    });
     Ok(Khoa {
-        phien_ban,
-        roots,
-        goi: out,
         manifest_hash,
         checksum_db,
+        root_deps,
+        root_dev_deps,
+        workspace_members,
+        goi,
     })
 }
 
-/// Như [`doc_lock`] nhưng chỉ trả danh sách gói (đường cũ của `use pkg.*`/LSP).
+fn cmp_ver(a: &str, b: &str) -> std::cmp::Ordering {
+    match (Version::parse(a), Version::parse(b)) {
+        (Ok(x), Ok(y)) => x.cmp(&y),
+        _ => a.cmp(b),
+    }
+}
+
+/// Danh sách gói của lock (đường dùng bởi loader).
 pub fn doc_khoa(duong: &Path, bat_buoc: bool) -> Result<Vec<GoiKhoa>, String> {
     Ok(doc_lock(duong, bat_buoc)?.goi)
 }
 
-/// Đọc + validate `vis.lock` trong `dir` — dùng cho `use pkg.*` (ST-71).
+/// Đọc + validate `vis.lock` trong `dir`.
 pub fn doc_khoa_cua(dir: &Path) -> Result<Vec<GoiKhoa>, String> {
     doc_khoa(&dir.join("vis.lock"), true)
+}
+
+/// Đọc `vis.lock` trong `dir` (cần toàn bộ đồ thị).
+pub fn doc_lock_cua(dir: &Path) -> Result<Khoa, String> {
+    doc_lock(&dir.join("vis.lock"), true)
+}
+
+// ----- ghi lock v4 -----
+
+fn chuoi_toml(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn mang_cap_toml(m: &BTreeMap<String, String>) -> String {
+    let mut ds: Vec<String> = m
+        .iter()
+        .map(|(alias, cap)| format!("{} = {cap}", alias))
+        .collect();
+    ds.sort();
+    let mut out = String::from("[");
+    for (i, s) in ds.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        out.push_str(&chuoi_toml(s));
+    }
+    out.push(']');
+    out
+}
+
+fn ten_bang(k: &str) -> String {
+    if !k.is_empty()
+        && k.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    {
+        k.to_string()
+    } else {
+        chuoi_toml(k)
+    }
+}
+
+/// Sinh văn bản `vis.lock` v4 — tất định byte (hai lần ghi cùng [`Khoa`] ra cùng byte).
+pub fn khoa_thanh_toml(khoa: &Khoa) -> String {
+    let mut s = String::new();
+    s.push_str("# Tự sinh bởi `vis` — không sửa tay.\n");
+    s.push_str(&format!("lock_version = {LOCK_PHIEN_BAN}\n"));
+    if let Some(h) = &khoa.manifest_hash {
+        s.push_str(&format!("manifest_hash = {}\n", chuoi_toml(h)));
+    }
+    if let Some(c) = &khoa.checksum_db {
+        s.push_str(&format!("checksum_db = {}\n", chuoi_toml(c)));
+    }
+    s.push('\n');
+    s.push_str("[root]\n");
+    s.push_str(&format!("deps = {}\n", mang_cap_toml(&khoa.root_deps)));
+    s.push_str(&format!(
+        "dev_deps = {}\n",
+        mang_cap_toml(&khoa.root_dev_deps)
+    ));
+    for (ten, tv) in &khoa.workspace_members {
+        s.push('\n');
+        s.push_str(&format!("[workspace_member.{}]\n", ten_bang(ten)));
+        s.push_str(&format!("path = {}\n", chuoi_toml(&tv.path)));
+        s.push_str(&format!("deps = {}\n", mang_cap_toml(&tv.deps)));
+        s.push_str(&format!("dev_deps = {}\n", mang_cap_toml(&tv.dev_deps)));
+    }
+    let mut goi = khoa.goi.clone();
+    goi.sort_by(|a, b| {
+        a.name
+            .as_bytes()
+            .cmp(b.name.as_bytes())
+            .then_with(|| cmp_ver(&a.version, &b.version))
+    });
+    for g in &goi {
+        s.push('\n');
+        s.push_str("[[package]]\n");
+        s.push_str(&format!("name = {}\n", chuoi_toml(&g.name)));
+        s.push_str(&format!("version = {}\n", chuoi_toml(&g.version)));
+        s.push_str(&format!("source = {}\n", chuoi_toml(&g.source)));
+        s.push_str(&format!("entry = {}\n", chuoi_toml(&g.entry)));
+        if let Some(a) = &g.archive_sha256 {
+            s.push_str(&format!("archive_sha256 = {}\n", chuoi_toml(a)));
+        }
+        if let Some(t) = &g.tree_sha256 {
+            s.push_str(&format!("tree_sha256 = {}\n", chuoi_toml(t)));
+        }
+        if let Some(sig) = &g.sig {
+            s.push_str(&format!("sig = {}\n", chuoi_toml(sig)));
+        }
+        if !g.deps.is_empty() {
+            s.push_str(&format!("deps = {}\n", mang_cap_toml(&g.deps)));
+        }
+    }
+    s
+}
+
+/// Ghi `vis.lock` nguyên tử (tệp tạm cạnh đích + `rename`).
+pub fn ghi_lock(duong: &Path, khoa: &Khoa) -> Result<(), String> {
+    let text = khoa_thanh_toml(khoa);
+    let dir = duong.parent().unwrap_or_else(|| Path::new("."));
+    std::fs::create_dir_all(dir)
+        .map_err(|e| format!("không tạo được thư mục `{}`: {e}", dir.display()))?;
+    let ten = duong
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "vis.lock".to_string());
+    let tmp = dir.join(format!(".{ten}.tmp-{}", std::process::id()));
+    std::fs::write(&tmp, text.as_bytes())
+        .map_err(|e| format!("lỗi ghi `{}`: {e}", tmp.display()))?;
+    std::fs::rename(&tmp, duong).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("lỗi đổi tên `{}`: {e}", duong.display())
+    })
+}
+
+/// Băm SHA-256 nội dung `vis.toml` sau khi chuẩn hoá CRLF→LF.
+pub fn bam_vis_toml(src: &str) -> String {
+    bam(&src.replace("\r\n", "\n"))
+}
+
+/// Biến một ràng buộc `VersionReq` thành chuỗi chuẩn hoá (tiện ích cho pkg).
+pub fn chuan_hoa_req(s: &str) -> Result<String, String> {
+    VersionReq::parse(s)
+        .map(|r| r.chuan_hoa())
+        .map_err(|e| format!("ràng buộc `{s}` không hợp lệ: {e}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mau() -> Khoa {
+        let mut root_deps = BTreeMap::new();
+        root_deps.insert("web".into(), "web@1.2.3".into());
+        root_deps.insert("mylib".into(), "mylib@0.1.0".into());
+        let mut dev = BTreeMap::new();
+        dev.insert("mock".into(), "mock@0.3.1".into());
+        let mut gdeps = BTreeMap::new();
+        gdeps.insert("http".into(), "http@1.0.2".into());
+        let tree = "a".repeat(64);
+        let arc = "b".repeat(64);
+        Khoa {
+            manifest_hash: Some("c".repeat(64)),
+            checksum_db: Some("offline".into()),
+            root_deps,
+            root_dev_deps: dev,
+            workspace_members: BTreeMap::new(),
+            goi: vec![
+                GoiKhoa {
+                    name: "mylib".into(),
+                    version: "0.1.0".into(),
+                    source: "path+../mylib".into(),
+                    entry: "src/lib.vis".into(),
+                    archive_sha256: None,
+                    tree_sha256: None,
+                    sig: None,
+                    deps: BTreeMap::new(),
+                },
+                GoiKhoa {
+                    name: "web".into(),
+                    version: "1.2.3".into(),
+                    source: "registry+https://pkg.vifast.org".into(),
+                    entry: "src/lib.vis".into(),
+                    archive_sha256: Some(arc),
+                    tree_sha256: Some(tree),
+                    sig: None,
+                    deps: gdeps,
+                },
+            ],
+        }
+    }
+
+    #[test]
+    fn vong_trit_toml_v4_va_tat_dinh() {
+        let k = mau();
+        let a = khoa_thanh_toml(&k);
+        let b = khoa_thanh_toml(&k);
+        assert_eq!(a, b);
+        assert!(a.contains("lock_version = 4"));
+        assert!(a.contains("[[package]]"));
+        assert!(!a.contains("files"));
+        let tmp = std::env::temp_dir().join(format!("vis-lock-v4-{}", std::process::id()));
+        std::fs::create_dir_all(&tmp).unwrap();
+        let p = tmp.join("vis.lock");
+        std::fs::write(&p, &a).unwrap();
+        let doc = doc_lock(&p, true).unwrap();
+        assert_eq!(doc, k);
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn tu_choi_lock_cu_va_json() {
+        let tmp = std::env::temp_dir().join(format!("vis-lock-cu-{}", std::process::id()));
+        std::fs::create_dir_all(&tmp).unwrap();
+        let p = tmp.join("vis.lock");
+        std::fs::write(&p, "{\"lock\":3}").unwrap();
+        let e = doc_lock(&p, true).unwrap_err();
+        assert!(e.contains("VS0706") && e.contains("vis sync"), "{e}");
+        std::fs::write(&p, "lock_version = 3\n").unwrap();
+        let e = doc_lock(&p, true).unwrap_err();
+        assert!(e.contains("VS0706") && e.contains("vis sync"), "{e}");
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn tu_choi_files_va_hash_sai() {
+        let s = "lock_version = 4\n[root]\ndeps = []\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"registry+x\"\nentry = \"src/lib.vis\"\nfiles = []\n";
+        let tmp = std::env::temp_dir().join(format!("vis-lock-files-{}", std::process::id()));
+        std::fs::create_dir_all(&tmp).unwrap();
+        let p = tmp.join("vis.lock");
+        std::fs::write(&p, s).unwrap();
+        let e = doc_lock(&p, true).unwrap_err();
+        assert!(e.contains("files"), "{e}");
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
 }

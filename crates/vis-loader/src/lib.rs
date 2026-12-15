@@ -11,7 +11,9 @@
 #[cfg(test)]
 pub mod audit_span;
 pub mod cache;
+pub mod home;
 pub mod json_esc;
 pub mod lock_meta;
 pub mod modules;
 pub mod semver;
+pub mod toml;

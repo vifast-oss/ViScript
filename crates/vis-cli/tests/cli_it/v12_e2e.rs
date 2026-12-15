@@ -35,6 +35,7 @@ fn copy_dir(src: &Path, dst: &Path) {
 fn vis(cwd: &Path, args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .current_dir(cwd)
+        .env("VIS_HOME", cwd.join(".vis-home"))
         .args(args)
         .output()
         .expect("chạy vis");
@@ -47,7 +48,9 @@ fn vis(cwd: &Path, args: &[&str]) -> (i32, String, String) {
 
 fn vis_env(cwd: &Path, args: &[&str], envs: &[(&str, &Path)]) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.current_dir(cwd).args(args);
+    c.current_dir(cwd)
+        .args(args)
+        .env("VIS_HOME", cwd.join(".vis-home"));
     for (k, v) in envs {
         c.env(k, v);
     }
@@ -64,43 +67,38 @@ fn v12_e2e_pkg_yanked_tree_verify_va_run_vm_cache() {
     let d = tmp_dir("pkg");
     let reg = d.join("registry");
     copy_dir(&fixture(), &reg);
-    // mark http@1.10.0 yanked
-    let mpath = reg.join("http/1.10.0/manifest.json");
-    let m = std::fs::read_to_string(&mpath).expect("read manifest");
-    let m2 = m.replace(
-        "\"version\":\"1.10.0\"}",
-        "\"version\":\"1.10.0\",\"yanked\":true}",
-    );
-    std::fs::write(&mpath, m2).expect("write manifest");
+    // đánh dấu http@1.0.0 yanked ⇒ MVS chọn bản nhỏ nhất kế tiếp 1.9.0.
+    std::fs::write(reg.join("http/1.0.0/.yanked"), "").expect("yanked marker");
+    std::fs::write(
+        d.join("vis.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nentry = \"app.vis\"\n",
+    )
+    .expect("vis.toml");
 
-    let (c, _o, e) = vis(
-        &d,
-        &["pkg", "add", "http", "--registry", reg.to_str().unwrap()],
-    );
+    let (c, _o, e) = vis(&d, &["add", "http", "--registry", reg.to_str().unwrap()]);
     assert_eq!(c, 0, "add stderr: {e}");
     let lock = std::fs::read_to_string(d.join("vis.lock")).unwrap_or_default();
-    // ST-410a (MVS): chọn phiên bản nhỏ nhất thoả ràng buộc (không chọn 1.10.0 bị yanked).
-    assert!(lock.contains("\"version\":\"1.0.0\""), "lock: {lock}");
-    assert!(
-        !lock.contains("1.10.0"),
-        "không được chọn bản yanked: {lock}"
-    );
+    assert!(lock.contains("lock_version = 4"), "lock: {lock}");
+    assert!(lock.contains("name = \"http\""), "lock: {lock}");
+    assert!(lock.contains("version = \"1.9.0\""), "lock: {lock}");
+    assert!(!lock.contains("1.10.0"), "không được chọn bản cao: {lock}");
+    assert!(!lock.contains("files"), "v4 không có files[]: {lock}");
 
     let (c, o, e) = vis(&d, &["pkg", "tree"]);
     assert_eq!(c, 0, "tree stderr: {e}");
-    assert!(o.contains("http 1.0.0"), "tree stdout: {o}");
+    assert!(o.contains("http 1.9.0"), "tree stdout: {o}");
     assert!(o.contains("util"), "tree stdout: {o}");
 
     let (c, o, e) = vis(&d, &["pkg", "tree", "--json"]);
     assert_eq!(c, 0, "tree json stderr: {e}");
-    assert!(o.contains("\"roots\":[\"http\"]"), "tree json: {o}");
+    assert!(o.contains("\"roots\""), "tree json: {o}");
     assert!(o.contains("\"packages\""), "tree json: {o}");
 
     let (c, o, e) = vis(&d, &["pkg", "verify"]);
     assert_eq!(c, 0, "verify stderr: {e}");
     assert!(o.contains("vis pkg verify: OK"), "verify stdout: {o}");
 
-    // run script using pkg.http
+    // chạy script dùng pkg.http (interp + VM) — parity byte.
     let cache = d.join("cache");
     std::fs::create_dir_all(&cache).expect("cache");
     let script = d.join("app.vis");
@@ -109,17 +107,17 @@ fn v12_e2e_pkg_yanked_tree_verify_va_run_vm_cache() {
         "from pkg/http use http_version\n\nfn main():\n    print(http_version())\n",
     )
     .expect("write script");
-    let (c, o, e) = vis_env(
-        &d,
-        &["run", "--no-strict-caps", "--vm", script.to_str().unwrap()],
-        &[("VIS_CACHE_DIR", cache.as_path())],
-    );
-    assert_eq!(c, 0, "run stderr: {e}");
-    // ST-410a (MVS): chọn http 1.0.0 (nhỏ nhất thoả ^1.0.0) => http_version() = 100.
-    assert_eq!(o, "100\n", "run stdout: {o}");
+    for extra in [&[][..], &["--vm"][..]] {
+        let mut args = vec!["run", "--no-strict-caps"];
+        args.extend_from_slice(extra);
+        args.push(script.to_str().unwrap());
+        let (c, o, e) = vis_env(&d, &args, &[("VIS_CACHE_DIR", cache.as_path())]);
+        assert_eq!(c, 0, "run stderr: {e}");
+        assert_eq!(o, "190\n", "run stdout: {o}");
+    }
 
-    // corrupt one installed file => verify exit 2
-    let pkg_dir = d.join(".vis/pkg");
+    // sửa một tệp trong Global Store (phải bỏ chỉ-đọc trước) ⇒ verify exit 2.
+    let store = d.join(".vis-home/store/pkg");
     let mut files = Vec::new();
     fn walk(p: &Path, out: &mut Vec<PathBuf>) {
         if let Ok(rd) = std::fs::read_dir(p) {
@@ -133,13 +131,16 @@ fn v12_e2e_pkg_yanked_tree_verify_va_run_vm_cache() {
             }
         }
     }
-    walk(&pkg_dir, &mut files);
+    walk(&store, &mut files);
     files.sort();
-    let target = files.first().expect("có file .vis trong .vis/pkg");
-    let mut bytes = std::fs::read(target).expect("read");
-    if let Some(b) = bytes.first_mut() {
-        *b ^= 1;
+    let target = files.first().expect("có file .vis trong store");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(target, std::fs::Permissions::from_mode(0o644));
     }
+    let mut bytes = std::fs::read(target).expect("read");
+    bytes[0] ^= 1;
     std::fs::write(target, bytes).expect("write corrupt");
     let (c, _o, _e) = vis(&d, &["pkg", "verify"]);
     assert_eq!(c, 2, "verify sau hỏng phải exit 2");

@@ -32,13 +32,13 @@ fn chay(d: &Path, args: &[&str]) -> (i32, String, String) {
 }
 
 fn kiem_du_an(p: &Path) -> (i32, String, String) {
-    let (c, o, e) = chay(p, &["check", "main.vis"]);
+    let (c, o, e) = chay(p, &["check"]);
     assert_eq!(c, 0, "check stderr: {e}");
-    assert!(o.contains("ok 1 - main.vis"), "{o}");
+    assert!(o.contains("ok 1 -"), "{o}");
     let (c, o, e) = chay(p, &["test"]);
     assert_eq!(c, 0, "test stderr: {e}");
     assert!(o.contains("ok 1"), "{o}");
-    let (c, o, e) = chay(p, &["run", "--no-strict-caps", "main.vis"]);
+    let (c, o, e) = chay(p, &["run", "--no-strict-caps"]);
     assert_eq!(c, 0, "run stderr: {e}");
     assert_eq!(o, "hello from ViScript\n");
     (c, o, e)
@@ -50,9 +50,13 @@ fn new_bin_du_an_chay_check_test_run() {
     let (c, _o, e) = chay(&d, &["new", "proj", "--template", "bin"]);
     assert_eq!(c, 0, "new stderr: {e}");
     let p = d.join("proj");
-    assert!(p.join("main.vis").is_file());
-    assert!(p.join("test/sem/smoke.vis").is_file());
+    assert!(p.join("vis.toml").is_file());
+    assert!(p.join("src/main.vis").is_file());
+    assert!(p.join("tests/smoke.vis").is_file());
+    assert!(p.join(".gitignore").is_file());
     kiem_du_an(&p);
+    let (c, _o, e) = chay(&p, &["fmt", "--check"]);
+    assert_eq!(c, 0, "fmt --check: {e}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -62,8 +66,14 @@ fn new_lib_du_an_chay_check_test_run() {
     let (c, _o, e) = chay(&d, &["new", "proj", "--template", "lib"]);
     assert_eq!(c, 0, "new stderr: {e}");
     let p = d.join("proj");
-    assert!(p.join("lib.vis").is_file());
-    kiem_du_an(&p);
+    assert!(p.join("vis.toml").is_file());
+    assert!(p.join("src/lib.vis").is_file());
+    assert!(p.join("src/greet.vis").is_file());
+    let (c, o, e) = chay(&p, &["check"]);
+    assert_eq!(c, 0, "check: {o}{e}");
+    let (c, o, e) = chay(&p, &["test"]);
+    assert_eq!(c, 0, "test: {o}{e}");
+    assert!(o.contains("ok 1"), "{o}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -201,7 +211,7 @@ fn new_cli_template_chay_duoc() {
     let (c, _o, e) = chay(&d, &["new", "proj", "--template", "cli"]);
     assert_eq!(c, 0, "{e}");
     let p = d.join("proj");
-    let (c, o, e) = chay(&p, &["check", "main.vis"]);
+    let (c, o, e) = chay(&p, &["check"]);
     assert_eq!(c, 0, "check: {o}{e}");
     let (c, _o, e) = chay(&p, &["test"]);
     assert_eq!(c, 0, "test: {e}");
@@ -210,7 +220,6 @@ fn new_cli_template_chay_duoc() {
         &[
             "run",
             "--no-strict-caps",
-            "main.vis",
             "--",
             "--ten",
             "Minh",
@@ -222,10 +231,7 @@ fn new_cli_template_chay_duoc() {
     assert_eq!(o, "Chào Minh!\nChào Minh!\n");
     // **ST-742a (VD-776)**: lỗi tham số phải thoát **2** thật (template dùng `proc.exit`);
     // `return 2` của `main` không phải mã thoát.
-    let (c, _o, e) = chay(
-        &p,
-        &["run", "--no-strict-caps", "main.vis", "--", "--lan", "abc"],
-    );
+    let (c, _o, e) = chay(&p, &["run", "--no-strict-caps", "--", "--lan", "abc"]);
     assert_eq!(c, 2, "tham số sai phải exit 2: {e}");
     assert!(e.contains("tham số"), "stderr phải có thông điệp: {e}");
     let _ = std::fs::remove_dir_all(&d);
@@ -238,11 +244,11 @@ fn new_etl_template_doc_stdin() {
     let (c, _o, e) = chay(&d, &["new", "proj", "--template", "etl"]);
     assert_eq!(c, 0, "{e}");
     let p = d.join("proj");
-    let (c, o, e) = chay(&p, &["check", "main.vis"]);
+    let (c, o, e) = chay(&p, &["check"]);
     assert_eq!(c, 0, "check: {o}{e}");
     let (c, _o, e) = chay(&p, &["test"]);
     assert_eq!(c, 0, "test: {e}");
-    let (c, o, e) = chay_stdin(&p, &["run", "--no-strict-caps", "main.vis"], b"1\n2\n3\n");
+    let (c, o, e) = chay_stdin(&p, &["run", "--no-strict-caps"], b"1\n2\n3\n");
     assert_eq!(c, 0, "run: {e}");
     assert!(o.contains("dòng: 3"), "{o}");
     assert!(o.contains("tổng: 6"), "{o}");
@@ -256,7 +262,7 @@ fn new_http_template_phuc_vu_health() {
     let (c, _o, e) = chay(&d, &["new", "proj", "--template", "http"]);
     assert_eq!(c, 0, "{e}");
     let p = d.join("proj");
-    let (c, o, e) = chay(&p, &["check", "main.vis"]);
+    let (c, o, e) = chay(&p, &["check"]);
     assert_eq!(c, 0, "check: {o}{e}");
     let (c, _o, e) = chay(&p, &["test"]);
     assert_eq!(c, 0, "test: {e}");
@@ -267,7 +273,6 @@ fn new_http_template_phuc_vu_health() {
             "run",
             "--no-cache",
             "--no-strict-caps",
-            "main.vis",
             "--",
             &port.to_string(),
         ])
@@ -310,7 +315,7 @@ fn new_http_template_phuc_vu_health() {
     );
     assert!(String::from_utf8_lossy(&o.stdout).contains("đã phục vụ 1 yêu cầu"));
     // **ST-742a (VD-776)**: cổng sai ⇒ `serve_once` Err ⇒ `proc.exit(2)` (không phải `return 2`).
-    let (c, _o, e) = chay(&p, &["run", "--no-strict-caps", "main.vis", "--", "99999"]);
+    let (c, _o, e) = chay(&p, &["run", "--no-strict-caps", "--", "99999"]);
     assert_eq!(c, 2, "cổng sai phải exit 2: {e}");
     assert!(e.contains("lỗi"), "stderr phải có thông điệp: {e}");
     let _ = std::fs::remove_dir_all(&d);

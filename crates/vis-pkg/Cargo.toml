@@ -18,7 +18,6 @@ path = "tests/sig_it.rs"
 required-features = ["pkg-sig"]
 
 [dependencies]
-vis-http = { path = "../vis-http" }
 vis-diag = { path = "../vis-diag" }
 vis-loader = { path = "../vis-loader" }
 vis-core = { path = "../vis-core" }

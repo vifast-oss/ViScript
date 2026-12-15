@@ -1,25 +1,25 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Đường dẫn, `vis.lock`, gói cài và vị trí `dòng:cột` — helper thuần của [`super`].
+//! Đường dẫn, `vis.lock` v4, gói trong `vendor/`/Global Store/`path+` và vị trí `dòng:cột`.
 
 use std::path::{Path, PathBuf};
 
-use vis_diag::MODULE_CODES;
 use vis_hir::HItem;
 use vis_syntax::{Mode, Span};
 
+use crate::home;
 use crate::lock_meta::{
-    bam as bam_noi_dung, chuan_hoa as chuan_hoa_noi_dung, doc_khoa_cua, GoiKhoa,
+    bam as bam_noi_dung, bam_cay_v2, chuan_hoa as chuan_hoa_noi_dung, doc_lock_cua, GoiKhoa, Khoa,
 };
 
 pub(super) fn chuan_hoa(p: &Path) -> PathBuf {
     std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
 
-/// **ST-391b (VD-447 §2 / ADR-001)**: tối đa **8 bậc cha** tính từ `main_dir` (bậc 0).
+/// Tối đa **8 bậc cha** tính từ `main_dir` (bậc 0).
 const TOI_DA_BAC_CHA: usize = 8;
 
-/// `vis.lock` tại `lock_dir` có được dùng không? Chỉ nhận **tệp thường**; symlink chỉ được nhận
-/// khi đích (sau `canonicalize`) vẫn nằm **trong chính `lock_dir`** — chặn symlink thoát biên.
+/// `vis.lock` tại `lock_dir` có được dùng không? Chỉ nhận tệp thường; symlink chỉ được nhận
+/// khi đích (sau `canonicalize`) vẫn nằm **trong chính `lock_dir`**.
 pub(super) fn co_khoa_hop_le(lock_dir: &Path) -> bool {
     let tep = lock_dir.join("vis.lock");
     let md = match std::fs::symlink_metadata(&tep) {
@@ -30,7 +30,6 @@ pub(super) fn co_khoa_hop_le(lock_dir: &Path) -> bool {
     if !kieu.is_symlink() {
         return kieu.is_file();
     }
-    // Symlink: canonicalize cả gốc lẫn đích rồi bắt buộc đích nằm trong gốc.
     let goc = match std::fs::canonicalize(lock_dir) {
         Ok(p) => p,
         Err(_) => return false,
@@ -42,27 +41,15 @@ pub(super) fn co_khoa_hop_le(lock_dir: &Path) -> bool {
     dich.strip_prefix(goc).is_ok() && dich.is_file()
 }
 
-/// Có `.git` (tệp hoặc thư mục — worktree dùng tệp) tại `dir` không? Dùng `symlink_metadata`
-/// để không đi theo symlink: sự tồn tại là đủ để đánh dấu ranh giới repo.
 fn co_repo_git(dir: &Path) -> bool {
     dir.join(".git").symlink_metadata().is_ok()
 }
 
-/// Chạm `$HOME`/`USERPROFILE` hoặc gốc hệ tệp (không còn cha) — dừng, **không leo qua**.
 fn la_bien(dir: &Path, home: Option<&Path>) -> bool {
     matches!(home, Some(h) if h == dir) || dir.parent().is_none()
 }
 
-/// **ST-391b (VD-447 §2 / ADR-001)**: tìm gốc `vis.lock` bằng cách đi ngược cha từ `main_dir`
-/// qua `ancestors()`, dừng ở điều kiện **sớm nhất**:
-/// 1. tệp thường `vis.lock` (không symlink thoát khỏi thư mục chứa) ⇒ dùng thư mục đó;
-/// 2. thư mục có `.git` ⇒ đã kiểm `vis.lock` tại đây, không leo vượt gốc repo;
-/// 3. trần 8 bậc cha;
-/// 4. chạm `$HOME`/`USERPROFILE` hoặc gốc `/`/ổ đĩa ⇒ đã kiểm tại đây, không leo qua.
-///
-/// **Tương thích ngược 100%**: nếu `main_dir/vis.lock` tồn tại thì trả ngay `main_dir` ở bậc 0
-/// (hành vi đồng nhất từng byte với v1.0.0). Không tìm thấy ⇒ trả **đúng** `main_dir` ban đầu
-/// (đường dẫn thô như cũ), không đổi chữ ký API hay mã lỗi.
+/// Tìm gốc `vis.lock` bằng parent-walk có biên (8 bậc, `.git`, `$HOME`, gốc ổ đĩa).
 pub(super) fn tim_goc_khoa(main_dir: &Path) -> PathBuf {
     let goc = match std::fs::canonicalize(main_dir) {
         Ok(p) => p,
@@ -73,24 +60,19 @@ pub(super) fn tim_goc_khoa(main_dir: &Path) -> PathBuf {
         .map(|h| chuan_hoa(Path::new(&h)));
 
     for (bac, ancestor) in goc.ancestors().enumerate() {
-        // (1) vis.lock hợp lệ tại bậc hiện tại — ưu tiên bậc gần nhất.
         if co_khoa_hop_le(ancestor) {
-            // Giữ nguyên đường dẫn thô khi lock nằm ngay tại main_dir (bậc 0).
             return if bac == 0 {
                 main_dir.to_path_buf()
             } else {
                 ancestor.to_path_buf()
             };
         }
-        // (2) gốc repo: đã kiểm vis.lock ở đây ⇒ dừng.
         if co_repo_git(ancestor) {
             break;
         }
-        // (4) HOME / gốc hệ tệp: đã kiểm ở đây ⇒ dừng.
         if la_bien(ancestor, home.as_deref()) {
             break;
         }
-        // (3) trần 8 bậc cha (bậc 8 vẫn được kiểm ở đầu vòng lặp).
         if bac >= TOI_DA_BAC_CHA {
             break;
         }
@@ -98,27 +80,17 @@ pub(super) fn tim_goc_khoa(main_dir: &Path) -> PathBuf {
     main_dir.to_path_buf()
 }
 
-/// Đường dẫn tương đối của `p` so với `main_dir` (gốc nạp). `goc_khoa` là nơi chứa `vis.lock`
-/// (ST-391b: có thể là **cha** của `main_dir`) ⇒ tệp gói `.vis/pkg/<tên>/<ver>/…` vẫn có rel
-/// tổng hợp `pkg/<tên>/<ver>/…`, không va chạm giữa các gói cùng tên tệp.
-///
-/// **ST-868 (VD-894)**: tệp ngoài `main_dir` (vd `tests/main.vis` nhập `../a/auth.vis` và
-/// `../b/auth.vis`) dùng đường tương đối có `..` thay vì `file_name()` — hết va chạm `rel`.
+/// Đường dẫn tương đối của `p` so với `main_dir` (dùng cho tệp nguồn dự án).
 pub(super) fn rel_cua(main_dir: &Path, goc_khoa: &Path, p: &Path) -> String {
     let c = chuan_hoa(p);
-    // **ST-868 (VD-894)**: tệp ảo/đường dẫn tương đối chưa canonicalize được (vd `-` của
-    // stdin/REPL) giữ nguyên chuỗi tương đối — không ghép `..` theo gốc tuyệt đối.
     if !c.is_absolute() {
         return c.to_string_lossy().replace('\\', "/");
     }
     let goc = chuan_hoa(main_dir);
-    let goc_pkg = chuan_hoa(goc_khoa).join(".vis").join("pkg");
-    if let Ok(r) = c.strip_prefix(&goc_pkg) {
-        return format!("pkg/{}", r.to_string_lossy().replace('\\', "/"));
-    }
     if let Ok(r) = c.strip_prefix(&goc) {
         return r.to_string_lossy().replace('\\', "/");
     }
+    let _ = goc_khoa;
     let bc: Vec<_> = goc.components().collect();
     let bp: Vec<_> = c.components().collect();
     let mut chung = 0usize;
@@ -141,8 +113,6 @@ pub(super) fn rel_cua(main_dir: &Path, goc_khoa: &Path, p: &Path) -> String {
     }
 }
 
-/// **ST-868 (VD-894)**: gốc dự án cho biên `use ../` — tổ tiên gần nhất có `.git`/`vis.lock`;
-/// không có thì cha của `main_dir` (hoặc chính `main_dir` nếu là gốc hệ tệp).
 pub(super) fn tim_goc_du_an(main_dir: &Path) -> PathBuf {
     let goc = match std::fs::canonicalize(main_dir) {
         Ok(p) => p,
@@ -152,7 +122,7 @@ pub(super) fn tim_goc_du_an(main_dir: &Path) -> PathBuf {
         .or_else(|| std::env::var_os("USERPROFILE"))
         .map(|h| chuan_hoa(Path::new(&h)));
     for (bac, anc) in goc.ancestors().enumerate() {
-        if anc.join(".git").symlink_metadata().is_ok() || anc.join("vis.lock").is_file() {
+        if anc.join(".git").symlink_metadata().is_ok() || co_khoa_hop_le(anc) {
             return anc.to_path_buf();
         }
         if la_bien(anc, home.as_deref()) || bac >= TOI_DA_BAC_CHA {
@@ -165,57 +135,127 @@ pub(super) fn tim_goc_du_an(main_dir: &Path) -> PathBuf {
         .unwrap_or(goc)
 }
 
-/// Thông điệp "chưa cài gói" (ST-71) — nêu **tên** + gợi ý lệnh.
-pub(super) fn chua_cai(ten: &str) -> String {
-    format!("chưa cài gói `{ten}` — chạy `vis pkg add {ten}`")
+pub(super) fn thong_diep_thieu_goi(ten: &str, ver: &str) -> String {
+    format!("chưa có gói `{ten}@{ver}` trong `vendor/` hay Global Store — chạy `vis sync`")
 }
 
-/// Tách đường dẫn dưới `.vis/pkg/<tên>/<ver>/` ⇒ `(tên, ver, path trong gói)`.
-pub(super) fn tach_pkg(main_dir: &Path, path: &Path) -> Option<(String, String, String)> {
-    let c = chuan_hoa(path);
-    let goc = chuan_hoa(main_dir).join(".vis").join("pkg");
-    let r = c.strip_prefix(&goc).ok()?;
-    let mut it = r.components();
-    let ten = it.next()?.as_os_str().to_str()?.to_string();
-    let ver = it.next()?.as_os_str().to_str()?.to_string();
-    let con: PathBuf = it.collect();
-    Some((ten, ver, con.to_string_lossy().replace('\\', "/")))
+/// Đọc `vis.lock` v4 của gốc khoá.
+pub(super) fn doc_khoa_v4(goc_khoa: &Path) -> Result<Khoa, String> {
+    if !co_khoa_hop_le(goc_khoa) {
+        return Ok(Khoa::default());
+    }
+    doc_lock_cua(goc_khoa)
 }
 
-/// Chọn tệp module trong gói: không có module ⇒ entry quy ước (`src/main.vis` → `main.vis` → tệp
-/// `.vis` đầu theo byte); có module ⇒ `<m>.vis` hoặc `src/<m>.vis` (kể cả `.vish`).
-pub(super) fn chon_tep_pkg(goi: &GoiKhoa, duoi: &[String]) -> Result<String, String> {
-    let co = |p: &str| goi.files.iter().any(|f| f.path == p);
-    let mut ung: Vec<String> = Vec::new();
-    if duoi.is_empty() {
-        // **ST-90 (VD-110)**: lock có `entry` ⇒ dùng **đúng** nó; thiếu tệp trong lock ⇒ lỗi nêu
-        // tên (đường gọi map thành `VS0701`). Lock cũ (không `entry`) ⇒ fallback quy ước bên dưới.
-        if let Some(e) = &goi.entry {
-            if co(e) {
-                return Ok(e.clone());
+/// Đang chạy bên trong `.visb` đã giải nén? Khi đó `vendor/` là bản chụp offline của mọi
+/// phụ thuộc (kể cả `path+`) và phải thắng cây `path` ngoài gói.
+fn dang_trong_bundle(goc_khoa: &Path) -> bool {
+    let Some(root) = std::env::var_os("VIS_BUNDLE_ROOT") else {
+        return false;
+    };
+    let Ok(a) = std::fs::canonicalize(goc_khoa) else {
+        return false;
+    };
+    let Ok(b) = std::fs::canonicalize(Path::new(&root)) else {
+        return false;
+    };
+    a == b
+}
+
+/// Thư mục gói: `path+` ⇒ cây nguồn live-read; còn lại `./vendor/<name>@<ver>/` nếu có,
+/// ngược lại Global Store `$VIS_HOME/store/pkg/<name>@<ver>-<tree16>/`.
+pub(super) fn goc_goi_dir(goc_khoa: &Path, g: &GoiKhoa) -> Result<PathBuf, String> {
+    let vendor = goc_khoa
+        .join("vendor")
+        .join(format!("{}@{}", g.name, g.version));
+    if let Some(p) = g.source.strip_prefix("path+") {
+        if dang_trong_bundle(goc_khoa) && vendor.is_dir() {
+            return Ok(chuan_hoa(&vendor));
+        }
+        let dir = goc_khoa.join(Path::new(p));
+        if !dir.is_dir() {
+            if vendor.is_dir() {
+                return Ok(chuan_hoa(&vendor));
             }
             return Err(format!(
-                "gói `{}@{}`: `entry` `{e}` không có trong `vis.lock` (VS0701)",
-                goi.name, goi.version
+                "phụ thuộc `path` {} của `{}@{}` không tồn tại",
+                dir.display(),
+                g.name,
+                g.version
             ));
         }
-        for c in ["src/main.vis", "main.vis"] {
-            if co(c) {
-                ung.push(c.to_string());
+        return Ok(chuan_hoa(&dir));
+    }
+    if vendor.is_dir() {
+        return Ok(chuan_hoa(&vendor));
+    }
+    let Some(tree) = g.tree_sha256.as_deref() else {
+        return Err(format!(
+            "`{}@{}` thiếu `tree_sha256` trong `vis.lock` — tạo lại bằng `vis sync`",
+            g.name, g.version
+        ));
+    };
+    let kho = home::duong_kho(&g.name, &g.version, tree);
+    if kho.is_dir() {
+        return Ok(chuan_hoa(&kho));
+    }
+    Err(thong_diep_thieu_goi(&g.name, &g.version))
+}
+
+/// Liệt kê tệp thường dưới thư mục gói (đường dẫn tương đối `/`, sắp byte), bỏ `.vis-tree.sha256`.
+/// Gặp symlink/thiết bị lạ ⇒ lỗi (chặn thoát biên).
+pub(super) fn liet_ke_tep(root: &Path) -> Result<Vec<String>, String> {
+    fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), String> {
+        let rd = std::fs::read_dir(dir)
+            .map_err(|e| format!("không đọc được thư mục `{}`: {e}", dir.display()))?;
+        let mut ds: Vec<PathBuf> = rd.filter_map(|e| e.ok()).map(|e| e.path()).collect();
+        ds.sort();
+        for p in ds {
+            let meta = std::fs::symlink_metadata(&p)
+                .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+            let ft = meta.file_type();
+            if ft.is_symlink() {
+                return Err(format!(
+                    "`{}` là symlink — không nhận trong gói",
+                    p.display()
+                ));
+            }
+            let rel = p
+                .strip_prefix(base)
+                .map_err(|_| format!("đường dẫn `{}` ngoài gói", p.display()))?
+                .to_string_lossy()
+                .replace('\\', "/");
+            if ft.is_dir() {
+                walk(base, &p, out)?;
+            } else if ft.is_file() {
+                if rel == ".vis-tree.sha256" {
+                    continue;
+                }
+                out.push(rel);
+            } else {
+                return Err(format!("`{}` không phải tệp thường", p.display()));
             }
         }
-        if ung.is_empty() {
-            let mut ds: Vec<&str> = goi
-                .files
-                .iter()
-                .map(|f| f.path.as_str())
-                .filter(|p| p.ends_with(".vis"))
-                .collect();
-            ds.sort();
-            if let Some(p) = ds.first() {
-                ung.push((*p).to_string());
-            }
+        Ok(())
+    }
+    let mut out = Vec::new();
+    walk(root, root, &mut out)?;
+    out.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
+    Ok(out)
+}
+
+/// Chọn tệp module trong gói (không cần `files[]` — quét thư mục gói).
+pub(super) fn chon_tep_pkg(root: &Path, goi: &GoiKhoa, duoi: &[String]) -> Result<String, String> {
+    let co = |p: &str| root.join(p).is_file();
+    let mut ung: Vec<String> = Vec::new();
+    if duoi.is_empty() {
+        if co(&goi.entry) {
+            return Ok(goi.entry.clone());
         }
+        return Err(format!(
+            "gói `{}@{}`: `entry` `{}` không có trong gói (VS0706)",
+            goi.name, goi.version, goi.entry
+        ));
     } else {
         let m = duoi.join("/");
         for c in [
@@ -246,60 +286,63 @@ pub(super) fn chon_tep_pkg(goi: &GoiKhoa, duoi: &[String]) -> Result<String, Str
     }
 }
 
-/// Đọc + **kiểm sha** một tệp của gói theo `vis.lock`; trả nội dung **đã chuẩn hoá**.
-pub(super) fn doc_tep_goi(
-    main_dir: &Path,
-    ten: &str,
-    ver: &str,
+/// Đọc một tệp trong gói và chuẩn hoá nội dung.
+pub(super) fn doc_tep_goi_moi(
+    root: &Path,
     relpath: &str,
 ) -> Result<String, (&'static vis_diag::Code, String)> {
-    // **R9 (VD-178)**: `pkg` lỗi ⇒ `VS0706`; băm lệch `vis.lock` ⇒ `VS0707`.
-    let khoa = doc_khoa_cua(main_dir).map_err(|e| (&MODULE_CODES[5], e))?;
-    let goi = khoa
-        .iter()
-        .find(|g| g.name == ten && g.version == ver)
-        .ok_or_else(|| {
-            (
-                &MODULE_CODES[5],
-                format!("gói `{ten}@{ver}` không có trong `vis.lock`"),
-            )
-        })?;
-    let tep = goi
-        .files
-        .iter()
-        .find(|f| f.path == relpath)
-        .ok_or_else(|| {
-            (
-                &MODULE_CODES[5],
-                format!("tệp `{relpath}` không có trong lock của `{ten}@{ver}`"),
-            )
-        })?;
-    let full = main_dir
-        .join(".vis")
-        .join("pkg")
-        .join(ten)
-        .join(ver)
-        .join(relpath);
+    let full = root.join(relpath);
     let bytes = std::fs::read(&full).map_err(|e| {
         (
-            &MODULE_CODES[5],
-            format!("không đọc được `{relpath}` của gói `{ten}@{ver}`: {e}"),
+            &vis_diag::MODULE_CODES[5],
+            format!("không đọc được `{relpath}` của gói: {e}"),
         )
     })?;
-    let text = chuan_hoa_noi_dung(&bytes).map_err(|e| (&MODULE_CODES[5], e))?;
-    if bam_noi_dung(&text) != tep.sha256 {
+    chuan_hoa_noi_dung(&bytes).map_err(|e| (&vis_diag::MODULE_CODES[5], e))
+}
+
+/// Kiểm toàn vẹn cây gói theo `tree_sha256` (Merkle `vispkg2`). Trả lỗi mã `VS0707` khi lệch.
+pub(super) fn kiem_cay_goi(
+    root: &Path,
+    goi: &GoiKhoa,
+) -> Result<(), (&'static vis_diag::Code, String)> {
+    let Some(mong) = goi.tree_sha256.as_deref() else {
+        return Ok(());
+    };
+    let ds = liet_ke_tep(root).map_err(|e| (&vis_diag::MODULE_CODES[5], e))?;
+    let mut cap = Vec::with_capacity(ds.len());
+    for rel in ds {
+        let bytes = std::fs::read(root.join(&rel)).map_err(|e| {
+            (
+                &vis_diag::MODULE_CODES[5],
+                format!(
+                    "không đọc được `{rel}` của gói `{}@{}`: {e}",
+                    goi.name, goi.version
+                ),
+            )
+        })?;
+        let text = chuan_hoa_noi_dung(&bytes).map_err(|e| {
+            (
+                &vis_diag::MODULE_CODES[5],
+                format!("`{rel}` của gói `{}@{}`: {e}", goi.name, goi.version),
+            )
+        })?;
+        cap.push((rel, bam_noi_dung(&text)));
+    }
+    let thuc = bam_cay_v2(&cap);
+    if thuc != mong {
         return Err((
-            &MODULE_CODES[6],
-            format!("gói `{ten}@{ver}` bị sửa: `{relpath}` — băm lệch `vis.lock`"),
+            &vis_diag::MODULE_CODES[6],
+            format!(
+                "gói `{}@{}` bị sửa: `tree_sha256` lệch vis.lock (VS0707)",
+                goi.name, goi.version
+            ),
         ));
     }
-    Ok(text)
+    Ok(())
 }
 
 /// Ứng viên tệp theo chế độ: `.vish` trước ở chế độ lệnh, `.vis` trước ở chế độ script.
-///
-/// **ST-868 (VD-894)**: chỉ coi là đã có đuôi khi kết thúc đúng `.vis`/`.vish` — tên thư mục
-/// có dấu chấm như `./v1.2/util` vẫn được thêm đuôi.
 pub(super) fn ung_vien(goc: &Path, ten: &str, mode: Mode) -> Vec<PathBuf> {
     let base = goc.join(ten);
     if ten.ends_with(".vis") || ten.ends_with(".vish") {
@@ -348,7 +391,7 @@ pub(super) fn span_cua(it: &HItem) -> Span {
 }
 
 // ===========================================================================
-// **ST-391b (VD-447 §2 / ADR-001)** — unit test cho bốn điều kiện dừng của parent-walk.
+// Unit test cho bốn điều kiện dừng của parent-walk (ST-391b giữ nguyên).
 // ===========================================================================
 
 #[cfg(test)]
@@ -371,7 +414,7 @@ mod tests_tim_goc_khoa {
         if let Some(d) = p.parent() {
             std::fs::create_dir_all(d).expect("mkdir");
         }
-        std::fs::write(p, "{}").expect("ghi lock");
+        std::fs::write(p, "lock_version = 4\n").expect("ghi lock");
     }
 
     fn symlink(tu: &Path, den: &Path) {
@@ -381,18 +424,16 @@ mod tests_tim_goc_khoa {
         std::os::windows::fs::symlink_file(tu, den).expect("symlink");
     }
 
-    /// (1) Lock ngay tại `main_dir` ⇒ trả **đúng đường dẫn thô** (tương thích v1.0 byte-byte).
     #[test]
     fn lock_tai_main_dir_giu_nguyen() {
         let d = tmp("tai-main");
         ghi(&d.join("vis.lock"));
-        let raw = d.join("."); // đường dẫn thô, không canonical
+        let raw = d.join(".");
         assert_eq!(tim_goc_khoa(&raw), raw);
         assert!(co_khoa_hop_le(&d));
         let _ = std::fs::remove_dir_all(&d);
     }
 
-    /// (1) Lock ở cha bậc 2–3 ⇒ tìm thấy gốc canonical, không lấy nhầm bậc khác.
     #[test]
     fn lock_cha_bac_2_3() {
         let d = tmp("cha-3");
@@ -403,7 +444,6 @@ mod tests_tim_goc_khoa {
         let _ = std::fs::remove_dir_all(&d);
     }
 
-    /// (2) Có `.git` ⇒ dừng đúng tại gốc repo, bỏ qua lock ở cha ngoài repo.
     #[test]
     fn dung_tai_git_khong_leo_qua() {
         let ngoai = tmp("ngoai-git");
@@ -416,7 +456,6 @@ mod tests_tim_goc_khoa {
         let _ = std::fs::remove_dir_all(&ngoai);
     }
 
-    /// (1) Symlink `vis.lock` thoát khỏi thư mục chứa ⇒ bị từ chối (dù đích là lock hợp lệ).
     #[test]
     fn symlink_thoat_bien_bi_tu_choi() {
         let ngoai = tmp("dich-symlink");
@@ -432,7 +471,6 @@ mod tests_tim_goc_khoa {
         let _ = std::fs::remove_dir_all(&repo);
     }
 
-    /// (3) Trần 8 bậc cha: bậc 8 vẫn được kiểm, bậc 9 thì không.
     #[test]
     fn tran_8_bac_cha() {
         let base = tmp("tran-8");
@@ -444,14 +482,11 @@ mod tests_tim_goc_khoa {
             std::fs::create_dir_all(&p).expect("mkdir");
             cac.push(p.clone());
         }
-        // main = d9 ⇒ base là bậc 9 ⇒ vượt trần ⇒ không tìm thấy.
         assert_eq!(tim_goc_khoa(&cac[8]), cac[8]);
-        // main = d8 ⇒ base là bậc 8 ⇒ vẫn tìm thấy.
         assert_eq!(tim_goc_khoa(&cac[7]), std::fs::canonicalize(&base).unwrap());
         let _ = std::fs::remove_dir_all(&base);
     }
 
-    /// (4) Ranh giới `$HOME`/gốc hệ tệp — hàm thuần, không đụng đĩa.
     #[test]
     fn bien_home_va_goc() {
         let home = Path::new("/home/ps");

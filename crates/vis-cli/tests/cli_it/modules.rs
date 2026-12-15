@@ -108,8 +108,8 @@ fn pkg_chua_cai_bao_vs0706() {
     let k = run("pkg/main.vis");
     assert_eq!(k.code, 2);
     assert!(k.err.contains("VS0706"), "stderr: {}", k.err);
-    assert!(k.err.contains("chưa cài gói `http`"), "stderr: {}", k.err);
-    assert!(k.err.contains("vis pkg add http"), "stderr: {}", k.err);
+    assert!(k.err.contains("phụ thuộc `http`"), "stderr: {}", k.err);
+    assert!(k.err.contains("vis add http"), "stderr: {}", k.err);
 }
 
 #[test]

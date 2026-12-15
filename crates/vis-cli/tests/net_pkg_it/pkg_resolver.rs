@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-128 (VD-125) + ST-410a (ADR-013/MVS)** — `vis pkg add` dùng **resolver tất định**: chọn
-//! phiên bản **nhỏ nhất** thoả (MVS), quay lui khi xung đột, mã `VS0704` kèm **chuỗi ràng buộc**,
-//! và **hai lần chạy cho cùng byte**.
-//!
-//! Unit test của resolver ở `crates/vis-cli/src/pkg/resolver.rs` (17 ca); tệp này kiểm **đường CLI**
-//! (registry thật trên đĩa + `vis.lock`), hermetic: mỗi ca một thư mục tạm.
+//! **ST-880 (ADR-026 §2.3)** — bộ giải MVS đa major qua CLI: chọn bản nhỏ nhất thoả ràng buộc,
+//! exact pin, trần, VS0704 nêu chuỗi ràng buộc + bản có, tất định byte lock, đa major song song.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -16,20 +12,31 @@ fn tmp_dir(tag: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("vis-pkgres-{tag}-{}-{}", std::process::id(), n));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).expect("thư mục tạm");
+    std::fs::write(d.join(".vis_home_root"), "").expect("marker");
     d
 }
 
-/// Registry mẫu trong repo (chỉ **đọc**): `http` có 1.0.0 / 1.9.0 / 1.10.0, `util` 0.1.0.
 fn fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../test/pkg/registry")
+}
+
+fn vis_home(cwd: &Path) -> PathBuf {
+    let c = std::fs::canonicalize(cwd).unwrap_or_else(|_| cwd.to_path_buf());
+    for a in c.ancestors() {
+        if a.join(".vis_home_root").is_file() {
+            return a.join(".vis-home");
+        }
+    }
+    c.join(".vis-home")
 }
 
 fn vis(cwd: &Path, args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .current_dir(cwd)
+        .env("VIS_HOME", vis_home(cwd))
         .args(args)
         .output()
-        .expect("chạy `vis pkg`");
+        .expect("chạy vis");
     (
         o.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&o.stdout).to_string(),
@@ -41,194 +48,242 @@ fn doc(p: &Path) -> String {
     std::fs::read_to_string(p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()))
 }
 
-/// Ghi một gói vào registry tạm (manifest băm đúng nội dung).
-fn tao_goi(reg: &Path, ten: &str, ver: &str, deps: &[(&str, &str)]) {
-    let dir = reg.join(ten).join(ver);
-    std::fs::create_dir_all(dir.join("src")).expect("mkdir");
-    let noi_dung =
-        format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n\npub fn {ten}() -> int:\n    1\n");
-    std::fs::write(dir.join("src/main.vis"), &noi_dung).expect("ghi nguồn");
-    let h = vis_bytecode::source_hash(&noi_dung);
-    let sha: String = h.iter().map(|b| format!("{b:02x}")).collect();
-    let dep_json = deps
-        .iter()
-        .map(|(n, r)| format!("\"{n}\":\"{r}\""))
-        .collect::<Vec<_>>()
-        .join(",");
-    let m = format!(
-        "{{\"deps\":{{{dep_json}}},\"entry\":\"src/main.vis\",\"files\":[{{\"path\":\"src/main.vis\",\"sha256\":\"{sha}\"}}],\"name\":\"{ten}\",\"version\":\"{ver}\"}}"
-    );
-    std::fs::write(dir.join("manifest.json"), m).expect("ghi manifest");
+fn ghi(p: &Path, s: &str) {
+    if let Some(d) = p.parent() {
+        std::fs::create_dir_all(d).expect("mkdir");
+    }
+    std::fs::write(p, s).expect("ghi");
 }
 
-/// Ca 1 — `http@^1.0` chọn **nhỏ nhất** thoả MVS (`1.0.0`) + kéo `util`.
+fn du_an(d: &Path) {
+    ghi(
+        &d.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\n",
+    );
+    ghi(&d.join("src/main.vis"), "fn main():\n    pass\n");
+}
+
+fn tao_goi(reg: &Path, ten: &str, ver: &str, deps: &[(&str, &str)]) {
+    let dir = reg.join(ten).join(ver);
+    ghi(
+        &dir.join("src/main.vis"),
+        &format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n\npub fn {ten}() -> int:\n    1\n"),
+    );
+    let mut toml =
+        format!("[package]\nname = \"{ten}\"\nversion = \"{ver}\"\nentry = \"src/main.vis\"\n");
+    if !deps.is_empty() {
+        toml.push_str("\n[dependencies]\n");
+        for (n, r) in deps {
+            toml.push_str(&format!("{n} = \"{r}\"\n"));
+        }
+    }
+    ghi(&dir.join("vis.toml"), &toml);
+}
+
+fn lock_cua(d: &Path) -> String {
+    doc(&d.join("vis.lock"))
+}
+
 #[test]
-fn chon_cao_nhat_theo_rang_buoc() {
-    let d = tmp_dir("mvs-nho-nhat");
+fn chon_nho_nhat_theo_rang_buoc_va_keo_dep() {
+    let d = tmp_dir("mvs");
+    du_an(&d);
+    let fx = fixture();
     let (c, _o, e) = vis(
         &d,
-        &[
-            "pkg",
-            "add",
-            "http@^1.0.0",
-            "--registry",
-            fixture().to_str().unwrap(),
-        ],
+        &["add", "http@^1.0.0", "--registry", fx.to_str().unwrap()],
     );
     assert_eq!(c, 0, "stderr: {e}");
+    let lock = lock_cua(&d);
     assert!(
-        d.join(".vis/pkg/http/1.0.0/src/main.vis").is_file(),
-        "^1.0 ⇒ 1.0.0 (MVS nhỏ nhất thoả)"
+        lock.contains("version = \"1.0.0\""),
+        "^1.0 ⇒ 1.0.0 (nhỏ nhất): {lock}"
     );
-    assert!(d.join(".vis/pkg/util/0.1.0/src/main.vis").is_file(), "dep");
+    assert!(
+        lock.contains("name = \"util\"") && lock.contains("version = \"0.1.0\""),
+        "{lock}"
+    );
+    let store = vis_home(&d).join("store/pkg");
+    let ds: Vec<String> = std::fs::read_dir(&store)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .collect();
+    assert!(ds.iter().any(|s| s.starts_with("http@1.0.0-")), "{ds:?}");
+    assert!(ds.iter().any(|s| s.starts_with("util@0.1.0-")), "{ds:?}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 2 — `@1.0.0` (đủ 3 thành phần, không toán tử) giữ nghĩa **ghim đúng** như ST-70.
 #[test]
 fn ba_thanh_phan_van_la_ghim_dung() {
     let d = tmp_dir("ghim");
+    du_an(&d);
+    let fx = fixture();
     let (c, _o, e) = vis(
         &d,
-        &[
-            "pkg",
-            "add",
-            "http@1.0.0",
-            "--registry",
-            fixture().to_str().unwrap(),
-        ],
+        &["add", "http@1.0.0", "--registry", fx.to_str().unwrap()],
     );
-    assert_eq!(c, 0, "stderr: {e}");
-    assert!(d.join(".vis/pkg/http/1.0.0/src/main.vis").is_file());
-    assert!(!d.join(".vis/pkg/http/1.10.0").exists(), "không được nâng");
+    assert_eq!(c, 0, "{e}");
+    let lock = lock_cua(&d);
+    assert!(lock.contains("version = \"1.0.0\""), "{lock}");
+    assert!(!lock.contains("1.10.0"), "không được nâng: {lock}");
+    assert!(doc(&d.join("vis.toml")).contains("http = \"=1.0.0\""));
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 3 — khoảng `@<1.9` chọn bản cao nhất **dưới** 1.9 ⇒ 1.0.0.
 #[test]
 fn khoang_chon_dung_tran() {
     let d = tmp_dir("khoang");
+    du_an(&d);
+    let fx = fixture();
     let (c, _o, e) = vis(
         &d,
-        &[
-            "pkg",
-            "add",
-            "http@<1.9.0",
-            "--registry",
-            fixture().to_str().unwrap(),
-        ],
+        &["add", "http@<1.9.0", "--registry", fx.to_str().unwrap()],
     );
-    assert_eq!(c, 0, "stderr: {e}");
-    assert!(d.join(".vis/pkg/http/1.0.0/src/main.vis").is_file());
+    assert_eq!(c, 0, "{e}");
+    let lock = lock_cua(&d);
+    assert!(lock.contains("version = \"1.0.0\""), "{lock}");
+    assert!(!lock.contains("1.9.0"), "{lock}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 4 — không phiên bản nào thoả ⇒ exit **2**, **`VS0704`**, nêu ràng buộc + bản **có**;
-/// **không** tạo `.vis/`, **không** ghi `vis.lock` (giải trước khi ghi).
 #[test]
-fn khong_thoa_bao_vs0704_exit_2() {
+fn khong_thoa_bao_vs0704_exit_2_va_rollback_toml() {
     let d = tmp_dir("vs0704");
+    du_an(&d);
+    let truoc = doc(&d.join("vis.toml"));
+    let fx = fixture();
     let (c, out, err) = vis(
         &d,
-        &[
-            "pkg",
-            "add",
-            "http@^2.0.0",
-            "--registry",
-            fixture().to_str().unwrap(),
-        ],
+        &["add", "http@^2.0.0", "--registry", fx.to_str().unwrap()],
     );
     assert_eq!(c, 2, "stdout: {out} stderr: {err}");
-    assert!(err.contains("VS0704"), "phải có mã mới: {err}");
+    assert!(err.contains("VS0704"), "phải có mã: {err}");
     assert!(err.contains("http") && err.contains("^2.0.0"), "{err}");
     assert!(
         err.contains("1.0.0") && err.contains("1.10.0"),
-        "phải liệt kê bản **có**: {err}"
+        "phải liệt kê bản có: {err}"
     );
     assert!(!d.join("vis.lock").exists(), "KHÔNG được ghi lock");
-    assert!(!d.join(".vis").exists(), "KHÔNG được tạo .vis");
+    assert_eq!(doc(&d.join("vis.toml")), truoc, "vis.toml phải rollback");
+    assert!(!d.join(".vis").exists());
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 5 — xung đột **qua dep**: `a` cần `b@^2` mà registry chỉ có `b@1.x` ⇒ `VS0704` nêu
-/// **chuỗi ràng buộc** (nguồn `a@1.0.0`).
 #[test]
-fn xung_dot_qua_dep_neu_nguon() {
+fn xung_dot_qua_dep_neu_nguon_va_ban_co() {
     let d = tmp_dir("chuoi");
+    du_an(&d);
     let reg = d.join("registry");
     tao_goi(&reg, "a", "1.0.0", &[("b", "^2.0.0")]);
     tao_goi(&reg, "b", "1.0.0", &[]);
     tao_goi(&reg, "b", "1.4.0", &[]);
-    let (c, _o, err) = vis(
-        &d,
-        &["pkg", "add", "a", "--registry", reg.to_str().unwrap()],
-    );
+    let (c, _o, err) = vis(&d, &["add", "a", "--registry", reg.to_str().unwrap()]);
     assert_eq!(c, 2, "stderr: {err}");
     assert!(err.contains("VS0704"), "{err}");
     assert!(err.contains("^2.0.0"), "{err}");
-    assert!(
-        err.contains("a@1.0.0"),
-        "phải nêu **nguồn** ràng buộc: {err}"
-    );
+    assert!(err.contains("a@1.0.0"), "phải nêu nguồn ràng buộc: {err}");
     assert!(err.contains("1.4.0"), "phải nêu bản có: {err}");
+    assert!(!d.join("vis.lock").exists());
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Ca 6 — **tất định byte**: cùng registry + cùng spec ở **hai thư mục** khác nhau ⇒ `vis.lock`
-/// **byte y hệt**; thêm lần nữa vào cùng thư mục cũng không đổi byte.
 #[test]
-fn hai_lan_chay_cung_byte_lock() {
+fn hai_lan_chay_cung_byte_lock_va_add_lai_idempotent() {
     let d1 = tmp_dir("tat-dinh-1");
     let d2 = tmp_dir("tat-dinh-2");
+    du_an(&d1);
+    du_an(&d2);
+    let fx = fixture();
     for d in [&d1, &d2] {
         let (c, _o, e) = vis(
             d,
-            &[
-                "pkg",
-                "add",
-                "http@^1.0.0",
-                "--registry",
-                fixture().to_str().unwrap(),
-            ],
+            &["add", "http@^1.0.0", "--registry", fx.to_str().unwrap()],
         );
         assert_eq!(c, 0, "stderr: {e}");
     }
-    let l1 = doc(&d1.join("vis.lock"));
-    let l2 = doc(&d2.join("vis.lock"));
-    assert_eq!(l1, l2, "hai lần chạy ⇒ cùng byte lock");
+    let l1 = lock_cua(&d1);
+    let l2 = lock_cua(&d2);
+    assert_eq!(l1, l2, "hai thư mục ⇒ cùng byte lock");
     let (c, _o, e) = vis(
         &d1,
-        &[
-            "pkg",
-            "add",
-            "http@^1.0.0",
-            "--registry",
-            fixture().to_str().unwrap(),
-        ],
+        &["add", "http@^1.0.0", "--registry", fx.to_str().unwrap()],
     );
-    assert_eq!(c, 0, "stderr: {e}");
-    assert_eq!(doc(&d1.join("vis.lock")), l1, "add lại không đổi byte");
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(lock_cua(&d1), l1, "add lại cùng ràng buộc không đổi lock");
     let _ = std::fs::remove_dir_all(&d1);
     let _ = std::fs::remove_dir_all(&d2);
 }
 
-/// Ca 7 — ràng buộc **sai cú pháp** ⇒ exit 2, thông điệp nêu chuỗi sai, không tạo gì.
 #[test]
-fn rang_buoc_sai_cu_phap_exit_2() {
+fn rang_buoc_sai_cu_phap_exit_2_va_khong_sua_toml() {
     let d = tmp_dir("sai-cu-phap");
+    du_an(&d);
+    let truoc = doc(&d.join("vis.toml"));
+    let fx = fixture();
     for spec in ["http@^", "http@1.x", "http@>=1.0.0||<2.0.0"] {
-        let (c, _o, e) = vis(
-            &d,
-            &[
-                "pkg",
-                "add",
-                spec,
-                "--registry",
-                fixture().to_str().unwrap(),
-            ],
-        );
+        let (c, _o, e) = vis(&d, &["add", spec, "--registry", fx.to_str().unwrap()]);
         assert_eq!(c, 2, "{spec}: {e}");
-        assert!(!d.join(".vis").exists(), "{spec}: không được tạo .vis");
+        assert_eq!(
+            doc(&d.join("vis.toml")),
+            truoc,
+            "{spec}: vis.toml không đổi"
+        );
+        assert!(!d.join("vis.lock").exists(), "{spec}: không ghi lock");
     }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn da_major_cung_ton_tai_trong_lock_va_store() {
+    let d = tmp_dir("da-major");
+    let reg = d.join("registry");
+    tao_goi(&reg, "web", "1.0.0", &[]);
+    tao_goi(&reg, "web", "2.0.0", &[]);
+    ghi(
+        &d.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nweb1 = { package = \"web\", version = \"^1.0.0\" }\nweb2 = { package = \"web\", version = \"^2.0.0\" }\n",
+    );
+    ghi(&d.join("src/main.vis"), "fn main():\n    pass\n");
+    let (c, _o, e) = vis(&d, &["sync", "--registry", reg.to_str().unwrap()]);
+    assert_eq!(c, 0, "{e}");
+    let lock = lock_cua(&d);
+    assert!(
+        lock.contains("deps = [\"web1 = web@1.0.0\", \"web2 = web@2.0.0\"]"),
+        "{lock}"
+    );
+    assert_eq!(lock.matches("name = \"web\"").count(), 2, "{lock}");
+    assert!(lock.contains("version = \"1.0.0\""), "{lock}");
+    assert!(lock.contains("version = \"2.0.0\""), "{lock}");
+    let store = vis_home(&d).join("store/pkg");
+    let ds: Vec<String> = std::fs::read_dir(&store)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .collect();
+    assert!(ds.iter().any(|s| s.starts_with("web@1.0.0-")), "{ds:?}");
+    assert!(ds.iter().any(|s| s.starts_with("web@2.0.0-")), "{ds:?}");
+    let (c, o, e) = vis(&d, &["pkg", "verify"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(o.contains("2 gói"), "{o}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn compat_major_0_x_tach_theo_minor() {
+    let d = tmp_dir("zero");
+    let reg = d.join("registry");
+    tao_goi(&reg, "lib", "0.1.0", &[]);
+    tao_goi(&reg, "lib", "0.2.0", &[]);
+    ghi(
+        &d.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nlib1 = { package = \"lib\", version = \"^0.1.0\" }\nlib2 = { package = \"lib\", version = \"^0.2.0\" }\n",
+    );
+    ghi(&d.join("src/main.vis"), "fn main():\n    pass\n");
+    let (c, _o, e) = vis(&d, &["sync", "--registry", reg.to_str().unwrap()]);
+    assert_eq!(c, 0, "{e}");
+    let lock = lock_cua(&d);
+    assert!(lock.contains("lib1 = lib@0.1.0"), "{lock}");
+    assert!(lock.contains("lib2 = lib@0.2.0"), "{lock}");
     let _ = std::fs::remove_dir_all(&d);
 }

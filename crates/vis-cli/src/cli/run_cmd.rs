@@ -26,6 +26,17 @@ pub(crate) use ho_tro::{
 /// `vis run [--tap] [--stdin] <tệp.vis> [-- args…]` — parse → lower → check → **VM (mặc định)** hoặc interp (`--interp`) (ST-14, ST-425).
 /// **VD-270**: `--stdin` thay tệp bằng bộ đệm UTF-8, tên ảo `-`, luôn **script mode**.
 pub(crate) fn run_run(rest: &[String]) -> ExitCode {
+    let rest_vec;
+    let rest = match crate::cli::du_an::chuan_bi_run(rest) {
+        Ok(r) => {
+            rest_vec = r;
+            &rest_vec[..]
+        }
+        Err(e) => {
+            eprintln!("vis run: {e}");
+            return ExitCode::from(2);
+        }
+    };
     let Co {
         tap,
         dung_vm,
@@ -37,7 +48,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
         dry,
         sandbox_check,
         sandbox,
-        grants,
+        mut grants,
         explain_perms,
         sqlite_debug,
         strict_caps,
@@ -203,7 +214,14 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // **ST-72b (VD-103/VD-106)**: quyền theo `cap` của `main` + `--grant`.
     // **ST-130 (VD-124)**: khối `quyen::tao` **dời xuống sau** `modules::load_with` — chế độ siết mặc
     // định phụ thuộc **đồ thị import** (có `pkg.*` hay không).
-    let ds_cap = quyen::ds_cap(&text, che_do);
+    let mut ds_cap = quyen::ds_cap(&text, che_do);
+    if !nguon_chuoi && !stdin_ra && ma_nguon.is_none() {
+        crate::cli::du_an::ap_caps_tu_vis_toml(
+            std::path::Path::new(&tep),
+            &mut ds_cap,
+            &mut grants,
+        );
+    }
     let goc = std::env::current_dir().unwrap_or_default();
     if tap {
         eprintln!("TAP version 13");

@@ -710,6 +710,17 @@ fn anchor_tep(rel: &str) -> String {
 }
 
 pub(crate) fn run(args: &[String]) -> ExitCode {
+    let args_vec;
+    let args = match crate::cli::du_an::chuan_bi_doc(args) {
+        Ok(r) => {
+            args_vec = r;
+            &args_vec[..]
+        }
+        Err(e) => {
+            eprintln!("vis doc: {e}");
+            return ExitCode::from(2);
+        }
+    };
     let mut path: Option<String> = None;
     let mut format = "md".to_string();
     let mut public_only = false;

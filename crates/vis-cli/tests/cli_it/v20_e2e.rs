@@ -290,7 +290,7 @@ fn main() -> ():
 #[test]
 fn v20_pkg_lock_verify_v3_tamper() {
     let d = tam("pkg");
-    // dự án v3 tối giản (không phụ thuộc) để lock/verify chạy được
+    // dự án tối giản (không phụ thuộc) ⇒ lock v4 + verify.
     fs::write(
         d.join("vis.toml"),
         "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nentry = \"main.vis\"\n\n[dependencies]\n",
@@ -302,17 +302,16 @@ fn v20_pkg_lock_verify_v3_tamper() {
     assert!(ok(&o), "pkg lock fail: {} {}", stdout(&o), stderr(&o));
     let lock = fs::read_to_string(d.join("vis.lock")).unwrap();
     assert!(
-        lock.contains("\"lock\": 3") || lock.contains("\"lock\":3"),
-        "lock không phải v3: {lock}"
+        lock.contains("lock_version = 4"),
+        "lock không phải v4: {lock}"
     );
+    assert!(!lock.contains("files"), "v4 không được có files[]: {lock}");
 
     let o = chay(&["pkg", "verify"], &d);
     assert!(ok(&o), "pkg verify fail: {} {}", stdout(&o), stderr(&o));
 
-    // giả mạo: đổi lock version về giá trị sai => verify phải từ chối (fail-closed)
-    let tampered =
-        lock.replacen("\"lock\": 3", "\"lock\": 999", 1)
-            .replacen("\"lock\":3", "\"lock\":999", 1);
+    // đổi lock_version về giá trị sai ⇒ verify từ chối (fail-closed)
+    let tampered = lock.replacen("lock_version = 4", "lock_version = 999", 1);
     fs::write(d.join("vis.lock"), &tampered).unwrap();
     let o = chay(&["pkg", "verify"], &d);
     assert!(
@@ -322,7 +321,7 @@ fn v20_pkg_lock_verify_v3_tamper() {
         stderr(&o)
     );
 
-    // giả mạo: nội dung rác => fail-closed
+    // nội dung rác ⇒ fail-closed
     fs::write(d.join("vis.lock"), "{not json").unwrap();
     let o = chay(&["pkg", "verify"], &d);
     assert!(
@@ -332,31 +331,24 @@ fn v20_pkg_lock_verify_v3_tamper() {
         stderr(&o)
     );
 
-    // giả mạo: lock v3 có gói nhưng content_sha256 sai => fail-closed
+    // lock JSON v3 cũ ⇒ bị từ chối rõ VS0706 + gợi ý vis sync
     let bad = r#"{
   "lock": 3,
   "packages": [
     {
       "name": "math",
       "version": "1.0.0",
-      "resolved": "https://example.invalid/math-1.0.0.tar",
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-      "content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-      "sig": "",
-      "checksum_db": "",
-      "deps": []
+      "files": []
     }
   ]
 }
 "#;
     fs::write(d.join("vis.lock"), bad).unwrap();
     let o = chay(&["pkg", "verify"], &d);
-    assert!(
-        !ok(&o),
-        "verify phải từ chối hash giả mạo: {} {}",
-        stdout(&o),
-        stderr(&o)
-    );
+    let all = format!("{}{}", stdout(&o), stderr(&o));
+    assert!(!ok(&o), "verify phải từ chối lock v3: {all}");
+    assert!(all.contains("VS0706") && all.contains("vis sync"), "{all}");
 
     let _ = fs::remove_dir_all(&d);
 }

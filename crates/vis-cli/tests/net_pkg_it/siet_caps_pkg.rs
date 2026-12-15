@@ -18,6 +18,7 @@ fn tam(tag: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("vis-sietpkg-{tag}-{}-{}", std::process::id(), n));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(d.join(".vis_home_root"), "").expect("marker");
     d
 }
 
@@ -32,9 +33,20 @@ fn ghi(p: &Path, s: &str) {
     std::fs::write(p, s).expect("ghi");
 }
 
+fn vis_home(cwd: &Path) -> PathBuf {
+    let c = std::fs::canonicalize(cwd).unwrap_or_else(|_| cwd.to_path_buf());
+    for a in c.ancestors() {
+        if a.join(".vis_home_root").is_file() {
+            return a.join(".vis-home");
+        }
+    }
+    c.join(".vis-home")
+}
+
 fn chay(d: &Path, args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .current_dir(d)
+        .env("VIS_HOME", vis_home(d))
         .args(args)
         .output()
         .expect("chạy `vis`");
@@ -60,12 +72,17 @@ fn ca(d: &Path, them: &[&str], tep: &str) -> (i32, String, String) {
     r1
 }
 
-/// Cài gói `http` từ registry mẫu ⇒ `.vis/pkg/**` + `vis.lock` (để `use pkg/http` nạp được).
+/// Cài gói `http` từ registry mẫu vào Global Store + `vis.toml`/`vis.lock` v4.
 fn cai_http(d: &Path) {
+    if !d.join("vis.toml").is_file() {
+        ghi(
+            &d.join("vis.toml"),
+            "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"f.vis\"\n",
+        );
+    }
     let (c, _o, e) = chay(
         d,
         &[
-            "pkg",
             "add",
             "http@1.0.0",
             "--registry",

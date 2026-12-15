@@ -28,6 +28,7 @@ fn chay(dir: &Path, args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .current_dir(dir)
         .env("TMPDIR", &tmp)
+        .env("VIS_HOME", dir.join("no-vis-home"))
         .args(args)
         .output()
         .expect("chạy vis");
@@ -36,18 +37,6 @@ fn chay(dir: &Path, args: &[&str]) -> (i32, String, String) {
         String::from_utf8_lossy(&o.stdout).to_string(),
         String::from_utf8_lossy(&o.stderr).to_string(),
     )
-}
-
-/// SHA-256 hex của nội dung đã chuẩn hoá (LF cuối) — dùng cho `vis.lock` giả lập.
-fn sha_hex(text: &str) -> String {
-    let mut t = text.replace("\r\n", "\n");
-    if !t.ends_with('\n') {
-        t.push('\n');
-    }
-    vis_bytecode::format::bytes_hash(t.as_bytes())
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
 }
 
 fn dem_tam(dir: &Path) -> usize {
@@ -186,52 +175,46 @@ fn bundle_giu_che_do_lenh_cua_vish() {
 fn bundle_giu_goi_va_chan_lock_gia_o_thu_muc_cha() {
     let d = tam("pkg");
     let lib = "pub fn chao() -> str:\n    \"pkg ok\"\n";
-    let lib_sha = sha_hex(lib);
-    let pkg_dir = d.join(".vis/pkg/demo/0.1.0");
-    std::fs::create_dir_all(&pkg_dir).unwrap();
-    std::fs::write(pkg_dir.join("lib.vis"), lib).unwrap();
+    std::fs::create_dir_all(d.join("mylib/src")).unwrap();
     std::fs::write(
-        d.join("vis.lock"),
-        format!(
-            "{{\"lock\":3,\"roots\":{{\"demo\":\"=0.1.0\"}},\"packages\":[{{\"name\":\"demo\",\
-             \"version\":\"0.1.0\",\"sha256\":\"{zero}\",\"entry\":\"lib.vis\",\
-             \"files\":[{{\"path\":\"lib.vis\",\"sha256\":\"{lib_sha}\"}}],\"deps\":{{}}}}]}}\n",
-            zero = "0".repeat(64),
-            lib_sha = lib_sha
-        ),
+        d.join("mylib/vis.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nentry = \"src/lib.vis\"\n",
+    )
+    .unwrap();
+    std::fs::write(d.join("mylib/src/lib.vis"), lib).unwrap();
+    std::fs::create_dir_all(d.join("src")).unwrap();
+    std::fs::write(
+        d.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\ndemo = { path = \"mylib\" }\n",
     )
     .unwrap();
     std::fs::write(
-        d.join("app.vis"),
+        d.join("src/main.vis"),
         "from pkg/demo use chao\n\nfn main():\n    print(chao())\n",
     )
     .unwrap();
 
-    let (c0, out0, e0) = chay(&d, &["run", "app.vis"]);
+    let (c, o, e) = chay(&d, &["sync"]);
+    assert_eq!(c, 0, "sync: {o}{e}");
+    let (c0, out0, e0) = chay(&d, &["run"]);
     assert_eq!(c0, 0, "nguồn + gói: {e0}");
     assert_eq!(out0.trim(), "pkg ok");
 
-    let (cb, _o, eb) = chay(&d, &["bundle", "app.vis"]);
-    assert_eq!(cb, 0, "bundle có gói: {eb}");
+    let (cb, _o, eb) = chay(&d, &["bundle"]);
+    assert_eq!(cb, 0, "bundle không tham số: {eb}");
 
-    // Đặt lock giả + gói khác ở **thư mục cha** của chỗ giải nén: gói phải dùng bản sao của
-    // chính nó (sentinel `.git` + `vis.lock` trong thư mục tạm), không nạp bản ở thư mục cha.
+    // Bẫy ở thư mục cha của chỗ giải nén (TMPDIR = d/tmp): lock giả + gói giả. Gói `.visb`
+    // phải dùng `vendor/` bên trong chính nó, không nạp bản ở thư mục cha.
     let tmp = d.join("tmp");
-    std::fs::create_dir_all(tmp.join(".vis/pkg/demo/0.1.0")).unwrap();
+    std::fs::create_dir_all(tmp.join("vendor/demo@0.1.0/src")).unwrap();
     std::fs::write(
-        tmp.join(".vis/pkg/demo/0.1.0/lib.vis"),
+        tmp.join("vendor/demo@0.1.0/src/lib.vis"),
         "pub fn chao() -> str:\n    \"GIA MAO\"\n",
     )
     .unwrap();
     std::fs::write(
         tmp.join("vis.lock"),
-        format!(
-            "{{\"lock\":3,\"roots\":{{\"demo\":\"=0.1.0\"}},\"packages\":[{{\"name\":\"demo\",\
-             \"version\":\"0.1.0\",\"sha256\":\"{zero}\",\"entry\":\"lib.vis\",\
-             \"files\":[{{\"path\":\"lib.vis\",\"sha256\":\"{fake}\"}}],\"deps\":{{}}}}]}}\n",
-            zero = "0".repeat(64),
-            fake = sha_hex("pub fn chao() -> str:\n    \"GIA MAO\"\n")
-        ),
+        "lock_version = 4\nmanifest_hash = \"0000000000000000000000000000000000000000000000000000000000000000\"\nchecksum_db = \"offline\"\n\n[root]\ndeps = [\"demo = demo@0.1.0\"]\ndev_deps = []\n\n[[package]]\nname = \"demo\"\nversion = \"0.1.0\"\nsource = \"vendor+bad\"\nentry = \"src/lib.vis\"\n",
     )
     .unwrap();
 
@@ -241,6 +224,14 @@ fn bundle_giu_goi_va_chan_lock_gia_o_thu_muc_cha() {
         out1.trim(),
         "pkg ok",
         "không được nạp gói giả ở thư mục cha"
+    );
+    let (cl, ol, _) = chay(&d, &["bundle", "--list", "app.visb"]);
+    assert_eq!(cl, 0);
+    assert!(ol.lines().any(|l| l.starts_with("vis.toml\t")), "{ol}");
+    assert!(
+        ol.lines()
+            .any(|l| l.starts_with("vendor/demo@0.1.0/src/lib.vis\t")),
+        "{ol}"
     );
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -283,10 +274,15 @@ fn bundle_verify_va_list_goi() {
 fn bundle_giu_rel_thu_muc_con_va_lock_o_goc() {
     let d = tam("sub");
     std::fs::create_dir_all(d.join("sub")).unwrap();
-    // `vis.lock` ở gốc khoá ⇒ `goc_khoa` là gốc, tệp chính có rel `sub/app.vis`.
+    // `vis.lock` v4 ở gốc khoá ⇒ `goc_khoa` là gốc, tệp chính có rel `sub/app.vis`.
+    std::fs::write(
+        d.join("vis.toml"),
+        "[package]\nname = \"root\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
     std::fs::write(
         d.join("vis.lock"),
-        "{\"lock\":3,\"roots\":{},\"packages\":[]}\n",
+        "lock_version = 4\nmanifest_hash = \"0000000000000000000000000000000000000000000000000000000000000000\"\nchecksum_db = \"offline\"\n\n[root]\ndeps = []\ndev_deps = []\n",
     )
     .unwrap();
     std::fs::write(
@@ -403,7 +399,7 @@ fn use_dot_tuong_doi_chay_duoc() {
     let d = tam("use-dot");
     std::fs::write(
         d.join("vis.lock"),
-        "{\"lock\":3,\"roots\":{},\"packages\":[]}\n",
+        "lock_version = 4\nmanifest_hash = \"0000000000000000000000000000000000000000000000000000000000000000\"\nchecksum_db = \"offline\"\n\n[root]\ndeps = []\ndev_deps = []\n",
     )
     .unwrap();
     std::fs::write(

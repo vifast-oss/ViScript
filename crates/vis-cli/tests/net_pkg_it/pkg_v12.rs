@@ -1,23 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-396b/c** (Sóng 85, Track v1.2) — `yanked`, `vis pkg tree`, `vis pkg verify`.
+//! **ST-880 (ADR-026)** — `vis pkg tree`/`verify` + `.yanked` trên registry thư mục và bất biến
+//! Global Store (sửa tệp/marker ⇒ `VS0707`, exit 2).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-
-fn walkdir(dir: &Path) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    if let Ok(rd) = std::fs::read_dir(dir) {
-        for e in rd.flatten() {
-            let p = e.path();
-            if p.is_dir() {
-                out.extend(walkdir(&p));
-            } else {
-                out.push(p);
-            }
-        }
-    }
-    out
-}
 
 fn tmp_dir(tag: &str) -> PathBuf {
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -26,6 +12,7 @@ fn tmp_dir(tag: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("vis-pkgv12-{tag}-{}-{}", std::process::id(), n));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(d.join(".vis_home_root"), "").expect("marker");
     d
 }
 
@@ -33,9 +20,20 @@ fn fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../test/pkg/registry")
 }
 
+fn vis_home(cwd: &Path) -> PathBuf {
+    let c = std::fs::canonicalize(cwd).unwrap_or_else(|_| cwd.to_path_buf());
+    for a in c.ancestors() {
+        if a.join(".vis_home_root").is_file() {
+            return a.join(".vis-home");
+        }
+    }
+    c.join(".vis-home")
+}
+
 fn vis(cwd: &Path, args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .current_dir(cwd)
+        .env("VIS_HOME", vis_home(cwd))
         .args(args)
         .output()
         .expect("chạy vis");
@@ -46,207 +44,200 @@ fn vis(cwd: &Path, args: &[&str]) -> (i32, String, String) {
     )
 }
 
-// Helper to create a registry entry by copying fixture
-fn copy_fixture_reg(dst: &Path) {
-    let src = fixture();
-    fn cp(src: &Path, dst: &Path) {
-        std::fs::create_dir_all(dst).expect("mkdir");
-        for e in std::fs::read_dir(src).expect("rd") {
+fn ghi(p: &Path, s: &str) {
+    if let Some(d) = p.parent() {
+        std::fs::create_dir_all(d).expect("mkdir");
+    }
+    std::fs::write(p, s).expect("ghi");
+}
+
+fn doc(p: &Path) -> String {
+    std::fs::read_to_string(p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()))
+}
+
+fn sao_chep(src: &Path, dst: &Path) {
+    fn di(s: &Path, d: &Path) {
+        std::fs::create_dir_all(d).expect("mkdir");
+        for e in std::fs::read_dir(s).expect("rd") {
             let e = e.expect("entry");
             let p = e.path();
-            let q = dst.join(e.file_name());
+            let q = d.join(e.file_name());
             if p.is_dir() {
-                cp(&p, &q);
+                di(&p, &q);
             } else {
                 std::fs::copy(&p, &q).expect("copy");
             }
         }
     }
-    cp(&src, dst);
+    di(src, dst);
 }
 
-/// yanked_bi_bo_qua_khi_pkg_add: create registry with lib 1.0.0 and 1.1.0(yanked)
+fn du_an(d: &Path) {
+    ghi(
+        &d.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n",
+    );
+    ghi(&d.join("src/main.vis"), "fn main():\n    pass\n");
+}
+
+fn store_pkg_dir(d: &Path, ten: &str) -> PathBuf {
+    let store = vis_home(d).join("store/pkg");
+    std::fs::read_dir(&store)
+        .expect("store")
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .find(|p| {
+            p.file_name()
+                .map(|s| s.to_string_lossy().starts_with(&format!("{ten}@")))
+                .unwrap_or(false)
+        })
+        .unwrap_or_else(|| panic!("không thấy {ten} trong {}", store.display()))
+}
+
+fn mo_quyen(p: &Path) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if p.is_dir() {
+            let _ = std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o755));
+            if let Ok(rd) = std::fs::read_dir(p) {
+                for e in rd.flatten() {
+                    mo_quyen(&e.path());
+                }
+            }
+        } else {
+            let _ = std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o644));
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = p;
+    }
+}
+
 #[test]
-fn yanked_bi_bo_qua_khi_pkg_add() {
+fn yanked_marker_bi_bo_qua_khi_add() {
     let d = tmp_dir("yanked-add");
     let reg = d.join("registry");
-    // build minimal registry: lib 1.0.0 and 1.1.0 yanked
-    // compute sha via vis? Use a known? We'll use fixture util manifest style: need sha256 of body.
-    // Use sha256 from std? Not in std. Use vis_bytecode::source_hash? Different.
-    // Instead, copy fixture and modify http? Simpler: use util package (not yanked) scenario not enough.
-    // We'll skip precise yanked add test? But spec requires. Let's attempt using fixture copy + modify manifest yanked on 1.10.0?
-    // Use http registry: mark 1.10.0 yanked, add http -> should pick 1.9.0
-    copy_fixture_reg(&reg);
-    // mark 1.10.0 yanked
-    let mpath = reg.join("http/1.10.0/manifest.json");
-    let m = std::fs::read_to_string(&mpath).unwrap();
-    let m2 = m.replace(
-        "\"version\":\"1.10.0\"}",
-        "\"version\":\"1.10.0\",\"yanked\":true}",
-    );
-    std::fs::write(&mpath, m2).unwrap();
-    let (code, out, err) = vis(
-        &d,
-        &["pkg", "add", "http", "--registry", reg.to_str().unwrap()],
-    );
-    // ST-410a/MVS: bỏ qua 1.10.0 (yanked), chọn nhỏ nhất còn lại = 1.0.0.
+    sao_chep(&fixture(), &reg);
+    std::fs::write(reg.join("http/1.0.0/.yanked"), "").unwrap();
+    du_an(&d);
+    let (code, out, err) = vis(&d, &["add", "http", "--registry", reg.to_str().unwrap()]);
     assert_eq!(code, 0, "stderr: {err}");
-    let lock = std::fs::read_to_string(d.join("vis.lock")).unwrap_or_default();
+    let lock = doc(&d.join("vis.lock"));
     assert!(
-        lock.contains("\"version\":\"1.0.0\"") || lock.contains("\"version\": \"1.0.0\""),
-        "MVS chọn 1.0.0 (nhỏ nhất không yanked): {lock}\nstdout: {out}"
+        lock.contains("version = \"1.9.0\""),
+        "MVS bỏ 1.0.0 yanked ⇒ 1.9.0: {lock}\n{out}"
     );
-    assert!(
-        !lock.contains("\"version\":\"1.10.0\""),
-        "không được chọn bản yanked: {lock}"
-    );
+    assert!(!lock.contains("1.10.0"), "không chọn bản cao: {lock}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
 #[test]
-fn yanked_khong_pha_pkg_install_tu_lock_cu() {
+fn yanked_khong_pha_sync_tu_lock_da_ghim() {
     let d = tmp_dir("yanked-install");
     let reg = d.join("registry");
-    copy_fixture_reg(&reg);
-    // install http 1.10.0 first (not yanked yet)
-    let (code, _, err) = vis(
+    sao_chep(&fixture(), &reg);
+    du_an(&d);
+    let (code, _o, err) = vis(
         &d,
-        &[
-            "pkg",
-            "add",
-            "http@1.10.0",
-            "--registry",
-            reg.to_str().unwrap(),
-        ],
+        &["add", "http@1.10.0", "--registry", reg.to_str().unwrap()],
     );
     assert_eq!(code, 0, "stderr: {err}");
-    // mark yanked
-    let mpath = reg.join("http/1.10.0/manifest.json");
-    let m = std::fs::read_to_string(&mpath).unwrap();
-    let m2 = m.replace(
-        "\"version\":\"1.10.0\"}",
-        "\"version\":\"1.10.0\",\"yanked\":true}",
-    );
-    std::fs::write(&mpath, m2).unwrap();
-    // remove .vis/pkg
-    let _ = std::fs::remove_dir_all(d.join(".vis/pkg"));
-    let (code2, _, err2) = vis(&d, &["pkg", "install"]);
-    assert_eq!(code2, 0, "stderr: {err2}");
+    std::fs::write(reg.join("http/1.10.0/.yanked"), "").unwrap();
+    let (code, _o, err) = vis(&d, &["sync", "--offline"]);
+    assert_eq!(code, 0, "sync từ lock đã ghim phải xanh: {err}");
+    let (code, out, err) = vis(&d, &["pkg", "verify"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("OK"), "{out}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
 #[test]
-fn yanked_sai_kieu_bi_tu_choi() {
-    let d = tmp_dir("yanked-type");
+fn thu_muc_phien_ban_sai_semver_bi_bo_qua() {
+    let d = tmp_dir("bad-ver-dir");
     let reg = d.join("registry");
-    copy_fixture_reg(&reg);
-    let mpath = reg.join("http/1.0.0/manifest.json");
-    let m = std::fs::read_to_string(&mpath).unwrap();
-    let m2 = m.replace(
-        "\"version\":\"1.0.0\"}",
-        "\"version\":\"1.0.0\",\"yanked\":\"yes\"}",
-    );
-    std::fs::write(&mpath, m2).unwrap();
-    let (code, _, err) = vis(
-        &d,
-        &[
-            "pkg",
-            "add",
-            "http@1.0.0",
-            "--registry",
-            reg.to_str().unwrap(),
-        ],
-    );
-    assert_eq!(code, 2, "stderr: {err}");
+    sao_chep(&fixture(), &reg);
+    std::fs::create_dir_all(reg.join("http/khong-phai-version/src")).unwrap();
+    std::fs::write(
+        reg.join("http/khong-phai-version/vis.toml"),
+        "[package]\nname = \"http\"\nversion = \"9.9.9\"\nentry = \"src/main.vis\"\n",
+    )
+    .unwrap();
+    du_an(&d);
+    let (code, _o, err) = vis(&d, &["add", "http", "--registry", reg.to_str().unwrap()]);
+    assert_eq!(code, 0, "phải bỏ qua thư mục sai semver: {err}");
+    assert!(doc(&d.join("vis.lock")).contains("version = \"1.0.0\""));
     let _ = std::fs::remove_dir_all(&d);
 }
 
 #[test]
-fn pkg_tree_van_ban_va_json_do_thi_abc() {
+fn pkg_tree_van_ban_va_json_do_thi() {
     let d = tmp_dir("tree");
-    let reg = fixture();
-    let (code, _, err) = vis(
-        &d,
-        &["pkg", "add", "http", "--registry", reg.to_str().unwrap()],
-    );
+    du_an(&d);
+    let fx = fixture();
+    let (code, _o, err) = vis(&d, &["add", "http", "--registry", fx.to_str().unwrap()]);
     assert_eq!(code, 0, "stderr: {err}");
     let (code, out, err) = vis(&d, &["pkg", "tree"]);
     assert_eq!(code, 0, "stderr: {err}");
-    assert!(out.contains("http"), "out: {out}");
-    assert!(out.contains("util"), "out: {out}");
+    assert!(
+        out.contains("http 1.0.0") && out.contains("util 0.1.0"),
+        "out: {out}"
+    );
     let (code, out, err) = vis(&d, &["pkg", "tree", "--json"]);
     assert_eq!(code, 0, "stderr: {err}");
-    assert!(out.contains("\"roots\""), "out: {out}");
-    assert!(out.contains("\"packages\""), "out: {out}");
+    assert!(
+        out.contains("\"roots\"") && out.contains("\"packages\""),
+        "out: {out}"
+    );
     let _ = std::fs::remove_dir_all(&d);
 }
 
 #[test]
-fn pkg_verify_xanh_sau_add() {
-    let d = tmp_dir("verify-ok");
-    let reg = fixture();
-    let (code, _, err) = vis(
-        &d,
-        &["pkg", "add", "http", "--registry", reg.to_str().unwrap()],
-    );
+fn pkg_verify_xanh_va_phat_hien_sua_tep_kho() {
+    let d = tmp_dir("verify-tamper");
+    du_an(&d);
+    let fx = fixture();
+    let (code, _o, err) = vis(&d, &["add", "http", "--registry", fx.to_str().unwrap()]);
     assert_eq!(code, 0, "stderr: {err}");
     let (code, out, err) = vis(&d, &["pkg", "verify"]);
     assert_eq!(code, 0, "stderr: {err}");
     assert!(out.contains("vis pkg verify: OK"), "out: {out}");
+    let http = store_pkg_dir(&d, "http");
+    let tep = http.join("src/main.vis");
+    mo_quyen(&http);
+    let mut s = doc(&tep);
+    s.push_str("# sửa\n");
+    std::fs::write(&tep, s).unwrap();
+    let (code, _o, err) = vis(&d, &["pkg", "verify"]);
+    assert_eq!(code, 2, "phải phát hiện sửa tệp: {err}");
+    assert!(
+        err.contains("VS0707") || err.contains("tree_sha256"),
+        "{err}"
+    );
     let _ = std::fs::remove_dir_all(&d);
 }
 
 #[test]
-fn pkg_verify_phat_hien_sua_tep_cai() {
-    let d = tmp_dir("verify-tamper-pkg");
-    let reg = fixture();
-    let (code, _, err) = vis(
-        &d,
-        &["pkg", "add", "http", "--registry", reg.to_str().unwrap()],
-    );
+fn pkg_verify_phat_hien_marker_sai_va_thieu_tep() {
+    let d = tmp_dir("verify-blob");
+    du_an(&d);
+    let fx = fixture();
+    let (code, _o, err) = vis(&d, &["add", "http", "--registry", fx.to_str().unwrap()]);
     assert_eq!(code, 0, "stderr: {err}");
-    // tamper a file in .vis/pkg
-    let mut tampered = false;
-    for entry in walkdir(&d.join(".vis/pkg")) {
-        if entry.is_file() {
-            let mut s = std::fs::read_to_string(&entry).unwrap();
-            s.push(' ');
-            std::fs::write(&entry, s).unwrap();
-            tampered = true;
-            break;
-        }
-    }
-    assert!(tampered, "no pkg file to tamper");
-    let (code, _, err) = vis(&d, &["pkg", "verify"]);
-    assert_eq!(code, 2, "stderr: {err}");
-    let _ = std::fs::remove_dir_all(&d);
-}
-
-#[test]
-fn pkg_verify_phat_hien_sua_blob_hoac_thieu_tep() {
-    let d = tmp_dir("verify-tamper-blob");
-    let reg = fixture();
-    let (code, _, err) = vis(
-        &d,
-        &["pkg", "add", "http", "--registry", reg.to_str().unwrap()],
-    );
-    assert_eq!(code, 0, "stderr: {err}");
-    // tamper blob
-    let store = d.join(".vis/store");
-    if let Ok(rd) = std::fs::read_dir(&store) {
-        for e in rd.flatten() {
-            let p = e.path();
-            if p.is_file() {
-                let mut b = std::fs::read(&p).unwrap();
-                if !b.is_empty() {
-                    b[0] ^= 1;
-                }
-                std::fs::write(&p, &b).unwrap();
-                break;
-            }
-        }
-    }
-    let (code, _, err) = vis(&d, &["pkg", "verify"]);
-    assert_eq!(code, 2, "stderr: {err}");
+    let http = store_pkg_dir(&d, "http");
+    mo_quyen(&http);
+    // marker sai
+    let marker = http.join(".vis-tree.sha256");
+    let goc = doc(&marker);
+    std::fs::write(&marker, format!("{}\n", "0".repeat(64))).unwrap();
+    let (code, _o, err) = vis(&d, &["pkg", "verify"]);
+    assert_eq!(code, 2, "marker sai phải lỗi: {err}");
+    assert!(err.contains(".vis-tree.sha256"), "{err}");
+    std::fs::write(&marker, goc).unwrap();
+    // xoá tệp nguồn
+    std::fs::remove_file(http.join("src/main.vis")).unwrap();
+    let (code, _o, err) = vis(&d, &["pkg", "verify"]);
+    assert_eq!(code, 2, "thiếu tệp phải lỗi: {err}");
     let _ = std::fs::remove_dir_all(&d);
 }

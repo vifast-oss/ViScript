@@ -1,0 +1,357 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-880 (ADR-026 §2.1)** — Global Store bất biến `$VIS_HOME/store/pkg/<name>@<ver>-<tree16>/`
+//! ghi nguyên tử (`store/tmp/<pid>-<rand>` → `rename`), Merkle `vispkg2`, `.vis-tree.sha256`,
+//! quyền chỉ đọc. Mọi gói ViScript chỉ cần `vis.toml` (bỏ hoàn toàn `manifest.json`).
+
+use std::collections::BTreeMap;
+use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use vis_loader::home;
+use vis_loader::lock_meta::{bam as bam_noi_dung, bam_cay_v2, chuan_hoa, kiem_path};
+
+use super::vis_toml::{parse_vis_toml, DepToml};
+
+/// Một tệp đã chuẩn hoá trong gói.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TepGoi {
+    pub path: String,
+    pub sha256: String,
+    pub noi_dung: String,
+}
+
+/// Nội dung đầy đủ của một gói ViScript (từ thư mục nguồn / archive / store).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GoiNoiDung {
+    pub name: String,
+    pub version: String,
+    pub entry: String,
+    pub deps: BTreeMap<String, DepToml>,
+    pub files: Vec<TepGoi>,
+    /// Merkle `vispkg2` trên các tệp (không gồm `.vis-tree.sha256`).
+    pub tree_sha256: String,
+}
+
+impl GoiNoiDung {
+    /// Đọc một thư mục gói chứa `vis.toml` + mã nguồn; chuẩn hoá mọi tệp UTF-8.
+    pub fn tu_thu_muc(root: &Path, entry_override: Option<&str>) -> Result<Self, String> {
+        let toml_path = root.join("vis.toml");
+        let src = std::fs::read_to_string(&toml_path)
+            .map_err(|e| format!("không đọc được `{}`: {e}", toml_path.display()))?;
+        let t = parse_vis_toml(&src).map_err(|e| format!("{}: {e}", toml_path.display()))?;
+        if t.name.is_empty() {
+            return Err(format!("`{}` thiếu `[package]`", toml_path.display()));
+        }
+        let entry = match entry_override {
+            Some(e) => {
+                kiem_path(e)?;
+                e.to_string()
+            }
+            None => t
+                .entry
+                .clone()
+                .or_else(|| {
+                    ["src/main.vis", "main.vis", "src/lib.vis", "lib.vis"]
+                        .into_iter()
+                        .find(|c| root.join(c).is_file())
+                        .map(str::to_string)
+                })
+                .ok_or_else(|| {
+                    format!(
+                        "gói `{}` ({}) thiếu entry (thêm `entry` hoặc tạo src/main.vis/src/lib.vis)",
+                        t.name,
+                        root.display()
+                    )
+                })?,
+        };
+        if !root.join(&entry).is_file() {
+            return Err(format!(
+                "gói `{}`: entry `{entry}` không tồn tại trong {}",
+                t.name,
+                root.display()
+            ));
+        }
+        let ds = liet_ke_tat(root)?;
+        let mut files = Vec::with_capacity(ds.len());
+        for rel in ds {
+            let full = root.join(&rel);
+            let bytes = std::fs::read(&full)
+                .map_err(|e| format!("không đọc được `{}`: {e}", full.display()))?;
+            let noi_dung =
+                chuan_hoa(&bytes).map_err(|e| format!("`{rel}` của gói `{}`: {e}", t.name))?;
+            let sha256 = bam_noi_dung(&noi_dung);
+            files.push(TepGoi {
+                path: rel,
+                sha256,
+                noi_dung,
+            });
+        }
+        files.sort_by(|a, b| a.path.as_bytes().cmp(b.path.as_bytes()));
+        let cap: Vec<(String, String)> = files
+            .iter()
+            .map(|f| (f.path.clone(), f.sha256.clone()))
+            .collect();
+        let tree_sha256 = bam_cay_v2(&cap);
+        Ok(GoiNoiDung {
+            name: t.name,
+            version: t.version,
+            entry,
+            deps: t.dep_specs,
+            files,
+            tree_sha256,
+        })
+    }
+
+    /// Đọc lại thư mục đã cài/bé để kiểm toàn vẹn.
+    pub fn tu_thu_muc_da_cai(
+        root: &Path,
+        name: &str,
+        version: &str,
+        entry: &str,
+    ) -> Result<Self, String> {
+        let ds = liet_ke_tat(root)?;
+        let mut files = Vec::new();
+        for rel in ds {
+            let bytes = std::fs::read(root.join(&rel))
+                .map_err(|e| format!("không đọc được `{rel}` trong `{}`: {e}", root.display()))?;
+            let noi_dung = chuan_hoa(&bytes)?;
+            let sha256 = bam_noi_dung(&noi_dung);
+            files.push(TepGoi {
+                path: rel,
+                sha256,
+                noi_dung,
+            });
+        }
+        files.sort_by(|a, b| a.path.as_bytes().cmp(b.path.as_bytes()));
+        let cap: Vec<(String, String)> = files
+            .iter()
+            .map(|f| (f.path.clone(), f.sha256.clone()))
+            .collect();
+        let tree_sha256 = bam_cay_v2(&cap);
+        Ok(GoiNoiDung {
+            name: name.to_string(),
+            version: version.to_string(),
+            entry: entry.to_string(),
+            deps: BTreeMap::new(),
+            files,
+            tree_sha256,
+        })
+    }
+}
+
+/// Liệt kê an toàn mọi tệp thường của thư mục gói (bỏ `.vis-tree.sha256`, `.git`, `.vis`, `target`).
+pub fn liet_ke_tat(root: &Path) -> Result<Vec<String>, String> {
+    fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), String> {
+        let rd = std::fs::read_dir(dir)
+            .map_err(|e| format!("không đọc được thư mục `{}`: {e}", dir.display()))?;
+        let mut ds: Vec<PathBuf> = rd.filter_map(|e| e.ok()).map(|e| e.path()).collect();
+        ds.sort();
+        for p in ds {
+            let meta = std::fs::symlink_metadata(&p)
+                .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+            let ft = meta.file_type();
+            let ten = p
+                .file_name()
+                .map(|s| s.to_string_lossy().to_string())
+                .unwrap_or_default();
+            if ft.is_symlink() {
+                return Err(format!(
+                    "`{}` là symlink — không nhận trong gói",
+                    p.display()
+                ));
+            }
+            if ft.is_dir() {
+                if matches!(ten.as_str(), ".git" | ".vis" | "target" | "vendor") {
+                    continue;
+                }
+                walk(base, &p, out)?;
+            } else if ft.is_file() {
+                let rel = p
+                    .strip_prefix(base)
+                    .map_err(|_| format!("`{}` ngoài gói", p.display()))?
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                if rel == ".vis-tree.sha256" {
+                    continue;
+                }
+                kiem_path(&rel)?;
+                out.push(rel);
+            } else {
+                return Err(format!("`{}` không phải tệp thường", p.display()));
+            }
+        }
+        Ok(())
+    }
+    let mut out = Vec::new();
+    walk(root, root, &mut out)?;
+    out.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
+    Ok(out)
+}
+
+static DEM_TMP: AtomicU64 = AtomicU64::new(0);
+
+fn chmod(p: &Path, mode: u32) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(p, std::fs::Permissions::from_mode(mode));
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = (p, mode);
+    }
+}
+
+/// Ghi gói vào Global Store nguyên tử + chỉ đọc. Nếu đích đã tồn tại ⇒ dùng ngay đích.
+pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
+    let dest = home::duong_kho(&g.name, &g.version, &g.tree_sha256);
+    if dest.is_dir() {
+        return Ok(dest);
+    }
+    let tmp_root = home::store_tmp();
+    std::fs::create_dir_all(&tmp_root)
+        .map_err(|e| format!("không tạo được `{}`: {e}", tmp_root.display()))?;
+    let n = DEM_TMP.fetch_add(1, Ordering::Relaxed);
+    let nano = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let tmp = tmp_root.join(format!("{}-{}-{}", std::process::id(), n, nano));
+    std::fs::create_dir_all(&tmp)
+        .map_err(|e| format!("không tạo được `{}`: {e}", tmp.display()))?;
+    let kq = (|| -> Result<(), String> {
+        for f in &g.files {
+            kiem_path(&f.path)?;
+            let p = tmp.join(&f.path);
+            if let Some(d) = p.parent() {
+                std::fs::create_dir_all(d)
+                    .map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
+            }
+            std::fs::write(&p, f.noi_dung.as_bytes())
+                .map_err(|e| format!("lỗi ghi `{}`: {e}", p.display()))?;
+            chmod(&p, 0o444);
+        }
+        std::fs::write(tmp.join(".vis-tree.sha256"), format!("{}\n", g.tree_sha256))
+            .map_err(|e| format!("lỗi ghi `.vis-tree.sha256`: {e}"))?;
+        chmod(&tmp.join(".vis-tree.sha256"), 0o444);
+        if let Some(p) = dest.parent() {
+            std::fs::create_dir_all(p)
+                .map_err(|e| format!("không tạo được `{}`: {e}", p.display()))?;
+        }
+        match std::fs::rename(&tmp, &dest) {
+            Ok(()) => {
+                // đánh dấu chỉ đọc SAU rename (rename thư mục cần quyền ghi trên chính nó)
+                chan_dir(&dest);
+                Ok(())
+            }
+            Err(_) if dest.is_dir() => {
+                // tiến trình khác vừa thắng đua — bỏ bản tạm
+                Ok(())
+            }
+            Err(e) => Err(format!(
+                "không chuyển được gói vào kho `{}`: {e}",
+                dest.display()
+            )),
+        }
+    })();
+    if kq.is_err() || tmp.exists() {
+        let _ = xoa_cay(&tmp);
+    }
+    kq?;
+    Ok(dest)
+}
+
+fn chan_dir(dir: &Path) {
+    if let Ok(rd) = std::fs::read_dir(dir) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if std::fs::symlink_metadata(&p)
+                .map(|m| m.file_type().is_dir())
+                .unwrap_or(false)
+            {
+                chan_dir(&p);
+            }
+        }
+    }
+    chmod(dir, 0o555);
+}
+
+/// Xoá cây/symlink an toàn kể cả thư mục chỉ đọc (dùng cho GC / dọn tmp / đổi vendor).
+pub fn xoa_cay(p: &Path) -> std::io::Result<()> {
+    let meta = match std::fs::symlink_metadata(p) {
+        Ok(m) => m,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e),
+    };
+    if meta.file_type().is_symlink() {
+        return std::fs::remove_file(p);
+    }
+    if meta.file_type().is_dir() {
+        chmod(p, 0o755);
+        if let Ok(rd) = std::fs::read_dir(p) {
+            for e in rd.flatten() {
+                let _ = xoa_cay(&e.path());
+            }
+        }
+        std::fs::remove_dir_all(p)
+    } else {
+        chmod(p, 0o644);
+        std::fs::remove_file(p)
+    }
+}
+
+/// Kiểm toàn vẹn thư mục gói theo `tree_sha256` + `.vis-tree.sha256` (nếu có).
+pub fn kiem_thu_muc(
+    root: &Path,
+    tree_mong: &str,
+    name: &str,
+    version: &str,
+) -> Result<usize, String> {
+    if let Ok(marker) = std::fs::read_to_string(root.join(".vis-tree.sha256")) {
+        if marker.trim() != tree_mong {
+            return Err(format!(
+                "`{}@{}`: `.vis-tree.sha256` lệch vis.lock",
+                name, version
+            ));
+        }
+    }
+    let ds = liet_ke_tat(root)?;
+    let mut cap = Vec::with_capacity(ds.len());
+    for rel in &ds {
+        let bytes = std::fs::read(root.join(rel))
+            .map_err(|e| format!("không đọc được `{rel}` của `{name}@{version}`: {e}"))?;
+        let text = chuan_hoa(&bytes)?;
+        cap.push((rel.clone(), bam_noi_dung(&text)));
+    }
+    let thuc = bam_cay_v2(&cap);
+    if thuc != tree_mong {
+        return Err(format!(
+            "`{name}@{version}` bị sửa: `tree_sha256` lệch vis.lock (VS0707)"
+        ));
+    }
+    Ok(ds.len())
+}
+
+/// Đường dẫn tương đối `to` so với `from` (dùng `/`, có `..` nếu cần).
+pub fn duong_tuong_doi(from: &Path, to: &Path) -> String {
+    let f = std::fs::canonicalize(from).unwrap_or_else(|_| from.to_path_buf());
+    let t = std::fs::canonicalize(to).unwrap_or_else(|_| to.to_path_buf());
+    let fc: Vec<Component> = f.components().collect();
+    let tc: Vec<Component> = t.components().collect();
+    let mut i = 0;
+    while i < fc.len() && i < tc.len() && fc[i] == tc[i] {
+        i += 1;
+    }
+    let mut out: Vec<String> = Vec::new();
+    for _ in i..fc.len() {
+        out.push("..".to_string());
+    }
+    for c in &tc[i..] {
+        out.push(c.as_os_str().to_string_lossy().to_string());
+    }
+    if out.is_empty() {
+        ".".to_string()
+    } else {
+        out.join("/")
+    }
+}

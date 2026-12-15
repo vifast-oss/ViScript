@@ -66,6 +66,17 @@ fn gia_tri(c: u8) -> Option<u8> {
     }
 }
 
+/// **ST-880b (ADR-026 §2.4)** — thông điệp chuẩn v2:
+/// `vispkg-sig2:<name>@<version>:<archive_sha256>:<tree_sha256>`.
+pub fn thong_diep_ky2(
+    ten: &str,
+    version: &str,
+    archive_sha256: &str,
+    tree_sha256: &str,
+) -> Vec<u8> {
+    format!("vispkg-sig2:{ten}@{version}:{archive_sha256}:{tree_sha256}").into_bytes()
+}
+
 /// Sinh **thông điệp chuẩn** để ký/kiểm (hợp đồng `vispkg-sig1` — xem module docs).
 pub fn thong_diep_ky(
     ten: &str,

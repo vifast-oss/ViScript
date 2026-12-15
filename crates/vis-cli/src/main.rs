@@ -446,8 +446,13 @@ fn main() -> ExitCode {
         // VD-270: thông tin chẩn đoán tất định (không đọc môi trường/tệp/mạng).
         Some("doctor") => cli::doctor::run_doctor(&args[1..]),
         Some("version") => cli::version::run(&args[1..]),
+        Some("init") => cli::init::run(&args[1..]),
         Some("new") => cli::new::run(&args[1..]),
         Some("doc") => cli::doc::run(&args[1..]),
+        Some(cmd @ ("add" | "remove" | "sync" | "install" | "update")) => {
+            let mut net = vis_host_native::net::Net::moi(false);
+            pkg::run_cap1(cmd, &args[1..], &mut net)
+        }
         Some("repl") => repl::run(&args[1..]),
         // ST-307 (VD-278/VD-283): plugin động WASI/WASM, tắt cứng ở --strict-caps/--sandbox.
         Some("plugin") => cli::plugin::run_plugin(&args[1..]),

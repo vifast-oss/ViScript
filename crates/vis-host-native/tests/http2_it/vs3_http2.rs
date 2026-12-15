@@ -608,6 +608,7 @@ fn h2_idle_timeout_dong_phien() {
 
 /// **VS3-W2**: registry `vis pkg` thật sự thương lượng h2 (không fallback h1).
 #[test]
+#[ignore = "ST-880b: Sparse Index HTTPS vispkg-sparse2 + .tar.gz"]
 fn registry_https_thuong_luong_h2() {
     if !cfg!(debug_assertions) {
         eprintln!("bỏ qua registry_https_thuong_luong_h2: hook root chỉ có ở bản debug");

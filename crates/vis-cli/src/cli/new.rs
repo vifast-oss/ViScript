@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-303 (VD-283)** / **ST-733 (VD-767)** — `vis new <dir> [--template bin|lib|cli|http|etl]`: khung dự án chạy được
-//! `vis check` / `vis test` / `vis run`. Không đọc mạng, không ghi đè thư mục đã có.
+//! **ST-303 / ST-733 / ST-880 (ADR-026 §2.5)** — `vis new <dir> [--template bin|lib|cli|http|etl]`:
+//! tạo dự án chuẩn có `vis.toml`, mã nguồn Module v2.1 (`/` + `pub use` ở lib), `test fn` thật
+//! và `.gitignore`. Không đọc mạng, không ghi đè thư mục đã có.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+
+use super::init::{ghi_gitignore, noi_dung_vis_toml, ten_goi_tu_dir};
 
 const MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 
@@ -14,21 +17,19 @@ fn main():
 
 const LIB: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 
+pub use ./greet
+pub from ./greet use greeting
+"#;
+
+const GREET: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+
 pub fn greeting() -> str:
     "hello from ViScript"
 "#;
 
-const LIB_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
-
-use ./lib
-
-fn main():
-    print(lib.greeting())
-"#;
-
 const CLI_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 # CLI mẫu: tham số có mặc định, mã thoát.
-# Chạy: vis run main.vis -- --ten Minh --lan 2
+# Chạy: vis run -- --ten Minh --lan 2
 use std/args
 use std/json
 use std/log
@@ -54,7 +55,7 @@ fn main(argv: list[str]) -> int:
 
 const HTTP_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 # Server HTTP mẫu: http.serve_once + http.resp (ADR-018).
-# Chạy: vis run main.vis -- 8080   rồi: curl -i http://127.0.0.1:8080/health
+# Chạy: vis run -- 8080   rồi: curl -i http://127.0.0.1:8080/health
 use std/http
 use std/log
 use std/map
@@ -80,7 +81,7 @@ fn main(argv: list[str]) -> int:
 
 const ETL_MAIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 # ETL mẫu: đọc stdin (mỗi dòng một số), tổng và trung bình.
-# Chạy: printf '1\n2\n3\n' | vis run main.vis
+# Chạy: printf '1\n2\n3\n' | vis run
 use std/io
 use std/list
 use std/str
@@ -97,12 +98,19 @@ fn main():
             print("lỗi đọc stdin: " + e.message)
 "#;
 
-const SMOKE: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+const TEST_BIN: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
 
-print("ok")
+test fn chao():
+    assert 1 + 1 == 2
 "#;
 
-const SMOKE_OUT: &str = "ok\n";
+const TEST_LIB: &str = r#"# SPDX-License-Identifier: MIT OR Apache-2.0
+
+use ../src/lib as lib
+
+test fn chao():
+    assert lib.greeting() == "hello from ViScript"
+"#;
 
 fn usage() -> ExitCode {
     eprintln!("dùng: vis new <dir> [--template bin|lib|cli|http|etl]");
@@ -123,22 +131,31 @@ fn tao(dir: &Path, template: &str) -> Result<(), String> {
     fs::create_dir_all(dir).map_err(|e| format!("không tạo được `{}`: {e}", dir.display()))?;
     let lib = template == "lib";
     let main_src = match template {
-        "lib" => LIB_MAIN,
+        "lib" => LIB,
         "cli" => CLI_MAIN,
         "http" => HTTP_MAIN,
         "etl" => ETL_MAIN,
         _ => MAIN,
     };
-    ghi(&dir.join("main.vis"), main_src)?;
+    let entry = if lib { "src/lib.vis" } else { "src/main.vis" };
+    ghi(&dir.join(entry), main_src)?;
     if lib {
-        ghi(&dir.join("lib.vis"), LIB)?;
+        ghi(&dir.join("src/greet.vis"), GREET)?;
     }
-    ghi(&dir.join("test/sem/smoke.vis"), SMOKE)?;
-    ghi(&dir.join("test/sem/smoke.out"), SMOKE_OUT)?;
+    ghi(
+        &dir.join("tests/smoke.vis"),
+        if lib { TEST_LIB } else { TEST_BIN },
+    )?;
+    let name = ten_goi_tu_dir(dir);
+    ghi(
+        &dir.join("vis.toml"),
+        &noi_dung_vis_toml(&name, Some(entry), Some(template)),
+    )?;
+    ghi_gitignore(dir)?;
     ghi(
         &dir.join("README.md"),
         &format!(
-            "# {}\n\nDự án ViScript mẫu ({}).\n\n```bash\nvis check main.vis\nvis test\nvis run main.vis\n```\n",
+            "# {}\n\nDự án ViScript mẫu ({}).\n\n```bash\nvis check\nvis test\nvis run\nvis fmt --check\n```\n",
             dir.file_name()
                 .and_then(|s| s.to_str())
                 .unwrap_or("vis-project"),

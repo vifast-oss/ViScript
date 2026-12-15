@@ -38,27 +38,21 @@ fn chay(cwd: &Path, args: &[&str]) -> (i32, String, String) {
     )
 }
 
-fn sha_hex(text: &str) -> String {
-    let mut t = text.replace("\r\n", "\n");
-    if !t.ends_with('\n') {
-        t.push('\n');
-    }
-    vis_bytecode::format::bytes_hash(t.as_bytes())
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
-}
-
-/// Tạo gói giả lập `tpl@0.1.0` trong `d/.vis/pkg/tpl/0.1.0/src/main.vis` + `d/vis.lock`.
+/// Tạo gói path `tpl@0.1.0` live-read (`d/tpl/vis.toml` + `src/main.vis`), khai trong
+/// `d/vis.toml` rồi `vis sync` sinh `vis.lock` v4.
 fn cai_goi_gia(d: &Path, src: &str) {
     let main = "src/main.vis";
-    ghi(&d.join(".vis/pkg/tpl/0.1.0").join(main), src);
-    let fsha = sha_hex(src);
-    let zero = "0".repeat(64);
-    let lock = format!(
-        "{{\"lock\":3,\"roots\":{{\"tpl\":\"=0.1.0\"}},\"packages\":[{{\"name\":\"tpl\",\"version\":\"0.1.0\",\"version_req\":\"=0.1.0\",\"entry\":\"{main}\",\"sha256\":\"{zero}\",\"files\":[{{\"path\":\"{main}\",\"sha256\":\"{fsha}\"}}],\"deps\":{{}}}}]}}\n"
+    ghi(
+        &d.join("tpl/vis.toml"),
+        "[package]\nname = \"tpl\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n",
     );
-    ghi(&d.join("vis.lock"), &lock);
+    ghi(&d.join("tpl").join(main), src);
+    ghi(
+        &d.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\ntpl = { path = \"tpl\" }\n",
+    );
+    let (c, o, e) = chay(d, &["sync"]);
+    assert_eq!(c, 0, "sync tpl: stdout={o} stderr={e}");
 }
 
 /// `vis test` chạy `test fn` trên **đường dẫn gốc** ⇒ `use ./sibling`, `use ../`, `vis.lock`

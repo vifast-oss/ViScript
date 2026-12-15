@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Bộ nạp **đệ quy** (hậu duyệt DFS) và hạ HIR hợp nhất — phần lõi của [`super`].
 
-use std::collections::BTreeMap;
-use std::path::{Component, Path, PathBuf};
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
 
 use vis_diag::{MODULE_CODES, NAME_CODES, SYNTAX_CODES};
 use vis_hir::symbols::Visibility;
@@ -13,14 +13,15 @@ use vis_types::{
     TraitSig,
 };
 
-use crate::lock_meta::doc_khoa_cua;
+use crate::lock_meta::Khoa;
 
 use super::duong_dan::{
-    chon_tep_pkg, chua_cai, chuan_hoa, co_khoa_hop_le, doc_tep_goi, rel_cua, span_cua, tach_pkg,
-    tim_goc_du_an, tim_goc_khoa, ung_vien, vi_tri,
+    chuan_hoa, doc_khoa_v4, doc_tep_goi_moi, rel_cua, span_cua, tim_goc_du_an, tim_goc_khoa, vi_tri,
 };
 use super::kieu::{FileUnit, LoadError, Loaded};
 use super::state::LoadState;
+
+mod goi;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mau {
@@ -73,6 +74,12 @@ struct Nap<'a> {
     trang_thai: &'a mut LoadState,
     /// **ST-869 (VD-894)**: đang nạp cho `vis test` — cho phép module cục bộ thấy `pub(test)`.
     cho_pub_test: bool,
+    /// **ST-880**: `vis.lock` v4 đã đọc (rỗng nếu chưa có lock).
+    khoa: Result<Khoa, String>,
+    /// Thư mục gốc gói đã giải (canonical) → `(name, version)`.
+    goi_goc: BTreeMap<PathBuf, (String, String)>,
+    /// Các gói đã kiểm toàn vẹn `tree_sha256`.
+    goi_da_kiem: BTreeSet<(String, String)>,
 }
 
 impl Nap<'_> {
@@ -123,122 +130,33 @@ impl Nap<'_> {
         Some((sym, self.symbols.visibility_of(sym as usize)))
     }
 
-    /// **ST-71 (VD-101 (5))**: `use pkg.<tên>[.<module>]` — đọc `vis.lock` + chọn tệp trong gói.
-    fn giai_pkg(&self, seg: &[String]) -> Result<PathBuf, (&'static vis_diag::Code, String)> {
-        let Some(ten) = seg.get(1).filter(|s| !s.is_empty()) else {
-            return Err((
-                &MODULE_CODES[5],
-                "`use pkg/<tên>` thiếu tên gói".to_string(),
-            ));
-        };
-        // **ST-391b (VD-447 §2 / ADR-001)**: `goc_khoa` đã được `tim_goc_khoa` xác định —
-        // bằng `main_dir` nếu lock nằm ngay đó (đồng nhất từng byte với v1.0).
-        if !co_khoa_hop_le(&self.goc_khoa) {
-            return Err((&MODULE_CODES[5], chua_cai(ten)));
-        }
-        let khoa = doc_khoa_cua(&self.goc_khoa).map_err(|e| (&MODULE_CODES[5], e))?;
-        let Some(goi) = khoa.iter().find(|g| &g.name == ten) else {
-            return Err((&MODULE_CODES[5], chua_cai(ten)));
-        };
-        let relpath = chon_tep_pkg(goi, &seg[2..]).map_err(|e| (&MODULE_CODES[5], e))?;
-        Ok(self
-            .goc_khoa
-            .join(".vis")
-            .join("pkg")
-            .join(&goi.name)
-            .join(&goi.version)
-            .join(relpath))
-    }
-
-    /// **ST-868 (VD-894)** — đích của một `use`/`from` sau khi giải đường dẫn.
-    fn giai_use_moi(
-        &self,
-        path: &[String],
-        tu_dir: &Path,
-    ) -> Result<DichUse, (&'static vis_diag::Code, String)> {
-        let dau = path.first().map(String::as_str).unwrap_or("");
-        if dau == "std" {
-            let m2 = path.get(1).cloned().unwrap_or_default();
-            return Ok(DichUse::Std(m2));
-        }
-        if dau == "pkg" {
-            let p = self.giai_pkg(path)?;
-            return Ok(DichUse::Mod(
-                p.clone(),
-                rel_cua(&self.main_dir, &self.goc_khoa, &p),
-            ));
-        }
-        let mut ten_parts: Vec<&str> = Vec::new();
-        for s in path {
-            match s.as_str() {
-                "." => {}
-                ".." => ten_parts.push(".."),
-                other => ten_parts.push(other),
-            }
-        }
-        if ten_parts.is_empty() {
-            return Err((&MODULE_CODES[0], "đường dẫn module rỗng".to_string()));
-        }
-        let ten = ten_parts.join("/");
-        let base = chuan_hoa(tu_dir);
-        // Kiểm biên **lexical** trước khi chạm đĩa (bắt `../../../../etc/passwd` kể cả khi
-        // tệp không tồn tại ⇒ vẫn là VS07001 biên dự án).
-        let root = chuan_hoa(&self.goc_du_an);
-        let mut norm = base.clone();
-        for comp in Path::new(&ten).components() {
-            match comp {
-                Component::CurDir => {}
-                Component::ParentDir => {
-                    norm.pop();
-                }
-                Component::Normal(x) => norm.push(x),
-                _ => {}
-            }
-        }
-        if !norm.starts_with(&root) {
-            return Err((
-                &MODULE_CODES[0],
-                format!("đường dẫn module `{ten}` thoát khỏi gốc dự án — bị chặn (VS0701)"),
-            ));
-        }
-        for c in ung_vien(&base, &ten, self.mode) {
-            if c.is_file() {
-                let can = chuan_hoa(&c);
-                if !can.starts_with(&root) {
-                    return Err((
-                        &MODULE_CODES[0],
-                        format!(
-                            "module `{ten}` là symlink thoát khỏi gốc dự án — bị chặn (VS0701)"
-                        ),
-                    ));
-                }
-                let r = rel_cua(&self.main_dir, &self.goc_khoa, &c);
-                return Ok(DichUse::Mod(c, r));
-            }
-        }
-        Err((
-            &MODULE_CODES[0],
-            format!("không thấy tệp module `{ten}` (đã thử .vis/.vish)"),
-        ))
-    }
-
     fn tham(&mut self, path: &Path) {
         let path = chuan_hoa(path);
-        let rel = rel_cua(&self.main_dir, &self.goc_khoa, &path);
+        let rel = self.rel_cho(&path);
         if self.mau.contains_key(&rel) {
             return;
         }
-        let text = match tach_pkg(&self.goc_khoa, &path) {
-            // **ST-71**: tệp gói — đọc **nội dung đã chuẩn hoá** rồi so `file_sha` với lock.
-            Some((ten, ver, relpath)) => match doc_tep_goi(&self.goc_khoa, &ten, &ver, &relpath) {
+        let goi_chua = {
+            let mut found = None;
+            for root in self.goi_goc.keys() {
+                if let Ok(r) = path.strip_prefix(root) {
+                    found = Some((root.clone(), r.to_string_lossy().replace('\\', "/")));
+                    break;
+                }
+            }
+            found
+        };
+        let text = if let Some((root, rp)) = goi_chua {
+            match doc_tep_goi_moi(&root, &rp) {
                 Ok(t) => t,
                 Err((ma, msg)) => {
                     self.bao(&rel, ma, msg, Span::new(0, 0));
                     self.mau.insert(rel, Mau::Xong);
                     return;
                 }
-            },
-            None => match match (&self.main_text, path == self.main) {
+            }
+        } else {
+            match match (&self.main_text, path == self.main) {
                 (Some(t), true) => Ok(t.clone()),
                 // **ST-100**: tệp phụ đọc qua cache (mtime+size); tệp chính luôn đọc theo buffer/đĩa.
                 _ => self.trang_thai.doc_tep_phu(&path),
@@ -260,7 +178,7 @@ impl Nap<'_> {
                     ));
                     return;
                 }
-            },
+            }
         };
         // **ST-868 (VD-894)**: chế độ parse theo **đuôi của chính tệp** — `.vish` là Command,
         // `.vis` là Script (trước đây module `.vis` nhập từ `.vish` bị parse nhầm Command);
@@ -326,10 +244,18 @@ impl Nap<'_> {
             .filter(|p| !p.as_os_str().is_empty())
             .map(|p| p.to_path_buf())
             .unwrap_or_else(|| self.main_dir.clone());
+        let file_co_test = parsed.cst.root.children().any(|n| {
+            matches!(
+                n.kind,
+                vis_syntax::NodeKind::TestDecl | vis_syntax::NodeKind::BenchDecl
+            )
+        });
+        let owner_cu = self.chu_so_huu(&path);
+        let cho_dev = self.cho_pub_test || file_co_test;
         let mut dichs: Vec<Option<DichUse>> = Vec::with_capacity(binds.len());
         let mut con: Vec<String> = Vec::new();
         for b in &binds {
-            let dich = match self.giai_use_moi(&b.path, &tu_dir) {
+            let dich = match self.giai_use_moi(&b.path, &tu_dir, &owner_cu, cho_dev) {
                 Ok(DichUse::Std(m2)) => {
                     if vis_hir::stdlib::module_ho_tro(&m2) {
                         Some(DichUse::Std(m2))
@@ -480,13 +406,6 @@ impl Nap<'_> {
                             let xuat = self.item_xuat_cua_mod(*mid, &item);
                             let sym = xuat.map(|(s, _)| s);
                             let vis = xuat.map(|(_, v)| v);
-                            let file_co_test = parsed.cst.root.children().any(|n| {
-                                matches!(
-                                    n.kind,
-                                    vis_syntax::NodeKind::TestDecl
-                                        | vis_syntax::NodeKind::BenchDecl
-                                )
-                            });
                             let ok = if b.is_pub {
                                 matches!(vis, Some(Visibility::Public))
                             } else {
@@ -763,7 +682,7 @@ impl Nap<'_> {
             self.item_rel.push(rel.clone());
             self.items.push(it);
         }
-        if rel == rel_cua(&self.main_dir, &self.goc_khoa, &self.main) {
+        if path == self.main {
             self.stmts = out.hir.stmts;
             self.span = out.hir.span;
         }
@@ -815,6 +734,7 @@ pub(super) fn load_full_voi_tuy_chon(
     // **ST-391b (VD-447 §2 / ADR-001)**: đi ngược cha tìm `vis.lock` (có biên).
     let goc_khoa = tim_goc_khoa(&main_dir);
     let goc_du_an = tim_goc_du_an(&main_dir);
+    let khoa = doc_khoa_v4(&goc_khoa);
     let mut n = Nap {
         mode,
         main: chuan_hoa(&main_path),
@@ -843,9 +763,12 @@ pub(super) fn load_full_voi_tuy_chon(
         file_rel: Vec::new(),
         trang_thai,
         cho_pub_test,
+        khoa,
+        goi_goc: BTreeMap::new(),
+        goi_da_kiem: BTreeSet::new(),
     };
     n.tham(&main_path);
-    let rel_chinh = rel_cua(&main_dir, &n.goc_khoa, &n.main);
+    let rel_chinh = n.rel_cho(&n.main);
     let hir = Hir {
         items: std::mem::take(&mut n.items),
         stmts: std::mem::take(&mut n.stmts),

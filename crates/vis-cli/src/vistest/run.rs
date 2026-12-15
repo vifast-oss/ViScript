@@ -42,6 +42,17 @@ pub(crate) fn usage_ok() -> ExitCode {
 }
 
 pub fn run(args: &[String]) -> ExitCode {
+    let args_vec;
+    let args = match crate::cli::du_an::chuan_bi_test(args) {
+        Ok(r) => {
+            args_vec = r;
+            &args_vec[..]
+        }
+        Err(e) => {
+            eprintln!("vis test: {e}");
+            return ExitCode::from(2);
+        }
+    };
     let mut vm = true;
     // ST-409b (VD-475, ADR-014 #33): strict-caps mặc định bật; --no-strict-caps là thoát hiểm alpha.
     let mut strict = true;

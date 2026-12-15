@@ -2,10 +2,13 @@
 //! **ST-116b**: tách lệnh con khỏi `main.rs` để `main.rs` ≤1.000 dòng (R1); chỉ di chuyển mã.
 
 pub(crate) mod bundle;
+pub(crate) mod bundle_goi;
 pub(crate) mod check;
 pub(crate) mod doc;
 pub(crate) mod doctor;
+pub(crate) mod du_an;
 pub(crate) mod fmt;
+pub(crate) mod init;
 pub(crate) mod new;
 pub(crate) mod plugin;
 pub(crate) mod run;

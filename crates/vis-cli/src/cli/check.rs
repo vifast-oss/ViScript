@@ -792,6 +792,17 @@ fn run_check_fix_voi_lang(
 
 /// `vis check <tệp…>` — in TAP 13. Thoát 0 (sạch) / 1 (có tệp hỏng) / 2 (dùng sai, `.vish`).
 pub(crate) fn run_check(args: &[String]) -> ExitCode {
+    let args_vec;
+    let args = match crate::cli::du_an::chuan_bi_check(args) {
+        Ok(r) => {
+            args_vec = r;
+            &args_vec[..]
+        }
+        Err(e) => {
+            eprintln!("vis check: {e}");
+            return ExitCode::from(2);
+        }
+    };
     if args.is_empty() {
         return usage_check();
     }

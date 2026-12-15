@@ -1,199 +1,482 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Parser `vis.toml` thuần Rust, tối giản (ST-409c / ADR-013 Pha 1, 0 dep mới).
-//!
-//! Hỗ trợ đúng lược đồ tối thiểu (`ADR-013` §2.1):
-//! ```toml
-//! [package]
-//! name = "demo"
-//! version = "0.1.0"
-//! entry = "src/main.vis"
-//! edition = "2.0"
-//! vis = "^2.0.0"
-//!
-//! [dependencies]
-//! math = "^1.2.0"
-//! util = { version = "^0.3.0", source = "https://example.invalid/util" }
-//!
-//! [caps]
-//! fs = ["/tmp"]
-//! ```
-//! Tìm tệp theo parent-walk tối đa 8 bậc, dừng ở `.git`/`$HOME`/gốc, cấm symlink thoát biên.
+//! **ST-880 (ADR-026 §2.2)** — parser `vis.toml` v2 duy nhất (0 dep ngoài, dùng
+//! [`vis_loader::toml`]). Hỗ trợ `[package]` (+`include`/`exclude`/`license`/`description`),
+//! `[toolchain] vis`, `[dependencies]`/`[dev-dependencies]` với `version`/`path`/`url`/
+//! `registry`/`package`/`workspace`, `[caps]`, `[trust]`, `[diagnostics]` 5 ngữ và
+//! `[workspace]` + `[workspace.dependencies]`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use vis_loader::lock_meta::{kiem_path, la_hex64};
+use vis_loader::toml::{Table, Val};
+
 use super::semver::{Version, VersionReq};
+
+/// Khai báo một phụ thuộc trong `vis.toml`.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct DepToml {
+    /// Ràng buộc semver (chuỗi thô, đã kiểm hợp lệ khi parse).
+    pub version: Option<String>,
+    /// `path = "../mylib"` — nguồn cây nguồn cục bộ live-read.
+    pub path: Option<String>,
+    /// `url = "https://…/x.tar.gz"` hoặc `github:owner/repo@tag`.
+    pub url: Option<String>,
+    /// `registry = "https://…"` (hoặc thư mục registry cục bộ).
+    pub registry: Option<String>,
+    /// `package = "ten"` — bí danh gói.
+    pub package: Option<String>,
+    /// `workspace = true` — lấy từ `[workspace.dependencies]` ở gốc.
+    pub workspace: bool,
+    /// Trường cũ `source` (giữ mapping để tương thích parser; pkg mới dùng `registry`/`url`).
+    pub source: Option<String>,
+}
+
+impl DepToml {
+    /// Tên gói đích (bí danh `package` nếu có, ngược lại chính khoá).
+    pub fn ten_goi<'a>(&'a self, alias: &'a str) -> &'a str {
+        self.package.as_deref().unwrap_or(alias)
+    }
+}
+
+/// `[workspace]` trong `vis.toml`.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct WorkspaceToml {
+    /// Danh sách thư mục thành viên tương đối (vd `app`, `libs/core`).
+    pub members: Vec<String>,
+    /// `[workspace.dependencies]` — khai báo dùng chung.
+    pub dependencies: BTreeMap<String, DepToml>,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VisToml {
     pub name: String,
     pub version: String,
     pub entry: Option<String>,
-    /// `package.edition` (`ADR-013` §2.1) — nhãn phiên bản ngôn ngữ, tuỳ chọn.
+    /// `package.edition` — nhãn phiên bản ngôn ngữ (tuỳ chọn).
     pub edition: Option<String>,
-    /// `package.vis` (`ADR-013` §2.1) — ràng buộc phiên bản công cụ, tuỳ chọn.
+    /// `package.vis` cũ — giữ cho chương trình cũ; nguồn mới là `[toolchain].vis`.
     pub vis: Option<String>,
-    /// `[dependencies]`: tên → ràng buộc phiên bản (dạng chuỗi hoặc `version` trong bảng nội tuyến).
+    pub license: Option<String>,
+    pub description: Option<String>,
+    pub include: Vec<String>,
+    pub exclude: Vec<String>,
+    /// `[toolchain].vis` — nguồn duy nhất cho `visup` (thay `vis-toolchain.toml`/`.vis-version`).
+    pub toolchain_vis: Option<String>,
+    /// `[dependencies]`: alias → ràng buộc chuỗi (rỗng nếu chỉ có `path`/`url`/`workspace`).
     pub deps: BTreeMap<String, String>,
-    /// Nguồn của phụ thuộc khai dạng bảng nội tuyến `{ version = "…", source = "…" }`.
+    /// `[dependencies]` đầy đủ.
+    pub dep_specs: BTreeMap<String, DepToml>,
+    /// Tương thích cũ: `source` trong bảng nội tuyến (nếu có).
     pub dep_sources: BTreeMap<String, String>,
-    /// `[caps]`: nhóm quyền → danh sách đối tượng (ví dụ `fs = ["/tmp"]`).
+    /// `[dev-dependencies]`: alias → ràng buộc.
+    pub dev_deps: BTreeMap<String, String>,
+    /// `[dev-dependencies]` đầy đủ.
+    pub dev_dep_specs: BTreeMap<String, DepToml>,
+    /// `[caps]`: nhóm quyền → danh sách đối tượng.
     pub caps: BTreeMap<String, Vec<String>>,
-    /// **ST-412a (ADR-013 Pha 3)**: `[trust].keys` — danh sách khoá công khai Ed25519 (64 hex).
+    /// `[trust].keys` — khoá công khai Ed25519 (64 hex).
     pub trust_keys: Vec<String>,
-    /// **ST-792**: `[diagnostics] lang = "vi"|"en"|"ja"` — ngôn ngữ mặc định cho `cause`/`fix`
-    /// của `vis check --json --with-help` (CLI/env thắng; xem `docs/chan-doan-da-ngu.md`).
+    /// `[diagnostics].lang` — `vi|en|ja|zh|ko`.
     pub diag_lang: Option<String>,
+    /// `[workspace]` (monorepo).
+    pub workspace: Option<WorkspaceToml>,
 }
 
+/// Tên gói hợp lệ: `[a-z][a-z0-9_-]*`, 1..=64, không phải `std`/`pkg`.
+pub fn la_ten_hop_le(s: &str) -> bool {
+    if s.is_empty() || s.len() > 64 || !s.as_bytes()[0].is_ascii_lowercase() {
+        return false;
+    }
+    if !s
+        .bytes()
+        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+    {
+        return false;
+    }
+    !matches!(s, "std" | "pkg")
+}
+
+fn loi(m: impl Into<String>) -> String {
+    format!("vis.toml: {}", m.into())
+}
+
+fn lay_str(t: &Table, k: &str, ngu: &str) -> Result<Option<String>, String> {
+    match t.get(k) {
+        None => Ok(None),
+        Some(Val::Str(s)) => Ok(Some(s.clone())),
+        Some(_) => Err(loi(format!("`{ngu}.{k}` phải là chuỗi TOML"))),
+    }
+}
+
+fn lay_mang_chuoi(t: &Table, k: &str, ngu: &str) -> Result<Vec<String>, String> {
+    match t.get(k) {
+        None => Ok(Vec::new()),
+        Some(Val::Arr(ds)) => {
+            let mut out = Vec::new();
+            for x in ds {
+                match x {
+                    Val::Str(s) => out.push(s.clone()),
+                    _ => return Err(loi(format!("`{ngu}.{k}` phải là mảng chuỗi TOML"))),
+                }
+            }
+            Ok(out)
+        }
+        Some(_) => Err(loi(format!("`{ngu}.{k}` phải là mảng chuỗi TOML"))),
+    }
+}
+
+fn doc_dep(alias: &str, v: &Val) -> Result<DepToml, String> {
+    if !la_ten_hop_le(alias) {
+        return Err(loi(format!(
+            "tên phụ thuộc `{alias}` không hợp lệ (cần [a-z][a-z0-9_-]*, 1..=64)"
+        )));
+    }
+    match v {
+        Val::Str(s) => {
+            VersionReq::parse(s)
+                .map_err(|e| loi(format!("ràng buộc của `{alias}` không hợp lệ: {e}")))?;
+            Ok(DepToml {
+                version: Some(s.clone()),
+                ..Default::default()
+            })
+        }
+        Val::Tbl(t) => {
+            for k in t.keys() {
+                if !matches!(
+                    k.as_str(),
+                    "version" | "path" | "url" | "registry" | "package" | "workspace" | "source"
+                ) {
+                    return Err(loi(format!(
+                        "khoá `{k}` trong phụ thuộc `{alias}` không được hỗ trợ"
+                    )));
+                }
+            }
+            let version = lay_str(t, "version", alias)?;
+            if let Some(r) = &version {
+                VersionReq::parse(r).map_err(|e| {
+                    loi(format!("ràng buộc của `{alias}` không hợp lệ: `{r}`: {e}"))
+                })?;
+            }
+            let path = lay_str(t, "path", alias)?;
+            let url = lay_str(t, "url", alias)?;
+            let registry = lay_str(t, "registry", alias)?;
+            let package = lay_str(t, "package", alias)?;
+            let source = lay_str(t, "source", alias)?;
+            if let Some(p) = &package {
+                if !la_ten_hop_le(p) {
+                    return Err(loi(format!("`{alias}.package` = `{p}` không hợp lệ")));
+                }
+            }
+            let workspace = match t.get("workspace") {
+                None => false,
+                Some(Val::Bool(b)) => *b,
+                Some(_) => return Err(loi(format!("`{alias}.workspace` phải là bool"))),
+            };
+            if workspace && (version.is_some() || path.is_some() || url.is_some()) {
+                return Err(loi(format!(
+                    "`{alias}`: `workspace = true` không đi kèm version/path/url"
+                )));
+            }
+            if let Some(p) = &path {
+                if p.trim().is_empty() {
+                    return Err(loi(format!("`{alias}.path` rỗng")));
+                }
+            }
+            if let Some(u) = &url {
+                if u.trim().is_empty() {
+                    return Err(loi(format!("`{alias}.url` rỗng")));
+                }
+            }
+            if let Some(r) = &registry {
+                if r.trim().is_empty() {
+                    return Err(loi(format!("`{alias}.registry` rỗng")));
+                }
+            }
+            if !workspace
+                && version.is_none()
+                && path.is_none()
+                && url.is_none()
+                && source.is_none()
+            {
+                return Err(loi(format!(
+                    "`{alias}` phải có `version`, `path`, `url` hoặc `workspace = true`"
+                )));
+            }
+            Ok(DepToml {
+                version,
+                path,
+                url,
+                registry,
+                package,
+                workspace,
+                source,
+            })
+        }
+        _ => Err(loi(format!(
+            "giá trị của `{alias}` phải là chuỗi ràng buộc hoặc bảng nội tuyến `{{ … }}`"
+        ))),
+    }
+}
+
+fn doc_bang_dep(tbl: &Table, ten_bang: &str) -> Result<BTreeMap<String, DepToml>, String> {
+    let mut out = BTreeMap::new();
+    for (alias, v) in tbl {
+        let d = doc_dep(alias, v)
+            .map_err(|e| e.replace("vis.toml: ", &format!("vis.toml: [{ten_bang}] ")))?;
+        out.insert(alias.clone(), d);
+    }
+    Ok(out)
+}
+
+/// Phân tích `vis.toml` (v2). Lỗi có tiền tố `vis.toml:`.
 pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
-    let mut section = String::new();
-    let mut name: Option<String> = None;
-    let mut version: Option<String> = None;
-    let mut entry: Option<String> = None;
-    let mut deps: BTreeMap<String, String> = BTreeMap::new();
-    let mut dep_sources: BTreeMap<String, String> = BTreeMap::new();
-    let mut caps: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    let mut edition: Option<String> = None;
-    let mut vis: Option<String> = None;
-    let mut trust_keys: Vec<String> = Vec::new();
-    let mut diag_lang: Option<String> = None;
-
-    for (i, raw) in src.lines().enumerate() {
-        let line_no = i + 1;
-        let line = raw.trim();
-        if line.is_empty() || line.starts_with('#') {
-            continue;
+    let root = vis_loader::toml::parse(src).map_err(loi)?;
+    for k in root.keys() {
+        if !matches!(
+            k.as_str(),
+            "package"
+                | "toolchain"
+                | "dependencies"
+                | "dev-dependencies"
+                | "caps"
+                | "trust"
+                | "diagnostics"
+                | "workspace"
+        ) {
+            return Err(loi(format!(
+                "bảng `[{k}]` không được hỗ trợ (hợp lệ: package/toolchain/dependencies/dev-dependencies/caps/trust/diagnostics/workspace)"
+            )));
         }
-        if line.starts_with('[') && line.ends_with(']') {
-            section = line[1..line.len() - 1].trim().to_string();
-            match section.as_str() {
-                "package" | "dependencies" | "caps" | "trust" | "diagnostics" => {}
-                _ => {
-                    return Err(format!(
-                        "vis.toml:{line_no}: bảng `[{section}]` không được hỗ trợ"
-                    ))
-                }
+    }
+    // [package] — cho phép gốc workspace ảo (chỉ [workspace]) không có [package].
+    let pkg = match root.get("package") {
+        None => None,
+        Some(Val::Tbl(t)) => Some(t),
+        Some(_) => return Err(loi("`[package]` phải là bảng")),
+    };
+    let mut name = String::new();
+    let mut version = String::new();
+    let mut entry = None;
+    let mut edition = None;
+    let mut vis = None;
+    let mut license = None;
+    let mut description = None;
+    let mut include = Vec::new();
+    let mut exclude = Vec::new();
+    if let Some(t) = pkg {
+        for k in t.keys() {
+            if !matches!(
+                k.as_str(),
+                "name"
+                    | "version"
+                    | "entry"
+                    | "edition"
+                    | "vis"
+                    | "license"
+                    | "description"
+                    | "include"
+                    | "exclude"
+            ) {
+                return Err(loi(format!("khoá `package.{k}` không được hỗ trợ")));
             }
-            continue;
         }
-        let Some((k, v)) = line.split_once('=') else {
-            return Err(format!(
-                "vis.toml:{line_no}: dòng không hợp lệ (cần `key = \"value\"`)"
-            ));
+        name = lay_str(t, "name", "package")?.ok_or_else(|| loi("thiếu `package.name`"))?;
+        if !la_ten_hop_le(&name) {
+            return Err(loi(format!(
+                "`package.name` = `{name}` không hợp lệ (cần [a-z][a-z0-9_-]*, 1..=64, không `std`/`pkg`)"
+            )));
+        }
+        version =
+            lay_str(t, "version", "package")?.ok_or_else(|| loi("thiếu `package.version`"))?;
+        Version::parse(&version)
+            .map_err(|e| loi(format!("`package.version` không hợp lệ: {e}")))?;
+        entry = lay_str(t, "entry", "package")?;
+        if let Some(e) = &entry {
+            if e.is_empty() {
+                return Err(loi("`package.entry` rỗng"));
+            }
+            kiem_path(e).map_err(|e| loi(format!("`package.entry`: {e}")))?;
+        }
+        edition = lay_str(t, "edition", "package")?;
+        if edition.as_deref() == Some("") {
+            return Err(loi("`package.edition` rỗng"));
+        }
+        vis = lay_str(t, "vis", "package")?;
+        license = lay_str(t, "license", "package")?;
+        description = lay_str(t, "description", "package")?;
+        include = lay_mang_chuoi(t, "include", "package")?;
+        exclude = lay_mang_chuoi(t, "exclude", "package")?;
+    }
+    // [toolchain]
+    let mut toolchain_vis = None;
+    if let Some(v) = root.get("toolchain") {
+        let Val::Tbl(t) = v else {
+            return Err(loi("`[toolchain]` phải là bảng"));
         };
-        let key = k.trim();
-        let v = v.trim();
-        // `[caps]` nhận **mảng chuỗi** (`fs = ["/tmp", "/var"]`) — `ADR-013` §2.1.
-        if section == "caps" {
-            if key.is_empty() {
-                return Err(format!("vis.toml:{line_no}: tên nhóm quyền rỗng"));
+        for k in t.keys() {
+            if k != "vis" {
+                return Err(loi(format!("khoá `toolchain.{k}` không được hỗ trợ")));
             }
-            let ds = parse_string_array(v).ok_or_else(|| {
-                format!(
-                    "vis.toml:{line_no}: `caps.{key}` phải là mảng chuỗi TOML, ví dụ [\"/tmp\"]"
-                )
-            })?;
-            caps.insert(key.to_string(), ds);
-            continue;
         }
-        // **ST-792**: `[diagnostics] lang = "vi"|"en"|"ja"` — chỉ đổi `cause`/`fix` của
-        // `check --with-help`; `message` chẩn đoán vẫn tiếng Việt (xem `chan-doan-da-ngu.md`).
-        if section == "diagnostics" {
-            if key == "lang" {
-                let val = parse_string(v).ok_or_else(|| {
-                    format!("vis.toml:{line_no}: `diagnostics.lang` phải là chuỗi TOML")
-                })?;
-                if !matches!(val.as_str(), "vi" | "en" | "ja") {
-                    return Err(format!(
-                        "vis.toml:{line_no}: `diagnostics.lang` chỉ nhận \"vi\"|\"en\"|\"ja\""
-                    ));
+        let v = lay_str(t, "vis", "toolchain")?
+            .ok_or_else(|| loi("`[toolchain]` cần `vis = \"<ver|stable>\"`"))?;
+        if v.trim().is_empty() {
+            return Err(loi("`toolchain.vis` rỗng"));
+        }
+        toolchain_vis = Some(v);
+    }
+    // [dependencies] / [dev-dependencies]
+    let mut dep_specs = BTreeMap::new();
+    if let Some(v) = root.get("dependencies") {
+        let Val::Tbl(t) = v else {
+            return Err(loi("`[dependencies]` phải là bảng"));
+        };
+        dep_specs = doc_bang_dep(t, "dependencies")?;
+    }
+    let mut dev_dep_specs = BTreeMap::new();
+    if let Some(v) = root.get("dev-dependencies") {
+        let Val::Tbl(t) = v else {
+            return Err(loi("`[dev-dependencies]` phải là bảng"));
+        };
+        dev_dep_specs = doc_bang_dep(t, "dev-dependencies")?;
+    }
+    let mut deps = BTreeMap::new();
+    let mut dep_sources = BTreeMap::new();
+    for (a, d) in &dep_specs {
+        deps.insert(a.clone(), d.version.clone().unwrap_or_default());
+        if let Some(s) = &d.source {
+            dep_sources.insert(a.clone(), s.clone());
+        }
+    }
+    let mut dev_deps = BTreeMap::new();
+    for (a, d) in &dev_dep_specs {
+        dev_deps.insert(a.clone(), d.version.clone().unwrap_or_default());
+    }
+    // [caps]
+    let mut caps = BTreeMap::new();
+    if let Some(v) = root.get("caps") {
+        let Val::Tbl(t) = v else {
+            return Err(loi("`[caps]` phải là bảng"));
+        };
+        for (k, val) in t {
+            if k.is_empty() {
+                return Err(loi("tên nhóm quyền rỗng"));
+            }
+            let Val::Arr(ds) = val else {
+                return Err(loi(format!(
+                    "`caps.{k}` phải là mảng chuỗi TOML, ví dụ [\"/tmp\"]"
+                )));
+            };
+            let mut out = Vec::new();
+            for x in ds {
+                match x {
+                    Val::Str(s) => out.push(s.clone()),
+                    _ => {
+                        return Err(loi(format!(
+                            "`caps.{k}` phải là mảng chuỗi TOML, ví dụ [\"/tmp\"]"
+                        )))
+                    }
                 }
-                diag_lang = Some(val);
-            } else {
-                return Err(format!(
-                    "vis.toml:{line_no}: khoá `diagnostics.{key}` không được hỗ trợ"
+            }
+            caps.insert(k.clone(), out);
+        }
+    }
+    // [trust]
+    let mut trust_keys = Vec::new();
+    if let Some(v) = root.get("trust") {
+        let Val::Tbl(t) = v else {
+            return Err(loi("`[trust]` phải là bảng"));
+        };
+        for k in t.keys() {
+            if k != "keys" {
+                return Err(loi(format!("khoá `trust.{k}` không được hỗ trợ")));
+            }
+        }
+        let keys = lay_mang_chuoi(t, "keys", "trust")?;
+        for k in keys {
+            if !la_hex64(&k) {
+                return Err(loi(format!(
+                    "`trust.keys` có khoá không phải 64 hex: `{k}`"
+                )));
+            }
+            trust_keys.push(k.to_ascii_lowercase());
+        }
+    }
+    // [diagnostics]
+    let mut diag_lang = None;
+    if let Some(v) = root.get("diagnostics") {
+        let Val::Tbl(t) = v else {
+            return Err(loi("`[diagnostics]` phải là bảng"));
+        };
+        for k in t.keys() {
+            if k != "lang" {
+                return Err(loi(format!("khoá `diagnostics.{k}` không được hỗ trợ")));
+            }
+        }
+        if let Some(v) = t.get("lang") {
+            let Val::Str(s) = v else {
+                return Err(loi("`diagnostics.lang` phải là chuỗi TOML"));
+            };
+            if !matches!(s.as_str(), "vi" | "en" | "ja" | "zh" | "ko") {
+                return Err(loi(
+                    "`diagnostics.lang` chỉ nhận \"vi\"|\"en\"|\"ja\"|\"zh\"|\"ko\"",
                 ));
             }
-            continue;
+            diag_lang = Some(s.clone());
         }
-        // `[trust]` (ST-412a): `keys = ["<64-hex>", ...]`
-        if section == "trust" {
-            if key == "keys" {
-                let ds = parse_string_array(v).ok_or_else(|| {
-                    format!(
-                        "vis.toml:{line_no}: `trust.keys` phải là mảng chuỗi TOML, ví dụ [\"<64-hex>\"]"
-                    )
-                })?;
-                trust_keys.extend(ds);
-            } else {
-                return Err(format!(
-                    "vis.toml:{line_no}: khoá `trust.{key}` không được hỗ trợ"
-                ));
-            }
-            continue;
-        }
-        // `[dependencies]` nhận **chuỗi** hoặc **bảng nội tuyến**
-        // `{ version = "…", source = "…" }` (`ADR-013` §2.1).
-        if section == "dependencies" {
-            if key.is_empty() {
-                return Err(format!("vis.toml:{line_no}: tên phụ thuộc rỗng"));
-            }
-            let (req, source) = parse_dep_value(v).ok_or_else(|| {
-                format!(
-                    "vis.toml:{line_no}: giá trị của `{key}` phải là chuỗi `\"^1.2.0\"` hoặc bảng nội tuyến `{{ version = \"^1.2.0\" }}`"
-                )
-            })?;
-            if let Some(src) = source {
-                dep_sources.insert(key.to_string(), src);
-            }
-            deps.insert(key.to_string(), req);
-            continue;
-        }
-        let val = parse_string(v).ok_or_else(|| {
-            format!(
-                "vis.toml:{line_no}: giá trị của `{key}` phải là chuỗi TOML trong dấu ngoặc kép"
-            )
-        })?;
-        match section.as_str() {
-            "package" => match key {
-                "name" => name = Some(val),
-                "version" => version = Some(val),
-                "entry" => entry = Some(val),
-                "edition" => edition = Some(val),
-                "vis" => vis = Some(val),
+    }
+    // [workspace] + [workspace.dependencies]
+    let mut workspace = None;
+    if let Some(v) = root.get("workspace") {
+        let Val::Tbl(t) = v else {
+            return Err(loi("`[workspace]` phải là bảng"));
+        };
+        let mut members = Vec::new();
+        let mut wdeps = BTreeMap::new();
+        for (k, val) in t {
+            match k.as_str() {
+                "members" => {
+                    let Val::Arr(ds) = val else {
+                        return Err(loi("`workspace.members` phải là mảng chuỗi"));
+                    };
+                    for x in ds {
+                        let Val::Str(s) = x else {
+                            return Err(loi("`workspace.members` phải là mảng chuỗi"));
+                        };
+                        let s = s.trim_end_matches('/').to_string();
+                        if s.is_empty() {
+                            return Err(loi("`workspace.members` có mục rỗng"));
+                        }
+                        kiem_path(&s).map_err(|e| loi(format!("`workspace.members`: {e}")))?;
+                        members.push(s);
+                    }
+                }
+                "dependencies" => {
+                    let Val::Tbl(dt) = val else {
+                        return Err(loi("`workspace.dependencies` phải là bảng"));
+                    };
+                    wdeps = doc_bang_dep(dt, "workspace.dependencies")?;
+                }
                 _ => {
-                    return Err(format!(
-                        "vis.toml:{line_no}: khoá `package.{key}` không được hỗ trợ"
-                    ))
+                    return Err(loi(format!(
+                        "khoá `workspace.{k}` không được hỗ trợ (chỉ members/dependencies)"
+                    )))
                 }
-            },
-            _ => {
-                return Err(format!(
-                    "vis.toml:{line_no}: khoá ngoài bảng `[package]`/`[dependencies]`"
-                ))
             }
         }
+        workspace = Some(WorkspaceToml {
+            members,
+            dependencies: wdeps,
+        });
     }
-
-    let name = name.ok_or_else(|| "vis.toml: thiếu `package.name`".to_string())?;
-    let version = version.ok_or_else(|| "vis.toml: thiếu `package.version`".to_string())?;
-    // #115: đủ 3 thành phần
-    Version::parse(&version)
-        .map_err(|e| format!("vis.toml: `package.version` không hợp lệ: {e}"))?;
-    for (dep, req) in &deps {
-        VersionReq::parse(req)
-            .map_err(|e| format!("vis.toml: ràng buộc của `{dep}` không hợp lệ: {e}"))?;
+    if pkg.is_none() && workspace.is_none() {
+        return Err(loi("thiếu `[package]` hoặc `[workspace]`"));
     }
-    if let Some(e) = &entry {
-        if e.is_empty() {
-            return Err("vis.toml: `package.entry` rỗng".to_string());
-        }
-    }
-    if let Some(ed) = &edition {
-        if ed.is_empty() {
-            return Err("vis.toml: `package.edition` rỗng".to_string());
-        }
+    if pkg.is_none() && workspace.as_ref().is_some_and(|w| w.members.is_empty()) {
+        return Err(loi(
+            "gốc workspace ảo (không có `[package]`) cần `workspace.members` không rỗng",
+        ));
     }
     Ok(VisToml {
         name,
@@ -201,87 +484,30 @@ pub fn parse_vis_toml(src: &str) -> Result<VisToml, String> {
         entry,
         edition,
         vis,
+        license,
+        description,
+        include,
+        exclude,
+        toolchain_vis,
         deps,
+        dep_specs,
         dep_sources,
+        dev_deps,
+        dev_dep_specs,
         caps,
         trust_keys,
         diag_lang,
+        workspace,
     })
 }
 
-/// **ST-409e (`ADR-013` §2.1)** — `[caps]` dạng **mảng chuỗi** TOML, ví dụ `["/tmp", "/var"]`.
-/// Tối giản, 0 dep mới: chỉ chuỗi thường trong ngoặc kép, phân tách bằng dấu phẩy.
-fn parse_string_array(s: &str) -> Option<Vec<String>> {
-    let t = s.trim();
-    if t.len() < 2 || !t.starts_with('[') || !t.ends_with(']') {
-        return None;
-    }
-    let inner = t[1..t.len() - 1].trim();
-    if inner.is_empty() {
-        return Some(Vec::new());
-    }
-    let mut ra = Vec::new();
-    for phan in inner.split(',') {
-        ra.push(parse_string(phan.trim())?);
-    }
-    Some(ra)
-}
-
-/// **ST-409e (`ADR-013` §2.1)** — giá trị `[dependencies]`: hoặc chuỗi ràng buộc `"^1.2.0"`, hoặc
-/// bảng nội tuyến `{ version = "^1.2.0", source = "..." }` (khoá khác bị bỏ qua, chỉ đọc
-/// `version`/`source`). Trả `(ràng buộc, nguồn tuỳ chọn)`.
-fn parse_dep_value(s: &str) -> Option<(String, Option<String>)> {
-    let t = s.trim();
-    if let Some(v) = parse_string(t) {
-        return Some((v, None));
-    }
-    if t.len() < 2 || !t.starts_with('{') || !t.ends_with('}') {
-        return None;
-    }
-    let inner = t[1..t.len() - 1].trim();
-    let mut version: Option<String> = None;
-    let mut source: Option<String> = None;
-    for phan in inner.split(',') {
-        let phan = phan.trim();
-        if phan.is_empty() {
-            continue;
-        }
-        let (k, v) = phan.split_once('=')?;
-        let k = k.trim().trim_matches('"');
-        let v = parse_string(v.trim())?;
-        match k {
-            "version" => version = Some(v),
-            "source" => source = Some(v),
-            // khoá lạ: bỏ qua (giữ parser tối giản, không từ chối cả bảng).
-            _ => {}
-        }
-    }
-    Some((version?, source))
-}
-
-/// **ST-410a (ADR-013 §2.2)**: băm SHA-256 hex 64 ký tự của nội dung `vis.toml` sau khi chuẩn
-/// hoá `\r\n -> \n` (tất định, 0 dep mới).
+/// **ST-410a**: băm SHA-256 hex 64 ký tự của nội dung `vis.toml` sau khi chuẩn hoá `\r\n -> \n`.
 pub fn bam_vis_toml(src: &str) -> String {
-    vis_loader::lock_meta::bam(&src.replace("\r\n", "\n"))
+    vis_loader::lock_meta::bam_vis_toml(src)
 }
 
-fn parse_string(s: &str) -> Option<String> {
-    if s.len() < 2 || !s.starts_with('"') || !s.ends_with('"') {
-        return None;
-    }
-    let inner = &s[1..s.len() - 1];
-    // tối giản: không hỗ trợ escape phức tạp, chỉ chuỗi thường
-    if inner.contains('\\') || inner.contains('\n') || inner.contains('"') {
-        return None;
-    }
-    Some(inner.to_string())
-}
-
-/// Tìm `vis.toml` bằng cách đi ngược tối đa 8 bậc cha.
-/// Dừng ở `.git`/`$HOME`/gốc. Cấm symlink thoát biên (không theo symlink khi leo).
+/// Tìm `vis.toml` bằng parent-walk tối đa 8 bậc; dừng ở `.git`/`$HOME`/gốc; cấm symlink.
 pub fn tim_vis_toml(bat_dau: &Path) -> Option<PathBuf> {
-    // **ST-409e (`ADR-013` §2.1 / `psvn`)**: trên Windows biến `HOME` thường **không** có; dùng
-    // `USERPROFILE` để biên dừng hoạt động đúng cả Linux/macOS lẫn Windows.
     let home = std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
         .map(PathBuf::from);
@@ -293,7 +519,6 @@ pub fn tim_vis_toml(bat_dau: &Path) -> Option<PathBuf> {
     for _ in 0..=8 {
         let cand = cur.join("vis.toml");
         if cand.is_file() {
-            // cấm symlink
             if let Ok(meta) = std::fs::symlink_metadata(&cand) {
                 if meta.file_type().is_symlink() {
                     return None;
@@ -301,7 +526,6 @@ pub fn tim_vis_toml(bat_dau: &Path) -> Option<PathBuf> {
             }
             return Some(cand);
         }
-        // dừng ở biên
         if cur.join(".git").exists() {
             return None;
         }
@@ -327,4 +551,25 @@ pub fn doc_vis_toml(bat_dau: &Path) -> Result<Option<(PathBuf, VisToml)>, String
         .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
     let t = parse_vis_toml(&src).map_err(|e| format!("{}: {e}", p.display()))?;
     Ok(Some((p, t)))
+}
+
+/// Entry của dự án: `package.entry` nếu có; nếu không, thử theo thứ tự
+/// `src/main.vis` → `main.vis` → `src/lib.vis` → `lib.vis`. Trả `None` nếu không tìm thấy.
+pub fn entry_du_an(goc: &Path, t: &VisToml) -> Option<PathBuf> {
+    if let Some(e) = &t.entry {
+        let p = goc.join(e);
+        return p.is_file().then_some(p);
+    }
+    for c in ["src/main.vis", "main.vis", "src/lib.vis", "lib.vis"] {
+        let p = goc.join(c);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    None
+}
+
+/// Thư mục gốc của dự án chứa `vis.toml` (parent-walk), `None` nếu không có.
+pub fn goc_du_an(bat_dau: &Path) -> Option<PathBuf> {
+    tim_vis_toml(bat_dau).and_then(|p| p.parent().map(Path::to_path_buf))
 }

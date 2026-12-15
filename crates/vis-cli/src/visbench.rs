@@ -358,6 +358,17 @@ struct KetQua {
 }
 
 pub fn run(args: &[String]) -> ExitCode {
+    let args_vec;
+    let args = match crate::cli::du_an::chuan_bi_bench(args) {
+        Ok(r) => {
+            args_vec = r;
+            &args_vec[..]
+        }
+        Err(e) => {
+            eprintln!("vis bench: {e}");
+            return ExitCode::from(2);
+        }
+    };
     let mut vm = true;
     let mut strict = true;
     let mut caps: Vec<String> = Vec::new();
