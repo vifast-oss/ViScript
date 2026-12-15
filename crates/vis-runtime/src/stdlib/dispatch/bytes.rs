@@ -134,6 +134,115 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             Ok(Value::opt(pos.map(|i| Value::Int(i as i64))))
         }
+        StdId::BytesReadU16Le
+        | StdId::BytesReadU16Be
+        | StdId::BytesReadU32Le
+        | StdId::BytesReadU32Be
+        | StdId::BytesReadU64Le
+        | StdId::BytesReadU64Be => {
+            let bs = bytes_arg(args, 0, name);
+            let Value::Int(off) = &args[1] else {
+                unreachable!("`{name}`: đối số 2 đã được kiểm là int")
+            };
+            let width = match id {
+                StdId::BytesReadU16Le | StdId::BytesReadU16Be => 2,
+                StdId::BytesReadU32Le | StdId::BytesReadU32Be => 4,
+                _ => 8,
+            };
+            let Some(start) = usize::try_from(*off).ok() else {
+                return Ok(Value::none());
+            };
+            let Some(end) = start.checked_add(width) else {
+                return Ok(Value::none());
+            };
+            if end > bs.len() {
+                return Ok(Value::none());
+            }
+            let w = &bs[start..end];
+            let v: i64 = match id {
+                StdId::BytesReadU16Le => u16::from_le_bytes([w[0], w[1]]) as i64,
+                StdId::BytesReadU16Be => u16::from_be_bytes([w[0], w[1]]) as i64,
+                StdId::BytesReadU32Le => {
+                    u32::from_le_bytes([w[0], w[1], w[2], w[3]]) as i64
+                }
+                StdId::BytesReadU32Be => {
+                    u32::from_be_bytes([w[0], w[1], w[2], w[3]]) as i64
+                }
+                StdId::BytesReadU64Le => u64::from_le_bytes([
+                    w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7],
+                ]) as i64,
+                _ => u64::from_be_bytes([
+                    w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7],
+                ]) as i64,
+            };
+            Ok(Value::opt(Some(Value::Int(v))))
+        }
+        StdId::BytesWriteU16Le
+        | StdId::BytesWriteU16Be
+        | StdId::BytesWriteU32Le
+        | StdId::BytesWriteU32Be
+        | StdId::BytesWriteU64Le
+        | StdId::BytesWriteU64Be => {
+            let bs = bytes_arg(args, 0, name);
+            let Value::Int(off) = &args[1] else {
+                unreachable!("`{name}`: đối số 2 đã được kiểm là int")
+            };
+            let Value::Int(v) = &args[2] else {
+                unreachable!("`{name}`: đối số 3 đã được kiểm là int")
+            };
+            let width = match id {
+                StdId::BytesWriteU16Le | StdId::BytesWriteU16Be => 2,
+                StdId::BytesWriteU32Le | StdId::BytesWriteU32Be => 4,
+                _ => 8,
+            };
+            let err = |msg: String| Ok(Value::err(Value::ban_ghi_error(msg, None)));
+            let Some(start) = usize::try_from(*off).ok() else {
+                return err(format!("`{name}`: offset {off} âm/ngoài miền"));
+            };
+            let Some(end) = start.checked_add(width) else {
+                return err(format!("`{name}`: offset {off} tràn"));
+            };
+            if end > bs.len() {
+                return err(format!(
+                    "`{name}`: vượt biên (offset {off}, rộng {width}, dài {})",
+                    bs.len()
+                ));
+            }
+            let mut out = bs.to_vec();
+            match id {
+                StdId::BytesWriteU16Le | StdId::BytesWriteU16Be => {
+                    let Ok(n) = u16::try_from(*v) else {
+                        return err(format!("`{name}`: giá trị {v} ngoài 0..=65535"));
+                    };
+                    let w = if matches!(id, StdId::BytesWriteU16Le) {
+                        n.to_le_bytes()
+                    } else {
+                        n.to_be_bytes()
+                    };
+                    out[start..end].copy_from_slice(&w);
+                }
+                StdId::BytesWriteU32Le | StdId::BytesWriteU32Be => {
+                    let Ok(n) = u32::try_from(*v) else {
+                        return err(format!("`{name}`: giá trị {v} ngoài 0..=4294967295"));
+                    };
+                    let w = if matches!(id, StdId::BytesWriteU32Le) {
+                        n.to_le_bytes()
+                    } else {
+                        n.to_be_bytes()
+                    };
+                    out[start..end].copy_from_slice(&w);
+                }
+                _ => {
+                    let w = if matches!(id, StdId::BytesWriteU64Le) {
+                        (*v as u64).to_le_bytes()
+                    } else {
+                        (*v as u64).to_be_bytes()
+                    };
+                    out[start..end].copy_from_slice(&w);
+                }
+            }
+            Ok(Value::ok(Value::Bytes(out)))
+        }
         _ => unreachable!("dispatch::bytes::goi chỉ nhận StdId::Bytes*"),
     }
 }

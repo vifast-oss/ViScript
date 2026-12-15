@@ -220,6 +220,8 @@ mod vd270_splitn;
 mod st873_stdlib;
 #[path = "stdlib_it/st874_stream_io.rs"]
 mod st874_stream_io;
+#[path = "stdlib_it/st875_bit_bytes.rs"]
+mod st875_bit_bytes;
 #[path = "stdlib_it/vd270_str_is_ascii.rs"]
 mod vd270_str_is_ascii;
 #[path = "stdlib_it/vd270_str_strip.rs"]

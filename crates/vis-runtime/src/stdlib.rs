@@ -341,7 +341,26 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::BytesFromHex
         | StdId::BytesStartsWith
         | StdId::BytesEndsWith
-        | StdId::BytesIndexOf) => dispatch::bytes::goi(id, args, span),
+        | StdId::BytesIndexOf
+        | StdId::BytesReadU16Le
+        | StdId::BytesReadU16Be
+        | StdId::BytesReadU32Le
+        | StdId::BytesReadU32Be
+        | StdId::BytesReadU64Le
+        | StdId::BytesReadU64Be
+        | StdId::BytesWriteU16Le
+        | StdId::BytesWriteU16Be
+        | StdId::BytesWriteU32Le
+        | StdId::BytesWriteU32Be
+        | StdId::BytesWriteU64Le
+        | StdId::BytesWriteU64Be) => dispatch::bytes::goi(id, args, span),
+        id @ (StdId::BitBand
+        | StdId::BitBor
+        | StdId::BitBxor
+        | StdId::BitBnot
+        | StdId::BitShl
+        | StdId::BitShr
+        | StdId::BitUshr) => dispatch::bit::goi(id, args, span),
         id @ (StdId::MathAbs
         | StdId::MathAbsInt
         | StdId::MathMin

@@ -584,15 +584,35 @@ std_registry! {
     FsReadLinesStream => "fs.read_lines_stream": [Ty::Str] -> Ty::ResultStreamStrErr,
     CsvStream => "csv.stream": [Ty::Str] -> Ty::ResultStreamListStrErr,
     JsonDecodeLinesStream => "json.decode_lines_stream": [Ty::Str] -> Ty::ResultStreamJsonErr,
+    // ----- ST-875 (VD-899): bit & binary endian, append cuối giữ nguyên index cũ -----
+    BitBand => "bit.band": [Ty::Int, Ty::Int] -> Ty::Int,
+    BitBor => "bit.bor": [Ty::Int, Ty::Int] -> Ty::Int,
+    BitBxor => "bit.bxor": [Ty::Int, Ty::Int] -> Ty::Int,
+    BitBnot => "bit.bnot": [Ty::Int] -> Ty::Int,
+    BitShl => "bit.shl": [Ty::Int, Ty::Int] -> Ty::Int,
+    BitShr => "bit.shr": [Ty::Int, Ty::Int] -> Ty::Int,
+    BitUshr => "bit.ushr": [Ty::Int, Ty::Int] -> Ty::Int,
+    BytesReadU16Le => "bytes.read_u16_le": [Ty::Bytes, Ty::Int] -> Ty::OptInt,
+    BytesReadU16Be => "bytes.read_u16_be": [Ty::Bytes, Ty::Int] -> Ty::OptInt,
+    BytesReadU32Le => "bytes.read_u32_le": [Ty::Bytes, Ty::Int] -> Ty::OptInt,
+    BytesReadU32Be => "bytes.read_u32_be": [Ty::Bytes, Ty::Int] -> Ty::OptInt,
+    BytesReadU64Le => "bytes.read_u64_le": [Ty::Bytes, Ty::Int] -> Ty::OptInt,
+    BytesReadU64Be => "bytes.read_u64_be": [Ty::Bytes, Ty::Int] -> Ty::OptInt,
+    BytesWriteU16Le => "bytes.write_u16_le": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::ResultBytesErr,
+    BytesWriteU16Be => "bytes.write_u16_be": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::ResultBytesErr,
+    BytesWriteU32Le => "bytes.write_u32_le": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::ResultBytesErr,
+    BytesWriteU32Be => "bytes.write_u32_be": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::ResultBytesErr,
+    BytesWriteU64Le => "bytes.write_u64_le": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::ResultBytesErr,
+    BytesWriteU64Be => "bytes.write_u64_be": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::ResultBytesErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 27] = [
+pub const MODULES: [&str; 28] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
     "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args", "log",
-    "ini", "semver", "hash",
+    "ini", "semver", "hash", "bit",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

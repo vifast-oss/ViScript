@@ -9,6 +9,7 @@
 
 pub(crate) mod args;
 pub(crate) mod base64;
+pub(crate) mod bit;
 pub(crate) mod bytes;
 pub(crate) mod crypto;
 pub(crate) mod csv;
