@@ -32,7 +32,7 @@ fn xu_ly_h2(
     if let Some(j) = net.cookie_jar() {
         j.nhan_set_cookie(&u.host, path, &set_cookie);
     }
-    if (300..400).contains(&kq.status) {
+    if (300..400).contains(&kq.status) && kq.status != 304 {
         let Some(loc) = header_gia_tri(&kq.headers, "location") else {
             return Err(format!("HTTP {}", kq.status));
         };
@@ -319,7 +319,8 @@ pub fn http_get(net: &mut dyn NetHost, url: &str, timeout_ms: u64) -> Result<Str
                     j.nhan_set_cookie(&u.host, path, &set_cookie);
                 }
                 let _ = net.tra_http(&tay, giu_lai);
-                if (300..400).contains(&status) {
+                // **ST-997**: 304 không phải redirect (RFC 9110 §15.4) ⇒ Err("HTTP 304").
+                if (300..400).contains(&status) && status != 304 {
                     let Some(loc) = location else {
                         return Err(format!("HTTP {status}"));
                     };

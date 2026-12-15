@@ -43,17 +43,38 @@ pub(crate) fn chuan_hoa_target(target: &str) -> String {
 /// hoặc **hạ cấp** HTTPS → HTTP (VS3-4a, Q2 (3)).
 #[doc(hidden)]
 pub fn noi_location(u: &UrlHttp, location: &str) -> Result<Option<String>, String> {
-    if location.starts_with("http://") || location.starts_with("https://") {
-        if u.giao_thuc == GiaoThuc::Https && location.starts_with("http://") {
+    // **ST-997** — scheme không phân biệt hoa/thường (RFC 3986 §3.1), chuẩn hoá tiền tố về
+    // chữ thường trước khi `tach_url`; giữ nguyên rào chặn hạ cấp HTTPS → HTTP cho mọi biến thể.
+    let la_http = location
+        .get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case("http://"));
+    let la_https = location
+        .get(..8)
+        .is_some_and(|p| p.eq_ignore_ascii_case("https://"));
+    if la_http || la_https {
+        if u.giao_thuc == GiaoThuc::Https && la_http {
             return Err("không cho phép chuyển hướng HTTPS → HTTP".to_string());
         }
-        let moi = tach_url(location)?;
+        let chuan = if la_http {
+            format!("http://{}", &location[7..])
+        } else {
+            format!("https://{}", &location[8..])
+        };
+        let moi = tach_url(&chuan)?;
         return Ok(Some(moi.url_voi_target(&chuan_hoa_target(&moi.target))));
     }
     // Fragment không gửi lên server; `#f` một mình ⇒ cùng URL ⇒ không theo.
     let loc = location.split('#').next().unwrap_or("");
     if loc.is_empty() {
         return Ok(None);
+    }
+    // **ST-997** — network-path reference `//authority/path` (RFC 3986 §4.2): giữ scheme
+    // của base, thay authority; `//` rỗng/`///` giữ hành vi path cũ.
+    if let Some(rest) = loc.strip_prefix("//") {
+        if !rest.is_empty() && !rest.starts_with(['/', '?']) {
+            let moi = tach_url(&format!("{}:{loc}", u.giao_thuc.ten()))?;
+            return Ok(Some(moi.url_voi_target(&chuan_hoa_target(&moi.target))));
+        }
     }
     let moi = if loc.starts_with('?') {
         // Query-only: giữ **path cũ**, thay query.

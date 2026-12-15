@@ -688,7 +688,7 @@ fn drive_h2(host: &mut dyn AsyncHttpEnv, st: &mut HttpAsync, span: Span) -> R<H2
             ket_qua_head_meta(resp.status, &resp.headers)
         }));
     }
-    if st.hinh != HinhDang::DayDu && (300..400).contains(&resp.status) {
+    if st.hinh != HinhDang::DayDu && (300..400).contains(&resp.status) && resp.status != 304 {
         let Some(loc) = tim_header_gia_tri(&resp.headers, "location") else {
             return Ok(H2Buoc::Xong(loi_http(format!("HTTP {}", resp.status))));
         };
@@ -773,6 +773,11 @@ fn kiem_tra(st: &mut HttpAsync, host: &mut dyn AsyncHttpEnv) -> Result<Buoc, Str
         return Ok(Buoc::Xong(ket_qua_head(d)));
     }
     if crate::header::khong_co_than(status) {
+        // **ST-997**: `http.get` async (ThanStr) gặp 304 ⇒ Err("HTTP 304") như sync
+        // (VD-920); DayDu vẫn trả map, 204/1xx vẫn Ok("").
+        if status == 304 && st.hinh == HinhDang::ThanStr {
+            return Ok(Buoc::Xong(loi_http(format!("HTTP {status}"))));
+        }
         if giu && st.du.len() == st.than_bat_dau {
             st.giu_ket_noi = true;
         }

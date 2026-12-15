@@ -641,3 +641,136 @@ fn st984_sync_request_head_khong_doi_than() {
         Some("8388609")
     );
 }
+
+/// **ST-997** — `noi_location` hiểu network-path `//host` và scheme hoa/thường, vẫn chặn hạ cấp.
+#[test]
+fn st997_location_network_path_va_scheme_hoa() {
+    let http = tach_url("http://127.0.0.1:1/a").unwrap();
+    assert_eq!(
+        noi_location(&http, "//127.0.0.1:2/x/../y?q=1").unwrap(),
+        Some("http://127.0.0.1:2/y?q=1".to_string())
+    );
+    assert_eq!(
+        noi_location(&http, "//127.0.0.1:2").unwrap(),
+        Some("http://127.0.0.1:2/".to_string())
+    );
+    assert_eq!(
+        noi_location(&http, "//127.0.0.1:2/x#frag").unwrap(),
+        Some("http://127.0.0.1:2/x".to_string())
+    );
+    let https = tach_url("https://127.0.0.1:1/a").unwrap();
+    assert_eq!(
+        noi_location(&https, "//example.com/x").unwrap(),
+        Some("https://example.com/x".to_string())
+    );
+    assert!(noi_location(&http, "//example.com/x").is_err());
+    assert_eq!(
+        noi_location(&http, "HTTP://127.0.0.1:2/x").unwrap(),
+        Some("http://127.0.0.1:2/x".to_string())
+    );
+    assert_eq!(
+        noi_location(&http, "HtTpS://example.com/x").unwrap(),
+        Some("https://example.com/x".to_string())
+    );
+    for loc in ["HTTP://127.0.0.1:2/x", "Http://127.0.0.1:2/x"] {
+        assert!(
+            noi_location(&https, loc)
+                .unwrap_err()
+                .contains("HTTPS → HTTP"),
+            "{loc}"
+        );
+    }
+}
+
+/// **ST-997** — sync `http_get` theo redirect `//host` và scheme hoa, nhưng 304 có Location
+/// vẫn không phải redirect (Err HTTP 304, chỉ một lần kết nối).
+#[test]
+fn st997_sync_redirect_network_path_va_304() {
+    use std::collections::VecDeque;
+    struct Mock {
+        reads: VecDeque<Vec<u8>>,
+        connects: Vec<String>,
+        writes: Vec<String>,
+    }
+    impl vis_core::host::NetHost for Mock {
+        fn connect(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn connect_http(
+            &mut self,
+            dia_chi: &str,
+            _: bool,
+            _: bool,
+            _: u64,
+        ) -> Result<(String, bool), String> {
+            self.connects.push(dia_chi.to_string());
+            Ok((format!("t{}", self.connects.len()), false))
+        }
+        fn tra_http(&mut self, _: &str, _: bool) -> Result<(), String> {
+            Ok(())
+        }
+        fn listen(&mut self, _: &str) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn local_addr(&mut self, _: &str) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn accept(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn read(&mut self, _: &str, _: usize, _: u64) -> Result<Vec<u8>, String> {
+            Ok(self.reads.pop_front().unwrap_or_default())
+        }
+        fn write(&mut self, tay: &str, w: &[u8]) -> Result<(), String> {
+            self.writes
+                .push(format!("{tay}:{}", String::from_utf8_lossy(w)));
+            Ok(())
+        }
+        fn close(&mut self, _: &str) -> Result<(), String> {
+            Ok(())
+        }
+    }
+    let mut m = Mock {
+        reads: VecDeque::from([
+            b"HTTP/1.1 302 Found\r\nLocation: //127.0.0.1:9/dich\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec(),
+            b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".to_vec(),
+        ]),
+        connects: Vec::new(),
+        writes: Vec::new(),
+    };
+    assert_eq!(
+        crate::http_get(&mut m, "http://127.0.0.1:1/a", 2000).unwrap(),
+        "ok"
+    );
+    assert_eq!(
+        m.connects,
+        vec!["127.0.0.1:1".to_string(), "127.0.0.1:9".to_string()]
+    );
+    assert!(m.writes[1].contains("GET /dich HTTP/1.1"), "{:?}", m.writes);
+    let mut m = Mock {
+        reads: VecDeque::from([
+            b"HTTP/1.1 302 Found\r\nLocation: HTTP://127.0.0.1:9/hoa\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec(),
+            b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".to_vec(),
+        ]),
+        connects: Vec::new(),
+        writes: Vec::new(),
+    };
+    assert_eq!(
+        crate::http_get(&mut m, "http://127.0.0.1:1/a", 2000).unwrap(),
+        "ok"
+    );
+    assert_eq!(
+        m.connects,
+        vec!["127.0.0.1:1".to_string(), "127.0.0.1:9".to_string()]
+    );
+    let mut m = Mock {
+        reads: VecDeque::from([
+            b"HTTP/1.1 304 Not Modified\r\nLocation: /dich\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec(),
+        ]),
+        connects: Vec::new(),
+        writes: Vec::new(),
+    };
+    let e = crate::http_get(&mut m, "http://127.0.0.1:1/a", 2000).unwrap_err();
+    assert_eq!(e, "HTTP 304");
+    assert_eq!(m.connects.len(), 1, "304 không được theo redirect");
+}
