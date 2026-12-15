@@ -80,31 +80,35 @@ struct ThanhPhan {
     fragment: Option<String>,
 }
 
+fn port_hop_le(p: &str) -> Result<Option<String>, String> {
+    if p.is_empty() {
+        return Ok(None);
+    }
+    if !p.bytes().all(|b| b.is_ascii_digit()) {
+        return Err("port không hợp lệ (phải là chữ số)".to_string());
+    }
+    let v: u64 = p
+        .parse()
+        .map_err(|_| "port không hợp lệ (phải là 0..=65535)".to_string())?;
+    if v > 65535 {
+        return Err("port không hợp lệ (phải là 0..=65535)".to_string());
+    }
+    Ok(Some(p.to_string()))
+}
+
 fn tach_host_port(hostport: &str) -> Result<(String, Option<String>), String> {
     if let Some(rest) = hostport.strip_prefix('[') {
         let dong = rest.find(']').ok_or_else(|| "IPv6 thiếu `]`".to_string())?;
         let host = format!("[{}]", &rest[..dong]);
         let sau = &rest[dong + 1..];
         return match sau.strip_prefix(':') {
-            Some(p) if !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) => {
-                Ok((host, Some(p.to_string())))
-            }
-            Some("") => Ok((host, None)),
-            Some(_) => Err("port không hợp lệ (phải là chữ số)".to_string()),
+            Some(p) => Ok((host, port_hop_le(p)?)),
             None if sau.is_empty() => Ok((host, None)),
             None => Err(format!("sau `]` phải là `:port`, gặp `{sau}`")),
         };
     }
     match hostport.rsplit_once(':') {
-        Some((h, p)) if p.bytes().all(|b| b.is_ascii_digit()) => Ok((
-            h.to_string(),
-            if p.is_empty() {
-                None
-            } else {
-                Some(p.to_string())
-            },
-        )),
-        Some(_) => Err("port không hợp lệ (phải là chữ số)".to_string()),
+        Some((h, p)) => Ok((h.to_string(), port_hop_le(p)?)),
         None => Ok((hostport.to_string(), None)),
     }
 }
@@ -446,6 +450,32 @@ mod tests {
         let out = goi(StdId::UrlBuildQuery, &[v], Span::default()).unwrap();
         assert!(matches!(out, Value::Str(s) if s == "a=1&b=x%20y&flag="));
     }
+}
+
+#[test]
+fn st975_url_port_hop_le_bien() {
+    assert_eq!(port_hop_le("").unwrap(), None);
+    assert_eq!(port_hop_le("80").unwrap(), Some("80".to_string()));
+    assert_eq!(port_hop_le("080").unwrap(), Some("080".to_string()));
+    assert_eq!(port_hop_le("65535").unwrap(), Some("65535".to_string()));
+    assert!(port_hop_le("65536").is_err());
+    assert!(port_hop_le("99999").is_err());
+    assert!(port_hop_le("12345678901234567890").is_err());
+    assert!(port_hop_le("80x").is_err());
+    assert_eq!(
+        tach_host_port("[::1]:99999").unwrap_err(),
+        "port không hợp lệ (phải là 0..=65535)"
+    );
+    assert_eq!(
+        tach_host_port("[::1]:65535").unwrap(),
+        ("[::1]".to_string(), Some("65535".to_string()))
+    );
+    assert_eq!(
+        tach_host_port("x:080").unwrap(),
+        ("x".to_string(), Some("080".to_string()))
+    );
+    assert!(tach_host_port("x:99999").is_err());
+    assert_eq!(tach_host_port("x:").unwrap(), ("x".to_string(), None));
 }
 
 #[cfg(test)]
