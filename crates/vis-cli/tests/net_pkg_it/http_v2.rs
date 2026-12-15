@@ -213,3 +213,20 @@ fn request_khong_tu_theo_redirect() {
     let raw = String::from_utf8_lossy(&log.lock().unwrap()).to_string();
     assert_eq!(raw.matches("POST /r HTTP/1.1").count(), 2, "log: {raw:?}");
 }
+
+/// **ST-993** — sync `http.request("HEAD", ...)` nhận đáp `Content-Length` của GET nhưng
+/// không có thân: trả `Ok` thân rỗng thay vì báo thiếu byte/treo (parity interp ≡ VM).
+#[test]
+fn st993_request_head_sync_khong_doi_than() {
+    let d = tam("head-sync");
+    let phan_hoi = b"HTTP/1.1 200 OK\r\nContent-Length: 9\r\nConnection: close\r\n\r\n".to_vec();
+    let (addr, log) = server(phan_hoi, 2);
+    let src = format!(
+        "use std/http\nfn main():\n    match http.request(\"HEAD\", \"http://{addr}/h\", \"\", {{}}):\n        Ok(r):\n            print(r[\"status\"])\n            print(r[\"body\"].len())\n        Err(e): print(\"loi:\" + e.message)\n"
+    );
+    let (code, out, err) = ca(&d, "head-sync", &src);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert_eq!(out, "200\n0\n");
+    let raw = String::from_utf8_lossy(&log.lock().unwrap()).to_string();
+    assert!(raw.starts_with("HEAD /h HTTP/1.1\r\n"), "log: {raw:?}");
+}

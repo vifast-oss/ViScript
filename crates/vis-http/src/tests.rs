@@ -546,3 +546,80 @@ fn st953_h4_sync_khong_than_304_204() {
         "có byte lậu sau header ⇒ không tái dùng"
     );
 }
+
+/// **ST-984** — sync `http_request("HEAD")` coi đáp HEAD không có thân (dù `Content-Length`
+/// đúng bằng độ dài thân GET) thay vì chờ đủ CL rồi báo lỗi/treo.
+#[test]
+fn st984_sync_request_head_khong_doi_than() {
+    use std::collections::VecDeque;
+    struct Mock {
+        reads: VecDeque<Vec<u8>>,
+        tra_giu: Option<bool>,
+        da_ghi: Vec<u8>,
+    }
+    impl vis_core::host::NetHost for Mock {
+        fn connect(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn connect_http(
+            &mut self,
+            _: &str,
+            _: bool,
+            _: bool,
+            _: u64,
+        ) -> Result<(String, bool), String> {
+            Ok(("t1".into(), false))
+        }
+        fn tra_http(&mut self, _: &str, giu_lai: bool) -> Result<(), String> {
+            self.tra_giu = Some(giu_lai);
+            Ok(())
+        }
+        fn listen(&mut self, _: &str) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn local_addr(&mut self, _: &str) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn accept(&mut self, _: &str, _: u64) -> Result<String, String> {
+            Err("unused".into())
+        }
+        fn read(&mut self, _: &str, _: usize, _: u64) -> Result<Vec<u8>, String> {
+            Ok(self.reads.pop_front().unwrap_or_default())
+        }
+        fn write(&mut self, _: &str, w: &[u8]) -> Result<(), String> {
+            self.da_ghi.extend_from_slice(w);
+            Ok(())
+        }
+        fn close(&mut self, _: &str) -> Result<(), String> {
+            Ok(())
+        }
+    }
+    let mut m = Mock {
+        reads: VecDeque::from([
+            b"HTTP/1.1 200 OK\r\nContent-Length: 9\r\nConnection: keep-alive\r\n\r\n".to_vec(),
+        ]),
+        tra_giu: None,
+        da_ghi: Vec::new(),
+    };
+    let r = crate::http_request(&mut m, "head", "http://127.0.0.1:1/x", &[], "", 1000).unwrap();
+    assert_eq!(r.status, 200);
+    assert!(r.body.is_empty(), "HEAD không có thân");
+    assert_eq!(m.tra_giu, Some(true), "HEAD sạch ⇒ tái dùng được");
+    let req = String::from_utf8_lossy(&m.da_ghi).to_string();
+    assert!(req.starts_with("HEAD /x HTTP/1.1\r\n"), "{req}");
+    let mut m = Mock {
+        reads: VecDeque::from([
+            b"HTTP/1.1 200 OK\r\nContent-Length: 9\r\nConnection: keep-alive\r\n\r\nrak".to_vec(),
+        ]),
+        tra_giu: None,
+        da_ghi: Vec::new(),
+    };
+    let r = crate::http_request(&mut m, "HEAD", "http://127.0.0.1:1/x", &[], "", 1000).unwrap();
+    assert_eq!(r.status, 200);
+    assert!(r.body.is_empty());
+    assert_eq!(
+        m.tra_giu,
+        Some(false),
+        "byte lậu sau header ⇒ không tái dùng"
+    );
+}

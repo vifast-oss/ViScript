@@ -214,7 +214,11 @@ fn doc_http_mot(
                 }
                 info = Some(d);
                 // **ST-953 (H4)**: 1xx/204/304 không có thân — trả ngay thay vì chờ đủ CL.
-                if crate::header::khong_co_than(info.as_ref().unwrap().status) {
+                // **ST-984**: HEAD cũng không có thân dù server gửi `Content-Length` của GET;
+                // trả ngay với thân rỗng, chỉ tái dùng khi sạch byte dư sau header.
+                if crate::header::khong_co_than(info.as_ref().unwrap().status)
+                    || method.eq_ignore_ascii_case("HEAD")
+                {
                     let d0 = info.as_ref().unwrap();
                     let giu = d0.giu_ket_noi && du.len() == h;
                     return Ok((
