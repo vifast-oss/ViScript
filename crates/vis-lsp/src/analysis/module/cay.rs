@@ -169,12 +169,14 @@ fn doc_tep_cay(p: &Path) -> Option<String> {
     if !md.is_file() || md.len() > TRAN_TEP_CAY {
         return None;
     }
+    // **ST-1123**: mở O_NONBLOCK (dùng chung workspace::mo_doc) + kiểm lại handle.
+    let f = crate::workspace::mo_doc(p).ok()?;
+    let md2 = f.metadata().ok()?;
+    if !md2.is_file() || md2.len() > TRAN_TEP_CAY {
+        return None;
+    }
     let mut raw = Vec::new();
-    std::fs::File::open(p)
-        .ok()?
-        .take(TRAN_TEP_CAY + 1)
-        .read_to_end(&mut raw)
-        .ok()?;
+    f.take(TRAN_TEP_CAY + 1).read_to_end(&mut raw).ok()?;
     if raw.len() as u64 > TRAN_TEP_CAY {
         return None;
     }
@@ -619,5 +621,20 @@ mod tests {
             .unwrap();
         assert!(doc_tep_cay(&p).is_none(), "tệp thưa quá trần phải bị chối");
         let _ = std::fs::remove_file(&p);
+        #[cfg(unix)]
+        {
+            let fifo =
+                std::env::temp_dir().join(format!("vis-lsp-cay-{}.fifo", std::process::id()));
+            let _ = std::fs::remove_file(&fifo);
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            assert!(doc_tep_cay(&fifo).is_none());
+            let f = crate::workspace::mo_doc(&fifo).expect("O_NONBLOCK phải trả ngay");
+            assert!(!f.metadata().unwrap().is_file());
+            let _ = std::fs::remove_file(&fifo);
+        }
     }
 }

@@ -38,7 +38,7 @@ const MAX_TEP_BYTE: u64 = 16 * 1024 * 1024;
         target_os = "dragonfly"
     )
 ))]
-fn mo_doc(p: &Path) -> std::io::Result<std::fs::File> {
+pub(crate) fn mo_doc(p: &Path) -> std::io::Result<std::fs::File> {
     use std::os::unix::fs::OpenOptionsExt;
     #[cfg(any(target_os = "linux", target_os = "android"))]
     const O_NONBLOCK: i32 = 0o4000;
@@ -70,7 +70,7 @@ fn mo_doc(p: &Path) -> std::io::Result<std::fs::File> {
         target_os = "dragonfly"
     )
 )))]
-fn mo_doc(p: &Path) -> std::io::Result<std::fs::File> {
+pub(crate) fn mo_doc(p: &Path) -> std::io::Result<std::fs::File> {
     std::fs::File::open(p)
 }
 
