@@ -14,7 +14,7 @@ use crate::stdlib::helper::{chuan_hoa_chi_so, MAX_LIST_ELEMS};
 mod opt;
 use opt::{option_method, result_method};
 
-use super::{bin, call, trap, Host};
+use super::{bin, call, trap, trap_dich, Host};
 
 pub fn method(
     host: &mut dyn Host,
@@ -689,7 +689,13 @@ pub(crate) fn pct_moi(ratio: f64, span: Span) -> vis_core::trap::R<f64> {
 /// Tràn `i64` — `VS0507` (VD-43 #2/R9).
 pub(crate) fn overflow(span: Span) -> Abort {
     // **R9 (VD-178)**: tràn i64 ⇒ `VS0507` (tách khỏi `VS0501`).
-    trap(OVERFLOW, "tràn i64 lúc chạy (VD-43 #2)", span)
+    trap_dich(
+        OVERFLOW,
+        "tràn i64 lúc chạy (VD-43 #2)",
+        span,
+        vis_diag::MsgId::OverflowI64,
+        [],
+    )
 }
 
 pub(crate) fn stream_from_value(v: Value, span: Span) -> vis_core::trap::R<Value> {

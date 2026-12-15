@@ -195,6 +195,16 @@ pub(crate) mod chung {
         Abort::Trap(Trap::new(&RUNTIME_CODES[0], msg, span))
     }
 
+    /// **ST-955** — như [`loi`] nhưng gắn `MsgId` + args cho bản địa hoá chẩn đoán.
+    pub(crate) fn loi_dich(
+        msg: impl Into<String>,
+        span: Span,
+        id: vis_diag::MsgId,
+        args: impl IntoIterator<Item = String>,
+    ) -> Abort {
+        Abort::Trap(Trap::new(&RUNTIME_CODES[0], msg, span).dich(id, args))
+    }
+
     /// **Sóng 157 (VD-555)** — tên kiểu thô của giá trị cho chẩn đoán `list.reduce`.
     /// Chỉ dùng thông điệp lỗi; không phải hệ kiểu đầy đủ (container không đi sâu phần tử).
     pub(crate) fn ten_kieu(v: &Value) -> &'static str {
@@ -232,9 +242,15 @@ pub(crate) mod chung {
 
     fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), Abort> {
         if args.len() != sig.so_doi() {
-            return Err(loi(
+            return Err(loi_dich(
                 format!("`{name}` cần {} đối số, được {}", sig.so_doi(), args.len()),
                 span,
+                vis_diag::MsgId::Arity,
+                [
+                    name.to_string(),
+                    sig.so_doi().to_string(),
+                    args.len().to_string(),
+                ],
             ));
         }
         for (i, (a, t)) in args.iter().zip(sig.params.iter()).enumerate() {
@@ -334,7 +350,7 @@ pub(crate) mod chung {
             Ty::Opt(_) | Ty::Set(_) | Ty::Stream(_) | Ty::Tuple(_) | Ty::Unit => true,
         };
             if !ok {
-                return Err(loi(
+                return Err(loi_dich(
                     format!(
                         "`{name}`: đối số {} cần `{}`, được `{}`",
                         i + 1,
@@ -342,6 +358,13 @@ pub(crate) mod chung {
                         a.show()
                     ),
                     span,
+                    vis_diag::MsgId::ArgTypeMismatch,
+                    [
+                        name.to_string(),
+                        (i + 1).to_string(),
+                        t.ten().to_string(),
+                        a.show(),
+                    ],
                 ));
             }
         }

@@ -18,7 +18,7 @@ pub enum MsgId {
     MatchMissing,
     /// `[ty, name]` — kiểu không có phương thức.
     NoMethod,
-    /// `[name]` — bản ghi không có trường (kiểu đã nằm trong ngữ cảnh khác).
+    /// `[name]` hoặc `[name, ty]` — bản ghi/kiểu không có trường.
     NoField,
     /// `[name]`.
     NameNotExist,
@@ -44,6 +44,22 @@ pub enum MsgId {
     IfLetIrrefutable,
     /// `[detail]` — `VS0201`: không đọc được tệp (lỗi I/O hệ thống).
     IoReadError,
+    /// `[i]` — enum bộ số không có đối số thứ i lúc chạy (value_ops).
+    EnumArgMissing,
+    /// `[name]` — tên không phải trường của enum/atom lúc chạy.
+    NotAField,
+    /// `[i]` — chỉ số âm trên list lúc chạy; gợi ý `.last()`/`xs[i]?`.
+    IndexNegative,
+    /// `[base, idx]` — không chỉ số được base bằng idx lúc chạy.
+    NotIndexable,
+    /// `[]` — gán chỉ số không hợp lệ lúc chạy.
+    InvalidIndexAssign,
+    /// `[got]` — `with` dùng trên giá trị không phải bản ghi.
+    WithOnNonRecord,
+    /// `[]` — tràn `i64` lúc chạy (VS0507; câu bản địa = sổ mã VS0507, `books.rs`).
+    OverflowI64,
+    /// `[name, pos, want, got]` — đối số thứ pos của hàm `std.*` sai kiểu lúc chạy.
+    ArgTypeMismatch,
 }
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -288,6 +304,107 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 Lang::Vi => return fallback.to_string(),
             }
         }
+        MsgId::EnumArgMissing => {
+            let Some(i) = a(0) else {
+                return fallback.to_string();
+            };
+            if en {
+                format!("no argument #{i}")
+            } else if lang == Lang::Zh {
+                format!("没有第 {i} 个参数")
+            } else if lang == Lang::Ko {
+                format!("{i}번째 인수가 없습니다")
+            } else {
+                format!("第 {i} 引数はありません")
+            }
+        }
+        MsgId::NotAField => {
+            let Some(name) = a(0) else {
+                return fallback.to_string();
+            };
+            if en {
+                format!("`{name}` is not a field")
+            } else if lang == Lang::Zh {
+                format!("`{name}` 不是字段")
+            } else if lang == Lang::Ko {
+                format!("`{name}`은(는) 필드가 아닙니다")
+            } else {
+                format!("`{name}` はフィールドではありません")
+            }
+        }
+        MsgId::IndexNegative => {
+            let Some(i) = a(0) else {
+                return fallback.to_string();
+            };
+            if en {
+                format!("negative index `{i}` (use `.last()` or `xs[i]?`)")
+            } else if lang == Lang::Zh {
+                format!("负索引 `{i}`（请使用 `.last()` 或 `xs[i]?`）")
+            } else if lang == Lang::Ko {
+                format!("음수 인덱스 `{i}` (`.last()` 또는 `xs[i]?`를 사용하세요)")
+            } else {
+                format!("負のインデックス `{i}`（`.last()` か `xs[i]?` を使ってください）")
+            }
+        }
+        MsgId::NotIndexable => {
+            let (Some(base), Some(idx)) = (a(0), a(1)) else {
+                return fallback.to_string();
+            };
+            if en {
+                format!("cannot index `{base}` with `{idx}`")
+            } else if lang == Lang::Zh {
+                format!("无法用 `{idx}` 索引 `{base}`")
+            } else if lang == Lang::Ko {
+                format!("`{base}`을(를) `{idx}`(으)로 인덱싱할 수 없습니다")
+            } else {
+                format!("`{base}` を `{idx}` でインデックスできません")
+            }
+        }
+        MsgId::InvalidIndexAssign => match lang {
+            Lang::En => "invalid index assignment".to_string(),
+            Lang::Ja => "無効なインデックス代入".to_string(),
+            Lang::Zh => "无效的索引赋值".to_string(),
+            Lang::Ko => "잘못된 인덱스 할당".to_string(),
+            Lang::Vi => return fallback.to_string(),
+        },
+        MsgId::WithOnNonRecord => {
+            let Some(got) = a(0) else {
+                return fallback.to_string();
+            };
+            if en {
+                format!("`with` cannot be used on `{got}`")
+            } else if lang == Lang::Zh {
+                format!("`with` 不能用于 `{got}`")
+            } else if lang == Lang::Ko {
+                format!("`with`를 `{got}`에 사용할 수 없습니다")
+            } else {
+                format!("`with` は `{got}` には使えません")
+            }
+        }
+        MsgId::OverflowI64 => match lang {
+            // Câu bản địa phải khớp từng ký tự sổ mã VS0507 (`books.rs`).
+            Lang::En => "`i64` overflow at runtime".to_string(),
+            Lang::Ja => "実行時の `i64` オーバーフロー".to_string(),
+            Lang::Zh => "运行时 `i64` 溢出".to_string(),
+            Lang::Ko => "런타임에 `i64` 오버플로가 발생했습니다".to_string(),
+            Lang::Vi => return fallback.to_string(),
+        },
+        MsgId::ArgTypeMismatch => {
+            let (Some(name), Some(pos), Some(want), Some(got)) = (a(0), a(1), a(2), a(3)) else {
+                return fallback.to_string();
+            };
+            if en {
+                format!("`{name}`: argument {pos} must be `{want}`, got `{got}`")
+            } else if lang == Lang::Zh {
+                format!("`{name}`：第 {pos} 个参数需要 `{want}`，得到 `{got}`")
+            } else if lang == Lang::Ko {
+                format!(
+                    "`{name}`: 인수 {pos}개는 `{want}`이(가) 필요합니다. `{got}`을(를) 받았습니다"
+                )
+            } else {
+                format!("`{name}`: 引数 {pos} は `{want}` が必要、`{got}` が渡された")
+            }
+        }
     };
     s
 }
@@ -392,6 +509,18 @@ mod tests {
             (MsgId::MustUse, vec![], "must_use"),
             (MsgId::IfLetIrrefutable, vec![], "if let"),
             (MsgId::IoReadError, vec!["denied".into()], "denied"),
+            (MsgId::EnumArgMissing, vec!["2".into()], "2"),
+            (MsgId::NotAField, vec!["x".into()], "x"),
+            (MsgId::IndexNegative, vec!["-1".into()], "-1"),
+            (MsgId::NotIndexable, vec!["5".into(), "\"k\"".into()], "5"),
+            (MsgId::InvalidIndexAssign, vec![], "gán chỉ số không hợp lệ"),
+            (MsgId::WithOnNonRecord, vec!["int".into()], "int"),
+            (MsgId::OverflowI64, vec![], "tràn i64 lúc chạy (VD-43 #2)"),
+            (
+                MsgId::ArgTypeMismatch,
+                vec!["str.trim".into(), "1".into(), "str".into(), "5".into()],
+                "str.trim",
+            ),
         ];
         for (id, args, fb) in cases {
             let vi = render(id, &args, Lang::Vi, fb);

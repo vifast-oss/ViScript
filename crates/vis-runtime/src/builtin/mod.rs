@@ -46,6 +46,17 @@ pub(crate) fn trap(code: &'static vis_diag::Code, msg: impl Into<String>, span: 
     Abort::Trap(Trap::new(code, msg, span))
 }
 
+/// **ST-955** — trap kèm `MsgId` + args cho bản địa hoá.
+pub(crate) fn trap_dich(
+    code: &'static vis_diag::Code,
+    msg: impl Into<String>,
+    span: Span,
+    id: vis_diag::MsgId,
+    args: impl IntoIterator<Item = String>,
+) -> Abort {
+    Abort::Trap(Trap::new(code, msg, span).dich(id, args))
+}
+
 /// **VD-267** — bảng chữ ký tách sang `builtin/sig.rs` (R1); giữ nguyên đường dẫn công khai
 /// `crate::builtin::{SIGS, sig, builtin_name, BuiltinSig}`.
 pub use self::sig::{builtin_name, sig, BuiltinSig, SIGS};

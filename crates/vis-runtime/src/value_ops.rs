@@ -79,11 +79,10 @@ pub fn same_top_val(a: &Value, b: &Value) -> bool {
 }
 
 fn loi_truong(name: &str, span: Span) -> Abort {
-    Abort::Trap(Trap::new(
-        RT,
-        format!("bản ghi không có trường `{name}`"),
-        span,
-    ))
+    Abort::Trap(
+        Trap::new(RT, format!("bản ghi không có trường `{name}`"), span)
+            .dich(MsgId::NoField, [name.to_string()]),
+    )
 }
 
 /// Đọc trường **không sở hữu** (đường VM: `Instr::Field`/`?.`) — tự bóc `Some(x)` như interp.
@@ -102,23 +101,28 @@ pub fn truong(v: &Value, name: &str, span: Span) -> R<Value> {
         Value::Enum(e) => {
             if let Ok(i) = name.parse::<usize>() {
                 return e.args.get(i).cloned().ok_or_else(|| {
-                    Abort::Trap(Trap::new(RT, format!("không có đối số thứ {i}"), span))
+                    Abort::Trap(
+                        Trap::new(RT, format!("không có đối số thứ {i}"), span)
+                            .dich(MsgId::EnumArgMissing, [i.to_string()]),
+                    )
                 });
             }
             if e.variant.is_empty() && e.args.is_empty() {
                 return Ok(Value::enum_val(e.enum_name.clone(), name, Vec::new()));
             }
-            Err(Abort::Trap(Trap::new(
-                RT,
-                format!("`{name}` không phải trường"),
-                span,
-            )))
+            Err(Abort::Trap(
+                Trap::new(RT, format!("`{name}` không phải trường"), span)
+                    .dich(MsgId::NotAField, [name.to_string()]),
+            ))
         }
-        other => Err(Abort::Trap(Trap::new(
-            RT,
-            format!("`{}` không có trường `{name}`", other.show()),
-            span,
-        ))),
+        other => Err(Abort::Trap(
+            Trap::new(
+                RT,
+                format!("`{}` không có trường `{name}`", other.show()),
+                span,
+            )
+            .dich(MsgId::NoField, [name.to_string(), other.show()]),
+        )),
     }
 }
 
@@ -150,24 +154,29 @@ pub fn doc_truong(b: Value, name: &str, span: Span) -> R<Value> {
             };
             if let Ok(i) = name.parse::<usize>() {
                 return args.into_iter().nth(i).ok_or_else(|| {
-                    Abort::Trap(Trap::new(RT, format!("không có đối số thứ {i}"), span))
+                    Abort::Trap(
+                        Trap::new(RT, format!("không có đối số thứ {i}"), span)
+                            .dich(MsgId::EnumArgMissing, [i.to_string()]),
+                    )
                 });
             }
             if variant.is_empty() && args.is_empty() {
                 Ok(Value::enum_val(en, name, Vec::new()))
             } else {
-                Err(Abort::Trap(Trap::new(
-                    RT,
-                    format!("`{name}` không phải trường"),
-                    span,
-                )))
+                Err(Abort::Trap(
+                    Trap::new(RT, format!("`{name}` không phải trường"), span)
+                        .dich(MsgId::NotAField, [name.to_string()]),
+                ))
             }
         }
-        other => Err(Abort::Trap(Trap::new(
-            RT,
-            format!("`{}` không có trường `{name}`", other.show()),
-            span,
-        ))),
+        other => Err(Abort::Trap(
+            Trap::new(
+                RT,
+                format!("`{}` không có trường `{name}`", other.show()),
+                span,
+            )
+            .dich(MsgId::NoField, [name.to_string(), other.show()]),
+        )),
     }
 }
 
@@ -177,11 +186,14 @@ pub fn chi_so(base: &Value, idx: &Value, span: Span) -> R<Value> {
         (Value::List(xs), Value::Int(i)) => {
             let len = xs.len() as i64;
             if *i < 0 {
-                return Err(Abort::Trap(Trap::new(
-                    IDX,
-                    format!("chỉ số âm `{i}` (dùng `.last()` hoặc `xs[i]?`)"),
-                    span,
-                )));
+                return Err(Abort::Trap(
+                    Trap::new(
+                        IDX,
+                        format!("chỉ số âm `{i}` (dùng `.last()` hoặc `xs[i]?`)"),
+                        span,
+                    )
+                    .dich(MsgId::IndexNegative, [i.to_string()]),
+                ));
             }
             xs.get(*i as usize).cloned().ok_or_else(|| {
                 Abort::Trap(
@@ -214,11 +226,14 @@ pub fn chi_so(base: &Value, idx: &Value, span: Span) -> R<Value> {
                     .dich(MsgId::KeyNotInMap, [k.show()]),
             )
         }),
-        (other, idx) => Err(Abort::Trap(Trap::new(
-            RT,
-            format!("không chỉ số được `{}` bằng `{}`", other.show(), idx.show()),
-            span,
-        ))),
+        (other, idx) => Err(Abort::Trap(
+            Trap::new(
+                RT,
+                format!("không chỉ số được `{}` bằng `{}`", other.show(), idx.show()),
+                span,
+            )
+            .dich(MsgId::NotIndexable, [other.show(), idx.show()]),
+        )),
     }
 }
 
@@ -261,7 +276,10 @@ pub fn dat(base: &mut Value, idx: &Value, v: Value, span: Span) -> R<()> {
             Rc::make_mut(kv).insert(k.clone(), v);
             Ok(())
         }
-        _ => Err(Abort::Trap(Trap::new(RT, "gán chỉ số không hợp lệ", span))),
+        _ => Err(Abort::Trap(
+            Trap::new(RT, "gán chỉ số không hợp lệ", span)
+                .dich(MsgId::InvalidIndexAssign, std::iter::empty::<String>()),
+        )),
     }
 }
 
@@ -270,11 +288,14 @@ pub fn dat_truong(base: &mut Value, name: &str, v: Value, span: Span) -> R<()> {
     match base {
         Value::Record(rc) => {
             if !rc.fields.iter().any(|(k, _)| k == name) {
-                return Err(Abort::Trap(Trap::new(
-                    RT,
-                    format!("bản ghi `{}` không có trường `{name}`", rc.name),
-                    span,
-                )));
+                return Err(Abort::Trap(
+                    Trap::new(
+                        RT,
+                        format!("bản ghi `{}` không có trường `{name}`", rc.name),
+                        span,
+                    )
+                    .dich(MsgId::NoField, [name.to_string(), rc.name.to_string()]),
+                ));
             }
             let r = Rc::make_mut(rc);
             if let Some(slot) = r.fields.iter_mut().find(|(k, _)| k == name) {
@@ -282,30 +303,39 @@ pub fn dat_truong(base: &mut Value, name: &str, v: Value, span: Span) -> R<()> {
             }
             Ok(())
         }
-        other => Err(Abort::Trap(Trap::new(
-            RT,
-            format!("`with` không dùng được cho `{}`", other.show()),
-            span,
-        ))),
+        other => Err(Abort::Trap(
+            Trap::new(
+                RT,
+                format!("`with` không dùng được cho `{}`", other.show()),
+                span,
+            )
+            .dich(MsgId::WithOnNonRecord, [other.show()]),
+        )),
     }
 }
 
 /// `x with f: v, …` — kiểm **đủ** trường trước khi sửa để lỗi không để lại nửa vời.
 pub fn voi(base: &mut Value, pairs: Vec<(String, Value)>, span: Span) -> R<()> {
     let Value::Record(rc) = base else {
-        return Err(Abort::Trap(Trap::new(
-            RT,
-            format!("`with` không dùng được cho `{}`", base.show()),
-            span,
-        )));
+        return Err(Abort::Trap(
+            Trap::new(
+                RT,
+                format!("`with` không dùng được cho `{}`", base.show()),
+                span,
+            )
+            .dich(MsgId::WithOnNonRecord, [base.show()]),
+        ));
     };
     for (k, _) in &pairs {
         if !rc.fields.iter().any(|(kk, _)| kk == k) {
-            return Err(Abort::Trap(Trap::new(
-                RT,
-                format!("bản ghi `{}` không có trường `{k}`", rc.name),
-                span,
-            )));
+            return Err(Abort::Trap(
+                Trap::new(
+                    RT,
+                    format!("bản ghi `{}` không có trường `{k}`", rc.name),
+                    span,
+                )
+                .dich(MsgId::NoField, [k.clone(), rc.name.to_string()]),
+            ));
         }
     }
     // **ST-317a**: `x with f: v` sửa **tại chỗ** khi bản ghi không chia sẻ (`strong_count == 1`
@@ -361,11 +391,10 @@ pub fn gan_duong(base: &mut Value, duong: &[Buoc], v: Value, span: Span) -> R<()
         }
         (Buoc::ChiSo(k), Value::Map(kv)) => {
             let mut con = kv.get(k).cloned().ok_or_else(|| {
-                Abort::Trap(Trap::new(
-                    IDX,
-                    format!("khoá `{}` không có trong map", k.show()),
-                    span,
-                ))
+                Abort::Trap(
+                    Trap::new(IDX, format!("khoá `{}` không có trong map", k.show()), span)
+                        .dich(MsgId::KeyNotInMap, [k.show()]),
+                )
             })?;
             gan_duong(&mut con, rest, v, span)?;
             Rc::make_mut(kv).insert(k.clone(), con);
@@ -430,5 +459,67 @@ mod s164_tests {
             truong(&atom, "0", Span::default()).is_err(),
             "atom không có đối số"
         );
+    }
+
+    #[test]
+    fn st955_diem_phat_gan_msgid_va_args() {
+        let trap = |r: R<Value>| match r {
+            Err(Abort::Trap(t)) => t,
+            other => panic!("mong Trap, được {other:?}"),
+        };
+        let t = trap(chi_so(
+            &Value::list(vec![Value::Int(1)]),
+            &Value::Int(-1),
+            Span::default(),
+        ));
+        assert_eq!(t.msg, "chỉ số âm `-1` (dùng `.last()` hoặc `xs[i]?`)");
+        assert_eq!(t.msg_id, Some(MsgId::IndexNegative));
+        assert_eq!(t.args, vec!["-1".to_string()]);
+        let t = trap(chi_so(&Value::Int(1), &Value::Int(0), Span::default()));
+        assert_eq!(t.msg, "không chỉ số được `1` bằng `0`");
+        assert_eq!(t.msg_id, Some(MsgId::NotIndexable));
+        assert_eq!(t.args, vec!["1".to_string(), "0".to_string()]);
+        let mut non_rec = Value::Int(1);
+        let t = match voi(&mut non_rec, vec![], Span::default()) {
+            Err(Abort::Trap(t)) => t,
+            other => panic!("mong Trap, được {other:?}"),
+        };
+        assert_eq!(t.msg, "`with` không dùng được cho `1`");
+        assert_eq!(t.msg_id, Some(MsgId::WithOnNonRecord));
+        assert_eq!(t.args, vec!["1".to_string()]);
+        let mut rec = Value::record("R", vec![]);
+        let t = match dat_truong(&mut rec, "x", Value::Int(1), Span::default()) {
+            Err(Abort::Trap(t)) => t,
+            other => panic!("mong Trap, được {other:?}"),
+        };
+        assert_eq!(t.msg, "bản ghi `R` không có trường `x`");
+        assert_eq!(t.msg_id, Some(MsgId::NoField));
+        assert_eq!(t.args, vec!["x".to_string(), "R".to_string()]);
+        let e = Value::enum_val("E", "A", vec![]);
+        let t = trap(doc_truong(e, "0", Span::default()));
+        assert_eq!(t.msg, "không có đối số thứ 0");
+        assert_eq!(t.msg_id, Some(MsgId::EnumArgMissing));
+        assert_eq!(t.args, vec!["0".to_string()]);
+        let e = Value::enum_val("E", "A", vec![Value::Int(1)]);
+        let t = trap(doc_truong(e, "x", Span::default()));
+        assert_eq!(t.msg, "`x` không phải trường");
+        assert_eq!(t.msg_id, Some(MsgId::NotAField));
+        assert_eq!(t.args, vec!["x".to_string()]);
+        let mut m = Value::map(vec![]);
+        let t = match gan_duong(
+            &mut m,
+            &[
+                Buoc::ChiSo(Value::Str("k".into())),
+                Buoc::Truong("f".into()),
+            ],
+            Value::Int(1),
+            Span::default(),
+        ) {
+            Err(Abort::Trap(t)) => t,
+            other => panic!("mong Trap, được {other:?}"),
+        };
+        assert_eq!(t.msg, "khoá `k` không có trong map");
+        assert_eq!(t.msg_id, Some(MsgId::KeyNotInMap));
+        assert_eq!(t.args, vec!["k".to_string()]);
     }
 }
