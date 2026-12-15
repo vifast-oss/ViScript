@@ -66,7 +66,7 @@ fn check_src(tag: &str, src: &str) -> (i32, String, String) {
 /// Chạy interp + VM, đòi **byte** exit/stdout/stderr khớp nhau.
 fn chay_ca_hai(tag: &str, src: &str) -> [(i32, String, String); 2] {
     let (d, p) = ghi_tep(tag, src);
-    let a = chay_tep(&p, &[]);
+    let a = chay_tep(&p, &["--interp"]);
     let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(

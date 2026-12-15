@@ -233,7 +233,7 @@ fn ba_ca_am_tinh_cua_chu_ky_generic() {
         let tmp = std::env::temp_dir().join(format!("vis-std-am-{tag}-{}.vis", std::process::id()));
         std::fs::write(&tmp, src).expect("ghi");
         let p = tmp.to_str().unwrap();
-        let a = chay(&["run", "--no-strict-caps", p]);
+        let a = chay(&["run", "--no-strict-caps", "--interp", p]);
         let b = chay(&["run", "--no-strict-caps", p]);
         assert_eq!(a.code, 2, "{tag}: interp phải exit 2, stderr: {}", a.err);
         assert_eq!(b.code, 2, "{tag}: vm phải exit 2, stderr: {}", b.err);
@@ -301,7 +301,7 @@ fn map_get_or_remove_khoa_int_khong_con_vs0412() {
     std::fs::write(&tmp, src).expect("ghi");
     let p = tmp.to_str().unwrap();
     let ck = chay(&["check", p]);
-    let interp = chay(&["run", "--no-strict-caps", p]);
+    let interp = chay(&["run", "--no-strict-caps", "--interp", p]);
     let vm = chay(&["run", "--no-strict-caps", "--no-cache", p]);
     let _ = std::fs::remove_file(&tmp);
 

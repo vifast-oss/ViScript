@@ -50,7 +50,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> [(i32, String, String); 2] {
         format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{src}"),
     )
     .expect("ghi tệp tạm");
-    let a = chay_tep(&p, &[]);
+    let a = chay_tep(&p, &["--interp"]);
     let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(a.0, b.0, "{tag}: exit interp↔VM lệch");
@@ -593,7 +593,7 @@ fn run_da_tep(tag: &str, files: &[(&str, &str)], main: &str) -> [(i32, String, S
         .expect("ghi tệp module");
     }
     let p = d.join(main);
-    let a = chay_tep(&p, &[]);
+    let a = chay_tep(&p, &["--interp"]);
     let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(a.0, b.0, "{tag}: exit lệch");

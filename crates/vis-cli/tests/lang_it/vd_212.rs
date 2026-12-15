@@ -68,7 +68,7 @@ fn hai_duong(tag: &str, src: &str) -> (i32, String) {
             String::from_utf8_lossy(&o.stdout).to_string(),
         )
     };
-    let a = chay(&[]);
+    let a = chay(&[std::ffi::OsStr::new("--interp")]);
     let b = chay(&[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(a, b, "[{tag}] hai đường lệch");

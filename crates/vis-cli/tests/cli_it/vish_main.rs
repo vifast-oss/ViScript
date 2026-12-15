@@ -45,7 +45,7 @@ fn chay(d: &Path, args: &[&str]) -> Kq {
 /// Chạy interp + `--vm --no-cache` cùng tệp.
 fn hai_duong(d: &Path, ten: &str) -> (Kq, Kq) {
     (
-        chay(d, &["run", "--no-strict-caps", ten]),
+        chay(d, &["run", "--no-strict-caps", "--interp", ten]),
         chay(d, &["run", "--no-strict-caps", "--no-cache", ten]),
     )
 }

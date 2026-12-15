@@ -66,7 +66,7 @@ fn chay_hai_ok(tag: &str, src: &str, want: &str) {
     let d = tam(tag);
     let f = d.join("main.vis");
     std::fs::write(&f, src).unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -207,7 +207,7 @@ fn chay_hai_loi(tag: &str, src: &str, ma: &str) {
     let d = tam(tag);
     let f = d.join("main.vis");
     std::fs::write(&f, src).unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     for (ten, o) in [("interp", &a), ("vm", &b)] {
         assert_eq!(

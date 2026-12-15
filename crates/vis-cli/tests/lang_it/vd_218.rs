@@ -59,7 +59,7 @@ fn builtin_len_as_value_khong_lo_prefix() {
             String::from_utf8_lossy(&o.stderr).to_string(),
         )
     };
-    let a = chay_mot(&[]);
+    let a = chay_mot(&["--interp"]);
     let b = chay_mot(&[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(

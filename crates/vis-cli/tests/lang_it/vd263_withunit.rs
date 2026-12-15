@@ -50,7 +50,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> (i32, String, String) {
         format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{src}"),
     )
     .expect("ghi tệp tạm");
-    let a = chay_tep(&p, &[]);
+    let a = chay_tep(&p, &["--interp"]);
     let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(

@@ -51,7 +51,7 @@ fn chay_tep(p: &Path, extra: &[&str]) -> (i32, String, String) {
 /// Chạy interp + VM, đã assert hai engine giống **byte** stdout/stderr/exit.
 fn chay_ca_hai(tag: &str, src: &str) -> [(i32, String, String); 2] {
     let (d, p) = ghi_tep(tag, src);
-    let a = chay_tep(&p, &[]);
+    let a = chay_tep(&p, &["--interp"]);
     let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(a.0, b.0, "{tag}: exit interp↔VM lệch");

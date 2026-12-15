@@ -59,7 +59,7 @@ fn chay(d: &Path, args: &[&str]) -> (i32, String, String) {
 
 /// Chạy **cả hai** đường (interp, `--vm --no-cache`) và đòi exit/stdout **giống nhau**.
 fn ca(d: &Path, them: &[&str], tep: &str) -> (i32, String, String) {
-    let mut a = vec!["run"];
+    let mut a = vec!["run", "--interp"];
     a.extend_from_slice(them);
     a.push(tep);
     let mut b = vec!["run", "--no-cache"];

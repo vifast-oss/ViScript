@@ -41,7 +41,10 @@ fn chay(d: &Path, args: &[&str]) -> (i32, String, String) {
 
 /// Chạy `vis test` và `vis test --vm`; khẳng định **cùng byte**; trả `(exit, tap)` của interp.
 fn hai_duong(d: &Path, f: &Path) -> (i32, String) {
-    let (c1, o1, e1) = chay(d, &["test", "--no-strict-caps", f.to_str().unwrap()]);
+    let (c1, o1, e1) = chay(
+        d,
+        &["test", "--no-strict-caps", "--interp", f.to_str().unwrap()],
+    );
     let (c2, o2, e2) = chay(d, &["test", "--no-strict-caps", f.to_str().unwrap()]);
     assert_eq!(
         o1, o2,

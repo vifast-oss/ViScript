@@ -67,6 +67,7 @@ fn hai_duong_khac(d: &Path, tag: &str, src_interp: &str, src_vm: &str) -> String
     let (c1, o1, e1) = vis(&[
         std::ffi::OsStr::new("run"),
         std::ffi::OsStr::new("--no-strict-caps"),
+        std::ffi::OsStr::new("--interp"),
         pi.as_os_str(),
     ]);
     let (c2, o2, e2) = vis(&[
@@ -91,6 +92,7 @@ fn hai_duong_mock(d: &Path, tag: &str, mock: &str, src: &str) -> String {
     let (c1, o1, e1) = vis(&[
         std::ffi::OsStr::new("run"),
         std::ffi::OsStr::new("--no-strict-caps"),
+        std::ffi::OsStr::new("--interp"),
         std::ffi::OsStr::new("--fs-mock"),
         m.as_os_str(),
         p.as_os_str(),

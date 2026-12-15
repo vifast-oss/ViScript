@@ -45,6 +45,7 @@ fn hai_duong(d: &std::path::Path, tag: &str, src: &str) -> String {
     let (c1, o1, e1) = vis(&[
         std::ffi::OsStr::new("run"),
         std::ffi::OsStr::new("--no-strict-caps"),
+        std::ffi::OsStr::new("--interp"),
         p.as_os_str(),
     ]);
     let (c2, o2, e2) = vis(&[
@@ -378,6 +379,7 @@ fn explain_perms_in_fs_nhat_ky() {
     let (c, _, e) = vis(&[
         std::ffi::OsStr::new("run"),
         std::ffi::OsStr::new("--no-strict-caps"),
+        std::ffi::OsStr::new("--interp"),
         std::ffi::OsStr::new("--explain-perms"),
         tep.as_os_str(),
     ]);

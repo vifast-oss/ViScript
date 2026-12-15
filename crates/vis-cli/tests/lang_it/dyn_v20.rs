@@ -101,7 +101,7 @@ fn dyn_show_list_parity_interp_vm() {
     let d = tam("show");
     let f = d.join("main.vis");
     std::fs::write(&f, SRC_SHOW).unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -124,7 +124,7 @@ fn dyn_area_tong_parity_interp_vm() {
     let d = tam("area");
     let f = d.join("main.vis");
     std::fs::write(&f, SRC_AREA).unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -161,7 +161,7 @@ fn main() -> ():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -268,7 +268,7 @@ fn main() -> ():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -361,7 +361,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -406,7 +406,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -461,7 +461,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -501,7 +501,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &truc_tiep);
+    let a = chay(&["run", "--interp", "main.vis"], &truc_tiep);
     let b = chay(&["run", "main.vis"], &truc_tiep);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -574,7 +574,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -614,7 +614,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -652,7 +652,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -685,7 +685,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d2);
+    let a = chay(&["run", "--interp", "main.vis"], &d2);
     let b = chay(&["run", "main.vis"], &d2);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -719,7 +719,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -751,7 +751,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -794,7 +794,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -835,7 +835,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d2);
+    let a = chay(&["run", "--interp", "main.vis"], &d2);
     let b = chay(&["run", "main.vis"], &d2);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -879,7 +879,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -919,7 +919,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -962,7 +962,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -999,7 +999,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -1037,7 +1037,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -1114,7 +1114,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -1170,7 +1170,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
@@ -1216,7 +1216,7 @@ fn main():
 "#,
     )
     .unwrap();
-    let a = chay(&["run", "main.vis"], &d);
+    let a = chay(&["run", "--interp", "main.vis"], &d);
     let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(

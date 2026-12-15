@@ -95,7 +95,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 /// Chương trình hợp lệ: chạy interp + `--vm`, đòi exit/stdout/stderr **byte-khớp**.
 fn chay_ca_hai(tag: &str, src: &str, muon: &str) {
     let (d, p) = ghi_tep(tag, src);
-    let a = chay_tep(&p, &[]);
+    let a = chay_tep(&p, &["--interp"]);
     let b = chay_tep(&p, &[]);
     assert_eq!(a.0, b.0, "{tag}: exit interp↔VM lệch");
     assert_eq!(a.1, b.1, "{tag}: stdout interp↔VM lệch");

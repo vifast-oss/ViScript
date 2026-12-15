@@ -121,7 +121,7 @@ fn sai_arity(tag: &str, src: &str, mong: &str) {
 /// Chương trình hợp lệ: hai engine cùng exit 0, stdout đúng, stderr rỗng.
 fn dung(tag: &str, src: &str, stdout: &str) {
     let (d, p) = ghi_tep(tag, src);
-    let a = chay_tep(&p, &[]);
+    let a = chay_tep(&p, &["--interp"]);
     let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(

@@ -39,7 +39,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> [(u32, String, String); 2] {
             String::from_utf8_lossy(&o.stderr).to_string(),
         )
     };
-    let a = mo(&[]);
+    let a = mo(&["--interp"]);
     let b = mo(&[]);
     let _ = std::fs::remove_dir_all(&d);
     [a, b]

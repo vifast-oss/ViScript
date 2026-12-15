@@ -136,7 +136,7 @@ fn args_sau_dau_gach_duoc_truyen_vao_main() {
 #[test]
 fn vm_byte_khop_interp() {
     let src = "fn main():\n    print(\"một\")\n    print(1 + 2)\n";
-    let a = chay_text(&["run", "--no-strict-caps", "--stdin"], src);
+    let a = chay_text(&["run", "--no-strict-caps", "--interp", "--stdin"], src);
     let b = chay_text(&["run", "--no-strict-caps", "--stdin"], src);
     assert_eq!(a.0, b.0, "exit lệch\n interp {a:?}\n vm {b:?}");
     assert_eq!(a.1, b.1, "stdout lệch\n interp {a:?}\n vm {b:?}");
