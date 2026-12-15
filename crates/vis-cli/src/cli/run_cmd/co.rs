@@ -73,7 +73,7 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
     // **ST-81 (VD-108)**: mọi truy cập fs/net phải nằm trong `cap` đã khai (mặc định: không siết).
     let mut strict_caps = false;
     // **ST-130 (VD-124)**: thoát **tường minh** khỏi chế độ siết mặc định khi chương trình dùng gói
-    // (`use pkg.*`) — khi đó in **một** dòng cảnh báo ra stderr.
+    // (`use pkg/...`) — khi đó in **một** dòng cảnh báo ra stderr.
     let mut no_strict_caps = false;
     // **ST-395b (Sóng 84)**: `--audit-caps` — chỉ ghi nhận thiếu quyền, không chặn.
     let mut audit_caps = false;

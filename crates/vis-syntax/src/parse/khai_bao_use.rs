@@ -303,7 +303,7 @@ impl<'a> Parser<'a> {
     }
 
     /// Đường dẫn module trong `use` / `from` dùng duy nhất dấu `/` (`std/fs`, `pkg/web/router`,
-    /// `./lib/db`, `../lib/auth`). Dạng dấu chấm cũ (`use std/fs`, `from std/math`) bị từ chối
+    /// `./lib/db`, `../lib/auth`). Dạng dấu chấm cũ (`use std.fs`, `from std.math`) bị từ chối
     /// bằng `VS0201` kèm gợi ý đổi sang `/`.
     fn use_path(&mut self, allow_root: bool, la_from: bool) -> PResult<Node> {
         let mut elems: Vec<Elem> = Vec::new();

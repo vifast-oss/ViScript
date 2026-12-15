@@ -178,7 +178,7 @@ impl<'a> Parser<'a> {
         )))
     }
 
-    /// Đường dẫn `use`: `std.fs` (chấm) **hoặc** `./util`, `./a/b` (tương đối — ST-25).
+    /// Đường dẫn `use`: `std/fs` **hoặc** `./util`, `./a/b` (tương đối — ST-25).
     ///
     /// Cho phép `.`/`/` làm dấu phân cách; mở đầu bằng `.` (và tuỳ chọn `/`) nghĩa là **tệp tương đối**
     /// so với tệp đang `use`. Mọi dấu đều nằm trong node `DottedPath` ⇒ hạ đọc lại được văn bản gốc.

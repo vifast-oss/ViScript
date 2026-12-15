@@ -2,7 +2,7 @@
 //! **VD-270 / ST-399c-d (ADR-007/008)** — `textDocument/codeAction` cho LSP.
 //!
 //! - `source.fixAll`: "Định dạng tài liệu" — full-document format bằng `vis_fmt::format_mode`.
-//! - `quickfix`: thêm `use std.<mod>` cho module stdlib khi thiếu (VS0301 hoặc HIR).
+//! - `quickfix`: thêm `use std/<mod>` cho module stdlib khi thiếu (VS0301 hoặc HIR).
 
 use std::collections::BTreeSet;
 
@@ -41,8 +41,8 @@ fn cho_phep(only: Option<&[String]>, kind: &str) -> bool {
     })
 }
 
-/// **ST-868 (VD-894)**: đã có namespace `std.<module>` chưa (kể cả `use std: a, b`,
-/// `use std/a, std.b`, `as` hay khối thụt lề) — đọc từ `HItem::Use` thay vì quét dòng.
+/// **ST-868 (VD-894)**: đã có namespace `std/<module>` chưa (kể cả `use std: a, b`,
+/// `use std/a, std/b`, `as` hay khối thụt lề) — đọc từ `HItem::Use` thay vì quét dòng.
 fn da_co_use(kq: &KetQua, module: &str) -> bool {
     kq.hir.items.iter().any(|it| {
         matches!(
@@ -55,7 +55,7 @@ fn da_co_use(kq: &KetQua, module: &str) -> bool {
     })
 }
 
-/// Ánh xạ bí danh namespace → module `std.<m>` (`use std/fs as f` ⇒ `f -> fs`).
+/// Ánh xạ bí danh namespace → module `std/<m>` (`use std/fs as f` ⇒ `f -> fs`).
 fn std_ns_map(kq: &KetQua) -> std::collections::HashMap<String, String> {
     let mut out = std::collections::HashMap::new();
     for it in &kq.hir.items {
@@ -73,7 +73,7 @@ fn std_ns_map(kq: &KetQua) -> std::collections::HashMap<String, String> {
     out
 }
 
-/// Vị trí chèn `use std.<mod>`: ngay sau các dòng `#` đầu tệp.
+/// Vị trí chèn `use std/<mod>`: ngay sau các dòng `#` đầu tệp.
 /// Trả `(line, character, new_text_prefix_newline)`.
 fn vi_tri_chen_use(text: &str) -> (u32, u32, bool) {
     let mut dong: u32 = 0;
@@ -527,7 +527,7 @@ fn cap_con_thieu(kq: &KetQua, mode: Mode) -> Option<(usize, bool, Vec<&'static s
             continue;
         }
         // Bỏ qua `obj.fs.read` (không phải module toàn cục) và module **chưa** `use`
-        // (khi đó quick-fix `use std.*` mới là sửa đúng, không thêm cap nửa vời).
+        // (khi đó quick-fix `use std/<m>` mới là sửa đúng, không thêm cap nửa vời).
         if i > 0 && toks[i - 1].is_punct(".") {
             continue;
         }

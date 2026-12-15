@@ -565,7 +565,7 @@ pub fn run(args: &[String]) -> ExitCode {
                     }
                 }
             }
-            // **VD-270 / ST-399c (ADR-007)**: codeAction (source.fixAll + quickfix use std.*).
+            // **VD-270 / ST-399c (ADR-007)**: codeAction (source.fixAll + quickfix use std/<m>).
             "textDocument/codeAction" => {
                 if let Some(id) = id {
                     if !da_khoi_tao {

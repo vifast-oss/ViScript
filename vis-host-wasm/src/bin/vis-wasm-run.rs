@@ -6,7 +6,7 @@
 //! vis-wasm-run [--interp|--vm] [--preopen <guest>[=<host>][@ro]]... [--stdin] <tệp> [-- args…]
 //! ```
 //!
-//! Mọi `std.fs` đi qua preopen; `net`/`proc`/`sqlite` bị từ chối rõ. Cùng binary chạy native
+//! Mọi `std/fs` đi qua preopen; `net`/`proc`/`sqlite` bị từ chối rõ. Cùng binary chạy native
 //! (để test) và `wasm32-wasip1`.
 
 use std::io::{Read, Write};
@@ -23,13 +23,13 @@ Dùng: vis-wasm-run [--interp|--vm] [--preopen <guest>[=<host>][@ro]]... [--stdi
   --interp            chạy thông dịch (mặc định)\n\
   --vm                biên dịch VBC1 rồi chạy máy ảo\n\
   --lang <vi|en|ja|zh|ko>   ngôn ngữ chẩn đoán (mặc định: VIS_LANG môi trường, rồi vi)\n\
-  --preopen SPEC      cấp thư mục cho std.fs; lặp lại được; hậu tố @ro = chỉ đọc\n\
+  --preopen SPEC      cấp thư mục cho std/fs; lặp lại được; hậu tố @ro = chỉ đọc\n\
   --stdin             đọc nguồn từ stdin (chế độ script)\n\
   -h, --help          in trợ giúp\n\
   -V, --version       in phiên bản\n\
 \n\
 Không có --preopen ⇒ dùng VIS_WASM_PREOPENS (guest[:…]) và (trên wasm) mục guest::host\n\
-do wasmtime chèn cho --dir. Không có preopen nào ⇒ std.fs bị từ chối rõ.\n";
+do wasmtime chèn cho --dir. Không có preopen nào ⇒ std/fs bị từ chối rõ.\n";
 
 fn main() -> ExitCode {
     let raw: Vec<String> = std::env::args().skip(1).collect();

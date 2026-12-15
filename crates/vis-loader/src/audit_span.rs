@@ -6,7 +6,7 @@
 //! xem `modules.rs` — `file_id` cấp theo **thứ tự nạp**, tệp chính **cuối** cùng.
 //!
 //! Test **tự động duyệt hết fixture**, không hardcode danh sách: quét `test/**`, lấy mọi tệp có
-//! `use ./…`/`use pkg.…` (chỉ hai dạng này mới nạp nhiều tệp), nạp bằng **đúng đường của sản phẩm**
+//! `use ./…`/`use pkg/…` (chỉ hai dạng này mới nạp nhiều tệp), nạp bằng **đúng đường của sản phẩm**
 //! ([`crate::modules::load_full`]), rồi so `span.file` của từng node với chỉ số của tệp khai item.
 //!
 //! Chạy trong **bin crate** (không phải `tests/`) vì `modules` là module nội bộ của binary `vis`.
@@ -47,7 +47,7 @@ fn quet(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// Tệp **không** thể nạp nhiều tệp nếu không có `use`/`from` trỏ tới đường dẫn cục bộ (`./`, `../`,
-/// tên tương đối trần) hoặc `pkg.`. **ST-868**: đọc CST qua `use_spec` để hiểu `use` nhóm/`,`/`as`
+/// tên tương đối trần) hoặc `pkg/`. **ST-868**: đọc CST qua `use_spec` để hiểu `use` nhóm/`,`/`as`
 /// và `from` (kể cả `.vish` vùng khai báo đầu tệp).
 fn co_the_da_tep(text: &str) -> bool {
     let parsed = vis_syntax::parse(text, vis_syntax::Mode::Script);

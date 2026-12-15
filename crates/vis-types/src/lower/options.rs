@@ -38,7 +38,7 @@ impl ImportTarget {
 pub struct NsImport {
     pub alias: String,
     pub target: ImportTarget,
-    /// Nhập qua `pkg.*` — `pub(pkg)` luôn ẩn xuyên biên gói.
+    /// Nhập qua `pkg/...` — `pub(pkg)` luôn ẩn xuyên biên gói.
     pub from_pkg: bool,
     /// **ST-880d (ADR-033)**: `Private` (`use`), `Package` (`pub(pkg) use`) hoặc `Public` (`pub use`).
     pub vis: Visibility,
@@ -96,11 +96,11 @@ pub struct LowerOptions {
     /// mang `Span.file = file` (xem `lex_file`/`parse_file`).
     pub file: u16,
     /// **ST-327d (#24)**: `true` với chế độ lệnh (`.vish`) — nơi tên module như `time.now()`
-    /// là builtin tự phân giải, **không** cần `use std.<module>`. Dùng để không báo oan `VS0301`
+    /// là builtin tự phân giải, **không** cần `use std/<module>`. Dùng để không báo oan `VS0301`
     /// khi kiểm khối `vish-session` trong tài liệu.
     pub che_do_lenh: bool,
     /// **ST-327d (#24)**: bật chẩn đoán tĩnh `VS0301` khi gọi `std.<module>.<fn>` mà tệp
-    /// **không** `use std.<module>`. Chỉ đường nạp CLI (`vis check`/`vis run`) bật; gọi thư
+    /// **không** `use std/<module>`. Chỉ đường nạp CLI (`vis check`/`vis run`) bật; gọi thư
     /// viện `lower()` trực tiếp giữ **0 chẩn đoán** với khối tài liệu (VD-44 #1).
     pub kiem_tra_use_std: bool,
     /// **ST-868**: namespace được `use` (std / ./ / ../ / pkg) — namespace-by-default.
@@ -143,7 +143,7 @@ impl LowerOptions {
         }
     }
 
-    /// **ST-868 (VD-894)**: nạp ràng buộc `use std.*` / `from std.* use …` từ CST cho các
+    /// **ST-868 (VD-894)**: nạp ràng buộc `use std/<module>` / `from std/<module> use …` từ CST cho các
     /// harness hạ một tệp (không đi qua loader): điền `ns_imports`, `from_imports` và `std_mods`.
     pub fn nap_std_use(mut self, cst: &vis_syntax::Cst, text: &str) -> Self {
         for b in vis_syntax::use_spec::doc_use(&cst.root, &cst.tokens, text) {

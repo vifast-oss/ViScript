@@ -45,7 +45,7 @@ impl<'a> Lowerer<'a> {
             return e;
         }
         // ST-26: `str.split(…)`, `list.sort(…)` — **tên đầy đủ** `std.<module>.<fn>` khi tệp đã
-        // `use std.<module>`; gọi vào tên đã biết nhưng hoãn ⇒ `VS0301` "chưa hỗ trợ (VS1b)".
+        // `use std/<module>`; gọi vào tên đã biết nhưng hoãn ⇒ `VS0301` "chưa hỗ trợ (VS1b)".
         // **ST-302 (#8)**: `Type.from_json(j)` — gọi **tĩnh** phương thức sinh trên
         // tên kiểu (không có receiver). Hạ thẳng `Call(Var(sym))` như hàm thường.
         if let HExpr::Field {
@@ -160,7 +160,7 @@ impl<'a> Lowerer<'a> {
                     return self.std_call_named(m.clone(), f.clone(), args, named, span);
                 }
                 // **ST-327d (#24)**: tiền tố là module std đã biết nhưng tệp **không**
-                // `use std.<m>` ⇒ báo `VS0301` tĩnh (cùng đường `check`/`run`) thay vì
+                // `use std/<m>` ⇒ báo `VS0301` tĩnh (cùng đường `check`/`run`) thay vì
                 // âm thầm hạ tên trần rồi trap `VS0501` lúc chạy. Tên đã bind (sym Some)
                 // là biến/user module thường ⇒ giữ nguyên, không báo oan.
                 if let HExpr::Var {
@@ -170,7 +170,7 @@ impl<'a> Lowerer<'a> {
                 } = &**base
                 {
                     // Chế độ lệnh (`.vish`) tự phân giải builtin như `time.now()` —
-                    // không áp luật `use std.*` ở đây (ST-327d).
+                    // không áp luật `use std/<m>` ở đây (ST-327d).
                     // **ST-409e (`ADR-014` #143)**: dưới `Strict`, `lower_var_use` đã báo
                     // đúng thông điệp "module `std.<m>` chưa được `use`" ⇒ ở đây **im** để
                     // không phát trùng hai `VS0301` cho cùng một lần dùng tên.

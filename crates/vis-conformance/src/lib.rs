@@ -134,7 +134,7 @@ pub fn chay_hai_engine(src: &str) -> (RunOutput, RunOutput) {
     let lex = vis_syntax::lex(src, vis_syntax::Mode::Script);
     let p = vis_syntax::parse(src, vis_syntax::Mode::Script);
     assert!(p.diagnostics.is_empty(), "parse lỗi: {:?}", p.diagnostics);
-    // `use std.<mod>` là module Rust (không phải tệp) — nạp như loader CLI.
+    // `use std/<mod>` là module Rust (không phải tệp) — nạp như loader CLI.
     let opts = vis_types::LowerOptions::default().nap_std_use(&p.cst, &p.text);
     let h = vis_types::lower_with(&p.cst, &lex, opts);
     assert!(h.is_clean(), "lower lỗi: {:?}", h.diagnostics);

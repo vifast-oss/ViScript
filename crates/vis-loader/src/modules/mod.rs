@@ -2,7 +2,7 @@
 //! Nạp **đa tệp** (ST-25, §7.10): giải `use`, cấm vòng, hợp nhất HIR, giữ `dòng:cột` theo **tệp thật**.
 //!
 //! Mô hình: mỗi tệp là **một module**; `use ./util` nhập item `pub` của `util.vis` cùng thư mục;
-//! `use std/x` ⇒ `VS0701` ("std chưa có — ST-26"); `use pkg.<tên>[.<module>]` (ST-71) đọc gói đã cài
+//! `use std/x` ⇒ `VS0701` ("std chưa có — ST-26"); `use pkg/<tên>[/<module>]` (ST-71) đọc gói đã cài
 //! từ `.vis/pkg/` **theo `vis.lock`**, kiểm **sha** nội dung lúc nạp — lệch ⇒ `VS0701` "gói bị sửa".
 //!
 //! Thứ tự **tất định**: hậu duyệt DFS theo thứ tự `use` trong nguồn (không phụ thuộc `read_dir`), mỗi

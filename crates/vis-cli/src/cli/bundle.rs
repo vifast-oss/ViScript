@@ -2,7 +2,7 @@
 //! **ST-711 (VD-762)** — `vis bundle`: đóng gói chương trình nhiều tệp thành **một** tệp.
 //!
 //! Phase 1 (`kind = 1`) là **archive nguồn**: giữ nguyên văn bản từng tệp đã nạp (kể cả tệp
-//! `use pkg.*` + `vis.lock`) để `vis run app.visb` giải nén ra thư mục tạm rồi chạy lại chính
+//! `use pkg/...` + `vis.lock`) để `vis run app.visb` giải nén ra thư mục tạm rồi chạy lại chính
 //! binary `vis` với **nguyên** cờ/argv — nhờ vậy caps/async/chẩn đoán/`.vish` giữ đúng 100% ngữ
 //! nghĩa, không cần HIR lúc chạy. Phase 2 (`kind = 2`, bytecode) dùng chung khung này.
 //!
@@ -446,7 +446,7 @@ fn usage_text() -> &'static str {
     "dùng: vis bundle <tệp.vis|tệp.vish> [-o <ra.visb>] [--force]\n  \
      vi   vis bundle --verify <gói.visb>   kiểm toàn vẹn (sha256/định dạng), không chạy\n  \
      vi   vis bundle --list <gói.visb>     liệt kê `<rel>\\t<số byte>` từng tệp\n  \
-     đóng gói cả đồ thị module (kể cả `use pkg.*` + vis.lock) thành một tệp `.visb`\n  \
+     đóng gói cả đồ thị module (kể cả `use pkg/...` + vis.lock) thành một tệp `.visb`\n  \
      chạy lại: vis run <ra.visb> [-- <đối số>]\n"
 }
 

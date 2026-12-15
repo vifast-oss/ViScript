@@ -213,7 +213,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     }
     // **ST-72b (VD-103/VD-106)**: quyền theo `cap` của `main` + `--grant`.
     // **ST-130 (VD-124)**: khối `quyen::tao` **dời xuống sau** `modules::load_with` — chế độ siết mặc
-    // định phụ thuộc **đồ thị import** (có `pkg.*` hay không).
+    // định phụ thuộc **đồ thị import** (có `pkg/...` hay không).
     let mut ds_cap = quyen::ds_cap(&text, che_do);
     if !nguon_chuoi && !stdin_ra && ma_nguon.is_none() {
         crate::cli::du_an::ap_caps_tu_vis_toml(

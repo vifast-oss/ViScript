@@ -67,7 +67,7 @@ struct GoiYSua {
     end: usize,
 }
 
-/// **ST-756a (VD-790)** — gợi ý chèn `use std.<m>` khi gặp `VS0301` dạng
+/// **ST-756a (VD-790)** — gợi ý chèn `use std/<m>` khi gặp `VS0301` dạng
 /// "module `std.<m>` chưa được `use`". Mẫu thông điệp do `vis-types` sinh (có test khoá mẫu);
 /// nếu mẫu đổi, chỉ mất gợi ý, không đổi chẩn đoán. Chèn sau khối dòng trống/chú thích `#` đầu tệp.
 fn goi_y_use_std(

@@ -702,7 +702,7 @@ impl<'a> Lowerer<'a> {
                 // Trước ST-130, tệp vừa `use pkg.*` (⇒ Strict) vừa `use std/fs` bị `VS0301` ở `fs`,
                 // tức chương trình dùng gói **không thể** chạm fs/net ⇒ không kiểm được VD-124.
                 // **ST-409e (`ADR-014` #143)**: chế độ **lệnh** (`.vish`) tự phân giải module
-                // `std.*` (`time.now()`, `fs.exists(…)`) nên không áp luật `use std.<m>` ở đây —
+                // `std.*` (`time.now()`, `fs.exists(…)`) nên không áp luật `use std/<m>` ở đây —
                 // nếu không, mọi dòng ViShell hợp lệ sẽ bị `VS0301` oan dưới `Strict`.
                 let la_module_std = (self.opts.ns_imports.is_empty()
                     && self.opts.std_mods.iter().any(|m| m == name))
@@ -717,7 +717,7 @@ impl<'a> Lowerer<'a> {
                 {
                     // ST-25: nếu tên **có** ở module khác thì nêu tên module và lý do bị chặn.
                     // **ST-409e (`ADR-014` #143)**: tên trùng module `std` (`fs`, `net`, …) nhưng tệp
-                    // chưa `use std.<name>` ⇒ nêu đúng nguyên nhân "module chưa được `use`" (một
+                    // chưa `use std/<name>` ⇒ nêu đúng nguyên nhân "module chưa được `use`" (một
                     // chẩn đoán duy nhất; nhánh `Field` không báo lại khi đang `Strict`).
                     let msg = match self.module_cua_ten(name) {
                         Some(m) => format!(
