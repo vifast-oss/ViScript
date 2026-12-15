@@ -10,7 +10,7 @@ New here? Follow this order:
 | 1 | [Getting started](getting-started.md) | Install with `visup`, run your first program, the exit-code table |
 | 2 | [Syntax tour](tour.md) | Variables, types, units, `Option`/`Result`, `enum`/`match`, traits, concurrency |
 | 3 | [CLI reference](cli.md) | Every `vis` command and the `--lang` / capability flags |
-| 4 | [Standard library overview](stdlib-overview.md) | Map of the 29 modules / 457 functions |
+| 4 | [Standard library overview](stdlib-overview.md) | Map of the 29 modules / 461 functions (main; v0.7.0 froze 457) |
 
 You can also try everything in the browser without installing anything:
 the [playground](https://viscript.vifast.org/en/playground) runs the
@@ -19,4 +19,4 @@ same language in WebAssembly, with diagnostics in English.
 The normative specification is [`../SPEC.md`](../SPEC.md) (and the lexical
 spec [`../SPEC-lex.md`](../SPEC-lex.md)); these guides are introductions, not
 the spec. Release `v0.7.0` froze the public standard-library API at
-457 functions across 29 modules (`API-STD = 457`; 420 at the `v0.6.0` release).
+The `v0.7.0` release froze 457 functions across 29 modules; `main` now has 461 (`API-STD = 461`, ST-975/VD-922; 420 at the `v0.6.0` release).

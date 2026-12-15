@@ -13,9 +13,11 @@
 args.help	(str, list[str]) -> str
 args.parse	(list[str], list[str]) -> Result[Json, Error]
 base64.decode	(str) -> Result[list[int], Error]
+base64.decode_bytes	(str) -> Result[bytes, Error]
 base64.decode_str	(str) -> Result[str, Error]
 base64.decode_url	(str) -> Result[list[int], Error]
 base64.encode	(list[int]) -> Result[str, Error]
+base64.encode_bytes	(bytes) -> str
 base64.encode_str	(str) -> str
 base64.encode_url	(list[int]) -> Result[str, Error]
 bit.band	(int, int) -> int
@@ -30,6 +32,7 @@ bytes.ends_with	(bytes, bytes) -> bool
 bytes.from_hex	(str) -> Result[bytes, Error]
 bytes.from_list	(list[int]) -> Result[bytes, Error]
 bytes.from_str	(str) -> bytes
+bytes.get	(bytes, int) -> int?
 bytes.hex	(bytes) -> str
 bytes.index_of	(bytes, bytes) -> int?
 bytes.len	(bytes) -> int
@@ -189,6 +192,7 @@ list.find	(list[T], fn(T) -> bool) -> T?
 list.first	(list[T]) -> T?
 list.flatten	(list[list[T]]) -> list[T]
 list.frequency	(list[T]) -> map[T, int]
+list.get_or	(list[T], int, T) -> T
 list.group_by	(list[T], fn(T) -> str) -> map[str, list[T]]
 list.index_of	(list[T], T) -> int?
 list.insert	(list[T], int, T) -> list[T]

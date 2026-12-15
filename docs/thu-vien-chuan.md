@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **457 hàm / 29 module** (`API-STD = 457`, sau `ST-878/VD-904` thêm `time.monotonic_ns`; trước đó `ST-877/VD-901` thêm module `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; trước đó `ST-876/VD-900` thêm `sqlite.transaction`/`sqlite.as_bool`/`sqlite.row_map`; trước đó `ST-875/VD-899` thêm module `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; trước đó `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; trước đó `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
+Mốc hiện tại trên `main`: **461 hàm / 29 module** (`API-STD = 461`, sau `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó `ST-878/VD-904` thêm `time.monotonic_ns`; trước đó `ST-877/VD-901` thêm module `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; trước đó `ST-876/VD-900` thêm `sqlite.transaction`/`sqlite.as_bool`/`sqlite.row_map`; trước đó `ST-875/VD-899` thêm module `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; trước đó `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; trước đó `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
 `ST-774/VD-808` thêm `list.dedup`, `ST-762/VD-796` thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
@@ -91,7 +91,7 @@ bằng `vis bench` (đo trong tiến trình, `--warmup`/`--iters`/`--samples`, b
 | Module | Nhóm | Số hàm | Hàm tiêu biểu |
 |---|---|---|---|
 | `std.str` | Chuỗi Unicode | 61 | `split`, `split_once`, `split_inclusive`, `split_terminator`, `split_whitespace`, `trim`, `reverse`, `remove_prefix`, `remove_suffix`, `replace`, `pad_left`, `pad_right`, `center`, `parse_int`, `parse_float`, `parse_bool`, `chars`, `from_chars`, `lines`, `matches`, `rfind`, `slice`, `to_fixed`, `is_alphabetic`, `escape_html` |
-| `std.list` | Danh sách | 54 | `sort`, `sort_by`, `min_by`/`max_by`, `remove_at`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `count`, `take_while`, `drop_while`, `any`, `all`, `chunk`, `chunks_exact`, `flatten`, `unique`, `dedup`, `zip`, `reduce`, `mean`, `take_last`, `frequency`, `group_by`, `partition` |
+| `std.list` | Danh sách | 55 | `sort`, `sort_by`, `min_by`/`max_by`, `remove_at`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `count`, `take_while`, `drop_while`, `any`, `all`, `chunk`, `chunks_exact`, `flatten`, `unique`, `dedup`, `zip`, `reduce`, `mean`, `take_last`, `frequency`, `get_or`, `group_by`, `partition` |
 | `std.map` | Ánh xạ | 14 | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key`, `from_entries` |
 | `std.path` | Đường dẫn thuần chuỗi | 17 | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_abs`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
 | `std.fs` | Tệp/thư mục | 35 | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_lines_stream`, `read_bytes`, `read_raw`, `walk`, `glob`, `write`, `write_bytes`, `write_raw`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `replace`, `write_lines`, `temp_dir`, `temp_file` |
@@ -103,11 +103,11 @@ bằng `vis bench` (đo trong tiến trình, `--warmup`/`--iters`/`--samples`, b
 | `std.url` | URL/query | 6 | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
 | `std.regex` | Regex (`regex-lite`) | 11 | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
 | `std.math` | Toán | 44 | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `atan2`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, `exp2`, `ln`, `log2`, `log10`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
-| `std.bytes` | Byte thô | 24 | `from_str`, `from_list`, `from_hex`, `to_str`, `list`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of`, `read_u16_le/be`, `read_u32_le/be`, `read_u64_le/be`, `write_u16_le/be`, `write_u32_le/be`, `write_u64_le/be` |
+| `std.bytes` | Byte thô | 25 | `from_str`, `get`, `from_list`, `from_hex`, `to_str`, `list`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of`, `read_u16_le/be`, `read_u32_le/be`, `read_u64_le/be`, `write_u16_le/be`, `write_u32_le/be`, `write_u64_le/be` |
 | `std.bit` | Phép bit 64-bit bù hai | 7 | `band`, `bor`, `bxor`, `bnot`, `shl`, `shr`, `ushr` |
 | `std.crypto` | Băm/HMAC + CSPRNG | 12 | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode`, `random_bytes`, `random_token`, `uuid_v4` |
 | `std.hash` | Checksum (không mật mã) | 1 | `crc32` (CRC-32 IEEE, cùng giá trị Python `zlib.crc32`) |
-| `std.base64` | Base64 | 6 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str` |
+| `std.base64` | Base64 | 8 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str`, `encode_bytes`, `decode_bytes` |
 | `std.env` | Môi trường | 10 | `get`, `get_or`, `require`, `has`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
 | `std.io` | Vào/ra | 5 | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
 | `std.args` | Tham số CLI | 2 | `parse`, `help` |
@@ -119,7 +119,7 @@ bằng `vis bench` (đo trong tiến trình, `--warmup`/`--iters`/`--samples`, b
 | `std.rand` | Ngẫu nhiên | 8 | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
 | `std.semver` | SemVer 2.0.0 | 2 | `is_valid`, `compare` |
 | `std.term` | Terminal/màu/bảng | 4 | `supports_color`, `paint`, `table`, `width` |
-| **Tổng** | **29 module** | **457** | `vis doc --std` in toàn bộ chữ ký |
+| **Tổng** | **29 module** | **461** | `vis doc --std` in toàn bộ chữ ký |
 
 Tra cứu nhanh toàn bộ chữ ký: `vis doc --std` (hoặc `--format html --out api/` để có trang
 tĩnh). Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng `std.*` trong
@@ -1054,7 +1054,7 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
    chẩn đoán runtime** và ghi rõ mã nào đã dịch; theo `VD-858` mã chưa dịch fallback
    **im lặng** bằng câu tiếng Việt gốc (không marker `[chưa dịch: vi]`) cho `v0.5.1`.
    Hiện `VIS_LANG`/`[diagnostics] lang` đã phủ `vis explain`, `cause`/`fix`
-   của `vis check --with-help` (ST-785/ST-792/ST-796) và `message` của 17 mẫu `MsgId`
+   của `vis check --with-help` (ST-785/ST-792/ST-796) và `message` của 26 mẫu `MsgId` (ST-825 + ST-955/963, VD-919)
    ở `check`/`run` (ST-825); **chưa** phủ trap runtime và emitter còn lại.
 
 Trong lúc chờ, `vis explain --lang vi|en|ja|zh|ko` là đường tra cứu **đã có** cho 59 mã; dùng

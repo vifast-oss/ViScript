@@ -30,9 +30,11 @@
   log `EXEC` với `proc.run`; ghi stdin ở thread riêng rồi đóng; stderr kế thừa; stdout trả
   `stream[str]` lười từng dòng (bỏ `\r\n`/`\n`; dòng cuối không newline vẫn nhận).
 - Thiếu host ⇒ `VS0604`; bị từ chối quyền (`VS0604`) ⇒ trap; lỗi spawn ⇒ `Err(Error)` dữ liệu;
-  frame async ⇒ `Err(Error)` (không block scheduler). Không áp timeout của `run`; timeout do
-  tiến trình cha/stream kết thúc. Reader `ProcLines` wait/reap ở EOF và kill+wait khi stream bị
-  drop sớm (`take(2)` không để lại tiến trình con).
+  frame async ⇒ `Err(Error)` (không block scheduler). Không áp **hạn sống toàn phiên** của `run`;
+  mỗi lần kéo chờ tối đa `timeout_ms` (env `VIS_CMD_TIMEOUT_MS`, cùng ngưỡng với `run`) mà không có
+  dòng mới thì giết con và báo lỗi — hạn idle giữa hai dòng (VD-915, bổ sung cho ADR này). Sau EOF
+  con được cho tối đa thêm `timeout_ms` để tự thoát rồi mới bị giết; stream vẫn kết thúc khi
+  EOF/drop và `take(2)` không để lại tiến trình con.
 - `StreamSrc::Lines` mang nhãn nguồn (`fs.read_lines_stream`/`proc.spawn`) để trap lỗi giữa luồng
   nêu đúng tên gọi.
 

@@ -12459,3 +12459,408 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   6. **Minh bạch:** lần smoke đầu đỏ do 3 lỗi kịch bản smoke ngoài repo (`smoke-body.sh` gọi shim với `VIS_HOME` sạch; `smoke-windows.ps1` đường dẫn tương đối cho `.NET WriteAllText`; cleanup `rm -rf` store read-only; `ssh mps@mps` trả mã 0 giả nên đổi sang `bin/vis-remote`), đã sửa script và chạy lại sạch 3 máy; không sửa artifact/tag/Release sau khi tạo.
 - **Bất biến**: `0 unsafe`, `0` dep Cargo ngoài mới, `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `FastOp <= 32 B`, `API-STD = 457/29`, `API-CODES = 59`, `R8 = 37/40`, R1-mềm **0 mục**, max `src/` 995 dòng (`crates/vis-types/src/tyck/expr/goi.rs`), `QUEUE = 1421`.
 - **Tiếp theo**: `[ST-00]` đồng bộ R183/VD-912/sổ; dừng chờ Agent 0/chủ dự án duyệt hậu phát hành `v0.7.0`; không tự mở sóng phát triển mới hay nhảy `v1.0.0`.
+
+### VD-913 — Chốt sóng cứng hoá hậu `v0.7.0` ST-883..984: vá đúng đắn/bảo mật, trần tài nguyên, cache lớp 1, memo DAG, siết ST-935/939, ghi nguyên tử gói ST-949, chẩn đoán/HTTP/API gap/GC/nội suy và sửa lặt vặt ST-984 (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: sau phát hành `v0.7.0` Latest (`ST-882` DONE, `R183`, `VD-912`), các lát
+  ST-883..984 vào thẳng `main` (không mở hàng QUEUE trước — ghi nhận trung thực tại đây;
+  số trống 891/892/894/895 không cấp hàng). Đợt `[ST-00]` này chốt sổ hồi tố: 70 commit ST
+  (2026-12-15..16) + commit sổ cục bộ `35769304` (đã cập nhật mốc max `src/` 997 dòng
+  `map.rs` sau ST-928 ở cả ba neo ACTIVE/ROADMAP/STATE). Chi tiết từng lát ở QUEUE
+  ST-883..984 và `R184`.
+- **Kết quả** (theo nhóm; hash đầy đủ trong QUEUE/R184):
+  1. **Vá đúng đắn/bảo mật hậu phát hành** (ST-883 `f02e0174`: HTTP retry idempotent,
+     Content-Length trùng, gzip đa member, bỏ header nhạy cảm khi redirect khác origin;
+     chặn registry `http://`, store tự lành nhưng giữ `VS0707`; gốc gói symlink/path thoát
+     biên), ST-889 (`70bb62c6` sửa lỗi hệ gói v2), ST-890 (`fa7f9de5` parser TOML/JSON/tar,
+     sparse cache, ghi lock, GC grace), ST-896 (`691ce47c` deps index-archive, known-roots,
+     offline cache, khoá publish, rollback nguyên tử), ST-898 (`23da40fb` rò bí mật khi đóng
+     gói, entry lock, USTAR dài, trần nén, cache nguyên tử, GC mtime tương lai).
+  2. **Chặn tràn stack & trần tài nguyên**: ST-886 (`42f381ca` độ sâu cú pháp 128, chiều cao
+     CST 192, chuỗi module 128 — trả `VS0201` thay vì abort), ST-893 (`c61e4767` đệ quy
+     await/spawn/TOML, lexer O(n²), trần REPL, cứng hoá `parse_voi`), ST-897 (`230fb5fa`
+     trần ghép/thay chuỗi, bytes, list, stream; sửa panic range `i64::MAX`), ST-899
+     (`7b9f2822` tràn đệ quy nội suy, chỉ mục tên O(1), repr bytes, thụt lề fmt `set{}`).
+  3. **Tin cậy chuỗi cung ứng**: ST-887 (`c30fb502` vis-up chỉ HTTPS trừ loopback, manifest
+     `visup-channel2` kiểm chặt, installer cổng HTTPS/loopback), ST-888 (`086b7195` thành viên
+     `std.*` dùng như giá trị — **đổi nhãn `PHIEN_BAN` thêm hậu tố `-st888stdvalue`, ghim
+     `75e96d0d…`, buộc cache cũ tự vô hiệu**; trần dòng stream 8 MiB dùng chung), ST-885
+     (`2686b082` tài liệu hậu v0.7.0 khớp mã nguồn — sổ tự sửa trong lát này, đợt `[ST-00]`
+     chỉ chốt số), ST-884 (`4d3ebe0c` đo lại `map_build` bằng µs, `json.decode`/
+     `map.insert_str` nhanh hơn không hồi quy).
+  4. **Cache bytecode lớp 1** (ST-907 `436ff15c`: chặn symlink, `create_new`, mode
+     0700/0600, trần 64 MiB, dọn tmp mới) — phần toàn vẹn lớp 2 (MAC) chưa đóng, xem VD-916.
+  5. **LSP**: ST-913 (`0df831c1` vòng đời: `-32602` tập trung, chặn sau shutdown/initialize
+     lại, fallback root, Content-Length trùng, trần quét 16 MiB) và ST-930 (`98ec42c7` +
+     `274ccbd4`: `selectionRange` thiếu params ⇒ `-32602`, `doc_tep` trần cứng 16 MiB;
+     cache fallback rename Windows an toàn, chặn đích không-phải-file-thường, thu hẹp mẫu
+     dọn tmp, test symlink không vacuous).
+  6. **Hiệu năng CST/core**: ST-923 (`f091e39a` + `240aae51`: `attach_comments` một lượt
+     tuyến tính kèm dự phòng oracle cũ khi cây dựng tay vi phạm bất biến; test laminar +
+     bốn ca biên — cùng luật với oracle, không đổi byte render), ST-928 (`3ffe1102`: memo
+     DAG theo cặp con trỏ Rc cho `eq_value`/`bam_khoa`, giữ nguyên ngữ nghĩa NaN/cùng-Rc và
+     hợp đồng `eq ⇒ cùng băm`; `show` không đổi một byte).
+  7. **Đợt siết bảo mật ST-935/ST-939**: xem **VD-917** (commit ST-935 `045d3086`,
+     `f1415967`, `9028b6ad`; ST-939 `2a0d160c`, `eb6c1cb7`, `174e805c` và fixture
+     `a347cb93`).
+  8. **Ghi nguyên tử cho gói** (ST-949): xem **VD-918**.
+  9. **Chính sách chữ ký URL A2 của ST-922** (`80f7341e`): xem **VD-914**.
+ 10. **Hiệu năng nhỏ ST-954/ST-960**: năm lát một-buffer đều byte-identical (attach
+     early-empty + `Vec<bool>`, render `for_each_leaf`, `csv.encode` một buffer, fmt
+     pattern một lượt, `show_into` kèm corpus chốt trước refactor — rà soát độc lập
+     `st971`: không lỗi trên Thấp; `cst.rs` 976 dòng vào watch-list sát trần; `68f92ff6` bổ
+     sung SPDX).
+ 11. **HTTP khung hình ST-953** (H0/H1/H2/H4 + `2cc09e3a` `DocChunked::than`), **chẩn đoán
+     ST-955/956/963** và **proc.run ST-950 Phần A**: xem VD-919, VD-920, VD-921.
+ 12. **Bù API gap ST-975**: `Option.unwrap`/`Result.unwrap`/`Result.unwrap_err` và
+     4 StdId mới, API-STD **457→461**; siết `url.parse` port 0..=65535: xem VD-922.
+ 13. **Nội suy chuỗi ST-945** (quote-aware, offset-map, ngăn xếp): xem VD-923.
+ 14. **GC Pha 1A/1B ST-966** (cache cây-con, trần summary 128 + fallback, cắt lặp theo gốc): xem VD-924.
+ 15. **Sửa lặt vặt và lưới test ST-984** (HTTP HEAD/no-body, tmp publish/vendor/sua_toml,
+     test chẩn đoán/locale/proc.run, alias kiểu clippy): xem VD-925.
+- **Bất biến**: `0 unsafe`, `0` dep Cargo ngoài mới (ngoại lệ duy nhất `regex-lite` từ
+  VD-521), `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `API-STD = 461/29`,
+  `API-CODES = 59`, `R8 = 37/40`, R1-mềm **0 mục**, max `src/` 997 dòng
+  (`crates/vis-core/src/value/map.rs`). 64/70 commit ST của sóng có thân trống — kết quả
+  cổng của các lát đó do đợt `[ST-00]` tự chạy lại tại HEAD chốt và ghi vào R184/QUEUE,
+  không chép từ subject.
+- **Tiếp theo**: `[ST-00]` đồng bộ sổ (commit này) → `R184`; các hàng mở ST-950b (mở khoá
+  bằng VD-915 + sửa ADR-031 trong đợt sổ này), ST-972 (HTTP H3) thi công ở sóng sau;
+  [XÁC NHẬN A0: duyệt khung hậu phát hành `v0.8`/`v1.0` trước khi mở sóng tính năng mới].
+
+### VD-914 — Chốt chính sách chữ ký nguồn `url+`/`github:` (A2/U1′): chỉ `--require-sig` mới ép, sửa verify `duoc_mien=true` (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: `VD-907` mục 4 chốt chính sách chữ ký cho **registry**; `ADR-026` §2.2 mô tả
+  `[trust].keys` là khoá tin cậy *của registry* và §2.4 mục 2 định nghĩa mô hình tin cậy của
+  nguồn `url`/`github:` là ghim `archive_sha256`/`tree_sha256` vào `vis.lock`. Đối chiếu
+  ST-905/ST-914 cho thấy đường URL lệch chính sách ở ba điểm: cài từ lock không gọi kiểm
+  chữ ký nào và không truyền `require_sig`/`allow_unsigned_local` vào `Catalog`; `verify` chỉ
+  kiểm khi `sig.is_some()` với `duoc_mien=true` cứng nên cả chữ ký giả (khi không khoá +
+  `--require-sig`) lẫn dep không chữ ký đều qua; fast-path gói-đã-có-trong-kho/vendor bỏ qua
+  mọi kiểm khi không cần tải. Toàn vẹn nội dung không hở (`archive_sha256`/`tree_sha256` vẫn
+  đối chiếu ở `tai_noi_dung_url`) — đây là bất nhất quán chính sách xuất xứ.
+- **Quyết định** (thi công ST-922 `80f7341e`):
+  1. **Công thức cho `url+`/`github:` (A2/U1′)**: `can_ky = require_sig`;
+     `duoc_mien = !require_sig || (allow_unsigned_local && la_loopback(url))`, thực thi qua
+     một helper duy nhất `kiem_chu_ky_url` bọc `kiem_chu_ky_goi` sẵn có, không sửa helper cũ.
+     Mặc định không khoá/không cờ đi qua như cũ; có khoá nhưng không `--require-sig` thì dep
+     URL không chữ ký vẫn đi qua (chấp nhận có chủ đích theo mô hình hash-ghim của `ADR-026`
+     §2.4); `--require-sig` thiếu khoá hoặc thiếu chữ ký ⇒ `VS0708`; có `sig` ghim + có khoá
+     ⇒ xác minh thật; loopback + `--allow-unsigned-local` được miễn.
+  2. **Ba điểm ép nhất quán**: `verify` (`lenh_verify`) áp công thức mới cho mọi gói `url+`
+     kể cả khi vắng `sig`, thay nhánh cũ `else if sig.is_some()` + `duoc_mien=true`; đường
+     tải qua `url_pkg::tai_noi_dung_url` sau khi đối chiếu hash/entry; `cai_tu_khoa` kiểm một
+     lần ngay sau trích `tree_sha256` nên cả fast-path đích-đã-có-trong-kho lẫn vendor cục bộ
+     đều không bỏ qua chính sách. Nguồn `registry+` giữ công thức `VD-907`; `path+` tiếp tục
+     miễn kiểm.
+  3. **Tồn dư ghi nhận**: fast-path trong kho của nguồn `registry+` vẫn bỏ qua kiểm chữ ký
+     như trước (ST-939 đóng fast-path kho/vendor); việc siết registry ở fast-path là thay đổi
+     ngữ nghĩa riêng, cần phiếu/VD riêng nếu làm.
+- **Bất biến**: `0 unsafe`, `0` dep Cargo ngoài mới, không đổi khuôn `vis.lock` v4/`VBC1 VERSION = 2`,
+  không đổi chữ ký thông điệp `vispkg-sig2`, `API-STD = 461/29`, `API-CODES = 59`, `R8 ≤ 40`, R1-mềm **0 mục**.
+- **Tiếp theo**: câu chính sách đã bổ sung vào `ADR-026` §2.4; ST-922 B2/B3 đã land.
+
+### VD-915 — Chốt `proc.spawn` áp hạn idle giữa hai dòng (không hạn sống toàn phiên), bổ sung ADR-031 §2 (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: `ADR-031` (`VD-901`, ACCEPTED) mục 2 chốt `proc.spawn` là đường streaming dài
+  hạn và ghi *"Không áp timeout của `run`; timeout do tiến trình cha/stream kết thúc"*, với
+  `ProcLines` kill+wait khi stream bị drop sớm. Thực tế từ ST-900: `next_line` đọc ống đồng bộ
+  không hạn — tiến trình con im lặng (vd `sleep`) làm lần kéo treo vô hạn, kể cả khi đặt
+  `VIS_CMD_TIMEOUT_MS` vì caller đang block bên trong `next_line`; `wait()` trần sau EOF cũng
+  treo khi con đóng stdout rồi chưa thoát. Hai brief ST-914 hội tụ khuyến nghị **idle** thay
+  vì hạn sống toàn phiên: hạn toàn phiên sẽ cắt oan stream chảy đều dài hạn (tail log, build)
+  trong khi vẫn phải cho phép một hạn nào đó để diệt treo không hồi phục.
+- **Quyết định**:
+  1. **Nghĩa idle chính xác**: mỗi lần kéo, `next_line` chờ tối đa `timeout_ms` (env
+     `VIS_CMD_TIMEOUT_MS`, mặc định 10 000, cùng ngưỡng với `proc.run`) để nhận dòng mới; quá
+     hạn ⇒ giết + reap con ngay và trả lỗi thành trap `VS0501` nhãn `` `proc.spawn` ``. Thời
+     gian chờ chỉ tính **khi đang kéo** (consumer chưa kéo thì không hẹn giờ; dòng đã vào hàng
+     đợi được giao ngay).
+  2. **Các đường kết thúc giữ nguyên kết hợp**: EOF sạch vẫn trả `Ok(None)` nhưng con được cho
+     tối đa thêm `timeout_ms` để tự thoát rồi mới giết (`cho_chet`); bỏ stream sớm vẫn
+     kill+wait qua `Drop` như `ADR-031` (`take(2)` không để lại tiến trình con); lỗi giữa
+     luồng giết con ngay trong `next_line`. Hàng đợi đọc có chặn ngược (`sync_channel(16)`),
+     trần mỗi dòng 8 MiB giữ nguyên.
+  3. **Đi kèm trong cùng lát thi công**: `proc.run` đọc stdout/stderr bằng hai reader thread
+     từ ngay sau spawn với trần 8 MiB mỗi chiều, drain-and-discard khi vượt trần rồi báo
+     `Err` `VS0501` rõ chiều/stage thay vì timeout oan (đã land ở ST-950 Phần A `4c82e3df`,
+     VD-921); hạn chót tính bằng `checked_add` chống tràn khi env cực lớn. Giết cả cây tiến
+     trình (cháu giữ ống) và join-reader-có-hạn là nợ riêng.
+  4. **Không thêm bề mặt cấu hình mới**: không env riêng cho spawn (`VIS_SPAWN_TIMEOUT_MS` bị
+     loại ở ST-914); đường thoát cho tiến trình lặng quá hạn một cách hợp lệ là nâng
+     `VIS_CMD_TIMEOUT_MS` ở tầng tiến trình điều hành.
+- **Bất biến**: `0 unsafe`, `0` dep Cargo ngoài mới, không đổi trait `Ngoai`/`LineReader`,
+  không đổi chữ ký `proc.spawn`/`proc.run`, `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
+- **Tiếp theo**: câu `ADR-031` §2 đã sửa trong cùng đợt sổ này, mở khoá **ST-950b** (hàng READY).
+
+### VD-916 — Ghi nhận tồn dư mở: toàn vẹn cache bytecode lớp 2 (MAC) chưa đóng; giới hạn đã biết của ST-907 lớp 1 (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: ST-900 (F1) tái hiện hai kịch bản đầu độc bytecode cache: (1) trồng symlink
+  tmp/tệp đích để ghi đè tệp nạn nhân hoặc khiến cache đọc theo symlink; (2) thay **trực
+  tiếp** tệp `.vbc` thường bằng bytecode hợp cấu trúc đã vá trường plaintext `source_hash`
+  (offset 6) — bản vá qua vì `nap_tu_bytes_kiem` chỉ đối chiếu `source_hash` rồi tin kiểm cấu
+  trúc `load_verified_with_fee`, không có MAC/chữ ký toàn tệp. ST-907 (commit `436ff15c`, lớp 1)
+  đã đóng các kịch bản trồng-trước: chặn symlink ở thư mục cache/tệp đích/tmp trên cả đường
+  đọc–ghi–xoá, ghi tmp duy nhất bằng `create_new`, mode `0700`/`0600` trên Unix, ghi nguyên tử
+  kèm `sync_all`, trần **64 MiB** cho đọc lẫn ghi, lớp canonical thư mục cache thứ hai, dọn
+  được tmp mồ côi của khuôn mới; mọi từ chối đều fail-closed theo chiều bỏ qua cache.
+- **Quyết định**:
+  1. **Lớp 2 còn mở**: chống kịch bản (2) cần bọc artifact trong khuôn cache riêng
+     `MAGIC||MAC32||bytes` với MAC khoá bằng secret người dùng (tệp `0600` sinh từ CSPRNG cạnh
+     thư mục cache), không đổi `VBC1 VERSION = 2`, và bump `PHIEN_BAN` đúng một lần theo
+     VD-129. Đây là việc kiến trúc riêng (nhất là nơi chứa secret trên Windows) cần quyết định
+     Agent 0 riêng trước khi code.
+  2. **Giới hạn còn lại của lớp 1 phải nêu trung thực**: (a) kẻ tấn công thay tệp thường + vá
+     `source_hash` vẫn qua 100% cho tới khi có lớp 2 — điều kiện là ghi được vào thư mục cache
+     của nạn nhân; (b) TOCTOU cùng-thư-mục trong lúc đọc/ghi chưa đóng hẳn được bằng Rust std
+     không dep/`unsafe`; (c) trên Windows mode `0700`/`0600` không áp được, bề mặt bảo vệ dựa
+     vào ACL thư mục người dùng.
+  3. **Ranh giới của chính lớp 2 khi làm**: secret nằm trong cùng cây thư mục cache nên kẻ
+     cùng-uid đọc được secret thì vẫn qua mặt được MAC — lớp 2 chặn user-khác/thư-mục-dùng-chung
+     và hỏng hóc vô ý, không phải biên tin cậy chống chính chủ tài khoản.
+- **Bất biến**: không đổi `VBC1 VERSION = 2` ở cả lớp 1 lẫn thiết kế lớp 2; lớp 1 giữ nguyên
+  chữ ký API `Option`/`bool`/`usize` của đường cache.
+- **Tiếp theo**: lát lớp 2 chờ quyết định Agent 0 về nơi chứa secret đa nền tảng + chấp nhận
+  bump `PHIEN_BAN` một lần.
+
+### VD-917 — Đợt siết bảo mật ST-935/ST-939: `cap[Net]` bỏ tự phát loopback, trần độ sâu JSON 512, trần khuếch đại regex, `fs.temp_*` qua cap ghi, registry kiểm chữ ký trước fast-path, tmp visup/bundle `create_new` (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: sáu lát siết (ST-935 ×3, ST-939 ×3 + fixture `a347cb93`) đổi hành vi thấy được
+  so với `v0.7.0` — cần quyết định truy vết và release-note riêng thay vì chỉ ghi trong VD-913.
+- **Thay đổi hành vi (đây là release-note của đợt)**:
+  1. **`cap[Net]` không còn tự phát loopback** (ST-935 `045d3086`): khi chương trình đã khai
+     `cap[Net]` với host cụ thể, quyền không tự mở thêm loopback; host được chuẩn hoá trước
+     khi đối chiếu. Chương trình dựa vào loopback tự phát phải khai tường minh host loopback.
+  2. **`json.encode` trần độ sâu 512 ở cả hai cửa** (ST-935 `f1415967`): cửa strict trả lỗi
+     dữ liệu khi lồng quá 512; cửa không-nghiêm thay cây con quá sâu bằng `null` để đầu ra
+     vẫn là JSON hợp lệ.
+  3. **Trần khuếch đại đầu ra regex** (ST-935 `9028b6ad`): các họ `replace`/danh sách bị chặn
+     bởi `max(16 MiB, 8×input)` — đầu ra phình quá trần trả lỗi dữ liệu thay vì cấp phát
+     không giới hạn.
+  4. **`fs.temp_dir`/`fs.temp_file` là thao tác ghi** (ST-939 `2a0d160c`): dưới `--strict-caps`,
+     thư mục tạm phải nằm trong một `cap[Dir]` ghi đã khai — chương trình strict dùng temp mà
+     chưa khai cap ghi trên thư mục tạm hệ thống sẽ nhận lỗi quyền `[quyền]`/`VS0604` thay vì
+     chạy thẳng.
+  5. **Registry fast-path kiểm chữ ký trước khi dùng** (ST-939 `174e805c`): kho/vendor có sẵn
+     chỉ được dùng khi chữ ký khớp; fixture HTTP/2 registry HTTPS ký thật được siết lại
+     (`a347cb93`) để khoá hành vi này.
+  6. **Tmp visup/bundle bằng `create_new` + sync** (ST-939 `eb6c1cb7`): bỏ tên tệp tạm đoán
+     được — thay đổi nội bộ, không cần hành động phía người dùng.
+- **Bất biến**: `0 unsafe`, `0` dep mới, `VBC1 VERSION = 2`, `API-STD = 461/29`,
+  `API-CODES = 59` (siết bằng lỗi dữ liệu/`VS0604` sẵn có, không mã mới).
+- **Tiếp theo**: SPEC các hàng `std.net`/`std.json`/`std.regex`/`std.fs` và mục §6 đã đồng bộ
+  theo đúng sáu điểm trên trong đợt `[ST-00]` này.
+
+### VD-918 — Ghi nguyên tử cho gói (ST-949): vendor staging bak-first theo từng gói, publish gom tmp-rename và dọn tmp mồ côi dưới khoá, `sua_toml` ghi nguyên tử dọn tmp khi lỗi ghi (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: bốn commit ST-949 (`8fbe4579` tách `lenh_kho.rs` thành
+  `lenh_kho`/`dong_goi`/`lenh_phat_hanh` thuần cơ học — thân hàm chuyển byte-identical theo
+  rà soát độc lập `st957-st949-review-muse.md`; `82aba461` vendor; `9f91208e` publish;
+  `2d581d4c` `sua_toml`) đóng lỗ hổng mất dữ liệu/để lại tmp khi ghi gói giữa chừng lỗi.
+- **Kết quả**:
+  1. **Vendor**: ghi vào staging theo từng gói rồi đổi tên; đích đã có được đổi sang `bak`
+     trước, lỗi ở bước đổi tên đích thì đích nguyên vẹn, lỗi sau đó hoàn nguyên
+     `bak → đích` best-effort (thông điệp nêu đường dẫn `bak` nếu hoàn nguyên cũng lỗi).
+     ST-984 sau đó siết thêm staging `create_dir` độc quyền + thử tên mới 8 lần và test đích
+     vendor là symlink bị từ chối an toàn (victim nguyên vẹn).
+  2. **Publish**: gom ghi bằng tmp-rename dưới khoá publish và dọn tmp mồ côi; quét tmp
+     fail-safe đúng thiết kế (st957 kết luận không lỗi trên mức Thấp); ST-984 sửa parse pid
+     bằng `rsplit_once(".tmp-")` để tên gói chứa `.tmp-` không làm trượt.
+  3. **`sua_toml` ghi nguyên tử**: ghi qua tệp tạm + rename, dọn tmp khi bước ghi lỗi; ST-984
+     chuyển sang `create_new` + mốc nanos + thử 8 lần + `sync_all` để tránh symlink/đè tên
+     đoán trước.
+  4. Tách tệp giữ `lenh_kho.rs` 531 dòng, `sua_toml.rs` 500 dòng (đo tại HEAD lúc rà soát).
+- **Bất biến**: `0 unsafe`, `0` dep mới, không đổi định dạng `vis.toml`/`vis.lock`,
+  `API-STD = 461/29`. Đây là cứng hoá nội bộ: hành vi người dùng chỉ đổi ở ca lỗi ghi.
+- **Tiếp theo**: dọn ba quan sát Thấp của st957 khi chạm lại các hàm này (một phần đã được
+  ST-984 xử lý).
+
+### VD-919 — Sóng chẩn đoán đa ngữ D1–D4: đóng kín `MsgId` runtime (ST-955), LSP dịch theo locale (ST-956 D2), `vis test/bench --lang` (ST-956 D4), `DivByZero` (ST-963) (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: bốn lát nối tiếp trên họ MsgId của ST-825/VD-858 (thiết kế gộp ở
+  `/tmp/opencode/st948-diaghttp-muse.md` mục D, phân xử ở ST-955 §0 và ST-956 §0).
+- **Kết quả**:
+  1. **D1 (ST-955 `a6970bb0`)**: +8 mẫu (`EnumArgMissing`, `NotAField`, `IndexNegative`,
+     `NotIndexable`, `InvalidIndexAssign`, `WithOnNonRecord`, `OverflowI64`,
+     `ArgTypeMismatch`) — bộ tên của Muse được chọn trọn; 19/19 điểm `value_ops` gắn
+     `.dich()`, hai funnel `kiem_sig` (arity/sai kiểu) và `overflow()` dùng
+     `trap_dich`/`loi_dich` mới. Chuỗi tiếng Việt ở mọi điểm phát giữ nguyên từng ký tự.
+  2. **D2 (ST-956 `b93f04a2`)**: LSP dịch `publishDiagnostics` theo locale của phiên —
+     thứ tự thắng `initializationOptions.lang` → `.locale` → `params.locale` →
+     `VIS_LANG` → `Vi`; chuẩn hoá `en-US` tại lớp LSP (không nới `Lang::parse` toàn cục);
+     không locale ⇒ byte-identical như cũ. Nguồn `[diagnostics] lang` trong `vis.toml`
+     cho LSP chưa làm (cần phụ thuộc vis-pkg) — ghi nợ.
+  3. **D4 (ST-956 `2f7843f3`)**: `vis test`/`vis bench` nhận `--lang` tường minh và chuyển
+     tiếp xuống subprocess `vis run` (cả hai đường test-fn lẫn fixture); thiếu/sai giá trị
+     ⇒ exit 2 đúng khuôn `--cap`. Không cờ ⇒ subprocess tự quyết như cũ.
+  4. **D3 (ST-963 `a24f8b8e`)**: mẫu `DivByZero` [kind, sym] cho đúng 14 điểm VS0502 trong
+     `toan_tu.rs` — phân biệt chia/lấy-dư và dấu `/`/`//`/`%` khi dịch. Tổng sổ mẫu 17→26,
+     điểm runtime gắn MsgId 22→36.
+  5. **ST-984 bổ sung lưới test**: `kiem_sig`/`overflow()` kiểm `MsgId`+args, LSP locale
+     `ja_JP` và locale lạ rơi về Vi, fixture `vis test --lang` và `--lang en` cho overflow;
+     sửa comment số đếm stale.
+- **Bất biến**: không mã VS mới (sổ API-CODES giữ 59), `Trap`/`Diagnostic` không đổi hình
+  dạng, mặc định (Vi) byte-identical tuyệt đối ở mọi điểm phát; rà soát độc lập
+  `st973` + `st974` (D3): không lỗi trên mức Thấp.
+- **Tiếp theo**: các điểm trap còn lại ngoài 36 điểm này dịch bằng câu sổ mã theo mã VS
+  (đường `None` ở `render_chi_tiet`) — gắn mẫu thêm theo từng lát như tiền lệ D1/D3.
+
+### VD-920 — HTTP server/client khung hình H0/H1/H2/H4 (ST-953): đếm header theo dòng, HEAD/204/304 không-thân, bộ giải chunked thuần byte chưa nối runtime, client không treo với đáp không-thân (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: năm commit ST-953 (`e5b41f80` H0 harness, `38528a0e` H1, `17c06c99` H2,
+  `7249414c` H4, `2cc09e3a` bổ sung H2) sửa sai giao thức đã repro ở ST-948 §1.3 mà
+  **không** bật chunked đọc được hay keep-alive ở runtime — phần đó là ST-972 (H3).
+  ST-984 sửa tiếp `Content-Length: 0` cho HEAD kèm mã không-thân.
+- **Kết quả**:
+  1. **H0**: harness E2E truyền engine thật (`--interp` khi interp; VM là mặc định) —
+     các ca parity `[false,true]` từ nay là parity thật, không còn chạy VM hai lần.
+  2. **H1**: đếm giới hạn theo **số dòng** header (101 dòng trùng tên ⇒ 431);
+     `Content-Length` rỗng ⇒ 400 đúng bản chất; `DauYeuCau` lưu `http11`/`giu_ket_noi`
+     tính một lần theo luật client; `dung_dap_co_than` khung hình HEAD (CL đúng độ dài
+     đáp GET, không thân) và 1xx/204/304 (CL 0, không thân kể cả khi handler trả thân) —
+     nhưng runtime vẫn truyền `giu_ket_noi=false` nên mọi đáp vẫn `Connection: close`.
+  3. **H2**: `DocChunked` — máy trạng thái thuần byte ăn-từng-lát
+     (kích thước/dữ liệu/CRLF-sau-dữ-liệu/trailer), trần thân kiểm ngay khi biết kích
+     thước chunk (413 trước dữ liệu), trailer > 64 KiB ⇒ 431, trả `du_lai` sau chunk 0.
+     Commit bổ sung `2cc09e3a`: thêm `DocChunked::than()` (thân đã giải mã tới hiện tại,
+     đầy đủ khi `Xong`; hợp đồng ghi rõ không gọi `doc` tiếp sau `Xong`) và test biên
+     (hàng kích thước 8193 chữ số ⇒ 400, hex tràn u64 ⇒ 400, CRLF sau dữ liệu sai ⇒ 400,
+     trailer thiếu CRLF ⇒ 400); đồng thời giữ **fail-closed cho `Transfer-Encoding:` rỗng**
+     (header hiện diện nhưng không token ⇒ 501 như cũ).
+     Chưa nối runtime: `Transfer-Encoding: chunked` hợp lệ vẫn 501 ở tầng `doc_dau`
+     cho tới ST-972.
+  4. **H4**: client sync và async coi 1xx/204/304 là không-thân (trả ngay thay vì treo
+     tới timeout); chỉ tái dùng kết nối khi sạch byte dư. Hệ quả đã ghi: `http.get()`
+     với 304 không Location trả `Err("HTTP 304")` thay vì treo.
+- **Bất biến**: handler tuần tự và mọi trần hiện hành giữ nguyên; rà soát độc lập
+  `st974`: không lỗi trên mức Thấp (quan sát TE rỗng đã vá ở `2cc09e3a`).
+- **Tiếp theo**: **ST-972 (H3)** — nối `DocChunked`, vòng keep-alive, giữ byte dư
+  pipelining; các câu hỏi đóng băng (`serve_once` ép đóng, chunked-đứng-một-mình,
+  `HAN_IDLE`) chờ A0 chốt trong ADR cho H3.
+
+### VD-921 — `proc.run` đọc stdout/stderr song song kèm trần 8 MiB mỗi chiều (ST-950 Phần A); Phần B idle timeout chờ VD-915 (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: `proc.run` cũ đọc tuần tự gây deadlock khi tiến trình con ghi đầy ống
+  stderr trong khi cha chờ stdout (thiết kế Phần A/B ở `st950-proccode-muse.md`).
+- **Kết quả (Phần A, đã land `4c82e3df`)**: hai reader thread song song rút ống tới EOF
+  (không deadlock khi một chiều vượt trần), tích luỹ tối đa 8 MiB **đầu** mỗi chiều —
+  đúng bằng trần không tràn; vượt trần ⇒ vẫn rút ống tới EOF nhưng báo lỗi trần rõ ràng
+  thay vì timeout oan; `han_chet` (join trôi) không còn panic. Ngữ nghĩa thấy được thay
+  đổi một chiều: output vượt trần chuyển từ timeout thành `Err` VS0501 chủ đích.
+  ST-984 bổ sung test vượt trần 8 MiB và hai chiều đồng thời lớn nhưng dưới trần, cùng
+  alias kiểu `KetDoc`/`TayDoc` cho clippy sạch.
+- **Phần B chưa thi công — điều kiện mở khoá**: `proc.spawn` idle timeout (giết khi không
+  có dòng mới quá `VIS_CMD_TIMEOUT_MS`, thông điệp nêu bản chất idle) chỉ được code sau khi
+  **VD-915 được tick** và câu ADR-031 §2 được sửa trong cùng đợt `[ST-00]` này.
+- **Bất biến**: không đổi trait `Ngoai`/`LineReader` hay chữ ký API; một `Runner` dùng
+  chung nên parity interp≡VM tự động.
+- **Tiếp theo**: ST-950b thi công ngay sau đợt sổ này; các nợ còn lại (kill cháu giữ FD,
+  kill-cây/process-group) là việc riêng, ghi ở ST-950 §4.
+
+### VD-922 — API-STD 457→461 (ST-975): thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` bằng append cuối bảng StdId; `Option.unwrap`/`Result.unwrap`/`Result.unwrap_err`; `url.parse` port 0..=65535 (Agent 2, 2026-12-16)
+
+- **Đổi API std duy nhất của đợt này** (theo VD-129, nêu đích danh): +4 hàm
+  `bytes.get(bytes, int) -> int?`, `list.get_or(list[T], int, T) -> T`,
+  `base64.encode_bytes(bytes) -> str`, `base64.decode_bytes(str) -> Result[bytes, Error]`.
+  Append sau `TermWidth` trong bảng StdId (`registry.rs`): index cũ giữ nguyên,
+  bytecode/cache cũ không dịch chuyển; bốn dòng tương ứng được regen vào
+  `agent/API-STD.txt` đúng thứ tự chữ cái trong đợt `[ST-00]` này. Commit code
+  `b8c80da5` đã bump hai assert đếm trong code-test lên 461
+  (`stdid_tests.rs`, `stdlib_ty.rs`) ngay trong commit code.
+- Kèm theo, **không thuộc API-STD**: method lõi `Option.unwrap`, `Result.unwrap`,
+  `Result.unwrap_err` (commit `712c0451`): biến thể append cuối enum, trap `VS0501`
+  thuần như `expect` (không thêm `MsgId` mới — đối xứng chủ đích); sổ method Option
+  **9→10**, Result **11→13** ở SPEC/`phuong-thuc-loi` đợt này; assert `METHODS` 81→84
+  (test đã tách sang `builtin_method_tests.rs` ở `a649310c`, SPDX `00cb9478`).
+- **Siết đúng đặc tả sẵn có, không đổi sổ mã**: `url.parse` kiểm port `0..=65535`
+  ở cả hai nhánh hostname/IPv6 (commit `54c8ee2e`); port sai vẫn là `Err` dữ liệu
+  như SPEC đã mô tả trước đây.
+- **Bất biến**: `API-STD = 461/29`, `API-CODES = 59`, 0 mã VS mới, 0 dep mới,
+  không đổi `VBC1 VERSION = 2`/`size_of::<Value>()`.
+
+### VD-923 — Nội suy chuỗi quote-aware ST-945: quét bare/escaped theo vùng, offset-map dịch span mảnh, bỏ đệm của `ha_manh`, hợp bản đồ theo ngăn xếp cho nội suy lồng (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: ba máy quét nội suy (lexer `quoted.rs`/`lit.rs`, hạ chuỗi `chuoi.rs`) chưa phân
+  biệt quote trần (bare) với quote được escape; giải escape ngoài (`giai_escape_ngoai`) áp một
+  cờ toàn cục cho cả mảnh nên chuỗi trộn vùng bị xử lý sai, và `ha_manh` dịch span bằng đệm văn
+  bản (`Box::leak` chuỗi đã hạ, hoán đổi `self.text`) với chi phí O(n·offset) cùng toạ độ chẩn
+  đoán lệch trên mảnh đã giải escape. Năm commit ST-945 (`292b402b`, `d8ffac7f`, `0d89d4fb`,
+  `840637f5`, `fe2743a8`) khép cả ba điểm trên đường hạ dùng chung nên parity interp ≡ VM tự động.
+- **Kết quả**:
+  1. **Quét nhận biết quote**: đóng chuỗi lồng phải là bare ⇔ số `\` lẻ (k chẵn); escaped
+     ⇔ `floor(k/2)` chẵn (k mod 4 ∈ {0,1}) — quy tắc hai miền R (nguyên văn ngoài) / C (đã giải
+     escape) được cả ba scanner áp dụng nhất quán.
+  2. **Giải escape theo vùng**: máy trạng thái chia mảnh thành vùng Code/Bare/Escaped; vùng bị
+     escape chỉ giải trong cửa sổ quote của chính nó, các byte khác giữ nguyên — kèm bản đồ
+     offset C→R (mỗi byte của C trỏ về byte đầu của cụm R sinh ra nó; `map[C.len()] = R.len()`).
+  3. **`ha_manh` bỏ đệm**: span của mảnh được dịch thẳng qua offset-map theo ngăn xếp
+     (`dich_stack`, hợp nhiều tầng cho nội suy lồng cấp ≥2) thay cho đổi `self.text` + đệm
+     O(n·offset) — probe đối chiếu `cmd` khớp toạ độ 5:16 tại commit lõi `d8ffac7f`.
+  4. **Test ma trận** (`fe2743a8`): nội suy lồng, trộn vùng bare/escaped và toạ độ chẩn đoán
+     trong `vd260_semantics3.rs` + `st592_chan_doan.rs`, cộng ca hồi quy quote ở `292b402b`.
+- **Bất biến**: không đổi cú pháp hay ngữ nghĩa chuỗi đã đúng trước đây (chỉ sửa ca lệch quote
+  đã repro và toạ độ span trên mảnh lồng/trộn vùng); không mã VS mới, không đổi `API-STD`;
+  độ sâu nội suy `do_sau_noi_suy` (ST-899) và trần stack giữ nguyên.
+
+### VD-924 — GC Pha 1A/1B ST-966: cache cây-con theo ptr trong `dem_container`, cắt lặp duyệt cạnh theo gốc ở Pha 1B, trần summary 128 kèm fallback duyệt cũ cho chuỗi sâu (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: Pha 1A cũ đếm container bằng duyệt đệ quy thuần nên DAG chia sẻ sâu bị đếm mũ
+  theo số đường đi (thiết kế `st952` §5/`st966`, oracle `st966` kèm bản đếm cũ); Pha 1B cũ
+  `visit_edges` cũng lặp lại việc bung cây con cho từng gốc gặp lại cùng một container.
+  Hai commit ST-966 (`217c228f`, `fd6e86d3`) xử lý cả hai pha trong đúng một lượt `collect()`,
+  ngưỡng kích hoạt GC (1024) giữ nguyên.
+- **Kết quả**:
+  1. **Pha 1A — cache đóng góp cây-con**: mỗi container nội bộ tính một lần bản đồ đóng góp
+     đã gộp `(ptr, số_lần, strong_count)` (`dem_cay_con`/`cay_moi`), các lần gặp sau chỉ cộng
+     số nhân; `Fn` dừng ở biên env, `Chan` là biên rỗng, `Stream` **không** vào cache của chính
+     nó (đóng góp phụ thuộc `try_borrow` theo ngữ cảnh — items/ops của stream vẫn dùng cache
+     của cây con). Cache chỉ chứa số thuần và bị drop trước Pha 1B.
+  2. **Giới hạn summary + fallback**: mỗi summary bị chặn tối đa `DEM_CACHE_TOI_DA = 128` mục;
+     vượt trần (chuỗi lồng sâu không chia sẻ) thì lượt tính đó bỏ cache và quay về đường duyệt
+     cũ `dem_khong_cache` O(kích thước cây con) — tránh nổ bộ nhớ/thời gian bậc hai trên chuỗi
+     thuần trong khi DAG chia sẻ vẫn được cache trọn. (Rà soát `st988`: fallback chỉ giới hạn
+     bộ nhớ summary, độ đệ quy vẫn như đường cũ — ghi nhận nợ chứ không hồi quy.)
+  3. **Pha 1B — cắt lặp theo gốc**: `visit_edges` nhớ tập container đã bung trong từng gốc
+     (`da_bung_theo_goc`): cùng một container do nhiều đường của cùng một gốc tới chỉ được bung
+     một lần; phép trừ `ext_rc` và cạnh đồ thị giữ nguyên ngữ nghĩa cũ (chỉ cắt phần việc lặp).
+  4. **Test kèm theo**: oracle đối chiếu bản đếm cũ cho DAG/list/record/enum/map/set/stream
+     dùng chung (kể cả ca Stream đang bị mượn không được đóng băng cache), sáu ca `gom1b_*`
+     cho đường cắt-lặp theo gốc (chuỗi chết được thu, chia sẻ cùng gốc vẫn giữ sống, hai gốc
+     cùng DAG, Chan hai ô cùng gốc) và ca chuỗi sâu vượt ngưỡng khớp oracle.
+- **Bất biến**: không đổi ngưỡng 1024, định dạng heap hay API công khai nào; bản đồ đếm Pha 1A
+  tương đương bản cũ từng mục (oracle khoá), hành vi thu hồi chu trình qua Env/Chan giữ nguyên.
+  `gc.rs` 921 dòng vào watch-list sát trần cạnh `cst.rs` 976 (lát chạm `gc.rs` kế tiếp phải
+  tính ngân sách R1 trước).
+
+### VD-925 — Sửa lặt vặt và cứng hoá lưới test ST-984: pid tmp publish, staging vendor, `sua_toml` create_new, HTTP HEAD CL 0, test chẩn đoán/locale/proc.run và alias clippy (Agent 2, 2026-12-16)
+
+- **Bối cảnh**: rà soát độc lập sau ST-949/ST-953/ST-966/ST-975 (`st983`/`st986`) tổng hợp các
+  ca lỗi Thấp–Trung còn treo ở hệ gói, HTTP và lưới test chẩn đoán; sáu commit ST-984
+  (`f2b40455`, `45798a33`, `59aed29e`, `dd0b4c66`, `9d34a561`, `04aefffe`, `72e334b1`, `10ccdb7a`) xử lý trong cùng sóng
+  hậu `v0.7.0`, không đổi API hay mã chẩn đoán.
+- **Kết quả**:
+  1. **Gói**: quét tmp publish parse pid bằng `rsplit_once(".tmp-")` (tên gói chứa `.tmp-` không
+     làm trượt, thêm test); staging vendor tạo thư mục độc quyền bằng `create_dir` kèm thử tên
+     mới 8 lần (`tao_staging_voi_stamp`/`tao_staging`) thay vì đoán tên; test xác nhận đích
+     vendor là symlink bị từ chối an toàn (victim nguyên vẹn); `sua_toml::ghi_atomic` dùng
+     `create_new` + mốc nanos + thử 8 lần + `sync_all` + dọn tmp khi rename lỗi kèm test.
+  2. **HTTP**: `Content-Length: 0` cho HEAD cùng các mã không-thân (1xx/204/304); bổ sung test
+     `DocChunked::than()` thân một phần/đầy đủ, async 204 không-thân; giữ hành vi fail-closed
+     cho `Transfer-Encoding` rỗng.
+  3. **Lưới test chẩn đoán/locale/proc**: kiểm `kiem_sig` (arity/sai kiểu) mang đúng
+     `MsgId`+args; `overflow()` `MsgId::OverflowI64` + `--lang en` cho overflow và fixture
+     `vis test --lang`; LSP locale `ja_JP` dịch publishDiagnostics và locale lạ rơi về Vi;
+     `list.get_or` sai kiểu trả VS0412; `st886_stack` chốt stdout chính xác; `proc.run` vượt
+     trần 8 MiB trả `Err` nêu chiều + trần và hai chiều stdout/stderr đồng thời lớn dưới trần;
+     sửa comment số đếm stale (461, 10/13 phương thức, 26 mẫu MsgId).
+  4. **Clippy & vá rà soát**: đặt alias kiểu `KetDoc`/`TayDoc` cho handle đọc ống trong `ngoai_stream.rs`
+     để `clippy::type_complexity` sạch dưới `-D warnings`; sửa nhánh non-Linux của
+     `tmp_publish_con_song` ngược logic (`>= 86400` → `< 86400`, giữ tmp mới và dọn tmp quá 24h,
+     kèm test cfg non-Linux) và đóng tệp tạm trước khi xoá ở nhánh lỗi ghi của `ghi_atomic`
+     (Windows) — cả hai phát hiện bởi rà soát độc lập `st990`/`st984-review`.
+- **Bất biến**: `0 unsafe`, 0 dep mới, không đổi `VBC1 VERSION = 2`/`size_of::<Value>()`/
+  `FastOp ≤ 32`, `API-STD = 461/29`, `API-CODES = 59`; không đổi hành vi công khai ngoài ca
+  lỗi đã nêu; cổng `./vis-dev gate --fast` + `VIS_DIFF_N=100000 ./bin/vis-diff` tại HEAD chốt sổ PASS.
+- **Tiếp theo**: các quan sát Tier B còn lại của `st986` (nếu cần) mở hàng riêng; các việc
+  đang chặn ST-950b/ST-972 chờ A0 như ghi ở VD-915/VD-920.
+

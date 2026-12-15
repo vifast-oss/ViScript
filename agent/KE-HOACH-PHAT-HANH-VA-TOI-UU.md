@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, R176, VD-896..901) · Pha 5 ST-878..882 DONE (VD-904..912, R177..R183) · ST-882 DONE → v0.7.0 ĐÃ PHÁT HÀNH LATEST · Tạm hoãn Hiệu năng`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, R176, VD-896..901) · Pha 5 ST-878..882 DONE (VD-904..912, R177..R183) · ST-882 DONE → v0.7.0 ĐÃ PHÁT HÀNH LATEST · Sóng cứng hoá hậu v0.7.0 ST-883..984 DONE (R184/VD-913..925) · Tạm hoãn Hiệu năng`)
 
 > **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.7.0` Latest** (`VD-912`, 2026-12-15) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`).
 > **Ưu tiên hiện hành (`VD-892..912`, Agent 0 & Chủ dự án phê duyệt 2026-12-15)**:
@@ -94,6 +94,7 @@
   - **Đồng bộ công cụ & tài liệu**: `vis fmt` (`pub(pkg)`, `--normalize-use`), `vis-lsp` (bỏ `trong_test_fn`, lọc theo `ChuSoHuu`), `vis doc --public-only` (ẩn `pub(pkg)` kể cả `pub (pkg)` và `pub(pkg) use/from`), `editors/vscode/syntaxes/viscript.tmLanguage.json` + `bin/vis-vscode-check`, `docs/SPEC.md`, `docs/cli.md`, `ADR-032`, README/web 5 ngữ; xuất **`R181`** (DONE).
 - **ST-881 (`DONE` `311a18e9`/`625b9918`/docs `e3a859fc`/`R182`/`VD-911` — Pre-Freeze `v0.7.0` theo `VD-909`/`VD-288`)**: bump đồng bộ `0.6.0 → 0.7.0` (`Cargo.toml` + `editors/vscode/package.json` + `vis-host-wasm` + `web/server/vis.toml`), cập nhật `PHIEN_BAN` cache key, viết lại `docs/COMPATIBILITY.md` + `CHANGELOG.md` `v0.7.0` (breaking 0-legacy), tài liệu/web 5 ngữ, rà soát Module v2.1 (23 tệp/42 dòng), vá cổng 3-OS/WASI + trap dọn TMPDIR read-only `bin/vis-soak` (`311a18e9`); `gate --fast`/clippy/`vis-diff 100k lech=0`/WASI 390+30+404×2, 3-OS `ps`/`mps`/`psvn` PASS tại `311a18e9`, soak 10/10 vòng PASS exit 0, fuzz parser 300s+60s 0 vi phạm (ghi trung thực thời lượng thực tế); đóng băng `H_code`.
 - **ST-882 (`DONE` `568efd4b`/`R183`/`VD-912` — Phát hành `v0.7.0` theo `VD-909`/`VD-288`)**: build/stage 4 host `vis-release --with-visup` + VSIX `0.7.0`, `vis-release-assets` 13 asset `visup-channel2` 4 target SHA256 12/12; Ed25519 `sig_it` 7/7 + `visup_it` 50/50 + self-test; tag annotated `v0.7.0` tại `568efd4b` + GitHub Release Latest 13 asset; smoke 3 máy Linux/macOS arm64+Rosetta/Windows PASS; `vis-web-build --apply` + deploy `build-20261215185757` 5 ngữ `v0.7.0` 457 hàm; báo cáo `R183`.
+- **ST-883..984 (DONE, R184/VD-913..925 — Sóng cứng hoá hậu v0.7.0)**: 70 commit vá đúng đắn/bảo mật, trần tài nguyên, cache lớp 1, memo DAG, siết ST-935/939 (VD-917), ghi nguyên tử gói ST-949 (VD-918), HTTP/chẩn đoán/proc.run/API gap/nội suy/GC/ST-984; hai hàng mở ST-950b/972 chờ duyệt khung và thi công.
 
 ---
 
@@ -130,4 +131,4 @@ emitter); (f) ngưỡng R1-mềm/R8 giữ nguyên hay nới.
 - **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/examples-smoke.sh`.
 - **Kiểm đồng bộ sổ bằng máy trước khi push `[ST-00]`**: `./bin/vis-state-check`, `./bin/vis-docs-check`, `python3 test/report/check_report.py --all` (hoặc `--file agent/reports/R<n>-viscript.md` trên shallow clone).
 - **Tách bạch `[ST-00]` & `[ST-###]` (`VD-279`)**: commit `[ST-00]` chỉ chứa sổ/ADR/`API-STD`/`API-CODES`/`R<n>`; commit `[ST-###]` chỉ chứa mã nguồn & test. Mọi commit viết **tiếng Việt có dấu đầy đủ** (`VD-453`).
-- **Tự chủ đến phát hành `v0.7.0` (`VD-909`/`VD-912`)**: Agent 2 đã đóng **`ST-878..882` (`R176..R183`)** và phát hành **`v0.7.0` Latest** (2026-12-15); dừng chờ Agent 0/chủ dự án duyệt hậu phát hành, không tự mở sóng mới hay nhảy `v1.0.0`.
+- **Tự chủ đến phát hành `v0.7.0` (`VD-909`/`VD-912`)**: Agent 2 đã đóng **`ST-878..882` (`R176..R183`)** và phát hành **`v0.7.0` Latest** (2026-12-15); sóng cứng hoá hậu phát hành ST-883..984 đã đóng (R184); chờ duyệt khung v0.8/v1.0 cho ST-950b/972, không nhảy `v1.0.0`.

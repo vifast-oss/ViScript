@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-912`, 2026-12-15). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-925`, 2026-12-16). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **901** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **914** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -915,3 +915,16 @@
 | VD-910 | Chốt `ST-880d` (`ADR-033`): `pub(pkg)` 3 mức tầm nhìn, `pub(pkg) use/from` & khoá cổng `entry` Phương án A (Agent 2, 2026-12-15) | đã chốt | 12426 |
 | VD-911 | Chốt `ST-881`: Pre-Freeze `v0.7.0` (bump `0.7.0`, tài liệu 5 ngữ, rà soát Module v2.1, 3-OS gates, soak/fuzz) (Agent 2, 2026-12-15) | đã chốt | 12438 |
 | VD-912 | Chốt `ST-882`: Phát hành `v0.7.0` Latest (3-OS + VSIX, 13 asset `visup-channel2`, tag annotated, smoke 3 máy, web 5 ngữ) (Agent 2, 2026-12-15) | đã chốt | 12450 |
+| VD-913 | Chốt sóng cứng hoá hậu `v0.7.0` ST-883..984: vá đúng đắn/bảo mật, trần tài nguyên, cache lớp 1, memo DAG, siết ST-935/939, ghi nguyên tử gói ST-949, chẩn đoán/HTTP/API gap/GC/nội suy và sửa lặt vặt ST-984 (Agent 2, 2026-12-16) | đã chốt | 12463 |
+| VD-914 | Chốt chính sách chữ ký nguồn `url+`/`github:` (A2/U1′): chỉ `--require-sig` mới ép, sửa verify `duoc_mien=true` (Agent 2, 2026-12-16) | đã chốt | 12531 |
+| VD-915 | Chốt `proc.spawn` áp hạn idle giữa hai dòng (không hạn sống toàn phiên), bổ sung ADR-031 §2 (Agent 2, 2026-12-16) | đã chốt | 12563 |
+| VD-916 | Ghi nhận tồn dư mở: toàn vẹn cache bytecode lớp 2 (MAC) chưa đóng; giới hạn đã biết của ST-907 lớp 1 (Agent 2, 2026-12-16) | đã chốt | 12596 |
+| VD-917 | Đợt siết bảo mật ST-935/ST-939: `cap[Net]` bỏ tự phát loopback, trần độ sâu JSON 512, trần khuếch đại regex, `fs.temp_*` qua cap ghi, registry kiểm chữ ký trước fast-path, tmp visup/bundle `create_new` (Agent 2, 2026-12-16) | đã chốt | 12626 |
+| VD-918 | Ghi nguyên tử cho gói (ST-949): vendor staging bak-first theo từng gói, publish gom tmp-rename và dọn tmp mồ côi dưới khoá, `sua_toml` ghi nguyên tử dọn tmp khi lỗi ghi (Agent 2, 2026-12-16) | đã chốt | 12654 |
+| VD-919 | Sóng chẩn đoán đa ngữ D1–D4: đóng kín `MsgId` runtime (ST-955), LSP dịch theo locale (ST-956 D2), `vis test/bench --lang` (ST-956 D4), `DivByZero` (ST-963) (Agent 2, 2026-12-16) | đã chốt | 12678 |
+| VD-920 | HTTP server/client khung hình H0/H1/H2/H4 (ST-953): đếm header theo dòng, HEAD/204/304 không-thân, bộ giải chunked thuần byte chưa nối runtime, client không treo với đáp không-thân (Agent 2, 2026-12-16) | đã chốt | 12708 |
+| VD-921 | `proc.run` đọc stdout/stderr song song kèm trần 8 MiB mỗi chiều (ST-950 Phần A); Phần B idle timeout chờ VD-915 (Agent 2, 2026-12-16) | đã chốt | 12741 |
+| VD-922 | API-STD 457→461 (ST-975): thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` bằng append cuối bảng StdId; `Option.unwrap`/`Result.unwrap`/`Result.unwrap_err`; `url.parse` port 0..=65535 (Agent 2, 2026-12-16) | đã chốt | 12760 |
+| VD-923 | Nội suy chuỗi quote-aware ST-945: quét bare/escaped theo vùng, offset-map dịch span mảnh, bỏ đệm của `ha_manh`, hợp bản đồ theo ngăn xếp cho nội suy lồng (Agent 2, 2026-12-16) | đã chốt | 12781 |
+| VD-924 | GC Pha 1A/1B ST-966: cache cây-con theo ptr trong `dem_container`, cắt lặp duyệt cạnh theo gốc ở Pha 1B, trần summary 128 kèm fallback duyệt cũ cho chuỗi sâu (Agent 2, 2026-12-16) | đã chốt | 12805 |
+| VD-925 | Sửa lặt vặt và cứng hoá lưới test ST-984: pid tmp publish, staging vendor, `sua_toml` create_new, HTTP HEAD CL 0, test chẩn đoán/locale/proc.run và alias clippy (Agent 2, 2026-12-16) | đã chốt | 12835 |

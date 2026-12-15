@@ -3,6 +3,33 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## Hậu `v0.7.0` — trên `main` (chưa phát hành, 2026-12-16, `R184`/`VD-913..925`)
+
+> `API-STD = 461/29` (+4 hàm ST-975), `API-CODES = 59` (không đổi), `MsgId` 26 mẫu.
+> Sóng cứng hoá hậu phát hành ST-883..984 (68 commit ST), `VD-913..925`.
+
+- **Siết bảo mật có thể cần sửa chương trình cũ** (`VD-917`, ST-935/ST-939):
+  `cap[Net]` khai host cụ thể không còn tự mở loopback; `json.encode` lồng quá 512 cấp
+  (strict: lỗi dữ liệu; không-nghiêm: `null`); đầu ra `regex` vượt `max(16 MiB, 8×đầu vào)`
+  ⇒ lỗi dữ liệu; dưới `--strict-caps`, `fs.temp_dir`/`fs.temp_file` cần `cap[Dir]` ghi phủ thư mục tạm.
+- **API mới** (`VD-922`, ST-975): `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`
+  (API-STD 457→461); `Option.unwrap`/`Result.unwrap`/`Result.unwrap_err`;
+  `url.parse` port ngoài `0..=65535` ⇒ `Err`.
+- **HTTP** (`VD-920`, ST-953 + ST-984): client không treo với đáp 1xx/204/304; server đếm header theo
+  dòng, khung HEAD/204/304 không-thân với `Content-Length` đúng (`0` cho mã không-thân), `DocChunked`
+  thuần byte kèm `than()`; chunked hợp lệ vẫn `501` ở runtime tới ST-972.
+- **`proc.run`** (`VD-921`, ST-950 Phần A): đọc stdout/stderr song song; vượt trần 8 MiB mỗi chiều
+  ⇒ `Err` về trần thay vì timeout oan.
+- **Chẩn đoán đa ngữ** (`VD-919`, ST-955/956/963): `MsgId` 17→26 mẫu, 36 điểm runtime;
+  LSP dịch diagnostic theo locale phiên; `vis test`/`vis bench --lang` chuyển tiếp xuống subprocess.
+- **Nội suy chuỗi** (`VD-923`, ST-945): quote-aware cho cả ba scanner, offset-map dịch span,
+  `ha_manh` bỏ đệm O(n·offset), hợp bản đồ ngăn xếp cho nội suy lồng cấp ≥2.
+- **GC** (`VD-924`, ST-966): Pha 1A cache cây-con theo ptr, trần summary 128 + fallback chuỗi sâu;
+  Pha 1B cắt lặp duyệt cạnh theo gốc (`da_bung_theo_goc`), ngưỡng 1024 giữ nguyên.
+- **Gói** (`VD-918`, ST-949 + ST-984): vendor staging `create_dir` độc quyền, publish tmp-rename
+  dọn tmp mồ côi dưới khoá, `sua_toml::ghi_atomic` `create_new`+`sync_all`, parse pid bằng
+  `rsplit_once(".tmp-")`, sửa nhánh non-Linux giữ tmp mới (<24h).
+
 ## v0.7.0 — 2026-12-15
 
 > Mốc **Module v2.1 + `pub(pkg)` khoá cổng `entry` + Hệ sinh thái v2 0-legacy**:

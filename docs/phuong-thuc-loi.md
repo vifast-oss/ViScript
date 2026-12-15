@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Sổ tay phương thức lõi
 
-ViScript có **82 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
+ViScript có **85 phương thức lõi** gắn với kiểu của giá trị nhận (`list`, `str`, `map`, `set`,
 `stream`, `chan`, `Option`, `Result`, `Span`, `Error`). Đây là các phương thức **của ngôn ngữ**, khác với hàm
 `std.*` (gọi đầy đủ `module.hàm(...)` sau `use std/<module>`). Ngoài ra nhiều hàm `std.*` có
 đối số đầu cùng kiểu giá trị nhận cũng gọi được **dạng chấm** — sugar, **không cần** `use`
@@ -29,8 +29,8 @@ nhận: `list.push`, `set.add`, `set.remove` trả **bản mới**, giá trị c
 | `set[T]` | 13 | `len` `is_empty` `has` `add` `remove` `union` `intersect` `diff` `symmetric_diff` `is_subset` `is_superset` `to_list` `stream` |
 | `stream[T]` | 8 | `map` `filter_map` `filter` `take` `skip` `collect` `count` `first` |
 | `Chan[T]` | 5 | `send` `recv` `recv_timeout` `send_timeout` `close` |
-| `Option[T]` | 9 | `is_some` `is_none` `unwrap_or` `unwrap_or_else` `map` `and_then` `filter` `ok_or` `expect` |
-| `Result[T, E]` | 11 | `is_ok` `is_err` `ok` `err` `unwrap_or` `unwrap_or_else` `map` `map_err` `and_then` `context` `expect` |
+| `Option[T]` | 10 | `is_some` `is_none` `unwrap_or` `unwrap_or_else` `map` `and_then` `filter` `ok_or` `expect` `unwrap` |
+| `Result[T, E]` | 13 | `is_ok` `is_err` `ok` `err` `unwrap_or` `unwrap_or_else` `map` `map_err` `and_then` `context` `expect` `unwrap` `unwrap_err` |
 | `Span` | 1 | `to_str` |
 | `Error` | 1 | `show` |
 | mọi giá trị | 1 | `show` |
@@ -261,12 +261,12 @@ fn main():
 | `is_some`, `is_none` | `Option[T]` | trả `bool` |
 | `unwrap_or`, `unwrap_or_else` | `Option[T]` | giá trị mặc định / hàm sinh mặc định |
 | `map`, `and_then`, `filter` | `Option[T]` | biến đổi/chuỗi hoá/lọc |
-| `ok_or`, `expect` | `Option[T]` | `ok_or` → `Result[T, E]`; `expect` trap `VS0501` khi `None` |
+| `ok_or`, `expect`, `unwrap` | `Option[T]` | `ok_or` → `Result[T, E]`; `expect` trap `VS0501` khi `None`; `unwrap` trap `VS0501` như `expect` (ST-975) |
 | `is_ok`, `is_err` | `Result[T, E]` | trả `bool` |
 | `ok`, `err` | `Result[T, E]` | `Option[T]` / `Option[E]` |
 | `unwrap_or`, `unwrap_or_else` | `Result[T, E]` | giá trị mặc định / hàm sinh mặc định |
 | `map`, `map_err`, `and_then` | `Result[T, E]` | biến đổi nhánh thành công/lỗi |
-| `context`, `expect` | `Result[T, E]` | thêm ngữ cảnh; `expect` trap `VS0501` khi `Err` |
+| `context`, `expect`, `unwrap`, `unwrap_err` | `Result[T, E]` | thêm ngữ cảnh; `expect`/`unwrap` trap `VS0501` khi `Err`; `unwrap_err` trả `E` hoặc trap `VS0501` khi `Ok` (ST-975) |
 
 ## 9. Nhắc nhanh **ngoài lõi**: `?.`, `??`, `?`
 
