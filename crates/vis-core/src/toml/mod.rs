@@ -279,6 +279,14 @@ world"""
     }
 
     #[test]
+    fn st1174_escape_dong_tu_choi_cr_don() {
+        assert!(decode("x = \"\"\"a\\\rabc\"\"\"\n").is_err());
+        assert!(decode("x = \"\"\"a\\\n\rabc\"\"\"\n").is_err());
+        assert!(decode("x = \"\"\"a\\\r\n   abc\"\"\"\n").is_ok());
+        assert!(decode("x = \"\"\"a\\\n \t\r\n abc\"\"\"\n").is_ok());
+    }
+
+    #[test]
     fn st1157_toml_tu_choi_dau_cong_trong_radix_va_escape() {
         for bad in ["0x+10", "0o+7", "0b+1", "0x++1", "0o+_7", "0b+1_0"] {
             assert!(

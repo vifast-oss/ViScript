@@ -695,11 +695,24 @@ impl<'a> Parser<'a> {
                 self.i += n;
             }
             b'\n' | b'\r' if multi => {
-                if b == b'\r' && self.peek() == b'\n' {
+                // **ST-1174**: CR trong line-continuation chỉ hợp lệ khi là CRLF; cấm CR đơn.
+                if b == b'\r' {
+                    if self.peek() != b'\n' {
+                        return Err(self.err("escape dòng chứa CR đơn"));
+                    }
                     self.i += 1;
                 }
-                while matches!(self.peek(), b' ' | b'\t' | b'\r' | b'\n') {
-                    self.i += 1;
+                loop {
+                    match self.peek() {
+                        b' ' | b'\t' | b'\n' => self.i += 1,
+                        b'\r' => {
+                            if self.s.get(self.i + 1) != Some(&b'\n') {
+                                return Err(self.err("escape dòng chứa CR đơn"));
+                            }
+                            self.i += 2;
+                        }
+                        _ => break,
+                    }
                 }
             }
             _ => return Err(self.err("escape không hợp lệ")),
