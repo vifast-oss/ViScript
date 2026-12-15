@@ -273,35 +273,19 @@ fn la_thu_muc_that(p: &Path) -> bool {
 /// **ST-1056** — đọc tệp gói có trần `max` byte (16 MiB): chỉ tệp thường/không symlink,
 /// kiểm trước khi mở để FIFO không treo, kiểm lại trên handle và đọc `take(max+1)`.
 pub(super) fn doc_tep_co_tran(p: &Path, max: usize) -> Result<Vec<u8>, String> {
-    use std::io::Read;
-    let loi = |e: std::io::Error| format!("không đọc được `{}`: {e}", p.display());
-    let md = std::fs::symlink_metadata(p).map_err(loi)?;
-    if !md.file_type().is_file() {
-        return Err(format!(
-            "`{}` không phải tệp thường (hoặc là symlink)",
-            p.display()
-        ));
-    }
-    if md.len() > max as u64 {
-        return Err(format!("`{}` vượt trần {} byte", p.display(), max));
-    }
-    let f = std::fs::File::open(p).map_err(loi)?;
-    if !f
-        .metadata()
-        .map(|m| m.file_type().is_file())
-        .unwrap_or(false)
-    {
-        return Err(format!(
-            "`{}` không phải tệp thường (hoặc là symlink)",
-            p.display()
-        ));
-    }
-    let mut b = Vec::new();
-    f.take((max as u64) + 1).read_to_end(&mut b).map_err(loi)?;
-    if b.len() > max {
-        return Err(format!("`{}` vượt trần {} byte", p.display(), max));
-    }
-    Ok(b)
+    // **ST-1171**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), từ chối symlink.
+    vis_core::host::fsio::doc_tep_thuong_co_tran(p, max as u64, true).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::InvalidData {
+            let msg = e.to_string();
+            if msg == "không phải tệp thường" {
+                return format!("`{}` không phải tệp thường (hoặc là symlink)", p.display());
+            }
+            if msg.starts_with("vượt trần ") {
+                return format!("`{}` vượt trần {} byte", p.display(), max);
+            }
+        }
+        format!("không đọc được `{}`: {e}", p.display())
+    })
 }
 
 /// Liệt kê an toàn mọi tệp thường của thư mục gói (bỏ `.vis-tree.sha256`, `.git`, `.vis`, `target`).

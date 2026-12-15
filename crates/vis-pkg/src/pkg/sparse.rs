@@ -34,24 +34,17 @@ fn lo_i(msg: impl Into<String>) -> String {
 /// **ST-1013**: đọc tệp tối đa `gioi_han` byte (không nạp cả tệp quá trần vào RAM);
 /// trả `Err` chứa "vượt giới hạn" khi vượt trần.
 pub(super) fn doc_chuoi_gioi_han(p: &Path, gioi_han: usize) -> Result<String, String> {
-    use std::io::Read;
-    // **ST-1052**: kiểm tệp thường trước khi mở để FIFO/thiết bị không làm treo; kiểm lại
-    // trên handle đã mở để đóng khe đổi tệp giữa metadata và open.
-    let md = std::fs::metadata(p).map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
-    if !md.is_file() {
-        return Err(format!("`{}` không phải tệp thường", p.display()));
-    }
-    let f = std::fs::File::open(p).map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
-    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
-        return Err(format!("`{}` không phải tệp thường", p.display()));
-    }
-    let mut b = Vec::new();
-    f.take((gioi_han as u64) + 1)
-        .read_to_end(&mut b)
-        .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
-    if b.len() > gioi_han {
-        return Err(format!("`{}` vượt giới hạn {gioi_han} byte", p.display()));
-    }
+    // **ST-1171**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), theo symlink như cũ.
+    let b =
+        vis_core::host::fsio::doc_tep_thuong_co_tran(p, gioi_han as u64, false).map_err(|e| {
+            if e.kind() == std::io::ErrorKind::InvalidData {
+                if e.to_string() == "không phải tệp thường" {
+                    return format!("`{}` không phải tệp thường", p.display());
+                }
+                return format!("`{}` vượt giới hạn {gioi_han} byte", p.display());
+            }
+            format!("không đọc được `{}`: {e}", p.display())
+        })?;
     String::from_utf8(b).map_err(|_| format!("`{}` không phải UTF-8", p.display()))
 }
 
@@ -603,30 +596,24 @@ pub(super) fn tai_noi_dung(
 /// **ST-1072** — kiểm tệp thường trước khi mở và trên handle (FIFO/thư mục/tệp không
 /// thường ⇒ `InvalidInput`, không treo); vẫn trả `InvalidData` khi vượt trần.
 pub(super) fn doc_bytes_gioi_han(p: &Path, max: usize) -> std::io::Result<Vec<u8>> {
-    use std::io::Read;
-    let md = std::fs::metadata(p)?;
-    if !md.is_file() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            "không phải tệp thường",
-        ));
-    }
-    let f = std::fs::File::open(p)?;
-    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            "không phải tệp thường",
-        ));
-    }
-    let mut b = Vec::new();
-    f.take((max as u64) + 1).read_to_end(&mut b)?;
-    if b.len() > max {
-        return Err(std::io::Error::new(
+    // **ST-1171**: helper fsio chung; giữ InvalidInput cho sai loại và InvalidData cho vượt trần.
+    match vis_core::host::fsio::doc_tep_thuong_co_tran(p, max as u64, false) {
+        Ok(b) => Ok(b),
+        Err(e)
+            if e.kind() == std::io::ErrorKind::InvalidData
+                && e.to_string() == "không phải tệp thường" =>
+        {
+            Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "không phải tệp thường",
+            ))
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
             "vượt trần kích thước",
-        ));
+        )),
+        Err(e) => Err(e),
     }
-    Ok(b)
 }
 
 /// **ST-890** — đọc cache tải; có `mong` mà lệch hash ⇒ xoá tệp hỏng, trả `None` để tải lại.

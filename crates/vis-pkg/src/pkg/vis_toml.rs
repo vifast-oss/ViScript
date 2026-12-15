@@ -557,44 +557,21 @@ pub(super) const TRAN_TOML_BYTES: usize = 16 * 1024 * 1024;
 /// **ST-1055** — đọc `vis.toml` có trần: từ chối symlink/không-phải-tệp-thường trước khi mở
 /// (FIFO không treo), kiểm lại trên handle đã mở và đọc `take(max+1)` (chống phình sau kiểm).
 pub(super) fn doc_toml_co_tran(p: &Path) -> Result<String, String> {
-    use std::io::Read;
-    let loi = |e: std::io::Error| format!("không đọc được `{}`: {e}", p.display());
-    let md = std::fs::symlink_metadata(p).map_err(loi)?;
-    if !md.file_type().is_file() {
-        return Err(format!(
-            "`{}` không phải tệp thường (hoặc là symlink)",
-            p.display()
-        ));
-    }
-    if md.len() > TRAN_TOML_BYTES as u64 {
-        return Err(format!(
-            "`{}` vượt trần {} byte",
-            p.display(),
-            TRAN_TOML_BYTES
-        ));
-    }
-    let f = std::fs::File::open(p).map_err(loi)?;
-    if !f
-        .metadata()
-        .map(|m| m.file_type().is_file())
-        .unwrap_or(false)
-    {
-        return Err(format!(
-            "`{}` không phải tệp thường (hoặc là symlink)",
-            p.display()
-        ));
-    }
-    let mut b = Vec::new();
-    f.take((TRAN_TOML_BYTES as u64) + 1)
-        .read_to_end(&mut b)
-        .map_err(loi)?;
-    if b.len() > TRAN_TOML_BYTES {
-        return Err(format!(
-            "`{}` vượt trần {} byte",
-            p.display(),
-            TRAN_TOML_BYTES
-        ));
-    }
+    // **ST-1171**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), từ chối symlink.
+    let b = vis_core::host::fsio::doc_tep_thuong_co_tran(p, TRAN_TOML_BYTES as u64, true).map_err(
+        |e| {
+            if e.kind() == std::io::ErrorKind::InvalidData {
+                let msg = e.to_string();
+                if msg == "không phải tệp thường" {
+                    return format!("`{}` không phải tệp thường (hoặc là symlink)", p.display());
+                }
+                if msg.starts_with("vượt trần ") {
+                    return format!("`{}` vượt trần {} byte", p.display(), TRAN_TOML_BYTES);
+                }
+            }
+            format!("không đọc được `{}`: {e}", p.display())
+        },
+    )?;
     String::from_utf8(b).map_err(|_| format!("`{}` không phải UTF-8", p.display()))
 }
 
