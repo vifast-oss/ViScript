@@ -223,7 +223,7 @@ fn tmp_publish_con_song(p: &Path) -> bool {
         // Không có API dò pid sống trong std cho nền khác: chỉ coi là chết khi
         // mtime đã quá 24 giờ. Mới/tương lai ⇒ giữ (fail-safe giữ-thừa vô hại).
         match p.metadata().and_then(|m| m.modified()) {
-            Ok(t) => t.elapsed().map(|d| d.as_secs() >= 86400).unwrap_or(true),
+            Ok(t) => t.elapsed().map(|d| d.as_secs() < 86400).unwrap_or(true),
             Err(_) => true,
         }
     }
@@ -389,11 +389,30 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
     }
 
+    /// **ST-984** — nhánh non-Linux giữ tmp mới (< 24h) và dọn tmp quá hạn; trước đây so sánh
+    /// ngược `>= 86400` nên tệp cũ bị giữ vĩnh viễn còn tệp đang ghi bị xoá.
+    #[cfg(not(target_os = "linux"))]
+    #[test]
+    fn st984_tmp_publish_non_linux_dung_chieu_thoi_gian() {
+        let d = tmp_dir("nonlinux");
+        let moi = d.join("moi.tmp-4294967295-1");
+        let cu = d.join("cu.tmp-4294967295-2");
+        std::fs::write(&moi, b"moi").unwrap();
+        std::fs::write(&cu, b"cu").unwrap();
+        let t = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 86400);
+        let f = std::fs::OpenOptions::new().write(true).open(&cu).unwrap();
+        f.set_modified(t).unwrap();
+        drop(f);
+        assert!(tmp_publish_con_song(&moi));
+        assert!(!tmp_publish_con_song(&cu));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     #[test]
     fn st949_don_tmp_publish_chi_xoa_tmp_pid_chet() {
         let d = tmp_dir("don");
         let file = |ten: &str| d.join(ten);
-        let cu = file("x.tar.gz.tmp-999999-1");
+        let cu = file("x.tar.gz.tmp-4294967295-1");
         std::fs::write(&cu, b"cu").unwrap();
         let t = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 86400);
         let f = std::fs::OpenOptions::new().write(true).open(&cu).unwrap();
@@ -402,9 +421,15 @@ mod tests {
         let song = file(&format!("y.tar.gz.tmp-{}-1", std::process::id()));
         std::fs::write(&song, b"song").unwrap();
         // **ST-984**: tên gói chứa ".tmp-" — pid thật nằm ở đoạn cuối.
-        let giu_la = file(&format!("a.tmp-999999.tar.gz.tmp-{}-1", std::process::id()));
+        let giu_la = file(&format!(
+            "a.tmp-4294967295.tar.gz.tmp-{}-1",
+            std::process::id()
+        ));
         std::fs::write(&giu_la, b"song").unwrap();
-        let xoa_la = file(&format!("b.tmp-{}.tar.gz.tmp-999999-1", std::process::id()));
+        let xoa_la = file(&format!(
+            "b.tmp-{}.tar.gz.tmp-4294967295-1",
+            std::process::id()
+        ));
         std::fs::write(&xoa_la, b"cu").unwrap();
         let f2 = std::fs::OpenOptions::new()
             .write(true)
@@ -414,7 +439,7 @@ mod tests {
         drop(f2);
         let khong_parse = file("khong.tmp-abc");
         std::fs::write(&khong_parse, b"x").unwrap();
-        let thu_muc = file("dir.tmp-999999-2");
+        let thu_muc = file("dir.tmp-4294967295-2");
         std::fs::create_dir_all(&thu_muc).unwrap();
         let thuong = file("thuong.txt");
         std::fs::write(&thuong, b"x").unwrap();
