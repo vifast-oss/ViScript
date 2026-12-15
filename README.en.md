@@ -220,7 +220,7 @@ visup toolchain list            # list installed versions
 | `vis check [--stdin] [--json] <files…>` | Check syntax and types without running |
 | `vis test [--vm\|--interp] [--filter <name>] [path]` | Run `test fn` functions and the fixture suite (default **VM**) |
 | `vis bench [--vm\|--interp] [--filter <name>] [--list] [--json] [path]` | Measure `bench fn` micro-benchmarks (default **VM**, in-process timing) |
-| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <file\|directory>` | Format source code (supports `--normalize-space`) |
+| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <file\|directory>` | Format source code (supports `--normalize-space`, `--normalize-use`) |
 | `vis new <directory> [--template bin\|lib\|http\|cli\|etl]` | Quickly create a sample project structure |
 | `vis watch [--once] <check\|run\|test> <file> [-- args…]` | Automatically re-run when a file changes (polling, debounce) |
 | `vis bundle <file.vis> [-o out.visb] [--force]` | Bundle the entire module graph into a single `.visb` file |

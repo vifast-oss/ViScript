@@ -216,7 +216,7 @@ visup toolchain list            # インストール済みバージョンを一�
 | `vis check [--stdin] [--json] <ファイル…>` | 実行せずに構文と型をチェックする |
 | `vis test [--vm\|--interp] [--filter <名前>] [パス]` | `test fn`関数とフィクスチャを実行する（デフォルトは**VM**） |
 | `vis bench [--vm\|--interp] [--filter <名前>] [--list] [--json] [パス]` | `bench fn`マイクロベンチマークを計測（デフォルト**VM**、プロセス内計時） |
-| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <ファイル\|ディレクトリ>` | ソースコードを整形する（`--normalize-space`をサポート） |
+| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <ファイル\|ディレクトリ>` | ソースコードを整形する（`--normalize-space`、`--normalize-use`をサポート） |
 | `vis new <ディレクトリ> [--template bin\|lib\|http\|cli\|etl]` | サンプルプロジェクト構成を素早く作成する |
 | `vis watch [--once] <check\|run\|test> <ファイル> [-- 引数…]` | ファイルが変更されたら自動で再実行する（ポーリング、デバウンス） |
 | `vis bundle <ファイル.vis> [-o 出力.visb] [--force]` | モジュールグラフ全体を1つの`.visb`ファイルにパッケージする |

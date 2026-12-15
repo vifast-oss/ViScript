@@ -1123,6 +1123,11 @@ Cờ chính: `--tap`, `--vm` (mặc định), `--interp`, `--workers N`, `--stdi
 - `--normalize-space` (opt-in): chuẩn hoá thêm khoảng trắng biểu thức an toàn và gom tối đa 1 dòng
   trống liên tiếp (bảo toàn chuỗi/chú thích/`list[T]`/`-1`/`0..10`/`.`/`?`, idempotent); không truyền
   cờ thì giữ nguyên khoảng trắng biểu thức gốc.
+- `--normalize-use` (opt-in, 0 đổi mặc định): chuẩn hoá và gom danh sách `use`/`from`/`pub use`/
+  `pub from` — sắp xếp + khử trùng mục, gom tiền tố chung (`use std: …`), giữ node có chú thích bên
+  trong và không gom qua chú thích/dòng trống/khai báo khác (idempotent). `pub(test)` được chuẩn hoá
+  thành `pub(test)` mặc định (không cần cờ); `--normalize-space` cũng thu `pub(test)` và chuẩn hoá
+  khoảng trắng quanh `from`/`test`/`bench`/`weak`.
 - `vis fmt <tệp|thư-mục>` in ra stdout; `--write` ghi đè; `--check` exit 0/1/2;
   `--json`, `--list`, `--diff`, `--stat`; `--stdin [--check] [--mode script|command]`;
   `--indent-report`.
@@ -1355,7 +1360,7 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
   `std.time` UTC/dân dụng, `std.crypto` + CSPRNG Unix; sau `ST-873`/`VD-897` trên `main` mở rộng
   **457**/29: CSPRNG Windows qua `ring`, `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out`/`ProcOut`, `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream`, `std/bit` 7 phép bit + `bytes.*_u16/32/64_le/be`, `sqlite.transaction`/`as_bool`/`row_map`, `fs.temp_dir`/`temp_file`, `proc.spawn`, `std/term` 4 hàm, `time.monotonic_ns`), `std.http` client & server, `std.proc` +
   `pid`/`exit`, `std.hash`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.bytes`),
-  `API-CODES = 59`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`,
+  `API-CODES = 59`, `VIS_PLUGIN_ABI_V2 = 2` (tương thích `V1 = 1`), `vis fmt --normalize-space`/`--normalize-use`,
   `vis doc` thư mục/`--public-only`/`--std`, REPL v2, chẩn đoán đa ngữ `MsgId` (`--lang`), LSP +
   VS Code extension `.vsix`, và trình quản lý toolchain `visup`.
 

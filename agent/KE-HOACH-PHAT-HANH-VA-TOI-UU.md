@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, R176, VD-896..901) · Pha 5 ST-878 DONE (VD-904) · ST-879..880c Hoàn thiện & Đóng gói v0.7.0 · Tạm hoãn Hiệu năng`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → Pha 4A DONE (R175) → Pha 4B ĐÃ XONG (ST-872b..877, R176, VD-896..901) · Pha 5 ST-878 DONE (VD-904) + ST-879 DONE (R177, VD-905) · ST-880..880c Hoàn thiện & Đóng gói v0.7.0 · Tạm hoãn Hiệu năng`)
 
 > **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.6.0` Latest** (`VD-887`, 2026-12-14) và Pha 7 bổ sung (`ST-863..867`, `R173`/`R174`, `VD-888..891`).
-> **Ưu tiên hiện hành (`VD-892..904`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
-> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**, **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**, **`ST-872b`** (`081f63bd`, Module v2.1 `/` + `pub use`/`pub from`) và **toàn bộ Pha 4B (`ST-873..877`, `VD-897..901`/`ADR-027..031`, `API-STD 456/29`, đã đóng `R176`)** và **`ST-878`** (`85d8cf87`, `VD-904`/`ADR-032`, `API-STD 457/29`: `assert_eq`/`assert_ne`/`assert_err` diff cấu trúc, `bench fn`/`vis bench`, `time.monotonic_ns`).
+> **Ưu tiên hiện hành (`VD-892..905`, Agent 0 phê duyệt tổng thể 2026-12-15)**:
+> 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**, **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**, **`ST-872b`** (`081f63bd`, Module v2.1 `/` + `pub use`/`pub from`) và **toàn bộ Pha 4B (`ST-873..877`, `VD-897..901`/`ADR-027..031`, `API-STD 456/29`, đã đóng `R176`)**, **`ST-878`** (`85d8cf87`, `VD-904`/`ADR-032`, `API-STD 457/29`: `assert_eq`/`assert_ne`/`assert_err` diff cấu trúc, `bench fn`/`vis bench`, `time.monotonic_ns`) và **`ST-879`** (`810baa66`, `VD-905`, đã đóng `R177`: `vis fmt --normalize-use`, LSP `pub(test)`/Module v2.1, REPL test, VS Code grammar, dogfood `use std:`, bin-hardening đợt 3 `-e` + fail-injection).
 > 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới cho đến khi hoàn thiện toàn bộ các phần còn thiếu về ngôn ngữ, DX, đa ngữ, thư viện chuẩn, hệ sinh thái gói/`visup` và công cụ đóng gói phát hành (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
-> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`R176` đã đóng + Pha 5 `ST-879..880c`, `VD-902`/`VD-903`/`VD-904`)** — đã xuất báo cáo **`R176`** đóng trọn `ST-872b + Pha 4B (ST-873..877)` và **`ST-878` DONE**; tiếp tục thi công tuần tự **Pha 5 (`ST-879 → ST-880 → ST-880b → ST-880c`)** theo [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) đại tu **100% sạch 0-legacy** (`VD-903`), tự đánh số báo cáo `R177+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
+> 3. **ĐANG LÀM & TỰ CHỦ NỐI TIẾP (`R176`/`R177` đã đóng + Pha 5 `ST-880..880c`, `VD-902`/`VD-903`/`VD-904`/`VD-905`)** — đã xuất báo cáo **`R176`** đóng trọn `ST-872b + Pha 4B (ST-873..877)` và **`R177`** đóng **`ST-879` DONE**; tiếp tục thi công tuần tự **Pha 5 (`ST-880 → ST-880b → ST-880c`)** theo [`ADR-026`](../docs/adr/ADR-026-pkg-manifest-lock-visup-v2.md) đại tu **100% sạch 0-legacy** (`VD-903`), tự đánh số báo cáo `R178+` và `--ff-only` vào `main` sau mỗi sóng mà không cần xin duyệt lại từng sóng.
 > 4. **CHỜ CHỐT CUỐI (`ST-881..882` — phát hành **`v0.7.0`**, chưa nhảy `v1.0.0`)** — Pre-Freeze 3-OS (`soak 24h` + `fuzz 8h`, `VD-288`) và tạo tag/Release công khai `v0.7.0` vẫn chờ xác nhận cuối của chủ dự án.
 
 ---
@@ -54,7 +54,7 @@
 
 ---
 
-## 3. Ưu tiên 3 — Pha 5: Kiểm thử người dùng, Công cụ & Hệ sinh thái sạch 0-legacy / Đóng gói **`v0.7.0`** (`ST-878` DONE, `ST-879..882`, `ADR-026` + `VD-902`/`VD-903`/`VD-904`)
+## 3. Ưu tiên 3 — Pha 5: Kiểm thử người dùng, Công cụ & Hệ sinh thái sạch 0-legacy / Đóng gói **`v0.7.0`** (`ST-878` + `ST-879` DONE, `ST-880..882`, `ADR-026` + `VD-902`/`VD-903`/`VD-904`/`VD-905`)
 
 *Đã đóng báo cáo **`R176`** cho trọn `ST-872b + Pha 4B (ST-873..877)`.*
 
@@ -62,12 +62,12 @@
   - `assert_eq(a, b)` / `assert_ne(a, b)` / `assert_err(r)` là **built-in sẵn dùng không cần `use`** (parity interp≡VM, diff cấu trúc đệ quy theo đường dẫn tối đa 8 mục, trap `VS0501`; không đổi `API-STD`);
   - `bench` là **từ khoá theo ngữ cảnh** (`bench fn`, giữ nguyên 40 `KEYWORDS`, CST `BenchDecl`/`FnKind::Bench`), bị bỏ qua khi `vis run`/`vis test`, thực thi bằng `vis bench [path] [--filter ...] [--iters N] [--warmup N] [--samples N] [--json]` (min/median/p95/max/mean ns/vòng tất định, đo trong tiến trình bằng `time.monotonic_ns()`);
   - thêm `time.monotonic_ns() -> int`; test `st878_assert_bench` 2 ca parity interp≡VM; `gate --fast` + `vis-diff 100k lech=0` + clippy + WASI xanh.
-- **ST-879 (`READY` · `VD-892`/`VD-902`) — Hoàn thiện Công cụ (`REPL`/`fmt`/`LSP`/`tmLanguage`/`bin`)**:
-  - `vis repl` hỗ trợ giữ trạng thái đột biến qua `if`/`for` (nợ §12 còn lại);
-  - `vis fmt` chuẩn hoá/gom sạch danh sách `use`/`from`/`pub use` & hỗ trợ `pub(test)`;
-  - `vis lsp` hoàn chỉnh completion/goto/references/highlight cho Module v2.1 và `pub(test)`;
-  - Cập nhật **`editors/vscode/syntaxes/viscript.tmLanguage.json`** (`from`, `as`, `pub(test)`, `bench`, `assert_eq`/`assert_ne`/`assert_err`, `ProcOut`/`SqlValue`/`RowSet`, `weak`; sửa regex tên hàm `test fn`/`bench fn`; gỡ `alias`/`newtype`) và dogfood khối `use std:` gọn trong `web/server/*.vis`;
-  - `bin-hardening` đợt 3 (`-e` an toàn cho script cổng theo `ROADMAP` #88).
+- **ST-879 — DONE (`810baa66`, `VD-905`, đã đóng `R177`) — Hoàn thiện Công cụ (`REPL`/`fmt`/`LSP`/`tmLanguage`/`bin`)**:
+  - `vis repl` state bền qua `if`/`elif`/`while`/`for` lồng (test hồi quy, không sửa code REPL);
+  - `vis fmt --normalize-use` (opt-in) chuẩn hoá/gom `use`/`from`/`pub use`/`pub from` + `pub(test)` chuẩn hoá mặc định;
+  - `vis lsp` completion/goto/references/highlight cho Module v2.1 và `pub(test)` (lọc visibility theo `test fn`/`bench fn`, alias `from … as`);
+  - Cập nhật **`editors/vscode/syntaxes/viscript.tmLanguage.json`** (`from`, `as`, `pub(test)`, `bench`, `assert_eq`/`assert_ne`/`assert_err`, `ProcOut`/`SqlValue`/`RowSet`, `weak`; regex `test fn`/`bench fn`; gỡ `alias`/`newtype`) + allowlist `vis-vscode-check` và dogfood `use std:` gọn trong `web/server/{main,lib/*}.vis`;
+  - `bin-hardening` đợt 3 (B): `set -e` an toàn 14 script cổng + fail-injection fixtures 47..57, `vis-targets` chốt cuối.
 - **ST-880 (`READY` · `ADR-026` Pha A + `VD-903`) — `vis.toml` duy nhất, `$VIS_HOME` Atomic Store, `vis.lock` v4 gọn (0 `files[]`), Strict Loader & `vis bundle` v2**:
   - Parser `vis.toml` sạch (`[package]` + `include`/`exclude`, `[toolchain]`, `[dependencies]` hỗ trợ `path`/`registry`/`url`/`package`, `[dev-dependencies]`, `[caps]`, `[trust]`, `[diagnostics]` đủ 5 ngữ, `[workspace]` + `[workspace.dependencies]`);
   - **Một gốc duy nhất `$VIS_HOME` (`~/.vis`) — xoá hoàn toàn `VISUP_HOME`, `~/.visup`, `manifest.json`, `.vis/store`, `.vis/pkg`**; Global Store bất biến ghi nguyên tử (`$VIS_HOME/store/tmp/ -> rename` + `.vis-tree.sha256` + read-only, an toàn đa tiến trình);

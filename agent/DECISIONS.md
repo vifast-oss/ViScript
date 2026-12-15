@@ -12325,3 +12325,42 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
      `monotonic_ms`; module giữ 29, `std/time` 14 hàm); `API-STD 456 → 457`; `API-CODES` giữ `59`;
      0 `unsafe`, 0 dep Cargo ngoài mới, `Value` 32 B, `VBC1 VERSION = 2`.
 - **Tiếp theo**: `[ST-00]` regen `agent/API-STD.txt` (457/29), đồng bộ docs/state; mở `ST-879`.
+
+### VD-905 — Chốt `ST-879`: Công cụ DX (`fmt --normalize-use`, LSP Module v2.1/`pub(test)`, REPL test, grammar VS Code, dogfood `use std:`, bin-hardening đợt 3 `-e`) *(Agent 0, 2026-12-15)*
+
+- **Bối cảnh**: Pha 5 (`VD-892`/`VD-902`) còn nợ công cụ DX sau `ST-878`: REPL đột biến qua
+  `if`/`for`, `vis fmt` gom/chuẩn `use`, LSP cho Module v2.1 & `pub(test)`, grammar VS Code lỗi
+  thời, dogfood `use std:` gọn trong `web/server`, và bin-hardening đợt 3 (`ROADMAP` #88) bật
+  `set -e` an toàn cho script cổng kèm fail-injection.
+- **Quyết định** (chi tiết ở `agent/reports/R177-viscript.md`):
+  1. **REPL**: state bền qua `if`/`elif`/`while`/`for` lồng nhau đã hoạt động nhờ ST-839
+     (`run_voi_env` + env snapshot theo tên); bổ sung test hồi quy `st879_dot_bien_qua_if_elif_while_for_long_nhau`
+     (2 → 5 → 26), không sửa code REPL.
+  2. **`vis fmt`**: thêm `FmtOptions.normalize_use: bool` (mặc định `false`, 0 đổi byte mặc định)
+     + cờ opt-in `--normalize-use` cho mọi chế độ CLI; pass `chuan_use` sắp xếp + khử trùng mục,
+     gom tiền tố chung (`use std: …`), sắp flat list khác tiền tố, không gom qua chú thích/dòng
+     trống/khai báo khác, giữ nguyên node có chú thích bên trong, giữ hậu tố newline của node nhóm
+     nhiều dòng; `pub(test)` chuẩn hoá `pub ( test )` ⇒ `pub(test)` **mặc định**; `--normalize-space`
+     cũng thu `pub(test)` và xử lý khoảng trắng quanh `from`/`test`/`bench`/`weak`; idempotent.
+  3. **LSP**: thêm `KetQua.items_test`, `KetQua.ns_goi_y_test`, `DinhNghiaNgoai.test_only`; phân
+     biệt visibility `Public` vs `TestOnly` từ `Loaded.symbols.visibility_of`; item/namespace/`pub(test)`
+     chỉ lộ khi con trỏ nằm trong thân `test fn`/`bench fn` (`trong_test_fn`), bị loại khỏi `pub use`
+     facade và không lộ qua `pkg`; goto lọc `test_only` theo ngữ cảnh và ánh xạ bí danh
+     `from … use gốc as alias`; semantic tokens tô `from`/`as`/`test` trong `pub(test)` là keyword và
+     không nhầm tên hàm sau `pub(test)`; bổ sung test completion/goto/references/highlight/alias.
+  4. **VS Code grammar**: thêm `from`, `as`, `pub(test)`, `bench`, `assert_eq`/`assert_ne`/`assert_err`,
+     `ProcOut`/`SqlValue`/`RowSet`, `weak`; sửa regex tên hàm `(?:(test|bench)\s+)?(fn|cmd)`;
+     gỡ `alias`/`newtype` khỏi keyword; allowlist `bin/vis-vscode-check` tương ứng + kiểm token bắt buộc.
+  5. **Dogfood web**: dùng chính `target/debug/vis fmt --normalize-use --write` trên
+     `web/server/main.vis` + `web/server/lib/*.vis` (9 tệp; không đụng `static/content/examples`);
+     `use std:` gom một dòng, `from … use` sắp lại; `vis check` xanh toàn bộ.
+  6. **Bin-hardening đợt 3 (B)**: bật `set -e` an toàn cho 14 script cổng (`bin/vis`, `vis-dag-check`,
+     `vis-dev`, `vis-gate-windows`, `vis-gc-targets`, `vis-host-suite`, `vis-jobs`, `vis-linux`,
+     `vis-lock`, `vis-release`, `vis-remote`, `vis-soak`, `vis-status`, `vis-targets`; giữ thân
+     probe `vis-linux:170` `set -u`, thân sinh `vis-remote` nguyên trạng); bảo vệ các lệnh hợp lệ
+     rc≠0 (grep không khớp, `wc` gom, `du`/`df`, `mktemp`, `sed`, `$?` bắt sau lệnh đỏ) trước khi
+     bật; thêm fail-injection fixtures 47..57 cho từng script + `vis-targets` chốt cuối.
+- **Bất biến**: `0 unsafe`, `0` dep Cargo ngoài mới, `VBC1 VERSION = 2`, `Value = 32 B`,
+  `API-STD 457/29`, `API-CODES 59`, `R8 = 37/40`, R1-mềm **0 mục**; không đổi hành vi mặc định
+  của `vis fmt`/REPL/VM/interp.
+- **Tiếp theo**: `[ST-00]` đồng bộ sổ/R177; mở `ST-880` theo `ADR-026` (`VD-903`).

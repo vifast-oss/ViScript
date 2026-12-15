@@ -181,11 +181,14 @@ vis fmt --check --json src/      # máy đọc: {ok, files:[…]}
 vis fmt --check --list src/      # chỉ in tệp cần sửa
 vis fmt --indent-report src/     # báo cáo thụt lề từng tệp
 vis fmt --stdin --mode command < app.vish
+vis fmt --check --normalize-use src/    # chuẩn hoá/gom use/from/pub use (opt-in)
 ```
 
 Mặc định: NFC, CRLF→LF, tab→4 dấu cách, bỏ khoảng trắng cuối dòng, đúng một newline cuối.
 `--normalize-space` (opt-in) chuẩn hoá thêm khoảng trắng biểu thức; không truyền thì giữ
-nguyên.
+nguyên. `--normalize-use` (opt-in) sắp xếp/khử trùng và gom danh sách `use`/`from`/`pub use`/
+`pub from` (giữ node có chú thích bên trong, không gom qua chú thích/dòng trống); `pub(test)`
+được chuẩn hoá thành `pub(test)` mặc định.
 
 ## 5. Tài liệu API từ chú thích `##`
 

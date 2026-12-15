@@ -221,7 +221,7 @@ visup toolchain list            # liệt kê các phiên bản đã cài
 | `vis check [--stdin] [--json] <tệp…>` | Kiểm tra cú pháp và kiểu mà không chạy |
 | `vis test [--vm|--interp] [--filter <tên>] [đường-dẫn]` | Chạy các hàm `test fn` và bộ fixture (mặc định **VM**) |
 | `vis bench [--vm|--interp] [--filter <tên>] [--list] [--json] [đường-dẫn]` | Đo micro-benchmark các hàm `bench fn` (mặc định **VM**, đo trong tiến trình) |
-| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <tệp\|thư-mục>` | Định dạng mã nguồn (hỗ trợ `--normalize-space`) |
+| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <tệp\|thư-mục>` | Định dạng mã nguồn (hỗ trợ `--normalize-space`, `--normalize-use`) |
 | `vis new <thư-mục> [--template bin\|lib\|http\|cli\|etl]` | Tạo nhanh cấu trúc dự án mẫu |
 | `vis watch [--once] <check\|run\|test> <tệp> [-- args…]` | Tự chạy lại khi tệp đổi (polling, debounce) |
 | `vis bundle <tệp.vis> [-o ra.visb] [--force]` | Đóng gói cả đồ thị module thành một tệp `.visb` |

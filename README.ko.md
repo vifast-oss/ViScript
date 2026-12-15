@@ -215,7 +215,7 @@ visup toolchain list            # 설치된 버전 목록
 | `vis check [--stdin] [--json] <파일…>` | 실행하지 않고 구문과 타입 검사 |
 | `vis test [--vm\|--interp] [--filter <이름>] [경로]` | `test fn` 함수와 픽스처 실행(기본 **VM**) |
 | `vis bench [--vm\|--interp] [--filter <이름>] [--list] [--json] [경로]` | `bench fn` 마이크로 벤치마크 측정(기본 **VM**, 프로세스 내 타이밍) |
-| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <파일\|폴더>` | 소스 포맷(`--normalize-space` 지원) |
+| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <파일\|폴더>` | 소스 포맷(`--normalize-space`, `--normalize-use` 지원) |
 | `vis new <폴더> [--template bin\|lib\|http\|cli\|etl]` | 샘플 프로젝트 구조 빠르게 생성 |
 | `vis watch [--once] <check\|run\|test> <파일> [-- 인수…]` | 파일 변경 시 자동 재실행(폴링, 디바운스) |
 | `vis bundle <파일.vis> [-o out.visb] [--force]` | 전체 모듈 그래프를 하나의 `.visb` 파일로 패키징 |
