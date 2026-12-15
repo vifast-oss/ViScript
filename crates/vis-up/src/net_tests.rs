@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 use super::{decode_chunked, doc_toan_bo, parse_http_response, parse_json};
 use std::io::{self, Read};
 use std::time::{Duration, Instant};
