@@ -191,25 +191,13 @@ fn thu_hoi_khoa_publish_duoi_khoa(p: &Path, tuoi: std::time::Duration) -> bool {
     }
     // **ST-1079**: `pid` chỉ đọc tệp thường ≤64 byte (FIFO/thiết bị không treo, tệp phình không nạp).
     let pid_p = p.join("pid");
-    let Ok(md_pid) = std::fs::metadata(&pid_p) else {
+    // **ST-1173**: helper fsio chung (O_NONBLOCK + kiểm handle + trần 64 B), giữ chính sách theo symlink.
+    let Ok(bytes) = vis_core::host::fsio::doc_tep_thuong_co_tran(&pid_p, 64, false) else {
         return false;
     };
-    if !md_pid.is_file() || md_pid.len() > 64 {
-        return false;
-    }
-    let Ok(f) = std::fs::File::open(&pid_p) else {
+    let Ok(txt) = String::from_utf8(bytes) else {
         return false;
     };
-    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
-        return false;
-    }
-    let mut txt = String::new();
-    {
-        use std::io::Read;
-        if f.take(64).read_to_string(&mut txt).is_err() {
-            return false;
-        }
-    }
     let Ok(pid) = txt.trim().parse::<u32>() else {
         return false;
     };
