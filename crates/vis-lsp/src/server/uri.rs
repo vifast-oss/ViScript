@@ -15,7 +15,13 @@ pub(crate) fn uri_thanh_duong(uri: &str) -> Option<String> {
 /// (VS Code gửi drive đã mã hoá) hoạt động; trước đây `%3A` chưa được giải mã nên path còn
 /// `/C%3A/path` và bị coi là tương đối/hỏng trên Windows.
 pub(crate) fn uri_thanh_duong_voi(uri: &str, windows: bool) -> Option<String> {
-    let rest = uri.strip_prefix("file://")?;
+    // **ST-1138**: scheme `file:` không phân biệt hoa/thường và dạng một slash `file:/path`
+    // (RFC 8089); giữ nguyên luật authority (`file://server/...` POSIX vẫn `None`).
+    if uri.len() < 5 || !uri.as_bytes()[..5].eq_ignore_ascii_case(b"file:") {
+        return None;
+    }
+    let tail = &uri[5..];
+    let rest = tail.strip_prefix("//").unwrap_or(tail);
     // Percent-decode trước (UTF-8), rồi mới chuẩn hoá đường dẫn theo nền tảng.
     let rest = percent_giai_ma(rest)?;
     // **ST-297**: trên Windows `\` là dấu phân cách; chuẩn hoá **trước** khi nhận diện

@@ -258,6 +258,37 @@ mod vd258_tests {
         );
         assert_eq!(uri_thanh_duong_voi("file://relative/x", false), None);
         assert_eq!(uri_thanh_duong_voi("http://x/y", false), None);
+        // **ST-1138**: scheme hoa/thường và dạng một slash `file:/path`.
+        assert_eq!(
+            uri_thanh_duong_voi("FILE:///a%20b/c.vis", false).as_deref(),
+            Some("/a b/c.vis")
+        );
+        assert_eq!(
+            uri_thanh_duong_voi("File:///tmp/x.vis", false).as_deref(),
+            Some("/tmp/x.vis")
+        );
+        assert_eq!(
+            uri_thanh_duong_voi("file:/tmp/x.vis", false).as_deref(),
+            Some("/tmp/x.vis")
+        );
+        assert_eq!(uri_thanh_duong_voi("FILE://relative/x", false), None);
+        assert_eq!(
+            uri_thanh_duong_voi("file:/relative/x", false).as_deref(),
+            Some("/relative/x")
+        );
+        assert_eq!(uri_thanh_duong_voi("file:relative/x", false), None);
+        assert_eq!(
+            uri_thanh_duong_voi("FILE:///C:/a/b.vis", true).as_deref(),
+            Some("C:/a/b.vis")
+        );
+        assert_eq!(
+            uri_thanh_duong_voi("file:/C:/a/b.vis", true).as_deref(),
+            Some("C:/a/b.vis")
+        );
+        assert_eq!(
+            uri_thanh_duong_voi("FILE://server/share/a.vis", true).as_deref(),
+            Some("//server/share/a.vis")
+        );
         // `%` không hợp lệ được giữ nguyên (hành vi cũ), không panic.
         assert_eq!(percent_giai_ma("a%zzb").as_deref(), Some("a%zzb"));
         assert_eq!(percent_giai_ma("%").as_deref(), Some("%"));
