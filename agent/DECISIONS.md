@@ -12229,3 +12229,21 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   3. `API-STD 427 → 446` (thêm 19 hàm), module **27 → 28**; `API-CODES` giữ `59`; 0 `unsafe`, 0 dep
      Cargo ngoài mới, `Value` 32 B, `VBC1 VERSION = 2`.
 - **Tiếp theo**: `[ST-00]` regen `agent/API-STD.txt` (446/28), đồng bộ docs/state; mở `ST-876`.
+
+### VD-900 — Chốt `ST-876` (`ADR-030`): `sqlite.transaction` tự `COMMIT`/`ROLLBACK` + `sqlite.as_bool` + `sqlite.row_map` (Agent 0, 2026-12-15)
+
+- **Bối cảnh**: Pha 4B (`VD-892`) hoàn thiện SQLite sản xuất: `begin`/`commit`/`rollback` thủ công
+  dễ quên rollback khi lỗi/trap, thiếu bóc `bool` và thiếu helper giải mã một hàng `RowSet`.
+- **Quyết định** (chi tiết [`ADR-030`](../docs/adr/ADR-030-sqlite-transaction-va-tien-ich-db.md)):
+  1. Thêm `sqlite.transaction(str, fn() -> Result[T, Error]) -> Result[T, Error]`: `BEGIN` →
+     callback 0 đối số → `Ok(v)` thì `COMMIT` trả `Ok(v)`, `Err(e)` thì `ROLLBACK` trả `Err(e)`,
+     trap/abort thì rollback best-effort rồi phát lại trap; chặn lồng nếu đang trong giao dịch;
+     `COMMIT` lỗi ⇒ rollback + `Err(Error)`; callback sai dạng ⇒ rollback + trap `VS0501`.
+  2. Thêm `sqlite.as_bool(SqlValue) -> bool?` chỉ `Integer(0)/Integer(1)` ⇒ `Some(false/true)`,
+     còn lại `None` (nghiêm như `as_int`/`as_str`/`as_float`).
+  3. Thêm `sqlite.row_map(RowSet, int) -> map[str, SqlValue]?`: hàng `i` (cùng luật pad `Null`,
+     cột trùng last-wins của `row_maps`); âm/vượt biên ⇒ `None`.
+  4. Kiểu `Ty` mới `FnResult`/`ResultVarErr` (hạ `Type::Error` cho callback, bind `T` từ `Ok` của
+     callback trong tyck); `API-STD 446 → 449`, module giữ **28**; `API-CODES` giữ `59`; 0 `unsafe`,
+     0 dep Cargo mới, `Value` 32 B, `VBC1 VERSION = 2`.
+- **Tiếp theo**: `[ST-00]` regen `agent/API-STD.txt` (449/28), đồng bộ docs/state; mở `ST-877`.
