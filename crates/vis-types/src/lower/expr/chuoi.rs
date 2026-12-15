@@ -148,17 +148,18 @@ impl<'a> Lowerer<'a> {
                     let mut end = None;
                     // **ST-786**: `}` bên trong literal chuỗi **trần** (`f("a}b")`) không đóng
                     // nội suy; `\x` trong chuỗi bỏ qua để `\"` không đóng sớm.
-                    let mut quote: Option<char> = None;
+                    // **ST-945**: nguồn gốc quote (bare/escaped) quyết công thức đóng.
+                    let mut quote: Option<(char, bool)> = None;
                     while j < trong.len() {
                         let d = trong[j..].chars().next().unwrap();
-                        if let Some(q) = quote {
+                        if let Some((q, escaped_form)) = quote {
                             if d == '\\' {
                                 // **ST-797**: đếm cụm `\` — lẻ ⇒ nháy escape (nội dung),
                                 // chẵn ⇒ nháy đóng chuỗi lồng.
-                                let mut n = 0usize;
+                                let mut nbs = 0usize;
                                 let mut k = j;
                                 while trong[k..].starts_with('\\') {
-                                    n += 1;
+                                    nbs += 1;
                                     k += 1;
                                 }
                                 let sau = trong[k..].chars().next();
@@ -166,7 +167,12 @@ impl<'a> Lowerer<'a> {
                                 if let Some(c) = sau {
                                     j += c.len_utf8();
                                 }
-                                if sau == Some(q) && (n / 2).is_multiple_of(2) {
+                                let dong = if escaped_form {
+                                    (nbs / 2).is_multiple_of(2)
+                                } else {
+                                    nbs % 2 == 0
+                                };
+                                if sau == Some(q) && dong {
                                     quote = None;
                                 }
                                 continue;
@@ -186,11 +192,11 @@ impl<'a> Lowerer<'a> {
                                     j += n.len_utf8();
                                 }
                                 if matches!(next, Some('"') | Some('\'')) {
-                                    quote = next;
+                                    quote = Some((next.unwrap(), true));
                                 }
                                 continue;
                             }
-                            '"' | '\'' => quote = Some(d),
+                            '"' | '\'' => quote = Some((d, false)),
                             '{' => depth += 1,
                             '}' => {
                                 depth -= 1;
@@ -223,7 +229,7 @@ impl<'a> Lowerer<'a> {
                     // **R6c (VD-178)**: tách `:spec` ở độ sâu ngoặc 0 (`.N` = N chữ số thập phân).
                     // **ST-784**: `"…{f(\"abc\")}…"` — giải mã escape của chuỗi ngoài trước khi
                     // parse mảnh; nếu không, `\"` thành backslash lạ trong mã nguồn mảnh.
-                    let manh = giai_escape_ngoai(&trong[start..end]);
+                    let (manh, _ban_do) = giai_escape_ngoai(&trong[start..end]);
                     // **ST-786**: `:` của `if`/`match` **không** phải `:spec`. Thử parse **cả**
                     // mảnh trước; parse sạch ⇒ không tách spec. Chỉ tách khi cả mảnh không parse
                     // được (khi đó `:N` mới là spec).

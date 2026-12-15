@@ -734,6 +734,23 @@ fn st797_noi_suy_escape_long() {
     );
 }
 
+/// **ST-945** — quote bare trong nội suy đóng theo cụm `\` chẵn (k=2, k=4), không theo
+/// công thức escaped; vùng bare không collapse `\\`.
+#[test]
+fn st945_noi_suy_bare_cum_chan() {
+    chay_duoc(
+        "interp_bare_k",
+        r#"fn id(s: str) -> str:
+    s
+
+fn main():
+    print("x{id("a\\")}y")
+    print("x{id("a\\\\")}y")
+"#,
+        "xa\\y\nxa\\\\y\n",
+    );
+}
+
 /// Trường có giá trị mặc định vẫn dựng đúng ở cả hai engine (không bị luật mới làm hỏng).
 #[test]
 fn record_default_van_chay_hai_engine() {

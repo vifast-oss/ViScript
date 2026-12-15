@@ -91,27 +91,118 @@ pub(crate) fn tach_spec(inner: &str) -> (&str, Option<String>) {
 /// (những escape cần thiết để nhúng fragment vào chuỗi ngoài). Các escape khác (`\n`, `\t`,
 /// `\u{…}`, `\xNN`) **giữ nguyên** cho tầng parse của biểu thức/nested string xử lý — trước đây
 /// giải hết khiến `"x{f(\"a\nb\")}y"` thành newline thô trong chuỗi một dòng (VS0101).
-pub(crate) fn giai_escape_ngoai(s: &str) -> String {
+/// **ST-945** — giải escape mức ngoài của một mảnh nội suy **theo vùng quote**
+/// (Code/Bare/Escaped), trả `(C, ban_do)` với `ban_do[i]` là byte-offset trong R của
+/// cụm sinh ra byte thứ i trong C, chốt `ban_do[C.len()] == s.len()`.
+/// Vùng trần phát nguyên văn; vùng escaped đóng theo số backslash đã giải trong C chẵn.
+pub(crate) fn giai_escape_ngoai(s: &str) -> (String, Vec<u32>) {
+    enum Vung {
+        Code,
+        Bare(char),
+        Escaped(char),
+    }
     let mut out = String::with_capacity(s.len());
-    let mut it = s.chars().peekable();
-    while let Some(c) = it.next() {
-        if c != '\\' {
-            out.push(c);
-            continue;
-        }
-        match it.next() {
-            Some('\\') => out.push('\\'),
-            Some('"') => out.push('"'),
-            Some('\'') => out.push('\''),
-            // Giữ nguyên escape khác cho parser/nested-string báo đúng mã.
-            Some(other) => {
-                out.push('\\');
-                out.push(other);
+    let mut map: Vec<u32> = Vec::with_capacity(s.len() + 1);
+    let mut vung = Vung::Code;
+    let mut run: u32 = 0;
+    let mut it = s.char_indices().peekable();
+    macro_rules! phat {
+        ($ch:expr, $pos:expr) => {{
+            let ch: char = $ch;
+            out.push(ch);
+            for _ in 0..ch.len_utf8() {
+                map.push($pos as u32);
             }
-            None => out.push('\\'),
+        }};
+    }
+    while let Some((pos, c)) = it.next() {
+        match vung {
+            Vung::Code => match c {
+                '\\' => match it.next() {
+                    Some((_, n @ ('"' | '\''))) => {
+                        phat!(n, pos);
+                        vung = Vung::Escaped(n);
+                        run = 0;
+                    }
+                    Some((_, '\\')) => {
+                        phat!('\\', pos);
+                        run = 1;
+                    }
+                    Some((p2, o)) => {
+                        phat!('\\', pos);
+                        phat!(o, p2);
+                        run = 0;
+                    }
+                    None => {
+                        phat!('\\', pos);
+                        run = 1;
+                    }
+                },
+                '"' | '\'' => {
+                    phat!(c, pos);
+                    vung = Vung::Bare(c);
+                    run = 0;
+                }
+                _ => {
+                    phat!(c, pos);
+                    run = 0;
+                }
+            },
+            Vung::Bare(q) => {
+                let dong = c == q && run % 2 == 0;
+                phat!(c, pos);
+                run = if c == '\\' { run + 1 } else { 0 };
+                if dong {
+                    vung = Vung::Code;
+                }
+            }
+            Vung::Escaped(q) => {
+                if c == '\\' {
+                    match it.next() {
+                        Some((_, '\\')) => {
+                            phat!('\\', pos);
+                            run += 1;
+                        }
+                        Some((_, n)) if n == q => {
+                            let dong = run % 2 == 0;
+                            phat!(n, pos);
+                            run = 0;
+                            if dong {
+                                vung = Vung::Code;
+                            }
+                        }
+                        // Dấu nháy CÒN LẠI (vd `\'` trong Escaped('"')): collapse như
+                        // bản cũ và reset run, nhưng KHÔNG bao giờ đóng vùng này.
+                        Some((_, n @ ('"' | '\''))) => {
+                            phat!(n, pos);
+                            run = 0;
+                        }
+                        Some((p2, o)) => {
+                            phat!('\\', pos);
+                            phat!(o, p2);
+                            run = 0;
+                        }
+                        None => {
+                            phat!('\\', pos);
+                            run += 1;
+                        }
+                    }
+                } else if c == q {
+                    let dong = run % 2 == 0;
+                    phat!(c, pos);
+                    run = 0;
+                    if dong {
+                        vung = Vung::Code;
+                    }
+                } else {
+                    phat!(c, pos);
+                    run = 0;
+                }
+            }
         }
     }
-    out
+    map.push(s.len() as u32);
+    (out, map)
 }
 
 /// **VD-263** — bỏ mọi lớp `Option` ngoài cùng của **kiểu mong đợi**: constructor dựng kiểu lõi
@@ -122,6 +213,33 @@ pub(crate) fn bo_opt(t: &Type) -> &Type {
         cur = inner;
     }
     cur
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// **ST-945** — map R→C của vùng escaped: nháy nội dung `\"` (run lẻ) không đóng,
+    /// nháy đóng `\"` (run chẵn) đóng; mỗi byte C trỏ đầu cụm R sinh ra nó.
+    #[test]
+    fn st945_giai_escape_ngoai_map_va_vung() {
+        let (c, m) = giai_escape_ngoai(r#"f(\"a\\\"b\")"#);
+        assert_eq!(c, "f(\"a\\\"b\")");
+        assert_eq!(m, vec![0, 1, 2, 4, 5, 7, 9, 10, 12, 13]);
+
+        // Vùng bare: R ≡ C, backslash không bị collapse, map là đồng nhất.
+        let s = r#"id("a\\")"#;
+        let (c, m) = giai_escape_ngoai(s);
+        assert_eq!(c, s);
+        assert_eq!(m, (0..=s.len() as u32).collect::<Vec<_>>());
+
+        // Vùng Code: `\\`, `\"`, `\'` collapse; escape khác giữ nguyên.
+        let s = r#"a\\b\"c\'d\n"#;
+        let (c, m) = giai_escape_ngoai(s);
+        assert_eq!(c, "a\\b\"c'd\\n");
+        assert_eq!(m.len(), c.len() + 1);
+        assert_eq!(*m.last().unwrap(), s.len() as u32);
+    }
 }
 
 impl<'a> Lowerer<'a> {

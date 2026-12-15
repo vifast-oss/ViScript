@@ -366,14 +366,14 @@ fn scan_interp(body: &str, start: usize) -> Result<(String, Option<String>, usiz
     let mut depth = 0usize;
     let mut i = start;
     // **ST-786**: bỏ qua literal chuỗi/ký tự **trần** trong `{…}` — `}` trong `f("a}b")`
-    // không được đóng nội suy. Dạng escape `\"…\"` vẫn do lowerer xử lý (ngoài phạm vi quét này).
-    let mut quote: Option<char> = None;
+    // không được đóng nội suy. **ST-795/945**: `\"…\"` mở chuỗi lồng dạng escape.
+    let mut quote: Option<(char, bool)> = None;
     while i < body.len() {
         let ch = body[i..].chars().next().unwrap_or('\u{0}');
-        if let Some(q) = quote {
+        if let Some((q, escaped_form)) = quote {
             if ch == '\\' {
                 // **ST-797**: đếm cụm `\` — số `\` giải mã lẻ ⇒ nháy bị escape (nội dung),
-                // chẵn ⇒ nháy đóng chuỗi lồng.
+                // chẵn ⇒ nháy đóng chuỗi lồng. **ST-945**: công thức theo nguồn gốc quote.
                 let mut n = 0usize;
                 let mut k = i;
                 while body[k..].starts_with('\\') {
@@ -385,7 +385,12 @@ fn scan_interp(body: &str, start: usize) -> Result<(String, Option<String>, usiz
                 if let Some(c) = sau {
                     i += c.len_utf8();
                 }
-                if sau == Some(q) && (n / 2).is_multiple_of(2) {
+                let dong = if escaped_form {
+                    (n / 2).is_multiple_of(2)
+                } else {
+                    n % 2 == 0
+                };
+                if sau == Some(q) && dong {
                     quote = None;
                 }
                 continue;
@@ -406,13 +411,13 @@ fn scan_interp(body: &str, start: usize) -> Result<(String, Option<String>, usiz
                     i += n.len_utf8();
                 }
                 if matches!(next, Some('"') | Some('\'')) {
-                    quote = next;
+                    quote = Some((next.unwrap(), true));
                 }
                 // **ST-805**: đã nhảy qua `\` + ký tự escape; không rơi xuống `i += len` lần nữa
                 // (trước đây bỏ 1 ký tự và có thể dừng giữa ký tự UTF-8 ⇒ panic).
                 continue;
             }
-            '"' | '\'' => quote = Some(ch),
+            '"' | '\'' => quote = Some((ch, false)),
             '{' => depth += 1,
             '}' => {
                 depth -= 1;

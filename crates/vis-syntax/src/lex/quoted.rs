@@ -80,10 +80,12 @@ impl<'a> Lexer<'a> {
     pub(super) fn skip_interpolation(&mut self) -> bool {
         let mut depth = 0usize;
         // **ST-786**: `}` trong literal chuỗi **trần** (`f("a}b")`) không đóng nội suy.
-        let mut quote: Option<u8> = None;
+        // **ST-945**: phân biệt nguồn gốc quote — bare (`"`) đóng khi cụm `\` chẵn, escaped
+        // (`\"`) đóng khi `floor(k/2)` chẵn (số `\` trong C sau giải escape).
+        let mut quote: Option<(u8, bool)> = None;
         while self.i < self.src.len() {
             let b = self.byte();
-            if let Some(q) = quote {
+            if let Some((q, escaped_form)) = quote {
                 if b == Some(b'\\') {
                     // **ST-797**: đếm **cả cụm** `\` để quyết định dấu nháy sau cụm có đóng
                     // chuỗi lồng hay không: `\\` giải mã thành một `\`; số `\` giải mã lẻ ⇒
@@ -99,7 +101,12 @@ impl<'a> Lexer<'a> {
                     if self.i < self.src.len() {
                         self.bump_char();
                     }
-                    if sau == Some(q) && (n / 2).is_multiple_of(2) {
+                    let dong = if escaped_form {
+                        (n / 2).is_multiple_of(2)
+                    } else {
+                        n % 2 == 0
+                    };
+                    if sau == Some(q) && dong {
                         quote = None;
                     }
                     continue;
@@ -112,7 +119,7 @@ impl<'a> Lexer<'a> {
             }
             match b {
                 Some(b'"') | Some(b'\'') => {
-                    quote = b;
+                    quote = Some((b.unwrap(), false));
                     self.bump_ascii();
                 }
                 Some(b'{') => {
@@ -135,7 +142,7 @@ impl<'a> Lexer<'a> {
                         self.bump_char();
                     }
                     if matches!(next, Some(b'"') | Some(b'\'')) {
-                        quote = next;
+                        quote = Some((next.unwrap(), true));
                     }
                 }
                 Some(_) => self.bump_char(),
