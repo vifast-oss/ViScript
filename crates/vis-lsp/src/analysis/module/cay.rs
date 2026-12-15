@@ -158,9 +158,32 @@ fn duong_tu_dia(
         .map(|c| std::fs::canonicalize(&c).unwrap_or(c))
 }
 
+/// **ST-1067** — trần đọc tệp cho facade đĩa (16 MiB, khớp loader ST-1059 và workspace ST-913).
+const TRAN_TEP_CAY: u64 = 16 * 1024 * 1024;
+
+/// **ST-1067** — đọc tệp facade có trần: từ chối không phải tệp thường/quá trần trước khi mở,
+/// đọc `take(MAX+1)` chống phình giữa metadata và đọc; UTF-8 hỏng ⇒ `None`.
+fn doc_tep_cay(p: &Path) -> Option<String> {
+    use std::io::Read;
+    let md = std::fs::metadata(p).ok()?;
+    if !md.is_file() || md.len() > TRAN_TEP_CAY {
+        return None;
+    }
+    let mut raw = Vec::new();
+    std::fs::File::open(p)
+        .ok()?
+        .take(TRAN_TEP_CAY + 1)
+        .read_to_end(&mut raw)
+        .ok()?;
+    if raw.len() as u64 > TRAN_TEP_CAY {
+        return None;
+    }
+    String::from_utf8(raw).ok()
+}
+
 /// Đọc tệp + `use_spec` từ đĩa cho cổng `entry` của LSP khi loader chưa nạp được buffer chính.
 fn bindings_disk(path: &Path) -> Option<Vec<vis_syntax::use_spec::UseBinding>> {
-    let text = std::fs::read_to_string(path).ok()?;
+    let text = doc_tep_cay(path)?;
     let mode = if path.extension().and_then(|x| x.to_str()) == Some("vish") {
         Mode::Command
     } else {
@@ -410,7 +433,7 @@ fn cay_facade_chua_nap(
     main_owner: &str,
     cho_pkg: bool,
 ) -> CayNs {
-    let Ok(text) = std::fs::read_to_string(p) else {
+    let Some(text) = doc_tep_cay(p) else {
         return CayNs {
             items: Vec::new(),
             subs: Vec::new(),
@@ -479,7 +502,7 @@ fn thanh_vien_tep_goc(p: &Path, l: &vis_loader::modules::Loaded, cho_pkg: bool) 
     if let Some(f) = l.files.iter().find(|f| f.path == p) {
         return thanh_vien_module(l, &f.rel);
     }
-    let Ok(text) = std::fs::read_to_string(p) else {
+    let Some(text) = doc_tep_cay(p) else {
         return Vec::new();
     };
     let mode = if p.extension().and_then(|x| x.to_str()) == Some("vish") {
@@ -574,4 +597,27 @@ fn goi_y_module(it: &HItem, tbl: &TypeTable, nguon: &str) -> Option<GoiY> {
         }
         g
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn doc_tep_cay_doc_tep_nho_va_choi_qua_tran() {
+        let p = std::env::temp_dir().join(format!("vis-lsp-cay-{}.vis", std::process::id()));
+        std::fs::write(&p, "pub fn a() -> int:\n    1\n").unwrap();
+        assert_eq!(
+            doc_tep_cay(&p).as_deref(),
+            Some("pub fn a() -> int:\n    1\n")
+        );
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&p)
+            .unwrap()
+            .set_len(TRAN_TEP_CAY + 1)
+            .unwrap();
+        assert!(doc_tep_cay(&p).is_none(), "tệp thưa quá trần phải bị chối");
+        let _ = std::fs::remove_file(&p);
+    }
 }
