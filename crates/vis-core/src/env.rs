@@ -8,6 +8,8 @@
 
 /// Parse toàn bộ `src`; lỗi cú pháp ⇒ `Err` kèm số dòng (1-based).
 pub fn parse_dotenv(src: &str) -> Result<Vec<(String, String)>, String> {
+    // **ST-1063**: bỏ BOM UTF-8 đầu tệp (file `.env` từ Windows/Notepad) như INI/CSV.
+    let src = src.strip_prefix('\u{feff}').unwrap_or(src);
     let mut out: Vec<(String, String)> = Vec::new();
     for (i, raw) in src.lines().enumerate() {
         let so = i + 1;
@@ -91,9 +93,15 @@ fn doc_gia_tri(v: &str, so: usize) -> Result<String, String> {
             Ok(out)
         }
         _ => {
-            // Trần: comment bắt đầu bằng ` #` (khoảng trắng trước `#`).
+            // Trần: comment bắt đầu bằng khoảng trắng rồi `#` (space hoặc tab).
             let mut out = v;
-            if let Some(pos) = v.find(" #") {
+            let pos = v
+                .char_indices()
+                .find(|&(p, c)| {
+                    c == '#' && p > 0 && matches!(v[..p].chars().next_back(), Some(' ' | '\t'))
+                })
+                .map(|(p, _)| p);
+            if let Some(pos) = pos {
                 out = &v[..pos];
             }
             Ok(out.trim().to_string())
@@ -129,6 +137,10 @@ mod tests {
         );
         assert_eq!(parse_dotenv("A=x=y").unwrap(), cap(&[("A", "x=y")]));
         assert_eq!(parse_dotenv("A=x\r\n").unwrap(), cap(&[("A", "x")]));
+        assert_eq!(
+            parse_dotenv("\u{feff}A=1\nB=x\t# ghi chu\nC=y # c\n").unwrap(),
+            cap(&[("A", "1"), ("B", "x"), ("C", "y")])
+        );
     }
 
     #[test]
