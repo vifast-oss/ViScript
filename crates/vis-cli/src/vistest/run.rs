@@ -451,7 +451,7 @@ pub fn run(args: &[String]) -> ExitCode {
         return ExitCode::SUCCESS;
     }
     // **ST-1050**: chặn tổng đơn vị (ca × lần lặp) khổng lồ trước khi cấp phát/ spawn.
-    if ca.len().checked_mul(repeat).map_or(true, |n| n > 1_000_000) {
+    if ca.len().checked_mul(repeat).is_none_or(|n| n > 1_000_000) {
         eprintln!(
             "vis test: tổng đơn vị ca × --repeat vượt trần 1000000 — giảm --repeat hoặc --filter"
         );
