@@ -193,3 +193,65 @@ fn st998_sync_1xx_bien_va_dap_cuoi_khong_than() {
     let req2 = String::from_utf8_lossy(&m.writes[1]);
     assert!(req2.contains("GET /dich HTTP/1.1"), "{req2}");
 }
+
+/// **ST-1006** (RFC 9112 §6.1/§6.3/§9.3) — TE+CL mọi dạng reject; HTTP/1.0 `close` thắng
+/// `keep-alive`; version lạ đóng; HTTP/1.0 có TE đóng sau xử lý; CE lặp khác giá trị reject.
+#[test]
+fn st1006_header_te_cl_va_keep_alive_theo_rfc9112() {
+    use crate::doc_header_day_du;
+    // TE không-chunked + CL: trước đây Ok đọc theo CL, nay Err như chunked+CL
+    for bad in [
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: gzip\r\nContent-Length: 5".as_slice(),
+        b"HTTP/1.1 200 OK\r\nTransfer-Encoding: identity\r\nContent-Length: 5".as_slice(),
+        b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nTransfer-Encoding: br".as_slice(),
+    ] {
+        assert!(doc_header_day_du(bad).is_err(), "TE+CL phải Err: {bad:?}");
+    }
+    // TE không CL vẫn qua (chunked cuối / không chunked giữ nguyên hành vi cũ ở lát này)
+    assert!(doc_header_day_du(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked").is_ok());
+    // HTTP/1.0: close thắng keep-alive (cả dạng hai dòng lẫn một dòng gộp)
+    for ok_hdr in [
+        b"HTTP/1.0 200 OK\r\nConnection: keep-alive, close".as_slice(),
+        b"HTTP/1.0 200 OK\r\nConnection: keep-alive\r\nConnection: close".as_slice(),
+    ] {
+        assert!(
+            !doc_header_day_du(ok_hdr).unwrap().giu_ket_noi,
+            "close phải thắng: {ok_hdr:?}"
+        );
+    }
+    // HTTP/1.0 keep-alive thuần vẫn giữ; version lạ đóng dù có keep-alive
+    assert!(
+        doc_header_day_du(b"HTTP/1.0 200 OK\r\nConnection: keep-alive")
+            .unwrap()
+            .giu_ket_noi
+    );
+    assert!(
+        !doc_header_day_du(b"FOO/9.9 200 OK\r\nConnection: keep-alive")
+            .unwrap()
+            .giu_ket_noi
+    );
+    // HTTP/1.0 + TE chunked: xử lý được nhưng không tái dùng kết nối
+    let d = doc_header_day_du(
+        b"HTTP/1.0 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: keep-alive",
+    )
+    .unwrap();
+    assert!(d.chunked && !d.giu_ket_noi);
+    // CE lặp khác giá trị ⇒ Err (khuôn CL lặp khác); lặp cùng giá trị vẫn qua
+    assert!(doc_header_day_du(
+        b"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Encoding: identity"
+    )
+    .is_err());
+    assert!(doc_header_day_du(
+        b"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Encoding: gzip"
+    )
+    .is_ok());
+    // Tích hợp: 1.0 keep-alive+close ⇒ tra_http(false) dù thân đọc đủ
+    let mut m = Mock::moi(vec![
+        b"HTTP/1.0 200 OK\r\nConnection: keep-alive, close\r\nContent-Length: 2\r\n\r\nok".to_vec(),
+    ]);
+    assert_eq!(
+        http_get(&mut m, "http://127.0.0.1:1/x", 1000).unwrap(),
+        "ok"
+    );
+    assert_eq!(m.tra_giu, Some(false), "close thắng ⇒ không tái dùng");
+}

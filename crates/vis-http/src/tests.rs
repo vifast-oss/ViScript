@@ -870,13 +870,13 @@ fn st999_header_trung_te_va_connection_gop() {
         doc_header_day_du(b"HTTP/1.1 200 OK\r\nConnection: keep-alive\r\nConnection: upgrade\r\n")
             .unwrap();
     assert!(d.giu_ket_noi);
-    // HTTP/1.0: giữ nguyên luật cũ (chỉ keep-alive mới giữ) và tương đương dạng gộp.
+    // HTTP/1.0: close thắng keep-alive (RFC 9112 §9.3) và tương đương dạng gộp.
     let d1 =
         doc_header_day_du(b"HTTP/1.0 200 OK\r\nConnection: keep-alive\r\nConnection: close\r\n")
             .unwrap();
     let d2 = doc_header_day_du(b"HTTP/1.0 200 OK\r\nConnection: keep-alive, close\r\n").unwrap();
     assert_eq!(d1.giu_ket_noi, d2.giu_ket_noi);
-    assert!(d1.giu_ket_noi);
+    assert!(!d1.giu_ket_noi);
 
     let d = doc_header_day_du(
         b"HTTP/1.1 200 OK\r\nConnection: close\r\nConnection: keep-alive\r\nTransfer-Encoding: chunked\r\nTransfer-Encoding: identity\r\n",

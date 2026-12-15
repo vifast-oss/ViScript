@@ -76,6 +76,8 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
         ..Default::default()
     };
     let mut ket_noi = String::new();
+    // **ST-1006**: có mặt TE (bất kỳ coding nào) để xét tổ hợp TE+CL ở cuối hàm.
+    let mut co_te = false;
     for l in lines {
         // **ST-1004** (RFC 9112 §5.2, đối xứng ST-996 phía server): dòng bắt đầu bằng
         // SP/HTAB là obs-fold — từ chối thay vì trim-đọc-thành-header-mới ở dưới
@@ -103,6 +105,7 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
                 }
                 out.cl = Some(n);
             } else if k.eq_ignore_ascii_case("transfer-encoding") {
+                co_te = true;
                 // **ST-999** (RFC 9110 §5.3 + RFC 9112 §6.1): nhiều dòng TE tương
                 // đương một danh sách gộp bằng dấu phẩy — `chunked` ở **bất kỳ**
                 // dòng nào cũng là khung thân, dòng sau không được đè mất nó.
@@ -119,21 +122,38 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
                 }
                 ket_noi.push_str(&v.to_ascii_lowercase());
             } else if k.eq_ignore_ascii_case("content-encoding") {
-                out.content_encoding = Some(v.trim().to_ascii_lowercase());
+                // **ST-1006**: CE lặp khác giá trị ⇒ Err (khuôn CL lặp khác ở trên);
+                // trước đây dòng sau đè dòng trước — `gzip` rồi `identity` làm thân
+                // gzip được trả nguyên trạng như đã giải nén.
+                let m = v.trim().to_ascii_lowercase();
+                if let Some(cu) = &out.content_encoding {
+                    if *cu != m {
+                        return Err("Content-Encoding lặp khác giá trị".to_string());
+                    }
+                }
+                out.content_encoding = Some(m);
             }
             out.headers.push((k.to_ascii_lowercase(), v.to_string()));
         }
     }
-    if out.chunked && out.cl.is_some() {
+    // **ST-1006** (RFC 9112 §6.1/§6.2/§6.3 quy tắc 3): cấm CL trong message có TE
+    // ở mọi dạng — trước đây chỉ chặn khi TE chứa `chunked`, còn `gzip`/`identity`
+    // + CL bị đọc theo CL và bỏ qua TE. TE rỗng + CL cũng reject (fail-closed).
+    if co_te && out.cl.is_some() {
         return Err("Content-Length và Transfer-Encoding không được cùng có".to_string());
     }
     let dong = ket_noi.split(',').any(|x| x.trim() == "close");
     let giu = ket_noi.split(',').any(|x| x.trim() == "keep-alive");
-    out.giu_ket_noi = if phien_ban.eq_ignore_ascii_case("HTTP/1.1") {
-        !dong
-    } else {
-        giu
-    };
+    // **ST-1006** (RFC 9112 §9.3): `close` xét trước cả version — thắng tuyệt đối;
+    // HTTP/1.1 mặc định persist; HTTP/1.0 cần `keep-alive`; version lạ ⇒ đóng.
+    out.giu_ket_noi = !dong
+        && (phien_ban.eq_ignore_ascii_case("HTTP/1.1")
+            || (phien_ban.eq_ignore_ascii_case("HTTP/1.0") && giu));
+    // **ST-1006** (RFC 9112 §6.1): HTTP/1.0 chứa Transfer-Encoding ⇒ khung lỗi,
+    // xử lý xong đóng kết nối (không tái dùng) dù có `keep-alive`.
+    if co_te && phien_ban.eq_ignore_ascii_case("HTTP/1.0") {
+        out.giu_ket_noi = false;
+    }
     // 101 Switching Protocols không phải HTTP/1.1 thường ⇒ không tái dùng.
     if out.status == 101 {
         out.giu_ket_noi = false;
