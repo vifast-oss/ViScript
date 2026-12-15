@@ -4,9 +4,11 @@
 //! các lệnh `vis add/remove/sync/update` + `vis pkg …`.
 
 mod archive;
+mod dong_goi;
 mod gc;
 mod lenh;
 mod lenh_kho;
+mod lenh_phat_hanh;
 mod lenh_them;
 mod nguon;
 pub mod resolver;
