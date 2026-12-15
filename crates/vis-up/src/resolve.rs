@@ -97,10 +97,27 @@ fn ket_qua_tu_spec(home: &Path, spec: String, nguon: NguonChon) -> Result<KetQua
 
 /// Giải kênh toolchain: nếu `<home>/channels/<spec>` tồn tại, trả về nội dung đã trim.
 /// Có kiểm tra `kiem_spec` và trả về lỗi rõ ràng.
+/// **ST-1019** — đọc tệp nhỏ có trần (không symlink, tệp thường). Lỗi ⇒ `None`.
+fn doc_nho_gioi_han(p: &Path, max: u64) -> Option<String> {
+    use std::io::Read;
+    let md = std::fs::symlink_metadata(p).ok()?;
+    if !md.file_type().is_file() || md.len() > max {
+        return None;
+    }
+    let f = std::fs::File::open(p).ok()?;
+    let mut out = String::new();
+    let mut take = f.take(max + 1);
+    take.read_to_string(&mut out).ok()?;
+    if out.len() as u64 > max {
+        return None;
+    }
+    Some(out)
+}
+
 pub fn giai_kenh(home: &Path, spec: &str) -> Result<String, String> {
     home::kiem_spec(spec)?;
     let p = home.join("channels").join(spec);
-    if let Ok(s) = std::fs::read_to_string(&p) {
+    if let Some(s) = doc_nho_gioi_han(&p, 4096) {
         let t = cat_comment_ngoai_ngoac(s.trim()).trim();
         if !t.is_empty() {
             home::kiem_spec(t)?;
@@ -200,7 +217,7 @@ fn cat_comment_ngoai_ngoac(line: &str) -> &str {
 }
 
 fn doc_vis_toml_toolchain(path: &Path) -> Option<String> {
-    let s = std::fs::read_to_string(path).ok()?;
+    let s = doc_nho_gioi_han(path, 64 * 1024)?;
     let mut in_toolchain = false;
     for raw in s.lines() {
         let line = cat_comment_ngoai_ngoac(raw).trim();
@@ -228,4 +245,29 @@ fn doc_vis_toml_toolchain(path: &Path) -> Option<String> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st1019_giai_kenh_chan_qua_tran_va_symlink() {
+        let d = std::env::temp_dir().join(format!("visup-st1019-kenh-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let ch = d.join("channels");
+        std::fs::create_dir_all(&ch).unwrap();
+        std::fs::write(ch.join("beta"), "1.2.3\n").unwrap();
+        assert_eq!(giai_kenh(&d, "beta").unwrap(), "1.2.3");
+        // Tệp quá trần / không phải tệp thường ⇒ quay về spec gốc.
+        std::fs::write(ch.join("lon"), "9".repeat(5000)).unwrap();
+        assert_eq!(giai_kenh(&d, "lon").unwrap(), "lon");
+        #[cfg(unix)]
+        {
+            std::fs::write(d.join("that"), "1.2.3").unwrap();
+            std::os::unix::fs::symlink(d.join("that"), ch.join("link")).unwrap();
+            assert_eq!(giai_kenh(&d, "link").unwrap(), "link");
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }

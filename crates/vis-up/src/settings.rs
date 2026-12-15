@@ -4,6 +4,9 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+/// **ST-1019** — trần kích thước settings.toml.
+const TRAN_SETTINGS_BYTES: u64 = 64 * 1024;
+
 /// Cấu hình `~/.vis/settings.toml`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Settings {
@@ -21,12 +24,39 @@ pub struct Settings {
 
 impl Settings {
     /// Đọc settings từ tệp. Nếu tệp không tồn tại, trả về mặc định.
+    /// **ST-1019**: chỉ nhận tệp thường (không symlink) và tối đa 64 KiB.
     pub fn load(path: &Path) -> Result<Self, String> {
-        let content = match std::fs::read_to_string(path) {
-            Ok(s) => s,
+        use std::io::Read;
+        let md = match std::fs::symlink_metadata(path) {
+            Ok(m) => m,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Self::default()),
             Err(e) => return Err(format!("visup: không đọc được `{}`: {e}", path.display())),
         };
+        if !md.file_type().is_file() {
+            return Err(format!("visup: `{}` không phải tệp thường", path.display()));
+        }
+        if md.len() > TRAN_SETTINGS_BYTES {
+            return Err(format!(
+                "visup: `{}` vượt trần {} byte",
+                path.display(),
+                TRAN_SETTINGS_BYTES
+            ));
+        }
+        let mut f = std::fs::File::open(path)
+            .map_err(|e| format!("visup: không đọc được `{}`: {e}", path.display()))?;
+        let mut content = String::new();
+        let han = f
+            .by_ref()
+            .take(TRAN_SETTINGS_BYTES + 1)
+            .read_to_string(&mut content)
+            .map_err(|e| format!("visup: không đọc được `{}`: {e}", path.display()))?;
+        if han as u64 > TRAN_SETTINGS_BYTES {
+            return Err(format!(
+                "visup: `{}` vượt trần {} byte",
+                path.display(),
+                TRAN_SETTINGS_BYTES
+            ));
+        }
         parse_settings(&content)
     }
 
@@ -233,9 +263,19 @@ fn parse_settings(content: &str) -> Result<Settings, String> {
     Ok(st)
 }
 
+/// **ST-1019** — fsync thư mục cha best-effort sau rename/copy (bền tên qua mất điện).
+fn dong_bo_cha(dst: &Path) {
+    if let Some(dir) = dst.parent().filter(|p| !p.as_os_str().is_empty()) {
+        if let Ok(d) = std::fs::File::open(dir) {
+            let _ = d.sync_all();
+        }
+    }
+}
+
 fn atomic_rename(tmp: &Path, dst: &Path) -> Result<(), String> {
     // A2 (ST-403d): thử rename trước (Unix nguyên tử, không tạo cửa sổ mất tệp).
     if std::fs::rename(tmp, dst).is_ok() {
+        dong_bo_cha(dst);
         return Ok(());
     }
     // Windows: rename có thể thất bại nếu đích tồn tại.
@@ -243,9 +283,12 @@ fn atomic_rename(tmp: &Path, dst: &Path) -> Result<(), String> {
         let _ = std::fs::remove_file(dst);
     }
     match std::fs::rename(tmp, dst) {
-        Ok(()) => Ok(()),
+        Ok(()) => {
+            dong_bo_cha(dst);
+            Ok(())
+        }
         Err(e) => {
-            // Fallback: copy + remove tmp
+            // Fallback: copy + sync + remove tmp
             std::fs::copy(tmp, dst).map_err(|e2| {
                 format!(
                     "visup: không đổi tên `{}` -> `{}`: {e}; copy fallback: {e2}",
@@ -253,6 +296,10 @@ fn atomic_rename(tmp: &Path, dst: &Path) -> Result<(), String> {
                     dst.display()
                 )
             })?;
+            if let Ok(f) = std::fs::File::open(dst) {
+                let _ = f.sync_all();
+            }
+            dong_bo_cha(dst);
             let _ = std::fs::remove_file(tmp);
             Ok(())
         }
@@ -300,6 +347,37 @@ mod tests {
             assert_eq!(m.permissions().mode() & 0o777, 0o755);
             let _ = std::fs::remove_file(&p);
         }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn st1019_load_chan_qua_tran_va_symlink() {
+        let d = std::env::temp_dir().join(format!("visup-st1019-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("lon.toml");
+        std::fs::write(&p, "x".repeat((TRAN_SETTINGS_BYTES as usize) + 1)).unwrap();
+        let e = Settings::load(&p).unwrap_err();
+        assert!(e.contains("vượt trần"), "{e}");
+        let ok = d.join("ok.toml");
+        std::fs::write(&ok, "auto_install = true\n").unwrap();
+        assert!(Settings::load(&ok).unwrap().auto_install);
+        #[cfg(unix)]
+        {
+            let link = d.join("link.toml");
+            std::os::unix::fs::symlink(&ok, &link).unwrap();
+            assert!(Settings::load(&link).is_err(), "symlink phải bị từ chối");
+        }
+        let st = Settings::default();
+        // Ghi đè nhiều lần không để sót tmp.
+        let sp = d.join("settings.toml");
+        st.save(&sp).unwrap();
+        st.save(&sp).unwrap();
+        let sot: Vec<_> = std::fs::read_dir(&d)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".tmp-"))
+            .collect();
+        assert!(sot.is_empty(), "không được sót tệp tmp: {sot:?}");
         let _ = std::fs::remove_dir_all(&d);
     }
 }
