@@ -189,6 +189,7 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     let mut so_dong = 0usize;
     // **ST-1022** (RFC 9112 §3.2): hơn một dòng Host ⇒ 400.
     let mut so_host = 0usize;
+    let mut host_rong = false;
     for dong in lines {
         if dong.is_empty() {
             continue;
@@ -227,6 +228,9 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
             so_host += 1;
             if so_host > 1 {
                 return Err((400, "nhiều dòng Host".to_string()));
+            }
+            if v.is_empty() {
+                host_rong = true;
             }
         }
         if kl == "content-length" {
@@ -275,6 +279,11 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
         if n > MAX_BODY {
             return Err((413, format!("thân yêu cầu quá lớn ({n} > {MAX_BODY} byte)")));
         }
+    }
+    // **ST-1096** (RFC 9112 §3.2): HTTP/1.1 bắt buộc đúng một Host không rỗng; đặt sau các
+    // kiểm TE/CL để giữ ưu tiên 501/413 hiện hành. HTTP/1.0 không bắt buộc Host.
+    if phien_ban == "HTTP/1.1" && (so_host == 0 || host_rong) {
+        return Err((400, "thiếu header Host cho HTTP/1.1".to_string()));
     }
     let conn = headers
         .iter()
@@ -650,9 +659,11 @@ mod tests {
                 .0,
             400
         );
-        assert!(dau("GET / HTTP/1.1\r\nX-A:\t1\r\nX-B:  2\r\nX-C:3\r\nX-D:\r\n").is_ok());
+        assert!(
+            dau("GET / HTTP/1.1\r\nHost: x\r\nX-A:\t1\r\nX-B:  2\r\nX-C:3\r\nX-D:\r\n").is_ok()
+        );
         assert_eq!(
-            dau("POST / HTTP/1.1\r\nContent-Length:\t5\r\n")
+            dau("POST / HTTP/1.1\r\nHost: x\r\nContent-Length:\t5\r\n")
                 .unwrap()
                 .content_length,
             Some(5)
@@ -748,16 +759,16 @@ mod tests {
 
     #[test]
     fn st953_h1_connection_va_dem_dong_header() {
-        let d = dau("GET / HTTP/1.1\r\n").unwrap();
+        let d = dau("GET / HTTP/1.1\r\nHost: x\r\n").unwrap();
         assert!(d.http11 && d.giu_ket_noi);
-        let d = dau("GET / HTTP/1.1\r\nConnection: close\r\n").unwrap();
+        let d = dau("GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n").unwrap();
         assert!(!d.giu_ket_noi);
         let d = dau("GET / HTTP/1.0\r\n").unwrap();
         assert!(!d.giu_ket_noi);
         let d = dau("GET / HTTP/1.0\r\nConnection: Keep-Alive\r\n").unwrap();
         assert!(d.giu_ket_noi);
-        let mut trung = String::from("GET / HTTP/1.1\r\n");
-        for _ in 0..100 {
+        let mut trung = String::from("GET / HTTP/1.1\r\nHost: x\r\n");
+        for _ in 0..99 {
             trung.push_str("X-A: 1\r\n");
         }
         assert!(dau(&trung).is_ok());
@@ -909,10 +920,24 @@ mod tests {
         );
         assert!(!dau("GET / HTTP/1.0\r\n").unwrap().giu_ket_noi);
         assert!(
-            !dau("GET / HTTP/1.1\r\nConnection: keep-alive, close\r\n")
+            !dau("GET / HTTP/1.1\r\nHost: x\r\nConnection: keep-alive, close\r\n")
                 .unwrap()
                 .giu_ket_noi
         );
-        assert!(dau("GET / HTTP/1.1\r\n").unwrap().giu_ket_noi);
+        assert!(dau("GET / HTTP/1.1\r\nHost: x\r\n").unwrap().giu_ket_noi);
+        assert_eq!(
+            dau("GET / HTTP/1.1\r\n").unwrap_err().0,
+            400,
+            "HTTP/1.1 thiếu Host phải 400"
+        );
+        assert_eq!(
+            dau("GET / HTTP/1.1\r\nHost:\r\n").unwrap_err().0,
+            400,
+            "Host rỗng phải 400"
+        );
+        assert!(
+            dau("GET / HTTP/1.0\r\n").is_ok(),
+            "HTTP/1.0 không bắt buộc Host"
+        );
     }
 }
