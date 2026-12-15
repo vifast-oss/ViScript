@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 use super::*;
 
 fn dag_list_voi_day(depth: usize, day: i64) -> Value {
