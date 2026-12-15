@@ -12404,3 +12404,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   6. **Viết lại tài liệu**: `docs/SPEC.md` §8.2/§9 (gói/lock v4/4 nguồn/CLI cấp 1/visup v2/gỡ `--vm`), `docs/VISUP.md`, README 5 ngữ, web 5 ngữ (`worker.js` bỏ `--vm`), `docs/cli.md` + bản dịch; giữ lịch sử `docs/phat-hanh-v0.5.0.md` và ADR nguyên trạng.
 - **Bất biến**: `0 unsafe`, `0` dep Cargo ngoài mới, `VBC1 VERSION = 2`, `size_of::<Value>() == 32`, `FastOp <= 32 B`, `API-STD = 457/29`, `API-CODES = 59`, `R8 = 37/40`, R1-mềm **0 mục**, max `src/` **995** dòng (`crates/vis-types/src/tyck/expr/goi.rs`).
 - **Tiếp theo**: `[ST-00]` đồng bộ sổ/R180; **DỪNG trước `ST-881..882`** (giữ BLOCKED) chờ chủ dự án duyệt mở Pha Phát hành `v0.7.0`; không tự tạo tag/Release hay bump `0.7.0`.
+
+### VD-909 — Chốt `ADR-033` (`ST-880d`: thay `pub(test)` → `pub(pkg)` + khoá cổng `entry` Phương án A) & duyệt mở Pha Phát hành **`v0.7.0`** (`ST-881`..`ST-882` READY) (Agent 0 & Chủ dự án, 2026-12-15)
+
+- **Bối cảnh**: sau khi `ST-880c` (`VD-908`) hoàn tất trọn vẹn Hệ sinh thái v2, rà soát cùng chủ dự án cho thấy: (a) khi đã có `vis.toml`/`ChuSoHuu` và `test fn` viết cùng tệp nguồn, `pub(test)` vừa dư thừa vừa gây phức tạp ngữ cảnh động trong compiler/LSP, trong khi lại thiếu tầng tầm nhìn **nội bộ gói `pub(pkg)`** để tách helper dùng chung giữa các tệp của gói mà không lộ ra ngoài; (b) `chon_tep_pkg` vẫn cho phép nhập thẳng tệp nội bộ `use pkg/<alias>/<file>` qua mặt `entry` (`src/lib.vis`). Chủ dự án đồng thời phê duyệt thi công nốt lát này rồi tiến hành phát hành **`v0.7.0`**.
+- **Quyết định** (chi tiết ở [`ADR-033`](../docs/adr/ADR-033-pub-pkg-va-khoa-cong-entry.md)):
+  1. **Thêm lát `ST-880d` (`ADR-033`) — hệ 3 mức tầm nhìn sạch (`private` / `pub(pkg)` / `pub`), bỏ hoàn toàn `pub(test)`**:
+     - `Visibility` chỉ còn `Private | Package | Public`; parser (`pub_pkg_opt`) chỉ nhận `pub` hoặc `pub(pkg)` (`pkg` theo ngữ cảnh, giữ 40 `KEYWORDS`), từ chối `pub(test)` bằng `VS0201`.
+     - `pub(pkg)` áp cho mọi item cấp tệp và cả **`pub(pkg) use` / `pub(pkg) from`** (facade nội bộ gói); hợp lệ khi `!from_pkg && (importer_owner == target_owner)` theo `ChuSoHuu` (kể cả `ChuSoHuu::Goc` khi không có `vis.toml`); ẩn tuyệt đối xuyên `pkg/` và giữa các thành viên workspace (`VS0301`).
+     - Siết biên `use ../` cho `ChuSoHuu::ThanhVien` chỉ trong chính thư mục thành viên (`VS0701`), đổi tên `cho_pub_test` → `cho_dev_deps` để giữ nguyên 100% quy tắc `[dev-dependencies]` khi chạy `vis test`.
+  2. **Phương án A (khoá cổng `entry` qua `pub use`)**:
+     - Mọi `use pkg/<alias>/<s1>[/<s2>...]` không còn quét tự do tệp trong gói mà chỉ giải theo chuỗi **`pub use` mức `Public`** bắt đầu từ `entry` của gói (hỗ trợ bí danh `as`); tệp nội bộ không được `pub use` công khai từ `entry` ⇒ **`VS0301`**.
+  3. **Đồng bộ công cụ & tài liệu**: cập nhật `vis-fmt` (`pub(pkg)`, `--normalize-use`), `vis-lsp` (bỏ `trong_test_fn`/`test_only`), `vis doc --public-only`, `editors/vscode/syntaxes/viscript.tmLanguage.json` + `bin/vis-vscode-check`, `docs/SPEC.md`, `docs/cli.md`, README & web 5 ngữ; đóng báo cáo **`R181`** cho `ST-880d`.
+  4. **Phê duyệt mở Pha Phát hành `v0.7.0` (`ST-881` & `ST-882` chuyển `BLOCKED → READY`)**:
+     - Sau khi `ST-880d` (`R181`) xong, Agent 2 nối tiếp thi công **`ST-881`** (bump đồng bộ `0.6.0 → 0.7.0`, khoá cache `PHIEN_BAN`, `docs/COMPATIBILITY.md` + `CHANGELOG.md` `v0.7.0`, Pre-Freeze 3-OS `VD-288` + WASI parity) rồi **`ST-882`** (đóng gói 3-OS `vis-release --with-visup` + `vis-vscode-pack` + `vis-release-assets` `visup-channel2`, smoke end-to-end 3 máy thật, `vis-web-build`, annotated tag `v0.7.0` + GitHub Release Latest + báo cáo `R182+`).
+     - **Điều kiện dừng an toàn**: nếu bất kỳ cổng 3-OS, kiểm chữ ký hay smoke thực tế nào đỏ ⇒ DỪNG NGAY, không tạo tag/Release công khai.
+- **Bất biến**: `0 unsafe`, `0` dep Cargo ngoài mới, `VBC1 VERSION = 2`, `Value = 32B`, `API-STD = 457/29`, `API-CODES = 59`, `R8 ≤ 40`, R1-mềm **0 mục**.
+- **Tiếp theo**: Agent 2 thực hiện tuần tự `ST-880d` (`R181`) → `ST-881` → `ST-882` để phát hành **`v0.7.0`**.
