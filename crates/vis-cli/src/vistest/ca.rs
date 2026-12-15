@@ -64,8 +64,9 @@ fn chay_mot_lan(
         for spec in cfg.caps {
             c.arg("--cap").arg(spec);
         }
-        if cfg.vm {
-            c.arg("--vm").arg("--no-cache");
+        c.arg("--no-cache");
+        if !cfg.vm {
+            c.arg("--interp");
         }
         c.arg("--test-entry").arg(ten_test);
         c.arg(p);

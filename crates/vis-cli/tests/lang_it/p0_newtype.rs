@@ -90,7 +90,7 @@ fn newtype_dung_lam_kieu_va_chay_hai_engine() {
         stdout(&c)
     );
     let i = run(&["run", "--no-strict-caps", "--no-cache", "--interp", &f]);
-    let v = run(&["run", "--no-strict-caps", "--no-cache", "--vm", &f]);
+    let v = run(&["run", "--no-strict-caps", "--no-cache", &f]);
     assert_eq!(
         i.status.code(),
         Some(0),

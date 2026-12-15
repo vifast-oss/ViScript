@@ -202,23 +202,15 @@ fn update_chon_ban_moi_khi_ban_cu_bi_go_khoi_registry() {
 }
 
 #[test]
-fn sparse_https_va_url_bao_st880b() {
+fn nguon_http_khong_ha_cap() {
     let d = tmp_dir("st880b");
     du_an(&d);
     let (c, _o, e) = vis(
         &d,
-        &[
-            "add",
-            "x",
-            "--url",
-            "https://example.invalid/x-1.0.0.tar.gz",
-        ],
+        &["add", "x", "--url", "http://example.invalid/x-1.0.0.tar.gz"],
     );
-    assert_eq!(c, 2, "nguồn url chưa bật ở ST-880: {e}");
-    assert!(e.contains("ST-880b"), "{e}");
-    let (c, _o, e) = vis(&d, &["add", "x", "--registry", "https://example.invalid"]);
-    assert_eq!(c, 2, "sparse HTTPS chưa bật ở ST-880: {e}");
-    assert!(e.contains("ST-880b"), "{e}");
+    assert_eq!(c, 2, "http phải bị từ chối: {e}");
+    assert!(e.contains("HTTPS"), "{e}");
     assert!(!d.join("vis.lock").exists());
     let _ = std::fs::remove_dir_all(&d);
 }

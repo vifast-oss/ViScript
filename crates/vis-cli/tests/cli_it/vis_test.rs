@@ -137,7 +137,7 @@ fn cac_dong_ok_dung_thu_tu_khong_lap() {
 /// có host `Ngoai`); nay VM nhận **cùng** host ⇒ **0 SKIP**, mọi ca phải `ok` như interp.
 #[test]
 fn vm_khop_interp_va_khong_con_skip() {
-    let (c, o, e) = vis(&["test", "--no-strict-caps", "--vm"]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps"]);
     let ls = dong(&o);
     assert_eq!(c, 0, "VM: exit phải 0 (ca cần host thì SKIP): {e}");
     assert_eq!(ls[1], format!("1..{SO_CA}"));
@@ -254,7 +254,7 @@ fn err_bien_dich_ra_cung_ma_o_vm() {
     std::fs::write(d.join("sai.vis"), "let x: int = \"chuoi\"\n").expect("ghi");
     std::fs::write(d.join("sai.err"), "VS0412\n").expect("ghi");
     let (ci, oi, ei) = vis(&["test", "--no-strict-caps", d.to_str().unwrap()]);
-    let (cv, ov, ev) = vis(&["test", "--no-strict-caps", "--vm", d.to_str().unwrap()]);
+    let (cv, ov, ev) = vis(&["test", "--no-strict-caps", d.to_str().unwrap()]);
     assert_eq!(ci, 0, "interp phải ok: {oi} {ei}");
     assert_eq!(cv, 0, "--vm phải ok (cùng mã VS0412): {ov} {ev}");
     assert!(oi.contains("ok 1"), "TAP interp: {oi}");

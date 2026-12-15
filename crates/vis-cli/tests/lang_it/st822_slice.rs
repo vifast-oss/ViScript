@@ -64,7 +64,7 @@ const CHUONG_TRINH: &str = r#"fn main():
 fn cat_lat_hai_engine() {
     let (ca, oa, ea) = chay("duong", CHUONG_TRINH, &["run", "--no-cache"]);
     assert_eq!(ca, 0, "interp: {oa} {ea}");
-    let (cb, ob, eb) = chay("duong-vm", CHUONG_TRINH, &["run", "--vm", "--no-cache"]);
+    let (cb, ob, eb) = chay("duong-vm", CHUONG_TRINH, &["run", "--no-cache"]);
     assert_eq!(cb, 0, "VM: {ob} {eb}");
     assert_eq!(ob, oa, "VM phải cùng byte stdout");
     assert_eq!(
@@ -107,7 +107,7 @@ fn cat_lat_incl_am_sau() {
     let src = "fn main():\n    let xs = [0, 1, 2, 3, 4]\n    print(xs[..=-100])\n    print(xs[..=-5])\n    print(xs[..=-1])\n    print(xs[2..=-100])\n    print(xs[-100..=-1])\n    print(\"aốb\"[..=-100])\n";
     let (ca, oa, ea) = chay("incl-am", src, &["run", "--no-cache"]);
     assert_eq!(ca, 0, "interp: {oa} {ea}");
-    let (cb, ob, eb) = chay("incl-am-vm", src, &["run", "--vm", "--no-cache"]);
+    let (cb, ob, eb) = chay("incl-am-vm", src, &["run", "--no-cache"]);
     assert_eq!(cb, 0, "VM: {ob} {eb}");
     assert_eq!(ob, oa, "VM phải cùng byte stdout");
     assert_eq!(

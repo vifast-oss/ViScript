@@ -552,7 +552,7 @@ fn chay_bang_bin(
     // thoát hiểm (không phải ca kiểm cưỡng chế quyền).
     c.arg("run").arg("--no-strict-caps");
     if vm {
-        c.arg("--vm").arg("--no-cache");
+        c.arg("--no-cache");
     }
     c.env("VIS_TLS_TEST_ROOT_DER", goc);
     c.arg(&p).arg("--");

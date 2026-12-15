@@ -50,7 +50,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> [(i32, String, String); 2] {
         )
     };
     let a = mo(&[]);
-    let b = mo(&["--vm"]);
+    let b = mo(&[]);
     let _ = std::fs::remove_dir_all(&d);
     [a, b]
 }

@@ -107,7 +107,7 @@ fn v12_e2e_pkg_yanked_tree_verify_va_run_vm_cache() {
         "from pkg/http use http_version\n\nfn main():\n    print(http_version())\n",
     )
     .expect("write script");
-    for extra in [&[][..], &["--vm"][..]] {
+    for extra in [&[][..], &["--interp"][..]] {
         let mut args = vec!["run", "--no-strict-caps"];
         args.extend_from_slice(extra);
         args.push(script.to_str().unwrap());
@@ -184,7 +184,6 @@ fn v12_e2e_audit_caps_va_cache_source_hash_parity() {
         &[
             "run",
             "--no-strict-caps",
-            "--vm",
             "--audit-caps",
             script.to_str().unwrap(),
         ],
@@ -216,7 +215,7 @@ fn v12_e2e_audit_caps_va_cache_source_hash_parity() {
     std::fs::write(&other, "fn main():\n    print(\"KHAC\")\n").expect("other");
     let (co, oo, eo) = vis_env(
         &d,
-        &["run", "--no-strict-caps", "--vm", other.to_str().unwrap()],
+        &["run", "--no-strict-caps", other.to_str().unwrap()],
         &[("VIS_CACHE_DIR", cache.as_path())],
     );
     assert_eq!(co, 0, "other stderr: {eo}");
@@ -245,12 +244,12 @@ fn v12_e2e_audit_caps_va_cache_source_hash_parity() {
     std::fs::create_dir_all(&cache_b).unwrap();
     let _ = vis_env(
         &d,
-        &["run", "--no-strict-caps", "--vm", script.to_str().unwrap()],
+        &["run", "--no-strict-caps", script.to_str().unwrap()],
         &[("VIS_CACHE_DIR", cache_a.as_path())],
     );
     let _ = vis_env(
         &d,
-        &["run", "--no-strict-caps", "--vm", other.to_str().unwrap()],
+        &["run", "--no-strict-caps", other.to_str().unwrap()],
         &[("VIS_CACHE_DIR", cache_b.as_path())],
     );
     let vbc_a = tim_vbc(&cache_a);
@@ -265,7 +264,6 @@ fn v12_e2e_audit_caps_va_cache_source_hash_parity() {
         &[
             "run",
             "--no-strict-caps",
-            "--vm",
             "--audit-caps",
             script.to_str().unwrap(),
         ],

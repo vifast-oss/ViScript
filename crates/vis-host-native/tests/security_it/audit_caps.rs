@@ -39,7 +39,7 @@ fn ca(d: &Path, them: &[&str]) -> ((i32, String, String), (i32, String, String))
     let mut a = vec!["run"];
     a.extend_from_slice(them);
     a.push("f.vis");
-    let mut b = vec!["run", "--vm", "--no-cache"];
+    let mut b = vec!["run", "--no-cache"];
     b.extend_from_slice(them);
     b.push("f.vis");
     let r1 = chay(d, &a);
@@ -141,13 +141,9 @@ fn audit_caps_proc_log_nhung_khong_chan() {
         "stderr: {stderr}"
     );
     let mut c2 = Command::new(crate::common::vis_bin());
-    c2.current_dir(&d).env("PATH", &path_env).args([
-        "run",
-        "--vm",
-        "--no-cache",
-        "--audit-caps",
-        "f.vish",
-    ]);
+    c2.current_dir(&d)
+        .env("PATH", &path_env)
+        .args(["run", "--no-cache", "--audit-caps", "f.vish"]);
     let o2 = c2.output().expect("chạy vm");
     assert_eq!(o2.status.code().unwrap_or(-1), 0);
     assert!(String::from_utf8_lossy(&o2.stderr).contains("[audit-caps] thiếu cap[Proc]"));
@@ -192,7 +188,7 @@ fn audit_caps_script_thuan_khong_in_gi() {
     assert_eq!(o1, "ok\n", "stdout: {o1}");
     assert!(!e1.contains("[audit-caps]"), "stderr: {e1}");
     // vm
-    let (c2, o2, e2) = chay(&d, &["run", "--vm", "--no-cache", "--audit-caps", "f.vis"]);
+    let (c2, o2, e2) = chay(&d, &["run", "--no-cache", "--audit-caps", "f.vis"]);
     assert_eq!(c2, 0, "stderr: {e2}");
     assert_eq!(o2, "ok\n", "stdout: {o2}");
     assert!(!e2.contains("[audit-caps]"), "stderr: {e2}");

@@ -92,7 +92,7 @@ fn khoa_tai_main_dir_dong_nhat() {
     ghi(&d.join("app.vis"), APP);
     for args in [
         vec!["run", "--no-strict-caps", "app.vis"],
-        vec!["run", "--no-strict-caps", "--vm", "--no-cache", "app.vis"],
+        vec!["run", "--no-strict-caps", "--no-cache", "app.vis"],
     ] {
         let (code, out, err) = vis(&d, &args);
         assert_eq!(code, 0, "{args:?} stderr: {err}");
@@ -112,7 +112,7 @@ fn khoa_cha_2_3_bac_nap_duoc() {
     ghi(&app.join("main.vis"), APP);
     for args in [
         vec!["run", "--no-strict-caps", "main.vis"],
-        vec!["run", "--no-strict-caps", "--vm", "--no-cache", "main.vis"],
+        vec!["run", "--no-strict-caps", "--no-cache", "main.vis"],
     ] {
         let (code, out, err) = vis(&app, &args);
         assert_eq!(code, 0, "{args:?} stderr: {err}");

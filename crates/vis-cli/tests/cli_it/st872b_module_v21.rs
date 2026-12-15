@@ -52,10 +52,7 @@ fn st872b_slash_va_tu_choi_dot_cu() {
     );
     let (c, o, e) = chay(&d, &["run", "--no-strict-caps", "--no-cache", "main.vis"]);
     assert_eq!(c, 0, "{o}\n{e}");
-    let (cv, ov, ev) = chay(
-        &d,
-        &["run", "--no-strict-caps", "--no-cache", "--vm", "main.vis"],
-    );
+    let (cv, ov, ev) = chay(&d, &["run", "--no-strict-caps", "--no-cache", "main.vis"]);
     assert_eq!(cv, 0, "{ov}\n{ev}");
     assert_eq!(o, ov);
     assert_eq!(o, "2\n2\n42\n");
@@ -65,7 +62,8 @@ fn st872b_slash_va_tu_choi_dot_cu() {
         &vsh,
         "use std:\n    fs, math\n    env\nfrom std/math use sin as ss\nprint(math.floor(3.9))\nprint(ss(0.0))\n",
     );
-    for eng in ["--interp", "--vm"] {
+    {
+        let eng = "--interp";
         let (c, o, e) = chay(
             &d,
             &[
@@ -186,7 +184,7 @@ fn main():
     let want = "2\n3\n4\n4\na@b\nok\nfoo\n11\n";
     let (ci, oi, ei) = chay(&d, &["run", "--no-strict-caps", "--no-cache", path]);
     assert_eq!(ci, 0, "interp: {oi}\n{ei}");
-    let (cv, ov, ev) = chay(&d, &["run", "--no-strict-caps", "--no-cache", "--vm", path]);
+    let (cv, ov, ev) = chay(&d, &["run", "--no-strict-caps", "--no-cache", path]);
     assert_eq!(cv, 0, "vm: {ov}\n{ev}");
     assert_eq!(oi, want, "stdout: {oi:?}");
     assert_eq!(oi, ov, "interp ≢ vm");

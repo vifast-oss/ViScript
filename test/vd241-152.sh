@@ -41,7 +41,7 @@ import json, subprocess, sys, time, statistics
 a_vis, b_vis, prog, res_path, a_sha, b_sha = sys.argv[1:7]
 
 def run(vis, engine):
-    cmd = [vis, "run", "--no-cache"] + (["--vm"] if engine == "vm" else []) + [prog]
+    cmd = [vis, "run", "--no-cache"] + (["--interp"] if engine == "interp" else []) + [prog]
     t0 = time.perf_counter()
     p = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     t1 = time.perf_counter()

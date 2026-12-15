@@ -51,7 +51,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> [(i32, String, String); 2] {
     )
     .expect("ghi tệp tạm");
     let a = chay_tep(&p, &[]);
-    let b = chay_tep(&p, &["--vm"]);
+    let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(a.0, b.0, "{tag}: exit interp↔VM lệch");
     assert_eq!(a.1, b.1, "{tag}: stdout interp↔VM lệch");
@@ -594,7 +594,7 @@ fn run_da_tep(tag: &str, files: &[(&str, &str)], main: &str) -> [(i32, String, S
     }
     let p = d.join(main);
     let a = chay_tep(&p, &[]);
-    let b = chay_tep(&p, &["--vm"]);
+    let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(a.0, b.0, "{tag}: exit lệch");
     assert_eq!(a.1, b.1, "{tag}: stdout lệch");

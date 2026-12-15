@@ -35,7 +35,7 @@ fn chay(p: &Path, vm: bool) -> (i32, String, String) {
     // **ST-425 (VD-507)**: `vis run` nay mặc định **VM** — muốn engine thông dịch (tham chiếu)
     // phải chỉ định `--interp`; nếu không, nhánh "interp" của test sẽ chạy VM.
     if vm {
-        c.arg("--vm").arg("--no-cache");
+        c.arg("--no-cache");
     } else {
         c.arg("--interp");
     }

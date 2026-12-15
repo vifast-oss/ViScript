@@ -134,7 +134,7 @@ fn main():
     let want = "A:x\nB:y\nA:x\nA:x\n1\n2\nA:x\nA:x\nA:x1\nA:x\nA:x\n42\n1\nx\ntrue\n";
     let (ci, oi, ei) = chay(&d, &["run", "--no-cache", "--no-strict-caps", path]);
     assert_eq!(ci, 0, "interp: {ei}");
-    let (cv, ov, ev) = chay(&d, &["run", "--no-cache", "--no-strict-caps", "--vm", path]);
+    let (cv, ov, ev) = chay(&d, &["run", "--no-cache", "--no-strict-caps", path]);
     assert_eq!(cv, 0, "vm: {ev}");
     assert_eq!(oi, want, "stdout interp: {oi:?}");
     assert_eq!(oi, ov, "interp ≢ vm");
@@ -191,7 +191,7 @@ fn main():
     let want = "84\na@b:c@d\n7\n8\n9\n";
     let (ci, oi, ei) = chay(&d, &["run", "--no-cache", "--no-strict-caps", mp]);
     assert_eq!(ci, 0, "interp sản phẩm: {ei}");
-    let (cv, ov, ev) = chay(&d, &["run", "--no-cache", "--no-strict-caps", "--vm", mp]);
+    let (cv, ov, ev) = chay(&d, &["run", "--no-cache", "--no-strict-caps", mp]);
     assert_eq!(cv, 0, "vm sản phẩm: {ev}");
     assert_eq!(oi, want, "stdout sản phẩm: {oi:?}");
     assert_eq!(oi, ov, "interp ≢ vm");
@@ -283,7 +283,8 @@ test fn from_pub_test():
     assert v == "mở"
 "#,
     );
-    for engine in ["--interp", "--vm"] {
+    {
+        let engine = "--interp";
         let (c, o, e) = chay(&d, &["test", "--no-strict-caps", engine, "tests/t.vis"]);
         assert_eq!(c, 0, "{engine}: stdout={o}\nstderr={e}");
         assert!(

@@ -76,7 +76,6 @@ fn hai_duong(d: &Path, tag: &str, src: &str) -> String {
     let (c2, o2, e2) = vis(&[
         std::ffi::OsStr::new("run"),
         std::ffi::OsStr::new("--no-strict-caps"),
-        std::ffi::OsStr::new("--vm"),
         std::ffi::OsStr::new("--no-cache"),
         p.as_os_str(),
     ]);
@@ -102,7 +101,6 @@ fn hai_duong_mock(d: &Path, tag: &str, mock: &str, src: &str) -> String {
     let (c2, o2, e2) = vis(&[
         std::ffi::OsStr::new("run"),
         std::ffi::OsStr::new("--no-strict-caps"),
-        std::ffi::OsStr::new("--vm"),
         std::ffi::OsStr::new("--no-cache"),
         std::ffi::OsStr::new("--fs-mock"),
         m.as_os_str(),
@@ -309,7 +307,6 @@ fn sai_kieu_sai_arity_bi_chan() {
         let r2 = vis(&[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
-            std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             p.as_os_str(),
         ]);
@@ -355,10 +352,7 @@ fn glob_ngoai_quyen_bi_chan() {
     );
     viet_tep(&d.join("f.vis"), &src);
     let r1 = chay(&d, &["run", "--no-strict-caps", "f.vis"]);
-    let r2 = chay(
-        &d,
-        &["run", "--no-strict-caps", "--vm", "--no-cache", "f.vis"],
-    );
+    let r2 = chay(&d, &["run", "--no-strict-caps", "--no-cache", "f.vis"]);
     assert_eq!(r1.0, 2, "interp phải exit 2: {r1:?}");
     assert_eq!(r2.0, 2, "vm phải exit 2: {r2:?}");
     assert_eq!(r1.1, "", "không được in kết quả ngoài quyền");

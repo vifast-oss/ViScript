@@ -34,3 +34,10 @@ pub fn ngon_ngu_trang(p: str) -> str:
         "ko"
     else:
         "vi"
+
+test fn ngon_ngu_trang_nhan_dien_5_ngu():
+    assert_eq(ngon_ngu_trang("/"), "vi")
+    assert_eq(ngon_ngu_trang("/en/guide/tour"), "en")
+    assert_eq(ngon_ngu_trang("/ja"), "ja")
+    assert_eq(ngon_ngu_trang("/zh/guide"), "zh")
+    assert_eq(ngon_ngu_trang("/ko/index.html"), "ko")

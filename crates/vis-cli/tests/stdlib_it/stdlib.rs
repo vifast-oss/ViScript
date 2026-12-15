@@ -116,7 +116,7 @@ fn std_differential_interp_va_vm() {
     for p in ds_ca() {
         let a = chay(&["run", "--no-strict-caps", p.to_str().unwrap()]);
         let b = Command::new(vis_bin())
-            .args(["run", "--no-strict-caps", "--vm", p.to_str().unwrap()])
+            .args(["run", "--no-strict-caps", p.to_str().unwrap()])
             .env("XDG_CACHE_HOME", &env_cache)
             .output()
             .expect("chạy `vis run --vm`");
@@ -192,7 +192,7 @@ fn sai_kieu_bi_tyck_bat_tinh() {
     for (args, ma, tap) in [
         (vec!["check", p], 1, true),
         (vec!["run", "--no-strict-caps", p], 2, false),
-        (vec!["run", "--no-strict-caps", "--vm", p], 2, false),
+        (vec!["run", "--no-strict-caps", p], 2, false),
     ] {
         let k = chay(&args);
         let cd = if tap { &k.out } else { &k.err };
@@ -234,7 +234,7 @@ fn ba_ca_am_tinh_cua_chu_ky_generic() {
         std::fs::write(&tmp, src).expect("ghi");
         let p = tmp.to_str().unwrap();
         let a = chay(&["run", "--no-strict-caps", p]);
-        let b = chay(&["run", "--no-strict-caps", "--vm", p]);
+        let b = chay(&["run", "--no-strict-caps", p]);
         assert_eq!(a.code, 2, "{tag}: interp phải exit 2, stderr: {}", a.err);
         assert_eq!(b.code, 2, "{tag}: vm phải exit 2, stderr: {}", b.err);
         assert!(a.err.contains("VS0412"), "{tag}: stderr: {}", a.err);
@@ -302,7 +302,7 @@ fn map_get_or_remove_khoa_int_khong_con_vs0412() {
     let p = tmp.to_str().unwrap();
     let ck = chay(&["check", p]);
     let interp = chay(&["run", "--no-strict-caps", p]);
-    let vm = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", p]);
+    let vm = chay(&["run", "--no-strict-caps", "--no-cache", p]);
     let _ = std::fs::remove_file(&tmp);
 
     assert_eq!(ck.code, 0, "check phải sạch, stderr: {}", ck.err);

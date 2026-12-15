@@ -16,8 +16,8 @@ printf 'path\tcategory\treason\n' > "$EXC"
 n=0; ex=0
 find test/sem -name '*.vis' | sort | while IFS= read -r f; do
   cat=$(printf '%s' "$f" | cut -d/ -f3)
-  timeout 20 "$B" run "$f" >"$T/o1" 2>"$T/e1"; r1=$?
-  timeout 20 "$B" run --vm "$f" >"$T/o2" 2>"$T/e2"; r2=$?
+  timeout 20 "$B" run --interp "$f" >"$T/o1" 2>"$T/e1"; r1=$?
+  timeout 20 "$B" run "$f" >"$T/o2" 2>"$T/e2"; r2=$?
   if [ "$r1" -eq 124 ] || [ "$r2" -eq 124 ]; then
     printf '%s\t%s\tTIMEOUT interp_rc=%s vm_rc=%s\n' "$f" "$cat" "$r1" "$r2" >> "$EXC"; continue
   fi

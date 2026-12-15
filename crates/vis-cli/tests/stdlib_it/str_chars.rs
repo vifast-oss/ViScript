@@ -9,7 +9,7 @@ fn chay(p: &Path, engine: &str) -> (i32, String, String) {
         .arg("run")
         .arg("--no-cache")
         .arg("--no-strict-caps")
-        .arg(engine)
+        .args(if engine == "--vm" { None } else { Some(engine) })
         .arg(p)
         .output()
         .expect("chạy vis");

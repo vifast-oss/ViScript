@@ -34,9 +34,7 @@ fn chay(d: &Path, ten: &str, args: &[&str], vm: bool, check: bool) -> Kq {
         c.arg("check").arg(ten);
     } else {
         c.arg("run").arg("--no-cache");
-        if vm {
-            c.arg("--vm");
-        }
+        let _ = vm;
         c.args(args).arg(ten);
     }
     let o = c.output().expect("chạy vis");
@@ -152,9 +150,7 @@ fn doi_so_dong_lenh_la_str() {
     let chay = |vm: bool| {
         let mut c = Command::new(crate::common::vis_bin());
         c.current_dir(&d).args(["run", "--no-cache"]);
-        if vm {
-            c.arg("--vm");
-        }
+        let _ = vm;
         c.args([ten, "--", "cap[Dir] @ p\"/\""]);
         let o = c.output().expect("chạy vis");
         (

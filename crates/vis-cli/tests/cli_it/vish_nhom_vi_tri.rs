@@ -42,9 +42,7 @@ fn vi_tri_check(p: &Path, ma: &str) -> String {
 fn vi_tri_run(p: &Path, vm: bool, ma: &str) -> String {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps");
-    if vm {
-        c.arg("--vm");
-    }
+    let _ = vm;
     let o = c.arg(p).output().expect("chạy vis run");
     let err = String::from_utf8_lossy(&o.stderr).to_string();
     err.lines()
@@ -127,7 +125,7 @@ fn lambda_dau_tep_van_la_bieu_thuc() {
     let thuc = (
         ma_thoat(&p, &["check"]),
         ma_thoat(&p, &["run"]),
-        ma_thoat(&p, &["run", "--no-strict-caps", "--vm"]),
+        ma_thoat(&p, &["run", "--no-strict-caps"]),
     );
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(

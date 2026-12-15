@@ -31,7 +31,7 @@ fn viet(d: &Path, ten: &str, src: &str) -> PathBuf {
 /// Chạy `vis run` trên **cả hai engine**; trả `(mã thoát, stdout, stderr)`.
 fn chay_hai(d: &Path, ten: &str) -> [(i32, String, String); 2] {
     let mut kq = Vec::new();
-    for extra in [&[][..], &["--vm"][..]] {
+    for extra in [&[][..], &["--interp"][..]] {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
         c.arg("run").arg("--no-strict-caps").arg("--no-cache");
         c.args(extra);

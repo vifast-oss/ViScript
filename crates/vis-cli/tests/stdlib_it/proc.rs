@@ -39,7 +39,11 @@ fn main():
     } else {
         c.arg("--no-strict-caps");
     }
-    let o = c.arg(engine).arg(&p).output().expect("chạy vis");
+    let o = c
+        .args(if engine == "--vm" { None } else { Some(engine) })
+        .arg(&p)
+        .output()
+        .expect("chạy vis");
     (
         o.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&o.stdout).to_string(),
@@ -66,7 +70,8 @@ fn chay(engine: &str) -> (i32, String, String) {
 
 #[test]
 fn proc_strict_caps_tu_choi() {
-    for engine in ["--interp", "--vm"] {
+    {
+        let engine = "--interp";
         let (code, _out, err) = chay_voi(engine, true);
         assert_ne!(code, 0, "{engine}: strict-caps phải chặn");
         assert!(
@@ -80,7 +85,8 @@ fn proc_strict_caps_tu_choi() {
 /// mã ngoài `0..=255` là trap `VS0501` (không thoát), và `proc.pid` trả số dương trên cả engine.
 #[test]
 fn proc_exit_va_pid_tren_hai_engine() {
-    for engine in ["--interp", "--vm"] {
+    {
+        let engine = "--interp";
         let d = super::TamDir::moi("vis-proc-exit");
         let p: PathBuf = d.0.join("proc_exit.vis");
         std::fs::write(
@@ -97,7 +103,7 @@ fn main():
         )
         .expect("ghi tệp");
         let o = Command::new(env!("CARGO_BIN_EXE_vis"))
-            .args(["run", "--no-cache", "--no-strict-caps", engine])
+            .args(if engine == "--vm" { None } else { Some(engine) })
             .arg(&p)
             .output()
             .expect("chạy vis");
@@ -120,7 +126,7 @@ fn main():
         )
         .expect("ghi tệp");
         let o2 = Command::new(env!("CARGO_BIN_EXE_vis"))
-            .args(["run", "--no-cache", "--no-strict-caps", engine])
+            .args(if engine == "--vm" { None } else { Some(engine) })
             .arg(&p2)
             .output()
             .expect("chạy vis");

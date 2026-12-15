@@ -55,6 +55,14 @@ fn xu_ly_h2(
     Ok(Some(String::from_utf8_lossy(&body).into_owned()))
 }
 
+fn than_byte(status: u16, raw: &[u8], ce: Option<&str>) -> Result<Vec<u8>, LoiHttp> {
+    if (200..300).contains(&status) {
+        crate::header::giai_nen_than(raw, ce).map_err(LoiHttp::khong_thu_lai)
+    } else {
+        Ok(raw.to_vec())
+    }
+}
+
 /// Gửi GET + đọc **một** phản hồi (đã nối). Trả `(status, Location, body, giữ_kết_nối, set-cookie)`.
 ///
 /// `han` là deadline **chung của cả lời gọi** (do `http_get` tạo một lần); `timeout` chỉ dùng để
@@ -84,19 +92,12 @@ fn doc_http_mot(
                 if let Some((body, dung)) = ghep_chunked(&du[h..])? {
                     // Còn byte lạ sau chunk cuối ⇒ không tái dùng (tránh lệch frame).
                     let giu = d.giu_ket_noi && h + dung == du.len();
-                    let body_str = if (200..300).contains(&d.status) {
-                        match crate::header::giai_nen_than(&body, d.content_encoding.as_deref()) {
-                            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
-                            Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
-                        }
-                    } else {
-                        String::from_utf8_lossy(&body).into_owned()
-                    };
+                    let body_b = than_byte(d.status, &body, d.content_encoding.as_deref())?;
                     return Ok((
                         d.status,
                         d.location.clone(),
                         d.headers.clone(),
-                        body_str,
+                        body_b,
                         giu,
                         set_cookie_cua(d),
                     ));
@@ -106,19 +107,12 @@ fn doc_http_mot(
                     let cuoi = (h + n).min(du.len());
                     let giu = d.giu_ket_noi && cuoi == du.len();
                     let raw = &du[h..cuoi];
-                    let body_str = if (200..300).contains(&d.status) {
-                        match crate::header::giai_nen_than(raw, d.content_encoding.as_deref()) {
-                            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
-                            Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
-                        }
-                    } else {
-                        String::from_utf8_lossy(raw).into_owned()
-                    };
+                    let body_b = than_byte(d.status, raw, d.content_encoding.as_deref())?;
                     return Ok((
                         d.status,
                         d.location.clone(),
                         d.headers.clone(),
-                        body_str,
+                        body_b,
                         giu,
                         set_cookie_cua(d),
                     ));
@@ -143,23 +137,8 @@ fn doc_http_mot(
             if d.chunked {
                 return match ghep_chunked(&du[h..])? {
                     Some((body, _)) => {
-                        let body_str = if (200..300).contains(&d.status) {
-                            match crate::header::giai_nen_than(&body, d.content_encoding.as_deref())
-                            {
-                                Ok(b) => String::from_utf8_lossy(&b).into_owned(),
-                                Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
-                            }
-                        } else {
-                            String::from_utf8_lossy(&body).into_owned()
-                        };
-                        Ok((
-                            d.status,
-                            d.location,
-                            d.headers.clone(),
-                            body_str,
-                            false,
-                            set,
-                        ))
+                        let body_b = than_byte(d.status, &body, d.content_encoding.as_deref())?;
+                        Ok((d.status, d.location, d.headers.clone(), body_b, false, set))
                     }
                     None => Err(LoiHttp::ket_noi("chunked: kết nối đóng khi chưa đủ chunk")),
                 };
@@ -171,38 +150,24 @@ fn doc_http_mot(
                 ))),
                 Some(n) => {
                     let raw = &du[h..h + n];
-                    let body_str = if (200..300).contains(&d.status) {
-                        match crate::header::giai_nen_than(raw, d.content_encoding.as_deref()) {
-                            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
-                            Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
-                        }
-                    } else {
-                        String::from_utf8_lossy(raw).into_owned()
-                    };
+                    let body_b = than_byte(d.status, raw, d.content_encoding.as_deref())?;
                     Ok((
                         d.status,
                         d.location,
                         d.headers.clone(),
-                        body_str,
+                        body_b,
                         false,
                         set.clone(),
                     ))
                 }
                 None => {
                     let raw = &du[h..];
-                    let body_str = if (200..300).contains(&d.status) {
-                        match crate::header::giai_nen_than(raw, d.content_encoding.as_deref()) {
-                            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
-                            Err(e) => return Err(LoiHttp::khong_thu_lai(e)),
-                        }
-                    } else {
-                        String::from_utf8_lossy(raw).into_owned()
-                    };
+                    let body_b = than_byte(d.status, raw, d.content_encoding.as_deref())?;
                     Ok((
                         d.status,
                         d.location,
                         d.headers.clone(),
-                        body_str,
+                        body_b,
                         false,
                         set.clone(),
                     ))
@@ -337,7 +302,7 @@ pub fn http_get(net: &mut dyn NetHost, url: &str, timeout_ms: u64) -> Result<Str
                 if !(200..300).contains(&status) {
                     return Err(format!("HTTP {status}"));
                 }
-                return Ok(body);
+                return Ok(String::from_utf8_lossy(&body).into_owned());
             }
             Err(e) => {
                 let _ = net.tra_http(&tay, false);
@@ -579,6 +544,166 @@ pub fn http_request(
                 }
                 let _ = net.tra_http(&tay, giu_lai);
                 return Ok(PhanHoiHttp {
+                    status,
+                    headers: hs,
+                    body: String::from_utf8_lossy(&body).into_owned(),
+                });
+            }
+            Err(e) => {
+                let _ = net.tra_http(&tay, false);
+                if tai_su_dung && !da_thu_lai && e.retry_duoc {
+                    da_thu_lai = true;
+                    continue;
+                }
+                return Err(e.thong_diep);
+            }
+        }
+    }
+}
+
+/// Phản hồi HTTP nhị phân cho registry/package tải `.tar.gz`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhanHoiBytes {
+    pub status: u16,
+    pub headers: Vec<(String, String)>,
+    pub body: Vec<u8>,
+}
+
+/// **ST-880b (ADR-026 §2.4)** — GET nhị phân có theo redirect (tối đa 5), hỗ trợ header
+/// người dùng (vd `If-None-Match`) và trả nguyên status/headers/body kể cả `304`.
+pub fn http_get_bytes(
+    net: &mut dyn NetHost,
+    url: &str,
+    headers: &[(String, String)],
+    timeout_ms: u64,
+) -> Result<PhanHoiBytes, String> {
+    crate::request::kiem_header_nguoi_dung(headers)?;
+    let timeout = timeout_ms.max(1);
+    let han = Instant::now() + Duration::from_millis(timeout);
+    let mut hien_tai = url.to_string();
+    let mut so = 0u8;
+    let mut da_thu_lai = false;
+    loop {
+        let u = tach_url(&hien_tai)?;
+        let authority = u.authority();
+        let la_https = u.giao_thuc == GiaoThuc::Https;
+        let path = u.target.split('?').next().unwrap_or("/");
+        let auth = u.authorization();
+        let cookie = net
+            .cookie_jar()
+            .and_then(|j| j.header(&u.host, path, la_https));
+        let con = con_lai_ms(han).ok_or_else(|| {
+            format!(
+                "quá thời gian chờ HTTP từ `{authority}` sau {} ms",
+                timeout.max(1)
+            )
+        })?;
+        if la_https {
+            let mut hs = headers.to_vec();
+            hs.extend(header_h2(auth.as_deref(), cookie.as_deref()));
+            if let Some(kq) = net.http2_get(&u.dia_chi(), &u.target, "GET", &hs, con)? {
+                net.ghi_nhat_ky(&format!(
+                    "NET {} GET {authority}{}",
+                    u.giao_thuc.ten(),
+                    u.target
+                ));
+                if let Some(j) = net.cookie_jar() {
+                    let set: Vec<String> = kq
+                        .headers
+                        .iter()
+                        .filter(|(k, _)| k.eq_ignore_ascii_case("set-cookie"))
+                        .map(|(_, v)| v.clone())
+                        .collect();
+                    j.nhan_set_cookie(&u.host, path, &set);
+                }
+                if kq.status == 304 {
+                    return Ok(PhanHoiBytes {
+                        status: kq.status,
+                        headers: kq.headers,
+                        body: kq.body,
+                    });
+                }
+                if (300..400).contains(&kq.status) {
+                    let Some(loc) = header_gia_tri(&kq.headers, "location") else {
+                        return Err(format!("HTTP {}", kq.status));
+                    };
+                    let Some(url2) = noi_location(&u, &loc)? else {
+                        return Err(format!("HTTP {}", kq.status));
+                    };
+                    so += 1;
+                    if so > 5 {
+                        return Err("quá 5 lần chuyển hướng HTTP (tối đa 5)".to_string());
+                    }
+                    hien_tai = url2;
+                    da_thu_lai = false;
+                    continue;
+                }
+                let ce = header_gia_tri(&kq.headers, "content-encoding");
+                let body =
+                    than_byte(kq.status, &kq.body, ce.as_deref()).map_err(|e| e.thong_diep)?;
+                if !(200..300).contains(&kq.status) {
+                    return Err(format!("HTTP {}", kq.status));
+                }
+                return Ok(PhanHoiBytes {
+                    status: kq.status,
+                    headers: kq.headers,
+                    body,
+                });
+            }
+        }
+        let (tay, tai_su_dung) = net.connect_http(&u.dia_chi(), la_https, !da_thu_lai, con)?;
+        net.ghi_nhat_ky(&format!(
+            "NET {} GET {authority}{}",
+            u.giao_thuc.ten(),
+            u.target
+        ));
+        let kq = doc_http_mot(
+            net,
+            &tay,
+            &authority,
+            &u.target,
+            han,
+            timeout,
+            "GET",
+            headers,
+            b"",
+            HeaderThem {
+                auth: auth.as_deref(),
+                cookie: cookie.as_deref(),
+            },
+        );
+        match kq {
+            Ok((status, location, hs, body, giu_lai, set_cookie)) => {
+                if let Some(j) = net.cookie_jar() {
+                    j.nhan_set_cookie(&u.host, path, &set_cookie);
+                }
+                let _ = net.tra_http(&tay, giu_lai);
+                if status == 304 {
+                    return Ok(PhanHoiBytes {
+                        status,
+                        headers: hs,
+                        body,
+                    });
+                }
+                if (300..400).contains(&status) {
+                    let Some(loc) = location else {
+                        return Err(format!("HTTP {status}"));
+                    };
+                    let Some(url2) = noi_location(&u, &loc)? else {
+                        return Err(format!("HTTP {status}"));
+                    };
+                    so += 1;
+                    if so > 5 {
+                        return Err("quá 5 lần chuyển hướng HTTP (tối đa 5)".to_string());
+                    }
+                    hien_tai = url2;
+                    da_thu_lai = false;
+                    continue;
+                }
+                if !(200..300).contains(&status) {
+                    return Err(format!("HTTP {status}"));
+                }
+                return Ok(PhanHoiBytes {
                     status,
                     headers: hs,
                     body,

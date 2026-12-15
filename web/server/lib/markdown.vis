@@ -325,3 +325,11 @@ pub fn tach_front_matter(md: str) -> (map[str, str], str):
 pub fn render_markdown(md: str) -> str:
     let (meta, body) = tach_front_matter(md)
     render_blocks(str.split(body, "\n"), 0, str.split(body, "\n").len())
+
+test fn url_an_toan_va_front_matter():
+    assert_eq(url_an_toan("https://example.com/a"), "https://example.com/a")
+    assert_eq(url_an_toan("javascript:alert(1)"), "")
+    assert_eq(url_an_toan("//evil.example"), "")
+    let (meta, body) = tach_front_matter("---\ntitle: \"Xin chào\"\n---\nnoi dung")
+    assert_eq(meta["title"], "Xin chào")
+    assert_eq(body, "noi dung")

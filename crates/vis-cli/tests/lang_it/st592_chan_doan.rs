@@ -132,7 +132,7 @@ fn str_index_goi_y_dung_ham_co_that() {
 
     // Ba hàm được gợi ý phải chạy thật và cho kết quả đúng.
     let ok = "use std/str\nfn main():\n    let s = \"đ😀x\"\n    print(s.chars())\n    print(s.char_at(1))\n    print(s.slice(1, 2))\n";
-    let (c, out, err) = chay("str-index-ok", ok, &["run", "--no-cache", "--vm"]);
+    let (c, out, err) = chay("str-index-ok", ok, &["run", "--no-cache"]);
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "[đ, 😀, x]\nSome(😀)\n😀\n");
 }
@@ -170,7 +170,7 @@ fn assert_sai_kieu_bi_tu_choi_tinh() {
     // 1 đối số và 2 đối số hợp lệ vẫn qua check; chạy thật in đúng.
     let ok =
         "fn main():\n    assert 1 > 0\n    assert 2 > 1, \"phải lớn hơn\"\n    print(\"qua\")\n";
-    let (c, out, err) = chay("assert-ok", ok, &["run", "--no-cache", "--vm"]);
+    let (c, out, err) = chay("assert-ok", ok, &["run", "--no-cache"]);
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "qua\n");
 }
@@ -202,7 +202,7 @@ fn range_khong_int_bao_vs0416_de_hieu() {
     }
     // Range int vẫn xanh và chạy.
     let ok = "fn main():\n    for i in 0..3:\n        print(i)\n";
-    let (c, out, err) = chay("range-ok", ok, &["run", "--no-cache", "--vm"]);
+    let (c, out, err) = chay("range-ok", ok, &["run", "--no-cache"]);
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "0\n1\n2\n");
 }
@@ -249,7 +249,7 @@ fn toan_tu_cung_kieu_khong_ho_tro_bao_ro() {
 
     // Trộn số vẫn promote bình thường.
     let ok = "fn main():\n    print(1 + 2.5)\n    print(1.0 < 2.0)\n";
-    let (c, out, err) = chay("num-mix", ok, &["run", "--no-cache", "--vm"]);
+    let (c, out, err) = chay("num-mix", ok, &["run", "--no-cache"]);
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "3.5\ntrue\n");
 }
@@ -282,7 +282,7 @@ fn goi_y_not_va_elif() {
 
     // `not` và `elif` hợp lệ vẫn chạy.
     let ok = "fn main():\n    print(not true)\n    if false:\n        print(1)\n    elif true:\n        print(2)\n    else:\n        print(3)\n";
-    let (c, out, err) = chay("not-elif-ok", ok, &["run", "--no-cache", "--vm"]);
+    let (c, out, err) = chay("not-elif-ok", ok, &["run", "--no-cache"]);
     assert_eq!(c, 0, "phải chạy: {out}{err}");
     assert_eq!(out, "false\n2\n");
 }

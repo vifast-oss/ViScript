@@ -39,8 +39,8 @@ bad_case()  { printf 'FAIL %s\n' "$1"; FAIL=$((FAIL + 1)); TOTAL=$((TOTAL + 1));
 
 run_engine() {   # <engine> <args...> — luôn kèm `--` trước tham số chương trình
     local engine="$1"; shift
-    if [ "$engine" = vm ]; then
-        "$VIS" run --vm --no-strict-caps web/server/static/content/examples/csv-join.vis -- "$@"
+    if [ "$engine" = interp ]; then
+        "$VIS" run --interp --no-strict-caps web/server/static/content/examples/csv-join.vis -- "$@"
     else
         "$VIS" run --no-strict-caps web/server/static/content/examples/csv-join.vis -- "$@"
     fi
@@ -98,8 +98,8 @@ for engine in interp vm; do
     fi
 
     # không tham số nào ⇒ usage trên stdout, mã thoát 2
-    if [ "$engine" = vm ]; then
-        "$VIS" run --vm --no-strict-caps web/server/static/content/examples/csv-join.vis >"$TMP/stdout" 2>"$TMP/stderr"
+    if [ "$engine" = interp ]; then
+        "$VIS" run --interp --no-strict-caps web/server/static/content/examples/csv-join.vis >"$TMP/stdout" 2>"$TMP/stderr"
     else
         "$VIS" run --no-strict-caps web/server/static/content/examples/csv-join.vis >"$TMP/stdout" 2>"$TMP/stderr"
     fi

@@ -40,9 +40,7 @@ fn ghi(tag: &str, src: &str) -> (PathBuf, PathBuf) {
 fn chay(tep: &Path, vm: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps").arg("--no-cache");
-    if vm {
-        c.arg("--vm");
-    }
+    let _ = vm;
     c.arg(tep);
     let o = c.output().expect("chạy vis run");
     (

@@ -241,11 +241,6 @@ fn lock_v3_json_bi_tu_choi_va_migrate_cac_lenh_da_go() {
     let (c, _o, e) = chay(&["pkg", "migrate"], &d);
     assert_eq!(c, 2, "{e}");
     assert!(e.contains("đã gỡ"), "{e}");
-    for lenh in ["pack", "publish", "vendor", "outdated", "keygen"] {
-        let (c, _o, e) = chay(&["pkg", lenh], &d);
-        assert_eq!(c, 2, "{lenh}: {e}");
-        assert!(e.contains("ST-880b"), "{lenh}: {e}");
-    }
     let _ = std::fs::remove_dir_all(&d);
 }
 

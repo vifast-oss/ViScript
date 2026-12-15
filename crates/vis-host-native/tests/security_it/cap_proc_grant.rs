@@ -33,9 +33,7 @@ fn tam(tag: &str) -> PathBuf {
 fn chay_env(d: &Path, ten: &str, args: &[&str], vm: bool, path_prepend: Option<&str>) -> Kq {
     let mut c = Command::new(crate::common::vis_bin());
     c.current_dir(d).arg("run").arg("--no-cache");
-    if vm {
-        c.arg("--vm");
-    }
+    let _ = vm;
     let tc_parent = std::path::Path::new(&TC).parent().unwrap().to_path_buf();
     let mut muc: Vec<std::path::PathBuf> = vec![tc_parent];
     if let Some(p) = path_prepend {

@@ -88,13 +88,13 @@ fn khong_con_fast_path_khoa_v1() {
     let f = d.join("a.vis");
     std::fs::write(&f, "print(1 + 2)\n").expect("ghi");
 
-    let (c1, o1, e1, t1) = chay(&cache, &f, &["--vm", "--tap"]);
+    let (c1, o1, e1, t1) = chay(&cache, &f, &["--tap"]);
     assert_eq!(c1, 0, "lần 1 phải chạy ok: {e1:?}");
     assert_eq!(o1, b"3\n");
     let ban1 = anh_xa_vbc(&cache);
     assert!(!ban1.is_empty(), "phải có .vbc sau lần 1");
 
-    let (c2, o2, e2, t2) = chay(&cache, &f, &["--vm", "--tap"]);
+    let (c2, o2, e2, t2) = chay(&cache, &f, &["--tap"]);
     // Cùng một đường chạy: không rẽ nhánh khác giữa hai lần.
     assert_eq!((c1, &o1, &e1), (c2, &o2, &e2), "hai lần phải byte y hệt");
     // Không còn marker in bởi fast-path chết.
@@ -131,8 +131,8 @@ fn mot_module_lan_hai_byte_y_het_va_nhanh() {
     std::fs::create_dir_all(&cache).expect("cache");
     let f = d.join("a.vis");
     std::fs::write(&f, "print(1 + 2)\n").expect("ghi");
-    let (c1, o1, e1, t1) = chay(&cache, &f, &["--vm", "--tap"]);
-    let (c2, o2, e2, t2) = chay(&cache, &f, &["--vm", "--tap"]);
+    let (c1, o1, e1, t1) = chay(&cache, &f, &["--tap"]);
+    let (c2, o2, e2, t2) = chay(&cache, &f, &["--tap"]);
     assert_eq!((c1, &o1, &e1), (c2, &o2, &e2), "hai lần phải byte y hệt");
     assert_eq!(o1, b"3\n");
     assert!(
@@ -168,13 +168,13 @@ fn module_cache_hit_khong_hoi_quy() {
     let main = d.join("main.vis");
     std::fs::write(&x, "pub fn gia_tri() -> int:\n    1\n").expect("ghi x");
     std::fs::write(&main, "from ./x use gia_tri\nprint(gia_tri())\n").expect("ghi main");
-    let (_, o1, e1, t1) = chay(&cache, &main, &["--vm"]);
+    let (_, o1, e1, t1) = chay(&cache, &main, &[]);
     assert_eq!(o1, b"1\n", "{e1:?}");
     assert_eq!(dem_vbc(&cache), 1, "một khoá multi");
     let vbc1 = tim_vbc(&cache);
     assert_eq!(vbc1.len(), 1);
     let mtime1 = std::fs::metadata(&vbc1[0]).unwrap().modified().unwrap();
-    let (_, o2, e2, t2) = chay(&cache, &main, &["--vm"]);
+    let (_, o2, e2, t2) = chay(&cache, &main, &[]);
     assert_eq!(o1, o2, "{e2:?}");
     assert_eq!(dem_vbc(&cache), 1);
     let vbc2 = tim_vbc(&cache);
@@ -198,9 +198,9 @@ fn sua_tep_chinh_cache_miss() {
     std::fs::create_dir_all(&cache).expect("cache");
     let f = d.join("a.vis");
     std::fs::write(&f, "print(1)\n").expect("ghi");
-    assert_eq!(chay(&cache, &f, &["--vm"]).1, b"1\n");
+    assert_eq!(chay(&cache, &f, &[]).1, b"1\n");
     std::fs::write(&f, "print(2)\n").expect("sửa");
-    assert_eq!(chay(&cache, &f, &["--vm"]).1, b"2\n");
+    assert_eq!(chay(&cache, &f, &[]).1, b"2\n");
     assert_eq!(dem_vbc(&cache), 2, "khoá chính đổi ⇒ thêm .vbc");
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -215,9 +215,9 @@ fn sua_tep_phu_cache_miss() {
     let main = d.join("main.vis");
     std::fs::write(&x, "pub fn gia_tri() -> int:\n    1\n").expect("ghi x");
     std::fs::write(&main, "from ./x use gia_tri\nprint(gia_tri())\n").expect("ghi main");
-    assert_eq!(chay(&cache, &main, &["--vm"]).1, b"1\n");
+    assert_eq!(chay(&cache, &main, &[]).1, b"1\n");
     std::fs::write(&x, "pub fn gia_tri() -> int:\n    3\n").expect("sửa x");
-    assert_eq!(chay(&cache, &main, &["--vm"]).1, b"3\n");
+    assert_eq!(chay(&cache, &main, &[]).1, b"3\n");
     assert_eq!(dem_vbc(&cache), 2, "khoá phụ đổi ⇒ thêm .vbc");
     let _ = std::fs::remove_dir_all(&d);
 }

@@ -46,7 +46,7 @@ fn chay(d: &Path, args: &[&str]) -> Kq {
 fn hai_duong(d: &Path, ten: &str) -> (Kq, Kq) {
     (
         chay(d, &["run", "--no-strict-caps", ten]),
-        chay(d, &["run", "--no-strict-caps", "--vm", "--no-cache", ten]),
+        chay(d, &["run", "--no-strict-caps", "--no-cache", ten]),
     )
 }
 

@@ -136,7 +136,7 @@ fn run_interp_va_vm_bao_dung_tep_dong_cot() {
     for (ca, ma, dong, cot) in CA {
         let main = tep(ca, "main.vis");
         let a = chay(&["run", &main]);
-        let b = chay(&["run", "--vm", "--no-cache", &main]);
+        let b = chay(&["run", "--no-cache", &main]);
         let mong = format!("mod.vish:{dong}:{cot}: error {ma}:");
         for (nhan, k) in [("run", &a), ("run --vm", &b)] {
             if k.code != 2 {

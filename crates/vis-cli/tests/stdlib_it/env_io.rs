@@ -42,7 +42,7 @@ fn main():
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
         .arg("--no-cache")
-        .arg(engine)
+        .args(if engine == "--vm" { None } else { Some(engine) })
         .arg(&p)
         .env("VIS_S118_X", "xin-chao")
         .env("VIS_S118_EMPTY", "")

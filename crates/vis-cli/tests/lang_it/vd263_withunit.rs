@@ -51,7 +51,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> (i32, String, String) {
     )
     .expect("ghi tệp tạm");
     let a = chay_tep(&p, &[]);
-    let b = chay_tep(&p, &["--vm"]);
+    let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(
         a.0, b.0,

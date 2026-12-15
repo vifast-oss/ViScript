@@ -1021,7 +1021,7 @@ fn baseline_matches_current_vis() {
         vis.display()
     );
 
-    for extra in [vec![], vec!["--vm", "--no-cache"]] {
+    for extra in [vec![], vec!["--no-cache"]] {
         let mut cmd = Command::new(&vis);
         cmd.arg("run");
         for e in &extra {

@@ -104,7 +104,7 @@ pub(crate) type KetQuaGet = (
     u16,
     Option<String>,
     Vec<(String, String)>,
-    String,
+    Vec<u8>,
     bool,
     Vec<String>,
 );

@@ -126,7 +126,6 @@ fn hai_duong(d: &Path, tag: &str, src: &str) -> (i32, String, String) {
         &[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
-            std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             std::ffi::OsStr::new(&ten),
         ],
@@ -170,7 +169,7 @@ fn tu_choi(d: &Path, tag: &str, src: &str, ma: &str) {
         co.contains(ma) || ce.contains(ma),
         "[{tag}] `check` thiếu `{ma}`\nstdout: {co}\nstderr: {ce}"
     );
-    for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
+    for (i, extra) in [&[][..], &["--interp"][..]].iter().enumerate() {
         let mut args = vec![std::ffi::OsStr::new("run")];
         args.extend(extra.iter().map(std::ffi::OsStr::new));
         args.push(std::ffi::OsStr::new(&ten));
@@ -362,7 +361,7 @@ fn quyen_doc_trong_root_khong_can_write() {
     viet_tep(&d.join("f.vis"), &src);
     for args in [
         vec!["run", "--strict-caps", "f.vis"],
-        vec!["run", "--strict-caps", "--vm", "--no-cache", "f.vis"],
+        vec!["run", "--strict-caps", "--no-cache", "f.vis"],
     ] {
         let r1 = chay(
             &d,
@@ -413,7 +412,6 @@ fn quyen_ngoai_root_bi_chan() {
             &[
                 std::ffi::OsStr::new("run"),
                 std::ffi::OsStr::new("--strict-caps"),
-                std::ffi::OsStr::new("--vm"),
                 std::ffi::OsStr::new("--no-cache"),
                 std::ffi::OsStr::new("f.vis"),
             ],
@@ -475,7 +473,6 @@ fn main():
         &[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
-            std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             std::ffi::OsStr::new("--fs-mock"),
             m,

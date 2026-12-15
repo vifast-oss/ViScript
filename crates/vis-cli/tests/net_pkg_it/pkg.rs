@@ -101,7 +101,10 @@ fn add_roi_list_tree_verify_va_store() {
     assert_eq!(code, 0, "stderr: {err}");
     assert!(out.contains("http@1.0.0"), "stdout: {out}");
     let toml = doc(&d.join("vis.toml"));
-    assert!(toml.contains("http = \"^1.0.0\""), "vis.toml: {toml}");
+    assert!(
+        toml.contains("http = { version = \"^1.0.0\", registry = "),
+        "vis.toml: {toml}"
+    );
     let lock = doc(&d.join("vis.lock"));
     assert!(lock.contains("lock_version = 4"), "lock: {lock}");
     assert!(
@@ -181,7 +184,7 @@ fn add_roi_list_tree_verify_va_store() {
         &["add", "http@1.0.0", "--registry", fx.to_str().unwrap()],
     );
     assert_eq!(c, 0, "{e}");
-    assert!(doc(&d.join("vis.toml")).contains("http = \"=1.0.0\""));
+    assert!(doc(&d.join("vis.toml")).contains("http = { version = \"=1.0.0\", registry = "));
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -377,7 +380,7 @@ fn path_live_reload_khong_copy_vao_kho() {
     let (c, o, e) = vis(&app, &["run"]);
     assert_eq!(c, 0, "{e}");
     assert_eq!(o.trim(), "v2");
-    let (c, o, e) = vis(&app, &["run", "--vm"]);
+    let (c, o, e) = vis(&app, &["run"]);
     assert_eq!(c, 0, "{e}");
     assert_eq!(o.trim(), "v2");
     let _ = std::fs::remove_dir_all(&d);
@@ -444,7 +447,7 @@ fn use_pkg_chay_that_interp_vm_parity() {
     let (c0, o0, e0) = vis(&d, &["run"]);
     assert_eq!(c0, 0, "interp: {e0}");
     assert_eq!(o0, "100\n");
-    let (c1, o1, e1) = vis(&d, &["run", "--vm", "--no-cache"]);
+    let (c1, o1, e1) = vis(&d, &["run", "--no-cache"]);
     assert_eq!(c1, 0, "vm: {e1}");
     assert_eq!(o1, o0, "parity interp≡VM");
     let _ = std::fs::remove_dir_all(&d);

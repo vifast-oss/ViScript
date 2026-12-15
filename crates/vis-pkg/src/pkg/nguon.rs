@@ -22,17 +22,17 @@ pub fn chuan_hoa_registry(s: &str, goc: &Path) -> Result<String, String> {
     if t.is_empty() {
         return Err("registry rỗng".to_string());
     }
-    if t.starts_with("https://") || t.starts_with("http://") {
+    if t.starts_with("https://") {
         let base = t.trim_end_matches('/');
-        let scheme = if base.starts_with("https://") {
-            "https://"
-        } else {
-            "http://"
-        };
-        if base.len() <= scheme.len() {
+        if base.len() <= "https://".len() {
             return Err(format!("registry `{s}` thiếu host"));
         }
         return Ok(base.to_string());
+    }
+    if t.starts_with("http://") {
+        return Err(format!(
+            "registry `{s}` dùng HTTP không được phép — chỉ hỗ trợ HTTPS hoặc thư mục cục bộ (không hạ cấp)"
+        ));
     }
     if t.contains("://") {
         return Err(format!(
@@ -78,8 +78,13 @@ pub fn mo_rong_url(s: &str) -> Result<String, String> {
         {
             return Err(format!("URL GitHub `{s}` không hợp lệ"));
         }
+        let base = std::env::var("VIS_GITHUB_BASE")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .map(|s| s.trim_end_matches('/').to_string())
+            .unwrap_or_else(|| "https://github.com".to_string());
         return Ok(format!(
-            "https://github.com/{owner}/{name}/archive/refs/tags/{tag}.tar.gz"
+            "{base}/{owner}/{name}/archive/refs/tags/{tag}.tar.gz"
         ));
     }
     if t.starts_with("https://") {
@@ -281,10 +286,11 @@ impl<'a> Catalog<'a> {
             sig: None,
             nguon,
             vi_tri: Some(std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf())),
+            archive: None,
         })
     }
 
-    fn liet_ke_thu(&self, ten: &str, nguon: &NguonChiDinh) -> Result<Vec<BanMeta>, String> {
+    fn liet_ke_thu(&mut self, ten: &str, nguon: &NguonChiDinh) -> Result<Vec<BanMeta>, String> {
         match nguon {
             NguonChiDinh::Path { duong, lock_source } => {
                 let b = self.ban_tu_thu_muc(

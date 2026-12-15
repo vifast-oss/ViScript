@@ -25,7 +25,7 @@ fn chay_env(
     c.arg("run")
         .arg("--no-cache")
         .arg("--no-strict-caps")
-        .arg(engine)
+        .args(if engine == "--vm" { None } else { Some(engine) })
         .arg(&p);
     for (k, v) in env {
         match v {
@@ -153,7 +153,6 @@ fn main():
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
         .arg("--no-cache")
-        .arg("--vm")
         .arg(&p)
         .output()
         .expect("chạy strict");

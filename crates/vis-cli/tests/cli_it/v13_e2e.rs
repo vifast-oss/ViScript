@@ -89,7 +89,7 @@ fn dogfood_du_an_da_module_v13_toan_chuoi() {
 
     // run interp == vm
     let (c1, o1, e1) = vis(&d, &["run", "--no-strict-caps", &main]);
-    let (c2, o2, e2) = vis(&d, &["run", "--no-strict-caps", "--vm", &main]);
+    let (c2, o2, e2) = vis(&d, &["run", "--no-strict-caps", &main]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(c1, 0, "run interp: {e1}\n{o1}");
     assert_eq!(c2, 0, "run vm: {e2}\n{o2}");

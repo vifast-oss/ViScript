@@ -24,7 +24,7 @@ fn chay(tag: &str, src: &str, mode: &str) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg(mode);
     if mode == "run" {
-        c.args(["--no-cache", "--vm"]);
+        c.args(["--no-cache"]);
     }
     let o = c.arg(&f).output().expect("chạy vis");
     let r = (

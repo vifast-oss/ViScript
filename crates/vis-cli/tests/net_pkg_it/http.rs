@@ -40,11 +40,8 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 fn chay(p: &Path, vm: bool, no_cache: bool, explain: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps");
-    if vm {
-        c.arg("--vm");
-        if no_cache {
-            c.arg("--no-cache");
-        }
+    if vm && no_cache {
+        c.arg("--no-cache");
     }
     if explain {
         c.arg("--explain-perms");
@@ -334,7 +331,7 @@ fn http_sai_kieu() {
         out2.contains("VS0301") && out2.contains("std.http"),
         "check phải báo module `std.http` chưa được `use`: {out2}"
     );
-    for flags in [&[][..], &["--vm"][..], &["--vm", "--no-cache"][..]] {
+    for flags in [&[][..], &[][..], &["--no-cache"][..]] {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
         cmd.arg("run").arg("--no-strict-caps").args(flags);
         let o3 = cmd.arg(&p2).output().expect("vis run");

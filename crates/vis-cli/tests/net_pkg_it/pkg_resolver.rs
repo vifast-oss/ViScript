@@ -127,7 +127,7 @@ fn ba_thanh_phan_van_la_ghim_dung() {
     let lock = lock_cua(&d);
     assert!(lock.contains("version = \"1.0.0\""), "{lock}");
     assert!(!lock.contains("1.10.0"), "không được nâng: {lock}");
-    assert!(doc(&d.join("vis.toml")).contains("http = \"=1.0.0\""));
+    assert!(doc(&d.join("vis.toml")).contains("http = { version = \"=1.0.0\", registry = "));
     let _ = std::fs::remove_dir_all(&d);
 }
 

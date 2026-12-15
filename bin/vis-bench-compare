@@ -233,9 +233,7 @@ def ensure_time(stderr: str, label: str) -> int:
 
 def run_vis(binary: Path, case_vis: Path, vm: bool, cache_home: Path | None) -> tuple[int, str, str, float]:
     cmd = [str(binary), "run", "--time", "--no-cache"]
-    if vm:
-        cmd.append("--vm")
-    else:
+    if not vm:
         cmd.append("--interp")
     cmd.append(str(case_vis))
     env = os.environ.copy()
@@ -246,8 +244,8 @@ def run_vis(binary: Path, case_vis: Path, vm: bool, cache_home: Path | None) -> 
         # keep VIS_CACHE_DIR out of the way to respect cache_home semantics
         env.pop("VIS_CACHE_DIR", None)
         cmd = [str(binary), "run", "--time"]
-        if vm:
-            cmd.append("--vm")
+        if not vm:
+            cmd.append("--interp")
         cmd.append(str(case_vis))
     return run_cmd(cmd, env=env)
 

@@ -38,9 +38,7 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 fn spawn(p: &Path, vm: bool) -> Child {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-cache").arg("--no-strict-caps");
-    if vm {
-        c.arg("--vm");
-    }
+    let _ = vm;
     c.arg(p)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -246,9 +244,7 @@ fn thieu_cap_net_la_vs0604_hai_engine() {
         );
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
         c.arg("run").arg("--no-cache").arg("--strict-caps");
-        if vm {
-            c.arg("--vm");
-        }
+        let _ = vm;
         let o = c.arg(&p).output().expect("chạy vis");
         assert_eq!(o.status.code(), Some(2), "vm={vm}: thiếu cap phải exit 2");
         let err = String::from_utf8_lossy(&o.stderr);

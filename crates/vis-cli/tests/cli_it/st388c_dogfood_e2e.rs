@@ -58,7 +58,7 @@ fn chay(vm: bool, args: &[&str]) -> Kq {
     let mut c = Command::new(vis());
     c.current_dir(root()).arg("run").arg("--no-strict-caps");
     if vm {
-        c.arg("--vm").arg("--no-cache");
+        c.arg("--no-cache");
     }
     kq(c.args(args).output().expect("chạy vis run"))
 }
@@ -136,7 +136,6 @@ fn lenh_run_vm_literal_khong_can_no_cache() {
         .args([
             "run",
             "--no-strict-caps",
-            "--vm",
             "web/server/static/content/examples/xin-chao.vis",
         ])
         .output()

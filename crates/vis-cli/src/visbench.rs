@@ -33,7 +33,7 @@ const TRAN_SAMPLES: u64 = 10_000;
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis bench [--vm|--interp] [--strict-caps|--no-strict-caps] [--cap <spec>] [--filter <substr>] [--list] [--json] [--json-out <path>] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp]\n");
+    s.push_str("dùng: vis bench [--interp] [--strict-caps|--no-strict-caps] [--cap <spec>] [--filter <substr>] [--list] [--json] [--json-out <path>] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp]\n");
     s.push_str("  --warmup <N>: số vòng khởi động trước mỗi mẫu (mặc định 2)\n");
     s.push_str("  --iters <N>: số vòng cố định mỗi mẫu; bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu\n");
     s.push_str("  --samples <N>: số mẫu mỗi bench (mặc định 5, tối đa 10000)\n");
@@ -227,9 +227,7 @@ fn chay_mau(
 ) -> Result<u64, String> {
     let mut c = Command::new(std::env::current_exe().unwrap_or_else(|_| PathBuf::from("vis")));
     c.arg("run").arg("--no-cache");
-    if vm {
-        c.arg("--vm");
-    } else {
+    if !vm {
         c.arg("--interp");
     }
     if strict {
@@ -383,7 +381,6 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--vm" => vm = true,
             "--interp" => vm = false,
             "--strict-caps" => strict = true,
             "--no-strict-caps" => strict = false,

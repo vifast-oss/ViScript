@@ -102,6 +102,80 @@ impl GoiNoiDung {
         })
     }
 
+    /// **ST-880b** — dựng `GoiNoiDung` từ bản đồ tệp trong archive (đã bóc thư mục gốc nếu cần).
+    pub fn tu_tar(
+        map: &BTreeMap<String, Vec<u8>>,
+        ten_mong: &str,
+        ver_mong: &str,
+        entry_mong: Option<&str>,
+    ) -> Result<Self, String> {
+        let Some(toml_b) = map.get("vis.toml") else {
+            return Err("archive thiếu `vis.toml`".to_string());
+        };
+        let src =
+            std::str::from_utf8(toml_b).map_err(|e| format!("vis.toml không phải UTF-8: {e}"))?;
+        let t = parse_vis_toml(src)?;
+        if t.name != ten_mong || t.version != ver_mong {
+            return Err(format!(
+                "archive khai `{}@{}`, mong đợi `{}@{}`",
+                t.name, t.version, ten_mong, ver_mong
+            ));
+        }
+        let entry = match entry_mong {
+            Some(e) => e.to_string(),
+            None => t
+                .entry
+                .clone()
+                .or_else(|| {
+                    ["src/main.vis", "main.vis", "src/lib.vis", "lib.vis"]
+                        .into_iter()
+                        .find(|c| map.contains_key(*c))
+                        .map(str::to_string)
+                })
+                .ok_or_else(|| format!("gói `{}` thiếu entry", t.name))?,
+        };
+        if !map.contains_key(&entry) {
+            return Err(format!(
+                "gói `{}`: entry `{entry}` không có trong archive",
+                t.name
+            ));
+        }
+        let mut files = Vec::new();
+        for (rel, bytes) in map {
+            if rel == ".vis-tree.sha256" {
+                continue;
+            }
+            kiem_path(rel)?;
+            if let Some(dau) = rel.split('/').next() {
+                if matches!(dau, ".git" | ".vis" | "target" | "vendor") {
+                    return Err(format!("gói chứa thư mục dành riêng `{dau}` (`{rel}`)"));
+                }
+            }
+            let noi_dung =
+                chuan_hoa(bytes).map_err(|e| format!("`{rel}` của `{}`: {e}", t.name))?;
+            let sha256 = bam_noi_dung(&noi_dung);
+            files.push(TepGoi {
+                path: rel.clone(),
+                sha256,
+                noi_dung,
+            });
+        }
+        files.sort_by(|a, b| a.path.as_bytes().cmp(b.path.as_bytes()));
+        let cap: Vec<(String, String)> = files
+            .iter()
+            .map(|f| (f.path.clone(), f.sha256.clone()))
+            .collect();
+        let tree_sha256 = bam_cay_v2(&cap);
+        Ok(GoiNoiDung {
+            name: t.name,
+            version: t.version,
+            entry,
+            deps: t.dep_specs,
+            files,
+            tree_sha256,
+        })
+    }
+
     /// Đọc lại thư mục đã cài/bé để kiểm toàn vẹn.
     pub fn tu_thu_muc_da_cai(
         root: &Path,
@@ -161,7 +235,7 @@ pub fn liet_ke_tat(root: &Path) -> Result<Vec<String>, String> {
                 ));
             }
             if ft.is_dir() {
-                if matches!(ten.as_str(), ".git" | ".vis" | "target" | "vendor") {
+                if dir == base && matches!(ten.as_str(), ".git" | ".vis" | "target" | "vendor") {
                     continue;
                 }
                 walk(base, &p, out)?;
@@ -307,13 +381,19 @@ pub fn kiem_thu_muc(
     name: &str,
     version: &str,
 ) -> Result<usize, String> {
-    if let Ok(marker) = std::fs::read_to_string(root.join(".vis-tree.sha256")) {
-        if marker.trim() != tree_mong {
-            return Err(format!(
-                "`{}@{}`: `.vis-tree.sha256` lệch vis.lock",
-                name, version
-            ));
-        }
+    let marker = std::fs::read_to_string(root.join(".vis-tree.sha256")).map_err(|_| {
+        format!(
+            "`{}@{}`: thiếu `.vis-tree.sha256` trong `{}`",
+            name,
+            version,
+            root.display()
+        )
+    })?;
+    if marker.trim() != tree_mong {
+        return Err(format!(
+            "`{}@{}`: `.vis-tree.sha256` lệch vis.lock",
+            name, version
+        ));
     }
     let ds = liet_ke_tat(root)?;
     let mut cap = Vec::with_capacity(ds.len());

@@ -6,7 +6,7 @@
 //!   (bỏ dòng SPDX đầu của `.out`).
 //! - có `<tên>.err` ⇒ phải **đỏ** đúng mã trong `.err` (`VS05xx` ⇒ exit **101**, còn lại ⇒ exit 2).
 //!
-//! `--vm` chạy **đường VM** (`--no-cache`); không có `--vm` thì chạy interp (mặc định `vis run`, VD-56).
+//! **ST-880b**: VM là mặc định (`--no-cache`); `--interp` chọn đường thông dịch HIR.
 //!
 //! **VD-267**:
 //! - `--filter <substr>` — chỉ chọn ca có **tên `test fn`** hoặc **đường dẫn hiển thị** của fixture

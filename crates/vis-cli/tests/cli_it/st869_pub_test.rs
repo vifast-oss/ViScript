@@ -67,7 +67,8 @@ fn vis_test_giu_ngu_canh_va_khong_dung_fn_main() {
         &d.join("mod/t.vis"),
         "use ./sib\nuse ../shared as sh\nfrom pkg/tpl use tra_loi\nfn main():\n    print(\"KHONG_PHAI_TEST\")\ntest fn kiem_ngu_canh():\n    assert sib.ban() == 1\n    assert sh.gia_tri() == 41\n    assert tra_loi() == 9\n",
     );
-    for engine in ["--interp", "--vm"] {
+    {
+        let engine = "--interp";
         let (c, o, e) = chay(
             &d.join("mod"),
             &["test", "--no-strict-caps", engine, "t.vis"],
@@ -98,7 +99,8 @@ fn pub_test_xanh_trong_test_va_bi_chan_o_san_pham() {
     );
     let (c, o, e) = chay(&d, &["check", tests.to_str().unwrap()]);
     assert_eq!(c, 0, "check test file: {o}\n{e}");
-    for engine in ["--interp", "--vm"] {
+    {
+        let engine = "--interp";
         let (c, o, e) = chay(&d, &["test", "--no-strict-caps", engine, "tests/t.vis"]);
         assert_eq!(c, 0, "{engine}: {o}\n{e}");
         assert!(

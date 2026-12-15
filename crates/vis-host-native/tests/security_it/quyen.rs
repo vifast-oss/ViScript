@@ -42,7 +42,7 @@ fn ca(dir: &Path, them: &[&str]) -> ((i32, String, String), (i32, String, String
     let mut a = vec!["run"];
     a.extend_from_slice(them);
     a.push("f.vis");
-    let mut b = vec!["run", "--vm", "--no-cache"];
+    let mut b = vec!["run", "--no-cache"];
     b.extend_from_slice(them);
     b.push("f.vis");
     let r1 = chay(dir, &a);

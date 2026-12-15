@@ -31,7 +31,7 @@ fn chay(d: &Path, ten: &str, vm: bool) -> (Kq, Duration) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.current_dir(d).arg("run").arg("--no-strict-caps");
     if vm {
-        c.arg("--vm").arg("--no-cache");
+        c.arg("--no-cache");
     }
     let t0 = Instant::now();
     let o = c.arg(ten).output().expect("chạy vis");

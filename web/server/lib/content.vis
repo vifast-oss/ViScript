@@ -45,3 +45,9 @@ pub fn thay_main(html: str, body: str) -> str:
     if dong < 0:
         return html
     str.slice(html, 0, mo + 1) + body + str.slice(html, dong, html.len())
+
+test fn duong_md_va_thay_main():
+    assert_eq(duong_md("/srv", "/guide/tour"), "/srv/content/vi/guide/tour.md")
+    assert_eq(duong_md("/srv", "/en/guide/tour.html"), "/srv/content/en/guide/tour.md")
+    assert_eq(duong_md("/srv", "/khac"), "")
+    assert_eq(thay_main("<main class=\"x\">cu</main>", "<p>moi</p>"), "<main class=\"x\"><p>moi</p></main>")

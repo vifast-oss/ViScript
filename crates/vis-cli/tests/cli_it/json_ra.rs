@@ -125,7 +125,7 @@ fn test_json_hai_tren_ba() {
     assert_eq!(c1, 1, "{e1}");
     assert_eq!(e1, "");
     assert_eq!(o1, mong);
-    let (c2, o2, e2) = ca_test(&d, &["--vm"]);
+    let (c2, o2, e2) = ca_test(&d, &[]);
     assert_eq!(c2, 1, "{e2}");
     assert_eq!(o2, mong, "VM phải cùng JSON");
     assert_eq!(e2, "");
@@ -138,7 +138,7 @@ fn test_json_tat_ca_ok() {
     let d = tam("ok");
     ghi(&d, "a.vis", "test fn a():\n    assert 1 == 1\n");
     let mong = "{\"total\":1,\"ok\":1,\"failed\":0,\"cases\":[{\"name\":\"a\",\"ok\":true,\"message\":\"\"}]}\n";
-    for them in [&[][..], &["--vm"][..]] {
+    for them in [&[][..], &["--interp"][..]] {
         let (ma, o, e) = ca_test(&d, them);
         assert_eq!(ma, 0, "{e}");
         assert_eq!(e, "");

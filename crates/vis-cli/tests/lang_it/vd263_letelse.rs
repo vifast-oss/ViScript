@@ -74,7 +74,7 @@ fn check_src(tag: &str, src: &str) -> (i32, String, String) {
 fn chay_ca_hai(tag: &str, src: &str) -> [(i32, String, String); 2] {
     let (d, p) = ghi_tep(tag, src);
     let a = chay_tep(&p, &[]);
-    let b = chay_tep(&p, &["--vm"]);
+    let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(
         a.0, b.0,
@@ -104,7 +104,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
         "{tag}: thiếu mã `{ma}`\nstdout: {out}\nstderr: {err}"
     );
     let (d, p) = ghi_tep(&format!("{tag}-run"), src);
-    for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
+    for (i, extra) in [&[][..], &["--interp"][..]].iter().enumerate() {
         let (code, so, se) = chay_tep(&p, extra);
         assert_eq!(
             code, 2,

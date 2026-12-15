@@ -30,7 +30,10 @@ fn chay(engine: &str, level: Option<&str>, format: Option<&str>) -> (i32, String
     let p: PathBuf = d.0.join("log.vis");
     std::fs::write(&p, CHUONG_TRINH).expect("ghi tệp");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
-    c.arg("run").arg("--no-cache").arg(engine).arg(&p);
+    c.arg("run")
+        .arg("--no-cache")
+        .args(if engine == "--vm" { None } else { Some(engine) })
+        .arg(&p);
     c.env_remove("VIS_LOG_LEVEL").env_remove("VIS_LOG_FORMAT");
     if let Some(v) = level {
         c.env("VIS_LOG_LEVEL", v);

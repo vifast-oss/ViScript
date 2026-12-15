@@ -26,7 +26,7 @@ fn run(f: &Path, vm: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps");
     if vm {
-        c.arg("--vm").arg("--no-cache");
+        c.arg("--no-cache");
     }
     let o = c.arg(f).output().expect("chạy vis");
     (

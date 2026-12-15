@@ -48,3 +48,5 @@ mod pkg_v20_migrate;
 
 #[path = "net_pkg_it/st880_pkg_v2.rs"]
 mod st880_pkg_v2;
+#[path = "net_pkg_it/st880b_pkg_v2.rs"]
+mod st880b_pkg_v2;

@@ -101,7 +101,6 @@ fn loc_theo_ten_test_fn_mot_va_nhieu() {
     let (cv, ov, ev) = vis(&[
         "test",
         "--no-strict-caps",
-        "--vm",
         "--filter",
         "alpha",
         d.to_str().unwrap(),
@@ -136,7 +135,6 @@ fn loc_theo_duong_dan_fixture_va_tep_don() {
     let (cv, ov, ev) = vis(&[
         "test",
         "--no-strict-caps",
-        "--vm",
         "--filter",
         "a_ok",
         d.to_str().unwrap(),
@@ -269,7 +267,6 @@ fn fail_fast_dung_sau_ca_do_dau_tien() {
     let (cv, ov, ev) = vis(&[
         "test",
         "--no-strict-caps",
-        "--vm",
         "--fail-fast",
         d.to_str().unwrap(),
     ]);

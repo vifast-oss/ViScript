@@ -140,7 +140,6 @@ fn main() -> ():
     let mut cmd2 = Command::new(vis_bin());
     cmd2.arg("run")
         .arg("--no-cache")
-        .arg("--vm")
         .arg("main.vis")
         .current_dir(&d)
         .env("VIS_WORKERS", "4");
@@ -205,7 +204,6 @@ fn main() -> ():
     let mut cmd2 = Command::new(vis_bin());
     cmd2.arg("run")
         .arg("--no-cache")
-        .arg("--vm")
         .arg("main.vis")
         .current_dir(&d)
         .env("VIS_WORKERS", "4");

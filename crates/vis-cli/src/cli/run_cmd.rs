@@ -450,7 +450,7 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
                                 Err(e) => {
                                     // **ST-56b (VD-97 (5))**: in chẩn đoán **và** báo hiệu
                                     // lỗi để CLI **exit ≠ 0** (trước: in rồi exit 0 — im lặng).
-                                    eprintln!("vis run --vm: codegen lỗi: {e}");
+                                    eprintln!("vis run: codegen lỗi: {e}");
                                     return (String::new(), Vec::new(), 0, true, 1, None);
                                 }
                             }

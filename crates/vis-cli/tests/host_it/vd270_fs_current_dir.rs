@@ -104,7 +104,6 @@ fn hai_duong(d: &Path, tag: &str, src: &str) -> (i32, String, String) {
         &[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
-            std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             std::ffi::OsStr::new(&ten),
         ],
@@ -148,7 +147,7 @@ fn tu_choi(d: &Path, tag: &str, src: &str, ma: &str) {
         co.contains(ma) || ce.contains(ma),
         "[{tag}] `check` thiếu `{ma}`\nstdout: {co}\nstderr: {ce}"
     );
-    for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
+    for (i, extra) in [&[][..], &["--interp"][..]].iter().enumerate() {
         let mut args = vec![std::ffi::OsStr::new("run")];
         args.extend(extra.iter().map(std::ffi::OsStr::new));
         args.push(std::ffi::OsStr::new(&ten));
@@ -264,7 +263,6 @@ fn main():
         &[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
-            std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             std::ffi::OsStr::new("--fs-mock"),
             m,
@@ -365,7 +363,7 @@ fn chay_sau_khi_doi_cwd(
     let vis = env!("CARGO_BIN_EXE_vis");
     let lenh = format!(
         "cd \"$1\" && {bien_doi} && exec \"$2\" run --no-cache {} \"$3\"",
-        if vm { "--vm" } else { "" }
+        if vm { "" } else { "--interp" }
     );
     let o = Command::new("sh")
         .args([

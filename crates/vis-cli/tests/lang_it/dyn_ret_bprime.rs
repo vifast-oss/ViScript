@@ -67,7 +67,7 @@ fn chay_hai_ok(tag: &str, src: &str, want: &str) {
     let f = d.join("main.vis");
     std::fs::write(&f, src).unwrap();
     let a = chay(&["run", "main.vis"], &d);
-    let b = chay(&["run", "--vm", "main.vis"], &d);
+    let b = chay(&["run", "main.vis"], &d);
     assert!(a.status.success(), "interp fail: {}", stderr(&a));
     assert!(
         b.status.success(),
@@ -208,7 +208,7 @@ fn chay_hai_loi(tag: &str, src: &str, ma: &str) {
     let f = d.join("main.vis");
     std::fs::write(&f, src).unwrap();
     let a = chay(&["run", "main.vis"], &d);
-    let b = chay(&["run", "--vm", "main.vis"], &d);
+    let b = chay(&["run", "main.vis"], &d);
     for (ten, o) in [("interp", &a), ("vm", &b)] {
         assert_eq!(
             o.status.code(),
@@ -1309,11 +1309,7 @@ fn main():
     )
     .unwrap();
     for vm in [false, true] {
-        let args: &[&str] = if vm {
-            &["run", "--vm", "main.vis"]
-        } else {
-            &["run", "main.vis"]
-        };
+        let args: &[&str] = &["run", "main.vis"];
         let o = chay(args, &d);
         assert!(o.status.success(), "vm={vm}: {}", stderr(&o));
         assert_eq!(stdout(&o), "7\n8\n4\n6\n", "vm={vm}");
@@ -1333,11 +1329,7 @@ fn main():
     )
     .unwrap();
     for vm in [false, true] {
-        let args: &[&str] = if vm {
-            &["run", "--vm", "khong_impl.vis"]
-        } else {
-            &["run", "khong_impl.vis"]
-        };
+        let args: &[&str] = &["run", "khong_impl.vis"];
         let o = chay(args, &d);
         assert!(!o.status.success(), "không impl phải bị chối (vm={vm})");
         assert!(

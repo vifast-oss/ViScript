@@ -113,7 +113,7 @@ Các bước sẽ chạy khi bấm thật (khung 07:30–07:50, máy rảnh, mac
   Phần 1  time cargo test --workspace --no-fail-fast --no-run   → T_COMPILE_${SFX} (giây, float)
   Phần 2  time cargo test --workspace --no-fail-fast            → T_TEST_${SFX} (giây, float)
   Phần 3  soak 10 vòng: cargo test --workspace --no-fail-fast
-          rồi: ./vis test test/sem   và   ./vis test --vm test/sem
+          rồi: ./vis test --interp test/sem   và   ./vis test test/sem
           → T_SOAK_OK (0 = mọi vòng xanh; 1 = có vòng đỏ → phát hiện flake, exit 3)
           → T_SOAK_${SFX} (tổng giây)
   Phần 4  ./vis-dev gate --fast                                → T_GATE_${SFX}; FAIL → exit 4
@@ -165,7 +165,7 @@ fi
 log ""
 
 # ---- Phần 3 — Soak 10 vòng + vis test (interp & VM) --------------------------------
-log "== Phần 3/6 — soak 10 vòng: cargo test --workspace --no-fail-fast; rồi ./vis test test/sem và ./vis test --vm test/sem"
+log "== Phần 3/6 — soak 10 vòng: cargo test --workspace --no-fail-fast; rồi ./vis test --interp test/sem và ./vis test test/sem"
 _t0="$(NOW)"
 T_SOAK_OK=0
 _soak_fail=""
@@ -178,17 +178,17 @@ for _i in $(seq 1 10); do
   fi
 done
 if [ "$T_SOAK_OK" -eq 0 ]; then
-  log "-- soak: ./vis test test/sem (interp)"
-  if ! ./vis test test/sem; then
+  log "-- soak: ./vis test --interp test/sem (interp)"
+  if ! ./vis test --interp test/sem; then
     T_SOAK_OK=1
-    _soak_fail="./vis test test/sem"
+    _soak_fail="./vis test --interp test/sem"
   fi
 fi
 if [ "$T_SOAK_OK" -eq 0 ]; then
-  log "-- soak: ./vis test --vm test/sem (VM)"
-  if ! ./vis test --vm test/sem; then
+  log "-- soak: ./vis test test/sem (VM)"
+  if ! ./vis test test/sem; then
     T_SOAK_OK=1
-    _soak_fail="./vis test --vm test/sem"
+    _soak_fail="./vis test test/sem"
   fi
 fi
 _t1="$(NOW)"

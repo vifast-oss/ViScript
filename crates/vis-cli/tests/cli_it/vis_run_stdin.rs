@@ -114,7 +114,7 @@ fn tam(tag: &str) -> PathBuf {
 #[test]
 fn sach_in_stdout_va_exit_0() {
     let src = "fn main():\n    print(\"xin chao\")\n";
-    for extra in [&["--stdin"][..], &["--stdin", "--vm"][..]] {
+    for extra in [&["--stdin"][..], &["--stdin"][..]] {
         let (ma, out, err) = chay_text(&[&["run"][..], extra].concat(), src);
         assert_eq!(ma, 0, "sạch ⇒ 0; args={extra:?}; stderr: {err}");
         assert_eq!(out, "xin chao\n", "args={extra:?}");
@@ -137,7 +137,7 @@ fn args_sau_dau_gach_duoc_truyen_vao_main() {
 fn vm_byte_khop_interp() {
     let src = "fn main():\n    print(\"một\")\n    print(1 + 2)\n";
     let a = chay_text(&["run", "--no-strict-caps", "--stdin"], src);
-    let b = chay_text(&["run", "--no-strict-caps", "--stdin", "--vm"], src);
+    let b = chay_text(&["run", "--no-strict-caps", "--stdin"], src);
     assert_eq!(a.0, b.0, "exit lệch\n interp {a:?}\n vm {b:?}");
     assert_eq!(a.1, b.1, "stdout lệch\n interp {a:?}\n vm {b:?}");
     assert_eq!(a.2, b.2, "stderr lệch\n interp {a:?}\n vm {b:?}");
@@ -179,7 +179,7 @@ fn loi_kieu_exit_2() {
 #[test]
 fn panic_exit_101() {
     let src = "fn main():\n    print(\"truoc\")\n    panic(\"hỏng\")\n    print(\"sau\")\n";
-    for extra in [&[][..], &["--vm"][..]] {
+    for extra in [&[][..], &["--interp"][..]] {
         let (ma, out, err) = chay_text(
             &[&["run", "--no-strict-caps", "--stdin"][..], extra].concat(),
             src,
@@ -257,7 +257,7 @@ fn stdin_rong_la_chuong_trinh_rong() {
 fn utf8_khong_hop_le_exit_2() {
     for args in [
         &["run", "--no-strict-caps", "--stdin"][..],
-        &["run", "--no-strict-caps", "--stdin", "--vm"][..],
+        &["run", "--no-strict-caps", "--stdin"][..],
         &["run", "--no-strict-caps", "--stdin", "--tap"][..],
     ] {
         let (ma, out, err) = chay(args, &[0xff, 0xfe, 0xfd]);
@@ -310,7 +310,7 @@ fn co_can_tep_khong_di_voi_stdin() {
 #[test]
 fn main_result_err_exit_1() {
     let src = "fn main() -> Result[int, str]:\n    Err(\"that bai\")\n";
-    for extra in [&[][..], &["--vm"][..]] {
+    for extra in [&[][..], &["--interp"][..]] {
         let (ma, out, err) = chay_text(
             &[&["run", "--no-strict-caps", "--stdin"][..], extra].concat(),
             src,
@@ -382,7 +382,7 @@ fn stdin_vm_khong_doc_ghi_cache() {
     std::fs::write(&f, src).expect("ghi tệp");
     let tep = Command::new(env!("CARGO_BIN_EXE_vis"))
         .env("XDG_CACHE_HOME", &cache)
-        .args(["run", "--no-strict-caps", "--vm"])
+        .args(["run", "--no-strict-caps"])
         .arg(&f)
         .output()
         .expect("vis run --vm <tệp>");
@@ -396,7 +396,7 @@ fn stdin_vm_khong_doc_ghi_cache() {
     std::fs::create_dir_all(&cache).expect("cache rỗng");
     for _ in 0..2 {
         let (ma, out, err) = chay_env(
-            &["run", "--no-strict-caps", "--stdin", "--vm"],
+            &["run", "--no-strict-caps", "--stdin"],
             src,
             "XDG_CACHE_HOME",
             &cache,

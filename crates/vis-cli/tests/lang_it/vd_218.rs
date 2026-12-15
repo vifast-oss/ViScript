@@ -60,7 +60,7 @@ fn builtin_len_as_value_khong_lo_prefix() {
         )
     };
     let a = chay_mot(&[]);
-    let b = chay_mot(&["--vm"]);
+    let b = chay_mot(&[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(
         a.1, b.1,
@@ -79,7 +79,7 @@ fn builtin_len_as_value_khong_lo_prefix() {
 fn in_gia_tri_some_o_ca_hai_duong() {
     let src = "fn main():\n    let f = Some\n    let g = Ok\n    print(f)\n    print(g)\n";
     let a = chay("print", src, &[]);
-    let b = chay("print-vm", src, &["--vm"]);
+    let b = chay("print-vm", src, &[]);
     assert_eq!(a.1, b.1, "stdout phải giống nhau");
     assert!(a.1.contains("<builtin Some>"), "interp: {a:?}");
     assert_eq!(a.1, "<builtin Some>\n<builtin Ok>\n");
@@ -88,7 +88,7 @@ fn in_gia_tri_some_o_ca_hai_duong() {
 #[test]
 fn disassemble_khong_lo_prefix() {
     let src = "fn main():\n    let f = Some\n    print(f)\n";
-    let (_, out, err) = chay("dump", src, &["--vm", "--dump-bytecode"]);
+    let (_, out, err) = chay("dump", src, &["--dump-bytecode"]);
     assert_eq!(out, "<builtin Some>\n", "stdout: {out}");
     assert!(
         !err.contains("$value"),

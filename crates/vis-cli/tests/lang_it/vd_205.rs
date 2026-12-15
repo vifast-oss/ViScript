@@ -54,7 +54,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> [(u32, String, String); 2] {
         )
     };
     let a = mo(&[]);
-    let b = mo(&["--vm"]);
+    let b = mo(&[]);
     let _ = std::fs::remove_dir_all(&d);
     [a, b]
 }
@@ -711,7 +711,7 @@ fn escape_unicode_valid_and_validation() {
             format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{src}"),
         )
         .expect("ghi tệp tạm");
-        for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
+        for (i, extra) in [&[][..], &["--interp"][..]].iter().enumerate() {
             let o = std::process::Command::new(env!("CARGO_BIN_EXE_vis"))
                 .arg("run")
                 .arg("--no-strict-caps")
@@ -761,7 +761,7 @@ fn main_result_err_exits_1_engine_parity() {
             format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{src}"),
         )
         .expect("ghi tệp tạm");
-        for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
+        for (i, extra) in [&[][..], &["--interp"][..]].iter().enumerate() {
             let o = std::process::Command::new(env!("CARGO_BIN_EXE_vis"))
                 .arg("run")
                 .arg("--no-strict-caps")

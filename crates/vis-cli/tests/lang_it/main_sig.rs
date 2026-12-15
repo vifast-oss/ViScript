@@ -69,16 +69,7 @@ fn kiem_run(d: &Path, p: &str, ma: &[&str]) {
     let i = chay(d, &["run", "--no-strict-caps", p, "--", "a", "b"]);
     let v = chay(
         d,
-        &[
-            "run",
-            "--no-strict-caps",
-            "--vm",
-            "--no-cache",
-            p,
-            "--",
-            "a",
-            "b",
-        ],
+        &["run", "--no-strict-caps", "--no-cache", p, "--", "a", "b"],
     );
     assert_eq!(
         i.0, 2,
@@ -130,7 +121,7 @@ fn st323d_closure_goi_ham_ten_default() {
         "fn h(--n: int = 3) -> int:\n    n\n\nfn main():\n    let f = fn() -> int: h()\n    print(f())\n",
     );
     let i = chay(&d, &["run", "--no-strict-caps", &p]);
-    let v = chay(&d, &["run", "--no-strict-caps", "--vm", "--no-cache", &p]);
+    let v = chay(&d, &["run", "--no-strict-caps", "--no-cache", &p]);
     assert_eq!(i.0, 0, "interp phải exit 0: {i:?}");
     assert_eq!(v.0, 0, "vm phải exit 0: {v:?}");
     assert_eq!(i.1, b"3\n", "interp stdout: {i:?}");
@@ -152,7 +143,7 @@ fn st323d_closure_goi_ham_ten_trap_som() {
         "fn h(a: int, --n: float = 1 / 0) -> float:\n    1.0\n\nfn main() -> float:\n    let f = fn() -> float: h(7)\n    f()\n",
     );
     let i = chay(&d, &["run", "--no-strict-caps", &p]);
-    let v = chay(&d, &["run", "--no-strict-caps", "--vm", "--no-cache", &p]);
+    let v = chay(&d, &["run", "--no-strict-caps", "--no-cache", &p]);
     assert_eq!(i.0, 101, "interp phải exit 101 (trap): {i:?}");
     assert_eq!(v.0, 101, "vm phải exit 101 (trap): {v:?}");
     assert!(i.1.is_empty(), "interp stdout phải rỗng: {i:?}");

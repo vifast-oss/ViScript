@@ -50,7 +50,7 @@ fn value_match_fallthrough_hai_engine_cung_vs0501() {
     );
 
     let (ci, oi, ei) = chay(&["run", "--no-strict-caps", ps]);
-    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", ps]);
+    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", ps]);
     assert_eq!(ci, cv, "exit lệch: interp {ci} ({ei}) vs VM {cv} ({ev})");
     assert_eq!(ci, 101, "trap VS0501 ⇒ exit 101: interp {ei} / VM {ev}");
     assert!(ei.contains("VS0501"), "interp: {ei}");
@@ -70,7 +70,7 @@ fn value_match_khop_van_tra_gia_tri() {
     );
     let ps = p.to_str().expect("utf8");
     let (ci, oi, ei) = chay(&["run", "--no-strict-caps", ps]);
-    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", ps]);
+    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", ps]);
     assert_eq!((ci, oi.clone()), (0, "10\n".to_string()), "interp: {ei}");
     assert_eq!((cv, ov.clone()), (0, "10\n".to_string()), "vm: {ev}");
 }
@@ -84,7 +84,7 @@ fn statement_match_fallthrough_hai_engine_cung_vs0501() {
     );
     let ps = p.to_str().expect("utf8");
     let (ci, oi, ei) = chay(&["run", "--no-strict-caps", ps]);
-    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", ps]);
+    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", ps]);
     assert_eq!(ci, cv, "exit lệch: interp {ci} ({ei}) vs VM {cv} ({ev})");
     assert_eq!(ci, 101, "trap VS0501 ⇒ exit 101: interp {ei} / VM {ev}");
     assert!(ei.contains("VS0501") && ei.contains(MSG), "interp: {ei}");

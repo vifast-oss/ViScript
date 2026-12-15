@@ -123,7 +123,7 @@ fn cache_v1_bi_bo_source_bien_dich_lai_chay_dung_hai_engine() {
     // (1) Lần đầu: biên dịch từ source, ghi artifact **có trailer bảng phí** vào cache, VM in đúng 42.
     // **SỬA KÈM LÝ DO (ST-290/VD-273)**: ngân sách mặc định bật ⇒ cache VM phải mang bảng phí
     // (`INSTRUMENTED_VERSION = 3`), không còn v2 trơn; `VERSION` lõi vẫn 2.
-    let (c1, o1, e1) = chay(&cache, &src, &["--vm"]);
+    let (c1, o1, e1) = chay(&cache, &src, &[]);
     assert_eq!(c1, 0, "lần đầu: {e1:?}");
     assert_eq!(o1, b"42\n", "lần đầu VM");
     let p = mot_vbc(&cache);
@@ -141,7 +141,7 @@ fn cache_v1_bi_bo_source_bien_dich_lai_chay_dung_hai_engine() {
     assert_eq!(u16::from_le_bytes([b1[4], b1[5]]), 1, "đã cài artifact v1");
 
     // (3) Lần hai: v1 bị từ chối ⇒ source được biên dịch lại ⇒ vẫn in 42, cache được ghi đè.
-    let (c2, o2, e2) = chay(&cache, &src, &["--vm"]);
+    let (c2, o2, e2) = chay(&cache, &src, &[]);
     assert_eq!(c2, 0, "lần hai: {e2:?}");
     assert_eq!(
         o2, b"42\n",
@@ -162,7 +162,7 @@ fn cache_v1_bi_bo_source_bien_dich_lai_chay_dung_hai_engine() {
     assert_eq!(ci, 0, "interp: {ei:?}");
     assert_eq!(oi, b"42\n", "interp phải in đúng 42");
 
-    let (cv, ov, ev) = chay(&cache, &src, &["--vm", "--no-cache"]);
+    let (cv, ov, ev) = chay(&cache, &src, &["--no-cache"]);
     assert_eq!(cv, 0, "vm no-cache: {ev:?}");
     assert_eq!(ov, b"42\n", "VM no-cache phải in đúng 42");
 }

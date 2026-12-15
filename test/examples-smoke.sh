@@ -37,8 +37,8 @@ bad_case() { printf 'FAIL %s\n' "$1"; FAIL=$((FAIL + 1)); TOTAL=$((TOTAL + 1)); 
 # chay <engine> <tệp> [args...] — ghi stdout/stderr vào $TMP
 chay() {
     local engine="$1" tep="$2"; shift 2
-    if [ "$engine" = vm ]; then
-        "$VIS" run --vm --no-cache "$tep" -- "$@" >"$TMP/out" 2>"$TMP/err"
+    if [ "$engine" = interp ]; then
+        "$VIS" run --interp --no-cache "$tep" -- "$@" >"$TMP/out" 2>"$TMP/err"
     else
         "$VIS" run --no-cache "$tep" -- "$@" >"$TMP/out" 2>"$TMP/err"
     fi
@@ -99,8 +99,8 @@ expect_fail() { # <tên> <engine> <tệp> <grep> [args...]
 # Ví dụ cần `std.fs` (ghi/đọc JSON) chạy ở chế độ không strict caps; các ví dụ khác giữ strict.
 chay_nocap() {
     local engine="$1" tep="$2"; shift 2
-    if [ "$engine" = vm ]; then
-        "$VIS" run --vm --no-cache --no-strict-caps "$tep" -- "$@" >"$TMP/out" 2>"$TMP/err"
+    if [ "$engine" = interp ]; then
+        "$VIS" run --interp --no-cache --no-strict-caps "$tep" -- "$@" >"$TMP/out" 2>"$TMP/err"
     else
         "$VIS" run --no-cache --no-strict-caps "$tep" -- "$@" >"$TMP/out" 2>"$TMP/err"
     fi

@@ -47,7 +47,9 @@ def moi_truong() -> dict[str, str]:
 
 def chay(vis: Path, engine: str, f: Path, env: dict[str, str]) -> tuple[int, str, str]:
     o = subprocess.run(
-        [str(vis), "run", "--no-cache", "--no-strict-caps", "--tap", engine, str(f)],
+        [str(vis), "run", "--no-cache", "--no-strict-caps", "--tap"]
+        + ([] if engine == "--vm" else [engine])
+        + [str(f)],
         capture_output=True,
         text=True,
         timeout=TIMEOUT_S,

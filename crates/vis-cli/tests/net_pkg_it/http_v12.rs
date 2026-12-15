@@ -357,7 +357,7 @@ fn chay_vis_stdin_vm(src: &str, vm: bool) -> std::process::Output {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.args(["run", "--no-strict-caps", "--stdin"]);
     if vm {
-        c.args(["--vm", "--no-cache"]);
+        c.args(["--no-cache"]);
     }
     let mut child = c
         .stdin(std::process::Stdio::piped())

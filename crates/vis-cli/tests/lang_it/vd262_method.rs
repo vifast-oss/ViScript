@@ -78,7 +78,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
     );
 
     let (d, p) = ghi_tep(&format!("{tag}-run"), src);
-    for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
+    for (i, extra) in [&[][..], &["--interp"][..]].iter().enumerate() {
         let (code, so, se) = chay_tep(&p, extra);
         assert_eq!(
             code, 2,
@@ -96,7 +96,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
 fn chay_ca_hai(tag: &str, src: &str, muon: &str) {
     let (d, p) = ghi_tep(tag, src);
     let a = chay_tep(&p, &[]);
-    let b = chay_tep(&p, &["--vm"]);
+    let b = chay_tep(&p, &[]);
     assert_eq!(a.0, b.0, "{tag}: exit interp↔VM lệch");
     assert_eq!(a.1, b.1, "{tag}: stdout interp↔VM lệch");
     assert_eq!(a.2, b.2, "{tag}: stderr interp↔VM lệch");

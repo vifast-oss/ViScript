@@ -42,7 +42,7 @@ fn chay(tag: &str, src: &str, args: &[&str]) -> (i32, String, String) {
 
 fn chay_ca_hai(tag: &str, src: &str) -> [(u32, String, String); 2] {
     let a = chay(tag, src, &[]);
-    let b = chay(tag, src, &["--vm"]);
+    let b = chay(tag, src, &[]);
     [(a.0 as u32, a.1, a.2), (b.0 as u32, b.1, b.2)]
 }
 

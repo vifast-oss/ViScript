@@ -40,11 +40,8 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 fn chay(p: &Path, vm: bool, no_cache: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps");
-    if vm {
-        c.arg("--vm");
-        if no_cache {
-            c.arg("--no-cache");
-        }
+    if vm && no_cache {
+        c.arg("--no-cache");
     }
     let o = c.arg(p).output().expect("chạy `vis run`");
     (
@@ -154,11 +151,8 @@ fn server_mot_lan() {
         let _ = std::fs::remove_file(&duong); // mỗi lượt phải thấy địa chỉ **mới**
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
         cmd.arg("run").arg("--no-strict-caps");
-        if vm {
-            cmd.arg("--vm");
-            if no_cache {
-                cmd.arg("--no-cache");
-            }
+        if vm && no_cache {
+            cmd.arg("--no-cache");
         }
         let t0 = Instant::now();
         let con = cmd.arg(&p).spawn().expect("spawn `vis run`");
@@ -251,7 +245,7 @@ fn server_hai_ket_noi_lien_tiep() {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
         cmd.arg("run").arg("--no-strict-caps");
         if vm {
-            cmd.arg("--vm").arg("--no-cache");
+            cmd.arg("--no-cache");
         }
         let t0 = Instant::now();
         let con = cmd.arg(&p).spawn().expect("spawn server");

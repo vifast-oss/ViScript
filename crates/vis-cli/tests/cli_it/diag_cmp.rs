@@ -359,7 +359,6 @@ fn ca_bien_dich_hai_duong_cung_chan_doan() {
         let (c2, t2) = chay(&[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
-            std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             p.as_os_str(),
         ]);
@@ -487,7 +486,6 @@ fn ca_luc_chay_check_rong_hai_duong_giong() {
         let (c2, t2) = chay(&[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
-            std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             p.as_os_str(),
         ]);
@@ -554,7 +552,6 @@ fn ca_xanh_ba_duong_khop_stdout() {
         let (c3, t3) = chay(&[
             std::ffi::OsStr::new("run"),
             std::ffi::OsStr::new("--no-strict-caps"),
-            std::ffi::OsStr::new("--vm"),
             std::ffi::OsStr::new("--no-cache"),
             p.as_os_str(),
         ]);

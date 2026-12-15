@@ -21,7 +21,7 @@ fn chay(tag: &str, src: &str, vm: bool) -> (i32, String, String) {
     std::fs::write(&p, src).expect("ghi tệp tạm");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.args(["run", "--no-cache"]);
-    c.arg(if vm { "--vm" } else { "--interp" });
+    c.args(if vm { None } else { Some("--interp") });
     let o = c.arg(&p).output().expect("chạy vis run");
     let _ = std::fs::remove_dir_all(&d);
     (

@@ -22,6 +22,8 @@ vis-diag = { path = "../vis-diag" }
 vis-loader = { path = "../vis-loader" }
 vis-core = { path = "../vis-core" }
 vis-bytecode = { path = "../vis-bytecode" }
+vis-http = { path = "../vis-http" }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 ring = { workspace = true, optional = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]

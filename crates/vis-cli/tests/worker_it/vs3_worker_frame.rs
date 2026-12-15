@@ -149,7 +149,7 @@ fn main():
     print(b)
 "#;
     let i4 = cli_run(&["--workers", "4"], src, "chan0_i4");
-    let v4 = cli_run(&["--workers", "4", "--vm", "--no-cache"], src, "chan0_v4");
+    let v4 = cli_run(&["--workers", "4", "--no-cache"], src, "chan0_v4");
     assert_eq!(
         i4.status.code(),
         Some(0),

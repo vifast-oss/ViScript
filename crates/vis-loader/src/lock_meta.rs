@@ -7,7 +7,7 @@
 //! tương đối an toàn.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Component, Path};
+use std::path::Path;
 
 use vis_core::value::Value;
 
@@ -63,15 +63,15 @@ pub fn la_hex64(s: &str) -> bool {
 
 /// Đường dẫn tương đối an toàn: chỉ component `Normal`, không `..`/tuyệt đối/`\`.
 pub fn kiem_path(p: &str) -> Result<(), String> {
-    if p.is_empty() || p.contains('\\') {
+    if p.is_empty() || p.contains('\\') || p.contains('\0') || p.starts_with('/') {
         return Err(format!("đường dẫn `{p}` không hợp lệ"));
     }
     let mut co = false;
-    for c in Path::new(p).components() {
-        match c {
-            Component::Normal(_) => co = true,
-            _ => return Err(format!("đường dẫn `{p}` phải tương đối, không `..`/gốc")),
+    for seg in p.split('/') {
+        if seg.is_empty() || seg == "." || seg == ".." {
+            return Err(format!("đường dẫn `{p}` phải tương đối, không `..`/gốc"));
         }
+        co = true;
     }
     if co {
         Ok(())
@@ -758,6 +758,17 @@ mod tests {
         let e = doc_lock(&p, true).unwrap_err();
         assert!(e.contains("VS0706") && e.contains("vis sync"), "{e}");
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn kiem_path_chat_chan_rong_cham_va_nul() {
+        assert!(super::kiem_path("src/lib.vis").is_ok());
+        assert!(super::kiem_path("vis.toml").is_ok());
+        for x in [
+            "", "/x", "a/../b", "a//b", "a/./b", "a\\b", "a\0b", "../x", "./x",
+        ] {
+            assert!(super::kiem_path(x).is_err(), "phải từ chối {x:?}");
+        }
     }
 
     #[test]

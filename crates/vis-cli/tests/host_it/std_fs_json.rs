@@ -50,7 +50,6 @@ fn hai_duong(d: &std::path::Path, tag: &str, src: &str) -> String {
     let (c2, o2, e2) = vis(&[
         std::ffi::OsStr::new("run"),
         std::ffi::OsStr::new("--no-strict-caps"),
-        std::ffi::OsStr::new("--vm"),
         std::ffi::OsStr::new("--no-cache"),
         p.as_os_str(),
     ]);

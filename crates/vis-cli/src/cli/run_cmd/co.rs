@@ -101,9 +101,8 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
     while i < rest.len() {
         match rest[i].as_str() {
             "--tap" => tap = true,
-            // **ST-425 (VD-507)**: VM là **mặc định**; `--vm` giữ để tương thích script cũ.
+            // **ST-880b**: VM là **mặc định**; cờ legacy `--vm` đã gỡ khỏi CLI.
             // `--interp` chọn engine thông dịch HIR (tham chiếu/debug) — cùng ngữ nghĩa.
-            "--vm" => dung_vm = true,
             "--interp" => dung_vm = false,
             // **ST-292 (P4)**: `--workers <N>` — N=1 giữ đường cũ; N=0/không phải số ⇒ lỗi dùng.
             "--workers" => {

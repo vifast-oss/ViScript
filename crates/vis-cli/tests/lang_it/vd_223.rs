@@ -40,7 +40,7 @@ fn chay_ca_hai(tag: &str, src: &str) -> [(u32, String, String); 2] {
         )
     };
     let a = mo(&[]);
-    let b = mo(&["--vm"]);
+    let b = mo(&[]);
     let _ = std::fs::remove_dir_all(&d);
     [a, b]
 }
@@ -62,11 +62,11 @@ fn trung_ten_module_std_ra_vs0211() {
     let d = tam("shadow");
     let p = d.join("shadow.vis");
     std::fs::write(&p, "# SPDX-License-Identifier: MIT OR Apache-2.0\nuse std/str\n\nfn main():\n    let str = \"z\"\n    print(str)\n").expect("ghi");
-    for engine in ["", "--vm"] {
+    for engine in ["--interp", ""] {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
         c.arg("run").arg("--no-strict-caps").arg("--no-cache");
         if !engine.is_empty() {
-            c.arg(engine);
+            c.args(if engine == "--vm" { None } else { Some(engine) });
         }
         c.arg(&p);
         let o = c.output().expect("vis run");

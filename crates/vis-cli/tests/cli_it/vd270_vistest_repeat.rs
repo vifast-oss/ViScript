@@ -152,7 +152,7 @@ fn repeat_3_toan_xanh_du_lan_va_co_hau_to() {
     );
     kiem_tap(&o);
 
-    let (cv, ov, ev) = vis(&["test", "--no-strict-caps", "--vm", "--repeat", "3", ds]);
+    let (cv, ov, ev) = vis(&["test", "--no-strict-caps", "--repeat", "3", ds]);
     assert_eq!(cv, 0, "--vm: {ov} {ev}");
     assert_eq!(ov, o, "TAP lệch interp/VM");
 

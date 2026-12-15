@@ -69,7 +69,7 @@ fn hai_duong(tag: &str, src: &str) -> (i32, String) {
         )
     };
     let a = chay(&[]);
-    let b = chay(&[std::ffi::OsStr::new("--vm")]);
+    let b = chay(&[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(a, b, "[{tag}] hai đường lệch");
     a

@@ -48,7 +48,7 @@ type Kq = (i32, Vec<u8>, String);
 /// **ST-409e**: thêm tham số cờ phụ (`--no-strict-caps`) cho các ca đo đường thoát hiểm.
 fn hai_duong_co(d: &Path, ten: &str, strict: bool, them: &[&str]) -> (Kq, Kq) {
     let mut a = vec!["run"];
-    let mut b = vec!["run", "--vm", "--no-cache"];
+    let mut b = vec!["run", "--no-cache"];
     if strict {
         a.push("--strict-caps");
         b.push("--strict-caps");
@@ -62,7 +62,7 @@ fn hai_duong_co(d: &Path, ten: &str, strict: bool, them: &[&str]) -> (Kq, Kq) {
 
 fn hai_duong(d: &Path, ten: &str, strict: bool) -> (Kq, Kq) {
     let mut a = vec!["run"];
-    let mut b = vec!["run", "--vm", "--no-cache"];
+    let mut b = vec!["run", "--no-cache"];
     if strict {
         a.push("--strict-caps");
         b.push("--strict-caps");

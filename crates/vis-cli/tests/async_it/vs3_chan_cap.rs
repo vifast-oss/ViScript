@@ -23,7 +23,7 @@ fn cli_async_cap1_chay_frame_hai_duong() {
         let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
         c.current_dir(&d).arg("run").arg("--no-strict-caps");
         if vm {
-            c.arg("--vm").arg("--no-cache");
+            c.arg("--no-cache");
         }
         let o = c.arg(p.to_str().unwrap()).output().expect("vis run");
         kq.push((

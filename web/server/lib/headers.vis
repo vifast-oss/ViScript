@@ -18,3 +18,10 @@ pub fn bao_mat(hs: map[str, str]) -> map[str, str]:
         if kieu.contains("text/html"):
             out = map.insert(out, "Cache-Control", "no-store")
     out
+
+test fn bao_mat_them_csp_va_cache_html():
+    let hs = bao_mat({"Content-Type": "text/html"})
+    assert_eq(hs["X-Frame-Options"], "DENY")
+    assert_eq(hs["Cache-Control"], "no-store")
+    let hs2 = bao_mat({"Content-Type": "image/png"})
+    assert_eq(hs2["Content-Type"], "image/png")

@@ -103,9 +103,9 @@ fn ba_che_do_520_tep_khong_lech() {
             .to_string();
         let la_loi = goc.join(format!("{rel}.err")).exists();
         let a = chay(&cache, &rel, &[]);
-        let b1 = chay(&cache, &rel, &["--vm"]);
-        let b2 = chay(&cache, &rel, &["--vm"]);
-        let c = chay(&cache, &rel, &["--vm", "--no-cache"]);
+        let b1 = chay(&cache, &rel, &[]);
+        let b2 = chay(&cache, &rel, &[]);
+        let c = chay(&cache, &rel, &["--no-cache"]);
         // Cache: B1 = B2 = C **luôn**.
         if khac(&b1, &b2, la_loi) || khac(&b1, &c, la_loi) {
             lech.push(format!(
@@ -143,10 +143,10 @@ fn hai_lan_vm_cache_byte_y_het() {
     let cache = d.join("cache");
     std::fs::create_dir_all(&cache).expect("cache");
     let t1 = Instant::now();
-    let a = chay(&cache, f.to_str().unwrap(), &["--vm"]);
+    let a = chay(&cache, f.to_str().unwrap(), &[]);
     let d1 = t1.elapsed();
     let t2 = Instant::now();
-    let b = chay(&cache, f.to_str().unwrap(), &["--vm"]);
+    let b = chay(&cache, f.to_str().unwrap(), &[]);
     let d2 = t2.elapsed();
     assert_eq!(a, b, "hai lần --vm phải byte y hệt");
     assert_eq!(a.1, b"3\n");
@@ -172,8 +172,8 @@ fn mode_vis_vish_khong_lan_cache() {
     let src = "let x = 1\nprint(x)\n";
     std::fs::write(&vis, src).expect("ghi vis");
     std::fs::write(&vish, src).expect("ghi vish");
-    let av = chay(&cache, vis.to_str().unwrap(), &["--vm"]);
-    let bv = chay(&cache, vish.to_str().unwrap(), &["--vm"]);
+    let av = chay(&cache, vis.to_str().unwrap(), &[]);
+    let bv = chay(&cache, vish.to_str().unwrap(), &[]);
     assert_eq!(av.1, b"1\n");
     assert_eq!(bv.1, b"1\n");
     let so_vbc = dem_vbc(&cache);
@@ -183,9 +183,9 @@ fn mode_vis_vish_khong_lan_cache() {
     let sm = d.join("b.vis");
     std::fs::write(&vm, "echo \"a\"\n").expect("ghi");
     std::fs::write(&sm, "echo \"a\"\n").expect("ghi");
-    let r1 = chay(&cache, vm.to_str().unwrap(), &["--vm"]);
-    let r2 = chay(&cache, sm.to_str().unwrap(), &["--vm"]);
-    let r3 = chay(&cache, vm.to_str().unwrap(), &["--vm"]);
+    let r1 = chay(&cache, vm.to_str().unwrap(), &[]);
+    let r2 = chay(&cache, sm.to_str().unwrap(), &[]);
+    let r3 = chay(&cache, vm.to_str().unwrap(), &[]);
     assert_eq!(r1.1, b"a\n", "vish phải chạy echo: {r1:?}");
     assert_eq!(r2.0, 2, "vis không có echo (lỗi frontend): {r2:?}");
     assert_eq!(r1, r3, "chạy lại vish không được lẫn cache vis");
@@ -202,12 +202,12 @@ fn module_doi_cache_khong_dung_lai() {
     let main = d.join("main.vis");
     std::fs::write(&x, "pub fn gia_tri() -> int:\n    1\n").expect("ghi x");
     std::fs::write(&main, "from ./x use gia_tri\nprint(gia_tri())\n").expect("ghi main");
-    let r1 = chay(&cache, main.to_str().unwrap(), &["--vm"]);
+    let r1 = chay(&cache, main.to_str().unwrap(), &[]);
     assert_eq!(r1.1, b"1\n", "lần 1: {r1:?}");
     std::fs::write(&x, "pub fn gia_tri() -> int:\n    2\n").expect("sửa x");
-    let r2 = chay(&cache, main.to_str().unwrap(), &["--vm"]);
+    let r2 = chay(&cache, main.to_str().unwrap(), &[]);
     assert_eq!(r2.1, b"2\n", "đổi module phải đổi kết quả: {r2:?}");
-    let r3 = chay(&cache, main.to_str().unwrap(), &["--vm", "--no-cache"]);
+    let r3 = chay(&cache, main.to_str().unwrap(), &["--no-cache"]);
     assert_eq!(r3.1, b"2\n");
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -227,12 +227,12 @@ fn strict_caps_khong_bi_cache_che() {
     .expect("ghi");
     // **ST-409e (`ADR-014` #33)**: mặc định `track/v2.0` **đã siết** ⇒ đường "thường" dùng cờ
     // thoát hiểm; ca này đo **cache không che chế độ**, không đo mặc định.
-    let thuong1 = chay(&cache, f.to_str().unwrap(), &["--vm", "--no-strict-caps"]);
-    let thuong2 = chay(&cache, f.to_str().unwrap(), &["--vm", "--no-strict-caps"]);
+    let thuong1 = chay(&cache, f.to_str().unwrap(), &["--no-strict-caps"]);
+    let thuong2 = chay(&cache, f.to_str().unwrap(), &["--no-strict-caps"]);
     assert_eq!(thuong1, thuong2);
     assert_eq!(thuong1.1, b"false\n");
-    let strict1 = chay(&cache, f.to_str().unwrap(), &["--vm", "--strict-caps"]);
-    let strict2 = chay(&cache, f.to_str().unwrap(), &["--vm", "--strict-caps"]);
+    let strict1 = chay(&cache, f.to_str().unwrap(), &["--strict-caps"]);
+    let strict2 = chay(&cache, f.to_str().unwrap(), &["--strict-caps"]);
     assert_eq!(strict1, strict2, "strict phải ổn định qua cache");
     assert!(
         String::from_utf8_lossy(&strict1.2).contains("VS0604"),

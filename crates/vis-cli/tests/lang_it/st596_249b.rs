@@ -37,7 +37,7 @@ fn chay_hai_engine(tag: &str, src: &str, want: &str) {
     let (c1, o1, e1) = chay(tag, src, &["run", "--no-cache"]);
     assert_eq!(c1, 0, "[interp] phải chạy: {o1} {e1}");
     assert_eq!(o1, want, "[interp] stdout");
-    let (c2, o2, e2) = chay(tag, src, &["run", "--no-cache", "--vm"]);
+    let (c2, o2, e2) = chay(tag, src, &["run", "--no-cache"]);
     assert_eq!(c2, 0, "[vm] phải chạy: {o2} {e2}");
     assert_eq!(o2, want, "[vm] stdout");
 }

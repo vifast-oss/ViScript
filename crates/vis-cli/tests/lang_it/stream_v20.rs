@@ -39,9 +39,7 @@ fn chay1(tag: &str, src: &str, vm: bool) -> (i32, String, String, u128) {
     .expect("ghi");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps").arg("--no-cache");
-    if vm {
-        c.arg("--vm");
-    }
+    let _ = vm;
     c.arg(&p);
     let t0 = Instant::now();
     let o = c.output().expect("chạy vis");
@@ -194,11 +192,12 @@ fn chay_engine(src: &str, eng: &str, tag: &str) -> (i32, String, String) {
         format!("# SPDX-License-Identifier: MIT OR Apache-2.0\n{src}"),
     )
     .expect("ghi");
-    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .args(["run", "--no-strict-caps", "--no-cache", eng])
-        .arg(&p)
-        .output()
-        .expect("chạy vis");
+    let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+    c.args(["run", "--no-strict-caps", "--no-cache"]);
+    if eng != "--vm" {
+        c.arg(eng);
+    }
+    let o = c.arg(&p).output().expect("chạy vis");
     let _ = std::fs::remove_dir_all(&d);
     (
         o.status.code().unwrap_or(-1),

@@ -40,7 +40,7 @@ fn ca(d: &Path, them: &[&str]) -> (i32, String, String) {
     let mut a = vec!["run"];
     a.extend_from_slice(them);
     a.push("f.vis");
-    let mut b = vec!["run", "--vm", "--no-cache"];
+    let mut b = vec!["run", "--no-cache"];
     b.extend_from_slice(them);
     b.push("f.vis");
     let r1 = chay(d, &a);
@@ -149,7 +149,7 @@ fn assert_trong_test_fn_not_ok() {
     let d = tam("assert-test");
     ghi(&d.join("t.vis"), "test fn t_assert():\n    assert 1 == 2\n");
     let (c1, o1, e1) = chay(&d, &["test", "t.vis"]);
-    let (c2, o2, _) = chay(&d, &["test", "--vm", "t.vis"]);
+    let (c2, o2, _) = chay(&d, &["test", "t.vis"]);
     assert_eq!(o1, o2, "TAP lệch: {o1} vs {o2}");
     assert_eq!(c1, c2, "exit lệch");
     assert_eq!(c1, 1, "{e1}");

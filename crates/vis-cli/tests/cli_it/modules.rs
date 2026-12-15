@@ -62,7 +62,7 @@ fn vm_va_interp_cung_ket_qua() {
     let p = tep("co-ban/main.vis");
     let a = chay(&["run", "--no-strict-caps", &p], &[]);
     let b = chay(
-        &["run", "--no-strict-caps", "--vm", &p],
+        &["run", "--no-strict-caps", &p],
         &[("XDG_CACHE_HOME", "/tmp/vis-mod-test-cache")],
     );
     assert_eq!(a.out, b.out);
@@ -204,14 +204,14 @@ fn cache_doi_khi_sua_phu_thuoc() {
     let cache = tmp.join("cache");
     let env = [("XDG_CACHE_HOME", cache.to_str().unwrap())];
     let m = main.to_string_lossy().to_string();
-    let a1 = chay(&["run", "--no-strict-caps", "--vm", &m], &env);
+    let a1 = chay(&["run", "--no-strict-caps", &m], &env);
     assert_eq!(a1.out, "10\n", "stderr: {}", a1.err);
     // Lần 2 **trúng** cache (vẫn 10).
-    let a2 = chay(&["run", "--no-strict-caps", "--vm", &m], &env);
+    let a2 = chay(&["run", "--no-strict-caps", &m], &env);
     assert_eq!(a2.out, "10\n");
     // Sửa phụ thuộc ⇒ khoá đổi ⇒ phải thấy 11.
     std::fs::write(&util, "pub fn g() -> int:\n    11\n").expect("sửa util");
-    let a3 = chay(&["run", "--no-strict-caps", "--vm", &m], &env);
+    let a3 = chay(&["run", "--no-strict-caps", &m], &env);
     assert_eq!(
         a3.out, "11\n",
         "hash closure không gồm phụ thuộc? stderr: {}",
@@ -250,10 +250,7 @@ fn cache_hong_thi_bien_dich_lai() {
     let cache = tmp.join("cache");
     let env = [("XDG_CACHE_HOME", cache.to_str().unwrap())];
     let m = main.to_string_lossy().to_string();
-    assert_eq!(
-        chay(&["run", "--no-strict-caps", "--vm", &m], &env).out,
-        "2\n"
-    );
+    assert_eq!(chay(&["run", "--no-strict-caps", &m], &env).out, "2\n");
     // Phá mọi tệp `.vbc`.
     fn pha(p: &Path) {
         if let Ok(ds) = std::fs::read_dir(p) {
@@ -268,7 +265,7 @@ fn cache_hong_thi_bien_dich_lai() {
         }
     }
     pha(&cache);
-    let k = chay(&["run", "--no-strict-caps", "--vm", &m], &env);
+    let k = chay(&["run", "--no-strict-caps", &m], &env);
     assert_eq!(k.code, 0, "phải biên dịch lại rồi chạy: {}", k.err);
     assert_eq!(k.out, "2\n");
     let _ = std::fs::remove_dir_all(&tmp);
@@ -319,10 +316,7 @@ fn vm_trap_module_trung_byte_span_bao_dung_tep() {
             std::fs::write(d.join(name), text).expect("ghi fixture");
         }
         let main = d.join("main.vis").to_string_lossy().to_string();
-        let vm = chay(
-            &["run", "--no-strict-caps", "--vm", "--no-cache", &main],
-            &[],
-        );
+        let vm = chay(&["run", "--no-strict-caps", "--no-cache", &main], &[]);
         let ip = chay(&["run", "--no-strict-caps", &main], &[]);
         assert_eq!(vm.code, 101, "{ten}: VM phải trap VS0502 — {}", vm.err);
         assert_eq!(ip.code, 101, "{ten}: interp phải trap VS0502 — {}", ip.err);
@@ -380,8 +374,6 @@ fn chay_v2(p: &Path, interp: bool, no_cache: bool) -> Kq {
     let mut args = vec!["run", "--no-strict-caps"];
     if interp {
         args.push("--interp");
-    } else {
-        args.push("--vm");
     }
     if no_cache {
         args.push("--no-cache");
@@ -449,7 +441,6 @@ fn module_v2_from_use_nhom_as_va_vish() {
         &[
             "run",
             "--no-strict-caps",
-            "--vm",
             "--no-cache",
             vsh.to_str().unwrap(),
         ],

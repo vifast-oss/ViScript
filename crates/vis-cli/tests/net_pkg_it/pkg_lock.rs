@@ -170,9 +170,15 @@ fn add_tach_dependencies_va_dev_dependencies() {
     let i_dev = toml.find("[dev-dependencies]").unwrap();
     let dep = &toml[i_dep..i_dev];
     let dev = &toml[i_dev..];
-    assert!(dep.contains("util = \"^0.1.0\""), "{toml}");
+    assert!(
+        dep.contains("util = { version = \"^0.1.0\", registry = "),
+        "{toml}"
+    );
     assert!(!dep.contains("http"), "http chỉ dev: {toml}");
-    assert!(dev.contains("http = \"=1.0.0\""), "{toml}");
+    assert!(
+        dev.contains("http = { version = \"=1.0.0\", registry = "),
+        "{toml}"
+    );
     let lock = doc(&d.join("vis.lock"));
     assert!(lock.contains("deps = [\"util = util@0.1.0\"]"), "{lock}");
     assert!(

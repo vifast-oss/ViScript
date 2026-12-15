@@ -34,10 +34,8 @@ fn chay(tag: &str, src: &str, mode: &[&str]) -> (i32, String, String) {
 
 fn ok_hai_engine(tag: &str, src: &str, want: &str) {
     for vm in [false, true] {
-        let mut args = vec!["run", "--no-cache"];
-        if vm {
-            args.push("--vm");
-        }
+        let args = vec!["run", "--no-cache"];
+        let _ = vm;
         let (c, o, e) = chay(tag, src, &args);
         assert_eq!(c, 0, "[{tag} vm={vm}] stderr: {e}");
         assert_eq!(o, want, "[{tag} vm={vm}] stdout");

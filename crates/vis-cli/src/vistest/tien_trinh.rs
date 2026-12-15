@@ -75,8 +75,9 @@ pub(super) fn chay(
     for spec in caps {
         c.arg("--cap").arg(spec);
     }
-    if vm {
-        c.arg("--vm").arg("--no-cache");
+    c.arg("--no-cache");
+    if !vm {
+        c.arg("--interp");
     }
     c.arg(ca);
     chay_theo_han(&mut c, timeout_han)

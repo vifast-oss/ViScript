@@ -53,7 +53,7 @@ PROGRAMS = [
 ]
 # **ST-784**: CLI mặc định chạy **VM** từ v0.1.1 — nhãn "interp" phải truyền `--interp` thật,
 # nếu không cột interp là VM-vs-VM (số liệu vô nghĩa).
-ENGINES = [("interp", ["--interp"]), ("vm", ["--vm"])]
+ENGINES = [("interp", ["--interp"]), ("vm", [])]
 
 TIME_RE = re.compile(r"^# time: (\d+) (ms|us)$")
 

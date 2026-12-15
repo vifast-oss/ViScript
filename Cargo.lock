@@ -862,11 +862,13 @@ dependencies = [
 name = "vis-pkg"
 version = "0.6.0"
 dependencies = [
+ "flate2",
  "ring",
  "rustls",
  "vis-bytecode",
  "vis-core",
  "vis-diag",
+ "vis-http",
  "vis-loader",
 ]
 

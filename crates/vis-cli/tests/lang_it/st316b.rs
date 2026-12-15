@@ -42,7 +42,7 @@ fn gan_vao_let_cap_tep_hai_engine_cung_tu_choi() {
     );
     let ps = p.to_str().expect("utf8");
     let (ci, oi, ei) = chay(&["run", "--no-strict-caps", ps]);
-    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", ps]);
+    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", ps]);
     assert_eq!(ci, cv, "exit lệch: interp {ci} ({ei}) vs VM {cv} ({ev})");
     assert_eq!(ci, 2, "lỗi tĩnh phải exit 2: interp {ei} / VM {ev}");
     assert_eq!(ei, ev, "stderr phải **y hệt** (mã + thông điệp + vị trí)");
@@ -69,7 +69,7 @@ fn gan_vao_let_pattern_cap_tep_cung_tu_choi() {
     );
     let ps = p.to_str().expect("utf8");
     let (ci, _, ei) = chay(&["run", "--no-strict-caps", ps]);
-    let (cv, _, ev) = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", ps]);
+    let (cv, _, ev) = chay(&["run", "--no-strict-caps", "--no-cache", ps]);
     assert_eq!(ci, cv, "exit lệch: {ei} vs {ev}");
     assert_eq!(ci, 2, "{ei} / {ev}");
     assert_eq!(ei, ev);
@@ -85,7 +85,7 @@ fn var_cap_tep_van_gan_duoc_hai_engine() {
     );
     let ps = p.to_str().expect("utf8");
     let (ci, oi, ei) = chay(&["run", "--no-strict-caps", ps]);
-    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--vm", "--no-cache", ps]);
+    let (cv, ov, ev) = chay(&["run", "--no-strict-caps", "--no-cache", ps]);
     assert_eq!((ci, oi.clone()), (0, "2\n".to_string()), "interp: {ei}");
     assert_eq!((cv, ov.clone()), (0, "2\n".to_string()), "vm: {ev}");
 }

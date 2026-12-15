@@ -314,7 +314,7 @@ fn vm_co_host_chay_cung_interp() {
         .expect("chạy interp");
     let vm = Command::new(env!("CARGO_BIN_EXE_vis"))
         .env("PATH", path_voi_tc())
-        .args(["run", "--no-strict-caps", "--vm", "--no-cache"])
+        .args(["run", "--no-strict-caps", "--no-cache"])
         .arg(&p)
         .output()
         .expect("chạy --vm");

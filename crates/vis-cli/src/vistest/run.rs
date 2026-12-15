@@ -9,7 +9,7 @@ use super::*;
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis test [--vm|--interp] [--strict-caps] [--no-strict-caps] [--timeout <ms>] [--json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp]");
+    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--timeout <ms>] [--json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp]");
     s.push('\n');
     s.push_str("  --filter <substr>: chỉ chạy ca có tên `test fn` hoặc đường dẫn hiển thị chứa <substr> (phân biệt hoa/thường); chuỗi rỗng hoặc không khớp ⇒ `1..0`, exit 0
   --list: chỉ in tên các ca đã chọn (mỗi dòng), không chạy; --list --json in {{\"tests\":[…]}}.");
@@ -86,7 +86,7 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--vm" => vm = true,
+            // **ST-880b**: VM là mặc định; cờ legacy `--vm` đã gỡ.
             // **ST-425 (VD-507)**: `--interp` chọn engine thông dịch HIR (mặc định là VM).
             "--interp" => vm = false,
             "--strict-caps" => {

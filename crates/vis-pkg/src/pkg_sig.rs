@@ -174,6 +174,45 @@ pub fn xac_minh(_khoa: &[u8; 32], _thong_diep: &[u8], _chu_ky: &[u8]) -> Result<
     Err("xác minh chữ ký Ed25519 cần feature `pkg-sig` và nền không phải wasm32".to_string())
 }
 
+/// **ST-880b** — sinh cặp khoá Ed25519 mới cho `vis pkg keygen`: `(pkcs8 48/… byte, công khai 32 byte)`.
+#[cfg(all(feature = "pkg-sig", not(target_arch = "wasm32")))]
+pub fn sinh_khoa_ed25519() -> Result<(Vec<u8>, [u8; 32]), String> {
+    use ring::rand::SystemRandom;
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+    let rng = SystemRandom::new();
+    let pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng)
+        .map_err(|_| "không sinh được khoá Ed25519 ngẫu nhiên".to_string())?;
+    let bytes = pkcs8.as_ref().to_vec();
+    let kp = Ed25519KeyPair::from_pkcs8(&bytes)
+        .map_err(|_| "không đọc lại được khoá Ed25519 vừa sinh".to_string())?;
+    let pub_k: [u8; 32] = kp
+        .public_key()
+        .as_ref()
+        .try_into()
+        .map_err(|_| "khoá công khai Ed25519 không phải 32 byte".to_string())?;
+    Ok((bytes, pub_k))
+}
+
+/// **ST-880b** — ký `thong_diep` bằng khoá bí mật PKCS#8; trả 64 byte chữ ký.
+#[cfg(all(feature = "pkg-sig", not(target_arch = "wasm32")))]
+pub fn ky_ed25519(khoa_bi_mat_pkcs8: &[u8], thong_diep: &[u8]) -> Result<Vec<u8>, String> {
+    use ring::signature::Ed25519KeyPair;
+    let kp = Ed25519KeyPair::from_pkcs8(khoa_bi_mat_pkcs8)
+        .map_err(|_| "khoá bí mật không đúng định dạng PKCS#8 Ed25519".to_string())?;
+    Ok(kp.sign(thong_diep).as_ref().to_vec())
+}
+
+/// Bản không có `pkg-sig`: báo lỗi rõ thay vì ký giả.
+#[cfg(not(all(feature = "pkg-sig", not(target_arch = "wasm32"))))]
+pub fn sinh_khoa_ed25519() -> Result<(Vec<u8>, [u8; 32]), String> {
+    Err("bản build không có feature `pkg-sig` — không sinh được khoá Ed25519".to_string())
+}
+
+#[cfg(not(all(feature = "pkg-sig", not(target_arch = "wasm32"))))]
+pub fn ky_ed25519(_khoa_bi_mat_pkcs8: &[u8], _thong_diep: &[u8]) -> Result<Vec<u8>, String> {
+    Err("bản build không có feature `pkg-sig` — không ký được Ed25519".to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::{hex_giai, hex_ma, thong_diep_ky};

@@ -479,7 +479,7 @@ fn vis_run_https_loi_tls_khong_panic() {
         // **ST-409e (`ADR-014` #33)**: harness TLS chạm `net` ⇒ cờ thoát hiểm.
         c.arg("run").arg("--no-strict-caps");
         if vm {
-            c.arg("--vm").arg("--no-cache");
+            c.arg("--no-cache");
         }
         let o = c.arg(&p).output().expect("chạy `vis run`");
         (
@@ -512,7 +512,7 @@ fn chay_async(p: &Path, vm: bool, goc: &Path, arg: &str) -> (i32, String, String
     // **ST-409e (`ADR-014` #33)**: harness TLS async chạm `net` ⇒ cờ thoát hiểm.
     c.arg("run").arg("--no-strict-caps");
     if vm {
-        c.arg("--vm").arg("--no-cache");
+        c.arg("--no-cache");
     }
     c.env("VIS_TLS_TEST_ROOT_DER", goc);
     c.arg(p).arg("--").arg(arg);

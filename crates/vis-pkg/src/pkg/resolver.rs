@@ -46,6 +46,8 @@ pub struct BanMeta {
     pub nguon: NguonChiDinh,
     /// Vị trí cục bộ (thư mục gói hoặc archive đã tải) nếu có.
     pub vi_tri: Option<PathBuf>,
+    /// Đường dẫn archive tương đối trong Sparse Index (nếu có).
+    pub archive: Option<String>,
 }
 
 /// Kho nguồn cung cấp danh sách phiên bản theo `(tên, nguồn)`.
@@ -368,6 +370,7 @@ mod tests {
             sig: None,
             nguon: NguonChiDinh::Registry("reg".into()),
             vi_tri: None,
+            archive: None,
         }
     }
 

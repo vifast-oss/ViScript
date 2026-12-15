@@ -38,11 +38,8 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 fn chay(p: &Path, vm: bool, no_cache: bool, explain: bool) -> (i32, String, String) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps");
-    if vm {
-        c.arg("--vm");
-        if no_cache {
-            c.arg("--no-cache");
-        }
+    if vm && no_cache {
+        c.arg("--no-cache");
     }
     if explain {
         c.arg("--explain-perms");

@@ -62,7 +62,7 @@ fn ca(d: &Path, them: &[&str], tep: &str) -> (i32, String, String) {
     let mut a = vec!["run"];
     a.extend_from_slice(them);
     a.push(tep);
-    let mut b = vec!["run", "--vm", "--no-cache"];
+    let mut b = vec!["run", "--no-cache"];
     b.extend_from_slice(them);
     b.push(tep);
     let r1 = chay(d, &a);

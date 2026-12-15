@@ -22,7 +22,7 @@ fn chay(f: &Path, vm: bool) -> (i32, Vec<u8>, Vec<u8>) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-strict-caps");
     if vm {
-        c.arg("--vm").arg("--no-cache");
+        c.arg("--no-cache");
     }
     let o = c.arg(f).output().expect("chạy vis");
     (o.status.code().unwrap_or(-1), o.stdout, o.stderr)

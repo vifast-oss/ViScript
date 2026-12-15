@@ -37,7 +37,6 @@ fn chay(p: &Path, vm: bool, explain: bool) -> (i32, String, String) {
     let mut c = Command::new(crate::common::vis_bin());
     c.arg("run").arg("--no-strict-caps");
     if vm {
-        c.arg("--vm");
         c.arg("--no-cache");
     }
     if explain {
@@ -56,7 +55,6 @@ fn chay_debug(p: &Path, vm: bool) -> (i32, String, String) {
     let mut c = Command::new(crate::common::vis_bin());
     c.arg("run").arg("--no-strict-caps").arg("--sqlite-debug");
     if vm {
-        c.arg("--vm");
         c.arg("--no-cache");
     }
     let o = c.arg(p).output().expect("chạy `vis run --sqlite-debug`");
@@ -238,7 +236,7 @@ fn main():
         let mut c = Command::new(crate::common::vis_bin());
         c.arg("run").arg("--strict-caps");
         if vm {
-            c.arg("--vm").arg("--no-cache");
+            c.arg("--no-cache");
         }
         let o = c.arg(&p).output().expect("chạy `vis run --strict-caps`");
         let code = o.status.code().unwrap_or(-1);
@@ -253,7 +251,7 @@ fn main():
         let mut c = Command::new(crate::common::vis_bin());
         c.arg("run").arg("--strict-caps");
         if vm {
-            c.arg("--vm").arg("--no-cache");
+            c.arg("--no-cache");
         }
         let o = c.arg(&p2).output().expect("chạy `vis run --strict-caps`");
         assert_eq!(o.status.code(), Some(0));
@@ -513,7 +511,7 @@ fn main():
         let mut c = Command::new(crate::common::vis_bin());
         c.arg("run").arg("--sqlite-debug").arg("--no-strict-caps");
         if vm {
-            c.arg("--vm").arg("--no-cache");
+            c.arg("--no-cache");
         }
         let o = c.arg(&p).output().expect("chạy `vis run --sqlite-debug`");
         let out2 = String::from_utf8_lossy(&o.stdout).to_string();

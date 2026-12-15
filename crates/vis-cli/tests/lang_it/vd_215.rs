@@ -63,7 +63,7 @@ fn hai_duong(tag: &str, src: &str) -> (i32, String) {
         )
     };
     let a = chay(&[]);
-    let b = chay(&[std::ffi::OsStr::new("--vm")]);
+    let b = chay(&[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(a.0, b.0, "[{tag}] hai đường lệch exit");
     assert_eq!(a.1, b.1, "[{tag}] hai đường lệch stdout");
@@ -92,7 +92,7 @@ fn stderr_hai_duong(tag: &str, src: &str) -> String {
         String::from_utf8_lossy(&o.stderr).to_string()
     };
     let a = chay(&[]);
-    let b = chay(&[std::ffi::OsStr::new("--vm")]);
+    let b = chay(&[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(a, b, "[{tag}] hai đường lệch stderr cảnh báo");
     a

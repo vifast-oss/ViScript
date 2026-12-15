@@ -13,7 +13,7 @@ use vis_loader::lock_meta::{doc_lock, ghi_lock, GoiKhoa, Khoa, LOCK_PHIEN_BAN};
 use super::resolver::{KhoNguon, NguonChiDinh, Resolver, YeuCauGoc};
 use super::semver::{Version, VersionReq};
 use super::sua_toml;
-use super::vis_toml::{la_ten_hop_le, parse_vis_toml, DepToml};
+use super::vis_toml::{doc_vis_toml, la_ten_hop_le, parse_vis_toml, DepToml};
 use super::{gc, gop_trust_keys, nguon, store, url_pkg};
 
 /// Chạy `vis pkg …`; lỗi ⇒ `vis pkg: …` + exit 2.
@@ -52,7 +52,7 @@ pub(crate) fn dung() -> &'static str {
     "dùng: vis add <spec> [--dev] [--path <dir>] [--url <url>] [--as <alias>] [--registry <dir|url>] | \
      vis remove <tên> | vis sync [--locked|--frozen|--offline] | vis update [<tên>] | \
      vis pkg lock|sync [--registry <dir|url>] | vis pkg list [--json] | vis pkg tree [--json] | \
-     vis pkg verify | vis pkg gc [--dry-run] [--root <dir>]..."
+     vis pkg list|tree|verify|outdated|gc | vis pkg pack|publish|vendor|keygen [tuỳ chọn]"
 }
 
 pub(crate) fn chay(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
@@ -65,13 +65,10 @@ pub(crate) fn chay(args: &[String], net: &mut dyn NetHost) -> Result<(), String>
         "sync" | "install" => lenh_sync(&args[1..], net),
         "update" => lenh_update(&args[1..], net),
         "lock" => lenh_lock(&args[1..], net),
-        "list" => lenh_list(&args[1..]),
-        "tree" => lenh_tree(&args[1..]),
-        "verify" => lenh_verify(&args[1..]),
-        "gc" => gc::lenh(&args[1..]),
-        "outdated" | "pack" | "publish" | "vendor" | "keygen" => {
-            Err(format!("`vis pkg {lenh}` được bật ở lát ST-880b"))
+        "list" | "tree" | "verify" | "outdated" | "pack" | "publish" | "vendor" | "keygen" => {
+            super::lenh_kho::chay(lenh, &args[1..], net)
         }
+        "gc" => gc::lenh(&args[1..]),
         "migrate" => Err(format!(
             "{}: đã gỡ `vis pkg migrate` — hãy tạo lại `vis.lock` v4 bằng `vis sync`",
             vis_diag::code(706)
@@ -84,29 +81,40 @@ pub(crate) fn chay(args: &[String], net: &mut dyn NetHost) -> Result<(), String>
 
 #[derive(Default)]
 #[allow(dead_code)]
-struct TuyChon {
-    pos: Vec<String>,
-    registry: Option<String>,
-    keys: Vec<String>,
-    require_sig: bool,
-    allow_unsigned: bool,
-    offline: bool,
-    locked: bool,
-    frozen: bool,
-    dev: bool,
-    path: Option<String>,
-    url: Option<String>,
-    alias: Option<String>,
-    entry: Option<String>,
-    json: bool,
-    dry_run: bool,
+pub(super) struct TuyChon {
+    pub(super) pos: Vec<String>,
+    pub(super) registry: Option<String>,
+    pub(super) keys: Vec<String>,
+    pub(super) require_sig: bool,
+    pub(super) allow_unsigned: bool,
+    pub(super) offline: bool,
+    pub(super) locked: bool,
+    pub(super) frozen: bool,
+    pub(super) dev: bool,
+    pub(super) path: Option<String>,
+    pub(super) url: Option<String>,
+    pub(super) alias: Option<String>,
+    pub(super) entry: Option<String>,
+    pub(super) json: bool,
+    pub(super) dry_run: bool,
+    pub(super) out: Option<String>,
+    pub(super) sign_key: Option<String>,
 }
 
-fn phan_tich(args: &[String], la: &str) -> Result<TuyChon, String> {
+pub(super) fn phan_tich(args: &[String], la: &str) -> Result<TuyChon, String> {
     let co_gia_tri = |f: &str| -> bool {
         matches!(
             f,
-            "--registry" | "--registry-key" | "--path" | "--url" | "--as" | "--entry" | "--root"
+            "--registry"
+                | "--registry-key"
+                | "--path"
+                | "--url"
+                | "--as"
+                | "--entry"
+                | "--root"
+                | "-o"
+                | "--out"
+                | "--sign-key"
         )
     };
     let hop_le = |f: &str| -> bool {
@@ -127,6 +135,9 @@ fn phan_tich(args: &[String], la: &str) -> Result<TuyChon, String> {
                 | "--url"
                 | "--as"
                 | "--root"
+                | "-o"
+                | "--out"
+                | "--sign-key"
         )
     };
     let mut tc = TuyChon::default();
@@ -150,6 +161,8 @@ fn phan_tich(args: &[String], la: &str) -> Result<TuyChon, String> {
                     "--as" => tc.alias = Some(v.clone()),
                     "--entry" => tc.entry = Some(v.clone()),
                     "--root" => {}
+                    "-o" | "--out" => tc.out = Some(v.clone()),
+                    "--sign-key" => tc.sign_key = Some(v.clone()),
                     _ => unreachable!(),
                 }
             } else {
@@ -173,11 +186,11 @@ fn phan_tich(args: &[String], la: &str) -> Result<TuyChon, String> {
     Ok(tc)
 }
 
-fn cwd() -> Result<PathBuf, String> {
+pub(super) fn cwd() -> Result<PathBuf, String> {
     std::env::current_dir().map_err(|e| format!("không lấy được thư mục hiện tại: {e}"))
 }
 
-fn default_registry(cwd: &Path, tc: &TuyChon) -> Result<String, String> {
+pub(super) fn default_registry(cwd: &Path, tc: &TuyChon) -> Result<String, String> {
     let raw = tc
         .registry
         .clone()
@@ -264,7 +277,7 @@ fn lenh_lock(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
 }
 
 /// Kiểm tra gói path còn tồn tại; gói không phải path phải nằm trong Global Store/vendor.
-fn kiem_goi_trong_kho(cwd: &Path, g: &GoiKhoa, kiem_sau: bool) -> Result<usize, String> {
+pub(super) fn kiem_goi_trong_kho(cwd: &Path, g: &GoiKhoa, kiem_sau: bool) -> Result<usize, String> {
     if let Some(p) = g.source.strip_prefix("path+") {
         let dir = {
             let d = Path::new(p);
@@ -363,6 +376,17 @@ fn cai_tu_khoa(
         }
         if let Some(base) = g.source.strip_prefix("registry+") {
             let base_n = nguon::chuan_hoa_registry(base, cwd)?;
+            let https = base_n.starts_with("https://") || base_n.starts_with("http://");
+            let duoc_mien = tc.allow_unsigned && (!https || super::sparse::la_loopback(&base_n));
+            super::kiem_chu_ky_goi(
+                &g.name,
+                &g.version,
+                (g.archive_sha256.as_deref(), Some(tree)),
+                g.sig.as_deref(),
+                &keys,
+                https || tc.require_sig,
+                duoc_mien,
+            )?;
             let mut cat = nguon::Catalog::moi(cwd.to_path_buf(), base_n.clone(), net);
             cat.trust_keys = keys.clone();
             cat.require_sig = tc.require_sig;
@@ -407,6 +431,7 @@ fn cai_tu_khoa(
                     url: url.to_string(),
                 },
                 vi_tri: None,
+                archive: None,
             };
             let nd = url_pkg::tai_noi_dung_url(&mut cat, &m, url)?;
             if nd.tree_sha256 != tree {
@@ -555,6 +580,12 @@ fn alias_tu_url(u: &str) -> String {
 
 fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     let tc = phan_tich(args, "add")?;
+    if tc.locked || tc.frozen {
+        return Err(
+            "`add` không nhận `--locked`/`--frozen` — dùng `vis sync --locked|--frozen`"
+                .to_string(),
+        );
+    }
     if tc.pos.len() > 1 {
         return Err(format!("`add` chỉ nhận một spec — {}", dung()));
     }
@@ -643,15 +674,24 @@ fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
             "alias gói `{alias}` không hợp lệ (cần [a-z][a-z0-9_-]*, 1..=64, không `std`/`pkg`)"
         ));
     }
-    let tu_chon = dep.version.is_none() && dep.path.is_none() && dep.url.is_none();
-    let mut dep_giai = dep.clone();
-    if tu_chon || (dep.version.is_none() && dep.path.is_none() && dep.url.is_some()) {
-        // chưa biết ràng buộc (registry không ghi @, hoặc --url chưa rõ bản): tạm nới rồi thu sau.
-        if dep.version.is_none() {
-            dep_giai.version = Some(">=0.0.0".to_string());
+    if let Some(r) = &tc.registry {
+        if dep.registry.is_none() && dep.path.is_none() && dep.url.is_none() {
+            dep.registry = Some(r.clone());
         }
     }
+    let tu_chon = dep.version.is_none() && dep.path.is_none() && dep.url.is_none();
+    let mut dep_giai = dep.clone();
+    if tu_chon && dep.version.is_none() {
+        // chưa biết ràng buộc (registry không ghi @): tạm nới rồi thu sau.
+        dep_giai.version = Some(">=0.0.0".to_string());
+    }
     let src_goc = src.clone();
+    let src = if tc.keys.is_empty() {
+        src
+    } else {
+        sua_toml::them_trust_keys(&src, &tc.keys)
+            .map_err(|e| format!("{}: {e}", vis_diag::code(708)))?
+    };
     let src1 = sua_toml::them_phu_thuoc(&src, &alias, &sua_toml::format_dep(&dep_giai), tc.dev)?;
     sua_toml::sua_va_kiem(&toml_path, &src1)?;
     let kq_res: Result<(nguon::KetQuaGiai, String), String> = (|| {
@@ -711,6 +751,12 @@ fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
 
 fn lenh_remove(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     let tc = phan_tich(args, "remove")?;
+    if tc.locked || tc.frozen {
+        return Err(
+            "`remove` không nhận `--locked`/`--frozen` — dùng `vis sync --locked|--frozen`"
+                .to_string(),
+        );
+    }
     if tc.pos.len() != 1 || tc.pos[0].starts_with('-') {
         return Err(format!("`remove` cần đúng một tên gói — {}", dung()));
     }
@@ -740,15 +786,27 @@ fn lenh_remove(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
         offline: tc.offline,
         ..Default::default()
     };
-    let (_da, kq) = giai_moi(&cwd, &tc2, net)?;
-    cai_noi_dung(&kq)?;
-    ghi_lock_cua(&cwd, &kq.khoa)?;
+    let kq_res: Result<(), String> = (|| {
+        let (_da, kq) = giai_moi(&cwd, &tc2, net)?;
+        cai_noi_dung(&kq)?;
+        ghi_lock_cua(&cwd, &kq.khoa)
+    })();
+    if let Err(e) = kq_res {
+        let _ = sua_toml::ghi_atomic(&toml_path, src.as_bytes());
+        return Err(e);
+    }
     println!("đã xoá {ten}");
     Ok(())
 }
 
 fn lenh_update(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     let tc = phan_tich(args, "update")?;
+    if tc.locked || tc.frozen {
+        return Err(
+            "`update` không nhận `--locked`/`--frozen` — dùng `vis sync --locked|--frozen`"
+                .to_string(),
+        );
+    }
     if tc.pos.len() > 1 {
         return Err(format!("`update` chỉ nhận tối đa một tên gói — {}", dung()));
     }
@@ -800,199 +858,94 @@ fn lenh_update(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     Ok(())
 }
 
-fn lenh_list(args: &[String]) -> Result<(), String> {
-    let tc = phan_tich(args, "pkg list")?;
-    if !tc.pos.is_empty() {
-        return Err(format!("`list` không nhận đối số — {}", dung()));
-    }
-    let cwd = cwd()?;
-    let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
-    if tc.json {
-        let mut out = String::from("{\"packages\":[");
-        for (i, g) in khoa.goi.iter().enumerate() {
-            if i > 0 {
-                out.push(',');
-            }
-            out.push_str(&format!(
-                "{{\"name\":\"{}\",\"version\":\"{}\",\"source\":\"{}\",\"entry\":\"{}\",\"tree_sha256\":\"{}\",\"archive_sha256\":\"{}\"}}",
-                crate::json_esc::esc(&g.name),
-                crate::json_esc::esc(&g.version),
-                crate::json_esc::esc(&g.source),
-                crate::json_esc::esc(&g.entry),
-                crate::json_esc::esc(g.tree_sha256.as_deref().unwrap_or("")),
-                crate::json_esc::esc(g.archive_sha256.as_deref().unwrap_or(""))
-            ));
-        }
-        out.push_str("]}");
-        println!("{out}");
+/// **ST-880b (ADR-026 §2.5)** — auto-sync minh bạch cho `vis run`/`test`/`check`/`bench`:
+/// đồng bộ `vis.toml` + `vis.lock` vào Global Store khi dự án có phụ thuộc; fail-closed với
+/// `--offline`/`--locked`/`--frozen`. Dự án không phụ thuộc và chưa có lock thì bỏ qua.
+pub fn dong_bo_tu_dong(
+    cwd: &Path,
+    offline: bool,
+    locked: bool,
+    frozen: bool,
+    net: &mut dyn NetHost,
+) -> Result<(), String> {
+    let Some((toml_p, _)) = doc_vis_toml(cwd)? else {
         return Ok(());
-    }
-    for g in &khoa.goi {
-        let bam = g
-            .tree_sha256
-            .as_deref()
-            .or(g.archive_sha256.as_deref())
-            .unwrap_or("-");
-        println!("{} {} {}", g.name, g.version, &bam[..12.min(bam.len())]);
-    }
-    Ok(())
-}
-
-fn lenh_tree(args: &[String]) -> Result<(), String> {
-    let tc = phan_tich(args, "pkg tree")?;
-    if !tc.pos.is_empty() {
-        return Err(format!("`tree` không nhận đối số — {}", dung()));
-    }
-    let cwd = cwd()?;
-    let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
-    let tim = |cap: &str| khoa.tim_theo_cap(cap);
-    if tc.json {
-        let mut pk = Vec::new();
-        for g in &khoa.goi {
-            let mut deps: Vec<String> = g
-                .deps
-                .iter()
-                .map(|(k, v)| {
-                    format!(
-                        "[\"{}\",\"{}\"]",
-                        crate::json_esc::esc(k),
-                        crate::json_esc::esc(v)
-                    )
-                })
-                .collect();
-            deps.sort();
-            pk.push(format!(
-                "{{\"name\":\"{}\",\"version\":\"{}\",\"deps\":[{}]}}",
-                crate::json_esc::esc(&g.name),
-                crate::json_esc::esc(&g.version),
-                deps.join(",")
-            ));
-        }
-        let mut root_hat: Vec<String> = khoa
-            .root_deps
+    };
+    let goc = toml_p
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| cwd.to_path_buf());
+    let da = nguon::doc_du_an(&goc)?;
+    let co_dep = !da.root.dep_specs.is_empty()
+        || !da.root.dev_dep_specs.is_empty()
+        || da
+            .thanh_vien
             .iter()
-            .chain(khoa.root_dev_deps.iter())
-            .map(|(a, c)| {
-                format!(
-                    "[\"{}\",\"{}\"]",
-                    crate::json_esc::esc(a),
-                    crate::json_esc::esc(c)
-                )
-            })
-            .collect();
-        root_hat.sort();
-        println!(
-            "{{\"roots\":[{}],\"packages\":[{}]}}",
-            root_hat.join(","),
-            pk.join(",")
-        );
+            .any(|tv| !tv.tom.dep_specs.is_empty() || !tv.tom.dev_dep_specs.is_empty());
+    let lock_p = goc.join("vis.lock");
+    if !co_dep && !lock_p.is_file() {
         return Ok(());
     }
-    fn in_cay(
-        khoa: &Khoa,
-        cap: &str,
-        prefix: &str,
-        da_tham: &mut std::collections::BTreeSet<String>,
-        aliases: Option<&str>,
-    ) {
-        if !da_tham.insert(cap.to_string()) {
-            println!("{prefix}* {cap}");
-            return;
+    let tc = TuyChon {
+        offline,
+        locked,
+        frozen,
+        ..Default::default()
+    };
+    let hien_tai = nguon::bam_manifest_du_an(&da);
+    let chan_tai = offline || frozen;
+    if locked || frozen {
+        if !lock_p.is_file() {
+            return Err(format!(
+                "{}: chế độ --locked/--frozen cần `vis.lock` — chạy `vis sync` trước",
+                vis_diag::code(706)
+            ));
         }
-        if let Some(alias) = aliases {
-            print!("{prefix}{alias} -> ");
-        }
-        let Some(g) = khoa.tim_theo_cap(cap) else {
-            println!("{prefix}{cap} (thiếu trong lock)");
-            return;
+        let khoa = doc_lock(&lock_p, true)?;
+        let Some(mh) = &khoa.manifest_hash else {
+            return Err(format!(
+                "{}: `vis.lock` thiếu `manifest_hash`",
+                vis_diag::code(706)
+            ));
         };
-        println!("{} {}", g.name, g.version);
-        let n = g.deps.len();
-        for (i, (alias, c)) in g.deps.iter().enumerate() {
-            let last = i + 1 == n;
-            let con = if last { "└── " } else { "├── " };
-            let p2 = format!("{prefix}{}", if last { "    " } else { "│   " });
-            let mut dd = da_tham.clone();
-            in_cay(khoa, c, &format!("{prefix}{con}"), &mut dd, Some(alias));
-            let _ = p2;
+        if mh != &hien_tai {
+            return Err(format!(
+                "{}: `vis.toml` đã thay đổi so với `vis.lock` (--locked/--frozen chặn lệch) — chạy `vis sync`",
+                vis_diag::code(706)
+            ));
         }
-        da_tham.remove(cap);
+        cai_tu_khoa(&goc, &da, &khoa, !chan_tai, &tc, net)?;
+        return Ok(());
     }
-    for (alias, cap) in khoa.root_deps.iter() {
-        let mut da = std::collections::BTreeSet::new();
-        in_cay(&khoa, cap, "", &mut da, Some(alias));
-    }
-    for (alias, cap) in khoa.root_dev_deps.iter() {
-        println!("[dev]");
-        let mut da = std::collections::BTreeSet::new();
-        in_cay(&khoa, cap, "", &mut da, Some(alias));
-    }
-    for (ten, tv) in &khoa.workspace_members {
-        for (alias, cap) in &tv.deps {
-            println!("[{ten}]");
-            let mut da = std::collections::BTreeSet::new();
-            in_cay(&khoa, cap, "", &mut da, Some(alias));
+    if lock_p.is_file() {
+        match doc_lock(&lock_p, true) {
+            Ok(khoa) => {
+                if khoa.manifest_hash.as_deref() == Some(hien_tai.as_str()) {
+                    cai_tu_khoa(&goc, &da, &khoa, !offline, &tc, net)?;
+                    return Ok(());
+                }
+                if offline {
+                    return Err(format!(
+                        "{}: `vis.toml` đã thay đổi so với `vis.lock` — --offline không giải lại",
+                        vis_diag::code(706)
+                    ));
+                }
+            }
+            Err(e) => {
+                if offline {
+                    return Err(e);
+                }
+            }
         }
-        for (alias, cap) in &tv.dev_deps {
-            println!("[{ten} dev]");
-            let mut da = std::collections::BTreeSet::new();
-            in_cay(&khoa, cap, "", &mut da, Some(alias));
-        }
-    }
-    let _ = tim;
-    Ok(())
-}
-
-fn lenh_verify(args: &[String]) -> Result<(), String> {
-    let tc = phan_tich(args, "pkg verify")?;
-    if !tc.pos.is_empty() {
-        return Err(format!("`verify` không nhận đối số — {}", dung()));
-    }
-    let cwd = cwd()?;
-    let da = nguon::doc_du_an(&cwd)?;
-    let khoa = doc_lock(&cwd.join("vis.lock"), true)?;
-    let Some(mh) = &khoa.manifest_hash else {
+    } else if offline {
         return Err(format!(
-            "{}: `vis.lock` thiếu `manifest_hash` — chạy `vis sync`",
+            "{}: --offline cần `vis.lock` — chạy `vis sync` khi có mạng trước",
             vis_diag::code(706)
         ));
-    };
-    let hien = nguon::bam_manifest_du_an(&da);
-    if mh != &hien {
-        return Err(
-            "`vis.toml` đã thay đổi so với `vis.lock` (manifest_hash lệch) — chạy `vis sync`"
-                .to_string(),
-        );
     }
-    let mut so_tep = 0usize;
-    for g in &khoa.goi {
-        so_tep += kiem_goi_trong_kho(&cwd, g, true)?;
-    }
-    // tuỳ chọn: kiểm chữ ký Ed25519 nếu gói có `sig` và có khoá tin cậy
-    let keys = gop_trust_keys(&da.root, &tc.keys)?;
-    for g in &khoa.goi {
-        if let Some(sig) = &g.sig {
-            if !keys.is_empty() {
-                let (Some(a), Some(t)) = (&g.archive_sha256, &g.tree_sha256) else {
-                    return Err(format!(
-                        "{}: gói `{}@{}` có chữ ký nhưng thiếu hash",
-                        vis_diag::code(708),
-                        g.name,
-                        g.version
-                    ));
-                };
-                let msg = crate::pkg_sig::thong_diep_ky2(&g.name, &g.version, a, t);
-                let sig_b = crate::pkg_sig::hex_giai(sig, 64)
-                    .map_err(|e| format!("{}: {e}", vis_diag::code(708)))?;
-                crate::pkg_sig::xac_minh_nhieu(&keys, &msg, &sig_b)
-                    .map_err(|e| format!("{}: {e}", vis_diag::code(708)))?;
-            }
-        }
-    }
-    println!(
-        "vis pkg verify: OK ({} gói, {} tệp)",
-        khoa.goi.len(),
-        so_tep
-    );
+    let (_da, kq) = giai_moi(&goc, &tc, net)?;
+    cai_noi_dung(&kq)?;
+    ghi_lock_cua(&goc, &kq.khoa)?;
+    eprintln!("vis: đã tự đồng bộ {} gói", kq.khoa.goi.len());
     Ok(())
 }

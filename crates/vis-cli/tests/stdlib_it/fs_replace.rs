@@ -69,9 +69,7 @@ fn main():
     std::fs::write(&f, src).expect("ghi tệp tạm");
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.args(["run", "--no-cache", "--no-strict-caps"]);
-    if vm {
-        c.arg("--vm");
-    } else {
+    if !vm {
         c.arg("--interp");
     }
     let o = c.arg(&f).output().expect("chạy vis run");

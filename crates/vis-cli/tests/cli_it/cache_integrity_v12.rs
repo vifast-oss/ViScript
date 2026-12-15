@@ -29,8 +29,7 @@ fn chay(cache: &Path, f: &Path, extra: &[&str]) -> (i32, Vec<u8>) {
     c.current_dir(goc())
         .env("VIS_CACHE_DIR", cache)
         .arg("run")
-        .arg("--no-strict-caps")
-        .arg("--vm");
+        .arg("--no-strict-caps");
     for a in extra {
         c.arg(a);
     }
@@ -127,7 +126,7 @@ fn cache_sai_kieu_qua_dyn_van_choi_o_luot_sau() {
         let o = Command::new(env!("CARGO_BIN_EXE_vis"))
             .current_dir(goc())
             .env("VIS_CACHE_DIR", &cache)
-            .args(["run", "--no-strict-caps", "--vm"])
+            .args(["run", "--no-strict-caps"])
             .arg(&a)
             .output()
             .expect("chạy vis");

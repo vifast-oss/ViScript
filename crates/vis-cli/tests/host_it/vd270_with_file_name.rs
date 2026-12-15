@@ -95,7 +95,7 @@ fn chay_tep(p: &Path, extra: &[&str]) -> (i32, String, String) {
 fn hai_engine(tag: &str, src: &str) -> (i32, String, String) {
     let (d, p) = ghi_tep(tag, src);
     let a = chay_tep(&p, &[]);
-    let b = chay_tep(&p, &["--vm"]);
+    let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(
         a.0, b.0,
@@ -142,7 +142,7 @@ fn tu_choi(tag: &str, src: &str, ma: &str) {
         co.contains(ma) || ce.contains(ma),
         "{tag}: `check` thiếu `{ma}`\nstdout: {co}\nstderr: {ce}"
     );
-    for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
+    for (i, extra) in [&[][..], &["--interp"][..]].iter().enumerate() {
         let (code, so, se) = chay_tep(&p, extra);
         assert_eq!(
             code, 2,

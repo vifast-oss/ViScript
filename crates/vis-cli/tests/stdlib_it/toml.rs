@@ -71,7 +71,7 @@ name = "banana"
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
         .arg("run")
         .arg("--no-cache")
-        .arg(engine)
+        .args(if engine == "--vm" { None } else { Some(engine) })
         .arg(&p)
         .output()
         .expect("chạy vis");

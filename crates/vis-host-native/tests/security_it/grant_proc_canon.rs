@@ -46,9 +46,7 @@ fn duong_dan_voi_path(path_them: Option<&Path>) -> std::ffi::OsString {
 fn chay(d: &Path, ten: &str, args: &[&str], vm: bool, path_them: Option<&Path>) -> Kq {
     let mut c = Command::new(crate::common::vis_bin());
     c.current_dir(d).arg("run").arg("--no-cache");
-    if vm {
-        c.arg("--vm");
-    }
+    let _ = vm;
     c.args(args).arg(ten);
     c.env("PATH", duong_dan_voi_path(path_them));
     let o = c.output().expect("chạy vis");

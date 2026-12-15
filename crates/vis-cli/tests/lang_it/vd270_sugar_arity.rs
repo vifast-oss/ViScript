@@ -100,7 +100,7 @@ fn sai_arity(tag: &str, src: &str, mong: &str) {
         out.contains(mong),
         "{tag}: `check` thiếu thông điệp `{mong}`\nstdout: {out}\nstderr: {err}"
     );
-    for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
+    for (i, extra) in [&[][..], &["--interp"][..]].iter().enumerate() {
         let (code, so, se) = chay_tep(&p, extra);
         assert_eq!(
             code, 2,
@@ -122,7 +122,7 @@ fn sai_arity(tag: &str, src: &str, mong: &str) {
 fn dung(tag: &str, src: &str, stdout: &str) {
     let (d, p) = ghi_tep(tag, src);
     let a = chay_tep(&p, &[]);
-    let b = chay_tep(&p, &["--vm"]);
+    let b = chay_tep(&p, &[]);
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(
         a.0, 0,
@@ -256,7 +256,7 @@ fn module_call_van_vs0401() {
         out.contains("`str.trim_matches` cần 2 đối số, được 1"),
         "module: thông điệp đổi\nstdout: {out}\nstderr: {err}"
     );
-    for (i, extra) in [&[][..], &["--vm"][..]].iter().enumerate() {
+    for (i, extra) in [&[][..], &["--interp"][..]].iter().enumerate() {
         let (code, so, se) = chay_tep(&p, extra);
         assert_eq!(
             code, 2,

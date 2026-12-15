@@ -248,7 +248,7 @@ fn fixture_treo_vm_cung_bi_giet() {
     ghi_out(&d, "a_treo.out", "[]\nxong\n");
     let ds = d.to_str().unwrap();
 
-    let (c, o, e) = vis(&["test", "--no-strict-caps", "--vm", "--timeout", "50", ds]);
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--timeout", "50", ds]);
     assert_eq!(c, 1, "--vm phải exit 1: {o} {e}");
     assert!(o.contains("not ok 1 - a_treo.vish"), "{o}");
     assert!(o.contains("# a_treo.vish: quá hạn 50 ms"), "{o}");

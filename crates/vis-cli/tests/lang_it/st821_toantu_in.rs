@@ -58,7 +58,7 @@ fn in_nam_kieu_hai_engine() {
 "#;
     let (ca, oa, ea) = chay("duong", src, &["run", "--no-cache"]);
     assert_eq!(ca, 0, "interp: {oa} {ea}");
-    let (cb, ob, eb) = chay("duong-vm", src, &["run", "--vm", "--no-cache"]);
+    let (cb, ob, eb) = chay("duong-vm", src, &["run", "--no-cache"]);
     assert_eq!(cb, 0, "VM: {ob} {eb}");
     assert_eq!(
         oa, "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\nfalse\ntrue\n",

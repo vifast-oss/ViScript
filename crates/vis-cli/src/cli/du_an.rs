@@ -186,9 +186,26 @@ fn co_vi_tri(rest: &[String], flags_co_gia_tri: &[&str], dung_hai_gach: bool) ->
     false
 }
 
+fn tu_dong_dong_bo(cwd: &Path, mode: SyncMode) -> Result<(), String> {
+    if doc_vis_toml(cwd)?.is_none() {
+        return Ok(());
+    }
+    let mut net = vis_host_native::net::Net::moi(false);
+    vis_pkg::pkg::dong_bo_tu_dong(
+        cwd,
+        mode == SyncMode::Offline,
+        mode == SyncMode::Locked,
+        mode == SyncMode::Frozen,
+        &mut net,
+    )
+}
+
 /// Tiền xử lý `vis run`: thêm entry dự án khi không có tệp/`--stdin`/`-e`.
 pub fn chuan_bi_run(rest: &[String]) -> Result<Vec<String>, String> {
     let dt = tach_tuy_chon(rest)?;
+    if let Ok(cwd_sync) = std::env::current_dir() {
+        tu_dong_dong_bo(&cwd_sync, dt.mode)?;
+    }
     let co_stdin = dt.rest.iter().any(|a| a == "--stdin" || a == "-e");
     let co_file = co_vi_tri(
         &dt.rest,
@@ -222,6 +239,9 @@ pub fn chuan_bi_run(rest: &[String]) -> Result<Vec<String>, String> {
 /// Tiền xử lý `vis check`: thêm entry dự án khi không có tệp/`--stdin`.
 pub fn chuan_bi_check(rest: &[String]) -> Result<Vec<String>, String> {
     let dt = tach_tuy_chon(rest)?;
+    if let Ok(cwd_sync) = std::env::current_dir() {
+        tu_dong_dong_bo(&cwd_sync, dt.mode)?;
+    }
     let co_stdin = dt.rest.iter().any(|a| a == "--stdin");
     let co_file = co_vi_tri(&dt.rest, &["--lang"], false);
     if !co_file && !co_stdin {
@@ -285,6 +305,9 @@ pub fn chuan_bi_fmt(rest: &[String]) -> Result<Vec<String>, String> {
 /// Tiền xử lý `vis test`: không có đường dẫn ⇒ `tests/`/`test/`/entry của dự án.
 pub fn chuan_bi_test(rest: &[String]) -> Result<Vec<String>, String> {
     let dt = tach_tuy_chon(rest)?;
+    if let Ok(cwd_sync) = std::env::current_dir() {
+        tu_dong_dong_bo(&cwd_sync, dt.mode)?;
+    }
     let co_file = co_vi_tri(
         &dt.rest,
         &[
@@ -314,6 +337,9 @@ pub fn chuan_bi_test(rest: &[String]) -> Result<Vec<String>, String> {
 /// Tiền xử lý `vis bench`: không có đường dẫn ⇒ thư mục gói/thành viên.
 pub fn chuan_bi_bench(rest: &[String]) -> Result<Vec<String>, String> {
     let dt = tach_tuy_chon(rest)?;
+    if let Ok(cwd_sync) = std::env::current_dir() {
+        tu_dong_dong_bo(&cwd_sync, dt.mode)?;
+    }
     let co_file = co_vi_tri(
         &dt.rest,
         &[

@@ -3,8 +3,10 @@
 //! `$VIS_HOME/store/pkg/<name>@<ver>-<tree16>` (Merkle `vispkg2`), resolver MVS đa major và
 //! các lệnh `vis add/remove/sync/update` + `vis pkg …`.
 
+mod archive;
 mod gc;
 mod lenh;
+mod lenh_kho;
 mod nguon;
 pub mod resolver;
 mod sparse;
@@ -15,6 +17,49 @@ pub use vis_loader::semver;
 pub mod vis_toml;
 
 pub(crate) use vis_loader::lock_meta;
+
+/// **ST-880b (ADR-026 §2.4)** — kiểm chữ ký Ed25519 của một bản gói với danh sách khoá tin cậy.
+/// `can_ky`: nguồn HTTPS hoặc `--require-sig`; `duoc_mien`: registry cục bộ/loopback có
+/// `--allow-unsigned-local`. Trả lỗi mã `VS0708`.
+pub(crate) fn kiem_chu_ky_goi(
+    name: &str,
+    version: &str,
+    hashes: (Option<&str>, Option<&str>),
+    sig: Option<&str>,
+    keys: &[[u8; 32]],
+    can_ky: bool,
+    duoc_mien: bool,
+) -> Result<(), String> {
+    if keys.is_empty() {
+        if can_ky && !duoc_mien {
+            return Err(format!(
+                "{}: nguồn HTTPS/--require-sig yêu cầu khoá công khai Ed25519 (`--registry-key`/`VIS_PKG_KEYS`/`[trust].keys` hoặc `--allow-unsigned-local` cho nguồn cục bộ/loopback)",
+                vis_diag::code(708)
+            ));
+        }
+        return Ok(());
+    }
+    let Some(sig) = sig else {
+        if duoc_mien {
+            return Ok(());
+        }
+        return Err(format!(
+            "{}: gói `{name}@{version}` thiếu chữ ký Ed25519",
+            vis_diag::code(708)
+        ));
+    };
+    let (Some(a), Some(t)) = hashes else {
+        return Err(format!(
+            "{}: gói `{name}@{version}` có chữ ký nhưng thiếu hash",
+            vis_diag::code(708)
+        ));
+    };
+    let msg = crate::pkg_sig::thong_diep_ky2(name, version, a, t);
+    let sb =
+        crate::pkg_sig::hex_giai(sig, 64).map_err(|e| format!("{}: {e}", vis_diag::code(708)))?;
+    crate::pkg_sig::xac_minh_nhieu(keys, &msg, &sb)
+        .map_err(|e| format!("{}: {e}", vis_diag::code(708)))
+}
 
 /// Gộp khoá công khai Ed25519 từ `[trust].keys` + CLI + ENV; lỗi mã `VS0708`.
 pub(crate) fn gop_trust_keys(
@@ -51,4 +96,4 @@ pub(crate) fn gop_trust_keys(
 /// Chạy `vis pkg …`; lỗi ⇒ exit 2 (mẫu cũ).
 pub use lenh::run;
 /// Chuyển tiếp lệnh cấp 1 `vis add/remove/sync/update`.
-pub use lenh::{chay_cap1, run_cap1};
+pub use lenh::{chay_cap1, dong_bo_tu_dong, run_cap1};

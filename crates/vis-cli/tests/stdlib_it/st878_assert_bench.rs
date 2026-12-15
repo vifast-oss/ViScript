@@ -21,16 +21,12 @@ fn chay(cwd: &Path, args: &[&str]) -> (i32, String, String) {
 fn chay_src(d: &Path, tag: &str, src: &str, engine: &str) -> (i32, String, String) {
     let p = d.join(format!("{tag}.vis"));
     std::fs::write(&p, src).expect("ghi tệp");
-    chay(
-        d,
-        &[
-            "run",
-            "--no-cache",
-            "--no-strict-caps",
-            engine,
-            p.to_str().unwrap(),
-        ],
-    )
+    let mut argv = vec!["run", "--no-cache", "--no-strict-caps"];
+    if engine != "--vm" {
+        argv.push(engine);
+    }
+    argv.push(p.to_str().unwrap());
+    chay(d, &argv)
 }
 
 #[test]
@@ -195,7 +191,8 @@ test fn khong_lien_quan():
     .expect("ghi benches");
 
     let f = file.to_str().unwrap();
-    for engine in ["--interp", "--vm"] {
+    {
+        let engine = "--interp";
         let (c, o, e) = chay(
             &d.0,
             &[

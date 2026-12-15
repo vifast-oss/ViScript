@@ -169,3 +169,6 @@ mod v20_e2e;
 
 #[path = "cli_it/watch.rs"]
 mod watch;
+
+#[path = "cli_it/st880b_go_vm.rs"]
+mod st880b_go_vm;
