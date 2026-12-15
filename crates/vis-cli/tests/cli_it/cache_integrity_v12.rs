@@ -209,7 +209,10 @@ fn setup_a(tag: &str) -> (PathBuf, PathBuf, PathBuf) {
 }
 
 #[test]
-fn cache_symlink_tmp_khong_ghi_de_nan_nhan() {
+fn cache_symlink_tmp_cu_khong_ghi_de_nan_nhan() {
+    // Link trồng ở tên tmp cũ `<hash>.vbc.tmp`; code hiện tại không bao giờ dùng tên này
+    // (tmp là `.{ten}.tmp-{pid}-{nano}-{thu}` với `create_new`) — ca này khoá hồi quy mẫu
+    // tên cũ, phòng thủ hiện tại nằm ở `create_new` (không test race trực tiếp được).
     let (cache, a, _) = setup_a("symtmp");
     let (c1, _) = chay(&cache, &a, &[]);
     assert_eq!(c1, 0);
@@ -220,18 +223,17 @@ fn cache_symlink_tmp_khong_ghi_de_nan_nhan() {
     std::fs::write(&victim, b"MARKER").unwrap();
     std::fs::remove_file(&pa).unwrap();
     let tmp_cu = pa.with_extension("vbc.tmp");
-    if !tao_symlink_tep(&tmp_cu, &victim) {
-        let _ = std::fs::remove_dir_all(&cache);
-        return;
-    }
+    let co_link = tao_symlink_tep(&tmp_cu, &victim);
     let (c2, out2) = chay(&cache, &a, &[]);
     assert_eq!(c2, 0);
     assert_eq!(String::from_utf8_lossy(&out2), "A\n");
     assert_eq!(std::fs::read(&victim).unwrap(), b"MARKER");
-    let vbc = tim_vbc(&cache);
-    assert_eq!(vbc.len(), 1);
-    let m = std::fs::symlink_metadata(&vbc[0]).unwrap();
-    assert!(m.file_type().is_file() && !m.file_type().is_symlink());
+    if co_link {
+        let vbc = tim_vbc(&cache);
+        assert_eq!(vbc.len(), 1);
+        let m = std::fs::symlink_metadata(&vbc[0]).unwrap();
+        assert!(m.file_type().is_file() && !m.file_type().is_symlink());
+    }
     let _ = std::fs::remove_dir_all(&cache);
 }
 
@@ -246,27 +248,34 @@ fn cache_symlink_dich_khong_bi_ghi_de_va_van_dung_nguon() {
     let victim = work.join("victim.bin");
     std::fs::write(&victim, b"VICTIM").unwrap();
     std::fs::remove_file(&pa).unwrap();
-    if !tao_symlink_tep(&pa, &victim) {
-        let _ = std::fs::remove_dir_all(&cache);
-        return;
-    }
+    let co_link = tao_symlink_tep(&pa, &victim);
     let (c2, out2) = chay(&cache, &a, &[]);
     assert_eq!(c2, 0);
     assert_eq!(String::from_utf8_lossy(&out2), "A\n");
     assert_eq!(std::fs::read(&victim).unwrap(), b"VICTIM");
-    assert!(
-        std::fs::symlink_metadata(&pa)
-            .map(|m| m.file_type().is_symlink())
-            .unwrap_or(false),
-        "đích symlink không được ghi đè"
-    );
+    if co_link {
+        assert!(
+            std::fs::symlink_metadata(&pa)
+                .map(|m| m.file_type().is_symlink())
+                .unwrap_or(false),
+            "đích symlink không được ghi đè"
+        );
+    }
     // dangling symlink cũng bị từ chối, vẫn biên dịch chạy đúng.
-    std::fs::remove_file(&pa).unwrap();
+    std::fs::remove_file(&pa).ok();
     let khong_co = work.join("khong-ton-tai");
-    let _ = tao_symlink_tep(&pa, &khong_co);
+    let co_dangling = tao_symlink_tep(&pa, &khong_co);
     let (c3, out3) = chay(&cache, &a, &[]);
     assert_eq!(c3, 0);
     assert_eq!(String::from_utf8_lossy(&out3), "A\n");
+    if co_dangling {
+        assert!(
+            std::fs::symlink_metadata(&pa)
+                .map(|m| m.file_type().is_symlink())
+                .unwrap_or(false),
+            "dangling symlink phải còn nguyên"
+        );
+    }
     let _ = std::fs::remove_dir_all(&cache);
 }
 
@@ -278,10 +287,7 @@ fn cache_symlink_thu_muc_bi_tu_choi() {
     std::fs::create_dir_all(&real).unwrap();
     let link = cache.clone();
     let _ = std::fs::remove_dir_all(&cache);
-    if !tao_symlink_thu_muc(&link, &real) {
-        let _ = std::fs::remove_dir_all(&real);
-        return;
-    }
+    let co_link = tao_symlink_thu_muc(&link, &real);
     let work = real.with_file_name(format!("vis-cacheint-work-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&work);
     std::fs::create_dir_all(&work).unwrap();
@@ -290,13 +296,16 @@ fn cache_symlink_thu_muc_bi_tu_choi() {
     let (c, out) = chay(&cache, &f, &[]);
     assert_eq!(c, 0);
     assert_eq!(String::from_utf8_lossy(&out), "A\n");
-    assert!(
-        tim_vbc(&real).is_empty(),
-        "không được ghi cache qua symlink"
-    );
-    xoa_link(&link);
+    if co_link {
+        assert!(
+            tim_vbc(&real).is_empty(),
+            "không được ghi cache qua symlink"
+        );
+        xoa_link(&link);
+    }
     let _ = std::fs::remove_dir_all(&real);
     let _ = std::fs::remove_dir_all(&work);
+    let _ = std::fs::remove_dir_all(&cache);
 }
 
 #[test]
@@ -341,6 +350,8 @@ fn cache_clear_don_tmp_moi_va_khong_di_theo_symlink_dir() {
     std::fs::write(cache.join("a.vbc.tmp"), b"x").unwrap();
     std::fs::write(cache.join(".a.vbc.tmp-999-1-0"), b"x").unwrap();
     std::fs::write(cache.join("note.txt"), b"x").unwrap();
+    std::fs::write(cache.join("foo.tmp.txt"), b"x").unwrap();
+    std::fs::write(cache.join("notes.tmp"), b"x").unwrap();
     let victim = cache.with_file_name(format!("vis-cacheint-victim-{}", std::process::id()));
     std::fs::write(&victim, b"VICTIM").unwrap();
     let link_tmp = cache.join(".a.vbc.tmp-1-2-3");
@@ -356,6 +367,8 @@ fn cache_clear_don_tmp_moi_va_khong_di_theo_symlink_dir() {
         assert_eq!(std::fs::read(&victim).unwrap(), b"VICTIM");
     }
     assert!(cache.join("note.txt").is_file());
+    assert!(cache.join("foo.tmp.txt").is_file());
+    assert!(cache.join("notes.tmp").is_file());
     let _ = std::fs::remove_file(&victim);
     let _ = std::fs::remove_dir_all(&cache);
 
@@ -373,4 +386,54 @@ fn cache_clear_don_tmp_moi_va_khong_di_theo_symlink_dir() {
         xoa_link(&link);
     }
     let _ = std::fs::remove_dir_all(&real);
+}
+
+#[test]
+fn cache_dich_khong_phai_file_thuong_van_chay_tu_nguon() {
+    // (1) đích .vbc là thư mục ⇒ từ chối ghi cache, vẫn chạy đúng từ nguồn.
+    let (cache, a, _) = setup_a("dsttype");
+    let (c1, _) = chay(&cache, &a, &[]);
+    assert_eq!(c1, 0);
+    let pa = tim_vbc(&cache)[0].clone();
+    std::fs::remove_file(&pa).unwrap();
+    std::fs::create_dir(&pa).unwrap();
+    let (c2, out2) = chay(&cache, &a, &[]);
+    assert_eq!(c2, 0);
+    assert_eq!(String::from_utf8_lossy(&out2), "A\n");
+    assert!(pa.is_dir(), "thư mục đích phải còn nguyên");
+    let _ = std::fs::remove_dir_all(&cache);
+
+    // (2) VIS_CACHE_DIR trỏ vào tệp thường ⇒ fail-soft, chạy từ nguồn.
+    let pid = std::process::id();
+    let cache2 = std::env::temp_dir().join(format!("vis-cacheint-cachefile-{pid}"));
+    let _ = std::fs::remove_file(&cache2);
+    let _ = std::fs::remove_dir_all(&cache2);
+    std::fs::write(&cache2, b"not a dir").unwrap();
+    let src = std::env::temp_dir().join(format!("vis-cacheint-srcfile-{pid}.vis"));
+    std::fs::write(&src, "fn main():\n    print(\"A\")\n").unwrap();
+    let (c3, out3) = chay(&cache2, &src, &[]);
+    assert_eq!(c3, 0);
+    assert_eq!(String::from_utf8_lossy(&out3), "A\n");
+    assert_eq!(std::fs::read(&cache2).unwrap(), b"not a dir");
+    let _ = std::fs::remove_file(&cache2);
+    let _ = std::fs::remove_file(&src);
+
+    // (3) đích .vbc là FIFO (Unix) ⇒ từ chối ghi, FIFO còn nguyên.
+    #[cfg(unix)]
+    {
+        let (cache3, a3, _) = setup_a("dstfifo");
+        let (c4, _) = chay(&cache3, &a3, &[]);
+        assert_eq!(c4, 0);
+        let p3 = tim_vbc(&cache3)[0].clone();
+        std::fs::remove_file(&p3).unwrap();
+        let st = Command::new("mkfifo").arg(&p3).status().expect("mkfifo");
+        assert!(st.success(), "mkfifo thất bại");
+        let (c5, out5) = chay(&cache3, &a3, &[]);
+        assert_eq!(c5, 0);
+        assert_eq!(String::from_utf8_lossy(&out5), "A\n");
+        use std::os::unix::fs::FileTypeExt;
+        let m = std::fs::symlink_metadata(&p3).unwrap();
+        assert!(m.file_type().is_fifo(), "FIFO phải còn nguyên");
+        let _ = std::fs::remove_dir_all(&cache3);
+    }
 }

@@ -343,14 +343,12 @@ pub fn luu_co_phi(
         return false;
     };
     let pc = dir_c.join(ten);
-    if la_symlink(&pc) {
-        return false;
-    }
-    if std::fs::symlink_metadata(&pc)
-        .map(|m| m.file_type().is_dir())
-        .unwrap_or(false)
-    {
-        return false;
+    // **ST-930**: đích tồn tại phải là file thường — symlink/thư mục/FIFO/thiết bị đều từ chối
+    // (fail-soft: caller biên dịch lại từ nguồn). Gộp kiểm tra lstat một lần.
+    if let Ok(m) = std::fs::symlink_metadata(&pc) {
+        if m.file_type().is_symlink() || !m.is_file() {
+            return false;
+        }
     }
     let nano = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -392,8 +390,17 @@ pub fn luu_co_phi(
         return false;
     }
     if std::fs::rename(&tmp, &pc).is_err() {
-        let _ = std::fs::remove_file(&tmp);
-        return false;
+        // Windows: `rename` từ chối ghi đè đích tồn tại. Chỉ gỡ đích khi nó vẫn là file
+        // thường không-symlink tại thời điểm kiểm tra lại; gỡ symlink bằng remove_file chỉ
+        // xoá chính link nên đua đổi thành symlink cũng an toàn.
+        let ghi_de_duoc = std::fs::symlink_metadata(&pc)
+            .map(|m| m.is_file() && !m.file_type().is_symlink())
+            .unwrap_or(false);
+        if !(ghi_de_duoc && std::fs::remove_file(&pc).is_ok() && std::fs::rename(&tmp, &pc).is_ok())
+        {
+            let _ = std::fs::remove_file(&tmp);
+            return false;
+        }
     }
     #[cfg(unix)]
     if let Ok(d) = std::fs::File::open(&dir_c) {
@@ -420,7 +427,8 @@ pub fn xoa() -> usize {
     for e in ds.flatten() {
         let p = e.path();
         let ten = e.file_name().to_string_lossy().into_owned();
-        if !(ten.ends_with(".vbc") || ten.contains(".tmp")) {
+        let la_tmp_moi = ten.starts_with('.') && ten.contains(".vbc.tmp-");
+        if !(ten.ends_with(".vbc") || ten.ends_with(".vbc.tmp") || la_tmp_moi) {
             continue;
         }
         match std::fs::symlink_metadata(&p) {
