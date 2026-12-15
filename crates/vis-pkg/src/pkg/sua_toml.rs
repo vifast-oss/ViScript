@@ -404,7 +404,10 @@ pub fn ghi_atomic(p: &Path, bytes: &[u8]) -> Result<(), String> {
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_else(|| "vis.toml".to_string());
     let tmp = p.with_file_name(format!(".{ten}.tmp-{}", std::process::id()));
-    std::fs::write(&tmp, bytes).map_err(|e| format!("lỗi ghi `{}`: {e}", tmp.display()))?;
+    std::fs::write(&tmp, bytes).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("lỗi ghi `{}`: {e}", tmp.display())
+    })?;
     std::fs::rename(&tmp, p).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         format!("lỗi đổi tên `{}`: {e}", p.display())
@@ -458,6 +461,31 @@ mod tests {
         let r = xoa_phu_thuoc(multi_dotted, "a");
         // `a = {…}` xoá được cả khối; dòng dotted còn lại tách thành thao tác riêng.
         assert!(r.is_ok(), "{r:?}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn st949_ghi_atomic_don_tmp_khi_write_loi() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static DEM: AtomicUsize = AtomicUsize::new(0);
+        let n = DEM.fetch_add(1, Ordering::Relaxed);
+        let d = std::env::temp_dir().join(format!("vis-st949u4-{}-{n}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let dich = d.join("vis.toml");
+        let tmp = d.join(format!(".vis.toml.tmp-{}", std::process::id()));
+        // Symlink trỏ tới thư mục: `write` mở đích là thư mục ⇒ lỗi, tmp (symlink) phải bị dọn.
+        let thu_muc = d.join("dich_thu_muc");
+        std::fs::create_dir_all(&thu_muc).unwrap();
+        std::os::unix::fs::symlink(&thu_muc, &tmp).unwrap();
+        assert!(ghi_atomic(&dich, b"x = 1\n").is_err());
+        assert!(
+            tmp.symlink_metadata().is_err(),
+            "tmp phải bị dọn khi write lỗi"
+        );
+        assert!(!dich.exists());
+        assert!(thu_muc.is_dir(), "không được đụng thư mục đích của symlink");
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]
