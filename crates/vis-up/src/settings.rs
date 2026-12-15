@@ -184,6 +184,33 @@ fn quote_toml(s: &str) -> String {
     out
 }
 
+/// **ST-1140** — cắt `# comment` ngoài chuỗi; `#` chỉ mở comment khi đứng đầu dòng,
+/// sau khoảng trắng, hoặc ngay sau dấu nháy đóng (giữ `#fragment` của giá trị trần).
+fn cat_comment_ngoai_chuoi(s: &str) -> &str {
+    let b = s.as_bytes();
+    let mut i = 0;
+    let mut trong_nhay = 0u8;
+    while i < b.len() {
+        let c = b[i];
+        if trong_nhay == 0 {
+            if c == b'"' || c == b'\'' {
+                trong_nhay = c;
+            } else if c == b'#'
+                && (i == 0 || b[i - 1].is_ascii_whitespace() || matches!(b[i - 1], b'"' | b'\''))
+            {
+                return &s[..i];
+            }
+        } else if trong_nhay == b'"' && c == b'\\' {
+            i += 2;
+            continue;
+        } else if c == trong_nhay {
+            trong_nhay = 0;
+        }
+        i += 1;
+    }
+    s
+}
+
 fn unquote_toml(s: &str) -> Result<String, String> {
     let s = s.trim();
     if s.len() >= 2 && s.starts_with('"') && s.ends_with('"') {
@@ -198,18 +225,26 @@ fn unquote_toml(s: &str) -> Result<String, String> {
                     Some('n') => out.push('\n'),
                     Some('r') => out.push('\r'),
                     Some('t') => out.push('\t'),
-                    Some('u') => {
-                        let mut hex = String::new();
-                        for _ in 0..4 {
-                            if let Some(h) = chars.next() {
-                                hex.push(h);
-                            }
+                    Some(k @ ('u' | 'U')) => {
+                        let n = if k == 'u' { 4 } else { 8 };
+                        let mut hex = String::with_capacity(n);
+                        for _ in 0..n {
+                            let Some(h) = chars.next() else {
+                                return Err(format!("chuỗi TOML: escape `\\{k}` thiếu chữ số hex"));
+                            };
+                            hex.push(h);
                         }
-                        if let Ok(v) = u32::from_str_radix(&hex, 16) {
-                            if let Some(ch) = char::from_u32(v) {
-                                out.push(ch);
-                            }
+                        if !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+                            return Err(format!("chuỗi TOML: escape `\\{k}{hex}` không hợp lệ"));
                         }
+                        let v = u32::from_str_radix(&hex, 16)
+                            .map_err(|_| format!("chuỗi TOML: escape `\\{k}{hex}` không hợp lệ"))?;
+                        let Some(ch) = char::from_u32(v) else {
+                            return Err(format!(
+                                "chuỗi TOML: escape `\\{k}{hex}` không phải scalar Unicode"
+                            ));
+                        };
+                        out.push(ch);
                     }
                     Some(other) => {
                         out.push('\\');
@@ -252,7 +287,9 @@ fn parse_settings(content: &str) -> Result<Settings, String> {
             ));
         };
         let key = k.trim().trim_matches('"');
-        let val = unquote_toml(v.trim())?;
+        let v_raw = cat_comment_ngoai_chuoi(v).trim();
+        let val =
+            unquote_toml(v_raw).map_err(|e| format!("visup: settings.toml dòng {}: {e}", i + 1))?;
         if in_overrides {
             let raw_key = k.trim();
             let real_key = unquote_toml(raw_key)?;
@@ -362,6 +399,38 @@ mod tests {
         }
         let _ = std::fs::remove_dir_all(&d);
     }
+    #[test]
+    fn st1140_settings_comment_va_escape_unicode() {
+        let st = parse_settings(
+            "default_toolchain = \"stable\" # ghi chu dung\n\
+             dist_server = \"https://a/b#frag\" # c\n\
+             auto_install = true # b\n\
+             [overrides]\n\
+             \"pkg#1\" = \"1.0\" # x\n",
+        )
+        .unwrap();
+        assert_eq!(st.default_toolchain.as_deref(), Some("stable"));
+        assert_eq!(st.dist_server.as_deref(), Some("https://a/b#frag"));
+        assert!(st.auto_install);
+        assert_eq!(st.overrides.get("pkg#1").map(String::as_str), Some("1.0"));
+        let bare = parse_settings("dist_server = http://a/b#frag\n").unwrap();
+        assert_eq!(bare.dist_server.as_deref(), Some("http://a/b#frag"));
+        let space = parse_settings("default_toolchain = \"stable\"#c\n").unwrap();
+        assert_eq!(space.default_toolchain.as_deref(), Some("stable"));
+        for bad in [
+            "default_toolchain = \"1.0.\\uD800\"\n",
+            "default_toolchain = \"\\uZZZZ\"\n",
+            "default_toolchain = \"\\u12\"\n",
+            "default_toolchain = \"\\U00110000\"\n",
+            "default_toolchain = \"\\U0001F60\"\n",
+        ] {
+            let e = parse_settings(bad).unwrap_err();
+            assert!(e.contains("dòng 1"), "{bad:?}: {e}");
+        }
+        let ok = parse_settings("default_toolchain = \"\\U0001F600\"\n").unwrap();
+        assert_eq!(ok.default_toolchain.as_deref(), Some("😀"));
+    }
+
     #[test]
     fn st1019_load_chan_qua_tran_va_symlink() {
         let d = std::env::temp_dir().join(format!("visup-st1019-{}", std::process::id()));
