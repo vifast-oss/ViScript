@@ -60,6 +60,7 @@ pub(super) fn chay(
     strict: bool,
     caps: &[String],
     timeout_han: Option<u64>,
+    lang: Option<vis_diag::Lang>,
 ) -> (i32, String, String, bool) {
     let mut c = Command::new(std::env::current_exe().unwrap_or_else(|_| PathBuf::from("vis")));
     dat_path_tro_giup(&mut c);
@@ -78,6 +79,9 @@ pub(super) fn chay(
     c.arg("--no-cache");
     if !vm {
         c.arg("--interp");
+    }
+    if let Some(l) = lang {
+        c.arg("--lang").arg(l.as_str());
     }
     c.arg(ca);
     chay_theo_han(&mut c, timeout_han)

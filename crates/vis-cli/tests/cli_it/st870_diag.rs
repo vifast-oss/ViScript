@@ -240,6 +240,53 @@ fn st870_ngon_ngu_chan_doan_va_trap() {
 }
 
 #[test]
+fn st956_test_bench_lang_chuyen_tiep_va_exit2() {
+    let d = tmp_dir("lang-testbench");
+    let t = d.join("t.vis");
+    std::fs::write(&t, "test fn am():\n    let xs = [1]\n    print(xs[-1])\n").expect("ghi");
+    let tp = t.to_str().unwrap();
+    let (c, o, e) = vis(&["test", "--no-strict-caps", "--lang", "en", tp]);
+    assert_eq!(c, 1, "{o}{e}");
+    let all = format!("{o}{e}");
+    assert!(all.contains("negative index"), "thiếu bản dịch en: {all}");
+    assert!(!all.contains("chỉ số âm"), "còn tiếng Việt: {all}");
+    let (c, o, e) = vis(&["test", "--no-strict-caps", tp]);
+    assert_eq!(c, 1, "{o}{e}");
+    assert!(
+        format!("{o}{e}").contains("chỉ số âm"),
+        "mặc định phải giữ tiếng Việt: {o}{e}"
+    );
+    for args in [vec!["test", "--lang"], vec!["test", "--lang", "xx"]] {
+        let (c, _o, e) = vis(&args);
+        assert_eq!(c, 2, "{args:?}: {e}");
+        assert!(e.contains("--lang"), "{args:?}: {e}");
+    }
+    let b = d.join("b.vis");
+    std::fs::write(&b, "bench fn am():\n    let xs = [1]\n    print(xs[-1])\n").expect("ghi");
+    let (c, o, e) = vis(&[
+        "bench",
+        "--no-strict-caps",
+        "--lang",
+        "en",
+        "--warmup",
+        "0",
+        "--iters",
+        "1",
+        "--samples",
+        "1",
+        b.to_str().unwrap(),
+    ]);
+    assert_ne!(c, 0, "{o}{e}");
+    let all = format!("{o}{e}");
+    assert!(
+        all.contains("negative index"),
+        "bench thiếu bản dịch en: {all}"
+    );
+    assert!(!all.contains("chỉ số âm"), "bench còn tiếng Việt: {all}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn st870_long_help_zh_ko_va_explain() {
     for ma in ["VS0101", "VS0201", "VS0417", "VS0418", "VS0503", "VS0701"] {
         let (c, en, e) = vis(&["explain", "--long", "--lang", "en", ma]);

@@ -9,7 +9,7 @@ use super::*;
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--timeout <ms>] [--json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp]");
+    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--timeout <ms>] [--json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [--lang vi|en|ja|zh|ko] [thư mục|tệp]");
     s.push('\n');
     s.push_str("  --filter <substr>: chỉ chạy ca có tên `test fn` hoặc đường dẫn hiển thị chứa <substr> (phân biệt hoa/thường); chuỗi rỗng hoặc không khớp ⇒ `1..0`, exit 0
   --list: chỉ in tên các ca đã chọn (mỗi dòng), không chạy; --list --json in {{\"tests\":[…]}}.");
@@ -82,6 +82,7 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut jobs: Option<usize> = None;
     // **VD-270**: `--slowest <N>` — in N đơn vị chậm nhất ra stderr sau TAP/JSON.
     let mut slowest: Option<usize> = None;
+    let mut lang: Option<vis_diag::Lang> = None;
     let mut duong: Option<PathBuf> = None;
     let mut i = 0;
     while i < args.len() {
@@ -102,6 +103,18 @@ pub fn run(args: &[String]) -> ExitCode {
             }
             "--no-strict-caps" => {
                 strict = false;
+            }
+            "--lang" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis test: `--lang` cần một đối số");
+                    return ExitCode::from(2);
+                };
+                let Some(l) = vis_diag::Lang::parse(v) else {
+                    eprintln!("vis test: `--lang` không hợp lệ: `{v}` (vi|en|ja|zh|ko)");
+                    return ExitCode::from(2);
+                };
+                lang = Some(l);
+                i += 1;
             }
             "--json" => json_ra = true,
             "--json-out" => {
@@ -452,6 +465,7 @@ pub fn run(args: &[String]) -> ExitCode {
         repeat,
         jobs: jobs.unwrap_or(1),
         fail_fast,
+        lang,
     };
     let ket_qua = if cfg.jobs <= 1 {
         chay_tuan_tu(&ca, &cfg)

@@ -33,7 +33,7 @@ const TRAN_SAMPLES: u64 = 10_000;
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis bench [--interp] [--strict-caps|--no-strict-caps] [--cap <spec>] [--filter <substr>] [--list] [--json] [--json-out <path>] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp]\n");
+    s.push_str("dùng: vis bench [--interp] [--strict-caps|--no-strict-caps] [--cap <spec>] [--lang vi|en|ja|zh|ko] [--filter <substr>] [--list] [--json] [--json-out <path>] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp]\n");
     s.push_str("  --warmup <N>: số vòng khởi động trước mỗi mẫu (mặc định 2)\n");
     s.push_str("  --iters <N>: số vòng cố định mỗi mẫu; bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu\n");
     s.push_str("  --samples <N>: số mẫu mỗi bench (mặc định 5, tối đa 10000)\n");
@@ -224,6 +224,7 @@ fn chay_mau(
     caps: &[String],
     warmup: u64,
     iters: u64,
+    lang: Option<vis_diag::Lang>,
 ) -> Result<u64, String> {
     let mut c = Command::new(std::env::current_exe().unwrap_or_else(|_| PathBuf::from("vis")));
     c.arg("run").arg("--no-cache");
@@ -237,6 +238,9 @@ fn chay_mau(
     }
     for cap in caps {
         c.arg("--cap").arg(cap);
+    }
+    if let Some(l) = lang {
+        c.arg("--lang").arg(l.as_str());
     }
     c.arg("--bench-entry")
         .arg(&bai.ten)
@@ -377,6 +381,7 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut warmup: u64 = 2;
     let mut iters: Option<u64> = None;
     let mut samples: u64 = 5;
+    let mut lang: Option<vis_diag::Lang> = None;
     let mut duong: Option<PathBuf> = None;
     let mut i = 0;
     while i < args.len() {
@@ -390,6 +395,18 @@ pub fn run(args: &[String]) -> ExitCode {
                     return usage();
                 };
                 caps.push(v.clone());
+                i += 1;
+            }
+            "--lang" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis bench: `--lang` cần một đối số");
+                    return usage();
+                };
+                let Some(l) = vis_diag::Lang::parse(v) else {
+                    eprintln!("vis bench: `--lang` không hợp lệ: `{v}` (vi|en|ja|zh|ko)");
+                    return usage();
+                };
+                lang = Some(l);
                 i += 1;
             }
             "--filter" => {
@@ -503,13 +520,13 @@ pub fn run(args: &[String]) -> ExitCode {
             let n_iters = match iters {
                 Some(n) => n,
                 None => {
-                    let mot = chay_mau(b, vm, strict, &caps, warmup, 1)?;
+                    let mot = chay_mau(b, vm, strict, &caps, warmup, 1, lang)?;
                     (MUC_TIEU_NS / mot.max(1)).clamp(1, TRAN_ITERS)
                 }
             };
             let mut per: Vec<u64> = Vec::with_capacity(samples as usize);
             for _ in 0..samples {
-                let ns = chay_mau(b, vm, strict, &caps, warmup, n_iters)?;
+                let ns = chay_mau(b, vm, strict, &caps, warmup, n_iters, lang)?;
                 per.push(ns / n_iters);
             }
             per.sort_unstable();

@@ -68,6 +68,9 @@ fn chay_mot_lan(
         if !cfg.vm {
             c.arg("--interp");
         }
+        if let Some(l) = cfg.lang {
+            c.arg("--lang").arg(l.as_str());
+        }
         c.arg("--test-entry").arg(ten_test);
         c.arg(p);
         let (code, _out, stderr, qua_han) = chay_theo_han(&mut c, cfg.timeout_han);
@@ -89,7 +92,8 @@ fn chay_mot_lan(
     let err = p.with_extension("err");
     let trap = p.with_extension("trap");
     let prefix = p.with_extension("out_prefix");
-    let (code, out, stderr, qua_han) = chay(p, cfg.vm, cfg.strict, cfg.caps, cfg.timeout_han);
+    let (code, out, stderr, qua_han) =
+        chay(p, cfg.vm, cfg.strict, cfg.caps, cfg.timeout_han, cfg.lang);
     // **VD-270**: hạn thắng mọi kỳ vọng `.err`/`.out`; cùng câu với nhánh `test fn`.
     if qua_han {
         let ms = cfg.timeout_han.unwrap_or(0);
@@ -195,6 +199,7 @@ pub(super) struct CauHinhChay<'a> {
     pub(super) repeat: usize,
     pub(super) jobs: usize,
     pub(super) fail_fast: bool,
+    pub(super) lang: Option<vis_diag::Lang>,
 }
 
 /// **VD-270**: chạy **tuần tự** mọi đơn vị (hành vi cũ, `--jobs 1`) — `--fail-fast` dừng **trước**
