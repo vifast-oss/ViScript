@@ -26,21 +26,23 @@ pub fn vi_tri_utf16(text: &str, byte: usize) -> (u32, u32) {
 
 /// `(line0, char0)` UTF-16 → byte offset (đầu đơn vị UTF-16) — dùng ở `server/run.rs`.
 /// Toạ độ vượt dòng ⇒ trả **byte cuối dòng** (hoặc `text.len()` nếu vượt tệp).
+/// **ST-1162**: `character` rơi giữa cặp surrogate UTF-16 ⇒ kẹp về **đầu** ký tự đó (khớp `sua.rs`).
 pub fn byte_tu_vi_tri(text: &str, line: u32, character: u32) -> usize {
     let mut l = 0u32;
     let mut c = 0u32;
     for (i, ch) in text.char_indices() {
-        if l == line && c >= character {
-            return i;
-        }
-        if ch == '\n' {
-            if l == line {
+        if l == line {
+            if c >= character || ch == '\n' {
                 return i;
             }
+            let w = ch.len_utf16() as u32;
+            if c.saturating_add(w) > character {
+                return i;
+            }
+            c += w;
+        } else if ch == '\n' {
             l += 1;
             c = 0;
-        } else if l == line {
-            c += ch.len_utf16() as u32;
         }
     }
     text.len()
@@ -124,6 +126,14 @@ mod tests {
     }
 
     /// Nhiều dòng: dòng 2 bắt đầu sau `\n`; `character` vượt dòng ⇒ byte cuối dòng.
+    #[test]
+    fn st1162_giua_surrogate_kep_dau() {
+        assert_eq!(byte_tu_vi_tri("😀a", 0, 1), 0);
+        assert_eq!(byte_tu_vi_tri("😀a", 0, 2), 4);
+        assert_eq!(byte_tu_vi_tri("x😀y", 0, 2), 1);
+        assert_eq!(byte_tu_vi_tri("x😀y", 0, 3), 5);
+    }
+
     #[test]
     fn nhieu_dong() {
         let t = "a\nbb\nc";
