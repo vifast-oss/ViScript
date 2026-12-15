@@ -60,7 +60,12 @@ fn main():
                     print("as_str-text=" + str(sqlite.as_str(rs.rows[0][1])))
                     print("as_str-int=" + str(sqlite.as_str(rs.rows[0][0])))
                     print("as_float-int=" + str(sqlite.as_float(rs.rows[0][0])))
+                    print("as_bool-1=" + str(sqlite.as_bool(SqlValue.Integer(1))))
+                    print("as_bool-2=" + str(sqlite.as_bool(SqlValue.Integer(2))))
                     print("row_maps-a=" + str(sqlite.as_int(sqlite.row_maps(rs)[0]["a"])))
+                    match sqlite.row_map(rs, 0):
+                        Some(m): print("row_map-a=" + str(sqlite.as_int(m["a"])))
+                        None: print("row_map-a=None")
                 Err(e): print("query loi {e.message}")
             match sqlite.query_one(h, "SELECT a FROM t WHERE a = ?", [SqlValue.Integer(9)]):
                 Ok(rs): print("q0={rs.rows.len()}")
@@ -74,6 +79,13 @@ fn main():
             match sqlite.execute_batch(h, "INSERT INTO t (a, b) VALUES (2, 'hai'); INSERT INTO t (a, b) VALUES (3, 'ba');"):
                 Ok(n): print("batch n={n}")
                 Err(e): print("batch loi {e.message}")
+            let tx_ok = fn() -> Result[int, Error]:
+                let _ = sqlite.execute(h, "INSERT INTO t (a, b) VALUES (6, 'sau')", [])?
+                Ok(6)
+            match sqlite.transaction(h, tx_ok):
+                Ok(n): print("tx-auto-ok={n}")
+                Err(e): print("tx-auto loi {e.message}")
+            print("tx-auto-in={sqlite.in_transaction(h)}")
             match sqlite.begin(h):
                 Ok(_): print("begin1 ok")
                 Err(e): print("begin1 loi {e.message}")
@@ -151,26 +163,31 @@ fn sqlite_dml_va_giao_dich_parity() {
             "as_str-text=Some(mot)",
             "as_str-int=None",
             "as_float-int=None",
+            "as_bool-1=Some(true)",
+            "as_bool-2=None",
             "row_maps-a=Some(1)",
+            "row_map-a=Some(1)",
             "q0=0",
             "q1=1 int(1)",
             "explain cols=[id, parent, notused, detail] co-plan=true",
             "batch n=2",
+            "tx-auto-ok=6",
+            "tx-auto-in=Ok(false)",
             "begin1 ok",
             "tx1=Ok(true)",
             "ins-tx n=1",
             "tx1b=Ok(true)",
             "rollback ok",
-            "tx2=Ok(false) dem=Integer(3)",
+            "tx2=Ok(false) dem=Integer(4)",
             "commit ok",
-            "tx3=Ok(false) dem=Integer(4)",
+            "tx3=Ok(false) dem=Integer(5)",
             "begin-long bi chan",
             "commit-ngoai bi chan",
             "sql-sai lỗi SQL (execute) (mã SQLite 1 — SqlError)",
             "thieu-param SQL cần 2 tham số, được 1",
             "thua-param SQL cần 0 tham số, được 1",
-            "delete n=4",
-            "changes-cuoi=Ok(4)",
+            "delete n=5",
+            "changes-cuoi=Ok(5)",
             "close ok",
             "sau-close handle đã đóng",
             "mo-thieu-tep bi chan",

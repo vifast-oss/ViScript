@@ -23,8 +23,8 @@ use self::net_http::{SRC_HTTP, SRC_NET, SRC_NET_CLIENT};
 use self::sqlite::{SRC_SQLITE_DML, SRC_SQLITE_META};
 static DEM: AtomicU32 = AtomicU32::new(0);
 
-/// 108 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
-pub const HOST_69: [&str; 108] = [
+/// 111 hàm host bắt buộc phủ — khoá với `StdId::ALL` bằng test `phu_du_83_ham_host`.
+pub const HOST_69: [&str; 111] = [
     // fs (29 — VD-637 remove_dir/remove_all; VD-644 modified; VD-654 write_lines; VD-898 read_lines_stream)
     "fs.append",
     "fs.canonicalize",
@@ -69,10 +69,11 @@ pub const HOST_69: [&str; 108] = [
     "http.put",
     "http.request",
     "http.request_timeout",
-    // sqlite (32 — VD-654 as_int; VD-656 as_str/as_float; VD-663 row_maps)
+    // sqlite (35 — VD-654 as_int; VD-656 as_str/as_float; VD-663 row_maps; VD-900 transaction/as_bool/row_map)
     "sqlite.application_id",
     "sqlite.as_int",
     "sqlite.as_str",
+    "sqlite.as_bool",
     "sqlite.as_float",
     "sqlite.begin",
     "sqlite.changes",
@@ -97,10 +98,12 @@ pub const HOST_69: [&str; 108] = [
     "sqlite.query_one",
     "sqlite.rollback",
     "sqlite.row_maps",
+    "sqlite.row_map",
     "sqlite.schema_sql",
     "sqlite.schema_version",
     "sqlite.table_exists",
     "sqlite.tables",
+    "sqlite.transaction",
     "sqlite.user_version",
     // net (10)
     "net.accept",
@@ -368,7 +371,7 @@ fn phu_du_83_ham_host() {
     tu_all.sort_unstable();
     let mut bang = HOST_69.to_vec();
     bang.sort_unstable();
-    assert_eq!(tu_all.len(), 108, "StdId host phải đúng 108: {tu_all:?}");
+    assert_eq!(tu_all.len(), 111, "StdId host phải đúng 111: {tu_all:?}");
     assert_eq!(bang, tu_all, "bảng HOST_69 lệch StdId::ALL");
 }
 

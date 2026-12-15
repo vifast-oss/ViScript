@@ -257,7 +257,7 @@ pub(crate) mod chung {
             Ty::ListStr => {
                 matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Str(_))))
             }
-            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool | Ty::FnHttpReqResp => {
+            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool | Ty::FnHttpReqResp | Ty::FnResult => {
                 matches!(a, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_))
             }
             // **ST-33: `std.fs` trả `Result[..]` — kiểu **trả**, không dùng để kiểm đối số.
@@ -297,6 +297,7 @@ pub(crate) mod chung {
             // **Sóng 125 (VD-522)**: `Result[map[str, str], Error]` là kiểu **trả** của `url.parse`.
             | Ty::ResultMapStrErr
             | Ty::ResultMapStrIntErr
+            | Ty::ResultVarErr
             // **Sóng 132 (VD-529)** — `bool?`/`Json?`/`list[Json]?`/`map[str,Json]?` là kiểu trả.
             | Ty::OptBool
             | Ty::OptJson

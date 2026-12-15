@@ -290,7 +290,8 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::SqliteIndexColumns | StdId::SqlitePrimaryKeys
         | StdId::SqliteSchemaVersion | StdId::SqliteUserVersion
         | StdId::SqliteApplicationId | StdId::SqliteDataVersion
-        | StdId::SqliteJournalMode | StdId::SqliteDatabaseList => dispatch::sqlite::goi(host, id, args, span),
+        | StdId::SqliteJournalMode | StdId::SqliteDatabaseList
+        | StdId::SqliteTransaction | StdId::SqliteAsBool | StdId::SqliteRowMap => dispatch::sqlite::goi(host, id, args, span),
         StdId::CryptoSha256
         | StdId::CryptoSha256Bytes
         | StdId::CryptoHmacSha256

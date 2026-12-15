@@ -36,7 +36,13 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
             // còn lại **mọi** tham số phải hạ được (tổng).
             if matches!(
                 p,
-                Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool | Ty::FnHttpReqResp
+                Ty::FnKhoa
+                    | Ty::FnStr
+                    | Ty::FnBool
+                    | Ty::Fn2
+                    | Ty::Fn2Bool
+                    | Ty::FnHttpReqResp
+                    | Ty::FnResult
             ) {
                 assert_eq!(p.sang_type(), Type::Error);
                 continue;
@@ -61,12 +67,13 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     assert_eq!(
         FUNCS.len(),
         // ST-793/VD-827: 417→419 (`list.min_max`, `map.values_sorted`); ST-842/VD-875: 419→420
-        // (`http.resp_bytes`); ST-875/VD-899: 427→446 (7 `bit.*` + 12 `bytes.*` endian, 28 module);
+        // (`http.resp_bytes`); ST-876/VD-900: 446→449 (`sqlite.transaction`, `sqlite.as_bool`,
+        // `sqlite.row_map`); ST-875/VD-899: 427→446 (7 `bit.*` + 12 `bytes.*` endian, 28 module);
         // ST-874/VD-898: 424→427 (`fs.read_lines_stream`, `csv.stream`,
         // `json.decode_lines_stream`); ST-873/VD-896: 420→424 (`fs.read_raw`, `fs.write_raw`,
         // `proc.run_out`, `proc.run_with_out`).
-        446,
-        "bảng chữ ký phải đủ 446 hàm (ST-875/VD-899)"
+        449,
+        "bảng chữ ký phải đủ 449 hàm (ST-876/VD-900)"
     );
 }
 

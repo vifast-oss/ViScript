@@ -604,6 +604,10 @@ std_registry! {
     BytesWriteU32Be => "bytes.write_u32_be": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::ResultBytesErr,
     BytesWriteU64Le => "bytes.write_u64_le": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::ResultBytesErr,
     BytesWriteU64Be => "bytes.write_u64_be": [Ty::Bytes, Ty::Int, Ty::Int] -> Ty::ResultBytesErr,
+    // ----- ST-876 (VD-900): SQLite transaction + as_bool + row_map -----
+    SqliteTransaction => "sqlite.transaction": [Ty::Str, Ty::FnResult] -> Ty::ResultVarErr,
+    SqliteAsBool => "sqlite.as_bool": [Ty::SqlValue] -> Ty::OptBool,
+    SqliteRowMap => "sqlite.row_map": [Ty::RowSet, Ty::Int] -> Ty::Opt(&Ty::Map(&Ty::Str, &Ty::SqlValue)),
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

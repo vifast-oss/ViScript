@@ -222,6 +222,8 @@ mod st873_stdlib;
 mod st874_stream_io;
 #[path = "stdlib_it/st875_bit_bytes.rs"]
 mod st875_bit_bytes;
+#[path = "stdlib_it/st876_sqlite.rs"]
+mod st876_sqlite;
 #[path = "stdlib_it/vd270_str_is_ascii.rs"]
 mod vd270_str_is_ascii;
 #[path = "stdlib_it/vd270_str_strip.rs"]

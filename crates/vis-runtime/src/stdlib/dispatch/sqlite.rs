@@ -295,6 +295,95 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 _ => Ok(Value::none()),
             }
         }
+        // **ST-876 (VD-900)** — transaction tự COMMIT/ROLLBACK quanh callback; trả lại đúng
+        // `Result[T, Error]` của callback (T bất kỳ, kể cả `()`).
+        StdId::SqliteTransaction => {
+            let h = chuoi(name, &args[0], 0, span)?.to_string();
+            let cb = &args[1];
+            if !matches!(cb, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_)) {
+                return Err(loi(
+                    format!("`{name}`: đối số 2 phải là hàm `fn() -> Result[T, Error]`"),
+                    span,
+                ));
+            }
+            let trong = {
+                let Some(db) = host.db() else {
+                    return Err(khong_host(name, span));
+                };
+                db.db_in_transaction(&h)
+            };
+            match hop_nhat_fs(trong.map(Value::Bool), span)? {
+                Value::Bool(true) => {
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!("`{name}`: đã ở trong giao dịch, không hỗ trợ lồng"),
+                        None,
+                    )));
+                }
+                _ => {}
+            }
+            {
+                let Some(db) = host.db() else {
+                    return Err(khong_host(name, span));
+                };
+                if let Err(e) = db.db_execute(&h, "BEGIN", &[]) {
+                    return hop_nhat_fs(Err(e), span);
+                }
+            }
+            let kq = host.call(cb, Vec::new(), span);
+            let rollback = |host: &mut dyn Host| {
+                if let Some(db) = host.db() {
+                    let _ = db.db_execute(&h, "ROLLBACK", &[]);
+                }
+            };
+            match kq {
+                Err(abort) => {
+                    rollback(host);
+                    Err(abort)
+                }
+                Ok(v) => match v.as_enum() {
+                    Some((e, variant, ag)) if e == "Result" && variant == "Ok" && ag.len() == 1 => {
+                        let Some(db) = host.db() else {
+                            return Err(khong_host(name, span));
+                        };
+                        match db.db_execute(&h, "COMMIT", &[]) {
+                            Ok(_) => Ok(v.clone()),
+                            Err(e) => {
+                                rollback(host);
+                                hop_nhat_fs(Err(e), span)
+                            }
+                        }
+                    }
+                    Some((e, variant, ag))
+                        if e == "Result" && variant == "Err" && ag.len() == 1 =>
+                    {
+                        let _ = ag;
+                        rollback(host);
+                        Ok(v.clone())
+                    }
+                    _ => {
+                        rollback(host);
+                        Err(loi(
+                            format!("`{name}`: callback phải trả `Result[T, Error]`"),
+                            span,
+                        ))
+                    }
+                },
+            }
+        }
+        // **ST-876 (VD-900)** — `SqlValue.Integer(0|1)` → `bool?`; khác/null ⇒ `None`.
+        StdId::SqliteAsBool => {
+            let Some((e, variant, a)) = args[0].as_enum() else {
+                return Err(loi(format!("`{name}`: đối số cần `SqlValue`"), span));
+            };
+            if e != "SqlValue" {
+                return Err(loi(format!("`{name}`: đối số cần `SqlValue`"), span));
+            }
+            match (variant.as_str(), a.first()) {
+                ("Integer", Some(Value::Int(0))) => Ok(Value::opt(Some(Value::Bool(false)))),
+                ("Integer", Some(Value::Int(1))) => Ok(Value::opt(Some(Value::Bool(true)))),
+                _ => Ok(Value::none()),
+            }
+        }
         // **ST-594 (VD-663)**: `RowSet` → `list[map[str, SqlValue]]`; hàng ngắn pad
         // `SqlValue.Null()`; cột trùng last-wins theo `VisMap::from_pairs`.
         StdId::SqliteRowMaps => {
@@ -304,35 +393,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             if rec.name != "RowSet" {
                 return Err(loi(format!("`{name}`: đối số cần `RowSet`"), span));
             }
-            let mut cols: Vec<String> = Vec::new();
-            let mut rows: Vec<Vec<Value>> = Vec::new();
-            for (k, v) in &rec.fields {
-                match k.as_str() {
-                    "columns" => {
-                        let Value::List(xs) = v else {
-                            return Err(loi(format!("`{name}`: `RowSet.columns` hỏng"), span));
-                        };
-                        for x in xs.iter() {
-                            let Value::Str(s) = x else {
-                                return Err(loi(format!("`{name}`: tên cột phải là `str`"), span));
-                            };
-                            cols.push(s.clone());
-                        }
-                    }
-                    "rows" => {
-                        let Value::List(xs) = v else {
-                            return Err(loi(format!("`{name}`: `RowSet.rows` hỏng"), span));
-                        };
-                        for r in xs.iter() {
-                            let Value::List(fs) = r else {
-                                return Err(loi(format!("`{name}`: hàng phải là `list`"), span));
-                            };
-                            rows.push(fs.to_vec());
-                        }
-                    }
-                    _ => {}
-                }
-            }
+            let (cols, rows) = rowset_parts(rec, name, span)?;
             let null = || Value::enum_val("SqlValue", "Null", Vec::new());
             let mut out = Vec::with_capacity(rows.len());
             for r in rows {
@@ -345,6 +406,67 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             Ok(Value::list(out))
         }
+        // **ST-876 (VD-900)** — hàng `i` của `RowSet` dạng `map[str, SqlValue]?` (âm/vượt
+        // biên ⇒ `None`; pad `SqlValue.Null()`, cột trùng last-wins như `row_maps`).
+        StdId::SqliteRowMap => {
+            let Some(rec) = args[0].as_record() else {
+                return Err(loi(format!("`{name}`: đối số cần `RowSet`"), span));
+            };
+            if rec.name != "RowSet" {
+                return Err(loi(format!("`{name}`: đối số cần `RowSet`"), span));
+            }
+            let Value::Int(idx) = &args[1] else {
+                unreachable!("`{name}`: đối số 2 đã được kiểm là int")
+            };
+            let (cols, rows) = rowset_parts(rec, name, span)?;
+            let Some(r) = usize::try_from(*idx).ok().and_then(|i| rows.get(i)) else {
+                return Ok(Value::none());
+            };
+            let null = || Value::enum_val("SqlValue", "Null", Vec::new());
+            let mut pairs = Vec::with_capacity(cols.len());
+            for (i, c) in cols.iter().enumerate() {
+                let v = r.get(i).cloned().unwrap_or_else(&null);
+                pairs.push((Value::Str(c.clone()), v));
+            }
+            Ok(Value::opt(Some(Value::map(pairs))))
+        }
         _ => unreachable!("dispatch::sqlite::goi chỉ nhận StdId::Sqlite*"),
     }
+}
+
+fn rowset_parts(
+    rec: &vis_core::value::VisRecord,
+    name: &str,
+    span: Span,
+) -> R<(Vec<String>, Vec<Vec<Value>>)> {
+    let mut cols = Vec::new();
+    let mut rows = Vec::new();
+    for (k, v) in &rec.fields {
+        match k.as_str() {
+            "columns" => {
+                let Value::List(xs) = v else {
+                    return Err(loi(format!("`{name}`: `RowSet.columns` hỏng"), span));
+                };
+                for x in xs.iter() {
+                    let Value::Str(s) = x else {
+                        return Err(loi(format!("`{name}`: tên cột phải là `str`"), span));
+                    };
+                    cols.push(s.clone());
+                }
+            }
+            "rows" => {
+                let Value::List(xs) = v else {
+                    return Err(loi(format!("`{name}`: `RowSet.rows` hỏng"), span));
+                };
+                for r in xs.iter() {
+                    let Value::List(fs) = r else {
+                        return Err(loi(format!("`{name}`: hàng phải là `list`"), span));
+                    };
+                    rows.push(fs.to_vec());
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok((cols, rows))
 }

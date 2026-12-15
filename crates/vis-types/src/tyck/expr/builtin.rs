@@ -81,6 +81,38 @@ impl<'a> Checker<'a> {
         let mut ham: Vec<(usize, Type)> = Vec::new();
         for (i, (that, mong)) in tys.iter().zip(sig.params.iter()).enumerate() {
             // Ngoại lệ **có ghi**: khoá `sort_by` (lambda chưa chú thích) — tầng chạy kiểm (ST-56).
+            if matches!(mong, vis_hir::stdlib::Ty::FnResult) {
+                if let Type::Fn(params, ret) = that {
+                    if !params.is_empty() {
+                        self.diag(
+                            ARG_COUNT,
+                            format!("`std.{ngan}`: callback cần 0 tham số"),
+                            args[i].span(),
+                        );
+                    }
+                    match &**ret {
+                        Type::Result(ok, _) if !ok.is_error_or_unknown() => {
+                            self.hop_nhat(
+                                &vis_hir::stdlib::Ty::Var(0).sang_type(),
+                                ok,
+                                &gens,
+                                &mut bang,
+                                &format!("std.{ngan} (callback trả Ok)"),
+                                args[i].span(),
+                            );
+                        }
+                        Type::Result(_, _) | Type::Error => {}
+                        _ => {
+                            self.diag(
+                                MISMATCH,
+                                format!("`std.{ngan}`: callback phải trả `Result[T, Error]`"),
+                                args[i].span(),
+                            );
+                        }
+                    }
+                }
+                continue;
+            }
             if matches!(
                 mong,
                 vis_hir::stdlib::Ty::FnKhoa

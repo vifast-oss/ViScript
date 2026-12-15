@@ -66,6 +66,11 @@ pub enum Ty {
     /// **ST-732a** — handler `fn(HttpReq) -> HttpResp`; hạ `Type::Error` (tầng chạy kiểm như
     /// `FnKhoa`/`Fn2`).
     FnHttpReqResp,
+    /// **ST-876 (VD-900)** — callback `fn() -> Result[T, Error]` của `sqlite.transaction`; hạ
+    /// `Type::Error` (tầng chạy kiểm như các callback khác).
+    FnResult,
+    /// **ST-876 (VD-900)** — `Result[T, Error]` trả bởi `sqlite.transaction` (T buộc từ callback).
+    ResultVarErr,
     /// Bản ghi dựng sẵn `Error` (VD-222 điểm 2–3) — `RecId(0)` trong mọi bảng.
     Error,
     /// Enum dựng sẵn `Json` (VD-222 điểm 4) — `EnumId(0)` trong mọi bảng.
@@ -344,9 +349,17 @@ impl Ty {
             Ty::Unit => Type::Unit,
             // Closure chưa suy kiểu hai chiều (VS0 nợ, xem JOURNAL ST-26) ⇒ vẫn **không** kiểm tĩnh
             // ở tyck; tầng chạy kiểm "gọi được" và "khoá trả `int` **hoặc** `str`" (VS0501, ST-56).
-            Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool | Ty::FnHttpReqResp => {
-                Type::Error
-            }
+            Ty::FnKhoa
+            | Ty::FnStr
+            | Ty::FnBool
+            | Ty::Fn2
+            | Ty::Fn2Bool
+            | Ty::FnHttpReqResp
+            | Ty::FnResult => Type::Error,
+            Ty::ResultVarErr => Type::Result(
+                Box::new(Self::Var(0).sang_type()),
+                Box::new(Self::Error.sang_type()),
+            ),
         }
     }
 
@@ -424,6 +437,8 @@ impl Ty {
             Ty::ResultHttpRespErr => "Result[HttpResp, Error]",
             Ty::HttpReq => "HttpReq",
             Ty::FnHttpReqResp => "fn(HttpReq) -> HttpResp",
+            Ty::FnResult => "fn() -> Result[T, Error]",
+            Ty::ResultVarErr => "Result[T, Error]",
             Ty::Var(_) => "biến kiểu",
             Ty::List(_) => "list",
             // **ST-516 S2**: tên thô cho biến thể mới — **không** dùng để in chữ ký
@@ -458,6 +473,8 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::ResultHttpRespErr => "Result[HttpResp, Error]".to_string(),
         Ty::HttpReq => "HttpReq".to_string(),
         Ty::FnHttpReqResp => "fn(HttpReq) -> HttpResp".to_string(),
+        Ty::FnResult => "fn() -> Result[T, Error]".to_string(),
+        Ty::ResultVarErr => "Result[T, Error]".to_string(),
         Ty::Opt(t) => format!("{}?", ten_ty(t)),
         Ty::Set(t) => format!("set[{}]", ten_ty(t)),
         Ty::Stream(t) => format!("stream[{}]", ten_ty(t)),
