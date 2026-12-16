@@ -455,6 +455,38 @@ fn phuong_thuc_ngoai_tap_bao_vs0501() {
     );
 }
 
+/// ST-1270: `with` trên giá trị không phải bản ghi (bỏ tyck — interp-only path).
+#[test]
+fn with_tren_khong_phai_ban_ghi_bao_vs0501() {
+    let src = "let x = 1\nlet y = x with a: 2\nprint(y)";
+    let p = parse(src, Mode::Script);
+    let h = lower(&p.cst, &lex(src, Mode::Script));
+    let out = run(src, &h.hir, &h.symbols, &h.types, &[]);
+    assert_eq!(out.codes(), ["VS0501"], "{:?}", out.diagnostics);
+    assert!(
+        out.diagnostics[0].message.contains("`with` cần bản ghi"),
+        "{:?}",
+        out.diagnostics[0].message
+    );
+}
+
+/// ST-1270: `with` thiếu trường (bỏ tyck — interp-only path).
+#[test]
+fn with_thieu_truong_bao_vs0501() {
+    let src = "let p = { a: 1 }\nlet q = p with b: 2\nprint(q)";
+    let p = parse(src, Mode::Script);
+    let h = lower(&p.cst, &lex(src, Mode::Script));
+    let out = run(src, &h.hir, &h.symbols, &h.types, &[]);
+    assert_eq!(out.codes(), ["VS0501"], "{:?}", out.diagnostics);
+    assert!(
+        out.diagnostics[0]
+            .message
+            .contains("bản ghi không có trường `b`"),
+        "{:?}",
+        out.diagnostics[0].message
+    );
+}
+
 /// Tiêu chí ST-13: ≥ **60** ca — giảm là đỏ.
 #[test]
 fn du_60_ca() {
