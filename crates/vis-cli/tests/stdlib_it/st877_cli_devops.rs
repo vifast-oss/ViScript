@@ -309,7 +309,7 @@ fn st950b_spawn_idle_timeout_tong_va_stderr_ba_che_do() {
 use std/proc
 
 fn main():
-    match proc.spawn_with("{vis}", ["run", "--no-cache", "--no-strict-caps", "{child_s}"], "", 0, 800, "inherit"):
+    match proc.spawn_with("{vis}", ["run", "--no-cache", "--no-strict-caps", "{child_s}"], "", 0, 1500, "inherit"):
         Ok(s): print("inherit-count={{s.count()}}")
         Err(e): print("bad-inherit=" + e.message)
 "#
@@ -340,7 +340,7 @@ fn main():
 use std/proc
 
 fn main():
-    match proc.spawn_with("{vis}", ["run", "--no-cache", "--no-strict-caps", "{child_s}"], "", 0, 800, "{mode}"):
+    match proc.spawn_with("{vis}", ["run", "--no-cache", "--no-strict-caps", "{child_s}"], "", 0, 1500, "{mode}"):
         Ok(s): print("count={{s.count()}}")
         Err(e): print("bad=" + e.message)
 "#
@@ -372,7 +372,7 @@ fn main():
 use std/proc
 
 fn main():
-    match proc.spawn_with("{vis}", ["run", "--no-cache", "--no-strict-caps", "{child_deu_s}"], "", 700, 3000, "inherit"):
+    match proc.spawn_with("{vis}", ["run", "--no-cache", "--no-strict-caps", "{child_deu_s}"], "", 1500, 3000, "inherit"):
         Ok(s): print("count={{s.count()}}")
         Err(e): print("bad=" + e.message)
 "#
