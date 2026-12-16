@@ -233,6 +233,10 @@ fn w4_khong_sendable_vs0508() {
         SendKind::Stream.to_string(),
         "`stream` không Sendable (VS0508): không thể gửi stream sang worker"
     );
+    assert_eq!(
+        SendKind::Closure.to_string(),
+        "giá trị không Sendable (VS0508): closure/handle/Task/cap"
+    );
     assert_eq!(SendKind::Closure.token(), "closure");
     // Range nội bộ cũng bị chặn (không lọt qua snapshot worker).
     let range = Value::Range(0, 3, false);

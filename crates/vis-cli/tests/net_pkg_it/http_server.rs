@@ -798,7 +798,8 @@ fn st972_chunked_cham_khong_chan_client_khac() {
     );
     let mat = t0.elapsed();
     assert_eq!(status(&b), 200, "{}", String::from_utf8_lossy(&b));
-    assert!(mat < Duration::from_millis(300), "B bị chặn {mat:?}");
+    // 5s thay 300ms (ST-1227b): cùng lý do mốc B ở test client-chậm — ý đồ là không chặn.
+    assert!(mat < Duration::from_secs(5), "B bị chặn {mat:?}");
     a.s.write_all(b"n \r\n0\r\n\r\n").unwrap();
     let (st, _, body) = a.doc_mot(false);
     assert_eq!(st, 200);

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Test cho `msg.rs` — tách khỏi `msg.rs` để giữ trần R1-mềm (ST-1228, tiền lệ `explain_tests.rs`).
+//! Test cho `msg.rs` — tách khỏi `msg.rs` để giữ trần R1-mềm (ST-1227, tiền lệ `explain_tests.rs`).
 
 use super::{render, render_chi_tiet, MsgId, ALL_MSG_IDS};
 use crate::codes::Lang;
