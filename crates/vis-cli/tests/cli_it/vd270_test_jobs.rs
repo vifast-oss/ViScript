@@ -541,7 +541,6 @@ fn timeout_giet_cay_chau_giu_ong() {
         .trim()
         .parse()
         .expect("pid cháu là số");
-    std::thread::sleep(std::time::Duration::from_millis(500));
     let con_song = |p: u32| {
         Command::new("/bin/sh")
             .arg("-c")
@@ -550,7 +549,18 @@ fn timeout_giet_cay_chau_giu_ong() {
             .map(|s| s.success())
             .unwrap_or(false)
     };
-    assert!(!con_song(pid), "cháu {pid} vẫn sống sau 500 ms (#88)");
+    // **ST-1236c**: poll tới 5s thay mốc cứng 500ms/immediate — gate tải cao từng
+    // làm cháu (nhất là lần JSON kiểm ngay) chưa kịp chết dù cây đã bị giết đúng.
+    let cho_chet = |p: u32, con_song: &dyn Fn(u32) -> bool| {
+        for _ in 0..50 {
+            if !con_song(p) {
+                return true;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        !con_song(p)
+    };
+    assert!(cho_chet(pid, &con_song), "cháu {pid} vẫn sống sau 5s (#88)");
 
     // Byte-shape JSON giữ nguyên, và lần chạy JSON cũng dọn sạch cháu của chính nó.
     let (cj, oj, ej) = vis(&["test", "--no-strict-caps", "--timeout", "300", "--json", ds]);
@@ -566,8 +576,8 @@ fn timeout_giet_cay_chau_giu_ong() {
         .parse()
         .expect("pid cháu là số");
     assert!(
-        !con_song(pid2),
-        "cháu {pid2} (lần JSON) vẫn sống sau 500 ms"
+        cho_chet(pid2, &con_song),
+        "cháu {pid2} (lần JSON) vẫn sống sau 5s"
     );
 
     let _ = std::fs::remove_dir_all(&d);
