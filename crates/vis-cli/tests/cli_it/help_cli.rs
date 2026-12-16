@@ -6,6 +6,7 @@ use std::process::Command;
 
 fn chay(args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .env_remove("VIS_LANG")
         .args(args)
         .output()
         .expect("chạy vis");
@@ -299,4 +300,31 @@ fn entry_point_trung_da_go_o_08() {
     let (c, o, e) = chay(&["pkg", "lock", "--help"]);
     assert_eq!(c, 0, "{e}");
     assert!(o.contains("vis pkg lock"), "{o}");
+}
+
+/// **ST-1245** — `vis plugin --lang`: lỗi nạp dịch qua câu sổ mã; Vi mặc định nguyên văn.
+#[test]
+fn st1245_plugin_lang_dich_loi() {
+    let (c, _o, e) = chay(&["plugin", "check", "/nonexistent/khong-co.wasm"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("không đọc được plugin"), "Vi mặc định: {e}");
+    let (c, _o, e) = chay(&[
+        "plugin",
+        "check",
+        "--lang",
+        "en",
+        "/nonexistent/khong-co.wasm",
+    ]);
+    assert_eq!(c, 2, "{e}");
+    assert!(!e.contains("không đọc được"), "en còn Việt: {e}");
+    assert!(e.contains("VS0501"), "{e}");
+    let (c, _o, e) = chay(&[
+        "plugin",
+        "check",
+        "--lang",
+        "xx",
+        "/nonexistent/khong-co.wasm",
+    ]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("--lang"), "{e}");
 }

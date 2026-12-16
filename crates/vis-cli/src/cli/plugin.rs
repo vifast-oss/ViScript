@@ -16,8 +16,8 @@ use vis_plugin_host::convert::sang_value;
 use vis_plugin_host::{Cap, ChinhSach, Error, PluginValue, PluginWasi};
 
 fn usage_text() -> &'static str {
-    "dùng: vis plugin check <plugin.wasm> [--cap-dir <path>[=ro|rw]]… [--strict-caps] [--sandbox]\n  \
-     vis plugin run <plugin.wasm> <hàm> [giá trị…] [--cap-dir <path>[=ro|rw]]… [--strict-caps] [--sandbox]\n  \
+    "dùng: vis plugin check <plugin.wasm> [--cap-dir <path>[=ro|rw]]… [--strict-caps] [--sandbox] [--lang vi|en|ja|zh|ko]\n  \
+     vis plugin run <plugin.wasm> <hàm> [giá trị…] [--cap-dir <path>[=ro|rw]]… [--strict-caps] [--sandbox] [--lang vi|en|ja|zh|ko]\n  \
      --cap-dir: trao `cap[Dir]` cho plugin (mặc định `ro`; guest path `/cap0`, `/cap1`, …)\n  \
      --strict-caps/--sandbox: tắt cứng plugin động (`VS0604`), không đọc tệp plugin\n  \
      giá trị: int:5 | str:abc | bool:true | float:1.5 | bytes:<hex> | unit (không tiền tố ⇒ str)"
@@ -34,6 +34,7 @@ pub(crate) fn usage_ok() -> ExitCode {
 }
 
 struct YeuCau {
+    lang_cli: Option<vis_diag::Lang>,
     lenh: String,
     wasm: PathBuf,
     ham: Option<String>,
@@ -114,6 +115,7 @@ fn doc_yeu_cau(args: &[String]) -> Result<YeuCau, String> {
     };
     let mut strict = false;
     let mut sandbox = false;
+    let mut lang_cli: Option<vis_diag::Lang> = None;
     let mut caps = Vec::new();
     let mut vi_tri = Vec::new();
     let mut i = 1;
@@ -121,6 +123,22 @@ fn doc_yeu_cau(args: &[String]) -> Result<YeuCau, String> {
         match args[i].as_str() {
             "--strict-caps" => strict = true,
             "--sandbox" => sandbox = true,
+            "--lang" => {
+                let v = args
+                    .get(i + 1)
+                    .ok_or_else(|| "`--lang` cần giá trị vi|en|ja|zh|ko".to_string())?;
+                lang_cli = Some(
+                    vis_diag::Lang::parse(v)
+                        .ok_or_else(|| "`--lang` cần vi|en|ja|zh|ko".to_string())?,
+                );
+                i += 1;
+            }
+            a if a.starts_with("--lang=") => {
+                lang_cli = Some(
+                    vis_diag::Lang::parse(a.strip_prefix("--lang=").unwrap_or_default())
+                        .ok_or_else(|| "`--lang` cần vi|en|ja|zh|ko".to_string())?,
+                );
+            }
             "--cap-dir" => {
                 let spec = args
                     .get(i + 1)
@@ -156,6 +174,7 @@ fn doc_yeu_cau(args: &[String]) -> Result<YeuCau, String> {
         ds.push(gia_tri(s)?);
     }
     Ok(YeuCau {
+        lang_cli,
         lenh,
         wasm,
         ham,
@@ -165,8 +184,38 @@ fn doc_yeu_cau(args: &[String]) -> Result<YeuCau, String> {
     })
 }
 
-fn in_loi(e: &Error) -> ExitCode {
-    eprintln!("vis plugin: {}: {}", e.code, e.message);
+/// **ST-1245** — ngôn ngữ chẩn đoán của `vis plugin`: `--lang` > `VIS_LANG` >
+/// `[diagnostics] lang` gần tệp wasm > `vi`.
+fn lang_cua_plugin(cli: Option<vis_diag::Lang>, wasm: &std::path::Path) -> vis_diag::Lang {
+    if let Some(l) = cli {
+        return l;
+    }
+    if let Some(l) = std::env::var("VIS_LANG")
+        .ok()
+        .and_then(|v| vis_diag::Lang::parse(&v))
+    {
+        return l;
+    }
+    let abs = if wasm.is_absolute() {
+        wasm.to_path_buf()
+    } else {
+        std::env::current_dir()
+            .map(|d| d.join(wasm))
+            .unwrap_or_else(|_| wasm.to_path_buf())
+    };
+    crate::cli::check::lang_tu_duong(&abs).unwrap_or(vis_diag::Lang::Vi)
+}
+
+fn in_loi(e: &Error, lang: vis_diag::Lang) -> ExitCode {
+    let msg = if lang == vis_diag::Lang::Vi {
+        e.message.clone()
+    } else {
+        match vis_diag::lookup_str(e.code) {
+            Some(code) => vis_diag::render_chi_tiet(code, None, &[], lang, &e.message),
+            None => e.message.clone(),
+        }
+    };
+    eprintln!("vis plugin: {}: {}", e.code, msg);
     ExitCode::from(2)
 }
 
@@ -178,9 +227,10 @@ fn run(args: &[String]) -> ExitCode {
             return usage();
         }
     };
+    let lang = lang_cua_plugin(yc.lang_cli, &yc.wasm);
     let p = match PluginWasi::nap(&yc.wasm, yc.caps, yc.chinh_sach) {
         Ok(p) => p,
-        Err(e) => return in_loi(&e),
+        Err(e) => return in_loi(&e, lang),
     };
     if yc.lenh == "check" {
         println!("plugin: {}", p.manifest().module);
@@ -212,7 +262,7 @@ fn run(args: &[String]) -> ExitCode {
             println!("{}", vis_core::value::show(&v));
             ExitCode::SUCCESS
         }
-        Err(e) => in_loi(&e),
+        Err(e) => in_loi(&e, lang),
     }
 }
 

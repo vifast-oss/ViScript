@@ -193,6 +193,7 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
         "plugin",
         &[
             "--help",
+            "--lang",
             "--cap-dir",
             "--strict-caps",
             "--sandbox",

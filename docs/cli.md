@@ -325,6 +325,8 @@ vis plugin run plugin.wasm add int:2 int:3 --cap-dir ./data=ro
   tố ⇒ `str`.
 - `--cap-dir` trao `cap[Dir]` tại `/cap0`, `/cap1`…; mặc định `ro`.
 - `--strict-caps`/`--sandbox` tắt cứng plugin động (`VS0604`).
+- `--lang vi|en|ja|zh|ko` (hoặc `VIS_LANG`/`[diagnostics] lang` gần tệp wasm) dịch câu lỗi
+  nạp/gọi plugin qua câu ngắn sổ mã của mã `VSxxxx` tương ứng (ST-1245).
 
 ## 9. Cache, doctor, phiên bản
 
