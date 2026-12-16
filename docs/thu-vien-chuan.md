@@ -236,6 +236,7 @@ Bảng bổ sung (cùng họ, đều trả list/map **mới**, không sửa tạ
 | `list.reverse(xs)` | đảo thứ tự, trả list mới. |
 | `list.product(xs)` | tích `int` trái→phải; rỗng ⇒ `1`; tràn ⇒ `VS0507`. |
 | `list.sort_desc(xs)` / `list.sort_by_desc(xs, khoa)` | sắp **giảm**, **ổn định**; `sort_by_desc` nhận hàm khoá `int|str`; phần tử/khoá không so được hoặc `NaN` ⇒ trap. |
+| `list.min(xs)` / `list.max(xs)` | `T?`; rỗng ⇒ `None`; phần tử không so được/NaN ⇒ trap; bằng nhau giữ phần tử đầu. |
 | `list.min_float(xs)` / `list.max_float(xs)` | `float?`; rỗng ⇒ `None`; có `NaN` ở **bất kỳ** vị trí ⇒ `None`; bằng nhau giữ phần tử **đầu**. |
 | `map.filter(m, f)` | giữ cặp khi `f(k, v) == true`; trả map mới **giữ thứ tự chèn**; predicate trả không phải `bool` ⇒ trap. |
 

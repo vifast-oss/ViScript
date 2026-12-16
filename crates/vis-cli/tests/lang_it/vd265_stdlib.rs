@@ -4,8 +4,8 @@
 //!
 //! Hợp đồng được khoá ở đây:
 //! - `zip` dừng ở danh sách **ngắn hơn**; một bên rỗng ⇒ `[]`; cặp là list 2 phần tử.
-//! - `min`/`max` dùng **cùng thứ tự** với `list.sort` (`cmp_value`); danh sách **rỗng** ⇒
-//!   trap `VS0501` (exit 101), **không** panic; phần tử không so được (NaN/list) cũng trap.
+//! - `min`/`max` dùng **cùng thứ tự** với `list.sort` (`cmp_value`), trả `T?`; danh sách
+//!   **rỗng** ⇒ `None`; phần tử không so được (NaN/list) vẫn trap `VS0501`.
 //! - `lines` theo nghĩa Rust: tách `\n`, bỏ `\r` cuối dòng, dấu xuống dòng cuối **không**
 //!   sinh dòng rỗng; `split_whitespace` tách theo khoảng trắng Unicode và bỏ phần rỗng.
 //! - `s.lines()` / `s.split_whitespace()` là sugar R5c (`s.f(a) ≡ std.str.f(s, a)`).
@@ -196,11 +196,11 @@ fn main():
     print(list.min(["b", "a", "c"]))
     print(list.max(["b", "a", "c"]))
 "#,
-        "1\n3\n-9\n-2\n7\n7\n4\n4\n1.25\n9\na\nc\n",
+        "Some(1)\nSome(3)\nSome(-9)\nSome(-2)\nSome(7)\nSome(7)\nSome(4)\nSome(4)\nSome(1.25)\nSome(9)\nSome(a)\nSome(c)\n",
     );
 }
 
-/// Kiểu trả là **kiểu phần tử** (`T`), không phải list; sai kiểu bị checker chặn.
+/// Kiểu trả là **`T?`** (Option của kiểu phần tử), không phải list; sai kiểu bị checker chặn.
 #[test]
 fn min_max_giu_kieu_phan_tu() {
     dung(
@@ -208,29 +208,24 @@ fn min_max_giu_kieu_phan_tu() {
         r#"use std/list
 
 fn main():
-    let n: int = list.min([3, 1, 2])
-    let s: str = list.max(["b", "a"])
-    let f: float = list.max([1.5, 2.5])
+    let n: int? = list.min([3, 1, 2])
+    let s: str? = list.max(["b", "a"])
+    let f: float? = list.max([1.5, 2.5])
     print(n)
     print(s)
     print(f)
 "#,
-        "1\nb\n2.5\n",
+        "Some(1)\nSome(b)\nSome(2.5)\n",
     );
 }
 
-/// Danh sách rỗng: **trap sạch** `VS0501`, nêu tên hàm, không panic; hai engine byte-khớp.
+/// Danh sách rỗng: trả `None` (không trap), hai engine byte-khớp.
 #[test]
-fn min_max_danh_sach_rong_la_trap() {
-    trap_ca_hai(
+fn min_max_danh_sach_rong_la_none() {
+    dung(
         "min-rong",
-        "use std/list\n\nfn main():\n    print(list.min([]))\n",
-        "list.min",
-    );
-    trap_ca_hai(
-        "max-rong-bien",
-        "use std/list\n\nfn main():\n    let xs: list[int] = []\n    print(list.max(xs))\n",
-        "list.max",
+        "use std/list\n\nfn main():\n    let xs: list[int] = []\n    print(list.min(xs))\n    print(list.max(xs))\n",
+        "None\nNone\n",
     );
 }
 

@@ -100,11 +100,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::RandChoice => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             if xs.is_empty() {
-                return Err(loi(format!("`{name}`: danh sách rỗng"), span));
+                return Ok(Value::none());
             }
             let h = rand_host(host, name, span)?;
             let i = below(h, xs.len() as u128) as usize;
-            Ok(xs[i].clone())
+            Ok(Value::some(xs[i].clone()))
         }
         StdId::RandShuffle => {
             let xs = danh_sach(name, &args[0], 0, span)?.to_vec();

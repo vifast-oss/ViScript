@@ -380,12 +380,12 @@ vis run x.vis        # VM 上で実行</code></pre>
 <li data-search="list.is_empty (list[t]) -&gt; bool"><code>list.is_empty</code><span class="api-sig">(list[T]) -&gt; bool</span></li>
 <li data-search="list.last (list[t]) -&gt; t?"><code>list.last</code><span class="api-sig">(list[T]) -&gt; T?</span></li>
 <li data-search="list.last_index_of (list[t], t) -&gt; int?"><code>list.last_index_of</code><span class="api-sig">(list[T], T) -&gt; int?</span></li>
-<li data-search="list.max (list[t]) -&gt; t"><code>list.max</code><span class="api-sig">(list[T]) -&gt; T</span></li>
+<li data-search="list.max (list[t]) -&gt; t?"><code>list.max</code><span class="api-sig">(list[T]) -&gt; T?</span></li>
 <li data-search="list.max_by (list[t], fn(t) -&gt; int | str) -&gt; t?"><code>list.max_by</code><span class="api-sig">(list[T], fn(T) -&gt; int | str) -&gt; T?</span></li>
 <li data-search="list.max_float (list[float]) -&gt; float?"><code>list.max_float</code><span class="api-sig">(list[float]) -&gt; float?</span></li>
 <li data-search="list.mean (list[float]) -&gt; float?"><code>list.mean</code><span class="api-sig">(list[float]) -&gt; float?</span></li>
 <li data-search="list.median (list[float]) -&gt; float?"><code>list.median</code><span class="api-sig">(list[float]) -&gt; float?</span></li>
-<li data-search="list.min (list[t]) -&gt; t"><code>list.min</code><span class="api-sig">(list[T]) -&gt; T</span></li>
+<li data-search="list.min (list[t]) -&gt; t?"><code>list.min</code><span class="api-sig">(list[T]) -&gt; T?</span></li>
 <li data-search="list.min_by (list[t], fn(t) -&gt; int | str) -&gt; t?"><code>list.min_by</code><span class="api-sig">(list[T], fn(T) -&gt; int | str) -&gt; T?</span></li>
 <li data-search="list.min_float (list[float]) -&gt; float?"><code>list.min_float</code><span class="api-sig">(list[float]) -&gt; float?</span></li>
 <li data-search="list.min_max (list[t]) -&gt; tuple[t, t]?"><code>list.min_max</code><span class="api-sig">(list[T]) -&gt; tuple[T, T]?</span></li>
@@ -540,7 +540,7 @@ vis run x.vis        # VM 上で実行</code></pre>
 <ul class="api-list">
 <li data-search="rand.bool () -&gt; bool"><code>rand.bool</code><span class="api-sig">() -&gt; bool</span></li>
 <li data-search="rand.bytes (int) -&gt; list[int]"><code>rand.bytes</code><span class="api-sig">(int) -&gt; list[int]</span></li>
-<li data-search="rand.choice (list[t]) -&gt; t"><code>rand.choice</code><span class="api-sig">(list[T]) -&gt; T</span></li>
+<li data-search="rand.choice (list[t]) -&gt; t?"><code>rand.choice</code><span class="api-sig">(list[T]) -&gt; T?</span></li>
 <li data-search="rand.float () -&gt; float"><code>rand.float</code><span class="api-sig">() -&gt; float</span></li>
 <li data-search="rand.int (int, int) -&gt; int"><code>rand.int</code><span class="api-sig">(int, int) -&gt; int</span></li>
 <li data-search="rand.seeded (int) -&gt; result[(), error]"><code>rand.seeded</code><span class="api-sig">(int) -&gt; Result[(), Error]</span></li>

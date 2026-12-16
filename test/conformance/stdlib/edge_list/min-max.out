@@ -1,9 +1,9 @@
-3
-1
-7
--3
-b
-a
+Some(3)
+Some(1)
+Some(7)
+Some(-3)
+Some(b)
+Some(a)
 Some(inf)
 Some(-inf)
 None

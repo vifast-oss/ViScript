@@ -57,6 +57,10 @@ fn rand_seed_co_dinh_parity_va_tat_dinh() {
     assert!(matches!(dong[2], "true" | "false"));
     assert!(dong[3].starts_with('[') && dong[3].ends_with(']'));
     assert_eq!(dong[4].len(), 36, "uuid: {}", dong[4]);
-    assert!(matches!(dong[5], "a" | "b" | "c"));
+    assert!(
+        matches!(dong[5], "Some(a)" | "Some(b)" | "Some(c)"),
+        "choice: {}",
+        dong[5]
+    );
     assert!(dong[6].starts_with("[1, 2, 3, 4, 5]") || dong[6].starts_with('['));
 }

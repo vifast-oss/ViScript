@@ -571,8 +571,12 @@ fn rand_voi_host_va_thieu_host() {
             Value::Str("b".into()),
         ])],
     )
-    .unwrap();
+    .unwrap()
+    .into_some()
+    .expect("rand.choice phải trả Some");
     assert!(matches!(&c, Value::Str(s) if s == "a" || s == "b"));
+    let rong = goi(&mut h, StdId::RandChoice, &[Value::list(vec![])]).unwrap();
+    assert!(rong.is_none(), "rand.choice([]) phải None");
     let sh = goi(
         &mut h,
         StdId::RandShuffle,

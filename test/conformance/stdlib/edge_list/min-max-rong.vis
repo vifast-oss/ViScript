@@ -3,4 +3,6 @@ use std/list
 
 fn main():
     print("truoc")
-    print(list.max([]))
+    let xs: list[int] = []
+    print(list.min(xs))
+    print(list.max(xs))

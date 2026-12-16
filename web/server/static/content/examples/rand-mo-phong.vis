@@ -16,7 +16,9 @@ fn main():
     print("bool gọi được: {b == true or b == false}")
     let bs = rand.bytes(16)
     print("bytes(16) len: {bs.len()}")
-    let chon = rand.choice(["a", "b", "c"])
+    let chon = match rand.choice(["a", "b", "c"]):
+        Some(v): v
+        None: panic("danh sách rỗng")
     let thuoc = chon == "a" or chon == "b" or chon == "c"
     print("choice thuộc a/b/c: {thuoc}")
     let xs = [1, 2, 3, 4, 5]

@@ -42,7 +42,7 @@ use std/rand
 fn main():
     rand.seeded(42)
     print(rand.int(0, 10))
-    print(rand.choice(["a", "b", "c"]))
+    print(rand.choice(["a", "b", "c"]))  # Some("a"/"b"/"c")
     let xs = [1, 2, 3, 4, 5]
     let ys = rand.shuffle(xs)
     print(ys)
@@ -196,4 +196,4 @@ Bẫy thường gặp:
 - **HMAC chỉ nhận `str`**; dữ liệu nhị phân phải hex/base64 trước, và key là đối số **đầu**.
 - **`ct_eq` chỉ `str, str`**, vẫn lộ độ dài; không thay `==` cho dữ liệu thường.
 - **Hex xuất luôn chữ thường**, nhập nhận cả hoa/thường; lỗi decode/hex/UTF-8 là `Err` phải
-  `match`, riêng biên sai của `rand` (`min > max`, `choice([])`, `bytes` âm) là **trap**.
+  `match`; `rand.choice([])` trả `None`; biên sai của `rand` (`min > max`, `bytes` âm, `bytes(n)` vượt trần) vẫn là **trap**.

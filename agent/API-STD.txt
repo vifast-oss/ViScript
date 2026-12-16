@@ -199,12 +199,12 @@ list.insert	(list[T], int, T) -> list[T]
 list.is_empty	(list[T]) -> bool
 list.last	(list[T]) -> T?
 list.last_index_of	(list[T], T) -> int?
-list.max	(list[T]) -> T
+list.max	(list[T]) -> T?
 list.max_by	(list[T], fn(T) -> int | str) -> T?
 list.max_float	(list[float]) -> float?
 list.mean	(list[float]) -> float?
 list.median	(list[float]) -> float?
-list.min	(list[T]) -> T
+list.min	(list[T]) -> T?
 list.min_by	(list[T], fn(T) -> int | str) -> T?
 list.min_float	(list[float]) -> float?
 list.min_max	(list[T]) -> tuple[T, T]?
@@ -331,7 +331,7 @@ proc.spawn	(str, list[str], str) -> Result[stream[str], Error]
 proc.spawn_with	(str, list[str], str, int, int, str) -> Result[stream[str], Error]
 rand.bool	() -> bool
 rand.bytes	(int) -> list[int]
-rand.choice	(list[T]) -> T
+rand.choice	(list[T]) -> T?
 rand.float	() -> float
 rand.int	(int, int) -> int
 rand.seeded	(int) -> Result[(), Error]

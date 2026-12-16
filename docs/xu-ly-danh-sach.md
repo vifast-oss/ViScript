@@ -185,7 +185,7 @@ method lõi (không nằm trong `API-STD`).
 | `index_of(xs, x)` / `last_index_of(xs, x)` | chỉ số đầu/cuối | `int?` |
 | `insert(xs, i, x)` | chèn tại `i` | `i = len` hợp lệ |
 | `is_empty(xs)` | list rỗng | |
-| `max(xs)` / `min(xs)` | lớn/nhỏ nhất | rỗng/NaN ⇒ trap |
+| `max(xs)` / `min(xs)` | lớn/nhỏ nhất | `T?`; rỗng ⇒ `None`; NaN/không so được ⇒ trap |
 | `max_by(xs, f)` / `min_by(xs, f)` | theo khoá | `T?`; khoá `int`/`str` |
 | `max_float`/`min_float`/`mean`/`median`/`stdev` | thống kê `list[float]` | rỗng ⇒ `None` (riêng `max_float`/`min_float` cũng `None`) |
 | `min_max(xs)` | `(min, max)` | `tuple[T, T]?`, rỗng ⇒ `None`, NaN ⇒ trap |

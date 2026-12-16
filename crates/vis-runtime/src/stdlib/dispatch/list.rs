@@ -265,16 +265,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     .collect(),
             ))
         }
-        // **VD-265**: `min`/`max` gộp theo `cmp_value` (cùng thứ tự với `list.sort`); danh sách
-        // **rỗng** là trap `VS0501` (dữ liệu không có phần tử), không panic; phần tử không so
-        // được (NaN/kiểu lạ) cũng là trap như `sort` — không trả kết quả nửa vời.
+        // **VD-265 + ST-1209**: `min`/`max` gộp theo `cmp_value` (cùng thứ tự với `list.sort`);
+        // danh sách **rỗng** trả `None` (không trap); phần tử không so được (NaN/kiểu lạ) vẫn
+        // là trap như `sort` — không trả kết quả nửa vời.
         StdId::ListMin | StdId::ListMax => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let Some(dau) = xs.first() else {
-                return Err(loi(
-                    format!("`{name}`: danh sách rỗng không có phần tử để gộp"),
-                    span,
-                ));
+                return Ok(Value::none());
             };
             if xs.iter().any(|x| x.cmp_value(x).is_none()) {
                 return Err(loi(
@@ -301,7 +298,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     acc = x.clone();
                 }
             }
-            Ok(acc)
+            Ok(Value::some(acc))
         }
         // **ST-793**: `list.min_max` — cặp `(min, max)` theo cùng `cmp_value`; danh sách **rỗng**
         // trả `None` (khác `min`/`max` trap); phần tử không so được ⇒ `Err` như `min`/`max`.
