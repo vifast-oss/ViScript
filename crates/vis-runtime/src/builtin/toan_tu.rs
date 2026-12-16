@@ -505,4 +505,15 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn thuoc_sai_kieu_gan_msgid() {
+        let err = thuoc(Value::Int(1), Value::Int(2), Span::new(1, 1)).unwrap_err();
+        if let vis_core::trap::Abort::Trap(t) = err {
+            assert_eq!(t.msg_id, Some(vis_diag::MsgId::ArgTypeMismatch));
+            assert!(t.msg.contains("`in` không hỗ trợ"));
+        } else {
+            panic!("cần Trap");
+        }
+    }
 }
