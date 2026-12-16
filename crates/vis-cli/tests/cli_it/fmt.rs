@@ -33,6 +33,7 @@ fn copy_fixture(name: &str, dir: &Path) -> PathBuf {
 
 fn run(args: &[String]) -> Output {
     Command::new(bin())
+        .env_remove("VIS_LANG")
         .args(args)
         .output()
         .expect("phải chạy được binary `vis`")

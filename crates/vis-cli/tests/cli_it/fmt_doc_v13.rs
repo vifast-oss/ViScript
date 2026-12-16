@@ -551,6 +551,14 @@ fn st1220_fmt_lang_file_stdin_json_va_toml() {
     let (c, _o, e) = vis_stdin(&d, &["fmt", "--stdin", "--lang=xx"], "fn a():\n    1\n");
     assert_eq!(c, 2, "{e}");
     assert!(e.contains("--lang"), "{e}");
+    // --stat: dòng đếm stdout giữ nguyên tiếng Việt (định dạng máy VD-270), chi tiết stderr dịch.
+    let (c, o, e) = vis(&d, &["fmt", "--check", "--stat", "--lang", "en", "bad.vis"]);
+    assert_eq!(c, 2, "{o}{e}");
+    assert!(o.contains("fmt-check:"), "{o}");
+    assert!(e.contains("syntax error"), "stat stderr en: {e}");
+    let (c, _o, e) = vis(&d, &["fmt", "--check", "--list", "--lang", "en", "bad.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("syntax error"), "list stderr en: {e}");
     // vis.toml lang=en; CLI --lang vi thắng.
     std::fs::write(
         d.join("vis.toml"),

@@ -43,6 +43,7 @@ fn duong_json(p: &Path) -> String {
 
 fn vis(args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .env_remove("VIS_LANG")
         .args(args)
         .output()
         .expect("chạy `vis`");
@@ -55,6 +56,7 @@ fn vis(args: &[&str]) -> (i32, String, String) {
 
 fn vis_stdin(args: &[&str], stdin: &[u8]) -> (i32, String, String) {
     let mut con = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .env_remove("VIS_LANG")
         .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
