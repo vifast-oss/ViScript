@@ -315,8 +315,10 @@ for host, triple, ext, exe in HOSTS:
             _o = subprocess.run([vis, '--version'], capture_output=True, text=True, timeout=15)
         except Exception as e:
             fail(f'visup {triple} không chạy được --version: {e}')
-        if _o.returncode != 0 or ver not in (_o.stdout + _o.stderr):
-            fail(f'visup {triple} --version lệch (cần chứa {ver}): rc={_o.returncode} out={_o.stdout.strip()!r}')
+        _outv = _o.stdout + _o.stderr
+        if _o.returncode != 0 or ver not in _outv or '(+net-sig)' not in _outv:
+            fail(f'visup {triple} --version lệch (cần chứa {ver} và (+net-sig)): '
+                 f'rc={_o.returncode} out={_outv.strip()!r}')
     try:
         ch = json.load(open(ch_path, encoding='utf-8'))
     except Exception as e:
