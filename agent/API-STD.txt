@@ -24,9 +24,9 @@ bit.band	(int, int) -> int
 bit.bnot	(int) -> int
 bit.bor	(int, int) -> int
 bit.bxor	(int, int) -> int
-bit.shl	(int, int) -> int
-bit.shr	(int, int) -> int
-bit.ushr	(int, int) -> int
+bit.shl	(int, int) -> Result[int, Error]
+bit.shr	(int, int) -> Result[int, Error]
+bit.ushr	(int, int) -> Result[int, Error]
 bytes.concat	(bytes, bytes) -> bytes
 bytes.ends_with	(bytes, bytes) -> bool
 bytes.from_hex	(str) -> Result[bytes, Error]

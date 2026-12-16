@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-875 (VD-899)** — `std/bit`: 7 phép bit trên `int` 64-bit có dấu (bù hai).
-//! `shl/shr/ushr` nhận số đếm `0..=63`; ngoài miền ⇒ trap `VS0501`. `shr` số học (giữ dấu),
-//! `ushr` logic (`int` âm coi là mẫu `u64`).
+//! `shl/shr/ushr` nhận số đếm `0..=63`; ngoài miền ⇒ `Err` dữ liệu (`Result[int, Error]`,
+//! không trap). `shr` số học (giữ dấu), `ushr` logic (`int` âm coi là mẫu `u64`).
 
 use super::super::*;
 
@@ -16,7 +16,7 @@ fn int_arg(args: &[Value], i: usize, ten: &str) -> i64 {
     }
 }
 
-pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
+pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
         StdId::BitBand => Ok(Value::Int(int_arg(args, 0, name) & int_arg(args, 1, name))),
@@ -27,10 +27,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let x = int_arg(args, 0, name);
             let n = int_arg(args, 1, name);
             if !(0..=63).contains(&n) {
-                return Err(loi(
+                return Ok(Value::err(Value::ban_ghi_error(
                     format!("`{name}`: số đếm dịch chuyển phải trong 0..=63, được {n}"),
-                    span,
-                ));
+                    None,
+                )));
             }
             let k = n as u32;
             let v = match id {
@@ -38,7 +38,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 StdId::BitShr => x >> k,
                 _ => ((x as u64) >> k) as i64,
             };
-            Ok(Value::Int(v))
+            Ok(Value::ok(Value::Int(v)))
         }
         _ => unreachable!("dispatch::bit::goi chỉ nhận StdId::Bit*"),
     }

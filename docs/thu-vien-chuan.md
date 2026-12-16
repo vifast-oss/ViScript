@@ -104,7 +104,7 @@ bằng `vis bench` (đo trong tiến trình, `--warmup`/`--iters`/`--samples`, b
 | `std.regex` | Regex (`regex-lite`) | 11 | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
 | `std.math` | Toán | 44 | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `atan2`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, `exp2`, `ln`, `log2`, `log10`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
 | `std.bytes` | Byte thô | 25 | `from_str`, `get`, `from_list`, `from_hex`, `to_str`, `list`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of`, `read_u16_le/be`, `read_u32_le/be`, `read_u64_le/be`, `write_u16_le/be`, `write_u32_le/be`, `write_u64_le/be` |
-| `std.bit` | Phép bit 64-bit bù hai | 7 | `band`, `bor`, `bxor`, `bnot`, `shl`, `shr`, `ushr` |
+| `std.bit` | Phép bit 64-bit bù hai (`shl`/`shr`/`ushr` trả `Result[int, Error]`; số đếm ngoài `0..=63` ⇒ `Err`) | 7 | `band`, `bor`, `bxor`, `bnot`, `shl`, `shr`, `ushr` |
 | `std.crypto` | Băm/HMAC + CSPRNG | 12 | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode`, `random_bytes`, `random_token`, `uuid_v4` |
 | `std.hash` | Checksum (không mật mã) | 1 | `crc32` (CRC-32 IEEE, cùng giá trị Python `zlib.crc32`) |
 | `std.base64` | Base64 | 8 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str`, `encode_bytes`, `decode_bytes` |

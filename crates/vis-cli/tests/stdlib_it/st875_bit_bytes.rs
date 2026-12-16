@@ -29,14 +29,19 @@ fn st875_bit_va_bytes_endian_parity() {
 use std/bit
 use std/bytes
 
+fn lay(r: Result[int, Error]) -> int:
+    match r:
+        Ok(v): v
+        Err(e): panic(e.message)
+
 fn main():
     print(bit.band(12, 10))
     print(bit.bor(12, 10))
     print(bit.bxor(12, 10))
     print(bit.bnot(0))
-    print(bit.shl(1, 4))
-    print(bit.shr(-8, 2))
-    print(bit.ushr(-1, 1))
+    print(lay(bit.shl(1, 4)))
+    print(lay(bit.shr(-8, 2)))
+    print(lay(bit.ushr(-1, 1)))
     match bytes.from_hex("0102030405060708"):
         Ok(b):
             match bytes.read_u16_le(b, 0):
@@ -91,12 +96,28 @@ fn main():
         "stdout: {oi:?}"
     );
 
-    let (ct, _ot, et) = chay(
-        &d.0,
-        "use std/bit\nfn main():\n    print(bit.shl(1, 64))\n",
-        "--vm",
-        "shift",
+    let shift_src = r#"use std/bit
+
+fn main():
+    match bit.shl(1, 64):
+        Ok(v): print(v)
+        Err(e): print(e.message)
+    match bit.shr(8, -1):
+        Ok(v): print(v)
+        Err(e): print(e.message)
+    match bit.ushr(-1, 63):
+        Ok(v): print(v)
+        Err(e): print(e.message)
+"#;
+    let (ct, ot, et) = chay(&d.0, shift_src, "--vm", "shift");
+    assert_eq!(ct, 0, "shift ngoài 0..=63 phải Err, không trap: {et}");
+    let (cti, oti, eti) = chay(&d.0, shift_src, "--interp", "shift-i");
+    assert_eq!(cti, 0, "interp: {eti}");
+    assert_eq!(oti, ot, "interp ≢ vm");
+    assert!(
+        ot.contains("số đếm dịch chuyển phải trong 0..=63, được 64"),
+        "{ot}"
     );
-    assert_ne!(ct, 0, "shift ngoài 0..=63 phải trap");
-    assert!(et.contains("VS0501"), "stderr: {et}");
+    assert!(ot.contains("-1"), "{ot}");
+    assert_eq!(ot.lines().last(), Some("1"), "ushr(-1, 63) = 1: {ot}");
 }

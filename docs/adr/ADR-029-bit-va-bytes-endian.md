@@ -17,9 +17,9 @@
 | `bit.bor(int, int) -> int` | OR bit 64-bit. |
 | `bit.bxor(int, int) -> int` | XOR bit 64-bit. |
 | `bit.bnot(int) -> int` | Đảo toàn bộ 64 bit (`bit.bnot(0) == -1`). |
-| `bit.shl(int, int) -> int` | Dịch trái `n` bit trên mẫu `u64` (bit tràn bị cắt); `n` ngoài `0..=63` ⇒ trap `VS0501`. |
-| `bit.shr(int, int) -> int` | Dịch phải **số học** (giữ dấu); `n` ngoài `0..=63` ⇒ trap `VS0501`. |
-| `bit.ushr(int, int) -> int` | Dịch phải **logic** trên mẫu `u64` (`bit.ushr(-1, 1) == 9223372036854775807`); `n` ngoài `0..=63` ⇒ trap `VS0501`. |
+| `bit.shl(int, int) -> Result[int, Error]` | Dịch trái `n` bit trên mẫu `u64` (bit tràn bị cắt); `n` ngoài `0..=63` ⇒ `Err` dữ liệu (bản 0.8, ST-1203). |
+| `bit.shr(int, int) -> Result[int, Error]` | Dịch phải **số học** (giữ dấu); `n` ngoài `0..=63` ⇒ `Err` dữ liệu (bản 0.8, ST-1203). |
+| `bit.ushr(int, int) -> Result[int, Error]` | Dịch phải **logic** trên mẫu `u64` (`bit.ushr(-1, 1) == 9223372036854775807`); `n` ngoài `0..=63` ⇒ `Err` dữ liệu (bản 0.8, ST-1203). |
 
 ## 2. `std/bytes` — endian đọc/ghi (12 hàm)
 
