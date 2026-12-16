@@ -1,4 +1,4 @@
-# ViScript + ViShell: Tài liệu thiết kế (lịch sử — hợp đồng hiện hành: `SPEC.md` + `COMPATIBILITY.md` cho `v0.7.0`)
+# ViScript + ViShell: Tài liệu thiết kế (lịch sử — hợp đồng hiện hành: `SPEC.md` + `COMPATIBILITY.md` cho `v0.8.0`)
 
 Người viết: Agent 0 (Copilot). Đối tượng: người điều phối + Agent 2.
 Quan hệ với ViFastOs: ViScript là **sản phẩm độc lập**, chạy trên Linux, macOS, Windows, WebAssembly và ViFastOs. Tài liệu `ViFastOs-v2-thiet-ke.md` (mục 7.3) chỉ mô tả phần tích hợp; mọi quyết định về ngôn ngữ nằm ở đây.

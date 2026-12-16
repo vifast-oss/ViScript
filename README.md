@@ -522,7 +522,7 @@ ok 2 - cong_so_am
 | `std.bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std.term` | `supports_color`/`paint`/`table`/`width` |
 
-> Ghi chú bản phát hành: `v0.7.0` đóng băng 457 hàm; `v0.8.0` là `461/29` (thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`; giữ các bổ sung `std.time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`, `proc.spawn_with`...).
+> Ghi chú bản phát hành: `v0.7.0` đóng băng 457 hàm; `v0.8.0` là `461/29`. Thêm mới gồm `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group) cùng các bổ sung đã gộp (`std.time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`...); bỏ `path.is_abs` (dùng `path.is_absolute`).
 
 ---
 

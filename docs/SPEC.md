@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # SPEC — Đặc tả ngôn ngữ ViScript
 
-**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.7.0`** (phát hành 2026-12-15; bổ sung Module v2.1 đường dẫn `/`, ba mức tầm nhìn `private`/`pub(pkg)`/`pub` với **khoá cổng `entry`** thay `pub(test)`, hệ sinh thái gói v2 `vis.toml`/`vis.lock` v4/`$VIS_HOME`/`visup` v2, thư viện chuẩn `API-STD = 461/29` (hậu `v0.7.0` ST-975/VD-922; bản phát hành `v0.7.0`: 457/29); `v0.6.0` 2026-12-14, `v0.5.1` 2026-12-14, `v0.5.0` 2026-12-13, `v0.4.0` trước đó; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) đồng bộ tới **mốc `main` `v0.7.0`**. Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
+**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.8.0`** (phát hành 2026-12-17; bổ sung kênh cập nhật ký Ed25519 fail-closed, `--allow-downgrade`/`--require-sign`, `proc.spawn_with`, HTTP/1.1 server keep-alive/chunked, store lock; kế thừa Module v2.1, `pub(pkg)`, hệ gói v2 `vis.toml`/`vis.lock` v4/`$VIS_HOME`/`visup` v2; thư viện chuẩn `API-STD = 461/29`. Bản `v0.7.0`: 2026-12-15, 457/29; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) đồng bộ tới **mốc phát hành `v0.8.0`**. Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
 
 **Thứ tự nguồn sự thật** (khi tệp này lệch): (1) mã + test trong repo; (2) [`SPEC-lex.md`](SPEC-lex.md)
 cho từ vựng; (3) tệp này; (4) [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) (đích thiết kế).
 Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện thực" nghĩa là hành vi của
-`crates/` trên `main` (`v0.7.0`), không phải ý định thiết kế.
+`crates/` trên `main` (mốc phát hành `v0.8.0`), không phải ý định thiết kế.
 
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).

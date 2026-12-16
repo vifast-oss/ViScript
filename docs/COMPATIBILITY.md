@@ -11,7 +11,7 @@
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 461` hàm, **29 module** (`main` hiện hành 461 sau ST-950b thêm `proc.spawn_with` + ST-975/VD-922; bản `v0.7.0` phát hành 2026-12-15 đóng băng 457). Gồm 27 module của `v0.6.0` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc`, `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) và hai module mới `std.bit`, `std.term`. `std.fs` có `read_raw`/`write_raw`, `read_lines_stream`, `remove_dir`/`remove_all`, `temp_dir`/`temp_file`, `copy_all`, `write_lines`; `std.proc` có `run`/`run_with`, `run_out`/`run_with_out` trả `ProcOut`, `spawn`, `spawn_with`, `pid`/`exit`; `std.bytes` có 12 hàm đọc/ghi endian `read/write_u16/32/64_le/be`; `std.sqlite` có `transaction`, `as_bool`, `row_map`; `std.time` có `monotonic_ns` |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 461` hàm, **29 module** (`v0.8.0`; `v0.7.0` đóng băng 457. Sau 0.7.0: +`proc.spawn_with` (ST-950b) +4 hàm ST-975/VD-922, −`path.is_abs` (ST-1214) ⇒ 461). Gồm 27 module của `v0.6.0` (`std.fs`, `std.path`, `std.str`, `std.list`, `std.map`, `std.json`, `std.time`, `std.crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std.net`, `std.http`, `std.sqlite`, `std.math`, `std.base64`, `std.env`, `std.io`, `std.rand`, `std.url`, `std.csv`, `std.regex`, `std.proc`, `std.hash`, `std.bytes`, `std.toml`, `std.args`, `std.log`, `std.ini`, `std.semver`) và hai module mới `std.bit`, `std.term`. `std.fs` có `read_raw`/`write_raw`, `read_lines_stream`, `remove_dir`/`remove_all`, `temp_dir`/`temp_file`, `copy_all`, `write_lines`; `std.proc` có `run`/`run_with`, `run_out`/`run_with_out` trả `ProcOut`, `spawn`, `spawn_with`, `pid`/`exit`; `std.bytes` có 12 hàm đọc/ghi endian `read/write_u16/32/64_le/be`; `std.sqlite` có `transaction`, `as_bool`, `row_map`; `std.time` có `monotonic_ns` |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 59` |
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
 | ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |
@@ -100,7 +100,7 @@
   bản `v0.7.0` giữ toàn bộ các hàm đó và bổ sung 37 hàm liệt kê ở §1, kèm `assert_eq`/`assert_ne`/`assert_err`
   (diff cấu trúc), `bench fn` + lệnh `vis bench`, và CSPRNG Windows `ring` bật mặc định ở `vis-cli`.
 
-### 3.1 CLI `v0.7.0`
+### 3.1 CLI (`v0.8.0`)
 
 - `vis run`/`vis test`/`vis check`/`vis fmt`/`vis bench`/`vis doc` chạy không tham số trong dự án có
   `vis.toml` (kèm `-p <member>` cho `[workspace]`); `vis init`/`vis new` sinh `vis.toml`.
@@ -131,6 +131,17 @@
    duy nhất; `$VIS_HOME` (`~/.vis`) là gốc duy nhất, bỏ `VISUP_HOME`/`~/.visup`, `vis-toolchain.toml`,
    `.vis-version`; `vis.lock` v4 không `files[]`; kênh `visup-channel2` thay channel1.
 5. **CLI** — `vis add`/`remove`/`sync`/`update` lên cấp 1; gỡ cờ runtime legacy `--vm`; `vis bundle` v2.
+
+### 4.1 Thay đổi phá vỡ/đáng chú ý trong `v0.8.0` (so với `v0.7.0`)
+
+Chi tiết và cách sửa: [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md).
+
+1. **`vis.toml`** — bỏ `[dependencies].source` (dùng `url`/`registry`), bỏ `[package].edition`, bỏ `[package].vis` (dùng `[toolchain].vis`); API loader bỏ `VisToml.dep_sources`.
+2. **CLI** — gỡ `vis install` và `vis pkg add|remove|install|sync|update` (dùng lệnh cấp 1 `vis add|remove|sync|update`).
+3. **Stdlib** — bỏ `path.is_abs` (dùng `path.is_absolute`); thêm `proc.spawn_with` và 4 hàm ST-975/VD-922 (`bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`) ⇒ `API-STD = 461/29`.
+4. **HTTP server** — keep-alive/chunked/pipelining có trần; `serve_once` ép đóng; ngữ nghĩa connection/HEAD/204/304 rõ ràng hơn.
+5. **visup/cập nhật** — manifest kênh mặc định fail-closed Ed25519; `--allow-unsigned` chỉ tường minh; `self update` có quy tắc `--sha256`/`.sig`; `update`/`self update` mặc định chặn hạ cấp (`--allow-downgrade`).
+6. **Phát hành** — `bin/vis-release-assets` hỗ trợ `--require-sign --sign` (fail-closed khi ceremony yêu cầu ký).
 
 ## 5. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
 

@@ -521,7 +521,7 @@ ok 2 - add_negative
 | `std.bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std.term` | `supports_color`/`paint`/`table`/`width` |
 
-> Release note: `v0.7.0` froze 457 functions; `v0.8.0` is `461/29` (adds `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`; keeps `std.time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`, `proc.spawn_with`, etc.).
+> Release note: `v0.7.0` froze 457 functions; `v0.8.0` is `461/29`. New additions include `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group) plus the merged additions (`std.time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`, ...); removed `path.is_abs` (use `path.is_absolute`).
 
 ---
 
