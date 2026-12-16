@@ -506,6 +506,18 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
             }
             resp.body
         } else {
+            // VD-927: --url không khóa (không --key/VISUP_DIST_KEY) bắt buộc --sha256 ngoài băng
+            // (fail-closed, chặn trước khi tải). Có khóa ⇒ nhánh trên đã verify {url}.sig.
+            let co_sha = sha256_want
+                .as_deref()
+                .map(str::trim)
+                .is_some_and(|s| !s.is_empty());
+            if !co_sha {
+                eprintln!(
+                    "visup: self update --url cần --sha256 hoặc --key/VISUP_DIST_KEY (fail-closed)"
+                );
+                return ExitCode::from(2);
+            }
             let resp = match net::get(&u) {
                 Ok(r) => r,
                 Err(e) => {

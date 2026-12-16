@@ -143,7 +143,7 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
 | `visup which vis` | In đường dẫn `vis` đang được chọn |
 | `visup run <spec> [--] <args...>` | Chạy tạm với toolchain chỉ định |
 | `visup verify [<spec>]` | Kiểm tra SHA256SUMS toolchain |
-| `visup self update [--dist-server <url>] [--key <64-hex>]...` | Tự cập nhật 1 lệnh từ `channel-stable.json` (`visup` asset trong channel2); vẫn hỗ trợ `--from-file`/`--url`/`--sha256`/`--sig` |
+| `visup self update [--dist-server <url>] [--key <64-hex>]...` | Tự cập nhật 1 lệnh từ `channel-stable.json` (`visup` asset trong channel2); vẫn hỗ trợ `--from-file`/`--url`/`--sha256`/`--sig`. `--url` không có `--key`/`VISUP_DIST_KEY` bắt buộc `--sha256` (fail-closed) |
 | `visup self uninstall --yes` | Gỡ visup khỏi `$VIS_HOME` (cần xác nhận) |
 | `visup cache clean` | Dọn `downloads/` và `tmp/` |
 | `visup component list/add/remove` | Quản lý thành phần (`wasm-runtime`, `vscode-ext`) |

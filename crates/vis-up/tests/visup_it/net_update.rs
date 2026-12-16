@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! E2E Pha 2: archive an toàn, mock HTTP update, Ed25519 net-sig, self/cache.
 
+mod st927_url;
+
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
