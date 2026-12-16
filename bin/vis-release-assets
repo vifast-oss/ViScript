@@ -517,6 +517,7 @@ if os.path.basename(vsix_file) != f'viscript-{ver}.vsix':
 targets = {}
 staged = []  # (triple, archive_path, visup_path)
 dates = []
+runnable = None  # visup host hiện tại (đã chạy --version OK), dùng cho guard ST-1266
 for host, triple, ext, exe in HOSTS:
     hdir = os.path.join(stage_abs, host)
     arc_name = f'vis-{ver}-{triple}.{ext}'
@@ -560,6 +561,7 @@ for host, triple, ext, exe in HOSTS:
         if _o.returncode != 0 or ver not in _outv or '(+net-sig)' not in _outv:
             fail(f'visup {triple} --version lệch (cần chứa {ver} và (+net-sig)): '
                  f'rc={_o.returncode} out={_outv.strip()!r}')
+        runnable = vis
     try:
         ch = json.load(open(ch_path, encoding='utf-8'))
     except Exception as e:
