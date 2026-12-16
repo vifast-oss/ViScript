@@ -64,7 +64,16 @@ pub fn method(
             Value::List(xs) => xs.len(),
             Value::Str(s) => s.chars().count(),
             Value::Bytes(b) => b.len(),
-            _ => return Err(trap(RT, "`..=` chỉ cắt được list/str/bytes", span)),
+            _ => {
+                return Err(trap_argtype(
+                    "$slice_incl",
+                    0,
+                    "list/str/bytes",
+                    recv.show(),
+                    "`..=` chỉ cắt được list/str/bytes",
+                    span,
+                ))
+            }
         };
         let start = chuan_hoa_chi_so(*a, len);
         let end_norm = chuan_hoa_chi_so(*b, len);
