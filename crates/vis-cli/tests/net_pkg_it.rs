@@ -46,6 +46,8 @@ mod http_v12;
 #[path = "net_pkg_it/pkg_v20_migrate.rs"]
 mod pkg_v20_migrate;
 
+#[path = "net_pkg_it/dry_run_verify.rs"]
+mod dry_run_verify;
 #[path = "net_pkg_it/st880_pkg_v2.rs"]
 mod st880_pkg_v2;
 #[path = "net_pkg_it/st880b_pkg_v2.rs"]
