@@ -23,13 +23,14 @@ dùng: bin/vis-release-assets --stage DIR --vsix FILE --out DIR [--channel stabl
   --sign        ký channel-<kênh>.json bằng Ed25519 (file .sig thứ 14 của bản phát hành, có trong SHA256SUMS);
                 bắt buộc env VISUP_SIGN_KEY_FILE (file seed hex 64 ký tự NGOÀI repo, 0600);
                 tuỳ chọn VISUP_EXPECTED_PUBKEY (64 hex) và VISUP_SIGN_BACKEND=auto|pure|cryptography
+  --require-sign fail-closed nếu thiếu --sign (dùng cho ceremony phát hành chính thức)
 Script không build cargo/npm, không tag/push/gh, không mạng. visup phải được
 build tay từng host với --features net-sig trước khi đưa vào stage.
 EOF
   exit 2
 }
 
-STAGE="" VSIX="" OUT="" CHANNEL="stable" URL_BASE="" FORCE=0 SELFTEST=0 SIGN=0
+STAGE="" VSIX="" OUT="" CHANNEL="stable" URL_BASE="" FORCE=0 SELFTEST=0 SIGN=0 REQUIRE_SIGN=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --self-test) SELFTEST=1; shift ;;
@@ -40,10 +41,12 @@ while [ $# -gt 0 ]; do
     --url-base) [ $# -ge 2 ] || usage; URL_BASE="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
     --sign) SIGN=1; shift ;;
+    --require-sign) REQUIRE_SIGN=1; shift ;;
     -h|--help) usage ;;
     *) echo "vis-release-assets: cờ/tham số không hỗ trợ: $1" >&2; usage ;;
   esac
 done
+[ "$REQUIRE_SIGN" -eq 1 ] && [ "$SIGN" -eq 0 ] && [ "$SELFTEST" -eq 0 ] && { echo "vis-release-assets: --require-sign yêu cầu --sign" >&2; exit 2; }
 [ "$SELFTEST" -eq 1 ] || { [ -n "$STAGE" ] && [ -n "$VSIX" ] && [ -n "$OUT" ]; } || usage
 
 PYTHON="${PYTHON:-}"
