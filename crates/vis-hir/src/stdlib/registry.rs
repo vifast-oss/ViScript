@@ -559,7 +559,7 @@ std_registry! {
     // ----- ST-594 (VD-663): API vòng 8 — json typed getter + csv/fs/sqlite -----
     JsonGetPathList => "json.get_path_list": [Ty::Json, Ty::Str] -> Ty::OptListJson,
     JsonGetPathMap => "json.get_path_map": [Ty::Json, Ty::Str] -> Ty::OptMapStrJson,
-    CsvColumn => "csv.column": [Ty::List(&Ty::List(&Ty::Str)), Ty::Int] -> Ty::List(&Ty::Str),
+    CsvColumn => "csv.column": [Ty::List(&Ty::List(&Ty::Str)), Ty::Int] -> Ty::ResultListStrStr,
     FsCopyAll => "fs.copy_all": [Ty::Str, Ty::Str] -> Ty::ResultUnitStr,
     SqliteRowMaps => "sqlite.row_maps": [Ty::RowSet] -> Ty::List(&Ty::Map(&Ty::Str, &Ty::SqlValue)),
     // ----- ST-597 (VD-664): đặt giá trị tại dot-path -----

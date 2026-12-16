@@ -69,30 +69,37 @@ fn main():
 fn csv_column_ke_ca_hang_ngan() {
     let src = r#"use std/csv
 
+fn lay(r: Result[list[str], Error]) -> list[str]:
+    match r:
+        Ok(v): v
+        Err(e): panic(e.message)
+
 fn main():
     let rows = match csv.parse("a,b\n1,2"):
         Ok(r): r
         Err(e): panic(e.message)
-    print(csv.column(rows, 0))
-    print(csv.column(rows, 1))
-    print(csv.column([["a"], ["b", "c"]], 1))
-    print(csv.column([], 0))
+    print(lay(csv.column(rows, 0)))
+    print(lay(csv.column(rows, 1)))
+    print(lay(csv.column([["a"], ["b", "c"]], 1)))
+    print(lay(csv.column([], 0)))
 "#;
     parity("csv", src, "[a, 1]\n[b, 2]\n[, c]\n[]\n");
 }
 
 #[test]
-fn csv_column_am_trap_hai_engine() {
+fn csv_column_am_tra_err_hai_engine() {
     let src = r#"use std/csv
 
 fn main():
-    print(csv.column([["a"]], -1))
+    match csv.column([["a"]], -1):
+        Ok(v): print(v)
+        Err(e): print(e.message)
 "#;
-    for vm in [false, true] {
-        let (c, _o, e) = chay("csv-am", src, vm);
-        assert_eq!(c, 101, "phải trap VS0501: {e}");
-        assert!(e.contains("VS0501"), "cần VS0501: {e}");
-    }
+    parity(
+        "csv-am",
+        src,
+        "`csv.column`: chỉ số cột phải ≥ 0, được -1\n",
+    );
 }
 
 #[test]

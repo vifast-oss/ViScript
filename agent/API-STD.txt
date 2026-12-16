@@ -64,7 +64,7 @@ crypto.sha256_bytes	(list[int]) -> Result[str, Error]
 crypto.sha512	(str) -> str
 crypto.sha512_bytes	(list[int]) -> Result[str, Error]
 crypto.uuid_v4	() -> Result[str, Error]
-csv.column	(list[list[str]], int) -> list[str]
+csv.column	(list[list[str]], int) -> Result[list[str], Error]
 csv.column_index	(list[str], str) -> int?
 csv.encode	(list[list[str]]) -> str
 csv.encode_records	(list[map[str, str]], list[str]) -> Result[str, Error]

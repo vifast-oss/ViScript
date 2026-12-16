@@ -53,7 +53,7 @@ fn main():
 
 - `csv.column_index(header, ten)`: **trim + lower** hai phía khi so; trùng ⇒ chỉ số đầu tiên;
   không thấy ⇒ `None`. Lưu ý bất đối xứng: `records` giữ khoá nguyên văn, còn hàm này chuẩn hoá.
-- `csv.column(rows, i)`: hàng ngắn hơn `i` ⇒ `""`; bảng rỗng ⇒ `[]`; `i < 0` ⇒ **trap**
+- `csv.column(rows, i)`: trả `Result[list[str], Error]`; hàng ngắn hơn `i` ⇒ `""`; bảng rỗng ⇒ `Ok([])`; `i < 0` ⇒ `Err` dữ liệu
   `VS0501` (exit `101`).
 
 ```python
@@ -67,8 +67,11 @@ fn main():
         Some(n): n
         None: panic("thiếu cột diem")
     print(i)
-    print(csv.column(rows, i))
-    print(csv.column(rows, i).len())
+    let col = match csv.column(rows, i):
+        Ok(c): c
+        Err(e): panic(e.message)
+    print(col)
+    print(col.len())
 ```
 
 ## 4. Tổng hợp, nhóm, lọc

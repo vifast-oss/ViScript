@@ -338,7 +338,7 @@ Bảng bóc kiểu còn lại (đều **không trap**, sai kiểu/thiếu ⇒ `N
 - NDJSON: `json.decode_lines` đọc mỗi dòng một JSON strict, **bỏ dòng trắng nhưng vẫn đếm dòng vật lý** (`"\n\n{...}\nbad"` báo dòng `3`), trả `Err` toàn bộ (không có list một phần); BOM bị từ chối như `json.decode`. `json.encode_lines` là chiều ngược: nhận **`list[Json]`** (giá trị đã qua `json.decode`/`decode_lines` — map/float literal không tự thành `Json`), mỗi phần tử compact, nối `\n`, **không** newline cuối; `[] ⇒ Ok("")`; lỗi phần tử (NaN/±inf) ⇒ `Err` toàn bộ nêu **chỉ số phần tử**.
 - CSV: `csv.parse` trả `Result[list[list[str]], Error]`, xử lý quote `""`, dấu phẩy và
   xuống dòng trong ngoặc kép; `csv.encode` xuất CRLF, không thêm CRLF cuối.
-  `csv.column(rows, i)`: `i < 0` trap `VS0501`; hàng ngắn hơn `i` ⇒ `""`; rỗng ⇒ `[]`. `csv.column_index(header, tên)` so **trim + lower** (khác `records` giữ khoá nguyên văn).
+  `csv.column(rows, i)`: trả `Result[list[str], Error]`; `i < 0` ⇒ `Err` dữ liệu; hàng ngắn hơn `i` ⇒ `""`; rỗng ⇒ `Ok([])`. `csv.column_index(header, tên)` so **trim + lower** (khác `records` giữ khoá nguyên văn).
 - `csv.records(rows)` biến `list[list[str]]` có **dòng tiêu đề** thành
   `list[map[str, str]]`: khoá **nguyên văn** (không trim/lowercase); header trùng tên ⇒
   **last-wins tại vị trí đầu**; hàng ngắn pad `""`; cột thừa ngoài header bị bỏ; `[]`/chỉ-header ⇒ `[]`.
@@ -378,8 +378,13 @@ fn main():
     let rows = match csv.parse("ten,diem\nAn,8\nBinh,9"):
         Ok(r): r
         Err(e): panic(e.message)
-    print(csv.column(rows, 0))
-    print(csv.column(rows, 1))
+    let cot0 = match csv.column(rows, 0):
+        Ok(c): c
+        Err(e): panic(e.message)
+    print(cot0)
+    match csv.column(rows, 1):
+        Ok(c): print(c)
+        Err(e): panic(e.message)
 ```
 
 - TOML: subset bảng/mảng bảng/dotted key/inline table; **date/time chưa hỗ trợ**.

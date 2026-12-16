@@ -238,22 +238,23 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
             Ok(Value::none())
         }
-        // **ST-594 (VD-663)**: trích một cột; `idx < 0` trap; hàng ngắn ⇒ `""`.
+        // **ST-594 (VD-663) + ST-1202**: trích một cột; `idx < 0` ⇒ `Err` dữ liệu (không trap);
+        // hàng ngắn ⇒ `""`; bảng rỗng ⇒ `Ok([])`.
         StdId::CsvColumn => {
             let rows = hang(name, &args[0], span)?;
             let idx = so(name, &args[1], 1, span)?;
             if idx < 0 {
-                return Err(loi(
+                return Ok(Value::err(Value::ban_ghi_error(
                     format!("`{name}`: chỉ số cột phải ≥ 0, được {idx}"),
-                    span,
-                ));
+                    None,
+                )));
             }
             let idx = idx as usize;
             let out: Vec<Value> = rows
                 .iter()
                 .map(|r| Value::Str(r.get(idx).cloned().unwrap_or_default()))
                 .collect();
-            Ok(Value::list(out))
+            Ok(Value::ok(Value::list(out)))
         }
         // **ST-607 (VD-674)**: CSV có dòng tiêu đề → `list[map[str, str]]`. Khoá **nguyên văn**
         // (không trim/lowercase); header trùng ⇒ **last-wins tại vị trí đầu** (giống

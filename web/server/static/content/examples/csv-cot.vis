@@ -1,13 +1,18 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# CSV → cột: csv.parse rồi csv.column; hàng ngắn trả "" (không trap), idx âm trap.
+# CSV → cột: csv.parse rồi csv.column; hàng ngắn trả "" (không trap), idx âm ⇒ Err.
 use std/csv
+
+fn cot(rows: list[list[str]], i: int) -> list[str]:
+    match csv.column(rows, i):
+        Ok(c): c
+        Err(e): panic("CSV lỗi: " + e.message)
 
 fn main():
     let text = "ten,diem\nAn,8\nBinh,9\n"
     let rows = match csv.parse(text):
         Ok(r): r
         Err(e): panic("CSV hỏng: " + e.message)
-    print(csv.column(rows, 0))
-    print(csv.column(rows, 1))
+    print(cot(rows, 0))
+    print(cot(rows, 1))
     # Hàng ngắn hơn chỉ số ⇒ "" (không trap).
-    print(csv.column([["chi-ten"], ["An", "8"]], 1))
+    print(cot([["chi-ten"], ["An", "8"]], 1))
