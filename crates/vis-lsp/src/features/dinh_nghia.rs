@@ -458,6 +458,7 @@ pub fn tra_loi_highlights(kq: &KetQua, byte: usize, mode: vis_syntax::Mode, id: 
         return phan_hoi(id, Value::list(Vec::new()));
     }
     let ten = &kq.text[start..end];
+    let pham_vi = pham_vi_cuc_bo(&kq.hir, &kq.text, ten, byte);
     let lexed = vis_syntax::lex(&kq.text, mode);
     let pos = |line: u32, character: u32| {
         m(vec![
@@ -468,6 +469,14 @@ pub fn tra_loi_highlights(kq: &KetQua, byte: usize, mode: vis_syntax::Mode, id: 
     let mut locs: Vec<Value> = Vec::new();
     for t in &lexed.tokens {
         if t.kind != vis_syntax::Kind::Ident || t.text != ten {
+            continue;
+        }
+        let ok = if let Some(fs) = pham_vi {
+            fs.start <= t.span.start && t.span.end <= fs.end
+        } else {
+            !bi_che_khuat_cuc_bo(&kq.hir, &kq.text, ten, t.span)
+        };
+        if !ok {
             continue;
         }
         let ((l0, c0), (l1, c1)) = khoang(&kq.text, t.span);

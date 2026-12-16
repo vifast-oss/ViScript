@@ -249,7 +249,7 @@ pub fn phan_tich(text: &str, mode: Mode) -> KetQua {
     let dinh_nghia = super::dinh_nghia::gom(&out.hir);
     let ky_hieu = super::ky_hieu::gom(&out.hir);
     let test_fn = super::codelens::gom(&out.hir);
-    let inlay = super::inlay_hint::gom(&out.hir, &syms, &tbl, text);
+    let inlay = super::inlay_hint::gom(&out.hir, &syms, &tbl, &lexed.text);
     let kieu = super::type_definition::gom(&out.hir, &syms, &tbl, &lexed.text);
     let sem = super::semantic_tokens::gom(&parsed.cst, &lexed.text);
     KetQua {

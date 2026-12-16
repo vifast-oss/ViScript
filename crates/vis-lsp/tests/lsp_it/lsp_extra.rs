@@ -599,3 +599,29 @@ fn lsp_initialize_lan_hai_bi_chan() {
         "phiên đầu phải còn sống: {out}"
     );
 }
+
+/// **ST-1194** — documentHighlight tôn trọng phạm vi cục bộ như rename/references.
+#[test]
+fn st1194_document_highlight_chi_trong_pham_vi_ham() {
+    let nguon = "fn a():\n    let x = 1\n    print(x)\n\nfn b():\n    let x = 2\n    print(x)\n";
+    let hl = format!(
+        r#"{{"jsonrpc":"2.0","id":2,"method":"textDocument/documentHighlight","params":{{"textDocument":{{"uri":"{URI}"}},"position":{{"line":2,"character":10}}}}}}"#
+    );
+    let vao = format!(
+        "{}{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, nguon)),
+        khung(&hl),
+        ""
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let cuoi = frame_cuoi(&out);
+    assert_eq!(
+        cuoi.matches("\"kind\":1").count(),
+        2,
+        "chỉ 2 highlight: {cuoi}"
+    );
+    assert!(!cuoi.contains("\"line\":5"), "không chạm fn b: {cuoi}");
+    assert!(!cuoi.contains("\"line\":6"), "không chạm fn b: {cuoi}");
+}

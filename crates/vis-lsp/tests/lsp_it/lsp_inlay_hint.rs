@@ -387,3 +387,23 @@ fn inlay_lambda_tham_so_tu_expect() {
     );
     assert_eq!(frame_cuoi(&out), tra);
 }
+
+/// **ST-1194 (VD-927 0.8-C)** — inlay dùng văn bản đã chuẩn hoá: tệp CRLF không phát hint trùng
+/// cho tham số lambda đã chú thích.
+#[test]
+fn st1194_inlay_lambda_crlf_khong_hint_trung() {
+    let nguon = "fn main():\r\n    let xs = [1, 2, 3].map((x) => x + 1)\r\n    let ys = [1, 2, 3].map((y: int) => y + 1)\r\n    print(xs)\r\n    print(ys)\r\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, nguon)),
+        khung(&inlay(2, URI))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let tra = format!(
+        r#"{{"jsonrpc":"2.0","id":2,"result":[{}]}}"#,
+        hint(1, 29, ": int")
+    );
+    assert_eq!(frame_cuoi(&out), tra, "không được phát hint trùng cho y");
+}
