@@ -125,9 +125,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let b = danh_sach(name, &args[1], 1, span)?;
             let tong = a.len().saturating_add(b.len());
             if tong > MAX_LIST_ELEMS {
-                return Err(loi(
+                return Err(loi_dich(
                     format!("`{name}`: kết quả quá lớn ({tong} phần tử > 10^7)"),
                     span,
+                    vis_diag::MsgId::TooManyElements,
+                    [name.to_string(), MAX_LIST_ELEMS.to_string()],
                 ));
             }
             let mut out = Vec::with_capacity(tong);
@@ -178,9 +180,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let so_cua_so = xs.len() - n + 1;
             let tong = so_cua_so.saturating_mul(n);
             if tong > MAX_LIST_ELEMS {
-                return Err(loi(
+                return Err(loi_dich(
                     format!("`{name}`: kết quả quá lớn ({tong} phần tử > 10^7)"),
                     span,
+                    vis_diag::MsgId::TooManyElements,
+                    [name.to_string(), MAX_LIST_ELEMS.to_string()],
                 ));
             }
             let mut out = Vec::with_capacity(so_cua_so);
@@ -695,13 +699,20 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 ));
             }
             let Ok(n) = usize::try_from(n) else {
-                return Err(loi(format!("`{name}`: kết quả quá lớn"), span));
+                return Err(loi_dich(
+                    format!("`{name}`: kết quả quá lớn"),
+                    span,
+                    vis_diag::MsgId::TooManyElements,
+                    [name.to_string(), "10000000".to_string()],
+                ));
             };
             let tong = xs.len().saturating_mul(n);
             if tong > 10_000_000 {
-                return Err(loi(
+                return Err(loi_dich(
                     format!("`{name}`: kết quả quá lớn ({tong} phần tử > 10^7)"),
                     span,
+                    vis_diag::MsgId::TooManyElements,
+                    [name.to_string(), "10000000".to_string()],
                 ));
             }
             let mut out = Vec::with_capacity(tong);
