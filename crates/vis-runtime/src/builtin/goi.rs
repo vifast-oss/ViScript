@@ -525,8 +525,9 @@ pub fn call(
             };
             let all = matches!(args.get(1), Some(Value::Bool(true)));
             let host = host.fs().ok_or_else(|| {
+                // **ST-1254**: nhất quán exec — thiếu host hệ thống là VS0604, không phải VS0501.
                 trap(
-                    RT,
+                    &vis_diag::COMMAND_CODES[3],
                     "`ls` chưa hỗ trợ ở môi trường này (không có host hệ tệp)",
                     span,
                 )
@@ -594,7 +595,7 @@ pub fn call(
             };
             let host = host.fs().ok_or_else(|| {
                 trap(
-                    RT,
+                    &vis_diag::COMMAND_CODES[3],
                     "`open` chưa hỗ trợ ở môi trường này (không có host hệ tệp)",
                     span,
                 )
