@@ -69,14 +69,20 @@ fn gom_pat(p: &HPat, out: &mut Vec<u32>) {
 }
 
 /// Snapshot **top-level** của interp thành `SendValue::Map(Int(sym) -> value)`.
-pub(crate) fn snapshot_top(it: &Interp<'_>) -> Result<Arc<SendValue>, String> {
+pub(crate) fn snapshot_top(
+    it: &Interp<'_>,
+) -> Result<Arc<SendValue>, (vis_runtime::worker::SendKind, String, String)> {
     let env = it.env.borrow();
     let mut pairs = Vec::with_capacity(it.top_syms.len());
     for sym in &it.top_syms {
         let Some(v) = env.get(sym) else { continue };
-        let sv = v
-            .to_send()
-            .map_err(|e| format!("biến cấp tệp sym {sym} không Sendable (VS0508): {e}"))?;
+        let sv = v.to_send().map_err(|e| {
+            (
+                e,
+                sym.to_string(),
+                format!("biến cấp tệp sym {sym} không Sendable (VS0508): {e}"),
+            )
+        })?;
         pairs.push((SendValue::Int(*sym as i64), sv));
     }
     Ok(Arc::new(SendValue::Map(pairs)))

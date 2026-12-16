@@ -217,8 +217,23 @@ fn w3_huy_giua_chung_vs0506() {
 fn w4_khong_sendable_vs0508() {
     let cap = Value::cap("Dir", "/tmp", false);
     let e = cap.to_send().expect_err("cap không Sendable");
-    assert!(e.contains("VS0508"), "message phải nêu VS0508: {e}");
-    assert!(e.contains("không Sendable"), "{e}");
+    assert_eq!(e, vis_runtime::worker::SendKind::Closure);
+    assert!(
+        e.to_string().contains("VS0508"),
+        "message phải nêu VS0508: {e}"
+    );
+    assert!(e.to_string().contains("không Sendable"), "{e}");
+    // **ST-1228**: Display của SendKind tái tạo nguyên văn 3 chuỗi cũ (byte-identical).
+    use vis_runtime::worker::SendKind;
+    assert_eq!(
+        SendKind::Range.to_string(),
+        "`Range` nội bộ không gửi được sang worker (VS0508)"
+    );
+    assert_eq!(
+        SendKind::Stream.to_string(),
+        "`stream` không Sendable (VS0508): không thể gửi stream sang worker"
+    );
+    assert_eq!(SendKind::Closure.token(), "closure");
     // Range nội bộ cũng bị chặn (không lọt qua snapshot worker).
     let range = Value::Range(0, 3, false);
     assert!(range.to_send().is_err());

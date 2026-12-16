@@ -276,13 +276,46 @@ impl ProtoValue {
 
 /// **ST-310a** — mở rộng `vis_core::value::Value` (kiểu ngoại crate) bằng trait địa phương
 /// thay cho inherent impl (Rust cấm impl inherent trên kiểu ngoại crate).
+/// **ST-1228 (VD-927 Tier-1)** — loại giá trị không Sendable; `Display` tái tạo **nguyên văn**
+/// ba chuỗi lỗi cũ của `to_send` (byte-identical). Gộp closure/handle/Task/cap thành `Closure`
+/// như trước (1:1 với thông tin hiện có).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SendKind {
+    Range,
+    Stream,
+    Closure,
+}
+
+impl SendKind {
+    /// Token hợp đồng cho `MsgId::NotSendable` (`kind`).
+    pub fn token(self) -> &'static str {
+        match self {
+            SendKind::Range => "range",
+            SendKind::Stream => "stream",
+            SendKind::Closure => "closure",
+        }
+    }
+}
+
+impl std::fmt::Display for SendKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            SendKind::Range => "`Range` nội bộ không gửi được sang worker (VS0508)",
+            SendKind::Stream => {
+                "`stream` không Sendable (VS0508): không thể gửi stream sang worker"
+            }
+            SendKind::Closure => "giá trị không Sendable (VS0508): closure/handle/Task/cap",
+        })
+    }
+}
+
 pub trait ToSend {
     /// Chuyển sang dạng Sendable; closure/task/channel/capability ⇒ lỗi (VS0508).
-    fn to_send(&self) -> Result<SendValue, String>;
+    fn to_send(&self) -> Result<SendValue, SendKind>;
 }
 
 impl ToSend for vis_core::value::Value {
-    fn to_send(&self) -> Result<SendValue, String> {
+    fn to_send(&self) -> Result<SendValue, SendKind> {
         match self {
             vis_core::value::Value::Unit => Ok(SendValue::Unit),
             vis_core::value::Value::Int(i) => Ok(SendValue::Int(*i)),
@@ -304,14 +337,14 @@ impl ToSend for vis_core::value::Value {
             vis_core::value::Value::Map(kv) => Ok(SendValue::Map(
                 kv.iter()
                     .map(|(k, v)| Ok((k.to_send()?, v.to_send()?)))
-                    .collect::<Result<_, String>>()?,
+                    .collect::<Result<_, SendKind>>()?,
             )),
             vis_core::value::Value::Record(r) => Ok(SendValue::Record(
                 r.name.to_string(),
                 r.fields
                     .iter()
                     .map(|(k, v)| Ok((k.clone(), v.to_send()?)))
-                    .collect::<Result<_, String>>()?,
+                    .collect::<Result<_, SendKind>>()?,
             )),
             vis_core::value::Value::Enum(e) => Ok(SendValue::Enum(
                 e.enum_name.as_ref().to_string(),
@@ -345,19 +378,13 @@ impl ToSend for vis_core::value::Value {
                 }
                 Ok(SendValue::Chan(shared.expect("shared")))
             }
-            vis_core::value::Value::Range(_, _, _) => {
-                Err("`Range` nội bộ không gửi được sang worker (VS0508)".to_string())
-            }
-            vis_core::value::Value::Stream(_) => Err(
-                "`stream` không Sendable (VS0508): không thể gửi stream sang worker".to_string(),
-            ),
+            vis_core::value::Value::Range(_, _, _) => Err(SendKind::Range),
+            vis_core::value::Value::Stream(_) => Err(SendKind::Stream),
             vis_core::value::Value::Builtin(_)
             | vis_core::value::Value::Fn(_)
             | vis_core::value::Value::Vm(_)
             | vis_core::value::Value::Task(_)
-            | vis_core::value::Value::Cap(_) => {
-                Err("giá trị không Sendable (VS0508): closure/handle/Task/cap".to_string())
-            }
+            | vis_core::value::Value::Cap(_) => Err(SendKind::Closure),
         }
     }
 }

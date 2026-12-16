@@ -131,13 +131,19 @@ pub(crate) fn cau_hinh(
 }
 
 /// Snapshot globals (`None` bỏ qua) thành Map ô→value.
-fn snapshot_globals(vm: &Vm<'_>) -> Result<Arc<SendValue>, String> {
+fn snapshot_globals(
+    vm: &Vm<'_>,
+) -> Result<Arc<SendValue>, (vis_runtime::worker::SendKind, String, String)> {
     let mut pairs = Vec::new();
     for (i, o) in vm.globals.iter().enumerate() {
         let Some(v) = o else { continue };
-        let sv = v
-            .to_send()
-            .map_err(|e| format!("global {i} không Sendable (VS0508): {e}"))?;
+        let sv = v.to_send().map_err(|e| {
+            (
+                e,
+                i.to_string(),
+                format!("global {i} không Sendable (VS0508): {e}"),
+            )
+        })?;
         pairs.push((SendValue::Int(i as i64), sv));
     }
     Ok(Arc::new(SendValue::Map(pairs)))
@@ -158,8 +164,9 @@ pub(crate) fn spawn_task(
         let t = vm.sched.borrow_mut().spawn(fi, args, ten, span);
         return Ok(Value::Task(t));
     }
-    let snap = snapshot_globals(vm)
-        .map_err(|m| loi_abort_ma(NOT_SENDABLE, format!("snapshot worker lỗi: {m}"), span))?;
+    let snap = snapshot_globals(vm).map_err(|(_, _, m)| {
+        loi_abort_ma(NOT_SENDABLE, format!("snapshot worker lỗi: {m}"), span)
+    })?;
     let mut args_send = Vec::with_capacity(args.len());
     for v in args {
         args_send.push(v.to_send().map_err(|m| {

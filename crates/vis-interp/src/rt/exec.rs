@@ -52,7 +52,7 @@ pub(crate) fn spawn_parallel(
     ten: String,
     span: Span,
 ) -> R<Value> {
-    let snap = crate::interp::worker::snapshot_top(it).map_err(|m| {
+    let snap = crate::interp::worker::snapshot_top(it).map_err(|(_, _, m)| {
         crate::interp::Abort::Trap(Trap::new(
             NOT_SENDABLE,
             format!("snapshot worker lỗi: {m}"),
