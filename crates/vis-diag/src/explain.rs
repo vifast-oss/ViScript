@@ -851,15 +851,15 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
         "VS0706" => match lang {
             Lang::Vi => (
                 "`use pkg/<tên>` không nạp được gói: chưa cài, sai tên/phiên bản, hoặc lỗi `vis.lock`.",
-                "Chạy `vis pkg install`/`vis pkg add …`, kiểm `vis.lock`, rồi chạy lại; lỗi chi tiết in kèm.",
+                "Chạy `vis sync`/`vis add …`, kiểm `vis.lock`, rồi chạy lại; lỗi chi tiết in kèm.",
             ),
             Lang::En => (
                 "`use pkg/<name>` cannot load the package: not installed, wrong name/version, or a `vis.lock` error.",
-                "Run `vis pkg install`/`vis pkg add …`, check `vis.lock`, then retry; the detailed error is printed with it.",
+                "Run `vis sync`/`vis add …`, check `vis.lock`, then retry; the detailed error is printed with it.",
             ),
             Lang::Ja => (
                 "`use pkg/<名前>` がパッケージを読み込めません。未インストール、名前/バージョンの誤り、または `vis.lock` のエラーです。",
-                "`vis pkg install`/`vis pkg add …` を実行し、`vis.lock` を確認してから再実行します。詳細エラーも併記されます。",
+                "`vis sync`/`vis add …` を実行し、`vis.lock` を確認してから再実行します。詳細エラーも併記されます。",
             ),
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
         },

@@ -43,7 +43,7 @@ fn main():
 
 `captures` trả `list[str?]`: phần tử 0 là cả đoạn khớp, 1.. là từng nhóm; nhóm không tham gia
 (thường do `(...)?`) là `None`. Không khớp gì ⇒ `[]` (khác `find` ⇒ `None`).
-`group(mẫu, s, i)` lấy trực tiếp nhóm `i`; `i` âm là **trap** `VS0501`.
+`group(mẫu, s, i)` lấy trực tiếp nhóm `i`; `i` âm là **lỗi dữ liệu** trả `Err` (không trap).
 
 ```python
 use std/regex
@@ -128,7 +128,7 @@ Bẫy thường gặp:
 - **`$1`, không phải `\1`**; trong chuỗi thường `${ten}` bị hiểu là nội suy, phải dùng raw string
   `r"${ten}"`.
 - **Nhóm `(…)?` không tham gia ⇒ `None`**, không phải chuỗi rỗng.
-- **`group` với `i` âm trap `VS0501`**; `i = 0` là cả đoạn khớp.
+- **`group` với `i` âm trả `Err` dữ liệu**; `i = 0` là cả đoạn khớp.
 - **Không có lookaround/backreference** (`(?=…)`, `(?!…)`, `\1` trong mẫu đều là lỗi cú pháp).
 - **`\d`/`\w`/`\b` ASCII** — dữ liệu tiếng Việt có dấu cần lớp ký tự tường minh hoặc xử lý trước.
 - **`^`/`$` chỉ là đầu/cuối chuỗi** trừ khi bật `(?m)`.

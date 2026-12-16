@@ -522,6 +522,13 @@ fn main() -> ExitCode {
         Some("lsp") => vis_lsp::run(&args[1..]),
         Some("completion") => cli::completion::run(&args[1..]),
         // ST-70 (VD-101): registry **local** cho gói ViScript.
+        Some("install") => {
+            eprintln!(
+                "{}: `vis install` đã gỡ ở 0.8 — dùng `vis sync` (lệnh cấp 1)",
+                vis_diag::code(706)
+            );
+            ExitCode::from(2)
+        }
         Some("pkg") => {
             // **ST-312d (VD-289)**: `vis-pkg` không còn phụ thuộc `vis-host-native`;
             // CLI tiêm host mạng thật tại biên.

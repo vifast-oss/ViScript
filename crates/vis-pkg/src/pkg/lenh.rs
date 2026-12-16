@@ -63,10 +63,13 @@ pub(crate) fn chay(args: &[String], net: &mut dyn NetHost) -> Result<(), String>
         return Err(dung().to_string());
     };
     match lenh.as_str() {
-        "add" | "remove" | "sync" | "update" | "install" => Err(format!(
-            "{}: `vis pkg {lenh}` đã gỡ ở 0.8 — dùng `vis {lenh}` (lệnh cấp 1)",
-            vis_diag::code(706)
-        )),
+        "add" | "remove" | "sync" | "update" | "install" => {
+            let goi_y = if lenh == "install" { "sync" } else { lenh };
+            Err(format!(
+                "{}: `vis pkg {lenh}` đã gỡ ở 0.8 — dùng `vis {goi_y}` (lệnh cấp 1)",
+                vis_diag::code(706)
+            ))
+        }
         "lock" => lenh_lock(&args[1..], net),
         "list" | "tree" | "verify" | "outdated" | "pack" | "publish" | "vendor" | "keygen" => {
             super::lenh_kho::chay(lenh, &args[1..], net)

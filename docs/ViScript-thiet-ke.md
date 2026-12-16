@@ -1031,7 +1031,7 @@ Mã lỗi ổn định (`VS` + 4 chữ số, quy tắc cấp ở `ST-02b`), `vis
 
 > **Hiện trạng `0.7.0` (`VD-290`, cập nhật `VD-911`)**: `vis` có `run`, `check`, `fmt`, `test`, `doc`, `explain`,
 > `lsp`, `pkg`, `plugin`, `new`, `repl` (đã đấu nối `vish-edit` + `vish-term`, hỗ trợ `--format viterm`),
-> `doctor`, `cache`, `version`; **chưa** có `vis add` hay binary riêng `vish`. Thêm gói bằng `vis pkg add`.
+> `doctor`, `cache`, `version`; **chưa** có `vis add` hay binary riêng `vish`. Thêm gói bằng `vis add`.
 
 ---
 
@@ -1609,9 +1609,9 @@ fn tính_tổng(danh_sách: list[int]) -> int:
 
 **Không** phải mô hình C.1. Cái **đang có**:
 
-- Lệnh: `vis pkg add <tên>[@<ràng buộc>] [--entry <path>] [--registry <dir|http://host:port|https://host[:port][/path]>]
-  [--registry-key <64-hex>]`, `vis pkg install`,
-  `vis pkg update [<tên>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]`,
+- Lệnh: `vis add <tên>[@<ràng buộc>] [--entry <path>] [--registry <dir|http://host:port|https://host[:port][/path]>]
+  [--registry-key <64-hex>]`, `vis sync`,
+  `vis update [<tên>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]`,
   `vis pkg list [--json]`, `vis pkg remove <tên>`, `vis pkg gc [--dry-run]`, `vis pkg migrate`
   (`crates/vis-pkg/src/pkg.rs`; `vis-cli` dùng nội bộ qua `pub(crate) use vis_pkg::pkg`).
 - **Registry CỤC BỘ** (thư mục; mặc định `./registry`, đổi bằng `--registry`): **không** mạng, **không**
@@ -1650,6 +1650,6 @@ Mục này tóm tắt trạng thái thực tế của bản phát hành hiện h
 - **Đồng thời, Kênh & Bộ nhớ**: `async fn`/`impl`/`cmd`, `chan[T](0)` rendezvous + wait-set drain mặc định trên cả interp & VM, `recv_timeout`/`send_timeout`, `select_recv*`/`select_send*`, bộ lập lịch M:N `StealPool` (`--workers N` / `VIS_WORKERS`), `SendValue`/`SharedChan` thuần `std::sync`, ngân sách thực thi mặc định 40M (`VS0510`), và **`Rc + CycleTracker`** (Bacon–Rajan 0 `unsafe`) thu hồi chu trình cục bộ (`Env`/`Chan`) song song với giá trị CoW 32 B.
 - **Quyền `cap[...]` & Bảo mật**: **`--strict-caps` bật mặc định** (`--no-strict-caps` để tắt tường minh, `--audit-caps` chỉ cảnh báo), `openat`/`openat2` + `statat`/`readlinkat` trên Unix (đóng khe đua đọc/ghi/metadata), Landlock Linux đàm phán mềm `[ABI::V5, ABI::V3]` (`crates/vis-host-linux`, 21/21 ca), Windows kiểm đường dẫn `FsGuard`.
 - **Thư viện chuẩn & HTTP**: 176 hàm đóng băng (`agent/API-STD.txt`) trên 11 module (`fs`, `path`, `str`, `list`, `map`, `json`, `time` gồm UTC ISO-8601, `crypto` gồm SHA-256/HMAC-SHA256/`ct_eq`/hex, `net`, `http` sans-IO HTTP/1.1 keep-alive + HTTP/2 + `gzip` chống zip-bomb, `sqlite` tuỳ chọn feature).
-- **Gói, Plugin & Công cụ**: `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`, `manifest_hash`/`sig`/`checksum_db`/`deps`), xác minh Ed25519 + Checksum DB fail-closed (`VS0708`), `vis pkg add|install|update|list|tree|verify|lock|remove|gc|migrate`; plugin Rust tĩnh & WASI động (`VIS_PLUGIN_ABI_V2 = 2`, tương thích `V1 = 1`); `vis fmt --normalize-space`, `vis doc` thư mục/`--public-only`, `vis lsp --stdio` + extension VS Code `.vsix`, và trình quản lý đa phiên bản **`visup`** (`crates/vis-up`, `docs/VISUP.md`).
+- **Gói, Plugin & Công cụ**: `vis.toml` + MVS + `vis.lock` v3 (`LOCK_PHIEN_BAN = 3`, `manifest_hash`/`sig`/`checksum_db`/`deps`), xác minh Ed25519 + Checksum DB fail-closed (`VS0708`), `vis add/remove/sync/update` + `vis pkg lock|list|tree|verify|outdated|gc|pack|publish|vendor|keygen`; plugin Rust tĩnh & WASI động (`VIS_PLUGIN_ABI_V2 = 2`, tương thích `V1 = 1`); `vis fmt --normalize-space`, `vis doc` thư mục/`--public-only`, `vis lsp --stdio` + extension VS Code `.vsix`, và trình quản lý đa phiên bản **`visup`** (`crates/vis-up`, `docs/VISUP.md`).
 - **Nền tảng**: **Linux x86_64** (Tier 1 + Landlock), **Windows x86_64** (Tier 1, caveat `FsGuard`), **macOS arm64** (Tier 1, không Landlock), **`wasm32-wasip1`** (runner WASI preopen, `vis-wasm-sem` 390/390, suite 28/28, conformance 400×2), và `wasm32-unknown-unknown` (chỉ `cargo check`).
 - **Chưa triển khai trong `v0.1.1`**: xem danh sách đầy đủ ở [`docs/SPEC.md` §12](SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế) (`ref[T]`/`weak[T]`, `Future[T]`/`Iterator[T]`, `datetime`/`instant`, `scope` structured cancel, `path(x)`, v.v.).

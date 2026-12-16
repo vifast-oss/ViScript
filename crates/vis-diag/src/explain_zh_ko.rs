@@ -344,9 +344,9 @@ pub(super) fn long_help_zh_ko(short: &str, lang: Lang) -> Option<LongHelp> {
         ),
         "VS0706" => (
             "`use pkg/<名>` 无法加载包：未安装、名称/版本错误，或 `vis.lock` 出错。",
-            "运行 `vis pkg install`/`vis pkg add …`，检查 `vis.lock` 后重试；详细错误会一并输出。",
+            "运行 `vis sync`/`vis add …`，检查 `vis.lock` 后重试；详细错误会一并输出。",
             "`use pkg/<이름>`이 패키지를 불러오지 못했습니다. 미설치, 이름/버전 오류, 또는 `vis.lock` 오류입니다.",
-            "`vis pkg install`/`vis pkg add …`를 실행하고 `vis.lock`를 확인한 뒤 다시 시도하세요. 자세한 오류가 함께 출력됩니다.",
+            "`vis sync`/`vis add …`를 실행하고 `vis.lock`를 확인한 뒤 다시 시도하세요. 자세한 오류가 함께 출력됩니다.",
         ),
         "VS0707" => (
             "包内容哈希与 `vis.lock`/校验数据库(sumdb)不匹配 —— 包被改动或缓存损坏。",

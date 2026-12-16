@@ -980,9 +980,9 @@ của `vis-dev` đối chiếu bảng này ↔ tệp, gồm mức và số lư�
 - **Auto-sync minh bạch**: `vis run`/`check`/`test`/`bench` tự đồng bộ gói còn thiếu vào Global
   Store trước khi chạy (fail-closed với `--offline`/`--frozen`/`--locked`), hỗ trợ workspace
   `-p <member>`; chỉ kiểm chữ ký khi thực sự tải từ registry.
-- **Lệnh cấp 1**: `vis add`, `vis remove`, `vis sync` (alias `vis install`), `vis update` — cập
-  nhật nguyên tử `vis.toml` + `vis.lock` (rollback `vis.toml` khi lỗi); giữ chuyển tiếp mỏng
-  `vis pkg add|remove|install|sync|update`.
+- **Lệnh cấp 1**: `vis add`, `vis remove`, `vis sync`, `vis update` — cập nhật nguyên tử
+  `vis.toml` + `vis.lock` (rollback `vis.toml` khi lỗi); entry-point trùng `vis install` và
+  `vis pkg add|remove|install|sync|update` đã gỡ ở 0.8 (báo lỗi rõ, exit 2).
 - **Lệnh xuất bản/quản trị kho** (`vis pkg ...`): `pack` (đọc thẳng `vis.toml`, `include`/`exclude`,
   `.tar.gz` + `archive_sha256`/`tree_sha256` + ký Ed25519 tuỳ chọn), `publish` (kiểm dữ liệu trước,
   cập nhật Sparse Index nguyên tử, không ghi đè index hỏng), `vendor` (chép vào
@@ -1186,7 +1186,7 @@ Trong dự án có `vis.toml`, bỏ trống đường dẫn sẽ dùng `entry` v
 vis add <tên>[@<req>] [--dev] [--path <dir> | --url <https://…>] [--as <alias>] [--registry <dir|https://…>] [--registry-key <64-hex>]…
 vis add github:<owner>/<repo>@<tag> | vis add --url <https://…> [--as <alias>]
 vis remove <tên>
-vis sync | vis install       [--locked | --frozen | --offline] [--verify-store]
+vis sync                     [--locked | --frozen | --offline] [--verify-store]
 vis update [<tên>] [--registry …] [--registry-key …]…
 
 vis pkg pack [-o <file.tar.gz>] [--sign-key <file>]

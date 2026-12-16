@@ -287,6 +287,11 @@ fn entry_point_trung_da_go_o_08() {
         assert!(!e.is_empty(), "{args:?}: cần thông điệp lỗi");
         if args[0] == "pkg" {
             assert!(e.contains("đã gỡ") || e.contains("cờ lạ"), "{args:?}: {e}");
+            if args.get(1) == Some(&"install") {
+                assert!(e.contains("dùng `vis sync`"), "{args:?}: {e}");
+            }
+        } else {
+            assert!(e.contains("dùng `vis sync`"), "{args:?}: {e}");
         }
     }
     let (c, o, e) = chay(&["pkg", "lock", "--help"]);
