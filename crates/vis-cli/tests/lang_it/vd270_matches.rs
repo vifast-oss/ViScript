@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (matches)** — `std.str.matches(s, pat) -> list[str]`.
+//! **VD-270 (matches)** — `std/str.matches(s, pat) -> list[str]`.
 //!
 //! Hợp đồng khoá ở đây, **đúng** `str::matches` của Rust:
 //! - Trả **các chuỗi con** khớp `pat`, theo thứ tự **trái → phải**, khớp **không chồng**:
@@ -44,7 +44,7 @@
 //!
 //! ```text
 //! $ vis run --no-cache mat-bang.vis
-//! mat-bang.vis:5:15: error VS0301: module `std.str` không có hàm `matches`
+//! mat-bang.vis:5:15: error VS0301: module `std/str` không có hàm `matches`
 //! ...
 //! $ vis run --no-cache mat-sugar.vis
 //! mat-sugar.vis:5:15: error VS0403: `str` không có trường `matches`

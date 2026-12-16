@@ -722,15 +722,22 @@ impl<'a> Lowerer<'a> {
                     // chưa `use std/<name>` ⇒ nêu đúng nguyên nhân "module chưa được `use`" (một
                     // chẩn đoán duy nhất; nhánh `Field` không báo lại khi đang `Strict`).
                     let msg = match self.module_cua_ten(name) {
-                        Some(m) => format!(
-                            "không thấy tên `{name}`: module `{m}` chưa được `use` hoặc mục không `pub`"
-                        ),
+                        Some(m) => {
+                            // Tên module nội bộ dạng `std/list` đã đúng dạng hiển thị.
+                            let m_hien = match m.strip_prefix("std/") {
+                                Some(r) => format!("std/{r}"),
+                                None => m.to_string(),
+                            };
+                            format!(
+                                "không thấy tên `{name}`: module `{m_hien}` chưa được `use` hoặc mục không `pub`"
+                            )
+                        }
                         None
                             if self.opts.kiem_tra_use_std
                                 && !self.opts.che_do_lenh
                                 && vis_hir::stdlib::module_ho_tro(name) =>
                         {
-                            format!("không thấy tên `{name}`: module `std.{name}` chưa được `use`")
+                            format!("không thấy tên `{name}`: module `std/{name}` chưa được `use`")
                         }
                         // **ST-629 (VD-695)**: gợi ý tên quen thuộc từ Python/JS/Rust.
                         None => match name {

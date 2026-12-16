@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (split-terminator)** — `std.str.split_terminator(s, sep) -> list[str]`.
+//! **VD-270 (split-terminator)** — `std/str.split_terminator(s, sep) -> list[str]`.
 //!
 //! Hợp đồng khoá ở đây, **đúng** nghĩa Rust `str::split_terminator` (probe `rustc 1.100.0`):
 //! - Như `str.split` nhưng **không** sinh phần rỗng cuối khi `s` kết thúc bằng `sep`:
@@ -470,7 +470,7 @@ fn main():
 //
 // ---- bang_probe_rust_bo_phan_rong_cuoi stdout ----
 // assertion `left == right` failed: spt-probe: phải chạy sạch
-// stderr: spt-probe.vis:5:11: error VS0301: module `std.str` không có hàm `split_terminator`
+// stderr: spt-probe.vis:5:11: error VS0301: module `std/str` không có hàm `split_terminator`
 // ...
 //
 // ---- sugar_phuong_thuc_khong_can_use stdout ----
@@ -482,12 +482,12 @@ fn main():
 // stdout: TAP version 13
 // 1..1
 // not ok 1 - .../kieu-1.vis
-// # VS0301 5:13 module `std.str` không có hàm `split_terminator`
+// # VS0301 5:13 module `std/str` không có hàm `split_terminator`
 // ...
 //
 // ---- ket_qua_la_list_str_that stdout ----
 // spt-ket-qua-sang-str: `check` thiếu `VS0412`
-// # VS0301 5:18 module `std.str` không có hàm `split_terminator`
+// # VS0301 5:18 module `std/str` không có hàm `split_terminator`
 // ```
 //
 // Sau khi thêm hàm: 8/8 ca xanh, interp ↔ VM byte-identical.

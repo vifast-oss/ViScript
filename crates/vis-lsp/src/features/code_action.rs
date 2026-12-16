@@ -424,7 +424,7 @@ fn quickfix_use_std(kq: &KetQua, uri: &str, mode: Mode, ctx_diags: &[Value]) -> 
             continue;
         }
         for module in vis_hir::stdlib::MODULES {
-            let pat = format!("std.{module}");
+            let pat = format!("std/{module}");
             if !msg.contains(&pat) {
                 continue;
             }

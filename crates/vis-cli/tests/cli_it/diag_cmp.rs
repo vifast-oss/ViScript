@@ -19,7 +19,7 @@ use std::process::Command;
 /// Tổng số ca `test/sem/**` — khoá cứng (ai thêm ca phải cập nhật **có ý thức**).
 /// **SỬA KÈM LÝ DO (ST-56)**: 370 → **376** — thêm 6 ca (`ham/ref-*`, `ban-ghi/self-amp*`,
 /// `generic/hop-long-*`): 3 xanh + 2 lỗi biên dịch + 1 lỗi lúc chạy. (Ca `str` của
-/// `std.list.sort_by` ở `test/std/` — harness `test/sem` chạy **in-process**, không nạp `use std.*`.)
+/// `std/list.sort_by` ở `test/std/` — harness `test/sem` chạy **in-process**, không nạp `use std.*`.)
 /// **SỬA KÈM LÝ DO (ST-56b)**: 376 → **382** — +4 ca xanh + 2 ca lỗi **biên dịch**
 /// (`ban-ghi/self-gan-truong` VS0412, `list/let-chi-so-gan` VS0412).
 /// **SỬA KÈM LÝ DO (ST-57)**: 382 → **388** — +4 ca xanh (`trait/sieu-trait-du`, `derive-show`,

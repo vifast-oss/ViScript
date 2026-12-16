@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (strstrip)** — `std.str.strip_prefix(s, p) -> str?`, `str.strip_suffix(s, p) -> str?`.
+//! **VD-270 (strstrip)** — `std/str.strip_prefix(s, p) -> str?`, `str.strip_suffix(s, p) -> str?`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - Khớp **đúng nguyên** tiền tố/hậu tố, bỏ **một lần**: `strip_prefix("banana", "ban")`
@@ -24,12 +24,12 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 5:11 module `std.str` không có hàm `strip_prefix`
+//! # VS0301 5:11 module `std/str` không có hàm `strip_prefix`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2
-//! probe.vis:5:11: error VS0301: module `std.str` không có hàm `strip_prefix`
-//! probe.vis:6:11: error VS0301: module `std.str` không có hàm `strip_prefix`
-//! probe.vis:7:11: error VS0301: module `std.str` không có hàm `strip_suffix`
-//! probe.vis:8:11: error VS0301: module `std.str` không có hàm `strip_suffix`
+//! probe.vis:5:11: error VS0301: module `std/str` không có hàm `strip_prefix`
+//! probe.vis:6:11: error VS0301: module `std/str` không có hàm `strip_prefix`
+//! probe.vis:7:11: error VS0301: module `std/str` không có hàm `strip_suffix`
+//! probe.vis:8:11: error VS0301: module `std/str` không có hàm `strip_suffix`
 //! $ vis run --no-cache --vm probe.vis      ⇒ exit 2 (cùng bốn dòng)
 //! $ vis check sugar.vis                    # "banana".strip_prefix("ban"), không use
 //! not ok 1 - sugar.vis

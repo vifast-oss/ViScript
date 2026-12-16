@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (flatten)** — `std.list.flatten(xs) -> list[T]` với `xs: list[list[T]]`.
+//! **VD-270 (flatten)** — `std/list.flatten(xs) -> list[T]` với `xs: list[list[T]]`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - Nối các list con **theo thứ tự**, **một cấp** duy nhất: `[[1, 2], [3]]` ⇒ `[1, 2, 3]`.
@@ -19,10 +19,10 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 5:11 module `std.list` không có hàm `flatten`
+//! # VS0301 5:11 module `std/list` không có hàm `flatten`
 //! exit=1
 //! $ vis run --no-cache probe.vis
-//! probe.vis:5:11: error VS0301: module `std.list` không có hàm `flatten`
+//! probe.vis:5:11: error VS0301: module `std/list` không có hàm `flatten`
 //! probe.vis:6:11: error VS0403: `list[list[int]]` không có trường `flatten`
 //! exit=2
 //! $ vis run --no-cache --vm probe.vis    ⇒ exit 2 (cùng hai dòng)

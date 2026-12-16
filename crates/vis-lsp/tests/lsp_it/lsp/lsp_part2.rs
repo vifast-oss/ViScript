@@ -202,7 +202,7 @@ fn lsp_completion_thay_std_da_use() {
     assert_eq!(code, 0, "{err}");
     let body = frame_cuoi(&out);
     assert!(body.contains("\"label\":\"split\""), "{body}");
-    assert!(body.contains("std.str: fn split"), "{body}");
+    assert!(body.contains("std/str: fn split"), "{body}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -318,7 +318,7 @@ fn lsp_completion_sau_cham_co_phuong_thuc() {
     assert!(ds.iter().any(|(l, _, _)| l == "x"), "vẫn có trường: {ds:?}");
 }
 
-/// (c) `s: str` — **ST-380c**: không có bảng thành viên người dùng ⇒ phương thức `std.str.*`
+/// (c) `s: str` — **ST-380c**: không có bảng thành viên người dùng ⇒ phương thức `std/str.*`
 /// từ nguồn duy nhất `FUNCS` (không fallback, không lẫn `s.join` sai người nhận).
 #[test]
 fn lsp_completion_sau_cham_kieu_khong_ho_tro() {
@@ -444,7 +444,7 @@ fn lsp_completion_receiver_generic_option() {
     chi_thanh_vien_p(&text);
 }
 
-/// (f) `list[int]` — **ST-380c**: kiểu con không có bảng ⇒ phương thức `std.list.*` từ FUNCS.
+/// (f) `list[int]` — **ST-380c**: kiểu con không có bảng ⇒ phương thức `std/list.*` từ FUNCS.
 #[test]
 fn lsp_completion_receiver_generic_khong_co_thanh_vien() {
     let text = "fn main():\n    let xs: list[int] = [1, 2]\n    xs.\n";
@@ -506,7 +506,7 @@ fn lsp_completion_sau_cham_std_method_loc_tien_to() {
     );
 }
 
-/// `m: map[str, int]` ⇒ phương thức `std.map.*` từ FUNCS (`keys`, `values`, `contains_key`).
+/// `m: map[str, int]` ⇒ phương thức `std/map.*` từ FUNCS (`keys`, `values`, `contains_key`).
 #[test]
 fn lsp_completion_sau_cham_std_map() {
     let text = "fn f(m: map[str, int]):\n    m.\n";

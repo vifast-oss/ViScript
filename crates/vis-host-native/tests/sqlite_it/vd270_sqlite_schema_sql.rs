@@ -33,9 +33,9 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 9:19 module `std.sqlite` không có hàm `schema_sql`
+//! # VS0301 9:19 module `std/sqlite` không có hàm `schema_sql`
 //! $ vis run --no-cache probe.vis       ⇒ exit 2
-//! probe.vis:9:19: error VS0301: module `std.sqlite` không có hàm `schema_sql`
+//! probe.vis:9:19: error VS0301: module `std/sqlite` không có hàm `schema_sql`
 //! $ vis run --no-cache --vm probe.vis  ⇒ exit 2 (cùng dòng)
 //! ```
 //!

@@ -298,10 +298,10 @@ impl<'a> Vm<'a> {
                         BI_MATCH_NO_ARM => ResolvedBuiltin::MatchNoArm,
                         BI_MAU_LIST_GE => ResolvedBuiltin::MauListGe,
                         BI_MAU_LIST_TAIL => ResolvedBuiltin::MauListTail,
-                        ten => match ten.strip_prefix("std.") {
-                            // `builtin::call` dùng `trim_start_matches("std.")` — giữ y hệt
+                        ten => match ten.strip_prefix("std/") {
+                            // `builtin::call` dùng `trim_start_matches("std/")` — giữ y hệt
                             // (kể cả bytecode đột biến có tiền tố lặp).
-                            Some(_) => StdId::from_name(ten.trim_start_matches("std."))
+                            Some(_) => StdId::from_name(ten.trim_start_matches("std/"))
                                 .map_or(ResolvedBuiltin::Other(ten), ResolvedBuiltin::Std),
                             None => ResolvedBuiltin::Other(ten),
                         },

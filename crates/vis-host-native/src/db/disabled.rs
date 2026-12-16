@@ -11,7 +11,7 @@ use vis_core::value::Value;
 
 /// Chẩn đoán duy nhất, dùng cho **mọi** API `std.sqlite.*` khi dựng core.
 pub const THIEU_FEATURE: &str = concat!(
-    "`std.sqlite` cần feature `sqlite` của `vis-cli`; ",
+    "`std/sqlite` cần feature `sqlite` của `vis-cli`; ",
     "dựng lại với `--features sqlite`"
 );
 

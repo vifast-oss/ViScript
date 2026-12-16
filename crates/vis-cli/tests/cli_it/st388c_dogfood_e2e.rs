@@ -119,7 +119,7 @@ fn mau_vi_du_chay_ra_dung_byte_va_parity() {
         "thiếu dòng điểm: {out}"
     );
 
-    // Truyền đối số sau `--` (`main(argv)`), in hoa qua `std.str.upper`.
+    // Truyền đối số sau `--` (`main(argv)`), in hoa qua `std/str.upper`.
     let (a, b) = hai(
         "web/server/static/content/examples/cli-chao.vis",
         &["--ten", "An", "--so-lan", "2", "--nga"],

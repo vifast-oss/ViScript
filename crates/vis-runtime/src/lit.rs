@@ -59,9 +59,9 @@ pub fn builtin_name(name: &str) -> Option<&'static str> {
         return Some("exec");
     }
     // ST-26: `std.<module>.<fn>` gọi qua bảng `stdlib` (dùng chung với VM, VD-55).
-    if name.starts_with("std.") {
+    if name.starts_with("std/") {
         return name
-            .strip_prefix("std.")
+            .strip_prefix("std/")
             .and_then(vis_hir::stdlib::sig_of)
             .map(|f| f.name);
     }
@@ -198,7 +198,7 @@ mod tests {
         }
         assert_eq!(builtin_name("khong_co_builtin_nay"), None);
         assert!(
-            builtin_name("std.str.upper").is_some(),
+            builtin_name("std/str.upper").is_some(),
             "std.* phải đi qua bảng chữ ký"
         );
     }

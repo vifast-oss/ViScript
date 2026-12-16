@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-269** — `std.fs.copy` và `std.fs.rename` (tệp → tệp).
+//! **VD-269** — `std/fs.copy` và `std/fs.rename` (tệp → tệp).
 //!
 //! Hợp đồng (đóng băng bằng test):
 //! - **chỉ tệp thường**: nguồn/đích là **thư mục** hoặc **symlink** ⇒ `Err(Error)` dữ liệu,

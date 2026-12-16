@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! **VD-270 (ascii-preds)** — bốn vị từ ASCII: `std.str.is_ascii_digit`,
+//! **VD-270 (ascii-preds)** — bốn vị từ ASCII: `std/str.is_ascii_digit`,
 //! `is_ascii_alphabetic`, `is_ascii_alphanumeric`, `is_ascii_whitespace` — mỗi hàm
 //! `(str) -> bool`.
 //!
@@ -43,7 +43,7 @@
 //! test sai_so_doi_bi_chan ... FAILED
 //!
 //! test result: FAILED. 0 passed; 11 failed; 0 ignored; 0 measured; 0 filtered out
-//! # ca dương: VS0301 5:11 module `std.str` không có hàm `is_ascii_digit` /
+//! # ca dương: VS0301 5:11 module `std/str` không có hàm `is_ascii_digit` /
 //! #   `is_ascii_alphabetic` / `is_ascii_alphanumeric` / `is_ascii_whitespace`
 //! # sugar: VS0403 `str` không có trường `is_ascii_digit` / … (cả bốn)
 //! # ca kiểu/arity cũng đỏ VS0301 thay vì VS0412/VS0401 vì hàm chưa tồn tại

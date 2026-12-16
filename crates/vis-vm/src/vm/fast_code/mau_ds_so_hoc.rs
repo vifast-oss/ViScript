@@ -102,8 +102,8 @@ macro_rules! thu_mau_ds_so_hoc {
                 code[pc + 7],
             ) {
                 if is_local(src)
-                    && const_str(m, split_ci) == Some("std.str.split")
-                    && const_str(m, join_ci) == Some("std.str.join")
+                    && const_str(m, split_ci) == Some("std/str.split")
+                    && const_str(m, join_ci) == Some("std/str.join")
                     && const_text(decoded, sep1_ci).is_some()
                     && const_text(decoded, sep2_ci).is_some()
                     && is_store_local(parts_store).is_some()
@@ -427,7 +427,7 @@ macro_rules! thu_mau_ds_so_hoc {
                 code[pc + 4],
             ) {
                 if is_local(src)
-                    && const_str(m, ci) == Some("std.str.replace")
+                    && const_str(m, ci) == Some("std/str.replace")
                     && const_text(decoded, from_ci).is_some()
                     && const_text(decoded, to_ci).is_some()
                 {
@@ -713,8 +713,8 @@ macro_rules! thu_mau_ds_so_hoc {
                 if is_local(src) {
                     if let Some(dst) = is_store_local(store) {
                         let char_count = match const_str(m, ci) {
-                            Some("std.str.trim") => Some(false),
-                            Some("std.str.char_count") => Some(true),
+                            Some("std/str.trim") => Some(false),
+                            Some("std/str.char_count") => Some(true),
                             _ => None,
                         };
                         if let Some(char_count) = char_count {

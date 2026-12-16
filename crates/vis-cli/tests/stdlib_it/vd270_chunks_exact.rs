@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (chunks-exact)** — `std.list.chunks_exact(xs, n) -> list[list[T]]`.
+//! **VD-270 (chunks-exact)** — `std/list.chunks_exact(xs, n) -> list[list[T]]`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - Chia `xs` thành các nhóm **đúng `n`** phần tử theo thứ tự; **bỏ phần dư** cuối —
@@ -29,8 +29,8 @@
 //! test result: FAILED. 0 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out
 //!
 //! # stderr thật của ca dương (module):
-//! cx-bien.vis:5:11: error VS0301: module `std.list` không có hàm `chunks_exact`
-//! cx-long.vis:10:11: error VS0301: module `std.list` không có hàm `chunks_exact`
+//! cx-bien.vis:5:11: error VS0301: module `std/list` không có hàm `chunks_exact`
+//! cx-long.vis:10:11: error VS0301: module `std/list` không có hàm `chunks_exact`
 //! # stderr thật của ca sugar:
 //! cx-sugar.vis:4:11: error VS0403: `list[int]` không có trường `chunks_exact`
 //! cx-sugar.vis:9:11: error VS0403: `list[str]` không có trường `chunks_exact`

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (strfind)** — `std.str.find(s, needle) -> int?`, `str.rfind(s, needle) -> int?`,
+//! **VD-270 (strfind)** — `std/str.find(s, needle) -> int?`, `str.rfind(s, needle) -> int?`,
 //! `str.count(s, needle) -> int`.
 //!
 //! Hợp đồng được khoá ở đây:
@@ -22,11 +22,11 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - /tmp/opencode/vd270-strfind-red/probe.vis
-//! # VS0301 5:11 module `std.str` không có hàm `find`
+//! # VS0301 5:11 module `std/str` không có hàm `find`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2
-//! probe.vis:5:11: error VS0301: module `std.str` không có hàm `find`
-//! probe.vis:6:11: error VS0301: module `std.str` không có hàm `rfind`
-//! probe.vis:7:11: error VS0301: module `std.str` không có hàm `count`
+//! probe.vis:5:11: error VS0301: module `std/str` không có hàm `find`
+//! probe.vis:6:11: error VS0301: module `std/str` không có hàm `rfind`
+//! probe.vis:7:11: error VS0301: module `std/str` không có hàm `count`
 //! $ vis run --no-cache --vm probe.vis      ⇒ exit 2 (cùng ba dòng)
 //! $ vis check sugar.vis                    # "banana".find("na"), không use
 //! not ok 1 - /tmp/opencode/vd270-strfind-red/sugar.vis

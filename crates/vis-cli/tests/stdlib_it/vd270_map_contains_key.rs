@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (map-contains-key)** — `std.map.contains_key(m, key) -> bool`.
+//! **VD-270 (map-contains-key)** — `std/map.contains_key(m, key) -> bool`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - `true` khi `m` có **ít nhất một** khoá **bằng** `key` theo **cùng** ngữ nghĩa `==` như
@@ -18,9 +18,9 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 5:11 module `std.map` không có hàm `contains_key`
+//! # VS0301 5:11 module `std/map` không có hàm `contains_key`
 //! $ vis run --no-cache probe.vis         ⇒ exit 2
-//! probe.vis:5:11: error VS0301: module `std.map` không có hàm `contains_key`
+//! probe.vis:5:11: error VS0301: module `std/map` không có hàm `contains_key`
 //! $ vis run --no-cache --vm probe.vis    ⇒ exit 2 (cùng dòng)
 //! $ vis check sugar.vis                  # m.contains_key("a"), không use
 //! not ok 1 - sugar.vis

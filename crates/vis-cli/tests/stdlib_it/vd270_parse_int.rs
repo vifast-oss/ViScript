@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (parse-int)** — `std.str.parse_int(s) -> int?`.
+//! **VD-270 (parse-int)** — `std/str.parse_int(s) -> int?`.
 //!
 //! Hợp đồng: parse **thập phân chặt** như `i64::from_str` (dấu `+`/`-` tuỳ chọn + chữ số ASCII);
 //! sai cú pháp/tràn ⇒ `None`; `i64::MIN`/`MAX` biên vẫn `Some`; sugar `s.parse_int()`.

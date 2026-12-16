@@ -179,7 +179,7 @@ fn in_md_std(nhom: &[NhomStd]) -> String {
         nhom.len()
     );
     for n in nhom {
-        s.push_str(&format!("\n## std.{}\n", n.module));
+        s.push_str(&format!("\n## std/{}\n", n.module));
         for (_, sig) in &n.items {
             s.push_str(&format!("\n### {sig}\n"));
         }
@@ -223,7 +223,7 @@ fn in_html_std(nhom: &[NhomStd]) -> String {
     b.push_str("<nav>\n<h2>Module</h2>\n<ul>\n");
     for n in nhom {
         b.push_str(&format!(
-            "<li><a href=\"#std-{}\">std.{}</a> ({} hàm)</li>\n",
+            "<li><a href=\"#std-{}\">std/{}</a> ({} hàm)</li>\n",
             esc(&n.module),
             esc(&n.module),
             n.items.len()
@@ -232,7 +232,7 @@ fn in_html_std(nhom: &[NhomStd]) -> String {
     b.push_str("</ul>\n</nav>\n");
     for n in nhom {
         b.push_str(&format!(
-            "<section id=\"std-{}\">\n<h2>std.{}</h2>\n",
+            "<section id=\"std-{}\">\n<h2>std/{}</h2>\n",
             esc(&n.module),
             esc(&n.module)
         ));
@@ -655,10 +655,10 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         }
         let mut nhom = gom_std();
         if let Some(m) = &module {
-            let m = m.trim_start_matches("std.");
+            let m = m.trim_start_matches("std.").trim_start_matches("std/");
             nhom.retain(|n| n.module == m);
             if nhom.is_empty() {
-                eprintln!("vis doc: không có module `std.{m}` (xem `vis doc --std` để liệt kê)");
+                eprintln!("vis doc: không có module `std/{m}` (xem `vis doc --std` để liệt kê)");
                 return ExitCode::from(2);
             }
         }

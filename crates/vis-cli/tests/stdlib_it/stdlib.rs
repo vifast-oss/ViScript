@@ -69,7 +69,7 @@ fn std_70_ca_qua_binary() {
     let ds = ds_ca();
     // **SỬA KÈM LÝ DO (ST-56)**: 70 → **71** (+`list_sort_by_str.vis` — khoá `str`).
     // **SỬA KÈM LÝ DO (ST-58)**: 71 → **73** (+`list_generic_ret.vis`, `map_generic_ret.vis` — khoá
-    // **kiểu trả generic** của `std.list.*`/`std.map.*`).
+    // **kiểu trả generic** của `std/list.*`/`std/map.*`).
     // **SỬA KÈM LÝ DO (VD-258)**: 73 → **74** (+`json_float_giu_dau.vis` — `Json.Num(Float)` giữ
     // dấu float + roundtrip `1e20`).
     // **SỬA KÈM LÝ DO (ST-518a/VD-611)**: 74 → **76** (+`str_slice.vis`, `list_slice.vis` —

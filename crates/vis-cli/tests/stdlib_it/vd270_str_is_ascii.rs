@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (str-is-ascii)** — `std.str.is_ascii(s) -> bool`.
+//! **VD-270 (str-is-ascii)** — `std/str.is_ascii(s) -> bool`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - `true` ⇔ **mọi byte** của `s` thuộc `0x00..=0x7F`; rỗng ⇒ `true`.
@@ -18,13 +18,13 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 4:11 module `std.str` không có hàm `is_ascii`
+//! # VS0301 4:11 module `std/str` không có hàm `is_ascii`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2
-//! probe.vis:4:11: error VS0301: module `std.str` không có hàm `is_ascii`
-//! probe.vis:5:11: error VS0301: module `std.str` không có hàm `is_ascii`
-//! probe.vis:6:11: error VS0301: module `std.str` không có hàm `is_ascii`
-//! probe.vis:7:11: error VS0301: module `std.str` không có hàm `is_ascii`
-//! probe.vis:8:11: error VS0301: module `std.str` không có hàm `is_ascii`
+//! probe.vis:4:11: error VS0301: module `std/str` không có hàm `is_ascii`
+//! probe.vis:5:11: error VS0301: module `std/str` không có hàm `is_ascii`
+//! probe.vis:6:11: error VS0301: module `std/str` không có hàm `is_ascii`
+//! probe.vis:7:11: error VS0301: module `std/str` không có hàm `is_ascii`
+//! probe.vis:8:11: error VS0301: module `std/str` không có hàm `is_ascii`
 //! $ vis run --no-cache --vm probe.vis      ⇒ exit 2 (cùng năm dòng)
 //! $ vis check sugar.vis                    # "abc".is_ascii(), không use
 //! not ok 1 - sugar.vis

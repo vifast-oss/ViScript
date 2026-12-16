@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (char-at)** — scalar Unicode tại chỉ số: `std.str.char_at`.
+//! **VD-270 (char-at)** — scalar Unicode tại chỉ số: `std/str.char_at`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - `char_at(s, i)` trả scalar Unicode thứ `i` (**zero-based**, cùng đơn vị
@@ -20,10 +20,10 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 4:11 module `std.str` không có hàm `char_at`
+//! # VS0301 4:11 module `std/str` không có hàm `char_at`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2
-//! probe.vis:4:11: error VS0301: module `std.str` không có hàm `char_at`
-//! probe.vis:5:11: error VS0301: module `std.str` không có hàm `char_at`
+//! probe.vis:4:11: error VS0301: module `std/str` không có hàm `char_at`
+//! probe.vis:5:11: error VS0301: module `std/str` không có hàm `char_at`
 //! $ vis run --no-cache --vm probe.vis      ⇒ exit 2 (cùng hai dòng)
 //! $ vis check sugar.vis                    # "abc".char_at(2), không use
 //! not ok 1 - sugar.vis

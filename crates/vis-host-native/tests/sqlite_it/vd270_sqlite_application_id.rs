@@ -39,7 +39,7 @@
 //! $ cargo test -p vis-cli --test vd270_sqlite_application_id
 //! ...
 //! test result: FAILED. 0 passed; 5 failed
-//! # mọi ca đỏ vì `VS0301` «module `std.sqlite` không có hàm `application_id`»
+//! # mọi ca đỏ vì `VS0301` «module `std/sqlite` không có hàm `application_id`»
 //! ```
 //!
 //! Sau khi thêm: mọi ca dưới xanh, interp ↔ VM byte-identical.

@@ -364,7 +364,7 @@ impl<'a> Lowerer<'a> {
                 let full = format!("{sm}.{}", fi.item);
                 if vis_hir::stdlib::la_std(&full) || vis_hir::stdlib::hoan(&full) {
                     Some(HExpr::Var {
-                        name: format!("std.{full}"),
+                        name: format!("std/{full}"),
                         sym: None,
                         span,
                     })
@@ -489,7 +489,7 @@ impl<'a> Lowerer<'a> {
                 let ngan = format!("{sm}.{last}");
                 if vis_hir::stdlib::la_std(&ngan) {
                     return Some(HExpr::Var {
-                        name: format!("std.{ngan}"),
+                        name: format!("std/{ngan}"),
                         sym: None,
                         span,
                     });
@@ -499,7 +499,7 @@ impl<'a> Lowerer<'a> {
                 } else {
                     self.diag(
                         &NAME_CODES[0],
-                        format!("module `std.{sm}` không có hàm `{last}`"),
+                        format!("module `std/{sm}` không có hàm `{last}`"),
                         span,
                     );
                 }

@@ -332,8 +332,8 @@ pub fn call(
         };
     }
     // ST-26: `std.*` — một hiện thực dùng chung cho interp và VM (VD-55).
-    if name.starts_with("std.") {
-        return crate::stdlib::call(host, name.trim_start_matches("std."), args, span);
+    if name.starts_with("std/") {
+        return crate::stdlib::call(host, name.trim_start_matches("std/"), args, span);
     }
     // **ST-888**: `Value::Builtin` của `std.*` mang payload **ngắn** (`bytes.len`) — gọi qua
     // biến/HOF (`let f = bytes.len; f(b)`) phải dispatch cùng bảng `std.*`, không rơi trap.

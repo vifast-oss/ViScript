@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (split-inclusive)** — `std.str.split_inclusive(s, sep) -> list[str]`.
+//! **VD-270 (split-inclusive)** — `std/str.split_inclusive(s, sep) -> list[str]`.
 //!
 //! Hợp đồng được khoá ở đây (đúng nghĩa Rust `str::split_inclusive`):
 //! - Tách **trái → phải** tại mỗi lần xuất hiện **không chồng** của `sep`; **mỗi phần tử
@@ -399,14 +399,14 @@ fn main():
 // stdout: TAP version 13
 // 1..1
 // not ok 1 - .../kieu-1.vis
-// # VS0301 5:13 module `std.str` không có hàm `split_inclusive`
+// # VS0301 5:13 module `std/str` không có hàm `split_inclusive`
 //
 // ---- sep_rong_va_s_rong_theo_bang_rust stdout ----
 // assertion `left == right` failed: spi-empty: phải chạy sạch
 // stdout:
-// stderr: spi-empty.vis:5:11: error VS0301: module `std.str` không có hàm `split_inclusive`
-// spi-empty.vis:6:15: error VS0301: module `std.str` không có hàm `split_inclusive`
-// spi-empty.vis:7:11: error VS0301: module `std.str` không có hàm `split_inclusive`
+// stderr: spi-empty.vis:5:11: error VS0301: module `std/str` không có hàm `split_inclusive`
+// spi-empty.vis:6:15: error VS0301: module `std/str` không có hàm `split_inclusive`
+// spi-empty.vis:7:11: error VS0301: module `std/str` không có hàm `split_inclusive`
 // ...
 //
 // ---- sugar_phuong_thuc_khong_can_use stdout ----

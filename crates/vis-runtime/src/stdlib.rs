@@ -91,7 +91,7 @@ pub fn call(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span) -> R<
     // [`kiem_by_id`] (O(1)) thay vì quét tuyến tính `FUNCS` theo tên.
     let Some(id) = StdId::from_name(name) else {
         return Err(loi(
-            format!("hàm `std.{name}` không có trong bảng chữ ký"),
+            format!("hàm `std/{name}` không có trong bảng chữ ký"),
             span,
         ));
     };
@@ -128,7 +128,7 @@ pub fn call_std_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span
     if !std_can_slice(id) {
         return Err(loi(
             format!(
-                "`std.{}` cần quyền sở hữu đối số, không gọi qua lát mượn",
+                "`std/{}` cần quyền sở hữu đối số, không gọi qua lát mượn",
                 id.as_str()
             ),
             span,
@@ -450,7 +450,7 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
 /// **ST-379b (VD-419 §3)** — như [`call`] nhưng nhận `StdId` đã resolve: VM dựng bảng
 /// `ResolvedBuiltin` một lần ở `Vm::new`, nên mỗi lượt gọi không còn `StdId::from_name` +
 /// `sig_of(name)` (hai lần quét chuỗi). Gọi `kiem` với `id.as_str()` — **cùng tên** mà
-/// [`call`] truyền sau `trim_start_matches("std.")` — nên thông điệp lỗi không đổi.
+/// [`call`] truyền sau `trim_start_matches("std/")` — nên thông điệp lỗi không đổi.
 ///
 /// Hàm này **không** thêm/xoá hàm `std.*`: bảng chữ ký `FUNCS`/[`StdId`] và API-STD
 /// không đổi. Chỉ là cổng vào đã resolve cho đường VM.

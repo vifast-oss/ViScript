@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-268** — `std.fs.glob(root, pattern) -> Result[list[str], Error]`: **lọc** kết quả
+//! **VD-268** — `std/fs.glob(root, pattern) -> Result[list[str], Error]`: **lọc** kết quả
 //! `fs.walk(root)` bằng mẫu glob **thuần** (cùng ngữ nghĩa cho host thật, `--fs-mock`, interp, VM).
 //!
 //! Hợp đồng (đóng băng bằng test):

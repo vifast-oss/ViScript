@@ -3,7 +3,7 @@
 //!
 //! Khoá: `to json` là **stage lệnh** (không cần `use std/json`), `--pretty` ⇒ encode_pretty;
 //! JSON của bản ghi (kể cả **ẩn danh**) theo **khoá trường + thứ tự**; shell `sort_by` khoá
-//! `str/size/duration` ổn định + `--desc`; `std.list.sort_by` cũ (`fn(int)->int`) không đổi;
+//! `str/size/duration` ổn định + `--desc`; `std/list.sort_by` cũ (`fn(int)->int`) không đổi;
 //! khoá `bool` ⇒ `VS0412`; interp ↔ `--vm` **cùng byte**.
 
 use std::path::{Path, PathBuf};
@@ -147,7 +147,7 @@ fn literal_ban_ghi_an_danh_ra_object() {
 
 #[test]
 fn to_json_khong_can_use_std_json() {
-    // Không hề có `use std/json` ⇒ shell sugar tự phân giải `std.json.encode`.
+    // Không hề có `use std/json` ⇒ shell sugar tự phân giải `std/json.encode`.
     let d = tam("use");
     let (c, o, e) = chay(&d, "l", "( [1, 2] ) | to json\n", false, None);
     assert_eq!(c, 0, "stderr: {e}");

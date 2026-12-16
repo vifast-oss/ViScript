@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (matches)** — khoá chữ ký `std.str.matches` trong bảng `FUNCS`.
+//! **VD-270 (matches)** — khoá chữ ký `std/str.matches` trong bảng `FUNCS`.
 //!
 //! Tách khỏi `stdlib_ty.rs` để tệp đó giữ dưới luật R1 (1500 dòng).
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (splitn)** — `std.str.splitn(s, sep, n) -> list[str]`.
+//! **VD-270 (splitn)** — `std/str.splitn(s, sep, n) -> list[str]`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - Tách **trái → phải**, tối đa `n` phần; **phần cuối** là **phần còn lại nguyên văn** của
@@ -29,14 +29,14 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 5:11 module `std.str` không có hàm `splitn`
+//! # VS0301 5:11 module `std/str` không có hàm `splitn`
 //! exit=1
 //! $ vis run --no-cache probe.vis
-//! probe.vis:5:11: error VS0301: module `std.str` không có hàm `splitn`
+//! probe.vis:5:11: error VS0301: module `std/str` không có hàm `splitn`
 //! probe.vis:6:11: error VS0403: `str` không có trường `splitn`
 //! exit=2
 //! $ vis run --no-cache --vm probe.vis
-//! probe.vis:5:11: error VS0301: module `std.str` không có hàm `splitn`
+//! probe.vis:5:11: error VS0301: module `std/str` không có hàm `splitn`
 //! probe.vis:6:11: error VS0403: `str` không có trường `splitn`
 //! exit=2
 //! ```

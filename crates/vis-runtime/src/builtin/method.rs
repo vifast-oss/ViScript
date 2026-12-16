@@ -74,7 +74,7 @@ pub fn method(
         };
         return call(
             host,
-            &format!("std.{m}.slice"),
+            &format!("std/{m}.slice"),
             vec![recv, Value::Int(start as i64), Value::Int(end as i64)],
             span,
         );
@@ -90,7 +90,7 @@ pub fn method(
             let mut all = Vec::with_capacity(1 + args.len());
             all.push(recv);
             all.extend(args);
-            return call(host, &format!("std.{ngan}"), all, span);
+            return call(host, &format!("std/{ngan}"), all, span);
         }
     }
     match recv {

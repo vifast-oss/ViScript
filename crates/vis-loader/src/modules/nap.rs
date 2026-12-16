@@ -288,7 +288,7 @@ impl Nap<'_> {
                         self.bao(
                             &rel,
                             &MODULE_CODES[4],
-                            format!("`std.{m2}` chưa hỗ trợ (VS1b)"),
+                            format!("`std/{m2}` chưa hỗ trợ (VS1b)"),
                             b.span,
                         );
                         None
@@ -297,7 +297,7 @@ impl Nap<'_> {
                             &rel,
                             &MODULE_CODES[4],
                             format!(
-                                "không có module `std.{m2}` (có: {})",
+                                "không có module `std/{m2}` (có: {})",
                                 vis_hir::stdlib::MODULES.join("/")
                             ),
                             b.span,
@@ -430,7 +430,7 @@ impl Nap<'_> {
                                 self.bao(
                                     &rel,
                                     &NAME_CODES[0],
-                                    format!("module `std.{m}` không có mục `{item}`"),
+                                    format!("module `std/{m}` không có mục `{item}`"),
                                     b.span,
                                 );
                             }

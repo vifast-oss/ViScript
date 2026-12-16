@@ -852,7 +852,7 @@ fn frame_builtin_name(name: &str) -> Option<&'static str> {
         .find(|s| s.name == name)
         .map(|s| s.name)
         .or_else(|| {
-            name.strip_prefix("std.")
+            name.strip_prefix("std/")
                 .and_then(vis_hir::stdlib::sig_of)
                 .map(|f| f.name)
         })

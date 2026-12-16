@@ -42,7 +42,7 @@
 //! test khoi_tao_1_va_ghi_ddl_cua_minh_khong_doi ... FAILED
 //! test connection_thu_hai_commit_doi_gia_tri ... FAILED
 //! test result: FAILED. 0 passed; 6 failed
-//! # mọi ca đỏ vì `VS0301` «module `std.sqlite` không có hàm `data_version`»
+//! # mọi ca đỏ vì `VS0301` «module `std/sqlite` không có hàm `data_version`»
 //! # (ca sai kiểu/arity cũng đỏ VS0301 vì hàm chưa tồn tại, chưa tới VS0412/VS0401)
 //! ```
 //!

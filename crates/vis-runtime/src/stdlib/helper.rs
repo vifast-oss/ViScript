@@ -186,7 +186,7 @@ pub(crate) mod chung {
     pub(crate) fn khong_host(name: &str, span: Span) -> Abort {
         Abort::Trap(Trap::new(
             &COMMAND_CODES[3],
-            format!("`std.{name}` chưa hỗ trợ ở môi trường này (không có host)"),
+            format!("`std/{name}` chưa hỗ trợ ở môi trường này (không có host)"),
             span,
         ))
     }

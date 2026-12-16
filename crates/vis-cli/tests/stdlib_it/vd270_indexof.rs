@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (indexof)** — `std.list.index_of(xs, value) -> int?` và
-//! `std.list.last_index_of(xs, value) -> int?`.
+//! **VD-270 (indexof)** — `std/list.index_of(xs, value) -> int?` và
+//! `std/list.last_index_of(xs, value) -> int?`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - Vị trí **0-based** của phần tử **đầu tiên** / **cuối cùng** bằng `value` theo **cùng**
@@ -20,11 +20,11 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 5:11 module `std.list` không có hàm `index_of`
+//! # VS0301 5:11 module `std/list` không có hàm `index_of`
 //! $ vis run --no-cache probe.vis         ⇒ exit 2
-//! probe.vis:5:11: error VS0301: module `std.list` không có hàm `index_of`
-//! probe.vis:6:11: error VS0301: module `std.list` không có hàm `index_of`
-//! probe.vis:7:11: error VS0301: module `std.list` không có hàm `last_index_of`
+//! probe.vis:5:11: error VS0301: module `std/list` không có hàm `index_of`
+//! probe.vis:6:11: error VS0301: module `std/list` không có hàm `index_of`
+//! probe.vis:7:11: error VS0301: module `std/list` không có hàm `last_index_of`
 //! $ vis run --no-cache --vm probe.vis    ⇒ exit 2 (cùng ba dòng)
 //! $ vis check sugar.vis                  # xs.index_of(20), không use
 //! not ok 1 - sugar.vis

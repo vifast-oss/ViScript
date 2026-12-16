@@ -27,9 +27,9 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 8:19 module `std.sqlite` không có hàm `primary_keys`
+//! # VS0301 8:19 module `std/sqlite` không có hàm `primary_keys`
 //! $ vis run --no-cache probe.vis       ⇒ exit 2
-//! probe.vis:8:19: error VS0301: module `std.sqlite` không có hàm `primary_keys`
+//! probe.vis:8:19: error VS0301: module `std/sqlite` không có hàm `primary_keys`
 //! $ vis run --no-cache --vm probe.vis  ⇒ exit 2 (cùng dòng)
 //! ```
 //!

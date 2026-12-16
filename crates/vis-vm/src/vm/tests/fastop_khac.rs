@@ -93,7 +93,7 @@ fn fast_skip_dead_capture_prologue_fallback_budget_va_captured_ngan() {
 fn fast_str_unary_matcher_exec_va_bail() {
     let consts = vec![vis_bytecode::Const {
         kind: 5,
-        text: "\"std.str.trim\"".into(),
+        text: "\"std/str.trim\"".into(),
     }];
     let code = vec![
         Instr::LoadLocal(0),
@@ -131,7 +131,7 @@ fn fast_str_unary_matcher_exec_va_bail() {
     // Sai kiểu: bail trước mọi ghi, đường chuẩn mới trap.
     let consts2 = vec![vis_bytecode::Const {
         kind: 5,
-        text: "\"std.str.char_count\"".into(),
+        text: "\"std/str.char_count\"".into(),
     }];
     let code2 = vec![
         Instr::LoadLocal(0),
@@ -165,7 +165,7 @@ fn fast_str_unary_matcher_exec_va_bail() {
         vec![f("main", 2, code.clone())],
         vec![vis_bytecode::Const {
             kind: 5,
-            text: "\"std.str.trim\"".into(),
+            text: "\"std/str.trim\"".into(),
         }],
     );
     vm3.safety_fuel = 2;
@@ -185,7 +185,7 @@ fn fast_str_replace_matcher_exec_va_bail() {
     let consts = vec![
         vis_bytecode::Const {
             kind: 5,
-            text: "\"std.str.replace\"".into(),
+            text: "\"std/str.replace\"".into(),
         },
         vis_bytecode::Const {
             kind: 5,
@@ -236,7 +236,7 @@ fn fast_str_replace_matcher_exec_va_bail() {
     let consts2 = vec![
         vis_bytecode::Const {
             kind: 5,
-            text: "\"std.str.replace\"".into(),
+            text: "\"std/str.replace\"".into(),
         },
         vis_bytecode::Const {
             kind: 5,
@@ -276,7 +276,7 @@ fn fast_str_split_join_matcher_exec_va_bail() {
         vec![
             vis_bytecode::Const {
                 kind: 5,
-                text: "\"std.str.split\"".into(),
+                text: "\"std/str.split\"".into(),
             },
             vis_bytecode::Const {
                 kind: 5,
@@ -284,7 +284,7 @@ fn fast_str_split_join_matcher_exec_va_bail() {
             },
             vis_bytecode::Const {
                 kind: 5,
-                text: "\"std.str.join\"".into(),
+                text: "\"std/str.join\"".into(),
             },
             vis_bytecode::Const {
                 kind: 5,
@@ -390,7 +390,7 @@ fn fast_str_split_join_matcher_exec_va_bail() {
     let consts_empty = vec![
         vis_bytecode::Const {
             kind: 5,
-            text: "\"std.str.split\"".into(),
+            text: "\"std/str.split\"".into(),
         },
         vis_bytecode::Const {
             kind: 5,
@@ -398,7 +398,7 @@ fn fast_str_split_join_matcher_exec_va_bail() {
         },
         vis_bytecode::Const {
             kind: 5,
-            text: "\"std.str.join\"".into(),
+            text: "\"std/str.join\"".into(),
         },
         vis_bytecode::Const {
             kind: 5,

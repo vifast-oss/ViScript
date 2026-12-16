@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (list-minmax-float)** — `std.list.min_float(xs)` / `std.list.max_float(xs)`
+//! **VD-270 (list-minmax-float)** — `std/list.min_float(xs)` / `std/list.max_float(xs)`
 //! `-> float?`.
 //!
 //! Hợp đồng được khoá ở đây:
@@ -25,14 +25,14 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 6:11 module `std.list` không có hàm `min_float`
-//! # VS0301 7:11 module `std.list` không có hàm `max_float`
+//! # VS0301 6:11 module `std/list` không có hàm `min_float`
+//! # VS0301 7:11 module `std/list` không có hàm `max_float`
 //! $ vis check sugar.vis                  # print(xs.min_float()), không use
 //! not ok 1 - sugar.vis
 //! # VS0403 4:11 `list[float]` không có trường `min_float`
 //! $ vis check static.vis                 # let x: int = list.min_float([1.0])
 //! not ok 1 - static.vis
-//! # VS0301 5:18 module `std.list` không có hàm `min_float`
+//! # VS0301 5:18 module `std/list` không có hàm `min_float`
 //! ```
 //!
 //! Sau khi thêm: 9/9 ca xanh, interp ↔ VM byte-identical.

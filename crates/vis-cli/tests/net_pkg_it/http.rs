@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-64 (VD-100/VD-105)** — `std.http.get`/`get_timeout`: **giao thức HTTP nằm trong
+//! **ST-64 (VD-100/VD-105)** — `std/http.get`/`get_timeout`: **giao thức HTTP nằm trong
 //! `vis-interp`** (⇒ interp ↔ VM **cùng byte**, codegen không sửa), socket thô qua `NetHost`.
 //!
 //! 6 ca e2e + 1 ca đường mặc định, server **loopback thật** trong test Rust; mỗi ca chạy **cả hai
@@ -330,8 +330,8 @@ fn http_sai_kieu() {
     let out2 = String::from_utf8_lossy(&o2.stdout).to_string();
     assert_eq!(o2.status.code(), Some(1), "stdout: {out2}");
     assert!(
-        out2.contains("VS0301") && out2.contains("std.http"),
-        "check phải báo module `std.http` chưa được `use`: {out2}"
+        out2.contains("VS0301") && out2.contains("std/http"),
+        "check phải báo module `std/http` chưa được `use`: {out2}"
     );
     for flags in [&["--interp"][..], &[][..], &["--no-cache"][..]] {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
@@ -341,7 +341,7 @@ fn http_sai_kieu() {
         // Lỗi tĩnh (có mã VS0301) ⇒ **exit 2** (VD-216), không còn trap VS0501/exit 101.
         assert_eq!(o3.status.code(), Some(2), "stderr: {err3}");
         assert!(
-            err3.contains("VS0301") && err3.contains("std.http"),
+            err3.contains("VS0301") && err3.contains("std/http"),
             "run phải cùng chẩn đoán `check` (VS0301): {err3}"
         );
     }
@@ -755,7 +755,7 @@ fn http_head_khong_theo_redirect() {
 /// ~1× timeout (300 ms) và báo "quá thời gian". Ngưỡng 700 ms **rất rộng** (chống flake) nhưng vẫn
 /// thấp hơn 1000 ms ⇒ phân biệt được hai hành vi. Loopback + sleep cố định, không TLS/không HTTP2.
 ///
-/// **ST-408a (VD-475)**: đo thời gian **bên trong** chương trình ViScript bằng `std.time.monotonic_ms()`
+/// **ST-408a (VD-475)**: đo thời gian **bên trong** chương trình ViScript bằng `std/time.monotonic_ms()`
 /// để loại bỏ nhiễu `CreateProcess`/spawn `vis.exe` trên Windows (350–900 ms). Trần ngoài process giữ
 /// rất rộng (15_000 ms) chỉ để chống treo thật.
 #[test]

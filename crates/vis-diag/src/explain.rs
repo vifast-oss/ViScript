@@ -700,15 +700,15 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
         "VS0110" => match lang {
             Lang::Vi => (
                 "`^` (chương trình ngoài) chỉ hợp lệ ở **đầu stage** của chế độ lệnh; lexer thường không nhận.",
-                "Đặt `^lệnh` ngay sau `|`/đầu dòng lệnh; trong mã dùng `cmd(…)`/`std.process` (hiện `^…` còn VS0606).",
+                "Đặt `^lệnh` ngay sau `|`/đầu dòng lệnh; trong mã dùng `cmd(…)`/`std/process` (hiện `^…` còn VS0606).",
             ),
             Lang::En => (
                 "`^` (external program) is only valid at a **stage start** in command mode; the normal lexer rejects it.",
-                "Put `^cmd` right after `|` or at the start of a command line; in scripts use `cmd(…)`/`std.process` (see VS0606).",
+                "Put `^cmd` right after `|` or at the start of a command line; in scripts use `cmd(…)`/`std/process` (see VS0606).",
             ),
             Lang::Ja => (
                 "`^`（外部プログラム）はコマンドモードの **stage 先頭** でのみ有効で、通常の字句解析器は受け付けません。",
-                "`|` の直後かコマンド行の先頭に `^コマンド` を置きます。スクリプトでは `cmd(…)`/`std.process` を使います（VS0606 参照）。",
+                "`|` の直後かコマンド行の先頭に `^コマンド` を置きます。スクリプトでは `cmd(…)`/`std/process` を使います（VS0606 参照）。",
             ),
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
         },
@@ -790,15 +790,15 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
         "VS0606" => match lang {
             Lang::Vi => (
                 "Chế độ lệnh gặp `^lệnh` (chương trình ngoài) nhưng tính năng chưa hỗ trợ.",
-                "Dùng `cmd(…)` hoặc `std.process` để chạy tiến trình; xem docs chế độ lệnh.",
+                "Dùng `cmd(…)` hoặc `std/process` để chạy tiến trình; xem docs chế độ lệnh.",
             ),
             Lang::En => (
                 "Command mode met `^cmd` (external program) but the feature is not supported yet.",
-                "Use `cmd(…)` or `std.process` to run a process; see the command-mode docs.",
+                "Use `cmd(…)` or `std/process` to run a process; see the command-mode docs.",
             ),
             Lang::Ja => (
                 "コマンドモードで `^コマンド`（外部プログラム）に遭遇しましたが、未対応です。",
-                "プロセス実行には `cmd(…)` か `std.process` を使います。コマンドモードの docs を参照。",
+                "プロセス実行には `cmd(…)` か `std/process` を使います。コマンドモードの docs を参照。",
             ),
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
         },

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (rsplit-once)** — `std.str.rsplit_once(s, sep) -> list[str]?`.
+//! **VD-270 (rsplit-once)** — `std/str.rsplit_once(s, sep) -> list[str]?`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - Tách tại **lần xuất hiện cuối cùng** của `sep`, **không** tách các lần trước:
@@ -59,14 +59,14 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 4:13 module `std.str` không có hàm `rsplit_once`
+//! # VS0301 4:13 module `std/str` không có hàm `rsplit_once`
 //! check_exit=1
 //! $ vis run --no-cache probe.vis
-//! probe.vis:4:13: error VS0301: module `std.str` không có hàm `rsplit_once`
+//! probe.vis:4:13: error VS0301: module `std/str` không có hàm `rsplit_once`
 //! probe.vis:5:13: error VS0403: `str` không có trường `rsplit_once`
 //! run_exit=2
 //! $ vis run --no-cache --vm probe.vis
-//! probe.vis:4:13: error VS0301: module `std.str` không có hàm `rsplit_once`
+//! probe.vis:4:13: error VS0301: module `std/str` không có hàm `rsplit_once`
 //! probe.vis:5:13: error VS0403: `str` không có trường `rsplit_once`
 //! vm_exit=2
 //! ```

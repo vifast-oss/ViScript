@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (list-sum-float)** — `std.list.sum_float(xs) -> float`.
+//! **VD-270 (list-sum-float)** — `std/list.sum_float(xs) -> float`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - Tổng **trái → phải** bằng `f64`, **hạt giống `0.0`**; `xs` rỗng ⇒ `0.0` (không trap).
@@ -24,9 +24,9 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 5:11 module `std.list` không có hàm `sum_float`
+//! # VS0301 5:11 module `std/list` không có hàm `sum_float`
 //! $ vis run --no-cache probe.vis         ⇒ exit 2
-//! probe.vis:5:11: error VS0301: module `std.list` không có hàm `sum_float`
+//! probe.vis:5:11: error VS0301: module `std/list` không có hàm `sum_float`
 //! $ vis run --no-cache --vm probe.vis    ⇒ exit 2 (cùng dòng)
 //! $ vis check sugar.vis                  # print(xs.sum_float()), không use
 //! not ok 1 - sugar.vis

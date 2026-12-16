@@ -31,10 +31,10 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - /tmp/opencode/probe-index-exists.vis
-//! # VS0301 8:21 module `std.sqlite` không có hàm `index_exists`
+//! # VS0301 8:21 module `std/sqlite` không có hàm `index_exists`
 //! check exit=1
 //! $ vis run --no-cache /tmp/opencode/probe-index-exists.vis       ⇒ exit 2
-//! probe-index-exists.vis:8:21: error VS0301: module `std.sqlite` không có hàm `index_exists`
+//! probe-index-exists.vis:8:21: error VS0301: module `std/sqlite` không có hàm `index_exists`
 //! $ vis run --no-cache --vm /tmp/opencode/probe-index-exists.vis  ⇒ exit 2 (cùng dòng)
 //! ```
 //!

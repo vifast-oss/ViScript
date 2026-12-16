@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-56 (nợ lõi A.1)** — khoá `str` cho `std.list.sort_by`.
+//! **ST-56 (nợ lõi A.1)** — khoá `str` cho `std/list.sort_by`.
 //!
 //! Khoá: nhận `int` **hoặc** `str` (dùng **chung** lõi `sap_xep_theo_khoa` với shell `sort_by`);
 //! **sort ổn định**; chuỗi (Việt/emoji) so **byte UTF-8** — **nhất quán** với shell `sort_by`;
@@ -75,7 +75,7 @@ fn khoa_str_chay_hai_duong_cung_byte() {
 #[test]
 fn khoa_str_nhat_quan_voi_shell_sort_by() {
     let d = tam("nhat-quan");
-    // Cùng một danh sách: `std.list.sort_by` (khoá `str`) và shell `sort_by` phải **cùng thứ tự**.
+    // Cùng một danh sách: `std/list.sort_by` (khoá `str`) và shell `sort_by` phải **cùng thứ tự**.
     let a = hai_duong(
         &d,
         "std",
@@ -92,7 +92,7 @@ fn khoa_str_nhat_quan_voi_shell_sort_by() {
     assert_eq!(b.0, 0, "shell stderr: {}", b.2);
     assert_eq!(
         a.1, b.1,
-        "thứ tự `str` phải **nhất quán** giữa `std.list.sort_by` và shell `sort_by`"
+        "thứ tự `str` phải **nhất quán** giữa `std/list.sort_by` và shell `sort_by`"
     );
     let _ = std::fs::remove_dir_all(&d);
 }

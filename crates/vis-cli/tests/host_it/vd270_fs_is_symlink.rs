@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (fs-is-symlink)** — `std.fs.is_symlink(p: str) -> Result[bool, Error]`.
+//! **VD-270 (fs-is-symlink)** — `std/fs.is_symlink(p: str) -> Result[bool, Error]`.
 //!
 //! Hợp đồng (đóng băng bằng test):
 //! - `true` ⇔ **chính** `p` là **symbolic link**, dùng `symlink_metadata` nên **không** đi theo

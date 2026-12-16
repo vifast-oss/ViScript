@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (binary-search)** — `std.list.binary_search(xs, value) -> int?`.
+//! **VD-270 (binary-search)** — `std/list.binary_search(xs, value) -> int?`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - `xs` phải **đã sắp tăng** theo **cùng** thứ tự `list.sort`/`list.min`/`list.max`
@@ -23,9 +23,9 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 6:11 module `std.list` không có hàm `binary_search`
+//! # VS0301 6:11 module `std/list` không có hàm `binary_search`
 //! $ vis run --no-cache probe.vis         ⇒ exit 2
-//! probe.vis:6:11: error VS0301: module `std.list` không có hàm `binary_search`
+//! probe.vis:6:11: error VS0301: module `std/list` không có hàm `binary_search`
 //! $ vis run --no-cache --vm probe.vis    ⇒ exit 2 (cùng dòng)
 //! $ vis check sugar.vis                  # xs.binary_search(20), không use
 //! not ok 1 - sugar.vis

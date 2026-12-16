@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (fs-canonicalize)** — `std.fs.canonicalize(p: str) -> Result[str, Error]`.
+//! **VD-270 (fs-canonicalize)** — `std/fs.canonicalize(p: str) -> Result[str, Error]`.
 //!
 //! Hợp đồng (đóng băng bằng test):
 //! - trả **đường dẫn tuyệt đối đã phân giải** của `p` bằng `std::fs::canonicalize` — **chạm đĩa**

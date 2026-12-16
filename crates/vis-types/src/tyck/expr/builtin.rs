@@ -22,7 +22,7 @@ impl<'a> Checker<'a> {
         named: &[(String, HExpr)],
         span: vis_syntax::Span,
     ) -> Option<Type> {
-        let ngan = name.strip_prefix("std.")?;
+        let ngan = name.strip_prefix("std/")?;
         let sig = vis_hir::stdlib::sig_of(ngan)?;
         // **ST-60b**: `std.*` **chỉ** có đối số **vị trí** — `--desc` (hay bất kỳ `--tên` nào) trước
         // đây bị **bỏ im lặng** (kết quả vẫn tăng dù xin giảm) ⇒ nay **từ chối** `VS0401`, nêu tên.
@@ -86,7 +86,7 @@ impl<'a> Checker<'a> {
                     if !params.is_empty() {
                         self.diag(
                             ARG_COUNT,
-                            format!("`std.{ngan}`: callback cần 0 tham số"),
+                            format!("`std/{ngan}`: callback cần 0 tham số"),
                             args[i].span(),
                         );
                     }
@@ -97,7 +97,7 @@ impl<'a> Checker<'a> {
                                 ok,
                                 &gens,
                                 &mut bang,
-                                &format!("std.{ngan} (callback trả Ok)"),
+                                &format!("std/{ngan} (callback trả Ok)"),
                                 args[i].span(),
                             );
                         }
@@ -105,7 +105,7 @@ impl<'a> Checker<'a> {
                         _ => {
                             self.diag(
                                 MISMATCH,
-                                format!("`std.{ngan}`: callback phải trả `Result[T, Error]`"),
+                                format!("`std/{ngan}`: callback phải trả `Result[T, Error]`"),
                                 args[i].span(),
                             );
                         }
@@ -144,7 +144,7 @@ impl<'a> Checker<'a> {
                 that,
                 &gens,
                 &mut bang,
-                &format!("std.{ngan} (đối số {})", i + 1),
+                &format!("std/{ngan} (đối số {})", i + 1),
                 span,
             );
         }
@@ -170,7 +170,7 @@ impl<'a> Checker<'a> {
                 self.diag(
                     ARG_COUNT,
                     format!(
-                        "`std.{ngan}`: hàm lambda cần {} tham số, được {}",
+                        "`std/{ngan}`: hàm lambda cần {} tham số, được {}",
                         mong_ts.len(),
                         params.len()
                     ),
@@ -187,7 +187,7 @@ impl<'a> Checker<'a> {
                     that_p,
                     &gens,
                     &mut bang,
-                    &format!("`std.{ngan}` (lambda tham số {})", j + 1),
+                    &format!("`std/{ngan}` (lambda tham số {})", j + 1),
                     args[i].span(),
                 );
             }
@@ -197,7 +197,7 @@ impl<'a> Checker<'a> {
                     ret,
                     &gens,
                     &mut bang,
-                    &format!("`std.{ngan}` (lambda kiểu trả)"),
+                    &format!("`std/{ngan}` (lambda kiểu trả)"),
                     args[i].span(),
                 );
             }
@@ -763,7 +763,7 @@ pub(super) fn kiem_lambda_ret(
     };
     c.diag(
         MISMATCH,
-        format!("`std.{full}`: {msg}, được `{}`{goi_y}", c.show(ret)),
+        format!("`std/{full}`: {msg}, được `{}`{goi_y}", c.show(ret)),
         span,
     );
 }
@@ -790,7 +790,7 @@ impl Checker<'_> {
                 self.diag(
                     MISMATCH,
                     format!(
-                        "`std.hash.crc32`: cần `bytes`, được `{}`{goi_y}",
+                        "`std/hash.crc32`: cần `bytes`, được `{}`{goi_y}",
                         self.show(that)
                     ),
                     span,
@@ -805,7 +805,7 @@ impl Checker<'_> {
                 self.diag(
                     MISMATCH,
                     format!(
-                        "`std.{ngan}`: cần `list[float]`, được `list[int]` — gợi ý: `xs.map(x => float(x))`"
+                        "`std/{ngan}`: cần `list[float]`, được `list[int]` — gợi ý: `xs.map(x => float(x))`"
                     ),
                     span,
                 );
@@ -825,7 +825,7 @@ impl Checker<'_> {
             };
             self.diag(
                 MISMATCH,
-                format!("`std.{ngan}`: cần `float`, được `int`{goi_y}"),
+                format!("`std/{ngan}`: cần `float`, được `int`{goi_y}"),
                 span,
             );
             return true;

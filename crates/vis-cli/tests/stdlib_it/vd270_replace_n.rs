@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (replace-n)** — `std.str.replace_n(s, from, to, n) -> str`.
+//! **VD-270 (replace-n)** — `std/str.replace_n(s, from, to, n) -> str`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - Thay **`n` lần khớp KHÔNG chồng đầu tiên** của `from` trong `s` bằng `to`, quét
@@ -40,10 +40,10 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 5:11 module `std.str` không có hàm `replace_n`
+//! # VS0301 5:11 module `std/str` không có hàm `replace_n`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2
-//! probe.vis:5:11: error VS0301: module `std.str` không có hàm `replace_n`
-//! probe.vis:6:11: error VS0301: module `std.str` không có hàm `replace_n`
+//! probe.vis:5:11: error VS0301: module `std/str` không có hàm `replace_n`
+//! probe.vis:6:11: error VS0301: module `std/str` không có hàm `replace_n`
 //! $ vis check sugar.vis                    # "banana".replace_n("na", "X", 1), không use
 //! not ok 1 - sugar.vis
 //! # VS0403 3:11 `str` không có trường `replace_n`

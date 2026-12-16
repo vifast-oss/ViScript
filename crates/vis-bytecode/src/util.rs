@@ -38,8 +38,8 @@ pub fn la_builtin(name: &str) -> bool {
     if name.starts_with("exec.") {
         return true;
     }
-    if name.starts_with("std.") {
-        return vis_hir::stdlib::la_std(name.trim_start_matches("std."));
+    if name.starts_with("std/") {
+        return vis_hir::stdlib::la_std(name.trim_start_matches("std/"));
     }
     matches!(
         name,

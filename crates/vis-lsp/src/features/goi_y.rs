@@ -311,7 +311,7 @@ fn goi_y_module(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
             ds.push(GoiY {
                 label: module.to_string(),
                 kind: 9, // CompletionItemKind::Module
-                detail: Some(format!("std.{module}")),
+                detail: Some(format!("std/{module}")),
             });
         }
         ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (parse-float)** — `std.str.parse_float(s) -> float?`.
+//! **VD-270 (parse-float)** — `std/str.parse_float(s) -> float?`.
 //!
 //! Hợp đồng: parse bằng **cú pháp thập phân của Rust** (`f64::from_str`): dấu `+`/`-` tuỳ chọn,
 //! phần nguyên/thập phân có thể khuyết một phía (`.5`, `5.`), mũ `e`/`E` có dấu; **không**

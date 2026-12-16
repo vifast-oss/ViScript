@@ -70,7 +70,7 @@ impl<'a> Checker<'a> {
         let la_opt_or_res = matches!(ret, Type::Opt(_) | Type::Result(..));
         match callee {
             HExpr::Var { name, sym, .. } => {
-                if let Some(rest) = name.strip_prefix("std.") {
+                if let Some(rest) = name.strip_prefix("std/") {
                     let n = rest.split('.').next().unwrap_or("");
                     if MOD_THUAN.contains(&n) {
                         return true;

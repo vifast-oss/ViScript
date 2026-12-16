@@ -215,7 +215,7 @@ fn lsp_completion_sau_module_sqlite() {
     );
 }
 
-/// **B5 (VD-764)** — `m.` gộp phương thức lõi `map.entries` (không có hàm `std.map.entries`).
+/// **B5 (VD-764)** — `m.` gộp phương thức lõi `map.entries` (không có hàm `std/map.entries`).
 #[test]
 fn lsp_completion_map_entries_loi() {
     let text = "fn main():\n    let m: map[str, int] = {\"a\": 1}\n    m.\n";

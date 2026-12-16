@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (mkdir-all)** — `std.fs.mkdir_all(path) -> Result[(), Error]`.
+//! **VD-270 (mkdir-all)** — `std/fs.mkdir_all(path) -> Result[(), Error]`.
 //!
 //! Khoá ngữ nghĩa: tạo **đệ quy** mọi thư mục còn thiếu (như `std::fs::create_dir_all`);
 //! thư mục đã tồn tại ⇒ `Ok(())` (**idempotent**); một thành phần đã tồn tại là **tệp** hoặc

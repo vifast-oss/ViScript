@@ -471,7 +471,7 @@ impl<'a> Lowerer<'a> {
                         // lỗi biên dịch rõ ràng, không âm thầm thành tên lạ.
                         self.diag(
                             &NAME_CODES[0],
-                            "không thấy tên `RowSet`: module `std.sqlite` chưa được `use`"
+                            "không thấy tên `RowSet`: module `std/sqlite` chưa được `use`"
                                 .to_string(),
                             span,
                         );
@@ -612,7 +612,7 @@ impl<'a> Lowerer<'a> {
                         {
                             self.diag(
                                 &NAME_CODES[0],
-                                "không thấy tên `SqlValue`: module `std.sqlite` chưa được `use`"
+                                "không thấy tên `SqlValue`: module `std/sqlite` chưa được `use`"
                                     .to_string(),
                                 span,
                             );

@@ -296,7 +296,7 @@ fn width_khong_lo_la_trap() {
 // 6 — sugar phương thức R5c (không cần `use std/str`)
 // ===========================================================================
 
-/// `s.pad_left(...)`/`s.trim_start()` ≡ `std.str.*(s, ...)`; dùng được khi **không** import module.
+/// `s.pad_left(...)`/`s.trim_start()` ≡ `std/str.*(s, ...)`; dùng được khi **không** import module.
 #[test]
 fn sugar_phuong_thuc_khong_can_use() {
     dung(

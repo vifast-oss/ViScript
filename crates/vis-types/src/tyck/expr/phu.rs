@@ -674,7 +674,7 @@ pub(super) fn kiem_truong_ban_ghi(
 /// **VD-260** — tên `HExpr::Var{sym:None}` được miễn `VS0301`: tên dựng sẵn, module `std`,
 /// tiền tố module của đơn vị biên dịch, hoặc tên kiểu dùng làm tiền tố ctor (`Json.Arr(…)`).
 pub(super) fn ten_duoc_mien(c: &super::super::Checker<'_>, name: &str) -> bool {
-    if name == "std" || name.starts_with("std.") || name.starts_with("exec.") {
+    if name == "std" || name.starts_with("std/") || name.starts_with("exec.") {
         return true;
     }
     if crate::lower::BUILTIN_VALUE_NAMES.contains(&name) {

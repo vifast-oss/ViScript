@@ -133,9 +133,12 @@ use std::path::{Path, PathBuf};
 // đổi ngữ nghĩa nhưng `VERSION` VBC1 giữ 2; nhãn buộc cache cũ tự vô hiệu (`sumfloat-k3push`).
 // **SỬA KÈM LÝ DO (ST-1214, 2026-12-16)**: xoá `path.is_abs` (chỉ còn `path.is_absolute`) ⇒ bytecode
 // cũ có thể gọi tên đã xoá; nhãn buộc cache cũ tự vô hiệu (`-st1214pathabs`).
+// **SỬA KÈM LÝ DO (đổi tên builtin nội bộ `std.*` → `std/*`, 2026-12-16)**: tên đầy đủ trong
+// HIR/bytecode đổi từ `std.list.reduce` sang `std/list.reduce` ⇒ cache cũ chứa hằng tên cũ
+// không còn khớp bộ nhận diện; nhãn thêm hậu tố `-stdslash` buộc cache cũ tự vô hiệu.
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v070-2026-12-15-pubpkg-modulev2-ecosystemv2-st888stdvalue-st1214pathabs"
+    "+v070-2026-12-15-pubpkg-modulev2-ecosystemv2-st888stdvalue-st1214pathabs-stdslash"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.
@@ -678,7 +681,7 @@ mod tests {
             "ST-1214: cache sinh trước xoá path.is_abs không được tái dùng"
         );
         assert_eq!(
-            k, "98c335c162f77920d91016d1a3601444d9b53ba97194325b7aa293c245fd4ec7",
+            k, "4d908ee460fd154cccc162a079d9207c653251537fb2fd250d6503f0597a47c1",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);

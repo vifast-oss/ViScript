@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! **VD-270 (is-blank)** — `std.str.is_blank(s) -> bool`.
+//! **VD-270 (is-blank)** — `std/str.is_blank(s) -> bool`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - `true` **khi và chỉ khi** `s` rỗng **hoặc mọi scalar Unicode** của `s` đều là khoảng
@@ -31,7 +31,7 @@
 //! test sugar_phuong_thuc_khong_can_use ... FAILED
 //!
 //! test result: FAILED. 0 passed; 9 failed
-//! # mọi ca dương: VS0301 4:11 module `std.str` không có hàm `is_blank`
+//! # mọi ca dương: VS0301 4:11 module `std/str` không có hàm `is_blank`
 //! # sugar: VS0403 `str` không có trường `is_blank`
 //! ```
 //!

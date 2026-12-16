@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (strtrim)** — cắt theo **tập scalar**: `std.str.trim_matches(s, chars)`,
+//! **VD-270 (strtrim)** — cắt theo **tập scalar**: `std/str.trim_matches(s, chars)`,
 //! `str.trim_start_matches(s, chars)`, `str.trim_end_matches(s, chars)`.
 //!
 //! Hợp đồng được khoá ở đây:
@@ -21,11 +21,11 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - /tmp/opencode/vd270-strtrim-red/probe.vis
-//! # VS0301 4:11 module `std.str` không có hàm `trim_matches`
+//! # VS0301 4:11 module `std/str` không có hàm `trim_matches`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2
-//! probe.vis:4:11: error VS0301: module `std.str` không có hàm `trim_matches`
-//! probe.vis:5:11: error VS0301: module `std.str` không có hàm `trim_start_matches`
-//! probe.vis:6:11: error VS0301: module `std.str` không có hàm `trim_end_matches`
+//! probe.vis:4:11: error VS0301: module `std/str` không có hàm `trim_matches`
+//! probe.vis:5:11: error VS0301: module `std/str` không có hàm `trim_start_matches`
+//! probe.vis:6:11: error VS0301: module `std/str` không có hàm `trim_end_matches`
 //! $ vis run --no-cache --vm probe.vis      ⇒ exit 2 (cùng ba dòng)
 //! $ vis check sugar.vis                    # "--x--".trim_matches("-"), không use
 //! not ok 1 - /tmp/opencode/vd270-strtrim-red/sugar.vis

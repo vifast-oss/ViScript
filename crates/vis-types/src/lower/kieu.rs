@@ -257,7 +257,7 @@ impl<'a> Lowerer<'a> {
                 self.diag(
                     &NAME_CODES[0],
                     format!(
-                        "không thấy tên `{name}`: module `std.sqlite` chưa được `use` — dùng `from std/sqlite use {name}`"
+                        "không thấy tên `{name}`: module `std/sqlite` chưa được `use` — dùng `from std/sqlite use {name}`"
                     ),
                     span,
                 );

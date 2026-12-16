@@ -807,7 +807,7 @@ impl<'a> Lowerer<'a> {
             self.diag(
                 &vis_diag::TYPE_CODES[0],
                 format!(
-                    "`std.{ngan}` không nhận tham số **tên** `--{ten}` — `std.*` chỉ có đối số vị trí"
+                    "`std/{ngan}` không nhận tham số **tên** `--{ten}` — hàm thư viện chỉ có đối số vị trí"
                 ),
                 span_a,
             );
@@ -820,14 +820,14 @@ impl<'a> Lowerer<'a> {
         if !vis_types_stdlib::la_std(&ngan) {
             self.diag(
                 &NAME_CODES[0],
-                format!("module `std.{m}` không có hàm `{f}`"),
+                format!("module `std/{m}` không có hàm `{f}`"),
                 span,
             );
             return HExpr::Error { span };
         }
         HExpr::Call {
             callee: Box::new(HExpr::Var {
-                name: format!("std.{ngan}"),
+                name: format!("std/{ngan}"),
                 sym: None,
                 span,
             }),

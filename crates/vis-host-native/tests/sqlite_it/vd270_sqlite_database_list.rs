@@ -42,7 +42,7 @@
 //! test handle_dong_va_sai_dang_la_err_du_lieu ... FAILED
 //! test sai_kieu_sai_arity_bi_chan ... FAILED
 //! test result: FAILED. 0 passed; 5 failed
-//! # mọi ca đỏ vì `VS0301` «module `std.sqlite` không có hàm `database_list`»
+//! # mọi ca đỏ vì `VS0301` «module `std/sqlite` không có hàm `database_list`»
 //! # (ca sai kiểu/arity cũng đỏ VS0301 vì hàm chưa tồn tại, chưa tới VS0412/VS0401)
 //! ```
 //!

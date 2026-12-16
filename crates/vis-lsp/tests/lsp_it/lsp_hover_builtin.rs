@@ -238,7 +238,7 @@ fn hover_builtin_list_find() {
     );
 }
 
-/// Ca 4 — `s.upper` (lõi và cũng có `std.str.upper`) ⇒ `str.upper(str) -> str`.
+/// Ca 4 — `s.upper` (lõi và cũng có `std/str.upper`) ⇒ `str.upper(str) -> str`.
 #[test]
 fn hover_builtin_str_upper() {
     let text = "let s: str = \"ab\"\n\ns.upper()\n";
@@ -261,7 +261,7 @@ fn hover_builtin_str_upper() {
     );
 }
 
-/// Ca 5 — `s.find` (**sugar R5c** từ `std.str.find`) ⇒ `str.find(str, str) -> int?`.
+/// Ca 5 — `s.find` (**sugar R5c** từ `std/str.find`) ⇒ `str.find(str, str) -> int?`.
 #[test]
 fn hover_builtin_str_find_sugar() {
     let text = "let s: str = \"abc\"\n\ns.find(\"b\")\n";

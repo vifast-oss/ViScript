@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (str-title)** — `std.str.title(s) -> str`: chữ hoa **scalar đầu** mỗi từ, chữ thường
+//! **VD-270 (str-title)** — `std/str.title(s) -> str`: chữ hoa **scalar đầu** mỗi từ, chữ thường
 //! phần còn lại.
 //!
 //! Hợp đồng được khoá ở đây:
@@ -20,10 +20,10 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 4:11 module `std.str` không có hàm `title`
+//! # VS0301 4:11 module `std/str` không có hàm `title`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2
-//! probe.vis:4:11: error VS0301: module `std.str` không có hàm `title`
-//! probe.vis:5:11: error VS0301: module `std.str` không có hàm `title`
+//! probe.vis:4:11: error VS0301: module `std/str` không có hàm `title`
+//! probe.vis:5:11: error VS0301: module `std/str` không có hàm `title`
 //! $ vis run --no-cache --vm probe.vis      ⇒ exit 2 (cùng hai dòng)
 //! $ vis check sugar.vis                    # "hello world".title(), không use
 //! not ok 1 - sugar.vis

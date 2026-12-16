@@ -68,7 +68,7 @@ struct GoiYSua {
 }
 
 /// **ST-756a (VD-790)** — gợi ý chèn `use std/<m>` khi gặp `VS0301` dạng
-/// "module `std.<m>` chưa được `use`". Mẫu thông điệp do `vis-types` sinh (có test khoá mẫu);
+/// "module `std/<m>` chưa được `use`". Mẫu thông điệp do `vis-types` sinh (có test khoá mẫu);
 /// nếu mẫu đổi, chỉ mất gợi ý, không đổi chẩn đoán. Chèn sau khối dòng trống/chú thích `#` đầu tệp.
 fn goi_y_use_std(
     d: &vis_syntax::Diagnostic,
@@ -78,8 +78,8 @@ fn goi_y_use_std(
     if d.code.short != "VS0301" {
         return None;
     }
-    let i = d.message.find("module `std.")?;
-    let sau = &d.message[i + "module `std.".len()..];
+    let i = d.message.find("module `std/")?;
+    let sau = &d.message[i + "module `std/".len()..];
     let j = sau.find('`')?;
     let m = &sau[..j];
     if m.is_empty()

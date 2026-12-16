@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (list-sum-product)** — `std.list.sum(xs)` / `std.list.product(xs)`.
+//! **VD-270 (list-sum-product)** — `std/list.sum(xs)` / `std/list.product(xs)`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - `sum(xs: list[int]) -> int`: tổng các phần tử, **rỗng ⇒ `0`**; cộng **checked** theo
@@ -25,10 +25,10 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 5:11 module `std.list` không có hàm `sum`
+//! # VS0301 5:11 module `std/list` không có hàm `sum`
 //! $ vis run --no-cache probe.vis         ⇒ exit 2
-//! probe.vis:5:11: error VS0301: module `std.list` không có hàm `sum`
-//! probe.vis:6:11: error VS0301: module `std.list` không có hàm `product`
+//! probe.vis:5:11: error VS0301: module `std/list` không có hàm `sum`
+//! probe.vis:6:11: error VS0301: module `std/list` không có hàm `product`
 //! $ vis run --no-cache --vm probe.vis    ⇒ exit 2 (cùng hai dòng)
 //! $ vis check sugar.vis                  # sugar: xs.sum() + xs.product(), không use
 //! not ok 1 - sugar.vis

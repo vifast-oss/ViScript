@@ -33,20 +33,20 @@ impl<'a> Lowerer<'a> {
             {
                 self.diag(
                     &NAME_CODES[0],
-                    format!("tên module `std.{name}` không phải hàm — gọi `{name}.<tên>(...)`"),
+                    format!("tên module `std/{name}` không phải hàm — gọi `{name}.<tên>(...)`"),
                     *sp_c,
                 );
                 return HExpr::Error { span };
             }
             // **ST-888**: callee `http.get` đã được hạ thành `Var{std.http.get}` ở tầng Field
             // ⇒ giữ nguyên hợp đồng `std.*` chỉ nhận đối số vị trí (`VS0401`), không bỏ im lặng.
-            if name.starts_with("std.") {
+            if name.starts_with("std/") {
                 if let Some((ten, a)) = named.first() {
                     let span_a = a.span();
                     self.diag(
                         &vis_diag::TYPE_CODES[0],
                         format!(
-                            "`{name}` không nhận tham số **tên** `--{ten}` — `std.*` chỉ có đối số vị trí"
+                            "`{name}` không nhận tham số **tên** `--{ten}` — hàm thư viện chỉ có đối số vị trí"
                         ),
                         span_a,
                     );
@@ -196,7 +196,7 @@ impl<'a> Lowerer<'a> {
                     {
                         self.diag(
                             &NAME_CODES[0],
-                            format!("không thấy tên `{m}`: module `std.{m}` chưa được `use`"),
+                            format!("không thấy tên `{m}`: module `std/{m}` chưa được `use`"),
                             *span_m,
                         );
                     }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-268** — `std.fs.walk(path) -> Result[list[str], Error]`: liệt kê **đệ quy** dưới `path`.
+//! **VD-268** — `std/fs.walk(path) -> Result[list[str], Error]`: liệt kê **đệ quy** dưới `path`.
 //!
 //! Hợp đồng (đóng băng bằng test):
 //! - đường dẫn trả về **tương đối** so với `path`, phân cách `/`;

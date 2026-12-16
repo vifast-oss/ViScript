@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270** — `std.list.windows(xs, n)`: **cửa sổ trượt** độ dài `n`, chồng nhau đúng
+//! **VD-270** — `std/list.windows(xs, n)`: **cửa sổ trượt** độ dài `n`, chồng nhau đúng
 //! `n - 1` phần tử (bước 1), theo thứ tự xuất hiện.
 //!
 //! Hợp đồng được khoá ở đây:
@@ -23,7 +23,7 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - win.vis
-//! # VS0301 4:11 module `std.list` không có hàm `windows`
+//! # VS0301 4:11 module `std/list` không có hàm `windows`
 //! $ vis run --no-cache win.vis       ⇒ exit 2, VS0301 (interp)
 //! $ vis run --no-cache --vm win.vis  ⇒ exit 2, VS0301 (VM)
 //! ```

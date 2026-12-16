@@ -29,7 +29,7 @@ pub(crate) fn value_builtin(ten: &str) -> Option<Value> {
         // dạng `builtin_name` của interp để `print(f)` in `<builtin bytes.len>` ở mọi engine).
         // Nhận cả tên đầy đủ `std.bytes.len` lẫn tên ngắn `bytes.len` (codegen phát tên ngắn).
         _ => ten
-            .strip_prefix("std.")
+            .strip_prefix("std/")
             .and_then(vis_hir::stdlib::sig_of)
             .or_else(|| vis_hir::stdlib::sig_of(ten))
             .map(|f| Value::Builtin(f.name)),

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (rsplit)** — `std.str.rsplit(s, sep) -> list[str]`.
+//! **VD-270 (rsplit)** — `std/str.rsplit(s, sep) -> list[str]`.
 //!
 //! Hợp đồng khoá ở đây:
 //! - Tách **phải → trái**, trả các phần theo **thứ tự ngược** (phần **cuối** trước), **đúng**
@@ -45,13 +45,13 @@
 //! Mọi ca dương chạy **cả hai** engine (interp + `--vm`), so byte stdout/stderr/exit.
 //!
 //! **RED-BEFORE** (binary `vis` của cây này **trước** khi thêm hàm; `cargo test -p vis-cli
-//! --test vd270_rsplit`): **0 passed / 9 failed** — mọi ca dương đỏ `VS0301` «module `std.str`
+//! --test vd270_rsplit`): **0 passed / 9 failed** — mọi ca dương đỏ `VS0301` «module `std/str`
 //! không có hàm `rsplit`», sugar đỏ `VS0403` «`str` không có trường `rsplit`», ca kiểu/arity
 //! cũng đỏ `VS0301` thay vì `VS0412`/`VS0401`:
 //!
 //! ```text
 //! $ vis run --no-cache rsp-bang.vis
-//! rsp-bang.vis:5:11: error VS0301: module `std.str` không có hàm `rsplit`
+//! rsp-bang.vis:5:11: error VS0301: module `std/str` không có hàm `rsplit`
 //! ...
 //! $ vis run --no-cache rsp-sugar.vis
 //! rsp-sugar.vis:5:11: error VS0403: `str` không có trường `rsplit`

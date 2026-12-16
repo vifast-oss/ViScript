@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-702 (VD-753)** — `std.hash.crc32`: vector chuẩn + parity interp ≡ VM.
+//! **ST-702 (VD-753)** — `std/hash.crc32`: vector chuẩn + parity interp ≡ VM.
 
 use std::path::Path;
 use std::process::Command;

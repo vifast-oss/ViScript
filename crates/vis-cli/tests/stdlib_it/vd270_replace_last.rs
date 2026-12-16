@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (replace-last)** — `std.str.replace_last(s, from, to) -> str`.
+//! **VD-270 (replace-last)** — `std/str.replace_last(s, from, to) -> str`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - Thay **đúng lần xuất hiện cuối cùng** của `from` trong `s` bằng `to`, giữ nguyên mọi lần
@@ -27,10 +27,10 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 5:11 module `std.str` không có hàm `replace_last`
+//! # VS0301 5:11 module `std/str` không có hàm `replace_last`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2
-//! probe.vis:5:11: error VS0301: module `std.str` không có hàm `replace_last`
-//! probe.vis:6:11: error VS0301: module `std.str` không có hàm `replace_last`
+//! probe.vis:5:11: error VS0301: module `std/str` không có hàm `replace_last`
+//! probe.vis:6:11: error VS0301: module `std/str` không có hàm `replace_last`
 //! $ vis check sugar.vis                    # "banana".replace_last("na", "X"), không use
 //! not ok 1 - sugar.vis
 //! # VS0403 3:11 `str` không có trường `replace_last`

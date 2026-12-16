@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (strlen)** — độ dài chuỗi và rỗng: `std.str.byte_len`, `str.char_count`,
-//! `str.is_empty`, `std.list.is_empty`, `std.map.is_empty`.
+//! **VD-270 (strlen)** — độ dài chuỗi và rỗng: `std/str.byte_len`, `str.char_count`,
+//! `str.is_empty`, `std/list.is_empty`, `std/map.is_empty`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - `byte_len(s)` = **số byte UTF-8** (`"đ"` = 2, `"😀"` = 4, `"đ😀x"` = 7).
@@ -23,13 +23,13 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 7:11 module `std.str` không có hàm `byte_len`
+//! # VS0301 7:11 module `std/str` không có hàm `byte_len`
 //! $ vis run --no-cache probe.vis           ⇒ exit 2
-//! probe.vis:7:11: error VS0301: module `std.str` không có hàm `byte_len`
-//! probe.vis:8:11: error VS0301: module `std.str` không có hàm `char_count`
-//! probe.vis:9:11: error VS0301: module `std.str` không có hàm `is_empty`
-//! probe.vis:10:11: error VS0301: module `std.list` không có hàm `is_empty`
-//! probe.vis:11:11: error VS0301: module `std.map` không có hàm `is_empty`
+//! probe.vis:7:11: error VS0301: module `std/str` không có hàm `byte_len`
+//! probe.vis:8:11: error VS0301: module `std/str` không có hàm `char_count`
+//! probe.vis:9:11: error VS0301: module `std/str` không có hàm `is_empty`
+//! probe.vis:10:11: error VS0301: module `std/list` không có hàm `is_empty`
+//! probe.vis:11:11: error VS0301: module `std/map` không có hàm `is_empty`
 //! $ vis run --no-cache --vm probe.vis      ⇒ exit 2 (cùng năm dòng)
 //! $ vis check sugar.vis                    # "đ😀x".byte_len(), không use
 //! not ok 1 - sugar.vis

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (fs-read-link)** — `std.fs.read_link(p: str) -> Result[str, Error]`.
+//! **VD-270 (fs-read-link)** — `std/fs.read_link(p: str) -> Result[str, Error]`.
 //!
 //! Hợp đồng (đóng băng bằng test):
 //! - `read_link` trả **đích** của symbolic link **nguyên văn** — tương đối hay tuyệt đối đúng như

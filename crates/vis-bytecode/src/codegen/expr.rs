@@ -78,7 +78,7 @@ impl<'g> Emit<'g> {
                     None => {
                         // **ST-888**: thành viên `std.*` dùng như giá trị ⇒ dựng `Value::Builtin`
                         // qua `$value:` (payload ngắn), không gọi 0 đối số.
-                        if let Some(f) = name.strip_prefix("std.").and_then(vis_hir::stdlib::sig_of)
+                        if let Some(f) = name.strip_prefix("std/").and_then(vis_hir::stdlib::sig_of)
                         {
                             let n = self.g.cst_str(&format!("$value:{}", f.name));
                             self.f.push(Instr::CallBuiltin(n, 0), *span, 1);

@@ -133,7 +133,7 @@ fn goi_y_std(m: &str, f: &vis_hir::stdlib::StdFn) -> Option<GoiY> {
         label: label.to_string(),
         kind: 3,
         detail: Some(format!(
-            "std.{m}: fn {}({}) -> {}",
+            "std/{m}: fn {}({}) -> {}",
             label,
             ps.join(", "),
             ten_ty(f.ret)
@@ -204,7 +204,7 @@ pub(crate) fn phan_tich_module(
                             }
                         }
                     }
-                    (ds, format!("std.{m}"))
+                    (ds, format!("std/{m}"))
                 } else {
                     let Some(f) = duong_dich_tu(path, &b.path, &l) else {
                         continue;

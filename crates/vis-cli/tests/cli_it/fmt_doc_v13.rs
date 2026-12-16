@@ -347,7 +347,7 @@ fn doc_std_md_json_html_va_out() {
     let (c, o, e) = vis(&d, &["doc", "--std"]);
     assert_eq!(c, 0, "stderr: {e}");
     assert!(o.contains("# API std ViScript"), "thiếu tiêu đề: {o}");
-    assert!(o.contains("## std.str"), "thiếu module: {o}");
+    assert!(o.contains("## std/str"), "thiếu module: {o}");
     assert!(o.contains("### str.trim(str) -> str"), "thiếu chữ ký: {o}");
     let (c2, o2, e2) = vis(&d, &["doc", "--std", "--format", "json"]);
     assert_eq!(c2, 0, "stderr: {e2}");
@@ -391,9 +391,9 @@ fn doc_std_module_loc_va_tu_choi() {
     let d = tmp_dir("docstdmod");
     let (c, o, e) = vis(&d, &["doc", "--std", "--module", "http"]);
     assert_eq!(c, 0, "stderr: {e}");
-    assert!(o.contains("## std.http"), "thiếu std.http: {o}");
+    assert!(o.contains("## std/http"), "thiếu std/http: {o}");
     assert!(o.contains("http.serve"), "thiếu http.serve: {o}");
-    assert!(!o.contains("## std.str"), "không được lẫn module khác: {o}");
+    assert!(!o.contains("## std/str"), "không được lẫn module khác: {o}");
     let (c2, _o2, e2) = vis(&d, &["doc", "--std", "--module", "khong_co"]);
     assert_eq!(c2, 2, "module lạ phải exit 2");
     assert!(e2.contains("không có module"), "stderr: {e2}");

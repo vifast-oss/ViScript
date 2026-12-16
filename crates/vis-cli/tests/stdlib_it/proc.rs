@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **Sóng 126 (VD-523)** — parity interp ≡ VM cho `std.proc.run` qua host native.
+//! **Sóng 126 (VD-523)** — parity interp ≡ VM cho `std/proc.run` qua host native.
 
 use std::path::PathBuf;
 use std::process::Command;

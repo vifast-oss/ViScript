@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (list-median)** — `std.list.median(xs) -> float?`.
+//! **VD-270 (list-median)** — `std/list.median(xs) -> float?`.
 //!
 //! Hợp đồng được khoá ở đây:
 //! - `xs` rỗng ⇒ `None` (không có phần tử giữa, không trap).
@@ -21,9 +21,9 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 6:11 module `std.list` không có hàm `median`
+//! # VS0301 6:11 module `std/list` không có hàm `median`
 //! $ vis run --no-cache probe.vis         ⇒ exit 2
-//! probe.vis:6:11: error VS0301: module `std.list` không có hàm `median`
+//! probe.vis:6:11: error VS0301: module `std/list` không có hàm `median`
 //! $ vis run --no-cache --vm probe.vis    ⇒ exit 2 (cùng dòng)
 //! $ vis check sugar.vis                  # print(xs.median()), không use
 //! not ok 1 - sugar.vis

@@ -29,9 +29,9 @@
 //! TAP version 13
 //! 1..1
 //! not ok 1 - probe.vis
-//! # VS0301 6:21 module `std.sqlite` không có hàm `indexes`
+//! # VS0301 6:21 module `std/sqlite` không có hàm `indexes`
 //! $ vis run --no-cache probe.vis       ⇒ exit 2
-//! probe.vis:6:21: error VS0301: module `std.sqlite` không có hàm `indexes`
+//! probe.vis:6:21: error VS0301: module `std/sqlite` không có hàm `indexes`
 //! $ vis run --no-cache --vm probe.vis  ⇒ exit 2 (cùng dòng)
 //! ```
 //!

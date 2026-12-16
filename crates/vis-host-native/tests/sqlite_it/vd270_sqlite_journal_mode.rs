@@ -39,7 +39,7 @@
 //! test memory_mac_dinh_va_doc_lap_khong_doi ... FAILED
 //! test ghi_pragma_bi_chan_va_tvf_trung_ten_khong_anh_huong ... FAILED
 //! test result: FAILED. 0 passed; 5 failed
-//! # mọi ca đỏ vì `VS0301` «module `std.sqlite` không có hàm `journal_mode`»
+//! # mọi ca đỏ vì `VS0301` «module `std/sqlite` không có hàm `journal_mode`»
 //! # (ca sai kiểu/arity cũng đỏ VS0301 vì hàm chưa tồn tại, chưa tới VS0412/VS0401)
 //! ```
 //!

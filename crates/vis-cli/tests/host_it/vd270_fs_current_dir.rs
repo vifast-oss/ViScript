@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (fs-current-dir)** — `std.fs.current_dir() -> Result[str, Error]`.
+//! **VD-270 (fs-current-dir)** — `std/fs.current_dir() -> Result[str, Error]`.
 //!
 //! Hợp đồng (đóng băng bằng test):
 //! - **không tham số** (params rỗng), trả **thư mục làm việc hiện tại** dưới dạng **đường dẫn
