@@ -327,15 +327,25 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
                 // **ST-844c2**: xếp đối số theo **tên tham số khai báo** (cùng bảng tĩnh mà
                 // tyck/codegen dùng); lambda không có default nên thiếu tham số là lỗi rõ ràng.
                 if pos.len() > ten.len() {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        format!(
-                            "closure cần tối đa {} đối số, được {} đối số vị trí",
-                            ten.len(),
-                            pos.len()
+                    return Err(Abort::Trap(
+                        Trap::new(
+                            RT,
+                            format!(
+                                "closure cần tối đa {} đối số, được {} đối số vị trí",
+                                ten.len(),
+                                pos.len()
+                            ),
+                            span,
+                        )
+                        .dich(
+                            vis_diag::MsgId::Arity,
+                            [
+                                "<closure>".to_string(),
+                                ten.len().to_string(),
+                                pos.len().to_string(),
+                            ],
                         ),
-                        span,
-                    )));
+                    ));
                 }
                 if let Some((n, _)) = named_vals.iter().find(|(n, _)| !ten.contains(n)) {
                     return Err(Abort::Trap(Trap::new(
