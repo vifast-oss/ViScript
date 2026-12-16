@@ -270,16 +270,26 @@ impl<'a> Vm<'a> {
             }
             if w > self.budget_remaining {
                 self.budget_hit = true;
-                return Err(Abort::Trap(Trap::new(
-                    BUDGET,
-                    format!(
-                        "vượt ngân sách ngữ nghĩa ({}): cần {}, còn {} — dùng `--max-budget <N>` hoặc `--unlimited-budget`",
-                        e.kind.name(),
-                        w,
-                        self.budget_remaining
+                return Err(Abort::Trap(
+                    Trap::new(
+                        BUDGET,
+                        format!(
+                            "vượt ngân sách ngữ nghĩa ({}): cần {}, còn {} — dùng `--max-budget <N>` hoặc `--unlimited-budget`",
+                            e.kind.name(),
+                            w,
+                            self.budget_remaining
+                        ),
+                        span,
+                    )
+                    .dich(
+                        vis_diag::MsgId::BudgetExceeded,
+                        [
+                            e.kind.name().to_string(),
+                            w.to_string(),
+                            self.budget_remaining.to_string(),
+                        ],
                     ),
-                    span,
-                )));
+                ));
             }
             self.budget_remaining -= w;
             self.budget_used += w;

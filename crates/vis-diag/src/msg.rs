@@ -66,6 +66,12 @@ pub enum MsgId {
     /// `[name, orig_code, detail?]` — VS0506: thân tác vụ `name` lỗi, mã gốc `orig_code`
     /// (vd `VS0502`), kèm chi tiết gốc nếu có (ST-1215: không mất message khi dịch).
     TaskFailed,
+    /// `[]` — VS0504: gửi vào kênh đã đóng.
+    SendClosed,
+    /// `[kind]` — VS0505 deadlock; `kind ∈ {send_full, recv_empty, rendezvous, stuck, await_self, chan0}`.
+    DeadlockKind,
+    /// `[kind, want, remaining]` — VS0510 vượt ngân sách ngữ nghĩa (`kind="worker"` cho worker).
+    BudgetExceeded,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -98,6 +104,9 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::ArgTypeMismatch,
     MsgId::DivByZero,
     MsgId::TaskFailed,
+    MsgId::SendClosed,
+    MsgId::DeadlockKind,
+    MsgId::BudgetExceeded,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -486,15 +495,91 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 format!("`{name}`: 引数 {pos} は `{want}` が必要、`{got}` が渡された")
             }
         }
+        MsgId::SendClosed => {
+            if en {
+                "cannot `send` to a closed channel (it no longer accepts elements)".to_string()
+            } else if lang == Lang::Ja {
+                "閉じたチャネルへの `send` はできません（要素を受け付けなくなりました）".to_string()
+            } else if lang == Lang::Zh {
+                "无法向已关闭的通道 `send`（不再接受元素）".to_string()
+            } else if lang == Lang::Ko {
+                "닫힌 채널에 `send`할 수 없습니다(더 이상 요소를 받지 않음)".to_string()
+            } else {
+                return fallback.to_string();
+            }
+        }
+        MsgId::DeadlockKind => {
+            let Some(kind) = a(0) else {
+                return fallback.to_string();
+            };
+            match (kind, lang) {
+                ("send_full", Lang::En) => "deadlock: `send` on a **full** channel and no runnable task remains".to_string(),
+                ("send_full", Lang::Ja) => "デッドロック: **満杯**のチャネルへの `send` で、実行可能なタスクが残っていません".to_string(),
+                ("send_full", Lang::Zh) => "死锁：向**已满**的通道 `send`，且没有可运行的任务".to_string(),
+                ("send_full", Lang::Ko) => "교착 상태: **가득한** 채널에 `send`했지만 실행 가능한 작업이 없습니다".to_string(),
+                ("recv_empty", Lang::En) => "deadlock: `recv` on an **empty** channel and no runnable task remains".to_string(),
+                ("recv_empty", Lang::Ja) => "デッドロック: **空**のチャネルへの `recv` で、実行可能なタスクが残っていません".to_string(),
+                ("recv_empty", Lang::Zh) => "死锁：向**空**通道 `recv`，且没有可运行的任务".to_string(),
+                ("recv_empty", Lang::Ko) => "교착 상태: **빈** 채널에 `recv`했지만 실행 가능한 작업이 없습니다".to_string(),
+                ("rendezvous", Lang::En) => "deadlock: `send` on rendezvous channel `chan(0)` and no runnable task remains".to_string(),
+                ("rendezvous", Lang::Ja) => "デッドロック: ランデブー `chan(0)` への `send` で、実行可能なタスクが残っていません".to_string(),
+                ("rendezvous", Lang::Zh) => "死锁：向会合通道 `chan(0)` 执行 `send`，且没有可运行的任务".to_string(),
+                ("rendezvous", Lang::Ko) => "교착 상태: 랑데부 채널 `chan(0)`에 `send`했지만 실행 가능한 작업이 없습니다".to_string(),
+                ("stuck", Lang::En) => "deadlock: scheduler ran out of ready frames but tasks/frames are still waiting on events that will never arrive".to_string(),
+                ("stuck", Lang::Ja) => "デッドロック: スケジューラに準備完了フレームがありませんが、タスク/フレームが永遠に来ないイベントを待っています".to_string(),
+                ("stuck", Lang::Zh) => "死锁：调度器没有就绪帧，但任务/帧仍在等待永远不会到达的事件".to_string(),
+                ("stuck", Lang::Ko) => "교착 상태: 스케줄러에 준비된 프레임이 없지만 작업/프레임이 절대 오지 않을 이벤트를 기다리고 있습니다".to_string(),
+                ("await_self", Lang::En) => "deadlock: task is awaiting itself (awaiting the currently running task)".to_string(),
+                ("await_self", Lang::Ja) => "デッドロック: タスクが自分自身（実行中のタスク）を await しています".to_string(),
+                ("await_self", Lang::Zh) => "死锁：任务正在等待自身（等待正在运行的任务）".to_string(),
+                ("await_self", Lang::Ko) => "교착 상태: 작업이 자기 자신(현재 실행 중인 작업)을 기다리고 있습니다".to_string(),
+                ("chan0", Lang::En) => "`chan[T](0)`: capacity-0 channel (rendezvous) requires a real scheduler — not supported in this build; use capacity ≥ 1".to_string(),
+                ("chan0", Lang::Ja) => "`chan[T](0)`: 容量 0 のチャネル（ランデブー）には実スケジューラが必要 — このビルドでは未対応。容量 ≥ 1 を使用してください".to_string(),
+                ("chan0", Lang::Zh) => "`chan[T](0)`：容量 0 的通道（会合）需要真正的调度器——当前构建尚不支持；请使用容量 ≥ 1".to_string(),
+                ("chan0", Lang::Ko) => "`chan[T](0)`: 용량 0 채널(랑데부)은 실제 스케줄러가 필요합니다 — 이 빌드에서는 미지원; 용량 ≥ 1을 사용하세요".to_string(),
+                _ => return fallback.to_string(),
+            }
+        }
+        MsgId::BudgetExceeded => {
+            let Some(kind) = a(0) else {
+                return fallback.to_string();
+            };
+            if kind == "worker" {
+                match lang {
+                    Lang::En => "worker semantic budget exceeded".to_string(),
+                    Lang::Ja => "ワーカーの意味予算を超過しました".to_string(),
+                    Lang::Zh => "超出了工作线程的语义预算".to_string(),
+                    Lang::Ko => "작업자 시맨틱 예산을 초과했습니다".to_string(),
+                    _ => return fallback.to_string(),
+                }
+            } else {
+                let (Some(want), Some(rem)) = (a(1), a(2)) else {
+                    return fallback.to_string();
+                };
+                match lang {
+                    Lang::En => format!("semantic budget exceeded ({kind}): need {want}, remaining {rem} — use `--max-budget <N>` or `--unlimited-budget`"),
+                    Lang::Ja => format!("意味予算を超過しました（{kind}）：必要 {want}、残り {rem} — `--max-budget <N>` または `--unlimited-budget` を使用"),
+                    Lang::Zh => format!("超出语义预算（{kind}）：需要 {want}，剩余 {rem} — 请使用 `--max-budget <N>` 或 `--unlimited-budget`"),
+                    Lang::Ko => format!("시맨틱 예산 초과({kind}): 필요 {want}, 남음 {rem} — `--max-budget <N>` 또는 `--unlimited-budget`을 사용하세요"),
+                    _ => return fallback.to_string(),
+                }
+            }
+        }
         MsgId::TaskFailed => {
             let (Some(name), Some(orig)) = (a(0), a(1)) else {
                 return fallback.to_string();
             };
-            // ST-1215: giữ chi tiết gốc (nếu có) sau mã gốc — dịch không làm mất message.
+            // ST-1215/ST-1219: mã gốc tra sổ mã theo ngôn ngữ đích (không trộn câu Việt);
+            // mã lạ mới dùng chi tiết gốc truyền kèm (nếu có).
             let detail = a(2).filter(|d| !d.is_empty());
-            let orig = match detail {
-                Some(d) => format!("{orig}: {d}"),
-                None => orig.to_string(),
+            let mo_ta = match super::lookup_str(orig) {
+                Some(code) => code.message(lang).to_string(),
+                None => detail.unwrap_or(orig).to_string(),
+            };
+            let orig = if mo_ta == orig {
+                orig.to_string()
+            } else {
+                format!("{orig}: {mo_ta}")
             };
             if en {
                 format!("task `{name}` failed: {orig}")
@@ -599,9 +684,12 @@ mod tests {
                 MsgId::ArgTypeMismatch => 24,
                 MsgId::DivByZero => 25,
                 MsgId::TaskFailed => 26,
+                MsgId::SendClosed => 27,
+                MsgId::DeadlockKind => 28,
+                MsgId::BudgetExceeded => 29,
             }
         };
-        assert_eq!(ALL_MSG_IDS.len(), 27);
+        assert_eq!(ALL_MSG_IDS.len(), 30);
         let mut seen = std::collections::HashSet::new();
         for &id in ALL_MSG_IDS {
             let i = vi_tri(id);
@@ -609,7 +697,7 @@ mod tests {
             assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
             assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
         }
-        assert_eq!(seen.len(), 27);
+        assert_eq!(seen.len(), 30);
 
         // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
         let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
@@ -619,10 +707,22 @@ mod tests {
             "chia cho 0".to_string(),
         ];
         let en = render(MsgId::TaskFailed, &co_chi_tiet, Lang::En, fb);
-        assert!(en.contains("VS0502") && en.contains("chia cho 0"), "{en}");
+        assert!(
+            en.contains("VS0502") && en.contains("division or remainder by zero"),
+            "{en}"
+        );
+        assert!(!en.contains("chia cho 0"), "{en}");
         let khong = vec!["w".to_string(), "VS0502".to_string()];
         let ja = render(MsgId::TaskFailed, &khong, Lang::Ja, fb);
-        assert!(ja.contains("VS0502"), "{ja}");
+        assert!(ja.contains("VS0502") && ja.contains("0 による除算"), "{ja}");
+        // Mã lạ mới dùng chi tiết gốc.
+        let la = vec![
+            "w".to_string(),
+            "VS9999".to_string(),
+            "chi tiết".to_string(),
+        ];
+        let zh = render(MsgId::TaskFailed, &la, Lang::Zh, fb);
+        assert!(zh.contains("VS9999") && zh.contains("chi tiết"), "{zh}");
     }
 
     #[test]
@@ -709,6 +809,43 @@ mod tests {
                 MsgId::TaskFailed,
                 vec!["worker".into(), "VS0502".into()],
                 "worker",
+            ),
+            (MsgId::SendClosed, vec![], "gửi vào kênh đã đóng"),
+            (
+                MsgId::DeadlockKind,
+                vec!["send_full".into()],
+                "deadlock: `send` vào kênh **đầy**",
+            ),
+            (
+                MsgId::DeadlockKind,
+                vec!["recv_empty".into()],
+                "deadlock: `recv` trên kênh **rỗng**",
+            ),
+            (
+                MsgId::DeadlockKind,
+                vec!["rendezvous".into()],
+                "deadlock: rendezvous",
+            ),
+            (
+                MsgId::DeadlockKind,
+                vec!["stuck".into()],
+                "deadlock: scheduler",
+            ),
+            (
+                MsgId::DeadlockKind,
+                vec!["await_self".into()],
+                "deadlock: await chính mình",
+            ),
+            (MsgId::DeadlockKind, vec!["chan0".into()], "chan(0)"),
+            (
+                MsgId::BudgetExceeded,
+                vec!["call".into(), "5".into(), "2".into()],
+                "vượt ngân sách ngữ nghĩa",
+            ),
+            (
+                MsgId::BudgetExceeded,
+                vec!["worker".into(), "0".into(), "0".into()],
+                "vượt ngân sách worker",
             ),
         ];
         let mut phu: Vec<MsgId> = Vec::new();

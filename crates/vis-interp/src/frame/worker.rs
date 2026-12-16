@@ -271,11 +271,14 @@ pub(crate) fn run_frame_driver<'a>(
                 // không bao giờ có event đánh thức ⇒ trap rõ thay vì treo/exit 0.
                 if let Some(t) = &p.task {
                     if t.id == current || t.trang_thai.get() == rt::TrangThai::DangChay {
-                        trap = Some(Trap::new(
-                            crate::interp::DEADLOCK,
-                            "deadlock: tác vụ đang chờ chính nó (await chính tác vụ đang chạy)",
-                            p.span,
-                        ));
+                        trap = Some(
+                            Trap::new(
+                                crate::interp::DEADLOCK,
+                                "deadlock: tác vụ đang chờ chính nó (await chính tác vụ đang chạy)",
+                                p.span,
+                            )
+                            .dich(vis_diag::MsgId::DeadlockKind, ["await_self".to_string()]),
+                        );
                         break;
                     }
                 }

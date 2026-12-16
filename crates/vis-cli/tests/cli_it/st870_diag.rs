@@ -417,3 +417,101 @@ fn st984_overflow_lang_en() {
     assert!(e2.contains("tràn i64 lúc chạy"), "{e2}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn st1219_runtime_msgid_sendclosed_deadlock_budget() {
+    let d = tmp_dir("runtime-lang");
+    // VS0504 SendClosed
+    let p = d.join("closed.vis");
+    std::fs::write(
+        &p,
+        "fn main():\n    let c = chan[int](1)\n    c.close()\n    let _ = c.send(1)\n",
+    )
+    .expect("ghi");
+    let path = p.to_str().unwrap();
+    let vi = vis(&["run", "--no-cache", path]);
+    assert_eq!(vi.0, 101, "{vi:?}");
+    assert!(vi.2.contains("kênh đã `close`"), "{vi:?}");
+    let vi_cli = vis(&["run", "--no-cache", "--lang", "vi", path]);
+    assert_eq!(vi, vi_cli, "Vi byte-identical");
+    let en = vis(&["run", "--no-cache", "--lang", "en", path]);
+    assert_eq!(en.0, 101, "{en:?}");
+    assert!(en.2.contains("cannot `send` to a closed channel"), "{en:?}");
+    assert!(!en.2.contains("kênh đã"), "{en:?}");
+    for (lang, sub) in [
+        ("ja", "閉じたチャネル"),
+        ("zh", "已关闭的通道"),
+        ("ko", "닫힌 채널"),
+    ] {
+        let r = vis(&["run", "--no-cache", "--lang", lang, path]);
+        assert_eq!(r.0, 101, "{lang}: {r:?}");
+        assert!(r.2.contains(sub), "{lang}: {r:?}");
+        assert!(!r.2.contains("kênh đã"), "{lang}: {r:?}");
+    }
+
+    // VS0505 DeadlockKind (send_full + chan0)
+    let p = d.join("dead.vis");
+    std::fs::write(
+        &p,
+        "fn main():\n    let c = chan[int](1)\n    let _ = c.send(1)\n    let _ = c.send(2)\n",
+    )
+    .expect("ghi");
+    let path = p.to_str().unwrap();
+    let vi = vis(&["run", "--no-cache", path]);
+    assert_eq!(vi.0, 101, "{vi:?}");
+    assert!(vi.2.contains("deadlock") && vi.2.contains("đầy"), "{vi:?}");
+    for (lang, sub) in [
+        ("en", "**full** channel"),
+        ("ja", "**満杯**"),
+        ("zh", "**已满**"),
+        ("ko", "**가득한**"),
+    ] {
+        let r = vis(&["run", "--no-cache", "--lang", lang, path]);
+        assert_eq!(r.0, 101, "{lang}: {r:?}");
+        assert!(r.2.contains(sub), "{lang}: {r:?}");
+        assert!(!r.2.contains("đầy"), "{lang}: {r:?}");
+    }
+    let p0 = d.join("chan0.vis");
+    std::fs::write(
+        &p0,
+        "fn main():\n    let c = chan[int](0)\n    let _ = c.send(1)\n",
+    )
+    .expect("ghi");
+    let p0s = p0.to_str().unwrap();
+    let en = vis(&["run", "--no-cache", "--lang", "en", p0s]);
+    assert_eq!(en.0, 101, "{en:?}");
+    assert!(en.2.contains("rendezvous channel `chan(0)`"), "{en:?}");
+    assert!(!en.2.contains("rendezvous `chan(0)` và"), "{en:?}");
+
+    // VS0510 BudgetExceeded
+    let p = d.join("budget.vis");
+    std::fs::write(
+        &p,
+        "fn main():\n    var s = 0\n    for i in 0..1000:\n        s = s + i\n    print(s)\n",
+    )
+    .expect("ghi");
+    let path = p.to_str().unwrap();
+    let vi = vis(&["run", "--no-cache", "--max-budget", "10", path]);
+    assert_eq!(vi.0, 101, "{vi:?}");
+    assert!(vi.2.contains("vượt ngân sách ngữ nghĩa"), "{vi:?}");
+    for (lang, sub) in [
+        ("en", "semantic budget exceeded"),
+        ("ja", "意味予算"),
+        ("zh", "超出语义预算"),
+        ("ko", "시맨틱 예산 초과"),
+    ] {
+        let r = vis(&[
+            "run",
+            "--no-cache",
+            "--max-budget",
+            "10",
+            "--lang",
+            lang,
+            path,
+        ]);
+        assert_eq!(r.0, 101, "{lang}: {r:?}");
+        assert!(r.2.contains(sub), "{lang}: {r:?}");
+        assert!(!r.2.contains("vượt ngân sách ngữ nghĩa"), "{lang}: {r:?}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

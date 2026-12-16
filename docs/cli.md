@@ -85,8 +85,8 @@ Chẩn đoán không có gợi ý thì khoá này **vắng mặt** (đầu ra c�
 
 `--json --with-help` (ST-777, mở rộng ST-780) thêm `cause`/`fix` — **Nguyên nhân**/**Cách sửa**
 cho **cả 59 mã** (cùng nội dung `vis explain --long`).
-`--lang vi|en|ja|zh|ko` chọn ngôn ngữ cho **câu chẩn đoán** (`MsgId` có 27 mẫu; biến thể chưa
-có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã; phần lớn trap runtime khác vẫn tiếng Việt) và `cause`/`fix` (phủ đủ 59 mã, cả 5 ngôn ngữ); thứ tự ưu tiên **`--lang` > `VIS_LANG` >
+`--lang vi|en|ja|zh|ko` chọn ngôn ngữ cho **câu chẩn đoán** (`MsgId` có 30 mẫu; biến thể chưa
+có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã bản địa — mất chi tiết, còn `vi` giữ nguyên câu gốc) và `cause`/`fix` (phủ đủ 59 mã, cả 5 ngôn ngữ); thứ tự ưu tiên **`--lang` > `VIS_LANG` >
 `[diagnostics] lang` trong `vis.toml` > `vi`**. Mặc định `vi` giữ **nguyên văn byte-identical**;
 mã `VSxxxx` không đổi. `vis run` cũng đọc `[diagnostics] lang` gần tệp script. Khoá vắng mặt khi mã chưa có mô tả dài; **không** cờ thì đầu ra giữ nguyên byte:
 
@@ -359,9 +359,10 @@ vis explain --list --json
   `check`/`run` (ST-825) và `cause`/`fix` của
   `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
   env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
-  (`explain`: ST-796; `check`: ST-792). Với 27 mẫu `MsgId` (38 điểm runtime gọi `.dich()`: `value_ops.rs` 19/19, `kiem_sig`
-  arity/sai kiểu 2, `overflow()` VS0507, 14 điểm chia/lấy dư VS0502, `TaskFailed` VS0506 2), `message` của `check`/`run` cũng được dịch; biến thể
-  chưa có mẫu và phần lớn trap runtime khác vẫn tiếng Việt (fallback im lặng, `VD-858`).
+  (`explain`: ST-796; `check`: ST-792). Với 30 mẫu `MsgId` (53 điểm phát runtime gắn `.dich()`: `value_ops.rs` 19/19, `kiem_sig`
+  arity/sai kiểu 2, `overflow()` VS0507 1, 14 điểm chia/lấy dư VS0502, `TaskFailed` VS0506 2, `SendClosed` VS0504 6,
+  `DeadlockKind` VS0505 6, `BudgetExceeded` VS0510 3), `message` của `check`/`run` (và `repl`/`bundle`/`doc`) được dịch;
+  biến thể chưa có mẫu ở non-Vi dùng câu ngắn sổ mã (mất chi tiết), còn `vi` giữ nguyên câu gốc (`VD-858`).
 - `--lang all` với một mã in 5 dòng; với `--list` chia 5 khối `# vi`/`# en`/`# ja`/`# zh`/`# ko`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;

@@ -47,11 +47,14 @@ pub fn tao_kenh(host: &mut dyn Host, cap: i64, span: Span) -> R<Value> {
     // test đã có wait-set `chan(0)` (send chờ recv và ngược lại) ⇒ cho phép tạo; runtime mặc định
     // (`frame.enabled == false`) vẫn từ chối.
     if cap == 0 && !host.sched().borrow().frame.enabled {
-        return Err(Abort::Trap(Trap::new(
-            DEADLOCK,
-            "`chan[T](0)`: kênh capacity 0 (rendezvous) cần scheduler thật — chưa hỗ trợ ở vòng này; dùng capacity ≥ 1",
-            span,
-        )));
+        return Err(Abort::Trap(
+            Trap::new(
+                DEADLOCK,
+                "`chan[T](0)`: kênh capacity 0 (rendezvous) cần scheduler thật — chưa hỗ trợ ở vòng này; dùng capacity ≥ 1",
+                span,
+            )
+            .dich(vis_diag::MsgId::DeadlockKind, ["chan0".to_string()]),
+        ));
     }
 
     let mut s = host.sched().borrow_mut();

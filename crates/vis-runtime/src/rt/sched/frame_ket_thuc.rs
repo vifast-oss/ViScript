@@ -27,7 +27,7 @@ impl Scheduler {
         }
         // **VS3-1d**: giữ thông điệp cụ thể cho kênh đầy/rỗng (test/golden cũ dùng), nhưng
         // vẫn là cùng mã `VS0505` — không thêm mã mới.
-        let msg = self
+        let (msg, kind) = self
             .frame
             .waiters
             .iter()
@@ -42,20 +42,23 @@ impl Scheduler {
                     // xếp hàng được, nên khi không còn tác vụ nào chạy được thì đó là deadlock tất định
                     // (vẫn mã `VS0505`, exit 101). Thông điệp nêu rõ nguyên nhân thay vì câu chung.
                     if send && ch.cap == 0 {
-                        return Some(
+                        return Some((
                             "deadlock: `send` trên kênh rendezvous `chan(0)` và không còn tác vụ nào chạy được"
                                 .to_string(),
-                        );
+                            "rendezvous",
+                        ));
                     } else if send && ch.cap > 0 && ch.day() {
-                        return Some(
+                        return Some((
                             "deadlock: `send` vào kênh **đầy** và không còn tác vụ nào chạy được"
                                 .to_string(),
-                        );
+                            "send_full",
+                        ));
                     } else if !send && ch.rong() && !ch.closed {
-                        return Some(
+                        return Some((
                             "deadlock: `recv` trên kênh **rỗng** và không còn tác vụ nào chạy được"
                                 .to_string(),
-                        );
+                            "recv_empty",
+                        ));
                     } else {
                         return None;
                     }
@@ -63,20 +66,35 @@ impl Scheduler {
                 // Weak chết: dùng metadata cap/id để giữ chẩn đoán đúng.
                 let cap = self.kenh.iter().find(|s| s.id == id).map(|s| s.cap).unwrap_or(0);
                 if send && cap == 0 {
-                    Some("deadlock: `send` trên kênh rendezvous `chan(0)` và không còn tác vụ nào chạy được".to_string())
+                    Some((
+                        "deadlock: `send` trên kênh rendezvous `chan(0)` và không còn tác vụ nào chạy được".to_string(),
+                        "rendezvous",
+                    ))
                 } else if send && cap > 0 {
-                    Some("deadlock: `send` vào kênh **đầy** và không còn tác vụ nào chạy được".to_string())
+                    Some((
+                        "deadlock: `send` vào kênh **đầy** và không còn tác vụ nào chạy được".to_string(),
+                        "send_full",
+                    ))
                 } else if !send {
-                    Some("deadlock: `recv` trên kênh **rỗng** và không còn tác vụ nào chạy được".to_string())
+                    Some((
+                        "deadlock: `recv` trên kênh **rỗng** và không còn tác vụ nào chạy được".to_string(),
+                        "recv_empty",
+                    ))
                 } else {
                     None
                 }
             })
             .unwrap_or_else(|| {
-                "deadlock: scheduler hết frame sẵn sàng nhưng còn tác vụ/frame chờ sự kiện không bao giờ tới"
-                    .to_string()
+                (
+                    "deadlock: scheduler hết frame sẵn sàng nhưng còn tác vụ/frame chờ sự kiện không bao giờ tới"
+                        .to_string(),
+                    "stuck",
+                )
             });
-        Some(Trap::new(crate::codes::DEADLOCK, msg, Span::new(0, 0)))
+        Some(
+            Trap::new(crate::codes::DEADLOCK, msg, Span::new(0, 0))
+                .dich(vis_diag::MsgId::DeadlockKind, [kind.to_string()]),
+        )
     }
 
     /// **VS3-2a**: đánh thức một frame đang chờ kênh `id` theo chiều `send`. Tìm waiter theo

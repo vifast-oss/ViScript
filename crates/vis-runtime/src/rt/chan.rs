@@ -98,6 +98,19 @@ fn trap(code: &'static vis_diag::Code, msg: impl Into<String>, span: Span) -> Ab
     Abort::Trap(Trap::new(code, msg, span))
 }
 
+fn trap_send_closed(msg: impl Into<String>, span: Span) -> Abort {
+    Abort::Trap(
+        Trap::new(SEND_CLOSED, msg, span)
+            .dich(vis_diag::MsgId::SendClosed, std::iter::empty::<String>()),
+    )
+}
+
+fn trap_deadlock(kind: &str, msg: impl Into<String>, span: Span) -> Abort {
+    Abort::Trap(
+        Trap::new(DEADLOCK, msg, span).dich(vis_diag::MsgId::DeadlockKind, [kind.to_string()]),
+    )
+}
+
 fn pending(id: u32, send: bool, span: Span) -> Abort {
     Abort::Pending(Pending {
         task: None,
@@ -127,8 +140,7 @@ fn send_rendezvous(host: &mut dyn Host, c: Rc<RefCell<Chan>>, v: Value, span: Sp
                 ChanSendState::Pending => return Err(pending(id, true, span)),
                 ChanSendState::Closed => {
                     ch.send_waiters.remove(pos);
-                    return Err(trap(
-                        SEND_CLOSED,
+                    return Err(trap_send_closed(
                         "`send` vào kênh đã `close` (không nhận thêm phần tử)",
                         span,
                     ));
@@ -136,8 +148,7 @@ fn send_rendezvous(host: &mut dyn Host, c: Rc<RefCell<Chan>>, v: Value, span: Sp
             }
         }
         if ch.closed {
-            return Err(trap(
-                SEND_CLOSED,
+            return Err(trap_send_closed(
                 "`send` vào kênh đã `close` (không nhận thêm phần tử)",
                 span,
             ));
@@ -229,8 +240,7 @@ fn send_buf_frame(host: &mut dyn Host, c: Rc<RefCell<Chan>>, v: Value, span: Spa
                 }
                 ChanSendState::Closed => {
                     ch.send_waiters.remove(pos);
-                    return Err(trap(
-                        SEND_CLOSED,
+                    return Err(trap_send_closed(
                         "`send` vào kênh đã `close` (không nhận thêm phần tử)",
                         span,
                     ));
@@ -239,8 +249,7 @@ fn send_buf_frame(host: &mut dyn Host, c: Rc<RefCell<Chan>>, v: Value, span: Spa
             }
         }
         if ch.closed {
-            return Err(trap(
-                SEND_CLOSED,
+            return Err(trap_send_closed(
                 "`send` vào kênh đã `close` (không nhận thêm phần tử)",
                 span,
             ));
@@ -739,8 +748,7 @@ fn send_buffered(host: &mut dyn Host, c: Rc<RefCell<Chan>>, v: Value, span: Span
         {
             let mut ch = c.borrow_mut();
             if ch.closed {
-                return Err(trap(
-                    SEND_CLOSED,
+                return Err(trap_send_closed(
                     "`send` vào kênh đã `close` (không nhận thêm phần tử)",
                     span,
                 ));
@@ -754,8 +762,8 @@ fn send_buffered(host: &mut dyn Host, c: Rc<RefCell<Chan>>, v: Value, span: Span
             }
         }
         if !crate::rt::chay_mot(host)? {
-            return Err(trap(
-                DEADLOCK,
+            return Err(trap_deadlock(
+                "send_full",
                 "deadlock: `send` vào kênh **đầy** và không còn tác vụ nào chạy được",
                 span,
             ));
@@ -778,8 +786,8 @@ fn recv_buffered(host: &mut dyn Host, c: Rc<RefCell<Chan>>, span: Span) -> R<Val
             }
         }
         if !crate::rt::chay_mot(host)? {
-            return Err(trap(
-                DEADLOCK,
+            return Err(trap_deadlock(
+                "recv_empty",
                 "deadlock: `recv` trên kênh **rỗng** và không còn tác vụ nào chạy được",
                 span,
             ));
@@ -808,11 +816,7 @@ fn method_shared(
                 .map_err(|e| trap(RT, format!("`send`: {e}"), span))?;
             match sh.send(sv, None) {
                 Ok(_) => Ok(Value::Unit),
-                Err(vis_core::value::SharedChanErr::Closed) => Err(trap(
-                    SEND_CLOSED,
-                    "`send` vào kênh đã đóng (VS0504)",
-                    span,
-                )),
+                Err(vis_core::value::SharedChanErr::Closed) => Err(trap_send_closed("`send` vào kênh đã đóng (VS0504)", span)),
             }
         }
         "recv" => match sh.recv(None) {

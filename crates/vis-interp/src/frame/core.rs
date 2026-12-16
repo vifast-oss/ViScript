@@ -93,24 +93,35 @@ impl<'a> Interp<'a> {
         if let Some(b) = &mut self.worker_budget {
             let w = crate::rt::fee::standard_weight(kind) as i64;
             if b.charge(w).is_err() {
-                return Some(Abort::Trap(Trap::new(
-                    BUDGET,
-                    "vượt ngân sách worker".to_string(),
-                    span,
-                )));
+                return Some(Abort::Trap(
+                    Trap::new(BUDGET, "vượt ngân sách worker".to_string(), span).dich(
+                        vis_diag::MsgId::BudgetExceeded,
+                        ["worker".to_string(), "0".to_string(), "0".to_string()],
+                    ),
+                ));
             }
             return None;
         }
         let (w, remaining) = crate::rt::fee::charge(kind, span.start as u32)?;
-        Some(Abort::Trap(Trap::new(
-            BUDGET,
-            format!(
-                "vượt ngân sách ngữ nghĩa ({}): cần {}, còn {} — dùng `--max-budget <N>` hoặc `--unlimited-budget`",
-                kind.name(),
-                w,
-                remaining
+        Some(Abort::Trap(
+            Trap::new(
+                BUDGET,
+                format!(
+                    "vượt ngân sách ngữ nghĩa ({}): cần {}, còn {} — dùng `--max-budget <N>` hoặc `--unlimited-budget`",
+                    kind.name(),
+                    w,
+                    remaining
+                ),
+                span,
+            )
+            .dich(
+                vis_diag::MsgId::BudgetExceeded,
+                [
+                    kind.name().to_string(),
+                    w.to_string(),
+                    remaining.to_string(),
+                ],
             ),
-            span,
-        )))
+        ))
     }
 }

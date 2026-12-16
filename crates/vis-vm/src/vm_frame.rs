@@ -463,11 +463,14 @@ fn run_frame_vm_driver<'m>(
                 if let Some(t) = &p.task {
                     if t.id == current || t.trang_thai.get() == vis_core::value::TrangThai::DangChay
                     {
-                        trap = Some(Trap::new(
-                            vis_runtime::codes::DEADLOCK,
-                            "deadlock: tác vụ đang chờ chính nó (await chính tác vụ đang chạy)",
-                            p.span,
-                        ));
+                        trap = Some(
+                            Trap::new(
+                                vis_runtime::codes::DEADLOCK,
+                                "deadlock: tác vụ đang chờ chính nó (await chính tác vụ đang chạy)",
+                                p.span,
+                            )
+                            .dich(vis_diag::MsgId::DeadlockKind, ["await_self".to_string()]),
+                        );
                         break;
                     }
                 }
