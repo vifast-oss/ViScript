@@ -1,0 +1,62 @@
+# Nâng cấp từ `0.7` lên `0.8` (bản nháp sống)
+
+`v0.8.0` là bản **sạch nợ và chín công thái học** trước `1.0` theo `VD-927`: phá vỡ tương thích
+`0.7` được phép khi nó bỏ mã tương thích cũ; không giữ shim runtime lâu dài (tối đa
+`vis migrate --from 0.7` tạm thời nếu cần, xoá ở `0.9`). Trang này gom các thay đổi hành vi
+đã land trên `main` sau `v0.7.0`; mục nào chưa land ghi rõ *(kế hoạch)*.
+
+## 1. `vis.toml` — bỏ trường legacy
+
+| Trước `0.8` | Từ `0.8` |
+|---|---|
+| `[dependencies] x = { version = "…", source = "https://…" }` | dùng `url = "https://…"` hoặc `registry = "…"` (khoá `source` bị từ chối) |
+| `[package] edition = "2026"` | bỏ (bị từ chối) |
+| `[package] vis = "0.7.0"` | dùng `[toolchain] vis = "0.7.0"` |
+| `VisToml.dep_sources` (API Rust) | bỏ; đọc `dep_specs` |
+
+Lý do: `vis.lock` v4 dùng `source = "registry+|path+|url+…"`; trường `source` trong manifest gây
+mơ hồ và đã có `registry`/`url` thay thế.
+
+## 2. HTTP/1.1 server (`std.http serve`/`serve_once`) — ST-972
+
+- **Keep-alive** nhiều yêu cầu tuần tự trên một kết nối (HTTP/1.1 mặc định giữ; HTTP/1.0 chỉ giữ
+  khi có `Connection: keep-alive`), tối đa **1000** yêu cầu/kết nối, idle **20 s**.
+- **`Transfer-Encoding: chunked`** request hợp lệ được giải mã (không còn `501`); chỉ nhận đúng
+  token `chunked` đứng một mình — TE rỗng/gộp/lạ/lặp/tham số vẫn `501` + đóng.
+- **Pipelining** có trần: giữ byte dư sau thân/chunk 0 cho request kế tiếp.
+- **101/103/1xx** buộc `Connection: close`; **204/304/HEAD** giữ keep-alive khi client cho phép.
+- **`serve_once`** luôn ép `Connection: close` sau một đáp.
+- Non-goal: TLS native (đặt sau reverse proxy).
+
+## 3. `proc.spawn_with` — ST-950b
+
+- Hàm mới `proc.spawn_with(cmd, args, stdin, timeout_ms, idle_timeout_ms, stderr)` trả
+  `Result[stream[str], Error]` (append cuối bảng `std.*`; `API-STD = 462/29`).
+  - `timeout_ms`: hạn tổng từ lúc spawn (`0` = không hạn); `idle_timeout_ms`: hạn chờ dòng mỗi
+    lần kéo (`0` = không hạn).
+  - `stderr`: `"inherit"` | `"discard"` | `"pipe"` (pipe đưa stderr vào thông điệp trap).
+  - Tham số sai ⇒ `Err` dữ liệu `[proc.spawn.bad-arg]` (không trap).
+  - Quá hạn/kill: giết cả **process group** rồi reap; lỗi nêu rõ `quá thời gian tổng` hoặc
+    `quá thời gian chờ dòng stdout`.
+- `proc.spawn` cũ giữ chữ ký/ngữ nghĩa mặc định (`VIS_CMD_TIMEOUT_MS`, stderr inherit), dùng
+  chung đường spawn mới nên cũng kill cả nhóm khi Drop/timeout.
+
+## 4. Store & GC — ST-1178
+
+- Một khoá store toàn cục `$VIS_HOME/store/.lock` (`std::fs::File::try_lock`, 0 dep) bao
+  `install`/`gc`/`publish`; chờ tối đa 30 s rồi báo `VS0706`.
+- Thư mục gói trong `store/pkg` bất biến, ghi tmp độc quyền + `sync_all` + kiểm đích trước
+  `rename`; `vis pkg gc` chờ khoá thay vì đua xoá gói vừa cài.
+- Khoá là tệp thường (từ chối symlink/FIFO/thư mục; `O_NONBLOCK`/`O_NOFOLLOW` trên Unix).
+
+## 5. Thay đổi nhỏ khác
+
+- TOML/loader: chuỗi ba nháy chỉ nhận LF/CRLF (CR đơn bị từ chối); escape line-continuation từ
+  chối CR đơn.
+- Đọc tệp có trần dùng helper chung `vis_core::host::fsio` (O_NONBLOCK + kiểm handle).
+- URL loopback registry (`vis-pkg sparse`) không phân biệt hoa/thường + toàn `127.0.0.0/8`.
+
+## 6. Đang/ sẽ làm (theo `VD-927`)
+
+- Cache v3 đã bỏ MAC lớp 2; còn lại: kiểm biên/hash/quyền (đã có nền ST-396/ST-907).
+- MsgId phủ đủ mã + 5 ngôn ngữ; chữ ký Ed25519 bắt buộc cho release/sparse; `vis migrate --from 0.7`.
