@@ -386,7 +386,7 @@ fn cache_mode_0700_va_0600() {
 #[test]
 fn cache_thu_muc_0777_co_san_bi_tu_choi_va_siet_lai_0700() {
     use std::os::unix::fs::PermissionsExt;
-    let (cache, a, work) = setup_a("mode777");
+    let (cache, a, _work) = setup_a("mode777");
     let (c1, o1) = chay(&cache, &a, &[]);
     assert_eq!(c1, 0);
     assert_eq!(String::from_utf8_lossy(&o1), "A\n");
