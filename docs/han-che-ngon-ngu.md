@@ -218,8 +218,8 @@ lặp lại.
 ## 11. Đọc chẩn đoán
 
 - `vis check file.vis` in TAP; `vis run file.vis` in lỗi kèm mã `VSxxxx`.
-- `--lang vi|en|ja|zh|ko` đổi **câu chẩn đoán** của `check`/`run`/`repl`/`bundle`/`doc` cho 43 mẫu `MsgId`
-  (233 điểm phát runtime gắn `.dich()` theo `docs/cli.md`), và `cause`/`fix` khi `check --json --with-help`;
+- `--lang vi|en|ja|zh|ko` đổi **câu chẩn đoán** của `check`/`run`/`repl`/`bundle`/`doc` cho 44 mẫu `MsgId`
+  (235 điểm phát runtime gắn `.dich()` theo `docs/cli.md`), và `cause`/`fix` khi `check --json --with-help`;
   mặc định `vi` byte-identical. Thứ tự: `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (`ST-825`).
 - `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja|zh|ko|all` đổi ngôn ngữ.
 - **Trap runtime** (`VS05xx`): `VS0504`/`VS0505`/`VS0509`/`VS0510`/`VS0511`/`VS0512` đã có `MsgId` (VS0508 có `MsgId` tại các điểm trực tiếp và đường kết quả worker — mã ngoài vẫn `VS0506`); trap chưa có mẫu khi non-Vi in câu ngắn
@@ -239,7 +239,7 @@ lặp lại.
   và không còn lỗi 404 trần (vá ở `ST-880c`/`VD-908`).
 - **WASI**: `vis-targets --wasm` xanh với sem **390/390**, suite **30/30**, conformance **404×2**
   (`bin/vis-targets`); WASI runtime chưa được đo trên Windows.
-- **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 43 mẫu, 233
+- **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 44 mẫu, 233
   điểm phát runtime gắn `.dich()` (ST-955/963/1215/1219/1224/1225/1227/1229/1236/1237/1239/1240/1241/1244/1246/1247/1248/1249/1250/1251/1252/1253, VD-919); phần chưa có mẫu non-Vi dùng câu
   ngắn sổ mã, `vi` giữ câu gốc (`VD-858`).
 

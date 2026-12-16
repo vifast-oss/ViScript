@@ -107,6 +107,8 @@ pub enum MsgId {
     StreamReentry,
     /// `[kind, shown]` — callback trả sai kiểu; `kind ∈ {flat_map,filter_map,and_then_option,and_then_result,where_bool}`.
     CallbackReturn,
+    /// `[kind, limit]` — kết quả stream vượt trần số phần tử (`kind ∈ {collect,count}`).
+    TooManyElements,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -155,6 +157,7 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::UnsupportedBuiltin,
     MsgId::StreamReentry,
     MsgId::CallbackReturn,
+    MsgId::TooManyElements,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -902,6 +905,24 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 Lang::Ja => ja_t.replace("{s}", shown),
                 Lang::Zh => zh_t.replace("{s}", shown),
                 Lang::Ko => ko_t.replace("{s}", shown),
+                _ => return fallback.to_string(),
+            }
+        }
+        MsgId::TooManyElements => {
+            let (Some(kind), Some(limit)) = (a(0), a(1)) else {
+                return fallback.to_string();
+            };
+            match (kind, lang) {
+                ("collect", Lang::En) => {
+                    format!("`collect`: result too large (> {limit} elements)")
+                }
+                ("collect", Lang::Ja) => format!("`collect`：結果が大きすぎます（> {limit} 要素）"),
+                ("collect", Lang::Zh) => format!("`collect`：结果过大（> {limit} 个元素）"),
+                ("collect", Lang::Ko) => format!("`collect`: 결과가 너무 큽니다(> {limit}개 요소)"),
+                ("count", Lang::En) => format!("`count`: exceeds {limit} elements"),
+                ("count", Lang::Ja) => format!("`count`：{limit} 要素を超えます"),
+                ("count", Lang::Zh) => format!("`count`：超过 {limit} 个元素"),
+                ("count", Lang::Ko) => format!("`count`: {limit}개 요소를 초과합니다"),
                 _ => return fallback.to_string(),
             }
         }

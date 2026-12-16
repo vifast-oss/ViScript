@@ -81,9 +81,10 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
             MsgId::UnsupportedBuiltin => 40,
             MsgId::StreamReentry => 41,
             MsgId::CallbackReturn => 42,
+            MsgId::TooManyElements => 43,
         }
     };
-    assert_eq!(ALL_MSG_IDS.len(), 43);
+    assert_eq!(ALL_MSG_IDS.len(), 44);
     let mut seen = std::collections::HashSet::new();
     for &id in ALL_MSG_IDS {
         let i = vi_tri(id);
@@ -91,7 +92,7 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
         assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
         assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
     }
-    assert_eq!(seen.len(), 43);
+    assert_eq!(seen.len(), 44);
 
     // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
     let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
@@ -357,6 +358,11 @@ fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
             MsgId::CallbackReturn,
             vec!["where_bool".into(), "1".into()],
             "`where`: hàm lọc phải trả `bool`, được `1`",
+        ),
+        (
+            MsgId::TooManyElements,
+            vec!["collect".into(), "1000000".into()],
+            "`collect`: kết quả quá lớn (> 1000000 phần tử)",
         ),
     ];
     let mut phu: Vec<MsgId> = Vec::new();

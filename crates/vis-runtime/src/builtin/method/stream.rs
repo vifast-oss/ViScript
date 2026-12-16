@@ -110,10 +110,12 @@ pub(super) fn stream_method(
             let mut out = Vec::new();
             while let Some(v) = stream_next(host, &mut st, span)? {
                 if out.len() >= MAX_LIST_ELEMS {
-                    return Err(trap(
+                    return Err(trap_dich(
                         RT,
                         format!("`collect`: kết quả quá lớn (> {MAX_LIST_ELEMS} phần tử)"),
                         span,
+                        vis_diag::MsgId::TooManyElements,
+                        ["collect".to_string(), MAX_LIST_ELEMS.to_string()],
                     ));
                 }
                 out.push(v);
@@ -143,10 +145,12 @@ pub(super) fn stream_method(
             while stream_next(host, &mut st, span)?.is_some() {
                 n += 1;
                 if n > MAX_LIST_ELEMS as i64 {
-                    return Err(trap(
+                    return Err(trap_dich(
                         RT,
                         format!("`count`: vượt quá {MAX_LIST_ELEMS} phần tử"),
                         span,
+                        vis_diag::MsgId::TooManyElements,
+                        ["count".to_string(), MAX_LIST_ELEMS.to_string()],
                     ));
                 }
             }
