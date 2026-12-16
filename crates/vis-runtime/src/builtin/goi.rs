@@ -7,7 +7,7 @@ use crate::codes::RT;
 use vis_core::host::{KetQua, MucFs};
 use vis_core::value::Value;
 
-use super::{chuoi_quyen, sap_xep_theo_khoa, thoi_gian_utc, trap, Host, KieuKhoa};
+use super::{chuoi_quyen, sap_xep_theo_khoa, thoi_gian_utc, trap, trap_dich, Host, KieuKhoa};
 
 /// Tách `stdout` thành `list[str]` — **bỏ** newline cuối, không sinh dòng rỗng thừa (ST-34).
 fn dong_cua(s: &str) -> Value {
@@ -183,10 +183,12 @@ pub fn call(
             };
             let con: Vec<Value> = it.collect();
             if host.worker_parallel() {
-                return Err(trap(
+                return Err(trap_dich(
                     crate::codes::NOT_SENDABLE,
                     "`spawn` closure không Sendable khi `--workers > 1`",
                     span,
+                    vis_diag::MsgId::NotSendable,
+                    ["closure".to_string(), "spawnfn".to_string(), String::new()],
                 ));
             }
             let ten = match &callee {

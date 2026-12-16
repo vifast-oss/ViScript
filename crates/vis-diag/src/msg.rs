@@ -79,6 +79,10 @@ pub enum MsgId {
     /// `[vars, task]` — VS0509 ghi chéo worker W>1; `task` là chuỗi hiển thị như câu Vi gốc
     /// (tên hàm ở đường flush, `Debug` của `Vec<TaskId>` ở đường pool-join).
     CrossWorkerWrite,
+    /// `[kind, ctx, detail]` — VS0508 giá trị không Sendable; `kind ∈ {range,stream,closure}`,
+    /// `ctx ∈ {arg,snapshot_sym,snapshot_global,send,send_timeout,spawnfn,result}`,
+    /// `detail` = tên biến/chỉ số toàn cục hoặc `""`.
+    NotSendable,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -117,6 +121,7 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::SafetyFuel,
     MsgId::DeadlineExceeded,
     MsgId::CrossWorkerWrite,
+    MsgId::NotSendable,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -608,6 +613,94 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 _ => return fallback.to_string(),
             }
         }
+        MsgId::NotSendable => {
+            let (Some(kind), Some(ctx)) = (a(0), a(1)) else {
+                return fallback.to_string();
+            };
+            let detail = a(2).unwrap_or("");
+            // Cụm loại giá trị theo ngôn ngữ đích.
+            let loai = match (kind, lang) {
+                ("range", Lang::En) => "an internal range",
+                ("range", Lang::Ja) => "内部 Range",
+                ("range", Lang::Zh) => "内部 Range",
+                ("range", Lang::Ko) => "내부 Range",
+                ("stream", Lang::En) => "a stream",
+                ("stream", Lang::Ja) => "ストリーム",
+                ("stream", Lang::Zh) => "流",
+                ("stream", Lang::Ko) => "스트림",
+                ("closure", Lang::En) => "a closure/handle/Task/capability",
+                ("closure", Lang::Ja) => "クロージャ/ハンドル/Task/キャパビリティ",
+                ("closure", Lang::Zh) => "闭包/句柄/Task/能力",
+                ("closure", Lang::Ko) => "클로저/핸들/Task/캡",
+                _ => return fallback.to_string(),
+            };
+            let them = if detail.is_empty() {
+                String::new()
+            } else {
+                format!(" ({detail})")
+            };
+            match (ctx, lang) {
+                ("spawnfn", Lang::En) => {
+                    format!("`spawn` closure is not Sendable with `--workers > 1`{them}: {loai}")
+                }
+                ("spawnfn", Lang::Ja) => {
+                    format!("`--workers > 1` では `spawn` クロージャは送信できません{them}：{loai}")
+                }
+                ("spawnfn", Lang::Zh) => {
+                    format!("`--workers > 1` 时 `spawn` 闭包不可发送{them}：{loai}")
+                }
+                ("spawnfn", Lang::Ko) => {
+                    format!("`--workers > 1`에서는 `spawn` 클로저를 보낼 수 없습니다{them}: {loai}")
+                }
+                ("send", Lang::En) => format!("cannot `send` a not-Sendable value{them}: {loai}"),
+                ("send", Lang::Ja) => format!("送信できない値を `send` できません{them}：{loai}"),
+                ("send", Lang::Zh) => format!("无法 `send` 不可发送的值{them}：{loai}"),
+                ("send", Lang::Ko) => {
+                    format!("보낼 수 없는 값을 `send`할 수 없습니다{them}: {loai}")
+                }
+                ("send_timeout", Lang::En) => {
+                    format!("cannot `send_timeout` a not-Sendable value{them}: {loai}")
+                }
+                ("send_timeout", Lang::Ja) => {
+                    format!("送信できない値を `send_timeout` できません{them}：{loai}")
+                }
+                ("send_timeout", Lang::Zh) => {
+                    format!("无法 `send_timeout` 不可发送的值{them}：{loai}")
+                }
+                ("send_timeout", Lang::Ko) => {
+                    format!("보낼 수 없는 값을 `send_timeout`할 수 없습니다{them}: {loai}")
+                }
+                ("snapshot_sym", Lang::En) => {
+                    format!("snapshot variable `{detail}` is not Sendable: {loai}")
+                }
+                ("snapshot_sym", Lang::Ja) => {
+                    format!("スナップショット変数 `{detail}` は送信できません：{loai}")
+                }
+                ("snapshot_sym", Lang::Zh) => format!("快照变量 `{detail}` 不可发送：{loai}"),
+                ("snapshot_sym", Lang::Ko) => {
+                    format!("스냅샷 변수 `{detail}`을(를) 보낼 수 없습니다: {loai}")
+                }
+                ("snapshot_global", Lang::En) => {
+                    format!("snapshot global {detail} is not Sendable: {loai}")
+                }
+                ("snapshot_global", Lang::Ja) => {
+                    format!("スナップショット全域 {detail} は送信できません：{loai}")
+                }
+                ("snapshot_global", Lang::Zh) => format!("快照全局变量 {detail} 不可发送：{loai}"),
+                ("snapshot_global", Lang::Ko) => {
+                    format!("스냅샷 전역 {detail}을(를) 보낼 수 없습니다: {loai}")
+                }
+                ("arg", Lang::En) => format!("argument is not Sendable{them}: {loai}"),
+                ("arg", Lang::Ja) => format!("引数は送信できません{them}：{loai}"),
+                ("arg", Lang::Zh) => format!("参数不可发送{them}：{loai}"),
+                ("arg", Lang::Ko) => format!("인수를 보낼 수 없습니다{them}: {loai}"),
+                ("result", Lang::En) => format!("task result is not Sendable{them}: {loai}"),
+                ("result", Lang::Ja) => format!("タスク結果は送信できません{them}：{loai}"),
+                ("result", Lang::Zh) => format!("任务结果不可发送{them}：{loai}"),
+                ("result", Lang::Ko) => format!("작업 결과를 보낼 수 없습니다{them}: {loai}"),
+                _ => return fallback.to_string(),
+            }
+        }
         MsgId::TaskFailed => {
             let (Some(name), Some(orig)) = (a(0), a(1)) else {
                 return fallback.to_string();
@@ -663,284 +756,5 @@ pub fn render_chi_tiet(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn vi_tra_fallback_nguyen_van() {
-        let fb = "khai báo `let`: cần `int`, được `str`";
-        assert_eq!(render(MsgId::TypeMismatch, &[], Lang::Vi, fb), fb);
-        // thiếu args ở en/ja cũng phải fallback, không panic/mất câu.
-        assert_eq!(render(MsgId::TypeMismatch, &[], Lang::En, fb), fb);
-    }
-
-    #[test]
-    fn en_ja_dung_tham_so_va_khong_lan_cau_mau() {
-        let args = vec!["let declaration".to_string(), "int".into(), "str".into()];
-        let en = render(MsgId::TypeMismatch, &args, Lang::En, "x");
-        assert!(en.contains("let declaration") && en.contains("int") && en.contains("str"));
-        assert!(!en.contains("khai báo"));
-        let ja = render(MsgId::TypeMismatch, &args, Lang::Ja, "x");
-        assert!(ja.contains("int") && ja.contains("str"));
-    }
-
-    #[test]
-    fn render_chi_tiet_khong_msg_id_dung_cau_so() {
-        let code = &crate::RUNTIME_CODES[1]; // VS0502
-        let vi = render_chi_tiet(code, None, &[], Lang::Vi, "chia cho 0");
-        assert_eq!(vi, "chia cho 0");
-        let en = render_chi_tiet(code, None, &[], Lang::En, "chia cho 0");
-        assert!(en.contains("division"), "{en}");
-        assert!(!en.contains("chia"), "{en}");
-        let ko = render_chi_tiet(code, None, &[], Lang::Ko, "chia cho 0");
-        assert!(!ko.contains("chia"), "{ko}");
-    }
-
-    #[test]
-    fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
-        let vi_tri = |id: MsgId| -> usize {
-            match id {
-                MsgId::TypeMismatch => 0,
-                MsgId::Arity => 1,
-                MsgId::MatchMissing => 2,
-                MsgId::NoMethod => 3,
-                MsgId::NoField => 4,
-                MsgId::NameNotExist => 5,
-                MsgId::TypeNotExist => 6,
-                MsgId::BranchMismatch => 7,
-                MsgId::CompareMismatch => 8,
-                MsgId::TraitBoundMissing => 9,
-                MsgId::MatchUndetermined => 10,
-                MsgId::MatchGenericUndetermined => 11,
-                MsgId::IndexOutOfRange => 12,
-                MsgId::KeyNotInMap => 13,
-                MsgId::MustUse => 14,
-                MsgId::IfLetIrrefutable => 15,
-                MsgId::IoReadError => 16,
-                MsgId::EnumArgMissing => 17,
-                MsgId::NotAField => 18,
-                MsgId::IndexNegative => 19,
-                MsgId::NotIndexable => 20,
-                MsgId::InvalidIndexAssign => 21,
-                MsgId::WithOnNonRecord => 22,
-                MsgId::OverflowI64 => 23,
-                MsgId::ArgTypeMismatch => 24,
-                MsgId::DivByZero => 25,
-                MsgId::TaskFailed => 26,
-                MsgId::SendClosed => 27,
-                MsgId::DeadlockKind => 28,
-                MsgId::BudgetExceeded => 29,
-                MsgId::SafetyFuel => 30,
-                MsgId::DeadlineExceeded => 31,
-                MsgId::CrossWorkerWrite => 32,
-            }
-        };
-        assert_eq!(ALL_MSG_IDS.len(), 33);
-        let mut seen = std::collections::HashSet::new();
-        for &id in ALL_MSG_IDS {
-            let i = vi_tri(id);
-            assert!(i < ALL_MSG_IDS.len(), "{id:?}: index vượt sổ");
-            assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
-            assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
-        }
-        assert_eq!(seen.len(), 33);
-
-        // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
-        let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
-        let co_chi_tiet = vec![
-            "w".to_string(),
-            "VS0502".to_string(),
-            "chia cho 0".to_string(),
-        ];
-        let en = render(MsgId::TaskFailed, &co_chi_tiet, Lang::En, fb);
-        assert!(
-            en.contains("VS0502") && en.contains("division or remainder by zero"),
-            "{en}"
-        );
-        assert!(!en.contains("chia cho 0"), "{en}");
-        let khong = vec!["w".to_string(), "VS0502".to_string()];
-        let ja = render(MsgId::TaskFailed, &khong, Lang::Ja, fb);
-        assert!(ja.contains("VS0502") && ja.contains("0 による除算"), "{ja}");
-        // Mã lạ mới dùng chi tiết gốc.
-        let la = vec![
-            "w".to_string(),
-            "VS9999".to_string(),
-            "chi tiết".to_string(),
-        ];
-        let zh = render(MsgId::TaskFailed, &la, Lang::Zh, fb);
-        assert!(zh.contains("VS9999") && zh.contains("chi tiết"), "{zh}");
-    }
-
-    #[test]
-    fn match_missing_va_ten() {
-        let a = vec!["Square, Empty".to_string()];
-        assert!(render(MsgId::MatchMissing, &a, Lang::En, "x").contains("Square, Empty"));
-        let b = vec!["foo".to_string()];
-        assert_eq!(
-            render(MsgId::NameNotExist, &b, Lang::En, "x"),
-            "name not found: `foo`"
-        );
-    }
-
-    #[test]
-    fn st963_divbyzero_render_va_fallback() {
-        let fb = "chia hoặc lấy dư cho 0";
-        let a = vec!["rem".to_string(), "".to_string()];
-        assert_eq!(
-            render(MsgId::DivByZero, &a, Lang::En, fb),
-            "remainder by zero"
-        );
-        let b = vec!["div".to_string(), "//".to_string()];
-        assert!(render(MsgId::DivByZero, &b, Lang::En, fb).contains("(`//0`)"));
-        assert_eq!(render(MsgId::DivByZero, &[], Lang::En, fb), fb);
-        assert_eq!(render(MsgId::DivByZero, &a, Lang::Vi, fb), fb);
-    }
-
-    #[test]
-    fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
-        let type_args = vec!["let declaration".to_string(), "int".into(), "str".into()];
-        let cases: Vec<(MsgId, Vec<String>, &str)> = vec![
-            (MsgId::TypeMismatch, type_args, "kiểu"),
-            (MsgId::Arity, vec!["f".into(), "2".into(), "1".into()], "f"),
-            (MsgId::MatchMissing, vec!["A".into()], "A"),
-            (MsgId::NoMethod, vec!["int".into(), "foo".into()], "foo"),
-            (MsgId::NoField, vec!["x".into(), "R".into()], "x"),
-            (MsgId::NameNotExist, vec!["foo".into()], "foo"),
-            (MsgId::TypeNotExist, vec!["Foo".into()], "Foo"),
-            (
-                MsgId::BranchMismatch,
-                vec!["int".into(), "str".into()],
-                "int",
-            ),
-            (
-                MsgId::CompareMismatch,
-                vec!["int".into(), "str".into()],
-                "int",
-            ),
-            (
-                MsgId::TraitBoundMissing,
-                vec!["int".into(), "T".into(), "Show".into()],
-                "Show",
-            ),
-            (MsgId::MatchUndetermined, vec![], "match"),
-            (MsgId::MatchGenericUndetermined, vec!["T".into()], "T"),
-            (MsgId::IndexOutOfRange, vec!["3".into(), "1".into()], "3"),
-            (MsgId::KeyNotInMap, vec!["k".into()], "k"),
-            (MsgId::MustUse, vec![], "must_use"),
-            (MsgId::IfLetIrrefutable, vec![], "if let"),
-            (MsgId::IoReadError, vec!["denied".into()], "denied"),
-            (MsgId::EnumArgMissing, vec!["2".into()], "2"),
-            (MsgId::NotAField, vec!["x".into()], "x"),
-            (MsgId::IndexNegative, vec!["-1".into()], "-1"),
-            (MsgId::NotIndexable, vec!["5".into(), "\"k\"".into()], "5"),
-            (MsgId::InvalidIndexAssign, vec![], "gán chỉ số không hợp lệ"),
-            (MsgId::WithOnNonRecord, vec!["int".into()], "int"),
-            (MsgId::OverflowI64, vec![], "tràn i64 lúc chạy (VD-43 #2)"),
-            (
-                MsgId::ArgTypeMismatch,
-                vec!["str.trim".into(), "1".into(), "str".into(), "5".into()],
-                "str.trim",
-            ),
-            (
-                MsgId::DivByZero,
-                vec!["div".into(), "/".into()],
-                "chia cho 0 (`/0`)",
-            ),
-            (
-                MsgId::DivByZero,
-                vec!["rem".into(), "%".into()],
-                "lấy dư cho 0 (`%0`)",
-            ),
-            (
-                MsgId::TaskFailed,
-                vec!["worker".into(), "VS0502".into()],
-                "worker",
-            ),
-            (MsgId::SendClosed, vec![], "gửi vào kênh đã đóng"),
-            (
-                MsgId::DeadlockKind,
-                vec!["send_full".into()],
-                "deadlock: `send` vào kênh **đầy**",
-            ),
-            (
-                MsgId::DeadlockKind,
-                vec!["recv_empty".into()],
-                "deadlock: `recv` trên kênh **rỗng**",
-            ),
-            (
-                MsgId::DeadlockKind,
-                vec!["rendezvous".into()],
-                "deadlock: rendezvous",
-            ),
-            (
-                MsgId::DeadlockKind,
-                vec!["stuck".into()],
-                "deadlock: scheduler",
-            ),
-            (
-                MsgId::DeadlockKind,
-                vec!["await_self".into()],
-                "deadlock: await chính mình",
-            ),
-            (MsgId::DeadlockKind, vec!["chan0".into()], "chan(0)"),
-            (
-                MsgId::BudgetExceeded,
-                vec!["call".into(), "5".into(), "2".into()],
-                "vượt ngân sách ngữ nghĩa",
-            ),
-            (
-                MsgId::BudgetExceeded,
-                vec!["worker".into(), "0".into(), "0".into()],
-                "vượt ngân sách worker",
-            ),
-            (
-                MsgId::SafetyFuel,
-                vec!["200000".into()],
-                "VM safety fuel cạn",
-            ),
-            (
-                MsgId::DeadlineExceeded,
-                vec![],
-                "VM hết thời gian chạy tối đa",
-            ),
-            (
-                MsgId::CrossWorkerWrite,
-                vec!["counter".into(), "tang".into()],
-                "ghi chéo worker (W>1): biến counter (task `tang`)",
-            ),
-        ];
-        let mut phu: Vec<MsgId> = Vec::new();
-        for (id, _args, _fb) in &cases {
-            if !phu.contains(id) {
-                phu.push(*id);
-            }
-        }
-        for &id in ALL_MSG_IDS {
-            assert!(phu.contains(&id), "{id:?} chưa có ca render 5 ngôn ngữ");
-        }
-        for (id, args, fb) in cases {
-            let vi = render(id, &args, Lang::Vi, fb);
-            assert_eq!(vi, fb, "{id:?}: Vi phải trả fallback nguyên văn");
-            for lang in [Lang::En, Lang::Ja, Lang::Zh, Lang::Ko] {
-                let s = render(id, &args, lang, fb);
-                assert!(!s.is_empty(), "{id:?}/{lang:?} rỗng");
-                assert!(
-                    !s.contains("{error}"),
-                    "{id:?}/{lang:?} còn placeholder: {s}"
-                );
-                assert!(
-                    !s.contains("không có") && !s.contains("kiểu không"),
-                    "{id:?}/{lang:?} lẫn Việt: {s}"
-                );
-                if lang != Lang::Vi {
-                    assert_ne!(s, fb, "{id:?}/{lang:?} trùng fallback Việt");
-                }
-            }
-            // Không ngôn ngữ nào rơi về fallback Việt; en/ja/zh/ko phân biệt nhau.
-            let en = render(id, &args, Lang::En, fb);
-            for lang in [Lang::Ja, Lang::Zh, Lang::Ko] {
-                assert_ne!(render(id, &args, lang, fb), en, "{id:?}/{lang:?} trùng EN");
-            }
-        }
-    }
-}
+#[path = "msg_tests.rs"]
+mod tests;

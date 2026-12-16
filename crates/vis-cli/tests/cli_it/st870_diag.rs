@@ -581,3 +581,37 @@ fn st1225_cross_worker_write_lang() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn st1227_spawnfn_not_sendable_lang() {
+    let d = tmp_dir("spawnfn-lang");
+    let p = d.join("spawnfn.vis");
+    std::fs::write(
+        &p,
+        "fn main():\n    let f = fn(x: int) -> int: x + 1\n    print(await spawn f(1))\n",
+    )
+    .expect("ghi");
+    let path = p.to_str().unwrap();
+    for extra in [&["--workers", "2"][..], &["--workers", "2", "--interp"][..]] {
+        let mut a: Vec<&str> = vec!["run", "--no-cache", "--no-strict-caps"];
+        a.extend_from_slice(extra);
+        a.push(path);
+        let vi = vis(&a);
+        assert_eq!(vi.0, 101, "{extra:?}: {vi:?}");
+        assert!(
+            vi.2.contains("`spawn` closure không Sendable"),
+            "{extra:?}: {vi:?}"
+        );
+        let mut b = a.clone();
+        b.push("--lang");
+        b.push("en");
+        let en = vis(&b);
+        assert_eq!(en.0, 101, "{extra:?}: {en:?}");
+        assert!(
+            en.2.contains("is not Sendable with `--workers > 1`"),
+            "{extra:?}: {en:?}"
+        );
+        assert!(!en.2.contains("không Sendable"), "{extra:?}: {en:?}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
