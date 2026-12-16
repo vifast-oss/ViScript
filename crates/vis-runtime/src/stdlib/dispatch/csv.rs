@@ -348,20 +348,47 @@ fn ky_tu(name: &str, v: &Value, _i: usize, _span: Span) -> Result<char, String> 
 
 fn hang(name: &str, v: &Value, span: Span) -> Result<Vec<Vec<String>>, Abort> {
     let Value::List(rows) = v else {
-        return Err(loi(
+        return Err(loi_dich(
             format!("`{name}`: đối số 1 cần `list[list[str]]`"),
             span,
+            vis_diag::MsgId::ArgTypeMismatch,
+            [
+                name.to_string(),
+                "1".to_string(),
+                "list[list[str]]".to_string(),
+                v.show(),
+            ],
         ));
     };
     let mut out: Vec<Vec<String>> = Vec::with_capacity(rows.len());
     for r in rows.iter() {
         let Value::List(fs) = r else {
-            return Err(loi(format!("`{name}`: mỗi hàng phải là `list[str]`"), span));
+            return Err(loi_dich(
+                format!("`{name}`: mỗi hàng phải là `list[str]`"),
+                span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    name.to_string(),
+                    "1".to_string(),
+                    "list[str]".to_string(),
+                    r.show(),
+                ],
+            ));
         };
         let mut cap = Vec::with_capacity(fs.len());
         for f in fs.iter() {
             let Value::Str(s) = f else {
-                return Err(loi(format!("`{name}`: field phải là `str`"), span));
+                return Err(loi_dich(
+                    format!("`{name}`: field phải là `str`"),
+                    span,
+                    vis_diag::MsgId::ArgTypeMismatch,
+                    [
+                        name.to_string(),
+                        "1".to_string(),
+                        "str".to_string(),
+                        f.show(),
+                    ],
+                ));
             };
             cap.push(s.clone());
         }
