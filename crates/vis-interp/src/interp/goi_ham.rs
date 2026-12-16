@@ -517,15 +517,15 @@ impl<'a> Interp<'a> {
 
 /// **ST-317b** — thông điệp arity **một nguồn** cho interp + frame evaluator.
 pub(crate) fn loi_arity(ten: &str, can: usize, got: usize, span: Span) -> Trap {
+    let ten_hien = if ten.is_empty() { "<fn>" } else { ten };
     Trap::new(
         RT,
-        format!(
-            "hàm `{}` cần {} đối số, được {}",
-            if ten.is_empty() { "<fn>" } else { ten },
-            can,
-            got
-        ),
+        format!("hàm `{ten_hien}` cần {can} đối số, được {got}"),
         span,
+    )
+    .dich(
+        vis_diag::MsgId::Arity,
+        [ten_hien.to_string(), can.to_string(), got.to_string()],
     )
 }
 

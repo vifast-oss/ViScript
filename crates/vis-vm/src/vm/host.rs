@@ -567,11 +567,18 @@ impl Host for Vm<'_> {
                             "" | "<closure>" => "<fn>",
                             n => n,
                         };
-                        return Err(Abort::Trap(Trap::new(
-                            RT,
-                            format!("hàm `{ten}` cần {need} đối số, được {}", args.len()),
-                            span,
-                        )));
+                        let got = args.len();
+                        return Err(Abort::Trap(
+                            Trap::new(
+                                RT,
+                                format!("hàm `{ten}` cần {need} đối số, được {got}"),
+                                span,
+                            )
+                            .dich(
+                                vis_diag::MsgId::Arity,
+                                [ten.to_string(), need.to_string(), got.to_string()],
+                            ),
+                        ));
                     }
                 }
                 self.goi_ham_bytecode(v, args, span)
@@ -604,11 +611,13 @@ impl Host for Vm<'_> {
                             "" | "<closure>" => "<fn>",
                             n => n,
                         };
-                        return Err(Abort::Trap(Trap::new(
-                            RT,
-                            format!("hàm `{ten}` cần {need} đối số, được 1"),
-                            span,
-                        )));
+                        return Err(Abort::Trap(
+                            Trap::new(RT, format!("hàm `{ten}` cần {need} đối số, được 1"), span)
+                                .dich(
+                                    vis_diag::MsgId::Arity,
+                                    [ten.to_string(), need.to_string(), "1".to_string()],
+                                ),
+                        ));
                     }
                 }
                 self.goi_ham_bytecode_1(v, arg, span)
