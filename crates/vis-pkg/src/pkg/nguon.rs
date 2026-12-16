@@ -126,7 +126,6 @@ type KhoCache = RefCell<BTreeMap<(String, NguonChiDinh), Result<Vec<BanMeta>, St
 pub struct Catalog<'a> {
     pub goc_du_an: PathBuf,
     pub default_registry: String,
-    #[allow(dead_code)] // dùng cho nguồn HTTPS/url ở ST-880b
     pub net: &'a mut dyn NetHost,
     pub trust_keys: Vec<[u8; 32]>,
     pub require_sig: bool,

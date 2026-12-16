@@ -90,7 +90,6 @@ fn gom_nguon(dir: &Path, out: &mut Vec<PathBuf>) {
 pub struct DaTach {
     pub rest: Vec<String>,
     pub member: Option<String>,
-    #[allow(dead_code)] // dùng cho auto-sync ở ST-880b
     pub mode: SyncMode,
 }
 

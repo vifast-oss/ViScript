@@ -15,8 +15,6 @@
 //!
 //! Không crate mới (tự viết parser), không `unsafe`, không I/O.
 
-#![allow(dead_code)] // `VersionReq`/`Khoang` chưa nối vào đường chạy ở ST-127 (resolver dùng ở
-                     // ST-128, lock ghi `version_req` ở ST-129); bỏ `allow` này khi đã nối (JOURNAL ST-127).
 
 use std::fmt;
 
