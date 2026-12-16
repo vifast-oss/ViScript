@@ -420,7 +420,7 @@ struct KetQua {
 /// entry hỏng cấu trúc/thiếu `median_ns`/trùng `(file,name)` ⇒ lỗi (exit 2).
 fn doc_baseline(path: &str) -> Result<BTreeMap<(String, String), u64>, String> {
     let text =
-        vis_core::host::fsio::doc_chuoi_thuong_co_tran(Path::new(path), 16 * 1024 * 1024, false)
+        vis_core::host::fsio::doc_chuoi_thuong_co_tran(Path::new(path), 16 * 1024 * 1024, true)
             .map_err(|e| format!("không đọc được baseline `{path}`: {e}"))?;
     let v = json::decode(&text)
         .map_err(|e| format!("baseline `{path}` không phải JSON hợp lệ: {e}"))?;
@@ -471,12 +471,20 @@ fn doc_baseline(path: &str) -> Result<BTreeMap<(String, String), u64>, String> {
                 _ => {}
             }
         }
-        let (Some(name), Some(file), Some(median)) = (name, file, median) else {
+        let (Some(name), Some(file)) = (name, file) else {
             return Err(format!(
-                "baseline `{path}`: `benchmarks[{idx}]` thiếu `name`/`file`/`median_ns` hợp lệ"
+                "baseline `{path}`: `benchmarks[{idx}]` thiếu `name`/`file` hợp lệ"
             ));
         };
-        if ok == Some(false) || median == 0 {
+        if ok == Some(false) {
+            continue;
+        }
+        let Some(median) = median else {
+            return Err(format!(
+                "baseline `{path}`: `benchmarks[{idx}]` thiếu `median_ns` hợp lệ"
+            ));
+        };
+        if median == 0 {
             continue;
         }
         if out.insert((file, name.clone()), median).is_some() {
@@ -488,17 +496,30 @@ fn doc_baseline(path: &str) -> Result<BTreeMap<(String, String), u64>, String> {
 
 /// In delta median_ns ra **stderr** cho từng bench đo được; stdout/exit giữ nguyên.
 fn in_compare(kq: &[KetQua], base: &BTreeMap<(String, String), u64>) {
+    // **ST-1187** fallback theo tên chỉ khi duy nhất ở cả hai phía (đổi cwd/đường dẫn).
+    let mut ten_kq: BTreeMap<&str, usize> = BTreeMap::new();
+    for k in kq {
+        *ten_kq.entry(k.ten.as_str()).or_default() += 1;
+    }
+    let mut ten_base: BTreeMap<&str, usize> = BTreeMap::new();
+    for (_, ten) in base.keys() {
+        *ten_base.entry(ten.as_str()).or_default() += 1;
+    }
     for k in kq {
         let Ok(m) = &k.kq else { continue };
         let key = (k.tep.display().to_string(), k.ten.clone());
-        match base.get(&key) {
+        let hit = base.get(&key).copied().or_else(|| {
+            if ten_kq.get(k.ten.as_str()) == Some(&1) && ten_base.get(k.ten.as_str()) == Some(&1) {
+                base.iter()
+                    .find_map(|((_, ten), old)| (ten == &k.ten).then_some(*old))
+            } else {
+                None
+            }
+        });
+        match hit {
             Some(old) => {
-                let delta = m.median as i128 - *old as i128;
-                let pct = if *old > 0 {
-                    format!("{:+.2}%", delta as f64 * 100.0 / *old as f64)
-                } else {
-                    "n/a".to_string()
-                };
+                let delta = m.median as i128 - old as i128;
+                let pct = format!("{:+.2}%", delta as f64 * 100.0 / old as f64);
                 eprintln!(
                     "so với baseline {} ({}): median_ns {} -> {} ({:+}, {pct})",
                     k.ten,
@@ -645,6 +666,18 @@ pub fn run(args: &[String]) -> ExitCode {
                     }
                 }
                 i += 1;
+            }
+            s if s.starts_with("--compare=") => {
+                let v = &s["--compare=".len()..];
+                if v.is_empty() {
+                    eprintln!("vis bench: `--compare` cần đường dẫn baseline (rỗng)");
+                    return usage();
+                }
+                if compare.is_some() {
+                    eprintln!("vis bench: `--compare` lặp lại");
+                    return usage();
+                }
+                compare = Some(v.to_string());
             }
             s if s.starts_with("--") => {
                 eprintln!("vis bench: cờ không hỗ trợ `{s}`");

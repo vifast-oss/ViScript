@@ -503,6 +503,30 @@ fn st1187_bench_compare_baseline_va_loi_dung() {
         "stderr thiếu delta: {e}"
     );
     assert!(e.contains("median_ns"), "stderr thiếu median: {e}");
+    // Đường dẫn khác cwd (tương đối `b.vis` so với baseline tuyệt đối) khớp theo tên duy nhất.
+    let (c, o, e) = chay(
+        &d.0,
+        &[
+            "bench",
+            "--interp",
+            "--no-strict-caps",
+            "--compare",
+            &bs,
+            "--warmup",
+            "0",
+            "--iters",
+            "1",
+            "--samples",
+            "1",
+            "b.vis",
+        ],
+    );
+    assert_eq!(c, 0, "{o}\n{e}");
+    assert!(e.contains("so với baseline nhanh"), "fallback tên: {e}");
+    assert!(
+        !e.contains("không có baseline"),
+        "không được báo thiếu baseline: {e}"
+    );
     let (c, o, e) = chay(
         &d.0,
         &[
