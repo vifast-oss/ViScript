@@ -1,22 +1,56 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **R20a (VD-178)**: `assert cond, "thông điệp"` — tách khỏi `builtin.rs` để giữ luật R1.
 
-use crate::builtin::{trap, trap_dich};
+use crate::builtin::trap_dich;
 use crate::codes::RT;
+use vis_core::trap::Abort;
 use vis_core::trap::R;
 use vis_core::value::Value;
 use vis_syntax::Span;
 
+/// **ST-1241** — trap arity kèm `MsgId::Arity` cho các pre-check của họ assert.
+fn trap_arity(ten: &str, want: &str, got: usize, msg: impl Into<String>, span: Span) -> Abort {
+    Abort::Trap(vis_core::trap::Trap::new(RT, msg, span).dich(
+        vis_diag::MsgId::Arity,
+        [ten.to_string(), want.to_string(), got.to_string()],
+    ))
+}
+
+/// **ST-1241** — trap sai kiểu kèm `MsgId::ArgTypeMismatch`.
+#[allow(clippy::too_many_arguments)]
+fn trap_argtype(
+    ten: &str,
+    pos: usize,
+    want: &str,
+    shown: String,
+    msg: impl Into<String>,
+    span: Span,
+) -> Abort {
+    Abort::Trap(vis_core::trap::Trap::new(RT, msg, span).dich(
+        vis_diag::MsgId::ArgTypeMismatch,
+        [ten.to_string(), pos.to_string(), want.to_string(), shown],
+    ))
+}
+
 /// `assert cond[, "thông điệp"]` — 1 hoặc 2 đối số; sai ⇒ trap `VS0501`.
 pub fn assert_builtin(args: &[Value], span: Span) -> R<Value> {
     if args.is_empty() || args.len() > 2 {
-        return Err(trap(RT, "`assert` cần 1 hoặc 2 đối số", span));
+        return Err(trap_arity(
+            "assert",
+            "1 or 2",
+            args.len(),
+            "`assert` cần 1 hoặc 2 đối số",
+            span,
+        ));
     }
     let (msg, chi_tiet) = match args.get(1) {
         Some(Value::Str(m)) => (format!("assert thất bại: {m}"), m.clone()),
         Some(v) => {
-            return Err(trap(
-                RT,
+            return Err(trap_argtype(
+                "assert",
+                2,
+                "str",
+                v.show(),
                 format!("`assert` thông điệp phải là `str`, được `{}`", v.show()),
                 span,
             ))
@@ -32,8 +66,11 @@ pub fn assert_builtin(args: &[Value], span: Span) -> R<Value> {
             vis_diag::MsgId::AssertFailed,
             ["assert".to_string(), chi_tiet, String::new()],
         )),
-        v => Err(trap(
-            RT,
+        v => Err(trap_argtype(
+            "assert",
+            1,
+            "bool",
+            v.show(),
             format!("`assert` cần `bool`, được `{}`", v.show()),
             span,
         )),
@@ -278,8 +315,11 @@ fn msg_tuy_chon<'a>(
     match args.get(i) {
         None => Ok(None),
         Some(Value::Str(s)) => Ok(Some(s.as_str())),
-        Some(v) => Err(trap(
-            RT,
+        Some(v) => Err(trap_argtype(
+            ten,
+            i + 1,
+            "str",
+            v.show(),
             format!("`{ten}` thông điệp phải là `str`, được `{}`", v.show()),
             span,
         )),
@@ -370,7 +410,13 @@ fn diff_args(
 /// kèm diff cấu trúc theo đường dẫn.
 pub fn assert_eq_builtin(args: &[Value], span: Span) -> R<Value> {
     if !(2..=3).contains(&args.len()) {
-        return Err(trap(RT, "`assert_eq` cần 2 hoặc 3 đối số", span));
+        return Err(trap_arity(
+            "assert_eq",
+            "2 or 3",
+            args.len(),
+            "`assert_eq` cần 2 hoặc 3 đối số",
+            span,
+        ));
     }
     let msg = msg_tuy_chon(args, 2, "assert_eq", span)?;
     if args[0].eq_value(&args[1]) {
@@ -393,7 +439,13 @@ pub fn assert_eq_builtin(args: &[Value], span: Span) -> R<Value> {
 /// **ST-878 (VD-904)** — `assert_ne(a, b[, msg])`: trái `==` phải ⇒ trap `VS0501`.
 pub fn assert_ne_builtin(args: &[Value], span: Span) -> R<Value> {
     if !(2..=3).contains(&args.len()) {
-        return Err(trap(RT, "`assert_ne` cần 2 hoặc 3 đối số", span));
+        return Err(trap_arity(
+            "assert_ne",
+            "2 or 3",
+            args.len(),
+            "`assert_ne` cần 2 hoặc 3 đối số",
+            span,
+        ));
     }
     let msg = msg_tuy_chon(args, 2, "assert_ne", span)?;
     if !args[0].eq_value(&args[1]) {
@@ -418,7 +470,13 @@ pub fn assert_ne_builtin(args: &[Value], span: Span) -> R<Value> {
 /// phải `Result` ⇒ trap `VS0501` nêu giá trị thật.
 pub fn assert_err_builtin(args: &[Value], span: Span) -> R<Value> {
     if !(1..=2).contains(&args.len()) {
-        return Err(trap(RT, "`assert_err` cần 1 hoặc 2 đối số", span));
+        return Err(trap_arity(
+            "assert_err",
+            "1 or 2",
+            args.len(),
+            "`assert_err` cần 1 hoặc 2 đối số",
+            span,
+        ));
     }
     let msg = msg_tuy_chon(args, 1, "assert_err", span)?;
     let suffix = msg.map(|m| format!(": {m}")).unwrap_or_default();
@@ -435,8 +493,11 @@ pub fn assert_err_builtin(args: &[Value], span: Span) -> R<Value> {
                 ag[0].show(),
             ],
         )),
-        _ => Err(trap(
-            RT,
+        _ => Err(trap_argtype(
+            "assert_err",
+            1,
+            "Result",
+            args[0].show(),
             format!("assert_err cần Result, được {}{suffix}", args[0].show()),
             span,
         )),

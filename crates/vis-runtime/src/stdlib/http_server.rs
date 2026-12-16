@@ -70,9 +70,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         let mut hs = Vec::with_capacity(headers.len());
         for (k, v) in headers.iter() {
             let (Value::Str(k), Value::Str(v)) = (k, v) else {
-                return Err(loi(
+                return Err(loi_dich(
                     format!("`{name}`: header phải là `map[str, str]`"),
                     span,
+                    vis_diag::MsgId::ArgTypeMismatch,
+                    [
+                        name.to_string(),
+                        "2".to_string(),
+                        "map[str, str]".to_string(),
+                        format!("{}: {}", k.show(), v.show()),
+                    ],
                 ));
             };
             hs.push((Value::Str(k.clone()), Value::Str(v.clone())));
@@ -81,9 +88,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             match &args[2] {
                 Value::Bytes(b) => Value::Bytes(b.clone()),
                 other => {
-                    return Err(loi(
+                    return Err(loi_dich(
                         format!("`{name}`: thân phải là `bytes`, được `{}`", ten_kieu(other)),
                         span,
+                        vis_diag::MsgId::ArgTypeMismatch,
+                        [
+                            name.to_string(),
+                            "3".to_string(),
+                            "bytes".to_string(),
+                            ten_kieu(other).to_string(),
+                        ],
                     ))
                 }
             }
@@ -98,9 +112,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
     }
     let dia_chi = chuoi(name, &args[0], 0, span)?;
     if !matches!(args[1], Value::Fn(_) | Value::Vm(_) | Value::Builtin(_)) {
-        return Err(loi(
+        return Err(loi_dich(
             format!("`{name}`: đối số 2 phải là hàm `fn(HttpReq) -> HttpResp`"),
             span,
+            vis_diag::MsgId::ArgTypeMismatch,
+            [
+                name.to_string(),
+                "2".to_string(),
+                "fn(HttpReq) -> HttpResp".to_string(),
+                args[1].show(),
+            ],
         ));
     }
     if host.net().is_none() {

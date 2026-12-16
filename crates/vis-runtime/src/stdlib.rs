@@ -54,7 +54,8 @@ pub(crate) use str::trim::{strsplitterm, strstrip, strtitle, strtrim};
 
 pub(crate) use chung::DAU_QUYEN;
 use chung::{
-    ban_do, chuoi, danh_sach, hop_nhat_fs, khong_host, kiem_by_id, loi, rowset, so, ten_kieu,
+    ban_do, chuoi, danh_sach, hop_nhat_fs, khong_host, kiem_by_id, loi, loi_dich, rowset, so,
+    ten_kieu,
 };
 pub(crate) use vis_core::reactor::{
     frame_net_set_write, frame_net_take_write, frame_net_write_timeout, FRAME_NET_CONNECT,
