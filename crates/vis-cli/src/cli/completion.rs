@@ -390,6 +390,7 @@ pub(crate) fn fish() -> String {
     out.push_str("'\n");
     for (l, co) in CO_THEO_LENH {
         let mut fl = Vec::new();
+        let mut pos = Vec::new();
         for c in co.iter() {
             if let Some(rest) = c.strip_prefix("--") {
                 fl.push(format!("-l {rest}"));
@@ -397,16 +398,25 @@ pub(crate) fn fish() -> String {
                 if rest.len() == 1 {
                     fl.push(format!("-s {rest}"));
                 } else {
-                    fl.push(format!("-a '{c}'"));
+                    pos.push(*c);
                 }
             } else {
-                fl.push(format!("-a '{c}'"));
+                pos.push(*c);
             }
         }
-        out.push_str(&format!(
-            "complete -c vis -n '__fish_seen_subcommand_from {l}' {}\n",
-            fl.join(" ")
-        ));
+        if !fl.is_empty() {
+            out.push_str(&format!(
+                "complete -c vis -n '__fish_seen_subcommand_from {l}' {}\n",
+                fl.join(" ")
+            ));
+        }
+        if !pos.is_empty() {
+            out.push_str(&format!(
+                "complete -c vis -n '__fish_seen_subcommand_from {l}; and not __fish_seen_subcommand_from {}' -a '{}'\n",
+                pos.join(" "),
+                pos.join(" ")
+            ));
+        }
     }
     out
 }
