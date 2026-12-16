@@ -415,8 +415,8 @@ fn nhom_con_song(pid: u32) -> bool {
 pub(crate) fn giet_ca_nhom(pid: u32) {
     #[cfg(unix)]
     {
-        if pid == 0 {
-            return; // chặn bắn vào nhóm của chính tiến trình hiện tại (pid 0 không từ Child::id)
+        if pid <= 1 {
+            return; // chặn bắn vào nhóm hiện tại (0) hoặc toàn bộ tiến trình người dùng (-1)
         }
         let _ = Command::new("/bin/sh")
             .args(["-c", &format!("kill -TERM -{pid}")])
