@@ -11,7 +11,7 @@
 
 **現代的で安全、すぐに使い始められるプログラミング言語――Pythonのように簡潔な構文、Rustのように厳格な静的型検査、ベトナム語での名前付けとエラー診断をサポートします。**
 
-バージョン：**`v0.7.0`** · 現在の公開版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run`という1つのコマンドで実行します。
+バージョン：**`v0.8.0`** · 現在の公開版（2026-12-17） · 旧版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run`という1つのコマンドで実行します。
 
 Webで今すぐ試す（プレイグラウンド、REPL、ミニゲーム、23課のツアー）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリース版のダウンロードは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から。
 
@@ -45,19 +45,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### インストール後の確認
 
 ```sh
-vis --version     # vis 0.7.0
-visup --version   # visup 0.7.0 (+net-sig)
+vis --version     # vis 0.8.0
+visup --version   # visup 0.8.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code拡張機能（オプション）
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.7.0</code></a> からファイル`viscript-0.7.0.vsix`をダウンロードしてインストールすると、構文の色付け、自動補完（`.`の後でも）、定義への移動、`vis lsp`経由の即時エラー報告が利用できます：
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.8.0</code></a> からファイル`viscript-0.8.0.vsix`をダウンロードしてインストールすると、構文の色付け、自動補完（`.`の後でも）、定義への移動、`vis lsp`経由の即時エラー報告が利用できます：
 
 ```sh
-code --install-extension viscript-0.7.0.vsix
+code --install-extension viscript-0.8.0.vsix
 ```
 
-> **オフラインでインストールする、またはバイナリを直接ダウンロードする：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.7.0</code></a> のリリースファイル、[`docs/VISUP.md`](docs/VISUP.md) のガイド、または[ソースからのコンパイル](#ソースからのコンパイル)をご覧ください。macOS用バイナリはAppleによる正式なコード署名がされていません。ブラウザでダウンロードした際にGatekeeperにブロックされた場合は、`xattr -d com.apple.quarantine <visへのパス>`で隔離を解除してください。
+> **オフラインでインストールする、またはバイナリを直接ダウンロードする：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.8.0</code></a> のリリースファイル、[`docs/VISUP.md`](docs/VISUP.md) のガイド、または[ソースからのコンパイル](#ソースからのコンパイル)をご覧ください。macOS用バイナリはAppleによる正式なコード署名がされていません。ブラウザでダウンロードした際にGatekeeperにブロックされた場合は、`xattr -d com.apple.quarantine <visへのパス>`で隔離を解除してください。
 
 ---
 
@@ -475,14 +475,14 @@ ok 2 - cong_so_am
 
 ## 5. 対応プラットフォームと標準ライブラリ
 
-| プラットフォーム | サポートレベル（`v0.7.0`） |
+| プラットフォーム | サポートレベル（`v0.8.0`） |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** ― `.tar.gz`パッケージ、`visup`、Landlock `--sandbox`あり |
 | **Windows `x86_64`** | **Tier 1** ― `.zip`パッケージ、`visup.exe`（Landlockではなくパスベースの`FsGuard`で権限をチェック）。CSPRNG `crypto.*`は`v0.7.0`以降`ring::rand::SystemRandom`（`windows-csprng`フィーチャー）を使用。旧版はトラップ`VS0604` |
 | **macOS `arm64`および`x86_64`** | **Tier 1** ― `.tar.gz`パッケージ、`visup`（Landlockなし。x86_64版はRosettaでスモークテスト済み） |
 | **WASI (`wasm32-wasip1`)** | preopenスコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`main`の`API-STD = 461`関数（`v0.7.0`リリースは457で凍結、`ST-975/VD-922`で4関数追加）、29モジュール（`ST-878/VD-904`後（`time.monotonic_ns`、`assert_eq`/`assert_ne`/`assert_err`、`bench fn`/`vis bench`）、`ST-873/VD-897`後（`fs.read_raw`/`write_raw`、`proc.run_out`/`run_with_out` + `ProcOut`、Windows CSPRNG）、以前の`ST-842/VD-875`は`http.resp_bytes`、`ST-793/VD-827`は`list.min_max`/`map.values_sorted`）、29モジュール。リリース版`v0.4.0`では318で凍結）：** `std.fs`（read_json/write_json/write_lines、remove_dir/remove_all、`modified`、`copy_all`、`replace`、実体の`bytes`を使う`read_raw`/`write_raw`付き）、`std.path`、`std.str`（`parse_int_or`/`parse_float_or`/`parse_bool_or`、`remove_prefix`/`remove_suffix`、Unicodeスカラー単位の`slice`、Unicode `is_alphabetic`、`escape_html`付き）、`std.list`（`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`付き。frequency/group_by/partition + sort_desc/sort_by_desc + reduce + `slice` + `first`/`last`/`stdev`/`count`/`take_while`、`std.map`（insert/invert/filter/get/from_entries付き）、`std.json`（`decode_lines`/`encode_lines` NDJSON付き）、`std.time`（UTC ISO-8601 + カスタム`format`、`sleep_ms`は同期専用、`parse_duration`/`format_duration`、`parse_with`、`weekday`/`add_days`/`parts`）、`std.crypto`（SHA-256/SHA-512、HMAC-SHA256/512、`ct_eq`、hex、`random_bytes`/`random_token`/`uuid_v4`。CSPRNGはUnixで`/dev/urandom`、Windowsで`windows-csprng`フィーチャー経由の`ring`、WASIは`VS0604`トラップ）、`std.hash`（CRC-32 IEEE）、`std.net`、`std.http`（HTTP/1.1キープアライブおよびHTTP/2、TLS、`gzip`、`request`/`post`/`put`/`patch`/`delete`、`HttpResp`、`serve`/`serve_once`/`resp`/`resp_bytes`/`json`、`get_json`/`get_json_timeout`）、`std.sqlite`（`as_int`/`as_str`/`as_float`、`row_maps`付き）、`std.math`（純粋なf64/i64。gcd/lcm/is_prime。signum/is_finite。atan/cbrt/tanh。`min_int`/`max_int`/`clamp_int`/`signum_int`）、`std.base64`（標準 + URL-safe）、`std.env`（get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse）、`std.io`（eprint/eprintln/is_tty/read_stdin）、`std.rand`（seeded/int/float/bool/bytes/uuid/choice/shuffle。決定的PRNG、CSPRNGではない）、`std.url`（encode/decode/parse/parse_query/build_query/join）、`std.csv`（RFC 4180のparse/encode、`column_index`/`column`/`records`/`encode_records` + カスタム区切り文字のparse_with/encode_with）、`std.regex`（`regex-lite`経由のis_valid/is_match/find/find_all/group/replace_first/replace_all/split/captures/captures_all/escape）、`std.proc`（外部プログラム向けのrun/run_with、引数のみ（argv-only）、stdout/stderr/code/okをマップで返す。`run_with`はcwd + envも追加で設定する。`run_out`/`run_with_out`は`ProcOut{code:int, stdout:str, stderr:str}`レコードを返す。`pid`/`exit`）、`std.bytes`（本物の`bytes`型に対するlen/slice/concat/from_str/from_list/from_hex/to_str/hex/list/starts_with/ends_with/index_of。`slice`はPython形式、`to_str`は厳格なUTF-8）、`std.json`ヘルパー（`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch` + `get_path_str/int/bool/float/list/map` + `set_path`/`remove_path`/`set_pointer`/`remove_pointer`および型付きの`pointer_str/int/bool/float`）、`std.toml`（decode/encodeのサブセット：テーブル、ドット記法キー、テーブルの配列、string/number/array/inline table。date/timeは未サポート）、`std.args`（parse/help：仕様`long|short:kind=default`、`Json`ツリーを返す。`--`、`--k=v`、`-sV`、短いフラグの結合に対応）、`std.log`（debug/info/warn/error/with_fields。`VIS_LOG_LEVEL`によるフィルタ、`VIS_LOG_FORMAT=text|json`、stderrへの出力、タイムスタンプなし）、`std.ini`（フラットな`section.key`形式のINIのparse/encode、コメント`;`/`#`、クォート + エスケープ）、`std.semver`（SemVer 2.0.0のis_valid/compare。`compare`はビルドメタデータを無視する）、`std.bit`（7ビット演算`band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr`）、`std.term`（`supports_color`/`paint`/`table`/`width`）。完全なシグネチャ（`fs.read_lines_stream`/`temp_dir`/`temp_file`、`proc.spawn`、`csv.stream`、`json.decode_lines_stream`、`bytes`の12個のエンディアン関数、`sqlite.transaction`/`as_bool`/`row_map`、`time.monotonic_ns`を含む）：`vis doc --std`または[`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md)。
+**標準ライブラリ（`API-STD = 461`、29モジュール、`v0.8.0`。`v0.7.0`リリースは457で凍結、`ST-975/VD-922`で4関数追加。`ST-878/VD-904`で`time.monotonic_ns`、`assert_eq`/`assert_ne`/`assert_err`、`bench fn`/`vis bench`、`ST-873/VD-897`で`fs.read_raw`/`write_raw`、`proc.run_out`/`run_with_out` + `ProcOut`、Windows CSPRNG、`ST-874/VD-898`で`fs.read_lines_stream`、`csv.stream`、`json.decode_lines_stream`を追加）：** `std.fs`（read_json/write_json/write_lines、remove_dir/remove_all、`modified`、`copy_all`、`replace`、実体の`bytes`を使う`read_raw`/`write_raw`付き）、`std.path`、`std.str`（`parse_int_or`/`parse_float_or`/`parse_bool_or`、`remove_prefix`/`remove_suffix`、Unicodeスカラー単位の`slice`、Unicode `is_alphabetic`、`escape_html`付き）、`std.list`（`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`付き。frequency/group_by/partition + sort_desc/sort_by_desc + reduce + `slice` + `first`/`last`/`stdev`/`count`/`take_while`、`std.map`（insert/invert/filter/get/from_entries付き）、`std.json`（`decode_lines`/`encode_lines` NDJSON付き）、`std.time`（UTC ISO-8601 + カスタム`format`、`sleep_ms`は同期専用、`parse_duration`/`format_duration`、`parse_with`、`weekday`/`add_days`/`parts`）、`std.crypto`（SHA-256/SHA-512、HMAC-SHA256/512、`ct_eq`、hex、`random_bytes`/`random_token`/`uuid_v4`。CSPRNGはUnixで`/dev/urandom`、Windowsで`windows-csprng`フィーチャー経由の`ring`、WASIは`VS0604`トラップ）、`std.hash`（CRC-32 IEEE）、`std.net`、`std.http`（HTTP/1.1キープアライブおよびHTTP/2、TLS、`gzip`、`request`/`post`/`put`/`patch`/`delete`、`HttpResp`、`serve`/`serve_once`/`resp`/`resp_bytes`/`json`、`get_json`/`get_json_timeout`）、`std.sqlite`（`as_int`/`as_str`/`as_float`、`row_maps`付き）、`std.math`（純粋なf64/i64。gcd/lcm/is_prime。signum/is_finite。atan/cbrt/tanh。`min_int`/`max_int`/`clamp_int`/`signum_int`）、`std.base64`（標準 + URL-safe）、`std.env`（get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse）、`std.io`（eprint/eprintln/is_tty/read_stdin）、`std.rand`（seeded/int/float/bool/bytes/uuid/choice/shuffle。決定的PRNG、CSPRNGではない）、`std.url`（encode/decode/parse/parse_query/build_query/join）、`std.csv`（RFC 4180のparse/encode、`column_index`/`column`/`records`/`encode_records` + カスタム区切り文字のparse_with/encode_with）、`std.regex`（`regex-lite`経由のis_valid/is_match/find/find_all/group/replace_first/replace_all/split/captures/captures_all/escape）、`std.proc`（外部プログラム向けのrun/run_with、引数のみ（argv-only）、stdout/stderr/code/okをマップで返す。`run_with`はcwd + envも追加で設定する。`run_out`/`run_with_out`は`ProcOut{code:int, stdout:str, stderr:str}`レコードを返す。`pid`/`exit`）、`std.bytes`（本物の`bytes`型に対するlen/slice/concat/from_str/from_list/from_hex/to_str/hex/list/starts_with/ends_with/index_of。`slice`はPython形式、`to_str`は厳格なUTF-8）、`std.json`ヘルパー（`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch` + `get_path_str/int/bool/float/list/map` + `set_path`/`remove_path`/`set_pointer`/`remove_pointer`および型付きの`pointer_str/int/bool/float`）、`std.toml`（decode/encodeのサブセット：テーブル、ドット記法キー、テーブルの配列、string/number/array/inline table。date/timeは未サポート）、`std.args`（parse/help：仕様`long|short:kind=default`、`Json`ツリーを返す。`--`、`--k=v`、`-sV`、短いフラグの結合に対応）、`std.log`（debug/info/warn/error/with_fields。`VIS_LOG_LEVEL`によるフィルタ、`VIS_LOG_FORMAT=text|json`、stderrへの出力、タイムスタンプなし）、`std.ini`（フラットな`section.key`形式のINIのparse/encode、コメント`;`/`#`、クォート + エスケープ）、`std.semver`（SemVer 2.0.0のis_valid/compare。`compare`はビルドメタデータを無視する）、`std.bit`（7ビット演算`band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr`）、`std.term`（`supports_color`/`paint`/`table`/`width`）。完全なシグネチャ（`fs.read_lines_stream`/`temp_dir`/`temp_file`、`proc.spawn`、`csv.stream`、`json.decode_lines_stream`、`bytes`の12個のエンディアン関数、`sqlite.transaction`/`as_bool`/`row_map`、`time.monotonic_ns`を含む）：`vis doc --std`または[`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md)。
 
 ---
 
@@ -492,7 +492,7 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) ― 実行可能な例：`xin-chao.vis`、`var-vong-lap.vis`（var/範囲）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV区切り文字TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicodeスカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（アクセント付きベトナム語の名前）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
 - [`docs/VISUP.md`](docs/VISUP.md) ― `visup`によるインストール、バージョン切り替え、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) ― 12のマイクロベンチマークでViScript（interp/VM）とPython 3およびRustを比較した測定結果と、再現方法。
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) ― 公開版`v0.7.0`の安定性契約（2026-12-15リリース。SemVer `0.x`）。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) ― 公開版`v0.8.0`の安定性契約（2026-12-17リリース。SemVer `0.x`）。
 - [`docs/SPEC.md`](docs/SPEC.md) および [`docs/SPEC-lex.md`](docs/SPEC-lex.md) ― 語彙、構文、型システム、権限、CLIに関する完全な規範仕様。
 - [`editors/vscode/README.md`](editors/vscode/README.md) ― VS Code拡張機能のインストールと設定。
 
@@ -518,7 +518,7 @@ Windowsでは、この節の`sh`コマンドを**Git Bash**または**WSL**で�
 
 ### リポジトリ構成とコントリビューション
 
-- `crates/` ― メインワークスペースのRustクレート24個（`0.7.0`、2026-12-15リリース）、5層DAGアーキテクチャ、`unsafe` 0個。
+- `crates/` ― メインワークスペースのRustクレート24個（`0.8.0`、2026-12-17リリース）、5層DAGアーキテクチャ、`unsafe` 0個。
 - `vis-host-wasm/` ― WASIランナー（`wasm32-wasip1`）用の独立ワークスペース。
 - `bin/` ― 開発・リリース用ツール一式（`vis`、`vis-dev`、`vis-release`、`vis-targets`、…）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/` ― 仕様、例、テスト一式、VS Code拡張機能。

@@ -79,7 +79,7 @@ vis run --lang ko hello.vis
 vis explain VS0412   # 오류 코드 설명
 ```
 
-## v0.7.0의 알려진 제한
+## v0.8.0의 알려진 제한
 
 - macOS 바이너리는 아직 Apple의 공증(notarization)을 받지 않았습니다. Gatekeeper가
   브라우저 다운로드를 차단하면,

@@ -11,7 +11,7 @@
 
 **현대적이고 안전하며 바로 사용하기 쉬운 프로그래밍 언어 - Python처럼 간결한 문법, Rust 같은 정적 타입 검사, 베트남어로 이름 짓기와 오류 진단 지원.**
 
-버전: **`v0.7.0`** · 현재 공개 릴리스 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 한 명령으로 실행.
+버전: **`v0.8.0`** · 현재 공개 릴리스 (2026-12-17) · 이전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 한 명령으로 실행.
 
 웹에서 바로 시도(플레이그라운드, REPL, 미니 게임, 23개 강의 투어): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스 다운로드: <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
@@ -45,19 +45,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### 설치 후 확인
 
 ```sh
-vis --version     # vis 0.7.0
-visup --version   # visup 0.7.0 (+net-sig)
+vis --version     # vis 0.8.0
+visup --version   # visup 0.8.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 유틸리티 (선택 사항)
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.7.0</code></a>에서 `viscript-0.7.0.vsix`를 다운로드해 설치하면 구문 강조, 자동 완성(`.` 뒤에서도), 정의로 이동, `vis lsp`를 통한 즉각적인 오류 보고를 사용할 수 있습니다:
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.8.0</code></a>에서 `viscript-0.8.0.vsix`를 다운로드해 설치하면 구문 강조, 자동 완성(`.` 뒤에서도), 정의로 이동, `vis lsp`를 통한 즉각적인 오류 보고를 사용할 수 있습니다:
 
 ```sh
-code --install-extension viscript-0.7.0.vsix
+code --install-extension viscript-0.8.0.vsix
 ```
 
-> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.7.0</code></a>의 릴리스 파일, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하세요. macOS 바이너리는 아직 Apple이 공식 서명하지 않았습니다. Gatekeeper가 브라우저 다운로드를 차단하면 `xattr -d com.apple.quarantine <vis-경로>`로 격리를 해제하세요.
+> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.8.0</code></a>의 릴리스 파일, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하세요. macOS 바이너리는 아직 Apple이 공식 서명하지 않았습니다. Gatekeeper가 브라우저 다운로드를 차단하면 `xattr -d com.apple.quarantine <vis-경로>`로 격리를 해제하세요.
 
 ---
 
@@ -474,14 +474,14 @@ ok 2 - add_negative
 
 ## 5. 지원 플랫폼과 표준 라이브러리
 
-| 플랫폼 | 지원 수준 (`v0.7.0`) |
+| 플랫폼 | 지원 수준 (`v0.8.0`) |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`, Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1** - `.zip` 패키지, `visup.exe`(Landlock 없이 `FsGuard` 경로 기반 권한 검사); `v0.7.0`부터 CSPRNG `crypto.*`는 `ring::rand::SystemRandom` 사용(`windows-csprng` 기능; 구 버전은 `VS0604` 트랩) |
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; x86_64 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | 범위 한정 preopen 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`main`의 `API-STD = 461`, 29개 모듈(`v0.7.0` 릴리스는 457로 동결, `ST-975/VD-922`에서 4개 함수 추가); `ST-878/VD-904`에서 `time.monotonic_ns`, `assert_eq`/`assert_ne`/`assert_err`, `bench fn`/`vis bench` 및 `ST-873/VD-897` 이후; 이전 `ST-842/VD-875`에서 `http.resp_bytes`, `ST-793/VD-827`에서 `list.min_max`/`map.values_sorted` 추가; 릴리스 `v0.4.0`에서는 318개로 동결):** `std.fs`(read_json/write_json/write_lines, remove_dir/remove_all, `modified`, `copy_all`, `replace`, 실제 `bytes` 타입을 쓰는 `read_raw`/`write_raw` 포함), `std.path`, `std.str`(`parse_int_or`/`parse_float_or`/`parse_bool_or`, 접두/접미 제거, Unicode 스칼라 기반 `slice`, Unicode `is_alphabetic`, `escape_html` 포함), `std.list`(`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`, frequency/group_by/partition, sort_desc/sort_by_desc, reduce, `slice`, `first`/`last`/`stdev`/`count`/`take_while` 포함), `std.map`(insert/invert/filter/get/from_entries 포함), `std.json`(`decode_lines`/`encode_lines` NDJSON 포함), `std.time`(UTC ISO-8601과 커스텀 `format`, 동기 전용 `sleep_ms`, `parse_duration`/`format_duration`, `parse_with`, `weekday`/`add_days`/`parts` 포함), `std.crypto`(SHA-256/SHA-512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` 포함; CSPRNG는 Unix `/dev/urandom`, Windows `windows-csprng` 기능의 `ring`, WASI `VS0604` 트랩), `std.hash`(CRC-32 IEEE), `std.net`, `std.http`(HTTP/1.1 keep-alive 및 HTTP/2, TLS, `gzip`, `request`/`post`/`put`/`patch`/`delete`, `HttpResp`, `serve`/`serve_once`/`resp`/`resp_bytes`/`json`, `get_json`/`get_json_timeout` 포함), `std.sqlite`(`as_int`/`as_str`/`as_float`, `row_maps`, `row_map`, `as_bool`, `transaction` 포함), `std.math`(순수 f64/i64; gcd/lcm/is_prime; signum/is_finite; atan/cbrt/tanh; `min_int`/`max_int`/`clamp_int`/`signum_int` 포함), `std.base64`(표준 및 URL-safe), `std.env`(get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse 포함), `std.io`(eprint/eprintln/is_tty/read_stdin 포함), `std.rand`(seeded/int/float/bool/bytes/uuid/choice/shuffle 포함; 결정적 PRNG이며 CSPRNG 아님), `std.url`(encode/decode/parse/parse_query/build_query/join 포함), `std.csv`(RFC 4180 parse/encode, `column_index`/`column`/`records`/`encode_records`와 커스텀 구분자 parse_with/encode_with 포함), `std.regex`(`regex-lite` 기반 is_valid/is_match/find/find_all/group/replace_first/replace_all/split/captures/captures_all/escape 포함), `std.proc`(외부 프로그램 실행 run/run_with, argv 전용, stdout/stderr/code/ok 맵 반환; `run_with`는 cwd와 env 추가 설정; `run_out`/`run_with_out`은 `ProcOut{code:int, stdout:str, stderr:str}` 레코드 반환; `pid`/`exit` 포함), `std.bytes`(진짜 `bytes` 타입에 대한 len/slice/concat/from_str/from_list/from_hex/to_str/hex/list/starts_with/ends_with/index_of; Python식 `slice`, 엄격 UTF-8 `to_str` 포함), `std.json` 도우미(`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch`와 타입 지정 `get_path_str/int/bool/float/list/map`, `set_path`/`remove_path`/`set_pointer`/`remove_pointer`, 타입 지정 `pointer_str/int/bool/float` 포함), `std.toml`(부분집합 decode/encode: 표, dotted key, 표 배열, string/number/array/inline table; date/time 미지원), `std.args`(parse/help: spec `long|short:kind=default`, `Json` 트리 반환; `--`, `--k=v`, `-sV`, 짧은 플래그 결합 지원), `std.log`(debug/info/warn/error/with_fields; `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` 필터, stderr 기록, 타임스탬프 없음), `std.ini`(평탄 INI `section.key` parse/encode, `;`/`#` 주석, quote와 escape 포함), `std.semver`(is_valid/compare SemVer 2.0.0; `compare`는 build metadata 무시), `std.bit`(비트 연산 7종 `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr`), `std.term`(`supports_color`/`paint`/`table`/`width`). 전체 시그니처(`fs.read_lines_stream`/`temp_dir`/`temp_file`, `proc.spawn`, `csv.stream`, `json.decode_lines_stream`, `bytes` 엔디언 함수 12개, `sqlite.transaction`/`as_bool`/`row_map`, `time.monotonic_ns` 포함): `vis doc --std` 또는 [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md).
+**표준 라이브러리 (`API-STD = 461`, 29개 모듈, `v0.8.0`; `v0.7.0` 릴리스는 457로 동결, `ST-975/VD-922`에서 4개 함수 추가; `ST-878/VD-904`에서 `time.monotonic_ns`, `assert_eq`/`assert_ne`/`assert_err`, `bench fn`/`vis bench`, `ST-873/VD-897`에서 `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out` + `ProcOut`, Windows CSPRNG, `ST-874/VD-898`에서 `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream` 추가):** `std.fs`(read_json/write_json/write_lines, remove_dir/remove_all, `modified`, `copy_all`, `replace`, 실제 `bytes` 타입을 쓰는 `read_raw`/`write_raw` 포함), `std.path`, `std.str`(`parse_int_or`/`parse_float_or`/`parse_bool_or`, 접두/접미 제거, Unicode 스칼라 기반 `slice`, Unicode `is_alphabetic`, `escape_html` 포함), `std.list`(`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`, frequency/group_by/partition, sort_desc/sort_by_desc, reduce, `slice`, `first`/`last`/`stdev`/`count`/`take_while` 포함), `std.map`(insert/invert/filter/get/from_entries 포함), `std.json`(`decode_lines`/`encode_lines` NDJSON 포함), `std.time`(UTC ISO-8601과 커스텀 `format`, 동기 전용 `sleep_ms`, `parse_duration`/`format_duration`, `parse_with`, `weekday`/`add_days`/`parts` 포함), `std.crypto`(SHA-256/SHA-512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` 포함; CSPRNG는 Unix `/dev/urandom`, Windows `windows-csprng` 기능의 `ring`, WASI `VS0604` 트랩), `std.hash`(CRC-32 IEEE), `std.net`, `std.http`(HTTP/1.1 keep-alive 및 HTTP/2, TLS, `gzip`, `request`/`post`/`put`/`patch`/`delete`, `HttpResp`, `serve`/`serve_once`/`resp`/`resp_bytes`/`json`, `get_json`/`get_json_timeout` 포함), `std.sqlite`(`as_int`/`as_str`/`as_float`, `row_maps`, `row_map`, `as_bool`, `transaction` 포함), `std.math`(순수 f64/i64; gcd/lcm/is_prime; signum/is_finite; atan/cbrt/tanh; `min_int`/`max_int`/`clamp_int`/`signum_int` 포함), `std.base64`(표준 및 URL-safe), `std.env`(get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse 포함), `std.io`(eprint/eprintln/is_tty/read_stdin 포함), `std.rand`(seeded/int/float/bool/bytes/uuid/choice/shuffle 포함; 결정적 PRNG이며 CSPRNG 아님), `std.url`(encode/decode/parse/parse_query/build_query/join 포함), `std.csv`(RFC 4180 parse/encode, `column_index`/`column`/`records`/`encode_records`와 커스텀 구분자 parse_with/encode_with 포함), `std.regex`(`regex-lite` 기반 is_valid/is_match/find/find_all/group/replace_first/replace_all/split/captures/captures_all/escape 포함), `std.proc`(외부 프로그램 실행 run/run_with, argv 전용, stdout/stderr/code/ok 맵 반환; `run_with`는 cwd와 env 추가 설정; `run_out`/`run_with_out`은 `ProcOut{code:int, stdout:str, stderr:str}` 레코드 반환; `pid`/`exit` 포함), `std.bytes`(진짜 `bytes` 타입에 대한 len/slice/concat/from_str/from_list/from_hex/to_str/hex/list/starts_with/ends_with/index_of; Python식 `slice`, 엄격 UTF-8 `to_str` 포함), `std.json` 도우미(`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch`와 타입 지정 `get_path_str/int/bool/float/list/map`, `set_path`/`remove_path`/`set_pointer`/`remove_pointer`, 타입 지정 `pointer_str/int/bool/float` 포함), `std.toml`(부분집합 decode/encode: 표, dotted key, 표 배열, string/number/array/inline table; date/time 미지원), `std.args`(parse/help: spec `long|short:kind=default`, `Json` 트리 반환; `--`, `--k=v`, `-sV`, 짧은 플래그 결합 지원), `std.log`(debug/info/warn/error/with_fields; `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` 필터, stderr 기록, 타임스탬프 없음), `std.ini`(평탄 INI `section.key` parse/encode, `;`/`#` 주석, quote와 escape 포함), `std.semver`(is_valid/compare SemVer 2.0.0; `compare`는 build metadata 무시), `std.bit`(비트 연산 7종 `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr`), `std.term`(`supports_color`/`paint`/`table`/`width`). 전체 시그니처(`fs.read_lines_stream`/`temp_dir`/`temp_file`, `proc.spawn`, `csv.stream`, `json.decode_lines_stream`, `bytes` 엔디언 함수 12개, `sqlite.transaction`/`as_bool`/`row_map`, `time.monotonic_ns` 포함): `vis doc --std` 또는 [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md).
 
 ---
 
@@ -491,7 +491,7 @@ ok 2 - add_negative
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) - 실행 가능한 예제들: `xin-chao.vis`, `var-vong-lap.vis`(var/범위), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`, `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis`, `toml-config.vis`, `tsv-report.vis`, `etl-sqlite.vis`, `log-analyzer.vis`, `version-gate.vis`, `bao-cao-so.vis`, `json-cau-hinh.vis`, `chuoi-unicode.vis`, `tong-hop.vis`, `ten-tieng-viet.vis`, `ban-ghi-with.vis`, `enum-match.vis`, `ket-qua-result.vis`, `closure-ham-bac-cao.vis`, `bat-dong-bo-async.vis`, `trait-impl.vis`, `dyn-trait.vis`, `kenh-chan.vis`, `duong-dan.vis`, `chuoi-bao-cao.vis`, `json-sua.vis`, `csv-tong-hop.vis`, `url-truy-van.vis`, `thoi-gian.vis`, `bytes-bam.vis`, `thong-ke.vis`, `mang-echo.vis`, `tep-walk.vis`, `don-thu-muc.vis`, `http-get.vis`, `sqlite-giao-dich.vis`. 작업별 목차: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup` 설치, 버전 전환, 서명 검증, 오프라인 사용 전체 안내.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM)와 Python 3, Rust 비교 측정 결과와 재현 방법.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - 공개 안정성 계약 `v0.7.0`(2026-12-15 릴리스; SemVer `0.x`).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - 공개 안정성 계약 `v0.8.0`(2026-12-17 릴리스; SemVer `0.x`).
 - [`docs/SPEC.md`](docs/SPEC.md) 및 [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - 어휘, 구문, 타입 시스템, 권한, CLI에 대한 전체 규범 사양.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - VS Code 확장 설치와 설정.
 
@@ -517,7 +517,7 @@ Windows에서는 이 항목의 `sh` 명령을 **Git Bash** 또는 **WSL**에서 
 
 ### 저장소 구조와 기여
 
-- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.7.0`, 2026-12-15 릴리스), 5계층 DAG 아키텍처, `unsafe` 0개.
+- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.8.0`, 2026-12-17 릴리스), 5계층 DAG 아키텍처, `unsafe` 0개.
 - `vis-host-wasm/` - WASI 러너(`wasm32-wasip1`)용 독립 워크스페이스.
 - `bin/` - 개발 및 릴리스 도구 모음(`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - 사양, 예제, 테스트 모음, VS Code 확장.

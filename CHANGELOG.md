@@ -53,7 +53,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 - **Cứng hoá ký/cập nhật (F3/F4/F5, ST-1291..1295)**: `vis-release-assets` từ chối lắp khi visup thật có khoá nhúng nhưng thiếu `--sign`; `visup self update --from-file/--url` chấp nhận `--sha256` tường minh làm neo khi chỉ có khoá nhúng (cảnh báo, không làm yếu manifest channel); chặn hạ cấp `update/self update` theo phiên bản trừ khi có `--allow-downgrade`.
 - **0.8-E diag/i18n (ST-1259..1296)**: gắn thêm `MsgId` cho nhiều trap runtime/interp (`ArgTypeMismatch`/`Arity`/`OverflowI64`/`NoMethod`/`NoField`/`IndexOutOfRange`/`CompareMismatch`/`TooManyElements`/`NameNotExist`) tại các điểm nóng còn sót, giữ nguyên câu Vi.
 
-## Hậu `v0.7.0` — trên `main` (chưa phát hành, 2026-12-16, `R184`/`VD-913..925`)
+## Hậu `v0.7.0` — đã gộp vào 0.8.0 (2026-12-16, `R184`/`VD-913..925`)
 
 > `API-STD = 461/29` (+4 hàm ST-975), `API-CODES = 59` (không đổi), `MsgId` 26 mẫu.
 > Sóng cứng hoá hậu phát hành ST-883..984 (70 commit ST), `VD-913..925`.

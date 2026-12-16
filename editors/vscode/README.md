@@ -8,7 +8,7 @@ Extension VS Code cho **ViScript `v0.8.0`**: tô màu TextMate + client LSP nố
 - `extension.js`: `LanguageClient` nối JSON-RPC tới `vis lsp --stdio` (completion gồm `std.*` và sau dấu `.`, hover, definition, references, rename, codeAction, semantic tokens, inlay hint, type definition, implementation, documentSymbol, codeLens kèm lệnh `vis.test.run`, foldingRange, workspaceSymbol, formatting, documentHighlight, selectionRange, signatureHelp, prepareRename và diagnostics). Hàm `resolveVisCommand()` ưu tiên `viscript.serverPath` (khi khác `vis`) → `$VIS_HOME/bin/vis(.exe)` → `~/.vis/bin/vis(.exe)` (mặc định) → `vis` trên `PATH`.
 - **Cài đặt từ phát hành**: tải `viscript-0.8.0.vsix` từ [GitHub Release `v0.8.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0) rồi chạy:
   ```sh
-  code --install-extension viscript-0.7.0.vsix
+  code --install-extension viscript-0.8.0.vsix
   ```
 - **Phát triển & kiểm định**: chạy `npm install` trong thư mục này rồi nhấn `F5` trong VS Code; kiểm định ngoại tuyến bằng `./bin/vis-vscode-check` và đóng gói `.vsix` tái lập SHA-256 bằng `./bin/vis-vscode-pack --verify`.
 - Server `vis` cần có trên `PATH`, hoặc cấu hình qua `viscript.serverPath`, hoặc cài bằng `visup` (xem [`docs/VISUP.md`](../../docs/VISUP.md)).

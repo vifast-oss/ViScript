@@ -1,4 +1,4 @@
-# Nâng cấp từ `0.7` lên `0.8` (bản nháp sống)
+# Nâng cấp từ `0.7` lên `0.8.0`
 
 `v0.8.0` là bản **sạch nợ và chín công thái học** trước `1.0` theo `VD-927`: phá vỡ tương thích
 `0.7` được phép khi nó bỏ mã tương thích cũ; **không giữ shim hay lệnh `vis migrate`** (A0 chốt
@@ -65,8 +65,15 @@ mơ hồ và đã có `registry`/`url` thay thế.
 - Bảng trần tài nguyên tập trung `vis_core::limits` (chuỗi/bytes/list, JSON/TOML depth, VM frames/iter,
   task nest, proc/fs/IO, bundle, REPL, regex/rand/sleep); các crate giữ alias tên cũ — không đổi giá trị.
 
-## 7. Đang/ sẽ làm (theo `VD-927`)
+## 7. `visup` / phát hành — ký Ed25519 và fail-closed (ST-1213..1229, F3/F4/F5)
 
-- `vis check --json` schema v2: thêm `"schema_version":2` đầu object (các khoá cũ giữ nguyên).
-- Cache v3 đã bỏ MAC lớp 2; còn lại: kiểm biên/hash/quyền (đã có nền ST-396/ST-907).
-- MsgId phủ đủ mã + 5 ngôn ngữ; chữ ký Ed25519 bắt buộc cho release/sparse. **Không làm `vis migrate`** (A0 chốt 2026-12-16: chưa có người dùng 0.7 cần shim; hướng dẫn sửa tay ở §1).
+- Kênh `visup-channel2` phát hành có `channel-stable.json.sig` (Ed25519). `install`/`update`/`check`/`self update` (đường manifest) xác minh chữ ký và từ chối khi thiếu/không hợp lệ; chỉ dùng `--allow-unsigned` tường minh cho kênh cục bộ/dev.
+- `visup self update --from-file/--url`: khi có khoá tường minh (`--key`/`VISUP_DIST_KEY`) bắt buộc `.sig` + xác minh Ed25519; khi chỉ có khoá nhúng, cần `--sha256` tường minh (neo thủ công, có cảnh báo) — không làm yếu xác minh manifest kênh.
+- `visup update`/`self update` mặc định **chặn hạ cấp**; dùng `--allow-downgrade` khi chủ đích hạ cấp.
+- Lắp gói phát hành: `bin/vis-release-assets --require-sign --sign` (fail-closed nếu thiếu chữ ký khi có khoá nhúng).
+- **Không làm `vis migrate`** (A0 chốt 2026-12-16: chưa có người dùng 0.7 cần shim; hướng dẫn sửa tay ở §1).
+
+## 8. Còn tiếp tục sau 0.8.0 (theo `VD-927`)
+
+- Mở rộng phủ MsgId/i18n cho toàn bộ mã chẩn đoán và 5 ngôn ngữ.
+- Tiếp tục cứng hoá cache/đường tải (kiểm biên/hash/quyền, chính sách key xoay vòng).

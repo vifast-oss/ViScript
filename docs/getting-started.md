@@ -22,8 +22,8 @@ Mở lại terminal mới (để nhận `PATH` mới; installer chọn `~/.zshrc
 cho terminal hiện tại, rồi kiểm tra:
 
 ```sh
-vis --version     # vis 0.7.0
-visup --version   # visup 0.7.0
+vis --version     # vis 0.8.0
+visup --version   # visup 0.8.0
 ```
 
 Cập nhật lên bản mới nhất bất cứ lúc nào: chạy lại một dòng cài đặt ở trên (installer

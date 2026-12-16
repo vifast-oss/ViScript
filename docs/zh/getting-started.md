@@ -80,7 +80,7 @@ vis run --lang zh hello.vis
 vis explain VS0412   # 解释错误代码
 ```
 
-## `v0.7.0` 的已知限制
+## `v0.8.0` 的已知限制
 
 - macOS 二进制尚未经 Apple 公证；如果 Gatekeeper 拦截了
   浏览器下载，请用以下命令清除 quarantine 隔离标记：

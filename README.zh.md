@@ -11,7 +11,7 @@
 
 **现代、安全且开箱即用的编程语言--语法简洁如 Python，静态类型检查如 Rust，并支持以越南语命名与给出诊断信息。**
 
-版本：**`v0.7.0`** · 当前公开版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
+版本：**`v0.8.0`** · 当前公开版本（2026-12-17） · 上一版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
 立即在网页上试用（playground、REPL、迷你游戏与 23 课导览）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 从 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
@@ -43,19 +43,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### 安装后检查
 
 ```sh
-vis --version     # vis 0.7.0
-visup --version   # visup 0.7.0 (+net-sig)
+vis --version     # vis 0.8.0
+visup --version   # visup 0.8.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 扩展（可选）
 
-从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.7.0</code></a> 下载 `viscript-0.7.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后）、跳转到定义，以及通过 `vis lsp` 即时报错：
+从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.8.0</code></a> 下载 `viscript-0.8.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后）、跳转到定义，以及通过 `vis lsp` 即时报错：
 
 ```sh
-code --install-extension viscript-0.7.0.vsix
+code --install-extension viscript-0.8.0.vsix
 ```
 
-> **离线安装或直接下载二进制：** 见 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.7.0</code></a> 的发行文件、[`docs/VISUP.md`](docs/VISUP.md) 说明，或[从源码编译](#编译从源码)。macOS 二进制尚未经 Apple 正式签名；若浏览器下载时被 Gatekeeper 拦截，请用 `xattr -d com.apple.quarantine <到-vis-的路径>` 清除隔离标记。
+> **离线安装或直接下载二进制：** 见 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.8.0</code></a> 的发行文件、[`docs/VISUP.md`](docs/VISUP.md) 说明，或[从源码编译](#编译从源码)。macOS 二进制尚未经 Apple 正式签名；若浏览器下载时被 Gatekeeper 拦截，请用 `xattr -d com.apple.quarantine <到-vis-的路径>` 清除隔离标记。
 
 ---
 
