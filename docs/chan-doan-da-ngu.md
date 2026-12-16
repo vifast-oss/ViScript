@@ -24,7 +24,7 @@
   không phải chẩn đoán của một chương trình cụ thể.
 - Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **30 mẫu**); renderer dịch **mẫu** đã biết
   cho `check`/`run` (TAP + JSON), `vis repl` (ST-1216), chẩn đoán lúc đóng gói của `vis bundle`
-  (ST-1217) và chẩn đoán parse của `vis doc` (ST-1218). Nay **53 điểm** phát runtime gắn `MsgId`/
+  (ST-1217), chẩn đoán parse của `vis doc` (ST-1218) và câu lỗi của `vis fmt` (ST-1220). Nay **53 điểm** phát runtime gắn `MsgId`/
   `.dich()` (`value_ops.rs` 19/19 + `kiem_sig` arity/sai kiểu 2 + `overflow()` VS0507 1 + 14 điểm
   chia/lấy dư VS0502 `DivByZero` + `TaskFailed` VS0506 2 + `SendClosed` VS0504 6 + `DeadlockKind`
   VS0505 6 + `BudgetExceeded` VS0510 3; ST-1219). Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu

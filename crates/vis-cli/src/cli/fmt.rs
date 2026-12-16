@@ -5,7 +5,10 @@ use crate::*;
 use std::process::ExitCode;
 
 mod ho_tro;
-use ho_tro::{diff_dong, tep_json, xuat_fmt_diff, xuat_fmt_json};
+use ho_tro::{
+    cau_loi_fmt, diff_dong, giai_quyet_lang_fmt, lang_fmt_tu, lang_seg, tep_json, xuat_fmt_diff,
+    xuat_fmt_json,
+};
 pub(crate) use ho_tro::{doc_stdin_bytes, doc_tep_chuoi, ghi_tep_nguyen_tu, TRAN_STDIN_BYTES};
 
 /// **ST-85**: đếm dòng lệch thụt lề của `.vish` theo chuẩn **4 × độ sâu khối**; `None` nếu tệp
@@ -79,7 +82,7 @@ fn dem_lech_thut_le(text: &str) -> Option<usize> {
 
 fn usage_fmt_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis fmt <tệp|thư-mục> | vis fmt --write <tệp|thư-mục…> | vis fmt --check [--json|--list|--diff|--stat] <tệp|thư-mục…> | vis fmt --indent-report <tệp|thư-mục…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command]");
+    s.push_str("dùng: vis fmt <tệp|thư-mục> | vis fmt --write <tệp|thư-mục…> | vis fmt --check [--json|--list|--diff|--stat] <tệp|thư-mục…> | vis fmt --indent-report <tệp|thư-mục…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] [--lang vi|en|ja|zh|ko]");
     s.push('\n');
     s.push_str("  vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command]: đọc UTF-8 từ stdin, in bản đã định dạng ra stdout; --mode chọn script (mặc định) hoặc command (buffer .vish); --check không in gì, thoát 0 (đã đúng) / 1 (cần sửa) / 2 (lỗi cú pháp); không nhận tệp");
     s.push('\n');
@@ -92,6 +95,8 @@ fn usage_fmt_text() -> String {
     s.push_str("  --normalize-space: opt-in (ST-401a/ADR-009); chuẩn hoá khoảng trắng biểu thức và gom dòng trống (chỉ Mode::Script); mặc định tắt, không đổi hành vi cũ");
     s.push('\n');
     s.push_str("  --normalize-use: opt-in (ST-879); chuẩn hoá/gom danh sách `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` (một dòng, sắp mục, khử trùng, gom tiền tố chung, giữ ranh giới visibility; chỉ Mode::Script); mặc định tắt");
+    s.push('\n');
+    s.push_str("  --lang vi|en|ja|zh|ko: dịch câu chẩn đoán cú pháp trong lỗi fmt (mặc định vi, hoặc VIS_LANG/[diagnostics].lang trong vis.toml)");
     s.push('\n');
     s
 }
@@ -200,6 +205,7 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
     let mut stat_ra = false;
     let mut normalize_space = false;
     let mut normalize_use = false;
+    let mut lang_cli: Option<vis_diag::Lang> = None;
     let mut che_do = Mode::Script;
     let mut da_mode = false;
     let mut i = 0;
@@ -215,6 +221,23 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
             "--stat" => stat_ra = true,
             "--normalize-space" => normalize_space = true,
             "--normalize-use" => normalize_use = true,
+            "--lang" => {
+                i += 1;
+                match args.get(i).and_then(|v| vis_diag::Lang::parse(v)) {
+                    Some(l) => lang_cli = Some(l),
+                    None => {
+                        eprintln!("vis fmt: `--lang` cần vi|en|ja|zh|ko");
+                        return usage_fmt();
+                    }
+                }
+            }
+            f if f.starts_with("--lang=") => match vis_diag::Lang::parse(&f["--lang=".len()..]) {
+                Some(l) => lang_cli = Some(l),
+                None => {
+                    eprintln!("vis fmt: `--lang` cần vi|en|ja|zh|ko");
+                    return usage_fmt();
+                }
+            },
             "--mode" => {
                 let Some(v) = args.get(i + 1) else {
                     eprintln!("vis fmt: --mode thiếu giá trị (script|command)");
@@ -301,6 +324,7 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
         eprintln!("vis fmt: --diff chỉ dùng với --check");
         return usage_fmt();
     }
+    let lang = giai_quyet_lang_fmt(lang_cli, std::path::Path::new("."));
     let doc_stdin = doc_stdin_bytes(TRAN_STDIN_BYTES).and_then(|raw| {
         String::from_utf8(raw).map_err(|_| {
             std::io::Error::new(
@@ -342,15 +366,16 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
     };
     match vis_fmt::format_mode_opts(&src, che_do, opts) {
         Err(e) => {
+            let cau = cau_loi_fmt(&e, lang);
             if stat_ra {
-                eprintln!("# {}", dong_chan_doan(e.code, e.line, e.col, &e.message));
+                eprintln!("# {}", dong_chan_doan(e.code, e.line, e.col, &cau));
                 return xuat_fmt_stat_stdin(false, true);
             }
             if json_ra {
-                let entry = tep_json("-", false, Some((e.code, e.line, e.col, &e.message)));
+                let entry = tep_json("-", false, Some((e.code, e.line, e.col, &cau)));
                 return xuat_fmt_json(&[entry], false, 2);
             }
-            eprintln!("# {}", dong_chan_doan(e.code, e.line, e.col, &e.message));
+            eprintln!("# {}", dong_chan_doan(e.code, e.line, e.col, &cau));
             ExitCode::from(2)
         }
         Ok(moi) if check => {
@@ -436,7 +461,11 @@ fn doc_va_dinh_dang(path: &std::path::Path, opts: vis_fmt::FmtOptions) -> KetQua
 
 /// **VD-270**: `vis fmt --check --json` trên danh sách đã gom/sắp — một entry mỗi tệp theo đúng
 /// thứ tự đó; thoát 2 nếu có lỗi đọc/cú pháp, ngược lại 1 nếu còn tệp cần sửa, 0 nếu sạch.
-fn xuat_fmt_json_tep(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> ExitCode {
+fn xuat_fmt_json_tep(
+    ds: &[std::path::PathBuf],
+    opts: vis_fmt::FmtOptions,
+    lang: vis_diag::Lang,
+) -> ExitCode {
     let mut entries: Vec<String> = Vec::with_capacity(ds.len());
     let mut co_loi = false;
     let mut can_sua = false;
@@ -452,11 +481,8 @@ fn xuat_fmt_json_tep(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> Ex
             }
             KetQuaDoc::ParseLoi(e) => {
                 co_loi = true;
-                entries.push(tep_json(
-                    &hien,
-                    false,
-                    Some((e.code, e.line, e.col, &e.message)),
-                ));
+                let cau = cau_loi_fmt(&e, lang);
+                entries.push(tep_json(&hien, false, Some((e.code, e.line, e.col, &cau))));
             }
             KetQuaDoc::DocLoi(msg) => {
                 co_loi = true;
@@ -479,7 +505,11 @@ fn xuat_fmt_json_tep(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> Ex
 /// mỗi dòng cho tệp cần sửa, không in gì khác; lỗi đọc/cú pháp ra stderr (luôn kèm tên tệp) và
 /// làm mã thoát thành 2. Thứ tự do nơi gom quyết định: đối số theo thứ tự người dùng, trong mỗi
 /// thư mục đã sắp đệ quy.
-fn xuat_fmt_list(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> ExitCode {
+fn xuat_fmt_list(
+    ds: &[std::path::PathBuf],
+    opts: vis_fmt::FmtOptions,
+    lang: vis_diag::Lang,
+) -> ExitCode {
     let mut ra = String::new();
     let mut co_loi = false;
     let mut can_sua = false;
@@ -493,10 +523,11 @@ fn xuat_fmt_list(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> ExitCo
             }
             KetQuaDoc::ParseLoi(e) => {
                 co_loi = true;
+                let cau = cau_loi_fmt(&e, lang);
                 eprintln!(
                     "# {}: {}",
                     path.display(),
-                    dong_chan_doan(e.code, e.line, e.col, &e.message)
+                    dong_chan_doan(e.code, e.line, e.col, &cau)
                 );
             }
             KetQuaDoc::DocLoi(e) => {
@@ -526,7 +557,11 @@ fn dong_fmt_stat(so_tep: usize, can_sua: usize, loi: usize) -> String {
 /// **VD-270**: `vis fmt --check --stat` trên danh sách đã gom/sắp — đếm **N** tệp đã kiểm,
 /// **M** tệp cần sửa, **K** lỗi đọc/cú pháp. Chỉ in đúng một dòng tổng hợp ra stdout; chi tiết
 /// lỗi ra stderr (luôn kèm tên tệp). Exit 0 (M=K=0) / 1 (M>0, K=0) / 2 (K>0).
-fn xuat_fmt_stat(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> ExitCode {
+fn xuat_fmt_stat(
+    ds: &[std::path::PathBuf],
+    opts: vis_fmt::FmtOptions,
+    lang: vis_diag::Lang,
+) -> ExitCode {
     let mut can_sua = 0usize;
     let mut loi = 0usize;
     for path in ds {
@@ -538,10 +573,11 @@ fn xuat_fmt_stat(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> ExitCo
             }
             KetQuaDoc::ParseLoi(e) => {
                 loi += 1;
+                let cau = cau_loi_fmt(&e, lang);
                 eprintln!(
                     "# {}: {}",
                     path.display(),
-                    dong_chan_doan(e.code, e.line, e.col, &e.message)
+                    dong_chan_doan(e.code, e.line, e.col, &cau)
                 );
             }
             KetQuaDoc::DocLoi(e) => {
@@ -594,6 +630,13 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
         Err(e) => {
             eprintln!("vis fmt: {e}");
             return ExitCode::from(2);
+        }
+    };
+    let lang_cli = match lang_fmt_tu(args) {
+        Ok(l) => l,
+        Err(()) => {
+            eprintln!("vis fmt: `--lang` cần vi|en|ja|zh|ko");
+            return usage_fmt();
         }
     };
     let normalize_space = args.iter().any(|a| a == "--normalize-space");
@@ -694,28 +737,41 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             return usage_fmt();
         }
     }
-    let loc: Vec<String> =
-        if json_ra || list_ra || diff_ra || stat_ra || normalize_space || normalize_use {
-            args.iter()
-                .filter(|a| {
-                    a.as_str() != "--json"
-                        && a.as_str() != "--list"
-                        && a.as_str() != "--diff"
-                        && a.as_str() != "--stat"
-                        && a.as_str() != "--normalize-space"
-                        && a.as_str() != "--normalize-use"
-                })
-                .cloned()
-                .collect()
-        } else {
-            Vec::new()
-        };
-    let args: &[String] =
-        if json_ra || list_ra || diff_ra || stat_ra || normalize_space || normalize_use {
-            &loc
-        } else {
-            args
-        };
+    let can_loc = json_ra
+        || list_ra
+        || diff_ra
+        || stat_ra
+        || normalize_space
+        || normalize_use
+        || lang_cli.is_some();
+    let loc: Vec<String> = if can_loc {
+        let mut out: Vec<String> = Vec::new();
+        let mut j = 0;
+        while j < args.len() {
+            let a = args[j].as_str();
+            if a == "--lang" {
+                j += 2;
+                continue;
+            }
+            if a.starts_with("--lang=") {
+                j += 1;
+                continue;
+            }
+            if matches!(
+                a,
+                "--json" | "--list" | "--diff" | "--stat" | "--normalize-space" | "--normalize-use"
+            ) {
+                j += 1;
+                continue;
+            }
+            out.push(args[j].clone());
+            j += 1;
+        }
+        out
+    } else {
+        Vec::new()
+    };
+    let args: &[String] = if can_loc { &loc } else { args };
     let (mode, files): (FmtMode, &[String]) = match args.first().map(String::as_str) {
         None => return usage_fmt(),
         Some("--write") => (FmtMode::Write, &args[1..]),
@@ -766,7 +822,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             nhom.sort_by(|a, b| a.0.cmp(&b.0));
             ds.extend(nhom.into_iter().map(|(p, _)| p));
         }
-        return xuat_fmt_stat(&ds, opts);
+        return xuat_fmt_stat(&ds, opts, lang_seg(&ds, lang_cli));
     }
     if diff_ra {
         let mut ds: Vec<std::path::PathBuf> = Vec::new();
@@ -775,7 +831,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             nhom.sort_by(|a, b| a.0.cmp(&b.0));
             ds.extend(nhom.into_iter().map(|(p, _)| p));
         }
-        return xuat_fmt_diff(&ds, opts);
+        return xuat_fmt_diff(&ds, opts, lang_seg(&ds, lang_cli));
     }
     if list_ra {
         let mut ds: Vec<std::path::PathBuf> = Vec::new();
@@ -784,7 +840,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             nhom.sort_by(|a, b| a.0.cmp(&b.0));
             ds.extend(nhom.into_iter().map(|(p, _)| p));
         }
-        return xuat_fmt_list(&ds, opts);
+        return xuat_fmt_list(&ds, opts, lang_seg(&ds, lang_cli));
     }
     if json_ra {
         let mut ds: Vec<std::path::PathBuf> = Vec::new();
@@ -793,13 +849,14 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
             nhom.sort_by(|a, b| a.0.cmp(&b.0));
             ds.extend(nhom.into_iter().map(|(p, _)| p));
         }
-        return xuat_fmt_json_tep(&ds, opts);
+        return xuat_fmt_json_tep(&ds, opts, lang_seg(&ds, lang_cli));
     }
     let mut ds: Vec<(std::path::PathBuf, bool)> =
         gom_theo_doi_so(files).into_iter().flatten().collect();
     ds.retain(|(p, tu_nguon)| *tu_nguon || la_input_co_y(p));
     ds.sort_by(|a, b| a.0.cmp(&b.0));
     let ds: Vec<std::path::PathBuf> = ds.into_iter().map(|(p, _)| p).collect();
+    let lang = lang_seg(&ds, lang_cli);
     // **#183**: chỉ cần nêu tên tệp khi chạy **nhiều** tệp — ca một tệp giữ định dạng cũ
     // (`# VS0201 …`) để không đổi chẩn đoán/golden hiện hành.
     let nhieu_tep = ds.len() > 1;
@@ -848,11 +905,8 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
                 } else {
                     String::new()
                 };
-                eprintln!(
-                    "# {}{}",
-                    tien,
-                    dong_chan_doan(e.code, e.line, e.col, &e.message)
-                );
+                let cau = cau_loi_fmt(&e, lang);
+                eprintln!("# {}{}", tien, dong_chan_doan(e.code, e.line, e.col, &cau));
                 co_loi = true;
                 continue;
             }

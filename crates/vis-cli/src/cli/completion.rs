@@ -159,6 +159,7 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--mode",
             "--normalize-space",
             "--normalize-use",
+            "--lang",
             "-p",
             "--package",
             "--offline",

@@ -77,7 +77,11 @@ pub(super) fn diff_dong(src: &str, moi: &str) -> Option<String> {
 }
 
 /// **VD-270**: `vis fmt --check --diff` — in unified diff cho từng tệp cần sửa.
-pub(super) fn xuat_fmt_diff(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions) -> ExitCode {
+pub(super) fn xuat_fmt_diff(
+    ds: &[std::path::PathBuf],
+    opts: vis_fmt::FmtOptions,
+    lang: vis_diag::Lang,
+) -> ExitCode {
     let mut ra = String::new();
     let mut co_loi = false;
     let mut can_sua = false;
@@ -96,10 +100,11 @@ pub(super) fn xuat_fmt_diff(ds: &[std::path::PathBuf], opts: vis_fmt::FmtOptions
             }
             KetQuaDoc::ParseLoi(e) => {
                 co_loi = true;
+                let cau = cau_loi_fmt(&e, lang);
                 eprintln!(
                     "# {}: {}",
                     path.display(),
-                    dong_chan_doan(e.code, e.line, e.col, &e.message)
+                    dong_chan_doan(e.code, e.line, e.col, &cau)
                 );
             }
             KetQuaDoc::DocLoi(e) => {
@@ -225,6 +230,76 @@ pub(crate) fn ghi_tep_nguyen_tu(path: &std::path::Path, data: &[u8]) -> Result<(
         let _ = d.sync_all();
     }
     Ok(())
+}
+
+/// Ngôn ngữ cho loạt tệp: mốc là tệp đầu (nếu có), không thì cwd.
+pub(super) fn lang_seg(ds: &[std::path::PathBuf], cli: Option<vis_diag::Lang>) -> vis_diag::Lang {
+    let moc = ds
+        .first()
+        .map(|p| p.as_path())
+        .unwrap_or_else(|| std::path::Path::new("."));
+    giai_quyet_lang_fmt(cli, moc)
+}
+
+/// **ST-1220** — câu chẩn đoán của `FmtError` theo `lang`: có `MsgId` ⇒ mẫu kèm tham số;
+/// không ⇒ câu ngắn sổ mã bản địa (mất chi tiết, như `check`/`run`); `Vi` giữ nguyên văn byte.
+pub(super) fn cau_loi_fmt(e: &vis_fmt::FmtError, lang: vis_diag::Lang) -> String {
+    if lang == vis_diag::Lang::Vi {
+        return e.message.clone();
+    }
+    let Some(code) = vis_diag::lookup_str(e.code) else {
+        return e.message.clone();
+    };
+    let id = e.msg_id.as_deref().and_then(|ten| {
+        vis_diag::ALL_MSG_IDS
+            .iter()
+            .copied()
+            .find(|id| format!("{id:?}") == ten)
+    });
+    vis_diag::render_chi_tiet(code, id, &e.args, lang, &e.message)
+}
+
+/// **ST-1220** — `--lang` của `vis fmt`: `--lang > VIS_LANG > [diagnostics] lang > vi`.
+pub(super) fn lang_fmt_tu(args: &[String]) -> Result<Option<vis_diag::Lang>, ()> {
+    let mut i = 0;
+    while i < args.len() {
+        let a = args[i].as_str();
+        if a == "--lang" {
+            return args
+                .get(i + 1)
+                .and_then(|v| vis_diag::Lang::parse(v))
+                .map(Some)
+                .ok_or(());
+        }
+        if let Some(v) = a.strip_prefix("--lang=") {
+            return vis_diag::Lang::parse(v).map(Some).ok_or(());
+        }
+        i += 1;
+    }
+    Ok(None)
+}
+
+pub(super) fn giai_quyet_lang_fmt(
+    cli: Option<vis_diag::Lang>,
+    moc: &std::path::Path,
+) -> vis_diag::Lang {
+    if let Some(l) = cli {
+        return l;
+    }
+    if let Some(l) = std::env::var("VIS_LANG")
+        .ok()
+        .and_then(|v| vis_diag::Lang::parse(&v))
+    {
+        return l;
+    }
+    let abs = if moc.is_absolute() {
+        moc.to_path_buf()
+    } else {
+        std::env::current_dir()
+            .map(|d| d.join(moc))
+            .unwrap_or_else(|_| moc.to_path_buf())
+    };
+    crate::cli::check::lang_tu_duong(&abs).unwrap_or(vis_diag::Lang::Vi)
 }
 
 #[cfg(test)]

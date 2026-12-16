@@ -206,9 +206,13 @@ vis fmt --check --list src/      # chỉ in tệp cần sửa
 vis fmt --indent-report src/     # báo cáo thụt lề từng tệp
 vis fmt --stdin --mode command < app.vish
 vis fmt --check --normalize-use src/    # chuẩn hoá/gom use/from/pub use (opt-in)
+vis fmt --lang en app.vis               # câu lỗi cú pháp dịch sang tiếng Anh
 ```
 
 Mặc định: NFC, CRLF→LF, tab→4 dấu cách, bỏ khoảng trắng cuối dòng, đúng một newline cuối.
+`--lang vi|en|ja|zh|ko` (hoặc `VIS_LANG`, `[diagnostics] lang` trong `vis.toml`) dịch câu chẩn
+đoán cú pháp trong lỗi `fmt` (cả text, `--json` và `--stdin`); thứ tự `--lang` > `VIS_LANG` >
+`vis.toml` > `vi`; mặc định `vi` nguyên văn byte-identical (ST-1220).
 `--normalize-space` (opt-in) chuẩn hoá thêm khoảng trắng biểu thức; không truyền thì giữ
 nguyên. `--normalize-use` (opt-in) sắp xếp/khử trùng và gom danh sách `use`/`from`/`pub use`/
 `pub from`/`pub(pkg) use`/`pub(pkg) from` (giữ ranh giới visibility, giữ node có chú thích bên

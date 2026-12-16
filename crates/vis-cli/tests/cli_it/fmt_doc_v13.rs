@@ -513,3 +513,65 @@ fn st1218_doc_lang_chan_doan_parse_va_du_an() {
     let _ = std::fs::remove_dir_all(&d);
     let _ = std::fs::remove_dir_all(&d2);
 }
+
+// ---------------------------------------------------------------------------
+// **ST-1220** — `vis fmt --lang` / `VIS_LANG` / `[diagnostics] lang`.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn st1220_fmt_lang_file_stdin_json_va_toml() {
+    let d = tmp_dir("fmtlang");
+    std::fs::write(d.join("bad.vis"), "fn a(\n").unwrap();
+    // Mặc định Vi giữ nguyên văn parser.
+    let (c, _o, e) = vis(&d, &["fmt", "bad.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("VS0201"), "{e}");
+    let (c, _o, e) = vis(&d, &["fmt", "--lang", "en", "bad.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("syntax error"), "--lang en: {e}");
+    assert!(!e.contains("mong định danh"), "--lang en: {e}");
+    let (c, _o, e) = vis_env(&d, &["fmt", "bad.vis"], &[("VIS_LANG", "en")]);
+    assert_eq!(c, 2, "{e}");
+    assert!(
+        e.contains("syntax error") && !e.contains("mong định danh"),
+        "{e}"
+    );
+    let (c, _o, e) = vis(&d, &["fmt", "--lang", "xx", "bad.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("--lang") && e.contains("vi|en|ja|zh|ko"), "{e}");
+    // JSON dùng cùng câu đã dịch.
+    let (c, o, _e) = vis(&d, &["fmt", "--check", "--json", "--lang", "en", "bad.vis"]);
+    assert_eq!(c, 2, "{o}");
+    assert!(o.contains("syntax error"), "{o}");
+    assert!(!o.contains("mong định danh"), "{o}");
+    // stdin: --lang en dịch, --lang=xx exit 2.
+    let (c, _o, e) = vis_stdin(&d, &["fmt", "--stdin", "--lang", "en"], "fn a(\n");
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("syntax error"), "stdin en: {e}");
+    let (c, _o, e) = vis_stdin(&d, &["fmt", "--stdin", "--lang=xx"], "fn a():\n    1\n");
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("--lang"), "{e}");
+    // vis.toml lang=en; CLI --lang vi thắng.
+    std::fs::write(
+        d.join("vis.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[diagnostics]\nlang = \"en\"\n",
+    )
+    .unwrap();
+    let (c, _o, e) = vis(&d, &["fmt", "bad.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("syntax error"), "toml en: {e}");
+    let (c, _o, e) = vis(&d, &["fmt", "--lang", "vi", "bad.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("mong định danh"), "CLI vi thắng: {e}");
+    // Không path trong dự án: `--lang en` được nhận giá trị, không bị coi là tệp.
+    std::fs::write(d.join("ok.vis"), "pub fn a() -> int:\n    1\n").unwrap();
+    let (c, o, e) = vis(&d, &["fmt", "--check", "--lang", "en"]);
+    assert_eq!(c, 2, "stderr: {e}");
+    assert!(e.contains("syntax error"), "dịch khi không path: {e}");
+    assert!(!o.contains("không đọc được"), "{o}{e}");
+    assert!(
+        !e.contains("không đọc được: en") && !e.contains("/en:"),
+        "không coi `en` là tệp: {e}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
