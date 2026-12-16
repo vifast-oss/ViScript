@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-404c (ADR-011 Pha 2)** — update, self update/uninstall, cache clean.
 
-use crate::{archive, home, net, settings, sha, sig, store};
+use crate::{archive, home, manifest, net, settings, sha, sig, store};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -15,10 +15,12 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
     let mut dist_server: Option<String> = None;
     let mut keys: Vec<String> = Vec::new();
     let mut allow_unsigned = false;
+    let mut allow_downgrade = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--allow-unsigned" => allow_unsigned = true,
+            "--allow-downgrade" => allow_downgrade = true,
             "--dist-server" => {
                 i += 1;
                 if i >= args.len() {
@@ -97,6 +99,18 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
             return ExitCode::from(1);
         }
     };
+    // F5: chặn hạ cấp kênh theo baseline toolchain mặc định (fail-closed khi có mốc).
+    if !allow_downgrade {
+        if let Some(cur) = st.default_toolchain.as_deref() {
+            if manifest::la_version_hop_le(cur) && manifest::la_ha_cap(&manifest.version, cur) {
+                eprintln!(
+                    "visup: từ chối hạ cấp kênh `{}` từ {cur} xuống {} (dùng --allow-downgrade nếu thật sự cần)",
+                    spec, manifest.version
+                );
+                return ExitCode::from(1);
+            }
+        }
+    }
     let target = home::host_target();
     let t = match manifest.targets.get(target) {
         Some(t) => t,
@@ -394,10 +408,12 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
     let mut dist_server: Option<String> = None;
     let mut keys: Vec<String> = Vec::new();
     let mut allow_unsigned = false;
+    let mut allow_downgrade = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--allow-unsigned" => allow_unsigned = true,
+            "--allow-downgrade" => allow_downgrade = true,
             "--from-file" => {
                 i += 1;
                 if i >= args.len() {
@@ -596,6 +612,17 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
                 return ExitCode::from(1);
             }
         };
+        // F5: chặn hạ cấp self-update (baseline = phiên bản visup đang chạy).
+        if !allow_downgrade {
+            let cur = env!("CARGO_PKG_VERSION");
+            if manifest::la_ha_cap(&manifest.version, cur) {
+                eprintln!(
+                    "visup: từ chối hạ cấp self update từ {cur} xuống {} (dùng --allow-downgrade nếu thật sự cần)",
+                    manifest.version
+                );
+                return ExitCode::from(1);
+            }
+        }
         let target = home::host_target();
         let Some(t) = manifest.targets.get(target) else {
             eprintln!("visup: channel `stable` không có target `{target}`");

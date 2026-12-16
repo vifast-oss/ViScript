@@ -85,6 +85,10 @@ pub fn kiem_ten_tep_an_toan(name: &str) -> Result<(), String> {
 
 /// **ST-887**: SemVer-lite `X.Y.Z[-pre][+build]` (thuần std, không dep mới).
 pub fn la_version_hop_le(v: &str) -> bool {
+    parse_version(v).is_some()
+}
+
+fn parse_version(v: &str) -> Option<([u64; 3], Option<String>)> {
     let (rest, build) = match v.split_once('+') {
         Some((a, b)) => (a, Some(b)),
         None => (v, None),
@@ -93,27 +97,59 @@ pub fn la_version_hop_le(v: &str) -> bool {
         if b.split('.')
             .any(|s| s.is_empty() || !s.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-'))
         {
-            return false;
+            return None;
         }
     }
     let (core, pre) = match rest.split_once('-') {
-        Some((a, b)) => (a, Some(b)),
+        Some((a, b)) => (a, Some(b.to_string())),
         None => (rest, None),
     };
-    if let Some(p) = pre {
+    if let Some(p) = pre.as_deref() {
         if p.split('.')
             .any(|s| s.is_empty() || !s.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-'))
         {
-            return false;
+            return None;
         }
     }
     let parts: Vec<&str> = core.split('.').collect();
     if parts.len() != 3 {
-        return false;
+        return None;
     }
-    parts.iter().all(|p| {
-        !p.is_empty() && p.bytes().all(|c| c.is_ascii_digit()) && (*p == "0" || !p.starts_with('0'))
+    let mut nums = [0u64; 3];
+    for (i, p) in parts.iter().enumerate() {
+        if p.is_empty()
+            || !p.bytes().all(|c| c.is_ascii_digit())
+            || (*p != "0" && p.starts_with('0'))
+        {
+            return None;
+        }
+        nums[i] = p.parse().ok()?;
+    }
+    Some((nums, pre))
+}
+
+/// So sánh SemVer-lite (F5): trả `Some(Ordering)` khi cả hai hợp lệ.
+pub fn so_sanh_version(a: &str, b: &str) -> Option<std::cmp::Ordering> {
+    let (na, pa) = parse_version(a)?;
+    let (nb, pb) = parse_version(b)?;
+    let o = na.cmp(&nb);
+    if o != std::cmp::Ordering::Equal {
+        return Some(o);
+    }
+    Some(match (pa, pb) {
+        (None, None) => std::cmp::Ordering::Equal,
+        (Some(_), None) => std::cmp::Ordering::Less, // pre-release < release
+        (None, Some(_)) => std::cmp::Ordering::Greater,
+        (Some(a), Some(b)) => a.cmp(&b),
     })
+}
+
+/// F5: true nếu `target` thấp hơn `current` (downgrade).
+pub fn la_ha_cap(target: &str, current: &str) -> bool {
+    matches!(
+        so_sanh_version(target, current),
+        Some(std::cmp::Ordering::Less)
+    )
 }
 
 fn kiem_khoa(
