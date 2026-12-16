@@ -671,8 +671,14 @@ mod tests {
             k, "75e96d0df240915332478d46a612fe12fb0ed16d3b12cb50703ab6177bb0d935",
             "ST-1018: cache sinh trước tiền tố độ dài khoá không được tái dùng"
         );
-        assert_eq!(
+        // **SỬA KÈM LÝ DO (ST-1214, 2026-12-16)**: xoá `path.is_abs` + API Result/Option mới ⇒
+        // nhãn `-st1214pathabs` đổi khoá **có chủ ý** (VD-129).
+        assert_ne!(
             k, "90f5aa1329929e1251449458e3d10768b8afb57e2615dd16e16b4b355aa52d33",
+            "ST-1214: cache sinh trước xoá path.is_abs không được tái dùng"
+        );
+        assert_eq!(
+            k, "98c335c162f77920d91016d1a3601444d9b53ba97194325b7aa293c245fd4ec7",
             "khoá cache đã đổi — VD-129: đổi khoá là thay đổi **có chủ ý**, phải ghim lại kèm VD"
         );
         assert_eq!(vis_bytecode::fee::VERSION, 4);
