@@ -775,6 +775,15 @@ fn st1233_ket_qua_task_khong_sendable_lang() {
             !en.2.contains("không Sendable"),
             "{nhan} en còn Việt: {en:?}"
         );
+        let mut cj = a.clone();
+        cj.push("--lang");
+        cj.push("ja");
+        let ja = vis(&cj);
+        assert_eq!(ja.0, 101, "{nhan} ja: {ja:?}");
+        assert!(
+            ja.2.contains("タスク結果は送信できません") && ja.2.contains("ストリーム"),
+            "{nhan} ja: {ja:?}"
+        );
     }
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -790,7 +799,7 @@ fn st1236_assertdiff_lang_moi_ho() {
             "độ dài trái 3 ≠ phải 2",
         ),
         (
-            "map",
+            "record-anon",
             "fn main():\n    assert_eq({a: 1}, {a: 1, b: 2})\n",
             "missing on the left",
             "thiếu ở trái",

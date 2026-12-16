@@ -81,7 +81,8 @@ pub enum MsgId {
     CrossWorkerWrite,
     /// `[kind, ctx, detail]` — VS0508 giá trị không Sendable; `kind ∈ {range,stream,closure}`,
     /// `ctx ∈ {arg,snapshot_sym,snapshot_global,send,send_timeout,spawnfn,result}`,
-    /// `detail` = tên biến/chỉ số toàn cục hoặc `""`.
+    /// `detail` = tên biến (snapshot_sym) / chỉ số toàn cục (snapshot_global) / tên tác vụ
+    /// (result) / `""` (các ctx còn lại).
     NotSendable,
     /// `[kind, detail, shown]` — `VS0501` assert đơn giản (`kind ∈ {assert, assert_err}`):
     /// `detail` = thông điệp người dùng (rỗng nếu không có), `shown` = giá trị `Ok(...)`
@@ -763,6 +764,17 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 _ => return fallback.to_string(),
             };
             if args.len() != 5 + 5 * count || (kind == "assert_ne" && count != 0) {
+                return fallback.to_string();
+            }
+            // `truncated` chỉ thật khi đủ 8 mục (MAX_DIFF ở emitter); lệch ⇒ args hỏng.
+            if truncated && count != 8 {
+                return fallback.to_string();
+            }
+            // Token `len` bắt buộc hai độ dài là số (ngang hàng `bytes` ở dưới).
+            if args[5..].as_chunks::<5>().0.iter().any(|rec| {
+                rec[0] == "len"
+                    && (rec[2].parse::<usize>().is_err() || rec[3].parse::<usize>().is_err())
+            }) {
                 return fallback.to_string();
             }
             let suffix = if detail.is_empty() {
