@@ -51,9 +51,40 @@ fn trap(msg: impl Into<String>, span: Span) -> Abort {
     Abort::Trap(Trap::new(RT, msg, span))
 }
 
+/// **ST-1240** — như `trap` nhưng gắn `MsgId::Arity` (câu Vi giữ nguyên làm fallback).
+fn trap_arity(name: &str, want: &str, got: usize, msg: impl Into<String>, span: Span) -> Abort {
+    Abort::Trap(Trap::new(RT, msg, span).dich(
+        vis_diag::MsgId::Arity,
+        [name.to_string(), want.to_string(), got.to_string()],
+    ))
+}
+
+/// **ST-1240** — như `trap` nhưng gắn `MsgId::ArgTypeMismatch`.
+#[allow(clippy::too_many_arguments)]
+fn trap_argtype(
+    name: &str,
+    pos: usize,
+    want: &str,
+    shown: String,
+    msg: impl Into<String>,
+    span: Span,
+) -> Abort {
+    Abort::Trap(Trap::new(RT, msg, span).dich(
+        vis_diag::MsgId::ArgTypeMismatch,
+        [name.to_string(), pos.to_string(), want.to_string(), shown],
+    ))
+}
+
 fn chans_tu_value(v: Value, ten: &str, span: Span) -> Result<Vec<Rc<RefCell<Chan>>>, Abort> {
-    let Value::List(xs) = v else {
-        return Err(trap(format!("`{ten}` cần `list[Chan[T]]`"), span));
+    let Value::List(xs) = &v else {
+        return Err(trap_argtype(
+            ten,
+            1,
+            "list[Chan[T]]",
+            v.show(),
+            format!("`{ten}` cần `list[Chan[T]]`"),
+            span,
+        ));
     };
     if xs.is_empty() {
         return Err(trap(
@@ -62,11 +93,15 @@ fn chans_tu_value(v: Value, ten: &str, span: Span) -> Result<Vec<Rc<RefCell<Chan
         ));
     }
     let mut out = Vec::with_capacity(xs.len());
-    for x in xs.iter().cloned() {
+    for (idx, x) in xs.iter().cloned().enumerate() {
         match x {
             Value::Chan(c) => out.push(c),
             other => {
-                return Err(trap(
+                return Err(trap_argtype(
+                    ten,
+                    idx + 1,
+                    "Chan[T]",
+                    other.show(),
                     format!(
                         "`{ten}`: phần tử kênh phải `Chan[T]`, được `{}`",
                         other.show()
@@ -79,9 +114,19 @@ fn chans_tu_value(v: Value, ten: &str, span: Span) -> Result<Vec<Rc<RefCell<Chan
     Ok(out)
 }
 
-fn ms_tu_value(v: Value, ten: &str, span: Span) -> Result<i64, Abort> {
-    let Value::Int(ms) = v else {
-        return Err(trap(format!("`{ten}`: `ms` phải `int`"), span));
+fn ms_tu_value(v: Value, ten: &str, pos: usize, span: Span) -> Result<i64, Abort> {
+    let ms = match &v {
+        Value::Int(ms) => *ms,
+        other => {
+            return Err(trap_argtype(
+                ten,
+                pos,
+                "int",
+                other.show(),
+                format!("`{ten}`: `ms` phải `int`"),
+                span,
+            ))
+        }
     };
     if ms < 0 {
         return Err(trap(
@@ -100,48 +145,103 @@ pub(crate) fn call(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span
             span,
         ));
     }
+    let tong = args.len();
     let mut it = args.into_iter();
     let Some(chans_v) = it.next() else {
-        return Err(trap(format!("`{name}` thiếu danh sách kênh"), span));
+        return Err(trap_arity(
+            name,
+            "1",
+            0,
+            format!("`{name}` thiếu danh sách kênh"),
+            span,
+        ));
     };
     let chans = chans_tu_value(chans_v, name, span)?;
     match name {
         "select_recv" => {
             if it.next().is_some() {
-                return Err(trap("`select_recv` nhận 1 đối số", span));
+                return Err(trap_arity(
+                    name,
+                    "1",
+                    tong,
+                    "`select_recv` nhận 1 đối số",
+                    span,
+                ));
             }
             chon(host, &chans, false, None, None, span)
         }
         "select_recv_timeout" => {
             let Some(ms_v) = it.next() else {
-                return Err(trap("`select_recv_timeout` thiếu `ms`", span));
+                return Err(trap_arity(
+                    name,
+                    "2",
+                    tong,
+                    "`select_recv_timeout` thiếu `ms`",
+                    span,
+                ));
             };
             if it.next().is_some() {
-                return Err(trap("`select_recv_timeout` nhận 2 đối số", span));
+                return Err(trap_arity(
+                    name,
+                    "2",
+                    tong,
+                    "`select_recv_timeout` nhận 2 đối số",
+                    span,
+                ));
             }
-            let ms = ms_tu_value(ms_v, name, span)?;
+            let ms = ms_tu_value(ms_v, name, 2, span)?;
             chon(host, &chans, false, Some(ms), None, span)
         }
         "select_send" => {
             let Some(v) = it.next() else {
-                return Err(trap("`select_send` thiếu giá trị gửi", span));
+                return Err(trap_arity(
+                    name,
+                    "2",
+                    tong,
+                    "`select_send` thiếu giá trị gửi",
+                    span,
+                ));
             };
             if it.next().is_some() {
-                return Err(trap("`select_send` nhận 2 đối số", span));
+                return Err(trap_arity(
+                    name,
+                    "2",
+                    tong,
+                    "`select_send` nhận 2 đối số",
+                    span,
+                ));
             }
             chon(host, &chans, true, None, Some(v), span)
         }
         "select_send_timeout" => {
             let Some(v) = it.next() else {
-                return Err(trap("`select_send_timeout` thiếu giá trị gửi", span));
+                return Err(trap_arity(
+                    name,
+                    "3",
+                    tong,
+                    "`select_send_timeout` thiếu giá trị gửi",
+                    span,
+                ));
             };
             let Some(ms_v) = it.next() else {
-                return Err(trap("`select_send_timeout` thiếu `ms`", span));
+                return Err(trap_arity(
+                    name,
+                    "3",
+                    tong,
+                    "`select_send_timeout` thiếu `ms`",
+                    span,
+                ));
             };
             if it.next().is_some() {
-                return Err(trap("`select_send_timeout` nhận 3 đối số", span));
+                return Err(trap_arity(
+                    name,
+                    "3",
+                    tong,
+                    "`select_send_timeout` nhận 3 đối số",
+                    span,
+                ));
             }
-            let ms = ms_tu_value(ms_v, name, span)?;
+            let ms = ms_tu_value(ms_v, name, 3, span)?;
             chon(host, &chans, true, Some(ms), Some(v), span)
         }
         _ => Err(trap(format!("builtin `{name}` không phải select"), span)),

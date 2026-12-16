@@ -47,7 +47,7 @@ pub(crate) fn method(
     match name {
         "send" => {
             let Some(v) = args.into_iter().next() else {
-                return Err(trap(RT, "`send` cần 1 đối số", span));
+                return Err(trap_arity("send", "1", 0, "`send` cần 1 đối số", span));
             };
             if rendezvous {
                 send_rendezvous(host, c, v, span)
@@ -96,6 +96,30 @@ pub(crate) fn method(
 
 fn trap(code: &'static vis_diag::Code, msg: impl Into<String>, span: Span) -> Abort {
     Abort::Trap(Trap::new(code, msg, span))
+}
+
+/// **ST-1240** — trap arity kèm `MsgId::Arity` (câu Vi giữ nguyên làm fallback).
+fn trap_arity(name: &str, want: &str, got: usize, msg: impl Into<String>, span: Span) -> Abort {
+    Abort::Trap(Trap::new(RT, msg, span).dich(
+        vis_diag::MsgId::Arity,
+        [name.to_string(), want.to_string(), got.to_string()],
+    ))
+}
+
+/// **ST-1240** — trap sai kiểu đối số kèm `MsgId::ArgTypeMismatch`.
+#[allow(clippy::too_many_arguments)]
+fn trap_argtype(
+    name: &str,
+    pos: usize,
+    want: &str,
+    shown: String,
+    msg: impl Into<String>,
+    span: Span,
+) -> Abort {
+    Abort::Trap(Trap::new(RT, msg, span).dich(
+        vis_diag::MsgId::ArgTypeMismatch,
+        [name.to_string(), pos.to_string(), want.to_string(), shown],
+    ))
 }
 
 fn trap_send_closed(msg: impl Into<String>, span: Span) -> Abort {
@@ -481,9 +505,29 @@ fn tham_so_timeout(
     name: &str,
     span: Span,
 ) -> Result<(i64, Option<Value>), Abort> {
+    let tong = args.len();
     let mut it = args.into_iter();
-    let Some(Value::Int(ms)) = it.next() else {
-        return Err(trap(RT, format!("`{name}` cần đối số đầu `ms: int`"), span));
+    let ms = match it.next() {
+        Some(Value::Int(ms)) => ms,
+        Some(other) => {
+            return Err(trap_argtype(
+                name,
+                1,
+                "int",
+                other.show(),
+                format!("`{name}` cần đối số đầu `ms: int`"),
+                span,
+            ))
+        }
+        None => {
+            return Err(trap_arity(
+                name,
+                "1",
+                0,
+                format!("`{name}` cần đối số đầu `ms: int`"),
+                span,
+            ))
+        }
     };
     if ms < 0 {
         return Err(trap(
@@ -494,14 +538,26 @@ fn tham_so_timeout(
     }
     let v = if send {
         let Some(v) = it.next() else {
-            return Err(trap(RT, format!("`{name}` cần giá trị gửi"), span));
+            return Err(trap_arity(
+                name,
+                "2",
+                tong,
+                format!("`{name}` cần giá trị gửi"),
+                span,
+            ));
         };
         Some(v)
     } else {
         None
     };
     if it.next().is_some() {
-        return Err(trap(RT, format!("`{name}` nhận quá nhiều đối số"), span));
+        return Err(trap_arity(
+            name,
+            if send { "2" } else { "1" },
+            tong,
+            format!("`{name}` nhận quá nhiều đối số"),
+            span,
+        ));
     }
     Ok((ms, v))
 }
@@ -823,7 +879,7 @@ fn method_shared(
     match name {
         "send" => {
             let Some(v) = args.into_iter().next() else {
-                return Err(trap(RT, "`send` cần 1 đối số", span));
+                return Err(trap_arity("send", "1", 0, "`send` cần 1 đối số", span));
             };
             // **ST-1226**: lỗi `to_send` mang "(VS0508)" trong chữ ⇒ mã trap cũng phải là
             // `NOT_SENDABLE` (nhất quán với spawn guard ở `builtin/goi.rs`), không phải `RT`.
@@ -840,8 +896,10 @@ fn method_shared(
         },
         "send_timeout" => {
             if args.len() != 2 {
-                return Err(trap(
-                    RT,
+                return Err(trap_arity(
+                    "send_timeout",
+                    "2",
+                    args.len(),
                     "`send_timeout` cần 2 đối số (timeout_ms, value)",
                     span,
                 ));
@@ -852,7 +910,14 @@ fn method_shared(
             let ms_v = it.next().unwrap();
             let v = it.next().unwrap();
             let Value::Int(ms) = ms_v else {
-                return Err(trap(RT, "`send_timeout` cần timeout_ms là int (ms)", span));
+                return Err(trap_argtype(
+                    "send_timeout",
+                    1,
+                    "int",
+                    ms_v.show(),
+                    "`send_timeout` cần timeout_ms là int (ms)",
+                    span,
+                ));
             };
             if ms < 0 {
                 return Err(trap(RT, "`send_timeout` cần timeout_ms >= 0", span));
@@ -867,10 +932,23 @@ fn method_shared(
         }
         "recv_timeout" => {
             let Some(ms_v) = args.into_iter().next() else {
-                return Err(trap(RT, "`recv_timeout` cần 1 đối số (timeout_ms)", span));
+                return Err(trap_arity(
+                    "recv_timeout",
+                    "1",
+                    0,
+                    "`recv_timeout` cần 1 đối số (timeout_ms)",
+                    span,
+                ));
             };
             let Value::Int(ms) = ms_v else {
-                return Err(trap(RT, "`recv_timeout` cần timeout_ms là int (ms)", span));
+                return Err(trap_argtype(
+                    "recv_timeout",
+                    1,
+                    "int",
+                    ms_v.show(),
+                    "`recv_timeout` cần timeout_ms là int (ms)",
+                    span,
+                ));
             };
             if ms < 0 {
                 return Err(trap(RT, "`recv_timeout` cần timeout_ms >= 0", span));

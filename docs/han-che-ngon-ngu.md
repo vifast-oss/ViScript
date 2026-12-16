@@ -219,7 +219,7 @@ lặp lại.
 
 - `vis check file.vis` in TAP; `vis run file.vis` in lỗi kèm mã `VSxxxx`.
 - `--lang vi|en|ja|zh|ko` đổi **câu chẩn đoán** của `check`/`run`/`repl`/`bundle`/`doc` cho 37 mẫu `MsgId`
-  (71 điểm phát runtime gắn `.dich()` theo `docs/cli.md`), và `cause`/`fix` khi `check --json --with-help`;
+  (93 điểm phát runtime gắn `.dich()` theo `docs/cli.md`), và `cause`/`fix` khi `check --json --with-help`;
   mặc định `vi` byte-identical. Thứ tự: `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (`ST-825`).
 - `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja|zh|ko|all` đổi ngôn ngữ.
 - **Trap runtime** (`VS05xx`): `VS0504`/`VS0505`/`VS0509`/`VS0510`/`VS0511`/`VS0512` đã có `MsgId` (VS0508 có `MsgId` tại các điểm trực tiếp và đường kết quả worker — mã ngoài vẫn `VS0506`); trap chưa có mẫu khi non-Vi in câu ngắn
