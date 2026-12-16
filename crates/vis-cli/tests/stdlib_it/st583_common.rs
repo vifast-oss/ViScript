@@ -137,27 +137,31 @@ fn fs_remove(p: str):
 }
 
 #[test]
-fn take_last_am_va_regex_group_am_trap() {
-    for (tag, src) in [
-        (
-            "take",
-            r#"use std/list
+fn take_last_am_trap_va_regex_group_am_la_err_du_lieu() {
+    let src_take = r#"use std/list
 fn main():
     print(list.take_last([1, 2, 3], -1))
-"#,
-        ),
-        (
-            "group",
-            r#"use std/regex
+"#;
+    let a = chay("take", src_take, false);
+    let b = chay("take", src_take, true);
+    assert_ne!(a.0, 0, "[take] interp phải trap: {}", a.2);
+    assert_eq!(a.0, b.0, "[take] mã thoát interp ≢ vm");
+    assert!(a.2.contains("VS0501"), "[take] thiếu VS0501: {}", a.2);
+    // **ST-1189 (VD-927 #5)**: `regex.group` chỉ số âm là lỗi dữ liệu ⇒ `Err` bắt được (exit 0).
+    let src_group = r#"use std/regex
 fn main():
-    print(regex.group(r"(\w+)", "abc", -1))
-"#,
-        ),
-    ] {
-        let a = chay(tag, src, false);
-        let b = chay(tag, src, true);
-        assert_ne!(a.0, 0, "[{tag}] interp phải trap: {}", a.2);
-        assert_eq!(a.0, b.0, "[{tag}] mã thoát interp ≢ vm");
-        assert!(a.2.contains("VS0501"), "[{tag}] thiếu VS0501: {}", a.2);
-    }
+    match regex.group(r"(\w+)", "abc", -1):
+        Ok(_): print("ok")
+        Err(e): print("err: " + e.message)
+"#;
+    let a = chay("group", src_group, false);
+    let b = chay("group", src_group, true);
+    assert_eq!(a.0, 0, "[group] interp phải exit 0: {}", a.2);
+    assert_eq!(b.0, 0, "[group] vm phải exit 0: {}", b.2);
+    assert_eq!(a.1, b.1, "[group] interp ≢ vm: {} vs {}", a.1, b.1);
+    assert!(
+        a.1.contains("chỉ số nhóm phải ≥ 0"),
+        "[group] thiếu thông điệp: {}",
+        a.1
+    );
 }

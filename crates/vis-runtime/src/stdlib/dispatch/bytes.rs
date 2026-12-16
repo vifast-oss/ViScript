@@ -60,13 +60,13 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let mut out = Vec::with_capacity(xs.len());
             for (i, v) in xs.iter().enumerate() {
                 let Value::Int(n) = v else {
-                    return Err(loi(
+                    return Ok(Value::err(Value::ban_ghi_error(
                         format!(
                             "`{name}`: phần tử chỉ số {i} phải là `int`, được `{}`",
                             v.show()
                         ),
-                        span,
-                    ));
+                        None,
+                    )));
                 };
                 if !(0..=255).contains(n) {
                     return Ok(Value::err(Value::ban_ghi_error(
@@ -450,5 +450,19 @@ mod tests {
             goi2(StdId::BytesIndexOf, a(), Value::Bytes(vec![9])),
             Value::none(),
         );
+    }
+    #[test]
+    fn st1189_from_list_phan_tu_khong_phai_int_la_err() {
+        let v = goi1(
+            StdId::BytesFromList,
+            Value::list(vec![Value::Int(1), Value::Str("x".into())]),
+        );
+        match v {
+            Value::Enum(e) if e.variant == "Err" => {
+                let msg = e.args[0].show();
+                assert!(msg.contains("phần tử chỉ số 1"), "{msg}");
+            }
+            other => panic!("cần Err, được {other:?}"),
+        }
     }
 }

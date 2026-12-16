@@ -290,10 +290,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 match v {
                     Value::Str(s) => cols.push(s.clone()),
                     other => {
-                        return Err(loi(
+                        return Ok(Value::err(Value::ban_ghi_error(
                             format!("`{name}`: cols phải là `list[str]`, gặp `{}`", other.show()),
-                            span,
-                        ))
+                            None,
+                        )))
                     }
                 }
             }
@@ -306,7 +306,15 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let mut rows: Vec<Vec<String>> = Vec::with_capacity(recs.len() + 1);
             rows.push(cols.clone());
             for r in recs {
-                let m = ban_do(name, r, 0, span)?;
+                let Value::Map(m) = r else {
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!(
+                            "`{name}`: mỗi bản ghi phải là `map[str, str]`, được `{}`",
+                            r.show()
+                        ),
+                        None,
+                    )));
+                };
                 let mut row = Vec::with_capacity(cols.len());
                 for c in &cols {
                     row.push(match m.get_str(c) {
@@ -432,5 +440,33 @@ mod tests {
         assert_eq!(s, "a,\"b,c\"\r\n\"x\"\"y\",\"dòng\nmới\"");
         assert_eq!(parse(&s).unwrap(), rows);
         assert_eq!(encode(&[]), "");
+    }
+    #[test]
+    fn st1189_encode_records_cols_va_ban_ghi_sai_kieu_la_err() {
+        for (args, needle) in [
+            (
+                vec![
+                    Value::list(vec![Value::map(vec![])]),
+                    Value::list(vec![Value::Int(1)]),
+                ],
+                "cols phải là",
+            ),
+            (
+                vec![
+                    Value::list(vec![Value::Int(1)]),
+                    Value::list(vec![Value::Str("a".into())]),
+                ],
+                "mỗi bản ghi phải là",
+            ),
+        ] {
+            let v = goi(StdId::CsvEncodeRecords, &args, Span::default()).unwrap();
+            match v {
+                Value::Enum(e) if e.variant == "Err" => {
+                    let msg = e.args[0].show();
+                    assert!(msg.contains(needle), "{msg} không chứa {needle}");
+                }
+                other => panic!("cần Err, được {other:?}"),
+            }
+        }
     }
 }

@@ -26,13 +26,16 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let mut cap = Vec::with_capacity(m.iter().count());
             for (k, v) in m.iter() {
                 let Value::Str(k) = k else {
-                    return Err(loi(format!("`{name}`: khoá phải là `str`"), span));
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!("`{name}`: khoá phải là `str`"),
+                        None,
+                    )));
                 };
                 let Value::Str(v) = v else {
-                    return Err(loi(
+                    return Ok(Value::err(Value::ban_ghi_error(
                         format!("`{name}`: giá trị của `{k}` phải là `str`"),
-                        span,
-                    ));
+                        None,
+                    )));
                 };
                 cap.push((k.clone(), v.clone()));
             }
@@ -45,5 +48,33 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
         }
         _ => unreachable!("dispatch::ini::goi chỉ nhận StdId::Ini*"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st1189_encode_khoa_va_gia_tri_khong_phai_str_la_err() {
+        for (m, needle) in [
+            (
+                vec![(Value::Int(1), Value::Str("v".into()))],
+                "khoá phải là",
+            ),
+            (
+                vec![(Value::Str("k".into()), Value::Int(2))],
+                "giá trị của `k` phải là",
+            ),
+        ] {
+            let v = goi(StdId::IniEncode, &[Value::map(m)], Span::default()).unwrap();
+            match v {
+                Value::Enum(e) if e.variant == "Err" => {
+                    let msg = e.args[0].show();
+                    assert!(msg.contains(needle), "{msg} không chứa {needle}");
+                }
+                other => panic!("cần Err, được {other:?}"),
+            }
+        }
     }
 }

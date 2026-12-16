@@ -272,17 +272,17 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             Ok(Value::ok(Value::Str(out)))
         }
-        // **ST-583 (VD-654)**: `group(pat, s, idx)` — nhóm 0 = toàn khớp; không khớp/
-        // nhóm vắng/quá biên ⇒ `Ok(None)`; mẫu hỏng ⇒ `Err`; `idx < 0` trap `VS0501`.
+        // **ST-583/ST-1189 (VD-927 #5)**: `group(pat, s, idx)` — nhóm 0 = toàn khớp; không khớp/
+        // nhóm vắng/quá biên ⇒ `Ok(None)`; mẫu hỏng hoặc `idx < 0` ⇒ `Err` dữ liệu (không trap).
         StdId::RegexGroup => {
             let pat = chuoi(name, &args[0], 0, span)?;
             let s = chuoi(name, &args[1], 1, span)?;
             let idx = so(name, &args[2], 2, span)?;
             if idx < 0 {
-                return Err(loi(
+                return Ok(Value::err(Value::ban_ghi_error(
                     format!("`{name}`: chỉ số nhóm phải ≥ 0, được {idx}"),
-                    span,
-                ));
+                    None,
+                )));
             }
             let re = match Regex::new(pat) {
                 Ok(re) => re,
