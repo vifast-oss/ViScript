@@ -1260,21 +1260,6 @@ fn s4_lien_thong_vis_release_pack_dir_cai_bang_visup() {
     let _ = std::fs::remove_dir_all(&home);
 }
 
-#[test]
-fn s6_redirect_https_xuong_http_ham_guard() {
-    let e =
-        vis_up::net::kiem_redirect_khong_ha_cap("https://example.com/a", "http://example.com/b")
-            .unwrap_err();
-    assert!(
-        e.contains("hạ cấp") || e.contains("https") || e.contains("http"),
-        "{e}"
-    );
-    // https->https ok
-    vis_up::net::kiem_redirect_khong_ha_cap("https://a.com/x", "https://b.com/y").unwrap();
-    // http->http ok
-    vis_up::net::kiem_redirect_khong_ha_cap("http://a.com/x", "http://b.com/y").unwrap();
-}
-
 fn write_fake_vis_exe(path: &Path, ver: &str) {
     if cfg!(windows) {
         // Tạo exe thật tối giản trên Windows qua PowerShell Add-Type.
@@ -1310,7 +1295,7 @@ fn write_fake_vis_exe(path: &Path, ver: &str) {
     }
 }
 
-fn make_fake_toolchain_dir(dir: &Path, ver: &str) {
+pub(crate) fn make_fake_toolchain_dir(dir: &Path, ver: &str) {
     std::fs::create_dir_all(dir).unwrap();
     let vn = vis_name();
     let vis_path = dir.join(vn);
@@ -1487,58 +1472,5 @@ fn st405c_e2e_lien_chuoi_130_140_pin_plus_component_verify() {
     assert_eq!(c, 0, "list: {e}\n{o}");
     assert!(o.contains("vscode-ext") && o.contains("installed"), "{o}");
 
-    let _ = std::fs::remove_dir_all(&home);
-}
-
-/// **ST-835 (`VD-860`)** — `visup update 0.5.0` (và `default_toolchain` dạng version)
-/// phải bị chặn **trước HTTP**, exit 2, kèm hướng dẫn tên kênh thay vì 404 mù mờ.
-#[test]
-fn st835_update_chi_nhan_ten_kenh() {
-    let home = tmp("upd-channel");
-    let (c, o, e) = run_visup(&home, &["update", "0.5.0"]);
-    assert_eq!(c, 2, "update số version phải exit 2: {o}\n{e}");
-    assert!(e.contains("chỉ nhận tên kênh"), "{e}");
-    assert!(e.contains("stable"), "phải chỉ tên kênh hợp lệ: {e}");
-    assert!(e.contains("visup install"), "phải chỉ cách ghim bản: {e}");
-
-    std::fs::write(
-        home.join("settings.toml"),
-        "default_toolchain = \"0.5.0\"\n",
-    )
-    .expect("ghi settings");
-    let (c, o, e) = run_visup(&home, &["update"]);
-    assert_eq!(c, 2, "default_toolchain số version phải exit 2: {o}\n{e}");
-    assert!(e.contains("chỉ nhận tên kênh"), "{e}");
-    let _ = std::fs::remove_dir_all(&home);
-}
-
-#[test]
-fn st405c_component_remove_khong_ton_tai_bao_loi() {
-    let home = tmp("c-rm-no");
-    let src = home.join("src140");
-    make_fake_toolchain_dir(&src, "1.4.0");
-    let (c, o, e) = run_visup(
-        &home,
-        &[
-            "toolchain",
-            "install",
-            "1.4.0",
-            "--from-dir",
-            src.to_str().unwrap(),
-        ],
-    );
-    assert_eq!(c, 0, "install: {e}\n{o}");
-    let (c, _o, e) = run_visup(
-        &home,
-        &[
-            "component",
-            "remove",
-            "wasm-runtime",
-            "--toolchain",
-            "1.4.0",
-        ],
-    );
-    assert_ne!(c, 0, "remove component chưa cài phải lỗi");
-    assert!(e.contains("chưa cài") || e.contains("component"), "{e}");
     let _ = std::fs::remove_dir_all(&home);
 }
