@@ -50,11 +50,14 @@ impl<'a> Interp<'a> {
         // (3) `HExpr::With`: eval base rồi từng trường (mỗi nút tự `steps`/charge).
         let b = self.eval(base)?;
         let Value::Record(rec) = &b else {
-            return Err(Abort::Trap(Trap::new(
-                RT,
-                format!("`with` cần bản ghi, được `{}`", b.show()),
-                wspan,
-            )));
+            return Err(Abort::Trap(
+                Trap::new(
+                    RT,
+                    format!("`with` cần bản ghi, được `{}`", b.show()),
+                    wspan,
+                )
+                .dich(vis_diag::MsgId::WithOnNonRecord, [b.show()]),
+            ));
         };
         let rec_id = self.rec_id_tinh(base, &b);
         let mut pairs = Vec::with_capacity(fields.len());
@@ -62,11 +65,10 @@ impl<'a> Interp<'a> {
             let nv = self.eval(v)?;
             let nv = self.lift_truong_ban_ghi(rec_id, n, nv);
             if !rec.fields.iter().any(|(f, _)| f == n) {
-                return Err(Abort::Trap(Trap::new(
-                    RT,
-                    format!("bản ghi không có trường `{n}`"),
-                    wspan,
-                )));
+                return Err(Abort::Trap(
+                    Trap::new(RT, format!("bản ghi không có trường `{n}`"), wspan)
+                        .dich(vis_diag::MsgId::NoField, [n.clone(), rec.name.to_string()]),
+                ));
             }
             pairs.push((n.clone(), nv));
         }

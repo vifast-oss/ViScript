@@ -144,7 +144,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                                     RT,
                                     format!("bản ghi không có trường `{n}`"),
                                     span,
-                                )))
+                                ).dich(vis_diag::MsgId::NoField, [n.clone(), name.clone()])))
                             }
                         }
                     }
@@ -155,7 +155,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                     RT,
                     format!("`with` cần bản ghi, được `{}`", other.show()),
                     span,
-                ))),
+                ).dich(vis_diag::MsgId::WithOnNonRecord, [other.show()]))),
             }
         }
         Work::InterpParts {

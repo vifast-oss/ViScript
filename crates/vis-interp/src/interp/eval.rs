@@ -395,21 +395,27 @@ impl<'a> Interp<'a> {
                             match cur.iter_mut().find(|(f, _)| f == n) {
                                 Some(slot) => slot.1 = nv,
                                 None => {
-                                    return Err(Abort::Trap(Trap::new(
-                                        RT,
-                                        format!("bản ghi không có trường `{n}`"),
-                                        *span,
-                                    )))
+                                    return Err(Abort::Trap(
+                                        Trap::new(
+                                            RT,
+                                            format!("bản ghi không có trường `{n}`"),
+                                            *span,
+                                        )
+                                        .dich(vis_diag::MsgId::NoField, [n.clone(), name.clone()]),
+                                    ))
                                 }
                             }
                         }
                         Ok(Value::record(name, cur))
                     }
-                    other => Err(Abort::Trap(Trap::new(
-                        RT,
-                        format!("`with` cần bản ghi, được `{}`", other.show()),
-                        *span,
-                    ))),
+                    other => Err(Abort::Trap(
+                        Trap::new(
+                            RT,
+                            format!("`with` cần bản ghi, được `{}`", other.show()),
+                            *span,
+                        )
+                        .dich(vis_diag::MsgId::WithOnNonRecord, [other.show()]),
+                    )),
                 }
             }
             HExpr::If {
