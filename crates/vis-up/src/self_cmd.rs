@@ -446,6 +446,18 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
     }
     let keys = sig::thu_thap_khoa(&keys);
     let data: Vec<u8> = if let Some(ref p) = from_file {
+        // VD-927/ST-1213: --from-file cần neo toàn vẹn --sha256 hoặc --key(+.sig);
+        // --sig đơn lẻ không tính là neo. Chặn trước khi đọc tệp (fail-closed, exit 2).
+        let co_sha = sha256_want
+            .as_deref()
+            .map(str::trim)
+            .is_some_and(|s| !s.is_empty());
+        if keys.is_empty() && !co_sha {
+            eprintln!(
+                "visup: self update --from-file cần --sha256 hoặc --key/VISUP_DIST_KEY (fail-closed)"
+            );
+            return ExitCode::from(2);
+        }
         let b = match archive::doc_tong_co_tran(p, net::GIOI_HAN_TAI as u64) {
             Ok(b) => b,
             Err(e) => {

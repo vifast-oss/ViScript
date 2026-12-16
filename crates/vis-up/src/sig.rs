@@ -2,6 +2,10 @@
 //! **ST-404b (ADR-011 Pha 2)** — xác thực chữ ký Ed25519 (`visup-sig1`).
 //!
 //! Có khoá => phải xác minh thành công; tắt `net-sig` mà yêu cầu xác minh => fail-closed.
+//!
+//! **ST-1213 (VD-927)**: parser chữ ký chặt (header trước, một dòng chữ ký duy nhất),
+//! từ chối khoá toàn số 0, xoay khoá bỏ qua khoá sai định dạng thay vì abort cả vòng,
+//! và cơ chế khoá nhúng lúc build `VISUP_EMBEDDED_PUBKEY` (để trống tới ceremony khoá).
 
 /// Lỗi xác thực chữ ký.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,6 +31,11 @@ pub fn parse_pubkey_hex(hex: &str) -> Result<[u8; 32], LoiChuKy> {
             .map_err(|_| LoiChuKy("visup: khoá Ed25519 hex không hợp lệ".to_string()))?;
         out[i] = b;
     }
+    if out.iter().all(|&b| b == 0) {
+        return Err(LoiChuKy(
+            "visup: khoá Ed25519 toàn số 0 không hợp lệ".to_string(),
+        ));
+    }
     Ok(out)
 }
 
@@ -42,12 +51,23 @@ pub fn parse_sig_visup_sig1(content: &str) -> Result<[u8; 64], LoiChuKy> {
             continue;
         }
         if line == "visup-sig1" {
+            if saw_header {
+                return Err(LoiChuKy("visup: chữ ký visup-sig1 lặp header".to_string()));
+            }
             saw_header = true;
             continue;
         }
-        if sig_hex.is_none() {
-            sig_hex = Some(line.to_string());
+        if !saw_header {
+            return Err(LoiChuKy(
+                "visup: chữ ký visup-sig1 thiếu header trước dòng chữ ký".to_string(),
+            ));
         }
+        if sig_hex.is_some() {
+            return Err(LoiChuKy(
+                "visup: chữ ký visup-sig1 thừa dòng chữ ký".to_string(),
+            ));
+        }
+        sig_hex = Some(line.to_string());
     }
     if !saw_header {
         return Err(LoiChuKy(
@@ -102,8 +122,16 @@ pub fn xac_minh_ed25519(
     {
         let sig = parse_sig_visup_sig1(sig_content)?;
         let mut last_err: Option<LoiChuKy> = None;
+        let mut co_khoa_hop_le = false;
         for k in pubkeys_hex {
-            let pk = parse_pubkey_hex(k)?;
+            let pk = match parse_pubkey_hex(k) {
+                Ok(pk) => pk,
+                Err(e) => {
+                    last_err = Some(e);
+                    continue;
+                }
+            };
+            co_khoa_hop_le = true;
             let peer = ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, pk);
             match peer.verify(message, &sig) {
                 Ok(()) => return Ok(()),
@@ -114,26 +142,71 @@ pub fn xac_minh_ed25519(
                 }
             }
         }
+        if !co_khoa_hop_le {
+            return Err(last_err
+                .unwrap_or_else(|| LoiChuKy("visup: không có khoá Ed25519 hợp lệ".to_string())));
+        }
         Err(last_err.unwrap_or_else(|| LoiChuKy("visup: không có khoá Ed25519 hợp lệ".to_string())))
     }
 }
 
-/// Thu thập khoá từ `--key` lặp lại và `VISUP_DIST_KEY` (phân tách dấu phẩy/space/newline).
+/// Thu thập khoá từ `--key` lặp lại, `VISUP_DIST_KEY` và khoá nhúng lúc build
+/// `VISUP_EMBEDDED_PUBKEY` (phân tách dấu phẩy/space/newline; dedup giữ thứ tự).
+///
+/// Khoá nhúng chỉ nhận phần parse được (mã build thiếu/placeholder không làm mở đường tắt:
+/// mọi thao tác cần neo vẫn fail-closed nếu danh sách rỗng).
 pub fn thu_thap_khoa(cli_keys: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for k in cli_keys {
-        let t = k.trim();
-        if !t.is_empty() {
+    let mut them = |t: &str| {
+        let t = t.trim();
+        if !t.is_empty() && !out.iter().any(|k| k == t) {
             out.push(t.to_string());
         }
+    };
+    for k in cli_keys {
+        them(k);
     }
     if let Ok(env) = std::env::var("VISUP_DIST_KEY") {
         for part in env.split(|c: char| c == ',' || c.is_whitespace()) {
+            them(part);
+        }
+    }
+    if let Some(v) = option_env!("VISUP_EMBEDDED_PUBKEY") {
+        for part in v.split(|c: char| c == ',' || c.is_whitespace()) {
             let t = part.trim();
-            if !t.is_empty() {
-                out.push(t.to_string());
+            if !t.is_empty() && parse_pubkey_hex(t).is_ok() {
+                them(t);
             }
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st1213_parse_khoa_va_chu_ky_chat() {
+        // Khoá all-zero bị từ chối; hex hợp lệ thường vẫn parse (kể cả chữ hoa).
+        let zero = "0".repeat(64);
+        assert!(parse_pubkey_hex(&zero).is_err());
+        let ok = "A".repeat(64);
+        assert!(parse_pubkey_hex(&ok).is_ok());
+        // Chữ ký: header trước + đúng một dòng hex; thừa/lặp/sai thứ tự bị từ chối.
+        let h = "2".repeat(128);
+        assert!(parse_sig_visup_sig1(&format!("visup-sig1\n{h}\n")).is_ok());
+        assert!(parse_sig_visup_sig1(&format!("{h}\nvisup-sig1\n")).is_err());
+        assert!(parse_sig_visup_sig1(&format!("visup-sig1\n{h}\n{h}\n")).is_err());
+        assert!(parse_sig_visup_sig1(&format!("visup-sig1\nvisup-sig1\n{h}\n")).is_err());
+        assert!(parse_sig_visup_sig1("visup-sig1\n").is_err());
+    }
+
+    #[test]
+    fn st1213_thu_thap_khoa_dedup_va_bo_khoa_rong() {
+        let a = "1".repeat(64);
+        let b = "2".repeat(64);
+        let got = thu_thap_khoa(&[a.clone(), a.clone(), b.clone(), String::new()]);
+        assert_eq!(got, vec![a, b]);
+    }
 }

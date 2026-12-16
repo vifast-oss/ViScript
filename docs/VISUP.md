@@ -177,7 +177,8 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
 
 - Archive/toolchain có `SHA256SUMS`; `visup verify` và luồng cài đặt kiểm tra hash; kênh có
   `.sig` Ed25519 (`visup-sig1`) xác minh khi cung cấp `--key <64-hex>` (lặp lại để xoay khoá) hoặc
-  `VISUP_DIST_KEY`. `visup self update --url` không có khoá bắt buộc `--sha256` (fail-closed).
+  `VISUP_DIST_KEY`. `visup self update --url`/`--from-file` không có khoá bắt buộc `--sha256`
+  (fail-closed exit 2; `--sig` đơn lẻ không tính là neo).
   `bin/vis-release-assets` từ chối binary thật thiếu dấu `(+net-sig)` (mọi host) và kiểm marker
   này khi chạy `visup --version` của host hiện tại. Lưu ý: `bin/vis-release` chưa tự sinh `.sig`
   và chưa nhúng khoá công khai mặc định — xác minh chữ ký toàn chuỗi vẫn cần cung cấp khoá.

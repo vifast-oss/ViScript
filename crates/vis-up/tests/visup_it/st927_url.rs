@@ -73,3 +73,29 @@ fn st927_self_update_url_co_sha_dung_qua() {
     assert_eq!(std::fs::read(&bin).unwrap(), payload);
     let _ = std::fs::remove_dir_all(&home);
 }
+
+#[test]
+fn st927_self_update_from_file_khong_anchor_bi_tu_choi() {
+    let home = tmp("self-file-nosha");
+    let bin = home.join(if cfg!(windows) { "visup.exe" } else { "visup" });
+    std::fs::create_dir_all(&home).unwrap();
+    copy_exec(&visup_bin(), &bin).unwrap();
+    let before = std::fs::read(&bin).unwrap();
+    let src = visup_bin();
+    let (c, _o, e) = run_ban_sao(
+        &home,
+        &bin,
+        &["self", "update", "--from-file", src.to_str().unwrap()],
+    );
+    assert_eq!(c, 2, "thiếu neo --from-file phải exit 2: {e}");
+    assert!(
+        e.contains("--sha256") && e.contains("fail-closed"),
+        "lỗi phải nêu --sha256/fail-closed: {e}"
+    );
+    assert_eq!(
+        std::fs::read(&bin).unwrap(),
+        before,
+        "binary không được sửa"
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}

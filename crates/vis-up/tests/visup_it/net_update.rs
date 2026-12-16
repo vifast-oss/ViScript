@@ -408,15 +408,19 @@ fn self_uninstall_can_yes_va_self_update_from_file() {
         "self uninstall thiếu --yes phải exit 2"
     );
 
-    // self update --from-file
+    // self update --from-file (ST-1213: cần neo --sha256 hoặc --key)
     let new_bin_src = visup_bin();
+    let sha = sha256_hex_bytes(&std::fs::read(&new_bin_src).unwrap());
     let (c, o, e) = {
         let mut cmd = Command::new(&bin);
         cmd.env("VIS_HOME", &home)
+            .env_remove("VISUP_DIST_KEY")
             .arg("self")
             .arg("update")
             .arg("--from-file")
-            .arg(&new_bin_src);
+            .arg(&new_bin_src)
+            .arg("--sha256")
+            .arg(&sha);
         let out = crate::run_cmd(&mut cmd).unwrap();
         (
             out.status.code().unwrap_or(-1),
