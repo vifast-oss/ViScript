@@ -85,21 +85,35 @@ fn lay_truong(name: &str, v: &Value, i: usize, span: Span) -> Result<Vec<(String
     let mut out = Vec::with_capacity(m.iter().count());
     for (k, val) in m.iter() {
         let Value::Str(k) = k else {
-            return Err(loi(
+            return Err(loi_dich(
                 format!(
                     "`{name}`: khoá của fields phải là `str`, được `{}`",
                     k.show()
                 ),
                 span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    name.to_string(),
+                    (i + 1).to_string(),
+                    "str".to_string(),
+                    k.show(),
+                ],
             ));
         };
         let Value::Str(val) = val else {
-            return Err(loi(
+            return Err(loi_dich(
                 format!(
                     "`{name}`: giá trị field `{k}` phải là `str`, được `{}`",
                     val.show()
                 ),
                 span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    name.to_string(),
+                    (i + 1).to_string(),
+                    "str".to_string(),
+                    val.show(),
+                ],
             ));
         };
         out.push((k.clone(), val.clone()));
