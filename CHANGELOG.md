@@ -32,6 +32,13 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
   0.8-A sạch nợ nền tảng, 0.8-B runtime/giao thức (HTTP/1.1 server, `proc.spawn`, cache v3 +
   store lock), 0.8-C DX, 0.8-D ngôn ngữ/stdlib, 0.8-E phát hành; phá vỡ tương thích `0.7` được
   phép, không giữ shim legacy.
+- **Tiến độ 0.8-E (ST-1213..1229)**: `visup` manifest mặc định fail-closed Ed25519
+  (`--allow-unsigned` tường minh, proxy qua `VISUP_ALLOW_UNSIGNED`, trần `.sig` 64 KiB,
+  `--from-file` cần neo); chẩn đoán đa ngữ phủ `repl`/`bundle`/`doc`/`fmt --lang` cùng
+  `VIS_LANG`/`[diagnostics] lang`; `MsgId` 27→34 mẫu với registry `ALL_MSG_IDS` + test quét
+  emitter, thêm `SendClosed`/`DeadlockKind`/`BudgetExceeded`/`SafetyFuel`/`DeadlineExceeded`/
+  `CrossWorkerWrite`/`NotSendable` (Tier-1: enum `SendKind`, giữ nguyên câu tiếng Việt);
+  xoá API trùng `path.is_abs` (API-STD 461/29, bump `PHIEN_BAN`).
 - **Tiến độ 0.8-A/B/C (sau R185)**: cache v3 đóng dấu `source_hash` bằng khoá closure + từ chối
   thư mục cache quyền lỏng (ST-1180); `add/remove/update` từ chối tường minh `--verify-store`,
   `sync` từ chối `--dry-run --verify-store`, deep-verify nhánh giải mới (ST-1181); help usage
