@@ -166,8 +166,12 @@ fn help_tong_va_pkg_du_option_thuc() {
         "help pkg thiếu lock --dry-run/--registry: {o2}"
     );
     assert!(
-        o2.contains("vis pkg sync [--locked|--frozen|--offline] [--verify-store|--dry-run]"),
-        "help pkg thiếu sync flags: {o2}"
+        o2.contains("vis sync [--locked|--frozen|--offline] [--verify-store|--dry-run]"),
+        "help thiếu sync flags: {o2}"
+    );
+    assert!(
+        !o2.contains("vis pkg sync"),
+        "vis pkg sync đã gỡ ở 0.8, không được quảng bá: {o2}"
     );
     assert!(
         o2.contains("vis pkg gc [--dry-run] [--root <dir>]"),
@@ -264,4 +268,28 @@ fn fix_alias_check_fix_va_help() {
     assert!(o.contains("ok 1"), "{o}");
     assert!(std::fs::read_to_string(&f).unwrap().contains("s.has(1)"));
     let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1188 (VD-927 0.8-E #8)** — gỡ entry-point trùng: `vis install` và
+/// `vis pkg add/remove/install/sync/update` phải báo lỗi rõ exit 2, không thực thi.
+#[test]
+fn entry_point_trung_da_go_o_08() {
+    for args in [
+        vec!["install"],
+        vec!["pkg", "add", "x"],
+        vec!["pkg", "remove", "x"],
+        vec!["pkg", "sync"],
+        vec!["pkg", "update"],
+        vec!["pkg", "install"],
+    ] {
+        let (c, _o, e) = chay(&args);
+        assert_eq!(c, 2, "{args:?}: {e}");
+        assert!(!e.is_empty(), "{args:?}: cần thông điệp lỗi");
+        if args[0] == "pkg" {
+            assert!(e.contains("đã gỡ") || e.contains("cờ lạ"), "{args:?}: {e}");
+        }
+    }
+    let (c, o, e) = chay(&["pkg", "lock", "--help"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(o.contains("vis pkg lock"), "{o}");
 }

@@ -41,7 +41,7 @@ pub fn chay_cap1(lenh: &str, args: &[String], net: &mut dyn NetHost) -> Result<(
     match lenh {
         "add" => super::lenh_them::lenh_add(args, net),
         "remove" => super::lenh_them::lenh_remove(args, net),
-        "sync" | "install" => lenh_sync(args, net),
+        "sync" => lenh_sync(args, net),
         "update" => super::lenh_them::lenh_update(args, net),
         _ => Err(format!("lệnh lạ `{lenh}`")),
     }
@@ -52,7 +52,7 @@ pub(crate) fn dung() -> &'static str {
      vis remove <tên> [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] [--dry-run] | \
      vis sync [--locked|--frozen|--offline] [--verify-store|--dry-run] [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] | \
      vis update [<tên>] [--dry-run] [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] | \
-     vis pkg lock [--dry-run] [--registry <dir|url>] | vis pkg sync [--locked|--frozen|--offline] [--verify-store|--dry-run] [--registry <dir|url>] | \
+     vis pkg lock [--dry-run] [--registry <dir|url>] | \
      vis pkg list|tree [--json] | vis pkg verify [--require-sig|--allow-unsigned-local] [--registry-key <tệp>] | vis pkg outdated [--json] | \
      vis pkg gc [--dry-run] [--root <dir>] | vis pkg pack [-o|--out <tệp>] [--dry-run] [--sign-key <tệp>] | \
      vis pkg publish --registry <dir|url> [--sign-key <tệp>]|vendor [-o|--out <tệp>] | pkg keygen [-o|--out <tệp>] [tuỳ chọn]"
@@ -63,10 +63,10 @@ pub(crate) fn chay(args: &[String], net: &mut dyn NetHost) -> Result<(), String>
         return Err(dung().to_string());
     };
     match lenh.as_str() {
-        "add" => super::lenh_them::lenh_add(&args[1..], net),
-        "remove" => super::lenh_them::lenh_remove(&args[1..], net),
-        "sync" | "install" => lenh_sync(&args[1..], net),
-        "update" => super::lenh_them::lenh_update(&args[1..], net),
+        "add" | "remove" | "sync" | "update" | "install" => Err(format!(
+            "{}: `vis pkg {lenh}` đã gỡ ở 0.8 — dùng `vis {lenh}` (lệnh cấp 1)",
+            vis_diag::code(706)
+        )),
         "lock" => lenh_lock(&args[1..], net),
         "list" | "tree" | "verify" | "outdated" | "pack" | "publish" | "vendor" | "keygen" => {
             super::lenh_kho::chay(lenh, &args[1..], net)

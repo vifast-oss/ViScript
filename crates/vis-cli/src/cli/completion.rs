@@ -19,7 +19,6 @@ pub(crate) const LENH_CAP1: &[&str] = &[
     "fix",
     "fmt",
     "init",
-    "install",
     "lsp",
     "new",
     "pkg",
@@ -36,8 +35,7 @@ pub(crate) const LENH_CAP1: &[&str] = &[
 
 /// Lệnh con `vis pkg`.
 pub(crate) const LENH_PKG: &[&str] = &[
-    "add", "gc", "install", "keygen", "list", "lock", "outdated", "pack", "publish", "sync",
-    "tree", "vendor", "verify",
+    "gc", "keygen", "list", "lock", "outdated", "pack", "publish", "tree", "vendor", "verify",
 ];
 
 /// Cờ dài theo lệnh cấp 1 (đồng bộ `usage_*`/parser; chỉ là gợi ý completion).
@@ -166,21 +164,6 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
         ],
     ),
     ("init", &["--help", "--lib", "--bin"]),
-    (
-        "install",
-        &[
-            "--help",
-            "--locked",
-            "--frozen",
-            "--offline",
-            "--verify-store",
-            "--dry-run",
-            "--registry",
-            "--registry-key",
-            "--require-sig",
-            "--allow-unsigned-local",
-        ],
-    ),
     ("lsp", &["--help", "--stdio"]),
     ("new", &["--help", "--template"]),
     (

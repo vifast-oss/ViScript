@@ -49,14 +49,21 @@ mơ hồ và đã có `registry`/`url` thay thế.
   `rename`; `vis pkg gc` chờ khoá thay vì đua xoá gói vừa cài.
 - Khoá là tệp thường (từ chối symlink/FIFO/thư mục; `O_NONBLOCK`/`O_NOFOLLOW` trên Unix).
 
-## 5. Thay đổi nhỏ khác
+## 5. Gỡ entry-point trùng
+
+- `vis install` và `vis pkg add|remove|install|sync|update` đã **gỡ** ở 0.8 (báo lỗi rõ, exit 2):
+  dùng lệnh cấp 1 `vis add|remove|sync|update`. Các lệnh `vis pkg lock|list|tree|verify|outdated|gc|pack|publish|vendor|keygen` giữ nguyên.
+- `vis check --json` schema v2; `vis fix` là alias `vis check --fix`; `vis completion <bash|zsh|fish>`;
+  `vis bench --compare <baseline.json>`; `vis test --reporter tap|json`.
+
+## 6. Thay đổi nhỏ khác
 
 - TOML/loader: chuỗi ba nháy chỉ nhận LF/CRLF (CR đơn bị từ chối); escape line-continuation từ
   chối CR đơn.
 - Đọc tệp có trần dùng helper chung `vis_core::host::fsio` (O_NONBLOCK + kiểm handle).
 - URL loopback registry (`vis-pkg sparse`) không phân biệt hoa/thường + toàn `127.0.0.0/8`.
 
-## 6. Đang/ sẽ làm (theo `VD-927`)
+## 7. Đang/ sẽ làm (theo `VD-927`)
 
 - `vis check --json` schema v2: thêm `"schema_version":2` đầu object (các khoá cũ giữ nguyên).
 - Cache v3 đã bỏ MAC lớp 2; còn lại: kiểm biên/hash/quyền (đã có nền ST-396/ST-907).

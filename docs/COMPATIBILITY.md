@@ -80,8 +80,9 @@
   `ETag`/304, cache `$VIS_HOME/cache/index`, archive `.tar.gz` cache bộ nhớ đệm).
 - **`$VIS_HOME` Atomic Store**: gốc duy nhất `$VIS_HOME` (mặc định `~/.vis`, bỏ `VISUP_HOME`/`~/.visup`),
   Global Store bất biến ghi nguyên tử (`tmp/ -> rename` + `.vis-tree.sha256` + read-only).
-- **CLI gói cấp 1**: `vis add`, `vis remove`, `vis sync` (alias `vis install`), `vis update`; giữ chuyển
-  tiếp mỏng `vis pkg add|remove|install|sync|update`; `vis add/remove` cập nhật nguyên tử `vis.toml` +
+- **CLI gói cấp 1**: `vis add`, `vis remove`, `vis sync`, `vis update`; entry-point trùng
+  `vis install` và `vis pkg add|remove|install|sync|update` **đã gỡ ở 0.8** (báo lỗi rõ, exit 2);
+  `vis add/remove` cập nhật nguyên tử `vis.toml` +
   `vis.lock` (rollback `vis.toml` khi lỗi); `add`/`remove`/`update` từ chối `--locked`/`--frozen` (dùng
   `vis sync`); `vis run`/`test`/`check`/`bench` **auto-sync minh bạch** (fail-closed với
   `--offline`/`--frozen`/`--locked`). Thêm `vis pkg pack|publish|vendor|outdated|verify|keygen|gc`.
