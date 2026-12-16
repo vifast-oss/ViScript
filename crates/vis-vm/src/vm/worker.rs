@@ -164,13 +164,27 @@ pub(crate) fn spawn_task(
         let t = vm.sched.borrow_mut().spawn(fi, args, ten, span);
         return Ok(Value::Task(t));
     }
-    let snap = snapshot_globals(vm).map_err(|(_, _, m)| {
-        loi_abort_ma(NOT_SENDABLE, format!("snapshot worker lỗi: {m}"), span)
+    let snap = snapshot_globals(vm).map_err(|(kind, chi_tiet, m)| {
+        Abort::Trap(
+            Trap::new(NOT_SENDABLE, format!("snapshot worker lỗi: {m}"), span).dich(
+                vis_diag::MsgId::NotSendable,
+                [
+                    kind.token().to_string(),
+                    "snapshot_global".to_string(),
+                    chi_tiet,
+                ],
+            ),
+        )
     })?;
     let mut args_send = Vec::with_capacity(args.len());
     for v in args {
-        args_send.push(v.to_send().map_err(|m| {
-            loi_abort_ma(NOT_SENDABLE, format!("đối số không Sendable: {m}"), span)
+        args_send.push(v.to_send().map_err(|kind| {
+            Abort::Trap(
+                Trap::new(NOT_SENDABLE, format!("đối số không Sendable: {kind}"), span).dich(
+                    vis_diag::MsgId::NotSendable,
+                    [kind.token().to_string(), "arg".to_string(), String::new()],
+                ),
+            )
         })?);
     }
     let t = vm.sched.borrow_mut().tao(fi, Vec::new(), ten, span);

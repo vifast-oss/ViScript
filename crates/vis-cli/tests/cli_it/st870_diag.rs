@@ -615,3 +615,72 @@ fn st1227_spawnfn_not_sendable_lang() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn st1229_not_sendable_arg_va_snapshot_lang() {
+    let d = tmp_dir("notsend-lang");
+    let engines: [(&str, &[&str]); 2] = [
+        ("vm", &["--workers", "2"][..]),
+        ("interp", &["--workers", "2", "--interp"][..]),
+    ];
+    // Đối số spawn không Sendable (điểm trực tiếp ở luồng chính).
+    let pa = d.join("arg.vis");
+    std::fs::write(
+        &pa,
+        "async fn tang(s: stream[int]):\n    print(1)\n\nfn main():\n    let t = spawn tang(stream([1, 2]))\n    let _ = await t\n",
+    )
+    .expect("ghi");
+    // Biến top-level không Sendable ⇒ snapshot trước khi tạo job.
+    let ps = d.join("snap.vis");
+    std::fs::write(
+        &ps,
+        "var s = stream([1, 2])\n\nasync fn tang():\n    print(1)\n\nfn main():\n    let t = spawn tang()\n    let _ = await t\n",
+    )
+    .expect("ghi");
+    for (nhan, extra) in engines {
+        for (path, en_sub, vi_sub) in [
+            (
+                pa.to_str().unwrap(),
+                "argument is not Sendable",
+                "đối số không Sendable: `stream` không Sendable (VS0508)",
+            ),
+            (
+                ps.to_str().unwrap(),
+                "is not Sendable",
+                "snapshot worker lỗi",
+            ),
+        ] {
+            let mut a: Vec<&str> = vec!["run", "--no-cache", "--no-strict-caps"];
+            a.extend_from_slice(extra);
+            a.push(path);
+            let vi = vis(&a);
+            assert_eq!(vi.0, 101, "{nhan} {path}: {vi:?}");
+            assert!(
+                vi.2.contains("VS0508") && vi.2.contains(vi_sub),
+                "{nhan} vi: {vi:?}"
+            );
+            let mut b = a.clone();
+            b.push("--lang");
+            b.push("en");
+            let en = vis(&b);
+            assert_eq!(en.0, 101, "{nhan} {path}: {en:?}");
+            assert!(
+                en.2.contains(en_sub) && en.2.contains("a stream"),
+                "{nhan} en: {en:?}"
+            );
+            assert!(
+                !en.2.contains("không Sendable"),
+                "{nhan} en còn Việt: {en:?}"
+            );
+            if path == ps.to_str().unwrap() {
+                let snap_sub = if nhan == "vm" {
+                    "snapshot global"
+                } else {
+                    "snapshot variable"
+                };
+                assert!(en.2.contains(snap_sub), "{nhan} snap en: {en:?}");
+            }
+        }
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

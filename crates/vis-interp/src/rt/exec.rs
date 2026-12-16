@@ -52,21 +52,27 @@ pub(crate) fn spawn_parallel(
     ten: String,
     span: Span,
 ) -> R<Value> {
-    let snap = crate::interp::worker::snapshot_top(it).map_err(|(_, _, m)| {
-        crate::interp::Abort::Trap(Trap::new(
-            NOT_SENDABLE,
-            format!("snapshot worker lỗi: {m}"),
-            span,
-        ))
+    let snap = crate::interp::worker::snapshot_top(it).map_err(|(kind, chi_tiet, m)| {
+        crate::interp::Abort::Trap(
+            Trap::new(NOT_SENDABLE, format!("snapshot worker lỗi: {m}"), span).dich(
+                vis_diag::MsgId::NotSendable,
+                [
+                    kind.token().to_string(),
+                    "snapshot_sym".to_string(),
+                    chi_tiet,
+                ],
+            ),
+        )
     })?;
     let mut args_send = Vec::with_capacity(args.len());
     for v in args {
-        args_send.push(v.to_send().map_err(|m| {
-            crate::interp::Abort::Trap(Trap::new(
-                NOT_SENDABLE,
-                format!("đối số không Sendable: {m}"),
-                span,
-            ))
+        args_send.push(v.to_send().map_err(|kind| {
+            crate::interp::Abort::Trap(
+                Trap::new(NOT_SENDABLE, format!("đối số không Sendable: {kind}"), span).dich(
+                    vis_diag::MsgId::NotSendable,
+                    [kind.token().to_string(), "arg".to_string(), String::new()],
+                ),
+            )
         })?);
     }
 
