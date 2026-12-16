@@ -4,6 +4,7 @@
 pub(crate) mod bundle;
 pub(crate) mod bundle_goi;
 pub(crate) mod check;
+pub(crate) mod completion;
 pub(crate) mod doc;
 pub(crate) mod doctor;
 pub(crate) mod du_an;

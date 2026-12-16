@@ -178,7 +178,17 @@ fn help_tong_va_pkg_du_option_thuc() {
 #[test]
 fn help_moi_lenh_con_in_help_rieng_stdout_rc0() {
     for cmd in [
-        "doc", "watch", "cache", "repl", "plugin", "lsp", "doctor", "version", "new", "init",
+        "doc",
+        "watch",
+        "cache",
+        "repl",
+        "plugin",
+        "lsp",
+        "doctor",
+        "version",
+        "new",
+        "init",
+        "completion",
     ] {
         let canh = format!("dùng: vis {cmd}");
         for args in [vec![cmd, "--help"], vec!["--help", cmd], vec!["help", cmd]] {
@@ -194,4 +204,34 @@ fn help_moi_lenh_con_in_help_rieng_stdout_rc0() {
             );
         }
     }
+}
+
+#[test]
+fn completion_ba_shell_va_loi_dung() {
+    for (shell, marker) in [
+        ("bash", "_vis_completion"),
+        ("zsh", "#compdef vis"),
+        ("fish", "complete -c vis"),
+    ] {
+        let (c, o, e) = chay(&["completion", shell]);
+        assert_eq!(c, 0, "{shell}: {e}");
+        assert!(o.contains(marker), "thiếu marker {marker}: {o}");
+        assert!(o.contains("pkg"), "thiếu lệnh pkg: {o}");
+    }
+    for args in [
+        vec!["completion"],
+        vec!["completion", "powershell"],
+        vec!["completion", "bash", "extra"],
+        vec!["completion", "--bad"],
+    ] {
+        let (c, o, e) = chay(&args);
+        assert_eq!(c, 2, "{args:?}: stdout={o} stderr={e}");
+        assert!(o.is_empty(), "lỗi dùng không in stdout: {args:?}: {o}");
+        assert!(!e.is_empty(), "thiếu thông điệp lỗi: {args:?}");
+    }
+    let (_, o_all, _) = chay(&["--help"]);
+    assert!(
+        o_all.contains("vis completion <bash|zsh|fish>"),
+        "help tổng thiếu completion: {o_all}"
+    );
 }

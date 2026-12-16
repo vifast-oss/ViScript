@@ -26,7 +26,7 @@ use vis_diag::{
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--long] [--lang vi|en|ja|zh|ko] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja|zh|ko] | vis explain --search <từ khoá> | vis run [--tap] [--stdin|-e <mã>] [--lang vi|en|ja|zh|ko] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--interp] [--lang vi|en|ja|zh|ko] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja|zh|ko] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis bench [--interp] [--lang vi|en|ja|zh|ko] [--filter <substr>] [--list] [--json] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp] | vis lsp --stdio | [cờ workspace sau lệnh (run/check/test/bench/fmt/doc/bundle): -p/--package <tên>, --offline, --locked, --frozen] | vis add|remove|sync|update | vis pkg add|install|lock|sync|list|tree|verify|outdated|gc|pack|publish|vendor|keygen | vis cache [--path|--clear] | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
+    s.push_str("dùng: vis --version | vis -V | vis explain [--json] [--long] [--lang vi|en|ja|zh|ko] <VSxxxx> | vis explain --list [--json] [--lang vi|en|ja|zh|ko] | vis explain --search <từ khoá> | vis run [--tap] [--stdin|-e <mã>] [--lang vi|en|ja|zh|ko] [--interp] [--time] [--strict-caps] <tệp.vis> [-- args…] | vis test [--interp] [--lang vi|en|ja|zh|ko] [--json] [--timeout <ms>] [--filter <substr>] [--fail-fast] [--strict-caps] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [thư mục|tệp] | vis check [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja|zh|ko] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis check --stdin [--syntax] [--no-extern] [--json [--with-help]] [--lang vi|en|ja|zh|ko] | vis fmt <tệp> | vis fmt --write <tệp…> | vis fmt --check [--json|--list|--diff|--stat] <tệp…> | vis fmt --indent-report <tệp…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis bundle <tệp.vis> [-o ra.visb] [--force] | vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư mục> [-- args…] | vis bench [--interp] [--lang vi|en|ja|zh|ko] [--filter <substr>] [--list] [--json] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp] | vis lsp --stdio | vis completion <bash|zsh|fish> | [cờ workspace sau lệnh (run/check/test/bench/fmt/doc/bundle): -p/--package <tên>, --offline, --locked, --frozen] | vis add|remove|sync|update | vis pkg add|install|lock|sync|list|tree|verify|outdated|gc|pack|publish|vendor|keygen | vis cache [--path|--clear] | vis doctor [--json] | vis version [--json] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] | vis repl [--format text|viterm] | vis plugin check|run <plugin.wasm> …");
     s.push('\n');
     s.push_str("  vis test --timeout <ms>: áp mọi ca — `test fn` và fixture `.out/.err`; quá hạn ⇒ kill + `not ok` (`quá hạn <ms> ms`), mặc định không giới hạn");
     s.push('\n');
@@ -95,6 +95,7 @@ fn help_lenh(cmd: &str) -> Option<ExitCode> {
         "repl" => repl::usage_ok(),
         "plugin" => cli::plugin::usage_ok(),
         "lsp" => usage_lsp_ok(),
+        "completion" => cli::completion::usage_ok(),
         "doctor" => cli::doctor::usage_ok(),
         "version" => cli::version::usage_ok(),
         "new" => cli::new::usage_ok(),
@@ -517,6 +518,7 @@ fn main() -> ExitCode {
         Some("bench") => visbench::run(&args[1..]),
         // ST-67 (VD-102): server LSP tối thiểu trên stdio (khung + JSON-RPC).
         Some("lsp") => vis_lsp::run(&args[1..]),
+        Some("completion") => cli::completion::run(&args[1..]),
         // ST-70 (VD-101): registry **local** cho gói ViScript.
         Some("pkg") => {
             // **ST-312d (VD-289)**: `vis-pkg` không còn phụ thuộc `vis-host-native`;
