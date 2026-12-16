@@ -7,7 +7,10 @@ use crate::codes::RT;
 use vis_core::host::{KetQua, MucFs};
 use vis_core::value::Value;
 
-use super::{chuoi_quyen, sap_xep_theo_khoa, thoi_gian_utc, trap, trap_dich, Host, KieuKhoa};
+use super::{
+    chuoi_quyen, sap_xep_theo_khoa, thoi_gian_utc, trap, trap_argtype, trap_arity, trap_dich, Host,
+    KieuKhoa,
+};
 
 /// Tách `stdout` thành `list[str]` — **bỏ** newline cuối, không sinh dòng rỗng thừa (ST-34).
 fn dong_cua(s: &str) -> Value {
@@ -44,7 +47,13 @@ fn nha_ket_qua(kq: KetQua) -> Value {
 /// (cùng nguyên tắc VD-243 #172 ở `pct_nhan_f64`).
 fn ep_kieu(name: &str, args: &[Value], span: Span) -> vis_core::trap::R<Value> {
     if args.len() != 1 {
-        return Err(trap(RT, format!("`{name}` cần 1 đối số"), span));
+        return Err(trap_arity(
+            name,
+            "1",
+            args.len(),
+            format!("`{name}` cần 1 đối số"),
+            span,
+        ));
     }
     let muoi = name == "int";
     Ok(match &args[0] {
@@ -74,9 +83,12 @@ fn ep_kieu(name: &str, args: &[Value], span: Span) -> vis_core::trap::R<Value> {
                 Value::Float(if *b { 1.0 } else { 0.0 })
             }
         }
-        Value::Str(_) => {
-            return Err(trap(
-                RT,
+        Value::Str(sv) => {
+            return Err(trap_argtype(
+                name,
+                1,
+                "int/float/bool",
+                sv.clone(),
                 format!(
                     "`{name}` không nhận `str` — dùng `str.parse_{}()`",
                     if muoi { "int" } else { "float" }
@@ -85,8 +97,11 @@ fn ep_kieu(name: &str, args: &[Value], span: Span) -> vis_core::trap::R<Value> {
             ))
         }
         other => {
-            return Err(trap(
-                RT,
+            return Err(trap_argtype(
+                name,
+                1,
+                "int/float/bool",
+                other.show(),
                 format!("`{name}` không nhận `{}`", other.show()),
                 span,
             ))
@@ -350,13 +365,25 @@ pub fn call(
         }
         "str" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`str` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "str",
+                    "1",
+                    args.len(),
+                    "`str` cần 1 đối số",
+                    span,
+                ));
             }
             Ok(Value::Str(args[0].show()))
         }
         "stream" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`stream` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "stream",
+                    "1",
+                    args.len(),
+                    "`stream` cần 1 đối số",
+                    span,
+                ));
             }
             crate::builtin::method::stream_from_value(args.into_iter().next().unwrap(), span)
         }
@@ -373,22 +400,46 @@ pub fn call(
         // ST-18 — 3 lệnh builtin chế độ lệnh (`echo`/`lines`/`take`), thuần, không FS.
         "echo" => {
             if args.len() > 4 {
-                return Err(trap(RT, "`echo` nhận tối đa 4 đối số", span));
+                return Err(trap_arity(
+                    "echo",
+                    "at most 4",
+                    args.len(),
+                    "`echo` nhận tối đa 4 đối số",
+                    span,
+                ));
             }
             let upper = match args.get(3) {
                 Some(Value::Bool(b)) => *b,
                 None => false,
-                Some(_) => return Err(trap(RT, "`--upper` cần `bool`", span)),
+                Some(other) => {
+                    return Err(trap_argtype(
+                        "echo",
+                        4,
+                        "bool",
+                        other.show(),
+                        "`--upper` cần `bool`",
+                        span,
+                    ))
+                }
             };
             let mut phan: Vec<String> = Vec::new();
-            for a in args.iter().take(3) {
+            for (idx, a) in args.iter().take(3).enumerate() {
                 match a {
                     Value::Str(s) => {
                         if !s.is_empty() {
                             phan.push(s.clone());
                         }
                     }
-                    _ => return Err(trap(RT, "`echo` cần đối số `str`", span)),
+                    _ => {
+                        return Err(trap_argtype(
+                            "echo",
+                            idx + 1,
+                            "str",
+                            a.show(),
+                            "`echo` cần đối số `str`",
+                            span,
+                        ))
+                    }
                 }
             }
             let kq = phan.join(" ");
@@ -396,10 +447,23 @@ pub fn call(
         }
         "lines" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`lines` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "lines",
+                    "1",
+                    args.len(),
+                    "`lines` cần 1 đối số",
+                    span,
+                ));
             }
             let Value::Str(s) = &args[0] else {
-                return Err(trap(RT, "`lines` cần `str`", span));
+                return Err(trap_argtype(
+                    "lines",
+                    1,
+                    "str",
+                    args[0].show(),
+                    "`lines` cần `str`",
+                    span,
+                ));
             };
             let mut ds: Vec<Value> = s.split('\n').map(|x| Value::Str(x.to_string())).collect();
             if matches!(ds.last(), Some(Value::Str(x)) if x.is_empty()) {
@@ -409,10 +473,36 @@ pub fn call(
         }
         "take" => {
             if args.len() != 2 {
-                return Err(trap(RT, "`take` cần 2 đối số", span));
+                return Err(trap_arity(
+                    "take",
+                    "2",
+                    args.len(),
+                    "`take` cần 2 đối số",
+                    span,
+                ));
             }
-            let (Value::List(xs), Value::Int(n)) = (&args[0], &args[1]) else {
-                return Err(trap(RT, "`take` cần `list[str]` và `int`", span));
+            let (xs, n) = match (&args[0], &args[1]) {
+                (Value::List(xs), Value::Int(n)) => (xs, n),
+                (other, _) if !matches!(other, Value::List(_)) => {
+                    return Err(trap_argtype(
+                        "take",
+                        1,
+                        "list[str]",
+                        args[0].show(),
+                        "`take` cần `list[str]` và `int`",
+                        span,
+                    ))
+                }
+                (_, other) => {
+                    return Err(trap_argtype(
+                        "take",
+                        2,
+                        "int",
+                        other.show(),
+                        "`take` cần `list[str]` và `int`",
+                        span,
+                    ))
+                }
             };
             let n = (*n).max(0) as usize;
             Ok(Value::list(xs.iter().take(n).cloned().collect()))
@@ -423,8 +513,11 @@ pub fn call(
                 Some(Value::Str(s)) => s.clone(),
                 None => ".".to_string(),
                 Some(other) => {
-                    return Err(trap(
-                        RT,
+                    return Err(trap_argtype(
+                        "ls",
+                        1,
+                        "str",
+                        other.show(),
                         format!("`ls`: đường dẫn cần `str`, được `{}`", other.show()),
                         span,
                     ))
@@ -485,8 +578,19 @@ pub fn call(
         "open" => {
             // ST-56 (phòng thủ): bytecode bị **đột biến** (`fuzz_mutate`) có thể gọi với `argc`
             // sai ⇒ `args[0]` panic. Front end **đã** kiểm số đối số ⇒ mã hợp lệ không đổi.
-            let Some(Value::Str(p)) = args.first() else {
-                return Err(trap(RT, "`open` cần `str`", span));
+            let p = match args.first() {
+                Some(Value::Str(p)) => p,
+                Some(other) => {
+                    return Err(trap_argtype(
+                        "open",
+                        1,
+                        "str",
+                        other.show(),
+                        "`open` cần `str`",
+                        span,
+                    ))
+                }
+                None => return Err(trap_arity("open", "1", 0, "`open` cần `str`", span)),
             };
             let host = host.fs().ok_or_else(|| {
                 trap(
@@ -504,7 +608,7 @@ pub fn call(
         "render" => {
             // ST-56 (phòng thủ): `argc = 0` từ bytecode **đột biến** từng panic ở đây.
             let Some(v) = args.first() else {
-                return Err(trap(RT, "`render` cần 1 đối số", span));
+                return Err(trap_arity("render", "1", 0, "`render` cần 1 đối số", span));
             };
             let co_ban_ghi = matches!(args.get(1), Some(Value::Bool(true)));
             match crate::render::in_gia_tri(v, co_ban_ghi) {
@@ -522,8 +626,37 @@ pub fn call(
         // ST-40b: `get`/`select` — chiếu từng phần tử qua closure (cùng một hiện thực cho hai đường).
         "get" | "select" => {
             // ST-56 (phòng thủ): số đối số — xem ghi chú ở `open`.
-            let (Some(Value::List(xs)), Some(f)) = (args.first(), args.get(1)) else {
-                return Err(trap(RT, format!("`{name}` cần `list` và hàm"), span));
+            let (xs, f) = match (args.first(), args.get(1)) {
+                (Some(Value::List(xs)), Some(f)) => (xs, f),
+                (None, _) => {
+                    return Err(trap_arity(
+                        name,
+                        "2",
+                        args.len(),
+                        format!("`{name}` cần `list` và hàm"),
+                        span,
+                    ))
+                }
+                (Some(other), _) if !matches!(other, Value::List(_)) => {
+                    return Err(trap_argtype(
+                        name,
+                        1,
+                        "list",
+                        other.show(),
+                        format!("`{name}` cần `list` và hàm"),
+                        span,
+                    ))
+                }
+                (Some(_), None) => {
+                    return Err(trap_arity(
+                        name,
+                        "2",
+                        args.len(),
+                        format!("`{name}` cần `list` và hàm"),
+                        span,
+                    ))
+                }
+                _ => unreachable!("đã phủ đủ (list, f) ở trên"),
             };
             let f = f.clone();
             let mut out: Vec<Value> = Vec::with_capacity(xs.len());
@@ -536,15 +669,47 @@ pub fn call(
         // comparator, `sort_by` của Rust ổn định), `--desc` mặc định `false`.
         "sort_by" => {
             // ST-56 (phòng thủ): số đối số — xem ghi chú ở `open`.
-            let (Some(Value::List(xs)), Some(f)) = (args.first(), args.get(1)) else {
-                return Err(trap(RT, "`sort_by` cần `list` và hàm", span));
+            let (xs, f) = match (args.first(), args.get(1)) {
+                (Some(Value::List(xs)), Some(f)) => (xs, f),
+                (None, _) => {
+                    return Err(trap_arity(
+                        "sort_by",
+                        "2",
+                        args.len(),
+                        "`sort_by` cần `list` và hàm",
+                        span,
+                    ))
+                }
+                (Some(other), _) if !matches!(other, Value::List(_)) => {
+                    return Err(trap_argtype(
+                        "sort_by",
+                        1,
+                        "list",
+                        other.show(),
+                        "`sort_by` cần `list` và hàm",
+                        span,
+                    ))
+                }
+                (Some(_), None) => {
+                    return Err(trap_arity(
+                        "sort_by",
+                        "2",
+                        args.len(),
+                        "`sort_by` cần `list` và hàm",
+                        span,
+                    ))
+                }
+                _ => unreachable!("đã phủ đủ (list, f) ở trên"),
             };
             let desc = match args.get(2) {
                 None => false,
                 Some(Value::Bool(b)) => *b,
                 Some(other) => {
-                    return Err(trap(
-                        RT,
+                    return Err(trap_argtype(
+                        "sort_by",
+                        3,
+                        "bool",
+                        other.show(),
                         format!("`sort_by`: `--desc` cần `bool`, được `{}`", other.show()),
                         span,
                     ))
@@ -556,10 +721,23 @@ pub fn call(
         // ST-38: `where`/`each` — closure-arg; **một** hiện thực cho cả hai đường (`Host::call`).
         "where" => {
             if args.len() != 2 {
-                return Err(trap(RT, "`where` cần 2 đối số", span));
+                return Err(trap_arity(
+                    "where",
+                    "2",
+                    args.len(),
+                    "`where` cần 2 đối số",
+                    span,
+                ));
             }
             let Value::List(xs) = &args[0] else {
-                return Err(trap(RT, "`where` cần `list`", span));
+                return Err(trap_argtype(
+                    "where",
+                    1,
+                    "list",
+                    args[0].show(),
+                    "`where` cần `list`",
+                    span,
+                ));
             };
             let f = args[1].clone();
             let mut out: Vec<Value> = Vec::new();
@@ -580,10 +758,23 @@ pub fn call(
         }
         "each" => {
             if args.len() != 2 {
-                return Err(trap(RT, "`each` cần 2 đối số", span));
+                return Err(trap_arity(
+                    "each",
+                    "2",
+                    args.len(),
+                    "`each` cần 2 đối số",
+                    span,
+                ));
             }
             let Value::List(xs) = &args[0] else {
-                return Err(trap(RT, "`each` cần `list`", span));
+                return Err(trap_argtype(
+                    "each",
+                    1,
+                    "list",
+                    args[0].show(),
+                    "`each` cần `list`",
+                    span,
+                ));
             };
             let f = args[1].clone();
             for x in xs.iter().cloned() {
@@ -593,25 +784,57 @@ pub fn call(
         }
         "first" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`first` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "first",
+                    "1",
+                    args.len(),
+                    "`first` cần 1 đối số",
+                    span,
+                ));
             }
             let Value::List(xs) = &args[0] else {
-                return Err(trap(RT, "`first` cần `list`", span));
+                return Err(trap_argtype(
+                    "first",
+                    1,
+                    "list",
+                    args[0].show(),
+                    "`first` cần `list`",
+                    span,
+                ));
             };
             Ok(Value::opt(xs.first().cloned()))
         }
         "count" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`count` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "count",
+                    "1",
+                    args.len(),
+                    "`count` cần 1 đối số",
+                    span,
+                ));
             }
             let Value::List(xs) = &args[0] else {
-                return Err(trap(RT, "`count` cần `list`", span));
+                return Err(trap_argtype(
+                    "count",
+                    1,
+                    "list",
+                    args[0].show(),
+                    "`count` cần `list`",
+                    span,
+                ));
             };
             Ok(Value::Int(xs.len() as i64))
         }
         "len" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`len` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "len",
+                    "1",
+                    args.len(),
+                    "`len` cần 1 đối số",
+                    span,
+                ));
             }
             match &args[0] {
                 Value::Str(s) => Ok(Value::Int(s.chars().count() as i64)),
@@ -619,8 +842,11 @@ pub fn call(
                 Value::Set(xs) => Ok(Value::Int(xs.len() as i64)),
                 Value::Map(kv) => Ok(Value::Int(kv.len() as i64)),
                 Value::Bytes(b) => Ok(Value::Int(b.len() as i64)),
-                other => Err(trap(
-                    RT,
+                other => Err(trap_argtype(
+                    "len",
+                    1,
+                    "str/list/set/map/bytes",
+                    other.show(),
                     format!("`len` chưa hỗ trợ cho `{}` ở VS0", other.show()),
                     span,
                 )),
@@ -628,7 +854,13 @@ pub fn call(
         }
         "Some" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`Some` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "Some",
+                    "1",
+                    args.len(),
+                    "`Some` cần 1 đối số",
+                    span,
+                ));
             }
             let mut it = args.into_iter();
             let v = it.next().unwrap_or(Value::Unit);
@@ -637,7 +869,7 @@ pub fn call(
         "None" => Ok(Value::none()),
         "Ok" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`Ok` cần 1 đối số", span));
+                return Err(trap_arity("Ok", "1", args.len(), "`Ok` cần 1 đối số", span));
             }
             let mut it = args.into_iter();
             let v = it.next().unwrap_or(Value::Unit);
@@ -645,7 +877,13 @@ pub fn call(
         }
         "Err" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`Err` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "Err",
+                    "1",
+                    args.len(),
+                    "`Err` cần 1 đối số",
+                    span,
+                ));
             }
             let mut it = args.into_iter();
             let v = it.next().unwrap_or(Value::Unit);

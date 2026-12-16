@@ -27,7 +27,7 @@
   (ST-1217), chẩn đoán parse của `vis doc` (ST-1218) và câu lỗi của `vis fmt` (ST-1220). Nay **179 điểm** phát runtime gắn `MsgId`/
   `.dich()` (`value_ops.rs` 19/19 + `kiem_sig` arity/sai kiểu 2 + `overflow()` VS0507 1 + 14 điểm
   chia/lấy dư VS0502 `DivByZero` + `TaskFailed` VS0506 2 + `SendClosed` VS0504 6 + `DeadlockKind`
-  VS0505 6 + `BudgetExceeded` VS0510 3 + `SafetyFuel` VS0511 1 + `DeadlineExceeded` VS0512 1 + `CrossWorkerWrite` VS0509 3 + `NotSendable` VS0508 8 + `AssertFailed` 2 + `AssertDiff` 2 + `NoHost` 1 + chan/select arity/type 22 + assert-precheck/http 11 + `NegativeMs`/`FrameRequired`/`EmptyChanList` 7 + worker-budget 1 + stdlib helper 5 + method arity/type 32 + let-else/NoMethod 13 + opt let-else/expect 17; ST-1219/ST-1224/ST-1225/ST-1227/ST-1229/ST-1230/ST-1236/ST-1239). Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu
+  VS0505 6 + `BudgetExceeded` VS0510 3 + `SafetyFuel` VS0511 1 + `DeadlineExceeded` VS0512 1 + `CrossWorkerWrite` VS0509 3 + `NotSendable` VS0508 8 + `AssertFailed` 2 + `AssertDiff` 2 + `NoHost` 1 + chan/select arity/type 22 + assert-precheck/http 11 + `NegativeMs`/`FrameRequired`/`EmptyChanList` 7 + worker-budget 1 + stdlib helper 5 + method arity/type 32 + let-else/NoMethod 13 + opt let-else/expect 17 + builtin goi 37; ST-1219/ST-1224/ST-1225/ST-1227/ST-1229/ST-1230/ST-1236/ST-1239). Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu
   ngắn của mã theo ngôn ngữ (mất chi tiết), khi `vi` giữ nguyên câu tiếng Việt gốc.
 - `vis check --json --with-help` khi fallback có thể trộn `message` tiếng Việt với
   `cause`/`fix` 5 ngữ; đây là giới hạn đã biết, không phải lỗi renderer.
