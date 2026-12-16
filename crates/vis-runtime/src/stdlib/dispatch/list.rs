@@ -661,10 +661,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::ListSplitAt => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let i = so(name, &args[1], 1, span)?;
-            let Ok(i) = usize::try_from(i) else {
-                return Err(loi(
+            let i_raw = i;
+            let Ok(i) = usize::try_from(i_raw) else {
+                return Err(loi_dich(
                     format!("`{name}`: chỉ số ngoài phạm vi (độ dài {})", xs.len()),
                     span,
+                    vis_diag::MsgId::IndexOutOfRange,
+                    [i_raw.to_string(), xs.len().to_string()],
                 ));
             };
             if i > xs.len() {
@@ -737,10 +740,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let xs = danh_sach(name, &args[0], 0, span)?;
             let i = so(name, &args[1], 1, span)?;
             // `i64 -> usize` phải kiểm trước khi ép: trên nền 32-bit `as` cắt bit.
-            let Ok(i) = usize::try_from(i) else {
-                return Err(loi(
+            let i_raw = i;
+            let Ok(i) = usize::try_from(i_raw) else {
+                return Err(loi_dich(
                     format!("`{name}`: chỉ số ngoài phạm vi (độ dài {})", xs.len()),
                     span,
+                    vis_diag::MsgId::IndexOutOfRange,
+                    [i_raw.to_string(), xs.len().to_string()],
                 ));
             };
             if i > xs.len() {
