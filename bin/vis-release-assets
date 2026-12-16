@@ -779,7 +779,8 @@ except BaseException:
 if os.path.exists(out_abs):
     shutil.rmtree(out_abs)
 os.rename(tmp, out_abs)
-print(f'vis-release-assets: OK {out_abs} ({len(EXPECTED) + 1} asset, channel date={date_final})')
+_sign_label = 'SIGNED' if sign else 'UNSIGNED'
+print(f'vis-release-assets: OK {_sign_label} {out_abs} ({len(EXPECTED) + 1} asset, channel date={date_final})')
 for f in sorted(os.listdir(out_abs)):
     print(f'{sha256_file(os.path.join(out_abs, f))}  {f}')
 PY
