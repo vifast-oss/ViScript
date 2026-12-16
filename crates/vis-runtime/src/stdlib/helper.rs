@@ -184,11 +184,14 @@ pub(crate) mod chung {
 
     /// Không có host ⇒ `VS0604` (cùng câu với chương trình ngoài, VD-60 (2)).
     pub(crate) fn khong_host(name: &str, span: Span) -> Abort {
-        Abort::Trap(Trap::new(
-            &COMMAND_CODES[3],
-            format!("`std/{name}` chưa hỗ trợ ở môi trường này (không có host)"),
-            span,
-        ))
+        Abort::Trap(
+            Trap::new(
+                &COMMAND_CODES[3],
+                format!("`std/{name}` chưa hỗ trợ ở môi trường này (không có host)"),
+                span,
+            )
+            .dich(vis_diag::MsgId::NoHost, [name.to_string()]),
+        )
     }
 
     pub(crate) fn loi(msg: impl Into<String>, span: Span) -> Abort {

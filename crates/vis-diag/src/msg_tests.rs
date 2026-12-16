@@ -74,9 +74,10 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
             MsgId::NotSendable => 33,
             MsgId::AssertFailed => 34,
             MsgId::AssertDiff => 35,
+            MsgId::NoHost => 36,
         }
     };
-    assert_eq!(ALL_MSG_IDS.len(), 36);
+    assert_eq!(ALL_MSG_IDS.len(), 37);
     let mut seen = std::collections::HashSet::new();
     for &id in ALL_MSG_IDS {
         let i = vi_tri(id);
@@ -84,7 +85,7 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
         assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
         assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
     }
-    assert_eq!(seen.len(), 36);
+    assert_eq!(seen.len(), 37);
 
     // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
     let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
@@ -310,6 +311,11 @@ fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
                 "0".into(),
             ],
             "assert_ne thất bại: khac: trái == phải = [1, 2]",
+        ),
+        (
+            MsgId::NoHost,
+            vec!["http.get".into()],
+            "`std/http.get` chưa hỗ trợ ở môi trường này (không có host)",
         ),
     ];
     let mut phu: Vec<MsgId> = Vec::new();

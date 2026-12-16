@@ -93,6 +93,8 @@ pub enum MsgId {
     /// `token ∈ {len,only_left,only_right,missing_right,missing_left,bytes,value}`;
     /// `assert_ne` có `count=0` và `shown`=vế trái. Args hỏng ⇒ fallback, không panic.
     AssertDiff,
+    /// `[name]` — `VS0604` hàm `std/<name>` không có host trong môi trường này.
+    NoHost,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -134,6 +136,7 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::NotSendable,
     MsgId::AssertFailed,
     MsgId::AssertDiff,
+    MsgId::NoHost,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -879,6 +882,20 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 });
             }
             out
+        }
+        MsgId::NoHost => {
+            let Some(name) = a(0) else {
+                return fallback.to_string();
+            };
+            match lang {
+                Lang::En => format!("`std/{name}` is not supported in this environment (no host)"),
+                Lang::Ja => format!("`std/{name}` はこの環境では未対応です（ホストなし）"),
+                Lang::Zh => format!("`std/{name}` 在当前环境不受支持（无宿主）"),
+                Lang::Ko => {
+                    format!("`std/{name}`은(는) 이 환경에서 지원되지 않습니다(호스트 없음)")
+                }
+                _ => return fallback.to_string(),
+            }
         }
         MsgId::TaskFailed => {
             let (Some(name), Some(orig)) = (a(0), a(1)) else {
