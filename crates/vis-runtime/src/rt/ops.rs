@@ -227,7 +227,7 @@ pub fn wrap_task_error(ten: &str, goc: Trap, span: Span) -> Trap {
     )
     .dich(
         vis_diag::MsgId::TaskFailed,
-        [ten.to_string(), goc.code.short.to_string()],
+        [ten.to_string(), goc.code.short.to_string(), goc.msg.clone()],
     )
 }
 

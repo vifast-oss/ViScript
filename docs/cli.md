@@ -351,8 +351,8 @@ vis explain --list --json
   `check`/`run` (ST-825) và `cause`/`fix` của
   `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
   env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
-  (`explain`: ST-796; `check`: ST-792). Với 27 mẫu `MsgId` (36 điểm runtime gọi `.dich()`: `value_ops.rs` 19/19, `kiem_sig`
-  arity/sai kiểu, `overflow()` VS0507, 14 điểm chia/lấy dư VS0502), `message` của `check`/`run` cũng được dịch; biến thể
+  (`explain`: ST-796; `check`: ST-792). Với 27 mẫu `MsgId` (38 điểm runtime gọi `.dich()`: `value_ops.rs` 19/19, `kiem_sig`
+  arity/sai kiểu 2, `overflow()` VS0507, 14 điểm chia/lấy dư VS0502, `TaskFailed` VS0506 2), `message` của `check`/`run` cũng được dịch; biến thể
   chưa có mẫu và phần lớn trap runtime khác vẫn tiếng Việt (fallback im lặng, `VD-858`).
 - `--lang all` với một mã in 5 dòng; với `--list` chia 5 khối `# vi`/`# en`/`# ja`/`# zh`/`# ko`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).

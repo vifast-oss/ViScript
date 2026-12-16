@@ -63,9 +63,42 @@ pub enum MsgId {
     /// `[kind, sym]` — chia/lấy dư cho 0 lúc chạy (VS0502); `kind ∈ {"div","rem"}`,
     /// `sym ∈ {"/","//","%",""}` (rỗng = điểm phát không nêu dấu toán tử).
     DivByZero,
-    /// `[name, orig_code]` — VS0506: thân tác vụ `name` lỗi, mã gốc `orig_code` (vd `VS0502`).
+    /// `[name, orig_code, detail?]` — VS0506: thân tác vụ `name` lỗi, mã gốc `orig_code`
+    /// (vd `VS0502`), kèm chi tiết gốc nếu có (ST-1215: không mất message khi dịch).
     TaskFailed,
 }
+
+/// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
+/// Thêm biến thể mới ⇒ cập nhật `ALL_MSG_IDS` VÀ `vi_tri` trong test (compile/test khoá cứng).
+pub const ALL_MSG_IDS: &[MsgId] = &[
+    MsgId::TypeMismatch,
+    MsgId::Arity,
+    MsgId::MatchMissing,
+    MsgId::NoMethod,
+    MsgId::NoField,
+    MsgId::NameNotExist,
+    MsgId::TypeNotExist,
+    MsgId::BranchMismatch,
+    MsgId::CompareMismatch,
+    MsgId::TraitBoundMissing,
+    MsgId::MatchUndetermined,
+    MsgId::MatchGenericUndetermined,
+    MsgId::IndexOutOfRange,
+    MsgId::KeyNotInMap,
+    MsgId::MustUse,
+    MsgId::IfLetIrrefutable,
+    MsgId::IoReadError,
+    MsgId::EnumArgMissing,
+    MsgId::NotAField,
+    MsgId::IndexNegative,
+    MsgId::NotIndexable,
+    MsgId::InvalidIndexAssign,
+    MsgId::WithOnNonRecord,
+    MsgId::OverflowI64,
+    MsgId::ArgTypeMismatch,
+    MsgId::DivByZero,
+    MsgId::TaskFailed,
+];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
 pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String {
@@ -457,6 +490,12 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             let (Some(name), Some(orig)) = (a(0), a(1)) else {
                 return fallback.to_string();
             };
+            // ST-1215: giữ chi tiết gốc (nếu có) sau mã gốc — dịch không làm mất message.
+            let detail = a(2).filter(|d| !d.is_empty());
+            let orig = match detail {
+                Some(d) => format!("{orig}: {d}"),
+                None => orig.to_string(),
+            };
             if en {
                 format!("task `{name}` failed: {orig}")
             } else if lang == Lang::Ja {
@@ -527,6 +566,63 @@ mod tests {
         assert!(!en.contains("chia"), "{en}");
         let ko = render_chi_tiet(code, None, &[], Lang::Ko, "chia cho 0");
         assert!(!ko.contains("chia"), "{ko}");
+    }
+
+    #[test]
+    fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
+        let vi_tri = |id: MsgId| -> usize {
+            match id {
+                MsgId::TypeMismatch => 0,
+                MsgId::Arity => 1,
+                MsgId::MatchMissing => 2,
+                MsgId::NoMethod => 3,
+                MsgId::NoField => 4,
+                MsgId::NameNotExist => 5,
+                MsgId::TypeNotExist => 6,
+                MsgId::BranchMismatch => 7,
+                MsgId::CompareMismatch => 8,
+                MsgId::TraitBoundMissing => 9,
+                MsgId::MatchUndetermined => 10,
+                MsgId::MatchGenericUndetermined => 11,
+                MsgId::IndexOutOfRange => 12,
+                MsgId::KeyNotInMap => 13,
+                MsgId::MustUse => 14,
+                MsgId::IfLetIrrefutable => 15,
+                MsgId::IoReadError => 16,
+                MsgId::EnumArgMissing => 17,
+                MsgId::NotAField => 18,
+                MsgId::IndexNegative => 19,
+                MsgId::NotIndexable => 20,
+                MsgId::InvalidIndexAssign => 21,
+                MsgId::WithOnNonRecord => 22,
+                MsgId::OverflowI64 => 23,
+                MsgId::ArgTypeMismatch => 24,
+                MsgId::DivByZero => 25,
+                MsgId::TaskFailed => 26,
+            }
+        };
+        assert_eq!(ALL_MSG_IDS.len(), 27);
+        let mut seen = std::collections::HashSet::new();
+        for &id in ALL_MSG_IDS {
+            let i = vi_tri(id);
+            assert!(i < ALL_MSG_IDS.len(), "{id:?}: index vượt sổ");
+            assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
+            assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
+        }
+        assert_eq!(seen.len(), 27);
+
+        // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
+        let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
+        let co_chi_tiet = vec![
+            "w".to_string(),
+            "VS0502".to_string(),
+            "chia cho 0".to_string(),
+        ];
+        let en = render(MsgId::TaskFailed, &co_chi_tiet, Lang::En, fb);
+        assert!(en.contains("VS0502") && en.contains("chia cho 0"), "{en}");
+        let khong = vec!["w".to_string(), "VS0502".to_string()];
+        let ja = render(MsgId::TaskFailed, &khong, Lang::Ja, fb);
+        assert!(ja.contains("VS0502"), "{ja}");
     }
 
     #[test]
@@ -615,6 +711,15 @@ mod tests {
                 "worker",
             ),
         ];
+        let mut phu: Vec<MsgId> = Vec::new();
+        for (id, args, _fb) in &cases {
+            if !phu.contains(id) {
+                phu.push(*id);
+            }
+        }
+        for &id in ALL_MSG_IDS {
+            assert!(phu.contains(&id), "{id:?} chưa có ca render 5 ngôn ngữ");
+        }
         for (id, args, fb) in cases {
             let vi = render(id, &args, Lang::Vi, fb);
             assert_eq!(vi, fb, "{id:?}: Vi phải trả fallback nguyên văn");
