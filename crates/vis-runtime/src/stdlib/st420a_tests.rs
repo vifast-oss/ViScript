@@ -726,3 +726,58 @@ fn frame_sleep_timer_dang_ky_wake_va_don_sach() {
     assert!(s.frame.reactor.regs.is_empty(), "reg phải được dọn");
     assert!(s.frame.reactor.events.is_empty(), "event phải được dọn");
 }
+
+/// **ST-1237** — 5 helper `chuoi/so/danh_sach/ban_do/ban_do_so_huu` gắn `ArgTypeMismatch`
+/// (câu Vi giữ nguyên; bản dịch dùng mẫu sẵn có của `kiem_sig`).
+#[test]
+fn st1237_helper_arg_type_mismatch_gan_msgid() {
+    use crate::stdlib::helper::chung;
+    let span = Span::new(0, 0);
+    let loi = |e: Abort, want: &str, shown: &str| match e {
+        Abort::Trap(t) => {
+            assert_eq!(t.msg_id, Some(vis_diag::MsgId::ArgTypeMismatch), "{t:?}");
+            assert_eq!(
+                t.args,
+                [
+                    "f".to_string(),
+                    "2".to_string(),
+                    want.to_string(),
+                    shown.to_string()
+                ]
+            );
+            let en =
+                vis_diag::render_chi_tiet(t.code, t.msg_id, &t.args, vis_diag::Lang::En, &t.msg);
+            assert!(en.contains("must be"), "{en}");
+            assert!(en.contains(want), "{en}");
+            assert!(!en.contains("cần"), "{en}");
+            assert!(t.msg.contains("đối số 2"), "Vi giữ nguyên: {}", t.msg);
+        }
+        other => panic!("phải trap, được {other:?}"),
+    };
+    loi(
+        chung::chuoi("f", &Value::Int(5), 1, span).unwrap_err(),
+        "str",
+        "5",
+    );
+    loi(
+        chung::so("f", &Value::Str("x".to_string()), 1, span).unwrap_err(),
+        "int",
+        "x",
+    );
+    loi(
+        chung::danh_sach("f", &Value::Int(5), 1, span).unwrap_err(),
+        "list",
+        "5",
+    );
+    loi(
+        chung::ban_do("f", &Value::Int(5), 1, span).unwrap_err(),
+        "map",
+        "5",
+    );
+    let mut v = Value::Int(5);
+    loi(
+        chung::ban_do_so_huu("f", &mut v, 1, span).unwrap_err(),
+        "map",
+        "5",
+    );
+}

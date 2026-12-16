@@ -379,13 +379,20 @@ pub(crate) mod chung {
     ) -> Result<&'a str, Abort> {
         match v {
             Value::Str(s) => Ok(s),
-            other => Err(loi(
+            other => Err(loi_dich(
                 format!(
                     "`{name}`: đối số {} cần `str`, được `{}`",
                     i + 1,
                     other.show()
                 ),
                 span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    name.to_string(),
+                    (i + 1).to_string(),
+                    "str".to_string(),
+                    other.show(),
+                ],
             )),
         }
     }
@@ -393,13 +400,20 @@ pub(crate) mod chung {
     pub(crate) fn so(name: &str, v: &Value, i: usize, span: Span) -> Result<i64, Abort> {
         match v {
             Value::Int(n) => Ok(*n),
-            other => Err(loi(
+            other => Err(loi_dich(
                 format!(
                     "`{name}`: đối số {} cần `int`, được `{}`",
                     i + 1,
                     other.show()
                 ),
                 span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    name.to_string(),
+                    (i + 1).to_string(),
+                    "int".to_string(),
+                    other.show(),
+                ],
             )),
         }
     }
@@ -412,13 +426,20 @@ pub(crate) mod chung {
     ) -> Result<&'a [Value], Abort> {
         match v {
             Value::List(xs) => Ok(xs),
-            other => Err(loi(
+            other => Err(loi_dich(
                 format!(
                     "`{name}`: đối số {} cần `list`, được `{}`",
                     i + 1,
                     other.show()
                 ),
                 span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    name.to_string(),
+                    (i + 1).to_string(),
+                    "list".to_string(),
+                    other.show(),
+                ],
             )),
         }
     }
@@ -431,13 +452,20 @@ pub(crate) mod chung {
     ) -> Result<&'a vis_core::value::VisMap, Abort> {
         match v {
             Value::Map(kv) => Ok(kv),
-            other => Err(loi(
+            other => Err(loi_dich(
                 format!(
                     "`{name}`: đối số {} cần `map`, được `{}`",
                     i + 1,
                     other.show()
                 ),
                 span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    name.to_string(),
+                    (i + 1).to_string(),
+                    "map".to_string(),
+                    other.show(),
+                ],
             )),
         }
     }
@@ -459,13 +487,20 @@ pub(crate) mod chung {
                 Value::Map(rc) => Ok(rc),
                 _ => unreachable!("`v` vừa khớp `Value::Map`"),
             },
-            other => Err(loi(
+            other => Err(loi_dich(
                 format!(
                     "`{name}`: đối số {} cần `map`, được `{}`",
                     i + 1,
                     other.show()
                 ),
                 span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    name.to_string(),
+                    (i + 1).to_string(),
+                    "map".to_string(),
+                    other.show(),
+                ],
             )),
         }
     }
