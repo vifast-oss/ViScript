@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript cho VS Code
 
-Extension VS Code cho **ViScript `v0.7.0`** (bản công khai hiện hành): tô màu TextMate + client LSP nối tới `vis lsp --stdio` (xem [`docs/COMPATIBILITY.md`](../../docs/COMPATIBILITY.md), [`docs/SPEC.md`](../../docs/SPEC.md)).
+Extension VS Code cho **ViScript `v0.8.0`**: tô màu TextMate + client LSP nối tới `vis lsp --stdio` (xem [docs/COMPATIBILITY.md](https://github.com/vifast-oss/ViScript/blob/main/docs/COMPATIBILITY.md), [docs/SPEC.md](https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md)).
 
-- `package.json`: khai báo language `viscript` (`.vis`, `.vish`), grammar, cấu hình `viscript.serverPath` (mặc định `vis`), version `0.7.0`.
+- `package.json`: khai báo language `viscript` (`.vis`, `.vish`), grammar, cấu hình `viscript.serverPath` (mặc định `vis`), version `0.8.0`.
 - `syntaxes/viscript.tmLanguage.json`: tô màu cú pháp (chú thích `#`, chuỗi/nội suy, số/đơn vị, từ khoá, kiểu dựng sẵn và `dyn`/`set`/`stream`/`bytes`/`Error`/`Span`/`Chan`/`Task`).
 - `extension.js`: `LanguageClient` nối JSON-RPC tới `vis lsp --stdio` (completion gồm `std.*` và sau dấu `.`, hover, definition, references, rename, codeAction, semantic tokens, inlay hint, type definition, implementation, documentSymbol, codeLens kèm lệnh `vis.test.run`, foldingRange, workspaceSymbol, formatting, documentHighlight, selectionRange, signatureHelp, prepareRename và diagnostics). Hàm `resolveVisCommand()` ưu tiên `viscript.serverPath` (khi khác `vis`) → `$VIS_HOME/bin/vis(.exe)` → `~/.vis/bin/vis(.exe)` (mặc định) → `vis` trên `PATH`.
-- **Cài đặt từ phát hành**: tải `viscript-0.7.0.vsix` từ [GitHub Release `v0.7.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0) rồi chạy:
+- **Cài đặt từ phát hành**: tải `viscript-0.8.0.vsix` từ [GitHub Release `v0.8.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0) rồi chạy:
   ```sh
   code --install-extension viscript-0.7.0.vsix
   ```
