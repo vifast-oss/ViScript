@@ -27,7 +27,7 @@ Một tệp 10 dòng dễ thử `--interp` với VM (mặc định) và dễ đ�
 
 ```bash
 vis check --json loi.vis
-# {"ok":false,"files":[{"file":"loi.vis","diagnostics":[{"code":"VS0412","line":2,"col":29,
+# {"schema_version":2,"ok":false,"files":[{"file":"loi.vis","diagnostics":[{"code":"VS0412","line":2,"col":29,
 #   "severity":"error","message":"phần tử `list`: cần `int`, được `str`"}]}]}
 ```
 

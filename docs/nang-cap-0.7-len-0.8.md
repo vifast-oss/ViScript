@@ -58,5 +58,6 @@ mơ hồ và đã có `registry`/`url` thay thế.
 
 ## 6. Đang/ sẽ làm (theo `VD-927`)
 
+- `vis check --json` schema v2: thêm `"schema_version":2` đầu object (các khoá cũ giữ nguyên).
 - Cache v3 đã bỏ MAC lớp 2; còn lại: kiểm biên/hash/quyền (đã có nền ST-396/ST-907).
 - MsgId phủ đủ mã + 5 ngôn ngữ; chữ ký Ed25519 bắt buộc cho release/sparse; `vis migrate --from 0.7`.

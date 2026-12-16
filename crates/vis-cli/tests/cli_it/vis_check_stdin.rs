@@ -167,7 +167,7 @@ fn json_mot_tep_ten_gach_ngang() {
     assert_eq!(ma, 0, "stderr: {err}");
     assert_eq!(
         out,
-        "{\"ok\":true,\"files\":[{\"file\":\"-\",\"diagnostics\":[]}]}\n"
+        "{\"schema_version\":2,\"ok\":true,\"files\":[{\"file\":\"-\",\"diagnostics\":[]}]}\n"
     );
     assert_eq!(err, "");
 
@@ -175,7 +175,7 @@ fn json_mot_tep_ten_gach_ngang() {
     assert_eq!(ma, 1, "có chẩn đoán ⇒ 1; stderr: {err}");
     assert_eq!(
         out,
-        "{\"ok\":false,\"files\":[{\"file\":\"-\",\"diagnostics\":[{\"code\":\"VS0412\",\"line\":1,\"col\":14,\"severity\":\"error\",\"message\":\"khai báo `let`: cần `int`, được `str`\"}]}]}\n"
+        "{\"schema_version\":2,\"ok\":false,\"files\":[{\"file\":\"-\",\"diagnostics\":[{\"code\":\"VS0412\",\"line\":1,\"col\":14,\"severity\":\"error\",\"message\":\"khai báo `let`: cần `int`, được `str`\"}]}]}\n"
     );
     assert_eq!(err, "");
 
@@ -187,7 +187,7 @@ fn json_mot_tep_ten_gach_ngang() {
     assert_eq!(ma, 0, "stderr: {err}");
     assert_eq!(
         out,
-        "{\"ok\":true,\"files\":[{\"file\":\"-\",\"diagnostics\":[]}]}\n"
+        "{\"schema_version\":2,\"ok\":true,\"files\":[{\"file\":\"-\",\"diagnostics\":[]}]}\n"
     );
     assert_eq!(err, "");
 }

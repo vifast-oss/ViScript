@@ -2,7 +2,7 @@
 //! **VD-270 (check-json)** — khoá hợp đồng `vis check --json` **hiện có** (ST-101/ST-110/VD-269).
 //!
 //! Hình dạng (một object **nén**, đúng **một dòng** + newline cuối, stdout):
-//! `{"ok":true|false,"files":[{"file":"…","diagnostics":[{"code":"VS0xxx","line":L,"col":C,
+//! `{"schema_version":2,"ok":true|false,"files":[{"file":"…","diagnostics":[{"code":"VS0xxx","line":L,"col":C,
 //! "severity":"error|warning","message":"…"}]}]}`.
 //! **ST-741 (VD-775)** thêm khoá **tuỳ chọn** `suggestion` (khi có gợi ý); chẩn đoán không có
 //! gợi ý giữ nguyên byte, nên các hằng `KIEU_*` dưới đây không đổi.
@@ -112,7 +112,7 @@ fn sach_mot_tep_json_chinh_xac() {
     assert_eq!(e, "");
     assert_eq!(
         o,
-        "{\"ok\":true,\"files\":[{\"file\":\"a.vis\",\"diagnostics\":[]}]}\n"
+        "{\"schema_version\":2,\"ok\":true,\"files\":[{\"file\":\"a.vis\",\"diagnostics\":[]}]}\n"
     );
     kiem_json(&o);
     let _ = std::fs::remove_dir_all(&d);
@@ -127,7 +127,7 @@ fn loi_cu_phap_json_chinh_xac() {
     assert_eq!(c, 1, "stderr: {e}");
     assert_eq!(e, "");
     let mong = format!(
-        "{{\"ok\":false,\"files\":[{{\"file\":\"a.vis\",\"diagnostics\":[{CP_NEWLINE}]}}]}}\n"
+        "{{\"schema_version\":2,\"ok\":false,\"files\":[{{\"file\":\"a.vis\",\"diagnostics\":[{CP_NEWLINE}]}}]}}\n"
     );
     assert_eq!(o, mong);
     kiem_json(&o);
@@ -145,7 +145,7 @@ fn nhieu_tep_dung_thu_tu_doi_so() {
     assert_eq!(c, 1, "stderr: {e}");
     assert_eq!(e, "");
     let mong = format!(
-        "{{\"ok\":false,\"files\":[{{\"file\":\"b.vis\",\"diagnostics\":[{CP_NEWLINE}]}},{{\"file\":\"a.vis\",\"diagnostics\":[]}},{{\"file\":\"c.vis\",\"diagnostics\":[{KIEU_DONG2}]}}]}}\n"
+        "{{\"schema_version\":2,\"ok\":false,\"files\":[{{\"file\":\"b.vis\",\"diagnostics\":[{CP_NEWLINE}]}},{{\"file\":\"a.vis\",\"diagnostics\":[]}},{{\"file\":\"c.vis\",\"diagnostics\":[{KIEU_DONG2}]}}]}}\n"
     );
     assert_eq!(o, mong);
     kiem_json(&o);
@@ -165,7 +165,7 @@ fn mot_tep_hai_chan_doan_giu_thu_tu() {
     assert_eq!(c, 1, "stderr: {e}");
     assert_eq!(e, "");
     let mong = format!(
-        "{{\"ok\":false,\"files\":[{{\"file\":\"a.vis\",\"diagnostics\":[{KIEU_DONG2},{KIEU_DONG3}]}}]}}\n"
+        "{{\"schema_version\":2,\"ok\":false,\"files\":[{{\"file\":\"a.vis\",\"diagnostics\":[{KIEU_DONG2},{KIEU_DONG3}]}}]}}\n"
     );
     assert_eq!(o, mong);
     kiem_json(&o);
@@ -182,7 +182,7 @@ fn stdin_sach_va_rong() {
         assert_eq!(e, "");
         assert_eq!(
             o,
-            "{\"ok\":true,\"files\":[{\"file\":\"-\",\"diagnostics\":[]}]}\n"
+            "{\"schema_version\":2,\"ok\":true,\"files\":[{\"file\":\"-\",\"diagnostics\":[]}]}\n"
         );
         kiem_json(&o);
     }
@@ -197,7 +197,7 @@ fn stdin_loi_json_chinh_xac() {
     assert_eq!(c, 1, "stderr: {e}");
     assert_eq!(e, "");
     let mong =
-        format!("{{\"ok\":false,\"files\":[{{\"file\":\"-\",\"diagnostics\":[{KIEU_STDIN}]}}]}}\n");
+        format!("{{\"schema_version\":2,\"ok\":false,\"files\":[{{\"file\":\"-\",\"diagnostics\":[{KIEU_STDIN}]}}]}}\n");
     assert_eq!(o, mong);
     kiem_json(&o);
     let _ = std::fs::remove_dir_all(&d);
@@ -270,7 +270,7 @@ fn syntax_va_no_extern_van_di_voi_json() {
         assert_eq!(e, "");
         assert_eq!(
             o,
-            format!("{{\"ok\":true,\"files\":[{{\"file\":\"{f}\",\"diagnostics\":[]}}]}}\n"),
+            format!("{{\"schema_version\":2,\"ok\":true,\"files\":[{{\"file\":\"{f}\",\"diagnostics\":[]}}]}}\n"),
             "args={args:?}"
         );
         kiem_json(&o);
@@ -287,7 +287,7 @@ fn tep_khong_phai_utf8_giu_json() {
     assert_eq!(c, 1, "stderr: {e}");
     assert_eq!(e, "");
     let mong = format!(
-        "{{\"ok\":false,\"files\":[{{\"file\":\"bad.bin\",\"diagnostics\":[{KHONG_UTF8}]}}]}}\n"
+        "{{\"schema_version\":2,\"ok\":false,\"files\":[{{\"file\":\"bad.bin\",\"diagnostics\":[{KHONG_UTF8}]}}]}}\n"
     );
     assert_eq!(o, mong);
     kiem_json(&o);
@@ -333,7 +333,7 @@ fn tab_la_warning_trong_json() {
     assert_eq!(c, 1, "stderr: {e}");
     assert_eq!(e, "");
     let mong = format!(
-        "{{\"ok\":false,\"files\":[{{\"file\":\"t.vish\",\"diagnostics\":[{TAB_WARNING}]}}]}}\n"
+        "{{\"schema_version\":2,\"ok\":false,\"files\":[{{\"file\":\"t.vish\",\"diagnostics\":[{TAB_WARNING}]}}]}}\n"
     );
     assert_eq!(o, mong);
     kiem_json(&o);
@@ -366,7 +366,7 @@ fn ten_tep_escape_json_va_khoi_phuc() {
     assert_eq!(c, 1, "stderr: {e}");
     assert_eq!(e, "");
     let mong = format!(
-        "{{\"ok\":false,\"files\":[{{\"file\":\"a\\\"b\\\\c.vis\",\"diagnostics\":[{KIEU_STDIN}]}}]}}\n"
+        "{{\"schema_version\":2,\"ok\":false,\"files\":[{{\"file\":\"a\\\"b\\\\c.vis\",\"diagnostics\":[{KIEU_STDIN}]}}]}}\n"
     );
     assert_eq!(o, mong);
     kiem_json(&o);

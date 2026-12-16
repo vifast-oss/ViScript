@@ -68,10 +68,10 @@ vis check --stdin < app.vis
 
 Mặc định `vis check` in TAP (`ok 1 - <tệp>` / `not ok 1 - <tệp>` + chẩn đoán);
 
-`vis check --json` có dạng:
+`vis check --json` (schema v2) có dạng:
 
 ```json
-{"ok":false,"files":[{"file":"app.vis","diagnostics":[
+{"schema_version":2,"ok":false,"files":[{"file":"app.vis","diagnostics":[
   {"code":"VS0412","line":3,"col":11,"severity":"error","message":"…",
    "suggestion":{"title":"Thay `contains` bằng `has`","replacement":"has",
                  "line":3,"col":13,"end_line":3,"end_col":21}}

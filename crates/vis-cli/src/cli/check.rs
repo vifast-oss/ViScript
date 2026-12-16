@@ -483,6 +483,7 @@ fn check_all_loaded(path: &str, loaded: modules::Loaded, kiem_kieu: bool) -> Ket
 }
 
 /// **ST-101**: `vis check --json` — **một** object nén trên stdout; `line`/`col` **1-based**; thứ tự
+/// **ST-1185 (VD-927 0.8-C)** — schema v2: thêm `"schema_version":2` đầu object; các khoá cũ giữ nguyên.
 /// `files` = thứ tự đối số (**ST-326b/#96**: mỗi `rel` chỉ một lần), `diagnostics` = thứ tự phát
 /// hiện; exit y hệt không cờ.
 pub(crate) fn run_check_json(
@@ -585,7 +586,10 @@ fn xuat_check_json(kqs: &[KetQuaCheck], with_help: bool, lang: Lang) -> ExitCode
         }
         files.push_str("]}");
     }
-    let body = format!("{{\"ok\":{},\"files\":[{files}]}}\n", ok);
+    let body = format!(
+        "{{\"schema_version\":2,\"ok\":{},\"files\":[{files}]}}\n",
+        ok
+    );
     if !xuat_stdout(&body) {
         return ExitCode::from(2);
     }

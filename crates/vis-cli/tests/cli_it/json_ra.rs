@@ -69,7 +69,7 @@ fn check_json_tep_sach() {
     assert_eq!(e, "");
     assert_eq!(
         o,
-        format!("{{\"ok\":true,\"files\":[{{\"file\":\"{f}\",\"diagnostics\":[]}}]}}\n")
+        format!("{{\"schema_version\":2,\"ok\":true,\"files\":[{{\"file\":\"{f}\",\"diagnostics\":[]}}]}}\n")
     );
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -109,7 +109,7 @@ fn check_json_ba_tep_dung_thu_tu() {
     let i2 = o.find(&format!("\"file\":\"{f2}\"")).expect("thiếu f2");
     let i3 = o.find(&format!("\"file\":\"{f3}\"")).expect("thiếu f3");
     assert!(i1 < i2 && i2 < i3, "sai thứ tự files: {o}");
-    assert!(o.starts_with("{\"ok\":false,"), "{o}");
+    assert!(o.starts_with("{\"schema_version\":2,\"ok\":false,"), "{o}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
