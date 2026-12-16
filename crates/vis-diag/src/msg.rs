@@ -101,6 +101,8 @@ pub enum MsgId {
     FrameRequired,
     /// `[name]` — danh sách kênh của `select_*` rỗng.
     EmptyChanList,
+    /// `[name]` — tên builtin/hàm chưa hỗ trợ ở đường gọi này (`VS0501`).
+    UnsupportedBuiltin,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -146,6 +148,7 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::NegativeMs,
     MsgId::FrameRequired,
     MsgId::EmptyChanList,
+    MsgId::UnsupportedBuiltin,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -829,6 +832,18 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 Lang::Ko => {
                     format!("`{name}`: 채널 목록이 **비어 있습니다** — 채널이 최소 하나 필요합니다")
                 }
+                _ => return fallback.to_string(),
+            }
+        }
+        MsgId::UnsupportedBuiltin => {
+            let Some(name) = a(0) else {
+                return fallback.to_string();
+            };
+            match lang {
+                Lang::En => format!("unknown name `{name}`"),
+                Lang::Ja => format!("未知の名前 `{name}`"),
+                Lang::Zh => format!("未知名称 `{name}`"),
+                Lang::Ko => format!("알 수 없는 이름 `{name}`"),
                 _ => return fallback.to_string(),
             }
         }

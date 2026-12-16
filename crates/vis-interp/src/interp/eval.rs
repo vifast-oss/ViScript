@@ -145,11 +145,10 @@ impl<'a> Interp<'a> {
                     // **R2a (VD-178)**: `None` là **biến thể** của `Option`, không phải hàm.
                     Some("None") => Ok(Value::none()),
                     Some(b) => Ok(Value::Builtin(b)),
-                    None => Err(Abort::Trap(Trap::new(
-                        RT,
-                        format!("tên `{name}` chưa hỗ trợ ở VS0"),
-                        *span,
-                    ))),
+                    None => Err(Abort::Trap(
+                        Trap::new(RT, format!("tên `{name}` chưa hỗ trợ ở VS0"), *span)
+                            .dich(vis_diag::MsgId::UnsupportedBuiltin, [name.to_string()]),
+                    )),
                 },
             },
             HExpr::Bin { op, lhs, rhs, span } => match op {

@@ -895,7 +895,13 @@ pub fn call(
             "`ref` chỉ là biểu thức `ref(x)`, không phải hàm",
             span,
         )),
-        other => Err(trap(RT, format!("tên `{other}` chưa hỗ trợ ở VS0"), span)),
+        other => Err(trap_dich(
+            RT,
+            format!("tên `{other}` chưa hỗ trợ ở VS0"),
+            span,
+            vis_diag::MsgId::UnsupportedBuiltin,
+            [other.to_string()],
+        )),
     }
 }
 
