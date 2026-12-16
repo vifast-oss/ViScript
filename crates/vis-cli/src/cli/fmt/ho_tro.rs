@@ -109,7 +109,7 @@ pub(super) fn xuat_fmt_diff(
             }
             KetQuaDoc::DocLoi(e) => {
                 co_loi = true;
-                eprintln!("# {}: không đọc được: {e}", path.display());
+                eprintln!("# {}: {}", path.display(), cau_doc_loi(&e, lang));
             }
         }
     }
@@ -246,6 +246,26 @@ pub(super) fn lang_seg(ds: &[std::path::PathBuf], cli: Option<vis_diag::Lang>) -
 /// nên dùng đường như `check`/`run`: không mẫu ⇒ câu ngắn sổ mã bản địa (non-Vi mất chi tiết),
 /// `Vi` giữ nguyên văn byte-identical. Khi có `MsgId` lex/parse đầu tiên, mở rộng `FmtError`
 /// mang mẫu+tham số ở lát đó.
+/// **ST-1238** — câu lỗi đọc tệp của `fmt` theo `lang` (trước đây hardcode tiếng Việt,
+/// kể cả ở `--lang en`): `Vi` giữ nguyên "không đọc được: …", non-Vi dùng mẫu
+/// `IoReadError` sẵn có (VS0201) với chi tiết lỗi gốc.
+pub(super) fn cau_doc_loi(detail: &str, lang: vis_diag::Lang) -> String {
+    let fb = format!("không đọc được: {detail}");
+    if lang == vis_diag::Lang::Vi {
+        return fb;
+    }
+    match vis_diag::lookup(201) {
+        Some(code) => vis_diag::render_chi_tiet(
+            code,
+            Some(vis_diag::MsgId::IoReadError),
+            &[detail.to_string()],
+            lang,
+            &fb,
+        ),
+        None => fb,
+    }
+}
+
 pub(super) fn cau_loi_fmt(e: &vis_fmt::FmtError, lang: vis_diag::Lang) -> String {
     if lang == vis_diag::Lang::Vi {
         return e.message.clone();

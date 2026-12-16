@@ -583,3 +583,23 @@ fn st1220_fmt_lang_file_stdin_json_va_toml() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1238** — lỗi đọc tệp của `fmt` dịch qua `IoReadError` khi `--lang en`.
+#[test]
+fn st1238_fmt_doc_loi_lang() {
+    let d = tmp_dir("fmtdocloi");
+    let (c, _o, e) = vis(&d, &["fmt", "khong-co.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("không đọc được"), "Vi mặc định: {e}");
+    let (c, _o, e) = vis(&d, &["fmt", "--lang", "en", "khong-co.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("cannot read file"), "en: {e}");
+    assert!(!e.contains("không đọc được"), "en còn Việt: {e}");
+    let (c, o, _e) = vis(
+        &d,
+        &["fmt", "--check", "--json", "--lang", "en", "khong-co.vis"],
+    );
+    assert_eq!(c, 2, "{o}");
+    assert!(o.contains("cannot read file"), "json en: {o}");
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -6,8 +6,8 @@ use std::process::ExitCode;
 
 mod ho_tro;
 use ho_tro::{
-    cau_loi_fmt, diff_dong, giai_quyet_lang_fmt, lang_fmt_tu, lang_seg, tep_json, xuat_fmt_diff,
-    xuat_fmt_json,
+    cau_doc_loi, cau_loi_fmt, diff_dong, giai_quyet_lang_fmt, lang_fmt_tu, lang_seg, tep_json,
+    xuat_fmt_diff, xuat_fmt_json,
 };
 pub(crate) use ho_tro::{doc_stdin_bytes, doc_tep_chuoi, ghi_tep_nguyen_tu, TRAN_STDIN_BYTES};
 
@@ -336,7 +336,11 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
     let src = match doc_stdin {
         Ok(s) => s,
         Err(e) => {
-            let msg = format!("không đọc được stdin (cần UTF-8): {e}");
+            let msg = if lang == vis_diag::Lang::Vi {
+                format!("không đọc được stdin (cần UTF-8): {e}")
+            } else {
+                cau_doc_loi(&format!("stdin (UTF-8): {e}"), lang)
+            };
             if stat_ra {
                 eprintln!("vis fmt: {msg}");
                 return xuat_fmt_stat_stdin(false, true);
@@ -486,7 +490,7 @@ fn xuat_fmt_json_tep(
             }
             KetQuaDoc::DocLoi(msg) => {
                 co_loi = true;
-                let msg = format!("không đọc được: {msg}");
+                let msg = cau_doc_loi(&msg, lang);
                 entries.push(tep_json(&hien, false, Some(("VS0201", 1, 1, &msg))));
             }
         }
@@ -532,7 +536,7 @@ fn xuat_fmt_list(
             }
             KetQuaDoc::DocLoi(e) => {
                 co_loi = true;
-                eprintln!("# {}: không đọc được: {e}", path.display());
+                eprintln!("# {}: {}", path.display(), cau_doc_loi(&e, lang));
             }
         }
     }
@@ -582,7 +586,7 @@ fn xuat_fmt_stat(
             }
             KetQuaDoc::DocLoi(e) => {
                 loi += 1;
-                eprintln!("# {}: không đọc được: {e}", path.display());
+                eprintln!("# {}: {}", path.display(), cau_doc_loi(&e, lang));
             }
         }
     }
@@ -894,7 +898,7 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
                 } else {
                     String::new()
                 };
-                eprintln!("# {tien}không đọc được: {e}");
+                eprintln!("# {tien}{}", cau_doc_loi(&e, lang));
                 co_loi = true;
                 continue;
             }
