@@ -198,25 +198,49 @@ fn set_method(
     match name {
         "len" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`len` nhận 0 đối số", span));
+                return Err(trap_arity(
+                    "len",
+                    "0",
+                    args.len(),
+                    "`len` nhận 0 đối số",
+                    span,
+                ));
             }
             Ok(Value::Int(rc.len() as i64))
         }
         "is_empty" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`is_empty` nhận 0 đối số", span));
+                return Err(trap_arity(
+                    "is_empty",
+                    "0",
+                    args.len(),
+                    "`is_empty` nhận 0 đối số",
+                    span,
+                ));
             }
             Ok(Value::Bool(rc.is_empty()))
         }
         "has" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`has` nhận 1 đối số", span));
+                return Err(trap_arity(
+                    "has",
+                    "1",
+                    args.len(),
+                    "`has` nhận 1 đối số",
+                    span,
+                ));
             }
             Ok(Value::Bool(rc.contains(&args[0])))
         }
         "add" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`add` nhận 1 đối số", span));
+                return Err(trap_arity(
+                    "add",
+                    "1",
+                    args.len(),
+                    "`add` nhận 1 đối số",
+                    span,
+                ));
             }
             let v = args.into_iter().next().unwrap();
             std::rc::Rc::make_mut(&mut rc).insert(v);
@@ -224,14 +248,26 @@ fn set_method(
         }
         "remove" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`remove` nhận 1 đối số", span));
+                return Err(trap_arity(
+                    "remove",
+                    "1",
+                    args.len(),
+                    "`remove` nhận 1 đối số",
+                    span,
+                ));
             }
             std::rc::Rc::make_mut(&mut rc).remove(&args[0]);
             Ok(Value::Set(rc))
         }
         "to_list" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`to_list` nhận 0 đối số", span));
+                return Err(trap_arity(
+                    "to_list",
+                    "0",
+                    args.len(),
+                    "`to_list` nhận 0 đối số",
+                    span,
+                ));
             }
             let out = std::rc::Rc::try_unwrap(rc)
                 .map(vis_core::value::VisSet::into_items)
@@ -258,7 +294,13 @@ fn set_method(
         }
         "union" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`union` nhận 1 đối số", span));
+                return Err(trap_arity(
+                    "union",
+                    "1",
+                    args.len(),
+                    "`union` nhận 1 đối số",
+                    span,
+                ));
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
@@ -278,7 +320,13 @@ fn set_method(
         }
         "intersect" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`intersect` nhận 1 đối số", span));
+                return Err(trap_arity(
+                    "intersect",
+                    "1",
+                    args.len(),
+                    "`intersect` nhận 1 đối số",
+                    span,
+                ));
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
@@ -298,7 +346,13 @@ fn set_method(
         }
         "diff" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`diff` nhận 1 đối số", span));
+                return Err(trap_arity(
+                    "diff",
+                    "1",
+                    args.len(),
+                    "`diff` nhận 1 đối số",
+                    span,
+                ));
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
@@ -319,7 +373,13 @@ fn set_method(
         // hai đoạn rời nhau nên `from_unique` dựng chỉ mục một lần.
         "symmetric_diff" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`symmetric_diff` nhận 1 đối số", span));
+                return Err(trap_arity(
+                    "symmetric_diff",
+                    "1",
+                    args.len(),
+                    "`symmetric_diff` nhận 1 đối số",
+                    span,
+                ));
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
