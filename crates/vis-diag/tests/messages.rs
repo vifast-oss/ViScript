@@ -541,3 +541,63 @@ fn st870_moi_ma_co_du_nam_ngon_ngu() {
         );
     }
 }
+
+/// **ST-1223 (VD-927)** — lớp 2 của registry `MsgId`: mọi biến thể trong
+/// `vis_diag::ALL_MSG_IDS` phải có ít nhất một điểm phát thật (`MsgId::<Tên>`) trong mã
+/// nguồn sản phẩm ngoài chính `msg.rs` (không tính test/example). Thêm biến thể mới mà
+/// quên gắn emitter (hoặc gắn nhầm tên) ⇒ đỏ tại đây; lớp 1 (render 5 ngôn ngữ) ở unit
+/// `msg.rs::st870_…` + `st1215_…`.
+#[test]
+fn st1223_moi_msgid_co_emitter_trong_ma_san_pham() {
+    fn gom_rs(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        let Ok(rd) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for e in rd.flatten() {
+            let p = e.path();
+            let ten = p
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            if p.is_dir() {
+                let s = p.to_string_lossy().replace('\\', "/");
+                if ten == "target" || ten == "tests" || ten == "examples" || s.contains("/tests/") {
+                    continue;
+                }
+                gom_rs(&p, out);
+            } else if p.extension().is_some_and(|x| x == "rs")
+                && !ten.ends_with("_tests.rs")
+                && ten != "tests.rs"
+            {
+                out.push(p);
+            }
+        }
+    }
+    let goc_crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mut files = Vec::new();
+    gom_rs(&goc_crates, &mut files);
+    assert!(
+        files.len() > 100,
+        "phải quét được cây nguồn, got {}",
+        files.len()
+    );
+    let mut corpus = String::new();
+    for f in &files {
+        let f_win = f.to_string_lossy().replace('\\', "/");
+        if f_win.ends_with("vis-diag/src/msg.rs") {
+            continue;
+        }
+        if let Ok(t) = std::fs::read_to_string(f) {
+            corpus.push_str(&t);
+            corpus.push('\n');
+        }
+    }
+    assert_eq!(vis_diag::ALL_MSG_IDS.len(), 30);
+    for id in vis_diag::ALL_MSG_IDS {
+        let kim = format!("MsgId::{id:?}");
+        assert!(
+            corpus.contains(&kim),
+            "{kim} chưa có điểm phát trong mã sản phẩm (ngoài msg.rs/test) — gắn .dich/tráp_dich tại emitter"
+        );
+    }
+}
