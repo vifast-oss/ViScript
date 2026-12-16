@@ -20,6 +20,7 @@ Mã thoát: 0 = khớp, 1 = lệch/thiếu mốc, 2 = lỗi tham số.
 from __future__ import annotations
 
 import argparse
+import html
 import re
 import sys
 from pathlib import Path
@@ -240,13 +241,16 @@ def check_api_web(root: Path, loi: list[str]) -> None:
     api_file = read(root / "agent/API-STD.txt")
     if api_file is None:
         return
-    names = {
-        line.split("\t", 1)[0].strip()
-        for line in api_file.splitlines()
-        if line and not line.startswith("#") and "\t" in line
-    }
+    sigs: dict[str, str] = {}
+    for line in api_file.splitlines():
+        if line and not line.startswith("#") and "\t" in line:
+            key, sig = line.split("\t", 1)
+            if key.strip():
+                sigs[key.strip()] = sig.strip()
+    names = set(sigs)
     if not names:
         return
+    n_mod = len({k.split(".", 1)[0] for k in names})
     pages = [
         "guide/reference.html", "en/guide/reference.html", "ja/guide/reference.html",
         "zh/guide/reference.html", "ko/guide/reference.html",
@@ -267,6 +271,31 @@ def check_api_web(root: Path, loi: list[str]) -> None:
             loi.append(f"SỐ-LIỆU web {rel}: thiếu {len(missing)} hàm API-STD, đầu: {', '.join(missing[:3])}")
         if extra:
             loi.append(f"SỐ-LIỆU web {rel}: thừa {len(extra)} tên ngoài API-STD, đầu: {', '.join(extra[:3])}")
+        pairs = dict(re.findall(
+            r'<code>([a-z0-9_]+\.[a-z0-9_]+)</code><span class="api-sig">([^<]*)</span></li>',
+            text,
+        ))
+        lech = [
+            k for k in sorted(names)
+            if k in pairs and html.unescape(pairs[k]) != sigs[k]
+        ]
+        if lech:
+            k = lech[0]
+            loi.append(
+                f"SỐ-LIỆU web {rel}: {len(lech)} chữ ký lệch API-STD, đầu: {k} "
+                f"({html.unescape(pairs[k])} ≠ {sigs[k]})"
+            )
+    for rel in (
+        "docs/en/stdlib-overview.md", "docs/ja/stdlib-overview.md",
+        "docs/zh/stdlib-overview.md", "docs/ko/stdlib-overview.md",
+    ):
+        text = read(root / rel)
+        if text is None:
+            continue
+        if str(len(names)) not in text or str(n_mod) not in text:
+            loi.append(
+                f"SỐ-LIỆU overview {rel}: thiếu số hiện hành {len(names)} hàm / {n_mod} module"
+            )
 
 
 def check_parity_guard(root: Path, loi: list[str]) -> None:
