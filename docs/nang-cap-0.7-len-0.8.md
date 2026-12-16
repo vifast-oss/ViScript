@@ -17,7 +17,7 @@ thay đổi hành vi đã land trên `main` sau `v0.7.0`; mục nào chưa land 
 Lý do: `vis.lock` v4 dùng `source = "registry+|path+|url+…"`; trường `source` trong manifest gây
 mơ hồ và đã có `registry`/`url` thay thế.
 
-## 2. HTTP/1.1 server (`std.http serve`/`serve_once`) — ST-972
+## 2. HTTP/1.1 server (`std/http serve`/`serve_once`) — ST-972
 
 - **Keep-alive** nhiều yêu cầu tuần tự trên một kết nối (HTTP/1.1 mặc định giữ; HTTP/1.0 chỉ giữ
   khi có `Connection: keep-alive`), tối đa **1000** yêu cầu/kết nối, idle **20 s**.

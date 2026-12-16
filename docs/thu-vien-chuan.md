@@ -38,7 +38,7 @@ fn main():
 
 Quy ước:
 
-- Tên đầy đủ là `module.hàm` (`json.encode`, `path.join`), không phải `std.json.encode`.
+- Tên đầy đủ là `module.hàm` (`json.encode`, `path.join`), không phải `std/json.encode`.
 - Nhiều hàm có **method sugar** trên giá trị: `s.trim()` ≡ `str.trim(s)`,
   `xs.sort()` ≡ `list.sort(xs)`, `m.get_or(k, 0)` ≡ `map.get_or(m, k, 0)`.
 - Tra chữ ký ngay trong REPL: `vis repl` rồi `:doc str.split`, `:doc map.entries` (method lõi, không thuộc API-STD) (không cần
@@ -90,35 +90,35 @@ bằng `vis bench` (đo trong tiến trình, `--warmup`/`--iters`/`--samples`, b
 
 | Module | Nhóm | Số hàm | Hàm tiêu biểu |
 |---|---|---|---|
-| `std.str` | Chuỗi Unicode | 61 | `split`, `split_once`, `split_inclusive`, `split_terminator`, `split_whitespace`, `trim`, `reverse`, `remove_prefix`, `remove_suffix`, `replace`, `pad_left`, `pad_right`, `center`, `parse_int`, `parse_float`, `parse_bool`, `chars`, `from_chars`, `lines`, `matches`, `rfind`, `slice`, `to_fixed`, `is_alphabetic`, `escape_html` |
-| `std.list` | Danh sách | 55 | `sort`, `sort_by`, `min_by`/`max_by`, `remove_at`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `count`, `take_while`, `drop_while`, `any`, `all`, `chunk`, `chunks_exact`, `flatten`, `unique`, `dedup`, `zip`, `reduce`, `mean`, `take_last`, `frequency`, `get_or`, `group_by`, `partition` |
-| `std.map` | Ánh xạ | 14 | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key`, `from_entries` |
-| `std.path` | Đường dẫn thuần chuỗi | 16 | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
-| `std.fs` | Tệp/thư mục | 35 | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_lines_stream`, `read_bytes`, `read_raw`, `walk`, `glob`, `write`, `write_bytes`, `write_raw`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `replace`, `write_lines`, `temp_dir`, `temp_file` |
-| `std.json` | JSON (cột tên là danh sách chọn lọc; đầy đủ theo `vis doc --std`) | 30 | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `decode_lines_stream`, `get_path`, `get_path_str`, `get_path_list`, `get_path_map`, `pointer_str`, `set_path`, `remove_path`, `set_pointer`, `remove_pointer`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
-| `std.csv` | CSV RFC 4180 | 9 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records`, `stream` |
-| `std.toml` | TOML subset | 2 | `decode`, `encode` |
-| `std.ini` | INI phẳng | 2 | `parse`, `encode` |
-| `std.time` | Thời gian UTC | 14 | `now_ms`, `monotonic_ms`, `monotonic_ns`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_with`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts` |
-| `std.url` | URL/query | 6 | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
-| `std.regex` | Regex (`regex-lite`) | 11 | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
-| `std.math` | Toán | 44 | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `atan2`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, `exp2`, `ln`, `log2`, `log10`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
-| `std.bytes` | Byte thô | 25 | `from_str`, `get`, `from_list`, `from_hex`, `to_str`, `list`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of`, `read_u16_le/be`, `read_u32_le/be`, `read_u64_le/be`, `write_u16_le/be`, `write_u32_le/be`, `write_u64_le/be` |
-| `std.bit` | Phép bit 64-bit bù hai (`shl`/`shr`/`ushr` trả `Result[int, Error]`; số đếm ngoài `0..=63` ⇒ `Err`) | 7 | `band`, `bor`, `bxor`, `bnot`, `shl`, `shr`, `ushr` |
-| `std.crypto` | Băm/HMAC + CSPRNG | 12 | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode`, `random_bytes`, `random_token`, `uuid_v4` |
-| `std.hash` | Checksum (không mật mã) | 1 | `crc32` (CRC-32 IEEE, cùng giá trị Python `zlib.crc32`) |
-| `std.base64` | Base64 | 8 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str`, `encode_bytes`, `decode_bytes` |
-| `std.env` | Môi trường | 10 | `get`, `get_or`, `require`, `has`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
-| `std.io` | Vào/ra | 5 | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
-| `std.args` | Tham số CLI | 2 | `parse`, `help` |
-| `std.log` | Log stderr | 5 | `debug`, `info`, `warn`, `error`, `with_fields` |
-| `std.proc` | Tiến trình ngoài | 8 | `run`, `run_with`, `run_out`, `run_with_out`, `spawn`, `spawn_with`, `pid`, `exit` |
-| `std.net` | TCP | 10 | `listen`, `accept`, `accept_timeout`, `connect`, `connect_timeout`, `read`, `write`, `close`, `close_listen`, `local_addr` |
-| `std.http` | HTTP client + server | 20 | `get`, `get_json`, `get_json_timeout`, `get_resp`, `get_resp_timeout`, `get_timeout`, `head`, `head_timeout`, `post`, `post_json`, `request`, `request_timeout`, `put`, `patch`, `delete`, `serve`, `serve_once`, `resp`, `resp_bytes`, `json` |
-| `std.sqlite` | SQLite | 35 | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `transaction`, `as_int`, `as_str`, `as_float`, `as_bool`, `row_maps`, `row_map` |
-| `std.rand` | Ngẫu nhiên | 8 | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
-| `std.semver` | SemVer 2.0.0 | 2 | `is_valid`, `compare` |
-| `std.term` | Terminal/màu/bảng | 4 | `supports_color`, `paint`, `table`, `width` |
+| `std/str` | Chuỗi Unicode | 61 | `split`, `split_once`, `split_inclusive`, `split_terminator`, `split_whitespace`, `trim`, `reverse`, `remove_prefix`, `remove_suffix`, `replace`, `pad_left`, `pad_right`, `center`, `parse_int`, `parse_float`, `parse_bool`, `chars`, `from_chars`, `lines`, `matches`, `rfind`, `slice`, `to_fixed`, `is_alphabetic`, `escape_html` |
+| `std/list` | Danh sách | 55 | `sort`, `sort_by`, `min_by`/`max_by`, `remove_at`, `map`/`filter` (method), `slice`, `take`, `drop`, `first`, `last`, `find`, `position`, `stdev`, `count`, `take_while`, `drop_while`, `any`, `all`, `chunk`, `chunks_exact`, `flatten`, `unique`, `dedup`, `zip`, `reduce`, `mean`, `take_last`, `frequency`, `get_or`, `group_by`, `partition` |
+| `std/map` | Ánh xạ | 14 | `keys`, `keys_sorted`, `values`, `get`, `get_or`, `insert`, `remove`, `merge`, `invert`, `filter`, `contains_key`, `from_entries` |
+| `std/path` | Đường dẫn thuần chuỗi | 16 | `join`, `join_all`, `ancestors`, `components`, `basename`, `dirname`, `ext`, `stem`, `is_absolute`, `is_relative`, `normalize`, `relative`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
+| `std/fs` | Tệp/thư mục | 35 | `exists`, `size`, `modified`, `read_json`, `write_json`, `is_file`, `is_dir`, `is_symlink`, `read_link`, `canonicalize`, `current_dir`, `list`, `read`, `read_lines`, `read_lines_stream`, `read_bytes`, `read_raw`, `walk`, `glob`, `write`, `write_bytes`, `write_raw`, `append`, `mkdir`, `mkdir_all`, `remove`, `remove_dir`, `remove_all`, `copy`, `copy_all`, `rename`, `replace`, `write_lines`, `temp_dir`, `temp_file` |
+| `std/json` | JSON (cột tên là danh sách chọn lọc; đầy đủ theo `vis doc --std`) | 30 | `encode`, `encode_lines`, `encode_pretty`, `decode`, `decode_lines`, `decode_lines_stream`, `get_path`, `get_path_str`, `get_path_list`, `get_path_map`, `pointer_str`, `set_path`, `remove_path`, `set_pointer`, `remove_pointer`, `pointer`, `merge_patch`, `as_int`, `as_str`, `as_list`, `as_map` |
+| `std/csv` | CSV RFC 4180 | 9 | `parse`, `encode`, `parse_with`, `encode_with`, `column_index`, `column`, `records`, `encode_records`, `stream` |
+| `std/toml` | TOML subset | 2 | `decode`, `encode` |
+| `std/ini` | INI phẳng | 2 | `parse`, `encode` |
+| `std/time` | Thời gian UTC | 14 | `now_ms`, `monotonic_ms`, `monotonic_ns`, `from_utc`, `format`, `format_utc`, `parse_utc`, `parse_with`, `parse_duration`, `format_duration`, `sleep_ms`, `weekday`, `add_days`, `parts` |
+| `std/url` | URL/query | 6 | `parse`, `parse_query`, `build_query`, `encode`, `decode`, `join` |
+| `std/regex` | Regex (`regex-lite`) | 11 | `is_match`, `find`, `find_all`, `replace_first`, `replace_all`, `split`, `captures`, `captures_all`, `group`, `is_valid`, `escape` |
+| `std/math` | Toán | 44 | `abs`, `sqrt`, `pow`, `round`, `signum`, `atan`, `atan2`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, `exp2`, `ln`, `log2`, `log10`, `cbrt`, `tanh`, `sinh`, `cosh`, `asinh`, `acosh`, `atanh`, `floor`, `ceil`, `min`, `max`, `clamp`, `gcd`, `lcm`, `is_prime`, `is_finite`, `pi`, `e` |
+| `std/bytes` | Byte thô | 25 | `from_str`, `get`, `from_list`, `from_hex`, `to_str`, `list`, `len`, `slice`, `hex`, `concat`, `starts_with`, `ends_with`, `index_of`, `read_u16_le/be`, `read_u32_le/be`, `read_u64_le/be`, `write_u16_le/be`, `write_u32_le/be`, `write_u64_le/be` |
+| `std/bit` | Phép bit 64-bit bù hai (`shl`/`shr`/`ushr` trả `Result[int, Error]`; số đếm ngoài `0..=63` ⇒ `Err`) | 7 | `band`, `bor`, `bxor`, `bnot`, `shl`, `shr`, `ushr` |
+| `std/crypto` | Băm/HMAC + CSPRNG | 12 | `sha256`, `sha512`, `sha256_bytes`, `sha512_bytes`, `hmac_sha256`, `hmac_sha512`, `ct_eq`, `hex_encode`, `hex_decode`, `random_bytes`, `random_token`, `uuid_v4` |
+| `std/hash` | Checksum (không mật mã) | 1 | `crc32` (CRC-32 IEEE, cùng giá trị Python `zlib.crc32`) |
+| `std/base64` | Base64 | 8 | `encode`, `decode`, `encode_url`, `decode_url`, `encode_str`, `decode_str`, `encode_bytes`, `decode_bytes` |
+| `std/env` | Môi trường | 10 | `get`, `get_or`, `require`, `has`, `vars`, `os`, `arch`, `home_dir`, `temp_dir`, `parse` |
+| `std/io` | Vào/ra | 5 | `eprint`, `eprintln`, `read_line`, `read_stdin`, `is_tty` |
+| `std/args` | Tham số CLI | 2 | `parse`, `help` |
+| `std/log` | Log stderr | 5 | `debug`, `info`, `warn`, `error`, `with_fields` |
+| `std/proc` | Tiến trình ngoài | 8 | `run`, `run_with`, `run_out`, `run_with_out`, `spawn`, `spawn_with`, `pid`, `exit` |
+| `std/net` | TCP | 10 | `listen`, `accept`, `accept_timeout`, `connect`, `connect_timeout`, `read`, `write`, `close`, `close_listen`, `local_addr` |
+| `std/http` | HTTP client + server | 20 | `get`, `get_json`, `get_json_timeout`, `get_resp`, `get_resp_timeout`, `get_timeout`, `head`, `head_timeout`, `post`, `post_json`, `request`, `request_timeout`, `put`, `patch`, `delete`, `serve`, `serve_once`, `resp`, `resp_bytes`, `json` |
+| `std/sqlite` | SQLite | 35 | `open`, `open_with`, `close`, `execute`, `execute_batch`, `query`, `query_one`, `explain`, `tables`, `table_exists`, `index_exists`, `columns`, `indexes`, `index_columns`, `primary_keys`, `schema_sql`, `data_version`, `schema_version`, `user_version`, `application_id`, `journal_mode`, `database_list`, `last_insert_rowid`, `changes`, `begin`, `commit`, `rollback`, `in_transaction`, `transaction`, `as_int`, `as_str`, `as_float`, `as_bool`, `row_maps`, `row_map` |
+| `std/rand` | Ngẫu nhiên | 8 | `seeded`, `int`, `float`, `bool`, `bytes`, `uuid`, `choice`, `shuffle` |
+| `std/semver` | SemVer 2.0.0 | 2 | `is_valid`, `compare` |
+| `std/term` | Terminal/màu/bảng | 4 | `supports_color`, `paint`, `table`, `width` |
 | **Tổng** | **29 module** | **461** | `vis doc --std` in toàn bộ chữ ký |
 
 Tra cứu nhanh toàn bộ chữ ký: `vis doc --std` (hoặc `--format html --out api/` để có trang
@@ -855,7 +855,7 @@ Hướng dẫn thực hành SQLite (in-memory, transaction, RowSet, metadata, t�
 Mẫu đầy đủ: [`../web/server/static/content/examples/mang-echo.vis`](../web/server/static/content/examples/mang-echo.vis) (echo) và
 [`../web/server/static/content/examples/http-get.vis`](../web/server/static/content/examples/http-get.vis) + [`../web/server/static/content/examples/http-mock.py`](../web/server/static/content/examples/http-mock.py) (HTTP + mock). Hướng dẫn thực hành HTTP client: [`xu-ly-http.md`](xu-ly-http.md).
 
-`std.net` là TCP thô **chỉ loopback** (`localhost`, `127.0.0.0/8`, `::1`) qua `cap[Net]`; thiếu
+`std/net` là TCP thô **chỉ loopback** (`localhost`, `127.0.0.0/8`, `::1`) qua `cap[Net]`; thiếu
 host/cap ⇒ trap `VS0604`, lỗi mạng ⇒ `Err(Error)`. Tay cầm là chuỗi mờ `"C<n>"` (kết nối) /
 `"L<n>"` (listener) — đừng tự chế. `listen("127.0.0.1:0")` chọn cổng trống, `local_addr` đọc cổng
 thật. `connect` mặc định **1000 ms**, `accept` mặc định **chặn tới khi có kết nối** (hai bản
@@ -889,7 +889,7 @@ fn main():
 Khi học, chạy bằng `vis run --no-strict-caps <tệp>` (hoặc khai `cap[Net]` đúng host); mặc định
 `--strict-caps` sẽ chặn bằng `VS0604`.
 
-`std.http`: `get` trả **thân `str`** khi 2xx (mã khác ⇒ `Err`) và theo redirect GET tối đa 5 lần;
+`std/http`: `get` trả **thân `str`** khi 2xx (mã khác ⇒ `Err`) và theo redirect GET tối đa 5 lần;
 `head` chỉ lấy header, không theo redirect. Họ đầy đủ `get_resp`/`request`/`post`/`post_json`/
 `put`/`patch`/`delete` trả `Ok` cho **mọi** mã HTTP, **không tự theo redirect**, dưới dạng
 `HttpResp = {status: int, headers: map[str, str], body: str}` (khoá header thường, truy cập

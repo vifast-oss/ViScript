@@ -491,37 +491,37 @@ ok 2 - add_negative
 
 | Module | Highlights |
 |---|---|
-| `std.fs` | file read/write, `read_json`/`write_json`/`write_lines`, `remove_dir`/`remove_all`, `copy_all`/`replace`, `read_raw`/`write_raw` (`bytes`), `read_lines_stream`, `temp_dir`/`temp_file` |
-| `std.path` | join/normalize/parts, `is_absolute`/`extension`/`file_name` |
-| `std.str` | search/slice/replace, `parse_*_or`, `remove_prefix`/`remove_suffix`, Unicode-scalar `slice`, Unicode `is_alphabetic`, `escape_html` |
-| `std.list` | `map/filter/reduce/sort/group_by/partition`, `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`, `min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
-| `std.map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
-| `std.json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines` (NDJSON) |
-| `std.time` | UTC ISO-8601, `format`/`parse_with`, sync `sleep_ms`, `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns` |
-| `std.crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI traps `VS0604`) |
-| `std.hash` | CRC-32 IEEE |
-| `std.net` | TCP connect/listen/read/write (cap-gated) |
-| `std.http` | HTTP/1.1 keep-alive + HTTP/2 client, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
-| `std.sqlite` | parameterized queries, `row_maps`/`row_map`/`as_*`, `transaction` |
-| `std.math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
-| `std.base64` | standard + URL-safe; `encode_bytes`/`decode_bytes` |
-| `std.env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
-| `std.io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
-| `std.rand` | seeded PRNG (deterministic, not CSPRNG): `int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
-| `std.url` | `encode`/`decode`/`parse`/`parse_query`/`build_query`/`join` |
-| `std.csv` | RFC 4180 parse/encode, `column`/`records`/`encode_records`, custom delimiter, `stream` |
-| `std.regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape` (`regex-lite`) |
-| `std.proc` | `run`/`run_with`/`run_out`/`run_with_out` (`ProcOut`), `spawn`/`spawn_with` (timeout/idle/stderr), `pid`/`exit` |
-| `std.bytes` | real `bytes`: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get` |
-| `std.toml` | decode/encode subset (tables, dotted keys, array-of-tables, inline tables; date/time not yet supported) |
-| `std.args` | parse CLI spec `long|short:kind=default` → `Json`, supports `--`/`--k=v`/combined flags |
-| `std.log` | `debug/info/warn/error/with_fields`, `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` |
-| `std.ini` | parse/encode flat INI `section.key`, `;`/`#` comments |
-| `std.semver` | `is_valid`/`compare` (SemVer 2.0.0, ignores build metadata) |
-| `std.bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
-| `std.term` | `supports_color`/`paint`/`table`/`width` |
+| `std/fs` | file read/write, `read_json`/`write_json`/`write_lines`, `remove_dir`/`remove_all`, `copy_all`/`replace`, `read_raw`/`write_raw` (`bytes`), `read_lines_stream`, `temp_dir`/`temp_file` |
+| `std/path` | join/normalize/parts, `is_absolute`/`extension`/`file_name` |
+| `std/str` | search/slice/replace, `parse_*_or`, `remove_prefix`/`remove_suffix`, Unicode-scalar `slice`, Unicode `is_alphabetic`, `escape_html` |
+| `std/list` | `map/filter/reduce/sort/group_by/partition`, `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`, `min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
+| `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
+| `std/json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines` (NDJSON) |
+| `std/time` | UTC ISO-8601, `format`/`parse_with`, sync `sleep_ms`, `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns` |
+| `std/crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI traps `VS0604`) |
+| `std/hash` | CRC-32 IEEE |
+| `std/net` | TCP connect/listen/read/write (cap-gated) |
+| `std/http` | HTTP/1.1 keep-alive + HTTP/2 client, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
+| `std/sqlite` | parameterized queries, `row_maps`/`row_map`/`as_*`, `transaction` |
+| `std/math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
+| `std/base64` | standard + URL-safe; `encode_bytes`/`decode_bytes` |
+| `std/env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
+| `std/io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
+| `std/rand` | seeded PRNG (deterministic, not CSPRNG): `int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
+| `std/url` | `encode`/`decode`/`parse`/`parse_query`/`build_query`/`join` |
+| `std/csv` | RFC 4180 parse/encode, `column`/`records`/`encode_records`, custom delimiter, `stream` |
+| `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape` (`regex-lite`) |
+| `std/proc` | `run`/`run_with`/`run_out`/`run_with_out` (`ProcOut`), `spawn`/`spawn_with` (timeout/idle/stderr), `pid`/`exit` |
+| `std/bytes` | real `bytes`: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get` |
+| `std/toml` | decode/encode subset (tables, dotted keys, array-of-tables, inline tables; date/time not yet supported) |
+| `std/args` | parse CLI spec `long|short:kind=default` → `Json`, supports `--`/`--k=v`/combined flags |
+| `std/log` | `debug/info/warn/error/with_fields`, `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` |
+| `std/ini` | parse/encode flat INI `section.key`, `;`/`#` comments |
+| `std/semver` | `is_valid`/`compare` (SemVer 2.0.0, ignores build metadata) |
+| `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
+| `std/term` | `supports_color`/`paint`/`table`/`width` |
 
-> Release note: `v0.7.0` froze 457 functions; `v0.8.0` is `461/29`. New additions include `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group) plus the merged additions (`std.time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`, ...); removed `path.is_abs` (use `path.is_absolute`).
+> Release note: `v0.7.0` froze 457 functions; `v0.8.0` is `461/29`. New additions include `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group) plus the merged additions (`std/time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`, ...); removed `path.is_abs` (use `path.is_absolute`).
 
 ---
 

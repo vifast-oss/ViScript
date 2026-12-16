@@ -18,5 +18,4 @@ same language in WebAssembly, with diagnostics in English.
 
 The normative specification is [`../SPEC.md`](../SPEC.md) (and the lexical
 spec [`../SPEC-lex.md`](../SPEC-lex.md)); these guides are introductions, not
-the spec. Release `v0.7.0` froze the public standard-library API at
-The `v0.7.0` release froze 457 functions across 29 modules; `v0.8.0` (current, 2026-12-17) ships 461 (`API-STD = 461`, 29 modules; 420 at the `v0.6.0` release).
+the spec. The `v0.7.0` release froze 457 functions across 29 modules; `v0.8.0` (current, 2026-12-17) ships 461 (`API-STD = 461`, 29 modules; 420 at the `v0.6.0` release).

@@ -10,8 +10,8 @@ Phát hành 0.8.0 (4 host: linux-x64, macos-arm, macos-x64, windows-x64) kèm VS
 **Thay đổi chính so với v0.7.0**
 
 - **Cập nhật/phát hành an toàn**: kênh `visup` ký Ed25519 fail-closed; F3 `self update --from-file/--url` (yêu cầu `.sig` khi có khoá tường minh, hoặc `--sha256` neo tường minh khi chỉ có khoá nhúng); F4 `vis-release-assets --require-sign --sign`; F5 chặn hạ cấp mặc định (`--allow-downgrade`).
-- **Ngôn ngữ/stdlib**: `API-STD = 461/29` (v0.7.0 đóng băng 457) — thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`; `proc.spawn_with` (timeout/idle/stderr/process-group); streaming `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream`; `time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`.
-- **Runtime/giao thức**: HTTP/1.1 server keep-alive + chunked request + pipelining có trần; `serve_once` ép đóng; `proc.spawn_with` kill process-group + reap.
+- **Ngôn ngữ/stdlib (so với 0.7.0)**: `API-STD = 461/29` (0.7.0 đóng băng 457). Thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group); bổ sung sau 0.7.0 gồm `time.monotonic_ns`, `assert_eq`/`assert_ne`/`assert_err`, `bench fn`/`vis bench`, streaming `fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream`, `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out`; bỏ `path.is_abs` (dùng `path.is_absolute`).
+- **Runtime/giao thức**: HTTP/1.1 server keep-alive + chunked request + pipelining có trần; `serve_once` ép đóng; `proc.spawn_with` kiểm soát process-group + timeout/idle/stderr.
 - **Hệ gói/công cụ**: `vis.toml` đơn nhất + `vis.lock` v4 + store lock/atomic install; bỏ entry-point/field legacy (xem `docs/nang-cap-0.7-len-0.8.md`).
 - **Cứng hoá**: siết HTTP/URL/header/cookie/TOML/fsio/LSP/CLI/parser (ST-993..1166, VD-926); mở rộng MsgId/i18n runtime/interp trap (ST-1259..1296).
 - **Không có `vis migrate`**: nâng cấp thủ công theo `docs/nang-cap-0.7-len-0.8.md`.
