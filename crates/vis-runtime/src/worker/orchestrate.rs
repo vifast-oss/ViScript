@@ -141,14 +141,15 @@ pub fn flush_proxy(p: &mut TaskProxy, span: Span) -> Option<(String, Option<Trap
     let cancelled = p.cancelled;
     let ten = p.task.ten.clone();
     let loi = if !dirty.is_empty() {
-        Some(Trap::new(
-            ma_ghi_cheo(),
-            format!(
-                "ghi chéo worker (W>1): biến {} (task `{ten}`)",
-                dirty.join(", ")
-            ),
-            span,
-        ))
+        let bien = dirty.join(", ");
+        Some(
+            Trap::new(
+                ma_ghi_cheo(),
+                format!("ghi chéo worker (W>1): biến {bien} (task `{ten}`)"),
+                span,
+            )
+            .dich(vis_diag::MsgId::CrossWorkerWrite, [bien, ten.clone()]),
+        )
     } else if cancelled {
         Some(Trap::new(TASK_ERR, "tác vụ bị huỷ".to_string(), span))
     } else {

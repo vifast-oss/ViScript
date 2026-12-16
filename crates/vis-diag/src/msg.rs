@@ -76,6 +76,9 @@ pub enum MsgId {
     SafetyFuel,
     /// `[]` — VS0512: VM hết thời gian chạy tối đa (deadline wall-clock).
     DeadlineExceeded,
+    /// `[vars, task]` — VS0509 ghi chéo worker W>1; `task` là chuỗi hiển thị như câu Vi gốc
+    /// (tên hàm ở đường flush, `Debug` của `Vec<TaskId>` ở đường pool-join).
+    CrossWorkerWrite,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -113,6 +116,7 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::BudgetExceeded,
     MsgId::SafetyFuel,
     MsgId::DeadlineExceeded,
+    MsgId::CrossWorkerWrite,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -590,6 +594,20 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             Lang::Ko => "VM 실행 마감 시간을 초과했습니다 (최대 벽시계 실행 시간)".to_string(),
             _ => return fallback.to_string(),
         },
+        MsgId::CrossWorkerWrite => {
+            let (Some(vars), Some(task)) = (a(0), a(1)) else {
+                return fallback.to_string();
+            };
+            match lang {
+                Lang::En => format!("cross-worker write (W>1): variable {vars} (task `{task}`)"),
+                Lang::Ja => {
+                    format!("クロスワーカー書き込み（W>1）：変数 {vars}（タスク `{task}`）")
+                }
+                Lang::Zh => format!("跨工作线程写入（W>1）：变量 {vars}（任务 `{task}`）"),
+                Lang::Ko => format!("교차 작업자 쓰기(W>1): 변수 {vars} (작업 `{task}`)"),
+                _ => return fallback.to_string(),
+            }
+        }
         MsgId::TaskFailed => {
             let (Some(name), Some(orig)) = (a(0), a(1)) else {
                 return fallback.to_string();
@@ -714,9 +732,10 @@ mod tests {
                 MsgId::BudgetExceeded => 29,
                 MsgId::SafetyFuel => 30,
                 MsgId::DeadlineExceeded => 31,
+                MsgId::CrossWorkerWrite => 32,
             }
         };
-        assert_eq!(ALL_MSG_IDS.len(), 32);
+        assert_eq!(ALL_MSG_IDS.len(), 33);
         let mut seen = std::collections::HashSet::new();
         for &id in ALL_MSG_IDS {
             let i = vi_tri(id);
@@ -724,7 +743,7 @@ mod tests {
             assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
             assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
         }
-        assert_eq!(seen.len(), 32);
+        assert_eq!(seen.len(), 33);
 
         // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
         let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
@@ -883,6 +902,11 @@ mod tests {
                 MsgId::DeadlineExceeded,
                 vec![],
                 "VM hết thời gian chạy tối đa",
+            ),
+            (
+                MsgId::CrossWorkerWrite,
+                vec!["counter".into(), "tang".into()],
+                "ghi chéo worker (W>1): biến counter (task `tang`)",
             ),
         ];
         let mut phu: Vec<MsgId> = Vec::new();

@@ -377,15 +377,16 @@ pub(crate) fn final_join(vm: &mut Vm<'_>) -> vis_core::trap::R<()> {
     let outcomes = match pool.join() {
         Ok(r) => r.outcomes,
         Err(WorkerError::CrossWrite { vars, tasks }) => {
-            return Err(Abort::Trap(Trap::new(
-                vis_runtime::worker::ma_ghi_cheo(),
-                format!(
-                    "ghi chéo worker (W>1): biến {} (task {:?})",
-                    vars.join(", "),
-                    tasks
-                ),
-                Span::new(0, 0),
-            )))
+            let bien = vars.join(", ");
+            let tac_vu = format!("{tasks:?}");
+            return Err(Abort::Trap(
+                Trap::new(
+                    vis_runtime::worker::ma_ghi_cheo(),
+                    format!("ghi chéo worker (W>1): biến {bien} (task {tac_vu})"),
+                    Span::new(0, 0),
+                )
+                .dich(vis_diag::MsgId::CrossWorkerWrite, [bien, tac_vu]),
+            ));
         }
         Err(e) => {
             return Err(loi_abort(

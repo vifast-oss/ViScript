@@ -7,6 +7,7 @@ use std::process::Command;
 
 fn vis(args: &[&str]) -> (i32, String, String) {
     let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .env_remove("VIS_LANG")
         .args(args)
         .output()
         .expect("chạy `vis`");
@@ -512,6 +513,39 @@ fn st1219_runtime_msgid_sendclosed_deadlock_budget() {
         assert_eq!(r.0, 101, "{lang}: {r:?}");
         assert!(r.2.contains(sub), "{lang}: {r:?}");
         assert!(!r.2.contains("vượt ngân sách ngữ nghĩa"), "{lang}: {r:?}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn st1225_cross_worker_write_lang() {
+    let d = tmp_dir("cross-lang");
+    let p = d.join("cross.vis");
+    std::fs::write(
+        &p,
+        "var counter = 0\n\nasync fn tang():\n    counter = counter + 1\n\nfn main():\n    let t = spawn tang()\n    await t\n    print(counter)\n",
+    )
+    .expect("ghi");
+    let path = p.to_str().unwrap();
+    for extra in [&["--workers", "2"][..], &["--workers", "2", "--interp"][..]] {
+        let mut a: Vec<&str> = vec!["run", "--no-cache", "--no-strict-caps"];
+        a.extend_from_slice(extra);
+        a.push(path);
+        let vi = vis(&a);
+        assert_eq!(vi.0, 101, "{extra:?}: {vi:?}");
+        assert!(
+            vi.2.contains("ghi chéo worker") && vi.2.contains("tang"),
+            "{extra:?}: {vi:?}"
+        );
+        let mut b = a.clone();
+        b.push("--lang");
+        b.push("en");
+        // --lang đứng sau tệp vẫn được run nhận diện theo cờ toàn lệnh.
+        let en = vis(&b);
+        assert_eq!(en.0, 101, "{extra:?}: {en:?}");
+        assert!(en.2.contains("cross-worker write"), "{extra:?}: {en:?}");
+        assert!(en.2.contains("tang"), "{extra:?}: {en:?}");
+        assert!(!en.2.contains("ghi chéo worker"), "{extra:?}: {en:?}");
     }
     let _ = std::fs::remove_dir_all(&d);
 }
