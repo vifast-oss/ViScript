@@ -413,7 +413,13 @@ fn set_method(
         // set chứa NaN không là tập con của chính nó — nhất quán `eq_value`.
         "is_subset" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`is_subset` nhận 1 đối số", span));
+                return Err(trap_arity(
+                    "is_subset",
+                    "1",
+                    args.len(),
+                    "`is_subset` nhận 1 đối số",
+                    span,
+                ));
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
@@ -432,7 +438,13 @@ fn set_method(
         }
         "is_superset" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`is_superset` nhận 1 đối số", span));
+                return Err(trap_arity(
+                    "is_superset",
+                    "1",
+                    args.len(),
+                    "`is_superset` nhận 1 đối số",
+                    span,
+                ));
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
