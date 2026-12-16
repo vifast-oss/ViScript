@@ -325,7 +325,7 @@ pub(crate) fn bash() -> String {
          \x20 cur=\"${COMP_WORDS[COMP_CWORD]}\"; prev=\"${COMP_WORDS[COMP_CWORD-1]}\"\n\
          \x20 [[ ${COMP_CWORD} -gt 0 ]] || return\n\
          \x20 local words=\"${COMP_WORDS[*]}\"\n\
-         \x20 case \" $words \" in *\" -- \"*) return;; esac\n\
+         \x20 case \" $words \" in *\" -- \"*) COMPREPLY=(); return;; esac\n\
          \x20 if [[ $COMP_CWORD -eq 1 ]]; then\n\
          \x20   COMPREPLY=( $(compgen -W \"",
     );
