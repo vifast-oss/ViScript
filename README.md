@@ -488,7 +488,41 @@ ok 2 - cong_so_am
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 461`, 29 module, `v0.8.0`; bản `v0.7.0` đóng băng 457, +4 hàm `ST-975/VD-922`: `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`; sau `ST-878/VD-904` thêm `time.monotonic_ns`, `assert_eq`/`assert_ne`/`assert_err`, `bench fn`/`vis bench`; `ST-873/VD-897` thêm `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out` + `ProcOut`, CSPRNG Windows; `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`):** `std.fs` (kèm read_json/write_json/write_lines, remove_dir/remove_all, `modified`, `copy_all`, `replace`, `read_raw`/`write_raw` dùng `bytes` thật), `std.path`, `std.str` (kèm `parse_int_or`/`parse_float_or`/`parse_bool_or`, `remove_prefix`/`remove_suffix`, `slice` theo scalar Unicode, `is_alphabetic` Unicode, `escape_html`), `std.list` (kèm `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`; frequency/group_by/partition + sort_desc/sort_by_desc + reduce + `slice` + `first`/`last`/`stdev`/`count`/`take_while`, `std.map` (kèm insert/invert/filter/get/from_entries), `std.json` (kèm `decode_lines`/`encode_lines` NDJSON), `std.time` (UTC ISO-8601 + `format` tuỳ biến, `sleep_ms` sync-only, `parse_duration`/`format_duration`, `parse_with`, `weekday`/`add_days`/`parts`), `std.crypto` (SHA-256/SHA-512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4`; CSPRNG Unix `/dev/urandom`, Windows `ring` qua feature `windows-csprng`, WASI trap `VS0604`), `std.hash` (CRC-32 IEEE), `std.net`, `std.http` (HTTP/1.1 keep-alive & HTTP/2, TLS, `gzip`, `request`/`post`/`put`/`patch`/`delete`, `HttpResp`, `serve`/`serve_once`/`resp`/`resp_bytes`/`json`, `get_json`/`get_json_timeout`), `std.sqlite` (kèm `as_int`/`as_str`/`as_float`, `row_maps`, `row_map`, `as_bool`, `transaction`), `std.math` (f64/i64 thuần; gcd/lcm/is_prime; signum/is_finite; atan/cbrt/tanh; `min_int`/`max_int`/`clamp_int`/`signum_int`), `std.base64` (chuẩn + URL-safe), `std.env` (get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse), `std.io` (eprint/eprintln/is_tty/read_stdin), `std.rand` (seeded/int/float/bool/bytes/uuid/choice/shuffle; PRNG tất định, không CSPRNG), `std.url` (encode/decode/parse/parse_query/build_query/join), `std.csv` (parse/encode RFC 4180, `column_index`/`column`/`records`/`encode_records` + parse_with/encode_with delimiter tuỳ chỉnh), `std.regex` (is_valid/is_match/find/find_all/group/replace_first/replace_all/split/captures/captures_all/escape qua `regex-lite`), `std.proc` (run/run_with chương trình ngoài, argv-only, map stdout/stderr/code/ok; `run_with` đặt thêm cwd + env; `run_out`/`run_with_out` trả bản ghi `ProcOut{code:int, stdout:str, stderr:str}`; `pid`/`exit`), `std.bytes` (len/slice/concat/from_str/from_list/from_hex/to_str/hex/list/starts_with/ends_with/index_of trên kiểu `bytes` thật; `slice` kiểu Python, `to_str` UTF-8 nghiêm ngặt), `std.json` helper (`get_path/as_str/as_int/as_float/as_bool/as_list/as_map/is_null/pointer/merge_patch` + `get_path_str/int/bool/float/list/map` + `set_path`/`remove_path`/`set_pointer`/`remove_pointer` và `pointer_str/int/bool/float` có kiểu), `std.toml` (decode/encode subset: bảng, dotted key, mảng bảng, string/number/array/inline table; date/time chưa hỗ trợ), `std.args` (parse/help: spec `long|short:kind=default`, trả cây `Json`; hỗ trợ `--`, `--k=v`, `-sV`, gộp cờ ngắn), `std.log` (debug/info/warn/error/with_fields; lọc `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json`, ghi stderr, không timestamp), `std.ini` (parse/encode INI phẳng `section.key`, comment `;`/`#`, quote + escape), `std.semver` (is_valid/compare SemVer 2.0.0; `compare` bỏ qua build metadata), `std.bit` (7 phép bit `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr`), `std.term` (`supports_color`/`paint`/`table`/`width`). Danh sách đầy đủ (gồm `fs.read_lines_stream`/`temp_dir`/`temp_file`, `proc.spawn`, `csv.stream`, `json.decode_lines_stream`, 12 hàm endian của `bytes`, `sqlite.transaction`/`as_bool`/`row_map`, `time.monotonic_ns`): `vis doc --std` hoặc [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 461`, 29 module, `v0.8.0`)** — `vis doc --std` hoặc [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md).
+
+| Module | Điểm chính |
+|---|---|
+| `std.fs` | đọc/ghi tệp, `read_json`/`write_json`/`write_lines`, `remove_dir`/`remove_all`, `copy_all`/`replace`, `read_raw`/`write_raw` (`bytes`), `read_lines_stream`, `temp_dir`/`temp_file` |
+| `std.path` | join/normalize/parts, `is_absolute`/`extension`/`file_name` |
+| `std.str` | tìm/cắt/thay, `parse_*_or`, `remove_prefix`/`remove_suffix`, `slice` theo scalar Unicode, `is_alphabetic`, `escape_html` |
+| `std.list` | `map/filter/reduce/sort/group_by/partition`, `insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`, `min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
+| `std.map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`, `invert`/`filter`/`from_entries`/`values_sorted` |
+| `std.json` | `decode`/`encode`, `get_path`/`set_path`/`remove_path`/pointer, `merge_patch`, `decode_lines`/`encode_lines` (NDJSON) |
+| `std.time` | UTC ISO-8601, `format`/`parse_with`, `sleep_ms` (sync), `parse_duration`/`format_duration`, `weekday`/`add_days`/`parts`, `monotonic_ns` |
+| `std.crypto` | SHA-256/512, HMAC-SHA256/512, `ct_eq`, hex, `random_bytes`/`random_token`/`uuid_v4` (CSPRNG: Unix `/dev/urandom`, Windows `ring`; WASI trap `VS0604`) |
+| `std.hash` | CRC-32 IEEE |
+| `std.net` | TCP connect/listen/read/write (theo cap) |
+| `std.http` | client HTTP/1.1 keep-alive + HTTP/2, TLS, `gzip`; `request/get_json/...`; server `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
+| `std.sqlite` | truy vấn tham số hoá, `row_maps`/`row_map`/`as_*`, `transaction` |
+| `std.math` | f64/i64, `gcd/lcm/is_prime`, `signum`/`clamp_int`/`min_int`/`max_int`, trig/hyperbolic |
+| `std.base64` | chuẩn + URL-safe; `encode_bytes`/`decode_bytes` |
+| `std.env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
+| `std.io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
+| `std.rand` | PRNG có seed (tất định, không CSPRNG): `int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
+| `std.url` | `encode`/`decode`/`parse`/`parse_query`/`build_query`/`join` |
+| `std.csv` | parse/encode RFC 4180, `column`/`records`/`encode_records`, delimiter tuỳ chỉnh, `stream` |
+| `std.regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape` (`regex-lite`) |
+| `std.proc` | `run`/`run_with`/`run_out`/`run_with_out` (`ProcOut`), `spawn`/`spawn_with` (timeout/idle/stderr), `pid`/`exit` |
+| `std.bytes` | `bytes` thật: `len/slice/concat/from_*`/`to_str`/`hex`/`list`, endian `read/write_u16/32/64_le/be`, `get` |
+| `std.toml` | decode/encode subset (bảng, dotted key, mảng bảng, inline table; chưa hỗ trợ date/time) |
+| `std.args` | parse CLI spec `long|short:kind=default` → `Json`, hỗ trợ `--`/`--k=v`/gộp cờ |
+| `std.log` | `debug/info/warn/error/with_fields`, lọc `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json` |
+| `std.ini` | parse/encode INI phẳng `section.key`, comment `;`/`#` |
+| `std.semver` | `is_valid`/`compare` (SemVer 2.0.0, bỏ build metadata) |
+| `std.bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
+| `std.term` | `supports_color`/`paint`/`table`/`width` |
+
+> Ghi chú bản phát hành: `v0.7.0` đóng băng 457 hàm; `v0.8.0` là `461/29` (thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`; giữ các bổ sung `std.time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`, `proc.spawn_with`...).
 
 ---
 
