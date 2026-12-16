@@ -767,7 +767,16 @@ fn giai_ma_cac_dong(txt: &str) -> Vec<String> {
 }
 
 /// **ST-883** — ghi nhớ dự án đã dùng Global Store để `gc` giữ gói còn được tham chiếu.
-pub fn ghi_nhan_goc_du_an(goc: &Path) {
+/// **ST-1190 (VD-927 #4)**: lấy khoá store để không đua đọc-nối với GC/tiến trình khác;
+/// best-effort (lỗi khoá thì bỏ qua, không làm hỏng lệnh gọi).
+pub fn ghi_nhan_goc_du_an(goc: &Path) -> Result<(), String> {
+    let _khoa = super::store_lock::khoa_kho()?;
+    ghi_nhan_goc_du_an_duoi_khoa(goc);
+    Ok(())
+}
+
+/// Như [`ghi_nhan_goc_du_an`] khi caller **đã** giữ khoá store (tránh lấy khoá lồng).
+pub(super) fn ghi_nhan_goc_du_an_duoi_khoa(goc: &Path) {
     let canon = std::fs::canonicalize(goc).unwrap_or_else(|_| goc.to_path_buf());
     ghi_nhan_goc_vao(&home::store_known_roots(), &canon.to_string_lossy());
 }

@@ -238,7 +238,8 @@ pub(super) fn default_registry(cwd: &Path, tc: &TuyChon) -> Result<String, Strin
 }
 
 pub(super) fn ghi_lock_cua(cwd: &Path, khoa: &Khoa) -> Result<(), String> {
-    store::ghi_nhan_goc_du_an(cwd);
+    // Caller `cai_va_ghi_lock` đã giữ khoá store ⇒ dùng biến thể dưới khoá.
+    store::ghi_nhan_goc_du_an_duoi_khoa(cwd);
     ghi_lock(&cwd.join("vis.lock"), khoa)
 }
 
@@ -333,7 +334,7 @@ fn cai_tu_khoa(
     tc: &TuyChon,
     net: &mut dyn NetHost,
 ) -> Result<(), String> {
-    store::ghi_nhan_goc_du_an(cwd);
+    let _ = store::ghi_nhan_goc_du_an(cwd);
     let keys = gop_trust_keys(&da.root, &tc.keys)?;
     for g in &khoa.goi {
         if g.source.starts_with("path+") {
