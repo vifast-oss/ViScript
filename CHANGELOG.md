@@ -3,7 +3,11 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## Hậu `v0.7.0` — trên `main` (chưa phát hành, 2026-12-16, `R185`/`VD-926..927`)
+## v0.8.0 — 2026-12-17 (chuẩn bị phát hành, chưa tag)
+
+> Ghi chú: đang ở trạng thái chuẩn bị phát hành; chỉ tag/publish khi gate+diff+fuzz chốt và ceremony ký hoàn tất.
+
+## Hậu `v0.7.0` (đã gộp vào chuẩn bị 0.8.0, 2026-12-16, `R185`/`VD-926..927`)
 
 > `API-STD = 461/29` (+`proc.spawn_with`, ST-950b; 0.8-A/B/C đang thi công), `API-CODES = 59` (không đổi), `MsgId` 45 mẫu.
 > **Sóng 0.8-A/B bắt đầu** (sau R185): TOML/escape CR, loopback sparse, helper fsio `doc_tep_thuong_co_tran`,
@@ -45,6 +49,9 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
   `pkg/run/doc/test/bundle` đủ cờ + test động 5 ngữ `explain` (ST-1182); `vis completion
   <bash|zsh|fish>` sinh script hoàn thành tĩnh không thêm dep (ST-1183); tài liệu nâng cấp
   `0.7`→`0.8` sống tại `docs/nang-cap-0.7-len-0.8.md`.
+
+- **Cứng hoá ký/cập nhật (F3/F4/F5, ST-1291..1295)**: `vis-release-assets` từ chối lắp khi visup thật có khoá nhúng nhưng thiếu `--sign`; `visup self update --from-file/--url` chấp nhận `--sha256` tường minh làm neo khi chỉ có khoá nhúng (cảnh báo, không làm yếu manifest channel); chặn hạ cấp `update/self update` theo phiên bản trừ khi có `--allow-downgrade`.
+- **0.8-E diag/i18n (ST-1259..1296)**: gắn thêm `MsgId` cho nhiều trap runtime/interp (`ArgTypeMismatch`/`Arity`/`OverflowI64`/`NoMethod`/`NoField`/`IndexOutOfRange`/`CompareMismatch`/`TooManyElements`/`NameNotExist`) tại các điểm nóng còn sót, giữ nguyên câu Vi.
 
 ## Hậu `v0.7.0` — trên `main` (chưa phát hành, 2026-12-16, `R184`/`VD-913..925`)
 
