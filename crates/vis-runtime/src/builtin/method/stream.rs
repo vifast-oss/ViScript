@@ -23,7 +23,15 @@ pub(super) fn stream_method(
             }
             let mut st = s
                 .try_borrow()
-                .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?
+                .map_err(|_| {
+                    trap_dich(
+                        RT,
+                        "stream đang được tiêu thụ lồng nhau",
+                        span,
+                        vis_diag::MsgId::StreamReentry,
+                        std::iter::empty::<String>(),
+                    )
+                })?
                 .clone();
             let f = args[0].clone();
             st.ops.push(match name {
@@ -58,7 +66,15 @@ pub(super) fn stream_method(
             };
             let mut st = s
                 .try_borrow()
-                .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?
+                .map_err(|_| {
+                    trap_dich(
+                        RT,
+                        "stream đang được tiêu thụ lồng nhau",
+                        span,
+                        vis_diag::MsgId::StreamReentry,
+                        std::iter::empty::<String>(),
+                    )
+                })?
                 .clone();
             // **ST-421b (VD-504)** — `take(0)` đánh dấu kết thúc ngay tại lúc dựng: `stream_next`
             // khỏi phải quét `ops` tìm `Take { left: 0 }` **mỗi** phần tử (O(#ops)/phần tử).
@@ -82,9 +98,15 @@ pub(super) fn stream_method(
                     span,
                 ));
             }
-            let mut st = s
-                .try_borrow_mut()
-                .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?;
+            let mut st = s.try_borrow_mut().map_err(|_| {
+                trap_dich(
+                    RT,
+                    "stream đang được tiêu thụ lồng nhau",
+                    span,
+                    vis_diag::MsgId::StreamReentry,
+                    std::iter::empty::<String>(),
+                )
+            })?;
             let mut out = Vec::new();
             while let Some(v) = stream_next(host, &mut st, span)? {
                 if out.len() >= MAX_LIST_ELEMS {
@@ -108,9 +130,15 @@ pub(super) fn stream_method(
                     span,
                 ));
             }
-            let mut st = s
-                .try_borrow_mut()
-                .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?;
+            let mut st = s.try_borrow_mut().map_err(|_| {
+                trap_dich(
+                    RT,
+                    "stream đang được tiêu thụ lồng nhau",
+                    span,
+                    vis_diag::MsgId::StreamReentry,
+                    std::iter::empty::<String>(),
+                )
+            })?;
             let mut n: i64 = 0;
             while stream_next(host, &mut st, span)?.is_some() {
                 n += 1;
@@ -134,9 +162,15 @@ pub(super) fn stream_method(
                     span,
                 ));
             }
-            let mut st = s
-                .try_borrow_mut()
-                .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?;
+            let mut st = s.try_borrow_mut().map_err(|_| {
+                trap_dich(
+                    RT,
+                    "stream đang được tiêu thụ lồng nhau",
+                    span,
+                    vis_diag::MsgId::StreamReentry,
+                    std::iter::empty::<String>(),
+                )
+            })?;
             let v = stream_next(host, &mut st, span)?;
             Ok(Value::opt(v))
         }

@@ -8,7 +8,7 @@ use vis_core::value::Value;
 use vis_syntax::Span;
 
 use super::method::stream_next;
-use super::{trap, Host};
+use super::{trap, trap_dich, Host};
 use crate::codes::RT;
 
 /// Kéo 1 phần tử từ nguồn stream. Lỗi giữa luồng là trap `VS0501` tại `span` của lần kéo.
@@ -59,10 +59,15 @@ pub(super) fn stream_pull(
             }
         }
         StreamSrc::Lines { reader, label } => {
-            let mut r = reader
-                .0
-                .try_borrow_mut()
-                .map_err(|_| trap(RT, "stream dòng đang được tiêu thụ lồng nhau", span))?;
+            let mut r = reader.0.try_borrow_mut().map_err(|_| {
+                trap_dich(
+                    RT,
+                    "stream dòng đang được tiêu thụ lồng nhau",
+                    span,
+                    vis_diag::MsgId::StreamReentry,
+                    std::iter::empty::<String>(),
+                )
+            })?;
             match r.next_line() {
                 Ok(Some(s)) => Ok(Some(Value::Str(s))),
                 Ok(None) => Ok(None),
@@ -80,10 +85,12 @@ pub(super) fn stream_pull(
             loop {
                 let v = {
                     let mut ir = inner.try_borrow_mut().map_err(|_| {
-                        trap(
+                        trap_dich(
                             RT,
                             "`json.decode_lines_stream` đang được tiêu thụ lồng nhau",
                             span,
+                            vis_diag::MsgId::StreamReentry,
+                            std::iter::empty::<String>(),
                         )
                     })?;
                     stream_next(host, &mut ir, span)?
@@ -132,9 +139,15 @@ pub(super) fn stream_pull(
                     )));
                 }
                 let v = {
-                    let mut ir = inner
-                        .try_borrow_mut()
-                        .map_err(|_| trap(RT, "`csv.stream` đang được tiêu thụ lồng nhau", span))?;
+                    let mut ir = inner.try_borrow_mut().map_err(|_| {
+                        trap_dich(
+                            RT,
+                            "`csv.stream` đang được tiêu thụ lồng nhau",
+                            span,
+                            vis_diag::MsgId::StreamReentry,
+                            std::iter::empty::<String>(),
+                        )
+                    })?;
                     stream_next(host, &mut ir, span)?
                 };
                 let Some(v) = v else {

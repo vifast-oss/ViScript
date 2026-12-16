@@ -181,7 +181,7 @@ Bẫy thường gặp:
 
 Chẩn đoán **của trình biên dịch** (`VSxxxx`) là hợp đồng ổn định: **mã không đổi theo ngôn ngữ**,
 chỉ câu chữ đổi. Tra sổ mã năm ngôn ngữ bằng `vis explain VS0412 --lang en|ja|zh|ko|all` (hoặc đặt
-`VIS_LANG=en`); chẩn đoán biên dịch/runtime mới dịch 41 mẫu `MsgId` (218 điểm phát runtime, VD-919/ST-1215/ST-1219/ST-1224/ST-1225),
+`VIS_LANG=en`); chẩn đoán biên dịch/runtime mới dịch 42 mẫu `MsgId` (227 điểm phát runtime, VD-919/ST-1215/ST-1219/ST-1224/ST-1225),
 phần chưa có mẫu non-Vi dùng câu ngắn sổ mã (mất chi tiết), `vi` giữ câu gốc — lý do và lộ trình ở
 [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md). Vì mã ổn định, script nên bắt **mã** thay vì so chuỗi.
 

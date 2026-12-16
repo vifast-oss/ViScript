@@ -103,6 +103,8 @@ pub enum MsgId {
     EmptyChanList,
     /// `[name]` — tên builtin/hàm chưa hỗ trợ ở đường gọi này (`VS0501`).
     UnsupportedBuiltin,
+    /// `[]` — stream đang được tiêu thụ lồng nhau (re-entrant pull).
+    StreamReentry,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -149,6 +151,7 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::FrameRequired,
     MsgId::EmptyChanList,
     MsgId::UnsupportedBuiltin,
+    MsgId::StreamReentry,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -847,6 +850,13 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 _ => return fallback.to_string(),
             }
         }
+        MsgId::StreamReentry => match lang {
+            Lang::En => "stream is being consumed re-entrantly".to_string(),
+            Lang::Ja => "ストリームが再入的に消費されています".to_string(),
+            Lang::Zh => "流正在被重入消费".to_string(),
+            Lang::Ko => "스트림이 재진입으로 소비되고 있습니다".to_string(),
+            _ => return fallback.to_string(),
+        },
         MsgId::TaskFailed => {
             let (Some(name), Some(orig)) = (a(0), a(1)) else {
                 return fallback.to_string();

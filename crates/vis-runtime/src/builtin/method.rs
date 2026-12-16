@@ -861,9 +861,15 @@ pub fn stream_next_rc(
     s: &std::rc::Rc<std::cell::RefCell<vis_core::value::VisStream>>,
     span: Span,
 ) -> vis_core::trap::R<Option<Value>> {
-    let mut st = s
-        .try_borrow_mut()
-        .map_err(|_| trap(RT, "stream đang được tiêu thụ lồng nhau", span))?;
+    let mut st = s.try_borrow_mut().map_err(|_| {
+        trap_dich(
+            RT,
+            "stream đang được tiêu thụ lồng nhau",
+            span,
+            vis_diag::MsgId::StreamReentry,
+            std::iter::empty::<String>(),
+        )
+    })?;
     stream_next(host, &mut st, span)
 }
 
