@@ -41,7 +41,7 @@
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
-- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 995 dòng (`crates/vis-types/src/tyck/expr/goi.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `SO-NO = 0/246/0/5/1 = 252`.
+- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 995 dòng (`crates/vis-runtime/src/rt/chan.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `SO-NO = 0/246/0/5/1 = 252`.
 - **Khoá cache**: `0.7.0+v070-2026-12-15-pubpkg-modulev2-ecosystemv2-st888stdvalue-st1214pathabs-stdslash` (ghim `4d908ee4...`); cache cũ tự vô hiệu (đổi bởi ST-888 + ST-1214 xoá path.is_abs + ST-1231 đổi tiền tố std/).
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)

@@ -87,9 +87,13 @@ fn chans_tu_value(v: Value, ten: &str, span: Span) -> Result<Vec<Rc<RefCell<Chan
         ));
     };
     if xs.is_empty() {
-        return Err(trap(
-            format!("`{ten}`: danh sách kênh **rỗng** — cần ít nhất một kênh (`VS0501`)"),
-            span,
+        return Err(Abort::Trap(
+            Trap::new(
+                RT,
+                format!("`{ten}`: danh sách kênh **rỗng** — cần ít nhất một kênh (`VS0501`)"),
+                span,
+            )
+            .dich(vis_diag::MsgId::EmptyChanList, [ten.to_string()]),
         ));
     }
     let mut out = Vec::with_capacity(xs.len());
@@ -129,9 +133,11 @@ fn ms_tu_value(v: Value, ten: &str, pos: usize, span: Span) -> Result<i64, Abort
         }
     };
     if ms < 0 {
-        return Err(trap(
-            format!("`{ten}`: `ms` không được âm (nhận {ms})"),
-            span,
+        return Err(Abort::Trap(
+            Trap::new(RT, format!("`{ten}`: `ms` không được âm (nhận {ms})"), span).dich(
+                vis_diag::MsgId::NegativeMs,
+                [ten.to_string(), ms.to_string()],
+            ),
         ));
     }
     Ok(ms)
@@ -140,9 +146,15 @@ fn ms_tu_value(v: Value, ten: &str, pos: usize, span: Span) -> Result<i64, Abort
 /// Điểm vào từ `builtin::call`.
 pub(crate) fn call(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span) -> R<Value> {
     if !host.sched().borrow().frame.enabled {
-        return Err(trap(
-            format!("`{name}` cần đường frame test/async — runtime đồng bộ chưa hỗ trợ `select`"),
-            span,
+        return Err(Abort::Trap(
+            Trap::new(
+                RT,
+                format!(
+                    "`{name}` cần đường frame test/async — runtime đồng bộ chưa hỗ trợ `select`"
+                ),
+                span,
+            )
+            .dich(vis_diag::MsgId::FrameRequired, [name.to_string()]),
         ));
     }
     let tong = args.len();

@@ -95,6 +95,12 @@ pub enum MsgId {
     AssertDiff,
     /// `[name]` — `VS0604` hàm `std/<name>` không có host trong môi trường này.
     NoHost,
+    /// `[name, ms]` — `ms` timeout âm ở chan/select (`VS0501`).
+    NegativeMs,
+    /// `[name]` — thao tác cần đường frame test/async, runtime đồng bộ chưa hỗ trợ.
+    FrameRequired,
+    /// `[name]` — danh sách kênh của `select_*` rỗng.
+    EmptyChanList,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -137,6 +143,9 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::AssertFailed,
     MsgId::AssertDiff,
     MsgId::NoHost,
+    MsgId::NegativeMs,
+    MsgId::FrameRequired,
+    MsgId::EmptyChanList,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -749,140 +758,7 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 _ => return fallback.to_string(),
             }
         }
-        MsgId::AssertDiff => {
-            // Kiểm chứng nghiêm (xem hợp đồng variant): lệch ⇒ fallback câu ngắn VS0501.
-            let (Some(kind), Some(detail)) = (a(0), a(1)) else {
-                return fallback.to_string();
-            };
-            if kind != "assert_eq" && kind != "assert_ne" {
-                return fallback.to_string();
-            }
-            let truncated = match a(3) {
-                Some("0") => false,
-                Some("1") => true,
-                _ => return fallback.to_string(),
-            };
-            let count: usize = match a(4).and_then(|c| c.parse().ok()) {
-                Some(n) if n <= 8 => n,
-                _ => return fallback.to_string(),
-            };
-            if args.len() != 5 + 5 * count || (kind == "assert_ne" && count != 0) {
-                return fallback.to_string();
-            }
-            // `truncated` chỉ thật khi đủ 8 mục (MAX_DIFF ở emitter); lệch ⇒ args hỏng.
-            if truncated && count != 8 {
-                return fallback.to_string();
-            }
-            // Token `len` bắt buộc hai độ dài là số (ngang hàng `bytes` ở dưới).
-            if args[5..].as_chunks::<5>().0.iter().any(|rec| {
-                rec[0] == "len"
-                    && (rec[2].parse::<usize>().is_err() || rec[3].parse::<usize>().is_err())
-            }) {
-                return fallback.to_string();
-            }
-            let suffix = if detail.is_empty() {
-                String::new()
-            } else {
-                format!(": {detail}")
-            };
-            let mut out = match (kind, lang) {
-                ("assert_eq", Lang::En) => format!("assert_eq failed{suffix}: left ≠ right"),
-                ("assert_eq", Lang::Ja) => format!("assert_eq 失敗{suffix}：左 ≠ 右"),
-                ("assert_eq", Lang::Zh) => format!("assert_eq 失败{suffix}：左 ≠ 右"),
-                ("assert_eq", Lang::Ko) => format!("assert_eq 실패{suffix}: 왼쪽 ≠ 오른쪽"),
-                ("assert_ne", Lang::En) => {
-                    format!(
-                        "assert_ne failed{suffix}: left == right = {}",
-                        a(2).unwrap_or("")
-                    )
-                }
-                ("assert_ne", Lang::Ja) => {
-                    format!("assert_ne 失敗{suffix}：左 == 右 = {}", a(2).unwrap_or(""))
-                }
-                ("assert_ne", Lang::Zh) => {
-                    format!("assert_ne 失败{suffix}：左 == 右 = {}", a(2).unwrap_or(""))
-                }
-                ("assert_ne", Lang::Ko) => {
-                    format!(
-                        "assert_ne 실패{suffix}: 왼쪽 == 오른쪽 = {}",
-                        a(2).unwrap_or("")
-                    )
-                }
-                _ => return fallback.to_string(),
-            };
-            for rec in args[5..].as_chunks::<5>().0 {
-                let (token, path, l, r, x) = (
-                    rec[0].as_str(),
-                    rec[1].as_str(),
-                    rec[2].as_str(),
-                    rec[3].as_str(),
-                    rec[4].as_str(),
-                );
-                let line = match (token, lang) {
-                    ("len", Lang::En) => format!("  at {path}: left length {l} ≠ right length {r}"),
-                    ("len", Lang::Ja) => {
-                        format!("  {path}: 左の長さは {l}、右の長さは {r} と異なります")
-                    }
-                    ("len", Lang::Zh) => format!("  在 {path}：左长度 {l} ≠ 右长度 {r}"),
-                    ("len", Lang::Ko) => format!("  {path}: 왼쪽 길이 {l} ≠ 오른쪽 길이 {r}"),
-                    ("only_left", Lang::En) => format!("  at {path}: only on the left = {l}"),
-                    ("only_left", Lang::Ja) => format!("  {path}: 左側にのみあります = {l}"),
-                    ("only_left", Lang::Zh) => format!("  在 {path}：仅左侧有 = {l}"),
-                    ("only_left", Lang::Ko) => format!("  {path}: 왼쪽에만 있음 = {l}"),
-                    ("only_right", Lang::En) => format!("  at {path}: only on the right = {r}"),
-                    ("only_right", Lang::Ja) => format!("  {path}: 右側にのみあります = {r}"),
-                    ("only_right", Lang::Zh) => format!("  在 {path}：仅右侧有 = {r}"),
-                    ("only_right", Lang::Ko) => format!("  {path}: 오른쪽에만 있음 = {r}"),
-                    ("missing_right", Lang::En) => {
-                        format!("  at {path}: missing on the right (left = {l})")
-                    }
-                    ("missing_right", Lang::Ja) => {
-                        format!("  {path}: 右側にありません（左 = {l}）")
-                    }
-                    ("missing_right", Lang::Zh) => format!("  在 {path}：右侧缺失（左 = {l}）"),
-                    ("missing_right", Lang::Ko) => format!("  {path}: 오른쪽에 없음 (왼쪽 = {l})"),
-                    ("missing_left", Lang::En) => {
-                        format!("  at {path}: missing on the left (right = {r})")
-                    }
-                    ("missing_left", Lang::Ja) => format!("  {path}: 左側にありません（右 = {r}）"),
-                    ("missing_left", Lang::Zh) => format!("  在 {path}：左侧缺失（右 = {r}）"),
-                    ("missing_left", Lang::Ko) => format!("  {path}: 왼쪽에 없음 (오른쪽 = {r})"),
-                    ("bytes", Lang::En) if x.parse::<usize>().is_ok() => {
-                        format!(
-                            "  at {path}: bytes differ from position {x} (left = {l}, right = {r})"
-                        )
-                    }
-                    ("bytes", Lang::Ja) if x.parse::<usize>().is_ok() => {
-                        format!("  {path}: バイトが位置 {x} から異なります（左 = {l}、右 = {r}）")
-                    }
-                    ("bytes", Lang::Zh) if x.parse::<usize>().is_ok() => {
-                        format!("  在 {path}：字节自位置 {x} 起不同（左 = {l}，右 = {r}）")
-                    }
-                    ("bytes", Lang::Ko) if x.parse::<usize>().is_ok() => {
-                        format!(
-                            "  {path}: 바이트가 위치 {x}부터 다릅니다 (왼쪽 = {l}, 오른쪽 = {r})"
-                        )
-                    }
-                    ("value", Lang::En) => format!("  at {path}: left = {l}, right = {r}"),
-                    ("value", Lang::Ja) => format!("  {path}: 左 = {l}、右 = {r}"),
-                    ("value", Lang::Zh) => format!("  在 {path}：左 = {l}，右 = {r}"),
-                    ("value", Lang::Ko) => format!("  {path}: 왼쪽 = {l}, 오른쪽 = {r}"),
-                    _ => return fallback.to_string(),
-                };
-                out.push('\n');
-                out.push_str(&line);
-            }
-            if truncated {
-                out.push_str(match lang {
-                    Lang::En => "\n  … (more differences)",
-                    Lang::Ja => "\n  …（その他にも差異があります）",
-                    Lang::Zh => "\n  …（还有其他差异）",
-                    Lang::Ko => "\n  … (다른 차이 더 있음)",
-                    _ => return fallback.to_string(),
-                });
-            }
-            out
-        }
+        MsgId::AssertDiff => msg_assert::render_assertdiff(args, lang, fallback),
         MsgId::NoHost => {
             let Some(name) = a(0) else {
                 return fallback.to_string();
@@ -893,6 +769,48 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 Lang::Zh => format!("`std/{name}` 在当前环境不受支持（无宿主）"),
                 Lang::Ko => {
                     format!("`std/{name}`은(는) 이 환경에서 지원되지 않습니다(호스트 없음)")
+                }
+                _ => return fallback.to_string(),
+            }
+        }
+        MsgId::NegativeMs => {
+            let (Some(name), Some(ms)) = (a(0), a(1)) else {
+                return fallback.to_string();
+            };
+            match lang {
+                Lang::En => format!("`{name}`: `ms` must not be negative (got {ms})"),
+                Lang::Ja => format!("`{name}`: `ms` は負にはできません（{ms}）"),
+                Lang::Zh => format!("`{name}`：`ms` 不能为负（得到 {ms}）"),
+                Lang::Ko => format!("`{name}`: `ms`는 음수가 될 수 없습니다({ms})"),
+                _ => return fallback.to_string(),
+            }
+        }
+        MsgId::FrameRequired => {
+            let Some(name) = a(0) else {
+                return fallback.to_string();
+            };
+            match lang {
+                Lang::En => format!("`{name}` requires the frame test/async path - the synchronous runtime does not support it yet"),
+                Lang::Ja => format!("`{name}` には frame test/async 経路が必要です — 同期ランタイムはまだ対応していません"),
+                Lang::Zh => format!("`{name}` 需要 frame test/async 路径——同步运行时尚不支持"),
+                Lang::Ko => format!("`{name}`은 frame test/async 경로가 필요합니다 — 동기 런타임은 아직 지원하지 않습니다"),
+                _ => return fallback.to_string(),
+            }
+        }
+        MsgId::EmptyChanList => {
+            let Some(name) = a(0) else {
+                return fallback.to_string();
+            };
+            match lang {
+                Lang::En => format!(
+                    "`{name}`: channel list is **empty** - at least one channel is required"
+                ),
+                Lang::Ja => format!(
+                    "`{name}`: チャネルリストが**空**です — 少なくとも1つのチャネルが必要です"
+                ),
+                Lang::Zh => format!("`{name}`：通道列表**为空**——至少需要一个通道"),
+                Lang::Ko => {
+                    format!("`{name}`: 채널 목록이 **비어 있습니다** — 채널이 최소 하나 필요합니다")
                 }
                 _ => return fallback.to_string(),
             }
@@ -950,6 +868,9 @@ pub fn render_chi_tiet(
         None => du_phong.to_string(),
     }
 }
+
+#[path = "msg_assert.rs"]
+mod msg_assert;
 
 #[cfg(test)]
 #[path = "msg_tests.rs"]

@@ -530,10 +530,16 @@ fn tham_so_timeout(
         }
     };
     if ms < 0 {
-        return Err(trap(
-            RT,
-            format!("`{name}`: `ms` không được âm (nhận {ms})"),
-            span,
+        return Err(Abort::Trap(
+            Trap::new(
+                RT,
+                format!("`{name}`: `ms` không được âm (nhận {ms})"),
+                span,
+            )
+            .dich(
+                vis_diag::MsgId::NegativeMs,
+                [name.to_string(), ms.to_string()],
+            ),
         ));
     }
     let v = if send {
@@ -566,12 +572,15 @@ fn yeu_cau_frame(host: &dyn Host, name: &str, span: Span) -> Result<(), Abort> {
     if host.sched().borrow().frame.enabled {
         Ok(())
     } else {
-        Err(trap(
-            RT,
-            format!(
-                "`{name}` cần đường frame test/async (W1 sẽ flip async default); runtime đồng bộ chưa hỗ trợ"
-            ),
-            span,
+        Err(Abort::Trap(
+            Trap::new(
+                RT,
+                format!(
+                    "`{name}` cần đường frame test/async (W1 sẽ flip async default); runtime đồng bộ chưa hỗ trợ"
+                ),
+                span,
+            )
+            .dich(vis_diag::MsgId::FrameRequired, [name.to_string()]),
         ))
     }
 }
@@ -920,7 +929,12 @@ fn method_shared(
                 ));
             };
             if ms < 0 {
-                return Err(trap(RT, "`send_timeout` cần timeout_ms >= 0", span));
+                return Err(Abort::Trap(
+                    Trap::new(RT, "`send_timeout` cần timeout_ms >= 0", span).dich(
+                        vis_diag::MsgId::NegativeMs,
+                        ["send_timeout".to_string(), ms.to_string()],
+                    ),
+                ));
             }
             let sv = crate::worker::ToSend::to_send(&v).map_err(|kind| {
                 trap_not_sendable(kind, "send_timeout", format!("`send_timeout`: {kind}"), span)
@@ -951,7 +965,12 @@ fn method_shared(
                 ));
             };
             if ms < 0 {
-                return Err(trap(RT, "`recv_timeout` cần timeout_ms >= 0", span));
+                return Err(Abort::Trap(
+                    Trap::new(RT, "`recv_timeout` cần timeout_ms >= 0", span).dich(
+                        vis_diag::MsgId::NegativeMs,
+                        ["recv_timeout".to_string(), ms.to_string()],
+                    ),
+                ));
             }
             match sh.recv(Some(Duration::from_millis(ms as u64))) {
                 Some(sv) => Ok(Value::some(sv.to_value())),

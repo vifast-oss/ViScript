@@ -75,9 +75,12 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
             MsgId::AssertFailed => 34,
             MsgId::AssertDiff => 35,
             MsgId::NoHost => 36,
+            MsgId::NegativeMs => 37,
+            MsgId::FrameRequired => 38,
+            MsgId::EmptyChanList => 39,
         }
     };
-    assert_eq!(ALL_MSG_IDS.len(), 37);
+    assert_eq!(ALL_MSG_IDS.len(), 40);
     let mut seen = std::collections::HashSet::new();
     for &id in ALL_MSG_IDS {
         let i = vi_tri(id);
@@ -85,7 +88,7 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
         assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
         assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
     }
-    assert_eq!(seen.len(), 37);
+    assert_eq!(seen.len(), 40);
 
     // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
     let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
@@ -316,6 +319,21 @@ fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
             MsgId::NoHost,
             vec!["http.get".into()],
             "`std/http.get` chưa hỗ trợ ở môi trường này (không có host)",
+        ),
+        (
+            MsgId::NegativeMs,
+            vec!["send_timeout".into(), "-5".into()],
+            "`send_timeout`: `ms` không được âm (nhận -5)",
+        ),
+        (
+            MsgId::FrameRequired,
+            vec!["select_recv".into()],
+            "`select_recv` cần đường frame test/async",
+        ),
+        (
+            MsgId::EmptyChanList,
+            vec!["select_recv".into()],
+            "`select_recv`: danh sách kênh **rỗng**",
         ),
     ];
     let mut phu: Vec<MsgId> = Vec::new();
