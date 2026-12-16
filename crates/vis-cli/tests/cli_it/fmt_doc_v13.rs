@@ -15,17 +15,22 @@ fn tmp_dir(tag: &str) -> PathBuf {
     d
 }
 
-fn vis(cwd: &PathBuf, args: &[&str]) -> (i32, String, String) {
-    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .current_dir(cwd)
-        .args(args)
-        .output()
-        .expect("chạy vis");
+fn vis_env(cwd: &PathBuf, args: &[&str], envs: &[(&str, &str)]) -> (i32, String, String) {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
+    cmd.current_dir(cwd).env_remove("VIS_LANG").args(args);
+    for (k, v) in envs {
+        cmd.env(k, v);
+    }
+    let o = cmd.output().expect("chạy vis");
     (
         o.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&o.stdout).to_string(),
         String::from_utf8_lossy(&o.stderr).to_string(),
     )
+}
+
+fn vis(cwd: &PathBuf, args: &[&str]) -> (i32, String, String) {
+    vis_env(cwd, args, &[])
 }
 
 fn vis_stdin(cwd: &PathBuf, args: &[&str], stdin: &str) -> (i32, String, String) {
@@ -452,4 +457,59 @@ fn doc_out_tu_choi_symlink_dich() {
         "symlink giữ nguyên"
     );
     let _ = std::fs::remove_dir_all(&d);
+}
+
+// ---------------------------------------------------------------------------
+// **ST-1218** — `vis doc --lang` cho chẩn đoán parse; khung HTML vẫn tiếng Việt.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn st1218_doc_lang_chan_doan_parse_va_du_an() {
+    let d = tmp_dir("doclang");
+    std::fs::write(d.join("bad.vis"), "fn a(\n").unwrap();
+    let (c, _o, e) = vis(&d, &["doc", "bad.vis", "--lang", "en"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("syntax error"), "--lang en: {e}");
+    assert!(!e.contains("lỗi cú pháp"), "--lang en: {e}");
+    // Mặc định Vi byte-identical (câu parser gốc tiếng Việt).
+    let (c, _o, e) = vis(&d, &["doc", "bad.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(
+        e.contains("mong định danh") && !e.contains("syntax error"),
+        "{e}"
+    );
+    let (c, _o, e) = vis_env(&d, &["doc", "bad.vis"], &[("VIS_LANG", "en")]);
+    assert_eq!(c, 2, "{e}");
+    assert!(
+        e.contains("syntax error") && !e.contains("lỗi cú pháp"),
+        "{e}"
+    );
+    let (c, _o, e) = vis(&d, &["doc", "bad.vis", "--lang", "xx"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("--lang") && e.contains("vi|en|ja|zh|ko"), "{e}");
+
+    // Không truyền path trong dự án có vis.toml: `--lang en` không bị coi là path.
+    let d2 = tmp_dir("doclang-toml");
+    std::fs::write(
+        d2.join("vis.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[diagnostics]\nlang = \"en\"\n",
+    )
+    .unwrap();
+    std::fs::write(d2.join("ok.vis"), "pub fn a() -> int:\n    1\n").unwrap();
+    let (c, o, e) = vis(&d2, &["doc", "--lang", "en", "--format", "json"]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("ok.vis"), "{o}");
+    // Cùng dự án với tệp lỗi: vis.toml en được áp khi không có CLI/env.
+    std::fs::write(d2.join("bad.vis"), "fn a(\n").unwrap();
+    let (c, _o, e) = vis(&d2, &["doc", "bad.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("syntax error"), "vis.toml en: {e}");
+    let (c, _o, e) = vis(&d2, &["doc", "bad.vis", "--lang", "vi"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(
+        e.contains("mong định danh") && !e.contains("syntax error"),
+        "CLI vi thắng toml: {e}"
+    );
+    let _ = std::fs::remove_dir_all(&d);
+    let _ = std::fs::remove_dir_all(&d2);
 }

@@ -127,6 +127,7 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--out",
             "--public-only",
             "--module",
+            "--lang",
             "-p",
             "--package",
             "--offline",

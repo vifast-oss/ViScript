@@ -393,7 +393,11 @@ pub fn chuan_bi_bench(rest: &[String]) -> Result<Vec<String>, String> {
 pub fn chuan_bi_doc(rest: &[String]) -> Result<Vec<String>, String> {
     let dt = tach_tuy_chon(rest)?;
     let co_std = dt.rest.iter().any(|a| a == "--std");
-    let co_file = co_vi_tri(&dt.rest, &["--format", "--out", "--module"], false);
+    let co_file = co_vi_tri(
+        &dt.rest,
+        &["--format", "--out", "--module", "--lang"],
+        false,
+    );
     if !co_file && !co_std {
         let cwd = std::env::current_dir().map_err(|e| format!("cwd: {e}"))?;
         if let Some(bc) = boi_canh(&cwd, dt.member.as_deref())? {
