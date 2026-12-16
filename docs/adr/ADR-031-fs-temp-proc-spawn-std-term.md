@@ -63,4 +63,4 @@
 
 ## Bổ sung ST-950b (VD-927)
 
-- `proc.spawn_with(cmd, args, stdin, timeout_ms, idle_timeout_ms, stderr)` thêm hạn **tổng** (từ lúc spawn), hạn **idle** mỗi lần kéo dòng (`0` = không hạn), `stderr` = `inherit`/`discard`/`pipe` (pipe đưa stderr vào thông điệp trap), kill cả **process group** rồi reap trên Unix (`process_group(0)` + `kill -TERM/-KILL -pgid`), `taskkill /T /F` trên Windows; sai tham số là `Err` dữ liệu `[proc.spawn.bad-arg]`. `proc.spawn` cũ giữ nguyên hành vi (idle = `VIS_CMD_TIMEOUT_MS`, stderr inherit).
+- `proc.spawn_with(cmd, args, stdin, timeout_ms, idle_timeout_ms, stderr)` thêm hạn **tổng** (từ lúc spawn), hạn **idle** mỗi lần kéo dòng (`0` = không hạn), `stderr` = `inherit`/`discard`/`pipe` (pipe đưa stderr vào thông điệp trap), kill cả **process group** rồi reap trên Unix (`process_group(0)` + `kill -TERM/-KILL -pgid`), `taskkill /T /F` trên Windows; sai tham số là `Err` dữ liệu `[proc.spawn.bad-arg]`. `proc.spawn` cũ giữ nguyên chữ ký/idle mặc định (`VIS_CMD_TIMEOUT_MS`, stderr inherit); dùng chung đường spawn mới nên cũng chạy trong process group riêng và kill cả nhóm khi Drop/timeout để không rò cháu.
