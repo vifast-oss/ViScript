@@ -404,10 +404,15 @@ impl<'a> Suy<'a> {
                     if let HPat::Bind { sym, .. } = pat {
                         self.env.insert(*sym, t.clone());
                     }
-                } else if let HPat::Bind { span, sym, .. } = pat {
-                    if let Some(k) = self.kieu(init) {
-                        self.them(span.end, &k);
-                        self.env.insert(*sym, k);
+                } else if let HPat::Bind {
+                    name, span, sym, ..
+                } = pat
+                {
+                    if name != "_" {
+                        if let Some(k) = self.kieu(init) {
+                            self.them(span.end, &k);
+                            self.env.insert(*sym, k);
+                        }
                     }
                 }
                 if let Some(e) = else_ {
@@ -428,7 +433,9 @@ impl<'a> Suy<'a> {
                     } else if let Some(k) = self.kieu(init) {
                         // `HStmt::Var.span` phủ cả câu; tên nằm ở `HSym.span`.
                         if let Some(byte) = self.syms.get(*sym).map(|s| s.span.end) {
-                            self.them(byte, &k);
+                            if self.syms.get(*sym).map(|s| s.name.as_str()) != Some("_") {
+                                self.them(byte, &k);
+                            }
                         }
                         self.env.insert(*sym, k);
                     }

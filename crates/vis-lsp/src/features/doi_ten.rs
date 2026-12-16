@@ -17,7 +17,7 @@ use super::vi_tri::khoang;
 
 /// Định danh ViScript: chữ cái/`_` đầu, sau đó chữ/số/`_`; không phải từ khoá.
 fn ten_hop_le(ten: &str) -> bool {
-    if ten.is_empty() || is_keyword(ten) {
+    if ten.is_empty() || ten == "_" || is_keyword(ten) {
         return false;
     }
     let mut it = ten.chars();

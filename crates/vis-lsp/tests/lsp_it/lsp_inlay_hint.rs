@@ -407,3 +407,20 @@ fn st1194_inlay_lambda_crlf_khong_hint_trung() {
     );
     assert_eq!(frame_cuoi(&out), tra, "không được phát hint trùng cho y");
 }
+
+/// **ST-1196** — binding discard `_` không phát inlay hint.
+#[test]
+fn st1196_inlay_bo_qua_binding_discard() {
+    let nguon = "fn main():\n    let _ = 1\n    let x = 2\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, nguon)),
+        khung(&inlay(2, URI))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let cuoi = frame_cuoi(&out);
+    assert!(cuoi.contains(r#""line":2"#), "phải còn hint cho x: {cuoi}");
+    assert!(!cuoi.contains(r#""line":1"#), "không hint cho _: {cuoi}");
+}

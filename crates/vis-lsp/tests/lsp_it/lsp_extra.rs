@@ -625,3 +625,21 @@ fn st1194_document_highlight_chi_trong_pham_vi_ham() {
     assert!(!cuoi.contains("\"line\":5"), "không chạm fn b: {cuoi}");
     assert!(!cuoi.contains("\"line\":6"), "không chạm fn b: {cuoi}");
 }
+
+/// **ST-1196** — `prepareRename` từ chối định danh discard `_`.
+#[test]
+fn st1196_prepare_rename_discard_underscore_null() {
+    let text = "fn main():\n    let _ = 1\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&prepare(2, URI, 1, 8))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert_eq!(
+        frame_cuoi(&out),
+        r#"{"jsonrpc":"2.0","id":2,"result":null}"#
+    );
+}
