@@ -722,3 +722,59 @@ fn st1230_assert_failed_lang() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn st1233_ket_qua_task_khong_sendable_lang() {
+    let d = tmp_dir("result-notsend");
+    let p = d.join("ret.vis");
+    std::fs::write(
+        &p,
+        "async fn tang() -> stream[int]:\n    stream([1, 2])\n\nfn main():\n    let t = spawn tang()\n    let _ = await t\n    print(1)\n",
+    )
+    .expect("ghi");
+    let path = p.to_str().unwrap();
+    for (nhan, extra, vi_sub) in [
+        (
+            "vm",
+            &["--workers", "2"][..],
+            "kết quả task VM không Sendable (VS0508)",
+        ),
+        (
+            "interp",
+            &["--workers", "2", "--interp"][..],
+            "kết quả task không Sendable (VS0508)",
+        ),
+    ] {
+        let mut a: Vec<&str> = vec!["run", "--no-cache", "--no-strict-caps"];
+        a.extend_from_slice(extra);
+        a.push(path);
+        let vi = vis(&a);
+        assert_eq!(vi.0, 101, "{nhan}: {vi:?}");
+        assert!(
+            vi.2.contains("VS0506") && vi.2.contains(vi_sub) && vi.2.contains("`stream`"),
+            "{nhan} vi: {vi:?}"
+        );
+        let mut b = a.clone();
+        b.push("--lang");
+        b.push("en");
+        let en = vis(&b);
+        assert_eq!(en.0, 101, "{nhan}: {en:?}");
+        assert!(
+            en.2.contains("VS0506"),
+            "{nhan} en giữ mã ngoài VS0506: {en:?}"
+        );
+        assert!(
+            en.2.contains("task result is not Sendable") && en.2.contains("a stream"),
+            "{nhan} en: {en:?}"
+        );
+        assert!(
+            !en.2.contains("error inside the task body"),
+            "{nhan} en còn mẫu chung: {en:?}"
+        );
+        assert!(
+            !en.2.contains("không Sendable"),
+            "{nhan} en còn Việt: {en:?}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

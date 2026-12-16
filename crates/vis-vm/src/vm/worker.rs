@@ -480,11 +480,15 @@ fn chay_than_vm(
     let mut vm = Vm::new(&image.module, &image.text);
     vm.init_globals();
     let SendValue::Map(pairs) = snap else {
-        return Err(vis_runtime::worker::TaskErr::Raw("snapshot VM không phải Map".to_string()));
+        return Err(vis_runtime::worker::TaskErr::Raw(
+            "snapshot VM không phải Map".to_string(),
+        ));
     };
     for (k, v) in pairs {
         let SendValue::Int(i) = k else {
-            return Err(vis_runtime::worker::TaskErr::Raw("snapshot VM có khoá không phải Int(ô)".to_string()));
+            return Err(vis_runtime::worker::TaskErr::Raw(
+                "snapshot VM có khoá không phải Int(ô)".to_string(),
+            ));
         };
         if let Some(slot) = vm.globals.get_mut(*i as usize) {
             *slot = Some(v.to_value());
@@ -540,11 +544,11 @@ fn chay_than_vm(
     let out = res
         .map_err(vis_runtime::worker::TaskErr::from)
         .and_then(|v| {
-            v.to_send().map_err(|kind| {
-                vis_runtime::worker::TaskErr::Raw(format!(
-                    "kết quả task VM không Sendable (VS0508): {kind}"
-                ))
-            })
+            v.to_send()
+                .map_err(|kind| vis_runtime::worker::TaskErr::NotSendable {
+                    kind,
+                    legacy: format!("kết quả task VM không Sendable (VS0508): {kind}"),
+                })
         });
     let _ = vis_core::value::gc::collect();
     out

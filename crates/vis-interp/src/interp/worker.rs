@@ -191,11 +191,11 @@ pub(crate) fn chay_than_worker(
     let out = res
         .map_err(vis_runtime::worker::TaskErr::from)
         .and_then(|v| {
-            v.to_send().map_err(|kind| {
-                vis_runtime::worker::TaskErr::Raw(format!(
-                    "kết quả task không Sendable (VS0508): {kind}"
-                ))
-            })
+            v.to_send()
+                .map_err(|kind| vis_runtime::worker::TaskErr::NotSendable {
+                    kind,
+                    legacy: format!("kết quả task không Sendable (VS0508): {kind}"),
+                })
         });
     vis_core::value::gc::collect();
     out

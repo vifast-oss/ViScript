@@ -61,8 +61,23 @@ pub fn ma_ghi_cheo() -> &'static vis_diag::Code {
 /// Trap từ lỗi chuỗi của worker: **luôn** bọc `VS0506`, giữ mã gốc trong message (kể cả
 /// `VS0510`) — cùng hợp đồng task-error với W=1.
 pub fn loi_task(task: &Task, m: TaskErr) -> Trap {
-    // **ST-1232 Tier-2**: `NotSendable` gắn mẫu riêng ở Stage 2; tại đây mọi lỗi đều qua
-    // `Display` (nguyên văn chuỗi cũ) rồi tách mã gốc cho mẫu `TaskFailed` như trước.
+    // **ST-1233 Tier-2**: lỗi kết quả không Sendable giữ mã ngoài `VS0506` + câu legacy
+    // nguyên văn (`Vi`), nhưng gắn mẫu `NotSendable[result]` để bản dịch giữ loại giá trị.
+    if let TaskErr::NotSendable { kind, legacy } = &m {
+        return Trap::new(
+            TASK_ERR,
+            format!("tác vụ `{}` lỗi: {legacy}", task.ten),
+            task.span,
+        )
+        .dich(
+            vis_diag::MsgId::NotSendable,
+            [
+                kind.token().to_string(),
+                "result".to_string(),
+                task.ten.clone(),
+            ],
+        );
+    }
     let m = m.to_string();
     // `m` thường có dạng `VSxxxx: chi tiết`; tách mã gốc cho mẫu MsgId, giữ nguyên chuỗi gốc.
     let (ma_goc, chi_tiet) = match m.split_once(':') {

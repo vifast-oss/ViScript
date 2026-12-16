@@ -316,10 +316,7 @@ impl std::fmt::Display for SendKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TaskErr {
     Raw(String),
-    NotSendable {
-        kind: SendKind,
-        legacy: String,
-    },
+    NotSendable { kind: SendKind, legacy: String },
 }
 
 impl std::fmt::Display for TaskErr {

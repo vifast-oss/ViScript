@@ -183,7 +183,10 @@ thread_local! {
 
 type VisVmStatic = Vm<'static>;
 
-fn vm_reuse_job(m: &'static vis_bytecode::Module, text: &'static str) -> Result<SendValue, vis_runtime::worker::TaskErr> {
+fn vm_reuse_job(
+    m: &'static vis_bytecode::Module,
+    text: &'static str,
+) -> Result<SendValue, vis_runtime::worker::TaskErr> {
     REUSE_VM.with(|vm| {
         let mut vm = vm.borrow_mut();
         if vm.is_none() {

@@ -42,7 +42,10 @@ fn fast_cancel() {
     handles[3].cancel();
     let r = pool.join().expect("join");
     assert!(r.outcomes[3].cancelled);
-    assert_eq!(r.outcomes[3].result, Err(TaskErr::Raw("tác vụ bị huỷ".to_string())));
+    assert_eq!(
+        r.outcomes[3].result,
+        Err(TaskErr::Raw("tác vụ bị huỷ".to_string()))
+    );
 }
 
 #[test]

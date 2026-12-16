@@ -104,7 +104,11 @@ impl WorkerCtx {
         &self.globals
     }
 
-    pub(super) fn into_outcome(self, id: TaskId, result: Result<SendValue, TaskErr>) -> TaskOutcome {
+    pub(super) fn into_outcome(
+        self,
+        id: TaskId,
+        result: Result<SendValue, TaskErr>,
+    ) -> TaskOutcome {
         let cancelled = self.cancel.load(Ordering::Acquire);
         let used = self.budget.as_ref().map(BudgetLease::used).unwrap_or(0);
         let WorkerCtx {
