@@ -239,8 +239,8 @@ lặp lại.
   và không còn lỗi 404 trần (vá ở `ST-880c`/`VD-908`).
 - **WASI**: `vis-targets --wasm` xanh với sem **390/390**, suite **30/30**, conformance **404×2**
   (`bin/vis-targets`); WASI runtime chưa được đo trên Windows.
-- **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 41 mẫu, 216
-  điểm phát runtime gắn `.dich()` (ST-955/963/1215/1219/1224/1225/1227/1229/1236/1237/1239/1240/1241/1244/1246/1247/1248/1249, VD-919); phần chưa có mẫu non-Vi dùng câu
+- **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 41 mẫu, 218
+  điểm phát runtime gắn `.dich()` (ST-955/963/1215/1219/1224/1225/1227/1229/1236/1237/1239/1240/1241/1244/1246/1247/1248/1249/1250/1251, VD-919); phần chưa có mẫu non-Vi dùng câu
   ngắn sổ mã, `vi` giữ câu gốc (`VD-858`).
 
 Xem thêm: [`getting-started.md`](getting-started.md), [`cli.md`](cli.md),
