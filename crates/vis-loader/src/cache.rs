@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **Cache bytecode** theo hash closure (ST-23, VD-52 #3): `.../vifast/vis/<hash>.vbc`.
 //!
-//! Hash (FNV-1a 64 bit × 4, VD-54) phủ: **văn bản nguồn** + **phiên bản compiler** + **phiên bản
-//! định dạng VBC1** + **bảng thẻ VBC1** (ST-126, VD-129) + **chế độ** (`.vis`/`.vish`) — tức
-//! "closure" của nguồn và phụ thuộc biên dịch.
+//! Khóa là **SHA-256** (`vis_bytecode::format::source_hash`, cache v3, hậu VD-471) phủ: **văn bản
+//! nguồn closure** + **phiên bản compiler** + **phiên bản định dạng VBC1/bảng phí/bảng thẻ** +
+//! **chế độ** (`.vis`/`.vish`). **ST-1180** đóng dấu trường `source_hash` trong artifact bằng
+//! chính khoá closure (không chỉ băm tệp chính) để tráo artifact khác phụ thuộc bị từ chối.
 //!
-//! **Luôn** nạp qua [`vis_bytecode::load_verified`]: bytes hỏng/lệch ⇒ biên dịch lại và ghi lại;
-//! **không bao giờ** chạy bytecode chưa xác minh (VD-52 #3).
+//! **Luôn** nạp qua [`vis_bytecode::load_verified_with_fee`]: bytes hỏng/lệch ⇒ biên dịch lại và
+//! ghi lại; **không bao giờ** chạy bytecode chưa xác minh (VD-52 #3). Cache là dữ liệu **không
+//! đáng tin** (VD-927 #3): không MAC, luôn kiểm biên + hash + quyền thư mục 0700.
 
 use std::path::{Path, PathBuf};
 
@@ -255,7 +257,9 @@ fn dam_bao_thu_muc(dir: &Path) -> bool {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700));
+        if std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700)).is_err() {
+            return false;
+        }
     }
     #[cfg(not(unix))]
     let _ = dir;
@@ -269,6 +273,14 @@ fn doc_cache_co_tran(p: &Path) -> Option<Vec<u8>> {
         return None;
     }
     let dir_c = std::fs::canonicalize(dir).ok()?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let md = std::fs::symlink_metadata(&dir_c).ok()?;
+        if !md.is_dir() || (md.permissions().mode() & 0o077) != 0 {
+            return None;
+        }
+    }
     let pc = dir_c.join(p.file_name()?);
     // **ST-1175**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), từ chối symlink.
     vis_core::host::fsio::doc_tep_thuong_co_tran(&pc, TRAN_CACHE_BYTES, true).ok()
@@ -314,7 +326,13 @@ pub fn luu_co_phi(
     if vis_bytecode::verify(m).is_err() {
         return false;
     }
-    let bytes = vis_bytecode::encode_with_fee(m, fee);
+    let mut bytes = vis_bytecode::encode_with_fee(m, fee);
+    // **ST-1180 (VD-927 #3)**: đóng dấu trường `source_hash` bằng chính khoá closure — artifact
+    // tráo từ slot cùng tệp chính nhưng phụ thuộc khác cũng bị đối chiếu trượt ở đường nạp.
+    if bytes.len() < 38 {
+        return false;
+    }
+    bytes[6..38].copy_from_slice(k);
     if bytes.len() as u64 > TRAN_CACHE_BYTES {
         return false;
     }
@@ -797,15 +815,20 @@ mod tests {
         // read bytes
         let p = duong_dan(&k).unwrap();
         let bytes = fs::read(&p).unwrap();
+        // **ST-1180**: trường source_hash trong cache đóng dấu bằng khoá closure, không phải
+        // băm riêng tệp chính.
+        let r_ok = nap_tu_bytes_kiem(&bytes, Some(&k));
+        assert!(r_ok.is_some(), "khop khoa phai Some");
         let nguon = vis_bytecode::format::source_hash(&text);
-        // correct hash => Some
-        let r_ok = nap_tu_bytes_kiem(&bytes, Some(&nguon));
-        assert!(r_ok.is_some(), "khop phai Some");
-        // wrong hash (flip 1 byte) => None
-        let mut wrong = nguon;
+        let r_bad_nguon = nap_tu_bytes_kiem(&bytes, Some(&nguon));
+        assert!(
+            r_bad_nguon.is_none(),
+            "bam tep chinh khong con la nhan cache"
+        );
+        let mut wrong = k;
         wrong[0] ^= 1;
         let r_bad = nap_tu_bytes_kiem(&bytes, Some(&wrong));
-        assert!(r_bad.is_none(), "lech phai None");
+        assert!(r_bad.is_none(), "lech khoa phai None");
         let _ = fs::remove_dir_all(&dir);
     }
 

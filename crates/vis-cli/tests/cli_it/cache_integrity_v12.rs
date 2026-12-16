@@ -80,6 +80,47 @@ fn cache_trao_vbc_khac_nguon_tu_bien_dich_lai() {
 }
 
 #[test]
+fn cache_trao_vbc_cung_main_khac_phu_thuoc_bi_tu_choi() {
+    let cache = std::env::temp_dir().join(format!("vis-cacheint-dep-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&cache);
+    std::fs::create_dir_all(cache.join("work")).expect("tmp");
+    let dir = cache.join("work");
+    let main = dir.join("main.vis");
+    let dep = dir.join("x.vis");
+    std::fs::write(
+        &main,
+        "use ./x
+fn main():\n    print(x.gia())\n",
+    )
+    .expect("ghi main");
+    std::fs::write(&dep, "pub fn gia() -> int:\n    1\n").expect("ghi dep 1");
+    let (c1, o1) = chay(&cache, &main, &[]);
+    assert_eq!(c1, 0, "{}", String::from_utf8_lossy(&o1));
+    assert_eq!(String::from_utf8_lossy(&o1), "1\n");
+    let vbc1 = tim_vbc(&cache);
+    assert_eq!(vbc1.len(), 1);
+    let p1 = vbc1[0].clone();
+    std::fs::write(&dep, "pub fn gia() -> int:\n    2\n").expect("ghi dep 2");
+    let (c2, o2) = chay(&cache, &main, &[]);
+    assert_eq!(c2, 0, "{}", String::from_utf8_lossy(&o2));
+    assert_eq!(String::from_utf8_lossy(&o2), "2\n");
+    let vbc2 = tim_vbc(&cache);
+    assert_eq!(vbc2.len(), 2);
+    let p2 = vbc2.iter().find(|p| **p != p1).cloned().expect("p2");
+    let bytes2 = std::fs::read(&p2).expect("doc p2");
+    std::fs::write(&p1, &bytes2).expect("trao artifact");
+    std::fs::write(&dep, "pub fn gia() -> int:\n    1\n").expect("tro dep 1");
+    let (c3, o3) = chay(&cache, &main, &[]);
+    assert_eq!(c3, 0, "{}", String::from_utf8_lossy(&o3));
+    assert_eq!(
+        String::from_utf8_lossy(&o3),
+        "1\n",
+        "artifact trao tu slot khac phu thuoc phai bi tu choi"
+    );
+    let _ = std::fs::remove_dir_all(&cache);
+}
+
+#[test]
 fn cache_nguon_hop_le_van_hit_sach() {
     let cache = std::env::temp_dir().join(format!("vis-cacheint2-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&cache);
@@ -338,6 +379,33 @@ fn cache_mode_0700_va_0600() {
     let pa = tim_vbc(&cache)[0].clone();
     let fm = std::fs::metadata(&pa).unwrap().permissions().mode() & 0o777;
     assert_eq!(fm, 0o600, "mode tệp cache: {fm:o}");
+    let _ = std::fs::remove_dir_all(&cache);
+}
+
+#[cfg(unix)]
+#[test]
+fn cache_thu_muc_0777_co_san_bi_tu_choi_va_siet_lai_0700() {
+    use std::os::unix::fs::PermissionsExt;
+    let (cache, a, work) = setup_a("mode777");
+    let (c1, o1) = chay(&cache, &a, &[]);
+    assert_eq!(c1, 0);
+    assert_eq!(String::from_utf8_lossy(&o1), "A\n");
+    let pa = tim_vbc(&cache)[0].clone();
+    // Tráo artifact bằng nội dung lạ (hợp lệ về byte nhưng sai slot) rồi nới quyền thư mục.
+    let other = work.join("other.vis");
+    std::fs::write(&other, "fn main():\n    print(\"B\")\n").unwrap();
+    let (c2, _) = chay(&cache, &other, &[]);
+    assert_eq!(c2, 0);
+    let pb = tim_vbc(&cache).into_iter().find(|p| *p != pa).expect("pb");
+    let bytes_b = std::fs::read(&pb).unwrap();
+    std::fs::write(&pa, &bytes_b).unwrap();
+    std::fs::set_permissions(&cache, std::fs::Permissions::from_mode(0o777)).unwrap();
+    // Đường đọc phải từ chối thư mục 0777 ⇒ rebuild từ nguồn ⇒ in A và siết lại 0700.
+    let (c3, o3) = chay(&cache, &a, &[]);
+    assert_eq!(c3, 0);
+    assert_eq!(String::from_utf8_lossy(&o3), "A\n");
+    let dm = std::fs::metadata(&cache).unwrap().permissions().mode() & 0o777;
+    assert_eq!(dm, 0o700, "phải siết lại 0700 sau rebuild: {dm:o}");
     let _ = std::fs::remove_dir_all(&cache);
 }
 
