@@ -23,6 +23,7 @@ fn run_visup(home: &Path, args: &[&str]) -> (i32, String, String) {
     cmd.env("VIS_HOME", home)
         .env_remove("VIS_TOOLCHAIN")
         .env_remove("VISUP_RECURSION_DEPTH")
+        .env_remove("VISUP_ALLOW_UNSIGNED")
         .args(args);
     let out = crate::run_cmd(&mut cmd).expect("chạy visup");
     (

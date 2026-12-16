@@ -117,6 +117,7 @@ fn run_visup(
     cmd.env("VIS_HOME", home)
         .env_remove("VIS_TOOLCHAIN")
         .env_remove("VISUP_RECURSION_DEPTH")
+        .env_remove("VISUP_ALLOW_UNSIGNED")
         .current_dir(cwd)
         .args(args);
     for (k, v) in envs {
@@ -158,6 +159,7 @@ fn run_proxy(
     cmd.env("VIS_HOME", home)
         .env_remove("VIS_TOOLCHAIN")
         .env_remove("VISUP_RECURSION_DEPTH")
+        .env_remove("VISUP_ALLOW_UNSIGNED")
         .current_dir(cwd)
         .args(args);
     for (k, v) in envs {
@@ -362,6 +364,7 @@ fn parent_walk_dung_tai_bien_home() {
         .env("USERPROFILE", &work)
         .env_remove("VIS_TOOLCHAIN")
         .env_remove("VISUP_RECURSION_DEPTH")
+        .env_remove("VISUP_ALLOW_UNSIGNED")
         .current_dir(&work)
         .arg("--version");
     let out = crate::run_cmd(&mut cmd).expect("run");
