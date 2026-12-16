@@ -35,7 +35,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 - **Tiến độ 0.8-E (ST-1213..1229)**: `visup` manifest mặc định fail-closed Ed25519
   (`--allow-unsigned` tường minh, proxy qua `VISUP_ALLOW_UNSIGNED`, trần `.sig` 64 KiB,
   `--from-file` cần neo); chẩn đoán đa ngữ phủ `repl`/`bundle`/`doc`/`fmt --lang` cùng
-  `VIS_LANG`/`[diagnostics] lang`; `MsgId` 27→35 mẫu với registry `ALL_MSG_IDS` + test quét
+  `VIS_LANG`/`[diagnostics] lang`; `MsgId` 27→34 mẫu với registry `ALL_MSG_IDS` + test quét
   emitter, thêm `SendClosed`/`DeadlockKind`/`BudgetExceeded`/`SafetyFuel`/`DeadlineExceeded`/
   `CrossWorkerWrite`/`NotSendable` (Tier-1: enum `SendKind`, giữ nguyên câu tiếng Việt);
   xoá API trùng `path.is_abs` (API-STD 461/29, bump `PHIEN_BAN`).
