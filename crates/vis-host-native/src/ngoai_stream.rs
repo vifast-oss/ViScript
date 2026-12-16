@@ -397,21 +397,51 @@ fn dat_nhom_rieng(c: &mut Command) {
 #[cfg(not(unix))]
 fn dat_nhom_rieng(_c: &mut Command) {}
 
+/// **ST-1206 (VD-927)** — nhóm tiến trình còn sống không? (`kill -0 -pid` qua `/bin/sh` như
+/// TERM/KILL; không spawn được/không rõ ⇒ coi như còn sống để giữ đường leo thang cũ).
+#[cfg(unix)]
+fn nhom_con_song(pid: u32) -> bool {
+    Command::new("/bin/sh")
+        .args(["-c", &format!("kill -0 -{pid} 2>/dev/null")])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(true)
+}
+
 /// **ST-950b** — giết cả nhóm tiến trình của `pid` (Unix `kill -SIG -pgid`, Windows `taskkill /T`).
 pub(crate) fn giet_ca_nhom(pid: u32) {
     #[cfg(unix)]
     {
-        for sig in ["TERM", "KILL"] {
-            let _ = Command::new("/bin/sh")
-                .args(["-c", &format!("kill -{sig} -{pid}")])
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status();
-            if sig == "TERM" {
-                std::thread::sleep(std::time::Duration::from_millis(50));
-            }
+        if pid == 0 {
+            return; // chặn bắn vào nhóm của chính tiến trình hiện tại (pid 0 không từ Child::id)
         }
+        let _ = Command::new("/bin/sh")
+            .args(["-c", &format!("kill -TERM -{pid}")])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        // Fast-path: nhóm đã chết (hoặc chưa từng có) ⇒ không chờ 50ms, không bắn KILL thừa.
+        let han = Instant::now() + Duration::from_millis(50);
+        loop {
+            if !nhom_con_song(pid) {
+                return;
+            }
+            let con = han.saturating_duration_since(Instant::now());
+            if con.is_zero() {
+                break;
+            }
+            std::thread::sleep(con.min(Duration::from_millis(5)));
+        }
+        let _ = Command::new("/bin/sh")
+            .args(["-c", &format!("kill -KILL -{pid}")])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
     }
     #[cfg(windows)]
     {
@@ -682,5 +712,64 @@ mod tests {
             b"abc"
         );
         let _ = std::fs::remove_dir_all(&d);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn st1206_giet_ca_nhom_fast_path_da_chet_va_leo_thang_kill() {
+        use std::process::{Command, Stdio};
+        use std::time::{Duration, Instant};
+        // C1: nhóm đã chết thì probe trả false, không ngủ đủ 50ms.
+        let mut c = Command::new("/bin/sh")
+            .args(["-c", "exit 0"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let pid = c.id();
+        let _ = c.wait();
+        assert!(!super::nhom_con_song(pid), "nhóm đã chết phải probe false");
+        let t = Instant::now();
+        super::giet_ca_nhom(pid);
+        assert!(
+            t.elapsed() < Duration::from_millis(40),
+            "fast-path phải dưới 40ms, thực tế {:?}",
+            t.elapsed()
+        );
+
+        // C2: bỏ qua TERM vẫn bị KILL sau grace, và tiến trình không rò.
+        use std::os::unix::process::CommandExt;
+        let mut c = Command::new("/bin/sh")
+            .args(["-c", "trap '' TERM; sleep 30"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .process_group(0)
+            .spawn()
+            .unwrap();
+        let pid = c.id();
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(
+            super::nhom_con_song(pid),
+            "nhóm trap TERM phải còn sống trước khi giết"
+        );
+        let t = Instant::now();
+        super::giet_ca_nhom(pid);
+        let mut da_chet = false;
+        while t.elapsed() < Duration::from_secs(5) {
+            if let Ok(Some(_)) = c.try_wait() {
+                da_chet = true;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        if da_chet {
+            let _ = c.wait();
+        } else {
+            let _ = c.kill();
+            let _ = c.wait();
+            panic!("nhóm bỏ qua TERM phải bị KILL trong 5s");
+        }
+        assert!(t.elapsed() < Duration::from_secs(5));
     }
 }
