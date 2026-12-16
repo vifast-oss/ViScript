@@ -732,22 +732,32 @@ try:
         _expect = os.environ.get('VISUP_EXPECTED_PUBKEY', '').strip().lower()
         if _expect and _expect != _pub.hex():
             fail(f'VISUP_EXPECTED_PUBKEY lệch pubkey suy ra từ seed (mong {_expect}, có {_pub.hex()})')
-        # **ST-1260 (F1 audit Muse/SubQ)**: khi có VISUP_EXPECTED_PUBKEY (= pubkey ký đã xác nhận),
-        # khoá ký phải thực sự được nhúng trong mọi visup của stage. Grep full pubkey hex
-        # (không grep chuỗi marker vì literal (+embedded-key luôn có trong binary).
+        # **ST-1260/1266 (F1/F2 audit Muse/SubQ)**: khoá ký phải thực sự được nhúng trong mọi
+        # visup THẬT (ELF/Mach-O/PE) của stage, hoặc khi VISUP_EXPECTED_PUBKEY được đặt tường minh.
+        # Grep full pubkey hex (không grep chuỗi marker vì literal (+embedded-key luôn có trong binary).
         _pub_hex = _pub.hex()
         _fp8 = _pub_hex[:8]
-        if _expect:
-            for _triple, _arc, _vis in staged:
-                _vis_bytes = open(_vis, 'rb').read()
+        for _triple, _arc, _vis in staged:
+            _vis_bytes = open(_vis, 'rb').read()
+            _magic = _vis_bytes[:4]
+            _real_bin = _magic[:4] == b'\x7fELF' or _magic in (b'\xfe\xed\xfa\xce', b'\xfe\xed\xfa\xcf',
+                                                                b'\xce\xfa\xed\xfe', b'\xcf\xfa\xed\xfe',
+                                                                b'\xca\xfe\xba\xbe') or _magic[:2] == b'MZ'
+            if _real_bin or _expect:
                 if _pub_hex.encode() not in _vis_bytes:
                     fail(f'--sign: pubkey ký {_fp8}… không có trong {os.path.basename(_vis)} (quên VISUP_EMBEDDED_PUBKEY khi build?)')
-            # Host chạy được: marker --version phải hiện đúng fingerprint của khoá ký.
-            if runnable:
-                _vo = subprocess.check_output([runnable, '--version'], text=True).strip()
-                _marker = f'(+embedded-key {_fp8}'
-                if _marker not in _vo:
-                    fail(f'--sign: visup host không báo marker {_marker}… (version: {_vo})')
+        # Host chạy được + binary thật: marker --version phải hiện đúng fingerprint của khoá ký.
+        if runnable:
+            _vo = subprocess.check_output([runnable, '--version'], text=True).strip()
+            _marker = f'(+embedded-key {_fp8}'
+            # Chỉ ép marker khi binary host thật có nhúng pubkey (hoặc EXPECTED_PUBKEY đặt tường minh).
+            _rv = open(runnable, 'rb').read()
+            _rmagic = _rv[:4]
+            _rreal = _rmagic[:4] == b'\x7fELF' or _rmagic in (b'\xfe\xed\xfa\xce', b'\xfe\xed\xfa\xcf',
+                                                                 b'\xce\xfa\xed\xfe', b'\xcf\xfa\xed\xfe',
+                                                                 b'\xca\xfe\xba\xbe') or _rmagic[:2] == b'MZ'
+            if (_rreal or _expect) and _marker not in _vo:
+                fail(f'--sign: visup host không báo marker {_marker}… (version: {_vo})')
         with open(os.path.join(tmp, f'channel-{channel}.json.sig'), 'w', encoding='utf-8', newline='\n') as f:
             f.write('visup-sig1\n')
             f.write(_sig.hex() + '\n')
