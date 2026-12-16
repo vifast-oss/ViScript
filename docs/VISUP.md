@@ -188,8 +188,13 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
   `--sha256` (fail-closed exit 2; `--sig` đơn lẻ không tính là neo; `--allow-unsigned` không thay
   neo này).
   `bin/vis-release-assets` từ chối binary thật thiếu dấu `(+net-sig)` (mọi host) và kiểm marker
-  này khi chạy `visup --version` của host hiện tại. Lưu ý: `bin/vis-release` chưa tự sinh `.sig`
-  và chưa nhúng khoá công khai mặc định — muốn xác minh bắt buộc phải cung cấp khoá.
+  này khi chạy `visup --version` của host hiện tại. Cơ chế ký đã sẵn sàng (ST-1242):
+  `bin/vis-release-assets --sign` ký bytes cuối của `channel-<kênh>.json` đã gộp thành
+  `channel-<kênh>.json.sig` (thứ 14 trong `SHA256SUMS`) bằng seed Ed25519 đọc từ
+  `VISUP_SIGN_KEY_FILE` — file 64 hex, quyền `0600`, nằm **ngoài repo** (không có khoá thật
+  nào trong cây); tuỳ chọn `VISUP_EXPECTED_PUBKEY` để khớp pubkey suy ra và
+  `VISUP_SIGN_BACKEND=auto|pure|cryptography`. Chưa chạy ceremony khoá thật: muốn xác minh
+  bắt buộc phải cung cấp khoá (hoặc `--allow-unsigned` tường minh).
 - Build có feature `net-sig` bật HTTPS (`rustls` + `webpki-roots`) và xác minh Ed25519. Khi tắt
   `net-sig`, các luồng yêu cầu HTTPS/xác minh chữ ký **fail-closed** với thông báo rõ ràng.
 - Biến môi trường `VISUP_CA_CERT` (chỉ khi có `net-sig`) nạp thêm CA PEM tin cậy cho mirror nội

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# Lắp 13 asset phát hành từ stage 4 host + .vsix có sẵn; fail-closed, không build/tag/push.
+# Lắp 13 asset phát hành từ stage 4 host + .vsix có sẵn (14 khi --sign); fail-closed, không build/tag/push.
 #   bin/vis-release-assets --stage DIR --vsix FILE --out DIR [--channel stable]
 #                          [--url-base URL] [--force]
 #   bin/vis-release-assets --self-test    # sinh stage giả 4 host + .vsix rồi lắp thử ngoài repo
@@ -10,7 +10,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 usage() {
   cat >&2 <<'EOF'
 dùng: bin/vis-release-assets --stage DIR --vsix FILE --out DIR [--channel stable]
-                             [--url-base URL] [--force]
+                             [--url-base URL] [--force] [--sign]
       bin/vis-release-assets --self-test
   --stage DIR   thư mục chứa linux-x64/ macos-arm/ macos-x64/ windows-x64/,
                 mỗi nơi: 1 archive vis-<ver>-<triple> + 1 visup-<ver>-<triple>
@@ -20,13 +20,16 @@ dùng: bin/vis-release-assets --stage DIR --vsix FILE --out DIR [--channel stabl
   --channel     kênh phân phối (mặc định stable)
   --url-base    nếu đặt: url trong channel phải là <url-base>/<archive>
   --force       cho ghi đè thư mục đích chỉ chứa tên thuộc tập 13 asset
+  --sign        ký channel-<kênh>.json bằng Ed25519 (file .sig thứ 14, trong SHA256SUMS);
+                bắt buộc env VISUP_SIGN_KEY_FILE (file seed hex 64 ký tự NGOÀI repo, 0600);
+                tuỳ chọn VISUP_EXPECTED_PUBKEY (64 hex) và VISUP_SIGN_BACKEND=auto|pure|cryptography
 Script không build cargo/npm, không tag/push/gh, không mạng. visup phải được
 build tay từng host với --features net-sig trước khi đưa vào stage.
 EOF
   exit 2
 }
 
-STAGE="" VSIX="" OUT="" CHANNEL="stable" URL_BASE="" FORCE=0 SELFTEST=0
+STAGE="" VSIX="" OUT="" CHANNEL="stable" URL_BASE="" FORCE=0 SELFTEST=0 SIGN=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --self-test) SELFTEST=1; shift ;;
@@ -36,6 +39,7 @@ while [ $# -gt 0 ]; do
     --channel) [ $# -ge 2 ] || usage; CHANNEL="$2"; shift 2 ;;
     --url-base) [ $# -ge 2 ] || usage; URL_BASE="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
+    --sign) SIGN=1; shift ;;
     -h|--help) usage ;;
     *) echo "vis-release-assets: cờ/tham số không hỗ trợ: $1" >&2; usage ;;
   esac
@@ -160,15 +164,118 @@ PYCK
     exit 2
   fi
   grep -q "net-sig" "$TD/bad.err" || { echo "vis-release-assets: self-test âm tính thiếu thông điệp net-sig" >&2; cat "$TD/bad.err" >&2; exit 2; }
-  echo "vis-release-assets: self-test PASS (visup-channel2, 4 host, 13 asset, net-sig gate)"
+  # Ký ephemeral: seed CHỈ trong $TD (mktemp ngoài repo), không bao giờ vào cây repo.
+  KEYF="$TD/sign.key"
+  "$PYTHON" -c "import secrets,sys; open(sys.argv[1],'w').write(secrets.token_hex(32)+'\n')" "$KEYF"
+  chmod 600 "$KEYF"
+  if ! VISUP_SIGN_KEY_FILE="$KEYF" "$0" --stage "$TD/stage" --vsix "$VSIX_GEN" --out "$TD/out-signed" --sign; then
+    echo "vis-release-assets: self-test ký ephemeral thất bại" >&2
+    exit 2
+  fi
+  if ! VISUP_SIGN_KEY_FILE="$KEYF" VISUP_SIGN_BACKEND=pure "$0" --stage "$TD/stage" --vsix "$VSIX_GEN" --out "$TD/out-signed-pure" --sign; then
+    echo "vis-release-assets: self-test ký pure-backend thất bại" >&2
+    exit 2
+  fi
+  cmp "$TD/out-signed/channel-stable.json.sig" "$TD/out-signed-pure/channel-stable.json.sig" || { echo "vis-release-assets: self-test .sig hai backend lệch nhau" >&2; exit 2; }
+  "$PYTHON" - "$TD/out-signed" "$KEYF" <<'PYCKS'
+import hashlib, os, re, sys
+out, keyf = sys.argv[1], sys.argv[2]
+files = sorted(os.listdir(out))
+assert len(files) == 14, files
+sig_text = open(os.path.join(out, 'channel-stable.json.sig'), encoding='utf-8').read()
+assert re.fullmatch(r'visup-sig1\n[0-9a-f]{128}\n', sig_text), sig_text[:40]
+assert 'channel-stable.json.sig' in open(os.path.join(out, 'SHA256SUMS'), encoding='utf-8').read()
+msg = open(os.path.join(out, 'channel-stable.json'), 'rb').read()
+seed = bytes.fromhex(open(keyf, encoding='utf-8').read().strip())
+# ---- verify pure-python độc lập (RFC 8032) ----
+q = 2**255 - 19
+l = 2**252 + 27742317777372353535851937790883648493
+def H(m):
+    return hashlib.sha512(m).digest()
+def inv(x):
+    return pow(x, q - 2, q)
+d = -121665 * inv(121666) % q
+I = pow(2, (q - 1) // 4, q)
+def xrecover(y):
+    xx = (y * y - 1) * inv(d * y * y + 1) % q
+    x = pow(xx, (q + 3) // 8, q)
+    if (x * x - xx) % q != 0:
+        x = (x * I) % q
+    if x % 2 != 0:
+        x = q - x
+    return x
+By = 4 * inv(5) % q
+Bx = xrecover(By)
+B = [Bx % q, By % q]
+def edwards(P, Q):
+    x1, y1 = P
+    x2, y2 = Q
+    x3 = (x1 * y2 + x2 * y1) * inv(1 + d * x1 * x2 * y1 * y2) % q
+    y3 = (y1 * y2 + x1 * x2) * inv(1 - d * x1 * x2 * y1 * y2) % q
+    return [x3, y3]
+def scalarmult(P, e):
+    if e == 0:
+        return [0, 1]
+    Q = scalarmult(P, e // 2)
+    Q = edwards(Q, Q)
+    if e & 1:
+        Q = edwards(Q, P)
+    return Q
+def encodepoint(P):
+    x, y = P
+    bits = [(y >> i) & 1 for i in range(255)] + [x & 1]
+    return bytes(sum(bits[i * 8 + j] << j for j in range(8)) for i in range(32))
+def decodepoint(s):
+    y = sum(((s[i // 8] >> (i % 8)) & 1) << i for i in range(255))
+    x = xrecover(y)
+    if x % 2 != (s[31] >> 7) & 1:
+        x = q - x
+    P = [x, y]
+    if (-x * x + y * y - 1 - d * x * x * y * y) % q != 0:
+        raise ValueError('not on curve')
+    return P
+def Hint(m):
+    return int.from_bytes(H(m), 'little')
+h = H(seed)
+a = 2**254 + sum(2**i * ((h[i // 8] >> (i % 8)) & 1) for i in range(3, 254))
+pk = encodepoint(scalarmult(B, a))
+sig = bytes.fromhex(sig_text.splitlines()[1])
+def checkvalid(signature, m):
+    if len(signature) != 64:
+        return False
+    R = decodepoint(signature[:32])
+    A = decodepoint(pk)
+    S = int.from_bytes(signature[32:], 'little')
+    if S >= l:
+        return False
+    return scalarmult(B, S) == edwards(R, scalarmult(A, Hint(signature[:32] + pk + m)))
+assert checkvalid(sig, msg), 'chữ ký không khớp channel bytes'
+tampered = bytearray(msg)
+tampered[len(tampered) // 2] ^= 1
+assert not checkvalid(sig, bytes(tampered)), 'tamper 1 byte vẫn verify được'
+PYCKS
+  if [ $? -ne 0 ]; then
+    echo "vis-release-assets: self-test kiểm chữ ký lỗi" >&2
+    exit 2
+  fi
+  if VISUP_SIGN_KEY_FILE="$KEYF" "$0" --stage "$TD/stage" --vsix "$VSIX_GEN" --out "$TD/out-nosignflag" 2>"$TD/nosign.err"; then
+    echo "vis-release-assets: self-test env không --sign phải fail nhưng lại pass" >&2
+    exit 2
+  fi
+  if (unset VISUP_SIGN_KEY_FILE; "$0" --stage "$TD/stage" --vsix "$VSIX_GEN" --out "$TD/out-noenv" --sign 2>"$TD/noenv.err"); then
+    echo "vis-release-assets: self-test --sign thiếu env phải fail nhưng lại pass" >&2
+    exit 2
+  fi
+  echo "vis-release-assets: self-test PASS (visup-channel2, 4 host, 13 asset, ký ephemeral, net-sig gate)"
   exit 0
 fi
 
-"$PYTHON" - "$root" "$STAGE" "$VSIX" "$OUT" "$CHANNEL" "$URL_BASE" "$FORCE" <<'PY'
+"$PYTHON" - "$root" "$STAGE" "$VSIX" "$OUT" "$CHANNEL" "$URL_BASE" "$FORCE" "$SIGN" <<'PY'
 import datetime, hashlib, io, json, os, re, shutil, sys, tarfile, zipfile
 
-root, stage, vsix_file, out, channel, url_base, force = sys.argv[1:8]
+root, stage, vsix_file, out, channel, url_base, force, sign = sys.argv[1:9]
 force = force == '1'
+sign = sign == '1'
 
 def fail(msg):
     print(f'vis-release-assets: {msg}', file=sys.stderr)
@@ -192,6 +299,111 @@ for _h, triple, ext, exe in HOSTS:
     EXPECTED.append(f'vis-{ver}-{triple}.{ext}')
     EXPECTED.append(f'visup-{ver}-{triple}{exe}')
 EXPECTED += [f'viscript-{ver}.vsix', 'install.sh', 'install.ps1', f'channel-{channel}.json']
+if sign:
+    EXPECTED.append(f'channel-{channel}.json.sig')
+
+# --- Ký Ed25519 channel (ST-1242, Stage A): khoá chỉ qua file NGOÀI repo ---
+_sign_backend = os.environ.get('VISUP_SIGN_BACKEND', 'auto')
+if _sign_backend not in ('auto', 'pure', 'cryptography'):
+    fail(f'VISUP_SIGN_BACKEND lạ: {_sign_backend!r} (auto|pure|cryptography)')
+_sign_key_file = os.environ.get('VISUP_SIGN_KEY_FILE', '')
+_sign_seed = None
+if sign and not _sign_key_file:
+    fail('--sign cần env VISUP_SIGN_KEY_FILE (file seed hex 64 ký tự, ngoài repo, quyền 0600)')
+if _sign_key_file and not sign:
+    fail('VISUP_SIGN_KEY_FILE đã đặt nhưng thiếu --sign (mâu thuẫn ý định) — thêm --sign hoặc bỏ env')
+if sign:
+    _real = os.path.realpath(_sign_key_file)
+    _root_abs = os.path.realpath(root)
+    if _real == _root_abs or _real.startswith(_root_abs + os.sep):
+        fail('VISUP_SIGN_KEY_FILE phải nằm NGOÀI gốc repo')
+    if os.path.islink(_sign_key_file):
+        fail('VISUP_SIGN_KEY_FILE không được qua symlink')
+    _st = os.lstat(_real)
+    if not os.path.isfile(_real):
+        fail(f'VISUP_SIGN_KEY_FILE không phải tệp thường: {_sign_key_file}')
+    if _st.st_mode & 0o077:
+        fail('VISUP_SIGN_KEY_FILE phải có quyền 0600 (không group/other)')
+    _txt = open(_real, encoding='utf-8').read().strip()
+    if not re.fullmatch(r'[0-9a-fA-F]{64}', _txt):
+        fail('VISUP_SIGN_KEY_FILE phải chứa đúng 64 ký tự hex (seed Ed25519)')
+    _sign_seed = bytes.fromhex(_txt)
+    if _sign_seed == bytes(32):
+        fail('seed toàn số 0 không hợp lệ')
+
+def _ed_pure(seed, msg):
+    # RFC 8032 reference math (pure python, chỉ hashlib) — fallback khi không có `cryptography`.
+    import hashlib as _hl
+    q = 2**255 - 19
+    l = 2**252 + 27742317777372353535851937790883648493
+    def H(m):
+        return _hl.sha512(m).digest()
+    def inv(x):
+        return pow(x, q - 2, q)
+    d = -121665 * inv(121666) % q
+    I = pow(2, (q - 1) // 4, q)
+    def xrecover(y):
+        xx = (y * y - 1) * inv(d * y * y + 1) % q
+        x = pow(xx, (q + 3) // 8, q)
+        if (x * x - xx) % q != 0:
+            x = (x * I) % q
+        if x % 2 != 0:
+            x = q - x
+        return x
+    By = 4 * inv(5) % q
+    Bx = xrecover(By)
+    B = [Bx % q, By % q]
+    def edwards(P, Q):
+        x1, y1 = P
+        x2, y2 = Q
+        x3 = (x1 * y2 + x2 * y1) * inv(1 + d * x1 * x2 * y1 * y2) % q
+        y3 = (y1 * y2 + x1 * x2) * inv(1 - d * x1 * x2 * y1 * y2) % q
+        return [x3, y3]
+    def scalarmult(P, e):
+        if e == 0:
+            return [0, 1]
+        Q = scalarmult(P, e // 2)
+        Q = edwards(Q, Q)
+        if e & 1:
+            Q = edwards(Q, P)
+        return Q
+    def encodeint(y):
+        return y.to_bytes(32, 'little')
+    def encodepoint(P):
+        x, y = P
+        bits = [(y >> i) & 1 for i in range(255)] + [x & 1]
+        return bytes(sum(bits[i * 8 + j] << j for j in range(8)) for i in range(32))
+    def Hint(m):
+        return int.from_bytes(H(m), 'little')
+    h = H(seed)
+    a = 2**254 + sum(2**i * ((h[i // 8] >> (i % 8)) & 1) for i in range(3, 254))
+    pk = encodepoint(scalarmult(B, a))
+    r = Hint(h[32:64] + msg) % l
+    R = scalarmult(B, r)
+    S = (r + Hint(encodepoint(R) + pk + msg) * a) % l
+    return pk, encodepoint(R) + encodeint(S)
+
+def _pure_selfcheck():
+    # RFC 8032 §7.1 TEST 1 (vector CÔNG KHAI, không phải khoá thật).
+    v1_seed = bytes.fromhex('9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60')
+    v1_pk, v1_sig = _ed_pure(v1_seed, b'')
+    assert v1_pk.hex() == 'd75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a'
+    assert v1_sig.hex().startswith('e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155')
+
+def _sign_bytes(seed, msg):
+    # Trả (pubkey_raw, signature_raw). Ưu tiên `cryptography`; fallback pure (tự kiểm RFC).
+    if _sign_backend != 'pure':
+        try:
+            from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+            from cryptography.hazmat.primitives import serialization
+            priv = Ed25519PrivateKey.from_private_bytes(seed)
+            pub = priv.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+            return pub, priv.sign(msg)
+        except ImportError:
+            if _sign_backend == 'cryptography':
+                fail('VISUP_SIGN_BACKEND=cryptography nhưng máy ký thiếu python `cryptography`')
+    _pure_selfcheck()
+    return _ed_pure(seed, msg)
 
 def sha256_file(p):
     h = hashlib.sha256()
@@ -493,13 +705,23 @@ try:
     with open(os.path.join(tmp, f'channel-{channel}.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(channel_doc, f, ensure_ascii=False, indent=2, sort_keys=False)
         f.write('\n')
+    if sign:
+        # Ký trên bytes cuối cùng ĐÃ GHI (đọc lại từ đĩa) — khớp verifier tai_manifest.
+        _ch_bytes = open(os.path.join(tmp, f'channel-{channel}.json'), 'rb').read()
+        _pub, _sig = _sign_bytes(_sign_seed, _ch_bytes)
+        _expect = os.environ.get('VISUP_EXPECTED_PUBKEY', '').strip().lower()
+        if _expect and _expect != _pub.hex():
+            fail(f'VISUP_EXPECTED_PUBKEY lệch pubkey suy ra từ seed (mong {_expect}, có {_pub.hex()})')
+        with open(os.path.join(tmp, f'channel-{channel}.json.sig'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write('visup-sig1\n')
+            f.write(_sig.hex() + '\n')
     twelve = sorted(f for f in os.listdir(tmp))
     sums = ''.join(f'{sha256_file(os.path.join(tmp, f))}  {f}\n' for f in twelve)
     with open(os.path.join(tmp, 'SHA256SUMS'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(sums)
     # Kiểm cuối trong tmp: -c 12/12 + đúng 13 file
     if sorted(os.listdir(tmp)) != sorted(EXPECTED + ['SHA256SUMS']):
-        fail('thư mục lắp không đúng 13 asset')
+        fail(f'thư mục lắp không đúng tập {len(EXPECTED) + 1} asset kỳ vọng')
     for line in sums.splitlines():
         h, fn = line.split(None, 1)
         if sha256_file(os.path.join(tmp, fn)) != h:
@@ -511,7 +733,7 @@ except BaseException:
 if os.path.exists(out_abs):
     shutil.rmtree(out_abs)
 os.rename(tmp, out_abs)
-print(f'vis-release-assets: OK {out_abs} (13 asset, channel date={date_final})')
+print(f'vis-release-assets: OK {out_abs} ({len(EXPECTED) + 1} asset, channel date={date_final})')
 for f in sorted(os.listdir(out_abs)):
     print(f'{sha256_file(os.path.join(out_abs, f))}  {f}')
 PY
