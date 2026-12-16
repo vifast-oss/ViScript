@@ -13,7 +13,7 @@ vis --version            # vis 0.7.0
 vis run chao.vis         # chạy (mặc định VM + cache)
 vis check chao.vis       # chỉ kiểm cú pháp + kiểu
 vis fmt --check chao.vis # CI: mã đã đúng định dạng chưa
-vis test                 # chạy bộ test gần nhất (mặc định test/sem)
+vis test                 # chạy bộ test gần nhất (mặc định test/sem); --reporter tap|json chọn định dạng
 vis completion bash      # in script hoàn thành shell (bash|zsh|fish)
 ```
 
@@ -62,6 +62,7 @@ vis check --json --with-help --lang en app.vis  # cause/fix tiếng Anh
 vis check --lang en app.vis                     # câu chẩn đoán tiếng Anh (ST-825)
 vis run --lang ja app.vis                       # câu chẩn đoán tĩnh tiếng Nhật
 vis check --fix app.vis             # áp gợi ý sửa máy đọc được (suggestion)
+vis fix app.vis                     # alias ngắn của `check --fix`
 vis check --fix --dry-run app.vis   # chỉ liệt kê; exit 1 nếu còn gợi ý
 vis check --stdin < app.vis
 ```

@@ -147,3 +147,81 @@ fn json_out_dung_sai_exit_2() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1186** — `--filter` khớp **đường dẫn hiển thị** cho `test fn` như fixture/usage hứa.
+#[test]
+fn filter_khop_duong_dan_tep_test_fn() {
+    let d = tam();
+    let p = ghi_test(&d, "mot", "assert true");
+    let ds = d.to_string_lossy().to_string();
+    // Lọc theo chuỗi nằm trong đường dẫn tệp (không nằm trong tên test fn).
+    let chim = ".vis";
+    let (ma, out, err) = chay(&["test", "--no-strict-caps", "--list", "--filter", chim, &ds]);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert!(
+        out.contains("mot"),
+        "filter theo đường dẫn phải chọn test fn `mot`: {out:?} (file {})",
+        p.display()
+    );
+    // Chuỗi không khớp cả tên lẫn đường dẫn ⇒ 0 ca.
+    let (ma, out, err) = chay(&[
+        "test",
+        "--no-strict-caps",
+        "--list",
+        "--filter",
+        "khong-he-khop-xyz",
+        &ds,
+    ]);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(out.trim(), "");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1186** — `--reporter json` byte-identical với `--json`; `--reporter tap` = mặc định;
+/// giá trị lạ/lặp/xung đột `--json` ⇒ exit 2 stdout rỗng.
+#[test]
+fn reporter_tap_json_va_loi_dung() {
+    let d = tam();
+    ghi_test(&d, "mot", "assert true");
+    let ds = d.to_string_lossy().to_string();
+    let (c, o, e) = chay(&["test", "--no-strict-caps", &ds]);
+    assert_eq!(c, 0, "{e}");
+    let (c, o_tap, e) = chay(&["test", "--no-strict-caps", "--reporter", "tap", &ds]);
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(o_tap, o);
+    let (c, o_json, e) = chay(&["test", "--no-strict-caps", "--json", &ds]);
+    assert_eq!(c, 0, "{e}");
+    let (c, o_rep, e) = chay(&["test", "--no-strict-caps", "--reporter", "json", &ds]);
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(o_rep, o_json);
+    let (c, o_eq, e) = chay(&["test", "--no-strict-caps", "--reporter=json", &ds]);
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(o_eq, o_json);
+    for args in [
+        vec!["test", "--no-strict-caps", "--reporter", "xml", &ds],
+        vec![
+            "test",
+            "--no-strict-caps",
+            "--reporter",
+            "json",
+            "--reporter",
+            "tap",
+            &ds,
+        ],
+        vec![
+            "test",
+            "--no-strict-caps",
+            "--json",
+            "--reporter",
+            "tap",
+            &ds,
+        ],
+        vec!["test", "--no-strict-caps", "--reporter"],
+    ] {
+        let (c, o, e) = chay(&args);
+        assert_eq!(c, 2, "{args:?}: stdout={o} stderr={e}");
+        assert!(o.is_empty(), "{args:?} lỗi dùng không in stdout: {o}");
+        assert!(!e.is_empty(), "{args:?} thiếu thông điệp lỗi");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

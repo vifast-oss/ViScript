@@ -16,6 +16,7 @@ pub(crate) const LENH_CAP1: &[&str] = &[
     "doc",
     "doctor",
     "explain",
+    "fix",
     "fmt",
     "init",
     "install",
@@ -136,6 +137,10 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
     (
         "explain",
         &["--help", "--json", "--long", "--lang", "--list", "--search"],
+    ),
+    (
+        "fix",
+        &["--help", "--dry-run", "--lang", "--no-extern", "--syntax"],
     ),
     (
         "fmt",

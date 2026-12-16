@@ -8,6 +8,7 @@ pub(crate) mod completion;
 pub(crate) mod doc;
 pub(crate) mod doctor;
 pub(crate) mod du_an;
+pub(crate) mod fix;
 pub(crate) mod fmt;
 pub(crate) mod init;
 pub(crate) mod new;

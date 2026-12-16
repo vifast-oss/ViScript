@@ -235,3 +235,33 @@ fn completion_ba_shell_va_loi_dung() {
         "help tổng thiếu completion: {o_all}"
     );
 }
+
+/// **ST-1186** — `vis fix [--dry-run] <tệp>` = alias `vis check --fix`; help riêng, usage tổng,
+/// dry-run rồi áp sửa thật.
+#[test]
+fn fix_alias_check_fix_va_help() {
+    let (c, o, e) = chay(&["fix", "--help"]);
+    assert_eq!(c, 0, "{e}");
+    assert!(o.contains("dùng: vis fix"), "{o}");
+    let (_, o_all, _) = chay(&["--help"]);
+    assert!(o_all.contains("vis fix [--dry-run]"), "{o_all}");
+    let d = std::env::temp_dir().join(format!("vis-fix-alias-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let f = d.join("a.vis");
+    std::fs::write(
+        &f,
+        "fn main():\n    let s = [1, 2, 3].to_set()\n    print(s.contains(1))\n",
+    )
+    .unwrap();
+    let fp = f.to_string_lossy().to_string();
+    let (c, o, e) = chay(&["fix", "--dry-run", &fp]);
+    assert_eq!(c, 1, "dry-run còn gợi ý ⇒ exit 1: {o}{e}");
+    assert!(e.contains("1 gợi ý sẽ sửa"), "{e}");
+    assert!(std::fs::read_to_string(&f).unwrap().contains("contains"));
+    let (c, o, e) = chay(&["fix", &fp]);
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(o.contains("ok 1"), "{o}");
+    assert!(std::fs::read_to_string(&f).unwrap().contains("s.has(1)"));
+    let _ = std::fs::remove_dir_all(&d);
+}

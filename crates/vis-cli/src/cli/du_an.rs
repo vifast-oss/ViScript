@@ -336,6 +336,7 @@ pub fn chuan_bi_test(rest: &[String]) -> Result<Vec<String>, String> {
         &dt.rest,
         &[
             "--cap",
+            "--reporter",
             "--json-out",
             "--timeout",
             "--filter",

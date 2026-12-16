@@ -9,10 +9,12 @@ use super::*;
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--cap <spec>] [--timeout <ms>] [--json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [--lang vi|en|ja|zh|ko] [thư mục|tệp]");
+    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--cap <spec>] [--timeout <ms>] [--json] [--reporter tap|json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [--lang vi|en|ja|zh|ko] [thư mục|tệp]");
     s.push('\n');
     s.push_str("  --filter <substr>: chỉ chạy ca có tên `test fn` hoặc đường dẫn hiển thị chứa <substr> (phân biệt hoa/thường); chuỗi rỗng hoặc không khớp ⇒ `1..0`, exit 0
   --list: chỉ in tên các ca đã chọn (mỗi dòng), không chạy; --list --json in {{\"tests\":[…]}}.");
+    s.push('\n');
+    s.push_str("  --reporter tap|json: chọn định dạng đầu ra (mặc định tap); `json` tương đương `--json`; không đi cùng giá trị xung đột với `--json`; lặp cờ hoặc giá trị lạ ⇒ exit 2");
     s.push('\n');
     s.push_str("  --timeout <ms>: giới hạn mỗi ca (test fn **và** fixture .out/.err) ≤ ms (≥ 50); quá hạn ⇒ kill + `not ok` với `quá hạn <ms> ms`; mặc định **không** giới hạn");
     s.push('\n');
@@ -60,6 +62,8 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut caps: Vec<String> = Vec::new();
     // **ST-101**: `--json` — đầu ra máy đọc; không cờ ⇒ TAP y hệt.
     let mut json_ra = false;
+    // **ST-1186 (VD-927 0.8-C)**: `--reporter tap|json` — tên chuẩn cho `--json` hiện có.
+    let mut reporter: Option<String> = None;
     // **VD-270**: `--json-out <path>` — ghi cùng object JSON ra tệp, stdout vẫn TAP nếu không `--json`.
     let mut json_out: Option<String> = None;
     // **ST-105 / VD-270**: `--timeout <ms>` (≥50) áp cho **cả `test fn` lẫn fixture `.out/.err`**
@@ -117,6 +121,34 @@ pub fn run(args: &[String]) -> ExitCode {
                 i += 1;
             }
             "--json" => json_ra = true,
+            "--reporter" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis test: `--reporter` cần `tap` hoặc `json`");
+                    return ExitCode::from(2);
+                };
+                if v != "tap" && v != "json" {
+                    eprintln!("vis test: `--reporter` không hợp lệ: `{v}` (tap|json)");
+                    return ExitCode::from(2);
+                }
+                if reporter.is_some() {
+                    eprintln!("vis test: `--reporter` lặp lại");
+                    return ExitCode::from(2);
+                }
+                reporter = Some(v.clone());
+                i += 1;
+            }
+            s if s.starts_with("--reporter=") => {
+                let v = &s["--reporter=".len()..];
+                if v != "tap" && v != "json" {
+                    eprintln!("vis test: `--reporter` không hợp lệ: `{v}` (tap|json)");
+                    return ExitCode::from(2);
+                }
+                if reporter.is_some() {
+                    eprintln!("vis test: `--reporter` lặp lại");
+                    return ExitCode::from(2);
+                }
+                reporter = Some(v.to_string());
+            }
             "--json-out" => {
                 let Some(v) = args.get(i + 1) else {
                     eprintln!("vis test: `--json-out` cần đường dẫn tệp");
@@ -333,6 +365,14 @@ pub fn run(args: &[String]) -> ExitCode {
         }
         i += 1;
     }
+    if let Some(r) = &reporter {
+        if r == "json" {
+            json_ra = true;
+        } else if json_ra {
+            eprintln!("vis test: `--reporter tap` không đi với `--json`");
+            return ExitCode::from(2);
+        }
+    }
     // **VD-270**: `--json-out` không đi với `--list` (hai đầu ra máy khác khuôn).
     if json_out.is_some() && list {
         eprintln!("vis test: `--json-out` không đi với `--list`");
@@ -398,8 +438,16 @@ pub fn run(args: &[String]) -> ExitCode {
                 ca.push((p, None));
             }
         } else {
+            // **ST-1186 (VD-927 0.8-C)**: `--filter` khớp tên `test fn` **hoặc** đường dẫn
+            // hiển thị như usage hứa (nhất quán nhánh fixture và `vis bench --filter`).
+            let rel = p.strip_prefix(&goc).unwrap_or(&p);
+            let ten_loc = if rel.as_os_str().is_empty() {
+                p.to_string_lossy().to_string()
+            } else {
+                rel.to_string_lossy().to_string()
+            };
             for (ten, _test_span, _name_span) in tests {
-                if !chon(&ten) {
+                if !chon(&ten) && !chon(&ten_loc) {
                     continue;
                 }
                 ca.push((p.clone(), Some(ten)));
