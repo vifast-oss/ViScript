@@ -729,9 +729,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             for (i, x) in xs.iter().enumerate() {
                 let k = host.call_1(&args[1], x.clone(), span)?;
                 let Value::Int(n) = k else {
-                    return Err(loi(
+                    return Err(loi_dich(
                         format!("`{name}`: khoá phần tử {i} phải `int`, được `{}`", k.show()),
                         span,
+                        vis_diag::MsgId::ArgTypeMismatch,
+                        [
+                            name.to_string(),
+                            (i + 1).to_string(),
+                            "int".to_string(),
+                            k.show(),
+                        ],
                     ));
                 };
                 acc = acc.checked_add(n).ok_or_else(|| {
