@@ -681,9 +681,21 @@ pub fn giai_moi_ghim(
     ghim: &BTreeMap<(String, (u64, u64)), String>,
 ) -> Result<(DuAn, KetQuaGiai), String> {
     let da = doc_du_an(cwd)?;
-    let default_reg = super::lenh::default_registry(cwd, tc)?;
+    giai_tu_du_an(da, tc, net, ghim)
+}
+
+/// **ST-1184 (VD-927 0.8-E)** — giải từ `DuAn` đã dựng sẵn (dry-run: manifest gốc giả định
+/// trong bộ nhớ, không ghi `vis.toml`); caller thật dùng `giai_moi_ghim`.
+pub fn giai_tu_du_an(
+    da: DuAn,
+    tc: &super::lenh::TuyChon,
+    net: &mut dyn NetHost,
+    ghim: &BTreeMap<(String, (u64, u64)), String>,
+) -> Result<(DuAn, KetQuaGiai), String> {
+    let cwd = da.goc.clone();
+    let default_reg = super::lenh::default_registry(&cwd, tc)?;
     let keys = super::gop_trust_keys(&da.root, &tc.keys)?;
-    let mut cat = Catalog::moi(cwd.to_path_buf(), default_reg.clone(), net);
+    let mut cat = Catalog::moi(cwd, default_reg.clone(), net);
     cat.trust_keys = keys;
     cat.require_sig = tc.require_sig;
     cat.allow_unsigned_local = tc.allow_unsigned;
@@ -706,4 +718,13 @@ pub fn giai_moi(
     net: &mut dyn NetHost,
 ) -> Result<(DuAn, KetQuaGiai), String> {
     giai_moi_ghim(cwd, tc, net, &BTreeMap::new())
+}
+
+/// **ST-1184 (VD-927 0.8-E)** — giải từ `DuAn` đã dựng sẵn (dry-run `add`/`remove`).
+pub fn giai_tu_moi(
+    da: DuAn,
+    tc: &super::lenh::TuyChon,
+    net: &mut dyn NetHost,
+) -> Result<(DuAn, KetQuaGiai), String> {
+    giai_tu_du_an(da, tc, net, &BTreeMap::new())
 }

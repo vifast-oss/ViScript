@@ -48,8 +48,8 @@ pub fn chay_cap1(lenh: &str, args: &[String], net: &mut dyn NetHost) -> Result<(
 }
 
 pub(crate) fn dung() -> &'static str {
-    "dùng: vis add <spec> [--dev] [--path <dir>] [--url <url>] [--as <alias>] [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] | \
-     vis remove <tên> [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] | \
+    "dùng: vis add <spec> [--dev] [--path <dir>] [--url <url>] [--as <alias>] [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] [--dry-run] | \
+     vis remove <tên> [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] [--dry-run] | \
      vis sync [--locked|--frozen|--offline] [--verify-store|--dry-run] [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] | \
      vis update [<tên>] [--dry-run] [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] | \
      vis pkg lock [--dry-run] [--registry <dir|url>] | vis pkg sync [--locked|--frozen|--offline] [--verify-store|--dry-run] [--registry <dir|url>] | \

@@ -288,9 +288,11 @@ vis pkg gc --dry-run --root .
   ghim MVS đa major + `archive_sha256`/`tree_sha256`; kho toàn cục `$VIS_HOME/store/pkg/`.
 - `vis add`/`remove`/`update` cập nhật nguyên tử `vis.toml` + `vis.lock`; `--registry <dir|url>`
   và `--registry-key` chọn nguồn; `vis sync --locked/--frozen` kiểm lock chặt.
-  `add`/`remove` chưa hỗ trợ `--dry-run` (báo lỗi rõ, exit 2); `--verify-store` chỉ dùng với
-  `vis sync` (deep-verify mọi gói sau đồng bộ, `VS0707` khi store bị sửa) hoặc `vis pkg verify`;
-  `sync --dry-run --verify-store` bị từ chối tường minh.
+  `add`/`remove`/`update` hỗ trợ `--dry-run` (giải trong bộ nhớ, in kế hoạch, **không ghi**
+  `vis.toml`/`vis.lock`/store — vẫn có thể đọc mạng và ghi cache `$VIS_HOME/cache/` như
+  `sync`/`lock`); `--verify-store` chỉ dùng với `vis sync` (deep-verify mọi gói sau đồng bộ,
+  `VS0707` khi store bị sửa) hoặc `vis pkg verify`; `sync --dry-run --verify-store` bị từ chối
+  tường minh.
 - Mọi lỗi gói in `vis pkg: …`/`vis add: …` và exit 2 (trừ `VS07xx` khi nạp).
 - Registry HTTPS cần khoá Ed25519 (`--registry-key`, `VIS_PKG_KEYS`, `VIS_REGISTRY_KEY`
   hoặc `[trust].keys`); `--allow-unsigned-local` chỉ miễn cho registry thư mục cục bộ/loopback.

@@ -66,6 +66,15 @@ fn alias_tu_url(u: &str) -> String {
     }
 }
 
+/// **ST-1184 (VD-927 0.8-E)** — dựng `DuAn` với root manifest giả định trong bộ nhớ
+/// (dry-run `add`/`remove`: không ghi `vis.toml`; thành viên workspace đọc như bản thật).
+fn du_an_voi_root(cwd: &Path, src_hypo: &str) -> Result<nguon::DuAn, String> {
+    let mut da = nguon::doc_du_an(cwd)?;
+    da.root = parse_vis_toml(src_hypo)?;
+    da.root_src = src_hypo.to_string();
+    Ok(da)
+}
+
 pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     let tc = phan_tich(args, "add")?;
     if tc.locked || tc.frozen {
@@ -76,9 +85,6 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
     }
     if tc.verify_store {
         return Err("`add` không nhận `--verify-store` — dùng `vis sync --verify-store` hoặc `vis pkg verify`".to_string());
-    }
-    if tc.dry_run {
-        return Err("`add --dry-run` chưa hỗ trợ — sửa `vis.toml` tay rồi `vis sync --dry-run`, hoặc bỏ `--dry-run`".to_string());
     }
     if tc.pos.len() > 1 {
         return Err(format!("`add` chỉ nhận một spec — {}", dung()));
@@ -199,7 +205,12 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
             .map_err(|e| format!("{}: {e}", vis_diag::code(708)))?
     };
     let src1 = sua_toml::them_phu_thuoc(&src, &alias, &sua_toml::format_dep(&dep_giai), tc.dev)?;
-    sua_toml::sua_va_kiem(&toml_path, &src1)?;
+    if tc.dry_run {
+        parse_vis_toml(&src1)?;
+    } else {
+        sua_toml::sua_va_kiem(&toml_path, &src1)?;
+    }
+    let mut src2_hypo: Option<String> = None;
     let kq_res: Result<(nguon::KetQuaGiai, String), String> = (|| {
         let tc2 = TuyChon {
             registry: tc.registry.clone(),
@@ -209,7 +220,11 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
             offline: tc.offline,
             ..Default::default()
         };
-        let (_da, mut kq) = nguon::giai_moi(&cwd, &tc2, net)?;
+        let (_da, mut kq) = if tc.dry_run {
+            nguon::giai_tu_moi(du_an_voi_root(&cwd, &src1)?, &tc2, net)?
+        } else {
+            nguon::giai_moi(&cwd, &tc2, net)?
+        };
         let map = if tc.dev {
             &kq.khoa.root_dev_deps
         } else {
@@ -230,11 +245,22 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
         if can_thu_hep {
             dep.version = Some(format!("^{ver_chon}"));
             let src2 = sua_toml::them_phu_thuoc(&src, &alias, &sua_toml::format_dep(&dep), tc.dev)?;
-            sua_toml::sua_va_kiem(&toml_path, &src2)?;
+            if tc.dry_run {
+                src2_hypo = Some(src2);
+            } else {
+                sua_toml::sua_va_kiem(&toml_path, &src2)?;
+            }
             can_giai_lai = true;
         }
         if can_giai_lai {
-            let (_da, kq2) = nguon::giai_moi(&cwd, &tc2, net)?;
+            let (_da, kq2) = if tc.dry_run {
+                let hypo = src2_hypo
+                    .as_deref()
+                    .ok_or_else(|| "thiếu manifest giả định khi giải lại".to_string())?;
+                nguon::giai_tu_moi(du_an_voi_root(&cwd, hypo)?, &tc2, net)?
+            } else {
+                nguon::giai_moi(&cwd, &tc2, net)?
+            };
             kq = kq2;
         }
         Ok((kq, ver_chon))
@@ -242,18 +268,27 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
     let (kq, ver_chon) = match kq_res {
         Ok(v) => v,
         Err(e) => {
-            let _ = sua_toml::ghi_atomic(&toml_path, src_goc.as_bytes());
-            match &lock_cu {
-                Some(b) => {
-                    let _ = sua_toml::ghi_atomic(&lock_path, b);
-                }
-                None => {
-                    let _ = std::fs::remove_file(&lock_path);
+            if !tc.dry_run {
+                let _ = sua_toml::ghi_atomic(&toml_path, src_goc.as_bytes());
+                match &lock_cu {
+                    Some(b) => {
+                        let _ = sua_toml::ghi_atomic(&lock_path, b);
+                    }
+                    None => {
+                        let _ = std::fs::remove_file(&lock_path);
+                    }
                 }
             }
             return Err(e);
         }
     };
+    let ten = dep.package.as_deref().unwrap_or(&alias).to_string();
+    if tc.dry_run {
+        println!(
+            "(dry-run) sẽ thêm {alias} = {ten}@{ver_chon} — không ghi vis.toml/vis.lock/store"
+        );
+        return Ok(());
+    }
     if let Err(e) = store::cai_va_ghi_lock(&cwd, &kq, |c| ghi_lock_cua(c, &kq.khoa)) {
         let _ = sua_toml::ghi_atomic(&toml_path, src_goc.as_bytes());
         match &lock_cu {
@@ -266,7 +301,6 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
         }
         return Err(e);
     }
-    let ten = dep.package.as_deref().unwrap_or(&alias).to_string();
     println!("đã thêm {alias} = {ten}@{ver_chon}");
     Ok(())
 }
@@ -281,9 +315,6 @@ pub(super) fn lenh_remove(args: &[String], net: &mut dyn NetHost) -> Result<(), 
     }
     if tc.verify_store {
         return Err("`remove` không nhận `--verify-store` — dùng `vis sync --verify-store` hoặc `vis pkg verify`".to_string());
-    }
-    if tc.dry_run {
-        return Err("`remove --dry-run` chưa hỗ trợ — sửa `vis.toml` tay rồi `vis sync --dry-run`, hoặc bỏ `--dry-run`".to_string());
     }
     if tc.pos.len() != 1 || tc.pos[0].starts_with('-') {
         return Err(format!("`remove` cần đúng một tên gói — {}", dung()));
@@ -310,7 +341,11 @@ pub(super) fn lenh_remove(args: &[String], net: &mut dyn NetHost) -> Result<(), 
             "không có phụ thuộc `{ten}` trong `vis.toml` — xem `[dependencies]`/`[dev-dependencies]`"
         ));
     }
-    sua_toml::sua_va_kiem(&toml_path, &src2)?;
+    if tc.dry_run {
+        parse_vis_toml(&src2)?;
+    } else {
+        sua_toml::sua_va_kiem(&toml_path, &src2)?;
+    }
     let tc2 = TuyChon {
         registry: tc.registry.clone(),
         keys: tc.keys.clone(),
@@ -319,23 +354,42 @@ pub(super) fn lenh_remove(args: &[String], net: &mut dyn NetHost) -> Result<(), 
         offline: tc.offline,
         ..Default::default()
     };
-    let kq_res: Result<(), String> = (|| {
-        let (_da, kq) = nguon::giai_moi(&cwd, &tc2, net)?;
-        store::cai_va_ghi_lock(&cwd, &kq, |c| ghi_lock_cua(c, &kq.khoa))
-    })();
-    if let Err(e) = kq_res {
-        let _ = sua_toml::ghi_atomic(&toml_path, src.as_bytes());
-        match &lock_cu {
-            Some(b) => {
-                let _ = sua_toml::ghi_atomic(&lock_path, b);
-            }
-            None => {
-                let _ = std::fs::remove_file(&lock_path);
-            }
+    let kq_res: Result<usize, String> = (|| {
+        let (_da, kq) = if tc.dry_run {
+            nguon::giai_tu_moi(du_an_voi_root(&cwd, &src2)?, &tc2, net)?
+        } else {
+            nguon::giai_moi(&cwd, &tc2, net)?
+        };
+        if tc.dry_run {
+            return Ok(kq.khoa.goi.len());
         }
-        return Err(e);
+        store::cai_va_ghi_lock(&cwd, &kq, |c| ghi_lock_cua(c, &kq.khoa))?;
+        Ok(kq.khoa.goi.len())
+    })();
+    let so_goi = match kq_res {
+        Ok(n) => n,
+        Err(e) => {
+            if !tc.dry_run {
+                let _ = sua_toml::ghi_atomic(&toml_path, src.as_bytes());
+                match &lock_cu {
+                    Some(b) => {
+                        let _ = sua_toml::ghi_atomic(&lock_path, b);
+                    }
+                    None => {
+                        let _ = std::fs::remove_file(&lock_path);
+                    }
+                }
+            }
+            return Err(e);
+        }
+    };
+    if tc.dry_run {
+        println!(
+            "(dry-run) sẽ xoá {ten} — sẽ đồng bộ {so_goi} gói, không ghi vis.toml/vis.lock/store"
+        );
+    } else {
+        println!("đã xoá {ten}");
     }
-    println!("đã xoá {ten}");
     Ok(())
 }
 

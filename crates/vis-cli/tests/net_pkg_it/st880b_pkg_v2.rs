@@ -935,6 +935,8 @@ fn st889_dry_run_va_verify_store() {
         vec!["sync", "--dry-run"],
         vec!["update", "foo", "--dry-run", "--registry", r],
         vec!["pkg", "lock", "--dry-run", "--registry", r],
+        vec!["add", "bar", "--dry-run", "--registry", r],
+        vec!["remove", "foo", "--dry-run"],
     ] {
         let (c, o, e) = vis(&app, &args);
         assert_eq!(c, 0, "{args:?}: {o}{e}");
@@ -942,9 +944,29 @@ fn st889_dry_run_va_verify_store() {
     }
     assert_eq!(snap_cay(&app), app_snap, "dry-run không được đổi tệp dự án");
     assert_eq!(snap_cay(&home), home_snap, "dry-run không được đổi store");
+    let add_dry = vis(&app, &["add", "bar", "--dry-run", "--registry", r]);
+    assert_eq!(add_dry.0, 0, "{}", add_dry.2);
+    assert!(
+        add_dry.1.contains("(dry-run)")
+            && add_dry.1.contains("bar = bar@1.0.0")
+            && add_dry.1.contains("không ghi"),
+        "{}",
+        add_dry.1
+    );
+    let rm_dry = vis(&app, &["remove", "foo", "--dry-run"]);
+    assert_eq!(rm_dry.0, 0, "{}", rm_dry.2);
+    assert!(
+        rm_dry.1.contains("(dry-run)") && rm_dry.1.contains("sẽ xoá foo"),
+        "{}",
+        rm_dry.1
+    );
+    assert_eq!(snap_cay(&app), app_snap, "add/remove dry-run không đổi tệp");
+    assert_eq!(
+        snap_cay(&home),
+        home_snap,
+        "add/remove dry-run không đổi store"
+    );
     for args in [
-        vec!["add", "bar", "--dry-run", "--registry", r],
-        vec!["remove", "foo", "--dry-run"],
         vec!["add", "bar", "--verify-store", "--registry", r],
         vec!["remove", "foo", "--verify-store"],
         vec!["update", "foo", "--verify-store", "--registry", r],
@@ -967,10 +989,28 @@ fn st889_dry_run_va_verify_store() {
         "[package]\nname = \"app2\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nfoo = \"^1.0.0\"\n",
     );
     ghi(&app2.join("src/main.vis"), "fn main():\n    pass\n");
+    let app2_toml = std::fs::read(app2.join("vis.toml")).unwrap();
     let (c, o, e) = vis(&app2, &["update", "foo", "--dry-run", "--registry", r]);
     assert_eq!(c, 0, "{o}{e}");
     assert!(o.contains("dry-run"), "{o}");
     assert!(!app2.join("vis.lock").exists(), "dry-run không tạo lock");
+    let (c, o, e) = vis(&app2, &["add", "bar", "--dry-run", "--registry", r]);
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(o.contains("(dry-run)") && o.contains("bar"), "{o}");
+    assert!(
+        !app2.join("vis.lock").exists(),
+        "add dry-run không tạo lock"
+    );
+    assert_eq!(std::fs::read(app2.join("vis.toml")).unwrap(), app2_toml);
+    let app2_snap = snap_cay(&app2);
+    let home_snap2 = snap_cay(&home);
+    let (c, _o, _e) = vis(
+        &app2,
+        &["add", "khong-co-goi", "--dry-run", "--registry", r],
+    );
+    assert_ne!(c, 0, "add gói không tồn tại phải lỗi");
+    assert_eq!(snap_cay(&app2), app2_snap, "lỗi dry-run không đổi dự án");
+    assert_eq!(snap_cay(&home), home_snap2, "lỗi dry-run không đổi store");
 
     // --verify-store phát hiện nội dung store bị sửa.
     let pkg_dir = home.join("store/pkg");
