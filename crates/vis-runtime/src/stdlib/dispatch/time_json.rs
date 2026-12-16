@@ -572,7 +572,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         // không newline cuối; lỗi một phần tử ⇒ `Err` toàn bộ nêu chỉ số.
         StdId::JsonEncodeLines => {
             let Value::List(xs) = &args[0] else {
-                unreachable!("`{name}`: đối số 1 đã được kiểm là list[Json]")
+                return Err(loi(format!("`{name}`: đối số 1 phải là list[Json]"), span));
             };
             let mut out = String::new();
             for (i, v) in xs.iter().enumerate() {

@@ -108,10 +108,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         }
         StdId::TermTable => {
             let Value::List(headers) = &args[0] else {
-                unreachable!("`{name}`: đối số 1 đã được kiểm là list[str]")
+                return Err(loi(format!("`{name}`: đối số 1 phải là list[str]"), span));
             };
             let Value::List(rows) = &args[1] else {
-                unreachable!("`{name}`: đối số 2 đã được kiểm là list[list[str]]")
+                return Err(loi(
+                    format!("`{name}`: đối số 2 phải là list[list[str]]"),
+                    span,
+                ));
             };
             let mut cols = Vec::with_capacity(headers.len());
             for h in headers.iter() {
