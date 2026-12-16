@@ -189,16 +189,16 @@ fn main():
         <p>Gói phát hành 4 host + VSIX kèm <code>SHA256SUMS</code> và chữ ký kênh; quy trình lắp gói hỗ trợ <code>--require-sign</code> fail-closed.</p>
       </article>
       <article>
-        <h3>Hệ gói <code>vis.toml</code> + <code>vis.lock</code> v4</h3>
-        <p>4 nguồn gói (<code>path</code>, <code>url</code>, <code>github:</code>, Sparse Index), <code>vis add/remove/sync/update</code>, khoá v4 gọn và kiểm toàn vẹn.</p>
+        <h3>HTTP server keep-alive + <code>proc.spawn_with</code></h3>
+        <p>HTTP/1.1 server hỗ trợ keep-alive/chunked/pipelining có trần; <code>proc.spawn_with</code> kiểm soát timeout/idle/stderr và kill process-group.</p>
       </article>
       <article>
         <h3>Thư viện chuẩn 461 hàm / 29 module</h3>
         <p><code>std/bit</code>, <code>std/term</code>, streaming I/O, <code>proc.spawn_with</code>, <code>bench fn</code>/<code>vis bench</code>, HTTP keep-alive/chunked.</p>
       </article>
       <article>
-        <h3>Ngôn ngữ &amp; công cụ đồng bộ</h3>
-        <p>Module v2.1 đường dẫn <code>/</code>, <code>pub(pkg)</code>/facade, LSP/formatter/docs đồng bộ cho 5 ngôn ngữ.</p>
+        <h3>Nâng cấp 0.7 → 0.8.0 rõ ràng</h3>
+        <p>Không có <code>vis migrate</code>; thay đổi tương thích (manifest/HTTP/proc/store lock) được ghi rõ trong tài liệu nâng cấp và CHANGELOG.</p>
       </article>
     </div>
   </section>

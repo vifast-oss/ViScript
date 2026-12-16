@@ -185,16 +185,16 @@ fn main():
         <p>4-host releases + VSIX ship with <code>SHA256SUMS</code> and signed channel metadata; packaging supports fail-closed <code>--require-sign</code>.</p>
       </article>
       <article>
-        <h3><code>vis.toml</code> + <code>vis.lock</code> v4 ecosystem</h3>
-        <p>4 package sources (<code>path</code>, <code>url</code>, <code>github:</code>, Sparse Index), <code>vis add/remove/sync/update</code>, compact lock v4 with integrity checks.</p>
+        <h3>HTTP server keep-alive + <code>proc.spawn_with</code></h3>
+        <p>HTTP/1.1 server supports keep-alive/chunked/pipelining with limits; <code>proc.spawn_with</code> adds timeout/idle/stderr control and process-group kill/reap.</p>
       </article>
       <article>
         <h3>Standard library 461 functions / 29 modules</h3>
         <p><code>std/bit</code>, <code>std/term</code>, streaming I/O, <code>proc.spawn_with</code>, <code>bench fn</code>/<code>vis bench</code>, HTTP keep-alive/chunked.</p>
       </article>
       <article>
-        <h3>Language &amp; tooling aligned</h3>
-        <p>Module v2.1 <code>/</code> paths, <code>pub(pkg)</code>/facades, LSP/formatter/docs aligned across 5 languages.</p>
+        <h3>Clear 0.7 → 0.8.0 upgrade path</h3>
+        <p>No <code>vis migrate</code>; compatibility-impacting changes (manifest/HTTP/proc/store lock) are documented in the upgrade guide and CHANGELOG.</p>
       </article>
     </div>
   </section>

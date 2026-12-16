@@ -184,16 +184,16 @@ fn main():
         <p>4개 호스트 + VSIX를 <code>SHA256SUMS</code>와 서명된 채널 메타데이터와 함께 배포합니다. 패키징은 fail-closed <code>--require-sign</code>을 지원합니다.</p>
       </article>
       <article>
-        <h3><code>vis.toml</code> + <code>vis.lock</code> v4 생태계</h3>
-        <p>4가지 패키지 소스(<code>path</code>/<code>url</code>/<code>github:</code>/Sparse Index), <code>vis add/remove/sync/update</code>, 무결성 검사 포함 lock v4.</p>
+        <h3>HTTP keep-alive + <code>proc.spawn_with</code></h3>
+        <p>HTTP/1.1 서버는 keep-alive/chunked/제한 있는 pipelining을 지원합니다. <code>proc.spawn_with</code>는 timeout/idle/stderr 제어와 process-group kill/reap을 제공합니다.</p>
       </article>
       <article>
         <h3>표준 라이브러리 461개 함수 / 29개 모듈</h3>
         <p><code>std/bit</code>, <code>std/term</code>, 스트리밍 I/O, <code>proc.spawn_with</code>, <code>bench fn</code>/<code>vis bench</code>, HTTP keep-alive/chunked.</p>
       </article>
       <article>
-        <h3>언어·도구 정렬</h3>
-        <p>Module v2.1 <code>/</code> 경로, <code>pub(pkg)</code>/facade, LSP/포매터/문서를 5개 언어로 동기화.</p>
+        <h3>0.7 → 0.8.0 업그레이드 안내</h3>
+        <p><code>vis migrate</code>는 없습니다. 호환성 영향 변경(manifest/HTTP/proc/store lock)은 업그레이드 가이드와 CHANGELOG에 문서화했습니다.</p>
       </article>
     </div>
   </section>

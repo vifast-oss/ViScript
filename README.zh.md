@@ -409,18 +409,50 @@ ok 2 - add_negative
 
 ## 4. 支持平台与标准库
 
-| 平台 | 支持等级（`v0.7.0`） |
+| 平台 | 支持等级（`v0.8.0`） |
 |---|---|
 | **Linux `x86_64`** | **Tier 1**--有 `.tar.gz` 包、`visup`、Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1**--有 `.zip` 包、`visup.exe`（按路径 `FsGuard` 检查权限，无 Landlock）；自 `v0.7.0` 起 CSPRNG `crypto.*` 使用 `ring::rand::SystemRandom`（`windows-csprng` 特性；旧版本以 `VS0604` 拒绝） |
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**--有 `.tar.gz` 包、`visup`（无 Landlock；x86_64 版已在 Rosetta 下冒烟测试） |
 | **WASI（`wasm32-wasip1`）** | 带预打开（preopen）范围的运行器（`vis-host-wasm`） |
 
-**标准库（`main` 上 `API-STD = 461`（`v0.7.0` 发行版冻结为 457；`ST-975/VD-922` 新增 4 个函数），共 29 个模块；在 `ST-878/VD-904`（`time.monotonic_ns`、`assert_eq`/`assert_ne`/`assert_err`、`bench fn`/`vis bench`）与 `ST-873/VD-897` 之后（`fs.read_raw`/`write_raw`、`proc.run_out`/`run_with_out` + `ProcOut`、Windows CSPRNG；更早 `ST-842/VD-875` 增加 `http.resp_bytes`、`ST-793/VD-827` 增加 `list.min_max`/`map.values_sorted`），共 29 个模块；发行版 `v0.4.0` 冻结为 318）：** `std.fs`、`std.path`、`std.str`、`std.list`、`std.map`、`std.json`、`std.time`、`std.crypto`、`std.hash`、`std.net`、`std.http`、`std.sqlite`、`std.math`、`std.base64`、`std.env`、`std.io`、`std.rand`、`std.url`、`std.csv`、`std.regex`、`std.proc`、`std.bytes`、`std.toml`、`std.args`、`std.log`、`std.ini`、`std.semver`、`std.bit`（7 个位运算 `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr`）、`std.term`（`supports_color`/`paint`/`table`/`width`）。完整签名（包括 `fs.read_lines_stream`/`temp_dir`/`temp_file`、`proc.spawn`、`csv.stream`、`json.decode_lines_stream`、`bytes` 的 12 个字节序函数、`sqlite.transaction`/`as_bool`/`row_map`、`time.monotonic_ns`）：`vis doc --std` 或 [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md)。
+**标准库（`API-STD = 461`，29 个模块，`v0.8.0`；`v0.7.0` 冻结 457）** — 完整签名见 `vis doc --std` 或 [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md)。
+
+| 模块 | 要点 |
+|---|---|
+| `std.fs` | 读写/JSON/行，`remove_dir`/`remove_all`，`copy_all`/`replace`，`read_raw`/`write_raw`(`bytes`)，`read_lines_stream`，`temp_*` |
+| `std.path` | join/normalize/parts，`is_absolute`/`extension`/`file_name` |
+| `std.str` | 查找/切片/替换，`parse_*_or`，Unicode 标量 `slice`，`escape_html` |
+| `std.list` | map/filter/reduce/sort/group_by/partition，`insert`/`dedup`/`sum_by`/`slice`/`get_or` 等 |
+| `std.map` | get/insert/remove/keys/values，`invert`/`filter`/`from_entries`/`values_sorted` |
+| `std.json` | decode/encode，path/pointer，`merge_patch`，NDJSON 行流 |
+| `std.time` | UTC ISO-8601，`format`/`parse_with`，`sleep_ms`，duration/weekday，`monotonic_ns` |
+| `std.crypto` | SHA-256/512，HMAC，`ct_eq`，`random_bytes`/`random_token`/`uuid_v4`（CSPRNG） |
+| `std.hash` | CRC-32 IEEE |
+| `std.net` | TCP connect/listen/read/write（受 cap） |
+| `std.http` | HTTP/1.1 keep-alive + HTTP/2，TLS，`gzip`；client+server（`serve`/`serve_once`） |
+| `std.sqlite` | 参数化查询，`row_maps`/`as_*`，`transaction` |
+| `std.math` | f64/i64，`gcd/lcm/is_prime`，`clamp_int`，三角/双曲 |
+| `std.base64` | 标准 + URL-safe，`encode_bytes`/`decode_bytes` |
+| `std.env` | get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse |
+| `std.io` | eprint/eprintln/is_tty/read_stdin |
+| `std.rand` | 有种子 PRNG（确定性，非 CSPRNG） |
+| `std.url` | encode/decode/parse/parse_query/build_query/join |
+| `std.csv` | RFC 4180 parse/encode，column/records，自定义分隔符，`stream` |
+| `std.regex` | is_match/find/replace/split/captures（`regex-lite`） |
+| `std.proc` | run/run_with/run_out，`spawn`/`spawn_with`（timeout/idle/stderr），pid/exit |
+| `std.bytes` | 真实 `bytes`：slice/concat/hex/list，endian 读写，`get` |
+| `std.toml` | 子集 decode/encode（表/数组表/inline table） |
+| `std.args` | CLI spec 解析为 `Json`（支持 `--k=v`/短标志组合） |
+| `std.log` | debug/info/warn/error/with_fields，`VIS_LOG_LEVEL/FORMAT` |
+| `std.ini` | 扁平 INI parse/encode |
+| `std.semver` | is_valid/compare（SemVer 2.0.0） |
+| `std.bit` | band/bor/bxor/bnot/shl/shr/ushr |
+| `std.term` | supports_color/paint/table/width |
 
 各模块要点（凝缩）：`std.fs` 含 read_json/write_json、remove_dir/remove_all 等文件与目录操作；`std.str` 在 Unicode 标量上做 `slice` 并提供 `parse_*_or` 回退解析；`std.list`/`std.map` 提供 `insert`、`dedup`、`sum_by`、`reduce`、`slice`、`invert`、`from_entries` 等集合操作；`std.json` 提供 NDJSON 与 `get_path`/`set_path`/`merge_patch` 等助手；`std.http` 支持 HTTP/1.1 keep-alive 与 HTTP/2、TLS、`gzip` 及 `serve`；`std.time` 输出 UTC ISO-8601 并支持自定义 `format` 与 `parse_duration`；`std.crypto` 提供 SHA-256/SHA-512、HMAC、恒时比较与随机令牌（CSPRNG：Unix 用 `/dev/urandom`，Windows 经 `windows-csprng` 特性用 `ring`，WASI 以 `VS0604` 拒绝）；`std.regex` 经 `regex-lite` 提供查找、捕获组与替换；`std.proc` 仅以 argv 方式运行外部程序（`run_out`/`run_with_out` 返回 `ProcOut{code:int, stdout:str, stderr:str}` 记录）。完整函数签名见仓库 `agent/API-STD.txt`（`main` 共 461 个函数、29 个模块）。
 
-延伸阅读：[`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md)、[`web/server/static/content/examples/`](web/server/static/content/examples/) 与 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)、[`docs/VISUP.md`](docs/VISUP.md)、[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)、[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)（`v0.7.0` 公开稳定契约，2026-12-15 发行）、[`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)、[`editors/vscode/README.md`](editors/vscode/README.md)。
+延伸阅读：[`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md)、[`web/server/static/content/examples/`](web/server/static/content/examples/) 与 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)、[`docs/VISUP.md`](docs/VISUP.md)、[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)、[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)（`v0.8.0` 公开稳定契约，2026-12-17 发行）、[`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)、[`editors/vscode/README.md`](editors/vscode/README.md)。
 
 ---
 
@@ -444,7 +476,7 @@ cd ViScript
 
 ### 仓库结构与贡献
 
-- `crates/`--主工作区中的 24 个 Rust crate（`0.7.0`，2026-12-15 发行），五层 DAG 架构，0 个 `unsafe`。
+- `crates/`--主工作区中的 24 个 Rust crate（`v0.8.0`，2026-12-17 发行），五层 DAG 架构，0 个 `unsafe`。
 - `vis-host-wasm/`--WASI 运行器（`wasm32-wasip1`）的独立工作区。
 - `bin/`--开发与发行工具（`vis`、`vis-dev`、`vis-release`、`vis-targets` 等）。
 - `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/`--规范、示例、测试集与 VS Code 扩展。

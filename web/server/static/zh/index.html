@@ -185,16 +185,16 @@ fn main():
         <p>4 个宿主平台 + VSIX 随 <code>SHA256SUMS</code> 和已签名通道元数据发布；打包支持 fail-closed 的 <code>--require-sign</code>。</p>
       </article>
       <article>
-        <h3><code>vis.toml</code> + <code>vis.lock</code> v4 生态</h3>
-        <p>4 种包来源（<code>path</code>/<code>url</code>/<code>github:</code>/Sparse Index）、<code>vis add/remove/sync/update</code>、带完整性校验的精简 lock v4。</p>
+        <h3>HTTP keep-alive + <code>proc.spawn_with</code></h3>
+        <p>HTTP/1.1 服务端支持 keep-alive/chunked/带上限 pipelining；<code>proc.spawn_with</code> 提供 timeout/idle/stderr 控制与 process-group kill/reap。</p>
       </article>
       <article>
         <h3>标准库 461 函数 / 29 模块</h3>
         <p><code>std/bit</code>、<code>std/term</code>、流式 I/O、<code>proc.spawn_with</code>、<code>bench fn</code>/<code>vis bench</code>、HTTP keep-alive/chunked。</p>
       </article>
       <article>
-        <h3>语言与工具链对齐</h3>
-        <p>Module v2.1 <code>/</code> 路径、<code>pub(pkg)</code>/facade，LSP/格式化/文档 5 语言同步。</p>
+        <h3>0.7 → 0.8.0 升级路径清晰</h3>
+        <p>不提供 <code>vis migrate</code>；影响兼容性的变更（manifest/HTTP/proc/store lock）已写入升级指南与 CHANGELOG。</p>
       </article>
     </div>
   </section>

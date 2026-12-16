@@ -183,16 +183,16 @@ fn main():
         <p>4ホスト + VSIX を <code>SHA256SUMS</code> と署名済みチャネルで配布。パッケージ作成は <code>--require-sign</code> で fail-closed。</p>
       </article>
       <article>
-        <h3><code>vis.toml</code> + <code>vis.lock</code> v4 エコシステム</h3>
-        <p>4つのパッケージ源（<code>path</code>/<code>url</code>/<code>github:</code>/Sparse Index）、<code>vis add/remove/sync/update</code>、整合性チェック付き lock v4。</p>
+        <h3>HTTP keep-alive + <code>proc.spawn_with</code></h3>
+        <p>HTTP/1.1 サーバーは keep-alive/chunked/pipelining（上限付き）に対応。<code>proc.spawn_with</code> は timeout/idle/stderr と process-group kill/reap を提供。</p>
       </article>
       <article>
         <h3>標準ライブラリ 461関数 / 29モジュール</h3>
         <p><code>std/bit</code>、<code>std/term</code>、ストリーミングI/O、<code>proc.spawn_with</code>、<code>bench fn</code>/<code>vis bench</code>、HTTP keep-alive/chunked。</p>
       </article>
       <article>
-        <h3>言語とツールの整合</h3>
-        <p>Module v2.1 の <code>/</code> パス、<code>pub(pkg)</code>/facade、LSP/formatter/docs を5言語で同期。</p>
+        <h3>0.7 → 0.8.0 移行ガイド</h3>
+        <p><code>vis migrate</code> はありません。互換性に影響する変更（manifest/HTTP/proc/store lock）は移行ガイドと CHANGELOG に記載。</p>
       </article>
     </div>
   </section>

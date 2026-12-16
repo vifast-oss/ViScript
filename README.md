@@ -559,7 +559,7 @@ hiểu `./` script sh trực tiếp).
 
 ### Cấu trúc kho & Đóng góp
 
-- `crates/` - 24 crate Rust trong workspace chính (`0.7.0` phát hành 2026-12-15), kiến trúc 5 tầng DAG, 0 `unsafe`.
+- `crates/` - 24 crate Rust trong workspace chính (`0.8.0` phát hành 2026-12-17), kiến trúc 5 tầng DAG, 0 `unsafe`.
 - `vis-host-wasm/` - workspace độc lập cho runner WASI (`wasm32-wasip1`).
 - `bin/` - bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - đặc tả, ví dụ, bộ kiểm thử và extension VS Code.

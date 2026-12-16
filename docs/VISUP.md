@@ -178,8 +178,11 @@ vis = "0.8.0"     # hoặc "stable" / "beta" / "nightly"
 - Archive/toolchain có `SHA256SUMS`; `visup verify` và luồng cài đặt kiểm tra hash. Kênh có
   `.sig` Ed25519 (`visup-sig1`, trần tải 64 KiB); từ `0.8` (ST-1221, VD-927) manifest **mặc định
   fail-closed**: không có khoá tin cậy (`--key <64-hex>` lặp lại để xoay khoá, `VISUP_DIST_KEY`,
-  hoặc khoá nhúng lúc build `VISUP_EMBEDDED_PUBKEY` — hiện chưa có giá trị) thì
+  hoặc khoá nhúng lúc build `VISUP_EMBEDDED_PUBKEY`) thì
   `install`/`update`/`check`/`self update` (đường manifest) từ chối **trước khi tải**; cửa thoát
+  duy nhất là `--allow-unsigned` tường minh kèm cảnh báo (có khoá thì cờ vô hiệu — vẫn xác minh).
+  Bản phát hành `v0.8.0` đã nhúng khoá công khai (`+embedded-key 6b8cd006…` trong `visup --version`);
+  build dev/cục bộ không nhúng khoá sẽ fail-closed trừ khi truyền `--key` hoặc `--allow-unsigned`.
   duy nhất là `--allow-unsigned` tường minh kèm cảnh báo (có khoá thì cờ vô hiệu — vẫn xác minh).
   Proxy tự động (`auto_install`) đọc `VISUP_ALLOW_UNSIGNED=1` thay cờ; lệnh gõ tay không nhận env
   này. `install.sh`/`install.ps1` truyền `--allow-unsigned` tường minh ở bước toolchain **chỉ khi**
@@ -193,7 +196,8 @@ vis = "0.8.0"     # hoặc "stable" / "beta" / "nightly"
   `channel-<kênh>.json.sig` (file thứ 14; dòng thứ 13 trong `SHA256SUMS`) bằng seed Ed25519 đọc từ
   `VISUP_SIGN_KEY_FILE` — file 64 hex, quyền `0600`, nằm **ngoài repo** (không có khoá thật
   nào trong cây); tuỳ chọn `VISUP_EXPECTED_PUBKEY` để khớp pubkey suy ra và
-  `VISUP_SIGN_BACKEND=auto|pure|cryptography`.
+  `VISUP_SIGN_BACKEND=auto|pure|cryptography`. Dùng `--require-sign` để fail-closed nếu quên `--sign`
+  (khuyến nghị cho ceremony phát hành chính thức).
 
   **Ceremony khoá phát hành (ST-1257, 2026-12-16)**: cặp khoá đã sinh trên máy chủ đạo —
   seed tại `~/.vis-signing/release.seed` (0600, **ngoài repo**; sao lưu vào password manager
