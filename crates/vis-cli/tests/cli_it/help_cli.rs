@@ -221,6 +221,8 @@ fn completion_ba_shell_va_loi_dung() {
         assert_eq!(c, 0, "{shell}: {e}");
         assert!(o.contains(marker), "thiếu marker {marker}: {o}");
         assert!(o.contains("pkg"), "thiếu lệnh pkg: {o}");
+        assert!(o.contains("reporter"), "thiếu test --reporter: {o}");
+        assert!(o.contains("dry-run"), "thiếu add/remove --dry-run: {o}");
     }
     for args in [
         vec!["completion"],

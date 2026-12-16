@@ -1612,7 +1612,7 @@ fn tính_tổng(danh_sách: list[int]) -> int:
 - Lệnh: `vis add <tên>[@<ràng buộc>] [--entry <path>] [--registry <dir|http://host:port|https://host[:port][/path]>]
   [--registry-key <64-hex>]`, `vis sync`,
   `vis update [<tên>] [--registry <dir|http://host:port|https://host[:port][/path]>] [--registry-key <64-hex>]`,
-  `vis pkg list [--json]`, `vis pkg remove <tên>`, `vis pkg gc [--dry-run]`, `vis pkg migrate`
+  `vis pkg list [--json]`, `vis remove <tên>`, `vis pkg gc [--dry-run]`, `vis sync` (tạo lại lock)
   (`crates/vis-pkg/src/pkg.rs`; `vis-cli` dùng nội bộ qua `pub(crate) use vis_pkg::pkg`).
 - **Registry CỤC BỘ** (thư mục; mặc định `./registry`, đổi bằng `--registry`): **không** mạng, **không**
   tải theo đường dẫn, **không** meta tag, **không** sổ hash, **không** proxy.
@@ -1628,7 +1628,7 @@ fn tính_tổng(danh_sách: list[int]) -> int:
   `signature_ed25519` trên thông điệp chuẩn `vispkg-sig1` (phủ name/version/entry/deps/files/
   tarball sha), kiểm **trước khi tải tarball**; thiếu/sai ⇒ từ chối cài. Không cấu hình khoá ⇒ bỏ
   qua (registry cục bộ không đòi chữ ký). `vis pkg gc [--dry-run]` dọn blob/thư mục phiên bản không
-  còn trong `vis.lock`, **idempotent**, không xoá bản đang dùng; `vis pkg migrate` nâng lock định
+  còn trong `vis.lock`, **idempotent**, không xoá bản đang dùng; `vis sync` nâng lock định
   dạng 1 → 2 (ghim `=<version>`, không nới ràng buộc), lock đã mới ⇒ không ghi lại. Lỗi chữ ký
   báo **`VS0708`** (ST-288; đã có trong sổ `vis explain`).
 - `vis.lock` ghi **tất cả** gói đã cài, có **SHA-256** (băm cây tệp chuẩn hoá); `install` chỉ đọc

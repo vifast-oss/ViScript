@@ -59,11 +59,6 @@ pub mod ops {
 /// **ST-313a (VD-289)**: `builtin`/`stdlib`/`render`/`Host` nay ở `vis-runtime`; giữ
 /// re-export tại gốc để API `vis_interp::{SIGS, Host}` cũ không đổi trong giai đoạn chuyển.
 pub use vis_runtime::builtin;
-/// **ST-311d (VD-286)** — 6 tệp phẳng `builtin_*.rs` nay ở `builtin/`; re-export giữ nguyên
-/// đường dẫn công khai cũ (`builtin_assert`/`builtin_list`/`builtin_panic`).
-pub use vis_runtime::builtin::{
-    assert as builtin_assert, list as builtin_list, panic as builtin_panic,
-};
 /// **ST-267/VD-251 (chỉ test/debug)** — frame scheduler nối vào đường interp thật.
 #[doc(hidden)]
 pub mod frame;
@@ -72,7 +67,6 @@ mod pat;
 mod phien;
 
 pub(crate) use value::Value;
-pub use vis_runtime::builtin::{BuiltinSig, Host, SIGS};
 /// **ST-313a**: tiện ích thuần nay ở `vis-runtime`; alias nội bộ cho đường gọi cũ.
 pub(crate) use vis_runtime::lift;
 

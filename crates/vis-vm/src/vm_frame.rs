@@ -20,7 +20,7 @@ use vis_runtime::builtin::Host;
 use vis_runtime::rt::{self, Waiter};
 use vis_syntax::{Diagnostic, Span};
 
-use crate::vm::{CapturedEnv, Frame, Th, Vm};
+use crate::vm::{CapturedEnv, Th, Vm};
 
 mod budget;
 mod vong_pt;
@@ -798,10 +798,4 @@ fn main_th<'m>(vm: &Vm<'m>, argv: &Value) -> vis_core::R<Th<'m>> {
         }
     }
     Ok(Th::new(vm.m, fi, locals, CapturedEnv::Empty))
-}
-
-/// Giữ `Frame` được dùng (tránh cảnh báo dead_code khi module con không dựng trực tiếp).
-#[allow(dead_code)]
-fn _frame_touch(f: &Frame) -> usize {
-    f.pc
 }
