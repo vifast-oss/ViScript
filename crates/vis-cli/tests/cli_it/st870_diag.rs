@@ -684,3 +684,41 @@ fn st1229_not_sendable_arg_va_snapshot_lang() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn st1230_assert_failed_lang() {
+    let d = tmp_dir("assert-lang");
+    let p1 = d.join("a1.vis");
+    std::fs::write(&p1, "fn main():\n    assert(false, \"boom\")\n").expect("ghi");
+    let p2 = d.join("a2.vis");
+    std::fs::write(&p2, "fn main():\n    assert_err(Ok(3))\n").expect("ghi");
+    for (path, en_sub, vi_sub) in [
+        (
+            p1.to_str().unwrap(),
+            "assertion failed",
+            "assert thất bại: boom",
+        ),
+        (
+            p2.to_str().unwrap(),
+            "assert_err failed",
+            "assert_err thất bại: nhận Ok(3)",
+        ),
+    ] {
+        let vi = vis(&["run", "--no-cache", path]);
+        assert_eq!(vi.0, 101, "{path}: {vi:?}");
+        assert!(vi.2.contains(vi_sub), "vi {path}: {vi:?}");
+        let en = vis(&["run", "--no-cache", "--lang", "en", path]);
+        assert_eq!(en.0, 101, "{path}: {en:?}");
+        assert!(en.2.contains(en_sub), "en {path}: {en:?}");
+        assert!(!en.2.contains("thất bại"), "en còn Việt {path}: {en:?}");
+        if path == p1.to_str().unwrap() {
+            assert!(
+                en.2.contains("boom"),
+                "en giữ thông điệp người dùng: {en:?}"
+            );
+        } else {
+            assert!(en.2.contains("Ok(3)"), "en nêu giá trị Ok: {en:?}");
+        }
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

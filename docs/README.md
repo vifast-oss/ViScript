@@ -77,7 +77,7 @@
 | [`xu-ly-tu-swift.md`](xu-ly-tu-swift.md) | Chuyển từ Swift: struct/class → type, protocol → trait, Optional/`if let`, `throws` → Result, flatMap, async/await. |
 | [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Sổ tay 62 phương thức lõi của list/str/map/set/stream/chan/Span/Error, kèm ví dụ chạy thật. |
 | [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Hạn chế ngôn ngữ thường gặp (union type, JSON nội suy, `path`, `T` generic, `dyn`, async) kèm workaround chạy được. |
-| [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Chẩn đoán 59 mã × 5 ngữ (vi/en/ja/zh/ko); `MsgId` 34 mẫu (phủ runtime một phần, VD-919/ST-1219/ST-1224/ST-1225). |
+| [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Chẩn đoán 59 mã × 5 ngữ (vi/en/ja/zh/ko); `MsgId` 35 mẫu (phủ runtime một phần, VD-919/ST-1219/ST-1224/ST-1225). |
 | [`cli.md`](cli.md) | Sổ tay CLI thực hành: run/check/test/fmt/doc/repl/pkg/plugin/cache và mẫu CI. |
 | [`adr/`](adr/) | Sổ quyết định kiến trúc (ADR). |
 | [`doc-examples-allow.txt`](doc-examples-allow.txt) | Danh sách khối ví dụ trong thiết kế chưa chạy được (có lý do từng dòng). |

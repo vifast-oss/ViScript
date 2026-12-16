@@ -72,9 +72,10 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
             MsgId::DeadlineExceeded => 31,
             MsgId::CrossWorkerWrite => 32,
             MsgId::NotSendable => 33,
+            MsgId::AssertFailed => 34,
         }
     };
-    assert_eq!(ALL_MSG_IDS.len(), 34);
+    assert_eq!(ALL_MSG_IDS.len(), 35);
     let mut seen = std::collections::HashSet::new();
     for &id in ALL_MSG_IDS {
         let i = vi_tri(id);
@@ -82,7 +83,7 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
         assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
         assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
     }
-    assert_eq!(seen.len(), 34);
+    assert_eq!(seen.len(), 35);
 
     // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
     let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
@@ -266,6 +267,16 @@ fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
             MsgId::NotSendable,
             vec!["closure".into(), "arg".into(), "x".into()],
             "đối số không Sendable: x",
+        ),
+        (
+            MsgId::AssertFailed,
+            vec!["assert".into(), "boom".into(), "".into()],
+            "assert thất bại: boom",
+        ),
+        (
+            MsgId::AssertFailed,
+            vec!["assert_err".into(), "".into(), "3".into()],
+            "assert_err thất bại: nhận Ok(3)",
         ),
     ];
     let mut phu: Vec<MsgId> = Vec::new();

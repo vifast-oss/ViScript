@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **R20a (VD-178)**: `assert cond, "thông điệp"` — tách khỏi `builtin.rs` để giữ luật R1.
 
-use crate::builtin::trap;
+use crate::builtin::{trap, trap_dich};
 use crate::codes::RT;
 use vis_core::trap::R;
 use vis_core::value::Value;
@@ -12,8 +12,8 @@ pub fn assert_builtin(args: &[Value], span: Span) -> R<Value> {
     if args.is_empty() || args.len() > 2 {
         return Err(trap(RT, "`assert` cần 1 hoặc 2 đối số", span));
     }
-    let msg = match args.get(1) {
-        Some(Value::Str(m)) => format!("assert thất bại: {m}"),
+    let (msg, chi_tiet) = match args.get(1) {
+        Some(Value::Str(m)) => (format!("assert thất bại: {m}"), m.clone()),
         Some(v) => {
             return Err(trap(
                 RT,
@@ -21,11 +21,17 @@ pub fn assert_builtin(args: &[Value], span: Span) -> R<Value> {
                 span,
             ))
         }
-        None => "assert thất bại".to_string(),
+        None => ("assert thất bại".to_string(), String::new()),
     };
     match &args[0] {
         Value::Bool(true) => Ok(Value::Unit),
-        Value::Bool(false) => Err(trap(RT, &msg, span)),
+        Value::Bool(false) => Err(trap_dich(
+            RT,
+            &msg,
+            span,
+            vis_diag::MsgId::AssertFailed,
+            ["assert".to_string(), chi_tiet, String::new()],
+        )),
         v => Err(trap(
             RT,
             format!("`assert` cần `bool`, được `{}`", v.show()),
@@ -253,10 +259,16 @@ pub fn assert_err_builtin(args: &[Value], span: Span) -> R<Value> {
     let suffix = msg.map(|m| format!(": {m}")).unwrap_or_default();
     match args[0].as_enum() {
         Some((en, var, ag)) if en == "Result" && var == "Err" && ag.len() == 1 => Ok(Value::Unit),
-        Some((en, var, ag)) if en == "Result" && var == "Ok" && ag.len() == 1 => Err(trap(
+        Some((en, var, ag)) if en == "Result" && var == "Ok" && ag.len() == 1 => Err(trap_dich(
             RT,
             format!("assert_err thất bại{suffix}: nhận Ok({})", ag[0].show()),
             span,
+            vis_diag::MsgId::AssertFailed,
+            [
+                "assert_err".to_string(),
+                msg.unwrap_or("").to_string(),
+                ag[0].show(),
+            ],
         )),
         _ => Err(trap(
             RT,

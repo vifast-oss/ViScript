@@ -5,7 +5,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## Hậu `v0.7.0` — trên `main` (chưa phát hành, 2026-12-16, `R185`/`VD-926..927`)
 
-> `API-STD = 461/29` (+`proc.spawn_with`, ST-950b; 0.8-A/B/C đang thi công), `API-CODES = 59` (không đổi), `MsgId` 34 mẫu.
+> `API-STD = 461/29` (+`proc.spawn_with`, ST-950b; 0.8-A/B/C đang thi công), `API-CODES = 59` (không đổi), `MsgId` 35 mẫu.
 > **Sóng 0.8-A/B bắt đầu** (sau R185): TOML/escape CR, loopback sparse, helper fsio `doc_tep_thuong_co_tran`,
 > dọn code chết/shim + trường `vis.toml` cũ (`source`/`edition`/`package.vis`); HTTP/1.1 server keep-alive +
 > chunked request + pipelining có trần, HEAD/204/304, `serve_once` ép đóng (ADR-034); `proc.spawn_with`
@@ -35,7 +35,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 - **Tiến độ 0.8-E (ST-1213..1229)**: `visup` manifest mặc định fail-closed Ed25519
   (`--allow-unsigned` tường minh, proxy qua `VISUP_ALLOW_UNSIGNED`, trần `.sig` 64 KiB,
   `--from-file` cần neo); chẩn đoán đa ngữ phủ `repl`/`bundle`/`doc`/`fmt --lang` cùng
-  `VIS_LANG`/`[diagnostics] lang`; `MsgId` 27→34 mẫu với registry `ALL_MSG_IDS` + test quét
+  `VIS_LANG`/`[diagnostics] lang`; `MsgId` 27→35 mẫu với registry `ALL_MSG_IDS` + test quét
   emitter, thêm `SendClosed`/`DeadlockKind`/`BudgetExceeded`/`SafetyFuel`/`DeadlineExceeded`/
   `CrossWorkerWrite`/`NotSendable` (Tier-1: enum `SendKind`, giữ nguyên câu tiếng Việt);
   xoá API trùng `path.is_abs` (API-STD 461/29, bump `PHIEN_BAN`).

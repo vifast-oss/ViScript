@@ -83,6 +83,10 @@ pub enum MsgId {
     /// `ctx ∈ {arg,snapshot_sym,snapshot_global,send,send_timeout,spawnfn,result}`,
     /// `detail` = tên biến/chỉ số toàn cục hoặc `""`.
     NotSendable,
+    /// `[kind, detail, shown]` — `VS0501` assert đơn giản (`kind ∈ {assert, assert_err}`):
+    /// `detail` = thông điệp người dùng (rỗng nếu không có), `shown` = giá trị `Ok(...)`
+    /// (chỉ `assert_err`). `assert_eq`/`assert_ne` chưa gắn (diff cấu trúc — lát sau).
+    AssertFailed,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -122,6 +126,7 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::DeadlineExceeded,
     MsgId::CrossWorkerWrite,
     MsgId::NotSendable,
+    MsgId::AssertFailed,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -698,6 +703,39 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 ("result", Lang::Ja) => format!("タスク結果は送信できません{them}：{loai}"),
                 ("result", Lang::Zh) => format!("任务结果不可发送{them}：{loai}"),
                 ("result", Lang::Ko) => format!("작업 결과를 보낼 수 없습니다{them}: {loai}"),
+                _ => return fallback.to_string(),
+            }
+        }
+        MsgId::AssertFailed => {
+            let (Some(kind), Some(detail)) = (a(0), a(1)) else {
+                return fallback.to_string();
+            };
+            let suffix = if detail.is_empty() {
+                String::new()
+            } else {
+                format!(": {detail}")
+            };
+            match (kind, lang) {
+                ("assert", Lang::En) => format!("assertion failed{suffix}"),
+                ("assert", Lang::Ja) => format!("アサーション失敗{suffix}"),
+                ("assert", Lang::Zh) => format!("断言失败{suffix}"),
+                ("assert", Lang::Ko) => format!("단언 실패{suffix}"),
+                ("assert_err", Lang::En) => {
+                    let shown = a(2).unwrap_or("");
+                    format!("assert_err failed{suffix}: expected Err, got Ok({shown})")
+                }
+                ("assert_err", Lang::Ja) => {
+                    let shown = a(2).unwrap_or("");
+                    format!("assert_err 失敗{suffix}：Err を期待、Ok({shown}) を取得")
+                }
+                ("assert_err", Lang::Zh) => {
+                    let shown = a(2).unwrap_or("");
+                    format!("assert_err 失败{suffix}：期望 Err，得到 Ok({shown})")
+                }
+                ("assert_err", Lang::Ko) => {
+                    let shown = a(2).unwrap_or("");
+                    format!("assert_err 실패{suffix}: Err을 기대했지만 Ok({shown})을 받았습니다")
+                }
                 _ => return fallback.to_string(),
             }
         }
