@@ -730,6 +730,22 @@ try:
         _expect = os.environ.get('VISUP_EXPECTED_PUBKEY', '').strip().lower()
         if _expect and _expect != _pub.hex():
             fail(f'VISUP_EXPECTED_PUBKEY lệch pubkey suy ra từ seed (mong {_expect}, có {_pub.hex()})')
+        # **ST-1260 (F1 audit Muse/SubQ)**: khi có VISUP_EXPECTED_PUBKEY (= pubkey ký đã xác nhận),
+        # khoá ký phải thực sự được nhúng trong mọi visup của stage. Grep full pubkey hex
+        # (không grep chuỗi marker vì literal (+embedded-key luôn có trong binary).
+        _pub_hex = _pub.hex()
+        _fp8 = _pub_hex[:8]
+        if _expect:
+            for _triple, _arc, _vis in staged:
+                _vis_bytes = open(_vis, 'rb').read()
+                if _pub_hex.encode() not in _vis_bytes:
+                    fail(f'--sign: pubkey ký {_fp8}… không có trong {os.path.basename(_vis)} (quên VISUP_EMBEDDED_PUBKEY khi build?)')
+            # Host chạy được: marker --version phải hiện đúng fingerprint của khoá ký.
+            if runnable:
+                _vo = subprocess.check_output([runnable, '--version'], text=True).strip()
+                _marker = f'(+embedded-key {_fp8}'
+                if _marker not in _vo:
+                    fail(f'--sign: visup host không báo marker {_marker}… (version: {_vo})')
         with open(os.path.join(tmp, f'channel-{channel}.json.sig'), 'w', encoding='utf-8', newline='\n') as f:
             f.write('visup-sig1\n')
             f.write(_sig.hex() + '\n')

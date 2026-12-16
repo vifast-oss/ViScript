@@ -385,8 +385,12 @@ fi
 tc_done=0
 if [ "$NO_TOOLCHAIN" -eq 0 ]; then
   if [ -n "$FROM_DIR" ]; then
+    tc_unsigned="--allow-unsigned"
+    if "$DEST" --version 2>/dev/null | grep -q "(+embedded-key"; then
+      tc_unsigned=""
+    fi
     echo "cảnh báo: bỏ qua tự tải toolchain vì cài ngoại tuyến bằng --from-dir (không gọi mạng); khi có mạng chạy tay:" >&2
-    echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" install stable --allow-unsigned" >&2
+    echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" install stable $tc_unsigned" >&2
     echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" default stable" >&2
   else
     if is_channel "$VERSION"; then

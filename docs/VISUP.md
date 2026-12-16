@@ -182,11 +182,11 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
   `install`/`update`/`check`/`self update` (đường manifest) từ chối **trước khi tải**; cửa thoát
   duy nhất là `--allow-unsigned` tường minh kèm cảnh báo (có khoá thì cờ vô hiệu — vẫn xác minh).
   Proxy tự động (`auto_install`) đọc `VISUP_ALLOW_UNSIGNED=1` thay cờ; lệnh gõ tay không nhận env
-  này. `install.sh`/`install.ps1` truyền `--allow-unsigned` tường minh ở bước toolchain (bootstrap
-  chỉ neo bằng `SHA256SUMS` qua HTTPS) tới khi có ceremony khoá; cả hai đều từ chối `--key`/
-  `VISUP_DIST_KEY` lúc bootstrap. `visup self update --url`/`--from-file` không có khoá bắt buộc
-  `--sha256` (fail-closed exit 2; `--sig` đơn lẻ không tính là neo; `--allow-unsigned` không thay
-  neo này).
+  này. `install.sh`/`install.ps1` truyền `--allow-unsigned` tường minh ở bước toolchain **chỉ khi**
+  visup bootstrap chưa có khoá nhúng (dò marker `(+embedded-key …)` trong `visup --version`);
+  khi đã nhúng khoá thì bỏ cờ để xác minh `.sig`. Cả hai đều từ chối `--key`/`VISUP_DIST_KEY`
+  lúc bootstrap. `visup self update --url`/`--from-file` không có khoá bắt buộc `--sha256`
+  (fail-closed exit 2; `--sig` đơn lẻ không tính là neo; `--allow-unsigned` không thay neo này).
   `bin/vis-release-assets` từ chối binary thật thiếu dấu `(+net-sig)` (mọi host) và kiểm marker
   này khi chạy `visup --version` của host hiện tại. Cơ chế ký đã sẵn sàng (ST-1242):
   `bin/vis-release-assets --sign` ký bytes cuối của `channel-<kênh>.json` đã gộp thành
@@ -214,8 +214,10 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
 
   Installer tự dò marker `(+embedded-key …)` trong `visup --version`: có marker →
   không truyền `--allow-unsigned` (manifest được xác minh bằng khoá nhúng); chưa có
-  (bản cũ) → truyền cờ kèm cảnh báo như trước. Xoay khoá: sinh cặp mới, nhúng cả hai
-  pubkey (danh sách phẩy/khoảng trắng) một đợt, ký kênh bằng khoá mới, đợt sau bỏ khoá cũ.
+  (bản cũ) → truyền cờ kèm cảnh báo như trước. Xoay khoá (2 đợt, vì `.sig` chỉ chứa một
+  chữ ký): **đợt N** nhúng **cả hai** pubkey (cũ+mới, danh sách phẩy/khoảng trắng) nhưng
+  **vẫn ký kênh bằng khoá cũ** để visup cũ (chỉ tin khoá cũ) tự cập nhật được; **đợt N+1**
+  ký bằng khoá mới rồi mới bỏ khoá cũ khỏi danh sách nhúng.
 - Build có feature `net-sig` bật HTTPS (`rustls` + `webpki-roots`) và xác minh Ed25519. Khi tắt
   `net-sig`, các luồng yêu cầu HTTPS/xác minh chữ ký **fail-closed** với thông báo rõ ràng.
 - Biến môi trường `VISUP_CA_CERT` (chỉ khi có `net-sig`) nạp thêm CA PEM tin cậy cho mirror nội

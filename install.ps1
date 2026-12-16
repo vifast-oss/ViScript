@@ -330,7 +330,9 @@ try {
       [Console]::Error.WriteLine("  & `"$dest`" default $tcDefault")
     }
   } elseif (-not $NoToolchain -and ($FromDir -or $Url)) {
-    [Console]::Error.WriteLine("cảnh báo: bỏ qua tự tải toolchain ở chế độ ngoại tuyến/URL trực tiếp; khi có mạng chạy tay: & `"$dest`" install stable --allow-unsigned; & `"$dest`" default stable")
+    $verOutFd = & $dest --version 2>$null
+    $unsignedHintFd = if ($verOutFd -match '\(\+embedded-key') { "" } else { " --allow-unsigned" }
+    [Console]::Error.WriteLine("cảnh báo: bỏ qua tự tải toolchain ở chế độ ngoại tuyến/URL trực tiếp; khi có mạng chạy tay: & `"$dest`" install stable$unsignedHintFd; & `"$dest`" default stable")
   }
   if (-not $NoModifyPath -and $env:Path -notlike "*$binDir*") {
     $env:Path = "$binDir;$env:Path"
