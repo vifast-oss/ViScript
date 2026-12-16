@@ -101,7 +101,7 @@ impl PluginWasi {
                     };
                     Error::io(loi)
                 })?;
-        protocol::kiem_wasm_abi(&bytes)?;
+        let abi_export = protocol::kiem_wasm_abi(&bytes)?;
 
         let runtime = tim_runtime()?;
         let (caps, preopens, tam_ro) = sandbox::chuan_hoa_caps(caps)?;
@@ -110,20 +110,38 @@ impl PluginWasi {
 
         let abi = runner::chay_mot(&runtime, &path, &preopens, "abi", &[])?;
         let dong = abi.lines().next().unwrap_or("").trim();
-        let ok_v1 = dong == format!("{ABI_HANDSHAKE}{VIS_PLUGIN_ABI_V1}");
-        let ok_v2 = dong
-            == format!(
-                "{}{}",
-                protocol::ABI_HANDSHAKE_V2,
-                vis_plugin_abi::VIS_PLUGIN_ABI_V2
-            );
-        if !ok_v1 && !ok_v2 {
+        let abi_handshake = if let Some(v) = dong.strip_prefix(protocol::ABI_HANDSHAKE_V2) {
+            v.trim().parse::<u32>().ok()
+        } else if let Some(v) = dong.strip_prefix(ABI_HANDSHAKE) {
+            v.trim().parse::<u32>().ok()
+        } else {
+            None
+        };
+        let Some(abi_handshake) = abi_handshake else {
             return Err(Error::new(
                 "VS0501",
                 format!(
                     "handshake plugin sai: cần `{}{}` (hoặc v1 tương thích), nhận `{dong}`",
                     protocol::ABI_HANDSHAKE_V2,
                     vis_plugin_abi::VIS_PLUGIN_ABI_V2
+                ),
+            ));
+        };
+        if abi_handshake != VIS_PLUGIN_ABI_V1 && abi_handshake != vis_plugin_abi::VIS_PLUGIN_ABI_V2
+        {
+            return Err(Error::new(
+                "VS0501",
+                format!(
+                    "ABI plugin từ handshake `{abi_handshake}` không hỗ trợ (cần `VIS_PLUGIN_ABI_V2={}` hoặc v1 tương thích)",
+                    vis_plugin_abi::VIS_PLUGIN_ABI_V2
+                ),
+            ));
+        }
+        if abi_export != abi_handshake {
+            return Err(Error::new(
+                "VS0501",
+                format!(
+                    "ABI plugin không nhất quán: export v{abi_export} ≠ handshake v{abi_handshake}"
                 ),
             ));
         }
@@ -137,6 +155,15 @@ impl PluginWasi {
                     "ABI plugin `{}` không hỗ trợ (cần `VIS_PLUGIN_ABI_V2={}` hoặc v1 tương thích)",
                     manifest.abi,
                     vis_plugin_abi::VIS_PLUGIN_ABI_V2
+                ),
+            ));
+        }
+        if manifest.abi != abi_export {
+            return Err(Error::new(
+                "VS0501",
+                format!(
+                    "ABI plugin không nhất quán: manifest abi={} ≠ export v{abi_export}",
+                    manifest.abi
                 ),
             ));
         }

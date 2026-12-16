@@ -43,7 +43,7 @@ impl Manifest {
 }
 
 /// Kiểm **trên byte wasm** trước khi chạy: magic/version, export `_start`, đúng một marker ABI.
-pub(crate) fn kiem_wasm_abi(wasm: &[u8]) -> Result<()> {
+pub(crate) fn kiem_wasm_abi(wasm: &[u8]) -> Result<u32> {
     let exports = doc_export(wasm)?;
     let mut abi: Option<u32> = None;
     let mut co_start = false;
@@ -81,7 +81,7 @@ pub(crate) fn kiem_wasm_abi(wasm: &[u8]) -> Result<()> {
             format!("ABI plugin v{abi} không hỗ trợ (cần `VIS_PLUGIN_ABI_V2={VIS_PLUGIN_ABI_V2}` hoặc v1 tương thích)"),
         ));
     }
-    Ok(())
+    Ok(abi)
 }
 
 /// Đọc bảng export của wasm (section 7) — LEB128 có kiểm biên, không panic.
@@ -578,10 +578,14 @@ impl Doc<'_> {
                         let file = self.chuoi()?;
                         self.cham()?; // ':' sau file
                                       // đọc 4 số
-                        let line = self.so_den_cham()? as u32;
-                        let col = self.so_den_cham()? as u32;
-                        let end_line = self.so_den_cham()? as u32;
-                        let end_col = self.so_den_cham()? as u32;
+                        let line = u32::try_from(self.so_den_cham()?)
+                            .map_err(|_| Error::new("VS0501", "span plugin: line vượt u32"))?;
+                        let col = u32::try_from(self.so_den_cham()?)
+                            .map_err(|_| Error::new("VS0501", "span plugin: col vượt u32"))?;
+                        let end_line = u32::try_from(self.so_den_cham()?)
+                            .map_err(|_| Error::new("VS0501", "span plugin: end_line vượt u32"))?;
+                        let end_col = u32::try_from(self.so_den_cham()?)
+                            .map_err(|_| Error::new("VS0501", "span plugin: end_col vượt u32"))?;
                         let mut e = Error::io(msg);
                         e.span = Some(vis_plugin_abi::PluginSpan {
                             file,
@@ -774,5 +778,19 @@ mod tests {
         assert!(msg.contains("VIS_PLUGIN_ABI_V2"));
         let v99 = wasm_export(&["_start", "vis_plugin_abi_v99"]);
         assert!(kiem_wasm_abi(&v99).is_err());
+    }
+    #[test]
+    fn st1197_span_tran_u32_va_kiem_abi_tra_so() {
+        // Span line = 2^32 phải Err thay vì cắt về 0.
+        let s = "r:2:1:78:1:61:4294967296:2:1:2:";
+        let e = giai_ma(s).expect_err("line vượt u32 phải lỗi");
+        assert!(format!("{e}").contains("line"), "{e}");
+        // kiem_wasm_abi trả số ABI đã đọc, không phải ().
+        let wasm = wasm_export(&["_start", "vis_plugin_abi_v2"]);
+        assert_eq!(kiem_wasm_abi(&wasm).unwrap(), 2);
+        let wasm1 = wasm_export(&["_start", "vis_plugin_abi_v1"]);
+        assert_eq!(kiem_wasm_abi(&wasm1).unwrap(), 1);
+        let trung = wasm_export(&["_start", "vis_plugin_abi_v1", "vis_plugin_abi_v2"]);
+        assert!(kiem_wasm_abi(&trung).is_err());
     }
 }
