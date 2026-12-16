@@ -352,14 +352,17 @@ echo
 
 # **ST-1243**: validate khoá nhúng sớm (fail trước build dài); env tự truyền xuống cargo
 # build visup (option_env + build.rs rerun-if-env-changed giữ fingerprint đúng).
-if [ -n "${VISUP_EMBEDDED_PUBKEY:-}" ]; then
-    case "$VISUP_EMBEDDED_PUBKEY" in
-        *[!0-9a-fA-F]*)
-            echo "vis-release: VISUP_EMBEDDED_PUBKEY phải là 64 hex (Ed25519 pubkey)" >&2; exit 2 ;;
-    esac
-    if [ "${#VISUP_EMBEDDED_PUBKEY}" -ne 64 ] || [ "$VISUP_EMBEDDED_PUBKEY" = "0000000000000000000000000000000000000000000000000000000000000000" ]; then
-        echo "vis-release: VISUP_EMBEDDED_PUBKEY phải đúng 64 hex và không toàn số 0" >&2; exit 2
-    fi
+# Chỉ khi build visup: danh sách đa-khoá (phẩy/khoảng trắng) được chấp nhận như sig.rs.
+if [ "$WITH_VISUP" -eq 1 ] && [ -n "${VISUP_EMBEDDED_PUBKEY:-}" ]; then
+    for _pk in $(printf '%s' "$VISUP_EMBEDDED_PUBKEY" | tr ',' ' '); do
+        case "$_pk" in
+            *[!0-9a-fA-F]*)
+                echo "vis-release: VISUP_EMBEDDED_PUBKEY mỗi khoá phải là 64 hex (Ed25519 pubkey)" >&2; exit 2 ;;
+        esac
+        if [ "${#_pk}" -ne 64 ] || [ "$_pk" = "0000000000000000000000000000000000000000000000000000000000000000" ]; then
+            echo "vis-release: VISUP_EMBEDDED_PUBKEY mỗi khoá phải đúng 64 hex và không toàn số 0" >&2; exit 2
+        fi
+    done
 fi
 
 if [ "$DRY_RUN" -eq 1 ]; then

@@ -16,7 +16,7 @@ dùng: bin/vis-release-assets --stage DIR --vsix FILE --out DIR [--channel stabl
                 mỗi nơi: 1 archive vis-<ver>-<triple> + 1 visup-<ver>-<triple>
                 (+ channel-stable.json visup-channel2 của host đó)
   --vsix FILE   viscript-<ver>.vsix có sẵn (đã pack --verify ở máy khác)
-  --out DIR     thư mục đích (đúng 13 file); đã tồn tại cần --force
+  --out DIR     thư mục đích (đúng 13 file; 14 khi --sign); đã tồn tại cần --force
   --channel     kênh phân phối (mặc định stable)
   --url-base    nếu đặt: url trong channel phải là <url-base>/<archive>
   --force       cho ghi đè thư mục đích chỉ chứa tên thuộc tập 13 asset
@@ -55,6 +55,7 @@ fi
 [ -n "$PYTHON" ] || { echo "vis-release-assets: không thấy python3/python" >&2; exit 2; }
 
 if [ "$SELFTEST" -eq 1 ]; then
+  unset VISUP_SIGN_KEY_FILE VISUP_EXPECTED_PUBKEY VISUP_SIGN_BACKEND
   TD="$(mktemp -d)" || { echo "vis-release-assets: self-test không tạo được thư mục tạm" >&2; exit 2; }
   trap 'rm -rf "$TD"' EXIT INT TERM
   "$PYTHON" - "$root" "$TD" <<'PYST'
@@ -166,8 +167,7 @@ PYCK
   grep -q "net-sig" "$TD/bad.err" || { echo "vis-release-assets: self-test âm tính thiếu thông điệp net-sig" >&2; cat "$TD/bad.err" >&2; exit 2; }
   # Ký ephemeral: seed CHỈ trong $TD (mktemp ngoài repo), không bao giờ vào cây repo.
   KEYF="$TD/sign.key"
-  "$PYTHON" -c "import secrets,sys; open(sys.argv[1],'w').write(secrets.token_hex(32)+'\n')" "$KEYF"
-  chmod 600 "$KEYF"
+  (umask 077; "$PYTHON" -c "import secrets,sys; open(sys.argv[1],'w').write(secrets.token_hex(32)+'\n')" "$KEYF")
   if ! VISUP_SIGN_KEY_FILE="$KEYF" "$0" --stage "$TD/stage" --vsix "$VSIX_GEN" --out "$TD/out-signed" --sign; then
     echo "vis-release-assets: self-test ký ephemeral thất bại" >&2
     exit 2
@@ -312,6 +312,8 @@ if sign and not _sign_key_file:
     fail('--sign cần env VISUP_SIGN_KEY_FILE (file seed hex 64 ký tự, ngoài repo, quyền 0600)')
 if _sign_key_file and not sign:
     fail('VISUP_SIGN_KEY_FILE đã đặt nhưng thiếu --sign (mâu thuẫn ý định) — thêm --sign hoặc bỏ env')
+if os.environ.get('VISUP_EXPECTED_PUBKEY', '').strip() and not sign:
+    fail('VISUP_EXPECTED_PUBKEY đã đặt nhưng thiếu --sign (mâu thuẫn ý định) — thêm --sign hoặc bỏ env')
 if sign:
     _real = os.path.realpath(_sign_key_file)
     _root_abs = os.path.realpath(root)
@@ -319,9 +321,9 @@ if sign:
         fail('VISUP_SIGN_KEY_FILE phải nằm NGOÀI gốc repo')
     if os.path.islink(_sign_key_file):
         fail('VISUP_SIGN_KEY_FILE không được qua symlink')
-    _st = os.lstat(_real)
     if not os.path.isfile(_real):
         fail(f'VISUP_SIGN_KEY_FILE không phải tệp thường: {_sign_key_file}')
+    _st = os.lstat(_real)
     if _st.st_mode & 0o077:
         fail('VISUP_SIGN_KEY_FILE phải có quyền 0600 (không group/other)')
     _txt = open(_real, encoding='utf-8').read().strip()
@@ -388,7 +390,7 @@ def _pure_selfcheck():
     v1_seed = bytes.fromhex('9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60')
     v1_pk, v1_sig = _ed_pure(v1_seed, b'')
     assert v1_pk.hex() == 'd75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a'
-    assert v1_sig.hex().startswith('e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155')
+    assert v1_sig.hex() == 'e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b'
 
 def _sign_bytes(seed, msg):
     # Trả (pubkey_raw, signature_raw). Ưu tiên `cryptography`; fallback pure (tự kiểm RFC).
