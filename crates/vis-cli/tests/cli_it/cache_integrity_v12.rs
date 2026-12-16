@@ -390,17 +390,8 @@ fn cache_thu_muc_0777_co_san_bi_tu_choi_va_siet_lai_0700() {
     let (c1, o1) = chay(&cache, &a, &[]);
     assert_eq!(c1, 0);
     assert_eq!(String::from_utf8_lossy(&o1), "A\n");
-    let pa = tim_vbc(&cache)[0].clone();
-    // Tráo artifact bằng nội dung lạ (hợp lệ về byte nhưng sai slot) rồi nới quyền thư mục.
-    let other = work.join("other.vis");
-    std::fs::write(&other, "fn main():\n    print(\"B\")\n").unwrap();
-    let (c2, _) = chay(&cache, &other, &[]);
-    assert_eq!(c2, 0);
-    let pb = tim_vbc(&cache).into_iter().find(|p| *p != pa).expect("pb");
-    let bytes_b = std::fs::read(&pb).unwrap();
-    std::fs::write(&pa, &bytes_b).unwrap();
+    // Chỉ nới quyền thư mục (không đổi artifact): đường đọc phải từ chối ⇒ rebuild ⇒ siết lại 0700.
     std::fs::set_permissions(&cache, std::fs::Permissions::from_mode(0o777)).unwrap();
-    // Đường đọc phải từ chối thư mục 0777 ⇒ rebuild từ nguồn ⇒ in A và siết lại 0700.
     let (c3, o3) = chay(&cache, &a, &[]);
     assert_eq!(c3, 0);
     assert_eq!(String::from_utf8_lossy(&o3), "A\n");

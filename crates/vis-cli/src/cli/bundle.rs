@@ -467,7 +467,7 @@ fn giai_nen(goi: &GoiNguon, root: &Path) -> Result<(), String> {
 }
 
 fn usage_text() -> &'static str {
-    "dùng: vis bundle <tệp.vis|tệp.vish> [-o <ra.visb>] [--force]\n  \
+    "dùng: vis bundle <tệp.vis|tệp.vish> [-o|--out <ra.visb>] [--force]\n  \
      vi   vis bundle --verify <gói.visb>   kiểm toàn vẹn (sha256/định dạng), không chạy\n  \
      vi   vis bundle --list <gói.visb>     liệt kê `<rel>\\t<số byte>` từng tệp\n  \
      đóng gói cả đồ thị module (kể cả `use pkg/...` + vis.lock) thành một tệp `.visb`\n  \

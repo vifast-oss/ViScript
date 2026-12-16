@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use vis_syntax::{Elem, Kind, Mode, NodeKind};
 
 fn usage_text() -> &'static str {
-    "dùng: vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only]"
+    "dùng: vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] [--module <tên>]"
 }
 
 fn usage() -> ExitCode {

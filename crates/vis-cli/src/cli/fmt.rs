@@ -79,7 +79,7 @@ fn dem_lech_thut_le(text: &str) -> Option<usize> {
 
 fn usage_fmt_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis fmt <tệp|thư-mục> | vis fmt --write <tệp|thư-mục…> | vis fmt --check [--json|--list|--diff|--stat] <tệp|thư-mục…> | vis fmt --indent-report <tệp|thư-mục…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command] | vis lsp --stdio | vis pkg add|install|list");
+    s.push_str("dùng: vis fmt <tệp|thư-mục> | vis fmt --write <tệp|thư-mục…> | vis fmt --check [--json|--list|--diff|--stat] <tệp|thư-mục…> | vis fmt --indent-report <tệp|thư-mục…> | vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command]");
     s.push('\n');
     s.push_str("  vis fmt --stdin [--check [--json|--list|--diff|--stat]] [--mode script|command]: đọc UTF-8 từ stdin, in bản đã định dạng ra stdout; --mode chọn script (mặc định) hoặc command (buffer .vish); --check không in gì, thoát 0 (đã đúng) / 1 (cần sửa) / 2 (lỗi cú pháp); không nhận tệp");
     s.push('\n');

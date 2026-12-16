@@ -52,6 +52,41 @@ fn help_run_noi_dung_mac_dinh_bat_siet() {
 }
 
 #[test]
+fn help_run_doc_test_bundle_co_du_co_moi() {
+    let (_, o_run, _) = chay(&["run", "--help"]);
+    assert!(o_run.contains("-e <mã>"), "run --help thiếu -e: {o_run}");
+    assert!(
+        o_run.contains("--no-extern"),
+        "run --help thiếu --no-extern: {o_run}"
+    );
+    let (_, o_doc, _) = chay(&["doc", "--help"]);
+    assert!(
+        o_doc.contains("--module <tên>"),
+        "doc --help thiếu --module: {o_doc}"
+    );
+    let (_, o_test, _) = chay(&["test", "--help"]);
+    assert!(
+        o_test.contains("--cap <spec>"),
+        "test --help thiếu --cap: {o_test}"
+    );
+    let (_, o_fmt, _) = chay(&["fmt", "--help"]);
+    assert!(
+        !o_fmt.contains("vis pkg add|install"),
+        "fmt --help còn đuôi lạc: {o_fmt}"
+    );
+    let (_, o_bun, _) = chay(&["bundle", "--help"]);
+    assert!(
+        o_bun.contains("-o|--out"),
+        "bundle --help thiếu --out: {o_bun}"
+    );
+    let (_, o_all, _) = chay(&["--help"]);
+    assert!(
+        o_all.contains("-p/--package <tên>") && o_all.contains("--offline"),
+        "help tổng thiếu cờ workspace: {o_all}"
+    );
+}
+
+#[test]
 fn doi_so_chuong_trinh_sau_gach_gach_khong_bi_nuot() {
     // `-- --help` sau tên tệp là đối số của chương trình, không phải trợ giúp của vis:
     // vis phải báo thiếu tệp/không đọc được như cũ, không in usage tổng exit 0.
@@ -115,8 +150,24 @@ fn help_tong_va_pkg_du_option_thuc() {
         "help pkg không được lặp list/tree: {o2}"
     );
     assert!(
-        o2.contains("vis pkg pack [-o <tệp>] [--dry-run]"),
-        "help pkg thiếu pack --dry-run: {o2}"
+        o2.contains("vis pkg pack [-o|--out <tệp>] [--dry-run] [--sign-key <tệp>]"),
+        "help pkg thiếu pack --dry-run/--out/--sign-key: {o2}"
+    );
+    assert!(
+        o2.contains("vis pkg verify [--require-sig|--allow-unsigned-local] [--registry-key <tệp>]"),
+        "help pkg thiếu verify flags: {o2}"
+    );
+    assert!(
+        o2.contains("vis pkg outdated [--json]"),
+        "help pkg thiếu outdated --json: {o2}"
+    );
+    assert!(
+        o2.contains("vis pkg lock [--dry-run] [--registry <dir|url>]"),
+        "help pkg thiếu lock --dry-run/--registry: {o2}"
+    );
+    assert!(
+        o2.contains("vis pkg sync [--locked|--frozen|--offline] [--verify-store|--dry-run]"),
+        "help pkg thiếu sync flags: {o2}"
     );
     assert!(
         o2.contains("vis pkg gc [--dry-run] [--root <dir>]"),

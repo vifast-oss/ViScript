@@ -635,7 +635,7 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
             ),
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
         },
-        // **ST-787**: phủ nốt 17 mã còn thiếu ⇒ `--long` có mặt cho **cả 57** mã
+        // **ST-787**: phủ nốt 17 mã còn thiếu ⇒ `--long` có mặt cho **cả 59** mã
         // (`vis explain --list` là nguồn đếm; test `explain_long_phu_du_57_ma`).
         "VS0102" => match lang {
             Lang::Vi => (
@@ -938,7 +938,7 @@ pub struct ExplainHelp {
     pub book: String,
 }
 
-/// Trợ giúp `vis explain` cho `lang` (vi/en/ja) — nguồn duy nhất của 3 ngôn ngữ.
+/// Trợ giúp `vis explain` cho `lang` (vi/en/ja) — nguồn chính; zh/ko ở `explain_zh_ko.rs`.
 pub fn explain_help(lang: Lang) -> ExplainHelp {
     let khoi = BLOCKS_RESERVED.len();
     let ma = all_codes().count();

@@ -48,12 +48,14 @@ pub fn chay_cap1(lenh: &str, args: &[String], net: &mut dyn NetHost) -> Result<(
 }
 
 pub(crate) fn dung() -> &'static str {
-    "dùng: vis add <spec> [--dev] [--path <dir>] [--url <url>] [--as <alias>] [--registry <dir|url>] | \
-     vis remove <tên> | vis sync [--locked|--frozen|--offline] [--verify-store|--dry-run] | \
-     vis update [<tên>] [--dry-run] | vis pkg lock|sync [--registry <dir|url>] | \
-     vis pkg list|tree [--json] | vis pkg verify|outdated | \
-     vis pkg gc [--dry-run] [--root <dir>] | vis pkg pack [-o <tệp>] [--dry-run] | \
-     vis pkg publish|vendor|keygen [tuỳ chọn]"
+    "dùng: vis add <spec> [--dev] [--path <dir>] [--url <url>] [--as <alias>] [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] | \
+     vis remove <tên> [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] | \
+     vis sync [--locked|--frozen|--offline] [--verify-store|--dry-run] [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] | \
+     vis update [<tên>] [--dry-run] [--registry <dir|url>] [--registry-key <tệp>] [--require-sig|--allow-unsigned-local] | \
+     vis pkg lock [--dry-run] [--registry <dir|url>] | vis pkg sync [--locked|--frozen|--offline] [--verify-store|--dry-run] [--registry <dir|url>] | \
+     vis pkg list|tree [--json] | vis pkg verify [--require-sig|--allow-unsigned-local] [--registry-key <tệp>] | vis pkg outdated [--json] | \
+     vis pkg gc [--dry-run] [--root <dir>] | vis pkg pack [-o|--out <tệp>] [--dry-run] [--sign-key <tệp>] | \
+     vis pkg publish [--sign-key <tệp>]|vendor|keygen [-o|--out <tệp>] [tuỳ chọn]"
 }
 
 pub(crate) fn chay(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
@@ -638,12 +640,6 @@ fn lenh_sync(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     }
     let (_da, kq) = nguon::giai_moi(&cwd, &tc, net)?;
     if tc.dry_run {
-        if tc.verify_store {
-            return Err(
-                "`sync` không nhận đồng thời `--dry-run` và `--verify-store` — chọn một"
-                    .to_string(),
-            );
-        }
         println!(
             "(dry-run) sẽ đồng bộ {} gói — không ghi vis.lock/store",
             kq.khoa.goi.len()

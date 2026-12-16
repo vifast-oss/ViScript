@@ -9,7 +9,7 @@ use super::*;
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--timeout <ms>] [--json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [--lang vi|en|ja|zh|ko] [thư mục|tệp]");
+    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--cap <spec>] [--timeout <ms>] [--json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [--lang vi|en|ja|zh|ko] [thư mục|tệp]");
     s.push('\n');
     s.push_str("  --filter <substr>: chỉ chạy ca có tên `test fn` hoặc đường dẫn hiển thị chứa <substr> (phân biệt hoa/thường); chuỗi rỗng hoặc không khớp ⇒ `1..0`, exit 0
   --list: chỉ in tên các ca đã chọn (mỗi dòng), không chạy; --list --json in {{\"tests\":[…]}}.");
