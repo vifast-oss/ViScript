@@ -3,10 +3,7 @@
 
 [Tiếng Việt](../thu-vien-chuan.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
-`main` 在 ST-975/VD-922 后为 **29 个模块中的 461 个函数**。发行版 `v0.7.0` 已冻结公开标准库 API，为 **29 个模块中的 457 个函数**（新增 `std/bit`、`std/term`，包含 `fs.read_raw`/`write_raw`、`proc.run_out`/`run_with_out` + `ProcOut`、流式 I/O、Windows CSPRNG；此前 `v0.6.0` 发行版为 27 个模块 420 个函数）。
-完整签名列表在仓库中生成到 `agent/API-STD.txt`，Web
-[参考页面](https://viscript.vifast.org/zh/guide/reference)
-带有过滤框呈现该列表。
+`main`（`v0.8.0`）的标准库 API 包含 **29 个模块、461 个函数**。`v0.7.0` 将公开 API 冻结为 457 个函数/29 个模块；`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes`，并移除 `path.is_abs`（请使用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 
 模块将 `std.*` 命名空间分组：参数、集合、字符串、
 数字、时间、IO、文件系统、网络、进程、SQLite、JSON/TOML、

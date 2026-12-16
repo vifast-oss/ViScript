@@ -181,9 +181,7 @@ vis = "0.8.0"     # hoặc "stable" / "beta" / "nightly"
   hoặc khoá nhúng lúc build `VISUP_EMBEDDED_PUBKEY`) thì
   `install`/`update`/`check`/`self update` (đường manifest) từ chối **trước khi tải**; cửa thoát
   duy nhất là `--allow-unsigned` tường minh kèm cảnh báo (có khoá thì cờ vô hiệu — vẫn xác minh).
-  Bản phát hành `v0.8.0` đã nhúng khoá công khai (`+embedded-key 6b8cd006…` trong `visup --version`);
-  build dev/cục bộ không nhúng khoá sẽ fail-closed trừ khi truyền `--key` hoặc `--allow-unsigned`.
-  duy nhất là `--allow-unsigned` tường minh kèm cảnh báo (có khoá thì cờ vô hiệu — vẫn xác minh).
+  Bản build có thể nhúng khoá công khai phát hành (nhận biết qua marker `+embedded-key ...` trong `visup --version`); build dev/cục bộ không nhúng khoá sẽ fail-closed trừ khi truyền `--key` hoặc `--allow-unsigned`.
   Proxy tự động (`auto_install`) đọc `VISUP_ALLOW_UNSIGNED=1` thay cờ; lệnh gõ tay không nhận env
   này. `install.sh`/`install.ps1` truyền `--allow-unsigned` tường minh ở bước toolchain **chỉ khi**
   visup bootstrap chưa có khoá nhúng (dò marker `(+embedded-key …)` trong `visup --version`);

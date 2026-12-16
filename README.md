@@ -192,7 +192,7 @@ Mọi lỗi biên dịch hay runtime đều có mã `VSxxxx` rõ ràng:
 bai.vis:3:7: error VS0414: toán tử `+`: `str` và `int` không cùng kiểu/đơn vị
 ```
 
-Tra cứu giải thích chi tiết (hỗ trợ tiếng Việt, English, 日本語):
+Tra cứu giải thích chi tiết (hỗ trợ tiếng Việt, English, 日本語, 中文, 한국어):
 
 ```sh
 vis explain VS0412

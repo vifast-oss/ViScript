@@ -3,9 +3,7 @@
 
 [Tiếng Việt](../thu-vien-chuan.md) · [English](../en/stdlib-overview.md) · **日本語** · [简体中文](../zh/stdlib-overview.md) · [한국어](../ko/stdlib-overview.md)
 
-`main`（`v0.8.0`）は**29モジュール461関数**です（`v0.7.0` は457で凍結。0.8.0 で `proc.spawn_with` と4関数を追加、`path.is_abs` を削除）。リリース`v0.7.0`では**29モジュール457関数**に固定されました（`std/bit`・`std/term` を追加、`fs.read_raw`/`write_raw`、`proc.run_out`/`run_with_out` + `ProcOut`、ストリーミングI/O、Windows CSPRNG を含む。前リリース`v0.6.0`は27モジュール420関数）。完全なシグネチャ一覧は
-リポジトリの`agent/API-STD.txt`に生成され、Webの[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)が
-フィルター付きで表示します。
+`main`（`v0.8.0`）における標準ライブラリ API は **29 モジュール 461 関数**である。`v0.7.0` は 457 関数/29 モジュールで公開 API を凍結し、`v0.8.0` では `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes` を追加し、`path.is_abs` を削除した（`path.is_absolute` を使用）。完全なシグネチャ一覧はリポジトリの `agent/API-STD.txt` に生成され、Web の[リファレンスページ](https://viscript.vifast.org/ja/guide/reference)でフィルタ付きで参照できる。
 
 モジュールは`std.*`名前空間をグループ化します：引数、コレクション、文字列、数値、時間、IO、ファイルシステム、
 ネットワーク、プロセス、SQLite、JSON/TOML、正規表現、暗号ヘルパーなど。失敗しうる関数は`Result[T, Error]`を返します。

@@ -137,7 +137,7 @@ vis explain VS0412   # 解释某个错误码
 vis run x.vis        # 在 VM 上运行</code></pre>
 </section>
 <section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">标准库 - 29 个模块，461 个函数</h2>
-<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.7.0</code>（<code>ST-880d</code>/<code>VD-909</code>；<code>API-STD = 461</code> 个函数 / 29 个模块；<code>v0.4.0</code> 版本冻结了 318 个函数）生成。点击模块即可展开；在筛选框中输入可只显示匹配的函数。完整规范与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
+<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.8.0</code>（<code>API-STD = 461</code> 个函数 / 29 个模块；<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）生成。点击模块即可展开；在筛选框中输入可只显示匹配的函数。完整规范与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
 <div class="api-groups">
 <details class="api-group" data-module="std.args" id="std-args">
 <summary><span>std.args</span><small>2 个函数</small></summary>
@@ -146,7 +146,7 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="args.parse (list[str], list[str]) -&gt; result[json, error]"><code>args.parse</code><span class="api-sig">(list[str], list[str]) -&gt; Result[Json, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std.base64" id="std-base64">
-<summary><span>std.base64</span><small>6 个函数</small></summary>
+<summary><span>std.base64</span><small>8 个函数</small></summary>
 <ul class="api-list">
 <li data-search="base64.decode (str) -&gt; result[list[int], error]"><code>base64.decode</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
 <li data-search="base64.decode_bytes (str) -&gt; result[bytes, error]"><code>base64.decode_bytes</code><span class="api-sig">(str) -&gt; Result[bytes, Error]</span></li>
@@ -169,7 +169,7 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="bit.ushr (int, int) -&gt; result[int, error]"><code>bit.ushr</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std.bytes" id="std-bytes">
-<summary><span>std.bytes</span><small>24 个函数</small></summary>
+<summary><span>std.bytes</span><small>25 个函数</small></summary>
 <ul class="api-list">
 <li data-search="bytes.concat (bytes, bytes) -&gt; bytes"><code>bytes.concat</code><span class="api-sig">(bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.ends_with (bytes, bytes) -&gt; bool"><code>bytes.ends_with</code><span class="api-sig">(bytes, bytes) -&gt; bool</span></li>
@@ -358,7 +358,7 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="json.set_pointer (json, str, json) -&gt; result[json, error]"><code>json.set_pointer</code><span class="api-sig">(Json, str, Json) -&gt; Result[Json, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std.list" id="std-list">
-<summary><span>std.list</span><small>54 个函数</small></summary>
+<summary><span>std.list</span><small>55 个函数</small></summary>
 <ul class="api-list">
 <li data-search="list.all (list[t], fn(t) -&gt; bool) -&gt; bool"><code>list.all</code><span class="api-sig">(list[T], fn(T) -&gt; bool) -&gt; bool</span></li>
 <li data-search="list.any (list[t], fn(t) -&gt; bool) -&gt; bool"><code>list.any</code><span class="api-sig">(list[T], fn(T) -&gt; bool) -&gt; bool</span></li>
@@ -506,7 +506,7 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="net.write (str, str) -&gt; result[(), error]"><code>net.write</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std.path" id="std-path">
-<summary><span>std.path</span><small>17 个函数</small></summary>
+<summary><span>std.path</span><small>16 个函数</small></summary>
 <ul class="api-list">
 <li data-search="path.ancestors (str) -&gt; list[str]"><code>path.ancestors</code><span class="api-sig">(str) -&gt; list[str]</span></li>
 <li data-search="path.basename (str) -&gt; str"><code>path.basename</code><span class="api-sig">(str) -&gt; str</span></li>
@@ -526,7 +526,7 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="path.with_stem (str, str) -&gt; str"><code>path.with_stem</code><span class="api-sig">(str, str) -&gt; str</span></li>
 </ul></details>
 <details class="api-group" data-module="std.proc" id="std-proc">
-<summary><span>std.proc</span><small>7 个函数</small></summary>
+<summary><span>std.proc</span><small>8 个函数</small></summary>
 <ul class="api-list">
 <li data-search="proc.exit (int) -&gt; never"><code>proc.exit</code><span class="api-sig">(int) -&gt; never</span></li>
 <li data-search="proc.pid () -&gt; int"><code>proc.pid</code><span class="api-sig">() -&gt; int</span></li>

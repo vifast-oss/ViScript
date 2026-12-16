@@ -190,11 +190,11 @@ fn main():
       </article>
       <article>
         <h3>HTTP server keep-alive + <code>proc.spawn_with</code></h3>
-        <p>HTTP/1.1 server hỗ trợ keep-alive/chunked/pipelining có trần; <code>proc.spawn_with</code> kiểm soát timeout/idle/stderr và kill process-group.</p>
+        <p>HTTP/1.1 server hỗ trợ keep-alive/chunked/pipelining có trần; <code>proc.spawn_with</code> kiểm soát timeout/idle/stderr và kết thúc process-group.</p>
       </article>
       <article>
         <h3>Thư viện chuẩn 461 hàm / 29 module</h3>
-        <p><code>std/bit</code>, <code>std/term</code>, streaming I/O, <code>proc.spawn_with</code>, <code>bench fn</code>/<code>vis bench</code>, HTTP keep-alive/chunked.</p>
+        <p>So với <code>v0.7.0</code> (457), <code>v0.8.0</code> bổ sung <code>proc.spawn_with</code>, <code>bytes.get</code>, <code>list.get_or</code>, <code>base64.encode_bytes</code>, <code>base64.decode_bytes</code> và loại bỏ <code>path.is_abs</code> (dùng <code>path.is_absolute</code>).</p>
       </article>
       <article>
         <h3>Nâng cấp 0.7 → 0.8.0 rõ ràng</h3>
