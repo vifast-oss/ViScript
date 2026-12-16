@@ -350,10 +350,27 @@ echo -n "vis-release: lệnh: $CARGO"
 for a in "${build_args[@]}"; do echo -n " $a"; done
 echo
 
+# **ST-1243**: validate khoá nhúng sớm (fail trước build dài); env tự truyền xuống cargo
+# build visup (option_env + build.rs rerun-if-env-changed giữ fingerprint đúng).
+if [ -n "${VISUP_EMBEDDED_PUBKEY:-}" ]; then
+    case "$VISUP_EMBEDDED_PUBKEY" in
+        *[!0-9a-fA-F]*)
+            echo "vis-release: VISUP_EMBEDDED_PUBKEY phải là 64 hex (Ed25519 pubkey)" >&2; exit 2 ;;
+    esac
+    if [ "${#VISUP_EMBEDDED_PUBKEY}" -ne 64 ] || [ "$VISUP_EMBEDDED_PUBKEY" = "0000000000000000000000000000000000000000000000000000000000000000" ]; then
+        echo "vis-release: VISUP_EMBEDDED_PUBKEY phải đúng 64 hex và không toàn số 0" >&2; exit 2
+    fi
+fi
+
 if [ "$DRY_RUN" -eq 1 ]; then
     echo "vis-release: dry-run — release-bins: ${BINS[*]}; KHÔNG có test-child; EXE_EXT='${EXE_EXT}'; with-visup=${WITH_VISUP}"
     if [ "$WITH_VISUP" -eq 1 ]; then
         echo "vis-release: sẽ build visup: cargo build --release -p vis-up --features net-sig --bin visup"
+        if [ -n "${VISUP_EMBEDDED_PUBKEY:-}" ]; then
+            echo "vis-release: VISUP_EMBEDDED_PUBKEY=set (${VISUP_EMBEDDED_PUBKEY:0:8}…)"
+        else
+            echo "vis-release: VISUP_EMBEDDED_PUBKEY=unset (không nhúng khoá; manifest cần --key/--allow-unsigned)"
+        fi
     fi
     exit 0
 fi

@@ -176,14 +176,21 @@ pub fn thu_thap_khoa(cli_keys: &[String]) -> Vec<String> {
         }
     }
     if let Some(v) = option_env!("VISUP_EMBEDDED_PUBKEY") {
-        for part in v.split(|c: char| c == ',' || c.is_whitespace()) {
-            let t = part.trim();
-            if !t.is_empty() && parse_pubkey_hex(t).is_ok() {
-                them(t);
-            }
+        for t in khoa_nhung_tu(v) {
+            them(&t);
         }
     }
     out
+}
+
+/// **ST-1243** — khoá nhúng từ env lúc build: tách phẩy/khoảng trắng, chỉ giữ phần parse
+/// được (placeholder hỏng bị bỏ qua, không mở đường tắt vì caller vẫn fail-closed khi rỗng).
+pub fn khoa_nhung_tu(v: &str) -> Vec<String> {
+    v.split(|c: char| c == ',' || c.is_whitespace())
+        .map(str::trim)
+        .filter(|t| !t.is_empty() && parse_pubkey_hex(t).is_ok())
+        .map(ToString::to_string)
+        .collect()
 }
 
 /// **ST-1221** — giá trị env bật/thắt hạ cấp unsigned: `1|true|yes|on` (không hoa thường).
@@ -250,6 +257,15 @@ mod tests {
         assert!(kiem_neo_manifest(&[], true).is_ok());
         assert!(kiem_neo_manifest(&["1".repeat(64)], false).is_ok());
         assert!(kiem_neo_manifest(&["1".repeat(64)], true).is_ok());
+    }
+
+    #[test]
+    fn st1243_khoa_nhung_tu_loc_phan_hong() {
+        let ok = "1".repeat(64);
+        let zero = "0".repeat(64);
+        let got = khoa_nhung_tu(&format!("{ok}, {zero} khong-phai-hex {ok}"));
+        assert_eq!(got, vec![ok.clone(), ok]);
+        assert!(khoa_nhung_tu("").is_empty());
     }
 
     #[test]
