@@ -398,10 +398,17 @@ pub fn thuoc(a: Value, b: Value, span: Span) -> vis_core::trap::R<Value> {
         Value::Str(s) => match &a {
             Value::Str(sub) => s.contains(sub.as_str()),
             _ => {
-                return Err(trap(
+                return Err(trap_dich(
                     RT,
                     format!("`in` trên `str` cần vế trái `str`, được `{}`", a.show()),
                     span,
+                    vis_diag::MsgId::ArgTypeMismatch,
+                    [
+                        "in".to_string(),
+                        "1".to_string(),
+                        "str".to_string(),
+                        a.show(),
+                    ],
                 ))
             }
         },
@@ -414,21 +421,35 @@ pub fn thuoc(a: Value, b: Value, span: Span) -> vis_core::trap::R<Value> {
                 }
             }
             _ => {
-                return Err(trap(
+                return Err(trap_dich(
                     RT,
                     format!("`in` trên range cần vế trái `int`, được `{}`", a.show()),
                     span,
+                    vis_diag::MsgId::ArgTypeMismatch,
+                    [
+                        "in".to_string(),
+                        "1".to_string(),
+                        "int".to_string(),
+                        a.show(),
+                    ],
                 ))
             }
         },
         other => {
-            return Err(trap(
+            return Err(trap_dich(
                 RT,
                 format!(
                     "`in` không hỗ trợ `{}` (cần list/set/map/str/range)",
                     other.show()
                 ),
                 span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    "in".to_string(),
+                    "2".to_string(),
+                    "list/set/map/str/range".to_string(),
+                    other.show(),
+                ],
             ))
         }
     }))
