@@ -11,7 +11,7 @@ use super::proto::{SendValue, TaskErr, TaskId};
 /// **Prototype proxy completion (VS3-3b/W5)** — bảng kết quả theo `TaskId`, để evaluator
 /// `await` mà không cần `Rc<Task>`. Worker công bố kết quả ngay khi task xong (W>1);
 /// `join` công bố nốt phần còn lại (W=1, task bị huỷ trước khi chạy). Bảng chỉ chứa
-/// `SendValue`/`String` — `Send + Sync`, không shared mutable heap của ngôn ngữ.
+/// `SendValue`/`TaskErr` — `Send + Sync`, không shared mutable heap của ngôn ngữ.
 ///
 /// **Chưa nối evaluator.** Một board dùng cho một pool; `wait_timeout` chỉ dành cho
 /// **main thread** (worker không được block chờ worker khác — evaluator phải `yield`).

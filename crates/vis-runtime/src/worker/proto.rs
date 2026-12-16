@@ -420,7 +420,7 @@ impl ToSend for vis_core::value::Value {
     }
 }
 
-/// Lỗi của worker pool (không phải lỗi task; task trả `Err(String)` trong outcome).
+/// Lỗi của worker pool (không phải lỗi task; task trả `Err(TaskErr)` trong outcome, `Raw` khi là chuỗi).
 #[doc(hidden)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum WorkerError {

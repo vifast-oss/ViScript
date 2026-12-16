@@ -363,7 +363,7 @@ vis explain --list --json
   `check`/`run` (ST-825) và `cause`/`fix` của
   `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
   env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
-  (`explain`: ST-796; `check`: ST-792). Với 36 mẫu `MsgId` (69 điểm phát runtime gắn `.dich()`: `value_ops.rs` 19/19, `kiem_sig`
+  (`explain`: ST-796; `check`: ST-792). Với 36 mẫu `MsgId` (70 điểm phát runtime gắn `.dich()`: `value_ops.rs` 19/19, `kiem_sig`
   arity/sai kiểu 2, `overflow()` VS0507 1, 14 điểm chia/lấy dư VS0502, `TaskFailed` VS0506 2, `SendClosed` VS0504 6,
   `DeadlockKind` VS0505 6, `BudgetExceeded` VS0510 3, `SafetyFuel`/`DeadlineExceeded` VS0511/12 2, `CrossWorkerWrite` VS0509 3, `NotSendable` VS0508 8, `AssertFailed` (assert/assert_err) 2, `AssertDiff` 2), `message` của `check`/`run` (và `repl`/`bundle`/`doc`) được dịch;
   biến thể chưa có mẫu ở non-Vi dùng câu ngắn sổ mã (mất chi tiết), còn `vi` giữ nguyên câu gốc (`VD-858`).

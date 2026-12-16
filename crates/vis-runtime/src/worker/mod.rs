@@ -11,7 +11,7 @@
 //! `vis run` vẫn dùng `Scheduler` một luồng. `Value::Task(Rc<Task>)` **không đổi** (B5) — `TaskId`
 //! là handle mới cho worker pool; W1 sẽ thay handle trong `Value` khi tích hợp.
 //!
-//! Task chạy dưới dạng closure `FnOnce(&mut WorkerCtx) -> Result<SendValue, String> + Send`;
+//! Task chạy dưới dạng closure `FnOnce(&mut WorkerCtx) -> Result<SendValue, TaskErr> + Send`;
 //! `SendValue` là dạng Sendable của dữ liệu (không có `Rc`/`RefCell`). Đây là mô hình worker
 //! thật nhưng chưa nối vào evaluator ViScript (W1 hook).
 
