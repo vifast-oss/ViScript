@@ -531,7 +531,9 @@ fn client_cham_khong_chan_client_nhanh() {
             }
         }
     };
-    a.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    // **ST-1227**: 30s (trước 5s) — gate chạy tải cao từng làm socket này hết hạn đọc
+    // (`read_to_end` rỗng ⇒ status 0) dù server không có read-timeout riêng.
+    a.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
     // Nửa header: cố ý chưa có `\r\n\r\n`.
     a.write_all(b"GET /a HTTP/1.1\r\nHost: 127.0.0.1\r\n")
         .unwrap();
@@ -551,7 +553,9 @@ fn client_cham_khong_chan_client_nhanh() {
         String::from_utf8_lossy(&b)
     );
     assert_eq!(than(&b), "ok");
-    assert!(mat < Duration::from_millis(300), "B bị chặn {mat:?}");
+    // 5s thay 300ms: ý đồ là "B xong khi A chưa gửi nốt" (server tuần tự sẽ treo vô hạn),
+    // không phải mốc hiệu năng — tránh flaky khi máy tải cao.
+    assert!(mat < Duration::from_secs(5), "B bị chặn {mat:?}");
     let _ = a.write_all(b"Connection: close\r\n\r\n");
     let mut ra = Vec::new();
     let _ = a.read_to_end(&mut ra);
