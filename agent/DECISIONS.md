@@ -12950,3 +12950,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
     chữ ký bắt buộc, migration guide 0.7→0.8; 3-OS gate + soak/fuzz + `vis-diff 100k lech=0` +
     WASI + VSIX/web rồi mới tag/Release `v0.8.0`; sau `0.8` đóng băng API/format/diagnostics
     tiến tới `1.0`.
+
+### VD-928 — A0 chốt 2026-12-16: **không làm `vis migrate`** và **bỏ qua tương thích 0.7**
+
+- Bối cảnh: chủ dự án xác nhận chưa có người dùng bản 0.7 nào cần chuyển đổi tự động.
+- Quyết định: **không** triển khai `vis migrate --from 0.7` (huỷ phần 0.8-E/0.8-C liên quan);
+  hướng dẫn sửa tay `vis.toml` trong `docs/nang-cap-0.7-len-0.8.md` §1 là đủ. Tiếp tục ưu tiên
+  dọn nợ/kiến trúc/công thái học `v0.8.0` theo `VD-927`; mọi quyết định phá vỡ 0.7 không cần shim.

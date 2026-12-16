@@ -1,9 +1,9 @@
 # Nâng cấp từ `0.7` lên `0.8` (bản nháp sống)
 
 `v0.8.0` là bản **sạch nợ và chín công thái học** trước `1.0` theo `VD-927`: phá vỡ tương thích
-`0.7` được phép khi nó bỏ mã tương thích cũ; không giữ shim runtime lâu dài (tối đa
-`vis migrate --from 0.7` tạm thời nếu cần, xoá ở `0.9`). Trang này gom các thay đổi hành vi
-đã land trên `main` sau `v0.7.0`; mục nào chưa land ghi rõ *(kế hoạch)*.
+`0.7` được phép khi nó bỏ mã tương thích cũ; **không giữ shim hay lệnh `vis migrate`** (A0 chốt
+2026-12-16: chưa có người dùng cũ nên sửa tay `vis.toml`/dự án trực tiếp). Trang này gom các
+thay đổi hành vi đã land trên `main` sau `v0.7.0`; mục nào chưa land ghi rõ *(kế hoạch)*.
 
 ## 1. `vis.toml` — bỏ trường legacy
 
@@ -67,4 +67,4 @@ mơ hồ và đã có `registry`/`url` thay thế.
 
 - `vis check --json` schema v2: thêm `"schema_version":2` đầu object (các khoá cũ giữ nguyên).
 - Cache v3 đã bỏ MAC lớp 2; còn lại: kiểm biên/hash/quyền (đã có nền ST-396/ST-907).
-- MsgId phủ đủ mã + 5 ngôn ngữ; chữ ký Ed25519 bắt buộc cho release/sparse; `vis migrate --from 0.7`.
+- MsgId phủ đủ mã + 5 ngôn ngữ; chữ ký Ed25519 bắt buộc cho release/sparse. **Không làm `vis migrate`** (A0 chốt 2026-12-16: chưa có người dùng 0.7 cần shim; hướng dẫn sửa tay ở §1).

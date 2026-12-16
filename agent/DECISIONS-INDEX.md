@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-927`, 2026-12-16). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **916** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **917** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -930,3 +930,4 @@
 | VD-925 | Sửa lặt vặt và cứng hoá lưới test ST-984: pid tmp publish, staging vendor, `sua_toml` create_new, HTTP HEAD CL 0, test chẩn đoán/locale/proc.run và alias clippy (Agent 2, 2026-12-16) | đã chốt | 12835 |
 | VD-926 | Chốt sóng cứng hoá hậu `v0.7.0` ST-993..1166 (R185): 172 ID / 185 commit ST, siết đúng đắn-bảo-mật-IO có trần/HTTP/TOML/LSP/gói/chẩn đoán, cổng `gate --fast` + `vis-diff 100k lech=0` (Agent 2, 2026-12-16) | đã chốt | 12868 |
 | VD-927 | Định hướng `v0.8.0`: bản sạch nợ và chín công thái học trước `1.0` (Agent 0, 2026-12-16) | đã chốt | 12910 |
+| VD-928 | A0 chốt 2026-12-16: **không làm `vis migrate`** và **bỏ qua tương thích 0.7** | đã chốt | 12954 |
