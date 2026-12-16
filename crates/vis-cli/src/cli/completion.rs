@@ -89,6 +89,7 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--force",
             "--out",
             "-o",
+            "--lang",
             "-p",
             "--package",
             "--offline",

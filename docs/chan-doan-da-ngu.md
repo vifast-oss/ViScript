@@ -23,7 +23,8 @@
 - `vis explain VS0412 --lang en` và `--list --lang ja` đã chạy; đây là **tra cứu sổ mã**,
   không phải chẩn đoán của một chương trình cụ thể.
 - Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **27 mẫu**); renderer dịch **mẫu** đã biết
-  cho `check`/`run` (TAP + JSON) và `vis repl` (ST-1216), nay **38 điểm** runtime gọi `.dich()` (`value_ops.rs` 19/19 + `kiem_sig` arity/sai kiểu 2 +
+  cho `check`/`run` (TAP + JSON), `vis repl` (ST-1216) và chẩn đoán lúc đóng gói của `vis bundle`
+  (ST-1217), nay **38 điểm** runtime gọi `.dich()` (`value_ops.rs` 19/19 + `kiem_sig` arity/sai kiểu 2 +
   `overflow()` VS0507 1 + 14 điểm chia/lấy dư VS0502 `DivByZero` + `TaskFailed` VS0506 2 điểm; ST-1215 giữ chi tiết gốc); biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã theo ngôn ngữ
   (mất chi tiết), fallback tiếng Việt nguyên văn khi `vi`.
 - `vis check --json --with-help` khi fallback có thể trộn `message` tiếng Việt với

@@ -21,22 +21,29 @@ fn tam(tag: &str) -> PathBuf {
     d
 }
 
-fn chay(dir: &Path, args: &[&str]) -> (i32, String, String) {
+fn chay_env(dir: &Path, args: &[&str], envs: &[(&str, &str)]) -> (i32, String, String) {
     // `TMPDIR` riêng từng ca: đếm thư mục tạm của gói không bị ca chạy song song xen vào.
     let tmp = dir.join("tmp");
     let _ = std::fs::create_dir_all(&tmp);
-    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .current_dir(dir)
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
+    cmd.current_dir(dir)
         .env("TMPDIR", &tmp)
         .env("VIS_HOME", dir.join("no-vis-home"))
-        .args(args)
-        .output()
-        .expect("chạy vis");
+        .env_remove("VIS_LANG")
+        .args(args);
+    for (k, v) in envs {
+        cmd.env(k, v);
+    }
+    let o = cmd.output().expect("chạy vis");
     (
         o.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&o.stdout).to_string(),
         String::from_utf8_lossy(&o.stderr).to_string(),
     )
+}
+
+fn chay(dir: &Path, args: &[&str]) -> (i32, String, String) {
+    chay_env(dir, args, &[])
 }
 
 fn dem_tam(dir: &Path) -> usize {
@@ -448,5 +455,47 @@ fn st1081_visb_fifo_bi_tu_choi_khong_treo() {
         assert_eq!(c, 2, "{args:?}: {e}");
         assert!(e.contains("tệp thường"), "{args:?}: {e}");
     }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+// ---------------------------------------------------------------------------
+// **ST-1217** — `vis bundle --lang` / `VIS_LANG` / `[diagnostics] lang`.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn st1217_bundle_lang_cli_env_toml() {
+    let d = tam("lang");
+    let bad = "fn main():\n    let x: int = \"s\"\n";
+    std::fs::write(d.join("app.vis"), bad).unwrap();
+    let (c, _o, e) = chay(&d, &["bundle", "app.vis", "--lang", "en"]);
+    assert_eq!(c, 2, "stderr: {e}");
+    assert!(e.contains("type mismatch"), "--lang en: {e}");
+    assert!(!e.contains("khai báo `let`"), "--lang en: {e}");
+    assert!(!d.join("app.visb").exists(), "không được tạo gói khi lỗi");
+    let (c, _o, e) = chay_env(&d, &["bundle", "app.vis"], &[("VIS_LANG", "en")]);
+    assert_eq!(c, 2, "{e}");
+    assert!(
+        e.contains("type mismatch") && !e.contains("khai báo `let`"),
+        "{e}"
+    );
+    let (c, _o, e) = chay(&d, &["bundle", "app.vis", "--lang", "xx"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("--lang") && e.contains("vi|en|ja|zh|ko"), "{e}");
+    // Mặc định Vi byte-identical.
+    let (c, _o, e) = chay(&d, &["bundle", "app.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("khai báo `let`"), "{e}");
+    // vis.toml lang=en, rồi CLI --lang vi thắng.
+    std::fs::write(
+        d.join("vis.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[diagnostics]\nlang = \"en\"\n",
+    )
+    .unwrap();
+    let (c, _o, e) = chay(&d, &["bundle", "app.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("type mismatch"), "vis.toml en: {e}");
+    let (c, _o, e) = chay(&d, &["bundle", "app.vis", "--lang", "vi"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("khai báo `let`"), "CLI vi thắng toml: {e}");
     let _ = std::fs::remove_dir_all(&d);
 }

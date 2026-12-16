@@ -139,6 +139,7 @@ vis bundle app.vis --force              # ghi đè gói đã có
 vis run dist/app.visb -- --ten Minh     # chạy y như bản nguồn
 vis bundle --verify dist/app.visb       # CI: kiểm sha256/định dạng, không chạy
 vis bundle --list dist/app.visb         # liệt kê `<rel>\t<số byte>` từng tệp
+vis bundle app.vis --lang en            # chẩn đoán nạp/kiểm kiểu theo ngôn ngữ
 ```
 
 Gói chứa **nguồn** của cả đồ thị module (kể cả `use pkg/...` thì kèm `vis.toml` + `vis.lock` +
@@ -146,7 +147,8 @@ Gói chứa **nguồn** của cả đồ thị module (kể cả `use pkg/...` t
 không an toàn (tuyệt đối, `..`, trùng tên, tên thiết bị Windows…). Chạy `.visb` giữ nguyên cờ
 `vis run` (`--interp`, `--workers`, `--dry`, `--tap`, `--max-budget`…), đối số sau `--`, cwd và
 stdio; chẩn đoán hiện `<gói>!<rel>` thay vì đường tạm. Đuôi `.visb` là container `VISB` v1 —
-hiện `kind = 1` (nguồn), `kind = 2` dành cho bytecode về sau.
+hiện `kind = 1` (nguồn), `kind = 2` dành cho bytecode về sau. Chẩn đoán lúc đóng gói dịch theo
+`--lang vi|en|ja|zh|ko` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (ST-1217).
 
 ## 3. Chạy test
 
