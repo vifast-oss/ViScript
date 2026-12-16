@@ -13,7 +13,7 @@ use vis_core::trap::{Abort, R};
 use vis_core::value::{Task, TrangThai, Value};
 use vis_syntax::Span;
 
-use super::{trap, Host};
+use super::{trap, trap_arity, Host};
 use crate::codes::RT;
 use crate::rt::Scheduler;
 
@@ -86,7 +86,13 @@ pub(crate) fn method(
     match name {
         "cancel" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`cancel()` không nhận đối số", span));
+                return Err(trap_arity(
+                    "cancel",
+                    "0",
+                    args.len(),
+                    "`cancel()` không nhận đối số",
+                    span,
+                ));
             }
             let ok = {
                 let mut s = host.sched().borrow_mut();
