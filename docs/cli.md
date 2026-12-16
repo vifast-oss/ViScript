@@ -239,6 +239,7 @@ giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` +
 
 ```sh
 vis repl                    # giao diện text
+vis repl --lang en          # dịch chẩn đoán VSxxxx sang tiếng Anh
 vis repl --format viterm    # giao diện Viterm
 :type 1 + 2
 :doc str.split             # in chữ ký: str.split(str, str) -> list[str]
@@ -254,7 +255,9 @@ Alias ẩn: `:q`/`:h`/`:d`/`:t` (tương ứng `:quit`/`:help`/`:doc`/`:type`).
 Mỗi dòng in `=> <giá trị> : <kiểu>`; khối nhiều dòng nộp khi dòng trống (ST-824).
 `:load <tệp>` thiếu tệp chỉ báo stderr và giữ nguyên phiên (exit 0 khi thoát).
 `--format viterm` in khung `hello`/`text`/`diag`/`bye` trên stdout; lỗi `vis repl:` vẫn ra
-stderr chữ thuần.
+stderr chữ thuần. `--lang vi|en|ja|zh|ko` (hoặc `VIS_LANG`, `[diagnostics] lang` trong `vis.toml`)
+dịch câu chẩn đoán `VSxxxx` có `MsgId` (cả text lẫn khung `diag`); thứ tự `--lang` > `VIS_LANG` >
+`vis.toml` > `vi`; lệnh phiên (`:help`…) và usage vẫn tiếng Việt.
 
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
 `:doc <tên>` tra chữ ký std/method (builtin hiện chỉ có `panic`) mà không cần rời phiên.

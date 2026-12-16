@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-1193 (VD-927 0.8-C)** — test PTY giả Tab completion của `vis repl`.
 
-use super::{run_with, Format};
+use super::{run_with, Format, Lang};
 use std::io::Cursor;
 use vish_edit::History;
 
@@ -15,6 +15,7 @@ fn chay(input: &str, tty: bool) -> (i32, String, String) {
         &mut err,
         tty,
         Format::Text,
+        Lang::Vi,
         History::default(),
     )
     .expect("phiên repl");

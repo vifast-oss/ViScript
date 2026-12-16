@@ -712,7 +712,7 @@ mod tests {
             ),
         ];
         let mut phu: Vec<MsgId> = Vec::new();
-        for (id, args, _fb) in &cases {
+        for (id, _args, _fb) in &cases {
             if !phu.contains(id) {
                 phu.push(*id);
             }

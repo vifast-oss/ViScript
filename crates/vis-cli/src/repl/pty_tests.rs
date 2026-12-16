@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! Chuyển từ `repl.rs` (ST-1216): test PTY giả của REPL, kể cả `--lang` chẩn đoán.
+
+//! **ST-313c (VD-289)** — 4 ca PTY giả chuyển từ `vis-cli/tests/cli_it/repl_term.rs`
+//! (test API thư viện về đúng crate chủ; không thêm dependency cho conformance).
+
+use super::{run_with, Format, Lang};
+use std::io::Cursor;
+use vish_edit::History;
+
+fn chay_phien_lang(input: &str, tty: bool, format: Format, lang: Lang) -> (i32, String, String) {
+    let mut inp = Cursor::new(input.as_bytes().to_vec());
+    let mut out = Vec::new();
+    let mut err = Vec::new();
+    let ma = run_with(
+        &mut inp,
+        &mut out,
+        &mut err,
+        tty,
+        format,
+        lang,
+        History::default(),
+    )
+    .expect("phiên repl");
+    (
+        ma,
+        String::from_utf8(out).expect("stdout UTF-8"),
+        String::from_utf8(err).expect("stderr UTF-8"),
+    )
+}
+
+fn chay_phien(input: &str, tty: bool, format: Format) -> (i32, String, String) {
+    chay_phien_lang(input, tty, format, Lang::Vi)
+}
+
+#[test]
+fn pty_gia_editor_text_va_prompt_stderr() {
+    let (ma, out, err) = chay_phien("print(1)\r:quit\r", true, Format::Text);
+    assert_eq!(ma, 0);
+    assert_eq!(out, "1\n", "stdout chỉ có kết quả chương trình");
+    assert!(!out.contains('\x1b'), "stdout không được có ANSI: {out:?}");
+    assert!(err.contains("vis> "), "prompt phải ở stderr: {err:?}");
+    assert!(err.contains(":help"), "lời chào ở stderr: {err:?}");
+}
+
+#[test]
+fn pty_gia_editor_giu_trang_thai_va_rollback() {
+    let input =
+        "let x = 1\rprint(x)\rlet y: int = \"s\"\rprint(x + 1)\r:type x\r:reset\rprint(2)\r:quit\r";
+    let (ma, out, err) = chay_phien(input, true, Format::Text);
+    assert_eq!(ma, 0);
+    assert_eq!(
+        out, "1\n2\nint\n(đã xoá trạng thái)\n2\n",
+        "stdout: {out:?}"
+    );
+    assert!(err.contains("VS0412"), "lỗi kiểu phải ở stderr: {err:?}");
+}
+
+#[test]
+fn pty_gia_doc_in_chu_ky_std_va_method() {
+    let (ma, out, err) = chay_phien(
+        ":doc str.split\r:doc map.entries\r:doc khong.co\r:quit\r",
+        true,
+        Format::Text,
+    );
+    assert_eq!(ma, 0);
+    assert!(
+        out.contains("str.split(str, str) -> list[str]"),
+        "thiếu chữ ký std: {out:?}"
+    );
+    assert!(
+        out.contains("map.entries(map[K, V]) -> list[tuple[K, V]]"),
+        "thiếu chữ ký method: {out:?}"
+    );
+    assert!(
+        err.contains("không thấy `khong.co`"),
+        "lỗi :doc phải ở stderr: {err:?}"
+    );
+}
+
+#[test]
+fn pty_gia_editor_viterm_hello_text_diag_bye() {
+    let input = "print(1)\rprint(1 +)\r:type 2\r:quit\r";
+    let (ma, out, err) = chay_phien(input, true, Format::ViTerm);
+    assert_eq!(ma, 0);
+    let lines: Vec<&str> = out.lines().collect();
+    assert!(
+        lines[0].starts_with(r#"{"v":1,"t":"hello","proto":"vish-term/1""#),
+        "khung đầu phải hello: {out:?}"
+    );
+    assert!(
+        lines
+            .iter()
+            .any(|l| l.contains(r#""t":"text""#) && l.contains(r#""s":"1\n""#)),
+        "thiếu text 1: {out:?}"
+    );
+    assert!(
+        lines
+            .iter()
+            .any(|l| l.contains(r#""t":"diag""#) && l.contains("VS")),
+        "thiếu diag: {out:?}"
+    );
+    assert!(
+        lines
+            .iter()
+            .any(|l| l.contains(r#""t":"text""#) && l.contains(r#""s":"int\n""#)),
+        "thiếu text int: {out:?}"
+    );
+    assert_eq!(lines.last().copied(), Some(r#"{"v":1,"t":"bye"}"#));
+    assert!(!out.contains('\x1b'), "khung không được có ANSI");
+    assert!(err.contains("vis> "), "editor vẫn prompt stderr: {err:?}");
+}
+
+#[test]
+fn pty_gia_ctrl_c_thoat_130_va_dong_khung() {
+    let (ma, out, _err) = chay_phien("print(1)\r\x03", true, Format::ViTerm);
+    assert_eq!(ma, 130);
+    assert_eq!(out.lines().last(), Some(r#"{"v":1,"t":"bye"}"#));
+}
+
+#[test]
+fn st893_repl_tran_buffer_va_khoi_comment_lon() {
+    let mut input = String::from("let x = (\n");
+    input.push_str(&format!("# {}\n", "a".repeat(1024 * 1024 + 10)));
+    input.push_str("print(2)\n:quit\n");
+    let (ma, out, err) = chay_phien(&input, false, Format::Text);
+    assert_eq!(ma, 0);
+    assert!(out.contains("2\n"), "phiên phải sống tiếp: {out:?} {err:?}");
+    assert!(err.contains("vượt quá"), "phải báo tràn buffer: {err:?}");
+    let input = format!("let x = (\n{}1)\nprint(x)\n:quit\n", "# c\n".repeat(2000));
+    let (ma, out, err) = chay_phien(&input, false, Format::Text);
+    assert_eq!(ma, 0, "{err}");
+    assert!(
+        out.contains("1\n"),
+        "khối comment lớn phải chạy: {out:?} {err:?}"
+    );
+}
+#[test]
+fn st1064_repl_load_tu_choi_tep_qua_tran() {
+    let d = std::env::temp_dir().join(format!("vis-repl-1064-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let p = d.join("lon.vis");
+    let f = std::fs::File::create(&p).unwrap();
+    f.set_len(16 * 1024 * 1024 + 1).unwrap();
+    drop(f);
+    let input = format!(":load {}\nprint(2)\n:quit\n", p.display());
+    let (ma, out, err) = chay_phien(&input, false, Format::Text);
+    assert_eq!(ma, 0, "{err}");
+    assert!(out.contains("2\n"), "phiên sống tiếp: {out:?}");
+    assert!(err.contains("vượt trần"), "{err:?}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1216** — `--lang` dịch chẩn đoán có `MsgId` (text + viterm); Vi giữ nguyên byte.
+#[test]
+fn st1216_repl_lang_dich_chan_doan_text_va_viterm() {
+    let input = "let y: int = \"s\"\n:quit\n";
+    let (ma, _out, err_vi) = chay_phien_lang(input, false, Format::Text, Lang::Vi);
+    assert_eq!(ma, 0);
+    assert!(
+        err_vi.contains("khai báo `let`") && err_vi.contains("cần `int`"),
+        "{err_vi}"
+    );
+    let (ma, _out, err_en) = chay_phien_lang(input, false, Format::Text, Lang::En);
+    assert_eq!(ma, 0);
+    assert!(err_en.contains("type mismatch"), "{err_en}");
+    assert!(!err_en.contains("khai báo `let`"), "{err_en}");
+    let (ma, out, _err) = chay_phien_lang(input, false, Format::ViTerm, Lang::En);
+    assert_eq!(ma, 0);
+    assert!(out.contains(r#""t":"diag""#), "{out}");
+    assert!(out.contains("type mismatch"), "{out}");
+    assert!(!out.contains("khai báo `let`"), "{out}");
+}

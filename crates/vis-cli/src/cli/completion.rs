@@ -209,7 +209,7 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--offline",
         ],
     ),
-    ("repl", &["--help", "--format"]),
+    ("repl", &["--help", "--lang", "--format"]),
     (
         "run",
         &[

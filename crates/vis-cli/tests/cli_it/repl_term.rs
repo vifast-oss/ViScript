@@ -7,14 +7,25 @@
 use std::io::Write;
 use std::process::{Command, Stdio};
 
-fn chay_vis(args: &[&str], stdin: &str) -> (i32, String, String) {
-    let mut con = Command::new(env!("CARGO_BIN_EXE_vis"))
-        .args(args)
+fn chay_vis_env(
+    args: &[&str],
+    stdin: &str,
+    envs: &[(&str, &str)],
+    cwd: Option<&std::path::Path>,
+) -> (i32, String, String) {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_vis"));
+    cmd.args(args)
+        .env_remove("VIS_LANG")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("spawn vis");
+        .stderr(Stdio::piped());
+    for (k, v) in envs {
+        cmd.env(k, v);
+    }
+    if let Some(d) = cwd {
+        cmd.current_dir(d);
+    }
+    let mut con = cmd.spawn().expect("spawn vis");
     con.stdin
         .take()
         .expect("stdin")
@@ -26,6 +37,10 @@ fn chay_vis(args: &[&str], stdin: &str) -> (i32, String, String) {
         String::from_utf8_lossy(&o.stdout).to_string(),
         String::from_utf8_lossy(&o.stderr).to_string(),
     )
+}
+
+fn chay_vis(args: &[&str], stdin: &str) -> (i32, String, String) {
+    chay_vis_env(args, stdin, &[], None)
 }
 
 #[test]
@@ -209,4 +224,57 @@ fn st1080_repl_ong_dong_qua_tran_van_dong_bo_dong_sau() {
         err.contains("vượt quá 1048576 byte"),
         "stderr phải báo vượt trần đúng một lần: {err:?}"
     );
+}
+
+// ---------------------------------------------------------------------------
+// **ST-1216** — `--lang` / `VIS_LANG` / `[diagnostics] lang` cho chẩn đoán REPL.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn st1216_repl_lang_cli_env_va_loi_dung() {
+    let input = "let y: int = \"s\"\n:quit\n";
+    for args in [vec!["repl", "--lang", "en"], vec!["repl", "--lang=en"]] {
+        let (ma, _out, err) = chay_vis(&args, input);
+        assert_eq!(ma, 0, "stderr: {err}");
+        assert!(err.contains("type mismatch"), "{args:?}: {err}");
+        assert!(!err.contains("khai báo `let`"), "{args:?}: {err}");
+    }
+    let (ma, _out, err) = chay_vis_env(&["repl"], input, &[("VIS_LANG", "en")], None);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert!(
+        err.contains("type mismatch") && !err.contains("khai báo `let`"),
+        "{err}"
+    );
+    let (ma, out, err) = chay_vis(&["repl", "--lang", "xx"], ":quit\n");
+    assert_eq!(ma, 2);
+    assert!(out.is_empty(), "{out:?}");
+    assert!(
+        err.contains("--lang") && err.contains("vi|en|ja|zh|ko"),
+        "{err}"
+    );
+    // Vi mặc định byte-identical: câu Việt như trước.
+    let (ma, _out, err) = chay_vis(&["repl"], input);
+    assert_eq!(ma, 0);
+    assert!(err.contains("khai báo `let`"), "{err}");
+}
+
+#[test]
+fn st1216_repl_lang_tu_vis_toml() {
+    let d = std::env::temp_dir().join(format!("vis-repl-lang-toml-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(
+        d.join("vis.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[diagnostics]\nlang = \"en\"\n",
+    )
+    .unwrap();
+    let input = "let y: int = \"s\"\n:quit\n";
+    let (ma, _out, err) = chay_vis_env(&["repl"], input, &[], Some(&d));
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert!(err.contains("type mismatch"), "vis.toml lang=en: {err}");
+    // CLI thắng vis.toml.
+    let (ma, _out, err) = chay_vis_env(&["repl", "--lang", "vi"], input, &[], Some(&d));
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert!(err.contains("khai báo `let`"), "{err}");
+    let _ = std::fs::remove_dir_all(&d);
 }
