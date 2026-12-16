@@ -795,7 +795,7 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 }
                 _ => return fallback.to_string(),
             };
-            for rec in args[5..].chunks_exact(5) {
+            for rec in args[5..].as_chunks::<5>().0 {
                 let (token, path, l, r, x) = (
                     rec[0].as_str(),
                     rec[1].as_str(),
