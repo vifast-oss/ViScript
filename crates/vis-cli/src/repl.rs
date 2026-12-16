@@ -31,10 +31,10 @@ use vish_edit::{doc_dong_ong, read_line_from, History, LineOng, Outcome};
 use vish_term::{AnsiPosix, ColorMode, Severity, Terminal, ViTermFramed};
 
 /// **ST-893** — trần buffer chờ đa dòng của REPL (chống treo khi dán khối khổng lồ).
-const MAX_PENDING_BYTES: usize = 1024 * 1024;
+use vis_core::limits::REPL_MAX_PENDING_BYTES as MAX_PENDING_BYTES;
 
 /// **ST-1064** — trần tệp `:load` (16 MiB, cùng trần nạp nguồn CLI/loader).
-const MAX_LOAD_BYTES: usize = 16 * 1024 * 1024;
+use vis_core::limits::REPL_MAX_LOAD_BYTES as MAX_LOAD_BYTES;
 
 /// **ST-1064** — đọc tệp `:load` có trần: từ chối FIFO/không phải tệp thường trước khi mở,
 /// đọc handle `take(max+1)`, UTF-8 giữ nguyên thông điệp chuẩn thư viện.

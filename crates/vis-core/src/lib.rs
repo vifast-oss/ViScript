@@ -21,6 +21,7 @@ pub mod frame;
 pub mod host;
 pub mod ini;
 pub mod json;
+pub mod limits;
 pub mod log;
 pub mod mathint;
 pub mod reactor;

@@ -44,13 +44,13 @@ pub(crate) const PHIEN_BAN: u16 = 1;
 /// `kind = 1`: archive **nguồn** (phase 1). `kind = 2` dành cho bytecode (phase 2).
 pub(crate) const KIND_NGUON: u8 = 1;
 /// Trần số tệp trong một gói.
-pub(crate) const MAX_TEP: usize = 8192;
+pub(crate) use vis_core::limits::BUNDLE_MAX_FILES as MAX_TEP;
 /// Trần kích thước một tệp (byte).
-pub(crate) const MAX_TEP_BYTES: usize = 32 * 1024 * 1024;
-/// Trần tổng kích thước giải nén (byte).
-pub(crate) const MAX_TONG_BYTES: usize = 128 * 1024 * 1024;
+pub(crate) use vis_core::limits::BUNDLE_MAX_FILE_BYTES as MAX_TEP_BYTES;
 /// Trần độ dài `rel` (byte).
-pub(crate) const MAX_REL_BYTES: usize = 1024;
+pub(crate) use vis_core::limits::BUNDLE_MAX_REL_BYTES as MAX_REL_BYTES;
+/// Trần tổng kích thước giải nén (byte).
+pub(crate) use vis_core::limits::BUNDLE_MAX_TOTAL_BYTES as MAX_TONG_BYTES;
 /// **ST-1032** — trần đọc tệp gói `.visb` (tổng nội dung + header/khoảng dư an toàn).
 const MAX_GOI_BYTES: u64 = MAX_TONG_BYTES as u64 + 16 * 1024 * 1024;
 

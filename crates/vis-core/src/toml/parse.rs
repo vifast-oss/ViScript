@@ -9,8 +9,7 @@ use super::Node;
 /// với `.` nằm trong key chuỗi (`"a.b" = 1`).
 const SEP: char = '\u{1}';
 /// **ST-893** — trần lồng giá trị và số đoạn đường khoá (cùng bậc JSON 128).
-const MAX_DO_SAU: usize = 128;
-const MAX_DO_DAI_DUONG: usize = 128;
+use crate::limits::{TOML_MAX_DEPTH as MAX_DO_SAU, TOML_MAX_KEY_PATH as MAX_DO_DAI_DUONG};
 
 #[derive(Default)]
 struct Ctx {

@@ -29,4 +29,4 @@ pub use vis_core::reactor::{
 pub use vis_core::value::{Chan, ChanSend, ChanSendState, Pending, Task, TrangThai, Wait};
 
 /// Chặn **lồng** `await` (mỗi tầng là một khung gọi thật) — 256 như chốt VD-95 (7).
-pub const MAX_TASK_NEST: usize = 256;
+pub use vis_core::limits::TASK_MAX_NEST as MAX_TASK_NEST;

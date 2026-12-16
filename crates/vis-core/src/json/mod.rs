@@ -20,7 +20,7 @@ pub mod patch;
 pub use esc::esc;
 
 /// Độ sâu tối đa — chặn đệ quy phá ngăn xếp (`[[[[…`).
-const MAX_DEPTH: usize = 128;
+use crate::limits::JSON_MAX_DEPTH as MAX_DEPTH;
 
 /// Parse `s` thành [`Value`]; lỗi cú pháp ⇒ `Err` **có byte offset** (không panic).
 pub fn decode(s: &str) -> Result<Value, String> {

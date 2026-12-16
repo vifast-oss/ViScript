@@ -10,7 +10,7 @@ use std::time::Duration;
 use super::super::*;
 
 /// Trần 24 giờ — đủ cho script thực dụng, chặn tràn/treo vô hạn do lỗi gõ.
-const MAX_SLEEP_MS: i64 = 86_400_000;
+use vis_core::limits::SLEEP_MAX_MS as MAX_SLEEP_MS;
 
 pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();

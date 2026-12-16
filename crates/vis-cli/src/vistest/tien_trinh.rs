@@ -122,7 +122,7 @@ pub(super) fn chan_doan(stderr: &str) -> Option<(String, u32, u32, String)> {
 const HAN_GOM_OUTPUT: std::time::Duration = std::time::Duration::from_millis(500);
 
 /// **ST-1038** — trần stdout/stderr mỗi chiều của tiến trình con `vis test` (8 MiB).
-const MAX_OUT: usize = 8 * 1024 * 1024;
+use vis_core::limits::PROC_OUT_MAX_BYTES as MAX_OUT;
 
 /// Một luồng đọc `ong` tới EOF rồi gửi `(la_stderr, byte)` về kênh. Luồng chạy **song song** với
 /// vòng poll ⇒ con in quá buffer pipe (~64 KiB) không bị chặn ở `write` (nợ #89, issue #23).

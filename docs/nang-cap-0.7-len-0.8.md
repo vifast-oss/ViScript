@@ -62,6 +62,8 @@ mơ hồ và đã có `registry`/`url` thay thế.
   chối CR đơn.
 - Đọc tệp có trần dùng helper chung `vis_core::host::fsio` (O_NONBLOCK + kiểm handle).
 - URL loopback registry (`vis-pkg sparse`) không phân biệt hoa/thường + toàn `127.0.0.0/8`.
+- Bảng trần tài nguyên tập trung `vis_core::limits` (chuỗi/bytes/list, JSON/TOML depth, VM frames/iter,
+  task nest, proc/fs/IO, bundle, REPL, regex/rand/sleep); các crate giữ alias tên cũ — không đổi giá trị.
 
 ## 7. Đang/ sẽ làm (theo `VD-927`)
 

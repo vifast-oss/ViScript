@@ -18,7 +18,7 @@ fn loi_mau(name: &str, e: regex_lite::Error) -> Value {
 
 /// **ST-935 (F8)** — trần đầu ra của các hàm regex tích luỹ kết quả: sàn tuyệt đối
 /// 16 MiB và trần tương đối 8× đầu vào cho đầu vào lớn (saturating chống tràn).
-const TRAN_REGEX_CUOI: usize = 16 * 1024 * 1024;
+use vis_core::limits::REGEX_OUTPUT_FLOOR_BYTES as TRAN_REGEX_CUOI;
 
 fn tran_regex(input_len: usize) -> usize {
     TRAN_REGEX_CUOI.max(input_len.saturating_mul(8))

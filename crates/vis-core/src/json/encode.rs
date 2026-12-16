@@ -21,7 +21,7 @@ pub(super) const MSG_HANDLE: &str =
 /// **ST-935 (F7)** — trần độ sâu đệ quy của bộ mã hoá: giá trị tự dựng bằng chương
 /// trình có thể sâu hơn mọi trần của parser (decode 128). 512 nới hơn decode để
 /// dữ liệu hợp lệ từ JSON không bao giờ chạm trần, vẫn chặn abort do đệ quy.
-pub(super) const MAX_ENCODE_DEPTH: usize = 512;
+pub(super) use crate::limits::JSON_MAX_ENCODE_DEPTH as MAX_ENCODE_DEPTH;
 
 /// **ST-935** — thông điệp nguyên văn khi vượt trần độ sâu ở cửa nghiêm.
 pub(super) const MSG_SAU: &str = "json.encode: cấu trúc lồng quá sâu (vượt trần 512 mức)";

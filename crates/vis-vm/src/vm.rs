@@ -51,10 +51,10 @@ pub fn run(m: &Module, text: &str, args: &[String]) -> RunOutput {
 }
 
 /// Cap số khung gọi lồng nhau (VD-49).
-pub const MAX_FRAMES: usize = 2_000;
+pub use vis_core::limits::VM_MAX_FRAMES as MAX_FRAMES;
 /// **ST-311a (#195)**: cap số bộ lặp `for` lồng nhau đồng thời trên ngăn xếp `iters`, ngăn
 /// bytecode đột biến nhảy ngược về `IterInit` làm phình bộ nhớ vô hạn.
-pub const MAX_ITER_DEPTH: usize = 1_024;
+pub use vis_core::limits::VM_MAX_ITER_DEPTH as MAX_ITER_DEPTH;
 /// **VD-256 D8/D9**, **VS3-1a** — fuel an toàn **chỉ của VM**: không phải ngân sách ngữ nghĩa,
 /// không che verifier (chạy trước ở [`Vm::run`]). Một nguồn với interp/compiler:
 /// [`vis_bytecode::fee::VM_SAFETY_FUEL`] (100M) — phải lớn hơn trần ngân sách định cỡ × tỷ lệ

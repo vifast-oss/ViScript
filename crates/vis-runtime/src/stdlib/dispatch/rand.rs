@@ -10,7 +10,7 @@ use super::super::*;
 use vis_core::host::RandHost;
 
 /// Trần `rand.bytes(n)` — 1 MiB, tránh cấp phát khổng lồ từ một đối số.
-const MAX_RAND_BYTES: i64 = 1 << 20;
+use vis_core::limits::RAND_MAX_BYTES as MAX_RAND_BYTES;
 
 /// Lấy `x` đều trong `0..span` (rejection sampling; `span > 0`).
 fn below(host: &mut dyn RandHost, span: u128) -> u128 {

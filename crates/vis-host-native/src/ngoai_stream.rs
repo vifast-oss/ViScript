@@ -13,10 +13,10 @@ use vis_syntax::Span;
 use super::ngoai::{doc_dong_tran, loi, Runner, MAX_DONG, MAX_STDIN};
 
 /// **ST-950**: trần đầu ra mỗi chiều stdout/stderr của một stage ngoài (8 MiB).
-pub(crate) const MAX_OUT: usize = 8 * 1024 * 1024;
+pub(crate) use vis_core::limits::PROC_OUT_MAX_BYTES as MAX_OUT;
 
 /// **ST-1042** — trần đọc tệp qua `fs.read`/`read_bytes`/`read_lines`/`read_raw` (16 MiB).
-pub(crate) const MAX_DOC_FS: usize = 16 * 1024 * 1024;
+pub(crate) use vis_core::limits::FS_READ_MAX_BYTES as MAX_DOC_FS;
 
 /// **ST-1042** — mở tệp thường an toàn (Unix dùng `O_NONBLOCK` để FIFO không treo trước
 /// khi `fstat` kịp từ chối; từ chối mọi loại không phải tệp thường).

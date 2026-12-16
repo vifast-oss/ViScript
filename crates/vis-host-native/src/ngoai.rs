@@ -53,11 +53,11 @@ pub(crate) fn loi(ma: &'static vis_diag::Code, msg: impl Into<String>, span: Spa
 }
 
 /// Cap **stdin** mỗi stage ngoài (ST-34): 8 MiB. Vượt ⇒ `VS0501` **trước khi spawn**.
-pub(crate) const MAX_STDIN: usize = 8 * 1024 * 1024;
+pub(crate) use vis_core::limits::PROC_STDIN_MAX_BYTES as MAX_STDIN;
 
 /// **ST-888**: trần một dòng cho streaming (`fs.read_lines_stream`, `proc.spawn`) — 8 MiB,
 /// cùng mức `MAX_STDIN` và `IoHostNative::read_line`; vượt ⇒ `Err` ⇒ trap `VS0501` tại điểm kéo.
-pub(crate) const MAX_DONG: usize = 8 * 1024 * 1024;
+pub(crate) use vis_core::limits::IO_LINE_MAX_BYTES as MAX_DONG;
 
 /// **ST-950**: hạn chót từ `timeout_ms` không panic khi env cực lớn; tràn ⇒ 1 năm.
 pub(crate) fn han_chet(timeout_ms: u64) -> Instant {

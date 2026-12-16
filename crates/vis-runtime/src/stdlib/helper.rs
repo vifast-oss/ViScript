@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-296c** — gom các module `stdlib` miền `helper` (giữ nguyên nội dung/đường dẫn).
 
+pub(crate) use vis_core::limits::BYTES_MAX_LEN as MAX_BYTES;
+pub(crate) use vis_core::limits::LIST_MAX_ELEMS as MAX_LIST_ELEMS;
 /// **ST-897** — trần thống nhất kích thước chuỗi/bytes (10^7 byte) và danh sách (10^7 phần tử)
 /// cho các phép ghép/thay/lặp để chặn DoS cấp phát khổng lồ (cùng ngưỡng `str.repeat`/`list.repeat`).
-pub(crate) const MAX_STR_BYTES: usize = 10_000_000;
-pub(crate) const MAX_BYTES: usize = 10_000_000;
-pub(crate) const MAX_LIST_ELEMS: usize = 10_000_000;
+pub(crate) use vis_core::limits::STR_MAX_BYTES as MAX_STR_BYTES;
 
 /// **ST-518a (VD-611)** — chuẩn hoá chỉ số `slice` kiểu Python: âm tính từ cuối,
 /// clamp vào `0..=len`; `start >= end` ⇒ rỗng. Dùng chung cho `bytes.slice`,
@@ -719,6 +719,7 @@ pub(crate) mod flatten {
     //! `list` (dữ liệu không kiểu tới được đây) — sai ⇒ `Err(msg)` cho [`super::super::loi`] dựng trap
     //! `VS0501`, không panic Rust.
 
+    use vis_core::limits::LIST_MAX_ELEMS as MAX_LIST_ELEMS;
     use vis_core::value::Value;
 
     /// Nối **một cấp** các list con của `xs`; `name` là tên đầy đủ `"list.flatten"`.
@@ -729,7 +730,7 @@ pub(crate) mod flatten {
         let mut tong: usize = 0;
         for x in xs {
             tong = tong.saturating_add(do_dai(x));
-            if tong > super::MAX_LIST_ELEMS {
+            if tong > MAX_LIST_ELEMS {
                 return Err(format!("`{name}`: kết quả quá lớn ({tong} phần tử > 10^7)"));
             }
         }
