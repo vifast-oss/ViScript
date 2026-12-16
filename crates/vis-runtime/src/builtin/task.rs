@@ -13,7 +13,7 @@ use vis_core::trap::{Abort, R};
 use vis_core::value::{Task, TrangThai, Value};
 use vis_syntax::Span;
 
-use super::{trap, trap_arity, Host};
+use super::{trap, trap_argtype, trap_arity, trap_dich, Host};
 use crate::codes::RT;
 use crate::rt::Scheduler;
 
@@ -35,7 +35,25 @@ pub(crate) fn goi(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span)
             let t = task_arg(name, &args, 0, span)?;
             let ms = match args.get(1) {
                 Some(Value::Int(n)) => *n,
-                _ => return Err(trap(RT, "`task_await_timeout` cần `ms` là `int`", span)),
+                Some(v) => {
+                    return Err(trap_argtype(
+                        "task_await_timeout",
+                        2,
+                        "int",
+                        v.show(),
+                        "`task_await_timeout` cần `ms` là `int`",
+                        span,
+                    ))
+                }
+                None => {
+                    return Err(trap_arity(
+                        "task_await_timeout",
+                        "2",
+                        args.len(),
+                        "`task_await_timeout` cần `ms` là `int`",
+                        span,
+                    ))
+                }
             };
             await_timeout(host, &t, ms, span)
         }
@@ -106,14 +124,34 @@ pub(crate) fn method(
         "await_timeout" => {
             let ms = match args.first() {
                 Some(Value::Int(n)) => *n,
-                _ => return Err(trap(RT, "`await_timeout(ms)` cần `int`", span)),
+                Some(v) => {
+                    return Err(trap_argtype(
+                        "await_timeout",
+                        1,
+                        "int",
+                        v.show(),
+                        "`await_timeout(ms)` cần `int`",
+                        span,
+                    ))
+                }
+                None => {
+                    return Err(trap_arity(
+                        "await_timeout",
+                        "1",
+                        0,
+                        "`await_timeout(ms)` cần `int`",
+                        span,
+                    ))
+                }
             };
             await_timeout(host, &t, ms, span)
         }
-        _ => Err(trap(
+        _ => Err(trap_dich(
             RT,
             format!("`Task` không có phương thức `{name}`"),
             span,
+            vis_diag::MsgId::NoMethod,
+            ["Task".to_string(), name.to_string()],
         )),
     }
 }
