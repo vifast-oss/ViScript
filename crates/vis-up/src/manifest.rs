@@ -332,3 +332,19 @@ pub fn ung_vien_manifest(base: &str, spec: &str) -> Vec<String> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn so_sanh_version_co_ban() {
+        assert!(la_ha_cap("0.7.0", "0.8.0"));
+        assert!(!la_ha_cap("0.8.0", "0.8.0"));
+        assert!(!la_ha_cap("0.8.1", "0.8.0"));
+        assert!(la_ha_cap("0.8.0-rc1", "0.8.0"));
+        assert_eq!(
+            so_sanh_version("1.2.3", "1.2.3"),
+            Some(std::cmp::Ordering::Equal)
+        );
+    }
+}
