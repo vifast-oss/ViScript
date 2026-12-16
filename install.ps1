@@ -294,14 +294,23 @@ try {
     $oldVisHome2 = $env:VIS_HOME
     try {
       $env:VIS_HOME = $HomeDir
-      [Console]::Error.WriteLine("cảnh báo: tải toolchain với --allow-unsigned vì bootstrap visup chỉ neo bằng SHA256SUMS qua HTTPS (chưa có khoá Ed25519 nhúng); khi bản phát hành đã ký, cài tay bằng 'visup install --key <64-hex>'")
+      # ST-1257: visup có khoá nhúng (marker (+embedded-key …)) ⇒ không truyền --allow-unsigned.
+      $verOut = & $dest --version 2>$null
+      $embedded = $verOut -match '\(\+embedded-key'
+      $unsignedArg = @()
+      $unsignedHint = ""
+      if (-not $embedded) {
+        [Console]::Error.WriteLine("cảnh báo: tải toolchain với --allow-unsigned vì bootstrap visup chỉ neo bằng SHA256SUMS qua HTTPS (chưa có khoá Ed25519 nhúng); khi bản phát hành đã ký, cài tay bằng 'visup install --key <64-hex>'")
+        $unsignedArg = @('--allow-unsigned')
+        $unsignedHint = " --allow-unsigned"
+      }
       Write-Output "đang tải toolchain kênh $tcSpec ..."
       foreach ($tcBase in $tcBases) {
-        & $dest install $tcSpec --dist-server $tcBase --allow-unsigned
+        & $dest install $tcSpec --dist-server $tcBase @unsignedArg
         if ($LASTEXITCODE -eq 0) { $tcDone = $true; break }
       }
       if (-not $tcDone) {
-        & $dest install $tcSpec --allow-unsigned
+        & $dest install $tcSpec @unsignedArg
         if ($LASTEXITCODE -eq 0) { $tcDone = $true }
       }
       if ($tcDone) {
@@ -317,7 +326,7 @@ try {
     }
     if (-not $tcDone) {
       [Console]::Error.WriteLine("cảnh báo: tự tải toolchain thất bại (visup đã cài; 'vis' có thể chưa chạy được). Chạy tay:")
-      [Console]::Error.WriteLine("  & `"$dest`" install $tcSpec --dist-server $($tcBases[0]) --allow-unsigned")
+      [Console]::Error.WriteLine("  & `"$dest`" install $tcSpec --dist-server $($tcBases[0])$unsignedHint")
       [Console]::Error.WriteLine("  & `"$dest`" default $tcDefault")
     }
   } elseif (-not $NoToolchain -and ($FromDir -or $Url)) {

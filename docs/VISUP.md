@@ -193,8 +193,29 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
   `channel-<kênh>.json.sig` (file thứ 14; dòng thứ 13 trong `SHA256SUMS`) bằng seed Ed25519 đọc từ
   `VISUP_SIGN_KEY_FILE` — file 64 hex, quyền `0600`, nằm **ngoài repo** (không có khoá thật
   nào trong cây); tuỳ chọn `VISUP_EXPECTED_PUBKEY` để khớp pubkey suy ra và
-  `VISUP_SIGN_BACKEND=auto|pure|cryptography`. Chưa chạy ceremony khoá thật: muốn xác minh
-  bắt buộc phải cung cấp khoá (hoặc `--allow-unsigned` tường minh).
+  `VISUP_SIGN_BACKEND=auto|pure|cryptography`.
+
+  **Ceremony khoá phát hành (ST-1257, 2026-12-16)**: cặp khoá đã sinh trên máy chủ đạo —
+  seed tại `~/.vis-signing/release.seed` (0600, **ngoài repo**; sao lưu vào password manager
+  ngay, mất seed = không ký được bản mới nhưng bản đã ký vẫn verify bằng pubkey nhúng),
+  pubkey `6b8cd0063c45338847c47c7ce817f2f8ede24d6216bef6386a484352c917c0b0`
+  (fingerprint `6b8cd006…` hiện ở `visup --version` dạng `(+embedded-key 6b8cd006…)`).
+  Quy trình mỗi bản phát hành:
+
+  ```sh
+  # 1. Build visup có nhúng pubkey (mọi host)
+  VISUP_EMBEDDED_PUBKEY=6b8cd0063c45338847c47c7ce817f2f8ede24d6216bef6386a484352c917c0b0 \
+    ./bin/vis-release --with-visup --channel stable --pack-dir <stage>
+  # 2. Lắp asset + ký channel cuối
+  VISUP_SIGN_KEY_FILE="$HOME/.vis-signing/release.seed" \
+  VISUP_EXPECTED_PUBKEY=6b8cd0063c45338847c47c7ce817f2f8ede24d6216bef6386a484352c917c0b0 \
+    ./bin/vis-release-assets --stage <stage> --vsix <vsix> --out <out> --sign
+  ```
+
+  Installer tự dò marker `(+embedded-key …)` trong `visup --version`: có marker →
+  không truyền `--allow-unsigned` (manifest được xác minh bằng khoá nhúng); chưa có
+  (bản cũ) → truyền cờ kèm cảnh báo như trước. Xoay khoá: sinh cặp mới, nhúng cả hai
+  pubkey (danh sách phẩy/khoảng trắng) một đợt, ký kênh bằng khoá mới, đợt sau bỏ khoá cũ.
 - Build có feature `net-sig` bật HTTPS (`rustls` + `webpki-roots`) và xác minh Ed25519. Khi tắt
   `net-sig`, các luồng yêu cầu HTTPS/xác minh chữ ký **fail-closed** với thông báo rõ ràng.
 - Biến môi trường `VISUP_CA_CERT` (chỉ khi có `net-sig`) nạp thêm CA PEM tin cậy cho mirror nội
