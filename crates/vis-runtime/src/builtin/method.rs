@@ -58,7 +58,14 @@ pub fn method(
     // lại đường `std.<mod>.slice` sẵn có (list phần tử, str scalar UTF-8, bytes theo byte).
     if name == "$slice_incl" {
         let [Value::Int(a), Value::Int(b)] = args.as_slice() else {
-            return Err(trap(RT, "`$slice_incl` cần hai `int`", span));
+            return Err(trap_argtype(
+                "$slice_incl",
+                1,
+                "int,int",
+                format!("{} đối số", args.len()),
+                "`$slice_incl` cần hai `int`",
+                span,
+            ));
         };
         let len = match &recv {
             Value::List(xs) => xs.len(),
