@@ -386,7 +386,7 @@ tc_done=0
 if [ "$NO_TOOLCHAIN" -eq 0 ]; then
   if [ -n "$FROM_DIR" ]; then
     echo "cảnh báo: bỏ qua tự tải toolchain vì cài ngoại tuyến bằng --from-dir (không gọi mạng); khi có mạng chạy tay:" >&2
-    echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" install stable" >&2
+    echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" install stable --allow-unsigned" >&2
     echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" default stable" >&2
   else
     if is_channel "$VERSION"; then
@@ -402,16 +402,17 @@ if [ "$NO_TOOLCHAIN" -eq 0 ]; then
       tc_default="$VER"
       tc_bases="${DIST_SERVER%/}"
     fi
+    echo "cảnh báo: tải toolchain với --allow-unsigned vì bootstrap visup chỉ neo bằng SHA256SUMS qua HTTPS (chưa có khoá Ed25519 nhúng); khi bản phát hành đã ký, cài tay bằng 'visup install --key <64-hex>'" >&2
     echo "đang tải toolchain $tc_spec ..."
     for tc_base in $tc_bases; do
-      if VIS_HOME="$HOME_DIR" "$DEST" install "$tc_spec" --dist-server "$tc_base"; then
+      if VIS_HOME="$HOME_DIR" "$DEST" install "$tc_spec" --dist-server "$tc_base" --allow-unsigned; then
         tc_done=1
         break
       fi
     done
     if [ "$tc_done" -eq 0 ] && [ -z "$URL_DL" ]; then
       # Dự phòng cuối: dist mặc định của visup (GitHub Releases bản mới nhất).
-      if VIS_HOME="$HOME_DIR" "$DEST" install "$tc_spec"; then
+      if VIS_HOME="$HOME_DIR" "$DEST" install "$tc_spec" --allow-unsigned; then
         tc_done=1
       fi
     fi
@@ -419,7 +420,7 @@ if [ "$NO_TOOLCHAIN" -eq 0 ]; then
       echo "toolchain mặc định: $tc_default"
     else
       echo "cảnh báo: tự tải toolchain thất bại (visup đã cài; 'vis' có thể chưa chạy được). Chạy tay:" >&2
-      echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" install $tc_spec --dist-server ${tc_bases%% *}" >&2
+      echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" install $tc_spec --dist-server ${tc_bases%% *} --allow-unsigned" >&2
       echo "  VIS_HOME=\"$HOME_DIR\" \"$DEST\" default $tc_default" >&2
     fi
   fi

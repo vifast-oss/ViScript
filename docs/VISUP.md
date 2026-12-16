@@ -128,10 +128,10 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
 
 | Lệnh | Mô tả |
 |---|---|
-| `visup install <ver\|channel> [--dist-server <url>] [--key <64-hex>]...` | Cài trực tuyến từ `visup-channel2`; alias cũ `visup toolchain install` |
+| `visup install <ver\|channel> [--dist-server <url>] [--key <64-hex>]... [--allow-unsigned]` | Cài trực tuyến từ `visup-channel2`; alias cũ `visup toolchain install` |
 | `visup toolchain install <spec> (--from-dir <dir> \| --from-archive <file>) [--force]` | Cài ngoại tuyến từ thư mục/archive `.tar.gz`/`.zip` |
-| `visup check [<ver\|channel>] [--dist-server <url>] [--key <64-hex>]...` | So bản mới nhất trên kênh với bản đã cài (không ghi đĩa) |
-| `visup update [<kênh>] [--dist-server <url>] [--key <64-hex>]...` | Cập nhật từ kênh; idempotent nếu đã cài đúng bản (không còn 404 khi default là số phiên bản) |
+| `visup check [<ver\|channel>] [--dist-server <url>] [--key <64-hex>]... [--allow-unsigned]` | So bản mới nhất trên kênh với bản đã cài (không ghi đĩa) |
+| `visup update [<kênh>] [--dist-server <url>] [--key <64-hex>]... [--allow-unsigned]` | Cập nhật từ kênh; idempotent nếu đã cài đúng bản (không còn 404 khi default là số phiên bản) |
 | `visup doctor [--json]` | Kiểm tra sức khoẻ: `VIS_HOME`, toolchain đang chọn, shim, đặc tả, số gói đã cài |
 | `visup toolchain uninstall <spec> [--force]` | Gỡ toolchain (chặn gỡ default nếu thiếu `--force`) |
 | `visup toolchain list [--json]` | Liệt kê toolchain đã cài |
@@ -143,7 +143,7 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
 | `visup which vis` | In đường dẫn `vis` đang được chọn |
 | `visup run <spec> [--] <args...>` | Chạy tạm với toolchain chỉ định |
 | `visup verify [<spec>]` | Kiểm tra SHA256SUMS toolchain |
-| `visup self update [--dist-server <url>] [--key <64-hex>]...` | Tự cập nhật 1 lệnh từ `channel-stable.json` (`visup` asset trong channel2); vẫn hỗ trợ `--from-file`/`--url`/`--sha256`/`--sig`. `--url` không có `--key`/`VISUP_DIST_KEY` bắt buộc `--sha256` (fail-closed) |
+| `visup self update [--dist-server <url>] [--key <64-hex>]... [--allow-unsigned]` | Tự cập nhật 1 lệnh từ `channel-stable.json` (`visup` asset trong channel2); vẫn hỗ trợ `--from-file`/`--url`/`--sha256`/`--sig`. `--url` không có `--key`/`VISUP_DIST_KEY` bắt buộc `--sha256` (fail-closed) |
 | `visup self uninstall --yes` | Gỡ visup khỏi `$VIS_HOME` (cần xác nhận) |
 | `visup cache clean` | Dọn `downloads/` và `tmp/` |
 | `visup component list/add/remove` | Quản lý thành phần (`wasm-runtime`, `vscode-ext`) |
@@ -175,13 +175,21 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
 
 ## Bảo mật & xác thực
 
-- Archive/toolchain có `SHA256SUMS`; `visup verify` và luồng cài đặt kiểm tra hash; kênh có
-  `.sig` Ed25519 (`visup-sig1`) xác minh khi cung cấp `--key <64-hex>` (lặp lại để xoay khoá) hoặc
-  `VISUP_DIST_KEY`. `visup self update --url`/`--from-file` không có khoá bắt buộc `--sha256`
-  (fail-closed exit 2; `--sig` đơn lẻ không tính là neo).
+- Archive/toolchain có `SHA256SUMS`; `visup verify` và luồng cài đặt kiểm tra hash. Kênh có
+  `.sig` Ed25519 (`visup-sig1`, trần tải 64 KiB); từ `0.8` (ST-1221, VD-927) manifest **mặc định
+  fail-closed**: không có khoá tin cậy (`--key <64-hex>` lặp lại để xoay khoá, `VISUP_DIST_KEY`,
+  hoặc khoá nhúng lúc build `VISUP_EMBEDDED_PUBKEY` — hiện chưa có giá trị) thì
+  `install`/`update`/`check`/`self update` (đường manifest) từ chối **trước khi tải**; cửa thoát
+  duy nhất là `--allow-unsigned` tường minh kèm cảnh báo (có khoá thì cờ vô hiệu — vẫn xác minh).
+  Proxy tự động (`auto_install`) đọc `VISUP_ALLOW_UNSIGNED=1` thay cờ; lệnh gõ tay không nhận env
+  này. `install.sh`/`install.ps1` truyền `--allow-unsigned` tường minh ở bước toolchain (bootstrap
+  chỉ neo bằng `SHA256SUMS` qua HTTPS) tới khi có ceremony khoá; cả hai đều từ chối `--key`/
+  `VISUP_DIST_KEY` lúc bootstrap. `visup self update --url`/`--from-file` không có khoá bắt buộc
+  `--sha256` (fail-closed exit 2; `--sig` đơn lẻ không tính là neo; `--allow-unsigned` không thay
+  neo này).
   `bin/vis-release-assets` từ chối binary thật thiếu dấu `(+net-sig)` (mọi host) và kiểm marker
   này khi chạy `visup --version` của host hiện tại. Lưu ý: `bin/vis-release` chưa tự sinh `.sig`
-  và chưa nhúng khoá công khai mặc định — xác minh chữ ký toàn chuỗi vẫn cần cung cấp khoá.
+  và chưa nhúng khoá công khai mặc định — muốn xác minh bắt buộc phải cung cấp khoá.
 - Build có feature `net-sig` bật HTTPS (`rustls` + `webpki-roots`) và xác minh Ed25519. Khi tắt
   `net-sig`, các luồng yêu cầu HTTPS/xác minh chữ ký **fail-closed** với thông báo rõ ràng.
 - Biến môi trường `VISUP_CA_CERT` (chỉ khi có `net-sig`) nạp thêm CA PEM tin cậy cho mirror nội

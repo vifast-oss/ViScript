@@ -6,6 +6,10 @@
 //! **ST-1213 (VD-927)**: parser chữ ký chặt (header trước, một dòng chữ ký duy nhất),
 //! từ chối khoá toàn số 0, xoay khoá bỏ qua khoá sai định dạng thay vì abort cả vòng,
 //! và cơ chế khoá nhúng lúc build `VISUP_EMBEDDED_PUBKEY` (để trống tới ceremony khoá).
+//!
+//! **ST-1221 (VD-927)**: manifest mặc định fail-closed — không khoá tin cậy thì chỉ qua khi
+//! `allow_unsigned` tường minh (cờ `--allow-unsigned` cho lệnh gõ tay; env
+//! `VISUP_ALLOW_UNSIGNED` chỉ proxy tự động đọc). Có khoá thì cờ vô hiệu, vẫn xác minh.
 
 /// Lỗi xác thực chữ ký.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -182,6 +186,35 @@ pub fn thu_thap_khoa(cli_keys: &[String]) -> Vec<String> {
     out
 }
 
+/// **ST-1221** — giá trị env bật/thắt hạ cấp unsigned: `1|true|yes|on` (không hoa thường).
+pub fn doc_allow_unsigned_gia_tri(v: &str) -> bool {
+    matches!(
+        v.trim().to_ascii_lowercase().as_str(),
+        "1" | "true" | "yes" | "on"
+    )
+}
+
+/// **ST-1221** — proxy tự động có được tin manifest chưa ký không (`VISUP_ALLOW_UNSIGNED`).
+/// Chỉ proxy đọc env này; lệnh gõ tay chỉ nhận cờ `--allow-unsigned` tường minh.
+pub fn doc_allow_unsigned_env() -> bool {
+    std::env::var("VISUP_ALLOW_UNSIGNED")
+        .map(|v| doc_allow_unsigned_gia_tri(&v))
+        .unwrap_or(false)
+}
+
+/// **ST-1221** — neo manifest (VD-927): có khoá (CLI/env/nhúng) ⇒ caller phải xác minh;
+/// không khoá chỉ qua khi `allow_unsigned` tường minh. Gọi trước mọi truy cập mạng.
+pub fn kiem_neo_manifest(keys: &[String], allow_unsigned: bool) -> Result<(), LoiChuKy> {
+    if !keys.is_empty() || allow_unsigned {
+        Ok(())
+    } else {
+        Err(LoiChuKy(
+            "visup: manifest chưa xác minh Ed25519 — cần --key/VISUP_DIST_KEY hoặc --allow-unsigned tường minh (proxy tự động: VISUP_ALLOW_UNSIGNED=1) (fail-closed)"
+                .to_string(),
+        ))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -200,6 +233,23 @@ mod tests {
         assert!(parse_sig_visup_sig1(&format!("visup-sig1\n{h}\n{h}\n")).is_err());
         assert!(parse_sig_visup_sig1(&format!("visup-sig1\nvisup-sig1\n{h}\n")).is_err());
         assert!(parse_sig_visup_sig1("visup-sig1\n").is_err());
+    }
+
+    #[test]
+    fn st1221_allow_unsigned_doc_va_neo() {
+        for v in ["1", "true", "TRUE", "Yes", " on "] {
+            assert!(doc_allow_unsigned_gia_tri(v), "{v:?} phải bật hạ cấp");
+        }
+        for v in ["", "0", "false", "no", "off", "2"] {
+            assert!(
+                !doc_allow_unsigned_gia_tri(v),
+                "{v:?} không được bật hạ cấp"
+            );
+        }
+        assert!(kiem_neo_manifest(&[], false).is_err());
+        assert!(kiem_neo_manifest(&[], true).is_ok());
+        assert!(kiem_neo_manifest(&["1".repeat(64)], false).is_ok());
+        assert!(kiem_neo_manifest(&["1".repeat(64)], true).is_ok());
     }
 
     #[test]

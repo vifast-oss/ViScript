@@ -127,6 +127,9 @@ if ($DryRun) {
 if ($Key -and $Key.Count -gt 0) {
   throw "install.ps1: từ chối -Key vì bootstrap chưa xác minh được chữ ký Ed25519 của binary visup (chỉ có SHA256SUMS qua HTTPS) — bỏ -Key, hoặc cài visup sẵn có rồi dùng 'visup install/update --key'"
 }
+if ($env:VISUP_DIST_KEY) {
+  throw "install.ps1: từ chối VISUP_DIST_KEY vì cùng lý do bootstrap ở trên — bỏ env này trong lúc chạy installer, hoặc cài visup sẵn có rồi dùng 'visup install/update --key'"
+}
 
 $binDir = Join-Path $HomeDir "bin"
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
@@ -291,13 +294,14 @@ try {
     $oldVisHome2 = $env:VIS_HOME
     try {
       $env:VIS_HOME = $HomeDir
+      [Console]::Error.WriteLine("cảnh báo: tải toolchain với --allow-unsigned vì bootstrap visup chỉ neo bằng SHA256SUMS qua HTTPS (chưa có khoá Ed25519 nhúng); khi bản phát hành đã ký, cài tay bằng 'visup install --key <64-hex>'")
       Write-Output "đang tải toolchain kênh $tcSpec ..."
       foreach ($tcBase in $tcBases) {
-        & $dest install $tcSpec --dist-server $tcBase
+        & $dest install $tcSpec --dist-server $tcBase --allow-unsigned
         if ($LASTEXITCODE -eq 0) { $tcDone = $true; break }
       }
       if (-not $tcDone) {
-        & $dest install $tcSpec
+        & $dest install $tcSpec --allow-unsigned
         if ($LASTEXITCODE -eq 0) { $tcDone = $true }
       }
       if ($tcDone) {
@@ -313,11 +317,11 @@ try {
     }
     if (-not $tcDone) {
       [Console]::Error.WriteLine("cảnh báo: tự tải toolchain thất bại (visup đã cài; 'vis' có thể chưa chạy được). Chạy tay:")
-      [Console]::Error.WriteLine("  & `"$dest`" install $tcSpec --dist-server $($tcBases[0])")
+      [Console]::Error.WriteLine("  & `"$dest`" install $tcSpec --dist-server $($tcBases[0]) --allow-unsigned")
       [Console]::Error.WriteLine("  & `"$dest`" default $tcDefault")
     }
   } elseif (-not $NoToolchain -and ($FromDir -or $Url)) {
-    [Console]::Error.WriteLine("cảnh báo: bỏ qua tự tải toolchain ở chế độ ngoại tuyến/URL trực tiếp; khi có mạng chạy tay: & `"$dest`" install stable; & `"$dest`" default stable")
+    [Console]::Error.WriteLine("cảnh báo: bỏ qua tự tải toolchain ở chế độ ngoại tuyến/URL trực tiếp; khi có mạng chạy tay: & `"$dest`" install stable --allow-unsigned; & `"$dest`" default stable")
   }
   if (-not $NoModifyPath -and $env:Path -notlike "*$binDir*") {
     $env:Path = "$binDir;$env:Path"

@@ -97,9 +97,9 @@ fn in_tro_giup() {
     eprintln!();
     eprintln!("Cách dùng:");
     eprintln!(
-        "  visup install <ver|channel> [--dist-server <url>] [--key <64-hex>]... | --from-dir <dir> | --from-archive <file> [--force]"
+        "  visup install <ver|channel> [--dist-server <url>] [--key <64-hex>]... [--allow-unsigned] | --from-dir <dir> | --from-archive <file> [--force]"
     );
-    eprintln!("  visup check [<ver|channel>] [--dist-server <url>] [--key <64-hex>]...");
+    eprintln!("  visup check [<ver|channel>] [--dist-server <url>] [--key <64-hex>]... [--allow-unsigned]");
     eprintln!("  visup doctor [--json]");
     eprintln!("  visup toolchain uninstall <spec> [--force]");
     eprintln!("  visup toolchain list [--json]");
@@ -111,8 +111,10 @@ fn in_tro_giup() {
     eprintln!("  visup which vis");
     eprintln!("  visup run <spec> [--] <args...>");
     eprintln!("  visup verify [<spec>]");
-    eprintln!("  visup update [<spec>] [--dist-server <url>] [--key <64-hex>]...");
-    eprintln!("  visup self update [--dist-server <url>] [--from-file <path> | --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]...");
+    eprintln!(
+        "  visup update [<spec>] [--dist-server <url>] [--key <64-hex>]... [--allow-unsigned]"
+    );
+    eprintln!("  visup self update [--dist-server <url>] [--from-file <path> | --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]... [--allow-unsigned]");
     eprintln!("  visup self uninstall --yes");
     eprintln!("  visup cache clean");
     eprintln!("  visup component list [--toolchain <spec>]");
@@ -156,9 +158,11 @@ fn cmd_toolchain_install(args: &[String]) -> ExitCode {
     let mut force = false;
     let mut dist_server: Option<String> = None;
     let mut keys: Vec<String> = Vec::new();
+    let mut allow_unsigned = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "--allow-unsigned" => allow_unsigned = true,
             "--from-dir" => {
                 i += 1;
                 if i >= args.len() {
@@ -245,7 +249,7 @@ fn cmd_toolchain_install(args: &[String]) -> ExitCode {
         let st = settings::Settings::load(&settings::settings_path(&home)).unwrap_or_default();
         let dist = dist_server.unwrap_or_else(|| crate::net::dist_server(&st));
         let keys = crate::sig::thu_thap_khoa(&keys);
-        self_cmd::cai_online(&home, &spec, &dist, &keys)
+        self_cmd::cai_online(&home, &spec, &dist, &keys, allow_unsigned)
             .map(|v| format!("visup: đã cài (online) {v}"))
     };
     match ket_qua {
@@ -825,9 +829,11 @@ fn cmd_check(args: &[String]) -> ExitCode {
     let mut spec: Option<String> = None;
     let mut dist: Option<String> = None;
     let mut keys: Vec<String> = Vec::new();
+    let mut allow_unsigned = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "--allow-unsigned" => allow_unsigned = true,
             "--dist-server" => {
                 i += 1;
                 if i >= args.len() {
@@ -869,7 +875,7 @@ fn cmd_check(args: &[String]) -> ExitCode {
         .unwrap_or_else(|| "stable".to_string());
     let dist = dist.unwrap_or_else(|| crate::net::dist_server(&st));
     let keys = crate::sig::thu_thap_khoa(&keys);
-    match self_cmd::tai_manifest(&spec, &dist, &keys) {
+    match self_cmd::tai_manifest(&spec, &dist, &keys, allow_unsigned) {
         Ok(m) => {
             let da_cai = store::list(&home)
                 .map(|ds| ds.iter().any(|e| e.spec == m.version))

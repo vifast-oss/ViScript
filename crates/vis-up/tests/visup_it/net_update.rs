@@ -30,6 +30,7 @@ pub(crate) fn run_visup(home: &Path, args: &[&str]) -> (i32, String, String) {
         .env_remove("VISUP_RECURSION_DEPTH")
         .env_remove("VISUP_DIST_SERVER")
         .env_remove("VISUP_DIST_KEY")
+        .env_remove("VISUP_ALLOW_UNSIGNED")
         .args(args);
     let out = crate::run_cmd(&mut cmd).expect("chạy visup");
     (
@@ -324,7 +325,16 @@ fn update_qua_mock_http_redirect_va_tu_choi_archive_tamper() {
     ];
     serve_once(listener, responses);
 
-    let (c, o, e) = run_visup(&home, &["update", "stable", "--dist-server", &base]);
+    let (c, o, e) = run_visup(
+        &home,
+        &[
+            "update",
+            "stable",
+            "--dist-server",
+            &base,
+            "--allow-unsigned",
+        ],
+    );
     assert_eq!(c, 0, "update: {e}\n{o}");
     let (c, o, e) = run_visup(&home, &["verify", ver]);
     assert_eq!(c, 0, "verify sau update: {e}\n{o}");
@@ -356,7 +366,16 @@ fn update_qua_mock_http_redirect_va_tu_choi_archive_tamper() {
         ),
     ];
     serve_once(listener2, responses2);
-    let (c, _o, _e) = run_visup(&home, &["update", "stable", "--dist-server", &base2]);
+    let (c, _o, _e) = run_visup(
+        &home,
+        &[
+            "update",
+            "stable",
+            "--dist-server",
+            &base2,
+            "--allow-unsigned",
+        ],
+    );
     assert_ne!(c, 0, "update với archive tamper phải bị từ chối");
     let _ = std::fs::remove_dir_all(&home);
 }
@@ -415,6 +434,7 @@ fn self_uninstall_can_yes_va_self_update_from_file() {
         let mut cmd = Command::new(&bin);
         cmd.env("VIS_HOME", &home)
             .env_remove("VISUP_DIST_KEY")
+            .env_remove("VISUP_ALLOW_UNSIGNED")
             .arg("self")
             .arg("update")
             .arg("--from-file")
@@ -667,7 +687,16 @@ fn update_khong_co_target_phai_loi_ro() {
         &[("Content-Type", "application/json")],
     )];
     serve_once(listener, responses);
-    let (c, _o, e) = run_visup(&home, &["update", "stable", "--dist-server", &base]);
+    let (c, _o, e) = run_visup(
+        &home,
+        &[
+            "update",
+            "stable",
+            "--dist-server",
+            &base,
+            "--allow-unsigned",
+        ],
+    );
     assert_ne!(c, 0);
     assert!(
         e.contains("target") || e.contains("không có"),
@@ -749,7 +778,16 @@ fn s2_archive_path_traversal_bi_tu_choi() {
         &[("Content-Type", "application/json")],
     )];
     serve_once(listener, responses);
-    let (c, _o, e) = run_visup(&home, &["update", "stable", "--dist-server", &base]);
+    let (c, _o, e) = run_visup(
+        &home,
+        &[
+            "update",
+            "stable",
+            "--dist-server",
+            &base,
+            "--allow-unsigned",
+        ],
+    );
     assert_ne!(c, 0, "archive traversal phải bị từ chối");
     assert!(
         e.contains("archive") || e.contains("an toàn") || e.contains("không"),
@@ -989,7 +1027,16 @@ fn s7_tai_su_dung_cache_hop_le() {
         &[("Content-Type", "application/json")],
     )];
     serve_once(listener, responses);
-    let (c, o, e) = run_visup(&home, &["update", "stable", "--dist-server", &base]);
+    let (c, o, e) = run_visup(
+        &home,
+        &[
+            "update",
+            "stable",
+            "--dist-server",
+            &base,
+            "--allow-unsigned",
+        ],
+    );
     assert_eq!(c, 0, "phải dùng cache, không tải lại: {e}\n{o}");
     let _ = std::fs::remove_dir_all(&home);
 }

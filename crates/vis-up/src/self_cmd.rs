@@ -14,9 +14,11 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
     let mut spec: Option<String> = None;
     let mut dist_server: Option<String> = None;
     let mut keys: Vec<String> = Vec::new();
+    let mut allow_unsigned = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "--allow-unsigned" => allow_unsigned = true,
             "--dist-server" => {
                 i += 1;
                 if i >= args.len() {
@@ -88,7 +90,7 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
 
     // **ST-887**: tải + xác minh manifest qua một đường chung (resolver, kênh, chữ ký).
     let channel_name = spec.clone();
-    let manifest = match tai_manifest(&spec, &server, &keys) {
+    let manifest = match tai_manifest(&spec, &server, &keys, allow_unsigned) {
         Ok(m) => m,
         Err(e) => {
             eprintln!("{e}");
@@ -205,7 +207,11 @@ pub fn tai_manifest(
     spec: &str,
     dist_server: &str,
     keys: &[String],
+    allow_unsigned: bool,
 ) -> Result<net::ChannelManifest, String> {
+    // **ST-1221 (VD-927)**: tiền-kiểm neo trước mọi truy cập mạng — không khoá và không
+    // --allow-unsigned tường minh ⇒ fail-closed (không dò .sig, không tải gì cả).
+    sig::kiem_neo_manifest(keys, allow_unsigned).map_err(|e| e.0)?;
     let mut da_thu: Vec<String> = Vec::new();
     let mut ok: Option<(String, Vec<u8>)> = None;
     for url in net::ung_vien_manifest(dist_server, spec) {
@@ -226,7 +232,7 @@ pub fn tai_manifest(
     })?;
     if !keys.is_empty() {
         let sig_url = format!("{url}.sig");
-        let sig_resp = net::get(&sig_url)?;
+        let sig_resp = net::get_gioi_han(&sig_url, 64 * 1024)?;
         if sig_resp.status != 200 {
             let hint = if sig_resp.status == 404 {
                 " (bản phát hành có thể chưa ký)"
@@ -238,10 +244,18 @@ pub fn tai_manifest(
                 sig_resp.status
             ));
         }
+        // **ST-1221**: trần 64 KiB cho chữ ký mạng (như đường `--from-file`); bản tải tổng
+        // vẫn có trần vận chuyển riêng ở tầng net.
+        if sig_resp.body.len() > 64 * 1024 {
+            return Err("visup: chữ ký channel vượt trần 64 KiB (fail-closed)".to_string());
+        }
         let sig_content = String::from_utf8_lossy(&sig_resp.body).to_string();
         sig::xac_minh_ed25519(keys, &sig_content, &body).map_err(|e| e.0)?;
     }
     let m = net::parse_channel_manifest(&String::from_utf8_lossy(&body))?;
+    if keys.is_empty() {
+        eprintln!("visup: cảnh báo: manifest chưa xác minh Ed25519 (--allow-unsigned) — chỉ tin qua HTTPS và SHA-256 trong manifest");
+    }
     if la_ten_kenh(spec) {
         if m.channel != spec {
             return Err(format!(
@@ -267,9 +281,10 @@ pub fn cai_online(
     spec: &str,
     dist_server: &str,
     keys: &[String],
+    allow_unsigned: bool,
 ) -> Result<String, String> {
     let st = settings::Settings::load(&settings::settings_path(home)).unwrap_or_default();
-    let manifest = tai_manifest(spec, dist_server, keys)?;
+    let manifest = tai_manifest(spec, dist_server, keys, allow_unsigned)?;
     if store::verify_installed(home, &manifest.version).is_ok() {
         let ch = home.join("channels");
         let _ = std::fs::create_dir_all(&ch);
@@ -378,9 +393,11 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
     let mut sig_path: Option<PathBuf> = None;
     let mut dist_server: Option<String> = None;
     let mut keys: Vec<String> = Vec::new();
+    let mut allow_unsigned = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "--allow-unsigned" => allow_unsigned = true,
             "--from-file" => {
                 i += 1;
                 if i >= args.len() {
@@ -489,7 +506,7 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
     } else if let Some(u) = url {
         if !keys.is_empty() {
             let sig_url = format!("{u}.sig");
-            let sig_resp = match net::get(&sig_url) {
+            let sig_resp = match net::get_gioi_han(&sig_url, 64 * 1024) {
                 Ok(r) => r,
                 Err(e) => {
                     eprintln!("{e}");
@@ -553,7 +570,7 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
         };
         let st = settings::Settings::load(&settings::settings_path(&home)).unwrap_or_default();
         let dist = dist_server.unwrap_or_else(|| net::dist_server(&st));
-        let manifest = match tai_manifest("stable", &dist, &keys) {
+        let manifest = match tai_manifest("stable", &dist, &keys, allow_unsigned) {
             Ok(m) => m,
             Err(e) => {
                 eprintln!("{e}");

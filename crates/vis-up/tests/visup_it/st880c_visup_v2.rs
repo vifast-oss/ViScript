@@ -70,6 +70,7 @@ fn run_visup(home: &Path, cwd: &Path, args: &[&str]) -> (i32, String, String) {
         .env_remove("VISUP_RECURSION_DEPTH")
         .env_remove("VISUP_DIST_SERVER")
         .env_remove("VISUP_DIST_KEY")
+        .env_remove("VISUP_ALLOW_UNSIGNED")
         .env_remove("VIS_AUTO_INSTALL")
         .current_dir(cwd)
         .args(args);
@@ -211,7 +212,17 @@ fn install_online_version_va_channel_tu_channel2() {
             http_resp(200, &arch_bytes, "application/octet-stream"),
         ],
     );
-    let (c, o, e) = run_visup(&home, &cwd, &["install", "1.4.0", "--dist-server", &base]);
+    let (c, o, e) = run_visup(
+        &home,
+        &cwd,
+        &[
+            "install",
+            "1.4.0",
+            "--dist-server",
+            &base,
+            "--allow-unsigned",
+        ],
+    );
     assert_eq!(c, 0, "install 1.4.0: {e}\n{o}");
     assert!(
         o.contains("đã cài") && o.contains("1.4.0"),
@@ -234,7 +245,17 @@ fn install_online_version_va_channel_tu_channel2() {
         listener2,
         vec![http_resp(200, manifest2_s.as_bytes(), "application/json")],
     );
-    let (c, o, e) = run_visup(&home, &cwd, &["install", "stable", "--dist-server", &base2]);
+    let (c, o, e) = run_visup(
+        &home,
+        &cwd,
+        &[
+            "install",
+            "stable",
+            "--dist-server",
+            &base2,
+            "--allow-unsigned",
+        ],
+    );
     assert_eq!(c, 0, "install stable idempotent: {e}\n{o}");
     assert_eq!(
         std::fs::read_to_string(home.join("channels").join("stable"))
@@ -274,7 +295,17 @@ fn check_va_update_idempotent_khong_404() {
             http_resp(200, &arch_bytes, "application/octet-stream"),
         ],
     );
-    let (c, _o, e) = run_visup(&home, &cwd, &["install", "1.4.0", "--dist-server", &base0]);
+    let (c, _o, e) = run_visup(
+        &home,
+        &cwd,
+        &[
+            "install",
+            "1.4.0",
+            "--dist-server",
+            &base0,
+            "--allow-unsigned",
+        ],
+    );
     assert_eq!(c, 0, "install: {e}");
 
     // `visup check stable` → báo đã cài
@@ -282,7 +313,17 @@ fn check_va_update_idempotent_khong_404() {
     let base1 = format!("http://127.0.0.1:{}", l1.local_addr().unwrap().port());
     let m1 = manifest2(&base1, "1.4.0", &archive_name, &sha, arch_bytes.len());
     serve_once(l1, vec![http_resp(200, m1.as_bytes(), "application/json")]);
-    let (c, o, e) = run_visup(&home, &cwd, &["check", "stable", "--dist-server", &base1]);
+    let (c, o, e) = run_visup(
+        &home,
+        &cwd,
+        &[
+            "check",
+            "stable",
+            "--dist-server",
+            &base1,
+            "--allow-unsigned",
+        ],
+    );
     assert_eq!(c, 0, "check: {e}\n{o}");
     assert!(o.contains("đã cài"), "check báo đã cài: {o}");
 
@@ -291,7 +332,17 @@ fn check_va_update_idempotent_khong_404() {
     let base2 = format!("http://127.0.0.1:{}", l2.local_addr().unwrap().port());
     let m2 = manifest2(&base2, "1.4.0", &archive_name, &sha, arch_bytes.len());
     serve_once(l2, vec![http_resp(200, m2.as_bytes(), "application/json")]);
-    let (c, o, e) = run_visup(&home, &cwd, &["update", "stable", "--dist-server", &base2]);
+    let (c, o, e) = run_visup(
+        &home,
+        &cwd,
+        &[
+            "update",
+            "stable",
+            "--dist-server",
+            &base2,
+            "--allow-unsigned",
+        ],
+    );
     assert_eq!(c, 0, "update idempotent: {e}\n{o}");
     assert!(
         o.contains("bản mới nhất") || o.contains("đã là"),
@@ -341,8 +392,9 @@ fn self_update_tu_channel2() {
     cmd.env("VIS_HOME", &home)
         .env_remove("VISUP_DIST_SERVER")
         .env_remove("VISUP_DIST_KEY")
+        .env_remove("VISUP_ALLOW_UNSIGNED")
         .current_dir(&cwd)
-        .args(["self", "update", "--dist-server", &base]);
+        .args(["self", "update", "--dist-server", &base, "--allow-unsigned"]);
     let out = crate::run_cmd(&mut cmd).expect("self update");
     assert_eq!(
         out.status.code().unwrap_or(-1),
@@ -428,6 +480,7 @@ fn auto_install_proxy_tu_vis_toml_channel() {
         .env_remove("VISUP_RECURSION_DEPTH")
         .env_remove("VISUP_DIST_SERVER")
         .env_remove("VIS_AUTO_INSTALL")
+        .env("VISUP_ALLOW_UNSIGNED", "1")
         .current_dir(&proj)
         .arg("--version");
     let out = crate::run_cmd(&mut cmd).expect("chạy proxy");
@@ -490,6 +543,7 @@ fn auto_install_proxy_tu_vis_toml() {
         .env_remove("VISUP_RECURSION_DEPTH")
         .env_remove("VISUP_DIST_SERVER")
         .env_remove("VIS_AUTO_INSTALL")
+        .env("VISUP_ALLOW_UNSIGNED", "1")
         .current_dir(&proj)
         .arg("--version");
     let out = crate::run_cmd(&mut cmd).expect("chạy proxy");
@@ -512,6 +566,7 @@ fn auto_install_proxy_tu_vis_toml() {
         .env_remove("VISUP_RECURSION_DEPTH")
         .env_remove("VISUP_DIST_SERVER")
         .env_remove("VIS_AUTO_INSTALL")
+        .env("VISUP_ALLOW_UNSIGNED", "1")
         .current_dir(&proj)
         .arg("--version");
     let out = crate::run_cmd(&mut cmd).expect("chạy proxy no-auto");

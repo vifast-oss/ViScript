@@ -68,7 +68,13 @@ pub fn chay_proxy(home: &Path, cwd: &Path, raw_args: &[String]) -> ExitCode {
         if auto {
             let dist = crate::net::dist_server(&st);
             let keys = crate::sig::thu_thap_khoa(&[]);
-            match crate::self_cmd::cai_online(home, &ket_qua.spec, &dist, &keys) {
+            match crate::self_cmd::cai_online(
+                home,
+                &ket_qua.spec,
+                &dist,
+                &keys,
+                crate::sig::doc_allow_unsigned_env(),
+            ) {
                 Ok(v) => {
                     eprintln!("visup: auto_install đã cài toolchain {v}");
                     // Nạp lại phân giải: nếu spec là kênh (`stable`) vừa được

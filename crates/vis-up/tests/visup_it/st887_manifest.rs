@@ -206,7 +206,10 @@ fn st887_manifest_lech_channel_bi_tu_choi() {
             &[("Content-Type", "application/json")],
         )],
     );
-    let (c, _o, e) = run_visup(&home, &["update", "stable", "--dist-server", &b]);
+    let (c, _o, e) = run_visup(
+        &home,
+        &["update", "stable", "--dist-server", &b, "--allow-unsigned"],
+    );
     assert_ne!(c, 0, "manifest lệch channel phải bị từ chối");
     assert!(
         e.contains("channel") || e.contains("≠"),
@@ -241,6 +244,7 @@ fn st887_check_ghim_qua_base_latest_rewrite() {
             "1.4.0",
             "--dist-server",
             &format!("{root}/releases/latest/download"),
+            "--allow-unsigned",
         ],
     );
     assert_eq!(c, 0, "check ghim phải rewrite URL: {e}\n{o}");

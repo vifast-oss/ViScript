@@ -16,6 +16,7 @@ fn run_ban_sao(
     let mut cmd = Command::new(bin);
     cmd.env("VIS_HOME", home)
         .env_remove("VISUP_DIST_KEY")
+        .env_remove("VISUP_ALLOW_UNSIGNED")
         .args(args);
     let out = run_cmd(&mut cmd).expect("chạy visup bản sao");
     (
@@ -96,6 +97,90 @@ fn st927_self_update_from_file_khong_anchor_bi_tu_choi() {
         std::fs::read(&bin).unwrap(),
         before,
         "binary không được sửa"
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+fn run_ban_sao_env(
+    home: &std::path::Path,
+    bin: &std::path::Path,
+    args: &[&str],
+    envs: &[(&str, &str)],
+) -> (i32, String, String) {
+    let mut cmd = Command::new(bin);
+    cmd.env("VIS_HOME", home)
+        .env_remove("VISUP_DIST_KEY")
+        .env_remove("VISUP_ALLOW_UNSIGNED")
+        .args(args);
+    for (k, v) in envs {
+        cmd.env(k, v);
+    }
+    let out = run_cmd(&mut cmd).expect("chạy visup bản sao");
+    (
+        out.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out.stdout).to_string(),
+        String::from_utf8_lossy(&out.stderr).to_string(),
+    )
+}
+
+#[test]
+fn st1221_manifest_khong_key_khong_allow_bi_chan() {
+    let home = tmp("manifest-anchor");
+    let bin = home.join(if cfg!(windows) { "visup.exe" } else { "visup" });
+    std::fs::create_dir_all(&home).unwrap();
+    copy_exec(&visup_bin(), &bin).unwrap();
+    let dead = "http://127.0.0.1:1";
+    for args in [
+        vec!["update", "stable", "--dist-server", dead],
+        vec!["check", "stable", "--dist-server", dead],
+        vec!["install", "stable", "--dist-server", dead],
+    ] {
+        let (c, _o, e) = run_ban_sao_env(&home, &bin, &args, &[]);
+        assert_eq!(c, 1, "{args:?}: {e}");
+        assert!(
+            e.contains("--allow-unsigned")
+                && e.contains("fail-closed")
+                && e.contains("VISUP_DIST_KEY"),
+            "{args:?}: {e}"
+        );
+    }
+    assert!(
+        !home.join("channels/stable").exists(),
+        "không được ghi kênh khi bị chặn"
+    );
+    let (c, _o, e) = run_ban_sao_env(
+        &home,
+        &bin,
+        &["check", "stable", "--dist-server", dead],
+        &[("VISUP_ALLOW_UNSIGNED", "1")],
+    );
+    assert_eq!(c, 1, "{e}");
+    assert!(
+        e.contains("chưa xác minh Ed25519"),
+        "env không thay cờ: {e}"
+    );
+    let (c, _o, e) = run_ban_sao_env(
+        &home,
+        &bin,
+        &["check", "stable", "--dist-server", dead, "--allow-unsigned"],
+        &[],
+    );
+    assert_eq!(c, 1, "{e}");
+    assert!(
+        !e.contains("chưa xác minh Ed25519"),
+        "có cờ phải qua tiền-kiểm: {e}"
+    );
+    let khoa = "1".repeat(64);
+    let (c, _o, e) = run_ban_sao_env(
+        &home,
+        &bin,
+        &["check", "stable", "--dist-server", dead, "--key", &khoa],
+        &[],
+    );
+    assert_eq!(c, 1, "{e}");
+    assert!(
+        !e.contains("chưa xác minh Ed25519"),
+        "có khoá phải qua tiền-kiểm: {e}"
     );
     let _ = std::fs::remove_dir_all(&home);
 }
