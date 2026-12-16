@@ -11,7 +11,7 @@
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay - cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
-Phiên bản: **`0.8.0`** (đang chuẩn bị phát hành, chưa tag) · bản công khai hiện hành <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
+Phiên bản: **`0.8.0`** (phát hành công khai hiện hành 2026-12-17) · bản trước <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
 Chạy thử ngay trên web (sân chơi, REPL, mini-game và lộ trình 23 bài): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Tải bản phát hành mới nhất tại <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 

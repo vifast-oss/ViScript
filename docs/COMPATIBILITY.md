@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hợp đồng ổn định & tương thích — ViScript `v0.7.0` (phát hành 2026-12-15; SemVer `0.x`)
+# Hợp đồng ổn định & tương thích — ViScript `v0.8.0` (phát hành 2026-12-17; SemVer `0.x`)
 
-> **Trạng thái**: bản phát hành công khai hiện hành là `v0.7.0` (2026-12-15, `VD-911`); trước đó `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
+> **Trạng thái**: bản phát hành công khai hiện hành là `v0.8.0` (2026-12-17, `VD-927`); trước đó `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
 > **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
-> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.7.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
+> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.8.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
 > **Nâng cấp `0.7` → `0.8`**: xem [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md) cho các thay đổi phá vỡ/phá vỡ nhỏ đã land trên `main` sau `v0.7.0` (trường `vis.toml` cũ, HTTP keep-alive/chunked, `proc.spawn_with`, store lock).
 
-## 1. Bất biến phát hành `v0.7.0`
+## 1. Bất biến phát hành `v0.8.0`
 
 | Hạng mục | Giá trị |
 |---|---|

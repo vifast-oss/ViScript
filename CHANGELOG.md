@@ -3,9 +3,9 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
-## v0.8.0 — 2026-12-17 (chuẩn bị phát hành, chưa tag)
+## v0.8.0 — 2026-12-17
 
-> Ghi chú: đang ở trạng thái chuẩn bị phát hành; chỉ tag/publish khi gate+diff+fuzz chốt và ceremony ký hoàn tất.
+> Phát hành 0.8.0 (4 host: linux-x64, macos-arm, macos-x64, windows-x64) kèm VSIX và kênh `visup` ký Ed25519 (`channel-stable.json.sig`). Bằng chứng chốt: gate nhanh PASS, vis-diff 100k `lech=0`, fuzz parser 2h + lex 2h PASS.
 
 ## Hậu `v0.7.0` (đã gộp vào chuẩn bị 0.8.0, 2026-12-16, `R185`/`VD-926..927`)
 
