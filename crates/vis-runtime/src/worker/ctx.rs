@@ -85,12 +85,13 @@ impl WorkerCtx {
     }
 
     /// Trừ ngân sách atomic (nếu pool có budget); chunk reservation nằm trong `BudgetLease`.
-    pub fn charge(&mut self, weight: i64) -> Result<(), String> {
+    pub fn charge(&mut self, weight: i64) -> Result<(), TaskErr> {
         match &mut self.budget {
             Some(b) => b.charge(weight).map_err(|e| match e {
-                BudgetError::Exhausted { remaining } => {
-                    format!("VS0510: vượt ngân sách worker (còn {remaining})")
-                }
+                BudgetError::Exhausted { remaining } => TaskErr::Budget {
+                    remaining,
+                    legacy: format!("VS0510: vượt ngân sách worker (còn {remaining})"),
+                },
             }),
             None => Ok(()),
         }

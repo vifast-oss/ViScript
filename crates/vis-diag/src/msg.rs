@@ -584,7 +584,24 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 return fallback.to_string();
             };
             if kind == "worker" {
+                // **ST-1246**: còn lại thật (>0) thì nêu; "0" (điểm cũ) giữ nguyên câu chung.
+                let rem = a(2).filter(|r| *r != "0");
                 match lang {
+                    Lang::En if rem.is_some() => {
+                        format!(
+                            "worker semantic budget exceeded (remaining {})",
+                            rem.unwrap()
+                        )
+                    }
+                    Lang::Ja if rem.is_some() => {
+                        format!("ワーカーの意味予算を超過しました（残り {}）", rem.unwrap())
+                    }
+                    Lang::Zh if rem.is_some() => {
+                        format!("超出了工作线程的语义预算（剩余 {}）", rem.unwrap())
+                    }
+                    Lang::Ko if rem.is_some() => {
+                        format!("작업자 시맨틱 예산을 초과했습니다(남음 {})", rem.unwrap())
+                    }
                     Lang::En => "worker semantic budget exceeded".to_string(),
                     Lang::Ja => "ワーカーの意味予算を超過しました".to_string(),
                     Lang::Zh => "超出了工作线程的语义预算".to_string(),

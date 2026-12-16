@@ -195,3 +195,41 @@ fn main():
     assert!(e.contains("VS0508: `send_timeout`"), "{e}");
     assert!(!e.contains("VS0501: `send_timeout`"), "{e}");
 }
+
+/// **ST-1246** — ngân sách worker cạn: bản dịch giữ `remaining` (đường `TaskErr::Budget`).
+#[test]
+fn st1246_worker_budget_remaining_lang() {
+    let src = r#"async fn dem(n: int) -> int:
+    var i = 0
+    var s = 0
+    while i < n:
+        s = s + i
+        i = i + 1
+    s
+
+fn main():
+    let a = spawn dem(5000)
+    let _ = await a
+    print("xong")
+"#;
+    let vi = cli_run(&["--workers", "4", "--max-budget", "5000"], src, "st1246vi");
+    assert_eq!(vi.status.code(), Some(101), "stderr: {:?}", vi.stderr);
+    let e = String::from_utf8_lossy(&vi.stderr);
+    assert!(e.contains("VS0510") && e.contains("còn"), "vi: {e}");
+    let en = cli_run(
+        &["--workers", "4", "--max-budget", "5000", "--lang", "en"],
+        src,
+        "st1246en",
+    );
+    assert_eq!(en.status.code(), Some(101), "stderr: {:?}", en.stderr);
+    let e = String::from_utf8_lossy(&en.stderr);
+    assert!(
+        e.contains("worker semantic budget exceeded (remaining"),
+        "en: {e}"
+    );
+    assert!(e.contains("VS0506"), "en giữ mã ngoài: {e}");
+    assert!(
+        !e.contains("error inside the task body"),
+        "en mẫu chung: {e}"
+    );
+}

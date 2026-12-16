@@ -63,6 +63,17 @@ pub fn ma_ghi_cheo() -> &'static vis_diag::Code {
 pub fn loi_task(task: &Task, m: TaskErr) -> Trap {
     // **ST-1233 Tier-2**: lỗi kết quả không Sendable giữ mã ngoài `VS0506` + câu legacy
     // nguyên văn (`Vi`), nhưng gắn mẫu `NotSendable[result]` để bản dịch giữ loại giá trị.
+    if let TaskErr::Budget { remaining, legacy } = &m {
+        return Trap::new(
+            TASK_ERR,
+            format!("tác vụ `{}` lỗi: {legacy}", task.ten),
+            task.span,
+        )
+        .dich(
+            vis_diag::MsgId::BudgetExceeded,
+            ["worker".to_string(), "0".to_string(), remaining.to_string()],
+        );
+    }
     if let TaskErr::NotSendable { kind, legacy } = &m {
         return Trap::new(
             TASK_ERR,

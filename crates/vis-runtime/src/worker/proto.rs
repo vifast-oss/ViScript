@@ -316,7 +316,15 @@ impl std::fmt::Display for SendKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TaskErr {
     Raw(String),
-    NotSendable { kind: SendKind, legacy: String },
+    NotSendable {
+        kind: SendKind,
+        legacy: String,
+    },
+    /// **ST-1246** — ngân sách worker cạn; `legacy` là chuỗi cũ ("VS0510: … (còn N)").
+    Budget {
+        remaining: i64,
+        legacy: String,
+    },
 }
 
 impl std::fmt::Display for TaskErr {
@@ -324,6 +332,7 @@ impl std::fmt::Display for TaskErr {
         match self {
             TaskErr::Raw(s) => f.write_str(s),
             TaskErr::NotSendable { legacy, .. } => f.write_str(legacy),
+            TaskErr::Budget { legacy, .. } => f.write_str(legacy),
         }
     }
 }
