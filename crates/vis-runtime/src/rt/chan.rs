@@ -833,9 +833,11 @@ fn method_shared(
                     span,
                 ));
             }
+            // **ST-1226**: thứ tự công khai là `(ms, value)` (như `send_timeout` đường thường
+            // qua `tham_so_timeout`); đường shared trước đây đọc ngược (value, ms).
             let mut it = args.into_iter();
-            let v = it.next().unwrap();
             let ms_v = it.next().unwrap();
+            let v = it.next().unwrap();
             let Value::Int(ms) = ms_v else {
                 return Err(trap(RT, "`send_timeout` cần timeout_ms là int (ms)", span));
             };

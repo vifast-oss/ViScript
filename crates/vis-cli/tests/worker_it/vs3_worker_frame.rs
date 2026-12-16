@@ -182,6 +182,16 @@ fn main():
     let o = cli_run(&["--workers", "2"], src, "st1226");
     assert_eq!(o.status.code(), Some(101), "stderr: {:?}", o.stderr);
     let e = String::from_utf8_lossy(&o.stderr);
-    assert!(e.contains("VS0508") && e.contains("không Sendable"), "{e}");
-    assert!(e.contains("`send`"), "{e}");
+    // Ghim **mã kề**: worker bọc trap thành chuỗi "{mã}: `send`: … (VS0508)…" —
+    // trước ST-1226 chuỗi mở đầu "VS0501: `send`" dù chữ chứa "(VS0508)".
+    assert!(e.contains("VS0508: `send`"), "{e}");
+    assert!(e.contains("không Sendable"), "{e}");
+    assert!(!e.contains("VS0501: `send`"), "{e}");
+    // Ca `send_timeout` (cùng đường shared-chan) cũng phải VS0508.
+    let src2 = src.replace("c.send(s)", "c.send_timeout(10, s)");
+    let o = cli_run(&["--workers", "2"], &src2, "st1226t");
+    assert_eq!(o.status.code(), Some(101), "stderr: {:?}", o.stderr);
+    let e = String::from_utf8_lossy(&o.stderr);
+    assert!(e.contains("VS0508: `send_timeout`"), "{e}");
+    assert!(!e.contains("VS0501: `send_timeout`"), "{e}");
 }

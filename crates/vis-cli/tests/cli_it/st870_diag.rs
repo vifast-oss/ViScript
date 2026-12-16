@@ -547,5 +547,37 @@ fn st1225_cross_worker_write_lang() {
         assert!(en.2.contains("tang"), "{extra:?}: {en:?}");
         assert!(!en.2.contains("ghi chéo worker"), "{extra:?}: {en:?}");
     }
+    // Đường `final_join` (không await): pool-join dựng CrossWrite → VS0509 cả hai engine.
+    let p2 = d.join("cross-noawait.vis");
+    std::fs::write(
+        &p2,
+        "var counter = 0\n\nasync fn tang():\n    counter = counter + 1\n\nfn main():\n    let t = spawn tang()\n    print(1)\n",
+    )
+    .expect("ghi");
+    let path2 = p2.to_str().unwrap();
+    for extra in [&["--workers", "2"][..], &["--workers", "2", "--interp"][..]] {
+        let mut a: Vec<&str> = vec!["run", "--no-cache", "--no-strict-caps"];
+        a.extend_from_slice(extra);
+        a.push(path2);
+        let vi = vis(&a);
+        assert_eq!(vi.0, 101, "noawait {extra:?}: {vi:?}");
+        assert!(
+            vi.2.contains("ghi chéo worker") && vi.2.contains("VS0509"),
+            "noawait {extra:?}: {vi:?}"
+        );
+        let mut b = a.clone();
+        b.push("--lang");
+        b.push("en");
+        let en = vis(&b);
+        assert_eq!(en.0, 101, "noawait {extra:?}: {en:?}");
+        assert!(
+            en.2.contains("cross-worker write"),
+            "noawait {extra:?}: {en:?}"
+        );
+        assert!(
+            !en.2.contains("ghi chéo worker"),
+            "noawait {extra:?}: {en:?}"
+        );
+    }
     let _ = std::fs::remove_dir_all(&d);
 }
