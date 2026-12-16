@@ -42,7 +42,80 @@ pub fn assert_builtin(args: &[Value], span: Span) -> R<Value> {
 
 /// **ST-878 (VD-904)** — diff cấu trúc cho `assert_eq`/`assert_ne`: đường dẫn tới chỗ lệch đầu
 /// tiên (tối đa 8 mục), dùng chung `eq_value` để nhất quán với `==`.
-fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &mut bool) {
+/// **ST-1234 (Slice B bước 1)**: sinh bản ghi có cấu trúc [`DiffEntry`]; câu tiếng Việt dựng
+/// qua [`DiffEntry::vi_line`] tái tạo **nguyên văn** các dòng legacy (khoá ở `st878`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum DiffEntry {
+    LenMismatch {
+        path: String,
+        left_len: usize,
+        right_len: usize,
+    },
+    OnlyLeft {
+        path: String,
+        shown: String,
+    },
+    OnlyRight {
+        path: String,
+        shown: String,
+    },
+    MissingRight {
+        path: String,
+        shown: String,
+    },
+    MissingLeft {
+        path: String,
+        shown: String,
+    },
+    BytesDiffer {
+        path: String,
+        pos: usize,
+        left: String,
+        right: String,
+    },
+    ValueMismatch {
+        path: String,
+        left: String,
+        right: String,
+    },
+}
+
+impl DiffEntry {
+    fn vi_line(&self) -> String {
+        match self {
+            DiffEntry::LenMismatch {
+                path,
+                left_len,
+                right_len,
+            } => format!("  tại {path}: độ dài trái {left_len} ≠ phải {right_len}"),
+            DiffEntry::OnlyLeft { path, shown } => {
+                format!("  tại {path}: chỉ có ở trái = {shown}")
+            }
+            DiffEntry::OnlyRight { path, shown } => {
+                format!("  tại {path}: chỉ có ở phải = {shown}")
+            }
+            DiffEntry::MissingRight { path, shown } => {
+                format!("  tại {path}: thiếu ở phải (trái = {shown})")
+            }
+            DiffEntry::MissingLeft { path, shown } => {
+                format!("  tại {path}: thiếu ở trái (phải = {shown})")
+            }
+            DiffEntry::BytesDiffer {
+                path,
+                pos,
+                left,
+                right,
+            } => {
+                format!("  tại {path}: bytes khác từ vị trí {pos} (trái = {left}, phải = {right})")
+            }
+            DiffEntry::ValueMismatch { path, left, right } => {
+                format!("  tại {path}: trái = {left}, phải = {right}")
+            }
+        }
+    }
+}
+
+fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<DiffEntry>, truncated: &mut bool) {
     const MAX_DIFF: usize = 8;
     if *truncated || a.eq_value(b) {
         return;
@@ -54,11 +127,11 @@ fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &
     match (a, b) {
         (Value::List(xs), Value::List(ys)) => {
             if xs.len() != ys.len() {
-                out.push(format!(
-                    "  tại {path}: độ dài trái {} ≠ phải {}",
-                    xs.len(),
-                    ys.len()
-                ));
+                out.push(DiffEntry::LenMismatch {
+                    path: path.to_string(),
+                    left_len: xs.len(),
+                    right_len: ys.len(),
+                });
             }
             let n = xs.len().max(ys.len());
             for i in 0..n {
@@ -69,8 +142,14 @@ fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &
                 let p = format!("{path}[{i}]");
                 match (xs.get(i), ys.get(i)) {
                     (Some(x), Some(y)) => diff_gt(x, y, &p, out, truncated),
-                    (Some(x), None) => out.push(format!("  tại {p}: chỉ có ở trái = {}", x.show())),
-                    (None, Some(y)) => out.push(format!("  tại {p}: chỉ có ở phải = {}", y.show())),
+                    (Some(x), None) => out.push(DiffEntry::OnlyLeft {
+                        path: p,
+                        shown: x.show(),
+                    }),
+                    (None, Some(y)) => out.push(DiffEntry::OnlyRight {
+                        path: p,
+                        shown: y.show(),
+                    }),
                     _ => {}
                 }
             }
@@ -94,12 +173,14 @@ fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &
                 let p = format!("{path}[\"{shown}\"]");
                 match (xs.get(&k), ys.get(&k)) {
                     (Some(x), Some(y)) => diff_gt(x, y, &p, out, truncated),
-                    (Some(x), None) => {
-                        out.push(format!("  tại {p}: thiếu ở phải (trái = {})", x.show()))
-                    }
-                    (None, Some(y)) => {
-                        out.push(format!("  tại {p}: thiếu ở trái (phải = {})", y.show()))
-                    }
+                    (Some(x), None) => out.push(DiffEntry::MissingRight {
+                        path: p,
+                        shown: x.show(),
+                    }),
+                    (None, Some(y)) => out.push(DiffEntry::MissingLeft {
+                        path: p,
+                        shown: y.show(),
+                    }),
                     _ => {}
                 }
             }
@@ -123,12 +204,14 @@ fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &
                 let y = yr.fields.iter().find(|(n, _)| n == k).map(|(_, v)| v);
                 match (x, y) {
                     (Some(x), Some(y)) => diff_gt(x, y, &p, out, truncated),
-                    (Some(x), None) => {
-                        out.push(format!("  tại {p}: thiếu ở phải (trái = {})", x.show()))
-                    }
-                    (None, Some(y)) => {
-                        out.push(format!("  tại {p}: thiếu ở trái (phải = {})", y.show()))
-                    }
+                    (Some(x), None) => out.push(DiffEntry::MissingRight {
+                        path: p,
+                        shown: x.show(),
+                    }),
+                    (None, Some(y)) => out.push(DiffEntry::MissingLeft {
+                        path: p,
+                        shown: y.show(),
+                    }),
                     _ => {}
                 }
             }
@@ -145,8 +228,14 @@ fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &
                 let p = format!("{path}::{}.{i}", xe.variant);
                 match (xe.args.get(i), ye.args.get(i)) {
                     (Some(x), Some(y)) => diff_gt(x, y, &p, out, truncated),
-                    (Some(x), None) => out.push(format!("  tại {p}: chỉ có ở trái = {}", x.show())),
-                    (None, Some(y)) => out.push(format!("  tại {p}: chỉ có ở phải = {}", y.show())),
+                    (Some(x), None) => out.push(DiffEntry::OnlyLeft {
+                        path: p,
+                        shown: x.show(),
+                    }),
+                    (None, Some(y)) => out.push(DiffEntry::OnlyRight {
+                        path: p,
+                        shown: y.show(),
+                    }),
                     _ => {}
                 }
             }
@@ -165,15 +254,18 @@ fn diff_gt(a: &Value, b: &Value, path: &str, out: &mut Vec<String>, truncated: &
                 .get(i)
                 .map(|b| b.to_string())
                 .unwrap_or_else(|| "EOF".into());
-            out.push(format!(
-                "  tại {path}: bytes khác từ vị trí {i} (trái = {trai}, phải = {phai})"
-            ));
+            out.push(DiffEntry::BytesDiffer {
+                path: path.to_string(),
+                pos: i,
+                left: trai,
+                right: phai,
+            });
         }
-        _ => out.push(format!(
-            "  tại {path}: trái = {}, phải = {}",
-            a.show(),
-            b.show()
-        )),
+        _ => out.push(DiffEntry::ValueMismatch {
+            path: path.to_string(),
+            left: a.show(),
+            right: b.show(),
+        }),
     }
 }
 
@@ -203,9 +295,9 @@ fn thong_diep_diff(ten: &str, a: &Value, b: &Value, msg: Option<&str>) -> String
         s.push_str(&format!(": {m}"));
     }
     s.push_str(": trái ≠ phải");
-    for d in ds {
+    for d in &ds {
         s.push('\n');
-        s.push_str(&d);
+        s.push_str(&d.vi_line());
     }
     if truncated {
         s.push_str("\n  … (còn khác biệt khác)");
