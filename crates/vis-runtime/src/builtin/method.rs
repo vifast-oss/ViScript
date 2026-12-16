@@ -794,10 +794,12 @@ fn map_method(
 pub(crate) fn pct_nhan_f64(p: f64, n: f64, span: Span) -> vis_core::trap::R<i64> {
     let v = p * n;
     if !v.is_finite() || v > vis_core::value::PCT_GIOI_I64 || v < -vis_core::value::PCT_GIOI_I64 {
-        return Err(trap(
+        return Err(trap_dich(
             OVERFLOW,
             "tràn miền biểu diễn khi nhân percent với số (VD-243 #172)".to_string(),
             span,
+            vis_diag::MsgId::PercentOverflow,
+            ["mul".to_string()],
         ));
     }
     Ok(v as i64)
@@ -806,10 +808,12 @@ pub(crate) fn pct_nhan_f64(p: f64, n: f64, span: Span) -> vis_core::trap::R<i64>
 /// **ST-240 / VD-243 #172**: chặn tại nơi tạo giá trị — không chỉ sửa chuỗi `show`.
 pub(crate) fn pct_moi(ratio: f64, span: Span) -> vis_core::trap::R<f64> {
     if !vis_core::value::pct_hop_le(ratio) {
-        return Err(trap(
+        return Err(trap_dich(
             OVERFLOW,
             "kết quả percent vượt miền biểu diễn (VD-243 #172)",
             span,
+            vis_diag::MsgId::PercentOverflow,
+            ["create".to_string()],
         ));
     }
     Ok(ratio)

@@ -109,6 +109,8 @@ pub enum MsgId {
     CallbackReturn,
     /// `[kind, limit]` — kết quả stream vượt trần số phần tử (`kind ∈ {collect,count}`).
     TooManyElements,
+    /// `[kind]` — tràn miền biểu diễn percent (`kind ∈ {mul,create}`); mã vẫn `VS0507`.
+    PercentOverflow,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -158,6 +160,7 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::StreamReentry,
     MsgId::CallbackReturn,
     MsgId::TooManyElements,
+    MsgId::PercentOverflow,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -926,6 +929,7 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 _ => return fallback.to_string(),
             }
         }
+        MsgId::PercentOverflow => msg_assert::render_percent_overflow(args, lang, fallback),
         MsgId::TaskFailed => {
             let (Some(name), Some(orig)) = (a(0), a(1)) else {
                 return fallback.to_string();

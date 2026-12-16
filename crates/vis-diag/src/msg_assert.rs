@@ -135,3 +135,24 @@ pub(super) fn render_assertdiff(args: &[String], lang: Lang, fallback: &str) -> 
     }
     out
 }
+
+/// **ST-1258** — renderer `MsgId::PercentOverflow` tách khỏi `msg.rs` (R1-mềm).
+pub(super) fn render_percent_overflow(args: &[String], lang: Lang, fallback: &str) -> String {
+    let a = |i: usize| args.get(i).map(String::as_str);
+    let Some(kind) = a(0) else {
+        return fallback.to_string();
+    };
+    match (kind, lang) {
+        ("mul", Lang::En) => {
+            "percent multiplication overflowed the representable range".to_string()
+        }
+        ("mul", Lang::Ja) => "percent 乗算が表現範囲を超えました".to_string(),
+        ("mul", Lang::Zh) => "percent 乘法超出可表示范围".to_string(),
+        ("mul", Lang::Ko) => "percent 곱셈이 표현 범위를 초과했습니다".to_string(),
+        ("create", Lang::En) => "percent result exceeds the representable range".to_string(),
+        ("create", Lang::Ja) => "percent の結果が表現範囲を超えています".to_string(),
+        ("create", Lang::Zh) => "percent 结果超出可表示范围".to_string(),
+        ("create", Lang::Ko) => "percent 결과가 표현 범위를 초과했습니다".to_string(),
+        _ => fallback.to_string(),
+    }
+}
