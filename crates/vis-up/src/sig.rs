@@ -154,12 +154,8 @@ pub fn xac_minh_ed25519(
     }
 }
 
-/// Thu thập khoá từ `--key` lặp lại, `VISUP_DIST_KEY` và khoá nhúng lúc build
-/// `VISUP_EMBEDDED_PUBKEY` (phân tách dấu phẩy/space/newline; dedup giữ thứ tự).
-///
-/// Khoá nhúng chỉ nhận phần parse được (mã build thiếu/placeholder không làm mở đường tắt:
-/// mọi thao tác cần neo vẫn fail-closed nếu danh sách rỗng).
-pub fn thu_thap_khoa(cli_keys: &[String]) -> Vec<String> {
+/// Khoá tường minh do người dùng truyền (`--key` lặp lại, `VISUP_DIST_KEY`).
+pub fn khoa_tuong_minh(cli_keys: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut them = |t: &str| {
         let t = t.trim();
@@ -175,9 +171,27 @@ pub fn thu_thap_khoa(cli_keys: &[String]) -> Vec<String> {
             them(part);
         }
     }
-    if let Some(v) = option_env!("VISUP_EMBEDDED_PUBKEY") {
-        for t in khoa_nhung_tu(v) {
-            them(&t);
+    out
+}
+
+/// Khoá nhúng hợp lệ lúc build (`VISUP_EMBEDDED_PUBKEY`).
+pub fn khoa_nhung_hop_le() -> Vec<String> {
+    option_env!("VISUP_EMBEDDED_PUBKEY")
+        .map(khoa_nhung_tu)
+        .unwrap_or_default()
+}
+
+/// Thu thập khoá từ `--key` lặp lại, `VISUP_DIST_KEY` và khoá nhúng lúc build
+/// `VISUP_EMBEDDED_PUBKEY` (phân tách dấu phẩy/space/newline; dedup giữ thứ tự).
+///
+/// Khoá nhúng chỉ nhận phần parse được (mã build thiếu/placeholder không làm mở đường tắt:
+/// mọi thao tác cần neo vẫn fail-closed nếu danh sách rỗng).
+pub fn thu_thap_khoa(cli_keys: &[String]) -> Vec<String> {
+    let mut out = khoa_tuong_minh(cli_keys);
+    for t in khoa_nhung_hop_le() {
+        let t = t.trim();
+        if !t.is_empty() && !out.iter().any(|k| k == t) {
+            out.push(t.to_string());
         }
     }
     out

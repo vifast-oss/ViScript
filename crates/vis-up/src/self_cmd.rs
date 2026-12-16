@@ -461,15 +461,25 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
         eprintln!("visup: chỉ dùng một trong --from-file hoặc --url");
         return ExitCode::from(2);
     }
+    let khoa_tuong_minh = sig::khoa_tuong_minh(&keys);
+    let khoa_nhung = sig::khoa_nhung_hop_le();
     let keys = sig::thu_thap_khoa(&keys);
+    let co_sha = sha256_want
+        .as_deref()
+        .map(str::trim)
+        .is_some_and(|s| !s.is_empty());
+    if co_sha {
+        let s = sha256_want.as_deref().unwrap_or("").trim();
+        if !sha::la_hex64(s) {
+            eprintln!("visup: --sha256 phải là 64 ký tự hex");
+            return ExitCode::from(2);
+        }
+    }
     let data: Vec<u8> = if let Some(ref p) = from_file {
         // VD-927/ST-1213: --from-file cần neo toàn vẹn --sha256 hoặc --key(+.sig);
         // --sig đơn lẻ không tính là neo. Chặn trước khi đọc tệp (fail-closed, exit 2).
-        let co_sha = sha256_want
-            .as_deref()
-            .map(str::trim)
-            .is_some_and(|s| !s.is_empty());
-        if keys.is_empty() && !co_sha {
+        // F3 (B1): khoá nhúng không chặn đường tay có --sha256 tường minh; khoá tường minh vẫn bắt .sig.
+        if khoa_tuong_minh.is_empty() && !co_sha {
             eprintln!(
                 "visup: self update --from-file cần --sha256 hoặc --key/VISUP_DIST_KEY (fail-closed)"
             );
@@ -482,8 +492,9 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
                 return ExitCode::from(1);
             }
         };
-        // S3: --from-file kèm --key/VISUP_DIST_KEY bắt buộc xác minh Ed25519 (fail-closed).
-        if !keys.is_empty() {
+        // S3: --from-file kèm --key/VISUP_DIST_KEY tường minh bắt buộc xác minh Ed25519 (fail-closed).
+        // F3 (B1): có --sha256 tường minh thì cho phép bỏ .sig (cảnh báo nếu có khoá nhúng).
+        if !khoa_tuong_minh.is_empty() {
             let sp = sig_path
                 .clone()
                 .unwrap_or_else(|| PathBuf::from(format!("{}.sig", p.display())));
@@ -501,10 +512,19 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
                 eprintln!("{e}");
                 return ExitCode::from(1);
             }
+        } else if co_sha && !khoa_nhung.is_empty() {
+            eprintln!("visup: cảnh báo: dùng --sha256 làm neo cho self update --from-file (bỏ qua kiểm .sig khoá nhúng)");
+        } else if !khoa_nhung.is_empty() && !co_sha {
+            eprintln!(
+                "visup: self update --from-file cần --sha256 <64-hex> hoặc --key/VISUP_DIST_KEY kèm .sig (fail-closed; build có khoá nhúng)"
+            );
+            return ExitCode::from(2);
         }
         b
     } else if let Some(u) = url {
-        if !keys.is_empty() {
+        // F3 (B1): khoá tường minh => bắt buộc .sig. Có --sha256 tường minh (không khoá tường minh)
+        // => cho phép pin sha256, bỏ .sig. Chỉ khoá nhúng mà không sha256 => fail-closed.
+        if !khoa_tuong_minh.is_empty() {
             let sig_url = format!("{u}.sig");
             let sig_resp = match net::get_gioi_han(&sig_url, 64 * 1024) {
                 Ok(r) => r,
@@ -535,17 +555,16 @@ fn cmd_self_update(args: &[String]) -> ExitCode {
             }
             resp.body
         } else {
-            // VD-927: --url không khóa (không --key/VISUP_DIST_KEY) bắt buộc --sha256 ngoài băng
-            // (fail-closed, chặn trước khi tải). Có khóa ⇒ nhánh trên đã verify {url}.sig.
-            let co_sha = sha256_want
-                .as_deref()
-                .map(str::trim)
-                .is_some_and(|s| !s.is_empty());
+            // VD-927: --url không khóa tường minh bắt buộc --sha256 ngoài băng
+            // (fail-closed, chặn trước khi tải). Có khóa tường minh ⇒ nhánh trên đã verify {url}.sig.
             if !co_sha {
                 eprintln!(
                     "visup: self update --url cần --sha256 hoặc --key/VISUP_DIST_KEY (fail-closed)"
                 );
                 return ExitCode::from(2);
+            }
+            if !khoa_nhung.is_empty() {
+                eprintln!("visup: cảnh báo: dùng --sha256 làm neo cho self update --url (bỏ qua kiểm .sig khoá nhúng)");
             }
             let resp = match net::get(&u) {
                 Ok(r) => r,
