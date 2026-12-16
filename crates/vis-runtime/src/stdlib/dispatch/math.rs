@@ -23,11 +23,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             let Some(v) = x.checked_abs() else {
                 use crate::codes::OVERFLOW;
-                return Err(Abort::Trap(Trap::new(
-                    OVERFLOW,
-                    "`math.abs_int`: tràn số (i64::MIN)",
-                    span,
-                )));
+                return Err(Abort::Trap(
+                    Trap::new(OVERFLOW, "`math.abs_int`: tràn số (i64::MIN)", span)
+                        .dich(vis_diag::MsgId::OverflowI64, []),
+                ));
             };
             Ok(Value::Int(v))
         }
@@ -44,7 +43,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             r.map(Value::Int).map_err(|m| {
                 use crate::codes::OVERFLOW;
-                Abort::Trap(Trap::new(OVERFLOW, m, span))
+                Abort::Trap(Trap::new(OVERFLOW, m, span).dich(vis_diag::MsgId::OverflowI64, []))
             })
         }
         StdId::MathIsPrime => {

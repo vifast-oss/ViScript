@@ -725,11 +725,14 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 };
                 acc = acc.checked_add(n).ok_or_else(|| {
                     use crate::codes::OVERFLOW;
-                    Abort::Trap(Trap::new(
-                        OVERFLOW,
-                        format!("`{name}`: tràn i64 khi cộng dồn (VD-650)"),
-                        span,
-                    ))
+                    Abort::Trap(
+                        Trap::new(
+                            OVERFLOW,
+                            format!("`{name}`: tràn i64 khi cộng dồn (VD-650)"),
+                            span,
+                        )
+                        .dich(vis_diag::MsgId::OverflowI64, []),
+                    )
                 })?;
             }
             Ok(Value::Int(acc))

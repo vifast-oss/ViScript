@@ -305,14 +305,17 @@ pub(crate) mod listmath {
                 acc.checked_add(*n)
             };
             acc = moi.ok_or_else(|| {
-                Abort::Trap(Trap::new(
-                    OVERFLOW,
-                    format!(
-                        "`{name}`: tràn i64 khi {} dồn (VD-270)",
-                        if tich { "nhân" } else { "cộng" }
-                    ),
-                    span,
-                ))
+                Abort::Trap(
+                    Trap::new(
+                        OVERFLOW,
+                        format!(
+                            "`{name}`: tràn i64 khi {} dồn (VD-270)",
+                            if tich { "nhân" } else { "cộng" }
+                        ),
+                        span,
+                    )
+                    .dich(vis_diag::MsgId::OverflowI64, []),
+                )
             })?;
         }
         Ok(Value::Int(acc))
