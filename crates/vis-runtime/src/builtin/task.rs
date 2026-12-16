@@ -62,7 +62,14 @@ pub(crate) fn goi(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span)
             let mut out = Vec::with_capacity(xs.len());
             for v in xs {
                 let Value::Task(t) = v else {
-                    return Err(trap(RT, "`task_all` cần `list[Task[T]]`", span));
+                    return Err(trap_argtype(
+                        "task_all",
+                        1,
+                        "list[Task[T]]",
+                        v.show(),
+                        "`task_all` cần `list[Task[T]]`",
+                        span,
+                    ));
                 };
                 out.push(host.await_task(&t, span)?);
             }
@@ -73,7 +80,14 @@ pub(crate) fn goi(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span)
             let mut tasks = Vec::with_capacity(xs.len());
             for v in xs {
                 let Value::Task(t) = v else {
-                    return Err(trap(RT, "`task_race` cần `list[Task[T]]`", span));
+                    return Err(trap_argtype(
+                        "task_race",
+                        1,
+                        "list[Task[T]]",
+                        v.show(),
+                        "`task_race` cần `list[Task[T]]`",
+                        span,
+                    ));
                 };
                 tasks.push(t);
             }
