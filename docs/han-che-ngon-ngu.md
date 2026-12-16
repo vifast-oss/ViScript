@@ -222,7 +222,7 @@ lặp lại.
   (59 điểm phát runtime gắn `.dich()` theo `docs/cli.md`), và `cause`/`fix` khi `check --json --with-help`;
   mặc định `vi` byte-identical. Thứ tự: `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (`ST-825`).
 - `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja|zh|ko|all` đổi ngôn ngữ.
-- **Trap runtime** (`VS05xx`): `VS0504`/`VS0505`/`VS0510` đã có `MsgId`; trap chưa có mẫu khi non-Vi in câu ngắn
+- **Trap runtime** (`VS05xx`): `VS0504`/`VS0505`/`VS0509`/`VS0510`/`VS0511`/`VS0512` đã có `MsgId` (VS0508 mới ở điểm `$spawnfn`); trap chưa có mẫu khi non-Vi in câu ngắn
   sổ mã (mất chi tiết), còn `vi` giữ nguyên câu gốc (fallback im lặng, `VD-858`);
   xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 

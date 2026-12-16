@@ -829,7 +829,7 @@ fn method_shared(
             if args.len() != 2 {
                 return Err(trap(
                     RT,
-                    "`send_timeout` cần 2 đối số (value, timeout_ms)",
+                    "`send_timeout` cần 2 đối số (timeout_ms, value)",
                     span,
                 ));
             }
