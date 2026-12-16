@@ -761,6 +761,16 @@ try:
         with open(os.path.join(tmp, f'channel-{channel}.json.sig'), 'w', encoding='utf-8', newline='\n') as f:
             f.write('visup-sig1\n')
             f.write(_sig.hex() + '\n')
+    # F4 (audit SubQ/Muse): nếu binary visup thật có dấu khoá nhúng mà không --sign thì fail-closed.
+    if not sign:
+        for _triple, _arc, _vis in staged:
+            _vb = open(_vis, 'rb').read()
+            _mg = _vb[:4]
+            _real = _mg[:4] == b'\x7fELF' or _mg in (b'\xfe\xed\xfa\xce', b'\xfe\xed\xfa\xcf',
+                                                       b'\xce\xfa\xed\xfe', b'\xcf\xfa\xed\xfe',
+                                                       b'\xca\xfe\xba\xbe') or _mg[:2] == b'MZ'
+            if _real and b'(+embedded-key ' in _vb:
+                fail(f'visup thật {os.path.basename(_vis)} có khoá nhúng nhưng thiếu --sign (phát hành bắt buộc ký; dùng --sign + VISUP_SIGN_KEY_FILE)')
     twelve = sorted(f for f in os.listdir(tmp))
     sums = ''.join(f'{sha256_file(os.path.join(tmp, f))}  {f}\n' for f in twelve)
     with open(os.path.join(tmp, 'SHA256SUMS'), 'w', encoding='utf-8', newline='\n') as f:
