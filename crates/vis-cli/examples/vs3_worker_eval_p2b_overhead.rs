@@ -115,7 +115,7 @@ fn chay_vm(a: &Image, w: usize) -> vis_core::RunOutput {
     }
 }
 
-fn run_kind(kind: &Kind, _ctx: &mut WorkerCtx) -> Result<SendValue, String> {
+fn run_kind(kind: &Kind, _ctx: &mut WorkerCtx) -> Result<SendValue, vis_runtime::worker::TaskErr> {
     match kind {
         Kind::None => Ok(SendValue::Int(1)),
         Kind::Interp(img) => {
@@ -183,7 +183,7 @@ thread_local! {
 
 type VisVmStatic = Vm<'static>;
 
-fn vm_reuse_job(m: &'static vis_bytecode::Module, text: &'static str) -> Result<SendValue, String> {
+fn vm_reuse_job(m: &'static vis_bytecode::Module, text: &'static str) -> Result<SendValue, vis_runtime::worker::TaskErr> {
     REUSE_VM.with(|vm| {
         let mut vm = vm.borrow_mut();
         if vm.is_none() {

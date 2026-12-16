@@ -309,6 +309,40 @@ impl std::fmt::Display for SendKind {
     }
 }
 
+/// **ST-1232 (VD-927 Tier-2)** — lỗi outcome của task worker. `Raw` giữ nguyên chuỗi cũ
+/// (mọi producer khác); `NotSendable` mang `kind` + câu legacy nguyên văn do runner dựng
+/// (interp/VM khác nhau ở chữ "VM") để tầng await gắn `MsgId::NotSendable` mà không đổi
+/// một byte tiếng Việt nào.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TaskErr {
+    Raw(String),
+    NotSendable {
+        kind: SendKind,
+        legacy: String,
+    },
+}
+
+impl std::fmt::Display for TaskErr {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            TaskErr::Raw(s) => f.write_str(s),
+            TaskErr::NotSendable { legacy, .. } => f.write_str(legacy),
+        }
+    }
+}
+
+impl From<String> for TaskErr {
+    fn from(s: String) -> Self {
+        TaskErr::Raw(s)
+    }
+}
+
+impl From<&str> for TaskErr {
+    fn from(s: &str) -> Self {
+        TaskErr::Raw(s.to_string())
+    }
+}
+
 pub trait ToSend {
     /// Chuyển sang dạng Sendable; closure/task/channel/capability ⇒ lỗi (VS0508).
     fn to_send(&self) -> Result<SendValue, SendKind>;

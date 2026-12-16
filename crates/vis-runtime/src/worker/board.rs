@@ -6,7 +6,7 @@ use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use super::pool::TaskOutcome;
-use super::proto::{SendValue, TaskId};
+use super::proto::{SendValue, TaskErr, TaskId};
 
 /// **Prototype proxy completion (VS3-3b/W5)** — bảng kết quả theo `TaskId`, để evaluator
 /// `await` mà không cần `Rc<Task>`. Worker công bố kết quả ngay khi task xong (W>1);
@@ -24,7 +24,7 @@ pub struct TaskWaitBoard {
 
 #[derive(Debug, Default)]
 struct WaitState {
-    done: HashMap<TaskId, Result<SendValue, String>>,
+    done: HashMap<TaskId, Result<SendValue, TaskErr>>,
     closed: bool,
 }
 
@@ -44,14 +44,14 @@ impl TaskWaitBoard {
     }
 
     /// Công bố kết quả **một lần**; gọi lại cùng `id` là no-op (first wins).
-    pub fn publish(&self, id: TaskId, result: Result<SendValue, String>) {
+    pub fn publish(&self, id: TaskId, result: Result<SendValue, TaskErr>) {
         let mut st = self.lock();
         st.done.entry(id).or_insert(result);
         self.cv.notify_all();
     }
 
     /// Lấy kết quả nếu đã xong (không chờ); lấy xong thì bỏ khỏi bảng.
-    pub fn try_take(&self, id: TaskId) -> Option<Result<SendValue, String>> {
+    pub fn try_take(&self, id: TaskId) -> Option<Result<SendValue, TaskErr>> {
         self.lock().done.remove(&id)
     }
 
@@ -60,7 +60,7 @@ impl TaskWaitBoard {
         &self,
         id: TaskId,
         timeout: Duration,
-    ) -> Result<Result<SendValue, String>, WaitError> {
+    ) -> Result<Result<SendValue, TaskErr>, WaitError> {
         let mut st = self.lock();
         let deadline = Instant::now() + timeout;
         loop {

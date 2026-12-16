@@ -11,10 +11,10 @@ use super::pool::{
     BATCH_CHUNK,
 };
 use super::proto::WorkerError;
-use super::proto::{EnvMap, SendValue, TaskId};
+use super::proto::{EnvMap, SendValue, TaskErr, TaskId};
 
 /// **ADR-002 Step1** — closure CPU thuần (không WorkerCtx).
-pub(crate) type FastFn = Box<dyn FnOnce(&SendValue) -> Result<SendValue, String> + Send>;
+pub(crate) type FastFn = Box<dyn FnOnce(&SendValue) -> Result<SendValue, TaskErr> + Send>;
 
 /// **ADR-002 Step1** — một item trong lô CPU thuần.
 #[doc(hidden)]
@@ -28,7 +28,7 @@ pub struct FastItem {
 #[doc(hidden)]
 #[derive(Debug)]
 pub struct Slot {
-    pub value: Result<SendValue, String>,
+    pub value: Result<SendValue, TaskErr>,
     pub cancelled: bool,
 }
 
@@ -61,7 +61,7 @@ impl super::pool::WorkerPool {
         cancelled: bool,
     ) -> Result<Vec<TaskHandle>, WorkerError>
     where
-        F: FnOnce(&mut WorkerCtx, &SendValue) -> Result<SendValue, String> + Send + 'static,
+        F: FnOnce(&mut WorkerCtx, &SendValue) -> Result<SendValue, TaskErr> + Send + 'static,
     {
         let mut handles = Vec::with_capacity(jobs.len());
         match self.mode.as_mut().ok_or(WorkerError::ChannelClosed)? {
@@ -148,7 +148,7 @@ impl super::pool::WorkerPool {
         cancelled: bool,
     ) -> Result<Vec<TaskHandle>, WorkerError>
     where
-        F: FnOnce(&SendValue) -> Result<SendValue, String> + Send + 'static,
+        F: FnOnce(&SendValue) -> Result<SendValue, TaskErr> + Send + 'static,
     {
         let mut handles = Vec::with_capacity(jobs.len());
         match self.mode.as_mut().ok_or(WorkerError::ChannelClosed)? {
@@ -291,7 +291,7 @@ pub(crate) fn run_fast_batches_sequential(fast_batches: Vec<FastBatch>) {
         for (i, item) in items.into_iter().enumerate() {
             if batch.cancel[i].load(std::sync::atomic::Ordering::Acquire) {
                 let _ = batch.slots[i].set(Slot {
-                    value: Err("tác vụ bị huỷ".to_string()),
+                    value: Err(TaskErr::Raw("tác vụ bị huỷ".to_string())),
                     cancelled: true,
                 });
                 continue;

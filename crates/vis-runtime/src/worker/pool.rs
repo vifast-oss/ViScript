@@ -34,7 +34,7 @@ impl TaskOutput {
 #[derive(Debug, Clone)]
 pub struct TaskOutcome {
     pub id: TaskId,
-    pub result: Result<SendValue, String>,
+    pub result: Result<SendValue, TaskErr>,
     pub output: String,
     pub cancelled: bool,
     /// Top-level `var` task đã ghi (chỉ W>1; W=1 ghi trực tiếp env chung).
@@ -90,11 +90,11 @@ impl TaskHandle {
     }
 }
 
-pub(crate) type TaskFn = Box<dyn FnOnce(&mut WorkerCtx) -> Result<SendValue, String> + Send>;
+pub(crate) type TaskFn = Box<dyn FnOnce(&mut WorkerCtx) -> Result<SendValue, TaskErr> + Send>;
 
 /// **ST-291 (P2b-1)** — closure của một job trong lô gửi pool (payload `Arc` + fn).
 pub(crate) type SharedFn =
-    Box<dyn FnOnce(&mut WorkerCtx, &SendValue) -> Result<SendValue, String> + Send>;
+    Box<dyn FnOnce(&mut WorkerCtx, &SendValue) -> Result<SendValue, TaskErr> + Send>;
 
 /// Số task con tối đa trong một message `Job` (batch). 512 đủ cắt chi phí channel cho
 /// 10k task mà vẫn cân tải tốt khi task không đều.
@@ -278,14 +278,14 @@ impl WorkerPool {
     /// Spawn một task; closure phải `Send` và không được giữ `Value`/`Rc`.
     pub fn spawn<F>(&mut self, f: F) -> Result<TaskHandle, WorkerError>
     where
-        F: FnOnce(&mut WorkerCtx) -> Result<SendValue, String> + Send + 'static,
+        F: FnOnce(&mut WorkerCtx) -> Result<SendValue, TaskErr> + Send + 'static,
     {
         self.spawn_inner(f, false)
     }
 
     fn spawn_inner<F>(&mut self, f: F, cancelled: bool) -> Result<TaskHandle, WorkerError>
     where
-        F: FnOnce(&mut WorkerCtx) -> Result<SendValue, String> + Send + 'static,
+        F: FnOnce(&mut WorkerCtx) -> Result<SendValue, TaskErr> + Send + 'static,
     {
         let id = TaskId(self.next);
         self.next += 1;
@@ -336,7 +336,7 @@ impl WorkerPool {
         f: F,
     ) -> Result<TaskHandle, WorkerError>
     where
-        F: FnOnce(&mut WorkerCtx, SendValue) -> Result<SendValue, String> + Send + 'static,
+        F: FnOnce(&mut WorkerCtx, SendValue) -> Result<SendValue, TaskErr> + Send + 'static,
     {
         self.spawn(move |ctx| f(ctx, payload))
     }
@@ -350,7 +350,7 @@ impl WorkerPool {
         f: F,
     ) -> Result<TaskHandle, WorkerError>
     where
-        F: FnOnce(&mut WorkerCtx, SendValue) -> Result<SendValue, String> + Send + 'static,
+        F: FnOnce(&mut WorkerCtx, SendValue) -> Result<SendValue, TaskErr> + Send + 'static,
     {
         self.spawn(move |ctx| {
             let payload = (*payload).clone();
@@ -370,7 +370,7 @@ impl WorkerPool {
         f: F,
     ) -> Result<TaskHandle, WorkerError>
     where
-        F: FnOnce(&mut WorkerCtx, &SendValue) -> Result<SendValue, String> + Send + 'static,
+        F: FnOnce(&mut WorkerCtx, &SendValue) -> Result<SendValue, TaskErr> + Send + 'static,
     {
         self.spawn(move |ctx| f(ctx, &payload))
     }
@@ -383,7 +383,7 @@ impl WorkerPool {
         cancelled: bool,
     ) -> Result<TaskHandle, WorkerError>
     where
-        F: FnOnce(&mut WorkerCtx, &SendValue) -> Result<SendValue, String> + Send + 'static,
+        F: FnOnce(&mut WorkerCtx, &SendValue) -> Result<SendValue, TaskErr> + Send + 'static,
     {
         self.spawn_inner(move |ctx| f(ctx, &payload), cancelled)
     }
@@ -525,7 +525,7 @@ impl WorkerPool {
 fn cancelled_outcome(id: TaskId) -> TaskOutcome {
     TaskOutcome {
         id,
-        result: Err("tác vụ bị huỷ".to_string()),
+        result: Err(TaskErr::Raw("tác vụ bị huỷ".to_string())),
         output: String::new(),
         cancelled: true,
         dirty: Vec::new(),
@@ -618,7 +618,7 @@ fn worker_loop(
                     let FastItem { id, payload, f } = item;
                     if cancel[i].load(Ordering::Acquire) {
                         let _ = slots[i].set(Slot {
-                            value: Err("tác vụ bị huỷ".to_string()),
+                            value: Err(TaskErr::Raw("tác vụ bị huỷ".to_string())),
                             cancelled: true,
                         });
                         // **VD-452**: chỉ publish khi có board.

@@ -142,7 +142,7 @@ pub(crate) fn chay_than_worker(
     snap: &SendValue,
     budget: Option<Arc<SharedBudget>>,
     deadline: Option<Instant>,
-) -> Result<SendValue, String> {
+) -> Result<SendValue, vis_runtime::worker::TaskErr> {
     let cancel = ctx.cancel_flag();
     let mut it = tao_interp(image, snap, cancel, budget, deadline)?;
     let args: Vec<Value> = args.iter().map(SendValue::to_value).collect();
@@ -188,10 +188,15 @@ pub(crate) fn chay_than_worker(
         }
     }
 
-    let out = res.and_then(|v| {
-        v.to_send()
-            .map_err(|e| format!("kết quả task không Sendable (VS0508): {e}"))
-    });
+    let out = res
+        .map_err(vis_runtime::worker::TaskErr::from)
+        .and_then(|v| {
+            v.to_send().map_err(|kind| {
+                vis_runtime::worker::TaskErr::Raw(format!(
+                    "kết quả task không Sendable (VS0508): {kind}"
+                ))
+            })
+        });
     vis_core::value::gc::collect();
     out
 }

@@ -13,7 +13,7 @@ fn fast_slot_order() {
                 if let SendValue::Int(n) = v {
                     Ok(SendValue::Int(n + 1))
                 } else {
-                    Err("bad".to_string())
+                    Err(TaskErr::Raw("bad".to_string()))
                 }
             };
             (p, f)
@@ -42,7 +42,7 @@ fn fast_cancel() {
     handles[3].cancel();
     let r = pool.join().expect("join");
     assert!(r.outcomes[3].cancelled);
-    assert_eq!(r.outcomes[3].result, Err("tác vụ bị huỷ".to_string()));
+    assert_eq!(r.outcomes[3].result, Err(TaskErr::Raw("tác vụ bị huỷ".to_string())));
 }
 
 #[test]
@@ -63,7 +63,7 @@ fn fast_pre_cancelled() {
     assert_eq!(r.outcomes.len(), 8);
     for o in &r.outcomes {
         assert!(o.cancelled);
-        assert_eq!(o.result, Err("tác vụ bị huỷ".to_string()));
+        assert_eq!(o.result, Err(TaskErr::Raw("tác vụ bị huỷ".to_string())));
     }
 }
 
@@ -178,7 +178,7 @@ fn steal_pool_that_qua_worker_pool_w4() {
     let mut jobs: Vec<(Arc<SendValue>, _)> = Vec::new();
     for i in 0..16u64 {
         let p = Arc::new(SendValue::Int(i as i64));
-        let f = move |_ctx: &mut WorkerCtx, v: &SendValue| -> Result<SendValue, String> {
+        let f = move |_ctx: &mut WorkerCtx, v: &SendValue| -> Result<SendValue, TaskErr> {
             let n = match v {
                 SendValue::Int(n) => *n,
                 _ => 0,

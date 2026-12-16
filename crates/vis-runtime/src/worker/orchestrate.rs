@@ -18,7 +18,7 @@ use vis_syntax::Span;
 
 use crate::codes::TASK_ERR;
 use crate::rt::exec_state::TaskProxy;
-use crate::worker::{OutcomeBoard, TaskId, TaskOutcome};
+use crate::worker::{OutcomeBoard, TaskErr, TaskId, TaskOutcome};
 
 /// **Sóng 171 (VD-569)** — safe point huỷ hợp tác dùng chung interp ↔ VM: kiểm mỗi 1024 bước,
 /// ưu tiên deadline rồi cờ huỷ; `None` khi runtime thường (không deadline/cờ).
@@ -60,7 +60,10 @@ pub fn ma_ghi_cheo() -> &'static vis_diag::Code {
 
 /// Trap từ lỗi chuỗi của worker: **luôn** bọc `VS0506`, giữ mã gốc trong message (kể cả
 /// `VS0510`) — cùng hợp đồng task-error với W=1.
-pub fn loi_task(task: &Task, m: String) -> Trap {
+pub fn loi_task(task: &Task, m: TaskErr) -> Trap {
+    // **ST-1232 Tier-2**: `NotSendable` gắn mẫu riêng ở Stage 2; tại đây mọi lỗi đều qua
+    // `Display` (nguyên văn chuỗi cũ) rồi tách mã gốc cho mẫu `TaskFailed` như trước.
+    let m = m.to_string();
     // `m` thường có dạng `VSxxxx: chi tiết`; tách mã gốc cho mẫu MsgId, giữ nguyên chuỗi gốc.
     let (ma_goc, chi_tiet) = match m.split_once(':') {
         Some((d, rest)) if d.trim().starts_with("VS") && d.trim().len() == 6 => {

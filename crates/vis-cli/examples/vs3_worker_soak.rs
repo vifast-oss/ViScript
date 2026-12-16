@@ -189,7 +189,7 @@ fn mixed_body(
     mode: MixedMode,
     payload: MixedPayload<'_>,
     action: MixedAction,
-) -> Result<SendValue, String> {
+) -> Result<SendValue, vis_runtime::worker::TaskErr> {
     match action {
         MixedAction::Print => {
             match (mode, payload) {

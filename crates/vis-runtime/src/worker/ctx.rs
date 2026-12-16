@@ -8,7 +8,7 @@ use std::sync::Arc;
 use crate::rt::fee::{BudgetError, BudgetLease, SharedBudget};
 
 use super::pool::{TaskOutcome, TaskOutput};
-use super::proto::{EnvMap, SendValue, TaskId};
+use super::proto::{EnvMap, SendValue, TaskErr, TaskId};
 
 /// Env + output cục bộ của **một task**. Không chia sẻ với task/worker khác.
 pub struct WorkerCtx {
@@ -104,7 +104,7 @@ impl WorkerCtx {
         &self.globals
     }
 
-    pub(super) fn into_outcome(self, id: TaskId, result: Result<SendValue, String>) -> TaskOutcome {
+    pub(super) fn into_outcome(self, id: TaskId, result: Result<SendValue, TaskErr>) -> TaskOutcome {
         let cancelled = self.cancel.load(Ordering::Acquire);
         let used = self.budget.as_ref().map(BudgetLease::used).unwrap_or(0);
         let WorkerCtx {
