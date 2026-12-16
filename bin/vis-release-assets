@@ -20,7 +20,7 @@ dùng: bin/vis-release-assets --stage DIR --vsix FILE --out DIR [--channel stabl
   --channel     kênh phân phối (mặc định stable)
   --url-base    nếu đặt: url trong channel phải là <url-base>/<archive>
   --force       cho ghi đè thư mục đích chỉ chứa tên thuộc tập 13 asset
-  --sign        ký channel-<kênh>.json bằng Ed25519 (file .sig thứ 14, trong SHA256SUMS);
+  --sign        ký channel-<kênh>.json bằng Ed25519 (file .sig thứ 14 của bản phát hành, có trong SHA256SUMS);
                 bắt buộc env VISUP_SIGN_KEY_FILE (file seed hex 64 ký tự NGOÀI repo, 0600);
                 tuỳ chọn VISUP_EXPECTED_PUBKEY (64 hex) và VISUP_SIGN_BACKEND=auto|pure|cryptography
 Script không build cargo/npm, không tag/push/gh, không mạng. visup phải được
@@ -76,7 +76,7 @@ def sha(b):
 def make_archive(path, zipfmt, exe):
     exe_b = exe.encode()
     vis = b'#!/bin/sh\necho vis-selftest\n'
-    visup = b'#!/bin/sh\necho visup-selftest\n'
+    visup = b'#!/bin/sh\nexit 0\n'  # trùng byte với visup rời của stage (M2 compare ở main)
     lic_a = b'apache\n'; lic_m = b'mit\n'
     files = {('bin/vis' + exe): vis, ('bin/visup' + exe): visup,
              'LICENSE-APACHE': lic_a, 'LICENSE-MIT': lic_m}
@@ -294,6 +294,8 @@ HOSTS = [
     ('macos-x64', 'x86_64-apple-darwin', 'tar.gz', ''),
     ('windows-x64', 'x86_64-pc-windows-msvc', 'zip', '.exe'),
 ]
+if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', channel):
+    fail(f'--channel không hợp lệ: {channel!r}')
 EXPECTED = []
 for _h, triple, ext, exe in HOSTS:
     EXPECTED.append(f'vis-{ver}-{triple}.{ext}')
@@ -314,6 +316,8 @@ if _sign_key_file and not sign:
     fail('VISUP_SIGN_KEY_FILE đã đặt nhưng thiếu --sign (mâu thuẫn ý định) — thêm --sign hoặc bỏ env')
 if os.environ.get('VISUP_EXPECTED_PUBKEY', '').strip() and not sign:
     fail('VISUP_EXPECTED_PUBKEY đã đặt nhưng thiếu --sign (mâu thuẫn ý định) — thêm --sign hoặc bỏ env')
+if _sign_backend != 'auto' and not sign:
+    fail('VISUP_SIGN_BACKEND đã đặt nhưng thiếu --sign (mâu thuẫn ý định) — thêm --sign hoặc bỏ env')
 if sign:
     _real = os.path.realpath(_sign_key_file)
     _root_abs = os.path.realpath(root)
@@ -326,7 +330,12 @@ if sign:
     _st = os.lstat(_real)
     if _st.st_mode & 0o077:
         fail('VISUP_SIGN_KEY_FILE phải có quyền 0600 (không group/other)')
-    _txt = open(_real, encoding='utf-8').read().strip()
+    if _st.st_size > 128:
+        fail('VISUP_SIGN_KEY_FILE quá lớn (seed phải đúng 64 hex + newline)')
+    try:
+        _txt = open(_real, encoding='utf-8').read().strip()
+    except (UnicodeDecodeError, OSError) as _e:
+        fail(f'VISUP_SIGN_KEY_FILE không đọc được như UTF-8: {_e}')
     if not re.fullmatch(r'[0-9a-fA-F]{64}', _txt):
         fail('VISUP_SIGN_KEY_FILE phải chứa đúng 64 ký tự hex (seed Ed25519)')
     _sign_seed = bytes.fromhex(_txt)
@@ -443,6 +452,8 @@ def check_archive_inner(path, triple):
             for mem in t.getmembers():
                 if mem.issym() or mem.islnk():
                     fail(f'{os.path.basename(path)}: ruột tar chứa symlink/hardlink: {mem.name}')
+                if mem.ischr() or mem.isblk() or mem.isfifo():
+                    fail(f'{os.path.basename(path)}: ruột tar chứa thiết bị/fifo: {mem.name}')
                 if norm(mem.name) in seen_names:
                     fail(f'{os.path.basename(path)}: ruột tar có entry trùng: {mem.name}')
                 seen_names.add(norm(mem.name))
@@ -476,6 +487,7 @@ def check_archive_inner(path, triple):
     if listed != set(members) - {sums_name}:
         fail(f'{os.path.basename(path)}: SHA256SUMS nội bộ không phủ đúng ruột '
              f'(liệt kê {sorted(listed)})')
+    return members
 
 # --- Guard thư mục đích
 out_abs = os.path.realpath(out)
@@ -587,7 +599,11 @@ for host, triple, ext, exe in HOSTS:
             if not got.endswith(want_suffix):
                 fail(f'channel {triple}.{label}: url phải dạng ...{want_suffix} '
                      f'(hoặc truyền --url-base): {got}')
-    check_archive_inner(arc, triple)
+    _members = check_archive_inner(arc, triple)
+    # **ST-1256 (M2)**: bin/visup trong archive phải trùng byte với visup rời của stage.
+    _visup_inner = _members['bin/visup' + ('.exe' if arc.endswith('.zip') else '')]
+    if hashlib.sha256(_visup_inner).hexdigest() != sha256_file(vis):
+        fail(f'{os.path.basename(arc)}: bin/visup trong archive lệch visup rời của stage')
     targets[triple] = {
         'vis': {
             'url': vis_entry.get('url', ''),

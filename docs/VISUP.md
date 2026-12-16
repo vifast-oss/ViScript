@@ -190,7 +190,7 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
   `bin/vis-release-assets` từ chối binary thật thiếu dấu `(+net-sig)` (mọi host) và kiểm marker
   này khi chạy `visup --version` của host hiện tại. Cơ chế ký đã sẵn sàng (ST-1242):
   `bin/vis-release-assets --sign` ký bytes cuối của `channel-<kênh>.json` đã gộp thành
-  `channel-<kênh>.json.sig` (thứ 14 trong `SHA256SUMS`) bằng seed Ed25519 đọc từ
+  `channel-<kênh>.json.sig` (file thứ 14; dòng thứ 13 trong `SHA256SUMS`) bằng seed Ed25519 đọc từ
   `VISUP_SIGN_KEY_FILE` — file 64 hex, quyền `0600`, nằm **ngoài repo** (không có khoá thật
   nào trong cây); tuỳ chọn `VISUP_EXPECTED_PUBKEY` để khớp pubkey suy ra và
   `VISUP_SIGN_BACKEND=auto|pure|cryptography`. Chưa chạy ceremony khoá thật: muốn xác minh

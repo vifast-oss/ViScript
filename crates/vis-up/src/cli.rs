@@ -37,7 +37,10 @@ pub fn main_entry() -> ExitCode {
             } else {
                 ""
             };
-            println!("visup {}{feat}", env!("CARGO_PKG_VERSION"));
+            let nhung = crate::sig::khoa_nhung_dau()
+                .map(|d| format!(" (+embedded-key {d}…)"))
+                .unwrap_or_default();
+            println!("visup {}{feat}{nhung}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
         "--help" | "-h" | "help" => {

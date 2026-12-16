@@ -193,6 +193,13 @@ pub fn khoa_nhung_tu(v: &str) -> Vec<String> {
         .collect()
 }
 
+/// **ST-1256** — dấu vân tay khoá nhúng để quan sát được ở `--version` (8 hex đầu của khoá
+/// nhúng hợp lệ đầu tiên); `None` khi build không nhúng. Chỉ để audit, không phải quyết định tin cậy.
+pub fn khoa_nhung_dau() -> Option<String> {
+    let v = option_env!("VISUP_EMBEDDED_PUBKEY")?;
+    khoa_nhung_tu(v).first().map(|k| k[..8].to_string())
+}
+
 /// **ST-1221** — giá trị env bật/thắt hạ cấp unsigned: `1|true|yes|on` (không hoa thường).
 pub fn doc_allow_unsigned_gia_tri(v: &str) -> bool {
     matches!(
