@@ -68,11 +68,32 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--warmup",
             "--iters",
             "--samples",
+            "--strict-caps",
+            "--no-strict-caps",
+            "--cap",
+            "--json-out",
+            "-p",
+            "--package",
+            "--offline",
+            "--locked",
+            "--frozen",
         ],
     ),
     (
         "bundle",
-        &["--help", "--verify", "--list", "--force", "--out", "-o"],
+        &[
+            "--help",
+            "--verify",
+            "--list",
+            "--force",
+            "--out",
+            "-o",
+            "-p",
+            "--package",
+            "--offline",
+            "--locked",
+            "--frozen",
+        ],
     ),
     ("cache", &["--help", "--clear", "--path"]),
     (
@@ -87,9 +108,14 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--fix",
             "--dry-run",
             "--stdin",
+            "-p",
+            "--package",
+            "--offline",
+            "--locked",
+            "--frozen",
         ],
     ),
-    ("completion", &["--help"]),
+    ("completion", &["--help", "bash", "zsh", "fish"]),
     (
         "doc",
         &[
@@ -99,6 +125,11 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--out",
             "--public-only",
             "--module",
+            "-p",
+            "--package",
+            "--offline",
+            "--locked",
+            "--frozen",
         ],
     ),
     ("doctor", &["--help", "--json"]),
@@ -119,10 +150,31 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--indent-report",
             "--stdin",
             "--mode",
+            "--normalize-space",
+            "--normalize-use",
+            "-p",
+            "--package",
+            "--offline",
+            "--locked",
+            "--frozen",
         ],
     ),
-    ("init", &["--help"]),
-    ("install", &["--help"]),
+    ("init", &["--help", "--lib", "--bin"]),
+    (
+        "install",
+        &[
+            "--help",
+            "--locked",
+            "--frozen",
+            "--offline",
+            "--verify-store",
+            "--dry-run",
+            "--registry",
+            "--registry-key",
+            "--require-sig",
+            "--allow-unsigned-local",
+        ],
+    ),
     ("lsp", &["--help", "--stdio"]),
     ("new", &["--help", "--template"]),
     (
@@ -144,7 +196,17 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--sign-key",
         ],
     ),
-    ("plugin", &["--help", "check", "run", "--cap-dir"]),
+    (
+        "plugin",
+        &[
+            "--help",
+            "--cap-dir",
+            "--strict-caps",
+            "--sandbox",
+            "check",
+            "run",
+        ],
+    ),
     (
         "remove",
         &[
@@ -182,6 +244,12 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--no-cache",
             "--sqlite-debug",
             "--lang",
+            "--explain-perms",
+            "-p",
+            "--package",
+            "--offline",
+            "--locked",
+            "--frozen",
         ],
     ),
     (
@@ -220,6 +288,11 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--jobs",
             "--slowest",
             "--lang",
+            "-p",
+            "--package",
+            "--offline",
+            "--locked",
+            "--frozen",
         ],
     ),
     (
@@ -235,7 +308,10 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
         ],
     ),
     ("version", &["--help", "--json"]),
-    ("watch", &["--help", "--poll", "--once"]),
+    (
+        "watch",
+        &["--help", "--poll", "--once", "check", "run", "test"],
+    ),
 ];
 
 pub(crate) fn bash() -> String {
@@ -279,17 +355,17 @@ pub(crate) fn zsh() -> String {
     out.push_str(
         "#compdef vis\n\
          _vis() {\n\
-         \x20 local -a commands=(WORDS_LENH)\n\
-         \x20 _arguments '1: :->cmds' '*:: :->args'\n\
+         \x20 local -a commands=(help --help --version -h -V WORDS_LENH)\n\
+         \x20 _arguments -C '1: :->cmds' '*:: :->args'\n\
          \x20 case $state in\n\
          \x20   cmds) _describe 'command' commands ;;\n\
-         \x20   args) case $words[1] in\n",
+         \x20   args) case $words[2] in\n",
     );
     out = out.replace("WORDS_LENH", &lenh);
     for (l, co) in CO_THEO_LENH {
         if *l == "pkg" {
             out.push_str(&format!(
-                "      pkg) if [[ $CURRENT -eq 2 ]]; then _values 'pkg' {pkg}; else _values 'flag' {}; fi ;;\n",
+                "      pkg) if [[ $CURRENT -eq 3 ]]; then _values 'pkg' {pkg}; else _values 'flag' {}; fi ;;\n",
                 co.join(" ")
             ));
         } else {
@@ -302,7 +378,7 @@ pub(crate) fn zsh() -> String {
 
 pub(crate) fn fish() -> String {
     let mut out = String::from("# fish completion cho vis (vis completion fish)\n");
-    out.push_str("complete -c vis -n '__fish_use_subcommand' -a '");
+    out.push_str("complete -c vis -n '__fish_use_subcommand' -a 'help --help --version -h -V ");
     out.push_str(&LENH_CAP1.join(" "));
     out.push_str("'\n");
     out.push_str(
@@ -313,29 +389,23 @@ pub(crate) fn fish() -> String {
     out.push_str(&LENH_PKG.join(" "));
     out.push_str("'\n");
     for (l, co) in CO_THEO_LENH {
-        if *l == "pkg" {
-            continue;
+        let mut fl = Vec::new();
+        for c in co.iter() {
+            if let Some(rest) = c.strip_prefix("--") {
+                fl.push(format!("-l {rest}"));
+            } else if let Some(rest) = c.strip_prefix('-') {
+                if rest.len() == 1 {
+                    fl.push(format!("-s {rest}"));
+                } else {
+                    fl.push(format!("-a '{c}'"));
+                }
+            } else {
+                fl.push(format!("-a '{c}'"));
+            }
         }
-        let lflags: Vec<String> = co
-            .iter()
-            .filter(|c| c.starts_with("--"))
-            .map(|c| format!("-l {}", &c[2..]))
-            .collect();
-        let sflags: Vec<String> = co
-            .iter()
-            .filter(|c| c.starts_with('-') && !c.starts_with("--"))
-            .map(|c| format!("-s {}", &c[1..]))
-            .collect();
-        let mut flags = lflags;
-        flags.extend(sflags);
         out.push_str(&format!(
             "complete -c vis -n '__fish_seen_subcommand_from {l}' {}\n",
-            flags.join(" ")
-        ));
-    }
-    for sub in LENH_PKG {
-        out.push_str(&format!(
-            "complete -c vis -n '__fish_seen_subcommand_from pkg; and not __fish_seen_subcommand_from {sub}' -a '{sub}'\n"
+            fl.join(" ")
         ));
     }
     out
