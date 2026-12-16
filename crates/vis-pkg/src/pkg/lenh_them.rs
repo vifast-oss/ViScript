@@ -74,6 +74,9 @@ pub(super) fn lenh_add(args: &[String], net: &mut dyn NetHost) -> Result<(), Str
                 .to_string(),
         );
     }
+    if tc.verify_store {
+        return Err("`add` không nhận `--verify-store` — dùng `vis sync --verify-store` hoặc `vis pkg verify`".to_string());
+    }
     if tc.dry_run {
         return Err("`add --dry-run` chưa hỗ trợ — sửa `vis.toml` tay rồi `vis sync --dry-run`, hoặc bỏ `--dry-run`".to_string());
     }
@@ -276,6 +279,9 @@ pub(super) fn lenh_remove(args: &[String], net: &mut dyn NetHost) -> Result<(), 
                 .to_string(),
         );
     }
+    if tc.verify_store {
+        return Err("`remove` không nhận `--verify-store` — dùng `vis sync --verify-store` hoặc `vis pkg verify`".to_string());
+    }
     if tc.dry_run {
         return Err("`remove --dry-run` chưa hỗ trợ — sửa `vis.toml` tay rồi `vis sync --dry-run`, hoặc bỏ `--dry-run`".to_string());
     }
@@ -362,6 +368,9 @@ pub(super) fn lenh_update(args: &[String], net: &mut dyn NetHost) -> Result<(), 
                 .to_string(),
         );
     }
+    if tc.verify_store {
+        return Err("`update` không nhận `--verify-store` — dùng `vis sync --verify-store` hoặc `vis pkg verify`".to_string());
+    }
     if tc.pos.len() > 1 {
         return Err(format!("`update` chỉ nhận tối đa một tên gói — {}", dung()));
     }
@@ -432,12 +441,13 @@ pub(super) fn lenh_update(args: &[String], net: &mut dyn NetHost) -> Result<(), 
         store::cai_va_ghi_lock(&cwd, &kq, |c| ghi_lock_cua(c, &kq.khoa))?;
     }
     let tien = if tc.dry_run { "(dry-run) " } else { "" };
+    let dong = if tc.dry_run { "sẽ" } else { "đã" };
     for g in &kq.khoa.goi {
         let k = (g.name.clone(), g.version.clone());
         if cu.get(&k).map(String::as_str) == g.tree_sha256.as_deref() {
             println!("{tien}không đổi {} {}", g.name, g.version);
         } else {
-            println!("{tien}đã cập nhật {} {}", g.name, g.version);
+            println!("{tien}{dong} cập nhật {} {}", g.name, g.version);
         }
     }
     Ok(())

@@ -548,6 +548,11 @@ fn lenh_sync(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     if !tc.pos.is_empty() {
         return Err(format!("`sync` không nhận đối số — {}", dung()));
     }
+    if tc.dry_run && tc.verify_store {
+        return Err(
+            "`sync` không nhận đồng thời `--dry-run` và `--verify-store` — chọn một".to_string(),
+        );
+    }
     let cwd = goc_du_an()?;
     if !cwd.join("vis.toml").is_file() {
         return Err("chưa có `vis.toml` — chạy `vis init`".to_string());
@@ -633,6 +638,12 @@ fn lenh_sync(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
     }
     let (_da, kq) = nguon::giai_moi(&cwd, &tc, net)?;
     if tc.dry_run {
+        if tc.verify_store {
+            return Err(
+                "`sync` không nhận đồng thời `--dry-run` và `--verify-store` — chọn một"
+                    .to_string(),
+            );
+        }
         println!(
             "(dry-run) sẽ đồng bộ {} gói — không ghi vis.lock/store",
             kq.khoa.goi.len()
@@ -640,6 +651,9 @@ fn lenh_sync(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {
         return Ok(());
     }
     store::cai_va_ghi_lock(&cwd, &kq, |c| ghi_lock_cua(c, &kq.khoa))?;
+    if tc.verify_store {
+        kiem_deep_tat_ca(&cwd, &kq.khoa)?;
+    }
     println!("đã đồng bộ {} gói", kq.khoa.goi.len());
     Ok(())
 }

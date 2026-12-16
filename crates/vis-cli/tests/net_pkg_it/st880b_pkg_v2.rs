@@ -945,11 +945,22 @@ fn st889_dry_run_va_verify_store() {
     for args in [
         vec!["add", "bar", "--dry-run", "--registry", r],
         vec!["remove", "foo", "--dry-run"],
+        vec!["add", "bar", "--verify-store", "--registry", r],
+        vec!["remove", "foo", "--verify-store"],
+        vec!["update", "foo", "--verify-store", "--registry", r],
+        vec!["sync", "--dry-run", "--verify-store"],
     ] {
         let (c, o, e) = vis(&app, &args);
         assert_eq!(c, 2, "{args:?}: {o}{e}");
         assert_eq!(snap_cay(&app), app_snap, "{args:?} không đổi dự án");
     }
+    let update_dry = vis(&app, &["update", "foo", "--dry-run", "--registry", r]);
+    assert_eq!(update_dry.0, 0, "{}", update_dry.2);
+    assert!(
+        update_dry.1.contains("(dry-run)") && update_dry.1.contains("foo 1.0.0"),
+        "{}",
+        update_dry.1
+    );
     let app2 = d.join("app2");
     ghi(
         &app2.join("vis.toml"),
