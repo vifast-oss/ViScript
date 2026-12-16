@@ -55,7 +55,7 @@ pub(crate) fn dung() -> &'static str {
      vis pkg lock [--dry-run] [--registry <dir|url>] | vis pkg sync [--locked|--frozen|--offline] [--verify-store|--dry-run] [--registry <dir|url>] | \
      vis pkg list|tree [--json] | vis pkg verify [--require-sig|--allow-unsigned-local] [--registry-key <tệp>] | vis pkg outdated [--json] | \
      vis pkg gc [--dry-run] [--root <dir>] | vis pkg pack [-o|--out <tệp>] [--dry-run] [--sign-key <tệp>] | \
-     vis pkg publish [--sign-key <tệp>]|vendor|keygen [-o|--out <tệp>] [tuỳ chọn]"
+     vis pkg publish --registry <dir|url> [--sign-key <tệp>]|vendor [-o|--out <tệp>] | pkg keygen [-o|--out <tệp>] [tuỳ chọn]"
 }
 
 pub(crate) fn chay(args: &[String], net: &mut dyn NetHost) -> Result<(), String> {

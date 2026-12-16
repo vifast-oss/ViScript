@@ -636,7 +636,7 @@ pub fn long_help(short: &str, lang: Lang) -> Option<LongHelp> {
             _ => unreachable!("zh/ko đã xử lý ở đầu hàm"),
         },
         // **ST-787**: phủ nốt 17 mã còn thiếu ⇒ `--long` có mặt cho **cả 59** mã
-        // (`vis explain --list` là nguồn đếm; test `explain_long_phu_du_57_ma`).
+        // (`vis explain --list` là nguồn đếm; test `long_help_phu_du_moi_ma_nam_ngon_ngu`).
         "VS0102" => match lang {
             Lang::Vi => (
                 "Chuỗi/ký tự dùng `\\` với ký tự không có trong bảng escape (`\\n`, `\\t`, `\\\\`, `\\\"`, `\\0`; `\\xNN` chỉ trong `b\"…\"`).",
