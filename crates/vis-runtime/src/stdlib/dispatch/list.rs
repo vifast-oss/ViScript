@@ -593,9 +593,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let xs = danh_sach(name, &args[0], 0, span)?;
             let i = so(name, &args[1], 1, span)?;
             if i < 0 || i as usize >= xs.len() {
-                return Err(loi(
+                return Err(loi_dich(
                     format!("`{name}`: chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
                     span,
+                    vis_diag::MsgId::IndexOutOfRange,
+                    [i.to_string(), xs.len().to_string()],
                 ));
             }
             let mut out = xs.to_vec();
@@ -666,9 +668,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 ));
             };
             if i > xs.len() {
-                return Err(loi(
+                return Err(loi_dich(
                     format!("`{name}`: chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
                     span,
+                    vis_diag::MsgId::IndexOutOfRange,
+                    [(i as i64).to_string(), xs.len().to_string()],
                 ));
             }
             Ok(Value::list(vec![
@@ -740,9 +744,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 ));
             };
             if i > xs.len() {
-                return Err(loi(
+                return Err(loi_dich(
                     format!("`{name}`: chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
                     span,
+                    vis_diag::MsgId::IndexOutOfRange,
+                    [(i as i64).to_string(), xs.len().to_string()],
                 ));
             }
             let mut out = xs.to_vec();
