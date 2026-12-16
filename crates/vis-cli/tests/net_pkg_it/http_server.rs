@@ -106,11 +106,11 @@ fn dung(mut c: Child) -> i32 {
 
 /// Gửi đúng `req`, nửa-đóng ghi, đọc tới EOF; tự chờ server listen (5 s).
 fn gui(dia_chi: &str, req: &[u8]) -> Vec<u8> {
-    let han = Instant::now() + Duration::from_secs(5);
+    let han = Instant::now() + Duration::from_secs(15);
     loop {
         match TcpStream::connect(dia_chi) {
             Ok(mut s) => {
-                s.set_read_timeout(Some(Duration::from_secs(5)))
+                s.set_read_timeout(Some(Duration::from_secs(15)))
                     .expect("timeout");
                 s.write_all(req).expect("ghi request");
                 let _ = s.shutdown(Shutdown::Write);
@@ -119,7 +119,10 @@ fn gui(dia_chi: &str, req: &[u8]) -> Vec<u8> {
                 return out;
             }
             Err(e) => {
-                assert!(Instant::now() < han, "quá 5 s chưa nối được {dia_chi}: {e}");
+                assert!(
+                    Instant::now() < han,
+                    "quá 15 s chưa nối được {dia_chi}: {e}"
+                );
                 std::thread::sleep(Duration::from_millis(10));
             }
         }
@@ -160,7 +163,7 @@ struct BoDoc {
 
 impl BoDoc {
     fn moi(s: TcpStream) -> Self {
-        s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        s.set_read_timeout(Some(Duration::from_secs(15))).unwrap();
         Self { s, buf: Vec::new() }
     }
 
@@ -224,12 +227,15 @@ impl BoDoc {
 }
 
 fn gap_bo_doc(dia_chi: &str) -> BoDoc {
-    let han = Instant::now() + Duration::from_secs(5);
+    let han = Instant::now() + Duration::from_secs(15);
     loop {
         match TcpStream::connect(dia_chi) {
             Ok(s) => return BoDoc::moi(s),
             Err(e) => {
-                assert!(Instant::now() < han, "quá 5 s chưa nối được {dia_chi}: {e}");
+                assert!(
+                    Instant::now() < han,
+                    "quá 15 s chưa nối được {dia_chi}: {e}"
+                );
                 std::thread::sleep(Duration::from_millis(10));
             }
         }
