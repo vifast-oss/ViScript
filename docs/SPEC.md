@@ -1045,13 +1045,13 @@ vis explain [--json] [--lang vi|en|ja|zh|ko|all] <VSxxxx> | vis explain --list [
 vis run -e '<mã>'
 vis run [cờ] <tệp.vis> [-- args…]
 vis <tệp.vis|.vish|.visb> [-- args…]
-vis check [cờ] <tệp…> | vis check --stdin
-vis test [cờ] [thư mục|tệp]
-vis bench [cờ] [thư mục|tệp]
+vis check [cờ] <tệp…> | vis check --fix [--dry-run] <tệp…> | vis fix [--dry-run] <tệp…> | vis check --stdin
+vis test [cờ] [--reporter tap|json] [thư mục|tệp]
+vis bench [cờ] [--compare <baseline.json>] [thư mục|tệp]
 vis add <spec> … | vis remove <tên> | vis sync [--locked|--frozen|--offline] | vis update [<tên>]
-vis fmt ... | vis lsp --stdio | vis pkg ... | vis cache ... | vis plugin ...
+vis fmt ... | vis lsp --stdio | vis completion <bash|zsh|fish> | vis pkg ... | vis cache ... | vis plugin ...
 vis init [--lib|--bin] | vis new <dir> [--template bin|lib|cli|http|etl] | vis doc [<path>|--std] [--format md|json|html] [--out <thư-mục>] [--module <tên>] [--public-only] | vis repl
-vis bundle [<tệp.vis>] [-o ra.visb] [--force]
+vis bundle [<tệp.vis>] [-o ra.visb] [--verify|--list] [--force]
 vis watch [--poll <ms>] [--once] <check|run|test> <tệp|thư-mục> [-- args…]
 vis doctor [--json] | vis version [--json]
 ```
@@ -1120,10 +1120,15 @@ Trong dự án có `vis.toml`, bỏ trống đường dẫn sẽ dùng `entry` v
   thoát theo mã của chương trình (chết vì tín hiệu ⇒ `128+sig`). Thư mục tạm được dọn sau khi con
   thoát; `SIGKILL` có thể để lại (giới hạn đã biết).
 
-### 9.3 `vis check`
+### 9.3 `vis check` và `vis fix`
 
 - `--syntax`: chỉ lex/parse/hạ cấu trúc, bỏ kiểm kiểu; `--no-extern`: tắt chương trình ngoài;
-  `--json`: một object JSON nén; `--stdin`: đọc stdin như `-`.
+  `--json [--with-help]`: object JSON nén (kèm trường `help`/`fix` khi bật); `--stdin`: đọc stdin như `-`.
+- `--lang vi|en|ja|zh|ko`: ngôn ngữ chẩn đoán; `--fix [--dry-run]`: áp gợi ý sửa có cấu trúc
+  (`suggestion`/`use std`); `--dry-run` chỉ liệt kê (exit 1 nếu còn gợi ý).
+- `vis fix [--dry-run] [--syntax] [--no-extern] [--lang …] <tệp…>` là alias thân của
+  `vis check --fix`: áp sửa vào tệp (tệp phải NFC/LF; không đi với `--json`/`--stdin`);
+  help riêng `vis fix --help`; cờ sai ⇒ exit 2.
 - Exit: `0` sạch, `1` có chẩn đoán, `2` dùng sai/không đọc được/không phải UTF-8.
 
 ### 9.4 `vis test`
@@ -1135,9 +1140,11 @@ Trong dự án có `vis.toml`, bỏ trống đường dẫn sẽ dùng `entry` v
   chặn `VS0301`); `pub(pkg)` vẫn ẩn xuyên `pkg.*` kể cả trong `vis test`.
 - Fixture không có `.err`: exit 0 và stdout byte-khớp `.out` (bỏ dòng SPDX đầu của `.out`).
 - Có `.err`: phải đỏ đúng mã; `VS05xx` ⇒ exit `101`, còn lại `2`.
-- Cờ: `--interp`, `--strict-caps`, `--no-strict-caps`, `--timeout <ms>` (≥50), `--json`,
-  `--json-out <path>`, `--filter <substr>`, `--fail-fast`, `--list`, `--repeat N`,
-  `--shuffle [--seed u64]`, `--shard I/N`, `--jobs N`, `--slowest N`.
+- Cờ: `--interp`, `--lang vi|en|ja|zh|ko`, `--strict-caps`, `--no-strict-caps`,
+  `--timeout <ms>` (≥50), `--json`, `--json-out <path>`, `--reporter tap|json`,
+  `--filter <substr>`, `--fail-fast`, `--list`, `--repeat N`, `--shuffle [--seed u64]`,
+  `--shard I/N`, `--jobs N`, `--slowest N`. `--reporter json` in kết quả JSON thay TAP;
+  `--lang` chuyển tiếp xuống tiến trình con để chẩn đoán/diff theo ngôn ngữ.
 - `--list`: chỉ in tên các ca đã chọn, **không chạy**; không đi với `--json-out`/`--slowest`.
 - `vis test` không nhận `--`/đối số chương trình: nó chạy test, không chạy `main`.
 - TAP: `TAP version 13`, `1..N`, `ok|not ok <i> - <tên>`; exit `0`/`1`/`2`.
@@ -1148,8 +1155,10 @@ Trong dự án có `vis.toml`, bỏ trống đường dẫn sẽ dùng `entry` v
 
 - Chạy mọi `bench fn` khai báo cấp tệp trong `.vis` thuộc tệp/thư mục (quét đệ quy, bỏ
   `.git`/`target`/`node_modules`/`.vis`/`vendor`), theo thứ tự tệp đã sắp rồi thứ tự khai báo.
-- Cờ: `--interp`, `--strict-caps`/`--no-strict-caps`, `--cap <spec>`,
+- Cờ: `--interp`, `--lang vi|en|ja|zh|ko`, `--strict-caps`/`--no-strict-caps`, `--cap <spec>`,
   `--filter <substr>` (tên bench hoặc đường dẫn), `--list`, `--json`, `--json-out <path>`,
+  `--compare <baseline.json>` (đọc baseline cùng shape `--json-out`, in delta `median_ns` ra
+  stderr; không đổi stdout/exit; không đi với `--list`, không lặp cờ),
   `--warmup <N>` (mặc định 2), `--iters <N>` (bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu),
   `--samples <N>` (mặc định 5, 1..=10000).
 - Đo **trong tiến trình** (`time.monotonic_ns()` quanh `N` vòng gọi bench, sau `W` vòng khởi
@@ -1263,7 +1272,8 @@ vis pkg keygen [-o <dir>] | gc [--dry-run] [--root <dir>]... | add|remove|instal
   `--from-dir`/`--from-archive`), `check [<spec>]`, `update [<spec>]` (idempotent, không 404 khi
   default là số phiên bản), `doctor [--json]`, `toolchain uninstall|list`, `default`,
   `override set|unset|list`, `show [--json]`, `which vis`, `run`, `verify`,
-  `self update [--dist-server <url>] [--key …] | --from-file <path> | --url <url>`,
+  `self update [--dist-server <url>] [--key …] | --from-file <path> | --url <url> [--sha256 <64-hex>]`
+  (`--url` không có `--key`/`VISUP_DIST_KEY` bắt buộc `--sha256`, fail-closed exit 2),
   `self uninstall --yes`, `cache clean`, `component list|add|remove`, `shim sync`.
 - `settings.toml` có thêm `auto_install` (hoặc `VIS_AUTO_INSTALL=1`): proxy tự tải toolchain chưa
   cài theo `vis.toml [toolchain]`; mặc định tắt, báo lỗi gợi ý `visup install <spec>`.

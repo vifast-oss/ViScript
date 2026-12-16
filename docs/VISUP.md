@@ -176,8 +176,11 @@ vis = "0.7.0"     # hoặc "stable" / "beta" / "nightly"
 ## Bảo mật & xác thực
 
 - Archive/toolchain có `SHA256SUMS`; `visup verify` và luồng cài đặt kiểm tra hash; kênh có
-  `.sig` Ed25519 tuỳ chọn (`visup-sig1`), dùng `--key <64-hex>` (lặp lại để xoay khoá) hoặc
-  `VISUP_DIST_KEY`.
+  `.sig` Ed25519 (`visup-sig1`) xác minh khi cung cấp `--key <64-hex>` (lặp lại để xoay khoá) hoặc
+  `VISUP_DIST_KEY`. `visup self update --url` không có khoá bắt buộc `--sha256` (fail-closed).
+  `bin/vis-release-assets` từ chối binary thật thiếu dấu `(+net-sig)` (mọi host) và kiểm marker
+  này khi chạy `visup --version` của host hiện tại. Lưu ý: `bin/vis-release` chưa tự sinh `.sig`
+  và chưa nhúng khoá công khai mặc định — xác minh chữ ký toàn chuỗi vẫn cần cung cấp khoá.
 - Build có feature `net-sig` bật HTTPS (`rustls` + `webpki-roots`) và xác minh Ed25519. Khi tắt
   `net-sig`, các luồng yêu cầu HTTPS/xác minh chữ ký **fail-closed** với thông báo rõ ràng.
 - Biến môi trường `VISUP_CA_CERT` (chỉ khi có `net-sig`) nạp thêm CA PEM tin cậy cho mirror nội
