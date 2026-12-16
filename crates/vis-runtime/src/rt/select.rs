@@ -97,13 +97,13 @@ fn chans_tu_value(v: Value, ten: &str, span: Span) -> Result<Vec<Rc<RefCell<Chan
         ));
     }
     let mut out = Vec::with_capacity(xs.len());
-    for (idx, x) in xs.iter().cloned().enumerate() {
+    for x in xs.iter().cloned() {
         match x {
             Value::Chan(c) => out.push(c),
             other => {
                 return Err(trap_argtype(
                     ten,
-                    idx + 1,
+                    1,
                     "Chan[T]",
                     other.show(),
                     format!(

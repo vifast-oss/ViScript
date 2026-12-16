@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-1245** — renderer `MsgId::AssertDiff` tách khỏi `msg.rs` để giữ trần R1-mềm
+//! **ST-1244** — renderer `MsgId::AssertDiff` tách khỏi `msg.rs` để giữ trần R1-mềm
 //! (hợp đồng args xem variant trong `msg.rs`).
 
 use crate::codes::Lang;
