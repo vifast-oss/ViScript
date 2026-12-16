@@ -951,15 +951,18 @@ pub(super) fn dispatch<'a>(
             if args.len() + named.len() > f.params.len()
                 && !f.params.last().map(|p| p.variadic).unwrap_or(false)
             {
-                return Err(Abort::Trap(Trap::new(
-                    RT,
-                    format!(
-                        "hàm `{ten}` nhận {} đối số, được {}",
-                        f.params.len(),
-                        args.len() + named.len()
+                let got = args.len() + named.len();
+                return Err(Abort::Trap(
+                    Trap::new(
+                        RT,
+                        format!("hàm `{ten}` nhận {} đối số, được {}", f.params.len(), got),
+                        span,
+                    )
+                    .dich(
+                        vis_diag::MsgId::Arity,
+                        [ten.to_string(), f.params.len().to_string(), got.to_string()],
                     ),
-                    span,
-                )));
+                ));
             }
             // **VD-258**: env của hàm tên phải thấy hằng cấp tệp (const/default) — trước
             // đây dựng `HashMap::new()` rỗng nên `const K` trong thân báo "chưa định nghĩa".

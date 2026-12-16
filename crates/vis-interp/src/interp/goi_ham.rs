@@ -416,16 +416,27 @@ impl<'a> Interp<'a> {
         // ST-27: hàm có `...rest` nhận **thêm** đối số vị trí.
         let bien_di = f.params.last().map(|p| p.variadic).unwrap_or(false);
         if !bien_di && pos.len() + named.len() > f.params.len() {
-            return Err(Abort::Trap(Trap::new(
-                RT,
-                format!(
-                    "hàm `{}` nhận {} đối số, được {}",
-                    f.name,
-                    f.params.len(),
-                    pos.len() + named.len()
+            let got = pos.len() + named.len();
+            return Err(Abort::Trap(
+                Trap::new(
+                    RT,
+                    format!(
+                        "hàm `{}` nhận {} đối số, được {}",
+                        f.name,
+                        f.params.len(),
+                        got
+                    ),
+                    span,
+                )
+                .dich(
+                    vis_diag::MsgId::Arity,
+                    [
+                        f.name.to_string(),
+                        f.params.len().to_string(),
+                        got.to_string(),
+                    ],
                 ),
-                span,
-            )));
+            ));
         }
         for (i, p) in f.params.iter().enumerate() {
             old.push((p.sym, self.env.borrow().get(&p.sym).cloned()));
