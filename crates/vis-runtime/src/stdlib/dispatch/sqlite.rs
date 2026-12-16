@@ -16,9 +16,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::SqliteOpenWith => {
             let p = chuoi(name, &args[0], 0, span)?;
             let Value::Bool(create) = &args[1] else {
-                return Err(loi(
+                return Err(loi_dich(
                     format!("`{name}`: đối số 2 cần `bool`, được `{}`", args[1].show()),
                     span,
+                    vis_diag::MsgId::ArgTypeMismatch,
+                    [
+                        name.to_string(),
+                        "2".to_string(),
+                        "bool".to_string(),
+                        args[1].show(),
+                    ],
                 ));
             };
             let busy = so(name, &args[2], 2, span)?;

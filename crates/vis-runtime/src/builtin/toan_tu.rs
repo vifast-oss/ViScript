@@ -31,10 +31,12 @@ pub fn bin(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value
         Ne => Ok(Value::Bool(!l.eq_value(&r))),
         Lt | Le | Gt | Ge => {
             let Some(ord) = l.cmp_value(&r) else {
-                return Err(trap(
+                return Err(trap_dich(
                     RT,
                     format!("không so sánh được `{}` và `{}`", l.show(), r.show()),
                     span,
+                    vis_diag::MsgId::CompareMismatch,
+                    [l.show(), r.show()],
                 ));
             };
             use std::cmp::Ordering::*;
