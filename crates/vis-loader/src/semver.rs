@@ -15,7 +15,6 @@
 //!
 //! Không crate mới (tự viết parser), không `unsafe`, không I/O.
 
-
 use std::fmt;
 
 /// Lỗi cú pháp semver: giữ **nguyên văn** chuỗi gốc + lý do (tiếng Việt). Không panic.
