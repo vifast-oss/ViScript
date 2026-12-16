@@ -135,11 +135,10 @@ impl<'a> Interp<'a> {
                             return Ok(Value::Builtin(b));
                         }
                     }
-                    Err(Abort::Trap(Trap::new(
-                        RT,
-                        format!("tên `{name}` chưa có giá trị lúc chạy"),
-                        *span,
-                    )))
+                    Err(Abort::Trap(
+                        Trap::new(RT, format!("tên `{name}` chưa có giá trị lúc chạy"), *span)
+                            .dich(vis_diag::MsgId::NameNotExist, [name.clone()]),
+                    ))
                 }
                 None => match builtin_name(name) {
                     // **R2a (VD-178)**: `None` là **biến thể** của `Option`, không phải hàm.
