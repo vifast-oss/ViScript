@@ -1064,7 +1064,7 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
    chẩn đoán runtime** và ghi rõ mã nào đã dịch; theo `VD-858` mã chưa dịch fallback
    **im lặng** bằng câu tiếng Việt gốc (không marker `[chưa dịch: vi]`) cho `v0.5.1`.
    Hiện `VIS_LANG`/`[diagnostics] lang` đã phủ `vis explain`, `cause`/`fix`
-   của `vis check --with-help` (ST-785/ST-792/ST-796) và `message` của 30 mẫu `MsgId` (ST-825 + ST-955/963/1215/1219, VD-919)
+   của `vis check --with-help` (ST-785/ST-792/ST-796) và `message` của 32 mẫu `MsgId` (ST-825 + ST-955/963/1215/1219/1224, VD-919)
    ở `check`/`run` (ST-825); **chưa** phủ trap runtime và emitter còn lại.
 
 Trong lúc chờ, `vis explain --lang vi|en|ja|zh|ko` là đường tra cứu **đã có** cho 59 mã; dùng

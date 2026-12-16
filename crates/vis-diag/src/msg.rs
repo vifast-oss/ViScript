@@ -72,6 +72,10 @@ pub enum MsgId {
     DeadlockKind,
     /// `[kind, want, remaining]` — VS0510 vượt ngân sách ngữ nghĩa (`kind="worker"` cho worker).
     BudgetExceeded,
+    /// `[cap]` — VS0511: VM safety fuel cạn (hàng rào bytecode, không phải ngân sách ngữ nghĩa).
+    SafetyFuel,
+    /// `[]` — VS0512: VM hết thời gian chạy tối đa (deadline wall-clock).
+    DeadlineExceeded,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -107,6 +111,8 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::SendClosed,
     MsgId::DeadlockKind,
     MsgId::BudgetExceeded,
+    MsgId::SafetyFuel,
+    MsgId::DeadlineExceeded,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -565,6 +571,25 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 }
             }
         }
+        MsgId::SafetyFuel => {
+            let Some(cap) = a(0) else {
+                return fallback.to_string();
+            };
+            match lang {
+                Lang::En => format!("VM safety fuel exhausted (>{cap} instructions) — bytecode safety barrier, not a semantic budget"),
+                Lang::Ja => format!("VM 安全フェイル枯渇（>{cap} 命令）— バイトコード安全装置、意味予算ではない"),
+                Lang::Zh => format!("VM 安全燃料耗尽（>{cap} 条指令）— bytecode 安全屏障，非语义预算"),
+                Lang::Ko => format!("VM 안전 연료 소진(>{cap}개 명령) — 바이트코드 안전 장벽, 시맨틱 예산이 아님"),
+                _ => return fallback.to_string(),
+            }
+        }
+        MsgId::DeadlineExceeded => match lang {
+            Lang::En => "VM execution deadline exceeded (maximum wall-clock runtime)".to_string(),
+            Lang::Ja => "VM 実行期限超過（最大ウォールクロック時間）".to_string(),
+            Lang::Zh => "VM 执行期限已超过（最大墙钟运行时长）".to_string(),
+            Lang::Ko => "VM 실행 마감 시간을 초과했습니다 (최대 벽시계 실행 시간)".to_string(),
+            _ => return fallback.to_string(),
+        },
         MsgId::TaskFailed => {
             let (Some(name), Some(orig)) = (a(0), a(1)) else {
                 return fallback.to_string();
@@ -687,9 +712,11 @@ mod tests {
                 MsgId::SendClosed => 27,
                 MsgId::DeadlockKind => 28,
                 MsgId::BudgetExceeded => 29,
+                MsgId::SafetyFuel => 30,
+                MsgId::DeadlineExceeded => 31,
             }
         };
-        assert_eq!(ALL_MSG_IDS.len(), 30);
+        assert_eq!(ALL_MSG_IDS.len(), 32);
         let mut seen = std::collections::HashSet::new();
         for &id in ALL_MSG_IDS {
             let i = vi_tri(id);
@@ -697,7 +724,7 @@ mod tests {
             assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
             assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
         }
-        assert_eq!(seen.len(), 30);
+        assert_eq!(seen.len(), 32);
 
         // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
         let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
@@ -846,6 +873,16 @@ mod tests {
                 MsgId::BudgetExceeded,
                 vec!["worker".into(), "0".into(), "0".into()],
                 "vượt ngân sách worker",
+            ),
+            (
+                MsgId::SafetyFuel,
+                vec!["200000".into()],
+                "VM safety fuel cạn",
+            ),
+            (
+                MsgId::DeadlineExceeded,
+                vec![],
+                "VM hết thời gian chạy tối đa",
             ),
         ];
         let mut phu: Vec<MsgId> = Vec::new();

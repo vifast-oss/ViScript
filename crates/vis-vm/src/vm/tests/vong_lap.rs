@@ -102,6 +102,13 @@ fn iter_init_back_edge_khong_bac_hai_va_deadline() {
     let o1 = vm1.run(&[]);
     let d1 = t1.elapsed().as_secs_f64().max(1e-4);
     assert!(o1.diagnostics.iter().any(|d| d.code.short == "VS0511"));
+    assert!(
+        o1.diagnostics
+            .iter()
+            .any(|d| d.msg_id == Some(vis_diag::MsgId::SafetyFuel) && d.args == ["200000"]),
+        "VS0511 phải gắn MsgId::SafetyFuel kèm cap: {:?}",
+        o1.diagnostics
+    );
 
     let mut vm2 = Vm::new(&m_repeat, "");
     vm2.set_safety_fuel(1_000_000);
@@ -125,6 +132,13 @@ fn iter_init_back_edge_khong_bac_hai_va_deadline() {
     assert!(
         o_dl.diagnostics.iter().any(|d| d.code.short == "VS0512"),
         "phải trả VS0512 (VD-585, trước VS0501-TIME), thật: {:?}",
+        o_dl.diagnostics
+    );
+    assert!(
+        o_dl.diagnostics
+            .iter()
+            .any(|d| d.msg_id == Some(vis_diag::MsgId::DeadlineExceeded)),
+        "VS0512 phải gắn MsgId::DeadlineExceeded: {:?}",
         o_dl.diagnostics
     );
     assert!(

@@ -87,22 +87,31 @@ impl<'m> Th<'m> {
             vm.steps += 1;
             if vm.steps > vm.safety_fuel {
                 let cap = vm.safety_fuel;
-                return Err(Abort::Trap(Trap::new(
-                    SAFETY_FUEL_CODE,
-                    format!(
-                        "VM safety fuel cạn (>{cap} lệnh) — hàng rào an toàn bytecode, không phải ngân sách ngữ nghĩa"
-                    ),
-                    span_at(f, pc),
-                )));
+                return Err(Abort::Trap(
+                    Trap::new(
+                        SAFETY_FUEL_CODE,
+                        format!(
+                            "VM safety fuel cạn (>{cap} lệnh) — hàng rào an toàn bytecode, không phải ngân sách ngữ nghĩa"
+                        ),
+                        span_at(f, pc),
+                    )
+                    .dich(vis_diag::MsgId::SafetyFuel, [cap.to_string()]),
+                ));
             }
             if vm.steps & 0xFFF == 0 {
                 if let Some(dl) = vm.deadline {
                     if std::time::Instant::now() >= dl {
-                        return Err(Abort::Trap(Trap::new(
-                            DEADLINE_CODE,
-                            "VM hết thời gian chạy tối đa (deadline wall-clock)",
-                            span_at(f, pc),
-                        )));
+                        return Err(Abort::Trap(
+                            Trap::new(
+                                DEADLINE_CODE,
+                                "VM hết thời gian chạy tối đa (deadline wall-clock)",
+                                span_at(f, pc),
+                            )
+                            .dich(
+                                vis_diag::MsgId::DeadlineExceeded,
+                                std::iter::empty::<String>(),
+                            ),
+                        ));
                     }
                 }
             }
