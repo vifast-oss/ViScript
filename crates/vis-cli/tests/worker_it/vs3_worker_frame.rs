@@ -165,3 +165,23 @@ fn main():
     assert_eq!(i4.stdout, b"1\n42\n");
     assert_eq!(v4.stdout, b"1\n42\n");
 }
+
+/// **ST-1226** — shared-chan `send` giá trị không Sendable trong worker W>1: lỗi nổi ra
+/// mang `VS0508` (trước đây trap trong `method_shared` dùng mã `RT`/VS0501 dù chữ ghi VS0508).
+#[test]
+fn st1226_shared_chan_send_khong_sendable_vs0508() {
+    let src = r#"async fn gui(c: chan[stream[int]]):
+    let s = stream([1, 2])
+    let _ = c.send(s)
+
+fn main():
+    let c = chan[stream[int]](1)
+    let t = spawn gui(c)
+    let _ = await t
+"#;
+    let o = cli_run(&["--workers", "2"], src, "st1226");
+    assert_eq!(o.status.code(), Some(101), "stderr: {:?}", o.stderr);
+    let e = String::from_utf8_lossy(&o.stderr);
+    assert!(e.contains("VS0508") && e.contains("không Sendable"), "{e}");
+    assert!(e.contains("`send`"), "{e}");
+}

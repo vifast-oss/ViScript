@@ -25,7 +25,7 @@ use super::{
     Wait,
 };
 use crate::builtin::Host;
-use crate::codes::{DEADLOCK, RT, SEND_CLOSED};
+use crate::codes::{DEADLOCK, NOT_SENDABLE, RT, SEND_CLOSED};
 use vis_core::trap::{Abort, Trap, R};
 use vis_core::value::Value;
 
@@ -812,8 +812,10 @@ fn method_shared(
             let Some(v) = args.into_iter().next() else {
                 return Err(trap(RT, "`send` cần 1 đối số", span));
             };
+            // **ST-1226**: lỗi `to_send` mang "(VS0508)" trong chữ ⇒ mã trap cũng phải là
+            // `NOT_SENDABLE` (nhất quán với spawn guard ở `builtin/goi.rs`), không phải `RT`.
             let sv = crate::worker::ToSend::to_send(&v)
-                .map_err(|e| trap(RT, format!("`send`: {e}"), span))?;
+                .map_err(|e| trap(NOT_SENDABLE, format!("`send`: {e}"), span))?;
             match sh.send(sv, None) {
                 Ok(_) => Ok(Value::Unit),
                 Err(vis_core::value::SharedChanErr::Closed) => Err(trap_send_closed("`send` vào kênh đã đóng (VS0504)", span)),
@@ -841,7 +843,7 @@ fn method_shared(
                 return Err(trap(RT, "`send_timeout` cần timeout_ms >= 0", span));
             }
             let sv = crate::worker::ToSend::to_send(&v)
-                .map_err(|e| trap(RT, format!("`send_timeout`: {e}"), span))?;
+                .map_err(|e| trap(NOT_SENDABLE, format!("`send_timeout`: {e}"), span))?;
             match sh.send(sv, Some(Duration::from_millis(ms as u64))) {
                 Ok(b) => Ok(Value::Bool(b)),
                 Err(vis_core::value::SharedChanErr::Closed) => Ok(Value::Bool(false)),
