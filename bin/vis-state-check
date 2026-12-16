@@ -228,6 +228,47 @@ def _mask_rust(text: str) -> tuple[str, list[tuple[int, int, str]]]:
     return "".join(out), strings
 
 
+def check_api_web(root: Path, loi: list[str]) -> None:
+    """**ST-1201** — 5 trang `web/.../reference.html` phải khớp 100% tên trong `API-STD.txt`.
+
+    Chặn drift kiểu thiếu `proc.spawn_with`/đếm 461 khi API-STD đã 462: đọc bảng `data-search`
+    ở cả 5 ngôn ngữ, so tập tên + số dòng với nguồn sống. Bỏ qua nếu cây tạm không có `web/`.
+    """
+    web = root / "web/server/static"
+    if not web.is_dir():
+        return
+    api_file = read(root / "agent/API-STD.txt")
+    if api_file is None:
+        return
+    names = {
+        line.split("\t", 1)[0].strip()
+        for line in api_file.splitlines()
+        if line and not line.startswith("#") and "\t" in line
+    }
+    if not names:
+        return
+    pages = [
+        "guide/reference.html", "en/guide/reference.html", "ja/guide/reference.html",
+        "zh/guide/reference.html", "ko/guide/reference.html",
+    ]
+    for rel in pages:
+        text = read(web / rel)
+        if text is None:
+            continue
+        rows = re.findall(r'data-search="([a-z0-9_]+\.[a-z0-9_]+) ', text)
+        seen = set(rows)
+        missing = sorted(names - seen)
+        extra = sorted(seen - names)
+        if len(rows) != len(names) or len(seen) != len(names):
+            loi.append(
+                f"SỐ-LIỆU web {rel}: {len(rows)} dòng/{len(seen)} tên ≠ API-STD {len(names)}"
+            )
+        if missing:
+            loi.append(f"SỐ-LIỆU web {rel}: thiếu {len(missing)} hàm API-STD, đầu: {', '.join(missing[:3])}")
+        if extra:
+            loi.append(f"SỐ-LIỆU web {rel}: thừa {len(extra)} tên ngoài API-STD, đầu: {', '.join(extra[:3])}")
+
+
 def check_parity_guard(root: Path, loi: list[str]) -> None:
     """**ST-1012** — chống tái phát parity VM–VM sau ST-880b (đề xuất st1008 parity-guard).
 
@@ -568,6 +609,7 @@ def main(argv: list[str] | None = None) -> int:
         ):
             loi.append(f"SỐ-LIỆU exit-3: {rel} còn ghi mã 3 là Reserved")
 
+    check_api_web(root, loi)
     check_parity_guard(root, loi)
     if loi:
         for line in loi:
