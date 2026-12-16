@@ -746,10 +746,12 @@ pub fn call(
                     Value::Bool(true) => out.push(x),
                     Value::Bool(false) => {}
                     other => {
-                        return Err(trap(
+                        return Err(trap_dich(
                             RT,
                             format!("`where`: hàm lọc phải trả `bool`, được `{}`", other.show()),
                             span,
+                            vis_diag::MsgId::CallbackReturn,
+                            ["where_bool".to_string(), other.show()],
                         ))
                     }
                 }

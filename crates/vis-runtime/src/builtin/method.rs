@@ -501,13 +501,15 @@ fn list_method(
                 match host.call_1(&f, x, span)? {
                     Value::List(ys) => out.extend(ys.iter().cloned()),
                     other => {
-                        return Err(trap(
+                        return Err(trap_dich(
                             RT,
                             format!(
                                 "`flat_map` cần hàm trả `list`, được `{}`",
                                 other.show()
                             ),
                             span,
+                            vis_diag::MsgId::CallbackReturn,
+                            ["flat_map".to_string(), other.show()],
                         ))
                     }
                 }
@@ -522,13 +524,15 @@ fn list_method(
                 if let Some(v) = k.opt_payload() {
                     out.push(v.clone());
                 } else if !k.is_none() {
-                    return Err(trap(
+                    return Err(trap_dich(
                         RT,
                         format!(
                             "`filter_map` cần hàm trả `Option`, được `{}`",
                             k.show()
                         ),
                         span,
+                        vis_diag::MsgId::CallbackReturn,
+                        ["filter_map".to_string(), k.show()],
                     ));
                 }
             }
@@ -908,10 +912,12 @@ pub(crate) fn stream_next(
                     } else if k.is_none() {
                         continue 'outer;
                     } else {
-                        return Err(trap(
+                        return Err(trap_dich(
                             RT,
                             format!("`filter_map` cần hàm trả `Option`, được `{}`", k.show()),
                             span,
+                            vis_diag::MsgId::CallbackReturn,
+                            ["filter_map".to_string(), k.show()],
                         ));
                     }
                 }

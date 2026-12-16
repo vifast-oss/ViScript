@@ -70,7 +70,13 @@ pub(super) fn option_method(
                     if k.is_some() || k.is_none() {
                         Ok(k)
                     } else {
-                        Err(trap(RT, "`and_then` cần hàm trả `Option`", span))
+                        Err(trap_dich(
+                            RT,
+                            "`and_then` cần hàm trả `Option`",
+                            span,
+                            vis_diag::MsgId::CallbackReturn,
+                            ["and_then_option".to_string(), k.show()],
+                        ))
                     }
                 }
                 _ => Ok(Value::none()),
@@ -239,7 +245,13 @@ pub(super) fn result_method(
                     if la_result {
                         Ok(k)
                     } else {
-                        Err(trap(RT, "`and_then` cần hàm trả `Result`", span))
+                        Err(trap_dich(
+                            RT,
+                            "`and_then` cần hàm trả `Result`",
+                            span,
+                            vis_diag::MsgId::CallbackReturn,
+                            ["and_then_result".to_string(), k.show()],
+                        ))
                     }
                 }
                 Some(x) => Ok(Value::err(x)),

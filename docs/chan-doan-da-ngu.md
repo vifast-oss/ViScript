@@ -2,7 +2,7 @@
 # Chẩn đoán đa ngữ — hiện trạng và lộ trình
 
 > Trả lời câu hỏi: *“Mã lỗi có thể cấu hình để ra ngôn ngữ lỗi không?”*
-> Kết luận ngắn (hiện hành): sổ mã **59 mã × 5 ngữ** (`vi/en/ja/zh/ko`), `MsgId` có **42 mẫu**;
+> Kết luận ngắn (hiện hành): sổ mã **59 mã × 5 ngữ** (`vi/en/ja/zh/ko`), `MsgId` có **43 mẫu**;
 > phần chưa có mẫu: ở ngôn ngữ khác `vi` renderer dùng câu ngắn sổ mã bản địa (**mất chi tiết**),
 > còn ở `vi` giữ nguyên câu tiếng Việt gốc; không trộn hai ngôn ngữ trong cùng một câu.
 >
@@ -22,12 +22,12 @@
   trong `crates/vis-diag/src/books.rs` (và `long_help` cũng đủ 5 ngữ).
 - `vis explain VS0412 --lang en` và `--list --lang ja` đã chạy; đây là **tra cứu sổ mã**,
   không phải chẩn đoán của một chương trình cụ thể.
-- Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **42 mẫu**); renderer dịch **mẫu** đã biết
+- Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **43 mẫu**); renderer dịch **mẫu** đã biết
   cho `check`/`run` (TAP + JSON), `vis repl` (ST-1216), chẩn đoán lúc đóng gói của `vis bundle`
-  (ST-1217), chẩn đoán parse của `vis doc` (ST-1218) và câu lỗi của `vis fmt` (ST-1220). Nay **227 điểm** phát runtime gắn `MsgId`/
+  (ST-1217), chẩn đoán parse của `vis doc` (ST-1218) và câu lỗi của `vis fmt` (ST-1220). Nay **233 điểm** phát runtime gắn `MsgId`/
   `.dich()` (`value_ops.rs` 19/19 + `kiem_sig` arity/sai kiểu 2 + `overflow()` VS0507 1 + 14 điểm
   chia/lấy dư VS0502 `DivByZero` + `TaskFailed` VS0506 2 + `SendClosed` VS0504 6 + `DeadlockKind`
-  VS0505 6 + `BudgetExceeded` VS0510 3 + `SafetyFuel` VS0511 1 + `DeadlineExceeded` VS0512 1 + `CrossWorkerWrite` VS0509 3 + `NotSendable` VS0508 8 + `AssertFailed` 2 + `AssertDiff` 2 + `NoHost` 1 + chan/select arity/type 22 + assert-precheck/http 11 + `NegativeMs`/`FrameRequired`/`EmptyChanList` 7 + worker-budget 1 + stdlib helper 5 + method arity/type 32 + let-else/NoMethod 13 + opt let-else/expect 17 + builtin goi 37 + UnsupportedBuiltin 2 + StreamReentry 9; ST-1219/ST-1224/ST-1225/ST-1227/ST-1229/ST-1230/ST-1236/ST-1239). Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu
+  VS0505 6 + `BudgetExceeded` VS0510 3 + `SafetyFuel` VS0511 1 + `DeadlineExceeded` VS0512 1 + `CrossWorkerWrite` VS0509 3 + `NotSendable` VS0508 8 + `AssertFailed` 2 + `AssertDiff` 2 + `NoHost` 1 + chan/select arity/type 22 + assert-precheck/http 11 + `NegativeMs`/`FrameRequired`/`EmptyChanList` 7 + worker-budget 1 + stdlib helper 5 + method arity/type 32 + let-else/NoMethod 13 + opt let-else/expect 17 + builtin goi 37 + UnsupportedBuiltin 2 + StreamReentry 9 + CallbackReturn 6; ST-1219/ST-1224/ST-1225/ST-1227/ST-1229/ST-1230/ST-1236/ST-1239). Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu
   ngắn của mã theo ngôn ngữ (mất chi tiết), khi `vi` giữ nguyên câu tiếng Việt gốc.
 - `vis check --json --with-help` khi fallback có thể trộn `message` tiếng Việt với
   `cause`/`fix` 5 ngữ; đây là giới hạn đã biết, không phải lỗi renderer.
@@ -115,7 +115,7 @@ theo `VD-858` renderer fallback **im lặng** bằng câu tiếng Việt gốc (
 - **Đã làm một phần (ST-680/VD-730, ST-785/VD-819, ST-792/VD-826)**: `VIS_LANG=vi|en|ja|zh|ko`
   đặt mặc định cho `vis explain` và `cause`/`fix` của `check --with-help`; `[diagnostics] lang`
   trong `vis.toml` là mặc định cấp dự án (sau env); `--lang` thắng cả hai, giá trị lạ bỏ qua.
-  **`ST-825`**: `message` của các mẫu đã có `MsgId` (nay 42 mẫu) được dịch; `vis run` đọc cả `[diagnostics] lang`;
+  **`ST-825`**: `message` của các mẫu đã có `MsgId` (nay 43 mẫu) được dịch; `vis run` đọc cả `[diagnostics] lang`;
   biến thể chưa có mẫu và trap runtime vẫn tiếng Việt.
 
 ## 5. Ước lượng và rủi ro
@@ -134,7 +134,7 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 - **Có ổn không?** Ổn về mục tiêu: đặc tả đã hứa đa ngữ (nay 5 ngữ), người dùng quốc tế cần.
 - **Có nên làm ngay bằng cách thêm biến môi trường?** Trước `ST-825` thì không — cần
   Pha 1 trước, nếu không sẽ tạo “bản dịch giả” chỉ ở nhãn mức. Từ `ST-825` đã mở một
-  phần: `--lang`/`VIS_LANG`/`[diagnostics] lang` cho `check`/`run`/`repl`/`bundle`/`doc` ở các mẫu `MsgId` (42 mẫu).
+  phần: `--lang`/`VIS_LANG`/`[diagnostics] lang` cho `check`/`run`/`repl`/`bundle`/`doc` ở các mẫu `MsgId` (43 mẫu).
 - **Bây giờ dùng gì?** `vis explain <mã> --lang vi|en|ja|zh|ko`, hoặc đặt một lần
   `VIS_LANG=en` cho cả phiên; `--json` cho công cụ. Câu chẩn đoán của chương trình ở các
   mẫu có `MsgId` dịch theo ngôn ngữ đã chọn; biến thể chưa có mẫu vẫn tiếng Việt

@@ -105,6 +105,8 @@ pub enum MsgId {
     UnsupportedBuiltin,
     /// `[]` — stream đang được tiêu thụ lồng nhau (re-entrant pull).
     StreamReentry,
+    /// `[kind, shown]` — callback trả sai kiểu; `kind ∈ {flat_map,filter_map,and_then_option,and_then_result,where_bool}`.
+    CallbackReturn,
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -152,6 +154,7 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::EmptyChanList,
     MsgId::UnsupportedBuiltin,
     MsgId::StreamReentry,
+    MsgId::CallbackReturn,
 ];
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -857,6 +860,51 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
             Lang::Ko => "스트림이 재진입으로 소비되고 있습니다".to_string(),
             _ => return fallback.to_string(),
         },
+        MsgId::CallbackReturn => {
+            let (Some(kind), Some(shown)) = (a(0), a(1)) else {
+                return fallback.to_string();
+            };
+            let (en_t, ja_t, zh_t, ko_t) = match kind {
+                "flat_map" => (
+                    "`flat_map` callback must return `list`, got `{s}`",
+                    "`flat_map` コールバックは `list` を返さなければなりません（{s}）",
+                    "`flat_map` 回调必须返回 `list`，得到 `{s}`",
+                    "`flat_map` 콜백은 `list`를 반환해야 합니다({s})",
+                ),
+                "filter_map" => (
+                    "`filter_map` callback must return `Option`, got `{s}`",
+                    "`filter_map` コールバックは `Option` を返さなければなりません（{s}）",
+                    "`filter_map` 回调必须返回 `Option`，得到 `{s}`",
+                    "`filter_map` 콜백은 `Option`을 반환해야 합니다({s})",
+                ),
+                "and_then_option" => (
+                    "`and_then` callback must return `Option`, got `{s}`",
+                    "`and_then` コールバックは `Option` を返さなければなりません（{s}）",
+                    "`and_then` 回调必须返回 `Option`，得到 `{s}`",
+                    "`and_then` 콜백은 `Option`을 반환해야 합니다({s})",
+                ),
+                "and_then_result" => (
+                    "`and_then` callback must return `Result`, got `{s}`",
+                    "`and_then` コールバックは `Result` を返さなければなりません（{s}）",
+                    "`and_then` 回调必须返回 `Result`，得到 `{s}`",
+                    "`and_then` 콜백은 `Result`를 반환해야 합니다({s})",
+                ),
+                "where_bool" => (
+                    "`where`: filter callback must return `bool`, got `{s}`",
+                    "`where`：フィルタコールバックは `bool` を返さなければなりません（{s}）",
+                    "`where`：过滤回调必须返回 `bool`，得到 `{s}`",
+                    "`where`: 필터 콜백은 `bool`을 반환해야 합니다({s})",
+                ),
+                _ => return fallback.to_string(),
+            };
+            match lang {
+                Lang::En => en_t.replace("{s}", shown),
+                Lang::Ja => ja_t.replace("{s}", shown),
+                Lang::Zh => zh_t.replace("{s}", shown),
+                Lang::Ko => ko_t.replace("{s}", shown),
+                _ => return fallback.to_string(),
+            }
+        }
         MsgId::TaskFailed => {
             let (Some(name), Some(orig)) = (a(0), a(1)) else {
                 return fallback.to_string();

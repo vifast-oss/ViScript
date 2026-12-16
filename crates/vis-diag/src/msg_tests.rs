@@ -80,9 +80,10 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
             MsgId::EmptyChanList => 39,
             MsgId::UnsupportedBuiltin => 40,
             MsgId::StreamReentry => 41,
+            MsgId::CallbackReturn => 42,
         }
     };
-    assert_eq!(ALL_MSG_IDS.len(), 42);
+    assert_eq!(ALL_MSG_IDS.len(), 43);
     let mut seen = std::collections::HashSet::new();
     for &id in ALL_MSG_IDS {
         let i = vi_tri(id);
@@ -90,7 +91,7 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
         assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
         assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
     }
-    assert_eq!(seen.len(), 42);
+    assert_eq!(seen.len(), 43);
 
     // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
     let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
@@ -346,6 +347,16 @@ fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
             MsgId::StreamReentry,
             vec![],
             "stream đang được tiêu thụ lồng nhau",
+        ),
+        (
+            MsgId::CallbackReturn,
+            vec!["flat_map".into(), "5".into()],
+            "`flat_map` cần hàm trả `list`, được `5`",
+        ),
+        (
+            MsgId::CallbackReturn,
+            vec!["where_bool".into(), "1".into()],
+            "`where`: hàm lọc phải trả `bool`, được `1`",
         ),
     ];
     let mut phu: Vec<MsgId> = Vec::new();
