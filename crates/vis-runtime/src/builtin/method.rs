@@ -14,7 +14,7 @@ use crate::stdlib::helper::{chuan_hoa_chi_so, MAX_LIST_ELEMS};
 mod opt;
 use opt::{option_method, result_method};
 
-use super::{bin, call, trap, trap_dich, Host};
+use super::{bin, call, trap, trap_argtype, trap_arity, trap_dich, Host};
 
 pub fn method(
     host: &mut dyn Host,
@@ -235,7 +235,13 @@ fn set_method(
         }
         "stream" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`stream` nhận 0 đối số", span));
+                return Err(trap_arity(
+                    "stream",
+                    "0",
+                    args.len(),
+                    "`stream` nhận 0 đối số",
+                    span,
+                ));
             }
             Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(
                 vis_core::value::VisStream {
@@ -251,7 +257,16 @@ fn set_method(
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
-                _ => return Err(trap(RT, "`union` cần `set`", span)),
+                _ => {
+                    return Err(trap_argtype(
+                        "union",
+                        1,
+                        "set",
+                        args[0].show(),
+                        "`union` cần `set`",
+                        span,
+                    ))
+                }
             };
             // **ST-865a**: lõi union một lượt (cấp đúng sức chứa, không clone-rồi-reserve).
             Ok(Value::Set(std::rc::Rc::new(rc.union_voi(other))))
@@ -262,7 +277,16 @@ fn set_method(
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
-                _ => return Err(trap(RT, "`intersect` cần `set`", span)),
+                _ => {
+                    return Err(trap_argtype(
+                        "intersect",
+                        1,
+                        "set",
+                        args[0].show(),
+                        "`intersect` cần `set`",
+                        span,
+                    ))
+                }
             };
             // **ST-865a**: băm mỗi phần tử một lần (tra `other` + dựng chỉ mục kết quả).
             Ok(Value::Set(std::rc::Rc::new(rc.loc_giu(other, true))))
@@ -273,7 +297,16 @@ fn set_method(
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
-                _ => return Err(trap(RT, "`diff` cần `set`", span)),
+                _ => {
+                    return Err(trap_argtype(
+                        "diff",
+                        1,
+                        "set",
+                        args[0].show(),
+                        "`diff` cần `set`",
+                        span,
+                    ))
+                }
             };
             Ok(Value::Set(std::rc::Rc::new(rc.loc_giu(other, false))))
         }
@@ -285,7 +318,16 @@ fn set_method(
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
-                _ => return Err(trap(RT, "`symmetric_diff` cần `set`", span)),
+                _ => {
+                    return Err(trap_argtype(
+                        "symmetric_diff",
+                        1,
+                        "set",
+                        args[0].show(),
+                        "`symmetric_diff` cần `set`",
+                        span,
+                    ))
+                }
             };
             let mut out: Vec<Value> = Vec::with_capacity(rc.len() + other.len());
             for v in rc.iter() {
@@ -310,7 +352,16 @@ fn set_method(
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
-                _ => return Err(trap(RT, "`is_subset` cần `set`", span)),
+                _ => {
+                    return Err(trap_argtype(
+                        "is_subset",
+                        1,
+                        "set",
+                        args[0].show(),
+                        "`is_subset` cần `set`",
+                        span,
+                    ))
+                }
             };
             Ok(Value::Bool(rc.iter().all(|v| other.contains(v))))
         }
@@ -320,7 +371,16 @@ fn set_method(
             }
             let other = match &args[0] {
                 Value::Set(v) => v.as_ref(),
-                _ => return Err(trap(RT, "`is_superset` cần `set`", span)),
+                _ => {
+                    return Err(trap_argtype(
+                        "is_superset",
+                        1,
+                        "set",
+                        args[0].show(),
+                        "`is_superset` cần `set`",
+                        span,
+                    ))
+                }
             };
             Ok(Value::Bool(other.iter().all(|v| rc.contains(v))))
         }
@@ -346,8 +406,10 @@ fn span_method(
     match name {
         "to_str" => {
             if !args.is_empty() {
-                return Err(trap(
-                    RT,
+                return Err(trap_arity(
+                    "Span.to_str",
+                    "0",
+                    args.len(),
                     format!("`Span.to_str` nhận 0 đối số, nhận {}", args.len()),
                     span,
                 ));
@@ -400,7 +462,7 @@ fn list_method(
         "last" => Ok(Value::opt(xs.last().cloned())),
         "push" => {
             if args.len() != 1 {
-                return Err(trap(RT, "`push` cần 1 đối số", span));
+                return Err(trap_arity("push", "1", args.len(), "`push` cần 1 đối số", span));
             }
             let mut out = xs;
             out.push(args[0].clone());
@@ -474,7 +536,7 @@ fn list_method(
         }
         "stream" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`stream` nhận 0 đối số", span));
+                return Err(trap_arity("stream", "0", args.len(), "`stream` nhận 0 đối số", span));
             }
             Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(
                 vis_core::value::VisStream {
@@ -501,7 +563,7 @@ fn list_method(
         // Người dùng không gõ được tên này: `xs.sum_float()` vẫn là sugar R5c → `list.sum_float`.
         "$sum_float" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`sum` nhận 0 đối số", span));
+                return Err(trap_arity("sum", "0", args.len(), "`sum` nhận 0 đối số", span));
             }
             let mut acc: Option<Value> = None;
             for x in xs {
@@ -524,7 +586,7 @@ fn list_method(
         // thứ tự chèn (cùng `list.unique`/`VisSet::from_items`); NaN giữ mọi bản (NaN != NaN).
         "to_set" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`to_set` nhận 0 đối số", span));
+                return Err(trap_arity("to_set", "0", args.len(), "`to_set` nhận 0 đối số", span));
             }
             Ok(Value::Set(std::rc::Rc::new(
                 vis_core::value::VisSet::from_items(xs),
@@ -592,7 +654,14 @@ fn str_method(
                 return Err(trap(RT, "`split` cần dấu ngăn `str`", span));
             };
             if sep.is_empty() {
-                return Err(trap(RT, "`split` cần dấu ngăn khác rỗng", span));
+                return Err(trap_argtype(
+                    "split",
+                    1,
+                    "non-empty str",
+                    String::new(),
+                    "`split` cần dấu ngăn khác rỗng",
+                    span,
+                ));
             }
             Ok(Value::list(
                 s.split(sep.as_str())
@@ -708,8 +777,11 @@ pub(crate) fn stream_from_value(v: Value, span: Span) -> vis_core::trap::R<Value
             inclusive,
         },
         other => {
-            return Err(trap(
-                RT,
+            return Err(trap_argtype(
+                "stream",
+                1,
+                "list/set/range",
+                other.show(),
                 format!(
                     "`stream(...)` cần `list`/`set`/`range`, được `{}`",
                     other.show()
@@ -737,7 +809,13 @@ fn stream_method(
     match name {
         "map" | "filter_map" | "filter" => {
             if args.len() != 1 {
-                return Err(trap(RT, format!("`{name}` nhận 1 đối số"), span));
+                return Err(trap_arity(
+                    name,
+                    "1",
+                    args.len(),
+                    format!("`{name}` nhận 1 đối số"),
+                    span,
+                ));
             }
             let mut st = s
                 .try_borrow()
@@ -753,11 +831,26 @@ fn stream_method(
         }
         "take" | "skip" => {
             if args.len() != 1 {
-                return Err(trap(RT, format!("`{name}` nhận 1 đối số"), span));
+                return Err(trap_arity(
+                    name,
+                    "1",
+                    args.len(),
+                    format!("`{name}` nhận 1 đối số"),
+                    span,
+                ));
             }
             let n = match &args[0] {
                 Value::Int(i) if *i >= 0 => *i as usize,
-                _ => return Err(trap(RT, format!("`{name}` cần `int >= 0`"), span)),
+                _ => {
+                    return Err(trap_argtype(
+                        name,
+                        1,
+                        "int >= 0",
+                        args[0].show(),
+                        format!("`{name}` cần `int >= 0`"),
+                        span,
+                    ))
+                }
             };
             let mut st = s
                 .try_borrow()
@@ -777,7 +870,13 @@ fn stream_method(
         }
         "collect" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`collect` nhận 0 đối số", span));
+                return Err(trap_arity(
+                    "collect",
+                    "0",
+                    args.len(),
+                    "`collect` nhận 0 đối số",
+                    span,
+                ));
             }
             let mut st = s
                 .try_borrow_mut()
@@ -797,7 +896,13 @@ fn stream_method(
         }
         "count" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`count` nhận 0 đối số", span));
+                return Err(trap_arity(
+                    "count",
+                    "0",
+                    args.len(),
+                    "`count` nhận 0 đối số",
+                    span,
+                ));
             }
             let mut st = s
                 .try_borrow_mut()
@@ -817,7 +922,13 @@ fn stream_method(
         }
         "first" => {
             if !args.is_empty() {
-                return Err(trap(RT, "`first` nhận 0 đối số", span));
+                return Err(trap_arity(
+                    "first",
+                    "0",
+                    args.len(),
+                    "`first` nhận 0 đối số",
+                    span,
+                ));
             }
             let mut st = s
                 .try_borrow_mut()

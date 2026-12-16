@@ -46,6 +46,36 @@ pub(crate) fn trap(code: &'static vis_diag::Code, msg: impl Into<String>, span: 
     Abort::Trap(Trap::new(code, msg, span))
 }
 
+/// **ST-1247** — trap arity kèm `MsgId::Arity` dùng chung cho builtin/method (câu Vi giữ nguyên).
+pub(crate) fn trap_arity(
+    ten: &str,
+    want: &str,
+    got: usize,
+    msg: impl Into<String>,
+    span: Span,
+) -> Abort {
+    Abort::Trap(Trap::new(RT, msg, span).dich(
+        vis_diag::MsgId::Arity,
+        [ten.to_string(), want.to_string(), got.to_string()],
+    ))
+}
+
+/// **ST-1247** — trap sai kiểu kèm `MsgId::ArgTypeMismatch` dùng chung.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn trap_argtype(
+    ten: &str,
+    pos: usize,
+    want: &str,
+    shown: String,
+    msg: impl Into<String>,
+    span: Span,
+) -> Abort {
+    Abort::Trap(Trap::new(RT, msg, span).dich(
+        vis_diag::MsgId::ArgTypeMismatch,
+        [ten.to_string(), pos.to_string(), want.to_string(), shown],
+    ))
+}
+
 /// **ST-955** — trap kèm `MsgId` + args cho bản địa hoá.
 pub(crate) fn trap_dich(
     code: &'static vis_diag::Code,
