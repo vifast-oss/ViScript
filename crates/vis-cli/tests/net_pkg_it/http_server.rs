@@ -254,6 +254,8 @@ fn main():
             "/echo": http.resp(200, {}, map.get_or(req, "body", ""))
             "/204": http.resp(204, {}, "than-phai-bo")
             "/304": http.resp(304, {}, "than-phai-bo")
+            "/101": http.resp(101, {}, "")
+            "/103": http.resp(103, {}, "")
             _: http.resp(200, {}, "ok")
     match http.serve("127.0.0.1:{port}", xu_ly):
         Ok(_): print("ket thuc")
@@ -715,6 +717,24 @@ fn st972_keep_alive_chunked_pipelining_hai_engine() {
             assert_eq!((st, body.as_slice()), (200, b"ok".as_slice()));
             bo.ket_thuc();
         }
+
+        // E9: mọi 1xx (101/103) buộc đóng, không ghép đáp 200 vào cùng kết nối.
+        for path in ["/101", "/103"] {
+            let mut bo = gap_bo_doc(&addr);
+            let req = format!(
+                "GET {path} HTTP/1.1\r\nHost: x\r\n\r\nGET /ok HTTP/1.1\r\nHost: x\r\n\r\n"
+            );
+            bo.s.write_all(req.as_bytes()).unwrap();
+            let (st, hs, _) = bo.doc_mot(false);
+            assert!(st == 101 || st == 103, "vm={vm} {path}: {st}");
+            assert_eq!(header_gia_tri(&hs, "connection"), Some("close"));
+            bo.ket_thuc();
+        }
+        let ok = gui(
+            &addr,
+            b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
+        );
+        assert_eq!(status(&ok), 200, "server phải sống sau 1xx");
 
         let _ = c.kill();
         let _ = c.wait();
