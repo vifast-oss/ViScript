@@ -150,7 +150,17 @@ PYCK
     echo "vis-release-assets: self-test kiểm kết quả lỗi" >&2
     exit 2
   fi
-  echo "vis-release-assets: self-test PASS (visup-channel2, 4 host, 13 asset)"
+  # Âm tính: binary thật (MZ/ELF marker) nhưng thiếu (+net-sig) phải bị từ chối.
+  BAD="$TD/stage-bad"
+  cp -r "$TD/stage" "$BAD"
+  WIN_VUP="$(ls "$BAD"/windows-x64/visup-*windows*.exe | head -n 1)"
+  printf 'MZ\000\000fake-visup-no-netsig-marker' > "$WIN_VUP"
+  if "$0" --stage "$BAD" --vsix "$VSIX_GEN" --out "$TD/out-bad" 2>"$TD/bad.err"; then
+    echo "vis-release-assets: self-test âm tính net-sig phải fail nhưng lại pass" >&2
+    exit 2
+  fi
+  grep -q "net-sig" "$TD/bad.err" || { echo "vis-release-assets: self-test âm tính thiếu thông điệp net-sig" >&2; cat "$TD/bad.err" >&2; exit 2; }
+  echo "vis-release-assets: self-test PASS (visup-channel2, 4 host, 13 asset, net-sig gate)"
   exit 0
 fi
 
@@ -310,6 +320,11 @@ for host, triple, ext, exe in HOSTS:
     _real_bin = _magic[:4] == b'\x7fELF' or _magic in (b'\xfe\xed\xfa\xce', b'\xfe\xed\xfa\xcf',
                                                         b'\xce\xfa\xed\xfe', b'\xcf\xfa\xed\xfe',
                                                         b'\xca\xfe\xba\xbe') or _magic[:2] == b'MZ'
+    if _real_bin:
+        with open(vis, 'rb') as _fb:
+            _blob = _fb.read()
+        if b'(+net-sig)' not in _blob:
+            fail(f'visup {triple} thiếu dấu (+net-sig) — nghi build không bật feature net-sig (cấm phát hành)')
     if _real_bin and triple == _host_triple:
         try:
             _o = subprocess.run([vis, '--version'], capture_output=True, text=True, timeout=15)
