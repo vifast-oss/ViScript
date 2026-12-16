@@ -371,6 +371,7 @@ pub fn chuan_bi_bench(rest: &[String]) -> Result<Vec<String>, String> {
             "--cap",
             "--filter",
             "--json-out",
+            "--compare",
             "--warmup",
             "--iters",
             "--samples",

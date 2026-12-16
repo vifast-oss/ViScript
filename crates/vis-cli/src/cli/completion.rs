@@ -73,6 +73,7 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--no-strict-caps",
             "--cap",
             "--json-out",
+            "--compare",
             "-p",
             "--package",
             "--offline",

@@ -179,6 +179,7 @@ vis bench                              # mọi bench fn trong dự án/thư mụ
 vis bench bench/so_sanh.vis            # tệp/thư mục cụ thể
 vis bench --filter map_build --json    # lọc theo tên bench/đường dẫn, đầu ra máy đọc
 vis bench --warmup 2 --iters 1000 --samples 7
+vis bench --json-out base.json && vis bench --compare base.json  # so median_ns (delta ra stderr)
 ```
 
 Mỗi `bench fn` chạy trong tiến trình con `vis run --no-cache` trên đúng tệp gốc (giữ `use ./`,

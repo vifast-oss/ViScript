@@ -174,6 +174,18 @@ fn filter_khop_duong_dan_tep_test_fn() {
     ]);
     assert_eq!(ma, 0, "stderr: {err}");
     assert_eq!(out.trim(), "");
+    // Đường dẫn tệp đơn (không thư mục): fallback full path vẫn khớp.
+    let ps = p.to_string_lossy().to_string();
+    let (ma, out, err) = chay(&[
+        "test",
+        "--no-strict-caps",
+        "--list",
+        "--filter",
+        "mot.vis",
+        &ps,
+    ]);
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert!(out.contains("mot"), "filter file đơn: {out:?}");
     let _ = std::fs::remove_dir_all(&d);
 }
 

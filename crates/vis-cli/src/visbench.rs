@@ -19,8 +19,12 @@
 //! `samples` mẫu, báo `min`/`median`/`mean` (ns/vòng). Thứ tự bench = thứ tự tệp (sắp xếp) rồi
 //! thứ tự khai báo — ổn định giữa các lần chạy.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
+
+use vis_core::json;
+use vis_core::value::Value;
 
 use vis_syntax::{Kind, Mode, NodeKind, Span};
 
@@ -33,7 +37,7 @@ const TRAN_SAMPLES: u64 = 10_000;
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis bench [--interp] [--strict-caps|--no-strict-caps] [--cap <spec>] [--lang vi|en|ja|zh|ko] [--filter <substr>] [--list] [--json] [--json-out <path>] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp]\n");
+    s.push_str("dùng: vis bench [--interp] [--strict-caps|--no-strict-caps] [--cap <spec>] [--lang vi|en|ja|zh|ko] [--filter <substr>] [--list] [--json] [--json-out <path>] [--compare <baseline.json>] [--warmup <N>] [--iters <N>] [--samples <N>] [thư mục|tệp]\n");
     s.push_str("  --warmup <N>: số vòng khởi động trước mỗi mẫu (mặc định 2)\n");
     s.push_str("  --iters <N>: số vòng cố định mỗi mẫu; bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu\n");
     s.push_str("  --samples <N>: số mẫu mỗi bench (mặc định 5, tối đa 10000)\n");
@@ -41,6 +45,7 @@ fn usage_text() -> String {
     s.push_str(
         "  --json/--json-out: đầu ra máy đọc; --json-out ghi thêm ra tệp (stdout vẫn bảng)\n",
     );
+    s.push_str("  --compare <baseline.json>: đọc baseline (shape --json-out), in delta median_ns ra stderr (không đổi stdout/exit); không đi với --list, không lặp cờ\n");
     s
 }
 
@@ -410,6 +415,108 @@ struct KetQua {
     kq: Result<So, String>,
 }
 
+/// **ST-1187 (VD-927 0.8-C)** — đọc baseline từ `--json-out` (shape `benchmarks[]`
+/// `{name,file,ok,median_ns,...}`) qua decoder JSON sẵn có (không thêm dep). Field lạ bỏ qua;
+/// entry hỏng cấu trúc/thiếu `median_ns`/trùng `(file,name)` ⇒ lỗi (exit 2).
+fn doc_baseline(path: &str) -> Result<BTreeMap<(String, String), u64>, String> {
+    let text =
+        vis_core::host::fsio::doc_chuoi_thuong_co_tran(Path::new(path), 16 * 1024 * 1024, false)
+            .map_err(|e| format!("không đọc được baseline `{path}`: {e}"))?;
+    let v = json::decode(&text)
+        .map_err(|e| format!("baseline `{path}` không phải JSON hợp lệ: {e}"))?;
+    let Value::Map(root) = v else {
+        return Err(format!("baseline `{path}`: gốc phải là object JSON"));
+    };
+    let bench_v = root.iter().find_map(|(k, v)| match k {
+        Value::Str(s) if s == "benchmarks" => Some(v),
+        _ => None,
+    });
+    let Some(Value::List(items)) = bench_v else {
+        return Err(format!("baseline `{path}`: thiếu `benchmarks` (mảng)"));
+    };
+    let mut out = BTreeMap::new();
+    for (idx, it) in items.iter().enumerate() {
+        let Value::Map(m) = it else {
+            return Err(format!(
+                "baseline `{path}`: `benchmarks[{idx}]` không phải object"
+            ));
+        };
+        let (mut name, mut file, mut median, mut ok) =
+            (None::<String>, None::<String>, None::<u64>, None::<bool>);
+        for (k, v) in m.iter() {
+            let Value::Str(ks) = k else { continue };
+            match ks.as_str() {
+                "name" => {
+                    if let Value::Str(s) = v {
+                        name = Some(s.clone());
+                    }
+                }
+                "file" => {
+                    if let Value::Str(s) = v {
+                        file = Some(s.clone());
+                    }
+                }
+                "median_ns" => {
+                    if let Value::Int(n) = v {
+                        if *n >= 0 {
+                            median = Some(*n as u64);
+                        }
+                    }
+                }
+                "ok" => {
+                    if let Value::Bool(b) = v {
+                        ok = Some(*b);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let (Some(name), Some(file), Some(median)) = (name, file, median) else {
+            return Err(format!(
+                "baseline `{path}`: `benchmarks[{idx}]` thiếu `name`/`file`/`median_ns` hợp lệ"
+            ));
+        };
+        if ok == Some(false) || median == 0 {
+            continue;
+        }
+        if out.insert((file, name.clone()), median).is_some() {
+            return Err(format!("baseline `{path}`: trùng `{name}` (file trùng)"));
+        }
+    }
+    Ok(out)
+}
+
+/// In delta median_ns ra **stderr** cho từng bench đo được; stdout/exit giữ nguyên.
+fn in_compare(kq: &[KetQua], base: &BTreeMap<(String, String), u64>) {
+    for k in kq {
+        let Ok(m) = &k.kq else { continue };
+        let key = (k.tep.display().to_string(), k.ten.clone());
+        match base.get(&key) {
+            Some(old) => {
+                let delta = m.median as i128 - *old as i128;
+                let pct = if *old > 0 {
+                    format!("{:+.2}%", delta as f64 * 100.0 / *old as f64)
+                } else {
+                    "n/a".to_string()
+                };
+                eprintln!(
+                    "so với baseline {} ({}): median_ns {} -> {} ({:+}, {pct})",
+                    k.ten,
+                    k.tep.display(),
+                    old,
+                    m.median,
+                    delta
+                );
+            }
+            None => eprintln!(
+                "so với baseline {} ({}): không có baseline",
+                k.ten,
+                k.tep.display()
+            ),
+        }
+    }
+}
+
 pub fn run(args: &[String]) -> ExitCode {
     let args_vec;
     let args = match crate::cli::du_an::chuan_bi_bench(args) {
@@ -429,6 +536,7 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut list = false;
     let mut json = false;
     let mut json_out: Option<String> = None;
+    let mut compare: Option<String> = None;
     let mut warmup: u64 = 2;
     let mut iters: Option<u64> = None;
     let mut samples: u64 = 5;
@@ -476,6 +584,22 @@ pub fn run(args: &[String]) -> ExitCode {
                     return usage();
                 };
                 json_out = Some(v.clone());
+                i += 1;
+            }
+            "--compare" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis bench: `--compare` cần đường dẫn baseline");
+                    return usage();
+                };
+                if v.is_empty() {
+                    eprintln!("vis bench: `--compare` cần đường dẫn baseline (rỗng)");
+                    return usage();
+                }
+                if compare.is_some() {
+                    eprintln!("vis bench: `--compare` lặp lại");
+                    return usage();
+                }
+                compare = Some(v.clone());
                 i += 1;
             }
             "--warmup" => {
@@ -536,6 +660,20 @@ pub fn run(args: &[String]) -> ExitCode {
         }
         i += 1;
     }
+    if compare.is_some() && list {
+        eprintln!("vis bench: `--compare` không đi với `--list`");
+        return usage();
+    }
+    let baseline = match &compare {
+        Some(p) => match doc_baseline(p) {
+            Ok(b) => Some(b),
+            Err(e) => {
+                eprintln!("vis bench: {e}");
+                return ExitCode::from(2);
+            }
+        },
+        None => None,
+    };
     let duong = duong.unwrap_or_else(|| PathBuf::from("."));
     let mut ds = match thu_thap(&duong) {
         Ok(d) => d,
@@ -635,6 +773,9 @@ pub fn run(args: &[String]) -> ExitCode {
             eprintln!("vis bench: không ghi được `{p}`: {e}");
             return ExitCode::from(2);
         }
+    }
+    if let Some(base) = &baseline {
+        in_compare(&kq, base);
     }
     if failed > 0 {
         ExitCode::from(1)

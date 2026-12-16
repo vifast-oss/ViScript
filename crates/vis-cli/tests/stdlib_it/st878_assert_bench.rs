@@ -441,3 +441,110 @@ fn st1102_bench_bo_qua_symlink_vong() {
     assert_eq!(c, 0, "{o}\n{e}");
     assert_eq!(o, "b1\n");
 }
+
+/// **ST-1187 (VD-927 0.8-C)** — `vis bench --compare <baseline.json>`: đọc baseline từ
+/// `--json-out`, in delta ra stderr (stdout bảng/JSON giữ nguyên), lỗi baseline/lặp/`--list` exit 2.
+#[test]
+fn st1187_bench_compare_baseline_va_loi_dung() {
+    let d = super::TamDir::moi("vis-st1187-compare");
+    let f = d.0.join("b.vis");
+    std::fs::write(
+        &f,
+        "bench fn nhanh():\n    let x = 1 + 2\n    assert x == 3\n",
+    )
+    .unwrap();
+    let fs = f.to_string_lossy().to_string();
+    let base = d.0.join("base.json");
+    let bs = base.to_string_lossy().to_string();
+    let (c, o, e) = chay(
+        &d.0,
+        &[
+            "bench",
+            "--interp",
+            "--no-strict-caps",
+            "--json-out",
+            &bs,
+            "--warmup",
+            "0",
+            "--iters",
+            "1",
+            "--samples",
+            "1",
+            &fs,
+        ],
+    );
+    assert_eq!(c, 0, "{o}\n{e}");
+    assert!(base.is_file(), "phải ghi baseline --json-out");
+    let (c, o, e) = chay(
+        &d.0,
+        &[
+            "bench",
+            "--interp",
+            "--no-strict-caps",
+            "--compare",
+            &bs,
+            "--warmup",
+            "0",
+            "--iters",
+            "1",
+            "--samples",
+            "1",
+            &fs,
+        ],
+    );
+    assert_eq!(c, 0, "{o}\n{e}");
+    assert!(o.contains("bench nhanh"), "{o}");
+    assert!(
+        !o.contains("so với baseline"),
+        "stdout không lẫn compare: {o}"
+    );
+    assert!(
+        e.contains("so với baseline nhanh"),
+        "stderr thiếu delta: {e}"
+    );
+    assert!(e.contains("median_ns"), "stderr thiếu median: {e}");
+    let (c, o, e) = chay(
+        &d.0,
+        &[
+            "bench",
+            "--interp",
+            "--no-strict-caps",
+            "--json",
+            "--compare",
+            &bs,
+            "--warmup",
+            "0",
+            "--iters",
+            "1",
+            "--samples",
+            "1",
+            &fs,
+        ],
+    );
+    assert_eq!(c, 0, "{o}\n{e}");
+    assert!(o.starts_with('{'), "stdout JSON giữ nguyên: {o}");
+    assert!(e.contains("so với baseline nhanh"), "{e}");
+    let bad = d.0.join("bad.json");
+    std::fs::write(&bad, "{").unwrap();
+    let bads = bad.to_string_lossy().to_string();
+    for args in [
+        vec!["bench", "--compare", &bads, &fs],
+        vec!["bench", "--compare", &bs, "--compare", &bs, &fs],
+        vec!["bench", "--list", "--compare", &bs, &fs],
+        vec!["bench", "--compare"],
+    ] {
+        let (c, o, _e) = chay(&d.0, &args);
+        assert_eq!(c, 2, "{args:?}: stdout={o}");
+        assert!(o.is_empty(), "{args:?}: lỗi dùng không in stdout: {o}");
+    }
+    // Baseline sai cấu trúc (thiếu median_ns) cũng exit 2.
+    let bad2 = d.0.join("bad2.json");
+    std::fs::write(
+        &bad2,
+        "{\"benchmarks\":[{\"name\":\"nhanh\",\"file\":\"b.vis\",\"ok\":true}]}",
+    )
+    .unwrap();
+    let (c, o, _e) = chay(&d.0, &["bench", "--compare", bad2.to_str().unwrap(), &fs]);
+    assert_eq!(c, 2, "{o}");
+    assert!(o.is_empty());
+}
