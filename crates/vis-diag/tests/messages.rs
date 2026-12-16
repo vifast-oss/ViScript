@@ -592,7 +592,7 @@ fn st1223_moi_msgid_co_emitter_trong_ma_san_pham() {
             corpus.push('\n');
         }
     }
-    assert_eq!(vis_diag::ALL_MSG_IDS.len(), 35);
+    assert_eq!(vis_diag::ALL_MSG_IDS.len(), 36);
     for id in vis_diag::ALL_MSG_IDS {
         let kim = format!("MsgId::{id:?}");
         assert!(

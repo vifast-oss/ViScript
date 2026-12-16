@@ -73,9 +73,10 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
             MsgId::CrossWorkerWrite => 32,
             MsgId::NotSendable => 33,
             MsgId::AssertFailed => 34,
+            MsgId::AssertDiff => 35,
         }
     };
-    assert_eq!(ALL_MSG_IDS.len(), 35);
+    assert_eq!(ALL_MSG_IDS.len(), 36);
     let mut seen = std::collections::HashSet::new();
     for &id in ALL_MSG_IDS {
         let i = vi_tri(id);
@@ -83,7 +84,7 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
         assert_eq!(ALL_MSG_IDS[i], id, "{id:?}: thứ tự sổ lệch vi_tri");
         assert!(seen.insert(id), "{id:?}: trùng trong ALL_MSG_IDS");
     }
-    assert_eq!(seen.len(), 35);
+    assert_eq!(seen.len(), 36);
 
     // TaskFailed: có chi tiết gốc thì giữ trong lời dịch, không có vẫn chạy.
     let fb = "tác vụ `w` lỗi: VS0502: chia cho 0";
@@ -278,6 +279,38 @@ fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
             vec!["assert_err".into(), "".into(), "3".into()],
             "assert_err thất bại: nhận Ok(3)",
         ),
+        (
+            MsgId::AssertDiff,
+            vec![
+                "assert_eq".into(),
+                "".into(),
+                "".into(),
+                "0".into(),
+                "2".into(),
+                "len".into(),
+                "$".into(),
+                "3".into(),
+                "2".into(),
+                "".into(),
+                "bytes".into(),
+                "$".into(),
+                "65".into(),
+                "EOF".into(),
+                "1".into(),
+            ],
+            "assert_eq thất bại: trái ≠ phải",
+        ),
+        (
+            MsgId::AssertDiff,
+            vec![
+                "assert_ne".into(),
+                "khac".into(),
+                "[1, 2]".into(),
+                "0".into(),
+                "0".into(),
+            ],
+            "assert_ne thất bại: khac: trái == phải = [1, 2]",
+        ),
     ];
     let mut phu: Vec<MsgId> = Vec::new();
     for (id, _args, _fb) in &cases {
@@ -312,4 +345,103 @@ fn st870_mọi_msgid_du_nam_ngon_ngu_va_vi_giu_byte() {
             assert_ne!(render(id, &args, lang, fb), en, "{id:?}/{lang:?} trùng EN");
         }
     }
+}
+
+#[test]
+fn st1234_assertdiff_args_hong_fallback() {
+    let fb = "VS0501-fallback";
+    let bad: Vec<Vec<String>> = vec![
+        vec!["assert_eq".into()], // thiếu slot
+        vec![
+            "assert_eq".into(),
+            "".into(),
+            "".into(),
+            "x".into(),
+            "0".into(),
+        ], // truncated lạ
+        vec![
+            "assert_eq".into(),
+            "".into(),
+            "".into(),
+            "0".into(),
+            "9".into(),
+        ], // count > 8
+        vec![
+            "assert_eq".into(),
+            "".into(),
+            "".into(),
+            "0".into(),
+            "1".into(),
+        ], // lệch độ dài
+        vec![
+            "assert_ne".into(),
+            "".into(),
+            "1".into(),
+            "0".into(),
+            "1".into(),
+            "value".into(),
+            "$".into(),
+            "1".into(),
+            "1".into(),
+            "".into(),
+        ], // ne mà count != 0
+        vec![
+            "assert_eq".into(),
+            "".into(),
+            "".into(),
+            "0".into(),
+            "1".into(),
+            "la".into(),
+            "$".into(),
+            "".into(),
+            "".into(),
+            "".into(),
+        ], // token lạ
+        vec![
+            "assert_eq".into(),
+            "".into(),
+            "".into(),
+            "0".into(),
+            "1".into(),
+            "bytes".into(),
+            "$".into(),
+            "65".into(),
+            "66".into(),
+            "vi".into(),
+        ], // bytes extra không phải số
+    ];
+    for args in bad {
+        for lang in [Lang::En, Lang::Ja, Lang::Zh, Lang::Ko] {
+            assert_eq!(
+                render(MsgId::AssertDiff, &args, lang, fb),
+                fb,
+                "args hỏng phải fallback: {args:?} {lang:?}"
+            );
+        }
+    }
+    // Ví dụ chuẩn §6.3: en dựng đúng nguyên văn header + 2 dòng.
+    let ok: Vec<String> = [
+        "assert_eq",
+        "",
+        "",
+        "0",
+        "2",
+        "len",
+        "$",
+        "3",
+        "2",
+        "",
+        "only_left",
+        "$[2]",
+        "3",
+        "",
+        "",
+    ]
+    .iter()
+    .map(|x| x.to_string())
+    .collect();
+    assert_eq!(
+        render(MsgId::AssertDiff, &ok, Lang::En, fb),
+        "assert_eq failed: left ≠ right\n  at $: left length 3 ≠ right length 2\n  at $[2]: only on the left = 3"
+    );
 }

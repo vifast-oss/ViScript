@@ -286,16 +286,13 @@ fn msg_tuy_chon<'a>(
     }
 }
 
-fn thong_diep_diff(ten: &str, a: &Value, b: &Value, msg: Option<&str>) -> String {
-    let mut ds = Vec::new();
-    let mut truncated = false;
-    diff_gt(a, b, "$", &mut ds, &mut truncated);
+fn thong_diep_diff(ten: &str, ds: &[DiffEntry], truncated: bool, msg: Option<&str>) -> String {
     let mut s = format!("{ten} thất bại");
     if let Some(m) = msg {
         s.push_str(&format!(": {m}"));
     }
     s.push_str(": trái ≠ phải");
-    for d in &ds {
+    for d in ds {
         s.push('\n');
         s.push_str(&d.vi_line());
     }
@@ -303,6 +300,70 @@ fn thong_diep_diff(ten: &str, a: &Value, b: &Value, msg: Option<&str>) -> String
         s.push_str("\n  … (còn khác biệt khác)");
     }
     s
+}
+
+/// **ST-1234**: đóng gói phẳng args cho `MsgId::AssertDiff` (stride 5/mục, xem hợp đồng variant).
+fn diff_args(
+    kind: &str,
+    detail: &str,
+    shown: &str,
+    ds: &[DiffEntry],
+    truncated: bool,
+) -> Vec<String> {
+    let mut out: Vec<String> = vec![
+        kind.to_string(),
+        detail.to_string(),
+        shown.to_string(),
+        if truncated {
+            "1".to_string()
+        } else {
+            "0".to_string()
+        },
+        ds.len().to_string(),
+    ];
+    for d in ds {
+        let (token, left, right, extra) = match d {
+            DiffEntry::LenMismatch {
+                path: _,
+                left_len,
+                right_len,
+            } => (
+                "len",
+                left_len.to_string(),
+                right_len.to_string(),
+                String::new(),
+            ),
+            DiffEntry::OnlyLeft { shown, .. } => {
+                ("only_left", shown.clone(), String::new(), String::new())
+            }
+            DiffEntry::OnlyRight { shown, .. } => {
+                ("only_right", String::new(), shown.clone(), String::new())
+            }
+            DiffEntry::MissingRight { shown, .. } => {
+                ("missing_right", shown.clone(), String::new(), String::new())
+            }
+            DiffEntry::MissingLeft { shown, .. } => {
+                ("missing_left", String::new(), shown.clone(), String::new())
+            }
+            DiffEntry::BytesDiffer {
+                pos, left, right, ..
+            } => ("bytes", left.clone(), right.clone(), pos.to_string()),
+            DiffEntry::ValueMismatch { left, right, .. } => {
+                ("value", left.clone(), right.clone(), String::new())
+            }
+        };
+        let path = match d {
+            DiffEntry::LenMismatch { path, .. }
+            | DiffEntry::OnlyLeft { path, .. }
+            | DiffEntry::OnlyRight { path, .. }
+            | DiffEntry::MissingRight { path, .. }
+            | DiffEntry::MissingLeft { path, .. }
+            | DiffEntry::BytesDiffer { path, .. }
+            | DiffEntry::ValueMismatch { path, .. } => path.clone(),
+        };
+        out.extend([token.to_string(), path, left, right, extra]);
+    }
+    out
 }
 
 /// **ST-878 (VD-904)** — `assert_eq(a, b[, msg])`: so ngữ nghĩa `eq_value`, sai ⇒ trap `VS0501`
@@ -315,10 +376,16 @@ pub fn assert_eq_builtin(args: &[Value], span: Span) -> R<Value> {
     if args[0].eq_value(&args[1]) {
         Ok(Value::Unit)
     } else {
-        Err(trap(
+        let mut ds = Vec::new();
+        let mut truncated = false;
+        diff_gt(&args[0], &args[1], "$", &mut ds, &mut truncated);
+        let vi_msg = thong_diep_diff("assert_eq", &ds, truncated, msg);
+        Err(trap_dich(
             RT,
-            thong_diep_diff("assert_eq", &args[0], &args[1], msg),
+            vi_msg,
             span,
+            vis_diag::MsgId::AssertDiff,
+            diff_args("assert_eq", msg.unwrap_or(""), "", &ds, truncated),
         ))
     }
 }
