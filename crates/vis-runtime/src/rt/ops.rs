@@ -225,6 +225,10 @@ pub fn wrap_task_error(ten: &str, goc: Trap, span: Span) -> Trap {
         format!("tác vụ `{ten}` lỗi: {}: {}", goc.code.short, goc.msg),
         span,
     )
+    .dich(
+        vis_diag::MsgId::TaskFailed,
+        [ten.to_string(), goc.code.short.to_string()],
+    )
 }
 
 /// Thân join của đường một luồng (Off) — P1 tách tên, **không đổi ngữ nghĩa**.

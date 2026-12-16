@@ -61,11 +61,19 @@ pub fn ma_ghi_cheo() -> &'static vis_diag::Code {
 /// Trap từ lỗi chuỗi của worker: **luôn** bọc `VS0506`, giữ mã gốc trong message (kể cả
 /// `VS0510`) — cùng hợp đồng task-error với W=1.
 pub fn loi_task(task: &Task, m: String) -> Trap {
+    // `m` thường có dạng `VSxxxx: chi tiết`; tách mã gốc cho mẫu MsgId, giữ nguyên chuỗi gốc.
+    let ma_goc = m
+        .split_once(':')
+        .map(|(d, _)| d.trim())
+        .filter(|d| d.starts_with("VS") && d.len() == 6)
+        .unwrap_or("VS0506")
+        .to_string();
     Trap::new(
         TASK_ERR,
         format!("tác vụ `{}` lỗi: {m}", task.ten),
         task.span,
     )
+    .dich(vis_diag::MsgId::TaskFailed, [task.ten.clone(), ma_goc])
 }
 
 /// Áp một outcome vào proxy + cache `Task`; **không** flush output.

@@ -63,6 +63,8 @@ pub enum MsgId {
     /// `[kind, sym]` — chia/lấy dư cho 0 lúc chạy (VS0502); `kind ∈ {"div","rem"}`,
     /// `sym ∈ {"/","//","%",""}` (rỗng = điểm phát không nêu dấu toán tử).
     DivByZero,
+    /// `[name, orig_code]` — VS0506: thân tác vụ `name` lỗi, mã gốc `orig_code` (vd `VS0502`).
+    TaskFailed,
 }
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
@@ -451,6 +453,22 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
                 format!("`{name}`: 引数 {pos} は `{want}` が必要、`{got}` が渡された")
             }
         }
+        MsgId::TaskFailed => {
+            let (Some(name), Some(orig)) = (a(0), a(1)) else {
+                return fallback.to_string();
+            };
+            if en {
+                format!("task `{name}` failed: {orig}")
+            } else if lang == Lang::Ja {
+                format!("タスク `{name}` が失敗しました: {orig}")
+            } else if lang == Lang::Zh {
+                format!("任务 `{name}` 失败：{orig}")
+            } else if lang == Lang::Ko {
+                format!("작업 `{name}` 실패: {orig}")
+            } else {
+                return fallback.to_string();
+            }
+        }
     };
     s
 }
@@ -590,6 +608,11 @@ mod tests {
                 MsgId::DivByZero,
                 vec!["rem".into(), "%".into()],
                 "lấy dư cho 0 (`%0`)",
+            ),
+            (
+                MsgId::TaskFailed,
+                vec!["worker".into(), "VS0502".into()],
+                "worker",
             ),
         ];
         for (id, args, fb) in cases {
