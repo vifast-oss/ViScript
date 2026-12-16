@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-304** — state machine soạn dòng: đa dòng/thụt lề, history, tìm mờ, Ctrl-C.
 
+use crate::completion::{prefix_range, Candidate};
 use crate::history::History;
 use crate::key::Key;
 use crate::render::render_cst;
@@ -23,6 +24,9 @@ pub struct Editor {
     hist_index: Option<usize>,
     draft: String,
     search: Option<String>,
+    /// Tín hiệu completion tạm cho `run.rs`: `None` không có; `Some([])` chuông;
+    /// `Some(names)` liệt kê ứng viên.
+    completion_notice: Option<Vec<String>>,
 }
 
 impl Editor {
@@ -34,6 +38,7 @@ impl Editor {
             hist_index: None,
             draft: String::new(),
             search: None,
+            completion_notice: None,
         }
     }
 
@@ -59,6 +64,12 @@ impl Editor {
         self.hist_index = None;
         self.draft.clear();
         self.search = None;
+        self.completion_notice = None;
+    }
+
+    /// Lấy tín hiệu completion tạm (chuông/liệt kê) rồi xoá nó.
+    pub fn take_completion_notice(&mut self) -> Option<Vec<String>> {
+        self.completion_notice.take()
     }
 
     pub fn render(&self) -> String {
@@ -70,6 +81,17 @@ impl Editor {
     }
 
     pub fn feed(&mut self, key: Key) -> Action {
+        self.feed_with(key, None::<&mut fn(&str, usize) -> Vec<Candidate>>)
+    }
+
+    /// Như [`Editor::feed`] nhưng phím Tab gọi `completer(buffer, cursor)` khi có; không có
+    /// completer (hoặc đang ở vị trí thụt lề) giữ hành vi cũ chèn 4 khoảng trắng.
+    pub fn feed_with<F: FnMut(&str, usize) -> Vec<Candidate>>(
+        &mut self,
+        key: Key,
+        mut completer: Option<&mut F>,
+    ) -> Action {
+        self.completion_notice = None;
         if let Some(q) = self.search.as_mut() {
             match key {
                 Key::CtrlC | Key::Esc => self.search = None,
@@ -99,8 +121,61 @@ impl Editor {
                 self.hist_index = None;
             }
             Key::Tab => {
-                self.chen("    ");
-                self.hist_index = None;
+                let o_thut = {
+                    let line_start = self.buffer[..self.cursor]
+                        .rfind('\n')
+                        .map(|i| i + 1)
+                        .unwrap_or(0);
+                    self.buffer[line_start..self.cursor]
+                        .chars()
+                        .all(|c| c == ' ' || c == '\t')
+                };
+                if let (Some(f), false) = (completer.as_mut(), o_thut) {
+                    let (s, e) = prefix_range(&self.buffer, self.cursor);
+                    let pfx = &self.buffer[s..e];
+                    let mut cands = f(&self.buffer, self.cursor);
+                    cands.sort_by(|a, b| a.text.cmp(&b.text));
+                    cands.dedup_by(|a, b| a.text == b.text);
+                    if cands.is_empty() {
+                        self.completion_notice = Some(Vec::new());
+                    } else if cands.len() == 1 {
+                        let t = &cands[0].text;
+                        if t == pfx {
+                            self.completion_notice = Some(Vec::new());
+                        } else {
+                            self.buffer.replace_range(s..e, t);
+                            self.cursor = s + t.len();
+                            self.hist_index = None;
+                        }
+                    } else {
+                        let texts: Vec<&str> = cands.iter().map(|c| c.text.as_str()).collect();
+                        let mut lcp = texts[0].to_string();
+                        for t in &texts[1..] {
+                            let mut k = 0usize;
+                            while k < lcp.len()
+                                && k < t.len()
+                                && lcp.as_bytes()[k] == t.as_bytes()[k]
+                            {
+                                k += 1;
+                            }
+                            lcp.truncate(k);
+                        }
+                        while !lcp.is_char_boundary(lcp.len()) {
+                            lcp.pop();
+                        }
+                        if lcp.len() > pfx.len() {
+                            self.buffer.replace_range(s..e, &lcp);
+                            self.cursor = s + lcp.len();
+                            self.hist_index = None;
+                        } else {
+                            self.completion_notice =
+                                Some(texts.into_iter().map(str::to_string).collect());
+                        }
+                    }
+                } else {
+                    self.chen("    ");
+                    self.hist_index = None;
+                }
             }
             Key::Enter => return Action::Submit(self.buffer.clone()),
             Key::Newline => {

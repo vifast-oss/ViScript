@@ -24,10 +24,12 @@ use std::io::{self, BufRead, IsTerminal, Write};
 use std::process::ExitCode;
 
 use vis_hir::Type;
+
+mod completion;
 use vis_loader::modules;
 use vis_syntax::Diagnostic;
 use vis_types::check;
-use vish_edit::{doc_dong_ong, read_line_from, History, LineOng, Outcome};
+use vish_edit::{doc_dong_ong, read_line_from_with, CompletionContext, History, LineOng, Outcome};
 use vish_term::{AnsiPosix, ColorMode, Severity, Terminal, ViTermFramed};
 
 /// **ST-893** — trần buffer chờ đa dòng của REPL (chống treo khi dán khối khổng lồ).
@@ -652,7 +654,14 @@ pub fn run_with<R: BufRead, W: Write, E: Write>(
     loop {
         let line = if interactive {
             let prompt = if pending.is_empty() { "vis> " } else { "... " };
-            match read_line_from(input, err, prompt, &mut history)? {
+            let ten_phien = completion::lay_ten_phien(&phien);
+            let mut ctx_luoi: Option<CompletionContext> = None;
+            let mut completer = |buf: &str, cur: usize| {
+                let ctx =
+                    ctx_luoi.get_or_insert_with(|| CompletionContext::from_source(&phien.prefix));
+                completion::hoan_thanh(ctx, &ten_phien, buf, cur)
+            };
+            match read_line_from_with(input, err, prompt, &mut history, &mut completer)? {
                 Outcome::Line(l) => l,
                 Outcome::Interrupted => {
                     if pending.is_empty() {
@@ -973,3 +982,7 @@ mod pty_tests {
         let _ = std::fs::remove_dir_all(&d);
     }
 }
+
+#[cfg(test)]
+#[path = "repl/completion_tests.rs"]
+mod completion_tests;

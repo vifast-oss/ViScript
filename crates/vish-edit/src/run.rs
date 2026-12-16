@@ -8,6 +8,7 @@ use std::io::{self, BufRead, Read, Write};
 
 use vish_term::{AnsiPosix, ColorMode, Terminal};
 
+use crate::completion::Candidate;
 use crate::editor::{Action, Editor};
 use crate::history::History;
 use crate::key::read_key;
@@ -85,6 +86,33 @@ pub fn read_line_from<R: Read, W: Write>(
     prompt: &str,
     history: &mut History,
 ) -> io::Result<Outcome> {
+    read_line_impl(
+        input,
+        err,
+        prompt,
+        history,
+        None::<fn(&str, usize) -> Vec<Candidate>>,
+    )
+}
+
+/// Như [`read_line_from`] nhưng phím Tab gọi `completer(buffer, cursor)` (dùng cho `vis repl`).
+pub fn read_line_from_with<R: Read, W: Write, F: FnMut(&str, usize) -> Vec<Candidate>>(
+    input: &mut R,
+    err: &mut W,
+    prompt: &str,
+    history: &mut History,
+    completer: F,
+) -> io::Result<Outcome> {
+    read_line_impl(input, err, prompt, history, Some(completer))
+}
+
+fn read_line_impl<R: Read, W: Write, F: FnMut(&str, usize) -> Vec<Candidate>>(
+    input: &mut R,
+    err: &mut W,
+    prompt: &str,
+    history: &mut History,
+    mut completer: Option<F>,
+) -> io::Result<Outcome> {
     let _raw = RawMode::enable()?;
     // Terminal trên stderr: `vis` không được trộn prompt/echo vào stdout.
     let mut term = AnsiPosix::with_writer(err).with_color(ColorMode::Ansi16);
@@ -97,8 +125,22 @@ pub fn read_line_from<R: Read, W: Write>(
         let Some(key) = read_key(input)? else {
             return Ok(Outcome::Eof);
         };
-        match ed.feed(key) {
-            Action::Continue => {}
+        match ed.feed_with(key, completer.as_mut()) {
+            Action::Continue => {
+                if let Some(names) = ed.take_completion_notice() {
+                    if names.is_empty() {
+                        term.write("\u{7}")?;
+                    } else {
+                        let n = names.len().min(20);
+                        let mut dong = names[..n].join("  ");
+                        if names.len() > 20 {
+                            dong.push_str(&format!("  +{} nữa", names.len() - 20));
+                        }
+                        term.write_line(&dong)?;
+                    }
+                    term.flush()?;
+                }
+            }
             Action::Cancel => {
                 term.write_line("")?;
                 term.flush()?;

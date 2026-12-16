@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-1193 (VD-927 0.8-C)** — Tab completion cho `vis repl` (chỉ đường TTY): lệnh `:`,
+//! path `:load`, ngữ cảnh kiểu từ prefix phiên và tên phiên.
+
+use super::{ten_trong_pat, Phien};
+use vis_hir::hir::HStmt;
+use vish_edit::completion::{prefix_range, Candidate, CandidateKind, CompletionContext};
+
+/// Lệnh REPL chuẩn (alias `:q/:h/:d/:t` vẫn gõ tay được nhưng không đề xuất để tránh mơ hồ).
+const LENH_REPL: &[&str] = &["doc", "env", "help", "load", "quit", "reset", "type"];
+
+/// Tên phiên từ cache prefix (fn/type + let/var), không chạy probe kiểm kiểu.
+pub(super) fn lay_ten_phien(phien: &Phien) -> Vec<String> {
+    let mut ten: Vec<String> = Vec::new();
+    if let Some((loaded, checked)) = &phien.cache {
+        ten.extend(checked.item_types.iter().map(|(n, _)| n.clone()));
+        for st in &loaded.hir.stmts {
+            match st {
+                HStmt::Let { pat, .. } => ten.extend(ten_trong_pat(pat)),
+                HStmt::Var { name, .. } => ten.push(name.clone()),
+                _ => {}
+            }
+        }
+    }
+    ten.sort();
+    ten.dedup();
+    ten
+}
+
+pub(super) fn hoan_thanh(
+    ctx: &CompletionContext,
+    ten_phien: &[String],
+    buf: &str,
+    cursor: usize,
+) -> Vec<Candidate> {
+    let mut cur = cursor.min(buf.len());
+    while !buf.is_char_boundary(cur) {
+        cur -= 1;
+    }
+    let (s, e) = prefix_range(buf, cur);
+    let pfx = &buf[s..e];
+    let line_start = buf[..cur].rfind('\n').map(|i| i + 1).unwrap_or(0);
+    let line_truoc = &buf[line_start..s];
+    let trim = line_truoc.trim_start();
+    if let Some(sau) = trim.strip_prefix(':') {
+        if !sau.contains(char::is_whitespace) {
+            return LENH_REPL
+                .iter()
+                .filter(|t| t.starts_with(pfx))
+                .map(|t| Candidate {
+                    text: (*t).to_string(),
+                    kind: CandidateKind::ReplCommand,
+                })
+                .collect();
+        }
+        let (cmd, _rest) = sau.split_once(char::is_whitespace).unwrap_or((sau, ""));
+        return match cmd {
+            "load" => ctx.path_candidates(pfx),
+            "type" | "doc" => ctx.complete(buf, cur),
+            _ => Vec::new(),
+        };
+    }
+    let mut out = ctx.complete(buf, cur);
+    let sau_dot = buf[..s].ends_with('.');
+    if !sau_dot && pfx.chars().all(|c| c.is_alphanumeric() || c == '_') && !pfx.is_empty() {
+        out.extend(
+            ten_phien
+                .iter()
+                .filter(|t| t.starts_with(pfx))
+                .map(|t| Candidate {
+                    text: t.clone(),
+                    kind: CandidateKind::Name,
+                }),
+        );
+    }
+    out.sort_by(|a, b| a.text.cmp(&b.text));
+    out.dedup_by(|a, b| a.text == b.text);
+    out.truncate(256);
+    out
+}

@@ -258,6 +258,9 @@ stderr chữ thuần.
 
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
 `:doc <tên>` tra chữ ký std/method (builtin hiện chỉ có `panic`) mà không cần rời phiên.
+**Tab** (TTY) hoàn thành lệnh `:` (`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), path
+cho `:load`, trường record/enum/biến từ ngữ cảnh kiểu và tên phiên; nhiều ứng viên in listing ngắn
+ra stderr (không lẫn stdout), Tab ở vị trí thụt lề vẫn chèn 4 khoảng trắng.
 Chẩn đoán kiểu ngay trong REPL có thể in `0:0` thay vì dòng/cột như `vis check`.
 
 > **ST-839 (`ST-824b`)**: lượt sau khôi phục **env cấp tệp** của phiên, nên đột biến bên

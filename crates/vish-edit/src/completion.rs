@@ -15,6 +15,8 @@ pub enum CandidateKind {
     RecordField,
     EnumVariant,
     CmdFlag,
+    ReplCommand,
+    Name,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -239,6 +241,11 @@ impl CompletionContext {
         out
     }
 
+    /// Ứng viên đường dẫn cho một word bất kỳ (kể cả không có `/`/`.`), dùng cho `:load`.
+    pub fn path_candidates(&self, word: &str) -> Vec<Candidate> {
+        self.paths(word)
+    }
+
     fn paths(&self, word: &str) -> Vec<Candidate> {
         let (dir, base) = match word.rsplit_once('/') {
             Some((d, b)) => (d, b),
@@ -326,6 +333,32 @@ fn first_ident(n: &Node, src: &str) -> Option<String> {
 fn clean_ident(s: &str) -> String {
     s.trim_matches(|c: char| !(c.is_alphanumeric() || c == '_' || c == '-'))
         .to_string()
+}
+
+/// Khoảng `[start, cursor)` của tiền tố đang gõ tại `cursor` (byte) — dùng chung cho
+/// Editor và completer REPL (cùng tập tách từ với [`CompletionContext::complete`]).
+pub fn prefix_range(src: &str, cursor: usize) -> (usize, usize) {
+    let mut cur = cursor.min(src.len());
+    while !src.is_char_boundary(cur) {
+        cur -= 1;
+    }
+    let line_start = src[..cur].rfind('\n').map(|i| i + 1).unwrap_or(0);
+    let line = &src[line_start..cur];
+    if let Some(dot) = line.rfind('.') {
+        let after = &line[dot + 1..];
+        let before_ok = line[..dot]
+            .chars()
+            .next_back()
+            .is_some_and(|c| c.is_alphanumeric() || c == '_');
+        if before_ok && after.chars().all(|c| c.is_alphanumeric() || c == '_') {
+            return (line_start + dot + 1, cur);
+        }
+    }
+    let start = line
+        .rfind(|c: char| c.is_whitespace() || "()[]{}:,;".contains(c))
+        .map(|i| i + 1)
+        .unwrap_or(0);
+    (line_start + start, cur)
 }
 
 /// Tiện ích: completion với context cho trước.

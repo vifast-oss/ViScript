@@ -172,3 +172,65 @@ fn windows_parse_ctrl_c_va_arrow() {
 
 #[path = "edit_it/completion_job.rs"]
 mod completion_job;
+
+#[test]
+fn st1193_tab_completion_mot_nhieu_lcp_va_thut_le() {
+    use vish_edit::completion::CompletionContext;
+    use vish_edit::read_line_from_with;
+    let mut ctx = CompletionContext::new();
+    ctx.add_record("User", &["name", "note"]);
+    ctx.add_var("u", "User");
+    let mut comp = |b: &str, c: usize| ctx.complete(b, c);
+    let mut ed = Editor::new(History::default());
+    go(&mut ed, "u.na");
+    assert_eq!(ed.feed_with(Key::Tab, Some(&mut comp)), Action::Continue);
+    assert_eq!(ed.text(), "u.name");
+    assert!(ed.take_completion_notice().is_none());
+    // Nhiều ứng viên cùng LCP dừng: liệt kê, không đổi buffer.
+    let mut ed2 = Editor::new(History::default());
+    go(&mut ed2, "u.n");
+    ed2.feed_with(Key::Tab, Some(&mut comp));
+    assert_eq!(ed2.text(), "u.n");
+    let n = ed2.take_completion_notice().unwrap();
+    assert_eq!(n, vec!["name".to_string(), "note".to_string()]);
+    // LCP mở rộng từ completer tuỳ ý.
+    let mut comp2 = |_b: &str, _c: usize| {
+        vec![
+            vish_edit::Candidate {
+                text: "foobar".into(),
+                kind: vish_edit::CandidateKind::Name,
+            },
+            vish_edit::Candidate {
+                text: "foobaz".into(),
+                kind: vish_edit::CandidateKind::Name,
+            },
+        ]
+    };
+    let mut ed3 = Editor::new(History::default());
+    go(&mut ed3, "foo");
+    ed3.feed_with(Key::Tab, Some(&mut comp2));
+    assert_eq!(ed3.text(), "fooba");
+    // Không completer giữ Tab thụt lề; vị trí thụt lề cũng không gọi completer.
+    let mut ed4 = Editor::new(History::default());
+    ed4.feed(Key::Newline);
+    let goi = std::cell::Cell::new(false);
+    let mut comp3 = |_b: &str, _c: usize| {
+        goi.set(true);
+        Vec::new()
+    };
+    ed4.feed_with(Key::Tab, Some(&mut comp3));
+    assert!(!goi.get(), "vị trí thụt lề không gọi completer");
+    assert!(ed4.text().ends_with("    "));
+    // Zero ứng viên ⇒ chuông (notice rỗng).
+    let mut ed5 = Editor::new(History::default());
+    go(&mut ed5, "zz");
+    ed5.feed_with(Key::Tab, Some(&mut comp));
+    assert_eq!(ed5.text(), "zz");
+    assert_eq!(ed5.take_completion_notice(), Some(Vec::new()));
+    // PTY giả qua read_line_from_with: Tab hoàn thành rồi Enter trả dòng.
+    let mut inp = Cursor::new(b"u.na\t\r".to_vec());
+    let mut err = Vec::new();
+    let mut h = History::default();
+    let out = read_line_from_with(&mut inp, &mut err, "> ", &mut h, &mut comp).unwrap();
+    assert_eq!(out, vish_edit::Outcome::Line("u.name".into()));
+}
