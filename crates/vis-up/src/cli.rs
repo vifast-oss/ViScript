@@ -117,7 +117,7 @@ fn in_tro_giup() {
     eprintln!(
         "  visup update [<spec>] [--dist-server <url>] [--key <64-hex>]... [--allow-unsigned]"
     );
-    eprintln!("  visup self update [--dist-server <url>] [--from-file <path> | --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]... [--allow-unsigned]");
+    eprintln!("  visup self update [--dist-server <url>] [--from-file <path> | --url <url>] [--sha256 <64-hex>] [--sig <path>] [--key <64-hex>]... [--allow-unsigned] [--allow-downgrade]");
     eprintln!("  visup self uninstall --yes");
     eprintln!("  visup cache clean");
     eprintln!("  visup component list [--toolchain <spec>]");
