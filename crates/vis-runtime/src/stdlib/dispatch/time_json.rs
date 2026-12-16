@@ -313,7 +313,7 @@ fn parse_utc(s: &str) -> R<Value> {
         let mut val = 0i64;
         for j in 0..3 {
             let digit = if j < n {
-                chu_so(bytes[start + j]).unwrap()
+                i64::from(bytes[start + j] - b'0')
             } else {
                 0
             };
