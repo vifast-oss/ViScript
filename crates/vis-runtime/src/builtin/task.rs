@@ -200,7 +200,13 @@ pub(crate) fn huy(s: &mut Scheduler, t: &Rc<Task>) -> bool {
 
 fn await_timeout(host: &mut dyn Host, t: &Rc<Task>, ms: i64, span: Span) -> R<Value> {
     if ms < 0 {
-        return Err(trap(RT, "`await_timeout` cần `ms >= 0`", span));
+        return Err(trap_dich(
+            RT,
+            "`await_timeout` cần `ms >= 0`",
+            span,
+            vis_diag::MsgId::NegativeMs,
+            ["await_timeout".to_string(), ms.to_string()],
+        ));
     }
     let trong_frame = host.sched().borrow().frame.enabled;
     let id = host.sched().borrow().frame.current;
@@ -326,14 +332,42 @@ fn huy_timer(s: &mut Scheduler, frame: u32) {
 fn task_arg(name: &str, args: &[Value], i: usize, span: Span) -> R<Rc<Task>> {
     match args.get(i) {
         Some(Value::Task(t)) => Ok(Rc::clone(t)),
-        _ => Err(trap(RT, format!("`{name}` cần `Task[T]`"), span)),
+        Some(v) => Err(trap_argtype(
+            name,
+            i + 1,
+            "Task[T]",
+            v.show(),
+            format!("`{name}` cần `Task[T]`"),
+            span,
+        )),
+        None => Err(trap_arity(
+            name,
+            &(i + 1).to_string(),
+            args.len(),
+            format!("`{name}` cần `Task[T]`"),
+            span,
+        )),
     }
 }
 
 fn list_arg(name: &str, args: &[Value], i: usize, span: Span) -> R<Vec<Value>> {
     match args.get(i) {
         Some(Value::List(xs)) => Ok(std::rc::Rc::unwrap_or_clone(Rc::clone(xs))),
-        _ => Err(trap(RT, format!("`{name}` cần `list[Task[T]]`"), span)),
+        Some(v) => Err(trap_argtype(
+            name,
+            i + 1,
+            "list[Task[T]]",
+            v.show(),
+            format!("`{name}` cần `list[Task[T]]`"),
+            span,
+        )),
+        None => Err(trap_arity(
+            name,
+            &(i + 1).to_string(),
+            args.len(),
+            format!("`{name}` cần `list[Task[T]]`"),
+            span,
+        )),
     }
 }
 
