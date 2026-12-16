@@ -97,10 +97,12 @@ pub(super) fn option_method(
                 _ => Err(trap(RT, msg, span)),
             }
         }
-        other => Err(trap(
+        other => Err(trap_dich(
             RT,
             format!("`Option` không có phương thức `{other}`"),
             span,
+            vis_diag::MsgId::NoMethod,
+            ["Option".to_string(), other.to_string()],
         )),
     }
 }
@@ -226,10 +228,12 @@ pub(super) fn result_method(
                 None => Err(trap(RT, msg, span)),
             }
         }
-        other => Err(trap(
+        other => Err(trap_dich(
             RT,
             format!("`Result` không có phương thức `{other}`"),
             span,
+            vis_diag::MsgId::NoMethod,
+            ["Result".to_string(), other.to_string()],
         )),
     }
 }

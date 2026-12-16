@@ -9,6 +9,7 @@ use crate::codes::{OVERFLOW, RT};
 use vis_core::trap::Abort;
 use vis_core::value::{Value, VisMap};
 
+use crate::stdlib::helper::chung::ten_kieu;
 use crate::stdlib::helper::{chuan_hoa_chi_so, MAX_LIST_ELEMS};
 
 mod opt;
@@ -142,10 +143,12 @@ pub fn method(
             // thông điệp trap cũ để không đổi chẩn đoán ở các đường khác.
             match host.call_dyn_method(other.clone(), name, args.clone(), span) {
                 Ok(v) => Ok(v),
-                Err(_) => Err(trap(
+                Err(_) => Err(trap_dich(
                     RT,
                     format!("`{}` không có phương thức `{name}`", other.show()),
                     span,
+                    vis_diag::MsgId::NoMethod,
+                    [ten_kieu(&other).to_string(), name.to_string()],
                 )),
             }
         }
@@ -452,8 +455,21 @@ fn list_method(
         // **R17 (VD-178)**: `is_empty()` cho list/map/str.
         "is_empty" => Ok(Value::Bool(xs.is_empty())),
         "get" => {
-            let Some(Value::Int(i)) = args.first() else {
-                return Err(trap(RT, "`get` cần chỉ số `int`", span));
+            let i = match args.first() {
+                Some(Value::Int(i)) => i,
+                Some(other) => {
+                    return Err(trap_argtype(
+                        "get",
+                        1,
+                        "int",
+                        other.show(),
+                        "`get` cần chỉ số `int`",
+                        span,
+                    ))
+                }
+                None => {
+                    return Err(trap_arity("get", "1", 0, "`get` cần chỉ số `int`", span))
+                }
             };
             Ok(Value::opt(match xs.get(*i as usize) {
                 Some(v) if *i >= 0 => Some(v.clone()),
@@ -579,7 +595,19 @@ fn list_method(
         "join" => {
             let sep = match args.first() {
                 Some(Value::Str(s)) => s.clone(),
-                _ => return Err(trap(RT, "`join` cần dấu ngăn `str`", span)),
+                Some(other) => {
+                    return Err(trap_argtype(
+                        "join",
+                        1,
+                        "str",
+                        other.show(),
+                        "`join` cần dấu ngăn `str`",
+                        span,
+                    ))
+                }
+                None => {
+                    return Err(trap_arity("join", "1", 0, "`join` cần dấu ngăn `str`", span))
+                }
             };
             let parts: Vec<String> = xs.iter().map(Value::show).collect();
             Ok(Value::Str(parts.join(&sep)))
@@ -646,14 +674,40 @@ fn str_method(
             s.chars().map(|c| Value::Str(c.to_string())).collect(),
         )),
         "contains" => {
-            let Some(Value::Str(sub)) = args.first() else {
-                return Err(trap(RT, "`contains` cần `str`", span));
+            let sub = match args.first() {
+                Some(Value::Str(sub)) => sub,
+                Some(other) => {
+                    return Err(trap_argtype(
+                        "contains",
+                        1,
+                        "str",
+                        other.show(),
+                        "`contains` cần `str`",
+                        span,
+                    ))
+                }
+                None => {
+                    return Err(trap_arity("contains", "1", 0, "`contains` cần `str`", span))
+                }
             };
             Ok(Value::Bool(s.contains(sub.as_str())))
         }
         "split" => {
-            let Some(Value::Str(sep)) = args.first() else {
-                return Err(trap(RT, "`split` cần dấu ngăn `str`", span));
+            let sep = match args.first() {
+                Some(Value::Str(sep)) => sep,
+                Some(other) => {
+                    return Err(trap_argtype(
+                        "split",
+                        1,
+                        "str",
+                        other.show(),
+                        "`split` cần dấu ngăn `str`",
+                        span,
+                    ))
+                }
+                None => {
+                    return Err(trap_arity("split", "1", 0, "`split` cần dấu ngăn `str`", span))
+                }
             };
             if sep.is_empty() {
                 return Err(trap_argtype(
@@ -697,14 +751,14 @@ fn map_method(
         "is_empty" => Ok(Value::Bool(kv.is_empty())),
         "get" => {
             let Some(k) = args.first() else {
-                return Err(trap(RT, "`get` cần 1 khoá", span));
+                return Err(trap_arity("get", "1", 0, "`get` cần 1 khoá", span));
             };
             // **ST-315b**: tra chỉ mục băm O(1) khi map đủ lớn (không chép map, không quét N).
             Ok(Value::opt(kv.get(k).cloned()))
         }
         "has" => {
             let Some(k) = args.first() else {
-                return Err(trap(RT, "`has` cần 1 khoá", span));
+                return Err(trap_arity("has", "1", 0, "`has` cần 1 khoá", span));
             };
             Ok(Value::Bool(kv.contains_key(k)))
         }
