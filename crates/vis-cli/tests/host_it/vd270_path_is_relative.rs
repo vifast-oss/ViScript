@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **VD-270 (path.is_relative)** — `std.path.is_relative(p: str) -> bool`, **đúng** phần bù từ
-//! vựng của `path.is_abs`: **thuần chuỗi**, không chạm đĩa, không đọc `cwd`, không phân giải
+//! vựng của `path.is_absolute`: **thuần chuỗi**, không chạm đĩa, không đọc `cwd`, không phân giải
 //! symlink, không kiểm tra tồn tại.
 //!
 //! Hợp đồng được khoá ở đây:
-//! - `is_relative(p) == !is_abs(p)` — **cùng** helper `la_tuyet_doi` và cùng cờ nền tảng, nên
+//! - `is_relative(p) == !is_absolute(p)` — **cùng** helper `la_tuyet_doi` và cùng cờ nền tảng, nên
 //!   hai hàm không bao giờ lệch nhau.
 //! - `""` ⇒ `true` (đường dẫn rỗng là **tương đối**); `"."`, `".."`, `"a"`, `"a/b"` ⇒ `true`.
 //! - `"/"`, `"/a"`, `"//"`, `"///a"` ⇒ `false` — chỉ cần mở đầu bằng `/`; **không** gộp `/`.
@@ -220,12 +220,12 @@ fn main():
 }
 
 // ===========================================================================
-// 4 — `is_relative` đúng là phần bù của `is_abs`
+// 4 — `is_relative` đúng là phần bù của `is_absolute`
 // ===========================================================================
 
-/// Cùng danh sách đầu vào: `is_relative(p)` ⇔ `!is_abs(p)` cho mọi dạng (kể cả `//`, rỗng).
+/// Cùng danh sách đầu vào: `is_relative(p)` ⇔ `!is_absolute(p)` cho mọi dạng (kể cả `//`, rỗng).
 #[test]
-fn phan_bu_cua_is_abs() {
+fn phan_bu_cua_is_absolute() {
     dung(
         "pir-phan-bu",
         r#"use std/path
@@ -233,7 +233,7 @@ fn phan_bu_cua_is_abs() {
 fn main():
     let ps = ["", "/", "a", "a/b", "/a", "/a/b", "//", "//a", ".", "..", "../a", "đ😀"]
     for p in ps:
-        print(path.is_relative(p) != path.is_abs(p))
+        print(path.is_relative(p) != path.is_absolute(p))
 "#,
         "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
     );

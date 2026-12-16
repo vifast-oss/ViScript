@@ -74,9 +74,9 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
         // `sqlite.row_map`); ST-875/VD-899: 427→446 (7 `bit.*` + 12 `bytes.*` endian, 28 module);
         // ST-874/VD-898: 424→427 (`fs.read_lines_stream`, `csv.stream`,
         // `json.decode_lines_stream`); ST-873/VD-896: 420→424 (`fs.read_raw`, `fs.write_raw`,
-        // `proc.run_out`, `proc.run_with_out`).
-        462,
-        "bảng chữ ký phải đủ 462 hàm (ST-975 + ST-950b)"
+        // `proc.run_out`, `proc.run_with_out`); ST-1214: 462→461 (xoá `path.is_abs`).
+        461,
+        "bảng chữ ký phải đủ 461 hàm (ST-1214 xoá path.is_abs)"
     );
 }
 
@@ -421,20 +421,23 @@ fn path_normalize_kieu_str_sang_str_va_sugar() {
 
 #[test]
 fn path_is_absolute_kieu_str_sang_bool_va_khong_sugar() {
-    // **VD-270 (path.is_absolute)**: chữ ký `(str) -> bool` — **cùng** quy tắc của
-    // `path.is_abs`; **không** sugar (`is_absolute` không nằm trong `module_sugar`, tránh
-    // đoán module nhận).
+    // **VD-270 + ST-1214 (path.is_absolute)**: chữ ký `(str) -> bool` — tên chuẩn duy nhất
+    // (đã xoá `path.is_abs`); **không** sugar (`is_absolute` không nằm trong `module_sugar`).
     let f = sig_of("path.is_absolute").expect("path.is_absolute");
     assert_eq!(f.params, &[Ty::Str], "`path.is_absolute`: tham số");
     assert_eq!(f.ret, Ty::Bool, "`path.is_absolute`: kiểu trả");
     assert_eq!(f.ret.sang_type(), Type::Bool, "`path.is_absolute`: hạ kiểu");
     assert_eq!(vis_hir::stdlib::module_sugar("str", "is_absolute"), None);
     assert_eq!(vis_hir::stdlib::module_sugar("path", "is_absolute"), None);
+    assert!(
+        sig_of("path.is_abs").is_none(),
+        "path.is_abs đã bị xoá (ST-1214)"
+    );
 }
 
 #[test]
 fn path_is_relative_kieu_str_sang_bool_va_khong_sugar() {
-    // **VD-270 (path.is_relative)**: chữ ký `(str) -> bool` — phần bù của `path.is_abs`;
+    // **VD-270 (path.is_relative)**: chữ ký `(str) -> bool` — phần bù của `path.is_absolute`;
     // **không** sugar (`is_relative` không nằm trong `module_sugar`, tránh đoán module nhận).
     let f = sig_of("path.is_relative").expect("path.is_relative");
     assert_eq!(f.params, &[Ty::Str], "`path.is_relative`: tham số");

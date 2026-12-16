@@ -301,9 +301,9 @@ pub(crate) mod pathcomponents {
 }
 
 pub(crate) mod pathisabs {
-    //! **VD-270 (path.is_absolute)** — `p` có **tuyệt đối** không, theo **đúng** quy tắc từ vựng của
-    //! `path.is_abs`: tái dùng [`la_tuyet_doi`] và **cùng cờ nền tảng**, nên
-    //! `is_absolute(p) == is_abs(p)` cho **mọi** đầu vào.
+    //! **VD-270 + ST-1214 (path.is_absolute)** — `p` có **tuyệt đối** không theo đúng quy tắc từ
+    //! vựng của [`la_tuyet_doi`] và **cùng cờ nền tảng**; đây là **tên chuẩn duy nhất** (đã xoá
+    //! bí danh trùng `path.is_abs`).
     //!
     //! **Thuần chuỗi**: không chạm đĩa, không đọc `cwd`, không phân giải symlink, không kiểm tra
     //! tồn tại.
@@ -333,8 +333,8 @@ pub(crate) mod pathisabs {
     use vis_core::trap::R;
     use vis_core::value::Value;
 
-    /// `true` khi [`la_tuyet_doi`] nói `true` — **cùng** quy tắc và cùng cờ nền tảng với
-    /// `path.is_abs`, nên đây đúng là cùng một hợp đồng.
+    /// `true` khi [`la_tuyet_doi`] nói `true` — quy tắc và cờ nền tảng duy nhất của
+    /// `path.is_absolute`.
     pub(crate) fn tuyet_doi(p: &str) -> bool {
         la_tuyet_doi(p, cfg!(windows))
     }
@@ -380,19 +380,6 @@ pub(crate) mod pathisabs {
                 assert!(!tuyet_doi("/a/b"));
                 assert!(tuyet_doi("//"));
                 assert!(tuyet_doi("///a"));
-            }
-        }
-
-        #[test]
-        fn trung_khit_is_abs() {
-            for p in [
-                "", "/", "a", "/a", "//", "//a", ".", "..", "../a", "đ😀", "a\\b",
-            ] {
-                assert_eq!(
-                    tuyet_doi(p),
-                    la_tuyet_doi(p, cfg!(windows)),
-                    "is_absolute phải trùng khít is_abs cho {p:?}"
-                );
             }
         }
 

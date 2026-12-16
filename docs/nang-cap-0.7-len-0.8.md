@@ -31,7 +31,7 @@ mơ hồ và đã có `registry`/`url` thay thế.
 ## 3. `proc.spawn_with` — ST-950b
 
 - Hàm mới `proc.spawn_with(cmd, args, stdin, timeout_ms, idle_timeout_ms, stderr)` trả
-  `Result[stream[str], Error]` (append cuối bảng `std.*`; `API-STD = 462/29`).
+  `Result[stream[str], Error]` (append cuối bảng `std.*`; `API-STD = 461/29`).
   - `timeout_ms`: hạn tổng từ lúc spawn (`0` = không hạn); `idle_timeout_ms`: hạn chờ dòng mỗi
     lần kéo (`0` = không hạn).
   - `stderr`: `"inherit"` | `"discard"` | `"pipe"` (pipe đưa stderr vào thông điệp trap).

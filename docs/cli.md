@@ -220,7 +220,7 @@ vis doc src/                    # Markdown cho cả thư mục
 vis doc src/ --format json      # máy đọc
 vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duyệt)
 vis doc src/ --format html --out site/   # ghi bộ trang tĩnh: index.html + mỗi tệp
-vis doc --std                   # tra cứu 462 hàm std.* (nhóm theo module)
+vis doc --std                   # tra cứu 461 hàm std.* (nhóm theo module)
 vis doc --std --module http     # chỉ một module (http, str, time, …)
 vis doc --std --format html --out api/   # API HTML tĩnh, không cần mã nguồn
 vis doc src/ --public-only      # chỉ mục công khai

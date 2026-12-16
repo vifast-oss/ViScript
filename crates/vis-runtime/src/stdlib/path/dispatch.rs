@@ -8,9 +8,7 @@
 use vis_hir::stdlib::StdId;
 use vis_syntax::Span;
 
-use crate::builtin::ls::{
-    basename_voi, dirname_voi, ext_voi, la_tuyet_doi, noi_duong_voi, stem_voi,
-};
+use crate::builtin::ls::{basename_voi, dirname_voi, ext_voi, noi_duong_voi, stem_voi};
 use vis_core::trap::R;
 use vis_core::value::Value;
 
@@ -49,13 +47,9 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 _ => unreachable!("nhóm basename/dirname/ext/stem chỉ nhận 4 biến thể trên"),
             }))
         }
-        StdId::PathIsAbs => {
-            let p = chuoi(name, &args[0], 0, span)?;
-            Ok(Value::Bool(la_tuyet_doi(p, cfg!(windows))))
-        }
-        // **VD-270 (path.is_absolute)**: cùng quy tắc `path.is_abs` (không đĩa/`cwd`).
+        // **VD-270 + ST-1214**: `path.is_absolute` là tên chuẩn duy nhất (đã xoá `path.is_abs`).
         StdId::PathIsAbsolute => pathisabs::goi(args, span),
-        // **VD-270 (path.is_relative)**: phần bù **từ vựng** của `path.is_abs` (không đĩa/`cwd`).
+        // **VD-270 (path.is_relative)**: phần bù **từ vựng** của `path.is_absolute` (không đĩa/`cwd`).
         StdId::PathIsRelative => pathrelbool::goi(args, span),
         // **VD-270 (path.normalize)**: chuẩn hoá **từ vựng** POSIX (thuần chuỗi, không chạm đĩa).
         StdId::PathNormalize => pathnorm::goi(args, span),

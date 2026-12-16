@@ -121,7 +121,7 @@ use std::path::{Path, PathBuf};
 // **v0.7.0 (2026-12-15)**: bump `CARGO_PKG_VERSION` 0.6.0 → 0.7.0 + nhãn
 // `v070-2026-12-15-pubpkg-modulev2-ecosystemv2` ⇒ cache 0.6.0 tự vô hiệu; `VERSION` VBC1/ABI/định
 // dạng giữ nguyên (`pub(pkg)` 3 mức + khoá cổng `entry`, Module v2.1, hệ sinh thái gói/visup v2;
-// `API-STD = 461/29` (tới 0.7/ST-975; 0.8-ST-950b: 462/29), `API-CODES = 59`, `LOCK_PHIEN_BAN = 4`).
+// `API-STD = 461/29` (tới 0.7/ST-975; 0.8-ST-950b: 462/29, ST-1214: 461/29 xoá `path.is_abs`), `API-CODES = 59`, `LOCK_PHIEN_BAN = 4`).
 // **SỬA KÈM LÝ DO (ST-888, 2026-12-15)**: thành viên `std.*` dùng như giá trị hạ thành `Var` và
 // codegen phát `$value:<module.ham>` ⇒ bytecode đổi nhưng `VERSION` VBC1 giữ 2; nhãn thêm hậu tố
 // `-st888stdvalue` buộc cache cũ tự vô hiệu.
@@ -131,9 +131,11 @@ use std::path::{Path, PathBuf};
 // **SỬA KÈM LÝ DO (ST-811, 2026-12-13)**: codegen remap `sum`→`$sum_float` khi receiver tĩnh là
 // `list[float]` và **thu hẹp** ghi ngược `push` về câu lệnh độc lập (K3) ⇒ cùng nguồn, bytecode
 // đổi ngữ nghĩa nhưng `VERSION` VBC1 giữ 2; nhãn buộc cache cũ tự vô hiệu (`sumfloat-k3push`).
+// **SỬA KÈM LÝ DO (ST-1214, 2026-12-16)**: xoá `path.is_abs` (chỉ còn `path.is_absolute`) ⇒ bytecode
+// cũ có thể gọi tên đã xoá; nhãn buộc cache cũ tự vô hiệu (`-st1214pathabs`).
 pub const PHIEN_BAN: &str = concat!(
     env!("CARGO_PKG_VERSION"),
-    "+v070-2026-12-15-pubpkg-modulev2-ecosystemv2-st888stdvalue"
+    "+v070-2026-12-15-pubpkg-modulev2-ecosystemv2-st888stdvalue-st1214pathabs"
 );
 
 /// Thư mục cache: `$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`.

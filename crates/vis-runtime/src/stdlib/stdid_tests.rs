@@ -98,7 +98,7 @@ fn quet_dispatcher(src: &str, ten: &[&str]) -> Result<(usize, Vec<bool>), String
 /// việc xoá nhánh dispatch của một id.
 #[test]
 fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
-    // Số thật: **462** (ST-950b thêm `proc.spawn_with`; trước đó 461 từ ST-975 thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó 457 (ST-878/VD-904 thêm `time.monotonic_ns`; ST-877/VD-901 thêm `fs.temp_dir`/`temp_file`, `proc.spawn`, 4 `term.*`, module 29; ST-876/VD-900 thêm `sqlite.transaction`/`as_bool`/`row_map`; ST-875/VD-899 thêm 7 phép `std/bit` + 12 `bytes.*_u16/32/64_le/be`, module 28; ST-874/VD-898 thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; ST-873/VD-896 thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`,
+    // Số thật: **461** (ST-1214 xoá `path.is_abs`; trước đó 462 tại ST-950b thêm `proc.spawn_with`; trước đó 461 từ ST-975 thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó 457 (ST-878/VD-904 thêm `time.monotonic_ns`; ST-877/VD-901 thêm `fs.temp_dir`/`temp_file`, `proc.spawn`, 4 `term.*`, module 29; ST-876/VD-900 thêm `sqlite.transaction`/`as_bool`/`row_map`; ST-875/VD-899 thêm 7 phép `std/bit` + 12 `bytes.*_u16/32/64_le/be`, module 28; ST-874/VD-898 thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; ST-873/VD-896 thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`,
     // `proc.run_with_out`; ST-842/VD-875 thêm `http.resp_bytes`; ST-793/VD-827 thêm `list.min_max` + `map.values_sorted`;
     // ST-774a/VD-808 thêm `list.dedup` lên 417; ST-762a/VD-796 lên 416 với
     // `fs.replace`; trước đó ST-759a/VD-793 lên 415 với
@@ -108,11 +108,11 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
     // `agent/API-STD.txt`; không sửa lặng lẽ.
     assert_eq!(
         StdId::COUNT,
-        462,
-        "StdId::COUNT (số hàm std.*: 462 tại ST-950b; mốc VD-904: + time.monotonic_ns)"
+        461,
+        "StdId::COUNT (số hàm std.*: 461 sau ST-1214 xoá path.is_abs; mốc ST-950b: 462)"
     );
-    assert_eq!(FUNCS.len(), 462, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 462, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 461, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 461, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();

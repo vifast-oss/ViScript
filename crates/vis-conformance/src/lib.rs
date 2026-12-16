@@ -11,7 +11,7 @@
 //! - `<tên>.trap` — ca **lỗi lúc chạy**: các mã chẩn đoán mong đợi, mỗi dòng một mã; exit phải
 //!   **khác 0** (hoặc đúng `.exit` nếu có). Loại trừ lẫn nhau với `.err`.
 //! - `<tên>.exit` — mã thoát mong đợi (tuỳ chọn; thiếu ⇒ 0, riêng ca `.trap` ⇒ chỉ cần khác 0).
-//! - `<tên>.skip-windows` — ca có kỳ vọng **POSIX** (`/`, `is_abs("/")`): bỏ qua trên Windows.
+//! - `<tên>.skip-windows` — ca có kỳ vọng **POSIX** (`/`, `is_absolute("/")): bỏ qua trên Windows.
 //! - `<tên>.fmt` — `vis_fmt` phải bất động trên nguồn (format 2 lần bằng 1 lần).
 //!
 //! Không dùng `Command`, không cần binary `vis`: chạy thẳng API thư viện.
@@ -41,7 +41,7 @@ pub struct Case {
     pub kiem_fmt: bool,
     /// `.out_prefix` có mặt ⇒ stdout chỉ cần **bắt đầu bằng** nội dung này.
     pub out_prefix: Option<String>,
-    /// `.skip-windows` có mặt ⇒ **bỏ qua trên Windows** (ca có kỳ vọng POSIX: `/`, `is_abs("/")`).
+    /// `.skip-windows` có mặt ⇒ **bỏ qua trên Windows** (ca có kỳ vọng POSIX: `/`, `is_absolute("/")).
     /// Linux/macOS vẫn chạy bình thường; corpus in số ca bỏ qua để không "xanh im lặng".
     pub bo_qua_windows: bool,
 }

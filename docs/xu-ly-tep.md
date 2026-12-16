@@ -249,7 +249,7 @@ Bẫy thường gặp:
 
 | Việc | Hàm |
 |---|---|
-| `std.path` (17) | `ancestors` `basename` `components` `dirname` `ext` `is_abs` `is_absolute` `is_relative` `join` `join_all` `normalize` `relative` `stem` `strip_prefix` `with_extension` `with_file_name` `with_stem` |
+| `std.path` (16) | `ancestors` `basename` `components` `dirname` `ext` `is_absolute` `is_relative` `join` `join_all` `normalize` `relative` `stem` `strip_prefix` `with_extension` `with_file_name` `with_stem` |
 | `fs` — đọc/ghi | `read` `read_lines` `read_bytes` `read_raw` `read_json` `write` `append` `write_lines` `write_bytes` `write_raw` `write_json` |
 | `fs` — kiểm/metadata | `exists` `size` `modified` `is_file` `is_dir` `is_symlink` |
 | `fs` — thư mục/liệt kê | `list` `walk` `glob` `mkdir` `mkdir_all` `current_dir` |

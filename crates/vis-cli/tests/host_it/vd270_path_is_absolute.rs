@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **VD-270 (path.is_absolute)** — `std.path.is_absolute(p: str) -> bool`, **cùng** quy tắc từ
-//! vựng với `path.is_abs` (tái dùng `la_tuyet_doi`, cùng cờ nền tảng): **thuần chuỗi**, không
-//! chạm đĩa, không đọc `cwd`, không phân giải symlink, không kiểm tra tồn tại.
+//! **VD-270 + ST-1214 (path.is_absolute)** — `std.path.is_absolute(p: str) -> bool`, tên chuẩn
+//! duy nhất (tái dùng `la_tuyet_doi`, cùng cờ nền tảng; đã xoá bí danh trùng `path.is_abs`):
+//! **thuần chuỗi**, không chạm đĩa, không đọc `cwd`, không phân giải symlink, không kiểm tra tồn tại.
 //!
 //! Hợp đồng được khoá ở đây:
-//! - `is_absolute(p) == is_abs(p)` cho **mọi** đầu vào — cùng helper và cùng cờ nền tảng.
 //! - `""` ⇒ `false` (đường dẫn rỗng **không** tuyệt đối); `"."`, `".."`, `"a"`, `"a/b"` ⇒ `false`.
 //! - `"/"`, `"/a"`, `"//"`, `"///a"` ⇒ `true` — chỉ cần mở đầu bằng `/`; **không** gộp `/`.
 //! - `\` và NUL là ký tự **thường** trên POSIX ⇒ `"a\\b"`, `"\\a"`, `"a\0b"` đều **không**
@@ -221,22 +220,16 @@ fn main():
 }
 
 // ===========================================================================
-// 4 — `is_absolute` trùng khít `is_abs`
+// 4 — `path.is_abs` đã xoá (ST-1214)
 // ===========================================================================
 
-/// Cùng danh sách đầu vào: `is_absolute(p) == is_abs(p)` cho mọi dạng (kể cả `//`, rỗng).
+/// Tên cũ `path.is_abs` bị từ chối tĩnh `VS0301` — chỉ còn `path.is_absolute`.
 #[test]
-fn trung_khit_is_abs() {
-    dung(
-        "pia-trung-khit",
-        r#"use std/path
-
-fn main():
-    let ps = ["", "/", "a", "a/b", "/a", "/a/b", "//", "//a", ".", "..", "../a", "đ😀"]
-    for p in ps:
-        print(path.is_absolute(p) == path.is_abs(p))
-"#,
-        "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+fn is_abs_da_xoa() {
+    tu_choi(
+        "pia-is-abs-da-xoa",
+        "use std/path\n\nfn main():\n    print(path.is_abs(\"/a\"))\n",
+        "VS0301",
     );
 }
 

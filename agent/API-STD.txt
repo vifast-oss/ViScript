@@ -309,7 +309,6 @@ path.basename	(str) -> str
 path.components	(str) -> list[str]
 path.dirname	(str) -> str
 path.ext	(str) -> str
-path.is_abs	(str) -> bool
 path.is_absolute	(str) -> bool
 path.is_relative	(str) -> bool
 path.join	(str, str) -> str

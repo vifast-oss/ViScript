@@ -1,1 +1,1 @@
-kỳ vọng POSIX: `/` + `is_abs("/")`; Windows đã có test/std với {SEP}
+kỳ vọng POSIX: `/` + `is_absolute("/")`; Windows đã có test/std với {SEP}

@@ -44,10 +44,10 @@ fn bo_spdx(s: &str) -> String {
 }
 
 /// Thay token theo nền trong `.out`: `{SEP}` = phân cách đường dẫn của host,
-/// `{IS_ABS_ROOT}` = `path.is_abs("/")` (Unix `true`, Windows `false` — Windows cần ổ đĩa/UNC).
+/// `{IS_ABSOLUTE_ROOT}` = `path.is_absolute("/")` (Unix `true`, Windows `false` — Windows cần ổ đĩa/UNC).
 fn thay_nen(s: &str) -> String {
     s.replace("{SEP}", std::path::MAIN_SEPARATOR_STR).replace(
-        "{IS_ABS_ROOT}",
+        "{IS_ABSOLUTE_ROOT}",
         if cfg!(windows) { "false" } else { "true" },
     )
 }

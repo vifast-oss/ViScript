@@ -7,6 +7,6 @@ fn main():
     print(path.components(""))
     print(path.components("a/b/"))
     print(path.components("//srv/share"))
-    print(path.is_abs("/a"))
-    print(path.is_abs("a"))
+    print(path.is_absolute("/a"))
+    print(path.is_absolute("a"))
     print(path.is_relative("a"))

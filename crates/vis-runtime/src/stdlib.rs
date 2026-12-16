@@ -203,7 +203,6 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::PathComponents
         | StdId::PathDirname
         | StdId::PathExt
-        | StdId::PathIsAbs
         | StdId::PathIsAbsolute
         | StdId::PathIsRelative
         | StdId::PathJoin

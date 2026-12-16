@@ -89,7 +89,6 @@ std_registry! {
     PathDirname => "path.dirname": [Ty::Str] -> Ty::Str,
     PathExt => "path.ext": [Ty::Str] -> Ty::Str,
     PathStem => "path.stem": [Ty::Str] -> Ty::Str,
-    PathIsAbs => "path.is_abs": [Ty::Str] -> Ty::Bool,
     PathIsAbsolute => "path.is_absolute": [Ty::Str] -> Ty::Bool,
     PathIsRelative => "path.is_relative": [Ty::Str] -> Ty::Bool,
     PathNormalize => "path.normalize": [Ty::Str] -> Ty::Str,

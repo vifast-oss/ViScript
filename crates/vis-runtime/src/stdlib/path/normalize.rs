@@ -263,12 +263,12 @@ pub(crate) mod pathrel {
 
 pub(crate) mod pathrelbool {
     //! **VD-270 (path.is_relative)** — `p` có **tương đối** không, theo **đúng** quy tắc từ vựng của
-    //! `path.is_abs`: **thuần chuỗi**, không chạm đĩa, không đọc `cwd`, không phân giải symlink,
+    //! `path.is_absolute`: **thuần chuỗi**, không chạm đĩa, không đọc `cwd`, không phân giải symlink,
     //! không kiểm tra tồn tại.
     //!
-    //! Hợp đồng (một hiện thực dùng chung interp + VM): `is_relative(p) == !is_abs(p)` — cùng
+    //! Hợp đồng (một hiện thực dùng chung interp + VM): `is_relative(p) == !is_absolute(p)` — cùng
     //! [`la_tuyet_doi`] và cùng cờ nền tảng, nên hai hàm **không bao giờ** lệch nhau (kể cả trên
-    //! Windows, nơi `path.is_abs` nhận ổ đĩa/UNC).
+    //! Windows, nơi `path.is_absolute` nhận ổ đĩa/UNC).
     //!
     //! | đầu vào | `is_relative` | ghi chú |
     //! |---|---|---|
@@ -295,7 +295,7 @@ pub(crate) mod pathrelbool {
     use vis_core::value::Value;
 
     /// `true` khi [`la_tuyet_doi`] nói `false` — **cùng** quy tắc POSIX và cùng cờ nền tảng với
-    /// `path.is_abs`, nên đây đúng là phần bù logic của hàm đó.
+    /// `path.is_absolute`, nên đây đúng là phần bù logic của hàm đó.
     pub(crate) fn la_tuong_doi(p: &str) -> bool {
         !la_tuyet_doi(p, cfg!(windows))
     }
@@ -345,14 +345,14 @@ pub(crate) mod pathrelbool {
         }
 
         #[test]
-        fn dung_la_phan_bu_cua_is_abs() {
+        fn dung_la_phan_bu_cua_is_absolute() {
             for p in [
                 "", "/", "a", "/a", "//", "//a", ".", "..", "../a", "đ😀", "a\\b",
             ] {
                 assert_eq!(
                     la_tuong_doi(p),
                     !la_tuyet_doi(p, cfg!(windows)),
-                    "is_relative phải là phần bù của is_abs cho {p:?}"
+                    "is_relative phải là phần bù của is_absolute cho {p:?}"
                 );
             }
         }
