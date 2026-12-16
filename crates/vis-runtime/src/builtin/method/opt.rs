@@ -17,7 +17,13 @@ pub(super) fn option_method(
         "is_none" => Ok(Value::Bool(!co)),
         "unwrap_or" => {
             let Some(d) = args.into_iter().next() else {
-                return Err(trap(RT, "`unwrap_or` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "unwrap_or",
+                    "1",
+                    0,
+                    "`unwrap_or` cần 1 đối số",
+                    span,
+                ));
             };
             Ok(match payload {
                 Some(v) if co => v,
@@ -26,7 +32,13 @@ pub(super) fn option_method(
         }
         "unwrap_or_else" => {
             let Some(f) = args.into_iter().next() else {
-                return Err(trap(RT, "`unwrap_or_else` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "unwrap_or_else",
+                    "1",
+                    0,
+                    "`unwrap_or_else` cần 1 đối số",
+                    span,
+                ));
             };
             match payload {
                 Some(v) if co => Ok(v),
@@ -35,7 +47,7 @@ pub(super) fn option_method(
         }
         "map" => {
             let Some(f) = args.into_iter().next() else {
-                return Err(trap(RT, "`map` cần 1 đối số", span));
+                return Err(trap_arity("map", "1", 0, "`map` cần 1 đối số", span));
             };
             match payload {
                 Some(v) if co => Ok(Value::some(host.call_1(&f, v, span)?)),
@@ -44,7 +56,13 @@ pub(super) fn option_method(
         }
         "and_then" => {
             let Some(f) = args.into_iter().next() else {
-                return Err(trap(RT, "`and_then` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "and_then",
+                    "1",
+                    0,
+                    "`and_then` cần 1 đối số",
+                    span,
+                ));
             };
             match payload {
                 Some(v) if co => {
@@ -60,7 +78,7 @@ pub(super) fn option_method(
         }
         "filter" => {
             let Some(f) = args.into_iter().next() else {
-                return Err(trap(RT, "`filter` cần 1 đối số", span));
+                return Err(trap_arity("filter", "1", 0, "`filter` cần 1 đối số", span));
             };
             match payload {
                 Some(v) if co => {
@@ -76,7 +94,7 @@ pub(super) fn option_method(
         }
         "ok_or" => {
             let Some(err) = args.into_iter().next() else {
-                return Err(trap(RT, "`ok_or` cần 1 đối số", span));
+                return Err(trap_arity("ok_or", "1", 0, "`ok_or` cần 1 đối số", span));
             };
             Ok(match payload {
                 Some(v) if co => Value::ok(v),
@@ -90,7 +108,25 @@ pub(super) fn option_method(
         "expect" => {
             let msg = match args.into_iter().next() {
                 Some(Value::Str(m)) => m,
-                _ => return Err(trap(RT, "`expect` cần thông điệp `str`", span)),
+                Some(other) => {
+                    return Err(trap_argtype(
+                        "expect",
+                        1,
+                        "str",
+                        other.show(),
+                        "`expect` cần thông điệp `str`",
+                        span,
+                    ))
+                }
+                None => {
+                    return Err(trap_arity(
+                        "expect",
+                        "1",
+                        0,
+                        "`expect` cần thông điệp `str`",
+                        span,
+                    ))
+                }
             };
             match payload {
                 Some(v) if co => Ok(v),
@@ -132,7 +168,13 @@ pub(super) fn result_method(
         }),
         "unwrap_or" => {
             let Some(d) = args.into_iter().next() else {
-                return Err(trap(RT, "`unwrap_or` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "unwrap_or",
+                    "1",
+                    0,
+                    "`unwrap_or` cần 1 đối số",
+                    span,
+                ));
             };
             Ok(match payload {
                 Some(v) if oker => v,
@@ -141,7 +183,13 @@ pub(super) fn result_method(
         }
         "unwrap_or_else" => {
             let Some(f) = args.into_iter().next() else {
-                return Err(trap(RT, "`unwrap_or_else` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "unwrap_or_else",
+                    "1",
+                    0,
+                    "`unwrap_or_else` cần 1 đối số",
+                    span,
+                ));
             };
             match payload {
                 Some(v) if oker => Ok(v),
@@ -150,7 +198,7 @@ pub(super) fn result_method(
         }
         "map" => {
             let Some(f) = args.into_iter().next() else {
-                return Err(trap(RT, "`map` cần 1 đối số", span));
+                return Err(trap_arity("map", "1", 0, "`map` cần 1 đối số", span));
             };
             match payload {
                 Some(v) if oker => Ok(Value::ok(host.call_1(&f, v, span)?)),
@@ -160,7 +208,13 @@ pub(super) fn result_method(
         }
         "map_err" => {
             let Some(f) = args.into_iter().next() else {
-                return Err(trap(RT, "`map_err` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "map_err",
+                    "1",
+                    0,
+                    "`map_err` cần 1 đối số",
+                    span,
+                ));
             };
             match payload {
                 Some(v) if oker => Ok(Value::ok(v)),
@@ -170,7 +224,13 @@ pub(super) fn result_method(
         }
         "and_then" => {
             let Some(f) = args.into_iter().next() else {
-                return Err(trap(RT, "`and_then` cần 1 đối số", span));
+                return Err(trap_arity(
+                    "and_then",
+                    "1",
+                    0,
+                    "`and_then` cần 1 đối số",
+                    span,
+                ));
             };
             match payload {
                 Some(v) if oker => {
@@ -189,7 +249,25 @@ pub(super) fn result_method(
         "context" => {
             let msg = match args.into_iter().next() {
                 Some(Value::Str(m)) => m,
-                _ => return Err(trap(RT, "`context` cần thông điệp `str`", span)),
+                Some(other) => {
+                    return Err(trap_argtype(
+                        "context",
+                        1,
+                        "str",
+                        other.show(),
+                        "`context` cần thông điệp `str`",
+                        span,
+                    ))
+                }
+                None => {
+                    return Err(trap_arity(
+                        "context",
+                        "1",
+                        0,
+                        "`context` cần thông điệp `str`",
+                        span,
+                    ))
+                }
             };
             match payload {
                 Some(v) if oker => Ok(Value::ok(v)),
@@ -220,7 +298,25 @@ pub(super) fn result_method(
         "expect" => {
             let msg = match args.into_iter().next() {
                 Some(Value::Str(m)) => m,
-                _ => return Err(trap(RT, "`expect` cần thông điệp `str`", span)),
+                Some(other) => {
+                    return Err(trap_argtype(
+                        "expect",
+                        1,
+                        "str",
+                        other.show(),
+                        "`expect` cần thông điệp `str`",
+                        span,
+                    ))
+                }
+                None => {
+                    return Err(trap_arity(
+                        "expect",
+                        "1",
+                        0,
+                        "`expect` cần thông điệp `str`",
+                        span,
+                    ))
+                }
             };
             match payload {
                 Some(v) if oker => Ok(v),
