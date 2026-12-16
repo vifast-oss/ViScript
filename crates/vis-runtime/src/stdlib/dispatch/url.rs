@@ -374,14 +374,31 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         }
         StdId::UrlBuildQuery => {
             let Value::Map(m) = &args[0] else {
-                return Err(loi(format!("`{name}`: đối số 1 cần `map[str, str]`"), span));
+                return Err(loi_dich(
+                    format!("`{name}`: đối số 1 cần `map[str, str]`"),
+                    span,
+                    vis_diag::MsgId::ArgTypeMismatch,
+                    [
+                        name.to_string(),
+                        "1".to_string(),
+                        "map[str,str]".to_string(),
+                        args[0].show(),
+                    ],
+                ));
             };
             let mut cap: Vec<(String, String)> = Vec::with_capacity(m.len());
             for (k, v) in m.iter() {
                 let (Value::Str(k), Value::Str(v)) = (k, v) else {
-                    return Err(loi(
+                    return Err(loi_dich(
                         format!("`{name}`: map phải có khoá/giá trị `str`"),
                         span,
+                        vis_diag::MsgId::ArgTypeMismatch,
+                        [
+                            name.to_string(),
+                            "1".to_string(),
+                            "map[str,str]".to_string(),
+                            format!("{}:{}", k.show(), v.show()),
+                        ],
                     ));
                 };
                 cap.push((k.clone(), v.clone()));
