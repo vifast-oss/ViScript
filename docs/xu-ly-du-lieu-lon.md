@@ -1,25 +1,35 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Xử lý dữ liệu lớn thực hành
 
-Điểm quan trọng nhất: ViScript **chưa có streaming I/O thật**. `fs.read`/`read_lines`/
-`read_bytes`, `csv.parse`, NDJSON đều **nạp cả tệp vào RAM**. Trang này dạy xử lý theo **lô
-trong bộ nhớ**, kiểm kích thước trước khi đọc, và các bẫy newline/CSV/SQLite. Nền API xem
-[`xu-ly-tep.md`](xu-ly-tep.md), [`xu-ly-csv.md`](xu-ly-csv.md),
-[`xu-ly-json.md`](xu-ly-json.md), [`xu-ly-sqlite.md`](xu-ly-sqlite.md).
+Điểm quan trọng nhất: ViScript **đã có streaming kéo lười** (`fs.read_lines_stream`,
+`csv.stream`, `json.decode_lines_stream`, `proc.spawn`/`proc.spawn_with`) cho tệp/tiến trình
+lớn theo dòng, nhưng các API gom lô (`fs.read`/`read_lines`/`read_bytes`, `csv.parse`,
+`json.decode_lines`, `json.decode_lines_stream` khi gọi `.collect()`) vẫn **nạp toàn bộ** vào
+RAM. `fs.read`/`read_bytes`/`read_lines`/`read_raw` có trần **16 MiB** (vượt ⇒ `Err`/trap),
+`fs.append`/`write` không có trần; streaming mỗi dòng có trần **8 MiB**. Trang này dạy xử lý
+theo **lô trong bộ nhớ**, kiểm kích thước trước khi đọc, dùng stream khi cần, và các bẫy
+newline/CSV/SQLite. Nền API xem [`xu-ly-tep.md`](xu-ly-tep.md),
+[`xu-ly-csv.md`](xu-ly-csv.md), [`xu-ly-json.md`](xu-ly-json.md),
+[`xu-ly-sqlite.md`](xu-ly-sqlite.md).
 
-## 1. Sự thật bộ nhớ: mọi đường đọc đều eager
+## 1. Sự thật bộ nhớ: eager hay stream?
 
 | API | Bản chất |
 |---|---|
-| `fs.read` / `fs.read_bytes` | Nạp **toàn bộ** tệp thành `str`/`list[int]` |
-| `fs.read_lines` | **List eager**: đọc cả tệp rồi chia dòng |
+| `fs.read` / `fs.read_bytes` / `fs.read_raw` | Nạp **toàn bộ** tệp, trần **16 MiB** |
+| `fs.read_lines` | **List eager**, trần **16 MiB** |
+| `fs.read_lines_stream(path)` | `Result[stream[str], Error]` kéo lười từng dòng (trần 8 MiB/dòng) |
 | `csv.parse(s)` | Parse **cả chuỗi** (field nhiều dòng cần cả chuỗi) |
+| `csv.stream(path)` | `Result[stream[list[str]], Error]` đọc CSV theo dòng bản ghi |
 | `json.decode_lines(s)` | All-or-nothing: một dòng hỏng là `Err` cả lô |
+| `json.decode_lines_stream(s)` | `Result[stream[Json], Error]` NDJSON từng dòng |
+| `proc.spawn` / `proc.spawn_with` | Stream stdout tiến trình ngoài theo dòng, timeout/kill nhóm |
 | `list.chunk` / `.stream()` | Chỉ chia lô **sau khi** list đã nằm trong RAM |
 
-`fs` **không** có trần 8 MiB (trần này chỉ ở `net.read`/HTTP/stdin). Vì vậy trước khi đọc tệp
-lớn, kiểm `fs.size(path)` và đặt ngưỡng; tệp quá lớn phải chia ở tầng ngoài (split/`head`/DB).
-Nhớ `cap[Dir]`; ghi cần `(write)`:
+Trần `fs` đọc là **16 MiB** (`FS_READ_MAX_BYTES`), không phải 8 MiB (8 MiB là `net.read`/HTTP/
+stdin/trần một dòng stream). Tệp lớn hơn ngưỡng: dùng `fs.read_lines_stream`/`csv.stream`/
+`json.decode_lines_stream` (tiêu thụ lười) hoặc chia ở tầng ngoài (split/`head`/DB). Nhớ
+`cap[Dir]`; ghi cần `(write)`:
 
 ```python
 use std/fs
@@ -92,7 +102,8 @@ fn main(goc: cap[Dir] @ p"." (write)):
 - **Field chứa newline/ dấu phẩy trong ngoặc kép** chỉ đúng khi parse **cả chuỗi**; parse từng
   dòng sẽ vỡ bản ghi nhiều dòng.
 - `csv.encode(rows)` sinh CSV có quote khi cần; BOM chỉ xử lý ở đầu chuỗi.
-- Hiện **chưa có** `csv.read`/`csv.rows`/streaming CSV — tệp lớn phải chia trước.
+- `csv.stream(path)` trả `stream[list[str]]` đọc theo dòng, hợp với tệp lớn; `csv.parse(s)` vẫn
+  là cách parse cả chuỗi khi cần bản ghi nhiều dòng.
 
 ```python
 use std/csv
@@ -169,7 +180,8 @@ fn main():
 | Nhu cầu | Dùng |
 |---|---|
 | Kiểm kích thước trước đọc | `fs.size(path)` |
-| Đọc dòng | `fs.read_lines` (eager) |
+| Đọc dòng | `fs.read_lines` (eager ≤16 MiB) / `fs.read_lines_stream` |
+| CSV/NDJSON lớn | `csv.stream` / `json.decode_lines_stream` |
 | Ghi đè / nối | `fs.write` / `fs.append` |
 | Ghi nhiều dòng | `fs.write_lines` |
 | CSV cả tệp | `csv.parse` / `csv.records` |
@@ -179,7 +191,7 @@ fn main():
 
 Bẫy thường gặp:
 
-- **`fs.read`/`read_lines` nạp cả tệp** — kiểm `fs.size`, chia ở tầng ngoài; `fs` không trần.
+- **`fs.read`/`read_lines` nạp cả tệp và có trần 16 MiB** — kiểm `fs.size` hoặc dùng stream.
 - **Newline cuối**: `lines` bỏ dòng rỗng cuối, `split("\n")` giữ — chọn đúng hàm.
 - **CRLF**: `lines` bóc `\r`, `split` giữ — chuẩn hoá trước khi parse số.
 - **CSV field nhiều dòng** vỡ nếu parse từng dòng — luôn parse cả chuỗi.
