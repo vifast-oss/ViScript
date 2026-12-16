@@ -544,11 +544,18 @@ impl Host for Vm<'_> {
         if method == "show" && args.is_empty() {
             return Ok(Value::Str(recv.show()));
         }
-        Err(Abort::Trap(vis_core::trap::Trap::new(
-            vis_runtime::codes::RT,
-            format!("`{}` không có phương thức `{method}`", recv.show()),
-            span,
-        )))
+        let tn = ten_kieu_value(&recv);
+        Err(Abort::Trap(
+            vis_core::trap::Trap::new(
+                vis_runtime::codes::RT,
+                format!("`{}` không có phương thức `{method}`", recv.show()),
+                span,
+            )
+            .dich(
+                vis_diag::MsgId::NoMethod,
+                [tn.to_string(), method.to_string()],
+            ),
+        ))
     }
 
     fn call(&mut self, f: &Value, args: Vec<Value>, span: Span) -> R<Value> {
@@ -651,11 +658,12 @@ impl Host for Vm<'_> {
         let tn = ten_kieu_value(&recv);
         let key = (tn.clone(), method.to_string());
         let Some(&fi) = self.dyn_methods.get(&key) else {
-            return Err(Abort::Trap(Trap::new(
-                RT,
-                format!("`{tn}` không có phương thức `{method}`"),
-                span,
-            )));
+            return Err(Abort::Trap(
+                Trap::new(RT, format!("`{tn}` không có phương thức `{method}`"), span).dich(
+                    vis_diag::MsgId::NoMethod,
+                    [tn.to_string(), method.to_string()],
+                ),
+            ));
         };
         if !self.dyn_async.contains(&key) {
             return Err(Abort::Trap(Trap::new(

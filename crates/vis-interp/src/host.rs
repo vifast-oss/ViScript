@@ -64,11 +64,18 @@ impl crate::builtin::Host for Interp<'_> {
         if method == "show" && args.is_empty() {
             return Ok(Value::Str(recv.show()));
         }
-        Err(Abort::Trap(vis_core::trap::Trap::new(
-            crate::interp::RT,
-            format!("`{}` không có phương thức `{method}`", recv.show()),
-            span,
-        )))
+        let tn = ten_kieu_value(&recv);
+        Err(Abort::Trap(
+            vis_core::trap::Trap::new(
+                crate::interp::RT,
+                format!("`{}` không có phương thức `{method}`", recv.show()),
+                span,
+            )
+            .dich(
+                vis_diag::MsgId::NoMethod,
+                [tn.to_string(), method.to_string()],
+            ),
+        ))
     }
 
     fn worker_parallel(&self) -> bool {
@@ -91,11 +98,12 @@ impl crate::builtin::Host for Interp<'_> {
     ) -> R<Value> {
         let tn = ten_kieu_value(&recv);
         let Some(sym) = self.mret.sym_theo_ten(&tn, method) else {
-            return Err(Abort::Trap(Trap::new(
-                RT,
-                format!("`{tn}` không có phương thức `{method}`"),
-                span,
-            )));
+            return Err(Abort::Trap(
+                Trap::new(RT, format!("`{tn}` không có phương thức `{method}`"), span).dich(
+                    vis_diag::MsgId::NoMethod,
+                    [tn.to_string(), method.to_string()],
+                ),
+            ));
         };
         if !self.fns.get(&sym).map(|f| f.is_async).unwrap_or(false) {
             return Err(Abort::Trap(Trap::new(
