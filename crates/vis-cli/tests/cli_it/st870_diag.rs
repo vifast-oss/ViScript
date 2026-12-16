@@ -778,3 +778,59 @@ fn st1233_ket_qua_task_khong_sendable_lang() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn st1236_assertdiff_lang_moi_ho() {
+    let d = tmp_dir("assertdiff-lang");
+    let cases: [(&str, &str, &str, &str); 5] = [
+        (
+            "list",
+            "fn main():\n    assert_eq([1, 2, 3], [1, 2])\n",
+            "left length 3 ≠ right length 2",
+            "độ dài trái 3 ≠ phải 2",
+        ),
+        (
+            "map",
+            "fn main():\n    assert_eq({a: 1}, {a: 1, b: 2})\n",
+            "missing on the left",
+            "thiếu ở trái",
+        ),
+        (
+            "record",
+            "type P:\n    x: int\n    y: int\n\nfn main():\n    assert_eq({x: 1, y: 2}, {x: 1, y: 3})\n",
+            "left = 2, right = 3",
+            "trái = 2, phải = 3",
+        ),
+        (
+            "bytes",
+            "fn main():\n    assert_eq(b\"ab\", b\"ac\")\n",
+            "bytes differ from position 1",
+            "bytes khác từ vị trí 1",
+        ),
+        (
+            "ne",
+            "fn main():\n    assert_ne([1, 2], [1, 2], \"khac\")\n",
+            "assert_ne failed: khac: left == right = [1, 2]",
+            "assert_ne thất bại: khac: trái == phải = [1, 2]",
+        ),
+    ];
+    for (nhan, src, en_sub, vi_sub) in cases {
+        let p = d.join(format!("{nhan}.vis"));
+        std::fs::write(&p, src).expect("ghi");
+        let path = p.to_str().unwrap();
+        let vi = vis(&["run", "--no-cache", path]);
+        assert_eq!(vi.0, 101, "{nhan} vi: {vi:?}");
+        assert!(vi.2.contains(vi_sub), "{nhan} vi: {vi:?}");
+        let en = vis(&["run", "--no-cache", "--lang", "en", path]);
+        assert_eq!(en.0, 101, "{nhan} en: {en:?}");
+        assert!(en.2.contains(en_sub), "{nhan} en: {en:?}");
+        assert!(
+            !en.2.contains("tại $") && !en.2.contains("thất bại") && !en.2.contains("trái"),
+            "{nhan} en còn Việt: {en:?}"
+        );
+        // Parity hai engine: interp cho cùng stderr (payload dùng chung một hiện thực).
+        let en_i = vis(&["run", "--no-cache", "--interp", "--lang", "en", path]);
+        assert_eq!(en_i, en, "{nhan} interp≠VM en");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

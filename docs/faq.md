@@ -128,7 +128,7 @@ thì `vis explain --search <từ khoá>` tìm theo câu mô tả (vi/en/ja/zh/ko
 
 Có, nhưng **chỉ cho sổ mã**: `vis explain VS0412 --lang en|ja|zh|ko|all` (hoặc đặt `VIS_LANG=en`).
 Khuyến nghị: giữ **mã ổn định**, dịch **mẫu câu có tham số**. Chẩn đoán biên dịch/runtime mới dịch
-các mẫu đã có `MsgId` (35 mẫu; 68 điểm phát runtime theo `docs/cli.md`), phần còn lại khi non-Vi dùng câu ngắn sổ mã (mất chi tiết), còn `vi` giữ câu tiếng Việt gốc —
+các mẫu đã có `MsgId` (36 mẫu; 69 điểm phát runtime theo `docs/cli.md`), phần còn lại khi non-Vi dùng câu ngắn sổ mã (mất chi tiết), còn `vi` giữ câu tiếng Việt gốc —
 lý do ổn định thông điệp/golden và lộ trình ở [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md). Mã `VSxxxx` không đổi theo ngôn ngữ, nên script
 của bạn có thể bắt mã thay vì so chuỗi. `vis check --json` còn phát `suggestion`
 (`title`/`replacement`/vị trí) khi có gợi ý sửa máy đọc được — script/editor dùng trực tiếp,

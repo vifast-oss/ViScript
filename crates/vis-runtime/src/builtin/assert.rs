@@ -404,7 +404,13 @@ pub fn assert_ne_builtin(args: &[Value], span: Span) -> R<Value> {
             s.push_str(&format!(": {m}"));
         }
         s.push_str(&format!(": trái == phải = {}", args[0].show()));
-        Err(trap(RT, s, span))
+        Err(trap_dich(
+            RT,
+            s,
+            span,
+            vis_diag::MsgId::AssertDiff,
+            diff_args("assert_ne", msg.unwrap_or(""), &args[0].show(), &[], false),
+        ))
     }
 }
 

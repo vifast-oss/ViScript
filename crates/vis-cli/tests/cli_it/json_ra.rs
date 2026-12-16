@@ -407,3 +407,21 @@ fn check_json_dedup_tap_khong_doi() {
     assert_eq!(o, mong);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1236** — JSON của `assert_eq` chỉ chứa dòng header (đa dòng bị cắt ở `chan_doan`).
+#[test]
+fn test_json_assert_eq_header_hai_ngon_ngu() {
+    let d = tam("assert-eq-json");
+    ghi(&d, "a.vis", "test fn a():\n    assert_eq([1, 2], [1, 3])\n");
+    let mong_vi = "{\"total\":1,\"ok\":0,\"failed\":1,\"cases\":[{\"name\":\"a\",\"ok\":false,\"message\":\"VS0501 assert_eq thất bại: trái ≠ phải\"}]}\n";
+    let (c1, o1, e1) = ca_test(&d, &[]);
+    assert_eq!(c1, 1, "{e1}");
+    assert_eq!(e1, "");
+    assert_eq!(o1, mong_vi);
+    let mong_en = "{\"total\":1,\"ok\":0,\"failed\":1,\"cases\":[{\"name\":\"a\",\"ok\":false,\"message\":\"VS0501 assert_eq failed: left ≠ right\"}]}\n";
+    let (c2, o2, e2) = ca_test(&d, &["--lang", "en"]);
+    assert_eq!(c2, 1, "{e2}");
+    assert_eq!(e2, "");
+    assert_eq!(o2, mong_en);
+    let _ = std::fs::remove_dir_all(&d);
+}
