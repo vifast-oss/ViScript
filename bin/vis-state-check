@@ -100,7 +100,7 @@ def max_src(root: Path) -> tuple[int, str, int] | None:
         except OSError:
             continue
         if n > mx:
-            mx, mf = n, str(p.relative_to(root))
+            mx, mf = n, p.relative_to(root).as_posix()
         if n > 1000:
             over += 1
     return mx, mf, over
