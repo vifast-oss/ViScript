@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+use std/str
+
+fn main():
+    print(str.trim("  ViScript  "))
+    print("Vis".upper(), "VIS".lower())
+    print("a,b,c".split(","))
+    print(["a", "b"].join("-"))
+    print("baNaNa".replace("Na", "X"))
+    print("ViScript".find("Sc"))

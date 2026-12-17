@@ -52,7 +52,9 @@ HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 ALLOW_COUNT = 5
 # **ST-309**: `docs/SPEC.md` thêm 7 khối `vis` (ví dụ tổng hợp ở Phụ lục B) — nâng ngưỡng
 # 24 → 31 theo đúng số khối mới. Đây là thay đổi **có chủ ý** của ST-309; mọi ngưỡng khác giữ nguyên.
-BLOCK_COUNT = 31
+# **ST-1232 (VD-929)**: đợt viết lại tài liệu sau v0.8.0 chuyển 6 khối ví dụ sang ```vis trong
+# `docs/xu-ly-tu-python.md` (trước là ```python) — nâng 31 → 37 kèm 6 fixture `--regen` tương ứng.
+BLOCK_COUNT = 37
 VISH_COUNT = 2
 QD_COUNT = 12
 

@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+fn main():
+    let ten = "An"
+    var tuoi = 20
+    tuoi += 1
+    let co: int? = None
+    print("Xin chào, {ten}! tuoi={tuoi}")
+    print(co, true, false)

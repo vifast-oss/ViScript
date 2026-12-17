@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+type Diem:
+    x: int
+    y: int
+
+impl Diem:
+    fn tong(self) -> int:
+        self.x + self.y
+
+fn cong(a: int, b: int) -> int:
+    a + b
+
+fn main():
+    print(cong(2, 3), Diem(x: 1, y: 2).tong())
+    print([1, 2].map(x => x * 10))
