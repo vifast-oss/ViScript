@@ -82,19 +82,17 @@ pub fn install_from_dir(
     let src_sums = src_dir.join("SHA256SUMS");
     let vis_sha256 = if src_sums.is_file() {
         let da_xac_thuc = sha::verify_dir_sums(src_dir)?;
-        let rel = src_vis
-            .strip_prefix(src_dir)
-            .unwrap_or(&src_vis)
-            .to_string_lossy()
-            .replace('\\', "/");
-        let rel_root = vis_name.clone();
-        let rel_bin = format!("bin/{vis_name}");
-        let co_vis = da_xac_thuc
-            .iter()
-            .any(|n| n == &rel || n == &rel_root || n == &rel_bin);
+        // **ST-1264**: phải phủ ĐÚNG binary đã chọn (gốc hoặc bin/), không chấp nhận
+        // SHA256SUMS chỉ phủ đường dẫn khác rồi cài binary chưa xác thực.
+        let expected = if layout_bin {
+            format!("bin/{vis_name}")
+        } else {
+            vis_name.clone()
+        };
+        let co_vis = da_xac_thuc.iter().any(|n| n == &expected);
         if !co_vis {
             return Err(format!(
-                "visup: SHA256SUMS trong `{}` không phủ binary vis `{rel}`",
+                "visup: SHA256SUMS trong `{}` không phủ binary vis `{expected}`",
                 src_dir.display()
             ));
         }

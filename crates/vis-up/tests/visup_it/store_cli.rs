@@ -408,6 +408,26 @@ fn a3_sha256sums_chan_colon_va_phai_phu_vis_binary() {
         ],
     );
     assert_ne!(c, 0, "SHA256SUMS không phủ vis phải bị từ chối: {e}");
+
+    // **ST-1264**: SHA256SUMS chỉ phủ bin/vis nhưng root vis được chọn => phải từ chối.
+    let decoy = home.join("src-decoy");
+    std::fs::create_dir_all(decoy.join("bin")).unwrap();
+    std::fs::write(decoy.join(vis_name), b"fake-root-vis\n").unwrap();
+    std::fs::write(decoy.join("bin").join(vis_name), b"fake-bin-vis\n").unwrap();
+    let rel = format!("bin/{vis_name}");
+    std::fs::write(decoy.join("SHA256SUMS"), make_sums(&decoy, &[&rel])).unwrap();
+    let (c, _o, e) = run_visup(
+        &home,
+        &[
+            "toolchain",
+            "install",
+            "9.9.7",
+            "--from-dir",
+            decoy.to_str().unwrap(),
+        ],
+    );
+    assert_ne!(c, 0, "decoy root vis phải bị từ chối: {e}");
+    assert!(e.contains("không phủ binary vis"), "{e}");
     let _ = std::fs::remove_dir_all(&home);
 }
 

@@ -207,9 +207,25 @@ pub fn khoa_nhung_tu(v: &str) -> Vec<String> {
         .collect()
 }
 
+/// **ST-1264** — marker cố định chỉ được nhúng khi build có `VISUP_EMBEDDED_PUBKEY`, để công
+/// cụ phát hành kiểm binary thật không phải chỉ grep chuỗi format `(+embedded-key`.
+const DAU_NHUNG: &str = match option_env!("VISUP_EMBEDDED_PUBKEY") {
+    Some(_) => "VISUP_EMBEDDED_KEY_PRESENT_V1",
+    None => "",
+};
+
+/// Có khoá nhúng lúc build không (dùng marker nhị phân cho release-assets).
+#[inline(never)]
+pub fn co_khoa_nhung() -> bool {
+    !std::hint::black_box(DAU_NHUNG).is_empty()
+}
+
 /// **ST-1256** — dấu vân tay khoá nhúng để quan sát được ở `--version` (8 hex đầu của khoá
 /// nhúng hợp lệ đầu tiên); `None` khi build không nhúng. Chỉ để audit, không phải quyết định tin cậy.
 pub fn khoa_nhung_dau() -> Option<String> {
+    if !co_khoa_nhung() {
+        return None;
+    }
     let v = option_env!("VISUP_EMBEDDED_PUBKEY")?;
     khoa_nhung_tu(v).first().map(|k| k[..8].to_string())
 }

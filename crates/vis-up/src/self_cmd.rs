@@ -5,6 +5,14 @@ use crate::{archive, home, manifest, net, settings, sha, sig, store};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+/// **ST-1264** — ghi cache/kênh nguyên tử, từ chối đích symlink để không ghi xuyên link.
+fn ghi_cache_an_toan(path: &Path, data: &[u8]) -> std::io::Result<()> {
+    if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        std::fs::create_dir_all(parent)?;
+    }
+    vis_core::host::fsio::ghi_tep_atomic_voi_quyen(path, data, None, true, true)
+}
+
 /// **ST-835 (`VD-860`)** — tên kênh hợp lệ cho `visup update` (không phải số phiên bản).
 pub fn la_ten_kenh(spec: &str) -> bool {
     matches!(spec, "stable" | "beta" | "nightly")
@@ -127,7 +135,8 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
     if store::verify_installed(&home, &manifest.version).is_ok() {
         let ch_dir = home.join("channels");
         let _ = std::fs::create_dir_all(&ch_dir);
-        let _ = std::fs::write(ch_dir.join(&spec), format!("{}\n", manifest.version));
+        let data = format!("{}\n", manifest.version);
+        let _ = ghi_cache_an_toan(&ch_dir.join(&spec), data.as_bytes());
         println!("visup: {} đã là bản mới nhất ({})", spec, manifest.version);
         return ExitCode::SUCCESS;
     }
@@ -187,7 +196,7 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
             );
             return ExitCode::from(1);
         }
-        if let Err(e) = std::fs::write(&archive_path, &ar_resp.body) {
+        if let Err(e) = ghi_cache_an_toan(&archive_path, &ar_resp.body) {
             eprintln!("visup: không ghi cache `{}`: {e}", archive_path.display());
             return ExitCode::from(1);
         }
@@ -200,7 +209,8 @@ pub fn cmd_update(args: &[String]) -> ExitCode {
             let ch_dir = home.join("channels");
             let _ = std::fs::create_dir_all(&ch_dir);
             let ch_path = ch_dir.join(&channel_name);
-            let _ = std::fs::write(&ch_path, format!("{ver}\n"));
+            let data = format!("{ver}\n");
+            let _ = ghi_cache_an_toan(&ch_path, data.as_bytes());
             // nếu spec là default channel, cũng ok; giữ default như cũ
             let _ = spec_resolved;
             println!(
@@ -303,7 +313,8 @@ pub fn cai_online(
         let ch = home.join("channels");
         let _ = std::fs::create_dir_all(&ch);
         if la_ten_kenh(spec) {
-            let _ = std::fs::write(ch.join(spec), format!("{}\n", manifest.version));
+            let data = format!("{}\n", manifest.version);
+            let _ = ghi_cache_an_toan(&ch.join(spec), data.as_bytes());
         }
         if st.default_toolchain.is_none() {
             let mut st2 = st.clone();
@@ -355,14 +366,15 @@ pub fn cai_online(
                 t.vis.sha256
             ));
         }
-        std::fs::write(&archive_path, &ar.body)
+        ghi_cache_an_toan(&archive_path, &ar.body)
             .map_err(|e| format!("visup: không ghi cache `{}`: {e}", archive_path.display()))?;
     }
     store::install_from_archive(home, &manifest.version, &archive_path, true)?;
     if la_ten_kenh(spec) {
         let ch = home.join("channels");
         let _ = std::fs::create_dir_all(&ch);
-        let _ = std::fs::write(ch.join(spec), format!("{}\n", manifest.version));
+        let data = format!("{}\n", manifest.version);
+        let _ = ghi_cache_an_toan(&ch.join(spec), data.as_bytes());
     }
     if st.default_toolchain.is_none() {
         let mut st2 = st.clone();
@@ -838,4 +850,34 @@ pub fn cmd_cache(args: &[String]) -> ExitCode {
     }
     println!("visup: đã dọn cache (downloads/, tmp/)");
     ExitCode::SUCCESS
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ghi_cache_an_toan;
+
+    #[test]
+    fn st1264_ghi_cache_tu_choi_symlink_va_giu_nan_nhan() {
+        let d = std::env::temp_dir().join(format!("visup-cache-sym-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let regular = d.join("cache.bin");
+        ghi_cache_an_toan(&regular, b"mot").unwrap();
+        ghi_cache_an_toan(&regular, b"hai").unwrap();
+        assert_eq!(std::fs::read(&regular).unwrap(), b"hai");
+        #[cfg(unix)]
+        {
+            let victim = d.join("victim.txt");
+            std::fs::write(&victim, b"VICTIM").unwrap();
+            let link = d.join("link.bin");
+            std::os::unix::fs::symlink(&victim, &link).unwrap();
+            assert!(ghi_cache_an_toan(&link, b"DOC").is_err());
+            assert_eq!(std::fs::read(&victim).unwrap(), b"VICTIM");
+            assert!(std::fs::symlink_metadata(&link)
+                .unwrap()
+                .file_type()
+                .is_symlink());
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }

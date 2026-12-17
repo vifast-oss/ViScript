@@ -772,7 +772,17 @@ try:
             _real = _mg[:4] == b'\x7fELF' or _mg in (b'\xfe\xed\xfa\xce', b'\xfe\xed\xfa\xcf',
                                                        b'\xce\xfa\xed\xfe', b'\xcf\xfa\xed\xfe',
                                                        b'\xca\xfe\xba\xbe') or _mg[:2] == b'MZ'
-            if _real and b'(+embedded-key ' in _vb:
+            # Literal format `(+embedded-key ` luôn có trong binary; dấu nhúng thật là marker
+            # ST-1264 hoặc `--version` của binary host chạy được báo fingerprint.
+            _has_key = b'VISUP_EMBEDDED_KEY_PRESENT_V1' in _vb
+            if _real and _vis == runnable:
+                try:
+                    _vo = subprocess.check_output([_vis, '--version'], text=True).strip()
+                except Exception:
+                    _vo = ''
+                if '(+embedded-key ' in _vo:
+                    _has_key = True
+            if _real and _has_key:
                 fail(f'visup thật {os.path.basename(_vis)} có khoá nhúng nhưng thiếu --sign (phát hành bắt buộc ký; dùng --sign + VISUP_SIGN_KEY_FILE)')
     twelve = sorted(f for f in os.listdir(tmp))
     sums = ''.join(f'{sha256_file(os.path.join(tmp, f))}  {f}\n' for f in twelve)

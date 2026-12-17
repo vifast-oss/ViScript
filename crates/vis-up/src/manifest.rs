@@ -128,6 +128,41 @@ fn parse_version(v: &str) -> Option<([u64; 3], Option<String>)> {
     Some((nums, pre))
 }
 
+/// So sánh định danh prerelease theo SemVer: số so theo giá trị, số < chữ, tập ngắn hơn
+/// thấp hơn khi các phần trước bằng nhau.
+fn so_sanh_dinh_danh_pre(a: &str, b: &str) -> std::cmp::Ordering {
+    let so_a = a.bytes().all(|c| c.is_ascii_digit());
+    let so_b = b.bytes().all(|c| c.is_ascii_digit());
+    match (so_a, so_b) {
+        (true, true) => {
+            let xa = a.trim_start_matches('0');
+            let xb = b.trim_start_matches('0');
+            xa.len().cmp(&xb.len()).then_with(|| xa.cmp(xb))
+        }
+        (true, false) => std::cmp::Ordering::Less,
+        (false, true) => std::cmp::Ordering::Greater,
+        (false, false) => a.cmp(b),
+    }
+}
+
+fn so_sanh_pre(a: &str, b: &str) -> std::cmp::Ordering {
+    let mut ia = a.split('.');
+    let mut ib = b.split('.');
+    loop {
+        match (ia.next(), ib.next()) {
+            (None, None) => return std::cmp::Ordering::Equal,
+            (None, Some(_)) => return std::cmp::Ordering::Less,
+            (Some(_), None) => return std::cmp::Ordering::Greater,
+            (Some(x), Some(y)) => {
+                let o = so_sanh_dinh_danh_pre(x, y);
+                if o != std::cmp::Ordering::Equal {
+                    return o;
+                }
+            }
+        }
+    }
+}
+
 /// So sánh SemVer-lite (F5): trả `Some(Ordering)` khi cả hai hợp lệ.
 pub fn so_sanh_version(a: &str, b: &str) -> Option<std::cmp::Ordering> {
     let (na, pa) = parse_version(a)?;
@@ -140,7 +175,7 @@ pub fn so_sanh_version(a: &str, b: &str) -> Option<std::cmp::Ordering> {
         (None, None) => std::cmp::Ordering::Equal,
         (Some(_), None) => std::cmp::Ordering::Less, // pre-release < release
         (None, Some(_)) => std::cmp::Ordering::Greater,
-        (Some(a), Some(b)) => a.cmp(&b),
+        (Some(a), Some(b)) => so_sanh_pre(&a, &b),
     })
 }
 
@@ -346,5 +381,13 @@ mod tests {
             so_sanh_version("1.2.3", "1.2.3"),
             Some(std::cmp::Ordering::Equal)
         );
+        // **ST-1264**: định danh prerelease số so theo giá trị (SemVer), không lexicographic.
+        assert!(la_ha_cap("1.0.0-rc.2", "1.0.0-rc.10"));
+        assert!(!la_ha_cap("1.0.0-rc.10", "1.0.0-rc.2"));
+        assert!(la_ha_cap("1.0.0-alpha.2", "1.0.0-alpha.10"));
+        assert!(la_ha_cap("1.0.0-1", "1.0.0-alpha"));
+        assert!(!la_ha_cap("1.0.0-alpha", "1.0.0-1"));
+        assert!(!la_ha_cap("1.0.0-rc1", "1.0.0-rc1"));
+        assert!(la_ha_cap("1.0.0-rc1.2", "1.0.0-rc1.10"));
     }
 }
