@@ -57,9 +57,10 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>Quick reference &amp; standard library</h1>
-<p class="lede">For while you write code: concise syntax, error codes, and all <strong>461 functions across 29 modules</strong> of ViScript 0.8.0 (released 2026-12-17). Type in the filter to search fast.</p>
+<p class="lede">This reference summarizes core syntax and lists the complete standard library for <strong>ViScript 0.8.0</strong> (released 2026-12-17): <strong>461 functions across 29 modules</strong> (<code>API-STD = 461</code>). It is intended for quick lookup while coding; see <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a> for the full specification.</p>
 <div class="api-tools"><label class="field-label" for="apiFilter">Search functions or modules</label><input id="apiFilter" type="search" placeholder="e.g. json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">461 functions / 29 modules</span></div>
-<section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">Syntax in 2 minutes</h2>
+<section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. Syntax summary</h2>
+<p class="note">The snippets below illustrate common syntax and can be run directly in the Playground.</p>
 <h3>Printing and variables</h3>
 <pre class="code"><code>let name = &quot;friend&quot;
 print(&quot;Hello, {name}!&quot;)
@@ -135,8 +136,8 @@ fn main():
 vis explain VS0412   # explains an error code
 vis run x.vis        # runs on the VM</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">Standard library - 29 modules, 461 functions</h2>
-<p>The signatures below are generated from <code>agent/API-STD.txt</code> at <code>v0.8.0</code> (<code>API-STD = 461</code> functions / 29 modules; the <code>v0.4.0</code> release froze 318 functions). Click a module to expand it; type in the filter to show only matching functions. Full specifications and examples live in the <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> and the <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. Standard library (29 modules, 461 functions)</h2>
+<p>The signatures below are generated from <code>agent/API-STD.txt</code> at <code>v0.8.0</code> (<code>API-STD = 461</code> functions / 29 modules; historical reference: <code>v0.4.0</code> froze 318 functions). Expand a module to inspect its API; use the filter to locate functions by name/module. For conventions and full examples, see the <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> and the <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
 <div class="api-groups">
 <details class="api-group" data-module="std.args" id="std-args">
 <summary><span>std.args</span><small>2 functions</small></summary>

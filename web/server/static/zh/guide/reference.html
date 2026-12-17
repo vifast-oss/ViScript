@@ -58,9 +58,10 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>快速参考与标准库</h1>
-<p class="lede">写代码时随手查阅：精简语法、错误码，以及 ViScript 0.8.0（2026-12-17 发布）的<strong>29 个模块共 461 个函数</strong>。在筛选框中输入即可快速搜索。</p>
+<p class="lede">本文档概述 <strong>ViScript 0.8.0</strong>（2026-12-17 发布）的核心语法，并列出标准库全部 <strong>29 个模块、461 个函数</strong>（<code>API-STD = 461</code>）。本文面向编码过程中的快速查阅；完整规范请参见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>。</p>
 <div class="api-tools"><label class="field-label" for="apiFilter">搜索函数或模块</label><input id="apiFilter" type="search" placeholder="例如 json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">461 个函数 / 29 个模块</span></div>
-<section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">2 分钟语法</h2>
+<section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. 语法摘要</h2>
+<p class="note">以下片段展示常用语法，可直接在 Playground 中运行。</p>
 <h3>打印与变量</h3>
 <pre class="code"><code>let name = &quot;朋友&quot;
 print(&quot;你好，{name}！&quot;)
@@ -136,8 +137,8 @@ fn main():
 vis explain VS0412   # 解释某个错误码
 vis run x.vis        # 在 VM 上运行</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">标准库 - 29 个模块，461 个函数</h2>
-<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.8.0</code>（<code>API-STD = 461</code> 个函数 / 29 个模块；<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）生成。点击模块即可展开；在筛选框中输入可只显示匹配的函数。完整规范与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 标准库（29 个模块，461 个函数）</h2>
+<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.8.0</code> 生成（<code>API-STD = 461</code> 个函数 / 29 个模块；历史参考：<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）。点击模块展开查看 API；在筛选框中输入可按函数/模块名定位。完整约定与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
 <div class="api-groups">
 <details class="api-group" data-module="std.args" id="std-args">
 <summary><span>std.args</span><small>2 个函数</small></summary>
