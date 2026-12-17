@@ -29,6 +29,9 @@ def resolve_bin() -> str:
     explicit = os.environ.get("VIS")
     if explicit:
         p = Path(explicit)
+        # MSYS/Windows: `bin/vis-dev` truyền đường dẫn không `.exe`; Python không tự thêm như bash.
+        if not p.is_file() and os.name == "nt" and not p.suffix:
+            p = p.with_name(p.name + ".exe")
         if not p.is_file():
             raise SystemExit(f"web-lessons: không thấy binary {p}")
         return str(p)
