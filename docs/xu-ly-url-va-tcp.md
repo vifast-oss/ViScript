@@ -168,7 +168,7 @@ Chạy chương trình với quyền đã khai báo trong chữ ký `main`, ho�
 - `net.read(h, n, timeout_ms)` đọc tối đa `n` byte, giới hạn trên là 8 MiB. Hàm có thể trả về chuỗi ngắn hơn `n` byte (đây không phải lỗi). Nếu `n` âm hoặc vượt giới hạn, hàm trả `Err`.
 - Khi gặp EOF, `net.read` trả `Ok("")`.
 - Dữ liệu byte không phải UTF-8 hợp lệ được chuyển đổi theo cơ chế lossy khi trả về chuỗi.
-- `net.connect` dùng timeout mặc định 1000 ms. `net.accept_timeout(h, 0)` chờ vô hạn. `net.write` không nhận tham số timeout từ người gọi nhưng có deadline nội bộ 5 giây.
+- `net.connect` dùng timeout mặc định 1000 ms. `net.accept_timeout(h, 0)` chờ vô hạn. `net.write` không nhận tham số timeout từ người gọi.
 - Không có API half-close; hãy đóng kết nối bằng `net.close` và đóng listener bằng `net.close_listen`.
 - Lỗi mạng/timeout được trả về như `Err` dữ liệu. Thiếu host hoặc thiếu `cap[Net]` gây trap `VS0604`.
 - Với IPv6, phải dùng dạng có ngoặc vuông, ví dụ `[::1]:8080`.
@@ -177,6 +177,6 @@ Chạy chương trình với quyền đã khai báo trong chữ ký `main`, ho�
 ## Tham chiếu
 
 - Tài liệu HTTP mức ứng dụng: `docs/xu-ly-http.md`
-- Tài liệu tổng quan thư viện chuẩn: `docs/stdlib.md`
+- Tài liệu tổng quan thư viện chuẩn: `docs/thu-vien-chuan.md`
 - Mã nguồn tham chiếu hành vi `std/url`: `crates/vis-runtime/src/stdlib/dispatch/url.rs`, `crates/vis-http/src/url.rs`
 - Mã nguồn tham chiếu hành vi `std/net`: `crates/vis-runtime/src/stdlib/fs_net/dispatch.rs`, `crates/vis-host-native/src/net.rs`
