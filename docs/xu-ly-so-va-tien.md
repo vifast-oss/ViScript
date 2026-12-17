@@ -1,18 +1,42 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý số và tiền thực hành
+# Xử lý số và tiền trong ViScript
 
-`int` là số nguyên 64-bit (tràn ⇒ **trap** `VS0507`), `float` là IEEE-754, `percent` là tỉ lệ
-lưu dạng `float` (`50pct` = 0.5). Trang này chốt cách chọn kiểu cho tiền, làm tròn, chia dư,
-phần trăm, parse chuỗi và các bẫy `NaN`/tràn.
+## Mục tiêu
 
-## 1. Chọn kiểu: tiền dùng `int`
+Tài liệu này trình bày một cách có hệ thống các quy ước về kiểu số, phép toán, làm tròn, chuyển đổi và xử lý trường hợp biên trong ViScript, với trọng tâm là các bài toán thực hành liên quan đến tiền tệ và dữ liệu số. Mục tiêu là giúp người đọc lựa chọn kiểu dữ liệu phù hợp, hiểu rõ ngữ nghĩa tính toán và tránh các sai lệch thường gặp.
 
-- **Tiền** nên lưu `int` theo đơn vị nhỏ (đồng/xu) để tránh sai số nhị phân; chỉ đổi sang
-  `float` khi hiển thị và làm tròn tường minh.
-- `float` cho đo lường/thống kê; `percent` cho tỉ lệ (`10pct`, `50pct`).
-- `/` **luôn** trả `float` (kể cả `int / int`); `//` là chia lấy nguyên, `%` là dư.
-- `+ - *` và **so sánh** trộn `int`/`float` **được phép**, kết quả `float` (`1 + 1.0 == 2.0`);
-  chỉ `//`/`%` đòi **cả hai** `int` (`1.5 % 2.0` ⇒ `VS0414`).
+## Phạm vi
+
+Nội dung áp dụng cho ViScript phiên bản 0.8.0 và tập trung vào các thành phần sau:
+
+- Các kiểu số cơ sở: `int`, `float`, `percent` và kiểu `size`.
+- Các phép toán số học, so sánh và quy tắc làm tròn liên quan.
+- Các hàm chuyển đổi và định dạng trong `std/str` cùng các hàm tính toán trong `std/math`, `std/list`.
+- Các tình huống biên như tràn số, chia cho 0, `NaN`/`inf` và sai khác biểu diễn số thực.
+
+Bảng tóm tắt lựa chọn nhanh:
+
+| Nhu cầu | Cách tiếp cận khuyến nghị |
+|---|---|
+| Biểu diễn tiền | Dùng `int` theo đơn vị nhỏ nhất, chỉ định dạng khi hiển thị |
+| Chia lấy nguyên / lấy dư | Dùng `//` và `%` |
+| Làm tròn theo ngữ nghĩa số học | Dùng `math.round` / `floor` / `ceil` / `trunc` |
+| Định dạng chuỗi thập phân cố định | Dùng `str.to_fixed(f, n)` |
+| Biểu diễn tỉ lệ | Dùng `percent` (ví dụ `10pct`) |
+| Ước số / bội số / kiểm tra nguyên tố | Dùng `math.gcd` / `math.lcm` / `math.is_prime` |
+| Trung bình / độ lệch chuẩn | Dùng `list.mean` / `list.stdev` (trả `Option`) |
+
+## Mô hình kiểu số và đơn vị
+
+### Số nguyên, số thực và tỉ lệ phần trăm
+
+- `int` là số nguyên có dấu 64-bit. Khi phép toán trên `int` vượt miền biểu diễn, chương trình phát sinh lỗi bẫy tràn (`VS0507`).
+- `float` là số thực dấu phẩy động theo chuẩn IEEE-754.
+- `percent` biểu diễn tỉ lệ và được lưu nội bộ dưới dạng `float` (ví dụ `50pct` tương ứng `0.5`). Giá trị `percent` có thể tham gia cộng/so sánh với `float` (chẳng hạn `50pct == 0.5`) và khi in ra giữ dạng phần trăm (ví dụ `30pct`).
+
+### Khuyến nghị biểu diễn tiền
+
+Đối với tiền tệ, nên dùng `int` theo đơn vị nhỏ nhất (đồng, xu) để tránh sai số nhị phân của `float`. Chỉ chuyển sang `float` tại bước hiển thị, và việc làm tròn phải được thực hiện một cách tường minh theo quy tắc nghiệp vụ.
 
 ```python
 fn main():
@@ -24,13 +48,45 @@ fn main():
     print(10pct * 99999)
 ```
 
-## 2. Làm tròn: `math.round` khác `str.to_fixed`
+### Kiểu `size` (kích thước theo byte)
 
-- `math.round(f)` trả `float`, làm tròn **nửa ra xa 0** (`2.5 → 3`, `-2.5 → -3`).
-- `str.to_fixed(f, n)` trả `Result[str, Error]`, `n ∈ 0..=17`, luôn dùng dấu **chấm**, làm
-  tròn **nửa-chẵn** với ca đúng `.5`; còn `2.675` thực tế nhỏ hơn `2.675` trong nhị phân nên
-  ra `"2.67"` (không phải `2.68`).
-- Muốn chuỗi tiền theo kiểu Việt Nam, thay `.` bằng `,` sau `to_fixed`.
+- `size` lưu số byte nguyên (`i64`), không lưu phần thập phân.
+- Hậu tố thang đo chỉ áp dụng cho literal: `kb` = 1000, `kib` = 1024. Khi hiển thị, giá trị luôn được quy về thang thập phân `b`, `kb`, `mb`, `gb`, `tb`.
+- Các phép `+ - * / %` trên `size` được thực hiện trên số byte nguyên, do đó không phát sinh làm tròn theo từng bước. Việc làm tròn chỉ xảy ra khi in/hiển thị (tối đa 2 chữ số lẻ, làm tròn nửa lên bằng số nguyên). Vì vậy, tổng hợp nhiều số hạng vẫn chính xác đến từng byte; sai lệch (nếu có) chỉ xuất hiện ở lần hiển thị cuối.
+- So sánh/đẳng thức trên `size` cũng dựa trên số byte gốc (ví dụ `1kib == 1024b`).
+- Trộn `size` với `int` trong phép toán là lỗi kiểu (`VS0414`); tràn `i64` gây bẫy `VS0507`; chia cho 0 gây bẫy `VS0502`.
+
+```python
+fn main():
+    let tong = 1kib + 1kb + 500b
+    print(tong)                  # 2.52kb (2524 byte)
+    print(tong == 2524b)         # true — so sánh trên byte gốc
+    let nho = 999b + 1b
+    print(nho)                   # 1kb
+    print(1kb * 1000 == 1mb)     # true — 1.000.000 byte chính xác
+```
+
+Lưu ý về hiển thị: một giá trị như `999995b` có thể được in là `1000kb` (không tự chuyển đơn vị lên `1mb`); con số hiển thị đã được làm tròn, trong khi giá trị lưu trong biến vẫn là số byte nguyên chính xác.
+
+## Phép toán và quy tắc làm tròn
+
+### Phép chia, chia lấy nguyên và lấy dư
+
+- Toán tử `/` luôn trả về `float`, kể cả khi cả hai toán hạng là `int`.
+- Toán tử `//` là chia lấy nguyên; `%` là phép lấy dư.
+- Các phép `+ - *` và phép so sánh cho phép trộn `int`/`float`, kết quả là `float` (ví dụ `1 + 1.0 == 2.0`).
+- Riêng `//` và `%` yêu cầu cả hai toán hạng đều là `int`; ví dụ `1.5 % 2.0` là lỗi kiểu (`VS0414`).
+
+Với số âm, `//` làm tròn xuống: `-7 // 2 = -4`, `-7 % 2 = 1`, `7 % -2 = -1`.
+
+### Làm tròn số học và định dạng chuỗi
+
+Hai cơ chế làm tròn thường gặp có ngữ nghĩa khác nhau:
+
+- `math.round(f)` trả về `float` và làm tròn nửa ra xa 0 (`2.5 → 3.0`, `-2.5 → -3.0`).
+- `str.to_fixed(f, n)` trả về `Result[str, Error]`, với `n` trong khoảng `0..=17`, luôn dùng dấu chấm thập phân. Hàm làm tròn theo cơ chế nửa-chẵn (half-to-even) trên các trường hợp `.5` chính xác; tuy nhiên do biểu diễn nhị phân của `f64`, một giá trị như `2.675` có thể được biểu diễn nhỏ hơn `2.675` và cho kết quả `"2.67"`.
+
+Khi cần chuỗi tiền theo quy ước dùng dấu phẩy thập phân, có thể thay dấu `.` bằng `,` sau khi gọi `to_fixed`.
 
 ```python
 use std/math
@@ -45,11 +101,9 @@ fn main():
             Err(e): print(e.message)
 ```
 
-## 3. Phần trăm và cắt cụt
+### Phần trăm và quy tắc cắt cụt
 
-`50pct` lưu 0.5; cộng/so sánh được với `float` (`50pct == 0.5`), in ra dạng `30pct`.
-`percent * int` **cắt cụt** phần lẻ, không làm tròn: `10pct * 99999 = 9999`. Với tiền, hãy
-tính bằng `int` rồi làm tròn theo quy tắc của bạn.
+`percent` lưu tỉ lệ dưới dạng `0.5` cho `50pct`. Phép nhân `percent * int` cắt cụt phần lẻ (không làm tròn), ví dụ `10pct * 99999 = 9999`. Với bài toán tiền, nên tính trên `int` và áp dụng quy tắc làm tròn nghiệp vụ một cách tường minh.
 
 ```python
 fn main():
@@ -60,13 +114,15 @@ fn main():
     print(50pct * 200)
 ```
 
-## 4. `math.*`: float và bản `*_int`
+### Nhóm hàm số học trong `std/math` và thống kê trong `std/list`
 
-`math` có 44 hàm: lượng giác/hyperbolic/log, `sqrt/pow/exp`, `floor/ceil/trunc/round`,
-`min/max/clamp` (float) và `min_int/max_int/clamp_int`, `gcd/lcm/is_prime`,
-`is_finite/is_inf/is_nan`, hằng `pi()/e()`. Hàm float trả `float`; `sqrt(-1)` là `NaN`,
-`pow(10.0, 400.0)` là `inf` (không trap). `abs/min/max/pow` **chỉ nhận `float`** —
-`math.pow(2, 10)` là `VS0412` **kèm gợi ý**; luỹ thừa `int` dùng toán tử `2**10`.
+`std/math` cung cấp 44 hàm, bao gồm các hàm lượng giác/hyperbolic/logarit, `sqrt`/`pow`/`exp`, nhóm làm tròn `floor`/`ceil`/`trunc`/`round`, nhóm so sánh/kẹp `min`/`max`/`clamp` (cho `float`) và `min_int`/`max_int`/`clamp_int`, cùng `gcd`/`lcm`/`is_prime`, các hàm kiểm tra `is_finite`/`is_inf`/`is_nan`, và hằng `pi()`/`e()`.
+
+Một số quy ước quan trọng:
+
+- Các hàm số thực nhận và trả `float`. Ví dụ `sqrt(-1.0)` cho `NaN`; `pow(10.0, 400.0)` cho `inf` (không gây bẫy).
+- `abs`/`min`/`max`/`pow` trong `math` chỉ nhận `float`. Gọi `math.pow(2, 10)` là lỗi kiểu (`VS0412`); với lũy thừa số nguyên, dùng toán tử `2**10`.
+- `NaN` và `inf` không có literal. Biểu thức như `1e999` là lỗi tràn literal (`VS0104`, không tự biến thành `inf`). Để biểu diễn các giá trị đặc biệt, dùng `float.nan`/`float.inf` hoặc sinh ra qua phép tính như `math.sqrt(-1.0)`/`math.pow(10.0, 400.0)`.
 
 ```python
 use std/math
@@ -81,15 +137,11 @@ fn main():
     print(math.pow(2.0, 10.0))
 ```
 
-**NaN/inf không có literal**: `1e999` là `VS0104` (tràn, không lặng lẽ thành `inf`); dùng hằng
-`float.nan`/`float.inf`, hoặc sinh qua `math.sqrt(-1.0)`/`math.pow(10.0, 400.0)` (không trap).
+Đối với thống kê danh sách:
 
-## 5. Thống kê: `list.mean`, `list.stdev`
-
-`list.mean`/`median`/`stdev`/`sum_float` nhận **`list[float]`** và trả `Option[float]`
-(riêng `sum_float` trả `float`); `stdev` là **độ lệch chuẩn dân số** (chia `n`, không phải
-`n-1`). `list[int]` bị `VS0412` kèm gợi ý — đổi bằng **method** `xs.map(x => float(x))` (không có
-`list.map(xs, …)` — `VS0301`). Khoảng tin cậy 95% xấp xỉ `mean ± 1.96·stdev/√n`.
+- `list.mean`/`list.median`/`list.stdev` nhận `list[float]` và trả `Option[float]`; `list.sum_float` trả `float`.
+- `list.stdev` tính độ lệch chuẩn dân số (chia cho `n`, không phải `n-1`).
+- `list[int]` không được chấp nhận trực tiếp cho các hàm trên (lỗi kiểu `VS0412`). Cần chuyển đổi bằng phương thức `xs.map(x => float(x))` (không có hàm tự do `list.map(xs, ...)`).
 
 ```python
 use std/list
@@ -109,13 +161,18 @@ fn main():
         Err(e): print(e.message)
 ```
 
-## 6. Parse chuỗi số
+## Chuyển đổi, định dạng và phân tích chuỗi
 
-`str.parse_int` chặt: nhận dấu `+`, **không** nhận khoảng trắng hay dấu phẩy, tràn ⇒ `None`.
-`str.parse_float` nhận `+1.5`, `.5`, `5.`, `1e-3`; chối `"inf"`/`"nan"`/`"1e400"` (non-finite),
-`"1,5"`, khoảng trắng và chuỗi rỗng; bản `_or` trả mặc định. `float(str)`/`int(str)` là
-`VS0412` — chuỗi phải qua `parse_*`.
-Dữ liệu người dùng thường có khoảng trắng/dấu phẩy — `trim` và thay dấu trước khi parse.
+### Phân tích chuỗi sang số
+
+`std/str` cung cấp các hàm phân tích chuỗi số với quy tắc cú pháp chặt:
+
+- `str.parse_int` chỉ nhận dạng số nguyên hợp lệ (cho phép dấu `+`), không chấp nhận khoảng trắng hay dấu phẩy phân tách hàng nghìn; khi tràn miền `int` kết quả là `None`.
+- `str.parse_float` chấp nhận các dạng như `+1.5`, `.5`, `5.`, `1e-3`; nhưng từ chối các giá trị không hữu hạn như `"inf"`, `"nan"`, `"1e400"`, cũng như `"1,5"`, khoảng trắng và chuỗi rỗng. Biến thể `str.parse_float_or` trả giá trị mặc định khi phân tích thất bại.
+- Biến thể `str.parse_int_or` cũng trả giá trị mặc định khi phân tích thất bại.
+- Chuyển đổi trực tiếp `float(str)` hoặc `int(str)` là lỗi kiểu (`VS0412`); chuỗi cần được xử lý qua họ hàm `parse_*`.
+
+Với dữ liệu do người dùng nhập, nên chuẩn hóa trước (ví dụ `trim` khoảng trắng, thay dấu phân tách thập phân phù hợp) rồi mới phân tích.
 
 ```python
 use std/str
@@ -130,118 +187,109 @@ fn main():
     print(str.parse_int(str.trim("  42  ")))
 ```
 
-## 7. Bảng chọn nhanh & bẫy
+### Định dạng số thực
 
-| Nhu cầu | Dùng |
+`str.to_fixed(f, n)` được dùng khi cần biểu diễn số thực với số chữ số thập phân cố định. Hàm trả `Result[str, Error]`:
+
+- `n` phải nằm trong `0..=17`; ngoài miền này hàm trả lỗi dữ liệu (không gây bẫy).
+- Dấu thập phân luôn là dấu chấm (`.`).
+- Với các giá trị đặc biệt, biểu diễn chuỗi tuân theo định dạng của thời gian chạy (ví dụ `NaN`, `inf`, `-inf`).
+
+### Ép kiểu giữa `int` và `float`
+
+- `int(float)` cắt phần thập phân về 0 (`2.9 → 2`, `-2.9 → -2`), khác với `math.round` (làm tròn nửa ra xa 0).
+- `int(NaN)`, `int(+inf)`, `int(-inf)` hoặc giá trị nằm ngoài miền biểu diễn của `int` sẽ gây bẫy `VS0507`.
+
+## Trường hợp biên và lỗi thường gặp
+
+### Sai số biểu diễn và so sánh số thực
+
+- `0.1 + 0.2` cho kết quả `0.30000000000000004` do biểu diễn nhị phân của `float`. Không nên so sánh bằng `==` giữa các số thực; thay vào đó dùng ngưỡng sai số (epsilon) hoặc chuyển bài toán về số nguyên.
+- `math.round` và `str.to_fixed` có thể cho kết quả khác nhau ở biên làm tròn (ví dụ `2.5` và trường hợp như `2.675` chịu ảnh hưởng biểu diễn nhị phân). Cần chọn quy tắc phù hợp với ngữ cảnh (kế toán, thống kê, hiển thị).
+
+### Tràn số, chia cho 0 và giá trị không hữu hạn
+
+- Phép toán trên `int` tràn miền gây bẫy `VS0507` (bao gồm `+`, `**`, `lcm`, `abs_int(i64::MIN)`). Literal số nguyên tràn là lỗi `VS0104`.
+- `float` khi tràn có thể cho `inf` hoặc `NaN` mà không gây bẫy.
+- `int / 0` gây bẫy `VS0502`, trong khi `float / 0.0` cho `inf` hoặc `NaN` theo ngữ nghĩa IEEE-754.
+- `NaN` không có literal; `1e999` bị từ chối ở mức literal (`VS0104`). Có thể dùng `float.nan`/`float.inf` hoặc tạo ra từ phép tính.
+
+### Ngữ nghĩa của `NaN`
+
+- `NaN == NaN` cho kết quả `false`.
+- So sánh thứ tự có tham gia `NaN` có thể gây bẫy (`NaN < 1.0` gây `VS0501`).
+- `math.min`/`math.max` với `NaN` có thể trả về toán hạng còn lại (ví dụ `math.min(NaN, x)` trả `x` theo quan sát trong tài liệu nguồn); `list.min_float` có thể trả `None`, trong khi `list.min` có thể gây bẫy. Cần kiểm tra bằng `math.is_nan`/`math.is_finite` trước khi xử lý.
+
+### Một số bẫy khác
+
+- `percent * int` cắt cụt phần lẻ; với VAT/chiết khấu cần quy tắc xử lý phần lẻ rõ ràng.
+- `//` và `%` chỉ áp dụng cho `int`; khi dùng với `float` sẽ bị `VS0414`.
+- `2**-1` gây bẫy `VS0501` (mũ âm); `2**63` tràn `VS0507`.
+- `print` không phân biệt đầy đủ hình thức `int`/`float`: `2.0` có thể in là `2`, `-0.0` in là `-0`; `float` mất độ chính xác nguyên khi vượt `2^53` (ví dụ `float(9007199254740993)` cho giá trị xấp xỉ).
+- `list.sum_by` yêu cầu khóa tổng hợp là `int`; khóa `float` bị từ chối ở pha kiểm tra (`VS0412`). Có thể dùng `list.sum_float(xs.map(x => f(x)))` hoặc thiết kế khóa `int`.
+
+## Tham chiếu
+
+### Hàm trong `std/math` (44 hàm)
+
+Các hàm số thực nhận/trả `float` (ví dụ dùng `2.0`, không dùng `2`) và không gây bẫy với `NaN`/`inf` theo ngữ nghĩa IEEE-754; các biến thể `*_int` nhận/trả `int`. Với lũy thừa số nguyên, dùng toán tử `2**10` thay vì `math.pow`.
+
+**Cơ bản, lũy thừa, logarit:**
+
+| Hàm | Ý nghĩa | Ghi chú |
+|---|---|---|
+| `abs(x)` | Giá trị tuyệt đối | `abs(NaN)=NaN` |
+| `sqrt(x)` | Căn bậc hai | `x < 0` cho `NaN` |
+| `cbrt(x)` | Căn bậc ba | Nhận số âm; `cbrt(-0.0) = -0.0` |
+| `pow(x, y)` | Lũy thừa `x^y` | Chỉ dùng cho `float`; `pow(10.0, 400.0) = inf` |
+| `exp(x)` / `exp2(x)` | `e^x` / `2^x` | `exp2(1024) = inf` |
+| `ln(x)` / `log2(x)` / `log10(x)` | Logarit tự nhiên / cơ số 2 / cơ số 10 | `x < 0` cho `NaN`; `x = 0` cho `-inf` |
+| `hypot(x, y)` | `sqrt(x^2 + y^2)` | Giảm nguy cơ tràn/underflow |
+
+**Lượng giác và hyperbolic:**
+
+| Hàm | Ý nghĩa | Ghi chú |
+|---|---|---|
+| `sin` `cos` `tan` | Hàm lượng giác | Tham số theo radian |
+| `asin` `acos` `atan` | Hàm lượng giác ngược | Miền hợp lệ `[-1, 1]`; ngoài miền cho `NaN` |
+| `atan2(y, x)` | Góc theo góc phần tư | Thứ tự tham số là `y` trước, `x` sau |
+| `sinh` `cosh` `tanh` | Hàm hyperbolic | `tanh(±inf) = ±1` |
+| `asinh` `acosh` `atanh` | Hàm hyperbolic ngược | `acosh(x < 1) = NaN`; `atanh(±1) = ±inf` |
+
+**Làm tròn, so sánh, kẹp miền:**
+
+| Hàm | Ý nghĩa | Ghi chú |
+|---|---|---|
+| `floor(x)` / `ceil(x)` | Làm tròn xuống / lên | Trả `float` |
+| `trunc(x)` | Cắt phần lẻ về 0 | `trunc(-1.9) = -1.0` |
+| `round(x)` | Làm tròn | Nửa ra xa 0: `2.5 → 3`, `-2.5 → -3` |
+| `min(x, y)` / `max(x, y)` | Giá trị nhỏ/lớn hơn | Cho `float` |
+| `clamp(x, lo, hi)` | Kẹp vào `[lo, hi]` | Nếu `lo > hi`, hàm kẹp theo `lo` trước (không gây panic) |
+| `signum(x)` | Dấu của số | Giữ `±0.0`; `NaN → NaN` |
+
+**Số nguyên và số học rời rạc:**
+
+| Hàm | Ý nghĩa | Ghi chú |
+|---|---|---|
+| `abs_int(n)` | Giá trị tuyệt đối | `i64::MIN` gây bẫy `VS0507` |
+| `min_int` / `max_int` | Giá trị nhỏ/lớn hơn | Cho `int` |
+| `clamp_int(n, lo, hi)` | Kẹp giá trị | Cùng quy ước với `clamp` |
+| `signum_int(n)` | Dấu của số | Trả `-1`, `0` hoặc `1` |
+| `gcd(a, b)` / `lcm(a, b)` | Ước chung lớn nhất / bội chung nhỏ nhất | Kết quả không âm; `lcm(0, x) = 0`; tràn gây `VS0507` |
+| `is_prime(n)` | Kiểm tra nguyên tố | `n < 2` cho `false` |
+
+**Hằng số và kiểm tra IEEE-754:**
+
+| Hàm | Ý nghĩa |
 |---|---|
-| Tiền | `int` đơn vị nhỏ + làm tròn tường minh |
-| Chia nguyên/dư | `//`, `%` |
-| Làm tròn số học | `math.round/floor/ceil/trunc` (float) |
-| Chuỗi thập phân cố định | `str.to_fixed(f, n)` |
-| Tỉ lệ | `percent` (`10pct`) |
-| Nguyên tố/gcd/lcm | `math.is_prime/gcd/lcm` |
-| Trung bình/độ lệch | `list.mean`/`list.stdev` (trả `Option`) |
+| `pi()` / `e()` | Hằng số π và e |
+| `is_nan(x)` | Kiểm tra `NaN` |
+| `is_inf(x)` | Kiểm tra `±inf` |
+| `is_finite(x)` | Kiểm tra giá trị hữu hạn (không phải `NaN`/`inf`) |
 
-Bẫy thường gặp:
+### Mô-đun và tài liệu liên quan
 
-- **`0.1 + 0.2 = 0.30000000000000004`** — đừng so float bằng `==`; dùng epsilon hoặc `int`.
-- **`math.round` ≠ `str.to_fixed`** ở đúng nửa (`2.5` vs `2.675`); chọn theo quy tắc kế toán.
-- **`percent * int` cắt cụt** — VAT/chiết khấu phải xử lý phần lẻ tường minh.
-- **`int` tràn trap `VS0507`** (`+`, `**`, `lcm`, `abs_int(i64::MIN)`); literal tràn là
-  `VS0104`; `float` tràn thành `inf`/`NaN` không trap.
-- **`int / 0` trap `VS0502`**, còn `float / 0.0` thành `inf`/`NaN`.
-- **`NaN == NaN` là `false`**; dùng `math.is_nan`/`is_finite`, và cẩn thận `min/max` với `NaN`.
-- **`//`/`%` với số âm** (làm tròn xuống): `-7 // 2 = -4`, `-7 % 2 = 1`, `7 % -2 = -1`.
-- **`1.5 % 2.0` bị `VS0414`** — `%`/`//` chỉ cho `int`; `check` gợi ý `math.floor(a / b)` (cho `//`)
-  và `a - math.floor(a / b) * b` (cho `%`).
-- **`int(float)` cắt về 0** (`2.9 → 2`, `-2.9 → -2`), khác `math.round` (nửa ra xa 0);
-  `int(NaN/±inf/1e30)` trap `VS0507`.
-- **`print` không phân biệt `int`/`float`**: `2.0` in `2`, `-0.0` in `-0`; `float` mất
-  chính xác trên `2^53` (`float(9007199254740993)` thành `...992`).
-- **`NaN`**: `NaN == NaN` là `false`, nhưng `NaN < 1.0` **trap `VS0501`**; `math.min/max(NaN, x)`
-  trả `x`, `list.min_float` trả `None`, còn `list.min` trap.
-- **`2**-1` trap `VS0501`** (mũ âm); `2**63` tràn `VS0507`.
-- **`list.sum_by` khoá phải `int`**; khoá `float` bị chối tại `check` (`VS0412`) — dùng
-  `list.sum_float(xs.map(x => f(x)))` hoặc `sum_by` với khoá `int`.
-
-## 8. `size`: byte nguyên, chỉ làm tròn khi in
-
-- `size` lưu **số byte nguyên** (`i64`), không lưu số thực. `kb` = 1000, `kib` = 1024
-  (chỉ thang **literal**); hiển thị luôn theo thang thập phân `b kb mb gb tb`.
-- Mọi phép `+ - * / %` trên `size` làm trên byte nguyên — **không làm tròn từng bước**.
-  Chỉ lúc `print`/`show` mới in tối đa 2 chữ số lẻ (làm tròn nửa lên bằng số nguyên), nên
-  cộng nhiều số hạng vẫn chính xác đến byte; sai số chỉ ở lần in cuối, không tích lũy.
-- `1kib + 1kb = 2024b` in `2.02kb`; `1kb + 1kb = 2000b` in `2kb`. So sánh/`==` cũng trên
-  byte gốc (`1kib == 1024b`). Trộn `size` với `int` là `VS0414`; tràn `i64` trap `VS0507`,
-  chia 0 trap `VS0502`.
-
-```python
-fn main():
-    let tong = 1kib + 1kb + 500b
-    print(tong)                  # 2.52kb (2524 byte)
-    print(tong == 2524b)         # true — so trên byte gốc
-    let nho = 999b + 1b
-    print(nho)                   # 1kb
-    print(1kb * 1000 == 1mb)     # true — 1.000.000 byte chính xác
-```
-
-> Bẫy hiển thị: `999995b` in `1000kb` (không tự nhảy lên `1mb`); con số trên màn hình đã
-> làm tròn, còn giá trị trong biến vẫn nguyên từng byte.
-
-## 9. Bảng tra 44 hàm `std.math`
-
-Hàm **float** nhận/trả `float` (dùng `2.0`, không dùng `2`), **không trap** với NaN/inf; bản
-`*_int` nhận/trả `int`. Muốn luỹ thừa `int` dùng toán tử `2**10`, không dùng `math.pow`.
-
-**Cơ bản / luỹ thừa / log:**
-
-| Hàm | Nghĩa | Ghi chú |
-|---|---|---|
-| `abs(x)` | trị tuyệt đối | `abs(NaN)=NaN` |
-| `sqrt(x)` | căn bậc hai | `x<0` ⇒ `NaN` |
-| `cbrt(x)` | căn bậc ba | nhận số âm; `cbrt(-0.0)=-0.0` |
-| `pow(x, y)` | `x^y` | chỉ float; `pow(10.0,400.0)=inf` |
-| `exp(x)` / `exp2(x)` | `e^x` / `2^x` | `exp2(1024)=inf` |
-| `ln(x)` / `log2(x)` / `log10(x)` | log tự nhiên / 2 / 10 | `x<0` ⇒ `NaN`, `x=0` ⇒ `-inf` |
-| `hypot(x, y)` | `sqrt(x²+y²)` | chống tràn/underflow |
-
-**Lượng giác / hyperbolic:**
-
-| Hàm | Nghĩa | Ghi chú |
-|---|---|---|
-| `sin` `cos` `tan` | lượng giác | nhận radian |
-| `asin` `acos` `atan` | ngược lượng giác | miền `[-1,1]`; ngoài miền ⇒ `NaN` |
-| `atan2(y, x)` | góc theo góc phần tư | **y trước**, như C/Rust |
-| `sinh` `cosh` `tanh` | hyperbolic | `tanh(±inf)=±1` |
-| `asinh` `acosh` `atanh` | hyperbolic ngược | `acosh(x<1)=NaN`; `atanh(±1)=±inf` |
-
-**Làm tròn / so sánh / kẹp:**
-
-| Hàm | Nghĩa | Ghi chú |
-|---|---|---|
-| `floor(x)` / `ceil(x)` | sàn / trần | trả `float` |
-| `trunc(x)` | bỏ phần lẻ về 0 | `trunc(-1.9)=-1.0` |
-| `round(x)` | làm tròn | nửa ra **xa 0**: `2.5→3`, `-2.5→-3` |
-| `min(x,y)` / `max(x,y)` | nhỏ/lớn hơn | float |
-| `clamp(x, lo, hi)` | kẹp vào `[lo,hi]` | `lo>hi` ⇒ kẹp theo `lo` trước, không panic |
-| `signum(x)` | dấu | giữ `±0.0`; `NaN→NaN` |
-
-**Int / số học rời rạc:**
-
-| Hàm | Nghĩa | Ghi chú |
-|---|---|---|
-| `abs_int(n)` | trị tuyệt đối | `i64::MIN` ⇒ trap `VS0501` |
-| `min_int` / `max_int` | nhỏ/lớn hơn | int |
-| `clamp_int(n, lo, hi)` | kẹp | cùng chính sách `clamp` |
-| `signum_int(n)` | dấu | `-1/0/1` |
-| `gcd(a,b)` / `lcm(a,b)` | ước/bội chung | không âm; `lcm(0,x)=0`; tràn ⇒ `VS0507` |
-| `is_prime(n)` | nguyên tố | `n<2` ⇒ `false` |
-
-**Hằng và kiểm IEEE:**
-
-| Hàm | Nghĩa |
-|---|---|
-| `pi()` / `e()` | hằng số π / e |
-| `is_nan(x)` | `x` là NaN |
-| `is_inf(x)` | `x` là `±inf` |
-| `is_finite(x)` | hữu hạn (không NaN/inf) |
+- `std/math`: các hàm toán học cho `float`/`int` và kiểm tra trạng thái IEEE-754.
+- `std/str`: phân tích chuỗi (`parse_int`, `parse_float`, các biến thể `*_or`) và định dạng (`to_fixed`).
+- `std/list`: các phép tổng hợp thống kê như `mean`, `median`, `stdev`, `sum_float`.
+- Tài liệu liên quan trong kho mã: `docs/SPEC-lex.md` (đặc tả từ vựng/ngữ nghĩa mức ngôn ngữ), `docs/xu-ly-json.md`, `docs/xu-ly-tep.md`, `docs/xu-ly-loi.md`.
