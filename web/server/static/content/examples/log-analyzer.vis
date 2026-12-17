@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# Phân tích log mẫu: `regex.captures` + `std.map` + `std.str`.
+# Phân tích log mẫu: `regex.captures` + `std/map` + `std/str`.
 use std/map
 use std/regex
 use std/str

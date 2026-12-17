@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# HTTP/1.1 server tối giản **chỉ bằng `std.net`** - chưa cần `http.serve` (đang đề xuất ADR-018).
+# HTTP/1.1 server tối giản **chỉ bằng `std/net`** - minh họa handshake thủ công; đối chiếu `http-server.vis` dùng `http.serve` (ADR-018).
 # Một tiến trình: server nghe 127.0.0.1:0, client trong cùng tiến trình gửi yêu cầu,
 # server đọc dòng đầu + header, trả JSON, client đọc đáp.
 use std/net

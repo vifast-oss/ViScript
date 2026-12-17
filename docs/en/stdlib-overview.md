@@ -12,7 +12,7 @@ regex, crypto helpers, and more. Functions that can fail return
 
 ## Intrinsic methods
 
-`Option` and `Result` share a 20-method core — `map`, `and_then`,
+`Option` and `Result` share a 23-method core — `map`, `and_then`,
 `unwrap_or`, `ok_or`, `context`, … — so absence and failure compose without
 `null` or exceptions. Lists, strings, maps, sets, streams, and bytes carry
 their own intrinsic methods:

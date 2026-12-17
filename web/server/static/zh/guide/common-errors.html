@@ -184,7 +184,7 @@ s[1]           # 不能直接用字符串下标：
 
 <h2>仅限网页版：被拒绝的功能与运行上限</h2>
 <p>网页版运行环境出于浏览器沙箱与资源控制目的，对部分能力施加了额外限制。遇到相关报错时，应首先区分“语言本身错误”与“宿主环境限制”。</p>
-<ul><li><strong>网页版中的 <code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code></strong>：通常表现为 <code>VS0604</code>，退出码为 <strong>2</strong>。网页版不授予目录、网络、外部进程或 SQLite 能力；数据应按导览课程中的方式保存在内存中。在本机环境中，权限错误同样可能表现为 <code>VS0604</code> + 退出码 2，但原因通常是缺少 <code>cap[...]</code>；网页版不存在 <code>--no-strict-caps</code> 这一绕过方式，因为限制来自浏览器宿主层。</li><li><strong>死循环</strong>：当语义执行预算被触发时，运行会以 <code>VS0510</code>（退出码 101）停止；若预算尚未触发，页面的时间上限（默认 10 秒）也会终止运行并重建 Worker。处理方法是修正循环条件后再执行。</li><li><strong>超长输出</strong>：每个输出流最多保留前 256 KiB。对于无限打印等场景，页面会标记为“已截断”，以避免界面卡死。</li></ul>
+<ul><li><strong>网页版中的 <code>std/fs</code> / <code>std/net</code> / <code>std/proc</code> / <code>std/sqlite</code></strong>：通常表现为 <code>VS0604</code>，退出码为 <strong>2</strong>。网页版不授予目录、网络、外部进程或 SQLite 能力；数据应按导览课程中的方式保存在内存中。在本机环境中，权限错误同样可能表现为 <code>VS0604</code> + 退出码 2，但原因通常是缺少 <code>cap[...]</code>；网页版不存在 <code>--no-strict-caps</code> 这一绕过方式，因为限制来自浏览器宿主层。</li><li><strong>死循环</strong>：当语义执行预算被触发时，运行会以 <code>VS0510</code>（退出码 101）停止；若预算尚未触发，页面的时间上限（默认 10 秒）也会终止运行并重建 Worker。处理方法是修正循环条件后再执行。</li><li><strong>超长输出</strong>：每个输出流最多保留前 256 KiB。对于无限打印等场景，页面会标记为“已截断”，以避免界面卡死。</li></ul>
 <hr>
 </main>
 <script type="module" src="../../playground.js"></script>

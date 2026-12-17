@@ -1062,10 +1062,10 @@ Hướng dẫn thực hành xử lý lỗi (`?`, `else`, `??`, trap vs `Err`): [
 - Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **45 mẫu** cấu trúc); `ST-1242` thêm
   `MsgId::Catalog(u16)` + **625 mẫu** chi tiết Tier-1 (syntax/types/loader → trap runtime →
   stdlib; renderer CLI/LSP dùng chung qua `msg_id`) đủ 5 ngữ; audit raw-string Tier-1 = 0.
-- Renderer phủ `check`/`run`/`repl`/`bundle`/`doc`/`fmt` và LSP. `--lang`/`VIS_LANG`/
-  `[diagnostics] lang` áp cho các mẫu trên + `cause`/`fix` của `check --json --with-help`;
-  mặc định `vi` byte-identical. Biến thể chưa có mẫu: non-Vi dùng câu ngắn sổ mã (mất chi tiết),
-  `vi` giữ nguyên câu gốc (`VD-858`).
+- Renderer phủ `check`/`run`/`repl`/`bundle`/`doc` và LSP; `vis fmt` (ST-1220) chưa gắn `MsgId`
+  nên chỉ dùng câu ngắn sổ mã. `--lang`/`VIS_LANG`/`[diagnostics] lang` áp cho các mẫu trên +
+  `cause`/`fix` của `check --json --with-help`; mặc định `vi` byte-identical. Biến thể chưa có mẫu:
+  non-Vi dùng câu ngắn sổ mã (mất chi tiết), `vi` giữ nguyên câu gốc (`VD-858`).
 
 **Kết luận:** mục tiêu đa ngữ là **ổn và nên làm**, nhưng **chưa nên** làm bằng cách dịch
 chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấu trúc hoá chẩn đoán:
@@ -1076,8 +1076,9 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
    pháp) sang mẫu có tham số; mỗi nhóm có test năm ngôn ngữ.
 3. **Pha 3** — cấu hình `VIS_LANG`/`vis.toml [diagnostics]` đã phủ `vis explain`,
    `cause`/`fix` của `vis check --with-help` và `message` của 45 mẫu `MsgId` cấu trúc +
-   catalog 625 mẫu Tier-1 (ST-825/ST-1242) ở `check`/`run`/`repl`/`bundle`/`doc`/`fmt`;
-   phần emitter còn lại ngoài Tier-1 fallback im lặng theo `VD-858`.
+   catalog 625 mẫu Tier-1 (ST-825/ST-1242) ở `check`/`run`/`repl`/`bundle`/`doc`;
+   `vis fmt` chỉ dùng câu ngắn sổ mã (chưa có `MsgId`, ST-1220); phần emitter còn lại ngoài Tier-1
+   dùng câu ngắn sổ mã (non-Vi) / câu gốc (`vi`) theo `VD-858`.
 
 Trong lúc chờ, `vis explain --lang vi|en|ja|zh|ko` là đường tra cứu **đã có** cho 59 mã; dùng
 `vis explain --list --json` khi cần máy đọc. Số liệu tái lập và lộ trình 3 pha:

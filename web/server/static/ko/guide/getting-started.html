@@ -114,7 +114,7 @@ print(square(7))
 <h2>4. 웹의 제한 - 놀라움은 없습니다</h2>
 <p>본 웹 환경은 학습과 실험을 위한 브라우저 실행 환경이며, 로컬 설치 환경과 동일한 기능 범위를 제공하지 않는다. 다음 제약을 유의한다.</p>
 <ul>
-  <li><strong>파일, 네트워크, 외부 프로세스, 데이터베이스 미지원.</strong> <code>std.fs</code>, <code>std.net</code>, <code>std.proc</code>, <code>std.sqlite</code>는 거부되며(일반적으로 <code>VS0604</code>), 투어 레슨의 데이터는 메모리 내에만 존재한다.</li>
+  <li><strong>파일, 네트워크, 외부 프로세스, 데이터베이스 미지원.</strong> <code>std/fs</code>, <code>std/net</code>, <code>std/proc</code>, <code>std/sqlite</code>는 거부되며(일반적으로 <code>VS0604</code>), 투어 레슨의 데이터는 메모리 내에만 존재한다.</li>
   <li><strong>임베디드 위젯은 명령행 인수를 받지 않는다.</strong> VM에 전달되는 입력은 소스 본문이다. 투어/가이드 위젯에는 <code>args</code> 필드가 없으며, 전체 <a href="../playground">플레이그라운드</a>에는 입력 데이터를 위한 <code>stdin</code> 상자가 제공된다.</li>
   <li><strong>실행 시간 제한.</strong> 각 실행에는 기본 10초의 시간 제한이 있다. 무한 루프는 중단되고 Worker가 재생성되므로, 루프 조건을 수정한 뒤 다시 실행한다.</li>
   <li><strong>출력 길이 제한.</strong> 매우 긴 출력은 잘린다(truncated). 각 스트림(stdout/stderr)은 처음 256 KiB까지만 표시되며, 초과분은 페이지에 “truncated(잘림)”으로 표시된다.</li>

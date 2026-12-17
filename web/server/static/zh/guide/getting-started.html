@@ -96,7 +96,7 @@ print(square(7))
 
 <h2>4. 网页版限制--不会有意外的坑</h2>
 <p>网页版提供的是运行于浏览器标签页中的精简 ViScript 环境。为避免误解，需注意以下约束：</p>
-<ul><li><strong>无文件、网络、外部进程或数据库访问。</strong><code>std.fs</code>、<code>std.net</code>、<code>std.proc</code>、<code>std.sqlite</code> 会被拒绝（通常报 <code>VS0604</code>）。导览课程中的数据均保存在内存中。</li><li><strong>嵌入组件不接受命令行参数。</strong>发送给 VM 的源码正文即为程序本体；导览/指南组件没有 <code>args</code> 字段。完整练习场（<code>playground</code>）提供 <code>stdin</code> 输入框用于输入数据。</li><li><strong>每次运行有时间上限。</strong>默认上限为 10 秒；死循环会被停止并重建 Worker。修正循环条件后可再次运行。</li><li><strong>输出长度受限。</strong>每个流（stdout/stderr）最多保留前 256 KiB；超出部分会被截断，页面会显示“已截断”标记。</li><li><strong>解析器可一次报告多个独立错误。</strong>解析器按语句恢复，因此可能同时给出多条诊断。建议按报告顺序逐项修复并重复运行，直至问题消除。</li></ul>
+<ul><li><strong>无文件、网络、外部进程或数据库访问。</strong><code>std/fs</code>、<code>std/net</code>、<code>std/proc</code>、<code>std/sqlite</code> 会被拒绝（通常报 <code>VS0604</code>）。导览课程中的数据均保存在内存中。</li><li><strong>嵌入组件不接受命令行参数。</strong>发送给 VM 的源码正文即为程序本体；导览/指南组件没有 <code>args</code> 字段。完整练习场（<code>playground</code>）提供 <code>stdin</code> 输入框用于输入数据。</li><li><strong>每次运行有时间上限。</strong>默认上限为 10 秒；死循环会被停止并重建 Worker。修正循环条件后可再次运行。</li><li><strong>输出长度受限。</strong>每个流（stdout/stderr）最多保留前 256 KiB；超出部分会被截断，页面会显示“已截断”标记。</li><li><strong>解析器可一次报告多个独立错误。</strong>解析器按语句恢复，因此可能同时给出多条诊断。建议按报告顺序逐项修复并重复运行，直至问题消除。</li></ul>
 
 <h2>5. 继续学习</h2>
 <p>在完成上述最小实验后，可按以下路径继续学习：</p>

@@ -193,7 +193,7 @@ s[1]           # 文字列の直接添字は不可:
 <h2>Web版のみ：拒否される機能と実行上限</h2>
 <p>Web 版はブラウザ上の安全な実行環境で動作するため、実機と同一の能力を常に提供するわけではありません。次の制約は仕様上の挙動です。</p>
 <ul>
-  <li><strong>Web 版で拒否される機能（<code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code>）</strong> → 通常 <code>VS0604</code>、終了コード <strong>2</strong>。Web 版はディレクトリ、ネットワーク、外部プロセス、SQLite へのアクセスを付与しません。データは、ツアーのレッスンのようにメモリ内で完結する形で扱ってください。実機でも権限エラーは <code>VS0604</code>・終了コード 2 ですが、原因は異なり（例：<code>cap[...]</code> 未宣言）、Web 版には <code>--no-strict-caps</code> の回避手段はありません（制限がブラウザのホスト層にあるためです）。</li>
+  <li><strong>Web 版で拒否される機能（<code>std/fs</code> / <code>std/net</code> / <code>std/proc</code> / <code>std/sqlite</code>）</strong> → 通常 <code>VS0604</code>、終了コード <strong>2</strong>。Web 版はディレクトリ、ネットワーク、外部プロセス、SQLite へのアクセスを付与しません。データは、ツアーのレッスンのようにメモリ内で完結する形で扱ってください。実機でも権限エラーは <code>VS0604</code>・終了コード 2 ですが、原因は異なり（例：<code>cap[...]</code> 未宣言）、Web 版には <code>--no-strict-caps</code> の回避手段はありません（制限がブラウザのホスト層にあるためです）。</li>
   <li><strong>無限ループ</strong> → 意味実行予算（<code>VS0510</code>、終了コード 101）により停止します。予算が先に発動しない場合でも、ページの時間上限（既定 10 秒）が実行を停止し、Worker を再作成します。ループ条件を見直して再実行してください。</li>
   <li><strong>非常に長い出力</strong> → 各ストリームは先頭 256 KiB まで保持されます。無限に出力し続ける場合でも、ページはハングせず、出力が切り捨てられたことを表示します。</li>
 </ul>

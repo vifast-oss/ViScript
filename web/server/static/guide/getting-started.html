@@ -98,7 +98,7 @@ print(square(7))
 <h2>4. Giới hạn của bản web - biết trước để khỏi ngạc nhiên</h2>
 <p>Môi trường trên trang này là một bản thu hẹp của ViScript, chạy trong tab trình duyệt. Người học cần lưu ý các giới hạn sau để tránh hiểu nhầm kết quả:</p>
 <ul>
-<li><strong>Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu.</strong> Các mô-đun <code>std.fs</code>, <code>std.net</code>, <code>std.proc</code>, <code>std.sqlite</code> bị từ chối (thường báo <code>VS0604</code>). Dữ liệu của các bài học được đặt sẵn trong bộ nhớ.</li>
+<li><strong>Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu.</strong> Các mô-đun <code>std/fs</code>, <code>std/net</code>, <code>std/proc</code>, <code>std/sqlite</code> bị từ chối (thường báo <code>VS0604</code>). Dữ liệu của các bài học được đặt sẵn trong bộ nhớ.</li>
 <li><strong>Widget nhúng không nhận tham số dòng lệnh.</strong> Thân mã nguồn gửi cho máy ảo chính là chương trình bạn thấy trong khung; widget trên các trang học không có ô truyền <code>args</code>. Sân chơi đầy đủ (<a href="../playground">playground</a>) có ô <code>stdin</code> để nhập dữ liệu đầu vào.</li>
 <li><strong>Mỗi lượt chạy có giới hạn thời gian</strong> (mặc định 10 giây). Vòng lặp vô hạn sẽ bị dừng và Worker được tạo lại; sau đó bạn cần sửa điều kiện lặp rồi chạy lại.</li>
 <li><strong>Đầu ra quá dài bị cắt.</strong> Mỗi luồng (stdout/stderr) chỉ hiển thị tối đa 256 KiB đầu; trang sẽ ghi rõ khi đầu ra bị cắt.</li>

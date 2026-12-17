@@ -10,7 +10,7 @@
 
 ## 組み込みメソッド
 
-`Option`と`Result`は20メソッドのコア（`map`、`and_then`、`unwrap_or`、`ok_or`、`context`…）を共有し、
+`Option`と`Result`は23メソッドのコア（`map`、`and_then`、`unwrap_or`、`ok_or`、`context`…）を共有し、
 欠如と失敗を`null`や例外なしに合成できます。リスト、文字列、map、set、ストリーム、bytesには固有の
 組み込みメソッドがあります:
 

@@ -100,7 +100,7 @@ print(square(7))
 <h2>4. Web版の制限 - 驚かないために</h2>
 <p>ブラウザ上の実行環境は、学習と観察のために意図的に縮小されています。以下の制約が適用されます。</p>
 <ul>
-<li><strong>ファイルシステム、ネットワーク、外部プロセス、データベースは利用できません。</strong><code>std.fs</code>、<code>std.net</code>、<code>std.proc</code>、<code>std.sqlite</code> などの API は利用できず、通常は <code>VS0604</code> として拒否されます。ツアーおよびガイドの例は、メモリ内のデータのみを扱います。</li>
+<li><strong>ファイルシステム、ネットワーク、外部プロセス、データベースは利用できません。</strong><code>std/fs</code>、<code>std/net</code>、<code>std/proc</code>、<code>std/sqlite</code> などの API は利用できず、通常は <code>VS0604</code> として拒否されます。ツアーおよびガイドの例は、メモリ内のデータのみを扱います。</li>
 <li><strong>埋め込みウィジェットはコマンドライン引数を受け取りません。</strong>埋め込みウィジェットに表示されるソースが、そのまま実行時へ渡されるプログラム本体です。ツアー／ガイドのウィジェットには <code>args</code> 入力欄がありません。完全版の<a href="../playground">プレイグラウンド</a>には、入力データ用の <code>stdin</code> 欄があります。</li>
 <li><strong>各実行には時間上限があります。</strong>既定値は 10 秒です。無限ループは停止され、ワーカーは再作成されます。終了条件を修正して再実行してください。</li>
 <li><strong>出力は上限付きです。</strong>各ストリーム（stdout/stderr）は先頭 256 KiB まで表示されます。上限を超えた場合、ページ上で出力が切り捨てられたことが示されます。</li>

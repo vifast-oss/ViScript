@@ -357,7 +357,7 @@ fn main():
 
 - `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs:513` — ca kiểm thử tương ứng với tình huống ép biến trích mẫu vào kiểu `int` (bị `VS0412`), đối chiếu với trường hợp có chú thích kiểu và trường hợp dùng tự do.
 - `crates/vis-types/src/tyck/flow.rs:21` — cấu trúc ảnh chụp môi trường (`EnvSnap`) lưu dấu vết liên quan đến mẫu và các ký hiệu sinh ra trong quá trình kiểm tra luồng.
-- `crates/vis-types/src/tyck/hop.rs:610` — hàm kiểm tra kiểu cuối (`kiem_kieu_cuoi`), nơi cổng kiểm tra đọc dấu vết ở vế trần.
+- `crates/vis-types/src/tyck/hop/coerce.rs` — hàm kiểm tra kiểu cuối (`kiem_kieu_cuoi`), nơi cổng kiểm tra đọc dấu vết ở vế trần.
 
 ### Ghi chú về phạm vi
 

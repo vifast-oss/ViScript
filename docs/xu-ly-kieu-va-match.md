@@ -200,7 +200,7 @@ ViScript hỗ trợ ba thuộc tính dẫn xuất: `Eq`, `Show` và `Json`.
 - `Show`: cung cấp phương thức `.show()` để biểu diễn chuỗi.
 - `Json`: cung cấp `.to_json()` và `Ten.from_json(j)`. Với enum, biến thể rỗng được mã hoá thành chuỗi (ví dụ `"Dung"`), còn biến thể có payload được mã hoá thành đối tượng dạng `{"Di":3}`.
 
-Các ràng buộc của `Json` cần được tuân thủ: không áp dụng cho trường có kiểu hàm hoặc `cap`, và không hỗ trợ kiểu generic. Ngoài ra, việc mã hoá `map[int, …]` bằng JSON là một trường hợp gây dừng chương trình (trap).
+Các ràng buộc của `Json` cần được tuân thủ: không áp dụng cho trường có kiểu hàm hoặc `cap`; `derives Json` trên kiểu generic được hỗ trợ theo từng thể hiện hóa (ST-871), nhưng thể hiện hóa đệ quy hoặc chứa `cap`/`Task` bị từ chối. Ngoài ra, việc mã hoá `map[int, …]` bằng JSON là một trường hợp gây dừng chương trình (trap).
 
 ```python
 use std/json
@@ -257,8 +257,8 @@ Phần này tổng hợp các tình huống dễ gây nhầm lẫn hoặc bị t
 
 - **`Eq` cấm `float`**, kể cả khi `float` nằm lồng trong cấu trúc dữ liệu (như danh sách hoặc bản ghi).
 - **Phương thức của dẫn xuất**: gọi `.to_json()` hoặc `.eq()` trên kiểu chưa khai báo dẫn xuất tương ứng sẽ gây lỗi `VS0403`.
-- **`Json`** không hỗ trợ trường có kiểu hàm hoặc `cap`, và không hỗ trợ kiểu generic. Việc mã hoá `map[int, …]` bằng JSON là trường hợp gây dừng chương trình.
-- **Generic ở mức hiện tại** chưa hỗ trợ `derives Json` và một số ràng buộc nâng cao; nên giữ ví dụ ở mức tối giản và tham khảo tài liệu generic chuyên biệt khi cần.
+- **`Json`** không hỗ trợ trường có kiểu hàm hoặc `cap`; với kiểu generic, `derives Json` sinh theo từng thể hiện hóa (ví dụ `Hop.from_json[int](j)`, ST-871), còn thể hiện hóa đệ quy hoặc chứa `cap`/`Task` bị từ chối. Việc mã hoá `map[int, …]` bằng JSON gây trap.
+- **Generic** đã hỗ trợ `derives Eq/Show/Json` theo thể hiện hóa; một số ràng buộc nâng cao (biến thiên độ dài `...xs: T`…) xem [`xu-ly-generic.md`](xu-ly-generic.md).
 
 ## Tham chiếu
 

@@ -126,9 +126,9 @@ Trước v0.8.0, có hai nguyên nhân kỹ thuật khiến trường hợp này
 
 Hệ quả là một chương trình đúng có thể bị báo lỗi kiểu oan, trong khi mục tiêu đúng phải là: giữ tên `Inner` và chấp nhận chương trình.
 
-### 5. Hành vi của v0.8.0
+### 5. Hành vi từ v0.8.0 (hiện hành ở v0.9.0)
 
-Ở v0.8.0, hành vi đã được điều chỉnh theo ba hướng:
+Từ v0.8.0 đến nay, hành vi đã được điều chỉnh theo ba hướng:
 
 1. Bộ hạ mã hiểu biểu thức `await` khi suy luận kiểu cho literal bản ghi, nhờ đó lấy được kiểu kết quả thực bên trong `task`.
 2. Cổng kiểm tra kiểu cuối cùng duyệt đệ quy vào các container literal (`list`, `map`) để kiểm tra từng phần tử/giá trị bên trong.
@@ -254,7 +254,7 @@ Kết quả mong đợi:
 Outer(xs: [Inner(v: Err(e))])
 ```
 
-Nhận xét: `spawn tao()` tạo `task[Result[int, str]]`; `await` lấy `Result[int, str]` từ tác vụ đó. Ở v0.8.0, đường suy luận này được xử lý tương tự trường hợp `await tao()`.
+Nhận xét: `spawn tao()` tạo `task[Result[int, str]]`; `await` lấy `Result[int, str]` từ tác vụ đó. Từ v0.8.0 đến nay, đường suy luận này được xử lý tương tự trường hợp `await tao()`.
 
 ### Ví dụ 6 — Danh sách rỗng bên cạnh phần tử hợp lệ
 

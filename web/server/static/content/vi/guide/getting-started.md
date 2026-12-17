@@ -71,7 +71,7 @@ Bảng đầy đủ và cách sửa từng lỗi hay gặp nằm ở trang **L�
 
 Ở đây bạn đang học bằng một bản thu hẹp của ViScript, chạy trong tab trình duyệt:
 
-- **Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu**: `std.fs`, `std.net`, `std.proc`, `std.sqlite` bị từ chối (thường là `VS0604`). Dữ liệu của mọi bài học đều nằm sẵn trong bộ nhớ.
+- **Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu**: `std/fs`, `std/net`, `std/proc`, `std/sqlite` bị từ chối (thường là `VS0604`). Dữ liệu của mọi bài học đều nằm sẵn trong bộ nhớ.
 - **Widget nhúng không có tham số dòng lệnh**: thân nguồn gửi cho máy ảo chính là chương trình của bạn; widget trên các trang học này không có ô truyền `args`. Sân chơi đầy đủ (`playground`) có ô `stdin` để gõ dữ liệu đầu vào.
 - **Mỗi lượt chạy có trần thời gian** (mặc định 10 giây): vòng lặp vô hạn sẽ bị dừng và Worker được tạo lại, hãy sửa điều kiện lặp rồi chạy lại.
 - **Đầu ra rất dài bị cắt**: mỗi luồng (stdout/stderr) chỉ hiển thị tối đa 256 KiB đầu và trang sẽ ghi "bị cắt" khi vượt.

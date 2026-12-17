@@ -12996,3 +12996,27 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   không đổi hành vi runtime.
 - **Cổng**: `./vis-dev gate --fast` + `VIS_DIFF_N=100000 ./bin/vis-diff` (nếu cần) +
   `vis-state-check`/`vis-docs-check`/`web-sync-check`/`report-check`; báo cáo `R189`.
+
+### VD-931 — Agent 2 chốt sóng `0.10-1`: vá review `0.10-0`, siết cổng drift phiên bản và dọn drift tài liệu/web (2026-12-18)
+
+- **Bối cảnh**: review độc lập `0.10-0` (`f9eaeac1..5d41763c`) xác nhận không có BLOCKER nhưng chỉ ra C12 còn bỏ
+  sót khai báo phiên bản trần ở tài liệu/web/VS Code README, test `st1247` thiếu ép UTF-8 trên Windows,
+  và tài liệu nói quá phạm vi template của `vis fmt` (fmt chưa có `MsgId`); audit tài liệu sau `0.10-0`
+  phát hiện thêm fallback chẩn đoán đa ngữ lỗi thời, `derives Json` generic, `std.http.get_json`, đếm
+  `20` thay vì `23` phương thức lõi ở 4 bản dịch, đường dẫn mã nguồn cũ, nhãn module `std.x` ở web/reference
+  và ví dụ/brand cũ.
+- **Phạm vi `0.10-1`** (không đổi API/runtime/compiler; không bump/tag/push):
+  1. `ST-1249`: C12 thêm mẫu `ViScript`/ví dụ `--version`/`vis.toml`/JSON/toolchain/tệp, không phân biệt
+     hoa/thường, allowlist lịch sử mở rộng, quét web static + `editors/vscode/README.md`; C11 thêm mốc VS Code
+     README; fixture R11 66..69 + test UTF-8 Windows/Python 3; sửa wording `vis fmt` 5 ngữ + `chan-doan`/
+     `han-che`/`thu-vien-chuan`, thống nhất wording hash `ACTIVE`, cập nhật ảnh chụp benchmark yên tĩnh
+     (`loadavg 1,10/1,09`, vẫn 8/12, log `bench-v090-quiet`).
+  2. `ST-1250`: sửa drift tài liệu theo audit: fallback đa ngữ non-Vi dùng câu ngắn sổ mã, `--long` đủ 59 mã,
+     `derives Json` generic theo thể hiện hóa, `http.get_json` sau `use std/http`, 23 phương thức lõi ở 4 bản
+     dịch, đường dẫn `tyck/hop/coerce.rs`/`net/mod.rs`, học tập `hoc-tap/04` hiện hành từ 0.8; web static/
+     content đổi module `std.x` → `std/x`, reference `data-module="std/x"`, sửa comment ví dụ và số liệu
+     brand `461 hàm · 29 module`.
+- **Không làm**: không sửa `docs/SPEC.md` (A0-owned); còn chờ A0 các câu `SPEC:1387` (`hiện hành v0.8.0`) và
+  `SPEC:1435` (20 phương thức lõi); không đổi `API-STD`/`API-CODES`/`VBC1`/`vis.lock`/`Value`/deps/`unsafe`.
+- **Cổng**: `./vis-dev gate --fast`, `vis-state-check`, `vis-docs-check`, `web-sync-check`, `report-check --all`,
+  fixtures R11 69 ca; báo cáo `R190`.

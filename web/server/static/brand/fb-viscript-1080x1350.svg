@@ -105,7 +105,7 @@
       <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>
     </g>
     <text x="630" y="1073" font-size="21" font-weight="700" fill="#1F2933">Lõi Rust, 0 unsafe</text>
-    <text x="630" y="1099" font-size="16.5" fill="#5B6B73">419 hàm · 27 module · 3 hệ điều hành.</text>
+    <text x="630" y="1099" font-size="16.5" fill="#5B6B73">461 hàm · 29 module · 3 hệ điều hành.</text>
   </g>
 
   <rect x="70" y="1150" width="940" height="124" rx="20" fill="url(#cta)"/>

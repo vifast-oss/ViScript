@@ -146,7 +146,7 @@ Khối `else` khi gặp `Err`/`None` phải thoát mọi nhánh (`return`, `brea
 
 ## Riêng bản web: tính năng bị từ chối và trần lượt chạy
 
-- **`std.fs` / `std.net` / `std.proc` / `std.sqlite` trên web** → thường là `VS0604`, thoát **2**. Bản web không cấp thư mục, mạng, tiến trình ngoài hay SQLite: dữ liệu phải nằm trong bộ nhớ như các bài trong lộ trình học. Ở máy thật, lỗi quyền cũng cho `VS0604` + thoát 2 nhưng nguyên nhân khác (chưa khai `cap[...]`), trên web không có cờ `--no-strict-caps` để tắt, vì giới hạn nằm ở tầng host của trình duyệt.
+- **`std/fs` / `std/net` / `std/proc` / `std/sqlite` trên web** → thường là `VS0604`, thoát **2**. Bản web không cấp thư mục, mạng, tiến trình ngoài hay SQLite: dữ liệu phải nằm trong bộ nhớ như các bài trong lộ trình học. Ở máy thật, lỗi quyền cũng cho `VS0604` + thoát 2 nhưng nguyên nhân khác (chưa khai `cap[...]`), trên web không có cờ `--no-strict-caps` để tắt, vì giới hạn nằm ở tầng host của trình duyệt.
 
 - **Vòng lặp vô hạn** → chương trình dừng bằng ngân sách thực thi ngữ nghĩa (`VS0510`, thoát 101); nếu ngân sách chưa kịp chặn thì trần thời gian của trang (mặc định 10 giây) dừng lượt chạy và tạo lại Worker. Sửa điều kiện dừng của vòng lặp rồi chạy lại.
 

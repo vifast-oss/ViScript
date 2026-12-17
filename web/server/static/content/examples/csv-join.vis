@@ -20,8 +20,8 @@
 #     với các dòng ghép được, không ghi đè gì, không crash).
 #   * Kết quả **không** ghi đè đầu vào (đường dẫn kết quả trùng đầu vào ⇒ lỗi, exit 2).
 #   * Mã thoát: 0 = OK · 2 = tham số sai · 1 = dữ liệu/I-O lỗi.
-#   * ViScript chưa có `std.io` (không in được ra stderr) ⇒ mọi thông báo/thống kê in ra
-#     **stdout**; các dòng thống kê có tiền tố `# ` để không lẫn với dữ liệu.
+#   * Mọi thông báo/thống kê in ra **stdout**; các dòng thống kê có tiền tố `# ` để không
+#     lẫn với dữ liệu (stderr cũng dùng được qua `std/io` nếu cần).
 #   * So trùng ghi-đè dùng chuẩn hoá **đường dẫn văn bản** (bỏ `./`, gộp `//`, phân giải
 #     `.`/`..`); symlink/hard link/case-insensitive filesystem **không** phát hiện được.
 #

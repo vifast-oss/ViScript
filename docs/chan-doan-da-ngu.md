@@ -29,11 +29,10 @@
   `vis-types`/`vis-syntax`/`vis-loader` (di trú `.diag`/`.err_code`/`.err_here`/`bao` sang
   `diag_mau`/`err_code_mau`/`bao_mau`), trap runtime `vis-core`/`vis-runtime`/`vis-interp`/`vis-vm`
   (`Trap::mau`/`trap_mau`), stdlib; audit raw-string Tier-1 = 0 trên các crate này. Renderer phủ
-  `check`/`run` (TAP + JSON), `vis repl` (ST-1216), `vis bundle` (ST-1217), `vis doc` (ST-1218),
-  `vis fmt` (ST-1220) và LSP; emitter raw-string CLI/LSP chưa nằm trong audit test. Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã
+  `check`/`run` (TAP + JSON), `vis repl` (ST-1216), `vis bundle` (ST-1217), `vis doc` (ST-1218) và LSP;
+  `vis fmt` (ST-1220) chưa gắn `MsgId` nên chỉ dùng câu ngắn sổ mã theo ngôn ngữ. Emitter raw-string CLI/LSP chưa nằm trong audit test. Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã
   theo ngôn ngữ (mất chi tiết), khi `vi` giữ nguyên câu tiếng Việt gốc.
-- `vis check --json --with-help` khi fallback có thể trộn `message` tiếng Việt với
-  `cause`/`fix` 5 ngữ; đây là giới hạn đã biết, không phải lỗi renderer.
+- `vis check --json --with-help` dùng cùng quy tắc trên cho `message`; `cause`/`fix` dịch đủ 5 ngữ cho cả 59 mã. Không trộn hai ngôn ngữ trong cùng một câu; riêng `vi` giữ nguyên câu nguồn như mọi chế độ.
 
 ## 2. Bằng chứng tái lập
 
@@ -105,15 +104,15 @@ Thứ tự ưu tiên (theo tần suất người dùng gặp):
 4. `VS05xx` runtime/trap và `VS06xx` quyền, `VS07xx` gói — sau cùng.
 
 Mỗi nhóm: mẫu 5 ngữ + test năm ngôn ngữ + test fallback. Không dịch mã chưa có mẫu;
-theo `VD-858` renderer fallback **im lặng** bằng câu tiếng Việt gốc (không marker
-`[chưa dịch: vi]`) cho tới khi phủ đủ `v0.6.0`.
+hiện hành non-Vi dùng câu ngắn sổ mã theo ngôn ngữ, còn `vi` giữ câu nguồn (`VD-858`,
+không marker `[chưa dịch: vi]`).
 
 ### Pha 3 — Cấu hình ngôn ngữ
 
 - `VIS_LANG=vi|en|ja|zh|ko` (env) và `[diagnostics] lang = "en"` trong `vis.toml`; cờ
   `--lang` của `vis check`/`vis run` thắng env/tệp.
-- Chỉ bật khi **đã phủ đủ** nhóm mã người dùng; mã còn thiếu fallback **im lặng** bằng
-  câu tiếng Việt gốc theo `VD-858` (không marker `[chưa dịch: vi]`).
+- Mã còn thiếu ở non-Vi dùng câu ngắn sổ mã theo ngôn ngữ; `vi` giữ câu nguồn theo `VD-858`
+  (không marker `[chưa dịch: vi]`).
 - `vis explain` giữ `--lang` như hiện tại; có thể dùng chung bảng mẫu.
 - **Đã làm một phần (ST-680/VD-730, ST-785/VD-819, ST-792/VD-826)**: `VIS_LANG=vi|en|ja|zh|ko`
   đặt mặc định cho `vis explain` và `cause`/`fix` của `check --with-help`; `[diagnostics] lang`
@@ -137,8 +136,8 @@ Tổng thể **6–10 ngày** cho một bản dùng được, chưa kể soát n
 - **Có ổn không?** Ổn về mục tiêu: đặc tả đã hứa đa ngữ (nay 5 ngữ), người dùng quốc tế cần.
 - **Có nên làm ngay bằng cách thêm biến môi trường?** Trước `ST-825` thì không — cần
   Pha 1 trước, nếu không sẽ tạo “bản dịch giả” chỉ ở nhãn mức. Từ `ST-825` đã mở một
-  phần: `--lang`/`VIS_LANG`/`[diagnostics] lang` cho `check`/`run`/`repl`/`bundle`/`doc`/`fmt` (và LSP theo locale)
-  ở 45 mẫu `MsgId` cấu trúc + 625 mẫu catalog Tier-1 (ST-1242).
+  phần: `--lang`/`VIS_LANG`/`[diagnostics] lang` cho `check`/`run`/`repl`/`bundle`/`doc` (và LSP theo locale)
+  ở 45 mẫu `MsgId` cấu trúc + 625 mẫu catalog Tier-1 (ST-1242); `vis fmt` chỉ dùng câu ngắn sổ mã (chưa có `MsgId`, ST-1220).
 - **Bây giờ dùng gì?** `vis explain <mã> --lang vi|en|ja|zh|ko`, hoặc đặt một lần
   `VIS_LANG=en` cho cả phiên; `--json` cho công cụ. Câu chẩn đoán của chương trình ở các
   mẫu có `MsgId`/catalog dịch theo ngôn ngữ đã chọn; biến thể chưa có mẫu/thiếu args: ở non-Vi
@@ -251,7 +250,7 @@ Quy tắc:
   `MsgId` + catalog Tier-1 (ST-825/ST-1242); phần ngoài catalog ở non-Vi dùng câu ngắn sổ mã,
   `vi` giữ câu gốc (`VD-858`) — đừng hứa “đổi `VIS_LANG` là đổi hết”.
 
-> **Cập nhật 2026-12-13 (ST-770/VD-804, mở rộng ST-775/VD-809, ST-779/VD-813 và ST-781/VD-815):** `vis explain --long <mã>` in
+> **Cập nhật 2026-12-13 (ST-770/VD-804, mở rộng ST-775/VD-809, ST-779/VD-813 và ST-781/VD-815 — mốc lịch sử):** khi đó `vis explain --long <mã>` in
 > thêm **Nguyên nhân** + **Cách sửa** cho 40 mã hay gặp (> `VS0101`, `VS0103`, `VS0104`, `VS0108`, `VS0109`, `VS0201`, `VS0202`, `VS0203`,
 > `VS0204`, `VS0206`, `VS0207`, `VS0301`, `VS0302`, `VS0303`, `VS0304`, `VS0401`,
 > `VS0402`, `VS0403`, `VS0405`, `VS0412`, `VS0413`, `VS0414`, `VS0415`, `VS0416`,
@@ -259,7 +258,7 @@ Quy tắc:
 > `VS0510`, `VS0601`, `VS0602`, `VS0603`, `VS0604`, `VS0605`, `VS0701`, `VS0702`) theo
 > `--lang` vi/en/ja; `--json` thêm `cause`/`fix`; `--lang all` in cả ba khối. Mặc định **không đổi**
 > byte, và đây vẫn là sổ mã — kể từ ST-825, `check`/`run` dịch các mẫu đã có `MsgId`
-> (fallback im lặng phần còn lại theo `VD-858`; trap `VS05xx` chưa phủ).
+> (khi đó fallback im lặng phần còn lại theo `VD-858`; trap `VS05xx` chưa phủ — từ ST-1242 Tier-1 đã có catalog 5 ngữ).
 
 > **Cập nhật 2026-12-13 (ST-787/VD-821, mốc lịch sử):** khi đó `--long` phủ **cả 57 mã** đủ
 > **vi/en/ja**; hiện hành `long_help` đã phủ **cả 59 mã × 5 ngữ** (`ST-870` thêm `zh`/`ko`), unit test

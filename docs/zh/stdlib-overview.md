@@ -12,7 +12,7 @@
 
 ## 内置方法
 
-`Option` 与 `Result` 共享一个 20 方法核心——`map`、`and_then`、
+`Option` 与 `Result` 共享一个 23 方法核心——`map`、`and_then`、
 `unwrap_or`、`ok_or`、`context`、……——因此缺失与失败无需
 `null` 或异常即可组合。列表、字符串、映射、集合、流与字节各有
 其内置方法：

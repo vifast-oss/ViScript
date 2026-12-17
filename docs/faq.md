@@ -122,7 +122,7 @@ Lưu ý quy phạm: mã `VSxxxx` là định danh ổn định và không đổi
 
 ## 10. Duyệt map và dựng map từ danh sách cặp như thế nào?
 
-`m.entries()` trả `list[tuple[K, V]]` theo **thứ tự chèn** (phương thức của giá trị map, không phải `std.map.entries`), do đó `for (k, v) in m.entries()` là cách duyệt chuẩn. Phép nghịch đảo là `map.from_entries(pairs)`: khi trùng khoá, giá trị sau cùng thắng (`last-wins`) nhưng vị trí chèn đầu được giữ; thao tác dựng thực hiện một lần O(n). Không nên cập nhật bằng `m = m.insert(k, v)` trong vòng lặp vì mỗi lần tạo map mới (COW), dẫn đến chi phí O(n²).
+`m.entries()` trả `list[tuple[K, V]]` theo **thứ tự chèn** (phương thức của giá trị map, không phải hàm `std/map.entries`), do đó `for (k, v) in m.entries()` là cách duyệt chuẩn. Phép nghịch đảo là `map.from_entries(pairs)`: khi trùng khoá, giá trị sau cùng thắng (`last-wins`) nhưng vị trí chèn đầu được giữ; thao tác dựng thực hiện một lần O(n). Không nên cập nhật bằng `m = m.insert(k, v)` trong vòng lặp vì mỗi lần tạo map mới (COW), dẫn đến chi phí O(n²).
 
 ```python
 use std/map

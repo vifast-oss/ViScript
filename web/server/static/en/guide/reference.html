@@ -139,14 +139,14 @@ vis run x.vis        # runs on the VM</code></pre>
 <section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. Standard library (29 modules, 461 functions)</h2>
 <p>The signatures below are generated from <code>agent/API-STD.txt</code> at <code>v0.9.0</code> (<code>API-STD = 461</code> functions / 29 modules; historical reference: <code>v0.4.0</code> froze 318 functions). Expand a module to inspect its API; use the filter to locate functions by name/module. For conventions and full examples, see the <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> and the <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
 <div class="api-groups">
-<details class="api-group" data-module="std.args" id="std-args">
-<summary><span>std.args</span><small>2 functions</small></summary>
+<details class="api-group" data-module="std/args" id="std-args">
+<summary><span>std/args</span><small>2 functions</small></summary>
 <ul class="api-list">
 <li data-search="args.help (str, list[str]) -&gt; str"><code>args.help</code><span class="api-sig">(str, list[str]) -&gt; str</span></li>
 <li data-search="args.parse (list[str], list[str]) -&gt; result[json, error]"><code>args.parse</code><span class="api-sig">(list[str], list[str]) -&gt; Result[Json, Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.base64" id="std-base64">
-<summary><span>std.base64</span><small>8 functions</small></summary>
+<details class="api-group" data-module="std/base64" id="std-base64">
+<summary><span>std/base64</span><small>8 functions</small></summary>
 <ul class="api-list">
 <li data-search="base64.decode (str) -&gt; result[list[int], error]"><code>base64.decode</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
 <li data-search="base64.decode_bytes (str) -&gt; result[bytes, error]"><code>base64.decode_bytes</code><span class="api-sig">(str) -&gt; Result[bytes, Error]</span></li>
@@ -157,8 +157,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="base64.encode_str (str) -&gt; str"><code>base64.encode_str</code><span class="api-sig">(str) -&gt; str</span></li>
 <li data-search="base64.encode_url (list[int]) -&gt; result[str, error]"><code>base64.encode_url</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.bit" id="std-bit">
-<summary><span>std.bit</span><small>7 functions</small></summary>
+<details class="api-group" data-module="std/bit" id="std-bit">
+<summary><span>std/bit</span><small>7 functions</small></summary>
 <ul class="api-list">
 <li data-search="bit.band (int, int) -&gt; int"><code>bit.band</code><span class="api-sig">(int, int) -&gt; int</span></li>
 <li data-search="bit.bnot (int) -&gt; int"><code>bit.bnot</code><span class="api-sig">(int) -&gt; int</span></li>
@@ -168,8 +168,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="bit.shr (int, int) -&gt; result[int, error]"><code>bit.shr</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
 <li data-search="bit.ushr (int, int) -&gt; result[int, error]"><code>bit.ushr</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.bytes" id="std-bytes">
-<summary><span>std.bytes</span><small>25 functions</small></summary>
+<details class="api-group" data-module="std/bytes" id="std-bytes">
+<summary><span>std/bytes</span><small>25 functions</small></summary>
 <ul class="api-list">
 <li data-search="bytes.concat (bytes, bytes) -&gt; bytes"><code>bytes.concat</code><span class="api-sig">(bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.ends_with (bytes, bytes) -&gt; bool"><code>bytes.ends_with</code><span class="api-sig">(bytes, bytes) -&gt; bool</span></li>
@@ -197,8 +197,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="bytes.write_u64_be (bytes, int, int) -&gt; result[bytes, error]"><code>bytes.write_u64_be</code><span class="api-sig">(bytes, int, int) -&gt; Result[bytes, Error]</span></li>
 <li data-search="bytes.write_u64_le (bytes, int, int) -&gt; result[bytes, error]"><code>bytes.write_u64_le</code><span class="api-sig">(bytes, int, int) -&gt; Result[bytes, Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.crypto" id="std-crypto">
-<summary><span>std.crypto</span><small>12 functions</small></summary>
+<details class="api-group" data-module="std/crypto" id="std-crypto">
+<summary><span>std/crypto</span><small>12 functions</small></summary>
 <ul class="api-list">
 <li data-search="crypto.ct_eq (str, str) -&gt; bool"><code>crypto.ct_eq</code><span class="api-sig">(str, str) -&gt; bool</span></li>
 <li data-search="crypto.hex_decode (str) -&gt; result[list[int], error]"><code>crypto.hex_decode</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
@@ -213,8 +213,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="crypto.sha512_bytes (list[int]) -&gt; result[str, error]"><code>crypto.sha512_bytes</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
 <li data-search="crypto.uuid_v4 () -&gt; result[str, error]"><code>crypto.uuid_v4</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.csv" id="std-csv">
-<summary><span>std.csv</span><small>9 functions</small></summary>
+<details class="api-group" data-module="std/csv" id="std-csv">
+<summary><span>std/csv</span><small>9 functions</small></summary>
 <ul class="api-list">
 <li data-search="csv.column (list[list[str]], int) -&gt; result[list[str], error]"><code>csv.column</code><span class="api-sig">(list[list[str]], int) -&gt; Result[list[str], Error]</span></li>
 <li data-search="csv.column_index (list[str], str) -&gt; int?"><code>csv.column_index</code><span class="api-sig">(list[str], str) -&gt; int?</span></li>
@@ -226,8 +226,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="csv.records (list[list[str]]) -&gt; list[map[str, str]]"><code>csv.records</code><span class="api-sig">(list[list[str]]) -&gt; list[map[str, str]]</span></li>
 <li data-search="csv.stream (str) -&gt; result[stream[list[str]], error]"><code>csv.stream</code><span class="api-sig">(str) -&gt; Result[stream[list[str]], Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.env" id="std-env">
-<summary><span>std.env</span><small>10 functions</small></summary>
+<details class="api-group" data-module="std/env" id="std-env">
+<summary><span>std/env</span><small>10 functions</small></summary>
 <ul class="api-list">
 <li data-search="env.arch () -&gt; str"><code>env.arch</code><span class="api-sig">() -&gt; str</span></li>
 <li data-search="env.get (str) -&gt; str?"><code>env.get</code><span class="api-sig">(str) -&gt; str?</span></li>
@@ -240,8 +240,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="env.temp_dir () -&gt; result[str, error]"><code>env.temp_dir</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
 <li data-search="env.vars () -&gt; map[str, str]"><code>env.vars</code><span class="api-sig">() -&gt; map[str, str]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.fs" id="std-fs">
-<summary><span>std.fs</span><small>35 functions</small></summary>
+<details class="api-group" data-module="std/fs" id="std-fs">
+<summary><span>std/fs</span><small>35 functions</small></summary>
 <ul class="api-list">
 <li data-search="fs.append (str, str) -&gt; result[(), error]"><code>fs.append</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
 <li data-search="fs.canonicalize (str) -&gt; result[str, error]"><code>fs.canonicalize</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
@@ -279,13 +279,13 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="fs.write_lines (str, list[str]) -&gt; result[(), error]"><code>fs.write_lines</code><span class="api-sig">(str, list[str]) -&gt; Result[(), Error]</span></li>
 <li data-search="fs.write_raw (str, bytes) -&gt; result[(), error]"><code>fs.write_raw</code><span class="api-sig">(str, bytes) -&gt; Result[(), Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.hash" id="std-hash">
-<summary><span>std.hash</span><small>1 functions</small></summary>
+<details class="api-group" data-module="std/hash" id="std-hash">
+<summary><span>std/hash</span><small>1 functions</small></summary>
 <ul class="api-list">
 <li data-search="hash.crc32 (bytes) -&gt; int"><code>hash.crc32</code><span class="api-sig">(bytes) -&gt; int</span></li>
 </ul></details>
-<details class="api-group" data-module="std.http" id="std-http">
-<summary><span>std.http</span><small>20 functions</small></summary>
+<details class="api-group" data-module="std/http" id="std-http">
+<summary><span>std/http</span><small>20 functions</small></summary>
 <ul class="api-list">
 <li data-search="http.delete (str) -&gt; result[httpresp, error]"><code>http.delete</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get (str) -&gt; result[str, error]"><code>http.get</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
@@ -308,14 +308,14 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="http.serve (str, fn(httpreq) -&gt; httpresp) -&gt; result[(), error]"><code>http.serve</code><span class="api-sig">(str, fn(HttpReq) -&gt; HttpResp) -&gt; Result[(), Error]</span></li>
 <li data-search="http.serve_once (str, fn(httpreq) -&gt; httpresp) -&gt; result[(), error]"><code>http.serve_once</code><span class="api-sig">(str, fn(HttpReq) -&gt; HttpResp) -&gt; Result[(), Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.ini" id="std-ini">
-<summary><span>std.ini</span><small>2 functions</small></summary>
+<details class="api-group" data-module="std/ini" id="std-ini">
+<summary><span>std/ini</span><small>2 functions</small></summary>
 <ul class="api-list">
 <li data-search="ini.encode (map[str, str]) -&gt; result[str, error]"><code>ini.encode</code><span class="api-sig">(map[str, str]) -&gt; Result[str, Error]</span></li>
 <li data-search="ini.parse (str) -&gt; result[map[str, str], error]"><code>ini.parse</code><span class="api-sig">(str) -&gt; Result[map[str, str], Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.io" id="std-io">
-<summary><span>std.io</span><small>5 functions</small></summary>
+<details class="api-group" data-module="std/io" id="std-io">
+<summary><span>std/io</span><small>5 functions</small></summary>
 <ul class="api-list">
 <li data-search="io.eprint (str) -&gt; result[(), error]"><code>io.eprint</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
 <li data-search="io.eprintln (str) -&gt; result[(), error]"><code>io.eprintln</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
@@ -323,8 +323,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="io.read_line () -&gt; result[str, error]"><code>io.read_line</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
 <li data-search="io.read_stdin () -&gt; result[str, error]"><code>io.read_stdin</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.json" id="std-json">
-<summary><span>std.json</span><small>30 functions</small></summary>
+<details class="api-group" data-module="std/json" id="std-json">
+<summary><span>std/json</span><small>30 functions</small></summary>
 <ul class="api-list">
 <li data-search="json.as_bool (json) -&gt; bool?"><code>json.as_bool</code><span class="api-sig">(Json) -&gt; bool?</span></li>
 <li data-search="json.as_float (json) -&gt; float?"><code>json.as_float</code><span class="api-sig">(Json) -&gt; float?</span></li>
@@ -357,8 +357,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="json.set_path (json, str, json) -&gt; result[json, error]"><code>json.set_path</code><span class="api-sig">(Json, str, Json) -&gt; Result[Json, Error]</span></li>
 <li data-search="json.set_pointer (json, str, json) -&gt; result[json, error]"><code>json.set_pointer</code><span class="api-sig">(Json, str, Json) -&gt; Result[Json, Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.list" id="std-list">
-<summary><span>std.list</span><small>55 functions</small></summary>
+<details class="api-group" data-module="std/list" id="std-list">
+<summary><span>std/list</span><small>55 functions</small></summary>
 <ul class="api-list">
 <li data-search="list.all (list[t], fn(t) -&gt; bool) -&gt; bool"><code>list.all</code><span class="api-sig">(list[T], fn(T) -&gt; bool) -&gt; bool</span></li>
 <li data-search="list.any (list[t], fn(t) -&gt; bool) -&gt; bool"><code>list.any</code><span class="api-sig">(list[T], fn(T) -&gt; bool) -&gt; bool</span></li>
@@ -416,8 +416,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="list.windows (list[t], int) -&gt; list[list[t]]"><code>list.windows</code><span class="api-sig">(list[T], int) -&gt; list[list[T]]</span></li>
 <li data-search="list.zip (list[t], list[t]) -&gt; list[list[t]]"><code>list.zip</code><span class="api-sig">(list[T], list[T]) -&gt; list[list[T]]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.log" id="std-log">
-<summary><span>std.log</span><small>5 functions</small></summary>
+<details class="api-group" data-module="std/log" id="std-log">
+<summary><span>std/log</span><small>5 functions</small></summary>
 <ul class="api-list">
 <li data-search="log.debug (str) -&gt; result[(), error]"><code>log.debug</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
 <li data-search="log.error (str) -&gt; result[(), error]"><code>log.error</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
@@ -425,8 +425,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="log.warn (str) -&gt; result[(), error]"><code>log.warn</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
 <li data-search="log.with_fields (str, str, map[str, str]) -&gt; result[(), error]"><code>log.with_fields</code><span class="api-sig">(str, str, map[str, str]) -&gt; Result[(), Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.map" id="std-map">
-<summary><span>std.map</span><small>14 functions</small></summary>
+<details class="api-group" data-module="std/map" id="std-map">
+<summary><span>std/map</span><small>14 functions</small></summary>
 <ul class="api-list">
 <li data-search="map.contains_key (map[k, v], k) -&gt; bool"><code>map.contains_key</code><span class="api-sig">(map[K, V], K) -&gt; bool</span></li>
 <li data-search="map.filter (map[t, k], fn(k, v) -&gt; bool) -&gt; map[t, k]"><code>map.filter</code><span class="api-sig">(map[T, K], fn(K, V) -&gt; bool) -&gt; map[T, K]</span></li>
@@ -443,8 +443,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="map.values (map[k, v]) -&gt; list[v]"><code>map.values</code><span class="api-sig">(map[K, V]) -&gt; list[V]</span></li>
 <li data-search="map.values_sorted (map[k, v]) -&gt; list[v]"><code>map.values_sorted</code><span class="api-sig">(map[K, V]) -&gt; list[V]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.math" id="std-math">
-<summary><span>std.math</span><small>44 functions</small></summary>
+<details class="api-group" data-module="std/math" id="std-math">
+<summary><span>std/math</span><small>44 functions</small></summary>
 <ul class="api-list">
 <li data-search="math.abs (float) -&gt; float"><code>math.abs</code><span class="api-sig">(float) -&gt; float</span></li>
 <li data-search="math.abs_int (int) -&gt; int"><code>math.abs_int</code><span class="api-sig">(int) -&gt; int</span></li>
@@ -491,8 +491,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="math.tanh (float) -&gt; float"><code>math.tanh</code><span class="api-sig">(float) -&gt; float</span></li>
 <li data-search="math.trunc (float) -&gt; float"><code>math.trunc</code><span class="api-sig">(float) -&gt; float</span></li>
 </ul></details>
-<details class="api-group" data-module="std.net" id="std-net">
-<summary><span>std.net</span><small>10 functions</small></summary>
+<details class="api-group" data-module="std/net" id="std-net">
+<summary><span>std/net</span><small>10 functions</small></summary>
 <ul class="api-list">
 <li data-search="net.accept (str) -&gt; result[str, error]"><code>net.accept</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
 <li data-search="net.accept_timeout (str, int) -&gt; result[str, error]"><code>net.accept_timeout</code><span class="api-sig">(str, int) -&gt; Result[str, Error]</span></li>
@@ -505,8 +505,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="net.read (str, int, int) -&gt; result[str, error]"><code>net.read</code><span class="api-sig">(str, int, int) -&gt; Result[str, Error]</span></li>
 <li data-search="net.write (str, str) -&gt; result[(), error]"><code>net.write</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.path" id="std-path">
-<summary><span>std.path</span><small>16 functions</small></summary>
+<details class="api-group" data-module="std/path" id="std-path">
+<summary><span>std/path</span><small>16 functions</small></summary>
 <ul class="api-list">
 <li data-search="path.ancestors (str) -&gt; list[str]"><code>path.ancestors</code><span class="api-sig">(str) -&gt; list[str]</span></li>
 <li data-search="path.basename (str) -&gt; str"><code>path.basename</code><span class="api-sig">(str) -&gt; str</span></li>
@@ -525,8 +525,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="path.with_file_name (str, str) -&gt; str"><code>path.with_file_name</code><span class="api-sig">(str, str) -&gt; str</span></li>
 <li data-search="path.with_stem (str, str) -&gt; str"><code>path.with_stem</code><span class="api-sig">(str, str) -&gt; str</span></li>
 </ul></details>
-<details class="api-group" data-module="std.proc" id="std-proc">
-<summary><span>std.proc</span><small>8 functions</small></summary>
+<details class="api-group" data-module="std/proc" id="std-proc">
+<summary><span>std/proc</span><small>8 functions</small></summary>
 <ul class="api-list">
 <li data-search="proc.exit (int) -&gt; never"><code>proc.exit</code><span class="api-sig">(int) -&gt; never</span></li>
 <li data-search="proc.pid () -&gt; int"><code>proc.pid</code><span class="api-sig">() -&gt; int</span></li>
@@ -537,8 +537,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="proc.spawn (str, list[str], str) -&gt; result[stream[str], error]"><code>proc.spawn</code><span class="api-sig">(str, list[str], str) -&gt; Result[stream[str], Error]</span></li>
 <li data-search="proc.spawn_with (str, list[str], str, int, int, str) -&gt; result[stream[str], error]"><code>proc.spawn_with</code><span class="api-sig">(str, list[str], str, int, int, str) -&gt; Result[stream[str], Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.rand" id="std-rand">
-<summary><span>std.rand</span><small>8 functions</small></summary>
+<details class="api-group" data-module="std/rand" id="std-rand">
+<summary><span>std/rand</span><small>8 functions</small></summary>
 <ul class="api-list">
 <li data-search="rand.bool () -&gt; bool"><code>rand.bool</code><span class="api-sig">() -&gt; bool</span></li>
 <li data-search="rand.bytes (int) -&gt; list[int]"><code>rand.bytes</code><span class="api-sig">(int) -&gt; list[int]</span></li>
@@ -549,8 +549,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="rand.shuffle (list[t]) -&gt; list[t]"><code>rand.shuffle</code><span class="api-sig">(list[T]) -&gt; list[T]</span></li>
 <li data-search="rand.uuid () -&gt; str"><code>rand.uuid</code><span class="api-sig">() -&gt; str</span></li>
 </ul></details>
-<details class="api-group" data-module="std.regex" id="std-regex">
-<summary><span>std.regex</span><small>11 functions</small></summary>
+<details class="api-group" data-module="std/regex" id="std-regex">
+<summary><span>std/regex</span><small>11 functions</small></summary>
 <ul class="api-list">
 <li data-search="regex.captures (str, str) -&gt; result[list[str?], error]"><code>regex.captures</code><span class="api-sig">(str, str) -&gt; Result[list[str?], Error]</span></li>
 <li data-search="regex.captures_all (str, str) -&gt; result[list[list[str?]], error]"><code>regex.captures_all</code><span class="api-sig">(str, str) -&gt; Result[list[list[str?]], Error]</span></li>
@@ -564,14 +564,14 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="regex.replace_first (str, str, str) -&gt; result[str, error]"><code>regex.replace_first</code><span class="api-sig">(str, str, str) -&gt; Result[str, Error]</span></li>
 <li data-search="regex.split (str, str) -&gt; result[list[str], error]"><code>regex.split</code><span class="api-sig">(str, str) -&gt; Result[list[str], Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.semver" id="std-semver">
-<summary><span>std.semver</span><small>2 functions</small></summary>
+<details class="api-group" data-module="std/semver" id="std-semver">
+<summary><span>std/semver</span><small>2 functions</small></summary>
 <ul class="api-list">
 <li data-search="semver.compare (str, str) -&gt; result[int, error]"><code>semver.compare</code><span class="api-sig">(str, str) -&gt; Result[int, Error]</span></li>
 <li data-search="semver.is_valid (str) -&gt; bool"><code>semver.is_valid</code><span class="api-sig">(str) -&gt; bool</span></li>
 </ul></details>
-<details class="api-group" data-module="std.sqlite" id="std-sqlite">
-<summary><span>std.sqlite</span><small>35 functions</small></summary>
+<details class="api-group" data-module="std/sqlite" id="std-sqlite">
+<summary><span>std/sqlite</span><small>35 functions</small></summary>
 <ul class="api-list">
 <li data-search="sqlite.application_id (str) -&gt; result[int, error]"><code>sqlite.application_id</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
 <li data-search="sqlite.as_bool (sqlvalue) -&gt; bool?"><code>sqlite.as_bool</code><span class="api-sig">(SqlValue) -&gt; bool?</span></li>
@@ -609,8 +609,8 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="sqlite.transaction (str, fn() -&gt; result[t, error]) -&gt; result[t, error]"><code>sqlite.transaction</code><span class="api-sig">(str, fn() -&gt; Result[T, Error]) -&gt; Result[T, Error]</span></li>
 <li data-search="sqlite.user_version (str) -&gt; result[int, error]"><code>sqlite.user_version</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.str" id="std-str">
-<summary><span>std.str</span><small>61 functions</small></summary>
+<details class="api-group" data-module="std/str" id="std-str">
+<summary><span>std/str</span><small>61 functions</small></summary>
 <ul class="api-list">
 <li data-search="str.byte_len (str) -&gt; int"><code>str.byte_len</code><span class="api-sig">(str) -&gt; int</span></li>
 <li data-search="str.center (str, int, str) -&gt; str"><code>str.center</code><span class="api-sig">(str, int, str) -&gt; str</span></li>
@@ -674,16 +674,16 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="str.trim_start_matches (str, str) -&gt; str"><code>str.trim_start_matches</code><span class="api-sig">(str, str) -&gt; str</span></li>
 <li data-search="str.upper (str) -&gt; str"><code>str.upper</code><span class="api-sig">(str) -&gt; str</span></li>
 </ul></details>
-<details class="api-group" data-module="std.term" id="std-term">
-<summary><span>std.term</span><small>4 functions</small></summary>
+<details class="api-group" data-module="std/term" id="std-term">
+<summary><span>std/term</span><small>4 functions</small></summary>
 <ul class="api-list">
 <li data-search="term.paint (str, str) -&gt; result[str, error]"><code>term.paint</code><span class="api-sig">(str, str) -&gt; Result[str, Error]</span></li>
 <li data-search="term.supports_color () -&gt; bool"><code>term.supports_color</code><span class="api-sig">() -&gt; bool</span></li>
 <li data-search="term.table (list[str], list[list[str]]) -&gt; str"><code>term.table</code><span class="api-sig">(list[str], list[list[str]]) -&gt; str</span></li>
 <li data-search="term.width (str) -&gt; int"><code>term.width</code><span class="api-sig">(str) -&gt; int</span></li>
 </ul></details>
-<details class="api-group" data-module="std.time" id="std-time">
-<summary><span>std.time</span><small>14 functions</small></summary>
+<details class="api-group" data-module="std/time" id="std-time">
+<summary><span>std/time</span><small>14 functions</small></summary>
 <ul class="api-list">
 <li data-search="time.add_days (int, int) -&gt; result[int, error]"><code>time.add_days</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
 <li data-search="time.format (int, str) -&gt; result[str, error]"><code>time.format</code><span class="api-sig">(int, str) -&gt; Result[str, Error]</span></li>
@@ -700,14 +700,14 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="time.sleep_ms (int) -&gt; result[(), error]"><code>time.sleep_ms</code><span class="api-sig">(int) -&gt; Result[(), Error]</span></li>
 <li data-search="time.weekday (int) -&gt; int"><code>time.weekday</code><span class="api-sig">(int) -&gt; int</span></li>
 </ul></details>
-<details class="api-group" data-module="std.toml" id="std-toml">
-<summary><span>std.toml</span><small>2 functions</small></summary>
+<details class="api-group" data-module="std/toml" id="std-toml">
+<summary><span>std/toml</span><small>2 functions</small></summary>
 <ul class="api-list">
 <li data-search="toml.decode (str) -&gt; result[json, error]"><code>toml.decode</code><span class="api-sig">(str) -&gt; Result[Json, Error]</span></li>
 <li data-search="toml.encode (json) -&gt; result[str, error]"><code>toml.encode</code><span class="api-sig">(Json) -&gt; Result[str, Error]</span></li>
 </ul></details>
-<details class="api-group" data-module="std.url" id="std-url">
-<summary><span>std.url</span><small>6 functions</small></summary>
+<details class="api-group" data-module="std/url" id="std-url">
+<summary><span>std/url</span><small>6 functions</small></summary>
 <ul class="api-list">
 <li data-search="url.build_query (map[str, str]) -&gt; str"><code>url.build_query</code><span class="api-sig">(map[str, str]) -&gt; str</span></li>
 <li data-search="url.decode (str) -&gt; result[str, error]"><code>url.decode</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>

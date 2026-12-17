@@ -8,13 +8,13 @@ Tài liệu này ghi lại kết quả đo **thực tế** của bộ 12 micro-b
 Nguyên tắc diễn giải:
 - Đây là micro-benchmark (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256), **không** đại diện cho mọi workload.
 - Kết quả phụ thuộc máy, phiên bản công cụ, cấu hình build và cách triển khai từng bài.
-- Các khối số liệu dưới đây là ảnh chụp lịch sử theo từng mốc đo; cần đọc kèm phiên bản/mốc commit/điều kiện máy ghi trong từng khối. Ảnh chụp nhanh `v0.9.0` ở mục kế tiếp đo trên máy có tải nền nên chỉ mang tính tham khảo; tệp chưa có ảnh chụp chính thức trên máy yên tĩnh cho nhãn phát hành hiện hành.
+- Các khối số liệu dưới đây là ảnh chụp lịch sử theo từng mốc đo; cần đọc kèm phiên bản/mốc commit/điều kiện máy ghi trong từng khối. Ảnh chụp nhanh `v0.9.0` ở mục kế tiếp đo trên máy tương đối yên tĩnh (loadavg ~1,1) nhưng vẫn là đo tham khảo, không thay mốc lịch sử R174 (9/12).
 
-## Ảnh chụp nhanh `v0.9.0` — 12 bài, `runs=5` (2026-12-18, máy `ps` có tải nền)
+## Ảnh chụp nhanh `v0.9.0` — 12 bài, `runs=5` (2026-12-18, máy `ps` yên tĩnh)
 
-- Mốc mã `f9eaeac1` (tag local `v0.9.0`), binary release `vis 0.9.0` sha256 `f8ed6de2…`; `runs=5`, `warmup=2`, ghim `taskset -c 2`; loadavg trước/sau `3,16 / 2,99` (cao hơn ngưỡng yên tĩnh 2,0 nên số liệu dưới đây chỉ để tham khảo).
-- VM thắng Python ở `runtime_ms` **8/12** bài: `fib_iter` 0,54×, `fib_rec` 0,91×, `map_lookup` 0,47×, `sha256_hash` 0,62×, `sieve` 0,90×, `sort_records` 0,91×, `str_concat` 0,53×, `str_transform` 0,48×; chậm hơn `json_roundtrip` 1,22×, `map_build` 1,53×, `set_ops` 1,53×, `stream_pipeline` 1,05×. Mốc lịch sử R174 ghi **9/12** bài thắng trên cây yên tĩnh ([`R174-viscript.md`](../agent/reports/R174-viscript.md)); `docs/SPEC.md` giữ mốc 9/12 đó, không thay bằng lần chụp nhiễu này.
-- Tái lập: `taskset -c 2 ./bin/vis-bench-compare --bin ./target/release/vis --runs 5 --warmup 2 --json`; log thô ngoài repo `/home/ps/vislogs/bench-v090.json` sha256 `96c58541…`.
+- Mốc mã `5d41763c` (trên `v0.9.0`), binary release `vis 0.9.0` sha256 `f8ed6de2…`; `runs=5`, `warmup=2`, ghim `taskset -c 2`; loadavg trước/sau `1,10 / 1,09` (máy yên tĩnh).
+- VM thắng Python ở `runtime_ms` **8/12** bài: `fib_iter` 0,54×, `fib_rec` 0,91×, `map_lookup` 0,47×, `sha256_hash` 0,69×, `sieve` 0,86×, `str_concat` 0,53×, `str_transform` 0,47×, `stream_pipeline` 0,97×; chậm hơn `json_roundtrip` 1,23×, `map_build` 1,54×, `set_ops` 1,88×, `sort_records` 1,02×. Mốc lịch sử R174 ghi **9/12** bài thắng ([`R174-viscript.md`](../agent/reports/R174-viscript.md)); `docs/SPEC.md` giữ mốc 9/12 đó.
+- Tái lập: `taskset -c 2 ./bin/vis-bench-compare --bin ./target/release/vis --runs 5 --warmup 2 --json`; log thô ngoài repo `/home/ps/vislogs/bench-v090-quiet.json` sha256 `7b6644bc…` (MD `43886d64…`); lần chạy có tải nền hơn `/home/ps/vislogs/bench-v090.json` sha256 `96c58541…` cũng đạt 8/12.
 
 ## Đo lại sau Sóng 150 — 11 bài, `runs=5` (2026-12-12)
 

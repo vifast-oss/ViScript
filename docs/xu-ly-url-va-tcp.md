@@ -179,4 +179,4 @@ Chạy chương trình với quyền đã khai báo trong chữ ký `main`, ho�
 - Tài liệu HTTP mức ứng dụng: `docs/xu-ly-http.md`
 - Tài liệu tổng quan thư viện chuẩn: `docs/thu-vien-chuan.md`
 - Mã nguồn tham chiếu hành vi `std/url`: `crates/vis-runtime/src/stdlib/dispatch/url.rs`, `crates/vis-http/src/url.rs`
-- Mã nguồn tham chiếu hành vi `std/net`: `crates/vis-runtime/src/stdlib/fs_net/dispatch.rs`, `crates/vis-host-native/src/net.rs`
+- Mã nguồn tham chiếu hành vi `std/net`: `crates/vis-runtime/src/stdlib/fs_net/dispatch.rs`, `crates/vis-host-native/src/net/mod.rs`

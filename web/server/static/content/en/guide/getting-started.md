@@ -71,7 +71,7 @@ The full table and fixes for common errors are on the **Common errors** page.
 
 Here you are learning with a reduced ViScript that runs in a browser tab:
 
-- **No files, network, external processes, or databases**: `std.fs`, `std.net`, `std.proc`, `std.sqlite` are refused (usually `VS0604`). Every tour lesson's data lives in memory.
+- **No files, network, external processes, or databases**: `std/fs`, `std/net`, `std/proc`, `std/sqlite` are refused (usually `VS0604`). Every tour lesson's data lives in memory.
 - **Embedded widgets take no command-line args**: the source body sent to the VM is your program; the tour/guide widgets have no `args` field. The full playground (`playground`) has a `stdin` box for input data.
 - **Each run has a time cap** (10 seconds by default): an infinite loop is stopped and the Worker is recreated - fix the loop condition and run again.
 - **Very long output is truncated**: each stream (stdout/stderr) shows at most the first 256 KiB and the page marks it "truncated" when exceeded.

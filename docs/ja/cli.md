@@ -283,11 +283,11 @@ vis explain --list --json
 ```
 
 - 59コードは vi/en/ja/zh/ko の文を持つ。`--lang vi|en|ja|zh|ko` は `explain` **および** `check`/`run` の診断に適用される。`--lang all` は `vis explain` 専用である。
-- `VIS_LANG=vi|en|ja|zh|ko` は `vis explain`、`check`/`run` の診断文、および `vis check --json --with-help` の `cause`/`fix` の**既定言語**を設定する。`--lang` が環境変数より優先し、不正な値は無視される。環境変数/フラグがない場合は、カレントディレクトリまたは先頭ファイル近傍の `vis.toml` にある `[diagnostics] lang` が用いられる。`MsgId` の構造テンプレート45種 + ST-1242 の Tier-1 カタログ625種を持つ診断では `check`/`run`/`repl`/`bundle`/`doc`/`fmt` の `message` が翻訳される。テンプレート未対応または引数欠落の非ベトナム語変種はコードカタログの短文にフォールバックし（詳細は失われる）、`vi` は元の文を保持する。
+- `VIS_LANG=vi|en|ja|zh|ko` は `vis explain`、`check`/`run` の診断文、および `vis check --json --with-help` の `cause`/`fix` の**既定言語**を設定する。`--lang` が環境変数より優先し、不正な値は無視される。環境変数/フラグがない場合は、カレントディレクトリまたは先頭ファイル近傍の `vis.toml` にある `[diagnostics] lang` が用いられる。`MsgId` の構造テンプレート45種 + ST-1242 の Tier-1 カタログ625種を持つ診断では `check`/`run`/`repl`/`bundle`/`doc` の `message` が翻訳される（`vis fmt` は ST-1220 時点で `MsgId` 未対応のためコード短文のみ）。テンプレート未対応または引数欠落の非ベトナム語変種はコードカタログの短文にフォールバックし（詳細は失われる）、`vi` は元の文を保持する。
 - 単一コードに対する `--lang all` は5行を出力する。`--list` と併用すると `# vi`/`# en`/`# ja`/`# zh`/`# ko` の5ブロックに分割される。`--json` は `all` をサポートしない（1行の機械可読契約を維持するため）。
 - `--long`（単一コード、`--list` と併用不可）は `--lang` に従って**原因**/**対処**を追記する。`--json` では `cause`/`fix` が追加される。現時点でカタログ内の**全59コード**が長文説明を持つ（件数は `vis explain --list` で動的に確認できる）。カタログ外のコードは使用法エラー（終了コード 2）である。これは**コードカタログ**であり、プログラム本体の診断を置き換えるものではない。
 - `--search <キーワード>` は、コードまたは5言語の説明文に対して59コードを（大文字小文字を区別せずに）絞り込む。一致がない場合は何も出力せず終了コード **0**（`--json` の場合は `{"codes":[]}` を返す）。`--lang all` と併用すると5ブロックに分割される。コード/`--list`/`--long` との併用は不可（終了コード 2）。
-- プログラム診断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`/`vis fmt`）は `MsgId` 構造テンプレート45種 + Tier-1 カタログ625種について `--lang`/`VIS_LANG`/`[diagnostics] lang` を参照済みであり、未対応または引数欠落時は非ベトナム語ではコード短文へフォールバックする（`vi` は元の文を保持）。適用範囲の詳細は [`chan-doan-da-ngu.md`](../chan-doan-da-ngu.md) を参照されたい。
+- プログラム診断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）は `MsgId` 構造テンプレート45種 + Tier-1 カタログ625種について `--lang`/`VIS_LANG`/`[diagnostics] lang` を参照済みであり、未対応または引数欠落時は非ベトナム語ではコード短文へフォールバックする（`vi` は元の文を保持）。`vis fmt` は `MsgId` 未対応のためコード短文のみを使う（ST-1220）。適用範囲の詳細は [`chan-doan-da-ngu.md`](../chan-doan-da-ngu.md) を参照されたい。
 
 ## 11. 最小 CI 例
 

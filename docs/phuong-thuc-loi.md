@@ -117,7 +117,7 @@ fn main():
 - `len`/`has` **chỉ-method**; hàm tương ứng là `map.contains_key` (không phải `map.has`).
 - `get`/`keys`/`values`/`is_empty` có **cả hàm**; sugar dạng chấm: `m.get_or(k, d)`,
   `m.contains_key(k)`, `m.merge(o)`, `m.remove(k)`, `m.insert(k, v)`, `m.keys_sorted()`.
-- `entries` là **method-only** (không có `std.map.entries`): trả `list[tuple[K, V]]` theo
+- `entries` là **method-only** (không có `std/map.entries`): trả `list[tuple[K, V]]` theo
   **thứ tự chèn**, duyệt gọn bằng `for (k, v) in m.entries()`. Nghịch đảo là hàm
   `map.from_entries(pairs) -> map[K, V]` (tuple → map, **last-wins**, O(n)).
 

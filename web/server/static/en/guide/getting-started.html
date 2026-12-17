@@ -102,7 +102,7 @@ print(square(7))
 <h2>4. Web limitations - no surprises</h2>
 <p>The browser-based runtime is intentionally reduced for learning and inspection. The following constraints apply:</p>
 <ul>
-<li><strong>No file system, network, external process, or database access.</strong> APIs such as <code>std.fs</code>, <code>std.net</code>, <code>std.proc</code>, and <code>std.sqlite</code> are unavailable and are typically rejected with <code>VS0604</code>. Tour and guide examples operate on in-memory data.</li>
+<li><strong>No file system, network, external process, or database access.</strong> APIs such as <code>std/fs</code>, <code>std/net</code>, <code>std/proc</code>, and <code>std/sqlite</code> are unavailable and are typically rejected with <code>VS0604</code>. Tour and guide examples operate on in-memory data.</li>
 <li><strong>Embedded examples do not accept command-line arguments.</strong> The source shown in an embedded widget is the program passed to the runtime; tour/guide embeds do not provide an <code>args</code> field. The full <a href="../playground">playground</a> provides a <code>stdin</code> input box.</li>
 <li><strong>Each execution is time-limited.</strong> The default limit is 10 seconds. An infinite loop is terminated and the worker is recreated; revise the termination condition and execute again.</li>
 <li><strong>Output is bounded.</strong> Each output stream (stdout/stderr) displays at most the first 256 KiB. When this limit is exceeded, the page marks the output as truncated.</li>

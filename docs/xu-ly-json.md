@@ -14,7 +14,7 @@ Nội dung tập trung vào API của `std/json` trong thư viện chuẩn ViScr
 - gộp đối tượng theo JSON Merge Patch (RFC 7386);
 - ánh xạ giữa kiểu người dùng và `Json` thông qua `derives Json`.
 
-Tài liệu cũng đề cập ngắn gọn đến `std.http.get_json` như một cách nạp JSON từ nguồn HTTP. Danh sách chữ ký đầy đủ của mô-đun được trình bày tại [thu-vien-chuan.md](thu-vien-chuan.md) §4.3; các ví dụ chạy được có tại [`json-duong-dan.vis`](../web/server/static/content/examples/json-duong-dan.vis) và [`json-sua.vis`](../web/server/static/content/examples/json-sua.vis).
+Tài liệu cũng đề cập ngắn gọn đến module `std/http` (hàm `http.get_json`) như một cách nạp JSON từ nguồn HTTP. Danh sách chữ ký đầy đủ của mô-đun được trình bày tại [thu-vien-chuan.md](thu-vien-chuan.md) §4.3; các ví dụ chạy được có tại [`json-duong-dan.vis`](../web/server/static/content/examples/json-duong-dan.vis) và [`json-sua.vis`](../web/server/static/content/examples/json-sua.vis).
 
 ## Khái niệm và kiểu dữ liệu JSON
 
@@ -100,7 +100,7 @@ Lưu ý: `merge_patch` coi `Null` trong patch là tín hiệu xoá khoá; ngư�
 
 ### Đọc JSON từ HTTP
 
-`std.http.get_json(url)` kết hợp `http.get` và `json.decode`: chỉ phản hồi 2xx mới được giải mã; lỗi mạng, lỗi HTTP hoặc lỗi JSON đều trả về `Err(Error)`. Thời hạn mặc định là 5000 ms; khi cần điều chỉnh, sử dụng `http.get_json_timeout(url, ms)`.
+`http.get_json(url)` (sau `use std/http`) kết hợp `http.get` và `json.decode`: chỉ phản hồi 2xx mới được giải mã; lỗi mạng, lỗi HTTP hoặc lỗi JSON đều trả về `Err(Error)`. Thời hạn mặc định là 5000 ms; khi cần điều chỉnh, sử dụng `http.get_json_timeout(url, ms)`.
 
 ```python
 use std/http

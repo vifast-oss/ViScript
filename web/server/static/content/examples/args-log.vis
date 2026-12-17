@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# CLI mẫu: `std.args` + `std.log` + `std.env`.
+# CLI mẫu: `std/args` + `std/log` + `std/env`.
 #       VIS_LOG_LEVEL=debug ./vis run web/server/static/content/examples/args-log.vis -- -p 8080
 #       ./vis run web/server/static/content/examples/args-log.vis -- --help
 use std/args

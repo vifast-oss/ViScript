@@ -85,7 +85,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../../
 | Tệp | Nội dung |
 |---|---|
 | [`cli-chao.vis`](cli-chao.vis) | Tham số sau `--`, cờ `--ten`, `--so-lan`, `--giup`. |
-| [`args-log.vis`](args-log.vis) | `std.args` + `std.log` + `std.env`. |
+| [`args-log.vis`](args-log.vis) | `std/args` + `std/log` + `std/env`. |
 | [`env-moi-truong.vis`](env-moi-truong.vis) | `env.os/arch`, home/temp, `get/get_or/has/require`, `vars`, `parse` dotenv. |
 | [`nhap-ban-phim.vis`](nhap-ban-phim.vis) | `io.eprint` hỏi + `io.read_line` đọc một dòng. |
 | [`bat-dong-bo-async.vis`](bat-dong-bo-async.vis) | `spawn` / `await`, tổng kết quả. |
@@ -98,7 +98,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../../
 | Tệp | Nội dung |
 |---|---|
 | [`mang-echo.vis`](mang-echo.vis) | TCP loopback một tiến trình: `listen`/`connect`/`accept`/`read`/`write` (chạy `--no-strict-caps`). |
-| [`http-server-thu-cong.vis`](http-server-thu-cong.vis) | HTTP/1.1 một yêu cầu **bằng `std.net`** (bản thủ công; đối chiếu `http-server.vis`). |
+| [`http-server-thu-cong.vis`](http-server-thu-cong.vis) | HTTP/1.1 một yêu cầu **bằng `std/net`** (bản thủ công; đối chiếu `http-server.vis`). |
 | [`http-server.vis`](http-server.vis) | Server bằng `http.serve_once` + `http.resp`/`http.json`, một yêu cầu rồi thoát (`--no-strict-caps`). |
 | [`webhook-don-gian.vis`](webhook-don-gian.vis) | Nhiều tuyến bằng `http.serve`: `/health` JSON, `/echo` POST, 404 (`--no-strict-caps`, Ctrl-C). |
 | [`http-get.vis`](http-get.vis) | `http.get` + `get_resp`/`HttpResp`; cần chạy mock `python3 web/server/static/content/examples/http-mock.py` ở terminal khác. |
@@ -110,7 +110,7 @@ Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../../
 
 ## Ghi chú
 
-- Ví dụ dùng `std.fs`/`std.proc` cần quyền tương ứng; chạy tạm bằng
+- Ví dụ dùng `std/fs`/`std/proc` cần quyền tương ứng; chạy tạm bằng
   `vis run --no-strict-caps <tệp>` khi học.
 - Thêm ví dụ mới: đặt tên không dấu, có SPDX, thêm một dòng vào bảng này và một cặp
   `expect_grep` vào `test/examples-smoke.sh` để cổng kiểm cả hai engine.
