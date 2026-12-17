@@ -5,7 +5,7 @@
 
 `main`(`v0.8.0`) 기준 표준 라이브러리 API는 **29개 모듈 461개 함수**입니다. `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했으며, `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
 
-모듈들은 `std.*` 네임스페이스를 그룹화합니다: 인수, 컬렉션, 문자열,
+모듈은 `std/...` 이름 공간으로 묶입니다: 인수, 컬렉션, 문자열,
 숫자, 시간, IO, 파일 시스템, 네트워크, 프로세스, SQLite, JSON/TOML,
 정규식, 암호화 도우미 등입니다. 실패할 수 있는 함수는
 `Result[T, Error]`를 반환합니다.

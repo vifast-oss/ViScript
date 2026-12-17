@@ -5,7 +5,7 @@
 
 As of `main` (`v0.8.0`), the standard library API comprises **461 functions across 29 modules**. Release `v0.7.0` froze the public API at 457 functions/29 modules; `v0.8.0` adds `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes` and removes `path.is_abs` (use `path.is_absolute`). The complete signature list is generated into `agent/API-STD.txt` in the repository; the web [reference page](https://viscript.vifast.org/en/guide/reference) renders the same data with a filter interface.
 
-Modules group the `std.*` namespace: arguments, collections, strings,
+Modules are grouped under the `std/...` namespace: arguments, collections, strings,
 numbers, time, IO, filesystem, network, processes, SQLite, JSON/TOML,
 regex, crypto helpers, and more. Functions that can fail return
 `Result[T, Error]`.
