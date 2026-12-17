@@ -200,7 +200,7 @@ Các điểm sau thường gây lỗi khi chuyển mã từ Swift sang ViScript:
 
 1. **Mô hình hướng đối tượng**: ViScript không có kế thừa lớp, không có `class` theo nghĩa tham chiếu kế thừa của Swift. `type` là kiểu dữ liệu theo mô hình giá trị; hành vi dùng `trait`/`impl`.
 2. **Không có `defer`, `guard`, `!`**: cần dùng `if let`, `match` và trả về sớm để diễn đạt luồng điều khiển. Không có force-unwrap cho `Option`.
-3. **Ngữ nghĩa chuỗi**: `s.len()` trả về số scalar; độ dài byte UTF-8 lấy bằng `str.byte_len(s)`. Chuỗi không hỗ trợ đánh chỉ số dạng `s[i]`; cần dùng các thao tác như `s.char_at(i)` hoặc `s.slice(...)` tùy mục đích.
+3. **Ngữ nghĩa chuỗi**: `s.len()` trả về số scalar; độ dài byte UTF-8 lấy bằng `str.byte_len(s)`. Chuỗi không hỗ trợ đánh chỉ số dạng `s[i]`; cần dùng `str.char_at(s, i)` hoặc `str.slice(s, start, end)` tùy mục đích.
 4. **Phép chia số**: toán tử `/` luôn cho kết quả `float`. Với số nguyên, cần dùng `//` khi muốn chia lấy phần nguyên.
 5. **Bộ sưu tập copy-on-write**: các thao tác cập nhật danh sách trả về giá trị mới. Khi dùng biến có thể đổi, cần gán lại kết quả nếu muốn cập nhật tại chỗ theo biến.
 6. **Đối sánh mẫu vét cạn**: `match` phải bao phủ mọi trường hợp; thiếu nhánh sẽ bị trình biên dịch từ chối.

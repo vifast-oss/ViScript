@@ -26,7 +26,7 @@ Tài liệu này cung cấp một khung ánh xạ có hệ thống giữa các k
 | `for (i=0; i<n; i++)`, `while` | `for i in 0..n`, `for i in 0..=n`, `for x in xs`, `while` | Thân khối viết sau dấu `:`; không có khối `{}` trần. |
 | `switch` | `match` | `match` yêu cầu vét cạn các nhánh; thiếu nhánh gây lỗi `VS0402`. |
 | Exception, mã lỗi đặc biệt, `nullptr` | `Result[T, E]`, `Option`/`T?`, `None` | `?` lan truyền `Err`; `?.` và `??` chỉ áp dụng cho `Option`. |
-| Template | Generic `f[T]` | Ràng buộc `[T: Trait]` hiện chỉ được phân tích cú pháp, chưa được cưỡng chế tại thời điểm kiểm tra/chạy. |
+| Template | Generic `f[T]` | Có thể khai báo ràng buộc `[T: Trait]`; ràng buộc được kiểm tra ở giai đoạn kiểm kiểu. |
 | Macro, `#define` | Không hỗ trợ | Dùng hằng (`const`) hoặc hàm. |
 | `printf` | `print(...)`, nội suy chuỗi `"{x}"` | Nội suy chuỗi dùng trực tiếp biểu thức trong mẫu chuỗi. |
 
@@ -145,7 +145,7 @@ fn main():
 Nhận xét:
 - `s.len()` đếm số scalar Unicode của chuỗi.
 - `str.byte_len(s)` trả về số byte UTF-8.
-- `bytes.len(ba)` trả về số byte; không dùng `b.len()`.
+- `bytes.len(ba)` trả về số byte (cũng có thể gọi dạng phương thức `ba.len()`).
 
 ## Sai khác quan trọng
 
@@ -155,7 +155,7 @@ Nhận xét:
 4. **Khớp mẫu phải vét cạn**: `match` yêu cầu xử lý đầy đủ các khả năng. Trường hợp thiếu nhánh bị từ chối với mã lỗi `VS0402`.
 5. **Lỗi có thể dự đoán và lỗi bất biến**: `Result`/`Option` dùng cho luồng lỗi hoặc giá trị vắng mặt có chủ đích. Vi phạm bất biến của chương trình được biểu diễn bằng `panic`/trap, không xử lý như nhánh dữ liệu thông thường.
 6. **Chuỗi là UTF-8, không phải mảng `char`**: không có kiểu `char` riêng; một ký tự Unicode scalar được biểu diễn như `str` có độ dài 1 scalar. Độ dài theo scalar và theo byte là hai phép đo khác nhau.
-7. **Generic còn giới hạn ở ràng buộc**: cú pháp generic `f[T]` được hỗ trợ, nhưng ràng buộc `[T: Trait]` chỉ được phân tích cú pháp và chưa được cưỡng chế. Do đó, không nên xem ràng buộc này là cơ chế kiểm tra tương đương hoàn toàn với template constraint của C++.
+7. **Generic và ràng buộc trait**: cú pháp generic `f[T]` được hỗ trợ; ràng buộc `[T: Trait]` được kiểm tra ở giai đoạn kiểm kiểu. Tuy nhiên, mô hình generic/trait của ViScript vẫn khác C++ template (đặc biệt về khả năng chuyên biệt hoá và siêu lập trình).
 8. **Không có macro tiền xử lý**: không có `#define` hay hệ macro văn bản. Cần thay bằng hằng, hàm, hoặc cấu trúc dữ liệu phù hợp.
 9. **Một số khác biệt về kiểu và chuyển đổi**: `int` và `float` có thể phối hợp trong `+ - *` và so sánh; `//` và `%` chỉ áp dụng cho `int`. `int(float)` cắt phần thập phân về phía 0; giá trị `float` như `2.0` có thể được in là `2`; `NaN` không bằng chính nó.
 
