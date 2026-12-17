@@ -254,6 +254,7 @@ vis add util --path ../util     # phụ thuộc theo đường dẫn (đọc tr�
 vis remove util
 vis sync [--locked|--frozen|--offline]
 vis update [util]
+vis pkg lock [--offline]
 vis pkg list|tree|outdated|verify|vendor|gc|pack|publish|keygen
 ```
 
