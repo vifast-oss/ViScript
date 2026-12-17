@@ -50,7 +50,7 @@ type NguoiDung derives Json:
     ten: str
     tuoi: int
 
-fn loi(status: int, field: str, msg: str) -> map[str, Error]:
+fn loi(status: int, field: str, msg: str):
     http.json(status, Loi(error: msg, field: field))
 
 fn main():
@@ -80,7 +80,7 @@ fn main():
 
 ### Ghi chú triển khai
 
-- `loi` trả về `map[str, Error]` vì `HttpResp` được hạ thành map `{status, headers, body}`; `http.json` chịu trách nhiệm thiết lập mã trạng thái, header và thân phản hồi.
+- `loi` trả về `HttpResp` (bản ghi phản hồi HTTP `{status, headers, body}` do `http.json` dựng); `http.json` chịu trách nhiệm thiết lập mã trạng thái, header và thân phản hồi.
 - `json.decode` được gọi một lần. Khi cú pháp JSON không hợp lệ, hàm trả `Err` và luồng xử lý kết thúc ngay với `400`, tránh mọi xử lý tiếp theo trên dữ liệu không tin cậy.
 - Giá trị thiếu được quy về mặc định bằng `??` (`""` cho chuỗi, `0` cho số nguyên), sau đó được kiểm tra bởi các quy tắc miền giá trị; cách này tránh trap khi truy cập trường.
 - Chuỗi `ten` được chuẩn hóa bằng `str.trim` trước khi lưu và được kiểm độ dài bằng `str.char_count` (đếm ký tự), phù hợp với dữ liệu tiếng Việt hoặc ký tự ngoài BMP.

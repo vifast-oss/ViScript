@@ -56,7 +56,7 @@ type KQ derives Json:
     ok: bool
     ms: int
 
-fn tra_hook(body: str) -> map[str, Error]:
+fn tra_hook(body: str):
     match json.decode(body):
         Ok(v):
             let ts = match json.get_path_str(v, "ts"):
@@ -84,7 +84,7 @@ fn main():
 ### Ghi chú thiết kế
 
 - **Hàm xử lý là biểu thức lambda** `fn(req):`; không cần khai báo kiểu người dùng cho yêu cầu. `req` là map `{method, path, query, headers, body}` do runtime dựng.
-- **`tra_hook` trả `map[str, Error]`**, cùng biểu diễn với `HttpResp`; cách viết `return http.resp(...)` ở nhánh lỗi giúp tránh lồng `match` sâu.
+- **`tra_hook` trả `HttpResp`** (bản ghi phản hồi HTTP do `http.json`/`http.resp` dựng); cách viết `return http.resp(...)` ở nhánh lỗi giúp tránh lồng `match` sâu.
 - **`time.parse_with`** là phép phân tích ngược của `time.format`: `%Y` gồm 4 chữ số, `%m/%d/%H/%M/%S` gồm 2 chữ số, `%f` gồm 3 chữ số; chuỗi đầu vào phải khớp toàn bộ mẫu và không mang thông tin múi giờ (được hiểu là UTC).
 - **`http.json(status, value)`** mã hóa JSON dạng compact và tự đặt `Content-Type: application/json`; `KQ derives Json` cho phép trả về cấu trúc có cả `bool` và `int` (map literal phải đồng nhất kiểu). Không nên ghép chuỗi dữ liệu người dùng trực tiếp vào JSON; cần dùng bộ mã hóa.
 
