@@ -109,12 +109,17 @@ pub(super) fn goi_y_loi(module: &str, tien_to: &str) -> Vec<(String, String)> {
 }
 
 /// Hover markdown cho `kieu.ten` nếu là phương thức lõi/sugar; `None` ⇒ caller trả `null`.
-pub(super) fn hover(kieu: &str, ten: &str) -> Option<String> {
+pub(super) fn hover(kieu: &str, ten: &str, lang: vis_diag::Lang) -> Option<String> {
     let module = module_cua_kieu(kieu)?;
     let chu_ky = chu_ky_loi(module, ten).or_else(|| chu_ky_sugar(module, ten))?;
-    Some(format!(
-        "```vis\n{chu_ky}\n```\n\nphương thức lõi của `{module}`"
-    ))
+    let mo_ta = match lang {
+        vis_diag::Lang::Vi => format!("phương thức lõi của `{module}`"),
+        vis_diag::Lang::En => format!("core method of `{module}`"),
+        vis_diag::Lang::Ja => format!("`{module}` のコアメソッド"),
+        vis_diag::Lang::Zh => format!("`{module}` 的核心方法"),
+        vis_diag::Lang::Ko => format!("`{module}`의 핵심 메서드"),
+    };
+    Some(format!("```vis\n{chu_ky}\n```\n\n{mo_ta}"))
 }
 
 #[cfg(test)]

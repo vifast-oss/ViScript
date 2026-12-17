@@ -689,3 +689,39 @@ fn st1257_highlight_khong_cham_truong_thanh_vien() {
         "highlight chạm trường: {cuoi}"
     );
 }
+
+/// **ST-1261** — hover dịch nhãn (trường, phương thức lõi, từ khoá) theo locale `initialize`.
+#[test]
+fn st1261_hover_nhan_theo_locale() {
+    let text =
+        "type P:\n    x: int\n\nfn f(p: P, xs: list[int]):\n    print(p.x)\n    print(xs.get(0))\n";
+    let init_en = init_voi_params(m(vec![("locale", s("en-US"))]));
+    let vao = format!(
+        "{}{}{}{}",
+        khung(&init_en),
+        khung(&did_open(URI, text)),
+        khung(&hover(2, URI, 4, 12)),
+        khung(&hover(3, URI, 5, 15))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(out.contains("field of `P`"), "thiếu nhãn trường en: {out}");
+    assert!(
+        out.contains("core method of `list`"),
+        "thiếu nhãn phương thức lõi en: {out}"
+    );
+    assert!(
+        !out.contains("trường của") && !out.contains("phương thức lõi"),
+        "còn tiếng Việt: {out}"
+    );
+
+    let vao_vi = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&hover(2, URI, 4, 12))
+    );
+    let (code, out, err) = chay(&vao_vi);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(out.contains("trường của `P`"), "mặc định vi: {out}");
+}

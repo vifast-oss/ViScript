@@ -6,6 +6,7 @@
 //! `impl`/`trait`; giữ **thứ tự nguồn**, tối đa **200** lens.
 
 use vis_core::value::Value;
+use vis_diag::Lang;
 use vis_hir::hir::{HItem, Hir};
 use vis_hir::FnKind;
 use vis_syntax::Span;
@@ -72,13 +73,20 @@ fn vi_tri(text: &str, span: Span) -> Value {
     ])
 }
 
-fn thanh_value(text: &str, uri: &str, t: &TestFn) -> Value {
+fn thanh_value(text: &str, uri: &str, t: &TestFn, lang: Lang) -> Value {
+    let nhan_chay = match lang {
+        Lang::Vi => "Chạy test",
+        Lang::En => "Run test",
+        Lang::Ja => "テストを実行",
+        Lang::Zh => "运行测试",
+        Lang::Ko => "테스트 실행",
+    };
     m(vec![
         ("range", vi_tri(text, span_ten(text, t))),
         (
             "command",
             m(vec![
-                ("title", s(&format!("Chạy test {}", t.ten))),
+                ("title", s(&format!("{nhan_chay} {}", t.ten))),
                 ("command", s("vis.test.run")),
                 ("arguments", Value::list(vec![s(uri), s(&t.ten)])),
             ]),
@@ -87,12 +95,12 @@ fn thanh_value(text: &str, uri: &str, t: &TestFn) -> Value {
 }
 
 /// Phản hồi `textDocument/codeLens` (mảng `CodeLens`, tối đa [`TOI_DA`]).
-pub fn tra_loi_code_lens(kq: &KetQua, uri: &str, id: &Value) -> Vec<u8> {
+pub fn tra_loi_code_lens(kq: &KetQua, uri: &str, lang: Lang, id: &Value) -> Vec<u8> {
     let ds: Vec<Value> = kq
         .test_fn
         .iter()
         .take(TOI_DA)
-        .map(|t| thanh_value(&kq.text, uri, t))
+        .map(|t| thanh_value(&kq.text, uri, t, lang))
         .collect();
     phan_hoi(id, Value::list(ds))
 }

@@ -291,7 +291,7 @@ pub fn run(args: &[String]) -> ExitCode {
                             None => gui!(jsonrpc::phan_hoi(&id, Value::none())),
                             Some(kq) => {
                                 let byte = vi_tri::byte_tu_vi_tri(&kq.text, line, ch);
-                                gui!(goi_y::tra_loi_hover(&kq, byte, &id));
+                                gui!(goi_y::tra_loi_hover(&kq, byte, host.lang(), &id));
                             }
                         }
                     }
@@ -554,7 +554,7 @@ pub fn run(args: &[String]) -> ExitCode {
                         match host.phan_tich(&uri) {
                             None => gui!(jsonrpc::phan_hoi(&id, Value::none())),
                             Some(kq) => {
-                                gui!(codelens::tra_loi_code_lens(&kq, &uri, &id));
+                                gui!(codelens::tra_loi_code_lens(&kq, &uri, host.lang(), &id));
                             }
                         }
                     }

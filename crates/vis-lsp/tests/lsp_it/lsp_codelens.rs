@@ -256,3 +256,26 @@ fn lsp_codelens_khong_con_32601() {
         r#"{"jsonrpc":"2.0","id":2,"result":[{"range":{"start":{"line":0,"character":8},"end":{"line":0,"character":11}},"command":{"title":"Chạy test mot","command":"vis.test.run","arguments":["file:///a.vis","mot"]}}]}"#
     );
 }
+
+/// **ST-1261** — codeLens dịch tiêu đề theo locale `initialize` (en), mặc định vi giữ nguyên.
+#[test]
+fn st1261_codelens_tieu_de_theo_locale() {
+    let text = "test fn kiem_tra():\n    assert 1 == 1\n";
+    let init_en = format!(
+        "{{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{{\"locale\":\"en-US\"}}}}"
+    );
+    let vao = format!(
+        "{}{}{}",
+        khung(&init_en),
+        khung(&did_open(URI, text)),
+        khung(&code_lens(2, URI))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""title":"Run test kiem_tra""#),
+        "locale en: {body}"
+    );
+    assert!(!body.contains("Chạy test"), "còn tiếng Việt: {body}");
+}

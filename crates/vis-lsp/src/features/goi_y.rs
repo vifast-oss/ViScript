@@ -13,6 +13,7 @@
 use std::collections::HashSet;
 
 use vis_core::value::Value;
+use vis_diag::Lang;
 use vis_syntax::{Span, KEYWORDS};
 use vis_types::BUILTIN_VALUE_NAMES;
 
@@ -20,6 +21,24 @@ use super::jsonrpc::{m, phan_hoi, s};
 use super::phan_tich::{GoiY, KetQua, Phuong};
 use super::thanh_vien::ThanhVien;
 use super::vi_tri::khoang;
+
+/// **ST-1261** — chọn nhãn giao diện 5 ngữ cho hover/codeLens; `Vi` giữ nguyên văn cũ.
+pub(super) fn nhan(
+    lang: Lang,
+    vi: &'static str,
+    en: &'static str,
+    ja: &'static str,
+    zh: &'static str,
+    ko: &'static str,
+) -> &'static str {
+    match lang {
+        Lang::Vi => vi,
+        Lang::En => en,
+        Lang::Ja => ja,
+        Lang::Zh => zh,
+        Lang::Ko => ko,
+    }
+}
 
 fn la_ident(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
@@ -481,7 +500,7 @@ pub(crate) fn chu_tinh(kq: &KetQua, start: usize) -> Option<String> {
 }
 
 /// **ST-100**: hover **trường** — `p.x` (theo kiểu `p`) hoặc khai báo duy nhất `x: int` trong `type`.
-fn hover_truong(kq: &KetQua, text: &str, start: usize, tu: &str) -> Option<String> {
+fn hover_truong(kq: &KetQua, text: &str, start: usize, tu: &str, lang: Lang) -> Option<String> {
     let chu_p = kieu_truoc_cham(kq, text, start);
     let mut ung: Vec<(&str, &GoiY)> = kq
         .truong
@@ -498,14 +517,21 @@ fn hover_truong(kq: &KetQua, text: &str, start: usize, tu: &str) -> Option<Strin
     };
     let than = g.detail.as_deref()?;
     let kieu = than.strip_prefix(&format!("{tu}: "))?;
-    Some(format!("**{tu}**: {kieu}\n\ntrường của `{chu}`"))
+    let mo_ta = match lang {
+        Lang::Vi => format!("trường của `{chu}`"),
+        Lang::En => format!("field of `{chu}`"),
+        Lang::Ja => format!("`{chu}` のフィールド"),
+        Lang::Zh => format!("`{chu}` 的字段"),
+        Lang::Ko => format!("`{chu}`의 필드"),
+    };
+    Some(format!("**{tu}**: {kieu}\n\n{mo_ta}"))
 }
 
 /// **VD-270**: hover **phương thức** — `u.lay`, `self.lay`, hoặc đúng tên khai báo trong
 /// `impl`/`trait`. Thứ tự chọn: (1) từ nằm trong **span khai báo** của chính phương thức; (2) lọc
 /// theo kiểu tĩnh của tên trước dấu chấm; (3) không rõ chủ ⇒ chỉ trả khi tên **duy nhất** trên mọi
 /// kiểu/trait (trùng tên ⇒ `None`, không đoán).
-fn hover_phuong(kq: &KetQua, start: usize, tu: &str) -> Option<String> {
+fn hover_phuong(kq: &KetQua, start: usize, tu: &str, lang: Lang) -> Option<String> {
     let ung: Vec<&Phuong> = kq.phuong.iter().filter(|p| p.ten == tu).collect();
     let tai_khai_bao: Vec<&Phuong> = ung
         .iter()
@@ -527,36 +553,60 @@ fn hover_phuong(kq: &KetQua, start: usize, tu: &str) -> Option<String> {
             }
         }
     };
-    Some(format!(
-        "```vis\n{}\n```\n\nphương thức của `{}`",
-        chon.chu_ky, chon.chu
-    ))
+    let mo_ta = match lang {
+        Lang::Vi => format!("phương thức của `{}`", chon.chu),
+        Lang::En => format!("method of `{}`", chon.chu),
+        Lang::Ja => format!("`{}` のメソッド", chon.chu),
+        Lang::Zh => format!("`{}` 的方法", chon.chu),
+        Lang::Ko => format!("`{}`의 메서드", chon.chu),
+    };
+    Some(format!("```vis\n{}\n```\n\n{mo_ta}", chon.chu_ky))
 }
 
 /// **VD-270**: hover **phương thức lõi** dựng sẵn — `xs.get`, `s.upper`, `m.get`, và các sugar
 /// `std.list/map/str.*` (R5c). Chỉ tra khi từ nằm sau dấu chấm và người nhận có **kiểu tĩnh** trong
 /// `kq.bien`; không rõ kiểu/tên ⇒ `None` (không đoán). Bảng/format nằm ở [`super::phuong_loi`].
-fn hover_phuong_loi(kq: &KetQua, start: usize, tu: &str) -> Option<String> {
+fn hover_phuong_loi(kq: &KetQua, start: usize, tu: &str, lang: Lang) -> Option<String> {
     let kieu = kieu_truoc_cham(kq, &kq.text, start)?;
-    super::phuong_loi::hover(&kieu, tu)
+    super::phuong_loi::hover(&kieu, tu, lang)
 }
 
 /// **ST-274**: hover biến thể enum / trường từ cây ký hiệu (bổ sung cho `hover_truong`).
-fn hover_ky_hieu(ds: &[super::ky_hieu::KyHieu], tu: &str, parent: Option<&str>) -> Option<String> {
+fn hover_ky_hieu(
+    ds: &[super::ky_hieu::KyHieu],
+    tu: &str,
+    parent: Option<&str>,
+    lang: Lang,
+) -> Option<String> {
     for k in ds {
         if k.ten == tu {
             match k.kind {
                 22 => {
-                    return Some(format!(
-                        "**{tu}**: biến thể của `{}`",
-                        parent.unwrap_or("?")
-                    ))
+                    let p = parent.unwrap_or("?");
+                    let mo_ta = match lang {
+                        Lang::Vi => format!("biến thể của `{p}`"),
+                        Lang::En => format!("variant of `{p}`"),
+                        Lang::Ja => format!("`{p}` のバリアント"),
+                        Lang::Zh => format!("`{p}` 的变体"),
+                        Lang::Ko => format!("`{p}`의 변형"),
+                    };
+                    return Some(format!("**{tu}**: {mo_ta}"));
                 }
-                8 => return Some(format!("**{tu}**: trường của `{}`", parent.unwrap_or("?"))),
+                8 => {
+                    let p = parent.unwrap_or("?");
+                    let mo_ta = match lang {
+                        Lang::Vi => format!("trường của `{p}`"),
+                        Lang::En => format!("field of `{p}`"),
+                        Lang::Ja => format!("`{p}` のフィールド"),
+                        Lang::Zh => format!("`{p}` 的字段"),
+                        Lang::Ko => format!("`{p}`의 필드"),
+                    };
+                    return Some(format!("**{tu}**: {mo_ta}"));
+                }
                 _ => {}
             }
         }
-        if let Some(v) = hover_ky_hieu(&k.con, tu, Some(&k.ten)) {
+        if let Some(v) = hover_ky_hieu(&k.con, tu, Some(&k.ten), lang) {
             return Some(v);
         }
     }
@@ -564,7 +614,7 @@ fn hover_ky_hieu(ds: &[super::ky_hieu::KyHieu], tu: &str, parent: Option<&str>) 
 }
 
 /// Giá trị hover (markdown) cho từ tại `byte` + **span** của từ; `None` ⇒ `result:null`.
-fn gia_tri_hover(kq: &KetQua, byte: usize) -> Option<(Span, String)> {
+fn gia_tri_hover(kq: &KetQua, byte: usize, lang: Lang) -> Option<(Span, String)> {
     let (start, end) = tu_tai(&kq.text, byte);
     if start == end {
         return None;
@@ -575,20 +625,27 @@ fn gia_tri_hover(kq: &KetQua, byte: usize) -> Option<(Span, String)> {
         format!("```vis\n{than}\n```")
     } else if let Some((_ten, kieu)) = kq.bien.iter().find(|(ten, _)| ten == tu) {
         format!("```vis\n{tu}: {kieu}\n```")
-    } else if let Some(v) = hover_truong(kq, &kq.text, start, tu) {
+    } else if let Some(v) = hover_truong(kq, &kq.text, start, tu, lang) {
         v
-    } else if let Some(v) = hover_ky_hieu(&kq.ky_hieu, tu, None) {
+    } else if let Some(v) = hover_ky_hieu(&kq.ky_hieu, tu, None, lang) {
         v
     } else if BUILTIN_VALUE_NAMES.contains(&tu) {
         format!("```vis\n<builtin {tu}>\n```")
     } else if KEYWORDS.binary_search(&tu).is_ok() {
-        format!("từ khoá: {tu}")
-    } else if let Some(v) = hover_phuong(kq, start, tu) {
+        let nhan_tu = nhan(lang, "từ khoá", "keyword", "キーワード", "关键字", "키워드");
+        if lang == Lang::Vi {
+            format!("{nhan_tu}: {tu}")
+        } else if lang == Lang::Zh {
+            format!("{nhan_tu}：{tu}")
+        } else {
+            format!("{nhan_tu}: {tu}")
+        }
+    } else if let Some(v) = hover_phuong(kq, start, tu, lang) {
         // **VD-270** — phương thức người dùng thắng fallback lõi.
         v
     } else {
         // **VD-270** — cuối cùng: phương thức lõi (`list`/`map`/`str`); không có ⇒ `null`.
-        hover_phuong_loi(kq, start, tu)?
+        hover_phuong_loi(kq, start, tu, lang)?
     };
     Some((Span::new(start, end), value))
 }
@@ -609,8 +666,8 @@ pub fn tra_loi_completion(kq: &KetQua, byte: usize, id: &Value) -> Vec<u8> {
 }
 
 /// Phản hồi `textDocument/hover` (`contents` markdown + `range`), hoặc `result:null`.
-pub fn tra_loi_hover(kq: &KetQua, byte: usize, id: &Value) -> Vec<u8> {
-    let Some((span, value)) = gia_tri_hover(kq, byte) else {
+pub fn tra_loi_hover(kq: &KetQua, byte: usize, lang: Lang, id: &Value) -> Vec<u8> {
+    let Some((span, value)) = gia_tri_hover(kq, byte, lang) else {
         return phan_hoi(id, Value::none());
     };
     let ((l0, c0), (l1, c1)) = khoang(&kq.text, span);
