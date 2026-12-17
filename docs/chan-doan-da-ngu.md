@@ -2,9 +2,11 @@
 # Chẩn đoán đa ngữ — hiện trạng và lộ trình
 
 > Trả lời câu hỏi: *“Mã lỗi có thể cấu hình để ra ngôn ngữ lỗi không?”*
-> Kết luận ngắn (hiện hành): sổ mã **59 mã × 5 ngữ** (`vi/en/ja/zh/ko`), `MsgId` có **45 mẫu**;
-> phần chưa có mẫu: ở ngôn ngữ khác `vi` renderer dùng câu ngắn sổ mã bản địa (**mất chi tiết**),
-> còn ở `vi` giữ nguyên câu tiếng Việt gốc; không trộn hai ngôn ngữ trong cùng một câu.
+> Kết luận ngắn (hiện hành): sổ mã **59 mã × 5 ngữ** (`vi/en/ja/zh/ko`), `MsgId` có **45 mẫu**
+> cấu trúc + **catalog 625 mẫu chi tiết** (`MsgId::Catalog(u16)`) cho các chặng Tier-1
+> (syntax/types/loader → trap runtime → stdlib → CLI/LSP); phần chưa có mẫu: ở ngôn ngữ khác `vi`
+> renderer dùng câu ngắn sổ mã bản địa (**mất chi tiết**), còn ở `vi` giữ nguyên câu tiếng Việt gốc;
+> không trộn hai ngôn ngữ trong cùng một câu.
 >
 > **Cập nhật 2026-12-14 (`ST-825`, mốc lịch sử — số hiện hành ở §1)**: đã triển khai Pha 1 + Pha 3 ở mức (a) —
 > `Diagnostic.msg_id/args`, renderer `vis-diag::msg` cho **7 + 5 mẫu** (VS0412/0401/0402/
@@ -22,13 +24,14 @@
   trong `crates/vis-diag/src/books.rs` (và `long_help` cũng đủ 5 ngữ).
 - `vis explain VS0412 --lang en` và `--list --lang ja` đã chạy; đây là **tra cứu sổ mã**,
   không phải chẩn đoán của một chương trình cụ thể.
-- Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **45 mẫu**); renderer dịch **mẫu** đã biết
-  cho `check`/`run` (TAP + JSON), `vis repl` (ST-1216), chẩn đoán lúc đóng gói của `vis bundle`
-  (ST-1217), chẩn đoán parse của `vis doc` (ST-1218) và câu lỗi của `vis fmt` (ST-1220). Nay **237 điểm** phát runtime gắn `MsgId`/
-  `.dich()` (`value_ops.rs` 19/19 + `kiem_sig` arity/sai kiểu 2 + `overflow()` VS0507 1 + 14 điểm
-  chia/lấy dư VS0502 `DivByZero` + `TaskFailed` VS0506 2 + `SendClosed` VS0504 6 + `DeadlockKind`
-  VS0505 6 + `BudgetExceeded` VS0510 3 + `SafetyFuel` VS0511 1 + `DeadlineExceeded` VS0512 1 + `CrossWorkerWrite` VS0509 3 + `NotSendable` VS0508 8 + `AssertFailed` 2 + `AssertDiff` 2 + `NoHost` 1 + chan/select arity/type 22 + assert-precheck/http 11 + `NegativeMs`/`FrameRequired`/`EmptyChanList` 7 + worker-budget 1 + stdlib helper 5 + method arity/type 32 + let-else/NoMethod 13 + opt let-else/expect 17 + builtin goi 37 + UnsupportedBuiltin 2 + StreamReentry 9 + CallbackReturn 6 + TooManyElements 2 + PercentOverflow 2; ST-1219/ST-1224/ST-1225/ST-1227/ST-1229/ST-1230/ST-1236/ST-1239). Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu
-  ngắn của mã theo ngôn ngữ (mất chi tiết), khi `vi` giữ nguyên câu tiếng Việt gốc.
+- Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **45 mẫu**); `ST-1242` thêm `MsgId::Catalog(u16)`
+  + bảng **625 mẫu** chi tiết đủ 5 ngữ cho toàn bộ điểm phát Tier-1: chẩn đoán biên dịch
+  `vis-types`/`vis-syntax`/`vis-loader` (di trú `.diag`/`.err_code`/`.err_here`/`bao` sang
+  `diag_mau`/`err_code_mau`/`bao_mau`), trap runtime `vis-core`/`vis-runtime`/`vis-interp`/`vis-vm`
+  (`Trap::mau`/`trap_mau`), giữ **237 điểm** runtime `MsgId`/`.dich()` cũ. Renderer phủ
+  `check`/`run` (TAP + JSON), `vis repl` (ST-1216), `vis bundle` (ST-1217), `vis doc` (ST-1218),
+  `vis fmt` (ST-1220) và LSP; biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã
+  theo ngôn ngữ (mất chi tiết), khi `vi` giữ nguyên câu tiếng Việt gốc.
 - `vis check --json --with-help` khi fallback có thể trộn `message` tiếng Việt với
   `cause`/`fix` 5 ngữ; đây là giới hạn đã biết, không phải lỗi renderer.
 
@@ -40,8 +43,8 @@ Chạy tại repo (HEAD bất kỳ sau `ST-518a`):
 # 59 mã, mỗi mã có message_vi/message_en/message_ja/message_zh/message_ko
 grep -c 'message_vi:' crates/vis-diag/src/books.rs
 
-# ~290 điểm phát chẩn đoán có câu tiếng Việt ghép tại chỗ
-grep -rn '\.diag(' crates/vis-types/src --include='*.rs' | wc -l
+# audit ST-1242: 0 điểm phát raw-string Tier-1 (types/syntax/loader/runtime) + catalog đủ 5 ngữ
+cargo test -p vis-diag --test messages st1242_
 
 # 20 literal `Diagnostic {` toàn workspace (11 ở syntax/types/loader)
 grep -rn 'Diagnostic {' crates --include='*.rs' | wc -l
@@ -115,7 +118,7 @@ theo `VD-858` renderer fallback **im lặng** bằng câu tiếng Việt gốc (
 - **Đã làm một phần (ST-680/VD-730, ST-785/VD-819, ST-792/VD-826)**: `VIS_LANG=vi|en|ja|zh|ko`
   đặt mặc định cho `vis explain` và `cause`/`fix` của `check --with-help`; `[diagnostics] lang`
   trong `vis.toml` là mặc định cấp dự án (sau env); `--lang` thắng cả hai, giá trị lạ bỏ qua.
-  **`ST-825`**: `message` của các mẫu đã có `MsgId` (nay 45 mẫu) được dịch; `vis run` đọc cả `[diagnostics] lang`;
+  **`ST-825`**: `message` của các mẫu đã có `MsgId` (nay 45 mẫu cấu trúc + 625 mẫu catalog) được dịch; `vis run` đọc cả `[diagnostics] lang`;
   biến thể chưa có mẫu và trap runtime vẫn tiếng Việt.
 
 ## 5. Ước lượng và rủi ro
