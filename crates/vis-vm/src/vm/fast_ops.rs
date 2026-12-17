@@ -14,9 +14,12 @@ use vis_core::value::Value;
 use vis_hir::hir::BinOp;
 use vis_syntax::Span;
 
-use super::fast_exec::{commit, preflight};
+use super::fast_exec::{commit, preflight, track_dinh};
 use super::fast_op::FastOp;
 use super::{Frame, Th, Vm};
+
+mod phu;
+pub(crate) use phu::*;
 
 /// Dựng `Span` **lười** trên nhánh lạnh (trap/call/builtin) — loại bỏ dựng `Span` ở mọi lệnh.
 #[cold]
@@ -824,171 +827,5 @@ pub(super) fn add_map_index_interp_rem(
     };
     th.locals[lb + acc as usize] = Value::Int(moi);
     commit(vm, 10, w);
-    true
-}
-
-/// **ST-861a** — arm lạnh `MapGetInterpAddAssignToSlot` (F7) tách khỏi vòng dispatch.
-#[inline(never)]
-#[allow(clippy::too_many_arguments)]
-pub(super) fn map_get_interp_add(
-    th: &mut Th<'_>,
-    vm: &mut Vm<'_>,
-    lb: usize,
-    ll: usize,
-    has_writeback: bool,
-    scratch_khoa: &mut String,
-    op: FastOp,
-) -> bool {
-    let FastOp::MapGetInterpAddAssignToSlot {
-        map,
-        key,
-        acc,
-        map_global,
-        acc_global,
-        def,
-        w_hit,
-        w_miss,
-    } = op
-    else {
-        return false;
-    };
-    if has_writeback || (key as usize) >= ll {
-        return false;
-    }
-    let Value::Int(k) = th.locals[lb + key as usize] else {
-        return false;
-    };
-    scratch_khoa.clear();
-    push_i64(scratch_khoa, k);
-    let found = {
-        let mv = if map_global {
-            let gi = match (map as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
-                Some(g) if g < vm.globals.len() => g,
-                _ => return false,
-            };
-            match vm.globals[gi].as_ref() {
-                Some(v) => v,
-                None => return false,
-            }
-        } else {
-            if (map as usize) >= ll {
-                return false;
-            }
-            &th.locals[lb + map as usize]
-        };
-        let Value::Map(ref m) = mv else {
-            return false;
-        };
-        // **ST-568 (VD-645)**: tra thẳng khoá `&str`, không dựng `Value::Str` mỗi vòng.
-        m.get_str(scratch_khoa.as_str()).cloned()
-    };
-    let phan_tu = match found.as_ref() {
-        Some(Value::Int(v)) => *v,
-        Some(_) => return false,
-        None => def,
-    };
-    let w = if found.is_some() { w_hit } else { w_miss };
-    if !preflight(vm, 11, w) {
-        return false;
-    }
-    let cur = if acc_global {
-        let gi = match (acc as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
-            Some(g) if g < vm.globals.len() => g,
-            _ => return false,
-        };
-        match vm.globals[gi].as_ref() {
-            Some(Value::Int(x)) => *x,
-            _ => return false,
-        }
-    } else {
-        if (acc as usize) >= ll {
-            return false;
-        }
-        match &th.locals[lb + acc as usize] {
-            Value::Int(x) => *x,
-            _ => return false,
-        }
-    };
-    let Some(moi) = cur.checked_add(phan_tu) else {
-        return false;
-    };
-    if acc_global {
-        let gi = (acc - GLOBAL_SLOT_BASE) as usize;
-        vm.globals[gi] = Some(Value::Int(moi));
-    } else {
-        th.locals[lb + acc as usize] = Value::Int(moi);
-    }
-    commit(vm, 11, w);
-    true
-}
-
-/// **ST-861a** — arm lạnh `MapGetInterpRemAddAssignToSlot` (F6) tách khỏi vòng dispatch.
-#[inline(never)]
-pub(super) fn map_get_interp_rem_add(
-    th: &mut Th<'_>,
-    vm: &mut Vm<'_>,
-    lb: usize,
-    ll: usize,
-    has_writeback: bool,
-    op: FastOp,
-) -> bool {
-    let FastOp::MapGetInterpRemAddAssignToSlot {
-        x,
-        n,
-        key: key_slot,
-        map,
-        acc,
-        ci,
-        def,
-        w_hit,
-        w_miss,
-    } = op
-    else {
-        return false;
-    };
-    if has_writeback
-        || (x as usize) >= ll
-        || (n as usize) >= ll
-        || (key_slot as usize) >= ll
-        || (map as usize) >= ll
-        || (acc as usize) >= ll
-    {
-        return false;
-    }
-    let (xv, nv) = match (&th.locals[lb + x as usize], &th.locals[lb + n as usize]) {
-        (Value::Int(x), Value::Int(n)) if *x >= 0 && *n > 0 => (*x, *n),
-        _ => return false,
-    };
-    let Some(Some(Ok(Value::Str(prefix)))) = vm.decoded_consts.get(ci as usize) else {
-        return false;
-    };
-    let mut khoa = String::with_capacity(prefix.len() + 20);
-    khoa.push_str(prefix);
-    push_i64(&mut khoa, xv % nv);
-    let found = {
-        let Value::Map(ref m) = th.locals[lb + map as usize] else {
-            return false;
-        };
-        // **ST-568 (VD-645)**: tra thẳng khoá `&str`, không dựng `Value::Str` mỗi vòng.
-        m.get_str(&khoa).cloned()
-    };
-    let phan_tu = match found.as_ref() {
-        Some(Value::Int(v)) => *v,
-        Some(_) => return false,
-        None => def,
-    };
-    let w = if found.is_some() { w_hit } else { w_miss };
-    if !preflight(vm, 16, w) {
-        return false;
-    }
-    let Value::Int(cur) = th.locals[lb + acc as usize] else {
-        return false;
-    };
-    let Some(moi) = cur.checked_add(phan_tu) else {
-        return false;
-    };
-    th.locals[lb + key_slot as usize] = Value::Str(khoa);
-    th.locals[lb + acc as usize] = Value::Int(moi);
-    commit(vm, 16, w);
     true
 }

@@ -4,6 +4,9 @@
 
 use super::*;
 
+#[path = "proc_expr_than.rs"]
+mod than;
+
 /// Xử lý nhóm work-item biểu thức, gọi hàm, pattern và gán đường.
 pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'a>) -> R<()> {
     match w {
@@ -799,45 +802,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
         }
 
         // ================= VD-257 / stream A =================
-        Work::ApplyTry { span } => {
-            let v = frame.pop_val()?;
-            match v {
-                Value::Enum(e)
-                    if e.enum_name == "Option" && e.variant == "Some" && e.args.len() == 1 =>
-                {
-                    frame.push_val(e.args.get(0).expect("độ dài 1").clone());
-                }
-                Value::Enum(e)
-                    if e.enum_name == "Result" && e.variant == "Ok" && e.args.len() == 1 =>
-                {
-                    frame.push_val(e.args.get(0).expect("độ dài 1").clone());
-                }
-                Value::Enum(e) => {
-                    // Trả sớm từ khung hiện tại (khớp `Instr::Try` của VM): bỏ mọi
-                    // continuation còn lại của khung ⇒ side-effect sau `?` KHÔNG chạy.
-                    // **ST-844c3 (audit B2)**: `?` xuyên `scope:` cũng phải huỷ mọi scope
-                    // còn mở của call-frame, như `Work::DoReturn` và `Instr::Try` của VM.
-                    let hs: Vec<u32> = {
-                        let cf = frame.cur();
-                        cf.last = Some(Value::Enum(e));
-                        cf.work.clear();
-                        cf.loops.clear();
-                        cf.scopes.split_off(0)
-                    };
-                    for h in hs.into_iter().rev() {
-                        crate::rt::scope_abort_handle(it, h, span);
-                    }
-                }
-                other => {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        format!("`?` cần `T?`/`Result`, được `{}`", other.show()),
-                        span,
-                    )))
-                }
-            }
-            Ok(())
-        }
+        Work::ApplyTry { span } => than::apply_try(it, frame, span),
         Work::ApplyTryIndex { span } => {
             let i = frame.pop_val()?;
             let b = frame.pop_val()?;

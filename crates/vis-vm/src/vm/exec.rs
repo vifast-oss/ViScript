@@ -26,6 +26,8 @@ use super::{
 };
 use crate::vm_frame::{MethodKind, MethodLoop};
 
+mod than;
+
 impl<'m> Th<'m> {
     pub(crate) fn exec(&mut self, vm: &mut Vm<'_>) -> R<Value> {
         let m = self.m;
@@ -492,63 +494,8 @@ impl<'m> Th<'m> {
                     self.st.truncate(start);
                     self.st.push(Value::map_tu(m));
                 }
-                Instr::MakeRecord(t, n) => {
-                    let sp = span_at(f, pc);
-                    // **ST-860**: tên kiểu lấy từ cache `Name` (nội bộ hoá) — 0 `String`/bản ghi.
-                    let ten = match vm
-                        .record_tags
-                        .get(t as usize)
-                        .and_then(|c| c.get())
-                        .cloned()
-                    {
-                        Some(n) => n,
-                        None => {
-                            let n = vis_core::value::Name::new(vm.ten_str(t, sp)?);
-                            if let Some(c) = vm.record_tags.get(t as usize) {
-                                let _ = c.set(n.clone());
-                            }
-                            n
-                        }
-                    };
-                    // **ST-860 (sort_records)**: bốc thẳng cặp (khoá, giá trị) từ đỉnh `st`,
-                    // bỏ `Vec` trung gian của `pop_n` và **move** chuỗi khoá `Value::Str` thay
-                    // vì `k.show()` chép thêm một `String` cho mỗi trường mỗi bản ghi.
-                    let base = self.st_base();
-                    if self.st.len() < base + 2 * n as usize {
-                        return Err(vm.hong(VmError::StackUnderflow, sp));
-                    }
-                    let mut fields: Vec<(String, Value)> = Vec::with_capacity(n as usize);
-                    for _ in 0..n {
-                        let v = self.st.pop().expect("đã kiểm đủ 2n");
-                        let k = self.st.pop().expect("đã kiểm đủ 2n");
-                        let ten_truong = match k {
-                            Value::Str(s) => s,
-                            other => other.show(),
-                        };
-                        fields.push((ten_truong, v));
-                    }
-                    fields.reverse();
-                    self.st.push(Value::record_ten(ten, fields));
-                }
-                Instr::MakeEnum(v, n) => {
-                    let sp = span_at(f, pc);
-                    let tag = match vm.enum_tags.get(v as usize).and_then(|c| c.get()).cloned() {
-                        Some(t) => t,
-                        None => {
-                            let duong = vm.ten_str(v, sp)?;
-                            let t = match duong.rsplit_once('.') {
-                                Some((a, b)) => (value::Name::new(a), value::Name::new(b)),
-                                None => (value::Name::new(""), value::Name::new(duong)),
-                            };
-                            if let Some(c) = vm.enum_tags.get(v as usize) {
-                                let _ = c.set(t.clone());
-                            }
-                            t
-                        }
-                    };
-                    let args = self.pop_n(vm, n as usize, sp)?;
-                    self.st.push(Value::enum_val(tag.0, tag.1, args));
-                }
+                Instr::MakeRecord(t, n) => self.make_record(vm, t, n, span_at(f, pc))?,
+                Instr::MakeEnum(v, n) => self.make_enum(vm, v, n, span_at(f, pc))?,
                 Instr::MakeSome => {
                     let v = self.pop(vm, span_at(f, pc))?;
                     self.st.push(Value::some(v));

@@ -7,58 +7,14 @@
 
 use std::rc::Rc;
 
-use vis_bytecode::GLOBAL_SLOT_BASE;
 use vis_core::value::Value;
 
 use super::fast_code::FastOp;
 use super::fast_ops::push_frame_goi;
 use super::{Th, Vm, MAX_FRAMES};
 
-/// Kiểm tra nhanh `safety_fuel`, `deadline` và `budget_remaining` trước khi chạy `FastOp`.
-/// Trả `false` ⇒ đồng bộ `fr.pc` và rơi về đường chuẩn `Th::exec`.
-#[inline(always)]
-pub(super) fn preflight(vm: &Vm<'_>, steps_n: usize, w: u32) -> bool {
-    let next_steps = vm.steps + steps_n;
-    if next_steps > vm.safety_fuel {
-        return false;
-    }
-    if vm.deadline.is_some() && ((vm.steps >> 12) != (next_steps >> 12) || (vm.steps & 0xFFF) == 0)
-    {
-        return false;
-    }
-    if w != 0 && (w as i64) > vm.budget_remaining {
-        return false;
-    }
-    true
-}
-
-#[inline(always)]
-pub(super) fn commit(vm: &mut Vm<'_>, steps_n: usize, w: u32) {
-    vm.steps += steps_n;
-    if w != 0 {
-        vm.budget_remaining -= w as i64;
-        vm.budget_used += w as i64;
-    }
-}
-
-#[inline(always)]
-pub(super) fn track_dinh(vm: &mut Vm<'_>, st_len: usize, st_base: usize) {
-    let d = st_len.saturating_sub(st_base);
-    if d > vm.dinh {
-        vm.dinh = d;
-    }
-}
-
-/// Kết quả thoát khỏi vòng lặp nhanh `exec_fast_loop`.
-pub(crate) enum FastLoopExit {
-    /// Hàm gốc (`frames` rỗng) đã `Return` giá trị cuối.
-    ReturnRoot(Value),
-    /// **ST-860**: lỗi/trap phát sinh giữa FastOp (callback stream) — truyền thẳng lên
-    /// `Th::exec`, không chạy lại hiệu ứng phụ.
-    Trap(vis_core::trap::Abort),
-    /// Rơi về vòng lặp chuẩn `Th::exec` (đã đồng bộ `fr.pc`).
-    Fallback,
-}
+mod than;
+pub(crate) use than::*;
 
 /// Chạy liên tiếp các `FastOp` trong một vòng lặp gọn (giữ `fi, pc, lb, ll, st_base` trong thanh
 /// ghi CPU), chỉ quay lại `Th::exec` khi gặp lệnh thường, ngoại lệ hoặc sắp chạm giới hạn.
@@ -614,27 +570,10 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 commit(vm, 5, w);
                 pc += 5;
             }
-            FastOp::RotateLocalAssign {
-                b_src,
-                a_dst,
-                t_src,
-                b_dst,
-                w,
-            } => {
-                if has_writeback
-                    || (b_src as usize) >= ll
-                    || (a_dst as usize) >= ll
-                    || (t_src as usize) >= ll
-                    || (b_dst as usize) >= ll
-                    || !preflight(vm, 4, w)
-                {
+            o @ FastOp::RotateLocalAssign { .. } => {
+                if !super::fast_ops::rotate_local_assign(th, vm, lb, ll, has_writeback, o) {
                     break;
                 }
-                let vb = th.locals[lb + b_src as usize].clone();
-                let vt = th.locals[lb + t_src as usize].clone();
-                th.locals[lb + a_dst as usize] = vb;
-                th.locals[lb + b_dst as usize] = vt;
-                commit(vm, 4, w);
                 pc += 4;
             }
             FastOp::UnwrapOrConstInt { c, w } => {
@@ -678,74 +617,10 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 }
                 pc += 10;
             }
-            FastOp::AddListIndexToSlot {
-                list,
-                idx,
-                acc,
-                list_global,
-                acc_global,
-                w,
-            } => {
-                if has_writeback || (idx as usize) >= ll || !preflight(vm, 6, w) {
+            o @ FastOp::AddListIndexToSlot { .. } => {
+                if !super::fast_ops::add_list_index_to_slot(th, vm, lb, ll, has_writeback, o) {
                     break;
                 }
-                let i = match th.locals[lb + idx as usize] {
-                    Value::Int(i) if i >= 0 => i as usize,
-                    _ => break,
-                };
-                // Đọc phần tử list (không sửa list).
-                let phan_tu = if list_global {
-                    let gi = match (list as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
-                        Some(g) if g < vm.globals.len() => g,
-                        _ => break,
-                    };
-                    match vm.globals[gi].as_ref() {
-                        Some(Value::List(rc)) => match rc.get(i) {
-                            Some(Value::Int(x)) => *x,
-                            _ => break,
-                        },
-                        _ => break,
-                    }
-                } else {
-                    if (list as usize) >= ll {
-                        break;
-                    }
-                    match &th.locals[lb + list as usize] {
-                        Value::List(rc) => match rc.get(i) {
-                            Some(Value::Int(x)) => *x,
-                            _ => break,
-                        },
-                        _ => break,
-                    }
-                };
-                let hien_tai = if acc_global {
-                    let gi = match (acc as usize).checked_sub(GLOBAL_SLOT_BASE as usize) {
-                        Some(g) if g < vm.globals.len() => g,
-                        _ => break,
-                    };
-                    match vm.globals[gi].as_ref() {
-                        Some(Value::Int(x)) => *x,
-                        _ => break,
-                    }
-                } else {
-                    if (acc as usize) >= ll {
-                        break;
-                    }
-                    match &th.locals[lb + acc as usize] {
-                        Value::Int(x) => *x,
-                        _ => break,
-                    }
-                };
-                let Some(moi) = hien_tai.checked_add(phan_tu) else {
-                    break;
-                };
-                if acc_global {
-                    let gi = (acc - GLOBAL_SLOT_BASE) as usize;
-                    vm.globals[gi] = Some(Value::Int(moi));
-                } else {
-                    th.locals[lb + acc as usize] = Value::Int(moi);
-                }
-                commit(vm, 6, w);
                 pc += 6;
             }
             FastOp::SetListStrideConstBool {
@@ -840,17 +715,9 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 }
             }
             FastOp::RemLocalConstAssign { dst, src, c, w } => {
-                if (src as usize) >= ll || (dst as usize) >= ll || !preflight(vm, 4, w) {
+                if !super::fast_ops::rem_local_const_assign(th, vm, lb, ll, dst, src, c, w) {
                     break;
                 }
-                let Value::Int(x) = th.locals[lb + src as usize] else {
-                    break;
-                };
-                if x < 0 {
-                    break;
-                }
-                th.locals[lb + dst as usize] = Value::Int(x % c);
-                commit(vm, 4, w);
                 pc += 4;
             }
             FastOp::DivRemConstAssign {
@@ -860,17 +727,10 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 mod_c,
                 w,
             } => {
-                if (src as usize) >= ll || (dst as usize) >= ll || !preflight(vm, 6, w) {
+                if !super::fast_ops::div_rem_const_assign(th, vm, lb, ll, dst, src, div_c, mod_c, w)
+                {
                     break;
                 }
-                let Value::Int(x) = th.locals[lb + src as usize] else {
-                    break;
-                };
-                if x < 0 {
-                    break;
-                }
-                th.locals[lb + dst as usize] = Value::Int((x / div_c) % mod_c);
-                commit(vm, 6, w);
                 pc += 6;
             }
             FastOp::AddModConstAssign {
@@ -880,26 +740,9 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 mod_c,
                 w,
             } => {
-                if (a as usize) >= ll
-                    || (b as usize) >= ll
-                    || (dst as usize) >= ll
-                    || !preflight(vm, 6, w)
-                {
+                if !super::fast_ops::add_mod_const_assign(th, vm, lb, ll, dst, a, b, mod_c, w) {
                     break;
                 }
-                let (Value::Int(x), Value::Int(y)) =
-                    (&th.locals[lb + a as usize], &th.locals[lb + b as usize])
-                else {
-                    break;
-                };
-                let Some(s) = x.checked_add(*y) else {
-                    break;
-                };
-                if s < 0 {
-                    break;
-                }
-                th.locals[lb + dst as usize] = Value::Int(s % mod_c);
-                commit(vm, 6, w);
                 pc += 6;
             }
             o @ FastOp::MapGetInterpAddAssignToSlot { .. } => {
@@ -929,21 +772,12 @@ pub(crate) fn exec_fast_loop(th: &mut Th<'_>, vm: &mut Vm<'_>) -> FastLoopExit {
                 w_hit,
                 w_miss,
             } => {
-                if (map as usize) >= ll || (key as usize) >= ll {
+                if !super::fast_ops::map_get_coalesce_int(
+                    th, vm, lb, ll, map, key, def, w_hit, w_miss, st_base,
+                ) {
                     break;
                 }
-                let Value::Map(ref m) = th.locals[lb + map as usize] else {
-                    break;
-                };
-                let found = m.get(&th.locals[lb + key as usize]).cloned();
-                let w = if found.is_some() { w_hit } else { w_miss };
-                if !preflight(vm, 7, w) {
-                    break;
-                }
-                commit(vm, 7, w);
                 pc += 9;
-                th.st.push(found.unwrap_or(Value::Int(def)));
-                track_dinh(vm, th.st.len(), st_base);
             }
             o @ FastOp::StrUnaryLocalAssign { .. } => {
                 if !super::fast_ops::str_unary_assign(th, vm, lb, ll, has_writeback, o) {
