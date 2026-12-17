@@ -57,8 +57,30 @@
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="mg-page" tabindex="-1">
-  <h1>迷宫小游戏 - 用代码控制角色</h1>
-  <p class="mg-lede">迷宫中的角色会按照 ViScript 代码中的步骤列表 <code>steps</code> 行走。点击方向按钮（或在游戏区域选中时按方向键/WASD）可将步骤插入代码，可自由修改代码，然后点击 <strong>真实运行</strong>，程序会在浏览器中通过 WASM 运行并逐帧回放。是否获胜由程序的 <code>end:</code> 结果行决定。</p>
+  <h1>迷宫小游戏：用代码控制角色的可执行实验</h1>
+  <p class="mg-lede">本页面提供一个基于 ViScript 的小型可执行实验：迷宫中的角色按照程序中的步骤列表 <code>steps</code> 移动。你可以通过界面向代码中插入动作，也可以直接编辑源码；随后点击 <strong>真实运行</strong>，程序将在浏览器中通过 WASM 执行，并按帧回放结果。任务是否完成，以程序输出的 <code>end:</code> 结果行为准。</p>
+
+  <section class="mg-how">
+    <h2>学习目标</h2>
+    <ul>
+      <li>理解“程序即动作序列”的基本思想：用 <code>steps</code> 列表描述离散的移动决策。</li>
+      <li>区分两种反馈机制：界面预览（JavaScript 模拟）与真实执行（浏览器内 WASM 运行）。</li>
+      <li>观察代码修改对系统状态的影响，包括位置、分数、步数与终止状态。</li>
+      <li>在给定约束下调试程序逻辑，例如为移动规则补充墙体碰撞检查。</li>
+    </ul>
+  </section>
+
+  <section class="mg-how">
+    <h2>问题模型</h2>
+    <p>该实验可抽象为一个离散状态迁移问题：</p>
+    <ul>
+      <li><strong>环境</strong>：二维迷宫网格，包含可通行单元、墙体 <code>#</code>、金币与终点 <code>D</code>。</li>
+      <li><strong>动作</strong>：角色依次读取 <code>steps</code> 列表中的方向指令，取值为 <code>"up"</code>、<code>"down"</code>、<code>"left"</code>、<code>"right"</code>。</li>
+      <li><strong>状态</strong>：角色当前位置、累计分数、已走步数，以及是否达到终点。</li>
+      <li><strong>执行方式</strong>：页面可先给出 JS 模拟预览；点击 <strong>真实运行</strong> 后，源码在浏览器中的 WASM 环境执行，并依据实际输出进行帧回放。</li>
+      <li><strong>判定标准</strong>：是否获胜由程序的 <code>end:</code> 结果行决定。预览仅用于快速观察，不应替代真实执行结果。</li>
+    </ul>
+  </section>
 
   <div class="mg-mission-row">
     <label for="mgMission"><strong>任务</strong></label>
@@ -115,7 +137,7 @@
           </div>
         </div>
       </div>
-      <p class="mg-hint">提示：点击游戏区域，然后使用方向键或 WASD；方向按钮只会将步骤插入 <code>steps</code> 列表中，在代码框中输入时，方向键仍会像平常一样移动编辑光标。想查看真实结果，请点击 <strong>真实运行</strong>。 需要看更多行时，可拖动编辑器下方的条带把编辑器拉高。</p>
+      <p class="mg-hint">操作说明：点击游戏区域后，可使用方向键或 WASD 向 <code>steps</code> 列表插入动作；当焦点位于代码编辑框内时，方向键仍用于移动光标。若要观察程序的实际行为，请点击 <strong>真实运行</strong>。需要查看更多代码时，可拖动编辑器下方的条带调整高度。</p>
       <details id="mgDetails" class="mg-details">
         <summary>真实运行的原始输出（stdout / stderr）</summary>
         <div class="out-head"><h3>stdout</h3></div>
@@ -127,16 +149,36 @@
   </div>
 
   <section class="mg-how">
-    <h2>玩法与三个任务</h2>
+    <h2>操作流程</h2>
     <ol>
-      <li><strong>收集第一枚金币</strong>：添加两个 <code>"right"</code> 步骤吃掉最上面一行的金币，然后真实运行。即使还没获胜，<code>end:</code> 行中的分数也是 1。</li>
-      <li><strong>到达终点</strong>：观看走到 <code>D</code> 的 20 步示例解法，然后自己缩短步骤列表，同时仍要获胜。</li>
-      <li><strong>撞墙时原地不动</strong>：本任务的起始代码故意没有墙体检查块。在 <code>impl Player</code> / <code>fn move</code> 中，在目标单元格处理之前重新加入墙体检查：若目标单元格是 <code>"#"</code>，则原地不动，只增加已走步数：</li>
+      <li><strong>选择任务</strong>：在“任务”下拉框中选定实验目标，并阅读页面给出的任务说明。</li>
+      <li><strong>构造动作序列</strong>：通过方向按钮或键盘输入，将动作追加到 <code>steps</code> 列表中。</li>
+      <li><strong>必要时修改程序</strong>：除动作序列外，也可按任务要求修改逻辑代码（如 <code>fn move</code>）。</li>
+      <li><strong>执行并观察</strong>：点击 <strong>真实运行</strong>，查看 WASM 的实际输出、帧回放与 <code>end:</code> 结果行。</li>
+      <li><strong>解释结果</strong>：比较预期状态与实际状态，判断问题出在动作序列还是移动规则。</li>
+    </ol>
+  </section>
+
+  <section class="mg-how">
+    <h2>任务与分析</h2>
+    <ol>
+      <li><strong>任务 1：最小动作序列验证（收集第一枚金币）</strong>。向 <code>steps</code> 中加入两个 <code>"right"</code>，使角色吃到最上方一行的金币，然后执行真实运行。该任务用于确认：即使尚未通关，程序也会在 <code>end:</code> 行中报告当前分数（此处应为 1）。</li>
+      <li><strong>任务 2：路径可行性与优化（到达终点）</strong>。先观察能够到达 <code>D</code> 的 20 步示例解法，再尝试在保持成功到达终点的前提下缩短步骤列表。该任务关注路径的可行性与动作序列的简洁性。</li>
+      <li><strong>任务 3：规则完备性分析（撞墙时原地不动）</strong>。本任务的起始代码故意省略了墙体检查。在 <code>impl Player</code> / <code>fn move</code> 中，于目标单元格处理之前补充墙体检查：若目标单元格是 <code>"#"</code>，则角色保持原位不动，仅将已走步数加 1。</li>
     </ol>
     <pre class="code"><code>if grid[next_y][next_x] == "#":
     self with steps_taken: self.steps_taken + 1</code></pre>
-    <p>将这两行放在 <code>fn move</code> 检查分支的开头（在 <code>var next_under = …</code> 之前），<code>else</code> 部分保持初始代码不变。</p>
-    <p>只有在修改 <code>steps</code> 列表时，JS 模拟预览才是准确的。一旦修改该列表以外的内容，页面就会关闭预览，并提示点击 <strong>真实运行</strong> 查看真实的 WASM 结果。</p>
+    <p>请将上述两行放在 <code>fn move</code> 检查分支的开头（位于 <code>var next_under = …</code> 之前），并保持原有 <code>else</code> 部分不变。该修改用于验证碰撞约束是否被正确纳入状态转移规则。</p>
+    <p><strong>关于预览与真实运行的说明：</strong>只有在仅修改 <code>steps</code> 列表时，JS 模拟预览才具有参考价值。一旦修改了 <code>steps</code> 之外的代码（例如移动逻辑），页面将关闭预览并提示你点击 <strong>真实运行</strong>，以 WASM 的实际执行结果为准。</p>
+  </section>
+
+  <section class="mg-how">
+    <h2>拓展练习</h2>
+    <ul>
+      <li>在任务 2 的基础上继续压缩动作序列，记录“可通关的最短步数”并说明你的判断依据。</li>
+      <li>人为加入一个会撞墙的动作，比较补充墙体检查前后的状态变化，解释 <code>steps_taken</code> 的意义。</li>
+      <li>在不改变 <code>steps</code> 的前提下修改移动规则，观察预览提示与真实运行结果的差异，并说明为何此时必须以 WASM 执行为准。</li>
+    </ul>
   </section>
 </main>
 <footer class="guide-foot mg-foot"><a href="../playground">返回 ViScript 练习场</a></footer>
