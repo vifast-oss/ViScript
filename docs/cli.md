@@ -40,13 +40,12 @@ vis run --time app.vis                  # thêm "# time: …" ra stderr
 ```
 
 - `--strict-caps` bật mặc định; `--no-strict-caps` tắt tường minh (cảnh báo chỉ khi chương trình dùng `use pkg/...`).
-- `--dry` in cap rồi thoát; `--sandbox-check` in chẩn đoán sandbox;
+- `--dry` in danh sách capability rồi thoát; `--sandbox-check` in chẩn đoán sandbox.
 - `--explain-perms` in giải thích quyền đã cấp/bị chặn khi chạy.
-- `--sqlite-debug` in banner phiên bản SQLite + thông điệp thô từ SQLite (không lẫn với `--explain-perms`).
+- `--sqlite-debug` in banner phiên bản SQLite và thông điệp thô từ SQLite (không trùng chức năng với `--explain-perms`).
 - `--tap` xuất TAP 13 cho một lần chạy.
-- `VIS_WORKERS`/`--workers` chọn số worker; `--max-budget` đặt ngân sách bước chạy
-  (mặc định **40.000.000**; vượt ⇒ `VS0510` exit 101); `--unlimited-budget` tắt giới hạn ngữ nghĩa.
-- `--dump-bytecode` in bytecode; `--dump-deps` in đồ thị phụ thuộc; `--dry` in cap rồi thoát.
+- `VIS_WORKERS`/`--workers` chọn số worker; `--max-budget` đặt ngân sách bước chạy (mặc định **40.000.000**; vượt ngưỡng ⇒ `VS0510`, exit 101); `--unlimited-budget` tắt giới hạn ngữ nghĩa.
+- `--dump-bytecode` in bytecode; `--dump-deps` in đồ thị phụ thuộc.
 - `--sandbox` chạy trong sandbox; `--audit-caps` ghi truy cập thiếu cap mà không chặn;
   `--grant <tên>=<path>` cấp thêm `cap[Dir]`/`cap[Net]`/`cap[Proc]`.
 
