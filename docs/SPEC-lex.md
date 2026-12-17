@@ -114,10 +114,10 @@ Metachar: khoảng trắng, `( ) [ ] { } ; & $ ' " \|`; `#` khi đứng đầu t
 
 Mọi mã có `vis explain VSxxxx`; bảng đầy đủ ở ST-02b.
 
-## 8. Golden test (định dạng `tests/lex/*.tok`)
+## 8. Golden test (định dạng `.tok`)
 
 > **Ghi chú (ST-426/VD-507)**: danh sách dưới đây là **ví dụ tối thiểu**; golden chuẩn nằm ở
-> `tests/lex/*.tok`. Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
+> `crates/vis-syntax/tests/lex/*.tok` (`script.tok`, `cmd.tok`). Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
 
 Mỗi dòng: `input => kind(text) ...` hoặc `input => !VSxxxx`. 60 ca tối thiểu:
 
