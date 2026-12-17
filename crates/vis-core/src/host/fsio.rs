@@ -150,7 +150,8 @@ pub fn doc_chuoi_thuong_co_tran(p: &Path, max: u64, tu_choi_symlink: bool) -> io
     })
 }
 
-/// Dọn tệp tạm; nếu bị read-only (Windows) thì gỡ cờ readonly rồi thử lại.
+/// Dọn tệp tạm trên Windows: nếu bị read-only thì gỡ cờ readonly rồi thử lại.
+#[cfg(windows)]
 fn don_tmp(p: &Path) {
     if fs::remove_file(p).is_ok() {
         return;
@@ -162,6 +163,12 @@ fn don_tmp(p: &Path) {
             let _ = fs::set_permissions(p, perm);
         }
     }
+    let _ = fs::remove_file(p);
+}
+
+/// Dọn tệp tạm trên nền không phải Windows.
+#[cfg(not(windows))]
+fn don_tmp(p: &Path) {
     let _ = fs::remove_file(p);
 }
 
