@@ -3,27 +3,61 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách ghi nhật ký có cấu trúc bằng `std/log`: một dòng cho một sự kiện, có mức độ (`debug/info/warn/error`), có trường ngữ cảnh máy đọc được, và có thể truy vấn bằng `jq`.
+Tài liệu này trình bày cách ghi nhật ký có cấu trúc trong ViScript bằng mô-đun `std/log`. Mục tiêu là chuẩn hóa việc phát sinh sự kiện vận hành theo mô hình "một dòng cho một sự kiện", trong đó mỗi bản ghi có mức độ nghiêm trọng, thông điệp và các trường ngữ cảnh có thể đọc bằng máy. Cách tiếp cận này giúp việc quan sát, lọc và truy vấn log (ví dụ bằng `jq`) trở nên ổn định, đồng thời giảm rủi ro làm hỏng luồng dữ liệu đầu ra của chương trình.
 
 ## Phạm vi
 
-- Nhật ký ghi ra **stderr**; ví dụ tập trung vào `with_fields`, `request_id`, thời điểm.
-- Không bao gồm hệ thống thu thập/phân tích log phân tán.
+- Tài liệu tập trung vào API `std/log`, cấu hình mức/định dạng log qua biến môi trường, và mẫu bổ sung ngữ cảnh như thời điểm UTC và `request_id`.
+- Các ví dụ minh họa ghi log ra **stderr** và tách dữ liệu nghiệp vụ ra **stdout**.
+- Tài liệu không bao gồm hệ thống thu thập log phân tán, kho lưu trữ log tập trung, truy vết phân tán (distributed tracing), hay cơ chế xoay vòng log tích hợp trong tiến trình.
 
 ## Điều kiện tiên quyết
 
-- ViScript `v0.8.0`, module `std/log`, `std/time`.
+- ViScript `v0.8.0`.
+- Các mô-đun chuẩn được sử dụng trong ví dụ: `std/log`, `std/time`, `std/rand`, `std/map`.
+- Môi trường shell có thể đặt biến môi trường (`VIS_LOG_LEVEL`, `VIS_LOG_FORMAT`) và công cụ `jq` nếu cần truy vấn log JSON.
 
-## Tài liệu liên quan
+## Mô hình log/quy trình
 
-[`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md) §5, [`huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md), [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md).
+### 1. Mô hình sự kiện và kênh đầu ra
 
-## 1. Bốn mức và hai định dạng
+`std/log` ghi nhật ký theo mô hình sự kiện: mỗi lần gọi API tạo một bản ghi tương ứng một sự kiện. Bản ghi được ghi ra **stderr**; **stdout** được dành cho dữ liệu đầu ra của chương trình (để phục vụ pipe hoặc xử lý tiếp bằng công cụ như `jq`). Thiết kế này tách biệt "dữ liệu" và "chẩn đoán", tránh làm hỏng định dạng dữ liệu khi chương trình được nối chuỗi trong pipeline.
 
-- Mặc định mức `info`: `debug` bị ẩn; đổi bằng `VIS_LOG_LEVEL=debug|info|warn|error|off`.
-- `VIS_LOG_FORMAT=text` (mặc định): `[info] thông điệp k=v a=b`, khoá sắp theo tên.
-- `VIS_LOG_FORMAT=json`: **một dòng** `{"level":"info","msg":"…","fields":{…}}`.
-- Tất cả ghi **stderr**; stdout dành cho dữ liệu (để pipe/`jq`). Không có timestamp tự động.
+Mô-đun không tự động gắn timestamp vào bản ghi. Nếu cần tương quan theo thời gian, chương trình phải tự đưa trường thời điểm vào ngữ cảnh.
+
+### 2. Mức độ log và quy tắc lọc
+
+Bốn mức độ được hỗ trợ: `debug`, `info`, `warn`, `error`. Ngoài ra có thể tắt hoàn toàn bằng mức `off` thông qua cấu hình môi trường.
+
+- Mặc định mức lọc là `info`; các sự kiện `debug` bị ẩn.
+- Biến môi trường `VIS_LOG_LEVEL` điều khiển mức lọc: `debug|info|warn|error|off`.
+- Giá trị `off` chỉ dùng cho cấu hình lọc (`VIS_LOG_LEVEL`), không dùng làm mức khi phát sinh log.
+
+### 3. Định dạng bản ghi
+
+`VIS_LOG_FORMAT` điều khiển định dạng đầu ra:
+
+- `text` (mặc định): dạng `[info] thông điệp k=v a=b`. Các khóa trường được sắp xếp theo tên để kết quả ổn định.
+- `json`: mỗi sự kiện là **một dòng** JSON có dạng `{"level":"info","msg":"…","fields":{…}}`.
+
+Cả hai định dạng đều ghi ra stderr. Khi dùng định dạng JSON, mỗi dòng là một đối tượng JSON độc lập; trường `fields` luôn tồn tại (là object rỗng nếu không có trường bổ sung).
+
+### 4. Quy trình ghi log có ngữ cảnh
+
+Quy trình khuyến nghị cho một sự kiện nghiệp vụ:
+
+1. Xác định mức độ phù hợp (`debug` cho chẩn đoán chi tiết, `info` cho tiến trình bình thường, `warn` cho dấu hiệu bất thường, `error` cho thất bại).
+2. Tạo thông điệp ngắn gọn, ổn định, mô tả sự kiện.
+3. Đính kèm trường ngữ cảnh có giá trị truy vấn (ví dụ `id`, `status`, `request_id`, `luc`).
+4. Gọi `log.with_fields(...)` hoặc API mức cố định (`log.info(...)`, ...).
+5. Xử lý `Result[(), Error]` theo ngữ cảnh: ở vị trí câu lệnh có thể bỏ qua; ở đường xử lý quan trọng nên `match` để quyết định phản ứng.
+6. Khi ghi log thất bại, dùng kênh dự phòng (`print` hoặc `io.eprintln`) và **không** gọi lại `log.*` để tránh vòng lặp lỗi.
+
+## Triển khai
+
+### 1. Ghi log cơ bản với bốn mức và trường ngữ cảnh
+
+`log.debug`, `log.info`, `log.warn`, `log.error` nhận thông điệp chuỗi. `log.with_fields(mức, thông_điệp, map_trường)` nhận thêm map ngữ cảnh kiểu `map[str, str]`. Tất cả hàm trả về `Result[(), Error]`.
 
 ```python
 use std/log
@@ -37,6 +71,8 @@ fn main():
     print("xong")
 ```
 
+Chạy và quan sát stderr:
+
 ```bash
 vis run --no-strict-caps main.vis 2>/tmp/log.txt
 cat /tmp/log.txt
@@ -44,16 +80,19 @@ cat /tmp/log.txt
 # [warn] sắp hết hạn
 # [error] thất bại
 # [info] đơn hàng id=A1 so_luong=3
+```
+
+Chuyển sang định dạng JSON (một dòng cho mỗi sự kiện):
+
+```bash
 VIS_LOG_FORMAT=json vis run --no-strict-caps main.vis 2>/tmp/log.jsonl
 ```
 
-`log.*` trả `Result[(), Error]`; khi ghi ở **vị trí câu lệnh** thì bỏ qua giá trị. Muốn dừng khi
-log lỗi thì `match` và trả mã thoát.
+Khi lời gọi `log.*` được đặt ở vị trí câu lệnh, giá trị trả về có thể bị bỏ qua. Nếu cần dừng chương trình khi ghi log thất bại, nên `match` kết quả và trả mã thoát phù hợp.
 
-## 2. Thêm thời điểm và `request_id`
+### 2. Bổ sung thời điểm UTC và `request_id`
 
-`log.*` không tự thêm thời gian. Bọc một hàm nhỏ để mọi dòng có `luc` (UTC) và `request_id`;
-`with_fields` nhận `map[str, str]` nên mọi giá trị phải là chuỗi.
+Vì `std/log` không tự gắn thời gian, có thể bọc một hàm tiện ích để chuẩn hóa trường ngữ cảnh. `with_fields` nhận `map[str, str]`, do đó mọi giá trị cần được biểu diễn dưới dạng chuỗi.
 
 ```python
 use std/log
@@ -77,12 +116,15 @@ fn main():
     thong_diep("gọi API", {"url": "https://example.com", "status": "200"})
 ```
 
-- `rand.uuid()` sinh id mỗi lần gọi; muốn **cùng** id cho cả request, sinh một lần ở đầu handler
-  rồi truyền vào các hàm.
-- `time.format_utc` trả `Result`; rơi về `"?"` thay vì trap trong đường log.
-- Nếu `log` lỗi, **không** gọi `log` để báo (vòng lặp); dùng `print`/`io.eprintln` dự phòng.
+Ghi chú triển khai:
 
-## 3. Đọc bằng `jq`
+- `rand.uuid()` sinh định danh mới cho mỗi lần gọi. Nếu cần cùng một `request_id` cho toàn bộ vòng đời của một request, hãy sinh một lần ở đầu handler rồi truyền vào các hàm con.
+- `time.format_utc(...)` trả `Result`; trong đường log nên có phương án dự phòng (ví dụ `"?"`) thay vì làm gián đoạn luồng xử lý.
+- Khi ghi log thất bại, không gọi lại `log` để báo lỗi; dùng `print` hoặc `io.eprintln` làm kênh dự phòng.
+
+### 3. Truy vấn log JSON bằng `jq`
+
+Với `VIS_LOG_FORMAT=json`, mỗi dòng là một đối tượng JSON độc lập, phù hợp để lọc bằng `jq`:
 
 ```bash
 VIS_LOG_FORMAT=json vis run --no-strict-caps main.vis 2>&1 >/dev/null | tail -3
@@ -92,48 +134,50 @@ VIS_LOG_FORMAT=json vis run --no-strict-caps main.vis 2>&1 >/dev/null \
   | jq -r '.fields | to_entries[] | "\(.key)=\(.value)"'
 ```
 
-Mỗi dòng là **một** object JSON; `fields` luôn là object (rỗng nếu không có). `msg` có thể chứa
-dấu ngoặc/ký tự đặc biệt — JSON encoder tự thoát.
+Trường `msg` có thể chứa ký tự đặc biệt; bộ mã hóa JSON sẽ tự thoát chuỗi. Trường `fields` luôn là object (có thể rỗng).
 
-## 4. Log trong job/service
+### 4. Vận hành trong job/service
 
-- **systemd**: log vào journal; xem `journalctl --user -u <unit> -f`, lọc bằng `-p warning`.
-- **cron**: chuyển stderr vào tệp `>> job.log 2>&1`; log một dòng/lượt để `grep`/`awk` đọc được.
-- **Xoay vòng log**: để `logrotate`/journald lo; chương trình không tự cắt tệp (cắt khi đang ghi
-  làm mất dòng).
-- **Mã thoát**: log lỗi rồi `proc.exit(1)`; đừng nuốt lỗi để exit 0.
+- **systemd**: log được journal thu thập; có thể xem bằng `journalctl --user -u <unit> -f` và lọc theo mức bằng `-p warning`.
+- **cron**: chuyển stderr vào tệp, ví dụ `>> job.log 2>&1`; nên duy trì quy ước một dòng cho một lượt chạy để tiện lọc bằng `grep`/`awk`.
+- **Xoay vòng log**: nên giao cho `logrotate` hoặc journald; chương trình không nên tự cắt tệp log khi đang ghi vì có thể làm mất hoặc hỏng dòng.
+- **Mã thoát**: khi xảy ra lỗi nghiệp vụ nghiêm trọng, ghi log rồi thoát với mã khác 0 (ví dụ `proc.exit(1)`); tránh nuốt lỗi và vẫn trả về mã thoát 0.
 
-## 5. Bẫy
+## Kiểm thử/kiểm chứng
 
-- **Log ra stdout**: làm hỏng dữ liệu pipe/`jq`; `log.*` đã ghi stderr, đừng `print` thay log.
-- **Không có timestamp**: thêm `luc` như §2 nếu cần tương quan; đừng dựa vào giờ hệ điều hành gắn
-  sau (journald có nhưng tệp text thì không).
-- **Log injection**: `msg` chứa `\n` sẽ phá “một dòng một sự kiện”; sanitize trước:
-  `str.replace(msg, "\n", "\\n")` (và `\r`).
-- **PII/secret**: không log token, cookie, mật khẩu, toàn bộ body; log id/trạng thái/độ dài.
-  `with_fields` là chuỗi — đừng “tiện tay” nhét nguyên request.
-- **Giá trị không phải chuỗi**: `with_fields` cần `map[str,str]`; đổi bằng `str(x)` hoặc
-  `time.format_*` trước khi đưa vào.
-- **Mức log trong test**: test ổn định nên đặt `VIS_LOG_LEVEL=off` nếu không kiểm log, tránh stderr
-  lẫn vào assert.
-- **Log lỗi của chính log**: báo bằng `print`/`io.eprintln`, không đệ quy `log.error`.
-- **Thứ tự khoá**: text sắp khoá theo tên (ổn định để so byte); đừng dựa vào thứ tự chèn.
-
-## 6. Kiểm thử
+Có thể kiểm chứng hành vi lọc mức và định dạng bằng các lệnh shell. Các kiểm thử dưới đây xác nhận rằng: (i) mức `off` không phát sinh bản ghi, (ii) mức `warn` chỉ giữ sự kiện cảnh báo trở lên, và (iii) định dạng JSON tạo ra dòng có thể truy vấn bằng `jq`.
 
 ```bash
 VIS_LOG_LEVEL=off vis run --no-strict-caps main.vis 2>/tmp/e.txt
 test ! -s /tmp/e.txt
+
 VIS_LOG_LEVEL=warn vis run --no-strict-caps main.vis 2>/tmp/e.txt
 grep -q '^\[warn\]' /tmp/e.txt
 ! grep -q '^\[info\]' /tmp/e.txt
+
 VIS_LOG_FORMAT=json vis run --no-strict-caps main.vis 2>/tmp/e.jsonl
 jq -e 'select(.level=="error")' /tmp/e.jsonl >/dev/null
 ```
 
-## 7. Bài tập
+Khuyến nghị kiểm thử bổ sung:
 
-1. Thêm `muc`/`ma` vào `with_fields` và lọc `error` bằng `jq`.
-2. Sanitize `\n`/`\r` trong `msg` rồi kiểm mỗi dòng đúng một JSON.
-3. Sinh `request_id` một lần trong handler HTTP (guide router) và log cùng id cho mọi bước.
-4. Đo chi phí: 10.000 dòng text vs json vào `/dev/null` bằng `time`.
+- Kiểm tra tính ổn định định dạng khi trường chứa khoảng trắng/ký tự đặc biệt.
+- Kiểm tra trường hợp thông điệp có ký tự xuống dòng (`\n`, `\r`) đã được làm sạch trước khi log.
+- Kiểm tra rằng các bài test tự động đặt `VIS_LOG_LEVEL=off` khi không cần khẳng định nội dung log, nhằm tránh nhiễu stderr.
+
+## Giới hạn và lưu ý an toàn
+
+- **Tách kênh dữ liệu/chẩn đoán**: không ghi log nghiệp vụ ra stdout. `log.*` đã ghi stderr; tránh dùng `print` thay cho log ở luồng bình thường.
+- **Không có timestamp tự động**: nếu cần mốc thời gian, tự thêm trường (ví dụ `luc`) như trong phần triển khai. Không phụ thuộc vào thời điểm hệ điều hành gắn bên ngoài, vì không phải mọi môi trường thu thập đều bảo toàn theo cùng cách.
+- **Nguy cơ log injection / phá vỡ cấu trúc dòng**: thông điệp hoặc giá trị trường chứa `\n` hoặc `\r` có thể phá giả định "một dòng một sự kiện". Cần làm sạch trước khi ghi, ví dụ `str.replace(msg, "\n", "\\n")` (và tương tự cho `\r`).
+- **Dữ liệu nhạy cảm (PII/secret)**: không ghi token, cookie, mật khẩu, hoặc toàn bộ payload nhạy cảm. Chỉ ghi định danh, mã trạng thái, độ dài, hoặc thông tin đã được khử nhạy cảm. `with_fields` nhận chuỗi nên cần chủ động kiểm soát nội dung được đưa vào.
+- **Ràng buộc kiểu của trường**: `with_fields` yêu cầu `map[str, str]`; cần chuyển đổi giá trị không phải chuỗi (ví dụ qua `str(x)` hoặc hàm định dạng thời gian) trước khi đưa vào map.
+- **Ổn định trong kiểm thử**: nếu bài test không xác minh log, đặt `VIS_LOG_LEVEL=off` để tránh stderr làm nhiễu kết quả.
+- **Lỗi trong chính thao tác log**: khi `log.*` trả về lỗi, không đệ quy gọi `log.error` để báo lại. Hãy dùng kênh dự phòng (`print`/`io.eprintln`).
+- **Thứ tự khóa trường**: định dạng text sắp khóa theo tên để ổn định khi so sánh theo byte; không nên phụ thuộc vào thứ tự chèn ban đầu trong map.
+
+## Tài liệu liên quan
+
+- [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md) §5
+- [`huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md)
+- [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md)
