@@ -23,8 +23,9 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 |---|---|
 | [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
-| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.8.0` (SemVer `0.x`). |
-| [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md) | Hướng dẫn nâng cấp từ 0.7.x lên 0.8.0. |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.9.0` (SemVer `0.x`). |
+| [`nang-cap-0.8-len-0.9.md`](nang-cap-0.8-len-0.9.md) | Hướng dẫn nâng cấp từ 0.8.x lên 0.9.0 (không thay đổi phá vỡ API). |
+| [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md) | Hướng dẫn nâng cấp từ 0.7.x lên 0.8.0 (lịch sử). |
 | [`VISUP.md`](VISUP.md) | Hướng dẫn `visup`: cài đặt, kênh/toolchain, xác thực, cập nhật. |
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Tài liệu thiết kế ngôn ngữ (tham chiếu lịch sử/định hướng). |
 | [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Chẩn đoán đa ngữ: phạm vi `explain`/diagnostic và quy ước bản địa hoá. |
@@ -36,7 +37,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`thu-vien-chuan.md`](thu-vien-chuan.md) | Tổng quan 29 module thư viện chuẩn (461 hàm, `v0.8.0`) theo nhóm tác vụ. |
+| [`thu-vien-chuan.md`](thu-vien-chuan.md) | Tổng quan 29 module thư viện chuẩn (461 hàm, `v0.9.0`) theo nhóm tác vụ. |
 | [`xu-ly-json.md`](xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
 | [`xu-ly-csv.md`](xu-ly-csv.md) | CSV: parse/encode, header/record, chọn cột, tổng hợp, ghi theo schema. |
 | [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md) | Thời gian UTC: parse/format, duration, monotonic. |

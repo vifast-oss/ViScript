@@ -14,7 +14,7 @@ This page provides a curated English entry point to ViScript documentation. It i
 | 1 | [Getting started](getting-started.md) | Installation, first program, and CLI exit-code conventions. |
 | 2 | [Syntax tour](tour.md) | Core language concepts: types, `Option`/`Result`, `enum`/`match`, traits, concurrency. |
 | 3 | [CLI reference](cli.md) | Command surface and commonly used flags. |
-| 4 | [Standard library overview](stdlib-overview.md) | Module map for the standard library (461 functions / 29 modules, `v0.8.0`). |
+| 4 | [Standard library overview](stdlib-overview.md) | Module map for the standard library (461 functions / 29 modules, `v0.9.0`). |
 
 ## Normative references
 
@@ -24,6 +24,6 @@ This page provides a curated English entry point to ViScript documentation. It i
 
 ## Notes
 
-- Current documented release: `v0.8.0` (2026-12-17). `v0.7.0` froze the public stdlib API at 457 functions / 29 modules; `v0.8.0` provides 461 / 29.
+- Current documented release: `v0.9.0` (2026-12-18; architecture/public-surface freeze, `API-STD = 461/29` unchanged). `v0.8.0` (2026-12-17) provided 461 / 29 after `v0.7.0` froze 457 / 29. See [`../nang-cap-0.8-len-0.9.md`](../nang-cap-0.8-len-0.9.md).
 - The [browser playground](https://viscript.vifast.org/en/playground) runs ViScript via WebAssembly without local installation.
 - For the complete (Vietnamese-first) documentation catalog, see [`../README.md`](../README.md).

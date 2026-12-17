@@ -3,6 +3,38 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.9.0 — 2026-12-18
+
+Phát hành 0.9.0 (bản tiền-`1.0` đóng băng bề mặt công khai): hoàn tất `0.9-0`, `0.9-A`, `0.9-B`
+và chốt Pre-Freeze `0.9-C` theo `VD-929`. Không đổi `API-STD = 461/29`, `API-CODES = 59`,
+`VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `Value 32B`; 0 `unsafe`,
+0 dependency Cargo ngoài mới; **không có `vis migrate`** (xem `docs/nang-cap-0.8-len-0.9.md`).
+
+**Thay đổi chính so với v0.8.0**
+
+- **Kiến trúc nội bộ (`ST-1233..ST-1241`, `R186`)**: gom `vis_core::host::fsio` (ghi atomic, `KhoaTep`),
+  `vis_core::limits`, `vis_core::parse` (HTTP header/percent/số/URL/ngày HTTP), TOML loader/pkg dùng
+  chung; tách mọi tệp `src/` >850 dòng (max 848 dòng); 0 đổi hành vi công khai.
+- **Chẩn đoán đa ngữ (`ST-1242`, `R187`)**: `MsgId::Catalog(u16)` với **625 mẫu câu 5 ngôn ngữ**
+  (`vi/en/ja/zh/ko`) cho Tier-1 types/syntax/loader/runtime; audit raw-string Tier-1 = 0; giữ
+  câu tiếng Việt mặc định; `API-CODES = 59` giữ nguyên.
+- **Runtime & bảo mật (`ST-1243`, `R187`)**: `proc.spawn_with` thống nhất tag
+  `[proc.spawn.bad-arg/timeout/idle-timeout/output-limit]`; `giet_ca_nhom` gọi trực tiếp
+  `/bin/kill` (không shell); `vis-pkg` sparse HTTPS mặc định xác minh Ed25519 fail-closed và test
+  xoay khoá `active_key`→`next_key` cho `vis-pkg`/`vis-up`.
+- **DX (`ST-1244`, `R187`)**: thêm `vis completion powershell` (Register-ArgumentCompleter); xác
+  nhận REPL đa dòng/`:type`/`:doc`/`Ctrl-R`, `add/remove/update --dry-run`, LSP
+  quickfix/rename/inlay đã có test parity.
+- **Error model & docs (`ST-1245`, `R187`)**: kiểm toán đủ 461 hàm `API-STD` (181 `Result`,
+  64 `Option`, 216 không kênh lỗi); 13 hàm `Result` chuyển lỗi kiểu phần tử/khoá/giá trị sang
+  `Err(Error)` dữ liệu, `kiem_sig` hoãn kiểm phần tử cho hàm `Result` (mở đường `Err` cho
+  `base64.encode*`/`sqlite.execute*`), `sqlite.transaction` callback sai `Result` trả `Err` sau
+  rollback, vá treo `list.repeat([], n)`; `vis doc --std --lang` 5 ngữ từ một nguồn `FUNCS` (JSON
+  trung lập); `test/web-sync-check.py` khoá 5 trang reference khớp API-STD 461/461; sửa drift tài liệu.
+- **Cổng chốt Sóng 0.9-B (`R187`)**: `gate --fast` PASS, `vis-diff 100k lech=0` (seed
+  `3523158054`), clippy workspace `-D warnings` Linux PASS + cross-target `vis-runtime` macOS/Windows
+  PASS, `vis-targets` PASS (47+47 ô), WASI `390/390` + suite `30/30`.
+
 ## v0.8.0 — 2026-12-17
 
 Phát hành 0.8.0 (4 host: linux-x64, macos-arm, macos-x64, windows-x64) kèm VSIX và kênh `visup` ký Ed25519 (`channel-stable.json.sig`).

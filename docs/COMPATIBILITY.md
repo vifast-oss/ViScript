@@ -1,18 +1,20 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hợp đồng ổn định & tương thích — ViScript `v0.8.0` (phát hành 2026-12-17; SemVer `0.x`)
+# Hợp đồng ổn định & tương thích — ViScript `v0.9.0` (phát hành 2026-12-18; SemVer `0.x`)
 
-> **Trạng thái**: bản phát hành công khai hiện hành là `v0.8.0` (2026-12-17, `VD-927`); trước đó `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
+> **Trạng thái**: bản phát hành công khai hiện hành là `v0.9.0` (2026-12-18, `VD-929`); trước đó `v0.8.0` (2026-12-17, `VD-927`), `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
 > **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
-> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.8.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
+> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.9.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
-> **Nâng cấp `0.7` → `0.8`**: xem [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md) cho các thay đổi phá vỡ/phá vỡ nhỏ đã land trên `main` sau `v0.7.0` (trường `vis.toml` cũ, HTTP keep-alive/chunked, `proc.spawn_with`, store lock).
+> **Nâng cấp `0.8` → `0.9`**: xem [`nang-cap-0.8-len-0.9.md`](nang-cap-0.8-len-0.9.md) cho các thay đổi hành vi nhỏ (error model stdlib, tag `proc.spawn`, `vis doc --std --lang`, `vis completion powershell`) — không có thay đổi phá vỡ API/format và không có `vis migrate`.
+> **Nâng cấp `0.7` → `0.8`**: xem [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md) (trường `vis.toml` cũ, HTTP keep-alive/chunked, `proc.spawn_with`, store lock).
 
-## 1. Bất biến phát hành `v0.8.0`
+## 1. Bất biến phát hành `v0.9.0`
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 461` hàm, **29 module** (`main` hiện hành 461/29, phát hành `v0.8.0` 2026-12-17; `v0.7.0` đóng băng 457. Sau 0.7.0: +`proc.spawn_with` (ST-950b) +4 hàm ST-975/VD-922, −`path.is_abs` (ST-1214) ⇒ 461). Gồm 27 module của `v0.6.0` (`std/fs`, `std/path`, `std/str`, `std/list`, `std/map`, `std/json`, `std/time`, `std/crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std/net`, `std/http`, `std/sqlite`, `std/math`, `std/base64`, `std/env`, `std/io`, `std/rand`, `std/url`, `std/csv`, `std/regex`, `std/proc`, `std/hash`, `std/bytes`, `std/toml`, `std/args`, `std/log`, `std/ini`, `std/semver`) và hai module mới `std/bit`, `std/term`. `std/fs` có `read_raw`/`write_raw`, `read_lines_stream`, `remove_dir`/`remove_all`, `temp_dir`/`temp_file`, `copy_all`, `write_lines`; `std/proc` có `run`/`run_with`, `run_out`/`run_with_out` trả `ProcOut`, `spawn`, `spawn_with`, `pid`/`exit`; `std/bytes` có 12 hàm đọc/ghi endian `read/write_u16/32/64_le/be`; `std/sqlite` có `transaction`, `as_bool`, `row_map`; `std/time` có `monotonic_ns` |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 461` hàm, **29 module** (`main` hiện hành 461/29, phát hành `v0.9.0` 2026-12-18; `v0.8.0` 461/29, `v0.7.0` đóng băng 457. Sau 0.7.0: +`proc.spawn_with` (ST-950b) +4 hàm ST-975/VD-922, −`path.is_abs` (ST-1214) ⇒ 461). Gồm 27 module của `v0.6.0` (`std/fs`, `std/path`, `std/str`, `std/list`, `std/map`, `std/json`, `std/time`, `std/crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std/net`, `std/http`, `std/sqlite`, `std/math`, `std/base64`, `std/env`, `std/io`, `std/rand`, `std/url`, `std/csv`, `std/regex`, `std/proc`, `std/hash`, `std/bytes`, `std/toml`, `std/args`, `std/log`, `std/ini`, `std/semver`) và hai module mới `std/bit`, `std/term`. `std/fs` có `read_raw`/`write_raw`, `read_lines_stream`, `remove_dir`/`remove_all`, `temp_dir`/`temp_file`, `copy_all`, `write_lines`; `std/proc` có `run`/`run_with`, `run_out`/`run_with_out` trả `ProcOut`, `spawn`, `spawn_with`, `pid`/`exit`; `std/bytes` có 12 hàm đọc/ghi endian `read/write_u16/32/64_le/be`; `std/sqlite` có `transaction`, `as_bool`, `row_map`; `std/time` có `monotonic_ns` |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 59` |
+| Chẩn đoán đa ngữ | `MsgId::Catalog(u16)` 625 mẫu 5 ngữ (`vi/en/ja/zh/ko`) cho Tier-1 + 59 mã `API-CODES` đủ 5 ngữ; `vi` mặc định nguyên văn |
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
 | ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |
 | Khoá gói `vis.lock` (`crates/vis-loader/src/lock_meta.rs`) | `LOCK_PHIEN_BAN = 4` (TOML gọn, **không có `files[]`**; `[root]`, `deps = ["alias = name@ver"]`, `entry`, `archive_sha256`, `tree_sha256`, `sig`) |
@@ -100,7 +102,7 @@
   bản `v0.7.0` giữ toàn bộ các hàm đó và bổ sung 37 hàm liệt kê ở §1, kèm `assert_eq`/`assert_ne`/`assert_err`
   (diff cấu trúc), `bench fn` + lệnh `vis bench`, và CSPRNG Windows `ring` bật mặc định ở `vis-cli`.
 
-### 3.1 CLI (`v0.8.0`)
+### 3.1 CLI (`v0.9.0`)
 
 - `vis run`/`vis test`/`vis check`/`vis fmt`/`vis bench`/`vis doc` chạy không tham số trong dự án có
   `vis.toml` (kèm `-p <member>` cho `[workspace]`); `vis init`/`vis new` sinh `vis.toml`.
@@ -116,6 +118,10 @@
   `pub(pkg) use/from`.
 - `vis lsp` hỗ trợ Module v2.1, lọc `pub(pkg)` theo owner gói, giải `pkg/<alias>/…` theo cổng `entry`,
   semantic token `pkg`; bộ ngữ pháp VS Code nhận `pub(pkg)` và từ chối `pub(test)`.
+- `vis completion <bash|zsh|fish|powershell>` (`ST-1244`): PowerShell dùng
+  `Register-ArgumentCompleter -Native -CommandName vis`.
+- `vis doc --std [--module <tên>] [--format md|json|html] [--out <dir>] [--lang vi|en|ja|zh|ko]`:
+  tiêu đề/nhãn `md`/`html` theo `--lang`/`VIS_LANG`/`vi`; JSON trung lập ngôn ngữ (`ST-1245`).
 
 ## 4. Thay đổi phá vỡ tương thích trong `v0.7.0` (0-legacy)
 
@@ -143,6 +149,16 @@ Chi tiết và cách sửa: [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md)
 5. **visup/cập nhật** — manifest kênh mặc định fail-closed Ed25519; `--allow-unsigned` chỉ tường minh; `self update` có quy tắc `--sha256`/`.sig`; `update`/`self update` mặc định chặn hạ cấp (`--allow-downgrade`).
 6. **Phát hành** — `bin/vis-release-assets` hỗ trợ `--require-sign --sign` (fail-closed khi ceremony yêu cầu ký).
 
+### 4.2 Thay đổi hành vi đáng chú ý trong `v0.9.0` (so với `v0.8.0`)
+
+Chi tiết và cách xử lý: [`nang-cap-0.8-len-0.9.md`](nang-cap-0.8-len-0.9.md).
+
+1. **Error model stdlib** — 13 hàm `Result` (`args.parse`, `csv.column`/`encode_with`, `http.request`/`request_timeout`, `log.with_fields`, `proc.run`/`run_out`/`run_with`/`run_with_out`/`spawn`/`spawn_with`, `str.from_chars`) trả `Err(Error)` dữ liệu khi phần tử/khoá/giá trị sai kiểu thay vì trap `VS0501`; `kiem_sig` hoãn kiểm phần tử cho hàm `Result` (mở đường `Err` cho `base64.encode*`, `sqlite.execute/query/query_one/explain`); `sqlite.transaction` rollback + `Err` khi callback trả không phải `Result`; `list.repeat([], n)` rỗng trả ngay. Hàm không `Result`/`Option` giữ trap tiền điều kiện/trần như tài liệu; lỗi giữa luồng khi kéo `stream` vẫn trap.
+2. **Runtime/tiến trình** — `proc.spawn_with` có tag ổn định `[proc.spawn.bad-arg/timeout/idle-timeout/output-limit]`; Unix dùng `/bin/kill` trực tiếp (không shell); hỗ trợ macOS/Linux/Windows giữ nguyên API.
+3. **Chẩn đoán & docs** — `MsgId::Catalog(u16)` 625 mẫu 5 ngữ cho Tier-1 (giữ câu Vi mặc định); `vis doc --std --lang` 5 ngữ (JSON trung lập); `vis completion powershell`; web reference 5 ngữ kiểm khớp 461 hàm qua `test/web-sync-check.py`.
+4. **Gói/bảo mật** — `vis-pkg` sparse HTTPS mặc định Ed25519 fail-closed; `--allow-unsigned-local` chỉ local/loopback; test xoay khoá `active_key`→`next_key` cho `vis-pkg`/`vis-up`.
+5. **Nội bộ** — gom `fsio`/`limits`/`parse`/TOML, tách tệp >850 dòng; không đổi API/ABI/VBC1/lock/Value; cache bytecode tự vô hiệu qua nhãn `PHIEN_BAN` mới.
+
 ## 5. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
 
 - Chuỗi thông điệp chẩn đoán (chỉ mã `VSxxyy`/mức là hợp đồng).
@@ -163,5 +179,5 @@ Chi tiết và cách sửa: [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md)
 - Windows: `crypto.random_bytes/random_token/uuid_v4` dùng `ring::rand::SystemRandom` (feature
   `windows-csprng` bật mặc định ở `vis-cli`) từ `v0.7.0`; WASI runtime chưa được đo trên Windows trong
   bằng chứng 3-OS hiện hành.
-- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-15-v0.7.0-release.md` và báo cáo Pre-Freeze/Release
-  `v0.7.0` tại `agent/reports/`.
+- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-18-v0.9.0-release.md` và báo cáo `R188` tại
+  `agent/reports/` (trước đó `v0.7.0`/`v0.8.0`).

@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # SPEC — Đặc tả ngôn ngữ ViScript
 
-**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.8.0`** (phát hành 2026-12-17; bổ sung kênh cập nhật ký Ed25519 fail-closed, `--allow-downgrade`/`--require-sign`, `proc.spawn_with`, HTTP/1.1 server keep-alive/chunked, store lock; kế thừa Module v2.1, `pub(pkg)`, hệ gói v2 `vis.toml`/`vis.lock` v4/`$VIS_HOME`/`visup` v2; thư viện chuẩn `API-STD = 461/29`. Bản `v0.7.0`: 2026-12-15, 457/29; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) đồng bộ tới **mốc phát hành `v0.8.0`**. Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
+**Trạng thái:** đặc tả chuẩn tắc cho **ViScript `v0.9.0`** (phát hành 2026-12-18; bổ sung kênh cập nhật ký Ed25519 fail-closed, `--allow-downgrade`/`--require-sign`, `proc.spawn_with`, HTTP/1.1 server keep-alive/chunked, store lock; kế thừa Module v2.1, `pub(pkg)`, hệ gói v2 `vis.toml`/`vis.lock` v4/`$VIS_HOME`/`visup` v2; thư viện chuẩn `API-STD = 461/29`. Bản `v0.7.0`: 2026-12-15, 457/29; xem [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) đồng bộ tới **mốc phát hành `v0.9.0`**. Tệp này mô tả **hành vi thực tế đã hợp nhất trên `main`**; các hạng mục chỉ mới ở mức thiết kế **không** thuộc đặc tả chuẩn tắc và được liệt kê riêng ở §12.
 
 **Thứ tự nguồn sự thật** (khi tệp này lệch): (1) mã + test trong repo; (2) [`SPEC-lex.md`](SPEC-lex.md)
 cho từ vựng; (3) tệp này; (4) [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) (đích thiết kế).
 Các từ **PHẢI**, **KHÔNG**, **NÊN** là yêu cầu chuẩn tắc. "Hiện thực" nghĩa là hành vi của
-`crates/` trên `main` (mốc phát hành `v0.8.0`), không phải ý định thiết kế.
+`crates/` trên `main` (mốc phát hành `v0.9.0`), không phải ý định thiết kế.
 
 **Quy ước vị trí:** mọi offset là **byte** trong văn bản đã NFC; `line` 1-based; `col` đếm theo
 **Unicode scalar**, 1-based; tab được tính **4 cột** (và phát `VS0107`).
 
-**Tóm tắt mốc phát hành `v0.8.0` (kế thừa `v0.7.0`; Module v2.1 `/`, `pub(pkg)`/`pub` + khoá cổng `entry`, hệ sinh thái gói v2):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]`, 23 phương thức lõi `Option`/`Result` (bao gồm `ok_or`/`or`/`get_or`/`and_then`/`or_else`/`map_err`), sugar `bytes`, pipe `|>` đa đối số + `_`, `with` lồng đường dẫn, format spec mở rộng, nối dòng `.method()`/`?.method()`, `in`/`not in`, cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b`, `Config()` mặc định + unit variant theo `expect`, REPL v2, chẩn đoán đa ngữ `MsgId`, `dyn Trait`/`list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v4 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 461` hàm / 29 module, `API-CODES = 59`. Delta so với `v0.7.0` (457/29): thêm `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; bỏ `path.is_abs` (dùng `path.is_absolute`); bổ sung kênh cập nhật `visup` ký Ed25519 fail-closed, `--allow-downgrade`/`--require-sign`, HTTP/1.1 server keep-alive/chunked, store lock. Các mốc hậu `v0.6.0` đã có trên `main`: `http.resp_bytes`, `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out` (`ProcOut`), streaming I/O (`fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream`), `std/bit` + endian `bytes`, `sqlite.transaction`/`as_bool`/`row_map`, `fs.temp_dir`/`temp_file`, `proc.spawn`, `std/term`, `time.monotonic_ns`, `assert_eq`/`assert_ne`/`assert_err`, `bench fn`/`vis bench`, CSPRNG Windows (ring), HTTP server nhiều kết nối, HTTP async đủ method, timer hợp tác, `scope:` có cấu trúc, `spawn` closure, `async trait`, `spawn d.m()`, 9/12 bài benchmark thắng Python runtime (`R174`), `visup`.
+**Tóm tắt mốc phát hành `v0.9.0` (kế thừa `v0.7.0`; Module v2.1 `/`, `pub(pkg)`/`pub` + khoá cổng `entry`, hệ sinh thái gói v2):** `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương thức lõi), ràng buộc generic `[T: Trait + ...]`, 23 phương thức lõi `Option`/`Result` (bao gồm `ok_or`/`or`/`get_or`/`and_then`/`or_else`/`map_err`), sugar `bytes`, pipe `|>` đa đối số + `_`, `with` lồng đường dẫn, format spec mở rộng, nối dòng `.method()`/`?.method()`, `in`/`not in`, cắt lát `xs[a..b]`/`..b`/`a..`/`a..=b`, `Config()` mặc định + unit variant theo `expect`, REPL v2, chẩn đoán đa ngữ `MsgId`, `dyn Trait`/`list[dyn Trait]` (0 `unsafe`), `Error.span: Span?`, `chan[T](0)` + `StealPool`, `--strict-caps` & `NamePolicy::Strict`, `vis.toml` + MVS + `vis.lock` v4 + Ed25519/SumDB fail-closed (`VS0708`), `VBC1 VERSION = 2` (55 thẻ), `VIS_PLUGIN_ABI_V2 = 2`, `API-STD = 461` hàm / 29 module, `API-CODES = 59`. Delta so với `v0.7.0` (457/29): thêm `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; bỏ `path.is_abs` (dùng `path.is_absolute`); bổ sung kênh cập nhật `visup` ký Ed25519 fail-closed, `--allow-downgrade`/`--require-sign`, HTTP/1.1 server keep-alive/chunked, store lock. Các mốc hậu `v0.6.0` đã có trên `main`: `http.resp_bytes`, `fs.read_raw`/`write_raw`, `proc.run_out`/`run_with_out` (`ProcOut`), streaming I/O (`fs.read_lines_stream`/`csv.stream`/`json.decode_lines_stream`), `std/bit` + endian `bytes`, `sqlite.transaction`/`as_bool`/`row_map`, `fs.temp_dir`/`temp_file`, `proc.spawn`, `std/term`, `time.monotonic_ns`, `assert_eq`/`assert_ne`/`assert_err`, `bench fn`/`vis bench`, CSPRNG Windows (ring), HTTP server nhiều kết nối, HTTP async đủ method, timer hợp tác, `scope:` có cấu trúc, `spawn` closure, `async trait`, `spawn d.m()`, 9/12 bài benchmark thắng Python runtime (`R174`), `visup`.
 
 ---
 
@@ -1420,7 +1420,9 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Mọi thay đổi ngữ nghĩa hoặc mở rộng
 từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md`).
 
-### 12.1 Phạm vi phát hành `v0.8.0` và định hướng `0.x`
+### 12.1 Phạm vi phát hành `v0.9.0` và định hướng `1.0`
+
+**`ViScript v0.9.0`** (phát hành 2026-12-18; SemVer `0.x`, hợp đồng [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)): bản đóng băng bề mặt công khai tiền-`1.0`; giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`; hoàn thiện kiến trúc nội bộ (`fsio`/`limits`/`vis-core::parse`/tách tệp), `MsgId::Catalog` 625 mẫu 5 ngữ Tier-1, tag `proc.spawn_with` + `/bin/kill` trực tiếp, `vis completion powershell`, error model 461 hàm + `vis doc --std --lang` 5 ngữ; không có thay đổi phá vỡ API/format và không có `vis migrate`.
 
 **`ViScript v0.8.0`** (phát hành 2026-12-17; SemVer `0.x`, xem hợp đồng chi tiết tại [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) kế thừa nền tảng `v0.7.0` và bổ sung: kênh cập nhật `visup` ký Ed25519 fail-closed (có `--allow-unsigned` chỉ khi tường minh, `--allow-downgrade`, và cờ `--require-sign` ở quy trình phát hành asset), `proc.spawn_with`, bốn hàm bổ sung (`bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`), HTTP/1.1 server keep-alive/chunked, store lock; đồng thời loại bỏ `path.is_abs` (dùng `path.is_absolute`). `API-STD = 461` hàm / 29 module; `API-CODES = 59`.
 
@@ -1579,4 +1581,4 @@ fn main():
 
 ---
 
-*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.8.0` (2026-12-17; kế thừa `v0.7.0`).*
+*Hết `docs/SPEC.md` — đồng bộ `ViScript v0.9.0` (2026-12-18; kế thừa `v0.8.0`/`v0.7.0`).*
