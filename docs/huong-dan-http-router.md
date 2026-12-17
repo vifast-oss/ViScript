@@ -1,11 +1,22 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hướng dẫn: HTTP server nhiều tuyến + middleware
+# Hướng dẫn: HTTP server nhiều tuyến và middleware
 
-`http.serve(addr, xu_ly)` chỉ nhận **một** handler; định tuyến là việc của chương trình. Bài này
-dựng router nhỏ nhưng đủ thật: khớp `method` + `path`, tham số đường dẫn `/users/:id`, `405` kèm
-`Allow`, `404` JSON, và middleware đo thời gian/ghi log. Liên quan:
-[`xu-ly-http.md`](xu-ly-http.md) §8 (server, trần body/header), [`huong-dan-api-validate.md`](huong-dan-api-validate.md)
-(validate + `{error, field}`), [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) (CRUD + SQLite).
+## Mục tiêu
+
+Tài liệu này mô tả cách xây dựng router tối thiểu cho `http.serve(addr, xu_ly)`: khớp `method` + `path`, trích tham số đường dẫn `/users/:id`, trả `405` kèm `Allow`, trả `404` JSON nhất quán, và bọc middleware đo thời gian/ghi log.
+
+## Phạm vi
+
+- Định tuyến thủ công trong mã nguồn (không dùng framework ngoài stdlib).
+- Handler thực thi tuần tự; server hỗ trợ nhiều kết nối bằng event loop hợp tác (HTTP/1.1).
+
+## Điều kiện tiên quyết
+
+- ViScript `v0.8.0`, các module `std/http`, `std/map`, `std/str`, `std/list`, `std/time`.
+
+## Tài liệu liên quan
+
+[`xu-ly-http.md`](xu-ly-http.md) §8, [`huong-dan-api-validate.md`](huong-dan-api-validate.md), [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
 
 ## 1. Tách path và khớp mẫu `:id`
 
