@@ -3,7 +3,7 @@
 
 [Vietnamese docs](../README.md) · **English** · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · [한국어](../ko/tour.md)
 
-A whistle-stop tour of `v0.7.0`. Every snippet below type-checks with
+A whistle-stop tour of `v0.8.0`. Every snippet below type-checks with
 `vis check`.
 
 ## Variables and functions
