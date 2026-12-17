@@ -694,6 +694,7 @@ pub fn run(args: &[String]) -> ExitCode {
                                 _ => (None, Vec::new()),
                             };
                         let only_ref = only.as_deref();
+                        let ngon_ngu = host.lang();
                         match host.phan_tich(&uri) {
                             None => gui!(jsonrpc::loi(
                                 &id,
@@ -708,7 +709,8 @@ pub fn run(args: &[String]) -> ExitCode {
                                     mode_cua(&uri),
                                     only_ref,
                                     &ctx_diags,
-                                    &id
+                                    &id,
+                                    ngon_ngu
                                 ));
                             }
                         }

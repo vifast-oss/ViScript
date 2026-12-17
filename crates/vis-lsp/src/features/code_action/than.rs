@@ -10,7 +10,12 @@ use super::*;
 ///   văn dòng của arm cuối;
 /// - chèn ngay sau dòng cuối của arm cuối, thân arm lấy **dòng đầu** của suite qua span CST
 ///   nên không cắt nhầm ở `:` trong comment/guard/record pattern.
-pub(super) fn quickfix_match(kq: &KetQua, mode: Mode, uri: &str) -> Vec<Value> {
+pub(super) fn quickfix_match(
+    kq: &KetQua,
+    mode: Mode,
+    uri: &str,
+    lang: vis_diag::Lang,
+) -> Vec<Value> {
     if !kq.ds.iter().any(|d| d.ma == "VS0402") {
         return Vec::new();
     }
@@ -56,11 +61,12 @@ pub(super) fn quickfix_match(kq: &KetQua, mode: Mode, uri: &str) -> Vec<Value> {
         let Some(edit) = edit_goi_y(&kq.text, vis_syntax::Span::new(chen, chen), &moi) else {
             continue;
         };
-        let tieu_de = if pats.len() == 1 {
+        let tieu_de_goc = if pats.len() == 1 {
             format!("Thêm nhánh `{}` cho `match`", pats[0])
         } else {
             format!("Thêm {} nhánh còn thiếu cho `match`", pats.len())
         };
+        let tieu_de = vis_diag::dich_tieu_de_goi_y(&tieu_de_goc, lang);
         actions.push(m(vec![
             ("title", s(&tieu_de)),
             ("kind", s(LOAI_QUICKFIX)),

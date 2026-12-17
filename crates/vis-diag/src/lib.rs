@@ -15,6 +15,7 @@ mod explain;
 #[cfg(test)]
 mod explain_tests;
 mod explain_zh_ko;
+mod goi_y;
 mod msg;
 mod render;
 mod tra_cuu;
@@ -25,6 +26,7 @@ pub use books::{
 };
 pub use codes::{code, Code, Lang, Severity};
 pub use explain::{explain_help, long_help, long_labels, severity_label, ExplainHelp, LongHelp};
+pub use goi_y::dich_tieu_de_goi_y;
 pub use msg::{
     catalog_co_du_ngu, catalog_id, catalog_keys, catalog_vi, msg_catalog_vi, render as render_msg,
     render_chi_tiet, MsgId, ALL_MSG_IDS,

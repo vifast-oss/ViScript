@@ -1056,3 +1056,34 @@ fn st825_run_doc_vis_toml_lang() {
     assert!(vi_err.contains("khai báo `let`"), "{vi_err}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1254** — tiêu đề gợi ý trong `check --json` theo `--lang` 5 ngữ (mặc định `vi`
+/// giữ nguyên byte-identical).
+#[test]
+fn st1254_json_goi_y_tieu_de_theo_lang() {
+    let d = tmp_dir("st1254-goi-y-lang");
+    let p = d.join("a.vis");
+    std::fs::write(&p, "fn main():\n    print(json.encode({\"a\": 1}))\n").expect("ghi tệp");
+    for (lang, want) in [
+        ("vi", "Thêm `use std/json`"),
+        ("en", "Add `use std/json`"),
+        ("ja", "`use std/json` を追加"),
+        ("zh", "添加 `use std/json`"),
+        ("ko", "`use std/json` 추가"),
+    ] {
+        let o = run_strs(&["--json", "--lang", lang, p.to_str().unwrap()]);
+        let out = stdout(&o);
+        assert_eq!(o.status.code(), Some(1), "{lang}: {out}");
+        let needle = format!("\"title\":\"{want}\"");
+        assert!(out.contains(&needle), "{lang}: thiếu {needle}: {out}");
+    }
+    // `--fix --dry-run --lang en` cũng dùng tiêu đề đã dịch.
+    let o = run_strs(&["--fix", "--dry-run", "--lang", "en", p.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(
+        stderr(&o).contains("Add `use std/json`"),
+        "dry-run en: {}",
+        stderr(&o)
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}

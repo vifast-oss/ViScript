@@ -565,7 +565,7 @@ fn xuat_check_json(kqs: &[KetQuaCheck], with_help: bool, lang: Lang) -> ExitCode
             if let Some(g) = &x.suggestion {
                 files.push_str(&format!(
                     ",\"suggestion\":{{\"title\":\"{}\",\"replacement\":\"{}\",\"line\":{},\"col\":{},\"end_line\":{},\"end_col\":{}}}",
-                    json_esc::esc(&g.title),
+                    json_esc::esc(&vis_diag::dich_tieu_de_goi_y(&g.title, lang)),
                     json_esc::esc(&g.replacement),
                     g.line,
                     g.col,

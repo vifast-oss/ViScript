@@ -109,6 +109,7 @@ pub(super) fn sua_mot_tep(
     mut sua: Vec<(&GoiYSua, usize, usize)>,
     bam_goc: &str,
     dry_run: bool,
+    lang: vis_diag::Lang,
 ) -> Result<usize, String> {
     let raw = crate::cli::fmt::doc_tep_chuoi(
         std::path::Path::new(abs),
@@ -144,7 +145,8 @@ pub(super) fn sua_mot_tep(
     if dry_run {
         eprintln!("vis check --fix: {hien}: {} gợi ý sẽ sửa", giu.len());
         for (g, _, _) in &giu {
-            eprintln!("  {}:{} {} -> {}", g.line, g.col, g.title, g.replacement);
+            let tieu_de = vis_diag::dich_tieu_de_goi_y(&g.title, lang);
+            eprintln!("  {}:{} {} -> {}", g.line, g.col, tieu_de, g.replacement);
         }
         return Ok(giu.len());
     }
@@ -192,7 +194,7 @@ pub(super) fn run_check_fix_voi_lang(
             if sua.is_empty() {
                 continue;
             }
-            match sua_mot_tep(&tep.hien, &tep.abs, sua, &tep.bam_goc, dry_run) {
+            match sua_mot_tep(&tep.hien, &tep.abs, sua, &tep.bam_goc, dry_run, lang) {
                 Ok(n) => tong += n,
                 Err(msg) => {
                     eprintln!("vis check --fix: {msg}");

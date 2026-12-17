@@ -103,7 +103,7 @@ fn vi_tri_chen_use(text: &str) -> (u32, u32, bool) {
     (dong, 0, false)
 }
 
-fn tao_quickfix(uri: &str, module: &str, text: &str) -> Value {
+fn tao_quickfix(uri: &str, module: &str, text: &str, lang: vis_diag::Lang) -> Value {
     let (line, character, prefix_nl) = vi_tri_chen_use(text);
     let new_text = if prefix_nl {
         format!("\nuse std/{module}\n")
@@ -111,7 +111,13 @@ fn tao_quickfix(uri: &str, module: &str, text: &str) -> Value {
         format!("use std/{module}\n")
     };
     m(vec![
-        ("title", s(&format!("Thêm `use std/{module}`"))),
+        (
+            "title",
+            s(&vis_diag::dich_tieu_de_goi_y(
+                &format!("Thêm `use std/{module}`"),
+                lang,
+            )),
+        ),
         ("kind", s(LOAI_QUICKFIX)),
         (
             "edit",
@@ -396,7 +402,13 @@ fn quet_hir_modules(kq: &KetQua, mode: Mode) -> BTreeSet<String> {
     out
 }
 
-fn quickfix_use_std(kq: &KetQua, uri: &str, mode: Mode, ctx_diags: &[Value]) -> Vec<Value> {
+fn quickfix_use_std(
+    kq: &KetQua,
+    uri: &str,
+    mode: Mode,
+    ctx_diags: &[Value],
+    lang: vis_diag::Lang,
+) -> Vec<Value> {
     let mut seen: BTreeSet<String> = BTreeSet::new();
     let mut actions = Vec::new();
     let mut pairs: Vec<(String, String)> = kq
@@ -442,7 +454,7 @@ fn quickfix_use_std(kq: &KetQua, uri: &str, mode: Mode, ctx_diags: &[Value]) -> 
         seen.insert(module);
     }
     for module in seen {
-        actions.push(tao_quickfix(uri, &module, &kq.text));
+        actions.push(tao_quickfix(uri, &module, &kq.text, lang));
     }
     actions
 }
@@ -564,7 +576,7 @@ fn cap_con_thieu(kq: &KetQua, mode: Mode) -> Option<(usize, bool, Vec<&'static s
 }
 
 /// **B5b (VD-764)** — một quick-fix gộp mọi `cap[...]` còn thiếu vào chữ ký `main`.
-fn quickfix_cap(kq: &KetQua, uri: &str, mode: Mode) -> Vec<Value> {
+fn quickfix_cap(kq: &KetQua, uri: &str, mode: Mode, lang: vis_diag::Lang) -> Vec<Value> {
     let Some((byte, co_san, thieu)) = cap_con_thieu(kq, mode) else {
         return Vec::new();
     };
@@ -624,7 +636,13 @@ fn quickfix_cap(kq: &KetQua, uri: &str, mode: Mode) -> Vec<Value> {
         ("newText", s(&new_text)),
     ]);
     vec![m(vec![
-        ("title", s(&format!("Thêm {} cho `main`", nhan.join(" + ")))),
+        (
+            "title",
+            s(&vis_diag::dich_tieu_de_goi_y(
+                &format!("Thêm {} cho `main`", nhan.join(" + ")),
+                lang,
+            )),
+        ),
         ("kind", s(LOAI_QUICKFIX)),
         (
             "edit",
@@ -668,7 +686,7 @@ fn edit_goi_y(text: &str, span: vis_syntax::Span, replacement: &str) -> Option<V
 }
 
 /// **B5c (VD-764)** — quick-fix từ gợi ý **có cấu trúc** do tầng kiểm sinh ra.
-fn quickfix_goi_y(kq: &KetQua, uri: &str) -> Vec<Value> {
+fn quickfix_goi_y(kq: &KetQua, uri: &str, lang: vis_diag::Lang) -> Vec<Value> {
     let mut da: BTreeSet<(String, usize, usize, String)> = BTreeSet::new();
     let mut actions = Vec::new();
     for d in &kq.ds {
@@ -687,7 +705,7 @@ fn quickfix_goi_y(kq: &KetQua, uri: &str) -> Vec<Value> {
             continue;
         }
         actions.push(m(vec![
-            ("title", s(&g.title)),
+            ("title", s(&vis_diag::dich_tieu_de_goi_y(&g.title, lang))),
             ("kind", s(LOAI_QUICKFIX)),
             (
                 "edit",
@@ -706,13 +724,14 @@ pub fn tra_loi(
     only: Option<&[String]>,
     ctx_diags: &[Value],
     id: &Value,
+    lang: vis_diag::Lang,
 ) -> Vec<u8> {
     let mut actions: Vec<Value> = Vec::new();
 
     if cho_phep(only, LOAI_FIXALL) {
         if let Some(edit) = edit_toan_tep(kq, mode) {
             actions.push(m(vec![
-                ("title", s(TIEU_DE)),
+                ("title", s(&vis_diag::dich_tieu_de_goi_y(TIEU_DE, lang))),
                 ("kind", s(LOAI_FIXALL)),
                 (
                     "edit",
@@ -723,10 +742,10 @@ pub fn tra_loi(
     }
 
     if cho_phep(only, LOAI_QUICKFIX) {
-        actions.extend(quickfix_use_std(kq, uri, mode, ctx_diags));
-        actions.extend(quickfix_cap(kq, uri, mode));
-        actions.extend(quickfix_goi_y(kq, uri));
-        actions.extend(quickfix_match(kq, mode, uri));
+        actions.extend(quickfix_use_std(kq, uri, mode, ctx_diags, lang));
+        actions.extend(quickfix_cap(kq, uri, mode, lang));
+        actions.extend(quickfix_goi_y(kq, uri, lang));
+        actions.extend(quickfix_match(kq, mode, uri, lang));
     }
 
     phan_hoi(id, Value::list(actions))

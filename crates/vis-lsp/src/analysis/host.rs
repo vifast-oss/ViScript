@@ -73,6 +73,11 @@ impl AnalysisHost {
         self.lang = lang;
     }
 
+    /// Ngôn ngữ hiện tại của phiên LSP (mặc định `Vi`).
+    pub fn lang(&self) -> vis_diag::Lang {
+        self.lang
+    }
+
     /// `didOpen`/`didChange` (full hoặc sau khi áp incremental): lưu buffer, đăng ký overlay module
     /// và xoá cache phân tích/module/tệp phụ của **host này**.
     pub fn mo(&mut self, uri: &str, text: &str) {

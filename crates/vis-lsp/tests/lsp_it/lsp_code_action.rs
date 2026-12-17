@@ -914,3 +914,37 @@ fn lsp_code_action_vs0402_cst_sinh_nhanh_thieu() {
         );
     }
 }
+
+/// **ST-1254** — quick-fix title theo locale `en-US` (`initializationOptions.locale`);
+/// mặc định `vi` vẫn giữ tiêu đề cũ (các ca trên).
+#[test]
+fn lsp_code_action_tieu_de_quickfix_theo_locale() {
+    let init_en = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(1)),
+        ("method", s("initialize")),
+        (
+            "params",
+            m(vec![(
+                "initializationOptions",
+                m(vec![("locale", s("en-US"))]),
+            )]),
+        ),
+    ]));
+    let text = "fn main():\n    let s: set[int] = set{1, 2}\n    print(s.contains(1))\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init_en),
+        khung(&did_open(URI, text)),
+        khung(&code_action(2, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ds = ket_qua(body_id(&out, 2));
+    let found = ds.iter().any(|a| {
+        matches!(a, Value::Map(kv)
+            if truong_chuoi(kv, "kind") == "quickfix"
+                && truong_chuoi(kv, "title") == "Replace `contains` with `has`")
+    });
+    assert!(found, "thiếu quick-fix title tiếng Anh: {ds:?}");
+}
