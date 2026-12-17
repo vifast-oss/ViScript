@@ -1,251 +1,257 @@
-# 00 — Lộ trình học: 7 bài, đi từ một bài kiểm tra tới kiểm tra cả lớp
+# Bài 00 — Lộ trình nhập môn trình kiểm kiểu ViScript
 
-**Mục tiêu của bài này (1 dòng):** Biết cần học 7 bài theo thứ tự nào, và ôn đủ 4 vốn nhỏ để đọc 6 bài sau không bị kẹt.
+*Tài liệu học tập dành cho người mới tiếp cận ViScript 0.8.0.*
 
-## Câu hỏi mở đầu
+## Mục tiêu học tập
 
-Bạn nộp bài Toán. Thầy chỉ ghi một chữ: “sai”.
+Sau khi hoàn thành bài học này, người học có thể:
 
-Thầy không ghi rõ sai vì đâu. Sai vì tính sai? Sai vì chép đề sai? Hay vì bài đó bạn chưa làm?
+- Trình bày được vai trò của trình kiểm kiểu tĩnh trong quy trình thực thi chương trình ViScript.
+- Nêu được thứ tự bảy bài học (từ 00 đến 06) và mối liên hệ giữa các bài.
+- Xác nhận được bốn kiến thức nền tối thiểu cần có trước khi học các bài tiếp theo: biến, hàm, cấu trúc điều kiện `if`, và danh sách.
+- Đọc hiểu được một ví dụ ViScript ngắn có sử dụng `Result`, `Ok`/`Err` và khớp mẫu, ở mức nhận diện ý chính.
 
-Chương trình máy tính cũng có một người như vậy. Người đó đứng ở giữa, trước khi máy chạy chương trình.
+## Điều kiện tiên quyết
 
-Người đó đọc mã chương trình. Rồi hỏi: “Chỗ này ghi là số, chỗ kia lại nhét chữ. Có ổn không?”
+Bài học này không đòi hỏi nền tảng về lý thuyết kiểu hay trình biên dịch. Tuy nhiên, người học cần nắm bốn khái niệm cơ bản sau.
 
-Tự kiểm tra: Nếu thầy chỉ ghi “sai” mà không ghi lý do, bạn có biết phải sửa chỗ nào không?
+### 1. Biến và chú thích kiểu
 
-## Người đứng ở giữa là ai?
+Biến là một tên gắn với một giá trị. Trong ViScript, khai báo biến dùng từ khóa `let`, có thể kèm chú thích kiểu sau dấu `:`.
 
-Người đó tên là **trình kiểm kiểu tĩnh**.
+```vis
+let diem: int = 7       # biến tên diem, kiểu int, giá trị là 7
+let ten: str = "An"     # biến tên ten, kiểu str, giá trị là "An"
+print(diem)             # in ra 7
+```
 
-Tiếng Anh là *static type checker*. Đọc là “sờ-tá-tíc tai chéc-kờ”.
+Các ký hiệu cần nhận biết:
 
-- *static*, tức là “kiểm trước khi chạy”.
-- *type*, tức là “kiểu của dữ liệu”, như số nguyên hay chữ.
-- *checker*, tức là “người kiểm tra”.
+- `let`: khai báo biến mới.
+- `int`: kiểu số nguyên (ví dụ `7`, `-2`).
+- `str`: kiểu chuỗi ký tự (ví dụ `"An"`).
+- `:`: phân tách tên biến và kiểu.
+- `=`: gán giá trị cho biến.
 
-Nói ngắn gọn: thầy chấm đứng ngay ở cổng trường. Bài ghi “số” mà nộp chữ là bị chặn ở cổng. Không phải đợi thi xong mới phát hiện.
+| Thành phần | Ví dụ | Ý nghĩa |
+|---|---|---|
+| Tên biến | `diem` | Định danh dùng để tham chiếu giá trị |
+| Kiểu | `int` | Tập giá trị hợp lệ của biến |
+| Giá trị | `7` | Dữ liệu hiện được gán |
+
+### 2. Hàm
+
+Hàm là một đơn vị tính toán nhận đầu vào và trả về kết quả. Từ khóa `fn` dùng để định nghĩa hàm.
+
+```vis
+fn cong(a: int, b: int) -> int:   # hàm cong nhận hai số nguyên, trả về một số nguyên
+    a + b                          # biểu thức kết quả
+print(cong(1, 2))                  # gọi hàm với đối số 1 và 2, in ra 3
+```
+
+Các ký hiệu cần nhận biết:
+
+- `fn`: định nghĩa hàm.
+- `->`: chỉ kiểu giá trị trả về.
+- Thụt dòng: thân hàm thuộc về định nghĩa hàm phía trên.
+
+### 3. Cấu trúc điều kiện `if`
+
+Cấu trúc `if` lựa chọn nhánh thực thi dựa trên giá trị luận lý (`bool`).
+
+```vis
+fn chao(b: bool) -> str:           # bool nhận hai giá trị: true hoặc false
+    if b:                          # nếu b đúng
+        "Chao"                     #   trả về "Chao"
+    else:                          # nếu b sai
+        "Tam biet"                 #   trả về "Tam biet"
+print(chao(true))                  # in ra: Chao
+```
+
+### 4. Danh sách
+
+Danh sách (`list`) là cấu trúc chứa nhiều phần tử cùng kiểu, được viết trong cặp dấu ngoặc vuông.
+
+```vis
+let xs: list[int] = [1, 2, 3]      # danh sách gồm ba số nguyên
+print(xs.len())                    # len() trả về số phần tử, in ra 3
+```
+
+Các ký hiệu cần nhận biết:
+
+- `list[int]`: danh sách các số nguyên.
+- `[ ]`: bao quanh các phần tử.
+- `,`: phân tách phần tử.
+- `len()`: trả về số lượng phần tử.
+
+## Nội dung cốt lõi
+
+### 1. Trình kiểm kiểu tĩnh là gì
+
+Trình kiểm kiểu tĩnh (*static type checker*) là cơ chế kiểm tra tính phù hợp của kiểu dữ liệu **trước khi chương trình được thực thi**. Thay vì chờ chương trình chạy rồi mới phát sinh lỗi, trình kiểm kiểu phân tích mã nguồn và phát hiện các mâu thuẫn kiểu tại thời điểm kiểm tra.
+
+Có thể mô tả quy trình này bằng sơ đồ:
 
 ```text
-Bạn viết mã
+Mã nguồn
     |
     v
-+-------------------+      sai kiểu      +------------+
-| Thầy kiểm kiểu    | -----------------> | Dừng ở cổng |
-| (trước khi chạy)  |                    +------------+
-+-------------------+
-    | đúng kiểu
++---------------------------+      có lỗi kiểu      +----------------------+
+| Trình kiểm kiểu tĩnh      | --------------------> | Từ chối trước khi    |
+| (trước khi thực thi)      |                       | chương trình chạy    |
++---------------------------+                       +----------------------+
+    |
+    | kiểu phù hợp
     v
-Máy mới chạy chương trình
+Chương trình được thực thi
 ```
 
-Tự kiểm tra: Thầy kiểm kiểu tĩnh làm việc trước khi chạy, hay sau khi chạy?
+Ba thành phần trong tên gọi “trình kiểm kiểu tĩnh” tương ứng với ba ý:
 
-### Ba mã số bạn sẽ gặp hoài
+- *static* (tĩnh): kiểm tra diễn ra trước thời điểm chạy.
+- *type* (kiểu): đối tượng kiểm tra là kiểu của dữ liệu, chẳng hạn `int` hoặc `str`.
+- *checker* (trình kiểm): cơ chế thực hiện việc đối chiếu và báo kết quả.
 
-Ba mã này chỉ là cách đánh số để tìm việc cho nhanh. Giống số báo danh vậy.
+Ý nghĩa thực tiễn của kiểm tra tĩnh là giảm số lỗi chỉ bị phát hiện muộn ở thời điểm chạy, đồng thời giúp người viết chương trình xác định vị trí sai lệch sớm hơn.
 
-| Mã trong bài | Đọc là | Tức là |
-|---|---|---|
-| `ST-515a` tới `ST-515i` | “Sờ-Tê năm một năm” | Các lát sửa nhỏ của Đợt 2. Mỗi lát sửa đúng một việc |
-| `VD-601`, `VD-602` | “Vê-Đê…” | Số thứ tự của một quyết định. Tra trong `agent/DECISIONS.md` |
-| `#242`, `#243`, `#244` | “số hai bốn hai…” | Số thứ tự của một việc còn nợ. Tra trong `agent/SO-NO.md` |
+### 2. Vị trí của bộ bài học trong ViScript 0.8.0
 
-Đợt 2 ST-515 là đợt sửa cách thầy chấm. Mục tiêu rất dễ nhớ: ít chấm oan người vô tội hơn, mà cũng ít bỏ lọt người làm sai hơn.
+Bộ tài liệu học tập gồm bảy bài, đánh số từ 00 đến 06, tập trung vào hành vi của trình kiểm kiểu trong ViScript 0.8.0. Các bài được sắp xếp theo trình tự lập luận: bài trước cung cấp khái niệm nền cho bài sau.
 
-Tự kiểm tra: `ST-515a-e` là năm mã máy tính chạy, hay năm lát sửa nhỏ?
+| Bài | Chủ đề | Câu hỏi trọng tâm | Kết quả học tập mong đợi |
+|---|---|---|---|
+| 00 | Lộ trình học | Cần học gì trước, theo thứ tự nào? | Nắm được lộ trình và kiến thức nền tối thiểu. |
+| 01 | Kiểu tĩnh và nhãn lỗi | Vì sao cần phân biệt trạng thái lỗi và trạng thái chưa suy ra được? | Phân biệt được “đã báo lỗi” và “chưa suy ra được”. |
+| 02 | Hàm tổng quát và biến kiểu `T` | Hàm tổng quát hoạt động như thế nào? | Hiểu được `fn cong[T]`, biến kiểu `T` và hệ quả của việc mất thông tin kiểu. |
+| 03 | `Result`, `Ok`, `Err` | Kiểu kết quả biểu diễn thành công/thất bại ra sao? | Hiểu được cấu trúc `Result`/`Ok`/`Err` và tính hợp lệ kiểu của `Err(...)` khi thành phần `Ok` chưa xác định. |
+| 04 | `async`, `await`, `spawn` | Bất đồng bộ ảnh hưởng đến kiểm kiểu như thế nào? | Hiểu được sự khác biệt giữa chờ trực tiếp và nhận kết quả qua tác vụ. |
+| 05 | Khớp mẫu và dấu vết | Làm thế nào để lấy giá trị ra khỏi `Ok(x)` an toàn về kiểu? | Hiểu được khớp mẫu và vai trò của dấu vết gắn với biến trong kiểm tra lỗi. |
+| 06 | `Unknown` và ngân sách corpus | Làm sao đánh giá cải tiến trình kiểm kiểu mà không gây hồi quy? | Hiểu được sự khác biệt giữa `Unknown` và lỗi kiểu thực sự; hiểu cách dùng kho chương trình mẫu làm ngưỡng đánh giá. |
 
-## Bộ bài này kể một câu chuyện liền mạch
+*Ghi chú thuật ngữ:* “corpus” (phiên âm gần với “co-pớt”) trong bộ bài này chỉ một kho chương trình mẫu dùng để đánh giá hành vi của trình kiểm kiểu. Kho mẫu được nhắc đến gồm 549 chương trình.
 
-Hãy đọc đúng thứ tự: 00 rồi 01, 02, 03, 04, 05, 06.
+### 3. Phương pháp học đề xuất
 
-Mỗi bài tự đứng được. Nhưng bài sau dùng lại ý của bài trước. Giống các chương của một cuốn truyện vậy.
+Để đạt hiệu quả học tập, người học nên tuân theo trình tự sau:
 
-| Bài | Câu hỏi của bài | Học xong, bạn trả lời được |
-|---|---|---|
-| 00 | Học gì trước, cần vốn gì? | Đọc được biến, hàm, `if`, danh sách |
-| 01 | Vì sao cần nhãn `{error}`? | Phân biệt “đã báo lỗi” và “chưa suy ra được” |
-| 02 | Hàm dùng chung nhiều kiểu là sao? | Hiểu `fn cong[T]`, chữ `T`, và việc “xoá kiểu” |
-| 03 | `Ok` / `Err` là gì? | Hiểu ô trống của `Err("e")` vẫn đúng |
-| 04 | `await` / `spawn` là gì? | Hiểu vì sao `await` lồng từng bị chối oan |
-| 05 | Lấy giá trị ra khỏi `Ok(x)` là sao? | Hiểu “nhãn dán lên biến” `pat_err_sym` |
-| 06 | Sửa thầy chấm có làm hỏng cả lớp không? | Hiểu `Unknown` và ngân sách trên 549 mẫu |
+1. Đọc phần giải thích khái niệm trước khi đọc mã nguồn.
+2. Khi gặp thuật ngữ tiếng Anh, dựa vào phần giải thích tại chỗ trong bài (ví dụ: *generic* — hàm/kiểu dùng chung cho nhiều kiểu dữ liệu).
+3. Đọc ví dụ ViScript theo từng dòng, đối chiếu chú thích với cú pháp.
+4. Trả lời các câu tự kiểm tra ngay sau mỗi đoạn để xác nhận mức hiểu tức thời.
+5. Hoàn thành bài tập cuối bài trước khi đối chiếu đáp án.
+6. Liên hệ ví dụ trong bài với các tệp mã và kiểm thử có thật trong kho mã để tránh học theo suy đoán.
 
-*Corpus*, đọc là “co-pớt”, tức là “kho chương trình mẫu để chấm thử”.
+### 4. Những hiểu nhầm thường gặp
 
-Kho mẫu ở đây giống một lớp có 549 học sinh làm bài mẫu. Thầy chấm mới phải được thử trên cả lớp đó. Chỉ khi qua được cả lớp, thầy mới được dùng thật.
+1. **“Học trình kiểm kiểu đòi hỏi nền tảng trình biên dịch chuyên sâu.”** Ở mức nhập môn, trọng tâm là hiểu cách trình kiểm kiểu đối chiếu dữ liệu và kiểu. Các trường hợp biên sẽ được giới thiệu dần qua ví dụ.
+2. **“Chỉ cần đọc lướt lộ trình là đủ để học tiếp.”** Lộ trình chỉ có giá trị khi người học tự trả lời câu hỏi kiểm tra và làm bài tập. Việc tự dự đoán kết quả trước khi xem đáp án giúp phát hiện lỗ hổng hiểu biết.
+3. **“Chưa suy ra được kiểu đồng nghĩa với lỗi kiểu.”** Đây là hai trạng thái khác nhau. Phân biệt này là chủ đề trung tâm của Bài 01 và Bài 06.
 
-Tự kiểm tra: *Corpus* 549 mẫu là một học sinh, hay cả một lớp học sinh?
+## Ví dụ minh hoạ
 
-## Cách học để không bị lạc
-
-Làm theo 5 bước này. Khỏi cần đọc một mạch dài.
-
-1. Đọc phần đời thường trước. Đừng vội nhìn mã.
-2. Gặp chữ tiếng Anh mới, đọc dòng giải thích ngay tại chỗ. Ví dụ: **generic**, đọc là “gê-nê-ríc”, tức là “dùng chung cho nhiều kiểu”. Sẽ học kỹ ở Bài 02.
-3. Đọc ví dụ ViScript từng dòng. Mỗi dòng có chú thích bên phải.
-4. Sau mỗi đoạn ngắn, dừng lại trả lời câu “Tự kiểm tra”. Chỉ cần trả lời trong đầu.
-5. Làm 3 câu bài tập cuối bài. Rồi mới mở đáp án.
-6. Đọc đoạn cuối “Phần này dùng ở đâu trong dự án thật”. Để thấy bài học nằm trong tệp thật, không nằm trên trời.
-
-Tự kiểm tra: Khi gặp một chữ mới, bạn nên bỏ qua đọc tiếp, hay dừng lại đọc giải thích ngay?
-
-## Ôn nhanh vốn cần trước — chỉ cần 1 trang này
-
-Chỉ cần chắc 4 vốn dưới đây. Quên thì quay lại trang này là đủ.
-
-### Vốn 1: Biến là hộp có dán nhãn
-
-Đời thường: biến giống một chiếc hộp. Trên hộp ghi tên. Bên trong để một giá trị.
+### Ví dụ 1 — Biến có kiểu tường minh
 
 ```vis
-let diem: int = 7       # hộp tên diem, kiểu int, bên trong chứa số 7
-let ten: str = "An"     # hộp tên ten, kiểu str, bên trong chứa chữ An
-print(diem)             # in ra màn hình số 7
+let diem: int = 7       # biến tên diem, kiểu int, giá trị là 7
+let ten: str = "An"     # biến tên ten, kiểu str, giá trị là "An"
+print(diem)             # in ra 7
 ```
 
-Đọc từng dấu:
+Ví dụ này cho thấy cách khai báo biến với chú thích kiểu. Trình kiểm kiểu có thể dùng thông tin `int` và `str` để đối chiếu các phép dùng biến về sau.
 
-- `let`, tức là “đặt một hộp mới”.
-- `int`, tức là “số nguyên”, như `7` hay `-2`.
-- `str`, tức là “chuỗi chữ”, như `"An"`.
-- Dấu `:`, tức là “kiểu là”.
-- Dấu `=`, tức là “bên trong chứa”.
-
-| Đời thường | Trong mã |
-|---|---|
-| Tên ghi trên hộp | `diem` |
-| Loại đồ trong hộp | `int` |
-| Đồ thật trong hộp | `7` |
-
-Tự kiểm tra: Trong `let diem: int = 7`, đâu là tên hộp, đâu là kiểu, đâu là giá trị?
-
-### Vốn 2: Hàm là cỗ máy nhỏ
-
-Đời thường: hàm giống một cỗ máy. Bạn bỏ nguyên liệu vào. Máy trả ra thành phẩm.
+### Ví dụ 2 — Hàm có chữ ký kiểu rõ ràng
 
 ```vis
-fn cong(a: int, b: int) -> int:   # máy cong: lấy 2 số int, trả về 1 số int
-    a + b                          # thành phẩm là tổng của a và b
-print(cong(1, 2))                  # bỏ số 1 và số 2 vào máy, in kết quả ra: 3
+fn cong(a: int, b: int) -> int:   # hàm cong nhận hai số nguyên, trả về một số nguyên
+    a + b                          # biểu thức kết quả
+print(cong(1, 2))                  # gọi hàm với đối số 1 và 2, in ra 3
 ```
 
-Đọc từng dấu:
+Hàm `cong` khai báo cả kiểu đầu vào lẫn kiểu đầu ra. Nhờ đó, lời gọi `cong(1, 2)` có thể được kiểm tra tính phù hợp trước khi chạy.
 
-- `fn`, tức là “định nghĩa một hàm”.
-- `->`, đọc là “trả về”.
-- Dòng thụt vào, tức là “dòng này thuộc về hàm”.
-
-```text
-        bỏ vào              lấy ra
-   cong(1, 2)   -------->        3
-          1 + 2 = 3
-```
-
-Tự kiểm tra: Máy `cong(1, 2)` trả về số mấy? Vì sao?
-
-### Vốn 3: `if` là ngã ba đường
-
-Đời thường: `if` giống ngã ba. Điều kiện đúng thì đi lối trên. Sai thì đi lối dưới.
+### Ví dụ 3 — Lựa chọn nhánh bằng `if`
 
 ```vis
-fn chao(b: bool) -> str:           # bool là kiểu đúng / sai: true / false
-    if b:                          # nếu b đúng thì:
-        "Chao"                     #   đi lối này
-    else:                          # còn không, tức là b sai thì:
-        "Tam biet"                 #   đi lối kia
-print(chao(true))                  # cho b là true, in ra chữ: Chao
+fn chao(b: bool) -> str:           # bool nhận hai giá trị: true hoặc false
+    if b:                          # nếu b đúng
+        "Chao"                     #   trả về "Chao"
+    else:                          # nếu b sai
+        "Tam biet"                 #   trả về "Tam biet"
+print(chao(true))                  # in ra: Chao
 ```
 
-- `true`, tức là “đúng”.
-- `false`, tức là “sai”.
-- `else`, tức là “còn không thì”.
+Ví dụ minh họa cấu trúc điều kiện và kiểu luận lý `bool`.
 
-```text
-        b đúng?
-       /       \
-   có            không
-    |              |
- "Chao"       "Tam biet"
-```
-
-Tự kiểm tra: Nếu `b` là `false`, hàm `chao` trả về chữ gì?
-
-### Vốn 4: Danh sách là dãy hộp xếp hàng
-
-Đời thường: danh sách giống một dãy hộp xếp hàng. Mỗi hộp chứa một món.
+### Ví dụ 4 — Danh sách có kiểu phần tử
 
 ```vis
-let xs: list[int] = [1, 2, 3]      # dãy gồm 3 số: 1, rồi 2, rồi 3
-print(xs.len())                    # len() đếm có mấy phần tử, in ra số 3
+let xs: list[int] = [1, 2, 3]      # danh sách gồm ba số nguyên
+print(xs.len())                    # len() trả về số phần tử, in ra 3
 ```
 
-- `list[int]`, tức là “danh sách toàn số nguyên”.
-- Dấu `[ ]`, tức là “bao quanh các phần tử”.
-- Dấu phẩy `,`, tức là “ngăn cách giữa các phần tử”.
-- `len()`, tức là “hàm đếm có bao nhiêu phần tử”.
+Kiểu `list[int]` cho biết mọi phần tử của danh sách đều là số nguyên. Điều này giúp trình kiểm kiểu phát hiện phần tử sai kiểu.
 
-Tự kiểm tra: Danh sách `[1, 2, 3]` có mấy phần tử? `xs.len()` in ra số mấy?
+### Ví dụ 5 — Ví dụ nối các bài sau
 
-## Một ví dụ nhỏ nối cả 6 bài sau
-
-Đoạn dưới chứa nhiều ý sẽ học sau. Chưa cần hiểu hết đâu.
-
-Chỉ cần thấy nó “quen mặt” là được. Các bài sau sẽ mổ từng ý một.
+Đoạn mã sau gom nhiều khái niệm sẽ được phân tích ở các bài tiếp theo. Ở thời điểm này, người học chỉ cần nhận diện được các thành phần chính.
 
 ```vis
 fn main():
-    let h = fn(x): Ok(x)           # hàm h gói giá trị vào Ok, chưa nói rõ kiểu
-    let Ok(x) = h("s") else e:     # lấy chữ bên trong Ok ra, đặt tên là x
-        print(e)                   # nếu là Err thì in lỗi e, rồi dừng
+    let h = fn(x): Ok(x)           # hàm h gói giá trị vào Ok, chưa chú thích kiểu đầu vào
+    let Ok(x) = h("s") else e:     # khớp mẫu: lấy giá trị trong Ok ra, gán cho x
+        print(e)                   # nếu kết quả là Err thì in e và kết thúc
         return
     print(x)                       # in x ra màn hình, kết quả là: s
 ```
 
-Ý chính trong đoạn trên:
+Những câu hỏi mà các bài sau sẽ lần lượt trả lời:
 
-- Thầy chấm phải suy ra kiểu của `x`. Việc này ở Bài 01.
-- Hàm `h` chưa ghi kiểu, nên hơi “mù”. Việc này ở Bài 01 và Bài 06.
-- `Ok(x)` là một trong hai dạng kết quả. Việc này ở Bài 03.
-- `let Ok(x) = ...` là cách lấy ruột ra. Việc này ở Bài 05.
-- Nếu sau đó ép `x` thành số `int`, thầy phải kịp chặn. Việc này ở Bài 05.
+- Trình kiểm kiểu suy ra kiểu của `x` như thế nào? (Bài 01)
+- Hàm `h` chưa có chú thích kiểu thì được xử lý ra sao? (Bài 01, Bài 06)
+- `Ok(...)` và `Err(...)` thuộc cấu trúc kiểu nào? (Bài 03)
+- Cú pháp `let Ok(x) = ... else ...` có nghĩa gì? (Bài 05)
+- Nếu sau đó dùng `x` như một số nguyên `int`, trình kiểm kiểu phải chặn như thế nào? (Bài 05)
 
-Tự kiểm tra: Trong đoạn trên, ý nào thuộc Bài 03 và ý nào thuộc Bài 05?
+## Bài tập/kiểm chứng
 
-## Hay bị hiểu nhầm
+### Câu hỏi tự kiểm tra nhanh
 
-1. **“Học trình biên dịch là học chuyện rất khó.”** Không phải vậy. Bài này chỉ học cách thầy đọc hộp và cỗ máy. Phần khó nằm ở các trường hợp biên, sẽ kể bằng ví dụ đời thường.
-2. **“Phải biết lập trình giỏi mới học được.”** Không cần. Chỉ cần biết biến, hàm, `if`, danh sách ở trên. Mọi chữ khó khác đều được giải thích ngay lần đầu gặp.
-3. **“Đọc lướt lộ trình là đủ.”** Chưa đủ đâu. Hãy làm bài tập từng bài. Bạn nhớ lâu nhất khi tự đoán trước, rồi mới xem đáp án.
+1. Trình kiểm kiểu tĩnh hoạt động trước hay sau khi chương trình thực thi?
+2. Trong khai báo `let diem: int = 7`, thành phần nào là tên biến, thành phần nào là kiểu, thành phần nào là giá trị?
+3. Hàm `cong(1, 2)` trong Ví dụ 2 trả về giá trị nào? Vì sao?
+4. Nếu `b` là `false`, hàm `chao` trong Ví dụ 3 trả về chuỗi nào?
+5. Trong Ví dụ 5, ý nào liên quan đến Bài 03 và ý nào liên quan đến Bài 05?
 
-## Nhớ nhanh 3 ý
+### Bài tập cuối bài
 
-> 1. Thầy kiểm kiểu tĩnh là người đứng ở cổng, kiểm trước khi chạy.
-> 2. Chỉ cần ôn 4 vốn: biến, hàm, `if`, danh sách.
-> 3. Đọc 00 tới 06 theo thứ tự, mỗi bài dừng lại trả lời “Tự kiểm tra”.
+**Câu 1.** Phân tích khai báo `let diem: int = 7` thành ba thành phần: tên biến, kiểu, giá trị.
 
-## Bài tập nhỏ — tự trả lời trước khi xem đáp án
+**Câu 2.** Giải thích vì sao lời gọi `cong(1, 2)` trong Ví dụ 2 cho kết quả `3`.
 
-**Câu 1.** Trong `let diem: int = 7`, đâu là tên hộp, đâu là kiểu, đâu là giá trị?
+**Câu 3.** Trong Ví dụ 5, hãy chỉ ra thành phần nào minh họa kiểu kết quả `Result`/`Ok`/`Err` và thành phần nào minh họa khớp mẫu.
 
-**Câu 2.** Hàm `cong(1, 2)` ở phần ôn tập trả về số mấy? Vì sao?
+### Gợi ý đáp án
 
-**Câu 3.** Trong ví dụ nối bài, ý nào thuộc Bài 03 và ý nào thuộc Bài 05?
+**Đáp án 1.** Tên biến là `diem`, kiểu là `int` (số nguyên), giá trị là `7`.
 
-### Đáp án
+**Đáp án 2.** Hàm `cong` nhận hai tham số `a` và `b` kiểu `int`, sau đó trả về biểu thức `a + b`. Với `a = 1` và `b = 2`, kết quả là `3`.
 
-**Đáp án 1.** Tên hộp là `diem`. Kiểu là `int`, tức là số nguyên. Giá trị trong hộp là `7`.
+**Đáp án 3.** Biểu thức `Ok(x)` gắn với kiểu kết quả (thành công/thất bại), là nội dung của Bài 03. Cú pháp `let Ok(x) = h("s") else e:` là phép khớp mẫu để lấy giá trị bên trong `Ok`, là nội dung của Bài 05.
 
-**Đáp án 2.** Trả về `3`. Vì máy `cong` làm phép `a + b`, tức là `1 + 2`.
+### Tiêu chí tự đánh giá
 
-**Đáp án 3.** `Ok(x)` thuộc Bài 03, tức là dạng kết quả thành công. `let Ok(x) = ...` thuộc Bài 05, tức là lấy ruột ra bằng mẫu.
+Người học đạt mức hiểu cơ bản của Bài 00 khi có thể:
 
-## Phần này dùng ở đâu trong dự án ViScript thật
+- Mô tả đúng thời điểm hoạt động của trình kiểm kiểu tĩnh.
+- Giải thích được vai trò của chú thích kiểu trong biến và hàm.
+- Đọc được các ví dụ ViScript ngắn trong bài và chỉ ra đầu vào, đầu ra, kiểu dữ liệu.
+- Nêu đúng thứ tự học từ Bài 00 đến Bài 06.
 
-Ba tệp mẫu dưới đây là “vốn cần trước” ở dạng thật. Bạn sẽ gặp lại chúng ở các bài sau.
+## Tham chiếu
 
-- `test/sem/generic/cong-int.vis` — hàm `cong(1, 2)` in ra `3`. Đây là mẫu hàm ở Vốn 2.
-- `test/sem/result/ok.vis` — hàm trả `Result[int, str]` rồi `match` để chia hai lối. Đây là mẫu sẽ học ở Bài 03.
-- `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs` — tệp kiểm thử lớn của đợt này. Trong đó có hàm `ret_if_list_err_ok` dùng `if`, danh sách và `Result`. Hầu hết ví dụ ở Bài 01 tới Bài 06 đều trích từ tệp này.
-
-Học xong bài này, bạn sẵn sàng vào câu hỏi đầu tiên: vì sao thầy chấm cần một nhãn mang nghĩa “chưa biết”? Đó là Bài 01.
+- [README của bộ tài liệu học tập](README.md) — mục tiêu, phạm vi và cách sử dụng bộ bài học.
+- [Bài 01 — Kiểu tĩnh và nhãn `{error}`](01-kieu-tinh-va-loi-error.md) — bài tiếp theo trong lộ trình.
+- [Đặc tả từ vựng và ngữ pháp ViScript](../SPEC-lex.md) — đặc tả ngôn ngữ trong kho mã.
+- [Tài liệu bắt đầu nhanh](../getting-started.md) — hướng dẫn cài đặt và chạy ViScript.
+- Mã nguồn và bộ kiểm thử của ViScript 0.8.0 trong kho mã này — nguồn sự thật kỹ thuật cho hành vi hiện hành.
+- Các tệp ví dụ trong kho mã: `test/sem/generic/cong-int.vis`, `test/sem/result/ok.vis`.
