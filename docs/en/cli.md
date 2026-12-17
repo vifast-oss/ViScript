@@ -15,7 +15,7 @@ vis run hello.vis         # execute (VM by default, with cache)
 vis check hello.vis       # parse and type-check only
 vis fmt --check hello.vis # CI: verify formatting
 vis test                  # run the nearest test suite (default: test/sem)
-vis completion bash       # print shell completion script (bash|zsh|fish)
+vis completion bash       # print shell completion script (bash|zsh|fish|powershell)
 ```
 
 ### 1.2 General conventions

@@ -13,7 +13,7 @@ vis run chao.vis         # 运行（默认使用 VM 与缓存）
 vis check chao.vis       # 仅进行语法与类型检查
 vis fmt --check chao.vis # CI：检查代码是否已符合格式规范
 vis test                 # 运行最近的测试套件（默认 test/sem）；可用 --reporter tap|json 选择格式
-vis completion bash      # 输出 shell 补全脚本（bash|zsh|fish）
+vis completion bash      # 输出 shell 补全脚本（bash|zsh|fish|powershell）
 ```
 
 三项易混淆的约定：
@@ -293,7 +293,7 @@ vis completion fish               # 输出 fish 补全脚本
 
 `vis lsp --stdio` 启动语言服务器，供 VS Code 扩展等编辑器集成使用。
 
-`vis completion <bash|zsh|fish>` 将对应 shell 的补全脚本输出到 stdout（退出码 0）。安装示例：
+`vis completion <bash|zsh|fish|powershell>` 将对应 shell 的补全脚本输出到 stdout（退出码 0）。安装示例：
 
 ```sh
 # bash

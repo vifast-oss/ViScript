@@ -13,7 +13,7 @@ vis run chao.vis         # 실행 (기본값: VM + 캐시)
 vis check chao.vis       # 구문 및 타입만 검사
 vis fmt --check chao.vis # CI: 형식이 이미 올바른지 확인
 vis test                 # 가장 가까운 테스트 묶음 실행 (기본값: test/sem); --reporter tap|json으로 형식 선택
-vis completion bash      # 셸 완성 스크립트 출력 (bash|zsh|fish)
+vis completion bash      # 셸 완성 스크립트 출력 (bash|zsh|fish|powershell)
 ```
 
 혼동하기 쉬운 세 가지 규칙은 다음과 같습니다.
@@ -286,7 +286,7 @@ vis version --json
 vis new ung-dung --template bin   # bin|lib|cli|http|etl
 vis init [--lib|--bin]
 vis lsp --stdio                   # 편집기용 Language Server
-vis completion bash               # bash|zsh|fish
+vis completion bash               # bash|zsh|fish|powershell
 ```
 
 `vis doctor`는 환경 변수, 파일, 네트워크를 읽지 않으며, CI에 적합한 결정적(deterministic) 출력을 제공합니다.
@@ -303,7 +303,7 @@ vis completion bash               # bash|zsh|fish
 
 `vis lsp --stdio`는 편집기 연동을 위한 Language Server를 시작합니다.
 
-`vis completion <bash|zsh|fish>`는 해당 셸용 완성 스크립트를 stdout에 출력합니다.
+`vis completion <bash|zsh|fish|powershell>`는 해당 셸용 완성 스크립트를 stdout에 출력합니다.
 
 ## 10. 오류 코드 조회
 

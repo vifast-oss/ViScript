@@ -13,7 +13,7 @@ vis run chao.vis         # 実行（既定は VM + キャッシュ）
 vis check chao.vis       # 構文検査と型検査のみ
 vis fmt --check chao.vis # CI: 整形済みかを検証
 vis test                 # 最も近いテスト群を実行（既定は test/sem）。--reporter tap|json で形式選択
-vis completion bash      # シェル補完スクリプトを出力（bash|zsh|fish）
+vis completion bash      # シェル補完スクリプトを出力（bash|zsh|fish|powershell）
 ```
 
 混同しやすい規約は次の3点である。
@@ -263,7 +263,7 @@ vis version --json
 vis new ung-dung --template bin   # bin|lib|cli|http|etl
 vis init [--lib|--bin]            # カレントディレクトリに vis.toml + .gitignore を初期化
 vis lsp --stdio                   # エディタ向け Language Server
-vis completion bash               # シェル補完（bash|zsh|fish）
+vis completion bash               # シェル補完（bash|zsh|fish|powershell）
 ```
 
 `vis doctor` は環境変数/ファイル/ネットワークを読み取らず、CI 向けに決定的な出力を行う。

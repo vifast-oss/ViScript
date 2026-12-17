@@ -14,7 +14,7 @@ vis run chao.vis         # chạy (mặc định VM + cache)
 vis check chao.vis       # chỉ kiểm cú pháp + kiểu
 vis fmt --check chao.vis # CI: mã đã đúng định dạng chưa
 vis test                 # chạy bộ test gần nhất (mặc định test/sem); --reporter tap|json chọn định dạng
-vis completion bash      # in script hoàn thành shell (bash|zsh|fish)
+vis completion bash      # in script hoàn thành shell (bash|zsh|fish|powershell)
 ```
 
 Ba quy ước dễ nhầm:
