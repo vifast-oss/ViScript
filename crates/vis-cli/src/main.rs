@@ -180,6 +180,23 @@ fn explain_json_mot(c: &Code, lang: Lang, long: bool) -> String {
 }
 
 fn main() -> ExitCode {
+    // **ST-1273**: Windows mặc định stack main chỉ 1 MiB; nguồn lồng sâu (st886) làm tràn
+    // stack trước khi parser kịp báo VS0201. Chạy toàn bộ CLI trong luồng stack lớn (64 MiB)
+    // để mọi lệnh parse/check/fmt/run đều báo chẩn đoán thay vì abort (Linux/macOS giữ nguyên).
+    let handle = std::thread::Builder::new()
+        .name("vis-main".into())
+        .stack_size(64 * 1024 * 1024)
+        .spawn(chay_cli);
+    match handle {
+        Ok(h) => match h.join() {
+            Ok(code) => code,
+            Err(panic) => std::panic::resume_unwind(panic),
+        },
+        Err(_) => chay_cli(),
+    }
+}
+
+fn chay_cli() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if let Some(m) = tro_giup(&args) {
         return m;
