@@ -1,19 +1,43 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý ngẫu nhiên, băm và mã hoá thực hành
+# Xử lý ngẫu nhiên, băm và mã hoá trong ViScript
 
-`std.rand` (Xoshiro256\*\*), `std.crypto` (CSPRNG, SHA-256/512, HMAC, hex), `std.base64` và `std.bytes`
-phục vụ token, kiểm toàn vẹn và mã hoá dữ liệu. Trang này phân biệt ba kiểu `str`/`bytes`/
-`list[int]`, cách làm **tất định** bằng `rand.seeded`, và các bẫy bảo mật thường gặp.
+## Mục tiêu
 
-Bytes chuyên sâu (literal, hex/list, slice, base64 chuẩn & URL, SHA/HMAC, JSON lossy): [`xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md).
+Tài liệu này trình bày một cách có hệ thống các cơ chế sinh số ngẫu nhiên, băm mật mã, mã xác thực thông điệp (HMAC) và mã hoá biểu diễn dữ liệu trong ViScript v0.8.0. Mục tiêu chính gồm:
 
-## 1. Ba kiểu dữ liệu và cầu nối
+- Phân biệt rõ ràng hai lớp nguồn ngẫu nhiên: bộ sinh giả ngẫu nhiên có thể tái lập (PRNG) và bộ sinh ngẫu nhiên mật mã học dựa trên hệ điều hành (CSPRNG).
+- Làm rõ mô hình kiểu dữ liệu (`str`, `bytes`, `list[int]`) và các phép chuyển đổi giữa chúng.
+- Cung cấp các ví dụ thực hành đúng với API `std/*`, đồng thời nêu các giới hạn, điều kiện lỗi và lưu ý an toàn cần tuân thủ.
 
-- `str` là UTF-8; `bytes` là kiểu riêng (đếm theo **byte**, không theo ký tự); `list[int]` là
-  danh sách số `0..=255` dùng cho API base64.
-- `bytes.from_str`/`bytes.to_str` chuyển `str` ↔ `bytes`; `bytes.list`/`bytes.from_list`
-  chuyển `bytes` ↔ `list[int]`; `bytes.from_hex`/`bytes.hex` cho hex.
-- `crypto.sha256`/`sha512`/`hmac_*` nhận `str`; bản `*_bytes` nhận `list[int]` và trả `Result`.
+## Phạm vi
+
+Tài liệu áp dụng cho ViScript v0.8.0 với các mô-đun sau:
+
+- `std.rand`: PRNG Xoshiro256\*\* cho mô phỏng, kiểm thử và minh hoạ có thể tái lập.
+- `std.crypto`: CSPRNG của hệ điều hành, hàm băm SHA-256/SHA-512, HMAC-SHA-256/SHA-512, so sánh hằng thời gian và tiện ích mã hoá/giải mã hex.
+- `std.base64`: mã hoá/giải mã Base64 (bảng chuẩn và biến thể URL-safe).
+- `std.bytes`: kiểu dữ liệu byte và các phép chuyển đổi giữa `str`, `bytes`, `list[int]`, hex.
+- `std.hash`: hàm kiểm tra CRC-32 (không phải cơ chế mật mã).
+
+Ngoài phạm vi: các hàm dẫn xuất khoá/băm mật khẩu chuyên dụng như Argon2, bcrypt hay scrypt hiện chưa có trong thư viện chuẩn.
+
+## Sinh số ngẫu nhiên (PRNG/CSPRNG)
+
+### Mô hình kiểu dữ liệu và phép chuyển đổi
+
+Trước khi thao tác với dữ liệu ngẫu nhiên hoặc dữ liệu nhị phân, cần phân biệt ba biểu diễn thường gặp:
+
+- `str`: chuỗi UTF-8.
+- `bytes`: dãy byte riêng biệt (độ dài tính theo byte, không phải theo ký tự Unicode).
+- `list[int]`: danh sách số nguyên trong miền `0..=255`, thường dùng làm đầu vào/đầu ra của một số API.
+
+Các phép chuyển đổi cơ bản:
+
+- `bytes.from_str` / `bytes.to_str`: chuyển giữa `str` và `bytes`.
+- `bytes.list` / `bytes.from_list`: chuyển giữa `bytes` và `list[int]`.
+- `bytes.from_hex` / `bytes.hex`: chuyển giữa biểu diễn hex và `bytes`.
+
+Lưu ý về chữ ký API: `crypto.sha256` / `crypto.sha512` / `crypto.hmac_*` nhận `str`; các biến thể `*_bytes` nhận `list[int]` và trả về `Result`.
 
 ```python
 use std/bytes
@@ -30,11 +54,14 @@ fn main():
         Err(e): print("hex lỗi: " + e.message)
 ```
 
-## 2. Ngẫu nhiên tất định: `rand.seeded`
+### PRNG có thể tái lập: `std.rand` với hạt giống
 
-`rand.seeded(n)` đặt seed cho **phiên** (luôn `Ok(())`); sau đó `rand.int/choice/shuffle` cho
-cùng kết quả ở mọi lần chạy — dùng trong test/giáo trình. `rand.int(min, max)` lấy **cả hai
-đầu**; `rand.shuffle` trả **list mới**, list gốc không đổi.
+`std.rand` hiện thực PRNG Xoshiro256\*\*. Khi cần kết quả lặp lại được (ví dụ trong kiểm thử tự động hoặc giáo trình), chương trình nên đặt hạt giống bằng `rand.seeded(n)`. Trong cùng một phiên chạy, cùng một hạt giống và cùng một trình tự lời gọi sẽ cho cùng kết quả.
+
+- `rand.seeded(n)` đặt hạt giống cho phiên (trả `Ok(())`).
+- `rand.int(min, max)` sinh số nguyên trong đoạn đóng `[min, max]` (bao gồm cả hai đầu mút).
+- `rand.choice(xs)` chọn một phần tử từ danh sách và trả `Some(...)`; nếu danh sách rỗng trả `None`.
+- `rand.shuffle(xs)` trả về **danh sách mới** đã xáo trộn; danh sách gốc không bị thay đổi.
 
 ```python
 use std/rand
@@ -49,11 +76,14 @@ fn main():
     print(xs)
 ```
 
-## 3. Không seed: chỉ in độ dài
+### PRNG không đặt hạt giống
 
-Không gọi `seeded` thì nguồn ngẫu nhiên lấy thời gian + pid, **khác mỗi phiên** — đừng in giá
-trị thô trong tài liệu/test. `rand.bytes(n)` trả `list[int]` (trần 1 MiB), `rand.uuid()` trả
-chuỗi 36 ký tự. Đây **không phải CSPRNG**: không dùng cho mật khẩu/token bảo mật.
+Khi không gọi `rand.seeded`, nguồn khởi tạo của `std.rand` phụ thuộc vào thời gian và mã tiến trình, do đó kết quả sẽ khác nhau giữa các phiên chạy. Vì tính không tất định này, không nên đưa giá trị thô vào kiểm thử so khớp chính xác hay tài liệu kỳ vọng đầu ra cố định.
+
+- `rand.bytes(n)` trả `list[int]` có `n` phần tử (giới hạn tối đa 1 MiB).
+- `rand.uuid()` trả chuỗi UUID dạng văn bản dài 36 ký tự.
+
+Các hàm `rand.*` **không phải CSPRNG**. Chúng không thích hợp cho mật khẩu, token xác thực, khoá phiên, giá trị salt, nonce hay bất kỳ bí mật bảo mật nào.
 
 ```python
 use std/rand
@@ -63,15 +93,13 @@ fn main():
     print(rand.uuid().len())
 ```
 
-## 3b. Bí mật thật: CSPRNG trong `std.crypto`
+### CSPRNG của hệ điều hành: `std.crypto`
 
-Từ `VD-765` (ADR-015), `std.crypto` có ba hàm đọc nguồn ngẫu nhiên **của HĐH**
-(`/dev/urandom`, 0 dependency, 0 `unsafe`):
+Đối với nhu cầu sinh bí mật, `std.crypto` cung cấp các hàm đọc trực tiếp từ nguồn ngẫu nhiên của hệ điều hành (trên Unix sử dụng `/dev/urandom`; trên Windows sử dụng nguồn ngẫu nhiên hệ thống tương ứng). Các hàm này không dựa vào `std.rand`.
 
-- `crypto.random_bytes(n)` → `Result[bytes, Error]` — `n` byte thô (`1..=65536`).
-- `crypto.random_token(n)` → `Result[str, Error]` — base64url **không padding** của `n` byte
-  (32 byte ⇒ 43 ký tự), hợp cookie/header.
-- `crypto.uuid_v4()` → `Result[str, Error]` — UUID v4 chuẩn (36 ký tự, bit version/variant đã đặt).
+- `crypto.random_bytes(n)` → `Result[bytes, Error]`: sinh `n` byte ngẫu nhiên, với `n` thuộc `1..=65536`.
+- `crypto.random_token(n)` → `Result[str, Error]`: sinh token dạng base64url **không padding** từ `n` byte ngẫu nhiên (ví dụ `n = 32` cho chuỗi dài 43 ký tự), phù hợp cho cookie hoặc header.
+- `crypto.uuid_v4()` → `Result[str, Error]`: sinh UUID phiên bản 4 chuẩn (36 ký tự, đã đặt đúng bit phiên bản và biến thể).
 
 ```python
 use std/crypto
@@ -85,17 +113,15 @@ fn main():
         Err(e): print(e.message)
 ```
 
-Biên: `n` ngoài `1..=65536` là `Err` **dữ liệu** (không trap). Từ `ST-873` (`VD-897`), Windows dùng
-`ring::rand::SystemRandom` qua feature `windows-csprng` (0 `unsafe`, 0 package Cargo mới); Unix giữ
-`/dev/urandom`; WASI/không bật feature ⇒ trap `VS0604`. Đừng hạ cấp về `rand.*`. Ví dụ chạy được:
-[`../web/server/static/content/examples/crypto-ngau-nhien.vis`](../web/server/static/content/examples/crypto-ngau-nhien.vis).
+Khuyến nghị: với mọi giá trị cần tính bất đoán về mặt bảo mật, sử dụng `crypto.random_bytes` / `crypto.random_token` / `crypto.uuid_v4`; chỉ sử dụng `rand.*` cho mô phỏng, trò chơi, hoặc kiểm thử có kiểm soát.
 
-## 4. Băm dữ liệu: `crypto.sha256`, `sha512`
+## Băm/HMAC/mã hoá
 
-`crypto.sha256(s)`/`sha512(s)` trả hex **chữ thường**, không `Result`. `sha256_bytes`/
-`sha512_bytes` nhận `list[int]` và trả `Result[str, Error]` (phần tử ngoài `0..=255` ⇒ `Err`).
-SHA-256 **không phải** hàm băm mật khẩu: ví dụ dưới chỉ minh hoạ salt; sản phẩm thật cần
-Argon2/bcrypt (chưa có trong `std`).
+### Băm SHA-256 và SHA-512
+
+`crypto.sha256(s)` và `crypto.sha512(s)` nhận `str` và trả về chuỗi hex chữ thường (không bọc `Result`). Các biến thể `crypto.sha256_bytes(xs)` và `crypto.sha512_bytes(xs)` nhận `list[int]` (mỗi phần tử phải thuộc `0..=255`) và trả `Result[str, Error]`.
+
+Cần nhấn mạnh: SHA-256/SHA-512 là hàm băm mật mã dùng cho kiểm toàn vẹn dữ liệu, **không phải** hàm băm mật khẩu. Ví dụ có salt dưới đây chỉ mang tính minh hoạ; trong hệ thống thực tế, cần dùng thuật toán chuyên dụng cho mật khẩu (chẳng hạn Argon2 hoặc bcrypt) khi thư viện chuẩn hỗ trợ.
 
 ```python
 use std/crypto
@@ -110,11 +136,11 @@ fn main():
         Err(e): print(e.message)
 ```
 
-## 5. HMAC và so sánh hằng thời gian: `hmac_sha256`, `ct_eq`
+### HMAC và so sánh hằng thời gian
 
-`hmac_sha256(key, msg)`/`hmac_sha512` nhận hai `str` và trả hex (không `Result`). Khi so sánh
-MAC/token, dùng `crypto.ct_eq(a, b)` thay `==` để giảm lộ thời gian; hàm vẫn lộ **độ dài**
-(so sánh trên độ dài ngắn hơn + cờ lệch độ dài).
+`crypto.hmac_sha256(key, msg)` và `crypto.hmac_sha512(key, msg)` nhận hai tham số `str` (khoá và thông điệp, theo đúng thứ tự này) và trả về chuỗi hex (không bọc `Result`).
+
+Khi so sánh MAC hoặc token bí mật, nên dùng `crypto.ct_eq(a, b)` thay vì `==` để giảm rủi ro rò rỉ thông tin qua khác biệt thời gian thực thi. Tuy nhiên, `ct_eq` chỉ nhận `str` và vẫn làm lộ **độ dài** (hàm so sánh trên độ dài ngắn hơn rồi cộng thêm cờ khác độ dài), vì vậy không xem đây là phép so sánh an toàn cho mọi kiểu dữ liệu.
 
 ```python
 use std/crypto
@@ -127,12 +153,18 @@ fn main():
     print(crypto.hmac_sha512("key", "msg").len())
 ```
 
-## 6. Base64 chuẩn và URL-safe
+### Base64 chuẩn và Base64 URL-safe
 
-`base64.encode(list[int])` dùng bảng chuẩn `+/` **có** padding `=`; `encode_url` dùng `-_`
-**không** padding. `decode` chỉ nhận bảng chuẩn, `decode_url` chỉ nhận bảng URL — giải mã sai
-bảng hoặc ký tự lạ ⇒ `Err` (không trap). `encode_str`/`decode_str` là đường tắt cho `str`
-UTF-8; `decode_str` từ chối byte không phải UTF-8.
+`std.base64` hỗ trợ hai biến thể:
+
+- Bảng chuẩn (`+/`, có padding `=`): `base64.encode(list[int])` và `base64.decode(str)`.
+- Biến thể URL-safe (`-_`, không padding): `base64.encode_url(list[int])` và `base64.decode_url(str)`.
+
+Hai biến thể **không tương thích** với nhau khi giải mã: giải mã chéo bảng hoặc gặp ký tự không hợp lệ sẽ trả `Err` (không gây trap).
+
+Các hàm tiện lợi cho chuỗi UTF-8:
+- `base64.encode_str(s)` trả `str`.
+- `base64.decode_str(s)` trả `Result[str, Error]` và sẽ báo lỗi nếu dữ liệu giải mã không phải UTF-8 hợp lệ.
 
 ```python
 use std/base64
@@ -148,13 +180,11 @@ fn main():
         Err(e): print("sai bảng: " + e.message)
 ```
 
-## 7. Checksum nhanh: `hash.crc32`
+### Kiểm tra nhanh bằng CRC-32 (không mật mã)
 
-`hash.crc32(bytes)` trả **CRC-32/ISO-HDLC (IEEE)** dạng `int` không dấu `0..=4294967295`,
-cùng giá trị với Python `zlib.crc32`, Go `crc32.ChecksumIEEE`, C# `System.IO.Hashing.Crc32`.
-Đây là checksum **không mật mã**: dùng kiểm tra tải file/cache key/phát hiện sửa bit, **không**
-dùng thay `crypto.sha256` khi cần chống giả mạo. Đầu vào là `bytes`; chuỗi đổi bằng
-`bytes.from_str`.
+`hash.crc32(bytes)` trả giá trị CRC-32/ISO-HDLC (IEEE) dưới dạng số nguyên không dấu trong miền `0..=4294967295`. Giá trị này tương thích với `zlib.crc32` (Python), `crc32.ChecksumIEEE` (Go), và `System.IO.Hashing.Crc32` (C#).
+
+CRC-32 chỉ phù hợp cho kiểm tra lỗi ngẫu nhiên (ví dụ kiểm tra tải tệp, khoá cache, phát hiện hỏng bit). Đây **không** phải cơ chế chống giả mạo: kẻ tấn công có thể sửa dữ liệu và tính lại checksum tương ứng. Khi cần đảm bảo toàn vẹn có xác thực, hãy dùng `crypto.sha256`/`crypto.sha512` hoặc HMAC.
 
 ```python
 use std/bytes
@@ -167,33 +197,74 @@ fn main():
     print(hash.crc32(bytes.from_str("Tiếng Việt")))               # 1010232344
 ```
 
-> **Cảnh báo bảo mật (đọc trước khi dùng `rand.*`)**: `rand.*` là **PRNG phi mã hoá** — cùng seed
-> cho cùng dãy, và trạng thái đoán được. **Không** dùng để sinh token, khoá phiên, muối (salt),
-> nonce hay UUID bảo mật. Dùng **`crypto.random_bytes/random_token/uuid_v4`** (§3b, CSPRNG của
-> HĐH) cho mọi bí mật; `rand.*` chỉ dành cho mô phỏng/test.
+## Ví dụ thực hành
 
-## 8. Chọn nhanh & bẫy
+Ví dụ sau kết hợp các mô-đun để minh hoạ một luồng điển hình: sinh token bằng CSPRNG, tạo và xác minh HMAC, mã hoá dữ liệu nhị phân sang Base64, và sinh dữ liệu tái lập cho kiểm thử.
 
-| Nhu cầu | Dùng |
-|---|---|
-| Ngẫu nhiên tất định trong test | `rand.seeded(n)` rồi `rand.int/choice/shuffle` |
-| **Token/khoá/UUID bảo mật** | `crypto.random_token` / `random_bytes` / `uuid_v4` (CSPRNG) |
-| Token/hash minh hoạ | `crypto.sha256`/`sha512` |
-| MAC có khoá | `crypto.hmac_sha256`/`hmac_sha512` |
-| So sánh MAC/token | `crypto.ct_eq` |
-| Nhị phân ↔ text | `base64.encode_str`/`decode_str` (chuẩn), `encode_url`/`decode_url` |
-| Checksum tải file/cache key | `hash.crc32(bytes)` (không mật mã) |
-| Hex ↔ bytes | `bytes.hex`/`from_hex`, `crypto.hex_encode`/`hex_decode` |
+```python
+use std/crypto
+use std/rand
+use std/bytes
+use std/base64
 
-Bẫy thường gặp:
+fn main():
+    # 1) Sinh token bí mật (CSPRNG). Chỉ in độ dài để tránh đưa bí mật vào log.
+    match crypto.random_token(16):
+        Ok(tok):
+            print(tok.len())          # 22
+        Err(e):
+            print(e.message)
 
-- **`rand` không seed ⇒ khác mỗi lần**; `seeded` chỉ tất định trong phiên, không phải CSPRNG.
-- **`shuffle` không tại chỗ** — phải gán kết quả; list gốc giữ nguyên.
-- **`rand.bytes` trả `list[int]`**, không phải `bytes`; `rand.int` lấy **cả** `min` và `max`.
-- **`bytes` ≠ `list[int]`** — dùng `bytes.list`/`from_list`, đừng truyền thẳng.
-- **CRC-32 không chống giả mạo** — kẻ tấn công sửa dữ liệu kèm checksum; dùng `crypto.sha256`/HMAC khi cần toàn vẹn có xác thực.
-- **Base64 URL-safe khác bảng chuẩn** và thiếu padding; giải mã chéo bảng ⇒ `Err`.
-- **HMAC chỉ nhận `str`**; dữ liệu nhị phân phải hex/base64 trước, và key là đối số **đầu**.
-- **`ct_eq` chỉ `str, str`**, vẫn lộ độ dài; không thay `==` cho dữ liệu thường.
-- **Hex xuất luôn chữ thường**, nhập nhận cả hoa/thường; lỗi decode/hex/UTF-8 là `Err` phải
-  `match`; `rand.choice([])` trả `None`; biên sai của `rand` (`min > max`, `bytes` âm, `bytes(n)` vượt trần) vẫn là **trap**.
+    # 2) Tạo HMAC cho thông điệp và xác minh bằng so sánh hằng thời gian.
+    let khoa = "khoa-minh-hoa"
+    let thong_diep = "don-hang=42"
+    let mac = crypto.hmac_sha256(khoa, thong_diep)
+    print(crypto.ct_eq(mac, crypto.hmac_sha256(khoa, thong_diep)))  # true
+    print(crypto.ct_eq(mac, crypto.hmac_sha256(khoa, "don-hang=43"))) # false
+
+    # 3) Mã hoá dữ liệu nhị phân sang Base64 để truyền tải dạng văn bản.
+    let du_lieu = bytes.list(bytes.from_str("ViScript"))
+    match base64.encode(du_lieu):
+        Ok(s): print(s)
+        Err(e): print(e.message)
+
+    # 4) Dãy giá trị tái lập cho kiểm thử (PRNG có hạt giống).
+    rand.seeded(7)
+    print(rand.int(1, 6))
+    print(rand.shuffle([1, 2, 3]))
+```
+
+## Trường hợp biên/giới hạn an toàn
+
+### Giới hạn và điều kiện lỗi
+
+| API | Điều kiện hợp lệ | Hành vi khi vi phạm |
+|---|---|---|
+| `rand.seeded(n)` | Số nguyên `n` bất kỳ | Trả `Ok(())` trong phiên |
+| `rand.int(min, max)` | `min <= max` | Vi phạm miền là trap |
+| `rand.bytes(n)` | `n >= 0` và không vượt trần 1 MiB | Giá trị âm hoặc vượt trần là trap |
+| `rand.choice(xs)` | Danh sách có thể rỗng | Danh sách rỗng trả `None` |
+| `crypto.random_bytes(n)` | `n` trong `1..=65536` | Ngoài miền trả `Err` (không trap) |
+| `crypto.random_token(n)` | `n` trong `1..=65536` | Ngoài miền trả `Err` (không trap) |
+| `crypto.sha256_bytes(xs)` / `crypto.sha512_bytes(xs)` | Mỗi phần tử thuộc `0..=255` | Phần tử ngoài miền trả `Err` |
+| `crypto.hex_decode(s)` | Chuỗi hex hợp lệ | Chuỗi không hợp lệ trả `Err` |
+| `base64.decode(s)` / `base64.decode_url(s)` | Đúng bảng và ký tự hợp lệ | Sai bảng/ký tự trả `Err` (không trap) |
+| `base64.decode_str(s)` | Base64 hợp lệ và kết quả là UTF-8 | Không phải UTF-8 hoặc dữ liệu sai trả `Err` |
+
+### Lưu ý an toàn
+
+- **Phân biệt PRNG và CSPRNG**: `rand.*` là PRNG phi mật mã; cùng hạt giống cho cùng dãy và trạng thái có thể bị suy đoán. Không dùng `rand.*` cho token, khoá phiên, salt, nonce hay UUID bảo mật. Hãy dùng `crypto.random_bytes` / `crypto.random_token` / `crypto.uuid_v4`.
+- **Tính tất định chỉ trong phiên**: `rand.seeded` tạo tính tái lập trong một phiên chạy; không coi đây là nguồn bí mật.
+- **`rand.shuffle` không thay đổi tại chỗ**: hàm trả về danh sách mới; danh sách gốc giữ nguyên.
+- **Khác biệt kiểu dữ liệu**: `rand.bytes(n)` trả `list[int]`, không phải `bytes`. Khi API yêu cầu `bytes` hoặc `list[int]`, cần chuyển đổi tường minh bằng `bytes.list` / `bytes.from_list`.
+- **CRC-32 không chống giả mạo**: chỉ dùng cho phát hiện lỗi ngẫu nhiên; không dùng thay cho hàm băm mật mã hoặc HMAC khi cần chống sửa đổi có chủ đích.
+- **HMAC nhận `str`**: hai đối số của `hmac_sha256`/`hmac_sha512` là `str`, trong đó khoá là đối số đầu tiên. Dữ liệu nhị phân cần được biểu diễn (ví dụ hex hoặc base64) trước khi đưa vào.
+- **`crypto.ct_eq` có giới hạn**: chỉ so sánh `str` với `str` và vẫn làm lộ độ dài. Không dùng làm phép thay thế cho `==` trong mọi ngữ cảnh dữ liệu thông thường.
+- **Base64 chuẩn và URL-safe không thay thế được nhau**: hai biến thể khác bảng ký tự và quy ước padding; giải mã chéo bảng sẽ cho `Err`.
+- **Biểu diễn hex**: đầu ra hex là chữ thường; đầu vào giải mã chấp nhận cả chữ hoa và chữ thường. Các lỗi giải mã/định dạng/UTF-8 được báo bằng `Err` và cần được xử lý bằng `match`.
+- **Môi trường không hỗ trợ CSPRNG**: trên môi trường WASI hoặc khi tính năng CSPRNG không được bật, các hàm CSPRNG có thể gây trap `VS0604`.
+
+## Tham chiếu
+
+- Tài liệu chuyên sâu về bytes, literal, hex, slice, Base64 và JSON lossy: [`xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md)
+- Ví dụ chạy được (CSPRNG): [`../web/server/static/content/examples/crypto-ngau-nhien.vis`](../web/server/static/content/examples/crypto-ngau-nhien.vis)
