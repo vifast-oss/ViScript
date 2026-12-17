@@ -698,6 +698,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     span,
                 ));
             }
+            // **ST-1245**: rỗng lặp bao nhiêu lần cũng rỗng — tránh vòng `for _ in 0..n`
+            // treo với `n` khổng lồ (tong = 0 vẫn lọt trần `len * n`).
+            if xs.is_empty() {
+                return Ok(Value::list(Vec::new()));
+            }
             let Ok(n) = usize::try_from(n) else {
                 return Err(loi_dich(
                     format!("`{name}`: kết quả quá lớn"),

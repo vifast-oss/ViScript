@@ -366,10 +366,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     }
                     _ => {
                         rollback(host);
-                        Err(loi(
+                        Ok(Value::err(Value::ban_ghi_error(
                             format!("`{name}`: callback phải trả `Result[T, Error]`"),
-                            span,
-                        ))
+                            None,
+                        )))
                     }
                 },
             }

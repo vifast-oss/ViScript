@@ -118,6 +118,9 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
             ],
         ));
     }
+    // **ST-1245**: hàm trả `Result` kiểm phần tử container ở tầng dispatch để phát
+    // `Err(Error)` dữ liệu; hàm không `Result` giữ trap `VS0501` (bất biến kiểu) như cũ.
+    let tra_result = sig.ret.ten().starts_with("Result[");
     for (i, (a, t)) in args.iter().zip(sig.params.iter()).enumerate() {
         let ok = match t {
         // **ST-58 (VD-94/VD-99)**: biến kiểu / `list[T]` / `map[K,V]` — thân hàm tự kiểm như
@@ -125,7 +128,11 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         Ty::Var(_) | Ty::Map(..) | Ty::HttpReq => true,
         // **VD-241**: `list[SqlValue]` (params của `std.sqlite`) — kiểm **phần tử** là `SqlValue`.
         Ty::List(inner) if **inner == Ty::SqlValue => {
-            matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v.as_enum(), Some((e, _, _)) if e == "SqlValue")))
+            if tra_result {
+                matches!(a, Value::List(_))
+            } else {
+                matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v.as_enum(), Some((e, _, _)) if e == "SqlValue")))
+            }
         }
         Ty::List(_) => true,
         Ty::Int => matches!(a, Value::Int(_)),
@@ -139,10 +146,18 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         Ty::Float => matches!(a, Value::Float(_)),
         // **Sóng 117 (VD-514)**: `list[int]` cho `std.base64.encode*`.
         Ty::ListInt => {
-            matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Int(_))))
+            if tra_result {
+                matches!(a, Value::List(_))
+            } else {
+                matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Int(_))))
+            }
         }
         Ty::ListStr => {
-            matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Str(_))))
+            if tra_result {
+                matches!(a, Value::List(_))
+            } else {
+                matches!(a, Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Str(_))))
+            }
         }
         Ty::FnKhoa | Ty::FnStr | Ty::FnBool | Ty::Fn2 | Ty::Fn2Bool | Ty::FnHttpReqResp | Ty::FnResult => {
             matches!(a, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_))

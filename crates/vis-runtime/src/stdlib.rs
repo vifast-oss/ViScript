@@ -461,6 +461,8 @@ pub fn call_std_checked(host: &mut dyn Host, id: StdId, args: Vec<Value>, span: 
 }
 
 #[cfg(test)]
+mod st1245_tests;
+#[cfg(test)]
 mod st238_tests;
 #[cfg(test)]
 mod st420a_tests;

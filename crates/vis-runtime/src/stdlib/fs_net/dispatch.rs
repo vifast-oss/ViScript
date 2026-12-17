@@ -486,7 +486,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     let url = chuoi(name, &args[1], 1, span)?;
                     let body = chuoi(name, &args[2], 2, span)?;
                     let m = ban_do(name, &args[3], 3, span)?;
-                    let hs = match headers_tu(name, m) {
+                    let hs = match headers_tu(m) {
                         Ok(v) => v,
                         Err(e) => {
                             return Ok(Value::err(Value::ban_ghi_error(
@@ -583,12 +583,12 @@ fn phan_hoi_value(p: vis_http::PhanHoiHttp) -> Value {
 
 /// **Sóng 119 (VD-516)** + **ST-1245** — map người dùng → `Vec<(String, String)>`;
 /// lỗi khoá/giá trị trả chuỗi để `http.request*` (`Result`) phát `Err` dữ liệu thay trap.
-fn headers_tu(name: &str, m: &vis_core::value::VisMap) -> Result<Vec<(String, String)>, String> {
+fn headers_tu(m: &vis_core::value::VisMap) -> Result<Vec<(String, String)>, String> {
     let mut out = Vec::with_capacity(m.len());
     for (k, val) in m.iter() {
         match (k, val) {
             (Value::Str(k), Value::Str(v)) => out.push((k.clone(), v.clone())),
-            _ => return Err(format!("`{name}`: header phải là `map[str, str]`")),
+            _ => return Err("header phải là `map[str, str]`".to_string()),
         }
     }
     Ok(out)
@@ -657,8 +657,8 @@ mod tests_st1245 {
             let Value::Map(m) = &v else {
                 panic!("Value::map phải là Map")
             };
-            let e = headers_tu("http.request", m).unwrap_err();
-            assert!(e.contains("map[str, str]"), "{e}");
+            let e = headers_tu(m).unwrap_err();
+            assert_eq!(e, "header phải là `map[str, str]`", "{e}");
         }
     }
 }

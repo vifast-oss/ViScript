@@ -202,7 +202,10 @@ def main() -> int:
                 problems.append(f"API-STD.txt: dòng thiếu TAB: {line[:80]!r}")
                 continue
             name, sig = line.split("\t", 1)
-            api[name.strip()] = sig.strip()
+            name = name.strip()
+            if name in api:
+                problems.append(f"API-STD.txt: trùng hàm `{name}`")
+            api[name] = sig.strip()
     ref_pages = {
         "vi": STATIC / "guide/reference.html",
         "en": STATIC / "en/guide/reference.html",

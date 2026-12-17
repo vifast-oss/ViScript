@@ -208,7 +208,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             }
         }
         StdId::CsvEncodeWith => {
-            let out = match hang_kq(name, &args[0]) {
+            let out = match hang_kq(name, &args[0], span)? {
                 Ok(o) => o,
                 Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
             };
@@ -244,7 +244,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         // **ST-594 (VD-663) + ST-1202**: trích một cột; `idx < 0` ⇒ `Err` dữ liệu (không trap);
         // hàng ngắn ⇒ `""`; bảng rỗng ⇒ `Ok([])`.
         StdId::CsvColumn => {
-            let rows = match hang_kq(name, &args[0]) {
+            let rows = match hang_kq(name, &args[0], span)? {
                 Ok(o) => o,
                 Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
             };
@@ -352,26 +352,82 @@ fn ky_tu(name: &str, v: &Value, _i: usize, _span: Span) -> Result<char, String> 
     Ok(c)
 }
 
-/// **ST-1245** — bóc `list[list[str]]`; lỗi phần tử/hàng trả chuỗi để hàm `Result`
-/// chuyển thành `Err(Error)` dữ liệu thay vì trap `VS0501` (hàm trả `str`/`list` vẫn trap).
-fn hang_kq(name: &str, v: &Value) -> Result<Vec<Vec<String>>, String> {
+/// **ST-1245** — như [`hang`] nhưng dành cho hàm `Result`: sai kiểu **cả đối số** vẫn là
+/// bất biến kiểu (`loi_dich` như cũ), còn hàng/field sai kiểu trả chuỗi để `csv.column`/
+/// `csv.encode_with` phát `Err(Error)` dữ liệu thay vì trap `VS0501`.
+fn hang_kq(name: &str, v: &Value, span: Span) -> Result<Result<Vec<Vec<String>>, String>, Abort> {
     let Value::List(rows) = v else {
-        return Err(format!("`{name}`: đối số 1 cần `list[list[str]]`"));
+        return Err(loi_dich(
+            format!("`{name}`: đối số 1 cần `list[list[str]]`"),
+            span,
+            vis_diag::MsgId::ArgTypeMismatch,
+            [
+                name.to_string(),
+                "1".to_string(),
+                "list[list[str]]".to_string(),
+                v.show(),
+            ],
+        ));
     };
     let mut out: Vec<Vec<String>> = Vec::with_capacity(rows.len());
     for r in rows.iter() {
         let Value::List(fs) = r else {
-            return Err(format!(
-                "`{name}`: mỗi hàng phải là `list[str]`, được `{}`",
-                r.show()
+            return Ok(Err(format!("`{name}`: mỗi hàng phải là `list[str]`")));
+        };
+        let mut cap = Vec::with_capacity(fs.len());
+        for f in fs.iter() {
+            let Value::Str(s) = f else {
+                return Ok(Err(format!("`{name}`: field phải là `str`")));
+            };
+            cap.push(s.clone());
+        }
+        out.push(cap);
+    }
+    Ok(Ok(out))
+}
+
+fn hang(name: &str, v: &Value, span: Span) -> Result<Vec<Vec<String>>, Abort> {
+    let Value::List(rows) = v else {
+        return Err(loi_dich(
+            format!("`{name}`: đối số 1 cần `list[list[str]]`"),
+            span,
+            vis_diag::MsgId::ArgTypeMismatch,
+            [
+                name.to_string(),
+                "1".to_string(),
+                "list[list[str]]".to_string(),
+                v.show(),
+            ],
+        ));
+    };
+    let mut out: Vec<Vec<String>> = Vec::with_capacity(rows.len());
+    for r in rows.iter() {
+        let Value::List(fs) = r else {
+            return Err(loi_dich(
+                format!("`{name}`: mỗi hàng phải là `list[str]`"),
+                span,
+                vis_diag::MsgId::ArgTypeMismatch,
+                [
+                    name.to_string(),
+                    "1".to_string(),
+                    "list[str]".to_string(),
+                    r.show(),
+                ],
             ));
         };
         let mut cap = Vec::with_capacity(fs.len());
         for f in fs.iter() {
             let Value::Str(s) = f else {
-                return Err(format!(
-                    "`{name}`: field phải là `str`, được `{}`",
-                    f.show()
+                return Err(loi_dich(
+                    format!("`{name}`: field phải là `str`"),
+                    span,
+                    vis_diag::MsgId::ArgTypeMismatch,
+                    [
+                        name.to_string(),
+                        "1".to_string(),
+                        "str".to_string(),
+                        f.show(),
+                    ],
                 ));
             };
             cap.push(s.clone());
@@ -379,10 +435,6 @@ fn hang_kq(name: &str, v: &Value) -> Result<Vec<Vec<String>>, String> {
         out.push(cap);
     }
     Ok(out)
-}
-
-fn hang(name: &str, v: &Value, span: Span) -> Result<Vec<Vec<String>>, Abort> {
-    hang_kq(name, v).map_err(|m| loi(m, span))
 }
 
 #[cfg(test)]
