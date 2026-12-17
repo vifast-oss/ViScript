@@ -58,7 +58,7 @@ Tài liệu này trình bày sự đối chiếu có hệ thống giữa các kh
 | `JSON.parse` / `JSON.stringify` | `json.decode` / `json.encode` | Các hàm trả `Result`; cần xử lý bằng `match` hoặc `?`. |
 | `try/catch` | `Result[T, E]` + `match` / `?` | Lỗi nghiệp vụ được mô hình hóa bằng `Result`; `panic` là trap. |
 | `Promise` / `async` / `await` | `async fn` trả `Task[T]`; `await` / `spawn` | Gọi hàm async tạo tác vụ; thân hàm chỉ chạy khi `await` hoặc `spawn`. |
-| `setTimeout` | `time.sleep_ms(n)` | `sleep_ms` là đồng bộ; trong ngữ cảnh async, lời gọi không hợp lệ trả `Err`. |
+| `setTimeout` | `time.sleep_ms(n)` | `sleep_ms` chặn luồng hiện tại ngoài frame async; trong frame async được bật, nó nhường lịch hợp tác theo timer. |
 | `obj?.field` / `x ?? y` | `opt?.field` / `opt ?? y` | Chỉ áp dụng cho `Option`, không áp dụng cho `Result`. |
 
 ## Ví dụ đối chiếu

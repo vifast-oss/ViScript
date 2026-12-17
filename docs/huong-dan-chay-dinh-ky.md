@@ -84,8 +84,8 @@ Các điểm cần lưu ý khi triển khai:
 
 - `time.sleep_ms(60_000)` nghỉ sau khi công việc xong, đúng ngữ nghĩa fixed-delay.
 - `time.monotonic_ms()` không nhảy khi NTP chỉnh giờ; dùng hàm này để đo thời lượng, không dùng `now_ms`.
-- `sleep_ms` chỉ chạy đồng bộ; trong frame `async` hàm trả `Err` thay vì chặn bộ lập lịch.
-- **Một `await`/`spawn` trong `main` biến cả `main` thành frame async**; khi đó mọi `sleep_ms` trong `main` trả `Err`, kể cả lệnh đứng trước `await`. Vì vậy, vòng lặp scheduler nên giữ `main` đồng bộ.
+- `sleep_ms` chạy đồng bộ ngoài frame async; trong frame async được bật, `sleep_ms` nhường lịch hợp tác theo timer (không chặn worker). Với vòng lặp scheduler đơn giản, giữ `main` đồng bộ vẫn là cách dễ kiểm soát hơn.
+- **Một `await`/`spawn` trong `main` biến `main` thành ngữ cảnh async frame**. Khi chọn cách này, cần thiết kế vòng lặp theo mô hình async rõ ràng (không trộn giả định đồng bộ).
 - Nếu công việc kéo dài hơn 60 giây, chu kỳ thực tế sẽ dài hơn; khi cần giữ nhịp mốc, dùng fixed-rate ở mục tiếp theo.
 
 ### 2. Fixed-rate: giữ mốc, bù trễ có trần
@@ -250,7 +250,7 @@ rmdir /tmp/vis-job.lock
 - **Tính mốc bằng giờ địa phương**: `time.format_utc`/`parse_utc` là UTC; không cộng tay offset rồi lưu như mốc chuẩn. Lưu mili giây UTC và chỉ đổi khi hiển thị.
 - **Giới hạn `sleep_ms`**: `sleep_ms` quá 24 giờ (`86_400_000` ms) trả `Err`. Công việc dài hơn cần chia nhỏ hoặc dùng timer của hệ điều hành.
 - **Không kiểm tra kết quả `sleep_ms`**: lỗi bị nuốt có thể khiến vòng lặp quay nóng. Luôn `match` kết quả.
-- **Hành vi `sleep_ms` trong async**: `sleep_ms` chỉ chạy đồng bộ; trong frame `async` trả `Err`. Một `await`/`spawn` trong `main` biến cả `main` thành frame async, làm mọi `sleep_ms` trong `main` trả `Err`.
+- **Hành vi `sleep_ms` trong async**: ngoài frame async `sleep_ms` chặn luồng hiện tại; trong frame async được bật, `sleep_ms` nhường lịch hợp tác theo timer. Một `await`/`spawn` trong `main` đưa `main` vào ngữ cảnh async frame, nên cần chọn mô hình điều phối phù hợp.
 - **Khóa bằng tệp + `fs.exists`**: có khe hở TOCTOU giữa kiểm tra và tạo; `fs.mkdir` mới là thao tác nguyên tử phù hợp trong mô hình này.
 - **`fs.mkdir_all` không phải khóa**: khi đích đã tồn tại, `fs.mkdir_all` vẫn `Ok` (idempotent); chỉ `fs.mkdir` mới trả `Err` khi đã có và do đó phù hợp làm khóa.
 - **Không phá khóa theo `fs.modified`**: quan sát mtime không nguyên tử; hai worker có thể cùng thấy khóa "cũ" rồi cùng chạy. Chỉ dùng mtime để cảnh báo cho người vận hành, không dùng để quyết định phá khóa.

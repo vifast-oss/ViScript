@@ -513,7 +513,7 @@ Hướng dẫn thực hành tệp/đường dẫn/quyền: [`xu-ly-tep.md`](xu-l
 
 `time.now_ms()` là mili-giây từ epoch; `time.monotonic_ms()` chỉ tăng để đo khoảng (không nhảy khi chỉnh giờ), `time.monotonic_ns()` cùng mốc đơn điệu đơn vị nano-giây (đo micro-benchmark); `from_utc` dựng mốc; `format_utc`/`parse_utc`
 dùng ISO-8601; `format(ms, fmt)` in tuỳ biến (`%Y %m %d %H %M %S %f %%`); `parse_duration`/`format_duration` cho `1h30m`, `1h1m1s1ms`.
-`sleep_ms` chỉ chạy đồng bộ, frame async trả `Err` thay vì chặn scheduler.
+`sleep_ms` chạy đồng bộ ngoài frame async; trong frame async được bật, hàm nhường lịch hợp tác theo timer (không chặn scheduler). Giá trị âm hoặc vượt trần trả `Err`.
 
 ```python
 use std/time
