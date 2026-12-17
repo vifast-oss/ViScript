@@ -1,438 +1,356 @@
-# 04 — `async` / `await` / `spawn` và vì sao tên bản ghi bị mất khi lồng
+# Bài 04 — `async`, `await`, `spawn` và vấn đề mất tên bản ghi khi lồng biểu thức chờ
 
-**Mục tiêu của bài này (1 dòng):** Hiểu `await` và `spawn` bằng ẩn dụ nhà bếp, và vì sao `await` lồng trong bản ghi từng bị chối oan trước khi vá ở ST-515a (lát việc a của Đợt 2).
+## Mục tiêu học tập
 
-## Câu hỏi mở đầu
+Sau khi hoàn thành bài học này, người học có thể:
 
-Bạn vào quán phở gọi một tô. Có hai cách đợi món:
+- Phân biệt vai trò của `async`, `await` và `spawn` trong ViScript.
+- Giải thích vì sao giá trị nhận được ngay sau lời gọi hàm `async` là một `task` (tác vụ đang chờ kết quả), chưa phải kết quả cuối cùng.
+- Mô tả được ý nghĩa của "tên bản ghi" trong hệ kiểu và tác động của việc mất tên bản ghi.
+- Phân tích nguyên nhân khiến biểu thức `await` lồng trong literal bản ghi từng bị suy luận sai ở các phiên bản trước, và cách hành vi hiện tại của v0.8.0 xử lý các tình huống này.
+- Kiểm chứng bằng các ví dụ tối thiểu rằng trường hợp đúng được chấp nhận, còn trường hợp có lỗi kiểu thực sự vẫn bị từ chối.
 
-1. Đứng chờ tại quầy cho tới khi tô phở bưng ra. Trong lúc chờ, bạn không làm được việc gì khác.
-2. Lấy phiếu số rồi về bàn làm việc. Khi bếp xong, người ta gọi số của bạn, bạn quay lại lấy tô.
+## Điều kiện tiên quyết
 
-Cả hai cách đều ra tô phở. Nhưng “phiếu số” và “tô phở” là hai thứ khác nhau.
-Trong ViScript, nhầm phiếu với món ăn là một lỗi kiểu. Bài này dạy bạn phân biệt.
-Vậy làm sao phân biệt phiếu với món ăn khi cả hai đều do cùng một hàm tạo ra?
+Người học nên chuẩn bị trước các kiến thức sau:
 
-## 1. Ba chữ: `async`, `await`, `spawn`
+- Cú pháp cơ bản của ViScript: khai báo hàm bằng `fn`, biến bằng `let`, in bằng `print`.
+- Khái niệm kiểu dữ liệu cơ bản: `int`, `str`, `list[...]`, `map[...]`.
+- Khái niệm bản ghi (record) và cách khai báo kiểu bằng `type`.
+- Hiểu biết sơ bộ về `Result[T, E]` (giá trị thành công `Ok(...)` hoặc lỗi `Err(...)`).
+- Đã cài đặt và chạy được công cụ `vis` ở phiên bản v0.8.0.
 
-### Ẩn dụ đời thường
+## Nội dung cốt lõi
 
-Quán phở có ba nhân vật:
+### 1. Ba khái niệm: `async`, `await`, `spawn`
 
-- Đầu bếp: người nấu món. Món chưa xong ngay được.
-- Phiếu số: tờ giấy ghi “món của bạn đang nấu”.
-- Người trực quầy: người nhận phiếu và gọi bạn khi món xong.
+Trong ViScript, một hàm được đánh dấu `async` không trả ngay kết quả cuối cùng tại thời điểm gọi. Thay vào đó, lời gọi hàm tạo ra một tác vụ và cho người gọi một giá trị kiểu `task[T]`, trong đó `T` là kiểu kết quả được khai báo.
 
-`async` nói rằng món này do đầu bếp nấu, chưa trao ngay.
-`spawn` là việc giao món cho bếp và cầm phiếu về.
-`await` là việc đứng ở quầy đợi đúng phiếu đó xong.
-Phiếu hẹn đó gọi là **task** (đọc là “tách”, nghĩa là việc đã giao cho bếp, chưa có kết quả).
-
-### Sơ đồ
-
-```
-   gọi hàm async        bếp sau               phiếu task
-   ─────────────>   ┌─────────────┐   ─────>  [ task[int] ]
-                    │ đang nấu    │                 │
-                    └─────────────┘                 │ await
-                                                    v
-                                              kết quả thật: 3
-```
-
-### Bảng đối chiếu
-
-| Chữ | Đọc là | Nghĩa nhà bếp | Trong code |
-|---|---|---|---|
-| `async` | “a-sinh” | Món này nấu ở bếp sau | Hàm trả về task, chưa trả kết quả thật |
-| `await` | “a-quây” | Đứng ở quầy đợi món | Đợi task xong, lấy kết quả thật |
-| `spawn` | “xpôn” | Giao món cho bếp, cầm phiếu về | Chạy nền, nhận task ngay |
-
-### Mã ViScript
-
-```vis
-async fn cong(a: int, b: int) -> int:   # hàm async: bếp sau, trả task[int]
-    a + b                                # ruột là tổng, nhưng chưa trao ngay
-
-let t = cong(1, 2)                       # gọi hàm async: nhận phiếu t, chưa có số 3
-print(await t)                           # await t: đợi phiếu xong, in ra 3
-```
-
-Dòng 1 ghi `async` trước `fn`. Kiểu trả thật vẫn ghi là `int`, nhưng lúc gọi bạn nhận `task[int]` trước.
-Dòng 3: `cong(1, 2)` chạy ở bếp sau. Biến `t` lúc này là phiếu, chưa phải số `3`.
-Dòng 4: `await t` là đứng chờ tại quầy. Phiếu xong thì lấy số `3` ra in.
-
-**Tự kiểm tra:** Sau `let t = cong(1, 2)`, biến `t` là số `3` hay là phiếu `task[int]`?
-
-## 2. `task` là phiếu hẹn
-
-### Ẩn dụ đời thường
-
-Phiếu số ở quán phở không phải tô phở.
-Bạn có thể cầm phiếu đi loanh quanh, đưa cho người khác, hoặc cất vào túi.
-Chỉ khi quay lại quầy và đưa phiếu, bạn mới nhận được món ăn thật.
-
-### Sơ đồ
-
-```
-   task[int]                         int
-   ┌──────────────┐                ┌──────────┐
-   │ phiếu hẹn    │   await/join   │ số 3     │
-   │ "sẽ có int"  │ ─────────────> │ kết quả  │
-   └──────────────┘                └──────────┘
-        chưa có giá trị                có giá trị
-```
-
-### Bảng đối chiếu
-
-| | `task[int]` | `int` |
+| Từ khóa | Vai trò | Giá trị liên quan |
 |---|---|---|
-| Là gì | Phiếu hẹn | Kết quả thật |
-| Có số chưa? | Chưa | Rồi |
-| Muốn lấy số phải làm gì? | `await` | Dùng trực tiếp |
-| Ví dụ | `let t = cong(1, 2)` | `await t` |
+| `async` | Đánh dấu hàm chạy dưới dạng tác vụ bất đồng bộ | Lời gọi hàm trả về `task[T]` |
+| `await` | Chờ một `task[T]` hoàn tất và lấy kết quả | Biểu thức cho giá trị kiểu `T` |
+| `spawn` | Khởi chạy một lời gọi hàm bất đồng bộ ở nền và nhận tác vụ ngay | Biểu thức cho giá trị kiểu `task[T]` |
 
-### Mã ViScript
+Có thể hình dung `task[T]` như một "phiếu hẹn": phiếu xác nhận công việc đã được giao, nhưng chưa phải kết quả. Chỉ khi `await` phiếu đó, chương trình mới nhận được giá trị thực.
+
+```text
+lời gọi hàm async  -->  tạo tác vụ nền  -->  task[int] (phiếu hẹn)
+                                                  |
+                                                await
+                                                  v
+                                            int (kết quả thực)
+```
+
+Điểm cần lưu ý: `task[T]` và `T` là hai kiểu khác nhau. Nếu một ngữ cảnh yêu cầu `int` nhưng nhận được `task[int]`, chương trình sẽ sai kiểu; cần dùng `await` để lấy `int`.
+
+### 2. Tác vụ (`task`) là giá trị có thể giữ lại
+
+Vì `task[T]` là một giá trị, chương trình có thể gán nó cho biến, truyền đi, hoặc tạm thời không sử dụng. Việc `spawn` một tác vụ không đồng nghĩa với việc chờ tác vụ đó hoàn tất ngay lập tức.
 
 ```vis
-async fn viec(n: int) -> int:    # việc ở bếp sau: in n rồi trả n
-    print("viec {n}")            # in chữ có chèn số n bằng dấu ngoặc nhọn
-    n                            # trả n làm kết quả của task
+async fn viec(n: int) -> int:
+    print("viec {n}")
+    n
 
-fn dat_hang() -> int:                  # hàm thường, không phải async
-    let t = spawn viec(9)              # giao bếp chạy nền, cầm phiếu t
-    let _ = t                          # bỏ phiếu vào hộp tên gạch dưới, ý là bỏ qua
-    0                                  # trả 0 ngay, không đợi bếp xong
+fn dat_hang() -> int:
+    let t = spawn viec(9)
+    let _ = t
+    0
 
 let z = dat_hang()
-print("xong dat")                      # in trước
+print("xong dat")
 ```
 
-Kết quả chạy đoạn trên là:
+Kết quả quan sát được:
 
-```
+```text
 xong dat
 viec 9
 ```
 
-`spawn viec(9)` trả phiếu ngay, nên `dat_hang()` trả `0` trước khi bếp in.
-Việc ở bếp có thể xong sau khi hàm đã trả.
-`let _ = t` nghĩa là “tôi biết có phiếu nhưng không dùng tới”.
+Giải thích: `spawn viec(9)` trả về tác vụ ngay, nên hàm `dat_hang()` có thể trả `0` trước khi tác vụ nền in ra `viec 9`. Biểu thức `let _ = t` thể hiện rằng người lập trình cố ý không dùng tiếp tác vụ đó.
 
-**Tự kiểm tra:** Vì sao `xong dat` in trước `viec 9`, dù `viec` được gọi trước?
+### 3. Bản ghi và tên bản ghi
 
-## 3. Bản ghi và tên bản ghi
-
-### Ẩn dụ đời thường
-
-Một chiếc tủ có nhiều ngăn, mỗi ngăn dán tên: “áo”, “quần”, “giày”.
-Ngoài cửa tủ còn có một tấm biển ghi tên chiếc tủ: “Tủ của An”.
-Tên chiếc tủ rất quan trọng: nếu mất biển, người chuyển nhà không biết đây là tủ của ai.
-
-### Sơ đồ
-
-```
-   Outer
-   ┌──────────────────────────────────┐
-   │ xs: list[Inner]                  │
-   │   ┌────────────────────────────┐ │
-   │   │ Inner                      │ │
-   │   │   v: Result[int, str]      │ │
-   │   └────────────────────────────┘ │
-   └──────────────────────────────────┘
-
-   có tên:  Outer(xs: [Inner(v: Err(e))])
-   mất tên: {xs: [{v: Err(e)}]}
-```
-
-### Bảng đối chiếu
-
-| Đời thường | Trong ViScript |
-|---|---|
-| Tấm biển tên chiếc tủ | Tên bản ghi: `Inner`, `Outer` |
-| Ngăn có tên trong tủ | Trường của bản ghi: `v`, `xs` |
-| Mất biển tên | In ra `{v: ...}` thay vì `Inner(v: ...)` |
-
-### Mã ViScript
+Bản ghi là kiểu dữ liệu có các trường được đặt tên. Khi khai báo bằng `type`, tên kiểu (ví dụ `Inner`, `Outer`) không chỉ phục vụ việc hiển thị; nó còn là thông tin kiểu mà trình biên dịch dùng để suy luận, kiểm tra và chọn hành vi phù hợp.
 
 ```vis
-type Inner:                        # hộp trong, một ngăn v là Result
+type Inner:
     v: Result[int, str]
-type Outer:                        # hộp ngoài, một ngăn xs là danh sách Inner
+
+type Outer:
+    xs: list[Inner]
+```
+
+Một giá trị có tên kiểu đầy đủ có thể được in dưới dạng:
+
+```text
+Outer(xs: [Inner(v: Err(e))])
+```
+
+Nếu tên bản ghi bị mất trong quá trình suy luận kiểu, biểu diễn có thể thoái hóa thành dạng không có tên kiểu, ví dụ `{xs: [{v: Err(e)}]}`. Đây không chỉ là khác biệt về hình thức hiển thị: mất tên bản ghi đồng nghĩa với việc thông tin kiểu bị hỏng, có thể dẫn tới chẩn đoán sai hoặc hành vi sai.
+
+### 4. Trường hợp khó: `await` lồng trong literal bản ghi
+
+Xét tình huống bản ghi ngoài chứa danh sách các bản ghi trong, và trường của bản ghi trong được khởi tạo bằng một biểu thức `await`:
+
+```vis
+type Inner:
+    v: Result[int, str]
+
+type Outer:
     xs: list[Inner]
 
-async fn tao() -> Result[int, str]:  # việc bếp sau trả Result
-    Err("e")                         # trả lỗi e, ô Ok ảo chờ int như Bài 03
+async fn tao() -> Result[int, str]:
+    Err("e")
 
-fn main():
-    let o: Outer = {xs: [{v: await tao()}]}  # hộp ngoài chứa danh sách chứa hộp trong
-    print(o)                         # kỳ vọng: Outer(xs: [Inner(v: Err(e))])
-```
-
-**Bản ghi** (*record*, đọc là “ri-cốt”) là hộp nhiều ngăn có tên.
-**Tên bản ghi** (*record name*) là tên kiểu như `Inner`, `Outer`.
-Tên này là “căn cước” của hộp: máy dùng nó để gọi đúng hàm in và đúng hành vi của hộp.
-
-**Tự kiểm tra:** Mất tên bản ghi thì chỉ mất chữ khi in, hay còn hậu quả khác?
-
-## 4. `await` lồng: chuyện gì khó?
-
-### Ẩn dụ đời thường
-
-Bạn gửi một hộp quà, trong hộp có một hộp nhỏ hơn, trong hộp nhỏ có phiếu hẹn món ăn.
-Người nhận mở hộp lớn, thấy hộp nhỏ, rồi thấy phiếu. Muốn biết món gì, người đó phải đọc được phiếu.
-Nếu người trực quầy chưa học chữ trên phiếu, cả dây chuyền bị tắc.
-
-### Sơ đồ
-
-```
-   lớp 1:  Outer            ← vỏ ngoài, sạch
-              │
-   lớp 2:  xs: list         ← danh sách
-              │
-   lớp 3:  Inner            ← hộp trong, cần tên
-              │
-   lớp 4:  v: Result        ← chứa await tao()
-              │
-              └─ {error} ẩn bên trong
-```
-
-### Mã ViScript
-
-Đoạn dưới đây chỉ là phần thân, dùng lại các kiểu `Inner`, `Outer` và hàm `tao()` ở mục 3. Muốn chạy thử, bạn chép thêm phần khai báo đó vào cùng một tệp.
-
-```vis
-# (tiếp nối các kiểu Inner, Outer, tao() ở mục 3)
 fn main():
     let o: Outer = {xs: [{v: await tao()}]}
-    print(o)      # in: Outer(xs: [Inner(v: Err(e))])
+    print(o)
 ```
 
-Đọc từ ngoài vào trong:
+Chương trình trên hợp lệ về mặt kiểu: `tao()` trả `task[Result[int, str]]`, nên `await tao()` cho `Result[int, str]`, phù hợp với trường `v` của `Inner`.
 
-1. `Outer` là hộp ngoài có ngăn `xs`.
-2. `xs` là `list[Inner]`, một danh sách hộp trong.
-3. `{v: await tao()}` là một hộp trong chưa ghi tên. Tên của nó phải tự suy là `Inner` từ chỗ chứa.
-4. `await tao()` là lấy kết quả thật từ bếp sau.
+Tuy nhiên, đây là tình huống khó cho quá trình suy luận kiểu vì có nhiều lớp lồng nhau:
 
-Chỗ khó nằm ở bước 3 và 4: thầy phải hiểu `await` để biết hộp trong có kiểu gì, rồi mới gán được tên `Inner`.
+1. `Outer` chứa trường `xs`.
+2. `xs` có kiểu `list[Inner]`.
+3. Phần tử `{v: await tao()}` là literal bản ghi chưa ghi tên; tên `Inner` phải được suy ra từ ngữ cảnh chứa nó.
+4. Giá trị của trường `v` lại đến từ `await`, nên bộ suy luận phải hiểu kiểu của biểu thức `await` trước khi xác định bản ghi trong.
 
-**Tự kiểm tra:** Trong ví dụ trên, hộp nào là hộp ngoài, hộp nào là hộp trong?
+Trước v0.8.0, có hai nguyên nhân kỹ thuật khiến trường hợp này bị xử lý sai:
 
-## 5. Vì sao từng bị chối oan (nợ #243)
+- Bộ hạ mã (bước chuyển biểu thức nguồn sang dạng trung gian để kiểm tra/chạy) chưa xử lý đầy đủ biểu thức `await` ở vị trí này, nên không suy ra được kiểu thực của trường; bản ghi trong bị mất tên kiểu.
+- Cổng kiểm tra kiểu cuối cùng chỉ xét lớp ngoài, không duyệt đệ quy vào các phần tử bên trong container literal (như `list` hoặc `map`). Vì vậy, lỗi kiểu ẩn bên trong có thể bị bỏ lọt hoặc khiến cả biểu thức ngoài bị chối bỏ oan.
 
-### Ẩn dụ đời thường
+Hệ quả là một chương trình đúng có thể bị báo lỗi kiểu oan, trong khi mục tiêu đúng phải là: giữ tên `Inner` và chấp nhận chương trình.
 
-Có hai người cùng làm hỏng việc:
+### 5. Hành vi của v0.8.0
 
-1. Người trực quầy chưa học chữ `await` trên phiếu. Khách đưa phiếu, người đó lắc đầu: “không đọc được”.
-2. Bác bảo vệ ở cửa cuối chỉ nhìn vỏ hộp ngoài. Thấy vỏ sạch thì cho qua, không mở hộp trong ra xem.
+Ở v0.8.0, hành vi đã được điều chỉnh theo ba hướng:
 
-Một người không đọc được phiếu, một người không chịu mở hộp. Kết quả là hộp trong mất tên, và chương trình đúng bị chối oan.
+1. Bộ hạ mã hiểu biểu thức `await` khi suy luận kiểu cho literal bản ghi, nhờ đó lấy được kiểu kết quả thực bên trong `task`.
+2. Cổng kiểm tra kiểu cuối cùng duyệt đệ quy vào các container literal (`list`, `map`) để kiểm tra từng phần tử/giá trị bên trong.
+3. Container rỗng như `[]` vẫn được xem là trường hợp chưa có phần tử cần kiểm tra, nên không bị chối bỏ oan chỉ vì chưa có thông tin kiểu cụ thể từ phần tử.
 
-### Sơ đồ
+Do đó, các trường hợp `await` lồng trong `list` hoặc `map` được suy luận đúng tên bản ghi. Đồng thời, trường hợp thực sự có lỗi kiểu vẫn tiếp tục bị chẩn đoán.
 
-```
-   Lỗi lớp 1: hạ mã chưa hiểu await
-        │
-        └─> hộp trong mất tên Inner, kiểu ruột thành {error}
-                    │
-   Lỗi lớp 2: cổng chỉ nhìn lớp ngoài
-        │
-        └─> không thấy {error} bên trong
-             ├─ đường A: bỏ lọt (sai lặng)
-             └─ đường B: chối cả hộp (chối oan)
-```
+## Ví dụ minh hoạ
 
-### Mã ViScript
+### Ví dụ 1 — Gọi hàm `async` và chờ kết quả
 
 ```vis
-# Trước khi vá, đoạn này bị chối oan bằng VS0412 dù hoàn toàn đúng:
+async fn cong(a: int, b: int) -> int:
+    a + b
+
+let t = cong(1, 2)
+print(await t)
+```
+
+Kết quả mong đợi:
+
+```text
+3
+```
+
+Nhận xét: `t` có kiểu `task[int]`; `await t` cho giá trị `int`.
+
+### Ví dụ 2 — `spawn` tạo tác vụ nền
+
+```vis
+async fn viec(n: int) -> int:
+    print("viec {n}")
+    n
+
+fn dat_hang() -> int:
+    let t = spawn viec(9)
+    let _ = t
+    0
+
+let z = dat_hang()
+print("xong dat")
+```
+
+Kết quả mong đợi:
+
+```text
+xong dat
+viec 9
+```
+
+Nhận xét: việc hoàn tất của tác vụ nền có thể diễn ra sau khi hàm gọi đã trả về.
+
+### Ví dụ 3 — `await` lồng trong bản ghi chứa `list`
+
+```vis
+type Inner:
+    v: Result[int, str]
+
+type Outer:
+    xs: list[Inner]
+
+async fn tao() -> Result[int, str]:
+    Err("e")
+
 fn main():
     let o: Outer = {xs: [{v: await tao()}]}
-    print(o)      # đáng lẽ in Outer(xs: [Inner(v: Err(e))])
+    print(o)
 ```
 
-**Hạ mã** (*lower*, đọc là “lau-ơ”) là bước dịch mã nguồn thành dạng máy dễ chạy.
-Phần hạ mã phụ trách trả lời: “chỗ này là kiểu gì, tên bản ghi là gì?”.
-Trước khi vá, phần này chưa học phép `await`, nên gặp `await tao()` là trả lời “không biết”.
-Không biết thì hộp trong mất tên `Inner`.
+Kết quả mong đợi:
 
-Lớp thứ hai là cổng kiểu-cuối ở Bài 03.
-Cổng chỉ kiểm lớp ngoài cùng. Gặp hộp ngoài `Outer` sạch, nó tưởng xong việc.
-Nhưng bên trong danh sách còn hộp trong mang `{error}`. Cổng không **đệ quy** (đọc là “đề-quy”, nghĩa là tự gọi lại chính nó để chui vào từng lớp) nên hoặc bỏ lọt, hoặc chối cả hộp oan.
-
-Đó là nợ **#243**, đã vá ở **ST-515a**.
-
-**Tự kiểm tra:** Lỗi nằm ở lớp ngoài cùng hay lớp bên trong?
-
-## 6. Sau khi vá: ba việc được sửa
-
-### Ẩn dụ đời thường
-
-Sau buổi họp, quán phở sửa ba thứ:
-
-1. Dạy người trực quầy đọc chữ `await` trên phiếu.
-2. Dạy bác bảo vệ mở từng lớp hộp ra kiểm.
-3. Dặn bác: hộp rỗng thì tha, đừng bắt khách điền lại.
-
-### Sơ đồ
-
-```
-   ST-515a
-     ├─ hạ mã học await: bóc task ra lấy kiểu thật
-     ├─ cổng đệ quy vào literal container (container viết trực tiếp như list, map): kiểm từng phần tử
-     └─ guard rỗng: [] vẫn được tha như ô ảo
+```text
+Outer(xs: [Inner(v: Err(e))])
 ```
 
-### Mã ViScript
+Nhận xét: tên bản ghi `Inner` được giữ nguyên, và giá trị `Err("e")` có kiểu phù hợp với `Result[int, str]`.
+
+### Ví dụ 4 — `await` lồng trong bản ghi chứa `map`
 
 ```vis
-# Ca qua map (bảng tra theo khoá chữ)
+type Inner:
+    v: Result[int, str]
+
 type Outer2:
     m: map[str, Inner]
 
+async fn tao() -> Result[int, str]:
+    Err("e")
+
 fn main():
-    let o: Outer2 = {m: {"k": {v: await tao()}}}  # await lồng qua map
-    print(o)      # in: Outer2(m: {"k": Inner(v: Err(e))})
+    let o: Outer2 = {m: {"k": {v: await tao()}}}
+    print(o)
 ```
 
-Ba thay đổi trên giúp ca đúng giữ được tên `Inner` và qua cổng.
-Ca qua `map` cũng được vá, vì cổng biết chui vào từng giá trị của bảng.
+Kết quả mong đợi:
+
+```text
+Outer2(m: {"k": Inner(v: Err(e))})
+```
+
+Nhận xét: việc kiểm tra kiểu duyệt vào giá trị bên trong `map`, nên bản ghi lồng vẫn được suy luận đúng.
+
+### Ví dụ 5 — `await spawn` lồng trong bản ghi
 
 ```vis
-# (tiếp nối Inner, Outer, tao() ở mục 3)
-# Ca anh em: danh sách rỗng bên cạnh vẫn được tha
+type Inner:
+    v: Result[int, str]
+
+type Outer:
+    xs: list[Inner]
+
+async fn tao() -> Result[int, str]:
+    Err("e")
+
+fn main():
+    let o: Outer = {xs: [{v: await spawn tao()}]}
+    print(o)
+```
+
+Kết quả mong đợi:
+
+```text
+Outer(xs: [Inner(v: Err(e))])
+```
+
+Nhận xét: `spawn tao()` tạo `task[Result[int, str]]`; `await` lấy `Result[int, str]` từ tác vụ đó. Ở v0.8.0, đường suy luận này được xử lý tương tự trường hợp `await tao()`.
+
+### Ví dụ 6 — Danh sách rỗng bên cạnh phần tử hợp lệ
+
+```vis
+type Inner:
+    v: Result[int, str]
+
 type Outer3:
     xs: list[Inner]
     inner: Inner
 
+async fn tao() -> Result[int, str]:
+    Err("e")
+
 fn main():
     let o: Outer3 = {xs: [], inner: {v: await tao()}}
-    print(o)      # in: Outer3(xs: [], inner: Inner(v: Err(e)))
+    print(o)
 ```
 
-Danh sách rỗng `[]` không có phần tử nào bẩn, nên guard rỗng tha.
-Hộp `inner` vẫn giữ được tên `Inner` nhờ phần hạ mã đã học `await`.
+Kết quả mong đợi:
 
-**Bảng đối chiếu trước và sau:**
-
-| Tình huống | Trước ST-515a | Sau ST-515a |
-|---|---|---|
-| `await` trong bản ghi lồng list | Mất tên `Inner`, `VS0412` oan | Giữ tên, in đúng |
-| `await` trong map | Mất tên | Giữ tên |
-| Danh sách rỗng bên cạnh | Có thể bị phạt oan | Guard rỗng tha |
-| Phần tử bẩn thật | Có thể lọt | Vẫn bị chặn |
-
-**Tự kiểm tra:** Sau khi vá, `await` lồng trong `map` có được xử lý không?
-
-## 7. `await spawn` lồng thì sao?
-
-### Ẩn dụ đời thường
-
-Bạn giao món cho bếp sau, cầm phiếu, rồi đứng ngay tại quầy đợi phiếu đó.
-Hai việc dính nhau: “giao cho bếp” và “đợi đúng phiếu vừa giao”.
-Kết quả vẫn là tô phở, nhưng đường đi có thêm một bước.
-
-### Sơ đồ
-
-```
-   await spawn tao()
-        │      │
-        │      └─ spawn: giao cho bếp, nhận phiếu
-        └──────── await: đợi chính phiếu đó
-                        │
-                        v
-                  kết quả thật
+```text
+Outer3(xs: [], inner: Inner(v: Err(e)))
 ```
 
-### Mã ViScript
+Nhận xét: `[]` là container rỗng, không chứa phần tử sai kiểu; do đó không bị coi là lỗi.
+
+### Ví dụ 7 — Lỗi kiểu thực sự vẫn bị chẩn đoán
 
 ```vis
-# (tiếp nối Inner, Outer, tao() ở mục 3)
+type Inner:
+    v: Result[int, str]
+
+type Outer:
+    xs: list[Inner]
+
+async fn tao() -> Result[int, str]:
+    Err("e")
+
 fn main():
-    let o: Outer = {xs: [{v: await spawn tao()}]}  # giao bếp nền rồi đợi phiếu
-    print(o)      # vẫn in: Outer(xs: [Inner(v: Err(e))])
-```
-
-Trước khi vá, `spawn` cũng làm mất tên hộp trong giống `await` trực tiếp.
-**ST-515c** vá thêm ca này: hạ mã học nhánh `Spawn`, bọc kiểu `Task[ret]` (task chứa kiểu trả về `ret`) giống như lời gọi hàm.
-Sau khi vá, hai đường `await tao()` và `await spawn tao()` cho cùng một tên `Inner`.
-
-**Tự kiểm tra:** `await spawn tao()` đọc bằng tiếng nhà bếp là gì?
-
-## 8. Vá không có nghĩa là tha hết
-
-### Ẩn dụ đời thường
-
-Bác bảo vệ được dạy mở hộp ra kiểm. Nhưng nếu trong hộp có quả thối thật, bác vẫn phải giữ lại.
-Mở hộp để kiểm tốt hơn, không phải để bỏ qua mọi thứ.
-
-### Sơ đồ
-
-```
-   {xs: [{v: await tao()}, {v: h("s")}]}
-                              │
-                              └─ phần tử bẩn thật
-                                        │
-                                        v
-                                   VS0412
-```
-
-### Mã ViScript
-
-```vis
-# (tiếp nối Inner, Outer, tao() ở mục 3)
-fn main():
-    let h = fn(x): Ok(x)                    # hàm chưa chú thích như Bài 01
+    let h = fn(x): Ok(x)
     let o: Outer = {xs: [{v: await tao()}, {v: h("s")}]}
-    print(o)                                 # bị chặn VS0412
+    print(o)
 ```
 
-Phần tử thứ hai mang ruột còn `{error}` trong ô cần `int`, nên bị chặn.
-Ca bẩn bị chặn là đúng.
-Vá lỗi chối oan không có nghĩa là tha hết. Bẩn thật vẫn bị giữ ở cửa.
+Kết quả mong đợi: chương trình bị từ chối bởi chẩn đoán kiểu (mã `VS0412`).
 
-**Tự kiểm tra:** Sau ST-515a, một danh sách có cả `await` đúng lẫn `h("s")` sai thì kết quả thế nào?
+Nhận xét: phần tử đầu hợp lệ, nhưng phần tử thứ hai tạo ra giá trị có thành phần kiểu chưa xác định theo cách không tương thích với ngữ cảnh `Result[int, str]`. Việc sửa lỗi chối oan cho `await` lồng không làm mất khả năng phát hiện lỗi kiểu thực sự.
 
-## Hay bị hiểu nhầm
+## Bài tập/kiểm chứng
 
-1. **“`await` và `spawn` là hai tên của cùng một việc.”** Sai. `spawn` là giao việc nền, cầm phiếu. `await` là đứng đợi phiếu đó xong.
-2. **“Mất tên bản ghi chỉ là mất chữ khi in, không sao.”** Sai. Tên bản ghi là căn cước. Mất tên thì máy gọi sai hàm in hoặc hành vi, nặng hơn là bị chối oan cả chương trình đúng.
-3. **“Vá lỗi chối oan nghĩa là tha mọi `await` lồng.”** Sai. Ca bẩn trong cùng danh sách vẫn bị `VS0412`. Vá chỉ giúp ca đúng giữ được tên và qua cổng.
+### Bài tập 1
 
-## Nhớ nhanh 3 ý
+Cho đoạn mã:
 
-```
-┌─ NHỚ NHANH 3 Ý ──────────────────────────────────────────
-│ 1. async trả task (phiếu); await đợi phiếu; spawn giao việc nền.
-│ 2. Bản ghi có tên kiểu là căn cước; mất tên là mất đường gọi hàm.
-│ 3. await lồng từng mất tên vì hạ mã chưa hiểu await + cổng không đệ quy;
-│    ST-515a vá, ST-515c vá thêm await spawn.
-└──────────────────────────────────────────────────────────
+```vis
+async fn cong(a: int, b: int) -> int:
+    a + b
+
+let t = cong(1, 2)
 ```
 
-## Bài tập nhỏ — tự trả lời trước khi xem đáp án
+Hãy xác định kiểu của `t` và biểu thức cần dùng để nhận giá trị `3`.
 
-**Câu 1.** Trong `let t = cong(1, 2)` với `cong` là `async`, biến `t` là số `3` hay là phiếu task? Vì sao?
+### Bài tập 2
 
-**Câu 2.** `await spawn tao()` đọc bằng tiếng nhà bếp là gì?
+Giải thích sự khác nhau giữa `spawn viec(9)` và `await viec(9)` về thời điểm nhận kết quả và thời điểm chương trình tiếp tục.
 
-**Câu 3.** Vì sao danh sách `[]` anh em bên cạnh `{v: await tao()}` trong cùng bản ghi không bị phạt oan?
+### Bài tập 3
 
-### Đáp án
+Vì sao tên bản ghi (như `Inner`, `Outer`) không nên bị xem là chi tiết chỉ dành cho việc in đẹp?
 
-**Đáp án 1.** Là phiếu `task[int]`. Hàm `async` trả phiếu trước, kết quả thật `3` chỉ có sau khi `await t`.
+### Bài tập 4
 
-**Đáp án 2.** “Giao việc cho bếp sau chạy nền, rồi đứng tại quầy đợi đúng phiếu đó xong luôn.”
+Chạy lại Ví dụ 3 và Ví dụ 4 bằng `vis` v0.8.0. Quan sát xem tên bản ghi có được giữ nguyên trong kết quả in hay không.
 
-**Đáp án 3.** Vì `[]` là ô ảo từ rỗng như Bài 03. Cổng có guard rỗng tha riêng cho ô này, nên nó không bị tính là bẩn thật.
+### Bài tập 5
 
-## Phần này dùng ở đâu trong dự án ViScript thật
+Chạy Ví dụ 7 và xác nhận rằng trình biên dịch vẫn báo lỗi kiểu. Nêu lý do vì sao đây là hành vi đúng.
 
-- `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs:641` — `ret_await_long_243`, ca `Outer{xs: [{v: await tao()}]}` in đúng tên `Inner`, kèm ca map, ca anh em và ca bẩn.
-- `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs:751` — `ret_spawn_long_244`, ca `await spawn tao()` lồng qua list, qua `Some` (đọc là “xâm”, nghĩa là có giá trị), qua map.
-- `test/sem/async/await-co-ban.vis` — ví dụ `await t` cơ bản ở mục 1.
-- `test/sem/async/spawn-trong-ham.vis` — ví dụ `spawn` giao việc nền ở mục 2.
-- `crates/vis-types/src/tyck/hop_phantom.rs` — nơi cổng học cách đệ quy ô ảo vào container viết trực tiếp (list, map).
+### Gợi ý đáp án
 
-`await` lồng đã thông. Bài sau gặp một “ô ảo” khác nằm ngay trên biến: nhãn dán lên biến trích từ mẫu chưa suy. Tên kỹ thuật là `pat_err_sym` ở Bài 05.
+- Bài tập 1: `t` có kiểu `task[int]`; cần dùng `await t`.
+- Bài tập 2: `spawn viec(9)` trả về `task` ngay và cho phép chương trình tiếp tục; `await viec(9)` chờ tác vụ hoàn tất rồi mới cho kết quả `int`.
+- Bài tập 3: tên bản ghi mang thông tin kiểu dùng cho suy luận/kiểm tra; mất tên có thể làm hỏng quá trình suy luận hoặc gây chẩn đoán sai.
+- Bài tập 4: kết quả mong đợi là `Outer(xs: [Inner(v: Err(e))])` và `Outer2(m: {"k": Inner(v: Err(e))})`.
+- Bài tập 5: chương trình phải bị từ chối với `VS0412` vì có phần tử chứa lỗi kiểu thực sự, không phải vì `await`.
+
+## Tham chiếu
+
+- Tệp ví dụ trong mã nguồn:
+  - `test/sem/async/await-co-ban.vis`
+  - `test/sem/async/spawn-trong-ham.vis`
+- Ca kiểm thử hồi quy liên quan đến `await`/`spawn` lồng trong literal bản ghi:
+  - `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs` (các ca `ret_await_long_243` và `ret_spawn_long_244`)
+- Mã nguồn xử lý kiểm tra kiểu cho container literal:
+  - `crates/vis-types/src/tyck/hop_phantom.rs`
+
+Ghi chú: các đường dẫn trên phản ánh cấu trúc mã nguồn của ViScript v0.8.0 tại thời điểm viết bài.
