@@ -222,7 +222,7 @@ impl<'a> Interp<'a> {
             tens.push(
                 self.symbols
                     .name_of(*sym)
-                    .ok_or_else(|| Abort::Trap(Trap::new(RT, "tham số closure không tên", span)))?
+                    .ok_or_else(|| Abort::Trap(Trap::mau(RT, "t0600", span, &[])))?
                     .to_string(),
             );
         }
@@ -231,17 +231,19 @@ impl<'a> Interp<'a> {
         }
         for (n, _) in &named {
             if !tens.iter().any(|t| t == n) {
-                return Err(Abort::Trap(Trap::new(
+                return Err(Abort::Trap(Trap::mau(
                     RT,
-                    format!("closure không có tham số `{n}`"),
+                    "t0581",
                     span,
+                    std::slice::from_ref(&(n).to_string()),
                 )));
             }
             if tens.iter().take(pos.len()).any(|t| t == n) {
-                return Err(Abort::Trap(Trap::new(
+                return Err(Abort::Trap(Trap::mau(
                     RT,
-                    format!("tham số `{n}` vừa truyền vị trí vừa truyền tên"),
+                    "t0601",
                     span,
+                    std::slice::from_ref(&(n).to_string()),
                 )));
             }
         }
@@ -252,10 +254,11 @@ impl<'a> Interp<'a> {
             } else if let Some((_, v)) = named.iter().find(|(n, _)| n == ten) {
                 out.push(v.clone());
             } else {
-                return Err(Abort::Trap(Trap::new(
+                return Err(Abort::Trap(Trap::mau(
                     RT,
-                    format!("thiếu đối số `{ten}` của closure"),
+                    "t0582",
                     span,
+                    std::slice::from_ref(&(ten).to_string()),
                 )));
             }
         }
@@ -266,13 +269,11 @@ impl<'a> Interp<'a> {
         self.depth += 1;
         if self.depth > MAX_CALL_DEPTH {
             self.depth -= 1;
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!(
-                    "gọi hàm quá sâu (>{} khung) — đệ quy không có điểm dừng?",
-                    MAX_CALL_DEPTH
-                ),
+                "t0602",
                 span,
+                std::slice::from_ref(&(MAX_CALL_DEPTH).to_string()),
             )));
         }
         self.fn_depth += 1;
@@ -359,13 +360,11 @@ impl<'a> Interp<'a> {
         self.depth += 1;
         if self.depth > MAX_CALL_DEPTH {
             self.depth -= 1;
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!(
-                    "gọi hàm quá sâu (>{} khung) — đệ quy không có điểm dừng?",
-                    MAX_CALL_DEPTH
-                ),
+                "t0602",
                 span,
+                std::slice::from_ref(&(MAX_CALL_DEPTH).to_string()),
             )));
         }
         self.fn_depth += 1;
@@ -459,10 +458,11 @@ impl<'a> Interp<'a> {
                 None => match &p.default {
                     Some(d) => self.eval(d)?,
                     None => {
-                        return Err(Abort::Trap(Trap::new(
+                        return Err(Abort::Trap(Trap::mau(
                             RT,
-                            format!("thiếu đối số `{}` của `{}`", p.name, f.name),
+                            "t0574",
                             span,
+                            &[(p.name).to_string(), (f.name).to_string()],
                         )))
                     }
                 },
@@ -542,7 +542,12 @@ pub(crate) fn loi_arity(ten: &str, can: usize, got: usize, span: Span) -> Trap {
 
 /// **ST-317b** — thông điệp "không phải hàm" **một nguồn** cho interp + frame evaluator.
 pub(crate) fn loi_khong_phai_ham(v: &Value, span: Span) -> Trap {
-    Trap::new(RT, format!("`{}` không phải hàm", v.show()), span)
+    Trap::mau(
+        RT,
+        "t0259",
+        span,
+        std::slice::from_ref(&(v.show()).to_string()),
+    )
 }
 
 #[cfg(test)]

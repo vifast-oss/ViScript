@@ -67,10 +67,11 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
             } else if let Some(b) = frame_builtin_name(name) {
                 frame.push_val(Value::Builtin(b));
             } else {
-                return Err(Abort::Trap(Trap::new(
+                return Err(Abort::Trap(Trap::mau(
                     RT,
-                    format!("biến `{name}` chưa định nghĩa trong frame test"),
+                    "t0575",
                     e.span(),
+                    std::slice::from_ref(&(name).to_string()),
                 )));
             }
         }
@@ -236,11 +237,7 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
                             _ => None,
                         };
                         let Some(ps) = ps else {
-                            return Err(Abort::Trap(Trap::new(
-                                RT,
-                                "`spawn` closure chưa nhận đối số `--tên`",
-                                *span,
-                            )));
+                            return Err(Abort::Trap(Trap::mau(RT, "t0576", *span, &[])));
                         };
                         ps.iter().map(|p| p.name.clone()).collect()
                     };
@@ -440,20 +437,14 @@ pub(super) fn eval_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, e: &'a 
         // phải từ chối **cùng thông điệp** (không dùng cụm "chưa được đường frame test
         // hỗ trợ" gây hiểu lầm), ngay tại điểm gặp, trước khi đẩy operand.
         HExpr::CmdBlock { span, .. } => {
-            return Err(Abort::Trap(Trap::new(
-                RT,
-                "khối `cmd` là VS1 — chưa hỗ trợ ở VS0",
-                *span,
-            )))
+            return Err(Abort::Trap(Trap::mau(RT, "t0577", *span, &[])))
         }
         HExpr::Error { .. } => {
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!(
-                    "frame test: HExpr {:?} chưa được đường frame test hỗ trợ",
-                    std::mem::discriminant(e)
-                ),
+                "t0578",
                 e.span(),
+                &[format!("{:?}", (std::mem::discriminant(e)))],
             )))
         }
     }
@@ -765,10 +756,11 @@ pub(super) fn dispatch<'a>(
                 frame.push_val(Value::Task(t));
                 return Ok(());
             }
-            let f =
-                it.fns.get(&sym).copied().ok_or_else(|| {
-                    Abort::Trap(Trap::new(RT, "frame test: hàm không tồn tại", span))
-                })?;
+            let f = it
+                .fns
+                .get(&sym)
+                .copied()
+                .ok_or_else(|| Abort::Trap(Trap::mau(RT, "t0579", span, &[])))?;
             if args.len() + named.len() > f.params.len()
                 && !f.params.last().map(|p| p.variadic).unwrap_or(false)
             {

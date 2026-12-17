@@ -8,7 +8,7 @@ use vis_core::value::Value;
 use vis_syntax::Span;
 
 use super::method::stream_next;
-use super::{trap, trap_dich, Host};
+use super::{trap_dich, Host};
 use crate::codes::RT;
 
 /// Kéo 1 phần tử từ nguồn stream. Lỗi giữa luồng là trap `VS0501` tại `span` của lần kéo.
@@ -71,7 +71,12 @@ pub(super) fn stream_pull(
             match r.next_line() {
                 Ok(Some(s)) => Ok(Some(Value::Str(s))),
                 Ok(None) => Ok(None),
-                Err(e) => Err(trap(RT, format!("`{label}`: {e}"), span)),
+                Err(e) => Err(vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0552",
+                    span,
+                    &[(label).to_string(), (e).to_string()],
+                )),
             }
         }
         StreamSrc::JsonLines {
@@ -101,13 +106,11 @@ pub(super) fn stream_pull(
                 };
                 let Value::Str(line) = v else {
                     *done = true;
-                    return Err(trap(
-                        RT,
-                        format!(
-                            "`json.decode_lines_stream`: cần `stream[str]`, được `{}`",
-                            v.show()
-                        ),
+                    return Err(vis_core::trap::trap_mau(
+                        crate::codes::RT,
+                        "t0553",
                         span,
+                        std::slice::from_ref(&(v.show()).to_string()),
                     ));
                 };
                 *line_no += 1;
@@ -119,10 +122,11 @@ pub(super) fn stream_pull(
                     Ok(j) => Ok(Some(j)),
                     Err(e) => {
                         *done = true;
-                        Err(trap(
-                            RT,
-                            format!("`json.decode_lines_stream`: dòng {}: {e}", *line_no),
+                        Err(vis_core::trap::trap_mau(
+                            crate::codes::RT,
+                            "t0554",
                             span,
+                            &[(*line_no).to_string(), (e).to_string()],
                         ))
                     }
                 };
@@ -153,16 +157,22 @@ pub(super) fn stream_pull(
                 let Some(v) = v else {
                     *done = true;
                     if state.in_quotes || state.sau_quote {
-                        return Err(trap(RT, "`csv.stream`: quote chưa được đóng", span));
+                        return Err(vis_core::trap::trap_mau(
+                            crate::codes::RT,
+                            "t0555",
+                            span,
+                            &[],
+                        ));
                     }
                     return Ok(None);
                 };
                 let Value::Str(mut line) = v else {
                     *done = true;
-                    return Err(trap(
-                        RT,
-                        format!("`csv.stream`: cần `stream[str]`, được `{}`", v.show()),
+                    return Err(vis_core::trap::trap_mau(
+                        crate::codes::RT,
+                        "t0556",
                         span,
+                        std::slice::from_ref(&(v.show()).to_string()),
                     ));
                 };
                 // Mỗi phần tử của stream vào là một dòng vật lý (không có `\n`); thêm newline
@@ -170,7 +180,12 @@ pub(super) fn stream_pull(
                 line.push('\n');
                 if let Err(e) = csv_feed(state, &line, ',') {
                     *done = true;
-                    return Err(trap(RT, format!("`csv.stream`: {e}"), span));
+                    return Err(vis_core::trap::trap_mau(
+                        crate::codes::RT,
+                        "t0557",
+                        span,
+                        std::slice::from_ref(&(e).to_string()),
+                    ));
                 }
             }
         }

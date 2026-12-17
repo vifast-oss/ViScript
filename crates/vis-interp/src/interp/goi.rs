@@ -145,7 +145,7 @@ impl<'a> Interp<'a> {
 
     /// **VD-263** — trap thật cho `break`/`continue` không còn vòng lặp nào trong cùng hàm.
     fn trap_nhay(span: Span) -> Abort {
-        Abort::Trap(Trap::new(RT, "`break`/`continue` ngoài vòng lặp", span))
+        Abort::Trap(Trap::mau(RT, "t0565", span, &[]))
     }
 
     /// **VD-263** — đóng gói `Ctrl` thành tín hiệu nội bộ để `eval` (vốn trả `R<Value>`) mang
@@ -157,11 +157,7 @@ impl<'a> Interp<'a> {
             Ctrl::Continue => &CTRL_CONTINUE,
             Ctrl::Normal => unreachable!("`Ctrl::Normal` không phải tín hiệu dừng"),
         };
-        Abort::Trap(Trap::new(
-            code,
-            "tín hiệu điều khiển nội bộ (VD-263)",
-            Span::default(),
-        ))
+        Abort::Trap(Trap::mau(code, "t0603", Span::default(), &[]))
     }
 
     /// **VD-263** — nhận diện tín hiệu nội bộ do [`Self::ctrl_abort`] phát; trả nguyên `Abort`
@@ -243,11 +239,7 @@ impl<'a> Interp<'a> {
                 }
                 Ok(boc_nhanh(v, min, max))
             }
-            None => Err(Abort::Trap(Trap::new(
-                RT,
-                "`match` không khớp nhánh nào (không xét hết bị lọt)",
-                span,
-            ))),
+            None => Err(Abort::Trap(Trap::mau(RT, "t0586", span, &[]))),
         }
     }
 

@@ -589,10 +589,11 @@ impl Value {
             Value::Enum(e) if e.enum_name == "Option" => {
                 Ok(matches!((e.variant.as_str(), e.args.len()), ("Some", 1)))
             }
-            other => Err(crate::trap::Abort::Trap(crate::trap::Trap::new(
+            other => Err(crate::trap::Abort::Trap(crate::trap::Trap::mau(
                 &vis_diag::RUNTIME_CODES[0],
-                format!("điều kiện cần `bool`, được `{}`", other.show()),
+                "t0621",
                 span,
+                std::slice::from_ref(&(other.show()).to_string()),
             ))),
         }
     }

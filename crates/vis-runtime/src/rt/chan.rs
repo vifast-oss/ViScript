@@ -97,10 +97,6 @@ pub(crate) fn method(
     }
 }
 
-fn trap(code: &'static vis_diag::Code, msg: impl Into<String>, span: Span) -> Abort {
-    Abort::Trap(Trap::new(code, msg, span))
-}
-
 /// **ST-1240** — trap arity kèm `MsgId::Arity` (câu Vi giữ nguyên làm fallback).
 fn trap_arity(name: &str, want: &str, got: usize, msg: impl Into<String>, span: Span) -> Abort {
     Abort::Trap(Trap::new(RT, msg, span).dich(
@@ -499,7 +495,12 @@ fn send_timeout(
     span: Span,
 ) -> R<Value> {
     let (ms, Some(v)) = tham_so_timeout(args, true, "send_timeout", span)? else {
-        return Err(trap(RT, "`send_timeout` thiếu giá trị gửi", span));
+        return Err(vis_core::trap::trap_mau(
+            crate::codes::RT,
+            "t0514",
+            span,
+            &[],
+        ));
     };
     yeu_cau_frame(host, "send_timeout", span)?;
     let (id, frame) = hien_tai(host, &c);

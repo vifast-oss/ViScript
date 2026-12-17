@@ -4,6 +4,8 @@
 use std::path::{Path, PathBuf};
 
 use vis_hir::HItem;
+
+use super::kieu::LoiMau;
 use vis_syntax::{Mode, Span};
 
 use crate::home;
@@ -147,8 +149,8 @@ pub(super) fn tim_goc_du_an(main_dir: &Path) -> PathBuf {
         .unwrap_or(goc)
 }
 
-pub(super) fn thong_diep_thieu_goi(ten: &str, ver: &str) -> String {
-    format!("chưa có gói `{ten}@{ver}` trong `vendor/` hay Global Store — chạy `vis sync`")
+pub(super) fn thong_diep_thieu_goi(ten: &str, ver: &str) -> LoiMau {
+    LoiMau::moi("t0474", &[ten.to_string(), ver.to_string()])
 }
 
 /// Đọc `vis.lock` v4 của gốc khoá.
@@ -176,7 +178,7 @@ fn dang_trong_bundle(goc_khoa: &Path) -> bool {
 
 /// Thư mục gói: `path+` ⇒ cây nguồn live-read; còn lại `./vendor/<name>@<ver>/` nếu có,
 /// ngược lại Global Store `$VIS_HOME/store/pkg/<name>@<ver>-<tree16>/`.
-pub(super) fn goc_goi_dir(goc_khoa: &Path, g: &GoiKhoa) -> Result<PathBuf, String> {
+pub(super) fn goc_goi_dir(goc_khoa: &Path, g: &GoiKhoa) -> Result<PathBuf, LoiMau> {
     let vendor = goc_khoa
         .join("vendor")
         .join(format!("{}@{}", g.name, g.version));
@@ -189,19 +191,15 @@ pub(super) fn goc_goi_dir(goc_khoa: &Path, g: &GoiKhoa) -> Result<PathBuf, Strin
             if la_thu_muc_that(&vendor) {
                 return Ok(chuan_hoa(&vendor));
             }
-            return Err(format!(
-                "phụ thuộc `path` {} của `{}@{}` không tồn tại",
-                dir.display(),
-                g.name,
-                g.version
+            return Err(LoiMau::moi(
+                "t0471",
+                &[dir.display().to_string(), g.name.clone(), g.version.clone()],
             ));
         }
         if !la_thu_muc_that(&dir) {
-            return Err(format!(
-                "phụ thuộc `path` {} của `{}@{}` không phải thư mục thật (hoặc là symlink)",
-                dir.display(),
-                g.name,
-                g.version
+            return Err(LoiMau::moi(
+                "t0472",
+                &[dir.display().to_string(), g.name.clone(), g.version.clone()],
             ));
         }
         return Ok(chuan_hoa(&dir));
@@ -210,10 +208,7 @@ pub(super) fn goc_goi_dir(goc_khoa: &Path, g: &GoiKhoa) -> Result<PathBuf, Strin
         return Ok(chuan_hoa(&vendor));
     }
     let Some(tree) = g.tree_sha256.as_deref() else {
-        return Err(format!(
-            "`{}@{}` thiếu `tree_sha256` trong `vis.lock` — tạo lại bằng `vis sync`",
-            g.name, g.version
-        ));
+        return Err(LoiMau::moi("t0473", &[g.name.clone(), g.version.clone()]));
     };
     let kho = home::duong_kho(&g.name, &g.version, tree);
     if la_thu_muc_that(&kho) {
@@ -224,25 +219,22 @@ pub(super) fn goc_goi_dir(goc_khoa: &Path, g: &GoiKhoa) -> Result<PathBuf, Strin
 
 /// Liệt kê tệp thường dưới thư mục gói (đường dẫn tương đối `/`, sắp byte), bỏ `.vis-tree.sha256`.
 /// Gặp symlink/thiết bị lạ ⇒ lỗi (chặn thoát biên).
-pub(super) fn liet_ke_tep(root: &Path) -> Result<Vec<String>, String> {
-    fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), String> {
+pub(super) fn liet_ke_tep(root: &Path) -> Result<Vec<String>, LoiMau> {
+    fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), LoiMau> {
         let rd = std::fs::read_dir(dir)
-            .map_err(|e| format!("không đọc được thư mục `{}`: {e}", dir.display()))?;
+            .map_err(|e| LoiMau::moi("t0475", &[dir.display().to_string(), e.to_string()]))?;
         let mut ds: Vec<PathBuf> = rd.filter_map(|e| e.ok()).map(|e| e.path()).collect();
         ds.sort();
         for p in ds {
             let meta = std::fs::symlink_metadata(&p)
-                .map_err(|e| format!("không đọc được `{}`: {e}", p.display()))?;
+                .map_err(|e| LoiMau::moi("t0476", &[p.display().to_string(), e.to_string()]))?;
             let ft = meta.file_type();
             if ft.is_symlink() {
-                return Err(format!(
-                    "`{}` là symlink — không nhận trong gói",
-                    p.display()
-                ));
+                return Err(LoiMau::moi("t0477", &[p.display().to_string()]));
             }
             let rel = p
                 .strip_prefix(base)
-                .map_err(|_| format!("đường dẫn `{}` ngoài gói", p.display()))?
+                .map_err(|_| LoiMau::moi("t0478", &[p.display().to_string()]))?
                 .to_string_lossy()
                 .replace('\\', "/");
             if ft.is_dir() {
@@ -252,24 +244,20 @@ pub(super) fn liet_ke_tep(root: &Path) -> Result<Vec<String>, String> {
                     continue;
                 }
                 if out.len() >= TRAN_SO_TEP_GOI {
-                    return Err(format!(
-                        "gói vượt trần {} tệp tại `{}`",
-                        TRAN_SO_TEP_GOI,
-                        p.display()
+                    return Err(LoiMau::moi(
+                        "t0479",
+                        &[TRAN_SO_TEP_GOI.to_string(), p.display().to_string()],
                     ));
                 }
                 out.push(rel);
             } else {
-                return Err(format!("`{}` không phải tệp thường", p.display()));
+                return Err(LoiMau::moi("t0480", &[p.display().to_string()]));
             }
         }
         Ok(())
     }
     if !la_thu_muc_that(root) {
-        return Err(format!(
-            "`{}` không phải thư mục gói thật (hoặc là symlink)",
-            root.display()
-        ));
+        return Err(LoiMau::moi("t0481", &[root.display().to_string()]));
     }
     let mut out = Vec::new();
     walk(root, root, &mut out)?;
@@ -304,19 +292,19 @@ fn doc_tep_co_tran(p: &Path) -> Result<Vec<u8>, std::io::Error> {
 pub(super) fn doc_tep_goi_moi(
     root: &Path,
     relpath: &str,
-) -> Result<String, (&'static vis_diag::Code, String)> {
-    kiem_path(relpath).map_err(|e| (&vis_diag::MODULE_CODES[5], e))?;
+) -> Result<String, (&'static vis_diag::Code, LoiMau)> {
+    kiem_path(relpath).map_err(|e| (&vis_diag::MODULE_CODES[5], LoiMau::tho(e)))?;
     let full = root.join(relpath);
     let md = std::fs::symlink_metadata(&full).map_err(|e| {
         (
             &vis_diag::MODULE_CODES[5],
-            format!("không đọc được `{relpath}` của gói: {e}"),
+            LoiMau::moi("t0482", &[relpath.to_string(), e.to_string()]),
         )
     })?;
     if !md.file_type().is_file() {
         return Err((
             &vis_diag::MODULE_CODES[5],
-            format!("`{relpath}` của gói không phải tệp thường (hoặc là symlink)"),
+            LoiMau::moi("t0483", &[relpath.to_string()]),
         ));
     }
     let goc = std::fs::canonicalize(root).ok();
@@ -325,24 +313,24 @@ pub(super) fn doc_tep_goi_moi(
         if !t.starts_with(&g) {
             return Err((
                 &vis_diag::MODULE_CODES[5],
-                format!("`{relpath}` của gói thoát biên thư mục gốc"),
+                LoiMau::moi("t0484", &[relpath.to_string()]),
             ));
         }
     }
     let bytes = doc_tep_co_tran(&full).map_err(|e| {
         (
             &vis_diag::MODULE_CODES[5],
-            format!("không đọc được `{relpath}` của gói: {e}"),
+            LoiMau::moi("t0482", &[relpath.to_string(), e.to_string()]),
         )
     })?;
-    chuan_hoa_noi_dung(&bytes).map_err(|e| (&vis_diag::MODULE_CODES[5], e))
+    chuan_hoa_noi_dung(&bytes).map_err(|e| (&vis_diag::MODULE_CODES[5], LoiMau::tho(e)))
 }
 
 /// Kiểm toàn vẹn cây gói theo `tree_sha256` (Merkle `vispkg2`). Trả lỗi mã `VS0707` khi lệch.
 pub(super) fn kiem_cay_goi(
     root: &Path,
     goi: &GoiKhoa,
-) -> Result<(), (&'static vis_diag::Code, String)> {
+) -> Result<(), (&'static vis_diag::Code, LoiMau)> {
     let Some(mong) = goi.tree_sha256.as_deref() else {
         return Ok(());
     };
@@ -352,16 +340,29 @@ pub(super) fn kiem_cay_goi(
         let bytes = doc_tep_co_tran(&root.join(&rel)).map_err(|e| {
             (
                 &vis_diag::MODULE_CODES[5],
-                format!(
-                    "không đọc được `{rel}` của gói `{}@{}`: {e}",
-                    goi.name, goi.version
+                LoiMau::moi(
+                    "t0485",
+                    &[
+                        rel.clone(),
+                        goi.name.clone(),
+                        goi.version.clone(),
+                        e.to_string(),
+                    ],
                 ),
             )
         })?;
         let text = chuan_hoa_noi_dung(&bytes).map_err(|e| {
             (
                 &vis_diag::MODULE_CODES[5],
-                format!("`{rel}` của gói `{}@{}`: {e}", goi.name, goi.version),
+                LoiMau::moi(
+                    "t0486",
+                    &[
+                        rel.clone(),
+                        goi.name.clone(),
+                        goi.version.clone(),
+                        e.to_string(),
+                    ],
+                ),
             )
         })?;
         cap.push((rel, bam_noi_dung(&text)));
@@ -370,10 +371,7 @@ pub(super) fn kiem_cay_goi(
     if thuc != mong {
         return Err((
             &vis_diag::MODULE_CODES[6],
-            format!(
-                "gói `{}@{}` bị sửa: `tree_sha256` lệch vis.lock (VS0707)",
-                goi.name, goi.version
-            ),
+            LoiMau::moi("t0487", &[goi.name.clone(), goi.version.clone()]),
         ));
     }
     Ok(())

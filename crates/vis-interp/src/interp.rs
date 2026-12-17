@@ -374,11 +374,7 @@ impl<'a> Interp<'a> {
                     }
                 }
                 Ctrl::Break | Ctrl::Continue => {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        "`break`/`continue` ngoài vòng lặp",
-                        s.span(),
-                    )))
+                    return Err(Abort::Trap(Trap::mau(RT, "t0565", s.span(), &[])))
                 }
             }
         }
@@ -498,7 +494,7 @@ impl<'a> Interp<'a> {
             .borrow()
             .get(&id)
             .cloned()
-            .ok_or_else(|| Abort::Trap(Trap::new(RT, "tên chưa có giá trị", span)))
+            .ok_or_else(|| Abort::Trap(Trap::mau(RT, "t0566", span, &[])))
     }
 
     /// **ST-316a** — lấy giá trị **ra khỏi** ô (giữ `strong_count == 1` cho method sửa tại chỗ).
@@ -507,7 +503,7 @@ impl<'a> Interp<'a> {
         self.env
             .borrow_mut()
             .remove(&id)
-            .ok_or_else(|| Abort::Trap(Trap::new(RT, "tên chưa có giá trị", span)))
+            .ok_or_else(|| Abort::Trap(Trap::mau(RT, "t0566", span, &[])))
     }
 
     /// **ST-316a (VD-292 §3.1)** — tạm tách ô `id` khỏi `Rc` **khi** ô còn trỏ cùng map với giá
@@ -531,11 +527,7 @@ impl<'a> Interp<'a> {
     /// **ST-56b** — ghi lại **ô** của biến; chỉ `var`/`var self` (tyck đã chặn trước, đây là chốt 2).
     fn ghi_o(&mut self, id: u32, v: Value, span: Span) -> R<()> {
         if !self.mutable.contains(&id) {
-            return Err(Abort::Trap(Trap::new(
-                MISMATCH,
-                "không gán được trường của `let`/tham số — chỉ `var` mới gán được (§4.1)",
-                span,
-            )));
+            return Err(Abort::Trap(Trap::mau(MISMATCH, "t0567", span, &[])));
         }
         self.env.borrow_mut().insert(id, v);
         self.ghi_ngoai(id);
@@ -549,12 +541,8 @@ impl<'a> Interp<'a> {
                 .borrow()
                 .get(id)
                 .cloned()
-                .ok_or_else(|| Abort::Trap(Trap::new(RT, "tên chưa có giá trị", target.span()))),
-            HExpr::Var { span, .. } => Err(Abort::Trap(Trap::new(
-                RT,
-                "gán cho tên chưa phân giải được",
-                *span,
-            ))),
+                .ok_or_else(|| Abort::Trap(Trap::mau(RT, "t0566", target.span(), &[]))),
+            HExpr::Var { span, .. } => Err(Abort::Trap(Trap::mau(RT, "t0568", *span, &[]))),
             other => self.eval(other),
         }
     }
@@ -565,11 +553,7 @@ impl<'a> Interp<'a> {
         if self.mutable.contains(&id) {
             Ok(())
         } else {
-            Err(Abort::Trap(Trap::new(
-                MISMATCH,
-                "không gán được cho `let`/tham số (chỉ `var` mới gán được, §4.1)",
-                span,
-            )))
+            Err(Abort::Trap(Trap::mau(MISMATCH, "t0029", span, &[])))
         }
     }
 
@@ -581,12 +565,10 @@ impl<'a> Interp<'a> {
                 self.ghi_ngoai(*id);
                 Ok(())
             }
-            HExpr::Field { .. } | HExpr::Index { .. } => Err(Abort::Trap(Trap::new(
-                RT,
-                "gán vào trường/phần tử chưa hỗ trợ (dùng `with` cho bản ghi)",
-                span,
-            ))),
-            _ => Err(Abort::Trap(Trap::new(RT, "đích gán không hợp lệ", span))),
+            HExpr::Field { .. } | HExpr::Index { .. } => {
+                Err(Abort::Trap(Trap::mau(RT, "t0569", span, &[])))
+            }
+            _ => Err(Abort::Trap(Trap::mau(RT, "t0570", span, &[]))),
         }
     }
 

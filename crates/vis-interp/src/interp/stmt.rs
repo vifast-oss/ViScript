@@ -37,11 +37,7 @@ impl<'a> Interp<'a> {
         let wspan = *wspan;
         // (1) `lvalue_get(HExpr::Var)` của đường thường: chỉ kiểm ô, không charge/steps.
         if !self.env.borrow().contains_key(&id) {
-            return Err(Abort::Trap(Trap::new(
-                RT,
-                "tên chưa có giá trị",
-                target.span(),
-            )));
+            return Err(Abort::Trap(Trap::mau(RT, "t0566", target.span(), &[])));
         }
         // (2) prologue nút `With` — **dùng chung** với `Interp::eval` (F2).
         if let Some(a) = self.vao_expr(value) {
@@ -314,11 +310,7 @@ impl<'a> Interp<'a> {
                     match target {
                         HExpr::Var { sym: Some(id), .. } => {
                             if !self.env.borrow().contains_key(id) {
-                                return Err(Abort::Trap(Trap::new(
-                                    RT,
-                                    "tên chưa có giá trị",
-                                    *span,
-                                )));
+                                return Err(Abort::Trap(Trap::mau(RT, "t0566", *span, &[])));
                             }
                             Value::Unit
                         }
@@ -472,11 +464,7 @@ impl<'a> Interp<'a> {
                     }
                     guard += 1;
                     if guard > crate::rt::fee::MAX_LOOP_ITERATIONS as usize {
-                        return Err(Abort::Trap(Trap::new(
-                            RT,
-                            "vòng lặp quá lâu (>10^7 bước)",
-                            s.span(),
-                        )));
+                        return Err(Abort::Trap(Trap::mau(RT, "t0608", s.span(), &[])));
                     }
                     let c = self.exec_block(body)?;
                     if c == Ctrl::Break {
@@ -501,11 +489,7 @@ impl<'a> Interp<'a> {
                     }
                 }
                 self.loop_depth -= 1;
-                Err(Abort::Trap(Trap::new(
-                    RT,
-                    "`loop` quá lâu (>10^7 bước)",
-                    s.span(),
-                )))
+                Err(Abort::Trap(Trap::mau(RT, "t0609", s.span(), &[])))
             }
             // **ST-844b (ADR-022 §3)**: `scope:` join con khi ra bình thường; huỷ anh em khi
             // `return`/`break`/`continue`/trap xuyên khối. Giá trị khối giữ qua `self.last`.
@@ -541,21 +525,13 @@ impl<'a> Interp<'a> {
             }
             HStmt::Break { .. } => {
                 if self.loop_depth == 0 {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        "`break` ngoài vòng lặp (chỉ dùng trong `for`/`while`/`loop`)",
-                        s.span(),
-                    )));
+                    return Err(Abort::Trap(Trap::mau(RT, "t0583", s.span(), &[])));
                 }
                 Ok(Ctrl::Break)
             }
             HStmt::Continue { .. } => {
                 if self.loop_depth == 0 {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        "`continue` ngoài vòng lặp",
-                        s.span(),
-                    )));
+                    return Err(Abort::Trap(Trap::mau(RT, "t0584", s.span(), &[])));
                 }
                 Ok(Ctrl::Continue)
             }
@@ -569,11 +545,7 @@ impl<'a> Interp<'a> {
                 );
                 let subj = self.eval(subject)?;
                 let Some((arm, binds)) = self.pick_arm(arms, &subj)? else {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        "`match` không khớp nhánh nào (không xét hết bị lọt)",
-                        s.span(),
-                    )));
+                    return Err(Abort::Trap(Trap::mau(RT, "t0586", s.span(), &[])));
                 };
                 for (sym, v) in binds {
                     self.env.borrow_mut().insert(sym, v);

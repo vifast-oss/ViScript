@@ -75,10 +75,11 @@ pub fn builtin_name(name: &str) -> Option<&'static str> {
 /// [`vis_hir::fmt_spec`]: `.N` (tương thích cũ), width/căn/fill, `0`, `,`, `x/X/b/o`.
 pub fn dinh_dang(v: &Value, spec: &str, span: Span) -> Result<String, Abort> {
     let sp = vis_hir::fmt_spec::parse(spec).map_err(|e| {
-        Abort::Trap(Trap::new(
+        Abort::Trap(Trap::mau(
             RT,
-            format!("format spec `{spec}` chưa hỗ trợ — {e}"),
+            "t0505",
             span,
+            &[(spec).to_string(), (e).to_string()],
         ))
     })?;
     use vis_hir::fmt_spec::{Align, Radix};

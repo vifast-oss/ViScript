@@ -369,12 +369,11 @@ fn run_frame_vm_driver<'m>(
     loop {
         guard += 1;
         if guard > max_turns {
-            trap = Some(Trap::new(
+            trap = Some(Trap::mau(
                 vis_runtime::codes::RT,
-                format!(
-                    "vòng lặp scheduler quá giới hạn ({max_turns} turn) — kiểm tra await vòng tròn/deadlock"
-                ),
+                "t0590",
                 Span::new(0, 0),
+                std::slice::from_ref(&(max_turns).to_string()),
             ));
             break;
         }
@@ -588,10 +587,11 @@ fn run_frame_vm_driver<'m>(
                                 let vf = std::rc::Rc::clone(vf);
                                 task_th_ham(vm, &vf, t.args.clone())
                             }
-                            Some(_) => Err(Abort::Trap(Trap::new(
+                            Some(_) => Err(Abort::Trap(Trap::mau(
                                 vis_runtime::codes::RT,
-                                "frame test: task closure không phải `Value::Vm`",
+                                "t0618",
                                 Span::new(0, 0),
+                                &[],
                             ))),
                             None => task_th(vm, t.than, t.args.clone()),
                         };
@@ -736,13 +736,11 @@ pub fn task_requires_capture(m: &vis_bytecode::Module, fi: u32) -> bool {
 fn task_th<'m>(vm: &Vm<'m>, fi: u32, args: Vec<Value>) -> vis_core::R<Th<'m>> {
     let f = vm.func(fi)?;
     if task_requires_capture(vm.m, fi) {
-        return Err(Abort::Trap(Trap::new(
+        return Err(Abort::Trap(Trap::mau(
             vis_runtime::codes::RT,
-            format!(
-                "frame test: task `{}` cần capture biến tự do chưa được đường frame test hỗ trợ",
-                f.name
-            ),
+            "t0619",
             Span::new(0, 0),
+            std::slice::from_ref(&(f.name).to_string()),
         )));
     }
     let mut locals = vec![Value::Unit; f.nlocals.max(1) as usize];

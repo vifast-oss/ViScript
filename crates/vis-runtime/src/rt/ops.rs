@@ -34,10 +34,11 @@ pub fn wrap_task_error_for_test(ten: &str, goc: Trap, span: Span) -> Trap {
 /// **ST-61 (VD-96)**: tạo kênh đệm `cap` (âm ⇒ `VS0501`, **không** panic).
 pub fn tao_kenh(host: &mut dyn Host, cap: i64, span: Span) -> R<Value> {
     if cap < 0 {
-        return Err(Abort::Trap(Trap::new(
+        return Err(Abort::Trap(Trap::mau(
             RT,
-            format!("`chan[T](n)`: dung lượng **âm** ({cap}) — cần `n ≥ 0`"),
+            "t0508",
             span,
+            std::slice::from_ref(&(cap).to_string()),
         )));
     }
     // **ST-94 (VD-112)** / **ST-316b (`#145`)** — `chan(0)` (rendezvous) **không** chạy được trên
@@ -117,21 +118,20 @@ pub fn await_task_off(host: &mut dyn Host, t: &Rc<Task>, span: Span) -> R<Value>
                 Some(Ok(v)) => Ok(v.clone()),
                 Some(Err(tr)) => Err(Abort::Trap(tr.clone())),
                 // Bất biến: `Xong` ⇒ có cache. Phòng thủ: bytecode đột biến ⇒ lỗi, **không** panic.
-                None => Err(Abort::Trap(Trap::new(
+                None => Err(Abort::Trap(Trap::mau(
                     RT,
-                    format!(
-                        "tác vụ `{}` đã xong mà không có kết quả (bất biến hỏng)",
-                        t.ten
-                    ),
+                    "t0509",
                     span,
+                    std::slice::from_ref(&(t.ten).to_string()),
                 ))),
             };
         }
         TrangThai::DangChay => {
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("`await` chính tác vụ đang chạy `{}`", t.ten),
+                "t0510",
                 span,
+                std::slice::from_ref(&(t.ten).to_string()),
             )))
         }
         TrangThai::Moi => {}
@@ -146,7 +146,7 @@ pub fn await_task_off(host: &mut dyn Host, t: &Rc<Task>, span: Span) -> R<Value>
                 Some(Err(tr)) => Err(Abort::Trap(tr.clone())),
                 None => Err(Abort::Trap(wrap_task_error(
                     &t.ten,
-                    Trap::new(RT, "tác vụ đã bị huỷ trước khi có kết quả", t.span),
+                    Trap::mau(RT, "t0511", t.span, &[]),
                     t.span,
                 ))),
             };
@@ -168,10 +168,11 @@ pub fn await_task_off(host: &mut dyn Host, t: &Rc<Task>, span: Span) -> R<Value>
         s.sau += 1;
         if s.sau > MAX_TASK_NEST {
             s.sau -= 1;
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("tác vụ lồng quá sâu (>{MAX_TASK_NEST} tầng `await`)"),
+                "t0512",
                 span,
+                std::slice::from_ref(&(MAX_TASK_NEST).to_string()),
             )));
         }
     }
@@ -192,7 +193,7 @@ pub fn await_task_off(host: &mut dyn Host, t: &Rc<Task>, span: Span) -> R<Value>
         Err(Abort::Ret(v)) => Ok(v),
         Err(Abort::Pending(_)) => Err(wrap_task_error(
             &t.ten,
-            Trap::new(RT, "pending trong thân tác vụ", t.span),
+            Trap::mau(RT, "t0513", t.span, &[]),
             t.span,
         )),
     };
@@ -215,7 +216,7 @@ pub fn chay_ham_local(
         Err(Abort::Trap(goc)) => Err(Abort::Trap(crate::rt::ops::wrap_task_error(ten, goc, span))),
         Err(Abort::Pending(_)) => Err(Abort::Trap(crate::rt::ops::wrap_task_error(
             ten,
-            Trap::new(RT, "pending trong thân tác vụ", span),
+            Trap::mau(RT, "t0513", span, &[]),
             span,
         ))),
     }
@@ -266,7 +267,7 @@ pub fn chay_than_local(
         // Đường frame không đi qua Local (P1 non-frame); phòng thủ thay vì panic.
         Err(Abort::Pending(_)) => Err(Abort::Trap(crate::rt::ops::wrap_task_error(
             ten,
-            Trap::new(RT, "pending trong thân tác vụ", span),
+            Trap::mau(RT, "t0513", span, &[]),
             span,
         ))),
     }

@@ -33,6 +33,19 @@ impl Trap {
         }
     }
 
+    /// **ST-1242** — dựng trap từ mẫu catalog 5 ngữ (câu Vi dựng từ mẫu + args).
+    pub fn mau(code: &'static Code, key: &'static str, span: Span, args: &[String]) -> Self {
+        let msg =
+            vis_diag::msg_catalog_vi(key, args).unwrap_or_else(|| code.message_vi.to_string());
+        Self {
+            code,
+            msg,
+            span,
+            msg_id: vis_diag::catalog_id(key).map(MsgId::Catalog),
+            args: args.to_vec(),
+        }
+    }
+
     /// Gắn mẫu câu + tham số để web/CLI dịch được cả phần chi tiết.
     pub fn dich(mut self, id: MsgId, args: impl IntoIterator<Item = String>) -> Self {
         self.msg_id = Some(id);
@@ -54,6 +67,11 @@ impl Trap {
             args: self.args.clone(),
         }
     }
+}
+
+/// **ST-1242** — trap từ mẫu catalog (tiện cho emitter `trap_mau(...)`).
+pub fn trap_mau(code: &'static Code, key: &'static str, span: Span, args: &[String]) -> Abort {
+    Abort::Trap(Trap::mau(code, key, span, args))
 }
 
 /// Dừng chương trình: lỗi runtime, hoặc `return`/`?` trả sớm.

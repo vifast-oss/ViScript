@@ -447,14 +447,11 @@ impl<'a> Vm<'a> {
     fn doc_global(&self, k: usize, span: Span) -> R<Value> {
         match self.globals.get(k) {
             Some(Some(v)) => Ok(v.clone()),
-            _ => Err(Abort::Trap(Trap::new(
+            _ => Err(Abort::Trap(Trap::mau(
                 RT,
-                format!(
-                    "global chưa được khởi tạo tại ô {} (chỉ số bytecode {})",
-                    k,
-                    k + GLOBAL_SLOT_BASE as usize
-                ),
+                "t0610",
                 span,
+                &[(k).to_string(), (k + GLOBAL_SLOT_BASE as usize).to_string()],
             ))),
         }
     }
@@ -465,10 +462,11 @@ impl<'a> Vm<'a> {
     /// khung, nên một ô trong khung chứa `Unit` vẫn trả `Unit` bình thường (không nhầm với lỗi).
     fn doc_local(&self, locals: &[Value], i: u16, span: Span) -> R<Value> {
         locals.get(i as usize).cloned().ok_or_else(|| {
-            Abort::Trap(Trap::new(
+            Abort::Trap(Trap::mau(
                 RT,
-                format!("biến cục bộ {i} ngoài khung ({} ô)", locals.len()),
+                "t0611",
                 span,
+                &[(i).to_string(), (locals.len()).to_string()],
             ))
         })
     }
@@ -478,13 +476,11 @@ impl<'a> Vm<'a> {
     /// là hợp lệ ⇒ trả `Unit` bình thường; chỉ có truy cập ngoài miền mới là lỗi.
     fn doc_captured(&self, captured: &[Value], i: u16, span: Span) -> R<Value> {
         captured.get(i as usize).cloned().ok_or_else(|| {
-            Abort::Trap(Trap::new(
+            Abort::Trap(Trap::mau(
                 RT,
-                format!(
-                    "biến bắt {i} ngoài môi trường capture ({} ô)",
-                    captured.len()
-                ),
+                "t0612",
                 span,
+                &[(i).to_string(), (captured.len()).to_string()],
             ))
         })
     }
@@ -494,10 +490,11 @@ impl<'a> Vm<'a> {
     fn ghi_local(&self, locals: &mut [Value], i: u16, v: Value, span: Span) -> R<()> {
         let n = locals.len();
         let slot = locals.get_mut(i as usize).ok_or_else(|| {
-            Abort::Trap(Trap::new(
+            Abort::Trap(Trap::mau(
                 RT,
-                format!("ghi biến cục bộ {i} ngoài khung ({n} ô)"),
+                "t0613",
                 span,
+                &[(i).to_string(), (n).to_string()],
             ))
         })?;
         *slot = v;
@@ -505,7 +502,12 @@ impl<'a> Vm<'a> {
     }
 
     pub(crate) fn hong(&self, e: VmError, span: Span) -> Abort {
-        Abort::Trap(Trap::new(RT, format!("bytecode hỏng: {e}"), span))
+        Abort::Trap(Trap::mau(
+            RT,
+            "t0614",
+            span,
+            std::slice::from_ref(&(e).to_string()),
+        ))
     }
 
     fn lit(&self, i: u32, span: Span) -> R<Value> {
@@ -781,26 +783,21 @@ impl<'m> Th<'m> {
                     let n_loc = fr_locals.len();
                     self.locals.truncate(fr.local_base);
                     self.st.truncate(fr.st_base);
-                    return Err(Abort::Trap(Trap::new(
+                    return Err(Abort::Trap(Trap::mau(
                         RT,
-                        format!(
-                            "bytecode hỏng: writeback closure ô cục bộ {} ngoài khung ({} ô)",
-                            slot, n_loc
-                        ),
+                        "t0615",
                         span,
+                        &[(slot).to_string(), (n_loc).to_string()],
                     )));
                 };
                 let Some(dst) = c.get_mut(*i) else {
                     self.locals.truncate(fr.local_base);
                     self.st.truncate(fr.st_base);
-                    return Err(Abort::Trap(Trap::new(
+                    return Err(Abort::Trap(Trap::mau(
                         RT,
-                        format!(
-                            "bytecode hỏng: writeback closure biến bắt {} ngoài môi trường ({} ô)",
-                            i,
-                            c.len()
-                        ),
+                        "t0616",
                         span,
+                        &[(i).to_string(), (c.len()).to_string()],
                     )));
                 };
                 *dst = src.clone();
@@ -814,10 +811,11 @@ impl<'m> Th<'m> {
     pub(super) fn day(&self, fr: &Frame, pc: i64, vm: &Vm<'_>, span: Span, what: &str) -> R<()> {
         let len = vm.func(fr.fi)?.code.len() as i64;
         if pc < 0 || pc > len {
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("bytecode hỏng: {} nhảy ngoài code ({pc}/{len})", what),
+                "t0617",
                 span,
+                &[(what).to_string(), (pc).to_string(), (len).to_string()],
             )));
         }
         Ok(())

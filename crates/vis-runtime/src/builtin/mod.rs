@@ -135,21 +135,19 @@ pub(crate) fn sap_xep_theo_khoa(
                     match cap.as_mut().expect("vừa khởi tạo") {
                         KhoaVec::Int(v) => v.push((n, i)),
                         KhoaVec::Str(_) => {
-                            return Err(trap(
-                                RT,
-                                format!(
-                                    "`{ten}`: khoá trộn kiểu trong một lần gọi (`str` và `int`)"
-                                ),
+                            return Err(vis_core::trap::trap_mau(
+                                crate::codes::RT,
+                                "t0545",
                                 span,
+                                std::slice::from_ref(&(ten).to_string()),
                             ))
                         }
                         KhoaVec::Float(_) => {
-                            return Err(trap(
-                                RT,
-                                format!(
-                                    "`{ten}`: khoá trộn kiểu trong một lần gọi (`int` và `float`)"
-                                ),
+                            return Err(vis_core::trap::trap_mau(
+                                crate::codes::RT,
+                                "t0546",
                                 span,
+                                std::slice::from_ref(&(ten).to_string()),
                             ))
                         }
                         KhoaVec::Khac(_) => unreachable!("ChiIntStrFloat không tạo KhoaVec::Khac"),
@@ -162,21 +160,19 @@ pub(crate) fn sap_xep_theo_khoa(
                     match cap.as_mut().expect("vừa khởi tạo") {
                         KhoaVec::Str(v) => v.push((s, i)),
                         KhoaVec::Int(_) => {
-                            return Err(trap(
-                                RT,
-                                format!(
-                                    "`{ten}`: khoá trộn kiểu trong một lần gọi (`int` và `str`)"
-                                ),
+                            return Err(vis_core::trap::trap_mau(
+                                crate::codes::RT,
+                                "t0547",
                                 span,
+                                std::slice::from_ref(&(ten).to_string()),
                             ))
                         }
                         KhoaVec::Float(_) => {
-                            return Err(trap(
-                                RT,
-                                format!(
-                                    "`{ten}`: khoá trộn kiểu trong một lần gọi (`float` và `str`)"
-                                ),
+                            return Err(vis_core::trap::trap_mau(
+                                crate::codes::RT,
+                                "t0548",
                                 span,
+                                std::slice::from_ref(&(ten).to_string()),
                             ))
                         }
                         KhoaVec::Khac(_) => unreachable!("ChiIntStrFloat không tạo KhoaVec::Khac"),
@@ -184,10 +180,11 @@ pub(crate) fn sap_xep_theo_khoa(
                 }
                 Value::Float(f) => {
                     if f.is_nan() {
-                        return Err(trap(
-                            RT,
-                            format!("`{ten}`: khoá float không so được (NaN)"),
+                        return Err(vis_core::trap::trap_mau(
+                            crate::codes::RT,
+                            "t0549",
                             span,
+                            std::slice::from_ref(&(ten).to_string()),
                         ));
                     }
                     if cap.is_none() {
@@ -196,42 +193,39 @@ pub(crate) fn sap_xep_theo_khoa(
                     match cap.as_mut().expect("vừa khởi tạo") {
                         KhoaVec::Float(v) => v.push((f, i)),
                         KhoaVec::Int(_) => {
-                            return Err(trap(
-                                RT,
-                                format!(
-                                    "`{ten}`: khoá trộn kiểu trong một lần gọi (`int` và `float`)"
-                                ),
+                            return Err(vis_core::trap::trap_mau(
+                                crate::codes::RT,
+                                "t0546",
                                 span,
+                                std::slice::from_ref(&(ten).to_string()),
                             ))
                         }
                         _ => {
-                            return Err(trap(
-                                RT,
-                                format!(
-                                    "`{ten}`: khoá trộn kiểu trong một lần gọi (`float` và `str`)"
-                                ),
+                            return Err(vis_core::trap::trap_mau(
+                                crate::codes::RT,
+                                "t0548",
                                 span,
+                                std::slice::from_ref(&(ten).to_string()),
                             ))
                         }
                     }
                 }
                 other => {
-                    return Err(trap(
-                        RT,
-                        format!(
-                            "`{ten}`: khoá phải là `int`/`float` hoặc `str`, được `{}`",
-                            other.show()
-                        ),
+                    return Err(vis_core::trap::trap_mau(
+                        crate::codes::RT,
+                        "t0550",
                         span,
+                        &[(ten).to_string(), (other.show()).to_string()],
                     ))
                 }
             },
             KieuKhoa::Moi => {
                 if matches!(k, Value::Bool(_)) || k.cmp_value(&k).is_none() {
-                    return Err(trap(
-                        RT,
-                        format!("`{ten}`: khoá không so được: `{}`", k.show()),
+                    return Err(vis_core::trap::trap_mau(
+                        crate::codes::RT,
+                        "t0551",
                         span,
+                        &[(ten).to_string(), (k.show()).to_string()],
                     ));
                 }
                 if cap.is_none() {

@@ -34,20 +34,12 @@ pub fn worker_tick(
     }
     if let Some(d) = deadline {
         if Instant::now() >= d {
-            return Some(Abort::Trap(Trap::new(
-                crate::codes::RT,
-                "tác vụ bị huỷ",
-                span,
-            )));
+            return Some(Abort::Trap(Trap::mau(crate::codes::RT, "t0558", span, &[])));
         }
     }
     let c = cancel?;
     if c.load(Ordering::Acquire) {
-        Some(Abort::Trap(Trap::new(
-            crate::codes::RT,
-            "tác vụ bị huỷ",
-            span,
-        )))
+        Some(Abort::Trap(Trap::mau(crate::codes::RT, "t0558", span, &[])))
     } else {
         None
     }
@@ -148,11 +140,7 @@ pub fn ap_dung_user_cancel(p: &mut TaskProxy, o: TaskOutcome) -> (u32, Result<Va
     p.task.trang_thai.set(TrangThai::Huy);
     (
         p.task.id,
-        Err(Trap::new(
-            TASK_ERR,
-            "tác vụ bị huỷ".to_string(),
-            p.task.span,
-        )),
+        Err(Trap::mau(TASK_ERR, "t0558", p.task.span, &[])),
     )
 }
 
@@ -180,7 +168,7 @@ pub fn flush_proxy(p: &mut TaskProxy, span: Span) -> Option<(String, Option<Trap
             .dich(vis_diag::MsgId::CrossWorkerWrite, [bien, ten.clone()]),
         )
     } else if cancelled {
-        Some(Trap::new(TASK_ERR, "tác vụ bị huỷ".to_string(), span))
+        Some(Trap::mau(TASK_ERR, "t0558", span, &[]))
     } else {
         None
     };

@@ -196,13 +196,11 @@ impl<'a> Vm<'a> {
         span: Span,
     ) -> R<Value> {
         if self.depth + 1 >= super::MAX_FRAMES {
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!(
-                    "gọi hàm quá sâu (>{} khung) — đệ quy không có điểm dừng?",
-                    super::MAX_FRAMES
-                ),
+                "t0602",
                 span,
+                std::slice::from_ref(&(super::MAX_FRAMES).to_string()),
             )));
         }
         let m = self.m;
@@ -262,13 +260,11 @@ impl<'a> Vm<'a> {
         span: Span,
     ) -> R<Value> {
         if self.depth + 1 >= super::MAX_FRAMES {
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!(
-                    "gọi hàm quá sâu (>{} khung) — đệ quy không có điểm dừng?",
-                    super::MAX_FRAMES
-                ),
+                "t0602",
                 span,
+                std::slice::from_ref(&(super::MAX_FRAMES).to_string()),
             )));
         }
         let m = self.m;
@@ -591,10 +587,11 @@ impl Host for Vm<'_> {
                 self.goi_ham_bytecode(v, args, span)
             }
             Value::Builtin(n) => builtin::call(self, n, args, span),
-            other => Err(Abort::Trap(Trap::new(
+            other => Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("`{}` không phải hàm", other.show()),
+                "t0259",
                 span,
+                std::slice::from_ref(&(other.show()).to_string()),
             ))),
         }
     }
@@ -630,10 +627,11 @@ impl Host for Vm<'_> {
                 self.goi_ham_bytecode_1(v, arg, span)
             }
             Value::Builtin(n) => builtin::call(self, n, vec![arg], span),
-            other => Err(Abort::Trap(Trap::new(
+            other => Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("`{}` không phải hàm", other.show()),
+                "t0259",
                 span,
+                std::slice::from_ref(&(other.show()).to_string()),
             ))),
         }
     }
@@ -666,10 +664,11 @@ impl Host for Vm<'_> {
             ));
         };
         if !self.dyn_async.contains(&key) {
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("`spawn {tn}.{method}()` cần phương thức `async`"),
+                "t0572",
                 span,
+                &[(tn).to_string(), (method).to_string()],
             )));
         }
         let mut all = Vec::with_capacity(args.len() + 1);

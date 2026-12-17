@@ -35,9 +35,8 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                         frame.push_val(Value::none());
                         return Ok(());
                     }
-                    Value::Enum(e) if e.enum_name == "Option"
-                        && e.variant == "Some"
-                        && e.args.len() == 1 =>
+                    Value::Enum(e)
+                        if e.enum_name == "Option" && e.variant == "Some" && e.args.len() == 1 =>
                     {
                         (e.args.get(0).expect("độ dài 1").clone(), true)
                     }
@@ -143,22 +142,24 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                         match cur.iter_mut().find(|(f, _)| *f == n) {
                             Some(slot) => slot.1 = nv,
                             None => {
-                                return Err(Abort::Trap(Trap::new(
-                                    RT,
-                                    format!("bản ghi không có trường `{n}`"),
-                                    span,
-                                ).dich(vis_diag::MsgId::NoField, [n.clone(), name.clone()])))
+                                return Err(Abort::Trap(
+                                    Trap::new(RT, format!("bản ghi không có trường `{n}`"), span)
+                                        .dich(vis_diag::MsgId::NoField, [n.clone(), name.clone()]),
+                                ))
                             }
                         }
                     }
                     frame.push_val(Value::record(name, cur));
                     Ok(())
                 }
-                other => Err(Abort::Trap(Trap::new(
-                    RT,
-                    format!("`with` cần bản ghi, được `{}`", other.show()),
-                    span,
-                ).dich(vis_diag::MsgId::WithOnNonRecord, [other.show()]))),
+                other => Err(Abort::Trap(
+                    Trap::new(
+                        RT,
+                        format!("`with` cần bản ghi, được `{}`", other.show()),
+                        span,
+                    )
+                    .dich(vis_diag::MsgId::WithOnNonRecord, [other.show()]),
+                )),
             }
         }
         Work::InterpParts {
@@ -271,11 +272,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
             span,
         } => {
             if idx >= arms.len() {
-                return Err(Abort::Trap(Trap::new(
-                    RT,
-                    "`match` không khớp nhánh nào (không xét hết bị lọt)",
-                    span,
-                )));
+                return Err(Abort::Trap(Trap::mau(RT, "t0586", span, &[])));
             }
             let arm = &arms[idx];
             let env = frame.cur().env.clone();
@@ -440,8 +437,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                     && matches!(
                         it.expr_ty(base, &recv),
                         Some(vis_hir::Type::List(e)) if *e == vis_hir::Type::Float
-                    )
-                {
+                    ) {
                     "$sum_float".to_string()
                 } else {
                     name
@@ -544,12 +540,11 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
             }
             // **VD-258**: `builtin::method` không có continuation nội bộ. Treo lần nữa ở
             // đây nghĩa là chạy lại cả phương thức (lặp side-effect callback) — từ chối rõ.
-            Err(Abort::Pending(_)) => Err(Abort::Trap(Trap::new(
+            Err(Abort::Pending(_)) => Err(Abort::Trap(Trap::mau(
                 RT,
-                format!(
-                    "phương thức `{name}` không resume được trên đường frame test (host treo giữa phương thức)"
-                ),
+                "t0587",
                 span,
+                std::slice::from_ref(&(name).to_string()),
             ))),
             Err(e) => Err(e),
         },
@@ -568,11 +563,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
             if awaiting {
                 let v = frame.pop_val()?;
                 if idx == 0 || idx > items.len() {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        "frame test: trạng thái vòng callback không hợp lệ",
-                        span,
-                    )));
+                    return Err(Abort::Trap(Trap::mau(RT, "t0588", span, &[])));
                 }
                 match kind {
                     MethodKind::Map => acc.push(v),
@@ -608,11 +599,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                 Ok(()) => Ok(()),
                 // Callback là builtin có thể treo (vd `std.net.read`): `call_value` không
                 // giữ continuation cho builtin ⇒ từ chối rõ thay vì treo rồi underflow.
-                Err(Abort::Pending(_)) => Err(Abort::Trap(Trap::new(
-                    RT,
-                    "frame test: callback dạng builtin không resume được trong `map`/`filter`/`each`",
-                    span,
-                ))),
+                Err(Abort::Pending(_)) => Err(Abort::Trap(Trap::mau(RT, "t0589", span, &[]))),
                 Err(e) => Err(e),
             }
         }
@@ -641,30 +628,33 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
             }
             let rhs = frame.pop_val()?;
             if !frame.mutable.borrow().contains(&sym) {
-                return Err(Abort::Trap(Trap::new(
+                return Err(Abort::Trap(Trap::mau(
                     crate::interp::MISMATCH,
-                    "không gán được cho `let`/tham số (chỉ `var` mới gán được, §4.1)",
+                    "t0029",
                     span,
+                    &[],
                 )));
             }
-            let new =
-                if matches!(op, AssignOp::Set) {
-                    rhs
-                } else {
-                    let cur =
-                        frame.cur().env.borrow().get(&sym).cloned().ok_or_else(|| {
-                            Abort::Trap(Trap::new(RT, "tên chưa có giá trị", span))
-                        })?;
-                    let bop = match op {
-                        AssignOp::Add => BinOp::Add,
-                        AssignOp::Sub => BinOp::Sub,
-                        AssignOp::Mul => BinOp::Mul,
-                        AssignOp::Div => BinOp::Div,
-                        AssignOp::FloorDiv => BinOp::FloorDiv,
-                        _ => BinOp::Rem,
-                    };
-                    crate::ops::bin(bop, cur, rhs, span)?
+            let new = if matches!(op, AssignOp::Set) {
+                rhs
+            } else {
+                let cur = frame
+                    .cur()
+                    .env
+                    .borrow()
+                    .get(&sym)
+                    .cloned()
+                    .ok_or_else(|| Abort::Trap(Trap::mau(RT, "t0566", span, &[])))?;
+                let bop = match op {
+                    AssignOp::Add => BinOp::Add,
+                    AssignOp::Sub => BinOp::Sub,
+                    AssignOp::Mul => BinOp::Mul,
+                    AssignOp::Div => BinOp::Div,
+                    AssignOp::FloorDiv => BinOp::FloorDiv,
+                    _ => BinOp::Rem,
                 };
+                crate::ops::bin(bop, cur, rhs, span)?
+            };
             frame.cur().env.borrow_mut().insert(sym, new);
             Ok(())
         }
@@ -691,8 +681,10 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                     NutGan::Truong(ten) => duong.push(crate::gan::Buoc::Truong(ten.clone())),
                     NutGan::ChiSo(idx) => {
                         let idx = *idx;
-                        frame.cur().work.push(Work::AssignPathStep(
-                            super::expr::AssignPathStep {
+                        frame
+                            .cur()
+                            .work
+                            .push(Work::AssignPathStep(super::expr::AssignPathStep {
                                 sym,
                                 nuts,
                                 k,
@@ -703,8 +695,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                                 opt_depth,
                                 sau_chi_so: true,
                                 value,
-                            },
-                        ));
+                            }));
                         frame.cur().work.push(Work::Eval(idx));
                         return Ok(());
                     }
@@ -767,11 +758,7 @@ pub(super) fn process<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: Work<'
                     }
                     _ => "không gán được phần tử của `let`/tham số — chỉ `var` mới gán được (§4.1)",
                 };
-                return Err(Abort::Trap(Trap::new(
-                    crate::interp::MISMATCH,
-                    manh,
-                    span,
-                )));
+                return Err(Abort::Trap(Trap::new(crate::interp::MISMATCH, manh, span)));
             }
             // **VD-270 (frame gán ghép đường, 2026-11-21)**: `+=`/`-=`/… trên lá **đường** dùng
             // **cùng** ngữ nghĩa `interp::gan_long`: đọc lá cũ từ ảnh chụp gốc, áp `BinOp`, rồi

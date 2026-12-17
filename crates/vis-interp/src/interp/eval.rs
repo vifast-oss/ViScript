@@ -14,15 +14,16 @@ impl<'a> Interp<'a> {
         }
         if !self.const_dang.insert(sym) {
             let ten = self.symbols.name_of(sym).unwrap_or("<const>").to_string();
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("chu trình `const` tại `{ten}`"),
+                "t0596",
                 span,
+                std::slice::from_ref(&(ten).to_string()),
             )));
         }
         let Some(h) = self.consts.get(&sym).copied() else {
             self.const_dang.remove(&sym);
-            return Err(Abort::Trap(Trap::new(RT, "hằng chưa có giá trị", span)));
+            return Err(Abort::Trap(Trap::mau(RT, "t0597", span, &[])));
         };
         let kq = self.eval(&h.value);
         self.const_dang.remove(&sym);
@@ -324,11 +325,7 @@ impl<'a> Interp<'a> {
             },
             HExpr::Try { expr, .. } if self.fn_depth == 0 => {
                 // ST-13b (mục 8): `?` ngoài hàm là lỗi (§4.4) — trước đây bị nuốt thành `return`.
-                Err(Abort::Trap(Trap::new(
-                    RT,
-                    "`?` chỉ dùng **trong hàm** (§4.4)",
-                    e.span(),
-                )))
+                Err(Abort::Trap(Trap::mau(RT, "t0598", e.span(), &[])))
             }
             // **R8 (VD-178)**: `xs[i]?` — chỉ số **có kiểm tra** ⇒ `T?` (không panic).
             HExpr::Try { expr, .. } if matches!(&**expr, HExpr::Index { .. }) => {
@@ -369,10 +366,11 @@ impl<'a> Interp<'a> {
                 {
                     Err(Abort::Ret(Value::Enum(e)))
                 }
-                other => Err(Abort::Trap(Trap::new(
+                other => Err(Abort::Trap(Trap::mau(
                     RT,
-                    format!("`?` cần `T?`/`Result`, được `{}`", other.show()),
+                    "t0585",
                     e.span(),
+                    std::slice::from_ref(&(other.show()).to_string()),
                 ))),
             },
             HExpr::With { base, fields, span } => {
@@ -478,11 +476,7 @@ impl<'a> Interp<'a> {
                 let v = self.eval(expr)?;
                 match v {
                     Value::Task(t) => crate::rt::await_task(self, &t, *span),
-                    _ => Err(Abort::Trap(Trap::new(
-                        RT,
-                        "`await` cần một `Task[T]`",
-                        *span,
-                    ))),
+                    _ => Err(Abort::Trap(Trap::mau(RT, "t0529", *span, &[]))),
                 }
             }
             // **ST-60**: `spawn f(args)` = tạo tác vụ + đưa vào hàng đợi FIFO.
@@ -505,11 +499,7 @@ impl<'a> Interp<'a> {
                 } = &**callee
                 {
                     if !named.is_empty() {
-                        return Err(Abort::Trap(Trap::new(
-                            RT,
-                            "`spawn obj.m()` chưa nhận đối số `--tên`",
-                            *span,
-                        )));
+                        return Err(Abort::Trap(Trap::mau(RT, "t0580", *span, &[])));
                     }
                     let recv = self.eval(base)?;
                     let mut pos = Vec::with_capacity(args.len());
@@ -535,11 +525,7 @@ impl<'a> Interp<'a> {
                             _ => None,
                         };
                         let Some(ps) = ps else {
-                            return Err(Abort::Trap(Trap::new(
-                                RT,
-                                "`spawn` closure chưa nhận đối số `--tên`",
-                                *span,
-                            )));
+                            return Err(Abort::Trap(Trap::mau(RT, "t0576", *span, &[])));
                         };
                         Some(
                             vis_hir::lambda_params::xep_nguon(&ps, args, named)
@@ -613,16 +599,8 @@ impl<'a> Interp<'a> {
                 }
                 Ok(Value::Str(out))
             }
-            HExpr::CmdBlock { span, .. } => Err(Abort::Trap(Trap::new(
-                RT,
-                "khối `cmd` là VS1 — chưa hỗ trợ ở VS0",
-                *span,
-            ))),
-            HExpr::Error { span } => Err(Abort::Trap(Trap::new(
-                RT,
-                "biểu thức không hạ được (HIR `error`)",
-                *span,
-            ))),
+            HExpr::CmdBlock { span, .. } => Err(Abort::Trap(Trap::mau(RT, "t0577", *span, &[]))),
+            HExpr::Error { span } => Err(Abort::Trap(Trap::mau(RT, "t0599", *span, &[]))),
         }
     }
 }

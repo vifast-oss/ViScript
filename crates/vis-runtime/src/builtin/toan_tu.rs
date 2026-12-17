@@ -7,7 +7,7 @@ use vis_syntax::Span;
 use crate::codes::{DIV0, RT};
 use vis_core::value::Value;
 
-use super::{overflow, pct_moi, pct_nhan_f64, trap, trap_dich};
+use super::{overflow, pct_moi, pct_nhan_f64, trap_dich};
 
 pub fn bin(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> {
     use BinOp::*;
@@ -16,15 +16,15 @@ pub fn bin(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value
         FloorDiv => arith(op, l, r, span),
         Range | RangeIncl => match (&l, &r) {
             (Value::Int(a), Value::Int(b)) => Ok(Value::Range(*a, *b, matches!(op, RangeIncl))),
-            _ => Err(trap(
-                RT,
-                format!(
-                    "`{}` cần hai `int`, được `{}` và `{}`",
-                    op.text(),
-                    l.show(),
-                    r.show()
-                ),
+            _ => Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0515",
                 span,
+                &[
+                    (op.text()).to_string(),
+                    (l.show()).to_string(),
+                    (r.show()).to_string(),
+                ],
             )),
         },
         Eq => Ok(Value::Bool(l.eq_value(&r))),
@@ -49,10 +49,11 @@ pub fn bin(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value
             Ok(Value::Bool(b))
         }
         Add | Sub | Mul | Div | Rem | Pow => arith(op, l, r, span),
-        And | Or | Coalesce | Pipe => Err(trap(
-            RT,
-            format!("toán tử `{op:?}` phải xử lý ở tầng biểu thức"),
+        And | Or | Coalesce | Pipe => Err(vis_core::trap::trap_mau(
+            crate::codes::RT,
+            "t0516",
             span,
+            &[format!("{:?}", (op))],
         )),
     }
 }
@@ -178,10 +179,11 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
         (Add, Value::Str(mut a), Value::Str(b)) => {
             let tong = a.len().saturating_add(b.len());
             if tong > crate::stdlib::MAX_STR_BYTES {
-                return Err(trap(
-                    RT,
-                    format!("`str + str`: kết quả quá lớn ({tong} byte > 10^7)"),
+                return Err(vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0517",
                     span,
+                    std::slice::from_ref(&(tong).to_string()),
                 ));
             }
             a.push_str(&b);
@@ -243,7 +245,12 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
         }
         (Pow, Value::Int(a), Value::Int(b)) => {
             if b < 0 {
-                return Err(trap(RT, "`int ** int` với số mũ âm (VD-43 #2)", span));
+                return Err(vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0518",
+                    span,
+                    &[],
+                ));
             }
             let e = u32::try_from(b).map_err(|_| overflow(span))?;
             Ok(Value::Int(a.checked_pow(e).ok_or_else(|| overflow(span))?))
@@ -357,14 +364,15 @@ fn arith(op: BinOp, l: Value, r: Value, span: Span) -> vis_core::trap::R<Value> 
         (Add, Value::Percent(a), Value::Percent(b)) => Ok(Value::Percent(pct_moi(a + b, span)?)),
         (Sub, Value::Percent(a), Value::Percent(b)) => Ok(Value::Percent(pct_moi(a - b, span)?)),
         // còn lại: chưa hỗ trợ ở VS0
-        (op, l, r) => Err(trap(
-            RT,
-            format!(
-                "`{op:?}` chưa hỗ trợ cho `{}` và `{}` ở VS0",
-                l.show(),
-                r.show()
-            ),
+        (op, l, r) => Err(vis_core::trap::trap_mau(
+            crate::codes::RT,
+            "t0519",
             span,
+            &[
+                format!("{:?}", (op)),
+                (l.show()).to_string(),
+                (r.show()).to_string(),
+            ],
         )),
     }
 }
@@ -377,10 +385,11 @@ pub fn un(op: vis_hir::hir::UnOp, v: Value, span: Span) -> vis_core::trap::R<Val
                 .map(Value::Int)
                 .ok_or_else(|| overflow(span)),
             Value::Float(f) => Ok(Value::Float(-f)),
-            other => Err(trap(
-                RT,
-                format!("`-` không dùng được cho `{}`", other.show()),
+            other => Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0520",
                 span,
+                std::slice::from_ref(&(other.show()).to_string()),
             )),
         },
         vis_hir::hir::UnOp::Not => Ok(Value::Bool(!v.truthy(span)?)),

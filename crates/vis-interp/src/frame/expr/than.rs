@@ -8,11 +8,7 @@ pub(crate) fn thu_duong<'a>(t: &'a HExpr, span: Span) -> R<(u32, Vec<NutGan<'a>>
     let mut nut = Vec::new();
     crate::interp::gan_long::thu_duong(t, &mut nut, span)?;
     let Some(sym) = crate::interp::gan_long::goc_var(t) else {
-        return Err(Abort::Trap(Trap::new(
-            RT,
-            "gán cho tên chưa phân giải được",
-            span,
-        )));
+        return Err(Abort::Trap(Trap::mau(RT, "t0568", span, &[])));
     };
     let nuts = nut
         .into_iter()
@@ -45,7 +41,7 @@ pub(crate) fn schedule_assign_path<'a>(
         .borrow()
         .get(&sym)
         .cloned()
-        .ok_or_else(|| Abort::Trap(Trap::new(RT, "tên chưa có giá trị", span)))?;
+        .ok_or_else(|| Abort::Trap(Trap::mau(RT, "t0566", span, &[])))?;
     // Đích `Opt` được nâng vế phải như interp/codegen (`assign_depth`/`lift_assign_set`).
     let opt_depth = it
         .expr_ty(target, &root)

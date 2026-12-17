@@ -84,10 +84,11 @@ pub trait Ngoai {
         span: Span,
     ) -> Result<KetQua, Abort> {
         let _ = (ten, args, stdin);
-        Err(Abort::Trap(Trap::new(
+        Err(Abort::Trap(Trap::mau(
             &vis_diag::COMMAND_CODES[3],
-            "`complete` chưa hỗ trợ ở host này",
+            "t0622",
             span,
+            &[],
         )))
     }
 
@@ -103,10 +104,11 @@ pub trait Ngoai {
         span: Span,
     ) -> Result<KetQua, Abort> {
         let _ = (ten, args, stdin, cwd, env);
-        Err(Abort::Trap(Trap::new(
+        Err(Abort::Trap(Trap::mau(
             &vis_diag::COMMAND_CODES[3],
-            "`run_with` chưa hỗ trợ ở host này",
+            "t0623",
             span,
+            &[],
         )))
     }
 
@@ -120,10 +122,11 @@ pub trait Ngoai {
         span: Span,
     ) -> Result<Box<dyn LineReader>, Abort> {
         let _ = (ten, args, stdin);
-        Err(Abort::Trap(Trap::new(
+        Err(Abort::Trap(Trap::mau(
             &vis_diag::COMMAND_CODES[3],
-            "`spawn` chưa hỗ trợ ở host này",
+            "t0624",
             span,
+            &[],
         )))
     }
 
@@ -138,10 +141,11 @@ pub trait Ngoai {
         span: Span,
     ) -> Result<Box<dyn LineReader>, Abort> {
         let _ = (ten, args, stdin, opts);
-        Err(Abort::Trap(Trap::new(
+        Err(Abort::Trap(Trap::mau(
             &vis_diag::COMMAND_CODES[3],
-            "`spawn_with` chưa hỗ trợ ở host này",
+            "t0625",
             span,
+            &[],
         )))
     }
 }

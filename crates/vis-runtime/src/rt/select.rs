@@ -47,10 +47,6 @@ pub struct SelectState {
     pub(crate) timer: Option<(u64, u64)>,
 }
 
-fn trap(msg: impl Into<String>, span: Span) -> Abort {
-    Abort::Trap(Trap::new(RT, msg, span))
-}
-
 /// **ST-1240** — như `trap` nhưng gắn `MsgId::Arity` (câu Vi giữ nguyên làm fallback).
 fn trap_arity(name: &str, want: &str, got: usize, msg: impl Into<String>, span: Span) -> Abort {
     Abort::Trap(Trap::new(RT, msg, span).dich(
@@ -256,7 +252,12 @@ pub(crate) fn call(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span
             let ms = ms_tu_value(ms_v, name, 3, span)?;
             chon(host, &chans, true, Some(ms), Some(v), span)
         }
-        _ => Err(trap(format!("builtin `{name}` không phải select"), span)),
+        _ => Err(vis_core::trap::trap_mau(
+            crate::codes::RT,
+            "t0506",
+            span,
+            std::slice::from_ref(&(name).to_string()),
+        )),
     }
 }
 
@@ -417,9 +418,11 @@ fn chon(
                 }
                 Ok(Value::Bool(false)) => {}
                 Ok(other) => {
-                    return Err(trap(
-                        format!("`select_send`: kênh trả giá trị lạ `{}`", other.show()),
+                    return Err(vis_core::trap::trap_mau(
+                        crate::codes::RT,
+                        "t0507",
                         span,
+                        std::slice::from_ref(&(other.show()).to_string()),
                     ))
                 }
                 Err(Abort::Pending(_)) => {}

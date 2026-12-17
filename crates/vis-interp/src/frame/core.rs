@@ -76,11 +76,7 @@ impl<'a> Interp<'a> {
             match self.exec_stmt(s)? {
                 Ctrl::Normal => {}
                 Ctrl::Break | Ctrl::Continue => {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        "`break`/`continue` ngoài vòng lặp",
-                        s.span(),
-                    )))
+                    return Err(Abort::Trap(Trap::mau(RT, "t0565", s.span(), &[])))
                 }
             }
         }

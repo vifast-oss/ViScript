@@ -136,10 +136,11 @@ pub fn iter_items(it: Value, span: vis_syntax::Span) -> vis_core::trap::R<ForIte
                 i128::from(b) - i128::from(a)
             };
             if n > i128::from(crate::rt::fee::MAX_LOOP_ITERATIONS) {
-                return Err(vis_core::trap::Abort::Trap(vis_core::trap::Trap::new(
+                return Err(vis_core::trap::Abort::Trap(vis_core::trap::Trap::mau(
                     crate::codes::RT,
-                    "khoảng quá dài (>10^7 phần tử)",
+                    "t0503",
                     span,
+                    &[],
                 )));
             }
             ForIterKind::Range {
@@ -173,10 +174,11 @@ pub fn iter_items(it: Value, span: vis_syntax::Span) -> vis_core::trap::R<ForIte
             ForIterKind::Stream(s)
         }
         other => {
-            return Err(vis_core::trap::Abort::Trap(vis_core::trap::Trap::new(
+            return Err(vis_core::trap::Abort::Trap(vis_core::trap::Trap::mau(
                 crate::codes::RT,
-                format!("`for` không duyệt được `{}`", other.show()),
+                "t0504",
                 span,
+                std::slice::from_ref(&(other.show()).to_string()),
             )))
         }
     };

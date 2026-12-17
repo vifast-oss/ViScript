@@ -14,6 +14,7 @@ use crate::lock_meta::{GoiKhoa, Khoa};
 use super::super::duong_dan::{
     chuan_hoa, doc_tep_goi_moi, goc_goi_dir, kiem_cay_goi, rel_cua, ung_vien,
 };
+use super::super::kieu::LoiMau;
 use super::{DichUse, Nap};
 
 /// Chủ sở hữu một tệp đang nạp — quyết định tập phụ thuộc được phép (`ADR-026` §2.3) và
@@ -26,7 +27,7 @@ pub(super) enum ChuSoHuu {
 }
 
 type CapMaps = (BTreeMap<String, String>, BTreeMap<String, String>);
-type LoiNap = (&'static vis_diag::Code, String);
+type LoiNap = (&'static vis_diag::Code, LoiMau);
 
 impl ChuSoHuu {
     fn mo_ta(&self) -> String {
@@ -52,14 +53,14 @@ impl ChuSoHuu {
 fn bindings_cua_tep(
     text: &str,
     path: &Path,
-) -> Result<Vec<UseBinding>, (&'static vis_diag::Code, String)> {
+) -> Result<Vec<UseBinding>, (&'static vis_diag::Code, LoiMau)> {
     let mode = match path.extension().and_then(|x| x.to_str()) {
         Some("vish") => vis_syntax::Mode::Command,
         _ => vis_syntax::Mode::Script,
     };
     let parsed = vis_syntax::parse(text, mode);
     if let Some(d) = parsed.diagnostics.first() {
-        return Err((d.code, d.message.clone()));
+        return Err((d.code, LoiMau::tu_diag(d)));
     }
     if mode == vis_syntax::Mode::Command {
         let norm = &parsed.text;
@@ -95,10 +96,10 @@ fn tim_alias(map: &BTreeMap<String, String>, alias: &str) -> Option<String> {
 }
 
 impl Nap<'_> {
-    fn lay_khoa(&self) -> Result<&Khoa, (&'static vis_diag::Code, String)> {
+    fn lay_khoa(&self) -> Result<&Khoa, (&'static vis_diag::Code, LoiMau)> {
         self.khoa
             .as_ref()
-            .map_err(|e| (&MODULE_CODES[5], format!("{e} (VS0706)")))
+            .map_err(|e| (&MODULE_CODES[5], LoiMau::tho(format!("{e} (VS0706)"))))
     }
 
     pub(super) fn chu_so_huu(&self, path: &Path) -> ChuSoHuu {
@@ -152,7 +153,7 @@ impl Nap<'_> {
                 let Some(tv) = k.workspace_members.get(n) else {
                     return Err((
                         &MODULE_CODES[5],
-                        format!("workspace member `{n}` không có trong `vis.lock` — chạy `vis sync` (VS0706)"),
+                        LoiMau::moi("t0488", std::slice::from_ref(n)),
                     ));
                 };
                 Ok((tv.deps.clone(), tv.dev_deps.clone()))
@@ -161,7 +162,7 @@ impl Nap<'_> {
                 let Some(g) = k.tim(n, v) else {
                     return Err((
                         &MODULE_CODES[5],
-                        format!("`vis.lock` thiếu gói `{n}@{v}` — chạy `vis sync` (VS0706)"),
+                        LoiMau::moi("t0489", &[n.clone(), v.clone()]),
                     ));
                 };
                 Ok((g.deps.clone(), BTreeMap::new()))
@@ -173,18 +174,17 @@ impl Nap<'_> {
         &mut self,
         name: &str,
         ver: &str,
-    ) -> Result<(GoiKhoa, PathBuf), (&'static vis_diag::Code, String)> {
+    ) -> Result<(GoiKhoa, PathBuf), (&'static vis_diag::Code, LoiMau)> {
         let g = match &self.khoa {
             Ok(k) => k.tim(name, ver).cloned().ok_or_else(|| {
                 (
                     &MODULE_CODES[5],
-                    format!("`vis.lock` thiếu gói `{name}@{ver}` — chạy `vis sync` (VS0706)"),
+                    LoiMau::moi("t0489", &[name.to_string(), ver.to_string()]),
                 )
             })?,
-            Err(e) => return Err((&MODULE_CODES[5], format!("{e} (VS0706)"))),
+            Err(e) => return Err((&MODULE_CODES[5], LoiMau::tho(format!("{e} (VS0706)")))),
         };
-        let root = goc_goi_dir(&self.goc_khoa, &g)
-            .map_err(|e| (&MODULE_CODES[5], format!("{e} (VS0706)")))?;
+        let root = goc_goi_dir(&self.goc_khoa, &g).map_err(|e| (&MODULE_CODES[5], e))?;
         let root = chuan_hoa(&root);
         self.goi_goc
             .insert(root.clone(), (name.to_string(), ver.to_string()));
@@ -205,12 +205,9 @@ impl Nap<'_> {
         seg: &[String],
         owner: &ChuSoHuu,
         cho_dev: bool,
-    ) -> Result<DichUse, (&'static vis_diag::Code, String)> {
+    ) -> Result<DichUse, (&'static vis_diag::Code, LoiMau)> {
         let Some(alias) = seg.get(1).filter(|s| !s.is_empty()) else {
-            return Err((
-                &MODULE_CODES[5],
-                "`use pkg/<alias>` thiếu tên gói (VS0706)".to_string(),
-            ));
+            return Err((&MODULE_CODES[5], LoiMau::moi("t0490", &[])));
         };
         let (deps, devs) = self.cap_map(owner)?;
         let cap = if let Some(c) = tim_alias(&deps, alias) {
@@ -221,24 +218,19 @@ impl Nap<'_> {
             } else {
                 return Err((
                     &NAME_CODES[0],
-                    format!(
-                        "`{alias}` là `[dev-dependencies]` — chỉ dùng trong `test fn`/`vis test`, không thấy ở mã sản phẩm (VS0301)"
-                    ),
+                    LoiMau::moi("t0491", std::slice::from_ref(alias)),
                 ));
             }
         } else {
             return Err((
                 &MODULE_CODES[5],
-                format!(
-                    "phụ thuộc `{alias}` không được khai báo cho {} — chạy `vis add {alias}` (VS0706)",
-                    owner.mo_ta()
-                ),
+                LoiMau::moi("t0492", &[alias.clone(), owner.mo_ta()]),
             ));
         };
         let Some((name, ver)) = GoiKhoa::tach_dep(&cap) else {
             return Err((
                 &MODULE_CODES[5],
-                format!("cạnh phụ thuộc `{alias}` hỏng trong `vis.lock`: `{cap}` (VS0706)"),
+                LoiMau::moi("t0493", &[alias.clone(), cap]),
             ));
         };
         let (name, ver) = (name.to_string(), ver.to_string());
@@ -248,9 +240,7 @@ impl Nap<'_> {
         if !cur_path.starts_with(&root) || !cur_path.is_file() {
             return Err((
                 &MODULE_CODES[5],
-                format!(
-                    "gói `{name}@{ver}`: `entry` `{entry_rel}` không có hoặc thoát biên (VS0706)"
-                ),
+                LoiMau::moi("t0494", &[name.clone(), ver.clone(), entry_rel.clone()]),
             ));
         }
         if seg.len() == 2 {
@@ -265,7 +255,7 @@ impl Nap<'_> {
             if k >= 16 || da_tham.len() > 16 {
                 return Err((
                     &MODULE_CODES[1],
-                    format!("chu trình cổng `entry` của gói `{alias}` quá 16 bậc (VS0702)"),
+                    LoiMau::moi("t0495", std::slice::from_ref(alias)),
                 ));
             }
             let cur_rel = cur_path
@@ -274,7 +264,7 @@ impl Nap<'_> {
                 .map_err(|_| {
                     (
                         &MODULE_CODES[5],
-                        format!("đường dẫn nội bộ của gói `{alias}` thoát biên (VS0706)"),
+                        LoiMau::moi("t0496", std::slice::from_ref(alias)),
                     )
                 })?;
             let text = doc_tep_goi_moi(&root, &cur_rel)?;
@@ -289,10 +279,7 @@ impl Nap<'_> {
                 .ok_or_else(|| {
                     (
                         &NAME_CODES[0],
-                        format!(
-                            "module `{}` là nội bộ của gói `{alias}` — chỉ nhập qua cổng công khai `entry` hoặc khai `pub use` ở entry",
-                            segs[..=k].join("/")
-                        ),
+                        LoiMau::moi("t0497", &[segs[..=k].join("/"), alias.clone()]),
                     )
                 })?;
             let tu_dir = cur_path.parent().unwrap_or(&root).to_path_buf();
@@ -305,10 +292,7 @@ impl Nap<'_> {
                     }
                     return Err((
                         &NAME_CODES[0],
-                        format!(
-                            "module `{}` là nội bộ của gói `{alias}` — chỉ nhập qua cổng công khai `entry` hoặc khai `pub use` ở entry",
-                            segs[..=k].join("/")
-                        ),
+                        LoiMau::moi("t0497", &[segs[..=k].join("/"), alias.clone()]),
                     ));
                 }
                 DichUse::Mod(p, rel) => {
@@ -316,7 +300,7 @@ impl Nap<'_> {
                     if !p_can.starts_with(&root) {
                         return Err((
                             &MODULE_CODES[5],
-                            format!("đường dẫn nội bộ của gói `{name}@{ver}` thoát biên (VS0706)"),
+                            LoiMau::moi("t0496", &[format!("{name}@{ver}")]),
                         ));
                     }
                     if cuoi {
@@ -325,9 +309,7 @@ impl Nap<'_> {
                     if da_tham.contains(&p_can) || da_tham.len() >= 16 {
                         return Err((
                             &MODULE_CODES[1],
-                            format!(
-                                "chu trình `pub use` tại cổng `entry` của gói `{alias}` (VS0702)"
-                            ),
+                            LoiMau::moi("t0498", std::slice::from_ref(alias)),
                         ));
                     }
                     da_tham.push(p_can.clone());
@@ -345,7 +327,7 @@ impl Nap<'_> {
         tu_dir: &Path,
         owner: &ChuSoHuu,
         cho_dev: bool,
-    ) -> Result<DichUse, (&'static vis_diag::Code, String)> {
+    ) -> Result<DichUse, (&'static vis_diag::Code, LoiMau)> {
         let dau = path.first().map(String::as_str).unwrap_or("");
         if dau == "std" {
             let m2 = path.get(1).cloned().unwrap_or_default();
@@ -363,7 +345,7 @@ impl Nap<'_> {
             }
         }
         if ten_parts.is_empty() {
-            return Err((&MODULE_CODES[0], "đường dẫn module rỗng".to_string()));
+            return Err((&MODULE_CODES[0], LoiMau::moi("t0499", &[])));
         }
         let ten = ten_parts.join("/");
         let base = chuan_hoa(tu_dir);
@@ -399,7 +381,7 @@ impl Nap<'_> {
         if !norm.starts_with(&root) {
             return Err((
                 &MODULE_CODES[0],
-                format!("đường dẫn module `{ten}` thoát khỏi gốc dự án — bị chặn (VS0701)"),
+                LoiMau::moi("t0500", std::slice::from_ref(&ten)),
             ));
         }
         for c in ung_vien(&base, &ten, self.mode) {
@@ -408,9 +390,7 @@ impl Nap<'_> {
                 if !can.starts_with(&root) {
                     return Err((
                         &MODULE_CODES[0],
-                        format!(
-                            "module `{ten}` là symlink thoát khỏi gốc dự án — bị chặn (VS0701)"
-                        ),
+                        LoiMau::moi("t0501", std::slice::from_ref(&ten)),
                     ));
                 }
                 let r = self.rel_cho(&c);
@@ -419,7 +399,7 @@ impl Nap<'_> {
         }
         Err((
             &MODULE_CODES[0],
-            format!("không thấy tệp module `{ten}` (đã thử .vis/.vish)"),
+            LoiMau::moi("t0502", std::slice::from_ref(&ten)),
         ))
     }
 }

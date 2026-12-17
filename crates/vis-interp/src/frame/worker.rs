@@ -151,12 +151,11 @@ pub(crate) fn run_frame_driver<'a>(
         // **VS3-1d**: `RunOutput.steps` phải >0 như runtime mặc định (chống xanh-giả).
         it.steps += 1;
         if guard > max_turns {
-            trap = Some(Trap::new(
+            trap = Some(Trap::mau(
                 RT,
-                format!(
-                    "vòng lặp scheduler quá giới hạn ({max_turns} turn) — kiểm tra await vòng tròn/deadlock"
-                ),
+                "t0590",
                 Span::new(0, 0),
+                std::slice::from_ref(&(max_turns).to_string()),
             ));
             break;
         }
@@ -419,11 +418,7 @@ pub(crate) fn run_frame_driver<'a>(
                                     Abort::Pending(p) => p.span,
                                     _ => Span::new(0, 0),
                                 };
-                                trap = Some(Trap::new(
-                                    RT,
-                                    "frame test: không dựng được tham số/default của task",
-                                    span,
-                                ));
+                                trap = Some(Trap::mau(RT, "t0591", span, &[]));
                                 break;
                             }
                         }
@@ -543,11 +538,7 @@ fn build_task_frame<'a>(
     // **ST-844c (ADR-022 §4)**: task closure — env snapshot của closure + bind tham số.
     if let Some(ham) = ham {
         let Value::Fn(c) = ham else {
-            return Err(Abort::Trap(Trap::new(
-                RT,
-                "frame test: task closure không phải `Value::Fn`",
-                span,
-            )));
+            return Err(Abort::Trap(Trap::mau(RT, "t0592", span, &[])));
         };
         let env = c.env.clone();
         for (i, p) in c.params.iter().enumerate() {

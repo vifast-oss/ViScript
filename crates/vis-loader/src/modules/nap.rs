@@ -18,6 +18,7 @@ use crate::lock_meta::Khoa;
 use super::duong_dan::{
     chuan_hoa, doc_khoa_v4, doc_tep_goi_moi, rel_cua, span_cua, tim_goc_du_an, tim_goc_khoa, vi_tri,
 };
+use super::kieu::LoiMau;
 use super::kieu::{FileUnit, LoadError, Loaded};
 use super::state::{doc_tep_co_tran_io, LoadState, TRAN_TEP_NGUON_BYTES};
 
@@ -92,7 +93,7 @@ struct Nap<'a> {
 }
 
 impl Nap<'_> {
-    fn bao(&mut self, rel: &str, code: &'static vis_diag::Code, msg: String, span: Span) {
+    fn bao(&mut self, rel: &str, code: &'static vis_diag::Code, loi: LoiMau, span: Span) {
         let text = self
             .files
             .iter()
@@ -113,15 +114,27 @@ impl Nap<'_> {
             rel.to_string(),
             Diagnostic {
                 code,
-                message: msg,
+                message: loi.msg,
                 span,
                 line,
                 col,
                 suggestion: None,
-                msg_id: None,
-                args: Vec::new(),
+                msg_id: loi.msg_id,
+                args: loi.args,
             },
         ));
+    }
+
+    /// **ST-1242** — như `bao` nhưng dùng mẫu catalog 5 ngữ cho `message`/`msg_id`/`args`.
+    fn bao_mau(
+        &mut self,
+        rel: &str,
+        code: &'static vis_diag::Code,
+        key: &'static str,
+        args: &[String],
+        span: Span,
+    ) {
+        self.bao(rel, code, LoiMau::moi(key, args), span);
     }
 
     /// **ST-880d (ADR-033)**: tra item xuất của module `mid` kèm **tầm nhìn hiệu lực** tại
@@ -146,12 +159,8 @@ impl Nap<'_> {
             let path = chuan_hoa(path);
             let rel = self.rel_cho(&path);
             if !self.mau.contains_key(&rel) {
-                self.bao(
-                    &rel,
-                    &SYNTAX_CODES[0],
-                    format!("chuỗi `use` lồng quá sâu (giới hạn {MAX_DO_SAU_NAP} module)"),
-                    Span::new(0, 0),
-                );
+                let args = vec![MAX_DO_SAU_NAP.to_string()];
+                self.bao_mau(&rel, &SYNTAX_CODES[0], "t0459", &args, Span::new(0, 0));
                 self.mau.insert(rel, Mau::Xong);
             }
             return;
@@ -188,17 +197,20 @@ impl Nap<'_> {
             } {
                 Ok(t) => t,
                 Err(e) => {
+                    let args = vec![e.to_string()];
+                    let msg = vis_diag::msg_catalog_vi("t0460", &args)
+                        .unwrap_or_else(|| MODULE_CODES[0].message_vi.to_string());
                     self.diags.push((
                         rel.clone(),
                         Diagnostic {
                             code: &MODULE_CODES[0],
-                            message: format!("không đọc được tệp: {e}"),
+                            message: msg,
                             span: Span::new(0, 0),
                             line: 1,
                             col: 1,
                             suggestion: None,
-                            msg_id: None,
-                            args: Vec::new(),
+                            msg_id: vis_diag::catalog_id("t0460").map(vis_diag::MsgId::Catalog),
+                            args,
                         },
                     ));
                     return;
@@ -287,35 +299,20 @@ impl Nap<'_> {
                     if vis_hir::stdlib::module_ho_tro(&m2) {
                         Some(DichUse::Std(m2))
                     } else if vis_hir::stdlib::MODULES_HOAN.contains(&m2.as_str()) {
-                        self.bao(
-                            &rel,
-                            &MODULE_CODES[4],
-                            format!("`std/{m2}` chưa hỗ trợ (VS1b)"),
-                            b.span,
-                        );
+                        let args = vec![m2.clone()];
+                        self.bao_mau(&rel, &MODULE_CODES[4], "t0453", &args, b.span);
                         None
                     } else {
-                        self.bao(
-                            &rel,
-                            &MODULE_CODES[4],
-                            format!(
-                                "không có module `std/{m2}` (có: {})",
-                                vis_hir::stdlib::MODULES.join("/")
-                            ),
-                            b.span,
-                        );
+                        let args = vec![m2.clone(), vis_hir::stdlib::MODULES.join("/")];
+                        self.bao_mau(&rel, &MODULE_CODES[4], "t0454", &args, b.span);
                         None
                     }
                 }
                 Ok(d) => {
                     if let DichUse::Mod(p, d_rel) = &d {
                         if d_rel == &rel || self.mau.get(d_rel) == Some(&Mau::DangTham) {
-                            self.bao(
-                                &rel,
-                                &MODULE_CODES[1],
-                                format!("vòng phụ thuộc: `{rel}` → `{d_rel}`"),
-                                b.span,
-                            );
+                            let args = vec![rel.clone(), d_rel.clone()];
+                            self.bao_mau(&rel, &MODULE_CODES[1], "t0455", &args, b.span);
                             None
                         } else {
                             if !con.contains(d_rel) {
@@ -377,14 +374,8 @@ impl Nap<'_> {
                     let alias = b.local_name();
                     if let Some((_, prev)) = ns_ten.iter().find(|(n, _)| n == &alias) {
                         let _ = prev;
-                        self.bao(
-                            &rel,
-                            &MODULE_CODES[2],
-                            format!(
-                                "trùng namespace `{alias}` — dùng `as`: `use ... as {alias}_2`"
-                            ),
-                            b.span,
-                        );
+                        let args = vec![alias.clone()];
+                        self.bao_mau(&rel, &MODULE_CODES[2], "t0456", &args, b.span);
                         continue;
                     }
                     let key = match dich {
@@ -392,13 +383,7 @@ impl Nap<'_> {
                         DichUse::Mod(_, r) => r.clone(),
                     };
                     if ns_dich.iter().any(|(k, _)| k == &key) {
-                        self.bao(
-                            &rel,
-                            &MODULE_CODES[2],
-                            "module đã được ràng namespace ở câu `use` trước — dùng một lần hoặc `as`"
-                                .to_string(),
-                            b.span,
-                        );
+                        self.bao_mau(&rel, &MODULE_CODES[2], "t0457", &[], b.span);
                         continue;
                     }
                     ns_ten.push((alias.clone(), b.span));
@@ -429,12 +414,8 @@ impl Nap<'_> {
                                 || (m == "sqlite"
                                     && matches!(item.as_str(), "SqlValue" | "RowSet"));
                             if !hop_le {
-                                self.bao(
-                                    &rel,
-                                    &NAME_CODES[0],
-                                    format!("module `std/{m}` không có mục `{item}`"),
-                                    b.span,
-                                );
+                                let args = vec![m.clone(), item.clone()];
+                                self.bao_mau(&rel, &NAME_CODES[0], "t0458", &args, b.span);
                             }
                         }
                         ImportTarget::Mod(mid) => {
@@ -455,37 +436,26 @@ impl Nap<'_> {
                                 },
                             };
                             if !ok {
-                                let msg = match b.vis {
+                                let key = match b.vis {
                                     Visibility::Public => match vis {
-                                        Some(Visibility::Package) => format!(
-                                            "`pub from` chỉ re-export mục `pub` — `{item}` là `pub(pkg)`, không lộ ra facade"
-                                        ),
-                                        Some(_) => format!(
-                                            "`pub from` chỉ re-export mục `pub` — `{item}` không phải `pub` của module đích"
-                                        ),
-                                        None => format!(
-                                            "`pub from` không tìm thấy mục `{item}` trong module đích"
-                                        ),
+                                        Some(Visibility::Package) => "t0463",
+                                        Some(_) => "t0464",
+                                        None => "t0465",
                                     },
                                     Visibility::Package => match vis {
-                                        Some(Visibility::Package) => format!(
-                                            "`pub(pkg) from` không re-export được mục `{item}` là `pub(pkg)` của gói khác — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
-                                        ),
-                                        Some(Visibility::Public | Visibility::Private) | None => format!(
-                                            "`pub(pkg) from` chỉ re-export mục `pub` hoặc `pub(pkg)` cùng gói — `{item}` không hợp lệ"
-                                        ),
+                                        Some(Visibility::Package) => "t0466",
+                                        Some(Visibility::Public | Visibility::Private) | None => {
+                                            "t0467"
+                                        }
                                     },
                                     Visibility::Private => match vis {
-                                        Some(Visibility::Package) => format!(
-                                            "mục `{item}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
-                                        ),
-                                        Some(_) => format!(
-                                            "mục `{item}` trong module đích không `pub` — không nhập được bằng `from`"
-                                        ),
-                                        None => format!("module đích không có mục `{item}`"),
+                                        Some(Visibility::Package) => "t0468",
+                                        Some(_) => "t0469",
+                                        None => "t0470",
                                     },
                                 };
-                                self.bao(&rel, &NAME_CODES[0], msg, b.span);
+                                let args = vec![item.clone()];
+                                self.bao_mau(&rel, &NAME_CODES[0], key, &args, b.span);
                             }
                             if b.vis.khong_private() && ok {
                                 let local = b.alias.clone().unwrap_or_else(|| item.clone());
@@ -597,17 +567,20 @@ impl Nap<'_> {
                     // ST-240 (#178): cùng bản chuẩn hoá với span của CST/HIR.
                     let norm = vis_syntax::lex::normalize_source(&text);
                     let (line, col) = vi_tri(&norm, span);
+                    let args: Vec<String> = Vec::new();
+                    let msg = vis_diag::msg_catalog_vi("t0461", &args)
+                        .unwrap_or_else(|| SYNTAX_CODES[0].message_vi.to_string());
                     self.diags.push((
                         rel.clone(),
                         Diagnostic {
                             code: &SYNTAX_CODES[0],
-                            message: "trong `.vish`, `fn main` chỉ dùng để khai `cap`; thân `main` không được chạy — chuyển câu lệnh ra cấp tệp hoặc dùng `.vis`".to_string(),
+                            message: msg,
                             span,
                             line,
                             col,
                             suggestion: None,
-            msg_id: None,
-            args: Vec::new(),
+                            msg_id: vis_diag::catalog_id("t0461").map(vis_diag::MsgId::Catalog),
+                            args,
                         },
                     ));
                 }
@@ -715,12 +688,8 @@ impl Nap<'_> {
                 .find(|(m, _, _)| m == n)
                 .map(|(m, _, _)| (m.clone(), ()))
         }) {
-            self.bao(
-                &rel,
-                &NAME_CODES[1],
-                format!("khai báo trùng `{ten}` trong facade — mỗi tên chỉ xuất hiện một lần"),
-                Span::new(0, 0),
-            );
+            let args = vec![ten.clone()];
+            self.bao_mau(&rel, &NAME_CODES[1], "t0462", &args, Span::new(0, 0));
         }
         self.pub_types.insert(rel.clone(), pubt);
         self.pub_newtypes.insert(rel.clone(), pubt_newtype);

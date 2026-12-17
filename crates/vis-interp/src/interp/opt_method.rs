@@ -38,20 +38,19 @@ impl<'a> Interp<'a> {
                 e.args.get(0).expect("Some luôn có một đối số").clone()
             }
             Value::Enum(e) if e.enum_name == "Option" => {
-                return Err(Abort::Trap(crate::interp::Trap::new(
+                return Err(Abort::Trap(crate::interp::Trap::mau(
                     RT,
-                    "giá trị `Option` không hợp lệ ở `?.` (VD-269)",
+                    "t0604",
                     span,
+                    &[],
                 )))
             }
             other => {
-                return Err(Abort::Trap(crate::interp::Trap::new(
+                return Err(Abort::Trap(crate::interp::Trap::mau(
                     RT,
-                    format!(
-                        "`?.` cần `Option`, gặp `{}` (VD-269 — checker phải chặn trước)",
-                        other.show()
-                    ),
+                    "t0605",
                     span,
+                    std::slice::from_ref(&(other.show()).to_string()),
                 )))
             }
         };
@@ -98,17 +97,19 @@ impl<'a> Interp<'a> {
             if name == "show" && pos.is_empty() && nm.is_empty() {
                 return Ok(nang_ket_qua(Value::Str(v.show())));
             }
-            return Err(Abort::Trap(crate::interp::Trap::new(
+            return Err(Abort::Trap(crate::interp::Trap::mau(
                 RT,
-                format!("không có phương thức `{name}` cho `{}` (VD-269)", v.show()),
+                "t0606",
                 span,
+                &[(name).to_string(), (v.show()).to_string()],
             )));
         };
         let Some(f) = self.fns.get(&sym).copied() else {
-            return Err(Abort::Trap(crate::interp::Trap::new(
+            return Err(Abort::Trap(crate::interp::Trap::mau(
                 RT,
-                format!("phương thức `{name}` không có thân (VD-269)"),
+                "t0607",
                 span,
+                std::slice::from_ref(&(name).to_string()),
             )));
         };
         let mut ds = Vec::with_capacity(pos.len() + 1);

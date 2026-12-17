@@ -53,10 +53,11 @@ impl<'m> Th<'m> {
         let fi = vf.idx;
         let nlocals = vm.func(fi)?.nlocals.max(1) as usize;
         if self.frames.len() + vm.depth + 1 >= MAX_FRAMES {
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("gọi hàm quá sâu (>{MAX_FRAMES} khung) — đệ quy không có điểm dừng?"),
+                "t0602",
                 span,
+                std::slice::from_ref(&(MAX_FRAMES).to_string()),
             )));
         }
         let (captured, writeback) = vm.prepare_closure_env(vf);
@@ -145,11 +146,7 @@ impl<'m> Th<'m> {
                         Ok(v) => v,
                         // Builtin không có continuation trong `Th` ⇒ không thể treo giữa vòng.
                         Err(Abort::Pending(_)) => {
-                            return Err(Abort::Trap(Trap::new(
-                                RT,
-                                "frame test: callback dạng builtin không resume được trong `map`/`filter`/`each`",
-                                span,
-                            )))
+                            return Err(Abort::Trap(Trap::mau(RT, "t0589", span, &[])))
                         }
                         Err(e) => return Err(e),
                     };
@@ -157,10 +154,11 @@ impl<'m> Th<'m> {
                     self.methods.push(m);
                 }
                 other => {
-                    return Err(Abort::Trap(Trap::new(
+                    return Err(Abort::Trap(Trap::mau(
                         RT,
-                        format!("`{}` không phải hàm", other.show()),
+                        "t0259",
                         span,
+                        std::slice::from_ref(&(other.show()).to_string()),
                     )))
                 }
             }

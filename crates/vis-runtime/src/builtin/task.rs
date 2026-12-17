@@ -13,7 +13,7 @@ use vis_core::trap::{Abort, R};
 use vis_core::value::{Task, TrangThai, Value};
 use vis_syntax::Span;
 
-use super::{trap, trap_argtype, trap_arity, trap_dich, Host};
+use super::{trap_argtype, trap_arity, trap_dich, Host};
 use crate::codes::RT;
 use crate::rt::Scheduler;
 
@@ -92,7 +92,12 @@ pub(crate) fn goi(host: &mut dyn Host, name: &str, args: Vec<Value>, span: Span)
                 tasks.push(t);
             }
             if tasks.is_empty() {
-                return Err(trap(RT, "`task_race` cần list khác rỗng", span));
+                return Err(vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0541",
+                    span,
+                    &[],
+                ));
             }
             // Probe kết quả đã xong theo thứ tự list (tất định).
             for t in &tasks {
@@ -230,10 +235,11 @@ fn await_timeout(host: &mut dyn Host, t: &Rc<Task>, ms: i64, span: Span) -> R<Va
         return Ok(Value::none());
     }
     if !trong_frame {
-        return Err(trap(
-            RT,
-            "`await_timeout(ms > 0)` chỉ chạy trong frame async; ngoài frame dùng `ms = 0` để thăm dò",
+        return Err(vis_core::trap::trap_mau(
+            crate::codes::RT,
+            "t0542",
             span,
+            &[],
         ));
     }
     // **ST-844**: giữ hạn **gốc** của lần gọi; retry do timer hết hạn trả `None` đúng một
@@ -399,7 +405,12 @@ mod tests {
         }
 
         fn call(&mut self, _: &Value, _: Vec<Value>, span: Span) -> R<Value> {
-            Err(trap(RT, "test không gọi closure", span))
+            Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0543",
+                span,
+                &[],
+            ))
         }
 
         fn sched(&self) -> &RefCell<Scheduler> {
@@ -407,7 +418,12 @@ mod tests {
         }
 
         fn goi_than(&mut self, _: u32, _: Vec<Value>, span: Span) -> R<Value> {
-            Err(trap(RT, "test không chạy thân task", span))
+            Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0544",
+                span,
+                &[],
+            ))
         }
 
         fn spawn_task(&mut self, than: u32, args: Vec<Value>, ten: String, span: Span) -> R<Value> {
@@ -656,7 +672,7 @@ mod tests {
         *ok.kq.borrow_mut() = Some(Ok(Value::Int(1)));
         let hong = tao(&h, "hong");
         hong.trang_thai.set(TrangThai::Xong);
-        *hong.kq.borrow_mut() = Some(Err(vis_core::trap::Trap::new(RT, "no", span)));
+        *hong.kq.borrow_mut() = Some(Err(vis_core::trap::Trap::mau(RT, "t0540", span, &[])));
         match goi(
             &mut h,
             "task_all",

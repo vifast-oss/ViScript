@@ -69,3 +69,41 @@ impl core::fmt::Display for LoadError {
         }
     }
 }
+
+/// **ST-1242** — lỗi nạp kèm mẫu catalog 5 ngữ (hoặc `tho` cho chẩn đoán từ parser/TOML bên dưới).
+#[derive(Debug, Clone)]
+pub(crate) struct LoiMau {
+    pub msg: String,
+    pub msg_id: Option<vis_diag::MsgId>,
+    pub args: Vec<String>,
+}
+
+impl LoiMau {
+    /// Lỗi có mẫu catalog (dựng `message` tiếng Việt từ mẫu + args).
+    pub(crate) fn moi(key: &'static str, args: &[String]) -> Self {
+        let msg = vis_diag::msg_catalog_vi(key, args).unwrap_or_default();
+        Self {
+            msg,
+            msg_id: vis_diag::catalog_id(key).map(vis_diag::MsgId::Catalog),
+            args: args.to_vec(),
+        }
+    }
+
+    /// Chép metadata dịch từ một `Diagnostic` đã có `MsgId`/args.
+    pub(crate) fn tu_diag(d: &Diagnostic) -> Self {
+        Self {
+            msg: d.message.clone(),
+            msg_id: d.msg_id,
+            args: d.args.clone(),
+        }
+    }
+
+    /// Lỗi chi tiết từ tầng ngoài (parser/TOML/I-O) — non-vi dùng câu ngắn của mã.
+    pub(crate) fn tho(msg: impl Into<String>) -> Self {
+        Self {
+            msg: msg.into(),
+            msg_id: None,
+            args: Vec::new(),
+        }
+    }
+}

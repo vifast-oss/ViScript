@@ -25,11 +25,7 @@ impl crate::builtin::Host for Interp<'_> {
     /// **ST-60**: handle của interp là **`sym`** của `HFn`.
     fn goi_than(&mut self, fi: u32, args: Vec<Value>, span: Span) -> R<Value> {
         let Some(f) = self.fns.get(&fi).copied() else {
-            return Err(Abort::Trap(Trap::new(
-                RT,
-                "tác vụ trỏ hàm không tồn tại",
-                span,
-            )));
+            return Err(Abort::Trap(Trap::mau(RT, "t0571", span, &[])));
         };
         self.call_hfn(f, args, Vec::new(), span)
     }
@@ -106,17 +102,19 @@ impl crate::builtin::Host for Interp<'_> {
             ));
         };
         if !self.fns.get(&sym).map(|f| f.is_async).unwrap_or(false) {
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("`spawn {tn}.{method}()` cần phương thức `async`"),
+                "t0572",
                 span,
+                &[(tn).to_string(), (method).to_string()],
             )));
         }
         let Some(f) = self.fns.get(&sym).copied() else {
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("`{tn}.{method}` không có thân hàm"),
+                "t0573",
                 span,
+                &[(tn).to_string(), (method).to_string()],
             )));
         };
         let mut all = Vec::with_capacity(args.len() + 1);

@@ -366,11 +366,7 @@ pub(crate) fn await_task(vm: &mut Vm<'_>, t: &Rc<Task>, span: Span) -> vis_core:
     if t.trang_thai.get() == vis_core::value::TrangThai::Huy {
         return Err(Abort::Trap(vis_runtime::rt::ops::wrap_task_error(
             &t.ten,
-            Trap::new(
-                vis_runtime::codes::RT,
-                "tác vụ đã bị huỷ trước khi có kết quả",
-                t.span,
-            ),
+            Trap::mau(vis_runtime::codes::RT, "t0511", t.span, &[]),
             t.span,
         )));
     }

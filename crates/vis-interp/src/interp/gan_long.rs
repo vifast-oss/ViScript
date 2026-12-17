@@ -28,11 +28,7 @@ pub(crate) fn thu_duong<'a>(t: &'a HExpr, ra: &mut Vec<&'a HExpr>, span: Span) -
     match t {
         HExpr::Field { base, optional, .. } => {
             if *optional {
-                return Err(Abort::Trap(Trap::new(
-                    MISMATCH,
-                    "đích gán không nhận `?.` — bóc `Option` bằng `match`/`??`/`?` rồi mới gán (§4.1)",
-                    span,
-                )));
+                return Err(Abort::Trap(Trap::mau(MISMATCH, "t0594", span, &[])));
             }
             thu_duong(base, ra, span)?;
             ra.push(t);
@@ -44,11 +40,7 @@ pub(crate) fn thu_duong<'a>(t: &'a HExpr, ra: &mut Vec<&'a HExpr>, span: Span) -
             Ok(())
         }
         HExpr::Var { .. } => Ok(()),
-        _ => Err(Abort::Trap(Trap::new(
-            RT,
-            "đích gán phải bắt đầu bằng biến `var` (hoặc `var self`), §4.1",
-            span,
-        ))),
+        _ => Err(Abort::Trap(Trap::mau(RT, "t0595", span, &[]))),
     }
 }
 

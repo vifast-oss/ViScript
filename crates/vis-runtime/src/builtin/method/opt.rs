@@ -109,7 +109,12 @@ pub(super) fn option_method(
         }
         "unwrap" => match payload {
             Some(v) if co => Ok(v),
-            _ => Err(trap(RT, "`unwrap` trên `None`", span)),
+            _ => Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0559",
+                span,
+                &[],
+            )),
         },
         "expect" => {
             let msg = match args.into_iter().next() {
@@ -295,17 +300,33 @@ pub(super) fn result_method(
         }
         "unwrap" => match payload {
             Some(v) if oker => Ok(v),
-            Some(x) => Err(trap(RT, format!("`unwrap` trên `Err({})`", x.show()), span)),
-            None => Err(trap(RT, "`unwrap` trên `Err(())`", span)),
+            Some(x) => Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0560",
+                span,
+                std::slice::from_ref(&(x.show()).to_string()),
+            )),
+            None => Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0561",
+                span,
+                &[],
+            )),
         },
         "unwrap_err" => match payload {
             Some(x) if co_loi => Ok(x),
-            Some(v) => Err(trap(
-                RT,
-                format!("`unwrap_err` trên `Ok({})`", v.show()),
+            Some(v) => Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0562",
                 span,
+                std::slice::from_ref(&(v.show()).to_string()),
             )),
-            None => Err(trap(RT, "`unwrap_err` trên `Ok(())`", span)),
+            None => Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0563",
+                span,
+                &[],
+            )),
         },
         "expect" => {
             let msg = match args.into_iter().next() {
@@ -332,7 +353,12 @@ pub(super) fn result_method(
             };
             match payload {
                 Some(v) if oker => Ok(v),
-                Some(x) => Err(trap(RT, format!("{msg}: {}", x.show()), span)),
+                Some(x) => Err(vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0564",
+                    span,
+                    &[(msg).to_string(), (x.show()).to_string()],
+                )),
                 None => Err(trap(RT, msg, span)),
             }
         }

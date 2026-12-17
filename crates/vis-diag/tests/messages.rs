@@ -608,7 +608,7 @@ fn st1223_moi_msgid_co_emitter_trong_ma_san_pham() {
 fn st1242_catalog_du_nam_ngu_va_key_sap_xep() {
     let keys = vis_diag::catalog_keys();
     assert!(
-        keys.len() >= 450,
+        keys.len() >= 600,
         "catalog Tier-1 phải phủ đủ mẫu (đang {} khoá)",
         keys.len()
     );
@@ -684,8 +684,9 @@ fn st1242_raw_string_tier1_bang_0() {
     let mut files = Vec::new();
     gom(&goc_crates.join("vis-types/src"), &mut files);
     gom(&goc_crates.join("vis-syntax/src"), &mut files);
+    gom(&goc_crates.join("vis-loader/src"), &mut files);
     assert!(
-        files.len() > 80,
+        files.len() > 100,
         "phải quét được cây Tier-1, got {}",
         files.len()
     );
@@ -695,12 +696,39 @@ fn st1242_raw_string_tier1_bang_0() {
         let Ok(t) = std::fs::read_to_string(f) else {
             continue;
         };
+        let loader = f
+            .to_string_lossy()
+            .replace('\\', "/")
+            .contains("vis-loader/src");
         for (i, line) in t.lines().enumerate() {
             let code = line.split("//").next().unwrap_or("");
             for m in cam {
                 if code.contains(m) {
                     thay.push(format!("{}:{}: {m}", f.display(), i + 1));
                 }
+            }
+            if loader && code.contains("msg_id: None") && !f.to_string_lossy().ends_with("kieu.rs")
+            {
+                thay.push(format!("{}:{}: raw msg_id: None", f.display(), i + 1));
+            }
+        }
+    }
+    // Runtime: không còn `Trap::new(...)` / `trap(...)` có câu tiếng Việt literal/`format!`
+    // mà chưa gắn `.dich(...)` (các funnel truyền `msg` biến được phép).
+    for crate_dir in [
+        "vis-runtime/src",
+        "vis-interp/src",
+        "vis-vm/src",
+        "vis-core/src",
+    ] {
+        let mut rf = Vec::new();
+        gom(&goc_crates.join(crate_dir), &mut rf);
+        for f in &rf {
+            let Ok(t) = std::fs::read_to_string(f) else {
+                continue;
+            };
+            for (line_no, site) in raw_trap_sites(&t) {
+                thay.push(format!("{}:{line_no}: raw trap {site}", f.display()));
             }
         }
     }
@@ -709,4 +737,113 @@ fn st1242_raw_string_tier1_bang_0() {
         "còn điểm phát raw-string Tier-1:\n{}",
         thay.join("\n")
     );
+}
+
+/// Quét thô `Trap::new(...)`/`trap(...)` chưa `.dich(...)` có tham số thứ hai là literal/`format!`.
+fn raw_trap_sites(t: &str) -> Vec<(usize, &'static str)> {
+    fn find_close(b: &[u8], mut i: usize) -> Option<usize> {
+        let mut depth = 0i32;
+        let mut instr = false;
+        let mut esc = false;
+        while i < b.len() {
+            let c = b[i];
+            if instr {
+                if esc {
+                    esc = false;
+                } else if c == b'\\' {
+                    esc = true;
+                } else if c == b'"' {
+                    instr = false;
+                }
+                i += 1;
+                continue;
+            }
+            match c {
+                b'"' => instr = true,
+                b'(' => depth += 1,
+                b')' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        return Some(i);
+                    }
+                }
+                _ => {}
+            }
+            i += 1;
+        }
+        None
+    }
+    fn arg2(inner: &str) -> Option<&str> {
+        let b = inner.as_bytes();
+        let mut depth = 0i32;
+        let mut instr = false;
+        let mut esc = false;
+        let mut commas = Vec::new();
+        for (i, &c) in b.iter().enumerate() {
+            if instr {
+                if esc {
+                    esc = false;
+                } else if c == b'\\' {
+                    esc = true;
+                } else if c == b'"' {
+                    instr = false;
+                }
+                continue;
+            }
+            match c {
+                b'"' => instr = true,
+                b'(' | b'[' | b'{' => depth += 1,
+                b')' | b']' | b'}' => depth -= 1,
+                b',' if depth == 0 => commas.push(i),
+                _ => {}
+            }
+        }
+        if commas.len() < 2 {
+            return None;
+        }
+        let a = commas[0] + 1;
+        let e = commas[1];
+        inner.get(a..e).map(str::trim)
+    }
+    let mut out = Vec::new();
+    let b = t.as_bytes();
+    let mut i = 0usize;
+    while i < b.len() {
+        let (needle, tag, before_ok): (&str, &'static str, bool) =
+            if b[i..].starts_with(b"Trap::new(") {
+                ("Trap::new(", "Trap::new", true)
+            } else if b[i..].starts_with(b"trap(") {
+                let ok = i == 0 || {
+                    let p = b[i - 1];
+                    !(p.is_ascii_alphanumeric() || p == b'_' || p == b':')
+                };
+                ("trap(", "trap", ok)
+            } else {
+                i += 1;
+                continue;
+            };
+        if !before_ok {
+            i += needle.len();
+            continue;
+        }
+        let open = i + needle.len() - 1;
+        let Some(close) = find_close(b, open) else {
+            i += needle.len();
+            continue;
+        };
+        let inner = &t[open + 1..close];
+        let tail = t[close + 1..].trim_start();
+        let line = 1 + t.as_bytes()[..i].iter().filter(|&&c| c == b'\n').count();
+        let skip = tail.starts_with(".dich(");
+        if !skip {
+            if let Some(a) = arg2(inner) {
+                if a.starts_with('"') || a.starts_with("format!(") {
+                    out.push((line, tag));
+                }
+            }
+            // `trap(RT, "msg", span)` cũng khớp arg2; `trap(msg, span)` 2 tham số không bị bắt.
+        }
+        i = close + 1;
+    }
+    out
 }

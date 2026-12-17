@@ -171,9 +171,5 @@ pub(super) fn take_call_args_names(
 }
 
 pub(super) fn underflow() -> Abort {
-    Abort::Trap(Trap::new(
-        RT,
-        "frame test: ngăn xếp giá trị rỗng",
-        Span::new(0, 0),
-    ))
+    Abort::Trap(Trap::mau(RT, "t0593", Span::new(0, 0), &[]))
 }

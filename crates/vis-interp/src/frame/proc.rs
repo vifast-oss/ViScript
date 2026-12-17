@@ -21,13 +21,7 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             let v = frame.pop_val()?;
             let t = match v {
                 Value::Task(t) => t,
-                _ => {
-                    return Err(Abort::Trap(Trap::new(
-                        RT,
-                        "`await` cần một `Task[T]`",
-                        span,
-                    )))
-                }
+                _ => return Err(Abort::Trap(Trap::mau(RT, "t0529", span, &[]))),
             };
             match crate::rt::await_task(it, &t, span) {
                 Ok(r) => frame.push_val(r),
@@ -90,11 +84,7 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
             span,
         } => {
             if !names.is_empty() {
-                return Err(Abort::Trap(Trap::new(
-                    RT,
-                    "`spawn obj.m()` chưa nhận đối số `--tên`",
-                    span,
-                )));
+                return Err(Abort::Trap(Trap::mau(RT, "t0580", span, &[])));
             }
             let (pos, _named_vals) = take_call_args_names(frame, npos, &names)?;
             let recv = frame.pop_val()?;
@@ -348,10 +338,11 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
                     ));
                 }
                 if let Some((n, _)) = named_vals.iter().find(|(n, _)| !ten.contains(n)) {
-                    return Err(Abort::Trap(Trap::new(
+                    return Err(Abort::Trap(Trap::mau(
                         RT,
-                        format!("closure không có tham số `{n}`"),
+                        "t0581",
                         span,
+                        std::slice::from_ref(&(n).to_string()),
                     )));
                 }
                 let mut thay = Vec::with_capacity(ten.len());
@@ -361,10 +352,11 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
                     } else if let Some((_, v)) = named_vals.iter().find(|(n, _)| n == ten_p) {
                         thay.push(v.clone());
                     } else {
-                        return Err(Abort::Trap(Trap::new(
+                        return Err(Abort::Trap(Trap::mau(
                             RT,
-                            format!("thiếu đối số `{ten_p}` của closure"),
+                            "t0582",
                             span,
+                            std::slice::from_ref(&(ten_p).to_string()),
                         )));
                     }
                 }
@@ -596,11 +588,7 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
         Work::DoBreak { span } => {
             let cf = frame.cur();
             if cf.loops.is_empty() {
-                return Err(Abort::Trap(Trap::new(
-                    RT,
-                    "`break` ngoài vòng lặp (chỉ dùng trong `for`/`while`/`loop`)",
-                    span,
-                )));
+                return Err(Abort::Trap(Trap::mau(RT, "t0583", span, &[])));
             }
             let id = cf.loops.len() - 1;
             let scope_base = cf.loops[id].scope_base;
@@ -619,11 +607,7 @@ pub(super) fn process_work<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, w: W
         Work::DoContinue { span } => {
             let cf = frame.cur();
             if cf.loops.is_empty() {
-                return Err(Abort::Trap(Trap::new(
-                    RT,
-                    "`continue` ngoài vòng lặp",
-                    span,
-                )));
+                return Err(Abort::Trap(Trap::mau(RT, "t0584", span, &[])));
             }
             let id = cf.loops.len() - 1;
             let scope_base = cf.loops[id].scope_base;

@@ -71,10 +71,11 @@ pub(super) fn env_for_params<'a>(
             None => match &p.default {
                 Some(d) => eval_expr_in(it, d, &env, mutable)?,
                 None => {
-                    return Err(Abort::Trap(Trap::new(
+                    return Err(Abort::Trap(Trap::mau(
                         RT,
-                        format!("thiếu đối số `{}` của `{ten}`", p.name),
+                        "t0574",
                         span,
+                        &[(p.name).to_string(), (ten).to_string()],
                     )))
                 }
             },

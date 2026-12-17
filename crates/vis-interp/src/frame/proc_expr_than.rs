@@ -28,10 +28,11 @@ pub(super) fn apply_try<'a>(it: &mut Interp<'a>, frame: &mut IFrame<'a>, span: S
             }
         }
         other => {
-            return Err(Abort::Trap(Trap::new(
+            return Err(Abort::Trap(Trap::mau(
                 RT,
-                format!("`?` cần `T?`/`Result`, được `{}`", other.show()),
+                "t0585",
                 span,
+                std::slice::from_ref(&(other.show()).to_string()),
             )))
         }
     }

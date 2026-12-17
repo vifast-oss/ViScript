@@ -216,10 +216,11 @@ impl<'m> Th<'m> {
                         return Err(vm.hong(VmError::StackUnderflow, span_at(f, pc)));
                     }
                     if self.frames.len() + vm.depth + 1 >= MAX_FRAMES {
-                        return Err(Abort::Trap(Trap::new(
+                        return Err(Abort::Trap(Trap::mau(
                             RT,
-                            format!("gọi hàm quá sâu (>{MAX_FRAMES} khung) — đệ quy không có điểm dừng?"),
+                            "t0602",
                             span_at(f, pc),
+                            std::slice::from_ref(&(MAX_FRAMES).to_string()),
                         )));
                     }
                     // **ST-419a (VD-501)**: chuyển thẳng `argc` đối số từ cuối `self.st` vào
@@ -288,11 +289,7 @@ impl<'m> Th<'m> {
                         };
                         match res {
                             ResolvedBuiltin::MatchNoArm => {
-                                return Err(Abort::Trap(Trap::new(
-                                    RT,
-                                    "`match` không khớp nhánh nào (không xét hết bị lọt)",
-                                    sp,
-                                )));
+                                return Err(Abort::Trap(Trap::mau(RT, "t0586", sp, &[])));
                             }
                             ResolvedBuiltin::MauListGe => {
                                 let ok = match args.as_slice() {
@@ -603,12 +600,11 @@ impl<'m> Th<'m> {
                 Instr::IterInit => {
                     let sp = span_at(f, pc);
                     if self.iters.len() >= MAX_ITER_DEPTH {
-                        return Err(Abort::Trap(Trap::new(
+                        return Err(Abort::Trap(Trap::mau(
                             RT,
-                            format!(
-                                "vòng lặp `for` lồng quá sâu (>{MAX_ITER_DEPTH} bộ lặp) — bytecode hỏng?"
-                            ),
+                            "t0620",
                             sp,
+                            std::slice::from_ref(&(MAX_ITER_DEPTH).to_string()),
                         )));
                     }
                     let iter_len = self.iters.len();

@@ -97,3 +97,53 @@ pub(super) fn ep_kieu(name: &str, args: &[Value], span: Span) -> vis_core::trap:
         }
     })
 }
+
+/// **ST-1242** — nhóm constructor `Some`/`None`/`Ok`/`Err` (tách khỏi `goi.rs` giữ trần dòng).
+pub(super) fn some_ok_err(name: &str, args: Vec<Value>, span: Span) -> vis_core::trap::R<Value> {
+    match name {
+        "Some" => {
+            if args.len() != 1 {
+                return Err(trap_arity(
+                    "Some",
+                    "1",
+                    args.len(),
+                    "`Some` cần 1 đối số",
+                    span,
+                ));
+            }
+            let mut it = args.into_iter();
+            let v = it.next().unwrap_or(Value::Unit);
+            Ok(Value::some(v))
+        }
+        "None" => Ok(Value::none()),
+        "Ok" => {
+            if args.len() != 1 {
+                return Err(trap_arity("Ok", "1", args.len(), "`Ok` cần 1 đối số", span));
+            }
+            let mut it = args.into_iter();
+            let v = it.next().unwrap_or(Value::Unit);
+            Ok(Value::ok(v))
+        }
+        "Err" => {
+            if args.len() != 1 {
+                return Err(trap_arity(
+                    "Err",
+                    "1",
+                    args.len(),
+                    "`Err` cần 1 đối số",
+                    span,
+                ));
+            }
+            let mut it = args.into_iter();
+            let v = it.next().unwrap_or(Value::Unit);
+            Ok(Value::err(v))
+        }
+        other => Err(trap_dich(
+            RT,
+            format!("tên `{other}` chưa hỗ trợ ở VS0"),
+            span,
+            vis_diag::MsgId::UnsupportedBuiltin,
+            [other.to_string()],
+        )),
+    }
+}

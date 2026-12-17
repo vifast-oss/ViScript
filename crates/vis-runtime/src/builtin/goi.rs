@@ -26,7 +26,12 @@ pub fn call(
     // Err (không hữu hạn...) thành trap như hành vi cũ của `std.json.encode` qua sugar.
     if name == "$json:encode" || name == "$json:encode_pretty" {
         if args.len() != 1 {
-            return Err(trap(RT, "nội bộ $json:encode: sai số đối số", span));
+            return Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0521",
+                span,
+                &[],
+            ));
         }
         return vis_core::json::json_strict(&args[0], name.ends_with("_pretty"))
             .map(Value::Str)
@@ -35,21 +40,42 @@ pub fn call(
     // **ST-821**: `in`/`not in` hạ thành `$in(a, b)` — builtin nội bộ, phân xử theo kiểu `b`.
     if name == "$in" {
         let [a, b] = args.as_slice() else {
-            return Err(trap(RT, "nội bộ `$in`: cần đúng 2 đối số", span));
+            return Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0522",
+                span,
+                &[],
+            ));
         };
         return super::toan_tu::thuoc(a.clone(), b.clone(), span);
     }
     // **ST-302 (#8)**: runtime `derives Json` — descriptor do lower sinh, người dùng không thấy.
     if name == "$json:to" || name == "$json:from" {
         if args.len() != 2 {
-            return Err(trap(RT, "derives Json: sai số đối số nội bộ", span));
+            return Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0523",
+                span,
+                &[],
+            ));
         }
         let Value::Str(desc) = &args[1] else {
-            return Err(trap(RT, "derives Json: thiếu descriptor", span));
+            return Err(vis_core::trap::trap_mau(
+                crate::codes::RT,
+                "t0524",
+                span,
+                &[],
+            ));
         };
         if name == "$json:to" {
-            return vis_core::json::derive::to_json(&args[0], desc)
-                .map_err(|e| trap(RT, format!("to_json: {e}"), span));
+            return vis_core::json::derive::to_json(&args[0], desc).map_err(|e| {
+                vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0525",
+                    span,
+                    std::slice::from_ref(&(e).to_string()),
+                )
+            });
         }
         return match vis_core::json::derive::from_json(&args[0], desc) {
             Ok(v) => Ok(Value::ok(v)),
@@ -61,7 +87,7 @@ pub fn call(
     // **VD-218 (2026-11-18)**: tên `$value:…` **không bao giờ** xuất hiện ở thông báo lỗi/stack trace.
     if let Some(ten) = name.strip_prefix("$value:") {
         return super::value::value_builtin(ten)
-            .ok_or_else(|| trap(RT, "giá trị dựng sẵn không xác định", span));
+            .ok_or_else(|| vis_core::trap::trap_mau(crate::codes::RT, "t0526", span, &[]));
     }
     // **ST-293 (VD-274/VD-280)**: select nhiều kênh — logic/wait-set ở `rt/select.rs`.
     if matches!(
@@ -85,10 +111,11 @@ pub fn call(
         if kieu == "kenh" {
             return match args.into_iter().next() {
                 Some(Value::Int(cap)) => crate::rt::tao_kenh(host, cap, span),
-                _ => Err(trap(
+                _ => Err(vis_core::trap::trap_mau(
                     crate::codes::RT,
-                    "`chan[T](n)` cần dung lượng `int`",
+                    "t0527",
                     span,
+                    &[],
                 )),
             };
         }
@@ -101,7 +128,12 @@ pub fn call(
         if kieu == "spawnfn" {
             let mut it = args.into_iter();
             let Some(callee) = it.next() else {
-                return Err(trap(crate::codes::RT, "`$spawnfn` thiếu giá trị hàm", span));
+                return Err(vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0528",
+                    span,
+                    &[],
+                ));
             };
             let con: Vec<Value> = it.collect();
             if host.worker_parallel() {
@@ -123,7 +155,12 @@ pub fn call(
         if kieu == "await" {
             return match args.into_iter().next() {
                 Some(Value::Task(t)) => host.await_task(&t, span),
-                _ => Err(trap(crate::codes::RT, "`await` cần một `Task[T]`", span)),
+                _ => Err(vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0529",
+                    span,
+                    &[],
+                )),
             };
         }
         // **ST-844b (ADR-022 §3)**: ba builtin nội bộ của `scope:` — không có trong `API-STD`.
@@ -144,13 +181,19 @@ pub fn call(
         if kieu == "spawn_dyn" {
             let mut it = args.into_iter();
             let Some(recv) = it.next() else {
-                return Err(trap(crate::codes::RT, "`$spawn_dyn` thiếu receiver", span));
+                return Err(vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0530",
+                    span,
+                    &[],
+                ));
             };
             let Some(Value::Str(method)) = it.next() else {
-                return Err(trap(
+                return Err(vis_core::trap::trap_mau(
                     crate::codes::RT,
-                    "`$spawn_dyn` thiếu tên phương thức",
+                    "t0531",
                     span,
+                    &[],
                 ));
             };
             let con: Vec<Value> = it.collect();
@@ -159,10 +202,11 @@ pub fn call(
         let fi = match args.first() {
             Some(Value::Int(i)) if *i >= 0 && *i <= u32::MAX as i64 => *i as u32,
             _ => {
-                return Err(trap(
+                return Err(vis_core::trap::trap_mau(
                     crate::codes::RT,
-                    format!("`{name}`: handle tác vụ không hợp lệ"),
+                    "t0532",
                     span,
+                    std::slice::from_ref(&(name).to_string()),
                 ))
             }
         };
@@ -179,10 +223,11 @@ pub fn call(
                 let ten = host.ten_than(fi);
                 host.spawn_task(fi, con, ten, span)
             }
-            _ => Err(trap(
+            _ => Err(vis_core::trap::trap_mau(
                 crate::codes::RT,
-                format!("builtin nội bộ `{name}` chưa hỗ trợ"),
+                "t0533",
                 span,
+                std::slice::from_ref(&(name).to_string()),
             )),
         };
     }
@@ -235,21 +280,21 @@ pub fn call(
             return match host.ngoai_day_du(ten, &ds, &stdin, span) {
                 Some(Ok(kq)) => Ok(nha_ket_qua(kq)),
                 Some(Err(e)) => Err(e),
-                None => Err(trap(
+                None => Err(vis_core::trap::trap_mau(
                     &vis_diag::COMMAND_CODES[3],
-                    format!(
-                        "chương trình ngoài `{ten}` chưa hỗ trợ ở môi trường này (không có host)"
-                    ),
+                    "t0534",
                     span,
+                    std::slice::from_ref(&(ten).to_string()),
                 )),
             };
         }
         return match host.ngoai(ten, &ds, raw, &stdin, span) {
             Some(kq) => kq,
-            None => Err(trap(
+            None => Err(vis_core::trap::trap_mau(
                 &vis_diag::COMMAND_CODES[3],
-                format!("chương trình ngoài `{ten}` chưa hỗ trợ ở môi trường này (không có host)"),
+                "t0534",
                 span,
+                std::slice::from_ref(&(ten).to_string()),
             )),
         };
     }
@@ -433,15 +478,16 @@ pub fn call(
             let all = matches!(args.get(1), Some(Value::Bool(true)));
             let host = host.fs().ok_or_else(|| {
                 // **ST-1254**: nhất quán exec — thiếu host hệ thống là VS0604, không phải VS0501.
-                trap(
-                    &vis_diag::COMMAND_CODES[3],
-                    "`ls` chưa hỗ trợ ở môi trường này (không có host hệ tệp)",
+                vis_core::trap::trap_mau(&vis_diag::COMMAND_CODES[3], "t0535", span, &[])
+            })?;
+            let muc = host.list_entries(&p).map_err(|e| {
+                vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0536",
                     span,
+                    &[(p).to_string(), (e).to_string()],
                 )
             })?;
-            let muc = host
-                .list_entries(&p)
-                .map_err(|e| trap(RT, format!("`ls {p}`: {e}"), span))?;
             let mut ds: Vec<MucFs> = muc
                 .into_iter()
                 .filter(|m| all || !m.name.starts_with('.'))
@@ -501,15 +547,16 @@ pub fn call(
                 None => return Err(trap_arity("open", "1", 0, "`open` cần `str`", span)),
             };
             let host = host.fs().ok_or_else(|| {
-                trap(
-                    &vis_diag::COMMAND_CODES[3],
-                    "`open` chưa hỗ trợ ở môi trường này (không có host hệ tệp)",
+                vis_core::trap::trap_mau(&vis_diag::COMMAND_CODES[3], "t0537", span, &[])
+            })?;
+            let s = host.read(p).map_err(|e| {
+                vis_core::trap::trap_mau(
+                    crate::codes::RT,
+                    "t0538",
                     span,
+                    &[(p).to_string(), (e).to_string()],
                 )
             })?;
-            let s = host
-                .read(p)
-                .map_err(|e| trap(RT, format!("`open {p}`: {e}"), span))?;
             Ok(Value::Str(s))
         }
         // ST-41: `Render` — **chỉ** cho giá trị cuối pipeline (`boc_render`); `print` giữ nguyên.
@@ -762,48 +809,13 @@ pub fn call(
                 )),
             }
         }
-        "Some" => {
-            if args.len() != 1 {
-                return Err(trap_arity(
-                    "Some",
-                    "1",
-                    args.len(),
-                    "`Some` cần 1 đối số",
-                    span,
-                ));
-            }
-            let mut it = args.into_iter();
-            let v = it.next().unwrap_or(Value::Unit);
-            Ok(Value::some(v))
-        }
-        "None" => Ok(Value::none()),
-        "Ok" => {
-            if args.len() != 1 {
-                return Err(trap_arity("Ok", "1", args.len(), "`Ok` cần 1 đối số", span));
-            }
-            let mut it = args.into_iter();
-            let v = it.next().unwrap_or(Value::Unit);
-            Ok(Value::ok(v))
-        }
-        "Err" => {
-            if args.len() != 1 {
-                return Err(trap_arity(
-                    "Err",
-                    "1",
-                    args.len(),
-                    "`Err` cần 1 đối số",
-                    span,
-                ));
-            }
-            let mut it = args.into_iter();
-            let v = it.next().unwrap_or(Value::Unit);
-            Ok(Value::err(v))
-        }
+        "Some" | "None" | "Ok" | "Err" => some_ok_err(name, args, span),
         // ST-56 (VD-92): `ref(x)` là **biểu thức** hạ identity — cái tên `ref` **không** phải hàm.
-        "ref" => Err(trap(
-            RT,
-            "`ref` chỉ là biểu thức `ref(x)`, không phải hàm",
+        "ref" => Err(vis_core::trap::trap_mau(
+            crate::codes::RT,
+            "t0539",
             span,
+            &[],
         )),
         other => Err(trap_dich(
             RT,
