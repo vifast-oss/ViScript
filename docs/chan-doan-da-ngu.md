@@ -32,7 +32,7 @@
   `check`/`run` (TAP + JSON), `vis repl` (ST-1216), `vis bundle` (ST-1217), `vis doc` (ST-1218) và LSP;
   `vis fmt` (ST-1220) chưa gắn `MsgId` nên chỉ dùng câu ngắn sổ mã theo ngôn ngữ. Emitter raw-string CLI/LSP chưa nằm trong audit test. Biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã
   theo ngôn ngữ (mất chi tiết), khi `vi` giữ nguyên câu tiếng Việt gốc.
-- Tiêu đề gợi ý sửa (`check --json` `suggestion.title`, `--fix --dry-run`), quick-fix LSP (`use std`, `cap`, `match`, gợi ý thay tên) và tiêu đề `source.fixAll` cũng dịch theo `--lang`/locale 5 ngữ (ST-1254); mặc định `vi` giữ nguyên.
+- Tiêu đề gợi ý sửa (`check --json` `suggestion.title`, `--fix --dry-run`), quick-fix LSP (`use std`, `cap`, `match`, gợi ý thay tên) và tiêu đề `source.fixAll` cũng dịch theo `--lang`/locale 5 ngữ (ST-1254); nhãn hover/codeLens LSP (trường/phương thức/biến thể/từ khoá/phương thức lõi và `Chạy test …`) cũng theo locale khởi tạo (ST-1261); mặc định `vi` giữ nguyên.
 - `vis check --json --with-help` dùng cùng quy tắc trên cho `message`; `cause`/`fix` dịch đủ 5 ngữ cho cả 59 mã. Không trộn hai ngôn ngữ trong cùng một câu; riêng `vi` giữ nguyên câu nguồn như mọi chế độ.
 
 ## 2. Bằng chứng tái lập

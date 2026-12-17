@@ -221,7 +221,7 @@ lặp lại.
 - `--lang vi|en|ja|zh|ko` đổi **câu chẩn đoán** của `check`/`run`/`repl`/`bundle`/`doc` cho 45 mẫu `MsgId` cấu trúc
   và **625 mẫu catalog Tier-1** (`MsgId::Catalog`, ST-1242), `vis doc --std --lang` sinh tài liệu 5 ngữ,
   `vis lsp` theo locale khởi tạo, và `cause`/`fix` khi `check --json --with-help`;
-  `vis fmt` (ST-1220) chưa gắn `MsgId` nên chỉ dùng câu ngắn sổ mã theo ngôn ngữ; tiêu đề gợi ý sửa/quick-fix cũng theo ngôn ngữ (`ST-1254`); mặc định `vi` byte-identical. Thứ tự: `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (`ST-825`).
+  `vis fmt` (ST-1220) chưa gắn `MsgId` nên chỉ dùng câu ngắn sổ mã theo ngôn ngữ; tiêu đề gợi ý sửa/quick-fix (`ST-1254`) và nhãn hover/codeLens LSP (`ST-1261`) cũng theo ngôn ngữ; mặc định `vi` byte-identical. Thứ tự: `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (`ST-825`).
 - `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja|zh|ko|all` đổi ngôn ngữ.
 - **Trap runtime** (`VS05xx`): các điểm phát Tier-1 đã có mẫu 5 ngữ (`Trap::mau`/`trap_mau`, ST-1242; audit raw-string Tier-1 = 0). Chẩn đoán ngoài catalog hoặc thiếu tham số: ở ngôn ngữ khác `vi` in câu ngắn của mã theo ngôn ngữ (mất chi tiết), còn `vi` giữ nguyên câu gốc (fallback im lặng, `VD-858`);
   xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).

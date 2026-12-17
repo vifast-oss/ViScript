@@ -13075,3 +13075,28 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Còn lại cosmetic**: tên test `st1254_catalog_...` (thuộc ST-1253) giữ nguyên để không đổi log/test.
 - **Cổng**: `./vis-dev gate --fast`, test đích `st1251_str_repeat`/`help_cli`, `web-build --apply`,
   `vis-state-check`/`vis-docs-check`/`web-sync-check`/`report-check`; báo cáo `R193`.
+
+### VD-935 — Agent 2 chốt sóng `0.10-5`: vá lỗi LSP/REPL/CLI/vish-edit/vis-fmt/loader từ audit đọc-only (2026-12-18)
+
+- **Bối cảnh**: audit đọc-only `ses_d7a435aa4ffdj14MxsNV31TESR` (CLI/LSP/vish-edit/vis-fmt/vis-loader) tìm thấy các
+  lỗi an toàn có thể tái hiện: rename/references/highlight cục bộ LSP sửa nhầm trường sau `.` (`p.x`) và
+  `prepareRename` nhận cả chữ trong chuỗi/chú thích; REPL coi mọi `VS0101`/`VS0108` là chuỗi ba nháy đang chờ
+  nên nuốt dòng sau tới `:quit`; scaffold `vis doc`/`vis bundle`/`vis check --fix` còn tiếng Việt khi `--lang=en`;
+  PowerShell chưa chặn gợi ý sau `--`; vish-edit gợi ý cờ `cmd` thay chính tên lệnh, path tuyệt đối gốc `/` quét
+  nhầm cwd, `read_key` nuốt byte sau ESC; `vis fmt --normalize-space` để khoảng sau `set{`; `LoiMau::moi` có thể
+  trả rỗng nếu khoá/args lệch; LSP hover/codeLens chưa theo locale; `--lang=<mã>` chỉ nhận ở một số lệnh.
+- **Phạm vi `0.10-5`** (không đổi API/ABI/VBC1/SPEC, không thêm dep, 0 unsafe, mặc định `vi` byte-identical;
+  không bump/tag/push):
+  1. `ST-1257`: `la_truy_cap_thanh_vien` dùng chung cho rename/references/highlight phạm vi cục bộ; `prepareRename`
+     chỉ nhận token `Kind::Ident` từ lexer theo mode tệp.
+  2. `ST-1258`: REPL chỉ gom tiếp khi lỗi `VS0101`/`VS0108` mở tại `"""`/`r"""`.
+  3. `ST-1259`: dịch footer/scaffold `doc`/`bundle`/`check --fix` theo `lang`; PowerShell thêm `$afterDashDash`.
+  4. `ST-1260`: vish-edit cờ `cmd` chỉ sau tên lệnh, path `/` đúng gốc; `KeyReader` nội bộ giữ byte sau ESC không
+     phải CSI; `vis-fmt` chuẩn hoá `set{`; `LoiMau::moi` fallback mẫu catalog rồi khoá.
+  5. `ST-1261`: đa ngữ hoá nhãn hover (trường/phương thức/biến thể/từ khoá/phương thức lõi) và tiêu đề codeLens
+     theo `host.lang()`; `vi` giữ nguyên.
+  6. `ST-1262`: nhận `--lang=<mã>` ở `check`/`run`/`doc`/`bundle`/`test`/`bench`.
+- **Còn lại**: `docs/SPEC.md:1387` và `:1435` chờ A0; review độc lập `ses_d7a435aa4ffeOGETt6yh0eEnjX` audit tooling
+  và `ses_d7a28ab5bffeAy9nMDw2SbrEeF` review sóng này đang chạy (kết quả bổ sung sau nếu có).
+- **Cổng**: test đích từng nhóm + `lsp_it` 229/229 + `cli_it` liên quan + `gate --fast` PASS
+  (`/home/ps/vislogs/gate-st1257-wave.log`, sha256 `5442df1f…`); báo cáo `R194`.
