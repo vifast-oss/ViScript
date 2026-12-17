@@ -166,6 +166,33 @@ thích `0.7` được phép (chỉ có thể có `vis migrate --from 0.7` tạm 
 
 ---
 
+## 4d. Kế hoạch thực thi hậu `v0.9.0` — đích `v0.10.0` (`VD-937`, A0 phiên chính theo uỷ quyền chủ dự án 2026-12-18)
+
+> **Nguồn:** `agent/BAN-GIAO-A0-2026-12-18.md` + tham vấn agy planner `conversation_id=9b7a7287-985a-46ad-ad45-75701a265bc4`. Quyết định chốt tại `VD-937`; không push remote, không retag `v0.1.0..v0.9.0`; mọi thay đổi phạm vi phải ghi VD mới.
+
+### Hiện trạng đã xác minh (`ec0e4f7e`, 2026-12-18 06:35 JST)
+- `v0.9.0` là tag annotated local `eadc5d42` → commit `f9eaeac1`; `origin/main` cũ hơn `main` 88 commit; chưa push.
+- `0.10-0`..`0.10-6` DONE (`R189..R195`, `VD-930..936`); QUEUE 1663 hàng; `VD-01..VD-936` 925 mục; max `src/` 883 dòng (`vis-up/src/self_cmd.rs`); gate mới nhất PASS sha `92de4965…`; `vis-diff 100k lech=0` sha `e668bb70…`; `vis-release-assets --self-test` PASS sha `d10bc250…`.
+- Còn 8 finding tooling (#4,10,12,13,15,16,17,18), audit runtime/http `ses_d7a23f3edffeubtRhddCVxkuQ6` chưa trả, SPEC đã được A0 duyệt sửa 1385/1387/1435, chưa có bằng chứng 3-OS native/soak cho 0.10.x.
+
+### Nguyên tắc & bất biến
+- Không `vis migrate`, không thêm dep Cargo, 0 `unsafe`, `Value` 32B, `VBC1 VERSION=2`, `LOCK_PHIEN_BAN=4`, `API-STD=461/29`, `API-CODES=59`, R8 ≤40, tệp `.rs` ≤1500 dòng; không retag `v0.1.0..v0.9.0`.
+- Tách commit `[ST-00]` khỏi `[ST-###]`, tiếng Việt có dấu, merge `--ff-only` rồi xoá nhánh.
+- Cổng mỗi lát: `./vis-dev gate --fast` + `VIS_DIFF_N=100000 ./bin/vis-diff` khi chạm compiler/runtime/VM/loader/run-path; cuối sóng clippy workspace `--all-targets -D warnings`, `vis-targets`, WASI smoke, web-build/web-sync khi chạm web.
+
+### Lộ trình 3 pha
+| Pha | Nội dung | Cổng chốt |
+|---|---|---|
+| **0.10-7** Vá nốt lỗi chặn | `ST-1266`..`ST-1271` (dự kiến): installer `--from-dir` chọn đúng target (#4); `vis-gc-targets` validate từng biến rỗng/ký tự lạ (#10); Windows atomic-write fallback giữ file cũ/backup-restore (#18); `doc_http_date` bắt buộc GMT + hết chuỗi (#13); deploy web bỏ `run_checks \|\| true` (#17); `.vsix` closure nested `node_modules` (#12); #15/#16 nếu kịp (được phép nợ); xử lý mọi BLOCKER/High từ audit runtime/http; cập nhật `VD-938`/`R196` + QUEUE. | `gate --fast` PASS, `vis-diff 100k lech=0`, `clippy --workspace --all-targets -D warnings` PASS, `vis-docs-check`/`state-check`/`report-check` OK |
+| **0.10-8** Pre-Freeze local `v0.10.0` (chỉ sau Q0-B đủ điều kiện) | Viết `docs/nang-cap-0.9-len-0.10.md` (sửa tay, không `vis migrate`); bump workspace/wasm/VS Code/web `0.9.0` → `0.10.0`; đổi nhãn cache `PHIEN_BAN` (cache 0.9.0 tự vô hiệu); cập nhật `CHANGELOG.md`, `docs/COMPATIBILITY.md`, README/docs/web 5 ngữ; chạy Pre-Freeze local: gate, vis-diff 100k, clippy 3 OS (hoặc cross-target + waiver tường minh), `vis-targets`, WASI `30/30` + `390/390`, web-build apply + web-sync, `vis-release-assets --self-test`, soak 1 chu kỳ + fuzz parser/lex theo lịch; thử smoke 3-OS trực tiếp `mps`/`psvn` nếu khả dụng, nếu không ghi waiver rõ; báo cáo `R197`. | Toàn bộ cổng trên PASS trên đúng commit mã `H_code`; tag annotated local `v0.10.0` chỉ tạo nếu đủ 6 điều kiện Q0-B; **không push** |
+| **0.10-9** Dọn sổ & nhánh (sau phát hành local) | Cập nhật sổ trạng thái `v0.10.0`; rà `git cherry -v main` + `git diff --name-only` cho 6 nhánh cũ, dọn nhánh/worktree đã merge/xác nhận không mất mã theo `VD-288`; chốt báo cáo cuối `R198`/journal. | Không mất mã; sổ khớp `HEAD`; `vis-state-check`/`vis-docs-check`/`report-check` OK |
+
+### Điều kiện Go/No-Go `v0.10.0` (Q0-B)
+- **GO** chỉ khi: đã đọc/vá BLOCKER audit runtime/http; vá tối thiểu #4/#10/#13/#18 + #17 (và #12 nếu đủ điều kiện VSIX); SPEC đã sửa theo Q1; 0.10-7 gate/diff/clippy xanh; Pre-Freeze 0.10-8 xanh trên mã cuối; tài liệu/version/cache đồng bộ 5 ngữ; commit tách đúng; ghi VD ủy quyền trước khi bump; không retag cũ/push trái phép.
+- **NO-GO** nếu: còn BLOCKER audit; fail bất kỳ cổng nào sau commit bump; chưa có waiver tường minh cho 3-OS native (nếu không chạy được); tuyên bố quá bằng chứng; còn lệch version/API/docs/state.
+
+---
+
 ## 5. Nhắc việc vận hành cho Agent 2
 
 - **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/examples-smoke.sh`.

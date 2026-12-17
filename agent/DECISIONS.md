@@ -13122,3 +13122,33 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   runtime/http `ses_d7a23f3edffeubtRhddCVxkuQ6` chưa trả; NIT top-level HIR LSP ghi nợ.
 - **Cổng**: `./vis-dev gate --fast` PASS (`/home/ps/vislogs/gate-st1263-wave.log`, sha256 `92de4965…`); self-test
   `vis-release-assets --self-test` PASS (`/home/ps/vislogs/release-assets-selftest-st1264.log`); báo cáo `R195`.
+
+### VD-937 — A0 (phiên chính theo uỷ quyền chủ dự án 2026-12-18): tự phê duyệt bàn giao 2026-12-18, sửa SPEC và mở đường `0.10.0`
+
+- **Căn cứ uỷ quyền**: chủ dự án tuyên bố trong phiên ngày 2026-12-18: “Bạn hiện tại có quyền agent0,
+  viết bàn giao xong bạn hãy tự phê duyệt để tiếp tục.” Phiên chính được dùng quyền A0 để tự duyệt
+  các quyết định trong `agent/BAN-GIAO-A0-2026-12-18.md`, vẫn tuân thủ `VD-279` (tách commit
+  `[ST-00]`/`[ST-###]`, cổng máy tái lập được), không tự push, không retag `v0.1.0..v0.9.0`.
+- **Quyết định A0 (phiếu §7 bàn giao, ký 2026-12-18 06:38 JST)**:
+  - **Q0 = B**: uỷ quyền A0 cho phiên chính chỉ cho mốc `v0.10.0`, áp dụng đủ 6 điều kiện cứng
+    (SPEC theo Q1; xử lý audit runtime/http + lỗi chặn Q3; 100% Pre-Freeze PASS sau bump; tách commit;
+    chỉ tag annotated local `v0.10.0`, không tự push; ghi quyết định vào DECISIONS trước khi bump).
+  - **Q1 = Duyệt nguyên văn**: sửa `docs/SPEC.md:1385` mốc `v0.9.0`; `:1387` `hiện hành v0.9.0,
+    phát hành 2026-12-18` + thêm `v0.8.0` vào danh sách mốc trước; `:1435` `20` → `23 phương thức lõi`.
+  - **Q2 = B**: không push trong phiên này; thử đồng bộ trực tiếp `mps`/`psvn` cho bằng chứng 3-OS,
+    nếu không được ghi waiver tường minh và không tuyên bố 3-OS PASS; nếu sau này push phải đẩy đồng
+    thời `main` + tag `v0.9.0` (`eadc5d42`) + tag `v0.10.0`.
+  - **Q3 = A**: mở sóng `0.10-7` vá ít nhất #4 (installer `--from-dir`), #10 (`vis-gc-targets` empty),
+    #13 (`doc_http_date`), #18 (Windows atomic fallback), #17 (deploy fail-open), #12 (VSIX closure) nếu
+    kịp; #15/#16 được ghi nợ `0.10.1` nếu không kịp; phải đọc và vá BLOCKER audit runtime/http
+    `ses_d7a23f3edffeubtRhddCVxkuQ6`.
+  - **Q4 = Xác nhận SemVer 2.0** (`rc.2 < rc.10`, `alpha.2 < alpha.10`, identifier chữ-số lexical);
+    test dương/âm marker release-assets đã có.
+  - **Q5 = A**: thêm §4d kế hoạch `0.10.0` vào `KE-HOACH`; dọn nhánh/worktree cũ sau khi kiểm
+    `git cherry -v main` + `git diff --name-only main...<branch>`, không mất mã.
+- **Cổng/điều kiện trước khi bump `v0.10.0`**: hoàn tất `0.10-7` + đọc hết audit runtime/http;
+  gate `--fast`, `vis-diff 100k lech=0`, clippy all-targets (3 OS nếu có), `vis-targets`, WASI smoke,
+  `web-build --apply` + web-sync, state/docs/report-check đều xanh trên mã cuối; tài liệu
+  `CHANGELOG`/`COMPATIBILITY`/README/web 5 ngữ + `docs/nang-cap-0.9-len-0.10.md` (không `vis migrate`)
+  đồng bộ; báo cáo `R<n>`.
+- **Giới hạn**: chưa bump/tag `v0.10.0` tại thời điểm ghi VD này; chưa push; không sửa lịch sử/tag cũ.

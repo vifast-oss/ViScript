@@ -1382,9 +1382,9 @@ Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`);
 Bản này **không** thay thế:
 
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
-- `agent/API-STD.txt` — chữ ký thư viện chuẩn (`API-STD = 461` hàm / 29 module tại mốc `v0.8.0`; `v0.7.0` đóng băng 457, `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
+- `agent/API-STD.txt` — chữ ký thư viện chuẩn (`API-STD = 461` hàm / 29 module tại mốc `v0.9.0`; `v0.7.0` đóng băng 457, `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
-- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (hiện hành `v0.8.0`, phát hành 2026-12-17; các mốc trước: `v0.7.0`, `v0.6.0`, `v0.5.1`, `v0.5.0`, SemVer `0.x`).
+- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (hiện hành `v0.9.0`, phát hành 2026-12-18; các mốc trước: `v0.8.0`, `v0.7.0`, `v0.6.0`, `v0.5.1`, `v0.5.0`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
 
 ---
@@ -1432,7 +1432,7 @@ Toàn bộ nền tảng lõi đã hợp nhất trên `main`:
 
 - **Module v2.1 & tầm nhìn**: đường dẫn `/` thống nhất (`std/fs`, `pkg/x`, `./x`, `../x`; dấu `.` cũ ⇒ `VS0201`); ba mức `private`/`pub(pkg)`/`pub` thay `pub(test)` (`VS0201`); `pub use`/`pub from` facade công khai; **khoá cổng `entry`** (Phương án A): `use pkg/<alias>/<đường-dẫn>` chỉ theo chuỗi `pub use ... as ...` từ `entry` (chống chu trình 16 bậc `VS0702`, trượt cổng `VS0301`); biên workspace `VS0701`; `[dev-dependencies]` mở trong `vis test`/`bench fn`.
 - **Ngôn ngữ & Hệ kiểu**: `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (**8** phương
-  thức lõi gồm `filter_map`), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 20 phương thức lõi
+  thức lõi gồm `filter_map`), ràng buộc generic `[T: Trait + ...]` (`ST-810`), 23 phương thức lõi
   `Option`/`Result` (`ST-814..815`), sugar `bytes` (`ST-816`), pipe `|>` đa đối số + `_` (`ST-817`),
   `with` lồng đường dẫn (`ST-818`), format spec mở rộng (`ST-819`), nối dòng `.method()`/`?.method()`
   (`ST-820`), `in`/`not in` (`ST-821`), cắt lát `xs[a..b]` (`ST-822`), `Config()` mặc định + unit
