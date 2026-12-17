@@ -101,7 +101,13 @@ fn fixture_tai_lieu_dung_22_khoi_vis() {
     for f in md_files(&docs_dir()) {
         // **ST-309**: `docs/SPEC.md` có 7 khối ```vis riêng, do `doc-examples` kiểm;
         // test này giữ bất biến 22 khối của `ViScript-thiet-ke.md` (VD-36).
-        if f.file_name().and_then(|n| n.to_str()) == Some("SPEC.md") {
+        // **ST-1232 (VD-929)**: đợt viết lại tài liệu sau v0.8.0 chuyển 6 khối ví dụ
+        // `docs/xu-ly-tu-python.md` sang ```vis; các khối này do `doc-examples` kiểm
+        // (BLOCK_COUNT=37), không thuộc bất biến 22 khối của tài liệu thiết kế.
+        if matches!(
+            f.file_name().and_then(|n| n.to_str()),
+            Some("SPEC.md") | Some("xu-ly-tu-python.md")
+        ) {
             continue;
         }
         let blocks = extract_vis_blocks(&f);
