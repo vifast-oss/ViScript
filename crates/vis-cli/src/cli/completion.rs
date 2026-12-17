@@ -454,6 +454,7 @@ pub(crate) fn powershell() -> String {
         out.push_str(")\n");
     }
     out.push_str("    }\n");
+    out.push_str("    $wordToComplete = [string]$wordToComplete\n");
     out.push_str("    $cmd = if ($words.Count -ge 2) { $words[1] } else { '' }\n");
     out.push_str(
         "    $first = $words.Count -le 1 -or ($words.Count -eq 2 -and $wordToComplete -ne '')\n",

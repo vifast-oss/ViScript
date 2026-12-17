@@ -229,6 +229,10 @@ fn completion_ba_shell_va_loi_dung() {
             // **ST-1252**: không lặp lệnh cấp 1, phân biệt `vis <TAB>` với `vis run <TAB>`,
             // và lọc tiền tố không diễn giải ký tự wildcard.
             assert!(
+                o.contains("$wordToComplete = [string]$wordToComplete"),
+                "powershell thiếu chuẩn hoá wordToComplete: {o}"
+            );
+            assert!(
                 o.contains("$first = $words.Count -le 1 -or ($words.Count -eq 2 -and $wordToComplete -ne '')"),
                 "powershell thiếu điều kiện first: {o}"
             );

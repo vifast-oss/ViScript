@@ -337,7 +337,11 @@ fn st1251_str_repeat_rong_khong_treo_va_qua_tran_van_trap() {
         &[Value::Str("a".into()), Value::Int(i64::MAX)],
     )
     .expect_err("str.repeat khác rỗng quá trần phải trap");
-    assert!(loi_msg(e).contains("quá lớn"));
+    let msg = loi_msg(e);
+    assert!(
+        msg.contains("quá lớn") && msg.contains("byte > 10^7"),
+        "{msg}"
+    );
 }
 
 /// **ST-1251** — `csv.encode_records` gặp giá trị cột sai kiểu trả `Err(Error)` dữ liệu,

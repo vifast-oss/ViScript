@@ -201,17 +201,18 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             if s.is_empty() {
                 return Ok(Value::Str(String::new()));
             }
-            let Ok(n) = usize::try_from(n) else {
-                return Err(loi(format!("`{name}`: kết quả quá lớn"), span));
-            };
-            // Cap an toàn: 10^7 ký tự (như cap range) — tránh cấp phát khổng lồ.
-            let tong = s.len().saturating_mul(n);
-            if tong > MAX_STR_BYTES {
+            // Cap an toàn: 10^7 ký tự (như cap range) — tính bằng u128 để thông điệp giống
+            // nhau trên 32-bit/64-bit, rồi mới đổi sang usize (khi đã chắc ≤ trần).
+            let tong: u128 = (s.len() as u128).saturating_mul(n as u128);
+            if tong > MAX_STR_BYTES as u128 {
                 return Err(loi(
                     format!("`{name}`: kết quả quá lớn ({tong} byte > 10^7)"),
                     span,
                 ));
             }
+            let Ok(n) = usize::try_from(n) else {
+                return Err(loi(format!("`{name}`: kết quả quá lớn"), span));
+            };
             Ok(Value::Str(s.repeat(n)))
         }
         StdId::StrReplace => {
