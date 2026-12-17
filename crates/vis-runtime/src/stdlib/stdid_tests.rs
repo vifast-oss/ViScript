@@ -4,7 +4,8 @@
 
 use std::collections::BTreeSet;
 
-use vis_hir::stdlib::{StdId, FUNCS};
+use vis_hir::stdlib::{ten_ty, StdId, FUNCS};
+use vis_hir::Type;
 
 #[test]
 fn std_id_phu_dung_funcs_va_khong_trung() {
@@ -131,6 +132,35 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
     assert!(
         thieu.is_empty(),
         "dispatcher thiếu nhánh cho: {thieu:?} (thêm hàm std.* = 1 hàng registry + 1 nhánh)"
+    );
+}
+
+/// **ST-1248 (VD-930)** — khoá phân loại mô hình lỗi stdlib đã đóng băng ở `v0.9.0`
+/// (`API-STD = 461 = 181 Result[_, Error] + 64 Option/T? + 216 không kênh lỗi`).
+/// Đây là kiểm cấu trúc trên nguồn sống `FUNCS`; muốn đổi số phải có `VD` + regen
+/// `agent/API-STD.txt` (cùng luật với `std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca`).
+#[test]
+fn std_id_error_model_dong_bang() {
+    let (mut result, mut option, mut plain) = (0usize, 0usize, 0usize);
+    for f in FUNCS.iter() {
+        match f.ret.sang_type() {
+            Type::Result(..) => {
+                result += 1;
+                assert!(
+                    ten_ty(&f.ret).ends_with(", Error]"),
+                    "{}: Result chuẩn phải trả Error, gặp {}",
+                    f.name,
+                    ten_ty(&f.ret)
+                );
+            }
+            Type::Opt(..) => option += 1,
+            _ => plain += 1,
+        }
+    }
+    assert_eq!(
+        (FUNCS.len(), result, option, plain),
+        (461, 181, 64, 216),
+        "mô hình lỗi stdlib đóng băng v0.9.0 (VD-129/VD-930): Result/Option/không kênh"
     );
 }
 
