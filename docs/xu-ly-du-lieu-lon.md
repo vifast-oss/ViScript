@@ -31,7 +31,7 @@ Trong ViScript 0.8.0, một số API đọc và gom toàn bộ dữ liệu trư�
 | `csv.stream(path)` | Trả về `Result[stream[list[str]], Error]`; đọc CSV theo từng bản ghi. |
 | `json.decode_lines(s)` | Giải mã NDJSON theo kiểu toàn bộ hoặc thất bại (một dòng lỗi làm cả lô lỗi). |
 | `json.decode_lines_stream(s)` | Trả về `Result[stream[Json], Error]`; giải mã NDJSON theo từng dòng. |
-| `proc.spawn` / `proc.spawn_with` | Đọc stdout của tiến trình ngoài theo dòng, có hỗ trợ timeout/kill nhóm tiến trình. |
+| `proc.spawn` / `proc.spawn_with` | Đọc stdout tiến trình ngoài theo dòng (`spawn(cmd,args,stdin)`); `spawn_with` bổ sung `timeout_ms`, `idle_timeout_ms`, `stderr` và kill nhóm tiến trình khi hết hạn/drop. |
 | `list.chunk` / `.stream()` | Chỉ chia lô hoặc tạo iterator lười sau khi danh sách nguồn đã nằm trong RAM. |
 
 ### Giới hạn kích thước
@@ -71,7 +71,7 @@ Với khối lượng ghi lớn, việc ghi từng dòng trong vòng lặp sẽ 
 
 ### 3. Xử lý CSV
 
-- `csv.parse(s)` trả về `list[list[str]]`; `csv.records(s)` trả về danh sách ánh xạ theo dòng tiêu đề.
+- `csv.parse(s)` trả về `list[list[str]]` (các dòng/cột). `csv.records(rows)` nhận kết quả đã parse (`list[list[str]]`, dòng đầu là tiêu đề) và trả về `list[map[str,str]]`.
 - Khi trường CSV chứa dấu phẩy hoặc ký tự xuống dòng nằm trong dấu ngoặc kép, cần phân tích **toàn bộ chuỗi** bằng `csv.parse`; việc tách rồi parse từng dòng sẽ làm hỏng bản ghi nhiều dòng.
 - `csv.encode(rows)` sinh chuỗi CSV và tự thêm dấu ngoặc kép khi cần.
 - `csv.stream(path)` phù hợp cho tệp CSV lớn khi cần đọc theo từng bản ghi; `csv.parse(s)` vẫn là lựa chọn phù hợp khi dữ liệu nằm sẵn trong một chuỗi và cần xử lý bản ghi nhiều dòng.

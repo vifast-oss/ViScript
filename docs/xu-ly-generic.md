@@ -220,4 +220,4 @@ Các điểm cần đặc biệt chú ý:
 
 - [Xử lý kiểu và `match`](xu-ly-kieu-va-match.md) — nền tảng về kiểu, `Option`/`Result`, và đối sánh mẫu.
 - [Xử lý trait](xu-ly-trait.md) — ràng buộc trait, `impl Trait`, và `dyn Trait`.
-- [Thư viện chuẩn](stdlib.md) — các API chuẩn có thể kết hợp với kiểu generic trong chương trình thực tế.
+- [Thư viện chuẩn](thu-vien-chuan.md) — các API chuẩn có thể kết hợp với kiểu generic trong chương trình thực tế.
