@@ -271,10 +271,12 @@ impl<'a> Lowerer<'a> {
                     let knode = it.next();
                     if let Some(kn) = &knode {
                         if kn.kind == NodeKind::ListLit {
-                            self.diag(
-                                &vis_diag::SYNTAX_CODES[6], // VD-585: VS0208 sau huỷ VS0205
-                                "`{[k]: …}` khoá là danh sách — dùng `{(k): v}`; viết `{([k]): …}` nếu muốn giữ danh sách làm khoá",
+                            self.diag_mau(
+                                // VD-585: VS0208 sau huỷ VS0205
+                                &vis_diag::SYNTAX_CODES[6],
+                                "t0035",
                                 kn.span,
+                                &[],
                             );
                         }
                     }
@@ -371,10 +373,11 @@ impl<'a> Lowerer<'a> {
                         }
                     };
                     if !seen.insert(name.clone()) {
-                        self.diag(
+                        self.diag_mau(
                             &vis_diag::TYPE_CODES[4],
-                            format!("trường `{name}` xuất hiện nhiều lần trên bản ghi ẩn danh"),
+                            "t0036",
                             fspan,
+                            std::slice::from_ref(&(name).to_string()),
                         );
                     }
                     defs.push(FieldDef {
@@ -516,21 +519,13 @@ impl<'a> Lowerer<'a> {
                         let mut ds = ds_node.map(|a| a.children()).into_iter().flatten();
                         let cap_node = ds.next();
                         if cap_node.is_none() {
-                            self.diag(
-                                &vis_diag::TYPE_CODES[0],
-                                "`chan[T](n)` cần **đúng một** đối số (dung lượng)",
-                                span,
-                            );
+                            self.diag_mau(&vis_diag::TYPE_CODES[0], "t0037", span, &[]);
                         }
                         let cap = cap_node
                             .map(|c| self.lower_expr(c))
                             .unwrap_or(HExpr::Error { span });
                         if ds.next().is_some() {
-                            self.diag(
-                                &vis_diag::TYPE_CODES[0],
-                                "`chan[T](n)` cần **đúng một** đối số (dung lượng)",
-                                span,
-                            );
+                            self.diag_mau(&vis_diag::TYPE_CODES[0], "t0037", span, &[]);
                         }
                         return HExpr::ChanNew {
                             elem: ty,

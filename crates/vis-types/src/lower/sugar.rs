@@ -37,10 +37,11 @@ impl<'a> super::Lowerer<'a> {
             if raw == "--pretty" {
                 pretty = true;
             } else {
-                self.diag(
+                self.diag_mau(
                     &COMMAND_CODES[1],
-                    format!("`to json` không có cờ `{raw}`"),
+                    "t0038",
                     node.span,
+                    std::slice::from_ref(&(raw).to_string()),
                 );
                 loi_co = true;
             }
@@ -49,11 +50,7 @@ impl<'a> super::Lowerer<'a> {
             return None;
         }
         let Some((up, _)) = truoc else {
-            self.diag(
-                &COMMAND_CODES[1],
-                "`to json` cần giá trị từ pipe (ví dụ `… | to json`)",
-                node.span,
-            );
+            self.diag_mau(&COMMAND_CODES[1], "t0039", node.span, &[]);
             return None;
         };
         self.last_stage_ty = Type::Str;
@@ -164,10 +161,11 @@ impl<'a> super::Lowerer<'a> {
                     // mang `file` của tệp đang hạ.
                     let span = Span::new(base + f.1, base + f.2).with_file(self.file);
                     match rec.fields.iter().find(|x| x.name == f.0) {
-                        None => self.diag(
+                        None => self.diag_mau(
                             vis_diag::ma_truong(),
-                            format!("`it` không có trường `{}`", f.0),
+                            "t0040",
                             span,
+                            std::slice::from_ref(&(f.0).to_string()),
                         ),
                         Some(fd) => {
                             let op = toks.get(i + 3).map(|t| t.0.as_str()).unwrap_or("");
@@ -175,16 +173,16 @@ impl<'a> super::Lowerer<'a> {
                                 if let Some(lit) = toks.get(i + 4) {
                                     let lt = self.kieu_text(&lit.0);
                                     if !matches!(lt, Type::Error) && lt != fd.ty {
-                                        self.diag(
+                                        self.diag_mau(
                                             &TYPE_CODES[4],
-                                            format!(
-                                                "so sánh `it.{}` (`{}`) với `{}`",
-                                                f.0,
-                                                ten_kieu(&fd.ty),
-                                                ten_kieu(&lt)
-                                            ),
+                                            "t0041",
                                             Span::new(base + lit.1, base + lit.2)
                                                 .with_file(self.file),
+                                            &[
+                                                (f.0).to_string(),
+                                                (ten_kieu(&fd.ty)).to_string(),
+                                                (ten_kieu(&lt)).to_string(),
+                                            ],
                                         );
                                     }
                                 }

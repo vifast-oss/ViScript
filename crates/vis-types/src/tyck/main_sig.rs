@@ -58,13 +58,11 @@ pub(super) fn kiem(hir: &Hir, c: &mut Checker) {
     let dau = non_cap[0];
     let la_list_str = matches!(&params[dau].0, Type::List(t) if matches!(**t, Type::Str));
     if !la_list_str {
-        c.diag(
+        c.diag_mau(
             MISMATCH,
-            format!(
-                "`main`: tham số `{}` nhận `argv` phải là `list[str]`",
-                f.params[dau].name
-            ),
+            "t0010",
             f.params[dau].span,
+            std::slice::from_ref(&(f.params[dau].name).to_string()),
         );
     }
 
@@ -74,18 +72,13 @@ pub(super) fn kiem(hir: &Hir, c: &mut Checker) {
         // và interp cùng điền được (ca dương `main(a: list[str], b: int = K + 2)`).
         // Có cap: mọi tham số non-cap đều được engine gán argv ⇒ chỉ được đúng một.
         if co_cap || !params[i].1 {
-            let msg = if co_cap {
-                format!(
-                    "`main` chỉ nhận một tham số `list[str]` ngoài `cap`; tham số `{}` thừa",
-                    p.name
-                )
-            } else {
-                format!(
-                    "`main` chỉ nhận một tham số `list[str]` (argv); tham số `{}` thiếu giá trị mặc định",
-                    p.name
-                )
-            };
-            c.diag(ARG_COUNT, msg, p.span);
+            let key = if co_cap { "t0287" } else { "t0288" };
+            c.diag_mau(
+                ARG_COUNT,
+                key,
+                p.span,
+                std::slice::from_ref(&(p.name).to_string()),
+            );
         }
     }
 }

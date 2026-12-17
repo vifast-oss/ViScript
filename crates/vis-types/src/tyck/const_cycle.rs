@@ -56,33 +56,38 @@ pub(super) fn kiem(hir: &Hir, diags: &mut Vec<Diagnostic>) {
         if ten.len() <= TEN_TOI_DA {
             let ds_ten = ten.join(", ");
             for i in ds_scc {
+                let args = vec![ds_ten.clone()];
                 them.push(Diagnostic {
                     code: super::CONST_CYCLE,
-                    message: format!("chu trình phụ thuộc hằng số (`const`): {ds_ten}"),
+                    message: vis_diag::msg_catalog_vi("t0345", &args)
+                        .unwrap_or_else(|| ds_ten.clone()),
                     span: ds[i].span,
                     line: 0,
                     col: 0,
                     suggestion: None,
-                    msg_id: None,
-                    args: Vec::new(),
+                    msg_id: vis_diag::catalog_id("t0345").map(vis_diag::MsgId::Catalog),
+                    args,
                 });
             }
         } else {
             // SCC lớn: **một** chẩn đoán, tên có trần — không nhân bản message N lần.
             let dau = ten[..TEN_TOI_DA].join(", ");
             let i = ds_scc[0];
+            let args = vec![ten.len().to_string(), dau.clone()];
             them.push(Diagnostic {
                 code: super::CONST_CYCLE,
-                message: format!(
-                    "chu trình phụ thuộc hằng số (`const`) gồm {} hằng: {dau} …",
-                    ten.len()
-                ),
+                message: vis_diag::msg_catalog_vi("t0346", &args).unwrap_or_else(|| {
+                    format!(
+                        "chu trình phụ thuộc hằng số (`const`) gồm {} hằng: {dau} …",
+                        ten.len()
+                    )
+                }),
                 span: ds[i].span,
                 line: 0,
                 col: 0,
                 suggestion: None,
-                msg_id: None,
-                args: Vec::new(),
+                msg_id: vis_diag::catalog_id("t0346").map(vis_diag::MsgId::Catalog),
+                args,
             });
         }
     }

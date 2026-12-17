@@ -91,11 +91,10 @@ impl<'a> Parser<'a> {
                 elems.extend(rt.elems);
             }
             _ => {
-                return Err(self.err_here(format!(
-                    "mong kiểu, thật `{}` ({})",
-                    t.text,
-                    t.kind.name()
-                )));
+                return Err(self.err_here_mau(
+                    "t0414",
+                    &[(t.text).to_string(), (t.kind.name()).to_string()],
+                ));
             }
         }
         // **R2 (VD-178)**: hậu tố optional lặp — `?` = 1 lớp, `??` (cặp token `??` của coalesce) = 2 lớp.
@@ -106,9 +105,7 @@ impl<'a> Parser<'a> {
         // **ST-590 (VD-657)**: ViScript **không có kiểu hợp** `A | B`; báo thẳng thay vì
         // để tầng sau than "mong `=`, thật `|`" (người dùng tưởng lỗi cú pháp `let`).
         if self.at_punct("|") {
-            return Err(self.err_here(
-                "ViScript không có kiểu hợp `A | B`; dùng `enum`, `dyn Trait`, hoặc tách hàm",
-            ));
+            return Err(self.err_here_mau("t0415", &[]));
         }
         Ok(self.node(NodeKind::Type, elems))
     }

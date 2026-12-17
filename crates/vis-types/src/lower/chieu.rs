@@ -77,7 +77,7 @@ impl<'a> Lowerer<'a> {
             return None;
         }
         if lenh == "get" && ten.len() != 1 {
-            self.diag(&COMMAND_CODES[1], "`get` cần đúng 1 tên trường", span);
+            self.diag_mau(&COMMAND_CODES[1], "t0048", span, &[]);
             return None;
         }
         let rec = match it_ty {
@@ -98,10 +98,11 @@ impl<'a> Lowerer<'a> {
                 Some(r) => match r.fields.iter().find(|f| &f.name == ten) {
                     Some(f) => f.ty.clone(),
                     None => {
-                        self.diag(
+                        self.diag_mau(
                             vis_diag::ma_truong(),
-                            format!("`it` không có trường `{ten}`"),
+                            "t0040",
                             *tspan,
+                            std::slice::from_ref(&(ten).to_string()),
                         );
                         Type::Error
                     }

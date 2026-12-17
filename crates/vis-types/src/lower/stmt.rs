@@ -388,12 +388,11 @@ impl<'a> Lowerer<'a> {
         // **đúng một lần**, kể cả đích phức hợp `a.b = 1` / `xs[0] = 1` (báo ở **gốc** lvalue).
         if let Some(target) = target.as_ref() {
             if let Some((name, span)) = lvalue_root(target) {
-                self.diag(
+                self.diag_mau(
                     &NAME_CODES[0],
-                    format!(
-                        "tên không tồn tại: `{name}` chưa được khai báo (dùng `let`/`var` trước)"
-                    ),
+                    "t0057",
                     span,
+                    std::slice::from_ref(&(name).to_string()),
                 );
             }
         }

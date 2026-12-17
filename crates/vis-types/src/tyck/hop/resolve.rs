@@ -32,9 +32,8 @@ impl<'a> Checker<'a> {
             Type::Set(t) => {
                 let e = self.resolve_ann(t, span);
                 if !e.is_error() && !la_kieu_khoa_hop_le(&e, self.types) {
-                    self.chan_doan_khoa_neu_chua_co(span, format!(
-                        "phần tử `set[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
-                        self.show(&e)));
+                    let shown = self.show(&e);
+                    self.chan_doan_khoa_neu_chua_co(span, "t0324", &[shown]);
                     return Type::Error;
                 }
                 Type::Set(Box::new(e))
@@ -44,7 +43,12 @@ impl<'a> Checker<'a> {
                 let exists =
                     name == "Show" || self.types.trait_methods.iter().any(|(t, _, _)| t == name);
                 if !exists {
-                    self.diag(NO_TYPE, format!("không tìm thấy trait `{name}`"), span);
+                    self.diag_mau(
+                        NO_TYPE,
+                        "t0173",
+                        span,
+                        std::slice::from_ref(&(name).to_string()),
+                    );
                 }
                 Type::DynTrait(name.clone())
             }
@@ -52,9 +56,8 @@ impl<'a> Checker<'a> {
                 let kk = self.resolve_ann(k, span);
                 let vv = self.resolve_ann(v, span);
                 if !kk.is_error() && !la_kieu_khoa_hop_le(&kk, self.types) {
-                    self.chan_doan_khoa_neu_chua_co(span, format!(
-                        "khoá `map[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
-                        self.show(&kk)));
+                    let shown = self.show(&kk);
+                    self.chan_doan_khoa_neu_chua_co(span, "t0325", &[shown]);
                     return Type::Error;
                 }
                 Type::Map(Box::new(kk), Box::new(vv))
@@ -125,9 +128,8 @@ impl<'a> Checker<'a> {
             ("list", 1) => return Type::List(Box::new(resolved[0].clone())),
             ("set", 1) => {
                 if !resolved[0].is_error() && !la_kieu_khoa_hop_le(&resolved[0], self.types) {
-                    self.chan_doan_khoa_neu_chua_co(span, format!(
-                        "phần tử `set[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
-                        self.show(&resolved[0])));
+                    let shown = self.show(&resolved[0]);
+                    self.chan_doan_khoa_neu_chua_co(span, "t0324", &[shown]);
                     return Type::Error;
                 }
                 return Type::Set(Box::new(resolved[0].clone()));
@@ -135,9 +137,8 @@ impl<'a> Checker<'a> {
             ("stream", 1) => return Type::Stream(Box::new(resolved[0].clone())),
             ("map", 2) => {
                 if !resolved[0].is_error() && !la_kieu_khoa_hop_le(&resolved[0], self.types) {
-                    self.chan_doan_khoa_neu_chua_co(span, format!(
-                        "khoá `map[...]` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
-                        self.show(&resolved[0])));
+                    let shown = self.show(&resolved[0]);
+                    self.chan_doan_khoa_neu_chua_co(span, "t0325", &[shown]);
                     return Type::Error;
                 }
                 return Type::Map(Box::new(resolved[0].clone()), Box::new(resolved[1].clone()));
@@ -224,27 +225,8 @@ impl<'a> Checker<'a> {
         // khi viết thiếu/sai số tham số kiểu không còn báo sai "chưa hỗ trợ".
         // **ST-825**: các tên kiểu "viết hoa kiểu Rust/C#" có gợi ý `str`/`int`/… — dùng
         // `TypeNotExist` cho cả nhánh này (vi giữ nguyên câu + gợi ý).
-        let la_ten_kieu = matches!(
-            name,
-            "String"
-                | "Int"
-                | "Integer"
-                | "Float"
-                | "Double"
-                | "Bool"
-                | "Boolean"
-                | "Char"
-                | "dict"
-                | "Dict"
-                | "Map"
-                | "List"
-                | "Array"
-                | "array"
-                | "Set"
-        );
-        let msg = if name == "void" {
-            "kiểu `void` chưa hỗ trợ — dùng `-> ()` hoặc bỏ hẳn `->` khi hàm không trả về"
-                .to_string()
+        if name == "void" {
+            self.diag_mau(NO_TYPE_NAME, "t0341", span, &[]);
         } else if let Some(mau) = match name {
             "list" => Some("1 tham số kiểu — dùng `list[T]` (vd `list[int]`)"),
             "set" => Some("1 tham số kiểu — dùng `set[T]` (vd `set[int]`)"),
@@ -258,10 +240,16 @@ impl<'a> Checker<'a> {
             "Task" | "task" => Some("1 tham số kiểu — dùng `Task[T]`"),
             _ => None,
         } {
-            format!(
-                "kiểu `{name}` cần đúng {mau} (nhận {} tham số)",
-                resolved.len()
-            )
+            self.diag_mau(
+                NO_TYPE_NAME,
+                "t0342",
+                span,
+                &[
+                    (name).to_string(),
+                    (mau).to_string(),
+                    (resolved.len()).to_string(),
+                ],
+            );
         } else if let Some(goi_y) = match name {
             // **ST-642 (VD-703)**: tên kiểu viết hoa kiểu Rust/C# — ViScript dùng chữ thường.
             "String" => Some("str"),
@@ -275,22 +263,7 @@ impl<'a> Checker<'a> {
             "Set" => Some("set"),
             _ => None,
         } {
-            format!("kiểu `{name}` không tồn tại — ViScript dùng `{goi_y}`")
-        } else if vd238::la_kieu_ngoai_vs0(name) {
-            format!(
-                "kiểu `{name}` chưa hỗ trợ — thuộc vis-std/vòng 2; dùng kiểu khác hoặc bỏ chú thích"
-            )
-        } else {
-            format!(
-                "tên không tồn tại: kiểu `{name}` chưa hỗ trợ (VD-43) và không được khai trong tệp"
-            )
-        };
-        if la_ten_kieu
-            || matches!(
-                msg.as_str(),
-                m if m.starts_with("tên không tồn tại: kiểu `")
-            )
-        {
+            let msg = format!("kiểu `{name}` không tồn tại — ViScript dùng `{goi_y}`");
             self.diag_msg(
                 NO_TYPE_NAME,
                 msg,
@@ -298,8 +271,24 @@ impl<'a> Checker<'a> {
                 vis_diag::MsgId::TypeNotExist,
                 vec![name.to_string()],
             );
+        } else if vd238::la_kieu_ngoai_vs0(name) {
+            self.diag_mau(
+                NO_TYPE_NAME,
+                "t0343",
+                span,
+                std::slice::from_ref(&(name).to_string()),
+            );
         } else {
-            self.diag(NO_TYPE_NAME, msg, span);
+            let msg = format!(
+                "tên không tồn tại: kiểu `{name}` chưa hỗ trợ (VD-43) và không được khai trong tệp"
+            );
+            self.diag_msg(
+                NO_TYPE_NAME,
+                msg,
+                span,
+                vis_diag::MsgId::TypeNotExist,
+                vec![name.to_string()],
+            );
         }
         Type::Error
     }
@@ -309,34 +298,27 @@ impl<'a> Checker<'a> {
     pub(super) fn resolve_cap(&mut self, args: &[Type], span: Span) -> Type {
         const KINDS: [&str; 6] = ["Dir", "File", "Net", "Proc", "Env", "Term"];
         if args.len() != 1 {
-            self.diag(
+            self.diag_mau(
                 NO_TYPE,
-                format!(
-                    "`cap` cần đúng 1 tham số (Dir/File/Net/Proc/Env/Term), được {}",
-                    args.len()
-                ),
+                "t0265",
                 span,
+                std::slice::from_ref(&(args.len()).to_string()),
             );
             return Type::Error;
         }
         let kind = match &args[0] {
             Type::TypeRef { name, args } if args.is_empty() => name.clone(),
             _ => {
-                self.diag(
-                    NO_TYPE,
-                    "tham số `cap[...]` phải là một trong Dir/File/Net/Proc/Env/Term".to_string(),
-                    span,
-                );
+                self.diag_mau(NO_TYPE, "t0266", span, &[]);
                 return Type::Error;
             }
         };
         if !KINDS.contains(&kind.as_str()) {
-            self.diag(
+            self.diag_mau(
                 NO_TYPE,
-                format!(
-                    "kiểu quyền `{kind}` không hợp lệ — chỉ Dir/File/Net/Proc/Env/Term (VD-106)"
-                ),
+                "t0267",
                 span,
+                std::slice::from_ref(&(kind).to_string()),
             );
             return Type::Error;
         }

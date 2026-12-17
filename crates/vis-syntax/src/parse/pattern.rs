@@ -159,11 +159,10 @@ impl<'a> Parser<'a> {
                 elems.push(self.expect_punct("}")?);
                 Ok(self.node(NodeKind::Pattern, elems))
             }
-            _ => Err(self.err_here(format!(
-                "mong pattern, thật `{}` ({})",
-                t.text,
-                t.kind.name()
-            ))),
+            _ => Err(self.err_here_mau(
+                "t0397",
+                &[(t.text).to_string(), (t.kind.name()).to_string()],
+            )),
         }
     }
 }

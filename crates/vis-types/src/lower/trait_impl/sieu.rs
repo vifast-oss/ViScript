@@ -128,12 +128,11 @@ impl<'a> Lowerer<'a> {
                 .unwrap_or_default();
             for st in sieu {
                 if !pairs.iter().any(|(t2, n2, _)| n2 == &st && t2 == ty) {
-                    self.diag(
+                    self.diag_mau(
                         &vis_diag::TYPE_CODES[2],
-                        format!(
-                            "`impl {tn} for …` thiếu `impl {st} for …` (siêu trait `{st}` — kiểm **một tầng**, VD-98)"
-                        ),
+                        "t0075",
                         *span,
+                        &[(tn).to_string(), (st).to_string()],
                     );
                 }
             }
@@ -214,12 +213,16 @@ impl<'a> Lowerer<'a> {
                     .map(|b| format!("`{b}`"))
                     .collect::<Vec<_>>()
                     .join("/");
-                self.diag(
+                self.diag_mau(
                     &vis_diag::TYPE_CODES[2],
-                    format!(
-                        "`impl {tn} for …` thiếu `impl {chu_txt} for …` (thân mặc định `{mn}` gọi `self.{m}` của trait {chu_txt} — ST-516 S5, #231)"
-                    ),
+                    "t0076",
                     *span_impl,
+                    &[
+                        (tn).to_string(),
+                        (chu_txt).to_string(),
+                        (mn).to_string(),
+                        (m).to_string(),
+                    ],
                 );
             }
         }

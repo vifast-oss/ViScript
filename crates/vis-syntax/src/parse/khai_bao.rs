@@ -113,20 +113,14 @@ impl<'a> Parser<'a> {
         }
         if !mods.is_empty() {
             if co_async {
-                return Err(self.err_code(
-                    &vis_diag::TYPE_CODES[7],
-                    "`async` chỉ dùng cho hàm (`fn` cấp tệp, `impl`, `cmd`)",
-                ));
+                return Err(self.err_code_mau(&vis_diag::TYPE_CODES[7], "t0055", &[]));
             }
             if self.at_kw("use")
                 || (self.at_ident("from")
                     && (self.looks_like_from_use() || self.looks_like_from_import()))
             {
                 if self.looks_like_from_import() {
-                    return Err(self.err_code(
-                        &vis_diag::SYNTAX_CODES[0],
-                        "cú pháp nhập chọn lọc là `from <module> use <tên>` (ViScript không dùng `from … import …`) — bỏ `import`",
-                    ));
+                    return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0388", &[]));
                 }
                 return if self.at_kw("use") {
                     self.use_decl(mods)
@@ -134,20 +128,17 @@ impl<'a> Parser<'a> {
                     self.use_from_decl(mods)
                 };
             }
-            return Err(self.err_here(format!(
-                "`pub`/`async` phải đứng trước fn/cmd/type/enum/trait/const, thật `{}`",
-                self.tok().text
-            )));
+            return Err(self.err_here_mau(
+                "t0389",
+                std::slice::from_ref(&(self.tok().text).to_string()),
+            ));
         }
         if self.at_kw("use") {
             return self.use_decl(Vec::new());
         }
         if self.at_ident("from") {
             if self.looks_like_from_import() {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "cú pháp nhập chọn lọc là `from <module> use <tên>` (ViScript không dùng `from … import …`) — bỏ `import`",
-                ));
+                return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0388", &[]));
             }
             if self.looks_like_from_use() {
                 return self.use_from_decl(Vec::new());
@@ -158,24 +149,18 @@ impl<'a> Parser<'a> {
         }
         // **R12a (VD-178)**: `alias`/`newtype` **đã bỏ** — dùng `type X = T` / `type Email(str)`.
         if self.at_kw("alias") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[2],
-                "`alias` đã bỏ — dùng `type X = T`",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[2], "t0390", &[]));
         }
         if self.at_kw("newtype") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[2],
-                "`newtype` đã bỏ — dùng `type Email(str)`",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[2], "t0391", &[]));
         }
         if self.at_kw("extern") {
             return self.extern_decl();
         }
-        Err(self.err_here(format!(
-            "mong khai báo (use/fn/cmd/type/enum/trait/impl/alias/newtype/const/test/extern), thật `{}`",
-            self.tok().text
-        )))
+        Err(self.err_here_mau(
+            "t0392",
+            std::slice::from_ref(&(self.tok().text).to_string()),
+        ))
     }
 
     /// Đường dẫn `use`: `std/fs` **hoặc** `./util`, `./a/b` (tương đối — ST-25).
@@ -483,10 +468,7 @@ impl<'a> Parser<'a> {
                 elems.push(self.expect_punct(")")?);
                 return Ok(());
             }
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "chỉ hỗ trợ `pub` hoặc `pub(pkg)` — `pub(test)` đã bỏ ở v0.7.0, dùng `test fn` cùng tệp hoặc `pub(pkg)`",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0393", &[]));
         }
         Ok(())
     }
@@ -546,10 +528,7 @@ impl<'a> Parser<'a> {
         // **R9 (VD-178)**: gợi ý cho mẫu `const A = …`; `const` **luôn** cần kiểu tường minh
         // (`VS0204`), không suy kiểu từ literal.
         if !self.at_punct(":") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[3],
-                "`const` cần ghi kiểu tường minh — gợi ý: `const A: int = 1`",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[3], "t0394", &[]));
         }
         elems.push(self.expect_punct(":")?);
         let t = self.parse_type()?;
@@ -607,10 +586,10 @@ impl<'a> Parser<'a> {
         }
         elems.push(self.expect_ident()?);
         if !self.at_punct(":") {
-            return Err(self.err_here(format!(
-                "mong `:`, thật `{}` — gợi ý: tham số cần kiểu, vd `x: int`",
-                self.tok().text
-            )));
+            return Err(self.err_here_mau(
+                "t0395",
+                std::slice::from_ref(&(self.tok().text).to_string()),
+            ));
         }
         elems.push(self.expect_punct(":")?);
         let t = self.parse_type()?;
@@ -621,7 +600,7 @@ impl<'a> Parser<'a> {
             if matches!(t.kind, Kind::Path | Kind::Str) {
                 elems.push(self.bump());
             } else {
-                return Err(self.err_here("`@` phải theo sau là literal đường dẫn"));
+                return Err(self.err_here_mau("t0396", &[]));
             }
         }
         if self.at_punct("(") {

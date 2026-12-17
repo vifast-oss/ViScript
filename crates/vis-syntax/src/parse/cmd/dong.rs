@@ -41,10 +41,10 @@ impl<'a> Parser<'a> {
         if self.at_kind(Kind::Word) && self.tok().text == "let" {
             let (e, s) = self.cmd_let()?;
             if !(self.cmd_at_line_end() || self.at_punct(";")) {
-                return Err(self.err_here(format!(
-                    "mong xuống dòng sau `let`, thật `{}`",
-                    self.tok().text
-                )));
+                return Err(self.err_here_mau(
+                    "t0448",
+                    std::slice::from_ref(&(self.tok().text).to_string()),
+                ));
             }
             return Ok((e, s));
         }
@@ -62,7 +62,7 @@ impl<'a> Parser<'a> {
             if self.at_punct(";") {
                 elems.push(self.bump());
                 if self.cmd_at_line_end() {
-                    return Err(self.err_here("`;` không có vế sau"));
+                    return Err(self.err_here_mau("t0449", &[]));
                 }
                 continue;
             }

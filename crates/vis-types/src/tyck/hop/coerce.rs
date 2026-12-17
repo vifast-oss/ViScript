@@ -203,13 +203,11 @@ impl<'a> Checker<'a> {
         let ban_pat =
             pat_ban && (!matches!(from, Type::Unit | Type::Never) || self.chua_error_bat_ky(from));
         if ok && (ban_long || ban_pat) && !co_gen && !rong && !self.chua_error_bat_ky(to) {
-            self.diag(
+            self.diag_mau(
                 MISMATCH,
-                format!(
-                    "{what}: kiểu cuối còn chứa `{{error}}` (được `{}`) — phần tử chưa suy được kiểu và không suy từ tham số generic; chú thích kiểu tường minh tại điểm khai báo hoặc điền phần tử cụ thể",
-                    self.types.show(from)
-                ),
+                "t0263",
                 span,
+                &[(what).to_string(), (self.types.show(from)).to_string()],
             );
             false
         } else {
@@ -361,13 +359,11 @@ impl<'a> Checker<'a> {
                 for it in items {
                     let t = self.kiem_expr(it);
                     if !self.thoa_dyn_trait(&t, tr) {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!(
-                                "phần tử `list`: kiểu `{}` không thoả `dyn {tr}`",
-                                self.show(&t)
-                            ),
+                            "t0024",
                             it.span(),
+                            &[(self.show(&t)).to_string(), (tr).to_string()],
                         );
                         ok = false;
                     }
@@ -460,14 +456,16 @@ impl<'a> Checker<'a> {
                         "dùng constructor của kiểu đã cài `dyn {tr}` hoặc gán bản ghi vào biến có annot kiểu tường minh trước khi truyền"
                     )
                 };
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!(
-                        "{what}: cần `{}`, được `{}` — gợi ý: {goi_y}",
-                        self.types.show(to),
-                        self.types.show(from)
-                    ),
+                    "t0264",
                     e.span(),
+                    &[
+                        (what).to_string(),
+                        (self.types.show(to)).to_string(),
+                        (self.types.show(from)).to_string(),
+                        (goi_y).to_string(),
+                    ],
                 );
                 return false;
             }
@@ -628,14 +626,19 @@ impl<'a> Checker<'a> {
     /// Phân giải một kiểu **chú thích**: `TypeRef` chưa biết ⇒ `VS0301` (VD-43 #3).
     /// **#217**: chẩn đoán khoá xấu qua chú thích, khử trùng khi cả literal lẫn
     /// chú thích cùng sai tại một span (đường var/let resolve bằng `init.span()`).
-    pub(super) fn chan_doan_khoa_neu_chua_co(&mut self, span: Span, msg: String) {
+    pub(super) fn chan_doan_khoa_neu_chua_co(
+        &mut self,
+        span: Span,
+        key: &'static str,
+        args: &[String],
+    ) {
         let da_co = self.diags.iter().any(|d| {
             d.code.short == MISMATCH.short
                 && d.span == span
                 && d.message.contains("so sánh bằng được theo cấu trúc")
         });
         if !da_co {
-            self.diag(MISMATCH, msg, span);
+            self.diag_mau(MISMATCH, key, span, args);
         }
     }
 }

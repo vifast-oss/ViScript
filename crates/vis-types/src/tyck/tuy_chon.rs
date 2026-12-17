@@ -104,19 +104,21 @@ impl<'a> Checker<'a> {
                         replacement: "has".to_string(),
                     })
                 });
-                self.diag_goi_y(
+                self.diag_goi_y_mau(
                     MISMATCH,
-                    format!("`set` không có phương thức `{name}`{}", goi_y_set(name)),
+                    "t0007",
                     span,
                     goi_y,
+                    &[(name).to_string(), (goi_y_set(name)).to_string()],
                 );
                 return Some(Type::Error);
             }
             Type::Stream(_) => {
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!("`stream` không có phương thức `{name}`"),
+                    "t0008",
                     span,
+                    std::slice::from_ref(&(name).to_string()),
                 );
                 return Some(Type::Error);
             }
@@ -226,13 +228,11 @@ impl<'a> Checker<'a> {
             other => {
                 // **VD-269**: cùng luật với `?.` trường (VD-242 §3.2): base phải `Option[U]`.
                 // `Result` rơi vào đây ⇒ bị từ chối, không có `Result?.m()`.
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!(
-                        "`?.` cần base `Option[U]`, được `{}` — dùng `.` cho base thường (VD-269)",
-                        self.show(other)
-                    ),
+                    "t0009",
                     span,
+                    std::slice::from_ref(&(self.show(other)).to_string()),
                 );
                 return Type::Error;
             }
@@ -287,19 +287,21 @@ impl<'a> Checker<'a> {
                                 replacement: "has".to_string(),
                             })
                         });
-                        self.diag_goi_y(
+                        self.diag_goi_y_mau(
                             MISMATCH,
-                            format!("`set` không có phương thức `{name}`{}", goi_y_set(name)),
+                            "t0007",
                             span,
                             goi_y,
+                            &[(name).to_string(), (goi_y_set(name)).to_string()],
                         );
                         return Type::Error;
                     }
                     Type::Stream(_) => {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!("`stream` không có phương thức `{name}`"),
+                            "t0008",
                             span,
+                            std::slice::from_ref(&(name).to_string()),
                         );
                         return Type::Error;
                     }

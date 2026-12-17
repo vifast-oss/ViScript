@@ -526,8 +526,12 @@ impl<'a> super::Lowerer<'a> {
         let ten_prelude: Vec<&str> = prelude.iter().map(|(n, _)| n.as_str()).collect();
         for (ten, span) in ten_khai(&po.cst) {
             if ten_prelude.contains(&ten.as_str()) {
-                let msg = format!("khai báo trùng tên prelude `{ten}`");
-                self.diag(&vis_diag::NAME_CODES[1], msg, span);
+                self.diag_mau(
+                    &vis_diag::NAME_CODES[1],
+                    "t0295",
+                    span,
+                    std::slice::from_ref(&(ten).to_string()),
+                );
             }
         }
         let lex = vis_syntax::lex::lex_file(prefix, vis_syntax::lex::Mode::Script, self.file);
@@ -542,12 +546,7 @@ impl<'a> super::Lowerer<'a> {
         self.diags.extend(out.diagnostics);
         if let Some((line, col)) = khai_sau_stage(self.text, moc) {
             let sp = super::Lowerer::span_dong_cot(self.text, line, col, self.file);
-            self.diag(
-                &vis_diag::SYNTAX_CODES[0],
-                "khai báo phải đứng **trước** stage đầu tiên (`.vish`: item ở đầu tệp, rồi mới tới\
-                 pipeline)",
-                sp,
-            );
+            self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0049", sp, &[]);
         }
     }
 

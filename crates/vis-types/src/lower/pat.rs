@@ -83,10 +83,11 @@ impl<'a> Lowerer<'a> {
                         "ok" => "Ok",
                         _ => "Err",
                     };
-                    self.diag(
+                    self.diag_mau(
                         &vis_diag::SYNTAX_CODES[2],
-                        format!("`{name}` không còn hợp lệ trong pattern — dùng `{hoa}`"),
+                        "t0046",
                         span,
+                        &[(name).to_string(), (hoa).to_string()],
                     );
                 }
                 // `Ten(...)` / `Shape.Ten(...)` — ctor có đối số (Kids = các pattern đối số).
@@ -122,11 +123,7 @@ impl<'a> Lowerer<'a> {
             // **R2 (VD-178)**: từ khoá `none` đã **bỏ** — dùng `None` (`VS0203`); hạ vẫn khớp
             // biến thể `None` để công cụ (fmt) sửa được và biên dịch hiểu ý nguồn.
             Kind::Kw if first.text == "none" => {
-                self.diag(
-                    &vis_diag::SYNTAX_CODES[2],
-                    "`none` đã bỏ — dùng `None` (từ khoá đã bỏ, dùng biến thể `None` của `Option`)",
-                    span,
-                );
+                self.diag_mau(&vis_diag::SYNTAX_CODES[2], "t0047", span, &[]);
                 HPat::Ctor {
                     path: vec!["None".into()],
                     args: Vec::new(),

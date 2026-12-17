@@ -16,14 +16,13 @@
 use vis_hir::hir::{AssignOp, HExpr};
 use vis_hir::ty::Type;
 
-use super::phuong_thuc::{GAN_PHAN_TU_LET, GAN_TRUONG_LET};
+use super::phuong_thuc::{K_GAN_PHAN_TU_LET, K_GAN_TRUONG_LET};
 use super::{Checker, GAN_BAT_BIEN, MISMATCH};
 
 /// Gốc là biểu thức không phải biến (lời gọi, literal, `with`, `if`, …) — không có ô để ghi.
-pub(super) const GAN_TAM: &str = "không gán được cho biểu thức tạm — đích gán phải bắt đầu bằng biến `var` (hoặc `var self`), §4.1";
+pub(super) const K_GAN_TAM: &str = "t0289";
 /// `?.` trong **đường** đích gán — `Option` không phải ô, không gán xuyên được.
-pub(super) const GAN_OPTIONAL: &str =
-    "đích gán không nhận `?.` — bóc `Option` bằng `match`/`??`/`?` rồi mới gán (§4.1)";
+pub(super) const K_GAN_OPTIONAL: &str = "t0290";
 
 /// Span của **đoạn `?.`** đầu tiên trong đường đích (nếu có).
 pub(super) fn diem_optional(t: &HExpr) -> Option<vis_syntax::Span> {
@@ -62,11 +61,7 @@ impl<'a> Checker<'a> {
                 if !self.is_mutable(*id) && (!ty.is_error() || let_cap_tep) {
                     let kind = self.symbols.get(*id).map(|s| s.kind);
                     if !matches!(kind, Some(crate::lower::SymKind::Var)) {
-                        self.diag(
-                            GAN_BAT_BIEN,
-                            "không gán được cho `let`/tham số (chỉ `var` mới gán được, §4.1)",
-                            *span,
-                        );
+                        self.diag_mau(GAN_BAT_BIEN, "t0029", *span, &[]);
                     }
                 }
                 ty
@@ -75,7 +70,7 @@ impl<'a> Checker<'a> {
             HExpr::Field { .. } | HExpr::Index { .. } => {
                 // Gốc: biến `var`/`var self`; không có gốc ⇒ tạm; bất biến ⇒ đúng loại lá.
                 let Some(id) = super::vd238::goc_dich(target) else {
-                    self.diag(MISMATCH, GAN_TAM, target.span());
+                    self.diag_mau(MISMATCH, K_GAN_TAM, target.span(), &[]);
                     return Type::Error;
                 };
                 if !self.is_mutable(id) {
@@ -85,27 +80,23 @@ impl<'a> Checker<'a> {
                     let la_index = matches!(target, HExpr::Index { .. });
                     if super::vd238::dich_ha_duoc(target) {
                         if la_index {
-                            self.diag(GAN_BAT_BIEN, GAN_PHAN_TU_LET, target.span());
+                            self.diag_mau(GAN_BAT_BIEN, K_GAN_PHAN_TU_LET, target.span(), &[]);
                         } else {
-                            self.diag(
-                                MISMATCH,
-                                "bản ghi là **bất biến** — dùng `with` để tạo bản sao rồi gán lại `var` (§3.2/§4.1)",
-                                target.span(),
-                            );
+                            self.diag_mau(MISMATCH, "t0030", target.span(), &[]);
                         }
                     } else {
-                        let msg = if la_index {
-                            GAN_PHAN_TU_LET
+                        let key = if la_index {
+                            K_GAN_PHAN_TU_LET
                         } else {
-                            GAN_TRUONG_LET
+                            K_GAN_TRUONG_LET
                         };
-                        self.diag(MISMATCH, msg, target.span());
+                        self.diag_mau(MISMATCH, key, target.span(), &[]);
                     }
                     return Type::Error;
                 }
                 // `?.` không phải ô: từ chối trước khi kiểm kiểu từng bước.
                 if let Some(sp) = diem_optional(target) {
-                    self.diag(MISMATCH, GAN_OPTIONAL, sp);
+                    self.diag_mau(MISMATCH, K_GAN_OPTIONAL, sp, &[]);
                     return Type::Error;
                 }
                 let goc_ty = self.ty_of(id);
@@ -113,7 +104,7 @@ impl<'a> Checker<'a> {
             }
             _ => {
                 // Literal/biểu thức (`1 = 2`, `a + b = …`) — không phải ô để ghi.
-                self.diag(MISMATCH, GAN_TAM, target.span());
+                self.diag_mau(MISMATCH, K_GAN_TAM, target.span(), &[]);
                 Type::Error
             }
         }
@@ -176,31 +167,32 @@ impl<'a> Checker<'a> {
             Type::Record(id) => match self.types.field(id, name) {
                 Some(f) => f.ty.clone(),
                 None => {
-                    self.diag(
+                    self.diag_mau(
                         vis_diag::ma_truong(),
-                        format!("bản ghi không có trường `{name}` (VD-43 #6)"),
+                        "t0031",
                         span,
+                        std::slice::from_ref(&(name).to_string()),
                     );
                     Type::Error
                 }
             },
             Type::Opt(_) => {
                 let ten = self.show(&bt);
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!(
-                        "`{ten}` là optional — không gán xuyên `Option` trong đích gán; bóc bằng `match`/`??`/`?` (§4.1)"
-                    ),
+                    "t0032",
                     span,
+                    std::slice::from_ref(&(ten).to_string()),
                 );
                 Type::Error
             }
             other => {
                 let ten = self.show(&other);
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!("không gán được trường của `{ten}` (§4.1)"),
+                    "t0033",
                     span,
+                    std::slice::from_ref(&(ten).to_string()),
                 );
                 Type::Error
             }
@@ -222,10 +214,11 @@ impl<'a> Checker<'a> {
             Type::Error => Type::Error,
             other => {
                 let ten = self.show(&other);
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!("không chỉ số được kiểu `{ten}` trong đích gán (§4.1)"),
+                    "t0034",
                     span,
+                    std::slice::from_ref(&(ten).to_string()),
                 );
                 Type::Error
             }

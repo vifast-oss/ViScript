@@ -250,10 +250,10 @@ impl<'a> Parser<'a> {
     }
 
     fn err_chuoi_so_sanh(&mut self) -> super::PErr {
-        self.err_here(format!(
-            "toán tử so sánh không kết hợp — thêm ngoặc (A.5); thật `{}`",
-            self.tok().text
-        ))
+        self.err_here_mau(
+            "t0348",
+            std::slice::from_ref(&(self.tok().text).to_string()),
+        )
     }
 
     /// `true` nếu vị trí hiện tại mở đầu `in`/`not in` (dùng bắt chuỗi so sánh).
@@ -293,9 +293,7 @@ impl<'a> Parser<'a> {
             let rhs = self.add_expr()?;
             let n = self.binop(lhs, op, rhs);
             if self.at_punct("..") || self.at_punct("..=") {
-                return Err(self.err_here(
-                    "toán tử khoảng không kết hợp — thêm ngoặc (A.5); `a .. b .. c` là lỗi",
-                ));
+                return Err(self.err_here_mau("t0349", &[]));
             }
             return Ok(n);
         }
@@ -354,10 +352,7 @@ impl<'a> Parser<'a> {
                         | "||"
                 );
             if self.at_punct("%") && ket_thuc {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[1],
-                    "`%` chỉ là modulo; `50%` không phải phần trăm — dùng `50pct`",
-                ));
+                return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[1], "t0350", &[]));
             }
             let op = self.eat_any_punct(&["*", "/", "//", "%"]);
             match op {
@@ -485,9 +480,7 @@ impl<'a> Parser<'a> {
                 let mut elems = vec![self.bump()];
                 let goi = self.co_gioi_han(|p| p.postfix())?;
                 if !matches!(goi.kind, NodeKind::Call | NodeKind::GenericCall) {
-                    return Err(self.err_here(
-                        "`spawn` cần lời gọi hàm/phương thức: `spawn f(…)` hoặc `spawn obj.m(…)`",
-                    ));
+                    return Err(self.err_here_mau("t0351", &[]));
                 }
                 elems.push(Elem::Node(Box::new(goi)));
                 return Ok(self.node(NodeKind::SpawnExpr, elems));
@@ -512,25 +505,19 @@ impl<'a> Parser<'a> {
                             | Kind::Percent
                     ) =>
             {
-                return Err(self.err_here(
-                    "`spawn` cần lời gọi hàm/phương thức: `spawn f(…)` hoặc `spawn obj.m(…)`",
-                ));
+                return Err(self.err_here_mau("t0351", &[]));
             }
             // **ST-630 (VD-696)**: Python viết `f"chào {ten}"`; ViScript nội suy trực tiếp.
             Kind::Ident
                 if matches!(t.text.as_str(), "f" | "F") && self.tok_at(1).kind == Kind::Str =>
             {
-                return Err(self.err_here(
-                    "chuỗi nội suy viết trực tiếp `\"chào {ten}\"` (không dùng tiền tố `f`)",
-                ));
+                return Err(self.err_here_mau("t0352", &[]));
             }
             // **ST-646 (VD-707)**: Python `lambda x: ...` — ViScript dùng `fn(x): ...`.
             Kind::Ident
                 if t.text == "lambda" && matches!(self.tok_at(1).kind, Kind::Ident | Kind::Kw) =>
             {
-                return Err(self.err_here(
-                    "lambda viết `fn(x): expr` hoặc `x => expr` (không dùng từ khoá `lambda`)",
-                ));
+                return Err(self.err_here_mau("t0353", &[]));
             }
             Kind::Ident => {
                 let e = self.bump();
@@ -567,46 +554,33 @@ impl<'a> Parser<'a> {
             Kind::Punct if t.text == "{" => return self.map_or_record(),
             // **ST-632 (VD-698)**: `||` kiểu C/JS ⇒ `or`.
             Kind::Punct if t.text == "|" && self.tok_at(1).text == "|" => {
-                return Err(
-                    self.err_here("phép \"hoặc\" dùng `or` (không dùng `||`) — gợi ý: `a or b`")
-                );
+                return Err(self.err_here_mau("t0354", &[]));
             }
             // **R9 (VD-178)**: gợi ý cho mẫu `|x|` (closure dùng `x => expr`).
             Kind::Punct if t.text == "|" => {
-                return Err(self.err_here(
-                    "closure dùng `x => expr` (không dùng `|x|`) — gợi ý: `xs.map(x => x + 1)`",
-                ));
+                return Err(self.err_here_mau("t0355", &[]));
             }
             // **ST-626 (VD-692)**: người quen C/Rust/JS viết `!x`; ViScript dùng `not`.
             Kind::Punct if t.text == "!" => {
-                return Err(self.err_here(
-                    "phủ định logic dùng `not expr` (không dùng `!expr`) — gợi ý: `not x`",
-                ));
+                return Err(self.err_here_mau("t0356", &[]));
             }
             // **ST-632 (VD-698)**: dấu `;`/`&`/`|` kiểu C — nêu phép toán thay thế.
             Kind::Punct if t.text == ";" => {
-                return Err(self.err_here(
-                    "ViScript không dùng `;` cuối dòng — bỏ dấu `;` (mỗi câu lệnh một dòng)",
-                ));
+                return Err(self.err_here_mau("t0357", &[]));
             }
             // **ST-639 (VD-701)**: `x++` kiểu C/JS — không có toán tử tăng.
             Kind::Punct if t.text == "+" && self.tok_truoc().is_some_and(|p| p.is_punct("+")) => {
-                return Err(
-                    self.err_here("ViScript không có `x++` — dùng `x = x + 1` (hoặc `x += 1`)")
-                );
+                return Err(self.err_here_mau("t0358", &[]));
             }
             Kind::Punct if t.text == "&" => {
-                return Err(self.err_here(
-                    "phép `and` dùng `and` (không dùng `&&` hay `&`) — gợi ý: `a and b`",
-                ));
+                return Err(self.err_here_mau("t0359", &[]));
             }
             _ => {}
         }
-        Err(self.err_here(format!(
-            "mong biểu thức, thật `{}` ({})",
-            t.text,
-            t.kind.name()
-        )))
+        Err(self.err_here_mau(
+            "t0360",
+            &[(t.text).to_string(), (t.kind.name()).to_string()],
+        ))
     }
 
     fn paren_or_tuple(&mut self) -> PResult<Node> {
@@ -625,9 +599,7 @@ impl<'a> Parser<'a> {
                 kids.push(self.expr()?);
             }
             if kids.len() < 2 {
-                return Err(
-                    self.err_here("tuple phải có ≥2 phần tử (dùng `()` cho unit, `(x)` cho nhóm)")
-                );
+                return Err(self.err_here_mau("t0361", &[]));
             }
             let mut e = vec![elems.remove(0)];
             e.extend(kids.into_iter().map(|k| Elem::Node(Box::new(k))));
@@ -674,15 +646,9 @@ impl<'a> Parser<'a> {
             let khoa = self.loai_khoa();
             if (khoa == KhoaKhoa::Tran) != record {
                 return Err(if record {
-                    self.err_code(
-                        &vis_diag::SYNTAX_CODES[5], // VD-585: VS0207 sau huỷ VS0205
-                        "trộn loại khoá — bản ghi cần mọi khoá là định danh; muốn map thì viết `\"ten\"` hoặc `(ten)`",
-                    )
+                    self.err_code_mau(&vis_diag::SYNTAX_CODES[5], "t0362", &[]) /* // VD-585: VS0207 sau huỷ VS0205 */
                 } else {
-                    self.err_code(
-                        &vis_diag::SYNTAX_CODES[5], // VD-585: VS0207 sau huỷ VS0205
-                        "trộn loại khoá — map cần khoá chuỗi hoặc `(expr)`; định danh trần ở đây sẽ không phải biến, hãy viết `\"ten\"` hoặc `(ten)`",
-                    )
+                    self.err_code_mau(&vis_diag::SYNTAX_CODES[5], "t0363", &[]) /* // VD-585: VS0207 sau huỷ VS0205 */
                 });
             }
             if record {
@@ -732,15 +698,13 @@ impl<'a> Parser<'a> {
         if self.at_kw("else") {
             let mut arm = vec![self.bump()];
             if self.at_kw("if") {
-                return Err(
-                    self.err_here("`else if` không có trong ViScript — dùng `elif <điều kiện>:`")
-                );
+                return Err(self.err_here_mau("t0364", &[]));
             }
             arm.push(self.expect_punct(":")?);
             arm.push(Elem::Node(Box::new(self.suite()?)));
             elems.push(Elem::Node(Box::new(self.node(NodeKind::ElseArm, arm))));
         } else {
-            return Err(self.err_here("`if` dùng như biểu thức phải có `else` (A.3)"));
+            return Err(self.err_here_mau("t0365", &[]));
         }
         Ok(self.node(NodeKind::IfExpr, elems))
     }
@@ -761,7 +725,7 @@ impl<'a> Parser<'a> {
         let mut depth = 1usize;
         while depth > 0 {
             if self.at_eof() {
-                return Err(self.err_here("`cmd {` chưa đóng `}`"));
+                return Err(self.err_here_mau("t0366", &[]));
             }
             if self.at_punct("{") {
                 depth += 1;

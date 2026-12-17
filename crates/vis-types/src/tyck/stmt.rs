@@ -31,13 +31,11 @@ impl<'a> Checker<'a> {
                             for it in items {
                                 let t = self.kiem_expr(it);
                                 if !self.thoa_dyn_trait(&t, tr) {
-                                    self.diag(
+                                    self.diag_mau(
                                         MISMATCH,
-                                        format!(
-                                            "phần tử `list`: kiểu `{}` không thoả `dyn {tr}`",
-                                            self.show(&t)
-                                        ),
+                                        "t0024",
                                         it.span(),
+                                        &[(self.show(&t)).to_string(), (tr).to_string()],
                                     );
                                     bad = true;
                                 }
@@ -77,13 +75,11 @@ impl<'a> Checker<'a> {
                         Type::Unknown => (Type::Unknown, Type::Unknown),
                         other => {
                             let o = other.clone();
-                            self.diag(
+                            self.diag_mau(
                                 MISMATCH,
-                                format!(
-                                    "`let … else` cần `Result[T, E]` hoặc `T?`, được `{}`",
-                                    self.show(&o)
-                                ),
+                                "t0025",
                                 init.span(),
+                                std::slice::from_ref(&(self.show(&o)).to_string()),
                             );
                             (Type::Error, Type::Error)
                         }
@@ -164,13 +160,7 @@ impl<'a> Checker<'a> {
                     // **VD-263**: khối `else` phải phân kỳ trên **mọi** nhánh; nếu rơi xuống cuối
                     // thì pattern không có giá trị và hai engine từng lệch nhau (`VS0501` ↔ `()`).
                     if !flow::than_luon_thoat(&e.body) {
-                        self.diag(
-                            ELSE_KHONG_THOAT,
-                            "`let … else`: khối `else` phải thoát trên **mọi nhánh** \
-                             (`return`/`break`/`continue`, hoặc `if`/`match` mọi nhánh thoát); \
-                             nếu rơi xuống cuối, biến của pattern không có giá trị (VD-263)",
-                            e.span,
-                        );
+                        self.diag_mau(ELSE_KHONG_THOAT, "t0026", e.span, &[]);
                     }
                     // Trả binding của nhánh khớp để các câu sau không báo `VS0301` oan khi
                     // chính khối `else` đã bị từ chối.
@@ -272,14 +262,14 @@ impl<'a> Checker<'a> {
                             self.coerce(&res, &wanted, value.span(), "gán ghép");
                         } else if op2 == vis_hir::hir::BinOp::FloorDiv {
                             // **R7-fix (VD-178)**: `//=` chỉ có cho `int` — kiểu khác ⇒ `VS0414`.
-                            self.diag(
+                            self.diag_mau(
                                 TOAN_TU,
-                                format!(
-                                    "`//=` không hỗ trợ cho `{}` và `{}` (chỉ `int`)",
-                                    self.show(&wanted),
-                                    self.show(&got)
-                                ),
+                                "t0027",
                                 value.span(),
+                                &[
+                                    (self.show(&wanted)).to_string(),
+                                    (self.show(&got)).to_string(),
+                                ],
                             );
                         } else {
                             self.coerce_e(value, &got, &wanted, "gán ghép");
@@ -358,13 +348,11 @@ impl<'a> Checker<'a> {
                         let t = self.kiem_expr(e);
                         // **VD-238** (giữ) + **VD-241 §7**: `None` trả về hợp lệ khi kiểu đích **ngoài cùng** là `Option`.
                         if vd238::la_none_bare(e) && !vd238::la_none_dich_opt(&want) {
-                            self.diag(
+                            self.diag_mau(
                                 MISMATCH,
-                                format!(
-                                    "`return`: `None` chỉ hợp lệ ở `T?`, được `{}` (VD-238)",
-                                    self.types.show(&want)
-                                ),
+                                "t0004",
                                 *span,
+                                std::slice::from_ref(&(self.types.show(&want)).to_string()),
                             );
                         } else if !want.is_error() {
                             let dest_raw = self.cur_ret_raw.clone();

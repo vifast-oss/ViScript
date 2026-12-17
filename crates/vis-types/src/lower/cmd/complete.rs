@@ -16,15 +16,11 @@ impl<'a> Lowerer<'a> {
     ) -> Option<HExpr> {
         if node.child(NodeKind::CmdGroup).is_some() || node.elems.len() > 1 {
             // `complete` không nhận đối số.
-            self.diag(&COMMAND_CODES[1], "`complete` không nhận đối số", node.span);
+            self.diag_mau(&COMMAND_CODES[1], "t0105", node.span, &[]);
             return None;
         }
         let Some((up, _)) = truoc.clone() else {
-            self.diag(
-                &COMMAND_CODES[1],
-                "complete chỉ dùng sau chương trình ngoài",
-                node.span,
-            );
+            self.diag_mau(&COMMAND_CODES[1], "t0106", node.span, &[]);
             return None;
         };
         if let HExpr::Call {
@@ -49,11 +45,7 @@ impl<'a> Lowerer<'a> {
                 }
             }
         }
-        self.diag(
-            &COMMAND_CODES[1],
-            "complete chỉ dùng sau chương trình ngoài",
-            node.span,
-        );
+        self.diag_mau(&COMMAND_CODES[1], "t0106", node.span, &[]);
         None
     }
 }

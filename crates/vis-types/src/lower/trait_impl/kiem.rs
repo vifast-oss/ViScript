@@ -106,32 +106,41 @@ impl<'a> Lowerer<'a> {
                                 // **ST-529a (VD-623)**: prior của trait khác (kể cả ghi-đè thật,
                                 // wrapper hay derives) đều phải `VS0302`.
                                 let vt = self.vi_tri_khai(sym_cu, mod_cu);
-                                let msg = if der {
-                                    format!(
-                                        "phương thức `{mn}` cho kiểu `{ten}` đã có bản `derives {ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
-                                    )
+                                let key = if der {
+                                    "t0303"
                                 } else if mac {
-                                    format!(
-                                        "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
-                                    )
+                                    "t0304"
                                 } else {
-                                    format!(
-                                        "phương thức `{mn}` cho kiểu `{ten}` đã có bản ghi đè của trait `{ta}`{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
-                                    )
+                                    "t0305"
                                 };
-                                self.diag(&NAME_CODES[1], msg, m.span);
+                                self.diag_mau(
+                                    &NAME_CODES[1],
+                                    key,
+                                    m.span,
+                                    &[
+                                        (mn).to_string(),
+                                        (ten).to_string(),
+                                        (ta).to_string(),
+                                        (vt).to_string(),
+                                        (tb).to_string(),
+                                    ],
+                                );
                                 da_phat_b = true;
                             }
                             Some(ta) if diff_type_same_name || mod_cu != self.opts.mod_id => {
                                 // **ST-807 (#225)**: trùng cùng trait xuyên module hoặc bị
                                 // `diff_type_same_name` che `declare` ⇒ vẫn phải `VS0302`.
                                 let vt = self.vi_tri_khai(sym_cu, mod_cu);
-                                self.diag(
+                                self.diag_mau(
                                     &NAME_CODES[1],
-                                    format!(
-                                        "phương thức `{mn}` cho kiểu `{ten}` đã có bản của trait `{ta}`{vt} — không khai trùng"
-                                    ),
+                                    "t0078",
                                     m.span,
+                                    &[
+                                        (mn).to_string(),
+                                        (ten).to_string(),
+                                        (ta).to_string(),
+                                        (vt).to_string(),
+                                    ],
                                 );
                                 da_phat_b = true;
                             }
@@ -140,12 +149,16 @@ impl<'a> Lowerer<'a> {
                                 // xuyên module hoặc có kiểu khác trùng tên `mn` làm `suppress_dup`
                                 // bật ⇒ phải chặn `VS0302`, không để ghi đè bảng `dyn_methods`.
                                 let vt = self.vi_tri_khai(sym_cu, mod_cu);
-                                self.diag(
+                                self.diag_mau(
                                     &NAME_CODES[1],
-                                    format!(
-                                        "phương thức `{mn}` cho kiểu `{ten}` đã có bản inherent{vt} — không khai thêm bản ghi đè của trait `{tb}` cùng tên"
-                                    ),
+                                    "t0079",
                                     m.span,
+                                    &[
+                                        (mn).to_string(),
+                                        (ten).to_string(),
+                                        (vt).to_string(),
+                                        (tb).to_string(),
+                                    ],
                                 );
                                 da_phat_b = true;
                             }
@@ -163,26 +176,42 @@ impl<'a> Lowerer<'a> {
                         match prior_tr {
                             Some(ta) if mac => {
                                 let vt = self.vi_tri_khai(sym_cu, mod_cu);
-                                let msg = format!(
-                                    "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{ta}`{vt} — không dùng chung tên với bản inherent"
+                                self.diag_mau(
+                                    &NAME_CODES[1],
+                                    "t0306",
+                                    m.span,
+                                    &[
+                                        (mn).to_string(),
+                                        (ten).to_string(),
+                                        (ta).to_string(),
+                                        (vt).to_string(),
+                                    ],
                                 );
-                                self.diag(&NAME_CODES[1], msg, m.span);
                                 da_phat_b = true;
                             }
                             Some(ta) if diff_type_same_name || mod_cu != self.opts.mod_id => {
                                 let vt = self.vi_tri_khai(sym_cu, mod_cu);
-                                let msg = format!(
-                                    "phương thức `{mn}` cho kiểu `{ten}` đã có bản ghi đè của trait `{ta}`{vt} — không dùng chung tên với bản inherent"
+                                self.diag_mau(
+                                    &NAME_CODES[1],
+                                    "t0307",
+                                    m.span,
+                                    &[
+                                        (mn).to_string(),
+                                        (ten).to_string(),
+                                        (ta).to_string(),
+                                        (vt).to_string(),
+                                    ],
                                 );
-                                self.diag(&NAME_CODES[1], msg, m.span);
                                 da_phat_b = true;
                             }
                             None if diff_type_same_name || mod_cu != self.opts.mod_id => {
                                 let vt = self.vi_tri_khai(sym_cu, mod_cu);
-                                let msg = format!(
-                                    "phương thức `{mn}` cho kiểu `{ten}` đã có bản inherent{vt} — không khai trùng"
+                                self.diag_mau(
+                                    &NAME_CODES[1],
+                                    "t0308",
+                                    m.span,
+                                    &[(mn).to_string(), (ten).to_string(), (vt).to_string()],
                                 );
-                                self.diag(&NAME_CODES[1], msg, m.span);
                                 da_phat_b = true;
                             }
                             _ => {}
@@ -253,18 +282,45 @@ impl<'a> Lowerer<'a> {
                     };
                     if cham {
                         let vt = self.vi_tri_khai(prior_sym, prior_mod);
-                        let msg = match &prior_trait {
-                            Some(tb) if prior_der => format!(
-                                "phương thức `{mn}` cho kiểu `{ten}` đã có bản `derives {tb}`{vt} — không dùng chung tên với thân mặc định của trait `{tn}`"
+                        let (key, args): (&'static str, Vec<String>) = match &prior_trait {
+                            Some(tb) if prior_der => (
+                                "t0309",
+                                vec![
+                                    (mn).to_string(),
+                                    (ten).to_string(),
+                                    (tb).to_string(),
+                                    (vt).to_string(),
+                                    (tn).to_string(),
+                                ],
                             ),
-                            Some(tb) if prior_mac => format!(
-                                "phương thức `{mn}` cho kiểu `{ten}` đã có thân mặc định của trait `{tb}`{vt} — không khai thêm thân mặc định của trait `{tn}` cùng tên"
+                            Some(tb) if prior_mac => (
+                                "t0310",
+                                vec![
+                                    (mn).to_string(),
+                                    (ten).to_string(),
+                                    (tb).to_string(),
+                                    (vt).to_string(),
+                                    (tn).to_string(),
+                                ],
                             ),
-                            Some(tb) => format!(
-                                "phương thức `{mn}` cho kiểu `{ten}` đã có bản ghi đè của trait `{tb}`{vt} — không dùng chung tên với thân mặc định của trait `{tn}`"
+                            Some(tb) => (
+                                "t0311",
+                                vec![
+                                    (mn).to_string(),
+                                    (ten).to_string(),
+                                    (tb).to_string(),
+                                    (vt).to_string(),
+                                    (tn).to_string(),
+                                ],
                             ),
-                            None => format!(
-                                "phương thức `{mn}` cho kiểu `{ten}` đã có bản inherent{vt} — không dùng chung tên với thân mặc định của trait `{tn}`"
+                            None => (
+                                "t0312",
+                                vec![
+                                    (mn).to_string(),
+                                    (ten).to_string(),
+                                    (vt).to_string(),
+                                    (tn).to_string(),
+                                ],
                             ),
                         };
                         let _ = prior_mac;
@@ -276,7 +332,7 @@ impl<'a> Lowerer<'a> {
                                     .contains(&format!("phương thức `{mn}` cho kiểu `{ten}`"))
                         });
                         if !da_co_b {
-                            self.diag(&NAME_CODES[1], msg, *span);
+                            self.diag_mau(&NAME_CODES[1], key, *span, &args);
                         }
                         continue;
                     }
@@ -312,10 +368,11 @@ impl<'a> Lowerer<'a> {
         for d in derives {
             let hop_le = matches!(d.as_str(), "Eq" | "Show" | "Json");
             if !hop_le {
-                self.diag(
+                self.diag_mau(
                     &TYPE_CODES[2],
-                    format!("không có `derives {d}` (chỉ có `Eq`, `Show`, `Json`)"),
+                    "t0080",
                     node.span,
+                    std::slice::from_ref(&(d).to_string()),
                 );
                 continue;
             }
@@ -331,13 +388,11 @@ impl<'a> Lowerer<'a> {
                     let mut da_tham = Vec::new();
                     let co = co_float_sau(t, self.tbl, &mut da_tham);
                     if co {
-                        self.diag(
+                        self.diag_mau(
                             &TYPE_CODES[2],
-                            format!(
-                                "derive `Eq` không dùng được: trường `{}` (số thực/hàm so sánh không toàn phần — VD-93)",
-                                self.tbl.show(t)
-                            ),
+                            "t0081",
                             node.span,
+                            std::slice::from_ref(&(self.tbl.show(t)).to_string()),
                         );
                         break;
                     }
@@ -348,20 +403,12 @@ impl<'a> Lowerer<'a> {
                 // giải (permissive lower giữ `{error}`); kiểm cả văn bản khai báo.
                 let txt = self.text_of(node.span);
                 if txt.contains("cap[") || txt.contains("Chan[") {
-                    self.diag(
-                        &TYPE_CODES[4],
-                        "derive `Json` không dùng được: trường/biến thể chứa `cap`/`Chan` (không mã hoá được)",
-                        node.span,
-                    );
+                    self.diag_mau(&TYPE_CODES[4], "t0082", node.span, &[]);
                     continue;
                 }
                 for t in field_tys {
                     if !self.json_hop_le(t, 0) {
-                        self.diag(
-                            &TYPE_CODES[4],
-                            "derive `Json` không dùng được: trường/biến thể chứa `cap`/`Chan`/`Task`/hàm (không mã hoá được)",
-                            node.span,
-                        );
+                        self.diag_mau(&TYPE_CODES[4], "t0073", node.span, &[]);
                         break;
                     }
                 }
@@ -383,11 +430,7 @@ impl<'a> Lowerer<'a> {
             None => {
                 // `impl Type:` — inherent: không cần trait, nhưng kiểu phải **khai trong tệp**.
                 if ten_kieu.is_none() {
-                    self.diag(
-                        &TYPE_CODES[2],
-                        "impl cho kiểu không phải record/enum khai trong tệp (VS1b)",
-                        node.span,
-                    );
+                    self.diag_mau(&TYPE_CODES[2], "t0083", node.span, &[]);
                 }
             }
             Some(tn) => {
@@ -399,22 +442,20 @@ impl<'a> Lowerer<'a> {
                         .as_ref()
                         .is_some_and(|t| !self.vis_duoc_thay_ctx(t.vis, t.cung_goi))
                 {
-                    self.diag(
+                    self.diag_mau(
                         &vis_diag::NAME_CODES[0],
-                        format!(
-                            "trait `{tn}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
-                        ),
+                        "t0054",
                         node.span,
+                        std::slice::from_ref(&(tn).to_string()),
                     );
                     return;
                 }
                 let Some(sig) = noi_tep.clone().or(nhap) else {
-                    self.diag(
+                    self.diag_mau(
                         &TYPE_CODES[2],
-                        format!(
-                            "không có trait `{tn}` trong **chương trình** (mồ côi **thật** hoặc trait chưa khai `pub`/chưa `use`; VD-98)"
-                        ),
+                        "t0084",
                         node.span,
+                        std::slice::from_ref(&(tn).to_string()),
                     );
                     return;
                 };
@@ -422,12 +463,11 @@ impl<'a> Lowerer<'a> {
                 if noi_tep.is_none() {
                     if let Some(tk) = self.ten_kieu(ty) {
                         if self.kieu_ngoai.contains(&tk) {
-                            self.diag(
+                            self.diag_mau(
                                 &TYPE_CODES[2],
-                                format!(
-                                    "mồ côi: trait `{tn}` và kiểu `{tk}` đều ở module khác — `impl` phải ở tệp khai trait hoặc kiểu (VD-98)"
-                                ),
+                                "t0085",
                                 node.span,
+                                &[(tn).to_string(), (tk).to_string()],
                             );
                             return;
                         }
@@ -438,10 +478,11 @@ impl<'a> Lowerer<'a> {
                 let co: Vec<&str> = methods.iter().map(|m| m.name.as_str()).collect();
                 for (mn, _, _, _, co_than, _) in &mong {
                     if !co_than && !co.contains(&mn.as_str()) {
-                        self.diag(
+                        self.diag_mau(
                             &TYPE_CODES[2],
-                            format!("`impl {tn} for …` thiếu phương thức `{mn}` của trait"),
+                            "t0086",
                             node.span,
+                            &[(tn).to_string(), (mn).to_string()],
                         );
                     }
                 }
@@ -449,46 +490,43 @@ impl<'a> Lowerer<'a> {
                     let Some((_, so_mong, ret_mong, params_mong, _, is_async_mong)) =
                         mong.iter().find(|(n, _, _, _, _, _)| n == &m.name)
                     else {
-                        self.diag(
+                        self.diag_mau(
                             &TYPE_CODES[2],
-                            format!(
-                                "`impl {tn} for …` có phương thức `{}` không thuộc trait",
-                                m.name
-                            ),
+                            "t0087",
                             m.span,
+                            &[(tn).to_string(), (m.name).to_string()],
                         );
                         continue;
                     };
                     let so = m.params.len();
                     if so != *so_mong {
-                        self.diag(
+                        self.diag_mau(
                             &TYPE_CODES[0],
-                            format!(
-                                "`{}.{}` cần {} đối số như trait `{tn}`, được {so}",
-                                ten_kieu.clone().unwrap_or_default(),
-                                m.name,
-                                so_mong
-                            ),
+                            "t0088",
                             m.span,
+                            &[
+                                (ten_kieu.clone().unwrap_or_default()).to_string(),
+                                (m.name).to_string(),
+                                (so_mong).to_string(),
+                                (tn).to_string(),
+                                (so).to_string(),
+                            ],
                         );
                         continue;
                     }
                     // **ST-845 (ADR-023)**: lệch `async` là lệch chữ ký ⇒ VS0412, hai chiều.
                     if m.is_async != *is_async_mong {
-                        let msg = if *is_async_mong {
-                            format!(
-                                "`{}.{}` thiếu `async` như trait `{tn}`",
-                                ten_kieu.clone().unwrap_or_default(),
-                                m.name
-                            )
-                        } else {
-                            format!(
-                                "`{}.{}` thừa `async` — trait `{tn}` khai `fn` đồng bộ",
-                                ten_kieu.clone().unwrap_or_default(),
-                                m.name
-                            )
-                        };
-                        self.diag(&TYPE_CODES[4], msg, m.span);
+                        let key = if *is_async_mong { "t0313" } else { "t0314" };
+                        self.diag_mau(
+                            &TYPE_CODES[4],
+                            key,
+                            m.span,
+                            &[
+                                (ten_kieu.clone().unwrap_or_default()).to_string(),
+                                (m.name).to_string(),
+                                (tn).to_string(),
+                            ],
+                        );
                         continue;
                     }
                     for (i, p) in m.params.iter().enumerate() {
@@ -497,17 +535,17 @@ impl<'a> Lowerer<'a> {
                             && !matches!(mong, Type::Error)
                             && p.ty != *mong
                         {
-                            self.diag(
+                            self.diag_mau(
                                 &TYPE_CODES[4],
-                                format!(
-                                    "`{}.{}` đối số {} sai kiểu: trait cần `{:?}`, impl có `{:?}`",
-                                    ten_kieu.clone().unwrap_or_default(),
-                                    m.name,
-                                    i + 1,
-                                    mong,
-                                    p.ty
-                                ),
+                                "t0089",
                                 m.span,
+                                &[
+                                    (ten_kieu.clone().unwrap_or_default()).to_string(),
+                                    (m.name).to_string(),
+                                    (i + 1).to_string(),
+                                    format!("{:?}", (mong)),
+                                    format!("{:?}", (p.ty)),
+                                ],
                             );
                         }
                     }
@@ -515,16 +553,16 @@ impl<'a> Lowerer<'a> {
                         && !matches!(ret_mong, Type::Error)
                         && m.ret != ret_mong.clone()
                     {
-                        self.diag(
+                        self.diag_mau(
                             &TYPE_CODES[4],
-                            format!(
-                                "`{}.{}` sai kiểu trả: trait cần `{:?}`, impl có `{:?}`",
-                                ten_kieu.clone().unwrap_or_default(),
-                                m.name,
-                                ret_mong,
-                                m.ret
-                            ),
+                            "t0090",
                             m.span,
+                            &[
+                                (ten_kieu.clone().unwrap_or_default()).to_string(),
+                                (m.name).to_string(),
+                                format!("{:?}", (ret_mong)),
+                                format!("{:?}", (m.ret)),
+                            ],
                         );
                     }
                 }

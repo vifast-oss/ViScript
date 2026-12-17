@@ -59,13 +59,11 @@ impl<'a> Checker<'a> {
                     Some(Type::Error) => Type::Error,
                     Some(other) => {
                         let o = other.clone();
-                        self.diag(
+                        self.diag_mau(
                             RANGE_KHONG_INT,
-                            format!(
-                                "`for` chỉ duyệt được range `int`, được `{}` (§A.7)",
-                                self.show(&o)
-                            ),
+                            "t0001",
                             span,
+                            std::slice::from_ref(&(self.show(&o)).to_string()),
                         );
                         Type::Error
                     }
@@ -76,13 +74,11 @@ impl<'a> Checker<'a> {
             // **ST-515 lát E**: duyệt trực tiếp trên tham số kiểu trần — lỗi tĩnh thay vì
             // `v: {error}` chảy tiếp rồi trap lúc chạy.
             t if self.la_than(t) => {
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!(
-                        "`for` không duyệt được tham số kiểu `{}` chưa xác định — hãy duyệt trên `list[T]`/`str` cụ thể",
-                        self.show(t)
-                    ),
+                    "t0002",
                     span,
+                    std::slice::from_ref(&(self.show(t)).to_string()),
                 );
                 Type::Error
             }
@@ -95,13 +91,11 @@ impl<'a> Checker<'a> {
             // là dương tính giả. Range đã bắt riêng ở trên.
             Type::DynTrait(_) | Type::Never | Type::TypeRef { .. } => Type::Error,
             _ => {
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!(
-                        "`for` không duyệt được `{}` — cần `list`, `set`, `map`, `str`, `range` hoặc `stream`",
-                        self.show(it)
-                    ),
+                    "t0003",
                     span,
+                    std::slice::from_ref(&(self.show(it)).to_string()),
                 );
                 Type::Error
             }
@@ -119,13 +113,11 @@ impl<'a> Checker<'a> {
         let t = self.than_value(body);
         // **VD-241 §7 (A0, 2026-11-19)**: `None` trả về hợp lệ khi `want` **ngoài cùng** là `Option`.
         if last_is_none && !vd238::la_none_dich_opt(want) {
-            self.diag(
+            self.diag_mau(
                 MISMATCH,
-                format!(
-                    "`return`: `None` chỉ hợp lệ ở `T?`, được `{}` (VD-238)",
-                    self.types.show(want)
-                ),
+                "t0004",
                 at,
+                std::slice::from_ref(&(self.types.show(want)).to_string()),
             );
             return;
         }
@@ -196,20 +188,18 @@ impl<'a> Checker<'a> {
     pub(crate) fn kiem_nhay(&mut self, la_break: bool, span: Span) -> Type {
         let tu = if la_break { "break" } else { "continue" };
         if self.loop_depth == 0 {
-            self.diag(
+            self.diag_mau(
                 MISMATCH,
-                format!(
-                    "`{tu}` ngoài vòng lặp — chỉ dùng trong `for`/`while`/`loop` của **cùng hàm** (VD-259)"
-                ),
+                "t0005",
                 span,
+                std::slice::from_ref(&(tu).to_string()),
             );
         } else if self.in_value {
-            self.diag(
+            self.diag_mau(
                 MISMATCH,
-                format!(
-                    "`{tu}` ở vị trí cần giá trị — nhánh này không cho giá trị; đặt `{tu}` thành câu lệnh riêng (VD-259)"
-                ),
+                "t0006",
                 span,
+                std::slice::from_ref(&(tu).to_string()),
             );
         }
         Type::Never

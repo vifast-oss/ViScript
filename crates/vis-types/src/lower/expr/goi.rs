@@ -554,24 +554,29 @@ impl<'a> Lowerer<'a> {
         // (`named: Vec::new()` dưới kia). Nay **từ chối** `VS0401`, nêu đúng tên.
         if let Some((ten, a)) = named.first() {
             let span_a = a.span();
-            self.diag(
+            self.diag_mau(
                 &vis_diag::TYPE_CODES[0],
-                format!(
-                    "`std/{ngan}` không nhận tham số **tên** `--{ten}` — hàm thư viện chỉ có đối số vị trí"
-                ),
+                "t0091",
                 span_a,
+                &[(ngan).to_string(), (ten).to_string()],
             );
             return HExpr::Error { span };
         }
         if vis_types_stdlib::hoan(&ngan) {
-            self.diag(&NAME_CODES[0], format!("`{ngan}` chưa hỗ trợ (VS1b)"), span);
+            self.diag_mau(
+                &NAME_CODES[0],
+                "t0061",
+                span,
+                std::slice::from_ref(&(ngan).to_string()),
+            );
             return HExpr::Error { span };
         }
         if !vis_types_stdlib::la_std(&ngan) {
-            self.diag(
+            self.diag_mau(
                 &NAME_CODES[0],
-                format!("module `std/{m}` không có hàm `{f}`"),
+                "t0062",
                 span,
+                &[(m).to_string(), (f).to_string()],
             );
             return HExpr::Error { span };
         }
@@ -615,12 +620,11 @@ impl<'a> Lowerer<'a> {
                 .iter()
                 .any(|(t, n, _)| n == name && self.ten_kieu(t).is_some())
             {
-                self.diag(
+                self.diag_mau(
                     &TYPE_CODES[2],
-                    format!(
-                        "không phân giải được phương thức `{name}` cho kiểu không tĩnh (VS1b — thêm chú thích kiểu)"
-                    ),
+                    "t0092",
                     span,
+                    std::slice::from_ref(&(name).to_string()),
                 );
                 return Some(HExpr::Error { span });
             }
@@ -664,12 +668,11 @@ impl<'a> Lowerer<'a> {
                     .find(|t| t.methods.iter().any(|(mn, _, _, _, _, _)| mn == name))
                     .map(|t| t.name.clone());
                 match co_trait {
-                    Some(tn) => self.diag(
+                    Some(tn) => self.diag_mau(
                         &TYPE_CODES[2],
-                        format!(
-                            "trait `{tn}` có phương thức `{name}` nhưng `{ten}` chưa cài (`impl {tn} for {ten}`)"
-                        ),
+                        "t0093",
                         span,
+                        &[(tn).to_string(), (name).to_string(), (ten).to_string()],
                     ),
                     None => self.diag_msg(
                         &TYPE_CODES[2],
@@ -682,10 +685,11 @@ impl<'a> Lowerer<'a> {
                 Some(HExpr::Error { span })
             }
             n => {
-                self.diag(
+                self.diag_mau(
                     &TYPE_CODES[2],
-                    format!("mơ hồ: {n} impl cùng cung cấp phương thức `{name}` cho `{ten}`"),
+                    "t0094",
                     span,
+                    &[(n).to_string(), (name).to_string(), (ten).to_string()],
                 );
                 Some(HExpr::Error { span })
             }
@@ -718,13 +722,11 @@ impl<'a> Lowerer<'a> {
         ) {
             return None;
         }
-        self.diag(
+        self.diag_mau(
             &TYPE_CODES[0],
-            format!(
-                "`{name}` cần ít nhất 2 đối số ở chế độ biểu thức (nguồn + hàm/khoá) — dạng \
-                 rút gọn chỉ có ở `.vish`; xem `docs/xu-ly-ham.md` §7"
-            ),
+            "t0095",
             *sp_c,
+            std::slice::from_ref(&(name).to_string()),
         );
         Some(HExpr::Error { span })
     }

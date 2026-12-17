@@ -15,12 +15,7 @@ impl<'a> Checker<'a> {
     /// pattern phủ hết, hoặc or-pattern phủ đủ biến thể của kiểu hữu hạn).
     pub(crate) fn kiem_let_phu_het(&mut self, pat: &HPat, subj: &Type) {
         if !self.pat_phu_het(pat, subj) {
-            self.diag(
-                MISMATCH,
-                "`let`: pattern có thể **không khớp** — dùng `let … else`, `if let`, hoặc pattern \
-                 phủ hết (`_`/tên trần) (VD-260)",
-                pat.span(),
-            );
+            self.diag_mau(MISMATCH, "t0274", pat.span(), &[]);
         }
     }
 
@@ -28,12 +23,7 @@ impl<'a> Checker<'a> {
     /// lặng lẽ bỏ qua (interp/VM từng lệch nhau).
     pub(crate) fn kiem_for_phu_het(&mut self, pat: &HPat, subj: &Type) {
         if !self.pat_phu_het(pat, subj) {
-            self.diag(
-                MISMATCH,
-                "`for`: pattern có thể **không khớp** với một số phần tử — dùng `_`/tên trần \
-                 (VD-260)",
-                pat.span(),
-            );
+            self.diag_mau(MISMATCH, "t0275", pat.span(), &[]);
         }
     }
 

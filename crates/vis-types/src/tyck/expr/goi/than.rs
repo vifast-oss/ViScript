@@ -22,10 +22,16 @@ impl<'a> Checker<'a> {
                     _ => "",
                 };
                 if !goi_y.is_empty() {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!("`{name}` cần {want} đối số, được {}{goi_y}", args.len()),
+                        "t0197",
                         span,
+                        &[
+                            (name).to_string(),
+                            (want).to_string(),
+                            (args.len()).to_string(),
+                            (goi_y).to_string(),
+                        ],
                     );
                     for (i, prm) in row.params.iter().enumerate() {
                         let w = super::super::super::thay_gen(&prm.sang_type(), &[]);
@@ -64,16 +70,16 @@ impl<'a> Checker<'a> {
             let row = vis_hir::builtin_method::tra_id(RecvKind::Map, name)?;
             // **ST-666 (VD-721)**: `.get(k, mặc_định)` kiểu Python.
             if name == "get" && args.len() == 2 && row.arity == 1 {
-                self.diag_goi_y(
+                self.diag_goi_y_mau(
                     ARG_COUNT,
-                    "`get` cần 1 đối số, được 2 — gợi ý: map dùng `get_or(k, mặc_định)`"
-                        .to_string(),
+                    "t0285",
                     span,
                     Some(Box::new(vis_syntax::Suggestion {
                         title: "Thay `get` bằng `get_or`".to_string(),
                         span: ten_span,
                         replacement: "get_or".to_string(),
                     })),
+                    &[],
                 );
                 let bang: Vec<(String, Type)> =
                     vec![("K".to_string(), kk.clone()), ("V".to_string(), vv.clone())];
@@ -114,17 +120,18 @@ impl<'a> Checker<'a> {
                 BuiltinMethodId::OptionMap => match arg_tys.first() {
                     Some(Type::Fn(params, ret)) => {
                         if params.len() != 1 {
-                            self.diag(MISMATCH, "`map` cần hàm **1 tham số**", span);
+                            self.diag_mau(MISMATCH, "t0152", span, &[]);
                         }
                         Type::Opt(ret.clone())
                     }
                     Some(Type::Error) | None => Type::Opt(Box::new(Type::Error)),
                     Some(other) => {
                         let o = other.clone();
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!("`map` cần **hàm**, được `{}`", self.show(&o)),
+                            "t0175",
                             span,
+                            std::slice::from_ref(&(self.show(&o)).to_string()),
                         );
                         Type::Opt(Box::new(Type::Error))
                     }
@@ -132,18 +139,16 @@ impl<'a> Checker<'a> {
                 BuiltinMethodId::OptionAndThen => match arg_tys.first().cloned() {
                     Some(Type::Fn(params, ret)) => {
                         if params.len() != 1 {
-                            self.diag(MISMATCH, "`and_then` cần hàm **1 tham số**", span);
+                            self.diag_mau(MISMATCH, "t0178", span, &[]);
                         }
                         match *ret {
                             Type::Opt(_) | Type::Error => *ret,
                             other => {
-                                self.diag(
+                                self.diag_mau(
                                     MISMATCH,
-                                    format!(
-                                        "`and_then` cần hàm trả `Option`, được `{}`",
-                                        self.show(&other)
-                                    ),
+                                    "t0286",
                                     span,
+                                    std::slice::from_ref(&(self.show(&other)).to_string()),
                                 );
                                 Type::Opt(Box::new(Type::Error))
                             }
@@ -151,10 +156,11 @@ impl<'a> Checker<'a> {
                     }
                     Some(Type::Error) | None => Type::Opt(Box::new(Type::Error)),
                     Some(other) => {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!("`and_then` cần **hàm**, được `{}`", self.show(&other)),
+                            "t0181",
                             span,
+                            std::slice::from_ref(&(self.show(&other)).to_string()),
                         );
                         Type::Opt(Box::new(Type::Error))
                     }
@@ -163,19 +169,20 @@ impl<'a> Checker<'a> {
                     match arg_tys.first() {
                         Some(Type::Fn(params, ret)) => {
                             if params.len() != 1 {
-                                self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
+                                self.diag_mau(MISMATCH, "t0160", span, &[]);
                             }
                             if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
-                                self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
+                                self.diag_mau(MISMATCH, "t0161", span, &[]);
                             }
                         }
                         Some(Type::Error) | None => {}
                         Some(other) => {
                             let o = other.clone();
-                            self.diag(
+                            self.diag_mau(
                                 MISMATCH,
-                                format!("`filter` cần **hàm**, được `{}`", self.show(&o)),
+                                "t0162",
                                 span,
+                                std::slice::from_ref(&(self.show(&o)).to_string()),
                             );
                         }
                     }
@@ -184,7 +191,7 @@ impl<'a> Checker<'a> {
                 BuiltinMethodId::OptionUnwrapOrElse => match arg_tys.first().cloned() {
                     Some(Type::Fn(params, ret)) => {
                         if !params.is_empty() {
-                            self.diag(MISMATCH, "`unwrap_or_else` cần hàm **0 tham số**", span);
+                            self.diag_mau(MISMATCH, "t0182", span, &[]);
                         }
                         // **ST-815**: closure phải trả **cùng `T`** với Option (nếu `None`
                         // trả kiểu khác thì kiểu kết quả không tĩnh được).
@@ -204,10 +211,11 @@ impl<'a> Checker<'a> {
                     }
                     Some(Type::Error) | None => t.clone(),
                     Some(other) => {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!("`unwrap_or_else` cần **hàm**, được `{}`", self.show(&other)),
+                            "t0183",
                             span,
+                            std::slice::from_ref(&(self.show(&other)).to_string()),
                         );
                         t.clone()
                     }

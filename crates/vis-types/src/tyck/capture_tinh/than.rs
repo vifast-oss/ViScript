@@ -74,15 +74,18 @@ pub(super) fn ghi_trong_than(body: &HBody, declared: &Declared) -> Vec<(u32, Spa
 
 pub(super) fn bao_ghi(symbols: &Symbols, tsym: u32, span: Span, diags: &mut Vec<Diagnostic>) {
     let ten = symbols.name_of(tsym).unwrap_or("<biến>").to_string();
+    let args = vec![ten.clone()];
     diags.push(Diagnostic {
         code: GAN_BAT_BIEN,
-        message: format!("`spawn` closure chỉ đọc capture; không gán `{ten}` bên trong closure"),
+        message: vis_diag::msg_catalog_vi("t0347", &args).unwrap_or_else(|| {
+            format!("`spawn` closure chỉ đọc capture; không gán `{ten}` bên trong closure")
+        }),
         span,
         line: 0,
         col: 0,
         suggestion: None,
-        msg_id: None,
-        args: Vec::new(),
+        msg_id: vis_diag::catalog_id("t0347").map(vis_diag::MsgId::Catalog),
+        args,
     });
 }
 

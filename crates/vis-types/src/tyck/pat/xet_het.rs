@@ -21,7 +21,7 @@ impl<'a> Checker<'a> {
         span: Span,
     ) {
         if arms.is_empty() {
-            self.diag(NON_EXHAUSTIVE, "`match` không có nhánh nào", span);
+            self.diag_mau(NON_EXHAUSTIVE, "t0270", span, &[]);
             return;
         }
         // Chỉ nhánh **không guard** mới chứng minh phủ.
@@ -199,34 +199,27 @@ impl<'a> Checker<'a> {
                     .iter()
                     .any(|p| matches!(p, HPat::Tuple { items, .. } if items.is_empty()));
                 if !covered {
-                    self.diag(
-                        NON_EXHAUSTIVE,
-                        "`match` trên `()` cần nhánh `()` hoặc `_` (kiểu `unit` chỉ có một giá trị)",
-                        span,
-                    );
+                    self.diag_mau(NON_EXHAUSTIVE, "t0271", span, &[]);
                 }
             }
             Type::TypeRef { name, args } if name == "tuple" => {
                 let n = args.len();
                 let covered = plain.iter().any(|p| tuple_phu_het(p, n));
                 if !covered {
-                    self.diag(
+                    self.diag_mau(
                         NON_EXHAUSTIVE,
-                        format!(
-                            "`match` trên tuple {n} thành phần phải phủ **mọi** thành phần bằng `_`/tên trần (hoặc dùng `_` cho cả tuple)"
-                        ),
+                        "t0272",
                         span,
+                        std::slice::from_ref(&(n).to_string()),
                     );
                 }
             }
             other => {
-                self.diag(
+                self.diag_mau(
                     NON_EXHAUSTIVE,
-                    format!(
-                        "`{}` là kiểu vô hạn — `match` bắt buộc có nhánh `_` (thiết kế §4.3)",
-                        self.show(other)
-                    ),
+                    "t0273",
                     span,
+                    std::slice::from_ref(&(self.show(other)).to_string()),
                 );
             }
         }

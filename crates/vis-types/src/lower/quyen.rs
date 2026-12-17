@@ -42,21 +42,9 @@ impl<'a> super::Lowerer<'a> {
         if let Some(lit) = at_lit {
             match (cap_kind.as_deref(), lit) {
                 (Some("Dir") | Some("File"), Kind::Path) | (Some("Net"), Kind::Str) => {}
-                (Some("Dir") | Some("File"), _) => self.diag(
-                    LOAI,
-                    "`@` với `cap[Dir]`/`cap[File]` cần literal đường dẫn `p\"…\"`",
-                    p.span,
-                ),
-                (Some("Net"), _) => self.diag(
-                    LOAI,
-                    "`@` với `cap[Net]` cần literal host `\"…\"`",
-                    p.span,
-                ),
-                _ => self.diag(
-                    LOAI,
-                    "`@` chỉ hợp lệ trên tham số `cap[Dir]`/`cap[File]` (đường dẫn) hoặc `cap[Net]` (host)",
-                    p.span,
-                ),
+                (Some("Dir") | Some("File"), _) => self.diag_mau(LOAI, "t0042", p.span, &[]),
+                (Some("Net"), _) => self.diag_mau(LOAI, "t0043", p.span, &[]),
+                _ => self.diag_mau(LOAI, "t0044", p.span, &[]),
             }
         }
         if !grants.is_empty() {
@@ -68,24 +56,19 @@ impl<'a> super::Lowerer<'a> {
                         }
                         // **ST-799**: `read` vốn là **mặc định**, không phải quyền khai được; tách
                         // thông điệp để người viết không đi tìm cú pháp `(read)` không tồn tại.
-                        let msg = if g == "read" {
-                            "`read` là mặc định của `cap[Dir]`/`cap[File]` — bỏ `(read)`; \
-                             chỉ khai `(write)` khi cần ghi"
-                                .to_string()
+                        if g == "read" {
+                            self.diag_mau(LOAI, "t0293", p.span, &[]);
                         } else {
-                            format!(
-                                "quyền `{g}` không hỗ trợ cho `cap` — chỉ có `(write)`; \
-                                 `read` là mặc định"
-                            )
-                        };
-                        self.diag(LOAI, msg, p.span);
+                            self.diag_mau(
+                                LOAI,
+                                "t0294",
+                                p.span,
+                                std::slice::from_ref(&(g).to_string()),
+                            );
+                        }
                     }
                 }
-                _ => self.diag(
-                    LOAI,
-                    "danh sách quyền `(...)` chỉ hợp lệ với `cap[Dir]`/`cap[File]`",
-                    p.span,
-                ),
+                _ => self.diag_mau(LOAI, "t0045", p.span, &[]),
             }
         }
     }

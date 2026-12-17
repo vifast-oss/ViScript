@@ -47,10 +47,10 @@ impl<'a> Parser<'a> {
                 // dòng `:`; dòng kế tiếp (thân thụt hoặc stage mới) do vòng lặp này parse tiếp.
                 continue;
             } else if !self.at_eof() {
-                return Err(self.err_here(format!(
-                    "mong xuống dòng sau lệnh, thật `{}`",
-                    self.tok().text
-                )));
+                return Err(self.err_here_mau(
+                    "t0430",
+                    std::slice::from_ref(&(self.tok().text).to_string()),
+                ));
             }
         }
         let node = self.node(NodeKind::CmdShell, elems);

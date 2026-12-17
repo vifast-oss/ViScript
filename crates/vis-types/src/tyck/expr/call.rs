@@ -169,10 +169,11 @@ impl<'a> Checker<'a> {
             Type::Fn(params, ret) => {
                 let total = arg_tys.len() + named_tys.len();
                 if total != params.len() {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!("hàm cần {} đối số, được {total}", params.len()),
+                        "t0258",
                         span,
+                        &[(params.len()).to_string(), (total).to_string()],
                     );
                 }
                 for (i, a) in arg_tys.iter().enumerate() {
@@ -196,10 +197,11 @@ impl<'a> Checker<'a> {
             Type::Error => Type::Error,
             Type::Unknown => Type::Unknown,
             other => {
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!("`{}` không phải hàm", self.show(&other)),
+                    "t0259",
                     span,
+                    std::slice::from_ref(&(self.show(&other)).to_string()),
                 );
                 Type::Error
             }
@@ -281,16 +283,22 @@ impl<'a> Checker<'a> {
                 // **R5a (VD-178)**: `f(1, b: 5)` — đối số **có tên** khớp tham số theo **tên**.
                 Some(p) => {
                     if da_gap.contains(&n.as_str()) {
-                        self.diag(ARG_COUNT, format!("đối số tên `{n}` bị lặp"), a.span());
+                        self.diag_mau(
+                            ARG_COUNT,
+                            "t0260",
+                            a.span(),
+                            std::slice::from_ref(&(n).to_string()),
+                        );
                     }
                     da_gap.push(n);
                     let want = p.1.clone();
                     self.coerce_cuoi(a, &t, &want, "đối số có tên");
                 }
-                None => self.diag(
+                None => self.diag_mau(
                     ARG_COUNT,
-                    format!("hàm `{}` không có tham số tên `{n}`", sig.name),
+                    "t0261",
                     a.span(),
+                    &[(sig.name).to_string(), (n).to_string()],
                 ),
             }
         }

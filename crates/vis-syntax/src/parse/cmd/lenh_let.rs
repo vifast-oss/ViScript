@@ -12,7 +12,7 @@ impl<'a> Parser<'a> {
     pub(super) fn cmd_let(&mut self) -> PResult<(Elem, String)> {
         let mut elems = vec![self.bump()]; // `let`
         if !self.at_kind(Kind::Word) {
-            return Err(self.err_here("mong tên sau `let`"));
+            return Err(self.err_here_mau("t0431", &[]));
         }
         // Chế độ lệnh: `:` và `=` **không** phải metachar nên có thể dính trong WORD
         // (`x:` / `x` + `:` / `=`), hoặc đứng rời — A.7 `shell_let := 'let' IDENT [':' type] '=' pipeline`.
@@ -38,7 +38,7 @@ impl<'a> Parser<'a> {
                     break;
                 }
                 if self.cmd_at_line_end() || self.at_eof() {
-                    return Err(self.err_here("thiếu `=` trong `let` (A.7)"));
+                    return Err(self.err_here_mau("t0432", &[]));
                 }
                 let t = self.tok();
                 if t.is_punct("(") || t.is_punct("[") || t.is_punct("{") {
@@ -53,10 +53,10 @@ impl<'a> Parser<'a> {
             ty = Some(text.trim().to_string());
         }
         if !(self.at_kind(Kind::Word) && self.tok().text == "=") {
-            return Err(self.err_here(format!(
-                "mong `=` sau tên trong `let`, thật `{}`",
-                self.tok().text
-            )));
+            return Err(self.err_here_mau(
+                "t0433",
+                std::slice::from_ref(&(self.tok().text).to_string()),
+            ));
         }
         elems.push(self.bump());
         let (pipe, pipe_sexp) = self.cmd_pipeline()?;

@@ -38,7 +38,7 @@ impl<'a> Parser<'a> {
             if self.at_kind(Kind::Word) && self.tok().text == "=" {
                 elems.push(self.bump());
             } else {
-                return Err(self.err_here("mong `=>` của closure"));
+                return Err(self.err_here_mau("t0434", &[]));
             }
         }
         let gt = self.expect_punct(">")?;
@@ -68,18 +68,18 @@ impl<'a> Parser<'a> {
             elems.push(self.bump());
         }
         if elems.len() <= 3 {
-            return Err(self.err_here("closure thiếu thân"));
+            return Err(self.err_here_mau("t0435", &[]));
         }
         let slice = self.text_at(Span::new(gt_span.end, last_end));
         let slice = slice.trim();
         let sub = crate::parse::parse(slice, crate::lex::Mode::Script);
         if let Some(d) = sub.diagnostics.first() {
-            return Err(self.err_here(format!("trong thân closure: {}", d.message)));
+            return Err(self.err_here_mau("t0436", std::slice::from_ref(&d.message)));
         }
         let body = sub
             .cst
             .sexp_expr()
-            .ok_or_else(|| self.err_here("thân closure không phải biểu thức"))?;
+            .ok_or_else(|| self.err_here_mau("t0437", &[]))?;
         let node = self.node(NodeKind::CmdClosure, elems);
         Ok((
             Elem::Node(Box::new(node)),

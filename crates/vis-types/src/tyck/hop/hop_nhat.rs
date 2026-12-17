@@ -25,12 +25,14 @@ impl<'a> Checker<'a> {
                         if self.same(da, that) {
                             true
                         } else {
-                            let msg = format!(
-                                "`{ten}`: tham số kiểu `{name}` đã suy là `{}`, đối số này có `{}`",
-                                self.types.show(da),
-                                self.types.show(that)
+                            let shown_da = self.types.show(da);
+                            let shown_that = self.types.show(that);
+                            self.diag_mau(
+                                MISMATCH,
+                                "t0317",
+                                span,
+                                &[(ten).to_string(), (name).to_string(), shown_da, shown_that],
                             );
-                            self.diag(MISMATCH, msg, span);
                             false
                         }
                     }
@@ -308,10 +310,11 @@ impl<'a> Checker<'a> {
         for (param, traits) in bounds {
             for tr in traits {
                 if !self.trait_ton_tai(tr) {
-                    self.diag(
+                    self.diag_mau(
                         NO_TYPE_NAME,
-                        format!("ràng buộc generic `{param}: {tr}`: không tìm thấy trait `{tr}`"),
+                        "t0262",
                         span,
+                        &[(param).to_string(), (tr).to_string()],
                     );
                 }
             }

@@ -601,3 +601,112 @@ fn st1223_moi_msgid_co_emitter_trong_ma_san_pham() {
         );
     }
 }
+
+/// **ST-1242** — catalog Tier-1: khoá sắp xếp, mọi mục đủ 5 ngữ và render được 4 ngữ
+/// (không rơi fallback khi có args chuẩn).
+#[test]
+fn st1242_catalog_du_nam_ngu_va_key_sap_xep() {
+    let keys = vis_diag::catalog_keys();
+    assert!(
+        keys.len() >= 450,
+        "catalog Tier-1 phải phủ đủ mẫu (đang {} khoá)",
+        keys.len()
+    );
+    assert!(
+        keys.windows(2).all(|w| w[0] < w[1]),
+        "khoá catalog phải tăng nghiêm ngặt (không trùng/không lệch thứ tự)"
+    );
+    let args = vec![
+        "X".to_string(),
+        "Y".to_string(),
+        "Z".to_string(),
+        "W".to_string(),
+        "V".to_string(),
+    ];
+    for k in &keys {
+        let id = vis_diag::catalog_id(k).expect("catalog_id");
+        assert!(vis_diag::catalog_vi(k).is_some(), "{k}: thiếu mẫu vi");
+        assert!(vis_diag::catalog_co_du_ngu(k), "{k}: thiếu bản dịch 5 ngữ");
+        for lang in [
+            vis_diag::Lang::En,
+            vis_diag::Lang::Ja,
+            vis_diag::Lang::Zh,
+            vis_diag::Lang::Ko,
+        ] {
+            let s = vis_diag::render_msg(vis_diag::MsgId::Catalog(id), &args, lang, "FB");
+            assert!(
+                !s.is_empty() && s != "FB",
+                "{k} {lang:?}: render rơi fallback: {s}"
+            );
+        }
+        assert_eq!(
+            vis_diag::render_msg(
+                vis_diag::MsgId::Catalog(id),
+                &args,
+                vis_diag::Lang::Vi,
+                "FB"
+            ),
+            "FB",
+            "{k}: Vi phải giữ fallback nguyên văn"
+        );
+    }
+}
+
+/// **ST-1242** — audit Tier-1: `vis-types` và `vis-syntax` không còn điểm phát raw-string
+/// kiểu `.diag(`/`.diag_goi_y(`/`.err_code(`/`.err_here(` trong mã sản phẩm.
+#[test]
+fn st1242_raw_string_tier1_bang_0() {
+    fn gom(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        let Ok(rd) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for e in rd.flatten() {
+            let p = e.path();
+            let ten = p
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            if p.is_dir() {
+                let s = p.to_string_lossy().replace('\\', "/");
+                if ten == "target" || ten == "tests" || ten == "examples" || s.contains("/tests/") {
+                    continue;
+                }
+                gom(&p, out);
+            } else if p.extension().is_some_and(|x| x == "rs")
+                && !ten.ends_with("_tests.rs")
+                && ten != "tests.rs"
+            {
+                out.push(p);
+            }
+        }
+    }
+    let goc_crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mut files = Vec::new();
+    gom(&goc_crates.join("vis-types/src"), &mut files);
+    gom(&goc_crates.join("vis-syntax/src"), &mut files);
+    assert!(
+        files.len() > 80,
+        "phải quét được cây Tier-1, got {}",
+        files.len()
+    );
+    let cam = [".diag(", ".diag_goi_y(", ".err_code(", ".err_here("];
+    let mut thay = Vec::new();
+    for f in &files {
+        let Ok(t) = std::fs::read_to_string(f) else {
+            continue;
+        };
+        for (i, line) in t.lines().enumerate() {
+            let code = line.split("//").next().unwrap_or("");
+            for m in cam {
+                if code.contains(m) {
+                    thay.push(format!("{}:{}: {m}", f.display(), i + 1));
+                }
+            }
+        }
+    }
+    assert!(
+        thay.is_empty(),
+        "còn điểm phát raw-string Tier-1:\n{}",
+        thay.join("\n")
+    );
+}

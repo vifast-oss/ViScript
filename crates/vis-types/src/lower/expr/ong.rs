@@ -31,10 +31,11 @@ impl<'a> Lowerer<'a> {
                 && self.ns_target(name).is_none()
                 && self.opts.std_mods.iter().any(|m| m == name)
             {
-                self.diag(
+                self.diag_mau(
                     &NAME_CODES[0],
-                    format!("tên module `std/{name}` không phải hàm — gọi `{name}.<tên>(...)`"),
+                    "t0100",
                     *sp_c,
+                    std::slice::from_ref(&(name).to_string()),
                 );
                 return HExpr::Error { span };
             }
@@ -43,12 +44,11 @@ impl<'a> Lowerer<'a> {
             if name.starts_with("std/") {
                 if let Some((ten, a)) = named.first() {
                     let span_a = a.span();
-                    self.diag(
+                    self.diag_mau(
                         &vis_diag::TYPE_CODES[0],
-                        format!(
-                            "`{name}` không nhận tham số **tên** `--{ten}` — hàm thư viện chỉ có đối số vị trí"
-                        ),
+                        "t0101",
                         span_a,
+                        &[(name).to_string(), (ten).to_string()],
                     );
                     return HExpr::Error { span };
                 }
@@ -194,10 +194,11 @@ impl<'a> Lowerer<'a> {
                         && self.opts.names != crate::NamePolicy::Strict
                         && vis_hir::stdlib::module_ho_tro(m)
                     {
-                        self.diag(
+                        self.diag_mau(
                             &NAME_CODES[0],
-                            format!("không thấy tên `{m}`: module `std/{m}` chưa được `use`"),
+                            "t0102",
                             *span_m,
+                            std::slice::from_ref(&(m).to_string()),
                         );
                     }
                 }
@@ -237,11 +238,7 @@ impl<'a> Lowerer<'a> {
         span: Span,
     ) -> HExpr {
         if call.kind == NodeKind::GenericCall {
-            self.diag(
-                &vis_diag::TYPE_CODES[0],
-                "`|>` chưa hỗ trợ lời gọi generic (`f[T](…)`) — gọi thẳng rồi pipe",
-                span,
-            );
+            self.diag_mau(&vis_diag::TYPE_CODES[0], "t0103", span, &[]);
             return HExpr::Error { span };
         }
         let Some(callee_node) = call.children().next() else {

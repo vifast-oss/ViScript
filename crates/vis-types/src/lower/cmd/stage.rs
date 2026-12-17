@@ -24,11 +24,7 @@ impl<'a> Lowerer<'a> {
                     .map(|t| t.trim().is_empty())
                     .unwrap_or(false)
             {
-                self.diag(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "`( … )` rỗng không phải biểu thức (chỉ `f()` mới hợp lệ làm lời gọi)",
-                    g.span,
-                );
+                self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0108", g.span, &[]);
                 return None;
             }
         }
@@ -75,21 +71,13 @@ impl<'a> Lowerer<'a> {
             if v.is_none() {
                 if let Some(e) = truoc.as_ref() {
                     let _ = e;
-                    self.diag(
-                        &vis_diag::SYNTAX_CODES[0],
-                        "trong `( … )`: không phải biểu thức hay lệnh chạy được",
-                        g.span,
-                    );
+                    self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0109", g.span, &[]);
                 }
             }
             if let Some((e, _ty)) = v {
                 if truoc.is_some() {
                     // Stage `( expr )` không có khe ống ⇒ giá trị trước không đi đâu được.
-                    self.diag(
-                        &COMMAND_CODES[2],
-                        "pipeline không nối được: stage dạng `( … )` không nhận giá trị từ pipe",
-                        node.span,
-                    );
+                    self.diag_mau(&COMMAND_CODES[2], "t0110", node.span, &[]);
                 }
                 return Some(e);
             }
@@ -139,11 +127,7 @@ impl<'a> Lowerer<'a> {
         }
         let Some(ten) = self.ten_lenh(node) else {
             // Chương trình ngoài (`^git`) — VS0 chưa có tiến trình ⇒ VS0604, không hạ no-op.
-            self.diag(
-                &COMMAND_CODES[5],
-                "chương trình ngoài (`^…`) chưa hỗ trợ",
-                node.span,
-            );
+            self.diag_mau(&COMMAND_CODES[5], "t0111", node.span, &[]);
             return None;
         };
         if std::env::var("VIS_DBG44").is_ok() {
@@ -156,12 +140,11 @@ impl<'a> Lowerer<'a> {
         let Some(sig) = sigs.iter().find(|s| s.name == ten).cloned() else {
             // ST-27: lệnh **lạ** ⇒ chương trình ngoài (§9.3) — trừ khi host tắt (`--no-extern`).
             if !self.opts.cho_ngoai {
-                self.diag(
+                self.diag_mau(
                     &COMMAND_CODES[0],
-                    format!(
-                        "không có lệnh `{ten}` trong bảng chữ ký và chương trình ngoài đang tắt (`--no-extern`)"
-                    ),
+                    "t0112",
                     node.span,
+                    std::slice::from_ref(&(ten).to_string()),
                 );
                 return None;
             }
@@ -302,10 +285,11 @@ impl<'a> Lowerer<'a> {
                                     .map(|(a, b)| (a.to_string(), Some(b.to_string())))
                                     .unwrap_or((raw.trim_start_matches('-').to_string(), None));
                                 if ten != "desc" {
-                                    self.diag(
+                                    self.diag_mau(
                                         &COMMAND_CODES[1],
-                                        format!("`sort_by` không có cờ `--{ten}`"),
+                                        "t0113",
                                         node.span,
+                                        std::slice::from_ref(&(ten).to_string()),
                                     );
                                     loi = true;
                                     continue;
@@ -444,13 +428,11 @@ impl<'a> Lowerer<'a> {
                     khe = Some(i);
                 }
                 None => {
-                    self.diag(
+                    self.diag_mau(
                         &COMMAND_CODES[2],
-                        format!(
-                            "pipeline không nối được: `{ten}` không có khe nhận `{}`",
-                            ten_kieu(up_ty)
-                        ),
+                        "t0114",
                         node.span,
+                        &[(ten).to_string(), (ten_kieu(up_ty)).to_string()],
                     );
                     return None;
                 }
@@ -487,19 +469,11 @@ impl<'a> Lowerer<'a> {
                         (false, String::new(), n.span, Some((**n).clone()))
                     }
                     NodeKind::CmdVar => {
-                        self.diag(
-                            &COMMAND_CODES[3],
-                            "`$x` chưa hỗ trợ (VS1) — dùng `x` trực tiếp (khai báo `let x = …` trước pipeline)",
-                            n.span,
-                        );
+                        self.diag_mau(&COMMAND_CODES[3], "t0115", n.span, &[]);
                         return None;
                     }
                     NodeKind::CmdEnv => {
-                        self.diag(
-                            &COMMAND_CODES[3],
-                            "`$env.NAME` chưa hỗ trợ (VS1) — dùng `env.get_or(\"NAME\", \"\")` (cần `use std/env`)",
-                            n.span,
-                        );
+                        self.diag_mau(&COMMAND_CODES[3], "t0116", n.span, &[]);
                         return None;
                     }
                     _ => (
@@ -551,10 +525,11 @@ impl<'a> Lowerer<'a> {
                     .find(|p| p.named && p.name == ten_sach)
                     .cloned()
                 else {
-                    self.diag(
+                    self.diag_mau(
                         &COMMAND_CODES[1],
-                        format!("`{ten}` không có cờ `{text}`"),
+                        "t0117",
                         con_span,
+                        &[(ten).to_string(), (text).to_string()],
                     );
                     return None;
                 };
@@ -563,13 +538,15 @@ impl<'a> Lowerer<'a> {
                     match self.chuyen_doi_text(&v, &p.ty, con_span) {
                         Some(e) => e,
                         None => {
-                            self.diag(
+                            self.diag_mau(
                                 &COMMAND_CODES[1],
-                                format!(
-                                    "cờ `--{ten_sach}={v}` sai kiểu (cần `{}`)",
-                                    ten_kieu(&p.ty)
-                                ),
+                                "t0118",
                                 con_span,
+                                &[
+                                    (ten_sach).to_string(),
+                                    (v).to_string(),
+                                    (ten_kieu(&p.ty)).to_string(),
+                                ],
                             );
                             return None;
                         }
@@ -583,10 +560,11 @@ impl<'a> Lowerer<'a> {
                         Some(v) => match self.chuyen_doi(&v, &p.ty) {
                             Some(x) => x,
                             None => {
-                                self.diag(
+                                self.diag_mau(
                                     &COMMAND_CODES[1],
-                                    format!("cờ `{text}` sai kiểu (cần `{}`)", ten_kieu(&p.ty)),
+                                    "t0119",
                                     con_span,
+                                    &[(text).to_string(), (ten_kieu(&p.ty)).to_string()],
                                 );
                                 return None;
                             }
@@ -600,10 +578,11 @@ impl<'a> Lowerer<'a> {
                             span: con_span,
                         },
                         None => {
-                            self.diag(
+                            self.diag_mau(
                                 &COMMAND_CODES[1],
-                                format!("cờ `{text}` cần giá trị nhưng chưa hỗ trợ"),
+                                "t0120",
                                 con_span,
+                                std::slice::from_ref(&(text).to_string()),
                             );
                             return None;
                         }
@@ -631,7 +610,12 @@ impl<'a> Lowerer<'a> {
                 i_vi_tri += 1;
             }
             if i_vi_tri >= sig.params.len() {
-                self.diag(&COMMAND_CODES[1], format!("`{ten}` thừa đối số"), con_span);
+                self.diag_mau(
+                    &COMMAND_CODES[1],
+                    "t0121",
+                    con_span,
+                    std::slice::from_ref(&(ten).to_string()),
+                );
                 return None;
             }
             // ST-37: thay tham số kiểu đã suy (từ khe hoặc từ đối số trước) trước khi kiểm đối số.
@@ -679,13 +663,11 @@ impl<'a> Lowerer<'a> {
                                     &k,
                                     Type::Bool | Type::Map(..) | Type::Record(..) | Type::List(..)
                                 ) {
-                                    self.diag(
+                                    self.diag_mau(
                                         &TYPE_CODES[4],
-                                        format!(
-                                            "`sort_by`: khoá không so được: `{}`",
-                                            self.tbl.show(&k)
-                                        ),
+                                        "t0122",
                                         g.span,
+                                        std::slice::from_ref(&(self.tbl.show(&k)).to_string()),
                                     );
                                 }
                             }
@@ -700,14 +682,11 @@ impl<'a> Lowerer<'a> {
                     let suy = self.kieu_text(&txt);
                     let khop = matches!(suy, Type::Error) || matches!(ty, Type::Error) || suy == ty;
                     if !khop {
-                        self.diag(
+                        self.diag_mau(
                             &TYPE_CODES[4],
-                            format!(
-                                "`( … )` làm đối số: cần `{}`, được `{}`",
-                                ten_kieu(&ty),
-                                ten_kieu(&suy)
-                            ),
+                            "t0123",
                             g.span,
+                            &[(ten_kieu(&ty)).to_string(), (ten_kieu(&suy)).to_string()],
                         );
                         return None;
                     }
@@ -733,14 +712,15 @@ impl<'a> Lowerer<'a> {
                 }
             };
             let Some(expr) = expr else {
-                self.diag(
+                self.diag_mau(
                     &COMMAND_CODES[1],
-                    format!(
-                        "`{ten}`: đối số `{}` sai kiểu (cần `{}`)",
-                        text,
-                        ten_kieu(&ty)
-                    ),
+                    "t0124",
                     con_span,
+                    &[
+                        (ten).to_string(),
+                        (text).to_string(),
+                        (ten_kieu(&ty)).to_string(),
+                    ],
                 );
                 return None;
             };

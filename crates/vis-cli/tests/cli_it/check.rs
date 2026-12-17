@@ -755,7 +755,7 @@ fn check_with_help_vis_lang_env_va_co_flag() {
     // **SỬA KÈM LÝ DO (ST-870/ADR-025)**: `--lang en` dịch cả `message` theo mã/MsgId, không
     // còn rơi về câu tiếng Việt (`const cần ghi kiểu…`).
     assert!(
-        en_out.contains("needs an explicit type annotation") && !en_out.contains("cần ghi kiểu"),
+        en_out.contains("requires an explicit type") && !en_out.contains("cần ghi kiểu"),
         "message phải được dịch sang tiếng Anh: {en_out}"
     );
     let ja = chay("ja", &[]);

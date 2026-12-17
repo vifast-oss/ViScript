@@ -190,11 +190,7 @@ impl<'a> Lowerer<'a> {
                 None => false,
             };
             if bad {
-                self.diag(
-                    &TYPE_CODES[4],
-                    "derive `Json` không dùng được: trường/biến thể chứa `cap`/`Chan`/`Task`/hàm (không mã hoá được)",
-                    child.span,
-                );
+                self.diag_mau(&TYPE_CODES[4], "t0073", child.span, &[]);
                 continue;
             }
             let d = desc(&ty, &defs, &self.rec_names, &self.enum_names, 0);
@@ -221,12 +217,11 @@ impl<'a> Lowerer<'a> {
     /// descriptor dựng từ kiểu trường đã thay thế thật.
     pub(super) fn sinh_json_inst(&mut self, ty: &Type, ten: &str, span: vis_syntax::Span) {
         if !self.json_hop_le(ty, 0) {
-            self.diag(
+            self.diag_mau(
                 &TYPE_CODES[4],
-                format!(
-                    "derive `Json` không dùng được cho `{ten}`: trường/biến thể chứa `cap`/`Chan`/`Task`/hàm hoặc kiểu đệ quy (không mã hoá được)"
-                ),
+                "t0074",
                 span,
+                std::slice::from_ref(&(ten).to_string()),
             );
             return;
         }

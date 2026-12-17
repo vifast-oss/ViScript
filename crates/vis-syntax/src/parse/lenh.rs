@@ -15,10 +15,10 @@ impl<'a> Parser<'a> {
         if self.at_kind(Kind::Indent) {
             Ok(self.bump())
         } else {
-            Err(self.err_here(format!(
-                "mong khối thụt lề (INDENT), thật `{}`",
-                self.tok().text
-            )))
+            Err(self.err_here_mau(
+                "t0398",
+                std::slice::from_ref(&(self.tok().text).to_string()),
+            ))
         }
     }
 
@@ -93,10 +93,10 @@ impl<'a> Parser<'a> {
             {
                 // nhánh một dòng nội tuyến / khối đóng ở EOF (DEDENT ngầm) / khối trong ngoặc
             } else {
-                return Err(self.err_here(format!(
-                    "mong xuống dòng cuối khối, thật `{}`",
-                    self.tok().text
-                )));
+                return Err(self.err_here_mau(
+                    "t0399",
+                    std::slice::from_ref(&(self.tok().text).to_string()),
+                ));
             }
         }
         Ok(self.node(NodeKind::Suite, elems))
@@ -165,64 +165,38 @@ impl<'a> Parser<'a> {
         // Hai định danh liền nhau không hợp lệ trong ViScript, nên chỉ gợi ý khi chắc chắn.
         if self.tok().kind == Kind::Ident && self.tok_at(1).kind == Kind::Ident {
             match self.tok().text.as_str() {
-                "import" => {
-                    return Err(
-                        self.err_here("ViScript dùng `use std/<module>` (không dùng `import`)")
-                    )
-                }
+                "import" => return Err(self.err_here_mau("t0400", &[])),
                 // **ST-794**: `from std/str import upper` — cùng gợi ý `use`.
-                "from" => {
-                    return Err(self.err_here(
-                        "ViScript dùng `use std/<module>` (không dùng `from … import …`)",
-                    ))
-                }
-                "def" => {
-                    return Err(self.err_here("ViScript dùng `fn tên(...):` (không dùng `def`)"))
-                }
-                "class" => {
-                    return Err(self.err_here("ViScript dùng `type`/`enum` (không dùng `class`)"))
-                }
+                "from" => return Err(self.err_here_mau("t0401", &[])),
+                "def" => return Err(self.err_here_mau("t0402", &[])),
+                "class" => return Err(self.err_here_mau("t0403", &[])),
                 _ => {}
             }
         }
         // **ST-646 (VD-707)**: từ khoá quen thuộc của Python/JS/C# ở đầu câu.
         if self.tok().kind == Kind::Ident {
             match self.tok().text.as_str() {
-                "switch" => {
-                    return Err(self.err_here(
-                        "ViScript dùng `match x:` với từng nhánh `pattern:` (không dùng `switch`)",
-                    ))
-                }
-                "case" => {
-                    return Err(self.err_here(
-                        "trong `match`, mỗi nhánh viết trực tiếp `pattern:` (không dùng `case`)",
-                    ))
-                }
+                "switch" => return Err(self.err_here_mau("t0404", &[])),
+                "case" => return Err(self.err_here_mau("t0405", &[])),
                 "throw" | "raise" if matches!(self.tok_at(1).kind, Kind::Ident | Kind::Str) => {
-                    return Err(self.err_here(
-                        "ViScript không ném lỗi — trả `Err(...)` rồi lan bằng `?`/`match`",
-                    ))
+                    return Err(self.err_here_mau("t0406", &[]))
                 }
                 "try" | "except" | "finally" if self.peek_punct(1, ":") => {
-                    return Err(self.err_here(
-                        "ViScript không có `try`/`catch` — dùng `Result`, `?` và `match`",
-                    ))
+                    return Err(self.err_here_mau("t0407", &[]))
                 }
                 _ => {}
             }
         }
         // **ST-632 (VD-698)**: `elif`/`else` lạc chỗ và `//` chú thích kiểu C.
         if self.tok().kind == Kind::Punct && self.tok().text == "//" {
-            return Err(self.err_here(
-                "chú thích dùng `#` (không dùng `//`; `//` là phép chia lấy dư nguyên)",
-            ));
+            return Err(self.err_here_mau("t0408", &[]));
         }
         match self.tok().kind {
             Kind::Kw => match self.tok().text.as_str() {
-                "elif" | "else" => Err(self.err_here(format!(
-                    "`{}` chỉ đứng ngay sau `if`/`elif` — kiểm tra thụt lề và thứ tự nhánh",
-                    self.tok().text
-                ))),
+                "elif" | "else" => Err(self.err_here_mau(
+                    "t0409",
+                    std::slice::from_ref(&(self.tok().text).to_string()),
+                )),
                 "let" => self.let_stmt(),
                 "var" => self.var_stmt(),
                 "return" => self.return_stmt(),
@@ -247,9 +221,7 @@ impl<'a> Parser<'a> {
             && self.tok().text == "mut"
             && self.tok_at(1).kind == Kind::Ident
         {
-            return Err(self.err_here(
-                "`let` không có `mut` — dùng `var x = …` khi cần gán lại (gợi ý: `var x = 1`)",
-            ));
+            return Err(self.err_here_mau("t0410", &[]));
         }
         let p = self.parse_pattern()?;
         Self::push_node(&mut elems, p);
@@ -258,10 +230,10 @@ impl<'a> Parser<'a> {
             Self::push_node(&mut elems, t);
         }
         if !self.at_punct("=") {
-            return Err(self.err_here(format!(
-                "mong `=`, thật `{}` — gợi ý: `let x = giá_trị`",
-                self.tok().text
-            )));
+            return Err(self.err_here_mau(
+                "t0411",
+                std::slice::from_ref(&(self.tok().text).to_string()),
+            ));
         }
         elems.push(self.expect_punct("=")?);
         let v = self.expr()?;
@@ -329,7 +301,7 @@ impl<'a> Parser<'a> {
             && self.tok_at(1).is_punct("-")
             && self.tok_at(2).is_punct("-")
         {
-            return Err(self.err_here("ViScript không có `x--` — dùng `x = x - 1` (hoặc `x -= 1`)"));
+            return Err(self.err_here_mau("t0412", &[]));
         }
         // **VD-268**: parse **đủ** vế trái (đường `a.b[i].f`, không chỉ `IDENT`), rồi nhận
         // `=` hoặc cặp gán ghép. `expr.rs` đã dừng trước `+=`/`-=`/… dính nhau.
@@ -425,9 +397,7 @@ impl<'a> Parser<'a> {
         if self.at_kw("else") {
             let mut arm = vec![self.bump()];
             if self.at_kw("if") {
-                return Err(
-                    self.err_here("`else if` không có trong ViScript — dùng `elif <điều kiện>:`")
-                );
+                return Err(self.err_here_mau("t0364", &[]));
             }
             arm.push(self.expect_punct(":")?);
             let s = self.suite()?;
@@ -512,7 +482,7 @@ impl<'a> Parser<'a> {
             Self::push_node(&mut elems, self.node(NodeKind::MatchArm, arm));
         }
         if elems.is_empty() {
-            return Err(self.err_here("`match` phải có ít nhất một nhánh"));
+            return Err(self.err_here_mau("t0413", &[]));
         }
         Ok(self.node(NodeKind::Suite, elems))
     }

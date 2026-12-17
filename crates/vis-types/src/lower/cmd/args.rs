@@ -85,10 +85,11 @@ impl<'a> Lowerer<'a> {
             match &vi_tri[i] {
                 Some(e) => args.push(e.clone()),
                 None if p.default.is_none() => {
-                    self.diag(
+                    self.diag_mau(
                         &COMMAND_CODES[1],
-                        format!("`{ten}` thiếu đối số `{}`", p.name),
+                        "t0104",
                         node.span,
+                        &[(ten).to_string(), (p.name).to_string()],
                     );
                     return None;
                 }

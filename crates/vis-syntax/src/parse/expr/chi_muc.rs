@@ -51,9 +51,7 @@ impl Parser<'_> {
             vec![Elem::Node(Box::new(lhs)), op, Elem::Node(Box::new(rhs))],
         );
         if self.at_punct("..") || self.at_punct("..=") {
-            return Err(self.err_here(
-                "toán tử khoảng không kết hợp — thêm ngoặc (A.5); `a .. b .. c` là lỗi",
-            ));
+            return Err(self.err_here_mau("t0349", &[]));
         }
         Ok(n)
     }

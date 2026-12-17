@@ -298,11 +298,8 @@ impl<'a> Lowerer<'a> {
             let mut da_tham = Vec::new();
             if co_float_sau(&ty, self.tbl, &mut da_tham) {
                 co_eq_loi = true;
-                let msg = format!(
-                    "derive `Eq` không dùng được cho `{}`: trường/biến thể chứa số thực/hàm so sánh không toàn phần (VD-93)",
-                    self.tbl.show(&ty)
-                );
-                self.diag(&vis_diag::TYPE_CODES[2], msg, meta.span);
+                let shown = self.tbl.show(&ty);
+                self.diag_mau(&vis_diag::TYPE_CODES[2], "t0302", meta.span, &[shown]);
             }
         }
         let file_frame = self.ensure_mod_frame();
@@ -411,12 +408,17 @@ impl<'a> Lowerer<'a> {
             if let Some((Some(tp), _mac, _der, sym_cu, mod_cu)) = self.tim_cung_cap_ty(ty, ten_pt) {
                 if tp.as_str() != td {
                     let vt = self.vi_tri_khai(sym_cu, mod_cu);
-                    self.diag(
+                    self.diag_mau(
                         &NAME_CODES[1],
-                        format!(
-                            "phương thức `{ten_pt}` cho kiểu `{ten}` đã có bản của trait `{tp}`{vt} — không sinh thêm bản `derives {td}` cùng tên"
-                        ),
+                        "t0077",
                         span,
+                        &[
+                            (ten_pt).to_string(),
+                            (ten).to_string(),
+                            (tp).to_string(),
+                            (vt).to_string(),
+                            (td).to_string(),
+                        ],
                     );
                     return None;
                 }

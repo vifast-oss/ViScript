@@ -264,28 +264,43 @@ fn pat_syms(pat: &HPat, out: &mut Vec<u32>) {
 ///
 /// Trả **một biểu thức cho mỗi tham số** (kể cả `default` khi người gọi bỏ trống), nên nơi
 /// gọi chỉ cần đánh giá tuần tự danh sách này — không cần bảng tên lúc chạy.
+/// **ST-1242** — lỗi xếp đối số closure có khoá mẫu catalog + args (đủ 5 ngữ ở `vis-diag`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoiXep {
+    pub key: &'static str,
+    pub args: Vec<String>,
+}
+
 pub fn xep_tham_so(
     params: &[HParam],
     args: &[HExpr],
     named: &[(String, HExpr)],
-) -> Result<Vec<HExpr>, String> {
+) -> Result<Vec<HExpr>, LoiXep> {
     if args.len() > params.len() {
-        return Err(format!(
-            "closure cần tối đa {} đối số, được {} đối số vị trí",
-            params.len(),
-            args.len()
-        ));
+        return Err(LoiXep {
+            key: "t0319",
+            args: vec![params.len().to_string(), args.len().to_string()],
+        });
     }
     let mut theo_ten: HashMap<&str, HExpr> = HashMap::new();
     for (n, e) in named {
         if !params.iter().any(|p| p.name == *n) {
-            return Err(format!("closure không có tham số `{n}`"));
+            return Err(LoiXep {
+                key: "t0320",
+                args: vec![n.clone()],
+            });
         }
         if params.iter().take(args.len()).any(|p| p.name == *n) {
-            return Err(format!("tham số `{n}` vừa truyền vị trí vừa truyền tên"));
+            return Err(LoiXep {
+                key: "t0321",
+                args: vec![n.clone()],
+            });
         }
         if theo_ten.insert(n.as_str(), e.clone()).is_some() {
-            return Err(format!("tham số `{n}` truyền tên hai lần"));
+            return Err(LoiXep {
+                key: "t0322",
+                args: vec![n.clone()],
+            });
         }
     }
     let mut out = Vec::with_capacity(params.len());
@@ -297,7 +312,10 @@ pub fn xep_tham_so(
         } else if let Some(d) = &p.default {
             out.push(d.clone());
         } else {
-            return Err(format!("thiếu đối số `{}` của closure", p.name));
+            return Err(LoiXep {
+                key: "t0323",
+                args: vec![p.name.clone()],
+            });
         }
     }
     Ok(out)

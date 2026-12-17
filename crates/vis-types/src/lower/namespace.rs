@@ -70,12 +70,11 @@ impl<'a> Lowerer<'a> {
 
     /// **ST-880d**: chẩn đoán chuẩn khi gặp mục `pub(pkg)` ngoài gói.
     pub(crate) fn bao_pub_pkg(&mut self, ten: &str, span: Span) {
-        self.diag(
+        self.diag_mau(
             &NAME_CODES[0],
-            format!(
-                "mục `{ten}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
-            ),
+            "t0058",
             span,
+            std::slice::from_ref(&(ten).to_string()),
         );
     }
 
@@ -267,12 +266,11 @@ impl<'a> Lowerer<'a> {
                     if vis == Visibility::Package {
                         self.bao_pub_pkg(&last, span);
                     } else {
-                        self.diag(
+                        self.diag_mau(
                             &NAME_CODES[0],
-                            format!(
-                                "mục `{last}` không phải `pub` hoặc không xuất hiện ở namespace này"
-                            ),
+                            "t0059",
                             span,
+                            std::slice::from_ref(&(last).to_string()),
                         );
                     }
                     return Some(Type::Error);
@@ -430,12 +428,11 @@ impl<'a> Lowerer<'a> {
                         if vis == Visibility::Package {
                             self.bao_pub_pkg(&last, name_span);
                         } else {
-                            self.diag(
+                            self.diag_mau(
                                 &NAME_CODES[0],
-                                format!(
-                                    "module `{first}` ({duong}) không có mục `{last}` hoặc mục không `pub`"
-                                ),
+                                "t0060",
                                 name_span,
+                                &[(first).to_string(), (duong).to_string(), (last).to_string()],
                             );
                         }
                         return Some(HExpr::Error { span });
@@ -460,10 +457,12 @@ impl<'a> Lowerer<'a> {
                         span: name_span,
                     });
                 }
-                let msg = format!(
-                    "module `{first}` ({duong}) không có mục `{last}` hoặc mục không `pub`"
+                self.diag_mau(
+                    &NAME_CODES[0],
+                    "t0300",
+                    name_span,
+                    &[(first).to_string(), (duong).to_string(), (last).to_string()],
                 );
-                self.diag(&NAME_CODES[0], msg, name_span);
                 Some(HExpr::Error { span })
             }
             ImportTarget::Std(sm) => {
@@ -495,12 +494,18 @@ impl<'a> Lowerer<'a> {
                     });
                 }
                 if vis_hir::stdlib::hoan(&ngan) {
-                    self.diag(&NAME_CODES[0], format!("`{ngan}` chưa hỗ trợ (VS1b)"), span);
-                } else {
-                    self.diag(
+                    self.diag_mau(
                         &NAME_CODES[0],
-                        format!("module `std/{sm}` không có hàm `{last}`"),
+                        "t0061",
                         span,
+                        std::slice::from_ref(&(ngan).to_string()),
+                    );
+                } else {
+                    self.diag_mau(
+                        &NAME_CODES[0],
+                        "t0062",
+                        span,
+                        &[(sm).to_string(), (last).to_string()],
                     );
                 }
                 Some(HExpr::Error { span })
@@ -513,35 +518,29 @@ impl<'a> Lowerer<'a> {
         let fis = self.opts.from_imports.clone();
         for (i, fi) in fis.iter().enumerate() {
             if let Some(_sym) = self.item_syms.get(&fi.local) {
-                self.diag(
+                self.diag_mau(
                     &NAME_CODES[1],
-                    format!(
-                        "khai báo trùng `{}`: item trong tệp đã dùng tên này và `from` cũng nhập — dùng `as` hoặc gọi qua namespace",
-                        fi.local
-                    ),
+                    "t0063",
                     fi.span,
+                    std::slice::from_ref(&(fi.local).to_string()),
                 );
                 continue;
             }
             if let Some(prev) = fis[..i].iter().find(|p| p.local == fi.local) {
                 if prev.target == fi.target && prev.item == fi.item {
-                    self.diag(
+                    self.diag_mau(
                         &NAME_CODES[1],
-                        format!(
-                            "khai báo trùng facade `{}` — hai `from` cùng đích; bỏ bản lặp",
-                            fi.local
-                        ),
+                        "t0064",
                         fi.span,
+                        std::slice::from_ref(&(fi.local).to_string()),
                     );
                 } else {
                     let (pl, pc) = self.pos(prev.span);
-                    self.diag(
+                    self.diag_mau(
                         &NAME_CODES[1],
-                        format!(
-                            "khai báo trùng `{}` từ hai `from` khác nhau (đã nhập ở {pl}:{pc}) — dùng `as` hoặc gọi qua namespace",
-                            fi.local
-                        ),
+                        "t0065",
                         fi.span,
+                        &[(fi.local).to_string(), (pl).to_string(), (pc).to_string()],
                     );
                 }
             }
@@ -561,13 +560,11 @@ impl<'a> Lowerer<'a> {
                     .get(sym)
                     .map(|s| s.span)
                     .unwrap_or(Span::new(0, 0));
-                self.diag(
+                self.diag_mau(
                     &NAME_CODES[1],
-                    format!(
-                        "khai báo trùng facade `{}` — item trong tệp đã dùng tên này và `pub use` cũng lộ namespace",
-                        alias
-                    ),
+                    "t0066",
                     sp,
+                    std::slice::from_ref(&(alias).to_string()),
                 );
             }
         }

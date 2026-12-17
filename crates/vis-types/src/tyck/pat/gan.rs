@@ -45,12 +45,9 @@ impl<'a> Checker<'a> {
                 // khớp literal (chưa có bound; `xet_het` nhánh-T vẫn buộc catch-all — lát P-C1
                 // #237 gỡ cả hai). Giữ xanh `match-error-bind/catchall`.
                 if !self.same(&t, subj) && !ty_chua_gen(subj, &self.gens_than) {
-                    let msg = format!(
-                        "pattern literal: cần `{}`, được `{}`",
-                        self.show(subj),
-                        self.show(&t)
-                    );
-                    self.diag(MISMATCH, msg, *span);
+                    let shown_subj = self.show(subj);
+                    let shown_t = self.show(&t);
+                    self.diag_mau(MISMATCH, "t0318", *span, &[shown_subj, shown_t]);
                 }
             }
             HPat::Or { alts, .. } => {
@@ -98,12 +95,11 @@ impl<'a> Checker<'a> {
                 let mut da_thay: BTreeSet<String> = BTreeSet::new();
                 for (name, _) in fields {
                     if !name.is_empty() && !da_thay.insert(name.clone()) {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!(
-                                "pattern bản ghi có trường `{name}` xuất hiện nhiều lần (VD-260)"
-                            ),
+                            "t0276",
                             pat.span(),
+                            std::slice::from_ref(&(name).to_string()),
                         );
                     }
                 }
@@ -111,13 +107,11 @@ impl<'a> Checker<'a> {
                     Type::Record(id) => Some(*id),
                     Type::Error | Type::Unknown => None,
                     other => {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!(
-                                "pattern bản ghi cần bản ghi, được `{}` (VD-260)",
-                                self.show(other)
-                            ),
+                            "t0277",
                             pat.span(),
+                            std::slice::from_ref(&(self.show(other)).to_string()),
                         );
                         None
                     }
@@ -138,10 +132,11 @@ impl<'a> Checker<'a> {
                             }
                         });
                     if id.is_some() && fty.is_error() && !name.is_empty() {
-                        self.diag(
+                        self.diag_mau(
                             NO_FIELD,
-                            format!("bản ghi không có trường `{name}`"),
+                            "t0016",
                             pat.span(),
+                            std::slice::from_ref(&(name).to_string()),
                         );
                     }
                     if let Some(s) = sub {
@@ -189,21 +184,20 @@ impl<'a> Checker<'a> {
                                 let ename = def.map(|d| d.name).unwrap_or_default();
                                 match sai_case {
                                     Some(v) => {
-                                        self.diag(
+                                        self.diag_mau(
                                             &vis_diag::SYNTAX_CODES[2],
-                                            format!(
-                                                "`{name}` viết sai hoa thường — biến thể là `{}`",
-                                                v.name
-                                            ),
+                                            "t0278",
                                             *span,
+                                            &[(name).to_string(), (v.name).to_string()],
                                         );
                                         self.kiem_ctor_args(&v.fields, args, *span, &v.name);
                                     }
                                     None => {
-                                        self.diag(
+                                        self.diag_mau(
                                             NO_FIELD,
-                                            format!("enum `{ename}` không có biến thể `{name}`"),
+                                            "t0215",
                                             *span,
+                                            &[(ename).to_string(), (name).to_string()],
                                         );
                                         for a in args {
                                             self.bind_pat_go(a, &Type::Error, trong_cau_truc);
@@ -216,10 +210,11 @@ impl<'a> Checker<'a> {
                     Type::Opt(inner) => match name.as_str() {
                         "Some" => {
                             if args.len() != 1 {
-                                self.diag(
+                                self.diag_mau(
                                     ARG_COUNT,
-                                    format!("`Some` cần 1 đối số, được {}", args.len()),
+                                    "t0279",
                                     *span,
+                                    std::slice::from_ref(&(args.len()).to_string()),
                                 );
                             }
                             let t = (**inner).clone();
@@ -229,10 +224,11 @@ impl<'a> Checker<'a> {
                         }
                         "None" => {
                             if !args.is_empty() {
-                                self.diag(
+                                self.diag_mau(
                                     ARG_COUNT,
-                                    format!("`None` không có đối số, được {}", args.len()),
+                                    "t0280",
                                     *span,
+                                    std::slice::from_ref(&(args.len()).to_string()),
                                 );
                             }
                         }
@@ -244,27 +240,30 @@ impl<'a> Checker<'a> {
                                 let t = (**inner).clone();
                                 if cap == "Some" {
                                     if args.len() != 1 {
-                                        self.diag(
+                                        self.diag_mau(
                                             ARG_COUNT,
-                                            format!("`Some` cần 1 đối số, được {}", args.len()),
+                                            "t0279",
                                             *span,
+                                            std::slice::from_ref(&(args.len()).to_string()),
                                         );
                                     }
                                     for a in args {
                                         self.bind_pat_go(a, &t, true);
                                     }
                                 } else if !args.is_empty() {
-                                    self.diag(
+                                    self.diag_mau(
                                         ARG_COUNT,
-                                        format!("`None` không có đối số, được {}", args.len()),
+                                        "t0280",
                                         *span,
+                                        std::slice::from_ref(&(args.len()).to_string()),
                                     );
                                 }
                             } else {
-                                self.diag(
+                                self.diag_mau(
                                     NO_FIELD,
-                                    format!("`{}` chỉ có `Some`/`None`", self.show(subj)),
+                                    "t0281",
                                     *span,
+                                    std::slice::from_ref(&(self.show(subj)).to_string()),
                                 );
                                 for a in args {
                                     self.bind_pat_go(a, &Type::Error, trong_cau_truc);
@@ -276,7 +275,7 @@ impl<'a> Checker<'a> {
                         "Ok" => {
                             let t = (**a).clone();
                             if args.len() != 1 {
-                                self.diag(ARG_COUNT, "`Ok` cần 1 đối số", *span);
+                                self.diag_mau(ARG_COUNT, "t0251", *span, &[]);
                             }
                             for x in args {
                                 self.bind_pat_go(x, &t, true);
@@ -285,7 +284,7 @@ impl<'a> Checker<'a> {
                         "Err" => {
                             let t = (**b).clone();
                             if args.len() != 1 {
-                                self.diag(ARG_COUNT, "`Err` cần 1 đối số", *span);
+                                self.diag_mau(ARG_COUNT, "t0252", *span, &[]);
                             }
                             for x in args {
                                 self.bind_pat_go(x, &t, true);
@@ -302,16 +301,22 @@ impl<'a> Checker<'a> {
                                     (**b).clone()
                                 };
                                 if args.len() != 1 {
-                                    self.diag(ARG_COUNT, format!("`{cap}` cần 1 đối số"), *span);
+                                    self.diag_mau(
+                                        ARG_COUNT,
+                                        "t0282",
+                                        *span,
+                                        std::slice::from_ref(&(cap).to_string()),
+                                    );
                                 }
                                 for x in args {
                                     self.bind_pat_go(x, &t, true);
                                 }
                             } else {
-                                self.diag(
+                                self.diag_mau(
                                     NO_FIELD,
-                                    format!("`{}` chỉ có `Ok`/`Err`", self.show(subj)),
+                                    "t0283",
                                     *span,
+                                    std::slice::from_ref(&(self.show(subj)).to_string()),
                                 );
                                 for x in args {
                                     self.bind_pat_go(x, &Type::Error, trong_cau_truc);
@@ -320,13 +325,11 @@ impl<'a> Checker<'a> {
                         }
                     },
                     other => {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!(
-                                "pattern ctor `{name}` không khớp kiểu `{}` — gợi ý: `let`/gán bóc giá trị cần khớp **luôn**; dùng `match` hoặc `if let` khi pattern có thể không khớp",
-                                self.show(other)
-                            ),
+                            "t0284",
                             *span,
+                            &[(name).to_string(), (self.show(other)).to_string()],
                         );
                         for a in args {
                             self.bind_pat_go(a, &Type::Error, trong_cau_truc);

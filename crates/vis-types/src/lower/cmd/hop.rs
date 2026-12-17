@@ -46,11 +46,7 @@ impl<'a> Lowerer<'a> {
             match child.kind {
                 NodeKind::CmdItems => self.ha_dong(child, &sigs),
                 NodeKind::CmdBg => {
-                    self.diag(
-                        &COMMAND_CODES[4],
-                        "chạy nền `&` chưa hỗ trợ (chưa có tiến trình)",
-                        child.span,
-                    );
+                    self.diag_mau(&COMMAND_CODES[4], "t0107", child.span, &[]);
                 }
                 k if !is_item(k) => {
                     let mut out = Vec::new();
@@ -82,11 +78,7 @@ impl<'a> Lowerer<'a> {
         for con in node.children() {
             if con.kind == NodeKind::CmdBg {
                 // (a)4 — VS0 chưa có tiến trình: báo đúng **VS0604**, không hạ thành no-op.
-                self.diag(
-                    &COMMAND_CODES[4],
-                    "chạy nền `&` chưa hỗ trợ (chưa có tiến trình)",
-                    con.span,
-                );
+                self.diag_mau(&COMMAND_CODES[4], "t0107", con.span, &[]);
                 continue;
             }
             if let Some(e) = self.ha_pipeline(con, sigs) {

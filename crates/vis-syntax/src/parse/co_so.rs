@@ -39,9 +39,10 @@ impl<'a> Parser<'a> {
         self.do_sau += 1;
         if self.do_sau > MAX_DO_SAU_CU_PHAP {
             self.do_sau -= 1;
-            return Err(self.err_code(
+            return Err(self.err_code_mau(
                 &vis_diag::SYNTAX_CODES[0],
-                format!("cú pháp lồng quá sâu (tối đa {MAX_DO_SAU_CU_PHAP} cấp)"),
+                "t0416",
+                std::slice::from_ref(&(MAX_DO_SAU_CU_PHAP).to_string()),
             ));
         }
         Ok(())
@@ -62,9 +63,10 @@ impl<'a> Parser<'a> {
     /// **ST-886**: chặn cây biểu thức quá cao (chuỗi toán tử/postfix dài) ⇒ `VS0201`.
     pub(super) fn kiem_cao(&self, n: &Node) -> PResult<()> {
         if n.cao > MAX_CAO_CAY {
-            return Err(self.err_code(
+            return Err(self.err_code_mau(
                 &vis_diag::SYNTAX_CODES[0],
-                format!("biểu thức quá dài (quá {MAX_CAO_CAY} tầng) — tách bằng biến trung gian"),
+                "t0417",
+                std::slice::from_ref(&(MAX_CAO_CAY).to_string()),
             ));
         }
         Ok(())
@@ -205,10 +207,10 @@ impl<'a> Parser<'a> {
         } else {
             ""
         };
-        Err(self.err_here(format!(
-            "mong xuống dòng sau câu lệnh, thật `{}`{goi_y}",
-            self.tok().text
-        )))
+        Err(self.err_here_mau(
+            "t0418",
+            &[(self.tok().text).to_string(), (goi_y).to_string()],
+        ))
     }
 
     pub(super) fn expect_punct(&mut self, s: &str) -> PResult<Elem> {
@@ -221,7 +223,14 @@ impl<'a> Parser<'a> {
             } else {
                 ""
             };
-            Err(self.err_here(format!("mong `{s}`, thật `{}`{goi_y}", self.tok().text)))
+            Err(self.err_here_mau(
+                "t0419",
+                &[
+                    (s).to_string(),
+                    (self.tok().text).to_string(),
+                    (goi_y).to_string(),
+                ],
+            ))
         }
     }
 
@@ -229,27 +238,18 @@ impl<'a> Parser<'a> {
     /// `if let`) thì thêm gợi ý `==`, giữ nguyên mã `VS0201`.
     pub(super) fn expect_colon_dieu_kien(&mut self) -> PResult<Elem> {
         if self.at_punct("=") {
-            return Err(self.err_here(
-                "mong `:`, thật `=` — gợi ý: so sánh dùng `==` (gán không phải biểu thức)"
-                    .to_string(),
-            ));
+            return Err(self.err_here_mau("t0420", &[]));
         }
         // **ST-632 (VD-698)**: `&&`/`||` kiểu C/JS ⇒ `and`/`or`.
         if self.at_punct("&") {
-            return Err(self.err_here(
-                "phép `and` dùng `and` (không dùng `&&` hay `&`) — gợi ý: `a and b`".to_string(),
-            ));
+            return Err(self.err_here_mau("t0359", &[]));
         }
         // **ST-659 (VD-718) / ST-821**: `in`/`not in` nay là toán tử thật; chỉ còn gợi ý `is`.
         if self.tok().kind == Kind::Ident && self.tok().text == "is" {
-            return Err(self.err_here(
-                "không có toán tử `is` — gợi ý: dùng `==`/`!=`, hoặc `match`/`??` cho `Option`"
-                    .to_string(),
-            ));
+            return Err(self.err_here_mau("t0421", &[]));
         }
         if self.at_punct("|") {
-            return Err(self
-                .err_here("phép `or` dùng `or` (không dùng `||`) — gợi ý: `a or b`".to_string()));
+            return Err(self.err_here_mau("t0422", &[]));
         }
         self.expect_punct(":")
     }
@@ -264,10 +264,14 @@ impl<'a> Parser<'a> {
             } else {
                 ""
             };
-            Err(self.err_here(format!(
-                "mong từ khoá `{s}`, thật `{}`{goi_y}",
-                self.tok().text
-            )))
+            Err(self.err_here_mau(
+                "t0423",
+                &[
+                    (s).to_string(),
+                    (self.tok().text).to_string(),
+                    (goi_y).to_string(),
+                ],
+            ))
         }
     }
 
@@ -275,7 +279,10 @@ impl<'a> Parser<'a> {
         if self.tok().kind == Kind::Ident {
             Ok(self.bump())
         } else {
-            Err(self.err_here(format!("mong định danh, thật `{}`", self.tok().text)))
+            Err(self.err_here_mau(
+                "t0424",
+                std::slice::from_ref(&(self.tok().text).to_string()),
+            ))
         }
     }
 
@@ -283,7 +290,10 @@ impl<'a> Parser<'a> {
         if self.at_kind(Kind::Newline) || self.at_eof() {
             Ok(self.bump())
         } else {
-            Err(self.err_here(format!("mong xuống dòng, thật `{}`", self.tok().text)))
+            Err(self.err_here_mau(
+                "t0425",
+                std::slice::from_ref(&(self.tok().text).to_string()),
+            ))
         }
     }
 
@@ -296,9 +306,9 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// Token không mong đợi ⇒ VS0201.
-    pub(super) fn err_here(&mut self, msg: impl Into<String>) -> PErr {
-        self.err_code(&vis_diag::SYNTAX_CODES[0], msg)
+    /// Token không mong đợi ⇒ VS0201 (mẫu catalog 5 ngữ).
+    pub(super) fn err_here_mau(&mut self, key: &'static str, args: &[String]) -> PErr {
+        self.err_code_mau(&vis_diag::SYNTAX_CODES[0], key, args)
     }
 
     /// **VD-584**: ghi một chẩn đoán thu hồi — lặng lẽ bỏ qua khi đã đạt trần
@@ -344,17 +354,25 @@ impl<'a> Parser<'a> {
         }
     }
 
-    pub(crate) fn err_code(&self, code: &'static vis_diag::Code, msg: impl Into<String>) -> PErr {
+    /// **ST-1242** — lỗi cú pháp có mẫu catalog 5 ngữ (dựng `message` Vi từ mẫu).
+    pub(crate) fn err_code_mau(
+        &self,
+        code: &'static vis_diag::Code,
+        key: &'static str,
+        args: &[String],
+    ) -> PErr {
         let t = self.tok();
+        let message =
+            vis_diag::msg_catalog_vi(key, args).unwrap_or_else(|| code.message_vi.to_string());
         PErr(Diagnostic {
             code,
-            message: msg.into(),
+            message,
             span: t.span,
             line: t.line,
             col: t.col,
             suggestion: None,
-            msg_id: None,
-            args: Vec::new(),
+            msg_id: vis_diag::catalog_id(key).map(vis_diag::MsgId::Catalog),
+            args: args.to_vec(),
         })
     }
 

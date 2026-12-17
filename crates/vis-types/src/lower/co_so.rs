@@ -3,6 +3,7 @@
 
 use super::*;
 
+mod diag;
 mod than;
 use than::*;
 
@@ -215,11 +216,7 @@ impl<'a> Lowerer<'a> {
             // (trước đây bị `khai::tach` nuốt im lặng). `.vis` (script) không đi nhánh này.
             for (line, col) in khai::dong_thut_sai(self.text) {
                 let sp = Lowerer::span_dong_cot(self.text, line, col, self.file);
-                self.diag(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "câu lệnh cấp tệp không được thụt lề (`.vish` không có block cấp tệp)",
-                    sp,
-                );
+                self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0068", sp, &[]);
             }
             // ST-44: **vùng khai báo** ở đầu tệp (type/enum/cmd/let…) hạ trước, vào **cùng**
             // bảng ký hiệu/kiểu; stage chạy sau với mốc tách để **bỏ** các dòng đã hạ.
@@ -237,12 +234,7 @@ impl<'a> Lowerer<'a> {
             } else if let Some((line, col)) = khai::khai_sau_stage(self.text, 0) {
                 // Tệp **không** mở đầu bằng khai báo nhưng có khai báo ở cột 1 ⇒ lỗi rõ.
                 let sp = Lowerer::span_dong_cot(self.text, line, col, self.file);
-                self.diag(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "khai báo phải đứng **trước** stage đầu tiên (`.vish`: item ở đầu tệp, rồi mới\
-                     tới pipeline)",
-                    sp,
-                );
+                self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0069", sp, &[]);
             }
             self.run_shell_tu(moc);
             return;
@@ -383,47 +375,6 @@ impl<'a> Lowerer<'a> {
         (line, col)
     }
 
-    pub(crate) fn diag(
-        &mut self,
-        code: &'static vis_diag::Code,
-        msg: impl Into<String>,
-        span: Span,
-    ) {
-        let (line, col) = self.pos(span);
-        self.diags.push(Diagnostic {
-            code,
-            message: msg.into(),
-            span,
-            line,
-            col,
-            suggestion: None,
-            msg_id: None,
-            args: Vec::new(),
-        });
-    }
-
-    /// **ST-825** — chẩn đoán tầng hạ có `MsgId`/`args` cho renderer đa ngữ.
-    pub(crate) fn diag_msg(
-        &mut self,
-        code: &'static vis_diag::Code,
-        msg: impl Into<String>,
-        span: Span,
-        id: vis_diag::MsgId,
-        args: Vec<String>,
-    ) {
-        let (line, col) = self.pos(span);
-        self.diags.push(Diagnostic {
-            code,
-            message: msg.into(),
-            span,
-            line,
-            col,
-            suggestion: None,
-            msg_id: Some(id),
-            args,
-        });
-    }
-
     pub(crate) fn command_mode(&self) -> bool {
         self.cst.cmd_sexp.is_some()
             || self
@@ -512,24 +463,23 @@ impl<'a> Lowerer<'a> {
                 .get(frame as usize)
                 .is_some_and(|f| f.kind == FrameKind::File)
         {
-            self.diag(
+            self.diag_mau(
                 &NAME_CODES[1],
-                format!(
-                    "`{name}` là tên dự trữ của chuẩn dựng sẵn (`Option`/`Result`/`Json`/`Error`/`Span`) — không được khai lại ở phạm vi toàn cục"
-                ),
+                "t0070",
                 span,
+                std::slice::from_ref(&(name).to_string()),
             );
         }
         // **VD-223 / ST-868 (VD-894)** — tên biến/tham số trùng namespace đã `use` ⇒ cảnh báo `VS0211`.
         let la_ns_import = self.opts.ns_imports.iter().any(|n| n.alias == name)
             || (self.opts.ns_imports.is_empty() && self.opts.std_mods.iter().any(|m| m == name));
         if matches!(kind, SymKind::Var | SymKind::Param | SymKind::PatBind) && la_ns_import {
-            self.diag(
-                &vis_diag::SYNTAX_CODES[7], // VD-585: VS0211 sau huỷ VS0205
-                format!(
-                    "tên `{name}` là namespace module đã import — `{name}.xxx(...)` được hiểu là thành viên của giá trị, không phải module"
-                ),
+            self.diag_mau(
+                // VD-585: VS0211 sau huỷ VS0205
+                &vis_diag::SYNTAX_CODES[7],
+                "t0071",
                 span,
+                std::slice::from_ref(&(name).to_string()),
             );
         }
         if kind != SymKind::PatBind && !self.suppress_dup {
@@ -539,9 +489,12 @@ impl<'a> Lowerer<'a> {
                     kind == SymKind::Item && prev.kind == SymKind::Item && self.cur_impl.is_some();
                 if !allow_impl_dup {
                     let (pl, pc) = self.pos(prev.span);
-                    let msg =
-                        format!("khai báo trùng `{name}` trong cùng phạm vi (đã khai ở {pl}:{pc})");
-                    self.diag(&NAME_CODES[1], msg, span);
+                    self.diag_mau(
+                        &NAME_CODES[1],
+                        "t0301",
+                        span,
+                        &[(name).to_string(), (pl).to_string(), (pc).to_string()],
+                    );
                 }
             }
         }
@@ -686,12 +639,11 @@ impl<'a> Lowerer<'a> {
                 }
                 // Gọi/dùng trần namespace module ⇒ VS0301 nêu rõ cách gọi đúng.
                 if self.la_ns_alias(name) {
-                    self.diag(
+                    self.diag_mau(
                         &NAME_CODES[0],
-                        format!(
-                            "`{name}` là namespace module (không phải hàm) — dùng `{name}.<tên>` để gọi thành viên"
-                        ),
+                        "t0072",
                         span,
+                        std::slice::from_ref(&(name).to_string()),
                     );
                     return HExpr::Var {
                         name: name.to_string(),
@@ -724,54 +676,45 @@ impl<'a> Lowerer<'a> {
                     // **ST-409e (`ADR-014` #143)**: tên trùng module `std` (`fs`, `net`, …) nhưng tệp
                     // chưa `use std/<name>` ⇒ nêu đúng nguyên nhân "module chưa được `use`" (một
                     // chẩn đoán duy nhất; nhánh `Field` không báo lại khi đang `Strict`).
-                    let msg = match self.module_cua_ten(name) {
+                    let em: Option<(&'static str, Vec<String>)> = match self.module_cua_ten(name) {
                         Some(m) => {
                             // Tên module nội bộ dạng `std/list` đã đúng dạng hiển thị.
                             let m_hien = match m.strip_prefix("std/") {
                                 Some(r) => format!("std/{r}"),
                                 None => m.to_string(),
                             };
-                            format!(
-                                "không thấy tên `{name}`: module `{m_hien}` chưa được `use` hoặc mục không `pub`"
-                            )
+                            Some(("t0326", vec![name.to_string(), m_hien]))
                         }
-                        None
-                            if self.opts.kiem_tra_use_std
-                                && !self.opts.che_do_lenh
-                                && vis_hir::stdlib::module_ho_tro(name) =>
+                        None if self.opts.kiem_tra_use_std
+                            && !self.opts.che_do_lenh
+                            && vis_hir::stdlib::module_ho_tro(name) =>
                         {
-                            format!("không thấy tên `{name}`: module `std/{name}` chưa được `use`")
+                            Some(("t0327", vec![name.to_string(), format!("std/{name}")]))
                         }
                         // **ST-629 (VD-695)**: gợi ý tên quen thuộc từ Python/JS/Rust.
                         None => match name {
-                            "println" => {
-                                "tên không tồn tại: `println` — gợi ý: dùng `print(...)`".to_string()
-                            }
-                            "null" => {
-                                "tên không tồn tại: `null` — gợi ý: dùng `None`".to_string()
-                            }
-                            "range" => {
-                                "tên không tồn tại: `range` — gợi ý: dùng range `0..n` hoặc `0..=n`"
-                                    .to_string()
-                            }
-                            "sorted" => "tên không tồn tại: `sorted` — gợi ý: dùng `list.sort(xs)` (trả list mới)".to_string(),
-                            "sum" => "tên không tồn tại: `sum` — gợi ý: dùng `list.sum(xs)` hoặc `xs.sum()`".to_string(),
-                            "min" => "tên không tồn tại: `min` — gợi ý: dùng `math.min(a, b)` hoặc `list.min(xs)`".to_string(),
-                            "max" => "tên không tồn tại: `max` — gợi ý: dùng `math.max(a, b)` hoặc `list.max(xs)`".to_string(),
-                            "zip" => "tên không tồn tại: `zip` — gợi ý: dùng `list.zip(xs, ys)`".to_string(),
-                            "enumerate" => "tên không tồn tại: `enumerate` — gợi ý: dùng `xs.enumerate()` (phương thức của `list`, trả `list[tuple[int, T]]`)".to_string(),
-                            "True" => "tên không tồn tại: `True` — gợi ý: dùng `true` (chữ thường)".to_string(),
-                            "False" => "tên không tồn tại: `False` — gợi ý: dùng `false` (chữ thường)".to_string(),
-                            "nil" | "undefined" => format!("tên không tồn tại: `{name}` — gợi ý: dùng `None`"),
+                            "println" => Some(("t0328", vec![])),
+                            "null" => Some(("t0329", vec![])),
+                            "range" => Some(("t0330", vec![])),
+                            "sorted" => Some(("t0331", vec![])),
+                            "sum" => Some(("t0332", vec![])),
+                            "min" => Some(("t0333", vec![])),
+                            "max" => Some(("t0334", vec![])),
+                            "zip" => Some(("t0335", vec![])),
+                            "enumerate" => Some(("t0336", vec![])),
+                            "True" => Some(("t0337", vec![])),
+                            "False" => Some(("t0338", vec![])),
+                            "nil" | "undefined" => Some(("t0339", vec![name.to_string()])),
                             _ => match self.goi_y_unit_variant(name) {
-                                Some(e) => format!(
-                                    "tên không tồn tại: `{name}` — gợi ý: dùng `{e}.{name}`"
-                                ),
-                                None => format!("tên không tồn tại: `{name}`"),
+                                Some(e) => Some(("t0340", vec![name.to_string(), e])),
+                                None => None,
                             },
                         },
                     };
-                    if msg == format!("tên không tồn tại: `{name}`") {
+                    if let Some((key, args)) = em {
+                        self.diag_mau(&NAME_CODES[0], key, span, &args);
+                    } else {
+                        let msg = format!("tên không tồn tại: `{name}`");
                         self.diag_msg(
                             &NAME_CODES[0],
                             msg,
@@ -779,8 +722,6 @@ impl<'a> Lowerer<'a> {
                             vis_diag::MsgId::NameNotExist,
                             vec![name.to_string()],
                         );
-                    } else {
-                        self.diag(&NAME_CODES[0], msg, span);
                     }
                 }
                 HExpr::Var {

@@ -161,14 +161,15 @@ impl<'a> Checker<'a> {
                     .cloned();
                 if let Some(t1) = lech {
                     let ten = self.ten_cua(*id);
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!(
-                            "or-pattern: `{ten}` có kiểu khác nhau giữa các alternative (`{}` ↔ `{}`) — binding phải cùng kiểu (VD-259)",
-                            self.types.show(t0),
-                            self.types.show(&t1)
-                        ),
+                        "t0268",
                         *span,
+                        &[
+                            (ten).to_string(),
+                            (self.types.show(t0)).to_string(),
+                            (self.types.show(&t1)).to_string(),
+                        ],
                     );
                 }
             }
@@ -181,12 +182,11 @@ impl<'a> Checker<'a> {
                     continue;
                 }
                 let ten = self.ten_cua(*id);
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!(
-                        "or-pattern: `{ten}` được dùng trong thân nhưng không bind ở mọi alternative (VD-242 §3.1)"
-                    ),
+                    "t0269",
                     *span,
+                    std::slice::from_ref(&(ten).to_string()),
                 );
             }
         }

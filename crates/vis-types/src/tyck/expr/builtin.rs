@@ -8,6 +8,8 @@ use vis_hir::ty::Type;
 use super::super::{thay_gen, Checker, ARG_COUNT, MISMATCH};
 use super::phu::la_cap;
 
+mod goi_y;
+
 impl<'a> Checker<'a> {
     /// Chữ ký `std.*` (ST-26): `None` nếu `name` không phải `std.*`.
     ///
@@ -28,12 +30,11 @@ impl<'a> Checker<'a> {
         // đây bị **bỏ im lặng** (kết quả vẫn tăng dù xin giảm) ⇒ nay **từ chối** `VS0401`, nêu tên.
         if let Some((ten, a)) = named.first() {
             let sp = a.span();
-            self.diag(
+            self.diag_mau(
                 ARG_COUNT,
-                format!(
-                    "`{ngan}` không nhận tham số **tên** `--{ten}` — `std.*` chỉ có đối số vị trí"
-                ),
+                "t0216",
                 sp,
+                &[(ngan).to_string(), (ten).to_string()],
             );
         }
         // **ST-682 (VD-732)**: `sum_by`/`group_by` cho lambda biết kiểu **phần tử** của list
@@ -66,10 +67,15 @@ impl<'a> Checker<'a> {
             }
         }
         if tys.len() != sig.so_doi() {
-            self.diag(
+            self.diag_mau(
                 ARG_COUNT,
-                format!("`{ngan}` cần {} đối số, được {}", sig.so_doi(), tys.len()),
+                "t0199",
                 span,
+                &[
+                    (ngan).to_string(),
+                    (sig.so_doi()).to_string(),
+                    (tys.len()).to_string(),
+                ],
             );
         }
         let gens: Vec<String> = (0..3)
@@ -84,10 +90,11 @@ impl<'a> Checker<'a> {
             if matches!(mong, vis_hir::stdlib::Ty::FnResult) {
                 if let Type::Fn(params, ret) = that {
                     if !params.is_empty() {
-                        self.diag(
+                        self.diag_mau(
                             ARG_COUNT,
-                            format!("`std/{ngan}`: callback cần 0 tham số"),
+                            "t0217",
                             args[i].span(),
+                            std::slice::from_ref(&(ngan).to_string()),
                         );
                     }
                     match &**ret {
@@ -103,10 +110,11 @@ impl<'a> Checker<'a> {
                         }
                         Type::Result(_, _) | Type::Error => {}
                         _ => {
-                            self.diag(
+                            self.diag_mau(
                                 MISMATCH,
-                                format!("`std/{ngan}`: callback phải trả `Result[T, Error]`"),
+                                "t0218",
                                 args[i].span(),
+                                std::slice::from_ref(&(ngan).to_string()),
                             );
                         }
                     }
@@ -167,14 +175,15 @@ impl<'a> Checker<'a> {
                 continue;
             };
             if params.len() != mong_ts.len() {
-                self.diag(
+                self.diag_mau(
                     ARG_COUNT,
-                    format!(
-                        "`std/{ngan}`: hàm lambda cần {} tham số, được {}",
-                        mong_ts.len(),
-                        params.len()
-                    ),
+                    "t0219",
                     args[i].span(),
+                    &[
+                        (ngan).to_string(),
+                        (mong_ts.len()).to_string(),
+                        (params.len()).to_string(),
+                    ],
                 );
                 continue;
             }
@@ -232,10 +241,15 @@ impl<'a> Checker<'a> {
                 _ => 1,
             };
             if args.len() != can {
-                self.diag(
+                self.diag_mau(
                     ARG_COUNT,
-                    format!("`{name}` cần {can} đối số, được {}", args.len()),
+                    "t0199",
                     span,
+                    &[
+                        (name).to_string(),
+                        (can).to_string(),
+                        (args.len()).to_string(),
+                    ],
                 );
                 return Some(Type::Error);
             }
@@ -252,11 +266,21 @@ impl<'a> Checker<'a> {
             };
             if name == "task_all" || name == "task_race" {
                 let Type::List(el) = &t0 else {
-                    self.diag(MISMATCH, format!("`{name}` cần `list[Task[T]]`"), span);
+                    self.diag_mau(
+                        MISMATCH,
+                        "t0220",
+                        span,
+                        std::slice::from_ref(&(name).to_string()),
+                    );
                     return Some(Type::Error);
                 };
                 let Some(inner) = trong(el) else {
-                    self.diag(MISMATCH, format!("`{name}` cần `list[Task[T]]`"), span);
+                    self.diag_mau(
+                        MISMATCH,
+                        "t0220",
+                        span,
+                        std::slice::from_ref(&(name).to_string()),
+                    );
                     return Some(Type::Error);
                 };
                 return Some(if name == "task_all" {
@@ -266,13 +290,18 @@ impl<'a> Checker<'a> {
                 });
             }
             let Some(inner) = trong(&t0) else {
-                self.diag(MISMATCH, format!("`{name}` cần `Task[T]`"), span);
+                self.diag_mau(
+                    MISMATCH,
+                    "t0221",
+                    span,
+                    std::slice::from_ref(&(name).to_string()),
+                );
                 return Some(Type::Error);
             };
             if name == "task_await_timeout" {
                 let t1 = self.kiem_expr(&args[1]);
                 if !matches!(t1, Type::Int | Type::Error) {
-                    self.diag(MISMATCH, "`task_await_timeout` cần `ms` là `int`", span);
+                    self.diag_mau(MISMATCH, "t0222", span, &[]);
                 }
                 return Some(Type::Opt(Box::new(inner)));
             }
@@ -286,19 +315,21 @@ impl<'a> Checker<'a> {
             }
             if name == "open" {
                 if tys.len() != 1 {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!("`open` cần 1 đối số, được {}", tys.len()),
+                        "t0223",
                         span,
+                        std::slice::from_ref(&(tys.len()).to_string()),
                     );
                 }
                 return Some(Type::Str);
             }
             if tys.len() > 3 {
-                self.diag(
+                self.diag_mau(
                     ARG_COUNT,
-                    format!("`ls` cần 0–3 đối số, được {}", tys.len()),
+                    "t0224",
                     span,
+                    std::slice::from_ref(&(tys.len()).to_string()),
                 );
             }
             let el = match self.types.rec_by_name("FileEntry") {
@@ -324,10 +355,11 @@ impl<'a> Checker<'a> {
                 };
             }
             if args.len() != 2 {
-                self.diag(
+                self.diag_mau(
                     ARG_COUNT,
-                    format!("`{name}` cần 2 đối số, được {}", args.len()),
+                    "t0225",
                     span,
+                    &[(name).to_string(), (args.len()).to_string()],
                 );
             }
             let _ = xs_ty;
@@ -353,28 +385,31 @@ impl<'a> Checker<'a> {
                 let khong_so = matches!(&kt, Type::Bool | Type::Unit)
                     || matches!(&kt, Type::Map(..) | Type::Record(..) | Type::List(..));
                 if khong_so {
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!("`sort_by`: khoá không so được: `{}`", self.show(&kt)),
+                        "t0122",
                         span,
+                        std::slice::from_ref(&(self.show(&kt)).to_string()),
                     );
                 }
             }
             if let Some(d) = args.get(2) {
                 let dt = self.kiem_expr(d);
                 if !matches!(dt, Type::Bool | Type::Error) {
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!("`sort_by`: `--desc` cần `bool`, được `{}`", self.show(&dt)),
+                        "t0226",
                         span,
+                        std::slice::from_ref(&(self.show(&dt)).to_string()),
                     );
                 }
             }
             if args.len() > 3 {
-                self.diag(
+                self.diag_mau(
                     ARG_COUNT,
-                    format!("`sort_by` cần 2–3 đối số, được {}", args.len()),
+                    "t0227",
                     span,
+                    std::slice::from_ref(&(args.len()).to_string()),
                 );
             }
             return Some(match xs_ty {
@@ -410,17 +445,19 @@ impl<'a> Checker<'a> {
                 f => self.kiem_expr(f),
             };
             if !matches!(kt, Type::Bool | Type::Error | Type::Unknown | Type::Fn(..)) {
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!("`where`: thân vị từ phải `bool`, được `{}`", self.show(&kt)),
+                    "t0228",
                     args[1].span(),
+                    std::slice::from_ref(&(self.show(&kt)).to_string()),
                 );
             }
             if args.len() != 2 {
-                self.diag(
+                self.diag_mau(
                     ARG_COUNT,
-                    format!("`where` cần 2 đối số, được {}", args.len()),
+                    "t0229",
                     span,
+                    std::slice::from_ref(&(args.len()).to_string()),
                 );
             }
             return Some(Type::List(Box::new(el)));
@@ -433,10 +470,11 @@ impl<'a> Checker<'a> {
         match name {
             "stream" => {
                 if !arity(1) {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!("`stream` cần 1 đối số, được {}", args.len()),
+                        "t0230",
                         span,
+                        std::slice::from_ref(&(args.len()).to_string()),
                     );
                 }
                 let t = t0();
@@ -448,13 +486,11 @@ impl<'a> Checker<'a> {
                     }
                     Type::Error => Type::Error,
                     other => {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!(
-                                "`stream(...)` cần `list`/`set`/`range`, được `{}`",
-                                self.show(&other)
-                            ),
+                            "t0231",
                             span,
+                            std::slice::from_ref(&(self.show(&other)).to_string()),
                         );
                         Type::Error
                     }
@@ -465,10 +501,11 @@ impl<'a> Checker<'a> {
                 // **R6d (VD-178)**: `print(a, b, …)` hợp lệ (cách nhau 1 dấu cách); `print()` ⇒ `\n`.
                 for t in &tys {
                     if la_cap(t) {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!("`cap` không in được (`{}`)", self.show(t)),
+                            "t0232",
                             span,
+                            std::slice::from_ref(&(self.show(t)).to_string()),
                         );
                     }
                 }
@@ -476,10 +513,11 @@ impl<'a> Checker<'a> {
             }
             "str" => {
                 if !arity(1) {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!("`str` cần 1 đối số, được {}", args.len()),
+                        "t0233",
                         span,
+                        std::slice::from_ref(&(args.len()).to_string()),
                     );
                 }
                 Some(Type::Str)
@@ -489,10 +527,11 @@ impl<'a> Checker<'a> {
             // trả `int?`/`float?` (VD-270) nên không cần trap ngầm ở runtime.
             "int" | "float" => {
                 if !arity(1) {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!("`{name}` cần 1 đối số, được {}", args.len()),
+                        "t0234",
                         span,
+                        &[(name).to_string(), (args.len()).to_string()],
                     );
                 } else if let Some(t) = tys.first() {
                     if !matches!(t, Type::Int | Type::Float | Type::Bool | Type::Error) {
@@ -502,13 +541,15 @@ impl<'a> Checker<'a> {
                         } else {
                             String::new()
                         };
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!(
-                                "`{name}` chỉ nhận `int`/`float`/`bool`, được `{}`{goi_y}",
-                                self.show(&t)
-                            ),
+                            "t0235",
                             span,
+                            &[
+                                (name).to_string(),
+                                (self.show(&t)).to_string(),
+                                (goi_y).to_string(),
+                            ],
                         );
                     }
                 }
@@ -523,28 +564,23 @@ impl<'a> Checker<'a> {
                 // trước đây `assert 1`/`assert true, 1` **check xanh** rồi trap `VS0501` lúc chạy.
                 // Nhận 1 hoặc 2 đối số: điều kiện `bool`, thông điệp tuỳ chọn `str` (R20a).
                 if !matches!(args.len(), 1 | 2) {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!("`assert` cần 1 hoặc 2 đối số, được {}", args.len()),
+                        "t0236",
                         span,
+                        std::slice::from_ref(&(args.len()).to_string()),
                     );
                 } else {
                     if !matches!(t0(), Type::Bool | Type::Error) {
-                        self.diag(
-                            MISMATCH,
-                            format!("`assert` cần `bool`, được `{}`", self.show(&t0())),
-                            span,
-                        );
+                        self.diag_mau(MISMATCH, "t0237", span, &[(self.show(&t0())).to_string()]);
                     }
                     if let Some(t1) = tys.get(1) {
                         if !matches!(t1, Type::Str | Type::Error) {
-                            self.diag(
+                            self.diag_mau(
                                 MISMATCH,
-                                format!(
-                                    "`assert` thông điệp phải là `str`, được `{}`",
-                                    self.show(t1)
-                                ),
+                                "t0238",
                                 args[1].span(),
+                                std::slice::from_ref(&(self.show(t1)).to_string()),
                             );
                         }
                     }
@@ -554,10 +590,11 @@ impl<'a> Checker<'a> {
             // **ST-878 (VD-904)** — assert_eq/ne/err trả unit; kiểm thông điệp tuỳ chọn `str`.
             "assert_eq" | "assert_ne" => {
                 if !(2..=3).contains(&args.len()) {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!("`{name}` cần 2 hoặc 3 đối số, được {}", args.len()),
+                        "t0239",
                         span,
+                        &[(name).to_string(), (args.len()).to_string()],
                     );
                 } else {
                     for t in tys.iter().take(2) {
@@ -565,13 +602,11 @@ impl<'a> Checker<'a> {
                     }
                     if let Some(t2) = tys.get(2) {
                         if !matches!(t2, Type::Str | Type::Error) {
-                            self.diag(
+                            self.diag_mau(
                                 MISMATCH,
-                                format!(
-                                    "`{name}` thông điệp phải là `str`, được `{}`",
-                                    self.show(t2)
-                                ),
+                                "t0240",
                                 args[2].span(),
+                                &[(name).to_string(), (self.show(t2)).to_string()],
                             );
                         }
                     }
@@ -580,20 +615,19 @@ impl<'a> Checker<'a> {
             }
             "assert_err" => {
                 if !(1..=2).contains(&args.len()) {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!("`assert_err` cần 1 hoặc 2 đối số, được {}", args.len()),
+                        "t0241",
                         span,
+                        std::slice::from_ref(&(args.len()).to_string()),
                     );
                 } else if let Some(t1) = tys.get(1) {
                     if !matches!(t1, Type::Str | Type::Error) {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!(
-                                "`assert_err` thông điệp phải là `str`, được `{}`",
-                                self.show(t1)
-                            ),
+                            "t0242",
                             args[1].span(),
+                            std::slice::from_ref(&(self.show(t1)).to_string()),
                         );
                     }
                 }
@@ -602,35 +636,33 @@ impl<'a> Checker<'a> {
             // ST-18: 3 lệnh builtin chế độ lệnh — chữ ký như `sig_builtin()` ở `lower/cmd.rs`.
             "echo" => {
                 if tys.len() > 4 {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!(
-                            "`echo` nhận tối đa 4 đối số (a, b, c, --sep), được {}",
-                            tys.len()
-                        ),
+                        "t0243",
                         span,
+                        std::slice::from_ref(&(tys.len()).to_string()),
                     );
                 }
                 Some(Type::Str)
             }
             "lines" => {
                 if !arity(1) {
-                    self.diag(ARG_COUNT, "`lines` cần 1 đối số", span);
+                    self.diag_mau(ARG_COUNT, "t0244", span, &[]);
                 }
                 Some(Type::List(Box::new(Type::Str)))
             }
             "take" => {
                 if !arity(2) {
-                    self.diag(ARG_COUNT, "`take` cần 2 đối số", span);
+                    self.diag_mau(ARG_COUNT, "t0245", span, &[]);
                 } else {
                     if let Some(t) = tys.first() {
                         if !matches!(t, Type::List(_) | Type::Error) {
-                            self.diag(MISMATCH, "`take` cần `list[str]` ở đối số 1", span);
+                            self.diag_mau(MISMATCH, "t0246", span, &[]);
                         }
                     }
                     if let Some(t) = tys.get(1) {
                         if !matches!(t, Type::Int | Type::Error) {
-                            self.diag(MISMATCH, "`take` cần `int` ở đối số 2", span);
+                            self.diag_mau(MISMATCH, "t0247", span, &[]);
                         }
                     }
                 }
@@ -638,10 +670,11 @@ impl<'a> Checker<'a> {
             }
             "len" => {
                 if !arity(1) {
-                    self.diag(
+                    self.diag_mau(
                         ARG_COUNT,
-                        format!("`len` cần 1 đối số, được {}", args.len()),
+                        "t0248",
                         span,
+                        std::slice::from_ref(&(args.len()).to_string()),
                     );
                 } else if let Some(t) = tys.first() {
                     let ok = matches!(
@@ -655,13 +688,11 @@ impl<'a> Checker<'a> {
                     );
                     if !ok {
                         let t = t.clone();
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!(
-                                "`len` không nhận `{}` (chỉ `str`/`list`/`map`/`bytes`)",
-                                self.show(&t)
-                            ),
+                            "t0249",
                             span,
+                            std::slice::from_ref(&(self.show(&t)).to_string()),
                         );
                     }
                 }
@@ -681,25 +712,25 @@ impl<'a> Checker<'a> {
             }
             "None" => {
                 if !args.is_empty() {
-                    self.diag(ARG_COUNT, "`None` không có đối số", span);
+                    self.diag_mau(ARG_COUNT, "t0250", span, &[]);
                 }
                 Some(Type::Opt(Box::new(Type::Unknown)))
             }
             "Ok" => {
                 if !arity(1) {
-                    self.diag(ARG_COUNT, "`Ok` cần 1 đối số", span);
+                    self.diag_mau(ARG_COUNT, "t0251", span, &[]);
                 }
                 Some(Type::Result(Box::new(t0()), Box::new(Type::Unknown)))
             }
             "Err" => {
                 if !arity(1) {
-                    self.diag(ARG_COUNT, "`Err` cần 1 đối số", span);
+                    self.diag_mau(ARG_COUNT, "t0252", span, &[]);
                 }
                 Some(Type::Result(Box::new(Type::Unknown), Box::new(t0())))
             }
             "ref" => {
                 if !arity(1) {
-                    self.diag(ARG_COUNT, "`ref` cần 1 đối số", span);
+                    self.diag_mau(ARG_COUNT, "t0253", span, &[]);
                 }
                 Some(Type::Error)
             }
@@ -761,75 +792,15 @@ pub(super) fn kiem_lambda_ret(
         }
         _ => "",
     };
-    c.diag(
+    c.diag_mau(
         MISMATCH,
-        format!("`std/{full}`: {msg}, được `{}`{goi_y}", c.show(ret)),
+        "t0254",
         span,
+        &[
+            (full).to_string(),
+            (msg).to_string(),
+            (c.show(ret)).to_string(),
+            (goi_y).to_string(),
+        ],
     );
-}
-
-impl Checker<'_> {
-    /// **ST-685 (VD-737)** — thay câu `VS0412` chung bằng gợi ý đúng khi chỉ lệch
-    /// `list[float]` ↔ `list[int]` hoặc `float` ↔ `int` ở các hàm hay gặp. Trả `true` khi
-    /// đã phát chẩn đoán (người gọi bỏ qua `hop_nhat` để không lặp).
-    fn goi_y_kieu(
-        &mut self,
-        ngan: &str,
-        mong: &vis_hir::stdlib::Ty,
-        that: &Type,
-        span: vis_syntax::Span,
-    ) -> bool {
-        // **ST-703 (VD-754)**: `hash.crc32` nhận `bytes`; người dùng hay truyền `str`/`list[int]`.
-        if ngan == "hash.crc32" {
-            let goi_y = match that {
-                Type::Str => Some(" — gợi ý: `bytes.from_str(s)`"),
-                Type::List(_) => Some(" — gợi ý: `bytes.from_list(xs)` (trả `Result`)"),
-                _ => None,
-            };
-            if let Some(goi_y) = goi_y {
-                self.diag(
-                    MISMATCH,
-                    format!(
-                        "`std/hash.crc32`: cần `bytes`, được `{}`{goi_y}",
-                        self.show(that)
-                    ),
-                    span,
-                );
-                return true;
-            }
-        }
-        if let vis_hir::stdlib::Ty::List(inner) = mong {
-            if matches!(**inner, vis_hir::stdlib::Ty::Float)
-                && matches!(that, Type::List(e) if matches!(**e, Type::Int))
-            {
-                self.diag(
-                    MISMATCH,
-                    format!(
-                        "`std/{ngan}`: cần `list[float]`, được `list[int]` — gợi ý: `xs.map(x => float(x))`"
-                    ),
-                    span,
-                );
-                return true;
-            }
-        }
-        if matches!(mong, vis_hir::stdlib::Ty::Float) && matches!(that, Type::Int) {
-            let goi_y = match ngan {
-                "math.abs" => " — dùng `math.abs_int`",
-                "math.min" => " — dùng `math.min_int`",
-                "math.max" => " — dùng `math.max_int`",
-                "math.clamp" => " — dùng `math.clamp_int`",
-                "math.signum" => " — dùng `math.signum_int`",
-                "math.pow" => " — luỹ thừa `int` dùng toán tử `**`",
-                "str.to_fixed" => " — dùng `float(n)`",
-                _ => return false,
-            };
-            self.diag(
-                MISMATCH,
-                format!("`std/{ngan}`: cần `float`, được `int`{goi_y}"),
-                span,
-            );
-            return true;
-        }
-        false
-    }
 }

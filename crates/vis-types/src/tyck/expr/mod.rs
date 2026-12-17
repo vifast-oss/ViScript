@@ -40,10 +40,11 @@ impl<'a> Checker<'a> {
                     // **ST-60 (VD-95 (4))**: `async fn` **không** dùng làm giá trị (chưa có
                     // `Task` như hàm hạng nhất) — gọi `f(…)` vẫn được vì `kiem_call` bắt trước.
                     if self.sig_of(*id).map(|s| s.is_async).unwrap_or(false) {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!("`{name}` là `async fn` — không dùng làm **giá trị** (nợ R10)"),
+                            "t0204",
                             *span,
+                            std::slice::from_ref(&(name).to_string()),
                         );
                         Type::Error
                     } else if self.symbols.kind_of(*id) == Some(crate::lower::SymKind::Builtin) {
@@ -98,11 +99,7 @@ impl<'a> Checker<'a> {
                 // nhận lời gọi — `[3,1,2] |> sort_by(x => x)` từng check xanh rồi trap ở cả hai
                 // máy với hai mã khác nhau. Báo tĩnh `VS0401` kèm cách viết đúng.
                 if *op == vis_hir::hir::BinOp::Pipe && matches!(**rhs, HExpr::Call { .. }) {
-                    self.diag(
-                        ARG_COUNT,
-                        "`|>` nhận **hàm một đối số**, không nhận lời gọi — gọi hàm trước rồi pipe (`sort_by(xs, f)`) hoặc dùng lambda `(xs => sort_by(xs, f))`",
-                        *span,
-                    );
+                    self.diag_mau(ARG_COUNT, "t0205", *span, &[]);
                     return Type::Error;
                 }
                 let (l_lit, r_lit) = (super::vd238::is_int_lit(lhs), super::vd238::is_int_lit(rhs));
@@ -132,10 +129,11 @@ impl<'a> Checker<'a> {
                         if ok {
                             t
                         } else {
-                            self.diag(
+                            self.diag_mau(
                                 MISMATCH,
-                                format!("`-` một ngôi cần kiểu số, được `{}`", self.show(&t)),
+                                "t0206",
                                 *span,
+                                std::slice::from_ref(&(self.show(&t)).to_string()),
                             );
                             Type::Error
                         }
@@ -156,10 +154,11 @@ impl<'a> Checker<'a> {
                                 }
                                 _ => String::new(),
                             };
-                            self.diag(
+                            self.diag_mau(
                                 MISMATCH,
-                                format!("`not` cần `bool`, được `{}`{goi_y}", self.show(&t)),
+                                "t0207",
                                 *span,
+                                &[(self.show(&t)).to_string(), (goi_y).to_string()],
                             );
                             Type::Error
                         }
@@ -195,13 +194,11 @@ impl<'a> Checker<'a> {
             } => {
                 let elem = self.unify_all(items, "phần tử `set`", *span);
                 if !elem.is_error() && !super::hop::la_kieu_khoa_hop_le(&elem, self.types) {
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!(
-                            "phần tử `set` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
-                            self.show(&elem)
-                        ),
+                        "t0151",
                         *span,
+                        std::slice::from_ref(&(self.show(&elem)).to_string()),
                     );
                     return Type::Error;
                 }
@@ -225,11 +222,7 @@ impl<'a> Checker<'a> {
                     let vt2 = self.kiem_expr(v);
                     if let Some(khoa) = static_key(k) {
                         if !khoa_da_thay.insert(khoa) {
-                            self.diag(
-                                MISMATCH,
-                                "khoá map literal trùng xác định được tĩnh (VD-242 §3.4)",
-                                k.span(),
-                            );
+                            self.diag_mau(MISMATCH, "t0208", k.span(), &[]);
                         }
                     }
                     if i == 0 {
@@ -242,13 +235,11 @@ impl<'a> Checker<'a> {
                     }
                 }
                 if !kt.is_error() && !super::hop::la_kieu_khoa_hop_le(&kt, self.types) {
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!(
-                            "khoá `map` phải là kiểu so sánh bằng được theo cấu trúc (không chứa `fn`/`chan`/`task`/`cap`/`dyn`/`stream` ở bất kỳ độ sâu nào), không dùng `{}`",
-                            self.show(&kt)
-                        ),
+                        "t0209",
                         *span,
+                        std::slice::from_ref(&(self.show(&kt)).to_string()),
                     );
                     return Type::Error;
                 }
@@ -309,10 +300,11 @@ impl<'a> Checker<'a> {
                     }
                     Type::Error => Type::Error,
                     other => {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!("`with` cần bản ghi, được `{}`", self.show(&other)),
+                            "t0210",
                             *span,
+                            std::slice::from_ref(&(self.show(&other)).to_string()),
                         );
                         Type::Error
                     }
@@ -518,10 +510,11 @@ impl<'a> Checker<'a> {
                     }
                     Type::Error => Type::Error,
                     other => {
-                        self.diag(
+                        self.diag_mau(
                             MISMATCH,
-                            format!("`await` cần `Task[T]`, được `{}`", self.show(&other)),
+                            "t0211",
                             *span,
+                            std::slice::from_ref(&(self.show(&other)).to_string()),
                         );
                         Type::Error
                     }
@@ -551,8 +544,8 @@ impl<'a> Checker<'a> {
                     // Closure đã biết tham số ⇒ xếp theo khai báo, kiểm kiểu theo đúng thứ tự.
                     let xep = match vis_hir::lambda_params::xep_tham_so(ps, args, named) {
                         Ok(v) => v,
-                        Err(msg) => {
-                            self.diag(MISMATCH, msg, *span);
+                        Err(e) => {
+                            self.diag_mau(MISMATCH, e.key, *span, &e.args);
                             for a in args {
                                 self.kiem_expr(a);
                             }
@@ -583,11 +576,7 @@ impl<'a> Checker<'a> {
                 }
                 if (matches!(&**callee, HExpr::Field { .. }) || la_ham_gia_tri) && !named.is_empty()
                 {
-                    self.diag(
-                        MISMATCH,
-                        "`spawn` trên phương thức/closure chưa nhận đối số `--tên` — dùng đối số vị trí",
-                        *span,
-                    );
+                    self.diag_mau(MISMATCH, "t0212", *span, &[]);
                     for a in args {
                         self.kiem_expr(a);
                     }
@@ -609,12 +598,8 @@ impl<'a> Checker<'a> {
                             HExpr::Var { name, .. } => name.contains('.'),
                             _ => false,
                         };
-                        let msg = if la_phuong_thuc {
-                            "`spawn` chỉ nhận hàm/phương thức `async` (phương thức này không `async`)"
-                        } else {
-                            "`spawn` chỉ nhận hàm `async` (hàm này không `async`)"
-                        };
-                        self.diag(MISMATCH, msg, *span);
+                        let key = if la_phuong_thuc { "t0315" } else { "t0316" };
+                        self.diag_mau(MISMATCH, key, *span, &[]);
                         Type::Error
                     }
                 }
@@ -628,11 +613,7 @@ impl<'a> Checker<'a> {
                 // **ST-783**: khối `cmd` là VS1 — trước đây check xanh rồi interp `VS0501`/
                 // exit 101 còn VM codegen/exit 1. Chặn **tĩnh** ở tyck (`lower` vẫn hạ được
                 // khối tài liệu minh hoạ, VD-44 #1).
-                self.diag(
-                    NO_TYPE,
-                    "khối `cmd` là VS1 — chưa hỗ trợ ở VS0 (chỉ dùng trong `.vish`/tương lai)",
-                    *span,
-                );
+                self.diag_mau(NO_TYPE, "t0213", *span, &[]);
                 Type::Error
             }
             HExpr::Error { .. } => Type::Error,
@@ -659,11 +640,7 @@ impl<'a> Checker<'a> {
                 if matches!(pat, vis_hir::hir::HPat::Bind { .. })
                     && matches!(vt, Type::Opt(_) | Type::Result(..))
                 {
-                    self.diag(
-                        MISMATCH,
-                        "`if let` cần **pattern** — dùng `if let Some(v) = o:` (hoặc `Ok(v)`/`Err(e)`)",
-                        pat.span(),
-                    );
+                    self.diag_mau(MISMATCH, "t0214", pat.span(), &[]);
                 }
                 let uses = super::pat::than_uses(then_body);
                 self.kiem_or_bind(pat, &vt, &uses);
@@ -787,10 +764,11 @@ impl<'a> Checker<'a> {
             .find(|v| v.name == variant)
             .map(|v| v.fields.clone());
         let Some(fields) = fields else {
-            self.diag(
+            self.diag_mau(
                 NO_FIELD,
-                format!("enum `{}` không có biến thể `{variant}`", def.name),
+                "t0215",
                 span,
+                &[(def.name).to_string(), (variant).to_string()],
             );
             return Type::Error;
         };

@@ -18,6 +18,7 @@
 mod canh_bao;
 mod capture_tinh;
 mod const_cycle;
+mod diag;
 mod expr;
 mod flow;
 mod gan;
@@ -454,68 +455,6 @@ impl<'a> Checker<'a> {
         }
     }
 
-    // ----- chẩn đoán + tiện ích -----
-
-    /// Ghi chẩn đoán. `line`/`col` để **0**: `check` chỉ có HIR (không có văn bản nguồn) —
-    /// tầng `vis` (ST-14) tính lại từ `span` khi in. Ghi rõ ở `JOURNAL` ST-12.
-    pub(crate) fn diag(
-        &mut self,
-        code: &'static vis_diag::Code,
-        msg: impl Into<String>,
-        span: Span,
-    ) {
-        self.diag_goi_y(code, msg, span, None);
-    }
-
-    /// **B5c (VD-764)** — như [`Self::diag`] nhưng kèm gợi ý sửa máy đọc được cho LSP.
-    /// **ST-825** — như [`Self::diag`] nhưng gắn `MsgId` + `args` cho renderer đa ngữ.
-    pub(crate) fn diag_msg(
-        &mut self,
-        code: &'static vis_diag::Code,
-        msg: impl Into<String>,
-        span: Span,
-        id: vis_diag::MsgId,
-        args: Vec<String>,
-    ) {
-        self.diags.push(Diagnostic {
-            code,
-            message: msg.into(),
-            span,
-            line: 0,
-            col: 0,
-            suggestion: None,
-            msg_id: Some(id),
-            args,
-        });
-    }
-
-    /// **ST-825** — gắn `MsgId`/`args` cho chẩn đoán **vừa phát** (dùng sau `diag_goi_y`).
-    pub(crate) fn gan_msg(&mut self, id: vis_diag::MsgId, args: Vec<String>) {
-        if let Some(d) = self.diags.last_mut() {
-            d.msg_id = Some(id);
-            d.args = args;
-        }
-    }
-
-    pub(crate) fn diag_goi_y(
-        &mut self,
-        code: &'static vis_diag::Code,
-        msg: impl Into<String>,
-        span: Span,
-        suggestion: Option<Box<vis_syntax::Suggestion>>,
-    ) {
-        self.diags.push(Diagnostic {
-            code,
-            message: msg.into(),
-            span,
-            line: 0,
-            col: 0,
-            suggestion,
-            msg_id: None,
-            args: Vec::new(),
-        });
-    }
-
     /// **VD-266**: literal `int` phải biểu diễn được trong `i64` **sau khi gộp dấu**. Lexer cho
     /// qua độ lớn `2^63` để `-2^63` thành `i64::MIN`; literal **dương** `2^63` (không dấu, hoặc
     /// bị `--` đảo lại) vẫn là `VS0104` **tĩnh** — cả `vis check` lẫn hai engine dừng trước runtime.
@@ -527,18 +466,14 @@ impl<'a> Checker<'a> {
         if lit.kind == vis_hir::hir::LitKind::Int
             && vis_syntax::lit::decode_signed_int(&lit.text).is_err()
         {
-            self.diag(INT_LIT, vis_diag::CODES[3].message_vi, span);
+            self.diag_canon(INT_LIT, span);
             return;
         }
         if lit.kind == vis_hir::hir::LitKind::Float {
             let t = lit.text.replace('_', "");
             let hang_dac_biet = matches!(t.as_str(), "inf" | "NaN");
             if !hang_dac_biet && t.parse::<f64>().is_ok_and(|f| !f.is_finite()) {
-                self.diag(
-                    INT_LIT,
-                    "literal float tràn thành `inf` — không có literal NaN/inf; dùng `float.inf`/`float.nan`",
-                    span,
-                );
+                self.diag_mau(INT_LIT, "t0028", span, &[]);
             }
         }
     }

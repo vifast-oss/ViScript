@@ -65,10 +65,10 @@ impl<'a> Parser<'a> {
         loop {
             let t = self.tok();
             if t.kind == Kind::Eof || t.kind == Kind::Newline {
-                return Err(self.err_here("thiếu `]` đóng glob class"));
+                return Err(self.err_here_mau("t0438", &[]));
             }
             if t.span.start != *end {
-                return Err(self.err_here("glob `[ … ]` không được có khoảng trắng bên trong"));
+                return Err(self.err_here_mau("t0439", &[]));
             }
             if t.is_punct("]") {
                 elems.push(self.bump());
@@ -76,7 +76,7 @@ impl<'a> Parser<'a> {
                 return Ok(());
             }
             if t.is_punct("(") || t.is_punct("{") || t.is_punct(";") || t.is_punct("|") {
-                return Err(self.err_here(format!("glob class không hợp lệ: `{}`", t.text)));
+                return Err(self.err_here_mau("t0440", std::slice::from_ref(&t.text)));
             }
             elems.push(self.bump());
             *end = t.span.end;
@@ -86,10 +86,10 @@ impl<'a> Parser<'a> {
     fn sub_expr(&mut self, slice: &str) -> PResult<String> {
         let sub = crate::parse::parse(slice, crate::lex::Mode::Script);
         if let Some(d) = sub.diagnostics.first() {
-            return Err(self.err_here(format!("trong biểu thức: {}", d.message)));
+            return Err(self.err_here_mau("t0441", std::slice::from_ref(&d.message)));
         }
         sub.cst
             .sexp_expr()
-            .ok_or_else(|| self.err_here("không phải biểu thức"))
+            .ok_or_else(|| self.err_here_mau("t0442", &[]))
     }
 }

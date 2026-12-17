@@ -27,7 +27,7 @@ impl<'a> Parser<'a> {
         if self.at_punct("&") {
             let amp = self.bump();
             if !self.cmd_at_line_end() {
-                return Err(self.err_here("`&` nền chỉ được ở **cuối dòng** (VD-40 #1)"));
+                return Err(self.err_here_mau("t0443", &[]));
             }
             let e2 = vec![Elem::Node(Box::new(pipe_node)), amp];
             let n = self.node(NodeKind::CmdBg, e2);
@@ -50,10 +50,10 @@ impl<'a> Parser<'a> {
             let c = self.bump();
             elems.push(c);
             if !self.at_kind(Kind::Word) {
-                return Err(self.err_here(format!(
-                    "mong tên chương trình sau `^`, thật `{}`",
-                    self.tok().text
-                )));
+                return Err(self.err_here_mau(
+                    "t0444",
+                    std::slice::from_ref(&(self.tok().text).to_string()),
+                ));
             }
             let name = self.tok().text.clone();
             elems.push(self.bump());
@@ -67,7 +67,10 @@ impl<'a> Parser<'a> {
             elems.push(self.bump());
             parts.push(format!("(cmd {name})"));
         } else {
-            return Err(self.err_here(format!("mong lệnh, thật `{}`", self.tok().text)));
+            return Err(self.err_here_mau(
+                "t0445",
+                std::slice::from_ref(&(self.tok().text).to_string()),
+            ));
         }
         if head_la_group {
             // A.7 `stage := word_cmd arg* | '(' expr ')'` — nhóm không nhận tham số.
@@ -77,9 +80,7 @@ impl<'a> Parser<'a> {
                 || self.at_punct("&")
                 || self.at_punct("|>"))
             {
-                return Err(
-                    self.err_here("stage `( … )` không nhận tham số (A.7: nhóm là cả stage)")
-                );
+                return Err(self.err_here_mau("t0446", &[]));
             }
         } else {
             while !self.cmd_at_line_end()
@@ -137,7 +138,10 @@ impl<'a> Parser<'a> {
                 let t = self.tok().text.clone();
                 Ok((self.bump(), format!("(word {t})")))
             }
-            _ => Err(self.err_here(format!("mong tham số, thật `{}`", self.tok().text))),
+            _ => Err(self.err_here_mau(
+                "t0447",
+                std::slice::from_ref(&(self.tok().text).to_string()),
+            )),
         }
     }
 }

@@ -264,11 +264,7 @@ impl<'a> Lowerer<'a> {
                     if e.children().next().is_some_and(|c| {
                         c.kind == NodeKind::Ident && self.decl_name(c).as_deref() == Some("_")
                     }) {
-                        self.diag(
-                            &vis_diag::TYPE_CODES[0],
-                            "placeholder `_` chỉ dùng ở đối số vị trí, không ở `--tên`",
-                            e.span,
-                        );
+                        self.diag_mau(&vis_diag::TYPE_CODES[0], "t0125", e.span, &[]);
                         loi = true;
                         continue;
                     }
@@ -303,11 +299,7 @@ impl<'a> Lowerer<'a> {
                         e.kind == NodeKind::Ident && self.decl_name(e).as_deref() == Some("_");
                     if la_placeholder {
                         if da_chen {
-                            self.diag(
-                                &vis_diag::TYPE_CODES[0],
-                                "`|>` chỉ nhận **đúng một** placeholder `_` — bỏ bớt hoặc gọi thẳng hàm",
-                                e.span,
-                            );
+                            self.diag_mau(&vis_diag::TYPE_CODES[0], "t0126", e.span, &[]);
                             loi = true;
                             continue;
                         }
@@ -407,18 +399,20 @@ impl<'a> Lowerer<'a> {
         let mut seen = std::collections::HashSet::new();
         for (n, _) in &named {
             if !fields.iter().any(|f| f == n) {
-                self.diag(
+                self.diag_mau(
                     &vis_diag::TYPE_CODES[4],
-                    format!("biến thể `{variant}` không có trường `{n}`"),
+                    "t0127",
                     span,
+                    &[(variant).to_string(), (n).to_string()],
                 );
                 return None;
             }
             if !seen.insert(n.clone()) {
-                self.diag(
+                self.diag_mau(
                     &vis_diag::TYPE_CODES[4],
-                    format!("trường `{n}` xuất hiện nhiều lần trên biến thể `{variant}`"),
+                    "t0128",
                     span,
+                    &[(n).to_string(), (variant).to_string()],
                 );
                 return None;
             }
@@ -426,10 +420,11 @@ impl<'a> Lowerer<'a> {
         let mut out = Vec::with_capacity(fields.len());
         for f in &fields {
             let Some((_, e)) = named.iter().find(|(n, _)| n == f) else {
-                self.diag(
+                self.diag_mau(
                     &vis_diag::TYPE_CODES[4],
-                    format!("thiếu trường bắt buộc `{f}` của biến thể `{variant}`"),
+                    "t0129",
                     span,
+                    &[(f).to_string(), (variant).to_string()],
                 );
                 return None;
             };
@@ -469,12 +464,7 @@ impl<'a> Lowerer<'a> {
                     if name == "RowSet" && !self.sqlite_item_duoc_nhap("RowSet") {
                         // **VD-241**: `RowSet` thuộc module `std.sqlite` — dựng ngoài phạm vi ⇒
                         // lỗi biên dịch rõ ràng, không âm thầm thành tên lạ.
-                        self.diag(
-                            &NAME_CODES[0],
-                            "không thấy tên `RowSet`: module `std/sqlite` chưa được `use`"
-                                .to_string(),
-                            span,
-                        );
+                        self.diag_mau(&NAME_CODES[0], "t0130", span, &[]);
                         return HExpr::Error { span };
                     }
                     if let Some(base_rid) = self.rec_ten(name) {
@@ -487,13 +477,11 @@ impl<'a> Lowerer<'a> {
                         let mut seen = std::collections::HashSet::with_capacity(fields.len());
                         for (n, _) in &fields {
                             if !seen.insert(n.clone()) {
-                                self.diag(
+                                self.diag_mau(
                                     &vis_diag::TYPE_CODES[4],
-                                    format!(
-                                        "trường `{}` xuất hiện nhiều lần trên bản ghi `{}`",
-                                        n, name
-                                    ),
+                                    "t0131",
                                     span,
+                                    &[(n).to_string(), (name).to_string()],
                                 );
                                 return HExpr::Error { span };
                             }
@@ -508,13 +496,11 @@ impl<'a> Lowerer<'a> {
                                         fields.push((f.name.clone(), d.clone()));
                                     } else {
                                         // **VD-241 §6/B-B (A0, 2026-11-19)**: trường bắt buộc thiếu ⇒ lỗi tĩnh.
-                                        self.diag(
+                                        self.diag_mau(
                                             &vis_diag::TYPE_CODES[4],
-                                            format!(
-                                                "thiếu trường bắt buộc `{}` của bản ghi `{}`",
-                                                f.name, name
-                                            ),
+                                            "t0132",
                                             span,
+                                            &[(f.name).to_string(), (name).to_string()],
                                         );
                                         return HExpr::Error { span };
                                     }
@@ -523,13 +509,11 @@ impl<'a> Lowerer<'a> {
                         } else if let Some(def) = self.tbl.rec(base_rid).cloned() {
                             for f in &def.fields {
                                 if !fields.iter().any(|(n, _)| n == &f.name) && !f.has_default {
-                                    self.diag(
+                                    self.diag_mau(
                                         &vis_diag::TYPE_CODES[4],
-                                        format!(
-                                            "thiếu trường bắt buộc `{}` của bản ghi `{}`",
-                                            f.name, name
-                                        ),
+                                        "t0132",
                                         span,
+                                        &[(f.name).to_string(), (name).to_string()],
                                     );
                                     return HExpr::Error { span };
                                 }
@@ -610,12 +594,7 @@ impl<'a> Lowerer<'a> {
                         if self.sqlvalue_id() == Some(eid)
                             && !self.sqlite_item_duoc_nhap("SqlValue")
                         {
-                            self.diag(
-                                &NAME_CODES[0],
-                                "không thấy tên `SqlValue`: module `std/sqlite` chưa được `use`"
-                                    .to_string(),
-                                span,
-                            );
+                            self.diag_mau(&NAME_CODES[0], "t0133", span, &[]);
                             return HExpr::Error { span };
                         }
                         let e_ten = self

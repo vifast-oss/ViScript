@@ -76,24 +76,15 @@ impl<'a> Parser<'a> {
         while self.at_punct(",") {
             elems.push(self.bump());
             if self.at_kind(Kind::Newline) || self.at_kind(Kind::Dedent) || self.at_eof() {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "dấu `,` thừa cuối dòng ở danh sách `use` — bỏ dấu phẩy cuối",
-                ));
+                return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0367", &[]));
             }
             if self.at_punct(":") {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "không trộn nhóm `:` sau dấu `,` — tách thành câu `use` riêng hoặc dùng `:` ngay sau một tiền tố",
-                ));
+                return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0368", &[]));
             }
             self.reject_use_wildcard_or_braces()?;
             let p = self.use_path(true, false)?;
             if self.at_punct(":") {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "không trộn nhóm `:` sau dấu `,` — tách thành câu `use` riêng hoặc dùng `:` ngay sau một tiền tố",
-                ));
+                return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0368", &[]));
             }
             let mut ie = vec![Elem::Node(Box::new(p))];
             self.use_alias_opt(&mut ie)?;
@@ -109,26 +100,17 @@ impl<'a> Parser<'a> {
         elems.push(Elem::Node(Box::new(mp)));
         elems.push(self.expect_kw("use")?);
         if self.at_punct("{") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "`from ... use` không dùng `{}` — liệt kê bằng `,` hoặc khối thụt lề",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0369", &[]));
         }
         if self.at_punct("*") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "không hỗ trợ wildcard `*` — liệt kê rõ từng tên sau `from ... use`",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0370", &[]));
         }
         if self.at_punct(":") {
             self.elems_use_group(&mut elems, true)?;
             return Ok(self.node(NodeKind::FromUseDecl, elems));
         }
         if self.at_kind(Kind::Newline) || self.at_kind(Kind::Dedent) || self.at_eof() {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "`from ... use` rỗng — thêm ít nhất một tên mục cần nhập",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0371", &[]));
         }
         loop {
             self.reject_use_wildcard_or_braces()?;
@@ -140,10 +122,7 @@ impl<'a> Parser<'a> {
             if self.at_punct(",") {
                 elems.push(self.bump());
                 if self.at_kind(Kind::Newline) || self.at_kind(Kind::Dedent) || self.at_eof() {
-                    return Err(self.err_code(
-                        &vis_diag::SYNTAX_CODES[0],
-                        "dấu `,` thừa cuối dòng ở `from ... use` — bỏ dấu phẩy cuối",
-                    ));
+                    return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0372", &[]));
                 }
                 continue;
             }
@@ -154,16 +133,10 @@ impl<'a> Parser<'a> {
 
     fn reject_use_wildcard_or_braces(&self) -> PResult<()> {
         if self.at_punct("{") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "`use` không dùng `{}` — dùng `:` cho nhóm tiền tố hoặc danh sách `,`",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0373", &[]));
         }
         if self.at_punct("*") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "không hỗ trợ wildcard `*` trong `use` — liệt kê rõ tên hoặc dùng namespace mặc định",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0374", &[]));
         }
         Ok(())
     }
@@ -173,9 +146,10 @@ impl<'a> Parser<'a> {
             elems.push(self.bump());
             let t = self.tok();
             if t.kind != Kind::Ident {
-                return Err(self.err_code(
+                return Err(self.err_code_mau(
                     &vis_diag::SYNTAX_CODES[0],
-                    format!("mong định danh bí danh sau `as`, thật `{}`", t.text),
+                    "t0375",
+                    std::slice::from_ref(&t.text),
                 ));
             }
             elems.push(self.bump());
@@ -190,10 +164,7 @@ impl<'a> Parser<'a> {
         if self.at_kind(Kind::Newline) {
             elems.push(self.bump());
             if !self.at_kind(Kind::Indent) {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "nhóm `use ...:` khối thụt lề cần ít nhất một dòng mục con (INDENT)",
-                ));
+                return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0376", &[]));
             }
             elems.push(self.bump());
             let mut dem = 0usize;
@@ -208,12 +179,10 @@ impl<'a> Parser<'a> {
                     elems.push(self.bump());
                 } else if self.at_kind(Kind::Dedent) || self.at_eof() {
                 } else {
-                    return Err(self.err_code(
+                    return Err(self.err_code_mau(
                         &vis_diag::SYNTAX_CODES[0],
-                        format!(
-                            "mong xuống dòng sau mục trong nhóm `use`, thật `{}`",
-                            self.tok().text
-                        ),
+                        "t0377",
+                        std::slice::from_ref(&(self.tok().text).to_string()),
                     ));
                 }
             }
@@ -221,18 +190,12 @@ impl<'a> Parser<'a> {
                 elems.push(self.bump());
             }
             if dem == 0 {
-                return Err(self.err_code(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "nhóm `use ...:` rỗng — thêm ít nhất một mục con",
-                ));
+                return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0378", &[]));
             }
             return Ok(());
         }
         if self.at_kind(Kind::Dedent) || self.at_eof() || self.at_kind(Kind::Newline) {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "nhóm `use ...:` rỗng — thêm ít nhất một mục con",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0378", &[]));
         }
         loop {
             self.reject_use_wildcard_or_braces()?;
@@ -240,10 +203,7 @@ impl<'a> Parser<'a> {
             if self.at_punct(",") {
                 elems.push(self.bump());
                 if self.at_kind(Kind::Newline) || self.at_kind(Kind::Dedent) || self.at_eof() {
-                    return Err(self.err_code(
-                        &vis_diag::SYNTAX_CODES[0],
-                        "dấu `,` thừa cuối dòng ở nhóm `use` một dòng — bỏ dấu phẩy cuối",
-                    ));
+                    return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0379", &[]));
                 }
                 continue;
             }
@@ -270,10 +230,7 @@ impl<'a> Parser<'a> {
 
     fn use_group_entry(&mut self, elems: &mut Vec<Elem>, la_from: bool) -> PResult<()> {
         if self.at_punct(".") || self.at_punct("..") || self.at_punct("/") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "mục con trong nhóm `use <tiền tố>:` không bắt đầu bằng `.`, `..` hoặc `/` — chỉ ghi tên mục",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0380", &[]));
         }
         let mut ie = Vec::new();
         let p = if la_from {
@@ -289,12 +246,10 @@ impl<'a> Parser<'a> {
 
     fn item_from_name(&mut self) -> PResult<Node> {
         if self.tok().kind != Kind::Ident {
-            return Err(self.err_code(
+            return Err(self.err_code_mau(
                 &vis_diag::SYNTAX_CODES[0],
-                format!(
-                    "mong tên mục sau `from ... use`, thật `{}`",
-                    self.tok().text
-                ),
+                "t0381",
+                std::slice::from_ref(&(self.tok().text).to_string()),
             ));
         }
         let t = self.bump();
@@ -327,29 +282,21 @@ impl<'a> Parser<'a> {
                 }
             }
         } else if self.at_punct(".") || self.at_punct("..") || self.at_punct("/") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "mục con trong nhóm `use <tiền tố>:` không bắt đầu bằng `.`, `..` hoặc `/`",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0382", &[]));
         }
         if self.at_punct("{") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "`use` không dùng `{}` — dùng `:` cho nhóm tiền tố hoặc danh sách `,`",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0373", &[]));
         }
         if self.at_punct("*") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "không hỗ trợ wildcard `*` trong `use` — liệt kê rõ tên hoặc dùng namespace mặc định",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0374", &[]));
         }
         // **ST-880d**: đường dẫn kiểu `./impl/router` có thể chứa đoạn trùng từ khoá
         // (`impl`); chỉ nới cho đoạn sau tiền tố tương đối, không đổi từ vựng.
         if self.tok().kind != Kind::Ident && !(tuong_doi && self.tok().kind == Kind::Kw) {
-            return Err(self.err_code(
+            return Err(self.err_code_mau(
                 &vis_diag::SYNTAX_CODES[0],
-                format!("mong tên module trong `use`, thật `{}`", self.tok().text),
+                "t0383",
+                std::slice::from_ref(&(self.tok().text).to_string()),
             ));
         }
         elems.push(self.bump());
@@ -358,24 +305,16 @@ impl<'a> Parser<'a> {
             if self.at_punct("/") {
                 elems.push(self.bump());
                 if self.at_punct("{") {
-                    return Err(self.err_code(
-                        &vis_diag::SYNTAX_CODES[0],
-                        "`use` không dùng `{}` — dùng `:` cho nhóm tiền tố hoặc danh sách `,`",
-                    ));
+                    return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0373", &[]));
                 }
                 if self.at_punct("*") {
-                    return Err(self.err_code(
-                        &vis_diag::SYNTAX_CODES[0],
-                        "không hỗ trợ wildcard `*` trong `use` — liệt kê rõ tên hoặc dùng namespace mặc định",
-                    ));
+                    return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0374", &[]));
                 }
                 if !matches!(self.tok().kind, Kind::Ident | Kind::Int | Kind::Kw) {
-                    return Err(self.err_code(
+                    return Err(self.err_code_mau(
                         &vis_diag::SYNTAX_CODES[0],
-                        format!(
-                            "mong tên đoạn đường dẫn sau `/`, thật `{}`",
-                            self.tok().text
-                        ),
+                        "t0384",
+                        std::slice::from_ref(&(self.tok().text).to_string()),
                     ));
                 }
                 elems.push(self.bump());
@@ -390,21 +329,18 @@ impl<'a> Parser<'a> {
                     } else {
                         format!("use {raw}")
                     };
-                    return Err(self.err_code(
+                    return Err(self.err_code_mau(
                         &vis_diag::SYNTAX_CODES[0],
-                        format!(
-                            "đường dẫn module dùng dấu `/` (không dùng `.`) — dùng dấu `/`: `{goi_y}`"
-                        ),
+                        "t0385",
+                        std::slice::from_ref(&goi_y),
                     ));
                 }
                 elems.push(self.bump());
                 if !matches!(self.tok().kind, Kind::Ident | Kind::Int | Kind::Kw) {
-                    return Err(self.err_code(
+                    return Err(self.err_code_mau(
                         &vis_diag::SYNTAX_CODES[0],
-                        format!(
-                            "mong tên đoạn đường dẫn sau dấu `.`, thật `{}`",
-                            self.tok().text
-                        ),
+                        "t0386",
+                        std::slice::from_ref(&(self.tok().text).to_string()),
                     ));
                 }
                 elems.push(self.bump());
@@ -415,10 +351,7 @@ impl<'a> Parser<'a> {
         let n = self.node(NodeKind::DottedPath, elems);
         let raw = self.text.get(n.span.start..n.span.end).unwrap_or("");
         if raw.ends_with(".vis") || raw.ends_with(".vish") {
-            return Err(self.err_code(
-                &vis_diag::SYNTAX_CODES[0],
-                "không ghi hậu tố `.vis`/`.vish` trong `use` — chỉ ghi tên module, hệ nạp tự thêm đuôi",
-            ));
+            return Err(self.err_code_mau(&vis_diag::SYNTAX_CODES[0], "t0387", &[]));
         }
         Ok(n)
     }

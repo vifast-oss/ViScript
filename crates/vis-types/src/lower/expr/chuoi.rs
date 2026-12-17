@@ -24,11 +24,7 @@ impl<'a> Lowerer<'a> {
                 // **R2 (VD-178)**: từ khoá `none` đã **bỏ** — dùng `None` (`VS0203`).
                 // Hạ vẫn tạo Opt(None) để biên dịch tiếp (chẩn đoán là cổng chặn).
                 "none" => {
-                    self.diag(
-                        &vis_diag::SYNTAX_CODES[2],
-                        "`none` đã bỏ — dùng `None` (từ khoá đã bỏ, dùng biến thể `None` của `Option`)",
-                        span,
-                    );
+                    self.diag_mau(&vis_diag::SYNTAX_CODES[2], "t0047", span, &[]);
                     HExpr::Opt {
                         value: None,
                         ty: Type::Opt(Box::new(Type::Error)),
@@ -104,10 +100,11 @@ impl<'a> Lowerer<'a> {
         // không cộng dồn; chặn độ sâu nội suy ở đây để nguồn lồng sâu báo VS0201 thay vì abort.
         const TRAN_NOI_SUY: u32 = 128;
         if self.do_sau_noi_suy >= TRAN_NOI_SUY {
-            self.diag(
+            self.diag_mau(
                 &vis_diag::SYNTAX_CODES[0],
-                format!("nội suy chuỗi lồng quá sâu (tối đa {TRAN_NOI_SUY} cấp)"),
+                "t0096",
                 span,
+                std::slice::from_ref(&(TRAN_NOI_SUY).to_string()),
             );
             return HExpr::Error { span };
         }
@@ -213,10 +210,11 @@ impl<'a> Lowerer<'a> {
                     let Some(end) = end else {
                         let a = self.vi_tuyet_doi_trong_token(span.start, ngoac + i);
                         let b = self.vi_tuyet_doi_trong_token(span.start, ngoac + trong.len());
-                        self.diag(
+                        self.diag_mau(
                             &vis_diag::SYNTAX_CODES[0],
-                            "nội suy `{` không có `}` đóng (§A.6)",
+                            "t0097",
                             Span::new_file(self.file, a, b),
+                            &[],
                         );
                         hong = true;
                         break;
@@ -264,11 +262,11 @@ impl<'a> Lowerer<'a> {
                         let file = self.file;
                         let a = self.vi_tuyet_doi_trong_token(span.start, ngoac + i);
                         let b = self.vi_tuyet_doi_trong_token(span.start, ngoac + i + n);
-                        self.diag(
+                        self.diag_mau(
                             &vis_diag::CODES[1],
-                            "escape chuỗi không hợp lệ (`\\u{XXXXXX}`?) (§3) — `vis explain VS0102`"
-                                .to_string(),
+                            "t0098",
                             Span::new_file(file, a, b),
+                            &[],
                         );
                         hong = true;
                         i += n + 1;
@@ -349,13 +347,19 @@ impl<'a> Lowerer<'a> {
             for d in &parsed.diagnostics {
                 // **ST-592 (VD-660, nợ UX)**: JSON inline kiểu `"{\"a\":1}"` làm mảnh nội suy
                 // chứa `\"` ⇒ VS0101 khó hiểu. Thêm gợi ý tại chỗ, **không** đụng catalog 57 mã.
-                let mut msg = d.message.clone();
                 if d.code.short == "VS0101" && manh.contains("\\\"") {
-                    msg.push_str(
-                        " (gợi ý: trong `{…}` dùng `{{`/`}}` cho ngoặc nhọn, hoặc chuỗi thô r\"\"\"…\"\"\" để in JSON)",
-                    );
+                    let inner = d.message.clone();
+                    self.diag_mau(d.code, "t0344", sp_manh, &[inner]);
+                } else if let Some(id) = d.msg_id {
+                    self.diag_msg_msgid(d.code, d.message.clone(), sp_manh, id, d.args.clone());
+                } else {
+                    let code_msg = d.code.message_vi.to_string();
+                    if d.message == code_msg {
+                        self.diag_canon(d.code, sp_manh);
+                    } else {
+                        self.diag_mau(d.code, "t0344", sp_manh, &[String::new()]);
+                    }
                 }
-                self.diag(d.code, msg, sp_manh);
             }
             return None;
         }
@@ -403,17 +407,9 @@ impl<'a> Lowerer<'a> {
             }
             [child] => match self.lower_stmt(child) {
                 Some(vis_hir::hir::HStmt::Expr(expr)) => ket_qua = Some(expr),
-                _ => self.diag(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "nội suy `{…}` chỉ nhận **một biểu thức**",
-                    sp_manh,
-                ),
+                _ => self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0099", sp_manh, &[]),
             },
-            _ => self.diag(
-                &vis_diag::SYNTAX_CODES[0],
-                "nội suy `{…}` chỉ nhận **một biểu thức**",
-                sp_manh,
-            ),
+            _ => self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0099", sp_manh, &[]),
         }
         self.dich_stack.pop();
         self.cst = cu_cst;

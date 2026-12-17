@@ -22,12 +22,11 @@ impl<'a> Lowerer<'a> {
         for (_, trs) in bounds {
             for tr in trs {
                 if self.trait_khong_thay(tr) {
-                    self.diag(
+                    self.diag_mau(
                         &vis_diag::NAME_CODES[0],
-                        format!(
-                            "trait `{tr}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
-                        ),
+                        "t0054",
                         span,
+                        std::slice::from_ref(&(tr).to_string()),
                     );
                 }
             }
@@ -129,11 +128,7 @@ impl<'a> Lowerer<'a> {
             NodeKind::TypeDecl | NodeKind::EnumDecl | NodeKind::TraitDecl | NodeKind::ConstDecl
         ) && self.has_token(node, "async")
         {
-            self.diag(
-                &vis_diag::TYPE_CODES[7],
-                "`async` chỉ dùng cho hàm (`fn` cấp tệp, `impl`, `cmd`)",
-                node.span,
-            );
+            self.diag_mau(&vis_diag::TYPE_CODES[7], "t0055", node.span, &[]);
         }
         match node.kind {
             NodeKind::FnDecl => vec![HItem::Fn(self.lower_fn(node, FnKind::Fn))],
@@ -463,11 +458,7 @@ impl<'a> Lowerer<'a> {
             // **ST-788**: parser nhận cả `..rest`, nhưng chỉ `...rest` (ba chấm) là variadic theo
             // SPEC §3.4; hai chấm đầu tham số **không** được lặng lẽ thành tham số thường.
             if !variadic && p.tokens(&self.cst.tokens).take(1).any(|t| t.is_punct("..")) {
-                self.diag(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "tham số rest viết `...rest: T` (ba dấu chấm), không phải `..rest`",
-                    p.span,
-                );
+                self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0056", p.span, &[]);
             }
             let ty = match p.child(NodeKind::Type) {
                 Some(t) => self.resolve_type(t),

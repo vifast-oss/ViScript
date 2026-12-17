@@ -57,10 +57,11 @@ impl<'a> Checker<'a> {
                 None => crate::lower::BUILTIN_VALUE_NAMES.contains(&b.as_str()),
             };
             if la_builtin && vis_hir::stdlib::sig_of(&format!("{b}.{name}")).is_none() {
-                self.diag(
+                self.diag_mau(
                     vis_diag::ma_truong(),
-                    format!("`{b}` là giá trị dựng sẵn, không có trường `{name}`"),
+                    "t0011",
                     span,
+                    &[(b).to_string(), (name).to_string()],
                 );
                 return Type::Error;
             }
@@ -71,13 +72,11 @@ impl<'a> Checker<'a> {
         // **ST-526a (VD-620)**: base `Unknown` chưa suy — không phát `VS0412` oan;
         // trả `Opt[Unknown]` để cổng kiểu-cuối vẫn bắt nếu có annot.
         if optional && !matches!(bt, Type::Opt(_) | Type::Error | Type::Unknown) {
-            self.diag(
+            self.diag_mau(
                 MISMATCH,
-                format!(
-                    "`?.` cần base `Option[U]`, được `{}` — dùng `.` cho base thường (VD-242 §3.2)",
-                    self.show(&bt)
-                ),
+                "t0012",
                 span,
+                std::slice::from_ref(&(self.show(&bt)).to_string()),
             );
             return Type::Error;
         }
@@ -105,10 +104,11 @@ impl<'a> Checker<'a> {
                     "index" => Type::Int,
                     "value" => Type::Opt(Box::new(t)),
                     _ => {
-                        self.diag(
+                        self.diag_mau(
                             vis_diag::ma_truong(),
-                            format!("`SelectRecv` không có trường `{name}`"),
+                            "t0013",
                             span,
+                            std::slice::from_ref(&(name).to_string()),
                         );
                         Type::Error
                     }
@@ -143,23 +143,22 @@ impl<'a> Checker<'a> {
                 if self.types.variant(*id, name).is_some() {
                     bt.clone()
                 } else {
-                    self.diag(
+                    self.diag_mau(
                         vis_diag::ma_truong(),
-                        format!("enum không có biến thể `{name}`"),
+                        "t0014",
                         span,
+                        std::slice::from_ref(&(name).to_string()),
                     );
                     Type::Error
                 }
             }
             Type::Opt(inner) => {
                 if !optional {
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!(
-                            "`{}` là optional — dùng `?.` để truy cập trường (§4.4)",
-                            self.show(&bt)
-                        ),
+                        "t0015",
                         span,
+                        std::slice::from_ref(&(self.show(&bt)).to_string()),
                     );
                     return Type::Error;
                 }
@@ -187,10 +186,11 @@ impl<'a> Checker<'a> {
                             "index" => Type::Opt(Box::new(Type::Int)),
                             "value" => Type::Opt(Box::new(Type::Opt(Box::new(t)))),
                             _ => {
-                                self.diag(
+                                self.diag_mau(
                                     vis_diag::ma_truong(),
-                                    format!("`SelectRecv` không có trường `{name}`"),
+                                    "t0013",
                                     span,
+                                    std::slice::from_ref(&(name).to_string()),
                                 );
                                 Type::Error
                             }
@@ -201,10 +201,11 @@ impl<'a> Checker<'a> {
                         if let Some(t) = self.truong_typeref(ten, args, name) {
                             Type::Opt(Box::new(t))
                         } else if self.types.find_rec_base(ten).is_some() {
-                            self.diag(
+                            self.diag_mau(
                                 vis_diag::ma_truong(),
-                                format!("bản ghi không có trường `{name}`"),
+                                "t0016",
                                 span,
+                                std::slice::from_ref(&(name).to_string()),
                             );
                             Type::Error
                         } else {
@@ -212,10 +213,11 @@ impl<'a> Checker<'a> {
                                 name: ten.clone(),
                                 args: args.clone(),
                             };
-                            self.diag(
+                            self.diag_mau(
                                 NO_FIELD,
-                                format!("`{}` không có trường `{name}`", self.show(&hien)),
+                                "t0017",
                                 span,
+                                &[(self.show(&hien)).to_string(), (name).to_string()],
                             );
                             Type::Error
                         }
@@ -232,15 +234,16 @@ impl<'a> Checker<'a> {
                                 replacement: rep.to_string(),
                             })
                         });
-                        self.diag_goi_y(
+                        self.diag_goi_y_mau(
                             NO_FIELD,
-                            format!(
-                                "`{}` không có trường `{name}`{}",
-                                self.show(other),
-                                Self::goi_y_map(other, name)
-                            ),
+                            "t0018",
                             span,
                             goi_y,
+                            &[
+                                (self.show(other)).to_string(),
+                                (name).to_string(),
+                                (Self::goi_y_map(other, name)).to_string(),
+                            ],
                         );
                         self.gan_msg(
                             vis_diag::MsgId::NoField,
@@ -259,15 +262,16 @@ impl<'a> Checker<'a> {
                         replacement: rep.to_string(),
                     })
                 });
-                self.diag_goi_y(
+                self.diag_goi_y_mau(
                     NO_FIELD,
-                    format!(
-                        "`{}` không có trường `{name}`{}",
-                        self.show(other),
-                        Self::goi_y_map(other, name)
-                    ),
+                    "t0018",
                     span,
                     goi_y,
+                    &[
+                        (self.show(other)).to_string(),
+                        (name).to_string(),
+                        (Self::goi_y_map(other, name)).to_string(),
+                    ],
                 );
                 self.gan_msg(
                     vis_diag::MsgId::NoField,
@@ -391,20 +395,17 @@ impl<'a> Checker<'a> {
                 (**v).clone()
             }
             Type::Str => {
-                self.diag(
-                    MISMATCH,
-                    "`str` không có `s[i]` — dùng `.chars()`, `.char_at(i)` hoặc `.slice(start, end)` (VD-18)",
-                    base.span(),
-                );
+                self.diag_mau(MISMATCH, "t0019", base.span(), &[]);
                 Type::Error
             }
             Type::Error => Type::Error,
             Type::Unknown => Type::Unknown,
             other => {
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!("không chỉ số được kiểu `{}`", self.show(other)),
+                    "t0020",
                     base.span(),
+                    std::slice::from_ref(&(self.show(other)).to_string()),
                 );
                 Type::Error
             }
@@ -423,13 +424,11 @@ pub(super) fn kiem_khai_rec(c: &mut Checker<'_>, r: &vis_hir::hir::HRec) {
     let mut da_thay: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
     for f in &r.fields {
         if !da_thay.insert(f.name.as_str()) {
-            c.diag(
+            c.diag_mau(
                 super::MISMATCH,
-                format!(
-                    "bản ghi `{}` có trường `{}` khai báo nhiều lần (VD-260)",
-                    r.name, f.name
-                ),
+                "t0021",
                 f.span,
+                &[(r.name).to_string(), (f.name).to_string()],
             );
         }
     }
@@ -489,25 +488,25 @@ pub(super) fn kiem_khai_enum(c: &mut Checker<'_>, e: &vis_hir::hir::HEnum) {
     let mut da_thay: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
     for v in &e.variants {
         if !da_thay.insert(v.name.as_str()) {
-            c.diag(
+            c.diag_mau(
                 super::MISMATCH,
-                format!(
-                    "enum `{}` có biến thể `{}` khai báo nhiều lần (VD-260)",
-                    e.name, v.name
-                ),
+                "t0022",
                 v.span,
+                &[(e.name).to_string(), (v.name).to_string()],
             );
         }
         let mut truong: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
         for f in &v.fields {
             if !truong.insert(f.name.as_str()) {
-                c.diag(
+                c.diag_mau(
                     super::MISMATCH,
-                    format!(
-                        "biến thể `{}` của enum `{}` có trường `{}` khai báo nhiều lần (VD-260)",
-                        v.name, e.name, f.name
-                    ),
+                    "t0023",
                     f.span,
+                    &[
+                        (v.name).to_string(),
+                        (e.name).to_string(),
+                        (f.name).to_string(),
+                    ],
                 );
             }
         }

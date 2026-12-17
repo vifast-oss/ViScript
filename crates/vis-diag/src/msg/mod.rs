@@ -111,6 +111,9 @@ pub enum MsgId {
     TooManyElements,
     /// `[kind]` — tràn miền biểu diễn percent (`kind ∈ {mul,create}`); mã vẫn `VS0507`.
     PercentOverflow,
+    /// **ST-1242** — mẫu chi tiết có khoá trong `msg/catalog` (chẩn đoán Tier-1 biên dịch).
+    /// `args` theo đúng thứ tự `{0}`, `{1}`, … của mẫu; `Vi` dùng câu fallback gốc.
+    Catalog(u16),
 }
 
 /// **ST-1215** — sổ đầy đủ mọi biến thể `MsgId` (nguồn duy nhất cho test phủ emitter/language).
@@ -163,6 +166,7 @@ pub const ALL_MSG_IDS: &[MsgId] = &[
     MsgId::PercentOverflow,
 ];
 
+mod catalog;
 mod vs01;
 mod vs02;
 mod vs03;
@@ -171,6 +175,31 @@ mod vs05;
 mod vs06;
 mod vs07;
 mod vs08;
+
+/// Dựng câu tiếng Việt từ mẫu catalog + args (dùng cho emitter Tier-1 `diag_mau`).
+pub fn msg_catalog_vi(key: &str, args: &[String]) -> Option<String> {
+    catalog::mau_vi(key, args)
+}
+
+/// Mã số (chỉ mục bảng đã sắp xếp) của khoá catalog.
+pub fn catalog_id(key: &str) -> Option<u16> {
+    catalog::id(key)
+}
+
+/// Khoá catalog có tồn tại và mẫu `vi` của nó (phục vụ audit/emitter).
+pub fn catalog_vi(key: &str) -> Option<&'static str> {
+    catalog::vi_mau(key)
+}
+
+/// Danh sách mọi khoá catalog (đã sắp xếp) — audit test khoá đủ 5 ngữ.
+pub fn catalog_keys() -> Vec<&'static str> {
+    catalog::keys()
+}
+
+/// Kiểm tra một khoá catalog có đủ 4 bản dịch không rỗng (audit).
+pub fn catalog_co_du_ngu(key: &str) -> bool {
+    catalog::co_du_ngu(key)
+}
 
 /// Dịch một câu theo mẫu; trả `fallback` khi `Vi`, thiếu mẫu hoặc thiếu args.
 pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String {
@@ -223,6 +252,7 @@ pub fn render(id: MsgId, args: &[String], lang: Lang, fallback: &str) -> String 
         | MsgId::TooManyElements
         | MsgId::PercentOverflow
         | MsgId::TaskFailed => vs08::thu(id, args, lang, fallback),
+        MsgId::Catalog(id) => catalog::thu(id, args, lang, fallback),
     }
 }
 

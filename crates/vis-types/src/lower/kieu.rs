@@ -82,12 +82,11 @@ impl<'a> Lowerer<'a> {
                 let name = self.dotted_text(p);
                 let noi_tep = self.traits.iter().any(|t| t.name == name);
                 if !noi_tep && self.trait_khong_thay(&name) {
-                    self.diag(
+                    self.diag_mau(
                         &NAME_CODES[0],
-                        format!(
-                            "trait `{name}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói"
-                        ),
+                        "t0054",
                         p.span,
+                        std::slice::from_ref(&(name).to_string()),
                     );
                     return Type::Error;
                 }
@@ -194,13 +193,11 @@ impl<'a> Lowerer<'a> {
             if let ImportTarget::Mod(m) = fi.target {
                 if let Some((_sym, vis)) = self.xuat_item_mod(m, &fi.item) {
                     if vis == Visibility::Package && !self.vis_duoc_thay_mod(m, vis, fi.from_pkg) {
-                        self.diag(
+                        self.diag_mau(
                             &NAME_CODES[0],
-                            format!(
-                                "mục `{}` là `pub(pkg)` — chỉ dùng nội bộ trong cùng gói, không thấy từ ngoài gói",
-                                fi.local
-                            ),
+                            "t0058",
                             span,
+                            std::slice::from_ref(&(fi.local).to_string()),
                         );
                         return Type::Error;
                     }
@@ -254,12 +251,11 @@ impl<'a> Lowerer<'a> {
                 matches!(&fi.target, ImportTarget::Std(sm) if sm == "sqlite") && fi.item == name
             });
             if !imported {
-                self.diag(
+                self.diag_mau(
                     &NAME_CODES[0],
-                    format!(
-                        "không thấy tên `{name}`: module `std/sqlite` chưa được `use` — dùng `from std/sqlite use {name}`"
-                    ),
+                    "t0067",
                     span,
+                    std::slice::from_ref(&(name).to_string()),
                 );
                 return Type::Error;
             }

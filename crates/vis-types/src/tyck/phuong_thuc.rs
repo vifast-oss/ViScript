@@ -56,30 +56,26 @@ impl<'a> Checker<'a> {
                     match target {
                         HExpr::Var { sym: Some(id), .. } => {
                             if !duoc_gan.contains(id) {
-                                self.diag(
-                                    GAN_BAT_BIEN,
-                                    "không gán được cho `let`/tham số (chỉ `var` mới gán được, §4.1)",
-                                    *span,
-                                );
+                                self.diag_mau(GAN_BAT_BIEN, "t0029", *span, &[]);
                             }
                         }
                         HExpr::Field { .. } | HExpr::Index { .. } => {
                             if let Some(sp) = super::gan::diem_optional(target) {
-                                self.diag(MISMATCH, super::gan::GAN_OPTIONAL, sp);
+                                self.diag_mau(MISMATCH, super::gan::K_GAN_OPTIONAL, sp, &[]);
                             } else if !goc_la_var(target) {
                                 if vd238::goc_dich(target).is_some() {
-                                    let msg = match target {
-                                        HExpr::Field { .. } => GAN_TRUONG_LET,
-                                        _ => GAN_PHAN_TU_LET,
+                                    let key = match target {
+                                        HExpr::Field { .. } => K_GAN_TRUONG_LET,
+                                        _ => K_GAN_PHAN_TU_LET,
                                     };
-                                    self.diag(GAN_BAT_BIEN, msg, *span);
+                                    self.diag_mau(GAN_BAT_BIEN, key, *span, &[]);
                                 } else {
-                                    self.diag(MISMATCH, super::gan::GAN_TAM, *span);
+                                    self.diag_mau(MISMATCH, super::gan::K_GAN_TAM, *span, &[]);
                                 }
                             }
                         }
                         HExpr::Error { .. } => {}
-                        _ => self.diag(MISMATCH, super::gan::GAN_TAM, *span),
+                        _ => self.diag_mau(MISMATCH, super::gan::K_GAN_TAM, *span, &[]),
                     }
                 }
                 HStmt::If {
@@ -178,9 +174,7 @@ impl<'a> Checker<'a> {
     }
 }
 
-/// **ST-56b (VD-97)**: thông điệp gán **trường** của `let`/tham số.
-pub(crate) const GAN_TRUONG_LET: &str =
-    "không gán được trường của `let`/tham số — chỉ `var` mới gán được (§4.1)";
-/// Thông điệp gán **phần tử** của `let`/tham số.
-pub(crate) const GAN_PHAN_TU_LET: &str =
-    "chỉ gán được phần tử của `var` — `let`/tham số là bất biến (§4.1)";
+/// **ST-56b (VD-97)**: khoá mẫu thông điệp gán **trường** của `let`/tham số.
+pub(crate) const K_GAN_TRUONG_LET: &str = "t0292";
+/// Khoá mẫu thông điệp gán **phần tử** của `let`/tham số.
+pub(crate) const K_GAN_PHAN_TU_LET: &str = "t0291";

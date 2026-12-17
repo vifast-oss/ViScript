@@ -15,7 +15,7 @@ impl<'a> Checker<'a> {
     /// `VS0416` cho range không phải `int`.
     pub(super) fn kiem_in(&mut self, args: &[vis_hir::hir::HExpr], span: vis_syntax::Span) -> Type {
         if args.len() != 2 {
-            self.diag(ARG_COUNT, "toán tử `in` cần đúng hai vế", span);
+            self.diag_mau(ARG_COUNT, "t0134", span, &[]);
             return Type::Error;
         }
         let ta = self.kiem_expr(&args[0]);
@@ -37,13 +37,11 @@ impl<'a> Checker<'a> {
                 Some(Type::Int) | None => Type::Int,
                 Some(Type::Error) => return Type::Bool,
                 Some(other) => {
-                    self.diag(
+                    self.diag_mau(
                         RANGE_KHONG_INT,
-                        format!(
-                            "`in` chỉ hỗ trợ range `int`, được range `{}`",
-                            self.show(other)
-                        ),
+                        "t0135",
                         span,
+                        std::slice::from_ref(&(self.show(other)).to_string()),
                     );
                     return Type::Bool;
                 }
@@ -51,13 +49,11 @@ impl<'a> Checker<'a> {
             // Giá trị động (`dyn`): runtime phân xử theo `Value` (gương `flow.rs`).
             Type::DynTrait(_) => return Type::Bool,
             other => {
-                self.diag(
+                self.diag_mau(
                     TOAN_TU,
-                    format!(
-                        "toán tử `in` không hỗ trợ kiểu vế phải `{}` — cần `list`/`set`/`map`/`str`/`range`",
-                        self.show(other)
-                    ),
+                    "t0136",
                     span,
+                    std::slice::from_ref(&(self.show(other)).to_string()),
                 );
                 return Type::Bool;
             }
@@ -68,14 +64,11 @@ impl<'a> Checker<'a> {
         );
         let (pa, pw) = num::promote(&ta, &want, l_lit, false);
         if !self.same(&pa, &pw) {
-            self.diag(
+            self.diag_mau(
                 MISMATCH,
-                format!(
-                    "`in`: cần `{}` ở vế trái, được `{}`",
-                    self.show(&want),
-                    self.show(&ta)
-                ),
+                "t0137",
                 args[0].span(),
+                &[(self.show(&want)).to_string(), (self.show(&ta)).to_string()],
             );
         }
         Type::Bool
@@ -119,15 +112,15 @@ impl<'a> Checker<'a> {
                         // **ST-624 (VD-690)**: range không phải `int` là `VS0416`, thay vì câu
                         // “`float` và `float` không cùng kiểu/đơn vị” vô nghĩa.
                         if matches!(op, BinOp::Range | BinOp::RangeIncl) {
-                            self.diag(
+                            self.diag_mau(
                                 RANGE_KHONG_INT,
-                                format!(
-                                    "`{}` chỉ hỗ trợ `int`, được `{}` và `{}`",
-                                    op.text(),
-                                    self.show(l),
-                                    self.show(r)
-                                ),
+                                "t0138",
                                 span,
+                                &[
+                                    (op.text()).to_string(),
+                                    (self.show(l)).to_string(),
+                                    (self.show(r)).to_string(),
+                                ],
                             );
                             return Type::Error;
                         }
@@ -148,15 +141,15 @@ impl<'a> Checker<'a> {
                             ""
                         };
                         if l == r && !l.is_error_or_unknown() {
-                            self.diag(
+                            self.diag_mau(
                                 super::super::TOAN_TU,
-                                format!(
-                                    "toán tử `{}` không hỗ trợ kiểu `{}`{}",
-                                    op.text(),
-                                    self.show(l),
-                                    goi_y_float
-                                ),
+                                "t0139",
                                 span,
+                                &[
+                                    (op.text()).to_string(),
+                                    (self.show(l)).to_string(),
+                                    (goi_y_float).to_string(),
+                                ],
                             );
                         } else {
                             // **ST-612 (VD-679)**: `str + int` là lỗi phổ biến — gợi ý f-string/`str(x)`.
@@ -167,16 +160,16 @@ impl<'a> Checker<'a> {
                             } else {
                                 goi_y_float
                             };
-                            self.diag(
+                            self.diag_mau(
                                 super::super::TOAN_TU,
-                                format!(
-                                    "toán tử `{}`: `{}` và `{}` không cùng kiểu/đơn vị{}",
-                                    op.text(),
-                                    self.show(l),
-                                    self.show(r),
-                                    goi_y
-                                ),
+                                "t0140",
                                 span,
+                                &[
+                                    (op.text()).to_string(),
+                                    (self.show(l)).to_string(),
+                                    (self.show(r)).to_string(),
+                                    (goi_y).to_string(),
+                                ],
                             );
                         }
                         Type::Error
@@ -209,15 +202,16 @@ impl<'a> Checker<'a> {
             BinOp::Eq | BinOp::Ne => {
                 // **ST-72 (VD-106 (1))**: `cap` là quyền — **không** so sánh được.
                 if la_cap(l) || la_cap(r) {
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!("`cap` không so sánh được (`{}`)", self.show(l)),
+                        "t0141",
                         span,
+                        std::slice::from_ref(&(self.show(l)).to_string()),
                     );
                     return Type::Bool;
                 }
                 if matches!(l, Type::Fn(..)) || matches!(r, Type::Fn(..)) {
-                    self.diag(MISMATCH, "không so sánh được hàm (VD-43 #4)", span);
+                    self.diag_mau(MISMATCH, "t0142", span, &[]);
                     return Type::Bool;
                 }
                 if is_percent_float(l, r) {
@@ -267,21 +261,23 @@ impl<'a> Checker<'a> {
                 let (a, b) = num::promote(l, r, l_lit, r_lit);
                 if !self.same(&a, &b) {
                     let goi_y = self.goi_y_option(&a, &b, true);
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!(
-                            "so sánh thứ tự cần cùng kiểu sắp được: `{}` và `{}`{goi_y}",
-                            self.show(l),
-                            self.show(r)
-                        ),
+                        "t0143",
                         span,
+                        &[
+                            (self.show(l)).to_string(),
+                            (self.show(r)).to_string(),
+                            (goi_y).to_string(),
+                        ],
                     );
                 } else if !num::ordered(&a) {
                     // **ST-625 (VD-691)**: cùng kiểu nhưng không sắp được (vd `bool`) ⇒ câu rõ.
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!("so sánh thứ tự không hỗ trợ `{}`", self.show(&a)),
+                        "t0144",
                         span,
+                        std::slice::from_ref(&(self.show(&a)).to_string()),
                     );
                 }
                 Type::Bool
@@ -290,15 +286,15 @@ impl<'a> Checker<'a> {
                 if !matches!(l, Type::Bool | Type::Error | Type::Unknown)
                     || !matches!(r, Type::Bool | Type::Error | Type::Unknown)
                 {
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!(
-                            "`{}` cần `bool`, được `{}` và `{}`",
-                            op.text(),
-                            self.show(l),
-                            self.show(r)
-                        ),
+                        "t0145",
                         span,
+                        &[
+                            (op.text()).to_string(),
+                            (self.show(l)).to_string(),
+                            (self.show(r)).to_string(),
+                        ],
                     );
                 }
                 // **ST-530b (#251)**: vế `Unknown` ⇒ kết quả `Unknown` (không rửa `bool`).
@@ -318,10 +314,11 @@ impl<'a> Checker<'a> {
                     } else {
                         // **ST-817b**: pipe luôn chèn 1 đối số ⇒ hàm 0 đối số cũng là
                         // `VS0401` tĩnh (trước đây lọt rồi trap `VS0501` lúc chạy).
-                        self.diag(
+                        self.diag_mau(
                             ARG_COUNT,
-                            format!("`|>` cần hàm **một** đối số, hàm này nhận {}", params.len()),
+                            "t0146",
                             span,
+                            std::slice::from_ref(&(params.len()).to_string()),
                         );
                     }
                     (**ret).clone()
@@ -329,10 +326,11 @@ impl<'a> Checker<'a> {
                 Type::Error => Type::Error,
                 Type::Unknown => Type::Unknown,
                 other => {
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!("`|>` cần hàm ở vế phải, được `{}`", self.show(other)),
+                        "t0147",
                         span,
+                        std::slice::from_ref(&(self.show(other)).to_string()),
                     );
                     Type::Error
                 }

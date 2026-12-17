@@ -91,13 +91,11 @@ pub(super) fn kiem_expr_spec(
 ) {
     let t = c.kiem_expr(expr);
     if !matches!(t, Type::Int | Type::Float | Type::Str | Type::Error) {
-        c.diag(
+        c.diag_mau(
             super::super::MISMATCH,
-            format!(
-                "`{{…:{spec}}}` chỉ định dạng được `int`/`float`/`str`, được `{}`",
-                c.show(&t)
-            ),
+            "t0188",
             expr.span(),
+            &[(spec).to_string(), (c.show(&t)).to_string()],
         );
     }
     // **ST-784 giữ nguyên**: spec chỉ toàn chữ số trên **literal chuỗi** gần như chắc chắn là
@@ -108,29 +106,30 @@ pub(super) fn kiem_expr_spec(
             vis_hir::hir::HExpr::Lit { lit, .. } if lit.kind == vis_hir::hir::LitKind::Str
         )
     {
-        c.diag(
+        c.diag_mau(
             super::super::MISMATCH,
-            format!(
-                "format spec `{spec}` chưa hỗ trợ — nếu muốn in JSON, dùng `{{{{`/`}}}}` cho ngoặc nhọn hoặc chuỗi thô r\"\"\"…\"\"\""
-            ),
+            "t0189",
             expr.span(),
+            std::slice::from_ref(&(spec).to_string()),
         );
         return;
     }
     match vis_hir::fmt_spec::parse(spec) {
         Ok(sp) => {
             if sp.radix.is_some() && !matches!(t, Type::Int | Type::Error) {
-                c.diag(
+                c.diag_mau(
                     super::super::MISMATCH,
-                    format!("format spec `{spec}`: cơ số `x/X/b/o` chỉ dùng cho `int`"),
+                    "t0190",
                     expr.span(),
+                    std::slice::from_ref(&(spec).to_string()),
                 );
             }
             if sp.comma && !matches!(t, Type::Int | Type::Error) {
-                c.diag(
+                c.diag_mau(
                     super::super::MISMATCH,
-                    format!("format spec `{spec}`: dấu `,` (phân tách nghìn) chỉ dùng cho `int`"),
+                    "t0191",
                     expr.span(),
+                    std::slice::from_ref(&(spec).to_string()),
                 );
             }
         }
@@ -147,12 +146,11 @@ pub(super) fn kiem_expr_spec(
             } else {
                 ""
             };
-            c.diag(
+            c.diag_mau(
                 super::super::MISMATCH,
-                format!(
-                    "format spec `{spec}` chưa hỗ trợ — {e}; dùng `.N`, `width`/căn (`>8`, `^8`), `0`, `,`, `x/X/b/o`{goi_y}"
-                ),
+                "t0192",
                 expr.span(),
+                &[(spec).to_string(), (e).to_string(), (goi_y).to_string()],
             );
         }
     }
@@ -193,10 +191,11 @@ pub(super) fn kiem_index_opt(
         Type::Error => Type::Error,
         other => {
             let o = other.clone();
-            c.diag(
+            c.diag_mau(
                 super::super::MISMATCH,
-                format!("`xs[i]?` cần `list`/`map`/`bytes`, được `{}`", c.show(&o)),
+                "t0193",
                 span,
+                std::slice::from_ref(&(c.show(&o)).to_string()),
             );
             Type::Error
         }
@@ -219,15 +218,15 @@ pub(super) fn kiem_try(
             if c.try_hop_le(true) {
                 (*inner).clone()
             } else {
-                c.diag(
+                c.diag_mau(
                     super::super::MISMATCH,
-                    format!(
-                        "`?` trên `{}` chỉ dùng được khi hàm trả `{}?`, hàm này trả `{}` (§4.4)",
-                        c.show(&Type::Opt(inner.clone())),
-                        c.show(&inner),
-                        c.show(&c.ham_tra())
-                    ),
+                    "t0194",
                     span,
+                    &[
+                        (c.show(&Type::Opt(inner.clone()))).to_string(),
+                        (c.show(&inner)).to_string(),
+                        (c.show(&c.ham_tra())).to_string(),
+                    ],
                 );
                 Type::Error
             }
@@ -236,23 +235,22 @@ pub(super) fn kiem_try(
             if c.try_hop_le(false) {
                 (*inner).clone()
             } else {
-                c.diag(
+                c.diag_mau(
                     super::super::MISMATCH,
-                    format!(
-                        "`?` trên `Result` chỉ dùng được khi hàm trả `Result[…, …]`, hàm này trả `{}` (§4.4)",
-                        c.show(&c.ham_tra())
-                    ),
+                    "t0195",
                     span,
+                    &[(c.show(&c.ham_tra())).to_string()],
                 );
                 Type::Error
             }
         }
         Type::Error => Type::Error,
         other => {
-            c.diag(
+            c.diag_mau(
                 super::super::MISMATCH,
-                format!("`?` chỉ dùng cho `T?`/`Result`, được `{}`", c.show(&other)),
+                "t0196",
                 span,
+                std::slice::from_ref(&(c.show(&other)).to_string()),
             );
             Type::Error
         }
@@ -336,10 +334,16 @@ pub(crate) fn kiem_std_method(
             ("str.find", 2) => " — gợi ý: cắt trước bằng `str.slice` rồi `find`",
             _ => "",
         };
-        c.diag(
+        c.diag_mau(
             super::super::ARG_COUNT,
-            format!("`{full}` cần {can} đối số, được {}{goi_y}", args.len()),
+            "t0197",
             span,
+            &[
+                (full).to_string(),
+                (can).to_string(),
+                (args.len()).to_string(),
+                (goi_y).to_string(),
+            ],
         );
     }
     for (i, a) in args.iter().enumerate() {
@@ -397,14 +401,15 @@ pub(super) fn hop_ve_literal(
     let a_opt = acc.is_opt();
     let t_opt = t.is_opt();
     if a_opt != t_opt {
-        c.diag(
+        c.diag_mau(
             super::super::MISMATCH,
-            format!(
-                "{what}: không trộn `Option` và giá trị thường (`{}` và `{}`) — bọc `Some(…)` cho đồng nhất",
-                c.show(acc),
-                c.show(t)
-            ),
+            "t0198",
             e.span(),
+            &[
+                (what).to_string(),
+                (c.show(acc)).to_string(),
+                (c.show(t)).to_string(),
+            ],
         );
         return;
     }
@@ -565,10 +570,15 @@ pub(super) fn kiem_builtin_sig(
         tys.push(c.kiem_expr(a));
     }
     if tys.len() != sig.so_doi() {
-        c.diag(
+        c.diag_mau(
             super::super::ARG_COUNT,
-            format!("`{name}` cần {} đối số, được {}", sig.so_doi(), tys.len()),
+            "t0199",
             span,
+            &[
+                (name).to_string(),
+                (sig.so_doi()).to_string(),
+                (tys.len()).to_string(),
+            ],
         );
         return Some(sig.ret.sang_type());
     }
@@ -580,10 +590,11 @@ pub(super) fn kiem_builtin_sig(
             _ => false,
         };
         if !matches!(t, Type::Str | Type::Error) && !la_error {
-            c.diag(
+            c.diag_mau(
                 super::super::MISMATCH,
-                format!("`{name}` cần `str` hoặc `Error`, được `{}`", c.show(t)),
+                "t0200",
                 args[0].span(),
+                &[(name).to_string(), (c.show(t)).to_string()],
             );
         }
     }
@@ -628,14 +639,11 @@ pub(super) fn kiem_truong_ban_ghi(
     if let Some(def) = c.types.rec(*id).cloned() {
         for f in &def.fields {
             if !f.has_default && !fields.iter().any(|(n, _)| n == &f.name) {
-                c.diag(
+                c.diag_mau(
                     super::super::MISMATCH,
-                    format!(
-                        "thiếu trường bắt buộc `{}` của bản ghi `{}`",
-                        f.name,
-                        c.show(ty)
-                    ),
+                    "t0132",
                     f.span,
+                    &[(f.name).to_string(), (c.show(ty)).to_string()],
                 );
             }
         }
@@ -725,13 +733,11 @@ pub(super) fn kiem_goi_ban_ghi(
     span: vis_syntax::Span,
 ) {
     if !args.is_empty() {
-        c.diag(
+        c.diag_mau(
             super::super::MISMATCH,
-            format!(
-                "dựng bản ghi `{}` cần trường có tên — không nhận đối số vị trí (VD-260)",
-                c.show(&Type::Record(id))
-            ),
+            "t0201",
             span,
+            &[(c.show(&Type::Record(id))).to_string()],
         );
         for a in args {
             let _ = c.kiem_expr(a);
@@ -742,19 +748,21 @@ pub(super) fn kiem_goi_ban_ghi(
                 let want = f.ty.clone();
                 c.coerce(&at, &want, a.span(), "trường bản ghi");
             } else {
-                c.diag(
+                c.diag_mau(
                     super::super::NO_FIELD,
-                    format!("bản ghi không có trường `{n}`"),
+                    "t0016",
                     a.span(),
+                    std::slice::from_ref(&(n).to_string()),
                 );
             }
         }
     } else if named.is_empty() {
         let ten = c.show(&Type::Record(id));
-        c.diag(
+        c.diag_mau(
             super::super::MISMATCH,
-            format!("dựng bản ghi `{ten}` thiếu trường — cần `{ten}(trường: giá trị, …)` (VD-260)"),
+            "t0202",
             span,
+            std::slice::from_ref(&(ten).to_string()),
         );
     } else {
         kiem_truong_ban_ghi(c, named, &Type::Record(id));
@@ -770,10 +778,11 @@ pub(super) fn kiem_with_trung(
     let mut da_thay: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
     for (n, _) in fields {
         if !da_thay.insert(n.as_str()) {
-            c.diag(
+            c.diag_mau(
                 super::super::MISMATCH,
-                format!("`with`: trường `{n}` xuất hiện nhiều lần (VD-260)"),
+                "t0203",
                 span,
+                std::slice::from_ref(&(n).to_string()),
             );
         }
     }

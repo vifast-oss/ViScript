@@ -17,13 +17,11 @@ impl<'a> Checker<'a> {
         let et = self.resolve_ann(elem, span);
         let ct = self.kiem_expr(cap);
         if !matches!(ct, Type::Int | Type::Error) {
-            self.diag(
+            self.diag_mau(
                 MISMATCH,
-                format!(
-                    "`chan[T](n)`: `n` phải `int` (dung lượng), được `{}`",
-                    self.show(&ct)
-                ),
+                "t0185",
                 cap.span(),
+                std::slice::from_ref(&(self.show(&ct)).to_string()),
             );
         }
         Type::TypeRef {
@@ -76,25 +74,21 @@ impl<'a> Checker<'a> {
                 Type::TypeRef { name: n, args: a } if n == "Chan" && a.len() == 1 => a[0].clone(),
                 Type::Error => Type::Error,
                 other => {
-                    self.diag(
+                    self.diag_mau(
                         MISMATCH,
-                        format!(
-                            "`{name}`: đối số 1 phải `list[Chan[T]]`, được `list[{}]`",
-                            self.show(other)
-                        ),
+                        "t0186",
                         span,
+                        &[(name).to_string(), (self.show(other)).to_string()],
                     );
                     Type::Error
                 }
             },
             Some(other) => {
-                self.diag(
+                self.diag_mau(
                     MISMATCH,
-                    format!(
-                        "`{name}`: đối số 1 phải `list[Chan[T]]`, được `{}`",
-                        self.show(other)
-                    ),
+                    "t0187",
                     span,
+                    &[(name).to_string(), (self.show(other)).to_string()],
                 );
                 Type::Error
             }

@@ -14,9 +14,10 @@ impl<'a> Parser<'a> {
         let mut segs: Vec<String> = Vec::new();
         loop {
             if !(self.at_kind(Kind::Ident) || self.at_kind(Kind::Word)) {
-                return Err(
-                    self.err_here(format!("mong tên biến sau `$`, thật `{}`", self.tok().text))
-                );
+                return Err(self.err_here_mau(
+                    "t0450",
+                    std::slice::from_ref(&(self.tok().text).to_string()),
+                ));
             }
             segs.push(self.tok().text.clone());
             elems.push(self.bump());
@@ -52,7 +53,7 @@ impl<'a> Parser<'a> {
             // **ST-49**: newline **không** kết thúc nhóm — `( 1 +\n 1 )` và
             // `( ls … |\n where … )` là **một** nhóm (tầng hạ đổi newline thành dấu cách).
             if t.kind == Kind::Eof {
-                return Err(self.err_here("thiếu `)` đóng nhóm"));
+                return Err(self.err_here_mau("t0451", &[]));
             }
             if t.is_punct("(") {
                 depth += 1;
@@ -88,7 +89,7 @@ impl<'a> Parser<'a> {
         let inner = match sub.cst.sexp_expr() {
             Some(x) => x,
             None if slice.is_empty() => "()".to_string(),
-            None => return Err(self.err_here("`( … )` không phải một biểu thức")),
+            None => return Err(self.err_here_mau("t0452", &[])),
         };
         let node = self.node(NodeKind::CmdGroup, elems);
         Ok((Elem::Node(Box::new(node)), format!("(group {inner})")))

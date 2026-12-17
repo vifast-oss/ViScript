@@ -104,12 +104,8 @@ pub(crate) fn lower_than(
         .max(if dong.is_empty() { 0 } else { dong.len() });
     let node = pipes.first().cloned();
     if so > 1 {
-        let msg = if la_than {
-            "thân `cmd`: đúng **một** pipeline lệnh (nhiều pipeline chưa hỗ trợ)"
-        } else {
-            "trong `( … )`: nhóm chỉ hạ được **một** pipeline lệnh"
-        };
-        l.diag(&vis_diag::SYNTAX_CODES[0], msg, span);
+        let key = if la_than { "t0296" } else { "t0297" };
+        l.diag_mau(&vis_diag::SYNTAX_CODES[0], key, span, &[]);
         return ThanOut {
             expr: None,
             ty: Type::Error,
@@ -117,12 +113,8 @@ pub(crate) fn lower_than(
         };
     }
     let Some(node) = node else {
-        let msg = if la_than {
-            "thân `cmd`: không thấy pipeline lệnh"
-        } else {
-            "trong `( … )`: không phải biểu thức hay pipeline lệnh"
-        };
-        l.diag(&vis_diag::SYNTAX_CODES[0], msg, span);
+        let key = if la_than { "t0298" } else { "t0299" };
+        l.diag_mau(&vis_diag::SYNTAX_CODES[0], key, span, &[]);
         return ThanOut {
             expr: None,
             ty: Type::Error,
@@ -297,20 +289,12 @@ impl<'a> super::Lowerer<'a> {
                 continue;
             }
             if t.kieu == crate::lower::khai::KieuThan::Mixed {
-                self.diag(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "thân `cmd`: lẫn biểu thức **script** và **lệnh** — chọn một kiểu (biểu thức, hoặc                      đúng một pipeline lệnh)",
-                    span,
-                );
+                self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0050", span, &[]);
                 dat_loi(self, t);
                 continue;
             }
             if t.dong.is_empty() {
-                self.diag(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "thân `cmd` rỗng — cần biểu thức script hoặc **một pipeline lệnh**",
-                    span,
-                );
+                self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0051", span, &[]);
                 dat_loi(self, t);
                 continue;
             }
@@ -403,11 +387,7 @@ impl<'a> super::Lowerer<'a> {
             i += 1;
         }
         if i == 0 || i >= t.dong.len() {
-            self.diag(
-                &vis_diag::SYNTAX_CODES[0],
-                "thân `cmd`: không tách được vùng khai báo và pipeline cuối",
-                span,
-            );
+            self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0052", span, &[]);
             return;
         }
         let off: usize = t.dong[..i].iter().map(|l| l.len() + 1).sum();
@@ -418,11 +398,7 @@ impl<'a> super::Lowerer<'a> {
         let (khai, lenh) = match (khai, lenh) {
             (Some(a), Some(b)) => (a, b),
             _ => {
-                self.diag(
-                    &vis_diag::SYNTAX_CODES[0],
-                    "thân `cmd`: khai báo/pipeline cuối không parse được",
-                    span,
-                );
+                self.diag_mau(&vis_diag::SYNTAX_CODES[0], "t0053", span, &[]);
                 return;
             }
         };

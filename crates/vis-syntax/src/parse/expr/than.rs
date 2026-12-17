@@ -62,9 +62,7 @@ impl<'a> Parser<'a> {
                 elems.push(Elem::Node(Box::new(idx)));
                 // **R9 (VD-178)**: gợi ý cho mẫu `s[a:b]` (str không cắt).
                 if self.at_punct(":") {
-                    return Err(self.err_here(
-                        "không cắt được bằng `s[a:b]` — gợi ý: dùng `s.split(...)`/`s.chars()` hoặc `list.take/drop`",
-                    ));
+                    return Err(self.err_here_mau("t0426", &[]));
                 }
                 elems.push(self.expect_punct("]")?);
                 base = self.node(NodeKind::Index, elems);
@@ -80,7 +78,7 @@ impl<'a> Parser<'a> {
                 let mut elems = vec![Elem::Node(Box::new(base))];
                 elems.push(self.bump());
                 if self.tok().kind != Kind::Ident {
-                    return Err(self.err_here("`with` phải có ít nhất một trường `ten: giá_trị`"));
+                    return Err(self.err_here_mau("t0427", &[]));
                 }
                 while self.tok().kind == Kind::Ident {
                     let mut f = vec![self.bump()];
@@ -90,9 +88,7 @@ impl<'a> Parser<'a> {
                         if self.tok().kind == Kind::Ident {
                             f.push(self.bump());
                         } else {
-                            return Err(
-                                self.err_here("`with` cần tên trường sau dấu `.` (`b.c: giá_trị`)")
-                            );
+                            return Err(self.err_here_mau("t0428", &[]));
                         }
                     }
                     f.push(self.expect_punct(":")?);
@@ -171,9 +167,7 @@ impl<'a> Parser<'a> {
                 elems.push(Elem::Node(Box::new(self.node(NodeKind::NamedArg, na))));
             } else {
                 if seen_named {
-                    return Err(self.err_here(
-                        "tham số có tên phải đứng **sau** tham số vị trí (A.3: `positional_args? named_args?`)",
-                    ));
+                    return Err(self.err_here_mau("t0429", &[]));
                 }
                 let a = self.expr()?;
                 elems.push(Elem::Node(Box::new(a)));

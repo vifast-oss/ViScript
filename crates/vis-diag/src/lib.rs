@@ -25,7 +25,10 @@ pub use books::{
 };
 pub use codes::{code, Code, Lang, Severity};
 pub use explain::{explain_help, long_help, long_labels, severity_label, ExplainHelp, LongHelp};
-pub use msg::{render as render_msg, render_chi_tiet, MsgId, ALL_MSG_IDS};
+pub use msg::{
+    catalog_co_du_ngu, catalog_id, catalog_keys, catalog_vi, msg_catalog_vi, render as render_msg,
+    render_chi_tiet, MsgId, ALL_MSG_IDS,
+};
 pub use render::{render, Diag, DiagLine};
 pub use tra_cuu::{lookup, lookup_str, next_block, next_code_in_block};
 

@@ -83,6 +83,7 @@ fn st1215_all_msg_ids_khop_so_va_taskfailed_giu_chi_tiet() {
             MsgId::CallbackReturn => 42,
             MsgId::TooManyElements => 43,
             MsgId::PercentOverflow => 44,
+            MsgId::Catalog(_) => 45,
         }
     };
     assert_eq!(ALL_MSG_IDS.len(), 45);
