@@ -9,7 +9,7 @@ use crate::codes::{OVERFLOW, RT};
 use vis_core::trap::Abort;
 use vis_core::value::{Value, VisMap};
 
-use crate::stdlib::helper::chung::ten_kieu;
+use crate::stdlib::helper::chung::{loi, ten_kieu};
 use crate::stdlib::helper::{chuan_hoa_chi_so, MAX_LIST_ELEMS, MAX_STR_BYTES};
 
 mod opt;
@@ -427,8 +427,7 @@ fn list_method(
                 total = total.saturating_add(p.len());
             }
             if total > MAX_STR_BYTES {
-                return Err(trap(
-                    RT,
+                return Err(loi(
                     format!("`join`: kết quả quá lớn ({total} byte > 10^7)"),
                     span,
                 ));
@@ -498,8 +497,7 @@ fn str_method(
                 s.to_lowercase()
             };
             if out.len() > MAX_STR_BYTES {
-                return Err(trap(
-                    RT,
+                return Err(loi(
                     format!("`{name}`: kết quả quá lớn ({} byte > 10^7)", out.len()),
                     span,
                 ));
