@@ -13354,7 +13354,11 @@
     "api_codes": 59,
     "fixes": "str.repeat rỗng/32-bit; csv.encode_records sai kiểu Err; tag proc.spawn_with; sqlite.transaction db_in_transaction lỗi/lồng; usize::try_from list/csv/bytes/method/stream/goi; PowerShell completion; 9 catalog placeholders",
     "tests": "vis-runtime --lib 411/411; vis-diag 22+17 test PASS; cli_it help_cli completion PASS; fixtures/state-check/docs-check/web-sync/report-check",
-    "gate_final": "PASS /home/ps/vislogs/gate-st1251-final.log"
+    "gate_final": "PASS /home/ps/vislogs/gate-st1251-final.log",
+    "vis_diff_100k": "lech=0, tong=100000, chay=94611, seed=3523158054, 80.7s; log /home/ps/vislogs/visdiff-st1251.log sha256 2c2ca6c4…",
+    "wasi_check": "cargo check --target wasm32-wasip1 -p vis-runtime PASS",
+    "wasi_suite": "30/30 PASS runtime=node; log /home/ps/vislogs/wasi-suite-st1251.log",
+    "wasi_sem": "390/390 pass, coverage 100%, excluded 176; log /home/ps/vislogs/wasi-sem-st1251.log"
   },
   "blocked": []
 }

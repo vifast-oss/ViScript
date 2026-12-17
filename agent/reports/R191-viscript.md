@@ -64,9 +64,12 @@ lệnh/gợi ý sai cờ; 9 mẫu catalog Tier-1 lọt placeholder tiếng Việ
 - `./bin/vis-state-check`, `./bin/vis-docs-check --root .`, `python3 test/web-sync-check.py`,
   `python3 test/report/check_report.py --all`: **OK/PASS**.
 - `./vis-dev gate --fast`: **PASS** (log `/home/ps/vislogs/gate-st1251-final.log`).
-- Chưa chạy lại WASI runtime suite/soak trong lát này (không đổi VBC1/API; code dùng
-  `usize::try_from` chuẩn, đã bổ sung test biên trên host 64-bit; chạy WASI đầy đủ khi mở Pha
-  Phát hành).
+- `VIS_DIFF_N=100000 ./bin/vis-diff`: **lech=0** (`tong=100000`, `chay=94611`, seed
+  `3523158054`, 80,7 s; log `/home/ps/vislogs/visdiff-st1251.log`, sha256 `2c2ca6c4…`).
+- WASI/wasm32: `cargo check --target wasm32-wasip1 -p vis-runtime`: **PASS**;
+  `bin/vis-wasm-suite --build --runtime node`: **30/30 PASS**
+  (`/home/ps/vislogs/wasi-suite-st1251.log`); `bin/vis-wasm-sem --runtime node`: **390/390
+  pass, coverage 100%** (`/home/ps/vislogs/wasi-sem-st1251.log`).
 
 ## 4. Thay đổi hành vi thấy được
 
