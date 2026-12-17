@@ -541,7 +541,8 @@ fn lenh_keygen(args: &[String]) -> Result<(), String> {
     let pub_hex = pkg_sig::hex_ma(&pub_k);
     let sec_p = dir.join("ed25519.key");
     let pub_p = dir.join("ed25519.pub");
-    if sec_p.exists() || pub_p.exists() {
+    // **ST-1263**: `symlink_metadata` bắt cả symlink treo (exists() theo đích sẽ bỏ sót).
+    if std::fs::symlink_metadata(&sec_p).is_ok() || std::fs::symlink_metadata(&pub_p).is_ok() {
         return Err(format!(
             "{}: khoá đã tồn tại trong `{}` — không ghi đè",
             vis_diag::code(708),
@@ -551,8 +552,13 @@ fn lenh_keygen(args: &[String]) -> Result<(), String> {
     // **ST-1234 (rá soát)**: ghi khoá mới độc quyền qua helper fsio chung (secret 0600).
     vis_core::host::fsio::ghi_tep_moi_voi_quyen(&sec_p, &secret, Some(0o600))
         .map_err(|e| format!("không ghi được `{}`: {e}", sec_p.display()))?;
-    vis_core::host::fsio::ghi_tep_moi_voi_quyen(&pub_p, format!("{pub_hex}\n").as_bytes(), None)
-        .map_err(|e| format!("không ghi được `{}`: {e}", pub_p.display()))?;
+    if let Err(e) =
+        vis_core::host::fsio::ghi_tep_moi_voi_quyen(&pub_p, format!("{pub_hex}\n").as_bytes(), None)
+    {
+        // Không để lại khoá bí mật mồ côi nếu ghi public thất bại.
+        let _ = std::fs::remove_file(&sec_p);
+        return Err(format!("không ghi được `{}`: {e}", pub_p.display()));
+    }
     println!("đã sinh khoá Ed25519 trong {}", dir.display());
     println!("public key: {pub_hex}");
     println!("secret: {}", sec_p.display());

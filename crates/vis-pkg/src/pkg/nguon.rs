@@ -336,7 +336,12 @@ impl<'a> Catalog<'a> {
                             }
                             let source = format!("registry+{base}");
                             match self.ban_tu_thu_muc(&vd, ten, nguon.clone(), source, base) {
-                                Ok(b) => ds.push(b),
+                                Ok(b) => {
+                                    // **ST-1263**: registry thư mục cũng phải tuân thủ
+                                    // `--require-sig`/khoá tin cậy như sparse/HTTPS.
+                                    super::sparse::kiem_ky(self, base, &b)?;
+                                    ds.push(b);
+                                }
                                 Err(e) => loi.push(e),
                             }
                         }
@@ -376,6 +381,7 @@ impl<'a> Catalog<'a> {
                 }
                 if let Some(dir) = &m.vi_tri {
                     if dir.join("vis.toml").is_file() {
+                        super::sparse::kiem_ky(self, base, m)?;
                         let g = GoiNoiDung::tu_thu_muc(dir, Some(&m.entry))?;
                         return Ok(g);
                     }

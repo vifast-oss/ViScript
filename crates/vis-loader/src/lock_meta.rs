@@ -65,7 +65,8 @@ pub fn la_hex64(s: &str) -> bool {
 /// `..`/tên khác) hoặc tên thiết bị (`CON`, `NUL`, `COM1`, `LPT9`…). Kiểm vô điều kiện để
 /// gói di động an toàn cả khi giải nén/đọc trên Windows.
 fn seg_windows_nguy_hiem(seg: &str) -> bool {
-    if seg.ends_with(' ') || seg.ends_with('.') {
+    // **ST-1263**: `:` là ổ đĩa (C:/...) hoặc alternate data stream trên Windows.
+    if seg.contains(':') || seg.ends_with(' ') || seg.ends_with('.') {
         return true;
     }
     let stem = seg.split('.').next().unwrap_or("").trim_end();

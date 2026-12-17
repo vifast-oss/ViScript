@@ -387,30 +387,42 @@ pub(super) fn lenh_publish(args: &[String]) -> Result<(), String> {
     }
     let mut versions: Vec<(Version, Value)> = Vec::new();
     if let Some(text) = doc_index_cu(&idx_p)? {
-        let Value::Map(kv) = decode(&text).map_err(|e| {
+        let hong = |msg: String| {
             format!(
-                "{}: Sparse Index `{}` hỏng ({e}) — không ghi đè mất lịch sử",
+                "{}: Sparse Index `{}` hỏng ({msg}) — không ghi đè mất lịch sử",
                 vis_diag::code(706),
                 idx_p.display()
             )
-        })?
-        else {
+        };
+        let Value::Map(kv) = decode(&text).map_err(|e| hong(e.to_string()))? else {
             return Err(format!(
                 "{}: Sparse Index `{}` không phải object",
                 vis_diag::code(706),
                 idx_p.display()
             ));
         };
-        if let Some(Value::List(ds)) = vis_loader::lock_meta::lay(kv.as_slice(), "versions") {
-            for it in ds.iter() {
-                if let Value::Map(ik) = it {
-                    if let Some(vs) = vis_loader::lock_meta::lay_chuoi(ik.as_slice(), "version") {
-                        if let Ok(ver) = Version::parse(&vs) {
-                            versions.push((ver, it.clone()));
-                        }
-                    }
-                }
-            }
+        match vis_loader::lock_meta::lay(kv.as_slice(), "format") {
+            Some(Value::Str(f)) if f == "vispkg-sparse2" => {}
+            _ => return Err(hong("format phải vispkg-sparse2".to_string())),
+        }
+        match vis_loader::lock_meta::lay(kv.as_slice(), "name") {
+            Some(Value::Str(n)) if n == &dg.name => {}
+            _ => return Err(hong("name lệch gói đang publish".to_string())),
+        }
+        let Some(Value::List(ds)) = vis_loader::lock_meta::lay(kv.as_slice(), "versions") else {
+            return Err(hong("thiếu mảng versions".to_string()));
+        };
+        for it in ds.iter() {
+            let Value::Map(ik) = it else {
+                return Err(hong("mục versions phải là object".to_string()));
+            };
+            let Some(vs) = vis_loader::lock_meta::lay_chuoi(ik.as_slice(), "version") else {
+                return Err(hong("mục versions thiếu version".to_string()));
+            };
+            let Ok(ver) = Version::parse(&vs) else {
+                return Err(hong(format!("version `{vs}` không hợp lệ")));
+            };
+            versions.push((ver, it.clone()));
         }
     }
     let ver_new = Version::parse(&dg.version).map_err(|e| format!("version: {e}"))?;

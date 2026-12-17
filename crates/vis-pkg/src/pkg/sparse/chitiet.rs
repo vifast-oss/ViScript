@@ -168,13 +168,30 @@ pub fn la_loopback(base: &str) -> bool {
     };
     let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
     let host_port = authority.rsplit('@').next().unwrap_or(authority);
+    // **ST-1263**: authority dạng `[ipv6]` chỉ được có đuôi rỗng hoặc `:port` hợp lệ;
+    // không nuốt hậu tố lạ (`[::1].evil`, `[::1]garbage`). Port ngoài ngoặc cũng phải số.
     let host = if let Some(sau) = host_port.strip_prefix('[') {
         match sau.split_once(']') {
-            Some((h, _)) => h,
+            Some((h, duoi)) => {
+                if !duoi.is_empty() {
+                    let Some(port) = duoi.strip_prefix(':') else {
+                        return false;
+                    };
+                    if vis_core::parse::so::parse_u16(port).is_none() {
+                        return false;
+                    }
+                }
+                h
+            }
             None => return false,
         }
+    } else if let Some((h, port)) = host_port.split_once(':') {
+        if vis_core::parse::so::parse_u16(port).is_none() {
+            return false;
+        }
+        h
     } else {
-        host_port.split(':').next().unwrap_or("")
+        host_port
     };
     if host.eq_ignore_ascii_case("localhost") || host.eq_ignore_ascii_case("::1") {
         return true;

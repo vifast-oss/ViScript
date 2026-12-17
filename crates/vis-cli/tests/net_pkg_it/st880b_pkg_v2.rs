@@ -741,6 +741,25 @@ fn remove_rollback_khi_giai_lai_loi_va_keygen_khong_ghi_de() {
     let (c, _o, e) = vis(&pkg, &["pkg", "keygen", "-o", "keys"]);
     assert_eq!(c, 2, "{e}");
     assert!(e.contains("không ghi đè"), "{e}");
+    #[cfg(unix)]
+    {
+        let sym_dir = d.join("keys-sym");
+        std::fs::create_dir_all(&sym_dir).unwrap();
+        std::os::unix::fs::symlink("khong-ton-tai", sym_dir.join("ed25519.pub")).unwrap();
+        let (c, _o, e) = vis(&pkg, &["pkg", "keygen", "-o", sym_dir.to_str().unwrap()]);
+        assert_eq!(c, 2, "symlink treo phải bị từ chối: {e}");
+        assert!(e.contains("không ghi đè"), "{e}");
+        assert!(
+            std::fs::symlink_metadata(sym_dir.join("ed25519.key")).is_err(),
+            "không được để lại khoá bí mật mồ côi"
+        );
+        assert!(
+            std::fs::symlink_metadata(sym_dir.join("ed25519.pub"))
+                .map(|m| m.file_type().is_symlink())
+                .unwrap_or(false),
+            "symlink gốc phải nguyên vẹn"
+        );
+    }
     let reg = d.join("reg");
     let (c, o, e) = vis(
         &pkg,
@@ -1390,4 +1409,43 @@ fn st1109_add_remove_tu_choi_vis_lock_khong_phai_tep_thuong() {
     );
     let _ = std::fs::remove_dir_all(&d);
     let _ = std::fs::remove_dir_all(&d0);
+}
+
+/// **ST-1263** — publish với index cũ hỏng cấu trúc phải fail-closed, không ghi đè index.
+#[test]
+fn st1263_publish_index_hong_khong_ghi_de() {
+    let d = tmp_dir("pub-hong");
+    let pkg = d.join("pkg");
+    ghi(
+        &pkg.join("vis.toml"),
+        "[package]\nname = \"foo\"\nversion = \"1.0.0\"\nentry = \"src/lib.vis\"\ninclude = [\"src/**\", \"vis.toml\"]\n",
+    );
+    ghi(&pkg.join("src/lib.vis"), "pub fn so() -> int:\n    1\n");
+    let reg = d.join("reg");
+    let (c, o, e) = vis(
+        &pkg,
+        &["pkg", "publish", "--registry", reg.to_str().unwrap()],
+    );
+    assert_eq!(c, 0, "{o}{e}");
+    let idx_p = reg.join("index/3/f/foo.json");
+    let index_hong = "{\"format\":\"vispkg-sparse2\",\"name\":\"foo\",\"versions\":\"oops\"}\n";
+    std::fs::write(&idx_p, index_hong).unwrap();
+    ghi(
+        &pkg.join("vis.toml"),
+        "[package]\nname = \"foo\"\nversion = \"1.0.1\"\nentry = \"src/lib.vis\"\ninclude = [\"src/**\", \"vis.toml\"]\n",
+    );
+    let (c, o, e) = vis(
+        &pkg,
+        &["pkg", "publish", "--registry", reg.to_str().unwrap()],
+    );
+    let all = format!("{o}{e}");
+    assert_eq!(c, 2, "{all}");
+    assert!(all.contains("không ghi đè mất lịch sử"), "{all}");
+    assert_eq!(
+        std::fs::read_to_string(&idx_p).unwrap(),
+        index_hong,
+        "index cũ phải nguyên vẹn"
+    );
+    assert!(!reg.join("archives/foo/1.0.1.tar.gz").exists());
+    let _ = std::fs::remove_dir_all(&d);
 }

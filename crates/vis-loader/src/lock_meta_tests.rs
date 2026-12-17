@@ -115,6 +115,9 @@ fn kiem_path_chat_chan_rong_cham_va_nul() {
         "nul.txt",
         "a/COM1.vis",
         "a/LPT9",
+        "C:/evil.txt",
+        "src/a:b",
+        "a:b",
     ] {
         assert!(super::kiem_path(x).is_err(), "phải từ chối {x:?}");
     }

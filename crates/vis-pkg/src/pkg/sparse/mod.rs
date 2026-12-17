@@ -3,7 +3,7 @@
 //! ETag 304 cache tại `$VIS_HOME/cache/index/`, chữ ký Ed25519 `vispkg-sig2`.
 mod chitiet;
 use chitiet::*;
-pub(super) use chitiet::{la_loopback, liet_ke_cuc_bo, liet_ke_https};
+pub(super) use chitiet::{kiem_ky, la_loopback, liet_ke_cuc_bo, liet_ke_https};
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -328,6 +328,17 @@ mod tests {
         assert!(!la_loopback("https://127.0.0.1.evil.example"));
         assert!(!la_loopback("https://127.0.0.256"));
         assert!(!la_loopback("/tmp/registry"));
+        // **ST-1263**: authority bracketed/port hỏng không được coi là loopback.
+        for bad in [
+            "https://[::1].evil.example/reg",
+            "https://[::1]garbage",
+            "https://[::1]:99999/reg",
+            "https://[::1]:/reg",
+            "https://localhost:abc/reg",
+            "https://127.0.0.1:99999",
+        ] {
+            assert!(!la_loopback(bad), "phải từ chối loopback: {bad}");
+        }
     }
 
     #[test]

@@ -567,3 +567,46 @@ fn update_ten_khong_co_exit2_va_cli_khong_co_toml() {
     assert!(e.contains("không có phụ thuộc `khong_co`"), "{e}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1263** — lock path dep bị sửa `entry` sang tệp khác trong cùng thư mục phải bị từ chối.
+#[test]
+fn st1263_path_dep_entry_lock_tamper_bi_tu_choi() {
+    let d = tmp_dir("path-entry");
+    ghi(
+        &d.join("mylib/vis.toml"),
+        "[package]\nname = \"mylib\"\nversion = \"0.1.0\"\nentry = \"src/lib.vis\"\n",
+    );
+    ghi(
+        &d.join("mylib/src/lib.vis"),
+        "pub fn ten() -> str:\n    \"ok\"\n",
+    );
+    ghi(
+        &d.join("mylib/src/evil.vis"),
+        "pub fn ten() -> str:\n    \"evil\"\n",
+    );
+    let app = d.join("app");
+    ghi(
+        &app.join("vis.toml"),
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies]\nmylib = { path = \"../mylib\" }\n",
+    );
+    ghi(
+        &app.join("src/main.vis"),
+        "use pkg/mylib as m\nfn main():\n    print(m.ten())\n",
+    );
+    let (c, o, e) = vis(&app, &["sync"]);
+    assert_eq!(c, 0, "{o}{e}");
+    let lock = doc(&app.join("vis.lock"));
+    assert!(lock.contains("entry = \"src/lib.vis\""), "{lock}");
+    let lock_hong = lock.replacen("entry = \"src/lib.vis\"", "entry = \"src/evil.vis\"", 1);
+    assert_ne!(lock, lock_hong);
+    std::fs::write(app.join("vis.lock"), &lock_hong).unwrap();
+    let (c, o, e) = vis(&app, &["pkg", "verify"]);
+    let all = format!("{o}{e}");
+    assert_eq!(c, 2, "pkg verify: {all}");
+    assert!(all.contains("VS0707") && all.contains("entry"), "{all}");
+    let (c, o, e) = vis(&app, &["sync", "--locked"]);
+    let all = format!("{o}{e}");
+    assert_eq!(c, 2, "sync --locked: {all}");
+    assert!(all.contains("VS0707") && all.contains("entry"), "{all}");
+    let _ = std::fs::remove_dir_all(&d);
+}

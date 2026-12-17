@@ -192,3 +192,39 @@ fn st1243_xoay_khoa_active_sang_next() {
     assert_eq!(xac_minh_nhieu(&[next], &msg_moi, sig_moi.as_ref()), Ok(()));
     assert!(xac_minh_nhieu(&[next], &msg_cu, sig_moi.as_ref()).is_err());
 }
+
+/// **ST-1263** — registry thư mục cũ không được bỏ qua `--require-sig`/khoá tin cậy.
+#[test]
+fn st1263_registry_thu_muc_ton_trong_require_sig() {
+    let d = tmp_dir("local-sig");
+    du_an(&d);
+    let reg = d.join("reg");
+    std::fs::create_dir_all(reg.join("u/0.1.0/src")).unwrap();
+    std::fs::write(
+        reg.join("u/0.1.0/vis.toml"),
+        "[package]\nname = \"u\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n",
+    )
+    .unwrap();
+    std::fs::write(
+        reg.join("u/0.1.0/src/main.vis"),
+        "pub fn u() -> int:\n    1\n",
+    )
+    .unwrap();
+    let reg_s = reg.to_str().unwrap();
+    let (c, o, e) = vis(&d, &["add", "u", "--registry", reg_s, "--require-sig"], &[]);
+    let all = format!("{o}{e}");
+    assert_eq!(c, 2, "{all}");
+    assert!(all.contains("VS0708"), "{all}");
+    assert!(!d.join("vis.lock").exists(), "không được ghi lock chưa ký");
+    let key = "11".repeat(32);
+    let (c, o, e) = vis(
+        &d,
+        &["add", "u", "--registry", reg_s, "--registry-key", &key],
+        &[],
+    );
+    let all = format!("{o}{e}");
+    assert_eq!(c, 2, "{all}");
+    assert!(all.contains("VS0708"), "{all}");
+    assert!(!d.join("vis.lock").exists(), "không được ghi lock chưa ký");
+    let _ = std::fs::remove_dir_all(&d);
+}

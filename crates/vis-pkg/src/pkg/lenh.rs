@@ -299,6 +299,8 @@ pub(super) fn kiem_goi_trong_kho(cwd: &Path, g: &GoiKhoa, kiem_sau: bool) -> Res
                 dir.display()
             ));
         }
+        // **ST-1263**: entry trong lock phải khớp `vis.toml` của path dep (như store/vendor).
+        store::GoiNoiDung::kiem_entry(&dir, &g.entry)?;
         return Ok(store::liet_ke_tat(&dir)?.len());
     }
     let tree = g.tree_sha256.as_deref().ok_or_else(|| {
