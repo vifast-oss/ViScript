@@ -1,9 +1,23 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hướng dẫn: Validate JSON đầu vào cho API (lỗi theo trường)
+# Hướng dẫn: Kiểm định dữ liệu JSON đầu vào cho API
 
-API nhận JSON cần **kiểm trước khi ghi DB** và trả lỗi **máy đọc được**: `{error, field}` với
-`400` (body không phải JSON) / `422` (đúng JSON nhưng sai ngữ nghĩa) / `201` khi hợp lệ. Bài này
-dựng `POST /users` với các kiểm tối thiểu: `ten` không rỗng/≤ 100 ký tự, `tuoi` trong `1..150`.
+## Mục tiêu
+
+Tài liệu này mô tả cách kiểm định (validate) JSON đầu vào trước khi xử lý/ghi dữ liệu, đồng thời trả lỗi có cấu trúc để máy khách xử lý được (`{error, field}`).
+
+## Phạm vi
+
+- Áp dụng cho API `POST /users` với kiểm tra tối thiểu: `ten` không rỗng và có độ dài ≤ 100 ký tự; `tuoi` nằm trong khoảng `1..150`.
+- Quy ước mã trạng thái: `400` (JSON không hợp lệ), `422` (JSON hợp lệ nhưng vi phạm quy tắc ngữ nghĩa), `201` (hợp lệ).
+
+## Điều kiện tiên quyết
+
+- ViScript `v0.8.0` với `std/http`, `std/json`, `std/map`, `std/str`.
+- Đã nắm mô hình `Result/Option` và cách trả `HttpResp`.
+
+## Tài liệu liên quan
+
+[`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md), [`xu-ly-json.md`](xu-ly-json.md), [`xu-ly-http.md`](xu-ly-http.md) §8.
 
 Liên quan: [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) (CRUD + `http.json`),
 [`xu-ly-json.md`](xu-ly-json.md) (`get_path_*`, `decode`), [`xu-ly-http.md`](xu-ly-http.md) §8
