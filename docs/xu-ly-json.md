@@ -2,11 +2,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách sử dụng mô-đun `std.json` trong ViScript v0.8.0 để thực hiện các tác vụ thường gặp: giải mã và mã hoá dữ liệu JSON, truy xuất và cập nhật giá trị theo đường dẫn, xử lý dòng JSON (NDJSON), cũng như nhận biết các trường hợp biên và giới hạn ngữ nghĩa cần lưu ý.
+Tài liệu này trình bày cách sử dụng mô-đun `std/json` trong ViScript v0.8.0 để thực hiện các tác vụ thường gặp: giải mã và mã hoá dữ liệu JSON, truy xuất và cập nhật giá trị theo đường dẫn, xử lý dòng JSON (NDJSON), cũng như nhận biết các trường hợp biên và giới hạn ngữ nghĩa cần lưu ý.
 
 ## Phạm vi
 
-Nội dung tập trung vào API của `std.json` trong thư viện chuẩn ViScript v0.8.0, bao gồm:
+Nội dung tập trung vào API của `std/json` trong thư viện chuẩn ViScript v0.8.0, bao gồm:
 
 - giải mã/mã hoá JSON và NDJSON;
 - truy xuất giá trị theo dot-path và JSON Pointer (RFC 6901);
@@ -18,7 +18,7 @@ Tài liệu cũng đề cập ngắn gọn đến `std.http.get_json` như một
 
 ## Khái niệm và kiểu dữ liệu JSON
 
-`std.json` biểu diễn giá trị JSON bằng kiểu liệt kê `Json`. Các biến thể tương ứng với các kiểu dữ liệu JSON chuẩn và được khởi tạo trực tiếp bằng constructor của enum:
+`std/json` biểu diễn giá trị JSON bằng kiểu liệt kê `Json`. Các biến thể tương ứng với các kiểu dữ liệu JSON chuẩn và được khởi tạo trực tiếp bằng constructor của enum:
 
 - `Json.Null()` — giá trị rỗng (`null`);
 - `Json.Bool(true|false)` — giá trị logic;
