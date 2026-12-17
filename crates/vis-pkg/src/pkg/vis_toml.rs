@@ -642,12 +642,18 @@ mod tests {
         )
         .unwrap();
         let dc = std::fs::canonicalize(&d).unwrap();
-        assert_eq!(tim_goc_workspace(&d.join("app")).unwrap(), Some(dc.clone()));
+        // So sánh sau canonicalize: Windows thêm tiền tố `\\?\` khi canonicalize, còn hàm trả
+        // đường dẫn gốc (không bắt buộc canonical) như Unix.
+        let can = |r: Option<PathBuf>| r.map(|p| std::fs::canonicalize(&p).unwrap_or(p));
         assert_eq!(
-            tim_goc_workspace(&d.join("app/src")).unwrap(),
+            can(tim_goc_workspace(&d.join("app")).unwrap()),
             Some(dc.clone())
         );
-        assert_eq!(tim_goc_workspace(&d).unwrap(), Some(dc));
+        assert_eq!(
+            can(tim_goc_workspace(&d.join("app/src")).unwrap()),
+            Some(dc.clone())
+        );
+        assert_eq!(can(tim_goc_workspace(&d).unwrap()), Some(dc));
         let single = tmp("single");
         std::fs::write(
             single.join("vis.toml"),

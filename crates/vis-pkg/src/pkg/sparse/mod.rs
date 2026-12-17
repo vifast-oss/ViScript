@@ -400,7 +400,13 @@ mod tests {
     #[test]
     fn st896_kiem_cheo_deps_va_entry_index_archive() {
         let mut net = KhongMang;
-        let cat = Catalog::moi(PathBuf::from("."), "/tmp/reg".into(), &mut net);
+        // Windows: `/tmp/reg` không phải đường dẫn tuyệt đối (thiếu ổ đĩa) nên chuẩn hoá khác Unix.
+        let reg = if cfg!(windows) {
+            "C:/tmp/reg"
+        } else {
+            "/tmp/reg"
+        };
+        let cat = Catalog::moi(PathBuf::from("."), reg.into(), &mut net);
         let mut map = BTreeMap::new();
         map.insert(
             "vis.toml".into(),
@@ -423,7 +429,7 @@ mod tests {
                 YeuCauDep {
                     target: alias.to_string(),
                     req: VersionReq::parse(req).unwrap(),
-                    nguon: NguonChiDinh::Registry("/tmp/reg".into()),
+                    nguon: NguonChiDinh::Registry(reg.into()),
                 },
             );
         }
@@ -437,22 +443,22 @@ mod tests {
             archive_sha256: None,
             tree_sha256: None,
             sig: None,
-            nguon: NguonChiDinh::Registry("/tmp/reg".into()),
+            nguon: NguonChiDinh::Registry(reg.into()),
             vi_tri: None,
             archive: None,
         };
-        let e = doc_archive(&cat, &m, "/tmp/reg", &bytes).unwrap_err();
+        let e = doc_archive(&cat, &m, reg, &bytes).unwrap_err();
         assert!(e.contains("deps") && e.contains("VS0707"), "{e}");
         m.deps = deps;
-        assert!(doc_archive(&cat, &m, "/tmp/reg", &bytes).is_ok());
+        assert!(doc_archive(&cat, &m, reg, &bytes).is_ok());
         m.deps.get_mut("cc").unwrap().nguon = NguonChiDinh::Url {
             url: "https://evil.example/cc.tar.gz".into(),
         };
-        let e = doc_archive(&cat, &m, "/tmp/reg", &bytes).unwrap_err();
+        let e = doc_archive(&cat, &m, reg, &bytes).unwrap_err();
         assert!(e.contains("nguồn lệch"), "{e}");
-        m.deps.get_mut("cc").unwrap().nguon = NguonChiDinh::Registry("/tmp/reg".into());
+        m.deps.get_mut("cc").unwrap().nguon = NguonChiDinh::Registry(reg.into());
         m.entry = "src/khac.vis".into();
-        let e = doc_archive(&cat, &m, "/tmp/reg", &bytes).unwrap_err();
+        let e = doc_archive(&cat, &m, reg, &bytes).unwrap_err();
         assert!(e.contains("entry") && e.contains("lệch"), "{e}");
     }
 

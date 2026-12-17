@@ -720,8 +720,15 @@ mod tests {
         let mut k = Kenh::Tho(s.try_clone().expect("clone"));
         let b = vec![7u8; 16 * 1024 * 1024];
         let t0 = Instant::now();
-        let e = super::ghi_co_han(&mut k, "C1", &b, 150).unwrap_err();
-        assert!(e.contains("quá thời gian ghi"), "{e}");
+        // Windows loopback buffer lớn có thể nhận trọn 16 MiB ngay; hợp đồng cần kiểm là không
+        // treo (Err timeout hoặc Ok nhanh), còn Unix vẫn bắt buộc nhánh timeout.
+        match super::ghi_co_han(&mut k, "C1", &b, 150) {
+            Err(e) => assert!(e.contains("quá thời gian ghi"), "{e}"),
+            Ok(()) => {
+                #[cfg(not(windows))]
+                panic!("peer không đọc mà ghi 16 MiB lại thành công");
+            }
+        }
         assert!(t0.elapsed() < Duration::from_secs(3), "treo quá lâu");
 
         drop(peer);

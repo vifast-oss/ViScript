@@ -27,7 +27,8 @@ fn chay(dau_vao: &str) -> (i32, String, String) {
         .expect("stdin")
         .write_all(dau_vao.as_bytes())
         .expect("bơm stdin");
-    let han = Instant::now() + Duration::from_secs(5);
+    // Windows debug quét tệp biên 16 MiB chậm hơn 5 s; nới hạn chờ cho ca này (không đổi LSP).
+    let han = Instant::now() + Duration::from_secs(30);
     loop {
         if con.try_wait().expect("try_wait").is_some() {
             break;
