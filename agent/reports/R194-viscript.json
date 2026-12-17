@@ -13461,7 +13461,8 @@
     "audit_sessions": [
       "ses_d7a435aa4ffdj14MxsNV31TESR",
       "ses_d7a28ab5bffeAy9nMDw2SbrEeF"
-    ]
+    ],
+    "vis_diff": "PASS lech=0 100000 prog (log /home/ps/vislogs/visdiff-st1257.log sha256 948cd13f…, 80.3s)"
   },
   "blocked": []
 }

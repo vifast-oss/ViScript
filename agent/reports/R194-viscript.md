@@ -47,6 +47,8 @@ vish-edit có lỗi cờ `cmd`, path gốc `/`, byte sau ESC; `vis-fmt --normali
 ## 3. Bằng chứng cổng
 
 - `./vis-dev gate --fast`: **PASS** (log `/home/ps/vislogs/gate-st1257-wave.log`, sha256 `5442df1f…`).
+- `VIS_DIFF_N=100000 ./bin/vis-diff`: **PASS** `lech=0` (100000 chương trình, chạy 94611, giây 80.3;
+  log `/home/ps/vislogs/visdiff-st1257.log`, sha256 `948cd13f…`).
 - `cargo test -p vis-lsp --test lsp_it`: **229/229 PASS**; `cargo test -p vis-cli --test cli_it` các
   nhóm `lang`/`st1262`/`completion_ba_shell*`/`st1258*`/`st824*` PASS; các test đích `st1260_*`,
   `vish-edit` unit, `vis-fmt` unit, `vis-loader` unit PASS.
