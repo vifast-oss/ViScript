@@ -1,14 +1,28 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kiểm thử thực hành
+# Kiểm thử trong ViScript
 
-`vis test` chạy **fixture** (`test/sem/<tên>.vis` + `.out`/`.err`) và **`test fn`** trong cùng
-tệp, in TAP 13 mặc định. Trang này chốt cách viết test, đọc kết quả, các cờ lọc/chia và bẫy
-thường gặp. Cấu trúc `test/sem` xem thêm [`xu-ly-du-an.md`](xu-ly-du-an.md).
+## Mục tiêu
 
-## 1. `test fn` và `assert`
+Tài liệu này trình bày mô hình kiểm thử của ViScript ở mức thực hành, nhằm giúp người dùng viết ca kiểm thử có thể lặp lại, đọc được kết quả một cách nhất quán và tích hợp kiểm thử vào quy trình phát triển. Trọng tâm của tài liệu là cơ chế `vis test`, quy ước fixture và các tham số điều khiển việc thực thi.
 
-`test fn tên():` là test độc lập trong tệp; `assert điều_kiện` (và `assert đk, "thông điệp"`)
-in `VS0501` khi sai. Test **không** cần `fn main` — tệp có cả `main` và `test fn` là `VS0302`.
+## Phạm vi
+
+Tài liệu áp dụng cho ViScript v0.8.0. Nội dung bao gồm kiểm thử bằng hàm `test fn`, kiểm thử bằng fixture đầu ra, cách chạy và diễn giải kết quả, cùng các lưu ý khi đưa kiểm thử vào CI. Tài liệu không mô tả chi tiết cấu trúc dự án tổng quát; phần đó được trình bày trong [Xử lý dự án](xu-ly-du-an.md).
+
+## Mô hình kiểm thử trong ViScript
+
+ViScript hỗ trợ hai hình thức kiểm thử bổ trợ cho nhau:
+
+- **Kiểm thử đơn vị trong tệp nguồn**: khai báo bằng `test fn`, dùng `assert` để xác nhận điều kiện đúng.
+- **Kiểm thử theo fixture**: đặt một chương trình `.vis` cạnh tệp kỳ vọng `.out` hoặc `.err`, sau đó so sánh kết quả thực thi với kỳ vọng.
+
+Lệnh `vis test` thực thi cả hai loại ca này và mặc định xuất báo cáo theo định dạng TAP phiên bản 13. Đường chạy mặc định là máy ảo (VM); có thể chọn bộ thông dịch HIR bằng `--interp` để đối chiếu hành vi.
+
+### 1. Kiểm thử bằng `test fn` và `assert`
+
+`test fn <tên>():` định nghĩa một ca kiểm thử độc lập trong tệp nguồn. Bên trong thân hàm, `assert <điều_kiện>` hoặc `assert <điều_kiện>, "<thông điệp>"` được dùng để kiểm tra bất biến. Khi điều kiện sai, trình chạy phát sinh lỗi `VS0501`.
+
+Một tệp chỉ nên phục vụ một mục đích: tệp có đồng thời `fn main` và `test fn` bị từ chối bởi trình biên dịch (`VS0302`). Vì vậy, các hàm kiểm thử nên được đặt trong tệp riêng.
 
 ```python
 test fn cong_dung():
@@ -20,12 +34,17 @@ test fn chuoi_dung():
     assert s.starts_with("Vi")
 ```
 
-## 2. Fixture: `.out` và `.err`
+### 2. Kiểm thử bằng fixture `.out` và `.err`
 
-- `<tên>.vis` là chương trình; `<tên>.out` là stdout **kỳ vọng, so byte** (thiếu newline cuối là
-  lệch).
-- `<tên>.err` chờ chương trình **đỏ đúng mã** (ví dụ `VS0501`); stdout không cần khớp.
-- Chương trình trong `test/sem` chạy như bình thường (`fn main` hoặc câu lệnh cấp tệp).
+Fixture là một cặp (hoặc một nhóm) tệp cùng tên gốc:
+
+- `<tên>.vis` (hoặc `.vish`) là chương trình cần chạy.
+- `<tên>.out` chứa đầu ra chuẩn kỳ vọng. Kết quả được so khớp **theo byte**; khác biệt nhỏ như thiếu ký tự xuống dòng cuối tệp cũng làm ca thất bại.
+- `<tên>.err` dùng cho ca kỳ vọng chương trình thất bại với một mã lỗi xác định (ví dụ `VS0501`). Với ca `.err`, đầu ra chuẩn không phải là tiêu chí khớp.
+
+Chương trình trong thư mục fixture chạy như chương trình ViScript thông thường (có thể có `fn main` hoặc câu lệnh cấp tệp).
+
+Ví dụ fixture thành công:
 
 ```python
 print("xin chào")
@@ -36,60 +55,24 @@ print("xin chào")
 xin chào
 ```
 
-## 3. Chạy và đọc kết quả
+Ví dụ fixture kỳ vọng lỗi:
 
-```bash
-vis test                 # mặc định VM, TAP 13
-vis test --interp        # chạy interpreter (đối chiếu)
-vis test --list          # liệt kê test/fixture sẽ chạy
-vis test --filter cong   # lọc theo chuỗi con
-vis test --fail-fast     # dừng ở test đỏ đầu tiên
-vis test --timeout 5000  # ms cho mỗi test (chặn test treo)
+```python
+assert 1 == 2
 ```
 
-Kết quả TAP: `1..N`, `ok i - tên`, `not ok i - tên` + dòng `# tệp:dòng:cột: mã lỗi`. Exit 0 khi
-tất cả xanh, 1 khi có test đỏ, 2 khi dùng sai/không tìm thấy `test/sem`.
-
-## 4. Chia việc và tái lập
-
-```bash
-vis test --repeat 3                 # chạy lặp, bắt test không ổn định
-vis test --shuffle --seed 20261212  # xáo thứ tự tái lập được
-vis test --shard 1/4                # chia 4 phần, chạy phần 1
-vis test --jobs 4                   # chạy song song
-vis test --slowest 10               # in 10 test chậm nhất
-vis test --json                     # một dòng JSON cho CI
+```text
+# test/sem/loi.err
+VS0501
 ```
 
-`--seed` **chỉ** dùng cùng `--shuffle` (đứng một mình là exit 2). Không có cờ `--tap` — TAP là
-mặc định.
+## Viết test/fixture/chạy test
 
-## 5. Cổng CI tối thiểu
+### 1. Quy ước tổ chức fixture
 
-```bash
-set -e
-vis fmt --check .
-vis check src/*.vis
-vis test --shard 1/4 --jobs 2   # chạy 4 job song song ở CI
-```
+Theo quy ước mặc định, `vis test` tìm các ca trong `test/sem` (từ thư mục làm việc hiện tại trở lên). Mỗi fixture nên có tên gốc rõ nghĩa, phản ánh hành vi cần kiểm chứng. Khi một ca có `.err`, ca đó được coi là đạt khi chương trình kết thúc với mã lỗi phù hợp.
 
-Muốn so hai engine (interp vs VM) trên cùng bộ test, chạy `vis test --interp` và `vis test` rồi
-so exit/kết quả; đừng trộn cờ trong một lần.
-
-## 6. Bẫy thường gặp
-
-- **Tệp có cả `fn main` và `test fn`** ⇒ `VS0302`; tách test sang tệp riêng.
-- **Thiếu `test/sem`** ⇒ exit **2** (“không tìm thấy”), không phải xanh; bộ chọn rỗng (filter
-  không khớp) mới là `1..0` exit 0 — luôn nhìn số test.
-- **Test phụ thuộc thứ tự/cwd** sẽ đỏ khi `--shuffle`/`--jobs`; test phải tự lập.
-- **Fixture `.out` so byte**: thiếu `\n` cuối hoặc CRLF là lệch; `.err` chỉ khớp **mã**.
-- **`assert` bị bỏ qua?** Không — `assert` là câu lệnh, sai in `VS0501`; `assert (x)` với `x`
-  không `bool` bị chặn tĩnh.
-- **`--repeat` không thay `--shuffle`**: test chỉ hỏng theo thứ tự cần cả hai.
-- **`--jobs` > 1**: đừng in/ghi tệp dùng chung trong test; stdout của test bị so riêng.
-- **Test treo** phải có `--timeout`; mặc định có thể chờ lâu.
-
-## 7. Mẫu hoàn chỉnh
+Một cấu trúc tối thiểu có thể như sau:
 
 ```text
 duan/
@@ -98,25 +81,117 @@ duan/
 │   ├── chao.out        # xin chào\n
 │   ├── loi.vis         # assert 1 == 2
 │   ├── loi.err         # VS0501
-│   └── tinh.vis        # test fn cong_dung / test fn tru_dung
+│   └── tinh.vis        # chứa các test fn
 ```
 
-`vis test --filter tinh` chỉ chạy các test trong `tinh.vis`; `vis test --list` in cả fixture và
-tên test để kiểm phạm vi trước khi chạy CI.
+### 2. Chạy kiểm thử và chọn tập ca
 
-## 8. Khoá parity hai engine trên toàn bộ `test/sem`
-
-`vis run` mặc định là VM; interp là đường tham chiếu. Khi sửa lowerer/codegen/runtime, chạy:
-
-```sh
-cargo build -p vis-cli            # tạo target/debug/vis
-./bin/vis-parity-sem --jobs 8     # 514 ca test/sem: chạy cả --interp và VM (mặc định)
-./bin/vis-parity-sem --with-conformance --jobs 8   # thêm test/conformance (tổng 1074 ca)
+```bash
+vis test                  # chạy các ca mặc định (VM), xuất TAP 13
+vis test --interp         # chạy bằng bộ thông dịch HIR để đối chiếu
+vis test --list           # liệt kê các ca sẽ chạy, không thực thi
+vis test --filter cong    # chỉ chạy ca có tên test/đường dẫn chứa chuỗi con
+vis test --fail-fast      # dừng sau ca thất bại đầu tiên
+vis test --timeout 5000   # giới hạn thời gian mỗi ca (mili giây)
 ```
 
-Script đọc mọi `<ca>.out`/`<ca>.err` dưới `test/sem` (bỏ `sqlite/` khi thiếu feature); thêm
-`--with-conformance` để phủ cả `test/conformance` (chỉ ca có `.out`/`.err`, tổng 1074 ca). Chạy
-`vis run --no-cache --no-strict-caps --tap` hai lần và so **byte stdout** (ca `.out`) hoặc
-**exit + mã `VSxxxx` cuối** (ca `.err`). Lệch ⇒ in `not ok - <tệp>` và exit **1**; không có ca
-nào khớp `--filter` ⇒ exit **2** (chống PASS rỗng). Đây là bước rà soát rộng, **không** nằm
-trong `gate --fast` vì tốn ~500×2 tiến trình.
+Các tham số chọn lọc được áp dụng trước khi thực thi, do đó ca bị loại không phát sinh tác dụng phụ. Chuỗi lọc được so khớp theo phân biệt hoa/thường.
+
+### 3. Đọc kết quả
+
+Đầu ra TAP có dạng:
+
+- dòng kế hoạch `1..N`;
+- `ok i - tên` cho ca đạt;
+- `not ok i - tên` cho ca thất bại, kèm dòng chú thích dạng `# tệp:dòng:cột: mã lỗi`.
+
+Quy ước mã thoát của `vis test`:
+
+- `0`: tất cả ca được chọn đều đạt.
+- `1`: có ít nhất một ca thất bại.
+- `2`: cách dùng không hợp lệ hoặc không tìm thấy thư mục `test/sem`.
+
+Trường hợp bộ lọc không khớp ca nào là một trường hợp đặc biệt: kết quả là `1..0` và mã thoát là `0`. Vì vậy, khi chạy trong CI, cần quan sát cả số lượng ca được thực thi, không chỉ mã thoát.
+
+### 4. Lặp, xáo trộn, chia mảnh và song song hóa
+
+Các tham số sau hỗ trợ khảo sát độ ổn định và rút ngắn thời gian chạy:
+
+```bash
+vis test --repeat 3                  # lặp mỗi ca đã chọn N lần
+vis test --shuffle --seed 20261212   # xáo thứ tự ca với hạt giống tái lập được
+vis test --shard 1/4                 # chia tập ca thành 4 phần, chạy phần 1
+vis test --jobs 4                    # chạy song song 4 đơn vị
+vis test --slowest 10                # in 10 ca chậm nhất ra stderr
+vis test --json                      # xuất một dòng JSON cho công cụ tự động
+```
+
+Lưu ý về ngữ nghĩa tổ hợp:
+
+- `--seed` chỉ có ý nghĩa khi đi cùng `--shuffle`; nếu dùng riêng, lệnh kết thúc với mã thoát `2`.
+- `--repeat N` tạo `N` lần chạy cho mỗi ca đã chọn; tên ca lặp có dạng `<tên> [k/N]`.
+- `--shard <I>/<N>` chia tập ca sau bước lọc và (nếu có) xáo trộn; các phần là rời nhau và hợp lại cho đúng tập đã chọn.
+- `--jobs N` chạy song song nhưng vẫn báo cáo theo thứ tự ca gốc.
+- `--slowest N` in thống kê thời gian ra `stderr` sau báo cáo chính, không làm thay đổi `stdout`.
+- `--list` liệt kê ca theo tập đã chọn (và theo thứ tự đã xáo nếu có), nhưng không thực thi.
+
+## Kiểm thử tích hợp và CI
+
+### 1. Cổng kiểm tra tối thiểu
+
+Một chuỗi kiểm tra cơ bản trước khi hợp nhất thay đổi có thể gồm:
+
+```bash
+set -e
+vis fmt --check .
+vis check src/*.vis
+vis test --shard 1/4 --jobs 2
+```
+
+Chuỗi lệnh trên kiểm tra định dạng, kiểm tra tĩnh và thực thi kiểm thử. Trong CI, có thể chia `--shard` thành nhiều công việc song song để giảm thời gian chờ.
+
+### 2. Đối chiếu hai engine thực thi
+
+`vis run` mặc định dùng VM; bộ thông dịch HIR là đường tham chiếu để đối chiếu. Khi cần kiểm tra tính tương đương hành vi giữa hai đường thực thi trên cùng tập fixture, có thể chạy riêng từng chế độ:
+
+```bash
+vis test --interp
+vis test
+```
+
+Nên so sánh kết quả của hai lần chạy độc lập, thay vì trộn các tùy chọn theo cách làm thay đổi ngữ nghĩa so sánh.
+
+### 3. Kiểm tra tương đương trên toàn bộ fixture ngữ nghĩa
+
+Kho mã nguồn cung cấp công cụ `bin/vis-parity-sem` để chạy cùng một fixture trên cả hai engine và so sánh kết quả. Công cụ này hữu ích khi thay đổi trình biên dịch, bộ sinh mã hoặc runtime, nhưng không nằm trong cổng kiểm tra nhanh vì chi phí thực thi cao.
+
+```bash
+cargo build -p vis-cli
+./bin/vis-parity-sem --jobs 8
+./bin/vis-parity-sem --with-conformance --jobs 8
+```
+
+Nguyên tắc so khớp của công cụ:
+
+- với ca `.out`: so khớp mã thoát và toàn bộ `stdout` theo byte;
+- với ca `.err`: so khớp mã thoát và mã lỗi `VSxxxx` cuối cùng;
+- nếu có khác biệt, công cụ in ca lệch và kết thúc với mã thoát `1`;
+- nếu không có ca nào khớp bộ lọc, công cụ kết thúc với mã thoát `2` để tránh kết luận "đạt" rỗng.
+
+## Trường hợp biên/giới hạn
+
+- **Trùng `main` và `test fn`**: tệp chứa đồng thời `fn main` và `test fn` bị từ chối (`VS0302`). Cần tách kiểm thử sang tệp riêng.
+- **Không tìm thấy `test/sem`**: lệnh trả mã thoát `2`. Đây là lỗi thiết lập môi trường kiểm thử, không phải kết quả "không có ca thất bại".
+- **Bộ lọc rỗng**: nếu `--filter` không khớp ca nào, TAP báo `1..0` và mã thoát là `0`. Cần kiểm tra số ca thực tế trước khi tin vào kết quả xanh.
+- **Phụ thuộc thứ tự hoặc trạng thái chung**: ca kiểm thử phụ thuộc thứ tự chạy, thư mục làm việc hiện tại, hoặc tệp dùng chung có thể thất bại ngẫu nhiên khi dùng `--shuffle` hoặc `--jobs`. Mỗi ca nên tự thiết lập và tự dọn trạng thái của mình.
+- **So khớp byte của `.out`**: chỉ khác ký tự xuống dòng cuối hoặc khác kiểu xuống dòng (`LF`/`CRLF`) cũng đủ làm lệch kết quả. Với `.err`, tiêu chí là mã lỗi.
+- **`assert` không phải trang trí**: `assert` là câu lệnh thực thi; điều kiện sai cho `VS0501`, còn điều kiện có kiểu không phải `bool` bị chặn ở pha kiểm tra tĩnh.
+- **Lặp không thay thế xáo trộn**: `--repeat` phát hiện lỗi lặp lại trong cùng thứ tự; lỗi chỉ xuất hiện khi đổi thứ tự cần được kiểm tra bằng `--shuffle` (thường kết hợp `--seed`).
+- **Song song hóa**: với `--jobs > 1`, tránh ghi cùng một tệp hoặc dựa vào đầu ra chung giữa các ca. Khi dùng `--fail-fast` cùng `--jobs > 1`, hệ thống ngừng lập lịch ca mới sau ca đỏ đầu tiên nhưng vẫn có thể hoàn tất các ca đã được lập lịch.
+- **Ca treo**: theo mặc định, lệnh không áp giới hạn thời gian cho ca kiểm thử. Với ca có nguy cơ treo, nên đặt `--timeout`.
+
+## Tham chiếu
+
+- [Xử lý dự án](xu-ly-du-an.md) — quy ước cấu trúc dự án, module và thư mục kiểm thử.
+- [Sổ tay CLI](cli.md) — tham chiếu lệnh `vis test`, `vis check`, `vis fmt` và các tham số liên quan.
+- [Xử lý lỗi](xu-ly-loi.md) — cách đọc chẩn đoán và mã lỗi `VSxxxx`.
