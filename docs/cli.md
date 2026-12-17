@@ -227,6 +227,7 @@ vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duy
 vis doc src/ --format html --out site/   # ghi bộ trang tĩnh: index.html + mỗi tệp
 vis doc --std                   # tra cứu 461 hàm std.* (nhóm theo module)
 vis doc --std --module http     # chỉ một module (http, str, time, …)
+vis doc --std --lang en         # tiêu đề md/html 5 ngữ (vi|en|ja|zh|ko)
 vis doc --std --format html --out api/   # API HTML tĩnh, không cần mã nguồn
 vis doc src/ --public-only      # chỉ mục công khai
 vis doc src/ --lang en          # chẩn đoán parse theo ngôn ngữ
@@ -237,11 +238,12 @@ Chú thích `##` gắn với item cấp tệp; `vis doc` hỗ trợ tệp đơn 
 inline tự chứa — **không** JS/asset ngoài; `--public-only` áp cho cả ba định dạng. Đầu ra `md`/`json`
 giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` + một trang cho mỗi tệp
 (`<slug>.html`), liên kết tương đối, chạy lại ghi đè; tệp đơn ghi `index.html`.
-`--std` sinh trang tra cứu **từ bảng `FUNCS`** (tên + chữ ký, nhóm theo 29 module), không cần
+`--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 29 module), không cần
 `<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `md`/`json`/`html` như trên,
-`--out` ghi `index.html`. Chẩn đoán parse của `vis doc` dịch theo `--lang` > `VIS_LANG` >
-`[diagnostics] lang` trong `vis.toml` > `vi` (ST-1218); khung Markdown/JSON/HTML và chữ giao diện
-HTML (vd `Mục lục`) vẫn tiếng Việt.
+`--out` ghi `index.html`. Với `--std`, tiêu đề/nhãn `md`/`html` theo `--lang` > `VIS_LANG` >
+`vi` (đủ 5 ngữ); JSON trung lập ngôn ngữ và giống nhau cả 5 ngữ. Chẩn đoán parse của `vis doc`
+dịch theo `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (ST-1218); khung
+tài liệu nguồn và chữ giao diện HTML (vd `Mục lục`) vẫn tiếng Việt.
 
 ## 6. REPL
 

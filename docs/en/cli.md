@@ -207,6 +207,7 @@ vis doc src/ --format html            # self-contained HTML page
 vis doc src/ --format html --out site/    # static page set: index.html + one page per file
 vis doc --std                         # reference for 461 std.* functions (grouped by module)
 vis doc --std --module http           # one module only (http, str, time, ...)
+vis doc --std --lang en               # localized md/html headings (vi|en|ja|zh|ko)
 vis doc --std --format html --out api/    # static HTML API reference, no source path required
 vis doc src/ --public-only            # public surface only
 vis doc src/ --lang en                # localize parse diagnostics
@@ -214,7 +215,7 @@ vis doc src/ --lang en                # localize parse diagnostics
 
 `##` comments attach to file-level items. `vis doc` supports a single file and recursive directory traversal. HTML output escapes markup (`&lt;`, `&amp;`, etc.), includes an anchor table of contents and internal `use ./` links, and uses inline CSS; it contains no JavaScript and no external assets. `--public-only` applies to all three formats. Markdown and JSON output remain byte-stable. `--out <dir>` (HTML only) writes `index.html` plus one page per source file (`<slug>.html`) with relative links; repeated runs overwrite the output; for a single input file it writes `index.html`.
 
-`--std` generates a reference page from the `FUNCS` table (name and signature, grouped into 29 modules) and does not require a `<path>`. `--module <name>` restricts output to one module (an unknown name yields exit code `2`). `md`, `json`, and `html` formats are supported, and `--out` writes `index.html`. Parse diagnostics for `vis doc` follow `--lang` > `VIS_LANG` > `[diagnostics] lang` in `vis.toml` > `vi`. Markdown/JSON/HTML scaffolding and fixed HTML UI labels remain in Vietnamese.
+`--std` generates a reference page from the single `FUNCS` table (name and signature, grouped into 29 modules) and does not require a `<path>`. `--module <name>` restricts output to one module (an unknown name yields exit code `2`). `md`, `json`, and `html` formats are supported, and `--out` writes `index.html`. For `--std`, `md`/`html` headings and labels follow `--lang` > `VIS_LANG` > `vi` (all five languages); JSON is language-neutral and identical across all five. Parse diagnostics for `vis doc` follow `--lang` > `VIS_LANG` > `[diagnostics] lang` in `vis.toml` > `vi`. Source-document scaffolding and fixed HTML UI labels remain in Vietnamese.
 
 ## 10. Interactive REPL (`vis repl`)
 

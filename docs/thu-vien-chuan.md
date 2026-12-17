@@ -86,6 +86,15 @@ nghĩa và khi sai trap `VS0501` kèm diff cấu trúc theo đường dẫn (`$`
 trap); `assert cond[, msg]` vẫn là dạng ngắn. `bench fn tên():` khai báo micro-benchmark, chạy
 bằng `vis bench` (đo trong tiến trình, `--warmup`/`--iters`/`--samples`, báo min/median/p95/max/mean ns/vòng; `--list`/`--json`/`--filter`).
 
+Kiểm toán 0.9-B (`ST-1245`) trên toàn bộ 461 hàm `API-STD`: **179** hàm trả `Result[T, Error]`,
+**64** hàm trả `Option`/`T?`, **218** hàm còn lại không có kênh lỗi. Mọi lỗi dữ liệu/parse/I-O
+của các hàm `Result` đều trả `Err(Error)`; 13 hàm `Result` đã siết lỗi kiểu phần tử/khoá/giá trị
+(`args.parse`, `csv.column`, `csv.encode_with`, `http.request`, `http.request_timeout`,
+`log.with_fields`, `proc.run`, `proc.run_out`, `proc.run_with`, `proc.run_with_out`, `proc.spawn`,
+`proc.spawn_with`, `str.from_chars`) từ trap `VS0501` sang `Err` dữ liệu. Trap còn lại chỉ cho
+bất biến kiểu/ngôn ngữ (`VS0501` sai kiểu/tiền điều kiện đã ghi rõ), thiếu host/cap (`VS0604`),
+tràn số (`VS0507`), `panic` và các trần tài nguyên có chủ đích trong bảng bên dưới.
+
 ## 3. Bản đồ 29 module
 
 | Module | Nhóm | Số hàm | Hàm tiêu biểu |
