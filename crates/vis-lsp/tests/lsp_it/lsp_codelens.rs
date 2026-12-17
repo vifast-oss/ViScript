@@ -261,9 +261,8 @@ fn lsp_codelens_khong_con_32601() {
 #[test]
 fn st1261_codelens_tieu_de_theo_locale() {
     let text = "test fn kiem_tra():\n    assert 1 == 1\n";
-    let init_en = format!(
-        "{{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{{\"locale\":\"en-US\"}}}}"
-    );
+    let init_en =
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"locale":"en-US"}}"#.to_string();
     let vao = format!(
         "{}{}{}",
         khung(&init_en),
