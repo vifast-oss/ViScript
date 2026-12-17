@@ -17,7 +17,7 @@ REAL_GREP="$(command -v grep)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..61"
+echo "1..65"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -350,6 +350,17 @@ mk_sl() { # $1=dir $2=api-std ghi ở tiêu đề $3=có bullet kiến trúc (1/
     printf 'Mốc hiện tại trên `main`: **%s hàm / 1 module**\n' "$v" > "$d/docs/thu-vien-chuan.md"
     printf '`main` hiện hành %s — xem ghi chú\n' "$v" > "$d/docs/COMPATIBILITY.md"
 }
+mk_sl_ver() { # $1=dir $2=cargo-version $3=doc-version
+    local d="$1" cv="$2" dv="$3"
+    mk_sl "$d" 1 1 0
+    printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n[workspace.package]\nversion = "%s"\n' "$cv" > "$d/Cargo.toml"
+    {
+      printf '\nPhiên bản: **`%s`** (phát hành công khai hiện hành 2026-12-18)\n' "$dv"
+      printf 'vis --version     # vis %s\n' "$dv"
+      printf 'visup --version   # visup %s\n' "$dv"
+    } >> "$d/README.md"
+    printf 'Mốc hiện tại trên `main`: **1 hàm / 1 module** (`v%s`)\n' "$dv" > "$d/docs/thu-vien-chuan.md"
+}
 # 31) sổ khớp sống ⇒ xanh
 mk_sl "$tmp/31" 1 1 0
 expect_ok_cmd "R11: sổ khớp sống xanh" "$SL" --root "$tmp/31"
@@ -593,5 +604,20 @@ fn t() {
 }
 EOS
 expect_ok_cmd "parity-guard: sentinel/sau --/hai engine xanh" "$SL" --root "$tmp/61"
+# --- ST-1247: tài liệu phát hành khớp Cargo & chặn tuyên bố phiên bản cũ hiện hành ---
+# 62) tài liệu phát hành khớp Cargo ⇒ xanh
+mk_sl_ver "$tmp/62" 0.9.0 0.9.0
+expect_ok_cmd "R11: tài liệu phát hành khớp Cargo" "$SL" --root "$tmp/62"
+# 63) tài liệu phát hành lệch Cargo ⇒ đỏ
+mk_sl_ver "$tmp/63" 0.9.0 0.8.0
+expect_fail_dev "R11: tài liệu phát hành lệch Cargo" "SỐ-LIỆU phiên bản tài liệu" "$SL" --root "$tmp/63"
+# 64) tuyên bố phiên bản cũ hiện hành ⇒ đỏ
+cp -r "$tmp/62" "$tmp/64"
+printf '\n## Hạn chế (`v0.8.0` hiện hành)\n' >> "$tmp/64/README.md"
+expect_fail_dev "R11: tuyên bố phiên bản cũ hiện hành" "SỐ-LIỆU phiên bản cũ" "$SL" --root "$tmp/64"
+# 65) nhắc lịch sử có nhãn lịch sử ⇒ vẫn xanh
+cp -r "$tmp/62" "$tmp/65"
+printf '\nGhi chú lịch sử: phiên bản `0.8.0` là bản trước.\n' >> "$tmp/65/README.md"
+expect_ok_cmd "R11: lịch sử có nhãn được phép" "$SL" --root "$tmp/65"
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"

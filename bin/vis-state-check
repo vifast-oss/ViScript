@@ -10,7 +10,8 @@ Nguồn sống: `agent/API-STD.txt` (số hàm + số module), `agent/API-CODES.
 `agent/QUEUE.md` (số hàng `| ST-`/`| KT-` + ST lớn nhất), `crates/*/tests` (R8),
 `crates/*/src/**/*.rs` (tệp lớn nhất + số tệp > 1.000 dòng), phiên bản ba điểm
 (`Cargo.toml` / `editors/vscode/package.json` / `web/server/vis.toml`), số liệu
-SPEC/WASI/bench và các token tài liệu đã lỗi thời (ST-885).
+SPEC/WASI/bench và các token tài liệu đã lỗi thời (ST-885), cùng phiên bản hiện hành
+trên tài liệu phát hành và chống tuyên bố phiên bản cũ đang hiện hành (ST-1247).
 
     bin/vis-state-check
     bin/vis-state-check --root /đường/dẫn/repo --quiet
@@ -545,6 +546,125 @@ def main(argv: list[str] | None = None) -> int:
     if len(fpresent) >= 2 and len(set(fpresent.values())) > 1:
         detail = ", ".join(f"{k}={v}" for k, v in fpresent.items())
         loi.append(f"SỐ-LIỆU phiên bản: lệch bốn nơi ({detail})")
+
+    # **ST-1247** — C11: tài liệu phát hành phải ghi đúng phiên bản Cargo (không chỉ 4 nơi
+    # điều khiển) và C12: chặn tuyên bố phiên bản cũ đang hiện hành trong tài liệu đang hiệu lực.
+    # Chỉ chạy khi có Cargo.toml để fixture tối giản của R11 (không có Cargo.toml) vẫn xanh;
+    # tệp vắng được bỏ qua như C2 để dùng được trên cây docs rút gọn.
+    if v_cargo is not None:
+        cli_ver_pat = r"(?m)^vis --version\s+#\s*vis\s+([0-9]+\.[0-9]+\.[0-9]+)"
+        visup_ver_pat = r"(?m)^visup --version\s+#\s*visup\s+([0-9]+\.[0-9]+\.[0-9]+)"
+        release_anchors: list[tuple[str, str, str]] = [
+            ("README.md", "Phiên bản", r"(?m)^Phiên bản:\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+)`\*\*"),
+            ("README.en.md", "Version", r"(?m)^Version:\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+)`\*\*"),
+            ("README.ja.md", "バージョン", r"(?m)^バージョン：\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+)`\*\*"),
+            ("README.zh.md", "版本", r"(?m)^版本：\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+)`\*\*"),
+            ("README.ko.md", "버전", r"(?m)^버전:\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+)`\*\*"),
+            ("docs/README.md", "COMPATIBILITY", r"(?m)^\|\s*\[`COMPATIBILITY\.md`\][^\n]*`v([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/README.md", "thu-vien-chuan", r"(?m)^\|\s*\[`thu-vien-chuan\.md`\][^\n]*`v([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/en/README.md", "Current documented release", r"(?m)^-\s+Current documented release:\s*`v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/ja/README.md", "現在の文書化対象リリース", r"(?m)^-\s+現在の文書化対象リリース:\s*`v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/zh/README.md", "当前文档对应发布版本", r"(?m)^-\s+当前文档对应发布版本：\s*`v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/ko/README.md", "현재 문서화 기준 릴리스", r"(?m)^-\s+현재 문서화 기준 릴리스:\s*`v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/getting-started.md", "bản phát hành ổn định", r"(?m)^Tài liệu này[^\n]*bản phát hành ổn định `v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/en/getting-started.md", "stable release", r"(?m)^This document[^\n]*stable `v?([0-9]+\.[0-9]+\.[0-9]+)` release"),
+            ("docs/ja/getting-started.md", "安定版リリース", r"(?m)^本書は[^\n]*安定版リリース `v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/zh/getting-started.md", "稳定发行版", r"(?m)^本文档[^\n]*`v?([0-9]+\.[0-9]+\.[0-9]+)` 稳定发行版"),
+            ("docs/ko/getting-started.md", "안정 릴리스", r"(?m)^본 문서는[^\n]*안정 릴리스 `v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/thu-vien-chuan.md", "main", r"(?m)^Mốc hiện tại trên `main`[^\n]*`v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/en/tour.md", "tour", r"(?m)^A whistle-stop tour of `v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/ja/tour.md", "tour", r"(?m)^`v?([0-9]+\.[0-9]+\.[0-9]+)`の超特急ツアー"),
+            ("docs/zh/tour.md", "tour", r"(?m)^`v?([0-9]+\.[0-9]+\.[0-9]+)` 快速导览"),
+            ("docs/ko/tour.md", "tour", r"(?m)^`v?([0-9]+\.[0-9]+\.[0-9]+)`에 대한 간략 투어"),
+            ("docs/en/stdlib-overview.md", "main", r"(?m)^As of `main`[^\n]*?`v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/ja/stdlib-overview.md", "main", r"(?m)^`main`[^\n]*?`v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/zh/stdlib-overview.md", "main", r"(?m)^`main`[^\n]*?`v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+            ("docs/ko/stdlib-overview.md", "main", r"(?m)^`main`[^\n]*?`v?([0-9]+\.[0-9]+\.[0-9]+)`"),
+        ]
+        for rel in ("README.md", "README.en.md", "README.ja.md", "README.zh.md", "README.ko.md"):
+            release_anchors += [(rel, "vis --version", cli_ver_pat), (rel, "visup --version", visup_ver_pat)]
+        for rel in ("docs/getting-started.md", "docs/en/getting-started.md",
+                    "docs/ja/getting-started.md", "docs/zh/getting-started.md",
+                    "docs/ko/getting-started.md"):
+            release_anchors += [(rel, "vis --version", cli_ver_pat), (rel, "visup --version", visup_ver_pat)]
+        for rel in ("docs/cli.md", "docs/en/cli.md", "docs/ja/cli.md",
+                    "docs/zh/cli.md", "docs/ko/cli.md"):
+            release_anchors.append((rel, "vis --version", cli_ver_pat))
+        for lang in ("", "en/", "ja/", "zh/", "ko/"):
+            release_anchors += [
+                (f"web/server/static/{lang}index.html", "eyebrow",
+                 r'<p class="eyebrow">★ v([0-9]+\.[0-9]+\.[0-9]+)'),
+                (f"web/server/static/{lang}index.html", "current public release",
+                 r"(?:Phiên bản công khai hiện hành|Current public release|現在の公開リリース|当前公开版本|현재 공개 릴리스)"
+                 r"\s*<code>v?([0-9]+\.[0-9]+\.[0-9]+)</code>"),
+                (f"web/server/static/{lang}guide/reference.html", "title",
+                 r"<title>[^<\n]*ViScript\s+v?([0-9]+\.[0-9]+\.[0-9]+)"),
+            ]
+        for rel, label, pat in release_anchors:
+            text = read(root / rel)
+            if text is None:
+                continue
+            m = re.search(pat, text)
+            if not m:
+                loi.append(f"SỐ-LIỆU phiên bản tài liệu: {rel} thiếu mốc `{label}`")
+            elif m.group(1) != v_cargo:
+                loi.append(
+                    f"SỐ-LIỆU phiên bản tài liệu: {rel} ghi {m.group(1)} ≠ Cargo {v_cargo} ({label})"
+                )
+
+        # C12: tuyên bố phiên bản cũ đang hiện hành. `docs/SPEC.md`, `docs/SPEC-lex.md`,
+        # `docs/COMPATIBILITY.md`, `docs/ViScript-thiet-ke.md`, ADR, hướng dẫn nâng cấp và
+        # lịch sử phát hành là tài liệu lịch sử/A0-owned nên nằm ngoài quét tự động.
+        ver_num = r"(?<![\d.])v?([0-9]+\.[0-9]+\.[0-9]+)(?!\d|\.\d)"
+        stale_patterns = (
+            ("sau", re.compile(ver_num + r"[`*\s]{0,4}(?:hiện hành|現行|当前|현재)")),
+            ("trước", re.compile(
+                r"(?:hiện hành|現行|当前|현재|(?i:current documented release|current public release|"
+                r"current release|latest release))[^\n]{0,40}?" + ver_num
+            )),
+            ("nhãn", re.compile(
+                r"(?<![-\w])(?:[Pp]hiên bản|バージョン|版本|버전|[Vv]ersion)"
+                r"\s*[:：]?\s*\*{0,2}`?v?([0-9]+\.[0-9]+\.[0-9]+)(?!\d|\.\d)"
+            )),
+        )
+        hist_ok = re.compile(
+            r"lịch sử|historical|bản trước|trước đó|前版|上一版本|이전 버전|kế thừa|"
+            r"nâng cấp|upgrade|đóng băng|froze|freeze|delta|đã bỏ|removed|"
+            r"so với|compared with|旧版|以前|부터|以降", re.I
+        )
+        excluded_ver = (
+            "docs/SPEC.md", "docs/SPEC-lex.md", "docs/COMPATIBILITY.md",
+            "docs/ViScript-thiet-ke.md", "docs/adr/", "docs/nang-cap-",
+            "docs/phat-hanh-", "docs/archive/",
+        )
+        ver_docs: list[str] = []
+        docs_dir = root / "docs"
+        if docs_dir.is_dir():
+            for p in sorted(docs_dir.rglob("*.md")):
+                rel = p.relative_to(root).as_posix()
+                if any(rel == x or rel.startswith(x) for x in excluded_ver):
+                    continue
+                ver_docs.append(rel)
+        for rel in ("README.md", "README.en.md", "README.ja.md", "README.zh.md",
+                    "README.ko.md", "CHEAT-SHEET-ViScript.md"):
+            if rel not in ver_docs:
+                ver_docs.append(rel)
+        for rel in ver_docs:
+            text = read(root / rel)
+            if text is None:
+                continue
+            for n, line in doc_lines_effective(text, historical_quotes=True):
+                for tag, pat in stale_patterns:
+                    for m in pat.finditer(line):
+                        got = m.group(1)
+                        if got == v_cargo:
+                            continue
+                        if tag == "nhãn" and hist_ok.search(line):
+                            continue
+                        loi.append(
+                            f"SỐ-LIỆU phiên bản cũ: {rel}:{n} còn tuyên bố {got} "
+                            f"≠ Cargo {v_cargo} — xem ST-1247"
+                        )
 
     spec = read(root / "docs/SPEC.md")
 

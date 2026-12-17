@@ -79,6 +79,9 @@ mod st240_std_cli;
 mod st246_cache_compat;
 #[path = "cli_it/st289_version.rs"]
 mod st289_version;
+
+#[path = "cli_it/st1247_tai_lieu_dong_bo.rs"]
+mod st1247_tai_lieu_dong_bo;
 #[path = "cli_it/sync_list.rs"]
 mod sync_list;
 #[path = "cli_it/targets.rs"]
