@@ -420,6 +420,9 @@ chmod +x "$tmp/39/stubbin/git"
 expect_fail_dev "A6: gate-windows HEAD cục bộ hỏng" "không đọc được HEAD cục bộ" env PATH="$tmp/39/stubbin:$PATH" VIS_GATE_WINDOWS_REMOTE=fake bash "$tmp/39/bin/vis-gate-windows" --quick
 # 40) vis-jobs: grep đếm job hỏng ⇒ BLOCKED-ENV, không in bảng rỗng exit 0
 mkdir -p "$tmp/40/stubbin"
+# Stub `ps` để ca này độc lập nền: MSYS `ps` không nhận `-eo`, nếu không stub sẽ dừng ở nhánh ps lỗi.
+printf '#!/bin/sh\necho "1 0 00:01 S cargo build"\n' > "$tmp/40/stubbin/ps"
+chmod +x "$tmp/40/stubbin/ps"
 printf '#!/bin/sh\nfor a in "$@"; do case "$a" in ".") exit 2;; esac; done\nexec "%s" "$@"\n' "$REAL_GREP" > "$tmp/40/stubbin/grep"
 chmod +x "$tmp/40/stubbin/grep"
 expect_fail_dev "A6: vis-jobs grep hỏng bị bắt" "không đếm được job nền" env PATH="$tmp/40/stubbin:$PATH" bash "$VIS_ROOT/bin/vis-jobs"
@@ -482,9 +485,20 @@ case "\$*" in
 esac
 EOS
 chmod +x "$tmp/45/stubbin/rustc"
-expect_exit3 "A6: vis-wasm-suite thiếu runtime" "BLOCKED-ENV: không có wasmtime" \
-    env PATH="$tmp/45/stubbin:$PATH" RUSTC="$tmp/45/stubbin/rustc" CARGO=true \
-    python3 "$tmp/45/bin/vis-wasm-suite" --preflight --runtime wasmtime
+case "$(uname -s 2>/dev/null)" in
+    MINGW* | MSYS* | CYGWIN*)
+        # Python trên Windows không chạy trực tiếp script sh giả làm rustc (WinError 193):
+        # dùng rustc thật (target wasm32-wasip1 đã cài) để vẫn kiểm nhánh thiếu runtime.
+        expect_exit3 "A6: vis-wasm-suite thiếu runtime" "BLOCKED-ENV: không có wasmtime" \
+            env RUSTC="$(cygpath -w "$(command -v rustc)")" CARGO=true \
+            python3 "$tmp/45/bin/vis-wasm-suite" --preflight --runtime wasmtime
+        ;;
+    *)
+        expect_exit3 "A6: vis-wasm-suite thiếu runtime" "BLOCKED-ENV: không có wasmtime" \
+            env PATH="$tmp/45/stubbin:$PATH" RUSTC="$tmp/45/stubbin/rustc" CARGO=true \
+            python3 "$tmp/45/bin/vis-wasm-suite" --preflight --runtime wasmtime
+        ;;
+esac
 
 # --- **ST-879 (bin-hardening đợt 3 B)**: fail-injection `set -e` cho từng script cổng ---
 # 47) bin/vis: thiếu _vis-toolchain.sh ⇒ `source` lỗi phải dừng ngay (rc=1), không đi tiếp tới exit 78.
