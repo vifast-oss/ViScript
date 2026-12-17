@@ -21,6 +21,8 @@ pub const JSON_MAX_ENCODE_DEPTH: usize = 512;
 pub const TOML_MAX_DEPTH: usize = 128;
 /// Trần số đoạn đường khoá chấm TOML (`a.b.c…`).
 pub const TOML_MAX_KEY_PATH: usize = 128;
+/// Trần tổng số giá trị/node TOML (chặn khuếch đại RAM từ vis.lock/vis.toml 16 MiB).
+pub const TOML_MAX_NODES: usize = 1_000_000;
 
 /// Trần số khung gọi lồng của VM.
 pub const VM_MAX_FRAMES: usize = 2_000;
@@ -110,6 +112,7 @@ mod tests {
         assert_eq!(JSON_MAX_ENCODE_DEPTH, 512);
         assert_eq!(TOML_MAX_DEPTH, 128);
         assert_eq!(TOML_MAX_KEY_PATH, 128);
+        assert_eq!(TOML_MAX_NODES, 1_000_000);
         assert_eq!(VM_MAX_FRAMES, 2_000);
         assert_eq!(VM_MAX_ITER_DEPTH, 1_024);
         assert_eq!(TASK_MAX_NEST, 256);

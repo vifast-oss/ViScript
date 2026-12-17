@@ -5,6 +5,7 @@
 //! - [`percent`] — giải mã percent chặt (lỗi) và khoan dung (LSP giữ `%` hỏng).
 
 pub mod http_header;
+pub mod ngay_http;
 pub mod percent;
 pub mod so;
 pub mod url;

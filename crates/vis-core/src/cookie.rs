@@ -10,7 +10,9 @@
 //! `Set-Cookie`/`Cookie` không bao giờ đi vào log của `Net` (chỉ tầng HTTP thấy).
 
 use std::net::IpAddr;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime};
+
+use crate::parse::ngay_http::doc_http_date;
 
 /// Trần số cookie một jar giữ (tránh server làm phình bộ nhớ).
 const TOI_DA: usize = 64;
@@ -266,97 +268,6 @@ fn gia_tri_hop_le(value: &str) -> bool {
     value
         .bytes()
         .all(|b| b >= 0x20 && b != 0x7f && b != b';' && b != b'\r' && b != b'\n')
-}
-
-/// Parse `Expires` dạng IMF-fixdate: `Wed, 21 Oct 2015 07:28:00 GMT`.
-fn doc_http_date(s: &str) -> Option<SystemTime> {
-    let chi_so = |x: &str| !x.is_empty() && x.bytes().all(|b| b.is_ascii_digit());
-    let mut p = s.split_whitespace();
-    let _thu = p.next()?;
-    let ngay_s = p.next()?.trim_end_matches(',');
-    if !chi_so(ngay_s) {
-        return None;
-    }
-    let ngay = ngay_s.parse::<u32>().ok()?;
-    let thang = thang_so(p.next()?)?;
-    let nam_s = p.next()?;
-    if !chi_so(nam_s) {
-        return None;
-    }
-    let nam = nam_s.parse::<i32>().ok()?;
-    // **ST-1090**: IMF-fixdate chỉ có năm 4 chữ số; chặn năm ngoài 0..=9999 để
-    // `ngay_den_giay` (y - 1 / y - 399) không tràn i32 và không tạo SystemTime vô hạn.
-    if !(0..=9999).contains(&nam) {
-        return None;
-    }
-    let gio = p.next()?;
-    let mut t = gio.split(':');
-    let hs = t.next()?;
-    let ms = t.next()?;
-    let ss = t.next()?;
-    if !chi_so(hs) || !chi_so(ms) || !chi_so(ss) {
-        return None;
-    }
-    let h = hs.parse::<u32>().ok()?;
-    let m = ms.parse::<u32>().ok()?;
-    let giay = ss.parse::<u32>().ok()?;
-    // **ST-1143**: kiểm ngày-trong-tháng (kể cả năm nhuận) thay vì cuộn ngày qua tháng.
-    let so_ngay = match thang {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 => {
-            if nam % 4 == 0 && (nam % 100 != 0 || nam % 400 == 0) {
-                29
-            } else {
-                28
-            }
-        }
-        _ => return None,
-    };
-    if ngay == 0 || ngay > so_ngay || h > 23 || m > 59 || giay > 60 {
-        return None;
-    }
-    let giay_unix = ngay_den_giay(nam, thang, ngay)? * 86_400
-        + i64::from(h) * 3600
-        + i64::from(m) * 60
-        + i64::from(giay);
-    if giay_unix < 0 {
-        return None;
-    }
-    UNIX_EPOCH.checked_add(Duration::from_secs(giay_unix as u64))
-}
-
-fn thang_so(s: &str) -> Option<u32> {
-    Some(match s.to_ascii_lowercase().as_str() {
-        "jan" => 1,
-        "feb" => 2,
-        "mar" => 3,
-        "apr" => 4,
-        "may" => 5,
-        "jun" => 6,
-        "jul" => 7,
-        "aug" => 8,
-        "sep" => 9,
-        "oct" => 10,
-        "nov" => 11,
-        "dec" => 12,
-        _ => return None,
-    })
-}
-
-/// Số ngày từ 1970-01-01 tới `y-m-d` (thuật toán days_from_civil, không phụ thuộc crate).
-fn ngay_den_giay(y: i32, m: u32, d: u32) -> Option<i64> {
-    if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
-        return None;
-    }
-    let d = d as i32;
-    let y = if m <= 2 { y - 1 } else { y };
-    let era = if y >= 0 { y } else { y - 399 } / 400;
-    let yoe = y - era * 400;
-    let mp = ((m + 9) % 12) as i32;
-    let doy = (153 * mp + 2) / 5 + d - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    Some(i64::from(era) * 146_097 + i64::from(doe) - 719_468)
 }
 
 #[cfg(test)]

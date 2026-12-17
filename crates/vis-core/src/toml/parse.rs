@@ -9,7 +9,9 @@ use super::Node;
 /// với `.` nằm trong key chuỗi (`"a.b" = 1`).
 const SEP: char = '\u{1}';
 /// **ST-893** — trần lồng giá trị và số đoạn đường khoá (cùng bậc JSON 128).
-use crate::limits::{TOML_MAX_DEPTH as MAX_DO_SAU, TOML_MAX_KEY_PATH as MAX_DO_DAI_DUONG};
+use crate::limits::{
+    TOML_MAX_DEPTH as MAX_DO_SAU, TOML_MAX_KEY_PATH as MAX_DO_DAI_DUONG, TOML_MAX_NODES as MAX_NODE,
+};
 
 #[derive(Default)]
 struct Ctx {
@@ -23,6 +25,7 @@ pub(super) fn parse(src: &str) -> Result<Node, String> {
     let mut p = Parser {
         s: src.as_bytes(),
         i: 0,
+        node: 0,
     };
     let mut root = BTreeMap::new();
     let mut ctx = Ctx::default();
@@ -36,6 +39,7 @@ pub(super) fn parse(src: &str) -> Result<Node, String> {
             let array = p.starts_with(b"[[");
             p.i += if array { 2 } else { 1 };
             let path = p.parse_key_path()?;
+            p.dem_node()?;
             p.skip_ws();
             if array {
                 p.expect(b']')?;
@@ -267,9 +271,17 @@ fn insert_array_table(
 struct Parser<'a> {
     s: &'a [u8],
     i: usize,
+    node: usize,
 }
 
 impl<'a> Parser<'a> {
+    fn dem_node(&mut self) -> Result<(), String> {
+        self.node += 1;
+        if self.node > MAX_NODE {
+            return Err(self.err(&format!("TOML vượt trần {MAX_NODE} node")));
+        }
+        Ok(())
+    }
     fn eof(&self) -> bool {
         self.i >= self.s.len()
     }
@@ -356,6 +368,7 @@ impl<'a> Parser<'a> {
         if sau > MAX_DO_SAU {
             return Err(self.err("giá trị lồng quá sâu (tối đa 128 tầng)"));
         }
+        self.dem_node()?;
         self.skip_ws_nl_comments();
         match self.peek() {
             b'"' => {
