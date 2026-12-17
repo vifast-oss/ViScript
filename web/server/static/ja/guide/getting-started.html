@@ -54,41 +54,66 @@
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
-<h1>ウェブではじめる</h1>
-<p>このページは「ViScriptをはじめる」のWeb版です。違いは<strong>インストール不要</strong>なことだけです。プレイグラウンドのエディタにコードを書き、<strong>実行</strong>を押すと、自分のブラウザで実行され、サーバーに送信されることはありません。</p>
-<h2>1. 最初のプログラム（30秒）</h2>
-<p>下の枠のコードを読んで、枠の中の<strong>▶</strong>ボタンを押してください：</p>
+<h1>ウェブ環境で ViScript を始める</h1>
+<p><strong>目的。</strong>本ガイドは、ブラウザ上で ViScript プログラムを実行するための最小限かつ検証可能な手順を示します。ローカルのツールチェーンを導入する前に、言語の基本的な挙動を確認したい読者の入口となることを意図しています。</p>
+<p><strong>範囲。</strong>本ページの例はブラウザ内でローカルに実行されます。インストールは不要であり、プログラムのソースコードがサーバーへ送信されることはありません。</p>
+
+<h2>1. 前提条件</h2>
+<ul>
+<li>現行のウェブブラウザが利用できれば十分です。</li>
+<li>本ページの演習にあたり、ローカルインストール、アカウント作成、プロジェクト設定は不要です。</li>
+</ul>
+
+<h2>2. 手順：最初のプログラム</h2>
+<p>以下のプログラムを確認し、埋め込みエディタ内の<strong>▶</strong>ボタンを押して実行してください。</p>
 <div class="pg-embed" data-title="ここで試す"><template class="pg-source">let name = "ViScript"
 print("こんにちは、{name}！")
 </template></div>
-<p><strong>stdout</strong>ペインの期待出力です：</p>
+<p><strong>観察結果</strong>（<strong>stdout</strong> ペイン）：</p>
 <pre class="code"><code>こんにちは、ViScript！</code></pre>
-<p>まず注目すべき2点です：</p>
-<ul><li><code>{name}</code> 文字列内での<strong>補間</strong>：変数<code>name</code>の値が引用符の中に直接差し込まれます 引用符の中です - Pythonのような<code>f</code>接頭辞は不要です。</li><li><code>print(...)</code>は1行を表示します。空白区切りの複数引数を渡すと複数の値を表示できます （空白区切り。例：<code>print(&quot;n=&quot;, 42)</code>）。</li></ul>
-<p>試してみてください：<code>let name = ...</code>の<code>ViScript</code>を自分の名前に変えて再実行します。</p>
-<blockquote><p>このページの例は短いものだけです。1行ずつ入力してターン間で状態を保ちたい場合は、<a href="../playground#repl">プレイグラウンド下部のREPL</a>を開いてください - 実機の<code>vis repl</code>のWeb版です。プログラム全体を編集して実行する場合は<a href="../playground">プレイグラウンド</a>のエディタを使ってください。</p></blockquote>
-<h2>2. 小さな関数を足す</h2>
-<p>関数本体の最後の式が戻り値です - <code>return</code>は不要です：</p>
+<p><strong>補足。</strong></p>
+<ul>
+<li><code>{name}</code> は文字列リテラル内の補間（interpolation）を表します。変数 <code>name</code> の値がその位置に挿入されます。Python の <code>f</code> のような接頭辞は不要です。</li>
+<li><code>print(...)</code> は標準出力へ 1 行を書き出します。複数の引数を与えた場合は空白区切りで表示されます（例: <code>print("n=", 42)</code>）。</li>
+</ul>
+<p><strong>確認手順。</strong><code>let name = ...</code> の <code>"ViScript"</code> を自分の名前に変更して再実行し、出力が対応して変化することを確認してください。</p>
+<blockquote><p>本ページは短い自己完結型の例で構成されています。1 行ずつ入力し、入力間で状態を保持したまま対話的に試す場合は、<a href="../playground#repl">プレイグラウンド下部の REPL</a>（<code>vis repl</code> のウェブ版）を利用してください。プログラム全体を編集して実行する場合は、<a href="../playground">プレイグラウンド</a>のエディタを使用してください。</p></blockquote>
+
+<h2>3. 手順：小さな関数の定義</h2>
+<p>ViScript では、関数本体の最後の式が戻り値となります。この形式では明示的な <code>return</code> 文は不要です。</p>
 <div class="pg-embed" data-title="最初の関数"><template class="pg-source">fn square(x: int) -> int:
     x * x
 
 print(square(7))
 </template></div>
-<p>結果：</p>
+<p><strong>観察結果：</strong></p>
 <pre class="code"><code>49</code></pre>
-<p>順序通りに学びたい場合は<strong>ツアー</strong>を開いてください：最初の<code>print</code>から最後のレッスンのdyn Traitとchanチャネルまで、今すぐ実行できる23レッスンです。</p>
-<h2>3. 実行結果の読み方</h2>
-<p>プレイグラウンドページは結果を3つのペインに分けます：</p>
-<table><thead><tr><th>ペイン</th><th>意味</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>プログラムが<code>print</code>で表示するもの</td></tr><tr><td><strong>stderr / 診断</strong></td><td>構文エラー、型エラー、実行時エラー。通常は<code>行X、列Y: error VSxxxx: …</code>の形です</td></tr><tr><td><strong>exit</strong></td><td>プログラムの終了コード（実行時間付き）</td></tr></tbody></table>
-<p>よくある終了コード：</p>
-<table><thead><tr><th>コード</th><th>意味</th></tr></thead><tbody><tr><td><code>0</code></td><td>正常終了</td></tr><tr><td><code>1</code></td><td><code>main</code>が<code>Result.Err</code>を返した（プログラム自身が報告した想定内エラー）</td></tr><tr><td><code>2</code></td><td>実行前の構文／型エラー、またはWeb版にない機能（<code>VS0604</code>）</td></tr><tr><td><code>101</code></td><td>実行時トラップ：<code>assert</code>失敗、ゼロ除算、範囲外インデックス、<code>i64</code>オーバーフロー、予算超過</td></tr></tbody></table>
-<p>完全な表とよくあるエラーの直し方は<strong>よくあるエラー</strong>ページにあります。</p>
-<h2>4. Web版の制限 - 驚かないために</h2>
-<p>ここでは、ブラウザタブで動く縮小版のViScriptで学んでいます：</p>
-<ul><li><strong>ファイル、ネットワーク、外部プロセス、データベースなし</strong>: <code>std.fs</code>, <code>std.net</code>, <code>std.proc</code>、<code>std.sqlite</code>は拒否されます（通常は<code>VS0604</code>）。ツアーの全レッスンのデータはメモリ内にあります。</li><li><strong>埋め込みウィジェットはコマンドライン引数なし</strong>：VMに送られるソース本体は あなたのプログラムです。ツアー／ガイドのウィジェットには<code>args</code>欄がありません。フルプレイグラウンド（<code>playground</code>）には入力データ用の<code>stdin</code>欄があります。</li><li><strong>各実行には時間上限</strong>があります（既定10秒）：無限ループは停止し Workerが再作成されます - ループ条件を直して再実行してください。</li><li><strong>長い出力は切り捨てられます</strong>：各ストリーム（stdout/stderr）は最大で先頭256 KiBまで表示し 超過時はページが「切り捨て」と表示します。</li><li><strong>独立したエラーが同時に報告されます</strong>：パーサーは文ごとに回復します。 報告されたエラーを直して再実行し、残り（あれば）を確認してください。</li></ul>
-<p>実際のファイルを実行したり、完全な標準ライブラリを使ったり、プロジェクトを作成したりしたい場合は、元のドキュメントに従って実機に<code>visup</code>をインストールしてください。マシン設定はこのWebページでは意図的に省略されています。</p>
-<h2>5. 学びを続ける</h2>
-<ul><li><strong>ツアー</strong>：順序付き23レッスン。各レッスンは1クリックで実行できます。</li><li><strong>リファレンス</strong>：書きながら素早く引ける凝縮構文です。</li><li><strong>よくあるエラー</strong>：終了コード表と頻出エラーの直し方です。</li></ul>
+<p>体系的な順序で学習を進めるには、<a href="./tour">ツアー</a>に進んでください。ブラウザで実行できる 23 のレッスンが用意されており、最初の <code>print</code> から、後続の話題である <code>dyn Trait</code> や <code>chan</code> チャネルまで段階的に扱います。</p>
+
+<h2>4. 実行結果の解釈</h2>
+<p>プレイグラウンドは実行結果を 3 つのペインに分けて報告します。</p>
+<table><thead><tr><th>ペイン</th><th>意味</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>プログラムが <code>print</code> によって出力した内容</td></tr><tr><td><strong>stderr / 診断</strong></td><td>構文エラー、型エラー、実行時エラー。通常は <code>行X、列Y: error VSxxxx: …</code> の形式で表示されます</td></tr><tr><td><strong>exit</strong></td><td>プログラムの終了コード（実行時間を含む）</td></tr></tbody></table>
+<p>代表的な終了コード：</p>
+<table><thead><tr><th>コード</th><th>意味</th></tr></thead><tbody><tr><td><code>0</code></td><td>正常終了</td></tr><tr><td><code>1</code></td><td><code>main</code> が <code>Result.Err</code> を返した（プログラムが報告した想定内のエラー）</td></tr><tr><td><code>2</code></td><td>実行前の構文／型エラー、またはウェブ版で利用できない機能の要求（<code>VS0604</code>）</td></tr><tr><td><code>101</code></td><td>実行時トラップ：<code>assert</code> の失敗、ゼロ除算、範囲外インデックス、<code>i64</code> オーバーフロー、または実行予算の超過</td></tr></tbody></table>
+<p>完全な一覧と対処方法については、<a href="./common-errors">よくあるエラー</a>を参照してください。</p>
+
+<h2>5. ウェブ環境の制約</h2>
+<p>ブラウザ上の実行環境は、学習と観察のために意図的に縮小されています。以下の制約が適用されます。</p>
+<ul>
+<li><strong>ファイルシステム、ネットワーク、外部プロセス、データベースは利用できません。</strong><code>std.fs</code>、<code>std.net</code>、<code>std.proc</code>、<code>std.sqlite</code> などの API は利用できず、通常は <code>VS0604</code> として拒否されます。ツアーおよびガイドの例は、メモリ内のデータのみを扱います。</li>
+<li><strong>埋め込みウィジェットはコマンドライン引数を受け取りません。</strong>埋め込みウィジェットに表示されるソースが、そのまま実行時へ渡されるプログラム本体です。ツアー／ガイドのウィジェットには <code>args</code> 入力欄がありません。完全版の<a href="../playground">プレイグラウンド</a>には、入力データ用の <code>stdin</code> 欄があります。</li>
+<li><strong>各実行には時間上限があります。</strong>既定値は 10 秒です。無限ループは停止され、ワーカーは再作成されます。終了条件を修正して再実行してください。</li>
+<li><strong>出力は上限付きです。</strong>各ストリーム（stdout/stderr）は先頭 256 KiB まで表示されます。上限を超えた場合、ページ上で出力が切り捨てられたことが示されます。</li>
+<li><strong>診断はまとめて報告される場合があります。</strong>パーサーは文単位で回復するため、互いに独立した複数のエラーが 1 回の実行で同時に報告されることがあります。報告された問題を修正して再実行し、残る診断があるかを確認してください。</li>
+</ul>
+<p>ローカルのファイルを実行したい場合、標準ライブラリを完全に利用したい場合、またはプロジェクトを作成したい場合は、プロジェクトのドキュメントに従って対応機種に <code>visup</code> を導入してください。機種固有のセットアップ手順は、本ウェブガイドの範囲外です。</p>
+
+<h2>6. 次の手順</h2>
+<ul>
+<li><a href="./tour"><strong>ツアー</strong></a>：順序付けられた 23 のレッスンです。各レッスンは 1 回の操作で実行できます。</li>
+<li><a href="./reference"><strong>リファレンス</strong></a>：コード記述時に参照できる簡潔な構文リファレンスです。</li>
+<li><a href="./common-errors"><strong>よくあるエラー</strong></a>：終了コードの一覧と、頻出エラーへの対処方法をまとめています。</li>
+</ul>
 <hr>
 </main>
 <script type="module" src="../../playground.js"></script>
