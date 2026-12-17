@@ -278,3 +278,21 @@ fn st1216_repl_lang_tu_vis_toml() {
     assert!(err.contains("khai báo `let`"), "{err}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1258** — lỗi chuỗi một dòng/interpolation hở không được coi là chuỗi ba nháy đang
+/// chờ: phải báo lỗi và nộp dòng kế tiếp, không nuốt đến `:quit`.
+#[test]
+fn st1258_repl_chuoi_mot_dong_ho_khong_treo() {
+    for (input, ma_loi) in [
+        ("let x = \"abc\n1+1\n:quit\n", "VS0101"),
+        ("let x = \"a {b\"\n1+1\n:quit\n", "VS0108"),
+    ] {
+        let (ma, out, err) = chay_vis(&["repl"], input);
+        assert_eq!(ma, 0, "{ma_loi}: stderr: {err}");
+        assert!(err.contains(ma_loi), "{ma_loi}: thiếu chẩn đoán: {err:?}");
+        assert!(
+            out.contains("=> 2 : int"),
+            "{ma_loi}: dòng sau không được thực thi: {out:?}"
+        );
+    }
+}

@@ -180,11 +180,15 @@ fn phan_tich_khoi(pending: &str, dang_trong_khoi: bool) -> TrangThaiKhoi {
             cuoi = Some(t);
         }
     }
-    // Chuỗi ba nháy chưa đóng ⇒ lexer báo VS0101/VS0108 tại chỗ mở.
-    let chuoi_nhieu_dong = out
-        .diagnostics
-        .iter()
-        .any(|d| matches!(d.code.short, "VS0101" | "VS0108"));
+    // **ST-1258**: chỉ coi là chuỗi ba nháy chưa đóng khi lỗi VS0101/VS0108 mở tại chính
+    // `"""`/`r"""`; chuỗi một dòng hở hoặc interpolation hở phải nộp ngay, không nuốt dòng sau.
+    let chuoi_nhieu_dong = out.diagnostics.iter().any(|d| {
+        matches!(d.code.short, "VS0101" | "VS0108")
+            && out
+                .text
+                .get(d.span.start..)
+                .is_some_and(|s| s.starts_with("\"\"\"") || s.starts_with("r\"\"\""))
+    });
     // Latch khối thụt bằng `:` cuối ở độ sâu 0 (không dựa Indent/Dedent: lexer tự đóng ở EOF).
     let trong_khoi = dang_trong_khoi || (do_sau == 0 && cuoi.is_some_and(|t| t.is_punct(":")));
     TrangThaiKhoi {
