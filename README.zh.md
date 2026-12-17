@@ -9,17 +9,17 @@
 
 # ViScript
 
-**现代、安全且开箱即用的编程语言--语法简洁如 Python，静态类型检查如 Rust，并支持以越南语命名与给出诊断信息。**
+**一门现代、安全、可立即投入使用的编程语言——语法简洁如 Python，具备 Rust 风格的静态类型检查，并支持以越南语进行命名与错误诊断。**
 
-版本：**`v0.8.0`** · 当前公开版本（2026-12-17） · 上一版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
+版本：**`0.8.0`**（当前公开发行版，2026-12-17） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
-立即在网页上试用（playground、REPL、迷你游戏与 23 课导览）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 从 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
+立即在网页端试用（playground、REPL、迷你游戏与 23 课学习路径）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 在 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
 ---
 
 ## 1. 安装
 
-最快的方式是安装版本管理器 **`visup`**--它自动下载官方发行版、强制验证 SHA-256，并安装 `vis` 命令（无需安装 Rust 或自行编译）。
+推荐的安装方式是使用版本管理器 **`visup`**。`visup` 会自动下载官方发行版、执行强制 SHA-256 校验，并安装 `vis` 命令行工具（无需预先安装 Rust，也无需自行编译）。
 
 ### Linux 与 macOS
 
@@ -27,7 +27,7 @@
 curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh
 ```
 
-安装程序会自动安装 `visup`、下载 stable 频道最新的工具链并设为默认。打开新终端以获得新的 `PATH`（安装程序按 `$SHELL` 选择 `~/.zshrc` 或 `~/.bashrc`/`~/.profile`，并打印加载命令），或为当前终端添加 `export PATH="$HOME/.vis/bin:$PATH"`。随时重新运行上面同一行命令即可同时更新 `visup` 与工具链（`visup self update` + `visup update stable`）。
+安装脚本将自动安装 `visup`，下载 stable 频道的最新工具链并将其设为默认。请打开新的终端会话以加载新的 `PATH`（安装脚本会根据 `$SHELL` 选择相应的 profile 文件：zsh 对应 `~/.zshrc`，bash 对应 `~/.bashrc`/`~/.profile`，并输出加载命令）；也可在当前终端中手动执行 `export PATH="$HOME/.vis/bin:$PATH"`。此后，随时重新执行上述同一条命令即可同时更新 `visup` 与工具链（等价于 `visup self update` + `visup update stable`）。
 
 ### Windows（PowerShell）
 
@@ -36,11 +36,11 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-*（运行 `install.ps1` 后重新打开 PowerShell 以获得新的 `PATH`，或将 `$env:USERPROFILE\.vis\bin` 加入 `PATH`。重新运行上面两行命令即可更新。）*
+*（运行 `install.ps1` 后请重新打开 PowerShell 以加载新的 `PATH`，或将 `$env:USERPROFILE\.vis\bin` 加入 `PATH`。重新执行上述两行命令即可完成更新。）*
 
-> **第一次使用 ViScript？** 阅读[快速开始](docs/zh/getting-started.md)--从安装到第一个程序只需 5 分钟，并附退出码表与你需要了解的真实限制。
+> **第一次使用 ViScript？** 建议阅读[快速开始](docs/getting-started.md)——从安装到运行第一个程序约需 5 分钟，文中同时给出退出码表与需要了解的实际限制。
 
-### 安装后检查
+### 安装后验证
 
 ```sh
 vis --version     # vis 0.8.0
@@ -49,127 +49,142 @@ visup --version   # visup 0.8.0 (+net-sig) (+embedded-key 6b8cd006…)
 
 ### VS Code 扩展（可选）
 
-从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.8.0</code></a> 下载 `viscript-0.8.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后）、跳转到定义，以及通过 `vis lsp` 即时报错：
+从 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.8.0</code></a> 下载 `viscript-0.8.0.vsix` 并安装，即可获得语法高亮、自动补全（包括 `.` 之后的成员补全）、跳转到定义，以及通过 `vis lsp` 提供的即时诊断：
 
 ```sh
 code --install-extension viscript-0.8.0.vsix
 ```
 
-> **离线安装或直接下载二进制：** 见 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.8.0</code></a> 的发行文件、[`docs/VISUP.md`](docs/VISUP.md) 说明，或[从源码编译](#编译从源码)。macOS 二进制尚未经 Apple 正式签名；若浏览器下载时被 Gatekeeper 拦截，请用 `xattr -d com.apple.quarantine <到-vis-的路径>` 清除隔离标记。
+> **离线安装或直接下载二进制文件：** 请参阅 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.8.0</code></a> 中的发行资产、[`docs/VISUP.md`](docs/VISUP.md)，或下文的[从源码构建](#从源码构建)。macOS 二进制文件尚未经 Apple 官方代码签名；若通过浏览器下载后被 Gatekeeper 拦截，可执行 `xattr -d com.apple.quarantine <vis-路径>` 移除隔离标记。
 
 ---
 
 ## 2. 60 秒内上手
 
-### 方式 1--直接运行一个 `.vis` 文件
+### 方式 1——直接运行一个 `.vis` 文件
 
-创建 `hello.vis`：
+创建 `chao.vis`：
 
 ```python title="ViScript"
-let name = "ViScript"
-print("你好，{name}！")
+let ten = "ViScript"
+print("Xin chào, {ten}!")
 ```
 
 运行：
 
 ```sh
-vis run hello.vis
+vis run chao.vis
 ```
 
 ```text
-你好，ViScript！
+Xin chào, ViScript!
 ```
 
-### 方式 2--在 REPL 中直接试用
+### 方式 2——在 REPL 中直接试验
 
 ```sh
 vis repl
 ```
 
-输入表达式即可立即运行；用 `:type <表达式>` 查看类型，`:help` 查看命令，`:quit` 退出。
+输入表达式即可立即求值；使用 `:type <表达式>` 查看类型，`:help` 查看命令，`:quit` 退出。
 
-**无需安装，在浏览器中试用**：用 `bin/vis-web-build --apply` 打包 playground，然后在浏览器打开 `web/dist/`（playground 在标签页内运行 WASM，并内置 [`web/server/static/examples.json`](web/server/static/examples.json) 中的课程）。
+**无需安装，在浏览器中试用**：使用 `bin/vis-web-build --apply` 构建 playground，然后在浏览器中打开 `web/dist/`（playground 在当前标签页内运行 WASM，并内置 [`web/server/static/examples.json`](web/server/static/examples.json) 中的课程示例）。
 
-### 方式 3--创建一个完整项目
+### 方式 3——创建一个完整项目
 
 ```sh
-vis new my-app
-cd my-app
-vis run               # 运行程序（vis.toml 中的 entry `src/main.vis`）
-vis check             # 不运行，只检查语法和类型
+vis new ung-dung
+cd ung-dung
+vis run               # 运行程序（入口为 vis.toml 中的 `src/main.vis`）
+vis check             # 仅检查语法与类型，不执行
 vis test              # 运行测试套件（tests/smoke.vis）
 vis bench             # 运行 bench fn 基准测试
-vis fmt --write .     # 统一源代码格式
+vis fmt --write .     # 规范化源代码格式
 ```
 
-### 日常用法补充
+---
 
-传递命令行参数--把参数放在 `--` 之后，程序通过 `main(args: list[str])` 接收：
+## 3. 日常使用指南
+
+### 传递命令行参数
+
+将程序参数放在 `--` 之后，并通过 `main(args: list[str])` 接收：
 
 ```python title="ViScript"
 fn main(args: list[str]):
-    let name = args.get(0) ?? "朋友"
-    print("你好，{name}！")
+    let ten = args.get(0) ?? "bạn"
+    print("Xin chào, {ten}!")
 ```
 
 ```sh
-vis run hello.vis -- 小明
-vis hello.vis -- 小明            # 自动路由：等同于 `vis run hello.vis -- 小明`
+vis run chao.vis -- Minh
+vis chao.vis -- Minh            # 自动路由：等同于 `vis run chao.vis -- Minh`
 ```
 
-快速运行一段代码：`vis run -e '<代码>'` 就地运行源码，无需建文件、也不用字节码缓存：
+### 快速运行一段内联代码
+
+`vis run -e '<代码>'` 可直接执行内联源码，无需创建文件，也不使用字节码缓存：
 
 ```sh
-vis run -e 'print("你好，ViScript！")'
+vis run -e 'print("Xin chào, ViScript!")'
 vis run --interp -e 'print(1 + 2)'   # HIR 解释器引擎（参考/调试）
 ```
 
-脚本文件第一行的 `#!...` 会被当作 `#` 注释跳过，因此可用 shebang 直接执行：
+脚本文件首行的 `#!...` 会被视为 `#` 注释并被忽略，因此可使用 shebang 直接执行：
 
 ```python title="ViScript"
 #!/usr/bin/env vis
 fn main():
-    print("直接运行")
+    print("chạy trực tiếp")
 ```
 
 ```sh
-chmod +x hello.vis
-./hello.vis
+chmod +x chao.vis
+./chao.vis
 ```
 
-默认 `vis run`/`vis test`/`vis bench` 运行在**字节码 VM** 上（比解释引擎快 4–19 倍，会自动缓存字节码供后续运行）。加 `--interp` 则用 HIR 解释器（参考/调试引擎）运行。旧标志 `--vm` 已移除（作为未知标志拒绝，退出码 2）。
+### 字节码 VM（默认）与 `--interp`
+
+默认情况下，`vis run`/`vis test`/`vis bench` 在**字节码 VM** 上执行（相较解释器引擎快 4–19 倍，并自动缓存字节码以加速后续运行）。添加 `--interp` 可切换为 HIR 解释器（参考/调试引擎）。旧标志 `--vm` 已移除（将被视为未知标志并以退出码 2 拒绝）。
 
 ```sh
-vis run hello.vis
-vis run --interp hello.vis   # 参考引擎（较慢）
+vis run chao.vis
+vis run --interp chao.vis   # 参考引擎（较慢）
 ```
 
-用 `cap[...]` 权限安全读写文件。自 `v0.1.0` 起，ViScript **默认开启权限保护（`--strict-caps`）**：程序未经在 `main` 上声明 `cap[...]` 权限不得自行读写文件或调用网络：
+### 使用 `cap[...]` 权限安全读写文件
+
+自 `v0.1.0` 起，ViScript **默认启用权限保护（`--strict-caps`）**：程序在未于 `main` 上声明 `cap[...]` 权限的情况下，不得擅自读写文件或访问网络：
 
 ```python title="ViScript"
 use std/fs
 
-fn main(data: cap[Dir] @ p"./data") -> Result[(), Error]:
-    let content = fs.read("./data/notes.txt")?
-    print(content)
+fn main(du_lieu: cap[Dir] @ p"./data") -> Result[(), Error]:
+    let noi_dung = fs.read("./data/ghi-chu.txt")?
+    print(noi_dung)
     Ok(())
 ```
 
-当已有 `./data/notes.txt` 时即可运行；也可通过 `--grant` 扩大 `data` 的权限根（此处为 `.`，使代码中的 `./data/...` 路径仍在 cap 内）：
+当 `./data/ghi-chu.txt` 已存在时可直接运行；也可通过 `--grant` 扩大 `du_lieu` 的权限根（此处为 `.`，从而使代码中的 `./data/...` 路径仍位于该能力范围内）：
 
 ```sh
-vis run read.vis --grant data=.
+vis run doc.vis
+vis run doc.vis --grant du_lieu=.
 ```
 
-运行前检查程序需要哪些权限：`vis run --dry read.vis`。快速试写脚本时可用 `--no-strict-caps` 暂时关闭检查（或用 `--audit-caps` 仅打印警告）。在 Linux 上加 `--sandbox` 可开启基于 Landlock 的文件系统隔离。
+- 运行前检查程序所需权限：`vis run --dry doc.vis`。
+- 编写快速试验脚本时，可临时使用 `--no-strict-caps` 关闭权限检查（或使用 `--audit-caps` 仅输出警告）。
+- 在 Linux 上，可附加 `--sandbox` 启用基于 Linux 内核 Landlock 的文件系统隔离层。
 
-即时理解与修复错误：所有编译或运行时错误都带有明确的代码 `VSxxxx`，例如：
+### 理解并即时修复错误
+
+所有编译期与运行时错误均带有明确的 `VSxxxx` 错误码：
 
 ```text
-prog.vis:3:7: error VS0414: 运算符 `+`：`str` 与 `int` 类型/单位不匹配
+bai.vis:3:7: error VS0414: toán tử `+`: `str` và `int` không cùng kiểu/đơn vị
 ```
 
-用以下命令查阅详细解释（支持越南语、English、日本語、简体中文、한국어）：
+可使用以下命令查看详细解释（支持 Tiếng Việt、English、日本語、简体中文、한국어 共 5 种语言）：
 
 ```sh
 vis explain VS0412
@@ -177,286 +192,350 @@ vis explain --lang en VS0412
 vis explain --list
 ```
 
-包管理（`vis add`、`vis pkg`）与版本管理（`visup`）：
+### 包管理（`vis add`、`vis pkg`）与版本管理（`visup`）
 
 ```sh
-vis add <name>[@<req>]          # 添加到 vis.toml + vis.lock 并下载到仓库
+vis add <ten>[@<phien-ban>]     # 添加到 vis.toml + vis.lock，并下载到本地 store
 vis add github:user/repo@v0.2.0 # 直接从 GitHub 添加（无需 registry）
-vis remove <name>               # 移除包并更新 vis.lock
+vis remove <ten>                # 移除包并更新 vis.lock
 vis sync                        # 将 vis.toml + vis.lock 同步到 $VIS_HOME/store
 vis update                      # 在现有约束范围内更新
-vis pkg vendor                  # 复制到 ./vendor 供离线环境使用
-vis pkg verify                  # 校验 manifest/tree（有签名时也校验签名）
+vis pkg vendor                  # 复制到 ./vendor 以支持离线环境
+vis pkg verify                  # 校验 manifest/tree（若存在签名则同时校验签名）
 vis pkg pack | publish | keygen # 打包、发布到 Sparse Index、生成密钥
 
 visup install stable            # 从 visup-channel2 频道安装工具链
 visup check                     # 检查频道是否有新版本
-visup update                    # 更新（已是最新则幂等）
+visup update                    # 更新（已是最新时为幂等操作）
+visup update --allow-downgrade  # 仅在明确需要时才允许降级（默认阻止降级）
 visup self update               # 更新 visup 自身
+visup self update --allow-downgrade  # 仅在明确需要时才允许 visup 自身降级
 visup doctor                    # 诊断 VIS_HOME/工具链/shim
-visup show                      # 显示正在使用的 vis 版本
+visup show                      # 显示当前正在使用的 vis 版本
 ```
 
-`visup` 的全部数据位于单一 `$VIS_HOME`（默认 `~/.vis`）；在 `vis.toml` 中用
-`[toolchain] vis = "..."` 固定项目工具链。详见 [`docs/VISUP.md`](docs/VISUP.md)。
+`visup` 的全部数据存放于单一 `$VIS_HOME` 根目录（默认 `~/.vis`）；可在 `vis.toml` 中通过 `[toolchain] vis = "..."` 按项目固定工具链版本。详见 [`docs/VISUP.md`](docs/VISUP.md)。
+
+安全与发布说明（`v0.8.0`）：`visup update`/`visup self update` 默认阻止降级，仅在显式指定 `--allow-downgrade` 时才允许降级。对于 `self update --from-file/--url`，当存在显式可信公钥时要求提供 `.sig`；当仅依赖内置公钥时，可按安全规则使用显式 `--sha256` 锚定（fail-closed）。发行资产打包流程支持 `bin/vis-release-assets --require-sign --sign` 以启用 fail-closed 签名要求；其中 `--require-sign` 是发布打包脚本参数，**不是** `visup` 标志。
+
+### 常用命令速查
+
+| 命令 | 用途 |
+|---|---|
+| `vis run [flags] <file.vis> [-- args…]` | 运行程序（默认 **VM**；支持 `-e <代码>`、`--interp`、`--stdin`、`--time`、`--grant`、`--dry`、`--sandbox`、`--workers N`） |
+| `vis <file.vis\|.vish\|.visb> [-- args…]` | 自动路由为 `vis run` |
+| `vis check [--stdin] [--json] <file…>` | 仅检查语法与类型，不执行 |
+| `vis test [--interp] [--filter <name>] [path]` | 运行 `test fn` 与 fixture 套件（默认 **VM**） |
+| `vis bench [--interp] [--filter <name>] [--list] [--json] [path]` | 对 `bench fn` 进行微基准测试（默认 **VM**，进程内计时） |
+| `vis add <spec> … \| vis remove <name> \| vis sync \| vis update` | 添加/移除/同步/更新包（`vis.toml` + `vis.lock` v4） |
+| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <file\|dir>` | 格式化源代码（支持 `--normalize-space`、`--normalize-use`） |
+| `vis new <dir> [--template bin\|lib\|http\|cli\|etl]` | 快速生成项目骨架（含 `vis.toml`、`.gitignore`、`src/`、`tests/smoke.vis`） |
+| `vis init [--lib\|--bin]` | 在现有目录中初始化 `vis.toml` + `.gitignore`（不覆盖源码） |
+| `vis watch [--once] <check\|run\|test> <file> [-- args…]` | 文件变更后自动重新执行（轮询 + debounce） |
+| `vis bundle <file.vis> [-o out.visb] [--force]` | 将整个模块图打包为单个 `.visb` 文件 |
+| `vis repl` | 打开逐行交互式执行环境 |
+| `vis explain [--lang vi\|en\|ja\|zh\|ko\|all] <VSxxxx>` | 解释错误码的详细含义（5 种语言） |
+| `vis doc <path\|--std> [--format md\|json\|html] [--out <dir>] [--module <name>] [--public-only]` | 从 `##` 文档注释生成 Markdown/JSON/HTML 文档，或查询 `std.*` |
+| `vis pkg <command>` | 仓库发布与治理（`pack`、`publish`、`vendor`、`list`、`tree`、`outdated`、`verify`、`keygen`、`gc`） |
+| `vis cache [--path\|--clear]` | 查看或清理字节码缓存 |
+| `vis version [--json]` | 输出 `vis`/toolchain 版本（JSON 形式适用于 CI） |
+| `vis plugin check\|run <plugin.wasm>` | 检查或运行 WASI 插件 |
+| `vis lsp --stdio` | 为编辑器启动 Language Server |
+| `vis doctor [--json]` | 检查环境信息与构建特性 |
 
 ---
 
-## 3. 语法速览
+## 4. 5 分钟语法速览
 
-以下每段代码都是完整的 ViScript 程序（已由 `test/readme-examples.py` 自动检查）--复制到 `.vis` 文件后运行 `vis run` 即可。
+以下每段代码都是完整的 ViScript 程序（由 `test/readme-examples.py` 自动检查）——复制到 `.vis` 文件后执行 `vis run` 即可。
 
 ### 变量（`let`、`var`）、函数与条件
 
 ```python title="ViScript"
-let name = "小明"     # let：不可变（不能重新赋值）
-var age = 17          # var：可变
-age += 1
+let ten = "Minh"      # let：不可变（不可重新赋值）
+var tuoi = 17         # var：可变
+tuoi += 1
 
-fn grade(score: float) -> str:
-    if score >= 8.0:
-        "优秀"
-    elif score >= 6.5:
-        "良好"
+fn xep_loai(diem: float) -> str:
+    if diem >= 8.0:
+        "Giỏi"
+    elif diem >= 6.5:
+        "Khá"
     else:
-        "继续努力"
+        "Cần cố gắng"
 
-print("你好 {name}（{age} 岁） - {grade(8.5)}")
+print("Chào {ten} ({tuoi} tuổi) - {xep_loai(8.5)}")
 ```
 
 ```text
-你好 小明（18 岁） - 优秀
+Chào Minh (18 tuổi) - Giỏi
 ```
 
-> 函数体最后一行自动成为返回值（无需 `return`）。用 4 个空格缩进。
+> 函数体最后一行表达式自动成为返回值（无需 `return`）。缩进使用 4 个空格。
 
 ### 循环、列表、集合 `set`、`map` 与 `stream`
 
 ```python title="ViScript"
 for i in 0..3:
-    print("第 {i} 轮")
+    print("lần {i}")
 
-let xs = [1, 2, 3, 4]
-print(xs.map(x => x * 2))
-print(xs.filter(x => x > 2).sum())
+let ds = [1, 2, 3, 4]
+print(ds.map(x => x * 2))
+print(ds.filter(x => x > 2).sum())
 
-let seen = set{1, 2, 2, 3}
-print(seen.len(), seen.has(2))
+let tap = set{1, 2, 2, 3}
+print(tap.len(), tap.has(2))
 
-let scores = {"小安": 8.5, "小明": 7.0}
-print(scores["小安"], scores.keys())
+let diem = {"An": 8.5, "Bình": 7.0}
+print(diem["An"], diem.keys())
 
-# stream[T]：惰性拉取处理（无中间列表）
-let result = xs.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
-print(result)
+# stream[T]：惰性拉取处理（不创建中间列表）
+let kq = ds.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
+print(kq)
 ```
 
 ```text
-第 0 轮
-第 1 轮
-第 2 轮
+lần 0
+lần 1
+lần 2
 [2, 4, 6, 8]
 7
 3 true
-8.5 [小安, 小明]
+8.5 [An, Bình]
 [20, 40]
 ```
 
-> `0..3` 是 `0, 1, 2`；要包含 `3` 请写 `0..=3`。
+> `0..3` 表示 `0, 1, 2`；若要包含 `3`，请写作 `0..=3`。
 
 ### 记录（`type`）、`enum`、`match` 与 `trait` / `dyn Trait`
 
 ```python title="ViScript"
-type Student:
-    name: str
-    score: float = 0.0
+type HocSinh:
+    ten: str
+    diem: float = 0.0
 
-enum Shape:
-    Circle(r: float)
-    Square(side: float)
+enum Hinh:
+    Tron(r: float)
+    Vuong(canh: float)
 
-fn area(s: Shape) -> float:
-    match s:
-        Shape.Circle(r): 3.14 * r * r
-        Shape.Square(c): c * c
+fn dien_tich(h: Hinh) -> float:
+    match h:
+        Hinh.Tron(r): 3.14 * r * r
+        Hinh.Vuong(c): c * c
 
-trait Describe:
-    fn describe(self) -> str
+trait Hien:
+    fn hien(self) -> str
 
-impl Describe for Student:
-    fn describe(self) -> str:
-        "{self.name}: {self.score}"
+impl Hien for HocSinh:
+    fn hien(self) -> str:
+        "{self.ten}: {self.diem}"
 
-let s1 = Student(name: "小安", score: 8.5)
-let s2 = s1 with score: 9.0
-let group: list[dyn Describe] = [s1, s2]
-for x in group:
-    print(x.describe())
-print(area(Shape.Circle(2.0)))
+let hs = HocSinh(ten: "An", diem: 8.5)
+let hs2 = hs with diem: 9.0
+let muc: list[dyn Hien] = [hs, hs2]
+for x in muc:
+    print(x.hien())
+print(dien_tich(Hinh.Tron(2.0)))
 ```
 
 ```text
-小安: 8.5
-小安: 9
+An: 8.5
+An: 9
 12.56
 ```
 
-> 没有 `class` 也没有继承。`with` 在不修改旧记录的前提下新建一条记录；`match` 必须穷尽所有分支。
+> 语言中没有 `class`，也没有继承。`with` 会在不修改旧记录的前提下创建新记录；`match` 必须穷尽所有分支。
 
 ### 可能缺失的值（`T?`）与错误处理（`Result`）
 
 ```python title="ViScript"
-fn divide(a: int, b: int) -> Result[int, str]:
+fn chia(a: int, b: int) -> Result[int, str]:
     if b == 0:
-        return Err("除以零")
+        return Err("chia cho 0")
     Ok(a // b)
 
 fn main():
-    let xs = [10, 20, 30]
-    let o = xs.get(1)            # Some(20)
+    let ds = [10, 20, 30]
+    let o = ds.get(1)            # Some(20)
     if let Some(v) = o:
-        print("有 {v}")
-    print(xs[9]? ?? -1)          # 安全索引返回 T?，默认 -1
+        print("có {v}")
+    print(ds[9]? ?? -1)          # 安全索引返回 T?，默认值为 -1
 
-    print(divide(10, 2))
-    print(divide(10, 0))
+    print(chia(10, 2))
+    print(chia(10, 0))
 
-    let r = divide(10, 0)
-    let result = r else err:
-        print("错误：{err}")
+    let r = chia(10, 0)
+    let kq = r else err:
+        print("lỗi: {err}")
         return
-    print(result)
+    print(kq)
 ```
 
 ```text
-有 20
+có 20
 -1
 Ok(5)
-Err(除以零)
-错误：除以零
+Err(chia cho 0)
+lỗi: chia cho 0
 ```
 
-> `/` 始终返回 `float`（`7 / 2 == 3.5`）；`//` 整除（`7 // 2 == 3`）。可用 `int(x)` / `float(x)` 转换数字类型，或用 `str.parse_int` / `str.parse_float` 解析字符串。
+> `/` 始终返回 `float`（`7 / 2 == 3.5`）；`//` 为整除（`7 // 2 == 3`）。可使用 `int(x)` / `float(x)` 进行数值类型转换，或使用 `str.parse_int` / `str.parse_float` 解析字符串。
 
 ### 内置度量单位与 JSON
 
 ```python title="ViScript"
 use std/json
 
-type Loan:
-    name: str
-    amount: int
+type Khoan:
+    ten: str
+    so_tien: int
 
-print(1kb + 1kib)     # 大小：混合单位（如 1kb + 1h）是编译错误
+print(1kb + 1kib)     # 大小：混合单位相加（例如 1kb + 1h）会在编译期报错
 print(2h + 30m)       # 时长
 
-let k = Loan(name: "书", amount: 80000)
-let text = json.encode(k) else err:
-    print("encoding 错误：{err}")
+let k = Khoan(ten: "Sách", so_tien: 80000)
+let chuoi = json.encode(k) else err:
+    print("lỗi mã hoá: {err}")
     return
-print(text)
-print(json.decode(text))
+print(chuoi)
+print(json.decode(chuoi))
 ```
 
 ```text
 2.02kb
 2h30m
-{"name":"书","amount":80000}
-Ok(Obj({"name": Str(书), "amount": Num(80000)}))
+{"ten":"Sách","so_tien":80000}
+Ok(Obj({"ten": Str(Sách), "so_tien": Num(80000)}))
 ```
 
-### 并发：`async`、`spawn` 与通道 `chan`
+### 使用 `async`、`spawn` 与通道 `chan` 进行并发
 
 ```python title="ViScript"
-async fn put(ch: Chan[int], v: int) -> ():
-    let _ = ch.send(v)
+async fn gui(c: Chan[int], v: int) -> ():
+    let _ = c.send(v)
 
 fn main():
-    let ch = chan[int](0)       # 会合通道（无缓冲）
-    let w = spawn put(ch, 42)
-    let got = ch.recv() ?? 0
+    let c = chan[int](0)        # 会合通道（无缓冲）
+    let w = spawn gui(c, 42)
+    let nhan = c.recv() ?? 0
     let _ = await w
-    print(got)
+    print(nhan)
 ```
 
 ```text
 42
 ```
 
-### 在文件中直接写测试
+### 在同一文件中直接编写测试
 
 ```python title="ViScript"
-fn add(a: int, b: int) -> int:
+fn cong(a: int, b: int) -> int:
     a + b
 
-test fn add_positive():
-    assert add(1, 2) == 3
+test fn cong_so_duong():
+    assert cong(1, 2) == 3
 
-test fn add_negative():
-    assert add(-1, -2) == -3
+test fn cong_so_am():
+    assert cong(-1, -2) == -3
 ```
 
-运行 `vis test add.vis`：
+运行 `vis test cong.vis`：
 
 ```text
 TAP version 13
 1..2
-ok 1 - add_positive
-ok 2 - add_negative
+ok 1 - cong_so_duong
+ok 2 - cong_so_am
 ```
 
+### 新手常见注意事项
+
+| 容易混淆之处 | ViScript 中的正确写法 |
+|---|---|
+| 对 `let` 变量重新赋值 | `let` 不可变；需要修改时请使用 `var` |
+| `1 < x < 10` | 应显式写作 `1 < x and x < 10` |
+| `7 / 2` 得到整数 | `/` 始终返回 `float`（`3.5`）；整除请使用 `//`（`3`） |
+| `ds[9]` 越界 | 使用 `ds[9]?` 或 `ds.get(9)` 返回 `T?`，而非触发 trap |
+| `match` 缺少分支 | 必须覆盖所有分支，或添加 `_` |
+| 访问文件时报 `VS0604` | `--strict-caps` 默认开启——请在 `main` 上声明 `cap[Dir]`，或在快速试验时使用 `--no-strict-caps` |
+
+### 快速对照：ViScript ↔ Python ↔ Rust
+
+| 任务 | ViScript | Python | Rust |
+|---|---|---|---|
+| 不可变/可变变量 | `let x = 1` / `var x = 1` | `x = 1` | `let x = 1;` / `let mut x = 1;` |
+| 函数 | `fn f(x: int) -> int:` | `def f(x):` | `fn f(x: i64) -> i64 { }` |
+| 条件 | `if` / `elif` / `else:` | 同左 | `if` / `else if` / `else` |
+| 循环 | `for i in 0..3:` | `for i in range(3):` | `for i in 0..3 { }` |
+| 集合 | `[1, 2]` / `set{1, 2}` / `{"a": 1}` | `[1, 2]` / `{1, 2}` / `{"a": 1}` | `vec![]` / `HashSet` / `HashMap` |
+| 数据类型 | `type U:` / `enum S:` | `@dataclass` / `Enum` | `struct U` / `enum S` |
+| 缺失值与错误 | `int?`, `None`, `??` / `Result[T, E]`, `?` | `int \| None` / `try/except` | `Option<i64>` / `Result<T, E>` |
+| 字符串格式化 | `"Chào {ten}, {x:.2}"` | `f"Chào {ten}, {x:.2f}"` | `format!("Chào {ten}, {x:.2}")` |
+
 ---
 
-## 4. 支持平台与标准库
+## 5. 支持平台与标准库
 
-| 平台 | 支持等级（`v0.8.0`） |
+| 平台 | 支持级别（`v0.8.0`） |
 |---|---|
-| **Linux `x86_64`** | **Tier 1**--有 `.tar.gz` 包、`visup`、Landlock `--sandbox` |
-| **Windows `x86_64`** | **Tier 1**--有 `.zip` 包、`visup.exe`（按路径 `FsGuard` 检查权限，无 Landlock）；自 `v0.7.0` 起 CSPRNG `crypto.*` 使用 `ring::rand::SystemRandom`（`windows-csprng` 特性；旧版本以 `VS0604` 拒绝） |
-| **macOS `arm64` 与 `x86_64`** | **Tier 1**--有 `.tar.gz` 包、`visup`（无 Landlock；x86_64 版已在 Rosetta 下冒烟测试） |
-| **WASI（`wasm32-wasip1`）** | 带预打开（preopen）范围的运行器（`vis-host-wasm`） |
+| **Linux `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`，支持 Landlock `--sandbox` |
+| **Windows `x86_64`** | **Tier 1**——提供 `.zip` 包、`visup.exe`（按路径进行 `FsGuard` 权限检查，不支持 Landlock）；`crypto.*` 的 CSPRNG 使用 `ring::rand::SystemRandom`（`windows-csprng` 特性，自 `v0.7.0` 起；更早版本以 `VS0604` 拒绝） |
+| **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
+| **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 461`，29 个模块，`v0.8.0`；`v0.7.0` 冻结 457）** — 完整签名见 `vis doc --std` 或 [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md)。
+**标准库（`API-STD = 461`，29 个模块，`v0.8.0`）**——可通过 `vis doc --std` 或 [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md) 查阅完整签名。
 
-| 模块 | 要点 |
+| 模块 | 主要能力 |
 |---|---|
-| `std/fs` | 读写/JSON/行，`remove_dir`/`remove_all`，`copy_all`/`replace`，`read_raw`/`write_raw`(`bytes`)，`read_lines_stream`，`temp_*` |
+| `std/fs` | 读写文件，`read_json`/`write_json`/`write_lines`，`remove_dir`/`remove_all`，`copy_all`/`replace`，`read_raw`/`write_raw`（`bytes`），`read_lines_stream`，`temp_dir`/`temp_file` |
 | `std/path` | join/normalize/parts，`is_absolute`/`extension`/`file_name` |
-| `std/str` | 查找/切片/替换，`parse_*_or`，Unicode 标量 `slice`，`escape_html` |
-| `std/list` | map/filter/reduce/sort/group_by/partition，`insert`/`dedup`/`sum_by`/`slice`/`get_or` 等 |
-| `std/map` | get/insert/remove/keys/values，`invert`/`filter`/`from_entries`/`values_sorted` |
-| `std/json` | decode/encode，path/pointer，`merge_patch`，NDJSON 行流 |
-| `std/time` | UTC ISO-8601，`format`/`parse_with`，`sleep_ms`，duration/weekday，`monotonic_ns` |
-| `std/crypto` | SHA-256/512，HMAC，`ct_eq`，`random_bytes`/`random_token`/`uuid_v4`（CSPRNG） |
+| `std/str` | 查找/切分/替换，`parse_*_or`，`remove_prefix`/`remove_suffix`，按 Unicode 标量的 `slice`，`is_alphabetic`，`escape_html` |
+| `std/list` | `map/filter/reduce/sort/group_by/partition`，`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`，`min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
+| `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`，`invert`/`filter`/`from_entries`/`values_sorted` |
+| `std/json` | `decode`/`encode`，`get_path`/`set_path`/`remove_path`/pointer，`merge_patch`，`decode_lines`/`encode_lines`（NDJSON） |
+| `std/time` | UTC ISO-8601，`format`/`parse_with`，`sleep_ms`（同步），`parse_duration`/`format_duration`，`weekday`/`add_days`/`parts`，`monotonic_ns` |
+| `std/crypto` | SHA-256/512，HMAC-SHA256/512，`ct_eq`，hex，`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`，Windows `ring`；WASI 以 `VS0604` 拒绝） |
 | `std/hash` | CRC-32 IEEE |
-| `std/net` | TCP connect/listen/read/write（受 cap） |
-| `std/http` | HTTP/1.1 keep-alive + HTTP/2，TLS，`gzip`；client+server（`serve`/`serve_once`） |
-| `std/sqlite` | 参数化查询，`row_maps`/`as_*`，`transaction` |
-| `std/math` | f64/i64，`gcd/lcm/is_prime`，`clamp_int`，三角/双曲 |
-| `std/base64` | 标准 + URL-safe，`encode_bytes`/`decode_bytes` |
-| `std/env` | get/has/vars/os/arch/home_dir/temp_dir/get_or/require/parse |
-| `std/io` | eprint/eprintln/is_tty/read_stdin |
-| `std/rand` | 有种子 PRNG（确定性，非 CSPRNG） |
-| `std/url` | encode/decode/parse/parse_query/build_query/join |
-| `std/csv` | RFC 4180 parse/encode，column/records，自定义分隔符，`stream` |
-| `std/regex` | is_match/find/replace/split/captures（`regex-lite`） |
-| `std/proc` | run/run_with/run_out，`spawn`/`spawn_with`（timeout/idle/stderr），pid/exit |
-| `std/bytes` | 真实 `bytes`：slice/concat/hex/list，endian 读写，`get` |
-| `std/toml` | 子集 decode/encode（表/数组表/inline table） |
-| `std/args` | CLI spec 解析为 `Json`（支持 `--k=v`/短标志组合） |
-| `std/log` | debug/info/warn/error/with_fields，`VIS_LOG_LEVEL/FORMAT` |
-| `std/ini` | 扁平 INI parse/encode |
-| `std/semver` | is_valid/compare（SemVer 2.0.0） |
-| `std/bit` | band/bor/bxor/bnot/shl/shr/ushr |
-| `std/term` | supports_color/paint/table/width |
+| `std/net` | TCP connect/listen/read/write（受 cap 约束） |
+| `std/http` | HTTP/1.1 keep-alive + HTTP/2 客户端，TLS，`gzip`；`request/get_json/...`；服务端 `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
+| `std/sqlite` | 参数化查询，`row_maps`/`row_map`/`as_*`，`transaction` |
+| `std/math` | f64/i64，`gcd/lcm/is_prime`，`signum`/`clamp_int`/`min_int`/`max_int`，三角/双曲函数 |
+| `std/base64` | 标准 + URL-safe；`encode_bytes`/`decode_bytes` |
+| `std/env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
+| `std/io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
+| `std/rand` | 带种子的 PRNG（确定性，非 CSPRNG）：`int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
+| `std/url` | `encode`/`decode`/`parse`/`parse_query`/`build_query`/`join` |
+| `std/csv` | RFC 4180 parse/encode，`column`/`records`/`encode_records`，自定义分隔符，`stream` |
+| `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape`（`regex-lite`） |
+| `std/proc` | `run`/`run_with`/`run_out`/`run_with_out`（`ProcOut`），`spawn`/`spawn_with`（timeout/idle/stderr/process-group），`pid`/`exit` |
+| `std/bytes` | 真实 `bytes` 类型：`len/slice/concat/from_*`/`to_str`/`hex`/`list`，endian `read/write_u16/32/64_le/be`，`get` |
+| `std/toml` | 子集 decode/encode（表、dotted key、数组表、inline table；暂不支持 date/time） |
+| `std/args` | 将 CLI spec `long|short:kind=default` 解析为 `Json`，支持 `--`/`--k=v`/短标志组合 |
+| `std/log` | `debug/info/warn/error/with_fields`，按 `VIS_LOG_LEVEL` 过滤，`VIS_LOG_FORMAT=text|json` |
+| `std/ini` | 扁平 INI `section.key` 的 parse/encode，注释支持 `;`/`#` |
+| `std/semver` | `is_valid`/`compare`（SemVer 2.0.0，忽略 build metadata） |
+| `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
+| `std/term` | `supports_color`/`paint`/`table`/`width` |
 
-延伸阅读：[`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md)、[`web/server/static/content/examples/`](web/server/static/content/examples/) 与 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)、[`docs/VISUP.md`](docs/VISUP.md)、[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)、[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)（`v0.8.0` 公开稳定契约，2026-12-17 发行）、[`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)、[`editors/vscode/README.md`](editors/vscode/README.md)。
+> 版本说明：`v0.7.0` 冻结 457 个函数；`v0.8.0` 为 `461/29`。新增内容包括 `bytes.get`、`list.get_or`、`base64.encode_bytes`/`decode_bytes`、`proc.spawn_with`（timeout/idle/stderr/process-group），以及已合入的其他补充（如 `std/time.monotonic_ns`、`assert_*`、`bench fn`/`vis bench` 等）；同时移除了 `path.is_abs`（请改用 `path.is_absolute`）。
 
 ---
 
-## 编译从源码
+## 6. 延伸阅读与文档
 
-若你希望直接从源码仓库构建（需要 **Rust `1.100.1`**--仓库已通过 [`rust-toolchain.toml`](rust-toolchain.toml) 锁定版本，可在 <a href="https://rustup.rs" target="_blank" rel="noopener noreferrer">rustup.rs</a> 安装）：
+- [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md)——ViScript ↔ Python ↔ Rust ↔ TS/JS 详细速查表。
+- [`web/server/static/content/examples/`](web/server/static/content/examples/)——可直接运行的示例：`xin-chao.vis`、`var-vong-lap.vis`（var/range）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV delimiter TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（scalar Unicode）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（越南语带声调命名）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。按任务分类的目录见 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
+- [`docs/VISUP.md`](docs/VISUP.md)——`visup` 的完整安装、版本切换、签名校验与离线使用说明。
+- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.8.0` 公开稳定契约（2026-12-17 发布；SemVer `0.x`）。
+- [`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)——关于词法、语法、类型系统、权限与 CLI 的完整规范性定义。
+- [`editors/vscode/README.md`](editors/vscode/README.md)——VS Code 扩展的安装与配置说明。
+
+---
+
+## 从源码构建
+
+若希望直接从源码仓库构建（需要 **Rust `1.100.1`**——仓库已通过 [`rust-toolchain.toml`](rust-toolchain.toml) 固定工具链版本，可在 <a href="https://rustup.rs" target="_blank" rel="noopener noreferrer">rustup.rs</a> 安装）：
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
@@ -464,9 +543,9 @@ cd ViScript
 ./vis run web/server/static/content/examples/xin-chao.vis
 ```
 
-在 Windows 上，本节的 `sh` 命令请在 **Git Bash** 或 **WSL** 中运行（PowerShell 无法直接执行 `./` 形式的 sh 脚本）。
+在 Windows 上，请在 **Git Bash** 或 **WSL** 中执行本节的 `sh` 命令（PowerShell 不能直接执行 `./` 形式的 sh 脚本）。
 
-打包发行二进制（不含内部测试二进制）：
+打包发行二进制（不包含内部测试二进制）：
 
 ```sh
 ./bin/vis-release
@@ -474,15 +553,15 @@ cd ViScript
 
 ### 仓库结构与贡献
 
-- `crates/`--主工作区中的 24 个 Rust crate（`v0.8.0`，2026-12-17 发行），五层 DAG 架构，0 个 `unsafe`。
-- `vis-host-wasm/`--WASI 运行器（`wasm32-wasip1`）的独立工作区。
-- `bin/`--开发与发行工具（`vis`、`vis-dev`、`vis-release`、`vis-targets` 等）。
-- `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/`--规范、示例、测试集与 VS Code 扩展。
+- `crates/`——主工作区中的 24 个 Rust crate（`0.8.0`，2026-12-17 发布），采用五层 DAG 架构，0 个 `unsafe`。
+- `vis-host-wasm/`——WASI runner（`wasm32-wasip1`）的独立工作区。
+- `bin/`——开发与发布工具（`vis`、`vis-dev`、`vis-release`、`vis-targets` 等）。
+- `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/`——规范、示例、测试集与 VS Code 扩展。
 
-提交 PR 前，请运行必过门禁 `./vis-dev gate --fast`，并阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`AGENTS.md`](AGENTS.md)。README 中的 ViScript 代码块使用带标题的围栏 `python title="ViScript"` 以便 GitHub 临时高亮，并由 `python3 test/readme-examples.py` 自动检查。
+提交 PR 前，请运行必需门禁 `./vis-dev gate --fast`，并阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`AGENTS.md`](AGENTS.md)。README 中的 ViScript 代码块使用围栏 ```` ```python title="ViScript" ```` 以便 GitHub 临时提供语法高亮（参见 [`infra/linguist/`](infra/linguist/)），并由 `python3 test/readme-examples.py` 自动校验。
 
 ## 许可证
 
-源码采用双许可 **MIT OR Apache-2.0** 发行。
+源码以双许可证 **MIT OR Apache-2.0** 发布。
 
-[`resources/brand/`](resources/brand/) 中的 Logo、字标与品牌资源**不**属于上述两种许可证范围--见 [`TRADEMARKS.md`](TRADEMARKS.md)。
+[`resources/brand/`](resources/brand/) 中的 Logo、wordmark 与品牌资产**不**属于上述两种许可证的授权范围——详见 [`TRADEMARKS.md`](TRADEMARKS.md)。
