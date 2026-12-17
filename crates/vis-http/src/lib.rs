@@ -24,11 +24,11 @@
 #[allow(unused_imports)]
 use vis_core::host::NetHost;
 
-/// Cap **phản hồi** (8 MiB, mẫu `MAX_STDIN` của ST-34) — vượt ⇒ `Err`, không OOM.
-pub const MAX_HTTP: usize = 8 * 1024 * 1024;
-/// Cap **header** (64 KiB) — header lớn hơn ⇒ `Err` (không đọc vô hạn).
+/// Cap **phản hồi** (8 MiB) — lấy từ bảng trần tập trung `vis_core::limits`.
+pub const MAX_HTTP: usize = vis_core::limits::HTTP_MAX_BODY_BYTES;
+/// Cap **header** (64 KiB) — lấy từ bảng trần tập trung `vis_core::limits`.
 #[doc(hidden)]
-pub const MAX_HEADER: usize = 64 * 1024;
+pub const MAX_HEADER: usize = vis_core::limits::HTTP_MAX_HEADER_BYTES;
 
 pub mod server;
 

@@ -962,6 +962,7 @@ dependencies = [
 name = "vish-edit"
 version = "0.8.0"
 dependencies = [
+ "vis-core",
  "vis-syntax",
  "vish-term",
 ]

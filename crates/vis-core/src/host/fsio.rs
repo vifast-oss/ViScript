@@ -1,11 +1,27 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-1169 (VD-927 0.8-A)** — helper đọc tệp có trần dùng chung: kiểm tệp thường + cỡ trước khi
-//! mở, mở `O_NONBLOCK` trên Unix (chặn treo FIFO kể cả khe metadata→open), kiểm lại handle và đọc
-//! tối đa `max + 1` byte. Trả `io::ErrorKind::InvalidData` cho sai loại/cỡ/UTF-8.
+//! **ST-1169 (VD-927 0.8-A), mở rộng ST-1233 (VD-929 0.9-A)** — helper hệ tệp dùng chung:
+//! đọc tệp thường có trần (`O_NONBLOCK` trên Unix để chặn treo FIFO kể cả khe metadata→open,
+//! kiểm lại handle + `take(max+1)`), mở ghi append an toàn, ghi đè nguyên tử
+//! (`create_new` tmp + `sync_all` + `rename` + fsync cha tuỳ chọn) và khoá tệp `KhoaTep`
+//! (`File::try_lock` + guard Drop) cho store. Trả `io::ErrorKind::InvalidData` cho sai loại/
+//! cỡ/UTF-8; khoá trả lỗi chuỗi có mã `VS0706`.
 
-use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read};
+use std::fs::{self, File, OpenOptions, TryLockError};
+use std::io::{self, Read, Write};
 use std::path::Path;
+use std::time::{Duration, Instant};
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+const O_NONBLOCK: i32 = 0o4000;
+#[cfg(any(
+    target_os = "macos",
+    target_os = "ios",
+    target_os = "freebsd",
+    target_os = "openbsd",
+    target_os = "netbsd",
+    target_os = "dragonfly"
+))]
+const O_NONBLOCK: i32 = 0x0004;
 
 #[cfg(all(
     unix,
@@ -20,19 +36,9 @@ use std::path::Path;
         target_os = "dragonfly"
     )
 ))]
-fn mo_doc_thuong(p: &Path) -> io::Result<File> {
+/// Mở chỉ-đọc không chặn trên Unix (`O_NONBLOCK`) để metadata→open không treo FIFO.
+pub fn mo_doc_an_toan(p: &Path) -> io::Result<File> {
     use std::os::unix::fs::OpenOptionsExt;
-    #[cfg(any(target_os = "linux", target_os = "android"))]
-    const O_NONBLOCK: i32 = 0o4000;
-    #[cfg(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    ))]
-    const O_NONBLOCK: i32 = 0x0004;
     OpenOptions::new()
         .read(true)
         .custom_flags(O_NONBLOCK)
@@ -52,8 +58,48 @@ fn mo_doc_thuong(p: &Path) -> io::Result<File> {
         target_os = "dragonfly"
     )
 )))]
-fn mo_doc_thuong(p: &Path) -> io::Result<File> {
+pub fn mo_doc_an_toan(p: &Path) -> io::Result<File> {
     File::open(p)
+}
+
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+/// Mở tạo-mới-nếu-vắng + append không chặn trên Unix (`O_NONBLOCK`) cho tệp lịch sử.
+pub fn mo_ghi_append_an_toan(p: &Path) -> io::Result<File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    OpenOptions::new()
+        .create(true)
+        .append(true)
+        .custom_flags(O_NONBLOCK)
+        .open(p)
+}
+
+#[cfg(not(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+)))]
+pub fn mo_ghi_append_an_toan(p: &Path) -> io::Result<File> {
+    OpenOptions::new().create(true).append(true).open(p)
 }
 
 fn loi_khong_thuong() -> io::Error {
@@ -77,7 +123,7 @@ pub fn doc_tep_thuong_co_tran(p: &Path, max: u64, tu_choi_symlink: bool) -> io::
     if meta.len() > max {
         return Err(loi_vuot_tran(max));
     }
-    let f = mo_doc_thuong(p)?;
+    let f = mo_doc_an_toan(p)?;
     let md = f.metadata()?;
     if !md.file_type().is_file() {
         return Err(loi_khong_thuong());
@@ -102,6 +148,194 @@ pub fn doc_chuoi_thuong_co_tran(p: &Path, max: u64, tu_choi_symlink: bool) -> io
             "stream did not contain valid UTF-8",
         )
     })
+}
+
+/// Ghi đè tệp nguyên tử: tệp tạm `create_new` cùng thư mục (thử tối đa 8 tên), ghi +
+/// `sync_all`, giữ quyền của đích cũ nếu có, `rename` rồi (tuỳ `dong_bo_cha`) fsync thư mục
+/// cha. Không đi theo symlink tại chính đường dẫn tệp tạm; lỗi dọn tệp tạm trước khi trả.
+pub fn ghi_tep_atomic(dest: &Path, data: &[u8], dong_bo_cha: bool) -> io::Result<()> {
+    let dir = dest
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let ten = dest
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "tep".to_string());
+    let quyen_cu = fs::metadata(dest).ok().map(|m| m.permissions());
+    let nano = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut tmp = None;
+    for thu in 0..8u32 {
+        let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
+        match OpenOptions::new().write(true).create_new(true).open(&cand) {
+            Ok(mut f) => {
+                let kq = f.write_all(data).and_then(|_| f.sync_all());
+                drop(f);
+                if let Err(e) = kq {
+                    let _ = fs::remove_file(&cand);
+                    return Err(io::Error::new(e.kind(), format!("ghi tệp tạm: {e}")));
+                }
+                if let Some(q) = quyen_cu.clone() {
+                    let _ = fs::set_permissions(&cand, q);
+                }
+                tmp = Some(cand);
+                break;
+            }
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(e) => {
+                return Err(io::Error::new(e.kind(), format!("tạo tệp tạm: {e}")));
+            }
+        }
+    }
+    let Some(tmp) = tmp else {
+        return Err(io::Error::new(
+            io::ErrorKind::AlreadyExists,
+            "không tạo được tệp tạm sau 8 lần",
+        ));
+    };
+    if let Err(e) = fs::rename(&tmp, dest) {
+        let _ = fs::remove_file(&tmp);
+        return Err(io::Error::new(e.kind(), format!("đổi tên: {e}")));
+    }
+    if dong_bo_cha {
+        if let Ok(d) = File::open(dir) {
+            let _ = d.sync_all();
+        }
+    }
+    Ok(())
+}
+
+/// Hạn chờ mặc định cho khoá tệp store (`VD-927 #4`, 30 giây).
+pub const KHOATEP_CHO_TOI_DA: Duration = Duration::from_secs(30);
+
+/// Guard giữ khoá tệp tư vấn (`File::try_lock`); `Drop` nhả khoá (best-effort).
+#[derive(Debug)]
+pub struct KhoaTep {
+    f: File,
+}
+
+impl Drop for KhoaTep {
+    fn drop(&mut self) {
+        let _ = self.f.unlock();
+    }
+}
+
+/// Khoá tệp `p` độc quyền, chờ tối đa `cho_toi_da` (lỗi `VS0706` nếu hết hạn hoặc path
+/// không phải tệp thường/symlink/FIFO). Dùng `try_lock` poll 25 ms, 0 dep, 0 unsafe.
+pub fn khoa_tep(p: &Path, cho_toi_da: Duration) -> Result<KhoaTep, String> {
+    if let Ok(md) = fs::symlink_metadata(p) {
+        if md.file_type().is_symlink() || !md.file_type().is_file() {
+            return Err(format!(
+                "{}: `{}` không phải tệp thường — từ chối mở khoá",
+                vis_diag::code(706),
+                p.display()
+            ));
+        }
+    }
+    let mut opts = OpenOptions::new();
+    opts.read(true).write(true).create(true).truncate(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        #[cfg(any(target_os = "linux", target_os = "android"))]
+        const FLAGS: i32 = O_NONBLOCK; // O_NONBLOCK
+        #[cfg(not(any(target_os = "linux", target_os = "android")))]
+        const FLAGS: i32 = 0x0004; // O_NONBLOCK
+        #[cfg(any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "openbsd",
+            target_os = "netbsd",
+            target_os = "dragonfly"
+        ))]
+        const NOFOLLOW: i32 = {
+            #[cfg(any(target_os = "linux", target_os = "android"))]
+            {
+                0o400000 // O_NOFOLLOW
+            }
+            #[cfg(not(any(target_os = "linux", target_os = "android")))]
+            {
+                0x0100 // O_NOFOLLOW
+            }
+        };
+        #[cfg(not(any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "openbsd",
+            target_os = "netbsd",
+            target_os = "dragonfly"
+        )))]
+        const NOFOLLOW: i32 = 0;
+        opts.custom_flags(FLAGS | NOFOLLOW);
+    }
+    let f = opts.open(p).map_err(|e| {
+        format!(
+            "{}: không mở được khoá `{}`: {e}",
+            vis_diag::code(706),
+            p.display()
+        )
+    })?;
+    let md = f.metadata().map_err(|e| {
+        format!(
+            "{}: không kiểm được khoá `{}`: {e}",
+            vis_diag::code(706),
+            p.display()
+        )
+    })?;
+    if !md.is_file() {
+        return Err(format!(
+            "{}: `{}` không phải tệp thường — từ chối khoá",
+            vis_diag::code(706),
+            p.display()
+        ));
+    }
+    match fs::symlink_metadata(p) {
+        Ok(md2) if md2.file_type().is_file() && !md2.file_type().is_symlink() => {}
+        _ => {
+            return Err(format!(
+                "{}: `{}` bị đổi loại tệp khi mở khoá",
+                vis_diag::code(706),
+                p.display()
+            ));
+        }
+    }
+    let bat_dau = Instant::now();
+    loop {
+        match f.try_lock() {
+            Ok(()) => return Ok(KhoaTep { f }),
+            Err(TryLockError::WouldBlock) => {
+                if bat_dau.elapsed() >= cho_toi_da {
+                    let thoi = if cho_toi_da.as_secs() == 0 {
+                        format!("{} ms", cho_toi_da.as_millis())
+                    } else {
+                        format!("{}s", cho_toi_da.as_secs())
+                    };
+                    return Err(format!(
+                        "{}: `{}` đang bị khoá bởi tiến trình khác quá {thoi} — thử lại sau",
+                        vis_diag::code(706),
+                        p.display()
+                    ));
+                }
+                std::thread::sleep(Duration::from_millis(25));
+            }
+            Err(TryLockError::Error(e)) => {
+                return Err(format!(
+                    "{}: không khoá được `{}`: {e}",
+                    vis_diag::code(706),
+                    p.display()
+                ));
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -136,6 +370,131 @@ mod tests {
                 .unwrap()
                 .success());
             assert!(doc_tep_thuong_co_tran(&fifo, 16, false).is_err());
+        }
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn ghi_tep_atomic_ghi_de_khong_sot_tmp_va_giu_quyen() {
+        let d = std::env::temp_dir().join(format!("vis-core-fsio-atomic-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        let dest = d.join("a.txt");
+        ghi_tep_atomic(&dest, b"mot", true).unwrap();
+        assert_eq!(fs::read(&dest).unwrap(), b"mot");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&dest, fs::Permissions::from_mode(0o640)).unwrap();
+            ghi_tep_atomic(&dest, b"hai", true).unwrap();
+            assert_eq!(fs::read(&dest).unwrap(), b"hai");
+            let mode = fs::metadata(&dest).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o640, "phải giữ quyền đích cũ");
+        }
+        let sot: Vec<_> = fs::read_dir(&d)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".tmp-"))
+            .collect();
+        assert!(sot.is_empty(), "sót tmp: {sot:?}");
+        // Đích là thư mục ⇒ rename lỗi phải dọn tệp tạm, không rò.
+        let bad = d.join("thu_muc");
+        fs::create_dir(&bad).unwrap();
+        assert!(ghi_tep_atomic(&bad, b"x", true).is_err());
+        let sot: Vec<_> = fs::read_dir(&d)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".tmp-"))
+            .collect();
+        assert!(sot.is_empty(), "sót tmp sau lỗi rename: {sot:?}");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[cfg(all(
+        unix,
+        any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "openbsd",
+            target_os = "netbsd",
+            target_os = "dragonfly"
+        )
+    ))]
+    #[test]
+    fn mo_ghi_append_an_toan_khong_treo_fifo() {
+        let d = std::env::temp_dir().join(format!("vis-core-fsio-append-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        let fifo = d.join("f");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        // Mở ghi FIFO với O_NONBLOCK fail ngay ENXIO (không treo chờ người đọc).
+        assert!(mo_ghi_append_an_toan(&fifo).is_err());
+        let ok = d.join("ok");
+        {
+            let mut f = mo_ghi_append_an_toan(&ok).unwrap();
+            f.write_all(b"a\n").unwrap();
+        }
+        assert_eq!(fs::read(&ok).unwrap(), b"a\n");
+        assert!(mo_doc_an_toan(&fifo).is_ok());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn khoa_tep_try_lock_drop_va_tran_cho() {
+        let d = std::env::temp_dir().join(format!("vis-core-fsio-lock-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        let p = d.join(".lock");
+        let g = khoa_tep(&p, Duration::from_secs(1)).unwrap();
+        let e = khoa_tep(&p, Duration::from_millis(40)).unwrap_err();
+        assert!(e.contains("VS0706") && e.contains("đang bị khoá"), "{e}");
+        drop(g);
+        let _g2 = khoa_tep(&p, Duration::ZERO).unwrap();
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn khoa_tep_tu_choi_duong_khong_phai_tep() {
+        let d = std::env::temp_dir().join(format!("vis-core-fsio-lock-dir-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        let e = khoa_tep(&d, Duration::ZERO).unwrap_err();
+        assert!(e.contains("không phải tệp thường"), "{e}");
+        #[cfg(all(
+            unix,
+            any(
+                target_os = "linux",
+                target_os = "android",
+                target_os = "macos",
+                target_os = "ios",
+                target_os = "freebsd",
+                target_os = "openbsd",
+                target_os = "netbsd",
+                target_os = "dragonfly"
+            )
+        ))]
+        {
+            let that = d.join("that");
+            fs::write(&that, "x").unwrap();
+            let link = d.join("link.lock");
+            std::os::unix::fs::symlink(&that, &link).unwrap();
+            let e = khoa_tep(&link, Duration::ZERO).unwrap_err();
+            assert!(e.contains("không phải tệp thường"), "symlink: {e}");
+            let fifo = d.join("fifo.lock");
+            assert!(std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success());
+            let e = khoa_tep(&fifo, Duration::ZERO).unwrap_err();
+            assert!(e.contains("không phải tệp thường"), "fifo: {e}");
         }
         let _ = fs::remove_dir_all(&d);
     }

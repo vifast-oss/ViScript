@@ -48,12 +48,12 @@ pub(crate) const KIND_NGUON: u8 = 1;
 pub(crate) use vis_core::limits::BUNDLE_MAX_FILES as MAX_TEP;
 /// Trần kích thước một tệp (byte).
 pub(crate) use vis_core::limits::BUNDLE_MAX_FILE_BYTES as MAX_TEP_BYTES;
+/// **ST-1032/ST-1233** — trần đọc tệp gói `.visb` (tổng nội dung + header/khoảng dư an toàn).
+pub(crate) use vis_core::limits::BUNDLE_MAX_GOI_BYTES as MAX_GOI_BYTES;
 /// Trần độ dài `rel` (byte).
 pub(crate) use vis_core::limits::BUNDLE_MAX_REL_BYTES as MAX_REL_BYTES;
 /// Trần tổng kích thước giải nén (byte).
 pub(crate) use vis_core::limits::BUNDLE_MAX_TOTAL_BYTES as MAX_TONG_BYTES;
-/// **ST-1032** — trần đọc tệp gói `.visb` (tổng nội dung + header/khoảng dư an toàn).
-const MAX_GOI_BYTES: u64 = MAX_TONG_BYTES as u64 + 16 * 1024 * 1024;
 
 /// **ST-1032** — đọc container `.visb` có trần (metadata + `take`), tránh OOM trước
 /// khi `GoiNguon::giai_ma` kịp kiểm trần nội dung.
@@ -710,27 +710,8 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
         eprintln!("vis bundle: `{out}` đã tồn tại (dùng `--force` để ghi đè)");
         return ExitCode::from(2);
     }
-    let dir = p
-        .parent()
-        .filter(|s| !s.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    let ten = p
-        .file_name()
-        .and_then(|s| s.to_str())
-        .unwrap_or("bundle.visb");
-    let tam = match ghi_tmp_bundle(dir, ten, &bytes) {
-        Ok(p2) => p2,
-        Err(e) => {
-            eprintln!("vis bundle: {e}");
-            return ExitCode::from(2);
-        }
-    };
-    if let Err(e) = std::fs::rename(&tam, p) {
-        let _ = std::fs::remove_file(&tam);
-        eprintln!(
-            "vis bundle: không đổi tên `{}` → `{out}`: {e}",
-            tam.display()
-        );
+    if let Err(e) = vis_core::host::fsio::ghi_tep_atomic(p, &bytes, true) {
+        eprintln!("vis bundle: không ghi được `{out}`: {e}");
         return ExitCode::from(2);
     }
     eprintln!(
@@ -739,42 +720,6 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
         bytes.len()
     );
     ExitCode::SUCCESS
-}
-
-/// **ST-939** — tạo tệp tmp mới bằng `create_new` + sync, tên khó đoán trước; không ghi
-/// theo symlink trồng sẵn.
-fn ghi_tmp_bundle(dir: &Path, ten: &str, data: &[u8]) -> Result<PathBuf, String> {
-    use std::io::Write;
-    let nano = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    for thu in 0..8u32 {
-        let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
-        let mut opts = std::fs::OpenOptions::new();
-        opts.write(true).create_new(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            opts.mode(0o666);
-        }
-        match opts.open(&cand) {
-            Ok(mut f) => {
-                let kq = f.write_all(data).and_then(|_| f.sync_all());
-                drop(f);
-                return match kq {
-                    Ok(()) => Ok(cand),
-                    Err(e) => {
-                        let _ = std::fs::remove_file(&cand);
-                        Err(format!("không ghi được `{}`: {e}", cand.display()))
-                    }
-                };
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(format!("không tạo được `{}`: {e}", cand.display())),
-        }
-    }
-    Err(format!("không tạo được tệp tạm cho `{ten}` sau 8 lần"))
 }
 
 #[cfg(test)]

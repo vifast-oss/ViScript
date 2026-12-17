@@ -129,95 +129,10 @@ pub(crate) fn ma_thoat_khi_loi(diags: &[(String, u32, u32, String)]) -> u8 {
     }
 }
 
-/// **ST-1121** — mở chỉ-đọc O_NONBLOCK trên Unix để khe metadata→open không treo FIFO.
-#[cfg(all(
-    unix,
-    any(
-        target_os = "linux",
-        target_os = "android",
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )
-))]
-fn mo_tran_ngan(p: &std::path::Path) -> std::io::Result<std::fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    #[cfg(any(target_os = "linux", target_os = "android"))]
-    const O_NONBLOCK: i32 = 0o4000;
-    #[cfg(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    ))]
-    const O_NONBLOCK: i32 = 0x0004;
-    std::fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(O_NONBLOCK)
-        .open(p)
-}
-
-#[cfg(not(all(
-    unix,
-    any(
-        target_os = "linux",
-        target_os = "android",
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )
-)))]
-fn mo_tran_ngan(p: &std::path::Path) -> std::io::Result<std::fs::File> {
-    std::fs::File::open(p)
-}
-
-/// **ST-1099** — đọc tệp nhỏ có trần `max` byte (FIFO/thiết bị không treo, quá trần lỗi).
-/// **ST-1121**: kiểm lại loại/cỡ trên handle sau khi mở (O_NONBLOCK trên Unix).
+/// **ST-1099/ST-1121/ST-1233** — đọc tệp nhỏ có trần `max` byte qua helper fsio chung
+/// (O_NONBLOCK + kiểm loại/cỡ trên handle, FIFO/thiết bị không treo, quá trần lỗi).
 fn doc_tran_ngan(p: &std::path::Path, max: usize) -> std::io::Result<String> {
-    use std::io::Read;
-    let md = std::fs::metadata(p)?;
-    if !md.is_file() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "không phải tệp thường",
-        ));
-    }
-    let f = mo_tran_ngan(p)?;
-    let md2 = f.metadata()?;
-    if !md2.is_file() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "không phải tệp thường",
-        ));
-    }
-    if md2.len() > max as u64 {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            format!("vượt trần {max} byte"),
-        ));
-    }
-    let mut b = Vec::new();
-    f.take(max as u64 + 1).read_to_end(&mut b)?;
-    if b.len() > max {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            format!("vượt trần {max} byte"),
-        ));
-    }
-    String::from_utf8(b).map_err(|_| {
-        std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "stream did not contain valid UTF-8",
-        )
-    })
+    vis_core::host::fsio::doc_chuoi_thuong_co_tran(p, max as u64, false)
 }
 
 /// **ST-73 (VD-107)**: probe Landlock **chỉ đọc tệp** (không syscall, không `unsafe`).
@@ -463,7 +378,7 @@ mod vd270_tests {
             .status()
             .unwrap()
             .success());
-        let f = super::mo_tran_ngan(&fifo).expect("O_NONBLOCK phải trả ngay");
+        let f = vis_core::host::fsio::mo_doc_an_toan(&fifo).expect("O_NONBLOCK phải trả ngay");
         assert!(!f.metadata().unwrap().is_file());
         assert!(super::doc_tran_ngan(&fifo, 8192).is_err());
         let _ = std::fs::remove_dir_all(&d);

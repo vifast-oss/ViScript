@@ -26,16 +26,16 @@ enum ThanDap {
     NhiPhan(Vec<u8>),
 }
 
-/// Hạn tuyệt đối cho từng pha (ADR-020 §3.3).
-const HAN_DAU: Duration = Duration::from_secs(5);
-const HAN_THAN: Duration = Duration::from_secs(5);
-const HAN_GHI: Duration = Duration::from_secs(30);
+/// Hạn tuyệt đối cho từng pha (ADR-020 §3.3) — lấy từ `vis_core::limits`.
+const HAN_DAU: Duration = Duration::from_secs(vis_core::limits::HTTP_HEADER_TIMEOUT_SECS);
+const HAN_THAN: Duration = Duration::from_secs(vis_core::limits::HTTP_BODY_TIMEOUT_SECS);
+const HAN_GHI: Duration = Duration::from_secs(vis_core::limits::HTTP_WRITE_TIMEOUT_SECS);
 /// Hạn chờ byte đầu của yêu cầu kế tiếp trên kết nối keep-alive (ST-972, > POOL_IDLE 15 s).
-const HAN_IDLE: Duration = Duration::from_secs(20);
+const HAN_IDLE: Duration = Duration::from_secs(vis_core::limits::HTTP_IDLE_TIMEOUT_SECS);
 /// Trần số yêu cầu phục vụ trên một kết nối (mốc nginx `keepalive_requests`).
-const MAX_REQ_CONN: usize = 1000;
+const MAX_REQ_CONN: usize = vis_core::limits::HTTP_MAX_REQ_CONN;
 /// Trần kết nối mở đồng thời; đầy thì ngừng accept, backlog của listener giữ phần còn lại.
-const MAX_CONN: usize = 64;
+const MAX_CONN: usize = vis_core::limits::HTTP_MAX_CONN;
 /// Nhịp nghỉ khi một turn không có tiến triển (chống quay nóng).
 const NHIP_IDLE: Duration = Duration::from_millis(1);
 /// Lát đọc tối đa mỗi lần.

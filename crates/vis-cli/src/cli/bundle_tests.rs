@@ -18,33 +18,38 @@ fn goi_mau() -> GoiNguon {
 }
 
 #[test]
-fn ghi_tmp_bundle_create_new_khong_theo_symlink_cu() {
+fn ghi_tep_atomic_bundle_khong_sot_tmp_va_khong_dung_symlink_cu() {
     let d = std::env::temp_dir().join(format!("vis-bundle-tmp-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap();
     let ten = "app.visb";
+    let dest = d.join(ten);
     #[cfg(unix)]
     {
         use std::os::unix::fs::symlink;
         let victim = d.join("victim.txt");
         std::fs::write(&victim, b"VICTIM").unwrap();
         let old = d.join(format!("{ten}.tmp{}", std::process::id()));
-        let _ = std::fs::remove_file(&old);
         symlink(&victim, &old).unwrap();
-        let p = ghi_tmp_bundle(&d, ten, b"PAYLOAD").unwrap();
-        assert_ne!(p, old);
-        assert_eq!(std::fs::read(&p).unwrap(), b"PAYLOAD");
+        vis_core::host::fsio::ghi_tep_atomic(&dest, b"PAYLOAD", true).unwrap();
+        assert_eq!(std::fs::read(&dest).unwrap(), b"PAYLOAD");
         assert_eq!(std::fs::read(&victim).unwrap(), b"VICTIM");
         assert!(std::fs::symlink_metadata(&old)
             .unwrap()
             .file_type()
             .is_symlink());
-        let _ = std::fs::remove_file(&p);
     }
-    let p = ghi_tmp_bundle(&d, ten, b"DATA").unwrap();
-    let m = std::fs::symlink_metadata(&p).unwrap();
+    #[cfg(not(unix))]
+    vis_core::host::fsio::ghi_tep_atomic(&dest, b"PAYLOAD", true).unwrap();
+    let m = std::fs::symlink_metadata(&dest).unwrap();
     assert!(m.file_type().is_file() && !m.file_type().is_symlink());
-    assert_eq!(std::fs::read(&p).unwrap(), b"DATA");
+    assert_eq!(std::fs::read(&dest).unwrap(), b"PAYLOAD");
+    let sot: Vec<_> = std::fs::read_dir(&d)
+        .unwrap()
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().contains(".tmp-"))
+        .collect();
+    assert!(sot.is_empty(), "sót tmp: {sot:?}");
     let _ = std::fs::remove_dir_all(&d);
 }
 

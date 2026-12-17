@@ -1,143 +1,23 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-1178** (VD-927 #4) — khoá store toàn cục bằng `std::fs::File::try_lock()` (0 dep,
-//! 0 unsafe, chạy mọi nền kể cả Windows) và guard Drop nhả lock. Tách khỏi `store.rs` giữ R1.
+//! 0 unsafe, chạy mọi nền kể cả Windows) và guard Drop nhả lock. Từ **ST-1233** (VD-929),
+//! phần cơ chế `KhoaTep`/`khoa_tep` nằm dùng chung ở `vis_core::host::fsio`; tệp này chỉ giữ
+//! đường dẫn `$VIS_HOME/store/.lock` và wrapper tương thích.
 
-use std::fs::{File, OpenOptions, TryLockError};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use vis_core::host::fsio::KhoaTep;
 use vis_loader::home;
 
 /// Hạn chờ mặc định cho thao tác store (install/gc/publish).
 pub(super) const CHO_TOI_DA: Duration = Duration::from_secs(30);
 
-/// Guard giữ lock tệp; `Drop` nhả lock (best-effort — đóng file cũng nhả).
-#[derive(Debug)]
-pub(super) struct KhoaTep {
-    f: File,
-}
-
-impl Drop for KhoaTep {
-    fn drop(&mut self) {
-        let _ = self.f.unlock();
-    }
-}
-
-/// Khoá tệp `p` độc quyền, chờ tối đa `cho_toi_da` (trả lỗi `VS0706` nếu hết hạn).
+/// Khoá tệp `p` độc quyền, chờ tối đa `cho_toi_da` — chuyển tiếp helper dùng chung `fsio`.
 pub(crate) fn khoa_tep(p: &Path, cho_toi_da: Duration) -> Result<KhoaTep, String> {
-    // **ST-1178** (review): từ chối symlink/thư mục/FIFO trước khi mở; Unix O_NONBLOCK để
-    // FIFO tráo giữa kiểm và mở không treo; kiểm lại trên handle sau khi mở.
-    if let Ok(md) = std::fs::symlink_metadata(p) {
-        if md.file_type().is_symlink() || !md.file_type().is_file() {
-            return Err(format!(
-                "{}: `{}` không phải tệp thường — từ chối mở khoá",
-                vis_diag::code(706),
-                p.display()
-            ));
-        }
-    }
-    let mut opts = OpenOptions::new();
-    opts.read(true).write(true).create(true).truncate(false);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        #[cfg(any(target_os = "linux", target_os = "android"))]
-        const FLAGS: i32 = 0o4000; // O_NONBLOCK
-        #[cfg(not(any(target_os = "linux", target_os = "android")))]
-        const FLAGS: i32 = 0x0004; // O_NONBLOCK
-        #[cfg(any(
-            target_os = "linux",
-            target_os = "android",
-            target_os = "macos",
-            target_os = "ios",
-            target_os = "freebsd",
-            target_os = "openbsd",
-            target_os = "netbsd",
-            target_os = "dragonfly"
-        ))]
-        const NOFOLLOW: i32 = {
-            #[cfg(any(target_os = "linux", target_os = "android"))]
-            {
-                0o400000 // O_NOFOLLOW
-            }
-            #[cfg(not(any(target_os = "linux", target_os = "android")))]
-            {
-                0x0100 // O_NOFOLLOW
-            }
-        };
-        #[cfg(not(any(
-            target_os = "linux",
-            target_os = "android",
-            target_os = "macos",
-            target_os = "ios",
-            target_os = "freebsd",
-            target_os = "openbsd",
-            target_os = "netbsd",
-            target_os = "dragonfly"
-        )))]
-        const NOFOLLOW: i32 = 0;
-        opts.custom_flags(FLAGS | NOFOLLOW);
-    }
-    let f = opts.open(p).map_err(|e| {
-        format!(
-            "{}: không mở được khoá `{}`: {e}",
-            vis_diag::code(706),
-            p.display()
-        )
-    })?;
-    let md = f.metadata().map_err(|e| {
-        format!(
-            "{}: không kiểm được khoá `{}`: {e}",
-            vis_diag::code(706),
-            p.display()
-        )
-    })?;
-    if !md.is_file() {
-        return Err(format!(
-            "{}: `{}` không phải tệp thường — từ chối khoá",
-            vis_diag::code(706),
-            p.display()
-        ));
-    }
-    match std::fs::symlink_metadata(p) {
-        Ok(md2) if md2.file_type().is_file() && !md2.file_type().is_symlink() => {}
-        _ => {
-            return Err(format!(
-                "{}: `{}` bị đổi loại tệp khi mở khoá",
-                vis_diag::code(706),
-                p.display()
-            ));
-        }
-    }
-    let bat_dau = Instant::now();
-    loop {
-        match f.try_lock() {
-            Ok(()) => return Ok(KhoaTep { f }),
-            Err(TryLockError::WouldBlock) => {
-                if bat_dau.elapsed() >= cho_toi_da {
-                    let thoi = if cho_toi_da.as_secs() == 0 {
-                        format!("{} ms", cho_toi_da.as_millis())
-                    } else {
-                        format!("{}s", cho_toi_da.as_secs())
-                    };
-                    return Err(format!(
-                        "{}: `{}` đang bị khoá bởi tiến trình khác quá {thoi} — thử lại sau",
-                        vis_diag::code(706),
-                        p.display()
-                    ));
-                }
-                std::thread::sleep(Duration::from_millis(25));
-            }
-            Err(TryLockError::Error(e)) => {
-                return Err(format!(
-                    "{}: không khoá được `{}`: {e}",
-                    vis_diag::code(706),
-                    p.display()
-                ));
-            }
-        }
-    }
+    vis_core::host::fsio::khoa_tep(p, cho_toi_da)
 }
+
 /// Khoá store toàn cục (`$VIS_HOME/store/.lock`) với hạn mặc định.
 pub(super) fn khoa_kho() -> Result<KhoaTep, String> {
     let p = duong_khoa_store();
@@ -160,6 +40,7 @@ fn duong_khoa_store() -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs::OpenOptions;
 
     #[test]
     fn khoa_tep_try_lock_drop_va_tran_cho() {
@@ -176,7 +57,10 @@ mod tests {
             .truncate(false)
             .open(&p)
             .unwrap();
-        assert!(matches!(f2.try_lock(), Err(TryLockError::WouldBlock)));
+        assert!(matches!(
+            f2.try_lock(),
+            Err(std::fs::TryLockError::WouldBlock)
+        ));
         // Hết hạn chờ ngắn ⇒ lỗi VS0706, không treo.
         let e = khoa_tep(&p, Duration::from_millis(60)).unwrap_err();
         assert!(e.contains("VS0706") && e.contains("đang bị khoá"), "{e}");

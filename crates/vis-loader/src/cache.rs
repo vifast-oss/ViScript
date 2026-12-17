@@ -242,8 +242,8 @@ pub fn duong_dan(k: &[u8; 32]) -> Option<PathBuf> {
     Some(thu_muc()?.join(ten))
 }
 
-/// **ST-907** — trần cache class-1 (đủ cho module hợp lệ, chặn OOM từ tệp độc hại).
-const TRAN_CACHE_BYTES: u64 = 64 * 1024 * 1024;
+/// **ST-907/ST-1233** — trần cache class-1 lấy từ bảng trần tập trung `vis_core::limits`.
+const TRAN_CACHE_BYTES: u64 = vis_core::limits::CACHE_MAX_BYTES;
 
 fn la_symlink(p: &Path) -> bool {
     std::fs::symlink_metadata(p)

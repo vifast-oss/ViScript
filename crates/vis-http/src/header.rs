@@ -39,7 +39,7 @@ pub fn la_dap_tam_1xx(status: u16) -> bool {
 
 /// **ST-998** — trần số đáp tạm 1xx mỗi hop/kết nối (chống server chỉ gửi 1xx quét
 /// vô hạn trong deadline chung `han`); vượt ⇒ Err.
-pub(crate) const MAX_DAP_TAM_1XX: u8 = 8;
+pub(crate) const MAX_DAP_TAM_1XX: u8 = vis_core::limits::HTTP_MAX_1XX;
 
 /// Thông tin header cần cho giao thức.
 #[derive(Default)]
@@ -343,7 +343,7 @@ pub fn ghep_chunked(du: &[u8]) -> Result<Option<(Vec<u8>, usize)>, String> {
 }
 
 /// **ST-1002** — trần dòng kích thước chunk (kể cả phần mở rộng sau `;`, không kể CRLF).
-const MAX_DONG_SIZE: usize = 8192;
+const MAX_DONG_SIZE: usize = vis_core::limits::HTTP_MAX_CHUNK_LINE_BYTES;
 
 /// **ST-397a (ADR-004 #83)** — giải nén thân HTTP theo `Content-Encoding` (chỉ gzip supported).
 /// Trần chống zip-bomb: thân sau giải nén không vượt `MAX_HTTP`.

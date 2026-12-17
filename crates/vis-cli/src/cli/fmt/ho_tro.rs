@@ -134,8 +134,8 @@ pub(super) fn xuat_fmt_json(entries: &[String], ok: bool, ma_thoat: u8) -> ExitC
     ExitCode::from(ma_thoat)
 }
 
-/// **ST-1035** — trần stdin cho `fmt/check/run --stdin` (16 MiB) và helper đọc có trần.
-pub(crate) const TRAN_STDIN_BYTES: usize = 16 * 1024 * 1024;
+/// **ST-1035/ST-1233** — trần stdin cho `fmt/check/run --stdin` (16 MiB, lấy từ `limits`).
+pub(crate) const TRAN_STDIN_BYTES: usize = vis_core::limits::CLI_STDIN_MAX_BYTES;
 
 pub(crate) fn doc_tu_co_tran<R: std::io::Read>(mut r: R, max: usize) -> std::io::Result<Vec<u8>> {
     use std::io::Read;
@@ -162,74 +162,17 @@ pub(crate) fn doc_tep_chuoi(p: &std::path::Path, max: usize) -> std::io::Result<
     vis_core::host::fsio::doc_chuoi_thuong_co_tran(p, max as u64, false)
 }
 
-/// **ST-1031** — ghi đè tệp nguyên tử (tmp `create_new` + fsync + rename + fsync cha),
-/// giữ quyền cũ và đi theo symlink tường minh tới đích thật (không tạo cửa sổ tệp cụt).
+/// **ST-1031/ST-1233** — ghi đè tệp nguyên tử qua helper fsio chung: đi theo symlink tường
+/// minh tới đích thật rồi để `fsio::ghi_tep_atomic` tạo tmp `create_new` + fsync + rename +
+/// fsync cha, giữ quyền cũ.
 pub(crate) fn ghi_tep_nguyen_tu(path: &std::path::Path, data: &[u8]) -> Result<(), String> {
-    use std::io::Write;
     let dest = match std::fs::symlink_metadata(path) {
         Ok(m) if m.file_type().is_symlink() => {
             std::fs::canonicalize(path).map_err(|e| format!("không phân giải được symlink: {e}"))?
         }
         _ => path.to_path_buf(),
     };
-    let quyen_cu = std::fs::metadata(&dest).ok().map(|m| m.permissions());
-    let dir = dest
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or_else(|| std::path::Path::new("."));
-    let ten = dest
-        .file_name()
-        .map(|s| s.to_string_lossy().to_string())
-        .unwrap_or_else(|| "tep".to_string());
-    let nano = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let mut tmp = None;
-    for thu in 0..8u32 {
-        let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
-        match std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&cand)
-        {
-            Ok(mut f) => {
-                let kq = f.write_all(data).and_then(|_| f.sync_all());
-                drop(f);
-                if let Err(e) = kq {
-                    let _ = std::fs::remove_file(&cand);
-                    return Err(format!("ghi tệp tạm: {e}"));
-                }
-                if let Some(q) = quyen_cu.clone() {
-                    let _ = std::fs::set_permissions(&cand, q);
-                }
-                tmp = Some(cand);
-                break;
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(format!("tạo tệp tạm: {e}")),
-        }
-    }
-    let Some(tmp) = tmp else {
-        return Err("không tạo được tệp tạm sau 8 lần".to_string());
-    };
-    if let Err(e) = std::fs::rename(&tmp, &dest) {
-        if dest.exists() {
-            let _ = std::fs::remove_file(&dest);
-            if std::fs::rename(&tmp, &dest).is_ok() {
-                if let Ok(d) = std::fs::File::open(dir) {
-                    let _ = d.sync_all();
-                }
-                return Ok(());
-            }
-        }
-        let _ = std::fs::remove_file(&tmp);
-        return Err(format!("đổi tên: {e}"));
-    }
-    if let Ok(d) = std::fs::File::open(dir) {
-        let _ = d.sync_all();
-    }
-    Ok(())
+    vis_core::host::fsio::ghi_tep_atomic(&dest, data, true).map_err(|e| e.to_string())
 }
 
 /// Ngôn ngữ cho loạt tệp: mốc là tệp đầu (nếu có), không thì cwd.

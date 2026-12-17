@@ -38,6 +38,38 @@ pub const PROC_STDIN_MAX_BYTES: usize = 8 * 1024 * 1024;
 /// Trần một dòng streaming (`fs.read_lines_stream`, `proc.spawn`) và `IoHostNative::read_line`.
 pub const IO_LINE_MAX_BYTES: usize = 8 * 1024 * 1024;
 
+/// Trần HTTP body/response (8 MiB, client và server dùng chung).
+pub const HTTP_MAX_BODY_BYTES: usize = 8 * 1024 * 1024;
+/// Trần tổng header HTTP (64 KiB).
+pub const HTTP_MAX_HEADER_BYTES: usize = 64 * 1024;
+/// Trần số header HTTP trong một yêu cầu/đáp.
+pub const HTTP_MAX_HEADERS: usize = 100;
+/// Trần số yêu cầu trên một kết nối keep-alive.
+pub const HTTP_MAX_REQ_CONN: usize = 1000;
+/// Trần số kết nối HTTP mở đồng thời (event loop một luồng).
+pub const HTTP_MAX_CONN: usize = 64;
+/// Trần trailer chunked HTTP (64 KiB).
+pub const HTTP_MAX_TRAILER_BYTES: usize = 64 * 1024;
+/// Trần dòng kích thước chunk HTTP.
+pub const HTTP_MAX_CHUNK_LINE_BYTES: usize = 8192;
+/// Trần số đáp tạm 1xx trước đáp cuối.
+pub const HTTP_MAX_1XX: u8 = 8;
+/// Hạn tuyệt đối cho pha đọc header/yêu cầu HTTP (giây).
+pub const HTTP_HEADER_TIMEOUT_SECS: u64 = 5;
+/// Hạn tuyệt đối cho pha đọc thân HTTP (giây).
+pub const HTTP_BODY_TIMEOUT_SECS: u64 = 5;
+/// Hạn tuyệt đối cho pha ghi đáp HTTP (giây).
+pub const HTTP_WRITE_TIMEOUT_SECS: u64 = 30;
+/// Hạn chờ byte đầu của yêu cầu kế tiếp trên keep-alive HTTP (giây).
+pub const HTTP_IDLE_TIMEOUT_SECS: u64 = 20;
+
+/// Trần kích thước artifact cache bytecode một tệp (64 MiB).
+pub const CACHE_MAX_BYTES: u64 = 64 * 1024 * 1024;
+/// Trần kích thước tệp lịch sử ViShell (16 MiB).
+pub const HISTORY_MAX_BYTES: u64 = 16 * 1024 * 1024;
+/// Trần kích thước một tệp nguồn LSP đọc từ đĩa (16 MiB).
+pub const LSP_MAX_TEP_BYTES: u64 = 16 * 1024 * 1024;
+
 /// Trần số tệp trong một gói `.visb`.
 pub const BUNDLE_MAX_FILES: usize = 8192;
 /// Trần kích thước một tệp trong gói `.visb` (32 MiB).
@@ -46,6 +78,12 @@ pub const BUNDLE_MAX_FILE_BYTES: usize = 32 * 1024 * 1024;
 pub const BUNDLE_MAX_TOTAL_BYTES: usize = 128 * 1024 * 1024;
 /// Trần độ dài đường dẫn tương đối trong gói `.visb`.
 pub const BUNDLE_MAX_REL_BYTES: usize = 1024;
+/// Trần đọc container `.visb` (tổng nội dung + header/khoảng dư an toàn).
+pub const BUNDLE_MAX_GOI_BYTES: u64 = (BUNDLE_MAX_TOTAL_BYTES + 16 * 1024 * 1024) as u64;
+/// Trần đọc `vis.toml`/`vis.lock` khi đóng gói (16 MiB).
+pub const BUNDLE_MAX_MANIFEST_BYTES: usize = 16 * 1024 * 1024;
+/// Trần đọc stdin cho `vis fmt/check/run --stdin` (16 MiB).
+pub const CLI_STDIN_MAX_BYTES: usize = 16 * 1024 * 1024;
 
 /// Trần buffer chờ đa dòng của REPL (1 MiB).
 pub const REPL_MAX_PENDING_BYTES: usize = 1024 * 1024;
@@ -88,5 +126,23 @@ mod tests {
         assert_eq!(REGEX_OUTPUT_FLOOR_BYTES, 16 * 1024 * 1024);
         assert_eq!(RAND_MAX_BYTES, 1 << 20);
         assert_eq!(SLEEP_MAX_MS, 86_400_000);
+        assert_eq!(HTTP_MAX_BODY_BYTES, 8 * 1024 * 1024);
+        assert_eq!(HTTP_MAX_HEADER_BYTES, 64 * 1024);
+        assert_eq!(HTTP_MAX_HEADERS, 100);
+        assert_eq!(HTTP_MAX_REQ_CONN, 1000);
+        assert_eq!(HTTP_MAX_CONN, 64);
+        assert_eq!(HTTP_MAX_TRAILER_BYTES, 64 * 1024);
+        assert_eq!(HTTP_MAX_CHUNK_LINE_BYTES, 8192);
+        assert_eq!(HTTP_MAX_1XX, 8);
+        assert_eq!(HTTP_HEADER_TIMEOUT_SECS, 5);
+        assert_eq!(HTTP_BODY_TIMEOUT_SECS, 5);
+        assert_eq!(HTTP_WRITE_TIMEOUT_SECS, 30);
+        assert_eq!(HTTP_IDLE_TIMEOUT_SECS, 20);
+        assert_eq!(CACHE_MAX_BYTES, 64 * 1024 * 1024);
+        assert_eq!(HISTORY_MAX_BYTES, 16 * 1024 * 1024);
+        assert_eq!(LSP_MAX_TEP_BYTES, 16 * 1024 * 1024);
+        assert_eq!(BUNDLE_MAX_GOI_BYTES, 144 * 1024 * 1024);
+        assert_eq!(BUNDLE_MAX_MANIFEST_BYTES, 16 * 1024 * 1024);
+        assert_eq!(CLI_STDIN_MAX_BYTES, 16 * 1024 * 1024);
     }
 }

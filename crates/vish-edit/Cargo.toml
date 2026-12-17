@@ -9,6 +9,7 @@ description = "ViShell MVP phần A (ST-304): raw-mode, multiline, history, CST 
 
 [dependencies]
 vis-syntax = { path = "../vis-syntax" }
+vis-core = { path = "../vis-core" }
 # **ST-310b (VD-285)**: `vish-edit` dùng `vish-term` làm tầng Terminal/Render duy nhất
 # (SGR + raw mode). Hai dep OS cũ (`rustix` Unix, `crossterm` Windows) chuyển sang `vish-term`;
 # không còn bản sao render/term trong crate này.

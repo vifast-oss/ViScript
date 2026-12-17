@@ -1,113 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-304** — lịch sử **append-only** + tìm mờ (subsequence) cho ViShell.
 
-use std::fs::{self, OpenOptions};
-use std::io::{self, Read, Write};
+use std::fs;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-/// **ST-1125** — trần nạp lịch sử (16 MiB) chống tệp khổng lồ.
-const MAX_HISTORY_BYTES: u64 = 16 * 1024 * 1024;
-
-/// **ST-1125** — mở chỉ-đọc O_NONBLOCK trên Unix để khe metadata→open không treo FIFO.
-#[cfg(all(
-    unix,
-    any(
-        target_os = "linux",
-        target_os = "android",
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )
-))]
-fn mo_history(p: &Path) -> io::Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    #[cfg(any(target_os = "linux", target_os = "android"))]
-    const O_NONBLOCK: i32 = 0o4000;
-    #[cfg(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    ))]
-    const O_NONBLOCK: i32 = 0x0004;
-    OpenOptions::new()
-        .read(true)
-        .custom_flags(O_NONBLOCK)
-        .open(p)
-}
-
-#[cfg(not(all(
-    unix,
-    any(
-        target_os = "linux",
-        target_os = "android",
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )
-)))]
-fn mo_history(p: &Path) -> io::Result<fs::File> {
-    fs::File::open(p)
-}
-
-/// **ST-1165** — mở ghi append O_NONBLOCK (chặn treo FIFO khi `add`).
-#[cfg(all(
-    unix,
-    any(
-        target_os = "linux",
-        target_os = "android",
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )
-))]
-fn mo_history_ghi(p: &Path) -> io::Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    #[cfg(any(target_os = "linux", target_os = "android"))]
-    const O_NONBLOCK: i32 = 0o4000;
-    #[cfg(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    ))]
-    const O_NONBLOCK: i32 = 0x0004;
-    OpenOptions::new()
-        .create(true)
-        .append(true)
-        .custom_flags(O_NONBLOCK)
-        .open(p)
-}
-
-#[cfg(not(all(
-    unix,
-    any(
-        target_os = "linux",
-        target_os = "android",
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )
-)))]
-fn mo_history_ghi(p: &Path) -> io::Result<fs::File> {
-    OpenOptions::new().create(true).append(true).open(p)
-}
+// **ST-1125/ST-1233** — trần nạp lịch sử (16 MiB) lấy từ `vis_core::limits`;
+// mở/đọc/append dùng helper fsio chung (`O_NONBLOCK` + kiểm handle).
+use vis_core::limits::HISTORY_MAX_BYTES as MAX_HISTORY_BYTES;
 
 #[derive(Debug, Clone, Default)]
 pub struct History {
@@ -123,8 +23,8 @@ impl History {
             path,
         };
         if let Some(p) = &h.path {
-            // **ST-1125**: giữ ngữ nghĩa vắng/không thường ⇒ rỗng; tệp thường đọc có trần và
-            // kiểm lại loại/cỡ trên handle sau khi mở.
+            // **ST-1125/ST-1233**: giữ ngữ nghĩa vắng/không thường ⇒ rỗng; tệp thường đọc có
+            // trần qua fsio chung (O_NONBLOCK + kiểm lại loại/cỡ trên handle).
             if let Ok(md) = fs::metadata(p) {
                 if md.is_file() {
                     if md.len() > MAX_HISTORY_BYTES {
@@ -133,28 +33,11 @@ impl History {
                             format!("vượt trần {MAX_HISTORY_BYTES} byte"),
                         ));
                     }
-                    let f = mo_history(p)?;
-                    let md2 = f.metadata()?;
-                    if !md2.is_file() {
-                        return Err(io::Error::new(
-                            io::ErrorKind::InvalidData,
-                            "không phải tệp thường",
-                        ));
-                    }
-                    if md2.len() > MAX_HISTORY_BYTES {
-                        return Err(io::Error::new(
-                            io::ErrorKind::InvalidData,
-                            format!("vượt trần {MAX_HISTORY_BYTES} byte"),
-                        ));
-                    }
-                    let mut s = String::new();
-                    f.take(MAX_HISTORY_BYTES + 1).read_to_string(&mut s)?;
-                    if s.len() as u64 > MAX_HISTORY_BYTES {
-                        return Err(io::Error::new(
-                            io::ErrorKind::InvalidData,
-                            format!("vượt trần {MAX_HISTORY_BYTES} byte"),
-                        ));
-                    }
+                    let s = vis_core::host::fsio::doc_chuoi_thuong_co_tran(
+                        p,
+                        MAX_HISTORY_BYTES,
+                        false,
+                    )?;
                     h.entries = s
                         .lines()
                         .filter(|l| !l.is_empty())
@@ -191,7 +74,7 @@ impl History {
             if let Some(d) = p.parent() {
                 fs::create_dir_all(d)?;
             }
-            let mut f = mo_history_ghi(p)?;
+            let mut f = vis_core::host::fsio::mo_ghi_append_an_toan(p)?;
             let md = f.metadata()?;
             if !md.is_file() {
                 return Err(io::Error::new(
@@ -297,7 +180,7 @@ mod tests_1125 {
                 .status()
                 .unwrap()
                 .success());
-            let f = mo_history(&fifo).expect("O_NONBLOCK phải trả ngay");
+            let f = vis_core::host::fsio::mo_doc_an_toan(&fifo).expect("O_NONBLOCK phải trả ngay");
             assert!(!f.metadata().unwrap().is_file());
             assert!(History::new(Some(fifo.clone()))
                 .unwrap()

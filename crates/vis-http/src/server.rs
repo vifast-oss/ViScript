@@ -9,7 +9,7 @@ use crate::{MAX_HEADER, MAX_HTTP};
 /// Trần **thân** yêu cầu (8 MiB, cùng `MAX_HTTP` của client).
 pub const MAX_BODY: usize = MAX_HTTP;
 /// Trần **số header** trong một yêu cầu.
-pub const MAX_HEADERS: usize = 100;
+pub const MAX_HEADERS: usize = vis_core::limits::HTTP_MAX_HEADERS;
 
 /// Lỗi trả đáp: `(status HTTP, thông điệp ngắn)` — không phải trap.
 pub type Loi = (u16, String);
@@ -393,7 +393,7 @@ impl DocChunked {
                         return Err((400, "chunked: LF trần trong dòng kích thước".into()));
                     } else {
                         buf.push(b);
-                        if buf.len() > 8192 {
+                        if buf.len() > vis_core::limits::HTTP_MAX_CHUNK_LINE_BYTES {
                             return Err((400, "chunked: dòng kích thước quá dài".into()));
                         }
                     }
@@ -426,7 +426,7 @@ impl DocChunked {
                     let b = du[i];
                     i += 1;
                     *tong += 1;
-                    if *tong > MAX_HEADER {
+                    if *tong > vis_core::limits::HTTP_MAX_TRAILER_BYTES {
                         return Err((431, "chunked: trailer quá lớn (> 64 KiB)".into()));
                     }
                     if dong.last() == Some(&b'\r') {

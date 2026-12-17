@@ -10,6 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
+use vis_core::limits::LSP_MAX_TEP_BYTES as MAX_TEP_BYTE;
 use vis_core::value::Value;
 use vis_syntax::Mode;
 
@@ -20,81 +21,11 @@ use super::vi_tri::khoang;
 const MAX_FILES: usize = 2000;
 const MAX_DEPTH: usize = 8;
 const MAX_SYMS: usize = 200;
-/// **ST-913** — trần byte cho từng tệp quét workspace (khớp cap body khung LSP).
-const MAX_TEP_BYTE: u64 = 16 * 1024 * 1024;
-
-/// **ST-1110** — mở chỉ-đọc không chặn trên Unix (O_NONBLOCK) để khe metadata→open
-/// không thể treo trên FIFO; nền khác giữ `File::open` (không có FIFO POSIX).
-#[cfg(all(
-    unix,
-    any(
-        target_os = "linux",
-        target_os = "android",
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )
-))]
-pub(crate) fn mo_doc(p: &Path) -> std::io::Result<std::fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    #[cfg(any(target_os = "linux", target_os = "android"))]
-    const O_NONBLOCK: i32 = 0o4000;
-    #[cfg(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    ))]
-    const O_NONBLOCK: i32 = 0x0004;
-    std::fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(O_NONBLOCK)
-        .open(p)
-}
-
-#[cfg(not(all(
-    unix,
-    any(
-        target_os = "linux",
-        target_os = "android",
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )
-)))]
-pub(crate) fn mo_doc(p: &Path) -> std::io::Result<std::fs::File> {
-    std::fs::File::open(p)
-}
+// **ST-913/ST-1233** — `MAX_TEP_BYTE` lấy từ `vis_core::limits` (16 MiB).
 
 fn doc_tep(p: &Path) -> Option<String> {
-    use std::io::Read;
-    if let Ok(m) = std::fs::metadata(p) {
-        // **ST-1087**: chỉ tệp thường (FIFO/thiết bị không treo), thêm kiểm trên handle.
-        if !m.is_file() || m.len() > MAX_TEP_BYTE {
-            return None;
-        }
-    }
-    // **ST-930**: trần cứng cả khi tệp phình giữa metadata và đọc (cắt giữa UTF-8 ⇒ None).
-    // **ST-1110**: mở O_NONBLOCK để FIFO tráo giữa metadata và open không treo.
-    let f = mo_doc(p).ok()?;
-    let md = f.metadata().ok()?;
-    if !md.is_file() || md.len() > MAX_TEP_BYTE {
-        return None;
-    }
-    let mut s = String::new();
-    f.take(MAX_TEP_BYTE + 1).read_to_string(&mut s).ok()?;
-    if s.len() as u64 > MAX_TEP_BYTE {
-        return None;
-    }
-    Some(s)
+    // **ST-1233**: dùng helper fsio chung (O_NONBLOCK + kiểm tệp thường/cỡ/trần trong 1 chỗ).
+    vis_core::host::fsio::doc_chuoi_thuong_co_tran(p, MAX_TEP_BYTE, false).ok()
 }
 
 fn la_tep(p: &Path) -> bool {
@@ -376,7 +307,8 @@ mod tests {
             .status()
             .unwrap()
             .success());
-        let f = super::mo_doc(&fifo).expect("O_NONBLOCK mở FIFO phải trả ngay");
+        let f =
+            vis_core::host::fsio::mo_doc_an_toan(&fifo).expect("O_NONBLOCK mở FIFO phải trả ngay");
         assert!(!f.metadata().unwrap().is_file());
         assert!(super::doc_tep(&fifo).is_none());
         let _ = std::fs::remove_dir_all(&d);

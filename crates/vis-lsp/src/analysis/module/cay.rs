@@ -4,6 +4,7 @@
 //! `pub(pkg)`.
 
 use super::*;
+use vis_core::limits::LSP_MAX_TEP_BYTES as TRAN_TEP_CAY;
 use vis_hir::symbols::Visibility;
 use vis_hir::{HItem, Symbols, TypeTable};
 
@@ -158,29 +159,10 @@ fn duong_tu_dia(
         .map(|c| std::fs::canonicalize(&c).unwrap_or(c))
 }
 
-/// **ST-1067** — trần đọc tệp cho facade đĩa (16 MiB, khớp loader ST-1059 và workspace ST-913).
-const TRAN_TEP_CAY: u64 = 16 * 1024 * 1024;
-
-/// **ST-1067** — đọc tệp facade có trần: từ chối không phải tệp thường/quá trần trước khi mở,
-/// đọc `take(MAX+1)` chống phình giữa metadata và đọc; UTF-8 hỏng ⇒ `None`.
+/// **ST-1067/ST-1233** — đọc tệp facade có trần qua helper fsio chung
+/// (`O_NONBLOCK` + kiểm tệp thường/cỡ/trần, UTF-8 hỏng ⇒ `None`).
 fn doc_tep_cay(p: &Path) -> Option<String> {
-    use std::io::Read;
-    let md = std::fs::metadata(p).ok()?;
-    if !md.is_file() || md.len() > TRAN_TEP_CAY {
-        return None;
-    }
-    // **ST-1123**: mở O_NONBLOCK (dùng chung workspace::mo_doc) + kiểm lại handle.
-    let f = crate::workspace::mo_doc(p).ok()?;
-    let md2 = f.metadata().ok()?;
-    if !md2.is_file() || md2.len() > TRAN_TEP_CAY {
-        return None;
-    }
-    let mut raw = Vec::new();
-    f.take(TRAN_TEP_CAY + 1).read_to_end(&mut raw).ok()?;
-    if raw.len() as u64 > TRAN_TEP_CAY {
-        return None;
-    }
-    String::from_utf8(raw).ok()
+    vis_core::host::fsio::doc_chuoi_thuong_co_tran(p, TRAN_TEP_CAY, false).ok()
 }
 
 /// Đọc tệp + `use_spec` từ đĩa cho cổng `entry` của LSP khi loader chưa nạp được buffer chính.
@@ -632,7 +614,7 @@ mod tests {
                 .unwrap()
                 .success());
             assert!(doc_tep_cay(&fifo).is_none());
-            let f = crate::workspace::mo_doc(&fifo).expect("O_NONBLOCK phải trả ngay");
+            let f = vis_core::host::fsio::mo_doc_an_toan(&fifo).expect("O_NONBLOCK phải trả ngay");
             assert!(!f.metadata().unwrap().is_file());
             let _ = std::fs::remove_file(&fifo);
         }

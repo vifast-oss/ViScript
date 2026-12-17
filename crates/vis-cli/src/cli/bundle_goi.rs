@@ -49,7 +49,8 @@ fn doc_tep_goc(goc: &Path, ten: &str) -> Result<Option<String>, String> {
             "`{ten}` của dự án không phải tệp thường (hoặc là symlink) — không đóng gói"
         )),
         Ok(_) => {
-            let bytes = doc_co_tran(&p, 16 * 1024 * 1024).map_err(|e| format!("{ten}: {e}"))?;
+            let bytes = doc_co_tran(&p, vis_core::limits::BUNDLE_MAX_MANIFEST_BYTES)
+                .map_err(|e| format!("{ten}: {e}"))?;
             String::from_utf8(bytes)
                 .map(Some)
                 .map_err(|_| format!("{ten} không phải UTF-8 hợp lệ"))
