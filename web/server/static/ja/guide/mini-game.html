@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>迷路ミニゲーム - コードでキャラクターを動かそう - Web上のViScript</title>
-<meta name="description" content="ViScriptの迷路ミニゲーム：コードで書いたステップの一覧でキャラクターを動かし、WASMで実際に実行します。">
+<title>迷路ミニゲーム - コードによるエージェント制御 - Web上のViScript</title>
+<meta name="description" content="ViScript 0.8.0 の迷路ミニゲーム：コードで記述したステップ列によりキャラクターを制御し、ブラウザ上のWASMで実行して結果を分析します。">
 <link rel="canonical" href="https://viscript.vifast.org/ja/guide/mini-game">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/mini-game">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/mini-game">
@@ -22,14 +22,14 @@
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/ja/guide/mini-game">
 <meta property="og:title" content="ViScript 迷路ミニゲーム">
-<meta property="og:description" content="ViScriptの迷路ミニゲーム：コードで書いたステップの一覧でキャラクターを動かし、WASMで実際に実行します。">
+<meta property="og:description" content="ViScript 0.8.0 の迷路ミニゲーム：コードで記述したステップ列によりキャラクターを制御し、ブラウザ上のWASMで実行して結果を分析します。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - ブラウザでコードを実行">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScript 迷路ミニゲーム">
-<meta name="twitter:description" content="ViScriptの迷路ミニゲーム：コードで書いたステップの一覧でキャラクターを動かし、WASMで実際に実行します。">
+<meta name="twitter:description" content="ViScript 0.8.0 の迷路ミニゲーム：コードで記述したステップ列によりキャラクターを制御し、ブラウザ上のWASMで実行して結果を分析します。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -57,8 +57,23 @@
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="mg-page" tabindex="-1">
-  <h1>迷路ミニゲーム - コードでキャラクターを動かそう</h1>
-  <p class="mg-lede">迷路のキャラクターは、ViScriptコード内のステップ一覧 <code>steps</code> に従って進みます。矢印ボタン（またはゲーム枠を選択中は矢印キー/WASD）を押すとコードにステップを挿入できます。コードを自由に編集したら <strong>実際に実行</strong> を押してください。プログラムはブラウザ内でWASMにより実行され、フレームごとに再生されます。勝敗はプログラムの <code>end:</code> 結果行で決まります。</p>
+  <h1>迷路ミニゲーム：ViScriptによるプログラム的制御</h1>
+  <p class="mg-lede">本教材は、ViScript 0.8.0 のプログラムによって迷路内のエージェント（キャラクター）を制御する方法を示す演習課題です。キャラクターは、ソースコード内で定義されたステップ列 <code>steps</code> に従って移動します。画面上の矢印ボタン（またはゲーム枠を選択した状態での矢印キー／WASD）でステップを挿入し、コードを直接編集したうえで <strong>実際に実行</strong> を選択できます。プログラムはブラウザ内で WebAssembly（WASM）として実行され、その結果がフレームごとに再生されます。勝敗は、プログラムが出力する <code>end:</code> 行によって判定されます。</p>
+
+  <section class="mg-how" aria-labelledby="mg-objectives">
+    <h2 id="mg-objectives">学習目標</h2>
+    <ul>
+      <li>コード内の命令列（データ）が、観察可能なエージェントの振る舞いにどのように対応するかを理解する。</li>
+      <li>JavaScript によるプレビューと、WASM による ViScript の実実行がもたらす結果との差異を区別する。</li>
+      <li>プログラムの <code>end:</code> 出力を、実行結果の権威ある（authoritative）判定根拠として解釈する。</li>
+      <li>小さなプログラム修正（壁判定）の意味を推論し、実行によってその効果を検証する。</li>
+    </ul>
+  </section>
+
+  <section class="mg-how" aria-labelledby="mg-model">
+    <h2 id="mg-model">問題モデル</h2>
+    <p>迷路は格子（グリッド）として表現されます。プレイヤーは固定の初期位置から開始し、<code>steps</code> に格納された順序付きの命令列に従って移動を試みます。各ステップは <code>"right"</code>、<code>"left"</code>、<code>"up"</code>、<code>"down"</code> のような方向を表す文字列です。プログラムは移動を計算し、スコアや歩数などの状態を更新したうえで、最終結果を <code>end:</code> 行として報告します。ミッションおよびコードの内容に応じて、実行結果はコイン取得、ゴール到達、または移動不可（壁による停止）となります。</p>
+  </section>
 
   <div class="mg-mission-row">
     <label for="mgMission"><strong>ミッション</strong></label>
@@ -115,9 +130,9 @@
           </div>
         </div>
       </div>
-      <p class="mg-hint">ヒント：ゲーム枠をクリックしてから矢印キーまたはWASDを使います。矢印ボタンは <code>steps</code> 一覧にステップを挿入するだけです。コード欄で入力中は、矢印キーは通常どおり編集カーソルを移動します。実際の結果を知りたいときは <strong>実際に実行</strong> を押してください。 コードをもっと見たいときは、エディタ下部のバーをドラッグして高くできます。</p>
+      <p class="mg-hint">操作上の注意：ゲーム枠を選択してから矢印キーまたは WASD を用いると、ステップを追加できます。矢印ボタンは <code>steps</code> 一覧にステップを挿入する操作に対応します。コードエディタに入力フォーカスがある場合、矢印キーは通常どおり編集カーソルの移動に用いられます。実際の実行結果を確認するには <strong>実際に実行</strong> を押してください。必要に応じて、エディタ下部のバーをドラッグして表示領域の高さを調整できます。</p>
       <details id="mgDetails" class="mg-details">
-        <summary>実際に実行した出力（stdout / stderr）</summary>
+        <summary>実実行の生出力（stdout / stderr）</summary>
         <div class="out-head"><h3>stdout</h3></div>
         <pre id="mgStdout" class="out"></pre>
         <div class="out-head"><h3>stderr</h3></div>
@@ -126,17 +141,37 @@
     </section>
   </div>
 
-  <section class="mg-how">
-    <h2>遊び方と3つのミッション</h2>
+  <section class="mg-how" aria-labelledby="mg-procedure">
+    <h2 id="mg-procedure">手順</h2>
     <ol>
-      <li><strong>最初のコインを集める</strong>：一番上の行のコインを取るために <code>"right"</code> ステップを2つ追加してから実際に実行します。まだ勝っていなくても <code>end:</code> 行のスコアは1です。</li>
-      <li><strong>ゴールへ到達</strong>：<code>D</code> まで進む20ステップのサンプル解を見てから、勝ちながらステップ一覧を自分で短くしてみましょう。</li>
-      <li><strong>壁にぶつかっても止まる</strong>：このミッションの開始コードには意図的に壁チェックのブロックがありません。 <code>impl Player</code> / <code>fn move</code> で、移動先セルの処理の直前に壁チェックを戻してください。移動先セルが <code>"#"</code> なら止まり、進んだステップ数だけを増やします。</li>
+      <li><strong>ミッションを選択する。</strong>ゲーム枠の上に表示される目標を確認します。</li>
+      <li><strong>ステップ列を構成・修正する。</strong>操作ボタンで <code>steps</code> 一覧に方向を追加するか、コードを直接編集します。</li>
+      <li><strong>プログラムを実行する。</strong><strong>実際に実行</strong> を用いて、ブラウザ内の WASM で ViScript コードを実行します。</li>
+      <li><strong>結果を検証する。</strong>再生内容、スコア／ステップ数、そして生出力を照合します。最終判定はプログラムの <code>end:</code> 行に基づいて解釈してください。</li>
+    </ol>
+  </section>
+
+  <section class="mg-how" aria-labelledby="mg-missions">
+    <h2 id="mg-missions">課題ミッションと分析</h2>
+    <ol>
+      <li><strong>ミッション1 — 最初のコインを集める。</strong><code>"right"</code> ステップを2つ追加して、一番上の行にあるコインへ到達させ、その後に実行します。期待される観察結果は、まだ最終的な勝利状態に到達していなくても、<code>end:</code> 行に報告されるスコアが 1 になることです。</li>
+      <li><strong>ミッション2 — ゴールへ到達。</strong><code>D</code> に到達する20ステップのサンプル解を確認したうえで、勝利条件を満たしたままステップ列を短縮してみてください。これは既知解の再現ではなく、経路の効率性について推論する課題です。</li>
+      <li><strong>ミッション3 — 壁にぶつかっても止まる。</strong>このミッションの開始コードには、意図的に壁判定のブロックが含まれていません。<code>impl Player</code> / <code>fn move</code> において、移動先セルの処理の直前に壁判定を復元してください。移動先セルが <code>"#"</code> の場合、プレイヤーはその場にとどまり、進んだステップ数だけを増やす必要があります。</li>
     </ol>
     <pre class="code"><code>if grid[next_y][next_x] == "#":
     self with steps_taken: self.steps_taken + 1</code></pre>
-    <p>この2行を <code>fn move</code> のチェック分岐の先頭（<code>var next_under = …</code> の前）に置き、<code>else</code> 部分は開始コードのままにしてください。</p>
-    <p>JSシミュレーションのプレビューが正確なのは <code>steps</code> 一覧だけを編集したときだけです。その一覧以外を変更すると、ページはプレビューをオフにして、本物のWASM結果を見るには <strong>実際に実行</strong> を押すよう促します。</p>
+    <p>上記2行を <code>fn move</code> のチェック分岐の先頭（<code>var next_under = …</code> の前）に配置し、既存の <code>else</code> 部分は開始コードのまま維持してください。修正後は <strong>実際に実行</strong> によって挙動を検証します。</p>
+    <p><strong>解釈上の注意：</strong>JavaScript によるプレビューは、変更が <code>steps</code> 一覧のみに限定されている場合にのみ信頼できます。<code>steps</code> 一覧以外のコードを変更した場合、ページはプレビューを無効化し、実際の WASM 実行結果を確認するために <strong>実際に実行</strong> を促します。</p>
+  </section>
+
+  <section class="mg-how" aria-labelledby="mg-exercises">
+    <h2 id="mg-exercises">発展課題</h2>
+    <ul>
+      <li><strong>経路の最小化：</strong>ミッション2を解いた後、ゴールに到達できる最短のステップ列を探索し、その短さを説明してください。</li>
+      <li><strong>失敗事例の分析：</strong>意図的に誤ったステップを挿入し、プレビュー・再生・実実行後の <code>end:</code> 結果を比較してください。</li>
+      <li><strong>コードの根拠説明：</strong>ミッション3の完了後、壁判定が移動先セル処理より前に置かれる必要がある理由を説明し、実行によって確認してください。</li>
+      <li><strong>出力の検証：</strong>生の stdout/stderr パネルを用いて、プログラムが実際に何を出力したかを確認してください。</li>
+    </ul>
   </section>
 </main>
 <footer class="guide-foot mg-foot"><a href="../playground">ViScriptプレイグラウンドへ戻る</a></footer>
