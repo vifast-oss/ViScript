@@ -1,58 +1,78 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý bytes và mã hoá thực hành
+# Xử lý bytes và mã hóa trong ViScript
 
-`bytes` là **dãy byte** riêng, không phải `list[int]` và không phải `str`. Trang này chốt tạo,
-cắt, hex, base64, băm/HMAC và các bẫy nhị phân — phần băm/rand nền xem
-[`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md), chuỗi xem [`xu-ly-chuoi.md`](xu-ly-chuoi.md).
+## Mục tiêu
 
-## 1. `bytes` là gì
+Tài liệu này trình bày mô hình dữ liệu `bytes` trong ViScript, các phép biến đổi mã hóa thường dùng (hex, Base64), cùng các hàm băm/HMAC và so sánh an toàn trong `std.crypto`. Mục tiêu là giúp người đọc lựa chọn đúng biểu diễn dữ liệu, hiểu rõ điều kiện lỗi và tránh các nhầm lẫn ngữ nghĩa khi xử lý dữ liệu nhị phân.
 
-- Literal `b"Vi\x00\xff"` chỉ nhận ASCII + `\xNN`; ký tự > `0x7F` trong literal là `VS0106`.
-- `bytes.len` đếm **byte** (khác `str.len()` đếm scalar); in ra có tiền tố `b"…"`.
-- `bytes` **có method-sugar như `str`/`list`** (R5c, `ST-816`): `b.len()`, `b.hex()`,
-  `b.slice(i, j)`, `b.to_str()` ≡ `bytes.len(b)`, `bytes.hex(b)`, `bytes.slice(b, i, j)`,
-  `bytes.to_str(b)`; dạng module vẫn dùng được.
-- So sánh `bytes == bytes` và `<` theo thứ tự từ điển; `bytes == "abc"` là `VS0412`.
+## Phạm vi
+
+Tài liệu tập trung vào các mô-đun `std.bytes`, `std.base64` và một phần `std.crypto` liên quan đến băm, HMAC, mã hóa hex và so sánh hằng thời gian. Các vấn đề liền kề như sinh số ngẫu nhiên, thao tác tệp, chuỗi Unicode và định dạng JSON chỉ được nhắc đến ở mức cần thiết để làm rõ ranh giới sử dụng.
+
+## Mô hình bytes, chuỗi và mã hóa
+
+### `bytes` là một kiểu dữ liệu riêng
+
+`bytes` là dãy byte thô, có kiểu riêng trong hệ thống kiểu của ViScript. Kiểu này không đồng nhất với `str` và cũng không đồng nhất với `list[int]`. Do đó, các phép so sánh hoặc lời gọi hàm phải dùng đúng kiểu đầu vào.
+
+- Literal byte có dạng `b"..."` và chỉ chấp nhận ký tự ASCII cùng escape `\xNN`.
+- Độ dài của `bytes` được tính theo **số byte**. Ngược lại, `str.len()` đếm số scalar Unicode.
+- Khi in giá trị `bytes`, biểu diễn đầu ra có tiền tố `b"..."`.
+- So sánh `bytes == bytes` và `<` được thực hiện theo thứ tự từ điển trên từng byte.
+- So sánh khác kiểu, chẳng hạn `bytes == "abc"`, là lỗi kiểu.
+
+`bytes` cũng hỗ trợ cú pháp gọi phương thức cho một số thao tác phổ biến; dạng gọi qua mô-đun `std.bytes` vẫn hoàn toàn hợp lệ.
 
 ```python
 use std/bytes
 
 fn main():
-    print(b"Vi")
-    print(b"Vi\x00\xff")
+    let b = b"Vi\x00\xff"
+    print(b)
+    print(b.len())
+    print(bytes.len(b))
     print(bytes.list(bytes.from_str("Vi")))
     match bytes.from_hex("5669"):
-        Ok(b): print(bytes.hex(b))
+        Ok(v): print(bytes.hex(v))
         Err(e): print(e.message)
     match bytes.from_list([0x56, 0x69]):
-        Ok(b): print(bytes.hex(b))
+        Ok(v): print(bytes.hex(v))
         Err(e): print(e.message)
-    print(bytes.list(bytes.from_str("Vi")))
 ```
 
-## 2. Tạo bytes: `from_str`, `from_hex`, `from_list`
+### Quan hệ với `str` và UTF-8
 
-| Hàm | Nhận | Trả |
-|---|---|---|
-| `bytes.from_str(s)` | `str` (UTF-8) | `bytes` |
-| `bytes.from_hex(s)` | hex hoa/thường | `Result[bytes, Error]` |
-| `bytes.from_list(xs)` | `list[int]` 0..=255 | `Result[bytes, Error]` |
+`bytes.from_str(s)` chuyển một chuỗi UTF-8 hợp lệ sang `bytes` bằng cách lấy biểu diễn byte của chuỗi đó. Chiều ngược lại, `bytes.to_str(b)` giải mã UTF-8 theo chế độ nghiêm ngặt: nếu dữ liệu không phải UTF-8 hợp lệ, hàm trả về `Err`.
 
-`from_hex`/`from_list` báo **vị trí lỗi 0-based** trong chuỗi/danh sách nguồn. Cầu từ tệp:
-`fs.read_bytes` trả `list[int]` (cần `cap[Dir]`), rồi `bytes.from_list`.
+Điều này có ý nghĩa thực tiễn quan trọng: `bytes` phù hợp cho dữ liệu nhị phân tùy ý, trong khi `str` chỉ nên dùng khi dữ liệu thực sự là văn bản UTF-8 hợp lệ.
 
-## 3. Hex và danh sách byte
+## Thao tác bytes và Base64/hex
 
-`bytes.hex(b)` trả chuỗi hex **chữ thường**; `bytes.list(b)` trả `list[int]` — đây là cầu bắt
-buộc để gọi `crypto.sha256_bytes`, `base64.encode`, `crypto.hex_encode` (các hàm này nhận
-`list[int]`, **không** nhận `bytes`).
+### Tạo và quan sát giá trị `bytes`
+
+Các hàm khởi tạo cơ bản trong `std.bytes` gồm:
+
+| Hàm | Đầu vào | Kết quả | Ghi chú |
+|---|---|---|---|
+| `bytes.from_str(s)` | `str` | `bytes` | Lấy biểu diễn UTF-8 của chuỗi |
+| `bytes.from_hex(s)` | `str` | `Result[bytes, Error]` | Chấp nhận chữ hoa/thường |
+| `bytes.from_list(xs)` | `list[int]` | `Result[bytes, Error]` | Mỗi phần tử phải nằm trong khoảng `0..=255` |
+
+Khi `from_hex` hoặc `from_list` thất bại, thông điệp lỗi có kèm vị trí lỗi tính từ `0` trong dữ liệu nguồn.
+
+Các hàm quan sát dữ liệu thường dùng:
+
+- `bytes.len(b)`: trả về số byte.
+- `bytes.hex(b)`: trả về chuỗi hex chữ thường.
+- `bytes.list(b)`: trả về `list[int]`, trong đó mỗi phần tử là một byte.
+
+`bytes.list(b)` đặc biệt hữu ích khi cần chuyển sang các API nhận `list[int]`, chẳng hạn một số hàm trong `std.crypto` hoặc `std.base64`.
 
 ```python
 use std/bytes
 
 fn main():
     let b = bytes.from_str("ViScript ✓")
-    print(bytes.len(b))
     print(bytes.len(b))
     print("ViScript ✓".len())
     print(bytes.hex(b))
@@ -64,47 +84,41 @@ fn main():
     print(bytes.hex(bytes.concat(bytes.from_str("AB"), bytes.from_str("CD"))))
 ```
 
-## 4. Cắt, nối, tìm
+### Cắt, nối và tìm kiếm
 
-- `bytes.slice(b, i, j)` nửa mở, **clamp**, `j <= i` trả rỗng — không trap.
-- `bytes.concat(a, b)` trả bytes mới (copy); nối trong vòng lặp lớn là O(n²), gom list rồi nối
-  một lần.
-- `bytes.index_of(b, mẫu)` trả `Option[int]` theo **byte**; mẫu rỗng ⇒ `Some(0)`.
+`std.bytes` cung cấp các thao tác cấu trúc ở mức byte:
 
-## 5. Sang `str` và JSON
+- `bytes.slice(b, i, j)`: cắt nửa mở `[i, j)` theo chỉ số byte. Chỉ số được chốt về biên hợp lệ; nếu `j <= i` thì kết quả là bytes rỗng.
+- `bytes.concat(a, b)`: tạo ra một giá trị `bytes` mới bằng cách nối hai đầu vào.
+- `bytes.index_of(b, mẫu)`: tìm vị trí byte đầu tiên của mẫu, trả về `Option[int]`. Nếu mẫu rỗng, kết quả là `Some(0)`.
+- `bytes.starts_with(b, tiền_tố)` và `bytes.ends_with(b, hậu_tố)`: kiểm tra tiền tố/hậu tố theo byte.
+- `bytes.get(b, i)`: đọc một byte tại vị trí `i`, trả về `Option[int]`.
 
-- `bytes.to_str(b)` giải mã UTF-8 **nghiêm ngặt**; byte hỏng/thiếu ⇒ `Err` (không thay thế).
-- **Không nhét bytes thô vào JSON**: `json.encode` dùng `from_utf8_lossy`, bytes hỏng UTF-8 bị
-  thay `�` **lặng lẽ** — không tròn vòng. Muốn nhị phân trong JSON, mã hoá `bytes.hex` hoặc
-  base64 trước.
+Ngoài ra, mô-đun còn có các hàm đọc/ghi số nguyên không dấu theo thứ tự byte little-endian/big-endian (`read_u16_*`, `read_u32_*`, `read_u64_*`, `write_u16_*`, `write_u32_*`, `write_u64_*`) cho các bài toán định dạng nhị phân có cấu trúc.
 
-```python
-use std/bytes
+### Biểu diễn hex và Base64
 
-fn main():
-    let bad = match bytes.from_list([255]):
-        Ok(b): b
-        Err(e): panic(e.message)
-    match bytes.to_str(bad):
-        Ok(s): print(s)
-        Err(e): print("Err(" + e.message + ")")
-    print(bad)
-    let tot = match bytes.from_list([226, 156, 147]):
-        Ok(b): b
-        Err(e): panic(e.message)
-    match bytes.to_str(tot):
-        Ok(s): print("Ok(" + s + ")")
-        Err(e): print(e.message)
-    print(tot == b"\xe2\x9c\x93")
-```
+Hex và Base64 là hai cách mã hóa phổ biến để biểu diễn dữ liệu nhị phân dưới dạng văn bản.
 
-## 6. Base64: chuẩn và URL
+Với hex:
 
-- `base64.encode_str(s)` trả `str` trần; `base64.encode(list[int])` trả `Result[str, Error]`.
-- Bản chuẩn dùng `+ /` và **có** padding `=`; bản URL dùng `- _` và **không** padding.
-- Decode **nới padding**: `decode("Zg")` vẫn `Ok([102])`; nhưng sai bảng/ký tự/dư `=`
-  (quá 2) là `Err`.
-- `decode_str` giải mã UTF-8; byte không hợp lệ ⇒ `Err` (dùng `decode` nếu cần byte thô).
+- `bytes.hex(b)` mã hóa `bytes` thành chuỗi hex chữ thường.
+- `bytes.from_hex(s)` giải mã chuỗi hex thành `bytes`.
+- `crypto.hex_encode(xs)` mã hóa `list[int]` thành chuỗi hex.
+- `crypto.hex_decode(s)` giải mã chuỗi hex thành `list[int]`.
+
+Với Base64:
+
+- `base64.encode_str(s)` mã hóa chuỗi và trả về `str`.
+- `base64.encode(xs)` mã hóa `list[int]` và trả về `Result[str, Error]`.
+- `base64.encode_bytes(b)` mã hóa trực tiếp `bytes` và trả về `str`.
+- `base64.decode(s)` và `base64.decode_url(s)` giải mã thành `Result[list[int], Error]`.
+- `base64.decode_str(s)` và `base64.decode_bytes(s)` lần lượt giải mã thành `Result[str, Error]` và `Result[bytes, Error]`.
+
+Có hai biến thể cần phân biệt:
+
+- **Base64 chuẩn**: dùng bảng ký tự `+` và `/`, có padding `=`.
+- **Base64 URL-safe**: dùng `-` và `_`, không dùng padding.
 
 ```python
 use std/base64
@@ -121,18 +135,19 @@ fn main():
     print(base64.decode("!!!!"))
     match base64.decode_str("/w=="):
         Ok(s): print(s)
-        Err(e): print("không UTF-8: " + e.message)
+        Err(e): print("không phải UTF-8: " + e.message)
 ```
 
-## 7. Băm, HMAC và so sánh hằng thời gian
+## Băm, HMAC và so sánh an toàn
 
-- `crypto.sha256(str)`/`sha512(str)` trả **hex str** trực tiếp (không `Result`).
-- `sha256_bytes(list[int])`/`sha512_bytes` trả `Result[str, Error]` — phải `bytes.list(b)`.
-- `hmac_sha256(key, msg)`/`hmac_sha512` nhận **hai `str`**, key **trước**, trả hex; không có bản
-  nhận `bytes`.
-- `crypto.ct_eq(a, b)` so sánh hằng thời gian (vẫn lộ **độ dài**) — dùng cho MAC, đừng dùng `==`.
-- `crypto.hex_encode(list[int])` trả `Result[str]`; chỉ số lỗi **1-based** (khác `bytes.from_list`
-  0-based).
+### Hàm băm
+
+`std.crypto` cung cấp các hàm băm SHA-256 và SHA-512 ở hai dạng đầu vào:
+
+- Nhận chuỗi: `crypto.sha256(s)` và `crypto.sha512(s)` trả về chuỗi hex.
+- Nhận dữ liệu byte dạng `list[int]`: `crypto.sha256_bytes(xs)` và `crypto.sha512_bytes(xs)` trả về `Result[str, Error]`.
+
+Khi dữ liệu gốc là `bytes`, cần chuyển sang `list[int]` bằng `bytes.list(b)` trước khi gọi biến thể `*_bytes`.
 
 ```python
 use std/bytes
@@ -142,36 +157,96 @@ fn main():
     print(crypto.sha256("abc"))
     print(crypto.sha256_bytes(bytes.list(bytes.from_str("abc"))))
     print(crypto.sha512("abc").len())
+```
+
+### HMAC
+
+Hàm HMAC nhận hai chuỗi theo thứ tự `(key, msg)`:
+
+- `crypto.hmac_sha256(key, msg)` trả về chuỗi hex.
+- `crypto.hmac_sha512(key, msg)` trả về chuỗi hex.
+
+Thứ tự tham số là một phần của ngữ nghĩa API. Việc đảo `key` và `msg` không gây lỗi kiểu, nhưng tạo ra mã xác thực khác.
+
+### So sánh hằng thời gian
+
+`crypto.ct_eq(a, b)` so sánh hai chuỗi theo cách giảm rủi ro rò rỉ thông tin qua thời gian thực thi so với so sánh thông thường. Hàm này phù hợp cho việc đối chiếu mã xác thực (MAC) hoặc giá trị bí mật tương đương.
+
+Tuy nhiên, cần lưu ý rằng `ct_eq` vẫn làm lộ thông tin về **độ dài** của dữ liệu được so sánh. Vì vậy, nó không phải là biện pháp che giấu toàn bộ siêu dữ liệu.
+
+```python
+use std/crypto
+
+fn main():
     print(crypto.hmac_sha256("key", "msg"))
     print(crypto.hmac_sha256("msg", "key"))
     print(crypto.ct_eq("abc", "abc"))
     print(crypto.hex_encode([0, 255]))
 ```
 
-## 8. Chọn nhanh & bẫy
+## Trường hợp biên và giới hạn
 
-| Nhu cầu | Dùng |
-|---|---|
-| Chuỗi → bytes | `bytes.from_str(s)` |
-| Hex → bytes | `bytes.from_hex(s)` |
-| List số → bytes | `bytes.from_list(xs)` |
-| Bytes → hex/list | `bytes.hex(b)` / `bytes.list(b)` |
-| Cắt/nối/tìm | `bytes.slice` / `concat` / `index_of` |
-| Bytes → chuỗi | `bytes.to_str(b)` (nghiêm ngặt, `Err` nếu hỏng) |
-| Nhị phân trong JSON | `bytes.hex` hoặc base64 trước |
-| Base64 chuẩn/URL | `encode`/`encode_url` + `decode`/`decode_url` |
-| Băm chuỗi | `crypto.sha256(str)` (hex) |
-| Băm nhị phân | `crypto.sha256_bytes(bytes.list(b))` |
-| MAC | `hmac_sha256(key, msg)` + `ct_eq` |
+### Ranh giới kiểu và chuyển đổi
 
-Bẫy thường gặp:
+- `bytes`, `str` và `list[int]` là các kiểu khác nhau; không nên giả định chúng thay thế được cho nhau.
+- Khi cần văn bản, hãy dùng `bytes.to_str(b)` và xử lý trường hợp `Err`.
+- Khi cần truyền dữ liệu nhị phân vào API nhận `list[int]`, hãy dùng `bytes.list(b)`.
+- Khi cần nhúng dữ liệu nhị phân vào JSON, nên mã hóa trước bằng hex hoặc Base64. Không nên đưa bytes thô trực tiếp vào `json.encode`, vì dữ liệu không phải UTF-8 có thể bị biến đổi theo cách làm mất khả năng khôi phục chính xác.
 
-- **`bytes` không phải `str`/`list[int]`** — có sugar như trên nhưng không `bytes == "abc"`.
-- **`len` là byte**, còn `str.len()` là scalar — đừng lẫn khi cắt buffer.
-- **Hash trả hex str**, không phải bytes; `sha256(b)` là `VS0412` — phải `bytes.list(b)`.
-- **HMAC chỉ nhận `str`**, key đứng trước; đảo tham số ra MAC khác (không báo lỗi).
-- **Base64 decode nới padding**, encode URL không padding; sai ký tự là `Err`.
-- **`to_str` nghiêm ngặt**, còn `json.encode` bytes hỏng là **lossy lặng lẽ** — đừng dùng JSON
-  thô cho nhị phân.
-- **Chỉ số lỗi lệch**: `bytes.from_list` 0-based, `crypto.hex_encode` 1-based.
-- **Nối bytes trong vòng lặp là O(n²)** — gom list rồi `concat` một lần.
+### Hành vi ở biên
+
+- `bytes.slice(b, i, j)` chốt chỉ số về biên hợp lệ; khoảng rỗng cho kết quả rỗng.
+- `bytes.index_of(b, mẫu)` trả `Some(0)` khi mẫu rỗng.
+- `bytes.from_hex` và `bytes.from_list` báo vị trí lỗi tính từ `0`.
+- `crypto.hex_encode` báo chỉ số lỗi theo quy ước riêng của hàm này; khi xử lý lỗi, cần đọc thông điệp lỗi thay vì giả định chung một quy ước chỉ số.
+- Bộ giải mã Base64 chuẩn có thể chấp nhận đầu vào thiếu padding trong một số trường hợp; ngược lại, ký tự không thuộc bảng hoặc phần dư padding không hợp lệ sẽ cho `Err`.
+- `base64.decode_str` yêu cầu kết quả giải mã là UTF-8 hợp lệ; nếu chỉ cần byte thô, hãy dùng `base64.decode` hoặc `base64.decode_bytes`.
+
+### Hiệu năng và an toàn
+
+- `bytes.concat` tạo dữ liệu mới. Nối lặp đi lặp lại trong vòng lặp lớn có thể dẫn đến chi phí bậc hai; cách tiếp cận an toàn hơn là gom dữ liệu trung gian rồi nối có chủ đích.
+- `crypto.ct_eq` phù hợp cho so sánh giá trị nhạy cảm, nhưng không thay thế được các biện pháp thiết kế bảo mật khác.
+- Các hàm băm/HMAC trả về biểu diễn hex dạng chuỗi, không trả về `bytes`.
+
+## Tham chiếu
+
+### `std.bytes`
+
+- `bytes.len(b: bytes) -> int`
+- `bytes.slice(b: bytes, i: int, j: int) -> bytes`
+- `bytes.concat(a: bytes, b: bytes) -> bytes`
+- `bytes.from_str(s: str) -> bytes`
+- `bytes.to_str(b: bytes) -> Result[str, Error]`
+- `bytes.hex(b: bytes) -> str`
+- `bytes.list(b: bytes) -> list[int]`
+- `bytes.from_list(xs: list[int]) -> Result[bytes, Error]`
+- `bytes.from_hex(s: str) -> Result[bytes, Error]`
+- `bytes.starts_with(b: bytes, tiền_tố: bytes) -> bool`
+- `bytes.ends_with(b: bytes, hậu_tố: bytes) -> bool`
+- `bytes.index_of(b: bytes, mẫu: bytes) -> Option[int]`
+- `bytes.get(b: bytes, i: int) -> Option[int]`
+- `bytes.read_u16_le`, `read_u16_be`, `read_u32_le`, `read_u32_be`, `read_u64_le`, `read_u64_be`
+- `bytes.write_u16_le`, `write_u16_be`, `write_u32_le`, `write_u32_be`, `write_u64_le`, `write_u64_be`
+
+### `std.base64`
+
+- `base64.encode(xs: list[int]) -> Result[str, Error]`
+- `base64.encode_url(xs: list[int]) -> Result[str, Error]`
+- `base64.decode(s: str) -> Result[list[int], Error]`
+- `base64.decode_url(s: str) -> Result[list[int], Error]`
+- `base64.encode_str(s: str) -> str`
+- `base64.decode_str(s: str) -> Result[str, Error]`
+- `base64.encode_bytes(b: bytes) -> str`
+- `base64.decode_bytes(s: str) -> Result[bytes, Error]`
+
+### `std.crypto` (phần liên quan)
+
+- `crypto.sha256(s: str) -> str`
+- `crypto.sha256_bytes(xs: list[int]) -> Result[str, Error]`
+- `crypto.sha512(s: str) -> str`
+- `crypto.sha512_bytes(xs: list[int]) -> Result[str, Error]`
+- `crypto.hmac_sha256(key: str, msg: str) -> str`
+- `crypto.hmac_sha512(key: str, msg: str) -> str`
+- `crypto.ct_eq(a: str, b: str) -> bool`
+- `crypto.hex_encode(xs: list[int]) -> Result[str, Error]`
+- `crypto.hex_decode(s: str) -> Result[list[int], Error]`
