@@ -658,6 +658,7 @@ mod tests {
 
 #[cfg(test)]
 mod tests_st994 {
+    #[cfg(unix)]
     use super::goc_minh::ghi_nhan_goc_vao;
     use super::*;
 

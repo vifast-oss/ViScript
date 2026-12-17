@@ -490,7 +490,13 @@ impl ProcLines {
             return Ok(());
         }
         let now = Instant::now();
-        let qua_tong = self.han_tong.map(|h| now >= h).unwrap_or(false);
+        // **ST-1273**: phân loại theo deadline sớm hơn, không theo `now` sau khi thức dậy
+        // (macOS có thể trễ > khoảng 20 ms giữa hai hạn 980/1000 ms).
+        let qua_tong = match (self.han_tong, idle_han) {
+            (Some(t), Some(i)) => now >= t && t <= i,
+            (Some(t), None) => now >= t,
+            _ => false,
+        };
         self.giet();
         let err = self.hau_to_stderr();
         if qua_tong {
@@ -559,7 +565,12 @@ impl vis_core::host::LineReader for ProcLines {
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
                 // Quyết định nhãn TRƯỚC khi `giet()` (giet có sleep 50ms làm lệch mốc).
                 let now = Instant::now();
-                let qua_tong = self.han_tong.map(|h| now >= h).unwrap_or(false);
+                // **ST-1273**: cùng quy tắc với `cho_chet` — hạn nào sớm hơn thì thắng.
+                let qua_tong = match (self.han_tong, idle_han) {
+                    (Some(t), Some(i)) => now >= t && t <= i,
+                    (Some(t), None) => now >= t,
+                    _ => false,
+                };
                 self.giet();
                 let err = self.hau_to_stderr();
                 if qua_tong {
