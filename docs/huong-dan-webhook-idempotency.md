@@ -1,24 +1,83 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hướng dẫn: Webhook idempotent với SQLite (chống xử lý trùng)
+# Hướng dẫn: Thiết kế idempotency cho webhook với SQLite trong ViScript
 
-Nhà cung cấp webhook gửi lại khi timeout/5xx, nên cùng một sự kiện có thể đến **nhiều lần**.
-Bài này dựng webhook nhận `POST /hook` với header `Idempotency-Key`: lần đầu ghi DB và trả `201`,
-các lần sau trả `200` mà **không** xử lý lại. Dùng `http.serve` + SQLite, một tiến trình.
+## Mục tiêu
 
-Liên quan: [`xu-ly-http.md`](xu-ly-http.md) §6.1 (retry/backoff phía gọi), §8 (server, trần),
-[`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) (CRUD + `http.json`),
-[`xu-ly-sqlite.md`](xu-ly-sqlite.md) (open/execute/RowSet), [`xu-ly-json.md`](xu-ly-json.md).
+Tài liệu này trình bày một mẫu triển khai tối thiểu để tiếp nhận webhook theo hướng **idempotent** (chống xử lý trùng) trong ViScript v0.8.0. Mục tiêu cụ thể là xây dựng điểm cuối `POST /hook` sử dụng header `Idempotency-Key` để nhận diện sự kiện:
 
-## 1. Tạo dự án
+- Lần tiếp nhận đầu tiên đối với một khoá: ghi nhận sự kiện vào cơ sở dữ liệu và trả về `201 Created`.
+- Các lần tiếp nhận tiếp theo với cùng khoá: không xử lý lại nghiệp vụ, trả về `200 OK`.
+
+Mẫu này dùng `std/http` (hàm `http.serve`) kết hợp SQLite (`std/sqlite`) trong **một tiến trình**, phù hợp để minh hoạ cơ chế khoá chống trùng dựa trên ràng buộc dữ liệu bền vững thay vì trạng thái trong bộ nhớ.
+
+## Phạm vi
+
+Tài liệu bao gồm:
+
+- Thiết kế khoá idempotency dựa trên khoá chính SQLite (`PRIMARY KEY`) và phép chèn `INSERT OR IGNORE`.
+- Triển khai webhook tối thiểu bằng `http.serve`, đọc header `Idempotency-Key`, kiểm tra đầu vào cơ bản và trả JSON.
+- Cách kiểm chứng thủ công bằng `curl` và kiểm chứng tự động bằng kịch bản shell.
+- Các giả định, giới hạn và lưu ý an toàn khi áp dụng mẫu này.
+
+Tài liệu không bao gồm: xác thực chữ ký/HMAC của nhà cung cấp, hàng đợi thông điệp, mô hình đa tiến trình/đa nút, cơ chế outbox đầy đủ, hay chính sách lưu trữ dữ liệu theo quy định pháp lý.
+
+## Điều kiện tiên quyết
+
+- ViScript v0.8.0 (lệnh `vis` có sẵn).
+- Công cụ dòng lệnh `curl` để gửi yêu cầu thử nghiệm.
+- Công cụ `sqlite3` (tuỳ chọn) để đối soát dữ liệu trong tệp `webhook.db`.
+- Kiến thức nền tảng về các mô-đun chuẩn được sử dụng: `std/http`, `std/json`, `std/map`, `std/sqlite`, `std/time`.
+
+Tài liệu liên quan nên đọc cùng:
+
+- [`xu-ly-http.md`](xu-ly-http.md) §6.1 (retry/backoff phía gọi), §8 (server, giới hạn).
+- [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) (CRUD + `http.json`).
+- [`xu-ly-sqlite.md`](xu-ly-sqlite.md) (`open`/`execute`/RowSet).
+- [`xu-ly-json.md`](xu-ly-json.md).
+
+## Mô hình đe doạ/giả định
+
+### Giả định vận hành
+
+- Nhà cung cấp webhook có thể gửi lại cùng một sự kiện khi gặp timeout hoặc phản hồi `5xx`; do đó, cùng một sự kiện có thể đến **nhiều lần**.
+- Máy khách (nhà cung cấp hoặc tầng gọi trung gian) gửi một khoá idempotency **ổn định theo sự kiện** trong header `Idempotency-Key` (ví dụ: định danh sự kiện do nhà cung cấp cấp). Khoá không được sinh mới ngẫu nhiên ở mỗi lần retry.
+- Ứng dụng chạy một tiến trình và xử lý yêu cầu theo mô hình của `http.serve` trong ví dụ này.
+- Cơ sở dữ liệu SQLite cục bộ (`webhook.db`) là nơi lưu trạng thái đã tiếp nhận sự kiện.
+
+### Mối đe doạ cần xét
+
+- **Xử lý trùng**: cùng sự kiện được xử lý nhiều lần do retry, gây tác dụng phụ lặp (ghi nhận trùng, gửi thông báo trùng, v.v.).
+- **Khoá idempotency bị dùng sai**: máy khách sinh khoá mới mỗi lần retry khiến cơ chế chống trùng vô hiệu.
+- **Xung đột ngữ nghĩa khoá**: cùng khoá nhưng payload khác nhau; nếu bỏ qua im lặng có thể làm mất dữ liệu cần điều tra.
+- **Giả mạo yêu cầu**: khoá do máy khách gửi **không phải** bằng chứng xác thực. Kẻ tấn công có thể gửi khoá trùng để chặn sự kiện thật nếu hệ thống không kiểm tra chữ ký/HMAC/token trước.
+- **Lộ dữ liệu nhạy cảm**: lưu nguyên body có thể chứa PII; cần cân nhắc lưu giá trị băm trong môi trường production.
+
+## Thiết kế idempotency
+
+Thiết kế dựa trên các nguyên tắc sau:
+
+1. **Khoá chính là trọng tài bền vững**. Trường `khoa TEXT PRIMARY KEY` kết hợp `INSERT OR IGNORE` đảm bảo bản ghi trùng bị bỏ qua ở tầng cơ sở dữ liệu. Tính đúng không phụ thuộc biến trong RAM, vẫn giữ được sau khi tiến trình khởi động lại và có ý nghĩa rõ ràng trong phạm vi một tệp DB được một writer quản lý.
+
+2. **Dựa trên số hàng bị ảnh hưởng để phân biệt lần đầu/trùng**. Hàm `sqlite.execute` trả về số hàng thay đổi: `1` nghĩa là vừa chèn bản ghi mới (sự kiện mới, trả `201`), `0` nghĩa là khoá đã tồn tại (trùng, trả `200`). Cách này tránh mẫu "SELECT rồi INSERT", qua đó giảm khe thời gian giữa bước kiểm tra và bước ghi.
+
+3. **Phân biệt mã phản hồi**. `201` cho biết sự kiện được ghi nhận lần đầu; `200` cho biết yêu cầu được tiếp nhận lại nhưng không xử lý lại. Thân phản hồi vẫn là JSON hợp lệ có trường `trung` (`true`/`false`) để phía gọi có thể ghi log.
+
+4. **Chuẩn hoá và kiểm tra khoá**. Header được đọc theo tên chữ thường `idempotency-key`, phù hợp với mô tả `HttpReq` trong `xu-ly-http.md` §8. Khoá rỗng bị từ chối (`400`). Khoá dài hơn 128 ký tự bị từ chối (`400`) để giới hạn kích thước lưu trữ và chi phí tra cứu.
+
+5. **Lưu dấu vết tối thiểu**. Bảng `su_kien` lưu `khoa`, `nhan_luc` (thời điểm nhận, mili giây) và `body` để đối soát. Trong môi trường production, nên cân nhắc lưu hash của payload thay vì raw body nếu payload có thể chứa dữ liệu cá nhân.
+
+## Triển khai
+
+### 1. Khởi tạo dự án
 
 ```bash
 vis new webhook-idem --template http
 cd webhook-idem
 ```
 
-Template `http` có `/health` và `http.serve_once`; bài này thay `src/main.vis` bằng webhook + `serve`.
+Template `http` tạo sẵn điểm cuối `/health` và ví dụ `http.serve_once`; ở bước tiếp theo, thay nội dung `src/main.vis` bằng webhook dùng `serve`.
 
-## 2. `src/main.vis`
+### 2. Mã nguồn `src/main.vis`
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
@@ -68,14 +127,16 @@ fn main():
         Err(_): ()
 ```
 
-## 3. Chạy thử
+### 3. Chạy thử thủ công
+
+Khởi chạy máy chủ:
 
 ```bash
 rm -f webhook.db
 vis run --no-strict-caps src/main.vis &
 ```
 
-Gửi cùng một sự kiện hai lần, rồi một sự kiện mới và một request thiếu khoá:
+Gửi cùng một sự kiện hai lần, sau đó gửi một sự kiện mới và một yêu cầu thiếu khoá:
 
 ```bash
 curl -sS -i -X POST -H 'Idempotency-Key: evt-1' --data '{"a":1}' http://127.0.0.1:18085/hook | head -1
@@ -88,7 +149,7 @@ curl -sS -i -X POST --data '{}' http://127.0.0.1:18085/hook | head -1
 # HTTP/1.1 400 Bad Request
 ```
 
-Kiểm tra DB chỉ có **hai** hàng:
+Đối soát cơ sở dữ liệu; kết quả mong đợi chỉ có hai hàng:
 
 ```bash
 sqlite3 webhook.db 'SELECT khoa, body FROM su_kien ORDER BY khoa'
@@ -96,35 +157,19 @@ sqlite3 webhook.db 'SELECT khoa, body FROM su_kien ORDER BY khoa'
 # evt-2|{"a":2}
 ```
 
-## 4. Vì sao đúng
+## Kiểm thử/kiểm chứng
 
-- **Khoá chính là trọng tài**, không phải biến trong RAM: `khoa TEXT PRIMARY KEY` + `INSERT OR IGNORE`
-  bảo đảm trùng bị bỏ qua kể cả sau khi restart hay khi có tiến trình thứ hai.
-- **`execute` trả số hàng đổi**: `1` = vừa chèn (sự kiện mới, `201`), `0` = đã có (trùng, `200`).
-  Không cần `SELECT` trước — tránh khe thời gian giữa kiểm và ghi.
-- **`200` khác `201`** cho phía gọi biết đã xử lý hay chỉ nhận lại; body vẫn là JSON hợp lệ
-  (`trung: true/false`) để client log được.
-- **Header đã hạ chữ thường** (`idempotency-key`), đúng như `HttpReq` mô tả ở `xu-ly-http.md` §8.
-- **Trần 128 ký tự** chặn khoá phình to; body lưu để đối soát — production nên lưu hash thay vì
-  raw nếu payload có PII.
+### Kiểm chứng quan sát được
 
-## 5. Bẫy
+Một lần kiểm chứng tối thiểu cần xác nhận ba tính chất:
 
-- **Client sinh khoá mới mỗi lần retry** thì không chống trùng được: khoá phải ổn định theo sự kiện
-  (id do nhà cung cấp cấp, không phải timestamp/random mỗi lần gọi).
-- **Cùng khoá nhưng payload khác**: ví dụ đang **bỏ qua im lặng**; chặt hơn là lưu `sha256(body)`
-  và trả `409` khi hash khác (bài tập 1). Đừng ghi đè body cũ.
-- **Khoá do client gửi không phải bằng chứng xác thực**: kiểm chữ ký/HMAC hoặc token **trước**,
-  rồi mới dedupe; nếu không, kẻ lạ gửi khoá trùng để chặn sự kiện thật.
-- **SQLite một writer**: một tiến trình `serve` tuần tự thì ổn; nhiều instance cùng mở một tệp trên
-  NFS/ổ chia sẻ **không** an toàn — scale ngang cần Postgres/queue hoặc một writer duy nhất.
-- **Không giữ mãi**: thêm job xoá `nhan_luc < now - 30 ngày` (cùng cửa sổ dedupe của nhà cung cấp);
-  bảng phình làm chậm tra cứu khoá.
-- **Side effect ngoài DB** (gửi mail, gọi API) phải nằm **sau** khi ghi khoá và có retry riêng;
-  đừng gọi mạng trong transaction, và nhớ rằng crash giữa ghi khoá và side effect vẫn có thể mất
-  một lần xử lý — thiết kế outbox nếu cần đúng tuyệt đối.
+- **Tính idempotent**: hai lần gửi cùng `Idempotency-Key` cho cùng sự kiện không tạo thêm bản ghi thứ hai.
+- **Phân biệt trạng thái**: lần đầu trả `201`, lần lặp trả `200`.
+- **Ràng buộc đầu vào**: yêu cầu thiếu khoá bị từ chối với `400`.
 
-## 6. Kiểm thử tự động
+### Kiểm thử tự động bằng shell
+
+Kịch bản sau thực hiện kiểm thử khói (smoke test) cho các trường hợp chính:
 
 ```bash
 rm -f webhook.db
@@ -141,13 +186,30 @@ test "$(ma evt-2)" = 201
 kill "$PID"
 ```
 
-`kill` gửi SIGTERM; `serve` chưa có shutdown mềm nên chỉ dừng sau request đang đọc — chạy test lúc
-rảnh, hoặc thêm `/health` và chờ nó trả trước khi kill.
+Lưu ý vận hành: `kill` gửi SIGTERM; `serve` chưa có cơ chế tắt mềm nên tiến trình chỉ dừng sau khi request đang được đọc hoàn tất. Khi chạy kiểm thử, nên thực hiện lúc dịch vụ rảnh, hoặc bổ sung điểm cuối `/health` và chờ phản hồi trước khi kết thúc tiến trình.
 
-## 7. Bài tập
+### Bài tập đề xuất
 
-1. Lưu thêm cột `hash TEXT NOT NULL`; cùng khoá mà hash khác ⇒ `409` kèm thông báo.
-2. Dọn sự kiện cũ hơn 30 ngày bằng `sqlite.execute(h, "DELETE FROM su_kien WHERE nhan_luc < ?", [...])`
-   trong lúc khởi động.
+Các biến thể sau giúp mở rộng mức kiểm chứng và độ chặt của thiết kế:
+
+1. Lưu thêm cột `hash TEXT NOT NULL`; cùng khoá nhưng hash payload khác thì trả `409` kèm thông báo.
+2. Dọn sự kiện cũ hơn 30 ngày bằng `sqlite.execute(h, "DELETE FROM su_kien WHERE nhan_luc < ?", [...])` trong lúc khởi động.
 3. Chấp nhận cả header `X-Webhook-Id` khi không có `Idempotency-Key`.
-4. Đổi sang `http.serve_once` + hai request trong test để kiểm cả trường hợp không có khoá.
+4. Đổi sang `http.serve_once` và dùng hai request trong kiểm thử để kiểm cả trường hợp không có khoá.
+
+## Giới hạn và lưu ý an toàn
+
+- **Ổn định của khoá là điều kiện tiên quyết**. Nếu máy khách sinh khoá mới cho mỗi lần retry, hệ thống không thể nhận diện trùng lặp.
+- **Cùng khoá nhưng payload khác**. Mẫu hiện tại bỏ qua im lặng bản ghi trùng theo khoá. Thiết kế chặt hơn là lưu `sha256(body)` và trả `409` khi hash khác; không ghi đè body cũ.
+- **Không nhầm khoá idempotency với xác thực**. Cần kiểm tra chữ ký/HMAC hoặc token xác thực **trước** khi thực hiện dedupe. Nếu bỏ qua bước xác thực, kẻ lạ có thể gửi khoá trùng để chặn sự kiện hợp lệ.
+- **Giới hạn đồng thời của SQLite**. Một tiến trình `serve` xử lý tuần tự là phù hợp với mẫu này. Nhiều instance cùng mở một tệp SQLite trên NFS/ổ chia sẻ **không** an toàn; khi cần mở rộng ngang, cần Postgres/queue hoặc một writer duy nhất.
+- **Quản lý vòng đời dữ liệu**. Không nên giữ bản ghi idempotency vô hạn. Cần có job xoá bản ghi cũ (ví dụ `nhan_luc < now - 30 ngày`) theo cùng cửa sổ dedupe của nhà cung cấp; bảng phình sẽ làm chậm tra cứu khoá.
+- **Tác dụng phụ ngoài DB**. Các hành động như gửi mail hoặc gọi API ngoài phải nằm **sau** khi ghi khoá và có cơ chế retry riêng. Không gọi mạng trong transaction. Cần lưu ý cửa sổ lỗi giữa bước ghi khoá và bước thực hiện tác dụng phụ: nếu tiến trình crash ở giữa, có thể mất một lần xử lý. Khi yêu cầu đúng-một-lần nghiêm ngặt hơn, cần thiết kế outbox.
+- **Dữ liệu nhạy cảm**. Body được lưu để đối soát; với payload chứa PII, nên lưu hash hoặc dạng đã được tối thiểu hoá.
+
+## Tài liệu liên quan
+
+- [`xu-ly-http.md`](xu-ly-http.md) — §6.1 (retry/backoff phía gọi), §8 (server, giới hạn).
+- [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) — CRUD + `http.json`.
+- [`xu-ly-sqlite.md`](xu-ly-sqlite.md) — `open`/`execute`/RowSet.
+- [`xu-ly-json.md`](xu-ly-json.md) — xử lý JSON trong ViScript.
