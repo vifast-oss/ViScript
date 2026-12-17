@@ -1,16 +1,76 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Cheat sheet thực hành (5 phút)
+# Sổ tay cú pháp ViScript (tài liệu tra cứu nhanh)
 
-Trang này là **bản chạy được** của sổ tay cú pháp: bốn chương trình nhỏ phủ biến/kiểu, hàm,
-vòng lặp, record/enum/`match`/`Result`, `cap` và `test`. Bảng đối chiếu đầy đủ Python ↔ Rust ↔
-TS/JS nằm ở [`CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md); hướng dẫn nhập môn ở
-[`getting-started.md`](getting-started.md).
+## Mục tiêu
 
-## 1. Biến, kiểu, literal
+Tài liệu này cung cấp một bản tra cứu nhanh cho các cấu trúc cú pháp và quy ước thường dùng trong ViScript. Nội dung được tổ chức theo tác vụ để người đọc có thể tra cứu cú pháp, đối chiếu ví dụ và nhận biết các lỗi thường gặp trong thời gian ngắn, đồng thời vẫn giữ tính chính xác đối với ngữ nghĩa cơ bản của ngôn ngữ.
 
-- `let` bất biến, `var` gán lại, `const` **cấp tệp** và phải có kiểu.
-- Literal: `5mb`, `250ms`, `50pct`, `b"\x41"`, `'ố'`; `not` thay `!`.
-- `0..n` nửa mở; `if/elif/else` không cần ngoặc.
+## Phạm vi
+
+- Tài liệu áp dụng cho ViScript v0.8.0.
+- Nội dung bao quát các chủ điểm nhập môn: biến và kiểu, hàm và lambda, vòng lặp, record/enum, so khớp mẫu (`match`), xử lý lỗi với `Result`/`Option`, mô-đun, quyền truy cập (`cap`) và kiểm thử (`test`).
+- Các ví dụ được thiết kế để chạy trực tiếp với công cụ dòng lệnh `vis`; bảng đối chiếu chi tiết hơn giữa Python, Rust và TypeScript/JavaScript nằm ở tài liệu tham chiếu cuối trang.
+- Tài liệu này không nhằm thay thế đặc tả ngôn ngữ hay hướng dẫn nhập môn đầy đủ; nó ưu tiên khả năng tra cứu nhanh.
+
+## Cú pháp và quy ước cốt lõi
+
+### Ràng buộc và khai báo
+
+- `let` khai báo ràng buộc bất biến; `var` cho phép gán lại; `const` chỉ dùng ở cấp tệp và bắt buộc khai báo kiểu.
+- Kiểu của tham số hàm là bắt buộc. Kiểu trả về ghi sau `->` khi cần làm rõ.
+- Tham số mặc định/named dùng cú pháp `--ten: Kieu = gia_tri`; tham số biến thiên dùng `...rest: Kieu`.
+- Hàm generic khai báo bằng `fn ten[T](x: T) -> T`; có thể gọi tường minh như `ten[int](...)` hoặc để trình biên dịch suy luận.
+
+### Literal, toán tử và cấu trúc điều khiển
+
+- Literal có đơn vị được hỗ trợ: `5mb`, `250ms`, `50pct`. Literal byte và ký tự: `b"\x41"`, `'ố'`.
+- Phủ định logic dùng `not` (không dùng `!`).
+- Khoảng `0..n` là nửa mở; `0..=n` là khoảng đóng ở biên trên.
+- Cấu trúc điều khiển gồm `if`/`elif`/`else` (không cần ngoặc), `for`, `while`, `loop:` với `break`/`continue`.
+
+### Hàm, lambda và biểu thức
+
+- Lambda có dạng `x => biểu_thức` hoặc `(x: int) => biểu_thức`.
+- Biểu thức cuối của hàm có thể là giá trị trả về theo phong cách thân khối lệnh của ViScript.
+- Các phương thức chuỗi/collection theo API chuẩn thư viện được gọi theo ngữ cảnh kiểu tương ứng (ví dụ `[1, 2].map(...)`).
+
+### Kiểu dữ liệu, mẫu và xử lý lỗi
+
+- `type` khai báo record; `impl` gắn phương thức cho kiểu. Phương thức nhận `self`; ngôn ngữ không dùng kế thừa lớp.
+- `enum` được so khớp bằng `match` và yêu cầu vét cạn các nhánh. Variant rỗng được dựng bằng `TenEnum.Variant`; trong nhánh mẫu viết tên variant trần (ví dụ `Cho`).
+- `Option` (`T?`) dùng toán tử `??` để cung cấp giá trị mặc định, hoặc dùng `match`.
+- `Result[T, E]` dùng `?` để lan truyền lỗi, hoặc xử lý tường minh bằng `match`/`else`. Không dùng `??` cho `Result`.
+
+### Mô-đun, quyền và kiểm thử
+
+- Nhập mô-đun chuẩn: `use std/str` (gọi `str.parse_int(...)`). Nhập mô-đun cục bộ: `use ./module` (gọi `module.fn()`).
+- Nhập tên trực tiếp: `from ./module use fn` để gọi `fn()` trần.
+- Chỉ các ký hiệu có `pub` mới được xuất khẩu khỏi mô-đun khi cần dùng từ bên ngoài.
+- Quyền tài nguyên khai báo ở chữ ký `main`, ví dụ `cap[Dir] @ p"." (write)`, và được truyền xuống hàm phụ dưới dạng biến.
+- Hàm kiểm thử dùng `test fn`, đặt trong tệp riêng (không có `fn main`) và chạy bằng lệnh `vis test`.
+
+## Bảng tra nhanh theo tác vụ
+
+| Tác vụ | Cú pháp gợi ý | Ghi chú |
+|---|---|---|
+| Khai báo biến | `let a = 1` · `var b = 2` · `const N: int = 10` | `const` chỉ ở cấp tệp và phải có kiểu. |
+| Định nghĩa hàm | `fn f(a: int, --b: int = 2, ...rest: int) -> int:` | Tham số bắt buộc có kiểu; có hỗ trợ mặc định/named và variadic. |
+| Hàm generic | `fn id[T](x: T) -> T:` | Gọi `id[int](41)` hoặc để suy luận kiểu. |
+| Lambda | `x => x * 2` · `(x: int) => x * 2` | Dùng cho callback hoặc biểu thức ngắn. |
+| Vòng lặp | `for i in 0..3:` · `0..=n` · `while ...:` · `loop:` | `0..n` nửa mở; dùng `break`/`continue` khi cần. |
+| Rẽ nhánh | `if ...:` / `elif ...:` / `else:` | Không cần ngoặc quanh điều kiện. |
+| Giá trị vắng mặt | `let x: int? = None` · `x ?? -1` | `??` chỉ áp dụng cho `Option`. |
+| Lỗi có thể phục hồi | `Result[T, E]` · `?` · `match` / `else` | `?` lan truyền lỗi; `match` xử lý tường minh. |
+| Record và phương thức | `type Ten:` · `impl Ten:` · `fn m(self) -> ...` | Không có kế thừa; phương thức gắn qua `impl`. |
+| Enum và so khớp | `match t:` với các nhánh variant | `match` phải vét cạn; variant rỗng dựng `TrangThai.Cho`. |
+| Mô-đun | `use std/str` · `use ./lib` · `from ./lib use fn` | `use ./lib` gọi qua `lib.fn()`; `from ... use` gọi tên trần. |
+| Quyền tài nguyên | `fn main(goc: cap[Dir] @ p"." (write)):` | Khai báo `cap` ở chữ ký `main`, không khai trong thân hàm. |
+| Kiểm thử | `test fn ten():` | Đặt tệp riêng, không cùng `fn main`; chạy bằng `vis test`. |
+| Chú thích/tài liệu | `# ...` · `## ...` | `##` dùng cho tài liệu sinh bởi `vis doc`; `pub` để xuất khẩu ký hiệu. |
+
+## Ví dụ ngắn
+
+### Ví dụ 1. Biến, literal và điều khiển cơ bản
 
 ```python
 const N: int = 10
@@ -33,11 +93,7 @@ fn main():
         print(i)
 ```
 
-## 2. Hàm, lambda, vòng lặp
-
-- Tham số **bắt buộc kiểu**; `--b: int = 10` là mặc định/named; `...rest: int` là variadic.
-- Generic `fn id[T](x: T) -> T`; gọi `id[int](41)` hoặc để suy.
-- Lambda `x => …` / `(x: int) => …`; `while` + `break`/`continue`; `loop:` + `break`.
+### Ví dụ 2. Hàm, generic, lambda và vòng lặp
 
 ```python
 fn cong(a: int, --b: int = 10) -> int:
@@ -67,11 +123,7 @@ fn main():
     print("xong")
 ```
 
-## 3. Record, enum, `match`, `Result`
-
-- `type` + `impl` thay class; method nhận `self`, không có kế thừa.
-- Enum `match` **vét cạn**; variant rỗng dựng bằng `TrangThai.Cho`, pattern viết trần `Cho`.
-- `Result[T, E]` + `?`; `Option` dùng `??`/`match` (không dùng `??` cho `Result`).
+### Ví dụ 3. Record, enum, `match` và `Result`
 
 ```python
 enum TrangThai:
@@ -112,11 +164,7 @@ fn main():
     print(co ?? -1)
 ```
 
-## 4. `use`, `cap`, `test`, `pub`
-
-- `use std/str` / `use ./module` (gọi `module.fn()`); `from ./module use fn` gọi trần; `pub fn` chỉ cần khi xuất khẩu module.
-- `cap[Dir]` khai **ở chữ ký `main`**; ghi cần `(write)`; truyền biến xuống hàm phụ.
-- `test fn` đặt tệp riêng (không có `fn main`) và chạy bằng `vis test`.
+### Ví dụ 4. Mô-đun, quyền truy cập và kiểm thử
 
 ```python
 use std/str
@@ -131,27 +179,26 @@ test fn cong_dung():
     assert 1 + 1 == 2
 ```
 
-## 5. Bảng một dòng & bẫy
+## Giới hạn/lưu ý
 
-| Cần | Viết |
-|---|---|
-| Biến | `let` bất biến · `var` gán lại · `const N: int` cấp tệp |
-| Hàm | `fn f(a: int, --b: int = 2, ...rest: int) -> int:` |
-| Lambda | `x => x*2` · `(x: int) => x*2` · `fn(x): …` |
-| Vòng | `0..n` nửa mở · `0..=n` · `while` · `loop:`+`break` |
-| Lỗi/vắng | `T?`+`??` · `Result[T,E]`+`?`/`match`/`else` |
-| Module/quyền/test | `use std/str` · `use ./lib` (`lib.fn()`) · `from ./lib use fn` · `cap[Dir]` ở `main` · `test fn` tệp riêng |
-| Chú thích | `#` · `##` cho `vis doc` · `pub fn/type/const` |
+Các điểm sau là những lỗi hoặc hiểu nhầm thường gặp khi viết ViScript:
 
-Bẫy đã kiểm:
+| Tình huống | Hệ quả | Cách viết đúng |
+|---|---|---|
+| Khai báo tham số hàm không có kiểu, ví dụ `fn f(a)` | Lỗi `VS0201`. | Ghi rõ kiểu: `fn f(a: int)`. |
+| Dùng `const` trong thân hàm | Lỗi `VS0201` hoặc `VS0204` tùy ngữ cảnh. | Dùng `let`/`var` trong thân hàm; `const` chỉ ở cấp tệp. |
+| Gán lại cho biến khai báo bằng `let` | Lỗi `VS0413`. | Dùng `var` nếu cần gán lại. |
+| `match` thiếu nhánh | Lỗi `VS0402`; nhánh có guard không được tính là phủ đầy đủ. | Bổ sung đủ nhánh hoặc nhánh mặc định phù hợp. |
+| Dùng `x++` hoặc `!true` | Lỗi `VS0201`. | Dùng `x += 1` và `not true`. |
+| Dùng `??` trên `Result` | Lỗi `VS0412`. | `??` chỉ cho `Option`; với `Result` dùng `match` hoặc `else`. |
+| Dựng variant rỗng bằng tên trần | Sai cú pháp/ngữ nghĩa dựng variant. | Dựng `TrangThai.Cho`; trong pattern `match` viết `Cho`. |
+| Khai báo `cap` trong thân hàm | Lỗi `VS0201`. | Khai báo `cap` ở chữ ký `main` và truyền biến xuống. |
+| Đặt `main` và `test fn` trong cùng một tệp | `vis test` báo `VS0302`. | Tách kiểm thử sang tệp riêng. |
+| Đặt tên biến là `ok` | Có thể đụng constructor `Ok` (`VS0203`). | Đổi sang tên biến khác. |
+| Nội suy ký tự dạng `'{c}'` | Lỗi `VS0105`. | Dùng chuỗi nội suy: `"{c}"`. |
 
-- **`fn f(a)` thiếu kiểu** là `VS0201`; `const` trong thân là `VS0201`/`VS0204`.
-- **`let` gán lại** là `VS0413`; dùng `var`.
-- **`match` thiếu nhánh** là `VS0402`; guard không tính là phủ.
-- **`x++`/`!true`** là `VS0201` — dùng `+=`/`not`.
-- **`??` trên `Result`** là `VS0412` — `??` chỉ cho `Option`; `Result` dùng `match`/`else`.
-- **Variant rỗng** dựng `TrangThai.Cho`, không viết `Cho` trần khi dựng.
-- **`cap` trong thân hàm** là `VS0201` — khai ở `main`.
-- **`main` + `test fn` cùng tệp**: `vis test` báo `VS0302`; tách tệp.
-- **Biến tên `ok`** đụng constructor `Ok` (`VS0203`); đổi tên.
-- **`'{c}'`** là `VS0105` — dùng `"{c}"`.
+## Tham chiếu
+
+- [Bắt đầu nhanh](getting-started.md) — hướng dẫn cài đặt và chạy chương trình đầu tiên.
+- [Giao diện dòng lệnh (CLI)](cli.md) — tham chiếu lệnh `vis`, bao gồm `vis test` và `vis doc`.
+- [Cheat sheet ViScript (Python / Rust / TS/JS)](../CHEAT-SHEET-ViScript.md) — bảng đối chiếu cú pháp đa ngôn ngữ chi tiết hơn.
