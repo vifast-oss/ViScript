@@ -1,9 +1,24 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Hướng dẫn: ETL CSV → JSON (nhóm, tổng hợp, sắp xếp)
 
-Bài này làm một báo cáo bán hàng từ CSV: đọc `don-hang.csv`, nhóm theo `khu_vuc`, đếm số đơn và
-cộng doanh thu (`so_luong * don_gia`), sắp giảm dần rồi in JSON đẹp. Dùng `vis new --template etl`
-để có khung dự án chạy được ngay.
+## Mục tiêu
+
+Tài liệu này trình bày quy trình xây dựng một chương trình ETL tối thiểu: đọc dữ liệu CSV, nhóm theo khoá (`khu_vuc`), tính các chỉ số tổng hợp (số đơn, doanh thu), sắp xếp kết quả và xuất JSON.
+
+## Phạm vi
+
+- Đầu vào: tệp CSV có tiêu đề cột.
+- Đầu ra: JSON (stdout) mô tả kết quả tổng hợp.
+- Không bao gồm lập lịch, phân tán, hoặc xử lý dữ liệu vượt bộ nhớ (xem `xu-ly-du-lieu-lon.md`).
+
+## Điều kiện tiên quyết
+
+- Đã cài `vis`/`visup` (ViScript `v0.8.0`).
+- Kiến thức cơ bản về `std/csv`, `std/json`, `std/list`, `std/map`.
+
+## Tài liệu liên quan
+
+[`xu-ly-csv.md`](xu-ly-csv.md), [`xu-ly-json.md`](xu-ly-json.md), [`xu-ly-du-an.md`](xu-ly-du-an.md) §7 (mã thoát), [`thu-vien-chuan.md`](thu-vien-chuan.md) §4.
 
 Liên quan: [`xu-ly-csv.md`](xu-ly-csv.md), [`xu-ly-json.md`](xu-ly-json.md),
 [`xu-ly-du-an.md`](xu-ly-du-an.md) §7 (mã thoát), [`thu-vien-chuan.md`](thu-vien-chuan.md) §4.
