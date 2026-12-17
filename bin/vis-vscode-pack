@@ -97,6 +97,10 @@ while queue:
         if sub not in seen:
             queue.append(sub)
     for base, dirs, fnames in os.walk(depdir):
+        # **ST-1266**: không đóng gói dependency lồng node_modules (closure chỉ top-level).
+        if 'node_modules' in dirs:
+            print(f'vis-vscode-pack: package {dep} có node_modules lồng — từ chối', file=sys.stderr)
+            sys.exit(2)
         dirs[:] = sorted([d for d in dirs if d not in ('.git', '__pycache__')])
         for fn in sorted(fnames):
             if fn == '.DS_Store':
@@ -230,9 +234,15 @@ if verify:
                       file=sys.stderr)
                 sys.exit(2)
             if entry.startswith('extension/node_modules/'):
-                pkg_name = entry[len('extension/node_modules/'):].split('/')[0]
-                if entry[len('extension/node_modules/'):].startswith('@'):
-                    parts = entry[len('extension/node_modules/'):].split('/')
+                rest = entry[len('extension/node_modules/'):]
+                # **ST-1266**: package lồng node_modules không nằm trong closure top-level.
+                if rest.startswith('node_modules/') or '/node_modules/' in rest:
+                    print(f'vis-vscode-pack: node_modules chứa package lồng: {entry}',
+                          file=sys.stderr)
+                    sys.exit(2)
+                pkg_name = rest.split('/')[0]
+                if rest.startswith('@'):
+                    parts = rest.split('/')
                     pkg_name = parts[0] + '/' + parts[1]
                 if pkg_name not in closure:
                     print(f'vis-vscode-pack: node_modules chứa package ngoài closure: {pkg_name}',

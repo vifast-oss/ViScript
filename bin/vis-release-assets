@@ -217,6 +217,22 @@ PYMUT
     exit 2
   fi
   grep -q "khoá nhúng" "$TD/marker.err" || { echo "vis-release-assets: self-test marker thiếu thông điệp khoá nhúng" >&2; cat "$TD/marker.err" >&2; exit 2; }
+  # **ST-1266**: .vsix có package lồng node_modules phải bị từ chối (giữ đúng tên file .vsix).
+  NEST_DIR="$TD/nested-vsix"
+  mkdir -p "$NEST_DIR"
+  NESTED_VSIX="$NEST_DIR/$(basename "$VSIX_GEN")"
+  "$PYTHON" - "$VSIX_GEN" "$NESTED_VSIX" <<'PYNEST'
+import sys, zipfile
+src, dst = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as zout:
+    for n in zin.namelist():
+        zout.writestr(n, zin.read(n))
+    zout.writestr('extension/node_modules/vscode-languageclient/node_modules/evil/package.json', '{}')
+PYNEST
+  if "$0" --stage "$TD/stage" --vsix "$NESTED_VSIX" --out "$TD/out-nested" 2>"$TD/nested.err"; then
+    echo "vis-release-assets: self-test .vsix nested node_modules phải FAIL" >&2; exit 2
+  fi
+  grep -q "lồng node_modules" "$TD/nested.err" || { echo "vis-release-assets: self-test nested thiếu thông điệp" >&2; cat "$TD/nested.err" >&2; exit 2; }
   # Ký ephemeral: seed CHỈ trong $TD (mktemp ngoài repo), không bao giờ vào cây repo.
   KEYF="$TD/sign.key"
   (umask 077; "$PYTHON" -c "import secrets,sys; open(sys.argv[1],'w').write(secrets.token_hex(32)+'\n')" "$KEYF")
@@ -719,6 +735,9 @@ while queue:
 for entry in znames:
     if entry.startswith('extension/node_modules/'):
         rest = entry[len('extension/node_modules/'):]
+        # **ST-1266**: package lồng node_modules không được phép (closure chỉ top-level).
+        if rest.startswith('node_modules/') or '/node_modules/' in rest:
+            fail(f'.vsix chứa package lồng node_modules ngoài closure: {entry}')
         pkg_name = '/'.join(rest.split('/')[:2]) if rest.startswith('@') else rest.split('/')[0]
         if pkg_name not in closure:
             fail(f'.vsix chứa package ngoài closure: {pkg_name}')
