@@ -4,18 +4,18 @@
 | Trường | Giá trị |
 |---|---|
 | **Trạng thái** | **`ACCEPTED`** — được chốt bởi `VD-900` (Agent 0, 2026-12-15); thi công theo `ST-876` |
-| **Căn cứ** | `VD-892` §Pha 4B (`ST-876`); hiện trạng `std.sqlite` (`VD-241`, `VD-583`, `VD-594`) |
+| **Căn cứ** | `VD-892` §Pha 4B (`ST-876`); hiện trạng `std/sqlite` (`VD-241`, `VD-583`, `VD-594`) |
 | **Phạm vi** | **Bổ sung tương thích ngược (additive)**: `API-STD` **446 → 449** (thêm 3 hàm), số module giữ nguyên **28**; **0** mã `API-CODES` mới (tổng giữ **59**); **0** gói Cargo mới, **0** `unsafe`; giữ nguyên `VBC1 VERSION = 2`, `Value = 32 B` |
 
 ---
 
 ## Tóm tắt
 
-Tài liệu này ghi nhận quyết định bổ sung ba hàm vào `std.sqlite`: `sqlite.transaction` để thực thi một khối công việc trong phạm vi giao dịch cơ sở dữ liệu, `sqlite.as_bool` để giải mã giá trị boolean từ `SqlValue` theo quy tắc nghiêm ngặt, và `sqlite.row_map` để truy xuất một hàng của `RowSet` dưới dạng ánh xạ cột–giá trị. Quyết định này mở rộng bề mặt API ở mức tối thiểu, không thay đổi mô hình thực thi, không thêm mã lỗi mới và không làm biến đổi các bất biến hiện có của hệ thống.
+Tài liệu này ghi nhận quyết định bổ sung ba hàm vào `std/sqlite`: `sqlite.transaction` để thực thi một khối công việc trong phạm vi giao dịch cơ sở dữ liệu, `sqlite.as_bool` để giải mã giá trị boolean từ `SqlValue` theo quy tắc nghiêm ngặt, và `sqlite.row_map` để truy xuất một hàng của `RowSet` dưới dạng ánh xạ cột–giá trị. Quyết định này mở rộng bề mặt API ở mức tối thiểu, không thay đổi mô hình thực thi, không thêm mã lỗi mới và không làm biến đổi các bất biến hiện có của hệ thống.
 
 ## Bối cảnh
 
-Module `std.sqlite` đã có các thao tác cơ bản với handle, truy vấn và chuyển đổi kiểu giá trị (`as_int`, `as_str`, `as_float`, `row_maps`). Trong quá trình hoàn thiện pha 4B (`VD-892`, `ST-876`), nảy sinh nhu cầu chuẩn hóa ba thao tác thường gặp: (i) bao bọc chuỗi thao tác trong giao dịch với ngữ nghĩa lỗi và phục hồi rõ ràng; (ii) chuyển đổi `SqlValue` sang boolean theo quy ước nhất quán với các hàm `as_*` hiện có; (iii) truy xuất một hàng đơn lẻ từ `RowSet` mà không phải duyệt toàn bộ kết quả.
+Module `std/sqlite` đã có các thao tác cơ bản với handle, truy vấn và chuyển đổi kiểu giá trị (`as_int`, `as_str`, `as_float`, `row_maps`). Trong quá trình hoàn thiện pha 4B (`VD-892`, `ST-876`), nảy sinh nhu cầu chuẩn hóa ba thao tác thường gặp: (i) bao bọc chuỗi thao tác trong giao dịch với ngữ nghĩa lỗi và phục hồi rõ ràng; (ii) chuyển đổi `SqlValue` sang boolean theo quy ước nhất quán với các hàm `as_*` hiện có; (iii) truy xuất một hàng đơn lẻ từ `RowSet` mà không phải duyệt toàn bộ kết quả.
 
 Các bổ sung này cần bảo toàn tính tương thích ngược, giữ nguyên đường đi thực thi hiện hữu (`DbHost::db_execute`, `DbGuard`, authorizer/timeout/cap), và không làm phát sinh rủi ro an toàn bộ nhớ hay phụ thuộc mới.
 
@@ -91,6 +91,6 @@ Quyết định này ở trạng thái **`ACCEPTED`**. Nội dung đã được 
 
 - Quyết định/chỉ đạo: `VD-900`, `VD-892` §Pha 4B.
 - Hạng mục thi công: `ST-876`.
-- Nền tảng `std.sqlite` liên quan: `VD-241`, `VD-583`, `VD-594`.
+- Nền tảng `std/sqlite` liên quan: `VD-241`, `VD-583`, `VD-594`.
 - Các thực thể API được quyết định: `sqlite.transaction`, `sqlite.as_bool`, `sqlite.row_map`.
 - Ghi chú kiểm chứng (theo tài liệu gốc): `crates/vis-cli/tests/stdlib_it/st876_sqlite.rs`; `host_parity/sqlite.rs`; `stdid_tests`/`stdlib_ty`; `[ST-00]` regen `agent/API-STD.txt` sau `VD-900`; cổng `gate --fast`, `vis-diff 100k` (`lech=0`), clippy workspace, `vis-targets --wasm`.

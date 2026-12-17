@@ -147,7 +147,7 @@ fn main():
 
 ## 4. `set[T]`
 
-> **Mọi tên dưới đây chỉ-method**: không có module `std.set`, gọi `set.add(s, x)` là `VS0301`
+> **Mọi tên dưới đây chỉ-method**: không có module `std/set`, gọi `set.add(s, x)` là `VS0301`
 > (dạng chấm `a.add(x)` mới đúng).
 
 | Phương thức | Chữ ký | Ghi chú |

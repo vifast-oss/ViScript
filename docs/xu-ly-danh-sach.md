@@ -13,7 +13,7 @@ Tài liệu hướng đến ba mục tiêu chính:
 
 ## Phạm vi
 
-Tài liệu bao gồm các API thuộc `std.list`, `std.map` và các phương thức (method) của `set` có trong ngôn ngữ ở phiên bản 0.8.0. Các ví dụ sử dụng cú pháp ViScript và mô-đun chuẩn `std/*`.
+Tài liệu bao gồm các API thuộc `std/list`, `std/map` và các phương thức (method) của `set` có trong ngôn ngữ ở phiên bản 0.8.0. Các ví dụ sử dụng cú pháp ViScript và mô-đun chuẩn `std/*`.
 
 Các chủ đề sau không được triển khai chi tiết tại đây và được dẫn chiếu đến tài liệu chuyên biệt:
 
@@ -21,7 +21,7 @@ Các chủ đề sau không được triển khai chi tiết tại đây và đ�
 - Các thao tác nâng cao trên ánh xạ và tập hợp: xem [Xử lý map và set](xu-ly-map-va-set.md).
 - Biến đổi dãy nâng cao (ghép cặp, chia khối, nhóm theo khóa, tìm kiếm nhị phân, thống kê): xem [Xử lý biến đổi dãy](xu-ly-bien-doi-day.md).
 
-Lưu ý phạm vi: `set` chỉ được thao tác thông qua phương thức; không tồn tại mô-đun `std.set`.
+Lưu ý phạm vi: `set` chỉ được thao tác thông qua phương thức; không tồn tại mô-đun `std/set`.
 
 ## Mô hình dữ liệu và ngữ nghĩa
 
@@ -143,7 +143,7 @@ fn main():
 
 ### Biến đổi ánh xạ
 
-Các thao tác trên `map` trong `std.map` trả về ánh xạ mới. Để duy trì trạng thái cập nhật, chương trình cần gán lại kết quả.
+Các thao tác trên `map` trong `std/map` trả về ánh xạ mới. Để duy trì trạng thái cập nhật, chương trình cần gán lại kết quả.
 
 ```python
 use std/map
@@ -204,7 +204,7 @@ fn main():
 
 Các hàm thống kê có quy ước biên riêng: `mean`, `median`, `stdev` trên danh sách rỗng trả về `None`; `sum`/`product`/`sum_by` gây trap `VS0507` khi tràn số nguyên.
 
-### Bảng tra nhanh các hàm `std.list`
+### Bảng tra nhanh các hàm `std/list`
 
 Mọi hàm dưới đây là hàm thuần (pure): trả về danh sách mới và không làm thay đổi đối số đầu vào. Đối số đầu tiên là `list[T]`. Cách gọi phương thức tương đương có dạng `xs.ten(...)`. Các phương thức lõi `.map`, `.filter`, `.flat_map`, `.filter_map`, `.each` không nằm trong bảng này.
 

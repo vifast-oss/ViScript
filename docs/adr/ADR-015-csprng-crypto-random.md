@@ -1,20 +1,20 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ADR-015 — CSPRNG trong `std.crypto` (`random_bytes`, `random_token`, `uuid_v4`)
+# ADR-015 — CSPRNG trong `std/crypto` (`random_bytes`, `random_token`, `uuid_v4`)
 
 ## Tóm tắt
 
-Văn bản này ghi nhận quyết định bổ sung ba hàm sinh dữ liệu ngẫu nhiên an toàn về mật mã vào mô-đun `std.crypto` của ViScript: `crypto.random_bytes`, `crypto.random_token` và `crypto.uuid_v4`. Các hàm này sử dụng nguồn ngẫu nhiên mật mã của hệ điều hành (CSPRNG) thay vì bộ sinh giả ngẫu nhiên tất định của `std.rand`. Quyết định được Agent 0 phê duyệt theo phương án PA-A thông qua `VD-765` (2026-12-13); về sau, phạm vi nền tảng Windows được bổ sung bởi `ST-873`/`VD-897`/`ADR-027`, trong khi WASI vẫn giữ trạng thái không hỗ trợ.
+Văn bản này ghi nhận quyết định bổ sung ba hàm sinh dữ liệu ngẫu nhiên an toàn về mật mã vào mô-đun `std/crypto` của ViScript: `crypto.random_bytes`, `crypto.random_token` và `crypto.uuid_v4`. Các hàm này sử dụng nguồn ngẫu nhiên mật mã của hệ điều hành (CSPRNG) thay vì bộ sinh giả ngẫu nhiên tất định của `std/rand`. Quyết định được Agent 0 phê duyệt theo phương án PA-A thông qua `VD-765` (2026-12-13); về sau, phạm vi nền tảng Windows được bổ sung bởi `ST-873`/`VD-897`/`ADR-027`, trong khi WASI vẫn giữ trạng thái không hỗ trợ.
 
 | Trường | Giá trị |
 |---|---|
 | **Mã quyết định** | ADR-015 |
 | **Trạng thái phê duyệt** | `ACCEPTED` — Agent 0 duyệt PA-A qua `VD-765` (2026-12-13) |
 | **Căn cứ** | `VD-764` §Pha B; ràng buộc đóng băng API `VD-129`; luật 0 `unsafe`, 1 phụ thuộc ngoài `regex-lite` (`VD-521`) |
-| **Phạm vi SemVer** | Bổ sung tương thích ngược (additive): `API-STD` `401 → 404` dòng; số mô-đun giữ nguyên **27** (`std.crypto` đã tồn tại); không đổi `VBC1`, `Value`, `API-CODES`, `PHIEN_BAN`; không thêm phụ thuộc Cargo mới nếu chọn PA-A |
+| **Phạm vi SemVer** | Bổ sung tương thích ngược (additive): `API-STD` `401 → 404` dòng; số mô-đun giữ nguyên **27** (`std/crypto` đã tồn tại); không đổi `VBC1`, `Value`, `API-CODES`, `PHIEN_BAN`; không thêm phụ thuộc Cargo mới nếu chọn PA-A |
 
 ## Bối cảnh
 
-Mô-đun `std.rand` trong ViScript là bộ sinh giả ngẫu nhiên tất định (PRNG), có khả năng đặt hạt giống (seed) và được thiết kế cho kiểm thử hoặc mục đích giáo trình. Do đó, `std.rand` không phù hợp cho các tình huống đòi hỏi bí mật mật mã.
+Mô-đun `std/rand` trong ViScript là bộ sinh giả ngẫu nhiên tất định (PRNG), có khả năng đặt hạt giống (seed) và được thiết kế cho kiểm thử hoặc mục đích giáo trình. Do đó, `std/rand` không phù hợp cho các tình huống đòi hỏi bí mật mật mã.
 
 Trước quyết định này, người dùng cần tạo khóa, mã thông báo (token), UUID v4 hoặc muối (salt) cho băm mật khẩu nhưng không có API chuẩn trong ngôn ngữ. Các cách thay thế khả dĩ là gọi tiến trình ngoài (ví dụ `proc.run("openssl", ...)`) hoặc tự cài đặt. Cả hai cách đều có nguy cơ sai sót về bảo mật và không đảm bảo tính khả chuyển giữa các nền tảng.
 
@@ -22,9 +22,9 @@ Vấn đề đặt ra là cần một giao diện chuẩn, khả chuyển và c�
 
 ## Quyết định
 
-### 1. Bổ sung ba hàm vào `std.crypto`
+### 1. Bổ sung ba hàm vào `std/crypto`
 
-Ba hàm sau được đưa vào `std.crypto` với hợp đồng kiểu dữ liệu và miền giá trị xác định:
+Ba hàm sau được đưa vào `std/crypto` với hợp đồng kiểu dữ liệu và miền giá trị xác định:
 
 | `StdId` | Tên và chữ ký (`API-STD.txt`) | Ngữ nghĩa chuẩn tắc |
 |---|---|---|
@@ -55,7 +55,7 @@ Quyết định này không bổ sung hàm sinh số nguyên ngẫu nhiên đề
 
 ### Lý do lựa chọn
 
-1. **Phân tách trách nhiệm bảo mật**: `std.rand` phục vụ tính tất định và khả tái lập; `std.crypto.random_*` phục vụ nhu cầu bí mật mật mã. Việc tách hai đường API làm giảm nguy cơ dùng sai công cụ.
+1. **Phân tách trách nhiệm bảo mật**: `std/rand` phục vụ tính tất định và khả tái lập; `std.crypto.random_*` phục vụ nhu cầu bí mật mật mã. Việc tách hai đường API làm giảm nguy cơ dùng sai công cụ.
 2. **An toàn theo mặc định về ngữ nghĩa lỗi**: trả về `Result` buộc bên gọi xử lý tình huống nguồn CSPRNG hỏng hoặc nền tảng không hỗ trợ, thay vì nhận dữ liệu kém entropy một cách âm thầm.
 3. **Tính tối giản và tuân thủ ràng buộc dự án**: PA-A đáp ứng yêu cầu Unix (Linux/macOS) mà không thêm phụ thuộc Cargo và không dùng `unsafe`, phù hợp với luật hiện hành của dự án tại thời điểm phê duyệt.
 4. **Tính khả kiểm chứng**: miền đầu vào, định dạng đầu ra (base64url, UUID v4 RFC 4122) và hành vi lỗi đều có thể kiểm thử bằng đặc tả rõ ràng.
@@ -64,17 +64,17 @@ Quyết định này không bổ sung hàm sinh số nguyên ngẫu nhiên đề
 
 - **PA-A (được khuyến nghị và được duyệt)**: dùng `/dev/urandom` cho Unix; Windows/WASI trả `VS0604` tại thời điểm quyết định. Ưu điểm: 0 phụ thuộc mới, 0 `unsafe`, triển khai gọn. Đánh đổi: tại thời điểm ban đầu, Windows chưa có CSPRNG (nhưng lỗi được báo rõ, không giả lập dữ liệu ngẫu nhiên).
 - **PA-B**: thêm phụ thuộc `getrandom` (chỉ ở `vis-host-native`/`vis-runtime`) để hỗ trợ Windows. Đánh đổi: phá luật "1 phụ thuộc ngoài" tại thời điểm đó, cần ADR riêng, cập nhật `Cargo.lock`/WASI lock và rà soát giấy phép; chi phí ước lượng +1–2 ngày.
-- **PA-C**: hoãn B2, chỉ giữ `std.rand` kèm cảnh báo tài liệu. Đánh đổi: không đáp ứng yêu cầu của `VD-764`.
+- **PA-C**: hoãn B2, chỉ giữ `std/rand` kèm cảnh báo tài liệu. Đánh đổi: không đáp ứng yêu cầu của `VD-764`.
 
 ### Ghi chú về diễn tiến sau quyết định
 
-Mặc dù PA-A là phương án được duyệt ban đầu, hệ quả thực tế về nền tảng đã được cập nhật: Windows được bổ sung hỗ trợ CSPRNG thông qua `ring::rand::SystemRandom` (feature `windows-csprng`) theo `ST-873`/`VD-897`/`ADR-027`. WASI vẫn không được hỗ trợ và tiếp tục trả `VS0604`. Thông tin này là cập nhật trạng thái triển khai, không làm thay đổi bản chất quyết định ban đầu là tách CSPRNG khỏi `std.rand` và dùng hợp đồng `Result` cho các hàm mật mã.
+Mặc dù PA-A là phương án được duyệt ban đầu, hệ quả thực tế về nền tảng đã được cập nhật: Windows được bổ sung hỗ trợ CSPRNG thông qua `ring::rand::SystemRandom` (feature `windows-csprng`) theo `ST-873`/`VD-897`/`ADR-027`. WASI vẫn không được hỗ trợ và tiếp tục trả `VS0604`. Thông tin này là cập nhật trạng thái triển khai, không làm thay đổi bản chất quyết định ban đầu là tách CSPRNG khỏi `std/rand` và dùng hợp đồng `Result` cho các hàm mật mã.
 
 ## Hệ quả
 
 ### Tác động đến API và tính tương thích
 
-- `agent/API-STD.txt`: tăng số dòng từ **401 → 404**; số mô-đun giữ nguyên **27** (`std.crypto` đã tồn tại).
+- `agent/API-STD.txt`: tăng số dòng từ **401 → 404**; số mô-đun giữ nguyên **27** (`std/crypto` đã tồn tại).
 - `API-CODES`: không thay đổi (không thêm mã lỗi mới; lỗi miền dữ liệu là `Error` dữ liệu, thiếu hỗ trợ nền tảng dùng `VS0604` sẵn có).
 - Cổng đóng băng `api_dong_bang` (`crates/vis-conformance/tests/misc_api_it/api_dong_bang.rs`): chỉ Agent 0 chạy `VIS_FREEZE_REGEN=1 … api_dong_bang` sau khi duyệt ADR này.
 - `stdid_tests.rs` và `stdlib_ty.rs` (khóa số lượng/chữ ký) cần được cập nhật trong cùng commit mã.
@@ -85,7 +85,7 @@ Mặc dù PA-A là phương án được duyệt ban đầu, hệ quả thực t
 2. **Miền giá trị `n`**: `0`, `-1`, `65537` trả về `Err` (không trap, không panic, không cấp phát lớn).
 3. **Thuộc tính ngẫu nhiên và định dạng**: hai lần `random_bytes(16)` cho kết quả khác nhau (xác suất trùng 2^-128, được chấp nhận); `random_token(32)` đúng bộ ký tự và độ dài; `uuid_v4` khớp biểu thức chính quy `^[0-9a-f]{8}-…-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-…$`.
 4. **Nền tảng thiếu hỗ trợ**: không có kiểm thử dispatch bằng nền giả lập; thay bằng kiểm thử theo `cfg(windows)`/`cfg(target_arch="wasm32")` trong CI tương ứng (ghi rõ "chưa đo" nếu không có máy).
-5. **Tài liệu**: cập nhật `docs/xu-ly-rand-va-bam.md` (bổ sung mục CSPRNG và cảnh báo `rand.*`), cập nhật bảng `std.crypto` trong `docs/thu-vien-chuan.md`, và bổ sung ví dụ tại `web/server/static/content/examples/` nếu có.
+5. **Tài liệu**: cập nhật `docs/xu-ly-rand-va-bam.md` (bổ sung mục CSPRNG và cảnh báo `rand.*`), cập nhật bảng `std/crypto` trong `docs/thu-vien-chuan.md`, và bổ sung ví dụ tại `web/server/static/content/examples/` nếu có.
 
 ### Rủi ro và biện pháp giảm thiểu
 

@@ -14,7 +14,7 @@ Văn bản này ghi nhận quyết định kiến trúc cho hành lang tự tr�
 
 ## Bối cảnh
 
-Sau khi Sóng 89 (`ADR-007`, LSP v2), Sóng 90 (`ADR-008`, `std.time` UTC + `std.crypto`, 176 hàm) và Sóng 91 (`ADR-009`, `vis fmt --normalize-space` và `vis doc` thư mục/`--public-only`) đã được đưa vào mã trên `origin/track/v1.3`, track `v1.3.0` vẫn còn ba cấu phần cuối cùng cần hoàn tất trước giai đoạn chờ hợp nhất sau các mốc gắn thẻ `v1.1.0`/`v1.2.0`.
+Sau khi Sóng 89 (`ADR-007`, LSP v2), Sóng 90 (`ADR-008`, `std/time` UTC + `std/crypto`, 176 hàm) và Sóng 91 (`ADR-009`, `vis fmt --normalize-space` và `vis doc` thư mục/`--public-only`) đã được đưa vào mã trên `origin/track/v1.3`, track `v1.3.0` vẫn còn ba cấu phần cuối cùng cần hoàn tất trước giai đoạn chờ hợp nhất sau các mốc gắn thẻ `v1.1.0`/`v1.2.0`.
 
 Ba nhu cầu kỹ thuật được xác định như sau:
 
@@ -35,7 +35,7 @@ Quyết định được phê duyệt cho `ST-402a..d` với các ràng buộc: 
   - Trong chế độ TAP (mặc định và `--stdin`): mỗi cảnh báo được in ra `stderr` theo dạng `[v2-compat] <file>:<line>:<col> <rule>: <message>` (không ghi vào TAP stdout).
   - Trong chế độ `--json`: bổ sung trường `"v2_compat":[{"file":"...","line":n,"col":n,"rule":"V2-...","message":"..."}]` vào object JSON đầu ra (giữ `stderr` rỗng).
 - **Bốn quy tắc quét tất định trên CST/token `vis_syntax::lex` (bỏ qua chuỗi và chú thích)**:
-  1. **`V2-CAPS`** *(báo 1 lần/tệp tại dòng `use std.{fs|net|http|sqlite}` hoặc `extern cmd` đầu tiên)*: tệp có `use std.fs`/`net`/`http`/`sqlite` hoặc `extern cmd` nhưng không khai báo `cap[` nào trong tệp; gợi ý chuẩn bị cho `#33` (`v2.0.0` bật `--strict-caps` mặc định; chạy thử `vis run --audit-caps`).
+  1. **`V2-CAPS`** *(báo 1 lần/tệp tại dòng `use std.{fs|net|http|sqlite}` hoặc `extern cmd` đầu tiên)*: tệp có `use std/fs`/`net`/`http`/`sqlite` hoặc `extern cmd` nhưng không khai báo `cap[` nào trong tệp; gợi ý chuẩn bị cho `#33` (`v2.0.0` bật `--strict-caps` mặc định; chạy thử `vis run --audit-caps`).
   2. **`V2-CHAN0`**: phát hiện chuỗi token `Ident("chan")` + `Punct("(")` + `Int("0")` + `Punct(")")`; nhắc `#71` (`v2.0.0` đổi `chan(0)` sang kênh rendezvous đồng bộ thay vì `VS0505`).
   3. **`V2-ERRSPAN`**: phát hiện `Punct(".")` + `Ident("span")`; nhắc `VD-231` (`Error.span` dự kiến đổi từ `str?` sang kiểu `Span` có cấu trúc ở `v2.0.0`).
   4. **`V2-SET`**: phát hiện `Ident("set") | Kw("set")` + `Punct("{")`; nhắc định hướng tách kiểu `set[T]` khỏi `list[T]` ở `v2.0.0`.
@@ -57,7 +57,7 @@ Quyết định được phê duyệt cho `ST-402a..d` với các ràng buộc: 
 
 ### 2.3. Dogfooding dự án đa module và tài liệu nâng cấp (`ST-402b`, `ST-402d`)
 
-- **`crates/vis-cli/tests/cli_it/v13_e2e.rs`** (`#[path]` trong `cli_it.rs`, giữ `R8 = 39/40`): tối thiểu 6 ca E2E, bao phủ `--v2-compat` (TAP + `--json` + `--stdin`, không đổi hành vi mặc định), kịch bản dự án đa module kết nối `std.crypto` + `std.time` + `use ./lib/*` + `cmd` + `vis fmt --normalize-space` + `vis doc <dir> --public-only` + `vis run`/`--vm`/`--audit-caps` + `vis lsp`, và kiểm chứng tính tái lập bằng hai lần chạy `bin/vis-vscode-pack` cho SHA-256 giống hệt nhau.
+- **`crates/vis-cli/tests/cli_it/v13_e2e.rs`** (`#[path]` trong `cli_it.rs`, giữ `R8 = 39/40`): tối thiểu 6 ca E2E, bao phủ `--v2-compat` (TAP + `--json` + `--stdin`, không đổi hành vi mặc định), kịch bản dự án đa module kết nối `std/crypto` + `std/time` + `use ./lib/*` + `cmd` + `vis fmt --normalize-space` + `vis doc <dir> --public-only` + `vis run`/`--vm`/`--audit-caps` + `vis lsp`, và kiểm chứng tính tái lập bằng hai lần chạy `bin/vis-vscode-pack` cho SHA-256 giống hệt nhau.
 - **`docs/MIGRATION-v1-to-v13.md`**: tổng hợp lộ trình nâng cấp `v1.0 → v1.1 → v1.2 → v1.3` (không dùng khối ` ```vis ` để bảo toàn `BLOCK_COUNT = 31`; dùng ` ```text `). Tài liệu này **không** sửa `docs/SPEC.md` (việc đồng bộ do A0 thực hiện sau nghiệm thu theo `AGENTS.md` §1).
 
 ## Lý do và phương án thay thế

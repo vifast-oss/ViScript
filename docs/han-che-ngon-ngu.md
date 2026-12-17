@@ -98,7 +98,7 @@ in ngoặc nhọn trong chuỗi có nội suy.
 
 ## 4. `path(x)` chưa hỗ trợ
 
-`std.path` cung cấp hàm trên chuỗi (`path.join`, `path.dirname`, ...), **không** có
+`std/path` cung cấp hàm trên chuỗi (`path.join`, `path.dirname`, ...), **không** có
 constructor `path("a/b")`. Câu gọi dạng đó nay bị chặn sớm bằng `VS0301`.
 
 ```python
@@ -162,7 +162,7 @@ fn main():
 |---|---|---|
 | `ref[T]`, `weak[T]` | Kiểu `ref[T]`/`weak[T]` ⇒ `VS0303`; riêng `ref(expr)` được chấp nhận và **hạ như chính `expr`** (không có tham chiếu/ô nhớ) | Dùng giá trị/`var` thông thường |
 | `Future[T]`, `Iterator[T]` | Chưa có | `async`/`Task[T]`/`await`, `stream[T]`, vòng `for` |
-| `datetime`, `instant` | Chưa có kiểu | `std.time` với epoch `int` ms (`now_ms`, `format_utc`, `parse_utc`) |
+| `datetime`, `instant` | Chưa có kiểu | `std/time` với epoch `int` ms (`now_ms`, `format_utc`, `parse_utc`) |
 | `select` tổng quát | Chưa có | `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` |
 | `async` trait method | **Đã có** từ `ST-845`/`v0.6.0` (`async trait` + `spawn d.m()`) | — |
 

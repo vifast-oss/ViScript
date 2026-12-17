@@ -268,7 +268,7 @@ vis completion bash               # シェル補完（bash|zsh|fish）
 
 `vis doctor` は環境変数/ファイル/ネットワークを読み取らず、CI 向けに決定的な出力を行う。
 
-`vis new --template` は、直ちに実行可能な5種類の雛形を提供する（いずれも `vis check`/`vis test` が通り、`vis.toml`、`.gitignore`、`README.md`、`tests/smoke.vis` を含む）。`bin`（`src/main.vis` の hello）、`lib`（`src/lib.vis` のファサード `pub use ./greet` + `src/greet.vis`）、`cli`（`std.args` + `proc.exit` による実終了コード）、`http`（`http.serve_once` + `http.resp`。ポートは argv から取得: `vis run -- 8080` の後に `curl -i http://127.0.0.1:8080/health`）、`etl`（stdin を読み取り合計/平均を算出）である。`vis init [--lib|--bin]` はカレントディレクトリに `vis.toml` + `.gitignore` を初期化する（既存ソースは上書きしない）。
+`vis new --template` は、直ちに実行可能な5種類の雛形を提供する（いずれも `vis check`/`vis test` が通り、`vis.toml`、`.gitignore`、`README.md`、`tests/smoke.vis` を含む）。`bin`（`src/main.vis` の hello）、`lib`（`src/lib.vis` のファサード `pub use ./greet` + `src/greet.vis`）、`cli`（`std/args` + `proc.exit` による実終了コード）、`http`（`http.serve_once` + `http.resp`。ポートは argv から取得: `vis run -- 8080` の後に `curl -i http://127.0.0.1:8080/health`）、`etl`（stdin を読み取り合計/平均を算出）である。`vis init [--lib|--bin]` はカレントディレクトリに `vis.toml` + `.gitignore` を初期化する（既存ソースは上書きしない）。
 
 ## 10. エラーコードと解説
 

@@ -27,7 +27,7 @@ Lệnh `vis new` tạo một thư mục dự án mới theo mẫu (template). N�
 vis new duan-demo                 # mẫu bin (mặc định): src/main.vis
 vis new thu-vien --template lib   # src/lib.vis (facade) + src/greet.vis
 vis new webhook --template http   # http.serve_once + http.resp (cổng từ argv)
-vis new cong-cu --template cli    # std.args + proc.exit (mã thoát thật)
+vis new cong-cu --template cli    # std/args + proc.exit (mã thoát thật)
 vis new bao-cao --template etl    # đọc stdin, tổng/trung bình
 ```
 
@@ -241,8 +241,8 @@ Truy cập xuyên gói theo dạng `pkg/<alias>/...` chỉ đi qua **cổng `ent
 Một số quy tắc bổ sung:
 
 - Hai tệp cùng định nghĩa `main` trong cùng một đồ thị nhập gây lỗi `VS0302`.
-- Một tệp cục bộ tên `./json` có thể cùng tồn tại với `std.json`; khi đó `use ./json` ràng namespace `json` tới tệp cục bộ.
-- `SqlValue` và `RowSet` của `std.sqlite` chỉ có trong phạm vi khi khai báo `from std/sqlite use SqlValue, RowSet`; `use std/sqlite` chỉ ràng namespace `sqlite`.
+- Một tệp cục bộ tên `./json` có thể cùng tồn tại với `std/json`; khi đó `use ./json` ràng namespace `json` tới tệp cục bộ.
+- `SqlValue` và `RowSet` của `std/sqlite` chỉ có trong phạm vi khi khai báo `from std/sqlite use SqlValue, RowSet`; `use std/sqlite` chỉ ràng namespace `sqlite`.
 
 ### Quản lý phụ thuộc
 

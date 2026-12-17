@@ -13,11 +13,11 @@ Tài liệu này trình bày một cách có hệ thống các cơ chế sinh s�
 
 Tài liệu áp dụng cho ViScript v0.8.0 với các mô-đun sau:
 
-- `std.rand`: PRNG Xoshiro256\*\* cho mô phỏng, kiểm thử và minh hoạ có thể tái lập.
-- `std.crypto`: CSPRNG của hệ điều hành, hàm băm SHA-256/SHA-512, HMAC-SHA-256/SHA-512, so sánh hằng thời gian và tiện ích mã hoá/giải mã hex.
-- `std.base64`: mã hoá/giải mã Base64 (bảng chuẩn và biến thể URL-safe).
-- `std.bytes`: kiểu dữ liệu byte và các phép chuyển đổi giữa `str`, `bytes`, `list[int]`, hex.
-- `std.hash`: hàm kiểm tra CRC-32 (không phải cơ chế mật mã).
+- `std/rand`: PRNG Xoshiro256\*\* cho mô phỏng, kiểm thử và minh hoạ có thể tái lập.
+- `std/crypto`: CSPRNG của hệ điều hành, hàm băm SHA-256/SHA-512, HMAC-SHA-256/SHA-512, so sánh hằng thời gian và tiện ích mã hoá/giải mã hex.
+- `std/base64`: mã hoá/giải mã Base64 (bảng chuẩn và biến thể URL-safe).
+- `std/bytes`: kiểu dữ liệu byte và các phép chuyển đổi giữa `str`, `bytes`, `list[int]`, hex.
+- `std/hash`: hàm kiểm tra CRC-32 (không phải cơ chế mật mã).
 
 Ngoài phạm vi: các hàm dẫn xuất khoá/băm mật khẩu chuyên dụng như Argon2, bcrypt hay scrypt hiện chưa có trong thư viện chuẩn.
 
@@ -54,9 +54,9 @@ fn main():
         Err(e): print("hex lỗi: " + e.message)
 ```
 
-### PRNG có thể tái lập: `std.rand` với hạt giống
+### PRNG có thể tái lập: `std/rand` với hạt giống
 
-`std.rand` hiện thực PRNG Xoshiro256\*\*. Khi cần kết quả lặp lại được (ví dụ trong kiểm thử tự động hoặc giáo trình), chương trình nên đặt hạt giống bằng `rand.seeded(n)`. Trong cùng một phiên chạy, cùng một hạt giống và cùng một trình tự lời gọi sẽ cho cùng kết quả.
+`std/rand` hiện thực PRNG Xoshiro256\*\*. Khi cần kết quả lặp lại được (ví dụ trong kiểm thử tự động hoặc giáo trình), chương trình nên đặt hạt giống bằng `rand.seeded(n)`. Trong cùng một phiên chạy, cùng một hạt giống và cùng một trình tự lời gọi sẽ cho cùng kết quả.
 
 - `rand.seeded(n)` đặt hạt giống cho phiên (trả `Ok(())`).
 - `rand.int(min, max)` sinh số nguyên trong đoạn đóng `[min, max]` (bao gồm cả hai đầu mút).
@@ -78,7 +78,7 @@ fn main():
 
 ### PRNG không đặt hạt giống
 
-Khi không gọi `rand.seeded`, nguồn khởi tạo của `std.rand` phụ thuộc vào thời gian và mã tiến trình, do đó kết quả sẽ khác nhau giữa các phiên chạy. Vì tính không tất định này, không nên đưa giá trị thô vào kiểm thử so khớp chính xác hay tài liệu kỳ vọng đầu ra cố định.
+Khi không gọi `rand.seeded`, nguồn khởi tạo của `std/rand` phụ thuộc vào thời gian và mã tiến trình, do đó kết quả sẽ khác nhau giữa các phiên chạy. Vì tính không tất định này, không nên đưa giá trị thô vào kiểm thử so khớp chính xác hay tài liệu kỳ vọng đầu ra cố định.
 
 - `rand.bytes(n)` trả `list[int]` có `n` phần tử (giới hạn tối đa 1 MiB).
 - `rand.uuid()` trả chuỗi UUID dạng văn bản dài 36 ký tự.
@@ -93,9 +93,9 @@ fn main():
     print(rand.uuid().len())
 ```
 
-### CSPRNG của hệ điều hành: `std.crypto`
+### CSPRNG của hệ điều hành: `std/crypto`
 
-Đối với nhu cầu sinh bí mật, `std.crypto` cung cấp các hàm đọc trực tiếp từ nguồn ngẫu nhiên của hệ điều hành (trên Unix sử dụng `/dev/urandom`; trên Windows sử dụng nguồn ngẫu nhiên hệ thống tương ứng). Các hàm này không dựa vào `std.rand`.
+Đối với nhu cầu sinh bí mật, `std/crypto` cung cấp các hàm đọc trực tiếp từ nguồn ngẫu nhiên của hệ điều hành (trên Unix sử dụng `/dev/urandom`; trên Windows sử dụng nguồn ngẫu nhiên hệ thống tương ứng). Các hàm này không dựa vào `std/rand`.
 
 - `crypto.random_bytes(n)` → `Result[bytes, Error]`: sinh `n` byte ngẫu nhiên, với `n` thuộc `1..=65536`.
 - `crypto.random_token(n)` → `Result[str, Error]`: sinh token dạng base64url **không padding** từ `n` byte ngẫu nhiên (ví dụ `n = 32` cho chuỗi dài 43 ký tự), phù hợp cho cookie hoặc header.
@@ -155,7 +155,7 @@ fn main():
 
 ### Base64 chuẩn và Base64 URL-safe
 
-`std.base64` hỗ trợ hai biến thể:
+`std/base64` hỗ trợ hai biến thể:
 
 - Bảng chuẩn (`+/`, có padding `=`): `base64.encode(list[int])` và `base64.decode(str)`.
 - Biến thể URL-safe (`-_`, không padding): `base64.encode_url(list[int])` và `base64.decode_url(str)`.

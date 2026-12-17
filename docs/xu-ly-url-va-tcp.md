@@ -3,21 +3,21 @@
 
 ## Mục tiêu
 
-Tài liệu này mô tả cách sử dụng hai mô-đun thư viện chuẩn `std.url` và `std.net` để xử lý địa chỉ URL, chuỗi truy vấn (query string), và kết nối TCP ở mức thấp. Nội dung tập trung vào hành vi thực tế của từng hàm, điều kiện lỗi, và các ràng buộc an toàn cần tuân thủ khi viết chương trình.
+Tài liệu này mô tả cách sử dụng hai mô-đun thư viện chuẩn `std/url` và `std/net` để xử lý địa chỉ URL, chuỗi truy vấn (query string), và kết nối TCP ở mức thấp. Nội dung tập trung vào hành vi thực tế của từng hàm, điều kiện lỗi, và các ràng buộc an toàn cần tuân thủ khi viết chương trình.
 
 ## Phạm vi
 
-- **`std.url`**: thao tác thuần túy trên chuỗi URL/query (phân tích, ghép, mã hóa/giải mã). Mô-đun này không thực hiện truy cập mạng và cho kết quả tất định.
-- **`std.net`**: TCP thô thông qua tay cầm mạng mờ (`"C<n>"` cho kết nối, `"L<n>"` cho listener). Mọi thao tác mạng cần quyền `cap[Net]`.
-- Tài liệu không bao phủ HTTP ở mức giao thức ứng dụng; với nhu cầu HTTP/HTTPS, nên dùng `std.http` (xem tài liệu hướng dẫn HTTP).
+- **`std/url`**: thao tác thuần túy trên chuỗi URL/query (phân tích, ghép, mã hóa/giải mã). Mô-đun này không thực hiện truy cập mạng và cho kết quả tất định.
+- **`std/net`**: TCP thô thông qua tay cầm mạng mờ (`"C<n>"` cho kết nối, `"L<n>"` cho listener). Mọi thao tác mạng cần quyền `cap[Net]`.
+- Tài liệu không bao phủ HTTP ở mức giao thức ứng dụng; với nhu cầu HTTP/HTTPS, nên dùng `std/http` (xem tài liệu hướng dẫn HTTP).
 
 ### Lựa chọn mô-đun theo nhu cầu
 
 | Nhu cầu | Mô-đun/hàm khuyến nghị | Ghi chú |
 |---|---|---|
-| Tách hoặc ghép URL, xử lý query | `std.url` | Thuần chuỗi, không cần mạng |
-| Gọi HTTP/HTTPS | `std.http` + `cap[Net]` | Không cần tự ghép TCP |
-| Viết giao thức TCP tùy chỉnh | `std.net` + `cap[Net]` | TCP thô, tay cầm mờ |
+| Tách hoặc ghép URL, xử lý query | `std/url` | Thuần chuỗi, không cần mạng |
+| Gọi HTTP/HTTPS | `std/http` + `cap[Net]` | Không cần tự ghép TCP |
+| Viết giao thức TCP tùy chỉnh | `std/net` + `cap[Net]` | TCP thô, tay cầm mờ |
 | Lắng nghe trên LAN/container | `net.listen` / `http.serve` với `0.0.0.0`, `[::]` hoặc IP LAN | Phía máy khách HTTP (`http://`) vẫn chỉ cho phép loopback |
 
 ## Xử lý URL và query
@@ -83,7 +83,7 @@ fn main():
 
 ## TCP/net cơ bản
 
-Mô-đun `std.net` cung cấp API TCP mức thấp. Tay cầm kết nối/listener là chuỗi mờ do runtime cấp; chương trình không truy cập trực tiếp địa chỉ socket bên trong tay cầm.
+Mô-đun `std/net` cung cấp API TCP mức thấp. Tay cầm kết nối/listener là chuỗi mờ do runtime cấp; chương trình không truy cập trực tiếp địa chỉ socket bên trong tay cầm.
 
 Các hàm chính:
 
@@ -178,5 +178,5 @@ Chạy chương trình với quyền đã khai báo trong chữ ký `main`, ho�
 
 - Tài liệu HTTP mức ứng dụng: `docs/xu-ly-http.md`
 - Tài liệu tổng quan thư viện chuẩn: `docs/stdlib.md`
-- Mã nguồn tham chiếu hành vi `std.url`: `crates/vis-runtime/src/stdlib/dispatch/url.rs`, `crates/vis-http/src/url.rs`
-- Mã nguồn tham chiếu hành vi `std.net`: `crates/vis-runtime/src/stdlib/fs_net/dispatch.rs`, `crates/vis-host-native/src/net.rs`
+- Mã nguồn tham chiếu hành vi `std/url`: `crates/vis-runtime/src/stdlib/dispatch/url.rs`, `crates/vis-http/src/url.rs`
+- Mã nguồn tham chiếu hành vi `std/net`: `crates/vis-runtime/src/stdlib/fs_net/dispatch.rs`, `crates/vis-host-native/src/net.rs`

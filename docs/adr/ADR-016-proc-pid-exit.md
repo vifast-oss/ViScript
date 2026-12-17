@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ADR-016 — Bổ sung `proc.pid()` và `proc.exit(code)` trong `std.proc`
+# ADR-016 — Bổ sung `proc.pid()` và `proc.exit(code)` trong `std/proc`
 
 ## Tóm tắt
 
-Văn bản này ghi nhận quyết định bổ sung hai hàm thủ tục `proc.pid()` và `proc.exit(code)` vào mô-đun `std.proc` của ViScript. Quyết định được chấp thuận theo phương án PA-A (cơ chế `Host::exit_now` mặc định), nhằm đáp ứng nhu cầu quan sát định danh tiến trình và kết thúc chương trình với mã thoát xác định trong bối cảnh CLI. Phạm vi thay đổi là **bổ sung tương thích ngược (additive)**: `API-STD` tăng từ `401` lên `403` mục (bổ sung `pid` và `exit`), số mô-đun giữ nguyên ở mức **27**; không phát sinh thay đổi đối với `VBC1`, `Value`, `API-CODES`; không bổ sung phụ thuộc; không sử dụng `unsafe`.
+Văn bản này ghi nhận quyết định bổ sung hai hàm thủ tục `proc.pid()` và `proc.exit(code)` vào mô-đun `std/proc` của ViScript. Quyết định được chấp thuận theo phương án PA-A (cơ chế `Host::exit_now` mặc định), nhằm đáp ứng nhu cầu quan sát định danh tiến trình và kết thúc chương trình với mã thoát xác định trong bối cảnh CLI. Phạm vi thay đổi là **bổ sung tương thích ngược (additive)**: `API-STD` tăng từ `401` lên `403` mục (bổ sung `pid` và `exit`), số mô-đun giữ nguyên ở mức **27**; không phát sinh thay đổi đối với `VBC1`, `Value`, `API-CODES`; không bổ sung phụ thuộc; không sử dụng `unsafe`.
 
 ## Bối cảnh
 

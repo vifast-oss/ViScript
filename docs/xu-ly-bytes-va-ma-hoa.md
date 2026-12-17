@@ -3,11 +3,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày mô hình dữ liệu `bytes` trong ViScript, các phép biến đổi mã hóa thường dùng (hex, Base64), cùng các hàm băm/HMAC và so sánh an toàn trong `std.crypto`. Mục tiêu là giúp người đọc lựa chọn đúng biểu diễn dữ liệu, hiểu rõ điều kiện lỗi và tránh các nhầm lẫn ngữ nghĩa khi xử lý dữ liệu nhị phân.
+Tài liệu này trình bày mô hình dữ liệu `bytes` trong ViScript, các phép biến đổi mã hóa thường dùng (hex, Base64), cùng các hàm băm/HMAC và so sánh an toàn trong `std/crypto`. Mục tiêu là giúp người đọc lựa chọn đúng biểu diễn dữ liệu, hiểu rõ điều kiện lỗi và tránh các nhầm lẫn ngữ nghĩa khi xử lý dữ liệu nhị phân.
 
 ## Phạm vi
 
-Tài liệu tập trung vào các mô-đun `std.bytes`, `std.base64` và một phần `std.crypto` liên quan đến băm, HMAC, mã hóa hex và so sánh hằng thời gian. Các vấn đề liền kề như sinh số ngẫu nhiên, thao tác tệp, chuỗi Unicode và định dạng JSON chỉ được nhắc đến ở mức cần thiết để làm rõ ranh giới sử dụng.
+Tài liệu tập trung vào các mô-đun `std/bytes`, `std/base64` và một phần `std/crypto` liên quan đến băm, HMAC, mã hóa hex và so sánh hằng thời gian. Các vấn đề liền kề như sinh số ngẫu nhiên, thao tác tệp, chuỗi Unicode và định dạng JSON chỉ được nhắc đến ở mức cần thiết để làm rõ ranh giới sử dụng.
 
 ## Mô hình bytes, chuỗi và mã hóa
 
@@ -21,7 +21,7 @@ Tài liệu tập trung vào các mô-đun `std.bytes`, `std.base64` và một p
 - So sánh `bytes == bytes` và `<` được thực hiện theo thứ tự từ điển trên từng byte.
 - So sánh khác kiểu, chẳng hạn `bytes == "abc"`, là lỗi kiểu.
 
-`bytes` cũng hỗ trợ cú pháp gọi phương thức cho một số thao tác phổ biến; dạng gọi qua mô-đun `std.bytes` vẫn hoàn toàn hợp lệ.
+`bytes` cũng hỗ trợ cú pháp gọi phương thức cho một số thao tác phổ biến; dạng gọi qua mô-đun `std/bytes` vẫn hoàn toàn hợp lệ.
 
 ```python
 use std/bytes
@@ -50,7 +50,7 @@ fn main():
 
 ### Tạo và quan sát giá trị `bytes`
 
-Các hàm khởi tạo cơ bản trong `std.bytes` gồm:
+Các hàm khởi tạo cơ bản trong `std/bytes` gồm:
 
 | Hàm | Đầu vào | Kết quả | Ghi chú |
 |---|---|---|---|
@@ -66,7 +66,7 @@ Các hàm quan sát dữ liệu thường dùng:
 - `bytes.hex(b)`: trả về chuỗi hex chữ thường.
 - `bytes.list(b)`: trả về `list[int]`, trong đó mỗi phần tử là một byte.
 
-`bytes.list(b)` đặc biệt hữu ích khi cần chuyển sang các API nhận `list[int]`, chẳng hạn một số hàm trong `std.crypto` hoặc `std.base64`.
+`bytes.list(b)` đặc biệt hữu ích khi cần chuyển sang các API nhận `list[int]`, chẳng hạn một số hàm trong `std/crypto` hoặc `std/base64`.
 
 ```python
 use std/bytes
@@ -86,7 +86,7 @@ fn main():
 
 ### Cắt, nối và tìm kiếm
 
-`std.bytes` cung cấp các thao tác cấu trúc ở mức byte:
+`std/bytes` cung cấp các thao tác cấu trúc ở mức byte:
 
 - `bytes.slice(b, i, j)`: cắt nửa mở `[i, j)` theo chỉ số byte. Chỉ số được chốt về biên hợp lệ; nếu `j <= i` thì kết quả là bytes rỗng.
 - `bytes.concat(a, b)`: tạo ra một giá trị `bytes` mới bằng cách nối hai đầu vào.
@@ -142,7 +142,7 @@ fn main():
 
 ### Hàm băm
 
-`std.crypto` cung cấp các hàm băm SHA-256 và SHA-512 ở hai dạng đầu vào:
+`std/crypto` cung cấp các hàm băm SHA-256 và SHA-512 ở hai dạng đầu vào:
 
 - Nhận chuỗi: `crypto.sha256(s)` và `crypto.sha512(s)` trả về chuỗi hex.
 - Nhận dữ liệu byte dạng `list[int]`: `crypto.sha256_bytes(xs)` và `crypto.sha512_bytes(xs)` trả về `Result[str, Error]`.
@@ -210,7 +210,7 @@ fn main():
 
 ## Tham chiếu
 
-### `std.bytes`
+### `std/bytes`
 
 - `bytes.len(b: bytes) -> int`
 - `bytes.slice(b: bytes, i: int, j: int) -> bytes`
@@ -228,7 +228,7 @@ fn main():
 - `bytes.read_u16_le`, `read_u16_be`, `read_u32_le`, `read_u32_be`, `read_u64_le`, `read_u64_be`
 - `bytes.write_u16_le`, `write_u16_be`, `write_u32_le`, `write_u32_be`, `write_u64_le`, `write_u64_be`
 
-### `std.base64`
+### `std/base64`
 
 - `base64.encode(xs: list[int]) -> Result[str, Error]`
 - `base64.encode_url(xs: list[int]) -> Result[str, Error]`
@@ -239,7 +239,7 @@ fn main():
 - `base64.encode_bytes(b: bytes) -> str`
 - `base64.decode_bytes(s: str) -> Result[bytes, Error]`
 
-### `std.crypto` (phần liên quan)
+### `std/crypto` (phần liên quan)
 
 - `crypto.sha256(s: str) -> str`
 - `crypto.sha256_bytes(xs: list[int]) -> Result[str, Error]`

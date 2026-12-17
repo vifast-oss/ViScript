@@ -127,7 +127,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 | `101` | 运行时陷阱（例如 `assert` 失败、除零）。 |
 | `130` | 用户在 REPL 中通过 Ctrl-C 中断。 |
 
-补充说明：当 `fn main() -> int` 返回 `3` 时，进程退出码仍为 `0`；`main` 返回的整数不会被解释为进程退出码。只有 `main` 返回 `Result.Err` 才会产生退出码 `1`。若需要以特定进程退出码终止程序，应使用 `std.proc` 模块提供的 `proc.exit(code)`。
+补充说明：当 `fn main() -> int` 返回 `3` 时，进程退出码仍为 `0`；`main` 返回的整数不会被解释为进程退出码。只有 `main` 返回 `Result.Err` 才会产生退出码 `1`。若需要以特定进程退出码终止程序，应使用 `std/proc` 模块提供的 `proc.exit(code)`。
 
 ## 7. 已知限制（需在使用中留意）
 

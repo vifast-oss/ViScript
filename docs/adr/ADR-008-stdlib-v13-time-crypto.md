@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ADR-008 — Mở rộng Thư viện Chuẩn Thuần Cộng (`std.time` UTC và `std.crypto`) cho `v1.3.0`
+# ADR-008 — Mở rộng Thư viện Chuẩn Thuần Cộng (`std/time` UTC và `std/crypto`) cho `v1.3.0`
 
 ## Tóm tắt
 
-Văn bản này ghi nhận quyết định kiến trúc nhằm mở rộng Thư viện Chuẩn của ViScript trong phạm vi phát hành `v1.3.0` (Sóng 90) bằng việc bổ sung **9 hàm `std.*` thuần, tất định** (nâng tổng số từ `167` lên `176`, đồng thời nâng hằng `MODULES` từ `10` lên `11`). Cụ thể, quyết định bổ sung 3 hàm cho `std.time` (xử lý thời điểm UTC theo epoch milliseconds) và 6 hàm cho mô-đun mới `std.crypto` (băm SHA-256, HMAC-SHA-256, so sánh hằng thời gian và mã hóa/giải mã hex). Quyết định này có tính chất **cộng thêm thuần túy (additive-only)** trong dòng tương thích `1.x`, được thực hiện trên nhánh cách ly `track/v1.3`, và không làm thay đổi hành vi của 167 hàm nền `v1.0.0`.
+Văn bản này ghi nhận quyết định kiến trúc nhằm mở rộng Thư viện Chuẩn của ViScript trong phạm vi phát hành `v1.3.0` (Sóng 90) bằng việc bổ sung **9 hàm `std.*` thuần, tất định** (nâng tổng số từ `167` lên `176`, đồng thời nâng hằng `MODULES` từ `10` lên `11`). Cụ thể, quyết định bổ sung 3 hàm cho `std/time` (xử lý thời điểm UTC theo epoch milliseconds) và 6 hàm cho mô-đun mới `std/crypto` (băm SHA-256, HMAC-SHA-256, so sánh hằng thời gian và mã hóa/giải mã hex). Quyết định này có tính chất **cộng thêm thuần túy (additive-only)** trong dòng tương thích `1.x`, được thực hiện trên nhánh cách ly `track/v1.3`, và không làm thay đổi hành vi của 167 hàm nền `v1.0.0`.
 
 ## Bối cảnh
 
@@ -33,7 +33,7 @@ Quyết định phải tuân thủ [`docs/COMPATIBILITY-v1.md`](../COMPATIBILITY
 
 Chấp thuận bổ sung 9 hàm sau đây. Toàn bộ đều là hàm thuần, tất định, không phụ thuộc múi giờ hệ điều hành, không dùng FFI C, và cho kết quả đồng nhất theo từng byte trên Linux, Windows, macOS và `wasm32-wasip1`.
 
-#### 1.1. Mở rộng `std.time` (+3 hàm, ST-400a)
+#### 1.1. Mở rộng `std/time` (+3 hàm, ST-400a)
 
 | Biến thể `StdId` | Tên & chữ ký `API-STD.txt` | Ngữ nghĩa chuẩn tắc |
 |---|---|---|
@@ -41,7 +41,7 @@ Chấp thuận bổ sung 9 hàm sau đây. Toàn bộ đều là hàm thuần, t
 | `TimeParseUtc` | `time.parse_utc	(str) -> Result[int, Error]` | Phân tích chuỗi ISO-8601: `YYYY-MM-DDTHH:MM:SS` + phần thập phân tùy chọn `.f` / `.ff` / `.fff` (1..3 chữ số, đệm phải `0` thành ms; tối đa 9 chữ số thì lấy 3 chữ số đầu phần ms, từ chối trường hợp rỗng sau `.`) + múi giờ bắt buộc `Z` (hoặc `z`) hay `±HH:MM` (`00..=23`, `00..=59`). Kiểm tra chặt: tháng `1..=12`, ngày theo lịch Gregorian (năm nhuận `y%4==0 && (y%100!=0 || y%400==0)`), giờ `0..=23`, phút `0..=59`, giây `0..=59`. Sai định dạng hoặc ngoài miền giá trị trả về `Err(Error)`. Bất biến khứ hồi: `time.parse_utc(time.format_utc(ms)?) == Ok(ms)`. |
 | `TimeFromUtc` | `time.from_utc	(int, int, int, int, int, int, int) -> Result[int, Error]` | Dựng Unix epoch milliseconds từ `(year, month, day, hour, minute, second, ms)` UTC; kiểm tra chặt `year in 0..=9999`, `month in 1..=12`, `day in 1..=days_in_month(y, m)`, `hour in 0..=23`, `minute in 0..=59`, `second in 0..=59`, `ms in 0..=999`. Ngoài biên trả về `Err(Error)`. |
 
-#### 1.2. Mô-đun mới `std.crypto` (+6 hàm, `MODULES`: `10 → 11`, ST-400b)
+#### 1.2. Mô-đun mới `std/crypto` (+6 hàm, `MODULES`: `10 → 11`, ST-400b)
 
 | Biến thể `StdId` | Tên & chữ ký `API-STD.txt` | Ngữ nghĩa chuẩn tắc |
 |---|---|---|
@@ -56,7 +56,7 @@ Chấp thuận bổ sung 9 hàm sau đây. Toàn bộ đều là hàm thuần, t
 
 1. **Vị trí khai báo trong `std_registry!`**: nối tiếp 3 biến thể `Time*` và 6 biến thể `Crypto*`; không đổi tên và không đổi chữ ký của 167 hàm hiện hữu. Do VBC1 lưu lời gọi `std.*` theo chuỗi tên, mọi bytecode cũ không bị phá vỡ tương thích nhị phân.
 2. **Quản lý `host_parity`**: `crates/vis-conformance/tests/misc_api_it/host_parity/mod.rs` gom mọi hàm có tiền tố `"time."`; vì vậy nâng `HOST_66` (`66`) lên `HOST_69` (`69`) và bổ sung lời gọi thực cho `time.format_utc`, `time.parse_utc`, `time.from_utc` trong `SRC_TIME` để tự động khóa tính tương đương interp ≡ VM.
-3. **Đồng bộ LSP**: `crates/vis-lsp/src/features/code_action.rs` sử dụng trực tiếp `vis_hir::stdlib::MODULES` (thay cho danh sách mã hóa cứng), do đó `use std.crypto` tự động nhận quickfix `Thêm \`use std.crypto\``.
+3. **Đồng bộ LSP**: `crates/vis-lsp/src/features/code_action.rs` sử dụng trực tiếp `vis_hir::stdlib::MODULES` (thay cho danh sách mã hóa cứng), do đó `use std/crypto` tự động nhận quickfix `Thêm \`use std/crypto\``.
 4. **Kiểm soát phụ thuộc**: tái sử dụng `sha2 = "0.10"` đã có trong workspace; không đưa thêm phụ thuộc Cargo bên ngoài mới.
 
 ### 3. Cổng nghiệm thu
@@ -80,7 +80,7 @@ Việc hoàn tất quyết định này gắn với các điều kiện nghiệm
 ### 2. Phương án thay thế đã cân nhắc và lý do không chọn
 
 - **Bổ sung CSPRNG qua host (`crypto.random_bytes`)**: không được đưa vào ADR này vì đòi hỏi thiết kế mở rộng `Host` trait cùng mô hình năng lực (`cap`) và/hoặc tích hợp WASI `random_get`; phạm vi này cần một ADR riêng để đánh giá an toàn và tương thích.
-- **Bổ sung `std.csv` / `std.toml` trong cùng đợt**: bị hoãn (giữ ở pha 2 của `ADR-008` hoặc chuyển sang `ADR-009`) nhằm giữ phạm vi Sóng 90 nhỏ gọn, dễ nghiệm thu và không làm phát sinh bề mặt API ngoài nhu cầu tối thiểu đã chốt.
+- **Bổ sung `std/csv` / `std/toml` trong cùng đợt**: bị hoãn (giữ ở pha 2 của `ADR-008` hoặc chuyển sang `ADR-009`) nhằm giữ phạm vi Sóng 90 nhỏ gọn, dễ nghiệm thu và không làm phát sinh bề mặt API ngoài nhu cầu tối thiểu đã chốt.
 - **Dùng phụ thuộc mật mã/băm bên ngoài mới**: không chọn, do `sha2` đã có sẵn trong workspace và đáp ứng yêu cầu; việc thêm phụ thuộc mới không mang lợi ích tương ứng với chi phí thẩm định.
 - **Thiết kế lại kiểu dữ liệu (`Ty`) hoặc thay đổi hàm nền**: không chọn, vì vi phạm nguyên tắc additive-only của `1.x` và làm tăng nguy cơ phá vỡ tương thích.
 
@@ -90,7 +90,7 @@ Việc hoàn tất quyết định này gắn với các điều kiện nghiệm
 
 - Người dùng ViScript có bộ nguyên thủy chuẩn cho xử lý thời gian UTC và băm/mã hóa cơ bản mà không cần phụ thuộc bên ngoài ở tầng ngôn ngữ.
 - Hành vi tất định xuyên nền tảng giúp kết quả chương trình ổn định giữa interp/VM và giữa các hệ điều hành/WASI.
-- LSP tự động nhận diện mô-đun `std.crypto` thông qua `vis_hir::stdlib::MODULES`, giảm sai lệch giữa registry và công cụ hỗ trợ.
+- LSP tự động nhận diện mô-đun `std/crypto` thông qua `vis_hir::stdlib::MODULES`, giảm sai lệch giữa registry và công cụ hỗ trợ.
 
 ### 2. Hệ quả và nghĩa vụ kỹ thuật
 
@@ -103,7 +103,7 @@ Việc hoàn tất quyết định này gắn với các điều kiện nghiệm
 Các hạng mục sau không thuộc phạm vi hiệu lực của ADR-008 và bị hoãn:
 
 - CSPRNG qua host (`crypto.random_bytes`), do cần thiết kế mở rộng `Host` trait và năng lực `cap` / WASI `random_get` (cần ADR riêng nếu tiếp tục).
-- `std.csv` / `std.toml` (hoãn sang pha 2 của `ADR-008` hoặc `ADR-009` sau khi Sóng 90 đạt trạng thái xanh 100%).
+- `std/csv` / `std/toml` (hoãn sang pha 2 của `ADR-008` hoặc `ADR-009` sau khi Sóng 90 đạt trạng thái xanh 100%).
 
 ## Trạng thái
 

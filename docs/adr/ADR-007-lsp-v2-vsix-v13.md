@@ -116,7 +116,7 @@ Văn bản nguồn không lập danh mục phương án thay thế một cách t
   2. `references` cục bộ chỉ tìm trong đúng hàm (không lẫn biến trùng tên ở hàm khác).
   3. `rename` cục bộ chỉ đổi biến trong đúng hàm, không chạm biến cùng tên ở hàm khác.
   4. `rename` ký hiệu cấp tệp tạo `WorkspaceEdit` đa tệp (`changes` chứa đủ ≥ 2 URI, bỏ qua biến cục bộ che khuất).
-  5. `codeAction` sinh `quickfix` `"Thêm \`use std.fs\`"` khi tệp dùng `fs.read(...)` mà thiếu `use std.fs` (và chỉnh sửa áp dụng tạo ra tệp qua được `vis check`).
+  5. `codeAction` sinh `quickfix` `"Thêm \`use std/fs\`"` khi tệp dùng `fs.read(...)` mà thiếu `use std/fs` (và chỉnh sửa áp dụng tạo ra tệp qua được `vis check`).
   6. `codeAction` tôn trọng `context.only = ["quickfix"]` so với `["source.fixAll"]`.
 - `./bin/vis-vscode-check` thoát mã `0`; toàn bộ `cargo test -p vis-lsp` + `./vis-dev gate --fast` + `clippy --all-targets -D warnings` + `psvn` Windows PASS (restore `DIRTY=0`).
 

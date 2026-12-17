@@ -126,7 +126,7 @@ Phụ lục B. Chương trình mẫu
   - **Thêm `const`** (dùng cho `const_decl`, Phụ lục A).
   - **Bỏ `as`**: `as` là định danh bình thường, nay theo ngữ cảnh đặt bí danh `use ... as m`.
   - **`test` là từ khoá theo ngữ cảnh**: chỉ là từ khoá khi đứng đầu item và ngay sau là `fn` (`test fn name():`). Ở vị trí khác `test` là định danh, nên `test.run()` hợp lệ.
-  - Module kiểm thử đổi tên `test` → **`std.testing`** (xem 13), nhờ vậy `use std/testing` lex được.
+  - Module kiểm thử đổi tên `test` → **`std/testing`** (xem 13), nhờ vậy `use std/testing` lex được.
 - **Định danh Unicode** theo UAX #31: được viết tiếng Việt, tiếng Nhật (`số_lượng`, `tính_tổng`). So sánh sau chuẩn hoá NFC, nên `ố` gõ bằng tổ hợp hay dựng sẵn đều là một tên.
 - Lint cảnh báo định danh trộn chữ dễ nhầm (ví dụ Latin + Cyrillic giống nhau) để tránh tấn công homoglyph.
 
@@ -985,7 +985,7 @@ Mã lỗi ổn định (`VS` + 4 chữ số, quy tắc cấp ở `ST-02b`), `vis
 │  phiên: biến, ctx (cwd, env, quyền), job, lịch sử            │
 │  cấu hình: ~/.config/vishell/config.vis (prompt là hàm)      │
 ├────────────────────────────────────────────────────────────┤
-│ vis-types (kiểm tăng dần + cmd_lower) │ vis-vm │ vis-std.shell │
+│ vis-types (kiểm tăng dần + cmd_lower) │ vis-vm │ vis-std/shell │
 ├────────────────────────────────────────────────────────────┤
 │ Terminal trait: ANSI (POSIX) │ Windows console │ ViTerm      │
 └────────────────────────────────────────────────────────────┘

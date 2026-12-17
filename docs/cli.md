@@ -343,7 +343,7 @@ vis lsp --stdio                   # Language Server cho trình soạn thảo
 
 `vis new --template` có 5 khung chạy được ngay (`vis check`/`vis test` xanh, mỗi khung kèm
 `vis.toml`, `.gitignore`, `README.md`, `tests/smoke.vis`): `bin` (`src/main.vis` hello),
-`lib` (`src/lib.vis` facade `pub use ./greet` + `src/greet.vis`), `cli` (`std.args` + `proc.exit` cho mã thoát thật),
+`lib` (`src/lib.vis` facade `pub use ./greet` + `src/greet.vis`), `cli` (`std/args` + `proc.exit` cho mã thoát thật),
 `http` (`http.serve_once` + `http.resp`, cổng lấy từ argv: `vis run -- 8080` rồi
 `curl -i http://127.0.0.1:8080/health`), `etl` (đọc stdin, tổng/trung bình).
 `vis init [--lib|--bin]` khởi tạo `vis.toml` + `.gitignore` tại thư mục hiện tại (không ghi đè mã nguồn).

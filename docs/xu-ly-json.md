@@ -208,7 +208,7 @@ fn main():
         Err(e): print("lỗi: " + e.message)
 ```
 
-Chuỗi kết quả từ `json.encode` hoặc `json.encode_lines` có thể được ghi ra tệp thông qua mô-đun `std.fs` của thư viện chuẩn, tuỳ theo nhu cầu của chương trình.
+Chuỗi kết quả từ `json.encode` hoặc `json.encode_lines` có thể được ghi ra tệp thông qua mô-đun `std/fs` của thư viện chuẩn, tuỳ theo nhu cầu của chương trình.
 
 ## Trường hợp biên/giới hạn
 
@@ -238,7 +238,7 @@ Bảng chọn nhanh theo mục đích sử dụng:
 
 ## Tham chiếu
 
-- Danh sách hàm `std.json` (30 hàm):
+- Danh sách hàm `std/json` (30 hàm):
   - Mã hoá/giải mã: `encode`, `encode_pretty`, `encode_lines`, `decode`, `decode_lines`, `decode_lines_stream`.
   - Bóc kiểu từ `Json`: `as_int`, `as_float`, `as_bool`, `as_str`, `as_list`, `as_map`, `is_null`.
   - Dot-path (đọc): `get_path`, `get_path_int`, `get_path_float`, `get_path_bool`, `get_path_str`, `get_path_list`, `get_path_map`.
@@ -247,7 +247,7 @@ Bảng chọn nhanh theo mục đích sử dụng:
   - JSON Pointer (ghi/xoá): `set_pointer`, `remove_pointer`.
   - Gộp: `merge_patch`.
 - Tài liệu liên quan trong kho tài liệu:
-  - [thu-vien-chuan.md](thu-vien-chuan.md) (§4.3 — chữ ký chi tiết `std.json`)
+  - [thu-vien-chuan.md](thu-vien-chuan.md) (§4.3 — chữ ký chi tiết `std/json`)
   - [huong-dan-api-validate.md](huong-dan-api-validate.md) (kiểm hợp lệ payload và lỗi theo trường)
   - [han-che-ngon-ngu.md](han-che-ngon-ngu.md)
   - [getting-started.md](getting-started.md)

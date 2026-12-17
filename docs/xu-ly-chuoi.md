@@ -13,7 +13,7 @@ Tài liệu này trình bày cách thao tác chuỗi trong ViScript phiên bản
 
 ## Mô hình Unicode và chỉ mục
 
-Chuỗi ViScript được lưu dưới dạng UTF-8. Tuy nhiên, phần lớn hàm trong `std.str` làm việc theo **điểm mã Unicode vô hướng** (Unicode scalar value, tương ứng kiểu `char` của Rust), không theo byte và không theo cụm grapheme.
+Chuỗi ViScript được lưu dưới dạng UTF-8. Tuy nhiên, phần lớn hàm trong `std/str` làm việc theo **điểm mã Unicode vô hướng** (Unicode scalar value, tương ứng kiểu `char` của Rust), không theo byte và không theo cụm grapheme.
 
 ### Đơn vị đếm
 
@@ -126,7 +126,7 @@ fn main():
 
 - `trim`, `trim_start`, `trim_end` cắt khoảng trắng; `trim_matches` cắt tập scalar ở hai đầu.
 - `strip_prefix`/`strip_suffix` trả về `Option`; `remove_prefix`/`remove_suffix` trả về chuỗi gốc khi không khớp.
-- `find`/`rfind` trả về offset theo scalar; `count`/`matches` thực hiện khớp không chồng lấn. Mẫu tìm kiếm là **chuỗi con literal**, không phải biểu thức chính quy (cần biểu thức chính quy thì dùng `std.regex`).
+- `find`/`rfind` trả về offset theo scalar; `count`/`matches` thực hiện khớp không chồng lấn. Mẫu tìm kiếm là **chuỗi con literal**, không phải biểu thức chính quy (cần biểu thức chính quy thì dùng `std/regex`).
 - `replace` thay tất cả lần khớp; `replace_first`/`replace_last`/`replace_n` thay có giới hạn (`n < 0` gây lỗi `VS0501`); khi `from = ""`, hàm chèn tại mọi biên scalar.
 
 ```python
@@ -242,7 +242,7 @@ fn main():
 | Đệm cột báo cáo | `pad_left`/`pad_right`/`center` |
 | Ghép HTML an toàn | `str.escape_html(s)` |
 
-### Danh mục hàm `std.str` theo nhóm chức năng
+### Danh mục hàm `std/str` theo nhóm chức năng
 
 | Nhóm chức năng | Hàm |
 |---|---|
@@ -258,7 +258,7 @@ fn main():
 ### Tài liệu liên quan
 
 - [Xử lý Unicode nâng cao](xu-ly-unicode.md): ba thước đo byte/scalar/grapheme, chuẩn hoá NFD, sắp xếp và emoji.
-- [Phương thức lõi](phuong-thuc-loi.md): các phương thức lõi không thuộc danh mục hàm mô-đun `std.str`.
+- [Phương thức lõi](phuong-thuc-loi.md): các phương thức lõi không thuộc danh mục hàm mô-đun `std/str`.
 - Tham chiếu ngữ nghĩa chi tiết và ví dụ bổ sung: xem các mục tương ứng trong tài liệu này (mục 3–6).
 
 Ghi chú: `find`/`rfind` trả về offset scalar (`int?`), còn `matches`/`count` khớp không chồng lấn với mẫu là chuỗi con literal (không phải biểu thức chính quy).

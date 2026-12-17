@@ -5,7 +5,7 @@
 |---|---|
 | **Mã quyết định** | ADR-029 |
 | **Trạng thái** | **`ACCEPTED`** — được chốt bởi `VD-899` (Agent 0, 2026-12-15); phạm vi thi công gắn với `ST-875` |
-| **Căn cứ** | `VD-892` §Pha 4B (`ST-875`); `docs/SPEC.md` §4.6/§12 (`bit_and`/`bit_or`/`bit_xor`/`bit_not`/`shl`/`shr`/`ushr`); `VD-528` (`std.bytes`) |
+| **Căn cứ** | `VD-892` §Pha 4B (`ST-875`); `docs/SPEC.md` §4.6/§12 (`bit_and`/`bit_or`/`bit_xor`/`bit_not`/`shl`/`shr`/`ushr`); `VD-528` (`std/bytes`) |
 | **Phạm vi thay đổi** | Bổ sung tương thích ngược (additive): `API-STD` **427 → 446** (+19 hàm), số mô-đun **27 → 28** (thêm `std/bit`); **0** mã lỗi `API-CODES` mới (vẫn `59`); **0** gói Cargo mới, **0** `unsafe`; giữ nguyên `VBC1 VERSION = 2`, `Value = 32 B` |
 
 ## Tóm tắt
@@ -94,7 +94,7 @@ Quyết định này có trạng thái **`ACCEPTED`**. Quyết định được 
 - `VD-899` — quyết định chốt ADR-029.
 - `VD-892` §Pha 4B (`ST-875`) — bối cảnh pha triển khai.
 - `docs/SPEC.md` §4.6/§12 — yêu cầu phép bit (`bit_and`/`bit_or`/`bit_xor`/`bit_not`/`shl`/`shr`/`ushr`).
-- `VD-528` — nền tảng `std.bytes`.
+- `VD-528` — nền tảng `std/bytes`.
 - `agent/API-STD.txt` — bề mặt API chuẩn (427 → 446, 27 → 28 mô-đun).
 - `crates/vis-cli/tests/stdlib_it/st875_bit_bytes.rs` — kiểm chứng chức năng và parity interp ≡ VM.
 - `ST-1203` — ghi chú ngữ nghĩa miền tham số dịch bit (bản 0.8).

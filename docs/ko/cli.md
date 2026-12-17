@@ -295,7 +295,7 @@ vis completion bash               # bash|zsh|fish
 
 - `bin`: `src/main.vis` hello 예제
 - `lib`: `src/lib.vis` 퍼사드(`pub use ./greet`) + `src/greet.vis`
-- `cli`: `std.args` + `proc.exit`를 사용하여 실제 종료 코드를 반환
+- `cli`: `std/args` + `proc.exit`를 사용하여 실제 종료 코드를 반환
 - `http`: `http.serve_once` + `http.resp`, 포트는 argv에서 받음(`vis run -- 8080` 후 `curl -i http://127.0.0.1:8080/health`)
 - `etl`: stdin을 읽어 합계/평균을 계산
 

@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ADR-018 — Máy chủ HTTP trong `std.http`: `http.serve` và `http.serve_once`
+# ADR-018 — Máy chủ HTTP trong `std/http`: `http.serve` và `http.serve_once`
 
 ## Tóm tắt
 
-Văn bản này ghi nhận quyết định bổ sung năng lực máy chủ HTTP tối giản vào mô-đun `std.http` của ViScript thông qua hai hàm `http.serve` và `http.serve_once`. Quyết định được chấp thuận theo phương án PA-A (xử lý tuần tự, một kết nối tại một thời điểm) và đã được triển khai. Phạm vi thay đổi là bổ sung (additive), không đưa thêm phụ thuộc, không dùng `unsafe`, không làm thay đổi `VBC1`/`Value`/`API-CODES`, và chỉ bổ sung hai biến thể `Ty` là `HttpReq` và `FnHttpReqResp`.
+Văn bản này ghi nhận quyết định bổ sung năng lực máy chủ HTTP tối giản vào mô-đun `std/http` của ViScript thông qua hai hàm `http.serve` và `http.serve_once`. Quyết định được chấp thuận theo phương án PA-A (xử lý tuần tự, một kết nối tại một thời điểm) và đã được triển khai. Phạm vi thay đổi là bổ sung (additive), không đưa thêm phụ thuộc, không dùng `unsafe`, không làm thay đổi `VBC1`/`Value`/`API-CODES`, và chỉ bổ sung hai biến thể `Ty` là `HttpReq` và `FnHttpReqResp`.
 
 ## Bối cảnh
 
-Trước quyết định này, `std.http` đã cung cấp 15 hàm phía máy khách (`get`, `get_resp`, `request`, `post_json`, …) nhưng chưa có khả năng đóng vai trò máy chủ. Do đó, các kịch bản như webhook, điểm kiểm tra sức khỏe (healthcheck) hoặc phục vụ phản hồi JSON buộc người dùng phải tự dựng bằng `std.net.listen/accept/read/write` (tự phân tích cú pháp HTTP, dễ sai; xem [`web/server/static/content/examples/http-server-thu-cong.vis`](../../web/server/static/content/examples/http-server-thu-cong.vis)) hoặc gọi tiến trình bên ngoài. Nhu cầu này đã được xác định trong `KE-HOACH` mục B1.
+Trước quyết định này, `std/http` đã cung cấp 15 hàm phía máy khách (`get`, `get_resp`, `request`, `post_json`, …) nhưng chưa có khả năng đóng vai trò máy chủ. Do đó, các kịch bản như webhook, điểm kiểm tra sức khỏe (healthcheck) hoặc phục vụ phản hồi JSON buộc người dùng phải tự dựng bằng `std.net.listen/accept/read/write` (tự phân tích cú pháp HTTP, dễ sai; xem [`web/server/static/content/examples/http-server-thu-cong.vis`](../../web/server/static/content/examples/http-server-thu-cong.vis)) hoặc gọi tiến trình bên ngoài. Nhu cầu này đã được xác định trong `KE-HOACH` mục B1.
 
 Phạm vi của bản quyết định này cố ý không bao gồm TLS, HTTP/2 và keep-alive. TLS đòi hỏi phụ thuộc bên ngoài hoặc một ADR riêng; mô hình HTTP/1.1 với một yêu cầu trên một kết nối được đánh giá là đủ cho webhook/healthcheck và giúp giữ bề mặt tấn công ở mức nhỏ.
 

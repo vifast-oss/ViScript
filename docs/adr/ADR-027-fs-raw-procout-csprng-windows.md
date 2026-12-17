@@ -11,9 +11,9 @@ Phạm vi thay đổi được giới hạn như sau: `API-STD` tăng từ **420
 
 Quyết định này thuộc Pha 4B của `VD-892` (thi công `ST-873`) và được chốt bởi `VD-897` (Agent 0, 2026-12-15). Bối cảnh kỹ thuật bao gồm các điểm sau.
 
-1. **Hệ thống tệp (`std.fs`)**: Các API hiện hữu `fs.read_bytes`/`fs.write_bytes` biểu diễn dữ liệu nhị phân dưới dạng `list[int]`, phù hợp cho tương thích di sản nhưng không phản ánh trực tiếp kiểu `bytes` của ngôn ngữ. Nhu cầu thực tiễn đòi hỏi một cặp API làm việc trực tiếp với `bytes` để tránh chuyển đổi trung gian và giảm mơ hồ kiểu.
+1. **Hệ thống tệp (`std/fs`)**: Các API hiện hữu `fs.read_bytes`/`fs.write_bytes` biểu diễn dữ liệu nhị phân dưới dạng `list[int]`, phù hợp cho tương thích di sản nhưng không phản ánh trực tiếp kiểu `bytes` của ngôn ngữ. Nhu cầu thực tiễn đòi hỏi một cặp API làm việc trực tiếp với `bytes` để tránh chuyển đổi trung gian và giảm mơ hồ kiểu.
 
-2. **Tiến trình (`std.proc`)**: Các API `proc.run`/`proc.run_with` trả kết quả dưới dạng `map[str,str]`, trong đó trường mã thoát được mã hóa bằng chuỗi. Cách biểu diễn này không tận dụng được hệ kiểu trường của bản ghi và làm suy yếu tính tường minh của giao diện.
+2. **Tiến trình (`std/proc`)**: Các API `proc.run`/`proc.run_with` trả kết quả dưới dạng `map[str,str]`, trong đó trường mã thoát được mã hóa bằng chuỗi. Cách biểu diễn này không tận dụng được hệ kiểu trường của bản ghi và làm suy yếu tính tường minh của giao diện.
 
 3. **CSPRNG trên Windows**: Theo định hướng PA-B gọn đã nêu trong [`ADR-015`](ADR-015-csprng-crypto-random.md), nền tảng Windows chưa có đường dẫn CSPRNG tương đương với Unix trong triển khai hiện tại. Cần một phương án bổ sung nguồn ngẫu nhiên an toàn mật mã cho Windows mà không mở rộng bề mặt phụ thuộc một cách không kiểm soát.
 
@@ -21,7 +21,7 @@ Quyết định này thuộc Pha 4B của `VD-892` (thi công `ST-873`) và đư
 
 ## Quyết định
 
-### 1. Bổ sung API byte thô cho `std.fs`
+### 1. Bổ sung API byte thô cho `std/fs`
 
 | `StdId` | Tên và chữ ký (`API-STD.txt`) | Ngữ nghĩa chuẩn tắc |
 |---|---|---|
@@ -32,7 +32,7 @@ Hai hàm mới liên kết trực tiếp với `HostFs::read_bytes`/`write_bytes
 
 Các API `fs.read_bytes`/`fs.write_bytes` (dạng `list[int]`) được giữ nguyên như giao diện di sản.
 
-### 2. Bổ sung bản ghi dựng sẵn `ProcOut` và hai hàm trả bản ghi cho `std.proc`
+### 2. Bổ sung bản ghi dựng sẵn `ProcOut` và hai hàm trả bản ghi cho `std/proc`
 
 | `StdId` | Tên và chữ ký (`API-STD.txt`) | Ngữ nghĩa chuẩn tắc |
 |---|---|---|

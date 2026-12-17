@@ -3,11 +3,11 @@
 
 ## Mục tiêu
 
-Tài liệu này mô tả cách sử dụng mô-đun `std.http` trong ViScript v0.8.0 cho hai nhóm tác vụ: gửi yêu cầu HTTP từ phía máy khách và phục vụ HTTP từ phía máy chủ. Nội dung tập trung vào mô hình gọi hàm, ngữ nghĩa kết quả, điều kiện bảo mật, các giới hạn vận hành và những điểm cần lưu ý khi triển khai.
+Tài liệu này mô tả cách sử dụng mô-đun `std/http` trong ViScript v0.8.0 cho hai nhóm tác vụ: gửi yêu cầu HTTP từ phía máy khách và phục vụ HTTP từ phía máy chủ. Nội dung tập trung vào mô hình gọi hàm, ngữ nghĩa kết quả, điều kiện bảo mật, các giới hạn vận hành và những điểm cần lưu ý khi triển khai.
 
 ## Phạm vi
 
-Tài liệu áp dụng cho API `std.http` ở mức ngôn ngữ và thư viện chuẩn. Các ví dụ minh họa sử dụng máy chủ giả lập cục bộ [`../web/server/static/content/examples/http-mock.py`](../web/server/static/content/examples/http-mock.py) (chạy `python3 web/server/static/content/examples/http-mock.py` trước khi thử các ví dụ máy khách).
+Tài liệu áp dụng cho API `std/http` ở mức ngôn ngữ và thư viện chuẩn. Các ví dụ minh họa sử dụng máy chủ giả lập cục bộ [`../web/server/static/content/examples/http-mock.py`](../web/server/static/content/examples/http-mock.py) (chạy `python3 web/server/static/content/examples/http-mock.py` trước khi thử các ví dụ máy khách).
 
 Phạm vi bao gồm:
 
@@ -19,7 +19,7 @@ Ngoài phạm vi: TLS đầu cuối tại tiến trình ViScript, cân bằng t�
 
 ## Mô hình bảo mật và quyền truy cập
 
-`std.http` tuân theo mô hình năng lực (capability) của ViScript.
+`std/http` tuân theo mô hình năng lực (capability) của ViScript.
 
 - Khi chạy ở chế độ kiểm soát năng lực nghiêm ngặt, các thao tác mạng yêu cầu năng lực `cap[Net]` phù hợp với đích truy cập. Thiếu năng lực mạng sẽ gây lỗi trap `VS0604`.
 - URL có lược đồ `http://` chỉ được phép trỏ tới loopback (`localhost`, `127.0.0.0/8`, `::1`).
@@ -209,7 +209,7 @@ Với máy chủ luôn trả `503` (hoặc cổng chưa mở), chương trình i
 
 ### 1. Các hàm chính
 
-`std.http` cung cấp máy chủ HTTP/1.1. Máy chủ hỗ trợ keep-alive cho nhiều yêu cầu tuần tự trên một kết nối, yêu cầu chunked đứng một mình, và pipelining có trần; không hỗ trợ TLS. Nhiều kết nối được phục vụ bằng vòng lặp sự kiện một luồng: máy khách chậm gửi header không chặn máy khách khác, nhưng handler vẫn chạy tuần tự. Máy chủ cần `cap[Net]` tương tự `net.listen`; trên WASI/không có host mạng sẽ trap `VS0604`; lỗi bind trả `Err` dữ liệu.
+`std/http` cung cấp máy chủ HTTP/1.1. Máy chủ hỗ trợ keep-alive cho nhiều yêu cầu tuần tự trên một kết nối, yêu cầu chunked đứng một mình, và pipelining có trần; không hỗ trợ TLS. Nhiều kết nối được phục vụ bằng vòng lặp sự kiện một luồng: máy khách chậm gửi header không chặn máy khách khác, nhưng handler vẫn chạy tuần tự. Máy chủ cần `cap[Net]` tương tự `net.listen`; trên WASI/không có host mạng sẽ trap `VS0604`; lỗi bind trả `Err` dữ liệu.
 
 | Hàm | Chức năng |
 |---|---|
@@ -262,7 +262,7 @@ Máy chủ áp dụng các trần theo cơ chế fail-closed:
 
 Khi handler gây trap, runtime ghi một dòng ra stderr, trả 500 và tiếp tục phục vụ (riêng `serve_once` kết thúc sau kết nối đó và luôn ép `Connection: close`). Các header `Content-Length`/`Transfer-Encoding` do handler đặt bị bỏ qua; runtime tự tính từ thân phản hồi để tránh lỗi chia tách phản hồi (response splitting).
 
-### 3. Tự dựng máy chủ bằng `std.net` (khi cần kiểm soát thấp hơn)
+### 3. Tự dựng máy chủ bằng `std/net` (khi cần kiểm soát thấp hơn)
 
 Vẫn có thể dùng `net.listen/accept/read/write` để tự dựng. Ví dụ: [`../web/server/static/content/examples/http-server-thu-cong.vis`](../web/server/static/content/examples/http-server-thu-cong.vis). Khi tự dựng, người triển khai phải tự kiểm soát trần header/body, timeout đọc và quy tắc một yêu cầu trên một kết nối; không nên mở trực tiếp ra Internet công khai vì không có TLS.
 
@@ -453,7 +453,7 @@ Khuyến nghị vận hành:
 ## Tham chiếu
 
 - Ví dụ máy chủ HTTP tối giản: [`../web/server/static/content/examples/http-server.vis`](../web/server/static/content/examples/http-server.vis)
-- Ví dụ tự dựng bằng `std.net`: [`../web/server/static/content/examples/http-server-thu-cong.vis`](../web/server/static/content/examples/http-server-thu-cong.vis)
+- Ví dụ tự dựng bằng `std/net`: [`../web/server/static/content/examples/http-server-thu-cong.vis`](../web/server/static/content/examples/http-server-thu-cong.vis)
 - Ví dụ webhook đơn giản: [`../web/server/static/content/examples/webhook-don-gian.vis`](../web/server/static/content/examples/webhook-don-gian.vis)
 - Máy chủ giả lập cho ví dụ máy khách: [`../web/server/static/content/examples/http-mock.py`](../web/server/static/content/examples/http-mock.py)
 - Hướng dẫn phân trang API: [`huong-dan-phan-trang-api.md`](huong-dan-phan-trang-api.md)

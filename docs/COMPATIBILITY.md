@@ -52,7 +52,7 @@
   bị từ chối bằng `VS0201` (dùng `test fn`/`bench fn` cùng tệp hoặc `pub(pkg)`). Truy cập mục không
   hiển thị ⇒ `VS0301`.
 - **Đường dẫn module v2.1** (`ADR-024`/`VD-896`): `/` thống nhất (`use std/fs`, `use pkg/web/router`,
-  `use ./lib/db`, `use ../lib/auth`); cú pháp cũ dùng `.` (`use std.fs`) ⇒ `VS0201`. `pub use ...`
+  `use ./lib/db`, `use ../lib/auth`); cú pháp cũ dùng `.` (`use std/fs`) ⇒ `VS0201`. `pub use ...`
   công khai sub-namespace chỉ chứa mục `pub` (mục private/`pub(pkg)` ⇒ `VS0301`); `pub from ... use x`
   chỉ re-export mục `pub`; `pub(pkg) use/from` mở facade nội bộ gói, mang tầm nhìn `Package`.
 - **Khoá cổng `entry` cho gói phụ thuộc** (`ADR-033` Phương án A): `use pkg/<alias>` nạp thẳng `entry`
@@ -125,7 +125,7 @@
    LSP bỏ nhánh chỉ-test; `vis doc --public-only` ẩn `pub(pkg)`.
 2. **Khoá cổng `entry`** — `use pkg/<alias>/<đường-dẫn>` không còn dò tệp nội bộ trên đĩa; phải công khai
    qua `entry` bằng `pub use ...` (hoặc nhập thẳng `use pkg/<alias>`). `pub(pkg)` không thấy xuyên gói.
-3. **Module v2.1 dùng `/`** — cú pháp `use std.fs`/`use pkg.x` cũ báo `VS0201`; `use ../` của thành viên
+3. **Module v2.1 dùng `/`** — cú pháp `use std/fs`/`use pkg.x` cũ báo `VS0201`; `use ../` của thành viên
    workspace ra ngoài thư mục thành viên báo `VS0701`.
 4. **Hệ sinh thái gói v2** — bỏ `manifest.json`, `vis.lock` v1/v2/v3/JSON, `migrate`; một `vis.toml`
    duy nhất; `$VIS_HOME` (`~/.vis`) là gốc duy nhất, bỏ `VISUP_HOME`/`~/.visup`, `vis-toolchain.toml`,

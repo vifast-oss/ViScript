@@ -3,11 +3,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày mô hình biểu diễn thời gian của `std.time` trong ViScript v0.8.0, cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
+Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.8.0, cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
 
 ## Phạm vi
 
-Nội dung tập trung vào mô-đun `std.time` của thư viện chuẩn ViScript v0.8.0, bao gồm:
+Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScript v0.8.0, bao gồm:
 
 - biểu diễn mốc thời gian theo epoch Unix (mili-giây, UTC);
 - dựng mốc từ thành phần lịch (`from_utc`) và trích xuất thành phần (`parts`, `weekday`, `add_days`);
@@ -19,7 +19,7 @@ Tài liệu không bao gồm kiểu ngày-giờ có múi giờ cục bộ, chuy�
 
 ## Mô hình thời gian UTC và epoch
 
-`std.time` biểu diễn một thời điểm bằng số nguyên (`int`) là số mili-giây tính từ epoch Unix. Giá trị có thể âm để biểu diễn các mốc trước năm 1970. Mô hình này chỉ sử dụng UTC; ngôn ngữ không cung cấp kiểu `datetime`, không gắn múi giờ địa phương và không xử lý DST.
+`std/time` biểu diễn một thời điểm bằng số nguyên (`int`) là số mili-giây tính từ epoch Unix. Giá trị có thể âm để biểu diễn các mốc trước năm 1970. Mô hình này chỉ sử dụng UTC; ngôn ngữ không cung cấp kiểu `datetime`, không gắn múi giờ địa phương và không xử lý DST.
 
 ### Dựng mốc từ thành phần lịch
 
@@ -177,12 +177,12 @@ fn main():
 
 ## Đo thời gian và sleep
 
-`std.time` cung cấp hai đồng hồ với ngữ nghĩa khác nhau:
+`std/time` cung cấp hai đồng hồ với ngữ nghĩa khác nhau:
 
 - `time.now_ms()` trả về đồng hồ tường (wall clock). Giá trị này có thể nhảy tiến hoặc lùi khi hệ thống hiệu chỉnh giờ, do đó phù hợp cho nhu cầu "thời điểm hiện tại" nhưng không phù hợp để đo khoảng thời gian.
 - `time.monotonic_ms()` trả về đồng hồ đơn điệu chỉ tăng, phù hợp để đo khoảng thời gian hoặc thời gian chạy.
 
-Hàm `time.sleep_ms(n)` chỉ thực thi ở ngữ cảnh đồng bộ. Tham số `n` âm hoặc vượt quá 24 giờ cho kết quả `Err`. Khi được gọi trong khung thực thi bất đồng bộ, hàm trả `Err` thay vì chặn bộ lập lịch.
+Hàm `time.sleep_ms(n)` nhận số mili giây `n` (âm hoặc vượt quá 24 giờ cho `Err`). Ở ngữ cảnh đồng bộ, hàm tạm dừng luồng hiện tại; trong khung thực thi bất đồng bộ, hàm nhường thời gian chờ cho bộ lập lịch (sleep hợp tác) thay vì chặn worker.
 
 Khi cần chia mốc theo ngày UTC, nên dùng phép chia nguyên `//` (không dùng `/`, vì `/` trả về `float`). Ví dụ xác định đầu ngày UTC:
 
@@ -209,7 +209,7 @@ fn main():
 
 ## Trường hợp biên và giới hạn
 
-Các điểm cần lưu ý khi sử dụng `std.time` trong v0.8.0:
+Các điểm cần lưu ý khi sử dụng `std/time` trong v0.8.0:
 
 - **Chỉ UTC**: mô-đun không hỗ trợ múi giờ địa phương hay DST. Khi cần quy đổi sang giờ địa phương (ví dụ UTC+7), cần cộng/trừ offset mili-giây một cách tường minh.
 - **Phép chia `/` trả `float`**: các phép chia ngày/tháng theo số mili-giây phải dùng `//`. Nếu dùng `/`, kết quả là `float` và có thể gây lỗi kiểu khi truyền vào hàm nhận `int`.
@@ -217,7 +217,7 @@ Các điểm cần lưu ý khi sử dụng `std.time` trong v0.8.0:
 - **Yêu cầu của `parse_utc`**: chuỗi phải có ký tự `T`/`t` ngăn cách ngày-giờ và phải có múi giờ (`Z` hoặc `±HH:MM`). Chuỗi thiếu các thành phần này bị từ chối.
 - **Phần thập phân bị cắt, không làm tròn**: ví dụ `.9999` chỉ lấy `999` mili-giây.
 - **Ràng buộc của khoảng thời gian**: `parse_duration` không nhận số âm hoặc số thập phân; `format_duration` từ chối thời lượng âm.
-- **`sleep_ms` trong ngữ cảnh bất đồng bộ**: trả `Err` thay vì chặn; không dùng hàm này để chờ dài trong worker bất đồng bộ.
+- **`sleep_ms` trong ngữ cảnh bất đồng bộ**: hàm ngủ hợp tác (nhường bộ lập lịch) thay vì chặn worker; vẫn cần tôn trọng giới hạn tham số (không âm, không vượt 24 giờ).
 - **`Duration` không phải `int`**: không trộn literal `Duration` với `int` trong cùng biểu thức hay cùng biến khi ngữ cảnh yêu cầu `int` (ví dụ `100ms + 1` gây `VS0414`, truyền `Duration` vào `time.format_utc` gây `VS0412`).
 
 ## Tham chiếu

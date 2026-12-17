@@ -21,7 +21,7 @@ Trước khi có quyết định này, mô hình mô-đun của ViScript bộc l
 
 ### 2.1. Bất nhất mô hình gọi
 
-`use std.math` yêu cầu gọi qua namespace như `math.sin(x)` (không cho gọi trần `sin`), trong khi `use ./math` lại đổ các ký hiệu `pub` vào phạm vi tệp để gọi trần `abc()` và không cung cấp cách gọi chuẩn `math.abc()` ở cấp giá trị/kiểu. Sự bất nhất này làm suy yếu khả năng suy luận tĩnh và gây nhiễu cho người học ngôn ngữ.
+`use std/math` yêu cầu gọi qua namespace như `math.sin(x)` (không cho gọi trần `sin`), trong khi `use ./math` lại đổ các ký hiệu `pub` vào phạm vi tệp để gọi trần `abc()` và không cung cấp cách gọi chuẩn `math.abc()` ở cấp giá trị/kiểu. Sự bất nhất này làm suy yếu khả năng suy luận tĩnh và gây nhiễu cho người học ngôn ngữ.
 
 ### 2.2. Mất cô lập phạm vi giữa các mô-đun
 
@@ -52,7 +52,7 @@ Do ViScript chưa phát hành chính thức cho cộng đồng rộng và chủ 
 Mọi câu lệnh `use` — bất kể nguồn là `std.*`, `./*`, `../*` hay `pkg.*` — đều ràng buộc đúng một tên namespace cục bộ. Tên mặc định là đoạn cuối của đường dẫn sau khi bỏ hậu tố `.vis`/`.vish`; nếu có `as`, tên namespace là định danh sau `as`.
 
 ```python
-use std.math                        # ràng buộc `math` -> math.sin(x), math.PI
+use std/math                        # ràng buộc `math` -> math.sin(x), math.PI
 use ./math                          # ràng buộc `math` -> math.abc(), math.Vector, math.MAX
 use ./lib/db                        # ràng buộc `db`   -> db.connect(), db.Conn
 use ../lib/auth as a                # ràng buộc `a`    -> a.verify(), a.Token
@@ -68,7 +68,7 @@ Các quy tắc ngữ nghĩa bắt buộc:
   - enum và biến thể: `let s: shapes.Shape = shapes.Shape.Circle(r: 2.0)`, `match s: shapes.Shape.Circle(r): ...`;
   - trait (trong `impl`, ràng buộc generic và `dyn`): `impl shapes.Area for MyRect:`, `fn f[T: shapes.Area](x: T) -> dyn shapes.Area:`.
 - `as` là định danh theo ngữ cảnh (không thuộc danh sách từ khóa cố định). Khi viết `use ./math as m`, chỉ ràng buộc `m`; `math` không bị chiếm tên và có thể được dùng làm định danh cục bộ khác (không phát cảnh báo `VS0211` do bí danh đó).
-- Trùng tên namespace đích trong cùng tệp (ví dụ `use ./v1/math, ./v2/math` hoặc `use std.http, ./http`) phát `VS0703` tại mục sau, kèm gợi ý dùng `as`.
+- Trùng tên namespace đích trong cùng tệp (ví dụ `use ./v1/math, ./v2/math` hoặc `use std/http, ./http`) phát `VS0703` tại mục sau, kèm gợi ý dùng `as`.
 - Hai câu lệnh `use` trỏ tới cùng một tệp/mô-đun bằng `use` (ví dụ `use ./math` và `use ./math as m`) phát `VS0703`. Ngược lại, kết hợp `use ./math` với `from ./math use PI` trong cùng tệp là hợp lệ (nạp đồ thị một lần, vừa dùng được `math.*` vừa dùng trần `PI`).
 
 ### 3.2. Cú pháp nhóm nhập `use` và các ràng buộc cú pháp
@@ -93,7 +93,7 @@ Ba dạng hợp lệ (áp dụng cho cả `.vis` và vùng khai báo đầu tệ
 
 ```python
 # 1) Danh sách phẳng trộn gốc:
-use std.fs, std.str as s, ./math, ../lib/auth as a
+use std/fs, std/str as s, ./math, ../lib/auth as a
 
 # 2) Nhóm tiền tố 1 dòng với `:` (kể cả `as`):
 use std: bytes, crypto as c, env, fs, http, io
@@ -117,7 +117,7 @@ Ràng buộc bắt buộc (`VS0201` kèm gợi ý khi phù hợp):
 - Cấm rỗng sau `:` (`use std:`).
 - Cấm dấu `,` thừa cuối dòng ở dạng 1 dòng.
 - Cấm `{}` ở `use` và `from` (ví dụ `use std.{a, b}` hoặc `from m use {a, b}`); thông điệp phải gợi ý bỏ `{}` và dùng `:` / `,`.
-- Cấm wildcard `*` (`use std.*`, `use ./lib/*`, `from ./m use *`) để tránh chiếm tên cục bộ phổ biến trong 27 `std_mods` (`url`, `path`, `log`, `hash`, `env`, `map`, `list`, `args`, `str`, `io`, `json`...), tránh cảnh báo `VS0211` không cần thiết, tránh kéo ngầm `SqlValue`/`RowSet` từ `std.sqlite`, và bảo toàn tính minh bạch phụ thuộc cũng như chất lượng gợi ý của LSP. (Chế độ lệnh `.vish` giữ quy ước tự bật `std.*`.)
+- Cấm wildcard `*` (`use std.*`, `use ./lib/*`, `from ./m use *`) để tránh chiếm tên cục bộ phổ biến trong 27 `std_mods` (`url`, `path`, `log`, `hash`, `env`, `map`, `list`, `args`, `str`, `io`, `json`...), tránh cảnh báo `VS0211` không cần thiết, tránh kéo ngầm `SqlValue`/`RowSet` từ `std/sqlite`, và bảo toàn tính minh bạch phụ thuộc cũng như chất lượng gợi ý của LSP. (Chế độ lệnh `.vish` giữ quy ước tự bật `std.*`.)
 - Cấm `pub use` / `pub from` trong Pha 4A: nếu viết `pub` trước `use` hoặc `from ... use` thì báo `VS0201` với thông điệp `"chưa hỗ trợ re-export \`pub use\`"` để không làm lộ đồ thị phụ thuộc gián tiếp. (Quy tắc này được mở rộng có kiểm soát ở mục 3.8/VD-896.)
 
 ### 3.3. Nhập chọn lọc gọi trần bằng `from ... use ...`
@@ -135,7 +135,7 @@ from_item     := IDENT ['as' IDENT]
 Ví dụ:
 
 ```python
-from std.math use sin, cos, sqrt, PI
+from std/math use sin, cos, sqrt, PI
 from ./math use abc, Vector, PI as MATH_PI
 from ../lib/shapes use:
     Point, Shape
@@ -150,7 +150,7 @@ Ngữ nghĩa và ràng buộc:
   - đưa tên đã tồn tại ở cấp tệp hiện tại hoặc trùng từ hai `from` khác nhau (`from ./a use parse` + `from ./b use parse`) => `VS0302`, có chỉ rõ cả hai vị trí và gợi ý dùng `as` hoặc gọi qua namespace (`a.parse()` / `b.parse()`);
   - trùng trong cùng câu `from` (`from ./a use f, f`) => `VS0703`;
   - mục không tồn tại hoặc không visible trong mô-đun đích (`private`, hoặc `pub(test)` ở ngoài ngữ cảnh test) => `VS0301` gắn đúng span mục lỗi.
-- `from` với `std.*`: `from std.math use sin as s` hạ thẳng tới builtin module `std.math::sin` (qua `ong.rs`/`co_so.rs`); `from std.sqlite use SqlValue, RowSet, open` bật quyền thấy kiểu `SqlValue`/`RowSet` tương ứng trong tệp đó.
+- `from` với `std.*`: `from std/math use sin as s` hạ thẳng tới builtin module `std/math::sin` (qua `ong.rs`/`co_so.rs`); `from std/sqlite use SqlValue, RowSet, open` bật quyền thấy kiểu `SqlValue`/`RowSet` tương ứng trong tệp đó.
 
 ### 3.4. Đường dẫn cha `../` và kiểm soát biên an toàn
 
@@ -244,7 +244,7 @@ from pkg/web/router use Router
 
 Quy tắc và hệ quả:
 
-- Cú pháp cũ dùng `.` (`use std.fs`, `use pkg.web.router`, `from std.math use sin`) bị từ chối bằng `VS0201` kèm gợi ý rõ: `"dùng dấu \`/\`: \`use std/fs\`"`.
+- Cú pháp cũ dùng `.` (`use std/fs`, `use pkg.web.router`, `from std/math use sin`) bị từ chối bằng `VS0201` kèm gợi ý rõ: `"dùng dấu \`/\`: \`use std/fs\`"`.
 - Thư mục nội bộ trùng tên `pkg` hoặc `std` vẫn phân biệt tuyệt đối bằng `use ./pkg/helper` / `use ./std/x`.
 - Đồng bộ sạch 0-legacy toàn bộ repo (`vis fmt`, `vis doc`, `vis lsp` quickfix sinh `use std/<mod>`, `vis new`, `web/server/**`, `test/**`, `docs/SPEC.md`, `doc-examples`, `examples/`, `bin/vis-wasm-suite`).
 
@@ -294,7 +294,7 @@ Ràng buộc an toàn:
 
 **Lý do**: cho phép gọi trần khi thật sự cần nhưng vẫn giữ kiểm soát tĩnh 100% đối với danh sách ký hiệu được đưa vào tầm nhìn; đồng thời cung cấp cơ chế xử lý đụng tên (`VS0302`/`VS0703`) và gợi ý sửa.
 
-**Phương án thay thế bị loại bỏ**: wildcard `*` (ví dụ `use std.*`, `from ./m use *`). Phương án này bị loại vì có thể chiếm tên cục bộ phổ biến của 27 `std_mods` (`url`, `path`, `log`, `hash`, `env`, `map`, `list`, `args`, `str`, `io`, `json`...), gây cảnh báo `VS0211`, kéo ngầm kiểu như `SqlValue`/`RowSet` từ `std.sqlite`, làm giảm tính minh bạch phụ thuộc và giảm chất lượng LSP autocomplete.
+**Phương án thay thế bị loại bỏ**: wildcard `*` (ví dụ `use std.*`, `from ./m use *`). Phương án này bị loại vì có thể chiếm tên cục bộ phổ biến của 27 `std_mods` (`url`, `path`, `log`, `hash`, `env`, `map`, `list`, `args`, `str`, `io`, `json`...), gây cảnh báo `VS0211`, kéo ngầm kiểu như `SqlValue`/`RowSet` từ `std/sqlite`, làm giảm tính minh bạch phụ thuộc và giảm chất lượng LSP autocomplete.
 
 ### 4.4. Cú pháp nhóm bằng `:`/thụt lề thay vì `{}`
 

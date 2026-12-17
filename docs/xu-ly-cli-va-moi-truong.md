@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách xây dựng chương trình dòng lệnh (CLI) bằng ViScript thông qua các mô-đun chuẩn `std.args`, `std.env`, `std.io`, `std.log` và `std.proc`. Nội dung tập trung vào việc tiếp nhận đối số, truy xuất biến môi trường, làm việc với luồng vào/ra chuẩn, ghi nhật ký và khởi chạy tiến trình con, kèm theo quy ước về mã thoát.
+Tài liệu này trình bày cách xây dựng chương trình dòng lệnh (CLI) bằng ViScript thông qua các mô-đun chuẩn `std/args`, `std/env`, `std/io`, `std/log` và `std/proc`. Nội dung tập trung vào việc tiếp nhận đối số, truy xuất biến môi trường, làm việc với luồng vào/ra chuẩn, ghi nhật ký và khởi chạy tiến trình con, kèm theo quy ước về mã thoát.
 
 ## Phạm vi
 
@@ -288,7 +288,7 @@ Mục đích: minh hoạ cách gọi tiến trình con không qua shell và các
 
 ### Ví dụ tham chiếu đầy đủ hơn
 
-Kho mã nguồn có ví dụ kết hợp `std.args`, `std.log`, `std.env` và `proc.exit` tại `web/server/static/content/examples/args-log.vis`. Ví dụ này phù hợp để tham khảo cách tổ chức một chương trình CLI nhỏ có xử lý `--help`, tham số có giá trị mặc định và mã thoát.
+Kho mã nguồn có ví dụ kết hợp `std/args`, `std/log`, `std/env` và `proc.exit` tại `web/server/static/content/examples/args-log.vis`. Ví dụ này phù hợp để tham khảo cách tổ chức một chương trình CLI nhỏ có xử lý `--help`, tham số có giá trị mặc định và mã thoát.
 
 ## Trường hợp biên và giới hạn
 

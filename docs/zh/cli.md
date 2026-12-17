@@ -276,7 +276,7 @@ vis init [--lib|--bin]            # 在当前目录初始化 vis.toml + .gitigno
 
 - `bin`：`src/main.vis` hello 示例。
 - `lib`：`src/lib.vis` 门面（`pub use ./greet`）+ `src/greet.vis`。
-- `cli`：使用 `std.args` + `proc.exit` 以返回真实退出码。
+- `cli`：使用 `std/args` + `proc.exit` 以返回真实退出码。
 - `http`：`http.serve_once` + `http.resp`，端口取自 argv（例如 `vis run -- 8080`，随后执行 `curl -i http://127.0.0.1:8080/health`）。
 - `etl`：读取 stdin，计算总和/平均值。
 

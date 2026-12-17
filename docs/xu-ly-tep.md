@@ -2,11 +2,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.8.0 thông qua hai mô-đun thư viện chuẩn `std.path` và `std.fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
+Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.8.0 thông qua hai mô-đun thư viện chuẩn `std/path` và `std/fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
 
 ## Phạm vi
 
-Tài liệu tập trung vào API của `std.path` và `std.fs` trong ViScript v0.8.0:
+Tài liệu tập trung vào API của `std/path` và `std/fs` trong ViScript v0.8.0:
 
 - xử lý đường dẫn thuần (không chạm hệ thống tệp);
 - đọc/ghi tệp văn bản, dòng văn bản, JSON và byte;
@@ -19,11 +19,11 @@ Các hướng dẫn liên quan: [Xử lý chuỗi](xu-ly-chuoi.md), [Xử lý JS
 
 ## Mô hình quyền và đường dẫn
 
-### Đường dẫn thuần với `std.path`
+### Đường dẫn thuần với `std/path`
 
-`std.path` cung cấp các hàm xử lý chuỗi đường dẫn theo hướng thuần túy: các hàm như `join`, `normalize`, `relative`, `with_extension` không truy cập đĩa, không kiểm tra sự tồn tại của tệp và không chuẩn hoá ngầm ngoài phép biến đổi được gọi. Đặc biệt, `normalize` mới là thao tác loại bỏ các thành phần `.`/`..` theo quy tắc chuỗi; các hàm khác giữ nguyên cấu trúc được truyền vào.
+`std/path` cung cấp các hàm xử lý chuỗi đường dẫn theo hướng thuần túy: các hàm như `join`, `normalize`, `relative`, `with_extension` không truy cập đĩa, không kiểm tra sự tồn tại của tệp và không chuẩn hoá ngầm ngoài phép biến đổi được gọi. Đặc biệt, `normalize` mới là thao tác loại bỏ các thành phần `.`/`..` theo quy tắc chuỗi; các hàm khác giữ nguyên cấu trúc được truyền vào.
 
-Đường dẫn tương đối được các hàm `std.fs` diễn giải theo thư mục làm việc hiện tại (cwd) của tiến trình, không phải theo vị trí tệp nguồn. `fs.canonicalize` và `fs.current_dir` là hai ngoại lệ về tính chất "chạm hệ thống": chúng truy cập đĩa/cwd, khác với các hàm `path.*`.
+Đường dẫn tương đối được các hàm `std/fs` diễn giải theo thư mục làm việc hiện tại (cwd) của tiến trình, không phải theo vị trí tệp nguồn. `fs.canonicalize` và `fs.current_dir` là hai ngoại lệ về tính chất "chạm hệ thống": chúng truy cập đĩa/cwd, khác với các hàm `path.*`.
 
 ```python
 use std/path
@@ -277,16 +277,16 @@ Thảo luận chi tiết hơn về mô hình bộ nhớ và mẫu xử lý lô x
 | Sao chép/đổi tên/thay thế | `fs.copy` / `fs.copy_all` / `fs.rename` / `fs.replace` |
 | Xoá | `fs.remove` (tệp), `fs.remove_dir` (thư mục rỗng), `fs.remove_all` (đệ quy) |
 
-### Mục lục hàm `std.path` và `std.fs`
+### Mục lục hàm `std/path` và `std/fs`
 
-`std.path` là tập hàm chuỗi thuần, không chạm hệ thống. `std.fs` chạm hệ tệp và chịu sự kiểm soát của `cap[Dir]`/`cap[File]` dưới `strict-caps`.
+`std/path` là tập hàm chuỗi thuần, không chạm hệ thống. `std/fs` chạm hệ tệp và chịu sự kiểm soát của `cap[Dir]`/`cap[File]` dưới `strict-caps`.
 
 | Nhóm | Hàm |
 |---|---|
-| `std.path` | `ancestors`, `basename`, `components`, `dirname`, `ext`, `is_absolute`, `is_relative`, `join`, `join_all`, `normalize`, `relative`, `stem`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
+| `std/path` | `ancestors`, `basename`, `components`, `dirname`, `ext`, `is_absolute`, `is_relative`, `join`, `join_all`, `normalize`, `relative`, `stem`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
 | `fs` — đọc/ghi | `read`, `read_lines`, `read_lines_stream`, `read_bytes`, `read_raw`, `read_json`, `write`, `append`, `write_lines`, `write_bytes`, `write_raw`, `write_json` |
 | `fs` — kiểm tra/siêu dữ liệu | `exists`, `size`, `modified`, `is_file`, `is_dir`, `is_symlink` |
 | `fs` — thư mục/liệt kê | `list`, `walk`, `glob`, `mkdir`, `mkdir_all`, `current_dir` |
 | `fs` — di chuyển/xoá/liên kết | `copy`, `copy_all`, `rename`, `replace`, `remove`, `remove_dir`, `remove_all`, `read_link`, `canonicalize` |
 
-Ghi chú: các hàm tệp tạm (`temp_dir`, `temp_file`) cũng thuộc `std.fs` trong v0.8.0; xem [Thư viện chuẩn](thu-vien-chuan.md) để tra cứu chữ ký và điều kiện quyền chi tiết. Bài toán xử lý dữ liệu lớn nên tham chiếu thêm [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).
+Ghi chú: các hàm tệp tạm (`temp_dir`, `temp_file`) cũng thuộc `std/fs` trong v0.8.0; xem [Thư viện chuẩn](thu-vien-chuan.md) để tra cứu chữ ký và điều kiện quyền chi tiết. Bài toán xử lý dữ liệu lớn nên tham chiếu thêm [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).

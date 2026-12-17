@@ -183,7 +183,7 @@ Nhóm này liên quan đến mô hình quyền (`cap`) và quá trình nạp mô
 |---|---|---|---|
 | `VS0604` | Thiếu quyền `cap[Dir]` / `cap[Net]` / `cap[Proc]` | Chương trình thực hiện thao tác đòi hỏi quyền chưa khai báo; ghi tệp cần quyền ghi | Khai báo đúng `cap` ở `main`; với thao tác ghi cần cấp quyền ghi tương ứng |
 | `VS0701` | Không thấy tệp mô-đun | Đường dẫn sai hoặc thiếu tệp `./x.vis`/`./x.vish` | Tạo đúng tệp hoặc chỉnh lại đường dẫn |
-| `VS0705` | Không có mô-đun `std.*` | Dùng tên mô-đun chuẩn không đúng | Dùng tên đúng như `std.str`, `std.list`, ... |
+| `VS0705` | Không có mô-đun `std.*` | Dùng tên mô-đun chuẩn không đúng | Dùng tên đúng như `std/str`, `std/list`, ... |
 | `VS0706` | Chưa cài gói | Phụ thuộc gói chưa được thêm vào dự án | Chạy `vis add foo` |
 
 **Ví dụ khai báo bản ghi và sử dụng trường hợp lệ**

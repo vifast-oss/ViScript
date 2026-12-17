@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Xử lý biểu thức chính quy
 
-Tài liệu này mô tả cách sử dụng mô-đun `std.regex` trong ViScript v0.8.0 để tìm kiếm, trích xuất, thay thế và tách chuỗi bằng biểu thức chính quy.
+Tài liệu này mô tả cách sử dụng mô-đun `std/regex` trong ViScript v0.8.0 để tìm kiếm, trích xuất, thay thế và tách chuỗi bằng biểu thức chính quy.
 
 ## Mục tiêu
 
 - Cung cấp một khung tham chiếu có hệ thống cho các thao tác biểu thức chính quy trong ViScript.
-- Làm rõ mô hình khớp, quy ước tham số, dạng kết quả và các giới hạn cần lưu ý khi dùng `std.regex`.
+- Làm rõ mô hình khớp, quy ước tham số, dạng kết quả và các giới hạn cần lưu ý khi dùng `std/regex`.
 - Minh họa các tình huống xử lý văn bản phổ biến bằng ví dụ có thể chạy trực tiếp với thư viện chuẩn.
 
 ## Phạm vi
 
-Tài liệu tập trung vào mô-đun `std.regex` của thư viện chuẩn. Các nội dung được đề cập gồm:
+Tài liệu tập trung vào mô-đun `std/regex` của thư viện chuẩn. Các nội dung được đề cập gồm:
 
 - kiểm tra tính hợp lệ của mẫu;
 - kiểm tra khớp và tìm kiếm đoạn khớp;
@@ -20,11 +20,11 @@ Tài liệu tập trung vào mô-đun `std.regex` của thư viện chuẩn. Cá
 - tách chuỗi theo mẫu;
 - thoát ký tự đặc biệt để dùng chuỗi như mẫu literal.
 
-Tài liệu không bao gồm các cú pháp không được `std.regex` hỗ trợ (chẳng hạn lookaround hoặc tham chiếu ngược trong mẫu). Các thao tác chuỗi không dựa trên biểu thức chính quy nên sử dụng `std.str`.
+Tài liệu không bao gồm các cú pháp không được `std/regex` hỗ trợ (chẳng hạn lookaround hoặc tham chiếu ngược trong mẫu). Các thao tác chuỗi không dựa trên biểu thức chính quy nên sử dụng `std/str`.
 
 ## Cú pháp và mô hình khớp
 
-`std.regex` sử dụng động cơ `regex-lite`. Động cơ này có thời gian khớp tuyến tính theo kích thước mẫu và chuỗi đầu vào (`O(m·n)`), do đó tránh được hiện tượng backtracking thảm họa thường gặp ở một số triển khai khác.
+`std/regex` sử dụng động cơ `regex-lite`. Động cơ này có thời gian khớp tuyến tính theo kích thước mẫu và chuỗi đầu vào (`O(m·n)`), do đó tránh được hiện tượng backtracking thảm họa thường gặp ở một số triển khai khác.
 
 ### Quy ước gọi hàm
 
@@ -90,7 +90,7 @@ Trong chuỗi thay thế:
 
 - dùng `$1`, `$2`, ... hoặc `${ten}` để chèn nhóm bắt;
 - dùng `$$` để biểu diễn ký tự `$` literal;
-- cú pháp `\1` không phải cú pháp thay thế của `std.regex`;
+- cú pháp `\1` không phải cú pháp thay thế của `std/regex`;
 - chuỗi thay thế được hiểu theo quy tắc mở rộng nhóm bắt, không được hiểu là một biểu thức chính quy.
 
 ## Ví dụ thực hành
@@ -176,7 +176,7 @@ fn main():
     print(regex.find_all(r"\w+", "café noir"))
 ```
 
-Trong ví dụ cuối, `\w+` không nhận ký tự `é` vì lớp `\w` của `std.regex` chỉ bao phủ ASCII.
+Trong ví dụ cuối, `\w+` không nhận ký tự `é` vì lớp `\w` của `std/regex` chỉ bao phủ ASCII.
 
 ## Trường hợp biên và giới hạn
 
@@ -218,5 +218,5 @@ Trong ví dụ cuối, `\w+` không nhận ký tự `é` vì lớp `\w` của `s
 
 ## Tham chiếu
 
-- Mô-đun chuẩn: `std.regex`.
+- Mô-đun chuẩn: `std/regex`.
 - Tài liệu liên quan: [Xử lý chuỗi](xu-ly-chuoi.md), [Xử lý lỗi](xu-ly-loi.md), [Thư viện chuẩn](thu-vien-chuan.md).

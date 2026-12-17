@@ -300,7 +300,7 @@ vis lsp --stdio                 # Language Server for editor integration
 - `vis new --template` provides five runnable scaffolds (`vis check` / `vis test` pass immediately; each includes `vis.toml`, `.gitignore`, `README.md`, and `tests/smoke.vis`):
   - `bin`: `src/main.vis` "hello" program.
   - `lib`: `src/lib.vis` facade with `pub use ./greet` plus `src/greet.vis`.
-  - `cli`: uses `std.args` and `proc.exit` for a real exit code.
+  - `cli`: uses `std/args` and `proc.exit` for a real exit code.
   - `http`: uses `http.serve_once` and `http.resp`; the port is taken from argv (`vis run -- 8080`, then `curl -i http://127.0.0.1:8080/health`).
   - `etl`: reads stdin and computes sum/average.
 - `vis init [--lib|--bin]` creates `vis.toml` and `.gitignore` in the current directory without overwriting source files.
