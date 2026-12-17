@@ -1,17 +1,49 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hướng dẫn: Nhập CSV vào SQLite bằng một transaction
+# Hướng dẫn: Nhập CSV vào SQLite trong một giao dịch
 
-Bài này nhập danh sách điểm từ `diem.csv` vào `diem.db` sao cho **chạy lại không nhân đôi**:
-khoá chính `(ten, lop)` + `ON CONFLICT ... DO UPDATE`. Toàn bộ lần nhập nằm trong **một
-transaction**: gặp dòng hỏng thì `rollback`, không để dữ liệu nửa vời. Dùng `csv.records`,
-`SqlValue` tham số hoá và `proc.exit` cho CI.
+## Mục tiêu
 
-Liên quan: [`xu-ly-csv.md`](xu-ly-csv.md) (parse/records), [`xu-ly-sqlite.md`](xu-ly-sqlite.md)
-(open/execute/transaction), [`huong-dan-etl.md`](huong-dan-etl.md) (CSV → JSON),
-[`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) (CRUD + `http.json`),
-[`thu-vien-chuan.md`](thu-vien-chuan.md) §4; nâng schema: [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md).
+Tài liệu này trình bày một quy trình nhập dữ liệu từ tệp CSV vào cơ sở dữ liệu SQLite bằng ViScript v0.8.0, với các mục tiêu kỹ thuật sau:
 
-## 1. Dữ liệu đầu vào
+- Bảo đảm tính **lũy đẳng** (idempotent) khi chạy lại: cùng một tệp đầu vào không làm nhân đôi bản ghi.
+- Bảo đảm tính **nguyên tử ở mức lô nhập**: toàn bộ lần nhập nằm trong một giao dịch; khi gặp dòng không hợp lệ, hệ thống hoàn tác (`rollback`) để tránh trạng thái dữ liệu nửa vời.
+- Dùng truy vấn tham số hóa (`?` + `SqlValue`) để tách dữ liệu khỏi câu lệnh SQL.
+- Trả mã thoát phù hợp cho môi trường tự động hóa (CI) khi xảy ra lỗi.
+
+## Phạm vi
+
+Tài liệu áp dụng cho kịch bản nhập lô dữ liệu dạng bảng (CSV có dòng tiêu đề) vào một bảng SQLite cục bộ, sử dụng các mô-đun thư viện chuẩn `std/csv`, `std/sqlite`, `std/fs`, `std/map`, `std/str`, `std/io`, `std/proc`.
+
+Trong phạm vi:
+
+- Đọc toàn bộ tệp CSV vào bộ nhớ, phân tích cú pháp bằng `csv.parse`, rồi ánh xạ dòng theo tiêu đề bằng `csv.records`.
+- Tạo bảng nếu chưa tồn tại (`CREATE TABLE IF NOT EXISTS`).
+- Thực hiện upsert theo khóa chính bằng `ON CONFLICT ... DO UPDATE`.
+- Kiểm tra tính hợp lệ tối thiểu của dữ liệu trước khi ghi.
+
+Ngoài phạm vi:
+
+- Nhập song song nhiều tiến trình ghi vào cùng một tệp SQLite.
+- Di trú lược đồ (schema migration) phức tạp; xem tài liệu chuyên biệt về migration.
+- Chuẩn hóa locale số (ví dụ dấu phẩy thập phân) ngoài quy ước của `str.parse_float`.
+- Tối ưu cho tệp CSV cực lớn vượt quá bộ nhớ tiến trình.
+
+## Điều kiện tiên quyết
+
+Người đọc cần chuẩn bị:
+
+- Bộ công cụ ViScript v0.8.0, có thể chạy `vis check` và `vis run`.
+- Kiến thức cơ bản về cú pháp ViScript (`use`, `match`, `for`, `??`) và mô hình `Result`/`Option` trong thư viện chuẩn.
+- Quyền truy cập hệ thống tệp để đọc `diem.csv` và tạo/cập nhật `diem.db` trong thư mục làm việc.
+- Hiểu biết cơ bản về SQL và ràng buộc khóa chính trong SQLite.
+
+Lưu ý về quyền truy cập (capability): `vis run` mặc định siết quyền. Khi chạy ví dụ cục bộ có thể dùng `--no-strict-caps`, hoặc khai báo `cap[Dir]`/`cap[File]` phù hợp cho `diem.csv` và `diem.db`.
+
+## Mô hình dữ liệu/quy trình
+
+### 1. Dữ liệu đầu vào
+
+Giả sử tệp `diem.csv` có cấu trúc như sau:
 
 ```csv
 ten,diem,lop
@@ -21,9 +53,42 @@ An,9,10A
 Chi,8,10B
 ```
 
-`An` xuất hiện hai lần: lần sau **cập nhật** điểm (upsert), không tạo hàng thứ tư.
+Quan sát: khóa nghiệp vụ được chọn là cặp `(ten, lop)`. Bản ghi `An/10A` xuất hiện hai lần; lần xuất hiện sau phải cập nhật điểm (8.5 → 9) thay vì tạo thêm một hàng.
 
-## 2. `main.vis`
+### 2. Mô hình bảng đích
+
+Bảng `diem` có khóa chính tổng hợp `(ten, lop)`:
+
+```sql
+CREATE TABLE IF NOT EXISTS diem (
+  ten TEXT NOT NULL,
+  lop TEXT NOT NULL,
+  diem REAL NOT NULL,
+  PRIMARY KEY (ten, lop)
+)
+```
+
+Ràng buộc khóa chính là cơ sở để câu lệnh `INSERT ... ON CONFLICT(ten, lop) DO UPDATE ...` xác định xung đột và thực hiện upsert.
+
+### 3. Quy trình xử lý
+
+Quy trình được tổ chức thành các pha tuần tự:
+
+1. **Mở tài nguyên**: mở cơ sở dữ liệu bằng `sqlite.open(...)`.
+2. **Khởi tạo lược đồ**: chạy `sqlite.execute_batch(...)` để tạo bảng nếu chưa có.
+3. **Đọc và phân tích CSV**: đọc tệp bằng `fs.read(...)`, phân tích bằng `csv.parse(...)`, sau đó duyệt các bản ghi ánh xạ theo tiêu đề bằng `csv.records(...)`.
+4. **Bắt đầu giao dịch**: gọi `sqlite.begin(...)` để gom toàn bộ lô nhập vào một giao dịch.
+5. **Kiểm tra và ghi từng dòng**: với mỗi bản ghi, chuẩn hóa chuỗi (`str.trim`), chuyển kiểu điểm (`str.parse_float`), kiểm tra điều kiện hợp lệ; nếu hợp lệ thì thực thi `INSERT ... ON CONFLICT ... DO UPDATE` với tham số `SqlValue`.
+6. **Kết thúc giao dịch**:
+   - nếu có lỗi ở bất kỳ dòng nào: `sqlite.rollback(...)`, ghi thông báo lỗi ra `stderr`, thoát với mã `1`;
+   - nếu toàn bộ hợp lệ: `sqlite.commit(...)`.
+7. **Kiểm chứng nhanh**: truy vấn `COUNT(*)` và truy vấn điểm của một khóa cụ thể để xác nhận kết quả.
+
+Đặc tính quan trọng: vì upsert dựa trên khóa chính và toàn bộ lô nằm trong một giao dịch, việc chạy lại với cùng đầu vào cho kết quả ổn định (không nhân đôi bản ghi).
+
+## Triển khai
+
+Ví dụ sau là chương trình hoàn chỉnh (`main.vis`). Mã nguồn sử dụng các API `std/*` của ViScript v0.8.0 và có thể chạy trực tiếp.
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
@@ -101,7 +166,17 @@ fn main():
         Err(_): ()
 ```
 
-## 3. Chạy thử
+### Điểm thiết kế trong mã nguồn
+
+- **Upsert theo khóa chính**: `PRIMARY KEY (ten, lop)` kết hợp `ON CONFLICT ... DO UPDATE` cho phép mô hình "nhập lại = cập nhật", không cần truy vấn tồn tại trước (tránh khe thời gian giữa kiểm tra và ghi).
+- **Một giao dịch cho cả lô**: `begin` → (nhiều `execute`) → `commit`; khi lỗi thì `rollback`. Cách này vừa bảo toàn tính nguyên tử của lô, vừa giảm chi phí so với một giao dịch cho mỗi dòng.
+- **Tham số hóa**: dữ liệu được truyền qua `SqlValue.Text`/`SqlValue.Real` với chỗ giữ chỗ `?`, tránh ghép chuỗi SQL và giảm nguy cơ lỗi cú pháp khi dữ liệu chứa ký tự đặc biệt.
+- **Ánh xạ theo tiêu đề**: `csv.records(rows)` trả về bản ghi dạng map theo tên cột; việc đổi thứ tự cột trong CSV không làm sai logic đọc, và cột thiếu sẽ cho giá trị mặc định rỗng khi dùng `map.get_or`.
+- **Mã thoát tiến trình**: `proc.exit(1)` tạo mã thoát thực cho CI; giá trị trả về của `main` không phải là mã thoát tiến trình.
+
+## Kiểm thử/kiểm chứng
+
+### 1. Chạy kịch bản cơ sở
 
 ```bash
 rm -f diem.db
@@ -112,46 +187,29 @@ vis run --no-strict-caps main.vis
 # An=9
 ```
 
-`An=9` chứng minh lần xuất hiện sau **ghi đè** điểm cũ (8.5 → 9). Chạy lại lần nữa vẫn
-`hang=3` — nhập là **idempotent** theo khoá `(ten, lop)`.
+Diễn giải kết quả:
 
-Thử dòng hỏng (sửa `diem` thành `abc`), chương trình thoát **1** và DB **không đổi**:
+- `nhap=4`: chương trình đã xử lý 4 dòng dữ liệu.
+- `hang=3`: bảng chỉ có 3 bản ghi do khóa `(ten, lop)` được upsert.
+- `An=9`: lần xuất hiện sau của `An/10A` đã ghi đè giá trị trước đó (8.5 → 9).
+
+### 2. Kiểm chứng tính lũy đẳng
+
+Chạy lại lệnh `vis run --no-strict-caps main.vis` lần nữa: kết quả vẫn cho `hang=3`, chứng tỏ thao tác nhập không nhân đôi dữ liệu.
+
+### 3. Kiểm chứng hoàn tác khi dữ liệu hỏng
+
+Sửa giá trị `diem` của một dòng thành `abc` (không phân tích được thành số thực hợp lệ theo quy ước chương trình), rồi chạy:
 
 ```bash
 vis run --no-strict-caps main.vis; echo "exit=$?"
-# nhập lỗi: dòng không hợp lệ: Hỏng/10A/-1
+# nhập lỗi: dòng không hợp lệ: ...
 # exit=1
 ```
 
-## 4. Vì sao đúng
+Chương trình kết thúc với mã `1` và thực hiện `rollback`, do đó cơ sở dữ liệu không bị cập nhật một phần.
 
-- **Upsert bằng khoá chính**: `PRIMARY KEY (ten, lop)` + `ON CONFLICT ... DO UPDATE` biến
-  "nhập lại" thành "cập nhật", không cần `SELECT` trước (tránh khe thời gian).
-- **Một transaction cho cả lô**: `begin` … `commit`; lỗi bất kỳ ⇒ `rollback`. SQLite ghi nhanh
-  hơn nhiều so với một transaction mỗi dòng, và không để bảng ở trạng thái nửa vời.
-- **Tham số hoá `?` + `SqlValue.Real`**: dấu phẩy/nháy trong tên không thể phá SQL; số thực
-  không phải chuỗi ghép.
-- **`csv.records`** ánh xạ header → map, nên đổi thứ tự cột không làm sai dữ liệu; cột thiếu trả `""`.
-- **`proc.exit(1)`** là mã thoát thật cho CI; `return` của `main` không phải mã thoát.
-
-## 5. Bẫy
-
-- **Header/ô trống**: `csv.records` lấy header từ dòng đầu; tên cột trùng hoặc thiếu header làm
-  dữ liệu khó đoán — kiểm `rows.len() > 1` và các cột bắt buộc trước khi nhập.
-- **BOM UTF-8**: `csv.parse` bỏ BOM ở **đầu chuỗi** (tệp Excel thường có), nên `records` vẫn
-  thấy cột `ten`; đừng tự cắt BOM bằng tay rồi parse — dễ cắt nhầm khi tệp không có BOM.
-- **CRLF**: `csv.parse` xử lý `\r\n` theo RFC 4180, nhưng đừng tự `split("\n")` rồi parse lại.
-- **Số theo locale**: `str.parse_float("8,5")` ⇒ `None` (dấu phẩy là phân cách CSV); chỉ nhận
-  dấu chấm. Dùng `?? -1.0` để phát hiện dòng hỏng thay vì lặng lẽ nhập 0.
-- **Transaction quá lớn**: lô vài trăm nghìn dòng nên chia theo lô (mỗi lô `begin/commit`) để
-  giới hạn bộ nhớ và thời gian khoá; đừng mở transaction trong vòng lặp `for` rồi quên `commit`.
-- **Khoá nghiệp vụ sai**: `(ten, lop)` có thể trùng người khác tên; thêm cột `ma_hs` nếu có.
-- **Strict-caps**: `vis run` mặc định siết quyền; hoặc dùng `--no-strict-caps`, hoặc khai
-  `cap[Dir]`/`cap[File]` đúng cho `diem.csv`/`diem.db`.
-- **SQLite một writer**: nhập hàng loạt trong lúc API đang ghi cùng tệp có thể gặp `busy`;
-  `sqlite.open_with` có `busy_timeout`, hoặc chạy nhập ngoài giờ.
-
-## 6. Kiểm thử tự động
+### 4. Kịch bản kiểm thử tự động
 
 ```bash
 rm -f diem.db
@@ -163,9 +221,27 @@ printf 'ten,diem,lop\nHong,abc,10A\n' > diem.csv
 if vis run --no-strict-caps main.vis; then exit 1; fi   # phải exit 1
 ```
 
-## 7. Bài tập
+Kịch bản trên kiểm tra đồng thời ba tính chất: nhập thành công, lũy đẳng khi chạy lại, và thất bại có kiểm soát khi dữ liệu không hợp lệ.
 
-1. Chia lô 1.000 dòng: `begin`/`commit` mỗi lô, in số lô đã nhập.
-2. Đổi `DO UPDATE` thành `DO NOTHING` và so sánh kết quả khi chạy lại.
-3. In bảng điểm trung bình theo lớp bằng `SELECT lop, AVG(diem) ... GROUP BY lop`.
-4. Nhận đường dẫn CSV/DB từ `args.parse` thay vì hằng chuỗi.
+## Giới hạn và lưu ý an toàn
+
+- **Tính hợp lệ của dữ liệu đầu vào**: ví dụ chỉ kiểm tra rỗng và miền giá trị `[0, 10]`. Hệ thống thực tế nên bổ sung kiểm tra kiểu, độ dài, và quy tắc nghiệp vụ theo miền ứng dụng.
+- **Khóa nghiệp vụ**: cặp `(ten, lop)` có thể không đủ để phân biệt hai người trùng tên trong cùng lớp. Nếu có định danh ổn định (ví dụ `ma_hs`), nên dùng làm khóa chính.
+- **Kích thước lô**: với lô rất lớn (hàng trăm nghìn dòng), nên chia thành nhiều lô nhỏ và `begin/commit` theo từng lô để giới hạn thời gian giữ khóa và mức sử dụng bộ nhớ. Tránh mở giao dịch trong vòng lặp nhưng quên `commit`.
+- **Bộ nhớ**: cách làm hiện tại đọc toàn bộ CSV vào bộ nhớ (`fs.read` + `csv.parse`). Với tệp lớn, cần cân nhắc chiến lược xử lý theo khối/phân luồng phù hợp với khả năng của thư viện.
+- **Định dạng CSV**:
+  - `csv.records` lấy tiêu đề từ dòng đầu; tiêu đề trùng hoặc thiếu có thể gây diễn giải sai. Nên kiểm tra cấu trúc bảng (ví dụ số dòng, sự hiện diện của cột bắt buộc) trước khi nhập.
+  - `csv.parse` xử lý BOM UTF-8 ở đầu chuỗi và các dòng kết thúc kiểu CRLF theo RFC 4180; không nên tự tách dòng bằng `split("\n")` rồi phân tích lại.
+- **Chuyển đổi số**: `str.parse_float("8,5")` trả về `None` vì dấu phẩy không phải dấu thập phân được chấp nhận ở đây. Mẫu `?? -1.0` giúp phát hiện giá trị không hợp lệ thay vì ngầm nhập sai.
+- **Đồng thời và khóa tệp SQLite**: SQLite chỉ cho phép một writer tại một thời điểm. Nếu có tiến trình khác đang ghi cùng tệp, có thể gặp trạng thái bận (`busy`). Có thể dùng `sqlite.open_with` để cấu hình `busy_timeout` (theo ms) hoặc sắp xếp lịch nhập ngoài thời điểm ghi đồng thời.
+- **Quyền truy cập**: cần cấp quyền đọc cho tệp CSV và quyền ghi/tạo cho tệp DB theo cơ chế capability của `vis run`; `--no-strict-caps` chỉ nên dùng trong ngữ cảnh phát triển/thử nghiệm có kiểm soát.
+- **An toàn dữ liệu**: không ghép dữ liệu người dùng trực tiếp vào chuỗi SQL. Ví dụ đã dùng tham số hóa; đây là yêu cầu cơ bản cần giữ nguyên khi mở rộng chương trình.
+
+## Tài liệu liên quan
+
+- [`xu-ly-csv.md`](xu-ly-csv.md) — phân tích cú pháp CSV và ánh xạ bản ghi (`csv.parse`, `csv.records`).
+- [`xu-ly-sqlite.md`](xu-ly-sqlite.md) — mở/đóng kết nối, truy vấn, giao dịch SQLite.
+- [`huong-dan-etl.md`](huong-dan-etl.md) — quy trình CSV → JSON.
+- [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) — CRUD qua HTTP với SQLite.
+- [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md) — nâng cấp lược đồ cơ sở dữ liệu.
+- [`thu-vien-chuan.md`](thu-vien-chuan.md) — tổng quan thư viện chuẩn (mục liên quan đến `std/csv`, `std/sqlite`, `std/fs`, `std/proc`).
