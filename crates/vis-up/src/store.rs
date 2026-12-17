@@ -278,11 +278,7 @@ fn dong_bo_tep(p: &Path) {
 }
 
 fn dong_bo_cha(p: &Path) {
-    if let Some(d) = p.parent().filter(|x| !x.as_os_str().is_empty()) {
-        if let Ok(f) = std::fs::File::open(d) {
-            let _ = f.sync_all();
-        }
-    }
+    vis_core::host::fsio::dong_bo_cha(p);
 }
 
 /// **ST-1027** — tạo thư mục tạm mới bằng `create_dir` với tên ngẫu nhiên (nano),

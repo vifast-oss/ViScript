@@ -14,76 +14,33 @@ pub(crate) const GIOI_HAN_TEP: usize = 256;
 /// Giới hạn kích thước PAX header (S5).
 const GIOI_HAN_PAX: u64 = 1024 * 1024;
 
-/// **ST-1124** — mở chỉ-đọc O_NONBLOCK trên Unix (dùng chung vis-up) để khe metadata→open
-/// không treo FIFO; nền khác giữ `File::open`.
-#[cfg(all(
-    unix,
-    any(
-        target_os = "linux",
-        target_os = "android",
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )
-))]
+/// **ST-1124/ST-1234** — mở chỉ-đọc O_NONBLOCK dùng helper fsio chung.
 pub(crate) fn mo_tep_thuong(p: &Path) -> io::Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    #[cfg(any(target_os = "linux", target_os = "android"))]
-    const O_NONBLOCK: i32 = 0o4000;
-    #[cfg(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    ))]
-    const O_NONBLOCK: i32 = 0x0004;
-    fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(O_NONBLOCK)
-        .open(p)
+    vis_core::host::fsio::mo_doc_an_toan(p)
 }
 
-#[cfg(not(all(
-    unix,
-    any(
-        target_os = "linux",
-        target_os = "android",
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )
-)))]
-pub(crate) fn mo_tep_thuong(p: &Path) -> io::Result<fs::File> {
-    fs::File::open(p)
-}
-
-/// **ST-1053** — đọc trọn tệp có trần `max` byte: chỉ tệp thường (kiểm trước khi mở để
-/// FIFO không treo, kiểm lại trên handle chống đua), đọc `take(max+1)`.
+/// **ST-1053/ST-1234** — đọc trọn tệp có trần `max` byte qua fsio chung
+/// (`O_NONBLOCK` + kiểm tệp thường/cỡ/trần trên handle), giữ nguyên thông điệp lỗi cũ.
 pub(crate) fn doc_tong_co_tran(p: &Path, max: u64) -> Result<Vec<u8>, String> {
     let md = fs::metadata(p).map_err(|e| format!("không đọc metadata `{}`: {e}", p.display()))?;
     if !md.is_file() {
         return Err(format!("`{}` không phải tệp thường", p.display()));
     }
-    let f = mo_tep_thuong(p).map_err(|e| format!("không đọc `{}`: {e}", p.display()))?;
-    if !f.metadata().map(|m| m.is_file()).unwrap_or(false) {
-        return Err(format!("`{}` không phải tệp thường", p.display()));
-    }
-    let mut b = Vec::new();
-    f.take(max.saturating_add(1))
-        .read_to_end(&mut b)
-        .map_err(|e| format!("không đọc `{}`: {e}", p.display()))?;
-    if b.len() as u64 > max {
+    if md.len() > max {
         return Err(format!("`{}` vượt quá giới hạn {max} byte", p.display()));
     }
-    Ok(b)
+    vis_core::host::fsio::doc_tep_thuong_co_tran(p, max, false).map_err(|e| {
+        if e.kind() == io::ErrorKind::InvalidData {
+            let msg = e.to_string();
+            if msg == "không phải tệp thường" {
+                return format!("`{}` không phải tệp thường", p.display());
+            }
+            if msg.starts_with("vượt trần ") {
+                return format!("`{}` vượt quá giới hạn {max} byte", p.display());
+            }
+        }
+        format!("không đọc `{}`: {e}", p.display())
+    })
 }
 
 /// **ST-1054** — đọc chuỗi UTF-8 có trần qua [`doc_tong_co_tran`].

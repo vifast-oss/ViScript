@@ -734,60 +734,15 @@ pub fn khoa_thanh_toml(khoa: &Khoa) -> String {
     s
 }
 
-/// Ghi `vis.lock` nguyên tử (tệp tạm cạnh đích + `rename`).
+/// Ghi `vis.lock` nguyên tử qua helper fsio chung (tmp `create_new` + fsync + rename + fsync cha).
 pub fn ghi_lock(duong: &Path, khoa: &Khoa) -> Result<(), String> {
     let text = khoa_thanh_toml(khoa);
-    let dir = duong.parent().unwrap_or_else(|| Path::new("."));
-    std::fs::create_dir_all(dir)
-        .map_err(|e| format!("không tạo được thư mục `{}`: {e}", dir.display()))?;
-    let ten = duong
-        .file_name()
-        .map(|s| s.to_string_lossy().to_string())
-        .unwrap_or_else(|| "vis.lock".to_string());
-    use std::io::Write;
-    let mut tmp = dir.join(format!(".{ten}.tmp-{}", std::process::id()));
-    let mut file = {
-        let mut f = None;
-        for thu in 0..8 {
-            let cand = if thu == 0 {
-                tmp.clone()
-            } else {
-                dir.join(format!(".{ten}.tmp-{}-{thu}", std::process::id()))
-            };
-            match std::fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&cand)
-            {
-                Ok(m) => {
-                    tmp = cand;
-                    f = Some(m);
-                    break;
-                }
-                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-                Err(e) => return Err(format!("lỗi tạo `{}`: {e}", cand.display())),
-            }
-        }
-        f.ok_or_else(|| format!("không tạo được tệp tạm cho `{}` sau 8 lần", duong.display()))?
-    };
-    if let Err(e) = file
-        .write_all(text.as_bytes())
-        .and_then(|_| file.sync_all())
-    {
-        drop(file);
-        let _ = std::fs::remove_file(&tmp);
-        return Err(format!("lỗi ghi `{}`: {e}", tmp.display()));
+    if let Some(dir) = duong.parent().filter(|p| !p.as_os_str().is_empty()) {
+        std::fs::create_dir_all(dir)
+            .map_err(|e| format!("không tạo được thư mục `{}`: {e}", dir.display()))?;
     }
-    drop(file);
-    std::fs::rename(&tmp, duong).map_err(|e| {
-        let _ = std::fs::remove_file(&tmp);
-        format!("lỗi đổi tên `{}`: {e}", duong.display())
-    })?;
-    // **ST-1030**: fsync thư mục cha best-effort sau rename.
-    if let Ok(d) = std::fs::File::open(dir) {
-        let _ = d.sync_all();
-    }
-    Ok(())
+    vis_core::host::fsio::ghi_tep_atomic(duong, text.as_bytes(), true)
+        .map_err(|e| format!("lỗi ghi `{}`: {e}", duong.display()))
 }
 
 /// Băm SHA-256 nội dung `vis.toml` sau khi chuẩn hoá CRLF→LF.

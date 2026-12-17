@@ -8,7 +8,7 @@
 
 use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::{self, Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 #[cfg(any(target_os = "linux", target_os = "android"))]
@@ -150,6 +150,130 @@ pub fn doc_chuoi_thuong_co_tran(p: &Path, max: u64, tu_choi_symlink: bool) -> io
     })
 }
 
+/// Mở tệp ghi/append an toàn: tạo mới nếu vắng, `truncate` khi `append=false`, chặn treo FIFO
+/// bằng `O_NONBLOCK` trên Unix và từ chối handle không phải tệp thường (`InvalidData`).
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+pub fn mo_ghi_an_toan(p: &Path, append: bool) -> io::Result<File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let mut o = OpenOptions::new();
+    if append {
+        o.append(true).create(true);
+    } else {
+        o.write(true).create(true).truncate(true);
+    }
+    let f = o.custom_flags(O_NONBLOCK).open(p)?;
+    if !f.metadata()?.file_type().is_file() {
+        return Err(loi_khong_thuong());
+    }
+    Ok(f)
+}
+
+#[cfg(not(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+)))]
+pub fn mo_ghi_an_toan(p: &Path, append: bool) -> io::Result<File> {
+    let mut o = OpenOptions::new();
+    if append {
+        o.append(true).create(true);
+    } else {
+        o.write(true).create(true).truncate(true);
+    }
+    let f = o.open(p)?;
+    if !f.metadata()?.file_type().is_file() {
+        return Err(loi_khong_thuong());
+    }
+    Ok(f)
+}
+
+/// Ghi tệp mới độc quyền (`create_new`) + `sync_all`, tuỳ chọn quyền tệp mới trên Unix.
+/// Lỗi ghi dọn chính tệp vừa tạo trước khi trả lỗi.
+pub fn ghi_tep_moi_voi_quyen(p: &Path, bytes: &[u8], quyen_moi: Option<u32>) -> io::Result<()> {
+    let mut opts = OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    if let Some(m) = quyen_moi {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(m);
+    }
+    #[cfg(not(unix))]
+    let _ = quyen_moi;
+    let mut f = opts.open(p)?;
+    if let Err(e) = f.write_all(bytes).and_then(|_| f.sync_all()) {
+        drop(f);
+        don_tmp(p);
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// Ghi tệp mới độc quyền (`create_new`) + `sync_all`; dùng cho staging bất biến.
+pub fn ghi_tep_moi_co_sync(p: &Path, bytes: &[u8]) -> io::Result<()> {
+    ghi_tep_moi_voi_quyen(p, bytes, None)
+}
+
+/// Ghi `data` vào tệp tạm mới toanh (`create_new`, thử tối đa 8 tên
+/// `.{ten}.tmp-{pid}-{nano}-{thu}`) trong `dir`, `sync_all`, trả đường dẫn để caller tự đổi tên.
+/// `mode` chỉ áp lúc mở trên Unix.
+pub fn tao_tep_tam_moi(dir: &Path, ten: &str, data: &[u8], mode: u32) -> io::Result<PathBuf> {
+    let nano = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut loi_cuoi = None;
+    for thu in 0..8u32 {
+        let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
+        match ghi_tep_moi_voi_quyen(&cand, data, Some(mode)) {
+            Ok(()) => return Ok(cand),
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => loi_cuoi = Some(e),
+            Err(e) => return Err(e),
+        }
+    }
+    Err(loi_cuoi.unwrap_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::AlreadyExists,
+            "không tạo được tệp tạm sau 8 lần",
+        )
+    }))
+}
+
+/// Fsync thư mục cha của `p` best-effort (Unix mở thư mục + `sync_all`; nền khác no-op).
+pub fn dong_bo_cha(p: &Path) {
+    #[cfg(unix)]
+    {
+        let cha = match p.parent() {
+            Some(d) if !d.as_os_str().is_empty() => d,
+            _ => Path::new("."),
+        };
+        if let Ok(f) = File::open(cha) {
+            let _ = f.sync_all();
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = p;
+}
+
 /// Dọn tệp tạm trên Windows: nếu bị read-only thì gỡ cờ readonly rồi thử lại.
 #[cfg(windows)]
 fn don_tmp(p: &Path) {
@@ -174,9 +298,24 @@ fn don_tmp(p: &Path) {
 
 /// Ghi đè tệp nguyên tử: tệp tạm `create_new` cùng thư mục (thử tối đa 8 tên), ghi +
 /// `sync_all`, giữ quyền của đích cũ nếu có (mask `0o777` trên Unix), `rename` rồi (tuỳ
-/// `dong_bo_cha`) fsync thư mục cha. Không đi theo symlink tại chính đường dẫn tệp tạm; lỗi
+/// `bat_dong_bo`) fsync thư mục cha. Không đi theo symlink tại chính đường dẫn tệp tạm; lỗi
 /// dọn tệp tạm trước khi trả.
-pub fn ghi_tep_atomic(dest: &Path, data: &[u8], dong_bo_cha: bool) -> io::Result<()> {
+pub fn ghi_tep_atomic(dest: &Path, data: &[u8], bat_dong_bo: bool) -> io::Result<()> {
+    ghi_tep_atomic_voi_quyen(dest, data, None, false, bat_dong_bo)
+}
+
+/// Như [`ghi_tep_atomic`] nhưng có tuỳ chọn cho cache/artifact:
+/// - `quyen_moi`: `Some(mode)` ⇒ tệp mới luôn mang quyền `mode` (Unix) thay vì giữ quyền đích cũ;
+/// - `tu_choi_dich_symlink`: đích tồn tại phải là tệp thường không-symlink (kiểm cả trước khi ghi
+///   tệp tạm lẫn ngay trước `rename`), nền Windows có fallback gỡ đích thường khi `rename` từ chối;
+/// - `bat_dong_bo`: fsync thư mục cha sau `rename`.
+pub fn ghi_tep_atomic_voi_quyen(
+    dest: &Path,
+    data: &[u8],
+    quyen_moi: Option<u32>,
+    tu_choi_dich_symlink: bool,
+    bat_dong_bo: bool,
+) -> io::Result<()> {
     let dir = dest
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -185,7 +324,20 @@ pub fn ghi_tep_atomic(dest: &Path, data: &[u8], dong_bo_cha: bool) -> io::Result
         .file_name()
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_else(|| "tep".to_string());
-    let quyen_cu = fs::metadata(dest).ok().map(|m| m.permissions());
+    let quyen_cu = if tu_choi_dich_symlink {
+        match fs::symlink_metadata(dest) {
+            Ok(m) if m.file_type().is_symlink() || !m.is_file() => {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "đích không phải tệp thường",
+                ));
+            }
+            Ok(m) => Some(m.permissions()),
+            Err(_) => None,
+        }
+    } else {
+        fs::metadata(dest).ok().map(|m| m.permissions())
+    };
     let nano = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
@@ -193,7 +345,14 @@ pub fn ghi_tep_atomic(dest: &Path, data: &[u8], dong_bo_cha: bool) -> io::Result
     let mut tmp = None;
     for thu in 0..8u32 {
         let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
-        match OpenOptions::new().write(true).create_new(true).open(&cand) {
+        let mut opts = OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        if let Some(m) = quyen_moi {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(m);
+        }
+        match opts.open(&cand) {
             Ok(mut f) => {
                 let kq = f.write_all(data).and_then(|_| f.sync_all());
                 drop(f);
@@ -201,18 +360,20 @@ pub fn ghi_tep_atomic(dest: &Path, data: &[u8], dong_bo_cha: bool) -> io::Result
                     don_tmp(&cand);
                     return Err(io::Error::new(e.kind(), format!("ghi tệp tạm: {e}")));
                 }
-                if let Some(q) = quyen_cu.clone() {
-                    #[cfg(unix)]
-                    {
-                        use std::os::unix::fs::PermissionsExt;
-                        let _ = fs::set_permissions(
-                            &cand,
-                            fs::Permissions::from_mode(q.mode() & 0o777),
-                        );
-                    }
-                    #[cfg(not(unix))]
-                    {
-                        let _ = fs::set_permissions(&cand, q);
+                if quyen_moi.is_none() {
+                    if let Some(q) = quyen_cu.clone() {
+                        #[cfg(unix)]
+                        {
+                            use std::os::unix::fs::PermissionsExt;
+                            let _ = fs::set_permissions(
+                                &cand,
+                                fs::Permissions::from_mode(q.mode() & 0o777),
+                            );
+                        }
+                        #[cfg(not(unix))]
+                        {
+                            let _ = fs::set_permissions(&cand, q);
+                        }
                     }
                 }
                 tmp = Some(cand);
@@ -230,14 +391,40 @@ pub fn ghi_tep_atomic(dest: &Path, data: &[u8], dong_bo_cha: bool) -> io::Result
             "không tạo được tệp tạm sau 8 lần",
         ));
     };
-    if let Err(e) = fs::rename(&tmp, dest) {
-        don_tmp(&tmp);
-        return Err(io::Error::new(e.kind(), format!("đổi tên: {e}")));
-    }
-    if dong_bo_cha {
-        if let Ok(d) = File::open(dir) {
-            let _ = d.sync_all();
+    if tu_choi_dich_symlink {
+        if let Ok(m) = fs::symlink_metadata(dest) {
+            if m.file_type().is_symlink() || !m.is_file() {
+                don_tmp(&tmp);
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "đích không phải tệp thường",
+                ));
+            }
         }
+    }
+    if let Err(e) = fs::rename(&tmp, dest) {
+        #[cfg(windows)]
+        let mut da_doi = false;
+        #[cfg(not(windows))]
+        let da_doi = false;
+        #[cfg(windows)]
+        {
+            // Windows: `rename` từ chối ghi đè đích tồn tại. Chỉ gỡ đích khi nó vẫn là file
+            // thường không-symlink tại thời điểm kiểm tra lại.
+            let ghi_de_duoc = fs::symlink_metadata(dest)
+                .map(|m| m.is_file() && !m.file_type().is_symlink())
+                .unwrap_or(false);
+            if ghi_de_duoc && fs::remove_file(dest).is_ok() && fs::rename(&tmp, dest).is_ok() {
+                da_doi = true;
+            }
+        }
+        if !da_doi {
+            don_tmp(&tmp);
+            return Err(io::Error::new(e.kind(), format!("đổi tên: {e}")));
+        }
+    }
+    if bat_dong_bo {
+        dong_bo_cha(dest);
     }
     Ok(())
 }
@@ -491,6 +678,66 @@ mod tests {
         assert!(e.contains("VS0706") && e.contains("đang bị khoá"), "{e}");
         drop(g);
         let _g2 = khoa_tep(&p, Duration::ZERO).unwrap();
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn mo_ghi_an_toan_tao_truncate_append_va_ghi_moi_doc_quyen() {
+        let d = std::env::temp_dir().join(format!("vis-core-fsio-write-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        let p = d.join("tep");
+        {
+            let mut f = mo_ghi_an_toan(&p, false).unwrap();
+            f.write_all(b"mot").unwrap();
+        }
+        {
+            let mut f = mo_ghi_an_toan(&p, true).unwrap();
+            f.write_all(b"hai").unwrap();
+        }
+        assert_eq!(fs::read(&p).unwrap(), b"mothai");
+        {
+            let mut f = mo_ghi_an_toan(&p, false).unwrap();
+            f.write_all(b"ba").unwrap();
+        }
+        assert_eq!(fs::read(&p).unwrap(), b"ba");
+        let moi = d.join("moi");
+        ghi_tep_moi_co_sync(&moi, b"x").unwrap();
+        assert_eq!(fs::read(&moi).unwrap(), b"x");
+        assert!(ghi_tep_moi_co_sync(&moi, b"y").is_err());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let quyen = d.join("quyen");
+            ghi_tep_moi_voi_quyen(&quyen, b"q", Some(0o600)).unwrap();
+            let m = fs::symlink_metadata(&quyen).unwrap();
+            assert_eq!(m.permissions().mode() & 0o777, 0o600);
+            let tam = tao_tep_tam_moi(&d, "x", b"abc", 0o755).unwrap();
+            let mt = fs::symlink_metadata(&tam).unwrap();
+            assert!(mt.is_file() && !mt.file_type().is_symlink());
+            assert_eq!(mt.permissions().mode() & 0o777, 0o755);
+            assert_eq!(fs::read(&tam).unwrap(), b"abc");
+            // Đích symlink bị từ chối và nạn nhân nguyên vẹn.
+            let nan = d.join("nan");
+            fs::write(&nan, b"giu").unwrap();
+            let link = d.join("link");
+            std::os::unix::fs::symlink(&nan, &link).unwrap();
+            assert!(ghi_tep_atomic_voi_quyen(&link, b"moi", Some(0o600), true, true).is_err());
+            assert_eq!(fs::read(&nan).unwrap(), b"giu");
+            assert!(fs::symlink_metadata(&link)
+                .unwrap()
+                .file_type()
+                .is_symlink());
+            // Quyền mới 0600 thay vì giữ quyền đích cũ.
+            let tep = d.join("tep2");
+            fs::write(&tep, b"cu").unwrap();
+            ghi_tep_atomic_voi_quyen(&tep, b"moi", Some(0o600), true, true).unwrap();
+            assert_eq!(fs::read(&tep).unwrap(), b"moi");
+            assert_eq!(
+                fs::symlink_metadata(&tep).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+        }
         let _ = fs::remove_dir_all(&d);
     }
 

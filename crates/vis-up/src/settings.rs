@@ -73,16 +73,15 @@ impl Settings {
         parse_settings(&content)
     }
 
-    /// Ghi settings nguyên tử.
+    /// Ghi settings nguyên tử qua helper fsio chung (tmp `create_new` + fsync + rename + fsync cha).
     pub fn save(&self, path: &Path) -> Result<(), String> {
-        if let Some(parent) = path.parent() {
+        if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
             std::fs::create_dir_all(parent)
                 .map_err(|e| format!("visup: không tạo được `{}`: {e}", parent.display()))?;
         }
-        let dir = path.parent().unwrap_or_else(|| Path::new("."));
         let content = self.to_toml();
-        let tmp = ghi_tmp_create_new(dir, "settings.toml", content.as_bytes(), 0o666)?;
-        atomic_rename(&tmp, path)
+        vis_core::host::fsio::ghi_tep_atomic(path, content.as_bytes(), true)
+            .map_err(|e| format!("visup: không ghi được `{}`: {e}", path.display()))
     }
 
     /// Serialize ra TOML tối giản.
@@ -118,50 +117,17 @@ pub fn settings_path(home: &Path) -> PathBuf {
     home.join("settings.toml")
 }
 
-/// **ST-939** — ghi `data` vào tệp tmp **mới toanh** (`create_new`, không bao giờ theo
-/// symlink trồng trước) trong `dir`, sync trước khi trả đường dẫn để caller rename.
-/// Thử tối đa 8 tên `.{ten}.tmp-{pid}-{nano}-{thu}`; `mode` chỉ áp lúc mở trên Unix.
+/// **ST-939/ST-1234** — ghi `data` vào tệp tmp **mới toanh** (`create_new` + `sync_all`,
+/// không bao giờ theo symlink trồng trước) trong `dir` qua helper fsio chung; trả đường dẫn
+/// để caller tự đổi tên.
 pub(crate) fn ghi_tmp_create_new(
     dir: &Path,
     ten: &str,
     data: &[u8],
     mode: u32,
 ) -> Result<PathBuf, String> {
-    use std::io::Write;
-    #[cfg(not(unix))]
-    let _ = mode;
-    let nano = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    for thu in 0..8u32 {
-        let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
-        let mut opts = std::fs::OpenOptions::new();
-        opts.write(true).create_new(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            opts.mode(mode);
-        }
-        match opts.open(&cand) {
-            Ok(mut f) => {
-                let kq = f.write_all(data).and_then(|_| f.sync_all());
-                drop(f);
-                return match kq {
-                    Ok(()) => Ok(cand),
-                    Err(e) => {
-                        let _ = std::fs::remove_file(&cand);
-                        Err(format!("visup: không ghi được `{}`: {e}", cand.display()))
-                    }
-                };
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(format!("visup: không tạo được `{}`: {e}", cand.display())),
-        }
-    }
-    Err(format!(
-        "visup: không tạo được tệp tạm cho `{ten}` sau 8 lần"
-    ))
+    vis_core::host::fsio::tao_tep_tam_moi(dir, ten, data, mode)
+        .map_err(|e| format!("visup: không tạo được tệp tạm cho `{ten}`: {e}"))
 }
 
 fn quote_toml(s: &str) -> String {
@@ -346,49 +312,6 @@ fn parse_settings(content: &str) -> Result<Settings, String> {
         }
     }
     Ok(st)
-}
-
-/// **ST-1019** — fsync thư mục cha best-effort sau rename/copy (bền tên qua mất điện).
-fn dong_bo_cha(dst: &Path) {
-    if let Some(dir) = dst.parent().filter(|p| !p.as_os_str().is_empty()) {
-        if let Ok(d) = std::fs::File::open(dir) {
-            let _ = d.sync_all();
-        }
-    }
-}
-
-fn atomic_rename(tmp: &Path, dst: &Path) -> Result<(), String> {
-    // A2 (ST-403d): thử rename trước (Unix nguyên tử, không tạo cửa sổ mất tệp).
-    if std::fs::rename(tmp, dst).is_ok() {
-        dong_bo_cha(dst);
-        return Ok(());
-    }
-    // Windows: rename có thể thất bại nếu đích tồn tại.
-    if dst.exists() {
-        let _ = std::fs::remove_file(dst);
-    }
-    match std::fs::rename(tmp, dst) {
-        Ok(()) => {
-            dong_bo_cha(dst);
-            Ok(())
-        }
-        Err(e) => {
-            // Fallback: copy + sync + remove tmp
-            std::fs::copy(tmp, dst).map_err(|e2| {
-                format!(
-                    "visup: không đổi tên `{}` -> `{}`: {e}; copy fallback: {e2}",
-                    tmp.display(),
-                    dst.display()
-                )
-            })?;
-            if let Ok(f) = std::fs::File::open(dst) {
-                let _ = f.sync_all();
-            }
-            dong_bo_cha(dst);
-            let _ = std::fs::remove_file(tmp);
-            Ok(())
-        }
-    }
 }
 
 #[cfg(test)]

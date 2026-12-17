@@ -357,70 +357,9 @@ pub fn luu_co_phi(
         return false;
     };
     let pc = dir_c.join(ten);
-    // **ST-930**: đích tồn tại phải là file thường — symlink/thư mục/FIFO/thiết bị đều từ chối
-    // (fail-soft: caller biên dịch lại từ nguồn). Gộp kiểm tra lstat một lần.
-    if let Ok(m) = std::fs::symlink_metadata(&pc) {
-        if m.file_type().is_symlink() || !m.is_file() {
-            return false;
-        }
-    }
-    let nano = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let mut file = None;
-    let mut tmp = PathBuf::new();
-    for thu in 0..8u32 {
-        let cand = dir_c.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
-        let mut opts = std::fs::OpenOptions::new();
-        opts.write(true).create_new(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            opts.mode(0o600);
-        }
-        match opts.open(&cand) {
-            Ok(f) => {
-                tmp = cand;
-                file = Some(f);
-                break;
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(_) => return false,
-        }
-    }
-    let Some(mut f) = file else {
-        return false;
-    };
-    use std::io::Write;
-    if f.write_all(&bytes).and_then(|_| f.sync_all()).is_err() {
-        drop(f);
-        let _ = std::fs::remove_file(&tmp);
-        return false;
-    }
-    drop(f);
-    if la_symlink(&pc) {
-        let _ = std::fs::remove_file(&tmp);
-        return false;
-    }
-    if std::fs::rename(&tmp, &pc).is_err() {
-        // Windows: `rename` từ chối ghi đè đích tồn tại. Chỉ gỡ đích khi nó vẫn là file
-        // thường không-symlink tại thời điểm kiểm tra lại; gỡ symlink bằng remove_file chỉ
-        // xoá chính link nên đua đổi thành symlink cũng an toàn.
-        let ghi_de_duoc = std::fs::symlink_metadata(&pc)
-            .map(|m| m.is_file() && !m.file_type().is_symlink())
-            .unwrap_or(false);
-        if !(ghi_de_duoc && std::fs::remove_file(&pc).is_ok() && std::fs::rename(&tmp, &pc).is_ok())
-        {
-            let _ = std::fs::remove_file(&tmp);
-            return false;
-        }
-    }
-    #[cfg(unix)]
-    if let Ok(d) = std::fs::File::open(&dir_c) {
-        let _ = d.sync_all();
-    }
-    true
+    // **ST-930/ST-1234**: đích tồn tại phải là file thường không-symlink; tệp mới luôn 0600;
+    // kiểm lại dest ngay trước rename; tmp `create_new` retry 8 tên + sync + fsync cha.
+    vis_core::host::fsio::ghi_tep_atomic_voi_quyen(&pc, &bytes, Some(0o600), true, true).is_ok()
 }
 
 /// Xoá toàn bộ cache; trả số tệp đã xoá.

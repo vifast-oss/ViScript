@@ -245,21 +245,8 @@ fn thu_muc_driver() -> Result<ThuMucDriver> {
     let guard = ThuMucDriver(d);
     for (ten, noi_dung) in [("driver.mjs", DRIVER_MJS), ("driver.py", DRIVER_PY)] {
         let p = guard.duong().join(ten);
-        let mut opts = fs::OpenOptions::new();
-        opts.write(true).create_new(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            opts.mode(0o600);
-        }
-        {
-            use std::io::Write;
-            let mut f = opts
-                .open(&p)
-                .map_err(|e| Error::io(format!("không ghi được driver `{}`: {e}", p.display())))?;
-            f.write_all(noi_dung.as_bytes())
-                .map_err(|e| Error::io(format!("không ghi được driver `{}`: {e}", p.display())))?;
-        }
+        vis_core::host::fsio::ghi_tep_moi_voi_quyen(&p, noi_dung.as_bytes(), Some(0o600))
+            .map_err(|e| Error::io(format!("không ghi được driver `{}`: {e}", p.display())))?;
     }
     Ok(guard)
 }

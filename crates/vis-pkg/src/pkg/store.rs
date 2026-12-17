@@ -394,17 +394,10 @@ pub fn ghi_kho_atomic(g: &GoiNoiDung) -> Result<PathBuf, String> {
     ghi_kho_atomic2(g).map(|(p, _)| p)
 }
 
-/// **ST-1015** — ghi tệp mới độc quyền (`create_new`) + `sync_all` trước khi đóng;
+/// **ST-1015/ST-1234** — ghi tệp mới độc quyền (`create_new`) + `sync_all` qua fsio chung;
 /// dùng cho thư mục staging mới tạo của Global Store/vendor (chưa chmod).
 pub(super) fn ghi_file_sync(p: &Path, bytes: &[u8]) -> Result<(), String> {
-    use std::io::Write;
-    let mut f = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(p)
-        .map_err(|e| format!("lỗi ghi `{}`: {e}", p.display()))?;
-    f.write_all(bytes)
-        .and_then(|_| f.sync_all())
+    vis_core::host::fsio::ghi_tep_moi_co_sync(p, bytes)
         .map_err(|e| format!("lỗi ghi `{}`: {e}", p.display()))
 }
 

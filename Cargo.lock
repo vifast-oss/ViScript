@@ -941,6 +941,7 @@ dependencies = [
  "ring",
  "rustls",
  "sha2",
+ "vis-core",
  "webpki-roots",
 ]
 

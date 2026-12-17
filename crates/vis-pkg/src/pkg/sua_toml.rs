@@ -2,7 +2,6 @@
 //! **ST-880/ST-880b** — sửa `vis.toml` giữ nguyên phần còn lại (thêm/xoá mục trong
 //! `[dependencies]`/`[dev-dependencies]`) và ghi nguyên tử.
 
-use std::io::Write;
 use std::path::Path;
 
 use vis_loader::lock_meta::la_hex64;
@@ -398,53 +397,11 @@ pub fn xoa_phu_thuoc(src: &str, alias: &str) -> Result<(String, bool), String> {
 /// **ST-1003**: rename xong gọi `super::dong_bo_cha` (như ST-1002 ở `ghi_tmp_create_new`)
 /// để tên đích bền qua sự cố; lỗi fsync thư mục được helper nuốt (best-effort).
 pub fn ghi_atomic(p: &Path, bytes: &[u8]) -> Result<(), String> {
-    if let Some(d) = p.parent() {
+    if let Some(d) = p.parent().filter(|x| !x.as_os_str().is_empty()) {
         std::fs::create_dir_all(d).map_err(|e| format!("không tạo được `{}`: {e}", d.display()))?;
     }
-    let ten = p
-        .file_name()
-        .map(|s| s.to_string_lossy().to_string())
-        .unwrap_or_else(|| "vis.toml".to_string());
-    let pid = std::process::id();
-    let mut loi_cuoi: Option<std::io::Error> = None;
-    for i in 0..8u32 {
-        let stamp = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0);
-        let tmp = p.with_file_name(format!(".{ten}.tmp-{pid}-{stamp}-{i}"));
-        let mut f = match std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&tmp)
-        {
-            Ok(f) => f,
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-                loi_cuoi = Some(e);
-                continue;
-            }
-            Err(e) => return Err(format!("lỗi ghi `{}`: {e}", tmp.display())),
-        };
-        if let Err(e) = f.write_all(bytes).and_then(|_| f.sync_all()) {
-            drop(f);
-            let _ = std::fs::remove_file(&tmp);
-            return Err(format!("lỗi ghi `{}`: {e}", tmp.display()));
-        }
-        drop(f);
-        if let Err(e) = std::fs::rename(&tmp, p) {
-            let _ = std::fs::remove_file(&tmp);
-            return Err(format!("lỗi đổi tên `{}`: {e}", p.display()));
-        }
-        super::dong_bo_cha(p);
-        return Ok(());
-    }
-    Err(format!(
-        "lỗi tạo tệp tạm cho `{}`: {}",
-        p.display(),
-        loi_cuoi
-            .map(|e| e.to_string())
-            .unwrap_or_else(|| "đã thử 8 tên".to_string())
-    ))
+    vis_core::host::fsio::ghi_tep_atomic(p, bytes, true)
+        .map_err(|e| format!("lỗi ghi `{}`: {e}", p.display()))
 }
 
 /// Thêm/sửa phụ thuộc rồi kiểm lại cú pháp `vis.toml`.

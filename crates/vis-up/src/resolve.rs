@@ -97,26 +97,10 @@ fn ket_qua_tu_spec(home: &Path, spec: String, nguon: NguonChon) -> Result<KetQua
 
 /// Giải kênh toolchain: nếu `<home>/channels/<spec>` tồn tại, trả về nội dung đã trim.
 /// Có kiểm tra `kiem_spec` và trả về lỗi rõ ràng.
-/// **ST-1019** — đọc tệp nhỏ có trần (không symlink, tệp thường). Lỗi ⇒ `None`.
+/// **ST-1019/ST-1234** — đọc tệp nhỏ có trần (không symlink, tệp thường, `O_NONBLOCK`,
+/// kiểm handle + `take(max+1)`) qua helper fsio chung. Lỗi ⇒ `None`.
 fn doc_nho_gioi_han(p: &Path, max: u64) -> Option<String> {
-    use std::io::Read;
-    let md = std::fs::symlink_metadata(p).ok()?;
-    if !md.file_type().is_file() || md.len() > max {
-        return None;
-    }
-    // **ST-1124**: mở O_NONBLOCK + kiểm lại handle trước khi đọc.
-    let f = crate::archive::mo_tep_thuong(p).ok()?;
-    let md2 = f.metadata().ok()?;
-    if !md2.file_type().is_file() || md2.len() > max {
-        return None;
-    }
-    let mut out = String::new();
-    let mut take = f.take(max + 1);
-    take.read_to_string(&mut out).ok()?;
-    if out.len() as u64 > max {
-        return None;
-    }
-    Some(out)
+    vis_core::host::fsio::doc_chuoi_thuong_co_tran(p, max, true).ok()
 }
 
 pub fn giai_kenh(home: &Path, spec: &str) -> Result<String, String> {

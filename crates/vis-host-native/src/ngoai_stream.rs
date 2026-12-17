@@ -18,16 +18,10 @@ pub(crate) use vis_core::limits::PROC_OUT_MAX_BYTES as MAX_OUT;
 /// **ST-1042** — trần đọc tệp qua `fs.read`/`read_bytes`/`read_lines`/`read_raw` (16 MiB).
 pub(crate) use vis_core::limits::FS_READ_MAX_BYTES as MAX_DOC_FS;
 
-/// **ST-1042** — mở tệp thường an toàn (Unix dùng `O_NONBLOCK` để FIFO không treo trước
-/// khi `fstat` kịp từ chối; từ chối mọi loại không phải tệp thường).
-#[cfg(unix)]
+/// **ST-1042/ST-1234** — mở tệp thường an toàn qua fsio chung (`O_NONBLOCK` trên Unix +
+/// kiểm handle tệp thường, FIFO/thiết bị không treo).
 pub(crate) fn mo_tep_thuong(p: &str) -> std::io::Result<std::fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    let fl = rustix::fs::OFlags::NONBLOCK.bits() as i32;
-    let f = std::fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(fl)
-        .open(p)?;
+    let f = vis_core::host::fsio::mo_doc_an_toan(std::path::Path::new(p))?;
     if !f.metadata()?.file_type().is_file() {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
@@ -37,56 +31,10 @@ pub(crate) fn mo_tep_thuong(p: &str) -> std::io::Result<std::fs::File> {
     Ok(f)
 }
 
-#[cfg(not(unix))]
-pub(crate) fn mo_tep_thuong(p: &str) -> std::io::Result<std::fs::File> {
-    let f = std::fs::File::open(p)?;
-    if !f.metadata()?.file_type().is_file() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "không phải tệp thường",
-        ));
-    }
-    Ok(f)
-}
-
-/// **ST-1089** — mở tệp để ghi/append an toàn: Unix dùng `O_NONBLOCK` để FIFO/thư mục
-/// không treo trước khi kiểm, rồi từ chối mọi loại không phải tệp thường trên handle.
-#[cfg(unix)]
+/// **ST-1089/ST-1234** — mở tệp ghi/append an toàn qua fsio chung (`O_NONBLOCK` + kiểm
+/// handle tệp thường trên mọi nền).
 pub(crate) fn mo_tep_ghi_thuong(p: &str, append: bool) -> std::io::Result<std::fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    let fl = rustix::fs::OFlags::NONBLOCK.bits() as i32;
-    let mut o = std::fs::OpenOptions::new();
-    if append {
-        o.append(true).create(true);
-    } else {
-        o.write(true).create(true).truncate(true);
-    }
-    let f = o.custom_flags(fl).open(p)?;
-    if !f.metadata()?.file_type().is_file() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "không phải tệp thường",
-        ));
-    }
-    Ok(f)
-}
-
-#[cfg(not(unix))]
-pub(crate) fn mo_tep_ghi_thuong(p: &str, append: bool) -> std::io::Result<std::fs::File> {
-    let mut o = std::fs::OpenOptions::new();
-    if append {
-        o.append(true).create(true);
-    } else {
-        o.write(true).create(true).truncate(true);
-    }
-    let f = o.open(p)?;
-    if !f.metadata()?.file_type().is_file() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "không phải tệp thường",
-        ));
-    }
-    Ok(f)
+    vis_core::host::fsio::mo_ghi_an_toan(std::path::Path::new(p), append)
 }
 
 /// **ST-1042** — đọc từ handle đã mở có trần (`take(max+1)`) và kiểm tệp thường.
@@ -116,21 +64,14 @@ pub(crate) fn doc_tep_tu_file(f: &mut std::fs::File, max: usize) -> std::io::Res
     Ok(b)
 }
 
-/// **ST-1042** — đọc byte một đường dẫn có trần.
+/// **ST-1042/ST-1234** — đọc byte một đường dẫn có trần qua helper fsio chung.
 pub(crate) fn doc_duong_dan(p: &str, max: usize) -> std::io::Result<Vec<u8>> {
-    let mut f = mo_tep_thuong(p)?;
-    doc_tep_tu_file(&mut f, max)
+    vis_core::host::fsio::doc_tep_thuong_co_tran(std::path::Path::new(p), max as u64, false)
 }
 
-/// **ST-1042** — đọc chuỗi UTF-8 một đường dẫn có trần.
+/// **ST-1042/ST-1234** — đọc chuỗi UTF-8 một đường dẫn có trần qua helper fsio chung.
 pub(crate) fn doc_chuoi_duong_dan(p: &str, max: usize) -> std::io::Result<String> {
-    let b = doc_duong_dan(p, max)?;
-    String::from_utf8(b).map_err(|_| {
-        std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "stream did not contain valid UTF-8",
-        )
-    })
+    vis_core::host::fsio::doc_chuoi_thuong_co_tran(std::path::Path::new(p), max as u64, false)
 }
 
 /// Kết quả một luồng đọc ống ngoài: `(byte đã đọc tối đa trần, có vượt trần không)`.

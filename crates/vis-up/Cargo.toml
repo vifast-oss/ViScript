@@ -18,6 +18,7 @@ default = []
 net-sig = ["dep:ring", "dep:rustls", "dep:webpki-roots"]
 
 [dependencies]
+vis-core = { path = "../vis-core" }
 sha2 = { workspace = true }
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 ring = { workspace = true, optional = true }
