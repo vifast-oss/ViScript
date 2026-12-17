@@ -184,7 +184,7 @@ fn main():
 - **`:memory:`** luôn được phép; **tệp DB** bị **strict-caps** từ chối (trap `VS0604`) vì
   SQLite mở thêm journal/WAL/temp mà chưa có bằng chứng kiểm soát I/O. Khi học/ETL cục bộ,
   chạy `--no-strict-caps`; đừng hứa rằng chỉ cần khai `cap[Dir]` là mở được tệp DB.
-- `open_with(path, read_only, busy_timeout_ms)` cho chế độ chỉ đọc và chờ khóa.
+- `open_with(path, create, busy_timeout_ms)` mở tệp DB với tùy chọn tạo mới (`create=true`: mở/tạo; `create=false`: mở DB đã tồn tại, không tạo mới) và thời gian chờ khóa (`busy_timeout_ms`). Chế độ chỉ đọc chuyên biệt không phải API của `open_with`.
 - `--sqlite-debug` in banner phiên bản SQLite + thông điệp thô; `--explain-perms` báo rò
   connection khi kết thúc phiên.
 - Sandbox/authorizer chặn `ATTACH`/`VACUUM INTO` ra ngoài phạm vi; xem

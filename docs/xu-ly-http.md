@@ -137,7 +137,7 @@ fn main(net: cap[Net] @ "127.0.0.1"):
 - Lỗi mạng/timeout/JSON là `Err` dữ liệu; thiếu `cap[Net]` là trap `VS0604`; sai kiểu tham số là lỗi tĩnh `VS0501`/`VS0412`.
 - `http://` chỉ được dùng với loopback (`localhost`, `127.0.0.0/8`, `::1`); `https://` yêu cầu `cap[Net]` đúng host. URL chứa CR/LF bị từ chối.
 - Giới hạn phản hồi: thân phản hồi tối đa 8 MiB, phần header tối đa 64 KiB; timeout là hạn thời gian chung của một lời gọi.
-- Trong frame `async`, các hàm `get`/`head`/`get_json` được hỗ trợ; `get_resp`/`request` và các hàm có thân chưa được hỗ trợ (trả `Err`, không chuyển sang thực thi blocking).
+- Trong frame `async`, các lời gọi HTTP client (`get`/`head`/`get_json`/`get_resp`/`request` và các phương thức có thân) được thực thi hợp tác trên reactor; `time.sleep_ms` cũng nhường lịch hợp tác trong ngữ cảnh frame.
 
 ```python
 use std/http
@@ -202,7 +202,7 @@ Với máy chủ luôn trả `503` (hoặc cổng chưa mở), chương trình i
 
 - **`get_resp_timeout` trả `Ok` cho cả 4xx/5xx**, nên cần tự kiểm tra `status`; trong khi `get`/`get_timeout` coi mọi mã ngoài 2xx là `Err` và không cho biết mã cụ thể.
 - **Timeout là hạn của từng lượt**, không phải tổng thời gian; tổng xấu nhất xấp xỉ `số lượt × timeout + tổng backoff`. Nên đặt trần riêng nếu API chậm.
-- **Trong frame async**: `get_resp`/`request` chưa được hỗ trợ (trả `Err`), nên mẫu retry kiểu này chỉ dùng ngoài async hoặc dùng `get_timeout`; không dùng `sleep_ms` để chờ trong worker (hàm này trả `Err` trong ngữ cảnh đó).
+- **Trong frame async**: `get_resp`/`request` và `time.sleep_ms` đều được hỗ trợ theo cơ chế hợp tác (không chặn worker). Vẫn nên đặt timeout/trần tổng phù hợp vì đây là chờ mạng thực.
 - **Không thử lại mù quáng** khi handler có tác dụng phụ (thanh toán, gửi thư). Khóa idempotency ở header `Idempotency-Key` phải do phía máy chủ hỗ trợ, không tự suy ra từ URL. Mẫu đầy đủ: [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md).
 
 ## Server HTTP
