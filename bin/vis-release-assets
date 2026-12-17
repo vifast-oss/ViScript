@@ -168,6 +168,55 @@ PYCK
     exit 2
   fi
   grep -q "net-sig" "$TD/bad.err" || { echo "vis-release-assets: self-test âm tính thiếu thông điệp net-sig" >&2; cat "$TD/bad.err" >&2; exit 2; }
+  # **ST-1264**: binary thật PE chỉ chứa literal format `(+embedded-key ` không phải khoá nhúng
+  # (phải PASS unsigned); có marker compile-time mới là khoá nhúng (phải bị chặn unsigned).
+  for MODE in literal marker; do
+    cp -r "$TD/stage" "$TD/stage-$MODE"
+    "$PYTHON" - "$TD/stage-$MODE" "$MODE" <<'PYMUT'
+import glob, hashlib, json, os, sys, zipfile
+stage, mode = sys.argv[1], sys.argv[2]
+wdir = os.path.join(stage, 'windows-x64')
+visup = glob.glob(os.path.join(wdir, 'visup-*-x86_64-pc-windows-msvc.exe'))[0]
+arc = glob.glob(os.path.join(wdir, 'vis-*-x86_64-pc-windows-msvc.zip'))[0]
+chp = glob.glob(os.path.join(wdir, 'channel-*.json'))[0]
+if mode == 'literal':
+    payload = b'MZ\x00\x00fake-unsigned-literal-only (+embedded-key 12345678\xe2\x80\xa6) (+net-sig)'
+else:
+    payload = b'MZ\x00\x00fake-embedded-key VISUP_EMBEDDED_KEY_PRESENT_V1 (+net-sig)'
+open(visup, 'wb').write(payload)
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+with zipfile.ZipFile(arc) as z:
+    members = {n: z.read(n) for n in z.namelist() if not n.endswith('/')}
+members['bin/visup.exe'] = payload
+sums = ''.join(f'{sha(members[n])}  {n}\n' for n in sorted(members) if n != 'SHA256SUMS')
+members['SHA256SUMS'] = sums.encode()
+with zipfile.ZipFile(arc, 'w', zipfile.ZIP_DEFLATED) as z:
+    for n in sorted(members):
+        zi = zipfile.ZipInfo(n, (1980, 1, 1, 0, 0, 0))
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        zi.create_system = 3
+        zi.external_attr = (0o755 if n.startswith('bin/') else 0o644) << 16
+        z.writestr(zi, members[n])
+ch = json.load(open(chp, encoding='utf-8'))
+target = 'x86_64-pc-windows-msvc'
+ab = open(arc, 'rb').read()
+ch['targets'][target]['vis']['sha256'] = sha(ab)
+ch['targets'][target]['vis']['size'] = len(ab)
+ch['targets'][target]['visup']['sha256'] = sha(payload)
+ch['targets'][target]['visup']['size'] = len(payload)
+open(chp, 'w', encoding='utf-8').write(json.dumps(ch, indent=2) + '\n')
+PYMUT
+  done
+  if ! "$0" --stage "$TD/stage-literal" --vsix "$VSIX_GEN" --out "$TD/out-literal" 2>"$TD/literal.err"; then
+    echo "vis-release-assets: self-test literal (+embedded-key) không phải khoá nhúng phải PASS unsigned" >&2
+    cat "$TD/literal.err" >&2; exit 2
+  fi
+  if "$0" --stage "$TD/stage-marker" --vsix "$VSIX_GEN" --out "$TD/out-marker" 2>"$TD/marker.err"; then
+    echo "vis-release-assets: self-test binary có marker khoá nhúng phải FAIL unsigned" >&2
+    exit 2
+  fi
+  grep -q "khoá nhúng" "$TD/marker.err" || { echo "vis-release-assets: self-test marker thiếu thông điệp khoá nhúng" >&2; cat "$TD/marker.err" >&2; exit 2; }
   # Ký ephemeral: seed CHỈ trong $TD (mktemp ngoài repo), không bao giờ vào cây repo.
   KEYF="$TD/sign.key"
   (umask 077; "$PYTHON" -c "import secrets,sys; open(sys.argv[1],'w').write(secrets.token_hex(32)+'\n')" "$KEYF")
