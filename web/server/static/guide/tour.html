@@ -59,7 +59,7 @@
 <ul>
   <li>Đọc và viết các chương trình ViScript cơ bản: biến, hàm, điều kiện, vòng lặp, danh sách, chuỗi và bản ghi.</li>
   <li>Hiểu cách ViScript biểu diễn dữ liệu có đơn vị, giá trị tuỳ chọn, kết quả có lỗi và dữ liệu có cấu trúc (enum, struct).</li>
-  <li>Nhận biết các cơ chế nâng cao ở mức nhập môn: closure, hàm bậc cao, <code>async</code>/<code>await</code>, trait, <code>dyn Trait</code> và kênh <code>chan</code>.</li>
+  <li>Nhận biết các cơ chế nâng cao ở mức nhập môn: closure, hàm bậc cao, <code>spawn</code>/<code>await</code>, trait, <code>dyn Trait</code> và kênh <code>chan</code>.</li>
   <li>Tự kiểm chứng chương trình bằng cách đối chiếu kết quả thực thi với kết quả mong đợi của từng bài.</li>
 </ul>
 
@@ -196,7 +196,7 @@
 <p>Kết quả mong đợi: <code>nhân với factor=3: [3, 6, 9, 12, 15, 18]</code>, <code>tổng (reduce + lambda): 21</code>, <code>tần suất An=3, Bình=2, Chi=1</code>.</p>
 <p><a href="../playground?lesson=closure-ham-bac-cao">Chạy bài này trên playground</a></p>
 
-<h2>Bài 20 - Bất đồng bộ với <code>async</code>/<code>await</code> (cấp độ 4/5)</h2>
+<h2>Bài 20 - Bất đồng bộ với <code>spawn</code>/<code>await</code> (cấp độ 4/5)</h2>
 <p><strong>Khái niệm trọng tâm:</strong> tạo tác vụ bằng <code>spawn</code> và chờ kết quả bằng <code>await</code>. Ví dụ là tính toán thuần (không có I/O) để người học quan sát luồng giá trị đi qua tác vụ và thứ tự chạy hợp tác theo FIFO.</p>
 <div class="pg-embed" data-lesson="bat-dong-bo-async"></div>
 <p>Kết quả mong đợi: <code>đã tạo 2 tác vụ</code>, <code>kết quả t1 = 10</code>, <code>tổng = 30</code>.</p>
