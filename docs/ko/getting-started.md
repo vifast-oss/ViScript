@@ -84,6 +84,7 @@ vis run hello.vis
 - **데이터/행위 모델:** 데이터는 `type`으로 선언하고, 행위는 `impl`을 통해 부여합니다. 클래스와 상속은 사용하지 않습니다.
 - **동시성:** `spawn`/`await`를 `chan` 채널과 함께 사용합니다.
 - **유니코드 식별자:** 변수 및 함수 이름에 한글 등 유니코드 문자를 사용할 수 있습니다.
+- **모듈 이름 공간:** 표준 라이브러리 모듈은 `std/*` 형식을 사용합니다(예: `use std/str`). 이전 점 표기(`std.str`)는 사용하지 않습니다.
 
 상호작용형 예제와 과제별 학습 자료는 투어(<https://viscript.vifast.org/guide/tour>)에서 확인할 수 있습니다.
 
@@ -121,7 +122,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 |---:|---|
 | `0` | 정상적으로 완료되었습니다. |
 | `1` | 진단 오류(check/compiler), `main`이 `Result.Err`를 반환, 테스트 실패, 또는 `fmt --check`가 형식화 필요를 감지한 경우. |
-| `2` | CLI 사용 오류(`run` 시 구문/타입 오류 포함). |
+| `2` | CLI 사용 오류(`run` 시 구문/타입 오류 포함) 또는 기능 거부(`VS0604`). |
 | `3` | 커널 샌드박스를 강제할 수 없는 경우(기능 거부는 `2`/`VS0604`). |
 | `4` | `--sandbox-check`가 LSM 상태를 읽을 수 없는 경우. |
 | `101` | 런타임 트랩(예: `assert` 실패, 0으로 나누기). |
@@ -138,7 +139,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 - **정수(`int`) 오버플로:** `vis check`는 통과하더라도 실행 시 오버플로가 `VS0507` 트랩(종료 코드 `101`)을 발생시킬 수 있습니다. 연산 전에 범위를 점검해야 합니다.
 - **`int | str` 형태의 유니언 타입 미지원:** `enum`/`dyn Trait`를 사용하거나 함수를 분리하십시오([`../han-che-ngon-ngu.md`](../han-che-ngon-ngu.md) 참조).
 - **`for` 순회의 범위:** `list`/`set`/`map`/`str`/`range`/`stream`(및 tuple)만 순회할 수 있습니다. `for i in n` 형태는 `VS0412`를 보고하므로 `for i in 0..n:`을 사용하십시오.
-- **macOS:** 3.2절의 참고 사항을 참조하십시오.
+- **macOS:** 3.1절/3.2절의 참고 사항을 참조하십시오.
 
 ## 8. 다음 참고 문서
 

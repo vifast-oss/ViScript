@@ -84,6 +84,7 @@ vis run hello.vis
 - **数据/行为模型：** 数据使用 `type` 声明，行为通过 `impl` 附加；语言不采用类与继承机制。
 - **并发模型：** 使用 `spawn` / `await` 与通道 `chan` 相结合的方式组织并发执行。
 - **Unicode 标识符：** 变量名与函数名可使用带声调的越南语等 Unicode 字符。
+- **模块命名空间：** 标准库模块使用 `std/*` 形式（例如 `use std/str`）；不要使用旧的点号形式 `std.str`。
 
 按任务组织的交互式教程与示例见：<https://viscript.vifast.org/guide/tour>。
 
@@ -121,7 +122,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 |---:|---|
 | `0` | 成功完成。 |
 | `1` | 存在诊断错误（check/编译器）、`main` 返回 `Result.Err`、测试失败，或 `fmt --check` 检测到需要格式化。 |
-| `2` | CLI 用法错误（包括 `run` 时的语法/类型错误）。 |
+| `2` | CLI 用法错误（包括 `run` 时的语法/类型错误）或能力拒绝（`VS0604`）。 |
 | `3` | 无法强制执行内核沙箱（能力拒绝情形为 `2` / `VS0604`）。 |
 | `4` | `--sandbox-check` 无法读取 LSM 状态。 |
 | `101` | 运行时陷阱（例如 `assert` 失败、除零）。 |
