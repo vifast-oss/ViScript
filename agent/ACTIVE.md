@@ -43,7 +43,7 @@
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
-- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 848 dòng (`crates/vis-host-native/src/async_net/mod.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `SO-NO = 0/246/0/5/1 = 252`.
+- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 883 dòng (`crates/vis-up/src/self_cmd.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 31`, `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `SO-NO = 0/246/0/5/1 = 252`.
 - **Khoá cache**: `0.9.0+v090-2026-12-18-0.9-arch-freeze-msgid-catalog-error-model`; cache v3 (`vifast-vis-cache-v3`), cache cũ tự vô hiệu (khoá 0.8.0 `d11ebfe4…` ghim `assert_ne` ở `crates/vis-loader/src/cache.rs`).
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)
