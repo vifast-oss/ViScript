@@ -770,3 +770,51 @@ fn references_xuyen_hai_tep_pub_pkg() {
     assert!(body.contains(&util_uri), "thiếu util: {body}");
     assert!(body.contains(&main_uri), "thiếu main: {body}");
 }
+
+/// **ST-1257** — rename/references phạm vi cục bộ không đổi tên trường sau dấu `.` (`p.x`).
+#[test]
+fn st1257_rename_references_khong_cham_truong_thanh_vien() {
+    let d = tmp("rename-field");
+    let f = d.join("a.vis");
+    let text = "type P:\n    x: int\n\nfn f(p: P):\n    let x = 1\n    print(p.x)\n    print(x)\n";
+    std::fs::write(&f, text).unwrap();
+    let uri = uri_file(&f);
+    let root_uri = uri_file(&d);
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&uri, text)),
+        khung(&rename_req(2, &uri, 4, 8, "y")),
+        khung(&refs_req(3, &uri, 4, 8)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(4)),
+            ("method", s("shutdown"))
+        ]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ren = frame_id(&out, 2);
+    assert!(
+        ren.contains("\"line\":4") && ren.contains("\"line\":6"),
+        "thiếu edit local: {ren}"
+    );
+    assert!(!ren.contains("\"line\":5"), "đã đổi p.x: {ren}");
+    assert!(!ren.contains("\"line\":1"), "đã đổi trường khai báo: {ren}");
+    let refs = frame_id(&out, 3);
+    assert!(
+        refs.contains("\"line\":4") && refs.contains("\"line\":6"),
+        "thiếu reference local: {refs}"
+    );
+    assert!(!refs.contains("\"line\":5"), "references chạm p.x: {refs}");
+    assert!(
+        !refs.contains("\"line\":1"),
+        "references chạm trường khai báo: {refs}"
+    );
+}

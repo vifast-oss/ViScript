@@ -402,7 +402,7 @@ pub fn run(args: &[String]) -> ExitCode {
                             None => gui!(jsonrpc::phan_hoi(&id, Value::none())),
                             Some(kq) => {
                                 let byte = vi_tri::byte_tu_vi_tri(&kq.text, line, ch);
-                                gui!(doi_ten::tra_loi_prepare(&kq, byte, &id));
+                                gui!(doi_ten::tra_loi_prepare(&kq, byte, mode_cua(&uri), &id));
                             }
                         }
                     }

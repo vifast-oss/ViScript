@@ -250,6 +250,16 @@ pub fn gom(hir: &Hir) -> Vec<DinhNghia> {
     out
 }
 
+/// **ST-1257** — token tại `span` có phải truy cập thành viên sau `.`/`?.` (không phải biến
+/// cục bộ trần)? Bỏ qua khoảng trắng ngay trước `.`; loại `..`/`..=` (range) vì có hai dấu chấm.
+pub(crate) fn la_truy_cap_thanh_vien(text: &str, span: Span) -> bool {
+    let truoc = text[..span.start].trim_end();
+    match truoc.strip_suffix('.') {
+        Some(s) => !s.ends_with('.'),
+        None => false,
+    }
+}
+
 /// Thu hẹp span khai báo về **đúng tên** (span HIR của `fn`/`type`/câu lệnh thường phủ cả khai
 /// báo; LSP client sẽ chọn cả khối nếu trả span rộng). Tìm lần xuất hiện đầu tiên của tên như một
 /// từ trọn vẹn trong span; không thấy ⇒ giữ span gốc.
@@ -292,7 +302,7 @@ fn vi_tri_trong_tep(
         }
         let sp = t.span;
         let ok = if let Some(fs) = fn_span {
-            fs.start <= sp.start && sp.end <= fs.end
+            fs.start <= sp.start && sp.end <= fs.end && !la_truy_cap_thanh_vien(text, sp)
         } else if let Some(h) = hir {
             !bi_che_khuat_cuc_bo(h, text, ten, sp)
         } else {
@@ -472,7 +482,9 @@ pub fn tra_loi_highlights(kq: &KetQua, byte: usize, mode: vis_syntax::Mode, id: 
             continue;
         }
         let ok = if let Some(fs) = pham_vi {
-            fs.start <= t.span.start && t.span.end <= fs.end
+            fs.start <= t.span.start
+                && t.span.end <= fs.end
+                && !la_truy_cap_thanh_vien(&kq.text, t.span)
         } else {
             !bi_che_khuat_cuc_bo(&kq.hir, &kq.text, ten, t.span)
         };

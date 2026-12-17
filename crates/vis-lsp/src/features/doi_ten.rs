@@ -49,7 +49,9 @@ fn sua_tep(
             continue;
         }
         let ok = if let Some(fs) = fn_span {
-            fs.start <= t.span.start && t.span.end <= fs.end
+            fs.start <= t.span.start
+                && t.span.end <= fs.end
+                && !super::dinh_nghia::la_truy_cap_thanh_vien(text, t.span)
         } else if let Some(h) = hir {
             !super::dinh_nghia::bi_che_khuat_cuc_bo(h, text, ten_cu, t.span)
         } else {
@@ -139,13 +141,20 @@ pub fn tra_loi_rename_ws(
 
 /// **ST-280**: `textDocument/prepareRename` — trả `{range, placeholder}` nếu từ tại con trỏ là
 /// định danh hợp lệ (không phải từ khoá), ngược lại `null`.
-pub fn tra_loi_prepare(kq: &KetQua, byte: usize, id: &Value) -> Vec<u8> {
+pub fn tra_loi_prepare(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Vec<u8> {
     let (start, end) = tu_tai(&kq.text, byte);
     if start == end {
         return phan_hoi(id, Value::none());
     }
     let ten = &kq.text[start..end];
     if !ten_hop_le(ten) {
+        return phan_hoi(id, Value::none());
+    }
+    let la_dinh_danh = lex(&kq.text, mode)
+        .tokens
+        .iter()
+        .any(|t| t.kind == Kind::Ident && t.span.start == start && t.span.end == end);
+    if !la_dinh_danh {
         return phan_hoi(id, Value::none());
     }
     let ((l0, c0), (l1, c1)) = khoang(&kq.text, Span::new(start, end));

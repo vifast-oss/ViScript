@@ -643,3 +643,49 @@ fn st1196_prepare_rename_discard_underscore_null() {
         r#"{"jsonrpc":"2.0","id":2,"result":null}"#
     );
 }
+
+/// **ST-1257** — `prepareRename` từ chối từ nằm trong chuỗi/chú thích (đồng bộ với rename).
+#[test]
+fn st1257_prepare_rename_chuoi_va_chu_thich_null() {
+    let text = "fn main():\n    print(\"hello\")\n    # hello\n";
+    for (line, ch) in [(1, 12), (2, 7)] {
+        let vao = format!(
+            "{}{}{}",
+            khung(&init()),
+            khung(&did_open(URI, text)),
+            khung(&prepare(2, URI, line, ch))
+        );
+        let (code, out, err) = chay(&vao);
+        assert_eq!(code, 0, "stderr: {err}");
+        assert_eq!(
+            frame_cuoi(&out),
+            r#"{"jsonrpc":"2.0","id":2,"result":null}"#,
+            "line {line} ch {ch} không phải Ident"
+        );
+    }
+}
+
+/// **ST-1257** — documentHighlight phạm vi cục bộ không chạm trường `.x` trong `p.x`.
+#[test]
+fn st1257_highlight_khong_cham_truong_thanh_vien() {
+    let nguon = "type P:\n    x: int\n\nfn f(p: P):\n    let x = 1\n    print(p.x)\n    print(x)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, nguon)),
+        khung(&highlight(2, URI, 4, 8))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let cuoi = frame_cuoi(&out);
+    assert_eq!(
+        cuoi.matches("\"kind\":1").count(),
+        2,
+        "chỉ 2 highlight: {cuoi}"
+    );
+    assert!(!cuoi.contains("\"line\":5"), "highlight chạm p.x: {cuoi}");
+    assert!(
+        !cuoi.contains("\"line\":1"),
+        "highlight chạm trường: {cuoi}"
+    );
+}
