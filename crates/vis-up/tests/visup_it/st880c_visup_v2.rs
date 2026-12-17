@@ -580,3 +580,72 @@ fn auto_install_proxy_tu_vis_toml() {
 
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// **ST-1264** — cache archive là symlink không được ghi xuyên sang nạn nhân.
+#[cfg(unix)]
+#[test]
+fn st1264_cache_symlink_khong_ghi_de_nan_nhan() {
+    let home = tmp("s7-symlink");
+    let target = host_target();
+    let ver = "1.4.0";
+    let entries = super::net_update::archive_entries_for_release(ver);
+    let refs = super::net_update::entries_as_refs(&entries);
+    let archive_name = if target.contains("windows") {
+        format!("vis-{ver}-{target}.zip")
+    } else {
+        format!("vis-{ver}-{target}.tar.gz")
+    };
+    let arc_path = home.join(&archive_name);
+    if target.contains("windows") {
+        super::net_update::make_zip_py(&arc_path, &refs);
+    } else {
+        super::net_update::make_tar_gz_py(&arc_path, &refs);
+    }
+    let archive_bytes = std::fs::read(&arc_path).unwrap();
+    let sha = sha256_hex_bytes(&archive_bytes);
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let base = format!("http://127.0.0.1:{}", addr.port());
+    let manifest = format!(
+        r#"{{"format":"visup-channel2","channel":"stable","version":"{ver}","targets":{{"{target}":{{"vis":{{"url":"{base}/dl/{archive_name}","archive":"{archive_name}","sha256":"{sha}","size":{}}},"visup":{{"url":"{base}/dl/visup","file":"visup","sha256":"{zeros}","size":1}}}}}}}}"#,
+        archive_bytes.len(),
+        zeros = "00".repeat(32)
+    );
+    let responses = vec![
+        super::net_update::http_resp(
+            200,
+            manifest.as_bytes(),
+            &[("Content-Type", "application/json")],
+        ),
+        super::net_update::http_resp(
+            200,
+            &archive_bytes,
+            &[("Content-Type", "application/octet-stream")],
+        ),
+    ];
+    super::net_update::serve_once(listener, responses);
+    let downloads = home.join("downloads");
+    std::fs::create_dir_all(&downloads).unwrap();
+    let victim = home.join("victim.txt");
+    std::fs::write(&victim, b"VICTIM").unwrap();
+    std::os::unix::fs::symlink(&victim, downloads.join(&archive_name)).unwrap();
+    let (c, o, e) = crate::net_update::run_visup(
+        &home,
+        &[
+            "update",
+            "stable",
+            "--dist-server",
+            &base,
+            "--allow-unsigned",
+        ],
+    );
+    assert_ne!(c, 0, "ghi xuyên symlink phải bị từ chối: {o}{e}");
+    assert_eq!(std::fs::read(&victim).unwrap(), b"VICTIM");
+    assert!(
+        std::fs::symlink_metadata(downloads.join(&archive_name))
+            .map(|m| m.file_type().is_symlink())
+            .unwrap_or(false),
+        "symlink gốc phải nguyên vẹn"
+    );
+    let _ = std::fs::remove_dir_all(&home);
+}
