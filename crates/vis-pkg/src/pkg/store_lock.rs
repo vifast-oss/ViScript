@@ -10,8 +10,8 @@ use std::time::Duration;
 use vis_core::host::fsio::KhoaTep;
 use vis_loader::home;
 
-/// Hạn chờ mặc định cho thao tác store (install/gc/publish).
-pub(super) const CHO_TOI_DA: Duration = Duration::from_secs(30);
+/// Hạn chờ mặc định cho thao tác store (install/gc/publish) — lấy từ fsio dùng chung.
+pub(super) const CHO_TOI_DA: Duration = vis_core::host::fsio::KHOATEP_CHO_TOI_DA;
 
 /// Khoá tệp `p` độc quyền, chờ tối đa `cho_toi_da` — chuyển tiếp helper dùng chung `fsio`.
 pub(crate) fn khoa_tep(p: &Path, cho_toi_da: Duration) -> Result<KhoaTep, String> {

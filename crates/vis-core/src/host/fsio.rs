@@ -150,9 +150,25 @@ pub fn doc_chuoi_thuong_co_tran(p: &Path, max: u64, tu_choi_symlink: bool) -> io
     })
 }
 
+/// Dọn tệp tạm; nếu bị read-only (Windows) thì gỡ cờ readonly rồi thử lại.
+fn don_tmp(p: &Path) {
+    if fs::remove_file(p).is_ok() {
+        return;
+    }
+    if let Ok(md) = fs::metadata(p) {
+        let mut perm = md.permissions();
+        if perm.readonly() {
+            perm.set_readonly(false);
+            let _ = fs::set_permissions(p, perm);
+        }
+    }
+    let _ = fs::remove_file(p);
+}
+
 /// Ghi đè tệp nguyên tử: tệp tạm `create_new` cùng thư mục (thử tối đa 8 tên), ghi +
-/// `sync_all`, giữ quyền của đích cũ nếu có, `rename` rồi (tuỳ `dong_bo_cha`) fsync thư mục
-/// cha. Không đi theo symlink tại chính đường dẫn tệp tạm; lỗi dọn tệp tạm trước khi trả.
+/// `sync_all`, giữ quyền của đích cũ nếu có (mask `0o777` trên Unix), `rename` rồi (tuỳ
+/// `dong_bo_cha`) fsync thư mục cha. Không đi theo symlink tại chính đường dẫn tệp tạm; lỗi
+/// dọn tệp tạm trước khi trả.
 pub fn ghi_tep_atomic(dest: &Path, data: &[u8], dong_bo_cha: bool) -> io::Result<()> {
     let dir = dest
         .parent()
@@ -175,11 +191,22 @@ pub fn ghi_tep_atomic(dest: &Path, data: &[u8], dong_bo_cha: bool) -> io::Result
                 let kq = f.write_all(data).and_then(|_| f.sync_all());
                 drop(f);
                 if let Err(e) = kq {
-                    let _ = fs::remove_file(&cand);
+                    don_tmp(&cand);
                     return Err(io::Error::new(e.kind(), format!("ghi tệp tạm: {e}")));
                 }
                 if let Some(q) = quyen_cu.clone() {
-                    let _ = fs::set_permissions(&cand, q);
+                    #[cfg(unix)]
+                    {
+                        use std::os::unix::fs::PermissionsExt;
+                        let _ = fs::set_permissions(
+                            &cand,
+                            fs::Permissions::from_mode(q.mode() & 0o777),
+                        );
+                    }
+                    #[cfg(not(unix))]
+                    {
+                        let _ = fs::set_permissions(&cand, q);
+                    }
                 }
                 tmp = Some(cand);
                 break;
@@ -197,7 +224,7 @@ pub fn ghi_tep_atomic(dest: &Path, data: &[u8], dong_bo_cha: bool) -> io::Result
         ));
     };
     if let Err(e) = fs::rename(&tmp, dest) {
-        let _ = fs::remove_file(&tmp);
+        don_tmp(&tmp);
         return Err(io::Error::new(e.kind(), format!("đổi tên: {e}")));
     }
     if dong_bo_cha {
