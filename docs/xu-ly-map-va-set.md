@@ -3,26 +3,39 @@
 
 ## Mục tiêu
 
-Tài liệu này mô tả ngữ nghĩa và cách sử dụng `map[K, V]` và `set[T]` trong ViScript: thứ tự chèn, mô hình copy-on-write (COW), truy cập an toàn, biến đổi dữ liệu và các trường hợp biên.
+Tài liệu này trình bày một cách có hệ thống ngữ nghĩa và cách sử dụng hai cấu trúc dữ liệu tập hợp ánh xạ `map[K, V]` và tập hợp `set[T]` trong ViScript. Nội dung tập trung vào mô hình thứ tự chèn, mô hình sao chép khi ghi (copy-on-write, viết tắt là COW), các thao tác truy cập an toàn, các phép biến đổi dữ liệu, cũng như các trường hợp biên cần lưu ý khi lập trình.
 
 ## Phạm vi
 
-- Bao gồm thao tác cơ bản trên `map`/`set`, toán tử tập hợp, chuyển đổi qua `entries`/`from_entries`, và tương tác với JSON.
-- Không trình bày chi tiết `list`; xem [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
+- Tài liệu bao gồm: khởi tạo giá trị `map`/`set`, truy cập và cập nhật, các phép toán tập hợp, chuyển đổi qua `entries`/`from_entries`, và tương tác với mô-đun `std/json`.
+- Tài liệu không trình bày chi tiết kiểu `list`; nội dung liên quan được trình bày tại [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
+- Các ví dụ được viết cho ViScript `v0.8.0` và sử dụng các API có sẵn trong ngôn ngữ cùng mô-đun `std/map`, `std/json`.
 
-## Điều kiện tiên quyết
+## Ngữ nghĩa `map`/`set` và COW
 
-- ViScript `v0.8.0`, module `std/map` (và các hàm lõi của `map`/`set`).
-- Hiểu mô hình `Option`/`Result` và ngữ nghĩa COW.
+### Thứ tự và đẳng thức
 
-## 1. Map cơ bản: literal, in, `len/keys/values`
+- `map` và `set` đều **bảo toàn thứ tự chèn**. Khi một phần tử mới được thêm vào, phần tử đó xuất hiện ở cuối; khi cập nhật một khóa đã tồn tại trong `map` bằng thao tác upsert, vị trí của khóa đó được giữ nguyên.
+- Literal `set{...}` loại bỏ phần tử trùng lặp và chỉ giữ lần xuất hiện đầu tiên.
+- Phép so sánh `==` trên `map`/`set` xét **nội dung**, không xét thứ tự. Do đó, hai giá trị có cùng phần tử nhưng khác thứ tự chèn vẫn có thể bằng nhau về ngữ nghĩa so sánh, dù biểu diễn khi in có thể khác nhau.
 
-- Literal `{"b": 2, "a": 1}` giữ **thứ tự chèn**, in ra đúng thứ tự đó.
-- `m.len()`, `m.keys()`, `m.values()` trả `list` (không phải stream), cùng thứ tự chèn.
-- `map.keys_sorted(m)` trả khoá đã sắp — dùng khi cần in ổn định A→Z.
-- `m.entries()` trả `list[tuple[K, V]]` (cùng thứ tự chèn) để dùng `.map`/`.filter`/`.len`;
-  `map.from_entries(pairs)` là **nghịch đảo**, khoá trùng **last-wins**, dựng một lần O(n)
-  (nhanh hơn `m = m.insert(...)` lặp — mỗi vòng trả map mới).
+### Mô hình copy-on-write (COW)
+
+- Các thao tác biến đổi theo kiểu hàm như `insert`, `remove`, `add` (đối với `set`) trả về **giá trị mới**. Giá trị gốc không bị thay đổi.
+- Hệ quả thực hành: nếu không gán lại kết quả (ví dụ `m = m.insert(k, v)`), hiệu ứng cập nhật sẽ bị mất.
+- Với biến ràng buộc `var`, cú pháp gán chỉ mục `m[k] = v` cập nhật tại chỗ đối với `map`. Với biến ràng buộc `let`, phép gán dạng này bị từ chối bởi trình kiểm tra (mã chẩn đoán `VS0413`).
+
+### Truy cập khóa và lỗi thường gặp
+
+- Truy cập `m[k]` khi khóa `k` không tồn tại sẽ phát sinh lỗi chạy `VS0503` (trap), không trả về `None`.
+- Để đọc an toàn, nên dùng `m.get(k)` (trả `Option[V]`) hoặc `m.get_or(k, mặc_định)` (trả `V`).
+- Khi cần kiểm tra sự tồn tại của khóa, dùng `m.contains_key(k)`.
+
+## Thao tác `map`
+
+### Khởi tạo, kích thước và duyệt
+
+Literal `map` giữ thứ tự chèn. Các phương thức `len()`, `keys()`, `values()` và `entries()` trả về `list` (không phải stream), trong đó `entries()` trả `list` gồm các cặp `(k, v)`.
 
 ```python
 use std/map
@@ -42,15 +55,11 @@ fn main():
     print(n)
 ```
 
-Chú ý: `insert` **trả map mới**; muốn giữ kết quả phải gán lại (`m = m.insert(...)`) hoặc dùng
-`var` + `m[k] = v` để sửa tại chỗ.
+Ghi chú:
+- `m.insert(k, v)` trả về `map` mới; giá trị `m` ban đầu không đổi.
+- `m[k] = v` chỉ hợp lệ khi `m` là biến `var`.
 
-## 2. Đọc an toàn: `get`, `get_or`, `contains_key`
-
-- `m["k"]` **trap `VS0503`** khi thiếu khoá — không trả `None`.
-- `m.get("k")` trả `Option[V]`; `m.get_or("k", mặc_định)` trả giá trị trần.
-- `m.contains_key("k")` trả `bool`.
-- `map.remove(m, "k")` trả map mới **không có** khoá; gốc không đổi.
+### Đọc an toàn và kiểm tra khóa
 
 ```python
 use std/map
@@ -66,12 +75,19 @@ fn main():
     print(map.remove(m, "a"))
 ```
 
-## 3. Thêm, sửa, xoá và COW
+Quy ước cần nhớ:
+- `m.get(k)` trả `Some(v)` hoặc `None`.
+- `m.get_or(k, d)` trả giá trị mặc định `d` khi thiếu khóa.
+- `map.remove(m, k)` trả `map` mới không còn khóa `k`; `m` không đổi.
+- Gọi `m.get(k, d)` theo phong cách của một số ngôn ngữ khác là không phù hợp với API của ViScript và sẽ bị từ chối (ví dụ `VS0401`).
 
-- `insert` là **upsert**: khoá mới thêm cuối, khoá cũ **giữ vị trí** và đổi giá trị.
-- `remove` rồi `insert` lại ⇒ khoá xuống **cuối** (thứ tự chèn mới).
-- Trên `var`, `m[k] = v` sửa tại chỗ; trên `let` là `VS0413`.
-- `map.merge(a, b)` ghép nông: khoá trùng lấy giá trị từ `b`, giữ vị trí lần xuất hiện đầu.
+### Cập nhật, xóa, hợp nhất và lọc
+
+- `insert` là thao tác upsert: khóa mới được thêm vào cuối; khóa đã tồn tại được cập nhật giá trị nhưng giữ vị trí.
+- Xóa rồi chèn lại cùng một khóa sẽ làm khóa đó xuất hiện ở cuối theo thứ tự chèn mới.
+- `map.merge(a, b)` hợp nhất nông: nếu khóa trùng, giá trị của `b` thắng; vị trí lấy theo lần xuất hiện đầu tiên.
+- `map.filter(m, f)` lọc theo cặp `(k, v)` và giữ thứ tự chèn; hàm `f` phải trả `bool`.
+- `map.invert(m)` đảo khóa và giá trị; nếu có giá trị trùng nhau, khóa xuất hiện sau sẽ thắng theo quy tắc cập nhật.
 
 ```python
 use std/map
@@ -84,12 +100,48 @@ fn main():
         print("{k}={v}")
 ```
 
-## 4. Set: literal, `to_set`, thêm/xoá
+```python
+use std/map
 
-- Literal `set{3, 1, 3, 2}` khử trùng, giữ **thứ tự xuất hiện đầu** ⇒ `set{3, 1, 2}`.
-- `[1, 2, 2, 3].to_set()` cũng khử trùng; `.to_list()` quay lại list.
-- `add`/`remove` là COW, trả set mới; `has(x)` kiểm phần tử; `len()` đếm.
-- `==` so **nội dung**, không so thứ tự.
+fn main():
+    let diem = {"An": 9, "Bình": 4, "Chi": 7}
+    print(map.filter(diem, (k, v) => v >= 5))
+    print(map.invert({"x": 1, "y": 2}))
+    print(map.values_sorted({"b": 2, "a": 1}))
+    print(map.get_or(diem, "Dũng", 0))
+    print(map.merge({"a": 1}, {"a": 2, "b": 3}))
+```
+
+Ghi chú về sắp xếp:
+- `map.keys_sorted(m)` trả danh sách khóa đã sắp xếp tăng.
+- `map.values_sorted(m)` trả danh sách giá trị theo thứ tự khóa đã sắp xếp.
+- Nếu khóa không so sánh được (ví dụ `NaN` hoặc kiểu chưa có thứ tự), thao tác sắp xếp khóa sẽ phát sinh lỗi chạy.
+
+### Bảng tra nhanh các thao tác `map`
+
+| Thao tác | Ý nghĩa | Ghi chú |
+|---|---|---|
+| `m[k]` | Đọc giá trị theo khóa | Thiếu khóa ⇒ trap `VS0503` |
+| `m.len()` / `m.is_empty()` | Số cặp / kiểm tra rỗng | Phương thức của `map` |
+| `m.get(k)` | Đọc an toàn | Trả `Option[V]` |
+| `m.get_or(k, d)` | Đọc với giá trị mặc định | Trả `V` |
+| `m.contains_key(k)` | Kiểm tra khóa tồn tại | Trả `bool` |
+| `m.keys()` / `m.values()` | Lấy danh sách khóa/giá trị | Giữ thứ tự chèn |
+| `m.entries()` | Lấy danh sách cặp `(k, v)` | Phù hợp cho duyệt/lọc biến đổi |
+| `map.keys_sorted(m)` | Lấy khóa đã sắp xếp | Khóa không so được ⇒ lỗi chạy |
+| `map.values_sorted(m)` | Lấy giá trị theo thứ tự khóa | Khóa không so được ⇒ lỗi chạy |
+| `map.insert(m, k, v)` / `m.insert(k, v)` | Thêm hoặc cập nhật (upsert) | COW; khóa cũ giữ vị trí |
+| `map.remove(m, k)` | Xóa khóa | COW |
+| `map.merge(a, b)` | Hợp nhất nông | Khóa trùng lấy giá trị từ `b` |
+| `map.filter(m, f)` | Lọc theo `(k, v)` | `f(k, v) -> bool` |
+| `map.invert(m)` | Đảo khóa ↔ giá trị | Giá trị trùng: khóa sau thắng |
+| `map.from_entries(pairs)` | Dựng `map` từ danh sách cặp | Last-wins, dựng một lần |
+
+## Thao tác `set` và toán tử
+
+### Khởi tạo và biến đổi cơ bản
+
+Literal `set` khử trùng và giữ thứ tự xuất hiện đầu tiên. Có thể tạo `set` từ `list` bằng `to_set()`, và chuyển ngược bằng `to_list()`.
 
 ```python
 fn main():
@@ -104,19 +156,25 @@ fn main():
     print(s2.remove(3))
 ```
 
-## 5. Toán tử set
+Ghi chú:
+- `add` và `remove` là thao tác COW: trả về `set` mới.
+- `has(x)` kiểm tra sự thuộc về của phần tử.
+- Kết quả in của `set` phản ánh thứ tự chèn.
 
-| Phép | Method | Ý nghĩa |
+### Các phép toán tập hợp
+
+Các phương thức tập hợp nhận một `set` khác làm đối số.
+
+| Phép toán | Phương thức | Ý nghĩa |
 |---|---|---|
-| Hợp | `union` | phần tử thuộc một trong hai |
-| Giao | `intersect` | thuộc cả hai |
-| Hiệu | `diff` | thuộc `a`, không thuộc `b` |
-| Hiệu đối xứng | `symmetric_diff` | thuộc đúng một bên |
-| Tập con | `is_subset` | mọi phần tử của `a` nằm trong `b` |
-| Tập cha | `is_superset` | ngược lại |
+| Hợp | `union(other)` | Phần tử thuộc một trong hai tập |
+| Giao | `intersect(other)` | Phần tử thuộc cả hai tập |
+| Hiệu | `diff(other)` | Phần tử thuộc tập hiện tại nhưng không thuộc `other` |
+| Hiệu đối xứng | `symmetric_diff(other)` | Phần tử thuộc đúng một trong hai tập |
+| Tập con | `is_subset(other)` | Mọi phần tử của tập hiện tại đều thuộc `other` |
+| Tập cha | `is_superset(other)` | Tập hiện tại chứa mọi phần tử của `other` |
 
-Tên đúng là **`intersect`/`diff`**, không phải `intersection`/`difference`/`contains` (những tên
-kiểu Python/Java đó không tồn tại).
+Tên phương thức đúng trong ViScript là `intersect` và `diff`. Các tên như `intersection`, `difference` hay `contains` không phải là API của `set`.
 
 ```python
 fn main():
@@ -130,12 +188,28 @@ fn main():
     print(a == set{3, 2, 1})
 ```
 
-## 6. Map lồng và JSON
+## Chuyển đổi, JSON và trường hợp biên
 
-- Map lồng được nếu **đồng kiểu** ở cùng một literal; trộn `map` và `list` trong cùng literal
-  là `VS0412`.
-- `json.encode(map)` cho JSON gọn; `json.decode` trả `Json`, bóc bằng `json.get_path` +
-  `json.as_*`. Lưu ý `json.as_map` trả `map[str, Json]` — in ra `Num(1)`, phải bóc tiếp.
+### Duyệt cặp và dựng `map` từ danh sách cặp
+
+`m.entries()` trả danh sách cặp `(k, v)` theo thứ tự chèn, thuận tiện cho các phép biến đổi theo phong cách hàm. `map.from_entries(pairs)` thực hiện phép dựng ngược: nhận danh sách cặp và tạo `map`; khi gặp khóa trùng, giá trị xuất hiện sau sẽ thắng (last-wins).
+
+```python
+use std/map
+
+fn main():
+    let m = {"b": 2, "a": 1}
+    for (k, v) in m:
+        print("{k}={v}")
+    print(m.entries())
+    print(map.from_entries(m.entries()))
+```
+
+### `map` lồng nhau và tương tác với JSON
+
+- `map` có thể lồng nhau khi các giá trị cùng một literal tuân thủ ràng buộc kiểu nhất quán. Việc trộn `map` và `list` trong cùng một literal theo cách không tương thích kiểu sẽ bị từ chối (ví dụ `VS0412`).
+- `json.encode` mã hóa giá trị `map` thành chuỗi JSON. `json.decode` trả về `Json`; để truy xuất dữ liệu, cần dùng `json.get_path` và các hàm bóc kiểu như `json.as_int`, `json.as_str`, `json.as_map`.
+- Cần lưu ý: `json.as_map` trả về `map[str, Json]`, tức các giá trị bên trong vẫn ở dạng `Json` và cần được bóc tiếp trước khi sử dụng như kiểu nguyên thủy.
 
 ```python
 use std/json
@@ -154,62 +228,31 @@ fn main():
         None: print("thieu")
 ```
 
-## 7. Bảng chọn nhanh & bẫy
+### Các trường hợp biên và khuyến nghị thực hành
 
-| Nhu cầu | Dùng |
+| Tình huống | Khuyến nghị |
 |---|---|
-| Đọc có thể thiếu khoá | `m.get(k)` / `m.get_or(k, mặc_định)` |
-| Kiểm khoá | `m.contains_key(k)` |
-| Thêm/sửa | `m.insert(k, v)` (COW) hoặc `var m[k] = v` |
-| Xoá | `map.remove(m, k)` |
-| Khoá/giá trị | `m.keys()` / `m.values()` / `map.keys_sorted(m)` |
-| Duyệt cặp | `for (k, v) in m` hoặc `m.entries()` (list, dùng được `.map`/`.filter`) |
-| Dựng map từ cặp | `map.from_entries(pairs)` — last-wins, O(n) |
-| Ghép map | `map.merge(a, b)` |
-| Set từ list | `xs.to_set()` |
-| Hợp/giao/hiệu | `union` / `intersect` / `diff` |
-| JSON hai chiều | `json.encode` + `json.decode`/`get_path` |
+| Đọc khóa có thể vắng mặt | Dùng `m.get(k)` hoặc `m.get_or(k, d)`; không dùng `m[k]` |
+| Cần kiểm tra sự tồn tại của khóa | Dùng `m.contains_key(k)` |
+| Cần cập nhật nhưng giữ giá trị gốc | Dùng `m.insert(k, v)` hoặc `map.insert(m, k, v)` rồi gán lại |
+| Cần cập nhật tại chỗ | Dùng biến `var` và cú pháp `m[k] = v` |
+| Cần xóa phần tử | Dùng `map.remove(m, k)` rồi gán lại nếu cần giữ kết quả |
+| Cần duyệt cặp khóa-giá trị | Dùng `for (k, v) in m` hoặc `m.entries()` |
+| Cần biểu diễn ổn định theo khóa | Dùng `map.keys_sorted(m)` (và chú ý điều kiện khóa so sánh được) |
+| Cần loại bỏ trùng trong danh sách | Dùng `xs.to_set()` (hoặc chuyển tiếp sang `to_list()` nếu cần `list`) |
 
-Bẫy thường gặp:
+Các điểm cần đặc biệt lưu ý:
 
-- **`m[k]` thiếu khoá là trap `VS0503`**, không phải `None` — dùng `get`/`get_or`.
-- **`m.get(k, mặc_định)` kiểu Python là `VS0401`** — map chỉ `get(k)`; dùng `get_or(k, mặc_định)`.
-- **`insert`/`remove`/`add` là COW** — quên gán lại là mất kết quả; `var m[k]=v` mới sửa tại chỗ.
-- **In map/set theo thứ tự chèn** — muốn A→Z dùng `keys_sorted`/`to_list` rồi sort.
-- **`for k in m` cho cặp `[k, v]`**, không phải khoá trần — viết `for (k, v) in m`.
-- **Set không có** `intersection`/`difference`/`contains`/`clear` — dùng `intersect`/`diff`/`has`.
-- **`keys()` là list**, không stream; đừng gọi `.take()` trên đó.
-- **`==` map/set không xét thứ tự** dù in ra có thứ tự.
-- **Map lồng phải đồng kiểu**; `json.as_map` trả `Json`, phải bóc bằng `as_int`/`as_str`.
+- `m[k]` khi thiếu khóa gây trap `VS0503`, không trả `None`.
+- `insert`/`remove`/`add` là COW; nếu quên gán lại kết quả, chương trình sẽ không phản ánh thay đổi mong muốn.
+- Thứ tự in của `map`/`set` là thứ tự chèn; nếu cần thứ tự từ điển, phải sắp xếp tường minh.
+- Cú pháp `for k in m` không cho khóa đơn lẻ; mỗi bước lặp cung cấp cặp `(k, v)`.
+- `set` không cung cấp các tên phương thức như `intersection`, `difference`, `contains`; cần dùng `intersect`, `diff`, `has`.
+- `m.keys()` trả `list`, không phải stream; vì vậy không nên gọi các thao tác đặc thù của stream trực tiếp trên kết quả này nếu không chuyển đổi phù hợp.
+- Khi làm việc với JSON đã giải mã, giá trị nằm trong `Json` và cần được bóc kiểu tường minh trước khi dùng.
 
-## 8. Bảng tra hàm `std.map` (kèm method)
+## Tham chiếu
 
-| Hàm / method | Việc | Ghi chú |
-|---|---|---|
-| `m[k]` | đọc khoá | thiếu khoá ⇒ **trap `VS0503`** |
-| `m.len()` / `m.is_empty()` | số cặp / rỗng | |
-| `m.get(k)` | đọc an toàn | `V?` |
-| `m.get_or(k, d)` | đọc kèm mặc định | trả `V` trần |
-| `m.contains_key(k)` | kiểm khoá | `bool` |
-| `m.keys()` / `m.values()` | list khoá/giá trị | thứ tự chèn |
-| `m.entries()` | list cặp `(k, v)` | method-only; dùng `.map`/`.filter` |
-| `map.keys_sorted(m)` | khoá sắp tăng | khoá không so được ⇒ trap |
-| `map.values_sorted(m)` | giá trị **theo thứ tự khoá** | khoá không so được ⇒ trap |
-| `map.insert(m, k, v)` | upsert | COW; khoá cũ giữ vị trí |
-| `map.remove(m, k)` | xoá khoá | COW; khoá đó rời khỏi map |
-| `map.merge(a, b)` | ghép nông | trùng khoá ⇒ giá trị `b`, vị trí đầu |
-| `map.filter(m, f)` | lọc theo cặp | `f(k, v) -> bool`; sai kiểu ⇒ trap |
-| `map.invert(m)` | đảo khoá↔giá trị | giá trị trùng ⇒ khoá **cuối** thắng |
-| `map.from_entries(pairs)` | dựng từ list cặp | last-wins, O(n) |
-
-```python
-use std/map
-
-fn main():
-    let diem = {"An": 9, "Bình": 4, "Chi": 7}
-    print(map.filter(diem, (k, v) => v >= 5))
-    print(map.invert({"x": 1, "y": 2}))
-    print(map.values_sorted({"b": 2, "a": 1}))
-    print(map.get_or(diem, "Dũng", 0))
-    print(map.merge({"a": 1}, {"a": 2, "b": 3}))
-```
+- Tài liệu xử lý danh sách: [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
+- Mô-đun chuẩn liên quan: `std/map`, `std/json`.
+- Các ví dụ trong tài liệu này ưu tiên dùng API chuẩn của ViScript (`std/*`) và cú pháp lõi của ngôn ngữ ở phiên bản `v0.8.0`.
