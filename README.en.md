@@ -9,9 +9,9 @@
 
 # ViScript
 
-**A modern, safe programming language that is easy to use right away - Python-like concise syntax, Rust-like static type checking, with support for naming and error diagnostics in Vietnamese.**
+**ViScript is a statically typed programming language with Python-like syntax and Rust-inspired safety constraints. It supports Vietnamese identifiers and localized diagnostic messages.**
 
-Version: **`v0.8.0`** · current public release (2026-12-17) · previous <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · No pointers, no `unsafe`, no class inheritance · Run with a single `vis run` command.
+Version: **`v0.8.0`** (public release, 2026-12-17) · previous <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · No pointers, no `unsafe`, no class inheritance · Single-command execution via `vis run`.
 
 Try it right now on the web (playground, REPL, mini-game and a 23-lesson tour): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Download the latest release at <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
@@ -19,7 +19,7 @@ Try it right now on the web (playground, REPL, mini-game and a 23-lesson tour): 
 
 ## 1. Installation
 
-The fastest way is to install the version manager **`visup`** - it automatically downloads the official release, performs mandatory SHA-256 verification and installs the `vis` command (no need to install Rust or compile it yourself).
+The recommended installation method is the **`visup`** toolchain manager, which downloads the official release, performs mandatory SHA-256 verification, and installs the `vis` command. A Rust toolchain is not required for binary installation.
 
 ### Linux and macOS
 
