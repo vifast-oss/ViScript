@@ -216,7 +216,7 @@ Do không có cú pháp chuyên biệt, người viết chương trình nên t�
 - **Những gì chưa có**: không có kiểu `Future` công khai, không có cú pháp `select`, không có `for await`. Những gì đã có gồm `t.cancel()`, `t.await_timeout(ms)`, `task_all`, `task_race` và `scope:`.
 - **Hàm `async` trong trait**: ViScript hỗ trợ khai báo và gọi hàm `async` trong trait, kể cả gọi qua đối tượng trait động; `await k.lay()` trả về đúng kiểu và `spawn k.lay()` tạo tác vụ tương ứng.
 - **Ràng buộc ngữ cảnh của timeout/select**: `recv_timeout`/`send_timeout` và các hàm `select_*` gọi ở `main` đồng bộ sẽ bị `VS0501`; cần đặt trong `async fn`.
-- **`sleep_ms` trong frame bất đồng bộ**: thao tác này trả `Err` trong frame; không dùng nó để mô phỏng timeout trong ví dụ hoặc logic điều phối.
+- **`sleep_ms` trong frame bất đồng bộ**: trong frame được bật, `sleep_ms(0)` trả ngay; `sleep_ms(ms > 0)` nhường lịch hợp tác theo timer (không chặn worker). Chỉ giá trị âm hoặc vượt trần mới trả `Err`.
 - **Giới hạn tài nguyên**: vượt ngân sách thực thi ngữ nghĩa (40.000.000) gây `VS0510`; ngoài ra có trần 200.000 lượt của bộ lập lịch. Vòng lặp tác vụ vô hạn sẽ bị dừng bởi các giới hạn này.
 
 ## Tham chiếu
