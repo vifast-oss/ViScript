@@ -1,15 +1,39 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý bất đồng bộ thực hành
+# Xử lý bất đồng bộ trong ViScript
 
-ViScript có `async fn` trả `Task[T]`, `spawn`, `await`, kênh `chan[T]` và `stream[T]` **đồng
-bộ**. Trang này chốt thứ tự chạy, kênh, kết quả task, timeout thăm dò và giới hạn hiện tại.
-Nhớ: **gọi `async fn` không chạy thân** — chỉ `await`/`spawn` mới chạy.
+## Mục tiêu
 
-## 1. `async fn`, `Task[T]` và `await`
+Tài liệu này trình bày mô hình lập trình bất đồng bộ của ViScript ở phiên bản v0.8.0 theo góc nhìn thực hành. Nội dung tập trung vào cách tạo và chờ tác vụ, cách phối hợp tác vụ bằng kênh, cũng như các trường hợp biên mà người viết chương trình cần nắm để suy luận đúng về thứ tự thực thi và kết quả.
 
-- `async fn f() -> T` trả `Task[T]`; gọi `f()` chỉ tạo task.
-- `await t` chạy tới xong và trả `T`; `main` đồng bộ vẫn `await` được.
-- `await` hai lần cùng task trả **cache** kết quả, không chạy lại.
+## Phạm vi
+
+Tài liệu bao gồm các chủ đề sau:
+
+- Khái niệm `async fn`, `Task[T]`, `await`, `spawn` và `scope:`.
+- Kênh đệm `chan[T]`, các thao tác `send`/`recv`/`close`.
+- Cơ chế chờ có giới hạn bằng `recv_timeout`/`send_timeout` và các hàm chọn kênh dạng `select_*` khi có trong ngữ cảnh bất đồng bộ.
+- Một số tiện ích vòng đời tác vụ hiện có: `t.cancel()`, `t.await_timeout(ms)`, `task_all`, `task_race`.
+- Các giới hạn hiện hành và lỗi thường gặp.
+
+Tài liệu không đi sâu vào các giao thức mạng cụ thể; đối với HTTP bất đồng bộ và quyền truy cập mạng, xem thêm [`xu-ly-http.md`](xu-ly-http.md). Cần phân biệt rõ: `stream[T]` trong ViScript hiện là cơ chế duyệt lười **đồng bộ**, không phải dòng bất đồng bộ.
+
+## Mô hình thực thi bất đồng bộ
+
+ViScript sử dụng mô hình thực thi hợp tác (cooperative). Một hàm khai báo bằng `async fn` khi được gọi sẽ trả về giá trị kiểu `Task[T]`; lời gọi đó **không** thực thi thân hàm. Thân hàm chỉ được thực thi khi tác vụ được `await`, hoặc khi tác vụ được đưa vào bộ lập lịch thông qua `spawn`.
+
+Các tác vụ do `spawn` tạo ra được lập lịch hợp tác theo thứ tự tạo (FIFO) trong điều kiện thực thi mặc định. Khi chương trình kết thúc, các tác vụ đã được tạo nhưng chưa được chờ vẫn có thể được chạy nốt ở pha nối cuối (final-join). Tuy nhiên, cách này không cho phép thu lại kết quả một cách có cấu trúc, và nếu thân tác vụ phát sinh lỗi thì lỗi vẫn được báo ra. Do đó, về mặt phương pháp, nên dùng `await` tại điểm cần kết quả hoặc cần quan sát lỗi.
+
+Ở cấu hình mặc định một worker, thứ tự xuất ra màn hình từ các tác vụ thường ổn định hơn để quan sát. Khi chạy với nhiều worker (`--workers > 1`), thứ tự in có thể xen kẽ; vì vậy không nên phụ thuộc vào thứ tự in, mà nên `await` rồi mới tổng hợp và in kết quả cuối.
+
+Bộ thực thi có ngân sách giới hạn để ngăn vòng lặp vô hạn tiêu tốn tài nguyên. Khi vượt ngân sách thực thi ngữ nghĩa, chương trình bị chẩn đoán lỗi `VS0510`; ngoài ra còn có trần số lượt chuyển của bộ lập lịch. Các chương trình có vòng lặp tác vụ vô hạn vì thế không được bảo đảm chạy mãi.
+
+## Task, await, spawn và scope
+
+### `async fn`, `Task[T]` và `await`
+
+- `async fn f() -> T` trả về `Task[T]`. Lời gọi `f()` chỉ tạo tác vụ, chưa chạy thân hàm.
+- `await t` chạy tác vụ `t` đến khi hoàn tất và trả về giá trị kiểu `T`. Trong `main` đồng bộ vẫn có thể dùng `await`.
+- Nếu `await` cùng một tác vụ nhiều lần, lần sau trả về kết quả đã được lưu (cache), không thực thi lại thân hàm.
 
 ```python
 async fn binh(x: int) -> int:
@@ -22,14 +46,17 @@ fn main():
     print(await t)
 ```
 
-## 2. `spawn`: chạy song song hợp tác, FIFO
+### `spawn`: tạo tác vụ chạy hợp tác
 
-`spawn` nhận **tên hàm `async`**, **phương thức `async`** (`spawn obj.m()`, kể cả trên `dyn
-Trait` — ST-845b) hoặc **giá trị hàm/closure** (`let f = fn…; spawn f(…)` — ST-844c). Closure
-chụp **snapshot** môi trường lúc tạo; ghi vào biến bắt không xuyên ra ngoài. Chạy
-`--workers > 1` với closure ⇒ trap `VS0508` (không Sendable). Các task chạy hợp tác theo thứ tự
-spawn. Không `await` vẫn chạy nốt ở cuối chương trình (final-join) nhưng **mất kết quả** và lỗi
-vẫn nổ — luôn `await` khi cần giá trị.
+`spawn` nhận một trong các dạng sau:
+
+- Tên hàm `async`.
+- Phương thức `async` (kể cả lời gọi qua đối tượng trait động như `spawn obj.m()`).
+- Giá trị hàm hoặc closure (`let f = fn ...; spawn f(...)`), bao gồm cả lambda nội tuyến dạng `spawn (fn ...)(...)`.
+
+Đối với closure, môi trường được chụp tại thời điểm tạo tác vụ (snapshot). Việc ghi vào biến bị chụp từ bên trong closure là lỗi tĩnh (`VS0413`), do đó tác vụ không thể làm thay đổi biến bên ngoài thông qua capture. Khi chạy với `--workers > 1`, closure cấp chương trình không được xem là có thể gửi an toàn giữa các worker và sẽ bị chặn bởi lỗi `VS0508`; closure cục bộ trong thân tác vụ worker vẫn có thể chạy.
+
+Các tham số đặt tên bằng cú pháp `--tên` khi `spawn` closure/hàm giá trị được đối chiếu theo tham số khai báo; sai, thiếu hoặc thừa tham số sẽ bị từ chối tĩnh (`VS0412`). Riêng dạng `spawn d.m()` trên đối tượng trait động hiện chưa nhận tham số đặt tên kiểu này.
 
 ```python
 async fn viec(n: int) -> int:
@@ -45,10 +72,9 @@ fn main():
     print(a + b)
 ```
 
-## 3. Kết quả task: `Result` và bản ghi
+### Kết quả tác vụ và biểu diễn lỗi
 
-Task trả bất kỳ kiểu nào, kể cả `Result`; lỗi nghiệp vụ nên để trong `Result` thay vì để thân
-task trap.
+Một tác vụ có thể trả về bất kỳ kiểu nào, kể cả `Result`. Với lỗi nghiệp vụ dự kiến, nên biểu diễn bằng `Result` để bên gọi xử lý bằng `match`; tránh để thân tác vụ kết thúc bằng lỗi văng (trap) nếu đó là tình huống cần xử lý có chủ đích.
 
 ```python
 async fn chia(a: int, b: int) -> Result[int, str]:
@@ -68,11 +94,57 @@ fn main():
         Err(e): print(e)
 ```
 
-## 4. Kênh: `chan[T](n)`, `send`, `recv`, `close`
+### `scope:` và đồng thời có cấu trúc
 
-`chan[T](n)` tạo kênh đệm `n`; `send(v)`/`recv() -> T?` FIFO; `close()` đóng (gọi hai lần vô
-hại). `recv` sau `close` trả hết hàng rồi `None`. Quên `close` ⇒ `recv` chờ tới deadlock
-`VS0505`; gửi sau close ⇒ `VS0504`.
+Khối `scope:` gom các tác vụ con vào một phạm vi có vòng đời rõ ràng:
+
+- Nếu khối thoát bình thường, thời điểm chạy tiếp sau scope sẽ diễn ra sau khi các tác vụ con được nối (join) lần lượt theo thứ tự tạo.
+- Nếu khối thoát bất thường (do `return`, `break`, `continue` hoặc lỗi văng xuyên khối), các tác vụ con còn sống sẽ bị hủy trước khi thoát.
+
+Nhờ đó, tác vụ con không thể sống lâu hơn phạm vi đã khai báo. Tác vụ tạo bằng `spawn` với closure cũng là tác vụ con của scope khi được tạo trong scope. Bên trong `scope:` vẫn có thể dùng `await`, kênh, và các thao tác bất đồng bộ khác theo quy tắc thông thường.
+
+`scope:` cũng có thể được dùng như một biểu thức khối, nhận giá trị của câu cuối:
+
+```python
+fn f() -> int:
+    scope:
+        41
+```
+
+Ví dụ cơ bản:
+
+```python
+async fn noi(n: int) -> int:
+    print(n)
+    n
+
+fn main():
+    scope:
+        spawn noi(1)
+        spawn noi(2)
+        print("trong")
+    print("sau")   # được in sau khi các tác vụ trong scope hoàn tất
+```
+
+`scope:` hoạt động trong frame bất đồng bộ mặc định (một worker) và cũng hoạt động khi chạy với `--workers >= 2`. Khi một tác vụ cha bị hủy, cây tác vụ con liên quan cũng được hủy theo cơ chế hiện có.
+
+## Kênh, timeout và mẫu chọn thao tác
+
+### Kênh `chan[T]`
+
+`chan[T](n)` tạo một kênh có bộ đệm kích thước `n`.
+
+- `send(v)` gửi một giá trị vào kênh.
+- `recv()` nhận một giá trị và trả về `T?` (kiểu tùy chọn).
+- `close()` đóng kênh; gọi `close()` lần thứ hai là thao tác vô hại.
+
+Ngữ nghĩa quan trọng:
+
+- Kênh hoạt động theo thứ tự FIFO.
+- Sau khi kênh đã đóng, `recv()` tiếp tục trả về các phần tử còn lại trong hàng đợi; khi hàng đợi rỗng thì trả `None`.
+- Nếu quên `close()` trong khi phía nhận vẫn đang chờ dữ liệu, chương trình có thể rơi vào trạng thái chờ mãi và bị chẩn đoán deadlock `VS0505`.
+- Gửi vào kênh đã đóng gây lỗi `VS0504`.
+- Kênh dung lượng `0` mà không có bên nhận cũng có thể dẫn đến deadlock.
 
 ```python
 async fn san_xuat(c: chan[int]):
@@ -92,11 +164,11 @@ fn main():
     print(tong)
 ```
 
-## 5. Timeout thăm dò: `recv_timeout(0)`, `send_timeout`
+### Timeout thăm dò
 
-`recv_timeout(ms)`/`send_timeout(ms, v)` **chỉ chạy trong frame async** (gọi ở `main` đồng bộ là
-`VS0501`). `ms = 0` là thăm dò tức thời, tất định — tiện kiểm kênh rỗng/đầy mà không `sleep`.
-Không có cú pháp `select`; `select_recv*/select_send*` cũng chỉ trong `async fn`.
+`recv_timeout(ms)` và `send_timeout(ms, v)` chỉ được dùng trong frame bất đồng bộ (ví dụ bên trong `async fn`). Gọi các thao tác này ở `main` đồng bộ sẽ bị chẩn đoán `VS0501`.
+
+Khi `ms = 0`, thao tác mang tính thăm dò tức thời và có tính tất định: phù hợp để kiểm tra kênh rỗng/đầy mà không cần đưa chương trình vào trạng thái ngủ.
 
 ```python
 async fn thu(c: chan[int]) -> str:
@@ -113,75 +185,43 @@ fn main():
     print(await t2)
 ```
 
-## 6. `stream[T]` là đồng bộ
+### Mẫu chọn thao tác kiểu `select`
 
-`list.stream()` tạo stream lười, các method `filter/map/filter_map/take/collect` chạy đồng bộ — **không**
-phải async stream và không có `for await`.
+ViScript hiện **không** có cú pháp `select`. Tuy nhiên, hệ thống cung cấp các hàm dạng `select_recv*`/`select_send*` để phối hợp nhiều kênh trong ngữ cảnh bất đồng bộ. Cũng như `recv_timeout`/`send_timeout`, các hàm này chỉ dùng được trong frame bất đồng bộ.
 
-```python
-fn main():
-    let xs = [1, 2, 3, 4].stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
-    print(xs)
-    var dem = 0
-    for v in [5, 6, 7].stream().take(2):
-        dem += v
-    print(dem)
-```
+Do không có cú pháp chuyên biệt, người viết chương trình nên tổ chức rõ ràng trình tự tạo tác vụ, gọi hàm chọn thao tác và xử lý kết quả trả về theo từng nhánh.
 
-## 7. `scope:` — structured concurrency
+## Trường hợp biên và giới hạn
 
-`scope:` gom các task con vào một phạm vi: ra khối **bình thường** ⇒ join lần lượt theo thứ tự
-tạo; thoát **bất thường** (`return`/`break`/`continue`/trap xuyên khối) ⇒ huỷ các task con còn
-sống rồi mới thoát. Task con không sống quá scope.
+### Bảng tóm tắt khả năng
 
-```python
-async fn noi(n: int) -> int:
-    print(n)
-    n
-
-fn main():
-    scope:
-        spawn noi(1)
-        spawn noi(2)
-        print("trong")
-    print("sau")   # in sau khi 1, 2 xong
-```
-
-Task tạo bằng `spawn <closure>` cũng là con của scope. Bên trong scope vẫn dùng `await`, `chan`,
-HTTP async như thường. `scope:` cũng là **biểu thức
-khối** (giá trị của câu cuối), ví dụ `fn f() -> int: scope: 41`. Scope chạy đúng ở frame async mặc định (W=1) và cả
-`--workers >= 2`; huỷ cây con khi task cha bị `cancel()` đã có.
-
-## 8. Giới hạn và bẫy
-
-| Nhu cầu | Hiện có |
+| Nhu cầu | Cơ chế hiện có |
 |---|---|
-| Chạy nền | `spawn async_fn(args)` + `await` |
-| Gửi dữ liệu giữa task | `chan[T](n)` + `send`/`recv`/`close` |
-| Chờ có giới hạn | `recv_timeout(ms)`/`send_timeout(ms)` trong `async fn` |
-| Nhiều kênh | `select_recv*/select_send*` (chỉ frame async) |
-| Gom task con | `scope:` — join khi ra, huỷ anh em khi thoát bất thường |
-| Huỷ/chờ task | `t.cancel()`, `t.await_timeout(ms)`, `task_all`, `task_race` |
-| Duyệt lười | `list.stream()` (đồng bộ) |
-| Mạng có timeout | `http.*_timeout` + `cap[Net]` (xem [`xu-ly-http.md`](xu-ly-http.md)) |
+| Chạy tác vụ nền | `spawn` trên hàm/phương thức/giá trị hàm async + `await` |
+| Trao đổi dữ liệu giữa các tác vụ | `chan[T](n)` với `send`/`recv`/`close` |
+| Chờ có giới hạn / thăm dò tức thời | `recv_timeout(ms)` / `send_timeout(ms, v)` trong `async fn` |
+| Phối hợp nhiều kênh | Các hàm `select_recv*` / `select_send*` trong frame async |
+| Gom vòng đời tác vụ con | `scope:` (join khi thoát bình thường, hủy khi thoát bất thường) |
+| Hủy hoặc chờ tác vụ có hạn | `t.cancel()`, `t.await_timeout(ms)`, `task_all`, `task_race` |
+| Duyệt lười dữ liệu trong bộ nhớ | `list.stream()` (đồng bộ) |
+| Mạng có timeout | Các hàm `http.*_timeout` kết hợp `cap[Net]` |
 
-Bẫy và giới hạn:
+### Các giới hạn và bẫy cần lưu ý
 
-- **Quên `await` ≠ không chạy**: thân chạy muộn ở final-join, kết quả mất, lỗi vẫn `VS0506`.
-- **`spawn`** nhận tên hàm/method `async` (kể cả `spawn d.m()` trên `dyn`), closure giá trị
-  hàm (`spawn f(…)`) và lambda inline `spawn (fn…)(…)`; `--tên` cho closure xếp theo tham số
-  khai báo (sai/thiếu/thừa ⇒ `VS0412` tĩnh), riêng `spawn d.m()` vẫn chưa nhận `--tên`.
-  Closure chụp snapshot — ghi vào capture là lỗi tĩnh `VS0413`, nên ghi trong task không đổi
-  biến ngoài; `--workers > 1` với closure cấp chương trình ⇒ `VS0508` (closure cục bộ trong
-  thân task worker vẫn chạy).
-- **Quên `close()`** ⇒ `recv` chờ mãi tới `VS0505`; **gửi sau close** ⇒ `VS0504`;
-  `chan(0)` không receiver cũng deadlock.
-- **In trong task chỉ ổn định ở 1 worker** (mặc định); chạy `--workers > 1` thì `await` rồi in
-  tổng kết, đừng dựa vào thứ tự in.
-- **Không có** `Future`, cú pháp `select`, `for await`; đã có `t.cancel()`, `t.await_timeout(ms)`,
-  `task_all`, `task_race` và `scope:` (ADR-022).
-- **Có** `async fn` trong trait + gọi qua `dyn` (ST-845/ADR-023): `trait Kho: async fn lay(self) -> int`;
-  `await k.lay()` trả đúng kiểu; `spawn k.lay()` tạo task đúng (ST-845b).
-- **`recv_timeout`/`select_*` ở `main` đồng bộ** ⇒ `VS0501`; bọc trong `async fn`.
-- **`sleep_ms` trong frame** trả `Err`; đừng minh hoạ timeout bằng sleep.
-- **Ngân sách** 40.000.000 (`VS0510`) và trần 200.000 turn scheduler — vòng lặp task vô hạn sẽ trap.
+- **Quên `await` không đồng nghĩa với không chạy**: tác vụ có thể vẫn được chạy nốt ở pha nối cuối, nhưng kết quả bị bỏ mất; nếu có lỗi, lỗi vẫn xuất hiện (chẳng hạn `VS0506`).
+- **`spawn` chỉ nhận mục tiêu hợp lệ**: hàm/phương thức `async` (kể cả phương thức trên trait động), giá trị hàm/closure, hoặc lambda nội tuyến. Đối với closure, tham số đặt tên `--tên` được kiểm tra tĩnh theo tham số khai báo (sai/thiếu/thừa báo `VS0412`); dạng `spawn d.m()` trên trait động chưa nhận cú pháp này.
+- **Closure chụp theo snapshot**: ghi vào biến bị chụp là lỗi tĩnh `VS0413`. Khi chạy `--workers > 1`, closure cấp chương trình bị chặn bởi `VS0508`; closure cục bộ bên trong thân tác vụ worker vẫn được phép.
+- **Đóng kênh đúng thời điểm**: quên `close()` có thể khiến `recv()` chờ vô hạn đến deadlock `VS0505`; gửi sau khi đóng gây `VS0504`; kênh dung lượng `0` không có bên nhận cũng có thể deadlock.
+- **Thứ tự in không phải hợp đồng ngữ nghĩa khi đa worker**: ở chế độ mặc định một worker, đầu ra dễ quan sát hơn; ở `--workers > 1`, nên `await` rồi mới in tổng kết.
+- **Những gì chưa có**: không có kiểu `Future` công khai, không có cú pháp `select`, không có `for await`. Những gì đã có gồm `t.cancel()`, `t.await_timeout(ms)`, `task_all`, `task_race` và `scope:`.
+- **Hàm `async` trong trait**: ViScript hỗ trợ khai báo và gọi hàm `async` trong trait, kể cả gọi qua đối tượng trait động; `await k.lay()` trả về đúng kiểu và `spawn k.lay()` tạo tác vụ tương ứng.
+- **Ràng buộc ngữ cảnh của timeout/select**: `recv_timeout`/`send_timeout` và các hàm `select_*` gọi ở `main` đồng bộ sẽ bị `VS0501`; cần đặt trong `async fn`.
+- **`sleep_ms` trong frame bất đồng bộ**: thao tác này trả `Err` trong frame; không dùng nó để mô phỏng timeout trong ví dụ hoặc logic điều phối.
+- **Giới hạn tài nguyên**: vượt ngân sách thực thi ngữ nghĩa (40.000.000) gây `VS0510`; ngoài ra có trần 200.000 lượt của bộ lập lịch. Vòng lặp tác vụ vô hạn sẽ bị dừng bởi các giới hạn này.
+
+## Tham chiếu
+
+- [Xử lý HTTP](xu-ly-http.md)
+- [Thư viện chuẩn](stdlib.md)
+- [Bắt đầu nhanh](getting-started.md)
+- [CLI](cli.md)
