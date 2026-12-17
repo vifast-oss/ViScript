@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
+﻿# SPDX-License-Identifier: MIT OR Apache-2.0
 # install.ps1 — trình cài đặt 1 dòng cho visup trên Windows (ADR-011 Pha 3, ST-405a/ST-406a).
 
 [CmdletBinding()]
