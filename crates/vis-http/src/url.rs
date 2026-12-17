@@ -3,30 +3,10 @@
 
 use std::net::IpAddr;
 
-/// Giao thức của URL — quyết định cổng mặc định + đường nối (`connect` hay `connect_tls`).
+/// Giao thức của URL — dùng chung `vis_core::parse::url::GiaoThuc` (ST-1236); quyết định
+/// cổng mặc định + đường nối (`connect` hay `connect_tls`).
 #[doc(hidden)]
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum GiaoThuc {
-    Http,
-    Https,
-}
-
-impl GiaoThuc {
-    #[doc(hidden)]
-    pub fn ten(self) -> &'static str {
-        match self {
-            GiaoThuc::Http => "http",
-            GiaoThuc::Https => "https",
-        }
-    }
-
-    fn cong_mac_dinh(self) -> u16 {
-        match self {
-            GiaoThuc::Http => 80,
-            GiaoThuc::Https => 443,
-        }
-    }
-}
+pub use vis_core::parse::url::GiaoThuc;
 
 /// URL đã tách: `scheme://[user:pass@]host[:port][/path][?query]`.
 #[doc(hidden)]
@@ -128,49 +108,6 @@ fn an_toan(url: &str) -> String {
     }
 }
 
-/// Tách authority `host[:port]`, hỗ trợ IPv6 `[::1]:443`; cổng thiếu ⇒ `mac_dinh`.
-fn tach_authority(authority: &str, mac_dinh: u16) -> Result<(String, u16), String> {
-    let (host, cong) = if let Some(rest) = authority.strip_prefix('[') {
-        let (h, sau) = rest
-            .split_once(']')
-            .ok_or_else(|| format!("authority IPv6 thiếu `]`: `{authority}`"))?;
-        let c = if sau.is_empty() {
-            None
-        } else {
-            Some(
-                sau.strip_prefix(':')
-                    .ok_or_else(|| format!("authority IPv6 sai dạng: `{authority}`"))?,
-            )
-        };
-        (h, c)
-    } else {
-        let n = authority.matches(':').count();
-        if n == 1 {
-            let (h, c) = authority.rsplit_once(':').expect("đã kiểm một dấu `:`");
-            (h, Some(c))
-        } else if n > 1 {
-            // **ST-1103**: host nhiều `:` không bọc `[]` là authority không hợp lệ theo RFC 3986.
-            return Err(format!(
-                "authority chứa `:` phải bọc `[]` (IPv6): `{authority}`"
-            ));
-        } else {
-            (authority, None)
-        }
-    };
-    if host.is_empty() {
-        return Err(format!("URL thiếu host: `{authority}`"));
-    }
-    let cong = match cong {
-        Some(c) => {
-            // **ST-1131/ST-1235**: cổng chỉ gồm chữ số thập phân (chặn `+443` mà parse nhận).
-            vis_core::parse::so::parse_u16(c)
-                .ok_or_else(|| format!("cổng `{c}` không hợp lệ (0..65535)"))?
-        }
-        None => mac_dinh,
-    };
-    Ok((host.to_string(), cong))
-}
-
 /// **ST-1118** — chuẩn hoá `request-target` dạng absolute-form cho HTTP server:
 /// scheme `http`/`https` không phân biệt hoa/thường; authority kết thúc ở `/` hoặc `?`;
 /// thiếu path mà có query ⇒ `/?query` (giữ query); thiếu cả hai ⇒ `/`.
@@ -215,73 +152,54 @@ fn la_host_loopback(host: &str) -> bool {
 /// cho host bất kỳ (TLS + `cap[Net]`).
 #[doc(hidden)]
 pub fn tach_url(url: &str) -> Result<UrlHttp, String> {
+    use vis_core::parse::url::LoiUrl;
     // **ST-314a (W3 H1)**: URL chứa CR/LF/CTL từng chèn được header/request thứ hai vào
     // `request-target` (CRLF injection / request smuggling). Từ chối sớm toàn bộ CTL và
     // khoảng trắng (space lọt vào request-line / authority).
     if url.bytes().any(|b| b <= b' ' || b == 0x7f) {
         return Err("URL chứa ký tự điều khiển hoặc khoảng trắng — từ chối".to_string());
     }
-    // **ST-883**: fragment không bao giờ gửi lên wire; cắt trước khi tách authority/path để
-    // `http://host#frag` không biến host thành `host#frag`.
+    // **ST-883/ST-1236**: fragment không lên wire; tách scheme/userinfo/authority/target qua
+    // `vis_core::parse::url`, ánh xạ lỗi về thông điệp công khai của `vis-http`.
     let url = url.split('#').next().unwrap_or("");
-    let (giao_thuc, rest) = if url
-        .get(..7)
-        .is_some_and(|p| p.eq_ignore_ascii_case("http://"))
-    {
-        (GiaoThuc::Http, &url[7..])
-    } else if url
-        .get(..8)
-        .is_some_and(|p| p.eq_ignore_ascii_case("https://"))
-    {
-        (GiaoThuc::Https, &url[8..])
-    } else {
-        return Err(format!(
+    let phan = vis_core::parse::url::tach_url(url).map_err(|e| match e {
+        LoiUrl::SchemeKhongHoTro => format!(
             "chỉ hỗ trợ `http://` hoặc `https://`, được `{}`",
             an_toan(url)
-        ));
-    };
-    let i = rest.find(['/', '?']).unwrap_or(rest.len());
-    let (authority, duong) = (&rest[..i], &rest[i..]);
-    let (userinfo, authority) = match authority.rsplit_once('@') {
-        Some((u, host)) => (Some(u), host),
-        None => (None, authority),
-    };
-    if authority.is_empty() {
-        return Err(format!("URL thiếu host: `{}`", an_toan(url)));
-    }
-    let userinfo = match userinfo {
-        Some(u) => {
-            let Some((ten, mat_khau)) = u.split_once(':') else {
-                return Err("URL userinfo phải dạng `user:pass@host` (Basic auth)".to_string());
-            };
-            if ten.bytes().any(|b| b < 0x20 || b == 0x7f)
-                || mat_khau.bytes().any(|b| b < 0x20 || b == 0x7f)
-            {
-                return Err("URL userinfo chứa ký tự điều khiển".to_string());
-            }
-            Some((ten.to_string(), mat_khau.to_string()))
+        ),
+        LoiUrl::ThieuHostRong => format!("URL thiếu host: `{}`", an_toan(url)),
+        LoiUrl::UserinfoSaiDang => {
+            "URL userinfo phải dạng `user:pass@host` (Basic auth)".to_string()
         }
-        None => None,
-    };
-    let (host, cong) = tach_authority(authority, giao_thuc.cong_mac_dinh())?;
-    if giao_thuc == GiaoThuc::Http && !la_host_loopback(&host) {
+        LoiUrl::UserinfoCtl => "URL userinfo chứa ký tự điều khiển".to_string(),
+        LoiUrl::Ipv6ThieuDong { authority } => {
+            format!("authority IPv6 thiếu `]`: `{authority}`")
+        }
+        LoiUrl::Ipv6SaiDang { authority } => format!("authority IPv6 sai dạng: `{authority}`"),
+        LoiUrl::NhieuHaiCham { authority } => {
+            format!("authority chứa `:` phải bọc `[]` (IPv6): `{authority}`")
+        }
+        LoiUrl::ThieuHost { authority } => format!("URL thiếu host: `{authority}`"),
+        LoiUrl::CongKhongHopLe { cong } => {
+            format!("cổng `{cong}` không hợp lệ (0..65535)")
+        }
+        LoiUrl::UserinfoKhongHoTro => {
+            unreachable!("vis-http cho phép userinfo (chỉ chuỗi `user:pass` hợp lệ)")
+        }
+    })?;
+    let giao_thuc = phan.giao_thuc;
+    if giao_thuc == GiaoThuc::Http && !la_host_loopback(&phan.host) {
         return Err(format!(
-            "`http://` chỉ cho phép loopback (`localhost`/`127.0.0.0/8`/`::1`), được `{host}`; dùng `https://` cho host ngoài"
+            "`http://` chỉ cho phép loopback (`localhost`/`127.0.0.0/8`/`::1`), được `{}`; dùng `https://` cho host ngoài",
+            phan.host
         ));
     }
-    let target = if duong.is_empty() {
-        "/".to_string()
-    } else if duong.starts_with('/') {
-        duong.to_string()
-    } else {
-        format!("/{duong}")
-    };
     Ok(UrlHttp {
         giao_thuc,
-        userinfo,
-        host,
-        cong,
-        target,
+        userinfo: phan.userinfo,
+        host: phan.host,
+        cong: phan.cong,
+        target: phan.target,
     })
 }
 

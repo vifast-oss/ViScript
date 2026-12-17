@@ -118,75 +118,42 @@ struct Url {
 }
 
 fn parse_url(url: &str) -> Result<Url, String> {
+    use vis_core::parse::url::LoiUrl;
     // S6: từ chối mọi ký tự điều khiển/whitespace để chống header injection.
     if url.chars().any(|c| c.is_control() || c.is_whitespace()) {
         return Err(format!(
             "visup: URL chứa ký tự không hợp lệ (điều khiển/whitespace): `{url}`"
         ));
     }
-    // **ST-1040**: scheme không phân biệt hoa/thường (chuẩn hoá lowercase).
-    let lower = url.to_ascii_lowercase();
-    let (scheme, rest) = if lower.starts_with("https://") {
-        ("https".to_string(), &url[8..])
-    } else if lower.starts_with("http://") {
-        ("http".to_string(), &url[7..])
-    } else {
-        return Err(format!("visup: URL không hợp lệ `{url}`"));
-    };
-    // **ST-1154**: tách authority tại `/`, `?` hoặc `#` đầu tiên; URL chỉ có query
-    // (`https://host?x=1`) có path `/`.
-    // **ST-1159**: bỏ fragment trước khi tách authority/path; request-target không gửi `#`.
-    let rest = rest.split('#').next().unwrap_or("");
-    let (auth, path_q) = match rest.find(['/', '?', '#']) {
-        Some(i) if rest.as_bytes()[i] == b'/' => (&rest[..i], rest[i..].to_string()),
-        Some(i) => (&rest[..i], format!("/{}", &rest[i..])),
-        None => (rest, "/".to_string()),
-    };
-    // **ST-1028**: userinfo không hỗ trợ (tránh hiểu nhầm host).
-    if auth.contains('@') {
-        return Err(format!("visup: URL chứa userinfo không hỗ trợ: {url}"));
-    }
-    // S6: hỗ trợ IPv6 bracketed [::1]:port
-    let (host, port) = if let Some(sau) = auth.strip_prefix('[') {
-        // **ST-1111**: mở `[` phải có `]` đóng; thiếu là URL hỏng, không rơi nhánh host:port.
-        let Some(bracket_end) = sau.find(']') else {
-            return Err(format!("visup: URL thiếu `]` đóng IPv6: {url}"));
-        };
-        let host_inner = &auth[1..1 + bracket_end]; // without brackets
-        let after = &auth[1 + bracket_end + 1..]; // after ']'
-        let port = if let Some(pstr) = after.strip_prefix(':') {
-            vis_core::parse::so::parse_u16(pstr)
-                .ok_or_else(|| format!("visup: port không hợp lệ: {url}"))?
-        } else if after.is_empty() {
-            if scheme == "https" {
-                443
-            } else {
-                80
-            }
-        } else {
-            return Err(format!("visup: URL không hợp lệ `{url}`"));
-        };
-        (format!("[{host_inner}]"), port)
-    } else if auth.matches(':').count() > 1 {
-        // **ST-1111**: IPv6 trần không bọc [] (nhiều `:`) bị từ chối, đồng nhất ST-1103.
-        return Err(format!(
-            "visup: authority chứa `:` phải bọc `[]` (IPv6): {url}"
-        ));
-    } else if let Some(i) = auth.rfind(':') {
-        let pstr = &auth[i + 1..];
-        let p = vis_core::parse::so::parse_u16(pstr)
-            .ok_or_else(|| format!("visup: port không hợp lệ: {url}"))?;
-        (auth[..i].to_string(), p)
-    } else {
-        (auth.to_string(), if scheme == "https" { 443 } else { 80 })
-    };
-    if host.is_empty() || host == "[]" {
-        return Err(format!("visup: URL thiếu host: {url}"));
-    }
+    // **ST-1040/ST-1154/ST-1159/ST-1236**: tách scheme/fragment/authority/path/query qua
+    // `vis_core::parse::url` (từ chối userinfo), giữ thông điệp lỗi công khai của vis-up.
+    let phan = vis_core::parse::url::tach_url_khong_userinfo(url).map_err(|e| match e {
+        LoiUrl::SchemeKhongHoTro => format!("visup: URL không hợp lệ `{url}`"),
+        LoiUrl::UserinfoKhongHoTro => format!("visup: URL chứa userinfo không hỗ trợ: {url}"),
+        LoiUrl::Ipv6ThieuDong { .. } => format!("visup: URL thiếu `]` đóng IPv6: {url}"),
+        LoiUrl::Ipv6SaiDang { .. } => format!("visup: URL không hợp lệ `{url}`"),
+        LoiUrl::NhieuHaiCham { .. } => {
+            format!("visup: authority chứa `:` phải bọc `[]` (IPv6): {url}")
+        }
+        LoiUrl::ThieuHostRong | LoiUrl::ThieuHost { .. } => {
+            format!("visup: URL thiếu host: {url}")
+        }
+        LoiUrl::CongKhongHopLe { .. } => format!("visup: port không hợp lệ: {url}"),
+        LoiUrl::UserinfoSaiDang | LoiUrl::UserinfoCtl => {
+            unreachable!("vis-up từ chối mọi userinfo trước khi kiểm dạng")
+        }
+    })?;
     // **ST-1153**: `[`/`]` lạc trong host không bọc IPv6 là URL hỏng.
-    if !auth.starts_with('[') && (host.contains('[') || host.contains(']')) {
+    if !phan.authority.starts_with('[') && (phan.host.contains('[') || phan.host.contains(']')) {
         return Err(format!("visup: host chứa ngoặc vuông không hợp lệ: {url}"));
     }
+    let scheme = phan.giao_thuc.ten().to_string();
+    let host = if phan.ipv6 {
+        format!("[{}]", phan.host)
+    } else {
+        phan.host
+    };
+    let port = phan.cong;
     let host_header = if (scheme == "https" && port == 443) || (scheme == "http" && port == 80) {
         host.clone()
     } else {
@@ -196,7 +163,7 @@ fn parse_url(url: &str) -> Result<Url, String> {
         scheme,
         host,
         port,
-        path_q,
+        path_q: phan.target,
         host_header,
     })
 }
