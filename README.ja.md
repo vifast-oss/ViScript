@@ -9,27 +9,32 @@
 
 # ViScript
 
-**現代的で安全、すぐに使い始められるプログラミング言語――Pythonのように簡潔な構文、Rustのように厳格な静的型検査、ベトナム語での名前付けとエラー診断をサポートします。**
+**現代的で安全、すぐに使い始められるプログラミング言語です。Pythonのように簡潔な構文、Rustのように厳格な静的型検査を備え、ベトナム語での名前付けとエラー診断にも対応します。**
 
-バージョン：**`v0.8.0`** · 現在の公開版（2026-12-17） · 旧版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run`という1つのコマンドで実行します。
+バージョン：**`0.8.0`**（現在の公開リリース、2026-12-17） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
 
-Webで今すぐ試す（プレイグラウンド、REPL、ミニゲーム、23課のツアー）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリース版のダウンロードは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から。
+Web上ですぐに試す（プレイグラウンド、REPL、ミニゲーム、23課の学習コース）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリースは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から取得できます。
 
 ---
 
 ## 1. インストール
 
-最速の方法は、バージョン管理ツール **`visup`** をインストールすることです――公式リリース版を自動でダウンロードし、SHA-256による必須の検証を行い、`vis`コマンドをインストールします（Rustのインストールや自己コンパイルは不要です）。
+最も簡便な方法は、バージョン管理ツール **`visup`** を導入することです。`visup` は公式リリースを自動的に取得し、SHA-256 による必須検証を行ったうえで `vis` コマンドを配置します（Rust の導入や手動ビルドは不要です）。
 
-### LinuxとmacOS
+### Linux および macOS
 
 ```sh
 curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh
 ```
 
-インストーラは自動で`visup`をインストールし、stableチャンネルの最新ツールチェーンをダウンロードしてデフォルトに設定します。
-新しい`PATH`を有効にするためターミナルを再起動してください（インストーラは`$SHELL`に応じて`~/.zshrc`または`~/.bashrc`/`~/.profile`を選び、読み込みコマンドも表示します）。
-または、現在のターミナル用に`export PATH="$HOME/.vis/bin:$PATH"`を追加してください。いつでも同じ1行を再実行すれば、`visup`とツールチェーンの両方を更新できます（`visup self update` + `visup update stable`）。
+インストーラは `visup` を導入し、stable チャンネルの最新ツールチェーンを取得して既定値に設定します。
+新しい `PATH` を有効にするため、ターミナルを再起動してください（インストーラは `$SHELL` に応じてプロファイルを自動選択します。zsh では `~/.zshrc`、bash では `~/.bashrc`/`~/.profile` を用い、読み込みコマンドも表示します）。または、現在のターミナルで次を実行してください。
+
+```sh
+export PATH="$HOME/.vis/bin:$PATH"
+```
+
+同じ 1 行を再実行すれば、いつでも `visup` とツールチェーンの両方を更新できます（`visup self update` + `visup update stable`）。
 
 ### Windows（PowerShell）
 
@@ -38,9 +43,9 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-*（`install.ps1`を実行した後、新しい`PATH`を有効にするためPowerShellを再起動するか、`$env:USERPROFILE\.vis\bin`を`PATH`に追加してください。更新するには上の2行を再実行してください。）*
+*（`install.ps1` の実行後は、新しい `PATH` を反映するため PowerShell を再起動するか、`$env:USERPROFILE\.vis\bin` を `PATH` に追加してください。更新する場合は上記 2 行を再実行してください。）*
 
-> **ViScriptを初めて使う方へ？** [クイックスタート](docs/ja/getting-started.md)をお読みください――インストールから初めてのプログラムまで5分で、終了コードの表と、知っておくべき実際の制限付きです。
+> **ViScript を初めて利用される場合**は、[クイックスタート](docs/ja/getting-started.md) を参照してください。インストールから最初のプログラム実行までを 5 分で案内し、終了コード表および把握しておくべき実際の制限も記載しています。
 
 ### インストール後の確認
 
@@ -49,30 +54,29 @@ vis --version     # vis 0.8.0
 visup --version   # visup 0.8.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
-### VS Code拡張機能（オプション）
+### VS Code 拡張機能（任意）
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.8.0</code></a> からファイル`viscript-0.8.0.vsix`をダウンロードしてインストールすると、構文の色付け、自動補完（`.`の後でも）、定義への移動、`vis lsp`経由の即時エラー報告が利用できます：
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.8.0</code></a> から `viscript-0.8.0.vsix` を取得してインストールすると、構文ハイライト、`.` 入力後を含む自動補完、定義ジャンプ、`vis lsp` による即時エラー報告を利用できます。
 
 ```sh
 code --install-extension viscript-0.8.0.vsix
 ```
 
-> **オフラインでインストールする、またはバイナリを直接ダウンロードする：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.8.0</code></a> のリリースファイル、[`docs/VISUP.md`](docs/VISUP.md) のガイド、または[ソースからのコンパイル](#ソースからのコンパイル)をご覧ください。macOS用バイナリはAppleによる正式なコード署名がされていません。ブラウザでダウンロードした際にGatekeeperにブロックされた場合は、`xattr -d com.apple.quarantine <visへのパス>`で隔離を解除してください。
+> **オフラインで導入する場合、またはバイナリを直接取得する場合：** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer">GitHub リリース <code>v0.8.0</code></a> の配布物、[`docs/VISUP.md`](docs/VISUP.md)、または[ソースからのコンパイル](#ソースからのコンパイル)を参照してください。macOS 向けバイナリは Apple による正式なコード署名済みではありません。ブラウザ経由で取得した際に Gatekeeper によりブロックされた場合は、`xattr -d com.apple.quarantine <vis へのパス>` で隔離属性を解除してください。
 
 ---
-
 ## 2. 60秒で使い始める
 
-### 方法1 - `.vis`ファイルをすぐ実行する
+### 方法1 ― `.vis` ファイルをすぐに実行する
 
-`hello.vis`ファイルを作成します：
+`hello.vis` を作成します。
 
 ```python title="ViScript"
 let name = "ViScript"
 print("こんにちは、{name}！")
 ```
 
-実行します：
+実行します。
 
 ```sh
 vis run hello.vis
@@ -82,17 +86,17 @@ vis run hello.vis
 こんにちは、ViScript！
 ```
 
-### 方法2 - REPLで直接試す
+### 方法2 ― REPL で直接試す
 
 ```sh
 vis repl
 ```
 
-式を入力すればすぐ実行できます。型を表示するには`:type <式>`、コマンドを表示するには`:help`、終了するには`:quit`を使います。
+式を入力すると直ちに評価されます。型を確認するには `:type <式>`、利用可能なコマンドを確認するには `:help`、終了するには `:quit` を用います。
 
-**インストールなしでブラウザで試す**：`bin/vis-web-build --apply`でプレイグラウンドをビルドし、ブラウザで`web/dist/`を開きます（プレイグラウンドはタブ内でWASMを実行し、[`web/server/static/examples.json`](web/server/static/examples.json) に用意されたレッスンが付属しています）。
+**インストール不要でブラウザ上でも試せます。** `bin/vis-web-build --apply` でプレイグラウンドをビルドし、ブラウザで `web/dist/` を開いてください（プレイグラウンドはタブ内で WASM を実行し、[`web/server/static/examples.json`](web/server/static/examples.json) に収録された教材を利用できます）。
 
-### 方法3 - 完全なプロジェクトを作成する
+### 方法3 ― 完全なプロジェクトを作成する
 
 ```sh
 vis new my-app
@@ -101,16 +105,16 @@ vis run               # プログラムを実行（vis.toml の entry `src/main.
 vis check             # 実行せずに構文と型を検査
 vis test              # テストスイートを実行（tests/smoke.vis）
 vis bench             # bench fn を計測
-vis fmt --write .     # ソースの書式を整える
+vis fmt --write .     # ソースコードの書式を正規化
 ```
 
 ---
 
-## 3. 日常的な使い方ガイド
+## 3. 日常的な利用ガイド
 
-### コマンドライン引数の渡し方
+### コマンドライン引数を渡す
 
-プログラムへの引数は`--`の後に置き、`main(args: list[str])`で受け取ります：
+プログラムへの引数は `--` の後に記述し、`main(args: list[str])` で受け取ります。
 
 ```python title="ViScript"
 fn main(args: list[str]):
@@ -120,19 +124,19 @@ fn main(args: list[str]):
 
 ```sh
 vis run hello.vis -- あおい
-vis hello.vis -- あおい            # 自動ルーティング: `vis run hello.vis -- あおい` と同じ
+vis hello.vis -- あおい            # 自動ルーティング: `vis run hello.vis -- あおい` と同等
 ```
 
 ### コード断片を素早く実行する
 
-`vis run -e '<コード>'`は、ファイルを作らずバイトコードキャッシュを使わずに、インラインのソースコードを実行します：
+`vis run -e '<コード>'` は、ファイルを作成せず、バイトコードキャッシュも用いずに、インラインのソースコードを実行します。
 
 ```sh
 vis run -e 'print("こんにちは、ViScript！")'
-vis run --interp -e 'print(1 + 2)'   # HIR インタプリタエンジン（参照/デバッグ）
+vis run --interp -e 'print(1 + 2)'   # HIR インタプリタエンジン（参照・デバッグ用）
 ```
 
-スクリプトファイル内の1行目`#!...`は`#`コメントと同様に無視されるため、shebangを使うことができます：
+スクリプトファイル先頭の `#!...` 行は `#` コメントと同様に無視されるため、shebang を利用できます。
 
 ```python title="ViScript"
 #!/usr/bin/env vis
@@ -145,18 +149,18 @@ chmod +x hello.vis
 ./hello.vis
 ```
 
-### バイトコードVM（デフォルト）と`--interp`
+### バイトコードVM（既定）と `--interp`
 
-デフォルトでは`vis run`/`vis test`/`vis bench`は**バイトコードVM**上で実行されます（インタプリタエンジンより4～19倍高速で、次回実行のためにバイトコードキャッシュを自動保存します）。HIRインタプリタ（リファレンス／デバッグ用エンジン）で実行するには`--interp`を追加してください。旧フラグ`--vm`は削除されました（未知のフラグとして終了コード2）。
+既定では `vis run` / `vis test` / `vis bench` は**バイトコードVM**上で実行されます（インタプリタより 4〜19 倍高速で、次回実行のためにバイトコードキャッシュを自動保存します）。HIR インタプリタ（参照・デバッグ用エンジン）で実行する場合は `--interp` を指定してください。旧来の `--vm` フラグは削除済みであり、未知のフラグとして拒否されます（終了コード 2）。
 
 ```sh
 vis run hello.vis
-vis run --interp hello.vis   # 参照エンジン（低速）
+vis run --interp hello.vis   # 参照エンジン（より低速）
 ```
 
-### `cap[...]`権限による安全なファイルの読み書き
+### `cap[...]` 権限による安全なファイル読み書き
 
-`v0.1.0`以降、ViScriptは**デフォルトで権限保護を有効にします（`--strict-caps`）**。プログラムは、`main`に権限`cap[...]`を宣言していない限り、勝手にファイルを読み書きしたりネットワークを呼び出したりできません：
+`v0.1.0` 以降、ViScript は**既定で権限保護を有効化**します（`--strict-caps`）。プログラムは、`main` に `cap[...]` 権限を宣言しない限り、ファイルの読み書きやネットワーク呼び出しを任意に行うことはできません。
 
 ```python title="ViScript"
 use std/fs
@@ -167,26 +171,26 @@ fn main(du_lieu: cap[Dir] @ p"./data") -> Result[(), Error]:
     Ok(())
 ```
 
-`./data/ghi-chu.txt`がある状態で実行するか、`--grant`で権限の基点`du_lieu`を拡張してください（ここでは`.`とし、コード内の`./data/...`というパスがcapの中に収まるようにします）：
+`./data/ghi-chu.txt` が存在する状態で実行するか、`--grant` で権限の基点 `du_lieu` を拡張してください（この例では `.` を指定し、コード内の `./data/...` パスが cap の範囲内に収まるようにします）。
 
 ```sh
 vis run doc.vis
 vis run doc.vis --grant du_lieu=.
 ```
 
-- プログラムが実行前にどのような権限を要求するかを確認したい場合：`vis run --dry doc.vis`。
-- 素早く試作するスクリプトを書くときに権限チェック機構を一時的に無効にしたい場合：`--no-strict-caps`を追加してください（警告だけを表示する場合は`--audit-caps`）。
-- Linuxでは、`--sandbox`を追加するとLinuxカーネルのLandlockによるファイルシステム隔離レイヤーを有効にできます。
+- 実行前にプログラムが要求する権限を確認したい場合：`vis run --dry doc.vis`。
+- 試作用スクリプトで権限検査を一時的に無効化したい場合：`--no-strict-caps` を付与します（警告のみを出力する場合は `--audit-caps`）。
+- Linux では `--sandbox` を追加すると、Linux カーネルの Landlock によるファイルシステム隔離層を有効化できます。
 
-### エラーをその場で理解して修正する
+### エラーを即時に理解し修正する
 
-コンパイル時および実行時のすべてのエラーには、明確なコード`VSxxxx`が付いています：
+コンパイル時・実行時のすべてのエラーには、明確なコード `VSxxxx` が付与されます。
 
 ```text
 prog.vis:3:7: error VS0414: 演算子`+`：`str`と`int`の型/単位が一致しません
 ```
 
-詳細な解説を調べます（ベトナム語、English、日本語をサポート）：
+詳細な説明を参照します（Tiếng Việt、English、日本語、中文、한국어 の 5 言語に対応）。
 
 ```sh
 vis explain VS0412
@@ -197,56 +201,63 @@ vis explain --list
 ### パッケージ管理（`vis add`、`vis pkg`）とバージョン管理（`visup`）
 
 ```sh
-vis add <name>[@<req>]          # vis.toml + vis.lock に追加しストアへ取得
-vis add github:user/repo@v0.2.0 # GitHub から直接（レジストリ不要）
-vis remove <name>               # パッケージを削除し vis.lock を更新
+vis add <name>[@<version>]      # vis.toml + vis.lock に追加し、ストアへ取得
+vis add github:user/repo@v0.2.0 # GitHub から直接取得（レジストリ不要）
+vis remove <name>               # パッケージを削除し、vis.lock を更新
 vis sync                        # vis.toml + vis.lock を $VIS_HOME/store に同期
-vis update                      # 既存制約の範囲で更新
-vis pkg vendor                  # オフライン用に ./vendor へコピー
-vis pkg verify                  # manifest/tree の整合性（署名があれば署名も）を検証
-vis pkg pack | publish | keygen # パッケージ化、Sparse Index へ公開、鍵生成
+vis update                      # 現在の制約範囲内で更新
+vis pkg vendor                  # オフライン環境向けに ./vendor へ複製
+vis pkg verify                  # manifest/tree の整合性を検証（署名があれば署名も検証）
+vis pkg pack | publish | keygen # パッケージ化、Sparse Index への公開、鍵生成
 
-visup install stable            # visup-channel2 からツールチェーンをインストール
-visup check                     # チャンネルの最新版を確認
-visup update                    # 更新（最新なら冪等）
-visup self update               # visup 自体を更新
-visup doctor                    # VIS_HOME／ツールチェーン／shim を診断
-visup show                      # 使用中の vis バージョンを表示
+visup install stable            # visup-channel2 チャンネルからツールチェーンを導入
+visup check                     # チャンネル上の新しい版を確認
+visup update                    # 更新（最新であれば冪等）。既定ではダウングレードを拒否
+visup update --allow-downgrade  # 意図的にダウングレードする場合にのみ明示指定
+visup self update               # visup 自体を更新（既定ではダウングレードを拒否）
+visup self update --allow-downgrade # 意図的に visup をダウングレードする場合にのみ明示指定
+visup doctor                    # VIS_HOME / ツールチェーン / shim を診断
+visup show                      # 現在使用中の vis バージョンを表示
 ```
 
-`visup` のデータは単一の `$VIS_HOME`（既定 `~/.vis`）に置かれます。プロジェクトのツールチェーンは
-`vis.toml` の `[toolchain] vis = "..."` で固定します。詳細: [`docs/VISUP.md`](docs/VISUP.md)。
+`visup` のデータは単一の `$VIS_HOME`（既定は `~/.vis`）に配置されます。プロジェクト単位のツールチェーンは `vis.toml` の `[toolchain] vis = "..."` で固定できます。詳細は [`docs/VISUP.md`](docs/VISUP.md) を参照してください。
 
-### よく使うコマンドのまとめ
+### セキュリティおよびリリース整合性（v0.8.0）
+
+- `visup` の更新チャネル（`visup-channel2`）は Ed25519 署名付きマニフェスト（`channel-stable.json.sig`）を用います。`install` / `update` / `check` / `self update`（マニフェスト経路）は署名を検証し、署名が欠落または不正な場合は fail-closed で拒否します。`--allow-unsigned` はローカル／開発用チャネルに限り、明示指定した場合にのみ使用してください。
+- `visup self update --from-file/--url` では、明示的な鍵（`--key` または `VISUP_DIST_KEY`）が指定された場合、`.sig` の提示と Ed25519 検証が必須です。`visup update` / `self update` は既定でダウングレードを拒否し、意図的な場合に限り `--allow-downgrade` を指定します。
+- 公式リリース資産の組み立てでは、リリース資産スクリプトのフラグ `--require-sign`（`visup` のフラグではありません）を `--sign` と併用し、署名が必要な場面で署名欠落を fail-closed にします（例：`bin/vis-release-assets --require-sign --sign`）。
+
+### よく使うコマンドの要約
 
 | コマンド | 用途 |
 |---|---|
-| `vis run [フラグ] <ファイル.vis> [-- 引数…]` | プログラムを実行する（デフォルトは**VM**。`-e <コード>`、`--interp`、`--stdin`、`--time`、`--grant`、`--dry`、`--sandbox`、`--workers N`） |
-| `vis <ファイル.vis\|.vish\|.visb> [-- 引数…]` | `vis run`として自動振り分けする |
-| `vis check [--stdin] [--json] <ファイル…>` | 実行せずに構文と型をチェックする |
-| `vis test [--interp] [--filter <名前>] [パス]` | `test fn`関数とフィクスチャを実行する（デフォルトは**VM**） |
-| `vis bench [--interp] [--filter <名前>] [--list] [--json] [パス]` | `bench fn`マイクロベンチマークを計測（デフォルト**VM**、プロセス内計時） |
+| `vis run [フラグ] <ファイル.vis> [-- 引数…]` | プログラムを実行する（既定は **VM**。`-e <コード>`、`--interp`、`--stdin`、`--time`、`--grant`、`--dry`、`--sandbox`、`--workers N`） |
+| `vis <ファイル.vis\|.vish\|.visb> [-- 引数…]` | `vis run` として自動ルーティングする |
+| `vis check [--stdin] [--json] <ファイル…>` | 実行せずに構文と型を検査する |
+| `vis test [--interp] [--filter <名前>] [パス]` | `test fn` 関数およびフィクスチャを実行する（既定は **VM**） |
+| `vis bench [--interp] [--filter <名前>] [--list] [--json] [パス]` | `bench fn` マイクロベンチマークを計測する（既定は **VM**、プロセス内計時） |
 | `vis add <spec> … \| vis remove <名前> \| vis sync \| vis update` | パッケージの追加・削除・同期・更新（`vis.toml` + `vis.lock` v4） |
-| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <ファイル\|ディレクトリ>` | ソースコードを整形する（`--normalize-space`、`--normalize-use`をサポート） |
-| `vis new <ディレクトリ> [--template bin\|lib\|http\|cli\|etl]` | サンプルプロジェクト構成を素早く作成する（`vis.toml`、`.gitignore`、`src/`、`tests/smoke.vis`付き） |
-| `vis init [--lib\|--bin]` | 現在のディレクトリに`vis.toml` + `.gitignore`を初期化（ソースは上書きしない） |
-| `vis watch [--once] <check\|run\|test> <ファイル> [-- 引数…]` | ファイルが変更されたら自動で再実行する（ポーリング、デバウンス） |
-| `vis bundle <ファイル.vis> [-o 出力.visb] [--force]` | モジュールグラフ全体を1つの`.visb`ファイルにパッケージする |
-| `vis repl` | 1行ずつ対話的に実行できる環境を開く |
-| `vis explain [--lang vi\|en\|ja\|zh\|ko\|all] <VSxxxx>` | エラーコードの詳細を解説する（5言語） |
-| `vis doc <パス\|--std> [--format md\|json\|html] [--out <ディレクトリ>] [--module <名前>] [--public-only]` | `##`注釈からMarkdown/JSON/HTMLドキュメントを生成、または`std.*`を照会 |
-| `vis pkg <コマンド>` | レジストリ公開・管理（`pack`、`publish`、`vendor`、`list`、`tree`、`outdated`、`verify`、`keygen`、`gc`） |
-| `vis cache [--path\|--clear]` | バイトコードキャッシュを表示する、または削除する |
-| `vis version [--json]` | `vis`／ツールチェーンのバージョンを表示する（CI用のJSON） |
-| `vis plugin check\|run <plugin.wasm>` | WASIプラグインをチェック／実行する |
-| `vis lsp --stdio` | エディタ向けにLanguage Serverを起動する |
-| `vis doctor [--json]` | 環境情報とビルド機能をチェックする |
+| `vis fmt [--write\|--check [--diff\|--stat\|--json\|--list]] <ファイル\|ディレクトリ>` | ソースコードを書式整形する（`--normalize-space`、`--normalize-use` をサポート） |
+| `vis new <ディレクトリ> [--template bin\|lib\|http\|cli\|etl]` | サンプルプロジェクト構成を生成する（`vis.toml`、`.gitignore`、`src/`、`tests/smoke.vis` を含む） |
+| `vis init [--lib\|--bin]` | 現在のディレクトリに `vis.toml` + `.gitignore` を初期化する（既存ソースは上書きしない） |
+| `vis watch [--once] <check\|run\|test> <ファイル> [-- 引数…]` | ファイル変更時に自動再実行する（ポーリング、デバウンス） |
+| `vis bundle <ファイル.vis> [-o 出力.visb] [--force]` | モジュールグラフ全体を 1 つの `.visb` ファイルにパッケージする |
+| `vis repl` | 1 行ずつ対話的に実行できる環境を開く |
+| `vis explain [--lang vi\|en\|ja\|zh\|ko\|all] <VSxxxx>` | エラーコードの詳細を解説する（5 言語対応） |
+| `vis doc <パス\|--std> [--format md\|json\|html] [--out <ディレクトリ>] [--module <名前>] [--public-only]` | `##` 注釈から Markdown/JSON/HTML ドキュメントを生成する、または `std.*` を参照する |
+| `vis pkg <コマンド>` | レジストリの公開・管理（`pack`、`publish`、`vendor`、`list`、`tree`、`outdated`、`verify`、`keygen`、`gc`） |
+| `vis cache [--path\|--clear]` | バイトコードキャッシュを表示または削除する |
+| `vis version [--json]` | `vis` / ツールチェーンのバージョンを表示する（CI 向け JSON 出力に対応） |
+| `vis plugin check\|run <plugin.wasm>` | WASI プラグインを検査・実行する |
+| `vis lsp --stdio` | エディタ向けに Language Server を起動する |
+| `vis doctor [--json]` | 環境情報とビルド機能を確認する |
 
 ---
 
-## 4. 5分で構文を速く学ぶ
+## 4. 5分で構文を学ぶ
 
-以下のすべてのコード断片は完全なViScriptプログラムです（`test/readme-examples.py`で自動テストされています）――`.vis`ファイルにコピーして`vis run`で実行してください。
+以下のコード断片は、いずれも完全な ViScript プログラムです（`test/readme-examples.py` により自動検証されています）。`.vis` ファイルにコピーし、`vis run` で実行してください。
 
 ### 変数（`let`、`var`）、関数、条件分岐
 
@@ -270,9 +281,9 @@ print("こんにちは {name}さん（{age}歳） - {grade(8.5)}")
 こんにちは あおいさん（18歳） - 優秀
 ```
 
-> 関数本体の最後の行は自動的に戻り値になります（`return`は不要です）。インデントはスペース4つを使います。
+> 関数本体の最終行は自動的に戻り値となります（`return` は不要です）。インデントにはスペース 4 個を用います。
 
-### ループ、リスト、集合`set`、`map`、`stream`
+### ループ、リスト、集合 `set`、`map`、`stream`
 
 ```python title="ViScript"
 for i in 0..3:
@@ -288,7 +299,7 @@ print(seen.len(), seen.has(2))
 let scores = {"あおい": 8.5, "ゆい": 7.0}
 print(scores["あおい"], scores.keys())
 
-# stream[T]: 遅延プル処理（中間リストなし）
+# stream[T]: 遅延プル処理（中間リストを生成しない）
 let result = xs.stream().filter(x => x % 2 == 0).map(x => x * 10).collect()
 print(result)
 ```
@@ -304,7 +315,7 @@ print(result)
 [20, 40]
 ```
 
-> `0..3`は`0, 1, 2`です。`3`も含めたい場合は`0..=3`と書きます。
+> `0..3` は `0, 1, 2` を表します。`3` を含める場合は `0..=3` と記述します。
 
 ### レコード（`type`）、`enum`、`match`、`trait` / `dyn Trait`
 
@@ -343,9 +354,9 @@ print(area(Shape.Circle(2.0)))
 12.56
 ```
 
-> `class`や継承はありません。`with`は元のレコードを変更せずに新しいレコードを作成します。`match`はすべての分岐を網羅するよう強制されます。
+> `class` や継承はありません。`with` は元のレコードを変更せずに新しいレコードを生成します。`match` はすべての分岐を網羅することが要求されます。
 
-### 欠け得る値（`T?`）とエラー処理（`Result`）
+### 欠落し得る値（`T?`）とエラー処理（`Result`）
 
 ```python title="ViScript"
 fn divide(a: int, b: int) -> Result[int, str]:
@@ -378,9 +389,9 @@ Err(0で割る)
 エラー: 0で割る
 ```
 
-> `/`は常に`float`を返します（`7 / 2 == 3.5`）。`//`は整数除算です（`7 // 2 == 3`）。数値を強制変換するには`int(x)` / `float(x)`を、文字列については`str.parse_int` / `str.parse_float`を使ってください。
+> `/` は常に `float` を返します（`7 / 2 == 3.5`）。`//` は整数除算です（`7 // 2 == 3`）。数値の明示的変換には `int(x)` / `float(x)` を、文字列の解析には `str.parse_int` / `str.parse_float` を用いてください。
 
-### 組み込みの単位とJSON
+### 組み込み単位と JSON
 
 ```python title="ViScript"
 use std/json
@@ -389,7 +400,7 @@ type Loan:
     name: str
     amount: int
 
-print(1kb + 1kib)     # サイズ: 異なる単位の加算（例 1kb + 1h）はコンパイルエラー
+print(1kb + 1kib)     # サイズ: 異なる単位の加算（例: 1kb + 1h）はコンパイルエラー
 print(2h + 30m)       # 時間
 
 let k = Loan(name: "本", amount: 80000)
@@ -407,7 +418,7 @@ print(json.decode(text))
 Ok(Obj({"name": Str(本), "amount": Num(80000)}))
 ```
 
-### `async`、`spawn`、チャネル`chan`による並行処理
+### `async`、`spawn`、チャネル `chan` による並行処理
 
 ```python title="ViScript"
 async fn gui(c: Chan[int], v: int) -> ():
@@ -425,7 +436,7 @@ fn main():
 42
 ```
 
-### ファイル内にそのままテストを書く
+### ファイル内にテストを直接記述する
 
 ```python title="ViScript"
 fn cong(a: int, b: int) -> int:
@@ -438,7 +449,7 @@ test fn cong_so_am():
     assert cong(-1, -2) == -3
 ```
 
-`vis test cong.vis`を実行します：
+`vis test cong.vis` を実行します。
 
 ```text
 TAP version 13
@@ -447,16 +458,16 @@ ok 1 - cong_so_duong
 ok 2 - cong_so_am
 ```
 
-### 初心者向けの短い注意点
+### 初学者向けの注意点
 
-| 混同しやすいもの | ViScriptでの正しい書き方 |
+| 混同しやすい点 | ViScript における正しい記法 |
 |---|---|
-| `let`変数への再代入 | `let`は不変です。値を変えたい場合は`var`を使います |
-| `1 < x < 10` | 明示的に`1 < x and x < 10`と書きます |
-| `7 / 2`が整数になる | `/`は常に`float`になります（`3.5`）。整数除算には`//`を使います（`3`） |
-| 範囲外の`ds[9]` | トラップではなく`T?`を返す`ds[9]?`または`ds.get(9)`を使います |
-| 分岐が不足した`match` | すべての分岐を列挙するか、`_`を追加しなければなりません |
-| ファイルアクセスで`VS0604`が報告される | `--strict-caps`がデフォルトで有効になっています――`main`に`cap[Dir]`を宣言するか、素早く試すときは`--no-strict-caps`を使ってください |
+| `let` 変数への再代入 | `let` は不変です。値を変更する場合は `var` を用います |
+| `1 < x < 10` | 明示的に `1 < x and x < 10` と記述します |
+| `7 / 2` が整数になる | `/` は常に `float`（`3.5`）を返します。整数除算には `//`（`3`）を用います |
+| 範囲外の `ds[9]` | trap ではなく `T?` を返す `ds[9]?` または `ds.get(9)` を用います |
+| 分岐が不足した `match` | すべての分岐を列挙するか、`_` を追加する必要があります |
+| ファイルアクセスで `VS0604` が発生する | `--strict-caps` が既定で有効です。`main` に `cap[Dir]` を宣言するか、試行時のみ `--no-strict-caps` を用いてください |
 
 ### クイックリファレンス：ViScript ↔ Python ↔ Rust
 
@@ -464,12 +475,12 @@ ok 2 - cong_so_am
 |---|---|---|---|
 | 不変／可変の変数 | `let x = 1` / `var x = 1` | `x = 1` | `let x = 1;` / `let mut x = 1;` |
 | 関数 | `fn f(x: int) -> int:` | `def f(x):` | `fn f(x: i64) -> i64 { }` |
-| 条件分岐 | `if` / `elif` / `else:` | 同じ | `if` / `else if` / `else` |
+| 条件分岐 | `if` / `elif` / `else:` | 同様 | `if` / `else if` / `else` |
 | ループ | `for i in 0..3:` | `for i in range(3):` | `for i in 0..3 { }` |
-| 集合 | `[1, 2]` / `set{1, 2}` / `{"a": 1}` | `[1, 2]` / `{1, 2}` / `{"a": 1}` | `vec![]` / `HashSet` / `HashMap` |
+| コレクション | `[1, 2]` / `set{1, 2}` / `{"a": 1}` | `[1, 2]` / `{1, 2}` / `{"a": 1}` | `vec![]` / `HashSet` / `HashMap` |
 | データ型 | `type U:` / `enum S:` | `@dataclass` / `Enum` | `struct U` / `enum S` |
-| 欠けている値とエラー | `int?`, `None`, `??` / `Result[T, E]`, `?` | `int \| None` / `try/except` | `Option<i64>` / `Result<T, E>` |
-| 文字列の書式 | `"こんにちは {name}さん, {x:.2}"` | `f"こんにちは {name}さん, {x:.2f}"` | `format!("こんにちは {name}さん, {x:.2}")` |
+| 欠落値とエラー | `int?`, `None`, `??` / `Result[T, E]`, `?` | `int \| None` / `try/except` | `Option<i64>` / `Result<T, E>` |
+| 文字列整形 | `"こんにちは {name}さん, {x:.2}"` | `f"こんにちは {name}さん, {x:.2f}"` | `format!("こんにちは {name}さん, {x:.2}")` |
 
 ---
 
@@ -477,32 +488,64 @@ ok 2 - cong_so_am
 
 | プラットフォーム | サポートレベル（`v0.8.0`） |
 |---|---|
-| **Linux `x86_64`** | **Tier 1** ― `.tar.gz`パッケージ、`visup`、Landlock `--sandbox`あり |
-| **Windows `x86_64`** | **Tier 1** ― `.zip`パッケージ、`visup.exe`（Landlockではなくパスベースの`FsGuard`で権限をチェック）。CSPRNG `crypto.*`は`v0.7.0`以降`ring::rand::SystemRandom`（`windows-csprng`フィーチャー）を使用。旧版はトラップ`VS0604` |
-| **macOS `arm64`および`x86_64`** | **Tier 1** ― `.tar.gz`パッケージ、`visup`（Landlockなし。x86_64版はRosettaでスモークテスト済み） |
-| **WASI (`wasm32-wasip1`)** | preopenスコープ付きランナー（`vis-host-wasm`） |
+| **Linux `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`、Landlock `--sandbox` を提供 |
+| **Windows `x86_64`** | **Tier 1** — `.zip` パッケージ、`visup.exe`（Landlock ではなくパスベースの `FsGuard` により権限を検査）。CSPRNG `crypto.*` は `ring::rand::SystemRandom` を使用（`windows-csprng` feature、`v0.7.0` 以降。旧版は `VS0604` で trap） |
+| **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
+| **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 461`、29モジュール、`v0.8.0`）** — 完全なシグネチャは `vis doc --std` または [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md)。
+**標準ライブラリ（`API-STD = 461`、29 モジュール、`v0.8.0`）** — `vis doc --std` または [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md) を参照してください。
 
-> リリース注記: `v0.7.0` は 457 関数で凍結。`v0.8.0` は `461/29`。0.7.0 からの差分: `bytes.get`、`list.get_or`、`base64.encode_bytes`/`decode_bytes`、`proc.spawn_with`（timeout/idle/stderr/process-group）、`std/time.monotonic_ns`、`assert_*`、`bench fn`/`vis bench`、streaming I/O などを追加。`path.is_abs` を削除（`path.is_absolute` を使用）。
+| モジュール | 主な内容 |
+|---|---|
+| `std/fs` | ファイル読取/書込、`read_json`/`write_json`/`write_lines`、`remove_dir`/`remove_all`、`copy_all`/`replace`、`read_raw`/`write_raw`（`bytes`）、`read_lines_stream`、`temp_dir`/`temp_file` |
+| `std/path` | join/normalize/parts、`is_absolute`/`extension`/`file_name` |
+| `std/str` | 検索/分割/置換、`parse_*_or`、`remove_prefix`/`remove_suffix`、Unicode スカラー単位の `slice`、`is_alphabetic`、`escape_html` |
+| `std/list` | `map/filter/reduce/sort/group_by/partition`、`insert`/`dedup`/`sum_by`/`take_last`/`drop_last`/`repeat`/`split_at`/`slice`、`min_max`/`first`/`last`/`stdev`/`count`/`get_or` |
+| `std/map` | `get`/`insert`/`remove`/`keys`/`values`/`entries`、`invert`/`filter`/`from_entries`/`values_sorted` |
+| `std/json` | `decode`/`encode`、`get_path`/`set_path`/`remove_path`/pointer、`merge_patch`、`decode_lines`/`encode_lines`（NDJSON） |
+| `std/time` | UTC ISO-8601、`format`/`parse_with`、`sleep_ms`（sync）、`parse_duration`/`format_duration`、`weekday`/`add_days`/`parts`、`monotonic_ns` |
+| `std/crypto` | SHA-256/512、HMAC-SHA256/512、`ct_eq`、hex、`random_bytes`/`random_token`/`uuid_v4`（CSPRNG：Unix `/dev/urandom`、Windows `ring`。WASI は `VS0604` で trap） |
+| `std/hash` | CRC-32 IEEE |
+| `std/net` | TCP connect/listen/read/write（cap に従う） |
+| `std/http` | HTTP/1.1 keep-alive + HTTP/2 クライアント、TLS、`gzip`。`request/get_json/...`。サーバ `serve`/`serve_once`/`resp`/`resp_bytes`/`json` |
+| `std/sqlite` | パラメータ化クエリ、`row_maps`/`row_map`/`as_*`、`transaction` |
+| `std/math` | f64/i64、`gcd/lcm/is_prime`、`signum`/`clamp_int`/`min_int`/`max_int`、三角関数/双曲線関数 |
+| `std/base64` | 標準 + URL-safe。`encode_bytes`/`decode_bytes` |
+| `std/env` | `get`/`has`/`vars`/`os`/`arch`/`home_dir`/`temp_dir`/`get_or`/`require`/`parse` |
+| `std/io` | `eprint`/`eprintln`/`is_tty`/`read_stdin` |
+| `std/rand` | seed 付き PRNG（決定的、非 CSPRNG）：`int`/`float`/`bool`/`bytes`/`uuid`/`choice`/`shuffle` |
+| `std/url` | `encode`/`decode`/`parse`/`parse_query`/`build_query`/`join` |
+| `std/csv` | RFC 4180 parse/encode、`column`/`records`/`encode_records`、区切り文字指定、`stream` |
+| `std/regex` | `is_match`/`find`/`replace_*`/`split`/`captures`/`captures_all`/`escape`（`regex-lite`） |
+| `std/proc` | `run`/`run_with`/`run_out`/`run_with_out`（`ProcOut`）、`spawn`/`spawn_with`（timeout/idle/stderr）、`pid`/`exit` |
+| `std/bytes` | 真の `bytes`：`len/slice/concat/from_*`/`to_str`/`hex`/`list`、エンディアン `read/write_u16/32/64_le/be`、`get` |
+| `std/toml` | decode/encode サブセット（テーブル、dotted key、テーブル配列、inline table。date/time は未対応） |
+| `std/args` | CLI spec `long|short:kind=default` を `Json` に解析。`--`/`--k=v`/結合フラグをサポート |
+| `std/log` | `debug/info/warn/error/with_fields`、`VIS_LOG_LEVEL` によるフィルタ、`VIS_LOG_FORMAT=text|json` |
+| `std/ini` | フラットな `section.key` 形式の INI parse/encode、コメント `;`/`#` |
+| `std/semver` | `is_valid`/`compare`（SemVer 2.0.0、build metadata は無視） |
+| `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
+| `std/term` | `supports_color`/`paint`/`table`/`width` |
+
+> リリース注記：`v0.7.0` は 457 関数で凍結。`v0.8.0` は `461/29` です。追加分には `bytes.get`、`list.get_or`、`base64.encode_bytes`/`decode_bytes`、`proc.spawn_with`（timeout/idle/stderr/process-group）に加え、既に統合済みの `std/time.monotonic_ns`、`assert_*`、`bench fn`/`vis bench` などが含まれます。`path.is_abs` は削除されました（`path.is_absolute` を使用してください）。
 
 ---
 
 ## 6. さらに学ぶ・ドキュメント
 
-- [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) ― ViScript ↔ Python ↔ Rust ↔ TS/JSの詳細リファレンス表。
-- [`web/server/static/content/examples/`](web/server/static/content/examples/) ― 実行可能な例：`xin-chao.vis`、`var-vong-lap.vis`（var/範囲）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV区切り文字TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicodeスカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（アクセント付きベトナム語の名前）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
-- [`docs/VISUP.md`](docs/VISUP.md) ― `visup`によるインストール、バージョン切り替え、署名検証、オフライン利用の完全ガイド。
-- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) ― 12のマイクロベンチマークでViScript（interp/VM）とPython 3およびRustを比較した測定結果と、再現方法。
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) ― 公開版`v0.8.0`の安定性契約（2026-12-17リリース。SemVer `0.x`）。
-- [`docs/SPEC.md`](docs/SPEC.md) および [`docs/SPEC-lex.md`](docs/SPEC-lex.md) ― 語彙、構文、型システム、権限、CLIに関する完全な規範仕様。
-- [`editors/vscode/README.md`](editors/vscode/README.md) ― VS Code拡張機能のインストールと設定。
+- [`CHEAT-SHEET-ViScript.md`](CHEAT-SHEET-ViScript.md) — ViScript ↔ Python ↔ Rust ↔ TS/JS の詳細対照表。
+- [`web/server/static/content/examples/`](web/server/static/content/examples/) — 実行可能な例：`xin-chao.vis`、`var-vong-lap.vis`（var/range）、`ham.vis`、`danh-sach.vis`、`danh-sach-nang-cao.vis`（min_by/max_by/count/remove_at）、`don-vi.vis`、`test.vis`、`bao-cao-lop.vis`、`cli-chao.vis`、`csv-join.vis`、`args-log.vis`（args+log+env）、`toml-config.vis`（TOML+merge_patch）、`tsv-report.vis`（CSV 区切り文字 TSV）、`etl-sqlite.vis`（CSV→SQLite）、`log-analyzer.vis`（regex captures）、`version-gate.vis`（SemVer gate）、`bao-cao-so.vis`（group_by + math）、`json-cau-hinh.vis`（fs/JSON）、`chuoi-unicode.vis`（Unicode スカラー）、`tong-hop.vis`（reduce + sort_desc + map.invert）、`ten-tieng-viet.vis`（ベトナム語のアクセント付き名称）、`ban-ghi-with.vis`（type + with）、`enum-match.vis`（enum/match）、`ket-qua-result.vis`（Result + ?）、`closure-ham-bac-cao.vis`（closure/set）、`bat-dong-bo-async.vis`（async/await + spawn）、`trait-impl.vis`（trait/impl）、`dyn-trait.vis`（dyn Trait）、`kenh-chan.vis`（chan）、`duong-dan.vis`（path）、`chuoi-bao-cao.vis`（str）、`json-sua.vis`（JSON patch）、`csv-tong-hop.vis`（CSV）、`url-truy-van.vis`（URL）、`thoi-gian.vis`（time）、`bytes-bam.vis`（bytes/SHA-256/base64）、`thong-ke.vis`（list/map）、`mang-echo.vis`（net loopback）、`tep-walk.vis`（fs walk/glob）、`don-thu-muc.vis`（fs remove_dir/remove_all）、`http-get.vis`（http client + mock）、`sqlite-giao-dich.vis`（transaction + NULL）。タスク別目次：[`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)。
+- [`docs/VISUP.md`](docs/VISUP.md) — `visup` による導入、バージョン切替、署名検証、オフライン利用の完全ガイド。
+- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.8.0` の安定性契約（2026-12-17 リリース、SemVer `0.x`）。
+- [`docs/SPEC.md`](docs/SPEC.md) および [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — 語彙、構文、型システム、権限、CLI に関する規範仕様。
+- [`editors/vscode/README.md`](editors/vscode/README.md) — VS Code 拡張機能の導入と設定。
 
 ---
 
 ## ソースからのコンパイル
 
-リポジトリから直接ビルドしたい場合は（**Rust `1.100.1`** が必要です――リポジトリは[`rust-toolchain.toml`](rust-toolchain.toml)で固定し、<a href="https://rustup.rs" target="_blank" rel="noopener noreferrer">rustup.rs</a> からインストールします）：
+リポジトリから直接ビルドする場合は、**Rust `1.100.1`** が必要です（リポジトリは [`rust-toolchain.toml`](rust-toolchain.toml) で固定しています。導入は <a href="https://rustup.rs" target="_blank" rel="noopener noreferrer">rustup.rs</a> を参照してください）。
 
 ```sh
 git clone https://github.com/vifast-oss/ViScript.git
@@ -510,25 +553,31 @@ cd ViScript
 ./vis run web/server/static/content/examples/xin-chao.vis
 ```
 
-Windowsでは、この節の`sh`コマンドを**Git Bash**または**WSL**で実行してください（PowerShellは`./`形式のshスクリプトを直接理解しません）。
+Windows では、本節の `sh` コマンドを **Git Bash** または **WSL** で実行してください（PowerShell は `./` 形式の sh スクリプトを直接解釈しません）。
 
-リリース用バイナリをパッケージします（内部テスト用バイナリは含みません）：
+リリース用バイナリをパッケージします（内部テスト用バイナリは含みません）。
 
 ```sh
 ./bin/vis-release
 ```
 
+公式リリース資産を署名付きで組み立てる場合は、リリース資産スクリプトで `--require-sign --sign` を指定します（`--require-sign` は `visup` のフラグではなく、リリース資産スクリプトのフラグです。署名が必要な場面で署名欠落を fail-closed にします）。
+
+```sh
+./bin/vis-release-assets --require-sign --sign
+```
+
 ### リポジトリ構成とコントリビューション
 
-- `crates/` ― メインワークスペースのRustクレート24個（`0.8.0`、2026-12-17リリース）、5層DAGアーキテクチャ、`unsafe` 0個。
-- `vis-host-wasm/` ― WASIランナー（`wasm32-wasip1`）用の独立ワークスペース。
-- `bin/` ― 開発・リリース用ツール一式（`vis`、`vis-dev`、`vis-release`、`vis-targets`、…）。
-- `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/` ― 仕様、例、テスト一式、VS Code拡張機能。
+- `crates/` — メインワークスペースの Rust クレート 24 個（`0.8.0`、2026-12-17 リリース）、5 層 DAG アーキテクチャ、`unsafe` 0 件。
+- `vis-host-wasm/` — WASI ランナー（`wasm32-wasip1`）用の独立ワークスペース。
+- `bin/` — 開発・リリース用ツール群（`vis`、`vis-dev`、`vis-release`、`vis-targets` など）。
+- `docs/`、`web/server/static/content/examples/`、`test/`、`editors/vscode/` — 仕様、例、テスト一式、VS Code 拡張機能。
 
-PRを送る前に、必須ゲート`./vis-dev gate --fast`を実行し、[`CONTRIBUTING.md`](CONTRIBUTING.md)と[`AGENTS.md`](AGENTS.md)をお読みください。README内のViScriptコードブロックは、GitHubで一時的に色付けするためフェンス`python title="ViScript"`を使い（[`infra/linguist/`](infra/linguist/) を参照）、`python3 test/readme-examples.py`で自動チェックされます。
+PR を提出する前に、必須ゲート `./vis-dev gate --fast` を実行し、[`CONTRIBUTING.md`](CONTRIBUTING.md) および [`AGENTS.md`](AGENTS.md) を確認してください。README 内の ViScript コードブロックは、GitHub 上での暫定的なシンタックスハイライトのために `python title="ViScript"` フェンスを使用しており（[`infra/linguist/`](infra/linguist/) を参照）、`python3 test/readme-examples.py` により自動検証されます。
 
 ## ライセンス
 
 ソースコードはデュアルライセンス **MIT OR Apache-2.0** で公開されています。
 
-[`resources/brand/`](resources/brand/) 内のロゴ、ワードマーク、ブランドリソースは上記2つのライセンスの範囲には**含まれません**――[`TRADEMARKS.md`](TRADEMARKS.md)をご覧ください。
+[`resources/brand/`](resources/brand/) 内のロゴ、ワードマーク、ブランド資産は上記 2 つのライセンスの対象には**含まれません**。詳細は [`TRADEMARKS.md`](TRADEMARKS.md) を参照してください。
