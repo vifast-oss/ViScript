@@ -40,12 +40,20 @@
 - WASI: `bin/vis-wasm-suite --build --runtime node` **30/30**
   (`/home/ps/vislogs/wasi-suite-v090-final.log`); `bin/vis-wasm-sem --runtime node` **390/390,
   coverage 100%** (`/home/ps/vislogs/wasi-sem-v090-final.log`).
-- `bin/vis-vscode-check` + `bin/vis-vscode-pack --verify` (VSIX `viscript-0.9.0.vsix`) OK;
-  `bin/vis-web-build` dry-run/apply kiểm như ghi ở mục Soak/fuzz; `bin/vis-state-check`,
-  `bin/vis-docs-check`, `test/report/check_report.py --all`, `test/web-sync-check.py` OK.
-- **Soak/fuzz:** `bin/vis-soak` 10/10 vòng (log `/home/ps/vislogs/soak-v090-final.log` + `.sha256`);
-  fuzz parser 300s seed `20261218` + lex 60s seed `20261218` 0 vi phạm (log
-  `/home/ps/vislogs/fuzz-v090-*.log` + `.sha256`).
+- `bin/vis-vscode-check`: **OK** (`viscript v0.9.0`). `bin/vis-vscode-pack --verify`: **BLOCKED-ENV**
+  do thiếu `editors/vscode/node_modules/vscode-languageclient` (cần `npm install`, không có mạng
+  đóng gói trong phiên này) — không phải lỗi mã extension; chưa có tệp `.vsix` mới.
+- `bin/vis-web-build --apply`: **PASS** (`/home/ps/vislogs/web-build-apply-v090.log`, sha256
+  `6d9bda07…`): `vis-host-wasm` 0.9.0, wasm `59efba1e…` 6.773.608 B, gzip-9 2.012.550 B ≤ 2 MiB,
+  examples 29, 5 ngữ × 108 khóa, node --check + SHA256SUMS ok.
+- `bin/vis-state-check`, `bin/vis-docs-check`, `test/report/check_report.py --all`,
+  `test/web-sync-check.py`: **OK**.
+- **Soak:** `bin/vis-soak --log /home/ps/vislogs/soak-v090-final.log` **10/10 vòng OK**, exit 0,
+  865 s, load sau 2.08; log sha256 `c9277efb…`.
+- **Fuzz:** `vis-parse-fuzz --seconds 300 --seed 20261218`: **37.878.558 ca / 855.754.962 token /
+  0 vi phạm** (`/home/ps/vislogs/fuzz-v090-parse.log`, sha256 `7b35d963…`); `vis-lex-fuzz
+  --seconds 60 --seed 20261218`: **6.082.304 ca / 109.505.453 token**, phủ kind 25/25, 0 hỏng
+  (`/home/ps/vislogs/fuzz-v090-lex.log`, sha256 `1f02ac71…`).
 - **Giới hạn môi trường:** không push repo/tag nên `mps`/`psvn` chưa đồng bộ `H_code`; 3-OS native
   gates/soak remote không chạy trong phiên này (bằng chứng thay thế: `vis-targets` core/sqlite 47+47
   ô + cross-target clippy `vis-runtime` macOS/Windows + WASI runtime 390/390 + 30/30). Ghi trung thực
@@ -53,7 +61,7 @@
 
 ## 3. Tag & trạng thái phát hành
 
-- Tag annotated **`v0.9.0`** tạo local trên commit phát hành (sau `[ST-00]` R188); **không retag**
+- Tag annotated **`v0.9.0`** tạo local trên commit phát hành; **không retag**
   `v0.1.0..v0.8.0`, không push. `vis --version` = `vis 0.9.0`; `visup --version` = `visup 0.9.0`.
 - `CHANGELOG.md` mục đầu `v0.9.0 — 2026-12-18`; `docs/COMPATIBILITY.md` hiện hành `v0.9.0`
   (`VD-929`); `docs/nang-cap-0.8-len-0.9.md` là hướng dẫn nâng cấp duy nhất (sửa tay).

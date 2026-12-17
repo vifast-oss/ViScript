@@ -13273,7 +13273,13 @@
     "api_std": "461/29 (unchanged)",
     "api_codes": 59,
     "cache_phien_ban": "0.9.0+v090-2026-12-18-0.9-arch-freeze-msgid-catalog-error-model",
-    "cache_key_090": "c54a53a44a54b323ab3c61427f08922ef922d20cbbc63270761009123e655cad"
+    "cache_key_090": "c54a53a44a54b323ab3c61427f08922ef922d20cbbc63270761009123e655cad",
+    "soak": "10/10 vòng OK, 865s",
+    "soak_log_sha256": "c9277efbb295f73626c395dc6adefb97366b2f5bb29b5d812965a4f3d97b15c6",
+    "fuzz_parse_300s": "37.878.558 ca / 855.754.962 token / 0 vi phạm",
+    "fuzz_lex_60s": "6.082.304 ca / 25/25 kind / 0 hỏng",
+    "web_build_apply": "PASS (wasm 59efba1e…, gzip-9 2.012.550 B)",
+    "vscode_pack": "BLOCKED-ENV (thiếu node_modules/vscode-languageclient)"
   },
   "blocked": []
 }
