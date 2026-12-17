@@ -2,7 +2,7 @@
 # R187: Sóng 0.9-B — Hoàn thiện tiền-1.0 (MsgId catalog, runtime/bảo mật, DX, error model & docs 5 ngữ)
 
 - **Round:** R187 (nối R186)
-- **HEAD nghiệm thu:** `c707312d` (code cuối `fc2b5aa5`; docs/sổ `c707312d`)
+- **HEAD nghiệm thu:** `f7af3710` (code cuối `fc2b5aa5` + vá review `f7af3710`; docs/sổ `c707312d`, `a1f45d61`)
 - **Ngày:** 2026-12-18
 - **Trạng thái:** `ST-1242..ST-1245` DONE (chốt Sóng 0.9-B), `blocked: []`.
 
@@ -33,50 +33,65 @@ error model toàn bộ 461 hàm `API-STD` + đồng bộ generator docs 5 ngữ 
   `LENH_CAP1`/`LENH_PKG`/`CO_THEO_LENH`, cập nhật usage/help/main + test 4 shell + lỗi dùng; docs
   CLI 5 ngữ). Rà soát xác nhận các delta DX khác **đã có test xanh**: REPL đa dòng/`:type`/`:doc`/
   `Ctrl-R`, `add/remove/update --dry-run`, LSP quickfix/rename/inlay.
-- **B4 `ST-1245` (`fc2b5aa5`, `c707312d`)**:
-  - **Kiểm toán error model 461 hàm**: **179** `Result[T, Error]`, **64** `Option`/`T?`, **218**
+- **B4 `ST-1245` (`fc2b5aa5`, `f7af3710`, `c707312d`, `a1f45d61`)**:
+  - **Kiểm toán error model 461 hàm**: **181** `Result[_, Error]`, **64** `Option`/`T?`, **216**
     hàm không kênh lỗi. Sửa **13** hàm `Result` từng trap `VS0501` khi phần tử/khoá/giá trị sai
     kiểu sang `Err(Error)` dữ liệu: `args.parse`, `csv.column`, `csv.encode_with`,
     `http.request`, `http.request_timeout`, `log.with_fields`, `proc.run`, `proc.run_out`,
-    `proc.run_with`, `proc.run_with_out`, `proc.spawn`, `proc.spawn_with`, `str.from_chars`.
-    Trap còn lại chỉ cho bất biến kiểu/ngôn ngữ (`VS0501`), thiếu host/cap (`VS0604`), tràn số
-    (`VS0507`), `panic` và tiền điều kiện/trần tài nguyên có chủ đích đã ghi trong bảng.
-    Thêm 6 unit test `st1245_*` trong `vis-runtime` (dispatch args/csv/log/proc/str/fs_net).
+    `proc.run_with`, `proc.run_with_out`, `proc.spawn`, `proc.spawn_with`, `str.from_chars`;
+    `kiem_sig` hoãn kiểm phần tử container cho mọi hàm `Result` (mở đường `Err` cho
+    `base64.encode`/`encode_url`, `sqlite.execute`/`query`/`query_one`/`explain`), và
+    `sqlite.transaction` trả `Err` sau `ROLLBACK` khi callback trả không phải `Result` (tổng **20**
+    hàm `Result` được khai thông/siết đường Err dữ liệu). Vá thêm `list.repeat([], n)` rỗng trả ngay
+    thay vì treo với `n` khổng lồ. Thêm 8 unit test `st1245_*` trong `vis-runtime` (gồm test qua
+    đúng `stdlib::call`/`call_std_slice`, không chỉ `goi`).
+  - **Biên còn lại đã kiểm**: không có `panic!` do dữ liệu người dùng; 56 hàm không `Result` +
+    6 hàm `Option` còn trap `VS0501`/`VS0507` ở tiền điều kiện/trần/tràn/NaN/callback đã ghi trong
+    VD cũ (chữ ký đóng băng VD-129), và lỗi giữa luồng khi kéo `stream` (hợp đồng stream chưa có
+    kênh lỗi). Không đổi API-STD để giữ cam kết tương thích.
   - **Generator docs 5 ngữ một nguồn**: `vis doc --std --lang vi|en|ja|zh|ko` tách generator
     `doc_std.rs`, tiêu đề/nhãn `md`/`html` theo ngôn ngữ + `<html lang>`, JSON trung lập ngôn ngữ
     và giống nhau cả 5 ngữ; Vi mặc định byte-identical. Test
     `st1245_doc_std_generator_5_ngu_mot_nguon` kiểm đủ 461 chữ ký, 5 ngôn ngữ, `VIS_LANG`/`--lang`
     precedence, lỗi `--lang` lạ.
   - **Khoá nguồn docs**: `test/web-sync-check.py` kiểm 5 trang `reference.html` khớp đúng
-    461 tên + chữ ký `agent/API-STD.txt`; sửa drift `agent/README.md` 424/27→461/29,
-    `docs/SPEC.md` thêm `list.get_or`, `CHEAT-SHEET` (`bit.*` trả `Result`, thêm `http.resp_bytes`),
-    `docs/cli.md` + 4 bản ngôn ngữ cập nhật `--std --lang`.
+    461 tên + chữ ký `agent/API-STD.txt` (bắt cả key trùng); sửa drift `agent/README.md`
+    424/27→461/29, `docs/SPEC.md` thêm `list.get_or`, `CHEAT-SHEET` (`bit.*` trả `Result`, thêm
+    `http.resp_bytes`), `docs/cli.md` + 4 bản ngôn ngữ cập nhật `--std --lang`.
 
 ## 3. Bằng chứng cổng & rà soát
 
 - `./vis-dev gate --fast`: **PASS** (log `/home/ps/vislogs/gate-st1245-final.log`).
 - `VIS_DIFF_N=100000 ./bin/vis-diff`: **lech=0** (`tong=100000 loi_tinh=5389 chay=94611 lech=0`,
-  seed `3523158054`; log `/home/ps/vislogs/visdiff-st1245.log`).
-- `cargo clippy --workspace --all-targets -- -D warnings`: Linux **PASS** (`/home/ps/vislogs/clippy-st1245.log`);
-  cross-target clippy `vis-runtime` (`--no-default-features --lib`): macOS arm64 **PASS**
-  (`clippy-st1245-mac-rt.log`), Windows msvc **PASS** (`clippy-st1245-win-rt2.log`, allow một lint
-  nền `permissions_set_readonly_false` của `vis-core`; full cross-clippy bị chặn bởi thiếu C
+  seed `3523158054`; log `/home/ps/vislogs/visdiff-st1245-final.log`).
+- `cargo clippy --workspace --all-targets -- -D warnings`: Linux **PASS**
+  (`/home/ps/vislogs/clippy-st1245-final.log`); cross-target clippy `vis-runtime`
+  (`--no-default-features --lib`): macOS arm64 **PASS** (`clippy-st1245-mac-final.log`), Windows
+  msvc **PASS** (`clippy-st1245-win-final.log`, allow một lint nền
+  `permissions_set_readonly_false` của `vis-core`; full cross-clippy bị chặn bởi thiếu C
   toolchain `lib.exe`/`cc -arch`, không phải lỗi mã ViScript).
 - `bin/vis-targets`: **PASS** cả hai cấu hình core/sqlite (47+47 ô, log
-  `/home/ps/vislogs/targets-st1245.log`).
-- WASI: `bin/vis-wasm-suite --build --runtime node` **30/30** (`/home/ps/vislogs/wasi-suite-st1245.log`);
-  `bin/vis-wasm-sem --runtime node` **390/390, coverage 100%** (`/home/ps/vislogs/wasi-sem-st1245.log`).
+  `/home/ps/vislogs/targets-st1245-final.log`).
+- WASI: `bin/vis-wasm-suite --build --runtime node` **30/30**
+  (`/home/ps/vislogs/wasi-suite-st1245-final.log`); `bin/vis-wasm-sem --runtime node`
+  **390/390, coverage 100%** (`/home/ps/vislogs/wasi-sem-st1245-final.log`).
 - `./bin/vis-state-check` + `./bin/vis-docs-check --root .`: **OK**; `test/web-sync-check.py`
   **OK** (heading/meta/danh sách 5 ngữ + reference 5 ngữ khớp API-STD 461/461).
-- Rà soát read-only: docs audit session `ses_d7af2a454ffeCtBGfzqeFO22EX` (xác nhận gap `--std
-  --lang`, drift SPEC/README/CHEAT); review ST-1245 session `ses_d7adef886ffe2wQSt8kYlQFPg1`.
+- Rà soát read-only (3 session): docs audit `ses_d7af2a454ffeCtBGfzqeFO22EX` (xác nhận gap
+  `--std --lang`, drift SPEC/README/CHEAT); error-model audit `ses_d7af2a455ffeIqlP4NygnnDjba`
+  (461 hàm, tìm `sqlite.transaction` callback + `list.repeat([], n)` treo, ghi nhận biên
+  plain/Option đóng băng); review `ses_d7adef886ffe2wQSt8kYlQFPg1` (bắt BLOCKER `kiem_sig` chặn
+  Err phần tử ở 6 hàm Result, csv mất `MsgId`, trùng tiền tố header HTTP; đã vá ở `f7af3710`).
 
 ## 4. Thay đổi hành vi thấy được
 
 Không đổi API-STD/format/ABI; các hàm `Result` trên chỉ đổi **kênh lỗi** khi container chứa phần
 tử/khoá/giá trị sai kiểu từ trap `VS0501` sang `Err(Error)` dữ liệu (đường dữ liệu hợp lệ đã qua
-kiểm kiểu không đổi). `vis doc --std` mặc định Vi giữ nguyên; `--lang`/`VIS_LANG` đổi nhãn md/html
-5 ngữ, JSON vẫn trung lập.
+kiểm kiểu không đổi; 6 hàm `base64`/`sqlite` đi đúng đường Err sẵn có của dispatch/host).
+`sqlite.transaction` rollback rồi trả `Err` khi callback sai `Result`; `list.repeat([], n)` rỗng
+trả ngay không treo; `csv.encode`/`records`/`column_index` giữ nguyên chẩn đoán `MsgId` 5 ngữ.
+`vis doc --std` mặc định Vi giữ nguyên; `--lang`/`VIS_LANG` đổi nhãn md/html 5 ngữ, JSON vẫn
+trung lập.
 
 ## 5. Bất biến & tệp sổ
 

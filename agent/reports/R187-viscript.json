@@ -1,7 +1,7 @@
 {
   "project": "viscript",
   "round": 187,
-  "head": "c707312d",
+  "head": "f7af3710",
   "build_id": "R187-viscript-2026-12-18",
   "tasks": [
     {
@@ -13241,9 +13241,10 @@
       "gates": [
         "fast"
       ],
-      "note": "QUEUE@R187: DONE (error model 461 = 179 Result/64 Option/218 plain, 13 hàm Err dữ liệu; vis doc --std --lang 5 ngữ; web-sync 461/461)",
+      "note": "QUEUE@R187: DONE (error model 461 = 181 Result/64 Option/216 plain; 20 hàm Result Err dữ liệu + kiem_sig; sqlite.transaction/list.repeat; vis doc --std --lang 5 ngữ; web-sync 461/461)",
       "commits": [
         "fc2b5aa5",
+        "f7af3710",
         "c707312d"
       ]
     }
@@ -13268,10 +13269,10 @@
   },
   "perf": {
     "error_model_audited": 461,
-    "api_std_result": 179,
+    "api_std_result": 181,
     "api_std_option": 64,
-    "api_std_plain": 218,
-    "result_err_functions_fixed": 13,
+    "api_std_plain": 216,
+    "result_err_functions_fixed": 20,
     "vis_diff_100k": "lech=0",
     "wasi_suite": "30/30",
     "wasi_sem": "390/390 (coverage 100%)",
