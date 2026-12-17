@@ -114,7 +114,7 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
         if k.ends_with(' ') || k.ends_with('\t') {
             return Err(format!("khoảng trắng giữa tên header và dấu `:`: `{k}`"));
         }
-        let k = k.trim();
+        // **ST-1272**: không trim tên header (NBSP/Unicode space không được nuốt); OWS chỉ SP/HTAB.
         // **ST-1009** (RFC 9112 §5): tên header phải là token (khuôn `la_token_header`
         // dùng chung với builder request; server đã kiểm tương đương từ ST-996).
         if !crate::request::la_token_header(k) {
@@ -124,7 +124,7 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
         if crate::request::co_ctl_header(v) {
             return Err(format!("header `{k}` chứa ký tự điều khiển"));
         }
-        let v = v.trim();
+        let v = v.trim_matches([' ', '\t']);
         if k.eq_ignore_ascii_case("content-length") {
             // **ST-1022/ST-1235**: CL chỉ gồm DIGIT (không nhận `+5`) qua `vis_core::parse::so`.
             if !vis_core::parse::so::chi_chu_so(v) {
@@ -146,12 +146,12 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
             // **ST-1022** (RFC 9112 §6.1/§7.1): chunked lặp hoặc có tham số ⇒ Err;
             // tên coding phải là token hợp lệ.
             for x in v.split(',') {
-                let x = x.trim();
+                let x = x.trim_matches([' ', '\t']);
                 if x.is_empty() {
                     continue;
                 }
                 let (ten_c, co_ts) = match x.split_once(';') {
-                    Some((n, _)) => (n.trim(), true),
+                    Some((n, _)) => (n.trim_matches([' ', '\t']), true),
                     None => (x, false),
                 };
                 if !crate::request::la_token_header(ten_c) {
@@ -404,6 +404,13 @@ fn kiem_dong_trailer(dong: &[u8]) -> Result<(), String> {
     let ten = std::str::from_utf8(ten).map_err(|_| "chunk trailer tên không ASCII".to_string())?;
     if !crate::request::la_token_header(ten) {
         return Err(format!("chunk trailer tên header không hợp lệ: `{ten}`"));
+    }
+    // **ST-1272**: kiểm CTL trên phần giá trị trailer (trừ HTAB), đồng bộ server.
+    if dong[pos + 1..]
+        .iter()
+        .any(|b| (*b < 0x20 && *b != b'\t') || *b == 0x7f)
+    {
+        return Err("chunk trailer chứa ký tự điều khiển".to_string());
     }
     Ok(())
 }

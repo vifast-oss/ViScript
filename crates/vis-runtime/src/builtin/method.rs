@@ -10,7 +10,7 @@ use vis_core::trap::Abort;
 use vis_core::value::{Value, VisMap};
 
 use crate::stdlib::helper::chung::ten_kieu;
-use crate::stdlib::helper::{chuan_hoa_chi_so, MAX_LIST_ELEMS};
+use crate::stdlib::helper::{chuan_hoa_chi_so, MAX_LIST_ELEMS, MAX_STR_BYTES};
 
 mod opt;
 mod stream;
@@ -421,6 +421,18 @@ fn list_method(
                 }
             };
             let parts: Vec<String> = xs.iter().map(Value::show).collect();
+            // **ST-1272**: cùng trần byte với `str.join` (method không được vượt cap).
+            let mut total = sep.len().saturating_mul(parts.len().saturating_sub(1));
+            for p in &parts {
+                total = total.saturating_add(p.len());
+            }
+            if total > MAX_STR_BYTES {
+                return Err(trap(
+                    RT,
+                    format!("`join`: kết quả quá lớn ({total} byte > 10^7)"),
+                    span,
+                ));
+            }
             Ok(Value::Str(parts.join(&sep)))
         }
         // **ST-523a (VD-616)**: bỏ trùng theo `eq_value`, giữ phần tử xuất hiện đầu và
@@ -479,8 +491,21 @@ fn str_method(
     match name {
         "len" => Ok(Value::Int(s.chars().count() as i64)),
         "is_empty" => Ok(Value::Bool(s.is_empty())),
-        "upper" => Ok(Value::Str(s.to_uppercase())),
-        "lower" => Ok(Value::Str(s.to_lowercase())),
+        "upper" | "lower" => {
+            let out = if name == "upper" {
+                s.to_uppercase()
+            } else {
+                s.to_lowercase()
+            };
+            if out.len() > MAX_STR_BYTES {
+                return Err(trap(
+                    RT,
+                    format!("`{name}`: kết quả quá lớn ({} byte > 10^7)", out.len()),
+                    span,
+                ));
+            }
+            Ok(Value::Str(out))
+        }
         "chars" => Ok(Value::list(
             s.chars().map(|c| Value::Str(c.to_string())).collect(),
         )),

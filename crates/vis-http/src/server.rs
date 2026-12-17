@@ -78,12 +78,16 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
     if dong_dau.bytes().any(|b| b == b'\r' || b == b'\n') {
         return Err((400, "dòng yêu cầu chứa CR/LF trần".to_string()));
     }
-    let mut phan = dong_dau.split(' ').filter(|x| !x.is_empty());
+    // **ST-1272**: RFC 9112 dùng đúng một dấu cách phân tách (không nuốt space/tab thừa).
+    let mut phan = dong_dau.split(' ');
     let method = phan.next().unwrap_or("").to_string();
     let target = phan.next().unwrap_or("").to_string();
     let phien_ban = phan.next().unwrap_or("");
-    if method.is_empty() || target.is_empty() || phan.next().is_some() {
+    if method.is_empty() || target.is_empty() || phien_ban.is_empty() || phan.next().is_some() {
         return Err((400, "dòng yêu cầu không hợp lệ".to_string()));
+    }
+    if target.bytes().any(|b| b <= b' ' || b == 0x7f) || target.contains('#') {
+        return Err((400, "target chứa ký tự cấm".to_string()));
     }
     if !crate::request::la_method_hop_le(&method) {
         return Err((400, format!("method không hợp lệ: `{method}`")));
@@ -156,7 +160,7 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
         if crate::request::co_ctl_header(v) {
             return Err((400, format!("header `{k}` chứa ký tự điều khiển")));
         }
-        let v = v.trim();
+        let v = v.trim_matches([' ', '\t']);
         if !hop_le_ten_header(k) {
             return Err((400, format!("tên header không hợp lệ: `{k}`")));
         }
@@ -189,7 +193,7 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
         } else if kl == "transfer-encoding" {
             co_te = true;
             for x in v.split(',') {
-                let x = x.trim().to_ascii_lowercase();
+                let x = x.trim_matches([' ', '\t']).to_ascii_lowercase();
                 // **ST-972** (review): token rỗng (`chunked,`, dòng TE rỗng) phải fail-closed.
                 if x.is_empty() {
                     te.push(String::new());

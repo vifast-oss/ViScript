@@ -30,6 +30,18 @@ fn st897_tran_phinh_chuoi_bytes_windows_va_range_max() {
             "use std/str\nfn main():\n    let s = str.repeat(\"a\", 6000000)\n    print(str.join([s, s], \"\"))\n",
         ),
         (
+            "join_method",
+            "use std/str\nfn main():\n    let s = str.repeat(\"a\", 6000000)\n    let xs = [s, s]\n    print(xs.join(\"\"))\n",
+        ),
+        (
+            "upper_method",
+            "use std/str\nfn main():\n    let s = str.repeat(\"ǰ\", 4000000)\n    print(s.upper().len())\n",
+        ),
+        (
+            "lower_method",
+            "use std/str\nfn main():\n    let s = str.repeat(\"İ\", 4000000)\n    print(s.lower().len())\n",
+        ),
+        (
             "cong",
             "use std/str\nfn main():\n    let s = str.repeat(\"a\", 6000000)\n    print(s + s)\n",
         ),

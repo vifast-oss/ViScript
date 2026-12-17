@@ -13,13 +13,25 @@ pub fn doc_http_date(s: &str) -> Option<SystemTime> {
     let mut p = s.split_whitespace();
     let thu = p.next()?;
     // **ST-1266**: IMF-fixdate bắt buộc thứ 3 chữ cái + dấu phẩy; không nhận thiếu dấu phẩy.
-    if thu.len() != 4 || !thu.ends_with(',') || !thu[..3].bytes().all(|b| b.is_ascii_alphabetic()) {
+    if thu.len() != 4
+        || !thu.ends_with(',')
+        || !matches!(
+            thu[..3].to_ascii_lowercase().as_str(),
+            "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"
+        )
+    {
         return None;
     }
     let ngay_s = p.next()?;
+    if ngay_s.len() != 2 {
+        return None;
+    }
     let ngay = so::parse_u8(ngay_s)? as u32;
     let thang = thang_so(p.next()?)?;
     let nam_s = p.next()?;
+    if nam_s.len() != 4 {
+        return None;
+    }
     let nam = so::parse_u16(nam_s)? as i32;
     // **ST-1090**: IMF-fixdate chỉ có năm 4 chữ số; chặn năm ngoài 0..=9999 để
     // `ngay_den_giay` (y - 1 / y - 399) không tràn i32 và không tạo SystemTime vô hạn.
@@ -31,6 +43,9 @@ pub fn doc_http_date(s: &str) -> Option<SystemTime> {
     let hs = t.next()?;
     let ms = t.next()?;
     let ss = t.next()?;
+    if hs.len() != 2 || ms.len() != 2 || ss.len() != 2 || t.next().is_some() {
+        return None;
+    }
     let h = so::parse_u8(hs)? as u32;
     let m = so::parse_u8(ms)? as u32;
     let giay = so::parse_u8(ss)? as u32;
@@ -123,6 +138,10 @@ mod tests {
             "Thu, 01 Jan 1970 00:00:00 GMT junk",
             "Thu, 01 Jan 1970 00:00:00 GMTX",
             "Thu 01 Jan 1970 00:00:00 GMT",
+            "Xyz, 01 Jan 2026 00:00:00 GMT",
+            "Thu, 01 Jan 2026 00:00:00:99 GMT",
+            "Thu, 1 Jan 2026 0:0:0 GMT",
+            "Thu, 01 Jan 02026 00:00:00 GMT",
         ] {
             assert!(doc_http_date(bad).is_none(), "phải từ chối: {bad:?}");
         }

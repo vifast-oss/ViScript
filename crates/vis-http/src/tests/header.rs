@@ -112,6 +112,10 @@ fn st1002_chunked_trailer_qua_tran_truoc_khi_nhan_dong_trong() {
     assert!(ghep_chunked(b"0\r\nX-A: 1").unwrap().is_none());
     // CR trần trong trailer ⇒ Err như DocChunked
     assert!(ghep_chunked(b"0\r\nX: a\rb\r\n\r\n").is_err());
+    // **ST-1272**: CTL trong value trailer (trừ HTAB) ⇒ Err như server.
+    assert!(ghep_chunked(b"0\r\nX: a\x01b\r\n\r\n").is_err());
+    assert!(ghep_chunked(b"0\r\nX: a\x7fb\r\n\r\n").is_err());
+    assert!(ghep_chunked(b"0\r\nX: a\tb\r\n\r\n").is_ok());
 }
 
 #[test]
@@ -332,4 +336,15 @@ fn st1004_client_tu_choi_bws_va_obs_fold() {
     assert_eq!(d.headers[0], ("x-a".into(), "1".into()));
     let d = doc_header_day_du(b"HTTP/1.1 200 OK\r\nContent-Length:\t5").unwrap();
     assert_eq!(d.cl, Some(5));
+    // **ST-1272**: NBSP/Unicode whitespace không được cắt như OWS (chỉ SP/HTAB).
+    for bad in [
+        "HTTP/1.1 200 OK\r\n\u{00a0}Content-Length: 5".as_bytes(),
+        "HTTP/1.1 200 OK\r\nContent-Length:\u{00a0}5".as_bytes(),
+        "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\u{00a0}".as_bytes(),
+    ] {
+        assert!(
+            doc_header_day_du(bad).is_err(),
+            "NBSP phải bị từ chối: {bad:?}"
+        );
+    }
 }

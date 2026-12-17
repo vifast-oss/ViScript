@@ -50,6 +50,34 @@ fn tu_choi_dong_yeu_cau_hong() {
     assert_eq!(dau("get / HTTP/1.1\r\n").unwrap_err().0, 400);
     assert_eq!(dau("GET no-slash HTTP/1.1\r\n").unwrap_err().0, 400);
     assert_eq!(dau("GET /%XY HTTP/1.1\r\n").unwrap_err().0, 400);
+    // **ST-1272**: absolute-form thiếu authority/fragment; dòng request dư space/tab/target CTL.
+    assert_eq!(
+        dau("GET http:///x HTTP/1.1\r\nHost: x\r\n").unwrap_err().0,
+        400
+    );
+    assert_eq!(
+        dau("GET http://?q=1 HTTP/1.1\r\nHost: x\r\n")
+            .unwrap_err()
+            .0,
+        400
+    );
+    assert_eq!(
+        dau("GET http://host/x#frag HTTP/1.1\r\nHost: x\r\n")
+            .unwrap_err()
+            .0,
+        400
+    );
+    assert_eq!(
+        dau("GET /#frag HTTP/1.1\r\nHost: x\r\n").unwrap_err().0,
+        400
+    );
+    assert_eq!(dau(" GET / HTTP/1.1\r\nHost: x\r\n").unwrap_err().0, 400);
+    assert_eq!(dau("GET  / HTTP/1.1\r\nHost: x\r\n").unwrap_err().0, 400);
+    assert_eq!(dau("GET /\t HTTP/1.1\r\nHost: x\r\n").unwrap_err().0, 400);
+    let nb = "GET / HTTP/1.1\r\nHost: x\r\n\u{00a0}X: 1\r\n";
+    assert_eq!(dau(nb).unwrap_err().0, 400);
+    let nb2 = "GET / HTTP/1.1\r\nHost: x\r\nContent-Length:\u{00a0}5\r\n";
+    assert_eq!(dau(nb2).unwrap_err().0, 400);
 }
 
 /// **ST-996** — BWS trước `:` và obs-fold bị từ chối 400; OWS sau `:` vẫn hợp lệ.

@@ -44,14 +44,8 @@ pub struct DocQuaHandle {
 /// tách theo `\n`, bỏ `\r` ở **cuối mỗi dòng** (CRLF), và bỏ phần tử rỗng **cuối** do newline
 /// kết thúc tệp. Dòng rỗng ở giữa vẫn giữ.
 pub fn chia_dong(s: &str) -> Vec<String> {
-    let mut ds: Vec<String> = s
-        .split('\n')
-        .map(|x| x.strip_suffix('\r').unwrap_or(x).to_string())
-        .collect();
-    if ds.last().is_some_and(|x| x.is_empty()) {
-        ds.pop();
-    }
-    ds
+    // **ST-1272**: `str::lines()` chỉ bỏ `\r` trong CRLF; không cắt `\r` đơn cuối tệp (khớp stream).
+    s.lines().map(str::to_string).collect()
 }
 
 /// **ST-874 (VD-898)** — nguồn dòng lười cho `fs.read_lines_stream` (O(1) RAM). Host trả
@@ -527,4 +521,26 @@ pub fn loc_glob(muc: &[String], mau: &str) -> Result<Vec<String>, String> {
     }
     ra.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
     Ok(ra)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::chia_dong;
+
+    /// **ST-1272** — `chia_dong` khớp `str::lines()`/`read_lines_stream` với `\r` đơn cuối tệp.
+    #[test]
+    fn st1272_chia_dong_giu_cr_don_va_khop_str_lines() {
+        assert_eq!(chia_dong("a\r"), vec!["a\r"]);
+        assert_eq!(chia_dong("\r"), vec!["\r"]);
+        assert_eq!(chia_dong("a\r\n"), vec!["a"]);
+        assert_eq!(chia_dong("a\n"), vec!["a"]);
+        assert_eq!(chia_dong("a\n\nb"), vec!["a", "", "b"]);
+        for s in ["", "a\r", "\r", "a\nb", "a\r\nb\r\n", "\n\n"] {
+            assert_eq!(
+                chia_dong(s),
+                s.lines().map(str::to_string).collect::<Vec<_>>(),
+                "{s:?}"
+            );
+        }
+    }
 }

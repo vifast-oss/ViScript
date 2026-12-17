@@ -260,14 +260,15 @@ impl NetHost for AsyncNet {
         let Some(l) = self.listeners.get(tay) else {
             return Err(format!("tay listener `{tay}` không tồn tại"));
         };
-        let han = Instant::now() + Duration::from_millis(timeout_ms.max(1));
+        // **ST-1272**: timeout 0 ⇒ chặn tới khi có kết nối (hợp đồng NetHost), không đổi thành 1 ms.
+        let han = (timeout_ms > 0).then(|| Instant::now() + Duration::from_millis(timeout_ms));
         loop {
             match l.accept() {
                 Ok((s, _)) => {
                     return Ok(self.dat_c(s));
                 }
                 Err(e) if la_would_block(&e) => {
-                    if Instant::now() >= han {
+                    if han.is_some_and(|h| Instant::now() >= h) {
                         return Err(format!("quá thời gian chờ `accept` sau {timeout_ms} ms"));
                     }
                     std::thread::sleep(Duration::from_millis(2));

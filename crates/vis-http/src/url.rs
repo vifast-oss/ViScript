@@ -127,6 +127,10 @@ pub(crate) fn target_absolute(target: &str) -> Option<String> {
         return None;
     };
     let i = rest.find(['/', '?']).unwrap_or(rest.len());
+    // **ST-1272**: authority không rỗng; fragment bị cấm trong request-target.
+    if i == 0 || rest[i..].contains('#') {
+        return None;
+    }
     let sau = &rest[i..];
     Some(if sau.is_empty() {
         "/".to_string()
@@ -241,5 +245,9 @@ mod tests {
         assert_eq!(target_absolute("http://host:8080").as_deref(), Some("/"));
         assert_eq!(target_absolute("/origin?x=1"), None);
         assert_eq!(target_absolute("no-slash"), None);
+        // **ST-1272**: authority rỗng / fragment bị từ chối.
+        assert_eq!(target_absolute("http:///x"), None);
+        assert_eq!(target_absolute("http://?q=1"), None);
+        assert_eq!(target_absolute("http://host/x#f"), None);
     }
 }
