@@ -456,10 +456,13 @@ pub(crate) fn powershell() -> String {
     out.push_str("    }\n");
     out.push_str("    $cmd = if ($words.Count -ge 2) { $words[1] } else { '' }\n");
     out.push_str(
-        "    $candidates = if ($cmd -eq '' -or $words.Count -le 2) {\n\
-         \x20       if ($wordToComplete -like '-*') { @('--help', '--version', '-h', '-V') } else { @('help', '--help', '--version', '-h', '-V') + $commands }\n\
+        "    $first = $words.Count -le 1 -or ($words.Count -eq 2 -and $wordToComplete -ne '')\n",
+    );
+    out.push_str(
+        "    $candidates = if ($first) {\n\
+         \x20       if ($wordToComplete -like '-*') { @('--help', '--version', '-h', '-V') } else { $commands }\n\
          \x20   } elseif ($cmd -eq 'pkg') {\n\
-         \x20       if ($words.Count -le 3) { $pkg + $flags['pkg'] } else { $flags['pkg'] }\n\
+         \x20       if ($words.Count -le 2 -or ($words.Count -eq 3 -and $wordToComplete -ne '')) { $pkg + $flags['pkg'] } else { $flags['pkg'] }\n\
          \x20   } elseif ($flags.ContainsKey($cmd)) {\n\
          \x20       $flags[$cmd]\n\
          \x20   } else {\n\
@@ -467,7 +470,7 @@ pub(crate) fn powershell() -> String {
          \x20   }\n",
     );
     out.push_str(
-        "    $candidates | Where-Object { $_ -like \"$wordToComplete*\" } | ForEach-Object {\n\
+        "    $candidates | Where-Object { $_.StartsWith($wordToComplete, [System.StringComparison]::OrdinalIgnoreCase) } | ForEach-Object {\n\
          \x20       [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)\n\
          \x20   }\n",
     );
