@@ -13100,3 +13100,25 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   và `ses_d7a28ab5bffeAy9nMDw2SbrEeF` review sóng này đang chạy (kết quả bổ sung sau nếu có).
 - **Cổng**: test đích từng nhóm + `lsp_it` 229/229 + `cli_it` liên quan + `gate --fast` PASS
   (`/home/ps/vislogs/gate-st1257-wave.log`, sha256 `5442df1f…`); báo cáo `R194`.
+
+### VD-936 — Agent 2 chốt sóng `0.10-6`: vá BLOCKER review `0.10-5` và các lỗi an toàn tooling/vis-up/CLI (2026-12-18)
+
+- **Bối cảnh**: review độc lập `0.10-5` (`ses_d7a28ab5bffeAy9nMDw2SbrEeF`) phát hiện BLOCKER: `la_truy_cap_thanh_vien`
+  dùng `trim_end()` toàn văn bản nên comment kết thúc bằng `.` ở dòng trước làm biến trần dòng sau bị lọc khỏi
+  rename/references/highlight; thêm NIT `vis test/bench --lang en` coi `en` là path và NIT top-level HIR scope.
+  Audit tooling `ses_d7a435aa4ffeOGETt6yh0eEnjX` phát hiện 18 lỗi; sóng này vá nhóm an toàn/đúng đắn đã xác minh.
+- **Phạm vi `0.10-6`** (không đổi API/ABI/VBC1/SPEC, không thêm dep, 0 unsafe, mặc định `vi` byte-identical; không bump/tag/push):
+  1. `ST-1257` fix (`ea43125d`): chỉ xét phần cùng dòng trước `.`; thêm test LSP comment-dot.
+  2. `ST-1263` (`2a42f393`): registry thư mục cũ kiểm `kiem_ky`; `kiem_path` chặn `:` Windows; path dep verify
+     `kiem_entry`; `pkg publish` validate format/name/versions fail-closed; `pkg keygen` `symlink_metadata` + dọn
+     secret khi ghi pub lỗi; `la_loopback` kiểm port/đuôi bracket.
+  3. `ST-1264` (`b27beb30`, `0272b3bd`, `4bc4d636`): `install_from_dir` chỉ chấp nhận SHA256SUMS phủ đúng binary
+     được chọn; SemVer prerelease số (`rc.2 < rc.10`, alphanumeric giữ lexical theo SemVer 2.0); cache/channel
+     `visup` ghi atomic từ chối symlink; marker `VISUP_EMBEDDED_KEY_PRESENT_V1` + release-assets kiểm marker/
+     `--version`, self-test âm/dương; chuyển test cache symlink sang `st880c` giữ `net_update.rs` 1476 dòng ≤ R1;
+     max `src/` tăng 848 → 883 (`vis-up/src/self_cmd.rs`) đã đồng bộ ACTIVE/ROADMAP.
+  4. `ST-1265` (`ec829f8e`): thêm `--lang` vào flags có giá trị khi dò path mặc định `vis test/bench`.
+- **Còn lại**: `docs/SPEC.md:1387`/`:1435` chờ A0; audit tooling còn findings 4,10,12,13,15,16,17,18; audit
+  runtime/http `ses_d7a23f3edffeubtRhddCVxkuQ6` chưa trả; NIT top-level HIR LSP ghi nợ.
+- **Cổng**: `./vis-dev gate --fast` PASS (`/home/ps/vislogs/gate-st1263-wave.log`, sha256 `92de4965…`); self-test
+  `vis-release-assets --self-test` PASS (`/home/ps/vislogs/release-assets-selftest-st1264.log`); báo cáo `R195`.

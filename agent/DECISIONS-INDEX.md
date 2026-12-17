@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-935`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-936`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **924** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **925** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -938,3 +938,4 @@
 | VD-933 | Agent 2 chốt sóng `0.10-3`: đa ngữ hoá tiêu đề gợi ý sửa CLI/LSP (2026-12-18) | đã chốt | 13047 |
 | VD-934 | Agent 2 chốt sóng `0.10-4`: đồng bộ `examples.json` web và vá NIT review `0.10-2`/`0.10-3` (2026-12-18) | đã chốt | 13062 |
 | VD-935 | Agent 2 chốt sóng `0.10-5`: vá lỗi LSP/REPL/CLI/vish-edit/vis-fmt/loader từ audit đọc-only (2026-12-18) | đã chốt | 13079 |
+| VD-936 | Agent 2 chốt sóng `0.10-6`: vá BLOCKER review `0.10-5` và các lỗi an toàn tooling/vis-up/CLI (2026-12-18) | đã chốt | 13104 |
