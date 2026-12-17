@@ -195,7 +195,7 @@ Khi bật `--strict-caps`, cần khai báo `cap[Net]` cho điểm vào chương 
 ## Tài liệu liên quan
 
 - [`xu-ly-http.md`](xu-ly-http.md) (máy chủ HTTP và các giới hạn/trần).
-- [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md) §2 (`time.parse_with`).
+- [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md) (mục “Định dạng/parse/biến đổi”, `time.parse_with`).
 - [`xu-ly-du-an.md`](xu-ly-du-an.md) (khởi tạo dự án với `vis new`).
 - [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md) (kiểm thử với `vis test`).
 - [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md) (chống xử lý trùng khi có retry).
