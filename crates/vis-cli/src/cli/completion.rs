@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-1183 (VD-927 0.8-C)** — `vis completion <bash|zsh|fish>`: sinh script hoàn thành shell
+//! **ST-1183 (VD-927 0.8-C)** — `vis completion <bash|zsh|fish|powershell>`: sinh script hoàn thành shell
 //! tĩnh từ bảng lệnh/cờ (không thêm dependency). Chỉ gợi ý tên lệnh + cờ; giá trị/tệp để shell
 //! tự xử lý. Khi thêm lệnh/cờ mới, cập nhật bảng dưới đây cùng `usage_*` tương ứng.
 
@@ -117,7 +117,10 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--frozen",
         ],
     ),
-    ("completion", &["--help", "bash", "zsh", "fish"]),
+    (
+        "completion",
+        &["--help", "bash", "zsh", "fish", "powershell"],
+    ),
     (
         "doc",
         &[
@@ -417,9 +420,64 @@ pub(crate) fn fish() -> String {
     out
 }
 
+/// **ST-1244** — script hoàn thành PowerShell (Windows PowerShell 5.1+/pwsh 7+), sinh từ cùng
+/// bảng lệnh/cờ như bash/zsh/fish (không thêm dependency, không chạy shell ngoài).
+pub(crate) fn powershell() -> String {
+    let mut out = String::from("# powershell completion cho vis (vis completion powershell)\n");
+    out.push_str("Register-ArgumentCompleter -Native -CommandName vis -ScriptBlock {\n");
+    out.push_str("    param($wordToComplete, $commandAst, $cursorPosition)\n");
+    out.push_str(
+        "    $words = @($commandAst.CommandElements | ForEach-Object { $_.Extent.Text })\n",
+    );
+    out.push_str("    $commands = @('help', '--help', '--version', '-h', '-V'");
+    for l in LENH_CAP1 {
+        out.push_str(&format!(", '{}'", l));
+    }
+    out.push_str(")\n");
+    out.push_str("    $pkg = @(");
+    for (i, p) in LENH_PKG.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        out.push_str(&format!("'{p}'"));
+    }
+    out.push_str(")\n");
+    out.push_str("    $flags = @{\n");
+    for (l, co) in CO_THEO_LENH {
+        out.push_str(&format!("        '{l}' = @("));
+        for (i, c) in co.iter().enumerate() {
+            if i > 0 {
+                out.push_str(", ");
+            }
+            out.push_str(&format!("'{c}'"));
+        }
+        out.push_str(")\n");
+    }
+    out.push_str("    }\n");
+    out.push_str("    $cmd = if ($words.Count -ge 2) { $words[1] } else { '' }\n");
+    out.push_str(
+        "    $candidates = if ($cmd -eq '' -or $words.Count -le 2) {\n\
+         \x20       if ($wordToComplete -like '-*') { @('--help', '--version', '-h', '-V') } else { @('help', '--help', '--version', '-h', '-V') + $commands }\n\
+         \x20   } elseif ($cmd -eq 'pkg') {\n\
+         \x20       if ($words.Count -le 3) { $pkg + $flags['pkg'] } else { $flags['pkg'] }\n\
+         \x20   } elseif ($flags.ContainsKey($cmd)) {\n\
+         \x20       $flags[$cmd]\n\
+         \x20   } else {\n\
+         \x20       @()\n\
+         \x20   }\n",
+    );
+    out.push_str(
+        "    $candidates | Where-Object { $_ -like \"$wordToComplete*\" } | ForEach-Object {\n\
+         \x20       [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)\n\
+         \x20   }\n",
+    );
+    out.push_str("}\n");
+    out
+}
+
 fn usage_text() -> &'static str {
-    "dùng: vis completion <bash|zsh|fish>\n  bash|zsh|fish: in script hoàn thành shell ra stdout (exit 0); \
-     cài ví dụ: source <(vis completion bash) hoặc vis completion zsh > \"${fpath[1]}/_vis\""
+    "dùng: vis completion <bash|zsh|fish|powershell>\n  bash|zsh|fish|powershell: in script hoàn thành shell ra stdout (exit 0); \
+     cài ví dụ: source <(vis completion bash), vis completion zsh > \"${fpath[1]}/_vis\", hoặc vis completion powershell | Out-String | Invoke-Expression"
 }
 
 pub(crate) fn usage_ok() -> ExitCode {
@@ -447,14 +505,18 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
                 print!("{}", fish());
                 ExitCode::SUCCESS
             }
+            "powershell" => {
+                print!("{}", powershell());
+                ExitCode::SUCCESS
+            }
             khac => {
-                eprintln!("vis completion: shell không hỗ trợ `{khac}` (bash|zsh|fish)");
+                eprintln!("vis completion: shell không hỗ trợ `{khac}` (bash|zsh|fish|powershell)");
                 usage()
             }
         },
         [] => usage(),
         _ => {
-            eprintln!("vis completion: chỉ nhận đúng một shell (bash|zsh|fish)");
+            eprintln!("vis completion: chỉ nhận đúng một shell (bash|zsh|fish|powershell)");
             usage()
         }
     }

@@ -217,6 +217,7 @@ fn completion_ba_shell_va_loi_dung() {
         ("bash", "_vis_completion"),
         ("zsh", "#compdef vis"),
         ("fish", "complete -c vis"),
+        ("powershell", "Register-ArgumentCompleter"),
     ] {
         let (c, o, e) = chay(&["completion", shell]);
         assert_eq!(c, 0, "{shell}: {e}");
@@ -227,7 +228,7 @@ fn completion_ba_shell_va_loi_dung() {
     }
     for args in [
         vec!["completion"],
-        vec!["completion", "powershell"],
+        vec!["completion", "cmd"],
         vec!["completion", "bash", "extra"],
         vec!["completion", "--bad"],
     ] {
@@ -238,7 +239,7 @@ fn completion_ba_shell_va_loi_dung() {
     }
     let (_, o_all, _) = chay(&["--help"]);
     assert!(
-        o_all.contains("vis completion <bash|zsh|fish>"),
+        o_all.contains("vis completion <bash|zsh|fish|powershell>"),
         "help tổng thiếu completion: {o_all}"
     );
 }
