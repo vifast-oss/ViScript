@@ -1,16 +1,67 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý generic thực hành
+# Generic trong ViScript: hướng dẫn thực hành
 
-Generic cho phép viết hàm/kiểu dùng chung mà vẫn giữ kiểu cụ thể tại điểm gọi. Trang này chốt
-generic hàm, record/enum generic, method, lồng/đảo tham số, `derives` cho kiểu generic, đệ quy
-kiểu generic và các giới hạn thật còn lại. Phần cơ bản xem
-[`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md) §6; trait xem [`xu-ly-trait.md`](xu-ly-trait.md).
+## Mục tiêu
 
-## 1. Hàm generic: suy luận và gọi tường minh
+Tài liệu này trình bày cơ chế generic trong ViScript v0.8.0 theo hướng thực hành: cách khai báo hàm và kiểu có tham số kiểu, cách hệ thống suy luận kiểu tại điểm gọi, cách ràng buộc và dẫn xuất phương thức (`derives`) tương tác với kiểu generic, cũng như các trường hợp biên cần lưu ý khi viết chương trình.
 
-- `fn id[T](x: T) -> T` nhận mọi kiểu; gọi `id(41)` để **suy luận**, hoặc `id[int](41)`.
-- Suy luận **có** chặn lẫn kiểu: `cong(1, "a")` là `VS0412`.
-- Gọi tường minh `id[int]("a")` **không ép** đối số — vẫn chạy. Muốn chặn phải chú thích đích.
+## Phạm vi
+
+Tài liệu bao gồm:
+
+- hàm generic, tham số kiểu tường minh và suy luận kiểu;
+- `record`/`enum` generic, phương thức trên kiểu generic;
+- lồng kiểu generic và hoán vị tham số kiểu;
+- đệ quy hàm generic và đệ quy kiểu generic;
+- ràng buộc trait, `derives` trên kiểu generic, và các giới hạn hiện hành.
+
+Tài liệu không trình bày lại cú pháp kiểu và `match` cơ bản; phần đó xem [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md). Cơ chế trait và `dyn Trait` xem [`xu-ly-trait.md`](xu-ly-trait.md).
+
+## Khai báo generic và suy luận kiểu
+
+### Hàm generic
+
+Một hàm generic khai báo tham số kiểu trong cặp ngoặc vuông, ví dụ `fn id[T](x: T) -> T`. Khi gọi hàm, người dùng có thể để trình biên dịch suy luận tham số kiểu từ đối số (`id(41)`) hoặc chỉ định tường minh (`id[int](41)`).
+
+Suy luận kiểu có kiểm tra tính nhất quán giữa các đối số: lời gọi làm lộ hai kiểu cụ thể không tương thích cho cùng một tham số kiểu sẽ bị từ chối (chẳng hạn lỗi `VS0412` cho trường hợp kiểu đối số không khớp ràng buộc/suy luận). Cần phân biệt giữa *chỉ định tham số kiểu* và *ép kiểu đối số*: với hàm thường, lời gọi tường minh như `id[int]("a")` không tự động ép đối số về `int`; nếu cần chặn, phải dùng chú thích kiểu tại đích nhận hoặc tại vị trí đối số.
+
+### Kiểu generic: `record` và `enum`
+
+`record` generic khai báo danh sách tham số kiểu sau tên kiểu, ví dụ `type Pair[A, B]`. Giá trị có thể được khởi tạo bằng cách chỉ định tường minh (`Pair[int, str](...)`) hoặc để suy luận từ các trường.
+
+`enum` generic khai báo tương tự, ví dụ `enum Hop[T]: Some(v: T) / Khong`. Biểu thức `match` trên `enum` vẫn phải vét cạn toàn bộ nhánh; thiếu nhánh sẽ bị chẩn đoán `VS0402`. Một biến thể rỗng không mang giá trị của `T`, do đó không cung cấp đủ thông tin để suy luận tham số kiểu; trong trường hợp này cần chú thích kiểu đích, ví dụ `let e: Hop[str] = Hop.Khong`. Cú pháp gắn tham số kiểu vào tên biến thể như `Hop[int].Some(3)` không phải là dạng được dùng.
+
+### Phương thức trên kiểu generic
+
+Với `record` generic, dạng khai báo chuẩn là `impl Hop[T]:`, cho phép dùng `T` trong chữ ký phương thức (tham số và kiểu trả về). Dạng `impl Hop:` (không nêu tham số kiểu) vẫn có thể tham gia phân giải phương thức, nhưng thân triển khai không thể gọi tên `T`. Nếu hai triển khai chuyên biệt cho cùng một kiểu cơ sở định nghĩa cùng tên phương thức, chương trình bị từ chối với lỗi xung đột (ví dụ `VS0302`/`VS0403`).
+
+### Lồng kiểu và hoán vị tham số
+
+Kiểu generic có thể lồng nhau, ví dụ `Hop[Hop[str]]`. Khi viết hàm biến đổi cấu trúc có nhiều tham số kiểu, việc thay thế tham số kiểu được thực hiện theo vị trí. Do đó, một hàm như `swap[A, B](p: Pair[A, B]) -> Pair[B, A]` hoạt động đúng ngay cả khi `A` và `B` là hai kiểu khác nhau.
+
+### Đệ quy
+
+Hàm generic có thể gọi đệ quy bình thường. Kiểu generic đệ quy cũng được hỗ trợ: một trường như `next: Node[T]?` được chuẩn hoá về đúng thể hiện hóa của kiểu hiện tại sau khi thay `T`. Cơ chế bảng kiểu có chốt chặn để ngăn mở rộng vô hạn trong quá trình chuẩn hoá. Nhờ đó, các thao tác dựng nút, duyệt, `show()` và `eq()` trên cấu trúc đệ quy generic hoạt động nhất quán ở cả trình thông dịch và máy ảo. `enum` generic đệ quy (ví dụ cây có nhánh mang `Cay[T]`) cũng hoạt động theo nguyên tắc tương tự.
+
+## Ràng buộc và derives
+
+### Ràng buộc trait
+
+Ràng buộc dạng `fn f[T: Trait](x: T)` được kiểm tra tại điểm gọi. Nếu kiểu cụ thể không triển khai trait yêu cầu, trình biên dịch báo lỗi `VS0412`. Nếu trong thân hàm generic gọi một phương thức không nằm trong ràng buộc đã khai báo, lỗi `VS0403` được phát sinh.
+
+### Dẫn xuất phương thức (`derives`) trên kiểu generic
+
+`derives Eq, Show, Json` được hỗ trợ trên `type[T]` và `enum[T]`. Các phương thức được sinh theo từng thể hiện hóa thực tế: chẳng hạn `Hop[int]` và `Hop[str]` có mô tả JSON riêng. Với `Eq`, việc kiểm tra tính tương đương phụ thuộc vào các trường sau khi đã thay tham số kiểu; vì vậy một khai báo generic như `Hop[T] derives Eq` có thể hợp lệ ở mức khai báo, nhưng thể hiện hóa `Hop[float]` bị từ chối (`VS0403`) khi tạo thể hiện hóa nếu kiểu thành phần không thỏa điều kiện của `Eq`. `Show` và `Eq` vẫn có thể được dùng trong thân hàm generic (ví dụ `fn mo_ta[T](h: Hop[T]) -> str: h.show()`).
+
+Với thao tác giải mã JSON tĩnh, có thể gọi tường minh `Hop.from_json[int](j)`. Cũng có thể gọi `Hop.from_json(j)` khi chỉ có một thể hiện hóa phù hợp hoặc khi kiểu đích được suy ra rõ ràng từ ngữ cảnh.
+
+### Hàm bậc cao trong thân hàm generic
+
+Khi gặp tham số kiểu `T` chưa được cụ thể hóa trong ngữ cảnh hàm bậc cao, chú thích tham số của closure có thể không được giữ nguyên như mong đợi. Đây là một giới hạn có chủ đích của cơ chế hiện tại; cách xử lý thực dụng là tự kiểm tra tại điểm gọi hoặc để closure không chú thích tham số khi điều đó an toàn.
+
+## Ví dụ thực hành
+
+### Ví dụ 1: Hàm generic, suy luận và gọi tường minh
 
 ```python
 fn id[T](x: T) -> T:
@@ -22,10 +73,9 @@ fn main():
     print(id(41))
 ```
 
-## 2. Record generic, nhiều tham số
+Ví dụ này minh họa cả hai cách gọi: chỉ định tham số kiểu và để hệ thống suy luận.
 
-Khai `type Pair[A, B]:` rồi dựng `Pair[A, B](x: …, y: …)`; có thể gọi tường minh
-`Pair[int, str](...)` hoặc để suy từ đối số.
+### Ví dụ 2: `record` generic nhiều tham số
 
 ```python
 type Pair[A, B]:
@@ -42,11 +92,7 @@ fn main():
     print(pair[int, str](2, "b").x)
 ```
 
-## 3. Method trên record generic
-
-Khai `impl Hop[T]:` — đây là dạng chuẩn, dùng được `T` trong tham số/kiểu trả. Dạng trần
-`impl Hop:` vẫn dispatch nhưng **không gọi tên được `T`**. Hai impl chuyên biệt cùng tên method
-sẽ va `VS0302`/`VS0403`.
+### Ví dụ 3: Phương thức trên `record` generic
 
 ```python
 type Hop[T]:
@@ -66,11 +112,7 @@ fn main():
     print(Hop[str](gia_tri: "a").lay())
 ```
 
-## 4. Enum generic và `match` vét cạn
-
-Enum generic khai như enum thường: `enum Hop[T]: Some(v: T) / Khong`. `match` vẫn bắt buộc
-phủ hết nhánh (`VS0402` nếu thiếu). Variant **rỗng** không mang `T` nên phải chú thích đích:
-`let e: Hop[str] = Hop.Khong`; không viết `Hop[int].Some(3)`.
+### Ví dụ 4: `enum` generic và `match` vét cạn
 
 ```python
 enum Hop[T]:
@@ -94,10 +136,9 @@ fn main():
     print(mo_ta(Some("x")))
 ```
 
-## 5. Lồng nhau và đảo tham số
+Ví dụ này cũng cho thấy biến thể rỗng cần chú thích kiểu đích để xác định thể hiện hóa.
 
-`Hop[Hop[str]]` chạy bình thường. Hàm đảo tham số `swap[A, B] -> Pair[B, A]` dựa trên thay
-tham số **theo vị trí** (ST-596) — đúng cả khi hai tham số khác nhau.
+### Ví dụ 5: Lồng kiểu và hoán vị tham số
 
 ```python
 type Pair[A, B]:
@@ -118,13 +159,7 @@ fn main():
     print(n.gia_tri.gia_tri)
 ```
 
-## 6. Đệ quy: hàm và kiểu generic
-
-Hàm generic đệ quy chạy tốt (`lap[T]`). **Kiểu generic đệ quy** cũng chạy: trường
-`next: Node[T]?` được chuẩn hoá về đúng instantiation `Node[int]` sau khi thay `T` (có chống
-mở rộng vô hạn bằng placeholder trong bảng kiểu), nên dựng nút, duyệt, `show()` và `eq()` đều
-sạch ở cả trình thông dịch lẫn VM. Enum generic đệ quy (`Cay[T]` có `Nut(l, r)`) hoạt động
-tương tự.
+### Ví dụ 6: Kiểu generic đệ quy
 
 ```python
 type Node[T] derives Eq, Show:
@@ -142,9 +177,7 @@ fn main():
     print(ds.show())
 ```
 
-Giới hạn còn lại: `derives Json` trên kiểu generic đệ quy bị chối khi instantiate (descriptor
-JSON hữu hạn không biểu diễn chu trình); kiểu đệ quy không generic vẫn dùng `derives Eq/Show`.
-Hàm generic đệ quy:
+### Ví dụ 7: Hàm generic đệ quy
 
 ```python
 fn lap[T](x: T, n: int) -> T:
@@ -158,36 +191,33 @@ fn main():
     print(lap(7, 2))
 ```
 
-## 7. Bound, `derives` generic và bảng giới hạn
+## Trường hợp biên và giới hạn
 
-`derives Eq, Show, Json` **hỗ trợ trên `type[T]`/`enum[T]`** (`ST-871`). Phương thức được sinh
-theo từng instantiation thật: `Hop[int]` và `Hop[str]` có descriptor JSON riêng, `Eq` kiểm
-`float`/hàm theo trường đã thay thế (nên `Hop[T] derives Eq` sạch khi khai báo nhưng
-`Hop[float]` bị `VS0403` khi instantiate). `Show`/`Eq` vẫn dùng được trong thân hàm generic
-(`fn mo_ta[T](h: Hop[T]) -> str: h.show()`). Với `from_json` tĩnh: gọi tường minh
-`Hop.from_json[int](j)`, hoặc gọi `Hop.from_json(j)` khi chỉ có một instantiation / kiểu đích
-suy được từ ngữ cảnh.
+Bảng sau tóm lược các tình huống thường gặp trong v0.8.0.
 
-| Việc | Hiện trạng |
+| Chủ đề | Trạng thái hiện hành |
 |---|---|
-| `fn f[T: Trait](x: T)` | **Đã enforce tại điểm gọi** (`ST-810`): kiểu cụ thể không impl ⇒ `VS0412`; gọi method ngoài bound ⇒ `VS0403` |
-| `derives Eq/Show/Json` trên generic | **Đã hỗ trợ** (`ST-871`), sinh theo instantiation thật; `Eq` từ chối instantiation chứa `float`/hàm; `Json` từ chối instantiation đệ quy/`cap`/`Task` |
-| Variadic generic `...xs: T` | Không có (`VS0412`); nhận `list[T]` |
-| Gọi tường minh `f[int](x)` | **Không ép** kiểu đối số của hàm thường; chú thích đích mới chặn. Riêng `Type.from_json[T](j)` dùng đối số kiểu để chọn instantiation |
-| Đệ quy kiểu generic | **Đã hỗ trợ** (`Node[T]?`, enum cây generic) |
-| Enum generic variant rỗng | Phải chú thích `let e: Hop[str] = Hop.Khong` |
-| Đa hình động | Dùng `dyn Trait` (xem [`xu-ly-trait.md`](xu-ly-trait.md)) |
-| HOF trong thân generic | Chú thích tham số closure có thể được **carve** khi gặp `T` trần (`#237` đã đóng là giới hạn có lý do — tự kiểm ở điểm gọi hoặc để closure không chú thích) |
+| `fn f[T: Trait](x: T)` | Đã kiểm tra tại điểm gọi: kiểu cụ thể không triển khai trait ⇒ `VS0412`; gọi phương thức ngoài ràng buộc ⇒ `VS0403`. |
+| `derives Eq/Show/Json` trên kiểu generic | Được hỗ trợ, sinh theo thể hiện hóa thực tế; `Eq` từ chối thể hiện hóa chứa `float`/hàm; `Json` từ chối thể hiện hóa đệ quy hoặc chứa `cap`/`Task`. |
+| Generic biến thiên độ dài (`...xs: T`) | Chưa hỗ trợ (`VS0412`); dùng `list[T]` thay thế. |
+| Gọi tường minh `f[int](x)` với hàm thường | Không ép kiểu đối số; cần chú thích đích nếu muốn ràng buộc chặt. Riêng `Type.from_json[T](j)` dùng đối số kiểu để chọn thể hiện hóa. |
+| Kiểu generic đệ quy | Được hỗ trợ (ví dụ `Node[T]?`, `enum` cây generic). |
+| Biến thể rỗng của `enum` generic | Cần chú thích đích, ví dụ `let e: Hop[str] = Hop.Khong`. |
+| Đa hình động | Dùng `dyn Trait` (xem tài liệu trait). |
+| Hàm bậc cao trong thân hàm generic | Chú thích tham số closure có thể bị bỏ qua khi gặp `T` chưa cụ thể hóa; nên tự kiểm tra tại điểm gọi hoặc để closure không chú thích. |
 
-Bẫy thường gặp:
+Các điểm cần đặc biệt chú ý:
 
-- **`Hop[float]` với `derives Eq`** — khai báo generic sạch nhưng instantiation `float` bị
-  `VS0403`; dùng kiểu cụ thể không `Eq` hoặc bỏ `Eq`.
-- **`Hop.from_json(j)` mơ hồ khi có nhiều instantiation** — truyền đối số kiểu
-  `Hop.from_json[int](j)` hoặc chú thích đích để chọn bản.
-- **`derives Json` với kiểu đệ quy** — descriptor hữu hạn; cắt đệ quy bằng `list[T]` hoặc bản
-  không generic nếu cần JSON.
-- **`f[int]("a")` vẫn chạy** — generic không phải ép kiểu; chú thích biến/đối số nếu cần.
-- **Variant rỗng không suy được `T`** — chú thích đích, đừng gọi `Hop[int].Some`.
-- **Hai impl chuyên biệt cùng method** — `VS0302`/`VS0403`; gộp hoặc đổi tên.
-- **Không có variadic generic** — dùng `list[T]` và kiểm phần tử.
+- **`derives Eq` với thể hiện hóa chứa `float`**: khai báo generic có thể hợp lệ, nhưng thể hiện hóa như `Hop[float]` bị từ chối (`VS0403`) khi sinh/kiểm tra `Eq`. Cần chọn kiểu thành phần phù hợp hoặc không dẫn xuất `Eq`.
+- **`from_json` mơ hồ khi có nhiều thể hiện hóa**: khi không suy ra được thể hiện hóa đích, hãy truyền tham số kiểu tường minh như `Hop.from_json[int](j)` hoặc chú thích kiểu đích.
+- **`derives Json` với kiểu đệ quy**: mô tả JSON hữu hạn không biểu diễn được chu trình; nếu cần tuần tự hóa, hãy cắt đệ quy bằng cấu trúc khác (ví dụ `list[T]`) hoặc dùng kiểu không đệ quy.
+- **Lời gọi `f[int]("a")` vẫn có thể chạy**: tham số kiểu tường minh không đồng nghĩa với ép kiểu đối số ở hàm thường; cần chú thích biến/đối số khi muốn kiểm soát kiểu đầu vào.
+- **Biến thể rỗng không suy ra được `T`**: phải chú thích kiểu đích; không dùng dạng gắn tham số kiểu vào biến thể rỗng.
+- **Xung đột phương thức giữa các `impl` chuyên biệt**: hai triển khai cùng tên phương thức cho cùng kiểu cơ sở gây lỗi `VS0302`/`VS0403`; cần gộp hoặc đổi tên.
+- **Không có generic biến thiên độ dài**: dùng `list[T]` và kiểm tra phần tử theo nhu cầu.
+
+## Tham chiếu
+
+- [Xử lý kiểu và `match`](xu-ly-kieu-va-match.md) — nền tảng về kiểu, `Option`/`Result`, và đối sánh mẫu.
+- [Xử lý trait](xu-ly-trait.md) — ràng buộc trait, `impl Trait`, và `dyn Trait`.
+- [Thư viện chuẩn](stdlib.md) — các API chuẩn có thể kết hợp với kiểu generic trong chương trình thực tế.
