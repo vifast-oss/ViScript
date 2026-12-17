@@ -155,11 +155,8 @@ fn parse_url(url: &str) -> Result<Url, String> {
         let host_inner = &auth[1..1 + bracket_end]; // without brackets
         let after = &auth[1 + bracket_end + 1..]; // after ']'
         let port = if let Some(pstr) = after.strip_prefix(':') {
-            if pstr.is_empty() || !pstr.chars().all(|c| c.is_ascii_digit()) {
-                return Err(format!("visup: port không hợp lệ: {url}"));
-            }
-            pstr.parse::<u16>()
-                .map_err(|_| format!("visup: port không hợp lệ: {url}"))?
+            vis_core::parse::so::parse_u16(pstr)
+                .ok_or_else(|| format!("visup: port không hợp lệ: {url}"))?
         } else if after.is_empty() {
             if scheme == "https" {
                 443
@@ -177,12 +174,8 @@ fn parse_url(url: &str) -> Result<Url, String> {
         ));
     } else if let Some(i) = auth.rfind(':') {
         let pstr = &auth[i + 1..];
-        if pstr.is_empty() || !pstr.chars().all(|c| c.is_ascii_digit()) {
-            return Err(format!("visup: port không hợp lệ: {url}"));
-        }
-        let p: u16 = pstr
-            .parse()
-            .map_err(|_| format!("visup: port không hợp lệ: {url}"))?;
+        let p = vis_core::parse::so::parse_u16(pstr)
+            .ok_or_else(|| format!("visup: port không hợp lệ: {url}"))?;
         (auth[..i].to_string(), p)
     } else {
         (auth.to_string(), if scheme == "https" { 443 } else { 80 })
@@ -428,29 +421,9 @@ fn get_https(u: &Url, req: &[u8], limit: usize) -> Result<Vec<u8>, String> {
     doc_toan_bo(&mut tls, limit, Instant::now() + HAN_TAI_TONG)
 }
 
-/// **ST-1028** — tên header phải là token RFC 9110 (tchar), không BWS/trắng.
+/// **ST-1028/ST-1235** — tên header token RFC 9110 chuyển tiếp `vis_core::parse::http_header`.
 fn la_token_header(s: &str) -> bool {
-    !s.is_empty()
-        && s.bytes().all(|b| {
-            b.is_ascii_alphanumeric()
-                || matches!(
-                    b,
-                    b'!' | b'#'
-                        | b'$'
-                        | b'%'
-                        | b'&'
-                        | b'\''
-                        | b'*'
-                        | b'+'
-                        | b'-'
-                        | b'.'
-                        | b'^'
-                        | b'_'
-                        | b'`'
-                        | b'|'
-                        | b'~'
-                )
-        })
+    vis_core::parse::http_header::la_token(s)
 }
 
 fn parse_http_response(raw: &[u8], limit: usize) -> Result<HttpResp, String> {
@@ -469,12 +442,11 @@ fn parse_http_response(raw: &[u8], limit: usize) -> Result<HttpResp, String> {
         .split_whitespace()
         .nth(1)
         .ok_or_else(|| "visup: status line không hợp lệ".to_string())?;
-    if tok.len() != 3 || !tok.bytes().all(|b| b.is_ascii_digit()) {
+    if tok.len() != 3 || !vis_core::parse::so::chi_chu_so(tok) {
         return Err("visup: status line không hợp lệ".to_string());
     }
-    let status: u16 = tok
-        .parse()
-        .map_err(|_| "visup: status code không hợp lệ".to_string())?;
+    let status: u16 = vis_core::parse::so::parse_u16(tok)
+        .ok_or_else(|| "visup: status code không hợp lệ".to_string())?;
     let mut headers: Vec<(String, String)> = Vec::new();
     let mut location_dau: Option<String> = None;
     for line in lines {
@@ -493,8 +465,8 @@ fn parse_http_response(raw: &[u8], limit: usize) -> Result<HttpResp, String> {
         if !la_token_header(k) {
             return Err(format!("visup: tên header không hợp lệ: `{k}`"));
         }
-        // **ST-1166**: field-value RFC 9110 không chứa CTL trừ HTAB (kiểm trước trim).
-        if v.bytes().any(|b| (b < 0x20 && b != b'\t') || b == 0x7f) {
+        // **ST-1166/ST-1235**: field-value RFC 9110 không chứa CTL trừ HTAB (kiểm trước trim).
+        if vis_core::parse::http_header::co_ctl(v) {
             return Err(format!("visup: header `{k}` chứa ký tự điều khiển"));
         }
         let v = v.trim();
@@ -548,12 +520,11 @@ fn parse_http_response(raw: &[u8], limit: usize) -> Result<HttpResp, String> {
         .filter(|(k, _)| k.eq_ignore_ascii_case("content-length"))
     {
         let v = v.trim();
-        if v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
+        if !vis_core::parse::so::chi_chu_so(v) {
             return Err("visup: Content-Length không hợp lệ".to_string());
         }
-        let n: usize = v
-            .parse()
-            .map_err(|_| "visup: Content-Length không hợp lệ".to_string())?;
+        let n: usize = vis_core::parse::so::parse_usize(v)
+            .ok_or_else(|| "visup: Content-Length không hợp lệ".to_string())?;
         if let Some(cu) = cl {
             if cu != n {
                 return Err("visup: Content-Length lặp khác giá trị".to_string());
@@ -603,11 +574,11 @@ fn decode_chunked(mut data: &[u8], limit: usize) -> Result<Vec<u8>, String> {
         }
         let size_str = String::from_utf8_lossy(line);
         let size_str = size_str.split(';').next().unwrap_or("").trim();
-        if size_str.is_empty() || !size_str.bytes().all(|b| b.is_ascii_hexdigit()) {
+        if !vis_core::parse::so::chi_hex(size_str) {
             return Err("visup: chunk size không hợp lệ".to_string());
         }
-        let size = usize::from_str_radix(size_str, 16)
-            .map_err(|_| "visup: chunk size không hợp lệ".to_string())?;
+        let size = vis_core::parse::so::parse_hex_usize(size_str)
+            .ok_or_else(|| "visup: chunk size không hợp lệ".to_string())?;
         data = &data[line_end + 2..];
         if size == 0 {
             break;
@@ -765,11 +736,8 @@ impl<'a> Jp<'a> {
                             }
                             let hex =
                                 std::str::from_utf8(&self.b[self.i..self.i + 4]).unwrap_or("");
-                            if !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
-                                return Err("visup: JSON \\u không hợp lệ".to_string());
-                            }
-                            let cp = u16::from_str_radix(hex, 16)
-                                .map_err(|_| "visup: JSON \\u không hợp lệ".to_string())?;
+                            let cp = vis_core::parse::so::parse_hex_u16(hex)
+                                .ok_or_else(|| "visup: JSON \\u không hợp lệ".to_string())?;
                             self.i += 4;
                             if (0xD800..=0xDBFF).contains(&cp) {
                                 // ST-890: bắt buộc cặp surrogate thấp hợp lệ, không panic/trừ tràn.
@@ -782,11 +750,8 @@ impl<'a> Jp<'a> {
                                 }
                                 let hex2 =
                                     std::str::from_utf8(&self.b[self.i..self.i + 4]).unwrap_or("");
-                                if !hex2.bytes().all(|b| b.is_ascii_hexdigit()) {
-                                    return Err("visup: JSON surrogate".to_string());
-                                }
-                                let lo = u16::from_str_radix(hex2, 16)
-                                    .map_err(|_| "visup: JSON surrogate".to_string())?;
+                                let lo = vis_core::parse::so::parse_hex_u16(hex2)
+                                    .ok_or_else(|| "visup: JSON surrogate".to_string())?;
                                 if !(0xDC00..=0xDFFF).contains(&lo) {
                                     return Err("visup: JSON surrogate không hợp lệ".to_string());
                                 }

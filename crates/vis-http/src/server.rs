@@ -55,69 +55,15 @@ pub fn dung_yeu_cau(dau: DauYeuCau, body: Vec<u8>) -> YeuCau {
     }
 }
 
-fn hex_val(b: u8) -> Option<u8> {
-    match b {
-        b'0'..=b'9' => Some(b - b'0'),
-        b'a'..=b'f' => Some(b - b'a' + 10),
-        b'A'..=b'F' => Some(b - b'A' + 10),
-        _ => None,
-    }
-}
-
-/// Giải mã percent; `cong` ⇒ `+` thành space (query). `%` hỏng/UTF-8 hỏng ⇒ `Err`.
+/// **ST-1235** — giải mã percent chuyển tiếp `vis_core::parse::percent::giai_ma`
+/// (`cong` ⇒ `+` thành space; `%` hỏng/UTF-8 hỏng ⇒ `Err` giữ thông điệp cũ).
 fn giai_ma(s: &str, cong: bool) -> Result<String, String> {
-    let b = s.as_bytes();
-    let mut out = Vec::with_capacity(b.len());
-    let mut i = 0;
-    while i < b.len() {
-        match b[i] {
-            b'%' => {
-                let h = b
-                    .get(i + 1)
-                    .and_then(|&x| hex_val(x))
-                    .ok_or_else(|| format!("`%` không hợp lệ tại byte {i}"))?;
-                let l = b
-                    .get(i + 2)
-                    .and_then(|&x| hex_val(x))
-                    .ok_or_else(|| format!("`%` không hợp lệ tại byte {i}"))?;
-                out.push((h << 4) | l);
-                i += 3;
-            }
-            b'+' if cong => {
-                out.push(b' ');
-                i += 1;
-            }
-            c => {
-                out.push(c);
-                i += 1;
-            }
-        }
-    }
-    String::from_utf8(out).map_err(|_| "chuỗi sau percent-decode không phải UTF-8".to_string())
+    vis_core::parse::percent::giai_ma(s, cong)
 }
 
+/// **ST-1235** — tên header RFC 9110 chuyển tiếp `vis_core::parse::http_header::la_token`.
 fn hop_le_ten_header(s: &str) -> bool {
-    !s.is_empty()
-        && s.bytes().all(|b| {
-            b.is_ascii_alphanumeric()
-                || matches!(
-                    b,
-                    b'!' | b'#'
-                        | b'$'
-                        | b'%'
-                        | b'&'
-                        | b'\''
-                        | b'*'
-                        | b'+'
-                        | b'-'
-                        | b'.'
-                        | b'^'
-                        | b'_'
-                        | b'`'
-                        | b'|'
-                        | b'~'
-                )
-        })
+    vis_core::parse::http_header::la_token(s)
 }
 
 /// Đọc dòng yêu cầu + header (khối **không** gồm `\r\n\r\n` cuối).
@@ -229,12 +175,11 @@ pub fn doc_dau(dau: &[u8]) -> Result<DauYeuCau, Loi> {
             }
         }
         if kl == "content-length" {
-            if v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
+            if !vis_core::parse::so::chi_chu_so(v) {
                 return Err((400, format!("Content-Length không hợp lệ: `{v}`")));
             }
-            let n: usize = v
-                .parse()
-                .map_err(|_| (400, format!("Content-Length tràn: `{v}`")))?;
+            let n: usize = vis_core::parse::so::parse_usize(v)
+                .ok_or_else(|| (400, format!("Content-Length tràn: `{v}`")))?;
             if let Some(cu) = content_length {
                 if cu != n {
                     return Err((400, "Content-Length lặp khác giá trị".to_string()));
@@ -364,12 +309,13 @@ impl DocChunked {
                         buf.pop();
                         let dong = std::mem::take(buf);
                         let co = dong.split(|&c| c == b';').next().unwrap_or(&[]);
-                        if co.is_empty() || !co.iter().all(|c| c.is_ascii_hexdigit()) {
+                        let co_s = std::str::from_utf8(co).unwrap_or("");
+                        if !vis_core::parse::so::chi_hex(co_s) {
                             return Err((400, "chunked: kích thước chunk không hợp lệ".into()));
                         }
                         let mut n: u64 = 0;
                         for c in co {
-                            let v = (*c as char).to_digit(16).unwrap() as u64;
+                            let v = vis_core::parse::so::hex_val(*c).unwrap_or(0) as u64;
                             n = n
                                 .checked_mul(16)
                                 .and_then(|x| x.checked_add(v))

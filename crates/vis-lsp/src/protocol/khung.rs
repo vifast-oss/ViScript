@@ -76,13 +76,12 @@ impl<R: BufRead> Doc<R> {
             };
             if k.trim().eq_ignore_ascii_case("content-length") {
                 let vs = v.trim();
-                // **ST-1131**: chỉ chữ số thập phân (chặn `+5` mà parse::<usize> nhận).
-                if vs.is_empty() || !vs.bytes().all(|b| b.is_ascii_digit()) {
+                // **ST-1131/ST-1235**: chỉ chữ số thập phân qua `vis_core::parse::so`.
+                if !vis_core::parse::so::chi_chu_so(vs) {
                     return Err(format!("Content-Length không hợp lệ: `{vs}`"));
                 }
-                let moi = vs
-                    .parse::<usize>()
-                    .map_err(|_| format!("Content-Length không hợp lệ: `{vs}`"))?;
+                let moi = vis_core::parse::so::parse_usize(vs)
+                    .ok_or_else(|| format!("Content-Length không hợp lệ: `{vs}`"))?;
                 if let Some(cu) = content_length {
                     if cu != moi {
                         return Err(format!("Content-Length trùng khác giá trị: {cu} ≠ {moi}"));

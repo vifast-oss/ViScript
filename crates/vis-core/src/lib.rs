@@ -24,6 +24,7 @@ pub mod json;
 pub mod limits;
 pub mod log;
 pub mod mathint;
+pub mod parse;
 pub mod reactor;
 pub mod run;
 pub mod semver;

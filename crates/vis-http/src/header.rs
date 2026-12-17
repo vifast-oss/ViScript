@@ -5,10 +5,11 @@ use std::time::Instant;
 
 use crate::{MAX_HEADER, MAX_HTTP};
 
-/// Tìm `\r\n\r\n` trong `du` — vị trí **byte đầu** của dấu phân cách.
+/// Tìm `\r\n\r\n` trong `du` — vị trí **byte đầu** của dấu phân cách (helper chung
+/// `vis_core::parse::http_header`).
 #[doc(hidden)]
 pub fn tim_header(du: &[u8]) -> Option<usize> {
-    du.windows(4).position(|w| w == b"\r\n\r\n")
+    vis_core::parse::http_header::tim_ket_thuc_header(du)
 }
 
 /// **ST-265 (VD-250, #148)**: số ms **còn lại** tới deadline monotonic `han`; `None` khi đã hết
@@ -73,12 +74,13 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
     let phien_ban = phan.next().unwrap_or("");
     // **ST-1022** (RFC 9112 §4): status-code đúng 3 DIGIT (không nhận `99`, `0200`, `+200`).
     let tok = phan.next().unwrap_or("");
-    if tok.len() != 3 || !tok.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(format!("status line HTTP không hợp lệ: `{status_line}`"));
+    // **ST-1235**: chữ số thuần + đúng 3 ký tự qua `vis_core::parse::so`.
+    let status: u16 = if tok.len() == 3 {
+        vis_core::parse::so::parse_u16(tok)
+    } else {
+        None
     }
-    let status: u16 = tok
-        .parse()
-        .map_err(|_| format!("status line HTTP không hợp lệ: `{status_line}`"))?;
+    .ok_or_else(|| format!("status line HTTP không hợp lệ: `{status_line}`"))?;
     let mut out = DauHttp {
         status,
         ..Default::default()
@@ -124,13 +126,12 @@ pub fn doc_header_day_du(dau: &[u8]) -> Result<DauHttp, String> {
         }
         let v = v.trim();
         if k.eq_ignore_ascii_case("content-length") {
-            // **ST-1022** (RFC 9112 §6.2): CL chỉ gồm DIGIT (không nhận `+5`).
-            if v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
+            // **ST-1022/ST-1235**: CL chỉ gồm DIGIT (không nhận `+5`) qua `vis_core::parse::so`.
+            if !vis_core::parse::so::chi_chu_so(v) {
                 return Err(format!("Content-Length không hợp lệ: `{v}`"));
             }
-            let n = v
-                .parse::<usize>()
-                .map_err(|_| format!("Content-Length không hợp lệ: `{v}`"))?;
+            let n = vis_core::parse::so::parse_usize(v)
+                .ok_or_else(|| format!("Content-Length không hợp lệ: `{v}`"))?;
             if let Some(cu) = out.cl {
                 if cu != n {
                     return Err("Content-Length lặp khác giá trị".to_string());
@@ -269,18 +270,15 @@ pub fn ghep_chunked(du: &[u8]) -> Result<Option<(Vec<u8>, usize)>, String> {
             .next()
             .unwrap_or(line)
             .trim_ascii();
-        // **ST-1029** (RFC 9112 §7.1): chunk-size chỉ gồm hex digit (không nhận `+3`).
-        if size_txt.is_empty() || !size_txt.iter().all(|b| b.is_ascii_hexdigit()) {
+        // **ST-1029/ST-1235**: chunk-size chỉ gồm hex digit (không nhận `+3`) qua `vis_core::parse::so`.
+        let size_s = std::str::from_utf8(size_txt).unwrap_or("");
+        if !vis_core::parse::so::chi_hex(size_s) {
             return Err(format!(
                 "chunk size không hợp lệ: `{}`",
                 String::from_utf8_lossy(size_txt)
             ));
         }
-        let n = usize::from_str_radix(
-            std::str::from_utf8(size_txt).map_err(|_| "chunk size không phải ASCII".to_string())?,
-            16,
-        )
-        .map_err(|_| {
+        let n = vis_core::parse::so::parse_hex_usize(size_s).ok_or_else(|| {
             format!(
                 "chunk size không hợp lệ: `{}`",
                 String::from_utf8_lossy(size_txt)

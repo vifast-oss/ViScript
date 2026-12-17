@@ -202,10 +202,10 @@ pub(crate) fn kiem_header_nguoi_dung(headers: &[(String, String)]) -> Result<(),
     Ok(())
 }
 
-/// **ST-1164** — giá trị header chứa CTL ngoài HTAB (0x00..=0x1F trừ 0x09, và 0x7F)?
-/// Dùng chung request/response/client/server để chặn cả ba đường.
+/// **ST-1164/ST-1235** — giá trị header chứa CTL ngoài HTAB (0x00..=0x1F trừ 0x09, và 0x7F)?
+/// Chuyển tiếp helper chung `vis_core::parse::http_header::co_ctl`.
 pub(crate) fn co_ctl_header(v: &str) -> bool {
-    v.bytes().any(|b| (b < 0x20 && b != b'\t') || b == 0x7f)
+    vis_core::parse::http_header::co_ctl(v)
 }
 
 /// **ST-1128** — quy tắc method dùng chung client/async/server/builder:
@@ -270,29 +270,9 @@ pub(crate) fn yeu_cau_http_than(
     Ok(req)
 }
 
-/// Token header hợp lệ theo RFC 9110 (tập ASCII đơn giản, không `:`/khoảng trắng/CR/LF).
+/// **ST-1235** — token header RFC 9110 chuyển tiếp helper chung `vis_core::parse::http_header::la_token`.
 pub(crate) fn la_token_header(s: &str) -> bool {
-    !s.is_empty()
-        && s.bytes().all(|b| {
-            b.is_ascii_alphanumeric()
-                || matches!(
-                    b,
-                    b'!' | b'#'
-                        | b'$'
-                        | b'%'
-                        | b'&'
-                        | b'\''
-                        | b'*'
-                        | b'+'
-                        | b'-'
-                        | b'.'
-                        | b'^'
-                        | b'_'
-                        | b'`'
-                        | b'|'
-                        | b'~'
-                )
-        })
+    vis_core::parse::http_header::la_token(s)
 }
 
 pub(crate) fn set_cookie_cua(d: &DauHttp) -> Vec<String> {

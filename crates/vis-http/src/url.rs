@@ -162,12 +162,9 @@ fn tach_authority(authority: &str, mac_dinh: u16) -> Result<(String, u16), Strin
     }
     let cong = match cong {
         Some(c) => {
-            // **ST-1131**: cổng chỉ gồm chữ số thập phân (chặn `+443` mà parse::<u16> nhận).
-            if c.is_empty() || !c.bytes().all(|b| b.is_ascii_digit()) {
-                return Err(format!("cổng `{c}` không hợp lệ (0..65535)"));
-            }
-            c.parse::<u16>()
-                .map_err(|_| format!("cổng `{c}` không hợp lệ (0..65535)"))?
+            // **ST-1131/ST-1235**: cổng chỉ gồm chữ số thập phân (chặn `+443` mà parse nhận).
+            vis_core::parse::so::parse_u16(c)
+                .ok_or_else(|| format!("cổng `{c}` không hợp lệ (0..65535)"))?
         }
         None => mac_dinh,
     };

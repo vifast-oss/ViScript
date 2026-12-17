@@ -145,26 +145,10 @@ pub(crate) fn duong_thanh_uri(p: &std::path::Path, windows: bool) -> String {
     }
 }
 
-/// Percent-decode cơ bản (UTF-8); `%` không theo sau 2 hex hợp lệ được giữ nguyên (hành vi cũ).
+/// **ST-1156/ST-1235** — percent-decode khoan dung (UTF-8): `%XX` hex chặt được giải mã,
+/// `%` hỏng giữ nguyên; chuyển tiếp `vis_core::parse::percent::giai_ma_khoan_dung`.
 pub(crate) fn percent_giai_ma(s: &str) -> Option<String> {
-    let b = s.as_bytes();
-    let mut out: Vec<u8> = Vec::with_capacity(b.len());
-    let mut i = 0;
-    while i < b.len() {
-        if b[i] == b'%' && i + 2 < b.len() {
-            let h = std::str::from_utf8(&b[i + 1..i + 3]).ok()?;
-            // **ST-1156**: chỉ đúng 2 chữ số hex (chặn `%+5` vì from_str_radix nhận `+`).
-            if h.bytes().all(|b| b.is_ascii_hexdigit()) {
-                let v = u8::from_str_radix(h, 16).ok()?;
-                out.push(v);
-                i += 3;
-                continue;
-            }
-        }
-        out.push(b[i]);
-        i += 1;
-    }
-    String::from_utf8(out).ok()
+    vis_core::parse::percent::giai_ma_khoan_dung(s)
 }
 
 /// `didOpen`: `params.textDocument.{uri,text}`.
