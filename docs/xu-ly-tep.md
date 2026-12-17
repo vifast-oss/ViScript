@@ -1,15 +1,29 @@
-<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý tệp và đường dẫn thực hành
+# Xử lý tệp và đường dẫn trong ViScript
 
-`std.path` là chuỗi thuần (không chạm đĩa); `std.fs` đọc/ghi thật qua host và trả `Result`.
-Mặc định chương trình chạy ở **strict-caps**: chỉ được chạm trong phạm vi khai bằng `cap`.
-Trang này đi từ đường dẫn, đọc/ghi văn bản, JSON/byte, liệt kê, copy/xoá tới cách khai quyền.
+## Mục tiêu
 
-## 1. Đường dẫn thuần với `std.path`
+Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.8.0 thông qua hai mô-đun thư viện chuẩn `std.path` và `std.fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
 
-`path.join`/`normalize`/`relative`/`with_extension`… **không** kiểm tra tệp có tồn tại, không
-chuẩn hoá ngầm ngoài hàm được gọi, và giữ nguyên `..`/`.` nếu bạn không gọi `normalize`.
-Đường dẫn tương đối trong `fs.*` tính theo **cwd của tiến trình**, không theo vị trí tệp nguồn. `fs.canonicalize`/`fs.current_dir` là ngoại lệ: chúng **chạm đĩa/cwd** (khác `path.*`).
+## Phạm vi
+
+Tài liệu tập trung vào API của `std.path` và `std.fs` trong ViScript v0.8.0:
+
+- xử lý đường dẫn thuần (không chạm hệ thống tệp);
+- đọc/ghi tệp văn bản, dòng văn bản, JSON và byte;
+- liệt kê, duyệt cây thư mục, truy vấn siêu dữ liệu;
+- sao chép, đổi tên, thay thế và xoá;
+- mô hình quyền `cap` và cơ chế `strict-caps`;
+- các API đọc dòng theo luồng (stream) phục vụ tệp lớn.
+
+Các hướng dẫn liên quan: [Xử lý chuỗi](xu-ly-chuoi.md), [Xử lý JSON](xu-ly-json.md), [Xử lý CSV](xu-ly-csv.md), [Xử lý SQLite](xu-ly-sqlite.md), [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md). Danh sách chữ ký đầy đủ xem [Thư viện chuẩn](thu-vien-chuan.md).
+
+## Mô hình quyền và đường dẫn
+
+### Đường dẫn thuần với `std.path`
+
+`std.path` cung cấp các hàm xử lý chuỗi đường dẫn theo hướng thuần túy: các hàm như `join`, `normalize`, `relative`, `with_extension` không truy cập đĩa, không kiểm tra sự tồn tại của tệp và không chuẩn hoá ngầm ngoài phép biến đổi được gọi. Đặc biệt, `normalize` mới là thao tác loại bỏ các thành phần `.`/`..` theo quy tắc chuỗi; các hàm khác giữ nguyên cấu trúc được truyền vào.
+
+Đường dẫn tương đối được các hàm `std.fs` diễn giải theo thư mục làm việc hiện tại (cwd) của tiến trình, không phải theo vị trí tệp nguồn. `fs.canonicalize` và `fs.current_dir` là hai ngoại lệ về tính chất "chạm hệ thống": chúng truy cập đĩa/cwd, khác với các hàm `path.*`.
 
 ```python
 use std/path
@@ -22,14 +36,41 @@ fn main():
     print(path.with_extension("/a/b.txt", "md"))
 ```
 
-## 2. Văn bản theo dòng
+### Quyền truy cập `cap` và `strict-caps`
 
-- `fs.read`/`fs.write` đọc/ghi cả chuỗi; `fs.append` nối thêm (thư mục cha phải có sẵn).
-- `fs.read_lines` bỏ `\r` cuối dòng (CRLF); `fs.write_lines` từ chối phần tử chứa `\n`/`\r`.
-- Mọi lỗi dữ liệu/IO trả `Err`; ra ngoài phạm vi `cap` là trap `VS0604`.
+Chương trình ViScript mặc định chạy ở chế độ `strict-caps`: mọi thao tác chạm hệ tệp/mạng phải nằm trong phạm vi đã được khai báo bằng tham số `cap` của `main`. Literal truyền cho `cap` phải đúng loại.
 
-Ví dụ dưới tự tạo và dọn thư mục `vis-tmp-doc` trong cwd; cần quyền ghi cwd
-(`cap[Dir] @ p"." (write)`).
+```text
+fn main(data: cap[Dir] @ p"./data", out: cap[Dir] @ p"./out" (write),
+         net: cap[Net] @ "api.example.com"):
+```
+
+Các quy tắc chính:
+
+- `cap[Dir]`/`cap[File]` nhận path literal dạng `p"..."`; `cap[Net]` nhận chuỗi host.
+- Ở chế độ mặc định (strict-caps bật), thao tác đọc/ghi ngoài phạm vi khai báo gây trap `VS0604` (mã thoát `2`), dù `vis check` vẫn có thể báo mã nguồn hợp lệ.
+- Cờ `--no-strict-caps` chỉ tắt lớp kiểm tra bổ sung của chế độ strict; cờ này không mở rộng quyền của các `cap` đã khai báo.
+- Root của `cap` phải tồn tại, trừ trường hợp chính chương trình tạo ra nó. Đường dẫn tương đối được tính theo cwd.
+- `--grant tên=đường-dẫn` thay thế root của cap có tên tương ứng; cơ chế này không cộng thêm quyền mới.
+- `--dry` in quyền rồi thoát; `--sandbox-check` in chẩn đoán sandbox; `--explain-perms` in nhật ký quyền (hữu ích khi quan sát `proc` hoặc cơ sở dữ liệu).
+
+```bash
+vis run app.vis                         # strict-caps: chỉ trong cap đã khai
+vis run --dry app.vis                   # in quyền rồi thoát
+vis run --sandbox-check app.vis         # chẩn đoán sandbox
+vis run --no-strict-caps app.vis        # phục vụ học tập, không nới cap đã khai
+vis run --grant data=./khac app.vis     # thay root cap tên `data`
+```
+
+## Đọc/ghi dữ liệu văn bản và JSON
+
+### Văn bản theo dòng
+
+`fs.read` và `fs.write` làm việc với toàn bộ nội dung chuỗi của tệp. `fs.append` nối thêm nội dung vào cuối tệp hiện có (thư mục cha phải tồn tại). `fs.read_lines` trả về danh sách dòng và loại bỏ ký tự `\r` cuối dòng (tương thích CRLF). `fs.write_lines` ghi danh sách chuỗi thành các dòng và từ chối phần tử chứa `\n` hoặc `\r`.
+
+Các lỗi I/O hoặc lỗi dữ liệu được trả về dưới dạng `Err`. Truy cập ngoài phạm vi `cap` gây trap `VS0604`.
+
+Ví dụ sau tự tạo, ghi đọc và dọn thư mục tạm `vis-tmp-doc` trong cwd; vì vậy cần quyền ghi cwd (`cap[Dir] @ p"." (write)`).
 
 ```python
 use std/fs
@@ -59,14 +100,11 @@ fn main(goc: cap[Dir] @ p"." (write)):
         Err(e): print("dọn: " + e.message)
 ```
 
-## 3. JSON và byte
+### JSON và dữ liệu nhị phân
 
-- `fs.write_json(p, v)` ghi **compact**, không newline, từ chối `NaN`/`inf`; `fs.read_json(p)`
-  đọc **strict** và trả `Json`.
-- `fs.write_bytes`/`fs.read_bytes` dùng `list[int]` trong `0..=255`; `write_bytes` kiểm toàn bộ
-  phần tử trước khi chạm đĩa. Từ `ST-873` (`VD-897`), `fs.write_raw(p, bytes)`/`fs.read_raw(p)`
-  (**dùng `bytes` thật**) là đường chuẩn cho dữ liệu nhị phân: `write_raw` ghi/cắt tệp, `read_raw`
-  trả `Result[bytes, Error]`; hai hàm `*_bytes` vẫn được giữ làm API di sản. `fs.size` trả số byte.
+Đối với JSON, `fs.write_json(p, v)` tuần tự hoá giá trị `Json` ở dạng compact (không thêm newline cuối) và từ chối `NaN`/`inf`. `fs.read_json(p)` đọc và giải mã JSON strict, trả về `Result[Json, Error]`.
+
+Đối với dữ liệu nhị phân, API hiện hành khuyến nghị là `fs.write_raw(p, bytes)` và `fs.read_raw(p)`, làm việc trực tiếp với kiểu `bytes`. `fs.read_raw` trả `Result[bytes, Error]`; `fs.write_raw` ghi/cắt tệp đích. Hai hàm `fs.write_bytes`/`fs.read_bytes` vẫn được giữ làm API di sản, dùng `list[int]` với ràng buộc mỗi phần tử nằm trong khoảng `0..=255`; `write_bytes` kiểm tra toàn bộ phần tử trước khi chạm đĩa. `fs.size` trả kích thước tệp tính theo byte.
 
 ```python
 use std/fs
@@ -103,13 +141,13 @@ fn main(goc: cap[Dir] @ p"." (write)):
         Err(e): print(e.message)
 ```
 
-## 4. Liệt kê và metadata
+## Thao tác hệ tệp và thư mục
 
-- `fs.list(d)` trả tên trực tiếp (đã sắp); `fs.walk(d)` duyệt đệ quy **bỏ symlink**, thư mục
-  con có `/` cuối; `fs.glob(d, "*.txt")` lọc theo mẫu.
-- `fs.exists` trả `bool` (không `Result`); `is_file`/`is_dir`/`is_symlink`/`size`/`modified`
-  trả `Result` (hoặc `Err` khi không đọc được metadata).
-- `fs.exists` trên symlink gãy trả `false`, dù `is_symlink` vẫn `true`. `exists` trả `bool` nhưng ra ngoài `cap` vẫn trap `VS0604`.
+### Liệt kê và siêu dữ liệu
+
+`fs.list(d)` trả về tên các mục con trực tiếp (đã sắp xếp). `fs.walk(d)` duyệt đệ quy cây thư mục, bỏ qua symlink; tên thư mục con trong kết quả có dấu `/` ở cuối. `fs.glob(d, "*.txt")` lọc mục theo mẫu.
+
+`fs.exists` trả `bool` (không trả `Result`); các hàm `is_file`, `is_dir`, `is_symlink`, `size`, `modified` trả `Result` và báo `Err` khi không đọc được siêu dữ liệu. Cần lưu ý: `exists` trên một symlink gãy trả `false`, trong khi `is_symlink` vẫn có thể trả `true`. Ngoài ra, dù `exists` trả `bool`, việc gọi nó ngoài phạm vi `cap` vẫn gây trap `VS0604`.
 
 ```python
 use std/fs
@@ -147,18 +185,13 @@ fn main(goc: cap[Dir] @ p"." (write)):
         Err(e): print(e.message)
 ```
 
-## 5. Copy, rename, xoá
+### Sao chép, đổi tên và xoá
 
-- `fs.copy` **không ghi đè**: đích đã tồn tại ⇒ `Err`; `fs.copy_all` chép đệ quy (đích tồn tại
-  cũng `Err`).
-- `fs.rename` đổi tên/đường dẫn; lỗi nếu đích đã có hoặc khác ổ đĩa.
-- `fs.replace` đổi tên **ghi đè** đích đã có (khác `fs.rename`): nguồn biến mất, đích nhận nội
-  dung mới; trên Unix là `renameat` **nguyên tử**, còn Windows xoá-rồi-đổi-tên (không nguyên tử).
-  Nguồn phải là tệp thường; đích là thư mục/symlink ⇒ `Err`. Mẫu ghi an toàn:
-  `fs.write(x + ".tmp", du_lieu)` rồi `fs.replace(x + ".tmp", x)`.
-- Ba hàm xoá khác nhau: `fs.remove` xoá **tệp**; `fs.remove_dir` chỉ xoá thư mục **rỗng**;
-  `fs.remove_all` xoá **đệ quy** (gốc phải là thư mục thật; symlink bên trong bị xoá chính nó,
-  không đi theo).
+`fs.copy` không ghi đè: nếu đích đã tồn tại, kết quả là `Err`. `fs.copy_all` sao chép đệ quy và cũng báo `Err` khi đích đã tồn tại. `fs.rename` đổi tên/di chuyển đường dẫn và báo lỗi nếu đích đã có hoặc thao tác vượt qua ranh giới ổ đĩa.
+
+`fs.replace` đổi tên theo kiểu ghi đè đích đã có (khác với `fs.rename`): nguồn biến mất và đích nhận nội dung mới. Trên Unix, thao tác này dựa trên `renameat` với ngữ nghĩa nguyên tử; trên Windows, hiện thực có thể là xoá-rồi-đổi-tên nên không có cùng bảo đảm nguyên tử. Nguồn phải là tệp thường; nếu đích là thư mục hoặc symlink thì kết quả là `Err`. Một mẫu ghi an toàn thường dùng là ghi vào tệp tạm rồi thay thế: `fs.write(x + ".tmp", du_lieu)` sau đó `fs.replace(x + ".tmp", x)`.
+
+Ba hàm xoá có ngữ nghĩa khác nhau: `fs.remove` xoá tệp; `fs.remove_dir` chỉ xoá thư mục rỗng; `fs.remove_all` xoá đệ quy (gốc phải là thư mục thật; symlink nằm bên trong bị xoá chính nó, không bị đi theo).
 
 ```python
 use std/fs
@@ -192,68 +225,68 @@ fn main(goc: cap[Dir] @ p"." (write)):
         Err(e): print(e.message)
 ```
 
-## 6. Quyền `cap` và strict-caps
+## Luồng/stream và xử lý dữ liệu lớn
 
-`main` khai phạm vi cần dùng; literal phải đúng loại:
+ViScript phân biệt rõ giữa các API đọc gom toàn bộ (eager) và các API đọc theo luồng (stream). Các hàm như `fs.read`, `fs.read_bytes`, `fs.read_raw` và `fs.read_lines` nạp dữ liệu vào bộ nhớ; đối với các hàm đọc này, kích thước tệp bị giới hạn ở mức 16 MiB (vượt ngưỡng dẫn đến `Err` hoặc trap tuỳ thao tác). Ngược lại, `fs.append` và `fs.write` không áp dụng cùng giới hạn đọc này.
 
-```text
-fn main(data: cap[Dir] @ p"./data", out: cap[Dir] @ p"./out" (write),
-         net: cap[Net] @ "api.example.com"):
-```
+Khi dữ liệu vượt ngưỡng đọc gom hoặc cần xử lý gia tăng, có thể dùng các API stream:
 
-- `cap[Dir]`/`cap[File]` nhận **path literal** `p"..."`; `cap[Net]` nhận `str` host.
-- Mặc định **strict-caps bật**: không khai mà đọc/ghi ⇒ trap `VS0604` (exit `2`), dù `vis check`
-  vẫn xanh. `--no-strict-caps` chỉ tắt kiểm tra bổ sung, **không** nới quyền đã khai.
-- Root phải tồn tại (trừ khi chính chương trình tạo); đường dẫn tương đối theo cwd.
-- `--grant tên=đường-dẫn` **thay** root của cap `tên`, không cộng thêm quyền.
-- `--dry` in cap rồi thoát; `--sandbox-check` in chẩn đoán sandbox; `--explain-perms` in nhật ký
-  quyền (chủ yếu cho `proc`/DB).
+- `fs.read_lines_stream(path)` — trả `Result[stream[str], Error]`, đọc từng dòng một cách lười biếng.
+- `csv.stream(path)` — trả `Result[stream[list[str]], Error]`, đọc CSV theo từng bản ghi.
+- `json.decode_lines_stream(path)` — trả `Result[stream[Json], Error]`, đọc NDJSON từng dòng.
 
-```bash
-vis run app.vis                         # strict-caps: chỉ trong cap đã khai
-vis run --dry app.vis                   # in quyền rồi thoát
-vis run --sandbox-check app.vis         # chẩn đoán sandbox
-vis run --no-strict-caps app.vis        # học tập, không nới cap đã khai
-vis run --grant data=./khac app.vis     # thay root cap tên `data`
-```
+Các stream trên đọc theo dòng và không nạp toàn bộ tệp vào bộ nhớ; mỗi dòng có giới hạn 8 MiB (vượt giới hạn sẽ gây trap `VS0501` tại thời điểm kéo dòng). Việc gọi `.collect()` trên stream sẽ vật chất hoá toàn bộ dữ liệu vào bộ nhớ, vì vậy chỉ nên dùng khi khối lượng đã được kiểm soát.
 
-## 7. Chọn nhanh & bẫy
+Lựa chọn thực hành:
 
-| Nhu cầu | Dùng |
+- Tệp nhỏ/đủ nhỏ: `fs.read`, `fs.read_lines`, `fs.read_json` cho mã đơn giản.
+- Tệp dòng lớn: ưu tiên `fs.read_lines_stream`.
+- CSV/NDJSON lớn: ưu tiên `csv.stream` hoặc `json.decode_lines_stream`.
+- Kiểm kích thước trước khi đọc gom: dùng `fs.size`.
+
+Thảo luận chi tiết hơn về mô hình bộ nhớ và mẫu xử lý lô xem tại [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).
+
+## Trường hợp biên/giới hạn
+
+- **Thiếu quyền `cap`**: chương trình có thể vượt qua `vis check` nhưng bị trap `VS0604` khi chạy. Với ví dụ tự chứa cần ghi trong cwd, khai báo `cap[Dir] @ p"." (write)`; chỉ dùng `--no-strict-caps` cho mục đích học tập.
+- **Root chưa tồn tại**: nếu `cap[Dir] @ p"./data"` được khai báo nhưng thư mục `data/` chưa có, chương trình sẽ lỗi; cần tạo trước bằng `fs.mkdir_all` hoặc dùng một root đã tồn tại.
+- **`copy`/`copy_all` không ghi đè**: khi đích đã tồn tại, kết quả là `Err`; cần xoá hoặc chọn đích khác.
+- **`remove_dir` chỉ áp dụng cho thư mục rỗng**: nếu còn nội dung, thao tác trả `Err`; dùng `remove_all` khi cần xoá đệ quy.
+- **Symlink**: `exists` trên liên kết gãy trả `false`; `walk` bỏ qua symlink; `modified` trên liên kết có thể trả `Err` tuỳ tình huống.
+- **Đường dẫn tương đối phụ thuộc cwd**: cùng một đường dẫn tương đối có thể trỏ tới vị trí khác nhau khi chạy từ thư mục khác.
+- **Định dạng JSON của `write_json`**: đầu ra là compact và không có newline cuối; không dùng `write_json` để ghi log dạng NDJSON theo từng dòng.
+- **Ràng buộc của `write_lines`**: phần tử chứa `\n` hoặc `\r` bị từ chối để bảo toàn tính nhất quán số dòng.
+- **`append` yêu cầu thư mục cha tồn tại**: thao tác không tự tạo cây thư mục trung gian.
+- **Giới hạn đọc gom**: `fs.read`/`fs.read_bytes`/`fs.read_raw`/`fs.read_lines` có trần 16 MiB; mỗi dòng của API stream có trần 8 MiB.
+- **Ngữ nghĩa `replace` phụ thuộc nền tảng**: nguyên tử trên Unix; trên Windows có thể không nguyên tử. Nguồn phải là tệp thường và đích không được là thư mục/symlink.
+
+## Tham chiếu
+
+### Bảng chọn nhanh
+
+| Nhu cầu | API gợi ý |
 |---|---|
-| Ghép/chuẩn hoá đường dẫn | `path.join`/`normalize`/`relative` |
-| Đọc/ghi cả tệp | `fs.read`/`fs.write` |
-| Theo dòng | `fs.read_lines`/`fs.write_lines` |
-| JSON | `fs.read_json`/`fs.write_json` |
-| Byte | `fs.read_raw`/`fs.write_raw` (`bytes` thật; di sản `fs.read_bytes`/`write_bytes` `list[int]`) |
-| Liệt kê | `fs.list`/`fs.walk`/`fs.glob` |
-| Kiểm tra tồn tại | `fs.exists` (bool) + `is_file`/`is_dir` |
-| Xoá | `remove` (tệp), `remove_dir` (rỗng), `remove_all` (đệ quy) |
+| Ghép/chuẩn hoá đường dẫn | `path.join` / `path.normalize` / `path.relative` |
+| Đọc/ghi toàn bộ tệp văn bản | `fs.read` / `fs.write` |
+| Đọc/ghi theo dòng (gom) | `fs.read_lines` / `fs.write_lines` |
+| Đọc theo dòng (stream) | `fs.read_lines_stream` |
+| JSON | `fs.read_json` / `fs.write_json` |
+| Dữ liệu nhị phân | `fs.read_raw` / `fs.write_raw` (khuyến nghị), `fs.read_bytes` / `fs.write_bytes` (di sản) |
+| Liệt kê/duyệt | `fs.list` / `fs.walk` / `fs.glob` |
+| Kiểm tra tồn tại/loại | `fs.exists` (bool), `fs.is_file` / `fs.is_dir` / `fs.is_symlink` |
+| Sao chép/đổi tên/thay thế | `fs.copy` / `fs.copy_all` / `fs.rename` / `fs.replace` |
+| Xoá | `fs.remove` (tệp), `fs.remove_dir` (thư mục rỗng), `fs.remove_all` (đệ quy) |
 
-Bẫy thường gặp:
+### Mục lục hàm `std.path` và `std.fs`
 
-- **Quên `cap`**: `vis check` xanh nhưng chạy trap `VS0604`; thêm `cap[Dir] @ p"." (write)` cho
-  ví dụ tự chứa, hoặc dùng `--no-strict-caps` khi học.
-- **Root chưa tồn tại**: `cap[Dir] @ p"./data"` mà `data/` chưa có ⇒ lỗi; tạo bằng `mkdir_all`
-  hoặc dùng `p"."`.
-- **`fs.copy`/`copy_all` không ghi đè**: đích tồn tại ⇒ `Err`; xoá đích trước nếu cần.
-- **`remove_dir` chỉ xoá thư mục rỗng**: còn nội dung ⇒ `Err`; dùng `remove_all` khi muốn đệ quy.
-- **Symlink**: `exists` trên link gãy = `false`; `walk` bỏ symlink; `modified(link)` có thể `Err`.
-- **Đường dẫn tương đối theo cwd**, không theo tệp nguồn — chạy từ thư mục khác sẽ trỏ sai.
-- **`write_json` compact/không newline**, `read_json` strict; đừng dùng `write_json` cho log NDJSON.
+`std.path` là tập hàm chuỗi thuần, không chạm hệ thống. `std.fs` chạm hệ tệp và chịu sự kiểm soát của `cap[Dir]`/`cap[File]` dưới `strict-caps`.
 
-## 8. Mục lục `std.path` (17) và `std.fs` (32)
-
-`std.path` là hàm **chuỗi thuần**, không chạm hệ thống; `std.fs` chạm tệp và cần `cap[Dir]`/
-`cap[File]` dưới strict-caps.
-
-| Việc | Hàm |
+| Nhóm | Hàm |
 |---|---|
-| `std.path` (16) | `ancestors` `basename` `components` `dirname` `ext` `is_absolute` `is_relative` `join` `join_all` `normalize` `relative` `stem` `strip_prefix` `with_extension` `with_file_name` `with_stem` |
-| `fs` — đọc/ghi | `read` `read_lines` `read_bytes` `read_raw` `read_json` `write` `append` `write_lines` `write_bytes` `write_raw` `write_json` |
-| `fs` — kiểm/metadata | `exists` `size` `modified` `is_file` `is_dir` `is_symlink` |
-| `fs` — thư mục/liệt kê | `list` `walk` `glob` `mkdir` `mkdir_all` `current_dir` |
-| `fs` — di chuyển/xoá/link | `copy` `copy_all` `rename` `replace` `remove` `remove_dir` `remove_all` `read_link` `canonicalize` |
+| `std.path` | `ancestors`, `basename`, `components`, `dirname`, `ext`, `is_absolute`, `is_relative`, `join`, `join_all`, `normalize`, `relative`, `stem`, `strip_prefix`, `with_extension`, `with_file_name`, `with_stem` |
+| `fs` — đọc/ghi | `read`, `read_lines`, `read_lines_stream`, `read_bytes`, `read_raw`, `read_json`, `write`, `append`, `write_lines`, `write_bytes`, `write_raw`, `write_json` |
+| `fs` — kiểm tra/siêu dữ liệu | `exists`, `size`, `modified`, `is_file`, `is_dir`, `is_symlink` |
+| `fs` — thư mục/liệt kê | `list`, `walk`, `glob`, `mkdir`, `mkdir_all`, `current_dir` |
+| `fs` — di chuyển/xoá/liên kết | `copy`, `copy_all`, `rename`, `replace`, `remove`, `remove_dir`, `remove_all`, `read_link`, `canonicalize` |
 
-Chi tiết và bẫy ở §1–§7; chuỗi/đường dẫn Windows (`r"…"`/`p"…"`) xem
-[`xu-ly-chuoi.md`](xu-ly-chuoi.md) §8.
+Ghi chú: các hàm tệp tạm (`temp_dir`, `temp_file`) cũng thuộc `std.fs` trong v0.8.0; xem [Thư viện chuẩn](thu-vien-chuan.md) để tra cứu chữ ký và điều kiện quyền chi tiết. Bài toán xử lý dữ liệu lớn nên tham chiếu thêm [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).
