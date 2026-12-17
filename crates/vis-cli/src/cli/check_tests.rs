@@ -59,13 +59,29 @@ fn st1039_sua_mot_tep_chot_ham_va_bien_ky_tu() {
     // Happy path: khớp hash thì sửa đúng.
     std::fs::write(&p, ban1).unwrap();
     assert_eq!(
-        sua_mot_tep("a.vis", &abs, vec![(&g, 8, 9)], &bam1, false).unwrap(),
+        sua_mot_tep(
+            "a.vis",
+            &abs,
+            vec![(&g, 8, 9)],
+            &bam1,
+            false,
+            vis_diag::Lang::Vi
+        )
+        .unwrap(),
         1
     );
     assert_eq!(std::fs::read_to_string(&p).unwrap(), "let x = 2\n");
     // Tệp đổi sau chẩn đoán: từ chối, giữ nguyên bản mới.
     std::fs::write(&p, "let x = 3\n").unwrap();
-    let e = sua_mot_tep("a.vis", &abs, vec![(&g, 8, 9)], &bam1, false).unwrap_err();
+    let e = sua_mot_tep(
+        "a.vis",
+        &abs,
+        vec![(&g, 8, 9)],
+        &bam1,
+        false,
+        vis_diag::Lang::Vi,
+    )
+    .unwrap_err();
     assert!(e.contains("đã thay đổi"), "{e}");
     assert_eq!(std::fs::read_to_string(&p).unwrap(), "let x = 3\n");
     // Offset giữa ký tự đa byte (nếu lọt) bị loại, không panic.
@@ -74,7 +90,15 @@ fn st1039_sua_mot_tep_chot_ham_va_bien_ky_tu() {
     std::fs::write(&p, multi).unwrap();
     let mid = multi.find('é').unwrap() + 1;
     assert_eq!(
-        sua_mot_tep("a.vis", &abs, vec![(&g, mid, mid)], &bam_m, false).unwrap(),
+        sua_mot_tep(
+            "a.vis",
+            &abs,
+            vec![(&g, mid, mid)],
+            &bam_m,
+            false,
+            vis_diag::Lang::Vi
+        )
+        .unwrap(),
         0
     );
     let _ = std::fs::remove_dir_all(&d);
