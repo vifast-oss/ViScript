@@ -289,6 +289,7 @@ pub fn dong_bo_cha(p: &Path) {
 
 /// Dọn tệp tạm trên Windows: nếu bị read-only thì gỡ cờ readonly rồi thử lại.
 #[cfg(windows)]
+#[allow(clippy::permissions_set_readonly_false)] // Windows: cần gỡ cờ readonly để xoá được tệp tạm.
 fn don_tmp(p: &Path) {
     if fs::remove_file(p).is_ok() {
         return;
