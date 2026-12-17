@@ -32,7 +32,12 @@ fn python() -> Python {
         let mut c = Command::new(&chuong_trinh);
         c.args(&tien_to).arg("--version");
         if let Ok(o) = c.output() {
-            if o.status.success() {
+            let ban = format!(
+                "{}{}",
+                String::from_utf8_lossy(&o.stdout),
+                String::from_utf8_lossy(&o.stderr)
+            );
+            if o.status.success() && ban.contains("Python 3") {
                 return Python {
                     chuong_trinh,
                     tien_to,
@@ -50,7 +55,9 @@ fn chay_state_check(root: &Path) -> (i32, String, String) {
         .arg(goc_repo().join("bin/vis-state-check"))
         .arg("--root")
         .arg(root)
-        .arg("--quiet");
+        .arg("--quiet")
+        .env("PYTHONIOENCODING", "utf-8")
+        .env("PYTHONUTF8", "1");
     let o = c.output().expect("chạy bin/vis-state-check");
     (
         o.status.code().unwrap_or(-1),
@@ -163,6 +170,22 @@ fn state_check_bat_lech_tai_lieu_va_tuyen_bo_phien_ban_cu() {
     assert!(
         out.contains("SỐ-LIỆU phiên bản cũ"),
         "thiếu chẩn đoán phiên bản cũ: {out:?}"
+    );
+
+    let tran = cay_tai_lieu("tran", "0.9.0", "0.9.0");
+    tran.ghi("docs/xu-ly-mau.md", "Tài liệu cho ViScript v0.8.0.\n");
+    tran.ghi(
+        "web/server/static/guide/tour.html",
+        "<p>ViScript 0.8.0</p>\n",
+    );
+    let (ma, out, err) = chay_state_check(tran.goc());
+    assert_eq!(
+        ma, 1,
+        "phiên bản trần/web phải đỏ: stdout={out:?} stderr={err:?}"
+    );
+    assert!(
+        out.contains("docs/xu-ly-mau.md") && out.contains("web/server/static/guide/tour.html"),
+        "thiếu chẩn đoán drift trần/web: {out:?}"
     );
 
     let lich_su = cay_tai_lieu("lich-su", "0.9.0", "0.9.0");

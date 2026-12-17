@@ -17,7 +17,7 @@ REAL_GREP="$(command -v grep)"
 DEV="$VIS_ROOT/bin/vis-dev"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-echo "1..65"
+echo "1..69"
 n=0; bad=0
 expect_fail() {
     n=$((n + 1))
@@ -619,5 +619,22 @@ expect_fail_dev "R11: tuyên bố phiên bản cũ hiện hành" "SỐ-LIỆU ph
 cp -r "$tmp/62" "$tmp/65"
 printf '\nGhi chú lịch sử: phiên bản `0.8.0` là bản trước.\n' >> "$tmp/65/README.md"
 expect_ok_cmd "R11: lịch sử có nhãn được phép" "$SL" --root "$tmp/65"
+# 66) phiên bản cũ nhắc trần trong tài liệu hiệu lực ⇒ đỏ (ST-1249)
+cp -r "$tmp/62" "$tmp/66"
+printf '\nTài liệu cho ViScript v0.8.0.\n' > "$tmp/66/docs/xu-ly-mau.md"
+expect_fail_dev "R11: phiên bản cũ nhắc trần" "SỐ-LIỆU phiên bản cũ" "$SL" --root "$tmp/66"
+# 67) ví dụ --version cũ trong VISUP ⇒ đỏ
+cp -r "$tmp/62" "$tmp/67"
+printf '\ncurl … | sh -s -- --version 0.8.0\n' > "$tmp/67/docs/VISUP.md"
+expect_fail_dev "R11: ví dụ --version cũ" "SỐ-LIỆU phiên bản cũ" "$SL" --root "$tmp/67"
+# 68) tài liệu web/VS Code lệch phiên bản ⇒ đỏ
+cp -r "$tmp/62" "$tmp/68"
+mkdir -p "$tmp/68/web/server/static/guide" "$tmp/68/editors/vscode"
+printf '<p>ViScript 0.8.0</p>\n' > "$tmp/68/web/server/static/guide/tour.html"
+printf 'Extension cho ViScript `v0.8.0`.\n' > "$tmp/68/editors/vscode/README.md"
+expect_fail_dev "R11: web/VS Code README cũ" "SỐ-LIỆU phiên bản cũ" "$SL" --root "$tmp/68"
+# 69) tiền phát hành Cargo khớp tài liệu (cùng hậu tố) ⇒ xanh
+mk_sl_ver "$tmp/69" 0.10.0-rc1 0.10.0-rc1
+expect_ok_cmd "R11: tiền phát hành khớp" "$SL" --root "$tmp/69"
 if [ "$bad" -ne 0 ]; then echo "# fixtures: FAIL ($bad)"; exit 1; fi
 echo "# fixtures: PASS (cây sạch phải xanh)"
