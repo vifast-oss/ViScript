@@ -37,14 +37,14 @@ Tài liệu này cung cấp một bản tra cứu nhanh cho các cấu trúc cú
 ### Kiểu dữ liệu, mẫu và xử lý lỗi
 
 - `type` khai báo record; `impl` gắn phương thức cho kiểu. Phương thức nhận `self`; ngôn ngữ không dùng kế thừa lớp.
-- `enum` được so khớp bằng `match` và yêu cầu vét cạn các nhánh. Variant rỗng được dựng bằng `TenEnum.Variant`; trong nhánh mẫu viết tên variant trần (ví dụ `Cho`).
+- `enum` được so khớp bằng `match` và yêu cầu vét cạn các nhánh. Variant rỗng có thể dựng bằng `TenEnum.Variant`; khi kiểu đích đã rõ (chú thích, tham số, hoặc ngữ cảnh `match`) cũng có thể dùng tên trần như `Cho`. Trong nhánh mẫu của `match`, tên variant rỗng viết ở dạng trần.
 - `Option` (`T?`) dùng toán tử `??` để cung cấp giá trị mặc định, hoặc dùng `match`.
 - `Result[T, E]` dùng `?` để lan truyền lỗi, hoặc xử lý tường minh bằng `match`/`else`. Không dùng `??` cho `Result`.
 
 ### Mô-đun, quyền và kiểm thử
 
 - Nhập mô-đun chuẩn: `use std/str` (gọi `str.parse_int(...)`). Nhập mô-đun cục bộ: `use ./module` (gọi `module.fn()`).
-- Nhập tên trực tiếp: `from ./module use fn` để gọi `fn()` trần.
+- Nhập tên trực tiếp: `from ./module use cong` để gọi `cong()` trực tiếp (không dùng từ khóa làm tên nhập).
 - Chỉ các ký hiệu có `pub` mới được xuất khẩu khỏi mô-đun khi cần dùng từ bên ngoài.
 - Quyền tài nguyên khai báo ở chữ ký `main`, ví dụ `cap[Dir] @ p"." (write)`, và được truyền xuống hàm phụ dưới dạng biến.
 - Hàm kiểm thử dùng `test fn`, đặt trong tệp riêng (không có `fn main`) và chạy bằng lệnh `vis test`.
@@ -62,8 +62,8 @@ Tài liệu này cung cấp một bản tra cứu nhanh cho các cấu trúc cú
 | Giá trị vắng mặt | `let x: int? = None` · `x ?? -1` | `??` chỉ áp dụng cho `Option`. |
 | Lỗi có thể phục hồi | `Result[T, E]` · `?` · `match` / `else` | `?` lan truyền lỗi; `match` xử lý tường minh. |
 | Record và phương thức | `type Ten:` · `impl Ten:` · `fn m(self) -> ...` | Không có kế thừa; phương thức gắn qua `impl`. |
-| Enum và so khớp | `match t:` với các nhánh variant | `match` phải vét cạn; variant rỗng dựng `TrangThai.Cho`. |
-| Mô-đun | `use std/str` · `use ./lib` · `from ./lib use fn` | `use ./lib` gọi qua `lib.fn()`; `from ... use` gọi tên trần. |
+| Enum và so khớp | `match t:` với các nhánh variant | `match` phải vét cạn; variant rỗng có thể viết `TrangThai.Cho` hoặc tên trần khi kiểu đích đã rõ. |
+| Mô-đun | `use std/str` · `use ./lib` · `from ./lib use cong` | `use ./lib` gọi qua `lib.cong()`; `from ... use` gọi tên trực tiếp. |
 | Quyền tài nguyên | `fn main(goc: cap[Dir] @ p"." (write)):` | Khai báo `cap` ở chữ ký `main`, không khai trong thân hàm. |
 | Kiểm thử | `test fn ten():` | Đặt tệp riêng, không cùng `fn main`; chạy bằng `vis test`. |
 | Chú thích/tài liệu | `# ...` · `## ...` | `##` dùng cho tài liệu sinh bởi `vis doc`; `pub` để xuất khẩu ký hiệu. |
@@ -191,7 +191,7 @@ Các điểm sau là những lỗi hoặc hiểu nhầm thường gặp khi vi�
 | `match` thiếu nhánh | Lỗi `VS0402`; nhánh có guard không được tính là phủ đầy đủ. | Bổ sung đủ nhánh hoặc nhánh mặc định phù hợp. |
 | Dùng `x++` hoặc `!true` | Lỗi `VS0201`. | Dùng `x += 1` và `not true`. |
 | Dùng `??` trên `Result` | Lỗi `VS0412`. | `??` chỉ cho `Option`; với `Result` dùng `match` hoặc `else`. |
-| Dựng variant rỗng bằng tên trần | Sai cú pháp/ngữ nghĩa dựng variant. | Dựng `TrangThai.Cho`; trong pattern `match` viết `Cho`. |
+| Dựng variant rỗng bằng tên trần khi không có kiểu đích | `VS0301` (không suy ra được biến thể). | Dùng `TrangThai.Cho`, hoặc thêm kiểu đích rõ rồi dùng tên trần `Cho`. Trong pattern `match` viết `Cho`. |
 | Khai báo `cap` trong thân hàm | Lỗi `VS0201`. | Khai báo `cap` ở chữ ký `main` và truyền biến xuống. |
 | Đặt `main` và `test fn` trong cùng một tệp | `vis test` báo `VS0302`. | Tách kiểm thử sang tệp riêng. |
 | Đặt tên biến là `ok` | Có thể đụng constructor `Ok` (`VS0203`). | Đổi sang tên biến khác. |
