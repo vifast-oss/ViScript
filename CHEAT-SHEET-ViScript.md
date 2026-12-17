@@ -329,7 +329,7 @@ Method trên giá trị (không cần `use`):
 10. **`print` nhận nhiều đối số**, cách nhau 1 dấu cách — giống Python; `print()` in dòng trống.
 11. **Thụt lề**: đơn vị thụt lề do **cấp đầu tiên trong tệp** quyết định; trộn 2 và 4 dấu cách là lỗi; tab báo `VS0107` (vẫn lex tiếp để `vis fmt` sửa).
 
-## 13. Phụ lục — kiểm chứng & lưu ý thực tế (`v0.7.0`)
+## 13. Phụ lục — kiểm chứng & lưu ý thực tế (`v0.8.0`)
 
 - **Doc-test tự động**: `cargo test -p vis-cli --test cli_it cheatsheet` chạy **11 ca** `test/cheatsheet/*.vis`
   (mỗi ca = một chương trình hoàn chỉnh ghép từ ô ✔; so **stdout** nếu tệp có dòng `# kỳ vọng:`).
@@ -342,7 +342,7 @@ Method trên giá trị (không cần `use`):
   - Các mục chỉ mới ở mức thiết kế (`ref[T]`/`weak[T]`, `Future[T]`/`Iterator[T]`, `datetime`/`instant`, `path(x)`) xem [`docs/SPEC.md` §12](docs/SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế).
 - **Nguồn đọc thêm**: [`docs/han-che-ngon-ngu.md`](docs/han-che-ngon-ngu.md) (hạn chế + workaround), `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), và mục "Mức hiện thực hiện hành" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 
-## Tính năng cốt lõi trong `v0.7.0`
+## Tính năng cốt lõi trong `v0.8.0`
 
 - **CLI**: `vis run`/`vis test` mặc định **VM (+cache)**; `--interp` là engine tham chiếu/debug;
   `vis run -e`, tự định tuyến `vis <tệp.vis>`, shebang `#!...` dòng 1.

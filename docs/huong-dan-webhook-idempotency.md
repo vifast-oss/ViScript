@@ -82,7 +82,6 @@ Template `http` tạo sẵn điểm cuối `/health` và ví dụ `http.serve_on
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
 use std/http
-use std/json
 use std/map
 use std/sqlite
 from std/sqlite use SqlValue
