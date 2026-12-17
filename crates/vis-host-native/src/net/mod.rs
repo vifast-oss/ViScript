@@ -722,13 +722,12 @@ mod tests {
         let t0 = Instant::now();
         // Windows loopback buffer lớn có thể nhận trọn 16 MiB ngay; hợp đồng cần kiểm là không
         // treo (Err timeout hoặc Ok nhanh), còn Unix vẫn bắt buộc nhánh timeout.
-        match super::ghi_co_han(&mut k, "C1", &b, 150) {
-            Err(e) => assert!(e.contains("quá thời gian ghi"), "{e}"),
-            Ok(()) => {
-                #[cfg(not(windows))]
-                panic!("peer không đọc mà ghi 16 MiB lại thành công");
-            }
+        let kq = super::ghi_co_han(&mut k, "C1", &b, 150);
+        if let Err(e) = &kq {
+            assert!(e.contains("quá thời gian ghi"), "{e}");
         }
+        #[cfg(not(windows))]
+        assert!(kq.is_err(), "peer không đọc mà ghi 16 MiB lại thành công");
         assert!(t0.elapsed() < Duration::from_secs(3), "treo quá lâu");
 
         drop(peer);
