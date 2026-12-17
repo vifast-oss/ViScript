@@ -1,10 +1,19 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý SQLite thực hành
+# Xử lý SQLite trong ViScript
 
-`std.sqlite` bọc SQLite nhúng: mở handle bằng `sqlite.open`, chạy SQL qua `execute`/
-`execute_batch`, đọc bằng `query`/`query_one`, giao dịch bằng `begin`/`commit`/`rollback`.
-Mọi lỗi SQL/dữ liệu trả `Err`; **mở tệp DB** bị strict-caps chặn (xem §6). Ví dụ dưới dùng
-`":memory:"` nên chạy được mọi nơi, không cần tệp.
+## Mục tiêu
+
+Tài liệu này trình bày cách sử dụng `std/sqlite` để thao tác cơ sở dữ liệu SQLite nhúng: mở kết nối, thực thi câu lệnh, truy vấn, quản lý giao dịch và xử lý lỗi.
+
+## Phạm vi
+
+- Tập trung vào API `std/sqlite` ở mức ứng dụng (CRUD, transaction, metadata).
+- Các ví dụ dùng `":memory:"` để có thể chạy độc lập; thao tác với tệp DB chịu ràng buộc strict-caps (xem mục quyền truy cập).
+
+## Điều kiện tiên quyết
+
+- ViScript `v0.8.0`, module `std/sqlite`.
+- Hiểu mô hình `Result[T, Error]` và cách truyền tham số SQL bằng `SqlValue`.
 
 ## 1. Mở, tạo bảng, ghi
 
