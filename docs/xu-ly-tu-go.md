@@ -228,4 +228,4 @@ Trong quá trình chuyển đổi, nên ưu tiên các thay đổi nhỏ, có th
 - [Danh sách](xu-ly-danh-sach.md)
 - [Map và Set](xu-ly-map-va-set.md)
 - [Hạn chế của ngôn ngữ](han-che-ngon-ngu.md)
-- [Cú pháp nhanh](cu-phap-nhanh.md)
+- [Bảng tra cứu nhanh (cheat sheet)](xu-ly-cheat-sheet.md)

@@ -273,6 +273,6 @@ vis run <tệp.vis>
 - [Xử lý lỗi](xu-ly-loi.md)
 - [Xử lý bất đồng bộ](xu-ly-bat-dong-bo.md)
 - [Xử lý kiểu và match](xu-ly-kieu-va-match.md)
-- [Tra cứu nhanh stdlib v0.6.0](stdlib-v0.6-cheatsheet.md)
+- [Bảng tra cứu nhanh (cheat sheet)](xu-ly-cheat-sheet.md)
 
 Ghi chú: các lệnh `vis check`, `vis fmt --check`, và `vis run` nêu trong tài liệu phản ánh giao diện dòng lệnh của ViScript hiện hành; chi tiết tham số có thể xem bằng `vis --help`.
