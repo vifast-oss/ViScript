@@ -532,6 +532,16 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
                 }
                 i += 1;
             }
+            a if a.starts_with("--lang=") => {
+                match Lang::parse(&a["--lang=".len()..]) {
+                    Some(l) => lang_cli = Some(l),
+                    None => {
+                        eprintln!("vis doc: `--lang` cần vi|en|ja|zh|ko");
+                        return ExitCode::from(2);
+                    }
+                }
+                i += 1;
+            }
             a if a.starts_with('-') => {
                 eprintln!("vis doc: không hỗ trợ cờ `{a}`");
                 return usage();

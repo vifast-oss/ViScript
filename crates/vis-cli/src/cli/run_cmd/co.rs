@@ -274,6 +274,16 @@ pub(super) fn doc_co(rest: &[String]) -> Result<Co, ExitCode> {
                     }
                 }
             }
+            a if a.starts_with("--lang=") => match vis_diag::Lang::parse(&a["--lang=".len()..]) {
+                Some(l) => {
+                    lang = l;
+                    lang_cli = true;
+                }
+                None => {
+                    eprintln!("vis run: `--lang` cần vi|en|ja|zh|ko");
+                    return Err(ExitCode::from(2));
+                }
+            },
             a if a.starts_with('-') => {
                 eprintln!("vis run: không hỗ trợ cờ `{a}`");
                 return Err(ExitCode::from(2));

@@ -529,6 +529,13 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
                     }
                 }
             }
+            a if a.starts_with("--lang=") => match Lang::parse(&a["--lang=".len()..]) {
+                Some(l) => lang_cli = Some(l),
+                None => {
+                    eprintln!("vis bundle: `--lang` cần vi|en|ja|zh|ko");
+                    return ExitCode::from(2);
+                }
+            },
             a if a.starts_with('-') => {
                 eprintln!("vis bundle: không hỗ trợ cờ `{a}`");
                 return usage_bundle();

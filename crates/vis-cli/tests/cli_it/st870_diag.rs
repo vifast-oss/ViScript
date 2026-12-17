@@ -843,3 +843,65 @@ fn st1236_assertdiff_lang_moi_ho() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1262** — dạng `--lang=<mã>` được chấp nhận đồng nhất ở check/run/doc/bundle/test/bench.
+#[test]
+fn st1262_lang_dang_bang_gia_tri() {
+    let d = tmp_dir("lang-eq");
+    let bad = d.join("bad.vis");
+    std::fs::write(&bad, "fn a(\n").expect("ghi bad");
+    let bp = bad.to_str().unwrap();
+    for args in [
+        vec!["check", "--lang=en", bp],
+        vec!["run", "--lang=en", bp],
+        vec!["doc", "--lang=en", bp],
+        vec!["bundle", "--lang=en", bp],
+    ] {
+        let (c, o, e) = vis(&args);
+        assert_ne!(c, 0, "{args:?}: {o}{e}");
+        let all = format!("{o}{e}");
+        assert!(
+            !all.contains("mong định danh")
+                && !all.contains("không parse được")
+                && !all.contains("không đóng gói"),
+            "{args:?} còn tiếng Việt: {all}"
+        );
+    }
+    let ok_t = d.join("t.vis");
+    std::fs::write(&ok_t, "test fn ok():\n    assert 1 == 1\n").expect("ghi test");
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--lang=en",
+        ok_t.to_str().unwrap(),
+    ]);
+    assert_eq!(c, 0, "--lang=en test: {o}{e}");
+    let ok_b = d.join("b.vis");
+    std::fs::write(&ok_b, "bench fn ok():\n    let x = 1 + 1\n    print(x)\n").expect("ghi bench");
+    let (c, o, e) = vis(&[
+        "bench",
+        "--no-strict-caps",
+        "--lang=en",
+        "--warmup",
+        "0",
+        "--iters",
+        "1",
+        "--samples",
+        "1",
+        ok_b.to_str().unwrap(),
+    ]);
+    assert_eq!(c, 0, "--lang=en bench: {o}{e}");
+    for args in [
+        vec!["check", "--lang=", bp],
+        vec!["run", "--lang=", bp],
+        vec!["doc", "--lang=", bp],
+        vec!["bundle", "--lang=", bp],
+        vec!["test", "--lang=", ok_t.to_str().unwrap()],
+        vec!["bench", "--lang=", ok_b.to_str().unwrap()],
+    ] {
+        let (c, _o, e) = vis(&args);
+        assert_eq!(c, 2, "{args:?}: {e}");
+        assert!(e.contains("--lang"), "{args:?}: {e}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -639,8 +639,15 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
     let env_lang = std::env::var("VIS_LANG").ok().and_then(|v| Lang::parse(&v));
     let mut lang = env_lang.unwrap_or(Lang::Vi);
     let mut lang_cli = false;
-    if let Some(i) = args.iter().position(|a| a == "--lang") {
-        match args.get(i + 1).and_then(|v| Lang::parse(v)) {
+    let lang_arg = args.iter().enumerate().find_map(|(i, a)| {
+        if a == "--lang" {
+            Some(args.get(i + 1).map(String::as_str))
+        } else {
+            a.strip_prefix("--lang=").map(Some)
+        }
+    });
+    if let Some(v) = lang_arg {
+        match v.and_then(Lang::parse) {
             Some(l) => {
                 lang = l;
                 lang_cli = true;
@@ -671,6 +678,7 @@ pub(crate) fn run_check(args: &[String]) -> ExitCode {
             "--no-extern" | "--syntax" | "--json" | "--with-help" | "--stdin" | "--fix"
             | "--dry-run" => {}
             "--lang" => i += 1, // bỏ giá trị ngôn ngữ
+            a if a.starts_with("--lang=") => {}
             _ => loc.push(&args[i]),
         }
         i += 1;

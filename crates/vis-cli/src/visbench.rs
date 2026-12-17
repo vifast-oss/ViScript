@@ -589,6 +589,14 @@ pub fn run(args: &[String]) -> ExitCode {
                 lang = Some(l);
                 i += 1;
             }
+            a if a.starts_with("--lang=") => {
+                let v = &a["--lang=".len()..];
+                let Some(l) = vis_diag::Lang::parse(v) else {
+                    eprintln!("vis bench: `--lang` không hợp lệ: `{v}` (vi|en|ja|zh|ko)");
+                    return usage();
+                };
+                lang = Some(l);
+            }
             "--filter" => {
                 let Some(v) = args.get(i + 1) else {
                     eprintln!("vis bench: `--filter` cần chuỗi con");

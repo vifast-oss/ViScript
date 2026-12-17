@@ -120,6 +120,14 @@ pub fn run(args: &[String]) -> ExitCode {
                 lang = Some(l);
                 i += 1;
             }
+            a if a.starts_with("--lang=") => {
+                let v = &a["--lang=".len()..];
+                let Some(l) = vis_diag::Lang::parse(v) else {
+                    eprintln!("vis test: `--lang` không hợp lệ: `{v}` (vi|en|ja|zh|ko)");
+                    return ExitCode::from(2);
+                };
+                lang = Some(l);
+            }
             "--json" => json_ra = true,
             "--reporter" => {
                 let Some(v) = args.get(i + 1) else {
