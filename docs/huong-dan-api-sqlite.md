@@ -1,26 +1,91 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hướng dẫn: API JSON + SQLite (CRUD đầu-cuối)
+# Hướng dẫn: Xây dựng API JSON + SQLite (CRUD đầu-cuối)
 
-Bài này dựng một API ghi chú nhỏ nhưng đủ thật: `GET/POST /notes`, `GET/PATCH/DELETE /notes/<id>`,
-dữ liệu lưu trong SQLite, đáp JSON bằng `http.json`. Chạy được trên một tiến trình, xử lý tuần tự
-một yêu cầu (PA-A, `VD-766`).
+## Mục tiêu
 
-Liên quan: [`xu-ly-http.md`](xu-ly-http.md) §8 (server + trần), [`xu-ly-sqlite.md`](xu-ly-sqlite.md)
-(open/execute/query/RowSet), [`huong-dan-webhook.md`](huong-dan-webhook.md) (JSON + `time`),
-[`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md) (dedupe bằng khoá duy nhất),
-[`thu-vien-chuan.md`](thu-vien-chuan.md) §4.
+Tài liệu này hướng dẫn xây dựng một dịch vụ ghi chú tối giản nhưng hoàn chỉnh về mặt chức năng: cung cấp các điểm cuối `GET/POST /notes` và `GET/PATCH/DELETE /notes/<id>`, lưu trữ dữ liệu trong SQLite, và trả về phản hồi JSON thông qua `std/http.json`. Mục tiêu của bài hướng dẫn là minh họa một đường đi đầu-cuối (end-to-end) từ tiếp nhận yêu cầu HTTP, kiểm tra dữ liệu đầu vào, thao tác cơ sở dữ liệu có tham số hóa, đến mã hóa phản hồi có cấu trúc.
 
-## 1. Tạo dự án
+## Phạm vi
+
+- **Bao gồm**: một tiến trình máy chủ duy nhất; xử lý tuần tự từng yêu cầu (mô hình PA-A, theo `VD-766`); các thao tác CRUD cơ bản trên một bảng; kiểm chứng thủ công bằng `curl` và kịch bản kiểm thử shell tối giản.
+- **Không bao gồm**: xác thực/ủy quyền, kiểm soát truy cập đồng thời ở mức ứng dụng, connection pool, di trú lược đồ (migration) phiên bản hóa, phân trang, nén phản hồi, TLS đầu cuối tại tiến trình ứng dụng, và triển khai phân tán.
+- **Giả định phiên bản**: nội dung được viết cho ViScript `v0.8.0`. Các tên mô-đun và hàm sử dụng thuộc nhóm `std/*` như được minh họa.
+
+## Điều kiện tiên quyết
+
+Người đọc cần chuẩn bị các điều kiện sau:
+
+1. **Môi trường ViScript 0.8.0** đã cài đặt và chạy được các lệnh `vis new`, `vis check`, `vis run`.
+2. **Kiến thức nền**: cú pháp ViScript cơ bản, kiểu `Result`/`Option`, khớp mẫu (`match`), closure, và cách dùng mô-đun `std/http`, `std/json`, `std/map`, `std/sqlite`, `std/str`.
+3. **Công cụ kiểm thử thủ công**: `curl` (hoặc công cụ HTTP tương đương) để gửi yêu cầu.
+4. **Lưu ý về quyền thực thi**: khi cơ sở dữ liệu là tệp trên đĩa, chương trình cần chạy với `--no-strict-caps`. Chế độ strict-caps chặn thao tác mở journal/WAL của SQLite (mã lỗi `VS0604`), và `cap[Dir]` không đủ để khắc phục giới hạn này (xem [`xu-ly-sqlite.md`](xu-ly-sqlite.md) §6).
+
+## Thiết kế/Mô hình dữ liệu
+
+### Mô hình dữ liệu
+
+Ứng dụng sử dụng một bảng duy nhất:
+
+```sql
+CREATE TABLE IF NOT EXISTS note (
+    id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    text TEXT    NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0
+)
+```
+
+- `id`: khóa chính tự tăng, định danh ghi chú.
+- `text`: nội dung ghi chú, không rỗng theo quy ước kiểm tra ở tầng ứng dụng.
+- `done`: trạng thái hoàn thành, lưu dạng số nguyên (`0/1`) trong SQLite và ánh xạ sang `bool` trong mô hình ứng dụng.
+
+Mô hình phản hồi được biểu diễn bằng kiểu có dẫn xuất JSON:
+
+```python
+type Note derives Json:
+    id: int
+    text: str
+    done: bool
+
+type Loi derives Json:
+    error: str
+```
+
+Việc dùng `derives Json` cho phép `http.json` mã hóa trực tiếp cả giá trị đơn lẫn `list[Note]`, đồng thời giữ `done` là `bool` ở biên API thay vì lộ biểu diễn số nguyên của tầng lưu trữ.
+
+### Thiết kế giao diện HTTP
+
+| Phương thức | Đường dẫn      | Hành vi | Phản hồi tiêu biểu |
+|-------------|----------------|---------|--------------------|
+| `GET`       | `/notes`       | Liệt kê toàn bộ ghi chú, sắp xếp theo `id` | `200` + `list[Note]` |
+| `POST`      | `/notes`       | Tạo ghi chú mới từ JSON `{"text": ...}` | `201` + `Note` |
+| `GET`       | `/notes/<id>`  | Lấy một ghi chú theo id | `200` + `Note` hoặc `404` |
+| `PATCH`     | `/notes/<id>`  | Cập nhật trường `done` | `200` + `Note` hoặc `404` |
+| `DELETE`    | `/notes/<id>`  | Xóa ghi chú theo id | `204` (không thân) hoặc `404` |
+| Khác        | —              | Không hỗ trợ | `405` + header `Allow` |
+
+Các trường hợp lỗi dữ liệu đầu vào trả `400`; lỗi truy vấn/cơ sở dữ liệu trả `500` với thân `{"error":"..."}`.
+
+### Quyết định thiết kế chính
+
+- **Mở cơ sở dữ liệu một lần trong `main`**: closure xử lý (`xu_ly`) bắt giữ handle `h` và tái sử dụng. Vì máy chủ xử lý tuần tự, mô hình này tránh chi phí mở/đóng DB theo từng yêu cầu và không đòi hỏi pool hay khóa ứng dụng.
+- **Tham số hóa truy vấn bằng `?`**: mọi giá trị do người dùng cung cấp được truyền qua `list[SqlValue]` (`SqlValue.Text`, `SqlValue.Integer`, ...), không ghép chuỗi SQL, qua đó giảm nguy cơ SQL injection.
+- **Phân biệt "không có hàng ảnh hưởng" và lỗi**: `sqlite.changes(h)` được đọc ngay sau lệnh ghi (`DELETE`/`UPDATE`) để trả `404` khi không có bản ghi phù hợp.
+- **Lấy định danh sau khi chèn**: `sqlite.last_insert_rowid(h)` được dùng sau `INSERT` để dựng phản hồi `201`.
+- **Phản hồi 204 không thân**: `http.resp(204, {}, "")` được dùng cho `DELETE` thành công; runtime tự đặt `Content-Length: 0`.
+- **Thông báo khả năng hợp lệ**: nhánh `405` trả kèm header `Allow: GET, POST, DELETE, PATCH`.
+
+## Triển khai
+
+### 1. Khởi tạo dự án
 
 ```bash
 vis new api-ghi-chu --template http
 cd api-ghi-chu
 ```
 
-Template `http` có `http.serve_once` + `/health`; bài này thay `src/main.vis` bằng API CRUD và
-`http.serve` (chạy liên tục). Tệp DB mới `notes.db` nằm cạnh chương trình.
+Mẫu `http` cung cấp khung `http.serve_once` và điểm cuối `/health`. Trong bài này, ta thay `src/main.vis` bằng triển khai CRUD và dùng `http.serve` để phục vụ liên tục. Tệp cơ sở dữ liệu `notes.db` sẽ được tạo cạnh chương trình khi chạy.
 
-## 2. `src/main.vis`
+### 2. Mã nguồn `src/main.vis`
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
@@ -132,30 +197,30 @@ fn main():
         Err(_): ()
 ```
 
-Vì sao viết như vậy:
+### 3. Ghi chú triển khai
 
-- **Mở DB một lần** trong `main`, closure `xu_ly` dùng lại handle `h`. Server xử lý tuần tự nên
-  không cần pool/khóa; đừng mở/đóng DB mỗi request.
-- **Tham số hoá `?`**: mọi giá trị người dùng đi qua `SqlValue.*`, không ghép chuỗi SQL — chống
-  injection.
-- **`type Note derives Json`**: `http.json` mã hoá cả `list[Note]`; `done` là `bool` thật thay vì
-  số 0/1 trong CSDL.
-- **`sqlite.changes(h)`** phân biệt "xoá/sửa 0 hàng" (404) với thành công; `last_insert_rowid`
-  lấy id vừa chèn.
-- **`http.resp(204, {}, "")`** cho DELETE: không body, runtime tự đặt `Content-Length: 0`.
-- **Nhánh 405** giữ `Allow` để client biết method hợp lệ.
+- **Đọc hàng kết quả**: `sqlite.query` trả `RowSet` với `rows: list[list[SqlValue]]`; các hàm `sqlite.as_int`/`sqlite.as_str` chuyển đổi từng ô về kiểu mong muốn và trả `Option`, nên cần xử lý giá trị mặc định (`??`) một cách thận trọng.
+- **Kiểm tra đầu vào**: thân POST/PATCH được giải mã bằng `json.decode`; các trường bắt buộc được trích xuất bằng `json.get_path_str`/`json.get_path_bool`. Dữ liệu không hợp lệ bị từ chối sớm với mã `400`.
+- **Phân tích id**: id lấy từ đường dẫn bằng `str.split` và `str.parse_int_or`; giá trị không hợp lệ (`<= 0`) bị từ chối.
+- **Phân nhánh phương thức/đường dẫn**: ví dụ dùng cấu trúc `if/elif` để giữ mã nguồn tuyến tính, dễ đối chiếu với hành vi HTTP.
 
-## 3. Chạy thử
+## Kiểm thử/kiểm chứng
+
+### Kiểm tra cú pháp/kiểu
 
 ```bash
 vis check src/main.vis
+```
+
+### Chạy thủ công
+
+```bash
 vis run --no-strict-caps src/main.vis
 ```
 
-`--no-strict-caps` là **bắt buộc** với DB tệp: strict-caps chặn SQLite mở journal/WAL
-(`VS0604`), và `cap[Dir]` không đủ — xem [`xu-ly-sqlite.md`](xu-ly-sqlite.md) §6.
+Lưu ý: `--no-strict-caps` là bắt buộc khi dùng DB tệp, vì strict-caps chặn SQLite mở journal/WAL (`VS0604`) và `cap[Dir]` không đủ.
 
-Terminal khác (đã chạy thật, đầu ra đúng như dưới):
+Tại một terminal khác, có thể kiểm chứng các trường hợp chính:
 
 ```bash
 curl -sS http://127.0.0.1:8080/notes
@@ -177,11 +242,11 @@ curl -sS -i http://127.0.0.1:8080/notes/1 | head -1
 # HTTP/1.1 404 Not Found
 ```
 
-Dừng bằng `Ctrl-C`; dữ liệu còn trong `notes.db` cho lần chạy sau (xoá tệp để làm lại từ đầu).
+Dừng máy chủ bằng `Ctrl-C`. Dữ liệu được giữ lại trong `notes.db` cho lần chạy sau; xóa tệp này nếu cần khởi tạo lại trạng thái.
 
-## 4. Kiểm thử tự động
+### Kịch bản kiểm thử tự động tối giản
 
-`vis test` chỉ chạy `tests/**` nên không khởi động server. Với API, thêm bước shell vào CI:
+`vis test` chỉ chạy các ca trong `tests/**`, nên không khởi động máy chủ HTTP. Với API, có thể bổ sung bước shell trong CI:
 
 ```bash
 rm -f notes.db
@@ -194,29 +259,26 @@ curl -fsS -X DELETE http://127.0.0.1:8080/notes/1
 kill $PID
 ```
 
-Tách phần thuần (validate body, dựng `Note` từ row) sang `src/lib.vis` nếu muốn `vis test` phủ.
+Để tăng khả năng kiểm thử đơn vị bằng `vis test`, nên tách các hàm thuần (ví dụ: kiểm tra thân yêu cầu, dựng `Note` từ hàng kết quả) sang `src/lib.vis`.
 
-## 5. Triển khai
+## Giới hạn và lưu ý an toàn
 
-Đặt Caddy/nginx làm TLS rồi `reverse_proxy` về `127.0.0.1:8080`; unit systemd mẫu, giới hạn body,
-log và healthcheck ở [`xu-ly-http.md` §8.2](xu-ly-http.md#82-triển-khai-webhook-trên-máy-chủ).
-Vì DB tệp cần `--no-strict-caps`, hãy giới hạn quyền hệ điều hành (`ReadWritePaths` chỉ thư mục
-dữ liệu), sao lưu `notes.db` + `-wal`/`-shm` khi có, và không mở cổng trực tiếp ra Internet.
+- **SQL injection**: không ghép chuỗi SQL từ dữ liệu người dùng (ví dụ `"... WHERE id = " + str(id)`). Luôn dùng dấu `?` và `list[SqlValue]`.
+- **Thứ tự đọc `sqlite.changes`**: chỉ gọi `sqlite.changes(h)` ngay sau `sqlite.execute` của lệnh ghi; không dùng sau `query`.
+- **Thứ tự kết quả**: SQLite không bảo đảm thứ tự hàng nếu thiếu `ORDER BY`; API cần sắp xếp tường minh khi trả danh sách.
+- **Giới hạn kích thước yêu cầu**: runtime HTTP chặn thân yêu cầu lớn hơn 8 MiB (trả `413`) và header lớn hơn 64 KiB (trả `431`).
+- **Mô hình đồng thời**: máy chủ xử lý tuần tự; một handler chạy xong mới đến handler tiếp theo. Keep-alive được hỗ trợ (tối đa 1000 yêu cầu/kết nối, idle 20 giây).
+- **Lỗi runtime trong handler**: nếu handler gây trap (ví dụ assert, chia 0), runtime trả `500` cho yêu cầu đó và tiếp tục phục vụ các yêu cầu sau.
+- **Khóa tệp cơ sở dữ liệu**: khi DB bị tiến trình khác giữ, có thể dùng `sqlite.open_with(path, false, 5000)` để chờ khóa.
+- **Triển khai**: khi đưa lên máy chủ, nên đặt Caddy/nginx phía trước để xử lý TLS và `reverse_proxy` về `127.0.0.1:8080`. Tham khảo cấu hình mẫu, giới hạn body, log và healthcheck tại [`xu-ly-http.md` §8.2](xu-ly-http.md#82-triển-khai-webhook-trên-máy-chủ). Vì DB tệp cần `--no-strict-caps`, cần bù đắp bằng giới hạn ở mức hệ điều hành (ví dụ `ReadWritePaths` chỉ thư mục dữ liệu), sao lưu `notes.db` cùng các tệp `-wal`/`-shm` khi có, và không mở cổng dịch vụ trực tiếp ra Internet.
 
-## 6. Bẫy thường gặp
+## Tài liệu liên quan
 
-- **Ghép chuỗi SQL** (`"... WHERE id = " + str(id)`) là lỗ hổng injection; luôn dùng `?` +
-  `list[SqlValue]`.
-- **`sqlite.changes` sau `query`**: chỉ đọc ngay sau `execute` của lệnh ghi.
-- **Quên `ORDER BY`**: SQLite không hứa thứ tự hàng; API ổn định phải sắp.
-- **Body quá lớn**: runtime chặn 8 MiB ⇒ 413; header 64 KiB ⇒ 431.
-- **Server tuần tự**: handler chạy lần lượt; giữ keep-alive được (tối đa 1000 yêu cầu/kết nối, idle 20 s).
-- **Handler trap** (assert, chia 0): runtime trả 500 cho request đó rồi tiếp tục.
-- **DB bị giữ bởi tiến trình khác**: dùng `sqlite.open_with(path, false, 5000)` để chờ khóa.
-
-## 7. Bài tập
-
-1. Thêm `GET /notes?done=true` (đọc `query` trong map `req`).
-2. Thêm cột `created_at` (mili-giây UTC) và trả trong `Note`.
-3. Gộp POST + PATCH vào một transaction khi cập nhật nhiều bảng.
-4. Thêm `GET /health` trả `http.json(200, {"ok": true})` và kiểm bằng `curl -f`.
+- [`xu-ly-http.md`](xu-ly-http.md) — §8 (server và giới hạn vận hành).
+- [`xu-ly-sqlite.md`](xu-ly-sqlite.md) — `open`/`execute`/`query`/`RowSet`, giao dịch, và lưu ý strict-caps.
+- [`huong-dan-webhook.md`](huong-dan-webhook.md) — mẫu JSON + `time`.
+- [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md) — khử trùng bằng khóa duy nhất.
+- [`thu-vien-chuan.md`](thu-vien-chuan.md) — §4 (tổng quan thư viện chuẩn liên quan).
+- [`huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md) — nhập CSV hàng loạt (upsert + transaction).
+- [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md) — nâng lược đồ theo phiên bản.
+- [`huong-dan-api-validate.md`](huong-dan-api-validate.md) — kiểm tra dữ liệu đầu vào cho API.
