@@ -345,6 +345,7 @@ pub fn chuan_bi_test(rest: &[String]) -> Result<Vec<String>, String> {
             "--shard",
             "--jobs",
             "--slowest",
+            "--lang",
         ],
         false,
     );
@@ -375,6 +376,7 @@ pub fn chuan_bi_bench(rest: &[String]) -> Result<Vec<String>, String> {
             "--warmup",
             "--iters",
             "--samples",
+            "--lang",
         ],
         false,
     );

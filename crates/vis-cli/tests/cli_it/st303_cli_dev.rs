@@ -57,6 +57,10 @@ fn new_bin_du_an_chay_check_test_run() {
     kiem_du_an(&p);
     let (c, _o, e) = chay(&p, &["fmt", "--check"]);
     assert_eq!(c, 0, "fmt --check: {e}");
+    // **ST-1263**: `vis test --lang en` không được coi `en` là đường dẫn làm mất default path.
+    let (c, o, e) = chay(&p, &["test", "--no-strict-caps", "--lang", "en"]);
+    assert_eq!(c, 0, "test --lang en không path: {o}{e}");
+    assert!(o.contains("ok 1 - chao"), "default test path: {o}{e}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
