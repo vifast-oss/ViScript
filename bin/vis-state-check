@@ -530,6 +530,21 @@ def main(argv: list[str] | None = None) -> int:
     if len(present) >= 2 and len(set(present.values())) > 1:
         detail = ", ".join(f"{k}={v}" for k, v in present.items())
         loi.append(f"SỐ-LIỆU phiên bản: lệch ba điểm ({detail})")
+    # **ST-1232** — phiên bản phát hành mới nhất khớp cả 4 nơi: manifest, CHANGELOG,
+    # COMPATIBILITY và dòng trạng thái ACTIVE (chống lệch mốc kiểu v0.7.0/v0.8.0).
+    v_change = _ver(read(root / "CHANGELOG.md"), r"(?ms)^##\s+v([^\s—]+)")
+    v_compat = _ver(read(root / "docs/COMPATIBILITY.md"), r"(?m)^#.*?ViScript\s+`v([^`]+)`")
+    v_active = _ver(active, r"`v([^`]+)`\s*ĐÃ\s+PHÁT\s+HÀNH")
+    four = {
+        "Cargo.toml": v_cargo,
+        "CHANGELOG.md": v_change,
+        "docs/COMPATIBILITY.md": v_compat,
+        "agent/ACTIVE.md": v_active,
+    }
+    fpresent = {k: v for k, v in four.items() if v is not None}
+    if len(fpresent) >= 2 and len(set(fpresent.values())) > 1:
+        detail = ", ".join(f"{k}={v}" for k, v in fpresent.items())
+        loi.append(f"SỐ-LIỆU phiên bản: lệch bốn nơi ({detail})")
 
     spec = read(root / "docs/SPEC.md")
 
@@ -595,11 +610,18 @@ def main(argv: list[str] | None = None) -> int:
     tokens = (
         ("mã cũ 57", r"(?<!\d)57\s*(?:mã|codes|件|个|개)|API-CODES\s*=\s*57"),
         ("ngôn ngữ 3 cũ", r"(?:--lang\s+vi\|en\|ja(?!\|zh))|(?:VIS_LANG=vi\|en\|ja(?!\|zh))"),
-        ("gói cũ", r"vis pkg migrate|vis\.lock v3|\.vis/pkg/|vis pkg lock\b"),
+        ("gói cũ", r"vis pkg migrate|vis\.lock v3|\.vis/pkg/"),
         ("bố cục vis new cũ", r"test/sem/smoke\.vis|\bvis (?:run|check) main\.vis\b|xin-hello\.vis|cli-hello\.vis"),
         ("fmt in-place", r"Format in place|format in place|その場で整形|就地格式化|제자리 포맷"),
     )
-    allow_vm = re.compile(r"gỡ|legacy|removed|không còn|bị từ chối|削除|移除|제거|旧フラグ|旧标志|레거시|không truyền")
+    # **ST-1232**: `vis pkg add|remove|install|sync|update` và `vis install` đã bị gỡ ở 0.8;
+    # chỉ báo lỗi khi tài liệu nhắc chúng mà không có ngữ cảnh đã gỡ/bỏ (tài liệu nâng cấp/SPEC
+    # mô tả việc gỡ là hợp lệ).
+    removed_cmd = re.compile(r"vis pkg (?:add|remove|install|sync|update)\b|\bvis install\b")
+    allow_removed_cmd = re.compile(r"gỡ|removed|đã bỏ|không còn|legacy")
+    allow_vm = re.compile(
+        r"gỡ|legacy|removed|không còn|bị từ chối|削除|移除|제거|旧フラグ|旧标志|레거시|không truyền|loại bỏ|廃止"
+    )
     for rel in effective:
         text = read(root / rel)
         if text is None:
@@ -609,8 +631,13 @@ def main(argv: list[str] | None = None) -> int:
             for label, pat in tokens:
                 if re.search(pat, line):
                     loi.append(f"SỐ-LIỆU token-cũ: {rel}:{n} chứa `{label}` — xem ST-885")
+            next_line = lines[idx + 1][1] if idx + 1 < len(lines) else ""
+            if removed_cmd.search(line) and not allow_removed_cmd.search(line + " " + next_line):
+                loi.append(
+                    f"SỐ-LIỆU token-cũ: {rel}:{n} nhắc lệnh pkg đã gỡ không kèm ngữ cảnh loại bỏ — xem ST-885"
+                )
             if "--vm" in line:
-                ctx = line + " " + (lines[idx + 1][1] if idx + 1 < len(lines) else "")
+                ctx = line + " " + next_line
                 if not allow_vm.search(ctx):
                     loi.append(f"SỐ-LIỆU token-cũ: {rel}:{n} nhắc `--vm` không kèm ngữ cảnh đã gỡ")
 
