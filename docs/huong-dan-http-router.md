@@ -1,27 +1,59 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hướng dẫn: HTTP server nhiều tuyến và middleware
+# Hướng dẫn: Định tuyến HTTP nhiều tuyến và middleware
 
 ## Mục tiêu
 
-Tài liệu này mô tả cách xây dựng router tối thiểu cho `http.serve(addr, xu_ly)`: khớp `method` + `path`, trích tham số đường dẫn `/users/:id`, trả `405` kèm `Allow`, trả `404` JSON nhất quán, và bọc middleware đo thời gian/ghi log.
+Tài liệu này trình bày một cách tiếp cận tối thiểu để xây dựng bộ định tuyến (router) cho `http.serve(addr, xu_ly)` trong ViScript. Nội dung trọng tâm gồm: khớp cặp `method` + `path`, trích xuất tham số đường dẫn dạng `/users/:id`, trả về mã trạng thái `405` kèm tiêu đề `Allow` cho đường dẫn đã biết nhưng sai phương thức, trả về `404` với thân JSON nhất quán cho tuyến không tồn tại, và bọc middleware để đo thời gian xử lý/ghi nhật ký.
 
 ## Phạm vi
 
-- Định tuyến thủ công trong mã nguồn (không dùng framework ngoài stdlib).
-- Handler thực thi tuần tự; server hỗ trợ nhiều kết nối bằng event loop hợp tác (HTTP/1.1).
+- Định tuyến được thực hiện thủ công trong mã nguồn, không phụ thuộc framework ngoài thư viện chuẩn.
+- Hàm xử lý (handler) được thực thi tuần tự. Máy chủ hỗ trợ nhiều kết nối đồng thời bằng vòng lặp sự kiện hợp tác (event loop hợp tác), có hỗ trợ keep-alive/chunked theo HTTP/1.1.
+- Tài liệu minh họa mẫu triển khai ở mức ứng dụng; không bao phủ cân bằng tải, xác thực, hay kết thúc TLS.
 
 ## Điều kiện tiên quyết
 
-- ViScript `v0.8.0`, các module `std/http`, `std/map`, `std/str`, `std/list`, `std/time`.
+- ViScript `v0.8.0`.
+- Các module thư viện chuẩn: `std/http`, `std/map`, `std/str`, `std/list`, `std/time` (và `std/json`, `std/io` trong các ví dụ tương ứng).
 
-## Tài liệu liên quan
+## Thiết kế định tuyến/quy trình
 
-[`xu-ly-http.md`](xu-ly-http.md) §8, [`huong-dan-api-validate.md`](huong-dan-api-validate.md), [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
+### 1. Chuẩn hóa đường dẫn và khớp mẫu tham số
 
-## 1. Tách path và khớp mẫu `:id`
+Trường `path` trong `HttpReq` đã được tách phần truy vấn (query) và đã được percent-decode. Do đó, bộ định tuyến chỉ cần tách đường dẫn theo dấu `/`, bỏ các dấu `/` thừa ở hai đầu, rồi so khớp theo từng đoạn.
 
-`path` trong `HttpReq` đã tách query và **percent-decode**. Tách theo `/`, bỏ `/` thừa ở hai đầu;
-mẫu `:ten` khớp **một** đoạn bất kỳ và trả tham số trong map.
+Quy ước khớp mẫu:
+
+- Một đoạn tĩnh (ví dụ `users`) chỉ khớp khi hai chuỗi bằng nhau.
+- Một đoạn mẫu có dạng `:ten` (ví dụ `:id`) khớp **một** đoạn bất kỳ và ghi nhận giá trị vào map tham số.
+- Nếu số đoạn khác nhau, hoặc một đoạn tĩnh không trùng, kết quả khớp là `None`.
+
+Cách thiết kế này cho độ phức tạp tuyến tính theo số đoạn của đường dẫn, phù hợp với router tối thiểu.
+
+### 2. Quy ước phản hồi trạng thái
+
+Để tránh làm lộ bảng tuyến, cần phân biệt rõ hai tình huống:
+
+- **Đường dẫn đã biết nhưng phương thức không hợp lệ**: trả `405 Method Not Allowed` và kèm tiêu đề `Allow` liệt kê các phương thức hợp lệ của đường dẫn đó (ví dụ `GET` hoặc `GET, POST`).
+- **Đường dẫn không khớp bất kỳ tuyến nào**: trả `404 Not Found` với thân JSON có cấu trúc nhất quán.
+
+`HttpResp` là map có dạng `{status, headers, body}`. Hàm `http.json` mã hóa giá trị theo JSON compact và tự đặt `Content-Type` phù hợp. Khuyến nghị trả về record có `derives Json` thay vì ghép chuỗi thủ công, nhằm đảm bảo thân phản hồi luôn là JSON hợp lệ và giảm rủi ro lỗi thoát ký tự.
+
+### 3. Middleware bao bọc
+
+Middleware được thiết kế như một hàm bọc handler gốc: nhận yêu cầu, ghi nhận mốc thời gian, gọi handler gốc, tính thời lượng, ghi nhật ký, rồi trả lại phản hồi nguyên vẹn.
+
+Vì `http.serve` thực thi handler tuần tự, thứ tự nhật ký tương ứng trực tiếp với thứ tự xử lý yêu cầu. Nhật ký chỉ nên ghi các trường tối thiểu như `method`, `path`, `status`, `ms`; không ghi body hoặc header thô để hạn chế rò rỉ dữ liệu nhạy cảm.
+
+### 4. Thứ tự đánh giá tuyến
+
+Với mẫu `/users` (một đoạn) và `/users/:id` (hai đoạn), số đoạn khác nhau nên thứ tự đánh giá không bắt buộc. Tuy nhiên, nên đặt tuyến tĩnh trước tuyến có tham số để mã nguồn dễ đọc và dễ kiểm chứng.
+
+## Triển khai
+
+### 1. Hàm tách đoạn và khớp mẫu
+
+Ví dụ dưới đây triển khai hàm `tach` để chuẩn hóa đường dẫn và hàm `khop` để so khớp mẫu `:ten`:
 
 ```python
 use std/map
@@ -52,13 +84,11 @@ fn khop(mau: str, path: str) -> map[str, str]?:
     Some(ps)
 ```
 
-`str.slice(x, 1, x.len())` cắt theo **byte**; tên tham số trong mẫu là ASCII nên an toàn, còn giá
-trị lấy nguyên đoạn (không cắt) nên tiếng Việt/emoji không bị vỡ.
+Lưu ý: `str.slice(x, 1, x.len())` cắt theo **byte**. Tên tham số trong mẫu nên dùng ASCII, do đó thao tác này an toàn; giá trị tham số được lấy nguyên đoạn (không cắt thêm) nên không làm hỏng ký tự tiếng Việt hoặc emoji.
 
-## 2. Handler và bảng tuyến
+### 2. Bộ xử lý và bảng tuyến tối thiểu
 
-`HttpResp` là map `{status, headers, body}`; `http.json` mã hoá compact + đặt `Content-Type`.
-Handler viết dạng lambda trong `main` để suy kiểu `HttpReq`/`HttpResp` tự động.
+Ví dụ sau xây dựng một handler định tuyến cho `/health` và `/users/:id`, đồng thời thể hiện quy ước `405`/`404`:
 
 ```python
 use std/http
@@ -118,15 +148,15 @@ fn main():
         Err(e): print("server: " + e.message)
 ```
 
-Muốn chạy đúng **một** request khi test: đổi `http.serve` thành `http.serve_once`.
+Ghi chú triển khai:
 
-- Nhánh **405** chỉ dành cho path **đã biết**; path lạ vẫn 404 để không lộ bảng tuyến.
-- `Allow` liệt kê method hợp lệ của path đó (`GET`, hoặc `GET, POST`).
-- Trả record `derives Json` thay vì ghép chuỗi: body luôn đúng JSON, tránh lỗi thoát ký tự.
+- Nhánh `405` chỉ áp dụng cho đường dẫn **đã biết**; đường dẫn lạ vẫn trả `404` để không làm lộ bảng tuyến.
+- Tiêu đề `Allow` phải liệt kê phương thức hợp lệ của đường dẫn đó.
+- Khi cần xử lý đúng **một** yêu cầu trong kiểm thử, có thể thay `http.serve` bằng `http.serve_once`.
 
-## 3. Middleware: một dòng log, một số đo
+### 3. Middleware ghi nhật ký và đo thời gian
 
-Bọc handler gốc; `http.serve` tuần tự nên log ra đúng thứ tự request. Không log body/header thô.
+Ví dụ sau bọc handler gốc bằng middleware đo thời gian bằng `time.monotonic_ms()` và ghi log ra stderr:
 
 ```python
 use std/http
@@ -150,27 +180,11 @@ fn main():
         Err(e): print("server: " + e.message)
 ```
 
-`io.eprintln` trả `Result`; gọi ở **vị trí câu lệnh** thì giá trị bị bỏ (không cần `match`). Muốn
-dừng khi log lỗi thì bọc `match` và trả 500. Chạy `serve_once` rồi `curl /health` ⇒ stderr
-`GET /health -> 200 0ms`; đổi `serve_once` thành `serve` cho server dài.
+`io.eprintln` trả về `Result`; khi được gọi ở vị trí câu lệnh, giá trị trả về có thể bị bỏ qua (không bắt buộc `match`). Nếu cần dừng xử lý khi ghi log thất bại, có thể bọc bằng `match` và trả về phản hồi `500`. Khi chạy `serve_once` rồi gửi `curl /health`, stderr kỳ vọng có dạng `GET /health -> 200 0ms`; đổi `serve_once` thành `serve` cho kịch bản máy chủ chạy dài.
 
-## 4. Chạy thử
+### 4. Bổ sung tuyến `POST /users` có thân yêu cầu
 
-```bash
-vis run --no-strict-caps main.vis > /tmp/router.log 2>&1 &
-SRV=$!
-sleep 1
-curl -sS -w '\n' http://127.0.0.1:18090/health
-curl -sS -w '\n' http://127.0.0.1:18090/users/42
-curl -sS -w '\n' -X POST http://127.0.0.1:18090/users/42
-curl -sS -w '\n' http://127.0.0.1:18090/khong-co
-kill $SRV
-```
-
-Kỳ vọng: `{"ok":true,"id":""}`; `{"ok":true,"id":"42"}`; `405` + `Allow: GET`;
-`{"error":"không thấy tuyến","field":""}` với `404`. Log stderr chỉ có khi bọc middleware §3.
-
-## 5. Thêm tuyến `POST /users` có body
+Ví dụ sau minh họa tuyến `POST /users` có kiểm tra JSON và kiểm tra trường `ten`:
 
 ```python
 use std/http
@@ -207,26 +221,56 @@ fn main():
         Err(e): print("server: " + e.message)
 ```
 
-Đổi `serve_once` thành `serve` khi muốn thử nhiều request. Đặt nhánh này **trước** `match khop(...)` trong §2: `/users` (một đoạn) không khớp
-`/users/:id` (hai đoạn) nên thứ tự không bắt buộc, nhưng đặt tuyến tĩnh trước giúp dễ đọc.
+Có thể đổi `serve_once` thành `serve` khi cần thử nhiều yêu cầu. Trong một bộ định tuyến kết hợp với mẫu `/users/:id` ở mục 2, nhánh này nên đặt **trước** `match khop(...)`: dù `/users` (một đoạn) không khớp `/users/:id` (hai đoạn) nên thứ tự không bắt buộc, việc đặt tuyến tĩnh trước vẫn giúp mã dễ đọc.
 
-## 6. Bẫy
+## Kiểm thử/kiểm chứng
 
-- **Dấu `/` cuối**: `trim_*_matches` bỏ mọi `/` ở hai đầu nên `/health/` khớp `/health`; nếu muốn
-  phân biệt, bỏ trim và tự quyết định. Ghi rõ quy ước trong README API.
-- **`path` đã percent-decode**: đừng decode lần nữa (`%2520` sẽ thành space sai).
-- **Tham số chứa `/`**: `:id` chỉ khớp một đoạn; id có `/` phải encode (`%2F`) hoặc dùng query.
-- **Không dùng regex cho mỗi request**: router thủ công ở đây O(số đoạn); regex chỉ khi mẫu phức tạp.
-- **Method hoa/thường**: so với chuỗi hoa (`GET`/`POST`); runtime chuẩn hoá method ASCII.
-- **405 thiếu `Allow`**: client không biết cách sửa; luôn kèm danh sách method.
-- **Lộ bảng tuyến**: 404 cho path lạ, 405 chỉ cho path đã biết; đừng trả 405 + `Allow` cho mọi path.
-- **Body quá lớn**: runtime chặn 8 MiB (`413`); đừng đọc thêm bản sao.
-- **Mô hình đồng thời của handler**: `http.serve` phục vụ nhiều kết nối bằng event loop hợp tác và hỗ trợ keep-alive/chunked (HTTP/1.1), nhưng handler vẫn được thực thi tuần tự; không có TLS tích hợp. Với triển khai công khai, nên đặt reverse proxy (Caddy/nginx) để kết thúc TLS và healthcheck như [`xu-ly-http.md`](xu-ly-http.md) §8.2.
-- **Log chứa PII**: chỉ log method/path/status/ms; query có thể chứa token — cắt hoặc bỏ.
+### 1. Chạy thử thủ công
 
-## 7. Bài tập
+Ví dụ chạy máy chủ ở nền và kiểm tra bằng `curl`:
 
-1. Thêm `DELETE /users/:id` trả `204` (body rỗng) và `405` cho `PUT`.
-2. Thêm query `?limit=` (`url.parse_query`) và trả `400` khi không phải số.
-3. Gom bảng tuyến thành `list[Tuyen]` (`method`, `mau`) và một vòng khớp; đo xem dễ đọc hơn không.
-4. Thêm header `x-request-id` (nếu client gửi thì giữ, không thì sinh `rand.uuid`) vào log.
+```bash
+vis run --no-strict-caps main.vis > /tmp/router.log 2>&1 &
+SRV=$!
+sleep 1
+curl -sS -w '\n' http://127.0.0.1:18090/health
+curl -sS -w '\n' http://127.0.0.1:18090/users/42
+curl -sS -w '\n' -X POST http://127.0.0.1:18090/users/42
+curl -sS -w '\n' http://127.0.0.1:18090/khong-co
+kill $SRV
+```
+
+Kết quả kỳ vọng:
+
+- `GET /health` → `{"ok":true,"id":""}`
+- `GET /users/42` → `{"ok":true,"id":"42"}`
+- `POST /users/42` → `405` và có tiêu đề `Allow: GET`
+- `GET /khong-co` → `{"error":"không thấy tuyến","field":""}` với mã `404`
+
+Nhật ký stderr chỉ xuất hiện khi handler được bọc middleware như ở mục 3.
+
+### 2. Bài tập mở rộng
+
+1. Thêm `DELETE /users/:id` trả `204` (thân rỗng) và trả `405` cho `PUT`.
+2. Thêm tham số truy vấn `?limit=` (dùng `url.parse_query`) và trả `400` khi giá trị không phải số.
+3. Gom bảng tuyến thành `list[Tuyen]` (`method`, `mau`) và duyệt bằng một vòng khớp; đánh giá mức độ dễ đọc so với cách viết trực tiếp.
+4. Thêm tiêu đề `x-request-id` (nếu client gửi thì giữ nguyên, nếu không thì sinh bằng `rand.uuid`) vào nhật ký.
+
+## Giới hạn và lưu ý an toàn
+
+- **Dấu `/` ở cuối đường dẫn**: `trim_*_matches` loại bỏ mọi dấu `/` ở hai đầu, nên `/health/` sẽ khớp `/health`. Nếu cần phân biệt, không nên dùng cách cắt này mà cần quy ước rõ ràng và tự kiểm soát.
+- **`path` đã được percent-decode**: không giải mã lần thứ hai, vì chuỗi như `%2520` có thể bị diễn giải sai.
+- **Tham số chứa dấu `/`**: mẫu `:id` chỉ khớp một đoạn; nếu định danh có dấu `/`, cần mã hóa (`%2F`) hoặc chuyển sang tham số truy vấn.
+- **Tránh dùng regex cho mỗi yêu cầu khi không cần thiết**: router thủ công theo đoạn có chi phí tỉ lệ với số đoạn; chỉ cân nhắc regex khi mẫu thực sự phức tạp.
+- **Chuẩn hóa phương thức**: nên so sánh với chuỗi chữ hoa (`GET`/`POST`); runtime đã chuẩn hóa method ASCII.
+- **Phản hồi `405` thiếu `Allow`**: làm client không biết phương thức hợp lệ; luôn kèm danh sách phương thức.
+- **Lộ bảng tuyến**: trả `404` cho đường dẫn lạ; chỉ trả `405` + `Allow` cho đường dẫn đã biết.
+- **Thân yêu cầu quá lớn**: runtime chặn ở ngưỡng 8 MiB (`413`); không nên tự đọc thêm bản sao dữ liệu.
+- **Mô hình đồng thời của handler**: `http.serve` phục vụ nhiều kết nối bằng event loop hợp tác và hỗ trợ keep-alive/chunked (HTTP/1.1), nhưng handler vẫn được thực thi tuần tự; không có TLS tích hợp. Với triển khai công khai, nên đặt reverse proxy (Caddy/nginx) để kết thúc TLS và thực hiện healthcheck như [`xu-ly-http.md`](xu-ly-http.md) §8.2.
+- **Nhật ký chứa dữ liệu cá nhân (PII)**: chỉ ghi `method/path/status/ms`; phần query có thể chứa token, nên cắt bỏ hoặc không ghi.
+
+## Tài liệu liên quan
+
+- [`xu-ly-http.md`](xu-ly-http.md) §8
+- [`huong-dan-api-validate.md`](huong-dan-api-validate.md)
+- [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md)
