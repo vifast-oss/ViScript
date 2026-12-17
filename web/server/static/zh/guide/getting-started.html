@@ -58,40 +58,49 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>网页版快速入门</h1>
-<p>本页是《ViScript 快速入门》的网页版：唯一区别是<strong>你无需安装任何东西</strong>。直接在练习场的编辑器里写代码并按<strong>运行</strong>--它在你自己的浏览器中执行，绝不会发送到服务器。</p>
-<h2>1. 第一个程序（30 秒）</h2>
-<p>阅读下方框中的代码，然后按框内的 <strong>▶</strong> 按钮：</p>
+<p>本页为 ViScript（0.8.0）网页版快速入门指南，旨在帮助读者在无需安装本地工具链的前提下，完成首个程序的运行、观察与简单修改。所有示例均在浏览器本地执行，不会发送至服务器。</p>
+
+<h2>1. 目标与前提条件</h2>
+<p><strong>学习目标。</strong>完成本页后，读者应能够：（1）在浏览器中运行最小 ViScript 程序；（2）定义并调用一个简单函数；（3）理解练习场的输出窗格与常见退出码；（4）识别网页版运行环境的主要限制。</p>
+<p><strong>前提条件。</strong>仅需一个可运行现代网页的浏览器。本页示例使用内嵌练习场组件，无需安装 <code>vis</code> 或配置开发环境。若需在本机运行真实文件、使用完整标准库或创建项目，请参阅仓库中的原版安装文档；本页不涉及本机安装步骤。</p>
+
+<h2>2. 步骤一：运行首个程序</h2>
+<p>阅读下方示例代码，然后点击组件中的 <strong>▶</strong> 按钮执行：</p>
 <div class="pg-embed" data-title="就在这里试用"><template class="pg-source">let name = "ViScript"
 print("你好，{name}！")
 </template></div>
-<p>预期的输出会显示在 <strong>stdout</strong> 窗格：</p>
+<p><strong>预期输出（stdout）。</strong></p>
 <pre class="code"><code>你好，ViScript！</code></pre>
-<p>立刻注意两件事：</p>
-<ul><li><code>{name}</code> 在字符串中表示<strong>插值</strong>：<code>name</code> 的值会直接拼接进来 --引号内不需要像 Python 那样的 <code>f</code> 前缀。</li><li><code>print(...)</code> 打印一行；传入多个以空格分隔的参数即可打印多个值 它们以空格分隔，例如 <code>print(&quot;n=&quot;, 42)</code>。</li></ul>
-<p>试一试：把 <code>let name = ...</code> 中的 <code>ViScript</code> 改成你自己的名字再运行。</p>
-<blockquote><p>本页只有简短示例。若想逐行输入并在多轮之间保留状态，请打开<a href="../playground#repl">练习场底部的 REPL</a>--它是 <code>vis repl</code> 的网页版。若要编辑完整程序并运行，请使用<a href="../playground">练习场</a>中的编辑器。</p></blockquote>
-<h2>2. 添加一个小函数</h2>
-<p>函数体最后一个表达式就是返回值--不需要 <code>return</code>：</p>
+<p><strong>观察要点。</strong></p>
+<ul><li><code>{name}</code> 表示字符串插值：变量 <code>name</code> 的值会在运行时嵌入字符串。ViScript 不要求在字符串前添加类似 Python 的 <code>f</code> 前缀。</li><li><code>print(...)</code> 输出一行文本；传入多个参数时，各参数以空格分隔，例如 <code>print(&quot;n=&quot;, 42)</code>。</li></ul>
+<p><strong>验证性练习。</strong>将 <code>let name = ...</code> 中的值改为自己的名字并再次运行，确认输出随输入发生相应变化。</p>
+<blockquote><p>本页仅提供简短示例。若希望逐行输入并在多轮之间保留状态，可使用<a href="../playground#repl">练习场底部的 REPL</a>（对应 <code>vis repl</code> 的网页版）。若希望编辑并运行完整程序，请使用<a href="../playground">练习场</a>中的编辑器。</p></blockquote>
+
+<h2>3. 步骤二：定义并调用函数</h2>
+<p>在 ViScript 中，函数体的最后一个表达式即为返回值，无需显式书写 <code>return</code>。请运行以下示例：</p>
 <div class="pg-embed" data-title="你的第一个函数"><template class="pg-source">fn square(x: int) -> int:
     x * x
 
 print(square(7))
 </template></div>
-<p>结果：</p>
+<p><strong>预期输出（stdout）。</strong></p>
 <pre class="code"><code>49</code></pre>
-<p>想按顺序继续，请打开<strong>导览</strong>：23 节课即点即跑，从第一个 <code>print</code> 一直到最后一课的 dyn Trait 与 chan 通道。</p>
-<h2>3. 读懂运行结果</h2>
-<p>练习场把结果分成三个窗格：</p>
-<table><thead><tr><th>窗格</th><th>含义</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>程序用 <code>print</code> 打印的内容</td></tr><tr><td><strong>stderr / 诊断</strong></td><td>语法错误、类型错误或运行时错误，通常形如 <code>line X, column Y: error VSxxxx: …</code></td></tr><tr><td><strong>exit</strong></td><td>程序的退出码，以及运行耗时</td></tr></tbody></table>
-<p>常见退出码：</p>
-<table><thead><tr><th>代码</th><th>含义</th></tr></thead><tbody><tr><td><code>0</code></td><td>正常运行</td></tr><tr><td><code>1</code></td><td><code>main</code> 返回 <code>Result.Err</code>（程序自身报告的预期错误）</td></tr><tr><td><code>2</code></td><td>运行前的语法/类型错误，或网页版不支持的功能（<code>VS0604</code>）</td></tr><tr><td><code>101</code></td><td>运行时陷阱：<code>assert</code> 失败、除零、索引越界、<code>i64</code> 溢出、超出预算</td></tr></tbody></table>
-<p>完整表格与常见错误的修复方法见<strong>常见错误</strong>页。</p>
-<h2>4. 网页版限制--不会有意外的坑</h2>
-<p>你在这里学习的是运行在浏览器标签页中的精简版 ViScript：</p>
-<ul><li><strong>没有文件、网络、外部进程或数据库</strong>：<code>std.fs</code>、<code>std.net</code>、 <code>std.proc</code>、<code>std.sqlite</code> 会被拒绝（通常是 <code>VS0604</code>）。每节导览课的数据都保存在内存中。</li><li><strong>嵌入组件不接受命令行参数</strong>：发送给 VM 的源码正文 就是你的程序；导览/指南组件没有 <code>args</code> 字段。完整练习场（<code>playground</code>）有一个 <code>stdin</code> 输入框用于输入数据。</li><li><strong>每次运行都有时间上限</strong>（默认 10 秒）：死循环会被停止 并重建 Worker--修正循环条件后再运行。</li><li><strong>超长输出会被截断</strong>：每个流（stdout/stderr）最多保留前 256 KiB 超出时页面会标记为“已截断”。</li><li><strong>多个独立错误会一次报告</strong>：解析器按语句恢复； 逐个修复报告的错误再重新运行，看看还剩什么（如果有）。</li></ul>
-<p>想运行真实文件、使用完整标准库或创建项目，请在真机上按原版文档安装 <code>visup</code>。本网页刻意省略了机器安装步骤。</p>
-<h2>5. 继续学习</h2>
-<ul><li><strong>导览</strong>：23 节有序课程，一键运行。</li><li><strong>参考</strong>：精简语法，写代码时快速查阅。</li><li><strong>常见错误</strong>：退出码表与最常见错误的修复方法。</li></ul>
+<p><strong>观察要点。</strong>该示例展示了函数声明（<code>fn</code>）、参数类型标注（<code>x: int</code>）、返回类型标注（<code>-&gt; int</code>）以及基于表达式的返回机制。若希望按顺序系统学习，可进入<strong>导览</strong>：23 节课程可即点即跑，内容从第一个 <code>print</code> 覆盖到最后一课的 dyn Trait 与 chan 通道。</p>
+
+<h2>4. 步骤三：理解运行结果</h2>
+<p>练习场将一次运行的结果分为三个窗格，分别对应程序输出、诊断信息与进程状态：</p>
+<table><thead><tr><th>窗格</th><th>含义</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>程序通过 <code>print</code> 产生的标准输出</td></tr><tr><td><strong>stderr / 诊断</strong></td><td>语法错误、类型错误或运行时错误，通常形如 <code>line X, column Y: error VSxxxx: …</code></td></tr><tr><td><strong>exit</strong></td><td>程序退出码及运行耗时</td></tr></tbody></table>
+<p>常见退出码及其含义如下：</p>
+<table><thead><tr><th>代码</th><th>含义</th></tr></thead><tbody><tr><td><code>0</code></td><td>正常结束</td></tr><tr><td><code>1</code></td><td><code>main</code> 返回 <code>Result.Err</code>（程序自身报告的预期错误）</td></tr><tr><td><code>2</code></td><td>运行前的语法/类型错误，或网页版不支持的功能（<code>VS0604</code>）</td></tr><tr><td><code>101</code></td><td>运行时陷阱：<code>assert</code> 失败、除零、索引越界、<code>i64</code> 溢出、超出预算</td></tr></tbody></table>
+<p>更完整的退出码说明与常见错误修复方法，请参见<strong>常见错误</strong>页。遇到诊断信息时，建议优先定位首条错误，修正后重新运行，再检查是否仍有后续错误。</p>
+
+<h2>5. 网页版运行环境的限制</h2>
+<p>网页版提供的是运行于浏览器标签页中的精简 ViScript 环境。为避免误解，需注意以下约束：</p>
+<ul><li><strong>无文件、网络、外部进程或数据库访问。</strong><code>std.fs</code>、<code>std.net</code>、<code>std.proc</code>、<code>std.sqlite</code> 会被拒绝（通常报 <code>VS0604</code>）。导览课程中的数据均保存在内存中。</li><li><strong>嵌入组件不接受命令行参数。</strong>发送给 VM 的源码正文即为程序本体；导览/指南组件没有 <code>args</code> 字段。完整练习场（<code>playground</code>）提供 <code>stdin</code> 输入框用于输入数据。</li><li><strong>每次运行有时间上限。</strong>默认上限为 10 秒；死循环会被停止并重建 Worker。修正循环条件后可再次运行。</li><li><strong>输出长度受限。</strong>每个流（stdout/stderr）最多保留前 256 KiB；超出部分会被截断，页面会显示“已截断”标记。</li><li><strong>解析器可一次报告多个独立错误。</strong>解析器按语句恢复，因此可能同时给出多条诊断。建议按报告顺序逐项修复并重复运行，直至问题消除。</li></ul>
+
+<h2>6. 后续步骤</h2>
+<p>在完成上述最小实验后，可按以下路径继续学习：</p>
+<ul><li><strong>导览</strong>：23 节有序课程，支持一键运行，适合系统性入门。</li><li><strong>参考</strong>：精简语法速查，适合编写代码时快速检索。</li><li><strong>常见错误</strong>：退出码表与典型错误的定位与修复方法。</li></ul>
 <hr>
 </main>
 <script type="module" src="../../playground.js"></script>
