@@ -3,27 +3,37 @@
 
 ## Mục tiêu
 
-Tài liệu này mô tả cách kiểm định (validate) JSON đầu vào trước khi xử lý/ghi dữ liệu, đồng thời trả lỗi có cấu trúc để máy khách xử lý được (`{error, field}`).
+Tài liệu này trình bày một phương pháp kiểm định (validation) dữ liệu JSON đầu vào trước khi xử lý hoặc lưu trữ, đồng thời quy ước phản hồi lỗi có cấu trúc để phía máy khách có thể diễn giải một cách máy móc. Mục tiêu cụ thể là đảm bảo dữ liệu chỉ được chấp nhận khi thỏa các ràng buộc cú pháp và ngữ nghĩa đã định nghĩa.
 
 ## Phạm vi
 
-- Áp dụng cho API `POST /users` với kiểm tra tối thiểu: `ten` không rỗng và có độ dài ≤ 100 ký tự; `tuoi` nằm trong khoảng `1..150`.
-- Quy ước mã trạng thái: `400` (JSON không hợp lệ), `422` (JSON hợp lệ nhưng vi phạm quy tắc ngữ nghĩa), `201` (hợp lệ).
+- Áp dụng cho tuyến `POST /users` với các ràng buộc tối thiểu: trường `ten` không rỗng sau khi loại bỏ khoảng trắng đầu/cuối và có độ dài không vượt quá 100 ký tự; trường `tuoi` thuộc miền `1..150`.
+- Quy ước mã trạng thái HTTP:
+  - `400`: thân yêu cầu không phải JSON hợp lệ.
+  - `422`: thân yêu cầu là JSON hợp lệ nhưng vi phạm ràng buộc ngữ nghĩa.
+  - `201`: dữ liệu hợp lệ và được chấp nhận.
+- Quy ước hình dạng lỗi: đối tượng JSON có hai trường `{error, field}`, trong đó `field` là tên khóa JSON liên quan (hoặc chuỗi rỗng khi lỗi không gắn với một trường cụ thể).
 
 ## Điều kiện tiên quyết
 
-- ViScript `v0.8.0` với `std/http`, `std/json`, `std/map`, `std/str`.
-- Đã nắm mô hình `Result/Option` và cách trả `HttpResp`.
+- ViScript `v0.8.0` với các mô-đun thư viện chuẩn `std/http`, `std/json`, `std/map`, `std/str`.
+- Nắm mô hình `Result`/`Option`, toán tử `??`, và cách trả về `HttpResp` thông qua `http.json`.
 
-## Tài liệu liên quan
+## Mô hình xác thực/quy trình
 
-[`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md), [`xu-ly-json.md`](xu-ly-json.md), [`xu-ly-http.md`](xu-ly-http.md) §8.
+Quy trình xử lý được tổ chức theo các bước tuần tự, với nguyên tắc "từ chối sớm" (fail-fast) tại điểm phát hiện lỗi:
 
-Liên quan: [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) (CRUD + `http.json`),
-[`xu-ly-json.md`](xu-ly-json.md) (`get_path_*`, `decode`), [`xu-ly-http.md`](xu-ly-http.md) §8
-(server), [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) §7 (thông điệp đa ngữ).
+1. **Định tuyến và đọc thân yêu cầu**: xác định phương thức và đường dẫn; chỉ xử lý `POST /users`.
+2. **Kiểm định cú pháp JSON**: giải mã thân yêu cầu bằng `json.decode`. Nếu giải mã thất bại, trả `400` với `field: ""`, không tiếp tục xử lý nghiệp vụ.
+3. **Trích xuất trường**: đọc `ten` bằng `json.get_path_str` và `tuoi` bằng `json.get_path_int`, dùng giá trị mặc định (`""`, `0`) khi thiếu để kiểm tra tập trung ở tầng quy tắc.
+4. **Kiểm định ngữ nghĩa**: kiểm tra lần lượt tính không rỗng, độ dài tối đa của `ten` (theo số ký tự Unicode, không theo byte), và miền giá trị của `tuoi`. Vi phạm trả `422` cùng tên trường tương ứng.
+5. **Chuẩn hóa và phản hồi thành công**: chuẩn hóa `ten` bằng `str.trim`, dựng bản ghi `NguoiDung`, trả `201` với thân JSON có cấu trúc.
 
-## 1. `main.vis`
+Sự phân tách `400` và `422` cho phép máy khách phân biệt lỗi cú pháp (cần sửa định dạng) với lỗi dữ liệu (cần sửa giá trị trường). Trường `field` ổn định theo tên khóa JSON, giúp giao diện người dùng hoặc hệ thống ghi nhật ký ánh xạ lỗi mà không cần phân tích câu thông báo.
+
+## Triển khai
+
+### Mã nguồn `main.vis`
 
 ```python
 # SPDX-License-Identifier: MIT OR Apache-2.0
@@ -68,10 +78,16 @@ fn main():
         Err(e): print("server: " + e.message)
 ```
 
-`loi` trả `map[str, Error]` vì `HttpResp` hạ thành map `{status, headers, body}`; `http.json` đã
-đặt status/header/body đúng.
+### Ghi chú triển khai
 
-## 2. Chạy thử
+- `loi` trả về `map[str, Error]` vì `HttpResp` được hạ thành map `{status, headers, body}`; `http.json` chịu trách nhiệm thiết lập mã trạng thái, header và thân phản hồi.
+- `json.decode` được gọi một lần. Khi cú pháp JSON không hợp lệ, hàm trả `Err` và luồng xử lý kết thúc ngay với `400`, tránh mọi xử lý tiếp theo trên dữ liệu không tin cậy.
+- Giá trị thiếu được quy về mặc định bằng `??` (`""` cho chuỗi, `0` cho số nguyên), sau đó được kiểm tra bởi các quy tắc miền giá trị; cách này tránh trap khi truy cập trường.
+- Chuỗi `ten` được chuẩn hóa bằng `str.trim` trước khi lưu và được kiểm độ dài bằng `str.char_count` (đếm ký tự), phù hợp với dữ liệu tiếng Việt hoặc ký tự ngoài BMP.
+
+## Kiểm thử/kiểm chứng
+
+### Kiểm thử thủ công bằng `curl`
 
 ```bash
 vis run --no-strict-caps main.vis > /dev/null 2>&1 &
@@ -88,41 +104,9 @@ curl -sS -w '\n' -X POST --data 'khong-json' http://127.0.0.1:18089/users
 kill $SRV
 ```
 
-Mã HTTP tương ứng: `201`, `422`, `422`, `400`. `field: ""` nghĩa là lỗi ở mức **body/tuyến**, không
-gắn với một trường cụ thể.
+Mã HTTP tương ứng lần lượt là `201`, `422`, `422`, `400`. Giá trị `field: ""` biểu thị lỗi ở mức thân yêu cầu hoặc định tuyến, không gắn với một trường dữ liệu cụ thể.
 
-## 3. Vì sao đúng
-
-- **Parse một lần**: `json.decode` trả `Err` cho JSON hỏng ⇒ `400`; không bao giờ chạm DB.
-- **`422` khác `400`**: body đúng cú pháp nhưng vi phạm quy tắc nghiệp vụ; client biết sửa `field`
-  nào thay vì thử lại mù.
-- **`field` ổn định**: dùng đúng tên khoá JSON (`ten`, `tuoi`); UI/log có thể ánh xạ mà không parse
-  câu thông điệp.
-- **Kiểm sau `??`**: `get_path_str` thiếu ⇒ `""`; `get_path_int` thiếu ⇒ `0`; sau đó các kiểm
-  rỗng/miền bắt được, không trap.
-- **Trim trước khi lưu** và kiểm độ dài **theo ký tự** (`str.char_count`), không theo byte — tên
-  tiếng Việt/emoji không bị cắt oan.
-- **Trả đúng kiểu**: `NguoiDung` record + `http.json` bảo đảm body JSON và `Content-Type`; không ghép
-  chuỗi JSON bằng tay.
-
-## 4. Bẫy
-
-- **`get_path_int` với số thực**: JSON `20.0` không phải `int` ⇒ `None` ⇒ `0` ⇒ báo `tuoi`; nếu
-  muốn chấp nhận, dùng `get_path_float` rồi kiểm phần thập phân.
-- **Trường lạ**: ví dụ **bỏ qua** khoá không khai báo; nếu cần từ chối, kiểm tập khoá của
-  `json.as_map` trước.
-- **Thu thập nhiều lỗi**: ví dụ dừng ở lỗi đầu; API thân thiện hơn có thể trả
-  `{errors: [{field, error}, …]}` — đổi record thành list, kiểm **tất cả** trường rồi mới trả.
-- **Không lộ chi tiết nội bộ**: câu như `UNIQUE constraint failed: users.ten` lộ schema; dịch thành
-  `ten đã tồn tại` + `409`, log chi tiết phía server.
-- **Content-Type**: ví dụ không kiểm; nếu cần, đọc `headers["content-type"]` và trả `415` khi không
-  phải `application/json` (nhớ header đã hạ chữ thường).
-- **Body quá lớn**: runtime chặn 8 MiB (`413`); đừng đọc/parse thêm bản sao.
-- **Thông điệp đa ngữ**: nếu API phục vụ nhiều ngôn ngữ, giữ `error` là **mã** (`E_TEN_RONG`) và
-  dịch ở client, hoặc thêm `lang` + catalog — xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) §7.
-- **Thứ tự kiểm**: kiểm cú pháp → kiểu/độ dài → nghiệp vụ → DB; đừng ghi trước rồi mới validate.
-
-## 5. Kiểm thử tự động
+### Kiểm thử tự động trong shell
 
 ```bash
 vis run --no-strict-caps main.vis > /dev/null 2>&1 &
@@ -140,9 +124,22 @@ test "$(ma 'khong-json')" = 400
 kill $SRV
 ```
 
-## 6. Bài tập
+Kịch bản này kiểm chứng đồng thời mã trạng thái và hình dạng lỗi (`field`) cho các trường hợp hợp lệ, vi phạm ràng buộc trường, và lỗi cú pháp JSON.
 
-1. Trả **tất cả** lỗi trường trong một lần (`errors: list[LoiTruong]`).
-2. Thêm `415` khi `content-type` không phải JSON; thêm `409` khi `ten` trùng.
-3. Đổi `tuoi` sang ngày sinh `YYYY-MM-DD` và dùng `time.parse_utc`.
-4. Thêm `lang` query + catalog `error` vi/en/ja, giữ `field` không đổi.
+## Giới hạn và lưu ý an toàn
+
+- **Kiểu số nguyên**: `json.get_path_int` không nhận giá trị như `20.0` là số nguyên; trường hợp này cho `None`, dẫn đến mặc định `0` và bị từ chối bởi quy tắc miền. Nếu cần chấp nhận, hãy dùng `json.get_path_float` rồi kiểm tra phần thập phân.
+- **Trường không khai báo**: ví dụ này bỏ qua khóa lạ trong đối tượng JSON. Nếu yêu cầu nghiêm ngặt, cần kiểm tra tập khóa (ví dụ qua `json.as_map`) trước khi chấp nhận.
+- **Thu thập nhiều lỗi**: cách triển khai hiện tại dừng ở lỗi đầu tiên. API thân thiện hơn có thể trả `{errors: [{field, error}, ...]}` bằng cách gom tất cả vi phạm trước khi phản hồi.
+- **Không làm lộ chi tiết nội bộ**: không trả trực tiếp thông báo lỗi hạ tầng (ví dụ `UNIQUE constraint failed: users.ten`) cho máy khách; hãy ánh xạ sang thông điệp ổn định như `ten đã tồn tại` kèm mã phù hợp (chẳng hạn `409`) và ghi chi tiết ở phía máy chủ.
+- **`Content-Type`**: ví dụ không kiểm tra header `content-type`. Nếu cần, đọc `headers["content-type"]` và trả `415` khi không phải `application/json` (lưu ý khóa header đã được chuẩn hóa chữ thường).
+- **Kích thước thân yêu cầu**: runtime giới hạn 8 MiB và trả `413`; không nên đọc hoặc sao chép thêm bản sao thân yêu cầu lớn.
+- **Đa ngữ thông báo**: nếu API phục vụ nhiều ngôn ngữ, nên giữ `error` là mã ổn định (ví dụ `E_TEN_RONG`) và dịch ở phía máy khách, hoặc bổ sung cơ chế `lang`/catalog; xem thêm [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) §7.
+- **Thứ tự kiểm định**: ưu tiên cú pháp → kiểu/độ dài → nghiệp vụ → thao tác lưu trữ; không ghi dữ liệu trước khi vượt qua kiểm định.
+
+## Tài liệu liên quan
+
+- [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) — CRUD API với SQLite và `http.json`.
+- [`xu-ly-json.md`](xu-ly-json.md) — `decode`, `get_path_*`, JSON Pointer.
+- [`xu-ly-http.md`](xu-ly-http.md) §8 — máy chủ HTTP.
+- [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) §7 — thông điệp đa ngữ.
