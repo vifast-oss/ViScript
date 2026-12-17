@@ -1,17 +1,76 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Biến đổi dãy nâng cao
+# Biến đổi dãy và đường ống xử lý
 
-Ngoài `map`/`filter`/`reduce`, `std.list` có nhóm hàm ghép đôi, chia lô, làm phẳng, nhóm, tìm
-kiếm nhị phân và thống kê. Trang này chỉ phủ phần **nâng cao**; pipeline cơ bản và COW xem
-[`xu-ly-danh-sach.md`](xu-ly-danh-sach.md), bảng chữ ký đầy đủ xem
-[`thu-vien-chuan.md`](thu-vien-chuan.md) §4.2.
+## Mục tiêu
 
-## 1. Ghép đôi: `zip` và `.enumerate()`
+Tài liệu này trình bày mô hình biến đổi dãy trong ViScript, bao gồm các phép biến đổi tức thì trên `list` và mô hình đường ống lười (lazy pipeline) trên `stream`. Mục tiêu là giúp người đọc lựa chọn phép toán phù hợp với cấu trúc dữ liệu, tính chất của khóa so sánh và yêu cầu về chi phí tính toán.
 
-- `list.zip(a, b)` ghép từng cặp thành `list[list[T]]`, **dừng ở list ngắn hơn**; hai list phải
-  cùng kiểu `T` (trộn `int`/`str` là `VS0412`).
-- `xs.enumerate()` (method trên list) trả `[[0, x0], [1, x1], ...]`.
-- **Không có** `list.enumerate(xs)` — gọi kiểu hàm là `VS0301`.
+## Phạm vi
+
+Tài liệu tập trung vào nhóm hàm nâng cao của `std/list` và các thao tác cơ bản của `stream` được tạo từ danh sách. Phần trình bày giả định người đọc đã nắm cú pháp cơ bản, kiểu dữ liệu và cách dùng `map`/`filter`/`reduce` ở mức nhập môn.
+
+Những nội dung sau chỉ được nhắc đến như điểm liên hệ, không triển khai chi tiết:
+
+- các phép cơ bản của danh sách và tính chất COW;
+- chữ ký đầy đủ của toàn bộ thư viện chuẩn;
+- các nguồn `stream` gắn với I/O (dòng tệp, tiến trình, giải mã dòng) ngoài mức mô tả mô hình.
+
+## Mô hình stream/pipeline
+
+ViScript hỗ trợ hai cách tiếp cận đối với biến đổi dãy.
+
+### 1. Biến đổi tức thì (eager) trên `list`
+
+Mỗi phép toán của `std/list` nhận dữ liệu đầu vào và tạo kết quả mới ngay khi được gọi. Cách tiếp cận này phù hợp khi:
+
+- cần tái sử dụng kết quả nhiều lần;
+- cần toàn bộ tập kết quả;
+- phép toán phụ thuộc vào thứ tự toàn cục (như sắp xếp, trung vị, tìm nhị phân).
+
+### 2. Đường ống lười (lazy) trên `stream`
+
+Phương thức `.stream()` trên `list` (và cũng có trên `set`) tạo ra một `stream` lười. Một đường ống `stream` gồm hai phần:
+
+- **nguồn** (source): dãy phần tử chưa được vật chất hóa;
+- **chuỗi phép toán**: các bước biến đổi trung gian và một bước thu gọn cuối.
+
+Các phép trung gian không thực thi ngay; chúng chỉ ghép thêm thao tác vào đường ống. Việc tính toán chỉ diễn ra khi gọi một phép thu gọn (terminal operation).
+
+Các phép trung gian được hỗ trợ:
+
+- `map(f)`: ánh xạ từng phần tử;
+- `filter(f)`: giữ phần tử thỏa điều kiện;
+- `filter_map(f)`: ánh xạ và đồng thời lọc; hàm `f` phải trả `Option[T]` (`Some(...)` để giữ, `None` để bỏ);
+- `take(n)`: lấy tối đa `n` phần tử đầu (`n` là `int >= 0`);
+- `skip(n)`: bỏ `n` phần tử đầu (`n` là `int >= 0`).
+
+Các phép thu gọn được hỗ trợ:
+
+- `collect()`: thu toàn bộ phần tử còn lại thành `list`;
+- `count()`: đếm số phần tử;
+- `first()`: trả phần tử đầu tiên dưới dạng `Option[T]`.
+
+Tính lười cho phép dừng sớm. Chẳng hạn, `take(2)` chỉ kéo đủ phần tử cần thiết; các phần tử phía sau không bị tính toán.
+
+```python
+use std/list
+
+fn main():
+    let s = [0, 1, 2, 3, 4, 5, 6].stream().filter_map(x => if x % 3 == 0: Some(x * 10) else: None)
+    print(s.collect())
+
+    # Lười: phần tử thứ 3 không được chạm tới vì đã đủ 2 phần tử.
+    print([1, 2, 3].stream().filter_map(x => if x == 3: panic("không được chạy") else: Some(x)).take(2).collect())
+```
+
+## Các phép biến đổi và thu gọn
+
+### 1. Ghép đôi và đánh chỉ số
+
+- `list.zip(a, b)` ghép từng cặp phần tử thành `list[list[T]]`, dừng ở danh sách ngắn hơn; hai danh sách phải cùng kiểu phần tử.
+- `xs.enumerate()` (phương thức trên list) trả danh sách `[[0, x0], [1, x1], ...]`.
+
+Lưu ý: `enumerate` là phương thức của list (`xs.enumerate()`), không phải hàm `list.enumerate(xs)`.
 
 ```python
 use std/list
@@ -22,15 +81,15 @@ fn main():
     print(xs.enumerate())
 ```
 
-## 2. Chia lô và cửa sổ
+### 2. Chia lô và cửa sổ trượt
 
-| Hàm | Kết quả | Phần dư |
+| Phép toán | Kết quả | Xử lý phần dư / biên |
 |---|---|---|
-| `list.chunk(xs, n)` | các lô `n` phần tử | **giữ** lô cuối |
-| `list.chunks_exact(xs, n)` | các lô đúng `n` | **bỏ** |
-| `list.windows(xs, n)` | cửa sổ trượt `n` | bỏ nếu list ngắn hơn `n` |
+| `list.chunk(xs, n)` | các lô có `n` phần tử | giữ lô cuối nếu còn dư |
+| `list.chunks_exact(xs, n)` | các lô đúng `n` phần tử | bỏ phần dư |
+| `list.windows(xs, n)` | cửa sổ trượt kích thước `n` | nếu danh sách ngắn hơn `n` thì trả `[]` |
 
-`n = 0` hoặc âm ⇒ trap `VS0501`; `windows` ngắn hơn `n` trả `[]`, không trap.
+Với `chunk` và `chunks_exact`, `n <= 0` là lỗi thời gian chạy. Với `windows`, `n <= 0` cũng là lỗi thời gian chạy; trường hợp danh sách ngắn hơn `n` cho kết quả rỗng.
 
 ```python
 use std/list
@@ -43,21 +102,21 @@ fn main():
     print(list.windows([1, 2], 5))
 ```
 
-## 3. Làm phẳng, khử trùng, đếm
+### 3. Làm phẳng, khử trùng, nối và cắt
 
-- `list.flatten(xss)` làm phẳng **đúng một mức**; phần tử không phải list là `VS0412`.
-- `list.unique(xs)` khử trùng, giữ **thứ tự xuất hiện đầu**.
-- `list.dedup(xs)` chỉ bỏ trùng **liền kề** (giữ thứ tự); khác `unique` khi bản trùng không
-  đứng cạnh nhau.
-- `list.frequency(xs)` đếm số lần, trả map theo thứ tự xuất hiện.
-- `list.concat(a, b)` nối hai list; `list.repeat(xs, n)` lặp cả list (`n = 0` ⇒ `[]`);
-  `list.split_at(xs, i)` trả `[[đầu], [sau]]`, `i` ngoài miền là `VS0501`.
+- `list.flatten(xss)` làm phẳng đúng một mức; phần tử không phải list gây lỗi kiểu.
+- `list.unique(xs)` khử trùng lặp và giữ thứ tự xuất hiện đầu tiên.
+- `list.dedup(xs)` chỉ loại bỏ phần tử trùng liền kề.
+- `list.frequency(xs)` đếm tần suất xuất hiện, trả `map` theo thứ tự xuất hiện đầu tiên.
+- `list.concat(a, b)` nối hai danh sách.
+- `list.repeat(xs, n)` lặp toàn bộ danh sách `n` lần (`n = 0` cho `[]`).
+- `list.split_at(xs, i)` trả `[[đầu], [sau]]`; chỉ số ngoài miền là lỗi thời gian chạy.
 
 ```python
 use std/list
 
 fn main():
-    print(list.flatten([[[1], [2]], [[3]]]))
+    print(list.flatten([[1, 2], [3]]))
     print(list.unique([3, 1, 3, 2, 1]))
     print(list.dedup([1, 1, 2, 2, 1]))
     print(list.frequency(["b", "a", "b"]))
@@ -66,14 +125,14 @@ fn main():
     print(list.split_at([1, 2, 3, 4], 2))
 ```
 
-## 4. Nhóm, phân hoạch, tiền tố, cực trị
+### 4. Nhóm, phân hoạch và quét theo tiền tố
 
-- `list.group_by(xs, f)` nhóm theo khoá; khoá **phải `str`** (khoá `int` bị chối tại `check` — `VS0412`).
-- `list.partition(xs, f)` trả `[[đúng], [sai]]` — **list hai list**, không phải tuple.
-- `take_while`/`drop_while` cắt theo điều kiện **liên tiếp từ đầu** (khác `filter`).
-- `max_by`/`min_by` nhận hàm khoá **so sánh được** (`int`/`float`/`str`/`size`/`duration`/
-  `percent`/`char`/`bytes`/`path`); bool/NaN trap `VS0501`.
-- `sum_by` yêu cầu khoá `int`; khoá `str`/`float` bị chối tại `check` (`VS0412`).
+- `list.group_by(xs, f)` nhóm theo khóa; khóa phải có kiểu `str`.
+- `list.partition(xs, f)` trả `[[thỏa], [không_thỏa]]` (một list gồm hai list).
+- `list.take_while(xs, f)` lấy tiền tố liên tiếp thỏa điều kiện.
+- `list.drop_while(xs, f)` bỏ tiền tố liên tiếp thỏa điều kiện.
+
+`take_while` và `drop_while` khác `filter`: chúng dừng khi gặp phần tử đầu tiên không thỏa điều kiện.
 
 ```python
 use std/list
@@ -83,18 +142,33 @@ fn main():
     print(list.partition([1, 2, 3, 4, 5, 6], x => x % 2 == 0))
     print(list.take_while([1, 2, 9, 1], x => x < 5))
     print(list.drop_while([1, 2, 9, 1], x => x < 5))
+```
+
+### 5. Cực trị và tổng theo khóa
+
+- `list.max_by(xs, f)` / `list.min_by(xs, f)` chọn phần tử theo khóa so sánh được.
+- `list.sum_by(xs, f)` tính tổng theo khóa kiểu `int`.
+
+Khóa của `max_by`/`min_by`/`sort_by` phải thuộc nhóm kiểu có thứ tự so sánh được (`int`, `float`, `str`, `size`, `duration`, `percent`, `char`, `bytes`, `path`). Khóa kiểu `bool`, danh sách, hoặc giá trị không so sánh hợp lệ (như `NaN` đối với ngữ cảnh so sánh số thực) bị chối hoặc gây lỗi theo quy tắc kiểm tra/thi hành của hàm tương ứng.
+
+```python
+use std/list
+
+fn main():
     print(list.max_by(["a", "bb", "ccc"], s => s.len()))
     print(list.min_by(["a", "bb", "ccc"], s => s.len()))
     print(list.max_by([1.5, 3.5, 2.5], x => x))
     print(list.sum_by([10, 20, 30], x => x))
 ```
 
-## 5. Sắp xếp và tìm nhị phân
+### 6. Sắp xếp và tìm kiếm nhị phân
 
-- `list.sort(xs)` sắp tăng; `list.sort_by(xs, f)` theo khoá **`int`/`float`/`str`**;
-  `sort_desc`/`sort_by_desc` giảm. Trộn kiểu khoá (int và float/str) hoặc NaN trap `VS0501`.
-- `list.binary_search(xs, x)` trả `Option[int]`, **không tự kiểm tra đã sort**: list chưa sort
-  có thể trả `None` dù phần tử có mặt — luôn sort trước.
+- `list.sort(xs)` sắp tăng.
+- `list.sort_by(xs, f)` sắp tăng theo khóa.
+- `list.sort_desc(xs)` và `list.sort_by_desc(xs, f)` sắp giảm.
+- `list.binary_search(xs, x)` trả `Option[int]`.
+
+`binary_search` không kiểm tra trước rằng danh sách đã được sắp xếp. Vì vậy, cần sắp xếp trước khi tìm; nếu danh sách chưa có thứ tự phù hợp, kết quả có thể là `None` dù phần tử tồn tại.
 
 ```python
 use std/list
@@ -107,11 +181,12 @@ fn main():
     print(list.binary_search(xs, 4))
 ```
 
-## 6. Thống kê (float)
+### 7. Thống kê trên `list[float]`
 
-- `mean`/`median`/`stdev` nhận **`list[float]`**, trả `float?`; list `int` là `VS0412`.
-- List rỗng trả `None` (không chia 0); `median` tự sắp; `stdev` là độ lệch chuẩn **quần thể**
-  (chia `N`, không phải `N-1`).
+- `list.mean(xs)`, `list.median(xs)`, `list.stdev(xs)` nhận `list[float]` và trả `float?`.
+- Danh sách rỗng cho `None` (không phát sinh chia cho 0).
+- `median` tự sắp xếp dữ liệu khi tính.
+- `stdev` là độ lệch chuẩn quần thể (chia cho `N`).
 
 ```python
 use std/list
@@ -124,41 +199,77 @@ fn main():
     print(list.mean(rong))
 ```
 
-## 7. Lười (`stream`) và bảng chọn nhanh
+## Ví dụ thực hành
 
-`xs.stream()` cho chuỗi lười: `map/filter/take` dừng sớm, chỉ chạy khi `collect/count/first`.
-Dùng stream khi chỉ cần vài phần tử đầu; dùng list eager khi sẽ tái sử dụng kết quả. Chi tiết
-xem [`xu-ly-hieu-nang.md`](xu-ly-hieu-nang.md) §6 và [`phuong-thuc-loi.md`](phuong-thuc-loi.md).
+### Ví dụ 1: Lọc, biến đổi và thu gọn bằng stream
 
-| Nhu cầu | Dùng |
-|---|---|
-| Ghép cặp | `list.zip(a, b)` / `xs.enumerate()` |
-| Chia lô giữ dư | `list.chunk(xs, n)` |
-| Chia lô bỏ dư | `list.chunks_exact(xs, n)` |
-| Cửa sổ trượt | `list.windows(xs, n)` |
-| Phẳng một mức | `list.flatten(xss)` |
-| Khử trùng giữ thứ tự | `list.unique(xs)` |
-| Bỏ trùng liền kề | `list.dedup(xs)` |
-| Đếm tần suất | `list.frequency(xs)` |
-| Nhóm theo khoá `str` | `list.group_by(xs, f)` |
-| Chia đúng/sai | `list.partition(xs, f)` |
-| Cực trị theo khoá | `max_by`/`min_by`/`sum_by` |
-| Tìm nhị phân | sort trước, rồi `list.binary_search` |
-| Thống kê float | `mean`/`median`/`stdev` |
+Khi chỉ cần một phần kết quả, đường ống lười giúp tránh tính toán dư thừa.
 
-Bẫy thường gặp:
+```python
+use std/list
 
-- **`zip` dừng ở list ngắn hơn** và đòi cùng kiểu `T`; trộn `int`/`str` là `VS0412`.
-- **`enumerate` là method** `xs.enumerate()`, không phải `list.enumerate(xs)`.
-- **`chunk` giữ dư, `chunks_exact` bỏ dư**; `n ≤ 0` trap `VS0501` ở cả ba hàm.
-- **`flatten` chỉ một mức** — lồng sâu hơn phải gọi nhiều lần.
-- **`group_by` khoá phải `str`**; khoá `int` trap runtime, không phải lỗi kiểu.
-- **`binary_search` không kiểm thứ tự** — list chưa sort có thể trả `None` dù có phần tử.
-- **`mean/median/stdev` cần `list[float]`**, list `int` là `VS0412`; rỗng trả `None`.
-- **`partition` trả list hai list**, không phải tuple; đừng bóc bằng `(a, b)`.
-- **`max_by`/`min_by`/`sort_by` nhận khoá so sánh được** (`int`/`float`/`str`/…); trộn kiểu
-  khoá hoặc NaN trap `VS0501`.
-- **Lambda điều kiện trả sai kiểu** (`partition/find/any/all/count/take_while/drop_while`)
-  bị chối tại `check` (`VS0412`), không đợi trap.
-- **Khoá `sort_by`/`min_by`/`max_by` sai kiểu** (`bool`, `list`…) bị chối tại `check`.
-- **`sum_by` khoá phải `int`** dù tài liệu API cũ ghi `int|str`; khoá `str`/`float` bị chối tại `check`.
+fn main():
+    let ket_qua = [1, 2, 3, 4, 5, 6].stream().filter(x => x % 2 == 0).map(x => x * 10).take(2).collect()
+    print(ket_qua)
+
+    let dau_tien = [10, 20, 30].stream().skip(1).first()
+    print(dau_tien)
+
+    let dem = [1, 2, 3, 4].stream().filter(x => x > 2).count()
+    print(dem)
+```
+
+### Ví dụ 2: Biến đổi danh sách tức thì cho dữ liệu có cấu trúc
+
+Khi cần nhiều phép tổng hợp trên cùng dữ liệu, cách tiếp cận eager thường rõ ràng hơn.
+
+```python
+use std/list
+
+fn main():
+    let xs = [1, 2, 3, 4, 5, 6]
+    let cap = list.partition(xs, x => x % 2 == 0)
+    print(cap)
+
+    let nhom = list.group_by(["an", "bo", "an", "chi"], s => s)
+    print(nhom)
+
+    let sap = list.sort([5, 1, 3, 7])
+    print(list.binary_search(sap, 3))
+```
+
+### Ví dụ 3: Chuẩn bị dữ liệu số thực trước khi thống kê
+
+Các hàm thống kê yêu cầu `list[float]`, do đó cần chuẩn hóa kiểu dữ liệu trước.
+
+```python
+use std/list
+
+fn main():
+    let xs = [1.0, 2.0, 3.0, 4.0]
+    print(list.mean(xs))
+    print(list.median(xs))
+    print(list.stdev(xs))
+```
+
+## Trường hợp biên và giới hạn
+
+- `zip` dừng ở danh sách ngắn hơn và yêu cầu hai danh sách cùng kiểu phần tử.
+- `chunk`/`chunks_exact`/`windows` coi `n <= 0` là lỗi thời gian chạy; `windows` trả `[]` khi danh sách ngắn hơn `n`.
+- `flatten` chỉ làm phẳng một mức.
+- `unique` khử trùng toàn cục theo lần xuất hiện đầu; `dedup` chỉ khử trùng liền kề.
+- `group_by` yêu cầu khóa kiểu `str`. `sum_by` yêu cầu khóa kiểu `int`. Các hàm này được kiểm tra kiểu tại thời điểm kiểm tra chương trình; khóa sai kiểu sẽ bị chối.
+- `partition` trả list gồm hai list, không phải tuple.
+- `binary_search` không xác minh tính đã sắp xếp của đầu vào; kết quả trên dữ liệu chưa sắp có thể gây hiểu nhầm.
+- `mean`/`median`/`stdev` yêu cầu `list[float]`; danh sách rỗng trả `None`.
+- Với `stream`, các phép trung gian là lười; không có phép thu gọn thì không có tiêu thụ dữ liệu.
+- `collect` và `count` trên `stream` bị chặn khi số phần tử vượt giới hạn kích thước cho phép.
+- `stream` đang bị tiêu thụ lồng nhau (reentry) sẽ bị chối tại thời gian chạy.
+- Lambda truyền cho các hàm như `partition`, `filter`, `any`, `all`, `count`, `take_while`, `drop_while` phải trả `bool`; hàm `filter_map` của `stream` phải trả `Option[T]`.
+
+## Tham chiếu
+
+- [Xử lý danh sách](xu-ly-danh-sach.md)
+- [Phương thức lõi](phuong-thuc-loi.md)
+- [Xử lý hiệu năng](xu-ly-hieu-nang.md)
+- [Thư viện chuẩn](thu-vien-chuan.md)
