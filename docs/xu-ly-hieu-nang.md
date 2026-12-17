@@ -1,23 +1,45 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý hiệu năng thực hành
+# Hiệu năng thực hành trong ViScript
 
-Trang này là kinh nghiệm đo và các đường nhanh **có thật** trong VM ViScript, kèm bẫy O(n²).
-Số đo bên dưới chỉ để so **thứ tự độ lớn** trên một máy (`ps`, i5-1235U, release, VM mặc định
-`--no-cache`), không phải chuẩn tuyệt đối.
+## Mục tiêu
 
-## 1. Đo đúng cách
+Tài liệu này trình bày một khung hướng dẫn thực nghiệm về hiệu năng khi chạy chương trình ViScript trên máy ảo (VM) ở phiên bản v0.8.0. Trọng tâm là ba câu hỏi: (i) đo lường thời gian chạy như thế nào để kết quả có ý nghĩa so sánh, (ii) những thao tác nào có đường thực thi nhanh trên VM, và (iii) những mẫu mã nào tạo ra chi phí bậc hai hoặc nhân bản dữ liệu ngầm.
 
-- VM là mặc định (`--vm` đã gỡ ở `v0.7.0`); `--interp` chậm hơn nhiều lần — đừng so kết quả hai engine rồi kết luận
-  về tốc độ.
-- `--time` chỉ đo phần chạy (bỏ parse/cache/in); wall-clock còn khởi động + I/O.
-- `--no-cache` khi so runtime; cache chỉ bớt parse, **không** bớt thời gian chạy.
-- Chạy lặp ≥5 lần, lấy median; ghim CPU (`taskset -c 2`) nếu cần. Chênh <5% thường là nhiễu.
+Các số liệu trong tài liệu mang tính định tính theo thứ tự độ lớn, dùng để minh hoạ xu hướng; chúng không phải chuẩn tuyệt đối cho mọi môi trường.
 
-## 2. Nối chuỗi: fast-path của VM
+## Phạm vi
 
-VM có fast-op cho `s = s + t` (biến-biến), `s = s + "const"`, `s += …` khi đích trùng vế trái và
-không có writeback: nó `push_str` tại chỗ thay vì cấp chuỗi mới. Vì vậy nối 1 MB trong vòng lặp
-chỉ vài ms trên VM.
+- Đối tượng áp dụng: chương trình ViScript chạy trên VM mặc định của v0.8.0.
+- Các ví dụ sử dụng cú pháp và thư viện chuẩn (`std/str`, `std/list`, `std/map`) hiện có; tài liệu không giả định API ngoài những gì được minh hoạ.
+- Không bàn sâu về tối ưu hoá ở tầng trình biên dịch hay kiến trúc nội bộ; phần "ca quan sát" chỉ nêu kết quả đo được để hỗ trợ quyết định thực hành.
+
+## Mô hình hiệu năng và đo lường
+
+### 1. Phân biệt động cơ thực thi
+
+VM là động cơ mặc định (tuỳ chọn `--vm` đã được loại bỏ từ v0.7.0). Bộ thông dịch (`--interp`) chậm hơn đáng kể. Do đó, không nên so sánh số đo giữa hai động cơ rồi suy ra kết luận về độ nhanh của cùng một đoạn mã.
+
+### 2. Chọn đại lượng đo phù hợp
+
+- `--time` đo phần chạy, không gồm thời gian phân tích cú pháp, nạp bộ nhớ đệm hay chuẩn bị đầu vào. Thời gian tường (wall-clock) còn bao gồm khởi động và I/O.
+- `--no-cache` nên được dùng khi so sánh thời gian chạy; bộ nhớ đệm chỉ làm giảm chi phí phân tích, không làm giảm thời gian thực thi.
+- Nên chạy lặp ít nhất 5 lần và lấy trung vị (median). Khi cần giảm nhiễu do lập lịch CPU, có thể ghim lõi (ví dụ `taskset -c 2`). Chênh lệch dưới 5% thường nằm trong biên nhiễu đo.
+
+### 3. Điều kiện báo cáo số liệu tham chiếu
+
+Các số liệu tham chiếu ở phần sau được ghi nhận trên một máy cấu hình i5-1235U, bản dựng release, VM mặc định với `--no-cache`. Chúng chỉ dùng để so sánh thứ tự độ lớn giữa các mẫu trong cùng điều kiện.
+
+## Kỹ thuật tối ưu hoá thực dụng
+
+### 1. Nối chuỗi: tận dụng đường nhanh của VM
+
+VM có đường thực thi nhanh cho các dạng cập nhật chuỗi tại chỗ khi đích gán trùng với vế trái và không phát sinh ghi ngược (writeback), gồm:
+
+- `s = s + t` (hai biến),
+- `s = s + "hằng"`,
+- `s += ...` (biến hoặc hằng).
+
+Trong các trường hợp này, VM nối trực tiếp vào bộ đệm chuỗi hiện có (`push_str` tại chỗ) thay vì cấp phát một chuỗi mới cho mỗi bước. Vì vậy, nối chuỗi tích luỹ tới khoảng 1 MB trong vòng lặp có thể chỉ mất vài mili-giây trên VM.
 
 ```python
 fn main():
@@ -29,13 +51,15 @@ fn main():
     print(s.len())
 ```
 
-## 3. Bẫy O(n²): nội suy và `str(i)`
+### 2. Tránh mẫu nối chuỗi có độ phức tạp bậc hai
 
-Các dạng sau **không** đi fast-path và cấp chuỗi mới mỗi lần, nên chi phí tăng bậc hai:
+Các dạng sau **không** đi theo đường nhanh nêu trên; mỗi lần lặp cấp phát chuỗi mới, dẫn đến tổng chi phí tăng theo bậc hai theo kích thước dữ liệu tích luỹ:
 
-- `s = "{s}{t}"` (nội suy), `s = s + str(i)`, `s = t + s` (khác thứ tự).
-- Nối qua hàm/capture (giá trị không còn là biến cục bộ đơn giản).
-- Mọi dạng trên khi chạy `--interp`.
+- nội suy chuỗi như `s = "{s}{t}"`;
+- nối với biểu diễn chuỗi của giá trị khác, ví dụ `s = s + str(i)`;
+- đảo thứ tự toán hạng, ví dụ `s = t + s`;
+- nối thông qua hàm hoặc giá trị bị bắt giữ (capture), khi giá trị không còn là biến cục bộ đơn giản;
+- mọi dạng trên khi chạy bằng `--interp`.
 
 ```python
 fn main():
@@ -45,8 +69,7 @@ fn main():
     print(s.len())
 ```
 
-Với dữ liệu lớn, gom vào `list` rồi `str.join` là đường **portable** (chạy tốt trên cả hai
-engine), dù trên VM fast-path nối chuỗi có thể còn nhanh hơn `join`.
+Với dữ liệu lớn, một chiến lược có tính di động là gom các mảnh vào `list` rồi nối một lần bằng `str.join`. Cách này chạy ổn trên cả VM lẫn bộ thông dịch, dù trên VM đường nhanh của phép nối tại chỗ đôi khi vẫn nhanh hơn `join`.
 
 ```python
 use std/str
@@ -58,12 +81,11 @@ fn main():
     print(str.join(xs, ","))
 ```
 
-## 4. List và COW
+### 3. Danh sách và ngữ nghĩa sao chép khi ghi (COW)
 
-- `var xs; xs.push(v)` sửa **tại chỗ**; `let xs; xs.push(v)` trả list mới — bỏ kết quả là mất.
-- `sort`/`insert`/`remove_at` trả list mới; list gốc không đổi (trừ method sửa trên `var`).
-- Nhiều biến cùng trỏ một snapshot lớn rồi `push` lặp sẽ **clone** mỗi lần (COW) — chi phí
-  O(n) mỗi thao tác; đừng làm trong vòng lặp lớn.
+- Với biến `var`, thao tác như `xs.push(v)` cập nhật tại chỗ. Với biến `let`, `xs.push(v)` trả về một danh sách mới; nếu không gán lại kết quả, thay đổi sẽ bị mất.
+- Các thao tác như `sort`, `insert`, `remove_at` trả về danh sách mới; danh sách gốc không đổi (trừ các phương thức cập nhật tại chỗ trên `var`).
+- Khi nhiều biến cùng trỏ tới một ảnh chụp (snapshot) lớn rồi liên tiếp thực hiện thao tác gây ghi, cơ chế COW có thể nhân bản dữ liệu ở mỗi bước, tạo chi phí \(O(n)\) cho từng thao tác. Mẫu này cần tránh trong vòng lặp lớn.
 
 ```python
 use std/list
@@ -74,19 +96,11 @@ fn main():
     print(ys)
 ```
 
-## 5. Map, sort, split: giá thật
+### 4. Bản đồ (map): cập nhật, dựng hàng loạt và thứ tự
 
-- `map.insert` là COW: `m = map.insert(m, k, v)` trong vòng lặp 1e5 vẫn nhanh (~31 ms, VM tối ưu
-  đúng dạng gán lại ô đích), nhưng nhớ **gán lại**; in map theo thứ tự chèn.
-- Dựng map từ nhiều cặp: `map.from_entries(pairs)` một lần O(n), nhanh hơn dạng method
-  `m = m.insert(...)` (COW mỗi vòng). Đo release 20.000 cặp (median 7 lần): **2 ms** so với **16 ms** (~8x).
-- `list.sort` 1e5 `int` ~14 ms; `str.split` 1 MB ~14 ms (đã gồm dựng chuỗi gốc).
-- Vòng `for 0..1e6` rỗng ~24 ms — đừng tối ưu vi mô dưới ngưỡng này.
-- **Ca thật — reserve cho `str.split` (bị loại)**: benchmark `str_transform` (2000 vòng, ghim CPU,
-  median 5 lần): baseline **2,999–3,026 ms**; cấp đúng số phần bằng `Vec::with_capacity(s.split(sep).count())`
-  **2,881 ms** (−4,0%); cấp sẵn 16 chỗ **2,955 ms** (−1,5%); Python 1,35 ms. Dưới ngưỡng **≥5%** nên
-  **không nhận** — với 9 chuỗi ngắn, chi phí cấp `String` cho từng phần lớn hơn realloc của `Vec`.
-  Ghi lại kết quả âm để lần sau không thử lại mù.
+- `map.insert` tuân theo ngữ nghĩa COW. Mẫu cập nhật `m = map.insert(m, k, v)` trong vòng lặp 100000 phần tử vẫn cho thời gian khả quan trên VM (khoảng 31 ms trong điều kiện tham chiếu), nhưng bắt buộc phải gán lại kết quả vào biến đích.
+- Khi dựng bản đồ từ nhiều cặp khoá–giá trị, `map.from_entries(pairs)` thực hiện một lần với chi phí \(O(n)\), thường nhanh hơn cách gọi `m = m.insert(...)` lặp lại (mỗi vòng có chi phí COW). Đo thực nghiệm trên bản dựng release với 20000 cặp (trung vị 7 lần): 2 ms so với 16 ms (xấp xỉ 8 lần).
+- Khi in bản đồ, thứ tự khoá theo thứ tự chèn.
 
 ```python
 use std/map
@@ -98,13 +112,17 @@ fn main():
     print(m.len())
     print(map.get(m, "k999"))
     let n = map.from_entries([("a", 1), ("b", 2), ("a", 3)])
-    print(n)   # {"a": 3, "b": 2} — last-wins, O(n)
+    print(n)   # {"a": 3, "b": 2} — khoá trùng lấy giá trị cuối, O(n)
 ```
 
-## 6. Lười (`stream`) vs eager (`map`/`filter`)
+### 5. Lựa chọn giữa xử lý lười và xử lý tức thì
 
-`list.map`/`filter` chạy hết và tạo list trung gian; `stream().map(...).take(k)` dừng sớm.
-Dùng `stream` khi chỉ cần vài phần tử đầu; dùng eager khi sẽ dùng lại kết quả nhiều lần.
+`list.map` và `list.filter` duyệt toàn bộ dữ liệu và tạo danh sách trung gian. Ngược lại, chuỗi xử lý dạng `stream()` cho phép dừng sớm, ví dụ `zs.stream().map(x => x * x).take(3).collect()` chỉ tính những phần tử cần thiết.
+
+Nguyên tắc lựa chọn:
+
+- dùng `stream` khi chỉ cần một số phần tử đầu;
+- dùng cách xử lý tức thì khi kết quả sẽ được tái sử dụng nhiều lần.
 
 ```python
 fn main():
@@ -114,28 +132,53 @@ fn main():
     print(zs.stream().map(x => x * x).take(3).collect())
 ```
 
-## 7. Bảng số đo tham khảo & khi nào dừng
+## Benchmark và diễn giải kết quả
 
-| Mẫu (release, VM mặc định `--no-cache`) | Thời gian |
-|---|---|
-| nối 1 MB: `s=s+t`, `s=s+const`, `s+=t`, `s+=const` | 2–3 ms |
-| nội suy `s="{s}{t}"` 10k → 20k → 40k | 31 → 148 → ~800 ms (bậc hai) |
-| `s=s+str(i)` 10k → 20k → 40k | 6 → 48 → 178 ms |
-| gom list + `join("")` 1 MB | ~29 ms |
-| `var push` 1e5 / `xs = xs.push` 1e5 | 3 / 4 ms |
-| `map.insert` 1e5 | ~31 ms |
-| `list.sort` 1e5 int | ~14 ms |
-| `for 0..1e6` rỗng | ~24 ms |
-| `str.split` 1 MB | ~14 ms |
-| COW: 2000× `push` từ snapshot 1e5 chung | ~1,9 s (clone mỗi lần) |
+### 1. Bảng số đo tham chiếu
 
-Bẫy và lời khuyên:
+| Mẫu đo (release, VM mặc định, `--no-cache`) | Thời gian quan sát |
+|---|---:|
+| Nối 1 MB: `s = s + t`, `s = s + "hằng"`, `s += t`, `s += "hằng"` | 2–3 ms |
+| Nội suy `s = "{s}{t}"` với 10k → 20k → 40k vòng | 31 → 148 → ~800 ms (tăng bậc hai) |
+| `s = s + str(i)` với 10k → 20k → 40k vòng | 6 → 48 → 178 ms |
+| Gom danh sách + `join("")` cho 1 MB | ~29 ms |
+| `var` + `push` 100000 phần tử / gán lại `xs = xs.push(...)` 100000 phần tử | 3 / 4 ms |
+| `map.insert` 100000 phần tử (gán lại đích) | ~31 ms |
+| `list.sort` 100000 số nguyên | ~14 ms |
+| Vòng `for 0..1e6` rỗng | ~24 ms |
+| `str.split` trên chuỗi 1 MB | ~14 ms |
+| COW: 2000 lần `push` từ snapshot 100000 phần tử dùng chung | ~1,9 s (nhân bản mỗi lần) |
 
-- **Ưu tiên đổi engine/thuật toán trước vi-opt**: `--interp` chậm hơn nhiều lần; O(n²) thắng
-  mọi micro-optimization.
-- **Đừng dùng nội suy trong vòng lặp lớn** để gom chuỗi — dùng `s = s + t`, `s +=` hoặc list +
-  `join`.
-- **`let` + `push` trả list mới** — quên gán là mất; `var` mới sửa tại chỗ.
-- **COW clone ngầm**: giữ snapshot lớn dùng chung rồi sửa lặp là bẫy bộ nhớ/thời gian.
-- **Đo bằng `--time` + median**, đừng tin một lần chạy; cache làm wall đẹp nhưng runtime không đổi.
-- **Tối ưu xong phải giữ stdout byte-y-hệt** và chạy `vis-diff`/test trước khi nhận là nhanh hơn.
+### 2. Diễn giải
+
+- Các mẫu nối chuỗi đi theo đường nhanh cho thấy chi phí gần tuyến tính theo khối lượng dữ liệu trong thí nghiệm này.
+- Các mẫu nội suy hoặc chuyển đổi `str(i)` trong vòng lặp lớn thể hiện xu hướng tăng bậc hai, phù hợp với việc cấp phát chuỗi mới ở mỗi bước.
+- Chi phí của vòng lặp rỗng (khoảng 24 ms cho một triệu vòng) đặt ra một ngưỡng thực dụng: tối ưu vi mô dưới ngưỡng này khó mang lại lợi ích có ý nghĩa thống kê.
+- `map.from_entries` cho thấy lợi ích của thao tác dựng hàng loạt so với cập nhật COW lặp lại khi dữ liệu đầu vào đã có sẵn dưới dạng cặp.
+
+### 3. Ca quan sát: thử tối ưu `str.split` nhưng không đạt ngưỡng chấp nhận
+
+Một thử nghiệm tối ưu hoá cho đường tách chuỗi (`str.split`) được đánh giá bằng kịch bản `str_transform` (2000 vòng, ghim CPU, trung vị 5 lần):
+
+- đường cơ sở: 2.999–3.026 ms;
+- cấp dung lượng đúng bằng `Vec::with_capacity(s.split(sep).count())`: 2.881 ms (−4,0%);
+- cấp sẵn 16 phần tử: 2.955 ms (−1,5%);
+- đối chiếu Python: 1,35 ms.
+
+Mức cải thiện dưới ngưỡng 5% nên không được chấp nhận là tối ưu có ý nghĩa. Với đầu vào gồm 9 chuỗi ngắn, chi phí cấp phát `String` cho từng phần tử chi phối, lớn hơn lợi ích giảm tái cấp phát của bộ chứa. Kết quả âm này được ghi nhận để tránh lặp lại thử nghiệm cùng hướng mà không có giả thuyết mới.
+
+## Trường hợp biên/giới hạn
+
+- **Sai lệch do phương pháp đo**: đo một lần, không ghim CPU, hoặc trộn lẫn thời gian khởi động/I/O có thể dẫn đến kết luận sai. Chỉ nên so sánh khi cùng động cơ, cùng cấu hình và dùng trung vị của nhiều lần chạy.
+- **Nhầm lẫn giữa bộ nhớ đệm và thời gian chạy**: bộ nhớ đệm làm giảm chi phí phân tích, không làm thuật toán chậm trở nên nhanh.
+- **Ngữ nghĩa gán với `let` và `var`**: với kiểu dữ liệu có thao tác trả về giá trị mới (ví dụ danh sách hoặc bản đồ theo ngữ nghĩa COW), việc quên gán lại kết quả sẽ làm mất cập nhật.
+- **Nhân bản ngầm do COW**: giữ chung một snapshot lớn rồi sửa đổi lặp lại trên các biến khác nhau có thể tạo chi phí bộ nhớ và thời gian lớn.
+- **Giới hạn của suy luận từ vi benchmark**: kết quả phụ thuộc phần cứng, dữ liệu đầu vào và phiên bản chạy. Một cải thiện dưới biên nhiễu hoặc dưới ngưỡng ý nghĩa thực hành không nên được xem là tối ưu thành công.
+- **Tính đúng trước tính nhanh**: sau khi thay đổi mã nhằm cải thiện hiệu năng, cần bảo đảm đầu ra chuẩn (stdout) không đổi theo byte và xác nhận bằng kiểm thử/đối chiếu tương ứng.
+
+## Tham chiếu
+
+- [Bắt đầu nhanh](getting-started.md) — cách chạy chương trình và làm quen môi trường.
+- [CLI](cli.md) — các tuỳ chọn dòng lệnh liên quan như `--time`, `--no-cache`, `--interp`.
+- [Hạn chế của ngôn ngữ](han-che-ngon-ngu.md) — các giới hạn ngữ nghĩa và hành vi cần lưu ý khi thiết kế chương trình.
+- [FAQ](faq.md) — các câu hỏi thường gặp khi sử dụng ViScript.
