@@ -13020,3 +13020,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `SPEC:1435` (20 phương thức lõi); không đổi `API-STD`/`API-CODES`/`VBC1`/`vis.lock`/`Value`/deps/`unsafe`.
 - **Cổng**: `./vis-dev gate --fast`, `vis-state-check`, `vis-docs-check`, `web-sync-check`, `report-check --all`,
   fixtures R11 69 ca; báo cáo `R190`.
+
+### VD-932 — Agent 2 chốt sóng `0.10-2`: vá lỗi biên runtime/công cụ/phát hiện từ recon 0.9 (2026-12-18)
+
+- **Bối cảnh**: recon đọc-only 0.9 (session `ses_d7a839bb2ffejZEhxBinjivzrJ`) phát hiện các lỗi biên có thể vá
+  an toàn, không đổi chữ ký/API/ABI/VBC1/SPEC: `str.repeat("", n)` treo với `n` khổng lồ + cast `n as usize` cắt
+  trên wasm32; `csv.encode_records` âm thầm biến giá trị cột sai kiểu thành ô rỗng thay vì `Err(Error)`;
+  `proc.spawn_with` thiếu tag `[proc.spawn.bad-arg]` cho `args` sai kiểu; `sqlite.transaction` nuốt lỗi
+  `db_in_transaction` (và không phát hiện đúng giao dịch lồng do `hop_nhat_fs` bọc Result); nhiều chỗ
+  `i64 → usize` cắt trên 32-bit gây panic/wrap (`list.*`, `csv.column`, `bytes.get`, `list.get`,
+  `stream.take/skip`, command `take`); script PowerShell completion lặp lệnh/gợi ý sai cờ; 9 dòng catalog
+  Tier-1 lọt placeholder tiếng Việt sang en/ja/zh/ko.
+- **Phạm vi `0.10-2`** (không đổi API/format/compiler; không bump/tag/push):
+  1. `ST-1251`: sửa 6 nhóm lỗi runtime trên (`str.repeat`, `csv.encode_records`, tag `proc.spawn_with`,
+     `sqlite.transaction`, `str.repeat`/toàn bộ chuyển đổi `usize` bằng `usize::try_from`, gồm builtin/method/
+     stream/command take); 4 unit test trong `st1245_tests.rs`.
+  2. `ST-1252`: sửa `vis completion powershell` (phân biệt `vis <TAB>` với `vis run <TAB>`, bỏ lặp danh sách
+     lệnh, lọc tiền tố `StartsWith OrdinalIgnoreCase` thay wildcard) + assert trong `help_cli.rs`.
+  3. `ST-1253`: đổi placeholder non-Vi trong 9 mẫu catalog (giữ nguyên cột `vi`) + test audit cấm ký tự
+     tiếng Việt có dấu trong en/ja/zh/ko.
+- **Không làm**: không sửa `docs/SPEC.md` (A0: `:1387`, `:1435`); không đổi bất biến mô hình lỗi 461 =
+  181/64/216, không thêm/xoá hàm std, không bump/tag `0.10.0`, không push.
+- **Cổng**: `./vis-dev gate --fast`, các test đích (`vis-runtime --lib`, `vis-diag`, `cli_it help_cli`,
+  `messages`), `vis-state-check`/`vis-docs-check`/`web-sync-check`/`report-check`; báo cáo `R191`.
