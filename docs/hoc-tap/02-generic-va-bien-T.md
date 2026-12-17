@@ -1,371 +1,339 @@
-# 02 — Hàm generic `fn giu[T]`, chữ `T`, và chuyện “xoá kiểu”
+# Bài 02 — Hàm tổng quát, tham số kiểu `T` và cơ chế xóa kiểu
 
-**Mục tiêu của bài này (1 dòng):** Hiểu vì sao trong thân hàm generic, `T` chưa biết là `int` hay `str`, và việc “xoá kiểu” `erase_gen` gây hậu quả gì.
+## Mục tiêu học tập
 
-## Câu hỏi mở đầu
+Sau khi hoàn thành bài học này, người học có thể:
 
-Bạn có một chiếc hộp quà dùng chung cho cả lớp. Hộp đựng được bút, cũng đựng được thước.
-Trên nắp hộp chỉ ghi: “đồ bên trong: món gì đó”.
-Người nhận chỉ biết đó là bút hay thước khi mở nắp, hoặc khi người gửi nói rõ.
-Hàm generic cũng vậy. Bài này dạy bạn đọc chữ `T` trên nắp hộp, và vì sao trình biên dịch (chương trình dịch mã nguồn sang dạng máy chạy được) từng tẩy nó đi.
-Vậy làm sao thầy chấm biết `T` là kiểu gì khi chưa ai gọi hàm?
+- Giải thích vai trò của tham số kiểu `T` trong khai báo hàm tổng quát (`generic`).
+- Phân biệt "biến giá trị" và "biến kiểu", đồng thời xác định thời điểm `T` được cụ thể hóa.
+- Mô tả cách một kiểu bản ghi có tham số kiểu (ví dụ `Hop[T]`) được dùng với các kiểu cụ thể khác nhau.
+- Phân tích vì sao trong thân hàm tổng quát, trình biên dịch không được giả định `T` là một kiểu cụ thể.
+- Trình bày khái niệm "xóa kiểu" (`erase_gen`) và hệ quả của việc mất thông tin kiểu đối với kiểm tra kiểu tĩnh và phân phát động.
+- Giải thích nguyên nhân một khai báo như `let y: T = v` bị từ chối trong thân hàm tổng quát.
 
-## 1. Generic: một hàm dùng chung cho nhiều kiểu
+## Điều kiện tiên quyết
 
-### Ẩn dụ đời thường
+Người học nên có các kiến thức nền tảng sau:
 
-Một chiếc khuôn bánh hình tròn có thể đúc bánh nhân đậu, nhân dừa, hay nhân thịt.
-Khuôn không quyết định nhân. Người làm bánh quyết định nhân ở mỗi lần đúc.
-Hàm generic cũng là chiếc khuôn: cùng một thân hàm, mỗi lần gọi được “đúc” với một kiểu khác nhau.
+- Cú pháp cơ bản của ViScript: khai báo hàm, biến, lời gọi hàm, lệnh `print`.
+- Khái niệm kiểu dữ liệu cơ bản như `int` và `str`.
+- Nhận thức sơ bộ về bản ghi (kiểu có trường) và trait (giao diện hành vi); bài học sẽ nhắc lại ngắn gọn khi cần.
 
-### Sơ đồ
+## Nội dung cốt lõi
 
-```
-   fn giu[T](x: T) -> T
-        │        │    │
-        │        │    └─ trả về cũng kiểu T
-        │        └────── nhận vào kiểu T
-        └─────────────── T là tên tạm cho kiểu, chưa chốt
+### 1. Hàm tổng quát và tham số kiểu
 
-   gọi giu(1)    ->  T = int  ->  trả 1
-   gọi giu("a")  ->  T = str  ->  trả a
-```
-
-### Bảng đối chiếu
-
-| Đời thường | Trong lập trình |
-|---|---|
-| Khuôn bánh dùng chung | Hàm generic dùng chung cho nhiều kiểu |
-| Nhân bánh chọn mỗi lần đúc | Kiểu `T` chọn mỗi lần gọi hàm |
-| “Bánh nhân gì đó” lúc chưa đúc | `T` chưa chốt trong thân hàm |
-
-### Mã ViScript
+Một hàm tổng quát là hàm được định nghĩa một lần nhưng có thể làm việc với nhiều kiểu dữ liệu. Thay vì viết riêng một hàm cho `int` và một hàm cho `str`, ta khai báo một tham số kiểu.
 
 ```vis
-fn giu[T](x: T) -> T:    # hàm giữ nguyên: nhận kiểu T, trả đúng kiểu T
-    x                    # trả lại chính x, không cộng trừ gì
+fn giu[T](x: T) -> T:    # hàm nhận một giá trị kiểu T và trả về cùng kiểu T
+    x                    # trả lại chính giá trị đầu vào
 
-print(giu(1))            # gọi với số 1 -> T là int -> in: 1
-print(giu("a"))          # gọi với chữ "a" -> T là str -> in: a
+print(giu(1))            # gọi với số nguyên: T được cụ thể hóa thành int, in ra: 1
+print(giu("a"))          # gọi với chuỗi: T được cụ thể hóa thành str, in ra: a
 ```
 
-**Generic** đọc là “gê-nê-ríc”, nghĩa là “dùng chung cho nhiều kiểu”.
-`[T]` sau tên hàm là chỗ khai báo biến kiểu cho hàm này.
-Cùng một hàm, hai lần gọi cho ra hai kiểu kết quả khác nhau.
+Trong khai báo `fn giu[T](x: T) -> T`:
 
-**Tự kiểm tra:** Cùng một hàm `giu`, vì sao lần đầu trả số còn lần sau trả chữ?
+- `[T]` giới thiệu tham số kiểu `T` cho hàm.
+- `x: T` cho biết tham số `x` có kiểu `T`.
+- `-> T` cho biết giá trị trả về cũng có kiểu `T`.
 
-## 2. `T` là biến kiểu, không phải kiểu cụ thể
+Cùng một định nghĩa hàm, nhưng mỗi lời gọi có thể gắn `T` với một kiểu khác nhau. Tính tổng quát nằm ở định nghĩa; tính cụ thể xuất hiện tại điểm gọi.
 
-### Ẩn dụ đời thường
+Sơ đồ quan hệ:
 
-Trên đơn xin việc có dòng “Họ tên: ______”.
-Dòng đó không phải tên của ai cả. Nó là chỗ trống để điền tên thật khi có người nộp đơn.
-`T` cũng là chỗ trống như vậy, nhưng dành cho **tên một kiểu**, không phải tên người.
+```text
+fn giu[T](x: T) -> T
+      │      │    │
+      │      │    └─ kiểu trả về đồng nhất với kiểu tham số
+      │      └────── tham số x có kiểu T
+      └───────────── T là tham số kiểu, chưa được cố định
 
-### Sơ đồ
-
-```
-   biến thường:  [ giá trị ]      ví dụ: x = 7
-   biến kiểu:    [   kiểu  ]      ví dụ: T = int
-
-   T chỉ thành int / str khi có lời gọi thật.
+giu(1)   => T = int => kết quả int
+giu("a") => T = str => kết quả str
 ```
 
-### Bảng đối chiếu
+### 2. `T` là biến kiểu, không phải kiểu cụ thể
 
-| | Biến thường | Biến kiểu `T` |
+Cần phân biệt hai mức:
+
+| Phạm trù | Biến thường | Biến kiểu `T` |
 |---|---|---|
-| Chứa gì | Giá trị: `7`, `"An"` | Kiểu: `int`, `str` |
-| Khi nào có giá trị | Ngay lúc gán | Khi gọi hàm |
-| Ví dụ | `let x = 7` | `giu(1)` khiến `T = int` |
+| Đại diện cho | Giá trị (`7`, `"An"`) | Kiểu (`int`, `str`) |
+| Được xác định khi | Gán giá trị | Có lời gọi hàm cung cấp ngữ cảnh kiểu |
+| Ví dụ | `let x = 7` | `giu(1)` làm cho `T = int` |
 
-### Mã ViScript
-
-```vis
-fn giu[T](x: T) -> T:    # T xuất hiện 3 lần: khai báo, tham số, kiểu trả
-    x                    # thân hàm chỉ biết "x cùng kiểu với kết quả"
-```
-
-Chữ `T` xuất hiện ba lần trong dòng đầu.
-Cả ba lần là cùng một biến kiểu, nên chúng buộc tham số và kết quả phải cùng kiểu.
-Nếu đổi tên thành `U` ở một chỗ, trình biên dịch sẽ hiểu đó là một cái tên khác chưa khai báo, và báo lỗi.
-
-**Tự kiểm tra:** `T` có phải một kiểu cụ thể như `int` không? Nó chỉ thành `int` khi nào?
-
-## 3. Bản ghi có tham số kiểu `Hop[T]`
-
-### Ẩn dụ đời thường
-
-Bạn có một chiếc hộp có một ngăn, trên ngăn dán nhãn “món gì đó”.
-Khi đựng số 7, hộp thành “hộp số”. Khi đựng chữ z, hộp thành “hộp chữ”.
-Chiếc hộp không đổi, chỉ có nhãn ngăn là được điền lúc dùng.
-
-### Sơ đồ
-
-```
-   type Hop[T]:          Hop[int]              Hop[str]
-     gia_tri: T      ┌─────────────┐       ┌─────────────┐
-                     │ gia_tri: 7  │       │ gia_tri: "z"│
-                     └─────────────┘       └─────────────┘
-```
-
-### Mã ViScript
+`T` không đồng nhất với `int`. `T` là một ký hiệu đại diện cho một kiểu sẽ được xác định sau. Trong cùng một chữ ký hàm, các vị trí dùng chung một tên `T` phải chỉ cùng một kiểu. Nếu một vị trí dùng tên khác (ví dụ `U`) mà không khai báo, trình biên dịch sẽ xem đó là tham số kiểu chưa được giới thiệu.
 
 ```vis
-type Hop[T]:                  # kiểu bản ghi Hop, một ngăn kiểu T
-    gia_tri: T                # ngăn tên gia_tri, chứa kiểu T chưa chốt
+fn giu[T](x: T) -> T:    # ba lần xuất hiện của T phải nhất quán với nhau
+    x
+```
 
-fn lay[T](h: Hop[T]) -> T:    # lấy ruột: nhận Hop[T], trả về T
-    h.gia_tri                 # đọc ngăn bằng dấu chấm
+### 3. Kiểu bản ghi có tham số kiểu
 
-let a: Hop[int] = {gia_tri: 7}      # chốt T = int
-let b: Hop[str] = {gia_tri: "z"}    # chốt T = str
+Tham số kiểu không chỉ dùng cho hàm mà còn dùng cho định nghĩa kiểu. Ví dụ một bản ghi có một trường có kiểu chưa cố định:
+
+```vis
+type Hop[T]:                  # bản ghi Hop có một trường kiểu T
+    gia_tri: T                # trường gia_tri mang kiểu T
+
+fn lay[T](h: Hop[T]) -> T:    # nhận Hop[T] và trả về giá trị bên trong
+    h.gia_tri                 # truy cập trường bằng cú pháp dấu chấm
+
+let a: Hop[int] = {gia_tri: 7}      # cụ thể hóa T = int
+let b: Hop[str] = {gia_tri: "z"}    # cụ thể hóa T = str
 print(lay(a))                        # in: 7
 print(lay(b))                        # in: z
 ```
 
-**Bản ghi** (*record*, đọc là “ri-cốt”) là hộp có nhiều ngăn, mỗi ngăn có tên.
-`{gia_tri: 7}` là cách viết nhanh một bản ghi.
-`Hop[int]` đọc là “hộp Hop mà ruột là số nguyên”.
+`Hop[int]` và `Hop[str]` là hai kiểu cụ thể được sinh từ cùng một khuôn `Hop[T]`. Cấu trúc trường giống nhau về hình thức, nhưng kiểu của trường `gia_tri` khác nhau.
 
-**Tự kiểm tra:** `Hop[int]` và `Hop[str]` khác nhau ở chỗ nào?
-
-## 4. Trong thân hàm, `T` chưa chốt
-
-### Ẩn dụ đời thường
-
-Bạn viết đơn xin việc nhưng chưa biết mình sẽ nộp cho công ty nào.
-Trên đơn, dòng “Họ tên” vẫn để trống. Bạn không được tự điền một cái tên bất kỳ rồi coi đó là thật.
-Trong thân hàm generic, thầy chấm cũng đứng ở tình trạng “chưa biết `T` là gì”.
-
-### Sơ đồ
-
-```
-   lúc viết thân hàm          lúc gọi hàm
-   ┌──────────────────┐      ┌──────────────────┐
-   │ T = ?            │      │ cong(1, 2)       │
-   │ a + b            │ ───> │ T = int          │
-   │ (chưa biết kiểu) │      │ 1 + 2 = 3        │
-   └──────────────────┘      └──────────────────┘
+```text
+type Hop[T]           Hop[int]              Hop[str]
+  gia_tri: T      ┌─────────────┐       ┌─────────────┐
+                  │ gia_tri: 7  │       │ gia_tri: "z"│
+                  └─────────────┘       └─────────────┘
 ```
 
-### Mã ViScript
+### 4. Trong thân hàm tổng quát, `T` chưa được cố định
+
+Khi kiểm tra thân hàm tổng quát, trình biên dịch phải lập luận cho mọi kiểu `T` hợp lệ, chứ không được chọn ngẫu nhiên một kiểu cụ thể.
 
 ```vis
-fn cong[T](a: T, b: T) -> T:   # cộng hai thứ cùng kiểu T
-    a + b                       # cộng số thì được; nối chữ cũng có thể
+fn cong[T](a: T, b: T) -> T:   # cộng/ghép hai giá trị cùng kiểu T
+    a + b
 
-print(cong(1, 2))               # gọi với số -> in: 3
+print(cong(1, 2))               # khi gọi với int, biểu thức cho kết quả 3
 ```
 
-Nếu `T = int`, phép `+` là cộng số.
-Nếu `T = str`, phép `+` trong ViScript là nối chữ.
-Thầy chấm đọc thân hàm chưa biết lần gọi đầu là số hay chữ, nên không được tự giả định.
+Quan sát quan trọng:
 
-**Tự kiểm tra:** Khi thầy đọc thân `cong[T]`, `T` đã là `int` chưa? Vì sao thầy không dám chắc `a + b` là cộng số?
+- Nếu `T` là `int`, phép `+` mang ý nghĩa cộng số học.
+- Nếu `T` là `str`, phép `+` trong ViScript mang ý nghĩa nối chuỗi.
 
-## 5. “Xoá kiểu” `erase_gen` là gì?
+Do đó, tại thời điểm kiểm tra định nghĩa `cong[T]`, trình biên dịch chưa đủ căn cứ để kết luận `a + b` là cộng số. Nó chỉ biết `a` và `b` cùng kiểu `T`. Đây là lý do các phép toán trên tham số kiểu đòi hỏi quy tắc kiểu chặt chẽ.
 
-### Ẩn dụ đời thường
+### 5. Cơ chế xóa kiểu (`erase_gen`)
 
-Bạn có một công thức viết bằng bút chì, trong đó chữ “T” là ký hiệu cho “nguyên liệu gì đó”.
-Một người phụ trách lấy cục tẩy, xoá hết chữ “T”, rồi dán lên đó tờ giấy ghi “chưa biết”.
-Công thức vẫn đọc được, nhưng thông tin về nguyên liệu đã mất.
+"Xóa kiểu" là thao tác trong đó trình biên dịch thay tham số kiểu chưa được xử lý đầy đủ bằng một kiểu lỗi nội bộ (ký hiệu `{error}`) trong quá trình kiểm tra. Trong mã nguồn của trình biên dịch ViScript, thao tác này được hiện thực bởi hàm `erase_gen` (`crates/vis-types/src/tyck/mod.rs`).
 
-### Sơ đồ
-
-```
-   trước khi xoá:                 sau khi xoá:
-   a: T, b: T  ->  T      ──>     a: {error}, b: {error}  ->  {error}
-        │                              │
-        └─ còn nhớ T là gì             └─ mất hết manh mối
+```text
+Trước khi xóa:                  Sau khi xóa:
+a: T, b: T -> T          =>     a: {error}, b: {error} -> {error}
+      │                                  │
+      └─ còn thông tin về T              └─ mất thông tin về T
 ```
 
-### Bảng đối chiếu
+Hệ quả trực tiếp:
 
-| Đời thường | Trong mã |
-|---|---|
-| Cục tẩy xoá chữ `T` | Hàm `erase_gen` thay `T` bằng `{error}` |
-| Tờ giấy “chưa biết” dán lên | Nhãn `{error}` xuất hiện trong thân hàm |
-| Công thức mất thông tin nguyên liệu | Thầy mất manh mối để kiểm phép toán trên `T` |
+- Trình biên dịch mất mối liên hệ giữa các vị trí cùng dùng `T`.
+- Các phép toán phụ thuộc vào `T` không còn được kiểm tra theo đúng nghĩa tổng quát.
+- Một số chương trình có thể vẫn được "cho qua" nhờ cơ chế dung nạp lỗi, nhưng thông tin kiểu cần thiết cho các bước sau bị mất.
 
-### Mã ViScript
+Điểm cần phân biệt: xóa kiểu ở đây là việc mất thông tin trong pha kiểm tra kiểu, không phải là việc xóa giá trị lúc chạy chương trình. Giá trị thời gian chạy vẫn tồn tại; thứ bị mất là tri thức kiểu của trình biên dịch.
+
+Về trạng thái hiện hành của v0.8.0: trong thân hàm tổng quát, trình biên dịch giữ lại tham số kiểu `T` thay vì xóa nó. Do đó, các ca phụ thuộc vào thông tin `T` có thể được xử lý đúng hơn so với cách tiếp cận xóa kiểu trước đây.
+
+### 6. Hệ quả khi mất thông tin kiểu: phân phát động thất bại
+
+Khi một giá trị có kiểu tổng quát cần được dùng qua trait đối tượng (`dyn Trait`), hệ thống thời gian chạy cần biết kiểu cụ thể thực tế để chọn đúng phương thức. Nếu thông tin kiểu đã bị xóa ở pha kiểm tra, dữ liệu cần thiết có thể không được gắn đúng.
+
+Ví dụ minh họa:
 
 ```vis
-fn cong[T](a: T, b: T) -> T:   # thân hàm nhìn thấy T
-    a + b                       # trước lát E: erase_gen đã đổi T thành {error}
-```
-
-Trong mã thật, `erase_gen` nằm ở `crates/vis-types/src/tyck/mod.rs:108`.
-Tên đọc là “i-rê-xơ-gien”, nghĩa là “xoá generic”.
-Khi được gọi, nó thay mọi `T` trong thân bằng nhãn `{error}`. Trước lát E (lát việc cuối của Đợt 2), nó được gọi trong thân hàm generic; lát E bỏ các chỗ gọi đó và giữ lại `T`.
-
-Vì sao lại xoá? Trình biên dịch cũ chưa giữ được chữ `T` trong thân hàm.
-Xoá thành `{error}` rồi dựa vào **wildcard** (*đọc là “oai-cắc”, nghĩa là dấu sao cho qua hết*) để chương trình vẫn chạy.
-Cách này cứu nhiều chương trình, nhưng che mất thông tin.
-
-**Tự kiểm tra:** `erase_gen` xoá chữ `T` khỏi chương trình đang chạy, hay chỉ xoá trong đầu thầy chấm?
-
-## 6. Hậu quả: mất “căn cước” của bản ghi
-
-### Ẩn dụ đời thường
-
-Một hộp quà được gửi đi nhưng nhãn tên người nhận bị bong mất.
-Người shipper (đọc là “xíp-pơ”, nghĩa là người giao hàng) vẫn thấy hộp, vẫn biết hộp có đồ, nhưng không biết giao cho ai.
-Máy tính cũng vậy: mất tên kiểu thật thì không biết gọi đúng hàm cho hộp đó.
-
-### Sơ đồ
-
-```
-   type Hop[T]  +  trait Hien (khuôn hành vi, có hàm hien)
-        │
-        v
-   let g = tao_genbin(3)        g là Hop[int], có số 4
-        │
-        ├─ in tĩnh:  Hop(v: 4)        đúng
-        └─ ép dyn Hien: g.hien()      cần biết tên kiểu thật
-                                        │
-                                        └─ trước lát E: mất tên -> VS0501
-```
-
-### Mã ViScript
-
-```vis
-trait Hien:                       # khuôn hành vi: ai có hàm hien() thì in được
+trait Hien:                       # trait yêu cầu phương thức hien()
     fn hien(self) -> str
-type Hop[T]:                      # hộp một ngăn kiểu T
+
+type Hop[T]:                      # bản ghi có tham số kiểu
     v: T
-impl Hien for Hop[int]:           # Hop[int] có sẵn hàm hien để in
+
+impl Hien for Hop[int]:           # cung cấp hiện thực cho Hop[int]
     fn hien(self) -> str:
         "Hop {self.v}"
 
-fn tao_genbin[T](x: T) -> Hop[T]: # nhận T, trả hộp chứa T
-    return {v: x + 1}             # phép cộng chạm T
+fn tao_genbin[T](x: T) -> Hop[T]: # trả về Hop[T] từ giá trị kiểu T
+    return {v: x + 1}             # phép toán chạm vào T
 
 fn main():
-    let g = tao_genbin(3)         # hộp Hop[int], bên trong là 4
-    print(g)                      # in tĩnh: Hop(v: 4) -> đúng
-    let d: dyn Hien = g           # ép sang dạng động
-    print(d.hien())               # trước lát E: chết VS0501, mã thoát 101
+    let g = tao_genbin(3)         # g có kiểu cụ thể Hop[int], giá trị bên trong là 4
+    print(g)                      # in tĩnh: Hop(v: 4)
+    let d: dyn Hien = g           # ép sang đối tượng trait động
+    print(d.hien())               # gọi phương thức qua dyn Hien
 ```
 
-**Trait** đọc là “trây”, nghĩa là khuôn hành vi: kiểu nào muốn được coi là `Hien` thì phải có hàm `hien()`.
-`dyn Hien` đọc là “đai-n”, nghĩa là “chỉ biết hành vi, không cần biết kiểu thật lúc viết code”.
-Nhưng tới lúc chạy, máy vẫn cần **id bản ghi** (*record id*, đọc là “ri-cốt ai-đi”), tức tên kiểu thật của hộp, để tìm đúng hàm `hien`.
+Diễn giải:
 
-Phép `x + 1` chạm `T` đã bị xoá thành `{error}`, nên thầy mất dấu vết để ghi id.
-Hậu quả trước lát E: bản động dừng bằng `VS0501` (lỗi lúc chạy), mã thoát `101`.
-Đó là nợ kiến trúc **#224**, không phải lỗi của người viết chương trình.
+- `trait Hien` khai báo hành vi `hien()`.
+- `impl Hien for Hop[int]` cung cấp cách hiển thị cho `Hop[int]`.
+- `dyn Hien` là giá trị "chỉ biết hành vi Hien", nhưng khi gọi phương thức ở thời gian chạy, hệ thống vẫn cần định danh kiểu thực tế của giá trị bên trong.
 
-Lát E của Đợt 2 (ST-515f/h/i) sửa bằng cách **giữ lại chữ `T`** thay vì xoá.
-Trong repo hiện tại, ca này đã chạy đúng ở cả hai engine (đọc là “en-jin”, nghĩa là bộ máy chạy): test đổi tên thành `ret_gen_binop_dyn_chay`, kỳ vọng `Hop 4` cho bản động và `Hop(v: 4)` cho bản tĩnh.
+Với cách xóa kiểu cũ, phép `x + 1` làm mất dấu vết kiểu cần thiết, dẫn đến lỗi thời gian chạy `VS0501` (mã thoát 101) khi gọi qua `dyn Hien`. Ở phiên bản hiện hành, ca tương ứng được xử lý đúng: in tĩnh cho `Hop(v: 4)` và lời gọi động cho kết quả `Hop 4`.
 
-**Tự kiểm tra:** Thiếu thông tin gì khiến bản động không gọi được hàm `hien()`?
-
-## 7. Ca `let y: T` bị chối `VS0303`
-
-### Ẩn dụ đời thường
-
-Bạn dán nhãn “họ tên người nhận: ______” lên một chiếc hộp mới, rồi gửi đi luôn.
-Người gửi hàng lắc đầu: “Chỗ trống này chưa điền, tôi không nhận.”
-Trong thân hàm generic, `T` cũng còn là chỗ trống, nên không được dùng làm nhãn cho hộp mới.
-
-### Sơ đồ
-
-```
-   fn f[T](v: T) -> int:
-       let y: T = v      <-- T chưa chốt, không được làm nhãn hộp
-            │
-            └─ bị chối VS0303
-```
-
-### Mã ViScript
+### 7. Trường hợp bị từ chối: `let y: T = v`
 
 ```vis
-fn f[T](v: T) -> int:    # hàm generic, T chưa chốt
-    let y: T = v         # sai: dùng T làm nhãn kiểu cho hộp mới
-    1                    # (không chạy tới)
+fn f[T](v: T) -> int:    # hàm tổng quát
+    let y: T = v         # không hợp lệ trong ngữ cảnh này
+    1
 
 fn main():
-    print(f(3))          # gọi thử với 3
+    print(f(3))
 ```
 
-Ca này bị chối bằng `VS0303`.
-Lý do: trong thân hàm generic, `T` chưa được chốt, nên không được đem ra làm nhãn kiểu cho một biến mới.
-Tạm hiểu: “đừng đặt hộp có nhãn chữ trống bên trong ruột hàm”.
+Trình biên dịch từ chối khai báo `let y: T = v` với lỗi `VS0303`. Nguyên nhân là `T` chỉ là tham số kiểu của hàm tổng quát, chưa được cụ thể hóa thành một kiểu có thể dùng làm nhãn kiểu cho biến cục bộ theo cách này. Chữ ký hàm `fn f[T](v: T)` hợp lệ vì nó đang khai báo quan hệ kiểu; còn `let y: T = v` lại đòi hỏi sử dụng `T` như một kiểu đã sẵn sàng trong thân hàm.
 
-**Tự kiểm tra:** Vì sao `let y: T = v` bị chối, trong khi `fn f[T](v: T)` thì hợp lệ?
+### 8. Vì sao không thể xử lý tạm bằng cách "cho qua" mọi phép toán
 
-## 8. Vì sao không giữ `T` ngay từ đầu?
+Việc giữ nguyên `T` trong thân hàm tổng quát đòi hỏi các quy tắc rõ ràng cho nhiều tình huống:
 
-### Ẩn dụ đời thường
-
-Bạn muốn thay ổ khoá cửa chính. Nếu thay luôn cả ổ cửa sau, cửa sổ, cửa ban công trong cùng một buổi, mà chìa mới chưa thử, bạn sẽ không biết cửa nào hỏng nếu có sự cố.
-Sửa từng ổ, thử từng ổ, là cách an toàn.
-
-### Sơ đồ
-
-```
-   giữ T  ->  phép toán trên T phải có luật riêng
-          ->  pattern (mẫu so khớp) chạm T phải có luật riêng
-          ->  kiểm "đã xét hết trường hợp" phải học T
-          ->  nhiều chương trình mẫu có thể từ xanh sang đỏ
-```
-
-### Bảng đối chiếu
-
-| Việc phải sửa | Vì sao |
+| Tình huống | Khó khăn khi `T` chưa cụ thể |
 |---|---|
-| Phép toán trên `T` | `+` với `T` chưa biết là cộng số hay nối chữ |
-| Pattern chạm `T` | Mẫu so khớp cần biết `T` có những dạng nào |
-| Kiểm “đã xét hết” | `match` cần biết đã phủ hết các trường hợp chưa |
-| Đo lại corpus (kho mẫu, học ở Bài 06) | 549 chương trình mẫu có thể đổi kết quả |
+| Phép toán như `a + b` | Cần xác định phép toán nào hợp lệ cho `T` |
+| So khớp mẫu chạm vào giá trị kiểu `T` | Cần biết cấu trúc/biến thể có thể có của `T` |
+| Kiểm tra tính đầy đủ của `match` | Cần biết tập trường hợp nào phải được bao phủ |
+| Tương thích với tập chương trình hiện có | Thay đổi quy tắc kiểu có thể làm một số ca trước đây được chấp nhận chuyển sang bị từ chối |
 
-Vì thế Đợt 2 làm lát E sau cùng, và làm tối thiểu.
-Bài 06 sẽ đo kỹ việc “đổi một chỗ có thể làm nhiều chương trình từ xanh sang đỏ” nguy hiểm thế nào.
+Do đó, cơ chế xóa kiểu từng là một giải pháp tạm thời để giữ khả năng chạy cho một số chương trình, nhưng đánh đổi bằng độ chính xác của thông tin kiểu. Hướng tiếp cận đúng đắn hơn là giữ `T` và hoàn thiện các quy tắc liên quan.
 
-**Tự kiểm tra:** Vì sao không thể vừa giữ `T` vừa gỡ wildcard trong cùng một lần sửa?
+## Ví dụ minh hoạ
 
-## Hay bị hiểu nhầm
+### Ví dụ A — Đồng nhất tham số kiểu trong hàm
 
-1. **“`T` là một kiểu cụ thể như `int`.”** Sai. `T` là tên tạm. Nó chỉ thành `int` hay `str` khi có lời gọi thật.
-2. **“`erase_gen` xoá kiểu khỏi chương trình đang chạy.”** Sai. Nó chỉ xoá trong đầu thầy chấm. Giá trị thật như số `3` vẫn còn nguyên khi chạy.
-3. **“Thân hàm generic bị xoá kiểu thì mọi phép toán đều sai.”** Sai. Chỉ phép toán chạm đúng `T` bị mất thông tin. Phép toán trên kiểu cụ thể như `1 + 2` vẫn được cứu.
+```vis
+fn giu[T](x: T) -> T:
+    x
 
-## Nhớ nhanh 3 ý
-
-```
-┌─ NHỚ NHANH 3 Ý ──────────────────────────────────────────
-│ 1. Generic là khuôn dùng chung; T là tên tạm cho kiểu, chốt ở lời gọi.
-│ 2. Trong thân hàm, T chưa biết nên thầy không được đoán.
-│ 3. erase_gen xoá T thành {error}; mất tên kiểu gây VS0501 khi ép dyn.
-└──────────────────────────────────────────────────────────
+print(giu(1))
+print(giu("a"))
 ```
 
-## Bài tập nhỏ — tự trả lời trước khi xem đáp án
+Kết quả mong đợi:
 
-**Câu 1.** Trong `fn giu[T](x: T) -> T`, chữ `T` xuất hiện mấy lần? `T` có phải là số không?
+```text
+1
+a
+```
 
-**Câu 2.** Vì sao thầy chấm không dám chắc `a + b` trong thân `fn cong[T](a: T, b: T) -> T` là cộng số?
+Điểm quan sát: cùng một hàm, cùng một thân hàm, nhưng kiểu cụ thể được xác định bởi từng lời gọi.
 
-**Câu 3.** Ca `tao_genbin` in tĩnh đúng nhưng ép sang `dyn` lại chết `VS0501` (trước lát E). Thiếu thông tin gì khiến máy chết?
+### Ví dụ B — Bản ghi có tham số kiểu
 
-### Đáp án
+```vis
+type Hop[T]:
+    gia_tri: T
 
-**Đáp án 1.** Ba lần: trong `[T]`, trong `(x: T)`, và trong `-> T`. Không, `T` là tên tạm cho một kiểu chưa chốt.
+fn lay[T](h: Hop[T]) -> T:
+    h.gia_tri
 
-**Đáp án 2.** Vì `T` chưa chốt là `int` hay `str`. Cộng số và nối chữ là hai hành động khác nhau, thầy không được đoán thay người viết.
+let a: Hop[int] = {gia_tri: 7}
+let b: Hop[str] = {gia_tri: "z"}
+print(lay(a))
+print(lay(b))
+```
 
-**Đáp án 3.** Thiếu id bản ghi, tức tên kiểu thật của hộp. Phép `x + 1` chạm `T` đã bị xoá, nên thầy không ghi được id để máy gọi đúng hàm in. Lát E giữ lại `T` để vá chỗ này.
+Kết quả mong đợi:
 
-## Phần này dùng ở đâu trong dự án ViScript thật
+```text
+7
+z
+```
 
-- `test/sem/generic/danh-tinh-hai-kieu.vis` — hàm `giu[T]` ở đầu bài, in `1` rồi `a`.
-- `test/sem/generic/cong-int.vis` — hàm `cong[T]` cộng hai thứ, gọi với số và in `3`.
-- `test/sem/generic/gen-trong-ham.vis` — kiểu `Hop[T]` và hàm `lay[T]` lấy trường ra.
-- `crates/vis-types/src/tyck/mod.rs:108` — hàm `erase_gen`, định nghĩa việc xoá `T` thành `{error}`.
-- `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs:162` — `ret_gen_binop_dyn_chay`, ca neo hành vi sau lát E.
-- `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs:176` — `ret_let_t_vs0303`, ca `let y: T` bị chối.
+Điểm quan sát: `Hop[T]` là một khuôn kiểu; `Hop[int]` và `Hop[str]` là các thể hiện cụ thể.
 
-Hiểu `T` và việc xoá kiểu rồi, bài sau gặp một ô trống nhẹ nhàng hơn nhiều: ô `Ok` bị bỏ trống khi dùng `Err`.
+### Ví dụ C — Phép toán trong ngữ cảnh tổng quát
+
+```vis
+fn cong[T](a: T, b: T) -> T:
+    a + b
+
+print(cong(1, 2))
+```
+
+Kết quả mong đợi:
+
+```text
+3
+```
+
+Điểm quan sát: lời gọi cụ thể cho phép xác định `T = int`; tuy nhiên, khi chỉ nhìn định nghĩa, trình biên dịch không được mặc định `T` là `int`.
+
+### Ví dụ D — Dùng giá trị tổng quát qua trait động
+
+```vis
+trait Hien:
+    fn hien(self) -> str
+
+type Hop[T]:
+    v: T
+
+impl Hien for Hop[int]:
+    fn hien(self) -> str:
+        "Hop {self.v}"
+
+fn tao_genbin[T](x: T) -> Hop[T]:
+    return {v: x + 1}
+
+fn main():
+    let g = tao_genbin(3)
+    print(g)
+    let d: dyn Hien = g
+    print(d.hien())
+```
+
+Kết quả mong đợi:
+
+```text
+Hop(v: 4)
+Hop 4
+```
+
+Điểm quan sát: ca này đòi hỏi thông tin kiểu được bảo toàn đủ để hỗ trợ cả in tĩnh và gọi phương thức qua `dyn Hien`.
+
+## Bài tập/kiểm chứng
+
+### Bài tập 1
+
+Trong khai báo `fn giu[T](x: T) -> T`, tham số kiểu `T` xuất hiện bao nhiêu lần và mỗi lần mang vai trò gì?
+
+**Gợi ý đáp án:** `T` xuất hiện ba lần: (1) khai báo tham số kiểu của hàm, (2) kiểu của tham số `x`, (3) kiểu của giá trị trả về. `T` không phải giá trị số; nó là ký hiệu cho một kiểu.
+
+### Bài tập 2
+
+Vì sao trình biên dịch không thể khẳng định `a + b` trong `fn cong[T](a: T, b: T) -> T` là phép cộng số học khi mới chỉ kiểm tra định nghĩa hàm?
+
+**Gợi ý đáp án:** Vì `T` chưa được cụ thể hóa. Nếu `T` là `int` thì `+` là cộng số học; nếu `T` là `str` thì `+` là nối chuỗi. Trình biên dịch phải tuân theo thông tin kiểu đã biết, không được suy đoán.
+
+### Bài tập 3
+
+Trong ví dụ `tao_genbin`, vì sao việc ép sang `dyn Hien` có thể thất bại nếu thông tin kiểu bị xóa?
+
+**Gợi ý đáp án:** Vì lời gọi động cần định danh kiểu thực tế của giá trị để chọn phương thức `hien()` phù hợp. Khi thông tin `T` bị xóa trong pha kiểm tra, chuỗi thông tin cần thiết có thể bị đứt, dẫn đến lỗi thời gian chạy.
+
+### Bài tập 4
+
+Giải thích vì sao `fn f[T](v: T)` hợp lệ, nhưng `let y: T = v` trong thân hàm lại bị từ chối.
+
+**Gợi ý đáp án:** Chữ ký hàm đang khai báo quan hệ tổng quát giữa tham số và kiểu. Ngược lại, `let y: T = v` sử dụng `T` như một kiểu cục bộ đã xác định trong ngữ cảnh mà `T` chưa được cụ thể hóa, nên bị trình biên dịch từ chối (`VS0303`).
+
+### Kiểm chứng trong kho mã
+
+Có thể đối chiếu các ca minh họa với các tệp sau trong kho mã ViScript:
+
+- `test/sem/generic/danh-tinh-hai-kieu.vis`
+- `test/sem/generic/cong-int.vis`
+- `test/sem/generic/gen-trong-ham.vis`
+- `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs` (các ca kiểm chứng hành vi liên quan đến `dyn` và `let y: T`)
+
+## Tham chiếu
+
+- Tệp bài học nguồn: `docs/hoc-tap/02-generic-va-bien-T.md`
+- Đặc tả từ vựng/ngữ pháp ViScript: `docs/SPEC-lex.md`
+- Hiện thực xóa kiểu trong trình kiểm tra kiểu: `crates/vis-types/src/tyck/mod.rs` (hàm `erase_gen`)
+- Ví dụ ngữ nghĩa generic:
+  - `test/sem/generic/danh-tinh-hai-kieu.vis`
+  - `test/sem/generic/cong-int.vis`
+  - `test/sem/generic/gen-trong-ham.vis`
+- Kiểm thử hành vi liên quan:
+  - `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs`
