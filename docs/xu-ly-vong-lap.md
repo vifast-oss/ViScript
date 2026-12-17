@@ -217,6 +217,6 @@ fn main():
 
 - [Xử lý danh sách](xu-ly-danh-sach.md)
 - [Xử lý kiểu và `match`](xu-ly-kieu-va-match.md)
-- [Hàm, mô-đun và xử lý lỗi](ham-mo-dun-va-loi.md)
-- [Các tính năng nổi bật](tinh-nang-noi-bat.md)
+- [Hàm, mô-đun và xử lý lỗi](xu-ly-ham.md)
+- [Các tính năng nổi bật](../web/server/static/guide/tour.html)
 - [Đặc tả từ vựng và cú pháp](SPEC-lex.md)

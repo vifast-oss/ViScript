@@ -51,10 +51,10 @@
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
-<h1>Học theo từng bài: 23 bài thực hành ViScript</h1>
+<h1>Học theo từng bài - 23 bài chạy được ngay</h1>
 <p>Trang này là lộ trình tự học có cấu trúc cho ViScript 0.8.0. Mỗi bài giới thiệu một hoặc hai khái niệm mới, đồng thời tái sử dụng các khái niệm đã học ở bài trước. Toàn bộ mã nguồn của bài đều có thể chạy trực tiếp trên trình duyệt thông qua playground, không cần cài đặt môi trường.</p>
 
-<h2>Mục tiêu học tập</h2>
+<p class="section-lead"><strong>Mục tiêu học tập</strong></p>
 <p>Sau khi hoàn thành lộ trình, người học có thể:</p>
 <ul>
   <li>Đọc và viết các chương trình ViScript cơ bản: biến, hàm, điều kiện, vòng lặp, danh sách, chuỗi và bản ghi.</li>
@@ -63,7 +63,7 @@
   <li>Tự kiểm chứng chương trình bằng cách đối chiếu kết quả thực thi với kết quả mong đợi của từng bài.</li>
 </ul>
 
-<h2>Cách sử dụng tour</h2>
+<p class="section-lead"><strong>Cách sử dụng tour</strong></p>
 <ol>
   <li>Đọc mục tiêu và mô tả khái niệm của bài để biết bài đang tập trung vào điều gì.</li>
   <li>Quan sát mã nguồn trong khung bài học (được nạp nguyên văn từ bài học tương ứng).</li>
@@ -72,7 +72,7 @@
   <li>Nếu có lỗi, tra cứu trang <a href="./common-errors">Lỗi thường gặp</a>; khi cần thử nghiệm nhanh, có thể sửa trực tiếp mã trong playground và chạy lại.</li>
 </ol>
 
-<h2>Nguyên tắc tự kiểm chứng</h2>
+<p class="section-lead"><strong>Nguyên tắc tự kiểm chứng</strong></p>
 <ul>
   <li><strong>Đối chiếu đầu ra:</strong> một bài được xem là hoàn thành khi các chuỗi ghi ở mục <q>Kết quả mong đợi</q> xuất hiện trong khung stdout.</li>
   <li><strong>Kiểm chứng bằng thay đổi nhỏ:</strong> sau khi chạy được, hãy sửa một giá trị, một điều kiện hoặc một tên biến rồi chạy lại để quan sát ảnh hưởng.</li>
@@ -80,7 +80,7 @@
   <li><strong>Ưu tiên quan sát thực nghiệm:</strong> kết luận về hành vi của chương trình nên dựa trên kết quả chạy thực tế, không chỉ dựa trên đọc mã.</li>
 </ul>
 
-<h2>Lộ trình 23 bài</h2>
+<p class="section-lead"><strong>Lộ trình 23 bài</strong></p>
 <p>Lộ trình đi từ cú pháp cơ bản đến các mô hình lập trình có cấu trúc hơn. Mức độ được ghi theo thang 1/5 đến 5/5 để người học ước lượng độ khó tương đối.</p>
 <h2>Bài 1 - Xin chào (cấp độ 1/5)</h2>
 <p><strong>Khái niệm trọng tâm:</strong> xuất dữ liệu ra màn hình bằng <code>print</code>. Đây là chương trình tối thiểu gồm một câu lệnh, không có biến hay hàm, dùng để xác nhận môi trường thực thi hoạt động đúng.</p>
@@ -88,7 +88,7 @@
 <p>Kết quả mong đợi: <code>Xin chào, ViScript!</code>.</p>
 <p><a href="../playground?lesson=xin-chao">Chạy bài này trên playground</a></p>
 
-<h2>Bài 2 - Biến đổi được: <code>var</code>, <code>const</code> và vòng lặp khoảng (cấp độ 1/5)</h2>
+<h2>Bài 2 - Biến đổi được: var, const và vòng lặp khoảng (cấp độ 1/5)</h2>
 <p><strong>Khái niệm trọng tâm:</strong> phân biệt <code>var</code> (cho phép gán lại) và <code>let</code> (không gán lại), khai báo hằng <code>const</code> với kiểu tường minh, và duyệt khoảng bằng <code>for</code>. Phạm vi <code>0..4</code> không bao gồm cận trên 4, trong khi <code>0..=3</code> bao gồm cả 3.</p>
 <div class="pg-embed" data-lesson="var-vong-lap"></div>
 <p>Kết quả mong đợi: <code>tổng 0..4: 6</code>, <code>tổng 0..=3: 6</code>, <code>đếm ngược: 3</code>, <code>phí trái: 30000</code>.</p>
@@ -172,19 +172,19 @@
 <p>Kết quả mong đợi: <code>An: 9 điểm (giỏi)</code>, <code>Em: 8 điểm (khá)</code>.</p>
 <p><a href="../playground?lesson=bao-cao-lop">Chạy bài này trên playground</a></p>
 
-<h2>Bài 16 - Bản ghi và cập nhật <code>with</code> (cấp độ 3/5)</h2>
+<h2>Bài 16 - Bản ghi và cập nhật with (cấp độ 3/5)</h2>
 <p><strong>Khái niệm trọng tâm:</strong> định nghĩa bản ghi ba trường, khởi tạo bằng cú pháp <code>{...}</code>, tính toán bằng hàm và tạo bản sao có cập nhật một trường bằng <code>with</code> mà không làm thay đổi bản gốc. Bài cũng minh họa so sánh bằng nhau giữa hai bản ghi và bí danh kiểu <code>type Id = int</code>.</p>
 <div class="pg-embed" data-lesson="ban-ghi-with"></div>
 <p>Kết quả mong đợi: <code>Áo thun: 120 x 3 = 360</code>, <code>Áo thun: 120 x 5 = 600</code>, <code>bản gốc còn 3 chiếc</code>.</p>
 <p><a href="../playground?lesson=ban-ghi-with">Chạy bài này trên playground</a></p>
 
-<h2>Bài 17 - Lỗi có kiểm soát bằng <code>Result</code> (cấp độ 3/5)</h2>
+<h2>Bài 17 - Lỗi có kiểm soát bằng Result (cấp độ 3/5)</h2>
 <p><strong>Khái niệm trọng tâm:</strong> biểu diễn lỗi có kiểm soát bằng <code>Result[T, E]</code> với hai nhánh <code>Ok</code> và <code>Err</code>. Bài minh họa xử lý tường minh bằng <code>match</code> và lan truyền lỗi bằng toán tử <code>?</code> (chỉ dùng trong hàm cũng trả <code>Result</code>).</p>
 <div class="pg-embed" data-lesson="ket-qua-result"></div>
 <p>Kết quả mong đợi: <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = không chia được cho 0 (tử số = 7)</code>.</p>
 <p><a href="../playground?lesson=ket-qua-result">Chạy bài này trên playground</a></p>
 
-<h2>Bài 18 - Enum và <code>match</code> có điều kiện (cấp độ 4/5)</h2>
+<h2>Bài 18 - Enum và match có điều kiện (cấp độ 4/5)</h2>
 <p><strong>Khái niệm trọng tâm:</strong> định nghĩa enum có variant mang dữ liệu (một variant có hai trường), tính toán bằng <code>match</code>, dùng guard <code>if</code> trong nhánh <code>match</code>, gộp nhánh bằng or-pattern và dùng nhánh mặc định <code>_</code> khi <code>match</code> trên số nguyên.</p>
 <div class="pg-embed" data-lesson="enum-match"></div>
 <p>Kết quả mong đợi: <code>12.56</code>, <code>tròn lớn (r=20)</code>, <code>vuông 4 x 4</code>, <code>rỗng</code>.</p>
@@ -196,25 +196,25 @@
 <p>Kết quả mong đợi: <code>nhân với factor=3: [3, 6, 9, 12, 15, 18]</code>, <code>tổng (reduce + lambda): 21</code>, <code>tần suất An=3, Bình=2, Chi=1</code>.</p>
 <p><a href="../playground?lesson=closure-ham-bac-cao">Chạy bài này trên playground</a></p>
 
-<h2>Bài 20 - Bất đồng bộ với <code>spawn</code>/<code>await</code> (cấp độ 4/5)</h2>
+<h2>Bài 20 - Bất đồng bộ với async/await (cấp độ 4/5)</h2>
 <p><strong>Khái niệm trọng tâm:</strong> tạo tác vụ bằng <code>spawn</code> và chờ kết quả bằng <code>await</code>. Ví dụ là tính toán thuần (không có I/O) để người học quan sát luồng giá trị đi qua tác vụ và thứ tự chạy hợp tác theo FIFO.</p>
 <div class="pg-embed" data-lesson="bat-dong-bo-async"></div>
 <p>Kết quả mong đợi: <code>đã tạo 2 tác vụ</code>, <code>kết quả t1 = 10</code>, <code>tổng = 30</code>.</p>
 <p><a href="../playground?lesson=bat-dong-bo-async">Chạy bài này trên playground</a></p>
 
-<h2>Bài 21 - Trait và <code>impl</code> (cấp độ 5/5)</h2>
+<h2>Bài 21 - Trait và impl (cấp độ 5/5)</h2>
 <p><strong>Khái niệm trọng tâm:</strong> khai báo trait có một phương thức, cho hai kiểu khác nhau cùng cài trait bằng <code>impl Trait for Type</code> và cùng <code>derives Show</code>. Bài minh họa gọi phương thức qua từng biến cụ thể và qua hàm nhận giá trị cụ thể.</p>
 <div class="pg-embed" data-lesson="trait-impl"></div>
 <p>Kết quả mong đợi: <code>An được 9 điểm</code>, <code>Lan dạy môn Toán</code>, <code>Học sinh: An được 9 điểm</code>.</p>
 <p><a href="../playground?lesson=trait-impl">Chạy bài này trên playground</a></p>
 
-<h2>Bài 22 - Đa hình động với <code>dyn Trait</code> (cấp độ 5/5)</h2>
+<h2>Bài 22 - Đa hình động với dyn Trait (cấp độ 5/5)</h2>
 <p><strong>Khái niệm trọng tâm:</strong> dùng danh sách <code>list[dyn Showable]</code> để chứa nhiều kiểu khác nhau cùng thoả một trait. Vòng lặp gọi chung <code>render()</code> mà không phân biệt kiểu cụ thể, và hàm nhận <code>dyn Showable</code> thay cho các hàm riêng theo từng kiểu.</p>
 <div class="pg-embed" data-lesson="dyn-trait"></div>
 <p>Kết quả mong đợi: <code>An được 9 điểm</code>, <code>Lan dạy môn Toán</code>, <code>Giới thiệu: An được 9 điểm</code>, <code>sĩ số nhóm: 2</code>.</p>
 <p><a href="../playground?lesson=dyn-trait">Chạy bài này trên playground</a></p>
 
-<h2>Bài 23 - Kênh <code>chan</code> giữa các tác vụ (cấp độ 5/5)</h2>
+<h2>Bài 23 - Kênh chan giữa các tác vụ (cấp độ 5/5)</h2>
 <p><strong>Khái niệm trọng tâm:</strong> giao tiếp giữa các tác vụ bằng kênh có bộ đệm. Task <code>produce</code> gửi ba giá trị qua <code>chan[int](4)</code> rồi gọi <code>close()</code>; chương trình chính nhận theo FIFO bằng <code>recv()</code> và cộng dồn cho đến khi nhận <code>None</code>.</p>
 <div class="pg-embed" data-lesson="kenh-chan"></div>
 <p>Kết quả mong đợi: <code>nhận 10</code>, <code>đã nhận 3 giá trị, tổng = 60</code>.</p>

@@ -49,6 +49,7 @@ Bảng sau tóm lược các tương ứng thường gặp. Các dòng có dấu
 Trong Go, tên nhập từ gói thường được dùng trực tiếp theo quy ước của gói. Trong ViScript, `use ./lib` tạo ràng buộc theo tên mô-đun mặc định; do đó lời gọi cần viết `lib.gap(...)`. Nếu muốn gọi tên trần, cần khai báo nhập tường minh bằng `from ./lib use gap`.
 
 ```python
+# doc-smoke: skip
 use ./lib
 
 fn main():

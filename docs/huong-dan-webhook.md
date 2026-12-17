@@ -56,7 +56,7 @@ type KQ derives Json:
     ok: bool
     ms: int
 
-fn tra_hook(body: str):
+fn tra_hook(body: str) -> map[str, Error]:
     match json.decode(body):
         Ok(v):
             let ts = match json.get_path_str(v, "ts"):

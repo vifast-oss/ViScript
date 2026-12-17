@@ -73,7 +73,7 @@ Quyết định được **chấp thuận** (`ACCEPTED`) và đã được chố
 
 - `VD-898` — quyết định chấp thuận ADR-028 / chốt phạm vi `ST-874` (2026-12-15).
 - `VD-892` §Pha 4B — hạng mục `ST-874` (Streaming I/O).
-- `VD-897` / [`ADR-027`](ADR-027-user-selectable-scheduler.md) — nền tảng streaming phía host.
+- `VD-897` / [`ADR-027`](ADR-027-fs-raw-procout-csprng-windows.md) — nền tảng streaming phía host.
 - [`ADR-024`](ADR-024-grouped-use-and-pub-test.md) — quy ước `use std/...` và tổ chức mô-đun liên quan.
 - `agent/API-STD.txt` — danh mục API chuẩn (cập nhật 427/27 sau `VD-898`).
 - `crates/vis-cli/tests/stdlib_it/st874_stream_io.rs` — kiểm chứng tích hợp cho `ST-874`.

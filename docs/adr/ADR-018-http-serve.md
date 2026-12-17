@@ -114,8 +114,8 @@ Bản gốc ghi lại trình tự công việc sau khi A0 duyệt: `[ST-726a]` `
 - `VD-766` (thi công `ST-732a/b`, thêm `http.resp`, cập nhật `API-STD` `409 → 412`)
 - `agent/KE-HOACH-v0.5-v1.0.md:58,116`
 - Bài học `#25` (trần header)
-- [ADR-008](ADR-008-time-utc-lexical-order.md) (dải UTC chỉ liên quan ví dụ)
-- [ADR-016](ADR-016-proc-exit.md) (`proc.exit`)
+- [ADR-008](ADR-008-stdlib-v13-time-crypto.md) (dải UTC chỉ liên quan ví dụ)
+- [ADR-016](ADR-016-proc-pid-exit.md) (`proc.exit`)
 - [ADR-034](ADR-034-http-keep-alive-chunked.md) (keep-alive + chunked từ 0.8)
 - [`web/server/static/content/examples/http-server-thu-cong.vis`](../../web/server/static/content/examples/http-server-thu-cong.vis)
 - [`web/server/static/content/examples/http-server.vis`](../../web/server/static/content/examples/http-server.vis)

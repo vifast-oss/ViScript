@@ -55,13 +55,13 @@
 <p><strong>Mục tiêu.</strong> Tài liệu này hướng dẫn người đọc chạy chương trình ViScript đầu tiên trực tiếp trên trình duyệt, quan sát kết quả thực thi và nhận biết các giới hạn của môi trường web. Đây là bản web của tài liệu &quot;Bắt đầu nhanh với ViScript&quot;; điểm khác biệt cốt lõi là <strong>không cần cài đặt</strong> trên máy.</p>
 <p><strong>Phạm vi.</strong> Các ví dụ trên trang được thực thi cục bộ trong trình duyệt của người dùng, không gửi mã nguồn lên máy chủ. Nội dung phù hợp với ViScript 0.8.0 ở mức nhập môn.</p>
 
-<h2>1. Điều kiện tiên quyết</h2>
+<p class="section-lead"><strong>1. Điều kiện tiên quyết</strong></p>
 <ul>
 <li>Một trình duyệt web hiện đại có hỗ trợ JavaScript và WebAssembly.</li>
 <li>Không cần cài đặt công cụ, không cần tài khoản, không cần cấu hình đường dẫn (<code>PATH</code>).</li>
 </ul>
 
-<h2>2. Bước 1 — Chạy chương trình đầu tiên</h2>
+<h2>1. Chương trình đầu tiên (30 giây)</h2>
 <p><strong>Thao tác.</strong> Đọc đoạn mã trong khung dưới đây, sau đó bấm nút <strong>▶</strong> để thực thi:</p>
 <div class="pg-embed" data-title="Thử ngay trên trang này"><template class="pg-source">let name = "ViScript"
 print("Xin chào, {name}!")
@@ -76,7 +76,7 @@ print("Xin chào, {name}!")
 <p><strong>Thử nghiệm thêm.</strong> Thay chuỗi <code>ViScript</code> trong dòng <code>let name = ...</code> bằng tên của bạn, rồi chạy lại để xác nhận cơ chế nội suy hoạt động với giá trị mới.</p>
 <blockquote><p>Trang này chỉ cung cấp các ví dụ ngắn. Muốn gõ từng dòng và giữ trạng thái giữa các lượt, mở <a href="../playground#repl">REPL ở cuối Sân chơi</a> (bản web tương ứng với <code>vis repl</code> trên máy thật). Muốn chỉnh sửa toàn bộ chương trình rồi chạy, dùng ô soạn thảo ở <a href="../playground">Sân chơi</a>.</p></blockquote>
 
-<h2>3. Bước 2 — Định nghĩa và gọi hàm</h2>
+<h2>2. Thêm một hàm nhỏ</h2>
 <p><strong>Thao tác.</strong> Chạy ví dụ sau. Lưu ý quy tắc: biểu thức cuối cùng trong thân hàm là giá trị trả về, không cần từ khóa <code>return</code>.</p>
 <div class="pg-embed" data-title="Hàm đầu tiên của bạn"><template class="pg-source">fn square(x: int) -> int:
     x * x
@@ -88,14 +88,14 @@ print(square(7))
 <p><strong>Quan sát.</strong> Hàm <code>square</code> nhận một tham số kiểu <code>int</code>, trả về <code>int</code>, và thân hàm chỉ gồm một biểu thức <code>x * x</code>. Giá trị của biểu thức này chính là kết quả hàm trả về.</p>
 <p>Muốn học tiếp theo lộ trình có sẵn, hãy mở <a href="./tour">Học từng bài</a>: 23 bài chạy được ngay, từ <code>print</code> đầu tiên tới dyn Trait và kênh chan ở bài cuối.</p>
 
-<h2>4. Bước 3 — Đọc kết quả thực thi</h2>
+<h2>3. Đọc kết quả chạy</h2>
 <p>Trang Chơi/Chạy code tách đầu ra thành ba vùng, mỗi vùng có ý nghĩa riêng:</p>
 <table><thead><tr><th>Khung</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>Dữ liệu chương trình xuất ra qua <code>print</code>.</td></tr><tr><td><strong>stderr / chẩn đoán</strong></td><td>Thông báo lỗi cú pháp, lỗi kiểu hoặc lỗi lúc chạy; thường có dạng <code>Dòng X, cột Y: error VSxxxx: …</code>.</td></tr><tr><td><strong>exit</strong></td><td>Mã thoát của chương trình, kèm thời gian chạy.</td></tr></tbody></table>
 <p>Các mã thoát thường gặp:</p>
 <table><thead><tr><th>Mã</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>0</code></td><td>Chương trình kết thúc bình thường.</td></tr><tr><td><code>1</code></td><td><code>main</code> trả <code>Result.Err</code> (lỗi dự kiến do chương trình tự báo cáo).</td></tr><tr><td><code>2</code></td><td>Lỗi cú pháp/kiểu trước khi chạy, hoặc chương trình dùng tính năng mà bản web không hỗ trợ (<code>VS0604</code>).</td></tr><tr><td><code>101</code></td><td>Lỗi bẫy (trap) lúc chạy: <code>assert</code> thất bại, chia cho 0, chỉ số ngoài phạm vi, tràn <code>i64</code>, hoặc vượt ngân sách.</td></tr></tbody></table>
 <p>Bảng đầy đủ và cách xử lý từng lỗi phổ biến được trình bày tại trang <a href="./common-errors">Lỗi thường gặp</a>.</p>
 
-<h2>5. Giới hạn của môi trường web</h2>
+<h2>4. Giới hạn của bản web - biết trước để khỏi ngạc nhiên</h2>
 <p>Môi trường trên trang này là một bản thu hẹp của ViScript, chạy trong tab trình duyệt. Người học cần lưu ý các giới hạn sau để tránh hiểu nhầm kết quả:</p>
 <ul>
 <li><strong>Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu.</strong> Các mô-đun <code>std.fs</code>, <code>std.net</code>, <code>std.proc</code>, <code>std.sqlite</code> bị từ chối (thường báo <code>VS0604</code>). Dữ liệu của các bài học được đặt sẵn trong bộ nhớ.</li>
@@ -106,7 +106,7 @@ print(square(7))
 </ul>
 <p>Khi muốn chạy tệp thật, dùng thư viện chuẩn đầy đủ hoặc tạo dự án, hãy cài <code>visup</code> trên máy thật theo tài liệu gốc. Phần cài đặt máy được lược bỏ ở trang web này có chủ ý.</p>
 
-<h2>6. Bước tiếp theo</h2>
+<h2>5. Học tiếp</h2>
 <ul>
 <li><strong><a href="./tour">Học từng bài</a></strong>: 23 bài có thứ tự, mỗi bài chạy được ngay bằng một thao tác.</li>
 <li><strong><a href="./reference">Tra cứu</a></strong>: bản tóm lược cú pháp để đối chiếu nhanh khi đang viết mã.</li>

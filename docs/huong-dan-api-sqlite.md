@@ -104,7 +104,7 @@ type Note derives Json:
 type Loi derives Json:
     error: str
 
-fn loi(status: int, msg: str):
+fn loi(status: int, msg: str) -> map[str, Error]:
     http.json(status, Loi(error: msg))
 
 fn main():

@@ -115,7 +115,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 | `vis explain <VSxxxx>` | Giải thích mã chẩn đoán. |
 | `vis --help` | Hiển thị trợ giúp (stdout, exit 0). |
 
-## 6. Quy ước mã thoát
+## 6. Quy ước Mã thoát
 
 | Mã | Ý nghĩa vận hành |
 |---:|---|

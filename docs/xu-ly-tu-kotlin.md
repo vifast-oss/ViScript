@@ -220,4 +220,4 @@ Quy trình chuyển đổi dưới đây ưu tiên tính đúng đắn ngữ ngh
 - [Bất đồng bộ](xu-ly-bat-dong-bo.md)
 - [Xử lý danh sách](xu-ly-danh-sach.md)
 - [Xử lý map và set](xu-ly-map-va-set.md)
-- [Hàm và lambda](xu-ly-ham-va-lambda.md)
+- [Hàm và lambda](xu-ly-ham.md)

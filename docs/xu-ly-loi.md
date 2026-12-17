@@ -269,6 +269,5 @@ Khuyến nghị thực dụng:
 ## Tham chiếu
 
 - [Chẩn đoán đa ngôn ngữ (`vi/en/ja/zh/ko`)](chan-doan-da-ngu.md)
-- [Bộ công cụ và lệnh `vis`](bo-cong-cu.md)
-- [Tính năng ngôn ngữ](tinh-nang-ngon-ngu.md)
-- [Từ điển thuật ngữ Việt–Anh–Nhật](tu-dien-thuat-ngu.md)
+- [Bộ công cụ và lệnh `vis`](cli.md)
+- [Tính năng ngôn ngữ](SPEC.md)

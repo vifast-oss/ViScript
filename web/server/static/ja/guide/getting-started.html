@@ -54,17 +54,17 @@
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
-<h1>ウェブ環境で ViScript を始める</h1>
+<h1>ウェブではじめる</h1>
 <p><strong>目的。</strong>本ガイドは、ブラウザ上で ViScript プログラムを実行するための最小限かつ検証可能な手順を示します。ローカルのツールチェーンを導入する前に、言語の基本的な挙動を確認したい読者の入口となることを意図しています。</p>
 <p><strong>範囲。</strong>本ページの例はブラウザ内でローカルに実行されます。インストールは不要であり、プログラムのソースコードがサーバーへ送信されることはありません。</p>
 
-<h2>1. 前提条件</h2>
+<p class="section-lead"><strong>1. 前提条件</strong></p>
 <ul>
 <li>現行のウェブブラウザが利用できれば十分です。</li>
 <li>本ページの演習にあたり、ローカルインストール、アカウント作成、プロジェクト設定は不要です。</li>
 </ul>
 
-<h2>2. 手順：最初のプログラム</h2>
+<h2>1. 最初のプログラム（30秒）</h2>
 <p>以下のプログラムを確認し、埋め込みエディタ内の<strong>▶</strong>ボタンを押して実行してください。</p>
 <div class="pg-embed" data-title="ここで試す"><template class="pg-source">let name = "ViScript"
 print("こんにちは、{name}！")
@@ -79,7 +79,7 @@ print("こんにちは、{name}！")
 <p><strong>確認手順。</strong><code>let name = ...</code> の <code>"ViScript"</code> を自分の名前に変更して再実行し、出力が対応して変化することを確認してください。</p>
 <blockquote><p>本ページは短い自己完結型の例で構成されています。1 行ずつ入力し、入力間で状態を保持したまま対話的に試す場合は、<a href="../playground#repl">プレイグラウンド下部の REPL</a>（<code>vis repl</code> のウェブ版）を利用してください。プログラム全体を編集して実行する場合は、<a href="../playground">プレイグラウンド</a>のエディタを使用してください。</p></blockquote>
 
-<h2>3. 手順：小さな関数の定義</h2>
+<h2>2. 小さな関数を足す</h2>
 <p>ViScript では、関数本体の最後の式が戻り値となります。この形式では明示的な <code>return</code> 文は不要です。</p>
 <div class="pg-embed" data-title="最初の関数"><template class="pg-source">fn square(x: int) -> int:
     x * x
@@ -90,14 +90,14 @@ print(square(7))
 <pre class="code"><code>49</code></pre>
 <p>体系的な順序で学習を進めるには、<a href="./tour">ツアー</a>に進んでください。ブラウザで実行できる 23 のレッスンが用意されており、最初の <code>print</code> から、後続の話題である <code>dyn Trait</code> や <code>chan</code> チャネルまで段階的に扱います。</p>
 
-<h2>4. 実行結果の解釈</h2>
+<h2>3. 実行結果の読み方</h2>
 <p>プレイグラウンドは実行結果を 3 つのペインに分けて報告します。</p>
 <table><thead><tr><th>ペイン</th><th>意味</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>プログラムが <code>print</code> によって出力した内容</td></tr><tr><td><strong>stderr / 診断</strong></td><td>構文エラー、型エラー、実行時エラー。通常は <code>行X、列Y: error VSxxxx: …</code> の形式で表示されます</td></tr><tr><td><strong>exit</strong></td><td>プログラムの終了コード（実行時間を含む）</td></tr></tbody></table>
 <p>代表的な終了コード：</p>
 <table><thead><tr><th>コード</th><th>意味</th></tr></thead><tbody><tr><td><code>0</code></td><td>正常終了</td></tr><tr><td><code>1</code></td><td><code>main</code> が <code>Result.Err</code> を返した（プログラムが報告した想定内のエラー）</td></tr><tr><td><code>2</code></td><td>実行前の構文／型エラー、またはウェブ版で利用できない機能の要求（<code>VS0604</code>）</td></tr><tr><td><code>101</code></td><td>実行時トラップ：<code>assert</code> の失敗、ゼロ除算、範囲外インデックス、<code>i64</code> オーバーフロー、または実行予算の超過</td></tr></tbody></table>
 <p>完全な一覧と対処方法については、<a href="./common-errors">よくあるエラー</a>を参照してください。</p>
 
-<h2>5. ウェブ環境の制約</h2>
+<h2>4. Web版の制限 - 驚かないために</h2>
 <p>ブラウザ上の実行環境は、学習と観察のために意図的に縮小されています。以下の制約が適用されます。</p>
 <ul>
 <li><strong>ファイルシステム、ネットワーク、外部プロセス、データベースは利用できません。</strong><code>std.fs</code>、<code>std.net</code>、<code>std.proc</code>、<code>std.sqlite</code> などの API は利用できず、通常は <code>VS0604</code> として拒否されます。ツアーおよびガイドの例は、メモリ内のデータのみを扱います。</li>
@@ -108,7 +108,7 @@ print(square(7))
 </ul>
 <p>ローカルのファイルを実行したい場合、標準ライブラリを完全に利用したい場合、またはプロジェクトを作成したい場合は、プロジェクトのドキュメントに従って対応機種に <code>visup</code> を導入してください。機種固有のセットアップ手順は、本ウェブガイドの範囲外です。</p>
 
-<h2>6. 次の手順</h2>
+<h2>5. 学びを続ける</h2>
 <ul>
 <li><a href="./tour"><strong>ツアー</strong></a>：順序付けられた 23 のレッスンです。各レッスンは 1 回の操作で実行できます。</li>
 <li><a href="./reference"><strong>リファレンス</strong></a>：コード記述時に参照できる簡潔な構文リファレンスです。</li>

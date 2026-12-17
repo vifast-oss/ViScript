@@ -321,7 +321,7 @@ vis explain --list --json
 - `--lang all` prints five lines for a single code; with `--list` it prints five sections (`# vi` / `# en` / `# ja` / `# zh` / `# ko`). `--json` does not support `all` (to preserve the single-record machine-readable contract).
 - `--long` (for a single code, not with `--list`) adds **Cause** and **Fix** in the selected language; `--json` adds `cause` and `fix`. All 59 codes in the catalog currently have long descriptions (counted dynamically by `vis explain --list`); a code outside the catalog is treated as incorrect usage (exit code `2`). This is a code catalog, not a substitute for program diagnostics.
 - `--search <keyword>` filters the 59 codes by code or description text across all five languages (case-insensitive). No match produces no output and exits with code `0` (or `{"codes":[]}` for `--json`). `--lang all` prints five sections. `--search` cannot be combined with a code argument, `--list`, or `--long` (exit code `2`).
-- Program diagnostics (`vis check` / `vis run`) use `--lang` / `VIS_LANG` / `[diagnostics] lang` for message templates that have localized `MsgId` coverage; variants without a localized template fall back to the short catalog sentence in non-Vietnamese languages, while `vi` preserves the original message. See [Multilingual diagnostics](chan-doan-da-ngu.md) for scope details.
+- Program diagnostics (`vis check` / `vis run`) use `--lang` / `VIS_LANG` / `[diagnostics] lang` for message templates that have localized `MsgId` coverage; variants without a localized template fall back to the short catalog sentence in non-Vietnamese languages, while `vi` preserves the original message. See [Multilingual diagnostics](../chan-doan-da-ngu.md) for scope details.
 
 ## 15. Exit codes
 

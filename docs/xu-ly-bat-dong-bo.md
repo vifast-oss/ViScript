@@ -222,6 +222,6 @@ Do không có cú pháp chuyên biệt, người viết chương trình nên t�
 ## Tham chiếu
 
 - [Xử lý HTTP](xu-ly-http.md)
-- [Thư viện chuẩn](stdlib.md)
+- [Thư viện chuẩn](thu-vien-chuan.md)
 - [Bắt đầu nhanh](getting-started.md)
 - [CLI](cli.md)

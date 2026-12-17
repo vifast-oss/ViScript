@@ -50,7 +50,7 @@ type NguoiDung derives Json:
     ten: str
     tuoi: int
 
-fn loi(status: int, field: str, msg: str):
+fn loi(status: int, field: str, msg: str) -> map[str, Error]:
     http.json(status, Loi(error: msg, field: field))
 
 fn main():

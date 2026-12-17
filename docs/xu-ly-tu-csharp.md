@@ -221,4 +221,4 @@ fn main():
 - [Map và Set](xu-ly-map-va-set.md)
 - [Bất đồng bộ](xu-ly-bat-dong-bo.md)
 - [Thư viện chuẩn](thu-vien-chuan.md)
-- [Tổng quan cú pháp và ngữ nghĩa](tong-quan-cu-phap.md)
+- [Tổng quan cú pháp và ngữ nghĩa](SPEC.md)

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-927`, 2026-12-16). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-929`, 2026-12-17). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **917** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **918** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -931,3 +931,4 @@
 | VD-926 | Chốt sóng cứng hoá hậu `v0.7.0` ST-993..1166 (R185): 172 ID / 185 commit ST, siết đúng đắn-bảo-mật-IO có trần/HTTP/TOML/LSP/gói/chẩn đoán, cổng `gate --fast` + `vis-diff 100k lech=0` (Agent 2, 2026-12-16) | đã chốt | 12868 |
 | VD-927 | Định hướng `v0.8.0`: bản sạch nợ và chín công thái học trước `1.0` (Agent 0, 2026-12-16) | đã chốt | 12910 |
 | VD-928 | A0 chốt 2026-12-16: **không làm `vis migrate`** và **bỏ qua tương thích 0.7** | đã chốt | 12954 |
+| VD-929 | A0 (antigravity-planner) chốt kế hoạch thực thi hậu `v0.8.0` (đích `v0.9.0`) và sửa cổng tài liệu/sổ (2026-12-17) | đã chốt | 12961 |

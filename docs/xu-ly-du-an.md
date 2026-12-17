@@ -208,6 +208,7 @@ fn main():
 Các dạng khai báo nhập hợp lệ tiêu biểu:
 
 ```python
+# doc-smoke: skip
 use ./lib                 # gọi qua lib.greeting()
 use ./lib as l            # gọi qua l.greeting()
 use ./lib/sub             # namespace là sub

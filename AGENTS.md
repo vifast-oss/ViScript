@@ -84,7 +84,9 @@ Mục tiêu: **tối ưu 50% chi phí token** và giữ thông lượng máy 24/
    - Giữ trần cứng `crates/vis-cli/tests ≤ 15` và tổng số tệp `.rs` cấp 1 trong toàn workspace (`crates/*/tests/`) `≤ 40`.
    - **Mọi ca test tích hợp mới bắt buộc đặt vào thư mục con `tests/<domain>/` + khai `#[path]` trong aggregator cấp 1 đã có**; cấm tạo tệp `.rs` cấp 1 mới trừ khi bắt buộc cách ly process đo tài nguyên (như `worker_leak_it.rs`) kèm lý do rõ ở đầu tệp và được Agent 0 duyệt (hoặc gộp 1 binary cũ tương ứng).
 
-## 7. Cơ chế Subagent Cặp đôi Beam + Iceman (`VD-511`)
+## 7. Cơ chế Subagent Cặp đôi Beam + Iceman (`VD-511`, cập nhật fallback `VD-929`)
+
+> **Fallback 2026-12-17 (`VD-929`)**: **cấm dùng `opencode-go/iceman-contributor-free`** (lỗi, chủ dự án đã huỷ); provider `opencode-go` hiện không còn `muse-ember-1.1-free` và chỉ còn `opencode-go/subq-savant-1.4-free` là model free dùng được. Khi đó: task cơ học (sửa docs/link/checker, tách tệp thường) do phiên chính tự làm; task kiến trúc/nhạy cảm (`vis-core::parse`, di trú `vis-host-native`, tách `vis-vm`/`fast_ops`/`fast_exec`) giao **1–2 subagent đọc-only `subq-savant-1.4-free`** khảo sát call-site/rủi ro biên, **phiên chính đóng vai đối chiếu độc lập thứ 2** bằng A/B + `vis-diff 100k` + bộ test biên R185; không nhân bản 2 subagent cùng model cùng prompt chỉ để đủ số lượng. Các quy định cặp đôi/Beam/Iceman dưới đây giữ làm lịch sử khi provider hồi phục đủ model.
 
 Mỗi **task tối ưu hiệu năng / kiến trúc** trong một sóng dùng **2 subagent free khác loại**, chạy song song, chỉ đọc:
 

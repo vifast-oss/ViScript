@@ -279,5 +279,5 @@ Mọi hàm dưới đây là hàm thuần (pure): trả về danh sách mới v�
 - [Xử lý vòng lặp](xu-ly-vong-lap.md) — vòng lặp, `range`, và ngữ nghĩa snapshot.
 - [Xử lý map và set](xu-ly-map-va-set.md) — hướng dẫn chuyên sâu cho ánh xạ và tập hợp.
 - [Xử lý biến đổi dãy](xu-ly-bien-doi-day.md) — các phép biến đổi dãy nâng cao.
-- [Thư viện chuẩn](stdlib.md) — tổng quan mô-đun chuẩn.
-- [Tra cứu hàm và module](tra-cuu-ham-module.md) — tra cứu nhanh chữ ký hàm và mô-đun.
+- [Thư viện chuẩn](thu-vien-chuan.md) — tổng quan mô-đun chuẩn.
+- [Tra cứu hàm và module](../web/server/static/guide/reference.html) — tra cứu nhanh chữ ký hàm và mô-đun.
