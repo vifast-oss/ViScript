@@ -219,4 +219,4 @@ Trong ví dụ cuối, `\w+` không nhận ký tự `é` vì lớp `\w` của `s
 ## Tham chiếu
 
 - Mô-đun chuẩn: `std.regex`.
-- Tài liệu liên quan: [Xu ly chuoi](xu-ly-chuoi.md), [Xu ly loi](xu-ly-loi.md), [Thu vien chuan](../stdlib.md).
+- Tài liệu liên quan: [Xử lý chuỗi](xu-ly-chuoi.md), [Xử lý lỗi](xu-ly-loi.md), [Thư viện chuẩn](thu-vien-chuan.md).

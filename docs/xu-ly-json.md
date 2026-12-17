@@ -238,8 +238,8 @@ Bảng chọn nhanh theo mục đích sử dụng:
 
 ## Tham chiếu
 
-- Danh sách hàm `std.json` (29 hàm):
-  - Mã hoá/giải mã: `encode`, `encode_pretty`, `encode_lines`, `decode`, `decode_lines`.
+- Danh sách hàm `std.json` (30 hàm):
+  - Mã hoá/giải mã: `encode`, `encode_pretty`, `encode_lines`, `decode`, `decode_lines`, `decode_lines_stream`.
   - Bóc kiểu từ `Json`: `as_int`, `as_float`, `as_bool`, `as_str`, `as_list`, `as_map`, `is_null`.
   - Dot-path (đọc): `get_path`, `get_path_int`, `get_path_float`, `get_path_bool`, `get_path_str`, `get_path_list`, `get_path_map`.
   - Dot-path (ghi/xoá): `set_path`, `remove_path`.
