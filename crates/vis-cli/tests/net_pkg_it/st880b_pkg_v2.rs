@@ -209,6 +209,14 @@ fn sparse_cuc_bo_keygen_pack_publish_add_vendor_remove_gc() {
             }
         }
     }
+    // Windows không mở thư mục bằng File::open để chỉnh mtime: bỏ marker để rơi khỏi grace 60s
+    // và vẫn kiểm đúng nhánh gc gói mồ côi.
+    #[cfg(not(unix))]
+    if let Ok(rd) = std::fs::read_dir(&store) {
+        for e in rd.flatten() {
+            let _ = std::fs::remove_file(e.path().join(".vis-tree.sha256"));
+        }
+    }
     let (c, o, e) = vis_env(
         &app,
         &["pkg", "gc", "--root", app.to_str().unwrap()],
@@ -955,10 +963,11 @@ fn st889_alias_trung_sua_toml_va_entry_bi_tu_choi() {
     assert_eq!(c, 2, "alias trùng phải bị từ chối: {e}");
     assert!(e.contains("trùng"), "{e}");
 
+    let r_toml = r.replace('\\', "\\\\").replace('"', "\\\"");
     ghi(
         &app.join("vis.toml"),
         &format!(
-            "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies] # chú thích\naa = {{\n  version = \"^1.0.0\",\n  registry = \"{r}\"\n}}\n"
+            "[package]\nname = \"app\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n\n[dependencies] # chú thích\naa = {{\n  version = \"^1.0.0\",\n  registry = \"{r_toml}\"\n}}\n"
         ),
     );
     let src1 = doc(&app.join("vis.toml"));
