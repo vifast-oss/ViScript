@@ -19,6 +19,8 @@
 //! - `--format viterm` ⇒ mọi đầu ra trên stdout là khung JSON Lines `vish-term/1`
 //!   (`vish_term::ViTermFramed`), kể cả chẩn đoán (`diag`), mở bằng `hello` và đóng bằng `bye`.
 //! - Mọi ghi văn bản đi qua `vish-term`; module này không tự phát SGR/CSI.
+mod than;
+use than::*;
 
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::process::ExitCode;
@@ -38,17 +40,6 @@ use vis_core::limits::REPL_MAX_PENDING_BYTES as MAX_PENDING_BYTES;
 
 /// **ST-1064** — trần tệp `:load` (16 MiB, cùng trần nạp nguồn CLI/loader).
 use vis_core::limits::REPL_MAX_LOAD_BYTES as MAX_LOAD_BYTES;
-
-/// **ST-1064** — đọc tệp `:load` có trần: từ chối FIFO/không phải tệp thường trước khi mở,
-/// đọc handle `take(max+1)`, UTF-8 giữ nguyên thông điệp chuẩn thư viện.
-fn doc_tep_load(path: &str) -> io::Result<String> {
-    // **ST-1172**: helper fsio chung (O_NONBLOCK + kiểm handle + trần), giữ thông điệp cũ.
-    vis_core::host::fsio::doc_chuoi_thuong_co_tran(
-        std::path::Path::new(path),
-        MAX_LOAD_BYTES as u64,
-        false,
-    )
-}
 
 /// Định dạng đầu ra của `vis repl`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -109,18 +100,6 @@ struct Phien {
     env: Option<std::collections::HashMap<String, vis_core::Value>>,
 }
 
-fn help() -> Vec<&'static str> {
-    vec![
-        ":help          trợ giúp",
-        ":type <expr>   in kiểu tĩnh của biểu thức",
-        ":doc <tên>     in chữ ký std/builtin/method (vd :doc str.split, :doc map.entries)",
-        ":env           liệt kê tên + kiểu tĩnh của phiên",
-        ":load <tệp>    nộp cả tệp như một khối (không in giá trị cuối)",
-        ":reset         xoá trạng thái phiên",
-        ":quit          thoát",
-    ]
-}
-
 /// Nạp + kiểm kiểu bản nháp; lỗi trả về dưới dạng sự kiện (không tự in).
 fn nap_va_kiem(src: &str) -> Result<(modules::Loaded, vis_types::CheckOutput), Vec<SuKien>> {
     let loaded = match modules::load_full_stdin(src, true, false) {
@@ -163,18 +142,6 @@ fn nap_va_kiem(src: &str) -> Result<(modules::Loaded, vis_types::CheckOutput), V
             .collect());
     }
     Ok((loaded, checked))
-}
-
-fn su_kien_loi_runtime(d: &Diagnostic) -> SuKien {
-    SuKien::ChanDoan(ChanDoan {
-        path: None,
-        line: d.line,
-        col: d.col,
-        code: d.code.short.to_string(),
-        message: d.message.clone(),
-        msg_id: d.msg_id,
-        args: d.args.clone(),
-    })
 }
 
 /// **ST-824** — trạng thái gom khối từ buffer chờ (lexer quyết, không tự đếm tay).
@@ -224,14 +191,6 @@ fn phan_tich_khoi(pending: &str, dang_trong_khoi: bool) -> TrangThaiKhoi {
         do_sau,
         chuoi_nhieu_dong,
         trong_khoi,
-    }
-}
-
-/// **ST-824** — in giá trị biểu thức: chuỗi bọc nháy kép, còn lại `Value::show()`.
-fn hien_gia_tri(v: &vis_core::Value) -> String {
-    match v {
-        vis_core::Value::Str(s) => format!("{s:?}"),
-        other => other.show(),
     }
 }
 
@@ -778,28 +737,6 @@ pub fn run_with<R: BufRead, W: Write, E: Write>(
     }
     ra.ket_thuc()?;
     Ok(ma)
-}
-
-fn usage_text() -> &'static str {
-    "dùng: vis repl [--lang vi|en|ja|zh|ko] [--format text|viterm]"
-}
-
-/// **ST-1216** — ngôn ngữ mặc định: `VIS_LANG` > `[diagnostics] lang` trong `vis.toml`
-/// (parent-walk từ cwd) > `vi`; `--lang` trên CLI thắng vòng này.
-fn lang_mac_dinh() -> Lang {
-    if let Some(l) = std::env::var("VIS_LANG").ok().and_then(|v| Lang::parse(&v)) {
-        return l;
-    }
-    vis_pkg::pkg::vis_toml::doc_vis_toml(std::path::Path::new("."))
-        .ok()
-        .flatten()
-        .and_then(|(_, t)| t.diag_lang.as_deref().and_then(Lang::parse))
-        .unwrap_or(Lang::Vi)
-}
-
-fn usage() -> ExitCode {
-    eprintln!("{}", usage_text());
-    ExitCode::from(2)
 }
 
 /// In dùng cho `vis repl --help` (stdout, exit 0); public vì `lib.rs` cũng xuất module repl.

@@ -13,8 +13,11 @@
 //! **ST-309 (kiểm toán bảo mật)**: gốc `cap` cũng được mở **không theo symlink ở mọi thành phần**
 //! (`mo_goc`), không chỉ thành phần cuối — đổi một thư mục cha của gốc thành symlink sau khi khởi
 //! động không còn mở sang cây khác.
-
 #![cfg(unix)]
+
+#[path = "mo/than.rs"]
+mod than;
+use than::*;
 
 use std::collections::VecDeque;
 use std::ffi::{OsStr, OsString};
@@ -30,11 +33,6 @@ use vis_core::host::DAU_QUYEN;
 
 use crate::ngoai_stream::{doc_tep_tu_file, MAX_DOC_FS};
 use crate::quyen::{Quyen, QuyenCap};
-
-/// **ST-300m1** — `io::Error` từ errno **theo nền** (không hardcode số của Linux).
-fn loi_os(e: rustix::io::Errno) -> io::Error {
-    io::Error::from_raw_os_error(e.raw_os_error())
-}
 
 /// Chuẩn hoá **từ vựng**: bỏ `.`, gộp `//`, xử lý `..` bằng `PathBuf::pop` (không chạm đĩa).
 /// Trả đường dẫn **tuyệt đối** (mọi caller đã ghép `goc`).
@@ -120,24 +118,6 @@ pub(crate) fn goc_va_tuong_doi(
         ));
     }
     Err(format!("{DAU_QUYEN}[quyền] thiếu `cap[Dir]` cho `{p}`"))
-}
-
-/// Thành phần `Normal` của `rel`; từ chối rỗng/`..`/tuyệt đối (phòng thủ sau `strip_prefix`).
-fn thanh(rel: &Path) -> io::Result<Vec<&OsStr>> {
-    let mut v = Vec::new();
-    for c in rel.components() {
-        match c {
-            Component::Normal(x) => v.push(x),
-            Component::CurDir => {}
-            Component::RootDir | Component::ParentDir | Component::Prefix(_) => {
-                return Err(loi_os(rustix::io::Errno::INVAL));
-            }
-        }
-    }
-    if v.is_empty() {
-        return Err(loi_os(rustix::io::Errno::ISDIR)); // EISDIR
-    }
-    Ok(v)
 }
 
 /// **ST-310c** — mở gốc `cap` an toàn; công khai cho `vis-plugin-host` dùng lại (một nguồn
@@ -503,20 +483,6 @@ pub(crate) fn chep(goc_a: &Path, a: &Path, goc_b: &Path, b: &Path) -> io::Result
 // ⇒ không còn cửa sổ "đổi tên/symlink giữa kiểm và dùng". **0 `unsafe`**, cùng nguồn `openat2`
 // (R9) với đường đọc/ghi đã có.
 // ===========================================================================
-
-/// Lỗi **dữ liệu** (không phải vi phạm quyền) cho metadata — `FsGuard` ghép tiền tố host cũ.
-fn loi_data(msg: &'static str) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidData, msg)
-}
-
-fn kiem_tep_thuong(fd: &OwnedFd) -> io::Result<()> {
-    let st = fs::fstat(fd).map_err(io::Error::from)?;
-    if fs::FileType::from_raw_mode(st.st_mode).is_file() {
-        Ok(())
-    } else {
-        Err(loi_data("không phải tệp thường"))
-    }
-}
 
 /// Mở thư mục cho các thành phần `ds` (đã phân giải, không symlink) dưới `goc`.
 fn mo_thu_muc_theo(goc: &Path, ds: &[OsString]) -> io::Result<OwnedFd> {

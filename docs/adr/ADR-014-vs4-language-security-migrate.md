@@ -13,7 +13,7 @@ Bản ghi quyết định kiến trúc này xác lập định hướng phát tr
 
 Khảo sát mã nguồn `v1.4.1` cho thấy sáu nhóm vấn đề/khoản nợ kỹ thuật có vị trí đích danh trong cây mã, liên quan trực tiếp đến mục tiêu VS4:
 
-1. **`#33` (mặc định `--strict-caps`)**: tại [`crates/vis-cli/src/cli/run_cmd.rs:336`](../../crates/vis-cli/src/cli/run_cmd.rs), biểu thức `let siet = strict_caps || (co_pkg && !no_strict_caps);` khiến tập lệnh đơn (không dùng gói) vẫn được cấp quyền ngầm định, trừ khi người dùng truyền `--strict-caps` một cách tường minh.
+1. **`#33` (mặc định `--strict-caps`)**: tại [`crates/vis-cli/src/cli/run_cmd/mod.rs:336`](../../crates/vis-cli/src/cli/run_cmd/mod.rs), biểu thức `let siet = strict_caps || (co_pkg && !no_strict_caps);` khiến tập lệnh đơn (không dùng gói) vẫn được cấp quyền ngầm định, trừ khi người dùng truyền `--strict-caps` một cách tường minh.
 
 2. **`#143` (`NamePolicy::Strict` nhất quán)**: tại [`crates/vis-loader/src/modules/nap.rs:330-335`](../../crates/vis-loader/src/modules/nap.rs), `NamePolicy::Strict` chỉ được bật khi `trong_module = !con.is_empty() || self.mod_cua_rel.len() > 1`; tệp đơn rơi về `NamePolicy::Permissive`, làm nảy sinh sự không nhất quán giữa các ngữ cảnh nạp mô-đun.
 
@@ -158,7 +158,7 @@ Từ hiện trạng trên, cần một quyết định thống nhất để: (a)
 
 - Tài liệu chỉ mục/quy chiếu: [`agent/DOC-QUY-CHIEU.md`](../../agent/DOC-QUY-CHIEU.md)
 - Các điểm neo mã nguồn được nêu trong quyết định:
-  - [`crates/vis-cli/src/cli/run_cmd.rs`](../../crates/vis-cli/src/cli/run_cmd.rs)
+  - [`crates/vis-cli/src/cli/run_cmd/mod.rs`](../../crates/vis-cli/src/cli/run_cmd/mod.rs)
   - [`crates/vis-loader/src/modules/nap.rs`](../../crates/vis-loader/src/modules/nap.rs)
   - [`crates/vis-diag/src/tra_cuu.rs`](../../crates/vis-diag/src/tra_cuu.rs)
   - [`crates/vis-bytecode/src/format.rs`](../../crates/vis-bytecode/src/format.rs)

@@ -309,3 +309,40 @@ fn can_frame_expr(e: &vis_hir::hir::HExpr) -> bool {
         }),
     }
 }
+
+/// **ST-411b (VD-479)** — áp `VIS_WORKERS` khi chưa đặt `--workers` (0/auto/`N`); lỗi ⇒ exit 2.
+pub(super) fn ap_dung_vis_workers(
+    workers: &mut usize,
+    da_dat_workers: bool,
+) -> Result<(), ExitCode> {
+    if da_dat_workers {
+        return Ok(());
+    }
+    let Ok(v) = std::env::var("VIS_WORKERS") else {
+        return Ok(());
+    };
+    let v = v.trim();
+    if v.is_empty() {
+        return Ok(());
+    }
+    if v.eq_ignore_ascii_case("auto") {
+        *workers = std::thread::available_parallelism()
+            .map(|n| n.get().clamp(1, 16))
+            .unwrap_or(1);
+        return Ok(());
+    }
+    match v.parse::<usize>() {
+        Ok(0) => {
+            eprintln!("vis run: `VIS_WORKERS=0` không hợp lệ (phải >= 1 hoặc auto)");
+            Err(ExitCode::from(2))
+        }
+        Ok(n) => {
+            *workers = n;
+            Ok(())
+        }
+        Err(_) => {
+            eprintln!("vis run: `VIS_WORKERS={v}` phải là số nguyên >= 1 hoặc auto");
+            Err(ExitCode::from(2))
+        }
+    }
+}

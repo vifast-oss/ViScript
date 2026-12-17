@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-300b (VD-283)** — lệnh `vis run` và host FS của nó, tách khỏi `main.rs` (R1).
 
+mod ket_qua;
 use crate::cli::run::{
     ap_ngan_sach, doc_gioi_han, doc_stdin, in_sandbox_check, in_thoi_gian, ma_thoat_khi_loi,
     run_dry, usage_run, NganSach,
@@ -78,34 +79,8 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     if tep.ends_with(".visb") {
         return crate::cli::bundle::chay_goi(&tep, rest, tep_i.unwrap_or(0));
     }
-    // ST-411b (VD-479): VIS_WORKERS (chỉ khi chưa đặt --workers).
-    if !da_dat_workers {
-        if let Ok(v) = std::env::var("VIS_WORKERS") {
-            let v = v.trim();
-            if !v.is_empty() {
-                if v.eq_ignore_ascii_case("auto") {
-                    workers = std::thread::available_parallelism()
-                        .map(|n| n.get().clamp(1, 16))
-                        .unwrap_or(1);
-                } else {
-                    match v.parse::<usize>() {
-                        Ok(0) => {
-                            eprintln!(
-                                "vis run: `VIS_WORKERS=0` không hợp lệ (phải >= 1 hoặc auto)"
-                            );
-                            return ExitCode::from(2);
-                        }
-                        Ok(n) => workers = n,
-                        Err(_) => {
-                            eprintln!(
-                                "vis run: `VIS_WORKERS={v}` phải là số nguyên >= 1 hoặc auto"
-                            );
-                            return ExitCode::from(2);
-                        }
-                    }
-                }
-            }
-        }
+    if let Err(code) = ho_tro::ap_dung_vis_workers(&mut workers, da_dat_workers) {
+        return code;
     }
     // **ST-130 (VD-124)**: hai cờ mâu thuẫn nhau ⇒ lỗi rõ, không đoán ý người dùng.
     if strict_caps && no_strict_caps {
@@ -849,69 +824,18 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
             .join()
             .expect("luồng chạy lỗi")
     });
-    if loi_codegen {
-        if tap {
-            eprintln!(
-                "not ok 1 - {} (codegen)",
-                crate::cli::bundle::ten_hien(&tep)
-            );
-        }
-        return ExitCode::from(1);
-    }
-    if !xuat_stdout(&stdout) {
-        return ExitCode::from(2);
-    }
-    if diags.is_empty() {
-        if tap {
-            eprintln!(
-                "ok 1 - {} (steps={})",
-                crate::cli::bundle::ten_hien(&tep),
-                steps
-            );
-        }
-        // **VD-270**: dòng thời gian là **dòng cuối** trên stderr, sau cả dòng TAP `ok`.
-        in_thoi_gian(do_thoi_gian, thoi_gian_us);
-        ExitCode::from(exit_val as u8)
-    } else {
-        for (ma, line, col, msg, tep_that) in &diags {
-            eprintln!("{tep_that}:{line}:{col}: error {ma}: {msg}");
-        }
-        if tap {
-            eprintln!(
-                "not ok 1 - {} ({}, steps={})",
-                crate::cli::bundle::ten_hien(&tep),
-                diags[0].0,
-                steps
-            );
-        }
-        // **VD-270**: trap/lỗi **lúc chạy** ⇒ runtime đã chạy ⇒ vẫn in dòng thời gian, sau TAP.
-        in_thoi_gian(do_thoi_gian, thoi_gian_us);
-        // `ma_thoat_khi_loi` có chữ ký cũ (4-tuple); bỏ trường tên tệp trước khi gọi.
-        let ma_loi: Vec<(String, u32, u32, String)> = diags
-            .iter()
-            .map(|(ma, line, col, msg, _)| (ma.clone(), *line, *col, msg.clone()))
-            .collect();
-        ExitCode::from(ma_thoat_khi_loi(&ma_loi))
-    }
+    ket_qua::xuat_cuoi(
+        loi_codegen,
+        tap,
+        &tep,
+        &stdout,
+        &diags,
+        steps,
+        exit_val,
+        thoi_gian_us,
+        do_thoi_gian,
+    )
 }
 
 #[cfg(test)]
-mod st238_tests {
-    use super::*;
-
-    #[test]
-    fn probe_khong_nuot_loi_cu_phap() {
-        let bad = "fn main(:\n    print(\"x\")\n";
-        assert_eq!(
-            kiem_cu_phap_probe("bad.vis", bad, Mode::Script, Lang::Vi),
-            Some(ExitCode::from(2)),
-            "tệp sai cú pháp ⇒ exit 2"
-        );
-        let ok = "fn main():\n    print(\"x\")\n";
-        assert_eq!(
-            kiem_cu_phap_probe("ok.vis", ok, Mode::Script, Lang::Vi),
-            None,
-            "tệp hợp lệ ⇒ tiếp tục probe"
-        );
-    }
-}
+mod st238_tests;
