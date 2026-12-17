@@ -368,7 +368,7 @@ vis explain --list --json
   env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
   (`explain`: ST-796; `check`: ST-792). Với 45 mẫu `MsgId` cấu trúc + **625 mẫu catalog Tier-1**
   (`MsgId::Catalog`, ST-1242), `message` của `check`/`run` (và `repl`/`bundle`/`doc`) được dịch;
-  `vis fmt` (ST-1220) chưa gắn `MsgId` nên chỉ dùng câu ngắn sổ mã theo ngôn ngữ (mất chi tiết).
+  `vis fmt` (ST-1220) chưa gắn `MsgId` nên chỉ dùng câu ngắn sổ mã theo ngôn ngữ (mất chi tiết); tiêu đề `suggestion.title`/`--fix --dry-run` cũng theo `--lang` (`ST-1254`).
   Biến thể chưa có mẫu ở non-Vi dùng câu ngắn sổ mã, còn `vi` giữ nguyên câu gốc (`VD-858`).
 - `--lang all` với một mã in 5 dòng; với `--list` chia 5 khối `# vi`/`# en`/`# ja`/`# zh`/`# ko`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).

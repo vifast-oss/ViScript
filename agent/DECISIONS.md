@@ -13043,3 +13043,18 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   181/64/216, không thêm/xoá hàm std, không bump/tag `0.10.0`, không push.
 - **Cổng**: `./vis-dev gate --fast`, các test đích (`vis-runtime --lib`, `vis-diag`, `cli_it help_cli`,
   `messages`), `vis-state-check`/`vis-docs-check`/`web-sync-check`/`report-check`; báo cáo `R191`.
+
+### VD-933 — Agent 2 chốt sóng `0.10-3`: đa ngữ hoá tiêu đề gợi ý sửa CLI/LSP (2026-12-18)
+
+- **Bối cảnh**: sau `VD-932`, finding #8 của recon 0.9 còn lại: `check --json` `suggestion.title`,
+  `vis check --fix --dry-run` và quick-fix/title LSP vẫn tiếng Việt khi `--lang`/locale là `en/ja/zh/ko`
+  (kể cả gợi ý do compiler sinh như `Thay contains bằng has`).
+- **Quyết định**: thêm helper thuần trình bày `vis_diag::dich_tieu_de_goi_y(title, lang)` (mặc định `vi`
+  trả nguyên văn, tiêu đề lạ giữ nguyên) dịch 5 ngữ cho `use std`, `cap cho main`, nhánh `match`,
+  `Thay X bằng Y`, `Định dạng tài liệu`; CLI truyền `lang` vào output JSON/dry-run; LSP thêm
+  `AnalysisHost::lang()` và truyền locale phiên vào `code_action::tra_loi`/các quickfix.
+- **Phạm vi**: `ST-1254` (mã + unit test + CLI/LSP test); tài liệu `chan-doan-da-ngu`/`han-che`/`cli`
+  5 ngữ ghi rõ hành vi. Không đổi API/ABI/VBC1/SPEC; mặc định `vi` byte-identical; không bump/tag/push.
+- **Chờ A0**: `docs/SPEC.md:1387` và `:1435`.
+- **Cổng**: `./vis-dev gate --fast`, test đích `vis-diag`/`cli_it`/`lsp_it`, `vis-state-check`/
+  `vis-docs-check`/`web-sync-check`/`report-check`; báo cáo `R192`.

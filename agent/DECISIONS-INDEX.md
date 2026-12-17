@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-932`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-933`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **921** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **922** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -935,3 +935,4 @@
 | VD-930 | Agent 2 tiếp tục sóng `0.10.0`: chốt sự thật tài liệu, cổng chống trôi phiên bản & hợp đồng mô hình lỗi (2026-12-18) | đã chốt | 12976 |
 | VD-931 | Agent 2 chốt sóng `0.10-1`: vá review `0.10-0`, siết cổng drift phiên bản và dọn drift tài liệu/web (2026-12-18) | đã chốt | 13000 |
 | VD-932 | Agent 2 chốt sóng `0.10-2`: vá lỗi biên runtime/công cụ/phát hiện từ recon 0.9 (2026-12-18) | đã chốt | 13024 |
+| VD-933 | Agent 2 chốt sóng `0.10-3`: đa ngữ hoá tiêu đề gợi ý sửa CLI/LSP (2026-12-18) | đã chốt | 13047 |
