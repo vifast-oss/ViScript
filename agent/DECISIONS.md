@@ -13152,3 +13152,26 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `CHANGELOG`/`COMPATIBILITY`/README/web 5 ngữ + `docs/nang-cap-0.9-len-0.10.md` (không `vis migrate`)
   đồng bộ; báo cáo `R<n>`.
 - **Giới hạn**: chưa bump/tag `v0.10.0` tại thời điểm ghi VD này; chưa push; không sửa lịch sử/tag cũ.
+
+### VD-938 — Agent 2 chốt sóng `0.10-7`: vá nốt 8 finding tooling còn lại theo Q3-A (`VD-937`) (2026-12-18)
+
+- **Bối cảnh**: sau `VD-937` (A0 phiên chính tự phê duyệt), mở `0.10-7` vá nhóm lỗi tooling còn lại từ audit
+  `ses_d7a435aa4ffeOGETt6yh0eEnjX` + kiểm chứng thêm.
+- **Phạm vi `0.10-7`** (không đổi API/ABI/VBC1/SPEC, không thêm dep, 0 unsafe; không bump/tag/push):
+  1. `ST-1266` (`14357a75`): `install.sh`/`install.ps1 --from-dir` ưu tiên đúng `visup-*-$TARGET` (và `.exe`),
+     fallback plain, từ chối nhiều bản khớp/chỉ có target lạ; test `install_test.sh` thêm ca multi/wrong target.
+  2. `ST-1267` (`dd054f76`): `vis-gc-targets` validate từng biến số (rỗng/thiếu/ký tự lạ exit 2); 5 script
+     `--help` dừng trước `set -euo pipefail`; `vis-bench-compare --self-test` truyền `--bin`; deploy web
+     `--apply` bỏ `run_checks || true` fail-closed; fixture #57b + test `run_fixtures.sh` PASS.
+  3. `ST-1268` (`ab8559de`): `doc_http_date` yêu cầu thứ 3 chữ + dấu phẩy, đúng `GMT`, hết chuỗi; test
+     `ngay_http` + `cookie` thêm 5 ca xấu.
+  4. `ST-1269` (`77413a24`): Windows atomic-write dời đích cũ sang backup `.bak-*` trước khi rename/copy,
+     khôi phục nếu cả hai lỗi, chỉ xoá backup khi thành công; `cargo check -p vis-core --target
+     x86_64-pc-windows-msvc` PASS.
+  5. `ST-1270` (`f5bbf659`): `.vsix` closure từ chối package lồng `node_modules` ở `bin/vis-release-assets`
+     + `bin/vis-vscode-pack`; self-test release-assets thêm ca nested phải FAIL
+     (`/home/ps/vislogs/release-assets-selftest-st1266.log`, sha256 `c893a170…`).
+- **Còn lại**: audit runtime/http `ses_d7a23f3edffeubtRhddCVxkuQ6` chưa trả tại lúc chốt sóng; NIT top-level HIR
+  LSP ghi nợ; VSIX pack/verify vẫn cần `editors/vscode/node_modules/vscode-languageclient`.
+- **Cổng**: `./vis-dev gate --fast` PASS (`/home/ps/vislogs/gate-st1266-wave.log`, sha256 `7616389a…`);
+  `bash test/visup/install_test.sh` PASS (`/home/ps/vislogs/install-test-st1266.log`); fixture PASS; báo cáo `R196`.
