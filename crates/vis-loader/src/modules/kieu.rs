@@ -81,7 +81,10 @@ pub(crate) struct LoiMau {
 impl LoiMau {
     /// Lỗi có mẫu catalog (dựng `message` tiếng Việt từ mẫu + args).
     pub(crate) fn moi(key: &'static str, args: &[String]) -> Self {
-        let msg = vis_diag::msg_catalog_vi(key, args).unwrap_or_default();
+        // **ST-1260**: không để thông điệp rỗng nếu khoá/args lệch; mẫu gốc rồi tới chính khoá.
+        let msg = vis_diag::msg_catalog_vi(key, args)
+            .or_else(|| vis_diag::catalog_vi(key).map(str::to_string))
+            .unwrap_or_else(|| key.to_string());
         Self {
             msg,
             msg_id: vis_diag::catalog_id(key).map(vis_diag::MsgId::Catalog),
@@ -105,5 +108,24 @@ impl LoiMau {
             msg_id: None,
             args: Vec::new(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::LoiMau;
+
+    /// **ST-1260** — `LoiMau::moi` không bao giờ trả thông điệp rỗng khi khoá/args lệch.
+    #[test]
+    fn st1260_loi_mau_khong_rong() {
+        assert_eq!(
+            LoiMau::moi("t0453", &["x".to_string()]).msg,
+            "`std/x` chưa hỗ trợ (VS1b)"
+        );
+        assert!(!LoiMau::moi("t0453", &[]).msg.is_empty());
+        assert_eq!(
+            LoiMau::moi("khong_co_khoa_nay", &[]).msg,
+            "khong_co_khoa_nay"
+        );
     }
 }

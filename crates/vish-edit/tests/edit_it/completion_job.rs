@@ -52,6 +52,49 @@ fn completion_co_cmd_va_async_cmd() {
     assert_eq!(got[0].text, "--filter");
 }
 
+/// **ST-1260** — cờ `cmd` không thay tên lệnh khi chưa có khoảng trắng; sau lệnh vẫn gợi ý.
+#[test]
+fn st1260_completion_cmd_khong_thay_ten_lenh() {
+    let mut c = CompletionContext::new();
+    c.add_cmd("build", &["--only", "--release"]);
+    assert!(
+        c.complete("build", 5).is_empty(),
+        "không gợi ý cờ khi còn trong tên lệnh"
+    );
+    let got = c.complete("build ", 6);
+    assert!(
+        got.iter()
+            .any(|x| x.text == "--only" && x.kind == CandidateKind::CmdFlag),
+        "sau khoảng trắng phải gợi ý cờ: {got:?}"
+    );
+    assert!(
+        c.complete("build foo", 9).is_empty(),
+        "đối số không phải cờ thì không gợi ý cờ"
+    );
+}
+
+/// **ST-1260** — đường dẫn tuyệt đối gốc `/` quét `/` và giữ tiền tố `/`, không lẫn cwd.
+#[cfg(unix)]
+#[test]
+fn st1260_completion_path_goc_tuyet_doi() {
+    let d = tam("path-root");
+    std::fs::write(d.join("zzz-marker-st1260"), "").unwrap();
+    let c = CompletionContext::new().with_cwd(&d);
+    let got = c.complete("/", 1);
+    assert!(!got.is_empty(), "gốc / phải có ứng viên");
+    assert!(
+        got.iter().all(|x| x.text.starts_with('/')),
+        "phải giữ `/`: {got:?}"
+    );
+    assert!(
+        got.iter().all(|x| !x.text.contains("zzz-marker-st1260")),
+        "không được quét cwd: {got:?}"
+    );
+    let got2 = c.path_candidates("/");
+    assert!(got2.iter().all(|x| x.text.starts_with('/')), "{got2:?}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 #[test]
 fn completion_path() {
     let d = tam("path");

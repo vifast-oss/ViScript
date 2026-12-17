@@ -11,7 +11,7 @@ use vish_term::{AnsiPosix, ColorMode, Terminal};
 use crate::completion::Candidate;
 use crate::editor::{Action, Editor};
 use crate::history::History;
-use crate::key::read_key;
+use crate::key::KeyReader;
 use crate::term::RawMode;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -117,12 +117,13 @@ fn read_line_impl<R: Read, W: Write, F: FnMut(&str, usize) -> Vec<Candidate>>(
     // Terminal trên stderr: `vis` không được trộn prompt/echo vào stdout.
     let mut term = AnsiPosix::with_writer(err).with_color(ColorMode::Ansi16);
     let mut ed = Editor::new(history.clone());
+    let mut keys = KeyReader::new();
     loop {
         term.clear_line()?;
         term.write(prompt)?;
         term.write(&ed.render())?;
         term.flush()?;
-        let Some(key) = read_key(input)? else {
+        let Some(key) = keys.read(input)? else {
             return Ok(Outcome::Eof);
         };
         match ed.feed_with(key, completer.as_mut()) {

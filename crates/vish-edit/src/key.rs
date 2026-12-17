@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-304** — phím logic cho raw mode; không phụ thuộc terminal.
 
+use std::collections::VecDeque;
 use std::io::{self, Read};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -114,42 +115,91 @@ fn escape(s: &[u8]) -> (Key, usize) {
     (Key::Esc, 1)
 }
 
+/// **ST-1260** — bộ đọc phím giữ lại byte không thuộc chuỗi CSI sau ESC (vd `\x1bX`) để lần
+/// đọc kế tiếp không nuốt mất phím; `read_key` công khai giữ chữ ký cũ.
+pub(crate) struct KeyReader {
+    pending: VecDeque<u8>,
+}
+
+impl KeyReader {
+    pub(crate) fn new() -> Self {
+        Self {
+            pending: VecDeque::new(),
+        }
+    }
+
+    fn doc_byte<R: Read>(&mut self, r: &mut R) -> io::Result<Option<u8>> {
+        if let Some(b) = self.pending.pop_front() {
+            return Ok(Some(b));
+        }
+        let mut b = [0u8; 1];
+        if r.read(&mut b)? == 0 {
+            Ok(None)
+        } else {
+            Ok(Some(b[0]))
+        }
+    }
+
+    pub(crate) fn read<R: Read>(&mut self, r: &mut R) -> io::Result<Option<Key>> {
+        let Some(first) = self.doc_byte(r)? else {
+            return Ok(None);
+        };
+        if first == 0x1b {
+            let mut seq = vec![0x1b];
+            let Some(x) = self.doc_byte(r)? else {
+                return Ok(Some(Key::Esc));
+            };
+            seq.push(x);
+            if seq[1] == b'[' || seq[1] == b'O' {
+                // Đọc tới ký tự kết thúc CSI (`A`..`Z`, `~`) — tối đa 6 byte.
+                while seq.len() < 6 {
+                    let Some(x) = self.doc_byte(r)? else {
+                        break;
+                    };
+                    seq.push(x);
+                    if seq.len() >= 3 && (x.is_ascii_alphabetic() || x == b'~') {
+                        break;
+                    }
+                }
+            } else {
+                // Esc đơn lẻ theo sau là ký tự thường (vd `\x1bX`): trả Esc và trả byte kia về
+                // hàng chờ để lần sau đọc thành Char('X'), không bỏ mất.
+                self.pending.push_front(seq[1]);
+                return Ok(Some(Key::Esc));
+            }
+            let keys = parse_keys(&seq);
+            return Ok(keys.into_iter().next());
+        }
+        let n = utf8_len(first);
+        let mut buf = vec![first];
+        for _ in 1..n {
+            let Some(x) = self.doc_byte(r)? else {
+                break;
+            };
+            buf.push(x);
+        }
+        Ok(parse_keys(&buf).into_iter().next())
+    }
+}
+
 /// Đọc một phím từ terminal đã raw. `None` = EOF.
 pub fn read_key<R: Read>(r: &mut R) -> io::Result<Option<Key>> {
-    let mut b = [0u8; 1];
-    if r.read(&mut b)? == 0 {
-        return Ok(None);
+    KeyReader::new().read(r)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+
+    /// **ST-1260** — ESC + ký tự thường không nuốt ký tự; chuỗi CSI vẫn đọc nguyên.
+    #[test]
+    fn st1260_esc_khong_nuot_ky_tu_sau_va_csi_van_dung() {
+        let mut r = KeyReader::new();
+        let mut c = Cursor::new(b"\x1bX\x1b[D".to_vec());
+        assert_eq!(r.read(&mut c).unwrap(), Some(Key::Esc));
+        assert_eq!(r.read(&mut c).unwrap(), Some(Key::Char('X')));
+        assert_eq!(r.read(&mut c).unwrap(), Some(Key::Left));
+        assert_eq!(r.read(&mut c).unwrap(), None);
     }
-    if b[0] == 0x1b {
-        let mut seq = vec![0x1b];
-        let mut x = [0u8; 1];
-        if r.read(&mut x)? == 0 {
-            return Ok(Some(Key::Esc));
-        }
-        seq.push(x[0]);
-        if seq[1] == b'[' || seq[1] == b'O' {
-            // Đọc tới ký tự kết thúc CSI (`A`..`Z`, `~`) — tối đa 6 byte.
-            while seq.len() < 6 {
-                if r.read(&mut x)? == 0 {
-                    break;
-                }
-                seq.push(x[0]);
-                if seq.len() >= 3 && (x[0].is_ascii_alphabetic() || x[0] == b'~') {
-                    break;
-                }
-            }
-        }
-        let keys = parse_keys(&seq);
-        return Ok(keys.into_iter().next());
-    }
-    let n = utf8_len(b[0]);
-    let mut buf = vec![b[0]];
-    for _ in 1..n {
-        let mut x = [0u8; 1];
-        if r.read(&mut x)? == 0 {
-            break;
-        }
-        buf.push(x[0]);
-    }
-    Ok(parse_keys(&buf).into_iter().next())
 }

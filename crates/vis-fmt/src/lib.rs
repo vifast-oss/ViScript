@@ -365,7 +365,8 @@ fn khoang_chuan(
         return "";
     }
     // Sau mở ngoặc / trước đóng ngoặc, dấu phẩy, chấm phẩy, hai chấm
-    if matches!(pt, "(" | "[" | "{") {
+    // **ST-1260**: `set{` là token `SetLbrace` riêng (text "set{"), không phải "{".
+    if prev.kind == Kind::SetLbrace || matches!(pt, "(" | "[" | "{") {
         return "";
     }
     if matches!(ct, ")" | "]" | "}" | "," | ";" | ":") {
@@ -547,6 +548,19 @@ mod tests {
         assert_eq!(got, "fn f():\n    1\n\n    2\n");
         let got2 = crate::format_mode_opts(&got, vis_syntax::Mode::Script, opts).unwrap();
         assert_eq!(got2, got);
+    }
+
+    #[test]
+    fn st1260_normalize_space_set_lbrace_khong_de_khoang() {
+        let src = "fn f():\n    let x = set{ 1, 2 }\n    x\n";
+        let opts = crate::FmtOptions {
+            normalize_space: true,
+            ..Default::default()
+        };
+        let got = crate::format_mode_opts(src, vis_syntax::Mode::Script, opts).unwrap();
+        assert!(got.contains("set{1, 2}"), "set{{ normalize: {got:?}");
+        let lan2 = crate::format_mode_opts(&got, vis_syntax::Mode::Script, opts).unwrap();
+        assert_eq!(lan2, got, "phải idempotent");
     }
 
     #[test]

@@ -217,16 +217,23 @@ impl CompletionContext {
             }
         }
 
-        // Cờ `cmd`: dòng bắt đầu bằng tên lệnh đã biết.
-        let cmd = line.split_whitespace().next().unwrap_or("");
+        // **ST-1260**: cờ `cmd` chỉ gợi ý khi đã qua tên lệnh (có khoảng trắng sau lệnh) và
+        // đang ở vùng cờ (`--...`) hoặc mới bắt đầu từ sau lệnh; không thay chính tên lệnh.
+        let le = line.trim_start();
+        let cmd = le.split_whitespace().next().unwrap_or("");
+        let sau_lenh = le
+            .strip_prefix(cmd)
+            .is_some_and(|s| s.starts_with(char::is_whitespace));
         if let Some(flags) = self.cmds.get(cmd) {
-            let p = if word.starts_with('-') { word } else { "" };
-            for f in flags {
-                if f.starts_with(p) {
-                    out.push(Candidate {
-                        text: f.clone(),
-                        kind: CandidateKind::CmdFlag,
-                    });
+            if word.starts_with('-') || (word.is_empty() && sau_lenh) {
+                let p = if word.starts_with('-') { word } else { "" };
+                for f in flags {
+                    if f.starts_with(p) {
+                        out.push(Candidate {
+                            text: f.clone(),
+                            kind: CandidateKind::CmdFlag,
+                        });
+                    }
                 }
             }
         }
@@ -247,12 +254,18 @@ impl CompletionContext {
     }
 
     fn paths(&self, word: &str) -> Vec<Candidate> {
+        // **ST-1260**: `/abc` có `dir == ""` nhưng là đường dẫn tuyệt đối gốc `/`, không phải cwd.
+        let goc_tuyet_doi = word.starts_with('/');
         let (dir, base) = match word.rsplit_once('/') {
             Some((d, b)) => (d, b),
             None => ("", word),
         };
         let p = if dir.is_empty() {
-            self.cwd.clone()
+            if goc_tuyet_doi {
+                PathBuf::from("/")
+            } else {
+                self.cwd.clone()
+            }
         } else if PathBuf::from(dir).is_absolute() {
             PathBuf::from(dir)
         } else {
@@ -275,10 +288,11 @@ impl CompletionContext {
                 continue;
             }
             let text = if dir.is_empty() {
+                let tien = if goc_tuyet_doi { "/" } else { "" };
                 if e.path().is_dir() {
-                    format!("{name}/")
+                    format!("{tien}{name}/")
                 } else {
-                    name
+                    format!("{tien}{name}")
                 }
             } else if e.path().is_dir() {
                 format!("{dir}/{name}/")
