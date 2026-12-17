@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maze mini-game - control the character with code - ViScript on the web</title>
-<meta name="description" content="A ViScript maze mini-game: control the character with a list of steps written in code, run for real with WASM in your browser.">
+<title>Maze Mini-Game - Programmatic Control with Code - ViScript on the Web</title>
+<meta name="description" content="A ViScript 0.8.0 maze mini-game: control an agent with a step list written in code, execute the program with WASM in your browser, and analyze the result.">
 <link rel="canonical" href="https://viscript.vifast.org/en/guide/mini-game">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/mini-game">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/mini-game">
@@ -21,15 +21,15 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/en/guide/mini-game">
-<meta property="og:title" content="ViScript maze mini-game">
-<meta property="og:description" content="A ViScript maze mini-game: control the character with a list of steps written in code, run for real with WASM in your browser.">
+<meta property="og:title" content="ViScript Maze Mini-Game">
+<meta property="og:description" content="A ViScript 0.8.0 maze mini-game: control an agent with a step list written in code, execute the program with WASM in your browser, and analyze the result.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript - run code in your browser">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ViScript maze mini-game">
-<meta name="twitter:description" content="A ViScript maze mini-game: control the character with a list of steps written in code, run for real with WASM in your browser.">
+<meta name="twitter:title" content="ViScript Maze Mini-Game">
+<meta name="twitter:description" content="A ViScript 0.8.0 maze mini-game: control an agent with a step list written in code, execute the program with WASM in your browser, and analyze the result.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -57,8 +57,23 @@
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="mg-page" tabindex="-1">
-  <h1>Maze mini-game - control the character with code</h1>
-  <p class="mg-lede">The character in the maze follows the step list <code>steps</code> in the ViScript code. Click the arrow buttons (or the arrow keys/WASD while the game frame is selected) to insert a step into the code, edit the code freely, then click <strong>Run for real</strong>: the program runs with WASM right in your browser and replays frame by frame. Whether you win is decided by the program's <code>end:</code> result line.</p>
+  <h1>Maze Mini-Game: Programmatic Control with ViScript</h1>
+  <p class="mg-lede">This instructional exercise demonstrates how a ViScript 0.8.0 program can control an agent in a maze. The character follows the ordered step list <code>steps</code> defined in the source code. You may insert steps with the on-screen arrow controls (or with the arrow keys/WASD while the game frame is selected), edit the code directly, and then select <strong>Run for real</strong>. The program is executed with WebAssembly (WASM) in your browser and replayed frame by frame. The outcome is determined by the program's <code>end:</code> result line.</p>
+
+  <section class="mg-how" aria-labelledby="mg-objectives">
+    <h2 id="mg-objectives">Learning objectives</h2>
+    <ul>
+      <li>Understand how a sequence of instructions in code maps to observable agent behavior.</li>
+      <li>Distinguish a JavaScript preview from the actual result produced by running ViScript with WASM.</li>
+      <li>Interpret the program's <code>end:</code> output as the authoritative result of an execution.</li>
+      <li>Reason about a small program modification (wall handling) and verify its effect through execution.</li>
+    </ul>
+  </section>
+
+  <section class="mg-how" aria-labelledby="mg-model">
+    <h2 id="mg-model">Problem model</h2>
+    <p>The maze is represented as a grid. The player starts at a fixed position and attempts to follow the sequence stored in <code>steps</code>. Each step is a string direction such as <code>"right"</code>, <code>"left"</code>, <code>"up"</code>, or <code>"down"</code>. The program computes movement, updates state (including score and steps taken), and reports the final outcome through the <code>end:</code> line. A run may collect a coin, reach the goal, or remain in place when movement is blocked, depending on the mission and the code.</p>
+  </section>
 
   <div class="mg-mission-row">
     <label for="mgMission"><strong>Mission</strong></label>
@@ -98,7 +113,7 @@
     </section>
 
     <section class="mg-side" aria-label="Game source code">
-      <h2>ViScript code</h2>
+      <h2>ViScript source code</h2>
       <div class="editor-shell mg-editor">
         <div class="editor-toolbar">
           <span class="editor-toolbar-label">ViScript · .vis</span>
@@ -115,9 +130,9 @@
           </div>
         </div>
       </div>
-      <p class="mg-hint">Tip: click the game frame, then use the arrow keys or WASD; the arrow buttons only insert steps into the <code>steps</code> list, and while you type in the code box the arrow keys still move the editor caret as usual. To see the real result, click <strong>Run for real</strong>. Drag the strip below the editor to make it taller when you need to see more lines.</p>
+      <p class="mg-hint">Procedure note: select the game frame, then use the arrow keys or WASD to append steps. The arrow buttons insert steps into the <code>steps</code> list; when the code editor has focus, arrow keys continue to move the text cursor as expected. To observe the actual execution result, select <strong>Run for real</strong>. If needed, drag the strip below the editor to increase its height.</p>
       <details id="mgDetails" class="mg-details">
-        <summary>Raw output of the real run (stdout / stderr)</summary>
+        <summary>Raw output from the real execution (stdout / stderr)</summary>
         <div class="out-head"><h3>stdout</h3></div>
         <pre id="mgStdout" class="out"></pre>
         <div class="out-head"><h3>stderr</h3></div>
@@ -126,17 +141,37 @@
     </section>
   </div>
 
-  <section class="mg-how">
-    <h2>How to play and the three missions</h2>
+  <section class="mg-how" aria-labelledby="mg-procedure">
+    <h2 id="mg-procedure">Procedure</h2>
     <ol>
-      <li><strong>Collect the first coin</strong>: add two <code>"right"</code> steps to eat the coin on the top row, then Run for real. The score in the <code>end:</code> line is 1 even though you have not won yet.</li>
-      <li><strong>Reach the goal</strong>: watch the sample solution of 20 steps reach <code>D</code>, then shorten the list yourself while still winning.</li>
-      <li><strong>Hit a wall and stay put</strong>: this mission's starter deliberately has no wall-check block. In <code>impl Player</code> / <code>fn move</code>, add the wall check back right before the destination-cell handling: if the destination cell is <code>"#"</code>, stay put and only increase the steps taken:</li>
+      <li><strong>Select a mission.</strong> Read the mission goal shown above the game frame.</li>
+      <li><strong>Construct or revise the step sequence.</strong> Add directions to the <code>steps</code> list using the controls, or edit the code directly.</li>
+      <li><strong>Run the program.</strong> Use <strong>Run for real</strong> to execute the ViScript code with WASM in the browser.</li>
+      <li><strong>Inspect the result.</strong> Compare the replay, the score/step counters, and the raw output. Treat the program's <code>end:</code> line as the authoritative outcome.</li>
+    </ol>
+  </section>
+
+  <section class="mg-how" aria-labelledby="mg-missions">
+    <h2 id="mg-missions">Guided missions and analysis</h2>
+    <ol>
+      <li><strong>Mission 1 — Collect the first coin.</strong> Append two <code>"right"</code> steps so the player reaches the coin on the top row, then run the program. The expected observation is that the score reported in the <code>end:</code> line is 1, even though the mission has not yet reached the final goal.</li>
+      <li><strong>Mission 2 — Reach the goal.</strong> Examine the provided 20-step solution that reaches <code>D</code>. Then reduce the step list while preserving a winning result. This encourages reasoning about path efficiency rather than only reproducing a known answer.</li>
+      <li><strong>Mission 3 — Hit a wall and stay put.</strong> This mission's starter code intentionally omits the wall-check block. In <code>impl Player</code> / <code>fn move</code>, restore the wall check immediately before the destination-cell handling. If the destination cell is <code>"#"</code>, the player should remain in place and increment only the number of steps taken:</li>
     </ol>
     <pre class="code"><code>if grid[next_y][next_x] == "#":
     self with steps_taken: self.steps_taken + 1</code></pre>
-    <p>Put these two lines at the start of the check branch in <code>fn move</code> (before the <code>var next_under = …</code> part), and keep the <code>else</code> part as in the starter code.</p>
-    <p>The JS simulation preview is only correct when you only edit the <code>steps</code> list. As soon as you edit anything outside that list, the page turns the preview off and tells you to click <strong>Run for real</strong> to see the real WASM result.</p>
+    <p>Place these two lines at the beginning of the check branch in <code>fn move</code> (before the <code>var next_under = …</code> section), and keep the existing <code>else</code> branch unchanged.</p>
+    <p><strong>Interpretation note:</strong> the JavaScript simulation preview is reliable only when changes are limited to the <code>steps</code> list. If you modify any code outside that list, the page disables the preview and prompts you to use <strong>Run for real</strong> so that the result reflects the actual WASM execution.</p>
+  </section>
+
+  <section class="mg-how" aria-labelledby="mg-exercises">
+    <h2 id="mg-exercises">Extension exercises</h2>
+    <ul>
+      <li><strong>Path minimization:</strong> after solving Mission 2, find the shortest step sequence you can that still reaches the goal.</li>
+      <li><strong>Failure analysis:</strong> intentionally introduce an incorrect step and compare the preview, the replay, and the <code>end:</code> result after a real run.</li>
+      <li><strong>Code reasoning:</strong> after completing Mission 3, explain why the wall check must occur before destination-cell handling, and verify your explanation by running the program.</li>
+      <li><strong>Output inspection:</strong> use the raw stdout/stderr panel to confirm what the program actually produced during execution.</li>
+    </ul>
   </section>
 </main>
 <footer class="guide-foot mg-foot"><a href="../playground">Back to the ViScript playground</a></footer>
