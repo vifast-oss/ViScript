@@ -471,6 +471,7 @@ fn st1217_bundle_lang_cli_env_toml() {
     assert_eq!(c, 2, "stderr: {e}");
     assert!(e.contains("type mismatch"), "--lang en: {e}");
     assert!(!e.contains("khai báo `let`"), "--lang en: {e}");
+    assert!(!e.contains("không đóng gói"), "footer Anh: {e}");
     assert!(!d.join("app.visb").exists(), "không được tạo gói khi lỗi");
     let (c, _o, e) = chay_env(&d, &["bundle", "app.vis"], &[("VIS_LANG", "en")]);
     assert_eq!(c, 2, "{e}");

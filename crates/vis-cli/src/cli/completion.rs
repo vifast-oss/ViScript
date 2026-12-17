@@ -459,8 +459,9 @@ pub(crate) fn powershell() -> String {
     out.push_str(
         "    $first = $words.Count -le 1 -or ($words.Count -eq 2 -and $wordToComplete -ne '')\n",
     );
+    out.push_str("    $afterDashDash = @($words | Select-Object -Skip 2 | Where-Object { $_ -eq '--' }).Count -gt 0\n");
     out.push_str(
-        "    $candidates = if ($first) {\n\
+        "    $candidates = if ($afterDashDash) { @() } elseif ($first) {\n\
          \x20       if ($wordToComplete -like '-*') { @('--help', '--version', '-h', '-V') } else { $commands }\n\
          \x20   } elseif ($cmd -eq 'pkg') {\n\
          \x20       if ($words.Count -le 2 -or ($words.Count -eq 3 -and $wordToComplete -ne '')) { $pkg + $flags['pkg'] } else { $flags['pkg'] }\n\

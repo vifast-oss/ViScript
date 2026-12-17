@@ -143,7 +143,20 @@ pub(super) fn sua_mot_tep(
         return Ok(0);
     }
     if dry_run {
-        eprintln!("vis check --fix: {hien}: {} gợi ý sẽ sửa", giu.len());
+        let dong = match lang {
+            Lang::Vi => format!("vis check --fix: {hien}: {} gợi ý sẽ sửa", giu.len()),
+            Lang::En => format!(
+                "vis check --fix: {hien}: {} suggestion(s) would be applied",
+                giu.len()
+            ),
+            Lang::Ja => format!(
+                "vis check --fix: {hien}: {} 件の提案を適用します",
+                giu.len()
+            ),
+            Lang::Zh => format!("vis check --fix: {hien}: 将应用 {} 条建议", giu.len()),
+            Lang::Ko => format!("vis check --fix: {hien}: 제안 {}개를 적용합니다", giu.len()),
+        };
+        eprintln!("{dong}");
         for (g, _, _) in &giu {
             let tieu_de = vis_diag::dich_tieu_de_goi_y(&g.title, lang);
             eprintln!("  {}:{} {} -> {}", g.line, g.col, tieu_de, g.replacement);
@@ -156,7 +169,23 @@ pub(super) fn sua_mot_tep(
     }
     crate::cli::fmt::ghi_tep_nguyen_tu(std::path::Path::new(abs), moi.as_bytes())
         .map_err(|e| format!("không ghi được `{hien}`: {e}"))?;
-    eprintln!("vis check --fix: {hien}: đã sửa {} gợi ý", giu.len());
+    let xong = match lang {
+        Lang::Vi => format!("vis check --fix: {hien}: đã sửa {} gợi ý", giu.len()),
+        Lang::En => format!(
+            "vis check --fix: {hien}: applied {} suggestion(s)",
+            giu.len()
+        ),
+        Lang::Ja => format!(
+            "vis check --fix: {hien}: {} 件の提案を適用しました",
+            giu.len()
+        ),
+        Lang::Zh => format!("vis check --fix: {hien}: 已应用 {} 条建议", giu.len()),
+        Lang::Ko => format!(
+            "vis check --fix: {hien}: 제안 {}개를 적용했습니다",
+            giu.len()
+        ),
+    };
+    eprintln!("{xong}");
     Ok(giu.len())
 }
 
@@ -203,10 +232,14 @@ pub(super) fn run_check_fix_voi_lang(
             }
         }
         if tong > 0 && dry_run {
-            tap.push_str(&format!(
-                "not ok {} - {path}\n# có {tong} gợi ý sửa (--fix để áp dụng)\n",
-                i + 1
-            ));
+            let ghi_chu = match lang {
+                Lang::Vi => format!("# có {tong} gợi ý sửa (--fix để áp dụng)"),
+                Lang::En => format!("# {tong} fix suggestion(s) (use --fix to apply)"),
+                Lang::Ja => format!("# {tong} 件の修正提案 (適用するには --fix)"),
+                Lang::Zh => format!("# 有 {tong} 条修复建议（使用 --fix 应用）"),
+                Lang::Ko => format!("# 수정 제안 {tong}개 (--fix로 적용)"),
+            };
+            tap.push_str(&format!("not ok {} - {path}\n{ghi_chu}\n", i + 1));
             failed = true;
         } else {
             let (dong, f) = match check_mode(path.as_str(), cho_ngoai, kiem_kieu, lang) {

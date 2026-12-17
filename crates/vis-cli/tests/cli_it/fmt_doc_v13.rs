@@ -576,6 +576,7 @@ fn st1218_doc_lang_chan_doan_parse_va_du_an() {
     assert_eq!(c, 2, "{e}");
     assert!(e.contains("syntax error"), "--lang en: {e}");
     assert!(!e.contains("lỗi cú pháp"), "--lang en: {e}");
+    assert!(!e.contains("không parse được"), "footer Anh: {e}");
     // Mặc định Vi byte-identical (câu parser gốc tiếng Việt).
     let (c, _o, e) = vis(&d, &["doc", "bad.vis"]);
     assert_eq!(c, 2, "{e}");

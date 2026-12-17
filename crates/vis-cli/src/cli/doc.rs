@@ -358,7 +358,14 @@ fn trich_tep(
             };
             msg.push_str(&format!("{}:{}:{}: {}\n", d.line, d.col, d.code.short, cau));
         }
-        msg.push_str(&format!("vis doc: `{path}` không parse được"));
+        let ket = match lang {
+            Lang::Vi => format!("vis doc: `{path}` không parse được"),
+            Lang::En => format!("vis doc: failed to parse `{path}`"),
+            Lang::Ja => format!("vis doc: `{path}` を解析できません"),
+            Lang::Zh => format!("vis doc: 无法解析 `{path}`"),
+            Lang::Ko => format!("vis doc: `{path}`을(를) 구문 분석할 수 없습니다"),
+        };
+        msg.push_str(&ket);
         return Err(msg);
     }
     let uses = trich_uses(&parsed.text, &parsed.cst);

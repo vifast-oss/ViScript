@@ -252,6 +252,10 @@ fn completion_ba_shell_va_loi_dung() {
                 ),
                 "powershell thiếu điều kiện pkg: {o}"
             );
+            assert!(
+                o.contains("$afterDashDash") && o.contains("if ($afterDashDash) { @() }"),
+                "powershell thiếu chặn sau --: {o}"
+            );
         }
     }
     for args in [

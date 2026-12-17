@@ -1085,5 +1085,16 @@ fn st1254_json_goi_y_tieu_de_theo_lang() {
         "dry-run en: {}",
         stderr(&o)
     );
+    assert!(
+        stderr(&o).contains("suggestion(s) would be applied")
+            && !stderr(&o).contains("gợi ý sẽ sửa"),
+        "dry-run en scaffold: {}",
+        stderr(&o)
+    );
+    assert!(
+        stdout(&o).contains("fix suggestion(s)") && !stdout(&o).contains("gợi ý sửa"),
+        "dry-run en TAP: {}",
+        stdout(&o)
+    );
     let _ = std::fs::remove_dir_all(&d);
 }

@@ -693,7 +693,14 @@ pub(crate) fn run_bundle(rest: &[String]) -> ExitCode {
             );
         }
         if loi > 0 {
-            eprintln!("vis bundle: không đóng gói khi còn lỗi");
+            let ket = match lang {
+                Lang::Vi => "vis bundle: không đóng gói khi còn lỗi".to_string(),
+                Lang::En => "vis bundle: not bundling while errors remain".to_string(),
+                Lang::Ja => "vis bundle: エラーが残っているためバンドルしません".to_string(),
+                Lang::Zh => "vis bundle: 仍有错误，无法打包".to_string(),
+                Lang::Ko => "vis bundle: 오류가 남아 있어 번들하지 않습니다".to_string(),
+            };
+            eprintln!("{ket}");
             return ExitCode::from(2);
         }
     }
