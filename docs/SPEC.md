@@ -1384,7 +1384,7 @@ Bản này **không** thay thế:
 - `docs/SPEC-lex.md` — chuẩn từ vựng chi tiết (bảng token, 60 golden, mã `VS01xx`).
 - `agent/API-STD.txt` — chữ ký thư viện chuẩn (`API-STD = 461` hàm / 29 module tại mốc `v0.8.0`; `v0.7.0` đóng băng 457, `v0.4.0` đóng băng 318); §8.3 chỉ liệt kê tên hàm.
 - `agent/API-VBC1.txt` — bảng thẻ bytecode VBC1 (`VERSION = 2`, 55 thẻ); định dạng nhị phân không thuộc đặc tả ngôn ngữ.
-- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (`v0.7.0` phát hành 2026-12-15; `v0.6.0`/`v0.5.1`/`v0.5.0` trước đó, SemVer `0.x`).
+- `docs/COMPATIBILITY.md` — hợp đồng ổn định & tương thích công khai (hiện hành `v0.8.0`, phát hành 2026-12-17; các mốc trước: `v0.7.0`, `v0.6.0`, `v0.5.1`, `v0.5.0`, SemVer `0.x`).
 - `agent/DECISIONS.md` — lịch sử quyết định thiết kế (`VD-01` trở đi).
 
 ---
