@@ -11,6 +11,8 @@ use vis_hir::ty::Type;
 use super::super::{Checker, ARG_COUNT, MISMATCH, NO_TYPE};
 use vis_hir::builtin_method::{BuiltinMethodId, DacThu, RecvKind};
 
+mod than;
+
 impl<'a> Checker<'a> {
     /// Phương thức lõi trên `list`/`str`/`map` (ST-13): trả `None` nếu `recv` không phải kiểu có
     /// phương thức (để nhánh bản ghi/enum xử lý). Phương thức lạ ⇒ `VS0403` (tyck chặn trước khi chạy).
@@ -555,203 +557,22 @@ impl<'a> Checker<'a> {
                 return Some(Type::Error);
             }
             Type::Str => {
-                let row = vis_hir::builtin_method::tra_id(RecvKind::Str, name)?;
-                // **ST-669 (VD-723)**: method chuỗi Python có tham số phụ.
-                let want = row.arity as usize;
-                if args.len() == want + 1 {
-                    let goi_y = match name {
-                        "replace" if want == 2 => " — gợi ý: dùng `str.replace_n(s, cũ, mới, n)`",
-                        "split" if want == 1 => " — gợi ý: dùng `str.splitn(s, sep, n)`",
-                        "find" if want == 1 => " — gợi ý: cắt trước bằng `str.slice` rồi `find`",
-                        _ => "",
-                    };
-                    if !goi_y.is_empty() {
-                        self.diag(
-                            ARG_COUNT,
-                            format!("`{name}` cần {want} đối số, được {}{goi_y}", args.len()),
-                            span,
-                        );
-                        for (i, prm) in row.params.iter().enumerate() {
-                            let w = super::super::thay_gen(&prm.sang_type(), &[]);
-                            self.arg_ty(&arg_tys, i, &w, name, args, span);
-                        }
-                        return Some(super::super::thay_gen(&row.ret.sang_type(), &[]));
-                    }
-                }
-                self.arity(args, row.arity as usize, name, span);
-                match row.dac_thu {
-                    DacThu::Thuong => {
-                        let bang: Vec<(String, Type)> = vec![];
-                        for (i, prm) in row.params.iter().enumerate() {
-                            let want = super::super::thay_gen(&prm.sang_type(), &bang);
-                            self.arg_ty(&arg_tys, i, &want, name, args, span);
-                        }
-                        super::super::thay_gen(&row.ret.sang_type(), &bang)
-                    }
-                    _ => Type::Error,
-                }
+                return self.kiem_arm_str(&arg_tys, name, args, span);
             }
             Type::Map(k, v) => {
-                let kk = (**k).clone();
-                let vv = (**v).clone();
-                let row = vis_hir::builtin_method::tra_id(RecvKind::Map, name)?;
-                // **ST-666 (VD-721)**: `.get(k, mặc_định)` kiểu Python.
-                if name == "get" && args.len() == 2 && row.arity == 1 {
-                    self.diag_goi_y(
-                        ARG_COUNT,
-                        "`get` cần 1 đối số, được 2 — gợi ý: map dùng `get_or(k, mặc_định)`"
-                            .to_string(),
-                        span,
-                        Some(Box::new(vis_syntax::Suggestion {
-                            title: "Thay `get` bằng `get_or`".to_string(),
-                            span: ten_span,
-                            replacement: "get_or".to_string(),
-                        })),
-                    );
-                    let bang: Vec<(String, Type)> =
-                        vec![("K".to_string(), kk.clone()), ("V".to_string(), vv.clone())];
-                    let want = super::super::thay_gen(&row.params[0].sang_type(), &bang);
-                    self.arg_ty(&arg_tys, 0, &want, name, args, span);
-                    return Some(super::super::thay_gen(&row.ret.sang_type(), &bang));
-                }
-                self.arity(args, row.arity as usize, name, span);
-                match row.dac_thu {
-                    DacThu::Thuong => {
-                        let bang: Vec<(String, Type)> =
-                            vec![("K".to_string(), kk), ("V".to_string(), vv)];
-                        for (i, prm) in row.params.iter().enumerate() {
-                            let want = super::super::thay_gen(&prm.sang_type(), &bang);
-                            self.arg_ty(&arg_tys, i, &want, name, args, span);
-                        }
-                        super::super::thay_gen(&row.ret.sang_type(), &bang)
-                    }
-                    _ => Type::Error,
-                }
+                return self.kiem_arm_map(
+                    (**k).clone(),
+                    (**v).clone(),
+                    &arg_tys,
+                    name,
+                    args,
+                    span,
+                    ten_span,
+                );
             }
             // **ST-814**: phương thức lõi `Option[T]` — receiver là `Type::Opt`.
             Type::Opt(inner) => {
-                let t = (**inner).clone();
-                let row = vis_hir::builtin_method::tra_id(RecvKind::Option, name)?;
-                self.arity(args, row.arity as usize, name, span);
-                let bang: Vec<(String, Type)> = vec![("T".to_string(), t.clone())];
-                match row.id {
-                    BuiltinMethodId::OptionMap => match arg_tys.first() {
-                        Some(Type::Fn(params, ret)) => {
-                            if params.len() != 1 {
-                                self.diag(MISMATCH, "`map` cần hàm **1 tham số**", span);
-                            }
-                            Type::Opt(ret.clone())
-                        }
-                        Some(Type::Error) | None => Type::Opt(Box::new(Type::Error)),
-                        Some(other) => {
-                            let o = other.clone();
-                            self.diag(
-                                MISMATCH,
-                                format!("`map` cần **hàm**, được `{}`", self.show(&o)),
-                                span,
-                            );
-                            Type::Opt(Box::new(Type::Error))
-                        }
-                    },
-                    BuiltinMethodId::OptionAndThen => match arg_tys.first().cloned() {
-                        Some(Type::Fn(params, ret)) => {
-                            if params.len() != 1 {
-                                self.diag(MISMATCH, "`and_then` cần hàm **1 tham số**", span);
-                            }
-                            match *ret {
-                                Type::Opt(_) | Type::Error => *ret,
-                                other => {
-                                    self.diag(
-                                        MISMATCH,
-                                        format!(
-                                            "`and_then` cần hàm trả `Option`, được `{}`",
-                                            self.show(&other)
-                                        ),
-                                        span,
-                                    );
-                                    Type::Opt(Box::new(Type::Error))
-                                }
-                            }
-                        }
-                        Some(Type::Error) | None => Type::Opt(Box::new(Type::Error)),
-                        Some(other) => {
-                            self.diag(
-                                MISMATCH,
-                                format!("`and_then` cần **hàm**, được `{}`", self.show(&other)),
-                                span,
-                            );
-                            Type::Opt(Box::new(Type::Error))
-                        }
-                    },
-                    BuiltinMethodId::OptionFilter => {
-                        match arg_tys.first() {
-                            Some(Type::Fn(params, ret)) => {
-                                if params.len() != 1 {
-                                    self.diag(MISMATCH, "`filter` cần hàm **1 tham số**", span);
-                                }
-                                if !matches!(**ret, Type::Bool | Type::Error | Type::Unknown) {
-                                    self.diag(MISMATCH, "`filter` cần hàm trả `bool`", span);
-                                }
-                            }
-                            Some(Type::Error) | None => {}
-                            Some(other) => {
-                                let o = other.clone();
-                                self.diag(
-                                    MISMATCH,
-                                    format!("`filter` cần **hàm**, được `{}`", self.show(&o)),
-                                    span,
-                                );
-                            }
-                        }
-                        Type::Opt(inner.clone())
-                    }
-                    BuiltinMethodId::OptionUnwrapOrElse => match arg_tys.first().cloned() {
-                        Some(Type::Fn(params, ret)) => {
-                            if !params.is_empty() {
-                                self.diag(MISMATCH, "`unwrap_or_else` cần hàm **0 tham số**", span);
-                            }
-                            // **ST-815**: closure phải trả **cùng `T`** với Option (nếu `None`
-                            // trả kiểu khác thì kiểu kết quả không tĩnh được).
-                            if self.ret_khop(&ret, &t) {
-                                *ret
-                            } else {
-                                let (want, got) = (self.show(&t), self.show(&ret));
-                                self.diag_msg(
-                                    MISMATCH,
-                                    format!("`unwrap_or_else` cần hàm trả `{want}`, được `{got}`"),
-                                    span,
-                                    vis_diag::MsgId::TypeMismatch,
-                                    vec![String::new(), want, got],
-                                );
-                                t.clone()
-                            }
-                        }
-                        Some(Type::Error) | None => t.clone(),
-                        Some(other) => {
-                            self.diag(
-                                MISMATCH,
-                                format!(
-                                    "`unwrap_or_else` cần **hàm**, được `{}`",
-                                    self.show(&other)
-                                ),
-                                span,
-                            );
-                            t.clone()
-                        }
-                    },
-                    BuiltinMethodId::OptionOkOr => {
-                        let e = arg_tys.first().cloned().unwrap_or(Type::Error);
-                        Type::Result(Box::new(t.clone()), Box::new(e))
-                    }
-                    // `is_some/is_none/unwrap_or/expect` — arity + `params` + `ret` đủ.
-                    _ => {
-                        for (i, prm) in row.params.iter().enumerate() {
-                            let want = super::super::thay_gen(&prm.sang_type(), &bang);
-                            self.arg_ty(&arg_tys, i, &want, name, args, span);
-                        }
-                        super::super::thay_gen(&row.ret.sang_type(), &bang)
-                    }
-                }
+                return self.kiem_arm_opt((**inner).clone(), &arg_tys, name, args, span);
             }
             // **ST-815**: phương thức lõi `Result[T, E]`.
             Type::Result(tt, te) => {
