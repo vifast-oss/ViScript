@@ -1,230 +1,186 @@
-# 01 — Kiểm kiểu tĩnh là gì, và vì sao cần nhãn `{error}`
+# Bài 01 — Kiểu tĩnh và nhãn `{error}`
 
-**Mục tiêu của bài này (1 dòng):** Phân biệt được hai nghĩa của `{error}` — “đã báo lỗi thật” và “chưa suy ra được kiểu”.
+*Tài liệu học tập dành cho người mới tiếp cận ViScript 0.8.0.*
 
-## Câu hỏi mở đầu
+## Mục tiêu học tập
 
-Cô giáo chấm bài Toán trên bàn có ba loại dấu.
+Sau khi hoàn thành bài học này, người học có thể:
 
-- Dấu **sai** đỏ chót: “`2 + 'a' = 5` — sai, không cộng chữ với số được”.
-- Dấu **chưa chấm tới**: bài còn để trắng. Cô chưa kịp nhìn, chứ không phải bài sai.
-- Dấu **không đọc được chữ**: tay học sinh viết quá xấu. Cô không đoán nổi đáp án là số hay chữ.
+- Trình bày được khái niệm kiểm kiểu tĩnh và thời điểm cơ chế này phát hiện lỗi.
+- Phân biệt được hai ý nghĩa khác nhau của nhãn nội bộ `{error}`: (1) lỗi kiểu đã được xác nhận và đã báo cáo; (2) kiểu chưa suy ra được tại thời điểm kiểm tra.
+- Giải thích được vì sao việc dùng chung một nhãn cho hai tình huống trên có thể dẫn đến bỏ sót lỗi hoặc từ chối nhầm chương trình hợp lệ.
+- Đọc hiểu được ví dụ trong đó thông tin kiểu còn thiếu ở một vị trí nhưng được bổ sung bởi ngữ cảnh sử dụng.
 
-Nếu cô chỉ có đúng một dấu “sai” cho cả ba trường hợp, cả lớp sẽ hoảng loạn.
+## Điều kiện tiên quyết
 
-Học sinh chưa được chấm cũng bị trừ điểm oan. Học sinh thật sự sai thì cũng bị la như vậy.
+- Đã đọc [Bài 00 — Lộ trình học](00-lo-trinh.md) để nắm bối cảnh chung của bộ tài liệu.
+- Có hiểu biết tối thiểu về giá trị và kiểu dữ liệu cơ bản (số nguyên, chuỗi, giá trị logic).
+- Có thể đọc các ví dụ mã ViScript ở mức nhập môn; không yêu cầu nền tảng trước về lý thuyết kiểu hoặc trình biên dịch.
 
-Trình kiểm kiểu của ViScript cũng gặp đúng cảnh đó.
+## Nội dung cốt lõi
 
-Tự kiểm tra: Nếu cô giáo chỉ có một dấu “sai”, học sinh chưa được chấm sẽ bị sao?
+### 1. Kiểm kiểu tĩnh là gì
 
-## Kiểm kiểu tĩnh là gì?
+**Kiểu** (*type*) là phân loại của một giá trị. Một số kiểu cơ bản trong ViScript:
 
-**Kiểu**, tiếng Anh là *type*, đọc là “tai-p”. *Type* tức là “loại của một giá trị”.
+- `int`: số nguyên, ví dụ `7`.
+- `str`: chuỗi ký tự, ví dụ `"An"`.
+- `bool`: giá trị logic đúng/sai, ví dụ `true` hoặc `false`.
 
-Ví dụ các kiểu hay gặp:
+**Kiểm kiểu tĩnh** (*static type checking*) là cơ chế kiểm tra tính tương thích của kiểu **trước khi chương trình được thực thi**. Thay vì đợi chương trình chạy đến vị trí gây lỗi, trình kiểm kiểu chặn lỗi ngay ở pha phân tích.
 
-- `int`, tức là số nguyên, như `7`.
-- `str`, tức là chuỗi chữ, như `"An"`.
-- `bool`, tức là đúng / sai, như `true` hay `false`.
-
-**Kiểm kiểu tĩnh**, tiếng Anh là *static type checking*. Đọc là “sờ-tá-tíc tai chéc-kinh”.
-
-Nghĩa của nó là: thầy kiểm kiểu **trước khi chạy**. Không đợi tới lúc chạy sai mới phát hiện.
-
-Nói ngắn gọn: thầy đứng trước cổng trường. Bài ghi “số” mà nộp chữ là bị chặn ngay ở cổng.
+Có thể hình dung cơ chế này như một bước kiểm tra ở cổng vào: nếu một vị trí được khai báo nhận kiểu `int` nhưng lại được gán giá trị kiểu `str`, chương trình bị từ chối trước khi chạy.
 
 ```text
-Đời thường                Trong lập trình
------------------------   -----------------------------
-Bài ghi đáp án là số      Hộp ghi kiểu int
-Bài nộp chữ "s"           Hộp chứa chữ "s"
-Cô chặn ở cổng            Thầy chặn bằng lỗi VS0412
-Chưa được vào thi          Chương trình chưa được chạy
+Diễn giải đời thường                 Diễn giải trong lập trình
+-----------------------------------  ---------------------------------------
+Vị trí yêu cầu đáp án là số          Biến được khai báo kiểu int
+Dữ liệu nộp vào là chuỗi "s"         Giá trị gán vào là "s" (kiểu str)
+Bị chặn ở bước kiểm tra              Trình kiểm kiểu báo lỗi (ví dụ VS0412)
+Chưa được đưa vào thực hiện          Chương trình không được thực thi
 ```
 
-Ví dụ đúng và ví dụ sai:
+Ví dụ:
 
 ```vis
-let n: int = 7        # hộp n ghi kiểu int, chứa số 7 -> đúng, qua cổng
-let m: int = "s"      # hộp m ghi kiểu int, nhưng chứa chữ "s" -> bị chặn ở cổng
-print(n)              # dòng này không chạy tới: cả chương trình đã dừng ở cổng
+let n: int = 7        # biến n có kiểu int, nhận giá trị 7 -> hợp lệ
+let m: int = "s"      # biến m có kiểu int, nhưng nhận chuỗi "s" -> bị từ chối
+print(n)              # dòng này không được thực thi vì chương trình đã bị chặn trước đó
 ```
 
-Dòng thứ hai bị chặn ngay lúc kiểm tra. Máy chưa chạy chương trình đã bị dừng.
+Trong ví dụ trên, dòng gán cho `m` bị chặn ở pha kiểm kiểu. Mã lỗi thường gặp cho tình huống không khớp kiểu khi gán/ràng buộc là `VS0412`.
 
-Mã lỗi thường gặp cho trường hợp này là `VS0412`. Đọc là “lỗi không khớp kiểu khi ép vào biên”.
+### 2. Nhãn `{error}` là gì
 
-Tự kiểm tra: Hộp ghi `int` mà chứa chữ `"s"` thì đúng hay sai? Thầy chặn lúc nào?
+`{error}` không phải cú pháp mà người viết chương trình nhập vào mã nguồn. Đây là nhãn nội bộ do trình kiểm kiểu gán khi không suy ra được kiểu tại một vị trí.
 
-## Vậy `{error}` là nhãn gì?
+“Suy ra kiểu” (*type inference*) là quá trình trình kiểm kiểu xác định kiểu của biểu thức dựa trên dữ liệu có sẵn. Ví dụ, với `1 + 2`, trình kiểm kiểu suy ra kết quả có kiểu `int`. Ngược lại, với một hàm như `fn(x): Ok(x)`, nếu chưa có thêm ngữ cảnh thì chưa đủ căn cứ để kết luận `x` thuộc kiểu nào.
 
-> **Cập nhật cách hiển thị:** từ lát Unknown (ST-515e), nhãn mới `{chua-suy}` xuất hiện song song — ruột thật có thể là chữ, nhưng kiểu vẫn là `{chua-suy}` (chưa suy ra được) chứ không phải `{error}` (đã báo lỗi). Bài này kể theo thời điểm trước khi tách hai nhãn; chỗ nào viết `{error}` mà ý là "chưa suy được" thì nay đọc là `{chua-suy}`.
+Điểm cần lưu ý: nhãn `{error}` có thể mang **hai ý nghĩa khác nhau**.
 
+> **Ghi chú về cách hiển thị ở phiên bản hiện hành:** nhãn `{chua-suy}` được dùng để biểu thị trạng thái “chưa suy ra được kiểu”. Do đó, cần phân biệt `{chua-suy}` (chưa đủ thông tin để kết luận) với `{error}` (đã xác nhận có lỗi kiểu). Phần trình bày dưới đây nhấn mạnh sự phân biệt về ngữ nghĩa giữa hai tình huống này.
 
-Dấu ngoặc nhọn `{error}` không phải mã bạn tự viết.
+### 3. Ý nghĩa thứ nhất: lỗi kiểu đã được xác nhận
 
-Nó là nhãn nội bộ do thầy chấm tự dán lên. Thầy dán khi thầy **không suy ra được kiểu** của một chỗ nào đó.
-
-“Suy ra” tức là “đoán có căn cứ”. Ví dụ `1 + 2` thì thầy suy ra kiểu là `int`. Vì cộng hai số nguyên thì ra số nguyên.
-
-Còn `fn(x): Ok(x)` thì sao? `x` là số hay chữ? Thầy không có căn cứ. Nên thầy dán nhãn `{error}`.
-
-Nhãn `{error}` có **hai nghĩa** hoàn toàn khác nhau.
-
-Nhầm hai nghĩa này là nguồn gốc của phần lớn rắc rối trong Đợt 2 ST-515.
-
-Tự kiểm tra: Nhãn `{error}` là do bạn tự viết vào mã, hay do thầy tự dán lên?
-
-## Nghĩa 1: “Đã báo lỗi thật, đừng báo nữa”
-
-Đời thường: thầy đã thấy sai và đã ghi phiếu đỏ rồi.
-
-Nhãn `{error}` lúc này nghĩa là: “Chỗ này tôi đã xử lý rồi. Đừng la nữa, kẻo la hai lần.”
+Trong ý nghĩa này, trình kiểm kiểu đã xác định chắc chắn có lỗi và đã phát sinh chẩn đoán. Nhãn được dùng để đánh dấu vị trí đã xử lý, tránh phát sinh báo lỗi lặp lại cho cùng một nguyên nhân.
 
 ```vis
 fn main():
-    let w: int = "s"   # sai thật: chữ mà ghi kiểu int, thầy báo VS0412 một lần
-    print(w)           # đừng báo thêm lần nữa: cùng một hộp w đã sai rồi
+    let w: int = "s"   # lỗi kiểu đã xác nhận: khai báo int nhưng gán chuỗi
+    print(w)           # không cần phát sinh chẩn đoán thứ hai cho cùng lỗi gốc
 ```
 
-Nếu thầy cứ báo đi báo lại, học sinh đọc hai ba dòng đỏ mà vẫn không biết sửa chỗ nào.
+Nếu cùng một lỗi gốc bị báo lặp nhiều lần, người đọc thông báo lỗi sẽ khó xác định điểm cần sửa.
 
-Nhãn nghĩa 1 giống việc cô giáo gạch bài sai một lần rồi bỏ qua. Không gạch thêm mười lần nữa.
+### 4. Ý nghĩa thứ hai: chưa đủ thông tin để suy ra kiểu
 
-```text
-Nghĩa 1: ĐÃ BIẾT LÀ SAI
-+-----------------------------+
-| Phiếu đỏ đã dán             |
-| "Sai rồi. Đừng dán thêm."   |
-+-----------------------------+
-```
-
-Tự kiểm tra: Hộp `w` ghi `int` mà chứa chữ. Đây là nghĩa 1 hay nghĩa 2?
-
-## Nghĩa 2: “Chưa suy ra được, tạm để đó”
-
-Đời thường: thầy chưa đủ dữ kiện nên **chưa kết luận**.
-
-Nhãn `{error}` lúc này nghĩa là: “Tôi không biết kiểu của chỗ này. Để sau xem có thêm dữ kiện không.”
-
-Ví dụ kinh điển của Đợt 2:
+Trong ý nghĩa này, trình kiểm kiểu chưa có đủ căn cứ để kết luận kiểu. Đây không đồng nghĩa với việc chương trình chắc chắn sai; đó là trạng thái “chưa kết luận”.
 
 ```vis
 fn main():
-    let h = fn(x): Ok(x)              # h là hàm chưa ghi kiểu: x là int hay str?
-    let v: list[Result[int, str]] = [h("s")]  # gọi h("s"): ruột là chữ, đích cần int
-    print(v)                          # nếu thầy bỏ qua nhãn, máy sẽ in lặng sai kiểu
+    let h = fn(x): Ok(x)                        # kiểu của x chưa được xác định tại thời điểm định nghĩa
+    let v: list[Result[int, str]] = [h("s")]   # ngữ cảnh sử dụng cung cấp thêm thông tin kiểu
+    print(v)
 ```
 
-Chú thích từng dòng:
+Diễn giải:
 
-- `let h = fn(x): Ok(x)` — tạo một hàm ẩn danh. *Lambda*, đọc là “lam-đa”, tức là “hàm viết tắt không đặt tên”. Hàm này lấy `x` rồi gói vào `Ok`. Nhưng `x` lúc tạo hàm chưa biết là số hay chữ.
-- `h("s")` — gọi hàm với chữ `s`. Thầy suy ra được mỗi chuyện: ruột là chữ. Nhưng ô còn lại của `Result[int, str]` thì sao? Ở Bài 03 sẽ rõ.
-- Nếu thầy bỏ qua, chương trình in lặng ra chữ `s` trong chỗ đáng lẽ chỉ chứa số.
+- `let h = fn(x): Ok(x)`: định nghĩa một hàm ẩn danh (lambda) nhận `x` và gói vào `Ok(x)`. Tại thời điểm định nghĩa, chưa có thông tin cho biết `x` là `int` hay `str`.
+- `h("s")`: lời gọi cho thấy đối số là chuỗi `"s"`, nhưng kiểu đầy đủ của giá trị `Result` còn phụ thuộc vào ngữ cảnh đích.
+- Nếu trình kiểm kiểu bỏ qua tình trạng “chưa đủ thông tin” một cách không kiểm soát, có thể xuất hiện **lỗi ngầm** (*silent wrong*): chương trình không báo lỗi nhưng kết quả hoặc tính hợp lệ kiểu không đúng như mong đợi.
 
-Chuyện đó gọi là **sai lặng**. Tiếng Anh là *silent wrong*, đọc là “sai-lần rông”.
+### 5. Hệ quả của việc dùng chung một nhãn cho hai tình huống
 
-*Silent wrong* tức là: không báo lỗi, không dừng, mà kết quả vẫn sai. Đây là lỗi nguy hiểm nhất, vì không ai biết là sai.
+Khi cùng một nhãn được dùng cho cả “đã xác nhận lỗi” và “chưa đủ thông tin”, cơ chế xử lý sẽ rơi vào thế lưỡng nan:
 
-```text
-Nghĩa 2: CHƯA BIẾT, CHƯA KẾT LUẬN
-+-----------------------------+
-| Phiếu trắng                 |
-| "Chưa chấm tới. Để đó đã."  |
-+-----------------------------+
-```
+| Cách xử lý đồng nhất | Hệ quả |
+|---|---|
+| Bỏ qua mọi trường hợp mang nhãn | Lỗi kiểu thực sự có thể bị bỏ lọt (lỗi ngầm). |
+| Từ chối mọi trường hợp mang nhãn | Chương trình hợp lệ nhưng chưa đủ thông tin tại một thời điểm trung gian có thể bị từ chối nhầm. |
 
-Tự kiểm tra: Hàm `fn(x): Ok(x)` khi mới tạo, thầy đã biết `x` là `int` hay `str` chưa?
+Do đó, việc phân biệt rõ hai trạng thái là cần thiết: một trạng thái biểu thị lỗi đã xác nhận, trạng thái còn lại biểu thị thông tin kiểu chưa suy ra được.
 
-## Vì sao dùng chung một nhãn lại gây rắc rối?
+### 6. Trường hợp chưa suy ra được nhưng vẫn hợp lệ nhờ ngữ cảnh
 
-Hãy tưởng tượng cô giáo dùng cùng một bút đỏ cho cả “bài sai” lẫn “bài chưa chấm”.
-
-- Nếu cô **tha** mọi dấu đỏ, bài sai thật cũng được qua. Đó là sai lặng.
-- Nếu cô **trừ điểm** mọi dấu đỏ, bài chưa chấm cũng bị phạt oan. Đó là chối oan.
-
-ViScript trước Đợt 2 dùng chung `{error}` cho cả hai nghĩa. Hệ quả là:
-
-- Có chỗ bị tha oan. Sai lặng lọt qua cổng.
-- Có chỗ bị phạt oan. Chương trình đúng bị chối.
-
-| Cách cô giáo xử lý | Hệ quả trong lớp | Hệ quả trong ViScript |
-|---|---|---|
-| Tha hết mọi dấu đỏ | Bài sai cũng qua | Sai lặng lọt qua |
-| Phạt hết mọi dấu đỏ | Bài chưa chấm cũng bị phạt | Chương trình đúng bị chối oan |
-
-Đợt 2 ST-515 tách hai nghĩa này ra. Nhãn mới cho nghĩa 2 sẽ là `Unknown`, tức là “chưa biết”. Đó là việc của Bài 06.
-
-Bài này chỉ cần nhớ một câu: một nhãn, hai nghĩa, rất dễ nhầm.
-
-Tự kiểm tra: Tha hết thì bị lỗi gì? Phạt hết thì bị lỗi gì?
-
-## Một ví dụ “chưa suy ra” nhưng vẫn đúng
-
-Không phải cứ chưa suy ra là sai.
-
-Thầy có thể đợi thêm dữ kiện ở chỗ dùng. Giống cô giáo đợi đọc kỹ hơn mới chấm vậy.
+Không phải mọi tình huống thiếu thông tin ban đầu đều là lỗi. Trình kiểm kiểu có thể thu nhận thêm dữ kiện từ ngữ cảnh sử dụng.
 
 ```vis
-let v = Err("e")                       # v gói lỗi "e": thầy chỉ biết ô Err là str
-let xs: list[Result[int, str]] = [v]   # chỗ dùng nói rõ: cả một Result[int, str]
-print(xs)                              # in ra: [Err(e)] -> đúng, không phải lỗi
+let v = Err("e")                       # chỉ xác định được phần Err là str
+let xs: list[Result[int, str]] = [v]   # ngữ cảnh đích cho biết toàn bộ kiểu là Result[int, str]
+print(xs)                              # kết quả: [Err(e)]
 ```
 
-Ở đây `Err("e")` một mình chưa nói được ô `Ok` là gì.
-
-Nhưng khi đặt vào `list[Result[int, str]]`, chỗ chứa đã nói sẵn ô còn lại là `int`.
-
-Thầy học được thêm dữ kiện và cho qua.
-
-Ví dụ này sẽ được mổ kỹ ở Bài 03. Nhớ ý chính: “chưa biết” có thể được lấp đầy khi thầy thấy chỗ dùng rõ ràng hơn.
+Trong ví dụ này, riêng `Err("e")` chưa cho biết kiểu của nhánh `Ok`. Tuy nhiên, khi giá trị được đặt vào một ngữ cảnh có kiểu đích rõ ràng là `list[Result[int, str]]`, trình kiểm kiểu có đủ thông tin để xác nhận biểu thức là hợp lệ.
 
 ```text
-Một mình Err("e")              Đặt vào đích rõ nghĩa
-+----------------+             +------------------------------+
-| Ô Err: str     |             | Ô Err: str (đã biết)         |
-| Ô Ok:  ???     |  -------->  | Ô Ok:  int (đích điền giúp)  |
-+----------------+             +------------------------------+
-   Chưa suy ra được              Đủ dữ kiện, cho qua
+Chỉ xét riêng Err("e")                Khi có ngữ cảnh kiểu đích
++----------------------+             +----------------------------------+
+| Nhánh Err: str       |             | Nhánh Err: str (đã biết)         |
+| Nhánh Ok:  chưa rõ   |  -------->  | Nhánh Ok:  int (ngữ cảnh cung cấp)|
++----------------------+             +----------------------------------+
+  Chưa đủ thông tin                    Đủ thông tin, biểu thức hợp lệ
 ```
 
-Tự kiểm tra: Ai điền tên `int` cho ô `Ok` đang trống của `Err("e")`?
+## Ví dụ minh hoạ
 
-## Hay bị hiểu nhầm
+### Ví dụ A — Lỗi kiểu được phát hiện trước khi chạy
 
-1. **“Thấy `{error}` là chương trình chắc chắn sai.”** Sai. `{error}` nghĩa 2 là “chưa suy ra được”. Nhiều chương trình đúng vẫn chứa nhãn này ở bước trung gian.
-2. **“Nhãn `{error}` là do người viết ghi vào.”** Sai. Bạn không tự viết `{error}` trong mã. Thầy chấm tự dán nhãn khi kiểm tra.
-3. **“Cứ bỏ qua mọi `{error}` là an toàn.”** Sai. Bỏ qua cả nghĩa 1 sẽ bỏ lọt sai lặng, như chuyện `let w: int = x` ở Bài 05 sẽ cho thấy.
+```vis
+let n: int = 7
+let m: int = "s"
+print(n)
+```
 
-## Nhớ nhanh 3 ý
+**Phân tích:** `m` được khai báo kiểu `int` nhưng nhận chuỗi `"s"`. Trình kiểm kiểu phát hiện mâu thuẫn kiểu ở pha kiểm tra và từ chối chương trình trước khi thực thi.
 
-> 1. `{error}` nghĩa 1: đã báo lỗi thật, đừng báo nữa.
-> 2. `{error}` nghĩa 2: chưa suy ra được, tạm để đó.
-> 3. Dùng chung một nhãn làm thầy vừa tha oan, vừa phạt oan.
+### Ví dụ B — Kiểu chưa xác định tại điểm định nghĩa, được làm rõ ở điểm sử dụng
 
-## Bài tập nhỏ — tự trả lời trước khi xem đáp án
+```vis
+fn main():
+    let h = fn(x): Ok(x)
+    let v: list[Result[int, str]] = [h("s")]
+    print(v)
+```
 
-**Câu 1.** Thầy chấm ghi “chỗ này là `int` mà chứa chữ `s`”. Đây là nghĩa 1 hay nghĩa 2 của `{error}`? Vì sao?
+**Phân tích:** tại thời điểm định nghĩa `h`, kiểu của `x` chưa được xác định. Khi `h("s")` được dùng trong ngữ cảnh yêu cầu phần tử thuộc `list[Result[int, str]]`, trình kiểm kiểu có thêm dữ kiện để đánh giá tính tương thích.
 
-**Câu 2.** Hàm `fn(x): Ok(x)` khi mới tạo chưa biết `x` là `int` hay `str`. Đây là nghĩa mấy? Thầy nên làm gì tiếp theo?
+### Ví dụ C — Thông tin còn thiếu được bổ sung bởi kiểu đích
 
-**Câu 3.** Vì sao dùng chung một nhãn cho hai nghĩa lại vừa gây sai lặng vừa gây chối oan?
+```vis
+let v = Err("e")
+let xs: list[Result[int, str]] = [v]
+print(xs)
+```
 
-### Đáp án
+**Phân tích:** `Err("e")` tự thân chưa xác định kiểu của nhánh `Ok`. Kiểu đích `list[Result[int, str]]` cung cấp thông tin còn thiếu, nên biểu thức được chấp nhận.
 
-**Đáp án 1.** Nghĩa 1. Thầy đã có căn cứ chắc chắn — kiểu ghi là `int`, giá trị là chữ — và đã báo lỗi thật một lần.
+## Bài tập/kiểm chứng
 
-**Đáp án 2.** Nghĩa 2. Thầy chưa có căn cứ về `x`. Thầy nên tạm giữ nhãn và đợi chỗ dùng, như chỗ dùng ghi rõ `Result[int, str]`.
+### Câu hỏi tự kiểm tra
 
-**Đáp án 3.** Vì một nhãn bị ép làm hai việc ngược nhau. Tha hết thì sai thật lọt qua, đó là sai lặng. Phạt hết thì chỗ chưa rõ bị chối oan. Tách hai nghĩa ra mới xử lý đúng từng việc.
+1. Trình kiểm kiểu tĩnh phát hiện lỗi vào thời điểm nào: trước khi chạy hay trong khi chạy?
+2. Nhãn `{error}` có phải là cú pháp do người lập trình viết trong mã nguồn hay không?
+3. Nếu một biến được khai báo `int` nhưng nhận giá trị `"s"`, đây là tình huống “lỗi đã xác nhận” hay “chưa đủ thông tin”?
 
-## Phần này dùng ở đâu trong dự án ViScript thật
+### Bài tập
 
-- `crates/vis-types/src/tyck/hop.rs` — hàm `kiem_kieu_cuoi` là “cổng kiểu-cuối” đọc nhãn `{error}`. Chú thích trong mã ghi rõ hai vế tha / không tha.
-- `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs`, hàm `ret_undet_elements_rejected` — chứa ca `let h = fn(x): Ok(x)` rồi `h("s")` ở bài này. Kỳ vọng là bị chối bằng mã `VS0412`, không phải in lặng.
-- `crates/vis-types/src/tyck/mod.rs` — hàm `erase_gen` tạo ra nhiều nhãn `{error}`. Bài 02 sẽ giải thích vì sao hàm đó tồn tại.
+**Bài 1.** Trình kiểm kiểu ghi nhận “vị trí này yêu cầu `int` nhưng nhận chuỗi `"s"`”. Tình huống này thuộc ý nghĩa nào của nhãn `{error}`? Vì sao?
 
-Nhãn `{error}` nghe thì đáng sợ. Nhưng hiểu hai nghĩa của nó là bạn đã cầm chìa khoá mở gần hết Đợt 2.
+**Bài 2.** Hàm `fn(x): Ok(x)` mới được định nghĩa và chưa có ngữ cảnh sử dụng. Trình kiểm kiểu đã có đủ căn cứ để kết luận kiểu của `x` chưa? Nên xử lý thế nào?
 
-Bài tiếp theo gặp một nguồn gốc khác của nhãn này: hàm generic và việc xoá kiểu.
+**Bài 3.** Giải thích vì sao việc dùng chung một nhãn cho “lỗi đã xác nhận” và “chưa đủ thông tin” có thể gây ra cả lỗi ngầm lẫn từ chối nhầm.
+
+### Gợi ý đáp án
+
+**Đáp án 1.** Thuộc ý nghĩa “lỗi kiểu đã được xác nhận”. Có đủ căn cứ để kết luận mâu thuẫn kiểu: kiểu kỳ vọng là `int`, giá trị cung cấp là chuỗi.
+
+**Đáp án 2.** Chưa đủ căn cứ. Trình kiểm kiểu cần giữ trạng thái chưa kết luận và chỉ xác định kiểu khi có thêm dữ kiện từ ngữ cảnh sử dụng hoặc từ các ràng buộc khác.
+
+**Đáp án 3.** Nếu bỏ qua tất cả các trường hợp mang nhãn, các lỗi thực sự có thể không bị báo cáo. Nếu từ chối tất cả, các trường hợp chỉ mới thiếu thông tin trung gian cũng bị chặn dù có thể hợp lệ khi có thêm ngữ cảnh. Vì hai tình huống đòi hỏi cách xử lý khác nhau, chúng cần được phân biệt.
+
+## Tham chiếu
+
+- [Bài 00 — Lộ trình học](00-lo-trinh.md)
+- [Mục lục học tập ViScript](README.md)
+- [Đặc tả từ vựng và ngữ pháp ViScript](../SPEC-lex.md)
+- Mã nguồn và bộ kiểm thử của ViScript 0.8.0 trong kho mã này (nguồn sự thật kỹ thuật cho hành vi hiện hành).
