@@ -120,6 +120,33 @@ open(p,'wb').write(b)
   [ "$rc" -ne 0 ]; check $? "ST-887: from-dir thiếu basename trong SHA256SUMS bị từ chối (thật: $rc)"
   [ ! -e "$MISS_HOME/bin/visup" ]; check $? "ST-887: from-dir thiếu basename không cài visup"
 
+  # **ST-1266**: --from-dir ưu tiên visup đúng target, không lấy glob target khác.
+  TARGET_TRIPLE="$(sh "$INSTALL_SH" --dry-run --home "$TMP/target-home" --no-modify-path 2>/dev/null | sed -n 's/^  target=//p' | head -n 1)"
+  MULTI_SRC="$TMP/from-multi"
+  MULTI_HOME="$TMP/home-multi"
+  mkdir -p "$MULTI_SRC"
+  printf '#!/bin/sh\nexit 1\n' > "$MULTI_SRC/visup-0.0-wrong-target"
+  chmod 755 "$MULTI_SRC/visup-0.0-wrong-target"
+  cp "$VISUP_BIN" "$MULTI_SRC/visup-1.0-$TARGET_TRIPLE"
+  chmod 755 "$MULTI_SRC/visup-1.0-$TARGET_TRIPLE"
+  if command -v sha256sum >/dev/null 2>&1; then
+    (cd "$MULTI_SRC" && sha256sum visup-* > SHA256SUMS)
+  elif command -v shasum >/dev/null 2>&1; then
+    (cd "$MULTI_SRC" && shasum -a 256 visup-* > SHA256SUMS)
+  fi
+  out="$(HOME="$TMP/fakehome-multi" sh "$INSTALL_SH" --from-dir "$MULTI_SRC" --home "$MULTI_HOME" --no-modify-path 2>&1)"
+  rc=$?
+  [ "$rc" -eq 0 ]; check $? "ST-1266: from-dir nhiều target chọn đúng target exit 0 (thật: $rc; $out; target=$TARGET_TRIPLE)"
+  cmp -s "$VISUP_BIN" "$MULTI_HOME/bin/visup"; check $? "ST-1266: đã cài đúng binary target $TARGET_TRIPLE, không lấy target lạ"
+  WRONG_SRC="$TMP/from-wrong"
+  mkdir -p "$WRONG_SRC"
+  printf '#!/bin/sh\nexit 1\n' > "$WRONG_SRC/visup-0.0-wrong-target"
+  chmod 755 "$WRONG_SRC/visup-0.0-wrong-target"
+  out="$(HOME="$TMP/fakehome-wrong" sh "$INSTALL_SH" --from-dir "$WRONG_SRC" --home "$TMP/home-wrong" --no-modify-path 2>&1)"
+  rc=$?
+  [ "$rc" -ne 0 ]; check $? "ST-1266: chỉ có visup target lạ thì từ chối (thật: $rc; $out)"
+  [ ! -e "$TMP/home-wrong/bin/visup" ]; check $? "ST-1266: target lạ không cài visup"
+
   # 5) không đụng $HOME thật (sentinel)
   [ ! -e "$HOME/.vis-installed-by-test" ]; check $? "không đụng $HOME thật (sentinel)"
 
@@ -401,6 +428,7 @@ grep -q '\.old' "$INSTALL_PS1"; check $? "install.ps1 thay visup.exe qua .old"
 grep -q 'DryRun' "$INSTALL_PS1"; check $? "install.ps1 có tham số DryRun"
 grep -q 'NoModifyPath' "$INSTALL_PS1"; check $? "install.ps1 có tham số NoModifyPath"
 grep -q 'FromDir' "$INSTALL_PS1"; check $? "install.ps1 có tham số FromDir"
+grep -q 'visup-\*-\$target' "$INSTALL_PS1"; check $? "ST-1266: install.ps1 chọn visup đúng target"
 grep -q 'Get-FileHash' "$INSTALL_PS1"; check $? "install.ps1 dùng Get-FileHash"
 grep -q 'Invoke-WebRequest' "$INSTALL_PS1"; check $? "install.ps1 dùng Invoke-WebRequest"
 grep -q 'Tls12' "$INSTALL_PS1"; check $? "install.ps1 bật Tls12"

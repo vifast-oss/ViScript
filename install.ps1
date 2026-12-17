@@ -139,13 +139,24 @@ try {
   $visupSrc = $null
 
   if ($FromDir) {
-    $visupSrc = Join-Path $FromDir "visup.exe"
-    if (-not (Test-Path $visupSrc)) { $visupSrc = Join-Path $FromDir "visup" }
-    if (-not (Test-Path $visupSrc)) {
-      $cand = Get-ChildItem -Path $FromDir -File -Filter "visup*" | Select-Object -First 1
-      if ($cand) { $visupSrc = $cand.FullName }
+    # **ST-1266**: ưu tiên visup-*-$target đúng OS/arch; tránh chọn nhầm target khác.
+    $visupSrc = $null
+    $cands = @(Get-ChildItem -Path $FromDir -File | Where-Object {
+        $_.Name -like "visup-*-$target" -or $_.Name -like "visup-*-$target.exe"
+      })
+    if ($cands.Count -gt 1) { throw "install.ps1: có nhiều visup khớp target $target trong $FromDir — chỉ giữ một bản" }
+    if ($cands.Count -eq 1) { $visupSrc = $cands[0].FullName }
+    if (-not $visupSrc) {
+      foreach ($plain in @("visup.exe", "visup")) {
+        $p = Join-Path $FromDir $plain
+        if (Test-Path -Path $p -PathType Leaf) { $visupSrc = $p; break }
+      }
     }
-    if (-not (Test-Path $visupSrc)) { throw "install.ps1: không tìm thấy visup trong $FromDir" }
+    if (-not $visupSrc) {
+      $other = Get-ChildItem -Path $FromDir -File -Filter "visup*" | Select-Object -First 1
+      if ($other) { throw "install.ps1: không tìm thấy visup cho target $target trong $FromDir (thấy $($other.Name))" }
+      throw "install.ps1: không tìm thấy visup trong $FromDir"
+    }
 
     $sumsPath = Join-Path $FromDir "SHA256SUMS"
     if (Test-Path $sumsPath) {

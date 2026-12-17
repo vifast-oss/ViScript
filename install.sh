@@ -241,19 +241,32 @@ mkdir -p "$HOME_DIR/bin"
 
 VISUP_SRC=""
 if [ -n "$FROM_DIR" ]; then
-  # ngoại tuyến: tìm visup trong from-dir
-  if [ -f "$FROM_DIR/visup" ]; then
-    VISUP_SRC="$FROM_DIR/visup"
-  elif [ -f "$FROM_DIR/visup.exe" ]; then
-    VISUP_SRC="$FROM_DIR/visup.exe"
-  else
-    for f in "$FROM_DIR"/visup-* "$FROM_DIR"/visup; do
-      [ -f "$f" ] || continue
-      VISUP_SRC="$f"
-      break
-    done
+  # **ST-1266**: ngoại tuyến: ưu tiên visup-*-$TARGET đúng OS/arch; tránh lấy nhầm target khác.
+  VISUP_SRC=""
+  for f in "$FROM_DIR"/visup-*-"$TARGET" "$FROM_DIR"/visup-*-"$TARGET".exe; do
+    [ -f "$f" ] || continue
+    if [ -n "$VISUP_SRC" ] && [ "$VISUP_SRC" != "$f" ]; then
+      echo "install.sh: có nhiều visup khớp target $TARGET trong $FROM_DIR — chỉ giữ một bản" >&2
+      exit 2
+    fi
+    VISUP_SRC="$f"
+  done
+  if [ -z "$VISUP_SRC" ]; then
+    if [ -f "$FROM_DIR/visup" ]; then
+      VISUP_SRC="$FROM_DIR/visup"
+    elif [ -f "$FROM_DIR/visup.exe" ]; then
+      VISUP_SRC="$FROM_DIR/visup.exe"
+    fi
   fi
-  [ -n "$VISUP_SRC" ] || { echo "install.sh: không tìm thấy visup trong $FROM_DIR" >&2; exit 1; }
+  if [ -z "$VISUP_SRC" ]; then
+    for f in "$FROM_DIR"/visup-*; do
+      [ -f "$f" ] || continue
+      echo "install.sh: không tìm thấy visup cho target $TARGET trong $FROM_DIR (thấy $(basename "$f"))" >&2
+      exit 1
+    done
+    echo "install.sh: không tìm thấy visup trong $FROM_DIR" >&2
+    exit 1
+  fi
   if [ -f "$FROM_DIR/SHA256SUMS" ]; then
     base="$(basename "$VISUP_SRC")"
     VISUP_SHA="$(sha256_from_sums "$FROM_DIR/SHA256SUMS" "$base")"
