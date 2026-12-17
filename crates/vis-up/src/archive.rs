@@ -19,8 +19,9 @@ pub(crate) fn mo_tep_thuong(p: &Path) -> io::Result<fs::File> {
     vis_core::host::fsio::mo_doc_an_toan(p)
 }
 
-/// **ST-1053/ST-1234** — đọc trọn tệp có trần `max` byte qua fsio chung
-/// (`O_NONBLOCK` + kiểm tệp thường/cỡ/trần trên handle), giữ nguyên thông điệp lỗi cũ.
+/// **ST-1053/ST-1234** — đọc trọn tệp có trần `max` byte: mở O_NONBLOCK qua fsio chung
+/// (`mo_tep_thuong`), kiểm tệp thường/cỡ/trần trên metadata lẫn handle, đọc `take(max+1)`;
+/// giữ nguyên thông điệp lỗi cũ không dựa vào so khớp chuỗi thông điệp của fsio.
 pub(crate) fn doc_tong_co_tran(p: &Path, max: u64) -> Result<Vec<u8>, String> {
     let md = fs::metadata(p).map_err(|e| format!("không đọc metadata `{}`: {e}", p.display()))?;
     if !md.is_file() {
@@ -29,18 +30,25 @@ pub(crate) fn doc_tong_co_tran(p: &Path, max: u64) -> Result<Vec<u8>, String> {
     if md.len() > max {
         return Err(format!("`{}` vượt quá giới hạn {max} byte", p.display()));
     }
-    vis_core::host::fsio::doc_tep_thuong_co_tran(p, max, false).map_err(|e| {
-        if e.kind() == io::ErrorKind::InvalidData {
-            let msg = e.to_string();
-            if msg == "không phải tệp thường" {
-                return format!("`{}` không phải tệp thường", p.display());
-            }
-            if msg.starts_with("vượt trần ") {
-                return format!("`{}` vượt quá giới hạn {max} byte", p.display());
-            }
-        }
-        format!("không đọc `{}`: {e}", p.display())
-    })
+    let mut f = mo_tep_thuong(p).map_err(|e| format!("không đọc `{}`: {e}", p.display()))?;
+    let md2 = f
+        .metadata()
+        .map_err(|e| format!("không đọc `{}`: {e}", p.display()))?;
+    if !md2.is_file() {
+        return Err(format!("`{}` không phải tệp thường", p.display()));
+    }
+    if md2.len() > max {
+        return Err(format!("`{}` vượt quá giới hạn {max} byte", p.display()));
+    }
+    let mut b = Vec::new();
+    f.by_ref()
+        .take(max.saturating_add(1))
+        .read_to_end(&mut b)
+        .map_err(|e| format!("không đọc `{}`: {e}", p.display()))?;
+    if b.len() as u64 > max {
+        return Err(format!("`{}` vượt quá giới hạn {max} byte", p.display()));
+    }
+    Ok(b)
 }
 
 /// **ST-1054** — đọc chuỗi UTF-8 có trần qua [`doc_tong_co_tran`].

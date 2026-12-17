@@ -233,14 +233,27 @@ pub fn ghi_tep_moi_co_sync(p: &Path, bytes: &[u8]) -> io::Result<()> {
     ghi_tep_moi_voi_quyen(p, bytes, None)
 }
 
+fn nano_hien_tai() -> u128 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0)
+}
+
 /// Ghi `data` vào tệp tạm mới toanh (`create_new`, thử tối đa 8 tên
 /// `.{ten}.tmp-{pid}-{nano}-{thu}`) trong `dir`, `sync_all`, trả đường dẫn để caller tự đổi tên.
 /// `mode` chỉ áp lúc mở trên Unix.
 pub fn tao_tep_tam_moi(dir: &Path, ten: &str, data: &[u8], mode: u32) -> io::Result<PathBuf> {
-    let nano = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
+    tao_tep_tam_moi_voi_nano(dir, ten, data, mode, nano_hien_tai())
+}
+
+fn tao_tep_tam_moi_voi_nano(
+    dir: &Path,
+    ten: &str,
+    data: &[u8],
+    mode: u32,
+    nano: u128,
+) -> io::Result<PathBuf> {
     let mut loi_cuoi = None;
     for thu in 0..8u32 {
         let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
@@ -307,14 +320,36 @@ pub fn ghi_tep_atomic(dest: &Path, data: &[u8], bat_dong_bo: bool) -> io::Result
 /// Như [`ghi_tep_atomic`] nhưng có tuỳ chọn cho cache/artifact:
 /// - `quyen_moi`: `Some(mode)` ⇒ tệp mới luôn mang quyền `mode` (Unix) thay vì giữ quyền đích cũ;
 /// - `tu_choi_dich_symlink`: đích tồn tại phải là tệp thường không-symlink (kiểm cả trước khi ghi
-///   tệp tạm lẫn ngay trước `rename`), nền Windows có fallback gỡ đích thường khi `rename` từ chối;
+///   tệp tạm lẫn ngay trước `rename`);
 /// - `bat_dong_bo`: fsync thư mục cha sau `rename`.
+///
+/// Trên Windows (mọi caller), nếu `rename` từ chối vì đích tồn tại: chỉ gỡ đích khi nó vẫn là
+/// tệp thường không-symlink, thử `rename` lại, cuối cùng fallback `copy` từ tệp tạm (sync đích
+/// rồi dọn tệp tạm) để không mất cả nội dung cũ lẫn mới khi lần `rename` thứ hai lỗi.
 pub fn ghi_tep_atomic_voi_quyen(
     dest: &Path,
     data: &[u8],
     quyen_moi: Option<u32>,
     tu_choi_dich_symlink: bool,
     bat_dong_bo: bool,
+) -> io::Result<()> {
+    ghi_tep_atomic_voi_quyen_voi_nano(
+        dest,
+        data,
+        quyen_moi,
+        tu_choi_dich_symlink,
+        bat_dong_bo,
+        nano_hien_tai(),
+    )
+}
+
+fn ghi_tep_atomic_voi_quyen_voi_nano(
+    dest: &Path,
+    data: &[u8],
+    quyen_moi: Option<u32>,
+    tu_choi_dich_symlink: bool,
+    bat_dong_bo: bool,
+    nano: u128,
 ) -> io::Result<()> {
     let dir = dest
         .parent()
@@ -338,10 +373,6 @@ pub fn ghi_tep_atomic_voi_quyen(
     } else {
         fs::metadata(dest).ok().map(|m| m.permissions())
     };
-    let nano = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
     let mut tmp = None;
     for thu in 0..8u32 {
         let cand = dir.join(format!(".{ten}.tmp-{}-{nano}-{thu}", std::process::id()));
@@ -414,8 +445,17 @@ pub fn ghi_tep_atomic_voi_quyen(
             let ghi_de_duoc = fs::symlink_metadata(dest)
                 .map(|m| m.is_file() && !m.file_type().is_symlink())
                 .unwrap_or(false);
-            if ghi_de_duoc && fs::remove_file(dest).is_ok() && fs::rename(&tmp, dest).is_ok() {
-                da_doi = true;
+            if ghi_de_duoc && fs::remove_file(dest).is_ok() {
+                if fs::rename(&tmp, dest).is_ok() {
+                    da_doi = true;
+                } else if fs::copy(&tmp, dest).is_ok() {
+                    // Cứu nội dung mới khi rename lần hai lỗi (không để mất cả cũ lẫn mới).
+                    if let Ok(f) = File::open(dest) {
+                        let _ = f.sync_all();
+                    }
+                    don_tmp(&tmp);
+                    da_doi = true;
+                }
             }
         }
         if !da_doi {
@@ -738,6 +778,42 @@ mod tests {
                 0o600
             );
         }
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn retry_8_ten_tam_va_atomic_khong_cham_ten_trom() {
+        let d = std::env::temp_dir().join(format!("vis-core-fsio-retry-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        let pid = std::process::id();
+        for i in 0..8u32 {
+            fs::write(d.join(format!(".x.tmp-{pid}-42-{i}")), b"giu").unwrap();
+        }
+        let e = tao_tep_tam_moi_voi_nano(&d, "x", b"moi", 0o600, 42).unwrap_err();
+        assert_eq!(e.kind(), io::ErrorKind::AlreadyExists);
+        for i in 0..8u32 {
+            assert_eq!(
+                fs::read(d.join(format!(".x.tmp-{pid}-42-{i}"))).unwrap(),
+                b"giu"
+            );
+        }
+        let dest = d.join("dest");
+        fs::write(d.join(format!(".dest.tmp-{pid}-43-0")), b"giu0").unwrap();
+        ghi_tep_atomic_voi_quyen_voi_nano(&dest, b"moi", Some(0o600), true, false, 43).unwrap();
+        assert_eq!(fs::read(&dest).unwrap(), b"moi");
+        assert_eq!(
+            fs::read(d.join(format!(".dest.tmp-{pid}-43-0"))).unwrap(),
+            b"giu0"
+        );
+        let dest2 = d.join("dest2");
+        for i in 0..8u32 {
+            fs::write(d.join(format!(".dest2.tmp-{pid}-44-{i}")), b"giu").unwrap();
+        }
+        let e =
+            ghi_tep_atomic_voi_quyen_voi_nano(&dest2, b"moi", None, false, false, 44).unwrap_err();
+        assert_eq!(e.kind(), io::ErrorKind::AlreadyExists);
+        assert!(!dest2.exists());
         let _ = fs::remove_dir_all(&d);
     }
 

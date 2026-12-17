@@ -3,7 +3,6 @@
 //! (`vendor`/`keygen`) trên `vis.toml` + `vis.lock` v4 + Global Store. Lõi đóng gói ở
 //! `dong_goi.rs`, `pack`/`publish` ở `lenh_phat_hanh.rs` (ST-949).
 
-use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use vis_core::host::NetHost;
@@ -549,23 +548,10 @@ fn lenh_keygen(args: &[String]) -> Result<(), String> {
             dir.display()
         ));
     }
-    let mut opts = std::fs::OpenOptions::new();
-    opts.write(true).create_new(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        opts.mode(0o600);
-    }
-    let mut f = opts
-        .open(&sec_p)
+    // **ST-1234 (rá soát)**: ghi khoá mới độc quyền qua helper fsio chung (secret 0600).
+    vis_core::host::fsio::ghi_tep_moi_voi_quyen(&sec_p, &secret, Some(0o600))
         .map_err(|e| format!("không ghi được `{}`: {e}", sec_p.display()))?;
-    f.write_all(&secret)
-        .map_err(|e| format!("không ghi được `{}`: {e}", sec_p.display()))?;
-    std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&pub_p)
-        .and_then(|mut f| f.write_all(format!("{pub_hex}\n").as_bytes()))
+    vis_core::host::fsio::ghi_tep_moi_voi_quyen(&pub_p, format!("{pub_hex}\n").as_bytes(), None)
         .map_err(|e| format!("không ghi được `{}`: {e}", pub_p.display()))?;
     println!("đã sinh khoá Ed25519 trong {}", dir.display());
     println!("public key: {pub_hex}");

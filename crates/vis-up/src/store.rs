@@ -559,9 +559,7 @@ pub fn sync_shim(home: &Path) -> Result<PathBuf, String> {
             })?;
         }
     }
-    if let Ok(d) = std::fs::File::open(&bin_dir) {
-        let _ = d.sync_all();
-    }
+    dong_bo_cha(&shim);
     Ok(shim)
 }
 
