@@ -630,7 +630,7 @@ stderr, lọc bằng `VIS_LOG_LEVEL`, `VIS_LOG_FORMAT=text|json`; `proc.run` ch�
 tiếp, **không qua shell**, và trả map `stdout/stderr/code/ok`; `proc.spawn_with(cmd, args, stdin,
 timeout_ms, idle_timeout_ms, stderr)` (ST-950b) là bản có hạn tổng + hạn idle mỗi lần kéo
 (`0` = không hạn) và `stderr` = `"inherit"`/`"discard"`/`"pipe"` (pipe chỉ đưa stderr vào
-thông điệp lỗi khi trap; sai tham số ⇒ `Err` dữ liệu `[proc.spawn.bad-arg]`); `proc.run_out`/`proc.run_with_out`
+thông điệp lỗi khi trap; sai tham số ⇒ `Err` dữ liệu `[proc.spawn.bad-arg]`; hết hạn tổng ⇒ trap nhãn `[proc.spawn.timeout]`, hết hạn idle ⇒ `[proc.spawn.idle-timeout]`, vượt trần 8 MiB ⇒ `[proc.spawn.output-limit]`); `proc.run_out`/`proc.run_with_out`
 (**ST-873**) trả bản ghi `ProcOut { code: int, stdout: str, stderr: str }` (chặt kiểu hơn, `code == 0`
 tương đương `ok`; giữ hai hàm map cũ). `proc.pid()` trả PID hiện tại
 (`int`, WASI trả `0`); `proc.exit(code)` xả stdout đã đệm rồi dừng **ngay** với mã `0..=255`

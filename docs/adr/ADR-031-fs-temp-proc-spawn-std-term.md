@@ -62,7 +62,8 @@ Bổ sung giao diện mở rộng:
 với các ngữ nghĩa bổ sung:
 
 - Thêm hạn **tổng** (tính từ lúc spawn), hạn **idle** cho mỗi lần kéo dòng (`0` = không giới hạn), và tham số `stderr` với các chế độ `inherit`/`discard`/`pipe` (chế độ `pipe` đưa stderr vào thông điệp trap).
-- Kết thúc cả **process group** rồi reap trên Unix (`process_group(0)` + `kill -TERM/-KILL -pgid`), và dùng `taskkill /T /F` trên Windows; tham số sai là `Err` dữ liệu `[proc.spawn.bad-arg]`.
+- Kết thúc cả **process group** rồi reap trên Unix (`process_group(0)` + gọi trực tiếp `/bin/kill -s TERM/KILL -- -pgid` có TERM grace, **không qua `/bin/sh`**), và dùng `taskkill /T /F` trên Windows; tham số sai là `Err` dữ liệu `[proc.spawn.bad-arg]`.
+- **ST-1243**: lỗi giữa luồng mang tag ổn định: quá hạn tổng `[proc.spawn.timeout]`, quá hạn idle giữa hai dòng `[proc.spawn.idle-timeout]`, dòng stdout vượt trần 8 MiB `[proc.spawn.output-limit]` (cùng kiểu tag với `[proc.spawn.bad-arg]`).
 - `proc.spawn` giữ nguyên chữ ký và ngữ nghĩa idle mặc định (`VIS_CMD_TIMEOUT_MS`, stderr inherit); do dùng chung đường spawn mới, `proc.spawn` cũng chạy trong process group riêng và kết thúc cả nhóm khi Drop/timeout để tránh rò rỉ tiến trình con cháu.
 
 ### 3. Mô-đun `std/term` (mô-đun thứ 29)
