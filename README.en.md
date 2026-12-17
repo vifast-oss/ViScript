@@ -214,13 +214,15 @@ vis pkg pack | publish | keygen # pack, publish to a Sparse Index, generate keys
 visup install stable            # install toolchain from the visup-channel2 channel
 visup check                     # check for a newer channel release
 visup update                    # update (idempotent when already current)
+visup update --allow-downgrade  # only when an intentional downgrade is required
 visup self update               # update visup itself
+visup self update --allow-downgrade # only when an intentional visup downgrade is required
 visup doctor                    # diagnose VIS_HOME/toolchain/shim
 visup show                      # show the vis version in use
 ```
 
 `visup` keeps everything under a single `$VIS_HOME` (default `~/.vis`); pin a project toolchain with
-`[toolchain] vis = "..."` in `vis.toml`. Details: [`docs/VISUP.md`](docs/VISUP.md).
+`[toolchain] vis = "..."` in `vis.toml`. `visup update`/`self update` block downgrades by default; use `--allow-downgrade` only when intentional. The `visup-channel2` channel uses Ed25519-signed manifests (fail-closed on missing/invalid signatures). The `--require-sign` flag belongs to `bin/vis-release-assets` (not `visup`) and is used together with `--sign` for official release assets. Details: [`docs/VISUP.md`](docs/VISUP.md).
 
 ### Summary of commonly used commands
 

@@ -215,13 +215,15 @@ vis pkg pack | publish | keygen # đóng gói, xuất bản Sparse Index, sinh k
 visup install stable            # cài toolchain từ kênh visup-channel2
 visup check                     # kiểm tra bản mới trên kênh
 visup update                    # cập nhật (idempotent nếu đã mới nhất)
+visup update --allow-downgrade  # chỉ khi cố ý hạ cấp
 visup self update               # tự cập nhật chính visup
+visup self update --allow-downgrade # chỉ khi cố ý hạ cấp visup
 visup doctor                    # chẩn đoán VIS_HOME/toolchain/shim
 visup show                      # xem phiên bản vis đang dùng
 ```
 
 Dữ liệu `visup` nằm trong một gốc `$VIS_HOME` (mặc định `~/.vis`); ghim phiên bản theo dự án bằng
-`[toolchain] vis = "..."` trong `vis.toml`. Chi tiết: [`docs/VISUP.md`](docs/VISUP.md).
+`[toolchain] vis = "..."` trong `vis.toml`. `visup update`/`self update` mặc định chặn hạ cấp; chỉ dùng `--allow-downgrade` khi cố ý. Kênh `visup-channel2` dùng manifest ký Ed25519 (fail-closed khi thiếu/sai chữ ký). Cờ `--require-sign` thuộc `bin/vis-release-assets` (không phải cờ `visup`), dùng cùng `--sign` khi phát hành chính thức. Chi tiết: [`docs/VISUP.md`](docs/VISUP.md).
 
 ### Tóm tắt các lệnh hay dùng
 
