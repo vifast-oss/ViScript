@@ -11,8 +11,12 @@ use super::so;
 /// `None` nếu sai cú pháp/miền; chỉ nhận tên tháng tiếng Anh 3 ký tự (không phân biệt hoa/thường).
 pub fn doc_http_date(s: &str) -> Option<SystemTime> {
     let mut p = s.split_whitespace();
-    let _thu = p.next()?;
-    let ngay_s = p.next()?.trim_end_matches(',');
+    let thu = p.next()?;
+    // **ST-1266**: IMF-fixdate bắt buộc thứ 3 chữ cái + dấu phẩy; không nhận thiếu dấu phẩy.
+    if thu.len() != 4 || !thu.ends_with(',') || !thu[..3].bytes().all(|b| b.is_ascii_alphabetic()) {
+        return None;
+    }
+    let ngay_s = p.next()?;
     let ngay = so::parse_u8(ngay_s)? as u32;
     let thang = thang_so(p.next()?)?;
     let nam_s = p.next()?;
@@ -30,6 +34,11 @@ pub fn doc_http_date(s: &str) -> Option<SystemTime> {
     let h = so::parse_u8(hs)? as u32;
     let m = so::parse_u8(ms)? as u32;
     let giay = so::parse_u8(ss)? as u32;
+    // **ST-1266**: bắt buộc đúng múi giờ GMT (không phân biệt hoa/thường) và hết chuỗi.
+    let mui = p.next()?;
+    if !mui.eq_ignore_ascii_case("GMT") || p.next().is_some() {
+        return None;
+    }
     // **ST-1143**: kiểm ngày-trong-tháng (kể cả năm nhuận) thay vì cuộn ngày qua tháng.
     let so_ngay = match thang {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
@@ -108,6 +117,15 @@ mod tests {
         assert!(doc_http_date("Thu, +01 Jan 2100 00:00:00 GMT").is_none());
         assert!(doc_http_date("Thu, 01 Jan +2100 00:00:00 GMT").is_none());
         assert!(doc_http_date("Thu, 01 Jan 2100 +1:00:00 GMT").is_none());
+        for bad in [
+            "Thu, 01 Jan 1970 00:00:00",
+            "Thu, 01 Jan 1970 00:00:00 UTC",
+            "Thu, 01 Jan 1970 00:00:00 GMT junk",
+            "Thu, 01 Jan 1970 00:00:00 GMTX",
+            "Thu 01 Jan 1970 00:00:00 GMT",
+        ] {
+            assert!(doc_http_date(bad).is_none(), "phải từ chối: {bad:?}");
+        }
     }
 
     #[test]

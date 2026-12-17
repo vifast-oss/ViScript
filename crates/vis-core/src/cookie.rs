@@ -375,6 +375,15 @@ mod tests {
         assert!(super::doc_http_date("Thu, +01 Jan 2100 00:00:00 GMT").is_none());
         assert!(super::doc_http_date("Thu, 01 Jan +2100 00:00:00 GMT").is_none());
         assert!(super::doc_http_date("Thu, 01 Jan 2100 +1:00:00 GMT").is_none());
+        for bad in [
+            "Thu, 01 Jan 1970 00:00:00",
+            "Thu, 01 Jan 1970 00:00:00 UTC",
+            "Thu, 01 Jan 1970 00:00:00 GMT junk",
+            "Thu, 01 Jan 1970 00:00:00 GMTX",
+            "Thu 01 Jan 1970 00:00:00 GMT",
+        ] {
+            assert!(super::doc_http_date(bad).is_none(), "{bad}");
+        }
     }
 
     #[test]
