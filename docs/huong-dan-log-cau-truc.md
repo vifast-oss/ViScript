@@ -1,11 +1,22 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hướng dẫn: ghi log có cấu trúc
+# Hướng dẫn: ghi nhật ký có cấu trúc
 
-`std.log` ghi ra **stderr**, bốn mức `debug/info/warn/error` và `with_fields` để kèm trường máy
-đọc. Bài này chốt cách log một dòng một sự kiện, thêm thời điểm/`request_id`, đọc bằng `jq`, và
-các bẫy (PII, log injection, log lỗi chính nó). Liên quan:
-[`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md) §5 (log cơ bản),
-[`huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md) (job + systemd), [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md).
+## Mục tiêu
+
+Tài liệu này trình bày cách ghi nhật ký có cấu trúc bằng `std/log`: một dòng cho một sự kiện, có mức độ (`debug/info/warn/error`), có trường ngữ cảnh máy đọc được, và có thể truy vấn bằng `jq`.
+
+## Phạm vi
+
+- Nhật ký ghi ra **stderr**; ví dụ tập trung vào `with_fields`, `request_id`, thời điểm.
+- Không bao gồm hệ thống thu thập/phân tích log phân tán.
+
+## Điều kiện tiên quyết
+
+- ViScript `v0.8.0`, module `std/log`, `std/time`.
+
+## Tài liệu liên quan
+
+[`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md) §5, [`huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md), [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md).
 
 ## 1. Bốn mức và hai định dạng
 
