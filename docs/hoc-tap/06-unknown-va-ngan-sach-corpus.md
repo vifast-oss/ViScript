@@ -1,86 +1,167 @@
-# 06 — Tách `Unknown` khỏi `Error`, và ngân sách “đỏ bao nhiêu là dừng”
+# 06 — Phân biệt `Unknown` và `{error}`, và nguyên tắc ngân sách sai lệch trên kho chương trình mẫu
 
-**Mục tiêu của bài này (1 dòng):** Hiểu vì sao Đợt 2 (đợt sửa lớn thứ hai của dự án) tách `Unknown` (“chưa biết”) khỏi `{error}` (“đã lỗi”), và cách đo ngân sách trên 549 chương trình mẫu.
+## Mục tiêu học tập
 
-## Câu hỏi mở đầu
+Sau khi hoàn thành bài học này, người học có thể:
 
-Cô giáo trả bài kiểm tra cho cả lớp. Lớp thật thì 49 bạn, nhưng ở dự án này phóng to thành 549 chương trình mẫu.
-Trên bàn cô có hai loại phiếu:
+- Phân biệt được hai nhãn `Unknown` và `{error}` trong hệ thống kiểu của ViScript v0.8.0.
+- Giải thích vì sao `Unknown` biểu thị trạng thái "chưa suy ra được", không phải một dạng lỗi nhẹ.
+- Nhận diện các tình huống điển hình sinh ra `Unknown` trong quá trình suy kiểu.
+- Hiểu nguyên tắc "hàng rào" khi thay đổi cơ chế kiểu: mỗi bước chỉ đổi một nhóm hành vi có kiểm soát.
+- Diễn giải ý nghĩa của kho chương trình mẫu (`test/sem`) và phép đo hồi quy khi siết chặt quy tắc so khớp kiểu.
+- Vận dụng quy tắc ngân sách sai lệch: khi số ca lệch vượt ngưỡng đã cam kết, phải dừng lại và đánh giá nguyên nhân.
 
-- Phiếu **đỏ**: “bài này sai thật, ghi rõ sai chỗ nào”.
-- Phiếu **trắng**: “bài này cô chưa chấm tới, để đó đã”.
+## Điều kiện tiên quyết
 
-Nếu cô dùng chung một loại phiếu cho cả hai việc, cả lớp sẽ không biết bài nào cần sửa, bài nào chỉ cần đợi.
-Bài này kể chuyện tách hai loại phiếu đó, và cách đo xem việc sửa có làm hỏng cả lớp không.
-Vậy làm sao biết một thay đổi nhỏ không kéo theo hàng loạt bài đúng bị gạch oan?
+Người học nên có các chuẩn bị sau:
 
-## 1. Hai nhãn, hai việc khác nhau
+- Đã đọc các bài 01–05 trong cùng bộ tài liệu học tập, đặc biệt là các khái niệm về cổng kiểm kiểu cuối, ô ảo trong `Ok`/`Err`, kiểu tổng quát bị xóa dấu vết, và dấu vết nguồn gốc biến.
+- Nắm cú pháp ViScript cơ bản ở mức đọc hiểu: khai báo hàm, `let`, `if`/`else`, `match`/tháo mẫu, `Result`, danh sách.
+- Có thể chạy các lệnh kiểm tra cơ bản của dự án trong môi trường mã nguồn ViScript.
 
-### Ẩn dụ đời thường
+## Nội dung cốt lõi
 
-Bạn nhận lại bài thi. Có câu cô gạch đỏ: sai thật. Có câu cô để trống: chưa chấm tới.
-Nếu cả hai đều bị đánh dấu giống nhau, bạn sẽ sửa lại câu chưa chấm, và bỏ qua câu sai thật.
-Hai việc khác nhau phải có hai dấu khác nhau.
+### 1. Hai nhãn cho hai trạng thái khác nhau
 
-### Sơ đồ
+Trong quá trình suy kiểu, hệ thống cần phân biệt hai tình huống:
 
-```
-   {error}  ──>  phiếu đỏ   ──>  “đã báo lỗi thật, đừng báo nữa”
-   Unknown  ──>  phiếu trắng ──>  “chưa biết, để sau”
-```
-
-### Bảng đối chiếu
-
-| Nhãn | Đọc là | Nghĩa | Ví dụ |
+| Nhãn | Ý nghĩa | Bản chất | Ví dụ minh họa |
 |---|---|---|---|
-| `{error}` | “e-rờ” | Đã lỗi thật | `let w: int = "s"` |
-| `Unknown` | “ân-nôn” | Chưa biết, chưa kết luận | `fn(x): Ok(x)` khi chưa gọi |
+| `{error}` | Đã phát hiện lỗi kiểu thực sự | Kết luận sai | `let w: int = "s"` |
+| `Unknown` | Chưa đủ thông tin để kết luận | Trạng thái tạm thời | `fn(x): Ok(x)` tại thời điểm định nghĩa hàm |
 
-Trong thông báo lỗi hiện tại, `Unknown` được hiển thị là `{chua-suy}`.
+Trong thông báo lỗi hiện tại, `Unknown` được hiển thị dưới dạng `{chua-suy}`.
 
-### Mã ViScript
+Điểm cốt lõi là `Unknown` không phải "lỗi nhẹ hơn" `{error}`. `{error}` là kết luận đã sai; `Unknown` là dấu hiệu cho biết hệ thống còn thiếu thông tin và cần hoãn kết luận. Nếu gộp hai trạng thái này vào cùng một nhãn, người đọc sẽ không phân biệt được đâu là ca cần sửa ngay, đâu là ca cần thêm thông tin hoặc xử lý theo giai đoạn.
+
+### 2. Các nguồn sinh `Unknown`
+
+`Unknown` có thể xuất hiện từ nhiều điểm trong quá trình suy kiểu. Có thể hình dung mỗi điểm là một "ô chưa điền" trong hồ sơ: ô chưa điền không đồng nghĩa với hồ sơ sai.
+
+| Nguồn | Mô tả kỹ thuật | Diễn giải trực quan |
+|---|---|---|
+| `first_known` (giá trị đầu tiên biết được) | Khi hai nhánh hợp lưu (`if`/`match`), nhánh đã suy ra kiểu được dùng làm chuẩn; nhánh còn chưa rõ nhận `Unknown`. | Hai nguồn dữ liệu hợp lại, lấy nguồn đã rõ làm mốc. |
+| `fallback` (đường dự phòng) | Đường hạ mã hoặc suy luận không trả lời được kiểu ở thời điểm hiện tại. | Ô thông tin chưa có căn cứ để điền. |
+| Lambda thiếu chú thích | Hàm ẩn danh chưa có đủ chú thích kiểu cho tham số hoặc kết quả. | Đầu vào chưa được khai báo hồ sơ. |
+| Ô ảo của constructor | Ô kiểu chưa được đích sử dụng điền tên, thường gặp với `Ok`/`Err`. | Ô chờ ngữ cảnh điền nốt thông tin. |
+
+Ví dụ, khi hợp hai nhánh trả về `[Err("x")]` và `[Ok(1)]`, các ô ảo của `Ok`/`Err` có thể tạm là `Unknown`. Nhờ cơ chế chọn "giá trị đầu tiên biết được", hệ thống có thể hợp nhất hai nhánh thành một kiểu chung hợp lệ, thay vì kết luận sai oan.
+
+### 3. Hàng rào thay đổi (fence)
+
+Khi sửa hệ thống kiểu, một thay đổi có vẻ nhỏ có thể làm lệch hàng loạt chương trình vốn đang đúng. Vì vậy, cần đặt "hàng rào" cho mỗi bước sửa: chỉ thay đổi một nhóm hành vi đã khai báo trước.
+
+Nguyên tắc hàng rào trong bối cảnh tách `Unknown` khỏi `{error}` gồm:
+
+1. **Thêm nhãn mới nhưng chưa đổi hành vi tương thích rộng**: đưa `Unknown` vào hệ thống, nhưng chưa đồng thời gỡ cơ chế cho qua (wildcard) ở mọi nơi.
+2. **Chỉ chuyển các nguồn chưa suy rẻ sang `Unknown`**: ưu tiên các điểm sinh `Unknown` có phạm vi rõ, dễ quan sát.
+3. **Chặn riêng theo giai đoạn**: chỉ sau khi có số đo, mới siết chặt từng cổng liên quan đến `Unknown`.
+4. **Không đụng đồng thời các đường xử lý kiểu cũ nhạy cảm**: các đường xóa/thay kiểu tổng quát đã có cần được giữ nguyên trong bước tách nhãn, để cô lập nguyên nhân nếu phát sinh sai lệch.
+
+Lý do của hàng rào là khả năng quy kết nguyên nhân. Nếu vừa tách nhãn, vừa gỡ wildcard, vừa đổi đường thay kiểu tổng quát trong cùng một lần, thì khi kho mẫu chuyển đỏ hàng loạt, người sửa không biết lỗi đến từ bước nào.
+
+### 4. Kho chương trình mẫu và phép đo hồi quy
+
+Để đánh giá một thay đổi về suy kiểu, cần một tập mẫu có kết quả kỳ vọng rõ ràng.
+
+| Tập mẫu | Quy mô | Vai trò |
+|---|---|---|
+| `test/sem` | 549 chương trình (499 tệp `.vis` + 50 tệp `.vish`) | Kiểm tra ngữ nghĩa và hành vi kỳ vọng của trình biên dịch/thông dịch |
+| Bộ conformance | 577 chương trình | Kiểm định hai đường thực thi cho cùng kết quả (tính tương thích hành vi) |
+
+Mỗi chương trình mẫu có kết quả mong đợi: hoặc chạy ra đúng đầu ra, hoặc bị từ chối bằng mã lỗi xác định. Một ca "xanh" là ca cho kết quả đúng như kỳ vọng; một ca "đỏ" là ca cho kết quả sai hoặc bị từ chối không đúng.
+
+Kho mẫu đóng vai trò lưới an toàn: thay đổi nào làm tăng số ca đỏ ngoài phạm vi đã dự tính là thay đổi chưa an toàn để tiếp tục mở rộng.
+
+### 5. Thí nghiệm siết chặt hàm `same()`
+
+`same()` là hàm so sánh hai kiểu có giống hệt nhau hay không. Một phương án mạnh tay là siết `same()` để không còn coi `{error}` như một giá trị cho qua ở mọi ngữ cảnh.
+
+Kết quả đo trên hai tập mẫu độc lập cho thấy:
+
+| Phép đo | Trước | Sau khi siết chặt | Xanh → đỏ | Đỏ → xanh |
+|---|---:|---:|---:|---:|
+| `test/sem` | 549 | 474 | 75 | 0 |
+| Conformance | 577 | 486 | 91 | 0 |
+
+Nhận xét quan trọng:
+
+- Có 75 ca ở `test/sem` chuyển từ xanh sang đỏ.
+- Không có ca nào chuyển từ đỏ sang xanh.
+- Hai phép đo độc lập cho cùng hướng lệch.
+
+Kết luận: siết chặt một phát không giúp cứu các ca sai lặng trên kho mẫu hiện có, nhưng lại tạo ra nhiều ca bị từ chối oan. Đây là bằng chứng cho thấy cần tách `Unknown` và xử lý theo từng nhóm nguyên nhân, thay vì siết đồng loạt.
+
+### 6. Phân nhóm nguyên nhân của 75 ca đỏ
+
+75 ca đỏ ở `test/sem` có thể gom theo nguyên nhân kỹ thuật. Việc phân nhóm giúp xác định thứ tự xử lý và đặt ngân sách cho từng bước.
+
+| Nhóm | Số ca | Nguyên nhân kỹ thuật |
+|---|---:|---|
+| G1 — ô ảo của constructor | 35 | `Ok`/`Err` còn ô kiểu chờ đích điền tên; siết chặt làm ô này bị coi là không khớp. |
+| G2 — kiểu tổng quát bị xóa | 16 | Tham số kiểu tổng quát bị xóa dấu vết trong đường xử lý cũ. |
+| G3 — giá trị rỗng chưa có kiểu phần tử | 7 | `[]` hoặc `None` chưa đủ thông tin kiểu phần tử. |
+| G4 — lambda thiếu chú thích | 7 | Hàm ẩn danh chưa có chú thích kiểu đủ để suy luận chặt. |
+| G5 — tự tham chiếu trong trait | 7 | Trường hợp `Self`/trait tự tham chiếu trong ràng buộc hành vi. |
+| G6 — lệnh hệ thống | 3 | Trường hợp liên quan đến lệnh hệ thống (`cmd`). |
+
+Tổng cộng: 35 + 16 + 7 + 7 + 7 + 3 = 75.
+
+Nhóm G1 chiếm tỷ trọng lớn nhất, vì vậy cần được xử lý bằng cơ chế điền ô ảo theo đích, không thể chỉ siết so khớp kiểu.
+
+### 7. Ngân sách sai lệch và quy tắc dừng
+
+"Ngân sách sai lệch" ở đây không phải ngân sách tiền. Đó là số ca được phép chuyển từ xanh sang đỏ trong một bước sửa, được cam kết trước khi thực hiện.
+
+Ví dụ ngân sách cho bước tách `Unknown`:
+
+| Nhóm | Ngân sách cho phép | Ý nghĩa vận hành |
+|---|---:|---|
+| G1 — ô ảo constructor | 0 | Không được làm hỏng thêm ca thuộc nhóm này. |
+| G2 — kiểu tổng quát bị xóa | 0 | Giữ nguyên hành vi cũ trong bước này. |
+| G3 — giá trị rỗng | 0 | Không được từ chối oan danh sách rỗng/`None`. |
+| G5 — tự tham chiếu trait | 0 | Giữ nguyên hành vi cũ trong bước này. |
+
+Quy tắc dừng:
+
+1. Mỗi bước chỉ được thay đổi phân loại trong đúng nhóm nguyên nhân đã khai báo.
+2. Nếu xuất hiện ca đỏ ngoài ngân sách đã khai báo, phải dừng bước đó và chờ quyết định kỹ thuật mới; không tự nới ngân sách.
+3. Mọi bước chạm vào trình biên dịch phải qua cổng kiểm nhanh và phép so sánh hồi quy quy mô lớn.
+
+Các lệnh kiểm chứng điển hình:
+
+```bash
+./vis-dev gate --fast
+VIS_DIFF_N=100000 ./bin/vis-diff
+```
+
+Với phép so sánh hồi quy, dấu hiệu đạt là không có lệch (`lech=0`).
+
+### 8. Tổng hợp mối liên hệ giữa các khái niệm
+
+Bốn ý tưởng sau bổ trợ cho nhau nhưng không thay thế nhau:
+
+- **`Unknown`**: biểu thị trạng thái chưa suy ra được.
+- **Dấu vết nguồn gốc**: cho biết một giá trị sinh ra từ vị trí chưa rõ.
+- **Ô ảo constructor**: cho biết một ô kiểu đang chờ ngữ cảnh đích điền nốt.
+- **Ngân sách sai lệch**: cho biết mức lệch tối đa được phép khi sửa một nhóm nguyên nhân.
+
+Khi một ca bị từ chối, việc phân loại đúng nguyên nhân giúp tránh hai sai lầm: bỏ sót lỗi thật, hoặc sửa quá tay làm hỏng ca đang đúng.
+
+## Ví dụ minh hoạ
+
+### Ví dụ 1: `Unknown` tại thời điểm tạo hàm
 
 ```vis
 fn main():
     let h = fn(x): Ok(x)     # lúc tạo hàm: x là Unknown, chưa biết kiểu
-    let v = h("s")           # gọi với chữ s: ruột dần rõ, vỏ Ok còn Unknown
-    print(v)                 # in tự do: vẫn chạy, không ép biên nào
+    let v = h("s")           # gọi với chuỗi: ruột dần rõ, vỏ Ok còn có thể chưa đủ thông tin
+    print(v)                 # in tự do: không ép biên kiểu mới
 ```
 
-Lúc tạo hàm `h`, thầy chưa biết `x` là số hay chữ.
-Nhãn cũ ghi `{error}`. Nhãn mới ghi `Unknown`: “chưa biết, để sau”.
-Lúc gọi `h("s")`, thầy biết thêm ruột là chữ.
-Lúc in tự do, không có biên nào cần chốt kiểu, nên chương trình vẫn chạy được.
+Diễn giải: tại thời điểm tạo `h`, hệ thống chưa biết `x` là số hay chuỗi. Gắn `Unknown` phản ánh đúng trạng thái thiếu thông tin. Khi gọi `h("s")`, thông tin kiểu tăng lên; việc có chấp nhận hay từ chối tiếp theo phụ thuộc vào biên kiểu mà ngữ cảnh yêu cầu.
 
-**Tự kiểm tra:** `Unknown` có phải là “lỗi nhẹ hơn” `{error}` không?
-
-## 2. `Unknown` xuất hiện ở những chỗ nào?
-
-### Ẩn dụ đời thường
-
-Một tờ khai có nhiều ô. Có ô bạn chưa biết điền gì, nên bạn ghi “chưa rõ” bằng bút chì.
-Sau đó, khi có thêm giấy tờ, bạn quay lại điền. “Chưa rõ” là chỗ để điền sau, không phải chỗ bị gạch đỏ.
-
-### Sơ đồ
-
-```
-   nguồn sinh Unknown
-        ├─ first_known (giá trị đầu tiên biết được): hai nhánh hợp lại, lấy nhánh đã biết làm chuẩn
-        ├─ fallback (đường dự phòng, đọc là “phôn-bắc”): hạ mã không trả lời được kiểu
-        ├─ lambda: hàm ẩn danh thiếu chú thích
-        └─ ô ảo constructor: ô chưa tích, chờ đích điền tên
-```
-
-### Bảng đối chiếu
-
-| Nguồn | Đời thường | Trong code |
-|---|---|---|
-| `first_known` | Hai bạn làm bài, lấy bài đã làm rõ làm mẫu | Hai nhánh `if`/`match` hợp lại |
-| `fallback` (đọc là “phôn-bắc”, đường dự phòng) | Chỗ giấy trắng chưa kịp điền | Hạ mã không trả lời được kiểu |
-| Lambda | Người mới chưa khai lý lịch | Hàm ẩn danh thiếu chú thích |
-| Ô ảo constructor | Ô trên đơn chờ người phát đơn điền | `Ok`/`Err` chờ đích điền tên |
-
-### Mã ViScript
+### Ví dụ 2: Hợp nhánh với ô ảo của `Result`
 
 ```vis
 fn chon(b: bool) -> list[Result[int, str]]:
@@ -90,317 +171,69 @@ fn chon(b: bool) -> list[Result[int, str]]:
         [Ok(1)]        # ô Err ảo -> Unknown
 ```
 
-`first_known` nghĩa là “giá trị đầu tiên biết được”.
-Khi hai nhánh hợp lại, nhánh đã biết được dùng làm chuẩn, nhánh còn `Unknown` học theo.
-Nhờ vậy `[Err("x")]` và `[Ok(1)]` vẫn hợp thành một kiểu chung, thay vì bị chối oan.
+Diễn giải: mỗi nhánh chỉ xác định được một phía của `Result`. Ô còn lại là ô ảo chưa điền. Khi hợp nhánh, cơ chế chọn giá trị đầu tiên biết được cho phép ghép thành `list[Result[int, str]]` nếu các phần đã biết tương thích.
 
-**Tự kiểm tra:** Ô ảo của `Err("x")` sinh ra `Unknown` hay `{error}`?
-
-## 3. Hàng rào (fence)
-
-### Ẩn dụ đời thường
-
-Bạn sửa hệ thống điện trong nhà. Bạn ghi trước: “lần này chỉ mở cầu dao phòng khách”.
-Nếu mở luôn cầu dao phòng bếp, phòng ngủ, phòng tắm, mà điện vẫn hỏng, bạn không biết hỏng ở đâu.
-Mỗi lần chỉ mở một cầu dao, thử xong mới mở cầu dao tiếp theo.
-
-### Sơ đồ
-
-```
-   S0: thêm kiểu Unknown, vẫn giữ wildcard (đọc là “oai-cắc”, nghĩa là cho qua hết) cho cả hai nhãn
-        │
-   S1: chuyển các nguồn chưa suy rẻ sang Unknown
-        │
-   S2a: cổng chặn riêng Unknown trần
-        │
-   S2b: gỡ wildcard riêng cho Unknown (chỉ sau khi đo)
-```
-
-### Bảng đối chiếu
-
-| Hàng rào | Nghĩa |
-|---|---|
-| Không đụng 9 dòng gọi `erase_gen` | Giữ nguyên cách xoá `T` cũ trong lát này |
-| Không đụng `thay_gen` ở `mod.rs` (VD-602 ghi `thay_gen:143`; `thay_gen` đọc là “thay-gien”, nghĩa là thay tham số kiểu bằng kiểu đã suy) | Giữ nguyên đường thay kiểu cũ |
-| Chỉ thêm `Unknown`, chưa gỡ wildcard | Mỗi lát chỉ đổi đúng một việc |
-
-**Fence** đọc là “phen-xơ”, nghĩa là hàng rào: ranh giới cấm vượt qua trong một lát sửa.
-VD-602 đặt fence cứng cho lát `Unknown`.
-
-### Mã ViScript
+### Ví dụ 3: Trường hợp bị từ chối đúng ngân sách
 
 ```vis
-# Hàng rào không phải cú pháp ViScript, mà là quy ước trong quyết định VD-602:
-# - không sửa 9 dòng gọi erase_gen
-# - không sửa thay_gen:143 trong mod.rs
-# - chỉ thêm Unknown và chuyển các nguồn chưa suy rẻ
-```
-
-Vì sao phải có hàng rào?
-Nếu vừa tách nhãn vừa gỡ wildcard một phát, 549 chương trình mẫu sẽ đỏ hàng loạt mà không biết đỏ vì lý do nào.
-Hàng rào giúp mỗi lát sửa chỉ đổi đúng một việc.
-
-**Tự kiểm tra:** Vì sao không tách `Unknown` và gỡ wildcard trong cùng một lần sửa?
-
-## 4. Corpus: 549 chương trình mẫu
-
-### Ẩn dụ đời thường
-
-Trước khi cho một giáo viên mới chấm bài thật, trường đưa cho cô một tập 549 bài mẫu đã có đáp án.
-Cô chấm thử cả tập. Bài nào ra đúng đáp án thì gọi là “xanh”. Bài nào ra sai hoặc bị chối oan thì gọi là “đỏ”.
-Chỉ khi kết quả ổn mới cho cô chấm lớp thật.
-
-### Sơ đồ
-
-```
-   test/sem
-   ├─ 499 tệp .vis     ┐
-   └─ 50 tệp .vish     ┘──> 549 chương trình mẫu
-   conformance (kiểm định hành vi hai máy) ──> 577 chương trình
-```
-
-### Bảng đối chiếu
-
-| Tên | Số lượng | Là gì |
-|---|---|---|
-| `test/sem` | 549 | 499 tệp `.vis` + 50 tệp `.vish` |
-| Conformance | 577 | Chương trình kiểm hai máy chạy giống nhau |
-| Xanh | — | Chạy ra đúng kết quả kỳ vọng |
-| Đỏ | — | Ra sai, hoặc bị chối bằng mã lỗi |
-
-**Corpus** đọc là “co-pớt”, nghĩa là kho mẫu.
-**Conformance** đọc là “côn-pho-mần”, nghĩa là kiểm định hành vi hai máy chạy giống nhau.
-Mỗi chương trình có một đáp án kỳ vọng: chạy ra đúng chữ này, hoặc bị chối bằng mã lỗi kia.
-
-```vis
-# Mỗi chương trình mẫu trong test/sem thường có hai tệp:
-#   ten.vis  — mã nguồn cần chấm
-#   ten.out  — kết quả mong đợi
-```
-
-**Tự kiểm tra:** 549 gồm những loại tệp nào, mỗi loại bao nhiêu?
-
-## 5. Đo thử phương án mạnh tay `same()`
-
-`same()` đọc là “xêm”, nghĩa là hàm so hai kiểu xem có giống hệt nhau không.
-
-### Ẩn dụ đời thường
-
-Cô giáo mới rất nghiêm: hai bài chỉ được coi là giống nhau nếu giống tuyệt đối từng chữ.
-Cô thử chấm cả lớp theo kiểu nghiêm đó. Kết quả: 75 bài đang đúng bị cô gạch sai.
-Không có bài nào đang sai lại được cô chấm đúng.
-Vậy kiểu nghiêm này không cứu được bài sai, chỉ làm oan bài đúng.
-
-### Sơ đồ
-
-```
-   trước khi siết:   549 xanh
-                       │
-   siết same() chặt   │ 75 bài chuyển xanh -> đỏ
-                       v
-   sau khi siết:     474 xanh   +   75 đỏ
-
-   chiều ngược lại:    0 bài đỏ -> xanh
-```
-
-### Bảng đối chiếu
-
-| Phép đo | Trước | Sau | Chuyển xanh → đỏ | Chuyển đỏ → xanh |
-|---|---|---|---|---|
-| `test/sem` | 549 | 474 | 75 | 0 |
-| Conformance | 577 | 486 | 91 | 0 |
-
-### Mã ViScript
-
-```vis
-# same() là hàm so kiểu: "hai kiểu có giống hệt nhau không?"
-# Bản chặt: không cho {error} đi qua như wildcard nữa.
-# Đo bằng cách chấm lại toàn bộ corpus, không sửa từng bài.
-```
-
-Bản mạnh tay không còn cho `{error}` đi qua.
-Kết quả đo ở VD-602, hai đường đo độc lập khớp tuyệt đối: sem **549 → 474**, conformance **577 → 486**.
-
-**Tự kiểm tra:** Có bao nhiêu bài từ đỏ chuyển sang xanh khi siết `same()`?
-
-## 6. Bảng 75 ca đỏ theo nguyên nhân
-
-### Ẩn dụ đời thường
-
-Cô giáo gom 75 bài bị gạch oan thành sáu chồng, mỗi chồng một lý do.
-Chồng nào đông nhất là lý do phổ biến nhất. Sửa chồng đông trước thì cứu được nhiều bài hơn.
-
-### Sơ đồ
-
-```
-   75 ca đỏ
-   ├─ G1 ô ảo constructor      35  ███████████████████
-   ├─ G2 generic bị xoá        16  ████████
-   ├─ G3 rỗng                   7  ███
-   ├─ G4 lambda                 7  ███
-   ├─ G5 self-trait             7  ███
-   └─ G6 cmd                    3  █
-```
-
-### Bảng đối chiếu
-
-| Nhóm | Số ca | Ý nghĩa đời thường |
-|---|---|---|
-| G1 ô ảo constructor | 35 | `Ok`/`Err` chờ đích điền tên (Bài 03); constructor là cách tạo giá trị |
-| G2 generic bị xoá | 16 | Chữ `T` của hàm generic (dùng chung nhiều kiểu) bị `erase_gen` (hàm xoá kiểu) xoá (Bài 02) |
-| G3 rỗng | 7 | `[]` và `None` (đọc là “nần”, nghĩa là không có giá trị) chưa biết phần tử |
-| G4 lambda | 7 | Hàm ẩn danh thiếu chú thích |
-| G5 self-trait | 7 | Tự tham chiếu trong trait (khuôn hành vi; `self-trait` đọc là “xen-phờ trây”) |
-| G6 cmd | 3 | Lệnh hệ thống bên ngoài (`cmd` đọc là “xi-em-đi”, viết tắt của command) |
-
-Tổng: 35 + 16 + 7 + 7 + 7 + 3 = 75.
-
-### Mã ViScript
-
-```vis
-# Ví dụ một ca G1: Ok/Err chờ đích điền tên
+# Ví dụ minh họa: một ca thuộc nhóm từ chối có kiểm soát.
 fn f() -> Result[int, str]:
-    Err("e")          # ô Ok ảo -> nếu cổng không hiểu, ca này đỏ oan
+    Err("e")          # ô Ok ảo phải được xử lý theo quy tắc đã định
 ```
 
-Cách đọc bảng:
+Diễn giải: đây là kiểu tình huống cần được phân loại đúng nhóm nguyên nhân. Nếu quy tắc xử lý ô ảo chưa đúng, chương trình có thể bị từ chối oan; nếu quy tắc chặn được đặt đúng, ca này giúp xác nhận cổng kiểm soát hoạt động như dự kiến.
 
-- 75 là tổng số bài đúng bị phạt oan nếu siết chặt một phát.
-- Không có ca đỏ nào thành xanh, nghĩa là siết chặt không cứu được ca sai lặng nào trên kho mẫu.
-- Wildcard hiện tại đang chống lưng cho các điểm chưa suy hợp lệ.
+### Ví dụ 4: Trình tự kiểm chứng một bước sửa
 
-**Tự kiểm tra:** Nhóm nào đông nhất, bao nhiêu ca? Tổng cộng có đúng 75 ca không?
-
-## 7. Ngân sách “đỏ bao nhiêu là dừng”
-
-### Ẩn dụ đời thường
-
-Trước khi sửa tủ điện, bạn ghi vào biên bản: “chỉ được tắt tối đa 0 phòng”.
-Nếu sửa xong thấy 3 phòng tối bất ngờ, bạn dừng lại tìm nguyên nhân, chứ không tự nới thêm thành 5 phòng.
-Ngân sách là con số bạn cam kết trước, không phải con số bạn tự sửa sau.
-
-### Sơ đồ
-
-```
-   ngân sách G1 = 0
-        │
-        ├─ sửa xong: 0 ca G1 đỏ  ──> đạt, đi tiếp
-        └─ sửa xong: 2 ca G1 đỏ  ──> dừng lát, chờ quyết định mới
+```bash
+./vis-dev gate --fast
+VIS_DIFF_N=100000 ./bin/vis-diff
 ```
 
-### Bảng đối chiếu
+Diễn giải: cổng kiểm nhanh xác nhận các kiểm tra cơ bản của dự án vẫn đạt. Phép so sánh hồi quy quy mô lớn kiểm tra xem thay đổi có làm lệch hành vi ngoài ngân sách hay không; kết quả cần đạt không lệch (`lech=0`).
 
-| Nhóm | Ngân sách trong lát `Unknown` | Nghĩa |
-|---|---|---|
-| G1 ô ảo | 0 | Đỏ là lát hỏng |
-| G2 generic | 0 | Giữ nguyên `{error}` sau hàng rào |
-| G5 self-trait | 0 | Giữ nguyên `{error}` sau hàng rào |
-| G3 rỗng | 0 | Không được phạt oan danh sách rỗng |
+## Bài tập/kiểm chứng
 
-**Ngân sách** đọc là “bớt-gịt”, ở đây không phải tiền.
-Ngân sách là số ca được phép chuyển từ xanh sang đỏ trong một lát sửa, đã khai trước trong quyết định VD.
-Quy tắc dừng của Đợt 2 (VD-601):
+### Câu hỏi tự kiểm tra
 
-1. Mỗi lát chỉ được đổi phân loại trong đúng nhóm nguyên nhân đã khai.
-2. Đỏ ngoài ngân sách đã khai là **dừng lát đó**, chờ quyết định mới, không tự nới.
-3. Mỗi lát chạm trình biên dịch phải qua `./vis-dev gate --fast` (cổng kiểm nhanh của dự án) và `vis-diff` 100000 ca (công cụ so sánh hai bản chạy trên 100000 ca), lệch (`lech`, nghĩa là chênh lệch) phải bằng 0.
+1. `Unknown` khác `{error}` ở điểm bản chất nào?
+2. Vì sao không nên vừa tách `Unknown` vừa gỡ cơ chế wildcard trong cùng một bước?
+3. Kho `test/sem` gồm những thành phần nào và có tổng bao nhiêu chương trình?
+4. Phép đo siết chặt `same()` trên `test/sem` cho kết quả nào? Có ca nào từ đỏ chuyển sang xanh không?
+5. Nhóm nguyên nhân nào lớn nhất trong 75 ca đỏ, và con số là bao nhiêu?
+6. Nếu một bước sửa có ngân sách 0 cho nhóm G1 nhưng làm 2 ca G1 chuyển từ xanh sang đỏ, cần xử lý thế nào?
 
-### Mã ViScript
+### Gợi ý đáp án
 
-```vis
-# Quy tắc dừng không phải cú pháp, mà là cam kết trong VD-601:
-# - đỏ ngoài ngân sách -> dừng lát
-# - gate --fast phải PASS (đạt)
-# - vis-diff 100000 ca phải có lech = 0
+1. `Unknown` biểu thị trạng thái chưa đủ thông tin để kết luận kiểu; `{error}` biểu thị lỗi kiểu đã được xác định.
+2. Vì khi có sai lệch hàng loạt, sẽ không cô lập được nguyên nhân. Mỗi bước cần thay đổi một nhóm hành vi để quan sát tác động.
+3. `test/sem` gồm 499 tệp `.vis` và 50 tệp `.vish`, tổng 549 chương trình.
+4. Kết quả là 549 → 474, tức 75 ca chuyển từ xanh sang đỏ; không có ca nào chuyển từ đỏ sang xanh (0 ca).
+5. Nhóm G1 (ô ảo của constructor) lớn nhất, với 35 ca.
+6. Phải dừng bước sửa đó, không tự nới ngân sách, rồi phân tích nguyên nhân và chờ quyết định kỹ thuật phù hợp.
+
+### Bài tập kiểm chứng thực hành
+
+- Chọn một chương trình mẫu trong `test/sem/` có dùng `Result` hoặc danh sách rỗng, đọc cặp mã nguồn/kết quả kỳ vọng và giải thích vì sao ca đó nhạy với việc suy kiểu.
+- Chạy cổng kiểm nhanh:
+
+```bash
+./vis-dev gate --fast
 ```
 
-Nhờ ngân sách và quy tắc dừng, 549 chương trình mẫu thành một lưới an toàn.
-Sửa sai một chỗ là đỏ hiện ra đúng nhóm, không lan lặng sang nhóm khác.
+- Khi cần đánh giá hồi quy hành vi ở quy mô lớn, chạy:
 
-**Tự kiểm tra:** Một lát làm 2 ca G1 chuyển xanh sang đỏ, trong khi ngân sách G1 là 0. Bạn làm gì tiếp theo?
-
-## 8. Ghép lại cả câu chuyện 6 bài
-
-### Ẩn dụ đời thường
-
-Bạn ráp một mô hình từ sáu mảnh ghép. Mỗi mảnh có nhãn riêng, nên không mảnh nào lấn sang việc của mảnh khác.
-Mảnh “ô ảo” lo ô trống. Mảnh “generic” lo chữ `T`. Mảnh “dấu vết” lo nguồn gốc biến. Mảnh “ngân sách” lo chuyện đỏ bao nhiêu thì dừng.
-Sáu mảnh cùng lúc mà không đánh nhau, vì mỗi mảnh có nhãn riêng.
-
-### Sơ đồ
-
-```
-   Bài 01: một nhãn, hai nghĩa
-        │
-   Bài 02: T bị xoá  ──┐
-   Bài 03: ô ảo       ──┤
-   Bài 04: await lồng ──┼──> cùng đổ về cổng kiểu-cuối
-   Bài 05: nhãn biến  ──┘
-        │
-   Bài 06: tách Unknown + đo 549 bài
+```bash
+VIS_DIFF_N=100000 ./bin/vis-diff
 ```
 
-### Mã ViScript
+Quan sát dấu hiệu `lech=0` trong báo cáo kết quả.
 
-```vis
-fn main():
-    let h = fn(x): Ok(x)                   # x là Unknown lúc tạo hàm
-    let Ok(x) = h("s") else e:             # tháo mẫu: x mang dấu vết Unknown
-        print(e)
-        return
-    let xs: list[Result[int, str]] = [Ok(1), h("s")]  # phần tử bẩn thật
-    print(xs)                              # cửa chặn VS0412 đúng nhóm G4/G1
-```
+## Tham chiếu
 
-- `Unknown` nói: “ruột của `h` chưa rõ lúc tạo”.
-- Dấu vết ở Bài 05 nói: “`x` sinh ra từ chỗ chưa rõ”.
-- Ô ảo ở Bài 03 nói: “ô còn lại chờ đích điền tên”.
-- Ngân sách ở bài này nói: “ca này đỏ là đúng ngân sách G4, không phải đỏ oan”.
-
-Bốn ý cùng lúc mà không đánh nhau, vì mỗi ý có nhãn riêng.
-Đó là toàn bộ tinh thần của Đợt 2 ST-515.
-
-**Tự kiểm tra:** Bốn ý `Unknown`, dấu vết, ô ảo, ngân sách khác nhau ở chỗ nào?
-
-## Hay bị hiểu nhầm
-
-1. **“`Unknown` là lỗi nhẹ hơn `{error}`.”** Sai. `Unknown` không phải lỗi. Nó có nghĩa “chưa biết”, giống phiếu trắng chưa chấm.
-2. **“Đỏ 75 ca là do sửa hỏng, phải giấu đi.”** Sai. Đỏ 75 ca là kết quả đo thử phương án siết chặt, được công bố để quyết định **không** siết một phát. Đo và công bố là điểm tốt, không phải điểm xấu.
-3. **“Ngân sách 0 nghĩa là không ai được sửa gì.”** Sai. Ngân sách 0 cho nhóm G1 nghĩa là: sửa đúng thì 0 ca đỏ thêm. Ca đỏ xuất hiện là dấu hiệu sửa sai, phải dừng.
-
-## Nhớ nhanh 3 ý
-
-```
-┌─ NHỚ NHANH 3 Ý ──────────────────────────────────────────
-│ 1. {error} = đã lỗi thật; Unknown = chưa biết, để sau.
-│ 2. Corpus 549 (499 .vis + 50 .vish) + 577 conformance là lưới an toàn.
-│ 3. Siết same() một phát làm 75 ca đỏ oan; ngân sách 0 nghĩa là
-│    đỏ ngoài nhóm đã khai thì dừng lát.
-└──────────────────────────────────────────────────────────
-```
-
-## Bài tập nhỏ — tự trả lời trước khi xem đáp án
-
-**Câu 1.** `Unknown` khác `{error}` nghĩa 1 ở điểm nào?
-
-**Câu 2.** Đo siết `same()` chặt cho ra 549 → 474. Số 75 là gì, và có ca đỏ nào thành xanh không?
-
-**Câu 3.** Một lát sửa làm 2 ca G1 chuyển xanh → đỏ, trong khi ngân sách G1 là 0. Theo quy tắc Đợt 2, bạn làm gì tiếp theo?
-
-### Đáp án
-
-**Đáp án 1.** `Unknown` nghĩa là “chưa suy ra được, chưa kết luận”. `{error}` nghĩa 1 nghĩa là “đã báo lỗi thật một lần rồi”.
-
-**Đáp án 2.** 75 là số ca từ xanh sang đỏ khi siết chặt một phát, chia thành G1 35, G2 16, G3 7, G4 7, G5 7, G6 3. Không có ca đỏ → xanh nào (0 ca).
-
-**Đáp án 3.** Dừng lát đó ngay. Đỏ ngoài ngân sách đã khai không được tự nới thêm, phải chờ quyết định mới rồi mới sửa tiếp.
-
-## Phần này dùng ở đâu trong dự án ViScript thật
-
-- `agent/DECISIONS.md:8902` — mục **VD-602**: thứ tự lát, ngân sách từng nhóm G1–G6, và hàng rào S0 / S1 / S2a / S2b của lát `Unknown`.
-- `agent/QUEUE.md:2863` — các dòng **ST-515a** đến **ST-515i**: sổ ghi nhận các lát đã đóng (#243, #242, #244, #246, #224) kèm cổng `gate --fast` và `vis-diff` 100000 `lech=0`.
-- `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs:346` — `ret_undet_elements_rejected`, mẫu cho “đỏ đúng ngân sách”, không phải đỏ oan.
-- `crates/vis-types/src/tyck/hop.rs:610` — hàm so kiểu `same()` và cổng `kiem_kieu_cuoi`, nơi hai nhãn `Unknown` / `{error}` được đọc riêng.
-
-Vậy là hết lộ trình. Bạn đã đi từ “thầy chấm là ai” (Bài 01) tới “chấm cả lớp 549 bài có an toàn không” (Bài 06).
-Lát E (giữ chữ `T`) là lát cuối của Đợt 2; trong repo hiện tại lát này đã đóng ở các lát ST-515f/h/i (đóng #224), nhưng bạn vẫn có đủ vốn để đọc tiếp mọi quyết định VD sau này.
+- Tài liệu học tập liên quan trong cùng bộ: `docs/hoc-tap/01-diem-kieu-la-gi.md` đến `docs/hoc-tap/05-dau-vet-kieu-la-gi.md`.
+- Đặc tả từ vựng và cú pháp: `docs/SPEC-lex.md`.
+- Tài liệu thiết kế ngôn ngữ: `docs/ViScript-thiet-ke.md`.
+- Kho chương trình mẫu ngữ nghĩa: `test/sem/`.
+- Các lệnh kiểm chứng dự án: `vis-dev`, `bin/vis-diff` (xem hướng dẫn sử dụng trong `AGENTS.md` và mã nguồn kịch bản tương ứng).
+- Mã nguồn kiểm tra và suy kiểu liên quan đến `Unknown`/so khớp kiểu nằm trong `crates/vis-cli/tests/` và `crates/vis-types/src/`.
