@@ -1,10 +1,19 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý map và set thực hành
+# Xử lý `map` và `set` trong ViScript
 
-`map[K, V]` giữ **thứ tự chèn** và sửa theo kiểu **copy-on-write** (thao tác trả bản mới).
-`set[T]` là tập **không trùng**, cũng giữ thứ tự chèn. Trang này chốt đọc/ghi an toàn, vòng đời
-map, toán tử set, map lồng và JSON. Phần list xem [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md);
-bảng API đầy đủ xem [`thu-vien-chuan.md`](thu-vien-chuan.md) §4.2.
+## Mục tiêu
+
+Tài liệu này mô tả ngữ nghĩa và cách sử dụng `map[K, V]` và `set[T]` trong ViScript: thứ tự chèn, mô hình copy-on-write (COW), truy cập an toàn, biến đổi dữ liệu và các trường hợp biên.
+
+## Phạm vi
+
+- Bao gồm thao tác cơ bản trên `map`/`set`, toán tử tập hợp, chuyển đổi qua `entries`/`from_entries`, và tương tác với JSON.
+- Không trình bày chi tiết `list`; xem [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md).
+
+## Điều kiện tiên quyết
+
+- ViScript `v0.8.0`, module `std/map` (và các hàm lõi của `map`/`set`).
+- Hiểu mô hình `Option`/`Result` và ngữ nghĩa COW.
 
 ## 1. Map cơ bản: literal, in, `len/keys/values`
 
