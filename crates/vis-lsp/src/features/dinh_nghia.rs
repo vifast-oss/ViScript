@@ -253,7 +253,10 @@ pub fn gom(hir: &Hir) -> Vec<DinhNghia> {
 /// **ST-1257** — token tại `span` có phải truy cập thành viên sau `.`/`?.` (không phải biến
 /// cục bộ trần)? Bỏ qua khoảng trắng ngay trước `.`; loại `..`/`..=` (range) vì có hai dấu chấm.
 pub(crate) fn la_truy_cap_thanh_vien(text: &str, span: Span) -> bool {
-    let truoc = text[..span.start].trim_end();
+    // **ST-1257 fix (review)**: chỉ xét phần cùng dòng; `trim_end()` toàn văn bản từng nuốt
+    // cả newline khiến `# comment.` ở dòng trước làm biến trần dòng sau bị lọc nhầm.
+    let dong = text[..span.start].rsplit('\n').next().unwrap_or("");
+    let truoc = dong.trim_end_matches([' ', '\t', '\r']);
     match truoc.strip_suffix('.') {
         Some(s) => !s.ends_with('.'),
         None => false,

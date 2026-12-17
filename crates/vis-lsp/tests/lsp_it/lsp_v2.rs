@@ -818,3 +818,49 @@ fn st1257_rename_references_khong_cham_truong_thanh_vien() {
         "references chạm trường khai báo: {refs}"
     );
 }
+
+/// **ST-1257 fix** — comment kết thúc bằng `.` ở dòng trước không được làm biến trần dòng sau
+/// bị coi là truy cập thành viên.
+#[test]
+fn st1257_comment_cham_dong_truoc_khong_loc_bien_cuc_bo() {
+    let d = tmp("rename-comment-dot");
+    let f = d.join("a.vis");
+    let text = "fn f():\n    let x = 1\n    # comment.\n    x + 1\n    print(x)\n";
+    std::fs::write(&f, text).unwrap();
+    let uri = uri_file(&f);
+    let root_uri = uri_file(&d);
+    let vao = format!(
+        "{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&uri, text)),
+        khung(&rename_req(2, &uri, 1, 8, "y")),
+        khung(&refs_req(3, &uri, 1, 8)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(4)),
+            ("method", s("shutdown"))
+        ]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let ren = frame_id(&out, 2);
+    for line in [1, 3, 4] {
+        assert!(
+            ren.contains(&format!("\"line\":{line}")),
+            "thiếu dòng {line}: {ren}"
+        );
+    }
+    let refs = frame_id(&out, 3);
+    for line in [1, 3, 4] {
+        assert!(
+            refs.contains(&format!("\"line\":{line}")),
+            "thiếu ref dòng {line}: {refs}"
+        );
+    }
+}
