@@ -1,31 +1,50 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý HTTP thực hành
+# Xử lý HTTP trong ViScript
 
-`std.http` là HTTP client đồng bộ: `get` lấy **thân** khi 2xx, `get_resp` trả `HttpResp`
-cho **mọi** mã, `get_json` = `get` + `json.decode`; từ `VD-766` có thêm **server**
-`http.serve`/`serve_once`. Trang này phân biệt các nhóm hàm, cách gửi dữ liệu, timeout, server và
-các bẫy về status/header/cap. Ví dụ dùng mock loopback
-[`../web/server/static/content/examples/http-mock.py`](../web/server/static/content/examples/http-mock.py) (chạy `python3 web/server/static/content/examples/http-mock.py` trước).
+## Mục tiêu
 
-## 1. Chọn hàm theo nhu cầu
+Tài liệu này mô tả cách sử dụng mô-đun `std.http` trong ViScript v0.8.0 cho hai nhóm tác vụ: gửi yêu cầu HTTP từ phía máy khách và phục vụ HTTP từ phía máy chủ. Nội dung tập trung vào mô hình gọi hàm, ngữ nghĩa kết quả, điều kiện bảo mật, các giới hạn vận hành và những điểm cần lưu ý khi triển khai.
 
-| Nhu cầu | Hàm | Status 4xx/5xx | Redirect |
+## Phạm vi
+
+Tài liệu áp dụng cho API `std.http` ở mức ngôn ngữ và thư viện chuẩn. Các ví dụ minh họa sử dụng máy chủ giả lập cục bộ [`../web/server/static/content/examples/http-mock.py`](../web/server/static/content/examples/http-mock.py) (chạy `python3 web/server/static/content/examples/http-mock.py` trước khi thử các ví dụ máy khách).
+
+Phạm vi bao gồm:
+
+- máy khách HTTP đồng bộ: lấy thân phản hồi, lấy phản hồi đầy đủ, giải mã JSON, gửi yêu cầu với phương thức/tiêu đề/thân tùy biến;
+- máy chủ HTTP/1.1: nhận một yêu cầu hoặc phục vụ liên tục, dựng phản hồi văn bản/nhị phân/JSON;
+- kiểm thử cục bộ, triển khai sau reverse proxy và các giới hạn an toàn.
+
+Ngoài phạm vi: TLS đầu cuối tại tiến trình ViScript, cân bằng tải, và các bảo đảm chống tấn công từ chối dịch vụ phân tán ở mức hạ tầng.
+
+## Mô hình bảo mật và quyền truy cập
+
+`std.http` tuân theo mô hình năng lực (capability) của ViScript.
+
+- Khi chạy ở chế độ kiểm soát năng lực nghiêm ngặt, các thao tác mạng yêu cầu năng lực `cap[Net]` phù hợp với đích truy cập. Thiếu năng lực mạng sẽ gây lỗi trap `VS0604`.
+- URL có lược đồ `http://` chỉ được phép trỏ tới loopback (`localhost`, `127.0.0.0/8`, `::1`).
+- URL có lược đồ `https://` yêu cầu `cap[Net]` đúng host đích.
+- URL chứa ký tự CR/LF bị từ chối.
+- Trên môi trường không có host mạng tương ứng (ví dụ WASI hoặc cấu hình host không hỗ trợ), thao tác mạng bị chặn và phát sinh trap `VS0604`.
+- Sai kiểu tham số là lỗi tĩnh (`VS0501`/`VS0412`); lỗi mạng, hết thời gian chờ hoặc lỗi phân tích dữ liệu được trả về dưới dạng `Err` dữ liệu.
+
+## Client HTTP
+
+### 1. Lựa chọn hàm theo nhu cầu
+
+| Nhu cầu | Hàm | Hành vi với mã 4xx/5xx | Chuyển hướng |
 |---|---|---|---|
-| Lấy thân khi thành công | `http.get`/`get_timeout` | `Err` | theo (GET, ≤ 5) |
-| Đọc status/header/body mọi mã | `http.get_resp`/`get_resp_timeout` | `Ok` | **không** theo |
-| Lấy JSON đã decode | `http.get_json`/`get_json_timeout` | `Err` | theo (GET, ≤ 5) |
-| Gửi method/body/header tuỳ ý | `http.request`/`request_timeout` | `Ok` | không |
-| POST form/JSON | `http.post`/`post_json` | `Ok` | không |
-| PUT/PATCH/DELETE | `http.put`/`patch`/`delete` | `Ok` | không |
-| Chỉ header | `http.head`/`head_timeout` | `Ok` | không |
-| Nhận một yêu cầu | `http.serve_once` | — | — |
-| Nhận yêu cầu liên tục | `http.serve` | — | — |
-| Dựng đáp cho handler | `http.resp(status, headers, body)` | — | — |
-| Dựng đáp nhị phân | `http.resp_bytes(status, headers, body: bytes)` | — | — |
+| Lấy thân khi thành công | `http.get`/`get_timeout` | Trả `Err` | Theo chuyển hướng (GET, tối đa 5 lần) |
+| Đọc status/header/body với mọi mã | `http.get_resp`/`get_resp_timeout` | Trả `Ok` | Không theo chuyển hướng |
+| Lấy JSON đã giải mã | `http.get_json`/`get_json_timeout` | Trả `Err` | Theo chuyển hướng (GET, tối đa 5 lần) |
+| Gửi method/body/header tùy ý | `http.request`/`request_timeout` | Trả `Ok` | Không |
+| POST form/JSON | `http.post`/`post_json` | Trả `Ok` | Không |
+| PUT/PATCH/DELETE | `http.put`/`patch`/`delete` | Trả `Ok` | Không |
+| Chỉ lấy header/phản hồi đầu | `http.head`/`head_timeout` | Trả `Ok` | Không |
 
-Mọi hàm nhận URL `str` và trả `Result[_, Error]`; timeout tính bằng **ms** (mặc định 5000).
+Mọi hàm nhận URL kiểu `str` và trả `Result[_, Error]`; tham số timeout tính bằng mili giây (mặc định 5000 ms).
 
-## 2. `get`: thân khi 2xx
+### 2. `get`: lấy thân phản hồi khi mã 2xx
 
 ```python
 use std/http
@@ -39,10 +58,9 @@ fn main(net: cap[Net] @ "127.0.0.1"):
         Err(e): print("lỗi timeout: " + e.message)
 ```
 
-## 3. `get_resp`: status, header, body — không theo redirect
+### 3. `get_resp`: đọc status, header, body với mọi mã
 
-`HttpResp` là bản ghi `{status: int, headers: map[str, str], body: str}`. Tên header đã hạ
-chữ thường; body là UTF-8 (byte không hợp lệ được thay, không phải `bytes`).
+`HttpResp` là bản ghi `{status: int, headers: map[str, str], body: str}`. Tên header được chuẩn hóa về chữ thường; `body` là chuỗi UTF-8 (byte không hợp lệ được thay thế theo cơ chế lossy, không phải `bytes`).
 
 ```python
 use std/http
@@ -61,10 +79,9 @@ fn main(net: cap[Net] @ "127.0.0.1"):
         Err(e): print("lỗi redirect: " + e.message)
 ```
 
-## 4. `get_json` và timeout
+### 4. `get_json` và timeout
 
-`get_json(url)` = `get` + `json.decode` strict; body không phải JSON ⇒ `Err`. Có thể tự
-`get` rồi `json.decode` khi cần xử lý body thô trước.
+`get_json(url)` tương đương tổ hợp `get` rồi `json.decode` ở chế độ nghiêm ngặt; nếu thân phản hồi không phải JSON hợp lệ thì trả `Err`. Khi cần xử lý thân thô trước khi giải mã, có thể gọi `get` rồi tự dùng `json.decode`.
 
 ```python
 use std/http
@@ -85,15 +102,13 @@ fn main(net: cap[Net] @ "127.0.0.1"):
         Err(e): print("lỗi timeout: " + e.message)
 ```
 
-Bài phân trang (`next`/cursor, trần trang, lỗi giữa chừng):
-[`huong-dan-phan-trang-api.md`](huong-dan-phan-trang-api.md).
+Bài toán phân trang (`next`/cursor, trần số trang, lỗi giữa chừng) được trình bày tại [`huong-dan-phan-trang-api.md`](huong-dan-phan-trang-api.md).
 
-## 5. Gửi dữ liệu: `post_json`, `request`
+### 5. Gửi dữ liệu: `post_json`, `request`
 
-- `post_json(url, body)` gửi body JSON (chuỗi) và tự đặt `Content-Type: application/json`.
-- `request(method, url, body, headers)` nhận method `str` (ASCII, tự upper) và
-  `map[str, str]`; helper `post/put/patch` nhận body `str`.
-- Header `host`/`content-length`/`connection`/`transfer-encoding` do client tự đặt, không ghi đè.
+- `post_json(url, body)` gửi thân JSON (chuỗi) và tự đặt `Content-Type: application/json`.
+- `request(method, url, body, headers)` nhận method kiểu `str` (ASCII, được chuẩn hóa về chữ hoa) và headers kiểu `map[str, str]`; các hàm tiện ích `post`/`put`/`patch` nhận thân kiểu `str`.
+- Các header `host`, `content-length`, `connection`, `transfer-encoding` do máy khách tự thiết lập và không cho phép ghi đè từ tham số headers.
 
 ```python
 use std/http
@@ -116,17 +131,13 @@ fn main(net: cap[Net] @ "127.0.0.1"):
         Err(e): print(e.message)
 ```
 
-## 6. Timeout, lỗi và giới hạn
+### 6. Timeout, lỗi và giới hạn phía máy khách
 
-- `get`/`get_json` coi **mọi** status ngoài 2xx là `Err`; `get_resp`/`request` trả `Ok` kèm
-  `status` để bạn tự quyết định.
-- Lỗi mạng/timeout/JSON là `Err` dữ liệu; thiếu `cap[Net]` là trap `VS0604`; sai kiểu tham số
-  là lỗi tĩnh `VS0501`/`VS0412`.
-- `http://` **chỉ** tới loopback (`localhost`, `127.0.0.0/8`, `::1`); `https://` cần `cap[Net]`
-  đúng host. URL chứa CR/LF bị từ chối.
-- Giới hạn: body phản hồi 8 MiB, header 64 KiB; timeout là deadline chung của lời gọi.
-- Trong frame `async`, `get`/`head`/`get_json` được hỗ trợ; `get_resp`/`request` và các hàm có
-  thân chưa hỗ trợ (trả `Err`, không fallback blocking).
+- `get`/`get_json` coi mọi mã trạng thái ngoài 2xx là `Err`; `get_resp`/`request` trả `Ok` kèm `status` để bên gọi tự quyết định.
+- Lỗi mạng/timeout/JSON là `Err` dữ liệu; thiếu `cap[Net]` là trap `VS0604`; sai kiểu tham số là lỗi tĩnh `VS0501`/`VS0412`.
+- `http://` chỉ được dùng với loopback (`localhost`, `127.0.0.0/8`, `::1`); `https://` yêu cầu `cap[Net]` đúng host. URL chứa CR/LF bị từ chối.
+- Giới hạn phản hồi: thân phản hồi tối đa 8 MiB, phần header tối đa 64 KiB; timeout là hạn thời gian chung của một lời gọi.
+- Trong frame `async`, các hàm `get`/`head`/`get_json` được hỗ trợ; `get_resp`/`request` và các hàm có thân chưa được hỗ trợ (trả `Err`, không chuyển sang thực thi blocking).
 
 ```python
 use std/http
@@ -150,13 +161,9 @@ fn main(net: cap[Net] @ "127.0.0.1"):
         Err(e): print(e.message)
 ```
 
-### 6.1 Thử lại (retry) và backoff cho GET
+### 7. Thử lại (retry) và backoff cho GET
 
-Chỉ thử lại khi **an toàn**: `GET`/`HEAD` là idempotent; thử lại lỗi mạng/timeout, `429`, và
-`502`/`503`/`504`. **Không** thử lại `400`/`401`/`403`/`404`/`422` (lỗi phía gọi, gọi lại vô ích) và
-không thử lại `POST`/`PATCH` khi chưa có khoá idempotency — có thể tạo bản ghi hai lần. Gặp
-`Retry-After` (giây) ở `429`/`503` thì ưu tiên giá trị đó; ví dụ dưới dùng backoff
-`[0, 200, 500, 1000, 2000]` ms.
+Chỉ nên thử lại khi thao tác an toàn về mặt ngữ nghĩa: `GET`/`HEAD` là idempotent. Có thể thử lại với lỗi mạng/timeout, `429`, và `502`/`503`/`504`. Không nên thử lại `400`/`401`/`403`/`404`/`422` (lỗi phía gọi) và không thử lại `POST`/`PATCH` khi chưa có cơ chế khóa idempotency, vì có thể tạo tác dụng phụ lặp. Khi gặp `Retry-After` (giây) ở `429`/`503`, nên ưu tiên giá trị đó; ví dụ dưới dùng backoff `[0, 200, 500, 1000, 2000]` ms.
 
 ```python
 use std/http
@@ -191,62 +198,37 @@ fn main():
         Err(e): print("ERR " + e)
 ```
 
-Với server luôn `503` (hoặc cổng chưa mở), chương trình in `ERR hết 5 lần: HTTP 503` sau 5 lượt;
-server trả `200` thì in `OK <body>`. Lưu ý:
+Với máy chủ luôn trả `503` (hoặc cổng chưa mở), chương trình in `ERR hết 5 lần: HTTP 503` sau 5 lượt; nếu máy chủ trả `200` thì in `OK <body>`. Cần lưu ý:
 
-- **`get_resp_timeout` trả `Ok` cho cả 4xx/5xx**, nên phải tự xét `status`; `get`/`get_timeout`
-  thì coi mọi mã ngoài 2xx là `Err` và **không** cho biết mã.
-- **Timeout là deadline của từng lượt**, không phải tổng; tổng xấu nhất ≈ `số lượt × timeout +
-  backoff`. Đặt trần riêng nếu API chậm.
-- **Frame async**: `get_resp`/`request` chưa hỗ trợ (trả `Err`), nên retry kiểu này chỉ dùng ngoài
-  async hoặc dùng `get_timeout`; đừng `sleep_ms` để chờ trong worker (nó trả `Err`).
-- **Không retry mù** khi handler có side effect (thanh toán, gửi mail); idempotency key ở header
-  `Idempotency-Key` phải do phía server hỗ trợ, không tự suy ra từ URL. Mẫu đầy đủ:
-  [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md).
+- **`get_resp_timeout` trả `Ok` cho cả 4xx/5xx**, nên cần tự kiểm tra `status`; trong khi `get`/`get_timeout` coi mọi mã ngoài 2xx là `Err` và không cho biết mã cụ thể.
+- **Timeout là hạn của từng lượt**, không phải tổng thời gian; tổng xấu nhất xấp xỉ `số lượt × timeout + tổng backoff`. Nên đặt trần riêng nếu API chậm.
+- **Trong frame async**: `get_resp`/`request` chưa được hỗ trợ (trả `Err`), nên mẫu retry kiểu này chỉ dùng ngoài async hoặc dùng `get_timeout`; không dùng `sleep_ms` để chờ trong worker (hàm này trả `Err` trong ngữ cảnh đó).
+- **Không thử lại mù quáng** khi handler có tác dụng phụ (thanh toán, gửi thư). Khóa idempotency ở header `Idempotency-Key` phải do phía máy chủ hỗ trợ, không tự suy ra từ URL. Mẫu đầy đủ: [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md).
 
-## 7. Bảng chọn nhanh & bẫy
+## Server HTTP
 
-| Nhu cầu | Dùng |
+### 1. Các hàm chính
+
+`std.http` cung cấp máy chủ HTTP/1.1. Máy chủ hỗ trợ keep-alive cho nhiều yêu cầu tuần tự trên một kết nối, yêu cầu chunked đứng một mình, và pipelining có trần; không hỗ trợ TLS. Nhiều kết nối được phục vụ bằng vòng lặp sự kiện một luồng: máy khách chậm gửi header không chặn máy khách khác, nhưng handler vẫn chạy tuần tự. Máy chủ cần `cap[Net]` tương tự `net.listen`; trên WASI/không có host mạng sẽ trap `VS0604`; lỗi bind trả `Err` dữ liệu.
+
+| Hàm | Chức năng |
 |---|---|
-| Thân text khi 2xx | `http.get` |
-| Status/header/body mọi mã | `http.get_resp` |
-| JSON đã decode | `http.get_json` |
-| Method/body/header tuỳ ý | `http.request` |
-| Chỉ kiểm tra tồn tại/header | `http.head` |
-| Server webhook/healthcheck | `http.serve` / `serve_once` + `http.resp` / `http.json` |
+| `http.serve(addr, xu_ly)` | Lắng nghe tại `addr` rồi phục vụ liên tục; mỗi kết nối có thể xử lý nhiều yêu cầu tuần tự theo giới hạn keep-alive |
+| `http.serve_once(addr, xu_ly)` | Như `serve` nhưng chỉ phục vụ đúng một kết nối rồi trả `Ok(())` (phù hợp kiểm thử/E2E) |
+| `http.resp(status, headers, body)` | Dựng `HttpResp` văn bản; hữu ích khi không thể viết trực tiếp map literal trộn kiểu |
+| `http.resp_bytes(status, headers, body)` | Như `resp` nhưng thân là `bytes`, ghi trực tiếp (ảnh/font/wasm) |
+| `http.json(status, value)` | Như `resp` nhưng thân là `json.encode` dạng compact và tự đặt `Content-Type: application/json` |
 
-Bẫy thường gặp:
+Handler nhận map yêu cầu `{method, path, query, headers, body}`:
+- `path` đã tách query và giải mã percent-encoding;
+- `query` và `headers` là `map[str, str]` (khóa header được chuẩn hóa về chữ thường; header trùng tên được nối bằng `", "`);
+- `body` là chuỗi UTF-8 theo cơ chế lossy.
 
-- **404 không phải lỗi mạng**: `get` trả `Err`, `get_resp` trả `Ok(status: 404)`.
-- **Redirect**: chỉ `get`/`get_json` tự theo (GET, tối đa 5); `get_resp`/`request` trả nguyên 3xx.
-- **Header key hạ chữ thường**: dùng `r["headers"]["content-type"]`; map thiếu khoá thì **trap**
-  khi `[]`, nên dùng `?? "?"` hoặc `map.get`.
-- **Body là `str` lossy**, không có API bytes; dữ liệu nhị phân cần `base64`/`bytes` riêng.
-- **`http://` chỉ loopback**; muốn gọi host khác phải `https://` + `cap[Net]`.
-- **Quên mock server**: ví dụ trong trang cần `python3 web/server/static/content/examples/http-mock.py`; doc-smoke chỉ
-  `vis check` nên không tự chạy mạng.
-- **Timeout tính bằng ms**, không phải giây; mặc định 5000 ms.
+Handler trả `HttpResp` (được dựng bằng `http.resp`/`http.resp_bytes`/`http.json`). Nếu status nằm ngoài khoảng `100..=599`, máy chủ trả 500.
 
-## 8. Server: `http.serve` / `http.serve_once`
+`http.resp_bytes` nhận `bytes` (ví dụ từ `fs.read_bytes` + `bytes.from_list`) và ghi nguyên byte, không mã hóa base64. Header `X-Vis-Body-Encoding: base64` chỉ còn là cơ chế tương thích cũ cho `http.resp`.
 
-Từ `VD-766` (ADR-018), `std.http` có server HTTP/1.1; từ 0.8 (ST-972/ADR-034) hỗ trợ **keep-alive** nhiều yêu cầu tuần tự trên một kết nối, **chunked** request đứng một mình và **pipelining có trần**; vẫn không TLS. Nhiều kết nối bằng event loop một luồng (ST-842/ADR-020: client chậm gửi header không chặn client khác; handler vẫn chạy tuần tự). Cần `cap[Net]` như `net.listen`;
-WASI/không host ⇒ trap `VS0604`; lỗi bind ⇒ `Err` dữ liệu.
-
-| Hàm | Việc |
-|---|---|
-| `http.serve(addr, xu_ly)` | `net.listen(addr)` rồi vòng lặp vô hạn; mỗi kết nối một yêu cầu |
-| `http.serve_once(addr, xu_ly)` | như `serve` nhưng đúng một kết nối rồi `Ok(())` (test/E2E) |
-| `http.resp(status, headers, body)` | dựng `HttpResp` — map literal trộn `int`/map/str không viết trực tiếp được |
-| `http.resp_bytes(status, headers, body)` | như `resp` nhưng thân `bytes` ghi trực tiếp (ảnh/font/wasm; ST-842) |
-| `http.json(status, value)` | như `resp` nhưng `body = json.encode` compact + `Content-Type: application/json` |
-
-Handler nhận map `{method, path, query, headers, body}`: `path` đã tách query + percent-decode,
-`query`/`headers` là `map[str, str]` (header khoá **chữ thường**, trùng thì nối `", "`), `body`
-UTF-8 lossy. Handler trả `HttpResp` (`http.resp`/`http.resp_bytes`/`http.json`); status ngoài `100..=599` ⇒ 500.
-`http.resp_bytes` (ST-842) nhận `bytes` (từ `fs.read_bytes` + `bytes.from_list`) và ghi nguyên byte, không base64; header `X-Vis-Body-Encoding: base64` chỉ còn là legacy cho `http.resp` cũ.
-`http.json(status, value)` (`VD-779`) mã hoá **compact**, tự đặt `Content-Type: application/json`;
-muốn nhiều trường khác kiểu (`bool` + `int`), dựng bản ghi `type KQ derives Json` rồi truyền vào —
-map literal của ViScript phải đồng nhất kiểu.
+`http.json(status, value)` mã hóa ở dạng compact và tự đặt `Content-Type: application/json`. Khi cần biểu diễn nhiều trường khác kiểu (ví dụ `bool` và `int`), nên dựng bản ghi có `derives Json` rồi truyền vào, vì map literal của ViScript yêu cầu các giá trị đồng nhất kiểu.
 
 ```python
 use std/http
@@ -264,34 +246,121 @@ fn main():
         Err(e): print("lỗi: " + e.message)
 ```
 
-Chạy rồi `curl -i http://127.0.0.1:8080/health`. Ví dụ đầy đủ:
-[`../web/server/static/content/examples/http-server.vis`](../web/server/static/content/examples/http-server.vis); API CRUD + SQLite:
-[`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
+Chạy chương trình rồi gọi `curl -i http://127.0.0.1:8080/health`. Ví dụ đầy đủ: [`../web/server/static/content/examples/http-server.vis`](../web/server/static/content/examples/http-server.vis). Ví dụ API CRUD + SQLite: [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md).
 
-Trần fail-closed (ADR-018 §3): header + dòng yêu cầu **64 KiB** (431), body **8 MiB** (413),
-`Content-Length` + `Transfer-Encoding` cùng lúc ⇒ 400, `Transfer-Encoding: chunked` đứng một mình được giải mã
-(các TE khác ⇒ 501), mỗi lần đọc chờ **5 000 ms** (408 chống Slowloris), idle keep-alive **20 s**, tối đa **100** header
-và **1000** yêu cầu/kết nối. Handler trap ⇒ log stderr + đáp 500 rồi **tiếp tục**
-(riêng `serve_once` kết thúc sau kết nối đó và luôn ép `Connection: close`). `Content-Length`/`Transfer-Encoding` do handler đặt bị
-bỏ; runtime tự tính từ `body` (chống response splitting).
+### 2. Giới hạn và hành vi của máy chủ
 
-### 8.1 Tự dựng bằng `std.net` (khi cần kiểm soát khác)
+Máy chủ áp dụng các trần theo cơ chế fail-closed:
 
-Vẫn dùng được `net.listen/accept/read/write`; ví dụ
-[`../web/server/static/content/examples/http-server-thu-cong.vis`](../web/server/static/content/examples/http-server-thu-cong.vis). Khi tự dựng, **bạn** phải
-tự chặn trần header/body, timeout đọc và một yêu cầu mỗi kết nối; đừng mở Internet công khai
-(chưa TLS).
+- dòng yêu cầu + header tối đa **64 KiB** (quá trần trả 431);
+- thân yêu cầu tối đa **8 MiB** (quá trần trả 413);
+- có đồng thời `Content-Length` và `Transfer-Encoding` ⇒ 400;
+- chỉ chấp nhận `Transfer-Encoding: chunked` đứng một mình (các dạng khác ⇒ 501);
+- mỗi lần đọc trong quá trình nhận yêu cầu chờ tối đa **5 000 ms** (408, nhằm hạn chế giữ kết nối chậm);
+- thời gian chờ nhàn rỗi giữa các yêu cầu keep-alive là **20 s**;
+- tối đa **100** header và **1000** yêu cầu trên một kết nối.
 
-### 8.2 Triển khai webhook trên máy chủ
+Khi handler gây trap, runtime ghi một dòng ra stderr, trả 500 và tiếp tục phục vụ (riêng `serve_once` kết thúc sau kết nối đó và luôn ép `Connection: close`). Các header `Content-Length`/`Transfer-Encoding` do handler đặt bị bỏ qua; runtime tự tính từ thân phản hồi để tránh lỗi chia tách phản hồi (response splitting).
 
-`http.serve` bind được `127.0.0.1:8080`, `0.0.0.0:8080`, `[::]:8080` hoặc IP LAN (VD-867). Nó vẫn
-không TLS, không chống DDoS và xử lý tuần tự, nên production nên đặt sau reverse proxy TLS/giới hạn
-truy cập; chỉ mở thẳng ra Internet khi đã chấp nhận rủi ro. Bài đầu-cuối (webhook JSON + `time.parse_with` + sinh docs): [`huong-dan-webhook.md`](huong-dan-webhook.md). Đặt reverse proxy làm TLS/giới hạn phía trước, systemd giữ tiến trình sống. Router nhiều tuyến + middleware:
-[`huong-dan-http-router.md`](huong-dan-http-router.md). Cache ETag/304:
-[`huong-dan-http-cache.md`](huong-dan-http-cache.md). Ví dụ ngắn:
-[`../web/server/static/content/examples/webhook-don-gian.vis`](../web/server/static/content/examples/webhook-don-gian.vis).
+### 3. Tự dựng máy chủ bằng `std.net` (khi cần kiểm soát thấp hơn)
 
-Caddy (tự động chứng chỉ):
+Vẫn có thể dùng `net.listen/accept/read/write` để tự dựng. Ví dụ: [`../web/server/static/content/examples/http-server-thu-cong.vis`](../web/server/static/content/examples/http-server-thu-cong.vis). Khi tự dựng, người triển khai phải tự kiểm soát trần header/body, timeout đọc và quy tắc một yêu cầu trên một kết nối; không nên mở trực tiếp ra Internet công khai vì không có TLS.
+
+## Kiểm thử, triển khai và vận hành
+
+### 1. Kiểm thử cục bộ
+
+Các ví dụ máy khách trong tài liệu giả định đã chạy máy chủ giả lập:
+
+```bash
+python3 web/server/static/content/examples/http-mock.py
+```
+
+Lưu ý rằng kiểm thử tài liệu dạng doc-smoke thường chỉ thực hiện `vis check`, không tự chạy mạng.
+
+### 2. Ghi log và đo độ trễ bằng cách bọc handler
+
+`http.serve` không tự ghi log. Cách tiếp cận gọn là bọc handler: nhận `HttpReq`, gọi handler thật, đo thời gian rồi in một dòng ra stderr (stdout dành cho dữ liệu). Vì máy chủ thực thi handler tuần tự, log được ghi theo đúng thứ tự xử lý; dưới systemd hoặc reverse proxy, log sẽ được gom vào `journalctl`.
+
+```python
+use std/http
+use std/io
+use std/map
+use std/time
+
+fn main():
+    let xu_ly = fn(req):
+        http.json(200, {"ok": true})
+    let co_log = fn(req):
+        let t0 = time.monotonic_ms()
+        let dap = xu_ly(req)
+        let ms = time.monotonic_ms() - t0
+        let m = map.get_or(req, "method", "?")
+        let p = map.get_or(req, "path", "/")
+        let st = map.get_or(dap, "status", 0)
+        io.eprintln("{m} {p} -> {st} {ms}ms")
+        dap
+    match http.serve_once("127.0.0.1:18080", co_log):
+        Ok(_): print("xong")
+        Err(e): print("lỗi: " + e.message)
+```
+
+Chạy và gọi `curl -sS http://127.0.0.1:18080/health`, stderr nhận:
+
+```text
+GET /health -> 200 0ms
+```
+
+Đổi `serve_once` thành `http.serve` cho dịch vụ chạy dài; phần bọc handler giữ nguyên.
+
+Lưu ý vận hành:
+
+- Đo bằng `time.monotonic_ms` (không dùng đồng hồ tường) để tránh sai lệch khi hệ thống chỉnh giờ.
+- `status` lấy từ map đáp (`HttpResp` là map có `status`/`headers`/`body`). Nếu handler trap, runtime trả 500 sau khi wrapper đã thoát; nếu cần ghi log cả trường hợp trap, phải xử lý `match`/`Err` bên trong handler.
+- Không ghi body/header thô vào log vì có thể chứa token, cookie hoặc dữ liệu cá nhân. Thông tin tối thiểu nên gồm `method`, `path`, `status`, `ms`.
+- Một dòng cho một request giúp việc phân tích log đơn giản hơn.
+- `io.eprintln` ghi theo tiến trình; do handler chạy tuần tự nên không có hiện tượng xen dòng giữa các request.
+
+### 3. Trả HTML và thoát dữ liệu
+
+`http.resp` có thể trả HTML (`Content-Type: text/html; charset=utf-8`), nhưng mọi chuỗi do người dùng cung cấp phải được thoát trước khi ghép vào thẻ để tránh XSS. Hàm `str.escape_html` thoát đúng 5 ký tự `& < > " '` và dùng được cho cả nội dung lẫn giá trị thuộc tính.
+
+```python
+use std/http
+use std/str
+
+fn trang(tieu_de: str, ten: str) -> str:
+    let d = "<h1>" + str.escape_html(tieu_de) + "</h1>"
+    d + "<p>Chào " + str.escape_html(ten) + "</p>"
+
+fn main():
+    let xu_ly = fn(req):
+        let ten = "<script>alert(1)</script>"
+        http.resp(200, {"Content-Type": "text/html; charset=utf-8"}, trang("Chào", ten))
+    match http.serve_once("127.0.0.1:18081", xu_ly):
+        Ok(_): print("xong")
+        Err(e): print("lỗi: " + e.message)
+```
+
+`curl -sS http://127.0.0.1:18081/` nhận:
+
+```text
+<h1>Chào</h1><p>Chào &lt;script&gt;alert(1)&lt;/script&gt;</p>
+```
+
+Lưu ý:
+
+- Chỉ thoát một lần trên văn bản gốc; không thoát lại HTML đã được ghép.
+- Không dùng `escape_html` cho JSON (`json.encode`), URL (`url.encode`) hay ngữ cảnh `<script>`/`<style>`.
+- Đây không phải bộ làm sạch HTML (sanitizer). Nếu cần cho phép một tập thẻ hạn chế, hãy dùng bộ render Markdown hoặc cơ chế allow-list phù hợp.
+
+### 4. Triển khai webhook trên máy chủ
+
+`http.serve` có thể bind các địa chỉ như `127.0.0.1:8080`, `0.0.0.0:8080`, `[::]:8080` hoặc một IP LAN. Tuy nhiên, máy chủ ViScript không hỗ trợ TLS, không có cơ chế chống DDoS đầy đủ và xử lý handler tuần tự. Vì vậy, trong môi trường production nên đặt sau reverse proxy có TLS và giới hạn truy cập; chỉ mở thẳng ra Internet khi đã đánh giá và chấp nhận rủi ro.
+
+Bài hướng dẫn đầu-cuối (webhook JSON + `time.parse_with` + sinh tài liệu): [`huong-dan-webhook.md`](huong-dan-webhook.md). Ví dụ ngắn: [`../web/server/static/content/examples/webhook-don-gian.vis`](../web/server/static/content/examples/webhook-don-gian.vis). Router nhiều tuyến + middleware: [`huong-dan-http-router.md`](huong-dan-http-router.md). Cache ETag/304: [`huong-dan-http-cache.md`](huong-dan-http-cache.md).
+
+Ví dụ cấu hình Caddy (tự động chứng chỉ):
 
 ```text
 example.com {
@@ -302,7 +371,7 @@ example.com {
 }
 ```
 
-nginx:
+Ví dụ cấu hình nginx:
 
 ```nginx
 server {
@@ -314,14 +383,14 @@ server {
     client_max_body_size 8m;          # khớp trần body của ViScript
     location / {
         proxy_pass http://127.0.0.1:8080;
-        proxy_read_timeout 10s;        # handler đồng bộ, đừng treo lâu
+        proxy_read_timeout 10s;        # handler đồng bộ, không nên treo lâu
         proxy_http_version 1.1;
         proxy_set_header Connection close;
     }
 }
 ```
 
-systemd (user riêng, hệ tệp chỉ đọc, chỉ mở đúng thư mục ghi):
+Ví dụ unit systemd (user riêng, hệ tệp chỉ đọc, chỉ mở đúng thư mục ghi):
 
 ```ini
 [Unit]
@@ -347,91 +416,49 @@ ReadWritePaths=/var/lib/visapp
 WantedBy=multi-user.target
 ```
 
-Vận hành:
+Khuyến nghị vận hành:
 
-- **Log**: handler trap in một dòng ra stderr → `journalctl -u viscript-webhook -f`.
-- **Dừng**: `systemctl stop` gửi SIGTERM; `serve` chưa có shutdown mềm — request đang đọc bị cắt và
-  proxy trả 502, nên stop lúc rảnh hoặc sau healthcheck.
-- **Giới hạn đồng thời**: event loop phục vụ nhiều kết nối, nhưng handler thực thi tuần tự; proxy nên đặt `proxy_read_timeout` ngắn và `limit_conn`/rate-limit. Body/header vượt trần đã bị 413/431 (proxy nên chặn sớm cùng ngưỡng).
-- **Không** mở cổng ViScript trực tiếp ra Internet: không TLS và không có cơ chế chống slowloris phân tán đầy đủ (dù có timeout đọc từng giai đoạn và idle keep-alive).
-- **Kiểm tra sức khoẻ**: `curl -fsS https://example.com/health` trong cron/uptime check.
+- **Log**: handler trap in một dòng ra stderr, có thể theo dõi bằng `journalctl -u viscript-webhook -f`.
+- **Dừng dịch vụ**: `systemctl stop` gửi SIGTERM; `serve` chưa có cơ chế shutdown mềm. Yêu cầu đang đọc có thể bị cắt và proxy trả 502, nên dừng khi hệ thống rảnh hoặc sau bước kiểm tra sức khỏe.
+- **Đồng thời**: vòng lặp sự kiện phục vụ nhiều kết nối, nhưng handler thực thi tuần tự; proxy nên đặt `proxy_read_timeout` ngắn và áp dụng `limit_conn`/rate-limit. Body/header vượt trần đã bị từ chối bởi 413/431 (proxy nên chặn sớm cùng ngưỡng).
+- **Không** mở cổng ViScript trực tiếp ra Internet: không có TLS và không có cơ chế chống slowloris phân tán đầy đủ (dù đã có timeout đọc từng giai đoạn và timeout nhàn rỗi keep-alive).
+- **Kiểm tra sức khỏe**: dùng `curl -fsS https://example.com/health` trong cron hoặc hệ thống giám sát uptime.
 
-### 8.3 Log và đo độ trễ: bọc handler
+## Giới hạn và lưu ý an toàn
 
-`http.serve` không tự log. Cách sạch nhất là **bọc handler**: một hàm nhận `HttpReq`, gọi handler
-thật, đo thời gian rồi in **một dòng** ra stderr (stdout để dành cho dữ liệu). Vì `serve` tuần tự,
-log ra theo đúng thứ tự request; dưới systemd/proxy chúng vào `journalctl`.
+### Bảng chọn nhanh
 
-```python
-use std/http
-use std/io
-use std/map
-use std/time
+| Nhu cầu | Lựa chọn |
+|---|---|
+| Thân text khi 2xx | `http.get` |
+| Status/header/body với mọi mã | `http.get_resp` |
+| JSON đã giải mã | `http.get_json` |
+| Method/body/header tùy ý | `http.request` |
+| Chỉ kiểm tra tồn tại/header | `http.head` |
+| Server webhook/healthcheck | `http.serve` / `http.serve_once` + `http.resp` / `http.json` / `http.resp_bytes` |
 
-fn main():
-    let xu_ly = fn(req):
-        http.json(200, {"ok": true})
-    let co_log = fn(req):
-        let t0 = time.monotonic_ms()
-        let dap = xu_ly(req)
-        let ms = time.monotonic_ms() - t0
-        let m = map.get_or(req, "method", "?")
-        let p = map.get_or(req, "path", "/")
-        let st = map.get_or(dap, "status", 0)
-        io.eprintln("{m} {p} -> {st} {ms}ms")
-        dap
-    match http.serve_once("127.0.0.1:18080", co_log):
-        Ok(_): print("xong")
-        Err(e): print("lỗi: " + e.message)
-```
+### Các điểm cần chú ý
 
-Chạy và `curl -sS http://127.0.0.1:18080/health`, stderr nhận:
+- **Mã 404 không đồng nghĩa lỗi mạng**: `get` trả `Err`, còn `get_resp` trả `Ok` với `status: 404`.
+- **Chuyển hướng**: chỉ `get`/`get_json` tự theo chuyển hướng (GET, tối đa 5 lần); `get_resp`/`request` trả nguyên mã 3xx.
+- **Khóa header viết thường**: dùng `r["headers"]["content-type"]`; truy cập khóa không tồn tại bằng `[]` có thể gây trap, nên dùng `?? "?"` hoặc `map.get`.
+- **Body phía máy khách là `str` lossy**: không có API bytes cho phản hồi máy khách; dữ liệu nhị phân cần cơ chế mã hóa phù hợp (ví dụ base64) ở tầng ứng dụng.
+- **`http://` chỉ dành cho loopback**; để gọi host khác cần `https://` và `cap[Net]` phù hợp.
+- **Quên chạy mock server**: các ví dụ trong tài liệu cần `python3 web/server/static/content/examples/http-mock.py`; doc-smoke không tự chạy mạng.
+- **Timeout tính bằng mili giây**, không phải giây; mặc định 5000 ms.
+- **Máy chủ không có TLS**: cần đặt sau reverse proxy khi triển khai công khai.
+- **Handler chạy tuần tự**: event loop có thể phục vụ nhiều kết nối, nhưng handler không chạy song song; cần thiết kế handler nhanh và đặt giới hạn ở proxy.
+- **Giới hạn máy chủ**: header + dòng yêu cầu 64 KiB, body 8 MiB, timeout đọc 5 000 ms mỗi lần đọc, idle keep-alive 20 s, tối đa 100 header và 1000 yêu cầu/kết nối.
 
-```text
-GET /health -> 200 0ms
-```
+## Tham chiếu
 
-Đổi `serve_once` thành `http.serve` cho server chạy dài; phần bọc giữ nguyên. Lưu ý:
-
-- **Đo bằng `time.monotonic_ms`** (không phải đồng hồ treo tường) để miễn nhiễm chỉnh giờ NTP;
-  đơn vị mili giây đủ cho ngưỡng cảnh báo `> 1000`.
-- **`status` lấy từ map đáp** (`HttpResp` là map có `status`/`headers`/`body`); handler trap thì
-  runtime đáp 500 **sau khi** wrapper của bạn đã thoát — muốn log cả trap, đặt `match`/`Err` bên
-  trong handler thay vì bọc ngoài.
-- **Đừng log body/header thô**: có thể chứa token, cookie, PII. Log `method`, `path`, `status`, `ms`
-  là đủ cho hầu hết sự cố; cần tương quan thì thêm một id ngắn do proxy sinh.
-- **Một dòng một request** giữ log dễ parse (`awk '{print $NF}'`); log nhiều dòng làm hỏng các bộ
-  đếm đơn giản.
-- **`io.eprintln` khoá ghi theo tiến trình**, nhưng `serve` vốn tuần tự nên không có chen dòng.
-
-### 8.4 Trả HTML: thoát dữ liệu bằng `str.escape_html`
-
-`http.resp` trả được HTML (`Content-Type: text/html; charset=utf-8`), nhưng mọi chuỗi do người
-dùng gửi lên phải được **thoát** trước khi ghép vào thẻ, nếu không sẽ dính XSS.
-`str.escape_html` thoát đúng 5 ký tự `& < > " '` — dùng được cho cả nội dung lẫn giá trị thuộc tính:
-
-```python
-use std/http
-use std/str
-
-fn trang(tieu_de: str, ten: str) -> str:
-    let d = "<h1>" + str.escape_html(tieu_de) + "</h1>"
-    d + "<p>Chào " + str.escape_html(ten) + "</p>"
-
-fn main():
-    let xu_ly = fn(req):
-        let ten = "<script>alert(1)</script>"
-        http.resp(200, {"Content-Type": "text/html; charset=utf-8"}, trang("Chào", ten))
-    match http.serve_once("127.0.0.1:18081", xu_ly):
-        Ok(_): print("xong")
-        Err(e): print("lỗi: " + e.message)
-```
-
-`curl -sS http://127.0.0.1:18081/` nhận
-`<h1>Chào</h1><p>Chào &lt;script&gt;alert(1)&lt;/script&gt;</p>` — thẻ `script` thành chữ.
-
-- Gọi **một lần trên văn bản gốc**: `escape_html("&amp;")` là `&amp;amp;` (hiển thị đúng chữ
-  `&amp;`), nên đừng thoát lại HTML đã ghép.
-- **Không** dùng cho JSON (`json.encode`), URL (`url.encode`) hay trong `<script>`/`<style>` —
-  ngữ cảnh JS/CSS cần quy tắc riêng; hãy trả JSON rồi gán bằng `textContent`.
-- Đây **không** phải sanitizer: muốn cho phép một số thẻ thì dùng bộ render Markdown/allow-list.
+- Ví dụ máy chủ HTTP tối giản: [`../web/server/static/content/examples/http-server.vis`](../web/server/static/content/examples/http-server.vis)
+- Ví dụ tự dựng bằng `std.net`: [`../web/server/static/content/examples/http-server-thu-cong.vis`](../web/server/static/content/examples/http-server-thu-cong.vis)
+- Ví dụ webhook đơn giản: [`../web/server/static/content/examples/webhook-don-gian.vis`](../web/server/static/content/examples/webhook-don-gian.vis)
+- Máy chủ giả lập cho ví dụ máy khách: [`../web/server/static/content/examples/http-mock.py`](../web/server/static/content/examples/http-mock.py)
+- Hướng dẫn phân trang API: [`huong-dan-phan-trang-api.md`](huong-dan-phan-trang-api.md)
+- Hướng dẫn API CRUD + SQLite: [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md)
+- Hướng dẫn webhook: [`huong-dan-webhook.md`](huong-dan-webhook.md)
+- Hướng dẫn router HTTP: [`huong-dan-http-router.md`](huong-dan-http-router.md)
+- Hướng dẫn cache HTTP (ETag/304): [`huong-dan-http-cache.md`](huong-dan-http-cache.md)
+- Hướng dẫn idempotency cho webhook: [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md)
