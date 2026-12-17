@@ -1,43 +1,50 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Chuyển từ Python sang ViScript
+# Hướng dẫn chuyển đổi từ Python sang ViScript
 
-Trang này là **bảng dịch và bẫy** cho người đã biết Python; không dạy lại từ đầu. Các trang
-chi tiết: [`xu-ly-ham.md`](xu-ly-ham.md), [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md),
-[`xu-ly-map-va-set.md`](xu-ly-map-va-set.md), [`xu-ly-loi.md`](xu-ly-loi.md),
-[`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md), [`xu-ly-vong-lap.md`](xu-ly-vong-lap.md).
+## Mục tiêu
 
-## 1. Bảng dịch nhanh
+Tài liệu này cung cấp một hướng dẫn có tính hệ thống cho người đã quen Python khi tiếp cận ViScript v0.8.0. Trọng tâm của tài liệu là ánh xạ khái niệm, cú pháp và thói quen lập trình thường gặp sang các cấu trúc tương đương trong ViScript, đồng thời làm rõ những khác biệt ngữ nghĩa có thể gây lỗi khi chuyển đổi.
 
-| Python | ViScript |
-|---|---|
-| `print(f"{x}")` | `print("{x}")`; nhiều đối số cách một khoảng |
-| `None/True/False` | `None/true/false` (hoa là `VS0301`) |
-| `len(x)` | `len(x)` hoặc `x.len()` |
-| `def f(a, b):` | `fn f(a: int, b: int) -> int:` (bắt buộc kiểu) |
-| `lambda x: x*2` | `x => x * 2`; `(x: int) => x * 2` |
-| `class A:` + kế thừa | `type A:` + `impl A:`; **không kế thừa** |
-| `try/except` | `Result` + `?`/`match`; `panic` là trap |
-| `import math` | `use std/math` |
-| `[x*x for x in xs]` | `xs.map(x => x * x)` |
-| `[y for x in xs for y in f(x)]` | `xs.flat_map(x => f(x))` |
-| `[v for v in map(f, xs) if v is not None]` | `xs.filter_map(x => f(x))` |
-| `range(n)` | `0..n` (nửa mở); `0..=n` bao gồm |
-| `d.get(k, 0)` | `m.get_or(k, 0)`; `m.get(k)` → `Option` |
-| `sorted(xs)` | `list.sort(xs)` / `xs.sort()` |
-| `xs.append(v)` | `xs.push(v)`; `let` phải gán lại |
-| `"-".join(xs)` | `xs.join("-")` (**không** có `list.join`) |
-| `x in xs` / `x not in xs` | Dùng thẳng `in`/`not in` (list/set/map/str/range — ST-821) |
-| `x is None` | `==` hoặc `match`/`??` cho `Option` |
-| `7 / 2`, `7 // 2` | `7.0 / 2.0` = `3.5`; `7 // 2` = `3` (tròn xuống) |
-| `with open(...)` | `use std/fs` + `fs.read` (cần `cap[Dir]`) |
+## Phạm vi
 
-## 2. Biến, kiểu, in
+Tài liệu bao gồm các chủ đề cốt lõi: biến và kiểu dữ liệu, hàm, cấu trúc dữ liệu (`list`, `map`, `set`), chuỗi, điều khiển luồng, xử lý lỗi, và một số mẫu lập trình hàm thường dùng thay cho comprehension trong Python.
 
-- `let` không gán lại; `var` gán lại được. Kiểu suy từ giá trị, có thể chú thích `let x: int = 1`.
-- Nội suy chuỗi dùng `{biến}`; `print` **không** có `sep=`/`end=`.
-- `None` phải có kiểu `T?` khi khai rỗng (`let co: int? = None`).
+Tài liệu không nhằm thay thế tài liệu tham chiếu chi tiết của từng mô-đun hay từng tính năng ngôn ngữ. Các chủ đề chuyên sâu nên được tra cứu tại các trang liên quan trong mục Tham chiếu.
 
-```python
+Các mô tả và ví dụ trong tài liệu này phù hợp với ViScript v0.8.0.
+
+## Ánh xạ khái niệm Python -> ViScript
+
+| Python | ViScript | Ghi chú |
+|---|---|---|
+| `print(f"{x}")` | `print("{x}")` | Nội suy chuỗi dùng `{biến}`; `print` nhận nhiều đối số cách nhau bởi khoảng trắng. |
+| `None` / `True` / `False` | `None` / `true` / `false` | Viết hoa `True`/`False` sẽ gây lỗi chẩn đoán. |
+| `len(x)` | `len(x)` hoặc `x.len()` | Hai cách gọi đều dùng được tùy ngữ cảnh. |
+| `def f(a, b):` | `fn f(a: int, b: int) -> int:` | ViScript yêu cầu khai báo kiểu tham số; kiểu trả về có thể lược bỏ nếu trả về `()`. |
+| `lambda x: x * 2` | `x => x * 2` | Có thể chú thích kiểu: `(x: int) => x * 2`. |
+| `class A:` / kế thừa | `type A:` + `impl A:` | Không có kế thừa lớp; đa hình biểu diễn bằng `dyn Trait` khi phù hợp. |
+| `try` / `except` | `Result[T, E]` + `?` / `match` | `panic` là bẫy dừng thực thi, không phải cơ chế bắt ngoại lệ. |
+| `import math` | `use std/math` | Nạp mô-đun thư viện chuẩn bằng `use`. |
+| `[x*x for x in xs]` | `xs.map(x => x * x)` | Dùng pipeline phương thức trên danh sách. |
+| `[y for x in xs for y in f(x)]` | `xs.flat_map(x => f(x))` | Ánh xạ rồi làm phẳng một cấp. |
+| `[f(x) for x in xs if f(x) is not None]` (mẫu lọc-ánh xạ) | `xs.filter_map(x => f(x))` | Kết hợp lọc và ánh xạ theo `Option`/kết quả phù hợp. |
+| `range(n)` | `0..n` | Nửa mở, không gồm `n`; dùng `0..=n` nếu cần gồm biên trên. |
+| `d.get(k, 0)` | `m.get_or(k, 0)` | `m.get(k)` trả `Option`, không nhận giá trị mặc định. |
+| `sorted(xs)` | `list.sort(xs)` hoặc `xs.sort()` | `list.sort` trả danh sách mới. |
+| `xs.append(v)` | `xs.push(v)` | Với ràng buộc `let`, cần gán lại kết quả theo quy tắc biến bất biến. |
+| `"-".join(xs)` | `xs.join("-")` | `join` là phương thức của danh sách, không phải hàm `list.join`. |
+| `x in xs` / `x not in xs` | `x in xs` / `x not in xs` | Cú pháp thành viên dùng được cho `list`, `set`, `map`, `str`, `range`. |
+| `x is None` | `== None` hoặc `match` / `??` | So sánh/khớp mẫu với `Option` theo ngữ cảnh. |
+| `7 / 2`, `7 // 2` | `7.0 / 2.0`, `7 // 2` | `/` luôn cho kết quả số thực; `//` là chia nguyên (chỉ cho `int`). |
+| `with open(...) as f:` | `use std/fs` + `fs.read(...)` | Thao tác tệp cần quyền năng lực phù hợp (ví dụ `cap[Dir]`). |
+
+## Ví dụ đối chiếu
+
+### 1. Biến, kiểu và in
+
+Python cho phép gán lại biến mặc định và có quy ước `True/False/None`. ViScript phân biệt `let` (bất biến) và `var` (có thể gán lại), đồng thời yêu cầu kiểu tường minh trong các tình huống không suy luận được (ví dụ giá trị khởi tạo là `None`).
+
+```vis
 fn main():
     let ten = "An"
     var tuoi = 20
@@ -47,13 +54,16 @@ fn main():
     print(co, true, false)
 ```
 
-## 3. List, map, set
+Nhận xét:
+- Nội suy chuỗi dùng cú pháp `{ten}`.
+- `print` không hỗ trợ tham số `sep=` hoặc `end=` như Python.
+- Kiểu `Option` được viết dưới dạng `T?`.
 
-- `list.sort` trả list mới; `var xs.push` sửa tại chỗ, `let` phải gán lại.
-- Map giữ **thứ tự chèn**; `m.get(k)` trả `Option`, `m.get_or(k, mặc_định)` trả giá trị trần.
-- Set viết `set{3, 1, 3, 2}` hoặc `[..].to_set()`; khử trùng giữ thứ tự.
+### 2. Danh sách, ánh xạ và tập hợp
 
-```python
+ViScript dùng phương thức và hàm thư viện chuẩn cho thao tác dữ liệu. Một số hành vi khác với Python ở chỗ trả về giá trị mới hay cập nhật tại chỗ.
+
+```vis
 use std/list
 
 fn main():
@@ -66,15 +76,17 @@ fn main():
     print(ys)
 ```
 
-## 4. Chuỗi
+Nhận xét:
+- `list.sort(xs)` trả danh sách mới; không nên giả định giống `list.sort()` tại chỗ của Python.
+- `map` giữ thứ tự chèn.
+- `m.get(k)` trả `Option`; `m.get_or(k, mac_dinh)` trả giá trị đã được mở gói theo mặc định.
+- Khởi tạo tập hợp có thể dùng `set{...}` hoặc chuyển từ danh sách bằng `to_set()`; việc khử trùng giữ thứ tự xuất hiện.
 
-- `strip` → `trim`; `startswith/endswith` → `starts_with/ends_with`.
-- `"-".join(xs)` trong Python đổi thành **method trên list**: `xs.join("-")`. Không có
-  `list.join(xs, sep)`.
-- `replace`/`find`/`split` giữ tên; `replace` không nhận count (dùng `str.replace_n`),
-  `split` không nhận maxsplit (dùng `str.splitn`).
+### 3. Chuỗi
 
-```python
+Tên hàm trong ViScript thiên về phong cách tường minh và nhất quán.
+
+```vis
 use std/str
 
 fn main():
@@ -86,14 +98,18 @@ fn main():
     print("ViScript".find("Sc"))
 ```
 
-## 5. Điều kiện, vòng lặp
+Nhận xét:
+- `strip` tương ứng với `trim`.
+- `startswith`/`endswith` tương ứng với `starts_with`/`ends_with`.
+- `join` là phương thức của danh sách: `xs.join("-")`.
+- `replace` không nhận tham số đếm số lần thay thế; khi cần giới hạn số lần, dùng `str.replace_n`.
+- `split` không nhận tham số giới hạn số phần tách kiểu `maxsplit`; khi cần, dùng `str.splitn`.
 
-- **Truthiness không có**: `if xs:` là `VS0412` — viết `if not xs.is_empty():`.
-- `range` không tồn tại: `for i in 0..3` (0,1,2) hoặc `0..=3`.
-- `enumerate` là method `xs.enumerate()`; `zip` trả `list[list[T]]`, **không** destructure
-  `for (a, b) in zip(...)` — duyệt `for p in ...` rồi `p[0]`/`p[1]`.
+### 4. Điều kiện và vòng lặp
 
-```python
+ViScript không dùng quy ước "truthiness" của Python. Điều kiện phải là biểu thức logic rõ ràng.
+
+```vis
 use std/list
 
 fn main():
@@ -108,13 +124,16 @@ fn main():
     print("n={n}")
 ```
 
-## 6. Hàm, lambda, record thay class
+Nhận xét:
+- `0..3` duyệt `0, 1, 2`; biên phải `3` chỉ được bao gồm khi dùng `0..=3`.
+- `enumerate()` là phương thức của danh sách.
+- `zip` trả danh sách lồng; không nên viết `for (a, b) in zip(...)`. Cách an toàn là duyệt từng phần tử rồi truy cập `p[0]`, `p[1]`.
 
-- `fn` bắt buộc kiểu tham số; bỏ `->` nghĩa là trả `()`.
-- Lambda `x => expr` / `(x: int) => expr` thay `lambda`.
-- Không có `class`/kế thừa: dùng `type` + `impl`, method nhận `self`; đa hình dùng `dyn Trait`.
+### 5. Hàm, hàm ẩn danh và kiểu dữ liệu có cấu trúc
 
-```python
+ViScript không dùng mô hình lớp/kế thừa của Python. Thay vào đó, chương trình tổ chức dữ liệu bằng `type` và hành vi bằng `impl`.
+
+```vis
 type Diem:
     x: int
     y: int
@@ -131,14 +150,16 @@ fn main():
     print([1, 2].map(x => x * 10))
 ```
 
-## 7. Lỗi và comprehension
+Nhận xét:
+- Khai báo hàm dùng `fn` và yêu cầu kiểu tham số.
+- Hàm ẩn danh dùng cú pháp `x => expr`.
+- Phương thức nhận `self` trong khối `impl`.
 
-- Không có `try/except`: trả `Result[T, E]`, lan truyền bằng `?`, xử lý bằng `match`/`else`.
-- `panic` là **trap** (không bắt được); lỗi dữ liệu nên trả `Err`.
-- Comprehension thay bằng `map`/`filter`/`flat_map`/`filter_map`; `//` chia nguyên tròn xuống (**chỉ `int`**; float dùng
-  `math.floor(a / b)`), `/` luôn `float`.
+### 6. Xử lý lỗi và biến đổi dữ liệu
 
-```python
+ViScript ưu tiên mô hình giá trị trả về `Result` thay cho ngoại lệ có thể bắt. Các mẫu comprehension của Python thường được thay bằng chuỗi phương thức.
+
+```vis
 fn nua(x: int) -> Result[int, str]:
     if x < 0:
         Err("âm")
@@ -155,15 +176,46 @@ fn main():
         Err(e): print(e)
 ```
 
-## 8. Bẫy hay gặp
+Nhận xét:
+- Toán tử `?` có thể dùng để lan truyền lỗi `Result` trong hàm phù hợp.
+- `//` là phép chia nguyên và chỉ áp dụng cho `int`; với số thực, cần dùng phép chia `/` kết hợp hàm làm tròn phù hợp từ thư viện chuẩn (ví dụ `math.floor(a / b)`).
 
-- **`True/False/None` viết hoa** — ViScript dùng `true/false/None`.
-- **`if xs:` không chạy** — dùng `not xs.is_empty()`.
-- **`0..n` không gồm `n`**; `0..=n` mới gồm.
-- **`/` luôn float**, `//` mới chia nguyên — `7/2` là `3.5`; `//`/`%` **chỉ cho `int`**.
-- **`append`/`insert`/`strip`** — dùng `push`/`insert`/`trim`; `let` + `push` phải gán lại.
-- **`d.get(k, d)`** — dùng `get_or`; `get` chỉ 1 đối số.
-- **`"-".join(xs)`** — đổi thành `xs.join("-")`.
-- **`for (a, b) in zip(...)`** — zip trả list lồng, không destructure; lấy `p[0]/p[1]`.
-- **`x in xs`/`x is None`** — không có; dùng `contains`/`has`/`==`/`match`.
-- **`print` không có `sep/end`**; muốn nối chuỗi thì tự ghép.
+## Sai khác quan trọng
+
+Các khác biệt sau có tác động lớn đến tính đúng của chương trình khi chuyển từ Python sang ViScript:
+
+1. **Kiểu tĩnh và chú thích bắt buộc ở tham số hàm**: hàm phải khai báo kiểu tham số; điều này giúp lỗi được phát hiện sớm hơn nhưng đòi hỏi mô tả kiểu rõ ràng.
+2. **Không có truthiness ngầm**: các biểu thức như `if xs:` hay `if s:` không có nghĩa như Python. Cần viết điều kiện tường minh, ví dụ `if not xs.is_empty():`.
+3. **Mô hình lỗi dựa trên `Result`**: không có `try/except`. Luồng lỗi nên được biểu diễn bằng `Ok`/`Err`, kết hợp `?` hoặc `match`.
+4. **`panic` không phải ngoại lệ nghiệp vụ**: `panic` là bẫy dừng thực thi; lỗi dữ liệu hoặc lỗi có thể dự đoán nên trả về `Err`.
+5. **Khác biệt về khoảng (`range`)**: `0..n` không bao gồm `n`; cần dùng `0..=n` khi muốn bao gồm biên trên.
+6. **Khác biệt về phép chia**: `/` luôn trả số thực, còn `//` chỉ dùng cho số nguyên.
+7. **Khác biệt API chuỗi và danh sách**: một số tên hàm đổi (`strip` -> `trim`, `startswith` -> `starts_with`); `join` thuộc về danh sách (`xs.join("-")`), không phải chuỗi.
+8. **Khác biệt ở thao tác cập nhật**: với biến `let`, các thao tác tạo giá trị mới hoặc mẫu cập nhật cần tuân thủ quy tắc bất biến; không giả định mọi API đều cập nhật tại chỗ như Python.
+9. **`zip` không giải nén bộ tự động trong `for`**: kết quả là danh sách lồng, nên cần truy cập theo chỉ số.
+10. **So sánh với `None` và kiểm tra thành viên**: ưu tiên `==`, `match`, `??` cho `Option`; kiểm tra thành viên dùng `in`/`not in` hoặc các phương thức như `contains`/`has` tùy kiểu dữ liệu.
+
+## Lộ trình chuyển đổi
+
+Có thể áp dụng một lộ trình chuyển đổi theo các bước sau để giảm rủi ro sai khác ngữ nghĩa:
+
+1. **Phân loại mã nguồn Python**: tách phần logic thuần (tính toán, biến đổi dữ liệu) khỏi phần phụ thuộc môi trường (I/O, hệ thống tệp, mạng).
+2. **Xác định mô hình dữ liệu**: chuyển `dict`/`tuple`/đối tượng đơn giản sang `map`, `list`, `type`/`record` phù hợp; xác định rõ nơi cần `Option` (`T?`).
+3. **Chuẩn hóa chữ ký hàm**: bổ sung kiểu cho tham số và kiểu trả về; quyết định hàm nào trả `Result` thay vì dựa vào ngoại lệ.
+4. **Thay thế thành ngữ Python**: đổi comprehension sang `map`/`filter`/`flat_map`/`filter_map`; đổi `range`, `enumerate`, `zip` sang cú pháp/ phương thức tương ứng của ViScript.
+5. **Loại bỏ truthiness và kiểm tra lại điều kiện**: rà soát mọi `if`, `while`, biểu thức điều kiện để bảo đảm dùng giá trị logic tường minh.
+6. **Rà soát sai khác biên và API**: kiểm tra đặc biệt các điểm dễ lệch như `..`/`..=`, `/`/`//`, `get`/`get_or`, `join`, `split`/`splitn`, `replace`/`replace_n`.
+7. **Chạy kiểm tra từng bước**: biên dịch/chạy các ví dụ nhỏ sau mỗi nhóm chuyển đổi để cô lập lỗi sớm, sau đó mới ghép thành chương trình lớn.
+
+## Tham chiếu
+
+Các trang sau bổ sung chi tiết cho từng nhóm chủ đề:
+
+- [`xu-ly-ham.md`](xu-ly-ham.md): hàm, tham số, giá trị trả về, hàm ẩn danh.
+- [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md): thao tác với danh sách.
+- [`xu-ly-map-va-set.md`](xu-ly-map-va-set.md): ánh xạ và tập hợp.
+- [`xu-ly-loi.md`](xu-ly-loi.md): mô hình `Result`, `Option`, và `panic`.
+- [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md): kiểu dữ liệu, `match`, và mẫu.
+- [`xu-ly-vong-lap.md`](xu-ly-vong-lap.md): vòng lặp và duyệt cấu trúc dữ liệu.
+
+Khi cần đối chiếu với mã Python cũ, nên giữ bảng ánh xạ ở đầu tài liệu như một danh mục kiểm tra nhanh, sau đó xác nhận lại hành vi bằng ví dụ chạy được trong ViScript v0.8.0.
