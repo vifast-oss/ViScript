@@ -5,7 +5,7 @@ Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.
 
 ## v0.10.0 — 2026-12-18
 
-Phát hành 0.10.0 (bản vá ổn định/an toàn sau `v0.9.0`): đóng các sóng `0.10-0`..`0.10-7` (`R189`..`R196`, `VD-930..938`) và vá audit runtime/http (`ST-1272`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `Value` 32B; 0 `unsafe`, 0 dependency Cargo ngoài mới; **không có `vis migrate`** (xem `docs/nang-cap-0.9-len-0.10.md`).
+Phát hành 0.10.0 (bản vá ổn định/an toàn sau `v0.9.0`): đóng các sóng `0.10-0`..`0.10-8` (`R189`..`R197`, `VD-930..939`), vá audit runtime/http (`ST-1272`) và finding 3-OS Pre-Freeze (`ST-1273`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `Value` 32B; 0 `unsafe`, 0 dependency Cargo ngoài mới; **không có `vis migrate`** (xem `docs/nang-cap-0.9-len-0.10.md`).
 
 **Thay đổi chính so với v0.9.0**
 
@@ -14,6 +14,7 @@ Phát hành 0.10.0 (bản vá ổn định/an toàn sau `v0.9.0`): đóng các s
 - **Đa ngữ CLI/LSP/REPL (`0.10-3`/`0.10-5`, `R192`/`R194`)**: tiêu đề gợi ý sửa/quickfix, nhãn hover/codeLens, scaffolding `doc`/`bundle`/`check --fix` theo `--lang`/locale 5 ngữ (mặc định `vi` byte-identical); LSP rename/references/highlight bỏ member `.`, prepareRename token Ident; REPL chuỗi một dòng hở; `--lang=<mã>` đồng nhất; vish-edit/vis-fmt/loader.
 - **An toàn gói/vis-up/phát hành (`0.10-6`, `R195`)**: registry thư mục kiểm chữ ký; `kiem_path` chặn `:` Windows; path dep kiểm entry; `pkg publish` fail-closed; `pkg keygen` symlink/secret; `visup` SHA256SUMS đúng binary, SemVer prerelease số, cache/channel atomic chống symlink; marker `VISUP_EMBEDDED_KEY_PRESENT_V1` + self-test âm/dương; VSIX closure lồng `node_modules`; `vis-gc-targets` validate từng số; script help/bench/deploy web; `doc_http_date` GMT/trailing; Windows atomic-write backup/restore.
 - **HTTP/runtime hardening (`ST-1272`, audit `ses_d7a23f3edffeubtRhddCVxkuQ6`)**: header client/server chỉ trim SP/HTAB (không Unicode/NBSP); server request-line đúng một SP, chặn target CTL/`#`/absolute thiếu authority; client trailer kiểm CTL; `doc_http_date` đủ chuẩn IMF-fixdate (weekday/4-digit year/2-digit time/không field thừa).
+- **3-OS/Windows/macOS (`ST-1273`, `R197`)**: CLI chạy luồng stack 64 MiB để Windows `check`/`fmt`/`run` nguồn lồng sâu báo `VS0201` thay vì tràn stack; `proc.spawn` phân loại timeout idle/tổng theo deadline sớm hơn (macOS); `vis-state-check` chuẩn hoá đường dẫn `as_posix()`; fixtures/tests Windows portable (`examples-smoke` bỏ emoji khỏi mẫu grep MSYS, `web-lessons-check.py` thêm `.exe`, TOML registry escape, gc marker, loopback write, LSP 16 MiB timeout).
 - **UI/web/VS Code & tài liệu**: `vis release` assets 0.10.0, web static 5 ngữ, VS Code `0.10.0`, `docs/nang-cap-0.9-len-0.10.md`.
 
 ## v0.9.0 — 2026-12-18
