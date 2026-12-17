@@ -52,40 +52,66 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>Bắt đầu nhanh trên web</h1>
-<p>Trang này là bản web của tài liệu &quot;Bắt đầu nhanh với ViScript&quot;: khác biệt duy nhất là <strong>không cần cài đặt máy</strong>. Bạn viết mã ngay trong ô soạn thảo của trang Chơi/Chạy code và bấm <strong>Chạy</strong>, chương trình chạy trong trình duyệt của chính bạn, không gửi lên máy chủ.</p>
-<h2>1. Chương trình đầu tiên (30 giây)</h2>
-<p>Đọc đoạn mã trong khung dưới đây rồi bấm nút <strong>▶</strong> trong khung mã:</p>
+<p><strong>Mục tiêu.</strong> Tài liệu này hướng dẫn người đọc chạy chương trình ViScript đầu tiên trực tiếp trên trình duyệt, quan sát kết quả thực thi và nhận biết các giới hạn của môi trường web. Đây là bản web của tài liệu &quot;Bắt đầu nhanh với ViScript&quot;; điểm khác biệt cốt lõi là <strong>không cần cài đặt</strong> trên máy.</p>
+<p><strong>Phạm vi.</strong> Các ví dụ trên trang được thực thi cục bộ trong trình duyệt của người dùng, không gửi mã nguồn lên máy chủ. Nội dung phù hợp với ViScript 0.8.0 ở mức nhập môn.</p>
+
+<h2>1. Điều kiện tiên quyết</h2>
+<ul>
+<li>Một trình duyệt web hiện đại có hỗ trợ JavaScript và WebAssembly.</li>
+<li>Không cần cài đặt công cụ, không cần tài khoản, không cần cấu hình đường dẫn (<code>PATH</code>).</li>
+</ul>
+
+<h2>2. Bước 1 — Chạy chương trình đầu tiên</h2>
+<p><strong>Thao tác.</strong> Đọc đoạn mã trong khung dưới đây, sau đó bấm nút <strong>▶</strong> để thực thi:</p>
 <div class="pg-embed" data-title="Thử ngay trên trang này"><template class="pg-source">let name = "ViScript"
 print("Xin chào, {name}!")
 </template></div>
-<p>Kết quả mong đợi ở khung <strong>stdout</strong>:</p>
+<p><strong>Kết quả mong đợi</strong> (khung <strong>stdout</strong>):</p>
 <pre class="code"><code>Xin chào, ViScript!</code></pre>
-<p>Hai điều cần để ý ngay từ chương trình đầu tiên:</p>
-<ul><li><code>{name}</code> trong chuỗi là <strong>nội suy</strong>: giá trị của biến <code>name</code> được chèn thẳng vào trong dấu ngoặc kép, không cần tiền tố <code>f</code> như Python.</li><li><code>print(...)</code> in ra một dòng; muốn in nhiều giá trị thì truyền nhiều đối số cách nhau bằng dấu cách, ví dụ <code>print(&quot;n=&quot;, 42)</code>.</li></ul>
-<p>Thử ngay: đổi chữ <code>ViScript</code> trong dòng <code>let name = ...</code> thành tên của bạn rồi chạy lại.</p>
-<blockquote><p>Trang này chỉ có các ví dụ ngắn. Muốn gõ từng dòng và giữ trạng thái giữa các lượt, mở <a href="../playground#repl">REPL ở cuối Sân chơi</a> - bản web của <code>vis repl</code> trên máy thật. Muốn sửa cả chương trình rồi chạy, dùng ô soạn thảo ở <a href="../playground">Sân chơi</a>.</p></blockquote>
-<h2>2. Thêm một hàm nhỏ</h2>
-<p>Biểu thức cuối cùng trong thân hàm là giá trị trả về, không cần <code>return</code>:</p>
+<p><strong>Quan sát.</strong></p>
+<ul>
+<li><code>{name}</code> bên trong chuỗi là cơ chế <strong>nội suy</strong> (interpolation): giá trị của biến <code>name</code> được chèn trực tiếp vào vị trí tương ứng trong dấu ngoặc kép, không cần tiền tố <code>f</code> như Python.</li>
+<li><code>print(...)</code> in ra một dòng. Khi cần in nhiều giá trị, truyền các đối số cách nhau bằng dấu phẩy; ví dụ: <code>print(&quot;n=&quot;, 42)</code>.</li>
+</ul>
+<p><strong>Thử nghiệm thêm.</strong> Thay chuỗi <code>ViScript</code> trong dòng <code>let name = ...</code> bằng tên của bạn, rồi chạy lại để xác nhận cơ chế nội suy hoạt động với giá trị mới.</p>
+<blockquote><p>Trang này chỉ cung cấp các ví dụ ngắn. Muốn gõ từng dòng và giữ trạng thái giữa các lượt, mở <a href="../playground#repl">REPL ở cuối Sân chơi</a> (bản web tương ứng với <code>vis repl</code> trên máy thật). Muốn chỉnh sửa toàn bộ chương trình rồi chạy, dùng ô soạn thảo ở <a href="../playground">Sân chơi</a>.</p></blockquote>
+
+<h2>3. Bước 2 — Định nghĩa và gọi hàm</h2>
+<p><strong>Thao tác.</strong> Chạy ví dụ sau. Lưu ý quy tắc: biểu thức cuối cùng trong thân hàm là giá trị trả về, không cần từ khóa <code>return</code>.</p>
 <div class="pg-embed" data-title="Hàm đầu tiên của bạn"><template class="pg-source">fn square(x: int) -> int:
     x * x
 
 print(square(7))
 </template></div>
-<p>Kết quả:</p>
+<p><strong>Kết quả mong đợi:</strong></p>
 <pre class="code"><code>49</code></pre>
-<p>Muốn đi tiếp theo thứ tự có sẵn, hãy mở <strong>Học từng bài</strong>: 23 bài chạy được ngay, từ <code>print</code> đầu tiên tới dyn Trait và kênh chan ở bài cuối.</p>
-<h2>3. Đọc kết quả chạy</h2>
-<p>Trang playground tách kết quả thành ba phần:</p>
-<table><thead><tr><th>Khung</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>Những gì chương trình <code>print</code> ra</td></tr><tr><td><strong>stderr / chẩn đoán</strong></td><td>Lỗi cú pháp, lỗi kiểu hoặc lỗi lúc chạy, thường có dạng <code>Dòng X, cột Y: error VSxxxx: …</code></td></tr><tr><td><strong>exit</strong></td><td>Mã thoát của chương trình, kèm thời gian chạy</td></tr></tbody></table>
-<p>Mã thoát thường gặp:</p>
-<table><thead><tr><th>Mã</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>0</code></td><td>Chạy sạch</td></tr><tr><td><code>1</code></td><td><code>main</code> trả <code>Result.Err</code> (lỗi dự kiến do chương trình tự báo)</td></tr><tr><td><code>2</code></td><td>Lỗi cú pháp/kiểu trước khi chạy, hoặc dùng tới tính năng bản web không có (<code>VS0604</code>)</td></tr><tr><td><code>101</code></td><td>Trap lúc chạy: <code>assert</code> thất bại, chia cho 0, chỉ số ngoài phạm vi, tràn <code>i64</code>, vượt ngân sách</td></tr></tbody></table>
-<p>Bảng đầy đủ và cách sửa từng lỗi hay gặp nằm ở trang <strong>Lỗi thường gặp</strong>.</p>
-<h2>4. Giới hạn của bản web - biết trước để khỏi ngạc nhiên</h2>
-<p>Ở đây bạn đang học bằng một bản thu hẹp của ViScript, chạy trong tab trình duyệt:</p>
-<ul><li><strong>Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu</strong>: <code>std.fs</code>, <code>std.net</code>, <code>std.proc</code>, <code>std.sqlite</code> bị từ chối (thường là <code>VS0604</code>). Dữ liệu của mọi bài học đều nằm sẵn trong bộ nhớ.</li><li><strong>Widget nhúng không có tham số dòng lệnh</strong>: thân nguồn gửi cho máy ảo chính là chương trình của bạn; widget trên các trang học này không có ô truyền <code>args</code>. Sân chơi đầy đủ (<code>playground</code>) có ô <code>stdin</code> để gõ dữ liệu đầu vào.</li><li><strong>Mỗi lượt chạy có trần thời gian</strong> (mặc định 10 giây): vòng lặp vô hạn sẽ bị dừng và Worker được tạo lại, hãy sửa điều kiện lặp rồi chạy lại.</li><li><strong>Đầu ra rất dài bị cắt</strong>: mỗi luồng (stdout/stderr) chỉ hiển thị tối đa 256 KiB đầu và trang sẽ ghi &quot;bị cắt&quot; khi vượt.</li><li><strong>Nhiều lỗi độc lập được báo cùng lúc</strong>: parser thu hồi theo câu lệnh; sửa các lỗi được báo rồi chạy lại để xem lỗi còn sót (nếu có).</li></ul>
-<p>Khi muốn chạy tệp thật, dùng thư viện chuẩn đầy đủ hoặc tạo dự án, hãy cài <code>visup</code> ở máy thật theo tài liệu gốc. Phần cài đặt máy được lược bỏ ở trang web này có chủ ý.</p>
-<h2>5. Học tiếp</h2>
-<ul><li><strong>Học từng bài</strong>: 23 bài có thứ tự, mỗi bài bấm một nút là chạy ngay.</li><li><strong>Tra cứu</strong>: cú pháp rút gọn để đối chiếu nhanh khi đang viết.</li><li><strong>Lỗi thường gặp</strong>: bảng mã thoát và cách sửa các lỗi phổ biến nhất.</li></ul>
+<p><strong>Quan sát.</strong> Hàm <code>square</code> nhận một tham số kiểu <code>int</code>, trả về <code>int</code>, và thân hàm chỉ gồm một biểu thức <code>x * x</code>. Giá trị của biểu thức này chính là kết quả hàm trả về.</p>
+<p>Muốn học tiếp theo lộ trình có sẵn, hãy mở <a href="./tour">Học từng bài</a>: 23 bài chạy được ngay, từ <code>print</code> đầu tiên tới dyn Trait và kênh chan ở bài cuối.</p>
+
+<h2>4. Bước 3 — Đọc kết quả thực thi</h2>
+<p>Trang Chơi/Chạy code tách đầu ra thành ba vùng, mỗi vùng có ý nghĩa riêng:</p>
+<table><thead><tr><th>Khung</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>Dữ liệu chương trình xuất ra qua <code>print</code>.</td></tr><tr><td><strong>stderr / chẩn đoán</strong></td><td>Thông báo lỗi cú pháp, lỗi kiểu hoặc lỗi lúc chạy; thường có dạng <code>Dòng X, cột Y: error VSxxxx: …</code>.</td></tr><tr><td><strong>exit</strong></td><td>Mã thoát của chương trình, kèm thời gian chạy.</td></tr></tbody></table>
+<p>Các mã thoát thường gặp:</p>
+<table><thead><tr><th>Mã</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>0</code></td><td>Chương trình kết thúc bình thường.</td></tr><tr><td><code>1</code></td><td><code>main</code> trả <code>Result.Err</code> (lỗi dự kiến do chương trình tự báo cáo).</td></tr><tr><td><code>2</code></td><td>Lỗi cú pháp/kiểu trước khi chạy, hoặc chương trình dùng tính năng mà bản web không hỗ trợ (<code>VS0604</code>).</td></tr><tr><td><code>101</code></td><td>Lỗi bẫy (trap) lúc chạy: <code>assert</code> thất bại, chia cho 0, chỉ số ngoài phạm vi, tràn <code>i64</code>, hoặc vượt ngân sách.</td></tr></tbody></table>
+<p>Bảng đầy đủ và cách xử lý từng lỗi phổ biến được trình bày tại trang <a href="./common-errors">Lỗi thường gặp</a>.</p>
+
+<h2>5. Giới hạn của môi trường web</h2>
+<p>Môi trường trên trang này là một bản thu hẹp của ViScript, chạy trong tab trình duyệt. Người học cần lưu ý các giới hạn sau để tránh hiểu nhầm kết quả:</p>
+<ul>
+<li><strong>Không có tệp, mạng, tiến trình ngoài, cơ sở dữ liệu.</strong> Các mô-đun <code>std.fs</code>, <code>std.net</code>, <code>std.proc</code>, <code>std.sqlite</code> bị từ chối (thường báo <code>VS0604</code>). Dữ liệu của các bài học được đặt sẵn trong bộ nhớ.</li>
+<li><strong>Widget nhúng không nhận tham số dòng lệnh.</strong> Thân mã nguồn gửi cho máy ảo chính là chương trình bạn thấy trong khung; widget trên các trang học không có ô truyền <code>args</code>. Sân chơi đầy đủ (<a href="../playground">playground</a>) có ô <code>stdin</code> để nhập dữ liệu đầu vào.</li>
+<li><strong>Mỗi lượt chạy có giới hạn thời gian</strong> (mặc định 10 giây). Vòng lặp vô hạn sẽ bị dừng và Worker được tạo lại; sau đó bạn cần sửa điều kiện lặp rồi chạy lại.</li>
+<li><strong>Đầu ra quá dài bị cắt.</strong> Mỗi luồng (stdout/stderr) chỉ hiển thị tối đa 256 KiB đầu; trang sẽ ghi rõ khi đầu ra bị cắt.</li>
+<li><strong>Nhiều lỗi độc lập có thể được báo cùng lúc.</strong> Trình phân tích cú pháp thu hồi theo câu lệnh; hãy sửa các lỗi đã được báo rồi chạy lại để kiểm tra các lỗi còn lại (nếu có).</li>
+</ul>
+<p>Khi muốn chạy tệp thật, dùng thư viện chuẩn đầy đủ hoặc tạo dự án, hãy cài <code>visup</code> trên máy thật theo tài liệu gốc. Phần cài đặt máy được lược bỏ ở trang web này có chủ ý.</p>
+
+<h2>6. Bước tiếp theo</h2>
+<ul>
+<li><strong><a href="./tour">Học từng bài</a></strong>: 23 bài có thứ tự, mỗi bài chạy được ngay bằng một thao tác.</li>
+<li><strong><a href="./reference">Tra cứu</a></strong>: bản tóm lược cú pháp để đối chiếu nhanh khi đang viết mã.</li>
+<li><strong><a href="./common-errors">Lỗi thường gặp</a></strong>: bảng mã thoát và hướng dẫn xử lý các lỗi phổ biến nhất.</li>
+</ul>
 <hr>
 </main>
 <script type="module" src="../playground.js"></script>
