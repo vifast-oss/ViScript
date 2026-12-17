@@ -55,38 +55,72 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>よくあるエラーと終了コード</h1>
-<p>プログラムが動かないときは、まず<strong>stderr / 診断</strong>ペインを見てください。エラーは<code>行X、列Y: error VSxxxx: メッセージ</code>の形です（生の形では<code>-:2:5: error VS…:</code>と表示されることもあります）。<code>VSxxxx</code>コードがエラーの種類を示します。実機では<code>vis explain VSxxxx</code>で引くこともできます。</p>
-<p>重要な注意：パーサーは<strong>文ごとに回復</strong>し、独立したエラーを同時に報告します。報告されたエラーを1つずつ直して再実行してください。ファイル全体を一度に書き直さないでください。</p>
-<h2>終了コード</h2>
-<table><thead><tr><th>コード</th><th>意味</th><th>よくある原因</th></tr></thead><tbody><tr><td><code>0</code></td><td>正常終了</td><td>-</td></tr><tr><td><code>1</code></td><td><code>main</code>が<code>Err</code>を返した、または検査コマンド（<code>check</code>/<code>fmt --check</code>/<code>test</code>）が失敗した</td><td>プログラムが<code>Result</code>で想定内エラーを報告した</td></tr><tr><td><code>2</code></td><td>実行前の構文／型エラー。誤ったコマンド使用。権限違反（<code>VS0604</code>）</td><td>学習中によくある</td></tr><tr><td><code>101</code></td><td>実行時トラップ（<code>VS05xx</code>）</td><td><code>assert</code>失敗、ゼロ除算、範囲外インデックス、<code>i64</code>オーバーフロー、<code>panic(...)</code>、予算超過</td></tr></tbody></table>
-<p>引っかかりやすい点：<code>fn main() -&gt; int</code>が<code>3</code>を返しても終了コードは<strong>0</strong>です - 戻り値の<code>int</code>は終了コードではありません。<code>main</code>からの<code>Result::Err</code>だけが<strong>1</strong>を与えます。</p>
-<h2>すぐ直せるエラー</h2>
-<h3>1. <code>let</code>への再代入 - <code>VS0413</code></h3>
-<p><code>let</code>束縛は不変です。値を変える必要があるときは<code>var</code>で宣言します：</p>
+<p>本ページは、ViScript 0.8.0 において学習初期に遭遇しやすい診断（エラー）を、<strong>症状・原因・対処</strong>の観点から整理した参照資料です。プログラムが期待どおりに動作しない場合は、まず <strong>stderr / 診断</strong>ペインを確認してください。診断は単なる失敗通知ではなく、修正箇所を特定するための一次情報です。</p>
+
+<h2>1. 診断メッセージの読み方</h2>
+<p>ViScript の診断は、概ね次の形式で出力されます。</p>
+<pre class="code"><code>行X、列Y: error VSxxxx: メッセージ
+# 生の形式例: -:2:5: error VSxxxx: ...</code></pre>
+<ul>
+  <li><strong>位置</strong>（行・列）：問題が検出されたソース上の位置です。修正の出発点として用います。</li>
+  <li><strong>コード</strong>（<code>VSxxxx</code>）：エラーの種別を識別する安定した識別子です。実機では <code>vis explain VSxxxx</code> により詳細を確認できます。</li>
+  <li><strong>メッセージ</strong>：当該事例に固有の説明です。コードと併せて読むことで、原因の切り分けが容易になります。</li>
+</ul>
+<p><strong>回復的解析に関する注意。</strong>パーサーは<strong>文ごとに回復</strong>し、互いに独立した複数のエラーを同時に報告することがあります。したがって、報告された診断を一つずつ解消し、その都度再実行して状態を確認する手順が有効です。診断を十分に読まずにファイル全体を書き直すと、原因の局在化が難しくなります。</p>
+
+<h2>2. 終了コードの分類</h2>
+<p>終了コードは、プロセスがどの段階で、どの種類の結果に至ったかを示す要約指標です。</p>
+<table><thead><tr><th>コード</th><th>意味</th><th>典型的な状況</th></tr></thead><tbody>
+<tr><td><code>0</code></td><td>正常終了</td><td>プログラムが正常に完了した。</td></tr>
+<tr><td><code>1</code></td><td><code>main</code> が <code>Err</code> を返した、または検査コマンド（<code>check</code> / <code>fmt --check</code> / <code>test</code>）が失敗した</td><td>プログラムが <code>Result</code> により想定内の失敗を報告した。</td></tr>
+<tr><td><code>2</code></td><td>実行前の構文／型エラー、誤ったコマンド使用、または権限違反（<code>VS0604</code>）</td><td>実行開始前の検査段階で拒否された（学習中に最も多い）。</td></tr>
+<tr><td><code>101</code></td><td>実行時トラップ（<code>VS05xx</code>）</td><td><code>assert</code> 失敗、ゼロ除算、範囲外インデックス、<code>i64</code> オーバーフロー、<code>panic(...)</code>、予算超過など。</td></tr>
+</tbody></table>
+<p><strong>解釈上の注意。</strong><code>fn main() -&gt; int</code> が <code>3</code> を返しても終了コードは <strong>0</strong> です。戻り値の <code>int</code> はプロセス終了コードではありません。<code>main</code> からの <code>Result::Err</code> のみが終了コード <strong>1</strong> に対応します。</p>
+
+<h2>3. 代表的なエラー事例</h2>
+
+<h3>3.1 <code>let</code> 束縛への再代入（<code>VS0413</code>）</h3>
+<p><strong>症状：</strong><code>let</code> で宣言した名前に再代入しようとすると、<code>VS0413</code> が報告される。</p>
+<p><strong>原因：</strong><code>let</code> 束縛は不変であり、再代入を許しません。</p>
+<p><strong>対処：</strong>値の更新が必要な場合は、宣言時に <code>var</code> を用います。</p>
 <pre class="code"><code>var x = 1
 x = 2</code></pre>
 <div class="pg-embed" data-title="VS0413 エラーを試す"><template class="pg-source">let x = 1
 x = 2        # VS0413: let は不変
 </template></div>
 
-<h3>2. <code>var</code>名の再宣言 - <code>VS0302</code></h3>
+<h3>3.2 <code>var</code> 名の再宣言（<code>VS0302</code>）</h3>
+<p><strong>症状：</strong>同一スコープ内で同名の <code>var</code> を再び宣言すると、<code>VS0302</code> が報告される。</p>
+<p><strong>原因：</strong><code>var</code> は再宣言を許しません（<code>let</code> は同一スコープでのシャドーイングが可能ですが、<code>var</code> は異なります）。</p>
+<p><strong>対処：</strong>既存の変数へ新しい値を代入するか、別名の変数を導入してください。</p>
 <div class="pg-embed" data-title="VS0302 エラーを試す"><template class="pg-source">var x = 1
 var x = 2    # VS0302: 同じスコープ内で重複宣言
 </template></div>
-<p><code>let</code>（同じスコープでのシャドーイングが可能）とは異なり、<code>var</code>は再宣言できません。再宣言する代わりに新しい値を代入するか、変数名を変えてください。</p>
-<h3>3. 型のない<code>const</code> - <code>VS0204</code></h3>
+
+<h3>3.3 型注釈のない <code>const</code>（<code>VS0204</code>）</h3>
+<p><strong>症状：</strong>型を明示しない <code>const</code> 宣言が <code>VS0204</code> で拒否される。</p>
+<p><strong>原因：</strong><code>const</code> 宣言には型注釈が必要です。</p>
+<p><strong>対処：</strong>次のように型を明示します。</p>
 <div class="pg-embed" data-title="VS0204 エラーを試す"><template class="pg-source">const N = 10            # VS0204: const には型が必要
 const N: int = 10       # 正しい
 </template></div>
-<h3>4. 文字列と数値の加算 - 型エラー <code>VS0412</code>/<code>VS0414</code></h3>
+
+<h3>3.4 文字列と数値の加算（型エラー <code>VS0412</code> / <code>VS0414</code>）</h3>
+<p><strong>症状：</strong><code>str</code> と <code>int</code> を <code>+</code> で結合しようとすると型エラーになる。</p>
+<p><strong>原因：</strong>文字列の連結は <code>str + str</code> に限られ、異なる型の暗黙変換は行われません。</p>
+<p><strong>対処：</strong>補間または <code>print</code> の複数引数を用います。</p>
 <div class="pg-embed" data-title="文字列と数値の加算を試す"><template class="pg-source">print("a" + 1)          # 型エラー: str と int は加算できません
 </template></div>
-<p>文字列を連結できるのは<code>str + str</code>だけです。文字と数値を一緒に表示したい場合は補間か複数引数を使います：</p>
 <div class="pg-embed" data-title="正しい表示を試す"><template class="pg-source">print("a {1}")          # 補間
 print("a", 1)           # 引数を2つ、空白1つで区切る
 </template></div>
-<p>同じ仲間のエラー：種類の異なる単位の加算（例：<code>1kb + 1h</code>）も型エラーです。加算できるのは同じ種類の単位（<code>1kb + 1kib</code>や<code>2h + 30m</code>）だけです。</p>
-<h3>5. 網羅でない<code>match</code> - <code>VS0402</code></h3>
+<p><strong>関連事例：</strong>種類の異なる単位の加算（例：<code>1kb + 1h</code>）も型エラーです。加算できるのは同じ種類の単位（例：<code>1kb + 1kib</code>、<code>2h + 30m</code>）に限られます。</p>
+
+<h3>3.5 網羅的でない <code>match</code>（<code>VS0402</code>）</h3>
+<p><strong>症状：</strong><code>match</code> の分岐が不足している場合、<code>VS0402</code> が報告される。</p>
+<p><strong>原因：</strong><code>match</code> は対象のすべてのケースを網羅する必要があります。ガード付き分岐（例：<code>Circle(r) if r &gt; 100</code>）は、条件を満たさない残余ケースを残すため、単独では網羅とみなされません。</p>
+<p><strong>対処：</strong>不足しているケースを追加するか、最後に <code>_</code> 分岐で残余を受けます。</p>
 <div class="pg-embed" data-title="match 分岐の欠落を試す"><template class="pg-source">enum Shape:
     Circle(float), Empty
 
@@ -94,45 +128,76 @@ let s = Circle(2.0)
 match s:
     Circle(r): "円 {r}"    # VS0402: Empty 分岐がない
 </template></div>
-<p><code>match</code>はすべてのケースをカバーしなければなりません。条件付き分岐（<code>Circle(r) if r &gt; 100</code>）は<strong>カバーしたことにならない</strong>ため、残りをカバーする分岐が必要です。必要なら<code>_</code>を足します：</p>
-<pre class="code"><code>_ : &quot;その他&quot;</code></pre>
-<h3>6. 小文字の<code>some</code>/<code>none</code> - <code>VS0301</code>。削除された<code>alias</code>/<code>newtype</code> - <code>VS0203</code></h3>
+<pre class="code"><code>_ : "その他"</code></pre>
+
+<h3>3.6 構築子の大文字小文字と削除済みキーワード（<code>VS0301</code> / <code>VS0203</code>）</h3>
+<p><strong>症状：</strong><code>some(5)</code> のような小文字表記は未定義名として扱われ（<code>VS0301</code>）、<code>alias</code> / <code>newtype</code> は削除済みキーワードとして <code>VS0203</code> が報告される。</p>
+<p><strong>原因：</strong><code>Option</code> / <code>Result</code> の構築子は <code>Some</code> / <code>None</code> / <code>Ok</code> / <code>Err</code> の大文字表記が正です。また、<code>alias</code> と <code>newtype</code> は現行言語仕様では使用しません。</p>
+<p><strong>対処：</strong>構築子は大文字で記述します。型の別名には <code>type Id = int</code>、ラッパー型には <code>type Email(str)</code> を用います。</p>
 <div class="pg-embed" data-title="小文字の some を試す"><template class="pg-source">let x = some(5)     # 誤り: Some/None/Ok/Err は先頭大文字
 let x = Some(5)     # 正しい（構築時もマッチ時も）
 </template></div>
-<p>小文字の<code>some(5)</code>は「見つからない」（<code>VS0301</code>）と報告されます。大文字の<code>Some</code>/<code>None</code>/<code>Ok</code>/<code>Err</code>を使ってください。<code>alias</code>と<code>newtype</code>は削除されたキーワードです（<code>VS0203</code>）：<code>alias</code>の代わりに<code>type Id = int</code>、<code>newtype</code>の代わりに<code>type Email(str)</code>を使います。</p>
-<h3>7. 範囲外インデックス - <code>VS0503</code>、終了コード101</h3>
+
+<h3>3.7 範囲外インデックス（<code>VS0503</code>、終了コード 101）</h3>
+<p><strong>症状：</strong>存在しない添字で要素へアクセスすると、実行時トラップ <code>VS0503</code> が発生し、終了コードは <strong>101</strong> になります。</p>
+<p><strong>原因：</strong>通常の添字アクセス <code>items[i]</code> は範囲外を許容しません。</p>
+<p><strong>対処：</strong>欠落の可能性がある場合は、安全なアクセス（<code>T?</code> を返し、トラップしない）を用いて既定値を与えます。</p>
 <div class="pg-embed" data-title="範囲外インデックスを試す"><template class="pg-source">let items = [1, 2, 3]
 print(items[9])        # 9 が範囲外のため VS0503 トラップ
 </template></div>
-<p>安全なインデックス（<code>T?</code>を返し、トラップしない）を使い、既定値を置きます：</p>
 <div class="pg-embed" data-title="安全なインデックスを試す"><template class="pg-source">let items = [1, 2, 3]
 print(items[9]? ?? -1)     # -1
 print(items.get(9))        # None
 </template></div>
-<h3>8. ゼロ除算と<code>assert</code>失敗 - 終了コード101</h3>
-<p>整数除算／剰余のゼロ除算は<code>VS0502</code>をトラップします。<code>assert false</code>と<code>panic(&quot;…&quot;)</code>は<code>VS0501</code>をトラップします。どちらも<strong>101</strong>で終了し、その行で停止します。それ以前のstdoutはペインに残ります。トラップさせず、割る前に条件をチェックしてください。</p>
-<h3>9. 見慣れたように見えるがViScriptでは違う構文</h3>
+
+<h3>3.8 ゼロ除算および <code>assert</code> 失敗（終了コード 101）</h3>
+<p><strong>症状：</strong>整数の除算／剰余でゼロ除算が起きると <code>VS0502</code>、<code>assert false</code> および <code>panic("…")</code> は <code>VS0501</code> としてトラップし、いずれも終了コード <strong>101</strong> で停止します。</p>
+<p><strong>原因：</strong>これらは実行時に継続不能と判定される条件です。</p>
+<p><strong>対処：</strong>除算前に分母を検査し、<code>assert</code> は成立すべき不変条件の確認に限定します。トラップ発生時点で実行は停止しますが、それ以前に出力された stdout は確認できます。</p>
+
+<h3>3.9 他言語で見慣れた表記だが ViScript では無効な構文</h3>
+<p><strong>症状：</strong>構文エラー、または意図した意味と異なる解釈が生じる。</p>
+<p><strong>原因：</strong>ViScript は他言語と表面的に似た記法を持つ箇所があっても、同一の規則を採用するとは限りません。</p>
+<p><strong>対処：</strong>以下の対応関係を用います。</p>
 <pre class="code"><code>1 &lt; x &lt; 10     # 連鎖比較は不可: 1 &lt; x and x &lt; 10 と書く
 1.             # この浮動小数点表記は不可: 1.0 と書く
 s[1]           # 文字列の直接添字は不可:
                # s.chars()、s.char_at(i)、s.byte_len()、s.char_count() を使う</code></pre>
-<p>その他：<code>/</code>は常に<code>float</code>を返します（<code>7 / 2</code>は<code>3.5</code>）。整数除算には<code>//</code>を使います（<code>7 // 2</code>は<code>3</code>）。変数を増やすには<code>x += 1</code>を使います（<code>++</code>/<code>--</code>はありません）。</p>
-<h3>10. レコード<code>{…}</code>のキー種類混在 - <code>VS0207</code>、およびフィールド不足</h3>
-<p><code>{…}</code>の中では、すべてのキーが素の識別子（レコード）か、すべてのキーが文字列／括弧付き式（map）です。混ぜると<code>VS0207</code>になります。<code>type</code>レコードのリテラルはすべてのフィールドを<code>{name: …}</code>に列挙しなければなりません。フィールドの既定値は型名で構築するときにだけ自動適用されます：<code>User(name: &quot;さくら&quot;)</code>。</p>
-<h3>11. インデントとタブ - <code>VS0107</code> / <code>VS0109</code></h3>
-<p>インデント単位はファイル最初のレベルで決まります。2スペースと4スペースの混在はエラーです。タブは<code>VS0107</code>と報告されます（実機では<code>vis fmt</code>で自動修正できます）。Webではタブをスペースに置き換えてください。</p>
-<h3>12. <code>%</code>はパーセントではない - <code>VS0202</code></h3>
-<p><code>%</code>は剰余演算子です。パーセントは単位に付けて書きます：<code>50pct</code>（<code>10pct</code>と加算可能；<code>50pct + 1kb</code>は型エラー）。</p>
-<h3>13. 終了しない<code>let … else</code>ブロック - <code>VS0206</code></h3>
-<p>以下の断片は<code>Result[T, E]</code>を返す<code>f</code>とスコープ内の<code>e</code>を必要とします。その文脈なしでは未宣言名エラーの方が先に来て<code>VS0206</code>を隠します：</p>
+<p>補足：<code>/</code> は常に <code>float</code> を返します（<code>7 / 2</code> は <code>3.5</code>）。整数除算には <code>//</code> を用います（<code>7 // 2</code> は <code>3</code>）。変数の増分には <code>x += 1</code> を用います（<code>++</code> / <code>--</code> はありません）。</p>
+
+<h3>3.10 レコード <code>{…}</code> のキー種別混在（<code>VS0207</code>）とフィールド不足</h3>
+<p><strong>症状：</strong>レコード風の <code>{…}</code> に異なる種類のキーを混在させると <code>VS0207</code> になる。また、<code>type</code> レコードのリテラルでフィールドが不足するとエラーになる。</p>
+<p><strong>原因：</strong><code>{…}</code> 内のキーは、すべて素の識別子（レコード）であるか、またはすべて文字列／括弧付き式（map）である必要があります。さらに、<code>type</code> レコードのリテラルはすべてのフィールドを <code>{name: …}</code> の形で列挙する必要があります。</p>
+<p><strong>対処：</strong>キー種別を統一してください。フィールドの既定値は、型名による構築（例：<code>User(name: "さくら")</code>）のときにのみ自動適用されます。</p>
+
+<h3>3.11 インデントとタブ（<code>VS0107</code> / <code>VS0109</code>）</h3>
+<p><strong>症状：</strong>インデントの不整合が <code>VS0109</code>、タブ文字が <code>VS0107</code> として報告される。</p>
+<p><strong>原因：</strong>インデント単位はファイル内の最初のインデントレベルで確定し、2 スペースと 4 スペースの混在は許されません。タブもインデントとして受け付けられません。</p>
+<p><strong>対処：</strong>スペースに統一してください。実機では <code>vis fmt</code> により自動整形できます。Web 版ではタブをスペースへ置換してください。</p>
+
+<h3>3.12 <code>%</code> はパーセント記号ではない（<code>VS0202</code>）</h3>
+<p><strong>症状：</strong><code>50%</code> のような記法が意図どおりに解釈されない。</p>
+<p><strong>原因：</strong><code>%</code> は剰余演算子です。パーセント値は単位として表現します。</p>
+<p><strong>対処：</strong><code>50pct</code> のように単位を付けて記述します（<code>10pct</code> 同士は加算可能ですが、<code>50pct + 1kb</code> は型エラーです）。</p>
+
+<h3>3.13 終了しない <code>let … else</code> ブロック（<code>VS0206</code>）</h3>
+<p><strong>症状：</strong><code>let … else</code> の <code>else</code> ブロックがそのまま末尾へ抜けると <code>VS0206</code> が報告される。</p>
+<p><strong>原因：</strong><code>Err</code> / <code>None</code> の分岐では、束縛が成立しないため、<code>else</code> ブロックは制御を通常経路へ戻してはいけません。</p>
+<p><strong>対処：</strong><code>return</code>、<code>break</code>、<code>continue</code>、または <code>panic(...)</code> により、すべての経路で明示的に終了させます。</p>
+<p>以下の断片は、<code>Result[T, E]</code> を返す <code>f</code> と、スコープ内の <code>e</code> が存在する文脈を前提としています。その前提がない場合は、未宣言名エラーが先に報告され、<code>VS0206</code> が表面化しないことがあります。</p>
 <pre class="code"><code>fn get() -&gt; int:
     let v = f() else:
         print(e)        # VS0206: else ブロック末尾へ抜けてしまう
     return v</code></pre>
-<p><code>Err</code>/<code>None</code>のとき、<code>else</code>ブロックはすべての経路で終了しなければなりません（<code>return</code>、<code>break</code>、<code>continue</code>、または<code>panic(...)</code>）。表示して次へ落ちるのは誤りです。</p>
-<h2>Web版のみ：拒否される機能と実行上限</h2>
-<ul><li><strong>Web版の<code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code></strong> → 通常 <code>VS0604</code>、 終了コード<strong>2</strong>。Web版はディレクトリ、ネットワーク、外部プロセス、SQLiteを付与しません：データはツアーのレッスンのようにメモリ内に置かなければなりません。実機でも権限エラーは<code>VS0604</code>と終了コード2ですが理由は別です（<code>cap[...]</code>未宣言）。Webには<code>--no-strict-caps</code>の逃げ道フラグはありません。制限がブラウザのホスト層にあるためです。</li><li><strong>無限ループ</strong> → 意味実行予算（<code>VS0510</code>、終了コード101）で停止。 予算がまだ発動していなければ、ページの時間上限（既定10秒）が実行を止めてWorkerを再作成します。ループの終了条件を直して再実行してください。</li><li><strong>非常に長い出力</strong> → 各ストリームは先頭 256 KiB まで保持。無限印刷ループでは、 ページはハングせず「切り捨て」と表示します。</li></ul>
+
+<h2>4. Web 版実行環境の制約</h2>
+<p>Web 版はブラウザ上の安全な実行環境で動作するため、実機と同一の能力を常に提供するわけではありません。次の制約は仕様上の挙動です。</p>
+<ul>
+  <li><strong>Web 版で拒否される機能（<code>std.fs</code> / <code>std.net</code> / <code>std.proc</code> / <code>std.sqlite</code>）</strong> → 通常 <code>VS0604</code>、終了コード <strong>2</strong>。Web 版はディレクトリ、ネットワーク、外部プロセス、SQLite へのアクセスを付与しません。データは、ツアーのレッスンのようにメモリ内で完結する形で扱ってください。実機でも権限エラーは <code>VS0604</code>・終了コード 2 ですが、原因は異なり（例：<code>cap[...]</code> 未宣言）、Web 版には <code>--no-strict-caps</code> の回避手段はありません（制限がブラウザのホスト層にあるためです）。</li>
+  <li><strong>無限ループ</strong> → 意味実行予算（<code>VS0510</code>、終了コード 101）により停止します。予算が先に発動しない場合でも、ページの時間上限（既定 10 秒）が実行を停止し、Worker を再作成します。ループ条件を見直して再実行してください。</li>
+  <li><strong>非常に長い出力</strong> → 各ストリームは先頭 256 KiB まで保持されます。無限に出力し続ける場合でも、ページはハングせず、出力が切り捨てられたことを表示します。</li>
+</ul>
+
 <hr>
 </main>
 <script type="module" src="../../playground.js"></script>
