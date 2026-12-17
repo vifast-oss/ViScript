@@ -470,6 +470,7 @@ pub(crate) fn ap_caps_tu_vis_toml(
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
     use super::*;
 
     #[cfg(unix)]
