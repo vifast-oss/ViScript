@@ -270,11 +270,11 @@ kill $PID
 - **Mô hình đồng thời**: máy chủ xử lý tuần tự; một handler chạy xong mới đến handler tiếp theo. Keep-alive được hỗ trợ (tối đa 1000 yêu cầu/kết nối, idle 20 giây).
 - **Lỗi runtime trong handler**: nếu handler gây trap (ví dụ assert, chia 0), runtime trả `500` cho yêu cầu đó và tiếp tục phục vụ các yêu cầu sau.
 - **Khóa tệp cơ sở dữ liệu**: khi DB bị tiến trình khác giữ, có thể dùng `sqlite.open_with(path, false, 5000)` để chờ khóa.
-- **Triển khai**: khi đưa lên máy chủ, nên đặt Caddy/nginx phía trước để xử lý TLS và `reverse_proxy` về `127.0.0.1:8080`. Tham khảo cấu hình mẫu, giới hạn body, log và healthcheck tại [`xu-ly-http.md` §8.2](xu-ly-http.md#82-triển-khai-webhook-trên-máy-chủ). Vì DB tệp cần `--no-strict-caps`, cần bù đắp bằng giới hạn ở mức hệ điều hành (ví dụ `ReadWritePaths` chỉ thư mục dữ liệu), sao lưu `notes.db` cùng các tệp `-wal`/`-shm` khi có, và không mở cổng dịch vụ trực tiếp ra Internet.
+- **Triển khai**: khi đưa lên máy chủ, nên đặt Caddy/nginx phía trước để xử lý TLS và `reverse_proxy` về `127.0.0.1:8080`. Tham khảo cấu hình mẫu, giới hạn body, log và healthcheck tại mục “Triển khai webhook trên máy chủ” trong [`xu-ly-http.md`](xu-ly-http.md). Vì DB tệp cần `--no-strict-caps`, cần bù đắp bằng giới hạn ở mức hệ điều hành (ví dụ `ReadWritePaths` chỉ thư mục dữ liệu), sao lưu `notes.db` cùng các tệp `-wal`/`-shm` khi có, và không mở cổng dịch vụ trực tiếp ra Internet.
 
 ## Tài liệu liên quan
 
-- [`xu-ly-http.md`](xu-ly-http.md) — §8 (server và giới hạn vận hành).
+- [`xu-ly-http.md`](xu-ly-http.md) — máy chủ HTTP và giới hạn vận hành.
 - [`xu-ly-sqlite.md`](xu-ly-sqlite.md) — `open`/`execute`/`query`/`RowSet`, giao dịch, và lưu ý strict-caps.
 - [`huong-dan-webhook.md`](huong-dan-webhook.md) — mẫu JSON + `time`.
 - [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md) — khử trùng bằng khóa duy nhất.

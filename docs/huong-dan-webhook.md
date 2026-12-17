@@ -168,7 +168,7 @@ kill $PID
 
 Không nên mở trực tiếp cổng ViScript ra Internet: dịch vụ mẫu không có TLS và xử lý tuần tự. Kiến trúc khuyến nghị là đặt Caddy/nginx phía trước để kết thúc TLS, sau đó `reverse_proxy` về `127.0.0.1:8080`.
 
-Khi vận hành bằng systemd, cần cấu hình unit phù hợp, giới hạn kích thước thân yêu cầu ở lớp proxy, thu thập nhật ký và thiết lập healthcheck. Tham khảo chi tiết tại [`xu-ly-http.md` §8.2](xu-ly-http.md#82-triển-khai-webhook-trên-máy-chủ).
+Khi vận hành bằng systemd, cần cấu hình unit phù hợp, giới hạn kích thước thân yêu cầu ở lớp proxy, thu thập nhật ký và thiết lập healthcheck. Tham khảo chi tiết tại mục “Triển khai webhook trên máy chủ” trong [`xu-ly-http.md`](xu-ly-http.md).
 
 Khi bật `--strict-caps`, cần khai báo `cap[Net]` cho điểm vào chương trình (ví dụ `fn main(p: cap[Net]):`); thiếu khai báo sẽ phát sinh lỗi `VS0604`.
 
@@ -194,7 +194,7 @@ Khi bật `--strict-caps`, cần khai báo `cap[Net]` cho điểm vào chương 
 
 ## Tài liệu liên quan
 
-- [`xu-ly-http.md`](xu-ly-http.md) §8 (máy chủ HTTP và các giới hạn/trần).
+- [`xu-ly-http.md`](xu-ly-http.md) (máy chủ HTTP và các giới hạn/trần).
 - [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md) §2 (`time.parse_with`).
 - [`xu-ly-du-an.md`](xu-ly-du-an.md) (khởi tạo dự án với `vis new`).
 - [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md) (kiểm thử với `vis test`).
