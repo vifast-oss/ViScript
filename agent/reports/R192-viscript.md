@@ -2,7 +2,7 @@
 # R192: Sóng 0.10-3 — Đa ngữ hoá tiêu đề gợi ý sửa CLI/LSP
 
 - **Round:** R192 (nối R191)
-- **Mốc mã:** `03e4ef23` (`[ST-1254]` helper + CLI/LSP + test); **sổ/docs:** `db46500d` (`[ST-00]` tài liệu 5 ngữ + VD-933 + QUEUE ST-1254)
+- **Mốc mã:** `03e4ef23` (`[ST-1254]` helper + CLI/LSP + test) + `5b01b3c4` (vá 3 lời gọi test nội bộ `check_tests.rs` theo chữ ký `lang`); **sổ/docs:** `db46500d` (`[ST-00]` tài liệu 5 ngữ + VD-933 + QUEUE ST-1254)
 - **Ngày:** 2026-12-18
 - **Trạng thái:** `ST-1254` **DONE**; `0.10-3` DONE; không đổi API/ABI/VBC1/SPEC; không bump/tag/push; `blocked: []` (A0-owned SPEC ở §6).
 
@@ -42,7 +42,7 @@ chạm lớp trình bày tiêu đề, giữ mặc định `vi` byte-identical.
 - `cargo test -p vis-diag --lib goi_y`: **PASS**.
 - `cargo test -p vis-cli --test cli_it st1254_json_goi_y_tieu_de_theo_lang`: **PASS**.
 - `cargo test -p vis-lsp --test lsp_it lsp_code_action::`: **18/18 PASS**.
-- `./vis-dev gate --fast`: **PASS** (log `/home/ps/vislogs/gate-st1254-final.log`).
+- `./vis-dev gate --fast`: **PASS** (log `/home/ps/vislogs/gate-st1254-final.log`, sha256 `e777ffe8…`).
 - `bin/vis-state-check`, `bin/vis-docs-check`, `test/web-sync-check.py`, `report-check --all`: OK/PASS.
 
 ## 4. Thay đổi hành vi thấy được

@@ -13336,7 +13336,8 @@
       ],
       "note": "DONE 03e4ef23 + docs 0.10-3: vis_diag::dich_tieu_de_goi_y dịch 5 ngữ tiêu đề use std/cap main/nhánh match/Thay X bằng Y/Định dạng tài liệu; CLI check --json suggestion.title + --fix --dry-run; LSP AnalysisHost::lang truyền vào code_action::tra_loi/quickfix; test vis-diag + cli_it st1254_json_goi_y_tieu_de_theo_lang + lsp_it lsp_code_action_tieu_de_quickfix_theo_locale; vi byte-identical",
       "commits": [
-        "03e4ef23"
+        "03e4ef23",
+        "5b01b3c4"
       ]
     }
   ],
@@ -13364,7 +13365,7 @@
     "api_std": "461/29 (unchanged)",
     "api_codes": 59,
     "i18n": "vis_diag::dich_tieu_de_goi_y cho en/ja/zh/ko; vi byte-identical; CLI --json + --fix --dry-run; LSP codeAction theo locale",
-    "gate_final": "PASS /home/ps/vislogs/gate-st1254-final.log"
+    "gate_final": "PASS /home/ps/vislogs/gate-st1254-final.log sha256 e777ffe8…"
   },
   "blocked": []
 }
