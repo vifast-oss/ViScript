@@ -187,6 +187,7 @@ fn main(argv: list[str]) -> int:
     else:
         io.eprintln("lệnh lạ: " + lenh)
         proc.exit(2)
+    proc.exit(0)
     0
 ```
 
