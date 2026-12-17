@@ -1,40 +1,82 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Chuyển từ JavaScript/TypeScript sang ViScript
+# Hướng dẫn chuyển đổi từ JavaScript/TypeScript sang ViScript
 
-Bảng dịch và bẫy cho người quen JS/TS; không dạy lại từ đầu. Các trang chi tiết:
-[`xu-ly-ham.md`](xu-ly-ham.md), [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md),
-[`xu-ly-map-va-set.md`](xu-ly-map-va-set.md), [`xu-ly-loi.md`](xu-ly-loi.md),
-[`xu-ly-bat-dong-bo.md`](xu-ly-bat-dong-bo.md), [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md).
+Tài liệu này trình bày sự đối chiếu có hệ thống giữa các khái niệm quen thuộc trong JavaScript/TypeScript và các cấu trúc tương ứng trong ViScript phiên bản 0.8.0. Mục đích của tài liệu là hỗ trợ người đã có nền tảng JavaScript/TypeScript thiết lập mô hình tư duy phù hợp khi chuyển sang ViScript, thay vì học lại ngôn ngữ từ đầu.
 
-## 1. Bảng dịch nhanh
+## Mục tiêu
 
-| JS/TS | ViScript |
-|---|---|
-| `let`/`const` | `let` bất biến; `var` gán lại; `const` cấp tệp có kiểu |
-| `===`/`!==` | `==`/`!=` (không có `===`) |
-| `null`/`undefined` | `None` + kiểu `T?` |
-| `` `${x}` `` | `"{x}"` |
-| `x => x*2` | `x => x * 2`; `(x: int) => x * 2` |
-| `arr.map/filter/reduce` | `xs.map/filter`; `list.reduce(xs, init, f)` |
-| `arr.flatMap(f)` / lọc `null` | `xs.flat_map(f)` / `xs.filter_map(f)` (hàm trả `Option`) |
-| `arr.push/sort/join` | `xs.push` (var tại chỗ), `list.sort`/`xs.sort()` trả list mới, `xs.join("-")` |
-| `arr.includes/indexOf` | `xs.contains(x)` / `xs.index_of(x)` → `Option[int]` |
-| `Object.keys(o)` | `m.keys()` (thứ tự chèn) |
-| `JSON.parse/stringify` | `json.decode`/`json.encode` (trả `Result`) |
-| `for (const x of xs)` | `for x in xs` |
-| `for (let i=0; i<n; i++)` | `for i in 0..n` |
-| `switch` | `match` (vét cạn) |
-| `class A { }` | `type A:` + `impl A:` (không kế thừa) |
-| `try/catch` | `Result` + `match`/`?`; `panic` là trap |
-| `Promise/async/await` | `async fn` trả `Task[T]`; `await`/`spawn` |
-| `?.` / `??` | chỉ dùng cho `Option` |
-| `setTimeout` | `time.sleep_ms(n)` (đồng bộ, trong async trả `Err`) |
+- Cung cấp bảng ánh xạ khái niệm giữa JavaScript/TypeScript và ViScript ở mức đủ để đọc, viết và rà soát mã ViScript cơ bản.
+- Làm rõ những khác biệt ngữ nghĩa có khả năng gây lỗi khi người lập trình mang thói quen JavaScript/TypeScript sang ViScript.
+- Đề xuất một lộ trình chuyển đổi theo từng bước, ưu tiên các thay đổi có tác động lớn đến tính đúng của chương trình.
 
-## 2. Biến, chuỗi, arrow
+## Phạm vi
 
-- Không có truthiness: `if [1]:` là `VS0412` — dùng `if not xs.is_empty():`.
-- `const` phải ở cấp tệp và có kiểu; `let mut`/`===` là `VS0201`.
-- Arrow nhiều tham số: `(a, b) => a + b`; lưu vào biến thường cần chú thích `(x: int) => …`.
+- Tài liệu áp dụng cho ViScript 0.8.0.
+- Tài liệu giả định người đọc đã hiểu các khái niệm cơ bản của JavaScript/TypeScript như biến, hàm, mảng, đối tượng, `Promise`, và xử lý ngoại lệ.
+- Tài liệu không đi sâu vào đặc tả đầy đủ của từng tính năng; các chủ đề chi tiết được dẫn chiếu ở mục [Tham chiếu](#tham-chiếu).
+- Các ví dụ ViScript trong tài liệu chỉ sử dụng cú pháp ngôn ngữ và các mô-đun thư viện chuẩn được minh họa (`std/list`, `std/json`, `std/time`) cùng các hành vi đã được mô tả.
+
+## Ánh xạ khái niệm JavaScript/TypeScript -> ViScript
+
+### Biến, kiểu và giá trị
+
+| JavaScript/TypeScript | ViScript | Ghi chú ngữ nghĩa |
+|---|---|---|
+| `let` / `const` (biến cục bộ) | `let` (bất biến), `var` (cho phép gán lại) | `let` không cho gán lại; `var` mới cho phép cập nhật. |
+| `const` cấp mô-đun | `const TEN: Kieu = ...` | `const` chỉ dùng ở cấp tệp và phải có chú thích kiểu. |
+| `number` / `string` / `boolean` | `int` / `float` / `str` / `bool` | Hệ kiểu tường minh hơn; không có kiểu số chung như JavaScript. |
+| `null` / `undefined` | `None` và kiểu tùy chọn `T?` | Giá trị vắng mặt được biểu diễn bằng `Option` (`Some`/`None`). |
+| `===` / `!==` | `==` / `!=` | Không có toán tử `===`; ViScript dùng `==` cho so sánh bằng. |
+| Template string `` `${x}` `` | Nội suy chuỗi `"{x}"` | Nội suy dùng dấu ngoặc nhọn trong chuỗi. |
+| Truthiness (`if (xs.length)`) | Điều kiện phải là `bool` | Không có truthiness; cần viết điều kiện boolean rõ ràng. |
+
+### Điều khiển luồng, hàm và kiểu dữ liệu
+
+| JavaScript/TypeScript | ViScript | Ghi chú ngữ nghĩa |
+|---|---|---|
+| `x => x * 2` | `x => x * 2` hoặc `(x: int) => x * 2` | Lambda có thể cần chú thích kiểu khi gán vào biến hoặc khi ngữ cảnh chưa đủ để suy luận. |
+| `(a, b) => a + b` | `(a, b) => a + b` | Nhiều tham số đặt trong ngoặc. |
+| `for (const x of xs)` | `for x in xs` | Duyệt phần tử theo trình tự. |
+| `for (let i=0; i<n; i++)` | `for i in 0..n` | `0..n` là nửa khoảng mở ở đầu phải. |
+| `switch` | `match` | `match` phải vét cạn các nhánh; không có fallthrough. |
+| `class A { ... }` | `type A:` + `impl A:` | Không có kế thừa lớp; dùng `type`/`record` và `impl`. |
+| `this` | `self` | Tên tham chiếu bản thân trong phương thức là `self`. |
+| `extends` / kế thừa | Không hỗ trợ | Có thể dùng trait và đối tượng trait động (`dyn Trait`) khi cần đa hình. |
+
+### Cấu trúc dữ liệu, lỗi và bất đồng bộ
+
+| JavaScript/TypeScript | ViScript | Ghi chú ngữ nghĩa |
+|---|---|---|
+| `arr.map/filter/reduce` | `xs.map/filter`; `list.reduce(xs, init, f)` | `map`/`filter` là phương thức; `reduce` là hàm trong `std/list`. |
+| `arr.flatMap(f)` | `xs.flat_map(f)` | Hàm đối số trả về danh sách; kết quả được nối phẳng một mức. |
+| `arr.filter(x => x != null)` (kiểu thủ công) | `xs.filter_map(f)` | Hàm đối số trả về `Option`; `None` bị loại, `Some(v)` giữ `v`. |
+| `arr.push(...)` | `xs.push(v)` trên `var` | `push` cập nhật giá trị danh sách biến đổi được tại chỗ theo kiểu thao tác của ViScript. |
+| `arr.sort()` (tại chỗ) | `list.sort(xs)` hoặc `xs.sort()` | `sort` trả danh sách mới; cần gán lại kể cả với biến `var`. |
+| `arr.join("-")` | `xs.join("-")` | Nối chuỗi từ danh sách. |
+| `arr.includes(x)` / `arr.indexOf(x)` | `xs.contains(x)` / `xs.index_of(x)` | `index_of` trả `Option[int]`, không trả `-1`. |
+| `Object.keys(o)` | `m.keys()` | Bản đồ giữ thứ tự chèn; `keys()` phản ánh thứ tự đó. |
+| `JSON.parse` / `JSON.stringify` | `json.decode` / `json.encode` | Các hàm trả `Result`; cần xử lý bằng `match` hoặc `?`. |
+| `try/catch` | `Result[T, E]` + `match` / `?` | Lỗi nghiệp vụ được mô hình hóa bằng `Result`; `panic` là trap. |
+| `Promise` / `async` / `await` | `async fn` trả `Task[T]`; `await` / `spawn` | Gọi hàm async tạo tác vụ; thân hàm chỉ chạy khi `await` hoặc `spawn`. |
+| `setTimeout` | `time.sleep_ms(n)` | `sleep_ms` là đồng bộ; trong ngữ cảnh async, lời gọi không hợp lệ trả `Err`. |
+| `obj?.field` / `x ?? y` | `opt?.field` / `opt ?? y` | Chỉ áp dụng cho `Option`, không áp dụng cho `Result`. |
+
+## Ví dụ đối chiếu
+
+### 1. Biến, nội suy chuỗi và hàm mũi tên
+
+JavaScript/TypeScript thường cho phép gán lại biến `let` và dùng template string:
+
+```js
+let ten = "An";
+let tuoi = 20;
+tuoi += 1;
+console.log(`Xin chào, ${ten}! tuoi=${tuoi}`);
+const nhanDoi = (x) => x * 2;
+console.log([1, 2, 3].map(x => x * 2));
+```
+
+ViScript phân biệt rõ biến bất biến (`let`) và biến có thể gán lại (`var`), đồng thời dùng nội suy chuỗi bằng `{...}`:
 
 ```python
 fn main():
@@ -48,11 +90,21 @@ fn main():
     print([1, 2, 3].map(x => x * 2))
 ```
 
-## 3. Array pipeline và vòng lặp
+### 2. Biến đổi danh sách và vòng lặp
 
-- `.map`/`.filter`/`.flat_map`/`.filter_map` **eager**, trả list mới; `list.reduce(xs, init, f)` fold trái.
-- `push` trên `var` sửa tại chỗ; `sort` **luôn trả list mới** — phải `xs = xs.sort()` kể cả `var`.
-- `for x in xs` và `0..n` (nửa mở); `for (i, x) in xs.enumerate()`.
+JavaScript/TypeScript:
+
+```js
+const xs = [1, 2, 3, 4];
+console.log(xs.filter(x => x > 2).map(x => x * x));
+console.log(xs.reduce((a, x) => a + x, 0));
+const ys = xs.slice();
+ys.push(5);
+const zs = [3, 1, 2];
+zs.sort(); // sắp xếp tại chỗ
+```
+
+ViScript dùng phương thức cho `map`/`filter`, hàm `list.reduce` cho phép gộp, và `sort` trả danh sách mới:
 
 ```python
 use std/list
@@ -70,13 +122,9 @@ fn main():
     print(xs.index_of(3), xs.index_of(9))
 ```
 
-## 4. Object → map/record, JSON
+### 3. Ánh xạ, bản ghi và JSON
 
-- Object **đồng kiểu** dùng map `{"b": 2, "a": 1}` (giữ thứ tự chèn).
-- Object **hỗn hợp kiểu** (`{"ten": "An", "tuoi": 30}`) là `VS0412` — dùng `type` record hoặc
-  `Json`.
-- `m.get(k)` → `Option`; `m.get_or(k, mặc_định)`; `Object.keys` → `m.keys()`.
-- `JSON` → `json.decode/encode` trả `Result`; `json.get_path` + `as_int/as_str` để bóc.
+Đối tượng JavaScript có thể trộn nhiều kiểu giá trị. Trong ViScript, ánh xạ (map) đồng kiểu phù hợp cho dữ liệu khóa-giá trị đồng nhất; dữ liệu có cấu trúc hỗn hợp kiểu nên dùng `type` (bản ghi) hoặc `Json`.
 
 ```python
 use std/json
@@ -96,11 +144,22 @@ fn main():
         None: print(0)
 ```
 
-## 5. `class` → record, `switch` → `match`
+Nhận xét: `m.get(k)` trả `Option`; khóa vắng mặt không phải là lỗi ngoại lệ mà là `None`. Ngược lại, truy cập dạng `m[k]` với khóa thiếu sẽ gây trap.
 
-- `type Nguoi:` + `impl Nguoi:`; `this` → `self`; không kế thừa/`extends` — dùng `dyn Trait`.
-- `a with tuoi: 31` tạo bản sao đổi trường; gốc nguyên.
-- `switch` → `match` vét cạn (cần `_`), không fallthrough.
+### 4. Kiểu dữ liệu, so khớp mẫu và phương thức
+
+JavaScript/TypeScript:
+
+```js
+class Nguoi {
+  constructor(ten, tuoi) { this.ten = ten; this.tuoi = tuoi; }
+  chao() { return `Chào ${this.ten} ${this.tuoi}`; }
+}
+const a = new Nguoi("An", 30);
+const b = { ...a, tuoi: 31 };
+```
+
+ViScript dùng `type` để khai báo bản ghi và `impl` để gắn phương thức. Biểu thức `with` tạo bản sao có trường được cập nhật:
 
 ```python
 type Nguoi:
@@ -128,12 +187,9 @@ fn main():
         print(x)
 ```
 
-## 6. `Promise` → `Task`/`async`
+### 5. Bất đồng bộ với `Task`
 
-- `async fn` trả `Task[T]`; gọi hàm async **không chạy thân** — phải `await` hoặc `spawn`.
-- `spawn f(args)` chạy song song; `await` lấy kết quả. Không có `Promise`/`setTimeout`;
-  `time.sleep_ms` là đồng bộ (trong frame async trả `Err`).
-- Chi tiết `chan`/`select` xem [`xu-ly-bat-dong-bo.md`](xu-ly-bat-dong-bo.md).
+`async fn` trong ViScript trả về `Task[T]`. Lời gọi hàm async chỉ tạo tác vụ; thân hàm chỉ chạy khi tác vụ được `await` hoặc được lập lịch bằng `spawn`.
 
 ```python
 async fn tang(x: int) -> int:
@@ -149,11 +205,11 @@ fn main():
     print(await a, await b)
 ```
 
-## 7. Lỗi, `?.`/`??` và bẫy
+Điểm khác biệt cốt yếu so với `Promise` của JavaScript: việc tạo `Task` không đồng nghĩa với việc thực thi thân hàm.
 
-- Không `try/catch`: trả `Result[T, E]`, dùng `?`, `match`, `else`; `panic` là trap.
-- `?.`/`??` **chỉ** cho `Option`; trên `Result`/`int` là `VS0412`.
-- `xs.get(i)` trả `Option`; `m[k]` thiếu khoá là trap `VS0503`.
+### 6. Lỗi và giá trị tùy chọn
+
+ViScript không dùng `try/catch` cho luồng lỗi thông thường. Hàm có thể trả `Result[T, E]`, và người gọi xử lý bằng `match`, toán tử `?`, hoặc các phép kết hợp phù hợp. Toán tử `?.` và `??` chỉ dùng cho `Option`.
 
 ```python
 fn nua(x: int) -> Result[int, str]:
@@ -181,13 +237,42 @@ fn main():
     print(xs.get(9) ?? -1)
 ```
 
-Bẫy thường gặp:
+## Sai khác quan trọng
 
-- **`===`/`const`** — ViScript dùng `==`; `const` cấp tệp có kiểu.
-- **`null`/`undefined`** — dùng `None` + `T?`; không có truthiness.
-- **`.sort()` không sửa tại chỗ** — luôn gán lại; khác `push` trên `var`.
-- **Object hỗn hợp kiểu** — dùng record/`Json`, không nhồi vào map.
-- **`Object.keys`** — `m.keys()` giữ thứ tự chèn; `for k in m` cho cặp `[k, v]`.
-- **`JSON.*`** — `json.*` trả `Result`, phải `match`/`?`.
-- **`try/catch`/`Promise`/`setTimeout`/`typeof`** — không có; dùng `Result`, `Task`, `sleep_ms`.
-- **`?.`/`??` trên `Result`** — `VS0412`; chỉ dùng cho `Option`.
+1. **Không có truthiness.** Điều kiện trong `if`, `while` và biểu thức logic phải có kiểu `bool`. Các cách viết như `if xs:` hoặc `if 1:` không hợp lệ.
+2. **`==` thay cho `===`.** ViScript không có `===`/`!==`. Toán tử `==`/`!=` là phép so sánh bằng của ngôn ngữ.
+3. **`None` và `Option` thay cho `null`/`undefined`.** Giá trị có thể vắng mặt được biểu diễn bằng `T?` (`Option[T]`). Cần phân biệt `None` với lỗi (`Result`).
+4. **`sort` không sửa tại chỗ.** `list.sort(xs)` và `xs.sort()` trả danh sách mới. Nếu muốn cập nhật biến, phải gán lại (ví dụ `xs = xs.sort()`).
+5. **Bản đồ đồng kiểu và thứ tự chèn.** Map literal như `{"b": 2, "a": 1}` phù hợp cho giá trị đồng kiểu và giữ thứ tự chèn. Dữ liệu hỗn hợp kiểu nên dùng `type` (bản ghi) hoặc `Json`.
+6. **Truy cập khóa thiếu có ngữ nghĩa khác nhau.** `m.get(k)` trả `Option` và cho phép xử lý an toàn; `m[k]` với khóa thiếu gây trap.
+7. **JSON là API trả `Result`.** `json.decode` và `json.encode` trả `Result`, do đó người gọi phải xử lý nhánh lỗi. Việc bóc giá trị JSON thường kết hợp `json.get_path` với các hàm như `json.as_int`/`json.as_str`.
+8. **`Result` không dùng `?.`/`??`.** Các toán tử `?.` và `??` chỉ dành cho `Option`. Áp dụng lên `Result` hoặc kiểu không phải `Option` sẽ bị từ chối bởi trình kiểm tra kiểu.
+9. **Mô hình bất đồng bộ là `Task`, không phải `Promise`.** Lời gọi `async fn` không chạy thân hàm. Cần `await` để lấy kết quả hoặc `spawn` để đưa tác vụ vào lịch thực thi.
+10. **Không có `try/catch`, `setTimeout`, `typeof`.** Luồng lỗi dùng `Result`/`panic`; chờ thời gian dùng `time.sleep_ms`; kiểm tra và phân nhánh theo kiểu/giá trị dựa vào hệ kiểu và `match`.
+
+## Lộ trình chuyển đổi
+
+1. **Chuẩn hóa mô hình biến.** Thay `const`/`let` của JavaScript bằng `let` (bất biến) hoặc `var` (gán lại). Với hằng cấp tệp, khai báo `const` có kiểu rõ ràng.
+2. **Loại bỏ truthiness và so sánh lỏng.** Viết lại mọi điều kiện về biểu thức `bool`; thay `===`/`!==` bằng `==`/`!=`; thay kiểm tra `null`/`undefined` bằng `Option` (`None`, `Some`, `??`, `match`).
+3. **Chuyển cấu trúc dữ liệu.** Dùng danh sách cho mảng; dùng map đồng kiểu cho đối tượng đồng nhất; dùng `type`/`record` cho dữ liệu có trường cố định và khác kiểu. Thay các API như `includes/indexOf/Object.keys` bằng `contains/index_of/keys`.
+4. **Chuyển xử lý lỗi.** Thay `throw/try/catch` bằng giá trị `Result` và luồng xử lý tường minh (`match`, `?`). Chỉ dùng `panic` cho tình huống không thể phục hồi hoặc lỗi lập trình.
+5. **Chuyển mô hình bất đồng bộ.** Thay `Promise` bằng `Task[T]`; đảm bảo mọi lời gọi `async fn` được `await` hoặc `spawn`. Rà lại các điểm từng dùng `setTimeout` để quyết định dùng `time.sleep_ms` hoặc thiết kế lại luồng.
+6. **Rà soát bằng công cụ của ViScript.** Chạy kiểm tra cú pháp/kiểu và định dạng mã trước khi thực thi:
+
+```bash
+vis check <tệp.vis>
+vis fmt --check <tệp.vis>
+vis run <tệp.vis>
+```
+
+## Tham chiếu
+
+- [Xử lý hàm](xu-ly-ham.md)
+- [Xử lý danh sách](xu-ly-danh-sach.md)
+- [Xử lý Map và Set](xu-ly-map-va-set.md)
+- [Xử lý lỗi](xu-ly-loi.md)
+- [Xử lý bất đồng bộ](xu-ly-bat-dong-bo.md)
+- [Xử lý kiểu và match](xu-ly-kieu-va-match.md)
+- [Tra cứu nhanh stdlib v0.6.0](stdlib-v0.6-cheatsheet.md)
+
+Ghi chú: các lệnh `vis check`, `vis fmt --check`, và `vis run` nêu trong tài liệu phản ánh giao diện dòng lệnh của ViScript hiện hành; chi tiết tham số có thể xem bằng `vis --help`.
