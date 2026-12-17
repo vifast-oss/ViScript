@@ -58,7 +58,7 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>常见错误与退出码</h1>
-<p>当程序无法编译或无法按预期运行时，建议首先检查 <strong>stderr / 诊断</strong> 窗格。ViScript 的诊断信息通常采用如下规范形式：<code>line X, column Y: error VSxxxx: message</code>（在部分原始输出中，也可能呈现为 <code>-:2:5: error VS…:</code>）。其中，<code>VSxxxx</code> 是错误类别代码，可用于快速判断问题性质；在本机环境中，可使用 <code>vis explain VSxxxx</code> 查询对应说明。</p>
+<p>本页是 ViScript 0.8.0 的实用诊断参考。当程序无法编译或无法按预期运行时，建议首先检查 <strong>stderr / 诊断</strong> 窗格。ViScript 的诊断信息通常采用如下规范形式：<code>line X, column Y: error VSxxxx: message</code>（在部分原始输出中，也可能呈现为 <code>-:2:5: error VS…:</code>）。其中，<code>VSxxxx</code> 是错误类别代码，可用于快速判断问题性质；在本机环境中，可使用 <code>vis explain VSxxxx</code> 查询对应说明。</p>
 <p><strong>诊断阅读建议：</strong>优先定位首条错误的行列位置与错误代码，再结合消息理解语义。解析器采用<strong>按语句恢复</strong>策略，因此可能在一次运行中报告多个相互独立的错误。推荐的处理方式是：按报告顺序逐项修正并重新运行，而非在未确认因果关系前一次性重写整个文件。</p>
 
 <h2>退出码语义</h2>
