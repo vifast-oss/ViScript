@@ -58,123 +58,178 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>跟着导览学习 - 23 节即点即跑的课程</h1>
-<p>导览按学习顺序排列 23 节课：每节新增一两个概念，并复用前面学过的内容。按<strong>在练习场运行本课</strong>即可把该课的完整源码载入编辑器并当场运行--无需安装。遇到错误请查看<strong>常见错误</strong>。</p>
-<p>每节课下方的预期输出列出了该课必须打印的字符串；在 stdout 窗格中看到它们，就说明该课运行正确。</p>
+<p>本导览面向希望系统掌握 ViScript 基础语法与核心抽象的学习者。课程共 23 节，按概念依赖关系由浅入深编排：每一节聚焦一至两个新概念，并在前序知识的基础上展开。所有示例均可在浏览器中直接运行，无需本地安装环境。</p>
+
+<h2>学习目标</h2>
+<ul>
+  <li>理解 ViScript 的基本语法与执行模型，包括变量绑定、控制流、函数、集合与字符串处理。</li>
+  <li>掌握类型化数据建模的常用方式，包括记录、枚举、<code>Result</code>、trait 与 <code>impl</code>。</li>
+  <li>认识异步与并发的基本原语，能够阅读并运行基于 <code>spawn</code>/<code>await</code> 与 <code>chan</code> 通道的示例。</li>
+  <li>能够通过修改示例代码并对照预期输出，验证程序行为并形成可复现的学习反馈。</li>
+</ul>
+
+<h2>使用方法</h2>
+<ul>
+  <li>建议按课程编号顺序学习：先阅读概念说明，再运行示例，最后对照“预期输出”核验结果。</li>
+  <li>点击各节中的<strong>在练习场运行本课</strong>，即可将该课完整源码载入练习场编辑器并立即执行。</li>
+  <li>可在练习场中调整代码并重复运行，以观察语法、数据或控制流变化对输出的影响。</li>
+  <li>若执行过程中出现报错，请结合错误信息查阅<strong>常见错误</strong>页面进行定位与修正。</li>
+</ul>
+
+<h2>学习进阶</h2>
+<ul>
+  <li><strong>第 1-5 课（基础入门）：</strong>输出、变量与常量、范围循环、带单位数值、Unicode 文本与键盘输入。</li>
+  <li><strong>第 6-12 课（函数与数据处理）：</strong>函数定义、列表变换、字符串处理、聚合运算、版本校验、统计报表与 TSV 处理。</li>
+  <li><strong>第 13-15 课（结构化数据与综合应用）：</strong>日志解析、TOML/JSON 配置处理以及综合性班级报告。</li>
+  <li><strong>第 16-19 课（类型与抽象）：</strong>记录与 <code>with</code> 更新、<code>Result</code> 错误处理、枚举与 <code>match</code>、闭包与高阶函数。</li>
+  <li><strong>第 20-23 课（并发与接口抽象）：</strong>异步任务、trait/impl、<code>dyn Trait</code> 动态分发与 <code>chan</code> 通道通信。</li>
+</ul>
+
 <h2>第1课 - 你好（级别 1/5）</h2>
-<p>用 print 打印你的第一行文字。</p>
+<p><strong>学习要点：</strong>认识最小可运行程序，使用 <code>print</code> 输出一行文本。</p>
 <div class="pg-embed" data-lesson="xin-chao"></div>
-<p>你会看到： <code>你好，ViScript！</code>.</p>
-<p><a href="../playground?lesson=xin-chao">在本练习场运行本课</a></p>
+<p>预期输出： <code>你好，ViScript！</code>.</p>
+<p><a href="../playground?lesson=xin-chao">在练习场运行本课</a></p>
+
 <h2>第2课 - 可变变量：var、const 与范围循环（级别 1/5）</h2>
-<p><code>var</code> 可以重新赋值而 <code>let</code> 不行，<code>const</code> 是带类型的常量；<code>for i in 0..4</code> 从 0 跑到 3（不含 4），而 <code>0..=3</code> 包含 3。</p>
+<p><strong>学习要点：</strong>区分 <code>var</code>、<code>let</code> 与 <code>const</code> 的赋值语义；理解范围表达式 <code>0..4</code>（不含上界）与 <code>0..=3</code>（含上界）的差异。</p>
 <div class="pg-embed" data-lesson="var-vong-lap"></div>
-<p>你会看到： <code>0..4 的总和：6</code>, <code>0..=3 的总和：6</code>, <code>倒计时：3</code>, <code>运费：30000</code>.</p>
-<p><a href="../playground?lesson=var-vong-lap">在本练习场运行本课</a></p>
+<p>预期输出： <code>0..4 的总和：6</code>, <code>0..=3 的总和：6</code>, <code>倒计时：3</code>, <code>运费：30000</code>.</p>
+<p><a href="../playground?lesson=var-vong-lap">在练习场运行本课</a></p>
+
 <h2>第3课 - 带单位的数字（级别 1/5）</h2>
-<p>探索带单位的数字：容量与时长的跨单位加法依然得到正确结果。</p>
+<p><strong>学习要点：</strong>观察带单位数值的计算方式，理解容量与时长在跨单位加法中的结果表示。</p>
 <div class="pg-embed" data-lesson="don-vi"></div>
-<p>你会看到： <code>2.02kb</code>, <code>2h30m</code>.</p>
-<p><a href="../playground?lesson=don-vi">在本练习场运行本课</a></p>
+<p>预期输出： <code>2.02kb</code>, <code>2h30m</code>.</p>
+<p><a href="../playground?lesson=don-vi">在练习场运行本课</a></p>
+
 <h2>第4课 - Unicode 文本（级别 2/5）</h2>
-<p>字符串是 Unicode，可安全打印带声调或非拉丁文字；标识符仍使用英文。</p>
+<p><strong>学习要点：</strong>理解字符串的 Unicode 特性，能够正确输出带声调或非拉丁字符的文本；同时注意标识符仍使用英文命名。</p>
 <div class="pg-embed" data-lesson="ten-tieng-viet"></div>
-<p>你会看到： <code>你好，小明！</code>, <code>城市：北京</code>.</p>
-<p><a href="../playground?lesson=ten-tieng-viet">在本练习场运行本课</a></p>
+<p>预期输出： <code>你好，小明！</code>, <code>城市：北京</code>.</p>
+<p><a href="../playground?lesson=ten-tieng-viet">在练习场运行本课</a></p>
+
 <h2>第5课 - 读取键盘输入（级别 2/5）</h2>
-<p>用 io.eprint 提示、用 io.read_line 读取一行输入。</p>
+<p><strong>学习要点：</strong>使用 <code>io.eprint</code> 输出提示信息，并通过 <code>io.read_line</code> 读取一行输入。</p>
 <div class="pg-embed" data-lesson="nhap-ban-phim"></div>
-<p>你会看到：输入框为空时显示 <code>你好，朋友！</code>；在练习场的输入框中填入 <code>小明</code> 和 <code>28</code>，结果则是 <code>你好，小明！</code> 和 <code>年龄：28</code>。</p>
-<p><a href="../playground?lesson=nhap-ban-phim">在本练习场运行本课</a></p>
+<p>预期输出：输入框为空时显示 <code>你好，朋友！</code>；在练习场的输入框中填入 <code>小明</code> 和 <code>28</code> 后，输出为 <code>你好，小明！</code> 和 <code>年龄：28</code>。</p>
+<p><a href="../playground?lesson=nhap-ban-phim">在练习场运行本课</a></p>
+
 <h2>第6课 - 你的第一个函数（级别 2/5）</h2>
-<p>定义一个类型明确的函数，用它向某人问好并求平方。</p>
+<p><strong>学习要点：</strong>定义带明确类型的函数，并通过函数调用完成字符串拼接与数值计算。</p>
 <div class="pg-embed" data-lesson="ham"></div>
-<p>你会看到： <code>你好，小明，下次见！</code>, <code>49</code>.</p>
-<p><a href="../playground?lesson=ham">在本练习场运行本课</a></p>
+<p>预期输出： <code>你好，小明，下次见！</code>, <code>49</code>.</p>
+<p><a href="../playground?lesson=ham">在练习场运行本课</a></p>
+
 <h2>第7课 - 列表与变换（级别 2/5）</h2>
-<p>用 map、filter 和 sum 变换并归约一列数字。</p>
+<p><strong>学习要点：</strong>使用 <code>map</code>、<code>filter</code> 与 <code>sum</code> 对列表进行变换与归约，观察结果值的形式。</p>
 <div class="pg-embed" data-lesson="danh-sach"></div>
-<p>你会看到： <code>[2, 4, 6, 8]</code>, <code>10</code>, <code>Some(1)</code>, <code>None</code>.</p>
-<p><a href="../playground?lesson=danh-sach">在本练习场运行本课</a></p>
+<p>预期输出： <code>[2, 4, 6, 8]</code>, <code>10</code>, <code>Some(1)</code>, <code>None</code>.</p>
+<p><a href="../playground?lesson=danh-sach">在练习场运行本课</a></p>
+
 <h2>第8课 - Unicode 字符串（级别 2/5）</h2>
-<p>把字符串拆成 Unicode 字符、反转，并判断是否为回文。</p>
+<p><strong>学习要点：</strong>将字符串按 Unicode 字符拆分、反转，并据此实现回文判断。</p>
 <div class="pg-embed" data-lesson="chuoi-unicode"></div>
-<p>你会看到： <code>tpircSiV</code>, <code>madam palindrome=true</code>.</p>
-<p><a href="../playground?lesson=chuoi-unicode">在本练习场运行本课</a></p>
+<p>预期输出： <code>tpircSiV</code>, <code>madam palindrome=true</code>.</p>
+<p><a href="../playground?lesson=chuoi-unicode">在练习场运行本课</a></p>
+
 <h2>第9课 - 列表与 map 的聚合（级别 3/5）</h2>
-<p>用 reduce 求和、降序排序，并反转地区代码 map。</p>
+<p><strong>学习要点：</strong>使用 <code>reduce</code> 完成求和，进行降序排序，并对地区编码 map 执行反转操作。</p>
 <div class="pg-embed" data-lesson="tong-hop"></div>
-<p>你会看到： <code>总计：305</code>, <code>反转编码：{1: 北方, 2: 南方, 3: 中部}</code>.</p>
-<p><a href="../playground?lesson=tong-hop">在本练习场运行本课</a></p>
+<p>预期输出： <code>总计：305</code>, <code>反转编码：{1: 北方, 2: 南方, 3: 中部}</code>.</p>
+<p><a href="../playground?lesson=tong-hop">在练习场运行本课</a></p>
+
 <h2>第10课 - 版本校验（级别 3/5）</h2>
-<p>与最低版本比较，并判定为通过、过旧或无效。</p>
+<p><strong>学习要点：</strong>将版本号与最低版本要求进行比较，并区分通过、过旧与不合法三类结果。</p>
 <div class="pg-embed" data-lesson="version-gate"></div>
-<p>你会看到： <code>1.10.0-rc.1 达标</code>, <code>01.0.0 不合法</code>, <code>已忽略构建元数据：0</code>.</p>
-<p><a href="../playground?lesson=version-gate">在本练习场运行本课</a></p>
+<p>预期输出： <code>1.10.0-rc.1 达标</code>, <code>01.0.0 不合法</code>, <code>已忽略构建元数据：0</code>.</p>
+<p><a href="../playground?lesson=version-gate">在练习场运行本课</a></p>
+
 <h2>第11课 - 销售报告（级别 3/5）</h2>
-<p>按地区分组统计销售额、计数频率，并使用 gcd、lcm 与素数判定。</p>
+<p><strong>学习要点：</strong>按地区分组汇总销售额与计数，并结合 <code>gcd</code>、<code>lcm</code> 与素数判定进行数值分析。</p>
 <div class="pg-embed" data-lesson="bao-cao-so"></div>
-<p>你会看到： <code>北方: 240</code>, <code>总计：520</code>, <code>97 是素数吗？true</code>.</p>
-<p><a href="../playground?lesson=bao-cao-so">在本练习场运行本课</a></p>
+<p>预期输出： <code>北方: 240</code>, <code>总计：520</code>, <code>97 是素数吗？true</code>.</p>
+<p><a href="../playground?lesson=bao-cao-so">在练习场运行本课</a></p>
+
 <h2>第12课 - 内存 TSV 报告（级别 4/5）</h2>
-<p>从字符串读取 TSV、按地区汇总收入，再写回 TSV。</p>
+<p><strong>学习要点：</strong>从字符串中读取 TSV 数据，按地区汇总收入，并将结果写回 TSV 格式。</p>
 <div class="pg-embed" data-lesson="tsv-report"></div>
-<p>你会看到： <code>北方	150</code>, <code>南方	95</code>.</p>
-<p><a href="../playground?lesson=tsv-report">在本练习场运行本课</a></p>
+<p>预期输出： <code>北方	150</code>, <code>南方	95</code>.</p>
+<p><a href="../playground?lesson=tsv-report">在练习场运行本课</a></p>
+
 <h2>第13课 - 日志分析（级别 4/5）</h2>
-<p>用正则解析日志行，统计日志级别，汇总时长与错误。</p>
+<p><strong>学习要点：</strong>使用正则表达式解析日志行，统计日志级别分布，并汇总时长与错误数量。</p>
 <div class="pg-embed" data-lesson="log-analyzer"></div>
-<p>你会看到： <code>行数=5 错误=2 总毫秒=145</code>, <code>INFO=3</code>.</p>
-<p><a href="../playground?lesson=log-analyzer">在本练习场运行本课</a></p>
+<p>预期输出： <code>行数=5 错误=2 总毫秒=145</code>, <code>INFO=3</code>.</p>
+<p><a href="../playground?lesson=log-analyzer">在练习场运行本课</a></p>
+
 <h2>第14课 - TOML 与 JSON 配置（级别 4/5）</h2>
-<p>读取基础 TOML 配置，叠加 JSON 合并补丁，打印合并后的配置。</p>
+<p><strong>学习要点：</strong>读取基础 TOML 配置，应用 JSON 合并补丁，并输出合并后的配置结果。</p>
 <div class="pg-embed" data-lesson="toml-config"></div>
-<p>你会看到： <code>port=9090</code>, <code>tls=true</code>.</p>
-<p><a href="../playground?lesson=toml-config">在本练习场运行本课</a></p>
+<p>预期输出： <code>port=9090</code>, <code>tls=true</code>.</p>
+<p><a href="../playground?lesson=toml-config">在练习场运行本课</a></p>
+
 <h2>第15课 - 班级报告（综合）（级别 5/5）</h2>
-<p>综合 Student 记录、可选成绩与错误结果，生成带等级的报告。</p>
+<p><strong>学习要点：</strong>综合运用 <code>Student</code> 记录、可选成绩与错误结果，生成带等级的结构化报告。</p>
 <div class="pg-embed" data-lesson="bao-cao-lop"></div>
-<p>你会看到： <code>小安：9 分（优秀）</code>, <code>小明：8 分（良好）</code>.</p>
-<p><a href="../playground?lesson=bao-cao-lop">在本练习场运行本课</a></p>
+<p>预期输出： <code>小安：9 分（优秀）</code>, <code>小明：8 分（良好）</code>.</p>
+<p><a href="../playground?lesson=bao-cao-lop">在练习场运行本课</a></p>
+
 <h2>第16课 - 记录与 with 更新（级别 3/5）</h2>
-<p>定义三字段记录、用 {...} 构造值、用函数合计价格，并用 with 更新。</p>
+<p><strong>学习要点：</strong>定义三字段记录，使用 <code>{...}</code> 构造值，通过函数计算合计价格，并使用 <code>with</code> 生成更新后的新值。</p>
 <div class="pg-embed" data-lesson="ban-ghi-with"></div>
-<p>你会看到： <code>T恤衫: 120 x 3 = 360</code>, <code>T恤衫: 120 x 5 = 600</code>, <code>原对象还有 3 件</code>.</p>
-<p><a href="../playground?lesson=ban-ghi-with">在本练习场运行本课</a></p>
+<p>预期输出： <code>T恤衫: 120 x 3 = 360</code>, <code>T恤衫: 120 x 5 = 600</code>, <code>原对象还有 3 件</code>.</p>
+<p><a href="../playground?lesson=ban-ghi-with">在练习场运行本课</a></p>
+
 <h2>第17课 - 用 Result 受控报错（级别 3/5）</h2>
-<p>用 Result[T, E] 返回 Ok 或 Err 而不崩溃。本课演示 match 驱动的处理。</p>
+<p><strong>学习要点：</strong>使用 <code>Result[T, E]</code> 表达成功与失败两类结果（<code>Ok</code>/<code>Err</code>），并通过 <code>match</code> 进行受控处理。</p>
 <div class="pg-embed" data-lesson="ket-qua-result"></div>
-<p>你会看到： <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = 不能除以 0（分子 = 7）</code>.</p>
-<p><a href="../playground?lesson=ket-qua-result">在本练习场运行本课</a></p>
+<p>预期输出： <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = 不能除以 0（分子 = 7）</code>.</p>
+<p><a href="../playground?lesson=ket-qua-result">在练习场运行本课</a></p>
+
 <h2>第18课 - 枚举与条件 match（级别 4/5）</h2>
-<p>定义带数据变体的 enum（一个变体含两个字段），用 match 计算面积。</p>
+<p><strong>学习要点：</strong>定义带数据变体的枚举（其中一个变体包含两个字段），并使用 <code>match</code> 根据变体计算面积或分类结果。</p>
 <div class="pg-embed" data-lesson="enum-match"></div>
-<p>你会看到： <code>12.56</code>, <code>大圆 (r=20)</code>, <code>正方形 4 x 4</code>, <code>空</code>.</p>
-<p><a href="../playground?lesson=enum-match">在本练习场运行本课</a></p>
+<p>预期输出： <code>12.56</code>, <code>大圆 (r=20)</code>, <code>正方形 4 x 4</code>, <code>空</code>.</p>
+<p><a href="../playground?lesson=enum-match">在练习场运行本课</a></p>
+
 <h2>第19课 - 闭包与高阶函数（级别 4/5）</h2>
-<p>Lambda 捕获外层变量，并可作为函数值传入 map/filter/reduce。本例对列表求和、用集合去重。</p>
+<p><strong>学习要点：</strong>理解 lambda 对外层变量的捕获，以及函数值作为参数传入 <code>map</code>/<code>filter</code>/<code>reduce</code> 的用法；示例同时展示求和与集合去重后的频次统计。</p>
 <div class="pg-embed" data-lesson="closure-ham-bac-cao"></div>
-<p>你会看到： <code>乘以 factor=3：[3, 6, 9, 12, 15, 18]</code>, <code>总计（reduce + lambda）：21</code>, <code>频次 小安=3，小平=2，小芝=1</code>.</p>
-<p><a href="../playground?lesson=closure-ham-bac-cao">在本练习场运行本课</a></p>
+<p>预期输出： <code>乘以 factor=3：[3, 6, 9, 12, 15, 18]</code>, <code>总计（reduce + lambda）：21</code>, <code>频次 小安=3，小平=2，小芝=1</code>.</p>
+<p><a href="../playground?lesson=closure-ham-bac-cao">在练习场运行本课</a></p>
+
 <h2>第20课 - 用 spawn/await 异步（级别 4/5）</h2>
-<p>用 spawn 创建任务、用 await 等待，值在任务间流动。本例文件本身逐步讲解。</p>
+<p><strong>学习要点：</strong>使用 <code>spawn</code> 创建任务、使用 <code>await</code> 等待任务完成，并观察值在任务之间的传递过程。</p>
 <div class="pg-embed" data-lesson="bat-dong-bo-async"></div>
-<p>你会看到： <code>已创建 2 个任务</code>, <code>t1 结果 = 10</code>, <code>总计 = 30</code>.</p>
-<p><a href="../playground?lesson=bat-dong-bo-async">在本练习场运行本课</a></p>
+<p>预期输出： <code>已创建 2 个任务</code>, <code>t1 结果 = 10</code>, <code>总计 = 30</code>.</p>
+<p><a href="../playground?lesson=bat-dong-bo-async">在练习场运行本课</a></p>
+
 <h2>第21课 - Trait 与 impl（级别 5/5）</h2>
-<p>声明一个单方法 trait；两个不同类型通过 impl Trait for Type 实现它，并都派生 Show。</p>
+<p><strong>学习要点：</strong>声明单方法 trait；为两个不同类型通过 <code>impl Trait for Type</code> 实现该 trait，并结合派生 <code>Show</code> 观察行为。</p>
 <div class="pg-embed" data-lesson="trait-impl"></div>
-<p>你会看到： <code>小安 得了 9 分</code>, <code>小兰 教授 数学</code>, <code>学生：小安 得了 9 分</code>.</p>
-<p><a href="../playground?lesson=trait-impl">在本练习场运行本课</a></p>
+<p>预期输出： <code>小安 得了 9 分</code>, <code>小兰 教授 数学</code>, <code>学生：小安 得了 9 分</code>.</p>
+<p><a href="../playground?lesson=trait-impl">在练习场运行本课</a></p>
+
 <h2>第22课 - 用 dyn Trait 做动态分发（级别 5/5）</h2>
-<p><code>list[dyn Showable]</code>同时装学生和老师：循环无需区分具体类型就能统一调用 <code>render()</code>，一个接收 <code>dyn Showable</code> 的函数取代了每种类型一个函数的做法。</p>
+<p><strong>学习要点：</strong>理解 <code>list[dyn Showable]</code> 如何同时容纳不同具体类型；在循环中统一调用 <code>render()</code>，并通过接收 <code>dyn Showable</code> 的函数实现动态分发。</p>
 <div class="pg-embed" data-lesson="dyn-trait"></div>
-<p>你会看到： <code>小安 得了 9 分</code>, <code>小兰 教授 数学</code>, <code>介绍：小安 得了 9 分</code>, <code>小组人数：2</code>.</p>
-<p><a href="../playground?lesson=dyn-trait">在本练习场运行本课</a></p>
+<p>预期输出： <code>小安 得了 9 分</code>, <code>小兰 教授 数学</code>, <code>介绍：小安 得了 9 分</code>, <code>小组人数：2</code>.</p>
+<p><a href="../playground?lesson=dyn-trait">在练习场运行本课</a></p>
+
 <h2>第23课 - chan 通道（级别 5/5）</h2>
-<p><code>produce</code> 任务通过 <code>chan[int](4)</code> 通道发送三个值后调用 <code>close()</code>；主程序用 <code>recv()</code> 按 FIFO 接收并累加，直到收到 <code>None</code>。</p>
+<p><strong>学习要点：</strong>理解生产者任务通过 <code>chan[int](4)</code> 发送值并调用 <code>close()</code> 的过程；主程序使用 <code>recv()</code> 按 FIFO 顺序接收，直到得到 <code>None</code>。</p>
 <div class="pg-embed" data-lesson="kenh-chan"></div>
-<p>你会看到： <code>收到 10</code>, <code>共收到 3 个值，总计 = 60</code>.</p>
-<p><a href="../playground?lesson=kenh-chan">在本练习场运行本课</a></p>
+<p>预期输出： <code>收到 10</code>, <code>共收到 3 个值，总计 = 60</code>.</p>
+<p><a href="../playground?lesson=kenh-chan">在练习场运行本课</a></p>
+
+<h2>自我检验</h2>
+<ul>
+  <li>能否在不参照示例的情况下，编写一个使用 <code>var</code>/<code>let</code>/<code>const</code> 与范围循环的小程序，并解释其输出？</li>
+  <li>能否定义记录与枚举，并使用 <code>match</code> 正确处理不同变体？</li>
+  <li>能否说明 <code>Result[T, E]</code> 中 <code>Ok</code>/<code>Err</code> 的语义，以及 <code>spawn</code>/<code>await</code> 与 <code>chan</code> 分别适用于何种并发场景？</li>
+  <li>能否仅根据每节给出的“预期输出”判断程序是否正确执行，并定位偏差来源？</li>
+</ul>
 <hr>
 </main>
 <script type="module" src="../../playground.js"></script>
