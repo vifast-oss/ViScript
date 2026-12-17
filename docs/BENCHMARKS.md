@@ -1,9 +1,14 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Benchmark so sánh ViScript / Python 3 / Rust
 
-Tài liệu này ghi lại kết quả đo **thực tế** của bộ 12 bài benchmark so sánh đa ngôn ngữ tại `test/bench/compare/` (11 bài lịch sử + `map_build` từ `ST-709`). Số liệu được sinh tự động bằng `bin/vis-bench-compare` và lưu bản thô ngoài repo (xem mục Tái lập).
+## Phạm vi và phương pháp
 
-> Ghi chú công bằng: đây là benchmark vi mô (micro-benchmark) trên 12 bài được chọn để bao phủ các mẫu phổ biến (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256). Nó **không** đại diện cho mọi workload; kết quả phụ thuộc máy, phiên bản công cụ và cách triển khai từng bài.
+Tài liệu này ghi lại kết quả đo **thực tế** của bộ 12 micro-benchmark đa ngôn ngữ tại `test/bench/compare/` (11 bài lịch sử + `map_build` từ `ST-709`). Số liệu được sinh bằng `bin/vis-bench-compare` và lưu bản thô ngoài kho mã nguồn (xem mục "Tái lập").
+
+Nguyên tắc diễn giải:
+- Đây là micro-benchmark (vòng lặp số học, đệ quy, mảng/sàng, map, set, sort, chuỗi UTF-8, stream, JSON, SHA-256), **không** đại diện cho mọi workload.
+- Kết quả phụ thuộc máy, phiên bản công cụ, cấu hình build và cách triển khai từng bài.
+- Các khối số liệu dưới đây là ảnh chụp lịch sử theo từng mốc đo; cần đọc kèm phiên bản/mốc commit/điều kiện máy ghi trong từng khối. Tệp này chưa có ảnh chụp benchmark mới gắn riêng với nhãn phát hành `v0.8.0`.
 
 ## Đo lại sau Sóng 150 — 11 bài, `runs=5` (2026-12-12)
 

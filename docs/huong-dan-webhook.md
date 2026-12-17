@@ -1,9 +1,24 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hướng dẫn: webhook nhận JSON + kiểm timestamp
+# Hướng dẫn: webhook nhận JSON và kiểm tra dấu thời gian
 
-Bài này dựng một webhook nhỏ nhưng đủ thật: `GET /health` cho healthcheck, `POST /hook` nhận JSON
-có trường `ts` dạng `YYYY-MM-DD HH:MM:SS` (UTC), trả JSON kèm mili-giây đã đổi. Dùng
-`http.serve_once` để chạy một kết nối rồi thoát (dễ thử); đổi sang `http.serve` khi triển khai.
+## Mục tiêu
+
+Tài liệu này hướng dẫn xây dựng một webhook tối thiểu nhưng đầy đủ về mặt kỹ thuật: `GET /health` cho healthcheck, `POST /hook` nhận JSON có trường `ts` dạng `YYYY-MM-DD HH:MM:SS` (UTC), và trả JSON kèm giá trị mili-giây đã chuyển đổi.
+
+## Phạm vi và giả định
+
+- Ví dụ dùng `http.serve_once` để phục vụ một kết nối rồi thoát (phù hợp thử nghiệm); khi triển khai có thể chuyển sang `http.serve`.
+- Dữ liệu đầu vào được kiểm tra ở mức cú pháp/kiểu và định dạng thời gian; xác thực chữ ký HMAC và idempotency được trình bày ở các hướng dẫn liên quan.
+- Môi trường mục tiêu: ViScript `v0.8.0` (`std/http`, `std/json`, `std/time`, `std/str`, `std/map`).
+
+## Điều kiện tiên quyết
+
+- Đã cài `vis`/`visup` (xem [getting-started](getting-started.md)).
+- Có công cụ `curl` để gửi yêu cầu thử nghiệm.
+
+## Tài liệu liên quan
+
+[`xu-ly-http.md`](xu-ly-http.md) §8 (server + giới hạn), [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md) §2 (`time.parse_with`), [`xu-ly-du-an.md`](xu-ly-du-an.md) (`vis new`), [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md), [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md), [`huong-dan-webhook-hmac.md`](huong-dan-webhook-hmac.md).
 
 Liên quan: [`xu-ly-http.md`](xu-ly-http.md) §8 (server + trần), [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md)
 §2 (`time.parse_with`), [`xu-ly-du-an.md`](xu-ly-du-an.md) (`vis new`), [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md),
