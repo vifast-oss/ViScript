@@ -847,3 +847,104 @@ fn raw_trap_sites(t: &str) -> Vec<(usize, &'static str)> {
     }
     out
 }
+
+/// **ST-1254** — bản dịch en/ja/zh/ko của catalog Tier-1 không được lọt ký tự/định danh
+/// tiếng Việt có dấu (placeholder `mặc_định`, `--tên`, `giá_trị`, `fn tên(...)`…).
+#[test]
+fn st1254_catalog_khong_lot_tieng_viet_sang_ngu_khac() {
+    fn co_dau_tieng_viet(c: char) -> bool {
+        let lc = c.to_lowercase().next().unwrap_or(c);
+        matches!(
+            lc,
+            'à' | 'á'
+                | 'ả'
+                | 'ã'
+                | 'ạ'
+                | 'ă'
+                | 'ằ'
+                | 'ắ'
+                | 'ẳ'
+                | 'ẵ'
+                | 'ặ'
+                | 'â'
+                | 'ầ'
+                | 'ấ'
+                | 'ẩ'
+                | 'ẫ'
+                | 'ậ'
+                | 'è'
+                | 'é'
+                | 'ẻ'
+                | 'ẽ'
+                | 'ẹ'
+                | 'ê'
+                | 'ề'
+                | 'ế'
+                | 'ể'
+                | 'ễ'
+                | 'ệ'
+                | 'ì'
+                | 'í'
+                | 'ỉ'
+                | 'ĩ'
+                | 'ị'
+                | 'ò'
+                | 'ó'
+                | 'ỏ'
+                | 'õ'
+                | 'ọ'
+                | 'ô'
+                | 'ồ'
+                | 'ố'
+                | 'ổ'
+                | 'ỗ'
+                | 'ộ'
+                | 'ơ'
+                | 'ờ'
+                | 'ớ'
+                | 'ở'
+                | 'ỡ'
+                | 'ợ'
+                | 'ù'
+                | 'ú'
+                | 'ủ'
+                | 'ũ'
+                | 'ụ'
+                | 'ư'
+                | 'ừ'
+                | 'ứ'
+                | 'ử'
+                | 'ữ'
+                | 'ự'
+                | 'ỳ'
+                | 'ý'
+                | 'ỷ'
+                | 'ỹ'
+                | 'ỵ'
+                | 'đ'
+        )
+    }
+    let args = vec![
+        "X".to_string(),
+        "Y".to_string(),
+        "Z".to_string(),
+        "W".to_string(),
+        "V".to_string(),
+    ];
+    for k in vis_diag::catalog_keys() {
+        let id = vis_diag::catalog_id(k).expect("catalog_id");
+        for lang in [
+            vis_diag::Lang::En,
+            vis_diag::Lang::Ja,
+            vis_diag::Lang::Zh,
+            vis_diag::Lang::Ko,
+        ] {
+            let s = vis_diag::render_msg(vis_diag::MsgId::Catalog(id), &args, lang, "FB");
+            let bad: String = s.chars().filter(|c| co_dau_tieng_viet(*c)).collect();
+            assert!(
+                bad.is_empty(),
+                "{k} {lang:?}: lọt ký tự tiếng Việt `{bad}` trong `{s}`"
+            );
+        }
+    }
+}
