@@ -55,123 +55,160 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>ツアーで学ぶ - 今すぐ実行できる23レッスン</h1>
-<p>ツアーは学習順の23レッスンです。各レッスンは新しい概念を1〜2つ加え、前のレッスンの概念を再利用します。<strong>このレッスンをプレイグラウンドで実行</strong>を押すと、レッスンの正確なソースがエディタに読み込まれ、その場で実行できます - インストール不要です。エラーが出た場合は<strong>よくあるエラー</strong>を見てください。</p>
-<p>各レッスンの下の期待出力は、そのレッスンが表示すべき文字列です。stdoutペインにそれらが見えればレッスンは正しく実行されています。</p>
+<p>本ツアーは、ViScript 0.8.0 の主要な言語機能を段階的に学習するための 23 レッスンで構成されています。各レッスンは 1〜2 個の新しい概念を導入し、前のレッスンで扱った概念を再利用します。すべての例はブラウザ上のプレイグラウンドでそのまま実行でき、ローカル環境のインストールは不要です。</p>
+
+<section aria-labelledby="tour-howto">
+<h2 id="tour-howto">学習の進め方</h2>
+<dl>
+  <dt>学習目標</dt>
+  <dd>基本構文、データ構造、Unicode 文字列処理、エラー処理、非同期処理、trait による抽象化までを、実行可能な小例を通して理解する。</dd>
+  <dt>進め方</dt>
+  <dd>レッスンは依存関係を考慮した順序で配置されています。初学者は先頭から順に進めることを推奨します。既習の内容がある場合は、各見出しに示したレベル（1/5〜5/5）を目安に選択しても構いません。</dd>
+  <dt>実行方法</dt>
+  <dd>各レッスンの <strong>このレッスンをプレイグラウンドで実行</strong> を選ぶと、当該レッスンのソースコードがエディタに読み込まれます。コードを編集して再実行することで、挙動の変化を確認できます。</dd>
+  <dt>自己検証</dt>
+  <dd>各レッスン末尾の「期待される出力」は、実行時に stdout に表示されるべき内容です。出力が一致すれば当該レッスンの到達目標を満たしています。不一致やエラーが生じた場合は <a href="./common-errors">よくあるエラー</a> を参照してください。</dd>
+</dl>
+</section>
+
 <h2>レッスン1 - こんにちは（レベル 1/5）</h2>
-<p>printで最初の1行を表示します。</p>
+<p>目的：標準出力関数 <code>print</code> を用いて、1 行の文字列を表示する最小例を確認します。</p>
 <div class="pg-embed" data-lesson="xin-chao"></div>
-<p>表示されます: <code>こんにちは、ViScript！</code>.</p>
+<p>期待される出力: <code>こんにちは、ViScript！</code>.</p>
 <p><a href="../playground?lesson=xin-chao">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン2 - 変更可能な変数：var、const、範囲ループ（レベル 1/5）</h2>
-<p><code>var</code>は再代入できますが<code>let</code>はできません。<code>const</code>は型付きの定数です。<code>for i in 0..4</code>は0から3まで（4を含まない）で、<code>0..=3</code>は3も含みます。</p>
+<p>目的：可変束縛 <code>var</code> と不変束縛 <code>let</code> の違い、型付き定数 <code>const</code>、および範囲ループ <code>for</code> を確認します。<code>0..4</code> は終端 4 を含まず、<code>0..=3</code> は 3 を含みます。</p>
 <div class="pg-embed" data-lesson="var-vong-lap"></div>
-<p>表示されます: <code>0..4 の合計: 6</code>, <code>0..=3 の合計: 6</code>, <code>カウントダウン: 3</code>, <code>送料: 30000</code>.</p>
+<p>期待される出力: <code>0..4 の合計: 6</code>, <code>0..=3 の合計: 6</code>, <code>カウントダウン: 3</code>, <code>送料: 30000</code>.</p>
 <p><a href="../playground?lesson=var-vong-lap">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン3 - 単位付き数値（レベル 1/5）</h2>
-<p>単位付き数値を探ります：容量と時間の加算でも正しい結果が得られます。</p>
+<p>目的：単位付き数値リテラルの基本例を示します。容量や時間の値は、対応する単位を保ったまま加算できます。</p>
 <div class="pg-embed" data-lesson="don-vi"></div>
-<p>表示されます: <code>2.02kb</code>, <code>2h30m</code>.</p>
+<p>期待される出力: <code>2.02kb</code>, <code>2h30m</code>.</p>
 <p><a href="../playground?lesson=don-vi">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン4 - Unicode テキスト（レベル 2/5）</h2>
-<p>文字列は Unicode です。アクセント付きや非ラテン文字も安全に表示できます。識別子は英語のままです。</p>
+<p>目的：文字列が Unicode を扱えることを確認します。非ラテン文字を含む文字列も安全に表示できます。なお、本例では識別子は英語のままです。</p>
 <div class="pg-embed" data-lesson="ten-tieng-viet"></div>
-<p>表示されます: <code>こんにちは、さくら！</code>, <code>都市: 東京</code>.</p>
+<p>期待される出力: <code>こんにちは、さくら！</code>, <code>都市: 東京</code>.</p>
 <p><a href="../playground?lesson=ten-tieng-viet">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン5 - キーボード入力を読む（レベル 2/5）</h2>
-<p>io.eprintでプロンプトを出し、io.read_lineで1行を読みます。</p>
+<p>目的：<code>io.eprint</code> でプロンプトを出力し、<code>io.read_line</code> で 1 行の入力を読み取る基本的な入出力を確認します。</p>
 <div class="pg-embed" data-lesson="nhap-ban-phim"></div>
-<p>表示されます: 入力欄が空のときは <code>こんにちは、あなた！</code>。プレイグラウンドの入力欄に <code>ゆき</code> と <code>25</code> を入れると、結果は <code>こんにちは、ゆき！</code> と <code>年齢: 25</code> になります。</p>
+<p>期待される出力: 入力欄が空のときは <code>こんにちは、あなた！</code>。プレイグラウンドの入力欄に <code>ゆき</code> と <code>25</code> を入れると、結果は <code>こんにちは、ゆき！</code> と <code>年齢: 25</code> になります。</p>
 <p><a href="../playground?lesson=nhap-ban-phim">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン6 - 最初の関数（レベル 2/5）</h2>
-<p>型が明確な関数を定義し、挨拶や二乗に使います。</p>
+<p>目的：引数と戻り値の型を明示した関数を定義し、文字列整形と数値計算に利用します。</p>
 <div class="pg-embed" data-lesson="ham"></div>
-<p>表示されます: <code>こんにちは ゆきさん、またね！</code>, <code>49</code>.</p>
+<p>期待される出力: <code>こんにちは ゆきさん、またね！</code>, <code>49</code>.</p>
 <p><a href="../playground?lesson=ham">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン7 - リストと変換（レベル 2/5）</h2>
-<p>map、filter、sumで数値リストを変換して畳み込みます。</p>
+<p>目的：<code>map</code>、<code>filter</code>、<code>sum</code> を用いて、リストの変換・選択・集計を行います。</p>
 <div class="pg-embed" data-lesson="danh-sach"></div>
-<p>表示されます: <code>[2, 4, 6, 8]</code>, <code>10</code>, <code>Some(1)</code>, <code>None</code>.</p>
+<p>期待される出力: <code>[2, 4, 6, 8]</code>, <code>10</code>, <code>Some(1)</code>, <code>None</code>.</p>
 <p><a href="../playground?lesson=danh-sach">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン8 - Unicode文字列（レベル 2/5）</h2>
-<p>文字列をUnicode文字に分割し、逆転させて回文か判定します。</p>
+<p>目的：文字列を Unicode 文字単位で扱い、反転と回文判定を行う例を確認します。</p>
 <div class="pg-embed" data-lesson="chuoi-unicode"></div>
-<p>表示されます: <code>tpircSiV</code>, <code>madam は回文=true</code>.</p>
+<p>期待される出力: <code>tpircSiV</code>, <code>madam は回文=true</code>.</p>
 <p><a href="../playground?lesson=chuoi-unicode">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン9 - リストとmapの集計（レベル 3/5）</h2>
-<p>reduceで合計し、降順に並べ、地域コードmapを反転します。</p>
+<p>目的：<code>reduce</code> による集計、降順ソート、map のキーと値の反転を組み合わせた処理を確認します。</p>
 <div class="pg-embed" data-lesson="tong-hop"></div>
-<p>表示されます: <code>合計: 305</code>, <code>コードを逆転: {1: 北, 2: 南, 3: 中央}</code>.</p>
+<p>期待される出力: <code>合計: 305</code>, <code>コードを逆転: {1: 北, 2: 南, 3: 中央}</code>.</p>
 <p><a href="../playground?lesson=tong-hop">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン10 - バージョン検証（レベル 3/5）</h2>
-<p>最小バージョンと比較し、合格・旧い・不正に分類します。</p>
+<p>目的：バージョン文字列を最小要件と比較し、合格・旧い・不正の各ケースを分類します。</p>
 <div class="pg-embed" data-lesson="version-gate"></div>
-<p>表示されます: <code>1.10.0-rc.1 合格</code>, <code>01.0.0 無効</code>, <code>ビルドメタデータは無視されます: 0</code>.</p>
+<p>期待される出力: <code>1.10.0-rc.1 合格</code>, <code>01.0.0 無効</code>, <code>ビルドメタデータは無視されます: 0</code>.</p>
 <p><a href="../playground?lesson=version-gate">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン11 - 売上レポート（レベル 3/5）</h2>
-<p>地域ごとに売上を集計し、頻度を数え、gcd・lcm・素数判定を使います。</p>
+<p>目的：地域別売上の集計、頻度の計数、<code>gcd</code>・<code>lcm</code>・素数判定などの数値処理を確認します。</p>
 <div class="pg-embed" data-lesson="bao-cao-so"></div>
-<p>表示されます: <code>北: 240</code>, <code>合計: 520</code>, <code>97 は素数？ true</code>.</p>
+<p>期待される出力: <code>北: 240</code>, <code>合計: 520</code>, <code>97 は素数？ true</code>.</p>
 <p><a href="../playground?lesson=bao-cao-so">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン12 - メモリ内TSVレポート（レベル 4/5）</h2>
-<p>文字列からTSVを読み、地域別に収益を合計してTSVで書き戻します。</p>
+<p>目的：文字列として与えた TSV を読み取り、地域別に収益を集計して TSV 形式で出力します。</p>
 <div class="pg-embed" data-lesson="tsv-report"></div>
-<p>表示されます: <code>北	150</code>, <code>南	95</code>.</p>
+<p>期待される出力: <code>北	150</code>, <code>南	95</code>.</p>
 <p><a href="../playground?lesson=tsv-report">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン13 - ログ解析（レベル 4/5）</h2>
-<p>正規表現でログ行を解析し、レベルを数え、時間とエラーを合計します。</p>
+<p>目的：正規表現を用いてログ行を解析し、レベル別件数・経過時間・エラー数を集計します。</p>
 <div class="pg-embed" data-lesson="log-analyzer"></div>
-<p>表示されます: <code>行数=5 エラー数=2 合計ms=145</code>, <code>INFO=3</code>.</p>
+<p>期待される出力: <code>行数=5 エラー数=2 合計ms=145</code>, <code>INFO=3</code>.</p>
 <p><a href="../playground?lesson=log-analyzer">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン14 - TOMLとJSONの設定（レベル 4/5）</h2>
-<p>ベースのTOML設定を読み、JSONマージ・パッチを重ね、統合済み設定を表示します。</p>
+<p>目的：TOML 形式の基底設定を読み込み、JSON マージおよびパッチを適用した結果を確認します。</p>
 <div class="pg-embed" data-lesson="toml-config"></div>
-<p>表示されます: <code>port=9090</code>, <code>tls=true</code>.</p>
+<p>期待される出力: <code>port=9090</code>, <code>tls=true</code>.</p>
 <p><a href="../playground?lesson=toml-config">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン15 - 学級レポート（総合）（レベル 5/5）</h2>
-<p>Studentレコード、オプショナルな点数、エラー結果を総合して成績付きレポートを作ります。</p>
+<p>目的：レコード、オプショナル値、エラー結果を組み合わせて、成績付きレポートを生成する総合例を確認します。</p>
 <div class="pg-embed" data-lesson="bao-cao-lop"></div>
-<p>表示されます: <code>あおい: 9 点 (優)</code>, <code>めぐみ: 8 点 (良)</code>.</p>
+<p>期待される出力: <code>あおい: 9 点 (優)</code>, <code>めぐみ: 8 点 (良)</code>.</p>
 <p><a href="../playground?lesson=bao-cao-lop">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン16 - レコードとwith更新（レベル 3/5）</h2>
-<p>3フィールドのレコードを定義し、{...}で値を作り、関数で合計し、withで更新します。</p>
+<p>目的：3 フィールドのレコードを定義し、値の構築、関数への受け渡し、<code>with</code> による更新（元の値を保持したまま新しい値を作る）を確認します。</p>
 <div class="pg-embed" data-lesson="ban-ghi-with"></div>
-<p>表示されます: <code>Tシャツ: 120 x 3 = 360</code>, <code>Tシャツ: 120 x 5 = 600</code>, <code>元のレコードはまだ 3 個</code>.</p>
+<p>期待される出力: <code>Tシャツ: 120 x 3 = 360</code>, <code>Tシャツ: 120 x 5 = 600</code>, <code>元のレコードはまだ 3 個</code>.</p>
 <p><a href="../playground?lesson=ban-ghi-with">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン17 - Resultによる制御されたエラー（レベル 3/5）</h2>
-<p>Result[T, E]でOk/Errを返し、プログラムを落とさずに処理します。</p>
+<p>目的：<code>Result[T, E]</code> を用いて成功（<code>Ok</code>）と失敗（<code>Err</code>）を明示的に表現し、プログラムを停止させずに分岐処理します。</p>
 <div class="pg-embed" data-lesson="ket-qua-result"></div>
-<p>表示されます: <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = 0 では割れません（分子 = 7）</code>.</p>
+<p>期待される出力: <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = 0 では割れません（分子 = 7）</code>.</p>
 <p><a href="../playground?lesson=ket-qua-result">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン18 - Enumと条件分岐match（レベル 4/5）</h2>
-<p>データを持つvariantを持つenumを定義し、matchで面積を計算します。</p>
+<p>目的：データを保持する variant を持つ <code>enum</code> を定義し、<code>match</code> による分岐で値を処理します。</p>
 <div class="pg-embed" data-lesson="enum-match"></div>
-<p>表示されます: <code>12.56</code>, <code>大きな円 (r=20)</code>, <code>正方形 4 x 4</code>, <code>空</code>.</p>
+<p>期待される出力: <code>12.56</code>, <code>大きな円 (r=20)</code>, <code>正方形 4 x 4</code>, <code>空</code>.</p>
 <p><a href="../playground?lesson=enum-match">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン19 - クロージャと高階関数（レベル 4/5）</h2>
-<p>ラムダは外側の変数を捕捉し、map/filter/reduceに関数値として渡せます。</p>
+<p>目的：ラムダ（クロージャ）が外側の変数を捕捉できること、および関数値を <code>map</code> / <code>filter</code> / <code>reduce</code> に渡せることを確認します。</p>
 <div class="pg-embed" data-lesson="closure-ham-bac-cao"></div>
-<p>表示されます: <code>factor=3 を掛ける: [3, 6, 9, 12, 15, 18]</code>, <code>合計（reduce + lambda）: 21</code>, <code>頻度 あおい=3, ゆい=2, はな=1</code>.</p>
+<p>期待される出力: <code>factor=3 を掛ける: [3, 6, 9, 12, 15, 18]</code>, <code>合計（reduce + lambda）: 21</code>, <code>頻度 あおい=3, ゆい=2, はな=1</code>.</p>
 <p><a href="../playground?lesson=closure-ham-bac-cao">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン20 - spawn/awaitによる非同期（レベル 4/5）</h2>
-<p>spawnでタスクを作りawaitで待つと、値がタスクを流れます。</p>
+<p>目的：<code>spawn</code> でタスクを生成し、<code>await</code> で結果を受け取る非同期実行の基本形を確認します。</p>
 <div class="pg-embed" data-lesson="bat-dong-bo-async"></div>
-<p>表示されます: <code>2つのタスクを作成しました</code>, <code>t1 の結果 = 10</code>, <code>合計 = 30</code>.</p>
+<p>期待される出力: <code>2つのタスクを作成しました</code>, <code>t1 の結果 = 10</code>, <code>合計 = 30</code>.</p>
 <p><a href="../playground?lesson=bat-dong-bo-async">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン21 - Traitとimpl（レベル 5/5）</h2>
-<p>1メソッドのtraitを宣言し、2つの型がimpl Trait for Typeで実装し、Showをderiveします。</p>
+<p>目的：1 メソッドの <code>trait</code> を宣言し、2 つの型が <code>impl Trait for Type</code> で実装する例を確認します。<code>Show</code> の <code>derive</code> も併せて扱います。</p>
 <div class="pg-embed" data-lesson="trait-impl"></div>
-<p>表示されます: <code>あおい は 9 点</code>, <code>ゆい は 数学 を教えています</code>, <code>生徒: あおい は 9 点</code>.</p>
+<p>期待される出力: <code>あおい は 9 点</code>, <code>ゆい は 数学 を教えています</code>, <code>生徒: あおい は 9 点</code>.</p>
 <p><a href="../playground?lesson=trait-impl">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン22 - dyn Traitによる動的ディスパッチ（レベル 5/5）</h2>
-<p><code>list[dyn Showable]</code>には生徒と教師の両方が入り、具体的な型を気にせず<code>render()</code>を呼べます。<code>dyn Showable</code>を受け取る関数1つで、型ごとの関数2つを置き換えます。</p>
+<p>目的：<code>list[dyn Showable]</code> に異なる具体型（生徒と教師）を格納し、共通の <code>render()</code> を動的ディスパッチで呼び出します。<code>dyn Showable</code> を引数に取る 1 つの関数で、型ごとの個別関数を置き換えられる点を確認します。</p>
 <div class="pg-embed" data-lesson="dyn-trait"></div>
-<p>表示されます: <code>あおい は 9 点</code>, <code>ゆい は 数学 を教えています</code>, <code>紹介: あおい は 9 点</code>, <code>グループの人数: 2</code>.</p>
+<p>期待される出力: <code>あおい は 9 点</code>, <code>ゆい は 数学 を教えています</code>, <code>紹介: あおい は 9 点</code>, <code>グループの人数: 2</code>.</p>
 <p><a href="../playground?lesson=dyn-trait">このレッスンをプレイグラウンドで実行</a></p>
+
 <h2>レッスン23 - chanチャネル（レベル 5/5）</h2>
-<p><code>produce</code>タスクが<code>chan[int](4)</code>チャネルに3つの値を送って<code>close()</code>します。メインは<code>recv()</code>でFIFOに受け取り、<code>None</code>まで合計します。</p>
+<p>目的：<code>produce</code> タスクが <code>chan[int](4)</code> に 3 つの値を送信し、最後に <code>close()</code> します。メイン側は <code>recv()</code> で FIFO 順に受信し、<code>None</code> に到達するまで合計します。</p>
 <div class="pg-embed" data-lesson="kenh-chan"></div>
-<p>表示されます: <code>受け取り 10</code>, <code>3 件受け取り、合計 = 60</code>.</p>
+<p>期待される出力: <code>受け取り 10</code>, <code>3 件受け取り、合計 = 60</code>.</p>
 <p><a href="../playground?lesson=kenh-chan">このレッスンをプレイグラウンドで実行</a></p>
+
 <hr>
 </main>
 <script type="module" src="../../playground.js"></script>
