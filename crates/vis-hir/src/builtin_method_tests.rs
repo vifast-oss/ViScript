@@ -13,7 +13,7 @@ fn bang_khoa_song_anh() {
     );
     let mut id_seen = HashSet::new();
     let mut pair_seen = HashSet::new();
-    for m in METHODS {
+    for m in METHODS.iter() {
         assert!(id_seen.insert(m.id), "trùng id: {:?}", m.id);
         assert!(
             pair_seen.insert((m.recv, m.ten)),
