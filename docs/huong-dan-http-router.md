@@ -210,8 +210,7 @@ fn main():
 - **405 thiếu `Allow`**: client không biết cách sửa; luôn kèm danh sách method.
 - **Lộ bảng tuyến**: 404 cho path lạ, 405 chỉ cho path đã biết; đừng trả 405 + `Allow` cho mọi path.
 - **Body quá lớn**: runtime chặn 8 MiB (`413`); đừng đọc thêm bản sao.
-- **Một kết nối một lúc**: `http.serve` tuần tự, không TLS/keep-alive; đặt reverse proxy (Caddy/nginx)
-  và healthcheck như [`xu-ly-http.md`](xu-ly-http.md) §8.2.
+- **Mô hình đồng thời của handler**: `http.serve` phục vụ nhiều kết nối bằng event loop hợp tác và hỗ trợ keep-alive/chunked (HTTP/1.1), nhưng handler vẫn được thực thi tuần tự; không có TLS tích hợp. Với triển khai công khai, nên đặt reverse proxy (Caddy/nginx) để kết thúc TLS và healthcheck như [`xu-ly-http.md`](xu-ly-http.md) §8.2.
 - **Log chứa PII**: chỉ log method/path/status/ms; query có thể chứa token — cắt hoặc bỏ.
 
 ## 7. Bài tập

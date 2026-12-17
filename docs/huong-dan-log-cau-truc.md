@@ -84,7 +84,7 @@ VIS_LOG_FORMAT=json vis run --no-strict-caps main.vis 2>&1 >/dev/null \
 Mỗi dòng là **một** object JSON; `fields` luôn là object (rỗng nếu không có). `msg` có thể chứa
 dấu ngoặc/ký tự đặc biệt — JSON encoder tự thoát.
 
-## 4. Log trong job/servic
+## 4. Log trong job/service
 
 - **systemd**: log vào journal; xem `journalctl --user -u <unit> -f`, lọc bằng `-p warning`.
 - **cron**: chuyển stderr vào tệp `>> job.log 2>&1`; log một dòng/lượt để `grep`/`awk` đọc được.

@@ -1,19 +1,29 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ViScriptドキュメント（日本語）
+# ViScript ドキュメント（日本語）
 
-[ベトナム語ドキュメント](../README.md) · [English](../en/README.md) · **日本語** · [简体中文](../zh/README.md) · [한국어](../ko/README.md)
+[Tiếng Việt](../README.md) · [English](../en/README.md) · **日本語** · [简体中文](../zh/README.md) · [한국어](../ko/README.md)
 
-初めての方はこの順序で：
+## 対象範囲
 
-| 手順 | ドキュメント | 内容 |
+本ページは ViScript ドキュメントへの日本語の入口（索引）である。入門的な案内であり、規範仕様そのものではない。
+
+## 推奨される読書順
+
+| 手順 | 文書 | 目的 |
 |---|---|---|
-| 1 | [はじめに](getting-started.md) | `visup`でインストール、最初のプログラム、終了コード表 |
-| 2 | [構文ツアー](tour.md) | 変数、型、単位、`Option`/`Result`、`enum`/`match`、trait、並行処理 |
-| 3 | [CLIリファレンス](cli.md) | 全`vis`コマンドと`--lang`／ケーパビリティフラグ |
-| 4 | [標準ライブラリ概要](stdlib-overview.md) | 29モジュール／461関数の地図（`v0.8.0`、v0.7.0 は457） |
+| 1 | [はじめに](getting-started.md) | インストール、最初のプログラム、CLI 終了コードの規約。 |
+| 2 | [構文ツアー](tour.md) | 型、`Option`/`Result`、`enum`/`match`、trait、並行処理などの中核概念。 |
+| 3 | [CLI リファレンス](cli.md) | コマンド体系と主要フラグ。 |
+| 4 | [標準ライブラリ概要](stdlib-overview.md) | 標準ライブラリのモジュール一覧（`v0.8.0`、461 関数 / 29 モジュール）。 |
 
-インストールなしでブラウザでも試せます。[プレイグラウンド](https://viscript.vifast.org/ja/playground)は
-同じ言語をWebAssemblyで実行し、日本語の診断を表示します。
+## 規範参照
 
-規範的な仕様は[`../SPEC.md`](../SPEC.md)（および字句仕様[`../SPEC-lex.md`](../SPEC-lex.md)）です。
-これらのガイドは入門であり仕様ではありません。`v0.7.0` リリースでは29モジュール457関数に固定されました（前リリース`v0.6.0`は27モジュール420関数）。現行公開版 `v0.8.0`（2026-12-17）は 461 関数（`API-STD = 461`、29モジュール）です。
+- 言語仕様: [`../SPEC.md`](../SPEC.md)
+- 字句仕様: [`../SPEC-lex.md`](../SPEC-lex.md)
+- 互換性契約: [`../COMPATIBILITY.md`](../COMPATIBILITY.md)
+
+## 注記
+
+- 現在の文書化対象リリース: `v0.8.0`（2026-12-17）。`v0.7.0` は公開 stdlib API を 457 関数 / 29 モジュールで凍結し、`v0.8.0` は 461 / 29 を提供する。
+- [ブラウザ Playground](https://viscript.vifast.org/ja/playground) では、ローカルインストールなしで ViScript を WebAssembly 上で実行できる。
+- 完全な文書一覧（ベトナム語版が基準）は [`../README.md`](../README.md) を参照。

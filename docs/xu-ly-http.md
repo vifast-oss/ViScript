@@ -352,10 +352,8 @@ Vận hành:
 - **Log**: handler trap in một dòng ra stderr → `journalctl -u viscript-webhook -f`.
 - **Dừng**: `systemctl stop` gửi SIGTERM; `serve` chưa có shutdown mềm — request đang đọc bị cắt và
   proxy trả 502, nên stop lúc rảnh hoặc sau healthcheck.
-- **Giới hạn**: một kết nối một lúc; proxy nên đặt `proxy_read_timeout` ngắn và
-  `limit_conn`/rate-limit; body/header vượt trần đã bị 413/431 (proxy nên chặn sớm cùng ngưỡng).
-- **Không** mở cổng ViScript trực tiếp ra Internet: không TLS, không chống slowloris phân tán
-  (dù có timeout 5 s mỗi lần đọc và idle 20 s cho keep-alive).
+- **Giới hạn đồng thời**: event loop phục vụ nhiều kết nối, nhưng handler thực thi tuần tự; proxy nên đặt `proxy_read_timeout` ngắn và `limit_conn`/rate-limit. Body/header vượt trần đã bị 413/431 (proxy nên chặn sớm cùng ngưỡng).
+- **Không** mở cổng ViScript trực tiếp ra Internet: không TLS và không có cơ chế chống slowloris phân tán đầy đủ (dù có timeout đọc từng giai đoạn và idle keep-alive).
 - **Kiểm tra sức khoẻ**: `curl -fsS https://example.com/health` trong cron/uptime check.
 
 ### 8.3 Log và đo độ trễ: bọc handler
