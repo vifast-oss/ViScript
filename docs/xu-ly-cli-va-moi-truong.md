@@ -1,18 +1,25 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Xử lý CLI, môi trường và log thực hành
+# Xử lý dòng lệnh, môi trường và nhật ký trong ViScript
 
-`std.args`, `std.env`, `std.io`, `std.log`, `std.proc` là bộ công cụ cho script dòng lệnh.
-Trang này đi từ nhận đối số, đọc biến môi trường, I/O chuẩn, log tới chạy tiến trình con — kèm
-các bẫy về `stderr`, mã thoát và `cap[Proc]`. Lưu ý: `vis run x.vis -- a b` mới chuyển `a b`
-vào `main`.
+## Mục tiêu
 
-Bài đầu-cuối CLI + JSON (subcommand, `proc.exit`, kiểm thử shell):
-[`huong-dan-cli-todo.md`](huong-dan-cli-todo.md).
+Tài liệu này trình bày cách xây dựng chương trình dòng lệnh (CLI) bằng ViScript thông qua các mô-đun chuẩn `std.args`, `std.env`, `std.io`, `std.log` và `std.proc`. Nội dung tập trung vào việc tiếp nhận đối số, truy xuất biến môi trường, làm việc với luồng vào/ra chuẩn, ghi nhật ký và khởi chạy tiến trình con, kèm theo quy ước về mã thoát.
 
-## 1. Nhận đối số: `main(argv)` và `--`
+## Phạm vi
 
-Đối số sau `--` **đầu tiên** vào `main(argv: list[str])`, **không** kèm tên chương trình.
-Không có `args.get`/`args.all`; thô thì duyệt `argv`, có ràng buộc thì dùng `args.parse`.
+Tài liệu áp dụng cho ViScript v0.8.0. Các ví dụ sử dụng cú pháp và API của các mô-đun `std/*` nêu trên.
+
+Một số quy ước chung cần nắm trước:
+
+- Khi chạy bằng `vis run`, chỉ các token nằm sau dấu phân tách `--` đầu tiên mới được chuyển vào chương trình dưới dạng đối số. Ví dụ: `vis run x.vis -- a b` truyền `a b` vào `main`.
+- Các hàm ghi nhật ký và ghi lỗi chuẩn (`log.*`, `io.eprint`, `io.eprintln`) xuất ra **stderr**. Do đó, khi kiểm thử bằng cách chỉ đọc stdout, đầu ra này sẽ không xuất hiện.
+- Một số thao tác bị chặn trong ngữ cảnh `async` (khung bất đồng bộ): `io.read_stdin`, `io.read_line`, `proc.run`, `proc.run_with`, `proc.run_out`, `proc.run_with_out` trả `Err` dữ liệu thay vì thực hiện thao tác chặn.
+
+## Đối số, biến môi trường và đầu vào/ra
+
+### 1. Đối số dòng lệnh
+
+Hàm `main(argv: list[str])` nhận danh sách đối số nằm sau `--` đầu tiên. Danh sách này **không** bao gồm tên chương trình.
 
 ```python
 fn main(argv: list[str]):
@@ -23,13 +30,25 @@ fn main(argv: list[str]):
         i += 1
 ```
 
-Chạy: `vis run dem.vis -- An bạn` ⇒ `n=2`, `An`, `bạn`.
+Ví dụ chạy: `vis run dem.vis -- An bạn` cho kết quả `n=2`, sau đó là `An` và `bạn`.
 
-## 2. Phân tích tuỳ chọn: `args.parse`, `args.help`
+Khi cần phân tích tuỳ chọn có cấu trúc, nên dùng `args.parse` thay vì tự duyệt chuỗi thủ công.
 
-Spec dạng `"long|short:kind=default"` (`str`, `int`, `float`, `flag`); gọi
-`args.parse(argv, spec)` — **argv trước, spec sau**. Kết quả là `Json`, đọc bằng
-`json.get_path` (`values.<tên>`, `flags`, `positionals`). Tuỳ chọn lạ ⇒ `Err` dữ liệu.
+### 2. Phân tích tuỳ chọn với `std/args`
+
+Mỗi phần tử đặc tả (spec) có dạng `"long|short:kind=default"`.
+
+- `long`: tên dài, bắt đầu bằng chữ cái ASCII, chỉ gồm `[A-Za-z0-9_-]`.
+- `short`: tuỳ chọn, đúng một ký tự ASCII chữ hoặc số.
+- `kind`: một trong `flag`, `str`, `int`, `float`.
+- `default`: với `flag` chỉ nhận `true`/`false`; với `int`/`float` phải là giá trị số hợp lệ (số thực phải hữu hạn); với `str` nhận nguyên văn.
+
+Hàm `args.parse(argv, spec)` nhận **`argv` trước, `spec` sau**. Kết quả trả về là `Result[Json, Error]`:
+
+- Khi thành công, giá trị là một đối tượng JSON có ba trường: `positionals` (mảng chuỗi), `flags` (đối tượng tên → bool), `values` (đối tượng tên → số/chuỗi). Có thể đọc bằng `json.get_path` với đường dẫn như `values.mode` hoặc `flags.verbose`.
+- Khi gặp tuỳ chọn không hợp lệ, thiếu giá trị, hoặc spec sai, hàm trả `Err` dữ liệu (không gây trap).
+
+Hàm `args.help(program, spec)` trả chuỗi hướng dẫn được sinh theo đúng thứ tự `spec`.
 
 ```python
 use std/args
@@ -49,14 +68,28 @@ fn main(argv: list[str]):
         Err(e): print("lỗi: " + e.message)
 ```
 
-Chạy: `vis run demo.vis -- --mode fast -v in.txt` ⇒ `fast` + bảng trợ giúp; `--loi` ⇒
-``lỗi: tuỳ chọn không rõ `--loi` ``.
+Ví dụ chạy: `vis run demo.vis -- --mode fast -v in.txt` in ra `fast` và bảng trợ giúp. Trường hợp truyền `--loi` cho ra lỗi dữ liệu dạng ``lỗi: tuỳ chọn không rõ `--loi` ``.
 
-## 3. Biến môi trường: `env.*`
+Quy tắc phân tích đáng chú ý:
 
-`env.get` trả `str?`; `env.get_or` có mặc định; `env.require` trả `Result` và **`Err` dữ liệu**
-khi thiếu (không trap, trừ khi thiếu host). `env.vars` trả map đã sắp theo tên; biến không phải
-UTF-8 bị lọc. `env.parse("A=1\nB=2")` đọc dotenv từ chuỗi.
+- `--` (đứng riêng) dừng phân tích tuỳ chọn; mọi token sau đó, kể cả token bắt đầu bằng `-`, được xem là đối số vị trí.
+- Hỗ trợ dạng `--long`, `--long=value`, `--long value`, `-s`, `-sVALUE`, `-s value`, và gộp cờ ngắn như `-abc`.
+- Tuỳ chọn lặp lại: cờ giữ giá trị `true`; tuỳ chọn có giá trị lấy giá trị xuất hiện cuối cùng (last-wins).
+- Token có dạng số âm như `-5` hoặc `-1.5` (không khớp tên ngắn đã khai báo) được xem là đối số vị trí.
+- `--flag=...` là lỗi; thiếu giá trị cho tuỳ chọn có tham số cũng là lỗi.
+
+### 3. Biến môi trường với `std/env`
+
+Các hàm cơ bản:
+
+- `env.get(name) -> str?`: trả giá trị biến môi trường, hoặc `None` nếu biến không tồn tại hoặc giá trị không phải UTF-8.
+- `env.has(name) -> bool`: kiểm tra sự tồn tại của biến (phân biệt được trường hợp biến có nhưng không đọc được dưới dạng UTF-8).
+- `env.get_or(name, default) -> str`: trả giá trị biến hoặc giá trị mặc định.
+- `env.require(name) -> Result[str, Error]`: trả `Ok` khi có giá trị; trả `Err` dữ liệu khi thiếu biến. Hàm này không gây trap do thiếu biến (trừ trường hợp không có host môi trường).
+- `env.vars() -> map[str, str]`: trả toàn bộ biến môi trường dưới dạng ánh xạ, được sắp theo tên để kết quả tất định. Các biến có tên hoặc giá trị không phải UTF-8 bị bỏ qua.
+- `env.parse(text) -> Result[map[str, str], Error]`: phân tích chuỗi dạng dotenv (`A=1\nB=2`) theo quy tắc thuần (không truy cập host).
+- `env.os() -> str`, `env.arch() -> str`: trả thông tin nền tảng.
+- `env.home_dir() -> str?`, `env.temp_dir() -> Result[str, Error]`: trả thư mục nhà và thư mục tạm (phụ thuộc hệ thống).
 
 ```python
 use std/env
@@ -68,14 +101,18 @@ fn main():
         Err(e): print("lỗi: " + e.message)
 ```
 
-Chạy không đặt biến ⇒ `mặc định` + lỗi thiếu `VIS_DEMO`; `VIS_DEMO=chào vis run …` ⇒ hai dòng
-`chào`/`require=chào`.
+Khi chưa đặt biến, chương trình in `mặc định` và một thông báo lỗi thiếu `VIS_DEMO`. Khi chạy với `VIS_DEMO=chào`, cả hai dòng đều cho giá trị `chào`.
 
-## 4. I/O chuẩn và stderr: `io.*`
+Ghi chú về `env.parse`: hỗ trợ dòng trống, chú thích `#`, tiền tố `export `, giá trị có hoặc không có dấu ngoặc; giá trị trong dấu nháy đơn được giữ nguyên văn, giá trị trong dấu nháy kép hỗ trợ escape `\\`, `\"`, `\n`, `\r`, `\t`. Khoá trùng nhau được xử lý theo quy tắc last-wins.
 
-`io.eprint`/`eprintln` ghi **stderr thật** (không bị `vis` nuốt); `io.read_line` đọc một dòng
-(cắt `\r\n`, byte không phải UTF-8 ⇒ `Err`); `io.read_stdin` đọc tới EOF (EOF ⇒ `Ok("")`,
-UTF-8 lossy, trần 8 MiB). `io.is_tty` chỉ xét **stdout**.
+### 4. Đầu vào/ra chuẩn với `std/io`
+
+Các hàm chính:
+
+- `io.eprint(s) -> Result[(), Error]` và `io.eprintln(s) -> Result[(), Error]`: ghi ra stderr thật của tiến trình.
+- `io.is_tty() -> bool`: kiểm tra stdout có đang gắn với terminal hay không.
+- `io.read_line() -> Result[str, Error]`: đọc một dòng từ stdin, bỏ ký tự xuống dòng `\n` và `\r` cuối dòng. Nếu dữ liệu không phải UTF-8 hợp lệ, hàm trả `Err`. Mỗi dòng bị giới hạn kích thước 8 MiB.
+- `io.read_stdin() -> Result[str, Error]`: đọc toàn bộ stdin đến EOF. EOF cho kết quả `Ok("")`. Dữ liệu không phải UTF-8 được chuyển đổi theo chế độ lossy. Tổng kích thước bị giới hạn 8 MiB.
 
 ```python
 use std/io
@@ -88,16 +125,22 @@ fn main():
     print("tty={io.is_tty()}")
 ```
 
-Chạy: `printf 'An\n' | vis run chao.vis` ⇒ stdout `Chào An`/`tty=false`, stderr `Tên: `.
+Ví dụ: `printf 'An\n' | vis run chao.vis` cho stdout gồm `Chào An` và `tty=false`, trong khi `Tên: ` được ghi ra stderr.
 
-## 5. Log: `log.*`
+### 5. Nhật ký với `std/log`
 
-Bốn mức `debug/info/warn/error` + `log.with_fields(mức, thông điệp, map)`, tất cả ghi
-**stderr** và trả `Result[(), Error]`. Mặc định mức `info` (ẩn `debug`); đổi bằng
-`VIS_LOG_LEVEL=debug|off`, đổi định dạng bằng `VIS_LOG_FORMAT=text|json`. Không có timestamp.
+Mô-đun cung cấp bốn mức nhật ký: `debug`, `info`, `warn`, `error`, cùng hàm `log.with_fields(level, message, fields)` để đính kèm trường có cấu trúc (kiểu `map[str, str]`). Tất cả các hàm đều ghi ra stderr và trả `Result[(), Error]`.
 
-Log có cấu trúc (timestamp + `request_id`, `jq`, job/systemd):
-[`huong-dan-log-cau-truc.md`](huong-dan-log-cau-truc.md).
+Hành vi được điều khiển bởi biến môi trường:
+
+- `VIS_LOG_LEVEL`: `debug`, `info`, `warn`, `error`, hoặc `off`. Mặc định là `info` (ẩn `debug`). Giá trị không hợp lệ cho kết quả `Err` dữ liệu.
+- `VIS_LOG_FORMAT`: `text` (mặc định) hoặc `json`. Giá trị không hợp lệ cho kết quả `Err` dữ liệu.
+
+Đặc điểm định dạng:
+
+- Không có dấu thời gian (timestamp); đầu ra được thiết kế để tất định.
+- Ở chế độ `text`: dạng `[level] message`, các trường bổ sung được sắp theo tên khoá.
+- Ở chế độ `json`: một dòng JSON có các trường `level`, `msg`, `fields` (trường `fields` luôn hiện diện).
 
 ```python
 use std/log
@@ -111,18 +154,31 @@ fn main():
     print("xong")
 ```
 
-stdout chỉ có `xong`; stderr (mặc định) là `[info] bắt đầu`, `[warn] cảnh báo nhẹ`,
-`[error] có lỗi`, `[info] kèm trường a=1 k=v` (khoá sắp theo tên).
+Với cấu hình mặc định, stdout chỉ có `xong`; stderr gồm các dòng `[info] bắt đầu`, `[warn] cảnh báo nhẹ`, `[error] có lỗi`, `[info] kèm trường a=1 k=v` (khoá được sắp theo tên).
 
-## 6. Tiến trình con: `proc.run`, `proc.run_with`, `proc.run_out`, `proc.run_with_out`
+Lưu ý: `log.with_fields` chỉ nhận mức `debug|info|warn|error` để phát log; mức `off` chỉ dùng cho cấu hình `VIS_LOG_LEVEL`.
 
-`proc.run(chương trình, argv, stdin)` chạy **trực tiếp, không qua shell**; `run_with` thêm
-`cwd` và map biến môi trường. Kết quả là map `{stdout, stderr, code, ok}` dạng **chuỗi**;
-mã thoát khác 0 vẫn là `Ok` — đọc `code`/`ok` để quyết định. Từ `ST-873` (`VD-897`),
-`proc.run_out`/`proc.run_with_out` cùng cách gọi nhưng trả bản ghi dựng sẵn
-`ProcOut { code: int, stdout: str, stderr: str }` (chặt kiểu hơn, `code == 0` tương đương `ok`,
-không còn trường `ok` chuỗi; hai hàm map cũ vẫn giữ). Cần `cap[Proc]` (mặc định strict-caps
-bật); thiếu host/cap ⇒ trap `VS0604`; frame `async` ⇒ `Err` dữ liệu.
+## Thực thi tiến trình và mã thoát
+
+### 1. Khởi chạy tiến trình con với `std/proc`
+
+Các hàm chạy tiến trình con thực thi chương trình **trực tiếp**, không thông qua shell:
+
+- `proc.run(cmd, argv, stdin) -> Result[map[str, str], Error]`
+- `proc.run_with(cmd, argv, stdin, cwd, env) -> Result[map[str, str], Error]`
+- `proc.run_out(cmd, argv, stdin) -> Result[ProcOut, Error]`
+- `proc.run_with_out(cmd, argv, stdin, cwd, env) -> Result[ProcOut, Error]`
+
+Trong đó:
+
+- `argv` là danh sách chuỗi đối số cho tiến trình con.
+- `stdin` là chuỗi đầu vào chuẩn cấp cho tiến trình con.
+- `cwd` là thư mục làm việc (chuỗi rỗng được coi là không chỉ định).
+- `env` là ánh xạ `map[str, str]` các biến môi trường bổ sung.
+
+Kết quả của `proc.run` và `proc.run_with` là một ánh xạ chuỗi có các khoá `stdout`, `stderr`, `code`, `ok`. Trường `code` và `ok` được biểu diễn dưới dạng chuỗi. Một tiến trình kết thúc với mã thoát khác 0 vẫn được coi là `Ok` ở tầng API; chương trình gọi cần tự kiểm tra `code` hoặc `ok`.
+
+`proc.run_out` và `proc.run_with_out` trả bản ghi `ProcOut { code: int, stdout: str, stderr: str }`, giúp làm việc với mã thoát dưới dạng số nguyên. Điều kiện `code == 0` tương đương ý nghĩa thành công của trường `ok` trong dạng ánh xạ.
 
 ```python
 use std/map
@@ -134,34 +190,123 @@ fn main(p: cap[Proc]):
         Err(e): print("lỗi: " + e.message)
 ```
 
-Chạy `echo` ⇒ `code=0`; `sh -c "exit 7"` ⇒ `code=7`, `ok=false` nhưng vẫn `Ok`.
+Ví dụ: gọi `echo` cho `code=0`; chạy `sh -c "exit 7"` cho `code=7`, `ok=false` nhưng giá trị trả về vẫn là `Ok`.
 
-## 7. Mã thoát & bẫy
+Các hàm điều khiển tiến trình hiện tại:
+
+- `proc.pid() -> int`: trả PID của tiến trình hiện tại (trên WASI trả `0`).
+- `proc.exit(code) -> ()`: kết thúc tiến trình ngay lập tức với mã thoát `code` (hợp lệ trong khoảng `0..=255`). Hàm này không chạy tiếp các câu lệnh sau nó. Trước khi thoát, stdout đã đệm được xả. Mã ngoài khoảng `0..=255` gây trap `VS0501`.
+
+`proc.pid()` và `proc.exit()` không yêu cầu `cap[Proc]` vì không thao tác trên tiến trình con bên ngoài.
+
+### 2. Yêu cầu quyền và điều kiện lỗi
+
+- `proc.run`, `proc.run_with`, `proc.run_out`, `proc.run_with_out` yêu cầu `cap[Proc]`. Khi thiếu quyền hoặc thiếu host tương ứng, hệ thống phát trap `VS0604`.
+- Khi bị gọi trong khung `async`, các hàm trên trả `Err` dữ liệu với thông báo chưa hỗ trợ trong frame async (không chuyển sang thực thi chặn ngầm).
+- Lỗi khởi chạy tiến trình hoặc lỗi timeout ở tầng host được trả về dưới dạng `Err(Error)` dữ liệu (trừ trường hợp bị từ chối quyền `VS0604`, vốn là trap).
+
+### 3. Quy ước mã thoát
 
 | Tình huống | Mã thoát |
-|---|---|
-| `main` trả `int` (kể cả 7) | **0** — `int` bị bỏ qua |
-| `main -> Result` trả `Err` | 1 |
-| `proc.exit(n)` với `0 <= n <= 255` | **n** (xả stdout đã đệm trước khi thoát) |
-| trap `VS05xx`/`panic` | 101 |
-| thiếu quyền/host (`VS0604`) | 2 |
+|---|---:|
+| `main` trả `int` (kể cả giá trị khác 0) | 0 (giá trị `int` bị bỏ qua) |
+| `main` trả `Result` và nhận `Err` | 1 |
+| `proc.exit(n)` với `0 <= n <= 255` | `n` (xả stdout đã đệm trước khi thoát) |
+| Trap `VS05xx` hoặc `panic` | 101 |
+| Thiếu quyền hoặc thiếu host (`VS0604`) | 2 |
 
-`proc.exit(code)` dừng **ngay** (không chạy câu lệnh sau), mã `0..=255`; ngoài miền là trap
-`VS0501`, không thoát. `proc.pid()` trả PID hiện tại (`int`, WASI `0`). Cả hai **không** cần
-`cap[Proc]` vì không chạm tiến trình ngoài. Muốn thoát 1 cách "sạch" theo kiểu `Result` vẫn có
-thể cho `main` trả `Result`.
+Nếu cần báo lỗi theo phong cách "sạch" mà không dùng `proc.exit`, có thể để `main` trả `Result` và trả về `Err` khi thất bại.
 
-Bẫy thường gặp:
+## Ví dụ thực hành
 
-- **`--` đầu tiên** dừng phân tích của `vis`; token sau nó vào `argv`, kể cả `-v`.
-- **`args.parse(argv, spec)`** — sai thứ tự tham số là lỗi; kết quả là `Json`, không phải map.
-- **`env.require` là `Err` dữ liệu**, không trap; `cap[Env]` chưa được dispatch kiểm tra.
-- **`read_stdin` lossy UTF-8**, còn **`read_line` trả `Err`** với byte lạ; cả hai chặn trong
-  frame `async`.
-- **`log`/`eprint*` ra stderr**: test chỉ đọc stdout sẽ không thấy; bắt riêng stderr.
-- **`proc.run`/`run_with` cần `cap[Proc]`**, không shell, `exit != 0` vẫn `Ok`; `proc.pid/exit`
-  không cần cap nhưng `proc.exit` bỏ qua mọi mã ngoài `0..=255` (trap `VS0501`).
-- **`env.vars`/`os`/`arch`/`temp_dir` phụ thuộc máy** — đừng in thô trong tài liệu/test.
+### Ví dụ 1: Phân tích đối số và in trợ giúp
 
-Hướng dẫn CLI đầy đủ: [`cli.md`](cli.md); mẫu chạy được:
-[`../web/server/static/content/examples/args-log.vis`](../web/server/static/content/examples/args-log.vis).
+```python
+use std/args
+use std/json
+
+fn main(argv: list[str]):
+    let spec = ["mode:str=dev", "port|p:int=8080", "verbose|v:flag"]
+    match args.parse(argv, spec):
+        Ok(k):
+            match json.get_path(k, "values.mode"):
+                Some(x):
+                    match json.as_str(x):
+                        Some(s): print(s)
+                        None: print("?")
+                None: print("?")
+            print(args.help("demo", spec))
+        Err(e): print("lỗi: " + e.message)
+```
+
+Mục đích: minh hoạ cách khai báo spec, phân tích đối số, đọc trường từ kết quả JSON và sinh trợ giúp.
+
+### Ví dụ 2: Đọc stdin, ghi stderr và kiểm tra TTY
+
+```python
+use std/io
+
+fn main():
+    io.eprint("Tên: ")
+    match io.read_line():
+        Ok(s): print("Chào " + s)
+        Err(e): print("lỗi đọc: " + e.message)
+    print("tty={io.is_tty()}")
+```
+
+Mục đích: phân biệt rõ stdout và stderr, đồng thời quan sát hành vi khi stdin được chuyển hướng.
+
+### Ví dụ 3: Nhật ký theo mức và định dạng
+
+```python
+use std/log
+
+fn main():
+    log.debug("ẩn mặc định")
+    log.info("bắt đầu")
+    log.warn("cảnh báo nhẹ")
+    log.error("có lỗi")
+    log.with_fields("info", "kèm trường", {"k": "v", "a": "1"})
+    print("xong")
+```
+
+Mục đích: minh hoạ lọc mức mặc định, ghi log có cấu trúc và cách điều hướng đầu ra sang stderr.
+
+### Ví dụ 4: Chạy tiến trình con và kiểm tra mã thoát
+
+```python
+use std/map
+use std/proc
+
+fn main(p: cap[Proc]):
+    match proc.run("echo", ["xin chào"], ""):
+        Ok(m): print("code=" + map.get_or(m, "code", "?"))
+        Err(e): print("lỗi: " + e.message)
+```
+
+Mục đích: minh hoạ cách gọi tiến trình con không qua shell và cách đọc mã thoát từ kết quả.
+
+### Ví dụ tham chiếu đầy đủ hơn
+
+Kho mã nguồn có ví dụ kết hợp `std.args`, `std.log`, `std.env` và `proc.exit` tại `web/server/static/content/examples/args-log.vis`. Ví dụ này phù hợp để tham khảo cách tổ chức một chương trình CLI nhỏ có xử lý `--help`, tham số có giá trị mặc định và mã thoát.
+
+## Trường hợp biên và giới hạn
+
+- **Phân tách đối số của `vis` và của chương trình:** dấu `--` đầu tiên thuộc về bộ phân tích của `vis`. Mọi token sau `--` được chuyển nguyên vào `argv` của chương trình, kể cả các token dạng `-v`.
+- **Thứ tự tham số của `args.parse`:** hàm nhận `(argv, spec)`. Đảo thứ tự sẽ gây lỗi.
+- **Kiểu dữ liệu kết quả của `args.parse`:** kết quả thành công là `Json` (cấu trúc có `values`, `flags`, `positionals`), không phải `map` thông thường.
+- **Ngữ nghĩa lỗi của `env.require`:** thiếu biến môi trường cho kết quả `Err` dữ liệu; đây không phải trap.
+- **Khác biệt UTF-8 giữa các hàm đọc stdin:** `io.read_stdin` dùng chuyển đổi lossy và trả `Ok` với dữ liệu đã chuyển đổi; `io.read_line` trả `Err` nếu gặp byte không phải UTF-8 hợp lệ.
+- **Giới hạn kích thước đầu vào:** cả `io.read_stdin` và `io.read_line` áp dụng trần 8 MiB.
+- **Luồng đầu ra của nhật ký và lỗi:** `log.*`, `io.eprint` và `io.eprintln` ghi ra stderr; không nên kỳ vọng thấy chúng trên stdout.
+- **Quyền và ngữ cảnh thực thi của `proc.*`:** `proc.run`/`run_with`/`run_out`/`run_with_out` yêu cầu `cap[Proc]`, không chạy qua shell, và không hỗ trợ thực thi chặn trong frame `async`. Tiến trình con thoát với mã khác 0 vẫn trả `Ok` ở tầng API.
+- **Phạm vi của `proc.exit`:** chỉ chấp nhận mã trong `0..=255`; giá trị ngoài miền này gây trap `VS0501`. `proc.pid()` và `proc.exit()` không yêu cầu `cap[Proc]`.
+- **Tính phụ thuộc môi trường:** `env.vars()`, `env.os()`, `env.arch()`, `env.temp_dir()` và `env.home_dir()` phụ thuộc máy/tiến trình chạy; khi viết tài liệu hoặc kiểm thử, nên tránh giả định giá trị cụ thể.
+
+## Tham chiếu
+
+- [Hướng dẫn CLI](cli.md)
+- [Bài thực hành: CLI quản lý việc cần làm](huong-dan-cli-todo.md)
+- [Hướng dẫn log có cấu trúc](huong-dan-log-cau-truc.md)
+- [Ví dụ: `args-log.vis`](../web/server/static/content/examples/args-log.vis)
+- Mô-đun chuẩn liên quan: `std/args`, `std/env`, `std/io`, `std/log`, `std/proc`
