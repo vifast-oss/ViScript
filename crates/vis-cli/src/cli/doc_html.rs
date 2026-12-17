@@ -23,8 +23,12 @@ pub(super) fn esc_html(s: &str) -> String {
 const HTML_STYLE: &str = "body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1f2328;background:#fff}@media (prefers-color-scheme:dark){body{color:#e6edf3;background:#0d1117}a{color:#58a6ff}}h1,h2,h3{line-height:1.25}h1{border-bottom:1px solid #d0d7de;padding-bottom:.4rem}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f6f8fa;padding:.1rem .3rem;border-radius:4px}@media (prefers-color-scheme:dark){code{background:#161b22}}nav ul{columns:2}nav a{text-decoration:none}section{margin-top:2rem}p{margin:.4rem 0}";
 
 pub(super) fn html_trang(tieu_de: &str, than: &str) -> String {
+    html_trang_ngon(tieu_de, than, "vi")
+}
+
+pub(super) fn html_trang_ngon(tieu_de: &str, than: &str, lang: &str) -> String {
     format!(
-        "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{}</title>\n<style>{HTML_STYLE}</style>\n</head>\n<body>\n{than}</body>\n</html>\n",
+        "<!doctype html>\n<html lang=\"{lang}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{}</title>\n<style>{HTML_STYLE}</style>\n</head>\n<body>\n{than}</body>\n</html>\n",
         esc_html(tieu_de)
     )
 }

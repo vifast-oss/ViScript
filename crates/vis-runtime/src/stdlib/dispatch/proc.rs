@@ -10,6 +10,55 @@
 use super::super::*;
 use vis_core::host::KetQua;
 
+/// **ST-1245** — bóc `list[str]` cho `proc.*` (`Result`): phần tử sai kiểu ⇒ `Err(Error)`
+/// dữ liệu thay vì trap `VS0501`; sai kiểu cả đối số vẫn là bất biến kiểu (`danh_sach`).
+fn argv_kq(
+    name: &str,
+    args: &[Value],
+    i: usize,
+    span: Span,
+) -> Result<Result<Vec<String>, String>, Abort> {
+    let xs = danh_sach(name, &args[i], i, span)?;
+    let mut ds = Vec::with_capacity(xs.len());
+    for (j, v) in xs.iter().enumerate() {
+        let Value::Str(s) = v else {
+            return Ok(Err(format!(
+                "`{name}`: args[{j}] phải là `str`, được `{}`",
+                v.show()
+            )));
+        };
+        ds.push(s.clone());
+    }
+    Ok(Ok(ds))
+}
+
+/// **ST-1245** — bóc `map[str, str]` env (`proc.run_with*`): lỗi khoá/giá trị ⇒ `Err` dữ liệu.
+fn env_kq(
+    name: &str,
+    args: &[Value],
+    i: usize,
+    span: Span,
+) -> Result<Result<Vec<(String, String)>, String>, Abort> {
+    let bd = ban_do(name, &args[i], i, span)?;
+    let mut env = Vec::with_capacity(bd.iter().count());
+    for (k, v) in bd.iter() {
+        let Value::Str(k) = k else {
+            return Ok(Err(format!(
+                "`{name}`: khoá env phải là `str`, được `{}`",
+                k.show()
+            )));
+        };
+        let Value::Str(v) = v else {
+            return Ok(Err(format!(
+                "`{name}`: giá trị env `{k}` phải là `str`, được `{}`",
+                v.show()
+            )));
+        };
+        env.push((k.clone(), v.clone()));
+    }
+    Ok(Ok(env))
+}
+
 pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
     match id {
@@ -22,14 +71,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 )));
             }
             let cmd = chuoi(name, &args[0], 0, span)?;
-            let argv = danh_sach(name, &args[1], 1, span)?;
-            let mut ds = Vec::with_capacity(argv.len());
-            for (i, v) in argv.iter().enumerate() {
-                let Value::Str(s) = v else {
-                    return Err(loi(format!("`{name}`: args[{i}] phải là `str`"), span));
-                };
-                ds.push(s.clone());
-            }
+            let ds = match argv_kq(name, args, 1, span)? {
+                Ok(v) => v,
+                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+            };
             let stdin = chuoi(name, &args[2], 2, span)?;
             ket_qua(host.ngoai_day_du(cmd, &ds, stdin, span), name, span)
         }
@@ -61,30 +106,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 )));
             }
             let cmd = chuoi(name, &args[0], 0, span)?;
-            let argv = danh_sach(name, &args[1], 1, span)?;
-            let mut ds = Vec::with_capacity(argv.len());
-            for (i, v) in argv.iter().enumerate() {
-                let Value::Str(s) = v else {
-                    return Err(loi(format!("`{name}`: args[{i}] phải là `str`"), span));
-                };
-                ds.push(s.clone());
-            }
+            let ds = match argv_kq(name, args, 1, span)? {
+                Ok(v) => v,
+                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+            };
             let stdin = chuoi(name, &args[2], 2, span)?;
             let cwd = chuoi(name, &args[3], 3, span)?;
-            let bd = ban_do(name, &args[4], 4, span)?;
-            let mut env = Vec::with_capacity(bd.iter().count());
-            for (k, v) in bd.iter() {
-                let Value::Str(k) = k else {
-                    return Err(loi(format!("`{name}`: khoá env phải là `str`"), span));
-                };
-                let Value::Str(v) = v else {
-                    return Err(loi(
-                        format!("`{name}`: giá trị env `{k}` phải là `str`"),
-                        span,
-                    ));
-                };
-                env.push((k.clone(), v.clone()));
-            }
+            let env = match env_kq(name, args, 4, span)? {
+                Ok(v) => v,
+                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+            };
             let cwd = if cwd.is_empty() { None } else { Some(cwd) };
             let r = host.ngoai_day_du_with(cmd, &ds, stdin, cwd, &env, span);
             if id == StdId::ProcRunWithOut {
@@ -102,14 +133,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 )));
             }
             let cmd = chuoi(name, &args[0], 0, span)?;
-            let argv = danh_sach(name, &args[1], 1, span)?;
-            let mut ds = Vec::with_capacity(argv.len());
-            for (i, v) in argv.iter().enumerate() {
-                let Value::Str(s) = v else {
-                    return Err(loi(format!("`{name}`: args[{i}] phải là `str`"), span));
-                };
-                ds.push(s.clone());
-            }
+            let ds = match argv_kq(name, args, 1, span)? {
+                Ok(v) => v,
+                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+            };
             let stdin = chuoi(name, &args[2], 2, span)?;
             ket_qua_out(host.ngoai_day_du(cmd, &ds, stdin, span), name, span)
         }
@@ -122,14 +149,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 )));
             }
             let cmd = chuoi(name, &args[0], 0, span)?;
-            let argv = danh_sach(name, &args[1], 1, span)?;
-            let mut ds = Vec::with_capacity(argv.len());
-            for (i, v) in argv.iter().enumerate() {
-                let Value::Str(s) = v else {
-                    return Err(loi(format!("`{name}`: args[{i}] phải là `str`"), span));
-                };
-                ds.push(s.clone());
-            }
+            let ds = match argv_kq(name, args, 1, span)? {
+                Ok(v) => v,
+                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+            };
             let stdin = chuoi(name, &args[2], 2, span)?;
             match host.ngoai_dong(cmd, &ds, stdin, span) {
                 None => Err(khong_host(name, span)),
@@ -162,14 +185,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 )));
             }
             let cmd = chuoi(name, &args[0], 0, span)?;
-            let argv = danh_sach(name, &args[1], 1, span)?;
-            let mut ds = Vec::with_capacity(argv.len());
-            for (i, v) in argv.iter().enumerate() {
-                let Value::Str(s) = v else {
-                    return Err(loi(format!("`{name}`: args[{i}] phải là `str`"), span));
-                };
-                ds.push(s.clone());
-            }
+            let ds = match argv_kq(name, args, 1, span)? {
+                Ok(v) => v,
+                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+            };
             let stdin = chuoi(name, &args[2], 2, span)?;
             let timeout = so(name, &args[3], 3, span)?;
             let idle = so(name, &args[4], 4, span)?;
@@ -413,5 +432,49 @@ mod tests {
         )
         .unwrap();
         assert!(matches!(v, Value::Enum(e) if e.variant == "Err"));
+    }
+
+    /// **ST-1245** — phần tử `argv`/`env` sai kiểu ở hàm `Result` => `Err(Error)` dữ liệu, không trap.
+    #[test]
+    fn st1245_argv_va_env_sai_kieu_la_err_du_lieu() {
+        let mut h = HostGia::new();
+        let v = goi1(
+            &mut h,
+            StdId::ProcRun,
+            &[
+                Value::Str("mock-ok".into()),
+                Value::list(vec![Value::Int(1)]),
+                Value::Str(String::new()),
+            ],
+        )
+        .unwrap();
+        match v {
+            Value::Enum(e) if e.variant == "Err" => {
+                assert!(e.args[0].show().contains("args[0]"), "{}", e.args[0].show());
+            }
+            other => panic!("argv sai kiểu phải trả Err, được {other:?}"),
+        }
+        let v = goi1(
+            &mut h,
+            StdId::ProcRunWith,
+            &[
+                Value::Str("mock-ok".into()),
+                Value::list(vec![]),
+                Value::Str(String::new()),
+                Value::Str(String::new()),
+                Value::map(vec![(Value::Str("A".into()), Value::Int(1))]),
+            ],
+        )
+        .unwrap();
+        match v {
+            Value::Enum(e) if e.variant == "Err" => {
+                assert!(
+                    e.args[0].show().contains("giá trị env"),
+                    "{}",
+                    e.args[0].show()
+                );
+            }
+            other => panic!("env sai kiểu phải trả Err, được {other:?}"),
+        }
     }
 }

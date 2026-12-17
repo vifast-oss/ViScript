@@ -314,10 +314,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let mut ds = Vec::with_capacity(xs.len());
             for (i, v) in xs.iter().enumerate() {
                 let Value::Str(s) = v else {
-                    return Err(loi(
+                    return Ok(Value::err(Value::ban_ghi_error(
                         format!("`{name}`: phần tử {i} phải là `str`, được `{}`", v.show()),
-                        span,
-                    ));
+                        None,
+                    )));
                 };
                 ds.push(s.clone());
             }
@@ -486,5 +486,30 @@ mod tests_st1142 {
         assert!(format!("{e:?}").contains("quá lớn"), "{e:?}");
         let vua = "<".repeat(2_500_000);
         assert!(goi(StdId::StrEscapeHtml, &[Value::Str(vua)], Span::new(0, 0)).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod tests_st1245 {
+    use super::*;
+
+    #[test]
+    fn st1245_from_chars_phan_tu_sai_kieu_la_err() {
+        let v = goi(
+            StdId::StrFromChars,
+            &[Value::list(vec![Value::Str("a".into()), Value::Int(7)])],
+            Span::default(),
+        )
+        .unwrap();
+        match v {
+            Value::Enum(e) if e.variant == "Err" => {
+                let msg = e.args[0].show();
+                assert!(
+                    msg.contains("phần tử 1") && msg.contains("phải là `str`"),
+                    "{msg}"
+                );
+            }
+            other => panic!("cần Err dữ liệu, được {other:?}"),
+        }
     }
 }

@@ -31,7 +31,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 )));
             }
             let msg = chuoi(name, &args[1], 1, span)?;
-            let fields = lay_truong(name, &args[2], 2, span)?;
+            let fields = match lay_truong(name, &args[2], 2, span)? {
+                Ok(f) => f,
+                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+            };
             (level, msg, fields)
         }
         _ => unreachable!("dispatch::log::goi chỉ nhận StdId::Log*"),
@@ -80,43 +83,49 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
     }
 }
 
-fn lay_truong(name: &str, v: &Value, i: usize, span: Span) -> Result<Vec<(String, String)>, Abort> {
+/// **ST-1245** — bóc `map[str, str]`; lỗi khoá/giá trị trả chuỗi để `log.with_fields`
+/// (`Result`) phát `Err(Error)` dữ liệu thay vì trap `VS0501`.
+fn lay_truong(
+    name: &str,
+    v: &Value,
+    i: usize,
+    span: Span,
+) -> Result<Result<Vec<(String, String)>, String>, Abort> {
     let m = ban_do(name, v, i, span)?;
     let mut out = Vec::with_capacity(m.iter().count());
     for (k, val) in m.iter() {
         let Value::Str(k) = k else {
-            return Err(loi_dich(
-                format!(
-                    "`{name}`: khoá của fields phải là `str`, được `{}`",
-                    k.show()
-                ),
-                span,
-                vis_diag::MsgId::ArgTypeMismatch,
-                [
-                    name.to_string(),
-                    (i + 1).to_string(),
-                    "str".to_string(),
-                    k.show(),
-                ],
-            ));
+            return Ok(Err(format!(
+                "`{name}`: khoá của fields phải là `str`, được `{}`",
+                k.show()
+            )));
         };
         let Value::Str(val) = val else {
-            return Err(loi_dich(
-                format!(
-                    "`{name}`: giá trị field `{k}` phải là `str`, được `{}`",
-                    val.show()
-                ),
-                span,
-                vis_diag::MsgId::ArgTypeMismatch,
-                [
-                    name.to_string(),
-                    (i + 1).to_string(),
-                    "str".to_string(),
-                    val.show(),
-                ],
-            ));
+            return Ok(Err(format!(
+                "`{name}`: giá trị field `{k}` phải là `str`, được `{}`",
+                val.show()
+            )));
         };
         out.push((k.clone(), val.clone()));
     }
-    Ok(out)
+    Ok(Ok(out))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn st1245_log_with_fields_sai_kieu_la_err_du_lieu() {
+        for m in [
+            vec![(Value::Int(1), Value::Str("v".into()))],
+            vec![(Value::Str("k".into()), Value::Int(2))],
+        ] {
+            let v = Value::map(m);
+            match lay_truong("log.with_fields", &v, 2, Span::default()).unwrap() {
+                Err(msg) => assert!(msg.contains("phải là `str`"), "{msg}"),
+                Ok(_) => panic!("fields sai kiểu phải trả Err dữ liệu"),
+            }
+        }
+    }
 }

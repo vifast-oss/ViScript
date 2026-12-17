@@ -340,7 +340,7 @@ fn doc_html_out_ghi_bo_trang_tinh() {
     assert!(co_index, "tệp đơn phải ghi index.html");
 }
 
-/// **ST-737a (VD-771)** — `vis doc --std`: tra cứu 419 hàm từ `FUNCS` (md/json/html/out).
+/// **ST-737a (VD-771)** — `vis doc --std`: tra cứu 461 hàm từ `FUNCS` (md/json/html/out).
 #[test]
 fn doc_std_md_json_html_va_out() {
     let d = tmp_dir("docstd");
@@ -383,6 +383,111 @@ fn doc_std_md_json_html_va_out() {
     let _ = std::fs::remove_dir_all(&d);
     assert_eq!(c5, 2, "`--std` + path phải exit 2");
     assert!(e5.contains("--std"), "stderr: {e5}");
+}
+
+/// **ST-1245** — `vis doc --std` là generator một nguồn (`FUNCS`/`API-STD`) xuất 5 ngôn ngữ:
+/// tiêu đề md/html theo `--lang`/`VIS_LANG`, đủ 461 chữ ký mọi ngôn ngữ, JSON trung lập và
+/// giống nhau qua 5 ngôn ngữ (chỉ đổi nhãn trình bày, không đổi dữ liệu ký).
+#[test]
+fn st1245_doc_std_generator_5_ngu_mot_nguon() {
+    let d = tmp_dir("docstd5");
+    let api = std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../agent/API-STD.txt"),
+    )
+    .expect("API-STD.txt");
+    let sigs: Vec<String> = api
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+        .map(|l| {
+            let (name, sig) = l.split_once('\t').expect("dòng API-STD có TAB");
+            format!("{name}{sig}")
+        })
+        .collect();
+    assert_eq!(sigs.len(), 461, "API-STD phải có 461 hàm");
+
+    let nhan = [
+        ("vi", "API std ViScript", "Tổng: 461 hàm / 29 module"),
+        (
+            "en",
+            "ViScript std API",
+            "Total: 461 functions / 29 modules",
+        ),
+        (
+            "ja",
+            "ViScript 標準ライブラリ API",
+            "合計: 461 関数 / 29 モジュール",
+        ),
+        ("zh", "ViScript 标准库 API", "共 461 个函数 / 29 个模块"),
+        (
+            "ko",
+            "ViScript 표준 라이브러리 API",
+            "총 461개 함수 / 29개 모듈",
+        ),
+    ];
+    let mut json_chuan: Option<String> = None;
+    for (lang, tieu_de, mo_ta) in nhan {
+        let (c, o, e) = vis(&d, &["doc", "--std", "--lang", lang]);
+        assert_eq!(c, 0, "{lang} md stderr: {e}");
+        assert!(
+            o.contains(&format!("# {tieu_de}")),
+            "{lang} thiếu tiêu đề: {o}"
+        );
+        assert!(o.contains(mo_ta), "{lang} thiếu mô tả `{mo_ta}`: {o}");
+        assert_eq!(o.matches("\n### ").count(), 461, "{lang} thiếu chữ ký md");
+        for sig in &sigs {
+            assert!(
+                o.contains(&format!("### {sig}\n")),
+                "{lang} md thiếu chữ ký `{sig}`"
+            );
+        }
+
+        let (c, o, e) = vis(&d, &["doc", "--std", "--lang", lang, "--format", "html"]);
+        assert_eq!(c, 0, "{lang} html stderr: {e}");
+        assert!(
+            o.contains(&format!("<html lang=\"{lang}\">")),
+            "{lang} thiếu lang HTML"
+        );
+        assert!(
+            o.contains(&format!("<h1>{tieu_de}</h1>")),
+            "{lang} thiếu h1 HTML: {o}"
+        );
+        assert_eq!(
+            o.matches("<h3><code>").count(),
+            461,
+            "{lang} thiếu chữ ký HTML"
+        );
+
+        let (c, o, e) = vis(&d, &["doc", "--std", "--lang", lang, "--format", "json"]);
+        assert_eq!(c, 0, "{lang} json stderr: {e}");
+        assert!(o.contains("\"total\":461"), "{lang} json thiếu total: {o}");
+        assert!(
+            o.contains("\"module_count\":29"),
+            "{lang} json thiếu module_count: {o}"
+        );
+        match &json_chuan {
+            None => json_chuan = Some(o),
+            Some(dau) => assert_eq!(dau, &o, "{lang} json phải giống nhau (trung lập ngôn ngữ)"),
+        }
+    }
+
+    // VIS_LANG là mặc định cho --std; --lang thắng env.
+    let (c, o, e) = vis_env(&d, &["doc", "--std"], &[("VIS_LANG", "ja")]);
+    assert_eq!(c, 0, "VIS_LANG stderr: {e}");
+    assert!(
+        o.contains("# ViScript 標準ライブラリ API"),
+        "VIS_LANG ja: {o}"
+    );
+    let (c, o, e) = vis_env(&d, &["doc", "--std", "--lang", "en"], &[("VIS_LANG", "ja")]);
+    assert_eq!(c, 0, "--lang thắng env stderr: {e}");
+    assert!(
+        o.contains("# ViScript std API"),
+        "--lang phải thắng VIS_LANG: {o}"
+    );
+
+    let (c, _o, e) = vis(&d, &["doc", "--std", "--lang", "fr"]);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(c, 2, "ngôn ngữ lạ phải exit 2");
+    assert!(e.contains("vi|en|ja|zh|ko"), "stderr: {e}");
 }
 
 /// **ST-740a (VD-774)** — `vis doc --std --module <tên>`: lọc một module, từ chối tên lạ/cặp sai.

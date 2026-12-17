@@ -186,12 +186,63 @@ def main() -> int:
             if not target.exists():
                 problems.append(f"{md.relative_to(REPO)}: liên kết tương đối gãy `{u}`")
 
+    # **ST-1245** — trang tham chiếu web 5 ngữ là dữ liệu sinh từ một nguồn `agent/API-STD.txt`:
+    # mọi tên + chữ ký trong API-STD phải xuất hiện đúng một lần, khớp từng byte (sau unescape)
+    # trên cả 5 trang; lệch/sót/trùng ⇒ đỏ ngay trong `vis-dev check`.
+    api_path = REPO / "agent/API-STD.txt"
+    api: dict[str, str] = {}
+    if not api_path.is_file():
+        problems.append("thiếu agent/API-STD.txt")
+    else:
+        for line in api_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if "\t" not in line:
+                problems.append(f"API-STD.txt: dòng thiếu TAB: {line[:80]!r}")
+                continue
+            name, sig = line.split("\t", 1)
+            api[name.strip()] = sig.strip()
+    ref_pages = {
+        "vi": STATIC / "guide/reference.html",
+        "en": STATIC / "en/guide/reference.html",
+        "ja": STATIC / "ja/guide/reference.html",
+        "zh": STATIC / "zh/guide/reference.html",
+        "ko": STATIC / "ko/guide/reference.html",
+    }
+    ref_entry = re.compile(
+        r'<li data-search="[^"]*"><code>([^<]+)</code>'
+        r'<span class="api-sig">([^<]*)</span></li>'
+    )
+    for lang, page in ref_pages.items():
+        if not page.is_file():
+            problems.append(f"reference/{lang}: thiếu trang tham chiếu")
+            continue
+        entries = ref_entry.findall(page.read_text(encoding="utf-8"))
+        got: dict[str, str] = {}
+        for name, sig in entries:
+            name, sig = html_lib.unescape(name), html_lib.unescape(sig)
+            if name in got:
+                problems.append(f"reference/{lang}: trùng hàm `{name}`")
+            got[name] = sig
+        missing = sorted(set(api) - set(got))
+        extra = sorted(set(got) - set(api))
+        diff = sorted(
+            n for n in set(api) & set(got) if api[n] != got[n]
+        )
+        if missing or extra or diff:
+            problems.append(
+                f"reference/{lang}: lệch API-STD — thiếu {len(missing)} {missing[:3]}, "
+                f"thừa {len(extra)} {extra[:3]}, khác chữ ký {len(diff)} {diff[:3]}"
+            )
+
     if problems:
         for p in problems:
             print(f"not ok - {p}", file=sys.stderr)
         print(f"# web-sync: {len(problems)} vấn đề", file=sys.stderr)
         return 1
     print("# web-sync: heading/meta/danh-sách/id đồng bộ ở cả 5 ngữ")
+    print(f"# web-sync: reference 5 ngữ khớp API-STD ({len(api)} hàm)")
     return 0
 
 

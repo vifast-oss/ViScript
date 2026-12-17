@@ -485,7 +485,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     let method = chuoi(name, &args[0], 0, span)?.to_ascii_uppercase();
                     let url = chuoi(name, &args[1], 1, span)?;
                     let body = chuoi(name, &args[2], 2, span)?;
-                    let hs = headers_tu(name, &args[3], 3, span)?;
+                    let m = ban_do(name, &args[3], 3, span)?;
+                    let hs = match headers_tu(name, m) {
+                        Ok(v) => v,
+                        Err(e) => {
+                            return Ok(Value::err(Value::ban_ghi_error(
+                                format!("`{name}`: {e}"),
+                                None,
+                            )))
+                        }
+                    };
                     let timeout = if id == StdId::HttpRequestTimeout {
                         so(name, &args[4], 4, span)?
                     } else {
@@ -572,19 +581,14 @@ fn phan_hoi_value(p: vis_http::PhanHoiHttp) -> Value {
     ])
 }
 
-/// **Sóng 119 (VD-516)** — map người dùng → `Vec<(String, String)>`, sai kiểu ⇒ `VS0501`.
-fn headers_tu(name: &str, v: &Value, i: usize, span: Span) -> Result<Vec<(String, String)>, Abort> {
-    let m = ban_do(name, v, i, span)?;
+/// **Sóng 119 (VD-516)** + **ST-1245** — map người dùng → `Vec<(String, String)>`;
+/// lỗi khoá/giá trị trả chuỗi để `http.request*` (`Result`) phát `Err` dữ liệu thay trap.
+fn headers_tu(name: &str, m: &vis_core::value::VisMap) -> Result<Vec<(String, String)>, String> {
     let mut out = Vec::with_capacity(m.len());
     for (k, val) in m.iter() {
         match (k, val) {
             (Value::Str(k), Value::Str(v)) => out.push((k.clone(), v.clone())),
-            _ => {
-                return Err(loi(
-                    format!("`{name}`: header phải là `map[str, str]`"),
-                    span,
-                ))
-            }
+            _ => return Err(format!("`{name}`: header phải là `map[str, str]`")),
         }
     }
     Ok(out)
@@ -636,5 +640,25 @@ fn http_json_tu_ket_qua(r: Value, name: &str) -> Value {
             }
         }
         other => other,
+    }
+}
+
+#[cfg(test)]
+mod tests_st1245 {
+    use super::*;
+
+    #[test]
+    fn st1245_headers_sai_kieu_la_err_du_lieu() {
+        for m in [
+            vec![(Value::Int(1), Value::Str("v".into()))],
+            vec![(Value::Str("k".into()), Value::Int(2))],
+        ] {
+            let v = Value::map(m);
+            let Value::Map(m) = &v else {
+                panic!("Value::map phải là Map")
+            };
+            let e = headers_tu("http.request", m).unwrap_err();
+            assert!(e.contains("map[str, str]"), "{e}");
+        }
     }
 }
