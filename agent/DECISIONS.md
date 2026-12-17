@@ -13058,3 +13058,20 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Chờ A0**: `docs/SPEC.md:1387` và `:1435`.
 - **Cổng**: `./vis-dev gate --fast`, test đích `vis-diag`/`cli_it`/`lsp_it`, `vis-state-check`/
   `vis-docs-check`/`web-sync-check`/`report-check`; báo cáo `R192`.
+
+### VD-934 — Agent 2 chốt sóng `0.10-4`: đồng bộ `examples.json` web và vá NIT review `0.10-2`/`0.10-3` (2026-12-18)
+
+- **Bối cảnh**: `bin/vis-web-build --apply` phát hiện `web/server/static/examples.json` lệch byte với
+  `content/examples/log-analyzer.vis` sau đợt sửa comment `std.x → std/x` (exit 5). Review độc lập
+  `0.10-2`/`0.10-3` (session `ses_d7a50732dffeWmdvAdsxkzCrGP`) không có BLOCKER/IMPORTANT, còn 2 NIT:
+  thông điệp `str.repeat` quá trần trên 32-bit thiếu tổng byte/cap; PowerShell completion chưa chuẩn
+  hoá `$wordToComplete` nếu host cũ truyền `$null`.
+- **Phạm vi `0.10-4`** (không đổi API/ABI/VBC1/SPEC; không bump/tag/push):
+  1. `ST-1255`: cập nhật `code` của `log-analyzer` trong `examples.json` đúng nguồn; `vis-web-build --apply`
+     PASS (wasm `b5a3c676…`, gzip-9 2.014.134 B ≤ 2 MiB, examples 29, 5 ngữ × 108 khóa).
+  2. `ST-1256`: `str.repeat` tính `tong` bằng `u128` trước cap (thông điệp byte count giống 32/64-bit;
+     chỉ đổi `usize` sau cap); PowerShell completion thêm `$wordToComplete = [string]$wordToComplete`;
+     cập nhật test + assert.
+- **Còn lại cosmetic**: tên test `st1254_catalog_...` (thuộc ST-1253) giữ nguyên để không đổi log/test.
+- **Cổng**: `./vis-dev gate --fast`, test đích `st1251_str_repeat`/`help_cli`, `web-build --apply`,
+  `vis-state-check`/`vis-docs-check`/`web-sync-check`/`report-check`; báo cáo `R193`.
