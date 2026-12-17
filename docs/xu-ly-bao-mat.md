@@ -1,18 +1,116 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Xử lý bảo mật thực hành
 
-ViScript phòng thủ theo **quyền tường minh** (`cap[...]`) và các API an toàn mặc định
-(HTTP TLS, `proc.run` không shell, SQL tham số hoá). Trang này chốt các thói quen bắt buộc và
-các **giới hạn** — strict-caps không phải sandbox OS. Nền tảng quyền xem
-[`xu-ly-tep.md`](xu-ly-tep.md) và [`xu-ly-du-an.md`](xu-ly-du-an.md) §7.
+## Mục tiêu
 
-## 1. Quyền: strict-caps mặc định, `VS0604` là trap
+Tài liệu này trình bày các nguyên tắc và thói quen bảo mật thực hành khi phát triển chương trình ViScript phiên bản 0.8.0. Trọng tâm của tài liệu là cách sử dụng mô hình quyền tường minh, các API an toàn theo mặc định của thư viện chuẩn, và cách nhận diện những giới hạn mà lập trình viên không nên diễn giải vượt quá phạm vi bảo đảm thực tế.
 
-- Mặc định **strict-caps**: dùng `fs`/`net`/`proc` mà không khai `cap[Dir]`/`cap[Net]`/`cap[Proc]`
-  là **trap `VS0604`** (exit 2), không phải `Err` bắt được.
-- `--no-strict-caps` chỉ bỏ kiểm tra khi **chưa khai cap**; nó **không nới** cap đã khai.
-- `--audit-caps` chỉ ghi nhận, không chặn.
-- Khai cap hẹp nhất: `cap[Dir] @ p"./data"` thay vì `p"."`.
+Mục tiêu không phải là khẳng định một cơ chế cách ly tuyệt đối, mà là giúp người viết chương trình giảm bề mặt tấn công thông qua: cấp quyền tối thiểu, kiểm soát dữ liệu đầu vào, tránh ghép chuỗi lệnh/ truy vấn, và bảo vệ vật liệu bí mật trong quá trình xử lý.
+
+## Phạm vi
+
+Tài liệu áp dụng cho các chương trình ViScript sử dụng các miền chức năng sau trong thư viện chuẩn:
+
+- Hệ thống tệp (`std/fs`) với quyền `cap[Dir]`.
+- Mạng (`std/net`, `std/http`) với quyền `cap[Net]`.
+- Tiến trình con (`std/proc`) với quyền `cap[Proc]`.
+- Cơ sở dữ liệu SQLite (`std/sqlite`).
+- Mật mã học và sinh giá trị ngẫu nhiên (`std/crypto`).
+- Biến môi trường và ghi nhật ký (`std/env`, `std/log`).
+
+Các khuyến nghị dưới đây phản ánh hành vi hiện hành của ViScript 0.8.0. Một số cơ chế cưỡng chế có tính chất phụ thuộc nền tảng. Đặc biệt, cơ chế cưỡng chế đường dẫn của `cap[Dir]` được mô tả theo triển khai Linux hiện hành, trong đó nhân hệ điều hành sử dụng `openat2` với các cờ `RESOLVE_BENEATH | NO_SYMLINKS`. Khi triển khai trên nền tảng khác, người đọc cần đối chiếu hành vi thực tế của môi trường mục tiêu.
+
+Tài liệu này không thay thế đánh giá bảo mật ở tầng hệ điều hành, hạ tầng mạng, hay chính sách triển khai. Cơ chế strict-caps của ViScript là lớp phòng thủ theo quyền ở mức ngôn ngữ/thời gian chạy, không phải sandbox của hệ điều hành.
+
+## Mô hình quyền và bề mặt tấn công
+
+### Mô hình quyền
+
+ViScript sử dụng mô hình quyền tường minh thông qua khai báo `cap[...]`. Theo mặc định, chương trình chạy ở chế độ strict-caps:
+
+- Việc sử dụng `fs`/`net`/`proc` mà không khai báo `cap[Dir]`/`cap[Net]`/`cap[Proc]` tương ứng sẽ gây ra trap `VS0604` (mã thoát 2). Đây là lỗi cưỡng chế quyền, không phải giá trị `Err` có thể bắt trong luồng xử lý thông thường.
+- Tùy chọn `--no-strict-caps` chỉ bỏ qua kiểm tra trong trường hợp chương trình **chưa khai báo cap**; tùy chọn này **không làm nới lỏng** các cap đã được khai báo.
+- Tùy chọn `--audit-caps` chỉ ghi nhận việc sử dụng quyền, không chặn thực thi.
+- Nên khai báo cap hẹp nhất có thể. Ví dụ, `cap[Dir] @ p"./data"` phù hợp hơn `p"."` khi chương trình chỉ cần truy cập một thư mục dữ liệu.
+
+Nguyên tắc tối thiểu đặc quyền giúp thu hẹp phạm vi thiệt hại khi có lỗi logic hoặc khi dữ liệu đầu vào bị lợi dụng.
+
+### Bề mặt tấn công chính
+
+Các bề mặt tấn công cần được xem xét khi viết chương trình ViScript bao gồm:
+
+- **Thoát khỏi gốc thư mục được cấp quyền**: dùng `..`, đường dẫn tuyệt đối, hoặc liên kết tượng trưng để truy cập ngoài phạm vi `cap[Dir]`.
+- **Chèn lệnh qua chuỗi shell**: ghép dữ liệu người dùng vào lệnh hệ thống.
+- **Chèn SQL**: ghép dữ liệu người dùng vào câu truy vấn.
+- **Rò rỉ dữ liệu bí mật**: in secret ra nhật ký, truyền secret qua đối số dòng lệnh hoặc môi trường kế thừa không cần thiết.
+- **Xác thực thông điệp sai cách**: so sánh MAC bằng phép so sánh thông thường thay vì so sánh hằng thời gian.
+- **Mạng không an toàn**: dùng HTTP ra ngoài Internet, bỏ qua xác thực chứng chỉ, hoặc đặt máy chủ không có TLS/rate-limit trực tiếp ra môi trường không tin cậy.
+- **Dữ liệu đầu vào không tin cậy**: thân yêu cầu, tiêu đề, đường dẫn, truy vấn và tải trọng webhook đều có thể chứa dữ liệu độc hại hoặc vượt quá giả định của chương trình.
+
+## Thực hành an toàn theo miền
+
+### 1. Hệ thống tệp và quyền `cap[Dir]`
+
+Khi làm việc với `std/fs`, cần coi mọi đường dẫn đến từ bên ngoài là dữ liệu không tin cậy. Trên Linux, cơ chế cưỡng chế đường dẫn dùng `openat2` với `RESOLVE_BENEATH | NO_SYMLINKS`, qua đó ngăn truy cập vượt ra ngoài gốc được cấp quyền.
+
+Khuyến nghị:
+
+- Khai báo gốc quyền hẹp nhất, ví dụ `cap[Dir] @ p"./data"`.
+- Không tự ghép hoặc "chuẩn hóa" đường dẫn rồi mở lại theo một đường dẫn khác, vì cách làm này dễ tạo kẽ hở thời gian kiểm tra/thời gian sử dụng (TOCTOU). Nên để các hàm `fs.*` tự kiểm tra tại thời điểm mở.
+- Chấp nhận rằng `..`, đường dẫn tuyệt đối thoát gốc, và liên kết tượng trưng trỏ ra ngoài gốc đều bị từ chối bằng trap `VS0604`.
+- `fs.canonicalize` chỉ trả về đường dẫn đã phân giải nằm trong phạm vi cap; nếu đích phân giải vượt ngoài gốc hoặc đi qua liên kết tượng trưng không được phép, thao tác sẽ bị trap.
+
+### 2. Tiến trình con và quyền `cap[Proc]`
+
+`proc.run(chương_trình, argv, stdin)` thực thi tiến trình trực tiếp, không thông qua shell. Do đó, các chuỗi như `;`, `$(...)`, `&&` trong đối số được truyền nguyên văn như dữ liệu, không được trình thông dịch shell thực thi.
+
+Khuyến nghị:
+
+- Luôn truyền đối số dưới dạng danh sách argv; không xây dựng lệnh bằng cách nối chuỗi.
+- Hiểu đúng phạm vi của `cap[Proc]`: đây là quyền chạy tiến trình, **không phải** danh sách cho phép lệnh. Nếu cần giới hạn chương trình được chạy, ứng dụng phải tự kiểm tra tên/đường dẫn chương trình.
+- Không truyền secret qua argv (có thể bị lộ qua công cụ quan sát tiến trình như `ps`) hoặc qua biến môi trường kế thừa nếu không cần thiết. Ưu tiên truyền qua stdin/pipe.
+- Không có cơ chế `sh -c` ngầm định. Nếu chủ đích gọi shell, cần gọi `sh` với `["-c", ...]` và tự chịu trách nhiệm về việc trích dẫn đối số.
+
+### 3. Cơ sở dữ liệu SQLite
+
+Với `std/sqlite`, nguyên tắc cơ bản là luôn tham số hóa dữ liệu bằng dấu hỏi `?`.
+
+Khuyến nghị:
+
+- Dùng `sqlite.execute` với câu lệnh có tham số và danh sách `SqlValue.*`, ví dụ `SqlValue.Text(x)`. Khi đó, dữ liệu độc hại như `x'); DROP TABLE u; --` được xử lý như giá trị dữ liệu, không phải như cú pháp SQL.
+- Không nối chuỗi SQL từ dữ liệu người dùng.
+- Lưu ý rằng `sqlite.execute_batch(h, sql)` **không nhận tham số** và **không có tính nguyên tử** khi thiếu `BEGIN`. Nếu lỗi xảy ra giữa chừng, các câu lệnh trước đó vẫn có thể đã được áp dụng.
+- Với lô thao tác cần an toàn, nên dùng mẫu `begin` + `execute` có tham số + `commit`; khi có lỗi, thực hiện `rollback` theo cơ chế xử lý lỗi của ứng dụng/thư viện.
+
+### 4. Mạng và quyền `cap[Net]`
+
+`http.get` chỉ chấp nhận `https://` và `http://` cho loopback. Truy cập ra ngoài bằng `http://` bị từ chối với `Err`. Việc xác thực TLS sử dụng chứng chỉ thực; chứng chỉ tự ký hoặc hết hạn sẽ gây lỗi, và chương trình không nên tìm cách tắt xác thực.
+
+Khuyến nghị:
+
+- Dùng HTTPS cho truy cập ra ngoài Internet; giữ `cap[Net]` ở mức cần thiết.
+- Coi lỗi chứng chỉ (`UnknownIssuer`, hết hạn, v.v.) là tín hiệu an toàn cần xử lý, không phải vật cản cần bỏ qua.
+- Với máy chủ, `http.serve`/`serve_once` **không cung cấp TLS** và chỉ nên lắng nghe trên `127.0.0.1`. Khi triển khai thực tế, nên đặt sau reverse proxy (ví dụ Caddy/nginx) để kết thúc TLS, giới hạn kích thước thân yêu cầu và bổ sung các chính sách bảo vệ.
+- Coi `path`, `query`, `headers`, `body` là dữ liệu không tin cậy; cần kiểm tra độ dài, kiểu và định dạng trước khi sử dụng. Khi dữ liệu không hợp lệ, nên trả lỗi 400 thay vì để chương trình rơi vào trạng thái trap.
+- Thời gian chạy áp dụng các giới hạn fail-closed: dòng yêu cầu và header tối đa 64 KiB, body tối đa 8 MiB, tối đa 100 header, và 5 giây cho mỗi lần đọc. Không nên nới các giới hạn này nếu chưa có lý do rõ ràng.
+- Khi trả HTML, cần thoát dữ liệu người dùng bằng `str.escape_html(s)` (`& < > " '`) **một lần** trên văn bản gốc trước khi ghép vào thẻ. Hàm này không phải bộ làm sạch HTML tổng quát, không dùng cho JSON/URL và không an toàn khi chèn vào ngữ cảnh `<script>`/`<style>`. Nếu cần cho phép một tập thẻ giới hạn, nên dùng allow-list hoặc Markdown.
+
+### 5. Vật liệu bí mật và mật mã ứng dụng
+
+Với dữ liệu nhạy cảm như token, khóa, mã ngẫu nhiên hoặc ID, cần sử dụng nguồn ngẫu nhiên an toàn mật mã do `std/crypto` cung cấp.
+
+Khuyến nghị:
+
+- Dùng `crypto.random_bytes(n)`, `crypto.random_token(n)`, `crypto.uuid_v4()` cho token/khoá/ID ngẫu nhiên. Nguồn ngẫu nhiên này dựa trên CSPRNG từ `/dev/urandom`.
+- Không dùng `rand.*` cho mục đích bảo mật. `rand.*` chỉ phù hợp cho kiểm thử hoặc mô phỏng.
+- Không ghi giá trị secret vào log hoặc đầu ra chuẩn. Chỉ nên ghi các thuộc tính không nhạy cảm như độ dài hoặc trạng thái tồn tại (`has=true/false`).
+- Dùng `crypto.ct_eq(a, b)` để so sánh MAC theo cách hằng thời gian, thay cho `==`. Cần lưu ý rằng `ct_eq` vẫn có thể lộ độ dài, vì vậy không nên dùng để so sánh trực tiếp secret do người dùng cung cấp.
+- Với HMAC, dùng `crypto.hmac_sha256(key, msg)` với khóa ở tham số đầu tiên. Khi MAC không khớp, hàm kiểm tra ở tầng ứng dụng nên trả về `false` thay vì phát sinh ngoại lệ không cần thiết.
+- Đối với webhook, cần xác thực bằng MAC trên dữ liệu thô phù hợp (ví dụ kết hợp timestamp và body thô) và so sánh bằng `ct_eq`.
+
+## Ví dụ thực hành
+
+### Ví dụ 1: Từ chối truy cập ngoài gốc `cap[Dir]`
 
 ```python
 use std/fs
@@ -23,17 +121,9 @@ fn main(goc: cap[Dir] @ p"./data"):
         Err(e): print("ERR:" + e.message)
 ```
 
-Chạy tay trong thư mục có `data/` và `outside.txt`: kỳ vọng `VS0604` — `..` không thoát gốc
-cap. Bỏ cap + `--no-strict-caps` mới đọc được (đừng làm trong sản phẩm).
+Khi chạy trong thư mục có `data/` và `outside.txt`, chương trình được kỳ vọng phát sinh trap `VS0604` vì đường dẫn `..` vượt ra ngoài gốc quyền. Chỉ khi bỏ cap và chạy với `--no-strict-caps` thì thao tác mới có thể thành công; cấu hình này không phù hợp cho môi trường sản phẩm.
 
-## 2. Đường dẫn: `..`, tuyệt đối, symlink
-
-Cap `Dir` được cưỡng chế bằng `openat2` với `RESOLVE_BENEATH | NO_SYMLINKS`:
-
-- `..` và đường tuyệt đối ra ngoài gốc ⇒ `VS0604`.
-- **Symlink** trỏ ra ngoài ⇒ `VS0604` (không đi theo).
-- `fs.canonicalize` chỉ trả đường đã phân giải **trong** cap; đích symlink/`..` cũng trap.
-- Đừng tự `canonicalize` rồi mở bằng đường khác (TOCTOU) — để `fs.*` tự kiểm lúc mở.
+### Ví dụ 2: Kiểm tra canonicalize và liên kết tượng trưng
 
 ```python
 use std/fs
@@ -47,26 +137,9 @@ fn main(goc: cap[Dir] @ p"./data"):
         Err(e): print("ERR:" + e.message)
 ```
 
-Chạy tay: `ln -s ../outside/secret.txt data/link_out.txt` rồi chạy — kỳ vọng `VS0604`.
+Có thể thử tạo liên kết tượng trưng `ln -s ../outside/secret.txt data/link_out.txt` rồi chạy chương trình. Kỳ vọng là `VS0604`, vì liên kết tượng trưng trỏ ra ngoài gốc bị từ chối.
 
-## 3. Tiến trình con: argv list, không shell
-
-`proc.run(chương_trình, argv, stdin)` chạy **trực tiếp**, không qua shell: `a; echo PWNED`,
-`$(...)`, `&&` trong đối số được truyền **nguyên văn**, không thực thi.
-
-- `cap[Proc]` chỉ là quyền chạy tiến trình — **không phải allowlist** lệnh; muốn giới hạn phải
-  tự kiểm `chương_trình`.
-- Đừng đưa secret vào **argv** (lộ qua `ps`) hay `env` kế thừa; ưu tiên stdin/pipe.
-- Không có `sh -c`; nếu cần shell phải gọi `sh` với `["-c", …]` và tự chịu trách nhiệm quoting.
-
-## 4. SQL: luôn tham số hoá `?`
-
-- Dùng `sqlite.execute(h, "INSERT … VALUES (?)", [SqlValue.Text(x)])` — payload
-  `x'); DROP TABLE u; --` chỉ thành **dữ liệu**, bảng còn nguyên.
-- Không nối chuỗi SQL bằng dữ liệu người dùng.
-- `sqlite.execute_batch(h, sql)` **không nhận tham số** và **không nguyên tử** khi thiếu
-  `BEGIN`: lỗi giữa chừng vẫn để lại các câu trước. Lô an toàn: `begin` + `execute(?)` +
-  `commit` (lỗi tự `rollback`).
+### Ví dụ 3: Tham số hóa SQL để vô hiệu hóa chèn lệnh
 
 ```python
 use std/sqlite
@@ -89,32 +162,9 @@ fn main():
         Err(e): print(e.message)
 ```
 
-## 5. Mạng: HTTPS + `cap[Net]`, chứng chỉ xấu là `Err`
+Ví dụ này cho thấy payload mang cú pháp SQL độc hại chỉ được lưu như dữ liệu văn bản khi câu lệnh được tham số hóa.
 
-- `http.get` chỉ nhận `https://` (và `http://` **loopback**); ra ngoài bằng `http://` là `Err`.
-- TLS xác thực chứng chỉ thật: tự ký ⇒ `UnknownIssuer`, hết hạn ⇒ lỗi — **không tắt** xác thực.
-- `cap[Net]` vẫn cần cho client; `std.net` chỉ loopback.
-- **Server**: `http.serve`/`serve_once` **không TLS**, chỉ nên nghe `127.0.0.1`; đặt Caddy/nginx
-  làm TLS + giới hạn body rồi `reverse_proxy`. Chưa có auth/rate-limit sẵn — làm ở proxy hoặc
-  trong handler; coi `path/query/headers/body` là **không tin cậy** (kiểm độ dài/kiểu trước khi dùng).
-- Trần fail-closed của runtime: header + dòng yêu cầu 64 KiB, body 8 MiB, tối đa 100 header,
-  5 s mỗi lần đọc (chống Slowloris); đừng nới trần khi chưa có lý do.
-- **XSS**: trả HTML thì thoát mọi dữ liệu người dùng bằng `str.escape_html(s)` (`& < > " '`)
-  **một lần** trên văn bản gốc trước khi ghép thẻ; không dùng cho JSON/URL hay trong
-  `<script>`/`<style>`. Mẫu chạy được: [`xu-ly-http.md`](xu-ly-http.md) §8.4; đây không phải
-  sanitizer — cần cho phép thẻ thì dùng allow-list/Markdown.
-
-## 6. Secret: không log giá trị, MAC dùng `ct_eq`
-
-- Token/khoá/ID ngẫu nhiên: `crypto.random_bytes(n)`, `crypto.random_token(n)`,
-  `crypto.uuid_v4()` — CSPRNG từ `/dev/urandom` (`VD-765`); `rand.*` chỉ cho test/mô phỏng.
-
-- Không log/print secret; chỉ log **độ dài** hoặc `has=true/false`.
-- `crypto.ct_eq(a, b)` so sánh hằng thời gian cho MAC — dùng thay `==`. Nó vẫn **lộ độ dài**,
-  nên đừng so sánh trực tiếp secret người dùng.
-- `crypto.hmac_sha256(key, msg)` với key **trước**; MAC sai trả `false`, không ném. Mẫu xác thực
-  webhook đầy đủ (timestamp + body thô + `ct_eq`):
-  [`huong-dan-webhook-hmac.md`](huong-dan-webhook-hmac.md).
+### Ví dụ 4: So sánh MAC bằng `ct_eq`
 
 ```python
 use std/crypto
@@ -125,6 +175,10 @@ fn main():
     print(crypto.ct_eq(mac, crypto.hmac_sha256("key", "msg2")))
     print(crypto.ct_eq("abc", "ab"))
 ```
+
+`ct_eq` phù hợp cho việc kiểm tra MAC/HMAC. Tuy nhiên, do vẫn lộ độ dài, không nên dùng nó như cơ chế so sánh trực tiếp cho secret người dùng cung cấp.
+
+### Ví dụ 5: Ghi nhật ký an toàn cho secret
 
 ```python
 use std/env
@@ -137,30 +191,39 @@ fn main():
     print("has={env.has("MY_SECRET")}")
 ```
 
-Chạy tay với `MY_SECRET=s3cr3t-value`: chỉ in độ dài, **không** in giá trị.
+Khi chạy với `MY_SECRET=s3cr3t-value`, chương trình chỉ ghi độ dài và trạng thái tồn tại, không ghi giá trị bí mật.
 
-## 7. Giả bảo mật & bảng bẫy
+## Trường hợp biên và giới hạn
 
-| Tưởng là bảo mật | Thực tế |
+### Bảng các nhận định sai thường gặp
+
+| Nhận định sai | Thực tế kỹ thuật |
 |---|---|
-| `rand.seeded(42)` | **Tất định** — chỉ dùng cho test, không sinh token |
-| `rand.bytes` | **Không phải CSPRNG** — không dùng cho khoá/token |
-| `base64`/`hex` | Chỉ là **mã hoá định dạng**, ai có chuỗi là đọc được |
-| `crypto.sha256` | Băm nhanh, **không** phải KDF mật khẩu (không salt/chậm) |
-| `cap[Env]` | Hiện **chưa cưỡng chế**; đừng tin để che secret |
-| Strict-caps | Phòng thủ theo quyền, **không sandbox OS**; Landlock chỉ khi `--sandbox` |
+| `rand.seeded(42)` an toàn cho token | Kết quả tất định; chỉ phù hợp cho kiểm thử, không dùng để sinh token. |
+| `rand.bytes` là CSPRNG | Không phải CSPRNG; không dùng cho khóa hoặc token. |
+| `base64`/`hex` là cơ chế bảo mật | Chỉ là mã hóa định dạng; bất kỳ bên nào có chuỗi đều có thể giải mã. |
+| `crypto.sha256` đủ để bảo vệ mật khẩu | Băm nhanh, không phải KDF cho mật khẩu (không có muối và không có độ chậm cần thiết). |
+| `cap[Env]` đã cưỡng chế đầy đủ | Hiện chưa được cưỡng chế; không nên dựa vào đó để che giấu secret. |
+| Strict-caps tương đương sandbox OS | Chỉ là phòng thủ theo quyền ở mức ngôn ngữ/thời gian chạy; Landlock chỉ có khi dùng `--sandbox`. |
 
-Bẫy thường gặp:
+### Các trường hợp biên cần lưu ý
 
-- **`..`/symlink tự chế** — để `fs.*` kiểm bằng `openat2`, đừng tự ghép đường dẫn.
-- **`sh -c` hoặc nối chuỗi lệnh** — `proc.run` an toàn chỉ khi truyền argv list.
-- **Nối chuỗi SQL** — luôn `?` + `SqlValue`; `execute_batch` không tham số/không nguyên tử.
-- **So MAC bằng `==`** — dùng `crypto.ct_eq`.
-- **`http://` ra ngoài** — chỉ loopback; dùng `https`.
-- **Secret trong log/argv/env** — chỉ log độ dài/`has`.
-- **`rand.*` sinh token** — `rand.*` là PRNG tất định; token/khoá dùng `crypto.random_bytes`/
-  `random_token`/`uuid_v4` (CSPRNG).
-- **Mở `http.serve` trực tiếp ra Internet** — không TLS, tuần tự, không rate-limit; bind
-  `0.0.0.0`/LAN được (VD-867) nhưng production nên đặt sau reverse proxy TLS và giới hạn truy cập.
-- **Tin `body`/`headers`/`query`** — là dữ liệu không tin cậy; kiểm độ dài/kiểu, trả 400 thay vì trap.
-- **Regex không giới hạn** — `regex-lite` tuyến tính nhưng vẫn nên chặn độ dài input.
+- **Đường dẫn và liên kết tượng trưng**: không tự kiểm tra `..` hoặc tự nối đường dẫn. Hãy để `fs.*` thực hiện kiểm tra tại thời điểm mở trong phạm vi cap.
+- **TOCTOU**: tránh mẫu "canonicalize rồi mở theo đường dẫn khác"; việc kiểm tra và sử dụng cần gắn với cùng một thao tác mở có kiểm soát.
+- **Shell và tiến trình con**: `proc.run` chỉ an toàn theo nghĩa không đi qua shell khi truyền argv list; nếu gọi `sh -c`, toàn bộ rủi ro trích dẫn lệnh thuộc về chương trình.
+- **SQL hàng loạt**: `execute_batch` không nhận tham số và không nguyên tử nếu thiếu `BEGIN`; không dùng cho dữ liệu không tin cậy.
+- **So sánh MAC**: dùng `crypto.ct_eq` thay vì `==`; đồng thời thiết kế giao thức để không làm lộ thông tin qua độ dài.
+- **HTTP ra ngoài**: `http://` chỉ dùng cho loopback; truy cập dịch vụ bên ngoài cần `https://`.
+- **Máy chủ HTTP**: `http.serve`/`serve_once` không có TLS, chạy tuần tự và chưa có cơ chế xác thực/giới hạn tốc độ tích hợp. Có thể bind `0.0.0.0`/LAN, nhưng triển khai sản phẩm nên đặt sau reverse proxy có TLS và kiểm soát truy cập.
+- **Giới hạn đầu vào mạng**: thời gian chạy áp dụng trần fail-closed (header/dòng yêu cầu 64 KiB, body 8 MiB, tối đa 100 header, 5 giây mỗi lần đọc). Ứng dụng vẫn phải tự kiểm tra tính hợp lệ ngữ nghĩa của dữ liệu.
+- **XSS**: `str.escape_html` chỉ phù hợp để thoát văn bản trước khi chèn vào HTML thông thường; không dùng cho ngữ cảnh JavaScript, CSS, URL hoặc JSON. Đây không phải bộ sanitizer HTML.
+- **Secret và quan sát hệ thống**: tránh đưa secret vào argv, biến môi trường kế thừa, log, hoặc thông điệp lỗi. Chỉ ghi độ dài hoặc trạng thái tồn tại khi cần chẩn đoán.
+- **Sinh giá trị ngẫu nhiên**: dùng `crypto.random_bytes`/`crypto.random_token`/`crypto.uuid_v4` cho mục đích bảo mật; không dùng `rand.*`.
+- **Regex**: `regex-lite` có đặc tính tuyến tính, nhưng ứng dụng vẫn nên giới hạn độ dài đầu vào để kiểm soát chi phí xử lý.
+
+## Tham chiếu
+
+- [Xử lý tệp](xu-ly-tep.md) — mô hình quyền và thao tác hệ thống tệp.
+- [Xử lý dự án](xu-ly-du-an.md) — quy ước dự án và mục §7 về quyền/cap.
+- [Xử lý HTTP](xu-ly-http.md) — mẫu HTTP, bao gồm lưu ý thoát HTML.
+- [Hướng dẫn webhook HMAC](huong-dan-webhook-hmac.md) — mẫu xác thực webhook bằng HMAC.
