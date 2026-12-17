@@ -263,7 +263,8 @@ pub fn boc_thu_muc_goc(map: BTreeMap<String, Vec<u8>>) -> BTreeMap<String, Vec<u
 }
 
 fn header(path: &str, len: usize) -> Result<[u8; 512], String> {
-    if len > 0o77_777_777_777 {
+    // **ST-1241**: so bằng u64 để biên dịch được target con trỏ 32-bit (wasm32).
+    if len as u64 > 0o77_777_777_777u64 {
         return Err(format!("tệp quá lớn để đóng tar: {len} byte"));
     }
     let (name, prefix): (&str, &str) = if path.len() <= 100 {
