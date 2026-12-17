@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main`: **461 hàm / 29 module** (`API-STD = 461`, sau `ST-950b` thêm `proc.spawn_with`; trước đó `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó `ST-878/VD-904` thêm `time.monotonic_ns`; trước đó `ST-877/VD-901` thêm module `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; trước đó `ST-876/VD-900` thêm `sqlite.transaction`/`sqlite.as_bool`/`sqlite.row_map`; trước đó `ST-875/VD-899` thêm module `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; trước đó `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; trước đó `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
+Mốc hiện tại trên `main` (`v0.9.0`): **461 hàm / 29 module** (`API-STD = 461`, sau `ST-950b` thêm `proc.spawn_with`; trước đó `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó `ST-878/VD-904` thêm `time.monotonic_ns`; trước đó `ST-877/VD-901` thêm module `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; trước đó `ST-876/VD-900` thêm `sqlite.transaction`/`sqlite.as_bool`/`sqlite.row_map`; trước đó `ST-875/VD-899` thêm module `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; trước đó `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; trước đó `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
 `ST-774/VD-808` thêm `list.dedup`, `ST-762/VD-796` thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
@@ -96,8 +96,10 @@ phần tử container cho mọi hàm `Result` (mở đường `Err` cho `base64.
 `sqlite.execute`/`query`/`query_one`/`explain`), và `sqlite.transaction` trả `Err` sau rollback
 khi callback trả không phải `Result`. `list.repeat([], n)` rỗng trả ngay (không treo). Trap còn
 lại chỉ cho bất biến kiểu/ngôn ngữ (`VS0501` sai kiểu/tiền điều kiện đã ghi rõ cho hàm không
-`Result`), thiếu host/cap (`VS0604`), tràn số (`VS0507`), `panic`, các trần tài nguyên có chủ
-đích trong bảng bên dưới và lỗi giữa luồng khi kéo `stream` (hợp đồng stream chưa có kênh lỗi).
+`Result`, kể cả **6** ngoại lệ `Option`), thiếu host/cap (`VS0604`), tràn số (`VS0507`), `panic`,
+các trần tài nguyên có chủ đích trong bảng bên dưới và lỗi giữa luồng khi kéo `stream` (hợp đồng
+stream chưa có kênh lỗi). Tổng cộng **56** hàm không `Result` + **6** hàm `Option` vẫn trap
+`VS0501`/`VS0507` (ngoại lệ đã đóng băng ở `v0.9.0`, ghi rõ theo tài liệu từng hàm).
 
 ## 3. Bản đồ 29 module
 
@@ -1057,14 +1059,13 @@ Hướng dẫn thực hành xử lý lỗi (`?`, `else`, `??`, trap vs `Err`): [
 
 - 59 mã `VSxxxx` trong `vis-diag` đã có **năm ngôn ngữ** vi/en/ja/zh/ko cho câu mô tả ngắn.
   `vis explain VS0412 --lang en` in `error: type mismatch`; `--list` in cả sổ.
-- Chẩn đoán của trình biên dịch (`vis check`, `vis run`) lại mang **câu chi tiết ghép
-  tại chỗ** bằng tiếng Việt: `Diagnostic.message` là `String` được tạo ở ~290 điểm
-  `self.diag(...)` trong `vis-types`, cộng các literal ở lexer/parser/loader.
-- Vì vậy `VIS_LANG=en` cho **chẩn đoán runtime** chỉ đổi được nhãn mức/câu sổ mã, còn câu
-  chi tiết vẫn tiếng Việt — **nửa Việt nửa Anh**, tệ hơn để nguyên. Từ ST-680, `VIS_LANG`
-  **chỉ** đặt mặc định cho `vis explain` (sổ mã đã dịch đủ năm ngôn ngữ), không đổi
-  `vis check`/`vis run`. Từ ST-825, `--lang`/`VIS_LANG`/`[diagnostics] lang` áp cho
-  `check`/`run` ở các mẫu đã có `MsgId`; phần chưa mẫu fallback im lặng (kiểu `VD-858`).
+- Từ `ST-825`, `Diagnostic` có `msg_id`/`args` (`MsgId` **45 mẫu** cấu trúc); `ST-1242` thêm
+  `MsgId::Catalog(u16)` + **625 mẫu** chi tiết Tier-1 (syntax/types/loader → trap runtime →
+  stdlib; renderer CLI/LSP dùng chung qua `msg_id`) đủ 5 ngữ; audit raw-string Tier-1 = 0.
+- Renderer phủ `check`/`run`/`repl`/`bundle`/`doc`/`fmt` và LSP. `--lang`/`VIS_LANG`/
+  `[diagnostics] lang` áp cho các mẫu trên + `cause`/`fix` của `check --json --with-help`;
+  mặc định `vi` byte-identical. Biến thể chưa có mẫu: non-Vi dùng câu ngắn sổ mã (mất chi tiết),
+  `vi` giữ nguyên câu gốc (`VD-858`).
 
 **Kết luận:** mục tiêu đa ngữ là **ổn và nên làm**, nhưng **chưa nên** làm bằng cách dịch
 chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấu trúc hoá chẩn đoán:
@@ -1073,12 +1074,10 @@ chuỗi rời hoặc thêm cờ `VIS_LANG` nửa vời. Hướng đúng là cấ
    ghép; giữ nguyên văn tiếng Việt trong một bảng để test hiện tại không đổi.
 2. **Pha 2** — chuyển từng nhóm mã (ưu tiên `VS04xx` kiểu, `VS03xx` tên, `VS02xx` cú
    pháp) sang mẫu có tham số; mỗi nhóm có test năm ngôn ngữ.
-3. **Pha 3** — khi đã phủ đủ, mới thêm cấu hình `VIS_LANG`/`vis.toml [diagnostics]` **cho
-   chẩn đoán runtime** và ghi rõ mã nào đã dịch; theo `VD-858` mã chưa dịch fallback
-   **im lặng** bằng câu tiếng Việt gốc (không marker `[chưa dịch: vi]`) cho `v0.5.1`.
-   Hiện `VIS_LANG`/`[diagnostics] lang` đã phủ `vis explain`, `cause`/`fix`
-   của `vis check --with-help` (ST-785/ST-792/ST-796) và `message` của 45 mẫu `MsgId` (ST-825 + ST-955/963/1215/1219/1224/1225, VD-919)
-   ở `check`/`run` (ST-825); **chưa** phủ trap runtime và emitter còn lại.
+3. **Pha 3** — cấu hình `VIS_LANG`/`vis.toml [diagnostics]` đã phủ `vis explain`,
+   `cause`/`fix` của `vis check --with-help` và `message` của 45 mẫu `MsgId` cấu trúc +
+   catalog 625 mẫu Tier-1 (ST-825/ST-1242) ở `check`/`run`/`repl`/`bundle`/`doc`/`fmt`;
+   phần emitter còn lại ngoài Tier-1 fallback im lặng theo `VD-858`.
 
 Trong lúc chờ, `vis explain --lang vi|en|ja|zh|ko` là đường tra cứu **đã có** cho 59 mã; dùng
 `vis explain --list --json` khi cần máy đọc. Số liệu tái lập và lộ trình 3 pha:

@@ -76,7 +76,7 @@ vis check --stdin < app.vis
 
 `diagnostics[]` 可选包含 `suggestion` 字段——即**机器可读**的修复建议：`title` 用于展示，`replacement` 用于替换区间 `[line:col, end_line:end_col)`（1-based，结束位置为**排他性**边界，与 LSP 一致）。不含建议的诊断**不出现**该字段（从而保持旧输出的字节级兼容）。
 
-`--json --with-help` 会附加 `cause`/`fix` 字段——即“原因”与“修复方式”，覆盖**全部 59 个代码**（内容与 `vis explain --long` 一致）。`--lang vi|en|ja|zh|ko` 用于选择**诊断消息**（45 个消息模板；在非越南语下尚无对应模板的变体将回退为该代码的短消息——细节有所损失，但 `vi` 保留原始消息）以及 `cause`/`fix`（覆盖全部 59 个代码、全部 5 种语言）的语言。优先级顺序为 **`--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`**。默认 `vi` 保持**字节级不变**的原始输出；`VSxxxx` 代码本身不变。`vis run` 亦会读取脚本附近的 `[diagnostics] lang` 配置。未指定 `--with-help` 时，相关字段不出现，输出保持字节级不变：
+`--json --with-help` 会附加 `cause`/`fix` 字段——即“原因”与“修复方式”，覆盖**全部 59 个代码**（内容与 `vis explain --long` 一致）。`--lang vi|en|ja|zh|ko` 用于选择**诊断消息**（45 个结构化 `MsgId` 模板 + ST-1242 的 625 条 Tier-1 目录模板；在非越南语下尚无对应模板的变体将回退为该代码的短消息——细节有所损失，但 `vi` 保留原始消息）以及 `cause`/`fix`（覆盖全部 59 个代码、全部 5 种语言）的语言。优先级顺序为 **`--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`**。默认 `vi` 保持**字节级不变**的原始输出；`VSxxxx` 代码本身不变。`vis run` 亦会读取脚本附近的 `[diagnostics] lang` 配置。未指定 `--with-help` 时，相关字段不出现，输出保持字节级不变：
 
 ```json
 {"code":"VS0204","line":1,"col":9,"severity":"error","message":"…",
@@ -316,11 +316,11 @@ vis explain --list --json
 ```
 
 - 59 个代码均提供 vi/en/ja/zh/ko 描述；`--lang vi|en|ja|zh|ko` 适用于 `explain` **以及** `check`/`run` 的诊断输出；`--lang all` 仅适用于 `vis explain`。
-- `VIS_LANG=vi|en|ja|zh|ko` 可为 `vis explain`、`check`/`run` 的诊断消息以及 `vis check --json --with-help` 的 `cause`/`fix` 设定**默认语言**；`--lang` 优先于环境变量，无效值将被忽略。若未指定环境变量/选项，则使用当前目录/首个输入文件附近 `vis.toml` 中的 `[diagnostics] lang`。对于具备消息模板的 45 类诊断模式（覆盖 237 个运行时诊断发出点），`check`/`run`（以及 `repl`/`bundle`/`doc`）的 `message` 可被翻译；在非越南语下尚无模板的变体将回退为该代码的短消息（细节有所损失），而 `vi` 保留原始消息。
+- `VIS_LANG=vi|en|ja|zh|ko` 可为 `vis explain`、`check`/`run` 的诊断消息以及 `vis check --json --with-help` 的 `cause`/`fix` 设定**默认语言**；`--lang` 优先于环境变量，无效值将被忽略。若未指定环境变量/选项，则使用当前目录/首个输入文件附近 `vis.toml` 中的 `[diagnostics] lang`。对于 45 个结构化 `MsgId` 模板 + ST-1242 的 625 条 Tier-1 目录模板，`check`/`run`（以及 `repl`/`bundle`/`doc`/`fmt`）的 `message` 可被翻译；在非越南语下尚无模板或缺少参数的变体将回退为该代码的短消息（细节有所损失），而 `vi` 保留原始消息。
 - `--lang all` 与单个代码配合使用时输出 5 行；与 `--list` 配合使用时分为 5 个块：`# vi`/`# en`/`# ja`/`# zh`/`# ko`。`--json` 尚不支持 `all`（以保持单行机器可读契约）。
 - `--long`（仅用于单个代码，且不可与 `--list` 同用）会按 `--lang` 额外输出**原因**与**修复方式**；`--json` 则额外包含 `cause`/`fix`。当前代码手册中的 **59 个代码**均提供长描述（以 `vis explain --list` 的动态计数为准）；手册之外的代码视为用法错误（退出码 2）。此处为**代码手册**，不替代程序自身的诊断输出。
 - `--search <关键词>` 按**代码或描述文本**在全部五种语言中筛选 59 个代码（不区分大小写）；无匹配时不输出内容并以退出码 **0** 结束（`--json` 返回 `{"codes":[]}`）；`--lang all` 时分为五个块。不可与代码参数/`--list`/`--long` 同时使用（退出码 2）。
-- 程序诊断（`vis check`/`vis run`）已对具备消息模板的模式读取 `--lang`/`VIS_LANG`/`[diagnostics] lang`；尚无模板的部分回退为越南语。关于覆盖范围，请参阅[多语言诊断](../chan-doan-da-ngu.md)。
+- 程序诊断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`/`vis fmt`）已对 45 个结构化 `MsgId` 模板 + 625 条 Tier-1 目录模板读取 `--lang`/`VIS_LANG`/`[diagnostics] lang`；尚无模板或缺少参数时，非越南语回退为该代码的短消息，`vi` 保留原始消息。关于覆盖范围，请参阅[多语言诊断](../chan-doan-da-ngu.md)。
 
 ## 13. 退出码
 

@@ -21,8 +21,8 @@ không có thay đổi phá vỡ cần di chuyển; chỉ cần làm mới cache
   `base64.encode_url`, `sqlite.execute`, `sqlite.query`, `sqlite.query_one`, `sqlite.explain` cũng
   đi đúng đường `Err(Error)` sẵn có của dispatch/host khi phần tử sai kiểu.
 - `sqlite.transaction` rollback rồi trả `Err(Error)` nếu callback trả không phải `Result`.
-- Hàm **không** trả `Result`/`Option` vẫn giữ trap `VS0501`/`VS0507` cho đối số/trần/tràn đã ghi
-  trong tài liệu (ví dụ `list.chunk/windows/take/drop`, `rand.bytes` quá 1 MiB, `str.pad_*`/`str.repeat`
+- Hàm **không** trả `Result` (kể cả **6** ngoại lệ `Option`; tổng **56 + 6** hàm theo kiểm toán ST-1245)
+  vẫn giữ trap `VS0501`/`VS0507` cho đối số/trần/tràn đã ghi trong tài liệu (ví dụ `list.chunk/windows/take/drop`, `rand.bytes` quá 1 MiB, `str.pad_*`/`str.repeat`
   quá 10^7, `math.abs_int(i64::MIN)`); lỗi giữa luồng khi kéo `stream` vẫn trap tại điểm kéo.
 - `list.repeat([], n)` trả `[]` ngay thay vì treo với `n` khổng lồ.
 

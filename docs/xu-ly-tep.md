@@ -2,11 +2,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.8.0 thông qua hai mô-đun thư viện chuẩn `std/path` và `std/fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
+Tài liệu này trình bày cách thao tác với đường dẫn và hệ tệp trong ViScript v0.9.0 thông qua hai mô-đun thư viện chuẩn `std/path` và `std/fs`. Nội dung nhằm hệ thống hoá mô hình phân quyền truy cập, các thao tác đọc/ghi dữ liệu văn bản, JSON và dữ liệu nhị phân, các phép xử lý thư mục/siêu dữ liệu, cũng như các lưu ý về trường hợp biên khi làm việc với dữ liệu có kích thước lớn.
 
 ## Phạm vi
 
-Tài liệu tập trung vào API của `std/path` và `std/fs` trong ViScript v0.8.0:
+Tài liệu tập trung vào API của `std/path` và `std/fs` trong ViScript v0.9.0:
 
 - xử lý đường dẫn thuần (không chạm hệ thống tệp);
 - đọc/ghi tệp văn bản, dòng văn bản, JSON và byte;
@@ -289,4 +289,4 @@ Thảo luận chi tiết hơn về mô hình bộ nhớ và mẫu xử lý lô x
 | `fs` — thư mục/liệt kê | `list`, `walk`, `glob`, `mkdir`, `mkdir_all`, `current_dir` |
 | `fs` — di chuyển/xoá/liên kết | `copy`, `copy_all`, `rename`, `replace`, `remove`, `remove_dir`, `remove_all`, `read_link`, `canonicalize` |
 
-Ghi chú: các hàm tệp tạm (`temp_dir`, `temp_file`) cũng thuộc `std/fs` trong v0.8.0; xem [Thư viện chuẩn](thu-vien-chuan.md) để tra cứu chữ ký và điều kiện quyền chi tiết. Bài toán xử lý dữ liệu lớn nên tham chiếu thêm [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).
+Ghi chú: các hàm tệp tạm (`temp_dir`, `temp_file`) cũng thuộc `std/fs` trong v0.9.0; xem [Thư viện chuẩn](thu-vien-chuan.md) để tra cứu chữ ký và điều kiện quyền chi tiết. Bài toán xử lý dữ liệu lớn nên tham chiếu thêm [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).

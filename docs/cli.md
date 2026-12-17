@@ -366,10 +366,9 @@ vis explain --list --json
   `check`/`run` (ST-825) và `cause`/`fix` của
   `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
   env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
-  (`explain`: ST-796; `check`: ST-792). Với 45 mẫu `MsgId` (237 điểm phát runtime gắn `.dich()`: `value_ops.rs` 19/19, `kiem_sig`
-  arity/sai kiểu 2, `overflow()` VS0507 1, 14 điểm chia/lấy dư VS0502, `TaskFailed` VS0506 2, `SendClosed` VS0504 6,
-  `DeadlockKind` VS0505 6, `BudgetExceeded` VS0510 3, `SafetyFuel`/`DeadlineExceeded` VS0511/12 2, `CrossWorkerWrite` VS0509 3, `NotSendable` VS0508 8, `AssertFailed` (assert/assert_err) 2, `AssertDiff` 2, `NoHost` 1, chan/select arity+type 22, assert-precheck/http 11, `NegativeMs`/`FrameRequired`/`EmptyChanList` 7, worker-budget result 1, stdlib helper argtype 5, method arity/type 32, method let-else/NoMethod 13, opt let-else/expect 17, builtin goi arity/type 37, `UnsupportedBuiltin` 2, `StreamReentry` 9, `CallbackReturn` 6, `TooManyElements` 2, `PercentOverflow` 2), `message` của `check`/`run` (và `repl`/`bundle`/`doc`) được dịch;
-  biến thể chưa có mẫu ở non-Vi dùng câu ngắn sổ mã (mất chi tiết), còn `vi` giữ nguyên câu gốc (`VD-858`). Từ `ST-1242`, catalog `MsgId::Catalog` phủ đủ **625 mẫu** chi tiết Tier-1 (syntax/types/loader, trap runtime, stdlib, CLI/LSP) đủ 5 ngữ.
+  (`explain`: ST-796; `check`: ST-792). Với 45 mẫu `MsgId` cấu trúc + **625 mẫu catalog Tier-1**
+  (`MsgId::Catalog`, ST-1242), `message` của `check`/`run` (và `repl`/`bundle`/`doc`/`fmt`) được dịch;
+  biến thể chưa có mẫu ở non-Vi dùng câu ngắn sổ mã (mất chi tiết), còn `vi` giữ nguyên câu gốc (`VD-858`).
 - `--lang all` với một mã in 5 dòng; với `--list` chia 5 khối `# vi`/`# en`/`# ja`/`# zh`/`# ko`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
 - `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;

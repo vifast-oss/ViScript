@@ -75,7 +75,7 @@ vis check --stdin < app.vis
 
 `diagnostics[]` 항목에는 선택적으로 `suggestion`이 포함될 수 있습니다. 이는 **기계 판독 가능한** 수정 제안으로, `title`은 표시용 문구이고 `replacement`는 `[line:col, end_line:end_col)` 범위(1-based, 끝은 LSP와 같이 배타적)를 대체합니다. 제안이 없는 진단에는 이 키가 **존재하지 않으며**, 기존 출력의 바이트 동일성은 유지됩니다.
 
-`--json --with-help`는 **59개 코드 전체**에 대해 `cause`/`fix`(원인/해결 방법, `vis explain --long`과 동일한 내용)를 추가합니다. `--lang vi|en|ja|zh|ko`는 **진단 문장**과 `cause`/`fix`의 언어를 선택합니다(59개 코드 전체, 5개 언어 지원). 우선순위는 **`--lang` > `VIS_LANG` > `vis.toml`의 `[diagnostics] lang` > `vi`**입니다. 기본값 `vi`는 기존 출력과 **바이트 동일성**을 유지하며, `VSxxxx` 코드는 변경되지 않습니다. `vis run` 역시 스크립트 파일 근처의 `[diagnostics] lang`을 읽습니다. 해당 코드에 장문 설명이 없으면 키는 생략되며, 해당 옵션을 사용하지 않으면 출력은 바이트 동일하게 유지됩니다.
+`--json --with-help`는 **59개 코드 전체**에 대해 `cause`/`fix`(원인/해결 방법, `vis explain --long`과 동일한 내용)를 추가합니다. `--lang vi|en|ja|zh|ko`는 **진단 문장**(구조 `MsgId` 45종 + ST-1242 Tier-1 카탈로그 625종)과 `cause`/`fix`의 언어를 선택합니다(59개 코드 전체, 5개 언어 지원). 우선순위는 **`--lang` > `VIS_LANG` > `vis.toml`의 `[diagnostics] lang` > `vi`**입니다. 기본값 `vi`는 기존 출력과 **바이트 동일성**을 유지하며, `VSxxxx` 코드는 변경되지 않습니다. `vis run` 역시 스크립트 파일 근처의 `[diagnostics] lang`을 읽습니다. 해당 코드에 장문 설명이 없으면 키는 생략되며, 해당 옵션을 사용하지 않으면 출력은 바이트 동일하게 유지됩니다.
 
 ```json
 {"code":"VS0204","line":1,"col":9,"severity":"error","message":"…",
@@ -319,11 +319,11 @@ vis explain --list --json
 
 - 59개 코드에 대해 vi/en/ja/zh/ko 문장이 제공됩니다. `--lang vi|en|ja|zh|ko`는 `explain`뿐 아니라 `check`/`run` 진단에도 적용됩니다. 단, `--lang all`은 `vis explain`에서만 사용할 수 있습니다.
 - `VIS_LANG=vi|en|ja|zh|ko`는 `vis explain`, `check`/`run`의 진단 문장, `vis check --json --with-help`의 `cause`/`fix`에 대한 **기본 언어**를 설정합니다. `--lang`이 환경 변수보다 우선하며, 잘못된 값은 무시됩니다. 환경 변수/플래그가 없으면 현재 디렉터리 또는 첫 번째 대상 파일 근처의 `vis.toml`에 있는 `[diagnostics] lang`이 사용됩니다.
-- 일부 진단 문장은 번역 가능한 메시지 식별자가 있는 경우 선택된 언어로 출력되며, 해당 식별자가 없는 변형은 코드북의 짧은 문장으로 폴백합니다. 기본값 `vi`는 원문을 유지합니다.
+- `check`/`run`/`repl`/`bundle`/`doc`/`fmt`의 `message`는 구조 `MsgId` 45종 + ST-1242 Tier-1 카탈로그 625종에 대해 선택된 언어로 출력됩니다. 식별자나 인수가 없는 변형은 비베트남어에서 코드북의 짧은 문장으로 폴백하며, `vi`는 원문을 유지합니다.
 - `--lang all`을 단일 코드에 적용하면 5줄을 출력하고, `--list`와 함께 사용하면 `# vi`/`# en`/`# ja`/`# zh`/`# ko` 다섯 블록으로 나눕니다. `--json`은 `all`을 지원하지 않습니다(단일 행 기계 판독 계약 유지).
 - `--long`(단일 코드 대상, `--list`와 병용 불가)은 선택된 언어로 **원인**/**해결 방법**을 추가 출력합니다. `--json`에서는 `cause`/`fix` 필드가 추가됩니다. 현재 코드북의 59개 코드 전체에 장문 설명이 제공됩니다(`vis explain --list` 기준의 동적 개수). 코드북에 없는 코드는 사용 오류이며 종료 코드 2를 반환합니다.
 - `--search <키워드>`는 59개 코드를 **코드 또는 설명 문장** 기준으로 5개 언어 전체에서 대소문자 구분 없이 검색합니다. 일치 항목이 없으면 아무것도 출력하지 않고 종료 코드 **0**을 반환합니다(`--json`의 경우 `{"codes":[]}`). `--lang all`과 함께 사용하면 다섯 블록으로 나뉩니다. 코드/`--list`/`--long`과는 함께 사용할 수 없습니다(종료 코드 2).
-- 프로그램 진단(`vis check`/`vis run`)은 `--lang`/`VIS_LANG`/`[diagnostics] lang`을 읽어 번역 가능한 메시지를 해당 언어로 출력합니다. 적용 범위에 대한 자세한 설명은 [`../chan-doan-da-ngu.md`](../chan-doan-da-ngu.md)를 참조하십시오.
+- 프로그램 진단(`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`/`vis fmt`)은 구조 `MsgId` 45종 + Tier-1 카탈로그 625종에 대해 `--lang`/`VIS_LANG`/`[diagnostics] lang`을 따릅니다. 템플릿/인수가 없으면 비베트남어에서는 코드북의 짧은 문장으로 폴백하고 `vi`는 원문을 유지합니다. 적용 범위는 [`../chan-doan-da-ngu.md`](../chan-doan-da-ngu.md)를 참조하십시오.
 
 ## 11. 종료 코드
 

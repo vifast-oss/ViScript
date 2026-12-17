@@ -11,7 +11,7 @@
 
 **ViScript is a statically typed programming language with Python-like syntax and Rust-inspired safety constraints. It supports Vietnamese identifiers and localized diagnostic messages.**
 
-Version: **`v0.9.0`** (public release, 2026-12-18) · previous <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · No pointers, no `unsafe`, no class inheritance · Single-command execution via `vis run`.
+Version: **`v0.9.0`** (public release, 2026-12-18) · previous <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer"><code>v0.8.0</code></a> · No pointers, no `unsafe`, no class inheritance · Single-command execution via `vis run`.
 
 Try it right now on the web (playground, REPL, mini-game and a 23-lesson tour): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Download the latest release at <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
@@ -523,7 +523,7 @@ ok 2 - add_negative
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
 
-> Release note: `v0.7.0` froze 457 functions; `v0.8.0` is `461/29`. New additions include `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group) plus the merged additions (`std/time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`, ...); removed `path.is_abs` (use `path.is_absolute`).
+> Release note: `v0.9.0` keeps `461/29` unchanged and is API-compatible with `v0.8.0` (pre-1.0 public-surface freeze). `v0.7.0` froze 457 functions; `v0.8.0` is `461/29`. New additions include `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group) plus the merged additions (`std/time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`, ...); removed `path.is_abs` (use `path.is_absolute`).
 
 ---
 

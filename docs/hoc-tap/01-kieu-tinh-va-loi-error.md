@@ -1,6 +1,6 @@
 # Bài 01 — Kiểu tĩnh và nhãn `{error}`
 
-*Tài liệu học tập dành cho người mới tiếp cận ViScript 0.8.0.*
+*Tài liệu học tập dành cho người mới tiếp cận ViScript 0.9.0.*
 
 ## Mục tiêu học tập
 
@@ -183,4 +183,4 @@ print(xs)
 - [Bài 00 — Lộ trình học](00-lo-trinh.md)
 - [Mục lục học tập ViScript](README.md)
 - [Đặc tả từ vựng và ngữ pháp ViScript](../SPEC-lex.md)
-- Mã nguồn và bộ kiểm thử của ViScript 0.8.0 trong kho mã này (nguồn sự thật kỹ thuật cho hành vi hiện hành).
+- Mã nguồn và bộ kiểm thử của ViScript 0.9.0 trong kho mã này (nguồn sự thật kỹ thuật cho hành vi hiện hành).

@@ -11,7 +11,7 @@
 
 **現代的で安全、すぐに使い始められるプログラミング言語です。Pythonのように簡潔な構文、Rustのように厳格な静的型検査を備え、ベトナム語での名前付けとエラー診断にも対応します。**
 
-バージョン：**`0.9.0`**（現在の公開リリース、2026-12-18） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
+バージョン：**`0.9.0`**（現在の公開リリース、2026-12-18） · 前版 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer"><code>v0.8.0</code></a> · ポインタなし、`unsafe`なし、クラス継承なし · `vis run` の 1 コマンドで実行できます。
 
 Web上ですぐに試す（プレイグラウンド、REPL、ミニゲーム、23課の学習コース）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 最新リリースは <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> から取得できます。
 
@@ -222,7 +222,7 @@ visup show                      # 現在使用中の vis バージョンを表�
 
 `visup` のデータは単一の `$VIS_HOME`（既定は `~/.vis`）に配置されます。プロジェクト単位のツールチェーンは `vis.toml` の `[toolchain] vis = "..."` で固定できます。詳細は [`docs/VISUP.md`](docs/VISUP.md) を参照してください。
 
-### セキュリティおよびリリース整合性（v0.8.0）
+### セキュリティおよびリリース整合性（v0.9.0）
 
 - `visup` の更新チャネル（`visup-channel2`）は Ed25519 署名付きマニフェスト（`channel-stable.json.sig`）を用います。`install` / `update` / `check` / `self update`（マニフェスト経路）は署名を検証し、署名が欠落または不正な場合は fail-closed で拒否します。`--allow-unsigned` はローカル／開発用チャネルに限り、明示指定した場合にのみ使用してください。
 - `visup self update --from-file/--url` では、明示的な鍵（`--key` または `VISUP_DIST_KEY`）が指定された場合、`.sig` の提示と Ed25519 検証が必須です。`visup update` / `self update` は既定でダウングレードを拒否し、意図的な場合に限り `--allow-downgrade` を指定します。
@@ -527,7 +527,7 @@ ok 2 - cong_so_am
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
 
-> リリース注記：`v0.7.0` は 457 関数で凍結。`v0.8.0` は `461/29` です。追加分には `bytes.get`、`list.get_or`、`base64.encode_bytes`/`decode_bytes`、`proc.spawn_with`（timeout/idle/stderr/process-group）に加え、既に統合済みの `std/time.monotonic_ns`、`assert_*`、`bench fn`/`vis bench` などが含まれます。`path.is_abs` は削除されました（`path.is_absolute` を使用してください）。
+> リリース注記：`v0.9.0` は `461/29` を維持し、`v0.8.0` との API 互換性を保ちます（1.0 前の公開面凍結）。`v0.7.0` は 457 関数で凍結。`v0.8.0` は `461/29` です。追加分には `bytes.get`、`list.get_or`、`base64.encode_bytes`/`decode_bytes`、`proc.spawn_with`（timeout/idle/stderr/process-group）に加え、既に統合済みの `std/time.monotonic_ns`、`assert_*`、`bench fn`/`vis bench` などが含まれます。`path.is_abs` は削除されました（`path.is_absolute` を使用してください）。
 
 ---
 

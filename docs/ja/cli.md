@@ -75,7 +75,7 @@ vis check --stdin < app.vis
 
 `diagnostics[]` には任意で `suggestion`（機械可読な修正提案）が付与される。`title` は表示用、`replacement` は `[line:col, end_line:end_col)`（1-based、終端は LSP と同様に **exclusive**）の範囲へ置換する内容である。提案のない診断ではこのキーは**存在しない**（既存出力のバイト列は保持される）。
 
-`--json --with-help` は `cause`/`fix`（原因/対処）を**全59コード**に対して付加する（`vis explain --long` と同一内容）。`--lang vi|en|ja|zh|ko` は、**診断文**（`MsgId` に対応する45種のテンプレート。テンプレート未対応の非ベトナム語変種は当該コードの短文にフォールバックし詳細は失われるが、`vi` は元の文を保持する）および `cause`/`fix`（5言語すべてで59コードを網羅）の言語を選択する。優先順位は **`--lang` > `VIS_LANG` > `vis.toml` の `[diagnostics] lang` > `vi`** である。既定の `vi` は**バイト列同一**を保持し、`VSxxxx` コードは変化しない。`vis run` もスクリプト近傍の `[diagnostics] lang` を参照する。該当コードに長文説明がない場合、このキーは存在しない。フラグを指定しない場合、出力は従来どおりバイト列同一である。
+`--json --with-help` は `cause`/`fix`（原因/対処）を**全59コード**に対して付加する（`vis explain --long` と同一内容）。`--lang vi|en|ja|zh|ko` は、**診断文**（`MsgId` の構造テンプレート45種 + ST-1242 の Tier-1 カタログ625種。テンプレート未対応の非ベトナム語変種は当該コードの短文にフォールバックし詳細は失われるが、`vi` は元の文を保持する）および `cause`/`fix`（5言語すべてで59コードを網羅）の言語を選択する。優先順位は **`--lang` > `VIS_LANG` > `vis.toml` の `[diagnostics] lang` > `vi`** である。既定の `vi` は**バイト列同一**を保持し、`VSxxxx` コードは変化しない。`vis run` もスクリプト近傍の `[diagnostics] lang` を参照する。該当コードに長文説明がない場合、このキーは存在しない。フラグを指定しない場合、出力は従来どおりバイト列同一である。
 
 ```json
 {"code":"VS0204","line":1,"col":9,"severity":"error","message":"…",
@@ -283,11 +283,11 @@ vis explain --list --json
 ```
 
 - 59コードは vi/en/ja/zh/ko の文を持つ。`--lang vi|en|ja|zh|ko` は `explain` **および** `check`/`run` の診断に適用される。`--lang all` は `vis explain` 専用である。
-- `VIS_LANG=vi|en|ja|zh|ko` は `vis explain`、`check`/`run` の診断文、および `vis check --json --with-help` の `cause`/`fix` の**既定言語**を設定する。`--lang` が環境変数より優先し、不正な値は無視される。環境変数/フラグがない場合は、カレントディレクトリまたは先頭ファイル近傍の `vis.toml` にある `[diagnostics] lang` が用いられる。`MsgId` テンプレートを持つ診断では `check`/`run`（および `repl`/`bundle`/`doc`）の `message` が翻訳される。テンプレート未対応の非ベトナム語変種はコードカタログの短文にフォールバックし（詳細は失われる）、`vi` は元の文を保持する。
+- `VIS_LANG=vi|en|ja|zh|ko` は `vis explain`、`check`/`run` の診断文、および `vis check --json --with-help` の `cause`/`fix` の**既定言語**を設定する。`--lang` が環境変数より優先し、不正な値は無視される。環境変数/フラグがない場合は、カレントディレクトリまたは先頭ファイル近傍の `vis.toml` にある `[diagnostics] lang` が用いられる。`MsgId` の構造テンプレート45種 + ST-1242 の Tier-1 カタログ625種を持つ診断では `check`/`run`/`repl`/`bundle`/`doc`/`fmt` の `message` が翻訳される。テンプレート未対応または引数欠落の非ベトナム語変種はコードカタログの短文にフォールバックし（詳細は失われる）、`vi` は元の文を保持する。
 - 単一コードに対する `--lang all` は5行を出力する。`--list` と併用すると `# vi`/`# en`/`# ja`/`# zh`/`# ko` の5ブロックに分割される。`--json` は `all` をサポートしない（1行の機械可読契約を維持するため）。
 - `--long`（単一コード、`--list` と併用不可）は `--lang` に従って**原因**/**対処**を追記する。`--json` では `cause`/`fix` が追加される。現時点でカタログ内の**全59コード**が長文説明を持つ（件数は `vis explain --list` で動的に確認できる）。カタログ外のコードは使用法エラー（終了コード 2）である。これは**コードカタログ**であり、プログラム本体の診断を置き換えるものではない。
 - `--search <キーワード>` は、コードまたは5言語の説明文に対して59コードを（大文字小文字を区別せずに）絞り込む。一致がない場合は何も出力せず終了コード **0**（`--json` の場合は `{"codes":[]}` を返す）。`--lang all` と併用すると5ブロックに分割される。コード/`--list`/`--long` との併用は不可（終了コード 2）。
-- プログラム診断（`vis check`/`vis run`）は `MsgId` を持つメッセージについて `--lang`/`VIS_LANG`/`[diagnostics] lang` を参照済みであり、未対応部分はベトナム語へフォールバックする。適用範囲の詳細は [`chan-doan-da-ngu.md`](../chan-doan-da-ngu.md) を参照されたい。
+- プログラム診断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`/`vis fmt`）は `MsgId` 構造テンプレート45種 + Tier-1 カタログ625種について `--lang`/`VIS_LANG`/`[diagnostics] lang` を参照済みであり、未対応または引数欠落時は非ベトナム語ではコード短文へフォールバックする（`vi` は元の文を保持）。適用範囲の詳細は [`chan-doan-da-ngu.md`](../chan-doan-da-ngu.md) を参照されたい。
 
 ## 11. 最小 CI 例
 

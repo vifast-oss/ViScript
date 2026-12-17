@@ -12972,3 +12972,27 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   4. **Sổ & cổng**: sửa `bin/vis-state-check` (`ST-1232`): bỏ token `vis pkg lock` (lệnh còn giữ), nhận ngữ cảnh `loại bỏ`/`廃止` cho `--vm`, thêm kiểm đồng bộ phiên bản 4 nơi (`Cargo.toml` ↔ `CHANGELOG.md` ↔ `docs/COMPATIBILITY.md` ↔ `agent/ACTIVE.md`). `[ST-00]` vá docs/sổ, chốt một mục `VD-929`, đóng `ST-950b`/`ST-972` DONE, bỏ `ST-1233` cũ, thay bảng hàng bằng `ST-1232..ST-1245`, regenerate `DECISIONS-INDEX`, cập nhật `AGENTS.md §7` fallback fleet; nghiệm thu `vis-state-check` + `vis-docs-check` + `./vis-dev gate --fast` PASS.
   5. **Fleet fallback**: cấm cứng `opencode-go/iceman-contributor-free` (lỗi, chủ dự án huỷ); không chờ `opencode-go/muse-ember-1.1-free` khi provider đã gỡ; chỉ còn `opencode-go/subq-savant-1.4-free` free dùng được: task cơ học phiên chính tự làm; task kiến trúc/nhạy cảm giao 1–2 SubQ đọc-only + phiên chính tự đối chiếu bằng A/B + `vis-diff 100k` + test R185; không nhân bản 2 subagent cùng model cùng prompt chỉ để đủ số.
 - **Ràng buộc giữ nguyên**: không `vis migrate`, không compat 0.7, không deps mới (trừ `regex-lite`), 0 unsafe, `Value=32B`, `VBC1=2`, `FastOp≤32`, `LOCK_PHIEN_BAN=4`, `API-STD 461/29`, `API-CODES 59`, không đổi tag/release `v0.1.0..v0.8.0`; cổng `VD-289`; tách commit `[ST-00]`/`[ST-###]`.
+
+### VD-930 — Agent 2 tiếp tục sóng `0.10.0`: chốt sự thật tài liệu, cổng chống trôi phiên bản & hợp đồng mô hình lỗi (2026-12-18)
+
+- **Bối cảnh**: sau `v0.9.0` (tag annotated local `f9eaeac1`, `R188`), bề mặt công khai đã đóng băng
+  (`API-STD 461/29`, `API-CODES 59`, `VBC1=2`, `LOCK_PHIEN_BAN=4`, `Value 32B`). Rà soát đọc-only sau
+  phát hành phát hiện tài liệu đang hiệu lực còn ghi phiên bản cũ `0.8.0` ở nhiều tệp (hướng dẫn,
+  học tập, `CHEAT-SHEET`, `VISUP`, `ViScript-thiet-ke`, `editors/vscode/README`, web static), mô tả
+  chẩn đoán đa ngữ chưa cập nhật sau `ST-1242`, `docs/SPEC.md:1387` còn câu `hiện hành v0.8.0`
+  (A0-owned), và mô hình lỗi stdlib chưa có test khoá phân loại `181/64/216`.
+- **Phạm vi `0.10-0`** (không đổi API/format/ABI/SPEC/compiler; không bump/tag phát hành):
+  1. `ST-1247`: mở rộng `bin/vis-state-check` (C11 kiểm mốc phiên bản Cargo trên tài liệu phát hành
+     README/docs/getting-started/cli/tour/stdlib/web; C12 chặn tuyên bố phiên bản cũ đang hiện hành
+     trong docs hiệu lực, allowlist lịch sử), thêm fixture R11 62..65 + test tích hợp
+     `cli_it/st1247_tai_lieu_dong_bo.rs`; đồng bộ tài liệu hiện hành `0.8.0 → 0.9.0`, chẩn đoán đa
+     ngữ/benchmark; ghi `docs/SPEC.md:1387` vào hàng chờ A0.
+  2. `ST-1248`: khoá cấu trúc mô hình lỗi stdlib đã đóng băng (`461 = 181 Result[_, Error] +
+     64 Option/T? + 216 không kênh lỗi`) bằng unit test `std_id_error_model_dong_bang` trong
+     `vis-runtime/src/stdlib/stdid_tests.rs`; ghi rõ ngoại lệ trap `56 + 6` ở `COMPATIBILITY`/
+     `thu-vien-chuan`/`nang-cap` mà không đoán danh sách tên chưa có nguồn chuẩn.
+- **Không làm**: không đổi `API-STD`/`API-CODES`/`VBC1`/`vis.lock`/`Value`/deps/`unsafe`; không sửa
+  `docs/SPEC.md`/`SPEC-lex.md` (chờ A0); không bump version, không tạo tag `v0.10.0`, không push;
+  không đổi hành vi runtime.
+- **Cổng**: `./vis-dev gate --fast` + `VIS_DIFF_N=100000 ./bin/vis-diff` (nếu cần) +
+  `vis-state-check`/`vis-docs-check`/`web-sync-check`/`report-check`; báo cáo `R189`.

@@ -11,7 +11,7 @@
 
 **현대적이고 안전하며 즉시 사용할 수 있는 프로그래밍 언어입니다. Python과 같이 간결한 문법, Rust와 같은 정적 타입 검사, 그리고 베트남어 식별자 및 오류 진단을 지원합니다.**
 
-버전: **`0.9.0`** (현재 공개 릴리스, 2026-12-18) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
+버전: **`0.9.0`** (현재 공개 릴리스, 2026-12-18) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer"><code>v0.8.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
 
 웹에서 바로 체험하십시오(플레이그라운드, REPL, 미니 게임, 23개 레슨 튜토리얼): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스는 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>에서 다운로드하십시오.
 
@@ -513,7 +513,7 @@ ok 2 - add_negative
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
 
-> 릴리스 참고: `v0.7.0`은 457개 함수로 동결되었습니다. `v0.8.0`은 `461/29`입니다. 추가된 항목에는 `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with`(timeout/idle/stderr/process-group) 및 통합된 보강 사항(`std/time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench` 등)이 포함됩니다. `path.is_abs`는 제거되었으며 `path.is_absolute`을 사용해야 합니다. 보안/릴리스 경화(F3/F4/F5)로 `visup` 채널 서명 검증 fail-closed, `self update`의 명시적 앵커 검증, 릴리스 자산 스크립트의 `--require-sign --sign`(릴리스 자산 스크립트 플래그), `visup`의 기본 다운그레이드 차단(`--allow-downgrade`는 명시적 예외)이 적용됩니다.
+> 릴리스 참고: `v0.9.0`은 `461/29`를 유지하며 `v0.8.0`과 API 호환됩니다(1.0 전 공개 표면 동결). `v0.7.0`은 457개 함수로 동결되었습니다. `v0.8.0`은 `461/29`입니다. 추가된 항목에는 `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with`(timeout/idle/stderr/process-group) 및 통합된 보강 사항(`std/time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench` 등)이 포함됩니다. `path.is_abs`는 제거되었으며 `path.is_absolute`을 사용해야 합니다. 보안/릴리스 경화(F3/F4/F5)로 `visup` 채널 서명 검증 fail-closed, `self update`의 명시적 앵커 검증, 릴리스 자산 스크립트의 `--require-sign --sign`(릴리스 자산 스크립트 플래그), `visup`의 기본 다운그레이드 차단(`--allow-downgrade`는 명시적 예외)이 적용됩니다.
 
 ---
 ## 6. 더 알아보기 및 문서

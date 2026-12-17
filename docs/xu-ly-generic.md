@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cơ chế generic trong ViScript v0.8.0 theo hướng thực hành: cách khai báo hàm và kiểu có tham số kiểu, cách hệ thống suy luận kiểu tại điểm gọi, cách ràng buộc và dẫn xuất phương thức (`derives`) tương tác với kiểu generic, cũng như các trường hợp biên cần lưu ý khi viết chương trình.
+Tài liệu này trình bày cơ chế generic trong ViScript v0.9.0 theo hướng thực hành: cách khai báo hàm và kiểu có tham số kiểu, cách hệ thống suy luận kiểu tại điểm gọi, cách ràng buộc và dẫn xuất phương thức (`derives`) tương tác với kiểu generic, cũng như các trường hợp biên cần lưu ý khi viết chương trình.
 
 ## Phạm vi
 
@@ -193,7 +193,7 @@ fn main():
 
 ## Trường hợp biên và giới hạn
 
-Bảng sau tóm lược các tình huống thường gặp trong v0.8.0.
+Bảng sau tóm lược các tình huống thường gặp trong v0.9.0.
 
 | Chủ đề | Trạng thái hiện hành |
 |---|---|

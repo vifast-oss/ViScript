@@ -11,7 +11,7 @@
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay - cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
-Phiên bản: **`0.9.0`** (phát hành công khai hiện hành 2026-12-18) · bản trước <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
+Phiên bản: **`0.9.0`** (phát hành công khai hiện hành 2026-12-18) · bản trước <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer"><code>v0.8.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
 Chạy thử ngay trên web (sân chơi, REPL, mini-game và lộ trình 23 bài): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Tải bản phát hành mới nhất tại <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
@@ -524,7 +524,7 @@ ok 2 - cong_so_am
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
 
-> Ghi chú bản phát hành: `v0.7.0` đóng băng 457 hàm; `v0.8.0` là `461/29`. Thêm mới gồm `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group) cùng các bổ sung đã gộp (`std/time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`...); bỏ `path.is_abs` (dùng `path.is_absolute`).
+> Ghi chú bản phát hành: `v0.9.0` giữ nguyên `461/29` và không phá vỡ API so với `v0.8.0` (đóng băng bề mặt tiền-1.0). `v0.7.0` đóng băng 457 hàm; `v0.8.0` là `461/29`. Thêm mới gồm `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group) cùng các bổ sung đã gộp (`std/time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`...); bỏ `path.is_abs` (dùng `path.is_absolute`).
 
 ---
 

@@ -218,15 +218,15 @@ lặp lại.
 ## 11. Đọc chẩn đoán
 
 - `vis check file.vis` in TAP; `vis run file.vis` in lỗi kèm mã `VSxxxx`.
-- `--lang vi|en|ja|zh|ko` đổi **câu chẩn đoán** của `check`/`run`/`repl`/`bundle`/`doc` cho 45 mẫu `MsgId`
-  (237 điểm phát runtime gắn `.dich()`), **625 mẫu catalog Tier-1** (`MsgId::Catalog`, ST-1242), và `cause`/`fix` khi `check --json --with-help`;
+- `--lang vi|en|ja|zh|ko` đổi **câu chẩn đoán** của `check`/`run`/`repl`/`bundle`/`doc`/`fmt` cho 45 mẫu `MsgId` cấu trúc
+  và **625 mẫu catalog Tier-1** (`MsgId::Catalog`, ST-1242), `vis doc --std --lang` sinh tài liệu 5 ngữ,
+  `vis lsp` theo locale khởi tạo, và `cause`/`fix` khi `check --json --with-help`;
   mặc định `vi` byte-identical. Thứ tự: `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (`ST-825`).
 - `vis explain VS0412` giải thích mã; `vis explain VS0412 --lang en|ja|zh|ko|all` đổi ngôn ngữ.
-- **Trap runtime** (`VS05xx`): `VS0504`/`VS0505`/`VS0509`/`VS0510`/`VS0511`/`VS0512` đã có `MsgId` (VS0508 có `MsgId` tại các điểm trực tiếp và đường kết quả worker — mã ngoài vẫn `VS0506`); trap chưa có mẫu khi non-Vi in câu ngắn
-  sổ mã (mất chi tiết), còn `vi` giữ nguyên câu gốc (fallback im lặng, `VD-858`);
+- **Trap runtime** (`VS05xx`): các điểm phát Tier-1 đã có mẫu 5 ngữ (`Trap::mau`/`trap_mau`, ST-1242; audit raw-string Tier-1 = 0). Chẩn đoán ngoài catalog hoặc thiếu tham số: ở ngôn ngữ khác `vi` in câu ngắn của mã theo ngôn ngữ (mất chi tiết), còn `vi` giữ nguyên câu gốc (fallback im lặng, `VD-858`);
   xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
-## 12. Hạn chế công cụ/runtime đã biết (`v0.8.0` hiện hành)
+## 12. Hạn chế công cụ/runtime đã biết (`v0.9.0` hiện hành)
 
 - **REPL**: đột biến phát sinh bên trong biểu thức/lệnh trần (`inc()`, `for` cộng dồn) chỉ có
   giá trị trong lượt; gán **trực tiếp** ở cấp tệp và `let`/`var`/`fn` vẫn giữ; gán trong
@@ -239,9 +239,7 @@ lặp lại.
   và không còn lỗi 404 trần (vá ở `ST-880c`/`VD-908`).
 - **WASI**: `vis-targets --wasm` xanh với sem **390/390**, suite **30/30**, conformance **404×2**
   (`bin/vis-targets`); WASI runtime chưa được đo trên Windows.
-- **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 45 mẫu + catalog 625 mẫu Tier-1 (ST-1242), 237
-  điểm phát runtime gắn `.dich()` (ST-955/963/1215/1219/1224/1225/1227/1229/1236/1237/1239/1240/1241/1244/1246/1247/1248/1249/1250/1251/1252/1253/1254/1255, VD-919); phần chưa có mẫu non-Vi dùng câu
-  ngắn sổ mã, `vi` giữ câu gốc (`VD-858`).
+- **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 45 mẫu cấu trúc + catalog 625 mẫu Tier-1 (ST-1242); phần ngoài catalog/thiếu tham số ở non-Vi dùng câu ngắn sổ mã, `vi` giữ câu gốc (`VD-858`).
 
 Xem thêm: [`getting-started.md`](getting-started.md), [`cli.md`](cli.md),
 [`phuong-thuc-loi.md`](phuong-thuc-loi.md).

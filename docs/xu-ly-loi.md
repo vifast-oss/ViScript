@@ -8,11 +8,11 @@ Tài liệu này trình bày mô hình xử lý lỗi của ViScript ở mức n
 - hiểu cách biểu diễn giá trị có thể vắng hoặc phép tính có thể thất bại;
 - sử dụng đúng các cơ chế `Option`/`Result`, `?`, `??`, `?.` và `else`;
 - phân biệt lỗi dữ liệu (có thể xử lý trong chương trình) với vi phạm bất biến (dẫn đến trap);
-- viết mã xử lý lỗi rõ ràng, có thể kiểm chứng và phù hợp với ngữ nghĩa của v0.8.0.
+- viết mã xử lý lỗi rõ ràng, có thể kiểm chứng và phù hợp với ngữ nghĩa của v0.9.0.
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.8.0 và tập trung vào các cơ chế xử lý lỗi ở mức ngôn ngữ cốt lõi:
+Tài liệu áp dụng cho ViScript v0.9.0 và tập trung vào các cơ chế xử lý lỗi ở mức ngôn ngữ cốt lõi:
 
 - kiểu `T?` (`Option`) và `Result[T, E]`;
 - đối sánh mẫu (`match`) với `Some`/`None`/`Ok`/`Err`;

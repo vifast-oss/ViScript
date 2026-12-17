@@ -11,7 +11,7 @@
 
 **一门现代、安全、可立即投入使用的编程语言——语法简洁如 Python，具备 Rust 风格的静态类型检查，并支持以越南语进行命名与错误诊断。**
 
-版本：**`0.9.0`**（当前公开发行版，2026-12-18） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.7.0" target="_blank" rel="noopener noreferrer"><code>v0.7.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
+版本：**`0.9.0`**（当前公开发行版，2026-12-18） · 上一版本 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer"><code>v0.8.0</code></a> · 无指针、无 `unsafe`、无类继承 · 一条 `vis run` 命令即可运行。
 
 立即在网页端试用（playground、REPL、迷你游戏与 23 课学习路径）：<a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 在 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> 下载最新发行版。
 
@@ -216,7 +216,7 @@ visup show                      # 显示当前正在使用的 vis 版本
 
 `visup` 的全部数据存放于单一 `$VIS_HOME` 根目录（默认 `~/.vis`）；可在 `vis.toml` 中通过 `[toolchain] vis = "..."` 按项目固定工具链版本。详见 [`docs/VISUP.md`](docs/VISUP.md)。
 
-安全与发布说明（`v0.8.0`）：`visup update`/`visup self update` 默认阻止降级，仅在显式指定 `--allow-downgrade` 时才允许降级。对于 `self update --from-file/--url`，当存在显式可信公钥时要求提供 `.sig`；当仅依赖内置公钥时，可按安全规则使用显式 `--sha256` 锚定（fail-closed）。发行资产打包流程支持 `bin/vis-release-assets --require-sign --sign` 以启用 fail-closed 签名要求；其中 `--require-sign` 是发布打包脚本参数，**不是** `visup` 标志。
+安全与发布说明（`v0.9.0`）：`visup update`/`visup self update` 默认阻止降级，仅在显式指定 `--allow-downgrade` 时才允许降级。对于 `self update --from-file/--url`，当存在显式可信公钥时要求提供 `.sig`；当仅依赖内置公钥时，可按安全规则使用显式 `--sha256` 锚定（fail-closed）。发行资产打包流程支持 `bin/vis-release-assets --require-sign --sign` 以启用 fail-closed 签名要求；其中 `--require-sign` 是发布打包脚本参数，**不是** `visup` 标志。
 
 ### 常用命令速查
 
@@ -517,7 +517,7 @@ ok 2 - cong_so_am
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
 
-> 版本说明：`v0.7.0` 冻结 457 个函数；`v0.8.0` 为 `461/29`。新增内容包括 `bytes.get`、`list.get_or`、`base64.encode_bytes`/`decode_bytes`、`proc.spawn_with`（timeout/idle/stderr/process-group），以及已合入的其他补充（如 `std/time.monotonic_ns`、`assert_*`、`bench fn`/`vis bench` 等）；同时移除了 `path.is_abs`（请改用 `path.is_absolute`）。
+> 版本说明：`v0.9.0` 保持 `461/29` 不变，并与 `v0.8.0` API 兼容（1.0 前公开面冻结）。`v0.7.0` 冻结 457 个函数；`v0.8.0` 为 `461/29`。新增内容包括 `bytes.get`、`list.get_or`、`base64.encode_bytes`/`decode_bytes`、`proc.spawn_with`（timeout/idle/stderr/process-group），以及已合入的其他补充（如 `std/time.monotonic_ns`、`assert_*`、`bench fn`/`vis bench` 等）；同时移除了 `path.is_abs`（请改用 `path.is_absolute`）。
 
 ---
 
