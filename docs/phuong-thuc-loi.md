@@ -230,8 +230,8 @@ fn main():
 ```
 
 > `recv_timeout`/`send_timeout` cần đường frame async; runtime đồng bộ hiện báo `VS0501`
-> “cần đường frame test/async” (W1 sẽ bật async mặc định). Trong chế độ đồng bộ, dùng
-> `send`/`recv` hoặc `select_*` theo tài liệu đồng thời.
+> “cần đường frame test/async”. Trong chế độ đồng bộ, dùng `send`/`recv` hoặc `select_*`
+> theo tài liệu đồng thời.
 
 ## 7. `Span`, `Error` và `show()`
 
