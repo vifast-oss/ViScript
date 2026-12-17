@@ -319,11 +319,15 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 };
                 db.db_in_transaction(&h)
             };
-            if let Value::Bool(true) = hop_nhat_fs(trong.map(Value::Bool), span)? {
-                return Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: đã ở trong giao dịch, không hỗ trợ lồng"),
-                    None,
-                )));
+            match trong {
+                Err(e) => return hop_nhat_fs(Err(e), span),
+                Ok(true) => {
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!("`{name}`: đã ở trong giao dịch, không hỗ trợ lồng"),
+                        None,
+                    )));
+                }
+                Ok(false) => {}
             }
             {
                 let Some(db) = host.db() else {

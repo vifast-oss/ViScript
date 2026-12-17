@@ -30,7 +30,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 unreachable!("`{name}`: đối số 2 đã được kiểm là int")
             };
             let v = if *i >= 0 {
-                bs.get(*i as usize).copied().map(|b| Value::Int(b as i64))
+                usize::try_from(*i)
+                    .ok()
+                    .and_then(|i| bs.get(i).copied())
+                    .map(|b| Value::Int(b as i64))
             } else {
                 None
             };

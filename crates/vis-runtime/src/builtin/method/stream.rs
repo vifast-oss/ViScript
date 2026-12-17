@@ -52,7 +52,7 @@ pub(super) fn stream_method(
                 ));
             }
             let n = match &args[0] {
-                Value::Int(i) if *i >= 0 => *i as usize,
+                Value::Int(i) if *i >= 0 => usize::try_from(*i).unwrap_or(usize::MAX),
                 _ => {
                     return Err(trap_argtype(
                         name,

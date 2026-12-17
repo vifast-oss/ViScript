@@ -277,9 +277,10 @@ fn list_method(
                     return Err(trap_arity("get", "1", 0, "`get` cần chỉ số `int`", span))
                 }
             };
-            Ok(Value::opt(match xs.get(*i as usize) {
-                Some(v) if *i >= 0 => Some(v.clone()),
-                _ => None,
+            Ok(Value::opt(if *i >= 0 {
+                usize::try_from(*i).ok().and_then(|idx| xs.get(idx).cloned())
+            } else {
+                None
             }))
         }
         "first" => Ok(Value::opt(xs.first().cloned())),

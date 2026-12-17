@@ -196,15 +196,23 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                     span,
                 ));
             }
+            // **ST-1251**: rỗng lặp bao nhiêu lần cũng rỗng — trả ngay trước khi đổi/loop
+            // (tránh treo `str.repeat("", i64::MAX)` và tránh cast `n as usize` trên wasm32).
+            if s.is_empty() {
+                return Ok(Value::Str(String::new()));
+            }
+            let Ok(n) = usize::try_from(n) else {
+                return Err(loi(format!("`{name}`: kết quả quá lớn"), span));
+            };
             // Cap an toàn: 10^7 ký tự (như cap range) — tránh cấp phát khổng lồ.
-            let tong = s.len().saturating_mul(n as usize);
+            let tong = s.len().saturating_mul(n);
             if tong > MAX_STR_BYTES {
                 return Err(loi(
                     format!("`{name}`: kết quả quá lớn ({tong} byte > 10^7)"),
                     span,
                 ));
             }
-            Ok(Value::Str(s.repeat(n as usize)))
+            Ok(Value::Str(s.repeat(n)))
         }
         StdId::StrReplace => {
             let s = chuoi(name, &args[0], 0, span)?;

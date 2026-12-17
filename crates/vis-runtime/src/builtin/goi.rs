@@ -456,7 +456,7 @@ pub fn call(
                     ))
                 }
             };
-            let n = (*n).max(0) as usize;
+            let n = usize::try_from((*n).max(0)).unwrap_or(usize::MAX);
             Ok(Value::list(xs.iter().take(n).cloned().collect()))
         }
         // ST-42: `ls`/`open` qua `FsHost` (thật hoặc `--fs-mock`).

@@ -187,7 +187,12 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let cmd = chuoi(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => {
+                    return Ok(Value::err(Value::ban_ghi_error(
+                        format!("{} {m}", vis_core::limits::PROC_SPAWN_BAD_ARG_TAG),
+                        None,
+                    )))
+                }
             };
             let stdin = chuoi(name, &args[2], 2, span)?;
             let timeout = so(name, &args[3], 3, span)?;

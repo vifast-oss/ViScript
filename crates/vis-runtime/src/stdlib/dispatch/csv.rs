@@ -255,7 +255,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                     None,
                 )));
             }
-            let idx = idx as usize;
+            let idx = usize::try_from(idx).unwrap_or(usize::MAX);
             let out: Vec<Value> = rows
                 .iter()
                 .map(|r| Value::Str(r.get(idx).cloned().unwrap_or_default()))
@@ -324,10 +324,19 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 };
                 let mut row = Vec::with_capacity(cols.len());
                 for c in &cols {
-                    row.push(match m.get_str(c) {
-                        Some(Value::Str(s)) => s.clone(),
-                        _ => String::new(),
-                    });
+                    match m.get_str(c) {
+                        None => row.push(String::new()),
+                        Some(Value::Str(s)) => row.push(s.clone()),
+                        Some(other) => {
+                            return Ok(Value::err(Value::ban_ghi_error(
+                                format!(
+                                    "`{name}`: giá trị cột `{c}` phải là `str`, gặp `{}`",
+                                    other.show()
+                                ),
+                                None,
+                            )));
+                        }
+                    }
                 }
                 rows.push(row);
             }

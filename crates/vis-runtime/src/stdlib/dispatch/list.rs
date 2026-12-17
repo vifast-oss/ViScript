@@ -9,8 +9,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let xs = danh_sach(name, &args[0], 0, span)?;
             let n = so(name, &args[1], 1, span)?;
             if n >= 0 {
-                if let Some(v) = xs.get(n as usize) {
-                    return Ok(v.clone());
+                if let Ok(i) = usize::try_from(n) {
+                    if let Some(v) = xs.get(i) {
+                        return Ok(v.clone());
+                    }
                 }
             }
             Ok(args[2].clone())
@@ -151,7 +153,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     span,
                 ));
             }
-            let n = n as usize;
+            let n = usize::try_from(n).unwrap_or(usize::MAX);
             Ok(Value::list(
                 xs.chunks(n).map(|c| Value::list(c.to_vec())).collect(),
             ))
@@ -173,7 +175,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     span,
                 ));
             }
-            let n = n as usize;
+            let n = usize::try_from(n).unwrap_or(usize::MAX);
             if n > xs.len() {
                 return Ok(Value::list(Vec::new()));
             }
@@ -248,7 +250,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     span,
                 ));
             }
-            let n = n as usize;
+            let n = usize::try_from(n).unwrap_or(usize::MAX);
             let out: Vec<Value> = if name == "list.take" {
                 xs.iter().take(n).cloned().collect()
             } else {
@@ -596,16 +598,21 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::ListRemoveAt => {
             let xs = danh_sach(name, &args[0], 0, span)?;
             let i = so(name, &args[1], 1, span)?;
-            if i < 0 || i as usize >= xs.len() {
+            let idx = if i >= 0 {
+                usize::try_from(i).ok()
+            } else {
+                None
+            };
+            let Some(idx) = idx.filter(|&x| x < xs.len()) else {
                 return Err(loi_dich(
                     format!("`{name}`: chỉ số {i} ngoài phạm vi (độ dài {})", xs.len()),
                     span,
                     vis_diag::MsgId::IndexOutOfRange,
                     [i.to_string(), xs.len().to_string()],
                 ));
-            }
+            };
             let mut out = xs.to_vec();
-            out.remove(i as usize);
+            out.remove(idx);
             Ok(Value::list(out))
         }
         StdId::ListPartition => {

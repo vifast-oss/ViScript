@@ -162,6 +162,7 @@ fn st1245_sqlite_transaction_callback_khong_result_la_err_rollback() {
 
     struct DbGia {
         in_tx: bool,
+        in_tx_loi: bool,
         sqls: Vec<String>,
     }
 
@@ -191,7 +192,11 @@ fn st1245_sqlite_transaction_callback_khong_result_la_err_rollback() {
             Err("không dùng".into())
         }
         fn db_in_transaction(&mut self, _: &str) -> Result<bool, String> {
-            Ok(self.in_tx)
+            if self.in_tx_loi {
+                Err("boom".into())
+            } else {
+                Ok(self.in_tx)
+            }
         }
         fn db_cleanup(&mut self) -> Result<u64, String> {
             Ok(0)
@@ -205,6 +210,7 @@ fn st1245_sqlite_transaction_callback_khong_result_la_err_rollback() {
         out: String,
         sched: RefCell<Scheduler>,
         db: DbGia,
+        calls: usize,
     }
 
     impl Host for HostSqlite {
@@ -212,6 +218,7 @@ fn st1245_sqlite_transaction_callback_khong_result_la_err_rollback() {
             &mut self.out
         }
         fn call(&mut self, _: &Value, _: Vec<Value>, _: Span) -> vis_core::trap::R<Value> {
+            self.calls += 1;
             // Callback giả trả giá trị không phải Result để chạm nhánh kiểm hợp đồng.
             Ok(Value::Int(1))
         }
@@ -250,8 +257,10 @@ fn st1245_sqlite_transaction_callback_khong_result_la_err_rollback() {
         sched: RefCell::new(Scheduler::default()),
         db: DbGia {
             in_tx: false,
+            in_tx_loi: false,
             sqls: Vec::new(),
         },
+        calls: 0,
     };
     let v = call(
         &mut h,
@@ -276,4 +285,168 @@ fn st1245_sqlite_transaction_callback_khong_result_la_err_rollback() {
         "phải rollback, không commit"
     );
     assert!(!h.db.in_tx);
+    assert_eq!(h.calls, 1, "callback phải được gọi đúng một lần");
+
+    // **ST-1251** — host lỗi khi kiểm `db_in_transaction`: trả Err dữ liệu, không BEGIN/callback.
+    let mut h2 = HostSqlite {
+        out: String::new(),
+        sched: RefCell::new(Scheduler::default()),
+        db: DbGia {
+            in_tx: false,
+            in_tx_loi: true,
+            sqls: Vec::new(),
+        },
+        calls: 0,
+    };
+    let v2 = call(
+        &mut h2,
+        "sqlite.transaction",
+        vec![Value::Str("h".into()), Value::Builtin("print")],
+        Span::default(),
+    )
+    .expect("lỗi db_in_transaction phải thành Err dữ liệu, không trap");
+    match v2 {
+        Value::Enum(e) if e.variant == "Err" => {
+            assert!(e.args[0].show().contains("boom"), "{}", e.args[0].show());
+        }
+        other => panic!("phải trả Err(Error), được {other:?}"),
+    }
+    assert!(
+        h2.db.sqls.is_empty(),
+        "không được chạy BEGIN/ROLLBACK: {:?}",
+        h2.db.sqls
+    );
+    assert_eq!(
+        h2.calls, 0,
+        "không được gọi callback khi kiểm trạng thái lỗi"
+    );
+}
+
+/// **ST-1251** — `str.repeat("", n)` rỗng trả ngay kể cả `n` khổng lồ; chuỗi khác rỗng vẫn
+/// trap quá trần (không treo/cấp phát khổng lồ).
+#[test]
+fn st1251_str_repeat_rong_khong_treo_va_qua_tran_van_trap() {
+    let v = goi_lat(
+        StdId::StrRepeat,
+        &[Value::Str(String::new()), Value::Int(i64::MAX)],
+    )
+    .expect("str.repeat rỗng phải trả rỗng ngay");
+    assert!(matches!(v, Value::Str(s) if s.is_empty()));
+    let e = goi_lat(
+        StdId::StrRepeat,
+        &[Value::Str("a".into()), Value::Int(i64::MAX)],
+    )
+    .expect_err("str.repeat khác rỗng quá trần phải trap");
+    assert!(loi_msg(e).contains("quá lớn"));
+}
+
+/// **ST-1251** — `csv.encode_records` gặp giá trị cột sai kiểu trả `Err(Error)` dữ liệu,
+/// không âm thầm biến thành ô rỗng.
+#[test]
+fn st1251_csv_encode_records_gia_tri_sai_kieu_la_err() {
+    let args = vec![
+        Value::list(vec![Value::map(vec![(
+            Value::Str("a".into()),
+            Value::Int(1),
+        )])]),
+        Value::list(vec![Value::Str("a".into())]),
+    ];
+    let v = goi_lat(StdId::CsvEncodeRecords, &args).expect("không được trap");
+    match v {
+        Value::Enum(e) if e.variant == "Err" => {
+            let msg = e.args[0].show();
+            assert!(msg.contains("giá trị cột `a` phải là `str`"), "{msg}");
+        }
+        other => panic!("phải trả Err(Error), được {other:?}"),
+    }
+}
+
+/// **ST-1251** — `proc.spawn_with` sai kiểu phần tử `args` trả `Err` dữ liệu có tag
+/// `[proc.spawn.bad-arg]` (như các bad-arg khác của cùng hàm).
+#[test]
+fn st1251_proc_spawn_with_bad_arg_co_tag() {
+    let args = vec![
+        Value::Str("mock-ok".into()),
+        Value::list(vec![Value::Int(1)]),
+        Value::Str(String::new()),
+        Value::Int(0),
+        Value::Int(0),
+        Value::Str("inherit".into()),
+    ];
+    let v = goi_lat(StdId::ProcSpawnWith, &args).expect("không được trap");
+    match v {
+        Value::Enum(e) if e.variant == "Err" => {
+            let msg = e.args[0].show();
+            assert!(msg.contains("[proc.spawn.bad-arg]"), "{msg}");
+            assert!(msg.contains("args[0]"), "{msg}");
+        }
+        other => panic!("phải trả Err(Error), được {other:?}"),
+    }
+}
+
+/// **ST-1253** — các chuyển `i64 -> usize` của tham số người dùng không bị cắt trên 32-bit:
+/// với `n = 2^32` hành vi phải tương đương 64-bit (không panic/wrap về 0).
+#[test]
+fn st1253_tron_i64_qua_usize_khong_wrap_tren_32bit() {
+    let xs = Value::list(vec![Value::Int(1), Value::Int(2)]);
+    let v = goi_lat(
+        StdId::ListGetOr,
+        &[xs.clone(), Value::Int(4_294_967_296), Value::Int(99)],
+    )
+    .unwrap();
+    assert!(matches!(v, Value::Int(99)), "list.get_or: {v:?}");
+    let v = goi_lat(StdId::ListChunk, &[xs.clone(), Value::Int(4_294_967_296)]).unwrap();
+    assert!(
+        matches!(v, Value::List(ref a) if a.len() == 1),
+        "list.chunk phải một khối: {v:?}"
+    );
+    let v = goi_lat(
+        StdId::ListChunksExact,
+        &[xs.clone(), Value::Int(4_294_967_296)],
+    )
+    .unwrap();
+    assert!(
+        matches!(v, Value::List(ref a) if a.is_empty()),
+        "list.chunks_exact phải rỗng: {v:?}"
+    );
+    let v = goi_lat(StdId::ListWindows, &[xs.clone(), Value::Int(4_294_967_296)]).unwrap();
+    assert!(
+        matches!(v, Value::List(ref a) if a.is_empty()),
+        "list.windows phải rỗng: {v:?}"
+    );
+    let v = goi_lat(StdId::ListTake, &[xs.clone(), Value::Int(4_294_967_296)]).unwrap();
+    assert!(
+        matches!(v, Value::List(ref a) if a.len() == 2),
+        "list.take phải lấy hết: {v:?}"
+    );
+    let v = goi_lat(StdId::ListDrop, &[xs.clone(), Value::Int(4_294_967_296)]).unwrap();
+    assert!(
+        matches!(v, Value::List(ref a) if a.is_empty()),
+        "list.drop phải bỏ hết: {v:?}"
+    );
+    assert!(
+        goi_lat(
+            StdId::ListRemoveAt,
+            &[xs.clone(), Value::Int(4_294_967_296)],
+        )
+        .is_err(),
+        "list.remove_at chỉ số khổng lồ phải trap"
+    );
+    let v = goi_lat(
+        StdId::CsvColumn,
+        &[
+            Value::list(vec![Value::list(vec![Value::Str("a".into())])]),
+            Value::Int(4_294_967_296),
+        ],
+    )
+    .unwrap();
+    match v {
+        Value::Enum(e) if e.variant == "Ok" => match &e.args[0] {
+            Value::List(items) if items.len() == 1 => {
+                assert!(matches!(&items[0], Value::Str(s) if s.is_empty()))
+            }
+            other => panic!("csv.column phải Ok([\"\"]), được {other:?}"),
+        },
+        other => panic!("csv.column phải Ok, được {other:?}"),
+    }
 }

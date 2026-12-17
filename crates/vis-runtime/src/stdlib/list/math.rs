@@ -46,7 +46,10 @@ pub(crate) mod listchunksexact {
                 span,
             ));
         }
-        Ok(Value::list(chia(xs, n as usize)))
+        Ok(Value::list(chia(
+            xs,
+            usize::try_from(n).unwrap_or(usize::MAX),
+        )))
     }
 
     #[cfg(test)]
