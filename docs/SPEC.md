@@ -1216,7 +1216,7 @@ vis pkg keygen [-o <dir>] | gc [--dry-run] [--root <dir>]... | add|remove|instal
 - `vis cache --path` in thư mục cache (`$XDG_CACHE_HOME/vifast/vis` hoặc `~/.cache/vifast/vis`).
 - `vis cache --clear` xoá tệp cache; in số tệp đã xoá ra stderr.
 - Cache khoá theo **hash closure**: nội dung tệp chính + phụ thuộc + phiên bản compiler
-  (`PHIEN_BAN` = `0.7.0+v070-2026-12-15-pubpkg-modulev2-ecosystemv2-st888stdvalue`, đổi bởi ST-888) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
+  (`PHIEN_BAN` = `CARGO_PKG_VERSION + "+v080-2026-12-17-0.8-hardening-signing-f3f4f5-st888stdvalue-st1214pathabs-stdslash"`, định nghĩa tại `crates/vis-loader/src/cache.rs`; nhãn đổi theo mốc phát hành, kể cả ST-888) + VBC1 + bảng thẻ + chế độ; khi nạp luôn xác minh qua
   `load_verified` **và** đối chiếu `source_hash` của VBC1 với nguồn hiện hành để chặn tráo artifact
   `.vbc` — bytecode hỏng/lệch tự biên dịch lại, không bao giờ chạy chưa xác minh.
 
