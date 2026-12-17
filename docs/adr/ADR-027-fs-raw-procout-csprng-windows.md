@@ -1,88 +1,121 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ADR-027 — `fs.read_raw`/`fs.write_raw`, bản ghi `ProcOut` (`proc.run_out`/`run_with_out`) & CSPRNG Windows
+# ADR-027: Bổ sung API byte thô cho hệ thống tệp, bản ghi `ProcOut` cho tiến trình và CSPRNG trên Windows
 
-| Trường | Giá trị |
-|---|---|
-| **Trạng thái** | **`ACCEPTED`** — chốt bởi `VD-897` (Agent 0, 2026-12-15); thi công `ST-873` |
-| **Căn cứ** | `VD-892` §Pha 4B (`ST-873`); [`ADR-015`](ADR-015-csprng-crypto-random.md) (PA-B gọn); `VD-129`/`R10` (freeze `API-STD.txt`) |
-| **Phạm vi** | **Additive**: `API-STD` **420 → 424** (thêm 4 hàm), module giữ **27**; thêm **1** bản ghi dựng sẵn `ProcOut` (`RecId(3)`) + 2 biến thể `Ty` (`ProcOut`, `ResultProcOutErr`); **0** `API-CODES` mới (`59`); **0** package Cargo mới (ring đã có trong workspace/lock), **0** `unsafe`; giữ `VBC1 VERSION = 2`, `Value = 32 B` |
+## Tóm tắt
 
----
+Văn bản này ghi nhận quyết định thiết kế nhằm mở rộng thư viện chuẩn ViScript theo hướng bổ sung, không phá vỡ tương thích. Quyết định bao gồm ba nhóm thay đổi: (1) bổ sung cặp hàm `fs.read_raw`/`fs.write_raw` để thao tác dữ liệu byte thô kiểu `bytes`; (2) bổ sung bản ghi dựng sẵn `ProcOut` cùng hai hàm `proc.run_out`/`proc.run_with_out` trả về kết quả tiến trình có cấu trúc; và (3) kích hoạt nguồn ngẫu nhiên an toàn mật mã (CSPRNG) trên Windows thông qua `ring`.
 
-## 1. `std.fs` — API byte thô dùng `bytes` thật
+Phạm vi thay đổi được giới hạn như sau: `API-STD` tăng từ **420 lên 424** (bổ sung 4 hàm), số module giữ nguyên **27**; bổ sung **1** bản ghi dựng sẵn `ProcOut` (`RecId(3)`) và **2** biến thể `Ty` (`ProcOut`, `ResultProcOutErr`); không bổ sung mã `API-CODES` mới (giữ **59**); không thêm gói Cargo mới (đã có `ring` trong workspace/lock), không sử dụng `unsafe`; giữ nguyên `VBC1 VERSION = 2` và `Value = 32 B`.
 
-| `StdId` | Tên & chữ ký (`API-STD.txt`) | Ngữ nghĩa chuẩn tắc |
+## Bối cảnh
+
+Quyết định này thuộc Pha 4B của `VD-892` (thi công `ST-873`) và được chốt bởi `VD-897` (Agent 0, 2026-12-15). Bối cảnh kỹ thuật bao gồm các điểm sau.
+
+1. **Hệ thống tệp (`std.fs`)**: Các API hiện hữu `fs.read_bytes`/`fs.write_bytes` biểu diễn dữ liệu nhị phân dưới dạng `list[int]`, phù hợp cho tương thích di sản nhưng không phản ánh trực tiếp kiểu `bytes` của ngôn ngữ. Nhu cầu thực tiễn đòi hỏi một cặp API làm việc trực tiếp với `bytes` để tránh chuyển đổi trung gian và giảm mơ hồ kiểu.
+
+2. **Tiến trình (`std.proc`)**: Các API `proc.run`/`proc.run_with` trả kết quả dưới dạng `map[str,str]`, trong đó trường mã thoát được mã hóa bằng chuỗi. Cách biểu diễn này không tận dụng được hệ kiểu trường của bản ghi và làm suy yếu tính tường minh của giao diện.
+
+3. **CSPRNG trên Windows**: Theo định hướng PA-B gọn đã nêu trong [`ADR-015`](ADR-015-csprng-crypto-random.md), nền tảng Windows chưa có đường dẫn CSPRNG tương đương với Unix trong triển khai hiện tại. Cần một phương án bổ sung nguồn ngẫu nhiên an toàn mật mã cho Windows mà không mở rộng bề mặt phụ thuộc một cách không kiểm soát.
+
+4. **Ràng buộc tương thích**: Kho API chuẩn đang ở trạng thái đóng băng theo `VD-129`/`R10` (`agent/API-STD.txt`), do đó mọi bổ sung phải được ghi nhận rõ ràng, có kiểm đếm và tuân thủ quy trình regen được ủy quyền.
+
+## Quyết định
+
+### 1. Bổ sung API byte thô cho `std.fs`
+
+| `StdId` | Tên và chữ ký (`API-STD.txt`) | Ngữ nghĩa chuẩn tắc |
 |---|---|---|
-| `FsReadRaw` | `fs.read_raw(str) -> Result[bytes, Error]` | Đọc toàn bộ tệp thành `bytes` thật (`Value::Bytes`, không phải `list[int]`); thiếu tệp/lỗi I/O ⇒ `Err(Error)` dữ liệu; ra ngoài `cap`/symlink ⇒ trap `VS0604`. |
-| `FsWriteRaw` | `fs.write_raw(str, bytes) -> Result[(), Error]` | Ghi/cắt tệp và ghi đúng nội dung `bytes`; lỗi I/O ⇒ `Err(Error)`; ngoài `cap` ⇒ `VS0604`. |
+| `FsReadRaw` | `fs.read_raw(str) -> Result[bytes, Error]` | Đọc toàn bộ nội dung tệp thành giá trị `bytes` thực (`Value::Bytes`, không phải `list[int]`). Trường hợp thiếu tệp hoặc lỗi I/O trả về `Err(Error)` ở mức dữ liệu; truy cập ngoài `cap` hoặc vi phạm symlink gây trap `VS0604`. |
+| `FsWriteRaw` | `fs.write_raw(str, bytes) -> Result[(), Error]` | Ghi hoặc cắt tệp và ghi đúng nội dung `bytes`. Lỗi I/O trả về `Err(Error)`; truy cập ngoài `cap` gây `VS0604`. |
 
-**Tương thích**: giữ nguyên `fs.read_bytes`/`fs.write_bytes` (`list[int]`) làm API di sản; `read_raw`/`write_raw`
-liên kết trực tiếp với `HostFs::read_bytes`/`write_bytes` (lớp host đã dùng `Vec<u8>` sẵn) nên không thêm
-syscall/cap mới. Lỗi host được `hop_nhat_fs` đổi: `DAU_QUYEN` ⇒ trap `VS0604`, còn lại ⇒ `Result.Err`.
+Hai hàm mới liên kết trực tiếp với `HostFs::read_bytes`/`write_bytes` (lớp host đã sử dụng `Vec<u8>`), do đó không phát sinh syscall hay năng lực (`cap`) mới. Lỗi host được chuẩn hóa qua `hop_nhat_fs`: `DAU_QUYEN` được ánh xạ thành trap `VS0604`, các lỗi còn lại được chuyển thành `Result.Err`.
 
-## 2. `std.proc` — bản ghi dựng sẵn `ProcOut` & hai hàm trả record
+Các API `fs.read_bytes`/`fs.write_bytes` (dạng `list[int]`) được giữ nguyên như giao diện di sản.
 
-| `StdId` | Tên & chữ ký (`API-STD.txt`) | Ngữ nghĩa chuẩn tắc |
+### 2. Bổ sung bản ghi dựng sẵn `ProcOut` và hai hàm trả bản ghi cho `std.proc`
+
+| `StdId` | Tên và chữ ký (`API-STD.txt`) | Ngữ nghĩa chuẩn tắc |
 |---|---|---|
-| `ProcRunOut` | `proc.run_out(str, list[str], str) -> Result[ProcOut, Error]` | Cùng ngữ nghĩa `proc.run` (argv trực tiếp không shell, exit ≠ 0 vẫn `Ok`), nhưng trả record `ProcOut`. |
-| `ProcRunWithOut` | `proc.run_with_out(str, list[str], str, str, map[str,str]) -> Result[ProcOut, Error]` | Cùng ngữ nghĩa `proc.run_with` (thêm `cwd` + `env`), trả record `ProcOut`. |
+| `ProcRunOut` | `proc.run_out(str, list[str], str) -> Result[ProcOut, Error]` | Cùng ngữ nghĩa với `proc.run` (truyền argv trực tiếp, không qua shell; exit code khác 0 vẫn là `Ok`), nhưng trả về bản ghi `ProcOut`. |
+| `ProcRunWithOut` | `proc.run_with_out(str, list[str], str, str, map[str,str]) -> Result[ProcOut, Error]` | Cùng ngữ nghĩa với `proc.run_with` (bổ sung `cwd` và `env`), nhưng trả về bản ghi `ProcOut`. |
 
-`ProcOut` là bản ghi dựng sẵn, **không** phải prelude toàn cục:
-`ProcOut { code: int, stdout: str, stderr: str }` (`code == 0` tương đương `ok` cũ; bỏ trường chuỗi `ok`).
-Thứ tự dựng: sau `Error`/`RowSet`/`Span` ⇒ `RecId(3)` trên `.vis`. Trên `.vish` (có prelude
-`FileEntry`/`FileEntryLong`/`ProcEntry`), `declare_kieu_dung_san` được gọi **trước** `dang_ky_prelude`
-để `Error`/`RowSet`/`Span`/`ProcOut` vẫn giữ `RecId(0..=3)` khớp `Ty::sang_type()`.
+`ProcOut` là bản ghi dựng sẵn, không thuộc prelude toàn cục, với cấu trúc:
+`ProcOut { code: int, stdout: str, stderr: str }` (`code == 0` tương đương ngữ nghĩa `ok` trước đây; trường chuỗi `ok` bị loại bỏ).
 
-**Tương thích & hành vi**: giữ nguyên `proc.run`/`proc.run_with` trả `map[str,str]`. Cả hai hàm mới
-cần `cap[Proc]`/host (thiếu ⇒ `VS0604`), frame `async` ⇒ `Err` dữ liệu (không fallback blocking),
-`--no-extern` tắt host ⇒ `VS0604`; lỗi trap khác `VS0604` ⇒ `Err(Error)` dữ liệu.
+Thứ tự đăng ký bản ghi dựng sẵn được cố định: sau `Error`/`RowSet`/`Span`, do đó `ProcOut` nhận `RecId(3)` trên `.vis`. Trên `.vish` (có prelude `FileEntry`/`FileEntryLong`/`ProcEntry`), `declare_kieu_dung_san` được gọi **trước** `dang_ky_prelude` để bảo đảm `Error`/`RowSet`/`Span`/`ProcOut` giữ `RecId(0..=3)` nhất quán với `Ty::sang_type()`.
 
-## 3. CSPRNG trên Windows
+Các hàm `proc.run`/`proc.run_with` trả `map[str,str]` được giữ nguyên. Hai hàm mới yêu cầu `cap[Proc]`/host (thiếu gây `VS0604`); khi ở frame `async` trả `Err` dữ liệu (không fallback blocking); khi chạy với `--no-extern` sẽ tắt host và gây `VS0604`; các lỗi trap khác `VS0604` được chuyển thành `Err(Error)` dữ liệu.
 
-- Thêm feature optional `windows-csprng = ["dep:ring"]` trong `vis-runtime`; dependency `ring` chỉ bật
-  target `cfg(windows)`, optional (không kéo vào build Linux/macOS/WASI); `vis-cli` default features bật
-  `windows-csprng` để binary phát hành có CSPRNG Windows; cross-check `vis-targets` không kéo ring.
-- `doc_ngau_nhien` dùng `ring::rand::SystemRandom` khi `cfg(all(windows, feature = "windows-csprng"))`,
-  giữ `/dev/urandom` trên Unix; nền còn lại (WASI/không bật feature) giữ trap `VS0604`.
-- `ring` đã nằm trong `Cargo.lock` của workspace (dùng cho kiểm chữ ký gói) ⇒ **0 package mới**,
-  `0 unsafe` trong mã dự án. Ngữ nghĩa 3 hàm `crypto.random_bytes`/`random_token`/`uuid_v4` không đổi:
-  miền `1..=65536`, lỗi nguồn ⇒ `Err`, nền không hỗ trợ ⇒ `VS0604`.
-- Gỡ skip `crypto_random.vis` trên Windows trong `stdlib_it/stdlib.rs`; test parity CLI chạy cả hai engine.
+### 3. CSPRNG trên Windows
 
-## 4. Ảnh hưởng API freeze & tài liệu
+- Bổ sung feature tùy chọn `windows-csprng = ["dep:ring"]` trong `vis-runtime`; phụ thuộc `ring` chỉ bật với target `cfg(windows)` và ở dạng tùy chọn (không kéo vào build Linux/macOS/WASI). `vis-cli` bật `windows-csprng` trong default features để binary phát hành có CSPRNG Windows; kiểm tra chéo `vis-targets` xác nhận không kéo `ring` ngoài phạm vi dự kiến.
+- `doc_ngau_nhien` sử dụng `ring::rand::SystemRandom` khi `cfg(all(windows, feature = "windows-csprng"))`, giữ `/dev/urandom` trên Unix; các nền tảng còn lại (WASI/không bật feature) giữ trap `VS0604`.
+- `ring` đã có trong `Cargo.lock` của workspace (phục vụ kiểm chữ ký gói), do đó không phát sinh gói mới và không phát sinh `unsafe` trong mã dự án. Ngữ nghĩa ba hàm `crypto.random_bytes`/`random_token`/`uuid_v4` không thay đổi: miền `1..=65536`, lỗi nguồn trả `Err`, nền không hỗ trợ trả `VS0604`.
+- Gỡ skip `crypto_random.vis` trên Windows trong `stdlib_it/stdlib.rs`; test parity CLI chạy trên cả hai engine.
 
-- `agent/API-STD.txt`: **420 → 424** dòng, module giữ **27** (`fs`, `proc` đã tồn tại). Regen bởi
-  Agent 0/người được uỷ quyền theo `VD-129` (`VIS_FREEZE_REGEN=1 cargo test -p vis-conformance --test lib_api_it api_dong_bang`).
-- `agent/API-CODES.txt`: **không đổi** (59); không thêm mã lỗi (dùng `Error` dữ liệu và `VS0604` sẵn có).
-- Khoá đếm cập nhật cùng commit code: `stdid_tests.rs`/`stdlib_ty.rs` (424), `host_parity` `HOST_69` (105 → 107,
-  thêm `fs.read_raw`/`fs.write_raw` + ca parity).
+### 4. Tác động đến đóng băng API và tài liệu
 
-## 5. Phương án & lý do chọn
+- `agent/API-STD.txt`: tăng từ **420 lên 424** dòng, số module giữ nguyên **27** (`fs`, `proc` đã tồn tại). Việc regen thực hiện bởi Agent 0 hoặc người được ủy quyền theo `VD-129` (`VIS_FREEZE_REGEN=1 cargo test -p vis-conformance --test lib_api_it api_dong_bang`).
+- `agent/API-CODES.txt`: **không đổi** (59); không thêm mã lỗi mới (sử dụng `Error` dữ liệu và `VS0604` sẵn có).
+- Các khóa đếm được cập nhật cùng commit mã: `stdid_tests.rs`/`stdlib_ty.rs` (424), `host_parity` `HOST_69` (105 → 107, bổ sung `fs.read_raw`/`fs.write_raw` và ca parity tương ứng).
 
-- **Vì sao thêm `fs.read_raw`/`write_raw` thay vì đổi `read_bytes`/`write_bytes`**: giữ tương thích di sản
-  (`list[int]`) trong khi người dùng mới có `bytes` thật (tránh chi phí chuyển đổi và mơ hồ kiểu).
-- **Vì sao thêm bản ghi `ProcOut` thay vì đổi `proc.run`**: thay map chuỗi bằng record có kiểu trường
-  thật (`code: int`) mà không phá mã cũ; đánh đổi là thêm `RecId` dựng sẵn và phải giữ thứ tự với `.vish`.
-- **Vì sao PA-B gọn (`ring` chỉ Windows)**: đáp ứng nhu cầu thật trên Windows mà không phá luật "1 dep ngoài"
-  mới (ring đã nằm trong lock) và không kéo dependency vào WASI/Linux.
+## Lý do và phương án thay thế
 
-## 6. Kế hoạch test (đỏ-trước)
+### Lựa chọn bổ sung `fs.read_raw`/`fs.write_raw` thay vì thay đổi `read_bytes`/`write_bytes`
 
-1. `st873_read_raw_write_raw_parity`: ghi byte `\x00\xffAB`, đọc lại hex/độ dài/starts_with, cắt tệp khi ghi đè,
-   đọc tệp thiếu ⇒ `Err`, parity `--interp` ≡ `--vm`.
-2. `st873_proc_out_parity`: `proc.run_out` exit 0/≠0, `proc.run_with_out` cwd/env, truy cập `o.code`/`o.stdout`/`o.stderr`,
-   tham số `ProcOut` và parity hai engine.
-3. `st873_crypto_random_parity`: `random_bytes` 16, `random_token`, `uuid_v4` cả hai engine; chạy trên Windows với
-   `windows-csprng`.
-4. `st873_vish_procout_thu_tu_record_dung_san`: `vis check` tệp `.vish` có `cmd` dùng `proc.run_out` + `o.stdout`
-   (chống lệch `RecId` do prelude).
-5. `host_parity::fs`: thêm lời gọi thật `fs.write_raw`/`fs.read_raw` + cập nhật kỳ vọng `walk_n`.
+Phương án được chọn là bổ sung cặp API mới, giữ nguyên `fs.read_bytes`/`fs.write_bytes` (`list[int]`) như giao diện di sản. Cách tiếp cận này bảo toàn tương thích ngược, đồng thời cung cấp đường dẫn làm việc trực tiếp với `bytes` cho mã mới, tránh chi phí chuyển đổi và giảm mơ hồ kiểu.
 
-## 7. Rủi ro & giảm thiểu
+Phương án thay thế bị bác bỏ là thay đổi ngữ nghĩa hoặc kiểu trả về của `read_bytes`/`write_bytes`. Phương án đó có lợi về tính gọn bề mặt API nhưng gây rủi ro phá vỡ mã hiện hữu phụ thuộc vào biểu diễn `list[int]`.
 
-| Rủi ro | Giảm thiểu |
+### Lựa chọn bổ sung bản ghi `ProcOut` thay vì thay đổi `proc.run`/`proc.run_with`
+
+Phương án được chọn là giữ nguyên `proc.run`/`proc.run_with` trả `map[str,str]` và bổ sung hai biến thể trả bản ghi `ProcOut`. Bản ghi cho phép biểu diễn `code` với kiểu `int` tường minh, cải thiện tính an toàn kiểu ở điểm gọi mà không phá vỡ mã cũ.
+
+Đánh đổi được chấp nhận là phải bổ sung một bản ghi dựng sẵn (`RecId` mới trong nhóm builtin) và phải bảo toàn thứ tự đăng ký tương thích với `.vish`. Phương án thay thế bị bác bỏ là thay đổi trực tiếp kiểu trả về của `proc.run`/`proc.run_with`, vì sẽ phá vỡ tương thích.
+
+### Lựa chọn PA-B gọn cho CSPRNG Windows (`ring` chỉ bật trên Windows)
+
+Phương án được chọn là dùng `ring` dưới dạng phụ thuộc tùy chọn, chỉ bật trên `cfg(windows)`, và chỉ bật mặc định ở `vis-cli`. Phương án này đáp ứng nhu cầu thực tế trên Windows nhưng không kéo phụ thuộc vào Linux/macOS/WASI, đồng thời không vi phạm ràng buộc "không thêm phụ thuộc ngoài mới" vì `ring` đã tồn tại trong `Cargo.lock` của workspace.
+
+Phương án thay thế (bật `ring` rộng rãi cho mọi nền tảng hoặc thêm phụ thuộc khác) bị bác bỏ do làm tăng bề mặt phụ thuộc và rủi ro build không cần thiết.
+
+## Hệ quả
+
+### Tương thích và hành vi
+
+- Tương thích ngược được bảo toàn cho `fs.read_bytes`/`fs.write_bytes` và `proc.run`/`proc.run_with`.
+- `read_raw`/`write_raw` dùng cùng ranh giới host/cap với đường dẫn byte hiện có; không mở rộng syscall hay năng lực mới.
+- `ProcOut` là bản ghi dựng sẵn nhưng không phải prelude toàn cục; thứ tự `RecId` phải được giữ ổn định giữa `.vis` và `.vish`.
+- Trên nền tảng không hỗ trợ CSPRNG theo cấu hình hiện tại (WASI/không bật feature), hành vi trap `VS0604` được giữ nguyên.
+
+### Rủi ro và biện pháp giảm thiểu
+
+| Rủi ro | Biện pháp giảm thiểu |
 |---|---|
-| `ProcOut` lệch `RecId` trên `.vish` do prelude | Dựng builtin trước `dang_ky_prelude` + test `vis check` `.vish` |
-| Ring kéo dependency vào build không-Windows | Optional + target `cfg(windows)`; feature chỉ default ở `vis-cli`; test cross-check |
-| Windows thiếu nguồn khi không bật feature | `co_csprng()` giữ trap `VS0604`, giống WASI |
-| Lặp biến đổi 420 → 424 lệch sổ | `vis-state-check` khoá mọi anchor + `api_dong_bang` khoá freeze |
+| `ProcOut` lệch `RecId` trên `.vish` do prelude | Dựng builtin trước `dang_ky_prelude` và xác minh bằng test `vis check` với tệp `.vish` |
+| `ring` bị kéo vào build không phải Windows | Khai báo optional + target `cfg(windows)`; chỉ bật mặc định ở `vis-cli`; có kiểm tra chéo cross-check |
+| Windows thiếu nguồn ngẫu nhiên khi không bật feature | `co_csprng()` giữ trap `VS0604`, nhất quán với WASI |
+| Lệch sổ cập nhật khi tăng 420 → 424 | `vis-state-check` khóa các anchor và `api_dong_bang` khóa trạng thái freeze |
+
+### Kế hoạch xác minh
+
+Các ca kiểm thử được xác định để xác nhận quyết định:
+
+1. `st873_read_raw_write_raw_parity`: ghi byte `\x00\xffAB`, đọc lại hex/độ dài/starts_with, cắt tệp khi ghi đè, đọc tệp thiếu trả `Err`, parity `--interp` ≡ `--vm`.
+2. `st873_proc_out_parity`: `proc.run_out` với exit 0/≠0, `proc.run_with_out` với cwd/env, truy cập `o.code`/`o.stdout`/`o.stderr`, truyền tham số `ProcOut`, và parity hai engine.
+3. `st873_crypto_random_parity`: `random_bytes` 16, `random_token`, `uuid_v4` trên cả hai engine; chạy trên Windows với `windows-csprng`.
+4. `st873_vish_procout_thu_tu_record_dung_san`: `vis check` tệp `.vish` có `cmd` dùng `proc.run_out` + `o.stdout` (chống lệch `RecId` do prelude).
+5. `host_parity::fs`: bổ sung lời gọi thực `fs.write_raw`/`fs.read_raw` và cập nhật kỳ vọng `walk_n`.
+
+## Trạng thái
+
+**ACCEPTED** — quyết định đã được chốt bởi `VD-897` (Agent 0, 2026-12-15); phạm vi thi công tương ứng là `ST-873`.
+
+## Tham chiếu
+
+- [`ADR-015`](ADR-015-csprng-crypto-random.md) — CSPRNG/crypto random (PA-B gọn).
+- `VD-892` §Pha 4B (`ST-873`) — căn cứ kế hoạch thi công.
+- `VD-897` — quyết định chốt ADR này.
+- `VD-129`/`R10` — quy tắc đóng băng và quy trình regen `API-STD.txt`.
+- `agent/API-STD.txt` — danh mục API chuẩn (420 → 424).
+- `agent/API-CODES.txt` — danh mục mã lỗi (không đổi, 59).
