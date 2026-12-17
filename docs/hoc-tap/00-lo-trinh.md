@@ -128,7 +128,7 @@ Bộ tài liệu học tập gồm bảy bài, đánh số từ 00 đến 06, t�
 | 05 | Khớp mẫu và dấu vết | Làm thế nào để lấy giá trị ra khỏi `Ok(x)` an toàn về kiểu? | Hiểu được khớp mẫu và vai trò của dấu vết gắn với biến trong kiểm tra lỗi. |
 | 06 | `Unknown` và ngân sách corpus | Làm sao đánh giá cải tiến trình kiểm kiểu mà không gây hồi quy? | Hiểu được sự khác biệt giữa `Unknown` và lỗi kiểu thực sự; hiểu cách dùng kho chương trình mẫu làm ngưỡng đánh giá. |
 
-*Ghi chú thuật ngữ:* “corpus” (phiên âm gần với “co-pớt”) trong bộ bài này chỉ một kho chương trình mẫu dùng để đánh giá hành vi của trình kiểm kiểu. Kho mẫu được nhắc đến gồm 549 chương trình.
+*Ghi chú thuật ngữ:* “corpus” (phiên âm gần với “co-pớt”) trong bộ bài này chỉ một kho chương trình mẫu dùng để đánh giá hành vi của trình kiểm kiểu. Kho mẫu được nhắc đến gồm 566 chương trình.
 
 ### 3. Phương pháp học đề xuất
 

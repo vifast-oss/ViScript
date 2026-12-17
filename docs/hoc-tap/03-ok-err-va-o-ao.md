@@ -232,7 +232,7 @@ fn main():
 
 ## Tham chiếu
 
-- Tài liệu ngôn ngữ trong kho mã: `docs/hoc-tap/01-vi-sao-can-kieu.md`, `docs/hoc-tap/02-chu-va-dau-ngoac.md`.
+- Tài liệu học tập liên quan trong cùng bộ: `docs/hoc-tap/01-kieu-tinh-va-loi-error.md`, `docs/hoc-tap/02-generic-va-bien-T.md`.
 - Ví dụ ngữ nghĩa `Result`: `test/sem/result/ok.vis`, `test/sem/result/err.vis`.
 - Ca kiểm thử hợp nhất ô ảo và chặn `VS0412`: `crates/vis-cli/tests/lang_it/dyn_ret_bprime.rs` (các hàm `ret_if_list_err_ok`, `ret_mixed_branches_ok`, `ret_undet_elements_rejected`).
 - Cài đặt cổng kiểu-cuối: `crates/vis-types/src/tyck/hop.rs` (hàm `kiem_kieu_cuoi`).

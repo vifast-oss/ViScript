@@ -16,7 +16,7 @@ Bộ tài liệu này nhằm giúp người đọc xây dựng hiểu biết có
 - **Đối tượng:** người học chưa có nền tảng sâu về lý thuyết kiểu hoặc trình biên dịch; tài liệu ưu tiên giải thích bằng ngôn ngữ tự nhiên trước khi đưa ví dụ mã.
 - **Nội dung:** 7 bài học (đánh số từ 00 đến 06) xoay quanh trình kiểm kiểu của ViScript ở phiên bản 0.8.0, bao gồm các chủ đề: nhãn lỗi kiểu, hàm tổng quát (generic), kiểu `Result`, bất đồng bộ (`async`/`await`/`spawn`), khớp mẫu, và phân biệt trạng thái chưa suy ra được kiểu với lỗi kiểu thực sự.
 - **Giới hạn:** tài liệu này là cẩm nang học tập, không phải đặc tả ngôn ngữ và không thay thế mã nguồn, bộ kiểm thử hay các quyết định thiết kế của dự án. Khi có khác biệt, mã nguồn và kiểm thử trong kho mã là nguồn sự thật kỹ thuật.
-- **Thuật ngữ:** “corpus” (đọc là “co-pớt”) trong các bài học chỉ kho chương trình mẫu dùng để đánh giá hành vi của trình kiểm kiểu; kho mẫu được nhắc đến trong bộ bài gồm 549 chương trình.
+- **Thuật ngữ:** “corpus” (đọc là “co-pớt”) trong các bài học chỉ kho chương trình mẫu dùng để đánh giá hành vi của trình kiểm kiểu; kho mẫu được nhắc đến trong bộ bài gồm 566 chương trình.
 
 ## Cách sử dụng tài liệu học tập
 

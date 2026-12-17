@@ -66,7 +66,7 @@ Lý do của hàng rào là khả năng quy kết nguyên nhân. Nếu vừa tá
 
 | Tập mẫu | Quy mô | Vai trò |
 |---|---|---|
-| `test/sem` | 549 chương trình (499 tệp `.vis` + 50 tệp `.vish`) | Kiểm tra ngữ nghĩa và hành vi kỳ vọng của trình biên dịch/thông dịch |
+| `test/sem` | 566 chương trình (516 tệp `.vis` + 50 tệp `.vish`) | Kiểm tra ngữ nghĩa và hành vi kỳ vọng của trình biên dịch/thông dịch |
 | Bộ conformance | 577 chương trình | Kiểm định hai đường thực thi cho cùng kết quả (tính tương thích hành vi) |
 
 Mỗi chương trình mẫu có kết quả mong đợi: hoặc chạy ra đúng đầu ra, hoặc bị từ chối bằng mã lỗi xác định. Một ca "xanh" là ca cho kết quả đúng như kỳ vọng; một ca "đỏ" là ca cho kết quả sai hoặc bị từ chối không đúng.
@@ -207,7 +207,7 @@ Diễn giải: cổng kiểm nhanh xác nhận các kiểm tra cơ bản của d
 
 1. `Unknown` biểu thị trạng thái chưa đủ thông tin để kết luận kiểu; `{error}` biểu thị lỗi kiểu đã được xác định.
 2. Vì khi có sai lệch hàng loạt, sẽ không cô lập được nguyên nhân. Mỗi bước cần thay đổi một nhóm hành vi để quan sát tác động.
-3. `test/sem` gồm 499 tệp `.vis` và 50 tệp `.vish`, tổng 549 chương trình.
+3. `test/sem` gồm 516 tệp `.vis` và 50 tệp `.vish`, tổng 566 chương trình.
 4. Kết quả là 549 → 474, tức 75 ca chuyển từ xanh sang đỏ; không có ca nào chuyển từ đỏ sang xanh (0 ca).
 5. Nhóm G1 (ô ảo của constructor) lớn nhất, với 35 ca.
 6. Phải dừng bước sửa đó, không tự nới ngân sách, rồi phân tích nguyên nhân và chờ quyết định kỹ thuật phù hợp.
@@ -231,7 +231,7 @@ Quan sát dấu hiệu `lech=0` trong báo cáo kết quả.
 
 ## Tham chiếu
 
-- Tài liệu học tập liên quan trong cùng bộ: `docs/hoc-tap/01-diem-kieu-la-gi.md` đến `docs/hoc-tap/05-dau-vet-kieu-la-gi.md`.
+- Tài liệu học tập liên quan trong cùng bộ: `docs/hoc-tap/01-kieu-tinh-va-loi-error.md` đến `docs/hoc-tap/05-pattern-va-co-dau-vet.md`.
 - Đặc tả từ vựng và cú pháp: `docs/SPEC-lex.md`.
 - Tài liệu thiết kế ngôn ngữ: `docs/ViScript-thiet-ke.md`.
 - Kho chương trình mẫu ngữ nghĩa: `test/sem/`.
