@@ -3,6 +3,19 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.10.0 — 2026-12-18
+
+Phát hành 0.10.0 (bản vá ổn định/an toàn sau `v0.9.0`): đóng các sóng `0.10-0`..`0.10-7` (`R189`..`R196`, `VD-930..938`) và vá audit runtime/http (`ST-1272`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `Value` 32B; 0 `unsafe`, 0 dependency Cargo ngoài mới; **không có `vis migrate`** (xem `docs/nang-cap-0.9-len-0.10.md`).
+
+**Thay đổi chính so với v0.9.0**
+
+- **Tài liệu & chống trôi phiên bản (`0.10-0`/`0.10-1`, `R189`/`R190`)**: state-check C11/C12 kiểm phiên bản tài liệu phát hành + chặn tuyên bố cũ hiện hành; đồng bộ docs/web 5 ngữ, benchmark yên tĩnh; sửa 3 dòng `docs/SPEC.md` theo A0 (`VD-937`).
+- **Runtime & biên (`0.10-2`, `R191`)**: `str.repeat("", n)` không treo, `csv.encode_records` sai kiểu trả `Err`, tag `[proc.spawn.bad-arg]`, `sqlite.transaction` lỗi/nested đúng, thay `i64→usize` 32-bit; method `list.join`/`str.upper`/`str.lower` áp cap `MAX_STR_BYTES`; `fs.read_lines` khớp stream; `AsyncNet::accept` timeout 0 chặn đúng.
+- **Đa ngữ CLI/LSP/REPL (`0.10-3`/`0.10-5`, `R192`/`R194`)**: tiêu đề gợi ý sửa/quickfix, nhãn hover/codeLens, scaffolding `doc`/`bundle`/`check --fix` theo `--lang`/locale 5 ngữ (mặc định `vi` byte-identical); LSP rename/references/highlight bỏ member `.`, prepareRename token Ident; REPL chuỗi một dòng hở; `--lang=<mã>` đồng nhất; vish-edit/vis-fmt/loader.
+- **An toàn gói/vis-up/phát hành (`0.10-6`, `R195`)**: registry thư mục kiểm chữ ký; `kiem_path` chặn `:` Windows; path dep kiểm entry; `pkg publish` fail-closed; `pkg keygen` symlink/secret; `visup` SHA256SUMS đúng binary, SemVer prerelease số, cache/channel atomic chống symlink; marker `VISUP_EMBEDDED_KEY_PRESENT_V1` + self-test âm/dương; VSIX closure lồng `node_modules`; `vis-gc-targets` validate từng số; script help/bench/deploy web; `doc_http_date` GMT/trailing; Windows atomic-write backup/restore.
+- **HTTP/runtime hardening (`ST-1272`, audit `ses_d7a23f3edffeubtRhddCVxkuQ6`)**: header client/server chỉ trim SP/HTAB (không Unicode/NBSP); server request-line đúng một SP, chặn target CTL/`#`/absolute thiếu authority; client trailer kiểm CTL; `doc_http_date` đủ chuẩn IMF-fixdate (weekday/4-digit year/2-digit time/không field thừa).
+- **UI/web/VS Code & tài liệu**: `vis release` assets 0.10.0, web static 5 ngữ, VS Code `0.10.0`, `docs/nang-cap-0.9-len-0.10.md`.
+
 ## v0.9.0 — 2026-12-18
 
 Phát hành 0.9.0 (bản tiền-`1.0` đóng băng bề mặt công khai): hoàn tất `0.9-0`, `0.9-A`, `0.9-B`

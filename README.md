@@ -11,7 +11,7 @@
 
 **Ngôn ngữ lập trình hiện đại, an toàn và dễ dùng ngay - cú pháp gọn như Python, kiểm kiểu tĩnh như Rust, hỗ trợ đặt tên và chẩn đoán lỗi bằng tiếng Việt.**
 
-Phiên bản: **`0.9.0`** (phát hành công khai hiện hành 2026-12-18) · bản trước <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.8.0" target="_blank" rel="noopener noreferrer"><code>v0.8.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
+Phiên bản: **`0.10.0`** (phát hành công khai hiện hành 2026-12-18) · bản trước <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.9.0" target="_blank" rel="noopener noreferrer"><code>v0.9.0</code></a> · Không con trỏ, không `unsafe`, không kế thừa lớp · Chạy một lệnh `vis run`.
 
 Chạy thử ngay trên web (sân chơi, REPL, mini-game và lộ trình 23 bài): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · Tải bản phát hành mới nhất tại <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 
@@ -48,19 +48,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### Kiểm tra sau khi cài
 
 ```sh
-vis --version     # vis 0.9.0
-visup --version   # visup 0.9.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.10.0
+visup --version   # visup 0.10.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### Tiện ích VS Code (tuỳ chọn)
 
-Tải tệp `viscript-0.9.0.vsix` từ <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.9.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.9.0</code></a> rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
+Tải tệp `viscript-0.10.0.vsix` từ <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.10.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.10.0</code></a> rồi cài để có tô màu cú pháp, tự động gợi ý (kể cả sau dấu `.`), đi tới định nghĩa và báo lỗi tức thì qua `vis lsp`:
 
 ```sh
-code --install-extension viscript-0.9.0.vsix
+code --install-extension viscript-0.10.0.vsix
 ```
 
-> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.9.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.9.0</code></a>, hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
+> **Cài ngoại tuyến hoặc tải binary trực tiếp:** xem tệp phát hành tại <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.10.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.10.0</code></a>, hướng dẫn [`docs/VISUP.md`](docs/VISUP.md), hoặc [Biên dịch từ mã nguồn](#biên-dịch-từ-mã-nguồn). Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải bằng trình duyệt, gỡ cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`.
 
 ---
 
@@ -483,14 +483,14 @@ ok 2 - cong_so_am
 
 ## 5. Nền tảng hỗ trợ & Thư viện chuẩn
 
-| Nền tảng | Mức hỗ trợ (`v0.9.0`) |
+| Nền tảng | Mức hỗ trợ (`v0.10.0`) |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup`, Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1** - có gói `.zip`, `visup.exe` (kiểm quyền theo đường dẫn `FsGuard`, không Landlock); CSPRNG `crypto.*` dùng `ring::rand::SystemRandom` (feature `windows-csprng`, từ `v0.7.0`; bản cũ hơn trap `VS0604`) |
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 461`, 29 module, `v0.9.0`)** — `vis doc --std` hoặc [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 461`, 29 module, `v0.10.0`)** — `vis doc --std` hoặc [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md).
 
 | Module | Điểm chính |
 |---|---|
@@ -524,7 +524,7 @@ ok 2 - cong_so_am
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
 
-> Ghi chú bản phát hành: `v0.9.0` giữ nguyên `461/29` và không phá vỡ API so với `v0.8.0` (đóng băng bề mặt tiền-1.0). `v0.7.0` đóng băng 457 hàm; `v0.8.0` là `461/29`. Thêm mới gồm `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group) cùng các bổ sung đã gộp (`std/time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`...); bỏ `path.is_abs` (dùng `path.is_absolute`).
+> Ghi chú bản phát hành: `v0.10.0` giữ nguyên `461/29` và không phá vỡ API so với `v0.8.0` (đóng băng bề mặt tiền-1.0). `v0.7.0` đóng băng 457 hàm; `v0.8.0` là `461/29`. Thêm mới gồm `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with` (timeout/idle/stderr/process-group) cùng các bổ sung đã gộp (`std/time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench`...); bỏ `path.is_abs` (dùng `path.is_absolute`).
 
 ---
 
@@ -534,7 +534,7 @@ ok 2 - cong_so_am
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) - các ví dụ chạy được: `xin-chao.vis`, `var-vong-lap.vis` (var/range), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis` (min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis` (args+log+env), `toml-config.vis` (TOML+merge_patch), `tsv-report.vis` (CSV delimiter TSV), `etl-sqlite.vis` (CSV→SQLite), `log-analyzer.vis` (regex captures), `version-gate.vis` (SemVer gate), `bao-cao-so.vis` (group_by + math), `json-cau-hinh.vis` (fs/JSON), `chuoi-unicode.vis` (scalar Unicode), `tong-hop.vis` (reduce + sort_desc + map.invert), `ten-tieng-viet.vis` (tên tiếng Việt có dấu), `ban-ghi-with.vis` (type + with), `enum-match.vis` (enum/match), `ket-qua-result.vis` (Result + ?), `closure-ham-bac-cao.vis` (closure/set), `bat-dong-bo-async.vis` (async/await + spawn), `trait-impl.vis` (trait/impl), `dyn-trait.vis` (dyn Trait), `kenh-chan.vis` (chan), `duong-dan.vis` (path), `chuoi-bao-cao.vis` (str), `json-sua.vis` (JSON patch), `csv-tong-hop.vis` (CSV), `url-truy-van.vis` (URL), `thoi-gian.vis` (time), `bytes-bam.vis` (bytes/SHA-256/base64), `thong-ke.vis` (list/map), `mang-echo.vis` (net loopback), `tep-walk.vis` (fs walk/glob), `don-thu-muc.vis` (fs remove_dir/remove_all), `http-get.vis` (http client + mock), `sqlite-giao-dich.vis` (transaction + NULL). Mục lục theo tác vụ: [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md).
 - [`docs/VISUP.md`](docs/VISUP.md) - hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.9.0` (phát hành 2026-12-18; SemVer `0.x`).
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.10.0` (phát hành 2026-12-18; SemVer `0.x`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - cài đặt và cấu hình extension VS Code.
 
@@ -561,7 +561,7 @@ hiểu `./` script sh trực tiếp).
 
 ### Cấu trúc kho & Đóng góp
 
-- `crates/` - 24 crate Rust trong workspace chính (`0.9.0` phát hành 2026-12-18), kiến trúc 5 tầng DAG, 0 `unsafe`.
+- `crates/` - 24 crate Rust trong workspace chính (`0.10.0` phát hành 2026-12-18), kiến trúc 5 tầng DAG, 0 `unsafe`.
 - `vis-host-wasm/` - workspace độc lập cho runner WASI (`wasm32-wasip1`).
 - `bin/` - bộ công cụ phát triển và phát hành (`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - đặc tả, ví dụ, bộ kiểm thử và extension VS Code.

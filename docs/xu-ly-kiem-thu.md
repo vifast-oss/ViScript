@@ -7,7 +7,7 @@ Tài liệu này trình bày mô hình kiểm thử của ViScript ở mức th�
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.9.0. Nội dung bao gồm kiểm thử bằng hàm `test fn`, kiểm thử bằng fixture đầu ra, cách chạy và diễn giải kết quả, cùng các lưu ý khi đưa kiểm thử vào CI. Tài liệu không mô tả chi tiết cấu trúc dự án tổng quát; phần đó được trình bày trong [Xử lý dự án](xu-ly-du-an.md).
+Tài liệu áp dụng cho ViScript v0.10.0. Nội dung bao gồm kiểm thử bằng hàm `test fn`, kiểm thử bằng fixture đầu ra, cách chạy và diễn giải kết quả, cùng các lưu ý khi đưa kiểm thử vào CI. Tài liệu không mô tả chi tiết cấu trúc dự án tổng quát; phần đó được trình bày trong [Xử lý dự án](xu-ly-du-an.md).
 
 ## Mô hình kiểm thử trong ViScript
 

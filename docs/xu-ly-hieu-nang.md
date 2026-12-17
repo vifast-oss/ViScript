@@ -3,13 +3,13 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một khung hướng dẫn thực nghiệm về hiệu năng khi chạy chương trình ViScript trên máy ảo (VM) ở phiên bản v0.9.0. Trọng tâm là ba câu hỏi: (i) đo lường thời gian chạy như thế nào để kết quả có ý nghĩa so sánh, (ii) những thao tác nào có đường thực thi nhanh trên VM, và (iii) những mẫu mã nào tạo ra chi phí bậc hai hoặc nhân bản dữ liệu ngầm.
+Tài liệu này trình bày một khung hướng dẫn thực nghiệm về hiệu năng khi chạy chương trình ViScript trên máy ảo (VM) ở phiên bản v0.10.0. Trọng tâm là ba câu hỏi: (i) đo lường thời gian chạy như thế nào để kết quả có ý nghĩa so sánh, (ii) những thao tác nào có đường thực thi nhanh trên VM, và (iii) những mẫu mã nào tạo ra chi phí bậc hai hoặc nhân bản dữ liệu ngầm.
 
 Các số liệu trong tài liệu mang tính định tính theo thứ tự độ lớn, dùng để minh hoạ xu hướng; chúng không phải chuẩn tuyệt đối cho mọi môi trường.
 
 ## Phạm vi
 
-- Đối tượng áp dụng: chương trình ViScript chạy trên VM mặc định của v0.9.0.
+- Đối tượng áp dụng: chương trình ViScript chạy trên VM mặc định của v0.10.0.
 - Các ví dụ sử dụng cú pháp và thư viện chuẩn (`std/str`, `std/list`, `std/map`) hiện có; tài liệu không giả định API ngoài những gì được minh hoạ.
 - Không bàn sâu về tối ưu hoá ở tầng trình biên dịch hay kiến trúc nội bộ; phần "ca quan sát" chỉ nêu kết quả đo được để hỗ trợ quyết định thực hành.
 

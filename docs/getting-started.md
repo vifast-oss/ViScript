@@ -5,7 +5,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Tài liệu này trình bày quy trình cài đặt tối thiểu, cách biên dịch/chạy chương trình ViScript đầu tiên, các lệnh vận hành thường dùng và những giới hạn cần lưu ý khi bắt đầu. Nội dung áp dụng cho bản phát hành ổn định `v0.9.0` và các bản tương thích trong cùng nhánh `0.9.x`.
+Tài liệu này trình bày quy trình cài đặt tối thiểu, cách biên dịch/chạy chương trình ViScript đầu tiên, các lệnh vận hành thường dùng và những giới hạn cần lưu ý khi bắt đầu. Nội dung áp dụng cho bản phát hành ổn định `v0.10.0` và các bản tương thích trong cùng nhánh `0.10.x`.
 
 ## 2. Điều kiện tiên quyết
 
@@ -33,8 +33,8 @@ export PATH="$HOME/.vis/bin:$PATH"
 Xác minh:
 
 ```sh
-vis --version     # vis 0.9.0
-visup --version   # visup 0.9.0
+vis --version     # vis 0.10.0
+visup --version   # visup 0.10.0
 ```
 
 Để cập nhật lên bản mới nhất, có thể chạy lại dòng cài đặt ở trên (trình cài đặt tự cập nhật cả `visup` lẫn toolchain), hoặc thực hiện:
