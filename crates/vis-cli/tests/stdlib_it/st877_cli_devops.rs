@@ -192,14 +192,20 @@ fn main():
     assert_eq!(oi, "", "stdout interp phải rỗng: {oi:?}");
     assert_ne!(ci, 0, "phải trap: {ei}");
     assert!(
-        ei.contains("VS0501") && ei.contains("vượt trần") && ei.contains("proc.spawn"),
+        ei.contains("VS0501")
+            && ei.contains("vượt trần")
+            && ei.contains("proc.spawn")
+            && ei.contains("[proc.spawn.output-limit]"),
         "stderr interp: {ei}"
     );
     let (cv, ov, ev) = chay(&d.0, &src, "--vm", "spawn-cap-v");
     assert_eq!(ov, "", "stdout vm phải rỗng: {ov:?}");
     assert_ne!(cv, 0, "phải trap: {ev}");
     assert!(
-        ev.contains("VS0501") && ev.contains("vượt trần") && ev.contains("proc.spawn"),
+        ev.contains("VS0501")
+            && ev.contains("vượt trần")
+            && ev.contains("proc.spawn")
+            && ev.contains("[proc.spawn.output-limit]"),
         "stderr vm: {ev}"
     );
 }
@@ -321,6 +327,7 @@ fn main():
     for (eng, e) in [("interp", &ei), ("vm", &ev)] {
         assert!(
             e.contains("VS0501")
+                && e.contains("[proc.spawn.idle-timeout]")
                 && e.contains("quá thời gian chờ dòng stdout")
                 && e.contains("proc.spawn"),
             "{eng} stderr: {e}"
@@ -380,7 +387,10 @@ fn main():
     let (c, _o, e) = chay(&d.0, &src_tong, "--interp", "tong");
     assert_ne!(c, 0, "tổng phải trap: {e}");
     assert!(
-        e.contains("quá thời gian tổng") && !e.contains("chờ dòng stdout"),
+        e.contains("[proc.spawn.timeout]")
+            && e.contains("quá thời gian tổng")
+            && !e.contains("[proc.spawn.idle-timeout]")
+            && !e.contains("chờ dòng stdout"),
         "tổng: {e}"
     );
 }
@@ -452,7 +462,10 @@ fn main():
     let (c, _o, e) = chay(&d.0, src, "--interp", "eof-tong");
     let mat = t0.elapsed();
     assert_ne!(c, 0, "phải trap: {e}");
-    assert!(e.contains("quá thời gian tổng"), "phải báo hạn tổng: {e}");
+    assert!(
+        e.contains("[proc.spawn.timeout]") && e.contains("quá thời gian tổng"),
+        "phải báo hạn tổng có tag: {e}"
+    );
     assert!(
         mat < std::time::Duration::from_secs(8),
         "không được treo: {mat:?}"
@@ -481,8 +494,11 @@ fn main():
     let (c3, _o3, e3) = chay(&d.0, src3, "--interp", "phan-loai");
     assert_ne!(c3, 0, "phải trap: {e3}");
     assert!(
-        e3.contains("quá thời gian chờ dòng stdout") && !e3.contains("quá thời gian tổng"),
-        "phải báo idle 980ms: {e3}"
+        e3.contains("[proc.spawn.idle-timeout]")
+            && e3.contains("quá thời gian chờ dòng stdout")
+            && !e3.contains("[proc.spawn.timeout]")
+            && !e3.contains("quá thời gian tổng"),
+        "phải báo idle 980ms có tag: {e3}"
     );
     // (d) con thoát 0 nhưng để cháu sống: nhóm cháu phải bị dọn sau EOF.
     let pidfile = d.0.join("pid2.txt");

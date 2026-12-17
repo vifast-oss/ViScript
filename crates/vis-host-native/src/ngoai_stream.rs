@@ -303,8 +303,14 @@ impl Runner {
                         }
                     }
                     Err(e) => {
-                        let _ =
-                            tx.send(Err(format!("không đọc được dòng stdout `{ten_doc}`: {e}")));
+                        let nhan = if e.contains("vượt trần") {
+                            format!("{} ", vis_core::limits::PROC_SPAWN_OUTPUT_LIMIT_TAG)
+                        } else {
+                            String::new()
+                        };
+                        let _ = tx.send(Err(format!(
+                            "{nhan}không đọc được dòng stdout `{ten_doc}`: {e}"
+                        )));
                         break;
                     }
                 }
@@ -341,15 +347,20 @@ fn dat_nhom_rieng(_c: &mut Command) {}
 /// **ST-1206 (VD-927)** — nhóm tiến trình còn sống không? (`kill -0 -pid` qua `/bin/sh` như
 /// TERM/KILL; không spawn được/không rõ ⇒ coi như còn sống để giữ đường leo thang cũ).
 #[cfg(unix)]
-fn nhom_con_song(pid: u32) -> bool {
-    Command::new("/bin/sh")
-        .args(["-c", &format!("kill -0 -{pid} 2>/dev/null")])
+fn gui_tin_hieu_nhom(pid: u32, tin_hieu: &str) -> Option<bool> {
+    Command::new("/bin/kill")
+        .args(["-s", tin_hieu, "--", &format!("-{pid}")])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()
+        .ok()
         .map(|s| s.success())
-        .unwrap_or(true)
+}
+
+#[cfg(unix)]
+fn nhom_con_song(pid: u32) -> bool {
+    gui_tin_hieu_nhom(pid, "0").unwrap_or(true)
 }
 
 /// **ST-950b** — giết cả nhóm tiến trình của `pid` (Unix `kill -SIG -pgid`, Windows `taskkill /T`).
@@ -359,12 +370,7 @@ pub(crate) fn giet_ca_nhom(pid: u32) {
         if pid <= 1 {
             return; // chặn bắn vào nhóm hiện tại (0) hoặc toàn bộ tiến trình người dùng (-1)
         }
-        let _ = Command::new("/bin/sh")
-            .args(["-c", &format!("kill -TERM -{pid}")])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
+        let _ = gui_tin_hieu_nhom(pid, "TERM");
         // Fast-path: nhóm đã chết (hoặc chưa từng có) ⇒ không chờ 50ms, không bắn KILL thừa.
         let han = Instant::now() + Duration::from_millis(50);
         loop {
@@ -377,12 +383,7 @@ pub(crate) fn giet_ca_nhom(pid: u32) {
             }
             std::thread::sleep(con.min(Duration::from_millis(5)));
         }
-        let _ = Command::new("/bin/sh")
-            .args(["-c", &format!("kill -KILL -{pid}")])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
+        let _ = gui_tin_hieu_nhom(pid, "KILL");
     }
     #[cfg(windows)]
     {
@@ -493,11 +494,19 @@ impl ProcLines {
         self.giet();
         let err = self.hau_to_stderr();
         if qua_tong {
-            Err(format!("quá thời gian tổng `{}`{}", self.ten, err))
+            Err(format!(
+                "{} quá thời gian tổng `{}`{}",
+                vis_core::limits::PROC_SPAWN_TIMEOUT_TAG,
+                self.ten,
+                err
+            ))
         } else {
             Err(format!(
-                "quá thời gian chờ dòng stdout `{}` ({} ms không có dòng mới){}",
-                self.ten, self.idle_ms, err
+                "{} quá thời gian chờ dòng stdout `{}` ({} ms không có dòng mới){}",
+                vis_core::limits::PROC_SPAWN_IDLE_TIMEOUT_TAG,
+                self.ten,
+                self.idle_ms,
+                err
             ))
         }
     }
@@ -513,7 +522,12 @@ impl vis_core::host::LineReader for ProcLines {
             if now >= h {
                 self.giet();
                 let err = self.hau_to_stderr();
-                return Err(format!("quá thời gian tổng `{}`{}", self.ten, err));
+                return Err(format!(
+                    "{} quá thời gian tổng `{}`{}",
+                    vis_core::limits::PROC_SPAWN_TIMEOUT_TAG,
+                    self.ten,
+                    err
+                ));
             }
         }
         let idle_han = if self.idle_ms > 0 {
@@ -549,11 +563,19 @@ impl vis_core::host::LineReader for ProcLines {
                 self.giet();
                 let err = self.hau_to_stderr();
                 if qua_tong {
-                    return Err(format!("quá thời gian tổng `{}`{}", self.ten, err));
+                    return Err(format!(
+                        "{} quá thời gian tổng `{}`{}",
+                        vis_core::limits::PROC_SPAWN_TIMEOUT_TAG,
+                        self.ten,
+                        err
+                    ));
                 }
                 Err(format!(
-                    "quá thời gian chờ dòng stdout `{}` ({} ms không có dòng mới){}",
-                    self.ten, self.idle_ms, err
+                    "{} quá thời gian chờ dòng stdout `{}` ({} ms không có dòng mới){}",
+                    vis_core::limits::PROC_SPAWN_IDLE_TIMEOUT_TAG,
+                    self.ten,
+                    self.idle_ms,
+                    err
                 ))
             }
             Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {

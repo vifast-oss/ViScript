@@ -176,13 +176,19 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let stderr_s = chuoi(name, &args[5], 5, span)?;
             if timeout < 0 {
                 return Ok(Value::err(Value::ban_ghi_error(
-                    format!("[proc.spawn.bad-arg] `timeout_ms` phải >= 0, được {timeout}"),
+                    format!(
+                        "{} `timeout_ms` phải >= 0, được {timeout}",
+                        vis_core::limits::PROC_SPAWN_BAD_ARG_TAG
+                    ),
                     None,
                 )));
             }
             if idle < 0 {
                 return Ok(Value::err(Value::ban_ghi_error(
-                    format!("[proc.spawn.bad-arg] `idle_timeout_ms` phải >= 0, được {idle}"),
+                    format!(
+                        "{} `idle_timeout_ms` phải >= 0, được {idle}",
+                        vis_core::limits::PROC_SPAWN_BAD_ARG_TAG
+                    ),
                     None,
                 )));
             }
@@ -193,7 +199,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 khac => {
                     return Ok(Value::err(Value::ban_ghi_error(
                         format!(
-                            "[proc.spawn.bad-arg] `stderr` phải là \"inherit\", \"discard\" hoặc \"pipe\", được \"{khac}\""
+                            "{} `stderr` phải là \"inherit\", \"discard\" hoặc \"pipe\", được \"{khac}\"",
+                            vis_core::limits::PROC_SPAWN_BAD_ARG_TAG
                         ),
                         None,
                     )));

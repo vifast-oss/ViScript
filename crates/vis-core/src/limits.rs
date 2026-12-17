@@ -37,6 +37,11 @@ pub const PROC_OUT_MAX_BYTES: usize = 8 * 1024 * 1024;
 pub const FS_READ_MAX_BYTES: usize = 16 * 1024 * 1024;
 /// Trần stdin mỗi stage tiến trình ngoài (8 MiB).
 pub const PROC_STDIN_MAX_BYTES: usize = 8 * 1024 * 1024;
+/// **ST-1243** — tag lỗi ổn định cho `proc.spawn_with` (dữ liệu `Err` / trap giữa luồng).
+pub const PROC_SPAWN_BAD_ARG_TAG: &str = "[proc.spawn.bad-arg]";
+pub const PROC_SPAWN_TIMEOUT_TAG: &str = "[proc.spawn.timeout]";
+pub const PROC_SPAWN_IDLE_TIMEOUT_TAG: &str = "[proc.spawn.idle-timeout]";
+pub const PROC_SPAWN_OUTPUT_LIMIT_TAG: &str = "[proc.spawn.output-limit]";
 /// Trần một dòng streaming (`fs.read_lines_stream`, `proc.spawn`) và `IoHostNative::read_line`.
 pub const IO_LINE_MAX_BYTES: usize = 8 * 1024 * 1024;
 

@@ -296,4 +296,51 @@ mod tests {
         let got = thu_thap_khoa(&[a.clone(), a.clone(), b.clone(), String::new()]);
         assert_eq!(got, vec![a, b]);
     }
+    #[cfg(feature = "net-sig")]
+    #[test]
+    fn st1243_xoay_khoa_active_sang_next() {
+        use ring::signature::{Ed25519KeyPair, KeyPair};
+        let rng = ring::rand::SystemRandom::new();
+        let mk = || {
+            let pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+            let kp = Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).unwrap();
+            let hex: String = kp
+                .public_key()
+                .as_ref()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            (kp, hex)
+        };
+        let (active, active_hex) = mk();
+        let (next, next_hex) = mk();
+        let msg = b"visup-channel2\n{\"channel\":\"stable\",\"version\":\"1.0.0\"}";
+        let sig_active = format!(
+            "visup-sig1\n{}\n",
+            active
+                .sign(msg)
+                .as_ref()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        );
+        let sig_next = format!(
+            "visup-sig1\n{}\n",
+            next.sign(msg)
+                .as_ref()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        );
+        // Pha 1: tin cả active + next.
+        assert!(xac_minh_ed25519(&[active_hex, next_hex.clone()], &sig_active, msg).is_ok());
+        assert!(xac_minh_ed25519(&[next_hex.clone()], &sig_next, msg).is_ok());
+        // Pha 2: thu hồi active, chỉ tin next.
+        assert!(xac_minh_ed25519(&[next_hex.clone()], &sig_active, msg).is_err());
+        assert!(xac_minh_ed25519(&[next_hex.clone()], &sig_next, msg).is_ok());
+        // Khoá hỏng bị bỏ qua, khoá next vẫn xác minh được.
+        assert!(xac_minh_ed25519(&["zz".into(), next_hex.clone()], &sig_next, msg).is_ok());
+        // Thông điệp bị sửa ⇒ từ chối.
+        assert!(xac_minh_ed25519(&[next_hex], &sig_next, b"tampered").is_err());
+    }
 }

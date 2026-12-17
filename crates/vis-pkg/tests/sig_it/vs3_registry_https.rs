@@ -405,6 +405,23 @@ fn sparse_https_etag_304_va_chu_ky_ed25519() {
     );
     assert_eq!(c, 2, "{e}");
     assert!(e.contains("VS0708"), "{e}");
+    // **ST-1243**: HTTPS sparse mặc định bắt buộc Ed25519 — không cần --require-sig;
+    // thiếu --registry-key/khoá ⇒ VS0708 (không lưu cache index hỏng).
+    let app3 = d.join("app3");
+    ghi(
+        &app3.join("vis.toml"),
+        "[package]\nname = \"app3\"\nversion = \"0.1.0\"\nentry = \"src/main.vis\"\n",
+    );
+    ghi(&app3.join("src/main.vis"), "fn main():\n    pass\n");
+    let home3 = d.join("home3");
+    let (c, _o, e) = vis_env(
+        &app3,
+        &home3,
+        &["add", "foo", "--registry", &addr],
+        &[("VIS_TLS_TEST_ROOT_DER", trust_s)],
+    );
+    assert_eq!(c, 2, "HTTPS thiếu khoá/sig phải bị chặn: {e}");
+    assert!(e.contains("VS0708"), "{e}");
     let _ = std::fs::remove_dir_all(&d);
 }
 

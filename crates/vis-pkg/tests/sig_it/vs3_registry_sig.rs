@@ -165,3 +165,30 @@ fn registry_thu_muc_khong_yeu_cau_chu_ky() {
     assert!(lock.contains("checksum_db = \"offline\""), "{lock}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1243** — xoay khoá `active` → `next`: pha 1 tin cả hai (bản cũ active + bản mới next),
+/// pha 2 chỉ tin `next` thì bản cũ ký `active` bị từ chối, bản mới ký `next` vẫn qua.
+#[test]
+fn st1243_xoay_khoa_active_sang_next() {
+    let (kp_active, active) = cap_khoa();
+    let (kp_next, next) = cap_khoa();
+    let a = "1".repeat(64);
+    let t = "2".repeat(64);
+    let msg_cu = thong_diep_ky2("util", "1.0.0", &a, &t);
+    let msg_moi = thong_diep_ky2("util", "1.0.1", &a, &t);
+    let sig_cu = kp_active.sign(&msg_cu);
+    let sig_moi = kp_next.sign(&msg_moi);
+    // Pha 1: active + next cùng trong danh sách tin cậy.
+    assert_eq!(
+        xac_minh_nhieu(&[active, next], &msg_cu, sig_cu.as_ref()),
+        Ok(())
+    );
+    assert_eq!(
+        xac_minh_nhieu(&[active, next], &msg_moi, sig_moi.as_ref()),
+        Ok(())
+    );
+    // Pha 2: đã thu hồi active, chỉ còn next.
+    assert!(xac_minh_nhieu(&[next], &msg_cu, sig_cu.as_ref()).is_err());
+    assert_eq!(xac_minh_nhieu(&[next], &msg_moi, sig_moi.as_ref()), Ok(()));
+    assert!(xac_minh_nhieu(&[next], &msg_cu, sig_moi.as_ref()).is_err());
+}

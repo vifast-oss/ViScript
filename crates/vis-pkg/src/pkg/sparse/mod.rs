@@ -602,4 +602,38 @@ mod tests {
             1
         );
     }
+    #[test]
+    fn st1243_https_mac_dinh_xac_minh_va_allow_unsigned_local_chi_loopback() {
+        let mut net = KhongMang;
+        let mut cat = Catalog::moi(PathBuf::from("."), "/tmp/reg".into(), &mut net);
+        let m = BanMeta {
+            name: "aa".into(),
+            version: Version::parse("1.0.0").unwrap(),
+            entry: "src/lib.vis".into(),
+            deps: BTreeMap::new(),
+            yanked: false,
+            source: "registry+https://pkg.vifast.org".into(),
+            archive_sha256: Some("a".repeat(64)),
+            tree_sha256: Some("b".repeat(64)),
+            sig: None,
+            nguon: NguonChiDinh::Registry("https://pkg.vifast.org".into()),
+            vi_tri: None,
+            archive: None,
+        };
+        // HTTPS non-loopback: mặc định bắt buộc Ed25519 (không cần --require-sig).
+        let e = kiem_ky(&cat, "https://pkg.vifast.org", &m).unwrap_err();
+        assert!(e.contains("VS0708"), "{e}");
+        // --allow-unsigned-local KHÔNG mở đường cho HTTPS non-loopback.
+        cat.allow_unsigned_local = true;
+        let e = kiem_ky(&cat, "https://pkg.vifast.org", &m).unwrap_err();
+        assert!(e.contains("VS0708"), "{e}");
+        // Loopback + --allow-unsigned-local được miễn.
+        assert!(kiem_ky(&cat, "https://127.0.0.1:8443", &m).is_ok());
+        assert!(kiem_ky(&cat, "https://localhost:8443/reg", &m).is_ok());
+        assert!(kiem_ky(&cat, "https://[::1]:8443", &m).is_ok());
+        // Registry thư mục cục bộ không bắt buộc chữ ký mặc định.
+        let mut net2 = KhongMang;
+        let cat2 = Catalog::moi(PathBuf::from("."), "/tmp/reg".into(), &mut net2);
+        assert!(kiem_ky(&cat2, "/tmp/reg", &m).is_ok());
+    }
 }
