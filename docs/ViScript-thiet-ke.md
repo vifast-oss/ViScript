@@ -923,7 +923,7 @@ nguồn (.vis / .vish / dòng lệnh)
 | `vishell` | shell | cli, edit |
 | `vis-plugin` | macro + ABI plugin Rust | vm |
 
-> **Hiện trạng crate ở `main` (2026-12-09, mốc `v0.1.1`)**: bảng trên là **đích thiết kế gốc**. Cây thật đã hoàn tất **Kiến trúc 5 Tầng DAG** với **24 crate nằm gọn trong `crates/`** (chung 1 `Cargo.lock`, `version.workspace = true`, đồng nhất `0.1.1`) + **1 workspace riêng** `vis-host-wasm` (`0.1.1`, target `wasm32-wasip1`):
+> **Ảnh chụp cấu trúc crate (mốc lịch sử 2026-12-09, `v0.1.1`; trạng thái hiện hành xem mục “Mức hiện thực hiện hành” 0.8.0)**: bảng trên là **đích thiết kế gốc**. Tại mốc này, cây đã hoàn tất **Kiến trúc 5 Tầng DAG** với **24 crate nằm gọn trong `crates/`** (chung 1 `Cargo.lock`, `version.workspace = true`, đồng nhất `0.1.1`) + **1 workspace riêng** `vis-host-wasm` (`0.1.1`, target `wasm32-wasip1`):
 > - **Tầng 0** (nền tảng thuần, 0 `unsafe`; riêng `vish-term` có dep `rustix`/`crossterm` theo target): `vis-diag`, `vis-syntax`, `vis-fmt`, `vis-plugin-abi`, `vish-term`.
 > - **Tầng 1** (IR, lõi dữ liệu & giao thức thuần): `vis-hir` (dữ liệu HIR/Type/`TypeTable`/`StdId`+`FUNCS`), `vis-core` (`Value` 32B / `SendValue` / `SharedChan` / `CycleTracker` / JSON / traits / lỗi, 0 HTTP), `vis-http` (HTTP/1.1 sans-IO + async state machine trên `NetHost`).
 > - **Tầng 2** (biên dịch & thực thi, 0 coupling chéo): `vis-types` (`lower`+`tyck`), `vis-bytecode` (0 dep `vis-types`), `vis-runtime` (`builtin`/`stdlib` theo `StdId`/scheduler/chan/M:N `StealPool`/render), `vis-interp` (tree-walker mỏng), `vis-vm` (0 dep `vis-interp` & `vis-types`).
@@ -1029,9 +1029,7 @@ Mã lỗi ổn định (`VS` + 4 chữ số, quy tắc cấp ở `ST-02b`), `vis
 | `vis new`, `vis add` | tạo gói, thêm phụ thuộc |
 | `vis repl` / `vish` | REPL thuần / ViShell |
 
-> **Hiện trạng `0.7.0` (`VD-290`, cập nhật `VD-911`)**: `vis` có `run`, `check`, `fmt`, `test`, `doc`, `explain`,
-> `lsp`, `pkg`, `plugin`, `new`, `repl` (đã đấu nối `vish-edit` + `vish-term`, hỗ trợ `--format viterm`),
-> `doctor`, `cache`, `version`; **chưa** có `vis add` hay binary riêng `vish`. Thêm gói bằng `vis add`.
+> **Ghi chú hiện hành (0.8.0)**: `vis` có `run`, `check`, `fmt`, `test`, `doc`, `explain`, `lsp`, `pkg` (gồm `add/remove/sync/update/lock/...`), `plugin`, `new/init`, `repl`, `doctor`, `cache`, `version`, `watch`, `bench`, `bundle`, `completion`, `fix`. Thêm gói bằng `vis add` (hoặc `vis pkg ...`). Danh sách lệnh chuẩn xem `vis --help` và `docs/cli.md`.
 
 ---
 
@@ -1245,7 +1243,7 @@ Nhãn task đổi **VT → ST** (QD §2.1); cột Trạng thái dùng `READY | B
 
 ## Phụ lục A. EBNF tự chứa (chế độ script + chế độ lệnh)
 
-Đây là **bản EBNF gốc v1** (`ST-05`/`ST-06`, giữ nguyên để bảo toàn chỉ mục khối mẫu tài liệu); **văn phạm chuẩn tắc hiện hành `0.7.0`** (gồm `stmt` cấp tệp, `use ./`, `async cmd`, `spawn`, `while let`, `let … else`, `shell_item` mở rộng, bỏ `alias`/`newtype`) nằm tại **`docs/SPEC.md` §3**. Token viết HOA do `vis-syntax` sinh theo `SPEC-lex.md`.
+Đây là **bản EBNF gốc v1** (`ST-05`/`ST-06`, giữ nguyên để bảo toàn chỉ mục khối mẫu tài liệu); **văn phạm chuẩn tắc hiện hành** nằm tại **`docs/SPEC.md` §3** (phiên bản 0.8.0). Token viết HOA do `vis-syntax` sinh theo `SPEC-lex.md`.
 
 ```ebnf
 (* ===== A.1 Khung tệp và item ===== *)
