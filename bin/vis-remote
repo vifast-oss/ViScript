@@ -530,7 +530,7 @@ STUB
     exit 0
 }
 
-usage() { awk 'NR > 1 { if ($0 ~ /^set -u$/) exit; sub(/^# ?/, ""); print }' "$0"; }
+usage() { awk 'NR > 1 { if ($0 ~ /^set -euo pipefail$/) exit; sub(/^# ?/, ""); print }' "$0"; }
 
 main() {
     [ $# -gt 0 ] || { usage; exit 2; }

@@ -595,7 +595,7 @@ def build_doc(args: argparse.Namespace, cases: list[tuple[str, Path]], engines: 
     }
 
 
-def run_self_test() -> int:
+def run_self_test(bin_arg: str | None = None) -> int:
     # 1) bad flag => exit 2
     cp = subprocess.run(
         [sys.executable, str(Path(__file__).resolve()), "--bad-flag"],
@@ -613,7 +613,7 @@ def run_self_test() -> int:
         eprint(f"self-test FAIL: cần đúng 12 bài đo, thấy {len(cases)}")
         return 1
     args = argparse.Namespace(
-        bin=os.environ.get("VIS_BENCH_BIN"),
+        bin=bin_arg if bin_arg is not None else os.environ.get("VIS_BENCH_BIN"),
         python=None,
         rustc=None,
         runs=1,
@@ -674,7 +674,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 def main(argv: list[str]) -> int:
     args = parse_args(argv)
     if args.self_test:
-        return run_self_test()
+        return run_self_test(args.bin)
     if args.runs < 1:
         eprint("--runs phải >= 1")
         return 2

@@ -132,7 +132,8 @@ if [ "$MODE" = apply ]; then
   ssh "$SSH_TARGET" "$REMOTE_PRUNE"
   echo "# đã áp $BUILD_DIR. Rollback khi cần bằng đúng một dòng:"
   echo "# $ROLLBACK"
-  run_checks || true
+  # **ST-1266**: apply mode không nuốt lỗi healthcheck (fail-closed).
+  run_checks
 else
   run_checks || true
   echo "# dry-run: không có thay đổi nào được áp lên $SSH_TARGET. Thêm --apply để triển khai."

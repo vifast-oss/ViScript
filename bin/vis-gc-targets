@@ -24,15 +24,21 @@ while [ $# -gt 0 ]; do
         --apply) APPLY=1 ;;
         --dry-run) APPLY=0 ;;
         --force) FORCE=1 ;;
-        --min-free-gb) shift; MIN_FREE_GB="${1:-}";;
-        --target-free-gb) shift; TARGET_FREE_GB="${1:-}";;
-        --age-days) shift; AGE_DAYS="${1:-}";;
-        -h | --help) sed -n '2,18p' "$0"; exit 0 ;;
+        --min-free-gb | --target-free-gb | --age-days)
+            flag="$1"; shift
+            [ $# -gt 0 ] || { echo "vis-gc-targets: $flag cần giá trị số nguyên" >&2; exit 2; }
+            case "$1" in '' | *[!0-9]*) echo "vis-gc-targets: $flag phải là số nguyên không âm" >&2; exit 2 ;; esac
+            case "$flag" in
+                --min-free-gb) MIN_FREE_GB="$1" ;;
+                --target-free-gb) TARGET_FREE_GB="$1" ;;
+                --age-days) AGE_DAYS="$1" ;;
+            esac
+            ;;
+        -h | --help) sed -n '2,14p' "$0"; exit 0 ;;
         *) echo "vis-gc-targets: đối số không hiểu: $1" >&2; exit 2 ;;
     esac
     shift
 done
-case "$MIN_FREE_GB$TARGET_FREE_GB$AGE_DAYS" in *[!0-9]*) echo "vis-gc-targets: tham số phải là số nguyên" >&2; exit 2 ;; esac
 
 free_gb() { df -Pk "$REPO" 2>/dev/null | awk 'NR==2 { printf "%d", $4 / 1024 / 1024 }'; }
 free="$(free_gb)" || free=""

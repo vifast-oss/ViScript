@@ -557,6 +557,20 @@ mkdir -p "$tmp/57/stubbin"
 printf '#!/bin/sh\nexit 1\n' >"$tmp/57/stubbin/df"; chmod +x "$tmp/57/stubbin/df"
 expect_fail_b "B: vis-gc-targets df hỏng bị bắt" "không đọc được dung lượng trống" \
     env PATH="$tmp/57/stubbin:$PATH" bash "$VIS_ROOT/bin/vis-gc-targets"
+# 57b) **ST-1266**: vis-gc-targets từ chối giá trị số rỗng/thiếu; help script không lộ code.
+n=$((n + 1))
+gc_bad=0
+for args in "--min-free-gb '' --apply" "--target-free-gb '' --apply" "--age-days '' --apply" "--min-free-gb"; do
+    if eval "bash '$VIS_ROOT/bin/vis-gc-targets' $args" >"$tmp/out" 2>&1; then gc_bad=1; fi
+    if ! grep -q 'số nguyên\|cần giá trị' "$tmp/out"; then gc_bad=1; fi
+done
+if [ "$gc_bad" -eq 0 ]; then echo "ok $n - ST-1266: vis-gc-targets từ chối tham số rỗng"; else echo "not ok $n - ST-1266: vis-gc-targets lọt tham số rỗng"; bad=$((bad + 1)); fi
+n=$((n + 1))
+help_bad=0
+for f in vis-remote vis-targets vis-gc-targets vis-jobs vis-gate-windows; do
+    if bash "$VIS_ROOT/bin/$f" --help 2>&1 | grep -qE '^set -e|^VIS_ROOT=|^REPO=|^APPLY=|^JSON='; then help_bad=1; fi
+done
+if [ "$help_bad" -eq 0 ]; then echo "ok $n - ST-1266: --help 5 script không lộ code"; else echo "not ok $n - ST-1266: --help còn lộ code"; bad=$((bad + 1)); fi
 # --- parity-guard (ST-1012): chống test parity VM–VM tái phát ---
 mk_pg() {
     local d="$1"
