@@ -440,22 +440,52 @@ fn ghi_tep_atomic_voi_quyen_voi_nano(
         let da_doi = false;
         #[cfg(windows)]
         {
-            // Windows: `rename` từ chối ghi đè đích tồn tại. Chỉ gỡ đích khi nó vẫn là file
-            // thường không-symlink tại thời điểm kiểm tra lại.
+            // **ST-1266**: Windows `rename` từ chối ghi đè đích tồn tại. Dời đích cũ sang
+            // backup cùng thư mục trước; chỉ xoá backup khi cài được nội dung mới, nếu
+            // rename/copy đều lỗi thì khôi phục đích cũ để không mất dữ liệu.
             let ghi_de_duoc = fs::symlink_metadata(dest)
                 .map(|m| m.is_file() && !m.file_type().is_symlink())
                 .unwrap_or(false);
-            if ghi_de_duoc && fs::remove_file(dest).is_ok() {
-                if fs::rename(&tmp, dest).is_ok() {
-                    da_doi = true;
-                } else if fs::copy(&tmp, dest).is_ok() {
-                    // Cứu nội dung mới khi rename lần hai lỗi (không để mất cả cũ lẫn mới).
-                    if let Ok(f) = File::open(dest) {
-                        let _ = f.sync_all();
+            if ghi_de_duoc {
+                let mut bak = None;
+                for thu in 0..8u32 {
+                    let cand = dir.join(format!(".{ten}.bak-{}-{nano}-{thu}", std::process::id()));
+                    match fs::rename(dest, &cand) {
+                        Ok(()) => {
+                            bak = Some(cand);
+                            break;
+                        }
+                        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+                        Err(_) => break,
                     }
-                    don_tmp(&tmp);
-                    da_doi = true;
                 }
+                if let Some(bak) = bak {
+                    let mut da_cai = false;
+                    if fs::rename(&tmp, dest).is_ok() {
+                        da_cai = true;
+                    } else if fs::copy(&tmp, dest).is_ok() {
+                        if let Ok(f) = File::open(dest) {
+                            let _ = f.sync_all();
+                        }
+                        da_cai = true;
+                    }
+                    if da_cai {
+                        let _ = fs::remove_file(&bak);
+                        don_tmp(&tmp);
+                        da_doi = true;
+                    } else {
+                        // Khôi phục bản cũ; bỏ mảnh ghi dở nếu copy tạo tệp dở.
+                        let _ = fs::remove_file(dest);
+                        if fs::rename(&bak, dest).is_err() {
+                            let _ = fs::copy(&bak, dest);
+                        }
+                        don_tmp(&tmp);
+                    }
+                } else {
+                    don_tmp(&tmp);
+                }
+            } else {
+                don_tmp(&tmp);
             }
         }
         if !da_doi {
