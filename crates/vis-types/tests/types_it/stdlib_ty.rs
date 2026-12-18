@@ -1440,7 +1440,7 @@ fn fs_read_raw_write_raw_va_proc_out_kieu_dung() {
     assert_eq!(w.params, &[Ty::PathLike, Ty::Bytes]);
     assert_eq!(w.ret, Ty::ResultUnitStr);
     let ro = sig_of("proc.run_out").expect("proc.run_out");
-    assert_eq!(ro.params, &[Ty::Str, Ty::ListStr, Ty::Str]);
+    assert_eq!(ro.params, &[Ty::PathLike, Ty::ListStr, Ty::Str]);
     assert_eq!(ro.ret, Ty::ResultProcOutErr);
     assert_eq!(
         ro.ret.sang_type(),
@@ -1453,5 +1453,7 @@ fn fs_read_raw_write_raw_va_proc_out_kieu_dung() {
     assert_eq!(Ty::ResultProcOutErr.ten(), "Result[ProcOut, Error]");
     let rw = sig_of("proc.run_with_out").expect("proc.run_with_out");
     assert_eq!(rw.params.len(), 5);
+    assert_eq!(rw.params[0], Ty::PathLike, "cmd nhận PathLike (ST-1319)");
+    assert_eq!(rw.params[3], Ty::PathLike, "cwd nhận PathLike (ST-1309)");
     assert_eq!(rw.ret, Ty::ResultProcOutErr);
 }
