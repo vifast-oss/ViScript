@@ -227,7 +227,8 @@ rỗng/null như bảng.
   `ST-1341`/`VD-980`) → namespace alias `use … as` (item kind 9 với detail `./util`/`std/str`/`pkg/...`:
   `**alias** — namespace của module ...` 5 ngôn ngữ; `ST-1345`/`VD-984`) → item cấp tệp (kể cả item
   nhập từ module `from`: tách tiền tố `nguồn: ` thành chữ ký sạch + `thành viên của module ...` 5 ngôn
-  ngữ; `ST-1344`/`VD-983`) → biến → thành viên namespace đã `use` (`use
+  ngữ; `ST-1344`/`VD-983`; detail giữ đúng loại khai báo `cmd`/`async fn`/`test fn`/`bench fn` thay vì
+  luôn `fn`; `ST-1346`/`VD-985`) → biến → thành viên namespace đã `use` (`use
   ./util as u` ⇒ `u.tinh`; `ST-1334`/`VD-973`, chữ ký + nguồn module, mô tả 5 ngôn ngữ; bỏ qua nếu
   `recv` là biến có kiểu) → trường → ký hiệu (variant/field) →
   tên module chuẩn trong `use std/<module>` hoặc trước `.hàm` có trong `FUNCS` (`str.trim`, `fs.read`;
@@ -299,7 +300,8 @@ rỗng/null như bảng.
   trong tệp hiện tại theo `sym` HIR (`ST-1295`, không sửa trường/nhãn record/`p.x`, không lan tệp
   khác); phạm vi cấp tệp/toàn cục ⇒ sửa tệp hiện tại, các buffer đang mở và tệp dưới root (tối đa
   200 tệp); tối đa **200** `TextEdit` mỗi tệp. Không chạm chuỗi/chú thích/từ khoá.
-- **`textDocument/signatureHelp`**: `SignatureHelp` hoặc `null`. Hỗ trợ **hàm cấp tệp** (gọi trần),
+- **`textDocument/signatureHelp`**: `SignatureHelp` hoặc `null`. Hỗ trợ **hàm cấp tệp** (gọi trần;
+  kể cả `cmd`/`async fn`; `ST-1346`/`VD-985`),
   **phương thức `impl`/trait** đã có trong HIR (`phuong`, `ST-1313`/`VD-956`), **hàm `std/<module>`
   gọi qua module** (`str.trim(`, `fs.read(`, `ST-1325`/`VD-964`), **hàm nhập từ module**
   (`from ./util use cong` ⇒ `cong(`; `use ./util as u` ⇒ `u.cong(`; tách tiền tố `nguồn: ` khỏi

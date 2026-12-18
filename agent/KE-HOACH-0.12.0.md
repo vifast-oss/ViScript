@@ -659,3 +659,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1743 hàng QUEUE)/`gen_decisions_index --check` (973 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5ah. Sóng bổ sung `0.12-36` (`VD-985`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1346` | LSP detail/hover/signatureHelp giữ đúng loại `cmd`/`async fn`/`test fn`/`bench fn` | **DONE `c6f70d123`**: `chu_ky_fn` tiền tố + `la_chu_ky_goi_duoc`; test `lsp_hover_va_signature_cmd_async` PASS; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

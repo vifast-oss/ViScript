@@ -137,8 +137,8 @@
   nhiều dòng (`if`/`for`/`while`/`loop`/`scope`/`match`, `ST-1336`; thêm nhánh
   `elif`/`else`/`match arm`, `ST-1343`),
   `signatureHelp` hỗ trợ hàm `std/<module>`, phương thức lõi/sugar trên biến có kiểu (`ST-1325`),
-  hàm nhập từ module (`from`/namespace alias, `ST-1335`) và builtin có chữ ký `panic`
-  (`ST-1340`, kèm hover `panic`),
+  hàm nhập từ module (`from`/namespace alias, `ST-1335`), `cmd`/`async fn` (`ST-1346`) và builtin có
+  chữ ký `panic` (`ST-1340`, kèm hover `panic`),
   `hover` hàm `std/<module>` gọi qua module (`ST-1326`), tên module chuẩn trong `use std/<module>`/
   receiver `.hàm` (`ST-1333`), tên module địa phương trong `use`/`from` (`ST-1341`), thành viên
   namespace module đã `use` (`u.tinh`, `ST-1334`), item nhập `from` (`ST-1344`) và namespace alias

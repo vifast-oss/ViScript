@@ -13649,3 +13649,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_hover_namespace_alias` PASS, nhóm `hover` 42/42; cổng cuối chạy sau `[ST-00]`.
 
+### VD-985 — Sóng bổ sung `0.12-36`: LSP detail/hover/signatureHelp giữ đúng loại `cmd`/`async`/`test`/`bench` (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-984`.
+- **Quyết định**: thêm `ST-1346` — `phan_tich::chu_ky_fn` thêm tiền tố đúng loại theo `FnKind`/`is_async` (`cmd`, `test fn`, `bench fn`, `async fn`, `fn`); `chu_ky::la_chu_ky_goi_duoc` chấp nhận `fn`/`async fn`/`cmd` cho item và phương thức trong signatureHelp; hover/items detail hiển thị đúng loại; không đổi protocol.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_hover_va_signature_cmd_async` PASS; cổng cuối chạy sau `[ST-00]`.
+
