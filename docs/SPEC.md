@@ -1244,8 +1244,9 @@ vis pkg keygen [-o <dir>] | gc [--dry-run] [--root <dir>]... | add|remove|instal
   chỉ đi với `--std`); `--out` chỉ đi với `--format html` (ghi `index.html` + mỗi tệp một trang);
   `--public-only` lọc mục công khai (ẩn cả `pub(pkg)`); lỗi parse ⇒ exit 2.
 - `vis repl`: đọc từng dòng; chỉ commit khi nạp + kiểm kiểu + chạy sạch; lệnh `:help`, `:type <expr>`,
-  `:doc <tên>` (chữ ký std/builtin/method, vd `:doc str.split`), `:doc <receiver>.` liệt kê thành viên
-  khớp (std/method lõi/trường + phương thức phiên, sắp theo byte; `ST-1327`), `:reset`, `:quit`; lỗi
+  `:doc <tên>` (chữ ký std/builtin/method, trường `Type.field`, biến thể `Enum.Variant`, vd `:doc str.split`),
+  `:doc <receiver>.` liệt kê thành viên khớp (std/method lõi/trường + phương thức phiên, sắp theo byte;
+  `ST-1327`), `:reset`, `:quit`; lỗi
   không làm mất trạng thái trước.
 
 ### 9.10 `vis lsp`, `vis doctor`, `vis version`, `vis explain`
@@ -1462,6 +1463,8 @@ hạn đo và `str_transform` nghi layout drift). Chi tiết: [`../agent/KE-HOAC
 **Sóng bổ sung `0.12-17`** (`VD-966`, trước khi phát hành `0.12.0`): REPL `:doc <receiver>.` liệt kê thành viên khớp (hàm `std/<receiver>.*`, phương thức lõi `METHODS` kể cả `*.`, trường bản ghi + phương thức `impl`/trait của phiên; khử trùng, sắp theo byte) (`ST-1327`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
 
 **Sóng bổ sung `0.12-18`** (`VD-967`, trước khi phát hành `0.12.0`): LSP `textDocument/definition` trên đường dẫn module địa phương trong `use`/`from` nhảy tới tệp module ở `0:0` (`ST-1328`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
+
+**Sóng bổ sung `0.12-20`** (`VD-969`, trước khi phát hành `0.12.0`): REPL `:doc Type.field` và `:doc Enum.Variant` tra trường bản ghi/biến thể enum trong phiên (`ST-1330`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
 
 **`ViScript v0.9.0`** (phát hành 2026-12-18; SemVer `0.x`, hợp đồng [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)): bản đóng băng bề mặt công khai tiền-`1.0`; giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`; hoàn thiện kiến trúc nội bộ (`fsio`/`limits`/`vis-core::parse`/tách tệp), `MsgId::Catalog` 625 mẫu 5 ngữ Tier-1, tag `proc.spawn_with` + `/bin/kill` trực tiếp, `vis completion powershell`, error model 461 hàm + `vis doc --std --lang` 5 ngữ; không có thay đổi phá vỡ API/format và không có `vis migrate`.
 

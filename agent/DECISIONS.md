@@ -13537,3 +13537,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `st972_chunked_cham_khong_chan_client_khac` PASS 20/20 lặp; soak lại ở cổng cuối sóng.
 
+### VD-969 — Sóng bổ sung `0.12-20`: REPL `:doc Type.field` và `:doc Enum.Variant` (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-968`.
+- **Quyết định**: thêm `ST-1330` — `chu_ky_nguoi_dung` trong nhánh `Type.member` tra thêm trường bản ghi (`HItem::Rec`, in `tên: kiểu`) và biến thể enum (`HItem::Enum`, in `Tên` hoặc `Tên(field: kiểu, …)`); giữ ưu tiên phương thức `impl`/trait như cũ; dòng kết quả vẫn `tên  chữ ký`; cập nhật `:help`/docs CLI 5 ngữ/SPEC/COMPATIBILITY.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `st1330_doc_truong_va_bien_the_enum` PASS, `repl::pty_tests` 11/11; cổng cuối chạy sau `[ST-00]`.
+

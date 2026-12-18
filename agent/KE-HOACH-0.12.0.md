@@ -416,3 +416,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1727 hàng QUEUE)/`gen_decisions_index --check` (957 mục)/
 `web-sync-check` PASS. Soak hồi xanh sau lần đỏ `01218` do flake `st972_chunked`. Chưa bump/tag/push/release `0.12.0`.
 
+## 5r. Sóng bổ sung `0.12-20` (`VD-969`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1330` | REPL `:doc Type.field`/`Enum.Variant` | **DONE `d1ac0f93e`**: `HItem::Rec`/`HItem::Enum` in trường/biến thể; test `st1330_doc_truong_va_bien_the_enum` PASS, `pty_tests` 11/11; docs 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

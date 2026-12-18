@@ -265,6 +265,7 @@ vis repl --format viterm    # giao diện Viterm
 :doc str.split             # in chữ ký: str.split(str, str) -> list[str]
 :doc map.entries           # cả method: map.entries(map[K, V]) -> list[tuple[K, V]]
 :doc list.                 # liệt kê mọi thành viên của receiver `list` (std/method/phiên)
+:doc Diem.x                # trường bản ghi / biến thể enum trong phiên (vd :doc Mau.Do)
 :env                       # liệt kê tên + kiểu tĩnh của phiên
 :load vd.vis               # nộp cả tệp như một khối nguyên tử
 :help        # alias :h
@@ -282,7 +283,8 @@ dịch câu chẩn đoán `VSxxxx` có `MsgId` (cả text lẫn khung `diag`); t
 
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
 `:doc <tên>` tra chữ ký khai báo người dùng trong phiên (hàm, bản ghi, enum, alias/newtype, const, trait,
-phương thức `Type.method`) trước, rồi tới std/method/builtin (`panic`) mà không cần rời phiên.
+phương thức `Type.method`, trường `Type.field`, biến thể `Enum.Variant`) trước, rồi tới
+std/method/builtin (`panic`) mà không cần rời phiên.
 `:doc <receiver>.` (vd `:doc list.`, `:doc Diem.`) liệt kê mọi thành viên khớp: hàm `std/<receiver>.*`,
 phương thức lõi `METHODS` (kể cả `*.` cho `show` phổ quát), trường bản ghi và phương thức `impl`/trait
 trong phiên; khử trùng theo nhãn đầy đủ, sắp theo byte; receiver lạ báo lỗi như cũ.
