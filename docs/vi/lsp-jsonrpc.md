@@ -248,8 +248,9 @@ rỗng/null như bảng.
 
 - **`textDocument/definition`**: `Location[]` hoặc `null`. Nếu con trỏ nằm trên đường dẫn module
   **địa phương** trong `use`/`from` (`use ./lib`, `use ./lib: db`) trỏ tới tệp có thật, trả một
-  `Location` tới tệp module ở `0:0` (dùng chung `documentLink`; `ST-1328`/`VD-967`). Còn lại ưu tiên
-  khai báo trong tệp (sắp gần con trỏ trước, tối đa **20** vị trí; theo bí danh
+  `Location` tới tệp module ở `0:0` (dùng chung `documentLink`; `ST-1328`/`VD-967`). Nhãn trường
+  trong literal `Ten { x: ... }` trỏ đúng khai báo trường của `Ten` dù bản ghi khác trùng tên trường
+  (`ST-1356`/`VD-995`). Còn lại ưu tiên khai báo trong tệp (sắp gần con trỏ trước, tối đa **20** vị trí; theo bí danh
   `from … use gốc as bí_danh` về item gốc), tiếp theo khai báo cấp tệp của module đã nạp (tối đa 20),
   cuối cùng quét workspace dưới root (tối đa 20).
 - **`textDocument/typeDefinition`**: `Location[]` cùng tệp (tối đa **50**) tại khai báo kiểu người

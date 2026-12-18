@@ -802,3 +802,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1753 hàng QUEUE)/`gen_decisions_index --check` (983 mục)/
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `c338170c4` (0.12-44). Chưa bump/tag/push/release `0.12.0`.
 
+## 5ar. Sóng bổ sung `0.12-46` (`VD-995`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1356` | LSP `definition` nhãn trường trong literal nhảy đúng chủ bản ghi | **DONE**: nhánh literal trong `tra_loi_definition`; test `lsp_definition_truong_literal_ban_ghi` PASS; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
