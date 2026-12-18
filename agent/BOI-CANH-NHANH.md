@@ -135,7 +135,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-31` (`VD-980`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1341` LSP hover tên module địa phương trong `use`/`from` DONE (`62d8336fb`), `hover` 40/40; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `f008f8ebc`: `gate --fast` PASS, `vis-diff 100k lech=0` (86.4s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `71a0b8093`; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-32` (`VD-981`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1342` LSP `workspace/symbol` trả ký hiệu lồng DONE (`9ab0dc4d1`), `workspace_symbol` 8/8; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-32` (`VD-981`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1342` LSP `workspace/symbol` trả ký hiệu lồng DONE (`9ab0dc4d1`), `workspace_symbol` 8/8; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `e26c1cb25`: `gate --fast` PASS, `vis-diff 100k lech=0` (83.9s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; **soak `01232` ĐỎ ở gate-1 do flake `st972_keep_alive_chunked_pipelining_hai_engine`** (test lẻ 5/5 PASS; chưa retry soak; xanh gần nhất 10/10 trên `71a0b8093`); chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 

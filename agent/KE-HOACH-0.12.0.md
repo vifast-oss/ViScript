@@ -604,3 +604,12 @@ Chưa bump/tag/push/release `0.12.0`.
 
 Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 
+**Cổng cuối sóng `0.12-32` trên `e26c1cb25`**: `./vis-dev gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff`
+`lech=0` (`tong=100000`, `chay=94611`, 83.9s); `cargo clippy --workspace --all-targets -- -D warnings` PASS;
+`bin/vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`, search-index 151 tài liệu/2.263.473 B);
+`vis-state-check`/`vis-docs-check`/`report-check --all` (1740 hàng QUEUE)/`gen_decisions_index --check` (970 mục)/
+`web-sync-check` PASS. **Soak `bin/vis-soak` lần `01232` ĐỎ ở gate-1** do flake
+`net_pkg_it::http_server::st972_keep_alive_chunked_pipelining_hai_engine` (`ConnectionReset` khi đọc header),
+dừng ngay theo luật (log `/home/ps/vislogs/soak-v012-01232-20261219.log`); test lẻ sau đó 5/5 PASS.
+Soak xanh gần nhất 10/10 trên `71a0b8093`. Chưa bump/tag/push/release `0.12.0`.
+
