@@ -14,10 +14,10 @@ mod doc_html;
 #[path = "doc_std.rs"]
 mod doc_std;
 use doc_html::{ghi_html_thu_muc, ghi_trang, in_html_don, in_html_thu_muc};
-use doc_std::{gom_std, in_html_std, in_json_std, in_md_std};
+use doc_std::{gom_std, in_html_std, in_json_std, in_md_std, loc_std};
 
 fn usage_text() -> &'static str {
-    "dùng: vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] [--module <tên>] [--lang vi|en|ja|zh|ko]"
+    "dùng: vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] [--module <tên>] [--search <từ khoá>] [--lang vi|en|ja|zh|ko]"
 }
 
 fn usage() -> ExitCode {
@@ -487,6 +487,7 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     let mut public_only = false;
     let mut std_api = false;
     let mut module: Option<String> = None;
+    let mut search: Option<String> = None;
     let mut out: Option<String> = None;
     let mut lang_cli: Option<Lang> = None;
     let mut i = 0;
@@ -519,6 +520,18 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
                     return usage();
                 };
                 module = Some(v.clone());
+                i += 2;
+            }
+            "--search" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis doc: `--search` cần từ khoá không rỗng");
+                    return ExitCode::from(2);
+                };
+                if v.trim().is_empty() || v.starts_with('-') {
+                    eprintln!("vis doc: `--search` cần từ khoá không rỗng");
+                    return ExitCode::from(2);
+                }
+                search = Some(v.trim().to_string());
                 i += 2;
             }
             "--lang" => {
@@ -564,6 +577,10 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         eprintln!("vis doc: `--out` chỉ dùng với `--format html`");
         return usage();
     }
+    if search.is_some() && !std_api {
+        eprintln!("vis doc: `--search` chỉ dùng với `--std`");
+        return usage();
+    }
     if std_api {
         if path.is_some() {
             eprintln!("vis doc: `--std` không nhận thêm <path>");
@@ -577,6 +594,9 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
                 eprintln!("vis doc: không có module `std/{m}` (xem `vis doc --std` để liệt kê)");
                 return ExitCode::from(2);
             }
+        }
+        if let Some(q) = &search {
+            loc_std(&mut nhom, q);
         }
         let lang_std = lang_cli
             .or_else(|| std::env::var("VIS_LANG").ok().and_then(|v| Lang::parse(&v)))

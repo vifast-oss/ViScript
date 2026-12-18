@@ -40,6 +40,18 @@ fn tong_std(nhom: &[NhomStd]) -> usize {
     nhom.iter().map(|n| n.items.len()).sum()
 }
 
+/// **ST-1308 (VD-953)** — lọc hàm theo từ khoá (không phân biệt hoa/thường) trên **tên đầy đủ**
+/// hoặc **chữ ký**; bỏ module rỗng sau lọc.
+pub(super) fn loc_std(nhom: &mut Vec<NhomStd>, q: &str) {
+    let ql = q.to_lowercase();
+    for n in nhom.iter_mut() {
+        n.items.retain(|(name, sig)| {
+            name.to_lowercase().contains(&ql) || sig.to_lowercase().contains(&ql)
+        });
+    }
+    nhom.retain(|n| !n.items.is_empty());
+}
+
 /// Nhãn tiêu đề theo ngôn ngữ — giữ nguyên văn bản Vi mặc định (tương thích ngược).
 struct Nhan {
     tieu_de: &'static str,

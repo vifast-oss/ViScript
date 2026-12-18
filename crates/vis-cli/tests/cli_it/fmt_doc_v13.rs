@@ -765,3 +765,101 @@ fn st1238_fmt_doc_loi_lang() {
     assert!(o.contains("cannot read file"), "json en: {o}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1308 (VD-953)** — `vis doc --std --search <từ khoá>`: lọc theo tên đầy đủ hoặc chữ ký
+/// (không phân biệt hoa/thường), kết hợp được `--module`, giữ md/json/html và tổng đã lọc;
+/// không khớp ⇒ cấu trúc rỗng hợp lệ exit 0; thiếu `--std`/từ khoá rỗng ⇒ exit 2.
+#[test]
+fn st1308_doc_std_search_loc_ten_chu_ky_va_dinh_dang() {
+    let d = tmp_dir("docstdsearch");
+    let (c, o, e) = vis(&d, &["doc", "--std", "--search", "path.join"]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("Tổng: 2 hàm / 1 module"), "tổng lọc: {o}");
+    assert!(
+        o.contains("### path.join(str | path, str | path) -> str"),
+        "{o}"
+    );
+    assert!(
+        o.contains("### path.join_all(list[str | path]) -> str"),
+        "{o}"
+    );
+    assert!(!o.contains("str.trim"), "lọt hàm khác: {o}");
+    assert!(!o.contains("## std/fs"), "lọt module khác: {o}");
+
+    let (c2, o2, e2) = vis(&d, &["doc", "--std", "--search", "JSON.ENCODE"]);
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert!(o2.contains("json.encode"), "thiếu json.encode: {o2}");
+    assert!(
+        o2.contains("json.encode_pretty"),
+        "thiếu json.encode_pretty: {o2}"
+    );
+    assert!(!o2.contains("json.decode"), "lọt json.decode: {o2}");
+
+    let (c3, o3, e3) = vis(&d, &["doc", "--std", "--search", "str | path"]);
+    assert_eq!(c3, 0, "stderr: {e3}");
+    assert!(o3.contains("## std/path"), "thiếu std/path: {o3}");
+    assert!(o3.contains("## std/fs"), "thiếu std/fs: {o3}");
+    assert!(
+        o3.contains("## std/sqlite"),
+        "thiếu std/sqlite (ST-1306): {o3}"
+    );
+    assert!(o3.contains("csv.stream"), "thiếu csv.stream: {o3}");
+    assert!(!o3.contains("str.trim"), "lọt str.trim: {o3}");
+
+    let (c4, o4, e4) = vis(
+        &d,
+        &["doc", "--std", "--module", "path", "--search", "BASENAME"],
+    );
+    assert_eq!(c4, 0, "stderr: {e4}");
+    assert!(o4.contains("path.basename"), "thiếu path.basename: {o4}");
+    assert!(!o4.contains("path.join"), "lọt path.join: {o4}");
+
+    let (c5, o5, e5) = vis(
+        &d,
+        &["doc", "--std", "--format", "json", "--search", "path.join"],
+    );
+    assert_eq!(c5, 0, "stderr: {e5}");
+    assert!(o5.contains(r#""total":2,"module_count":1"#), "{o5}");
+    assert!(o5.contains(r#""name":"path.join""#), "{o5}");
+    assert!(!o5.contains("str.trim"), "lọt json: {o5}");
+
+    let (c6, o6, e6) = vis(
+        &d,
+        &[
+            "doc",
+            "--std",
+            "--format",
+            "json",
+            "--search",
+            "zzzz-khong-co",
+        ],
+    );
+    assert_eq!(c6, 0, "stderr: {e6}");
+    assert_eq!(o6.trim(), r#"{"total":0,"module_count":0,"modules":[]}"#);
+
+    let (c7, o7, e7) = vis(
+        &d,
+        &["doc", "--std", "--format", "html", "--search", "path.join"],
+    );
+    assert_eq!(c7, 0, "stderr: {e7}");
+    assert!(o7.contains("path.join"), "html thiếu path.join: {o7}");
+    assert!(!o7.contains("str.trim"), "lọt html: {o7}");
+
+    for args in [
+        &["doc", "--std", "--search"][..],
+        &["doc", "--std", "--search", ""][..],
+        &["doc", "--std", "--search", "-x"][..],
+        &["doc", "x.vis", "--search", "path"][..],
+    ] {
+        let (cc, _oo, ee) = vis(&d, args);
+        let _ = std::fs::remove_dir_all(&d);
+        assert_eq!(cc, 2, "args {args:?} phải exit 2, stderr: {ee}");
+        assert!(
+            ee.contains("--search"),
+            "args {args:?} thiếu thông báo --search: {ee}"
+        );
+        // tạo lại thư mục cho vòng sau nếu cần
+        std::fs::create_dir_all(&d).ok();
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
