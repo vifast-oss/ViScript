@@ -212,6 +212,29 @@ pub(crate) fn goi_y_use_item(kq: &KetQua, byte: usize) -> Option<Vec<GoiY>> {
     goi_y_dia_phuong(kq, &module, &prefix)
 }
 
+/// **ST-1345 (VD-984)** — hover namespace alias (`use ./util as u`, `use std/str as s`):
+/// item kind 9 có `detail` là module nguồn (`./util`, `std/str`, `pkg/...`) ⇒ markdown 5 ngôn ngữ.
+pub(crate) fn hover_namespace_alias(kq: &KetQua, tu: &str, lang: Lang) -> Option<String> {
+    let it = kq.items.iter().find(|g| g.label == tu && g.kind == 9)?;
+    let detail = it.detail.as_deref()?;
+    if detail.is_empty()
+        || !(detail.starts_with("./")
+            || detail.starts_with("../")
+            || detail.starts_with("std/")
+            || detail.starts_with("pkg/"))
+    {
+        return None;
+    }
+    let mo_ta = match lang {
+        Lang::Vi => format!("namespace của module `{detail}`"),
+        Lang::En => format!("namespace for module `{detail}`"),
+        Lang::Ja => format!("モジュール `{detail}` の名前空間"),
+        Lang::Zh => format!("模块 `{detail}` 的命名空间"),
+        Lang::Ko => format!("모듈 `{detail}`의 네임스페이스"),
+    };
+    Some(format!("**`{tu}`** — {mo_ta}"))
+}
+
 /// **ST-1344 (VD-983)** — hover item nhập từ module (`from ./util use cong`, `from std/str use trim`):
 /// `detail` dạng `nguồn: <chữ ký>` được tách tiền tố nguồn thành mô tả 5 ngôn ngữ, chữ ký sạch trong
 /// khối `vis`; không đụng detail item người dùng (không có tiền tố nguồn).

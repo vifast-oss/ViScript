@@ -881,7 +881,10 @@ fn gia_tri_hover(kq: &KetQua, byte: usize, lang: Lang) -> Option<(Span, String)>
     if let Some(v) = hover_module_dia_phuong(kq, byte, lang) {
         return Some((Span::new(start, end), v));
     }
-    let value = if let Some(v) = super::nhap_goi_y::hover_item_module(kq, tu, lang) {
+    let value = if let Some(v) = super::nhap_goi_y::hover_namespace_alias(kq, tu, lang) {
+        // **ST-1345 (VD-984)** — namespace alias (`use ./util as u`).
+        v
+    } else if let Some(v) = super::nhap_goi_y::hover_item_module(kq, tu, lang) {
         // **ST-1344 (VD-983)** — item nhập từ module: chữ ký sạch + nguồn module.
         v
     } else if let Some(it) = kq.items.iter().find(|g| g.label == tu) {

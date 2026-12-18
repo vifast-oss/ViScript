@@ -1423,3 +1423,37 @@ fn lsp_hover_item_nhap_tu_module() {
         "hover item nhập module: {body}"
     );
 }
+
+// ===== ST-1345 (VD-984): hover namespace alias =====
+
+#[test]
+fn lsp_hover_namespace_alias() {
+    let d = std::env::temp_dir().join(format!("vis-lsp-nsalias-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(
+        d.join("util.vis"),
+        "pub fn tinh(x: int) -> int:\n    x + 1\n",
+    )
+    .expect("util");
+    let text = "use ./util as u\nuse std/str as s\n\nfn main():\n    print(u.tinh(1))\n";
+    let main = d.join("main.vis");
+    std::fs::write(&main, text).expect("main");
+    let uri = format!("file://{}", main.display());
+    for (line, ch, needle) in [
+        (0, 14, "**`u`** — namespace của module `./util`"),
+        (1, 15, "**`s`** — namespace của module `std/str`"),
+    ] {
+        let vao = format!(
+            "{}{}{}",
+            khung(&init()),
+            khung(&did_open(&uri, text)),
+            khung(&hover(2, &uri, line, ch))
+        );
+        let (code, out, err) = chay(&vao);
+        assert_eq!(code, 0, "stderr: {err}");
+        let body = frame_cuoi(&out);
+        assert!(body.contains(needle), "dòng {line}: {body}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
