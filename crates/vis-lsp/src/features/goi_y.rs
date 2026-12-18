@@ -679,6 +679,40 @@ fn hover_phuong_loi(kq: &KetQua, start: usize, tu: &str, lang: Lang) -> Option<S
     super::phuong_loi::hover(&kieu, tu, lang)
 }
 
+/// **ST-1341 (VD-980)** — hover tên module địa phương trong `use`/`from`: nếu token nằm trong
+/// liên kết module `file://` của `document_link`, trả `**`<module>`** — module địa phương (<tệp>)`
+/// theo locale phiên; chỉ `file://` (URL/std/pkg không nằm trong `lien_ket` file).
+fn hover_module_dia_phuong(kq: &KetQua, byte: usize, lang: Lang) -> Option<String> {
+    let mode = if kq.uri.ends_with(".vish") {
+        vis_syntax::Mode::Command
+    } else {
+        vis_syntax::Mode::Script
+    };
+    let (sp, target) = super::document_link::lien_ket(&kq.text, &kq.uri, mode)
+        .into_iter()
+        .find(|(sp, target)| target.starts_with("file://") && byte >= sp.start && byte <= sp.end)?;
+    let module = kq.text.get(sp.start..sp.end)?.trim();
+    let target_path = crate::uri_thanh_duong(&target)?;
+    let hien = crate::uri_thanh_duong(&kq.uri)
+        .and_then(|doc| std::fs::canonicalize(&doc).ok())
+        .and_then(|doc| {
+            let goc = doc.parent()?.to_path_buf();
+            let p = std::path::Path::new(&target_path);
+            p.strip_prefix(&goc)
+                .ok()
+                .map(|x| x.to_string_lossy().to_string())
+        })
+        .unwrap_or(target_path);
+    let mo_ta = match lang {
+        Lang::Vi => "module địa phương",
+        Lang::En => "local module",
+        Lang::Ja => "ローカルモジュール",
+        Lang::Zh => "本地模块",
+        Lang::Ko => "로컬 모듈",
+    };
+    Some(format!("**`{module}`** — {mo_ta} (`{hien}`)"))
+}
+
 /// **ST-1334 (VD-973)** — hover thành viên namespace đã `use` (`use ./util as u` ⇒ `u.tinh`,
 /// `from` không dùng nhánh này vì item đã nằm trong `kq.items`). Bỏ qua nếu `recv` là biến có
 /// kiểu trong `kq.bien` (tránh đoán khi trùng tên biến).
@@ -844,6 +878,9 @@ fn gia_tri_hover(kq: &KetQua, byte: usize, lang: Lang) -> Option<(Span, String)>
         return None;
     }
     let tu = &kq.text[start..end];
+    if let Some(v) = hover_module_dia_phuong(kq, byte, lang) {
+        return Some((Span::new(start, end), v));
+    }
     let value = if let Some(it) = kq.items.iter().find(|g| g.label == tu) {
         let than = it.detail.clone().unwrap_or_else(|| it.label.clone());
         format!("```vis\n{than}\n```")

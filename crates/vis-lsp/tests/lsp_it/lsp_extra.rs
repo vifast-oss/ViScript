@@ -1316,3 +1316,34 @@ fn lsp_hover_va_signature_panic_builtin() {
     assert!(body.contains(r#""parameters":[{"label":"str"}]"#), "{body}");
     assert!(body.contains(r#""activeParameter":0"#), "{body}");
 }
+
+// ===== ST-1341 (VD-980): hover tên module địa phương trong use/from =====
+
+#[test]
+fn lsp_hover_ten_module_dia_phuong() {
+    let d = std::env::temp_dir().join(format!("vis-lsp-modhover-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(
+        d.join("util.vis"),
+        "pub fn cong(a: int, b: int) -> int:\n    a + b\n",
+    )
+    .expect("util");
+    let text = "use ./util\n\nfn main():\n    print(1)\n";
+    let main = d.join("main.vis");
+    std::fs::write(&main, text).expect("main");
+    let uri = format!("file://{}", main.display());
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(&uri, text)),
+        khung(&hover(2, &uri, 0, 8))
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains("module địa phương"), "{body}");
+    assert!(body.contains("util.vis"), "{body}");
+    assert!(body.contains("`./util`"), "{body}");
+}
