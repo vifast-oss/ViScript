@@ -310,7 +310,8 @@ else
 fi
 
 # Kiểm link nội bộ trong dist: mọi href/src cục bộ trong *.html phải trỏ tới file tồn tại
-# hoặc route guide động có Markdown trong docs/<lang>/guide/<slug>.md (ST-830/VD-944).
+# hoặc route động có Markdown trong docs/ (guide `<lang>/guide/<slug>.md` hoặc tài liệu
+# `/docs[/<rel>]` / `/<lang>/docs[/<rel>]`, ST-830/VD-944/ST-1287).
 python3 - "$DIST" "$ROOT/docs" <<'PY'
 import json, pathlib, re, sys
 from urllib.parse import urljoin, urlsplit
@@ -320,6 +321,47 @@ manifest = json.loads((dist / "languages.json").read_text(encoding="utf-8"))
 default = manifest.get("default", "vi")
 langs = [x["code"] for x in manifest.get("languages", []) if isinstance(x, dict) and x.get("code")]
 bad = []
+
+def docs_source_rel(lang, rel):
+    if rel == "":
+        cands = ([f"{lang}/README.md"] if lang != default else []) + [
+            f"{default}/README.md", "README.md"]
+    else:
+        cands = ([f"{lang}/{rel}.md"] if lang != default else []) + [
+            f"{default}/{rel}.md", f"{rel}.md"]
+    for c in cands:
+        if (docs / c).is_file():
+            return c
+    return None
+
+def docs_route_exists(url_path):
+    lang = default
+    rest = url_path
+    for l in langs:
+        if l == default:
+            continue
+        if url_path == f"/{l}/docs" or url_path.startswith(f"/{l}/docs/"):
+            lang = l
+            rest = url_path[len(l) + 1:]
+            break
+    if rest == "/docs" or rest == "/docs/":
+        rel = ""
+    elif rest.startswith("/docs/"):
+        rel = rest[6:]
+        if rel.endswith("/"):
+            rel = rel[:-1]
+        if rel.endswith(".md"):
+            rel = rel[:-3]
+        if not rel or ".." in rel or "\\" in rel or "//" in rel:
+            return False
+        segs = rel.split("/")
+        if any(s in ("", ".", "..") or not re.fullmatch(r"[A-Za-z0-9._-]+", s) for s in segs):
+            return False
+        if segs[0] in langs or rel == "guide" or rel.startswith("guide/"):
+            return False
+    else:
+        return False
+    return docs_source_rel(lang, rel) is not None
 for html in dist.rglob("*.html"):
     rel_path = html.relative_to(dist)
     if rel_path.parts and rel_path.parts[0] == "templates":
@@ -351,6 +393,8 @@ for html in dist.rglob("*.html"):
                 doc_route = cand.is_file()
                 if doc_route:
                     break
+        if not doc_route and docs_route_exists(url_path):
+            doc_route = True
         try:
             ok = (target.resolve().is_file()
                   or pathlib.Path(str(target) + ".html").is_file()

@@ -13,14 +13,14 @@ Kiến trúc tách tệp:
 | `main.vis` | env, router, vòng `http.serve`, ghép các module |
 | `lib/db.vis` | mở SQLite, PRAGMA, bảng/index |
 | `lib/i18n.vis` | nạp `dist/i18n.json` + manifest `dist/languages.json` + `dist/languages-client.json`, ánh xạ path -> ngữ (tiếng Việt mặc định tại `/`; `/en/`, `/ja/`, `/zh/`, `/ko/`; thêm ngôn ngữ bằng manifest) |
-| `lib/content.vis` | route `/guide/<slug>` -> `docs/<lang>/guide/<slug>.md`, fallback `vi`, viết lại liên kết docs -> route web/GitHub |
-| `lib/markdown.vis` | renderer Markdown an toàn cho guide (escaped, lọc scheme; marker `<!-- vis:example -->`, `<!-- vis:embed -->`, fence `vis embed`) |
+| `lib/content.vis` | route `/guide/<slug>` -> `docs/<lang>/guide/<slug>.md` và `/docs[/<rel>]` / `/<lang>/docs[/<rel>]` -> `docs/<lang|vi>/<rel>.md` hoặc `docs/<rel>.md`, fallback `vi`, viết lại liên kết docs -> route web/GitHub |
+| `lib/markdown.vis` | renderer Markdown an toàn cho guide/tài liệu (escaped, lọc scheme, cho phép link tương đối không `./`; marker `<!-- vis:example -->`, `<!-- vis:embed -->`, fence `vis embed`) |
 | `lib/headers.vis` | header bảo mật dùng chung |
 | `lib/util.vis` | chuỗi/header/form, MIME, kiểm tệp, ánh xạ đường dẫn ngôn ngữ |
 | `lib/tracking.vis` | đoán ngôn ngữ (mặc định cuối `vi`), lọc bot, hash khách, ghi bảng `hits` |
 | `lib/auth.vis` | cookie phiên HMAC, rate-limit, trang `/login` |
 | `lib/admin.vis` | dashboard `/admin` không JS + CSV |
-| `lib/ssr.vis` | render guide động từ Markdown vào shell chung; SSR nav/language switcher/labels từ manifest, chèn code tour, JSON-LD, i18n + manifest client cho mọi trang |
+| `lib/ssr.vis` | render guide + tài liệu động từ Markdown vào shell chung; SSR nav (có `Tài liệu/Docs`)/language switcher/hreflang/canonical/JSON-LD từ manifest, sitemap động, i18n + manifest client cho mọi trang |
 
 Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ) + `i18n/languages.json` (manifest ngôn ngữ/nhãn
 điều hướng), `static/` (HTML/CSS/JS, brand, vendor, `templates/guide.html`, 4 thư mục ngữ
@@ -43,6 +43,22 @@ link GitHub (tài liệu/tệp kho khác). Chỉ thị thân thiện GitHub:
 `<!-- vis:example id="..." -->` và `<!-- vis:embed title="..." -->` (hoặc fence `vis embed`).
 `DOCS_DIR` (mặc định `./docs`) trỏ tới thư mục tài liệu; deploy production chép `docs/` vào
 `/app/docs` và đặt `DOCS_DIR=/app/docs`.
+
+**Toàn bộ tài liệu `docs/` trên web (`ST-1287`, 0.12.0)**: ngoài 3 guide, server render động mọi
+tài liệu Markdown trong `docs/` qua các route:
+- `/docs` (mục lục `docs/README.md`), `/docs/<rel>` cho bản tiếng Việt (`docs/vi/<rel>.md` rồi
+  `docs/<rel>.md`), ví dụ `/docs/cli`, `/docs/SPEC`, `/docs/hoc-tap/README`, `/docs/adr/ADR-018-http-serve`;
+- `/en/docs`, `/ja/docs`, `/zh/docs`, `/ko/docs` và `/<lang>/docs/<rel>`: ưu tiên bản dịch
+  `docs/<lang>/<rel>.md`, thiếu thì fallback `vi` (`docs/vi/<rel>.md` rồi `docs/<rel>.md`);
+- 3 guide `/guide/<slug>` + `/<lang>/guide/<slug>` giữ nguyên; không tạo HTML nội dung tĩnh nào
+  cho docs; route `/docs/guide/...` bị chặn để không trùng guide.
+Liên kết `.md` tương đối trong tài liệu được viết lại thành route web (guide/docs); tệp ngoài
+`docs/` hoặc không phải `.md` vẫn trỏ GitHub. Mỗi trang docs có canonical trỏ bản nguồn thực sự
+được dùng, `hreflang` chỉ liệt kê bản dịch có thật + `x-default` (ưu tiên `vi`, nếu tài liệu chỉ
+có ở ngôn ngữ khác thì dùng ngôn ngữ đó), language switcher trỏ về mục lục ngôn ngữ đích khi
+không có bản dịch thay vì link 404. `/sitemap.xml` sinh động: giữ URL tĩnh hiện có và thêm URL
+canonical của mọi tài liệu docs (trừ `archive/` và guide đã có). Nav 5 ngữ có mục `Tài liệu`/`Docs`
+trên cả trang tĩnh lẫn SSR. `DOCS_DIR` (mặc định `./docs`) là nguồn duy nhất.
 
 **Thêm ngôn ngữ tài liệu**: thêm `docs/<lang>/guide/*.md`, `web/server/i18n/<lang>.json` (cùng tập
 khóa) và một mục trong `web/server/i18n/languages.json` (mã, locale, `githubUrl`, `countries`,
@@ -81,12 +97,15 @@ Các tính năng quản trị:
 ```sh
 ./bin/vis-web-build --apply   # sinh web/dist (tĩnh) - server đọc STATIC_DIR
 DATA_DIR=/tmp/visdata STATIC_DIR=./web/dist ADMIN_PASSWORD=đổi-mật-khẩu-thật PORT=8090 \
-  ./target/release/vis run --no-strict-caps web/server/main.vis
+  ./target/release/vis run --no-strict-caps --unlimited-budget web/server/main.vis
 curl -s http://127.0.0.1:8090/healthz
 curl -s -H "CF-IPCountry: KR" -o /dev/null -w "%{redirect_url}\n" http://127.0.0.1:8090/
 ```
 
 `BIND_HOST` mặc định `127.0.0.1`; đặt `0.0.0.0` khi cần truy cập từ LAN/container (VD-867).
+`--unlimited-budget` cần cho tiến trình server dài hạn đã tin cậy (như Dockerfile production):
+ngân sách ngữ nghĩa mặc định 40M dùng chung cả phiên sẽ cạn sau khoảng vài chục lượt render
+tài liệu lớn và trả 500; tắt ngân sách ngữ nghĩa không ảnh hưởng sandbox/cap của mã người dùng.
 
 ## Quyền tối thiểu khi sản xuất (`--grant`)
 
@@ -103,7 +122,7 @@ Khi `std.sqlite` mở cap (ST-849), lệnh sản xuất tối thiểu sẽ là:
 
 ```sh
 DATA_DIR=/srv/visdata STATIC_DIR=/srv/web \
-  vis run --grant data=/srv/visdata --grant static=/srv/web web/server/main.vis
+  vis run --grant data=/srv/visdata --grant static=/srv/web --unlimited-budget web/server/main.vis
 ```
 
 `--grant` **thay** root của cap đã khai, không thêm quyền mới; `DATA_DIR`/`STATIC_DIR` phải

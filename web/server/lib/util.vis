@@ -173,6 +173,25 @@ pub fn duong_dich(lang: str, p: str) -> str:
     else:
         "/" + lang + p
 
+# Như `duong_dich` nhưng thay tiền tố ngôn ngữ hiện có (nếu có) để `/en/docs/cli`
+# đổi sang `/ko/docs/cli` thay vì `/ko/en/docs/cli`.
+pub fn duong_dich_ngu(lang: str, p: str, langs: list[str], mac_dinh: str) -> str:
+    var rel = p
+    for l in langs:
+        if l == mac_dinh:
+            continue
+        let tien_to = "/" + l
+        if p == tien_to or p == tien_to + "/":
+            rel = "/"
+        elif p.starts_with(tien_to + "/"):
+            rel = str.slice(p, tien_to.len(), p.len())
+    if rel == "/":
+        "/" + lang + "/"
+    elif lang == mac_dinh:
+        rel
+    else:
+        "/" + lang + rel
+
 pub fn co_the_chuyen_ngon_ngu(static_dir: str, lang: str, p: str) -> bool:
     if lang == "" or lang == "vi":
         return false
@@ -240,3 +259,11 @@ test fn chuan_hoa_url_sach():
     assert chuan_hoa_duong("/fr", ["vi", "fr"]) == "/fr/"
 
 # ---------- Ghi lượt truy cập ----------
+
+test fn duong_dich_ngu_thay_tien_to():
+    let langs = ["vi", "en", "ja", "zh", "ko"]
+    assert_eq(duong_dich_ngu("en", "/", langs, "vi"), "/en/")
+    assert_eq(duong_dich_ngu("en", "/docs/cli", langs, "vi"), "/en/docs/cli")
+    assert_eq(duong_dich_ngu("ko", "/en/docs/cli", langs, "vi"), "/ko/docs/cli")
+    assert_eq(duong_dich_ngu("ja", "/en/guide/tour", langs, "vi"), "/ja/guide/tour")
+    assert_eq(duong_dich_ngu("vi", "/en/guide/tour", langs, "vi"), "/guide/tour")

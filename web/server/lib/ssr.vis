@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/ssr.vis - render HTML động cho web đa ngữ.
 #
-# Trang guide (tour/getting-started/common-errors) được render động từ Markdown
-# trong `docs/<lang>/guide/*.md` qua shell chung `templates/guide.html`; không
-# còn HTML nội dung tĩnh trùng lặp. Các trang ứng dụng (playground, mini-game,
-# reference, trang chủ) vẫn là HTML tĩnh và chỉ được SSR chèn i18n/JSON-LD/code.
+# Nội dung động đọc trực tiếp Markdown trong `docs/` qua shell chung
+# `templates/guide.html`: 3 guide (`docs/<lang>/guide/*.md`) và toàn bộ tài liệu
+# `/docs[/<rel>]` (fallback `vi`, ST-1287). Không còn HTML nội dung tĩnh trùng lặp.
+# Các trang ứng dụng (playground, mini-game, reference, trang chủ) vẫn là HTML
+# tĩnh và chỉ được SSR chèn i18n/JSON-LD/code.
 
 use std: fs, json, list, map, str
-from ./content use chon_nguon, doc_nguon, phan_tich_duong, sua_lien_ket
+from ./content use co_ban_dich, chon_nguon, doc_nguon, doc_tai_lieu, nguon_tai_lieu, phan_tich_duong, phan_tich_tai_lieu, sua_lien_ket, tach_nguon_tai_lieu, url_tai_lieu, url_tai_lieu_tu_duong
 from ./i18n use gia_tri, ngon_ngu_trang
 from ./markdown use lay_mo_ta, lay_tieu_de, render_markdown
 from ./util use la_tap_tin
@@ -210,6 +211,13 @@ fn url_guide(lang: str, mac_dinh: str, slug: str) -> str:
     else:
         "/" + lang + "/guide/" + slug
 
+fn ma_html(meta: map[str, str], lang: str) -> str:
+    let h = gia_tri(meta, lang, "htmlLang")
+    if h == "":
+        lang
+    else:
+        h
+
 fn json_an_toan(s: str) -> str:
     var out = str.replace(s, "\\", "\\\\")
     out = str.replace(out, "\"", "\\\"")
@@ -228,7 +236,7 @@ fn jsonld_dong(tieu_de: str, mo_ta: str, url: str, html_lang: str, slug: str) ->
     x = str.replace(x, "__URL__", json_an_toan(url))
     str.replace(x, "__LANG__", json_an_toan(html_lang))
 
-fn the_nav(meta: map[str, str], lang: str, mac_dinh: str, static_dir: str, langs: list[str], slug: str) -> str:
+fn the_nav(meta: map[str, str], lang: str, mac_dinh: str, static_dir: str, langs: list[str], active: str) -> str:
     let prefix = if lang == mac_dinh:
         ""
     else:
@@ -238,12 +246,17 @@ fn the_nav(meta: map[str, str], lang: str, mac_dinh: str, static_dir: str, langs
     var out = "<a class=\"brand\" href=\"" + home + "\" aria-label=\"" + str.escape_html(gia_tri(labs, lang, "brandAria")) + "\"><img class=\"brand-icon\" src=\"/brand/viscript-icon.svg\" alt=\"\" width=\"32\" height=\"32\"><span><span class=\"red\">Vi</span>Script</span></a>"
     out = out + "<a href=\"" + home + "\">" + str.escape_html(gia_tri(labs, lang, "nav.home")) + "</a>"
     out = out + "<a href=\"" + url_tinh(static_dir, lang, mac_dinh, "/playground") + "\">" + str.escape_html(gia_tri(labs, lang, "nav.playground")) + "</a>"
+    let docs_hien = if active == "docs":
+        " aria-current=\"page\""
+    else:
+        ""
+    out = out + "<a href=\"" + url_tai_lieu(lang, mac_dinh, "") + "\"" + docs_hien + ">" + str.escape_html(gia_tri(labs, lang, "nav.docs")) + "</a>"
     for muc in ["tour", "getting-started", "common-errors"]:
         let nhan_khoa = match muc:
             "tour": "nav.tour"
             "getting-started": "nav.gettingStarted"
             _: "nav.commonErrors"
-        let hien = if muc == slug:
+        let hien = if muc == active:
             " aria-current=\"page\""
         else:
             ""
@@ -270,6 +283,30 @@ fn the_hreflang(langs: list[str], meta: map[str, str], mac_dinh: str, slug: str)
         out = out + "<link rel=\"alternate\" hreflang=\"" + str.escape_html(gia_tri(meta, l, "hreflang")) + "\" href=\"" + SITE + url_guide(l, mac_dinh, slug) + "\">\n"
     out + "<link rel=\"alternate\" hreflang=\"x-default\" href=\"" + SITE + url_guide(mac_dinh, mac_dinh, slug) + "\">"
 
+fn the_chuyen_ngu_tai_lieu(docs_dir: str, meta: map[str, str], lang: str, mac_dinh: str, langs: list[str], rel: str) -> str:
+    var out = "<span class=\"lang-switch\" aria-label=\"" + str.escape_html(gia_tri(meta, lang, "languageAria")) + "\">"
+    for l in langs:
+        # Ngôn ngữ đích không có bản dịch và cũng không fallback được `vi` (tài liệu chỉ có
+        # ở ngôn ngữ khác) thì trỏ về mục lục tài liệu của ngôn ngữ đó thay vì link 404.
+        var href = url_tai_lieu(l, mac_dinh, rel)
+        if nguon_tai_lieu(docs_dir, l, rel, mac_dinh) == "":
+            href = url_tai_lieu(l, mac_dinh, "")
+        let co = if l == lang:
+            " aria-current=\"true\""
+        else:
+            ""
+        let nhan = gia_tri(meta, l, "flag") + " " + gia_tri(meta, l, "short")
+        out = out + "<a href=\"" + href + "\" hreflang=\"" + str.escape_html(gia_tri(meta, l, "hreflang")) + "\"" + co + ">" + str.escape_html(nhan) + "</a>"
+    out + "</span>"
+
+fn the_hreflang_tai_lieu(docs_dir: str, langs: list[str], meta: map[str, str], mac_dinh: str, rel: str, canonical_lang: str) -> str:
+    var out = ""
+    for l in langs:
+        if co_ban_dich(docs_dir, l, rel, mac_dinh):
+            out = out + "<link rel=\"alternate\" hreflang=\"" + str.escape_html(gia_tri(meta, l, "hreflang")) + "\" href=\"" + SITE + url_tai_lieu(l, mac_dinh, rel) + "\">\n"
+    let x_lang = if co_ban_dich(docs_dir, mac_dinh, rel, mac_dinh): mac_dinh else: canonical_lang
+    out + "<link rel=\"alternate\" hreflang=\"x-default\" href=\"" + SITE + url_tai_lieu(x_lang, mac_dinh, rel) + "\">"
+
 fn the_og_alt(langs: list[str], meta: map[str, str], lang: str) -> str:
     var out = ""
     for l in langs:
@@ -279,6 +316,40 @@ fn the_og_alt(langs: list[str], meta: map[str, str], lang: str) -> str:
 
 fn thay(shell: str, khoa: str, gia: str) -> str:
     str.replace(shell, "%%" + khoa + "%%", gia)
+
+fn hoan_thanh_trang(static_dir: str, lang: str, mac_dinh: str, meta: map[str, str], body: str, tieu_de: str, mo_ta: str, canonical: str, hreflang_html: str, og_alt_html: str, nav_html: str, lang_switch_html: str, jsonld: str, bang_ngu: map[str, str], lang_json: str) -> Result[str, Error]:
+    let shell_mau = fs.read(static_dir + "/templates/guide.html")?
+    let html_lang = ma_html(meta, lang)
+    let og_locale = gia_tri(meta, lang, "ogLocale")
+    var site_suffix = gia_tri(meta, lang, "siteSuffix")
+    if site_suffix == "":
+        site_suffix = "ViScript"
+    let tieu_de_html = str.escape_html(tieu_de)
+    let mo_ta_html = str.escape_html(mo_ta)
+    let tieu_de_day_du = tieu_de_html + " - " + str.escape_html(site_suffix)
+    var html = shell_mau
+    html = thay(html, "HTML_LANG", html_lang)
+    html = thay(html, "TITLE", tieu_de_day_du)
+    html = thay(html, "DESCRIPTION", mo_ta_html)
+    html = thay(html, "CANONICAL", canonical)
+    html = thay(html, "HREFLANG", hreflang_html)
+    html = thay(html, "OG_LOCALE", og_locale)
+    html = thay(html, "OG_ALT", og_alt_html)
+    html = thay(html, "OG_TITLE", tieu_de_html)
+    html = thay(html, "OG_DESC", mo_ta_html)
+    html = thay(html, "SKIP", str.escape_html(gia_tri(meta, lang, "skip")))
+    html = thay(html, "NAV_ARIA", str.escape_html(gia_tri(meta, lang, "navAria")))
+    html = thay(html, "NAV", nav_html)
+    html = thay(html, "LANG_SWITCH", lang_switch_html)
+    html = thay(html, "JSONLD", jsonld)
+    var github_url = gia_tri(meta, lang, "githubUrl")
+    if github_url == "":
+        github_url = gia_tri(meta, mac_dinh, "githubUrl")
+    if github_url == "":
+        github_url = "https://github.com/vifast-oss/ViScript"
+    html = thay(html, "GITHUB_URL", str.escape_html(github_url))
+    html = thay(html, "BODY", body)
+    Ok(chen_i18n(html, lang, bang_ngu, lang_json))
 
 # Render trang guide động từ Markdown docs/<lang>/guide/<slug>.md.
 pub fn render_huong_dan(static_dir: str, docs_dir: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str], langs: list[str], mac_dinh: str, meta: map[str, str], lang_json: str) -> Result[str, Error]:
@@ -293,38 +364,59 @@ pub fn render_huong_dan(static_dir: str, docs_dir: str, p: str, ma: map[str, str
     let source_rel = nguon_lang + "/guide/" + slug + ".md"
     let body_co_lien = sua_lien_ket(body_html, docs_dir, source_rel, langs, mac_dinh)
     let body = chen_code(body_co_lien, lang, ma, ids)
-    let shell_mau = fs.read(static_dir + "/templates/guide.html")?
-    var html_lang = gia_tri(meta, lang, "htmlLang")
-    if html_lang == "":
-        html_lang = lang
-    let og_locale = gia_tri(meta, lang, "ogLocale")
-    var site_suffix = gia_tri(meta, lang, "siteSuffix")
-    if site_suffix == "":
-        site_suffix = "ViScript"
-    let tieu_de_html = str.escape_html(tieu_de)
-    let mo_ta_html = str.escape_html(mo_ta)
     let canonical = SITE + url_guide(lang, mac_dinh, slug)
-    let tieu_de_day_du = tieu_de_html + " - " + str.escape_html(site_suffix)
-    var html = shell_mau
-    html = thay(html, "HTML_LANG", html_lang)
-    html = thay(html, "TITLE", tieu_de_day_du)
-    html = thay(html, "DESCRIPTION", mo_ta_html)
-    html = thay(html, "CANONICAL", canonical)
-    html = thay(html, "HREFLANG", the_hreflang(langs, meta, mac_dinh, slug))
-    html = thay(html, "OG_LOCALE", og_locale)
-    html = thay(html, "OG_ALT", the_og_alt(langs, meta, lang))
-    html = thay(html, "OG_TITLE", tieu_de_html)
-    html = thay(html, "OG_DESC", mo_ta_html)
-    html = thay(html, "SKIP", str.escape_html(gia_tri(meta, lang, "skip")))
-    html = thay(html, "NAV_ARIA", str.escape_html(gia_tri(meta, lang, "navAria")))
-    html = thay(html, "NAV", the_nav(meta, lang, mac_dinh, static_dir, langs, slug))
-    html = thay(html, "LANG_SWITCH", the_chuyen_ngu(meta, lang, mac_dinh, langs, slug))
-    html = thay(html, "JSONLD", jsonld_dong(tieu_de, mo_ta, canonical, html_lang, slug))
-    var github_url = gia_tri(meta, lang, "githubUrl")
-    if github_url == "":
-        github_url = gia_tri(meta, mac_dinh, "githubUrl")
-    if github_url == "":
-        github_url = "https://github.com/vifast-oss/ViScript"
-    html = thay(html, "GITHUB_URL", str.escape_html(github_url))
-    html = thay(html, "BODY", body)
-    Ok(chen_i18n(html, lang, bang_ngu, lang_json))
+    hoan_thanh_trang(static_dir, lang, mac_dinh, meta, body, tieu_de, mo_ta, canonical,
+        the_hreflang(langs, meta, mac_dinh, slug),
+        the_og_alt(langs, meta, lang),
+        the_nav(meta, lang, mac_dinh, static_dir, langs, slug),
+        the_chuyen_ngu(meta, lang, mac_dinh, langs, slug),
+        jsonld_dong(tieu_de, mo_ta, canonical, ma_html(meta, lang), slug),
+        bang_ngu, lang_json)
+
+# Render trang tài liệu động từ Markdown docs/<lang|mac_dinh>/<rel>.md hoặc docs/<rel>.md.
+# Thiếu bản dịch thì fallback về `vi`; canonical trỏ bản nguồn thực sự được dùng.
+pub fn render_tai_lieu(static_dir: str, docs_dir: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str], langs: list[str], mac_dinh: str, meta: map[str, str], lang_json: str) -> Result[str, Error]:
+    let (lang, rel) = phan_tich_tai_lieu(p, langs, mac_dinh)
+    if lang == "":
+        return fs.read(static_dir + "/khong-co")
+    let source_rel = nguon_tai_lieu(docs_dir, lang, rel, mac_dinh)
+    if source_rel == "":
+        return fs.read(static_dir + "/khong-co")
+    let md = doc_tai_lieu(docs_dir, lang, rel, mac_dinh)?
+    let tieu_de = lay_tieu_de(md)
+    let mo_ta = lay_mo_ta(md)
+    let body_html = render_markdown(md)
+    let body_co_lien = sua_lien_ket(body_html, docs_dir, source_rel, langs, mac_dinh)
+    let body = chen_code(body_co_lien, lang, ma, ids)
+    let (canonical_lang, canonical_rel) = tach_nguon_tai_lieu(source_rel, langs, mac_dinh)
+    let canonical = SITE + url_tai_lieu(canonical_lang, mac_dinh, canonical_rel)
+    hoan_thanh_trang(static_dir, lang, mac_dinh, meta, body, tieu_de, mo_ta, canonical,
+        the_hreflang_tai_lieu(docs_dir, langs, meta, mac_dinh, canonical_rel, canonical_lang),
+        the_og_alt(langs, meta, lang),
+        the_nav(meta, lang, mac_dinh, static_dir, langs, "docs"),
+        the_chuyen_ngu_tai_lieu(docs_dir, meta, lang, mac_dinh, langs, rel),
+        jsonld_dong(tieu_de, mo_ta, canonical, ma_html(meta, lang), "docs"),
+        bang_ngu, lang_json)
+
+# Sinh sitemap động: giữ các URL tĩnh trong `sitemap.xml` (trang chủ/playground/guide/
+# mini-game/reference) và thêm URL canonical của mọi tài liệu docs (trừ archive và guide
+# vì guide đã có trong sitemap gốc; các bản fallback không trùng canonical).
+pub fn render_sitemap(static_dir: str, docs_dir: str, langs: list[str], mac_dinh: str) -> Result[str, Error]:
+    let goc = fs.read(static_dir + "/sitemap.xml")?
+    match fs.glob(docs_dir, "**/*.md"):
+        Ok(files):
+            var them = ""
+            for rel in files:
+                if rel.starts_with("archive/") or rel.contains("/archive/"):
+                    continue
+                if rel.starts_with("guide/") or rel.contains("/guide/"):
+                    continue
+                let route = url_tai_lieu_tu_duong(rel, langs, mac_dinh)
+                if route != "":
+                    them = them + "  <url>\n    <loc>" + SITE + route + "</loc>\n  </url>\n"
+            if them == "":
+                Ok(goc)
+            else:
+                Ok(str.replace(goc, "</urlset>", them + "</urlset>"))
+        Err(e):
+            Ok(goc)

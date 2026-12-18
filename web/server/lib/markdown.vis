@@ -115,10 +115,13 @@ pub fn url_an_toan(url: str) -> str:
             return ""
     if u.starts_with("//"):
         return ""
-    if u.starts_with("http://") or u.starts_with("https://") or u.starts_with("mailto:") or u.starts_with("/") or u.starts_with("./") or u.starts_with("../") or u.starts_with("#"):
-        u
-    else:
-        ""
+    if u.starts_with("http://") or u.starts_with("https://") or u.starts_with("mailto:") or u.starts_with("/") or u.starts_with("#"):
+        return u
+    # Đường dẫn tương đối không có `./` (ví dụ `guide/tour.md`, `../SPEC.md`): cho phép
+    # nhưng cấm dấu `:` để không lọt scheme lạ (javascript/data/vbscript/…).
+    if u.contains(":"):
+        return ""
+    u
 
 fn them_chu(out: str, buf: str) -> str:
     out + str.escape_html(buf)
@@ -437,6 +440,8 @@ test fn url_an_toan_va_front_matter():
     assert_eq(url_an_toan("https://example.com/a"), "https://example.com/a")
     assert_eq(url_an_toan("javascript:alert(1)"), "")
     assert_eq(url_an_toan("//evil.example"), "")
+    assert_eq(url_an_toan("guide/tour.md"), "guide/tour.md")
+    assert_eq(url_an_toan("foo:bar"), "")
     let (meta, body) = tach_front_matter("---\ntitle: \"Xin chào\"\n---\nnoi dung")
     assert_eq(meta["title"], "Xin chào")
     assert_eq(body, "noi dung")

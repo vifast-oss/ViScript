@@ -4,14 +4,19 @@
 Từ 0.11.0 (VD-944), nội dung guide (tour/getting-started/common-errors) là
 Markdown trong `docs/<lang>/guide/*.md` — nguồn chung cho GitHub và website;
 server render động qua `web/server/lib/{content,markdown,ssr}.vis` + shell
-`web/server/static/templates/guide.html`. Không còn HTML nội dung tĩnh trùng lặp.
+`web/server/static/templates/guide.html`. Từ ST-1287 (0.12), toàn bộ tài liệu
+`docs/` cũng được render động tại `/docs[/<rel>]` và `/<lang>/docs[/<rel>]`
+(fallback `vi`, canonical/hreflang/sitemap động). Không còn HTML nội dung tĩnh
+trùng lặp.
 
 Cổng này kiểm:
 - manifest `web/server/i18n/languages.json` khớp bộ dữ liệu ngôn ngữ và tài liệu guide;
 - 15 trang guide Markdown tồn tại, không còn directive `:::example` thô;
 - 23 bài tour trong `docs/*/guide/tour.md` khớp thứ tự `examples.json`;
+- mọi tài liệu `docs/**/*.md` có route web canonical (docs/guide) và liên kết .md
+  nội bộ đều trỏ tới route render được; không có HTML tài liệu tĩnh trùng lặp;
 - HTML nội dung guide tĩnh đã bị xoá; template shell đủ placeholder;
-- liên kết nội bộ trong HTML tĩnh còn lại trỏ tới tệp có thật hoặc route guide động;
+- liên kết nội bộ trong HTML tĩnh còn lại trỏ tới tệp có thật hoặc route động;
 - 5 trang tham chiếu khớp 100% tên + chữ ký `agent/API-STD.txt`.
 """
 
@@ -19,6 +24,7 @@ from __future__ import annotations
 
 import html as html_lib
 import json
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -37,6 +43,99 @@ EMBED_RE = re.compile(r'<!--\s*vis:embed\b|```vis embed\b')
 def page_html(lang: str, slug: str, default: str) -> Path:
     base = STATIC if lang == default else STATIC / lang
     return base / "guide" / f"{slug}.html"
+
+
+def url_tai_lieu(lang: str, rel: str, default: str) -> str:
+    if rel == "":
+        return "/docs" if lang == default else f"/{lang}/docs"
+    return f"/docs/{rel}" if lang == default else f"/{lang}/docs/{rel}"
+
+
+def docs_source_rel(lang: str, rel: str, default: str) -> str | None:
+    """Đường dẫn tương đối trong docs/ của nguồn thực dùng (bản dịch -> default -> gốc)."""
+    if rel == "":
+        cands = ([f"{lang}/README.md"] if lang != default else []) + [
+            f"{default}/README.md", "README.md"]
+    else:
+        cands = ([f"{lang}/{rel}.md"] if lang != default else []) + [
+            f"{default}/{rel}.md", f"{rel}.md"]
+    for c in cands:
+        if (DOCS / c).is_file():
+            return c
+    return None
+
+
+def docs_route_for_source(rel: str, langs: list[str], default: str) -> str | None:
+    """Đổi đường dẫn docs-relative (.md) thành route web; None nếu không map được."""
+    if not rel.endswith(".md"):
+        return None
+    key = rel[:-3]
+    parts = key.split("/")
+    file_lang = default
+    if len(parts) >= 2 and parts[0] in langs:
+        file_lang = parts[0]
+        leaf = "/".join(parts[1:])
+    else:
+        leaf = key
+    if leaf.startswith("guide/"):
+        slug = leaf[6:]
+        if not slug or "/" in slug:
+            return None
+        return f"/guide/{slug}" if file_lang == default else f"/{file_lang}/guide/{slug}"
+    if not leaf:
+        return None
+    rel_route = "" if leaf == "README" else leaf
+    return url_tai_lieu(file_lang, rel_route, default)
+
+
+def docs_route_exists(url_path: str, langs: list[str], default: str) -> bool:
+    """Route tài liệu `/docs...` / `/<lang>/docs...` có nguồn Markdown thật không."""
+    lang = default
+    rest = url_path
+    for l in langs:
+        if l == default:
+            continue
+        if url_path == f"/{l}/docs" or url_path.startswith(f"/{l}/docs/"):
+            lang = l
+            rest = url_path[len(l) + 1:]
+            break
+    if rest == "/docs" or rest == "/docs/":
+        rel = ""
+    elif rest.startswith("/docs/"):
+        rel = rest[6:]
+        if rel.endswith("/"):
+            rel = rel[:-1]
+        if rel.endswith(".md"):
+            rel = rel[:-3]
+        if not rel or ".." in rel or "\\" in rel or "//" in rel:
+            return False
+        segs = rel.split("/")
+        if any(s in ("", ".", "..") or not re.fullmatch(r"[A-Za-z0-9._-]+", s) for s in segs):
+            return False
+        if segs[0] in langs:
+            return False
+        if rel == "guide" or rel.startswith("guide/"):
+            return False
+    else:
+        return False
+    return docs_source_rel(lang, rel, default) is not None
+
+
+def markdown_lines(text: str) -> list[str]:
+    """Bỏ code fence (giữ nguyên dòng, không tính là liên kết)."""
+    out: list[str] = []
+    fence: str | None = None
+    for line in text.splitlines():
+        s = line.lstrip()
+        if fence is None and (s.startswith("```") or s.startswith("~~~")):
+            fence = s[:3]
+            continue
+        if fence is not None:
+            if s.startswith(fence):
+                fence = None
+            continue
+        out.append(line)
+    return out
 
 
 def main() -> int:
@@ -81,7 +180,7 @@ def main() -> int:
             if not m or not (REPO / m.group(1)).is_file():
                 problems.append(f"languages.json[{code}]: githubUrl không trỏ tới tệp có thật trong repo")
         nav = e.get("nav") if isinstance(e.get("nav"), dict) else {}
-        for key in ("home", "playground", "tour", "gettingStarted",
+        for key in ("home", "playground", "docs", "tour", "gettingStarted",
                     "commonErrors", "miniGame", "reference"):
             if not str(nav.get(key, "")).strip():
                 problems.append(f"languages.json[{code}].nav: thiếu `{key}`")
@@ -106,7 +205,50 @@ def main() -> int:
             if ":example{" in text or ":embed{" in text:
                 problems.append(f"{md.relative_to(REPO)}: còn directive :::… thô (không thân thiện GitHub)")
 
-    # 3. HTML nội dung guide tĩnh đã gỡ; ứng dụng tĩnh vẫn còn
+    # 2b. Toàn bộ tài liệu docs/**/*.md có route web canonical + liên kết .md hợp lệ
+    route_files: dict[str, str] = {}
+    for md in sorted(DOCS.rglob("*.md")):
+        rel = md.relative_to(DOCS).as_posix()
+        route = docs_route_for_source(rel, langs, default)
+        if not route:
+            problems.append(f"docs/{rel}: không map được sang route web docs/guide")
+            continue
+        if route in route_files:
+            problems.append(f"docs/{rel}: trùng route {route} với docs/{route_files[route]}")
+        route_files[route] = rel
+        if re.fullmatch(r"(?:/[a-z]{2,3}(?:-[A-Za-z]{2,4})?)?/guide/[a-z0-9-]+", route):
+            pass
+        elif route == "/docs" or route.endswith("/docs") or "/docs/" in route:
+            if not docs_route_exists(route, langs, default):
+                problems.append(f"docs/{rel}: route {route} không resolve được nguồn Markdown")
+        else:
+            problems.append(f"docs/{rel}: route docs không hợp lệ {route}")
+        # Liên kết .md tương đối trong tài liệu phải trỏ tới route docs/guide render được.
+        for line in markdown_lines(md.read_text(encoding="utf-8")):
+            clean = re.sub(r"`[^`]*`", "", line)
+            for m in re.finditer(r"!?\[[^\]]*\]\(([^)]+)\)", clean):
+                u = m.group(1).strip()
+                if not u or u.startswith(("#", "/")) or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", u):
+                    continue
+                u = u.split()[0].split("#", 1)[0].split("?", 1)[0]
+                if not u:
+                    continue
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(rel), u))
+                if target.startswith("../") or not target.endswith(".md"):
+                    continue
+                if not (DOCS / target).is_file():
+                    problems.append(f"docs/{rel}: liên kết Markdown nội bộ không tồn tại `{u}`")
+                    continue
+                target_route = docs_route_for_source(target, langs, default)
+                if not target_route:
+                    problems.append(f"docs/{rel}: liên kết `{u}` không có route web")
+                elif target_route == "/docs" or target_route.endswith("/docs") or "/docs/" in target_route:
+                    if not docs_route_exists(target_route, langs, default):
+                        problems.append(f"docs/{rel}: liên kết `{u}` -> {target_route} không render được")
+                elif not re.search(r"/guide/[a-z0-9-]+$", target_route):
+                    problems.append(f"docs/{rel}: liên kết `{u}` -> route lạ {target_route}")
+
+    # 3. HTML nội dung guide tĩnh đã gỡ; ứng dụng tĩnh vẫn còn; docs không có HTML tĩnh
     for lang in langs:
         for slug in SLUGS:
             if page_html(lang, slug, default).exists():
@@ -114,6 +256,11 @@ def main() -> int:
         for slug in STATIC_APP_SLUGS:
             if not page_html(lang, slug, default).is_file():
                 problems.append(f"{lang}/guide/{slug}.html: thiếu trang ứng dụng tĩnh")
+        for base in (STATIC / "docs", STATIC / lang / "docs"):
+            if base.exists() and any(base.rglob("*.html")):
+                problems.append(f"{base.relative_to(REPO)}: không được tạo HTML tài liệu tĩnh trùng lặp")
+    if (STATIC / "docs").exists():
+        problems.append("web/server/static/docs: nội dung docs phải render động từ docs/, không tạo tĩnh")
 
     # 4. Template shell đủ placeholder và không chứa nội dung tĩnh
     tpl = STATIC / "templates/guide.html"
@@ -225,6 +372,8 @@ def main() -> int:
                     doc_route = cand.is_file()
                     if doc_route:
                         break
+            if not doc_route and docs_route_exists(url_path, langs, default):
+                doc_route = True
             ok = doc_route or target.exists()
             if not ok and not p.endswith("/"):
                 ok = Path(str(target) + ".html").is_file() or (target.is_dir() and (target / "index.html").is_file())
@@ -281,7 +430,7 @@ def main() -> int:
             print(f"not ok - {p}", file=sys.stderr)
         print(f"# web-sync: {len(problems)} vấn đề", file=sys.stderr)
         return 1
-    print(f"# web-sync: {len(langs)} ngôn ngữ × {len(SLUGS)} guide Markdown động, tour 23 bài, link/template đồng bộ")
+    print(f"# web-sync: {len(langs)} ngôn ngữ × {len(SLUGS)} guide Markdown động, {len(route_files)} tài liệu docs động, tour 23 bài, link/template đồng bộ")
     print(f"# web-sync: reference {len(langs)} ngữ khớp API-STD ({len(api)} hàm)")
     return 0
 

@@ -24,4 +24,4 @@ ENV BIND_HOST=0.0.0.0 \
     DATA_DIR=/app/data
 EXPOSE 8090
 
-CMD ["/src/target/release/vis", "run", "--no-strict-caps", "/src/web/server/main.vis"]
+CMD ["/src/target/release/vis", "run", "--no-strict-caps", "--unlimited-budget", "/src/web/server/main.vis"]

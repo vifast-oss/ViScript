@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# lib/content.vis - ánh xạ route web -> Markdown trong `docs/<lang>/guide/`.
+# lib/content.vis - ánh xạ route web -> Markdown trong `docs/`.
 #
-# Nguồn duy nhất của nội dung guide là Markdown trong `docs/` (dùng chung với
-# GitHub). Server đọc và render động khi có request; không còn HTML nội dung
-# tĩnh trùng lặp. Thiếu bản dịch thì fallback về ngôn ngữ mặc định (`vi`).
+# Nguồn duy nhất của nội dung guide và tài liệu là Markdown trong `docs/` (dùng
+# chung với GitHub). Server đọc và render động khi có request; không còn HTML
+# nội dung tĩnh trùng lặp. Thiếu bản dịch thì fallback về ngôn ngữ mặc định (`vi`).
+#   /guide/<slug>            -> docs/<lang>/guide/<slug>.md
+#   /docs[/<rel>]            -> docs/<lang>/<rel>.md | docs/<mac_dinh>/<rel>.md | docs/<rel>.md
+#   /<lang>/docs[/<rel>]     -> cùng quy tắc cho 5 ngữ, fallback `vi`.
 
 use std: fs, list, map, path, str
 from ./i18n use ngon_ngu_trang
@@ -64,6 +67,163 @@ pub fn doc_nguon(docs_dir: str, lang: str, slug: str, mac_dinh: str) -> Result[s
     else:
         fs.read(duong_md(docs_dir, nguon, slug))
 
+# ---------- Route tài liệu `/docs/...` (ST-1287) ----------
+
+fn ky_tu_tai_lieu_hop_le(c: str) -> bool:
+    (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c == "-" or c == "_" or c == "."
+
+fn rel_tai_lieu_hop_le(rel: str) -> bool:
+    if rel == "":
+        return true
+    if rel.starts_with("/") or rel.ends_with("/") or rel.contains("\\") or rel.contains("\0") or rel.contains(".."):
+        return false
+    for seg in str.split(rel, "/"):
+        if seg == "" or seg == "." or seg == "..":
+            return false
+        for c in str.split(seg, ""):
+            if not ky_tu_tai_lieu_hop_le(c):
+                return false
+    true
+
+# Tách URL path -> (lang, rel) nếu là route tài liệu `/docs[/<rel>]` hoặc
+# `/<lang>/docs[/<rel>]`; ngược lại ("", ""). rel rỗng là trang mục lục tài liệu.
+pub fn phan_tich_tai_lieu(p: str, langs: list[str], mac_dinh: str) -> (str, str):
+    let lang = ngon_ngu_trang(p, langs, mac_dinh)
+    var rel_p = p
+    if lang != mac_dinh:
+        let tien_to = "/" + lang
+        if p == tien_to or p == tien_to + "/":
+            return ("", "")
+        if p.starts_with(tien_to + "/"):
+            rel_p = str.slice(p, tien_to.len(), p.len())
+    if rel_p == "/docs" or rel_p == "/docs/":
+        return (lang, "")
+    if not rel_p.starts_with("/docs/"):
+        return ("", "")
+    let duoi = str.slice(rel_p, 6, rel_p.len())
+    if duoi == "" or duoi == "/" or duoi.contains("//"):
+        return ("", "")
+    var rel = duoi
+    if rel.ends_with("/"):
+        rel = str.slice(rel, 0, rel.len() - 1)
+    if rel.ends_with(".md"):
+        rel = str.slice(rel, 0, rel.len() - 3)
+    if rel == "" or not rel_tai_lieu_hop_le(rel):
+        return ("", "")
+    let segs = str.split(rel, "/")
+    if langs.contains(segs[0]):
+        return ("", "")
+    if rel == "guide" or rel.starts_with("guide/"):
+        return ("", "")
+    (lang, rel)
+
+fn tach_lang_duong(rel: str, langs: list[str]) -> (str, str):
+    let segs = str.split(rel, "/")
+    if segs.len() >= 2 and langs.contains(segs[0]):
+        (segs[0], str.join(list.slice(segs, 1, segs.len()), "/"))
+    else:
+        ("", rel)
+
+# Trả đường dẫn tương đối trong docs_dir của tệp nguồn thực sự dùng, hoặc "".
+# Thứ tự: bản dịch `docs/<lang>/...`, rồi bản mặc định `docs/<mac_dinh>/...`,
+# cuối cùng tài liệu gốc ở `docs/...` (tiếng Việt chuẩn).
+pub fn nguon_tai_lieu(docs_dir: str, lang: str, rel: str, mac_dinh: str) -> str:
+    if rel == "":
+        if lang != mac_dinh:
+            let ban = lang + "/README.md"
+            if la_tap_tin(path.join(docs_dir, ban)):
+                return ban
+        let ban_md = mac_dinh + "/README.md"
+        if la_tap_tin(path.join(docs_dir, ban_md)):
+            return ban_md
+        let goc = "README.md"
+        if la_tap_tin(path.join(docs_dir, goc)):
+            return goc
+        return ""
+    var ung_vien: list[str] = []
+    if lang != mac_dinh:
+        ung_vien = list.concat(ung_vien, [lang + "/" + rel + ".md"])
+    ung_vien = list.concat(ung_vien, [mac_dinh + "/" + rel + ".md"])
+    ung_vien = list.concat(ung_vien, [rel + ".md"])
+    for u in ung_vien:
+        if la_tap_tin(path.join(docs_dir, u)):
+            return u
+    ""
+
+pub fn la_tai_lieu(docs_dir: str, p: str, langs: list[str], mac_dinh: str) -> bool:
+    let (lang, rel) = phan_tich_tai_lieu(p, langs, mac_dinh)
+    if lang == "":
+        return false
+    nguon_tai_lieu(docs_dir, lang, rel, mac_dinh) != ""
+
+# Bản dịch riêng cho `lang` (không tính fallback) — dùng cho auto-redirect và hreflang.
+pub fn co_ban_dich(docs_dir: str, lang: str, rel: str, mac_dinh: str) -> bool:
+    if rel == "":
+        if lang == mac_dinh:
+            return la_tap_tin(path.join(docs_dir, lang + "/README.md")) or la_tap_tin(path.join(docs_dir, "README.md"))
+        return la_tap_tin(path.join(docs_dir, lang + "/README.md"))
+    if lang == mac_dinh:
+        return la_tap_tin(path.join(docs_dir, lang + "/" + rel + ".md")) or la_tap_tin(path.join(docs_dir, rel + ".md"))
+    la_tap_tin(path.join(docs_dir, lang + "/" + rel + ".md"))
+
+pub fn co_tai_lieu_lang(docs_dir: str, lang: str, p: str, langs: list[str], mac_dinh: str) -> bool:
+    let (plang, rel) = phan_tich_tai_lieu(p, langs, mac_dinh)
+    if plang == "":
+        return false
+    co_ban_dich(docs_dir, lang, rel, mac_dinh)
+
+pub fn doc_tai_lieu(docs_dir: str, lang: str, rel: str, mac_dinh: str) -> Result[str, Error]:
+    let nguon = nguon_tai_lieu(docs_dir, lang, rel, mac_dinh)
+    if nguon == "":
+        fs.read(path.join(docs_dir, "khong-co"))
+    else:
+        fs.read(path.join(docs_dir, nguon))
+
+pub fn url_tai_lieu(lang: str, mac_dinh: str, rel: str) -> str:
+    if rel == "":
+        if lang == mac_dinh:
+            "/docs"
+        else:
+            "/" + lang + "/docs"
+    elif lang == mac_dinh:
+        "/docs/" + rel
+    else:
+        "/" + lang + "/docs/" + rel
+
+# Đổi đường dẫn docs-relative (.md) thành route web; "" nếu không phải tài liệu web.
+pub fn url_tai_lieu_tu_duong(dich: str, langs: list[str], mac_dinh: str) -> str:
+    if not dich.ends_with(".md"):
+        return ""
+    let key = str.slice(dich, 0, dich.len() - 3)
+    let (file_lang, leaf) = tach_lang_duong(key, langs)
+    if leaf.starts_with("guide/"):
+        let slug = str.slice(leaf, 6, leaf.len())
+        if slug != "" and not slug.contains("/"):
+            let l = if file_lang == "": mac_dinh else: file_lang
+            if l == mac_dinh:
+                return "/guide/" + slug
+            else:
+                return "/" + l + "/guide/" + slug
+        return ""
+    if leaf == "":
+        return ""
+    let l = if file_lang == "": mac_dinh else: file_lang
+    if leaf == "README":
+        return url_tai_lieu(l, mac_dinh, "")
+    url_tai_lieu(l, mac_dinh, leaf)
+
+# Ngược lại của `url_tai_lieu_tu_duong`: source_rel trong docs -> (lang nguồn, rel route).
+pub fn tach_nguon_tai_lieu(source_rel: str, langs: list[str], mac_dinh: str) -> (str, str):
+    var key = source_rel
+    if key.ends_with(".md"):
+        key = str.slice(key, 0, key.len() - 3)
+    let (file_lang, leaf) = tach_lang_duong(key, langs)
+    let l = if file_lang == "": mac_dinh else: file_lang
+    if leaf == "README":
+        (l, "")
+    else:
+        (l, leaf)
+
 fn tach_duoi(u: str) -> (str, str):
     var vi_tri = -1
     for c in ["?", "#"]:
@@ -100,13 +260,8 @@ pub fn sua_lien(goc: str, docs_dir: str, source_rel: str, langs: list[str], mac_
     if dich.starts_with("../"):
         github_path = path.normalize(str.slice(dich, 3, dich.len()))
     else:
-        let parts = str.split(dich, "/")
-        if parts.len() == 3 and parts[1] == "guide" and parts[2].ends_with(".md") and langs.contains(parts[0]):
-            let slug = str.slice(parts[2], 0, parts[2].len() - 3)
-            let route = if parts[0] == mac_dinh:
-                "/guide/" + slug
-            else:
-                "/" + parts[0] + "/guide/" + slug
+        let route = url_tai_lieu_tu_duong(dich, langs, mac_dinh)
+        if route != "":
             return route + duoi
         github_path = "docs/" + dich
     let la_thu_muc = raw.ends_with("/") or path.ext(github_path) == ""
@@ -144,11 +299,39 @@ pub fn sua_lien_ket(html: str, docs_dir: str, source_rel: str, langs: list[str],
     out
 
 test fn phan_tich_duong_va_sua_lien():
-    let langs = ["vi", "en"]
+    let langs = ["vi", "en", "ja"]
     assert phan_tich_duong("/guide/tour", langs, "vi") == ("vi", "tour")
     assert phan_tich_duong("/en/guide/tour.html", langs, "vi") == ("en", "tour")
     assert phan_tich_duong("/en/playground", langs, "vi") == ("", "")
     assert_eq(sua_lien("../../en/guide/getting-started.md", "docs", "vi/guide/getting-started.md", langs, "vi"), "/en/guide/getting-started")
-    assert_eq(sua_lien("../cli.md", "docs", "vi/guide/getting-started.md", langs, "vi"), "https://github.com/vifast-oss/ViScript/blob/main/docs/vi/cli.md")
+    assert_eq(sua_lien("../cli.md", "docs", "vi/guide/getting-started.md", langs, "vi"), "/docs/cli")
     assert_eq(sua_lien("../../../web/server/static/content/examples/", "docs", "vi/guide/getting-started.md", langs, "vi"), "https://github.com/vifast-oss/ViScript/tree/main/web/server/static/content/examples/")
     assert_eq(sua_lien("https://example.com/x", "docs", "vi/guide/getting-started.md", langs, "vi"), "https://example.com/x")
+    assert_eq(sua_lien("guide/tour.md", "docs", "en/README.md", langs, "vi"), "/en/guide/tour")
+    assert_eq(sua_lien("../vi/cli.md", "docs", "en/cli.md", langs, "vi"), "/docs/cli")
+    assert_eq(sua_lien("../ja/cli.md", "docs", "en/cli.md", langs, "vi"), "/ja/docs/cli")
+    assert_eq(sua_lien("../README.md", "docs", "en/cli.md", langs, "vi"), "/docs")
+    assert_eq(sua_lien("../SPEC.md", "docs", "en/cli.md", langs, "vi"), "/docs/SPEC")
+    assert_eq(sua_lien("vi/hoc-tap/README.md", "docs", "README.md", langs, "vi"), "/docs/hoc-tap/README")
+    assert_eq(sua_lien("../cli.md#phan-2", "docs", "vi/hoc-tap/README.md", langs, "vi"), "/docs/cli#phan-2")
+
+test fn phan_tich_tai_lieu_va_nguon():
+    let langs = ["vi", "en", "ja"]
+    assert phan_tich_tai_lieu("/docs", langs, "vi") == ("vi", "")
+    assert phan_tich_tai_lieu("/docs/", langs, "vi") == ("vi", "")
+    assert phan_tich_tai_lieu("/en/docs", langs, "vi") == ("en", "")
+    assert phan_tich_tai_lieu("/docs/cli", langs, "vi") == ("vi", "cli")
+    assert phan_tich_tai_lieu("/ja/docs/hoc-tap/README", langs, "vi") == ("ja", "hoc-tap/README")
+    assert phan_tich_tai_lieu("/docs/guide/tour", langs, "vi") == ("", "")
+    assert phan_tich_tai_lieu("/docs/vi/cli", langs, "vi") == ("", "")
+    assert phan_tich_tai_lieu("/docs/../SPEC", langs, "vi") == ("", "")
+    assert phan_tich_tai_lieu("/playground", langs, "vi") == ("", "")
+    assert_eq(url_tai_lieu("vi", "vi", ""), "/docs")
+    assert_eq(url_tai_lieu("en", "vi", ""), "/en/docs")
+    assert_eq(url_tai_lieu("vi", "vi", "cli"), "/docs/cli")
+    assert_eq(url_tai_lieu("ja", "vi", "hoc-tap/README"), "/ja/docs/hoc-tap/README")
+    assert_eq(tach_nguon_tai_lieu("README.md", langs, "vi"), ("vi", ""))
+    assert_eq(tach_nguon_tai_lieu("en/README.md", langs, "vi"), ("en", ""))
+    assert_eq(tach_nguon_tai_lieu("SPEC.md", langs, "vi"), ("vi", "SPEC"))
+    assert_eq(tach_nguon_tai_lieu("en/cli.md", langs, "vi"), ("en", "cli"))
+    assert_eq(tach_nguon_tai_lieu("vi/hoc-tap/README.md", langs, "vi"), ("vi", "hoc-tap/README"))
