@@ -286,3 +286,10 @@ Chưa bump/tag/push/release `0.12.0`.
 
 Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 
+**Cổng cuối sóng `0.12-11` trên `02f08c496`**: `./vis-dev gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff`
+`lech=0` (`tong=100000`, `chay=94611`, 87.9s); `cargo clippy --workspace --all-targets -- -D warnings` PASS;
+`bin/vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`, search-index 151 tài liệu/2.245.419 B);
+`bin/vis-soak` **10/10 vòng PASS** (`843s`, log `/home/ps/vislogs/soak-v012-01211-20261219.log`);
+`vis-state-check`/`vis-docs-check`/`report-check --all` (1718 hàng QUEUE)/`gen_decisions_index --check` (949 mục)/
+`web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
+
