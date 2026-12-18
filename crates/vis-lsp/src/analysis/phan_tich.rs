@@ -98,6 +98,8 @@ pub struct KetQua {
     pub sem: Vec<super::semantic_tokens::SemTok>,
     /// **ST-399a (ADR-007)** — HIR để phân tích phạm vi references/rename.
     pub hir: vis_hir::hir::Hir,
+    /// **ST-1357 (VD-996)** — bảng kiểu để hiển thị kiểu trường biến thể enum trong signatureHelp.
+    pub types: TypeTable,
     /// **ST-835** — kết thúc dòng thật của buffer (`"\r\n"` hoặc `"\n"`). `text` của
     /// `KetQua` đã chuẩn hoá CRLF→LF; quick-fix chèn mã cần giữ đúng EOL của tài liệu.
     pub eol: &'static str,
@@ -327,6 +329,7 @@ pub fn phan_tich(text: &str, mode: Mode) -> KetQua {
         kieu,
         sem,
         hir: out.hir,
+        types: tbl,
         // `AnalysisHost::phan_tich` gắn URI thật + tay cầm cache của host. Giá trị đặt ở đây chỉ
         // để mọi đường gọi `phan_tich` trực tiếp vẫn có cache rỗng hợp lệ.
         uri: String::new(),

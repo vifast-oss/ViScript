@@ -11,6 +11,7 @@
 //! `activeParameter` = số dấu phẩy ở độ sâu 0 giữa `(` và con trỏ.
 
 use vis_core::value::Value;
+use vis_hir::HItem;
 use vis_syntax::{lex, Kind, Mode};
 
 use super::jsonrpc::{m, phan_hoi, s};
@@ -191,6 +192,25 @@ pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Ve
             {
                 details.push(p.chu_ky.clone());
                 tu_phuong = true;
+            }
+        }
+    }
+    // **ST-1357 (VD-996)**: hàm dựng biến thể enum có trường (`Mau.Cap(`).
+    if details.is_empty() {
+        if let Some(r) = &recv {
+            if let Some(v) = kq.hir.items.iter().find_map(|it| match it {
+                HItem::Enum(e) if e.name == *r => e
+                    .variants
+                    .iter()
+                    .find(|v| v.name == ten && !v.fields.is_empty()),
+                _ => None,
+            }) {
+                let fs: Vec<String> = v
+                    .fields
+                    .iter()
+                    .map(|f| format!("{}: {}", f.name, kq.types.show(&f.ty)))
+                    .collect();
+                details.push(format!("{r}.{}({})", v.name, fs.join(", ")));
             }
         }
     }

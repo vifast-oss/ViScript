@@ -855,3 +855,28 @@ fn lsp_definition_truong_literal_ban_ghi() {
         "không được lẫn trường x của Vec2: {body}"
     );
 }
+
+/// **ST-1357 (VD-996)** — `signatureHelp` cho hàm dựng biến thể enum có trường `Mau.Cap(`:
+/// label `Mau.Cap(r: int, g: int, b: int)`, parameters theo trường, activeParameter đúng.
+#[test]
+fn lsp_signature_help_bien_the_enum() {
+    let text = "enum Mau:\n    Do\n    Cap(r: int, g: int, b: int)\n\nfn main():\n    let c = Mau.Cap(1, 2, 3)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/signatureHelp", URI, 5, 23))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""label":"Mau.Cap(r: int, g: int, b: int)""#),
+        "signature biến thể enum: {body}"
+    );
+    assert!(
+        body.contains(r#""parameters":[{"label":"r: int"},{"label":"g: int"},{"label":"b: int"}]"#),
+        "parameters biến thể enum: {body}"
+    );
+    assert!(body.contains(r#""activeParameter":1"#), "{body}");
+}
