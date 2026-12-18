@@ -147,7 +147,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-37` (`VD-986`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1347` `vis doc <path> --search` lọc item tài liệu nguồn DONE (`66e2714f1`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `97a265ceb`: `gate --fast` PASS, `vis-diff 100k lech=0` (81.0s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (848s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-38` (`VD-987`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1348` LSP completion biến thể enum sau `TenEnum.` DONE; test `lsp_completion_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-38` (`VD-987`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1348` LSP completion biến thể enum sau `TenEnum.` DONE (`6214cf798`); test `lsp_completion_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `7c8545cd4`: `gate --fast` PASS, `vis-diff 100k lech=0` (82.3s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `97a265ceb`; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
