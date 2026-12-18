@@ -125,7 +125,7 @@
 - `vis doc --public-only` ẩn hoàn toàn `pub(pkg)` (kể cả cách viết có khoảng trắng `pub (pkg)`) và
   `pub(pkg) use/from`.
 - REPL `:doc <receiver>.` liệt kê thêm biến thể enum trong phiên (`Enum.Variant`, kèm chữ ký trường nếu
-  có; `ST-1350`).
+  có; `ST-1350`); `:doc <extern cmd>` giữ `--tên`/`...rest: T` (`ST-1351`).
 - `vis lsp` hỗ trợ Module v2.1, lọc `pub(pkg)` theo owner gói, giải `pkg/<alias>/…` theo cổng `entry`,
   semantic token `pkg`, `textDocument/documentLink` cho module địa phương trong `use`/`from` (`ST-1307`),
   `textDocument/semanticTokens/range` (`ST-1310`), `codeAction` `source.organizeImports` (`ST-1311`),

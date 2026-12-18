@@ -732,3 +732,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1748 hàng QUEUE)/`gen_decisions_index --check` (978 mục)/
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `7c8545cd4` (0.12-38). Chưa bump/tag/push/release `0.12.0`.
 
+## 5am. Sóng bổ sung `0.12-41` (`VD-990`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1351` | REPL `:doc <extern cmd>` giữ đủ `--tên`/`...rest: T` | **DONE**: nhánh `HItem::Extern` trong `tra_cuu`; test `st1351_doc_extern_cmd_du_tham_so` PASS; docs 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

@@ -288,7 +288,8 @@ dịch câu chẩn đoán `VSxxxx` có `MsgId` (cả text lẫn khung `diag`); t
 
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
 `:doc <tên>` tra chữ ký khai báo người dùng trong phiên (hàm, bản ghi, enum, alias/newtype, const, trait,
-phương thức `Type.method`, trường `Type.field`, biến thể `Enum.Variant`) trước, rồi tới
+phương thức `Type.method`, trường `Type.field`, biến thể `Enum.Variant`; `extern cmd` hiển thị đủ `--tên` và
+`...rest: T`) trước, rồi tới
 std/method/builtin (`panic`) mà không cần rời phiên.
 `:doc <receiver>.` (vd `:doc list.`, `:doc Diem.`) liệt kê mọi thành viên khớp: hàm `std/<receiver>.*`,
 phương thức lõi `METHODS` (kể cả `*.` cho `show` phổ quát), trường bản ghi, biến thể enum (rỗng hoặc
