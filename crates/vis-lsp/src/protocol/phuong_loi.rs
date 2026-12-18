@@ -113,10 +113,16 @@ pub(super) fn goi_y_loi(module: &str, tien_to: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+/// Chữ ký lõi/sugar cho `kieu.ten` (`ST-1325` dùng chung cho hover + signatureHelp).
+pub(super) fn chu_ky_phuong(kieu: &str, ten: &str) -> Option<String> {
+    let module = module_cua_kieu(kieu)?;
+    chu_ky_loi(module, ten).or_else(|| chu_ky_sugar(module, ten))
+}
+
 /// Hover markdown cho `kieu.ten` nếu là phương thức lõi/sugar; `None` ⇒ caller trả `null`.
 pub(super) fn hover(kieu: &str, ten: &str, lang: vis_diag::Lang) -> Option<String> {
     let module = module_cua_kieu(kieu)?;
-    let chu_ky = chu_ky_loi(module, ten).or_else(|| chu_ky_sugar(module, ten))?;
+    let chu_ky = chu_ky_phuong(kieu, ten)?;
     let mo_ta = match lang {
         vis_diag::Lang::Vi => format!("phương thức lõi của `{module}`"),
         vis_diag::Lang::En => format!("core method of `{module}`"),

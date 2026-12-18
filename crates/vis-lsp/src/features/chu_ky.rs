@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-273** — `textDocument/signatureHelp` cho LSP.
 //!
-//! Hỗ trợ **hàm cấp tệp** trong `items` và **phương thức `impl`/trait** trong `phuong` (khớp tên
-//! duy nhất hoặc nhiều chữ ký khử trùng); builtin/method std không có trong HIR tệp ⇒ `result:null`.
+//! Hỗ trợ **hàm cấp tệp** trong `items`, **phương thức `impl`/trait** trong `phuong` (khớp tên
+//! duy nhất hoặc nhiều chữ ký khử trùng), **hàm `std/<module>`** gọi qua module (`str.trim(`) và
+//! **phương thức lõi/sugar** trên biến đã biết kiểu (`s.upper(`, `p.basename(`) theo
+//! `phuong_loi` (`ST-1325`/`VD-964`); builtin trần không có chữ ký như `print(` ⇒ `result:null`.
 //!
 //! Ngữ cảnh xác định bằng **token** (lexer), nên dấu ngoặc trong chuỗi/chú thích không đánh lừa.
 //! `activeParameter` = số dấu phẩy ở độ sâu 0 giữa `(` và con trỏ.
@@ -13,8 +15,9 @@ use vis_syntax::{lex, Kind, Mode};
 use super::jsonrpc::{m, phan_hoi, s};
 use super::phan_tich::KetQua;
 
-/// Tìm `(` chưa đóng gần nhất trước `byte` + tên hàm ngay trước nó.
-fn ngu_canh(text: &str, byte: usize, mode: Mode) -> Option<(String, usize, usize)> {
+/// Tìm `(` chưa đóng gần nhất trước `byte` + tên hàm ngay trước nó + receiver sau dấu `.`
+/// (nếu có: `fs.read(` ⇒ recv `fs`; `s.upper(` ⇒ recv `s`).
+fn ngu_canh(text: &str, byte: usize, mode: Mode) -> Option<(String, Option<String>, usize, usize)> {
     let lexed = lex(text, mode);
     let mut stack: Vec<usize> = Vec::new();
     let mut open = None;
@@ -42,7 +45,17 @@ fn ngu_canh(text: &str, byte: usize, mode: Mode) -> Option<(String, usize, usize
         j -= 1;
         let t = &lexed.tokens[j];
         if t.kind == Kind::Ident {
-            return Some((t.text.clone(), open_tok.span.start, byte));
+            let mut recv = None;
+            if j >= 2 {
+                let dot = &lexed.tokens[j - 1];
+                if dot.kind == Kind::Punct && dot.text == "." {
+                    let tr = &lexed.tokens[j - 2];
+                    if tr.kind == Kind::Ident {
+                        recv = Some(tr.text.clone());
+                    }
+                }
+            }
+            return Some((t.text.clone(), recv, open_tok.span.start, byte));
         }
         if t.kind == Kind::Newline || t.kind == Kind::Indent || t.kind == Kind::Dedent {
             return None;
@@ -123,24 +136,27 @@ fn tach_tham_so(detail: &str, ten: &str) -> Vec<String> {
 
 /// Phản hồi `textDocument/signatureHelp` (`SignatureHelp`) hoặc `result:null`.
 pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Vec<u8> {
-    let Some((ten, open, _)) = ngu_canh(&kq.text, byte, mode) else {
+    let Some((ten, recv, open, _)) = ngu_canh(&kq.text, byte, mode) else {
         return phan_hoi(id, Value::none());
     };
     let mut details: Vec<String> = Vec::new();
-    if let Some(detail) = kq
-        .items
-        .iter()
-        .find(|g| g.label == ten)
-        .and_then(|g| g.detail.as_deref())
-    {
-        if detail.starts_with("fn ") {
-            details.push(detail.to_string());
+    // Gọi trần (không receiver) mới tra item cấp tệp; `p.cong(` là phương thức, không lẫn fn trùng tên.
+    if recv.is_none() {
+        if let Some(detail) = kq
+            .items
+            .iter()
+            .find(|g| g.label == ten)
+            .and_then(|g| g.detail.as_deref())
+        {
+            if detail.starts_with("fn ") {
+                details.push(detail.to_string());
+            }
         }
     }
     // **ST-1313 (VD-957)**: gọi phương thức `impl`/trait — khớp `ten` theo `phuong`, khử trùng
     // chữ ký; không có ngữ cảnh kiểu thì trả tất cả chữ ký khớp để client tự chọn.
     let mut tu_phuong = false;
-    if details.is_empty() {
+    if details.is_empty() && recv.is_some() {
         for p in &kq.phuong {
             if p.ten == ten
                 && p.chu_ky.starts_with("fn ")
@@ -148,6 +164,28 @@ pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Ve
             {
                 details.push(p.chu_ky.clone());
                 tu_phuong = true;
+            }
+        }
+    }
+    // **ST-1325 (VD-964)**: hàm `std/<module>` gọi qua module (`str.trim(`, `fs.read(`).
+    let mut tu_std_phuong = false;
+    if details.is_empty() {
+        if let Some(r) = &recv {
+            if vis_hir::stdlib::MODULES.contains(&r.as_str()) {
+                if let Some(sig) = vis_hir::stdlib::chu_ky(&format!("{r}.{ten}")) {
+                    details.push(sig);
+                }
+            }
+        }
+    }
+    // **ST-1325 (VD-964)**: phương thức lõi/sugar trên biến đã biết kiểu (`s.upper(`, `p.basename(`).
+    if details.is_empty() {
+        if let Some(r) = &recv {
+            if let Some((_, kieu)) = kq.bien.iter().find(|(n, _)| n == r) {
+                if let Some(sig) = super::phuong_loi::chu_ky_phuong(kieu, &ten) {
+                    details.push(sig);
+                    tu_std_phuong = true;
+                }
             }
         }
     }
@@ -175,6 +213,10 @@ pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Ve
             .take_while(|p| p.as_str() == "self" || p.starts_with("self:"))
             .count();
         active += so_self;
+    } else if tu_std_phuong && !tham_so_dau.is_empty() {
+        // Phương thức lõi/sugar có tham số đầu là người nhận (hiển thị trong `parameters`);
+        // lời gọi `s.upper(arg)` không lặp receiver trong dấu `(` ⇒ bù 1.
+        active += 1;
     }
     phan_hoi(
         id,

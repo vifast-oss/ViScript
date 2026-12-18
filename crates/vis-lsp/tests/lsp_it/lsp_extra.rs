@@ -920,3 +920,75 @@ fn lsp_folding_range_khoi_chu_thich() {
         "một dòng chú thích lẻ không gộp: {body}"
     );
 }
+
+// ===== ST-1325 (VD-964): signatureHelp cho std module + phương thức lõi/sugar =====
+
+#[test]
+fn lsp_signature_help_std_va_phuong_loi() {
+    let text = "use std/str\n\nlet s: str = \"abc\"\nlet x = str.trim(s)\nlet y = s.upper()\nlet z = s.center(5, \"*\")\n";
+    // `str.trim(` (dòng 3, cột 17): chữ ký std module, activeParameter 0.
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/signatureHelp", URI, 3, 17))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"str.trim(str) -> str""#), "{body}");
+    assert!(body.contains(r#""parameters":[{"label":"str"}]"#), "{body}");
+    assert!(body.contains(r#""activeParameter":0"#), "{body}");
+
+    // `s.upper(` (dòng 4, cột 16): phương thức lõi trên biến kiểu str.
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/signatureHelp", URI, 4, 16))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""label":"str.upper(str) -> str""#),
+        "{body}"
+    );
+    assert!(body.contains(r#""activeParameter":0"#), "{body}");
+
+    // `s.center(5, ` (dòng 5, cột 20): sugar std/str, bù receiver ⇒ activeParameter 2.
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/signatureHelp", URI, 5, 20))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""label":"str.center(str, int, str) -> str""#),
+        "{body}"
+    );
+    assert!(
+        body.contains(r#""parameters":[{"label":"str"},{"label":"int"},{"label":"str"}]"#),
+        "{body}"
+    );
+    assert!(body.contains(r#""activeParameter":2"#), "{body}");
+
+    // `p.basename(` (dòng 6): sugar path trên biến kiểu path.
+    let text2 = "let p: path = p\"/a/b\"\nlet n = p.basename()\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text2)),
+        khung(&req_vi_tri(2, "textDocument/signatureHelp", URI, 1, 19))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""label":"path.basename(str | path) -> str""#),
+        "{body}"
+    );
+}
