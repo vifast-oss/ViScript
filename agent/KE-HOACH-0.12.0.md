@@ -788,3 +788,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1752 hàng QUEUE)/`gen_decisions_index --check` (982 mục)/
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `f7f5ec1ad` (0.12-42). Chưa bump/tag/push/release `0.12.0`.
 
+## 5aq. Sóng bổ sung `0.12-45` (`VD-994`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1355` | LSP hover trường bản ghi trong literal xác định đúng chủ | **DONE**: `chu_so_literal_ban_ghi` + `hover_truong_literal`; test `lsp_hover_truong_literal_ban_ghi` PASS, `lsp_hover` 44/44, `lsp_completion` 37/37; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

@@ -234,7 +234,8 @@ rỗng/null như bảng.
   `list[T]` của HIR); `ST-1352`/`VD-991`; `extern cmd` hiển thị đủ `extern cmd tên(tham-số)` với
   `--tên` và `...rest: T`; `ST-1349`/`VD-988`) → biến → thành viên namespace đã `use` (`use
   ./util as u` ⇒ `u.tinh`; `ST-1334`/`VD-973`, chữ ký + nguồn module, mô tả 5 ngôn ngữ; bỏ qua nếu
-  `recv` là biến có kiểu) → trường → ký hiệu (variant/field) →
+  `recv` là biến có kiểu) → trường (kể cả nhãn trường trong literal `Ten { x: ... }`, xác định đúng chủ
+  bản ghi ngay cả khi nhiều bản ghi trùng tên trường; `ST-1355`/`VD-994`) → ký hiệu (variant/field) →
   tên module chuẩn trong `use std/<module>` hoặc trước `.hàm` có trong `FUNCS` (`str.trim`, `fs.read`;
   `ST-1333`/`VD-972`, mô tả 5 ngôn ngữ kèm số hàm + gợi ý `vis doc --std --module <module>`) →
   giá trị dựng sẵn (builtin có chữ ký như `panic` hiển thị `panic(str) -> never` + mô tả 5 ngôn ngữ;

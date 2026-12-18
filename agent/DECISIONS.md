@@ -13712,3 +13712,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_completion_truong_literal_ban_ghi` PASS; `lsp_completion` 37/37; docs LSP/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
 
+### VD-994 — Sóng bổ sung `0.12-45`: LSP hover trường bản ghi trong literal xác định đúng chủ (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-993`.
+- **Quyết định**: thêm `ST-1355` — tách `chu_so_literal_ban_ghi` từ `goi_y_truong_lit` (`ST-1354`) trả chủ bản ghi khi con trỏ ở vị trí tên trường; thêm `hover_truong_literal` tìm `(owner, field)` trong `kq.truong`, hiện `**field**: type` + `trường của \`Owner\`` 5 ngôn ngữ; đặt sau `hover_truong` và trước `hover_ky_hieu`, không đổi completion.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_hover_truong_literal_ban_ghi` PASS; `lsp_completion_truong_literal_ban_ghi` PASS; `lsp_hover` 44/44; `lsp_completion` 37/37; docs LSP/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
+
