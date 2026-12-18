@@ -831,3 +831,27 @@ fn lsp_hover_truong_literal_ban_ghi() {
     assert!(body.contains("trường của `Diem`"), "thiếu chủ Diem: {body}");
     assert!(!body.contains("float"), "lẫn Vec2: {body}");
 }
+
+/// **ST-1356 (VD-995)** — `definition` trên nhãn trường trong literal `Diem { x: 1 }` nhảy đúng
+/// khai báo trường `x` của `Diem` (dòng 1), không lẫn trường `x` của `Vec2` (dòng 5).
+#[test]
+fn lsp_definition_truong_literal_ban_ghi() {
+    let text = "type Diem:\n    x: int\n    y: int\n\ntype Vec2:\n    x: float\n    y: float\n\nfn main():\n    let d = Diem { x: 1, y: 2 }\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/definition", URI, 9, 19))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""start":{"line":1,"character":4}"#),
+        "phải tới trường x của Diem: {body}"
+    );
+    assert!(
+        !body.contains(r#""start":{"line":5,"character":4}"#),
+        "không được lẫn trường x của Vec2: {body}"
+    );
+}
