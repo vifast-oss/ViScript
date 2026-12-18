@@ -113,7 +113,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-20` (`VD-969`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1330` REPL `:doc Type.field`/`Enum.Variant` DONE (`d1ac0f93e`), `pty_tests` 11/11; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `457c95288`: `gate --fast` PASS, `vis-diff 100k lech=0` (82.8s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `2bd5a9b0d`; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-21` (`VD-970`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1331` Tab `:doc` hoàn thành trường bản ghi/biến thể enum DONE (`0b317cb6b`), `completion_tests` 3/3; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-21` (`VD-970`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1331` Tab `:doc` hoàn thành trường bản ghi/biến thể enum DONE (`0b317cb6b`), `completion_tests` 3/3; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `a9d95778a`: `gate --fast` PASS, `vis-diff 100k lech=0` (83.3s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `2bd5a9b0d`; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
