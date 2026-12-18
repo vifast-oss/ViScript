@@ -19,12 +19,12 @@ fn chen_i18n(html: str, p: str, bang_ngu: map[str, str]) -> str:
         return html
     let lang = ngon_ngu_trang(p)
     var blob = map.get_or(bang_ngu, lang, r"{}")
-    blob = map.get_or(bang_ngu, "en", blob)
+    blob = map.get_or(bang_ngu, "vi", blob)
     blob = str.replace(blob, "</", "<\\/")
     str.replace(html, "</head>", "<script type=\"application/json\" id=\"vis-i18n\">" + blob + "</script></head>")
 
 # Tải `examples.json` (vi) + `examples-i18n.json` (en/ja/zh/ko) một lần lúc khởi động.
-# Trả `(map[id+SEP+lang -> code], list[id])`; fallback ngôn ngữ là English.
+# Trả `(map[id+SEP+lang -> code], list[id])`.
 pub fn tai_ma(static_dir: str) -> (map[str, str], list[str]):
     var ma: map[str, str] = {}
     var ids: list[str] = []
@@ -77,7 +77,7 @@ fn bo_header(code: str) -> str:
 
 fn la_trang_chu(p: str) -> bool:
     ["/", "/index.html",
-     "/vi", "/vi/", "/vi/index.html",
+     "/en", "/en/", "/en/index.html",
      "/ja", "/ja/", "/ja/index.html",
      "/zh", "/zh/", "/zh/index.html",
      "/ko", "/ko/", "/ko/index.html"].contains(p)
@@ -94,7 +94,7 @@ fn chen_code(html: str, lang: str, ma: map[str, str], ids: list[str]) -> str:
         if out.contains(cu):
             var code = map.get_or(ma, id + SEP + lang, "")
             if code == "":
-                code = map.get_or(ma, id + SEP + "en", "")
+                code = map.get_or(ma, id + SEP + "vi", "")
             if code != "":
                 let moi = "<div class=\"pg-embed\" data-lesson=\"" + id + "\" data-ssr=\"1\"><pre class=\"pg-ssr\" aria-hidden=\"true\"><code>" + str.escape_html(bo_header(code)) + "</code></pre></div>"
                 out = str.replace(out, cu, moi)
@@ -104,11 +104,11 @@ fn chen_code(html: str, lang: str, ma: map[str, str], ids: list[str]) -> str:
 # Nội dung là hằng theo ngữ, không nội suy dữ liệu người dùng; `url` lấy từ path đã tồn tại.
 fn jsonld_chu(url: str, lang: str) -> str:
     let mota = match lang:
-        "vi": "ViScript là ngôn ngữ lập trình kiểu tĩnh, gọn, có đơn vị đo, chẩn đoán 5 ngữ và sân chơi WASM."
+        "en": "ViScript is a concise, statically typed language with units, multi-language diagnostics and WASM playground."
         "ja": "ViScript は単位付きの型、多言語診断、WASM プレイグラウンドを備えた簡潔な静的型付き言語です。"
         "zh": "ViScript 是一门简洁的静态类型语言，支持单位、多语言诊断和 WASM 练习场。"
         "ko": "ViScript는 단위 타입, 다국어 진단, WASM 플레이그라운드를 갖춘 간결한 정적 타입 언어입니다."
-        _: "ViScript is a concise, statically typed language with units, multi-language diagnostics and WASM playground."
+        _: "ViScript là ngôn ngữ lập trình kiểu tĩnh, gọn, có đơn vị đo, chẩn đoán 5 ngữ và sân chơi WASM."
     var t = r"""{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ViScript","description":"__MOTA__","url":"__URL__","inLanguage":"__LANG__","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://github.com/vifast-oss/ViScript"]}"""
     t = str.replace(t, "__MOTA__", mota)
     t = str.replace(t, "__URL__", url)
@@ -116,11 +116,11 @@ fn jsonld_chu(url: str, lang: str) -> str:
 
 fn jsonld_tour(url: str, lang: str) -> str:
     let ten = match lang:
-        "vi": "ViScript theo từng bài - 23 bài chạy ngay"
+        "en": "ViScript tour - 23 runnable lessons"
         "ja": "ViScript ツアー - すぐ動く23レッスン"
         "zh": "ViScript 之旅 - 23 个可运行课程"
         "ko": "ViScript 투어 - 바로 실행되는 23개 레슨"
-        _: "ViScript tour - 23 runnable lessons"
+        _: "ViScript theo từng bài - 23 bài chạy ngay"
     var t = r"""{"@context":"https://schema.org","@type":"LearningResource","name":"__TEN__","url":"__URL__","inLanguage":"__LANG__","isAccessibleForFree":true,"learningResourceType":"Tutorial","provider":{"@type":"Organization","name":"ViScript","url":"https://viscript.vifast.org/"}}"""
     t = str.replace(t, "__TEN__", ten)
     t = str.replace(t, "__URL__", url)
@@ -128,11 +128,11 @@ fn jsonld_tour(url: str, lang: str) -> str:
 
 fn jsonld_guide(url: str, lang: str) -> str:
     let ten = match lang:
-        "vi": "Hướng dẫn ViScript"
+        "en": "ViScript guide"
         "ja": "ViScript ガイド"
         "zh": "ViScript 指南"
         "ko": "ViScript 가이드"
-        _: "ViScript guide"
+        _: "Hướng dẫn ViScript"
     var t = r"""{"@context":"https://schema.org","@type":"TechArticle","headline":"__TEN__","url":"__URL__","inLanguage":"__LANG__","isPartOf":{"@type":"WebSite","name":"ViScript","url":"https://viscript.vifast.org/"}}"""
     t = str.replace(t, "__TEN__", ten)
     t = str.replace(t, "__URL__", url)

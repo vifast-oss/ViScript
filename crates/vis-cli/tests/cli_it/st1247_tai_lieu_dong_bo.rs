@@ -126,11 +126,11 @@ fn cay_tai_lieu(tag: &str, cargo_ver: &str, doc_ver: &str) -> CayTam {
     c.ghi(
         "README.md",
         &format!(
-            "API-STD = 1\nVersion: **`{doc_ver}`** (current public release 2026-12-18)\nvis --version     # vis {doc_ver}\nvisup --version   # visup {doc_ver}\n"
+            "API-STD = 1\nPhiên bản: **`{doc_ver}`** (phát hành công khai hiện hành 2026-12-18)\nvis --version     # vis {doc_ver}\nvisup --version   # visup {doc_ver}\n"
         ),
     );
     c.ghi(
-        "docs/thu-vien-chuan.md",
+        "docs/vi/thu-vien-chuan.md",
         &format!("Mốc hiện tại trên `main`: **1 hàm / 1 module** (`v{doc_ver}`)\n"),
     );
     c.ghi(
@@ -161,7 +161,7 @@ fn state_check_bat_lech_tai_lieu_va_tuyen_bo_phien_ban_cu() {
     cu.ghi(
         "README.md",
         &format!(
-            "{}\n## Limitations (`v0.8.0` current)\n",
+            "{}\n## Hạn chế (`v0.8.0` hiện hành)\n",
             std::fs::read_to_string(cu.goc().join("README.md")).expect("đọc README")
         ),
     );
@@ -192,7 +192,7 @@ fn state_check_bat_lech_tai_lieu_va_tuyen_bo_phien_ban_cu() {
     lich_su.ghi(
         "README.md",
         &format!(
-            "{}\nHistorical note: version `0.8.0` is the previous release.\n",
+            "{}\nGhi chú lịch sử: phiên bản `0.8.0` là bản trước.\n",
             std::fs::read_to_string(lich_su.goc().join("README.md")).expect("đọc README")
         ),
     );

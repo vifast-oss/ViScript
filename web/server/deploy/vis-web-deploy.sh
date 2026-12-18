@@ -103,7 +103,7 @@ printf '# rollback (một dòng): %s\n' "$ROLLBACK"
 
 run_checks() {
   local fail=0 code body
-  for u in / /vi/ /ja/ /zh/ /ko/ /vi/guide/mini-game /login /healthz /admin /admin/portal.css; do
+  for u in / /en/ /ja/ /zh/ /ko/ /ja/guide/mini-game /login /healthz /admin /admin/portal.css; do
     printf 'check: %s ' "$u"
     if [ "$MODE" = apply ]; then
       code="$(curl -s -o /dev/null -w '%{http_code}' "https://viscript.vifast.org$u" || true)"

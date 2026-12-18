@@ -114,7 +114,7 @@ test ! -L "$DIST/assets/vis-wasm-run-$SHA8.wasm" || { echo "wasm đích là syml
 python3 - "$ROOT" "$DIST" <<'PY'
 import json, pathlib, re, sys
 root, dist = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-langs = ["en", "vi", "ja", "zh", "ko"]
+langs = ["vi", "en", "ja", "zh", "ko"]
 data = {}
 for lang in langs:
     p = root / "web" / "server" / "i18n" / f"{lang}.json"
@@ -125,7 +125,7 @@ for lang in langs:
         if not isinstance(v, str):
             raise SystemExit(f"i18n: {lang}.{k} phải là chuỗi")
     data[lang] = table
-base = set(data["en"])
+base = set(data["vi"])
 for lang in langs:
     if set(data[lang]) != base:
         raise SystemExit(f"i18n: tập khóa lệch ở {lang}")
@@ -133,7 +133,7 @@ for lang in langs:
     json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 for html in dist.rglob("*.html"):
     rel = html.relative_to(dist)
-    lang = rel.parts[0] if rel.parts and rel.parts[0] in ("vi", "ja", "zh", "ko") else "en"
+    lang = rel.parts[0] if rel.parts and rel.parts[0] in ("en", "ja", "zh", "ko") else "vi"
     blob = json.dumps(data[lang], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     text = html.read_text(encoding="utf-8")
     text = re.sub(r'<script type="application/json" id="vis-i18n">.*?</script>\s*', '', text, flags=re.S)
@@ -232,7 +232,7 @@ find "$DIST" -type f \( -name '*.json' -o -name '*.txt' \) -exec sh -c '
 
 # Kiểm cú pháp JS trong dist (node --check qua bản chép .mjs; thiếu node thì cảnh báo bỏ qua).
 if command -v node >/dev/null 2>&1; then
-  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/i18n.js" "$DIST/install-tabs.js" "$DIST/lang-detect.js" "$DIST/guide/reference.js" "$DIST"/vendor/wasi-shim/*.js "$DIST"/ja/*.js; do
+  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/i18n.js" "$DIST/install-tabs.js" "$DIST/lang-detect.js" "$DIST/guide/reference.js" "$DIST"/vendor/wasi-shim/*.js "$DIST"/en/*.js "$DIST"/ja/*.js; do
     [ -e "$f" ] || continue
     tmp="$(mktemp "${TMPDIR:-/tmp}/vis-web-check-XXXXXX.mjs")"
     cp "$f" "$tmp"
@@ -325,7 +325,7 @@ print("# khóa phiên bản tài nguyên:", len(hashes), "tệp css/js")
 PY
 
 # Kiểm đa ngôn ngữ tách bạch (ST-838): mỗi ngôn ngữ một tệp web/server/i18n/<lang>.json,
-# cùng tập khóa, cùng số placeholder %s; và trang không phải tiếng Việt không được chứa
+# cùng tập khóa, cùng số placeholder %s; và trang en/ja/zh/ko không được chứa
 # câu tiếng Việt có dấu trong văn xuôi (ngoại lệ: code/pre/template, nhãn ngôn ngữ
 # tự thân, đầu ra mẫu của bài học). Vi phạm ⇒ dừng build, không đóng gói.
 python3 - "$ROOT" <<'PY'
@@ -421,27 +421,23 @@ VI = re.compile(r'[àáảãạăâđèéêìíòóôơùúýỳỹỵưừử�
 ALLOW = ("Tiếng Việt", "Xin chào", "không chia", "tổng", "tròn", "vuông", "rỗng",
          "nhân", "tần suất", "kết quả", "đã tạo", "tác vụ", "bản gốc", "SinhVien",
          "Bắc", "Nam", "giỏi", "khá", "điểm", "lỗi", "Thành tiền", "Thành")
-static = root / "web" / "server" / "static"
-en_htmls = sorted(static.glob("*.html")) + sorted((static / "guide").glob("*.html"))
-other_htmls = []
-for lang in ("ja", "zh", "ko"):
-    other_htmls.extend(sorted((static / lang).rglob("*.html")))
-for html in en_htmls + other_htmls:
-    text = html.read_text(encoding="utf-8")
-    text = re.sub(r"<script.*?</script>", "", text, flags=re.S)
-    text = re.sub(r"<pre.*?</pre>", "", text, flags=re.S)
-    text = re.sub(r"<template.*?</template>", "", text, flags=re.S)
-    text = re.sub(r"<code.*?</code>", "", text, flags=re.S)
-    for line in text.splitlines():
-        if VI.search(line) and not any(a in line for a in ALLOW):
-            errors.append(f"{html.relative_to(root)}: còn tiếng Việt: {line.strip()[:80]}")
-            break
+for lang in ("en", "ja", "zh", "ko"):
+    for html in (root / "web" / "server" / "static" / lang).rglob("*.html"):
+        text = html.read_text(encoding="utf-8")
+        text = re.sub(r"<script.*?</script>", "", text, flags=re.S)
+        text = re.sub(r"<pre.*?</pre>", "", text, flags=re.S)
+        text = re.sub(r"<template.*?</template>", "", text, flags=re.S)
+        text = re.sub(r"<code.*?</code>", "", text, flags=re.S)
+        for line in text.splitlines():
+            if VI.search(line) and not any(a in line for a in ALLOW):
+                errors.append(f"{html.relative_to(root)}: còn tiếng Việt: {line.strip()[:80]}")
+                break
 if errors:
     print("kiểm đa ngôn ngữ THẤT BẠI:", file=sys.stderr)
     for e in errors[:20]:
         print("  " + e, file=sys.stderr)
     sys.exit(10)
-print(f"# kiểm đa ngôn ngữ: 5 ngôn ngữ × {len(tables.get('en', {}))} khóa, trang bản dịch sạch tiếng Việt")
+print(f"# kiểm đa ngôn ngữ: 5 ngôn ngữ × {len(tables.get('vi', {}))} khóa, trang bản dịch sạch tiếng Việt")
 PY
 
 GZ="$(gzip -9 -c "$DIST/assets/vis-wasm-run-$SHA8.wasm" | wc -c)"

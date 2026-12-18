@@ -1,35 +1,34 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maze Mini-Game - Programmatic Control with Code - ViScript on the Web</title>
-<meta name="description" content="A ViScript 0.11.0 maze mini-game: control an agent with a step list written in code, execute the program with WASM in your browser, and analyze the result.">
+<title>Mini-game mê cung - điều khiển nhân vật bằng code - ViScript trên web</title>
+<meta name="description" content="Mini game mê cung ViScript: điều khiển nhân vật bằng danh sách bước viết bằng code, chạy thật bằng WASM.">
 <link rel="canonical" href="https://viscript.vifast.org/guide/mini-game">
-<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/vi/guide/mini-game">
-<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/guide/mini-game">
+<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/mini-game">
+<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/mini-game">
 <link rel="alternate" hreflang="ja" href="https://viscript.vifast.org/ja/guide/mini-game">
 <link rel="alternate" hreflang="zh-Hans" href="https://viscript.vifast.org/zh/guide/mini-game">
 <link rel="alternate" hreflang="ko" href="https://viscript.vifast.org/ko/guide/mini-game">
-<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/guide/mini-game">
+<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/en/guide/mini-game">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ViScript">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale" content="vi_VN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="ja_JP">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/guide/mini-game">
-<meta property="og:title" content="ViScript Maze Mini-Game">
-<meta property="og:description" content="A ViScript 0.11.0 maze mini-game: control an agent with a step list written in code, execute the program with WASM in your browser, and analyze the result.">
+<meta property="og:title" content="Mini game mê cung ViScript">
+<meta property="og:description" content="Mini game mê cung ViScript: điều khiển nhân vật bằng danh sách bước viết bằng code, chạy thật bằng WASM.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ViScript - run code in your browser">
+<meta property="og:image:alt" content="ViScript - ngôn ngữ lập trình tiếng Việt">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ViScript Maze Mini-Game">
-<meta name="twitter:description" content="A ViScript 0.11.0 maze mini-game: control an agent with a step list written in code, execute the program with WASM in your browser, and analyze the result.">
+<meta name="twitter:title" content="Mini game mê cung ViScript">
+<meta name="twitter:description" content="Mini game mê cung ViScript: điều khiển nhân vật bằng danh sách bước viết bằng code, chạy thật bằng WASM.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../brand/viscript-icon.svg" type="image/svg+xml">
@@ -43,96 +42,96 @@
 <script src="../nav.js" defer></script>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip navigation, go to content</a>
-<nav class="mainnav" aria-label="Main navigation">
-<a class="brand" href="../" aria-label="ViScript, home"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
-<a href="../">Home</a>
-<a href="../playground">Run code</a>
-<a href="./tour">Learn the tour</a>
-<a href="./getting-started">Getting started</a>
-<a href="./common-errors">Common errors</a>
-<a href="./mini-game" aria-current="page">Games</a>
-<a href="./reference">Reference</a>
-<span class="lang-switch" aria-label="Language"><a href="../vi/guide/mini-game" hreflang="vi">🇻🇳 VI</a><a href="./mini-game" hreflang="en" aria-current="true">🇬🇧 EN</a><a href="../ja/guide/mini-game" hreflang="ja">🇯🇵 JA</a><a href="../zh/guide/mini-game" hreflang="zh-Hans">🇨🇳 中文</a><a href="../ko/guide/mini-game" hreflang="ko">🇰🇷 한국어</a></span>
+<a class="skip-link" href="#main">Bỏ qua điều hướng, tới nội dung</a>
+<nav class="mainnav" aria-label="Điều hướng chính">
+<a class="brand" href="../" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
+<a href="../">Trang chủ</a>
+<a href="../playground">Chạy code</a>
+<a href="./tour">Học từng bài</a>
+<a href="./getting-started">Bắt đầu nhanh</a>
+<a href="./common-errors">Lỗi thường gặp</a>
+<a href="./mini-game" aria-current="page">Trò chơi</a>
+<a href="./reference">Tra cứu</a>
+<span class="lang-switch" aria-label="Ngôn ngữ"><a href="./mini-game" hreflang="vi" aria-current="true">🇻🇳 VI</a><a href="../en/guide/mini-game" hreflang="en">🇬🇧 EN</a><a href="../ja/guide/mini-game" hreflang="ja">🇯🇵 JA</a><a href="../zh/guide/mini-game" hreflang="zh-Hans">🇨🇳 中文</a><a href="../ko/guide/mini-game" hreflang="ko">🇰🇷 한국어</a></span>
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="mg-page" tabindex="-1">
-  <h1>Maze Mini-Game: Programmatic Control with ViScript</h1>
-  <p class="mg-lede">This instructional exercise demonstrates how a ViScript 0.11.0 program can control an agent in a maze. The character follows the ordered step list <code>steps</code> defined in the source code. You may insert steps with the on-screen arrow controls (or with the arrow keys/WASD while the game frame is selected), edit the code directly, and then select <strong>Run for real</strong>. The program is executed with WebAssembly (WASM) in your browser and replayed frame by frame. The outcome is determined by the program's <code>end:</code> result line.</p>
+  <h1>Mini-game mê cung: điều khiển nhân vật bằng chương trình ViScript</h1>
+  <p class="mg-lede">Bài thực hành này minh họa cách một chương trình ViScript điều khiển hành vi trong môi trường
+  mê cung. Nhân vật di chuyển theo danh sách bước <code>steps</code> được khai báo trong mã nguồn; trình duyệt
+  thực thi chương trình bằng WebAssembly (WASM) và phát lại từng trạng thái. Kết quả cuối cùng (thắng hay chưa)
+  được xác định bởi dòng <code>end:</code> mà chương trình in ra.</p>
 
   <section class="mg-how" aria-labelledby="mg-objectives">
-    <h2 id="mg-objectives">Learning objectives</h2>
+    <h2 id="mg-objectives">Mục tiêu học tập</h2>
     <ul>
-      <li>Understand how a sequence of instructions in code maps to observable agent behavior.</li>
-      <li>Distinguish a JavaScript preview from the actual result produced by running ViScript with WASM.</li>
-      <li>Interpret the program's <code>end:</code> output as the authoritative result of an execution.</li>
-      <li>Reason about a small program modification (wall handling) and verify its effect through execution.</li>
+      <li>Hiểu cách biểu diễn một chuỗi hành động bằng dữ liệu (danh sách <code>steps</code>) trong ViScript.</li>
+      <li>Quan sát mối liên hệ giữa mã nguồn, kết quả thực thi WASM và trạng thái hiển thị trên lưới mê cung.</li>
+      <li>Thực hành sửa mã, chạy lại và đối chiếu đầu ra để kiểm chứng giả thuyết về hành vi của chương trình.</li>
+      <li>Nhận biết giới hạn của bản xem trước mô phỏng khi thay đổi logic ngoài danh sách <code>steps</code>.</li>
     </ul>
   </section>
 
-  <section class="mg-how" aria-labelledby="mg-model">
-    <h2 id="mg-model">Problem model</h2>
-    <p>The maze is represented as a grid. The player starts at a fixed position and attempts to follow the sequence stored in <code>steps</code>. Each step is a string direction such as <code>"right"</code>, <code>"left"</code>, <code>"up"</code>, or <code>"down"</code>. The program computes movement, updates state (including score and steps taken), and reports the final outcome through the <code>end:</code> line. A run may collect a coin, reach the goal, or remain in place when movement is blocked, depending on the mission and the code.</p>
-  </section>
-
   <div class="mg-mission-row">
-    <label for="mgMission"><strong>Mission</strong></label>
-    <select id="mgMission" class="mg-mission-select" aria-label="Choose a mission">
-      <option value="nv1" selected>1 · Collect the first coin</option>
-      <option value="nv2">2 · Reach the goal</option>
-      <option value="nv3">3 · Hit a wall and stay put</option>
+    <label for="mgMission"><strong>Nhiệm vụ</strong></label>
+    <select id="mgMission" class="mg-mission-select" aria-label="Chọn nhiệm vụ">
+      <option value="nv1" selected>1 · Thu xu đầu tiên</option>
+      <option value="nv2">2 · Về đích</option>
+      <option value="nv3">3 · Đâm tường phải đứng yên</option>
     </select>
-    <span id="mgMode" class="status-pill" role="status">Preview (JS simulation)</span>
+    <span id="mgMode" class="status-pill" role="status">Xem trước (mô phỏng JS)</span>
   </div>
   <p id="mgGoal" class="mg-goal"></p>
 
   <div class="mg-layout">
-    <section class="mg-stage" id="mgStage" tabindex="0" aria-label="Game frame. Click here, then use the arrow keys or WASD to add steps to the code.">
-      <canvas id="mgCanvas" class="mg-canvas" role="img" aria-label="Maze: the player is at column 1, row 1."></canvas>
+    <section class="mg-stage" id="mgStage" tabindex="0" aria-label="Khung trò chơi. Bấm vào đây rồi dùng phím mũi tên hoặc WASD để thêm bước đi vào mã.">
+      <canvas id="mgCanvas" class="mg-canvas" role="img" aria-label="Mê cung: người chơi đang đứng ở cột 1, hàng 1."></canvas>
       <div class="mg-hud">
-        <span id="mgScore">Score: 0</span>
-        <span id="mgSteps">Steps: 0</span>
+        <span id="mgScore">Điểm: 0</span>
+        <span id="mgSteps">Bước: 0</span>
         <span id="mgState" aria-live="polite"></span>
       </div>
-      <div class="mg-dpad" role="group" aria-label="Character movement buttons">
-        <button type="button" class="mg-dir mg-dir-len" data-dir="up" aria-label="Move up: insert an up step into the list">▲</button>
-        <button type="button" class="mg-dir mg-dir-trai" data-dir="left" aria-label="Move left: insert a left step into the list">◀</button>
-        <button type="button" class="mg-dir mg-dir-phai" data-dir="right" aria-label="Move right: insert a right step into the list">▶</button>
-        <button type="button" class="mg-dir mg-dir-xuong" data-dir="down" aria-label="Move down: insert a down step into the list">▼</button>
+      <div class="mg-dpad" role="group" aria-label="Nút điều hướng nhân vật">
+        <button type="button" class="mg-dir mg-dir-len" data-dir="up" aria-label="Đi lên: chèn bước up vào danh sách">▲</button>
+        <button type="button" class="mg-dir mg-dir-trai" data-dir="left" aria-label="Đi trái: chèn bước left vào danh sách">◀</button>
+        <button type="button" class="mg-dir mg-dir-phai" data-dir="right" aria-label="Đi phải: chèn bước right vào danh sách">▶</button>
+        <button type="button" class="mg-dir mg-dir-xuong" data-dir="down" aria-label="Đi xuống: chèn bước down vào danh sách">▼</button>
       </div>
       <div class="mg-controls">
-        <button type="button" id="mgPrev" class="btn-ghost" aria-label="Previous frame">◀</button>
-        <button type="button" id="mgPlayPause" class="btn-ghost" disabled>Pause</button>
-        <button type="button" id="mgNext" class="btn-ghost" aria-label="Next frame">▶</button>
-        <button type="button" id="mgResetSteps" class="btn-ghost">Clear steps</button>
+        <button type="button" id="mgPrev" class="btn-ghost" aria-label="Khung trước">◀</button>
+        <button type="button" id="mgPlayPause" class="btn-ghost" disabled>Tạm dừng</button>
+        <button type="button" id="mgNext" class="btn-ghost" aria-label="Khung tiếp">▶</button>
+        <button type="button" id="mgResetSteps" class="btn-ghost">Xoá các bước</button>
         <span id="mgFrameInfo" class="mg-frame-info"></span>
       </div>
-      <div id="mgProgress" class="mg-progress" role="progressbar" aria-label="Frame playback progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+      <div id="mgProgress" class="mg-progress" role="progressbar" aria-label="Tiến trình phát lại khung hình" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
         <div id="mgProgressBar" class="mg-progress-bar"></div>
       </div>
     </section>
 
-    <section class="mg-side" aria-label="Game source code">
-      <h2>ViScript source code</h2>
+    <section class="mg-side" aria-label="Mã nguồn trò chơi">
+      <h2>Mã ViScript</h2>
       <div class="editor-shell mg-editor">
         <div class="editor-toolbar">
           <span class="editor-toolbar-label">ViScript · .vis</span>
           <span class="editor-tools">
-            <button id="mgCopyCode" class="btn-copy-icon" type="button" title="Copy code" aria-label="Copy code"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
-            <button id="mgRunTop" class="btn-play-overlay" type="button" title="Run for real (Ctrl+Enter)" aria-label="Run the game code for real">▶</button>
+            <button id="mgCopyCode" class="btn-copy-icon" type="button" title="Sao chép mã" aria-label="Sao chép mã"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button id="mgRunTop" class="btn-play-overlay" type="button" title="Chạy thật (Ctrl+Enter)" aria-label="Chạy thật mã trò chơi">▶</button>
           </span>
         </div>
         <div class="editor-body">
           <div class="gutter" id="mgGutter" aria-hidden="true">1</div>
           <div class="editor-stack">
             <pre class="highlight" id="mgHighlight" aria-hidden="true"></pre>
-            <textarea id="mgSource" spellcheck="false" aria-label="ViScript mini-game source code"></textarea>
+            <textarea id="mgSource" spellcheck="false" aria-label="Mã nguồn mini-game ViScript"></textarea>
           </div>
         </div>
       </div>
-      <p class="mg-hint">Procedure note: select the game frame, then use the arrow keys or WASD to append steps. The arrow buttons insert steps into the <code>steps</code> list; when the code editor has focus, arrow keys continue to move the text cursor as expected. To observe the actual execution result, select <strong>Run for real</strong>. If needed, drag the strip below the editor to increase its height.</p>
+      <p class="mg-hint">Mẹo: bấm vào khung trò chơi rồi dùng phím mũi tên hoặc WASD để chèn bước vào danh sách
+      <code>steps</code>. Khi con trỏ đang ở trong ô mã, các phím mũi tên vẫn giữ chức năng di chuyển con trỏ soạn thảo.
+      Để quan sát kết quả thực thi thực tế, bấm <strong>Chạy thật</strong>. Có thể kéo mép dưới khung mã để mở rộng vùng soạn thảo.</p>
       <details id="mgDetails" class="mg-details">
-        <summary>Raw output from the real execution (stdout / stderr)</summary>
+        <summary>Đầu ra thô của lượt chạy thật (stdout / stderr)</summary>
         <div class="out-head"><h3>stdout</h3></div>
         <pre id="mgStdout" class="out"></pre>
         <div class="out-head"><h3>stderr</h3></div>
@@ -141,40 +140,62 @@
     </section>
   </div>
 
+  <section class="mg-how" aria-labelledby="mg-model">
+    <h2 id="mg-model">Mô tả bài toán và mô hình thực thi</h2>
+    <p>Mê cung được mô hình hóa như một lưới ô. Trạng thái của nhân vật (vị trí, điểm, số bước đã đi) được chương trình
+    cập nhật theo từng phần tử trong danh sách <code>steps</code>. Mỗi bước là một chuỗi chỉ hướng, ví dụ
+    <code>"up"</code>, <code>"down"</code>, <code>"left"</code>, <code>"right"</code>.</p>
+    <p>Trang này cung cấp hai cách quan sát:</p>
+    <ul>
+      <li><strong>Xem trước (mô phỏng JS):</strong> phản ánh nhanh thay đổi khi bạn chỉ chỉnh sửa danh sách <code>steps</code>.</li>
+      <li><strong>Chạy thật (WASM):</strong> thực thi mã ViScript trong trình duyệt và dùng đầu ra của chương trình làm cơ sở phát lại khung hình. Đây là kết quả có giá trị kiểm chứng.</li>
+    </ul>
+    <p>Khi bạn thay đổi logic ngoài danh sách <code>steps</code>, bản xem trước có thể không còn phản ánh đúng chương trình.
+    Trong trường hợp đó, cần dùng <strong>Chạy thật</strong> để quan sát hành vi thực tế.</p>
+  </section>
+
   <section class="mg-how" aria-labelledby="mg-procedure">
-    <h2 id="mg-procedure">Procedure</h2>
+    <h2 id="mg-procedure">Quy trình thao tác</h2>
     <ol>
-      <li><strong>Select a mission.</strong> Read the mission goal shown above the game frame.</li>
-      <li><strong>Construct or revise the step sequence.</strong> Add directions to the <code>steps</code> list using the controls, or edit the code directly.</li>
-      <li><strong>Run the program.</strong> Use <strong>Run for real</strong> to execute the ViScript code with WASM in the browser.</li>
-      <li><strong>Inspect the result.</strong> Compare the replay, the score/step counters, and the raw output. Treat the program's <code>end:</code> line as the authoritative outcome.</li>
+      <li>Chọn một nhiệm vụ ở mục <strong>Nhiệm vụ</strong> và đọc mục tiêu tương ứng.</li>
+      <li>Thêm hoặc chỉnh sửa các bước trong danh sách <code>steps</code> bằng nút mũi tên, phím mũi tên/WASD, hoặc sửa trực tiếp trong ô mã.</li>
+      <li>Bấm <strong>Chạy thật</strong> để thực thi chương trình bằng WASM.</li>
+      <li>Quan sát lưới mê cung, chỉ số điểm/bước, và dòng <code>end:</code> trong kết quả để đánh giá lời giải.</li>
+      <li>Nếu cần, mở phần <strong>Đầu ra thô của lượt chạy thật (stdout / stderr)</strong> để phân tích chi tiết.</li>
     </ol>
   </section>
 
-  <section class="mg-how" aria-labelledby="mg-missions">
-    <h2 id="mg-missions">Guided missions and analysis</h2>
+  <section class="mg-how" aria-labelledby="mg-tasks">
+    <h2 id="mg-tasks">Ba nhiệm vụ thực hành</h2>
     <ol>
-      <li><strong>Mission 1 — Collect the first coin.</strong> Append two <code>"right"</code> steps so the player reaches the coin on the top row, then run the program. The expected observation is that the score reported in the <code>end:</code> line is 1, even though the mission has not yet reached the final goal.</li>
-      <li><strong>Mission 2 — Reach the goal.</strong> Examine the provided 20-step solution that reaches <code>D</code>. Then reduce the step list while preserving a winning result. This encourages reasoning about path efficiency rather than only reproducing a known answer.</li>
-      <li><strong>Mission 3 — Hit a wall and stay put.</strong> This mission's starter code intentionally omits the wall-check block. In <code>impl Player</code> / <code>fn move</code>, restore the wall check immediately before the destination-cell handling. If the destination cell is <code>"#"</code>, the player should remain in place and increment only the number of steps taken:</li>
+      <li><strong>Thu xu đầu tiên:</strong> thêm hai bước <code>"right"</code> để nhân vật lấy được đồng xu ở hàng đầu, sau đó bấm <strong>Chạy thật</strong>. Quan sát dòng <code>end:</code>: điểm có thể là 1 dù chưa đạt trạng thái thắng.</li>
+      <li><strong>Về đích:</strong> chạy lời giải mẫu gồm 20 bước để tới ô <code>D</code>, rồi thử rút gọn danh sách bước sao cho vẫn thắng. Đây là bài tập tối ưu hóa chuỗi hành động.</li>
+      <li><strong>Đâm tường phải đứng yên:</strong> ở nhiệm vụ này, mã khởi đầu cố ý thiếu khối kiểm tra tường. Trong <code>impl Player</code> / <code>fn move</code>, thêm kiểm tra tường ngay trước đoạn xử lý ô đích. Nếu ô đích là <code>"#"</code>, nhân vật đứng yên và chỉ tăng số bước đã đi:</li>
     </ol>
     <pre class="code"><code>if grid[next_y][next_x] == "#":
     self with steps_taken: self.steps_taken + 1</code></pre>
-    <p>Place these two lines at the beginning of the check branch in <code>fn move</code> (before the <code>var next_under = …</code> section), and keep the existing <code>else</code> branch unchanged.</p>
-    <p><strong>Interpretation note:</strong> the JavaScript simulation preview is reliable only when changes are limited to the <code>steps</code> list. If you modify any code outside that list, the page disables the preview and prompts you to use <strong>Run for real</strong> so that the result reflects the actual WASM execution.</p>
+    <p>Đặt hai dòng trên vào đầu nhánh kiểm tra trong <code>fn move</code> (trước đoạn <code>var next_under = …</code>), giữ nguyên phần <code>else</code> như mã khởi đầu. Sau khi sửa, dùng <strong>Chạy thật</strong> để kiểm chứng hành vi.</p>
   </section>
 
-  <section class="mg-how" aria-labelledby="mg-exercises">
-    <h2 id="mg-exercises">Extension exercises</h2>
+  <section class="mg-how" aria-labelledby="mg-analysis">
+    <h2 id="mg-analysis">Phân tích và lưu ý</h2>
     <ul>
-      <li><strong>Path minimization:</strong> after solving Mission 2, find the shortest step sequence you can that still reaches the goal.</li>
-      <li><strong>Failure analysis:</strong> intentionally introduce an incorrect step and compare the preview, the replay, and the <code>end:</code> result after a real run.</li>
-      <li><strong>Code reasoning:</strong> after completing Mission 3, explain why the wall check must occur before destination-cell handling, and verify your explanation by running the program.</li>
-      <li><strong>Output inspection:</strong> use the raw stdout/stderr panel to confirm what the program actually produced during execution.</li>
+      <li><strong>Nguồn chân lý về kết quả:</strong> dòng <code>end:</code> do chương trình in ra là căn cứ quyết định thắng/thua và các chỉ số cuối.</li>
+      <li><strong>Tính nhất quán của xem trước:</strong> chế độ mô phỏng JS chỉ đáng tin cậy khi bạn chỉ sửa danh sách <code>steps</code>. Mọi thay đổi logic chương trình cần được xác nhận bằng lượt chạy WASM thật.</li>
+      <li><strong>Gỡ lỗi theo bằng chứng:</strong> khi kết quả không như kỳ vọng, đối chiếu lần lượt giữa chuỗi <code>steps</code>, đầu ra thô (stdout/stderr), và trạng thái hiển thị trên lưới.</li>
+    </ul>
+  </section>
+
+  <section class="mg-how" aria-labelledby="mg-extension">
+    <h2 id="mg-extension">Bài tập mở rộng</h2>
+    <ul>
+      <li>Với nhiệm vụ "Về đích", tìm chuỗi bước ngắn nhất mà bạn có thể xây dựng và giải thích vì sao không thể ngắn hơn.</li>
+      <li>Thử chèn một bước gây đâm tường và quan sát sự khác biệt giữa xem trước (khi áp dụng) và kết quả chạy thật sau khi đã bổ sung kiểm tra tường.</li>
+      <li>Chỉnh sửa mã để in thêm thông tin trung gian (nếu cần) rồi dùng đầu ra thô để truy vết trạng thái; sau đó khôi phục mã về dạng gọn.</li>
     </ul>
   </section>
 </main>
-<footer class="guide-foot mg-foot"><a href="../playground">Back to the ViScript playground</a></footer>
+<footer class="guide-foot mg-foot"><a href="../playground">Về sân chơi ViScript</a></footer>
 <script type="module" src="../mini-game.js"></script>
 </body>
 </html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The ViScript Tour: 23 Structured Lessons - ViScript</title>
+<meta name="description" content="A structured 23-lesson ViScript tour from first output to dyn Trait and channels, with runnable examples and expected output for self-verification.">
+<link rel="canonical" href="https://viscript.vifast.org/en/guide/tour">
+<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/tour">
+<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/tour">
+<link rel="alternate" hreflang="ja" href="https://viscript.vifast.org/ja/guide/tour">
+<link rel="alternate" hreflang="zh-Hans" href="https://viscript.vifast.org/zh/guide/tour">
+<link rel="alternate" hreflang="ko" href="https://viscript.vifast.org/ko/guide/tour">
+<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/en/guide/tour">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ViScript">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:url" content="https://viscript.vifast.org/en/guide/tour">
+<meta property="og:title" content="The ViScript Tour: 23 Structured Lessons">
+<meta property="og:description" content="A structured 23-lesson ViScript tour from first output to dyn Trait and channels, with runnable examples and expected output for self-verification.">
+<meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ViScript - run code in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The ViScript Tour: 23 Structured Lessons">
+<meta name="twitter:description" content="A structured 23-lesson ViScript tour from first output to dyn Trait and channels, with runnable examples and expected output for self-verification.">
+<meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
+<link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="../../brand/viscript-icon-192.png">
+<link rel="apple-touch-icon" href="../../brand/viscript-icon-192.png">
+<link rel="manifest" href="../../brand/site.webmanifest">
+<meta name="theme-color" content="#C0392B">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script src="../../lang-detect.js"></script>
+<script src="../../nav.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip navigation, go to content</a>
+<nav class="mainnav" aria-label="Main navigation">
+<a class="brand" href="../" aria-label="ViScript, home"><img class="brand-icon" src="../../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
+<a href="../">Home</a>
+<a href="../playground">Run code</a>
+<a href="./tour" aria-current="page">Learn the tour</a>
+<a href="./getting-started">Getting started</a>
+<a href="./common-errors">Common errors</a>
+<a href="./mini-game">Games</a>
+<a href="./reference">Reference</a>
+<span class="lang-switch" aria-label="Language"><a href="../../guide/tour" hreflang="vi">🇻🇳 VI</a><a href="./tour" hreflang="en" aria-current="true">🇬🇧 EN</a><a href="../../ja/guide/tour" hreflang="ja">🇯🇵 JA</a><a href="../../zh/guide/tour" hreflang="zh-Hans">🇨🇳 中文</a><a href="../../ko/guide/tour" hreflang="ko">🇰🇷 한국어</a></span>
+<a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+</nav>
+<main id="main" class="guide" tabindex="-1">
+<h1>Learn with the tour - 23 lessons that run instantly</h1>
+<p>This tour provides a sequenced introduction to ViScript 0.11.0 through 23 executable lessons. Each lesson introduces a limited set of concepts and deliberately reuses ideas established earlier, so the sequence is designed to be studied in order. Every example runs directly in the browser-based playground; no local installation is required.</p>
+
+<p class="section-lead"><strong>Learning objectives</strong></p>
+<p>After completing the tour, you should be able to:</p>
+<ul>
+<li>Read and write basic ViScript programs using variables, control flow, functions, and collections.</li>
+<li>Work with core data representations, including strings, lists, maps, records, enums, and <code>Result</code> values.</li>
+<li>Apply common functional patterns such as <code>map</code>, <code>filter</code>, <code>reduce</code>, and closures.</li>
+<li>Recognize how ViScript expresses asynchronous tasks, traits, dynamic dispatch, and channel-based communication.</li>
+</ul>
+
+<p class="section-lead"><strong>How to use this tour</strong></p>
+<ol>
+<li><strong>Follow the prescribed order.</strong> The lessons progress from elementary output to composite programs that combine several language features.</li>
+<li><strong>Run the canonical example.</strong> Select <strong>Run this lesson in the playground</strong> to load the lesson's exact source into the editor and execute it.</li>
+<li><strong>Compare observed and expected output.</strong> The expected output shown under each lesson identifies the strings the program should print. Matching output in the standard-output pane indicates that the lesson executed as intended.</li>
+<li><strong>Consult error guidance when needed.</strong> If execution fails, refer to <a href="./common-errors">Common errors</a> for explanations of frequent messages.</li>
+<li><strong>Experiment after verification.</strong> Once the original example works, modify it in the playground to test your understanding of the concept being introduced.</li>
+</ol>
+
+<p class="section-lead"><strong>Progression and self-verification</strong></p>
+<p>Each lesson states a focus, provides a runnable example, and gives an expected result. This structure supports self-verification: you can confirm correctness by comparing program output with the stated result, then extend the example to examine boundary cases or alternative inputs. Lessons marked at higher levels function as short capstone exercises because they integrate concepts introduced earlier in the tour.</p>
+
+<h2>Lesson 1 - Hello (level 1/5)</h2>
+<p>Objective: produce your first line of text output using <code>print</code>.</p>
+<div class="pg-embed" data-lesson="xin-chao"></div>
+<p>Expected output: <code>Hello, ViScript!</code>.</p>
+<p><a href="../playground?lesson=xin-chao">Run this lesson in the playground</a></p>
+
+<h2>Lesson 2 - Mutable variables: var, const and range loops (level 1/5)</h2>
+<p>Objective: distinguish mutable and immutable bindings and observe range iteration. <code>var</code> can be reassigned while <code>let</code> cannot; <code>const</code> declares a typed constant. A range such as <code>for i in 0..4</code> iterates from 0 to 3 (excluding 4), while <code>0..=3</code> includes 3.</p>
+<div class="pg-embed" data-lesson="var-vong-lap"></div>
+<p>Expected output: <code>sum 0..4: 6</code>, <code>sum 0..=3: 6</code>, <code>countdown: 3</code>, <code>shipping fee: 30000</code>.</p>
+<p><a href="../playground?lesson=var-vong-lap">Run this lesson in the playground</a></p>
+
+<h2>Lesson 3 - Numbers with units (level 1/5)</h2>
+<p>Objective: observe how numbers with units behave in arithmetic. Adding sizes and durations across compatible units produces the expected result.</p>
+<div class="pg-embed" data-lesson="don-vi"></div>
+<p>Expected output: <code>2.02kb</code>, <code>2h30m</code>.</p>
+<p><a href="../playground?lesson=don-vi">Run this lesson in the playground</a></p>
+
+<h2>Lesson 4 - Unicode text (level 2/5)</h2>
+<p>Objective: work with Unicode string content. Strings may contain accented or non-Latin text, while identifiers remain in English.</p>
+<div class="pg-embed" data-lesson="ten-tieng-viet"></div>
+<p>Expected output: <code>Hello, Alex!</code>, <code>City: Montréal</code>.</p>
+<p><a href="../playground?lesson=ten-tieng-viet">Run this lesson in the playground</a></p>
+
+<h2>Lesson 5 - Reading keyboard input (level 2/5)</h2>
+<p>Objective: read user input from standard input. The example uses <code>io.eprint</code> for prompts and <code>io.read_line</code> to read one line of input.</p>
+<div class="pg-embed" data-lesson="nhap-ban-phim"></div>
+<p>Expected output: with an empty input box you get <code>Hello, there!</code>; if you type <code>Alex</code> and <code>30</code> into the playground input box, the result is <code>Hello, Alex!</code> and <code>Age: 30</code>.</p>
+<p><a href="../playground?lesson=nhap-ban-phim">Run this lesson in the playground</a></p>
+
+<h2>Lesson 6 - Your first function (level 2/5)</h2>
+<p>Objective: define a typed function and call it. The example uses functions to greet a person and to compute the square of a number.</p>
+<div class="pg-embed" data-lesson="ham"></div>
+<p>Expected output: <code>Hello Alex, see you again!</code>, <code>49</code>.</p>
+<p><a href="../playground?lesson=ham">Run this lesson in the playground</a></p>
+
+<h2>Lesson 7 - Lists and transforms (level 2/5)</h2>
+<p>Objective: transform and reduce a list. The example uses <code>map</code>, <code>filter</code>, and <code>sum</code> to derive new values from a list of numbers.</p>
+<div class="pg-embed" data-lesson="danh-sach"></div>
+<p>Expected output: <code>[2, 4, 6, 8]</code>, <code>10</code>, <code>Some(1)</code>, <code>None</code>.</p>
+<p><a href="../playground?lesson=danh-sach">Run this lesson in the playground</a></p>
+
+<h2>Lesson 8 - Unicode strings (level 2/5)</h2>
+<p>Objective: inspect and transform Unicode strings. The example splits a string into Unicode characters, reverses it, and tests for a palindrome.</p>
+<div class="pg-embed" data-lesson="chuoi-unicode"></div>
+<p>Expected output: <code>tpircSiV</code>, <code>madam palindrome=true</code>.</p>
+<p><a href="../playground?lesson=chuoi-unicode">Run this lesson in the playground</a></p>
+
+<h2>Lesson 9 - Aggregating lists and maps (level 3/5)</h2>
+<p>Objective: aggregate structured data. The example totals values with <code>reduce</code>, sorts values in descending order, and reverses a region-code map.</p>
+<div class="pg-embed" data-lesson="tong-hop"></div>
+<p>Expected output: <code>total: 305</code>, <code>inverted: {1: North, 2: South, 3: Central}</code>.</p>
+<p><a href="../playground?lesson=tong-hop">Run this lesson in the playground</a></p>
+
+<h2>Lesson 10 - Version checks (level 3/5)</h2>
+<p>Objective: compare version values and classify outcomes. The example checks versions against a minimum and reports whether each case passes, is older, or is invalid.</p>
+<div class="pg-embed" data-lesson="version-gate"></div>
+<p>Expected output: <code>1.10.0-rc.1 passes</code>, <code>01.0.0 is invalid</code>, <code>build metadata ignored: 0</code>.</p>
+<p><a href="../playground?lesson=version-gate">Run this lesson in the playground</a></p>
+
+<h2>Lesson 11 - Sales report (level 3/5)</h2>
+<p>Objective: combine grouping, counting, and numeric utilities. The example groups sales by region, counts frequencies, and uses <code>gcd</code>, <code>lcm</code>, and primality checks.</p>
+<div class="pg-embed" data-lesson="bao-cao-so"></div>
+<p>Expected output: <code>North: 240</code>, <code>total: 520</code>, <code>is 97 prime? true</code>.</p>
+<p><a href="../playground?lesson=bao-cao-so">Run this lesson in the playground</a></p>
+
+<h2>Lesson 12 - In-memory TSV reports (level 4/5)</h2>
+<p>Objective: process tab-separated data in memory. The example reads TSV data from a string, sums revenue by region, and writes the result back as TSV.</p>
+<div class="pg-embed" data-lesson="tsv-report"></div>
+<p>Expected output: <code>North	150</code>, <code>South	95</code>.</p>
+<p><a href="../playground?lesson=tsv-report">Run this lesson in the playground</a></p>
+
+<h2>Lesson 13 - Log analysis (level 4/5)</h2>
+<p>Objective: extract structured information from logs. The example parses log lines with regular expressions, counts log levels, and totals durations and errors.</p>
+<div class="pg-embed" data-lesson="log-analyzer"></div>
+<p>Expected output: <code>lines=5 errors=2 total_ms=145</code>, <code>INFO=3</code>.</p>
+<p><a href="../playground?lesson=log-analyzer">Run this lesson in the playground</a></p>
+
+<h2>Lesson 14 - TOML and JSON config (level 4/5)</h2>
+<p>Objective: combine configuration sources. The example reads a base TOML configuration, applies a JSON merge patch, and prints the merged configuration.</p>
+<div class="pg-embed" data-lesson="toml-config"></div>
+<p>Expected output: <code>port=9090</code>, <code>tls=true</code>.</p>
+<p><a href="../playground?lesson=toml-config">Run this lesson in the playground</a></p>
+
+<h2>Lesson 15 - Class report (capstone) (level 5/5)</h2>
+<p>Objective: integrate multiple concepts in one program. This capstone combines a <code>Student</code> record, optional scores, and error-aware results into a graded report.</p>
+<div class="pg-embed" data-lesson="bao-cao-lop"></div>
+<p>Expected output: <code>Alice: 9 points (excellent)</code>, <code>Emma: 8 points (good)</code>.</p>
+<p><a href="../playground?lesson=bao-cao-lop">Run this lesson in the playground</a></p>
+
+<h2>Lesson 16 - Records and with-updates (level 3/5)</h2>
+<p>Objective: define and update record values. The example defines a three-field record, constructs values with <code>{...}</code>, computes totals with a function, and creates an updated copy with <code>with</code>.</p>
+<div class="pg-embed" data-lesson="ban-ghi-with"></div>
+<p>Expected output: <code>T-shirt: 120 x 3 = 360</code>, <code>T-shirt: 120 x 5 = 600</code>, <code>the original still has 3 items</code>.</p>
+<p><a href="../playground?lesson=ban-ghi-with">Run this lesson in the playground</a></p>
+
+<h2>Lesson 17 - Controlled errors with Result (level 3/5)</h2>
+<p>Objective: represent recoverable failure explicitly. The example uses <code>Result[T, E]</code> to return <code>Ok</code> or <code>Err</code> instead of crashing, and handles both cases with <code>match</code>.</p>
+<div class="pg-embed" data-lesson="ket-qua-result"></div>
+<p>Expected output: <code>10 / 2: Ok = 5</code>, <code>7 / 0: Err = cannot divide by 0 (numerator = 7)</code>.</p>
+<p><a href="../playground?lesson=ket-qua-result">Run this lesson in the playground</a></p>
+
+<h2>Lesson 18 - Enums and conditional match (level 4/5)</h2>
+<p>Objective: model alternatives with enums and pattern matching. The example defines a shape enum with data-carrying variants and computes area with <code>match</code>.</p>
+<div class="pg-embed" data-lesson="enum-match"></div>
+<p>Expected output: <code>12.56</code>, <code>large circle (r=20)</code>, <code>square 4 x 4</code>, <code>empty</code>.</p>
+<p><a href="../playground?lesson=enum-match">Run this lesson in the playground</a></p>
+
+<h2>Lesson 19 - Closures and higher-order functions (level 4/5)</h2>
+<p>Objective: use functions as values. The example shows lambdas that capture outer variables and are passed into <code>map</code>, <code>filter</code>, and <code>reduce</code>; it also totals a list and deduplicates with a set.</p>
+<div class="pg-embed" data-lesson="closure-ham-bac-cao"></div>
+<p>Expected output: <code>multiplied by factor=3: [3, 6, 9, 12, 15, 18]</code>, <code>sum (reduce + lambda): 21</code>, <code>frequency Alice=3, Ben=2, Chloe=1</code>.</p>
+<p><a href="../playground?lesson=closure-ham-bac-cao">Run this lesson in the playground</a></p>
+
+<h2>Lesson 20 - Async with spawn/await (level 4/5)</h2>
+<p>Objective: observe basic asynchronous task composition. The example creates tasks with <code>spawn</code> and waits for their results with <code>await</code>, showing how values flow through tasks.</p>
+<div class="pg-embed" data-lesson="bat-dong-bo-async"></div>
+<p>Expected output: <code>created 2 tasks</code>, <code>result t1 = 10</code>, <code>total = 30</code>.</p>
+<p><a href="../playground?lesson=bat-dong-bo-async">Run this lesson in the playground</a></p>
+
+<h2>Lesson 21 - Traits and impl (level 5/5)</h2>
+<p>Objective: define shared behavior with traits. The example declares a one-method trait; two different types implement it via <code>impl Trait for Type</code>, and both derive <code>Show</code>.</p>
+<div class="pg-embed" data-lesson="trait-impl"></div>
+<p>Expected output: <code>Alice scored 9 points</code>, <code>Sarah teaches Math</code>, <code>Student: Alice scored 9 points</code>.</p>
+<p><a href="../playground?lesson=trait-impl">Run this lesson in the playground</a></p>
+
+<h2>Lesson 22 - Dynamic dispatch with dyn Trait (level 5/5)</h2>
+<p>Objective: use dynamic dispatch over trait objects. A <code>list[dyn Showable]</code> holds both a student and a teacher: the loop calls <code>render()</code> without depending on the concrete type, and one function taking <code>dyn Showable</code> replaces two type-specific functions.</p>
+<div class="pg-embed" data-lesson="dyn-trait"></div>
+<p>Expected output: <code>Alice scored 9 points</code>, <code>Sarah teaches Math</code>, <code>Intro: Alice scored 9 points</code>, <code>group size: 2</code>.</p>
+<p><a href="../playground?lesson=dyn-trait">Run this lesson in the playground</a></p>
+
+<h2>Lesson 23 - Channels with chan (level 5/5)</h2>
+<p>Objective: coordinate tasks with channels. The <code>produce</code> task sends three values through a <code>chan[int](4)</code> channel and then calls <code>close()</code>; the main task receives values in FIFO order with <code>recv()</code>, accumulating them until it receives <code>None</code>.</p>
+<div class="pg-embed" data-lesson="kenh-chan"></div>
+<p>Expected output: <code>received 10</code>, <code>received 3 values, total = 60</code>.</p>
+<p><a href="../playground?lesson=kenh-chan">Run this lesson in the playground</a></p>
+<hr>
+</main>
+<script type="module" src="../../playground.js"></script>
+</body>
+</html>

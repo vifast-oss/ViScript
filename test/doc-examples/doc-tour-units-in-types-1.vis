@@ -1,3 +1,0 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
-print(1kb + 1kib)
-print(2h + 30m)

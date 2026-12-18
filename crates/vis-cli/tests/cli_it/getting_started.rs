@@ -5,18 +5,15 @@
 use std::path::PathBuf;
 
 fn doc() -> String {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/getting-started.md");
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/vi/getting-started.md");
     std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()))
 }
 
 #[test]
-fn getting_started_vi_giu_ban_dich() {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/vi/getting-started.md");
+fn getting_started_english_mirror() {
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/en/getting-started.md");
     let s = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()));
-    assert!(
-        s.contains("vis run chao.vis"),
-        "bản vi phải giữ hướng dẫn chạy chao.vis"
-    );
+    assert!(s.contains("vis run hello.vis"), "bản tiếng Anh phải có hướng dẫn chạy hello.vis");
 }
 
 #[test]
@@ -25,10 +22,10 @@ fn getting_started_du_lieu_dung_duoc_ngay() {
     for neo in [
         "install.sh",
         "install.ps1",
-        "vis run hello.vis",
-        "Hello, ViScript!",
+        "vis run chao.vis",
+        "Xin chào, ViScript!",
         "web/server/static/content/examples/xin-chao.vis",
-        "Exit Code",
+        "Mã thoát",
         "--no-strict-caps",
     ] {
         assert!(s.contains(neo), "getting-started thiếu mốc `{neo}`");
@@ -40,8 +37,8 @@ fn readme_lien_ket_getting_started_va_gate_goi_smoke() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let readme = std::fs::read_to_string(root.join("README.md")).expect("đọc README");
     assert!(
-        readme.contains("(docs/getting-started.md)"),
-        "README phải liên kết getting-started"
+        readme.contains("(docs/vi/getting-started.md)"),
+        "README phải liên kết getting-started tiếng Việt"
     );
     let gate = std::fs::read_to_string(root.join("bin/vis-dev")).expect("đọc bin/vis-dev");
     assert!(

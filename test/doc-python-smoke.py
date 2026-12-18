@@ -34,6 +34,8 @@ SKIP = "# doc-smoke: skip"
 def blocks():
     """Yield (tệp, dòng mở khối 1-based, nội dung) cho mọi khối ` ```python ` trần."""
     files = sorted(DOCS.glob("*.md"))
+    if (DOCS / "vi").is_dir():
+        files += sorted((DOCS / "vi").glob("*.md"))
     readme = REPO / "README.md"
     if readme.is_file():
         files.append(readme)

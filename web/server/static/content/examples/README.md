@@ -9,7 +9,7 @@ vis run web/server/static/content/examples/xin-chao.vis
 
 Các ví dụ thuộc bộ smoke `test/examples-smoke.sh` được chạy trên **cả hai engine** (interp và VM)
 ở mỗi lượt `./vis-dev gate --fast`; ví dụ cần hệ thống tệp ghi rõ `--no-strict-caps`.
-Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../../../../../docs/thu-vien-chuan.md).
+Hướng dẫn thư viện chuẩn chi tiết: [`docs/thu-vien-chuan.md`](../../../../../docs/vi/thu-vien-chuan.md).
 
 ## 1. Bắt đầu
 

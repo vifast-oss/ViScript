@@ -76,7 +76,7 @@ fn referer_host(ref_str: str, site: str) -> str:
     else:
         h
 
-# ---------- Đoán ngôn ngữ (bản sao tools/lang-detect.vis, IP thắng trình duyệt, mặc định en) ----------
+# ---------- Đoán ngôn ngữ (bản sao tools/lang-detect.vis, IP thắng trình duyệt) ----------
 
 fn lang_from_tag(tag: str) -> str:
     let t = str.lower(tag)
@@ -126,7 +126,7 @@ pub fn doan_ngon_ngu(hs: map[str, str]) -> str:
         let found = lang_from_tag(str.trim(str.split(tag, ";")[0]))
         if found != "":
             return found
-    "en"
+    "vi"
 
 fn browser_lang(hs: map[str, str]) -> str:
     for tag in str.split(hdr(hs, "accept-language"), ","):

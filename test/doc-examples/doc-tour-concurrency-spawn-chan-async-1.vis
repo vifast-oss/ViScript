@@ -1,8 +1,0 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
-async fn step(n: int) -> int:
-    n * 10
-
-fn main():
-    let t1 = spawn step(1)
-    let t2 = spawn step(2)
-    print(await t1 + await t2)

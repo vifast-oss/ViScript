@@ -346,8 +346,8 @@ mk_sl() { # $1=dir $2=api-std ghi ở tiêu đề $3=có bullet kiến trúc (1/
       fi
     } > "$d/agent/ACTIVE.md"
     printf 'API-STD = %s\n' "$v" > "$d/README.md"
-    mkdir -p "$d/docs"
-    printf 'Mốc hiện tại trên `main`: **%s hàm / 1 module**\n' "$v" > "$d/docs/thu-vien-chuan.md"
+    mkdir -p "$d/docs/vi"
+    printf 'Mốc hiện tại trên `main`: **%s hàm / 1 module**\n' "$v" > "$d/docs/vi/thu-vien-chuan.md"
     printf '`main` hiện hành %s — xem ghi chú\n' "$v" > "$d/docs/COMPATIBILITY.md"
 }
 mk_sl_ver() { # $1=dir $2=cargo-version $3=doc-version
@@ -355,11 +355,11 @@ mk_sl_ver() { # $1=dir $2=cargo-version $3=doc-version
     mk_sl "$d" 1 1 0
     printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n[workspace.package]\nversion = "%s"\n' "$cv" > "$d/Cargo.toml"
     {
-      printf '\nVersion: **`%s`** (current public release 2026-12-18)\n' "$dv"
+      printf '\nPhiên bản: **`%s`** (phát hành công khai hiện hành 2026-12-18)\n' "$dv"
       printf 'vis --version     # vis %s\n' "$dv"
       printf 'visup --version   # visup %s\n' "$dv"
     } >> "$d/README.md"
-    printf 'Mốc hiện tại trên `main`: **1 hàm / 1 module** (`v%s`)\n' "$dv" > "$d/docs/thu-vien-chuan.md"
+    printf 'Mốc hiện tại trên `main`: **1 hàm / 1 module** (`v%s`)\n' "$dv" > "$d/docs/vi/thu-vien-chuan.md"
 }
 # 31) sổ khớp sống ⇒ xanh
 mk_sl "$tmp/31" 1 1 0

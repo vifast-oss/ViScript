@@ -16,14 +16,14 @@
 //   3. Trang mới phải có `<html lang="<lang>">` và đặt trong `web/<lang>/`.
 //   4. Chạy `./bin/vis-web-build --apply` - bước kiểm sẽ báo khóa thiếu/lệch.
 
-/** Mã ngôn ngữ hỗ trợ, English mặc định công khai đứng đầu. */
-export const LANGS = ["en", "vi", "ja", "zh", "ko"];
+/** Mã ngôn ngữ được hỗ trợ (thứ tự dùng cho switcher và kiểm khóa). */
+export const LANGS = ["vi", "en", "ja", "zh", "ko"];
 
 /** Ngôn ngữ của trang hiện tại, suy từ `<html lang>`; rỗng/không hỗ trợ ⇒ `vi`. */
 export function pageLang() {
-  const raw = (document.documentElement.lang || "en").toLowerCase();
+  const raw = (document.documentElement.lang || "vi").toLowerCase();
   const base = raw.split("-")[0];
-  return LANGS.includes(base) ? base : "en";
+  return LANGS.includes(base) ? base : "vi";
 }
 
 /** Đọc bảng server đã nhúng trong `<script id="vis-i18n">`; thiếu ⇒ trả khóa. */

@@ -1,30 +1,34 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tra cứu nhanh &amp; Thư viện chuẩn - ViScript 0.11.0 (phát hành 2026-12-18)</title>
-<meta name="description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 461 hàm trên 29 module.">
-<link rel="canonical" href="https://viscript.vifast.org/vi/guide/reference">
-<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/vi/guide/reference">
-<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/guide/reference">
+<title>Quick reference &amp; standard library - ViScript 0.11.0</title>
+<meta name="description" content="Quick ViScript syntax reference and the standard library: 461 functions across 29 modules.">
+<link rel="canonical" href="https://viscript.vifast.org/en/guide/reference">
+<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
+<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
 <link rel="alternate" hreflang="ja" href="https://viscript.vifast.org/ja/guide/reference">
 <link rel="alternate" hreflang="zh-Hans" href="https://viscript.vifast.org/zh/guide/reference">
 <link rel="alternate" hreflang="ko" href="https://viscript.vifast.org/ko/guide/reference">
-<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/guide/reference">
+<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/en/guide/reference">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ViScript">
-<meta property="og:locale" content="vi_VN">
-<meta property="og:url" content="https://viscript.vifast.org/vi/guide/reference">
-<meta property="og:title" content="Tra cứu ViScript">
-<meta property="og:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 461 hàm trên 29 module.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:url" content="https://viscript.vifast.org/en/guide/reference">
+<meta property="og:title" content="ViScript reference">
+<meta property="og:description" content="Quick ViScript syntax reference and the standard library: 461 functions across 29 modules.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ViScript - ngôn ngữ lập trình tiếng Việt">
+<meta property="og:image:alt" content="ViScript - run code in your browser">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Tra cứu ViScript">
-<meta name="twitter:description" content="Tra cứu cú pháp ViScript và thư viện chuẩn 461 hàm trên 29 module.">
+<meta name="twitter:title" content="ViScript reference">
+<meta name="twitter:description" content="Quick ViScript syntax reference and the standard library: 461 functions across 29 modules.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -38,55 +42,56 @@
 <script src="../../nav.js" defer></script>
 </head>
 <body>
-<a class="skip-link" href="#main">Bỏ qua điều hướng, tới nội dung</a>
-<nav class="mainnav" aria-label="Điều hướng chính">
-<a class="brand" href="../" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="../../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
-<a href="../">Trang chủ</a>
-<a href="../playground">Chạy code</a>
-<a href="./tour">Học từng bài</a>
-<a href="./getting-started">Bắt đầu nhanh</a>
-<a href="./common-errors">Lỗi thường gặp</a>
-<a href="./mini-game">Trò chơi</a>
-<a href="./reference" aria-current="page">Tra cứu</a>
+<a class="skip-link" href="#main">Skip navigation, go to content</a>
+<nav class="mainnav" aria-label="Main navigation">
+<a class="brand" href="../" aria-label="ViScript, home"><img class="brand-icon" src="../../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
+<a href="../">Home</a>
+<a href="../playground">Run code</a>
+<a href="./tour">Learn the tour</a>
+<a href="./getting-started">Getting started</a>
+<a href="./common-errors">Common errors</a>
+<a href="./mini-game">Games</a>
+<a href="./reference" aria-current="page">Reference</a>
+<span class="lang-switch" aria-label="Language"><a href="../../guide/reference" hreflang="vi">🇻🇳 VI</a><a href="./reference" hreflang="en" aria-current="true">🇬🇧 EN</a><a href="../../ja/guide/reference" hreflang="ja">🇯🇵 JA</a><a href="../../zh/guide/reference" hreflang="zh-Hans">🇨🇳 中文</a><a href="../../ko/guide/reference" hreflang="ko">🇰🇷 한국어</a></span>
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
-<h1>Tra cứu nhanh &amp; Thư viện chuẩn</h1>
-<p class="lede">Tài liệu tra cứu này tóm lược cú pháp cốt lõi và liệt kê đầy đủ thư viện chuẩn của <strong>ViScript 0.11.0</strong> (phát hành 2026-12-18): <strong>461 hàm trên 29 module</strong> (<code>API-STD = 461</code>). Nội dung được thiết kế để tra cứu nhanh trong quá trình viết chương trình; đặc tả đầy đủ xem tại <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>.</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">Tìm hàm hoặc module</label><input id="apiFilter" type="search" placeholder="Ví dụ: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">461 hàm / 29 module</span></div>
-<section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. Tóm lược cú pháp</h2>
-<p class="note">Các đoạn mã dưới đây minh hoạ cú pháp thường dùng; có thể chạy trực tiếp trong Playground.</p>
-<h3>In và biến</h3>
-<pre class="code"><code>let name = &quot;Việt&quot;
-print(&quot;Xin chào, {name}!&quot;)
-# → Xin chào, Việt!</code></pre>
-<h3>Hàm</h3>
+<h1>Quick reference &amp; standard library</h1>
+<p class="lede">This reference summarizes core syntax and lists the complete standard library for <strong>ViScript 0.11.0</strong> (released 2026-12-18): <strong>461 functions across 29 modules</strong> (<code>API-STD = 461</code>). It is intended for quick lookup while coding; see <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a> for the full specification.</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">Search functions or modules</label><input id="apiFilter" type="search" placeholder="e.g. json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">461 functions / 29 modules</span></div>
+<section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. Syntax summary</h2>
+<p class="note">The snippets below illustrate common syntax and can be run directly in the Playground.</p>
+<h3>Printing and variables</h3>
+<pre class="code"><code>let name = &quot;friend&quot;
+print(&quot;Hello, {name}!&quot;)
+# → Hello, friend!</code></pre>
+<h3>Functions</h3>
 <pre class="code"><code>fn greet(name: str) -&gt; str:
-    &quot;Chào {name}, hẹn gặp lại!&quot;
+    &quot;Hello {name}, goodbye for now!&quot;
 
 fn square(x: int) -&gt; int:
     x * x
 
-print(greet(&quot;Minh&quot;))
+print(greet(&quot;Alex&quot;))
 print(square(7))</code></pre>
-<h3>Enum và match</h3>
+<h3>Enums and match</h3>
 <pre class="code"><code>enum Shape:
     Circle(r: float)
-    Rect(length: float, width: float)
+    Rect(width: float, height: float)
     Empty
 
 fn area(s: Shape) -&gt; float:
     match s:
         Circle(r): 3.14 * r * r
-        Rect(length, width): length * width
+        Rect(width, height): width * height
         Empty: 0.0
 
 print(area(Circle(2.0)))
 print(area(Shape.Empty))</code></pre>
-<h3>Result và <code>?</code></h3>
+<h3>Result and <code>?</code></h3>
 <pre class="code"><code>fn safe_divide(a: int, b: int) -&gt; Result[int, str]:
     if b == 0:
-        Err(&quot;không chia được cho 0&quot;)
+        Err(&quot;cannot divide by 0&quot;)
     else:
         Ok(a / b)
 
@@ -98,50 +103,50 @@ match average(10, 2):
     Ok(v): print(&quot;Ok = {v}&quot;)
     Err(e): print(&quot;Err = {e}&quot;)</code></pre>
 <h3>Type, trait, impl</h3>
-<pre class="code"><code>trait Showable:
-    fn render(self) -&gt; str
+<pre class="code"><code>trait Show2:
+    fn show(self) -&gt; str
 
 type Student:
     name: str
     score: int
 
-impl Showable for Student:
-    fn render(self) -&gt; str:
-        &quot;{self.name} được {self.score} điểm&quot;
+impl Show2 for Student:
+    fn show(self) -&gt; str:
+        &quot;{self.name} scored {self.score}&quot;
 
-let student: Student = {name: &quot;An&quot;, score: 9}
-print(student.render())</code></pre>
-<h3>Đơn vị đo trong kiểu</h3>
+let s: Student = {name: &quot;Alice&quot;, score: 9}
+print(s.show())</code></pre>
+<h3>Units in types</h3>
 <pre class="code"><code>let a = 1kb
 let b = 1kib
 print(a + b)      # 2.02kb
 print(2h + 30m)   # 2h30m</code></pre>
-<h3>Nhập bàn phím</h3>
+<h3>Keyboard input</h3>
 <pre class="code"><code>use std/io
 
 fn main():
-    io.eprint(&quot;Tên bạn là gì? &quot;)
+    io.eprint(&quot;What is your name? &quot;)
     let name = match io.read_line():
         Ok(s): s
-        Err(e): &quot;bạn&quot;
-    print(&quot;Xin chào, {name}!&quot;)
-# Trên web: gõ dữ liệu vào ô &quot;Dữ liệu đầu vào&quot; rồi Chạy.</code></pre>
-<h3>Kiểm tra và mã lỗi</h3>
-<pre class="code"><code>vis check x.vis      # in mã lỗi VSxxxx
-vis explain VS0412   # giải thích mã lỗi
-vis run x.vis        # chạy bằng VM</code></pre>
+        Err(e): &quot;friend&quot;
+    print(&quot;Hello, {name}!&quot;)
+# On the web: type data into the Input box, then Run.</code></pre>
+<h3>Checking and error codes</h3>
+<pre class="code"><code>vis check x.vis      # prints VSxxxx error codes
+vis explain VS0412   # explains an error code
+vis run x.vis        # runs on the VM</code></pre>
 </section>
-<section id="thu-vien" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. Thư viện chuẩn (29 module, 461 hàm)</h2>
-<p>Danh sách chữ ký dưới đây được sinh từ <code>agent/API-STD.txt</code> tại <code>v0.11.0</code> (<code>API-STD = 461</code> hàm / 29 module; mốc tham chiếu lịch sử: <code>v0.4.0</code> đóng băng 318 hàm). Chọn module để xem chi tiết; dùng ô lọc để tra cứu theo tên hàm/module. Quy ước và ví dụ đầy đủ xem <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> và <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. Standard library (29 modules, 461 functions)</h2>
+<p>The signatures below are generated from <code>agent/API-STD.txt</code> at <code>v0.11.0</code> (<code>API-STD = 461</code> functions / 29 modules; historical reference: <code>v0.4.0</code> froze 318 functions). Expand a module to inspect its API; use the filter to locate functions by name/module. For conventions and full examples, see the <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> and the <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">cheat sheet</a>.</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
-<summary><span>std/args</span><small>2 hàm</small></summary>
+<summary><span>std/args</span><small>2 functions</small></summary>
 <ul class="api-list">
 <li data-search="args.help (str, list[str]) -&gt; str"><code>args.help</code><span class="api-sig">(str, list[str]) -&gt; str</span></li>
 <li data-search="args.parse (list[str], list[str]) -&gt; result[json, error]"><code>args.parse</code><span class="api-sig">(list[str], list[str]) -&gt; Result[Json, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/base64" id="std-base64">
-<summary><span>std/base64</span><small>8 hàm</small></summary>
+<summary><span>std/base64</span><small>8 functions</small></summary>
 <ul class="api-list">
 <li data-search="base64.decode (str) -&gt; result[list[int], error]"><code>base64.decode</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
 <li data-search="base64.decode_bytes (str) -&gt; result[bytes, error]"><code>base64.decode_bytes</code><span class="api-sig">(str) -&gt; Result[bytes, Error]</span></li>
@@ -153,7 +158,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="base64.encode_url (list[int]) -&gt; result[str, error]"><code>base64.encode_url</code><span class="api-sig">(list[int]) -&gt; Result[str, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/bit" id="std-bit">
-<summary><span>std/bit</span><small>7 hàm</small></summary>
+<summary><span>std/bit</span><small>7 functions</small></summary>
 <ul class="api-list">
 <li data-search="bit.band (int, int) -&gt; int"><code>bit.band</code><span class="api-sig">(int, int) -&gt; int</span></li>
 <li data-search="bit.bnot (int) -&gt; int"><code>bit.bnot</code><span class="api-sig">(int) -&gt; int</span></li>
@@ -164,7 +169,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="bit.ushr (int, int) -&gt; result[int, error]"><code>bit.ushr</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/bytes" id="std-bytes">
-<summary><span>std/bytes</span><small>25 hàm</small></summary>
+<summary><span>std/bytes</span><small>25 functions</small></summary>
 <ul class="api-list">
 <li data-search="bytes.concat (bytes, bytes) -&gt; bytes"><code>bytes.concat</code><span class="api-sig">(bytes, bytes) -&gt; bytes</span></li>
 <li data-search="bytes.ends_with (bytes, bytes) -&gt; bool"><code>bytes.ends_with</code><span class="api-sig">(bytes, bytes) -&gt; bool</span></li>
@@ -193,7 +198,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="bytes.write_u64_le (bytes, int, int) -&gt; result[bytes, error]"><code>bytes.write_u64_le</code><span class="api-sig">(bytes, int, int) -&gt; Result[bytes, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/crypto" id="std-crypto">
-<summary><span>std/crypto</span><small>12 hàm</small></summary>
+<summary><span>std/crypto</span><small>12 functions</small></summary>
 <ul class="api-list">
 <li data-search="crypto.ct_eq (str, str) -&gt; bool"><code>crypto.ct_eq</code><span class="api-sig">(str, str) -&gt; bool</span></li>
 <li data-search="crypto.hex_decode (str) -&gt; result[list[int], error]"><code>crypto.hex_decode</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
@@ -209,7 +214,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="crypto.uuid_v4 () -&gt; result[str, error]"><code>crypto.uuid_v4</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/csv" id="std-csv">
-<summary><span>std/csv</span><small>9 hàm</small></summary>
+<summary><span>std/csv</span><small>9 functions</small></summary>
 <ul class="api-list">
 <li data-search="csv.column (list[list[str]], int) -&gt; result[list[str], error]"><code>csv.column</code><span class="api-sig">(list[list[str]], int) -&gt; Result[list[str], Error]</span></li>
 <li data-search="csv.column_index (list[str], str) -&gt; int?"><code>csv.column_index</code><span class="api-sig">(list[str], str) -&gt; int?</span></li>
@@ -222,7 +227,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="csv.stream (str) -&gt; result[stream[list[str]], error]"><code>csv.stream</code><span class="api-sig">(str) -&gt; Result[stream[list[str]], Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/env" id="std-env">
-<summary><span>std/env</span><small>10 hàm</small></summary>
+<summary><span>std/env</span><small>10 functions</small></summary>
 <ul class="api-list">
 <li data-search="env.arch () -&gt; str"><code>env.arch</code><span class="api-sig">() -&gt; str</span></li>
 <li data-search="env.get (str) -&gt; str?"><code>env.get</code><span class="api-sig">(str) -&gt; str?</span></li>
@@ -236,7 +241,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="env.vars () -&gt; map[str, str]"><code>env.vars</code><span class="api-sig">() -&gt; map[str, str]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/fs" id="std-fs">
-<summary><span>std/fs</span><small>35 hàm</small></summary>
+<summary><span>std/fs</span><small>35 functions</small></summary>
 <ul class="api-list">
 <li data-search="fs.append (str, str) -&gt; result[(), error]"><code>fs.append</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
 <li data-search="fs.canonicalize (str) -&gt; result[str, error]"><code>fs.canonicalize</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
@@ -275,12 +280,12 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="fs.write_raw (str, bytes) -&gt; result[(), error]"><code>fs.write_raw</code><span class="api-sig">(str, bytes) -&gt; Result[(), Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/hash" id="std-hash">
-<summary><span>std/hash</span><small>1 hàm</small></summary>
+<summary><span>std/hash</span><small>1 functions</small></summary>
 <ul class="api-list">
 <li data-search="hash.crc32 (bytes) -&gt; int"><code>hash.crc32</code><span class="api-sig">(bytes) -&gt; int</span></li>
 </ul></details>
 <details class="api-group" data-module="std/http" id="std-http">
-<summary><span>std/http</span><small>20 hàm</small></summary>
+<summary><span>std/http</span><small>20 functions</small></summary>
 <ul class="api-list">
 <li data-search="http.delete (str) -&gt; result[httpresp, error]"><code>http.delete</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get (str) -&gt; result[str, error]"><code>http.get</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
@@ -304,13 +309,13 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="http.serve_once (str, fn(httpreq) -&gt; httpresp) -&gt; result[(), error]"><code>http.serve_once</code><span class="api-sig">(str, fn(HttpReq) -&gt; HttpResp) -&gt; Result[(), Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/ini" id="std-ini">
-<summary><span>std/ini</span><small>2 hàm</small></summary>
+<summary><span>std/ini</span><small>2 functions</small></summary>
 <ul class="api-list">
 <li data-search="ini.encode (map[str, str]) -&gt; result[str, error]"><code>ini.encode</code><span class="api-sig">(map[str, str]) -&gt; Result[str, Error]</span></li>
 <li data-search="ini.parse (str) -&gt; result[map[str, str], error]"><code>ini.parse</code><span class="api-sig">(str) -&gt; Result[map[str, str], Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/io" id="std-io">
-<summary><span>std/io</span><small>5 hàm</small></summary>
+<summary><span>std/io</span><small>5 functions</small></summary>
 <ul class="api-list">
 <li data-search="io.eprint (str) -&gt; result[(), error]"><code>io.eprint</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
 <li data-search="io.eprintln (str) -&gt; result[(), error]"><code>io.eprintln</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
@@ -319,7 +324,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="io.read_stdin () -&gt; result[str, error]"><code>io.read_stdin</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/json" id="std-json">
-<summary><span>std/json</span><small>30 hàm</small></summary>
+<summary><span>std/json</span><small>30 functions</small></summary>
 <ul class="api-list">
 <li data-search="json.as_bool (json) -&gt; bool?"><code>json.as_bool</code><span class="api-sig">(Json) -&gt; bool?</span></li>
 <li data-search="json.as_float (json) -&gt; float?"><code>json.as_float</code><span class="api-sig">(Json) -&gt; float?</span></li>
@@ -353,7 +358,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="json.set_pointer (json, str, json) -&gt; result[json, error]"><code>json.set_pointer</code><span class="api-sig">(Json, str, Json) -&gt; Result[Json, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/list" id="std-list">
-<summary><span>std/list</span><small>55 hàm</small></summary>
+<summary><span>std/list</span><small>55 functions</small></summary>
 <ul class="api-list">
 <li data-search="list.all (list[t], fn(t) -&gt; bool) -&gt; bool"><code>list.all</code><span class="api-sig">(list[T], fn(T) -&gt; bool) -&gt; bool</span></li>
 <li data-search="list.any (list[t], fn(t) -&gt; bool) -&gt; bool"><code>list.any</code><span class="api-sig">(list[T], fn(T) -&gt; bool) -&gt; bool</span></li>
@@ -412,7 +417,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="list.zip (list[t], list[t]) -&gt; list[list[t]]"><code>list.zip</code><span class="api-sig">(list[T], list[T]) -&gt; list[list[T]]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/log" id="std-log">
-<summary><span>std/log</span><small>5 hàm</small></summary>
+<summary><span>std/log</span><small>5 functions</small></summary>
 <ul class="api-list">
 <li data-search="log.debug (str) -&gt; result[(), error]"><code>log.debug</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
 <li data-search="log.error (str) -&gt; result[(), error]"><code>log.error</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
@@ -421,7 +426,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="log.with_fields (str, str, map[str, str]) -&gt; result[(), error]"><code>log.with_fields</code><span class="api-sig">(str, str, map[str, str]) -&gt; Result[(), Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/map" id="std-map">
-<summary><span>std/map</span><small>14 hàm</small></summary>
+<summary><span>std/map</span><small>14 functions</small></summary>
 <ul class="api-list">
 <li data-search="map.contains_key (map[k, v], k) -&gt; bool"><code>map.contains_key</code><span class="api-sig">(map[K, V], K) -&gt; bool</span></li>
 <li data-search="map.filter (map[t, k], fn(k, v) -&gt; bool) -&gt; map[t, k]"><code>map.filter</code><span class="api-sig">(map[T, K], fn(K, V) -&gt; bool) -&gt; map[T, K]</span></li>
@@ -439,7 +444,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="map.values_sorted (map[k, v]) -&gt; list[v]"><code>map.values_sorted</code><span class="api-sig">(map[K, V]) -&gt; list[V]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/math" id="std-math">
-<summary><span>std/math</span><small>44 hàm</small></summary>
+<summary><span>std/math</span><small>44 functions</small></summary>
 <ul class="api-list">
 <li data-search="math.abs (float) -&gt; float"><code>math.abs</code><span class="api-sig">(float) -&gt; float</span></li>
 <li data-search="math.abs_int (int) -&gt; int"><code>math.abs_int</code><span class="api-sig">(int) -&gt; int</span></li>
@@ -487,7 +492,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="math.trunc (float) -&gt; float"><code>math.trunc</code><span class="api-sig">(float) -&gt; float</span></li>
 </ul></details>
 <details class="api-group" data-module="std/net" id="std-net">
-<summary><span>std/net</span><small>10 hàm</small></summary>
+<summary><span>std/net</span><small>10 functions</small></summary>
 <ul class="api-list">
 <li data-search="net.accept (str) -&gt; result[str, error]"><code>net.accept</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
 <li data-search="net.accept_timeout (str, int) -&gt; result[str, error]"><code>net.accept_timeout</code><span class="api-sig">(str, int) -&gt; Result[str, Error]</span></li>
@@ -501,7 +506,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="net.write (str, str) -&gt; result[(), error]"><code>net.write</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/path" id="std-path">
-<summary><span>std/path</span><small>16 hàm</small></summary>
+<summary><span>std/path</span><small>16 functions</small></summary>
 <ul class="api-list">
 <li data-search="path.ancestors (str) -&gt; list[str]"><code>path.ancestors</code><span class="api-sig">(str) -&gt; list[str]</span></li>
 <li data-search="path.basename (str) -&gt; str"><code>path.basename</code><span class="api-sig">(str) -&gt; str</span></li>
@@ -521,7 +526,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="path.with_stem (str, str) -&gt; str"><code>path.with_stem</code><span class="api-sig">(str, str) -&gt; str</span></li>
 </ul></details>
 <details class="api-group" data-module="std/proc" id="std-proc">
-<summary><span>std/proc</span><small>8 hàm</small></summary>
+<summary><span>std/proc</span><small>8 functions</small></summary>
 <ul class="api-list">
 <li data-search="proc.exit (int) -&gt; never"><code>proc.exit</code><span class="api-sig">(int) -&gt; never</span></li>
 <li data-search="proc.pid () -&gt; int"><code>proc.pid</code><span class="api-sig">() -&gt; int</span></li>
@@ -533,7 +538,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="proc.spawn_with (str, list[str], str, int, int, str) -&gt; result[stream[str], error]"><code>proc.spawn_with</code><span class="api-sig">(str, list[str], str, int, int, str) -&gt; Result[stream[str], Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/rand" id="std-rand">
-<summary><span>std/rand</span><small>8 hàm</small></summary>
+<summary><span>std/rand</span><small>8 functions</small></summary>
 <ul class="api-list">
 <li data-search="rand.bool () -&gt; bool"><code>rand.bool</code><span class="api-sig">() -&gt; bool</span></li>
 <li data-search="rand.bytes (int) -&gt; list[int]"><code>rand.bytes</code><span class="api-sig">(int) -&gt; list[int]</span></li>
@@ -545,7 +550,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="rand.uuid () -&gt; str"><code>rand.uuid</code><span class="api-sig">() -&gt; str</span></li>
 </ul></details>
 <details class="api-group" data-module="std/regex" id="std-regex">
-<summary><span>std/regex</span><small>11 hàm</small></summary>
+<summary><span>std/regex</span><small>11 functions</small></summary>
 <ul class="api-list">
 <li data-search="regex.captures (str, str) -&gt; result[list[str?], error]"><code>regex.captures</code><span class="api-sig">(str, str) -&gt; Result[list[str?], Error]</span></li>
 <li data-search="regex.captures_all (str, str) -&gt; result[list[list[str?]], error]"><code>regex.captures_all</code><span class="api-sig">(str, str) -&gt; Result[list[list[str?]], Error]</span></li>
@@ -560,13 +565,13 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="regex.split (str, str) -&gt; result[list[str], error]"><code>regex.split</code><span class="api-sig">(str, str) -&gt; Result[list[str], Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/semver" id="std-semver">
-<summary><span>std/semver</span><small>2 hàm</small></summary>
+<summary><span>std/semver</span><small>2 functions</small></summary>
 <ul class="api-list">
 <li data-search="semver.compare (str, str) -&gt; result[int, error]"><code>semver.compare</code><span class="api-sig">(str, str) -&gt; Result[int, Error]</span></li>
 <li data-search="semver.is_valid (str) -&gt; bool"><code>semver.is_valid</code><span class="api-sig">(str) -&gt; bool</span></li>
 </ul></details>
 <details class="api-group" data-module="std/sqlite" id="std-sqlite">
-<summary><span>std/sqlite</span><small>35 hàm</small></summary>
+<summary><span>std/sqlite</span><small>35 functions</small></summary>
 <ul class="api-list">
 <li data-search="sqlite.application_id (str) -&gt; result[int, error]"><code>sqlite.application_id</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
 <li data-search="sqlite.as_bool (sqlvalue) -&gt; bool?"><code>sqlite.as_bool</code><span class="api-sig">(SqlValue) -&gt; bool?</span></li>
@@ -605,7 +610,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="sqlite.user_version (str) -&gt; result[int, error]"><code>sqlite.user_version</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/str" id="std-str">
-<summary><span>std/str</span><small>61 hàm</small></summary>
+<summary><span>std/str</span><small>61 functions</small></summary>
 <ul class="api-list">
 <li data-search="str.byte_len (str) -&gt; int"><code>str.byte_len</code><span class="api-sig">(str) -&gt; int</span></li>
 <li data-search="str.center (str, int, str) -&gt; str"><code>str.center</code><span class="api-sig">(str, int, str) -&gt; str</span></li>
@@ -670,7 +675,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="str.upper (str) -&gt; str"><code>str.upper</code><span class="api-sig">(str) -&gt; str</span></li>
 </ul></details>
 <details class="api-group" data-module="std/term" id="std-term">
-<summary><span>std/term</span><small>4 hàm</small></summary>
+<summary><span>std/term</span><small>4 functions</small></summary>
 <ul class="api-list">
 <li data-search="term.paint (str, str) -&gt; result[str, error]"><code>term.paint</code><span class="api-sig">(str, str) -&gt; Result[str, Error]</span></li>
 <li data-search="term.supports_color () -&gt; bool"><code>term.supports_color</code><span class="api-sig">() -&gt; bool</span></li>
@@ -678,7 +683,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="term.width (str) -&gt; int"><code>term.width</code><span class="api-sig">(str) -&gt; int</span></li>
 </ul></details>
 <details class="api-group" data-module="std/time" id="std-time">
-<summary><span>std/time</span><small>14 hàm</small></summary>
+<summary><span>std/time</span><small>14 functions</small></summary>
 <ul class="api-list">
 <li data-search="time.add_days (int, int) -&gt; result[int, error]"><code>time.add_days</code><span class="api-sig">(int, int) -&gt; Result[int, Error]</span></li>
 <li data-search="time.format (int, str) -&gt; result[str, error]"><code>time.format</code><span class="api-sig">(int, str) -&gt; Result[str, Error]</span></li>
@@ -696,13 +701,13 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="time.weekday (int) -&gt; int"><code>time.weekday</code><span class="api-sig">(int) -&gt; int</span></li>
 </ul></details>
 <details class="api-group" data-module="std/toml" id="std-toml">
-<summary><span>std/toml</span><small>2 hàm</small></summary>
+<summary><span>std/toml</span><small>2 functions</small></summary>
 <ul class="api-list">
 <li data-search="toml.decode (str) -&gt; result[json, error]"><code>toml.decode</code><span class="api-sig">(str) -&gt; Result[Json, Error]</span></li>
 <li data-search="toml.encode (json) -&gt; result[str, error]"><code>toml.encode</code><span class="api-sig">(Json) -&gt; Result[str, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/url" id="std-url">
-<summary><span>std/url</span><small>6 hàm</small></summary>
+<summary><span>std/url</span><small>6 functions</small></summary>
 <ul class="api-list">
 <li data-search="url.build_query (map[str, str]) -&gt; str"><code>url.build_query</code><span class="api-sig">(map[str, str]) -&gt; str</span></li>
 <li data-search="url.decode (str) -&gt; result[str, error]"><code>url.decode</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
@@ -712,7 +717,7 @@ vis run x.vis        # chạy bằng VM</code></pre>
 <li data-search="url.parse_query (str) -&gt; map[str, str]"><code>url.parse_query</code><span class="api-sig">(str) -&gt; map[str, str]</span></li>
 </ul></details>
 </div></section>
-<footer class="guide-foot"><a href="./tour">Học từng bài</a> · <a href="../playground">Chạy code</a> · <a href="./common-errors">Lỗi thường gặp</a> · <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+<footer class="guide-foot"><a href="./tour">Learn the tour</a> · <a href="../playground">Run code</a> · <a href="./common-errors">Common errors</a> · <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
 </main>
 <script type="module" src="../../guide/reference.js"></script>
 </body>

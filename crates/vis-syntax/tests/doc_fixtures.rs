@@ -103,15 +103,10 @@ fn fixture_tai_lieu_dung_22_khoi_vis() {
         // test này giữ bất biến 22 khối của `ViScript-thiet-ke.md` (VD-36).
         // **ST-1232 (VD-929)**: đợt viết lại tài liệu sau v0.8.0 chuyển 6 khối ví dụ
         // `docs/xu-ly-tu-python.md` sang ```vis; các khối này do `doc-examples` kiểm
-        // (BLOCK_COUNT), không thuộc bất biến 22 khối của tài liệu thiết kế.
-        // **ST-1278 (VD-940)**: bộ lõi tiếng Anh lên thẳng `docs/` (0.11.0): `docs/tour.md`
-        // (8 khối) + `docs/stdlib-overview.md` (3 khối) cũng do `doc-examples` kiểm.
+        // (BLOCK_COUNT=37), không thuộc bất biến 22 khối của tài liệu thiết kế.
         if matches!(
             f.file_name().and_then(|n| n.to_str()),
-            Some("SPEC.md")
-                | Some("xu-ly-tu-python.md")
-                | Some("tour.md")
-                | Some("stdlib-overview.md")
+            Some("SPEC.md") | Some("xu-ly-tu-python.md")
         ) {
             continue;
         }

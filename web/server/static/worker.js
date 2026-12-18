@@ -94,7 +94,7 @@ self.onmessage = async (ev) => {
       if (new TextEncoder().encode(inputText).length > 65536) {
         const e = new Error("input exceeds 64 KiB"); e.code = "inputTooLarge"; throw e;
       }
-      const diagLang = ["en", "vi", "ja", "zh", "ko"].includes(msg.lang) ? msg.lang : "en";
+      const diagLang = ["vi", "en", "ja", "zh", "ko"].includes(msg.lang) ? msg.lang : "vi";
       const wasi = new WASI(
         msg.engine === "vm" ? ["vis-wasm-run", "--stdin"] : ["vis-wasm-run", "--interp", "--stdin"],
         [...(inputText ? [`VIS_INPUT=${inputText}`] : []), `VIS_LANG=${diagLang}`],

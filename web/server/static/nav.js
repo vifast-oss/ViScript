@@ -23,7 +23,7 @@
   const existingSwitch = nav.querySelector(".lang-switch");
   if (existingSwitch) panel.append(existingSwitch);
 
-  const pageLang = (document.documentElement.lang || "en").split("-")[0].toLowerCase();
+  const pageLang = (document.documentElement.lang || "vi").split("-")[0].toLowerCase();
 
   const toggle = document.createElement("button");
   toggle.type = "button";
@@ -37,7 +37,7 @@
     zh: ["打开菜单", "关闭菜单"],
     ko: ["메뉴 열기", "메뉴 닫기"],
   };
-  const menuLabel = (open) => (menuLabels[pageLang] || menuLabels.en)[open ? 1 : 0];
+  const menuLabel = (open) => (menuLabels[pageLang] || menuLabels.vi)[open ? 1 : 0];
   toggle.setAttribute("aria-label", menuLabel(false));
   toggle.innerHTML =
     '<svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +

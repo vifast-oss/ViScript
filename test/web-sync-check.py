@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Kiểm đồng bộ nội dung web tĩnh 5 ngữ (English mặc định, /vi/ là bản tiếng Việt).
+"""Kiểm đồng bộ nội dung web tĩnh 5 ngữ (tiếng Việt mặc định tại `/`, bản dịch `/en/ /ja/ /zh/ /ko/`).
 
 Sau 0.11.0, nội dung trang nằm trực tiếp trong HTML tĩnh (đã bỏ pipeline Markdown
 runtime trùng lặp `lib/content.vis` + `lib/markdown.vis` + `content/<lang>/guide/*.md`).
@@ -22,7 +22,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 STATIC = REPO / "web/server/static"
-LANGS = ("en", "vi", "ja", "zh", "ko")
+LANGS = ("vi", "en", "ja", "zh", "ko")
 SLUGS = ("tour", "getting-started", "common-errors", "mini-game", "reference")
 
 FRAG_RE = re.compile(
@@ -37,7 +37,7 @@ def norm(s: str) -> str:
 
 
 def page(lang: str, slug: str) -> Path:
-    base = STATIC if lang == "en" else STATIC / lang
+    base = STATIC if lang == "vi" else STATIC / lang
     return base / "guide" / f"{slug}.html"
 
 
@@ -66,8 +66,6 @@ def main() -> int:
             frags = len(FRAG_RE.findall(text))
             if frags:
                 problems.append(f"{lang}/{slug}: {frags} mảnh danh sách vỡ trong HTML tĩnh")
-            if lang == "en" and f'hreflang="en"' not in text:
-                problems.append(f"en/{slug}: thiếu hreflang en")
 
     for lang in LANGS:
         for slug in ("tour", "getting-started"):
@@ -77,7 +75,7 @@ def main() -> int:
             elif len(set(vals)) != 1:
                 problems.append(f"{lang}/{slug}: bộ ba meta description lệch nhau")
 
-    tour_html = page("en", "tour").read_text(encoding="utf-8")
+    tour_html = page("vi", "tour").read_text(encoding="utf-8")
     tour_ids = re.findall(r'class="pg-embed" data-lesson="([^"]+)"', tour_html)
     if len(tour_ids) != len(set(tour_ids)):
         problems.append("en/tour.html: lặp data-lesson")
@@ -102,7 +100,7 @@ def main() -> int:
             if f'hreflang="vi"' not in t or f'hreflang="en"' not in t:
                 problems.append(f"{lang}/{slug}: thiếu hreflang vi/en")
 
-    for hp in (STATIC / "index.html", STATIC / "vi/index.html"):
+    for hp in (STATIC / "index.html", STATIC / "en/index.html"):
         t = hp.read_text(encoding="utf-8")
         if "<items" in t or "</items>" in t:
             problems.append(f"{hp.relative_to(REPO)}: còn thẻ lạ <items> thay vì <dl>")
@@ -178,7 +176,7 @@ def main() -> int:
             print(f"not ok - {p}", file=sys.stderr)
         print(f"# web-sync: {len(problems)} vấn đề", file=sys.stderr)
         return 1
-    print("# web-sync: HTML/meta/danh-sách/id/liên kết đồng bộ ở cả 5 ngữ (English mặc định, /vi/)")
+    print("# web-sync: HTML/meta/danh-sách/id/liên kết đồng bộ ở cả 5 ngữ (tiếng Việt mặc định)")
     print(f"# web-sync: reference 5 ngữ khớp API-STD ({len(api)} hàm)")
     return 0
 

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Getting started on the web - ViScript</title>
+<meta name="description" content="Start ViScript right in your browser: run your first program, add a small function, and fix your first errors — no install needed.">
+<link rel="canonical" href="https://viscript.vifast.org/en/guide/getting-started">
+<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/getting-started">
+<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/getting-started">
+<link rel="alternate" hreflang="ja" href="https://viscript.vifast.org/ja/guide/getting-started">
+<link rel="alternate" hreflang="zh-Hans" href="https://viscript.vifast.org/zh/guide/getting-started">
+<link rel="alternate" hreflang="ko" href="https://viscript.vifast.org/ko/guide/getting-started">
+<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/en/guide/getting-started">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ViScript">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:url" content="https://viscript.vifast.org/en/guide/getting-started">
+<meta property="og:title" content="Getting started with ViScript">
+<meta property="og:description" content="Start ViScript right in your browser: run your first program, add a small function, and fix your first errors — no install needed.">
+<meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ViScript - run code in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Getting started with ViScript">
+<meta name="twitter:description" content="Start ViScript right in your browser: run your first program, add a small function, and fix your first errors — no install needed.">
+<meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
+<link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="../../brand/viscript-icon-192.png">
+<link rel="apple-touch-icon" href="../../brand/viscript-icon-192.png">
+<link rel="manifest" href="../../brand/site.webmanifest">
+<meta name="theme-color" content="#C0392B">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script src="../../lang-detect.js"></script>
+<script src="../../nav.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip navigation, go to content</a>
+<nav class="mainnav" aria-label="Main navigation">
+<a class="brand" href="../" aria-label="ViScript, home"><img class="brand-icon" src="../../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
+<a href="../">Home</a>
+<a href="../playground">Run code</a>
+<a href="./tour">Learn the tour</a>
+<a href="./getting-started" aria-current="page">Getting started</a>
+<a href="./common-errors">Common errors</a>
+<a href="./mini-game">Games</a>
+<a href="./reference">Reference</a>
+<span class="lang-switch" aria-label="Language"><a href="../../guide/getting-started" hreflang="vi">🇻🇳 VI</a><a href="./getting-started" hreflang="en" aria-current="true">🇬🇧 EN</a><a href="../../ja/guide/getting-started" hreflang="ja">🇯🇵 JA</a><a href="../../zh/guide/getting-started" hreflang="zh-Hans">🇨🇳 中文</a><a href="../../ko/guide/getting-started" hreflang="ko">🇰🇷 한국어</a></span>
+<a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+</nav>
+<main id="main" class="guide" tabindex="-1">
+<h1>Getting started on the web</h1>
+<p><strong>Objective.</strong> This guide presents a minimal, verifiable procedure for executing ViScript programs in a browser-based environment. It is intended as an entry point for readers who wish to observe language behavior before installing a local toolchain.</p>
+<p><strong>Scope.</strong> The examples on this page execute locally in your browser. No installation is required, and program source code is not transmitted to a server.</p>
+
+<p class="section-lead"><strong>1. Prerequisites</strong></p>
+<ul>
+<li>A current web browser is sufficient.</li>
+<li>No local installation, account, or project configuration is required for the exercises on this page.</li>
+</ul>
+
+<h2>1. Your first program (30 seconds)</h2>
+<p>Inspect the program below, then activate the <strong>▶</strong> control inside the embedded editor to execute it.</p>
+<div class="pg-embed" data-title="Try it right here"><template class="pg-source">let name = "ViScript"
+print("Hello, {name}!")
+</template></div>
+<p><strong>Observed result</strong> (in the <strong>stdout</strong> pane):</p>
+<pre class="code"><code>Hello, ViScript!</code></pre>
+<p><strong>Notes.</strong></p>
+<ul>
+<li><code>{name}</code> inside a string literal denotes interpolation: the value of <code>name</code> is inserted at that position. No format prefix (such as Python's <code>f</code>) is required.</li>
+<li><code>print(...)</code> writes one line to standard output. When multiple arguments are supplied, they are printed as space-separated values (for example, <code>print(&quot;n=&quot;, 42)</code>).</li>
+</ul>
+<p><strong>Verification step.</strong> Modify the value assigned to <code>name</code> and execute the program again to confirm that the output changes accordingly.</p>
+<blockquote><p>This page contains short, self-contained examples. For line-by-line interaction with state preserved between inputs, use the <a href="../playground#repl">REPL at the bottom of the playground</a> (the web counterpart of <code>vis repl</code>). For editing and running a complete program, use the editor on the <a href="../playground">playground</a> page.</p></blockquote>
+
+<h2>2. Add a small function</h2>
+<p>In ViScript, the final expression in a function body determines the returned value; an explicit <code>return</code> statement is not required in this form.</p>
+<div class="pg-embed" data-title="Your first function"><template class="pg-source">fn square(x: int) -> int:
+    x * x
+
+print(square(7))
+</template></div>
+<p><strong>Observed result:</strong></p>
+<pre class="code"><code>49</code></pre>
+<p>For a structured sequence of exercises, continue with the <a href="./tour">tour</a>. It provides 23 lessons that run in the browser, progressing from an initial <code>print</code> statement to later topics, including <code>dyn Trait</code> and channels.</p>
+
+<h2>3. Reading run output</h2>
+<p>The playground reports execution results in three panes:</p>
+<table><thead><tr><th>Pane</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>stdout</strong></td><td>Output produced by <code>print</code></td></tr><tr><td><strong>stderr / diagnostics</strong></td><td>Syntax, type, or runtime errors, typically in the form <code>line X, column Y: error VSxxxx: …</code></td></tr><tr><td><strong>exit</strong></td><td>The program exit code, together with execution time</td></tr></tbody></table>
+<p>Common exit codes:</p>
+<table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>0</code></td><td>Execution completed successfully</td></tr><tr><td><code>1</code></td><td><code>main</code> returned <code>Result.Err</code> (an expected error reported by the program)</td></tr><tr><td><code>2</code></td><td>A syntax/type error occurred before execution, or the program requested a capability not available in the web build (<code>VS0604</code>)</td></tr><tr><td><code>101</code></td><td>Runtime trap: failed <code>assert</code>, division by zero, out-of-range index, <code>i64</code> overflow, or exceeded execution budget</td></tr></tbody></table>
+<p>For the complete table and remediation guidance, see <a href="./common-errors">Common errors</a>.</p>
+
+<h2>4. Web limitations - no surprises</h2>
+<p>The browser-based runtime is intentionally reduced for learning and inspection. The following constraints apply:</p>
+<ul>
+<li><strong>No file system, network, external process, or database access.</strong> APIs such as <code>std/fs</code>, <code>std/net</code>, <code>std/proc</code>, and <code>std/sqlite</code> are unavailable and are typically rejected with <code>VS0604</code>. Tour and guide examples operate on in-memory data.</li>
+<li><strong>Embedded examples do not accept command-line arguments.</strong> The source shown in an embedded widget is the program passed to the runtime; tour/guide embeds do not provide an <code>args</code> field. The full <a href="../playground">playground</a> provides a <code>stdin</code> input box.</li>
+<li><strong>Each execution is time-limited.</strong> The default limit is 10 seconds. An infinite loop is terminated and the worker is recreated; revise the termination condition and execute again.</li>
+<li><strong>Output is bounded.</strong> Each output stream (stdout/stderr) displays at most the first 256 KiB. When this limit is exceeded, the page marks the output as truncated.</li>
+<li><strong>Diagnostics may be reported in batches.</strong> The parser performs per-statement recovery, allowing multiple independent errors to be reported in a single run. Correct the reported issues and execute again to determine whether further diagnostics remain.</li>
+</ul>
+<p>To execute local files, use the full standard library, or create a project, install <code>visup</code> on a supported machine by following the project documentation. Machine-specific setup is intentionally outside the scope of this web guide.</p>
+
+<h2>5. Keep learning</h2>
+<ul>
+<li><a href="./tour"><strong>Tour</strong></a>: 23 ordered lessons, each executable with a single action.</li>
+<li><a href="./reference"><strong>Reference</strong></a>: a concise syntax reference for use while writing code.</li>
+<li><a href="./common-errors"><strong>Common errors</strong></a>: exit-code summary and fixes for frequent errors.</li>
+</ul>
+<hr>
+</main>
+<script type="module" src="../../playground.js"></script>
+</body>
+</html>

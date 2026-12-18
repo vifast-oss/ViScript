@@ -386,7 +386,7 @@ const pgLangSel = document.getElementById("pgLang");
 if (pgLangSel) {
   pgLangSel.value = diagLang;
   pgLangSel.addEventListener("change", () => {
-    diagLang = LANGS.includes(pgLangSel.value) ? pgLangSel.value : "en";
+    diagLang = LANGS.includes(pgLangSel.value) ? pgLangSel.value : "vi";
     window.__pgLang = diagLang;
     setStatus(t("ready"), "ready");
   });
