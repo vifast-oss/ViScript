@@ -306,9 +306,12 @@ rỗng/null như bảng.
   **200**, theo thứ tự nguồn. Chỉ sinh cho `let`/`var` tên đơn **không ghi nhãn kiểu** (và tham số
   lambda suy được kiểu); `label` là `": " + kiểu`; bỏ qua khai báo có `: T`, pattern giã, `var self`,
   hoặc kiểu không chắc.
-- **`textDocument/foldingRange`**: `FoldingRange[]` dạng `{startLine, endLine}` (0-based) cho khai báo
-  nhiều dòng (fn/type/enum/trait và trường/variant lồng), tối đa **500**; `endLine` là dòng cuối thực
-  sự có nội dung (span kết thúc ở đầu dòng kế thì lùi một dòng).
+- **`textDocument/foldingRange`**: `FoldingRange[]` dạng `{startLine, endLine, kind?}` (0-based) cho
+  khai báo nhiều dòng (fn/type/enum/trait và trường/variant lồng) và cụm **≥ 2 dòng chú thích
+  `#`/`##` đứng riêng liên tiếp** (`kind: "comment"`; `ST-1324`/`VD-963`; `#` nằm trong chuỗi nhiều
+  dòng không tính, dòng lẻ hoặc có dòng trống/dòng mã xen giữa không gộp), tối đa **500**, sắp theo
+  `(startLine, endLine, kind)`; `endLine` của khai báo là dòng cuối thực sự có nội dung (span kết
+  thúc ở đầu dòng kế thì lùi một dòng).
 
 ### 5.5. Code action và định dạng
 

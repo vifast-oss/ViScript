@@ -323,3 +323,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1721 hàng QUEUE)/`gen_decisions_index --check` (951 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5l. Sóng bổ sung `0.12-14` (`VD-963`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1324` | LSP `foldingRange` gộp cụm chú thích `#`/`##` liên tiếp | **DONE `181efaf22`**: `gom_chu_thich` bằng lexer, `kind: "comment"`, sắp + trần 500; test `lsp_folding_range_khoi_chu_thich` PASS; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

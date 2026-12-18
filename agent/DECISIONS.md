@@ -13495,3 +13495,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: `st1321`/`st1322` `cli_it` 2/2 PASS; `workspace_symbol` 7/7 PASS (gồm test mới `workspace_symbol_query_khong_phan_biet_hoa_thuong_va_nhieu_tu`); cổng cuối chạy sau `[ST-00]`.
 
+### VD-963 — Sóng bổ sung `0.12-14`: LSP `foldingRange` gộp cụm chú thích liên tiếp (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-962`.
+- **Quyết định**: thêm `ST-1324` — `textDocument/foldingRange` thêm vùng gộp cho cụm **≥ 2 dòng chú thích `#`/`##` đứng riêng liên tiếp** (kể cả sau thụt lề; dùng lexer nên bỏ qua `#` trong chuỗi nhiều dòng), mỗi vùng có `{startLine, endLine, kind: "comment"}`; dòng lẻ/dòng trống/dòng mã xen giữa không gộp; sắp theo `(startLine, endLine, kind)` và trần tổng 500; giữ nguyên dạng `{startLine, endLine}` cũ cho khai báo.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_folding_range_khoi_chu_thich` + `lsp_folding_range_hai_ham` PASS; cổng cuối chạy sau `[ST-00]`.
+
