@@ -170,6 +170,7 @@ Sau khi 8 task mã `0.12.0` đã DONE và fuzz/soak đạt, Agent 0 chốt thêm
 | `ST-1300` | Method sugar trên `path`: `p.basename()`, `p.dirname()`, `p.ext()`, `p.stem()`, `p.normalize()`, `p.is_absolute()`, `p.is_relative()`, `p.join(...)`, `p.relative(...)`, `p.strip_prefix(...)`, `p.with_extension(...)`… ⇒ `std/path.*` qua R5c, kiểm `PathLike` đối số phụ | **DONE `097e6f490`**: parity interp/VM; `p.show()`/`str` method cũ không đổi; `lang_it` 794/794; docs + gate; API-STD 461/29 |
 | `ST-1301` | LSP hỗ trợ method sugar `path`: completion `p.` + hover `path.*` | DONE `273949819`: `phuong_loi` receiver `path`, test LSP PASS |
 | `ST-1302` | `PathLike` cho `csv.stream`/`json.decode_lines_stream` | DONE `7c9e378f7`: registry + `stream_io` dùng `duong`, test parity PASS; API/reference/docs đồng bộ |
+| `ST-1303` | Harness cổng test `http_server`: tránh ephemeral, lock + bind check | DONE `fa8586fd8`: `cong_tu_do` dải 12000..27999; `net_pkg_it` 214/214 song song 2 lần; gate final PASS |
 
 Nguyên tắc: không đụng các mục `Không làm` ở §4; commit tách `[ST-###]`/`[ST-00]`; kiểm thật trước khi DONE.
 
