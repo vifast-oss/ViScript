@@ -22,10 +22,10 @@
 
 use std: bytes, crypto, env, fs, http, io, list, map, sqlite, str, time, url
 from ./lib/db use mo
-from ./lib/i18n use tai_i18n, tai_ngon_ngu
+from ./lib/i18n use ngon_ngu_trang, tai_client_ngon_ngu, tai_i18n, tai_ngon_ngu
 from ./lib/content use co_huong_dan_lang, la_huong_dan
 from ./lib/headers use bao_mat
-from ./lib/util use admin_trang_thai, chuan_hoa_duong, client_ip, co_the_chuyen_ngon_ngu, cookie_gia_tri, duong_dich, hdr, kieu_noi_dung, la_nhi_phan, la_tap_tin, la_thu_muc, next_an_toan, phan_tich_form, tz_tu_cookie
+from ./lib/util use admin_trang_thai, chuan_hoa_duong, client_ip, co_the_chuyen_ngon_ngu, cookie_gia_tri, duong_dich, hdr, kieu_noi_dung, la_che_do_server, la_nhi_phan, la_tap_tin, la_thu_muc, next_an_toan, phan_tich_form, ten_tz_tu_cookie, tz_tu_cookie
 from ./lib/tracking use doan_ngon_ngu, ghi_luot
 from ./lib/auth use PORTAL_CSS, cookie_phien, ghi_lan_login, gioi_han_login, phien_hop_le, trang_login
 from ./lib/admin use csv_export, csv_stats, trang_admin
@@ -51,6 +51,7 @@ fn main():
     let (ma_ssr, ids_ssr) = tai_ma(static_dir)
     let i18n_ssr = tai_i18n(static_dir)
     let (langs_ssr, mac_dinh_ssr, meta_ssr) = tai_ngon_ngu(static_dir)
+    let lang_json_ssr = tai_client_ngon_ngu(static_dir)
     var ssr_cache: map[str, str] = {}
     io.eprintln("viscript-web: SSR " + str(ids_ssr.len()) + " bài, " + str(ma_ssr.len()) + " biến thể code, " + str(langs_ssr.len()) + " ngôn ngữ, docs " + docs_dir)
 
@@ -62,12 +63,14 @@ fn main():
         if la_huong_dan(docs_dir, p, langs_ssr, mac_dinh_ssr):
             match map.get(ssr_cache, p):
                 Some(html):
-                    return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
+                    let lang_p = ngon_ngu_trang(p, langs_ssr, mac_dinh_ssr)
+                    return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Content-Language": lang_p, "Cache-Control": "no-cache"}, html)
                 None:
-                    match render_huong_dan(static_dir, docs_dir, p, ma_ssr, ids_ssr, i18n_ssr, langs_ssr, mac_dinh_ssr, meta_ssr):
+                    match render_huong_dan(static_dir, docs_dir, p, ma_ssr, ids_ssr, i18n_ssr, langs_ssr, mac_dinh_ssr, meta_ssr, lang_json_ssr):
                         Ok(html):
                             ssr_cache = map.insert(ssr_cache, p, html)
-                            return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
+                            let lang_p = ngon_ngu_trang(p, langs_ssr, mac_dinh_ssr)
+                            return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Content-Language": lang_p, "Cache-Control": "no-cache"}, html)
                         Err(e):
                             return http.resp(500, {"Content-Type": "text/plain; charset=utf-8"}, "lỗi render guide: " + e.message)
         var duong: str = static_dir + p
@@ -102,12 +105,14 @@ fn main():
             # SSR động: trả HTML đã chèn code tour + JSON-LD; cache theo URL trong phiên.
             match map.get(ssr_cache, p):
                 Some(html):
-                    return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
+                    let lang_p = ngon_ngu_trang(p, langs_ssr, mac_dinh_ssr)
+                    return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Content-Language": lang_p, "Cache-Control": "no-cache"}, html)
                 None:
-                    match render_trang(duong, p, ma_ssr, ids_ssr, i18n_ssr, langs_ssr, mac_dinh_ssr):
+                    match render_trang(duong, p, ma_ssr, ids_ssr, i18n_ssr, langs_ssr, mac_dinh_ssr, lang_json_ssr):
                         Ok(html):
                             ssr_cache = map.insert(ssr_cache, p, html)
-                            return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
+                            let lang_p = ngon_ngu_trang(p, langs_ssr, mac_dinh_ssr)
+                            return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Content-Language": lang_p, "Cache-Control": "no-cache"}, html)
                         Err(e):
                             return http.resp(500, {"Content-Type": "text/plain; charset=utf-8"}, "lỗi SSR: " + e.message)
         match fs.read(duong):
@@ -155,9 +160,31 @@ fn main():
                 let nxt = "/admin"
                 dap = http.resp(303, {"Location": "/login?next=" + nxt}, "")
             elif p == "/admin":
-                let tz_phut = tz_tu_cookie(hdr(hs, "cookie"), tz_mac_dinh_phut)
-                dap = http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"},
-                                trang_admin(db, site, tz_phut))
+                let ck = hdr(hs, "cookie")
+                let raw_tz = cookie_gia_tri(ck, "vis-tz")
+                let so_tz = str.parse_int_or(raw_tz, -9999)
+                var tz_phut = tz_tu_cookie(ck, tz_mac_dinh_phut)
+                var nguon_tz = "server"
+                if raw_tz == "server":
+                    nguon_tz = "server"
+                elif raw_tz != "" and so_tz >= -720 and so_tz <= 840:
+                    nguon_tz = "browser"
+                let ten_tz = if nguon_tz == "browser": ten_tz_tu_cookie(ck) else: ""
+                let secure = if hdr(hs, "x-forwarded-proto") == "https": "; Secure" else: ""
+                match map.get(q, "tz"):
+                    Some(v):
+                        if v == "server":
+                            dap = http.resp(303, {"Location": "/admin",
+                                "Set-Cookie": "vis-tz=server; Path=/; Max-Age=31536000; SameSite=Lax" + secure}, "")
+                        elif v == "auto":
+                            dap = http.resp(303, {"Location": "/admin",
+                                "Set-Cookie": "vis-tz=; Path=/; Max-Age=0; SameSite=Lax" + secure}, "")
+                        else:
+                            dap = http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"},
+                                            trang_admin(db, site, tz_phut, ten_tz, nguon_tz))
+                    None:
+                        dap = http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"},
+                                        trang_admin(db, site, tz_phut, ten_tz, nguon_tz))
             elif p == "/admin/stats.csv":
                 let tz_phut = tz_tu_cookie(hdr(hs, "cookie"), tz_mac_dinh_phut)
                 dap = http.resp(200, {"Content-Type": "text/csv; charset=utf-8",

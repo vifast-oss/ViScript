@@ -16,14 +16,23 @@ from ./util use la_tap_tin
 const SEP: str = "\u{1f}"
 const SITE: str = "https://viscript.vifast.org"
 
-# Chèn bảng i18n của trang vào <head> nếu template chưa có (build tĩnh đã chèn).
-fn chen_i18n(html: str, lang: str, bang_ngu: map[str, str]) -> str:
-    if html.contains("id=\"vis-i18n\"") or not html.contains("</head>"):
+fn chen_json_script(html: str, id: str, blob: str) -> str:
+    if html.contains("id=\"" + id + "\"") or not html.contains("</head>"):
         return html
-    var blob = map.get_or(bang_ngu, lang, r"{}")
-    blob = map.get_or(bang_ngu, "vi", blob)
-    blob = str.replace(blob, "</", "<\\/")
-    str.replace(html, "</head>", "<script type=\"application/json\" id=\"vis-i18n\">" + blob + "</script></head>")
+    let an = str.replace(blob, "</", "<\\/")
+    str.replace(html, "</head>", "<script type=\"application/json\" id=\"" + id + "\">" + an + "</script></head>")
+
+# Chèn bảng i18n + manifest ngôn ngữ rút gọn vào <head> nếu template chưa có
+# (build tĩnh đã chèn sẵn cho trang tĩnh; trang guide động do SSR chèn).
+fn chen_i18n(html: str, lang: str, bang_ngu: map[str, str], lang_json: str) -> str:
+    var out = html
+    if not out.contains("id=\"vis-i18n\""):
+        var blob = map.get_or(bang_ngu, lang, r"{}")
+        blob = map.get_or(bang_ngu, "vi", blob)
+        out = chen_json_script(out, "vis-i18n", blob)
+    if not out.contains("id=\"vis-languages\""):
+        out = chen_json_script(out, "vis-languages", lang_json)
+    out
 
 # Tải `examples.json` (vi) + `examples-i18n.json` (en/ja/zh/ko) một lần lúc khởi động.
 # Trả `(map[id+SEP+lang -> code], list[id])`.
@@ -168,11 +177,11 @@ fn chen_template_fallback(html: str) -> str:
 
 # Render một trang HTML tĩnh (trang chủ/playground/mini-game/reference): template đọc
 # từ `duong`, `p` là URL path; chèn i18n + JSON-LD + code bài.
-pub fn render_trang(duong: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str], langs: list[str], mac_dinh: str) -> Result[str, Error]:
+pub fn render_trang(duong: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str], langs: list[str], mac_dinh: str, lang_json: str) -> Result[str, Error]:
     let html = fs.read(duong)?
     let lang = ngon_ngu_trang(p, langs, mac_dinh)
     let co_code = chen_code(html, lang, ma, ids)
-    Ok(chen_jsonld(chen_i18n(chen_template_fallback(co_code), lang, bang_ngu), p, lang))
+    Ok(chen_jsonld(chen_i18n(chen_template_fallback(co_code), lang, bang_ngu, lang_json), p, lang))
 
 fn url_duong(lang: str, mac_dinh: str, duong: str) -> str:
     if lang == mac_dinh:
@@ -272,7 +281,7 @@ fn thay(shell: str, khoa: str, gia: str) -> str:
     str.replace(shell, "%%" + khoa + "%%", gia)
 
 # Render trang guide động từ Markdown docs/<lang>/guide/<slug>.md.
-pub fn render_huong_dan(static_dir: str, docs_dir: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str], langs: list[str], mac_dinh: str, meta: map[str, str]) -> Result[str, Error]:
+pub fn render_huong_dan(static_dir: str, docs_dir: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str], langs: list[str], mac_dinh: str, meta: map[str, str], lang_json: str) -> Result[str, Error]:
     let (lang, slug) = phan_tich_duong(p, langs, mac_dinh)
     if lang == "":
         return fs.read(static_dir + "/khong-co")
@@ -311,5 +320,11 @@ pub fn render_huong_dan(static_dir: str, docs_dir: str, p: str, ma: map[str, str
     html = thay(html, "NAV", the_nav(meta, lang, mac_dinh, static_dir, langs, slug))
     html = thay(html, "LANG_SWITCH", the_chuyen_ngu(meta, lang, mac_dinh, langs, slug))
     html = thay(html, "JSONLD", jsonld_dong(tieu_de, mo_ta, canonical, html_lang, slug))
+    var github_url = gia_tri(meta, lang, "githubUrl")
+    if github_url == "":
+        github_url = gia_tri(meta, mac_dinh, "githubUrl")
+    if github_url == "":
+        github_url = "https://github.com/vifast-oss/ViScript"
+    html = thay(html, "GITHUB_URL", str.escape_html(github_url))
     html = thay(html, "BODY", body)
-    Ok(chen_i18n(html, lang, bang_ngu))
+    Ok(chen_i18n(html, lang, bang_ngu, lang_json))

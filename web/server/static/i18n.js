@@ -1,29 +1,50 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// i18n.js - bộ nạp chuỗi giao diện từ dữ liệu do SERVER chọn (ST-838, VD-867).
+// i18n.js - bộ nạp chuỗi giao diện + manifest ngôn ngữ do SERVER chọn (VD-867/VD-944).
 //
-// **Nguồn sự thật** là `web/server/i18n/<lang>.json` (mỗi ngôn ngữ một tệp) để soát/dịch.
-// Khi build, `vis-web-build` đọc các tệp đó, sinh `dist/i18n.json` và nhúng **đúng
-// một** bảng ngôn ngữ của trang vào HTML:
-//
+// **Nguồn sự thật**:
+//   - `web/server/i18n/<lang>.json` (chuỗi giao diện từng ngôn ngữ);
+//   - `web/server/i18n/languages.json` (danh sách ngôn ngữ + metadata/UI shell).
+// `vis-web-build` sinh `dist/i18n.json`, `dist/languages.json`,
+// `dist/languages-client.json` và nhúng vào HTML:
+//   <script type="application/json" id="vis-languages">...</script>
 //   <script type="application/json" id="vis-i18n">{...}</script>
+// Máy chủ ViScript (SSR) chèn tương tự cho các trang guide động.
 //
-// Nhờ vậy client không còn import 5 tệp JS ngôn ngữ; máy chủ ViScript (SSR) cũng chèn
-// cùng bảng nếu trang chưa có. `t()` chỉ đọc bảng đã được server chọn.
-//
-// **Thêm ngôn ngữ mới**:
-//   1. Tạo `web/server/i18n/<lang>.json` (copy một tệp có sẵn, dịch toàn bộ giá trị).
-//   2. Thêm mã vào `LANGS` bên dưới.
-//   3. Trang mới phải có `<html lang="<lang>">` và đặt trong `web/<lang>/`.
-//   4. Chạy `./bin/vis-web-build --apply` - bước kiểm sẽ báo khóa thiếu/lệch.
+// **Thêm ngôn ngữ tài liệu** (không sửa file JS này):
+//   1. Thêm `docs/<lang>/guide/*.md`.
+//   2. Tạo `web/server/i18n/<lang>.json` (cùng tập khóa).
+//   3. Thêm một mục vào `web/server/i18n/languages.json`.
+//   4. Chạy `./bin/vis-web-build --apply`.
 
-/** Mã ngôn ngữ được hỗ trợ (thứ tự dùng cho switcher và kiểm khóa). */
-export const LANGS = ["vi", "en", "ja", "zh", "ko"];
+function readManifest() {
+  const el = document.getElementById("vis-languages");
+  if (el) {
+    try {
+      const v = JSON.parse(el.textContent || "{}");
+      if (v && Array.isArray(v.languages) && v.languages.length > 0) return v;
+    } catch {
+      /* rơi xuống fallback bên dưới */
+    }
+  }
+  return { default: "vi", languages: [] };
+}
 
-/** Ngôn ngữ của trang hiện tại, suy từ `<html lang>`; rỗng/không hỗ trợ ⇒ `vi`. */
+const MANIFEST = readManifest();
+const MANIFEST_CODES = MANIFEST.languages
+  .map((item) => (item && typeof item.code === "string" ? item.code : ""))
+  .filter(Boolean);
+
+/** Ngôn ngữ mặc định theo manifest của trang. */
+export const DEFAULT_LANG = typeof MANIFEST.default === "string" && MANIFEST.default ? MANIFEST.default : "vi";
+
+/** Mã ngôn ngữ được hỗ trợ theo manifest (thứ tự dùng cho switcher và kiểm khóa). */
+export const LANGS = MANIFEST_CODES.length > 0 ? MANIFEST_CODES : [DEFAULT_LANG];
+
+/** Ngôn ngữ của trang hiện tại, suy từ `<html lang>`; thiếu/không hỗ trợ ⇒ mặc định. */
 export function pageLang() {
-  const raw = (document.documentElement.lang || "vi").toLowerCase();
+  const raw = (document.documentElement.lang || DEFAULT_LANG).toLowerCase();
   const base = raw.split("-")[0];
-  return LANGS.includes(base) ? base : "vi";
+  return LANGS.includes(base) ? base : DEFAULT_LANG;
 }
 
 /** Đọc bảng server đã nhúng trong `<script id="vis-i18n">`; thiếu ⇒ trả khóa. */

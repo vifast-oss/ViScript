@@ -16,7 +16,7 @@ const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 const ENGINE = "vm";
-import { LANGS, pageLang, t, tf, workerErrorText } from "./i18n.js";
+import { DEFAULT_LANG, LANGS, pageLang, t, tf, workerErrorText } from "./i18n.js";
 let diagLang = pageLang();
 // Ngôn ngữ chẩn đoán dùng chung với REPL trên cùng trang (repl.js đọc biến này).
 if (typeof window !== "undefined") window.__pgLang = diagLang;
@@ -286,7 +286,7 @@ async function loadLessons() {
     if (!r.ok) return;
     const lessons = await r.json();
     // ST-830/831: ghi đè tiêu đề/mô tả/mã bài học theo ngôn ngữ trang (examples-i18n.json).
-    if (pageLang() !== "vi") {
+    if (pageLang() !== DEFAULT_LANG) {
       try {
         const ri = await fetch(new URL("./examples-i18n.json", import.meta.url));
         if (ri.ok) {
@@ -386,7 +386,7 @@ const pgLangSel = document.getElementById("pgLang");
 if (pgLangSel) {
   pgLangSel.value = diagLang;
   pgLangSel.addEventListener("change", () => {
-    diagLang = LANGS.includes(pgLangSel.value) ? pgLangSel.value : "vi";
+    diagLang = LANGS.includes(pgLangSel.value) ? pgLangSel.value : DEFAULT_LANG;
     window.__pgLang = diagLang;
     setStatus(t("ready"), "ready");
   });

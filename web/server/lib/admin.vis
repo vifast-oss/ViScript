@@ -171,7 +171,7 @@ fn dem_trang_thai(db: str, site: str, mod: str, tu: str, lo: int, hi: int) -> in
         dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? AND status >= ?",
             [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(tu), SqlValue.Integer(lo)])
 
-pub fn trang_admin(db: str, site: str, tz_phut: int) -> str:
+pub fn trang_admin(db: str, site: str, tz_phut: int, ten_tz: str, nguon_tz: str) -> str:
     let mod = mod_tz(tz_phut)
     let hom_nay = ngay_gio_phut(time.now_ms(), tz_phut)[0]
     let hom_qua = ngay_gio_phut(time.now_ms() - 86400000, tz_phut)[0]
@@ -292,6 +292,13 @@ pub fn trang_admin(db: str, site: str, tz_phut: int) -> str:
     for dong in cac_dong(db, sql_gan, [SqlValue.Text(mod), SqlValue.Text(site)]):
         dong_gan = list.concat(dong_gan, ["<tr><td>" + str.escape_html(cot_chu(dong, 0)) + "</td><td>" + str.escape_html(cot_chu(dong, 1)) + "</td><td class=\"num\">" + str(cot_so(dong, 2)) + "</td><td>" + str.escape_html(cot_chu(dong, 3)) + "</td><td>" + str.escape_html(cot_chu(dong, 4)) + "</td></tr>"])
     let tz_txt = nhan_tz(tz_phut)
+    var tz_mo_ta = tz_txt
+    if nguon_tz == "server":
+        tz_mo_ta = tz_txt + " (máy chủ)"
+    else:
+        if ten_tz != "":
+            tz_mo_ta = tz_txt + " · " + ten_tz
+        tz_mo_ta = tz_mo_ta + " (trình duyệt)"
     var out = "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\">"
     out = out + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">"
     out = out + "<title>Thống kê - ViScript</title>"
@@ -302,6 +309,7 @@ pub fn trang_admin(db: str, site: str, tz_phut: int) -> str:
     out = out + "<script src=\"/admin/timezone.js\" defer></script></head><body>"
     out = out + thanh_admin(true)
     out = out + "<h1>Thống kê truy cập - " + str.escape_html(site) + "</h1>"
+    out = out + "<p class=\"muted tzbar\">Múi giờ: " + str.escape_html(tz_mo_ta) + " · <a href=\"/admin?tz=auto\">Theo trình duyệt</a> · <a href=\"/admin?tz=server\">Máy chủ</a></p>"
     out = out + "<p class=\"muted\">Dữ liệu từ " + str.escape_html(tu_ngay) + " đến " + str.escape_html(den_ngay) + " (" + tz_txt + ") · Lượt gần nhất: " + str.escape_html(gan_nhat) + "</p>"
     out = out + "<div class=\"cards\">"
     out = out + the_thong_ke("Hôm nay", hn, str(hn_khach) + " khách · <span class=\"" + lop_chenh(hq, hn) + "\">" + chenh(hq, hn) + "</span> so với hôm qua")
@@ -322,7 +330,7 @@ pub fn trang_admin(db: str, site: str, tz_phut: int) -> str:
     out = out + bang_co_dau("Trình duyệt (7 ngày)", ["Trình duyệt", "Lượt", "%"], dong_td)
     out = out + bang_co_dau("Ngôn ngữ trình duyệt (7 ngày)", ["Ngôn ngữ", "Lượt", "%"], dong_nn)
     out = out + bang_co_dau("Lượt gần nhất", ["Thời điểm (" + tz_txt + ")", "Đường dẫn", "Mã", "Thiết bị", "Referer"], dong_gan)
-    out = out + "<p class=\"muted\">stats.csv là số liệu theo ngày (30 ngày, múi giờ trình duyệt); export.csv là toàn bộ lượt đã ghi (UTC).</p>"
+    out = out + "<p class=\"muted\">stats.csv là số liệu theo ngày (30 ngày, theo múi giờ đang chọn); export.csv là toàn bộ lượt đã ghi (UTC).</p>"
     out + "</body></html>"
 
 pub fn csv_stats(db: str, site: str, tz_phut: int) -> str:

@@ -1,5 +1,6 @@
-// nav.js - thu gọn menu header trên mobile: logo + GitHub (icon) + nút menu.
-// Không có JS thì header vẫn dùng dải link cuộn ngang như trước (progressive enhancement).
+// nav.js - thu gọn menu header trên mobile + bộ chọn ngôn ngữ (progressive enhancement).
+// Nhãn ngôn ngữ, tên tự thân, cờ và nhãn menu đọc từ manifest `#vis-languages`
+// (sinh từ web/server/i18n/languages.json); không hardcode danh sách 5 ngôn ngữ.
 (() => {
   const nav = document.querySelector(".mainnav");
   if (!nav || nav.dataset.navEnhanced === "1") return;
@@ -7,6 +8,47 @@
   const brand = nav.querySelector(".brand");
   const github = nav.querySelector(".ghost-btn");
   if (!brand || !github) return;
+
+  function readManifest() {
+    const el = document.getElementById("vis-languages");
+    if (el) {
+      try {
+        const v = JSON.parse(el.textContent || "{}");
+        if (v && Array.isArray(v.languages) && v.languages.length > 0) return v;
+      } catch {
+        /* fallback */
+      }
+    }
+    return { default: "vi", languages: [] };
+  }
+
+  const manifest = readManifest();
+  const langs = Array.isArray(manifest.languages) ? manifest.languages : [];
+  const defaultLang = manifest.default || (langs[0] && langs[0].code) || "vi";
+  const pageLang = (document.documentElement.lang || defaultLang).split("-")[0].toLowerCase();
+
+  const findMeta = (rawCode) => {
+    if (!rawCode) return null;
+    const raw = String(rawCode);
+    const base = raw.toLowerCase().split("-")[0];
+    return (
+      langs.find((x) => x && (x.code === raw || x.code === base || x.hreflang === raw)) ||
+      null
+    );
+  };
+  const currentMeta = findMeta(pageLang) || findMeta(defaultLang);
+  const ui = (key) => {
+    const cur = currentMeta && currentMeta[key];
+    if (cur) return cur;
+    const def = findMeta(defaultLang);
+    return (def && def[key]) || "";
+  };
+  const labelOf = (rawCode, full) => {
+    const meta = findMeta(rawCode);
+    if (!meta) return String(rawCode || "").toUpperCase();
+    const name = full ? meta.name || meta.code : meta.short || meta.code;
+    return meta.flag ? `${meta.flag} ${name}` : name;
+  };
 
   const links = [...nav.querySelectorAll(":scope > a")].filter(
     (a) => a !== brand && a !== github,
@@ -23,21 +65,14 @@
   const existingSwitch = nav.querySelector(".lang-switch");
   if (existingSwitch) panel.append(existingSwitch);
 
-  const pageLang = (document.documentElement.lang || "vi").split("-")[0].toLowerCase();
-
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "nav-toggle";
   toggle.setAttribute("aria-controls", "nav-links");
   toggle.setAttribute("aria-expanded", "false");
-  const menuLabels = {
-    vi: ["Mở menu", "Đóng menu"],
-    en: ["Open menu", "Close menu"],
-    ja: ["メニューを開く", "メニューを閉じる"],
-    zh: ["打开菜单", "关闭菜单"],
-    ko: ["메뉴 열기", "메뉴 닫기"],
-  };
-  const menuLabel = (open) => (menuLabels[pageLang] || menuLabels.vi)[open ? 1 : 0];
+  const menuOpen = ui("menuOpen") || "Open menu";
+  const menuClose = ui("menuClose") || "Close menu";
+  const menuLabel = (open) => (open ? menuClose : menuOpen);
   toggle.setAttribute("aria-label", menuLabel(false));
   toggle.innerHTML =
     '<svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
@@ -45,52 +80,33 @@
   github.after(toggle);
   github.setAttribute("aria-label", "GitHub");
 
-  // ST-829: bộ chuyển VI|EN|JA từ <link rel="alternate" hreflang> (một nguồn sự thật duy nhất).
-  const alternates = [...document.querySelectorAll('link[rel="alternate"][hreflang]')]
-    .filter((a) => a.getAttribute("hreflang") !== "x-default");
-  if (alternates.length > 1 && !nav.querySelector(".lang-switch")) {
-    const sw = document.createElement("span");
-    sw.className = "lang-switch";
-    sw.setAttribute("aria-label", "Ngôn ngữ / Language / 言語 / 语言 / 언어");
-    for (const link of alternates) {
-      const code = link.getAttribute("hreflang");
-      const a = document.createElement("a");
-      a.href = link.href;
-      a.setAttribute("hreflang", code);
-      a.textContent = ({ vi: "🇻🇳 VI", en: "🇬🇧 EN", ja: "🇯🇵 JA", "zh-Hans": "🇨🇳 中文", ko: "🇰🇷 한국어" })[code] || code.toUpperCase();
-      if (code.split("-")[0] === pageLang) a.setAttribute("aria-current", "true");
-      sw.appendChild(a);
-    }
-    panel.append(sw);
-  }
-
+  // Language switcher luôn do SSR/client tĩnh sinh sẵn trong HTML (SEO, no-JS).
+  // JS chỉ nâng cấp thành <select> gọn; nếu thiếu switcher thì giữ nguyên.
   // Biến switcher tĩnh thành <select> gọn: một hàng, dễ dùng trên mobile,
-  // vẫn giữ link tĩnh làm fallback khi không có JS. Dùng tên tự thân
-  // kèm cờ emoji theo yêu cầu chủ dự án.
+  // vẫn giữ link tĩnh làm fallback khi không có JS.
   const swStatic = nav.querySelector(".lang-switch");
   if (swStatic) {
-    const links = [...swStatic.querySelectorAll("a")];
-    if (links.length > 1) {
-      const full = { vi: "🇻🇳 Tiếng Việt", en: "🇬🇧 English", ja: "🇯🇵 日本語", "zh-Hans": "🇨🇳 简体中文", ko: "🇰🇷 한국어" };
-      const short = { vi: "🇻🇳 VI", en: "🇬🇧 EN", ja: "🇯🇵 JA", "zh-Hans": "🇨🇳 中文", ko: "🇰🇷 한국어" };
+    const swLinks = [...swStatic.querySelectorAll("a")];
+    if (swLinks.length > 1) {
       const mobile = window.matchMedia("(max-width: 640px)").matches;
       const picker = document.createElement("label");
       picker.className = "lang-picker";
       const sel = document.createElement("select");
       sel.id = "langSelect";
-      sel.setAttribute("aria-label", swStatic.getAttribute("aria-label") || "Language");
-      for (const link of links) {
-        const code = link.getAttribute("hreflang") || "";
+      sel.setAttribute("aria-label", swStatic.getAttribute("aria-label") || ui("languageAria") || "Language");
+      for (const link of swLinks) {
+        const rawCode = link.getAttribute("hreflang") || "";
         const opt = document.createElement("option");
         opt.value = link.href;
-        opt.textContent = (mobile ? short : full)[code] || link.textContent.trim();
+        opt.textContent = labelOf(rawCode, !mobile) || link.textContent.trim();
         if (link.getAttribute("aria-current") === "true") opt.selected = true;
         sel.appendChild(opt);
       }
       sel.addEventListener("change", () => {
-        const opt = links.find((a) => a.href === sel.value);
-        const code = (opt?.getAttribute("hreflang") || "").split("-")[0];
-        if (code) document.cookie = "vis-lang=" + code + "; Path=/; Max-Age=31536000; SameSite=Lax";
+        const opt = swLinks.find((a) => a.href === sel.value);
+        const meta = findMeta(opt?.getAttribute("hreflang") || "");
+        const baseCode = meta ? meta.code : (opt?.getAttribute("hreflang") || "").split("-")[0];
+        if (baseCode) document.cookie = "vis-lang=" + baseCode + "; Path=/; Max-Age=31536000; SameSite=Lax";
         location.href = sel.value;
       });
       picker.innerHTML =
@@ -111,7 +127,8 @@
   document.addEventListener("click", (ev) => {
     const a = ev.target.closest ? ev.target.closest(".lang-switch a") : null;
     if (a) {
-      const code = (a.getAttribute("hreflang") || "").split("-")[0];
+      const meta = findMeta(a.getAttribute("hreflang") || "");
+      const code = meta ? meta.code : (a.getAttribute("hreflang") || "").split("-")[0];
       if (code) document.cookie = "vis-lang=" + code + "; Path=/; Max-Age=31536000; SameSite=Lax";
     }
   });

@@ -22,7 +22,15 @@
         "commonErrors": "Lỗi thường gặp",
         "miniGame": "Trò chơi",
         "reference": "Tra cứu"
-      }
+      },
+      "githubUrl": "https://github.com/vifast-oss/ViScript",
+      "countries": [
+        "VN"
+      ],
+      "menuOpen": "Mở menu",
+      "menuClose": "Đóng menu",
+      "langBanner": "Xem bằng ngôn ngữ trình duyệt của bạn",
+      "langBannerClose": "Đóng gợi ý ngôn ngữ"
     },
     {
       "code": "en",
@@ -45,7 +53,21 @@
         "commonErrors": "Common errors",
         "miniGame": "Games",
         "reference": "Reference"
-      }
+      },
+      "githubUrl": "https://github.com/vifast-oss/ViScript/blob/main/README.en.md",
+      "countries": [
+        "US",
+        "GB",
+        "AU",
+        "CA",
+        "NZ",
+        "IE",
+        "ZA"
+      ],
+      "menuOpen": "Open menu",
+      "menuClose": "Close menu",
+      "langBanner": "View in your browser language",
+      "langBannerClose": "Close language suggestion"
     },
     {
       "code": "ja",
@@ -68,7 +90,15 @@
         "commonErrors": "よくあるエラー",
         "miniGame": "ゲーム",
         "reference": "リファレンス"
-      }
+      },
+      "githubUrl": "https://github.com/vifast-oss/ViScript/blob/main/README.ja.md",
+      "countries": [
+        "JP"
+      ],
+      "menuOpen": "メニューを開く",
+      "menuClose": "メニューを閉じる",
+      "langBanner": "ブラウザの言語で表示",
+      "langBannerClose": "言語の提案を閉じる"
     },
     {
       "code": "zh",
@@ -91,7 +121,19 @@
         "commonErrors": "常见错误",
         "miniGame": "游戏",
         "reference": "参考"
-      }
+      },
+      "githubUrl": "https://github.com/vifast-oss/ViScript/blob/main/README.zh.md",
+      "countries": [
+        "CN",
+        "TW",
+        "HK",
+        "SG",
+        "MO"
+      ],
+      "menuOpen": "打开菜单",
+      "menuClose": "关闭菜单",
+      "langBanner": "用浏览器语言查看",
+      "langBannerClose": "关闭语言建议"
     },
     {
       "code": "ko",
@@ -114,7 +156,16 @@
         "commonErrors": "자주 발생하는 오류",
         "miniGame": "게임",
         "reference": "참조"
-      }
+      },
+      "githubUrl": "https://github.com/vifast-oss/ViScript/blob/main/README.ko.md",
+      "countries": [
+        "KR",
+        "KP"
+      ],
+      "menuOpen": "메뉴 열기",
+      "menuClose": "메뉴 닫기",
+      "langBanner": "브라우저 언어로 보기",
+      "langBannerClose": "언어 제안 닫기"
     }
   ]
 }

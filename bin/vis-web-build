@@ -127,17 +127,47 @@ entries = manifest.get("languages", [])
 if not isinstance(entries, list) or not entries:
     raise SystemExit("languages.json: thiếu mảng languages")
 langs = []
+client_entries = []
+required_fields = (
+    "code", "htmlLang", "hreflang", "ogLocale", "name", "short", "flag",
+    "githubUrl", "skip", "brandAria", "navAria", "languageAria",
+    "menuOpen", "menuClose", "langBanner", "langBannerClose", "siteSuffix",
+)
 for entry in entries:
-    code = entry.get("code", "") if isinstance(entry, dict) else ""
+    if not isinstance(entry, dict):
+        raise SystemExit("languages.json: mỗi phần tử languages phải là object")
+    code = entry.get("code", "")
     if not code or not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z]{2,4})?", code):
         raise SystemExit(f"languages.json: mã ngôn ngữ không hợp lệ: {code!r}")
     if code in langs:
         raise SystemExit(f"languages.json: trùng mã {code}")
+    for field in required_fields:
+        if not str(entry.get(field, "")).strip():
+            raise SystemExit(f"languages.json[{code}]: thiếu trường {field}")
+    countries = entry.get("countries", [])
+    if not isinstance(countries, list) or not all(isinstance(c, str) and c for c in countries):
+        raise SystemExit(f"languages.json[{code}]: countries phải là list chuỗi")
     langs.append(code)
+    client_entries.append({
+        "code": code,
+        "htmlLang": entry["htmlLang"],
+        "hreflang": entry["hreflang"],
+        "name": entry["name"],
+        "short": entry["short"],
+        "flag": entry["flag"],
+        "countries": countries,
+        "menuOpen": entry["menuOpen"],
+        "menuClose": entry["menuClose"],
+        "langBanner": entry["langBanner"],
+        "langBannerClose": entry["langBannerClose"],
+    })
 if default not in langs:
     raise SystemExit(f"languages.json: ngôn ngữ mặc định {default!r} không có trong danh sách")
 (dist / "languages.json").write_text(
     json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+client_payload = {"default": default, "languages": client_entries}
+client_text = json.dumps(client_payload, ensure_ascii=False, separators=(",", ":"))
+(dist / "languages-client.json").write_text(client_text + "\n", encoding="utf-8")
 data = {}
 for lang in langs:
     p = i18n_dir / f"{lang}.json"
@@ -157,19 +187,26 @@ for lang in langs:
 (dist / "i18n.json").write_text(
     json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 other_langs = set(langs) - {default}
+client_blob = client_text.replace("</", "<\\/")
 for html in dist.rglob("*.html"):
     rel = html.relative_to(dist)
     if rel.parts and rel.parts[0] == "templates":
-        continue  # shell guide được SSR điền i18n theo từng trang động
+        continue  # shell guide được SSR điền i18n + languages theo từng trang động
     lang = rel.parts[0] if rel.parts and rel.parts[0] in other_langs else default
     blob = json.dumps(data[lang], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     text = html.read_text(encoding="utf-8")
     text = re.sub(r'<script type="application/json" id="vis-i18n">.*?</script>\s*', '', text, flags=re.S)
+    text = re.sub(r'<script type="application/json" id="vis-languages">.*?</script>\s*', '', text, flags=re.S)
     if "</head>" not in text:
         raise SystemExit(f"i18n: thiếu </head> trong {html}")
-    text = text.replace("</head>", f'<script type="application/json" id="vis-i18n">{blob}</script></head>', 1)
+    text = text.replace(
+        "</head>",
+        f'<script type="application/json" id="vis-languages">{client_blob}</script>'
+        f'<script type="application/json" id="vis-i18n">{blob}</script></head>',
+        1,
+    )
     html.write_text(text, encoding="utf-8")
-print(f"# i18n: {len(data)} ngôn ngữ × {len(base)} khóa, nhúng vào HTML")
+print(f"# i18n: {len(data)} ngôn ngữ × {len(base)} khóa, manifest client {len(client_entries)} ngôn ngữ, nhúng vào HTML")
 PY
 
 # Kiểm + sinh dist/examples.json từ web/server/static/content/examples/ (fail cứng khi nguồn lệch, xem lessons-design §3.3).
@@ -260,7 +297,7 @@ find "$DIST" -type f \( -name '*.json' -o -name '*.txt' \) -exec sh -c '
 
 # Kiểm cú pháp JS trong dist (node --check qua bản chép .mjs; thiếu node thì cảnh báo bỏ qua).
 if command -v node >/dev/null 2>&1; then
-  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/i18n.js" "$DIST/install-tabs.js" "$DIST/lang-detect.js" "$DIST/admin/timezone.js" "$DIST/guide/reference.js" "$DIST"/vendor/wasi-shim/*.js "$DIST"/en/*.js "$DIST"/ja/*.js; do
+  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/i18n.js" "$DIST/install-tabs.js" "$DIST/admin/timezone.js" "$DIST/guide/reference.js" "$DIST"/vendor/wasi-shim/*.js "$DIST"/en/*.js "$DIST"/ja/*.js; do
     [ -e "$f" ] || continue
     tmp="$(mktemp "${TMPDIR:-/tmp}/vis-web-check-XXXXXX.mjs")"
     cp "$f" "$tmp"

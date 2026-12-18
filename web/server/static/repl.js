@@ -18,7 +18,7 @@ const SOURCE_MAX_BYTES = CONFIG.sourceMaxBytes ?? 64 * 1024;
 const OUT_CAP_BYTES = CONFIG.outputCapBytes ?? 256 * 1024;
 const WASM_URL = new URL(CONFIG.wasmUrl || "./vis-wasm-run.wasm", import.meta.url).href;
 
-import { LANGS, pageLang, t, tf, workerErrorText } from "./i18n.js";
+import { DEFAULT_LANG, LANGS, pageLang, t, tf, workerErrorText } from "./i18n.js";
 const $ = (id) => document.getElementById(id);
 const els = { log: $("replLog"), input: $("replInput"), gutter: $("replGutter"), send: $("replSend"), reset: $("replReset"), status: $("replStatus") };
 
@@ -165,7 +165,7 @@ async function runSource(source) {
       }, TIMEOUT_MS),
     };
     const diagLang = window.__pgLang || pageLang();
-    worker.postMessage({ type: "run", id, source, engine: "vm", lang: LANGS.includes(diagLang) ? diagLang : pageLang() });
+    worker.postMessage({ type: "run", id, source, engine: "vm", lang: LANGS.includes(diagLang) ? diagLang : DEFAULT_LANG });
   });
 }
 

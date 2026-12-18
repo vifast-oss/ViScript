@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # lang-detect.vis — logic đoán ngôn ngữ mặc định cho trang web ViScript (ST-838).
-# Nguồn sự thật của quy tắc; bản chạy trên web là web/lang-detect.js (bản sao tay,
-# có test đối chiếu ở cuối tệp này qua `vis run tools/lang-detect.vis`).
+# Quy tắc chuẩn; server ViScript dùng cùng logic trong web/server/lib/tracking.vis
+# (đoán phía server, không chuyển hướng ngôn ngữ bằng JS phía client).
+# Có test kiểm tra ở cuối tệp này qua `vis run tools/lang-detect.vis`.
 # Thứ tự ưu tiên: lựa chọn đã lưu (cookie) > IP (quốc gia từ edge) > ngôn ngữ trình duyệt > "vi".
 # IP thắng trình duyệt khi hai tín hiệu lệch nhau (chủ dự án chốt 2026-12-14); nút
 # "ngôn ngữ trình duyệt" trên web cho phép đổi tay về ngôn ngữ của trình duyệt.

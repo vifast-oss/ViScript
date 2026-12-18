@@ -50,7 +50,7 @@ pub fn tai_ngon_ngu(static_dir: str) -> (list[str], str, map[str, str]):
                                 if code == "":
                                     continue
                                 ma = list.concat(ma, [code])
-                                for key in ["code", "htmlLang", "hreflang", "ogLocale", "name", "short", "flag", "skip", "brandAria", "navAria", "languageAria", "siteSuffix"]:
+                                for key in ["code", "htmlLang", "hreflang", "ogLocale", "name", "short", "flag", "githubUrl", "skip", "brandAria", "navAria", "languageAria", "menuOpen", "menuClose", "langBanner", "langBannerClose", "siteSuffix"]:
                                     meta = map.insert(meta, code + SEP + key, lay(item, key))
                                 for nav_key in ["home", "playground", "tour", "gettingStarted", "commonErrors", "miniGame", "reference"]:
                                     meta = map.insert(meta, code + SEP + ("nav." + nav_key), lay(item, "nav." + nav_key))
@@ -60,6 +60,14 @@ pub fn tai_ngon_ngu(static_dir: str) -> (list[str], str, map[str, str]):
     if ma.len() == 0:
         ma = [default_lang]
     (ma, default_lang, meta)
+
+
+# Đọc manifest rút gọn cho client (`dist/languages-client.json`) để nhúng nguyên văn
+# vào `<script id="vis-languages">` của trang động lẫn trang tĩnh.
+pub fn tai_client_ngon_ngu(static_dir: str) -> str:
+    match fs.read(static_dir + "/languages-client.json"):
+        Ok(s): str.trim(s)
+        Err(e): r"{}"
 
 pub fn gia_tri(meta: map[str, str], lang: str, key: str) -> str:
     map.get_or(meta, lang + SEP + key, "")

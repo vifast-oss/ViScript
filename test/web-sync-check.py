@@ -63,9 +63,23 @@ def main() -> int:
             problems.append(f"languages.json: trùng mã `{code}`")
         langs.append(code)
         for key in ("htmlLang", "hreflang", "ogLocale", "name", "short", "flag",
-                    "skip", "brandAria", "navAria", "languageAria", "siteSuffix"):
+                    "githubUrl", "skip", "brandAria", "navAria", "languageAria",
+                    "menuOpen", "menuClose", "langBanner", "langBannerClose", "siteSuffix"):
             if not str(e.get(key, "")).strip():
                 problems.append(f"languages.json[{code}]: thiếu trường `{key}`")
+        countries = e.get("countries")
+        if not isinstance(countries, list) or not countries or not all(
+            isinstance(c, str) and re.fullmatch(r"[A-Z]{2}", c) for c in countries
+        ):
+            problems.append(f"languages.json[{code}]: countries phải là list mã quốc gia ISO 2 chữ")
+        gh = str(e.get("githubUrl", ""))
+        repo = "https://github.com/vifast-oss/ViScript"
+        if not gh.startswith(repo):
+            problems.append(f"languages.json[{code}]: githubUrl phải trỏ repo ViScript")
+        elif code != default:
+            m = re.match(re.escape(repo) + r"/blob/main/(.+)$", gh)
+            if not m or not (REPO / m.group(1)).is_file():
+                problems.append(f"languages.json[{code}]: githubUrl không trỏ tới tệp có thật trong repo")
         nav = e.get("nav") if isinstance(e.get("nav"), dict) else {}
         for key in ("home", "playground", "tour", "gettingStarted",
                     "commonErrors", "miniGame", "reference"):
@@ -114,6 +128,46 @@ def main() -> int:
                 problems.append(f"templates/guide.html: thiếu placeholder %%{key}%%")
         if "aria-current=\"page\"" in t:
             problems.append("templates/guide.html: còn nav aria-current tĩnh (phải do SSR sinh)")
+        if "%%GITHUB_URL%%" not in t:
+            problems.append("templates/guide.html: thiếu placeholder %%GITHUB_URL%%")
+        if "%%LANG_SWITCH%%" not in t:
+            problems.append("templates/guide.html: thiếu placeholder %%LANG_SWITCH%% (SSR ngôn ngữ)")
+        if "lang-detect.js" in t:
+            problems.append("templates/guide.html: còn nạp lang-detect.js phía client")
+
+    # 4b. Nút GitHub theo ngôn ngữ + JS không hardcode danh sách 5 ngôn ngữ
+    repo = "https://github.com/vifast-oss/ViScript"
+    manifest_by_code = {
+        e.get("code"): e for e in entries if isinstance(e, dict) and e.get("code")
+    }
+    for lang, entry in manifest_by_code.items():
+        gh = str(entry.get("githubUrl", ""))
+        if lang == default:
+            sample = STATIC / "index.html"
+            if gh not in sample.read_text(encoding="utf-8"):
+                problems.append(f"{lang}/index.html: thiếu GitHub URL mặc định theo manifest")
+        else:
+            for html in sorted((STATIC / lang).rglob("*.html")):
+                text = html.read_text(encoding="utf-8")
+                if f'href="{repo}"' in text:
+                    problems.append(f"{html.relative_to(REPO)}: còn link GitHub repo gốc thay vì README ngôn ngữ")
+                if f'href="{gh}"' not in text:
+                    problems.append(f"{html.relative_to(REPO)}: thiếu link GitHub theo ngôn ngữ `{gh}`")
+    for name in ("i18n.js", "nav.js"):
+        js = (STATIC / name).read_text(encoding="utf-8")
+        if '["vi", "en", "ja", "zh", "ko"]' in js:
+            problems.append(f"static/{name}: còn hardcode danh sách 5 ngôn ngữ")
+    if (STATIC / "lang-detect.js").exists():
+        problems.append("static/lang-detect.js: chuyển hướng ngôn ngữ phải ở SSR/server, không chạy client")
+    for html in sorted(STATIC.rglob("*.html")):
+        rel = html.relative_to(STATIC)
+        if rel.parts and rel.parts[0] == "templates":
+            continue
+        text = html.read_text(encoding="utf-8")
+        if "lang-detect.js" in text:
+            problems.append(f"static/{rel}: còn nạp lang-detect.js")
+        if 'class="lang-switch"' not in text:
+            problems.append(f"static/{rel}: thiếu language switcher SSR trong HTML")
 
     # 5. Tour 23 bài khớp examples.json + examples-i18n.json
     ex = json.loads((STATIC / "examples.json").read_text(encoding="utf-8"))
