@@ -905,6 +905,9 @@ fn gia_tri_hover(kq: &KetQua, byte: usize, lang: Lang) -> Option<(Span, String)>
         v
     } else if let Some(v) = hover_truong(kq, &kq.text, start, tu, lang) {
         v
+    } else if let Some(v) = super::nhap_goi_y::hover_truong_literal(kq, start, tu, lang) {
+        // **ST-1355 (VD-994)** — trường trong literal `Ten { x: ... }` xác định đúng chủ bản ghi.
+        v
     } else if let Some(v) = hover_ky_hieu(&kq.ky_hieu, tu, None, lang) {
         v
     } else if let Some(v) = hover_std_module_ten(kq, start, end, tu, lang) {

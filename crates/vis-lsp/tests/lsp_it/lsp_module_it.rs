@@ -812,3 +812,22 @@ fn lsp_completion_truong_literal_ban_ghi() {
         "sau `:` không được ép thành trường bản ghi: {body}"
     );
 }
+
+/// **ST-1355 (VD-994)** — hover trường bản ghi trong literal `Diem { x: 1 }` xác định đúng chủ
+/// bản ghi ngay cả khi bản ghi khác (Vec2) cũng có trường `x`; hiện kiểu + `trường của Diem`.
+#[test]
+fn lsp_hover_truong_literal_ban_ghi() {
+    let text = "type Diem:\n    x: int\n    y: int\n\ntype Vec2:\n    x: float\n    y: float\n\nfn main():\n    let d = Diem { x: 1, y: 2 }\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&hover(2, URI, 9, 19))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains("**x**: int"), "thiếu kiểu int: {body}");
+    assert!(body.contains("trường của `Diem`"), "thiếu chủ Diem: {body}");
+    assert!(!body.contains("float"), "lẫn Vec2: {body}");
+}

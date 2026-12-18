@@ -296,10 +296,9 @@ pub(super) fn goi_y_bien_the_enum(kq: &KetQua, recv: &str, tien_to: &str) -> Opt
     None
 }
 
-/// **ST-1354 (VD-993)** — completion trường bản ghi trong literal `Ten { ...` (vd `Diem { `
-/// ⇒ `x`, `y` field kind 5). Nhận literal đang mở gần nhất bằng token `{` chưa khớp, tên bản ghi
-/// ngay trước `{`, và chỉ gợi ý khi con trỏ đang ở vị trí tên trường (không sau dấu `:` của giá trị).
-pub(super) fn goi_y_truong_lit(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
+/// **ST-1355 (VD-994)** — chủ bản ghi của literal đang mở tại `byte` khi con trỏ ở vị trí tên
+/// trường (không phải sau `:` của giá trị); dùng chung cho completion và hover (`ST-1354`/`ST-1355`).
+pub(super) fn chu_so_literal_ban_ghi(kq: &KetQua, byte: usize) -> Option<String> {
     let mode = if kq.uri.ends_with(".vish") {
         Mode::Command
     } else {
@@ -358,6 +357,14 @@ pub(super) fn goi_y_truong_lit(kq: &KetQua, byte: usize, tien_to: &str) -> Optio
     if in_value {
         return None;
     }
+    Some(owner)
+}
+
+/// **ST-1354 (VD-993)** — completion trường bản ghi trong literal `Ten { ...` (vd `Diem { `
+/// ⇒ `x`, `y` field kind 5). Nhận literal đang mở gần nhất và chỉ gợi ý khi con trỏ đang ở vị trí
+/// tên trường (không sau dấu `:` của giá trị).
+pub(super) fn goi_y_truong_lit(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
+    let owner = chu_so_literal_ban_ghi(kq, byte)?;
     let mut ds: Vec<GoiY> = Vec::new();
     let mut da = std::collections::HashSet::new();
     for (k, g) in &kq.truong {
@@ -371,4 +378,30 @@ pub(super) fn goi_y_truong_lit(kq: &KetQua, byte: usize, tien_to: &str) -> Optio
     }
     ds.truncate(200);
     (!ds.is_empty()).then_some(ds)
+}
+
+/// **ST-1355 (VD-994)** — hover trường bản ghi trong literal `Ten { ...` (vd `Diem { x: 1 }`
+/// ⇒ `x: int` + `trường của Diem`) kể cả khi nhiều bản ghi cùng có trường `x`; chỉ tại vị trí tên
+/// trường, theo 5 ngôn ngữ.
+pub(super) fn hover_truong_literal(
+    kq: &KetQua,
+    start: usize,
+    tu: &str,
+    lang: Lang,
+) -> Option<String> {
+    let owner = chu_so_literal_ban_ghi(kq, start)?;
+    let (_, g) = kq
+        .truong
+        .iter()
+        .find(|(k, g)| k == &owner && g.label == tu)?;
+    let than = g.detail.as_deref()?;
+    let kieu = than.strip_prefix(&format!("{tu}: "))?;
+    let mo_ta = match lang {
+        Lang::Vi => format!("trường của `{owner}`"),
+        Lang::En => format!("field of `{owner}`"),
+        Lang::Ja => format!("`{owner}` のフィールド"),
+        Lang::Zh => format!("`{owner}` 的字段"),
+        Lang::Ko => format!("`{owner}`의 필드"),
+    };
+    Some(format!("**{tu}**: {kieu}\n\n{mo_ta}"))
 }
