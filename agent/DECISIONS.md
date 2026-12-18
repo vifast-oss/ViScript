@@ -13565,3 +13565,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_hover_ten_module_std_va_locale` PASS, nhóm `hover` 37/37; cổng cuối chạy sau `[ST-00]`.
 
+### VD-973 — Sóng bổ sung `0.12-24`: LSP `hover` thành viên namespace module đã `use` (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-972`.
+- **Quyết định**: thêm `ST-1334` — `textDocument/hover` thêm `hover_ns_thanh_vien`: nếu `recv` trước dấu chấm là alias trong `kq.ns_goi_y` (đã `use ./…`/`use … as`), không trùng biến có kiểu trong `kq.bien`, và tên sau dấu chấm khớp thành viên, trả markdown ` ```vis\n<chữ ký>\n```\n\n<mô tả 5 ngôn ngữ> (nguồn <module>)` (tách tiền tố `nguồn: ` khỏi `detail`); `from` vẫn qua `kq.items`; không đổi capability/protocol.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_hover_thanh_vien_namespace_module` PASS; cổng cuối chạy sau `[ST-00]`.
+

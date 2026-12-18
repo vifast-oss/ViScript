@@ -476,3 +476,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-23`; soak xanh gần nhất 10/10 trên `6cf102eec`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5v. Sóng bổ sung `0.12-24` (`VD-973`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1334` | LSP hover thành viên namespace module đã `use` | **DONE `766c92c4c`**: `hover_ns_thanh_vien` 5 ngôn ngữ; test `lsp_hover_thanh_vien_namespace_module` PASS; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
