@@ -746,3 +746,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1749 hàng QUEUE)/`gen_decisions_index --check` (979 mục)/
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `22a34d3b4` (0.12-40). Chưa bump/tag/push/release `0.12.0`.
 
+## 5an. Sóng bổ sung `0.12-42` (`VD-991`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1352` | LSP hover/signatureHelp giữ `--tên`/`...rest: T` cho tham số hàm/cmd | **DONE**: `chu_ky_fn` modifier tham số; test `lsp_hover_va_signature_named_variadic` PASS, `lsp_hover` 43/43, `lsp_signature` 5/5; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

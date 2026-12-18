@@ -229,8 +229,9 @@ rỗng/null như bảng.
   `**alias** — namespace của module ...` 5 ngôn ngữ; `ST-1345`/`VD-984`) → item cấp tệp (kể cả item
   nhập từ module `from`: tách tiền tố `nguồn: ` thành chữ ký sạch + `thành viên của module ...` 5 ngôn
   ngữ; `ST-1344`/`VD-983`; detail giữ đúng loại khai báo `cmd`/`async fn`/`test fn`/`bench fn` thay vì
-  luôn `fn`; `ST-1346`/`VD-985`; `extern cmd` hiển thị đủ `extern cmd tên(tham-số)` với `--tên` và
-  `...rest: T`; `ST-1349`/`VD-988`) → biến → thành viên namespace đã `use` (`use
+  luôn `fn`; `ST-1346`/`VD-985`; tham số có tên giữ `--tên`, variadic giữ `...rest: T` (không in
+  `list[T]` của HIR); `ST-1352`/`VD-991`; `extern cmd` hiển thị đủ `extern cmd tên(tham-số)` với
+  `--tên` và `...rest: T`; `ST-1349`/`VD-988`) → biến → thành viên namespace đã `use` (`use
   ./util as u` ⇒ `u.tinh`; `ST-1334`/`VD-973`, chữ ký + nguồn module, mô tả 5 ngôn ngữ; bỏ qua nếu
   `recv` là biến có kiểu) → trường → ký hiệu (variant/field) →
   tên module chuẩn trong `use std/<module>` hoặc trước `.hàm` có trong `FUNCS` (`str.trim`, `fs.read`;
@@ -303,7 +304,8 @@ rỗng/null như bảng.
   khác); phạm vi cấp tệp/toàn cục ⇒ sửa tệp hiện tại, các buffer đang mở và tệp dưới root (tối đa
   200 tệp); tối đa **200** `TextEdit` mỗi tệp. Không chạm chuỗi/chú thích/từ khoá.
 - **`textDocument/signatureHelp`**: `SignatureHelp` hoặc `null`. Hỗ trợ **hàm cấp tệp** (gọi trần;
-  kể cả `cmd`/`async fn`/`extern cmd`; `ST-1346`/`VD-985`, `ST-1349`/`VD-988`),
+  kể cả `cmd`/`async fn`/`extern cmd`; `ST-1346`/`VD-985`, `ST-1349`/`VD-988`; tham số có tên/variadic
+  giữ `--tên`/`...rest: T`; `ST-1352`/`VD-991`),
   **phương thức `impl`/trait** đã có trong HIR (`phuong`, `ST-1313`/`VD-956`), **hàm `std/<module>`
   gọi qua module** (`str.trim(`, `fs.read(`, `ST-1325`/`VD-964`), **hàm nhập từ module**
   (`from ./util use cong` ⇒ `cong(`; `use ./util as u` ⇒ `u.cong(`; tách tiền tố `nguồn: ` khỏi

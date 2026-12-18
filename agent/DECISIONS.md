@@ -13691,3 +13691,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `st1351_doc_extern_cmd_du_tham_so` PASS; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
 
+### VD-991 — Sóng bổ sung `0.12-42`: LSP hover/signatureHelp giữ `--tên`/`...rest: T` cho tham số hàm (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-990`.
+- **Quyết định**: thêm `ST-1352` — `phan_tich::chu_ky_fn` dựng tham số giữ `--` khi `p.named`, `...` khi `p.variadic` và bỏ lớp `list[T]` của variadic để hiện `...rest: T` như nguồn; áp cho detail/hover và signatureHelp (kể cả `cmd`/`async fn`); không đổi protocol.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_hover_va_signature_named_variadic` PASS; `lsp_hover` 43/43; `lsp_signature` 5/5; docs LSP/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
+
