@@ -163,7 +163,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-45` (`VD-994`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1355` LSP hover trường bản ghi trong literal xác định đúng chủ DONE (`08bb55a98`); test `lsp_hover_truong_literal_ban_ghi` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `21a3223b1`: `gate --fast` PASS, `vis-diff 100k lech=0` (88.1s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `c338170c4`; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-46` (`VD-995`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1356` LSP `definition` nhãn trường trong literal nhảy đúng chủ bản ghi DONE; test `lsp_definition_truong_literal_ban_ghi` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-46` (`VD-995`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1356` LSP `definition` nhãn trường trong literal nhảy đúng chủ bản ghi DONE (`c61ff2284`); test `lsp_definition_truong_literal_ban_ghi` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `b0012ca05`: `gate --fast` PASS, `vis-diff 100k lech=0` (85.6s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `c338170c4`; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
