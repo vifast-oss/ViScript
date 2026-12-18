@@ -13,7 +13,10 @@ fn doc() -> String {
 fn getting_started_vi_giu_ban_dich() {
     let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/vi/getting-started.md");
     let s = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()));
-    assert!(s.contains("vis run chao.vis"), "bản vi phải giữ hướng dẫn chạy chao.vis");
+    assert!(
+        s.contains("vis run chao.vis"),
+        "bản vi phải giữ hướng dẫn chạy chao.vis"
+    );
 }
 
 #[test]
