@@ -598,16 +598,16 @@ pub fn run(args: &[String]) -> ExitCode {
                             "chưa `initialize`",
                             Value::none()
                         ));
-                    } else if let Some((uri, start, end)) = jsonrpc::khoang_van_ban(kv) {
-                        match host.phan_tich(&uri) {
+                    } else if let Some(yc) = jsonrpc::khoang_van_ban(kv) {
+                        match host.phan_tich(&yc.uri) {
                             None => gui!(jsonrpc::loi(
                                 &id,
                                 -32602,
                                 "tài liệu chưa mở",
-                                Value::Str(uri),
+                                Value::Str(yc.uri),
                             )),
                             Some(kq) => {
-                                gui!(semantic_tokens::tra_loi_khoang(&kq, start, end, &id));
+                                gui!(semantic_tokens::tra_loi_khoang(&kq, yc.start, yc.end, &id));
                             }
                         }
                     }

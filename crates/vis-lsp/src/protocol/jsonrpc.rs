@@ -200,9 +200,17 @@ pub fn vi_tri_nhieu(kv: &[(Value, Value)]) -> Option<(String, Vec<(u32, u32)>)> 
     Some((uri, out))
 }
 
-/// **ST-1310 (VD-954)** — `params.textDocument.uri` + `params.range.{start,end}` (0-based UTF-16).
+/// **ST-1310 (VD-954)** — yêu cầu có `textDocument.uri` + `range.{start,end}` (0-based UTF-16).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct YeuCauKhoang {
+    pub uri: String,
+    pub start: (u32, u32),
+    pub end: (u32, u32),
+}
+
+/// `params.textDocument.uri` + `params.range.{start,end}` (0-based UTF-16).
 /// `None` nếu thiếu/sai kiểu, số âm/vượt `u32`, hoặc `end < start`.
-pub fn khoang_van_ban(kv: &[(Value, Value)]) -> Option<(String, (u32, u32), (u32, u32))> {
+pub fn khoang_van_ban(kv: &[(Value, Value)]) -> Option<YeuCauKhoang> {
     let uri = uri_cua(kv)?;
     let p = lay_params(kv)?;
     let Value::Map(p) = p else {
@@ -216,7 +224,7 @@ pub fn khoang_van_ban(kv: &[(Value, Value)]) -> Option<(String, (u32, u32), (u32
     if end < start {
         return None;
     }
-    Some((uri, start, end))
+    Some(YeuCauKhoang { uri, start, end })
 }
 
 /// `params.textDocument.uri` + `params.position.{line,character}` (0-based).
