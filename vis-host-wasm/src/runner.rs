@@ -484,7 +484,7 @@ mod tests {
         let en = chay_nguon_lang("print(1 / 0)\n", vis_diag::Lang::En);
         assert_eq!(en.exit, 101, "{}", en.stderr);
         assert!(
-            en.stderr.contains("division or remainder by zero"),
+            en.stderr.contains("division by zero (`/0`)"),
             "{}",
             en.stderr
         );
