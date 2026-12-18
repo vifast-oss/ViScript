@@ -1428,6 +1428,14 @@ từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md
 
 **Kế hoạch `v0.12.0`** (`VD-950`): **không phát hành `1.0.0` vội**; tiếp tục dòng `0.x` với bản kế tiếp `v0.12.0`, gồm bốn sóng: `0.12-0` an toàn/ổn định (vá TOCTOU đọc `fsio`, triệt flake `st972` + rà NIT HIR/LSP); `0.12-1` ngôn ngữ & kiểu `path` (`path(str) -> path`, thống nhất kiểu `path`, `ST-1292`); `0.12-2` Pha 8 hiệu năng có đo; `0.12-3` website render toàn bộ `docs/` (`ST-1287`) + DX (`vis fmt` gắn `MsgId` 5 ngữ, tài liệu JSON-RPC LSP). Chi tiết đầy đủ: [`../agent/KE-HOACH-0.12.0.md`](../agent/KE-HOACH-0.12.0.md). `ref[T]`/`weak[T]` hoãn chuyên đề `0.13.0` sau ADR; `datetime`/`instant` không triển khai trong `0.x` (giữ `std/time` epoch `int` ms UTC); `Future`/`Iterator` tổng quát, `select {}` và module `std/*` mới chỉ mở khi có nhu cầu/VD thực tế. `1.0.0` chỉ xét sau khi `0.12.0` và các quyết định mở được chốt, kèm soak/fuzz dài (soak 10 vòng + fuzz ngắn + 3-OS full vẫn dùng cho `0.12.0`).
 
+**Sóng bổ sung `0.12-5`** (`VD-952`, trước khi phát hành `0.12.0`): hoàn thiện trải nghiệm `path` và web/CLI —
+`std/fs`/`std/path` (gồm `csv.stream`, `json.decode_lines_stream`) nhận `PathLike = str hoặc path`
+(`ST-1297`/`ST-1302`, `API-STD` vẫn 461/29); method sugar trên giá trị `path` (`p.basename()`,
+`p.normalize()`, `p.join(...)`, `ST-1300`); LSP completion/hover cho method `path` (`ST-1301`); tìm
+kiếm tài liệu website 5 ngữ từ chỉ mục tĩnh `docs/` (`ST-1298`); tối ưu hiệu năng Pha 8 (`set_ops`,
+`json_roundtrip`, băm chuỗi) + ảnh chụp `docs/BENCHMARKS.md` 0.12.0 (`ST-1299`, ghi trung thực giới
+hạn đo và `str_transform` nghi layout drift). Chi tiết: [`../agent/KE-HOACH-0.12.0.md`](../agent/KE-HOACH-0.12.0.md).
+
 **`ViScript v0.9.0`** (phát hành 2026-12-18; SemVer `0.x`, hợp đồng [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)): bản đóng băng bề mặt công khai tiền-`1.0`; giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`; hoàn thiện kiến trúc nội bộ (`fsio`/`limits`/`vis-core::parse`/tách tệp), `MsgId::Catalog` 625 mẫu 5 ngữ Tier-1, tag `proc.spawn_with` + `/bin/kill` trực tiếp, `vis completion powershell`, error model 461 hàm + `vis doc --std --lang` 5 ngữ; không có thay đổi phá vỡ API/format và không có `vis migrate`.
 
 **`ViScript v0.8.0`** (phát hành 2026-12-17; SemVer `0.x`, xem hợp đồng chi tiết tại [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) kế thừa nền tảng `v0.7.0` và bổ sung: kênh cập nhật `visup` ký Ed25519 fail-closed (có `--allow-unsigned` chỉ khi tường minh, `--allow-downgrade`, và cờ `--require-sign` ở quy trình phát hành asset), `proc.spawn_with`, bốn hàm bổ sung (`bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`), HTTP/1.1 server keep-alive/chunked, store lock; đồng thời loại bỏ `path.is_abs` (dùng `path.is_absolute`). `API-STD = 461` hàm / 29 module; `API-CODES = 59`.

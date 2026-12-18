@@ -12,7 +12,7 @@ Nguyên tắc diễn giải:
 
 ## Ảnh chụp `0.12.0` — 12 bài, `runs=5` (`ST-1299`, 2026-12-18, có tải nền)
 
-- Mốc mã `6229c9d33` (`[ST-1299]`, nối tiếp `49ad3ea94`); binary release tại thời điểm đo vẫn in `vis 0.11.0` (chưa bump `0.12.0`), sha256 `375c8d4f50f2f16e44f019da6a410ac2fd9d3cd8780a8b14cd0309ad92a9607f`.
+- Mốc mã `5cb26b675` (`[ST-1299]`, đã rebase lên `74888fb83`; đo từ worktree dựa `49ad3ea94`); binary release tại thời điểm đo vẫn in `vis 0.11.0` (chưa bump `0.12.0`), sha256 `375c8d4f50f2f16e44f019da6a410ac2fd9d3cd8780a8b14cd0309ad92a9607f`.
 - Đo lúc `2026-12-18T13:24:59Z–13:25:07Z` trên máy `ps` (`Linux 7.0.0-44-generic x86_64`, CPU `12th Gen Intel(R) Core(TM) i5-1235U`, 12 lõi), ghim `taskset -c 2`, `runs=5`, `warmup=1`. Loadavg trước/sau `3.09/3.69/3.41` → `2.77/3.60/3.38` (có tải nền từ các worktree/công việc khác, không hoàn toàn yên tĩnh); `python 3.14.4`, `rustc 1.100.1 (20ddd0171 2026-11-25)` tại `/home/ps/.cargo/bin/rustc`.
 - Tái lập: `taskset -c 2 ./bin/vis-bench-compare --bin ./target/release/vis --rustc /home/ps/.cargo/bin/rustc --runs 5 --warmup 1 --json`.
 - Log thô ngoài repo: `/home/ps/vislogs/bench-0120-final2-st1299.json` sha256 `291386b588d7f493127a00b5cff6c2a501592f4c7026803317a575950eac86e3`; các lượt lặp cùng điều kiện `bench-0120-final1-st1299.json` (`aedf8228…`), baseline trước patch `bench-0120-base-st1299.json` (`8ac7736e…`) và `bench-0120-base-rerun{1,2}-st1299.json` (`0e6bdf16…`, `b83a0edc…`). Đơn vị ms, cột `rt/wall`; tỉ số tính trên `runtime_ms` median.
