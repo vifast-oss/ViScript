@@ -428,20 +428,9 @@ fn goi_y_use_path(kq: &KetQua, byte: usize) -> Option<Vec<GoiY>> {
             t = r;
         }
     }
-    let after = if let Some(r) = t.strip_prefix("use") {
-        if r.starts_with(char::is_whitespace) {
-            r.trim_start()
-        } else {
-            return None;
-        }
-    } else if let Some(r) = t.strip_prefix("from") {
-        if r.starts_with(char::is_whitespace) {
-            r.trim_start()
-        } else {
-            return None;
-        }
-    } else {
-        return None;
+    let after = match t.strip_prefix("use").or_else(|| t.strip_prefix("from")) {
+        Some(r) if r.starts_with(char::is_whitespace) => r.trim_start(),
+        _ => return None,
     };
     if after.contains(char::is_whitespace) || after.contains(',') || after.contains(':') {
         return None;
