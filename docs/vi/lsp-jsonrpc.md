@@ -93,7 +93,7 @@ Server trả capabilities **cố định** (không phụ thuộc `clientCapabili
 root/locale):
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":2},"positionEncoding":"utf-16","hoverProvider":true,"definitionProvider":true,"implementationProvider":true,"documentSymbolProvider":true,"codeLensProvider":{"resolveProvider":false},"foldingRangeProvider":true,"workspaceSymbolProvider":true,"documentFormattingProvider":true,"codeActionProvider":{"codeActionKinds":["source.fixAll","quickfix"]},"documentLinkProvider":{"resolveProvider":false},"referencesProvider":true,"documentHighlightProvider":true,"selectionRangeProvider":true,"inlayHintProvider":true,"typeDefinitionProvider":true,"renameProvider":{"prepareProvider":true},"signatureHelpProvider":{"triggerCharacters":["(",","]},"completionProvider":{"triggerCharacters":["."]},"semanticTokensProvider":{"legend":{"tokenTypes":["keyword","type","function","variable","string","number","comment","operator","parameter"],"tokenModifiers":[]},"full":true,"range":true}},"serverInfo":{"name":"vis"}}}
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":2},"positionEncoding":"utf-16","hoverProvider":true,"definitionProvider":true,"implementationProvider":true,"documentSymbolProvider":true,"codeLensProvider":{"resolveProvider":false},"foldingRangeProvider":true,"workspaceSymbolProvider":true,"documentFormattingProvider":true,"codeActionProvider":{"codeActionKinds":["source.fixAll","source.organizeImports","quickfix"]},"documentLinkProvider":{"resolveProvider":false},"referencesProvider":true,"documentHighlightProvider":true,"selectionRangeProvider":true,"inlayHintProvider":true,"typeDefinitionProvider":true,"renameProvider":{"prepareProvider":true},"signatureHelpProvider":{"triggerCharacters":["(",","]},"completionProvider":{"triggerCharacters":["."]},"semanticTokensProvider":{"legend":{"tokenTypes":["keyword","type","function","variable","string","number","comment","operator","parameter"],"tokenModifiers":[]},"full":true,"range":true}},"serverInfo":{"name":"vis"}}}
 ```
 
 - `textDocumentSync: {openClose: true, change: 2}` = đồng bộ incremental (kèm full khi `range` vắng).
@@ -307,9 +307,13 @@ rỗng/null như bảng.
   tất cả; khớp kind hoặc tiền tố cách nhau `.`) và `context.diagnostics` (dùng thêm mã/thông điệp
   `VS0301` để gợi ý `use std/<module>`); `range` hiện **không được dùng**. Trả `CodeAction[]` dạng
   `{title, kind, edit: {changes: {uri: [TextEdit]}}}` (không có `command`/`data`, không hỗ trợ
-  `codeAction/resolve`). Hai `kind`:
+  `codeAction/resolve`). Ba `kind`:
   - `source.fixAll`: một action "Định dạng tài liệu" (theo locale) sửa toàn tệp bằng đúng formatter
     CLI (`vis_fmt::format_mode`), chỉ khi tài liệu thay đổi và parse được.
+  - `source.organizeImports` (`ST-1311`/`VD-955`): action "Sắp xếp `use`" (theo locale) sửa toàn tệp
+    bằng `vis_fmt::format_mode_opts` với `normalize_use: true` (gom/sắp/khử trùng `use`/`from`/`pub use`/
+    `pub(pkg) use`), chỉ trả khi khác bản format thường (không trùng `source.fixAll`); `only` lọc theo
+    kind như các action khác.
   - `quickfix`: (a) thêm `use std/<module>` khi thiếu (từ HIR hoặc chẩn đoán `VS0301` trong
     `context.diagnostics`); (b) thêm tham số `cap[Dir]`/`cap[Net]`/`cap[Proc]` còn thiếu vào `main`
     khi thân gọi `fs.*`/`net.*`/`proc.*` (và module đã `use`); (c) áp gợi ý cấu trúc

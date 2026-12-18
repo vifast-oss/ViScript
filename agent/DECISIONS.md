@@ -13429,3 +13429,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`, chưa mở `1.0.0`.
 - **Kiểm chứng**: `ST-1309` `lang_it st1297` 7/7; `ST-1310` `lsp_semantic_tokens` 8/8 + `lsp_it` đầy đủ; cổng cuối chạy sau `[ST-00]`.
 
+### VD-955 — LSP `codeAction` `source.organizeImports` dùng formatter `--normalize-use` (Agent 0, 2026-12-18)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-953`/`VD-954`.
+- **Quyết định**: thêm `ST-1311` — `textDocument/codeAction` trả thêm action kind `source.organizeImports` với tiêu đề `Sắp xếp \`use\`` (dịch đủ 5 ngữ qua `dich_tieu_de_goi_y`), sửa toàn tệp bằng `vis_fmt::format_mode_opts(..., FmtOptions { normalize_use: true, normalize_space: false })`; action chỉ xuất hiện khi bản `normalize_use` **khác** bản format thường (không trùng `source.fixAll`), tôn trọng `context.only`; `codeActionProvider.codeActionKinds` thành `["source.fixAll", "source.organizeImports", "quickfix"]`.
+- **Bất biến**: không đổi API/ABI/format byte mặc định của `vis fmt` (chỉ opt-in `--normalize-use` đã có), không thêm dependency, 0 `unsafe`, không đụng tag `v0.1.0..v0.11.0`, chưa bump/release `0.12.0`.
+- **Kiểm chứng**: `lsp_code_action` 19/19, `lsp_it` 238/238, `vis-diag` 17/17 PASS; tài liệu `docs/vi/lsp-jsonrpc.md`/`COMPATIBILITY.md` cập nhật; cổng cuối sau `[ST-00]`.
+
