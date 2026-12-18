@@ -139,7 +139,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-33` (`VD-982`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1343` LSP `foldingRange` nhánh `elif`/`else`/`match arm` DONE (`90e15e8f8`), `folding` 4/4; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `6c333feef`: `gate --fast` PASS, `vis-diff 100k lech=0` (84.6s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (846s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-34` (`VD-983`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1344` LSP hover item nhập từ module DONE (`beac8562c`), `hover` 41/41; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-34` (`VD-983`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1344` LSP hover item nhập từ module DONE (`beac8562c` + test `19b61f03b`), `hover` 41/41; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `19b61f03b`: `gate --fast` PASS, `vis-diff 100k lech=0` (81.2s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `6c333feef`; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
