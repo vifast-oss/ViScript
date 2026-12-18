@@ -459,6 +459,16 @@ pub(super) fn set_add_inc_loop(
         Value::Int(x) => *x,
         _ => return false,
     };
+    // **ST-1299**: vòng còn `lim - i` lượt (không tràn) và kích thước vừa phải ⇒ đặt trước
+    // sức chứa chỉ mục một lần ở lượt chèn đầu để tránh rehash 8→…→n của `HashIndex`.
+    let dat_truoc = if lim > i {
+        usize::try_from(lim - i)
+            .ok()
+            .filter(|&g| (vis_core::value::NGUONG_CHI_MUC_SET..=65_536).contains(&g))
+    } else {
+        None
+    };
+    let mut da_dat_truoc = false;
     loop {
         if i >= lim {
             if !preflight(vm, 4, w_exit) {
@@ -475,7 +485,14 @@ pub(super) fn set_add_inc_loop(
         }
         let ok = match &mut th.locals[lb + set as usize] {
             Value::Set(rc) => {
-                Rc::make_mut(rc).insert(Value::Int(i));
+                let s = Rc::make_mut(rc);
+                if !da_dat_truoc {
+                    da_dat_truoc = true;
+                    if let Some(g) = dat_truoc {
+                        s.reserve_cho_chen(g);
+                    }
+                }
+                s.insert(Value::Int(i));
                 true
             }
             _ => false,

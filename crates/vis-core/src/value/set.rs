@@ -236,6 +236,27 @@ impl VisSet {
         self.items.reserve(them);
     }
 
+    /// **ST-1299** — đặt trước sức chứa cho `items` **và** chỉ mục băm khi biết trước số
+    /// phần tử sắp chèn (vòng `SetAddIncLoop`); dựng chỉ mục sẵn nếu đủ ngưỡng để khỏi
+    /// rehash tăng dần. Không đổi nội dung/thứ tự/ngữ nghĩa `insert`.
+    pub fn reserve_cho_chen(&mut self, them: usize) {
+        let total = self.items.len().saturating_add(them);
+        self.items.reserve(them);
+        if total < NGUONG_CHI_MUC {
+            return;
+        }
+        match &mut self.index {
+            Some(ix) => ix.ix.reserve_to(total),
+            None => {
+                let mut ix = super::hash_index::HashIndex::with_capacity(total);
+                for (i, v) in self.items.iter().enumerate() {
+                    ix.them_bam(bam_khoa(v), i);
+                }
+                self.index = Some(Box::new(SetIndex { ix }));
+            }
+        }
+    }
+
     /// **ST-865a** — `self ∪ other` một lượt: cấp `Vec` đúng `self.len()+other.len()` (tránh
     /// clone rồi `reserve` cấp lại), chép chỉ mục + chỗ sẵn rồi `insert` phần tử `other` theo
     /// đúng thứ tự/thuật toán cũ. Kết quả độc lập với `self`/`other`; `NaN` vẫn chèn mới.
@@ -335,7 +356,8 @@ impl VisSet {
         let i = self.items.len() - 1;
         match self.index.as_mut() {
             Some(ix) => ix.them_bam(h, i),
-            None => self.index = SetIndex::dung(&self.items),
+            None if self.items.len() >= NGUONG_CHI_MUC => self.index = SetIndex::dung(&self.items),
+            None => {}
         }
         true
     }
@@ -637,6 +659,57 @@ mod tests {
         assert!(!s.insert(Value::Float(lim as f64)), "2^53 trùng miền");
         assert!(s.insert(Value::Int(lim + 1))); // khác Int(lim) dù cast f64 bằng Float(lim)
         assert!(s.contains(&Value::Float(lim as f64)));
+    }
+
+    /// **ST-1299**: `reserve_cho_chen` (đặt trước `items` + chỉ mục) phải khớp `insert` tuần tự
+    /// về thứ tự, trùng số học, `NaN`, phần tử không băm và set nhỏ dưới ngưỡng.
+    #[test]
+    fn reserve_cho_chen_khop_insert_tuan_tu() {
+        let items = [
+            Value::Int(0),
+            Value::Int(1),
+            Value::Float(1.0),
+            Value::Str("x".into()),
+            Value::Percent(0.5),
+            Value::Float(0.5),
+            Value::Float(f64::NAN),
+            Value::Float(f64::NAN),
+            Value::Builtin("f"),
+            Value::Int(123456),
+            Value::Str("một chuỗi dài hơn tám byte".into()),
+        ];
+        for start in [0usize, 3, 8, items.len()] {
+            let mut a = VisSet::new();
+            for v in items.iter().take(start) {
+                a.insert(v.clone());
+            }
+            let mut b = a.clone();
+            b.reserve_cho_chen(items.len() - start);
+            for v in items.iter().skip(start) {
+                a.insert(v.clone());
+                b.insert(v.clone());
+            }
+            assert_eq!(format!("{:?}", a.as_slice()), format!("{:?}", b.as_slice()));
+            for v in &items {
+                assert_eq!(a.contains(v), b.contains(v));
+            }
+        }
+        // Dưới ngưỡng: không tạo chỉ mục; đủ ngưỡng: tạo sẵn và chèn/nhận đúng.
+        let mut nho = VisSet::new();
+        nho.reserve_cho_chen(3);
+        assert!(!nho.co_chi_muc());
+        nho.insert(Value::Int(1));
+        assert!(nho.contains(&Value::Int(1)));
+        let mut lon = VisSet::new();
+        lon.reserve_cho_chen(64);
+        assert!(lon.co_chi_muc());
+        for i in 0..64 {
+            assert!(lon.insert(Value::Int(i)));
+        }
+        assert_eq!(lon.len(), 64);
+        for i in 0..64 {
+            assert!(lon.contains(&Value::Int(i)));
+        }
     }
 
     /// Phần tử phức tạp (không băm) vẫn chỉ quét tuyến tính — `from_unique` không được dựng

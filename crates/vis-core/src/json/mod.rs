@@ -35,6 +35,7 @@ pub fn decode(s: &str) -> Result<Value, String> {
 }
 
 /// Tên enum `Json`/biến thể dựng một lần cho cả cây khi parse strict trực tiếp.
+#[derive(Clone)]
 struct TenJson {
     json: Name,
     num: Name,
@@ -57,6 +58,12 @@ impl TenJson {
             null: Name::new("Null"),
         }
     }
+}
+
+thread_local! {
+    /// **ST-1299**: nội bộ hoá 7 `Name` của cây `Json` một lần/thread; mỗi lượt decode chỉ
+    /// clone `Rc` thay vì tra `NAME_CACHE`/`ENUM_NAMES` 7 lần.
+    static TEN_JSON: TenJson = TenJson::new();
 }
 
 #[derive(Clone, Copy)]
@@ -91,7 +98,7 @@ impl<'a> P<'a> {
             s,
             b: s.as_bytes(),
             i: 0,
-            ten: Some(TenJson::new()),
+            ten: Some(TEN_JSON.with(|t| t.clone())),
         }
     }
 
@@ -565,28 +572,26 @@ pub fn co_so_phi_huu_han(v: &Value) -> bool {
 pub fn zero_dau(s: &str) -> Option<usize> {
     let b = s.as_bytes();
     let mut i = 0usize;
-    let mut trong_chuoi = false;
-    let mut escape = false;
     while i < b.len() {
-        if trong_chuoi {
-            if escape {
-                escape = false;
-            } else if b[i] == b'\\' {
-                escape = true;
-            } else if b[i] == b'"' {
-                trong_chuoi = false;
-            }
-            i += 1;
-            continue;
-        }
         match b[i] {
             b'"' => {
-                trong_chuoi = true;
+                // **ST-1299**: bỏ cờ trạng thái chuỗi/escape khỏi mọi byte ngoài chuỗi — quét
+                // trọn chuỗi trong vòng lặp riêng, nhảy 2 byte qua `\x` để giữ nguyên luật.
                 i += 1;
+                while i < b.len() {
+                    match b[i] {
+                        b'\\' => i += 2,
+                        b'"' => {
+                            i += 1;
+                            break;
+                        }
+                        _ => i += 1,
+                    }
+                }
             }
-            c if c == b'-' || c.is_ascii_digit() => {
+            b'-' | b'0'..=b'9' => {
                 let bat_dau = i;
-                if c == b'-' {
+                if b[i] == b'-' {
                     i += 1;
                 }
                 // `0` theo sau bởi chữ số ⇒ phần nguyên có số 0 đầu (JSON không hợp lệ).
@@ -699,6 +704,23 @@ mod tests {
             let e = decode_strict_boc(src).unwrap_err();
             assert!(e.contains(msg), "{src}: {e}");
         }
+    }
+
+    /// **ST-1299**: `zero_dau` bỏ qua chuỗi (kể cả `\"`/`\\` escape) và báo đúng byte đầu
+    /// token số có `0` đầu; ca hợp lệ `"01"`/`100`/`0.5` không báo.
+    #[test]
+    fn zero_dau_bo_qua_escape_va_giu_offset() {
+        assert_eq!(zero_dau(r#""01""#), None);
+        assert_eq!(zero_dau(r#""a\"01\"""#), None);
+        assert_eq!(zero_dau(r#""a\\""#), None);
+        assert_eq!(zero_dau("100"), None);
+        assert_eq!(zero_dau("[0,0.5,-0]"), None);
+        assert_eq!(zero_dau(r#"{"a":"x\"01","b":01}"#), Some(17));
+        assert_eq!(zero_dau(r#"["\"",-01]"#), Some(6));
+        assert_eq!(
+            decode_strict_boc(r#"{"a":"x\"01","b":01}"#).unwrap_err(),
+            "JSON không hợp lệ ở byte 17: số có số 0 đầu"
+        );
     }
 
     #[test]

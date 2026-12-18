@@ -378,7 +378,12 @@ impl VisMap {
         let i = self.entries.len() - 1;
         match self.index.as_mut() {
             Some(ix) => ix.them_bam(h, i),
-            None => self.index = MapIndex::dung(&self.entries),
+            // **ST-1299**: map nhỏ chưa tới ngưỡng thì khỏi gọi `MapIndex::dung` (vốn
+            // kiểm ngưỡng rồi trả `None`) sau mỗi lần chèn — đường nóng object JSON 3 khoá.
+            None if self.entries.len() >= NGUONG_CHI_MUC => {
+                self.index = MapIndex::dung(&self.entries)
+            }
+            None => {}
         }
         None
     }
@@ -386,6 +391,9 @@ impl VisMap {
     /// **ST-884** — như [`Self::insert`] cho khoá `Str` đã sở hữu: băm thẳng `bam_str`, so trực
     /// tiếp `Value::Str` (bỏ dựng `Value::Str(k)` trung gian + `eq_value` tổng quát) — dùng cho
     /// `json.decode` và `map.from_entries`.
+    ///
+    /// **ST-1299**: bỏ lời gọi `MapIndex::dung` vô ích sau mỗi lần chèn khi map còn dưới ngưỡng
+    /// (`json.decode` object nhỏ 1–7 khoá).
     pub fn insert_str(&mut self, k: String, v: Value) -> Option<Value> {
         if self.index.is_none() && self.entries.len() >= NGUONG_CHI_MUC {
             self.index = MapIndex::dung(&self.entries);
@@ -421,7 +429,10 @@ impl VisMap {
         let i = self.entries.len() - 1;
         match self.index.as_mut() {
             Some(ix) => ix.them_bam(h, i),
-            None => self.index = MapIndex::dung(&self.entries),
+            None if self.entries.len() >= NGUONG_CHI_MUC => {
+                self.index = MapIndex::dung(&self.entries)
+            }
+            None => {}
         }
         None
     }

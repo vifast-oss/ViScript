@@ -138,7 +138,83 @@ impl Enc<'_> {
         kq
     }
 
+    /// **ST-1299** — cây `Json` (trường hợp phổ biến nhất sau `json.decode`) đi thẳng vào
+    /// nhánh `Json` thay vì thử 2 nhánh `Option` + 2 nhánh `Result` trước nó ở mỗi nút.
+    fn tai_json(&mut self, e: &crate::value::VisEnum, depth: usize) -> Result<(), &'static str> {
+        let ag = e.args.as_slice();
+        match e.variant.as_str() {
+            "Null" => self.out.push_str("null"),
+            "Bool" => {
+                if matches!(ag.first(), Some(Value::Bool(true))) {
+                    self.out.push_str("true");
+                } else {
+                    self.out.push_str("false");
+                }
+            }
+            "Num" => match ag.first() {
+                Some(Value::Int(n)) => self.so_nguyen(*n),
+                Some(Value::Float(f)) => self.so_float(*f)?,
+                _ => self.out.push_str("null"),
+            },
+            "Str" => {
+                if let Some(Value::Str(t)) = ag.first() {
+                    self.chuoi(t);
+                } else {
+                    self.out.push_str("\"\"");
+                }
+            }
+            "Arr" => {
+                if let Some(Value::List(xs)) = ag.first() {
+                    self.out.push('[');
+                    for (i, x) in xs.iter().enumerate() {
+                        if i > 0 {
+                            self.out.push(',');
+                        }
+                        self.mo(depth);
+                        self.tai(x, depth + 1)?;
+                    }
+                    if !xs.is_empty() {
+                        self.dong(depth);
+                    }
+                    self.out.push(']');
+                } else {
+                    self.out.push_str("[]");
+                }
+            }
+            "Obj" => {
+                if let Some(Value::Map(kv)) = ag.first() {
+                    self.out.push('{');
+                    for (i, (k, val)) in kv.iter().enumerate() {
+                        if i > 0 {
+                            self.out.push(',');
+                        }
+                        self.mo(depth);
+                        match k {
+                            Value::Str(t) | Value::Path(t) => self.chuoi(t),
+                            other => self.chuoi(&other.show()),
+                        }
+                        self.out.push_str(if self.pretty { ": " } else { ":" });
+                        self.tai(val, depth + 1)?;
+                    }
+                    if !kv.is_empty() {
+                        self.dong(depth);
+                    }
+                    self.out.push('}');
+                } else {
+                    self.out.push_str("{}");
+                }
+            }
+            _ => self.out.push_str("null"),
+        }
+        Ok(())
+    }
+
     fn tai_than(&mut self, v: &Value, depth: usize) -> Result<(), &'static str> {
+        if let Value::Enum(e) = v {
+            if e.enum_name == "Json" {
+                return self.tai_json(e, depth);
+            }
+        }
         match v {
             Value::Unit => self.out.push_str("null"),
             Value::Bool(b) => self.out.push_str(if *b { "true" } else { "false" }),
@@ -275,74 +351,6 @@ impl Enc<'_> {
                 self.tai(e.args.get(0).expect("độ dài 1"), depth + 1)?;
                 self.dong(depth);
                 self.out.push('}');
-            }
-            // **VD-222 (điểm 4)** — `Json` enum thật: in đúng JSON cho cả 6 biến thể.
-            Value::Enum(e) if e.enum_name == "Json" => {
-                let ag = e.args.as_slice();
-                match e.variant.as_str() {
-                    "Null" => self.out.push_str("null"),
-                    "Bool" => {
-                        if matches!(ag.first(), Some(Value::Bool(true))) {
-                            self.out.push_str("true");
-                        } else {
-                            self.out.push_str("false");
-                        }
-                    }
-                    "Num" => match ag.first() {
-                        Some(Value::Int(n)) => self.so_nguyen(*n),
-                        Some(Value::Float(f)) => self.so_float(*f)?,
-                        _ => self.out.push_str("null"),
-                    },
-                    "Str" => {
-                        if let Some(Value::Str(t)) = ag.first() {
-                            self.chuoi(t);
-                        } else {
-                            self.out.push_str("\"\"");
-                        }
-                    }
-                    "Arr" => {
-                        if let Some(Value::List(xs)) = ag.first() {
-                            self.out.push('[');
-                            for (i, x) in xs.iter().enumerate() {
-                                if i > 0 {
-                                    self.out.push(',');
-                                }
-                                self.mo(depth);
-                                self.tai(x, depth + 1)?;
-                            }
-                            if !xs.is_empty() {
-                                self.dong(depth);
-                            }
-                            self.out.push(']');
-                        } else {
-                            self.out.push_str("[]");
-                        }
-                    }
-                    "Obj" => {
-                        if let Some(Value::Map(kv)) = ag.first() {
-                            self.out.push('{');
-                            for (i, (k, val)) in kv.iter().enumerate() {
-                                if i > 0 {
-                                    self.out.push(',');
-                                }
-                                self.mo(depth);
-                                match k {
-                                    Value::Str(t) | Value::Path(t) => self.chuoi(t),
-                                    other => self.chuoi(&other.show()),
-                                }
-                                self.out.push_str(if self.pretty { ": " } else { ":" });
-                                self.tai(val, depth + 1)?;
-                            }
-                            if !kv.is_empty() {
-                                self.dong(depth);
-                            }
-                            self.out.push('}');
-                        } else {
-                            self.out.push_str("{}");
-                        }
-                    }
-                    _ => self.out.push_str("null"),
-                }
             }
             Value::Enum(e) => {
                 let (var, args) = (&e.variant, &e.args);

@@ -246,6 +246,33 @@ fn sinh_gia_tri(rng: &mut Lcg, depth: usize, kho: &mut Vec<Value>) -> Value {
     v
 }
 
+/// **ST-1299**: băm chuỗi nhanh vẫn giữ hợp đồng `bam_str == bam_khoa(Str)` và `eq ⇒ cùng
+/// băm` cho mọi độ dài (rỗng, ≤ 8 B, > 8 B, UTF-8 nhiều byte), `Path` cùng đường băm riêng.
+#[test]
+fn st1299_bam_chuoi_nhat_quan_moi_do_dai() {
+    for s in [
+        "",
+        "a",
+        "id",
+        "v",
+        "k19999",
+        "12345678",
+        "123456789",
+        "một chuỗi tiếng Việt dài hơn tám byte",
+        "ế",
+        "😀abc",
+    ] {
+        let a = Value::Str(s.to_string());
+        let b = Value::Str(String::from(s));
+        assert_eq!(bam_khoa(&a), Some(bam_str(s)));
+        assert_eq!(bam_khoa(&a), bam_khoa(&b));
+        // Str ≠ Path: tag khác nhau ⇒ băm khác nhau (cùng thứ tự, không phụ thuộc độ dài).
+        let hs = bam_khoa(&Value::Str(s.to_string())).expect("str băm được");
+        let hp = bam_khoa(&Value::Path(s.to_string())).expect("path băm được");
+        assert_ne!(hs, hp, "tag Str/Path phải tách nhau: {s:?}");
+    }
+}
+
 #[test]
 fn st928_oracle_differential() {
     let mut rng = Lcg(0x5eed_9280_1234_abcd);

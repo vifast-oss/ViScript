@@ -371,10 +371,40 @@ pub(super) type EqMemo =
 pub(super) type HashMemo =
     std::collections::HashMap<usize, Option<u64>, BuildHasherDefault<PairHash>>;
 
+/// **ST-1299** — băm byte kiểu khối 8 (0 `unsafe`) cho `Str`/`Path`: ngắn ≤ 8 B gói một
+/// word, dài hơn quét `as_chunks::<8>()` + phần dư; vẫn cùng tag/đường với [`bam_str`] và
+/// [`bam_khoa_vo_huong`]. `HashIndex` bọc ngoài bằng `IdHash` (còn `mix64`) nên không cần
+/// finalizer riêng ở đây.
+#[inline]
+fn bam_byte_nhanh(tag: u8, bs: &[u8]) -> u64 {
+    const K: u64 = 0x9e37_79b9_7f4a_7c15;
+    let mut h = 0xcbf2_9ce4_8422_2325u64 ^ u64::from(tag);
+    if bs.len() <= 8 {
+        let mut w = 0u64;
+        for (i, &b) in bs.iter().enumerate() {
+            w |= u64::from(b) << (i * 8);
+        }
+        return (h ^ w ^ ((bs.len() as u64) << 56)).wrapping_mul(K);
+    }
+    let (chunks, rem) = bs.as_chunks::<8>();
+    for c in chunks {
+        let w = u64::from_le_bytes(*c);
+        h = (h ^ w).wrapping_mul(K).rotate_left(27);
+    }
+    if !rem.is_empty() {
+        let mut w = 0u64;
+        for (i, &b) in rem.iter().enumerate() {
+            w |= u64::from(b) << (i * 8);
+        }
+        h = (h ^ w ^ (rem.len() as u64)).wrapping_mul(K).rotate_left(27);
+    }
+    h
+}
+
 /// **ST-420b (VD-503)** — băm **thẳng** một `str` theo cùng tag/đường của
 /// [`bam_khoa_vo_huong`] (`Value::Str`), để tra map bằng `&str` không phải dựng `Value::Str`.
 pub(super) fn bam_str(s: &str) -> u64 {
-    bam_raw(4, s.as_bytes())
+    bam_byte_nhanh(4, s.as_bytes())
 }
 
 /// Băm khoá vô hướng **nhất quán với `eq_value`**: `Size`/`Duration`, `Str`/`Path`,
@@ -389,8 +419,8 @@ pub(super) fn bam_khoa_vo_huong(v: &Value) -> Option<u64> {
         Value::Float(f) | Value::Percent(f) => bam_so(*f),
         Value::Size(n) => bam_raw(2, &n.to_ne_bytes()),
         Value::Duration(n) => bam_raw(3, &n.to_ne_bytes()),
-        Value::Str(s) => bam_raw(4, s.as_bytes()),
-        Value::Path(p) => bam_raw(5, p.as_bytes()),
+        Value::Str(s) => bam_byte_nhanh(4, s.as_bytes()),
+        Value::Path(p) => bam_byte_nhanh(5, p.as_bytes()),
         Value::Bool(b) => bam_raw(6, &[u8::from(*b)]),
         Value::Char(c) => bam_raw(7, &(*c as u32).to_ne_bytes()),
         Value::Bytes(b) => bam_raw(8, b),

@@ -169,6 +169,19 @@ impl HashIndex {
         }
     }
 
+    /// **ST-1299** — đặt trước sức chứa để chèn bulk tới `total` entry (không gọi khi
+    /// `total < sau.len()`); giữ nguyên nội dung/chuỗi bucket hiện có.
+    pub(super) fn reserve_to(&mut self, total: usize) {
+        let them_dau = total.saturating_sub(self.dau.len());
+        if them_dau > 0 {
+            self.dau.reserve(them_dau);
+        }
+        let them_sau = total.saturating_sub(self.sau.len());
+        if them_sau > 0 {
+            self.sau.reserve(them_sau);
+        }
+    }
+
     /// Nối entry `i` vào đầu bucket (băm `None` ⇒ chỉ đẩy ô `usize::MAX`).
     #[inline]
     pub(super) fn them_bam(&mut self, h: Option<u64>, i: usize) {
