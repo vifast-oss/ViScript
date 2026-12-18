@@ -581,3 +581,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-30`; soak xanh gần nhất 10/10 trên `71a0b8093`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5ac. Sóng bổ sung `0.12-31` (`VD-980`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1341` | LSP hover tên module địa phương trong `use`/`from` | **DONE `62d8336fb`**: `hover_module_dia_phuong` 5 ngôn ngữ; test `lsp_hover_ten_module_dia_phuong` PASS, `hover` 40/40; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

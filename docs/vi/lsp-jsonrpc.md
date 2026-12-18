@@ -222,7 +222,9 @@ rỗng/null như bảng.
   Khử trùng theo `label`, lọc theo tiền tố tại con trỏ, sắp theo byte của `label`, tối đa **200** mục.
   Không có `textEdit`/`insertText`/`filterText`.
 - **`textDocument/hover`**: trả `{contents: {kind: "markdown", value}, range}` với `range` đúng từ
-  tại con trỏ, hoặc `null`. Thứ tự tra: item cấp tệp → biến → thành viên namespace đã `use` (`use
+  tại con trỏ, hoặc `null`. Thứ tự tra: tên module địa phương trong `use`/`from` (token nằm trong
+  liên kết module `file://`; trả ``**`<module>`** — module địa phương (<tệp>)`` theo 5 ngôn ngữ;
+  `ST-1341`/`VD-980`) → item cấp tệp → biến → thành viên namespace đã `use` (`use
   ./util as u` ⇒ `u.tinh`; `ST-1334`/`VD-973`, chữ ký + nguồn module, mô tả 5 ngôn ngữ; bỏ qua nếu
   `recv` là biến có kiểu) → trường → ký hiệu (variant/field) →
   tên module chuẩn trong `use std/<module>` hoặc trước `.hàm` có trong `FUNCS` (`str.trim`, `fs.read`;
