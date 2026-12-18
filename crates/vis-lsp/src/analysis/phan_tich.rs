@@ -118,7 +118,27 @@ pub(crate) fn chu_ky_fn(f: &vis_hir::HFn, tbl: &TypeTable) -> String {
             if p.name == "self" && p.ty.is_error() {
                 "self".to_string()
             } else {
-                format!("{}: {}", p.name, tbl.show(&p.ty))
+                // **ST-1352 (VD-991)**: giữ `--tên` và `...rest: T` như nguồn; variadic hạ thành
+                // `list[T]` trong HIR nên bỏ lớp list khi hiển thị.
+                let mut s = String::new();
+                if p.named {
+                    s.push_str("--");
+                }
+                if p.variadic {
+                    s.push_str("...");
+                }
+                s.push_str(&p.name);
+                s.push_str(": ");
+                let ty = if p.variadic {
+                    match &p.ty {
+                        vis_hir::Type::List(inner) => inner.as_ref(),
+                        other => other,
+                    }
+                } else {
+                    &p.ty
+                };
+                s.push_str(&tbl.show(ty));
+                s
             }
         })
         .collect();

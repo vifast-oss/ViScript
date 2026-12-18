@@ -725,3 +725,42 @@ fn lsp_hover_va_signature_extern_cmd() {
     );
     assert!(body.contains(r#""activeParameter":1"#), "{body}");
 }
+
+/// **ST-1352 (VD-991)** — hover/signatureHelp giữ `--tên` cho tham số có tên và `...rest: T`
+/// cho variadic (không in `list[T]` của HIR), kể cả `activeParameter`.
+#[test]
+fn lsp_hover_va_signature_named_variadic() {
+    let text = "cmd build(x: int, --verbose: bool, ...rest: str) -> int:\n    x\n\nfn main():\n    build(1, true, \"a\")\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&hover(2, URI, 0, 8))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains("cmd build(x: int, --verbose: bool, ...rest: str) -> int"),
+        "hover named/variadic: {body}"
+    );
+
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(3, "textDocument/signatureHelp", URI, 4, 13))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""label":"cmd build(x: int, --verbose: bool, ...rest: str) -> int""#),
+        "signature named/variadic: {body}"
+    );
+    assert!(
+        body.contains(r#""parameters":[{"label":"x: int"},{"label":"--verbose: bool"},{"label":"...rest: str"}]"#),
+        "parameters named/variadic: {body}"
+    );
+    assert!(body.contains(r#""activeParameter":1"#), "{body}");
+}
