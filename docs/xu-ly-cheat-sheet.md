@@ -7,7 +7,7 @@ Tài liệu này cung cấp một bản tra cứu nhanh cho các cấu trúc cú
 
 ## Phạm vi
 
-- Tài liệu áp dụng cho ViScript v0.10.0.
+- Tài liệu áp dụng cho ViScript v0.11.0.
 - Nội dung bao quát các chủ điểm nhập môn: biến và kiểu, hàm và lambda, vòng lặp, record/enum, so khớp mẫu (`match`), xử lý lỗi với `Result`/`Option`, mô-đun, quyền truy cập (`cap`) và kiểm thử (`test`).
 - Các ví dụ được thiết kế để chạy trực tiếp với công cụ dòng lệnh `vis`; bảng đối chiếu chi tiết hơn giữa Python, Rust và TypeScript/JavaScript nằm ở tài liệu tham chiếu cuối trang.
 - Tài liệu này không nhằm thay thế đặc tả ngôn ngữ hay hướng dẫn nhập môn đầy đủ; nó ưu tiên khả năng tra cứu nhanh.
@@ -199,6 +199,6 @@ Các điểm sau là những lỗi hoặc hiểu nhầm thường gặp khi vi�
 
 ## Tham chiếu
 
-- [Bắt đầu nhanh](getting-started.md) — hướng dẫn cài đặt và chạy chương trình đầu tiên.
-- [Giao diện dòng lệnh (CLI)](cli.md) — tham chiếu lệnh `vis`, bao gồm `vis test` và `vis doc`.
+- [Bắt đầu nhanh](vi/getting-started.md) — hướng dẫn cài đặt và chạy chương trình đầu tiên.
+- [Giao diện dòng lệnh (CLI)](vi/cli.md) — tham chiếu lệnh `vis`, bao gồm `vis test` và `vis doc`.
 - [Cheat sheet ViScript (Python / Rust / TS/JS)](../CHEAT-SHEET-ViScript.md) — bảng đối chiếu cú pháp đa ngôn ngữ chi tiết hơn.

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # 语法导览
 
-[越南语文档](../README.md) · [English](../en/tour.md) · [日本語](../ja/tour.md) · **简体中文** · [한국어](../ko/tour.md)
+[越南语文档](../vi/README.md) · [English](../tour.md) · [日本語](../ja/tour.md) · **简体中文** · [한국어](../ko/tour.md)
 
-`v0.10.0` 快速导览。以下每个片段都可通过
+`v0.11.0` 快速导览。以下每个片段都可通过
 `vis check` 类型检查。
 
 ## 变量与函数

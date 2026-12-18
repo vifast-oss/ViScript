@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Hướng dẫn: Xác thực webhook bằng HMAC-SHA256
 
-> Tài liệu này mô tả một cơ chế xác thực webhook tối thiểu nhưng có cơ sở an toàn rõ ràng cho ViScript v0.10.0. Cơ chế dựa trên chữ ký HMAC-SHA256 gắn với dấu thời gian và thân yêu cầu thô, kết hợp so sánh hằng thời gian và cửa sổ chống phát lại.
+> Tài liệu này mô tả một cơ chế xác thực webhook tối thiểu nhưng có cơ sở an toàn rõ ràng cho ViScript v0.11.0. Cơ chế dựa trên chữ ký HMAC-SHA256 gắn với dấu thời gian và thân yêu cầu thô, kết hợp so sánh hằng thời gian và cửa sổ chống phát lại.
 
 ## Mục tiêu
 
@@ -18,7 +18,7 @@ Kết quả kỳ vọng là một điểm cuối `POST /hook` chỉ trả `200` 
 
 Tài liệu này áp dụng cho:
 
-- Ứng dụng ViScript v0.10.0 dùng `std/http` để tiếp nhận webhook qua HTTP.
+- Ứng dụng ViScript v0.11.0 dùng `std/http` để tiếp nhận webhook qua HTTP.
 - Mô hình xác thực đối xứng: bên gửi và bên nhận chia sẻ trước một bí mật (`WEBHOOK_SECRET`).
 - Kiểm tra tính xác thực và tính toàn vẹn của thân yêu cầu ở mức byte thô, trước khi diễn giải JSON cho nghiệp vụ.
 
@@ -32,7 +32,7 @@ Tài liệu này **không** bao gồm:
 
 Người đọc cần chuẩn bị:
 
-- Bộ công cụ ViScript v0.10.0, chạy được lệnh `vis run`.
+- Bộ công cụ ViScript v0.11.0, chạy được lệnh `vis run`.
 - Kiến thức cơ bản về HTTP header, JSON và khái niệm HMAC.
 - Một biến môi trường `WEBHOOK_SECRET` chứa bí mật dùng chung giữa bên gửi và bên nhận.
 - Đồng hồ hệ thống của máy chủ được đồng bộ tương đối chính xác (khuyến nghị NTP), vì cơ chế có cửa sổ thời gian.

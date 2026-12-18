@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày mô hình lập trình bất đồng bộ của ViScript ở phiên bản v0.10.0 theo góc nhìn thực hành. Nội dung tập trung vào cách tạo và chờ tác vụ, cách phối hợp tác vụ bằng kênh, cũng như các trường hợp biên mà người viết chương trình cần nắm để suy luận đúng về thứ tự thực thi và kết quả.
+Tài liệu này trình bày mô hình lập trình bất đồng bộ của ViScript ở phiên bản v0.11.0 theo góc nhìn thực hành. Nội dung tập trung vào cách tạo và chờ tác vụ, cách phối hợp tác vụ bằng kênh, cũng như các trường hợp biên mà người viết chương trình cần nắm để suy luận đúng về thứ tự thực thi và kết quả.
 
 ## Phạm vi
 
@@ -223,5 +223,5 @@ Do không có cú pháp chuyên biệt, người viết chương trình nên t�
 
 - [Xử lý HTTP](xu-ly-http.md)
 - [Thư viện chuẩn](thu-vien-chuan.md)
-- [Bắt đầu nhanh](getting-started.md)
-- [CLI](cli.md)
+- [Bắt đầu nhanh](vi/getting-started.md)
+- [CLI](vi/cli.md)

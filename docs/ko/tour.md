@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # 문법 투어
 
-[베트남어 문서](../README.md) · [English](../en/tour.md) · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · **한국어**
+[베트남어 문서](../vi/README.md) · [English](../tour.md) · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · **한국어**
 
-`v0.10.0`에 대한 간략 투어입니다. 아래 모든 스니펫은
+`v0.11.0`에 대한 간략 투어입니다. 아래 모든 스니펫은
 `vis check`로 타입 검사를 통과합니다.
 
 ## 변수와 함수

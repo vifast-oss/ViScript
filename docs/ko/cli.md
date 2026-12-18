@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # `vis` CLI 사용 안내서
 
-[Tiếng Việt](../cli.md) | [English](../en/cli.md) | [日本語](../ja/cli.md) | [简体中文](../zh/cli.md) | **한국어**
+[Tiếng Việt](../vi/cli.md) | [English](../cli.md) | [日本語](../ja/cli.md) | [简体中文](../zh/cli.md) | **한국어**
 
 본 문서는 자주 사용하는 `vis` 명령을 실제 작업 흐름에 맞추어 설명하는 실무 안내서입니다. 프로젝트 구조(모듈, `test/sem`, 패키지, CI)에 대해서는 [`../xu-ly-du-an.md`](../xu-ly-du-an.md)를 참조하십시오. 규범적이고 완전한 명세는 [`../SPEC.md`](../SPEC.md) §9에 있으며, 본 문서는 예제와 CI 운용 요령을 중심으로 구성합니다.
 
 ## 0. 빠른 시작
 
 ```sh
-vis --version            # vis 0.10.0
+vis --version            # vis 0.11.0
 vis run chao.vis         # 실행 (기본값: VM + 캐시)
 vis check chao.vis       # 구문 및 타입만 검사
 vis fmt --check chao.vis # CI: 형식이 이미 올바른지 확인
@@ -348,7 +348,7 @@ vis test --json --fail-fast --jobs 4
 
 위 블록은 `sh`(Linux/macOS/Git Bash) 기준입니다. PowerShell에서는 `$ErrorActionPreference = "Stop"`을 설정한 뒤 동일한 세 개의 `vis` 명령을 실행하십시오.
 
-GitHub Actions에서는 `install.sh`/`install.ps1`로 `vis`를 설치한 뒤(설치 방법은 [`../getting-started.md`](../getting-started.md) 참조) 위 세 명령을 그대로 실행하면 됩니다. CI 머신에 `cargo`가 설치되어 있을 필요는 없습니다.
+GitHub Actions에서는 `install.sh`/`install.ps1`로 `vis`를 설치한 뒤(설치 방법은 [`../getting-started.md`](getting-started.md) 참조) 위 세 명령을 그대로 실행하면 됩니다. CI 머신에 `cargo`가 설치되어 있을 필요는 없습니다.
 
 ## 13. 빠른 참조
 

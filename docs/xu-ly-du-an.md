@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một cách có hệ thống cách tổ chức một dự án ViScript, từ khởi tạo cây thư mục đến kiểm thử, đóng gói và phát hành. Mục tiêu là giúp người đọc thiết lập một cấu trúc dự án nhất quán, có thể kiểm chứng bằng công cụ dòng lệnh (`vis`) và phù hợp với các quy ước của hệ sinh thái ViScript phiên bản `0.10.0`.
+Tài liệu này trình bày một cách có hệ thống cách tổ chức một dự án ViScript, từ khởi tạo cây thư mục đến kiểm thử, đóng gói và phát hành. Mục tiêu là giúp người đọc thiết lập một cấu trúc dự án nhất quán, có thể kiểm chứng bằng công cụ dòng lệnh (`vis`) và phù hợp với các quy ước của hệ sinh thái ViScript phiên bản `0.11.0`.
 
 ## Phạm vi
 
@@ -15,7 +15,7 @@ Tài liệu tập trung vào các nội dung sau:
 - Quy ước tổ chức module, khả năng hiển thị (`pub`), khai báo phụ thuộc và quyền truy cập tài nguyên.
 - Các trường hợp biên, giới hạn hiện hành và lỗi dùng thường gặp.
 
-Tài liệu không thay thế tài liệu tham chiếu lệnh chi tiết. Với các tùy chọn dòng lệnh đầy đủ, xem [`cli.md`](cli.md); với ngữ nghĩa ngôn ngữ, xem [`SPEC.md`](SPEC.md).
+Tài liệu không thay thế tài liệu tham chiếu lệnh chi tiết. Với các tùy chọn dòng lệnh đầy đủ, xem [`cli.md`](vi/cli.md); với ngữ nghĩa ngôn ngữ, xem [`SPEC.md`](SPEC.md).
 
 ## Cấu trúc dự án và tệp cấu hình
 
@@ -331,8 +331,8 @@ Khi cần đặt mã thoát tường minh (đặc biệt trong mẫu `cli`/`http
 
 ## Tham chiếu
 
-- [Bắt đầu nhanh](getting-started.md)
-- [Tham chiếu CLI](cli.md)
+- [Bắt đầu nhanh](vi/getting-started.md)
+- [Tham chiếu CLI](vi/cli.md)
 - [Quy trình kiểm thử](xu-ly-kiem-thu.md)
 - [Đặc tả ngôn ngữ](SPEC.md)
 - [Đặc tả từ vựng và cú pháp](SPEC-lex.md)

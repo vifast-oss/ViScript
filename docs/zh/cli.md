@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # `vis` 命令行工具手册
 
-[Tiếng Việt](../cli.md) | [English](../en/cli.md) | [日本語](../ja/cli.md) | **简体中文** | [한국어](../ko/cli.md)
+[Tiếng Việt](../vi/cli.md) | [English](../cli.md) | [日本語](../ja/cli.md) | **简体中文** | [한국어](../ko/cli.md)
 
 本文档为 `vis` 命令行工具的实践性参考手册，面向日常开发、测试、打包与持续集成场景。关于项目结构（模块、测试/语义测试、包管理与 CI）的系统说明，请参阅[项目处理](../xu-ly-du-an.md)；关于语言与工具链的规范性定义，请参阅 [`SPEC.md`](../SPEC.md) 第 9 节。本文档仅提供命令用法、示例与工程实践建议。
 
 ## 0. 快速入门
 
 ```sh
-vis --version            # vis 0.10.0
+vis --version            # vis 0.11.0
 vis run chao.vis         # 运行（默认使用 VM 与缓存）
 vis check chao.vis       # 仅进行语法与类型检查
 vis fmt --check chao.vis # CI：检查代码是否已符合格式规范
@@ -345,7 +345,7 @@ vis test --json --fail-fast --jobs 4
 
 上述示例适用于 `sh`（Linux/macOS/Git Bash）。在 PowerShell 中，请先设置 `$ErrorActionPreference = "Stop"`，再执行等价的三条 `vis` 命令。
 
-对于 GitHub Actions，可通过 `install.sh`/`install.ps1` 安装（参见[快速开始](../getting-started.md)），随后执行上述三条命令；CI 机器上无需安装 `cargo`。
+对于 GitHub Actions，可通过 `install.sh`/`install.ps1` 安装（参见[快速开始](getting-started.md)），随后执行上述三条命令；CI 机器上无需安装 `cargo`。
 
 ## 15. 快速索引
 

@@ -1,0 +1,406 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Sổ tay dùng CLI `vis`
+
+**Tiếng Việt** · [English](../cli.md) · [日本語](../ja/cli.md) · [简体中文](../zh/cli.md) · [한국어](../ko/cli.md)
+
+Trang này là **hướng dẫn thực hành** cho các lệnh thường dùng. Cấu trúc dự án (module, test/sem, pkg, CI): [`xu-ly-du-an.md`](../xu-ly-du-an.md). Đặc tả chuẩn tắc đầy đủ
+nằm ở [`SPEC.md`](../SPEC.md) §9; trang này chỉ đưa ví dụ và mẹo CI.
+
+## 0. Một phút làm quen
+
+```sh
+vis --version            # vis 0.11.0
+vis run chao.vis         # chạy (mặc định VM + cache)
+vis check chao.vis       # chỉ kiểm cú pháp + kiểu
+vis fmt --check chao.vis # CI: mã đã đúng định dạng chưa
+vis test                 # chạy bộ test gần nhất (mặc định test/sem); --reporter tap|json chọn định dạng
+vis completion bash      # in script hoàn thành shell (bash|zsh|fish|powershell)
+```
+
+Ba quy ước dễ nhầm:
+
+- `vis <tệp.vis|.vish|.visb>` tương đương `vis run <tệp…>`.
+- Mọi thứ **sau `--`** là đối số của chương trình, không phải cờ của `vis`.
+- Ví dụ dùng `sh`; trên PowerShell thay `< tệp` bằng `Get-Content tệp |`, `VAR=…` bằng
+  `$env:VAR=…`, và `jq`/`sort` bằng lệnh PowerShell tương đương.
+- Mã thoát: `0` sạch; `1` có chẩn đoán (`check`/compiler), `main` trả `Result.Err`, test đỏ hoặc `fmt --check` cần sửa;
+  `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`, là `2`); `3` không cưỡng chế được sandbox kernel;
+  `4` `--sandbox-check` không đọc được trạng thái LSM; `101` trap runtime; `130` Ctrl-C trong REPL.
+
+## 1. Chạy chương trình
+
+```sh
+vis run app.vis
+vis run app.vis -- --ten Minh --lan 3   # main(args) nhận ["--ten","Minh","--lan","3"]
+vis run --interp app.vis                # engine thông dịch HIR (đối chiếu/debug)
+vis run --no-cache app.vis              # VM (mặc định), không đọc/ghi cache
+vis run -e 'print("hi")'                # mã inline, không cache
+vis run --stdin < app.vis               # đọc chương trình từ stdin
+vis run --time app.vis                  # thêm "# time: …" ra stderr
+```
+
+- `--strict-caps` bật mặc định; `--no-strict-caps` tắt tường minh (cảnh báo chỉ khi chương trình dùng `use pkg/...`).
+- `--dry` in danh sách capability rồi thoát; `--sandbox-check` in chẩn đoán sandbox.
+- `--explain-perms` in giải thích quyền đã cấp/bị chặn khi chạy.
+- `--sqlite-debug` in banner phiên bản SQLite và thông điệp thô từ SQLite (không trùng chức năng với `--explain-perms`).
+- `--tap` xuất TAP 13 cho một lần chạy.
+- `VIS_WORKERS`/`--workers` chọn số worker; `--max-budget` đặt ngân sách bước chạy (mặc định **40.000.000**; vượt ngưỡng ⇒ `VS0510`, exit 101); `--unlimited-budget` tắt giới hạn ngữ nghĩa.
+- `--dump-bytecode` in bytecode; `--dump-deps` in đồ thị phụ thuộc.
+- `--sandbox` chạy trong sandbox; `--audit-caps` ghi truy cập thiếu cap mà không chặn;
+  `--grant <tên>=<path>` cấp thêm `cap[Dir]`/`cap[Net]`/`cap[Proc]`.
+
+## 2. Kiểm tra trước khi chạy
+
+```sh
+vis check app.vis
+vis check --syntax app.vis          # chỉ lex/parse, bỏ kiểm kiểu
+vis check --no-extern app.vis       # tắt chương trình ngoài
+vis check --json app.vis            # một object JSON nén cho CI
+vis check --json --with-help app.vis  # thêm cause/fix cho cả 59 mã
+vis check --json --with-help --lang en app.vis  # cause/fix tiếng Anh
+vis check --lang en app.vis                     # câu chẩn đoán tiếng Anh (ST-825)
+vis run --lang ja app.vis                       # câu chẩn đoán tĩnh tiếng Nhật
+vis check --fix app.vis             # áp gợi ý sửa máy đọc được (suggestion)
+vis fix app.vis                     # alias ngắn của `check --fix`
+vis check --fix --dry-run app.vis   # chỉ liệt kê; exit 1 nếu còn gợi ý
+vis check --stdin < app.vis
+```
+
+Mặc định `vis check` in TAP (`ok 1 - <tệp>` / `not ok 1 - <tệp>` + chẩn đoán);
+
+`vis check --json` (schema v2) có dạng:
+
+```json
+{"schema_version":2,"ok":false,"files":[{"file":"app.vis","diagnostics":[
+  {"code":"VS0412","line":3,"col":11,"severity":"error","message":"…",
+   "suggestion":{"title":"Thay `contains` bằng `has`","replacement":"has",
+                 "line":3,"col":13,"end_line":3,"end_col":21}}
+]}]}
+```
+
+`diagnostics[]` có thể kèm `suggestion` (tuỳ chọn) — gợi ý sửa **máy đọc được**: `title` để hiện,
+`replacement` thay vào vùng `[line:col, end_line:end_col)` (1-based, kết thúc **exclusive** như LSP).
+Chẩn đoán không có gợi ý thì khoá này **vắng mặt** (đầu ra cũ giữ nguyên byte).
+
+`--json --with-help` (ST-777, mở rộng ST-780) thêm `cause`/`fix` — **Nguyên nhân**/**Cách sửa**
+cho **cả 59 mã** (cùng nội dung `vis explain --long`).
+`--lang vi|en|ja|zh|ko` chọn ngôn ngữ cho **câu chẩn đoán** (`MsgId` 45 mẫu cấu trúc + catalog 625 mẫu
+chi tiết Tier-1; biến thể chưa có mẫu ở ngôn ngữ khác Vi dùng câu ngắn của mã bản địa — mất chi tiết, còn `vi` giữ nguyên câu gốc) và `cause`/`fix` (phủ đủ 59 mã, cả 5 ngôn ngữ); thứ tự ưu tiên **`--lang` > `VIS_LANG` >
+`[diagnostics] lang` trong `vis.toml` > `vi`**. Mặc định `vi` giữ **nguyên văn byte-identical**;
+mã `VSxxxx` không đổi. `vis run` cũng đọc `[diagnostics] lang` gần tệp script. Khoá vắng mặt khi mã chưa có mô tả dài; **không** cờ thì đầu ra giữ nguyên byte:
+
+```json
+{"code":"VS0204","line":1,"col":9,"severity":"error","message":"…",
+ "cause":"`const A = 1` thiếu kiểu; `const` không suy kiểu từ giá trị.",
+ "fix":"Ghi kiểu tường minh: `const A: int = 1` (tương tự `str`, `bool`, `float`)."}
+```
+
+`vis check --fix` áp các gợi ý đó vào **mọi tệp của chương trình** (tệp chính + module được `use`):
+mỗi tệp sắp theo offset, bỏ gợi ý chồng lấn, ghi rồi kiểm lại và in TAP còn lại.
+Ngoài gợi ý thay thế của bộ kiểu, `--fix` còn chèn `use std/<module>` khi chẩn đoán `VS0301` báo
+module chưa được `use` (sau khối chú thích `#`/`use` đầu tệp). Tệp phải ở dạng **NFC/LF** (span byte trỏ
+vào văn bản đã chuẩn hoá; CRLF/không NFC ⇒ exit 2, không sửa). `--dry-run` không ghi, thoát 1 nếu
+còn gợi ý; `--fix` không đi với `--json`/`--stdin`.
+
+Dùng `jq` để lấy mã:
+
+```sh
+vis check --json app.vis | jq -r '.files[].diagnostics[].code' | sort -u
+# xem gợi ý sửa (nếu có)
+vis check --json app.vis | jq -r '.files[].diagnostics[] | select(.suggestion)
+  | "\(.suggestion.line):\(.suggestion.col) \(.suggestion.title) → \(.suggestion.replacement)"'
+```
+
+## 2b. Tự chạy lại khi sửa: `vis watch`
+
+```sh
+vis watch check app.vis              # sửa tệp ⇒ tự chạy lại vis check
+vis watch test test/sem              # theo dõi cả thư mục, chạy lại vis test
+vis watch run app.vis -- --ten Minh # đối số sau -- chuyển cho chương trình
+vis watch --poll 100 check app.vis   # chu kỳ quét 100 ms (tối thiểu 50)
+vis watch --once run app.vis         # CI: chạy một lần, trả mã thoát của vis run
+```
+
+Watcher quét metadata (không thêm dependency), gộp thay đổi liên tiếp bằng debounce rồi mới
+chạy lại; thông báo của watcher ra **stderr**, stdout là của chương trình con. `--once` không
+vòng lặp — hợp với CI hoặc test. Ctrl-C để dừng. `test` nhận **thư mục**; `check`/`run` cần
+**tệp** (thư mục ⇒ exit 2 nêu rõ).
+
+## 2c. Đóng gói một tệp: `vis bundle`
+
+Chương trình nhiều tệp có thể gói thành **một** tệp `.visb` để copy/phát hành:
+
+```sh
+vis bundle app.vis                      # → app.visb (mặc định cùng tên)
+vis bundle                              # trong dự án có vis.toml: dùng entry, sinh <name>.visb
+vis bundle app.vis -o dist/app.visb     # chọn đích
+vis bundle app.vis --force              # ghi đè gói đã có
+vis run dist/app.visb -- --ten Minh     # chạy y như bản nguồn
+vis bundle --verify dist/app.visb       # CI: kiểm sha256/định dạng, không chạy
+vis bundle --list dist/app.visb         # liệt kê `<rel>\t<số byte>` từng tệp
+vis bundle app.vis --lang en            # chẩn đoán nạp/kiểm kiểu theo ngôn ngữ
+```
+
+Gói chứa **nguồn** của cả đồ thị module (kể cả `use pkg/...` thì kèm `vis.toml` + `vis.lock` +
+`vendor/<name>@<ver>/…`; bundle v2 với header `VISB` v1 `PHIEN_BAN=1`, `kind=1`), được kiểm `sha256` toàn khối khi mở. Đóng gói **từ chối** khi chương trình còn lỗi, khi `-o` trùng tệp đầu vào, hoặc đường dẫn
+không an toàn (tuyệt đối, `..`, trùng tên, tên thiết bị Windows…). Chạy `.visb` giữ nguyên cờ
+`vis run` (`--interp`, `--workers`, `--dry`, `--tap`, `--max-budget`…), đối số sau `--`, cwd và
+stdio; chẩn đoán hiện `<gói>!<rel>` thay vì đường tạm. Đuôi `.visb` là container `VISB` v1 —
+hiện `kind = 1` (nguồn), `kind = 2` dành cho bytecode về sau. Chẩn đoán lúc đóng gói dịch theo
+`--lang vi|en|ja|zh|ko` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (ST-1217).
+
+## 3. Chạy test
+
+```sh
+vis test                         # test/sem gần nhất
+vis test test/std                # thư mục cụ thể
+vis test --filter cong           # chỉ ca có "cong" trong tên
+vis test --fail-fast             # dừng sau ca đỏ đầu
+vis test --list                  # liệt kê, không chạy
+vis test --json                  # TAP/JSON cho CI
+vis test --repeat 3 --shuffle --seed 7
+vis test --shard 1/4             # chia đều cho 4 máy
+vis test --jobs 4                # chạy song song
+vis test --slowest 5             # in 5 ca chậm nhất ra stderr
+vis test --json-out kq.json      # ghi JSON chẩn đoán ra tệp (stdout vẫn TAP)
+vis test --timeout 2000          # mỗi ca ≤ 2000 ms
+```
+
+- `vis test` **không** nhận `--`/đối số chương trình; nó chạy test, không chạy `main`.
+- Fixture `<tên>.vis` + `.out` so byte stdout (bỏ dòng SPDX đầu của `.out`);
+  `.err` yêu cầu đỏ đúng mã (`VS05xx` ⇒ exit 101, còn lại 2).
+- `--timeout <ms>` áp cho cả `test fn` và fixture.
+- `--interp` chọn engine thông dịch HIR (VM là mặc định; `--vm` đã gỡ); `--strict-caps`/`--no-strict-caps` như `vis run`.
+- `--json-out <tệp>` ghi **JSON** (không phải TAP); thêm `--json` để stdout cũng là JSON.
+
+## 3b. Đo hiệu năng: `vis bench`
+
+```sh
+vis bench                              # mọi bench fn trong dự án/thư mục hiện tại
+vis bench bench/so_sanh.vis            # tệp/thư mục cụ thể
+vis bench --filter map_build --json    # lọc theo tên bench/đường dẫn, đầu ra máy đọc
+vis bench --warmup 2 --iters 1000 --samples 7
+vis bench --json-out base.json && vis bench --compare base.json  # so median_ns (delta ra stderr)
+```
+
+Mỗi `bench fn` chạy trong tiến trình con `vis run --no-cache` trên đúng tệp gốc (giữ `use ./`,
+`../`, `vis.lock`, `pub(pkg)` cùng gói, `[dev-dependencies]`), đo bằng `time.monotonic_ns()`
+quanh `N` vòng sau `W` vòng khởi động. Cờ: `--interp`, `--strict-caps`/`--no-strict-caps`,
+`--cap <spec>`, `--filter <substr>`, `--list`, `--json`, `--json-out <path>`,
+`--warmup <N>` (mặc định 2), `--iters <N>` (bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu),
+`--samples <N>` (mặc định 5, 1..=10000). Bảng stdout:
+`bench <tên> (<tệp>): iters=<n> samples=<s> min=… median=… p95=… max=… mean=…`;
+exit `0` thành công, `1` có bench trap/lỗi, `2` lỗi dùng/không thấy đường dẫn.
+
+## 4. Định dạng mã
+
+```sh
+vis fmt app.vis                  # in bản đã định dạng
+vis fmt --write app.vis          # ghi đè
+vis fmt --check app.vis          # CI: 0 đúng, 1 cần sửa, 2 lỗi cú pháp
+vis fmt --check --stat src/      # tóm tắt số tệp
+vis fmt --check --diff app.vis   # xem diff (--diff chỉ đi với --check)
+vis fmt --check --json src/      # máy đọc: {ok, files:[…]}
+vis fmt --check --list src/      # chỉ in tệp cần sửa
+vis fmt --indent-report src/     # báo cáo thụt lề từng tệp
+vis fmt --stdin --mode command < app.vish
+vis fmt --check --normalize-use src/    # chuẩn hoá/gom use/from/pub use (opt-in)
+vis fmt --lang en app.vis               # câu lỗi cú pháp dịch sang tiếng Anh
+```
+
+Mặc định: NFC, CRLF→LF, tab→4 dấu cách, bỏ khoảng trắng cuối dòng, đúng một newline cuối.
+`--lang vi|en|ja|zh|ko` (hoặc `VIS_LANG`, `[diagnostics] lang` trong `vis.toml`) dịch câu chẩn
+đoán cú pháp trong lỗi `fmt` (cả text, `--json` và `--stdin`); thứ tự `--lang` > `VIS_LANG` >
+`vis.toml` > `vi`; mặc định `vi` nguyên văn byte-identical (ST-1220).
+`--normalize-space` (opt-in) chuẩn hoá thêm khoảng trắng biểu thức; không truyền thì giữ
+nguyên. `--normalize-use` (opt-in) sắp xếp/khử trùng và gom danh sách `use`/`from`/`pub use`/
+`pub from`/`pub(pkg) use`/`pub(pkg) from` (giữ ranh giới visibility, giữ node có chú thích bên
+trong, không gom qua chú thích/dòng trống); `pub ( pkg )` được chuẩn hoá thành `pub(pkg)` mặc
+định. `pub(test)` đã bỏ ở `v0.7.0` (parser báo `VS0201`).
+
+## 5. Tài liệu API từ chú thích `##`
+
+```sh
+vis doc src/                    # Markdown cho cả thư mục
+vis doc src/ --format json      # máy đọc
+vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duyệt)
+vis doc src/ --format html --out site/   # ghi bộ trang tĩnh: index.html + mỗi tệp
+vis doc --std                   # tra cứu 461 hàm std.* (nhóm theo module)
+vis doc --std --module http     # chỉ một module (http, str, time, …)
+vis doc --std --lang en         # tiêu đề md/html 5 ngữ (vi|en|ja|zh|ko)
+vis doc --std --format html --out api/   # API HTML tĩnh, không cần mã nguồn
+vis doc src/ --public-only      # chỉ mục công khai
+vis doc src/ --lang en          # chẩn đoán parse theo ngôn ngữ
+```
+
+Chú thích `##` gắn với item cấp tệp; `vis doc` hỗ trợ tệp đơn và thư mục đệ quy.
+`--format html` thoát HTML (`&lt;`, `&amp;`…), có mục lục anchor + liên kết `use ./` nội bộ, CSS
+inline tự chứa — **không** JS/asset ngoài; `--public-only` áp cho cả ba định dạng. Đầu ra `md`/`json`
+giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` + một trang cho mỗi tệp
+(`<slug>.html`), liên kết tương đối, chạy lại ghi đè; tệp đơn ghi `index.html`.
+`--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 29 module), không cần
+`<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `md`/`json`/`html` như trên,
+`--out` ghi `index.html`. Với `--std`, tiêu đề/nhãn `md`/`html` theo `--lang` > `VIS_LANG` >
+`vi` (đủ 5 ngữ); JSON trung lập ngôn ngữ và giống nhau cả 5 ngữ. Chẩn đoán parse của `vis doc`
+dịch theo `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (ST-1218); khung
+tài liệu nguồn và chữ giao diện HTML (vd `Mục lục`) vẫn tiếng Việt.
+
+## 6. REPL
+
+```sh
+vis repl                    # giao diện text
+vis repl --lang en          # dịch chẩn đoán VSxxxx sang tiếng Anh
+vis repl --format viterm    # giao diện Viterm
+:type 1 + 2
+:doc str.split             # in chữ ký: str.split(str, str) -> list[str]
+:doc map.entries           # cả method: map.entries(map[K, V]) -> list[tuple[K, V]]
+:env                       # liệt kê tên + kiểu tĩnh của phiên
+:load vd.vis               # nộp cả tệp như một khối nguyên tử
+:help        # alias :h
+:reset
+:quit        # alias :q
+```
+
+Alias ẩn: `:q`/`:h`/`:d`/`:t` (tương ứng `:quit`/`:help`/`:doc`/`:type`).
+Mỗi dòng in `=> <giá trị> : <kiểu>`; khối nhiều dòng nộp khi dòng trống (ST-824).
+`:load <tệp>` thiếu tệp chỉ báo stderr và giữ nguyên phiên (exit 0 khi thoát).
+`--format viterm` in khung `hello`/`text`/`diag`/`bye` trên stdout; lỗi `vis repl:` vẫn ra
+stderr chữ thuần. `--lang vi|en|ja|zh|ko` (hoặc `VIS_LANG`, `[diagnostics] lang` trong `vis.toml`)
+dịch câu chẩn đoán `VSxxxx` có `MsgId` (cả text lẫn khung `diag`); thứ tự `--lang` > `VIS_LANG` >
+`vis.toml` > `vi`; lệnh phiên (`:help`…) và usage vẫn tiếng Việt.
+
+REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
+`:doc <tên>` tra chữ ký std/method (builtin hiện chỉ có `panic`) mà không cần rời phiên.
+**Tab** (TTY) hoàn thành lệnh `:` (`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), path
+cho `:load`, trường record/enum/biến từ ngữ cảnh kiểu và tên phiên; nhiều ứng viên in listing ngắn
+ra stderr (không lẫn stdout), Tab ở vị trí thụt lề vẫn chèn 4 khoảng trắng.
+Chẩn đoán kiểu ngay trong REPL có thể in `0:0` thay vì dòng/cột như `vis check`.
+
+> **ST-839 (`ST-824b`)**: lượt sau khôi phục **env cấp tệp** của phiên, nên đột biến bên
+> trong hàm/vòng lặp (`inc()`, `for …: c = c + 1`, `xs.push(v)`) vẫn giữ qua lượt. Initializer
+> của `let`/`var` **không** chạy lại, nên tác dụng phụ không bị lặp. `:reset` xoá cả prefix
+> lẫn env của phiên.
+
+## 7. Gói và phụ thuộc
+
+```sh
+vis add mypkg@^1.0.0
+vis add github:user/repo@v0.2.0
+vis add mylib --path ../mylib
+vis remove mypkg
+vis sync [--locked|--frozen|--offline] [--dry-run] [--verify-store]
+vis update [mypkg] [--dry-run]
+vis pkg vendor
+vis pkg list --json
+vis pkg tree --json
+vis pkg outdated
+vis pkg verify
+vis pkg pack -o mypkg.tar.gz
+vis pkg pack --dry-run         # chỉ tính băm và in; không ghi tệp
+vis pkg publish --registry ./registry
+vis pkg keygen -o keys
+vis pkg gc --dry-run --root .
+```
+
+- `vis.toml` là nguồn sự thật duy nhất (kèm `[toolchain].vis` cho `visup`); `vis.lock` v4 TOML
+  ghim MVS đa major + `archive_sha256`/`tree_sha256`; kho toàn cục `$VIS_HOME/store/pkg/`.
+- `vis add`/`remove`/`update` cập nhật nguyên tử `vis.toml` + `vis.lock`; `--registry <dir|url>`
+  và `--registry-key` chọn nguồn; `vis sync --locked/--frozen` kiểm lock chặt.
+  `add`/`remove`/`update` hỗ trợ `--dry-run` (giải trong bộ nhớ, in kế hoạch, **không ghi**
+  `vis.toml`/`vis.lock`/store — vẫn có thể đọc mạng và ghi cache `$VIS_HOME/cache/` như
+  `sync`/`lock`); `--verify-store` chỉ dùng với `vis sync` (deep-verify mọi gói sau đồng bộ,
+  `VS0707` khi store bị sửa) hoặc `vis pkg verify`; `sync --dry-run --verify-store` bị từ chối
+  tường minh.
+- Mọi lỗi gói in `vis pkg: …`/`vis add: …` và exit 2 (trừ `VS07xx` khi nạp).
+- Registry HTTPS cần khoá Ed25519 (`--registry-key`, `VIS_PKG_KEYS`, `VIS_REGISTRY_KEY`
+  hoặc `[trust].keys`); `--allow-unsigned-local` chỉ miễn cho registry thư mục cục bộ/loopback.
+
+## 8. Plugin WASI
+
+```sh
+vis plugin check plugin.wasm --cap-dir ./data=rw
+vis plugin run plugin.wasm add int:2 int:3 --cap-dir ./data=ro
+```
+
+- Giá trị: `int:5`, `str:abc`, `bool:true`, `float:1.5`, `bytes:<hex>`, `unit`; không tiền
+  tố ⇒ `str`.
+- `--cap-dir` trao `cap[Dir]` tại `/cap0`, `/cap1`…; mặc định `ro`.
+- `--strict-caps`/`--sandbox` tắt cứng plugin động (`VS0604`).
+- `--lang vi|en|ja|zh|ko` (hoặc `VIS_LANG`/`[diagnostics] lang` gần tệp wasm) dịch câu lỗi
+  nạp/gọi plugin qua câu ngắn sổ mã của mã `VSxxxx` tương ứng (ST-1245).
+
+## 9. Cache, doctor, phiên bản
+
+```sh
+vis cache --path
+vis cache --clear
+vis doctor            # vis/os/arch/sqlite/features
+vis doctor --json
+vis version --json
+vis new ung-dung --template bin   # bin|lib|cli|http|etl
+vis lsp --stdio                   # Language Server cho trình soạn thảo
+```
+
+`vis doctor` không đọc môi trường/tệp/mạng; đầu ra tất định cho CI.
+
+`vis new --template` có 5 khung chạy được ngay (`vis check`/`vis test` xanh, mỗi khung kèm
+`vis.toml`, `.gitignore`, `README.md`, `tests/smoke.vis`): `bin` (`src/main.vis` hello),
+`lib` (`src/lib.vis` facade `pub use ./greet` + `src/greet.vis`), `cli` (`std/args` + `proc.exit` cho mã thoát thật),
+`http` (`http.serve_once` + `http.resp`, cổng lấy từ argv: `vis run -- 8080` rồi
+`curl -i http://127.0.0.1:8080/health`), `etl` (đọc stdin, tổng/trung bình).
+`vis init [--lib|--bin]` khởi tạo `vis.toml` + `.gitignore` tại thư mục hiện tại (không ghi đè mã nguồn).
+
+## 10. Mã lỗi và giải thích
+
+```sh
+vis explain VS0412
+vis explain --long VS0301         # thêm Nguyên nhân + Cách sửa (mã hay gặp)
+vis explain --search chia         # tìm mã theo từ khoá (cả 5 ngôn ngữ)
+vis explain VS0412 --lang en
+vis explain VS0412 --lang all    # vi + en + ja + zh + ko cùng lúc
+vis explain --list --json
+```
+
+- 59 mã có câu vi/en/ja/zh/ko; `--lang vi|en|ja|zh|ko` áp cho `explain` **và** chẩn đoán `check`/`run`; riêng `--lang all` chỉ dùng cho `vis explain`.
+- `VIS_LANG=vi|en|ja|zh|ko` đặt ngôn ngữ **mặc định** cho `vis explain` (ST-680), câu chẩn đoán của
+  `check`/`run` (ST-825) và `cause`/`fix` của
+  `vis check --json --with-help` (ST-785); `--lang` thắng env, giá trị lạ bỏ qua. Nếu không có
+  env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
+  (`explain`: ST-796; `check`: ST-792). Với 45 mẫu `MsgId` cấu trúc + **625 mẫu catalog Tier-1**
+  (`MsgId::Catalog`, ST-1242), `message` của `check`/`run` (và `repl`/`bundle`/`doc`) được dịch;
+  `vis fmt` (ST-1220) chưa gắn `MsgId` nên chỉ dùng câu ngắn sổ mã theo ngôn ngữ (mất chi tiết); tiêu đề `suggestion.title`/`--fix --dry-run` cũng theo `--lang` (`ST-1254`).
+  Biến thể chưa có mẫu ở non-Vi dùng câu ngắn sổ mã, còn `vi` giữ nguyên câu gốc (`VD-858`).
+- `--lang all` với một mã in 5 dòng; với `--list` chia 5 khối `# vi`/`# en`/`# ja`/`# zh`/`# ko`.
+  `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).
+- `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;
+  `--json` thêm `cause`/`fix`. Hiện **cả 59 mã** trong sổ đều có mô tả dài (đếm động theo
+  `vis explain --list`); mã **ngoài sổ** là lỗi dùng (exit 2). Đây là **sổ mã**; không thay thế chẩn đoán của chương trình.
+- `--search <từ khoá>` lọc 59 mã theo **mã hoặc câu mô tả** cả năm ngôn ngữ (không phân biệt
+  hoa/thường); không khớp ⇒ không in gì, exit **0** (riêng `--json` trả `{"codes":[]}`); `--lang
+  all` chia năm khối. Không đi cùng mã/`--list`/`--long` (exit 2).
+- Chẩn đoán của chương trình (`vis check`/`vis run`) đã đọc `--lang`/`VIS_LANG`/`[diagnostics]
+  lang` cho các mẫu `MsgId` + catalog Tier-1; phần chưa có mẫu fallback câu ngắn của mã. Xem
+  [`chan-doan-da-ngu.md`](../chan-doan-da-ngu.md) để biết phạm vi.
+
+## 11. Mẫu CI tối thiểu
+
+```sh
+set -eu
+vis fmt --check src/
+vis check --json app.vis > check.json || { cat check.json; exit 1; }
+vis test --json --fail-fast --jobs 4
+```
+
+Khối trên dùng `sh` (Linux/macOS/Git Bash). Trên PowerShell, đặt
+`$ErrorActionPreference = "Stop"` rồi chạy ba lệnh `vis` tương tự.
+
+Với GitHub Actions, cài bằng `install.sh`/`install.ps1` (xem
+[`getting-started.md`](getting-started.md)) rồi chạy đúng ba lệnh trên; không cần
+`cargo` trên máy CI.
+
+## 12. Tra cứu nhanh
+
+- Đặc tả CLI đầy đủ: [`SPEC.md`](../SPEC.md) §9 (gói một tệp: §9.2b).
+- Đóng gói nhiều tệp thành `.visb`: [`xu-ly-du-an.md`](../xu-ly-du-an.md) §8.
+- Cài đặt/visup: [`VISUP.md`](../VISUP.md).
+- Hợp đồng mã thoát/ABI: [`COMPATIBILITY.md`](../COMPATIBILITY.md).

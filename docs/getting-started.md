@@ -1,43 +1,43 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hướng dẫn khởi đầu ViScript
+# Getting Started with ViScript
 
-**Tiếng Việt** · [English](en/getting-started.md) · [日本語](ja/getting-started.md) · [简体中文](zh/getting-started.md) · [한국어](ko/getting-started.md)
+[Tiếng Việt](vi/getting-started.md) · **English** · [日本語](ja/getting-started.md) · [简体中文](zh/getting-started.md) · [한국어](ko/getting-started.md)
 
-## 1. Mục tiêu và phạm vi
+## 1. Purpose and Scope
 
-Tài liệu này trình bày quy trình cài đặt tối thiểu, cách biên dịch/chạy chương trình ViScript đầu tiên, các lệnh vận hành thường dùng và những giới hạn cần lưu ý khi bắt đầu. Nội dung áp dụng cho bản phát hành ổn định `v0.10.0` và các bản tương thích trong cùng nhánh `0.10.x`.
+This document describes the minimal installation procedure, the steps required to compile and run an initial ViScript program, commonly used operational commands, and known constraints that are relevant at the beginning of use. The content applies to the stable `v0.11.0` release and to compatible releases within the `0.11.x` line.
 
-## 2. Điều kiện tiên quyết
+## 2. Prerequisites
 
-- Hệ điều hành: Linux, macOS hoặc Windows (PowerShell).
-- Công cụ mạng để tải bộ cài (`curl` trên Linux/macOS; PowerShell trên Windows).
-- Không bắt buộc cài đặt Rust toolchain để sử dụng bản phát hành nhị phân.
-- Quyền ghi vào thư mục cài đặt mặc định của `visup` (`~/.vis/` trên Linux/macOS).
+- Operating system: Linux, macOS, or Windows (PowerShell).
+- A network tool for downloading the installer (`curl` on Linux/macOS; PowerShell on Windows).
+- A Rust toolchain is not required to use the prebuilt binary release.
+- Write permission to the default `visup` installation directory (`~/.vis/` on Linux/macOS).
 
-## 3. Quy trình cài đặt
+## 3. Installation Procedure
 
-Bộ cài `visup` tải bản phát hành chính thức, xác minh tổng kiểm SHA-256 bắt buộc, sau đó đặt lệnh `vis` vào `PATH` (trừ trường hợp truyền `--no-modify-path`).
+The `visup` installer downloads the official release, performs mandatory SHA-256 checksum verification, and places the `vis` command on `PATH` (unless `--no-modify-path` is specified).
 
-### 3.1. Linux và macOS
+### 3.1. Linux and macOS
 
 ```sh
 curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh
 ```
 
-Trình cài đặt thực hiện: (i) cài `visup`, (ii) tải toolchain mới nhất của kênh `stable`, (iii) đặt bản đó làm mặc định. Sau khi cài, mở một phiên terminal mới để nhận `PATH` (trình cài đặt chọn `~/.zshrc`, `~/.bashrc` hoặc `~/.profile` theo `$SHELL`), hoặc nạp biến môi trường cho phiên hiện tại:
+The installer performs the following steps: (i) installs `visup`, (ii) downloads the latest toolchain on the `stable` channel, and (iii) sets that version as the default. After installation, open a new terminal session so that the updated `PATH` is loaded (the installer selects `~/.zshrc`, `~/.bashrc`, or `~/.profile` according to `$SHELL`), or export the environment variable in the current session:
 
 ```sh
 export PATH="$HOME/.vis/bin:$PATH"
 ```
 
-Xác minh:
+Verification:
 
 ```sh
-vis --version     # vis 0.10.0
-visup --version   # visup 0.10.0
+vis --version     # vis 0.11.0
+visup --version   # visup 0.11.0
 ```
 
-Để cập nhật lên bản mới nhất, có thể chạy lại dòng cài đặt ở trên (trình cài đặt tự cập nhật cả `visup` lẫn toolchain), hoặc thực hiện:
+To update to the latest release, rerun the installation command above (the installer updates both `visup` and the toolchain), or execute:
 
 ```sh
 visup update stable
@@ -51,104 +51,107 @@ irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Mở lại PowerShell để nhận `PATH`, sau đó xác minh bằng `vis --version`.
+Open a new PowerShell session to load the updated `PATH`, then verify with `vis --version`.
 
-Ghi chú nền tảng: trên Windows, các hàm `crypto.random_bytes`/`random_token`/`uuid_v4` sử dụng `ring::rand::SystemRandom` (feature `windows-csprng`). Trên WASI hoặc khi không bật feature tương ứng, lời gọi phát sinh trap `VS0604`. Runtime WASI hiện chưa được đánh giá trên Windows.
+Platform note: on Windows, the `crypto.random_bytes`, `crypto.random_token`, and `crypto.uuid_v4` functions use `ring::rand::SystemRandom` (the `windows-csprng` feature). On WASI, or when the corresponding feature is not enabled, the call produces trap `VS0604`. The WASI runtime has not yet been evaluated on Windows.
 
-> **macOS:** bản phát hành cung cấp asset `arm64` và `x86_64` dùng chung quy trình cài đặt ở trên. Binary chưa được Apple ký số chính thức; nếu Gatekeeper chặn khi tải qua trình duyệt, gỡ thuộc tính cách ly bằng `xattr -d com.apple.quarantine <đường-dẫn-vis>`. Trường hợp cài ngoại tuyến, dùng `--from-dir` / `-FromDir` với thư mục chứa binary phù hợp nền tảng.
+> **macOS:** the release provides both `arm64` and `x86_64` assets and uses the same installation procedure shown above. The binaries are not officially notarized by Apple; if Gatekeeper blocks a browser-downloaded binary, remove the quarantine attribute with `xattr -d com.apple.quarantine <path-to-vis>`. For offline installation, use `--from-dir` / `-FromDir` with a directory containing the binary appropriate for the target platform.
 
-## 4. Chương trình tối thiểu
+## 4. Minimal Program
 
-Tạo tệp `chao.vis`:
+Create a file named `hello.vis`:
 
 ```python
-let ten = "ViScript"
-print("Xin chào, {ten}!")
+let name = "ViScript"
+print("Hello, {name}!")
 ```
 
-Thực thi:
+Execute it:
 
 ```sh
-vis run chao.vis
+vis run hello.vis
 ```
 
-Kết quả kỳ vọng:
+Expected output:
 
 ```text
-Xin chào, ViScript!
+Hello, ViScript!
 ```
 
-### 4.1. Đặc điểm ngữ nghĩa cần nắm khi chuyển ngữ
+### 4.1. Semantic Characteristics Relevant at First Use
 
-- **Không có `null` ngầm định:** giá trị có thể vắng mặt được biểu diễn bằng kiểu `T?` và xử lý tường minh qua `Some`/`None`.
-- **Mô hình dữ liệu/hành vi:** dữ liệu khai báo bằng `type`, hành vi gắn qua `impl`; không dùng lớp và kế thừa.
-- **Đồng thời:** dùng `spawn`/`await` kết hợp kênh `chan`.
-- **Định danh Unicode:** tên biến và hàm có thể dùng tiếng Việt có dấu.
+- **No implicit `null`:** an absent value is represented by the `T?` type and handled explicitly through `Some`/`None`.
+- **Data/behavior model:** data is declared with `type`, and behavior is attached through `impl`; classes and inheritance are not used.
+- **Concurrency:** use `spawn`/`await` together with `chan` channels.
+- **Unicode identifiers:** variable and function names may use Vietnamese diacritics.
+- **Standard library naming:** standard library modules use the `std/*` namespace (for example, `use std/math`).
 
-Minh hoạ tương tác và bài học theo tác vụ có tại tour: <https://viscript.vifast.org/guide/tour>.
+Task-oriented, runnable lessons are available in the tour: <https://viscript.vifast.org/guide/tour>.
 
-### 4.2. Thử nghiệm nhanh
+### 4.2. Quick Experiments
 
-- REPL (không cần tạo tệp): `vis repl` (gõ `:type <biểu-thức>` để xem kiểu, `:quit` để thoát).
-- Playground trên trình duyệt: đóng gói bằng `bin/vis-web-build --apply` rồi mở `web/dist/` (bản triển khai công khai: <https://viscript.vifast.org/>).
+- REPL (no file required): `vis repl` (enter `:type <expression>` to inspect a type, `:quit` to exit).
+- Browser playground: build with `bin/vis-web-build --apply`, then open `web/dist/` (public deployment: <https://viscript.vifast.org/>).
 
-Chạy ví dụ có sẵn trong kho mã nguồn (yêu cầu đã clone repository):
+To run bundled examples from a source checkout (requires cloning the repository):
 
 ```sh
 vis run web/server/static/content/examples/xin-chao.vis   # Xin chào, ViScript!
 vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn gặp lại! + 49
 ```
 
-## 5. Lệnh vận hành thường dùng
+## 5. Commonly Used Commands
 
-| Lệnh | Chức năng |
+| Command | Function |
 |---|---|
-| `vis run <tệp.vis>` | Biên dịch và thực thi chương trình. |
-| `vis check <tệp…>` | Kiểm tra cú pháp và kiểu tĩnh, không thực thi. |
-| `vis fmt <tệp>` | In dạng định dạng chuẩn (ghi đè bằng `--write`, kiểm tra bằng `--check`). |
-| `vis test` | Chạy bộ kiểm thử của thư mục/dự án. |
-| `vis watch <check\|run\|test> <tệp…>` | Tự chạy lại khi tệp/thư mục thay đổi (`--once` cho CI). |
-| `vis bundle <tệp.vis> -o <ra.visb>` | Đóng gói nhiều tệp thành một `.visb` để phát hành. |
-| `vis new <thư-mục>` | Khởi tạo dự án mẫu (`vis.toml`, `src/`, `tests/smoke.vis`). |
-| `vis init [--lib\|--bin]` | Khởi tạo `vis.toml` + `.gitignore` trong thư mục hiện có. |
-| `vis doc <đường-dẫn\|--std>` | Sinh tài liệu từ chú thích `##` hoặc tra cứu `std.*`. |
-| `vis explain <VSxxxx>` | Giải thích mã chẩn đoán. |
-| `vis --help` | Hiển thị trợ giúp (stdout, exit 0). |
+| `vis run <file.vis>` | Compile and execute a program. |
+| `vis check <file...>` | Perform syntax and static type checking without execution. |
+| `vis fmt <file>` | Print canonically formatted source (overwrite with `--write`, verify with `--check`). |
+| `vis test` | Run tests in the current directory or project. |
+| `vis watch <check\|run\|test> <file...>` | Re-run automatically when files or directories change (`--once` for CI). |
+| `vis bundle <file.vis> -o <out.visb>` | Package multiple files into a single `.visb` for distribution. |
+| `vis new <directory>` | Scaffold a sample project (`vis.toml`, `src/`, `tests/smoke.vis`). |
+| `vis init [--lib\|--bin]` | Initialize `vis.toml` and `.gitignore` in an existing directory. |
+| `vis doc <path\|--std>` | Generate documentation from `##` doc comments or inspect `std.*`. |
+| `vis explain <VSxxxx>` | Explain a diagnostic code. |
+| `vis --help` | Display help (stdout, exit 0). |
 
-## 6. Quy ước Mã thoát
+## 6. Exit Code Conventions
 
-| Mã | Ý nghĩa vận hành |
+| Code | Operational meaning |
 |---:|---|
-| `0` | Hoàn thành thành công. |
-| `1` | Có chẩn đoán (check/compiler), `main` trả `Result.Err`, kiểm thử thất bại, hoặc `fmt --check` phát hiện cần định dạng. |
-| `2` | Dùng sai giao diện CLI (bao gồm lỗi cú pháp/kiểu khi `run`). |
-| `3` | Không cưỡng chế được sandbox kernel (trường hợp bị từ chối quyền là `2`/`VS0604`). |
-| `4` | `--sandbox-check` không đọc được trạng thái LSM. |
-| `101` | Trap runtime (ví dụ `assert` thất bại, chia cho 0). |
-| `130` | Người dùng ngắt bằng Ctrl-C trong REPL. |
+| `0` | Successful completion. |
+| `1` | A diagnostic was reported (check/compiler), `main` returned `Result.Err`, a test failed, or `fmt --check` detected formatting changes. |
+| `2` | Incorrect CLI usage (including syntax/type errors during `run`), or a capability refusal (`VS0604`). |
+| `3` | The sandbox kernel cannot be enforced (a capability refusal is reported as `2`/`VS0604`). |
+| `4` | `--sandbox-check` cannot read LSM state. |
+| `101` | Runtime trap (for example, a failed `assert`, division by zero). |
+| `130` | User interruption with Ctrl-C in the REPL. |
 
-## 7. Giới hạn đã biết (cần lưu ý)
+Note: when `fn main() -> int` returns `3`, the process still exits with code `0`; the returned integer is not interpreted as a process exit code. Only `Result::Err` returned from `main` yields exit code `1`. To terminate with a specific process exit code, use `proc.exit(code)`.
 
-- **Chế độ quyền nghiêm ngặt (strict-caps):** chương trình chỉ được đọc/ghi/tải mạng trong phạm vi đã khai báo bằng `cap`. Khi thử nghiệm nhanh với tệp tùy ý, có thể chạy tạm `vis run --no-strict-caps <tệp>`; chương trình dùng `use pkg/...` sẽ bị cảnh báo.
-- **Phục hồi cú pháp theo câu lệnh:** trình phân tích có thể báo nhiều lỗi độc lập trong một lần chạy; nên sửa theo thứ tự lỗi được báo.
-- **JSON trong chuỗi `"..."`:** ký tự `{` mở nội suy và `:` có thể bị hiểu là format spec; biểu thức `"{\"a\":1}"` có thể phát sinh `VS0412`. Khuyến nghị dùng chuỗi thô `r"""{"a":1}"""` hoặc escape ngoặc `"{{\"a\":1}}"`.
-- **So sánh số thực `float`:** `0.1 + 0.2 == 0.3` cho kết quả `false`; nên so sánh theo sai số (`math.abs(a - b) < 1e-6`). `NaN == NaN` cũng cho `false`.
-- **Tràn số nguyên `int`:** `vis check` có thể vẫn thành công; khi thực thi, tràn phát sinh trap `VS0507` (exit `101`). Cần kiểm tra biên trước phép tính.
-- **Không có union type kiểu `int | str`:** dùng `enum`/`dyn Trait` hoặc tách hàm (xem [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md)).
-- **Phạm vi duyệt của `for`:** chỉ duyệt `list`/`set`/`map`/`str`/`range`/`stream` (và tuple). Dạng `for i in n` báo `VS0412`; dùng `for i in 0..n:`.
-- **macOS:** xem ghi chú ở mục 3.2/3.1.
+## 7. Known Limitations (To Be Considered)
 
-## 8. Tài liệu tham chiếu tiếp theo
+- **Strict capability mode (strict-caps):** by default, a program may read, write, or access the network only within the scope declared by `cap`. For quick experiments with arbitrary files, one may temporarily run `vis run --no-strict-caps <file>`; programs that use `use pkg/...` will emit a warning.
+- **Statement-level parser recovery:** the parser may report multiple independent errors in a single run; it is advisable to fix errors in the order reported.
+- **JSON inside `"..."` strings:** the `{` character starts interpolation and `:` may be interpreted as a format specifier; an expression such as `"{\"a\":1}"` may produce `VS0412`. Prefer a raw string `r"""{"a":1}"""` or brace escaping `"{{\"a\":1}}"`.
+- **Floating-point comparison (`float`):** `0.1 + 0.2 == 0.3` evaluates to `false`; compare within a tolerance (for example, `math.abs(a - b) < 1e-6`). `NaN == NaN` also evaluates to `false`.
+- **Integer overflow (`int`):** `vis check` may still succeed; at runtime, overflow produces trap `VS0507` (exit `101`). Bounds should be checked before arithmetic.
+- **No union type of the form `int | str`:** use an `enum`/`dyn Trait` or separate functions (see [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md)).
+- **Iteration scope of `for`:** iteration is supported for `list`/`set`/`map`/`str`/`range`/`stream` (and tuples). The form `for i in n` reports `VS0412`; use `for i in 0..n:`.
+- **macOS:** see the note in Sections 3.1/3.2.
 
-- Ví dụ chạy được: [`web/server/static/content/examples/`](../web/server/static/content/examples/) (mục lục theo tác vụ: [`README.md`](../web/server/static/content/examples/README.md)).
-- Tổng quan thư viện chuẩn: [`docs/thu-vien-chuan.md`](thu-vien-chuan.md).
-- Tham chiếu lệnh CLI: [`docs/cli.md`](cli.md).
-- Xử lý lỗi: [`docs/xu-ly-loi.md`](xu-ly-loi.md).
-- Xử lý JSON: [`docs/xu-ly-json.md`](xu-ly-json.md).
-- Xử lý tệp và đường dẫn: [`docs/xu-ly-tep.md`](xu-ly-tep.md).
-- Lộ trình học theo cấp độ: [`docs/xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md).
-- Dự án mẫu end-to-end (CLI CSV→JSON): [`docs/xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md).
-- Tra cứu mã lỗi: [`docs/xu-ly-loi-thuong-gap.md`](xu-ly-loi-thuong-gap.md).
+## 8. Further Reference
+
+- Runnable examples: [`web/server/static/content/examples/`](../web/server/static/content/examples/) (task-oriented index: [`README.md`](../web/server/static/content/examples/README.md)).
+- Standard library overview: [`docs/thu-vien-chuan.md`](thu-vien-chuan.md).
+- CLI reference: [`docs/cli.md`](cli.md).
+- Error handling: [`docs/xu-ly-loi.md`](xu-ly-loi.md).
+- JSON handling: [`docs/xu-ly-json.md`](xu-ly-json.md).
+- File and path handling: [`docs/xu-ly-tep.md`](xu-ly-tep.md).
+- Learning path by level: [`docs/xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md).
+- End-to-end sample project (CSV-to-JSON CLI): [`docs/xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md).
+- Common error lookup: [`docs/xu-ly-loi-thuong-gap.md`](xu-ly-loi-thuong-gap.md).
 - Cheat sheet: [`docs/xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
 
-Các hướng dẫn chuyên đề khác (HTTP, SQLite, regex, async, bảo mật, chuyển ngữ từ Python/JS/Rust, v.v.) được liệt kê tại mục lục [`docs/README.md`](README.md).
+Additional topical guides (HTTP, SQLite, regex, async, security, migration from Python/JS/Rust, and others) are listed in the documentation index [`docs/README.md`](README.md).

@@ -9,7 +9,7 @@ Mục tiêu của lộ trình không phải là liệt kê đầy đủ mọi AP
 
 ## Phạm vi
 
-- Tài liệu áp dụng cho ViScript v0.10.0.
+- Tài liệu áp dụng cho ViScript v0.11.0.
 - Lộ trình bao gồm sáu giai đoạn học chính (từ Cấp 0 đến Cấp 5) và một nhánh bổ sung dành cho người đã có nền tảng từ ngôn ngữ khác.
 - Tài liệu liên kết tới các trang hướng dẫn, tra cứu và đặc tả trong cùng bộ tài liệu; các trang tra cứu không được thiết kế để đọc tuần tự.
 - Tài liệu không thay thế đặc tả ngôn ngữ, bảng tra cứu API chuẩn, hay tài liệu giới hạn hiện tại của ngôn ngữ. Khi cần chi tiết chính xác về cú pháp, ngữ nghĩa hoặc API, người đọc cần đối chiếu tài liệu tham chiếu tương ứng.
@@ -22,9 +22,9 @@ Mục tiêu của lộ trình không phải là liệt kê đầy đủ mọi AP
 
 | Tài liệu | Nội dung trọng tâm | Điều kiện tiên quyết |
 |---|---|---|
-| [`getting-started.md`](getting-started.md) | Cài đặt/chạy chương trình, `vis run`/`vis check`, biến, hàm, kiểu cơ bản | Không |
+| [`getting-started.md`](vi/getting-started.md) | Cài đặt/chạy chương trình, `vis run`/`vis check`, biến, hàm, kiểu cơ bản | Không |
 | [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md) | Bốn chương trình mẫu chạy được và bảng tra cứu nhanh | Không |
-| [`cli.md`](cli.md) | Các lệnh `run`, `check`, `fmt`, `test`, `pkg`, `plugin` (tra cứu khi cần) | Không |
+| [`cli.md`](vi/cli.md) | Các lệnh `run`, `check`, `fmt`, `test`, `pkg`, `plugin` (tra cứu khi cần) | Không |
 | [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md) | Bảng đối chiếu nhanh với Python/Rust/TypeScript | Không |
 
 ### Cấp 1 — Dữ liệu và cú pháp thường dùng (ước lượng 1–2 ngày)
@@ -150,7 +150,7 @@ Các tiêu chí dưới đây mang tính thực hành; người học nên hoàn
 
 ## Tài nguyên thực hành
 
-- **Môi trường và lệnh:** [`getting-started.md`](getting-started.md), [`cli.md`](cli.md).
+- **Môi trường và lệnh:** [`getting-started.md`](vi/getting-started.md), [`cli.md`](vi/cli.md).
 - **Tra cứu nhanh cú pháp:** [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md), [`../CHEAT-SHEET-ViScript.md`](../CHEAT-SHEET-ViScript.md).
 - **Thực hành theo chủ đề:** các tài liệu `xu-ly-*.md` trong thư mục `docs/` tương ứng với từng giai đoạn.
 - **Dự án mẫu và kiểm thử:** [`xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md), [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md).
@@ -162,15 +162,15 @@ Khuyến nghị phương pháp học: ưu tiên viết chương trình nhỏ m�
 ## Giới hạn/cách sử dụng tài liệu
 
 - Lộ trình này là tài liệu định hướng, không phải đặc tả đầy đủ của ngôn ngữ hay thư viện chuẩn.
-- Các trang tra cứu như [`thu-vien-chuan.md`](thu-vien-chuan.md), [`phuong-thuc-loi.md`](phuong-thuc-loi.md) và [`cli.md`](cli.md) nên được dùng theo nhu cầu tra cứu, không nên đọc tuần tự từ đầu đến cuối.
+- Các trang tra cứu như [`thu-vien-chuan.md`](thu-vien-chuan.md), [`phuong-thuc-loi.md`](phuong-thuc-loi.md) và [`cli.md`](vi/cli.md) nên được dùng theo nhu cầu tra cứu, không nên đọc tuần tự từ đầu đến cuối.
 - Khi thiết kế chương trình lớn hoặc phụ thuộc vào hành vi biên, cần đối chiếu thêm [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) và đặc tả ngôn ngữ.
 - Trước khi áp dụng mẫu mã, cần xác nhận lệnh CLI và API tồn tại trong phiên bản ViScript đang sử dụng; không suy đoán cú pháp hoặc API ngoài tài liệu và đặc tả.
 - Các ước lượng thời gian theo giai đoạn chỉ mang tính tham khảo và phụ thuộc vào nền tảng của người học.
 
 ## Tham chiếu
 
-- [Bắt đầu nhanh](getting-started.md)
-- [CLI](cli.md)
+- [Bắt đầu nhanh](vi/getting-started.md)
+- [CLI](vi/cli.md)
 - [Bảng tra cứu nhanh](xu-ly-cheat-sheet.md)
 - [Thư viện chuẩn](thu-vien-chuan.md)
 - [Phương thức lõi](phuong-thuc-loi.md)

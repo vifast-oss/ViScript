@@ -2,11 +2,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách sử dụng mô-đun `std/json` trong ViScript v0.10.0 để thực hiện các tác vụ thường gặp: giải mã và mã hoá dữ liệu JSON, truy xuất và cập nhật giá trị theo đường dẫn, xử lý dòng JSON (NDJSON), cũng như nhận biết các trường hợp biên và giới hạn ngữ nghĩa cần lưu ý.
+Tài liệu này trình bày cách sử dụng mô-đun `std/json` trong ViScript v0.11.0 để thực hiện các tác vụ thường gặp: giải mã và mã hoá dữ liệu JSON, truy xuất và cập nhật giá trị theo đường dẫn, xử lý dòng JSON (NDJSON), cũng như nhận biết các trường hợp biên và giới hạn ngữ nghĩa cần lưu ý.
 
 ## Phạm vi
 
-Nội dung tập trung vào API của `std/json` trong thư viện chuẩn ViScript v0.10.0, bao gồm:
+Nội dung tập trung vào API của `std/json` trong thư viện chuẩn ViScript v0.11.0, bao gồm:
 
 - giải mã/mã hoá JSON và NDJSON;
 - truy xuất giá trị theo dot-path và JSON Pointer (RFC 6901);
@@ -250,7 +250,7 @@ Bảng chọn nhanh theo mục đích sử dụng:
   - [thu-vien-chuan.md](thu-vien-chuan.md) (§4.3 — chữ ký chi tiết `std/json`)
   - [huong-dan-api-validate.md](huong-dan-api-validate.md) (kiểm hợp lệ payload và lỗi theo trường)
   - [han-che-ngon-ngu.md](han-che-ngon-ngu.md)
-  - [getting-started.md](getting-started.md)
+  - [getting-started.md](vi/getting-started.md)
 - Ví dụ chạy được:
   - [`json-duong-dan.vis`](../web/server/static/content/examples/json-duong-dan.vis)
   - [`json-sua.vis`](../web/server/static/content/examples/json-sua.vis)

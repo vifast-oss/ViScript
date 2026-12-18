@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Syntax tour
 
-[Vietnamese docs](../README.md) · **English** · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · [한국어](../ko/tour.md)
+[Tiếng Việt](vi/tour.md) · **English** · [日本語](ja/tour.md) · [简体中文](zh/tour.md) · [한국어](ko/tour.md)
 
-A whistle-stop tour of `v0.10.0`. Every snippet below type-checks with
+A whistle-stop tour of `v0.11.0`. Every snippet below type-checks with
 `vis check`.
 
 ## Variables and functions
@@ -110,7 +110,7 @@ fn main():
     print(await t1 + await t2)
 ```
 
-Channels (`chan[T](n)` with a capacity) follow the same cooperative model. Programs are compiled to
+Channels (`chan[T](en/n)` with a capacity) follow the same cooperative model. Programs are compiled to
 the ViScript bytecode VM natively, or to WebAssembly for the browser
 playground (without filesystem/network/process capabilities).
 

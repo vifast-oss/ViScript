@@ -226,7 +226,7 @@ lặp lại.
 - **Trap runtime** (`VS05xx`): các điểm phát Tier-1 đã có mẫu 5 ngữ (`Trap::mau`/`trap_mau`, ST-1242; audit raw-string Tier-1 = 0). Chẩn đoán ngoài catalog hoặc thiếu tham số: ở ngôn ngữ khác `vi` in câu ngắn của mã theo ngôn ngữ (mất chi tiết), còn `vi` giữ nguyên câu gốc (fallback im lặng, `VD-858`);
   xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
-## 12. Hạn chế công cụ/runtime đã biết (`v0.10.0` hiện hành)
+## 12. Hạn chế công cụ/runtime đã biết (`v0.11.0` hiện hành)
 
 - **REPL**: đột biến phát sinh bên trong biểu thức/lệnh trần (`inc()`, `for` cộng dồn) chỉ có
   giá trị trong lượt; gán **trực tiếp** ở cấp tệp và `let`/`var`/`fn` vẫn giữ; gán trong
@@ -241,5 +241,5 @@ lặp lại.
   (`bin/vis-targets`); WASI runtime chưa được đo trên Windows.
 - **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 45 mẫu cấu trúc + catalog 625 mẫu Tier-1 (ST-1242); phần ngoài catalog/thiếu tham số ở non-Vi dùng câu ngắn sổ mã, `vi` giữ câu gốc (`VD-858`).
 
-Xem thêm: [`getting-started.md`](getting-started.md), [`cli.md`](cli.md),
+Xem thêm: [`getting-started.md`](vi/getting-started.md), [`cli.md`](vi/cli.md),
 [`phuong-thuc-loi.md`](phuong-thuc-loi.md).

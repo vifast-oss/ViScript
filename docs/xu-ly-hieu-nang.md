@@ -3,13 +3,13 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày một khung hướng dẫn thực nghiệm về hiệu năng khi chạy chương trình ViScript trên máy ảo (VM) ở phiên bản v0.10.0. Trọng tâm là ba câu hỏi: (i) đo lường thời gian chạy như thế nào để kết quả có ý nghĩa so sánh, (ii) những thao tác nào có đường thực thi nhanh trên VM, và (iii) những mẫu mã nào tạo ra chi phí bậc hai hoặc nhân bản dữ liệu ngầm.
+Tài liệu này trình bày một khung hướng dẫn thực nghiệm về hiệu năng khi chạy chương trình ViScript trên máy ảo (VM) ở phiên bản v0.11.0. Trọng tâm là ba câu hỏi: (i) đo lường thời gian chạy như thế nào để kết quả có ý nghĩa so sánh, (ii) những thao tác nào có đường thực thi nhanh trên VM, và (iii) những mẫu mã nào tạo ra chi phí bậc hai hoặc nhân bản dữ liệu ngầm.
 
 Các số liệu trong tài liệu mang tính định tính theo thứ tự độ lớn, dùng để minh hoạ xu hướng; chúng không phải chuẩn tuyệt đối cho mọi môi trường.
 
 ## Phạm vi
 
-- Đối tượng áp dụng: chương trình ViScript chạy trên VM mặc định của v0.10.0.
+- Đối tượng áp dụng: chương trình ViScript chạy trên VM mặc định của v0.11.0.
 - Các ví dụ sử dụng cú pháp và thư viện chuẩn (`std/str`, `std/list`, `std/map`) hiện có; tài liệu không giả định API ngoài những gì được minh hoạ.
 - Không bàn sâu về tối ưu hoá ở tầng trình biên dịch hay kiến trúc nội bộ; phần "ca quan sát" chỉ nêu kết quả đo được để hỗ trợ quyết định thực hành.
 
@@ -178,7 +178,7 @@ Mức cải thiện dưới ngưỡng 5% nên không được chấp nhận là 
 
 ## Tham chiếu
 
-- [Bắt đầu nhanh](getting-started.md) — cách chạy chương trình và làm quen môi trường.
-- [CLI](cli.md) — các tuỳ chọn dòng lệnh liên quan như `--time`, `--no-cache`, `--interp`.
+- [Bắt đầu nhanh](vi/getting-started.md) — cách chạy chương trình và làm quen môi trường.
+- [CLI](vi/cli.md) — các tuỳ chọn dòng lệnh liên quan như `--time`, `--no-cache`, `--interp`.
 - [Hạn chế của ngôn ngữ](han-che-ngon-ngu.md) — các giới hạn ngữ nghĩa và hành vi cần lưu ý khi thiết kế chương trình.
 - [FAQ](faq.md) — các câu hỏi thường gặp khi sử dụng ViScript.

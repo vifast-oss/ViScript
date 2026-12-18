@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript 入門ガイド
 
-[Tiếng Việt](../getting-started.md) · [English](../en/getting-started.md) · **日本語** · [简体中文](../zh/getting-started.md) · [한국어](../ko/getting-started.md)
+[Tiếng Việt](../vi/getting-started.md) · [English](../getting-started.md) · **日本語** · [简体中文](../zh/getting-started.md) · [한국어](../ko/getting-started.md)
 
 ## 1. 目的と適用範囲
 
-本書は、ViScript の最小限の導入手順、最初のプログラムをコンパイルおよび実行する方法、日常的に用いる運用コマンド、ならびに利用開始時に留意すべき既知の制約を示すものである。本書の内容は、安定版リリース `v0.10.0`、および同一 `0.10.x` 系列内の互換リリースに適用される。
+本書は、ViScript の最小限の導入手順、最初のプログラムをコンパイルおよび実行する方法、日常的に用いる運用コマンド、ならびに利用開始時に留意すべき既知の制約を示すものである。本書の内容は、安定版リリース `v0.11.0`、および同一 `0.11.x` 系列内の互換リリースに適用される。
 
 ## 2. 前提条件
 
@@ -33,8 +33,8 @@ export PATH="$HOME/.vis/bin:$PATH"
 確認:
 
 ```sh
-vis --version     # vis 0.10.0
-visup --version   # visup 0.10.0
+vis --version     # vis 0.11.0
+visup --version   # visup 0.11.0
 ```
 
 最新版へ更新するには、上記のインストールコマンドを再実行する（インストーラは `visup` とツールチェーンの双方を更新する）。または、次のコマンドを実行する。
@@ -145,7 +145,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 
 - 実行可能な例: [`web/server/static/content/examples/`](../../web/server/static/content/examples/)（課題別索引: [`README.md`](../../web/server/static/content/examples/README.md)）。
 - 標準ライブラリ概要: [`docs/thu-vien-chuan.md`](../thu-vien-chuan.md)。
-- CLI リファレンス: [`docs/cli.md`](../cli.md)。
+- CLI リファレンス: [`docs/cli.md`](cli.md)。
 - エラー処理: [`docs/xu-ly-loi.md`](../xu-ly-loi.md)。
 - JSON の取り扱い: [`docs/xu-ly-json.md`](../xu-ly-json.md)。
 - ファイルおよびパスの取り扱い: [`docs/xu-ly-tep.md`](../xu-ly-tep.md)。
@@ -154,4 +154,4 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 - よくあるエラーの参照: [`docs/xu-ly-loi-thuong-gap.md`](../xu-ly-loi-thuong-gap.md)。
 - チートシート: [`docs/xu-ly-cheat-sheet.md`](../xu-ly-cheat-sheet.md)。
 
-その他のトピック別ガイド（HTTP、SQLite、regex、async、セキュリティ、Python/JS/Rust からの移行など）は、ドキュメント索引 [`docs/README.md`](../README.md) に列挙されている。
+その他のトピック別ガイド（HTTP、SQLite、regex、async、セキュリティ、Python/JS/Rust からの移行など）は、ドキュメント索引 [`docs/README.md`](README.md) に列挙されている。

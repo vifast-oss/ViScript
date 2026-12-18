@@ -3,6 +3,17 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.11.0 — 2026-12-18
+
+Phát hành 0.11.0 (dọn tài liệu, tổ chức đa ngôn ngữ ưu tiên tiếng Anh, tối ưu kiến trúc web và loại bỏ thành phần trùng lặp): giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `Value` 32B; 0 `unsafe`, 0 dependency Cargo ngoài mới; **không có `vis migrate`** (xem `docs/nang-cap-0.10-len-0.11.md`).
+
+**Thay đổi chính so với v0.10.0**
+
+- **Tài liệu ưu tiên tiếng Anh (`ST-1274`, `ST-1276`)**: `README.md` gốc chuyển thành bản tiếng Anh; bản tiếng Việt là `README.vi.md`; bỏ `README.en.md` trùng lặp. `docs/README.md` là mục lục tiếng Anh; bộ lõi tiếng Anh (`getting-started`, `cli`, `tour`, `stdlib-overview`) lên thẳng `docs/`; bản dịch gom vào `docs/vi/`, `docs/ja/`, `docs/zh/`, `docs/ko/`; bỏ thư mục `docs/en/`; cập nhật toàn bộ liên kết nội bộ và `docs/vi/tour.md`.
+- **Website mặc định tiếng Anh (`ST-1274`)**: `/` phục vụ English, `/vi/` phục vụ tiếng Việt; `/ja/`, `/zh/`, `/ko/` giữ nguyên; `/en/...` chuyển hướng 301 về gốc; cập nhật canonical/hreflang/sitemap/nav/lang-detect (mặc định cuối `en`) và `tools/lang-detect.vis`; chỉ trang mặc định tự chuyển theo IP/trình duyệt, URL ngôn ngữ tường minh không bị chuyển.
+- **Tối ưu kiến trúc web (`ST-1275`)**: xoá pipeline Markdown runtime trùng lặp `web/server/lib/markdown.vis`, `web/server/lib/content.vis`, `web/server/markdown-smoke.vis` và 15 tệp `web/server/static/content/<lang>/guide/*.md`; `ssr.vis` chỉ chèn code bài học + JSON-LD + i18n vào HTML tĩnh; `test/web-sync-check.py` kiểm trực tiếp HTML 5 ngữ (meta, id bài học, liên kết, reference API).
+- **Phát hành & kiểm chứng (`ST-1277`, `ST-1278`)**: bump workspace/wasm/VS Code/web `0.11.0`; nhãn cache `0.11.0+v011-2026-12-18-0.11-docs-en-cleanup`; cập nhật `COMPATIBILITY`/`SPEC`/`VISUP`/README/docs/web 5 ngữ + `docs/nang-cap-0.10-len-0.11.md`; xác nhận cổng `gate --fast`, web-build/web-sync, docs-check/state-check.
+
 ## v0.10.0 — 2026-12-18
 
 Phát hành 0.10.0 (bản vá ổn định/an toàn sau `v0.9.0`): đóng các sóng `0.10-0`..`0.10-8` (`R189`..`R197`, `VD-930..939`), vá audit runtime/http (`ST-1272`) và finding 3-OS Pre-Freeze (`ST-1273`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `Value` 32B; 0 `unsafe`, 0 dependency Cargo ngoài mới; **không có `vis migrate`** (xem `docs/nang-cap-0.9-len-0.10.md`).

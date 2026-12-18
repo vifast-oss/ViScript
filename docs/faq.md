@@ -118,7 +118,7 @@ Có, ở mức hỗ trợ của công cụ chẩn đoán:
 - `vis explain --search <từ khoá>` tìm theo mô tả (hỗ trợ vi/en/ja/zh/ko).
 - Có thể đặt `VIS_LANG=en` (hoặc ngôn ngữ tương ứng) cho `vis explain`.
 
-Lưu ý quy phạm: mã `VSxxxx` là định danh ổn định và không đổi theo ngôn ngữ. Mức độ bản địa hoá chẩn đoán biên dịch/runtime phụ thuộc vào mẫu thông điệp đã được ánh xạ `MsgId`; khi chưa có bản dịch đầy đủ, hệ thống có thể fallback về câu ngắn/sổ mã. Chi tiết lộ trình và giới hạn: [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md), [`cli.md`](cli.md).
+Lưu ý quy phạm: mã `VSxxxx` là định danh ổn định và không đổi theo ngôn ngữ. Mức độ bản địa hoá chẩn đoán biên dịch/runtime phụ thuộc vào mẫu thông điệp đã được ánh xạ `MsgId`; khi chưa có bản dịch đầy đủ, hệ thống có thể fallback về câu ngắn/sổ mã. Chi tiết lộ trình và giới hạn: [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md), [`cli.md`](vi/cli.md).
 
 ## 10. Duyệt map và dựng map từ danh sách cặp như thế nào?
 
@@ -149,7 +149,7 @@ vis watch run app.vis -- --port 8080
 vis watch --once check app.vis   # CI: chạy một lần, trả mã thoát
 ```
 
-`test` nhận thư mục; `check`/`run` yêu cầu tệp (truyền thư mục sẽ trả exit 2 với thông báo rõ). `--poll` mặc định 300 ms (tối thiểu 50 ms). Dừng bằng Ctrl-C. Tham chiếu: [`cli.md`](cli.md) §2b.
+`test` nhận thư mục; `check`/`run` yêu cầu tệp (truyền thư mục sẽ trả exit 2 với thông báo rõ). `--poll` mặc định 300 ms (tối thiểu 50 ms). Dừng bằng Ctrl-C. Tham chiếu: [`cli.md`](vi/cli.md) §2b.
 
 ## 12. `vis bundle` / tệp `.visb` là gì?
 
@@ -160,7 +160,7 @@ vis bundle app.vis -o dist/app.visb
 vis run dist/app.visb -- --port 8080
 ```
 
-Gói mang checksum `sha256` toàn khối. Khi chạy, `vis` kiểm tra toàn vẹn, giải nén vào thư mục tạm quyền `0700`, rồi chạy lại chính nó với nguyên cờ/argv/cwd/stdio. Do đó các cờ như `--interp`, `--workers`, `--dry`, `--tap`, `--max-budget` và đối số sau `--` giữ hành vi như chạy từ nguồn (nhãn hiển thị dạng `<gói>!<tệp>`). Đóng gói bị từ chối nếu chương trình còn lỗi hoặc có đường dẫn không an toàn (`..`, tuyệt đối, trùng tên, tên thiết bị Windows). Hiện gói mang **nguồn** (`kind = 1`); `kind = 2` dành cho bytecode ở pha sau. Tham chiếu: [`cli.md`](cli.md) §2c, [`xu-ly-du-an.md`](xu-ly-du-an.md) §8.
+Gói mang checksum `sha256` toàn khối. Khi chạy, `vis` kiểm tra toàn vẹn, giải nén vào thư mục tạm quyền `0700`, rồi chạy lại chính nó với nguyên cờ/argv/cwd/stdio. Do đó các cờ như `--interp`, `--workers`, `--dry`, `--tap`, `--max-budget` và đối số sau `--` giữ hành vi như chạy từ nguồn (nhãn hiển thị dạng `<gói>!<tệp>`). Đóng gói bị từ chối nếu chương trình còn lỗi hoặc có đường dẫn không an toàn (`..`, tuyệt đối, trùng tên, tên thiết bị Windows). Hiện gói mang **nguồn** (`kind = 1`); `kind = 2` dành cho bytecode ở pha sau. Tham chiếu: [`cli.md`](vi/cli.md) §2c, [`xu-ly-du-an.md`](xu-ly-du-an.md) §8.
 
 ## 13. Có cơ chế tự động sửa lỗi không?
 
@@ -171,7 +171,7 @@ vis check --fix --dry-run app.vis
 vis check --fix app.vis
 ```
 
-`--fix` có thể sửa mọi tệp trong chương trình (tệp chính + module được `use`), kể cả chèn `use std/<module>` còn thiếu. Tệp phải ở dạng **NFC/LF** (CRLF bị từ chối). `--fix` không dùng cùng `--json`/`--stdin`. Tham chiếu: [`cli.md`](cli.md) §2.
+`--fix` có thể sửa mọi tệp trong chương trình (tệp chính + module được `use`), kể cả chèn `use std/<module>` còn thiếu. Tệp phải ở dạng **NFC/LF** (CRLF bị từ chối). `--fix` không dùng cùng `--json`/`--stdin`. Tham chiếu: [`cli.md`](vi/cli.md) §2.
 
 ## 14. Trả JSON từ HTTP server như thế nào?
 
@@ -197,7 +197,7 @@ Khi cần trả nhiều trường khác kiểu (`bool` + `int`), nên định ng
 
 ## 15. Nên đọc tài liệu nào tiếp theo?
 
-- Bắt đầu: [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md), [`getting-started.md`](getting-started.md).
+- Bắt đầu: [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md), [`getting-started.md`](vi/getting-started.md).
 - Tra cứu nhanh cú pháp: [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
 - Chuyển ngữ từ ngôn ngữ khác: [Python](xu-ly-tu-python.md) · [JavaScript](xu-ly-tu-javascript.md) · [Rust](xu-ly-tu-rust.md) · [Java](xu-ly-tu-java.md) · [Go](xu-ly-tu-go.md) · [C/C++](xu-ly-tu-c.md) · [Kotlin](xu-ly-tu-kotlin.md) · [C#](xu-ly-tu-csharp.md) · [Swift](xu-ly-tu-swift.md).
 - Bài toán đầu-cuối: [webhook JSON](huong-dan-webhook.md) · [ETL CSV → JSON](huong-dan-etl.md).

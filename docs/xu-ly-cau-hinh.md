@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách biểu diễn, đọc, ghép và kiểm tra dữ liệu cấu hình trong chương trình ViScript phiên bản 0.10.0. Trọng tâm là các thao tác trên cấu hình trong bộ nhớ bằng mô-đun thư viện chuẩn, cùng các quy ước cần tuân thủ để kết quả xử lý có thể dự đoán được.
+Tài liệu này trình bày cách biểu diễn, đọc, ghép và kiểm tra dữ liệu cấu hình trong chương trình ViScript phiên bản 0.11.0. Trọng tâm là các thao tác trên cấu hình trong bộ nhớ bằng mô-đun thư viện chuẩn, cùng các quy ước cần tuân thủ để kết quả xử lý có thể dự đoán được.
 
 ## Phạm vi
 
@@ -195,4 +195,4 @@ Quy ước khuyến nghị là giữ mã lỗi ổn định (ví dụ `E_PORT`) 
 - [xu-ly-json.md](xu-ly-json.md): thao tác JSON, truy xuất đường dẫn và các hàm hỗ trợ.
 - [xu-ly-loi.md](xu-ly-loi.md): quy ước xử lý lỗi và chẩn đoán.
 - [chan-doan-da-ngu.md](chan-doan-da-ngu.md): ngôn ngữ cho thông điệp chẩn đoán của công cụ.
-- [cli.md](cli.md): các lệnh và tùy chọn liên quan đến chẩn đoán, kiểm tra và chạy chương trình.
+- [cli.md](vi/cli.md): các lệnh và tùy chọn liên quan đến chẩn đoán, kiểm tra và chạy chương trình.

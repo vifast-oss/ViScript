@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Xử lý lỗi thường gặp trong ViScript
 
-Tài liệu này tổng hợp các lỗi thường gặp khi biên dịch và chạy chương trình ViScript, đồng thời đề xuất cách nhận diện và khắc phục theo từng nhóm. Nội dung được viết cho ViScript `v0.10.0` và bám theo thông điệp chẩn đoán, mã lỗi, lệnh dòng lệnh hiện có.
+Tài liệu này tổng hợp các lỗi thường gặp khi biên dịch và chạy chương trình ViScript, đồng thời đề xuất cách nhận diện và khắc phục theo từng nhóm. Nội dung được viết cho ViScript `v0.11.0` và bám theo thông điệp chẩn đoán, mã lỗi, lệnh dòng lệnh hiện có.
 
 ## Mục tiêu
 
@@ -232,5 +232,5 @@ Quy trình dưới đây giúp cô lập lỗi một cách có hệ thống và 
 
 - [Quy trình gỡ lỗi chương trình ViScript](go-loi-viscript.md) — quy trình gỡ lỗi tổng quát theo từng bước.
 - [Chẩn đoán đa ngữ](chan-doan-da-ngu.md) — cách dùng `vis explain` và các tùy chọn ngôn ngữ.
-- [CLI](cli.md) — tham chiếu lệnh `vis check`, `vis run`, `vis explain` và các cờ liên quan.
+- [CLI](vi/cli.md) — tham chiếu lệnh `vis check`, `vis run`, `vis explain` và các cờ liên quan.
 - [Thư viện chuẩn](thu-vien-chuan.md) — bảng triệu chứng và quy ước API chuẩn (đặc biệt §6).

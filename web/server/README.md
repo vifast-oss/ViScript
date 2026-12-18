@@ -12,31 +12,27 @@ Kiến trúc tách tệp:
 |---|---|
 | `main.vis` | env, router, vòng `http.serve`, ghép các module |
 | `lib/db.vis` | mở SQLite, PRAGMA, bảng/index |
-| `lib/i18n.vis` | nạp `dist/i18n.json`, ánh xạ path -> ngữ |
+| `lib/i18n.vis` | nạp `dist/i18n.json`, ánh xạ path -> ngữ (English mặc định; `/vi/`, `/ja/`, `/zh/`, `/ko/`) |
 | `lib/headers.vis` | header bảo mật dùng chung |
 | `lib/util.vis` | chuỗi/header/form, MIME, kiểm tệp, ánh xạ đường dẫn ngôn ngữ |
-| `lib/tracking.vis` | đoán ngôn ngữ, lọc bot, hash khách, ghi bảng `hits` |
+| `lib/tracking.vis` | đoán ngôn ngữ (mặc định cuối `en`), lọc bot, hash khách, ghi bảng `hits` |
 | `lib/auth.vis` | cookie phiên HMAC, rate-limit, trang `/login` |
 | `lib/admin.vis` | dashboard `/admin` không JS + CSV |
 | `lib/ssr.vis` | render HTML động: chèn code tour, JSON-LD, fallback code cho bot |
-| `lib/markdown.vis` | renderer Markdown subset runtime (heading, list, code, table, link an toàn) |
-| `lib/content.vis` | đọc `static/content/<lang>/guide/*.md` và thay ruột `<main>` của HTML shell |
 
 Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ), `static/` (HTML/CSS/JS, brand, vendor,
-guide, 4 thư mục ngữ, `content/` markdown + examples), `deploy/` (Dockerfile dev/production,
+guide, 4 thư mục ngữ `vi/ja/zh/ko/`, `content/examples/`), `deploy/` (Dockerfile dev/production,
 compose và `vis-web-deploy.sh`). `vis-web-build` đọc từ `static/` rồi ghi `web/dist/`;
 production chỉ đọc `dist/`.
 
-**URL sạch**: file vẫn là `.html` trong `dist/`, nhưng URL công khai bỏ `.html` và
-`index.html` (`/guide/tour`, `/en/`, `/playground`). Server trả `301` từ URL cũ
-(`.html`, `/index.html`, slug VI cũ) sang URL sạch; `sitemap.xml`, canonical, hreflang
-và mọi link nội bộ đều dùng URL sạch.
+**URL sạch (English mặc định từ 0.11.0)**: file vẫn là `.html` trong `dist/`, nhưng URL công khai bỏ
+`.html` và `index.html` (`/guide/tour`, `/playground`, `/vi/`, `/ja/`). Server trả `301` từ URL cũ
+(`.html`, `/index.html`, slug VI cũ, `/en/...` cũ về gốc English) sang URL sạch; `sitemap.xml`,
+canonical, hreflang và mọi link nội bộ đều dùng URL sạch; `/` là English, `/vi/` là tiếng Việt.
 
-**Nội dung markdown (VD-870/871)**: mỗi trang có thể có bản markdown tại
-`web/server/static/content/<lang>/guide/<slug>.md`; `vis-web-build` copy sang `dist/content/`, SSR render
-rồi thay phần `<main>` của HTML shell. Trang chưa có markdown vẫn dùng HTML tĩnh (fallback
-từng trang). Renderer chỉ hỗ trợ subset có kiểm soát, escape toàn bộ text và lọc link;
-fenced code thường dùng `<pre class="code">`, còn `vis embed` mount editor như cũ.
+**Nội dung tĩnh (ST-1275, 0.11.0)**: nội dung 5 ngữ nằm trực tiếp trong HTML tĩnh; pipeline Markdown
+runtime trùng lặp (`lib/markdown.vis`, `lib/content.vis`, `static/content/<lang>/guide/*.md`) đã bỏ.
+SSR chỉ chèn code bài học theo ngữ, JSON-LD và fallback `<pre>` cho bot.
 
 **SSR động (VD-867)**: mọi trang `.html` đi qua `lib/ssr.vis` trước khi trả. Server chèn
 code 23 bài (đúng ngữ theo path) vào placeholder `.pg-embed`, thêm JSON-LD
@@ -47,9 +43,8 @@ HTML đã render được cache trong bộ nhớ theo URL cho tới lần restar
 **i18n server-side**: nguồn chuỗi là `web/server/i18n/<lang>.json` (108 khóa/ngữ).
 `vis-web-build` sinh `dist/i18n.json` và nhúng **đúng bảng của trang** vào
 `<script type="application/json" id="vis-i18n">` trong `<head>`; `lib/ssr.vis` chèn
-tương tự nếu template chưa có. `web/server/static/i18n.js` chỉ đọc bảng do server chọn, không còn
-import 5 tệp JS ngôn ngữ. Vì vậy HTML đầu tiên đã có dữ liệu ngôn ngữ của trang, bot
-không phải chạy JS để đổi ngữ; client cũng nhẹ hơn.
+tương tự nếu template chưa có. `web/server/static/i18n.js` chỉ đọc bảng do server chọn.
+Vì vậy HTML đầu tiên đã có dữ liệu ngôn ngữ của trang, bot không phải chạy JS để đổi ngữ; client cũng nhẹ hơn.
 
 Các tính năng quản trị:
 
@@ -64,7 +59,7 @@ Các tính năng quản trị:
 | CSV an toàn | Bọc RFC 4180 và chặn formula injection (`= + - @`, tab/CR) để mở bằng Excel/LibreOffice |
 | Dashboard `/admin` | Không JS: hôm nay/7n/30n + khách, biểu đồ 24 giờ & 14 ngày (ký tự khối), top trang/referrer/thiết bị/trình duyệt/ngôn ngữ, lượt gần nhất |
 | Xuất CSV | `/admin/stats.csv` (30 ngày), `/admin/export.csv` (toàn bộ hits) |
-| Đoán ngôn ngữ mặc định khi vào `/` | Cookie đã chọn > IP (header `CF-IPCountry`/`X-Country-Code`) > trình duyệt > `vi`; bản tĩnh dùng `web/server/static/lang-detect.js` (logic nguồn: `tools/lang-detect.vis`) |
+| Đoán ngôn ngữ mặc định khi vào `/` | Cookie đã chọn > IP (header `CF-IPCountry`/`X-Country-Code`) > trình duyệt > `en`; bản tĩnh dùng `web/server/static/lang-detect.js` (logic nguồn: `tools/lang-detect.vis`) |
 
 ## Chạy thử cục bộ
 

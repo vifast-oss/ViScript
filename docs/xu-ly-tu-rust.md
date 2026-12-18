@@ -7,7 +7,7 @@ Tài liệu này cung cấp một ánh xạ có hệ thống giữa các khái n
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.10.0. Phạm vi bao gồm:
+Tài liệu áp dụng cho ViScript v0.11.0. Phạm vi bao gồm:
 
 - Ánh xạ cú pháp và mô hình ngữ nghĩa cơ bản: ràng buộc biến, sở hữu/ mượn (ở mức đối chiếu), kiểu dữ liệu, cấu trúc điều khiển, mẫu khớp (`match`), xử lý lỗi.
 - Các cấu trúc dữ liệu và trừu tượng thường gặp: `type`/`impl`, `enum`, `trait`/`dyn Trait`, generic, `Result`/`Option`, bất đồng bộ (`async`/`await`).
@@ -208,4 +208,4 @@ Khi gặp lỗi chẩn đoán, xử lý theo mã lỗi và thông điệp báo r
 - [Xử lý lỗi](xu-ly-loi.md)
 - [Xử lý danh sách](xu-ly-danh-sach.md)
 - [Xử lý map và set](xu-ly-map-va-set.md)
-- [CLI `vis`](cli.md)
+- [CLI `vis`](vi/cli.md)

@@ -7,7 +7,7 @@ Tài liệu này trình bày cách xây dựng chương trình dòng lệnh (CLI
 
 ## Phạm vi
 
-Tài liệu áp dụng cho ViScript v0.10.0. Các ví dụ sử dụng cú pháp và API của các mô-đun `std/*` nêu trên.
+Tài liệu áp dụng cho ViScript v0.11.0. Các ví dụ sử dụng cú pháp và API của các mô-đun `std/*` nêu trên.
 
 Một số quy ước chung cần nắm trước:
 
@@ -305,7 +305,7 @@ Kho mã nguồn có ví dụ kết hợp `std/args`, `std/log`, `std/env` và `p
 
 ## Tham chiếu
 
-- [Hướng dẫn CLI](cli.md)
+- [Hướng dẫn CLI](vi/cli.md)
 - [Bài thực hành: CLI quản lý việc cần làm](huong-dan-cli-todo.md)
 - [Hướng dẫn log có cấu trúc](huong-dan-log-cau-truc.md)
 - [Ví dụ: `args-log.vis`](../web/server/static/content/examples/args-log.vis)

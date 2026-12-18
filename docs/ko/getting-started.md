@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript 시작 안내서
 
-[Tiếng Việt](../getting-started.md) · [English](../en/getting-started.md) · [日本語](../ja/getting-started.md) · [简体中文](../zh/getting-started.md) · **한국어**
+[Tiếng Việt](../vi/getting-started.md) · [English](../getting-started.md) · [日本語](../ja/getting-started.md) · [简体中文](../zh/getting-started.md) · **한국어**
 
 ## 1. 목적 및 범위
 
-본 문서는 ViScript의 최소 설치 절차, 첫 번째 프로그램의 컴파일·실행 방법, 자주 사용하는 운영 명령, 그리고 시작 단계에서 유의해야 할 제한 사항을 제시합니다. 본 내용은 안정 릴리스 `v0.10.0` 및 동일한 `0.10.x` 분기 내의 호환 버전에 적용됩니다.
+본 문서는 ViScript의 최소 설치 절차, 첫 번째 프로그램의 컴파일·실행 방법, 자주 사용하는 운영 명령, 그리고 시작 단계에서 유의해야 할 제한 사항을 제시합니다. 본 내용은 안정 릴리스 `v0.11.0` 및 동일한 `0.11.x` 분기 내의 호환 버전에 적용됩니다.
 
 ## 2. 사전 요구 사항
 
@@ -33,8 +33,8 @@ export PATH="$HOME/.vis/bin:$PATH"
 설치 확인:
 
 ```sh
-vis --version     # vis 0.10.0
-visup --version   # visup 0.10.0
+vis --version     # vis 0.11.0
+visup --version   # visup 0.11.0
 ```
 
 최신 버전으로 갱신하려면 위 설치 명령을 다시 실행하십시오(설치 프로그램이 `visup`과 툴체인을 함께 갱신합니다). 또는 다음 명령을 수행하십시오.
