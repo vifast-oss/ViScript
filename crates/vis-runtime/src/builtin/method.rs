@@ -52,6 +52,9 @@ pub fn method(
         ),
         // **ST-816**: `bytes` không có phương thức lõi ⇒ đi R5c tới `std.bytes.<name>`.
         Value::Bytes(_) => ("bytes", false),
+        // **ST-1300 (VD-952)**: `path` không có phương thức lõi ⇒ R5c tới `std/path.<name>`
+        // (`p.basename()`, `p.join("b")`, `p.normalize()`, ...); `show()` vẫn ưu tiên ở đầu hàm.
+        Value::Path(_) => ("path", false),
         _ => ("", false),
     };
     // **ST-822**: `xs[a..=b]` — cận trên **bao gồm**; chuẩn hoá âm/kẹp dài như `slice` rồi gọi

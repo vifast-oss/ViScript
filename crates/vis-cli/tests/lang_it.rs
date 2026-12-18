@@ -30,6 +30,8 @@ mod sem;
 mod st1292_path;
 #[path = "lang_it/st1297_pathlike.rs"]
 mod st1297_pathlike;
+#[path = "lang_it/st1300_path_methods.rs"]
+mod st1300_path_methods;
 #[path = "lang_it/st316b.rs"]
 mod st316b;
 #[path = "lang_it/st325d.rs"]

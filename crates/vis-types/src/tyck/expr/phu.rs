@@ -308,6 +308,9 @@ pub(crate) fn kiem_std_method(
         Type::Map(..) => "map",
         // **ST-816**: sugar R5c cho `bytes` — `b.hex()/to_str()/slice(…)` như `std.bytes.*`.
         Type::Bytes => "bytes",
+        // **ST-1300 (VD-952)**: `p.basename()/dirname()/ext()/stem()/normalize()/...`
+        // là sugar R5c của `std/path.*` trên giá trị `path`.
+        Type::Path => "path",
         _ => return None,
     };
     // **ST-822**: `[a..=b]` hạ thành Field nội bộ `$slice_incl` — tra **cùng** chữ ký `slice`
@@ -378,8 +381,25 @@ pub(crate) fn kiem_std_method(
             super::builtin::kiem_lambda_ret(c, &full, mong, &at, a.span());
         }
         if let Some(p) = f.params.get(i + 1) {
-            let pt = crate::tyck::thay_gen(&p.sang_type(), &bang);
-            c.coerce_cuoi(a, &at, &pt, "đối số");
+            if matches!(p, vis_hir::stdlib::Ty::PathLike) {
+                if !matches!(at, Type::Str | Type::Path | Type::Error) {
+                    let mau_s = p.ten().to_string();
+                    let that_s = c.show(&at);
+                    c.diag_msg(
+                        super::super::MISMATCH,
+                        format!(
+                            "`std/{full} (đối số {})`: cần `{mau_s}`, được `{that_s}`",
+                            i + 2
+                        ),
+                        a.span(),
+                        vis_diag::MsgId::TypeMismatch,
+                        vec![String::new(), mau_s, that_s],
+                    );
+                }
+            } else {
+                let pt = crate::tyck::thay_gen(&p.sang_type(), &bang);
+                c.coerce_cuoi(a, &at, &pt, "đối số");
+            }
         }
     }
     Some(crate::tyck::thay_gen(&f.ret.sang_type(), &bang))
