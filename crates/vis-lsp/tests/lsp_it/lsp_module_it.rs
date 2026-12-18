@@ -764,3 +764,51 @@ fn lsp_hover_va_signature_named_variadic() {
     );
     assert!(body.contains(r#""activeParameter":1"#), "{body}");
 }
+
+/// **ST-1354 (VD-993)** — completion trường bản ghi trong literal `Diem { ...`: kind 5 Field,
+/// detail `x: int`; lọc theo tiền tố tên trường; ở vị trí giá trị sau `:` trả gợi ý thường,
+/// không ép thành trường bản ghi.
+#[test]
+fn lsp_completion_truong_literal_ban_ghi() {
+    let text =
+        "type Diem:\n    x: int\n    y: int\n\nfn main():\n    let d = Diem { x: 1, y: 2 }\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&completion(2, URI, 5, 19))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"x""#), "thiếu x: {body}");
+    assert!(body.contains(r#""label":"y""#), "thiếu y: {body}");
+    assert!(body.contains(r#""kind":5"#), "kind Field: {body}");
+    assert!(body.contains(r#""detail":"x: int""#), "detail x: {body}");
+
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&completion(3, URI, 5, 26))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"y""#), "lọc tiền tố y: {body}");
+    assert!(!body.contains(r#""label":"x""#), "lọt x: {body}");
+
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&completion(4, URI, 5, 22))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        !body.contains(r#""kind":5"#),
+        "sau `:` không được ép thành trường bản ghi: {body}"
+    );
+}

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use vis_core::limits::LSP_MAX_TEP_BYTES as TRAN_TEP;
 use vis_diag::Lang;
 use vis_syntax::use_spec::visibility_cua_node;
-use vis_syntax::{Kind, Mode, Node, NodeKind};
+use vis_syntax::{lex, Kind, Mode, Node, NodeKind};
 
 use super::phan_tich::{GoiY, KetQua};
 
@@ -294,4 +294,81 @@ pub(super) fn goi_y_bien_the_enum(kq: &KetQua, recv: &str, tien_to: &str) -> Opt
         return Some(ds);
     }
     None
+}
+
+/// **ST-1354 (VD-993)** — completion trường bản ghi trong literal `Ten { ...` (vd `Diem { `
+/// ⇒ `x`, `y` field kind 5). Nhận literal đang mở gần nhất bằng token `{` chưa khớp, tên bản ghi
+/// ngay trước `{`, và chỉ gợi ý khi con trỏ đang ở vị trí tên trường (không sau dấu `:` của giá trị).
+pub(super) fn goi_y_truong_lit(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
+    let mode = if kq.uri.ends_with(".vish") {
+        Mode::Command
+    } else {
+        Mode::Script
+    };
+    let lexed = lex(&kq.text, mode);
+    let mut stack: Vec<usize> = Vec::new();
+    for (i, t) in lexed.tokens.iter().enumerate() {
+        if t.span.start >= byte {
+            break;
+        }
+        if t.kind == Kind::Punct {
+            if t.text == "{" {
+                stack.push(i);
+            } else if t.text == "}" {
+                stack.pop();
+            }
+        }
+    }
+    let idx = *stack.last()?;
+    let mut j = idx;
+    let owner = loop {
+        if j == 0 {
+            return None;
+        }
+        j -= 1;
+        let t = &lexed.tokens[j];
+        if matches!(t.kind, Kind::Newline | Kind::Indent | Kind::Dedent) {
+            continue;
+        }
+        if t.kind == Kind::Ident {
+            break t.text.clone();
+        }
+        return None;
+    };
+    if !kq.truong.iter().any(|(k, _)| k == &owner) {
+        return None;
+    }
+    // Vị trí giá trị trường (`x: ...`) ⇒ nhường luồng gợi ý thường; dấu phẩy mở lại tên trường.
+    let mut in_value = false;
+    let mut depth = 0i32;
+    for t in lexed.tokens.iter().skip(idx + 1) {
+        if t.span.start >= byte {
+            break;
+        }
+        if t.kind == Kind::Punct {
+            match t.text.as_str() {
+                "(" | "[" | "{" => depth += 1,
+                ")" | "]" | "}" => depth -= 1,
+                "," if depth == 0 => in_value = false,
+                ":" if depth == 0 => in_value = true,
+                _ => {}
+            }
+        }
+    }
+    if in_value {
+        return None;
+    }
+    let mut ds: Vec<GoiY> = Vec::new();
+    let mut da = std::collections::HashSet::new();
+    for (k, g) in &kq.truong {
+        if k == &owner && g.label.starts_with(tien_to) && da.insert(g.label.clone()) {
+            ds.push(GoiY {
+                label: g.label.clone(),
+                kind: 5, // CompletionItemKind::Field
+                detail: g.detail.clone(),
+            });
+        }
+    }
+    ds.truncate(200);
+    (!ds.is_empty()).then_some(ds)
 }

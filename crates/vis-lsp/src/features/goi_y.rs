@@ -520,6 +520,10 @@ pub fn ds_goi_y(kq: &KetQua, byte: usize) -> Vec<GoiY> {
     if let Some(ds) = super::nhap_goi_y::goi_y_use_item(kq, byte) {
         return ds;
     }
+    // **ST-1354 (VD-993)**: trường bản ghi trong literal `Ten { ...`.
+    if let Some(ds) = super::nhap_goi_y::goi_y_truong_lit(kq, byte, &tien_to) {
+        return ds;
+    }
     if let Some(ds) = goi_y_thanh_vien(kq, byte, &tien_to) {
         return ds;
     }
