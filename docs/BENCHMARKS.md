@@ -10,6 +10,38 @@ Nguyên tắc diễn giải:
 - Kết quả phụ thuộc máy, phiên bản công cụ, cấu hình build và cách triển khai từng bài.
 - Các khối số liệu dưới đây là ảnh chụp lịch sử theo từng mốc đo; cần đọc kèm phiên bản/mốc commit/điều kiện máy ghi trong từng khối. Ảnh chụp nhanh `v0.9.0` ở mục kế tiếp đo trên máy tương đối yên tĩnh (loadavg ~1,1) nhưng vẫn là đo tham khảo, không thay mốc lịch sử R174 (9/12).
 
+## Ảnh chụp `0.12.0` — 12 bài, `runs=5` (`ST-1299`, 2026-12-18, có tải nền)
+
+- Mốc mã `6229c9d33` (`[ST-1299]`, nối tiếp `49ad3ea94`); binary release tại thời điểm đo vẫn in `vis 0.11.0` (chưa bump `0.12.0`), sha256 `375c8d4f50f2f16e44f019da6a410ac2fd9d3cd8780a8b14cd0309ad92a9607f`.
+- Đo lúc `2026-12-18T13:24:59Z–13:25:07Z` trên máy `ps` (`Linux 7.0.0-44-generic x86_64`, CPU `12th Gen Intel(R) Core(TM) i5-1235U`, 12 lõi), ghim `taskset -c 2`, `runs=5`, `warmup=1`. Loadavg trước/sau `3.09/3.69/3.41` → `2.77/3.60/3.38` (có tải nền từ các worktree/công việc khác, không hoàn toàn yên tĩnh); `python 3.14.4`, `rustc 1.100.1 (20ddd0171 2026-11-25)` tại `/home/ps/.cargo/bin/rustc`.
+- Tái lập: `taskset -c 2 ./bin/vis-bench-compare --bin ./target/release/vis --rustc /home/ps/.cargo/bin/rustc --runs 5 --warmup 1 --json`.
+- Log thô ngoài repo: `/home/ps/vislogs/bench-0120-final2-st1299.json` sha256 `291386b588d7f493127a00b5cff6c2a501592f4c7026803317a575950eac86e3`; các lượt lặp cùng điều kiện `bench-0120-final1-st1299.json` (`aedf8228…`), baseline trước patch `bench-0120-base-st1299.json` (`8ac7736e…`) và `bench-0120-base-rerun{1,2}-st1299.json` (`0e6bdf16…`, `b83a0edc…`). Đơn vị ms, cột `rt/wall`; tỉ số tính trên `runtime_ms` median.
+
+| Bài | vis-interp (rt/wall) | vis-vm (rt/wall) | python (rt/wall) | rust (rt/wall) | vm/python | vm/rust |
+|---|---:|---:|---:|---:|---:|---:|
+| fib_iter | 123.172 / 126.074 | 6.333 / 8.962 | 11.483 / 21.112 | 0.610 / 2.245 | **0.55x** | 10.38x |
+| fib_rec | 375.974 / 378.989 | 20.067 / 22.740 | 21.984 / 31.671 | 0.707 / 2.336 | **0.91x** | 28.38x |
+| json_roundtrip | 8.460 / 11.459 | 4.812 / 7.796 | 4.080 / 18.957 | skip | 1.18x | - |
+| map_build | 1.609 / 19.954 | 1.562 / 12.648 | 0.944 / 14.098 | 0.539 / 3.834 | 1.65x | 2.90x |
+| map_lookup | 88.174 / 91.115 | 8.678 / 11.474 | 18.331 / 28.893 | 4.962 / 6.839 | **0.47x** | 1.75x |
+| set_ops | 1.649 / 4.437 | 0.246 / 2.962 | 0.177 / 9.352 | 0.167 / 1.870 | 1.39x | 1.47x |
+| sha256_hash | 1.518 / 3.977 | 0.519 / 2.971 | 0.827 / 11.577 | skip | **0.63x** | - |
+| sieve | 36.145 / 38.929 | 1.829 / 4.618 | 1.993 / 11.336 | 0.067 / 1.703 | **0.92x** | 27.30x |
+| sort_records | 23.206 / 26.081 | 1.001 / 3.754 | 1.132 / 20.899 | 0.056 / 1.757 | **0.88x** | 17.87x |
+| str_concat | 14.244 / 16.769 | 0.771 / 3.274 | 1.421 / 10.494 | 0.033 / 1.710 | **0.54x** | 23.36x |
+| str_transform | 7.365 / 10.158 | 0.695 / 3.340 | 1.359 / 10.565 | 0.734 / 2.340 | **0.51x** | 0.95x |
+| stream_pipeline | 19.585 / 22.368 | 1.557 / 4.286 | 1.545 / 11.294 | 0.141 / 1.829 | 1.01x | 11.04x |
+
+- **Runtime VM/Python**: VM nhanh hơn Python **8/12** bài (`fib_iter`, `fib_rec`, `map_lookup`, `sha256_hash`, `sieve`, `sort_records`, `str_concat`, `str_transform`); chậm hơn `json_roundtrip` 1.18x, `map_build` 1.65x, `set_ops` 1.39x, `stream_pipeline` 1.01x. Geomean `runtime_ms` VM toàn 12 bài: **1.851 ms**.
+- **Wall VM/Python**: VM nhanh hơn ở **12/12** bài (`wall_median_ms` 2.96–22.74 ms so với 9.35–31.67 ms của Python), chủ yếu nhờ không khởi động interpreter/compile mỗi tiến trình.
+- **Tối ưu `ST-1299`** (0 `unsafe`, 0 dependency mới, giữ `VBC1 VERSION = 2`, `Value` 32 B, API/ABI):
+  - `set_ops`: `SetAddIncLoop` đặt trước sức chứa `items` + chỉ mục băm một lần (`VisSet::reserve_cho_chen`/`HashIndex::reserve_to`, trần 65 536) thay vì rehash tăng dần 8→…→n. A/B xen kẽ `taskset -c 2` (`n=31`): `0.309 → 0.280 ms` (**−9.39%**, min −10.92%); đo nặng 100 vòng (`n=11`): `13.651 → 10.958 ms` (**−19.73%**).
+  - `json_roundtrip`: nhánh `Json` được kiểm tra trước ở encoder (`tai_json`), cache 7 `Name` của cây `Json` theo thread-local, `zero_dau` quét chuỗi trong vòng riêng không cờ trạng thái; bỏ gọi `MapIndex::dung` vô ích khi map nhỏ < 8 khoá. A/B xen kẽ (`n=31`): `4.640 → 4.433 ms` (**−4.46%**, min −3.85%); đo nặng 10 vòng (`n=11`): `48.680 → 46.705 ms` (**−4.06%**).
+  - `map_build`/`map_lookup`: hàm băm `Str`/`Path` kiểu word 8 byte (`as_chunks::<8>()`, 0 `unsafe`, giữ hợp đồng `eq ⇒ cùng băm`, `bam_str == bam_khoa(Str)`; có test độ dài ≤8, >8, UTF-8). A/B xen kẽ (`n=15`): `map_lookup` `8.284 → 8.111 ms` (**−2.09%**), `map_build` `1.470 → 1.440 ms` (**−2.04%**); đo lại `n=31`: `map_build` −1.24% (min −0.83%), và các lần đo nặng dao động −0.23%…−7.75% ⇒ cải thiện `map_build` **nhỏ/không ổn định >2%**, không tuyên bố vượt trội; phần lớn thời gian còn lại là cấp phát bản sao khoá `String` cho map.
+  - **Guard/giới hạn trung thực**: A/B xen kẽ VM 12 bài (`n=15`, log `/home/ps/vislogs/ab-st1299-final-all12.json` sha256 `ca15b7f0…`) cho thấy các bài khác trong nhiễu ±2% (`fib_iter` +0.27%, `fib_rec` −0.45%, `sha256_hash` +0.52%, `sort_records` +0.28%, `str_concat` +1.79%, `stream_pipeline` −0.77%); `sieve` +5.72% ở lượt `n=15` nhưng đo lại `n=31` còn +0.10% (nhiễu). Riêng `str_transform` chậm hơn +1.49% (`n=15`), +4.05% (`n=31`), +2.85% (`n=101`, min +3.04%) dù không sửa đường nóng chuỗi — nghi **layout/codegen drift** ngoài đường nóng (cùng loại R173 ghi nhận cho `sha256_hash`), giữ làm rủi ro mở cần theo dõi chứ không nhận là không có hồi quy. Một phần nhỏ biến động đến từ tải nền `loadavg ~1–3.7` và các bài <1 ms.
+  - **Parity**: stdout sha256 khớp **12/12** giữa baseline mọi lượt và bản tối ưu, cho cả `vis-interp` và `vis-vm` (và các engine khác); log `/home/ps/vislogs/st1299-stdout-parity.txt` (`ALL_MATCH=True`). `./bin/vis-bench-compare --self-test` PASS 12 case × 5 engine.
+  - **Cổng**: `cargo test -p vis-core -p vis-runtime -p vis-vm -p vis-interp` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0` (`chay=94611`, seed `3523158054`, 86.9 s); `cargo fmt --all -- --check` PASS; `cargo clippy -p vis-core -p vis-vm --all-targets -- -D warnings` PASS. Log ngoài repo: `/home/ps/vislogs/st1299-{tests-final,visdiff,clippy,selftest}.log`.
+
 ## Ảnh chụp nhanh `v0.9.0` — 12 bài, `runs=5` (2026-12-18, máy `ps` yên tĩnh)
 
 - Mốc mã `5d41763c` (trên `v0.9.0`), binary release `vis 0.9.0` sha256 `f8ed6de2…`; `runs=5`, `warmup=2`, ghim `taskset -c 2`; loadavg trước/sau `1,10 / 1,09` (máy yên tĩnh).
