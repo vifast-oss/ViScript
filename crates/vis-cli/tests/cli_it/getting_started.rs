@@ -13,7 +13,10 @@ fn doc() -> String {
 fn getting_started_english_mirror() {
     let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/en/getting-started.md");
     let s = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()));
-    assert!(s.contains("vis run hello.vis"), "bản tiếng Anh phải có hướng dẫn chạy hello.vis");
+    assert!(
+        s.contains("vis run hello.vis"),
+        "bản tiếng Anh phải có hướng dẫn chạy hello.vis"
+    );
 }
 
 #[test]
