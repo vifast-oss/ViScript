@@ -34,16 +34,18 @@ impl Drop for GiuCong {
 
 /// Cổng trống kèm khoá liên tiến trình (bind `:0` rồi thử file `create_new` cho cổng đó).
 fn cong_tu_do() -> (GiuCong, u16) {
-    let base = {
-        let l = TcpListener::bind("127.0.0.1:0").expect("bind :0");
-        l.local_addr().expect("local_addr").port()
-    };
+    // **ST-1303**: tránh dải ephemeral (`bind :0` của các test khác có thể nhận cùng cổng
+    // ngay sau khi listener tạm nhả) — chọn số hiệu trong 12000..27999, khoá file + kiểm bind
+    // lại cho **mọi** ứng viên (kể cả ứng viên đầu). Seed theo pid+thời gian để nhiều tiến
+    // trình test không giẫm cùng dải khởi đầu.
+    let seed = (std::process::id() as usize).wrapping_add(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.subsec_nanos() as usize)
+            .unwrap_or(0),
+    );
     for off in 0..128usize {
-        let cand = if off == 0 {
-            base
-        } else {
-            (20000 + ((base as usize + off * 37) % 40000)) as u16
-        };
+        let cand = (12000 + ((seed.wrapping_add(off * 37) ^ (seed >> 7)) % 16000)) as u16;
         let path = std::env::temp_dir().join(format!("vis-http-srv-{cand}.lock"));
         match std::fs::OpenOptions::new()
             .write(true)
@@ -53,8 +55,7 @@ fn cong_tu_do() -> (GiuCong, u16) {
             Ok(mut f) => {
                 use std::io::Write;
                 let _ = writeln!(f, "{}", std::process::id());
-                // Với cổng suy ra ngoài base, xác nhận còn trống trước khi trả.
-                if off != 0 && TcpListener::bind(("127.0.0.1", cand)).is_err() {
+                if TcpListener::bind(("127.0.0.1", cand)).is_err() {
                     let _ = std::fs::remove_file(&path);
                     continue;
                 }
