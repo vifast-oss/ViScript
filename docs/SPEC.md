@@ -1243,8 +1243,10 @@ vis pkg keygen [-o <dir>] | gc [--dry-run] [--root <dir>]... | add|remove|instal
   trích `##` gắn với item cấp tệp bằng CST (kể cả `cmd` cắt chuẩn trước `NodeKind::Suite` không
   nuốt thân lệnh); hỗ trợ tệp đơn (`path` + `items`) lẫn thư mục đệ quy (mục lục, liên kết chéo
   `use ./`, JSON `dir` + `files[{path, uses[], items[]}]`); `--std` tra bảng `FUNCS` (`--module`
-  chỉ đi với `--std`); `--out` chỉ đi với `--format html` (ghi `index.html` + mỗi tệp một trang);
-  `--public-only` lọc mục công khai (ẩn cả `pub(pkg)`); lỗi parse ⇒ exit 2.
+  chỉ đi với `--std`); `--search <từ khoá>` với `<path>` lọc item nguồn (CI, nhiều từ AND trên path +
+  chữ ký + chú thích `##`; thư mục bỏ tệp rỗng kết quả; `ST-1347`), với `--std` lọc hàm; `--out` chỉ
+  đi với `--format html` (ghi `index.html` + mỗi tệp một trang); `--public-only` lọc mục công khai
+  (ẩn cả `pub(pkg)`); lỗi parse ⇒ exit 2.
 - `vis repl`: đọc từng dòng; chỉ commit khi nạp + kiểm kiểu + chạy sạch; lệnh `:help`, `:type <expr>`,
   `:doc <tên>` (chữ ký std/builtin/method, trường `Type.field`, biến thể `Enum.Variant`, vd `:doc str.split`),
   `:doc <receiver>.` liệt kê thành viên khớp (std/method lõi/trường + phương thức phiên, sắp theo byte;
@@ -1499,6 +1501,8 @@ hạn đo và `str_transform` nghi layout drift). Chi tiết: [`../agent/KE-HOAC
 **Sóng bổ sung `0.12-35`** (`VD-984`, trước khi phát hành `0.12.0`): LSP `textDocument/hover` cho namespace alias `use … as` hiển thị module nguồn theo 5 ngôn ngữ (`ST-1345`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
 
 **Sóng bổ sung `0.12-36`** (`VD-985`, trước khi phát hành `0.12.0`): LSP detail/hover/signatureHelp giữ đúng loại khai báo `cmd`/`async fn`/`test fn`/`bench fn` (`ST-1346`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
+
+**Sóng bổ sung `0.12-37`** (`VD-986`, trước khi phát hành `0.12.0`): `vis doc <path> --search <từ khoá>` lọc item tài liệu nguồn (không phân biệt hoa/thường; nhiều từ khoảng trắng AND trên path + chữ ký + chú thích `##`; thư mục bỏ tệp không có item khớp) (`ST-1347`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
 
 **`ViScript v0.9.0`** (phát hành 2026-12-18; SemVer `0.x`, hợp đồng [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)): bản đóng băng bề mặt công khai tiền-`1.0`; giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`; hoàn thiện kiến trúc nội bộ (`fsio`/`limits`/`vis-core::parse`/tách tệp), `MsgId::Catalog` 625 mẫu 5 ngữ Tier-1, tag `proc.spawn_with` + `/bin/kill` trực tiếp, `vis completion powershell`, error model 461 hàm + `vis doc --std --lang` 5 ngữ; không có thay đổi phá vỡ API/format và không có `vis migrate`.
 

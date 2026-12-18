@@ -153,7 +153,9 @@
   (`ST-1308`); nhiều từ cách nhau bởi khoảng trắng là AND (`ST-1317`). `vis explain --search` cũng
   AND nhiều từ (`ST-1316`) và tìm cả `cause`/`fix` của `--long` (`ST-1318`). `--methods` xuất 85
   phương thức lõi từ `builtin_method::METHODS` (`ST-1321`); với `--methods`, `--module <receiver>`
-  lọc một nhóm receiver không phân biệt hoa/thường (`*` là `show` phổ quát, `ST-1322`).
+  lọc một nhóm receiver không phân biệt hoa/thường (`*` là `show` phổ quát, `ST-1322`). Với `<path>`,
+  `--search <từ khoá>` lọc item tài liệu nguồn (CI; nhiều từ khoảng trắng AND trên đường dẫn + chữ ký
+  + chú thích `##`; thư mục bỏ tệp không khớp, `ST-1347`).
 
 ## 4. Thay đổi phá vỡ tương thích trong `v0.7.0` (0-legacy)
 

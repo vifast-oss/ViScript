@@ -13656,3 +13656,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_hover_va_signature_cmd_async` PASS; cổng cuối chạy sau `[ST-00]`.
 
+### VD-986 — Sóng bổ sung `0.12-37`: `vis doc <path> --search` lọc item tài liệu nguồn (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-985`.
+- **Quyết định**: thêm `ST-1347` — cho `vis doc <path> --search <từ khoá>` lọc item tài liệu nguồn: không phân biệt hoa/thường, nhiều từ khoảng trắng là AND, mỗi từ khớp `path` + chữ ký + mọi dòng chú thích `##`; thư mục bỏ tệp không còn item khớp; áp dụng trước md/json/html/`--out`; `--search` không có `<path>` lẫn `--std` báo lỗi exit 2; giữ nguyên `--std --search` cũ.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `st1347_doc_nguon_search_loc_item_va_dinh_dang` + `st1308...` PASS; cổng cuối chạy sau `[ST-00]`.
+

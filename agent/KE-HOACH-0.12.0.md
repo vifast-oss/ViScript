@@ -674,3 +674,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-36`; soak xanh gần nhất 10/10 trên `a815532e3`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5ai. Sóng bổ sung `0.12-37` (`VD-986`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1347` | `vis doc <path> --search` lọc item tài liệu nguồn | **DONE `66e2714f1`**: `loc_tai_lieu` + validation; test `st1347` PASS, `st1308` PASS; docs 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

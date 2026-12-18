@@ -245,11 +245,13 @@ Chú thích `##` gắn với item cấp tệp; `vis doc` hỗ trợ tệp đơn 
 inline tự chứa — **không** JS/asset ngoài; `--public-only` áp cho cả ba định dạng. Đầu ra `md`/`json`
 giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` + một trang cho mỗi tệp
 (`<slug>.html`), liên kết tương đối, chạy lại ghi đè; tệp đơn ghi `index.html`.
+Với `<path>`, `--search <từ khoá>` lọc item tài liệu nguồn (không phân biệt hoa/thường; nhiều từ khoảng
+trắng là AND trên đường dẫn + chữ ký + chú thích `##`); thư mục bỏ tệp không có item khớp.
 `--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 29 module), không cần
 `<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `--search <từ khoá>` lọc tiếp theo
 **tên đầy đủ hoặc chữ ký** (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND),
 kết hợp được với `--module`; không khớp ⇒
-`0` hàm / `0` module (md/json/html vẫn hợp lệ); thiếu `--std` hoặc từ khoá rỗng ⇒ exit 2; `md`/`json`/`html` như trên,
+`0` hàm / `0` module (md/json/html vẫn hợp lệ); thiếu cả `--std` lẫn `<path>` hoặc từ khoá rỗng ⇒ exit 2; `md`/`json`/`html` như trên,
 `--out` ghi `index.html`. `--methods` (chỉ với `--std`) xuất 85 phương thức lõi
 từ `builtin_method::METHODS` + `SHOW_UNIVERSAL` (md/json/html; JSON dùng `groups`/`group_count`; lọc
 `--search` AND như trên); `--module <receiver>` lọc đúng một nhóm receiver (không phân biệt hoa/thường,
