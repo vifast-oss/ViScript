@@ -56,6 +56,19 @@ pub fn next_an_toan(q: map[str, str]) -> str:
     else:
         "/admin"
 
+
+# Múi giờ trình duyệt gửi qua cookie `vis-tz` (số phút lệch UTC, ví dụ 420, -240, 330).
+# Giá trị sai/ngoài dải UTC-12..UTC+14 thì dùng mặc định của máy chủ.
+pub fn tz_tu_cookie(cookie: str, mac_dinh_phut: int) -> int:
+    let raw = cookie_gia_tri(cookie, "vis-tz")
+    if raw == "":
+        return mac_dinh_phut
+    let v = str.parse_int_or(raw, mac_dinh_phut)
+    if v < -720 or v > 840:
+        mac_dinh_phut
+    else:
+        v
+
 # ---------- Header bảo mật & cookie ----------
 
 pub fn kieu_noi_dung(p: str) -> str:
@@ -174,6 +187,15 @@ test fn form_body_rong_va_khoa_khong_gia_tri():
     let f = phan_tich_form("flag&a=1&a=2")
     assert f["flag"] == ""
     assert f["a"] == "2"
+
+
+test fn tz_tu_cookie_va_gioi_han():
+    assert_eq(tz_tu_cookie("", 420), 420)
+    assert_eq(tz_tu_cookie("vis-tz=330; x=1", 420), 330)
+    assert_eq(tz_tu_cookie("vis-tz=-240", 420), -240)
+    assert_eq(tz_tu_cookie("vis-tz=0", 420), 0)
+    assert_eq(tz_tu_cookie("vis-tz=9999", 420), 420)
+    assert_eq(tz_tu_cookie("vis-tz=abc", 420), 420)
 
 test fn chuan_hoa_url_sach():
     let langs = ["vi", "en", "ja", "zh", "ko"]

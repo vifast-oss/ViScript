@@ -260,7 +260,7 @@ find "$DIST" -type f \( -name '*.json' -o -name '*.txt' \) -exec sh -c '
 
 # Kiểm cú pháp JS trong dist (node --check qua bản chép .mjs; thiếu node thì cảnh báo bỏ qua).
 if command -v node >/dev/null 2>&1; then
-  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/i18n.js" "$DIST/install-tabs.js" "$DIST/lang-detect.js" "$DIST/guide/reference.js" "$DIST"/vendor/wasi-shim/*.js "$DIST"/en/*.js "$DIST"/ja/*.js; do
+  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/i18n.js" "$DIST/install-tabs.js" "$DIST/lang-detect.js" "$DIST/admin/timezone.js" "$DIST/guide/reference.js" "$DIST"/vendor/wasi-shim/*.js "$DIST"/en/*.js "$DIST"/ja/*.js; do
     [ -e "$f" ] || continue
     tmp="$(mktemp "${TMPDIR:-/tmp}/vis-web-check-XXXXXX.mjs")"
     cp "$f" "$tmp"

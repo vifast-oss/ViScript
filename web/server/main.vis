@@ -25,7 +25,7 @@ from ./lib/db use mo
 from ./lib/i18n use tai_i18n, tai_ngon_ngu
 from ./lib/content use co_huong_dan_lang, la_huong_dan
 from ./lib/headers use bao_mat
-from ./lib/util use admin_trang_thai, chuan_hoa_duong, client_ip, co_the_chuyen_ngon_ngu, cookie_gia_tri, duong_dich, hdr, kieu_noi_dung, la_nhi_phan, la_tap_tin, la_thu_muc, next_an_toan, phan_tich_form
+from ./lib/util use admin_trang_thai, chuan_hoa_duong, client_ip, co_the_chuyen_ngon_ngu, cookie_gia_tri, duong_dich, hdr, kieu_noi_dung, la_nhi_phan, la_tap_tin, la_thu_muc, next_an_toan, phan_tich_form, tz_tu_cookie
 from ./lib/tracking use doan_ngon_ngu, ghi_luot
 from ./lib/auth use PORTAL_CSS, cookie_phien, ghi_lan_login, gioi_han_login, phien_hop_le, trang_login
 from ./lib/admin use csv_export, csv_stats, trang_admin
@@ -43,6 +43,7 @@ fn main():
     let port = str.parse_int_or(env.get_or("PORT", "8090"), 8090)
     let gio_han = str.parse_int_or(env.get_or("ADMIN_SESSION_HOURS", "12"), 12)
     let tz_gio = str.parse_int_or(env.get_or("ADMIN_TZ_OFFSET", "7"), 7)
+    let tz_mac_dinh_phut = tz_gio * 60
     let (db, db_duong) = mo(data_dir)
     io.eprintln("viscript-web: sqlite " + db_duong + " | static " + static_dir + " | admin " + admin_trang_thai(password))
 
@@ -154,12 +155,14 @@ fn main():
                 let nxt = "/admin"
                 dap = http.resp(303, {"Location": "/login?next=" + nxt}, "")
             elif p == "/admin":
+                let tz_phut = tz_tu_cookie(hdr(hs, "cookie"), tz_mac_dinh_phut)
                 dap = http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"},
-                                trang_admin(db, site, tz_gio))
+                                trang_admin(db, site, tz_phut))
             elif p == "/admin/stats.csv":
+                let tz_phut = tz_tu_cookie(hdr(hs, "cookie"), tz_mac_dinh_phut)
                 dap = http.resp(200, {"Content-Type": "text/csv; charset=utf-8",
                     "Content-Disposition": "attachment; filename=\"viscript-stats.csv\"",
-                    "Cache-Control": "no-store"}, csv_stats(db, site, tz_gio))
+                    "Cache-Control": "no-store"}, csv_stats(db, site, tz_phut))
             else:
                 dap = http.resp(200, {"Content-Type": "text/csv; charset=utf-8",
                     "Content-Disposition": "attachment; filename=\"viscript-hits-export.csv\"",

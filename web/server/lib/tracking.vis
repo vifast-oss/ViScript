@@ -137,8 +137,8 @@ fn browser_lang(hs: map[str, str]) -> str:
 
 # ---------- Thời gian & hash khách ----------
 
-pub fn ngay_gio(ms: int, tz_gio: int) -> list[str]:
-    let dich = ms + tz_gio * 3600000
+pub fn ngay_gio_phut(ms: int, tz_phut: int) -> list[str]:
+    let dich = ms + tz_phut * 60000
     let ngay = match time.format(dich, "%Y-%m-%d"):
         Ok(v): v
         Err(e): ""
@@ -147,6 +147,9 @@ pub fn ngay_gio(ms: int, tz_gio: int) -> list[str]:
         Err(e): "0"
     let gio = str.parse_int_or(gio_txt, 0)
     return [ngay, str(gio)]
+
+pub fn ngay_gio(ms: int, tz_gio: int) -> list[str]:
+    ngay_gio_phut(ms, tz_gio * 60)
 
 fn visitor_hash(site: str, salt_env: str, ngay: str, ip: str, ua: str) -> str:
     let muoi = crypto.sha256(site + "|" + ngay + "|" + salt_env)

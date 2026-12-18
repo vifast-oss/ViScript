@@ -3,7 +3,7 @@
 
 use std: list, map, sqlite, str, time
 from std/sqlite use SqlValue
-from ./tracking use ngay_gio
+from ./tracking use ngay_gio_phut
 from ./auth use thanh_admin
 
 fn dem(db: str, sql: str, params: list[SqlValue]) -> int:
@@ -129,26 +129,69 @@ fn bang_co_dau(tieu_de: str, cot: list[str], dong: list[str]) -> str:
 fn dong_so(otrai: str, so: int, phai: str) -> str:
     "<tr><td>" + otrai + "</td><td class=\"num\">" + str(so) + "</td><td class=\"num\">" + phai + "</td></tr>"
 
-pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
-    let hom_nay = ngay_gio(time.now_ms(), tz_gio)[0]
-    let hom_qua = ngay_gio(time.now_ms() - 86400000, tz_gio)[0]
-    let moc7 = ngay_gio(time.now_ms() - 6 * 86400000, tz_gio)[0]
-    let moc14 = ngay_gio(time.now_ms() - 13 * 86400000, tz_gio)[0]
-    let moc30 = ngay_gio(time.now_ms() - 29 * 86400000, tz_gio)[0]
-    let hn = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day = ?", [SqlValue.Text(site), SqlValue.Text(hom_nay)])
-    let hn_khach = dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day = ?", [SqlValue.Text(site), SqlValue.Text(hom_nay)])
-    let hq = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day = ?", [SqlValue.Text(site), SqlValue.Text(hom_qua)])
-    let n7 = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc7)])
-    let n7_khach = dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc7)])
-    let n7_truoc = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ? AND day < ?", [SqlValue.Text(site), SqlValue.Text(moc14), SqlValue.Text(moc7)])
-    let n30 = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc30)])
-    let n30_khach = dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day >= ?", [SqlValue.Text(site), SqlValue.Text(moc30)])
+fn mod_tz(tz_phut: int) -> str:
+    let phut = if tz_phut < 0: -tz_phut else: tz_phut
+    let dau = if tz_phut < 0: "-" else: "+"
+    dau + str(phut) + " minutes"
+
+pub fn nhan_tz(tz_phut: int) -> str:
+    let phut = if tz_phut < 0: -tz_phut else: tz_phut
+    let gio = phut // 60
+    let le = phut % 60
+    let dau = if tz_phut < 0: "-" else: "+"
+    let gio_s = if gio < 10: "0" + str(gio) else: str(gio)
+    let le_s = if le < 10: "0" + str(le) else: str(le)
+    "UTC" + dau + gio_s + ":" + le_s
+
+fn dem_ngay(db: str, site: str, mod: str, ngay: str) -> int:
+    dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) = ?",
+        [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(ngay)])
+
+fn dem_khach_ngay(db: str, site: str, mod: str, ngay: str) -> int:
+    dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) = ?",
+        [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(ngay)])
+
+fn dem_tu_ngay(db: str, site: str, mod: str, tu: str) -> int:
+    dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ?",
+        [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(tu)])
+
+fn dem_khach_tu_ngay(db: str, site: str, mod: str, tu: str) -> int:
+    dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ?",
+        [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(tu)])
+
+fn dem_khoang_ngay(db: str, site: str, mod: str, tu: str, den: str) -> int:
+    dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? AND strftime('%Y-%m-%d', ts, ?) < ?",
+        [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(tu), SqlValue.Text(mod), SqlValue.Text(den)])
+
+fn dem_trang_thai(db: str, site: str, mod: str, tu: str, lo: int, hi: int) -> int:
+    if hi > 0:
+        dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? AND status >= ? AND status < ?",
+            [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(tu), SqlValue.Integer(lo), SqlValue.Integer(hi)])
+    else:
+        dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? AND status >= ?",
+            [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(tu), SqlValue.Integer(lo)])
+
+pub fn trang_admin(db: str, site: str, tz_phut: int) -> str:
+    let mod = mod_tz(tz_phut)
+    let hom_nay = ngay_gio_phut(time.now_ms(), tz_phut)[0]
+    let hom_qua = ngay_gio_phut(time.now_ms() - 86400000, tz_phut)[0]
+    let moc7 = ngay_gio_phut(time.now_ms() - 6 * 86400000, tz_phut)[0]
+    let moc14 = ngay_gio_phut(time.now_ms() - 13 * 86400000, tz_phut)[0]
+    let moc30 = ngay_gio_phut(time.now_ms() - 29 * 86400000, tz_phut)[0]
+    let hn = dem_ngay(db, site, mod, hom_nay)
+    let hn_khach = dem_khach_ngay(db, site, mod, hom_nay)
+    let hq = dem_ngay(db, site, mod, hom_qua)
+    let n7 = dem_tu_ngay(db, site, mod, moc7)
+    let n7_khach = dem_khach_tu_ngay(db, site, mod, moc7)
+    let n7_truoc = dem_khoang_ngay(db, site, mod, moc14, moc7)
+    let n30 = dem_tu_ngay(db, site, mod, moc30)
+    let n30_khach = dem_khach_tu_ngay(db, site, mod, moc30)
     let tong = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ?", [SqlValue.Text(site)])
     var gio24 = []
     for i in 0..24:
         gio24 = list.concat(gio24, [0])
-    let sql_gio = "SELECT hour, COUNT(*) FROM hits WHERE site = ? AND day = ? GROUP BY hour"
-    for dong in cac_dong(db, sql_gio, [SqlValue.Text(site), SqlValue.Text(hom_nay)]):
+    let sql_gio = "SELECT CAST(strftime('%H', ts, ?) AS INTEGER) AS h, COUNT(*) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) = ? GROUP BY h"
+    for dong in cac_dong(db, sql_gio, [SqlValue.Text(mod), SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(hom_nay)]):
         let h = cot_so(dong, 0)
         if h >= 0 and h < 24:
             gio24[h] = cot_so(dong, 1)
@@ -162,10 +205,10 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
     var khach14 = []
     var nhan14 = []
     for i in 0..14:
-        let d = ngay_gio(time.now_ms() - (13 - i) * 86400000, tz_gio)[0]
+        let d = ngay_gio_phut(time.now_ms() - (13 - i) * 86400000, tz_phut)[0]
         nhan14 = list.concat(nhan14, [d])
-        ngay14 = list.concat(ngay14, [dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day = ?", [SqlValue.Text(site), SqlValue.Text(d)])])
-        khach14 = list.concat(khach14, [dem(db, "SELECT COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day = ?", [SqlValue.Text(site), SqlValue.Text(d)])])
+        ngay14 = list.concat(ngay14, [dem_ngay(db, site, mod, d)])
+        khach14 = list.concat(khach14, [dem_khach_ngay(db, site, mod, d)])
     var max14 = 1
     for v in ngay14:
         if v > max14:
@@ -173,10 +216,10 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
     var dong_ngay = []
     for i in 0..14:
         dong_ngay = list.concat(dong_ngay, ["<tr><td>" + str.escape_html(nhan14[i]) + "</td><td class=\"num\">" + str(ngay14[i]) + "</td><td class=\"num\">" + str(khach14[i]) + "</td><td>" + o_bar(ngay14[i], max14) + "</td></tr>"])
-    let st2 = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ? AND status >= 200 AND status < 300", [SqlValue.Text(site), SqlValue.Text(moc30)])
-    let st3 = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ? AND status >= 300 AND status < 400", [SqlValue.Text(site), SqlValue.Text(moc30)])
-    let st4 = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ? AND status >= 400 AND status < 500", [SqlValue.Text(site), SqlValue.Text(moc30)])
-    let st5 = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ? AND status >= 500", [SqlValue.Text(site), SqlValue.Text(moc30)])
+    let st2 = dem_trang_thai(db, site, mod, moc30, 200, 300)
+    let st3 = dem_trang_thai(db, site, mod, moc30, 300, 400)
+    let st4 = dem_trang_thai(db, site, mod, moc30, 400, 500)
+    let st5 = dem_trang_thai(db, site, mod, moc30, 500, 0)
     var st_khac = n30 - st2 - st3 - st4 - st5
     if st_khac < 0:
         st_khac = 0
@@ -187,8 +230,8 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
     dong_st = list.concat(dong_st, [dong_so("5xx — lỗi phía máy chủ", st5, phan_tram(st5, n30))])
     dong_st = list.concat(dong_st, [dong_so("Khác", st_khac, phan_tram(st_khac, n30))])
     var dong_top = []
-    let sql_top = "SELECT path, COUNT(*) c, COUNT(DISTINCT visitor) v FROM hits WHERE site = ? AND day >= ? GROUP BY path ORDER BY c DESC LIMIT 10"
-    for dong in cac_dong(db, sql_top, [SqlValue.Text(site), SqlValue.Text(moc30)]):
+    let sql_top = "SELECT path, COUNT(*) c, COUNT(DISTINCT visitor) v FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? GROUP BY path ORDER BY c DESC LIMIT 10"
+    for dong in cac_dong(db, sql_top, [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(moc30)]):
         dong_top = list.concat(dong_top, ["<tr><td>" + str.escape_html(cot_chu(dong, 0)) + "</td><td class=\"num\">" + str(cot_so(dong, 1)) + "</td><td class=\"num\">" + str(cot_so(dong, 2)) + "</td><td class=\"num\">" + phan_tram(cot_so(dong, 1), n30) + "</td></tr>"])
     var dong_bai = []
     let sql_bai = "SELECT path, COUNT(*) c FROM hits WHERE site = ? AND source = 'beacon' AND path LIKE '%lesson=%' GROUP BY path ORDER BY c DESC LIMIT 8"
@@ -201,29 +244,32 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
                 ten_bai = str.split(sau, "&")[0]
             None: ()
         dong_bai = list.concat(dong_bai, ["<tr><td>" + str.escape_html(ten_bai) + "</td><td class=\"num\">" + str(cot_so(dong, 1)) + "</td></tr>"])
-    let src_beacon = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ? AND source = 'beacon'", [SqlValue.Text(site), SqlValue.Text(moc30)])
+    let src_beacon = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? AND source = 'beacon'",
+        [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(moc30)])
     var dong_src = []
     dong_src = list.concat(dong_src, [dong_so("Máy chủ (server)", n30 - src_beacon, phan_tram(n30 - src_beacon, n30))])
     dong_src = list.concat(dong_src, [dong_so("Sân chơi (beacon)", src_beacon, phan_tram(src_beacon, n30))])
-    let truc_tiep = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ? AND referer = ''", [SqlValue.Text(site), SqlValue.Text(moc7)])
+    let truc_tiep = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? AND referer = ''",
+        [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(moc7)])
     var dong_ref = ["<tr><td>(trực tiếp — không referer)</td><td class=\"num\">" + str(truc_tiep) + "</td><td class=\"num\">" + phan_tram(truc_tiep, n7) + "</td></tr>"]
-    let sql_ref = "SELECT referer, COUNT(*) c FROM hits WHERE site = ? AND day >= ? AND referer != '' GROUP BY referer ORDER BY c DESC LIMIT 6"
-    for dong in cac_dong(db, sql_ref, [SqlValue.Text(site), SqlValue.Text(moc7)]):
+    let sql_ref = "SELECT referer, COUNT(*) c FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? AND referer != '' GROUP BY referer ORDER BY c DESC LIMIT 6"
+    for dong in cac_dong(db, sql_ref, [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(moc7)]):
         dong_ref = list.concat(dong_ref, [dong_so(str.escape_html(cot_chu(dong, 0)), cot_so(dong, 1), phan_tram(cot_so(dong, 1), n7))])
     var dong_tb = []
-    let sql_tb = "SELECT device, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY device ORDER BY c DESC LIMIT 5"
-    for dong in cac_dong(db, sql_tb, [SqlValue.Text(site), SqlValue.Text(moc7)]):
+    let sql_tb = "SELECT device, COUNT(*) c FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? GROUP BY device ORDER BY c DESC LIMIT 5"
+    for dong in cac_dong(db, sql_tb, [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(moc7)]):
         dong_tb = list.concat(dong_tb, [dong_so(str.escape_html(cot_chu(dong, 0)), cot_so(dong, 1), phan_tram(cot_so(dong, 1), n7))])
     var dong_td = []
-    let sql_td = "SELECT browser, COUNT(*) c FROM hits WHERE site = ? AND day >= ? GROUP BY browser ORDER BY c DESC LIMIT 5"
-    for dong in cac_dong(db, sql_td, [SqlValue.Text(site), SqlValue.Text(moc7)]):
+    let sql_td = "SELECT browser, COUNT(*) c FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? GROUP BY browser ORDER BY c DESC LIMIT 5"
+    for dong in cac_dong(db, sql_td, [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(moc7)]):
         dong_td = list.concat(dong_td, [dong_so(str.escape_html(cot_chu(dong, 0)), cot_so(dong, 1), phan_tram(cot_so(dong, 1), n7))])
     let nn_ma = ["vi", "en", "ja", "zh", "ko"]
     let nn_ten = ["Tiếng Việt", "English", "日本語", "中文 (giản thể)", "한국어"]
     var dong_nn = []
     var tong_nn = 0
     for i in 0..5:
-        let c = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND day >= ? AND lang LIKE ?", [SqlValue.Text(site), SqlValue.Text(moc7), SqlValue.Text(nn_ma[i] + "%")])
+        let c = dem(db, "SELECT COUNT(*) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? AND lang LIKE ?",
+            [SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(moc7), SqlValue.Text(nn_ma[i] + "%")])
         tong_nn += c
         dong_nn = list.concat(dong_nn, [dong_so(nn_ten[i], c, phan_tram(c, n7))])
     var nn_khac = n7 - tong_nn
@@ -233,24 +279,27 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
         dong_nn = list.concat(dong_nn, [dong_so("Ngôn ngữ khác", nn_khac, phan_tram(nn_khac, n7))])
     var tu_ngay = ""
     var den_ngay = ""
-    for dong in cac_dong(db, "SELECT MIN(day), MAX(day) FROM hits WHERE site = ?", [SqlValue.Text(site)]):
+    for dong in cac_dong(db, "SELECT MIN(strftime('%Y-%m-%d', ts, ?)), MAX(strftime('%Y-%m-%d', ts, ?)) FROM hits WHERE site = ?",
+        [SqlValue.Text(mod), SqlValue.Text(mod), SqlValue.Text(site)]):
         tu_ngay = cot_chu(dong, 0)
         den_ngay = cot_chu(dong, 1)
     var gan_nhat = ""
-    for dong in cac_dong(db, "SELECT ts FROM hits WHERE site = ? ORDER BY id DESC LIMIT 1", [SqlValue.Text(site)]):
+    for dong in cac_dong(db, "SELECT strftime('%Y-%m-%d %H:%M:%S', ts, ?) FROM hits WHERE site = ? ORDER BY id DESC LIMIT 1",
+        [SqlValue.Text(mod), SqlValue.Text(site)]):
         gan_nhat = cot_chu(dong, 0)
     var dong_gan = []
-    let sql_gan = "SELECT ts, path, status, device, referer FROM hits WHERE site = ? ORDER BY id DESC LIMIT 12"
-    for dong in cac_dong(db, sql_gan, [SqlValue.Text(site)]):
+    let sql_gan = "SELECT strftime('%Y-%m-%d %H:%M:%S', ts, ?), path, status, device, referer FROM hits WHERE site = ? ORDER BY id DESC LIMIT 12"
+    for dong in cac_dong(db, sql_gan, [SqlValue.Text(mod), SqlValue.Text(site)]):
         dong_gan = list.concat(dong_gan, ["<tr><td>" + str.escape_html(cot_chu(dong, 0)) + "</td><td>" + str.escape_html(cot_chu(dong, 1)) + "</td><td class=\"num\">" + str(cot_so(dong, 2)) + "</td><td>" + str.escape_html(cot_chu(dong, 3)) + "</td><td>" + str.escape_html(cot_chu(dong, 4)) + "</td></tr>"])
-    let tz_txt = if tz_gio >= 0: "UTC+" + str(tz_gio) else: "UTC" + str(tz_gio)
+    let tz_txt = nhan_tz(tz_phut)
     var out = "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\">"
     out = out + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">"
     out = out + "<title>Thống kê - ViScript</title>"
     out = out + "<link rel=\"icon\" href=\"/brand/viscript-icon.svg\" type=\"image/svg+xml\">"
     out = out + "<link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"/brand/viscript-icon-192.png\">"
     out = out + "<link rel=\"apple-touch-icon\" href=\"/brand/viscript-icon-192.png\">"
-    out = out + "<link rel=\"stylesheet\" href=\"/admin/portal.css\"></head><body>"
+    out = out + "<link rel=\"stylesheet\" href=\"/admin/portal.css\">"
+    out = out + "<script src=\"/admin/timezone.js\" defer></script></head><body>"
     out = out + thanh_admin(true)
     out = out + "<h1>Thống kê truy cập - " + str.escape_html(site) + "</h1>"
     out = out + "<p class=\"muted\">Dữ liệu từ " + str.escape_html(tu_ngay) + " đến " + str.escape_html(den_ngay) + " (" + tz_txt + ") · Lượt gần nhất: " + str.escape_html(gan_nhat) + "</p>"
@@ -272,15 +321,16 @@ pub fn trang_admin(db: str, site: str, tz_gio: int) -> str:
     out = out + bang_co_dau("Thiết bị (7 ngày)", ["Thiết bị", "Lượt", "%"], dong_tb)
     out = out + bang_co_dau("Trình duyệt (7 ngày)", ["Trình duyệt", "Lượt", "%"], dong_td)
     out = out + bang_co_dau("Ngôn ngữ trình duyệt (7 ngày)", ["Ngôn ngữ", "Lượt", "%"], dong_nn)
-    out = out + bang_co_dau("Lượt gần nhất", ["Thời điểm (UTC)", "Đường dẫn", "Mã", "Thiết bị", "Referer"], dong_gan)
-    out = out + "<p class=\"muted\">stats.csv là số liệu theo ngày (30 ngày); export.csv là toàn bộ lượt đã ghi.</p>"
+    out = out + bang_co_dau("Lượt gần nhất", ["Thời điểm (" + tz_txt + ")", "Đường dẫn", "Mã", "Thiết bị", "Referer"], dong_gan)
+    out = out + "<p class=\"muted\">stats.csv là số liệu theo ngày (30 ngày, múi giờ trình duyệt); export.csv là toàn bộ lượt đã ghi (UTC).</p>"
     out + "</body></html>"
 
-pub fn csv_stats(db: str, site: str, tz_gio: int) -> str:
-    let moc30 = ngay_gio(time.now_ms() - 29 * 86400000, tz_gio)[0]
+pub fn csv_stats(db: str, site: str, tz_phut: int) -> str:
+    let mod = mod_tz(tz_phut)
+    let moc30 = ngay_gio_phut(time.now_ms() - 29 * 86400000, tz_phut)[0]
     var out = "ngay,duong_dan,luot_xem,khach\n"
-    let sql_csv = "SELECT day, path, COUNT(*), COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND day >= ? GROUP BY day, path ORDER BY day, 3 DESC"
-    for dong in cac_dong(db, sql_csv, [SqlValue.Text(site), SqlValue.Text(moc30)]):
+    let sql_csv = "SELECT strftime('%Y-%m-%d', ts, ?) AS ngay, path, COUNT(*), COUNT(DISTINCT visitor) FROM hits WHERE site = ? AND strftime('%Y-%m-%d', ts, ?) >= ? GROUP BY ngay, path ORDER BY ngay, 3 DESC"
+    for dong in cac_dong(db, sql_csv, [SqlValue.Text(mod), SqlValue.Text(site), SqlValue.Text(mod), SqlValue.Text(moc30)]):
         let duong = o_csv(cot_chu(dong, 1))
         out = out + o_csv(cot_chu(dong, 0)) + "," + duong + "," + str(cot_so(dong, 2)) + "," + str(cot_so(dong, 3)) + "\n"
     out
@@ -297,3 +347,11 @@ pub fn csv_export(db: str, site: str) -> str:
                 vals = list.concat(vals, [o_csv(cot_chu(dong, i))])
         out = out + str.join(vals, ",") + "\n"
     out
+
+test fn nhan_tz_va_mod_tz():
+    assert_eq(nhan_tz(420), "UTC+07:00")
+    assert_eq(nhan_tz(-240), "UTC-04:00")
+    assert_eq(nhan_tz(330), "UTC+05:30")
+    assert_eq(nhan_tz(0), "UTC+00:00")
+    assert_eq(mod_tz(420), "+420 minutes")
+    assert_eq(mod_tz(-240), "-240 minutes")
