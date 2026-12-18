@@ -2,9 +2,10 @@
 //! **ST-273** — `textDocument/signatureHelp` cho LSP.
 //!
 //! Hỗ trợ **hàm cấp tệp** trong `items`, **phương thức `impl`/trait** trong `phuong` (khớp tên
-//! duy nhất hoặc nhiều chữ ký khử trùng), **hàm `std/<module>`** gọi qua module (`str.trim(`) và
+//! duy nhất hoặc nhiều chữ ký khử trùng), **hàm `std/<module>`** gọi qua module (`str.trim(`),
 //! **phương thức lõi/sugar** trên biến đã biết kiểu (`s.upper(`, `p.basename(`) theo
-//! `phuong_loi` (`ST-1325`/`VD-964`); builtin trần không có chữ ký như `print(` ⇒ `result:null`.
+//! `phuong_loi` (`ST-1325`/`VD-964`) và **hàm nhập từ module** (`from ./util use cong`, `u.cong(`
+//! qua `ns_goi_y`; `ST-1335`/`VD-974`); builtin trần không có chữ ký như `print(` ⇒ `result:null`.
 //!
 //! Ngữ cảnh xác định bằng **token** (lexer), nên dấu ngoặc trong chuỗi/chú thích không đánh lừa.
 //! `activeParameter` = số dấu phẩy ở độ sâu 0 giữa `(` và con trỏ.
@@ -134,7 +135,23 @@ fn tach_tham_so(detail: &str, ten: &str) -> Vec<String> {
     out
 }
 
-/// Phản hồi `textDocument/signatureHelp` (`SignatureHelp`) hoặc `result:null`.
+/// Tách tiền tố nguồn `"util: fn ..."`/`"std/str: fn ..."` của detail module (nếu có).
+fn tach_nguon(detail: &str) -> &str {
+    match detail.split_once(": ") {
+        Some((_nguon, sau))
+            if sau.starts_with("fn ")
+                || sau.starts_with("async fn ")
+                || sau.starts_with("cmd ")
+                || sau.starts_with("test fn ")
+                || sau.starts_with("bench fn ") =>
+        {
+            sau
+        }
+        _ => detail,
+    }
+}
+
+/// Phản hồi `textDocument/signatureHelp` (`SignatureHelp`) или `result:null`.
 pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Vec<u8> {
     let Some((ten, recv, open, _)) = ngu_canh(&kq.text, byte, mode) else {
         return phan_hoi(id, Value::none());
@@ -148,8 +165,9 @@ pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Ve
             .find(|g| g.label == ten)
             .and_then(|g| g.detail.as_deref())
         {
-            if detail.starts_with("fn ") {
-                details.push(detail.to_string());
+            let d = tach_nguon(detail);
+            if d.starts_with("fn ") {
+                details.push(d.to_string());
             }
         }
     }
@@ -185,6 +203,30 @@ pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Ve
                 if let Some(sig) = super::phuong_loi::chu_ky_phuong(kieu, &ten) {
                     details.push(sig);
                     tu_std_phuong = true;
+                }
+            }
+        }
+    }
+    // **ST-1335 (VD-974)**: hàm nhập từ module địa phương/std qua namespace (`from ./util use
+    // cong` ⇒ `kq.items` đã bắt ở trên; `use ./util as u` ⇒ `u.cong`/`s.trim` qua `ns_goi_y`).
+    if details.is_empty() {
+        if let Some(r) = &recv {
+            if !kq.bien.iter().any(|(n, _)| n == r) {
+                let tim = kq.ns_goi_y.iter().find(|(a, _)| a == r).or_else(|| {
+                    let duoi = format!(".{r}");
+                    let mut ds = kq.ns_goi_y.iter().filter(|(a, _)| a.ends_with(&duoi));
+                    let first = ds.next()?;
+                    ds.next().is_none().then_some(first)
+                });
+                if let Some((_, members)) = tim {
+                    if let Some(g) = members.iter().find(|g| g.label == ten) {
+                        if let Some(detail) = g.detail.as_deref() {
+                            let d = tach_nguon(detail);
+                            if d.starts_with("fn ") {
+                                details.push(d.to_string());
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -1127,3 +1127,46 @@ fn lsp_hover_thanh_vien_namespace_module() {
         "hover thiếu thành viên namespace: {body}"
     );
 }
+
+// ===== ST-1335 (VD-974): signatureHelp hàm nhập từ module =====
+
+#[test]
+fn lsp_signature_help_ham_nhap_tu_module() {
+    let d = std::env::temp_dir().join(format!("vis-lsp-sigimp-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(
+        d.join("util.vis"),
+        "pub fn cong(a: int, b: int) -> int:\n    return a + b\n",
+    )
+    .expect("util");
+    let text = "from ./util use cong\nuse ./util as u\n\nfn main():\n    print(cong(1, 2))\n    print(u.cong(3, 4))\n";
+    let main = d.join("main.vis");
+    std::fs::write(&main, text).expect("main");
+    let uri = format!("file://{}", main.display());
+
+    for (line, ch) in [(4, 18), (5, 20)] {
+        let vao = format!(
+            "{}{}{}",
+            khung(&init()),
+            khung(&did_open(&uri, text)),
+            khung(&req_vi_tri(2, "textDocument/signatureHelp", &uri, line, ch))
+        );
+        let (code, out, err) = chay(&vao);
+        assert_eq!(code, 0, "stderr: {err}");
+        let body = frame_cuoi(&out);
+        assert!(
+            body.contains(r#""label":"fn cong(a: int, b: int) -> int""#),
+            "dòng {line} thiếu chữ ký nhập module: {body}"
+        );
+        assert!(
+            body.contains(r#""parameters":[{"label":"a: int"},{"label":"b: int"}]"#),
+            "dòng {line} thiếu tham số: {body}"
+        );
+        assert!(
+            body.contains(r#""activeParameter":1"#),
+            "dòng {line} activeParameter phải 1: {body}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
