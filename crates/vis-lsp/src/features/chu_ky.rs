@@ -135,6 +135,11 @@ fn tach_tham_so(detail: &str, ten: &str) -> Vec<String> {
     out
 }
 
+/// Chữ ký hàm gọi được (kể cả `cmd`/`async fn`; ST-1346).
+fn la_chu_ky_goi_duoc(d: &str) -> bool {
+    d.starts_with("fn ") || d.starts_with("async fn ") || d.starts_with("cmd ")
+}
+
 /// Tách tiền tố nguồn `"util: fn ..."`/`"std/str: fn ..."` của detail module (nếu có).
 fn tach_nguon(detail: &str) -> &str {
     match detail.split_once(": ") {
@@ -166,7 +171,7 @@ pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Ve
             .and_then(|g| g.detail.as_deref())
         {
             let d = tach_nguon(detail);
-            if d.starts_with("fn ") {
+            if la_chu_ky_goi_duoc(d) {
                 details.push(d.to_string());
             }
         }
@@ -177,7 +182,7 @@ pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Ve
     if details.is_empty() && recv.is_some() {
         for p in &kq.phuong {
             if p.ten == ten
-                && p.chu_ky.starts_with("fn ")
+                && la_chu_ky_goi_duoc(&p.chu_ky)
                 && !details.iter().any(|d| d == &p.chu_ky)
             {
                 details.push(p.chu_ky.clone());
@@ -222,7 +227,7 @@ pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Ve
                     if let Some(g) = members.iter().find(|g| g.label == ten) {
                         if let Some(detail) = g.detail.as_deref() {
                             let d = tach_nguon(detail);
-                            if d.starts_with("fn ") {
+                            if la_chu_ky_goi_duoc(d) {
                                 details.push(d.to_string());
                             }
                         }

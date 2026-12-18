@@ -127,8 +127,16 @@ pub(crate) fn chu_ky_fn(f: &vis_hir::HFn, tbl: &TypeTable) -> String {
     } else {
         format!("[{}]", f.generics.join(", "))
     };
+    // **ST-1346 (VD-985)**: giữ đúng loại khai báo trong detail/hover/signatureHelp.
+    let dau = match f.kind {
+        vis_hir::FnKind::Cmd => "cmd",
+        vis_hir::FnKind::Test => "test fn",
+        vis_hir::FnKind::Bench => "bench fn",
+        _ if f.is_async => "async fn",
+        _ => "fn",
+    };
     format!(
-        "fn {}{}({}) -> {}",
+        "{dau} {}{}({}) -> {}",
         f.name,
         gen,
         ps.join(", "),

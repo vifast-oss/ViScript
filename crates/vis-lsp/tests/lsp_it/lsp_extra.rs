@@ -1457,3 +1457,50 @@ fn lsp_hover_namespace_alias() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+// ===== ST-1346 (VD-985): hover/signatureHelp giữ đúng cmd/async =====
+
+#[test]
+fn lsp_hover_va_signature_cmd_async() {
+    let text = "cmd build(x: int, y: int) -> int:\n    x + y\n\nasync fn tai(x: int) -> int:\n    return x\n\nfn main():\n    print(build(1, 2))\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&hover(2, URI, 0, 6))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains("cmd build(x: int, y: int) -> int"), "{body}");
+
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&hover(3, URI, 3, 10))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains("async fn tai(x: int) -> int"), "{body}");
+
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/signatureHelp", URI, 7, 19))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""label":"cmd build(x: int, y: int) -> int""#),
+        "{body}"
+    );
+    assert!(
+        body.contains(r#""parameters":[{"label":"x: int"},{"label":"y: int"}]"#),
+        "{body}"
+    );
+    assert!(body.contains(r#""activeParameter":1"#), "{body}");
+}
