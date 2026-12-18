@@ -60,7 +60,7 @@ Content-Length: <N>\r\n
 | `-32700` | Body không phải UTF-8 hoặc JSON decode lỗi | `JSON không hợp lệ` | chuỗi chi tiết |
 | `-32600` | Không phải object JSON; object thiếu `method` (có `id`); `initialize` lần hai; request sau `shutdown` | `request không phải object` / `thiếu \`method\`` / `đã initialize` / `server đã shutdown` | `null` (riêng `request` sai kiểu là `null`) |
 | `-32601` | Method lạ sau `initialize` (request có `id`) | `method không tồn tại` | tên method |
-| `-32602` | Thiếu/sai `params` bắt buộc; `semanticTokens/full` hoặc `codeAction` trên tài liệu chưa mở | `tham số không hợp lệ` / `tài liệu chưa mở` | `null` / `uri` |
+| `-32602` | Thiếu/sai `params` bắt buộc; `semanticTokens/full|range` hoặc `codeAction` trên tài liệu chưa mở | `tham số không hợp lệ` / `tài liệu chưa mở` | `null` / `uri` |
 | `-32002` | Request trước `initialize` (kể cả `shutdown`/method lạ có `id`) | `chưa \`initialize\`` | `null` |
 
 - Object có `id` nhưng thiếu `method` (hoặc `method` không phải chuỗi) ⇒ `-32600`; notification
@@ -93,7 +93,7 @@ Server trả capabilities **cố định** (không phụ thuộc `clientCapabili
 root/locale):
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":2},"positionEncoding":"utf-16","hoverProvider":true,"definitionProvider":true,"implementationProvider":true,"documentSymbolProvider":true,"codeLensProvider":{"resolveProvider":false},"foldingRangeProvider":true,"workspaceSymbolProvider":true,"documentFormattingProvider":true,"codeActionProvider":{"codeActionKinds":["source.fixAll","quickfix"]},"documentLinkProvider":{"resolveProvider":false},"referencesProvider":true,"documentHighlightProvider":true,"selectionRangeProvider":true,"inlayHintProvider":true,"typeDefinitionProvider":true,"renameProvider":{"prepareProvider":true},"signatureHelpProvider":{"triggerCharacters":["(",","]},"completionProvider":{"triggerCharacters":["."]},"semanticTokensProvider":{"legend":{"tokenTypes":["keyword","type","function","variable","string","number","comment","operator","parameter"],"tokenModifiers":[]},"full":true}},"serverInfo":{"name":"vis"}}}
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":2},"positionEncoding":"utf-16","hoverProvider":true,"definitionProvider":true,"implementationProvider":true,"documentSymbolProvider":true,"codeLensProvider":{"resolveProvider":false},"foldingRangeProvider":true,"workspaceSymbolProvider":true,"documentFormattingProvider":true,"codeActionProvider":{"codeActionKinds":["source.fixAll","quickfix"]},"documentLinkProvider":{"resolveProvider":false},"referencesProvider":true,"documentHighlightProvider":true,"selectionRangeProvider":true,"inlayHintProvider":true,"typeDefinitionProvider":true,"renameProvider":{"prepareProvider":true},"signatureHelpProvider":{"triggerCharacters":["(",","]},"completionProvider":{"triggerCharacters":["."]},"semanticTokensProvider":{"legend":{"tokenTypes":["keyword","type","function","variable","string","number","comment","operator","parameter"],"tokenModifiers":[]},"full":true,"range":true}},"serverInfo":{"name":"vis"}}}
 ```
 
 - `textDocumentSync: {openClose: true, change: 2}` = đồng bộ incremental (kèm full khi `range` vắng).
@@ -195,6 +195,7 @@ rỗng/null như bảng.
 | `textDocument/codeLens` | `textDocument.uri` | `CodeLens[]` | `null` |
 | `textDocument/documentLink` | `textDocument.uri` | `DocumentLink[]` | `[]` |
 | `textDocument/semanticTokens/full` | `textDocument.uri` | `{data: int[]}` | `-32602` |
+| `textDocument/semanticTokens/range` | `textDocument.uri`, `range` | `{data: int[]}` | `-32602` |
 | `textDocument/inlayHint` | `textDocument.uri` | `InlayHint[] \| null` | `null` |
 | `textDocument/foldingRange` | `textDocument.uri` | `FoldingRange[]` | `[]` |
 | `workspace/symbol` | (không bắt buộc) | `SymbolInformation[]` | — |
@@ -286,7 +287,12 @@ rỗng/null như bảng.
   (UTF-16), `tokenType`, `tokenModifiers` (luôn `0`). Legend cố định 9 loại theo đúng thứ tự:
   `keyword`(0), `type`(1), `function`(2), `variable`(3), `string`(4), `number`(5), `comment`(6),
   `operator`(7), `parameter`(8); `tokenModifiers: []`. Chuỗi nhiều dòng được cắt theo dòng, token
-  rỗng/chồng lấn bị bỏ. Không có `semanticTokens/range` hay `/delta`.
+  rỗng/chồng lấn bị bỏ.
+- **`textDocument/semanticTokens/range`** (`ST-1310`/`VD-954`): params `range.{start,end}` (0-based
+  UTF-16, `start <= end`) lọc **token giao cắt** khoảng `[start, end)`; trả cùng cấu trúc `{data}` và
+  cùng định dạng delta như `full` (token đầu tiên vẫn mang `deltaLine` tuyệt đối). Khoảng rỗng
+  (`start == end`) ⇒ `{"data":[]}`; thiếu/sai `range`, số âm/vượt `u32`, `end < start` hoặc tài liệu
+  chưa mở ⇒ `-32602` (`tài liệu chưa mở` kèm `data = uri`). Không có `semanticTokens/delta`.
 - **`textDocument/inlayHint`**: trả `InlayHint[]` dạng `{position, label, kind: 1}` (Type), tối đa
   **200**, theo thứ tự nguồn. Chỉ sinh cho `let`/`var` tên đơn **không ghi nhãn kiểu** (và tham số
   lambda suy được kiểu); `label` là `": " + kiểu`; bỏ qua khai báo có `: T`, pattern giã, `var self`,
@@ -322,7 +328,7 @@ rỗng/null như bảng.
   bật/tắt capability động theo `clientCapabilities`.
 - Không hỗ trợ: batch JSON-RPC, `$/cancelRequest` (bị bỏ qua), pull diagnostics
   (`textDocument/diagnostic`), `workspace/executeCommand`, `codeAction/resolve`, `codeLens/resolve`,
-  `documentLink/resolve`, `semanticTokens/range|/delta`, `documentColor`, `workspace/didChangeWatchedFiles`,
+  `documentLink/resolve`, `semanticTokens/delta`, `documentColor`, `workspace/didChangeWatchedFiles`,
   `workspace/didChangeConfiguration`, `workspace/willRenameFiles`, `window/showMessageRequest`,
   `completionItem/resolve`, `textDocument/onTypeFormatting`.
 - `WorkspaceEdit` chỉ dùng `changes` (không `documentChanges`, không thao tác tệp).

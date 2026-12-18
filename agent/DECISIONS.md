@@ -13420,3 +13420,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến & giới hạn**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, R1/R8, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; tiếp tục `0.x`, chưa bump/tag/push/release `0.12.0`, chưa mở `1.0.0`. Không triển khai `ref/weak`, `datetime/instant`, `Future/Iterator`, `select {}` trong đợt này.
 - **Kiểm chứng**: mỗi task commit `[ST-###]` riêng + cập nhật sổ/tài liệu `[ST-00]`; `lang_it` (`st1297` 6/6), `types_it` 232/232, `lsp_it` 235/235, `cli_it` ca `st1308_doc_std_search_loc_ten_chu_ky_va_dinh_dang` PASS; cổng cuối chạy sau khi gộp `[ST-00]`.
 
+### VD-954 — Sóng `0.12-6` mở rộng: `PathLike` cho `cwd` của `proc.*`, LSP `semanticTokens/range` (Agent 0, 2026-12-18)
+
+- **Căn cứ**: tiếp tục đợt phát triển bổ sung `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`/`VD-951`/`VD-952`/`VD-953`.
+- **Quyết định**:
+  1. **`ST-1309` — `PathLike` cho `cwd` của `proc.run_with`/`proc.run_with_out`**: tham số thứ 4 (`cwd`) nhận `str | path` (registry `Ty::PathLike`, runtime `duong`, sai kiểu `VS0412`); `cwd=""` vẫn là không chỉ định; giữ `API-STD = 461/29`, đồng bộ API-STD/reference 5 ngữ/docs + test parity interp/VM.
+  2. **`ST-1310` — LSP `textDocument/semanticTokens/range`**: lọc token ngữ nghĩa giao cắt khoảng `[start,end)` (0-based UTF-16) từ `kq.sem`, cùng legend và định dạng delta như `full` (token đầu mang dòng tuyệt đối); thêm `"range": true` vào `semanticTokensProvider`, từ chối params thiếu/sai/range ngược hoặc tài liệu chưa mở bằng `-32602`; tối đa theo số token hiện hành, không thêm `semanticTokens/delta`.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`, chưa mở `1.0.0`.
+- **Kiểm chứng**: `ST-1309` `lang_it st1297` 7/7; `ST-1310` `lsp_semantic_tokens` 8/8 + `lsp_it` đầy đủ; cổng cuối chạy sau `[ST-00]`.
+

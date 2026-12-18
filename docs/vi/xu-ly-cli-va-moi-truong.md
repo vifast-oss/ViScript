@@ -173,7 +173,7 @@ Trong đó:
 
 - `argv` là danh sách chuỗi đối số cho tiến trình con.
 - `stdin` là chuỗi đầu vào chuẩn cấp cho tiến trình con.
-- `cwd` là thư mục làm việc (chuỗi rỗng được coi là không chỉ định).
+- `cwd` là thư mục làm việc (`str | path`, `PathLike` từ `ST-1309`/`VD-954`; chuỗi rỗng được coi là không chỉ định).
 - `env` là ánh xạ `map[str, str]` các biến môi trường bổ sung.
 
 Kết quả của `proc.run` và `proc.run_with` là một ánh xạ chuỗi có các khoá `stdout`, `stderr`, `code`, `ok`. Trường `code` và `ok` được biểu diễn dưới dạng chuỗi. Một tiến trình kết thúc với mã thoát khác 0 vẫn được coi là `Ok` ở tầng API; chương trình gọi cần tự kiểm tra `code` hoặc `ok`.

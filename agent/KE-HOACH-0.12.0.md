@@ -203,6 +203,8 @@ Nguyên tắc: không đụng các mục `Không làm` ở §4; commit tách `[S
 | `ST-1306` | `PathLike` cho `sqlite.open`/`open_with` (đường dẫn DB nhận `str \| path`; giữ 461/29) | **DONE `282e9c2aa`**: registry + `duong`; test parity + sai kiểu; API/reference/docs đồng bộ |
 | `ST-1307` | LSP `textDocument/documentLink` cho module địa phương trong `use`/`from` | **DONE `3efd57084`**: `document_link.rs`, capability `resolveProvider:false`, test range/target/thiếu tệp/`-32602`; `lsp_it` 235/235 |
 | `ST-1308` | `vis doc --std --search <từ khoá>` lọc tên/chữ ký, kết hợp `--module`, 5 ngữ | **DONE `7f9f24ae2`**: `loc_std`, usage/completion/docs 5 ngữ; test `cli_it` PASS |
+| `ST-1309` | `PathLike` cho `cwd` của `proc.run_with`/`run_with_out` | **DONE `8b5f043de`**: registry `Ty::PathLike` + `duong`; test parity + sai kiểu; API/reference/docs đồng bộ |
+| `ST-1310` | LSP `textDocument/semanticTokens/range` | **DONE `01a0e3f0f`**: `loc_theo_khoang`/`tra_loi_khoang`, capability `range:true`, validation `-32602`; test `lsp_semantic_tokens` 8/8; docs LSP đồng bộ |
 
 Nguyên tắc: không đụng mục `Không làm` §4; mỗi task commit `[ST-###]` + cập nhật `[ST-00]`; giữ vững bất biến công khai; chưa bump/release `0.12.0`.
 

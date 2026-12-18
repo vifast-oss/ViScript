@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-953`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-954`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **942** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **943** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -956,3 +956,4 @@
 | VD-951 | ST-1296: đặt lại VM safety fuel theo từng yêu cầu HTTP, giữ ngân sách ngữ nghĩa tích lũy (Agent 0, 2026-12-18) | đã chốt | 13391 |
 | VD-952 | Sóng bổ sung `0.12-5`: `PathLike` cho std/fs+std/path, tìm kiếm tài liệu web, nốt hiệu năng Pha 8 (Agent 0, 2026-12-18) | đã chốt | 13397 |
 | VD-953 | Sóng bổ sung `0.12-6`: `PathLike` cho SQLite, LSP `documentLink`, `vis doc --std --search` (Agent 0, 2026-12-18) | đã chốt | 13413 |
+| VD-954 | Sóng `0.12-6` mở rộng: `PathLike` cho `cwd` của `proc.*`, LSP `semanticTokens/range` (Agent 0, 2026-12-18) | đã chốt | 13423 |
