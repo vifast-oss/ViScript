@@ -329,7 +329,8 @@ fn chay_cli() -> ExitCode {
                     return ExitCode::from(2);
                 }
                 // **ST-1316 (VD-958)**: nhiều từ cách nhau bởi khoảng trắng ⇒ AND (mọi từ đều
-                // phải khớp mã hoặc một câu mô tả trong 5 ngôn ngữ).
+                // phải khớp mã, câu mô tả ngắn, hoặc `cause`/`fix` của `--long` trong 5 ngôn ngữ).
+                // **ST-1318 (VD-959)**: gồm cả mô tả dài `long_help` (nguyên nhân/cách sửa).
                 let terms: Vec<String> = q
                     .to_lowercase()
                     .split_whitespace()
@@ -342,7 +343,13 @@ fn chay_cli() -> ExitCode {
                             short.contains(t)
                                 || [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko]
                                     .iter()
-                                    .any(|&l| c.message(l).to_lowercase().contains(t))
+                                    .any(|&l| {
+                                        c.message(l).to_lowercase().contains(t)
+                                            || long_help(c.short, l).is_some_and(|h| {
+                                                h.cause.to_lowercase().contains(t)
+                                                    || h.fix.to_lowercase().contains(t)
+                                            })
+                                    })
                         })
                     })
                     .collect();

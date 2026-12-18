@@ -396,6 +396,22 @@ fn explain_search_theo_tu_khoa() {
     let (code, nhieu) = vis(&["explain", "--search", "  chia   0  "]);
     assert_eq!(code, 0, "{nhieu}");
     assert!(nhieu.contains("VS0502"), "bỏ khoảng trắng thừa: {nhieu}");
+    // **ST-1318 (VD-959)**: tìm được theo mô tả dài `cause`/`fix` (không có trong câu ngắn).
+    let (code, long_fix) = vis(&["explain", "--search", "mẫu số"]);
+    assert_eq!(code, 0, "{long_fix}");
+    assert!(
+        long_fix.contains("VS0502"),
+        "thiếu VS0502 từ long_help: {long_fix}"
+    );
+    let (code, long_cause) = vis(&["explain", "--search", "hai nhánh"]);
+    assert_eq!(code, 0, "{long_cause}");
+    assert!(
+        long_cause.contains("VS0412"),
+        "thiếu VS0412 từ cause: {long_cause}"
+    );
+    let (code, long_en) = vis(&["explain", "--search", "divisor", "--lang", "en"]);
+    assert_eq!(code, 0, "{long_en}");
+    assert!(long_en.contains("VS0502"), "thiếu long_help en: {long_en}");
 }
 
 /// **ST-796** — `[diagnostics] lang` trong `vis.toml` là mặc định của `explain`; `VIS_LANG`
