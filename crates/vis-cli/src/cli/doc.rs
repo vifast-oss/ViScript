@@ -14,10 +14,13 @@ mod doc_html;
 #[path = "doc_std.rs"]
 mod doc_std;
 use doc_html::{ghi_html_thu_muc, ghi_trang, in_html_don, in_html_thu_muc};
-use doc_std::{gom_std, in_html_std, in_json_std, in_md_std, loc_std};
+use doc_std::{
+    gom_methods, gom_std, in_html_phuong, in_html_std, in_json_phuong, in_json_std, in_md_phuong,
+    in_md_std, loc_std,
+};
 
 fn usage_text() -> &'static str {
-    "dùng: vis doc <path>|--std [--format md|json|html] [--out <thư-mục>] [--public-only] [--module <tên>] [--search <từ khoá>] [--lang vi|en|ja|zh|ko]"
+    "dùng: vis doc <path>|--std [--methods] [--format md|json|html] [--out <thư-mục>] [--public-only] [--module <tên>] [--search <từ khoá>] [--lang vi|en|ja|zh|ko]"
 }
 
 fn usage() -> ExitCode {
@@ -486,6 +489,7 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     let mut format = "md".to_string();
     let mut public_only = false;
     let mut std_api = false;
+    let mut methods_api = false;
     let mut module: Option<String> = None;
     let mut search: Option<String> = None;
     let mut out: Option<String> = None;
@@ -513,6 +517,10 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             }
             "--std" => {
                 std_api = true;
+                i += 1;
+            }
+            "--methods" => {
+                methods_api = true;
                 i += 1;
             }
             "--module" => {
@@ -577,6 +585,14 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         eprintln!("vis doc: `--out` chỉ dùng với `--format html`");
         return usage();
     }
+    if methods_api && !std_api {
+        eprintln!("vis doc: `--methods` chỉ dùng với `--std`");
+        return usage();
+    }
+    if methods_api && module.is_some() {
+        eprintln!("vis doc: `--methods` không đi với `--module`");
+        return usage();
+    }
     if search.is_some() && !std_api {
         eprintln!("vis doc: `--search` chỉ dùng với `--std`");
         return usage();
@@ -586,7 +602,11 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             eprintln!("vis doc: `--std` không nhận thêm <path>");
             return usage();
         }
-        let mut nhom = gom_std();
+        let mut nhom = if methods_api {
+            gom_methods()
+        } else {
+            gom_std()
+        };
         if let Some(m) = &module {
             let m = m.trim_start_matches("std.").trim_start_matches("std/");
             nhom.retain(|n| n.module == m);
@@ -601,9 +621,12 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         let lang_std = lang_cli
             .or_else(|| std::env::var("VIS_LANG").ok().and_then(|v| Lang::parse(&v)))
             .unwrap_or(Lang::Vi);
-        let noi_dung = match format.as_str() {
-            "json" => in_json_std(&nhom),
-            "html" => in_html_std(&nhom, lang_std),
+        let noi_dung = match (format.as_str(), methods_api) {
+            ("json", true) => in_json_phuong(&nhom),
+            ("html", true) => in_html_phuong(&nhom, lang_std),
+            (_, true) => in_md_phuong(&nhom, lang_std),
+            ("json", false) => in_json_std(&nhom),
+            ("html", false) => in_html_std(&nhom, lang_std),
             _ => in_md_std(&nhom, lang_std),
         };
         if let Some(out_dir) = &out {

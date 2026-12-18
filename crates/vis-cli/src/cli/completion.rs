@@ -126,6 +126,7 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
         &[
             "--help",
             "--std",
+            "--methods",
             "--format",
             "--out",
             "--public-only",

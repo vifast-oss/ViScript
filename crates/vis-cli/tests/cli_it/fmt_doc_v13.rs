@@ -891,3 +891,63 @@ fn st1308_doc_std_search_loc_ten_chu_ky_va_dinh_dang() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1321 (VD-961)** — `vis doc --std --methods`: xuất 85 phương thức lõi từ
+/// `builtin_method::METHODS` + `SHOW_UNIVERSAL` (md/json/html), lọc `--search` (AND), 5 ngữ tiêu đề,
+/// từ chối thiếu `--std` hoặc đi với `--module`.
+#[test]
+fn st1321_doc_std_methods_md_json_html_search() {
+    let d = tmp_dir("docmethods");
+    let (c, o, e) = vis(&d, &["doc", "--std", "--methods"]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("# Phương thức lõi ViScript"), "{o}");
+    assert!(
+        o.contains("Tổng: 85 phương thức / 11 nhóm receiver"),
+        "đếm động: {o}"
+    );
+    assert!(o.contains("### list.len(list[T]) -> int"), "{o}");
+    assert!(o.contains("### map.entries"), "{o}");
+    assert!(o.contains("### *.show() -> str"), "{o}");
+    assert!(
+        !o.contains("### str.trim(str) -> str"),
+        "lẫn std funcs: {o}"
+    );
+
+    let (cj, oj, ej) = vis(&d, &["doc", "--std", "--methods", "--format", "json"]);
+    assert_eq!(cj, 0, "stderr: {ej}");
+    assert!(
+        oj.starts_with("{\"total\":85,\"group_count\":11,\"groups\":["),
+        "{oj}"
+    );
+    assert!(oj.contains(r#""group":"list""#), "{oj}");
+    assert!(oj.contains(r#""name":"list.len""#), "{oj}");
+    assert!(!oj.contains("str.trim"), "lẫn std funcs JSON: {oj}");
+
+    let (ch, oh, eh) = vis(&d, &["doc", "--std", "--methods", "--format", "html"]);
+    assert_eq!(ch, 0, "stderr: {eh}");
+    assert!(oh.starts_with("<!doctype html>"), "{oh}");
+    assert!(oh.contains("id=\"method-list\""), "{oh}");
+    assert!(oh.contains("list.len(list[T]) -&gt; int"), "{oh}");
+
+    let (cs, os, es) = vis(&d, &["doc", "--std", "--methods", "--search", "list len"]);
+    assert_eq!(cs, 0, "stderr: {es}");
+    assert!(os.contains("Tổng: 1 phương thức / 1 nhóm receiver"), "{os}");
+    assert!(os.contains("list.len"), "{os}");
+    assert!(!os.contains("str.upper"), "lọt phương thức khác: {os}");
+
+    let (cen, oen, een) = vis(&d, &["doc", "--std", "--methods", "--lang", "en"]);
+    assert_eq!(cen, 0, "stderr: {een}");
+    assert!(oen.contains("# ViScript core methods"), "{oen}");
+    assert!(
+        oen.contains("Total: 85 methods / 11 receiver groups"),
+        "{oen}"
+    );
+
+    let (c1, _o1, e1) = vis(&d, &["doc", "--methods"]);
+    assert_eq!(c1, 2, "thiếu --std phải exit 2: {e1}");
+    assert!(e1.contains("--methods"), "{e1}");
+    let (c2, _o2, e2) = vis(&d, &["doc", "--std", "--methods", "--module", "list"]);
+    assert_eq!(c2, 2, "--methods + --module phải exit 2: {e2}");
+    assert!(e2.contains("--methods"), "{e2}");
+    let _ = std::fs::remove_dir_all(&d);
+}

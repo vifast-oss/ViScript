@@ -112,6 +112,148 @@ fn nhan(lang: Lang) -> Nhan {
     }
 }
 
+/// **ST-1321 (VD-961)** — bảng phương thức lõi từ `builtin_method::METHODS` + `SHOW_UNIVERSAL`.
+pub(super) fn gom_methods() -> Vec<NhomStd> {
+    use std::collections::BTreeMap;
+    use vis_hir::builtin_method::{METHODS, SHOW_UNIVERSAL};
+    let mut map: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    for m in METHODS.iter().chain(std::iter::once(&SHOW_UNIVERSAL)) {
+        let recv = m.recv_ten.to_string();
+        let name = if recv == "*" {
+            format!("*.{}", m.ten)
+        } else {
+            format!("{recv}.{}", m.ten)
+        };
+        map.entry(recv)
+            .or_default()
+            .push((name, m.hien_thi.to_string()));
+    }
+    let mut out = Vec::new();
+    for (module, mut items) in map {
+        items.sort_by(|a, b| a.0.cmp(&b.0));
+        out.push(NhomStd { module, items });
+    }
+    out
+}
+
+fn nhan_phuong(lang: Lang) -> Nhan {
+    match lang {
+        Lang::Vi => Nhan {
+            tieu_de: "Phương thức lõi ViScript",
+            mo_ta_md: "Tổng: {} phương thức / {} nhóm receiver (sinh từ bảng `builtin_method::METHODS`).",
+            mo_ta_html: "Tổng: {} phương thức / {} nhóm receiver (sinh từ bảng <code>METHODS</code>).",
+            nav: "Receiver",
+            dem: |n| format!("{n} phương thức"),
+        },
+        Lang::En => Nhan {
+            tieu_de: "ViScript core methods",
+            mo_ta_md: "Total: {} methods / {} receiver groups (generated from `builtin_method::METHODS`).",
+            mo_ta_html: "Total: {} methods / {} receiver groups (generated from the <code>METHODS</code> table).",
+            nav: "Receivers",
+            dem: |n| format!("{n} methods"),
+        },
+        Lang::Ja => Nhan {
+            tieu_de: "ViScript 組み込みメソッド",
+            mo_ta_md: "合計: {} メソッド / {} レシーバーグループ（`builtin_method::METHODS` テーブルから生成）。",
+            mo_ta_html: "合計: {} メソッド / {} レシーバーグループ（<code>METHODS</code> テーブルから生成）。",
+            nav: "レシーバー",
+            dem: |n| format!("{n} メソッド"),
+        },
+        Lang::Zh => Nhan {
+            tieu_de: "ViScript 核心方法",
+            mo_ta_md: "共 {} 个方法 / {} 个接收者分组（由 `builtin_method::METHODS` 表生成）。",
+            mo_ta_html: "共 {} 个方法 / {} 个接收者分组（由 <code>METHODS</code> 表生成）。",
+            nav: "接收者",
+            dem: |n| format!("{n} 个方法"),
+        },
+        Lang::Ko => Nhan {
+            tieu_de: "ViScript 핵심 메서드",
+            mo_ta_md: "총 {}개 메서드 / {}개 리시버 그룹 (`builtin_method::METHODS` 표에서 생성).",
+            mo_ta_html: "총 {}개 메서드 / {}개 리시버 그룹 (<code>METHODS</code> 표에서 생성).",
+            nav: "리시버",
+            dem: |n| format!("{n}개 메서드"),
+        },
+    }
+}
+
+pub(super) fn in_md_phuong(nhom: &[NhomStd], lang: Lang) -> String {
+    let n = nhan_phuong(lang);
+    let mut s = format!(
+        "# {}\n\n{}\n",
+        n.tieu_de,
+        n.mo_ta_md
+            .replacen("{}", &tong_std(nhom).to_string(), 1)
+            .replacen("{}", &nhom.len().to_string(), 1)
+    );
+    for g in nhom {
+        s.push_str(&format!("\n## {}\n", g.module));
+        for (_, sig) in &g.items {
+            s.push_str(&format!("\n### {sig}\n"));
+        }
+    }
+    s
+}
+
+pub(super) fn in_json_phuong(nhom: &[NhomStd]) -> String {
+    let mut s = format!(
+        "{{\"total\":{},\"group_count\":{},\"groups\":[",
+        tong_std(nhom),
+        nhom.len()
+    );
+    for (i, n) in nhom.iter().enumerate() {
+        if i > 0 {
+            s.push(',');
+        }
+        s.push_str(&format!("{{\"group\":\"{}\",\"items\":[", esc(&n.module)));
+        for (j, (name, sig)) in n.items.iter().enumerate() {
+            if j > 0 {
+                s.push(',');
+            }
+            s.push_str(&format!(
+                "{{\"name\":\"{}\",\"signature\":\"{}\"}}",
+                esc(name),
+                esc(sig)
+            ));
+        }
+        s.push_str("]}");
+    }
+    s.push_str("]}\n");
+    s
+}
+
+pub(super) fn in_html_phuong(nhom: &[NhomStd], lang: Lang) -> String {
+    let n = nhan_phuong(lang);
+    let mut b = format!(
+        "<h1>{}</h1>\n<p>{}</p>\n",
+        esc_html(n.tieu_de),
+        n.mo_ta_html
+            .replacen("{}", &tong_std(nhom).to_string(), 1)
+            .replacen("{}", &nhom.len().to_string(), 1)
+    );
+    b.push_str(&format!("<nav>\n<h2>{}</h2>\n<ul>\n", esc_html(n.nav)));
+    for g in nhom {
+        b.push_str(&format!(
+            "<li><a href=\"#method-{}\">{}</a> ({})</li>\n",
+            esc_html(&g.module),
+            esc_html(&g.module),
+            (n.dem)(g.items.len())
+        ));
+    }
+    b.push_str("</ul>\n</nav>\n");
+    for g in nhom {
+        b.push_str(&format!(
+            "<section id=\"method-{}\">\n<h2>{}</h2>\n",
+            esc_html(&g.module),
+            esc_html(&g.module)
+        ));
+        for (_, sig) in &g.items {
+            b.push_str(&format!("<h3><code>{}</code></h3>\n", esc_html(sig)));
+        }
+        b.push_str("</section>\n");
+    }
+    html_trang_ngon(n.tieu_de, &b, lang.as_str())
+}
+
 pub(super) fn in_md_std(nhom: &[NhomStd], lang: Lang) -> String {
     let n = nhan(lang);
     let mut s = format!(
