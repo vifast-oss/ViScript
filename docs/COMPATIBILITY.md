@@ -128,8 +128,8 @@
   `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`),
   `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`),
   `signatureHelp` hỗ trợ hàm `std/<module>` và phương thức lõi/sugar trên biến có kiểu (`ST-1325`),
-  `hover` hàm `std/<module>` gọi qua module (`ST-1326`); bộ ngữ pháp VS Code nhận `pub(pkg)` và từ
-  chối `pub(test)`.
+  `hover` hàm `std/<module>` gọi qua module (`ST-1326`), `definition` trên đường dẫn module địa
+  phương trong `use`/`from` (`ST-1328`); bộ ngữ pháp VS Code nhận `pub(pkg)` và từ chối `pub(test)`.
 - `vis completion <bash|zsh|fish|powershell>` (`ST-1244`): PowerShell dùng
   `Register-ArgumentCompleter -Native -CommandName vis`.
 - `vis doc --std [--module <tên> | --methods] [--search <từ khoá>] [--format md|json|html] [--out <dir>] [--lang vi|en|ja|zh|ko]`:

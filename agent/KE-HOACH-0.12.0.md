@@ -384,3 +384,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 đầy thư mục test tạm cũ; đã dọn `/tmp/vis-*`/`/tmp/visup-*` rồi chạy lại gate PASS. Chưa chạy lại soak
 riêng cho `0.12-17`; soak gần nhất 10/10 trên `b6e8cb435`. Chưa bump/tag/push/release `0.12.0`.
 
+## 5p. Sóng bổ sung `0.12-18` (`VD-967`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1328` | LSP `definition` trên đường dẫn module địa phương | **DONE `4b755bade`**: kiểm `document_link::lien_ket` `file://` trước, trả `Location` 0:0; test `definition_tren_duong_dan_module_dia_phuong` PASS, `definition` 16/16; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
