@@ -159,7 +159,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-43` (`VD-992`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1353` REPL `:doc std.` liệt kê 29 module chuẩn kèm số hàm DONE (`9da9f1ff1`); test `st1353_doc_liet_ke_module_std` PASS; docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `f698e1636`: `gate --fast` PASS, `vis-diff 100k lech=0` (87.8s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `f7f5ec1ad`; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-44` (`VD-993`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1354` LSP completion trường bản ghi trong literal `Ten { ...` DONE; test `lsp_completion_truong_literal_ban_ghi` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-44` (`VD-993`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1354` LSP completion trường bản ghi trong literal `Ten { ...` DONE (`5370cad23`); test `lsp_completion_truong_literal_ban_ghi` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `c338170c4`: `gate --fast` PASS, `vis-diff 100k lech=0` (88.3s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `f7f5ec1ad`; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
