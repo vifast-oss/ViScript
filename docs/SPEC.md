@@ -1494,6 +1494,8 @@ hạn đo và `str_transform` nghi layout drift). Chi tiết: [`../agent/KE-HOAC
 
 **Sóng bổ sung `0.12-33`** (`VD-982`, trước khi phát hành `0.12.0`): LSP `textDocument/foldingRange` thêm nhánh `elif`/`else`/`match arm` nhiều dòng (`ST-1343`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
 
+**Sóng bổ sung `0.12-34`** (`VD-983`, trước khi phát hành `0.12.0`): LSP `textDocument/hover` cho item nhập từ module (`from ./util use cong`) tách tiền tố nguồn thành chữ ký sạch + mô tả nguồn 5 ngôn ngữ (`ST-1344`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
+
 **`ViScript v0.9.0`** (phát hành 2026-12-18; SemVer `0.x`, hợp đồng [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)): bản đóng băng bề mặt công khai tiền-`1.0`; giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`; hoàn thiện kiến trúc nội bộ (`fsio`/`limits`/`vis-core::parse`/tách tệp), `MsgId::Catalog` 625 mẫu 5 ngữ Tier-1, tag `proc.spawn_with` + `/bin/kill` trực tiếp, `vis completion powershell`, error model 461 hàm + `vis doc --std --lang` 5 ngữ; không có thay đổi phá vỡ API/format và không có `vis migrate`.
 
 **`ViScript v0.8.0`** (phát hành 2026-12-17; SemVer `0.x`, xem hợp đồng chi tiết tại [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)) kế thừa nền tảng `v0.7.0` và bổ sung: kênh cập nhật `visup` ký Ed25519 fail-closed (có `--allow-unsigned` chỉ khi tường minh, `--allow-downgrade`, và cờ `--require-sign` ở quy trình phát hành asset), `proc.spawn_with`, bốn hàm bổ sung (`bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`), HTTP/1.1 server keep-alive/chunked, store lock; đồng thời loại bỏ `path.is_abs` (dùng `path.is_absolute`). `API-STD = 461` hàm / 29 module; `API-CODES = 59`.

@@ -224,7 +224,9 @@ rỗng/null như bảng.
 - **`textDocument/hover`**: trả `{contents: {kind: "markdown", value}, range}` với `range` đúng từ
   tại con trỏ, hoặc `null`. Thứ tự tra: tên module địa phương trong `use`/`from` (token nằm trong
   liên kết module `file://`; trả ``**`<module>`** — module địa phương (<tệp>)`` theo 5 ngôn ngữ;
-  `ST-1341`/`VD-980`) → item cấp tệp → biến → thành viên namespace đã `use` (`use
+  `ST-1341`/`VD-980`) → item cấp tệp (kể cả item nhập từ module `from`: tách tiền tố
+  `nguồn: ` thành chữ ký sạch + `thành viên của module ...` 5 ngôn ngữ; `ST-1344`/`VD-983`) → biến →
+  thành viên namespace đã `use` (`use
   ./util as u` ⇒ `u.tinh`; `ST-1334`/`VD-973`, chữ ký + nguồn module, mô tả 5 ngôn ngữ; bỏ qua nếu
   `recv` là biến có kiểu) → trường → ký hiệu (variant/field) →
   tên module chuẩn trong `use std/<module>` hoặc trước `.hàm` có trong `FUNCS` (`str.trim`, `fs.read`;

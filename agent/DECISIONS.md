@@ -13635,3 +13635,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_folding_range_nhan_elif_else_match` PASS, `folding` 4/4; cổng cuối chạy sau `[ST-00]`.
 
+### VD-983 — Sóng bổ sung `0.12-34`: LSP `hover` item nhập từ module (chữ ký sạch + nguồn) (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-982`.
+- **Quyết định**: thêm `ST-1344` — `nhap_goi_y::hover_item_module` nhận item trong `kq.items` có `detail` dạng `nguồn: <chữ ký>` (nguồn không chứa khoảng trắng; chữ ký bắt đầu `fn`/`async fn`/`cmd`/`type`/`enum`/`trait`/`const`), tách tiền tố nguồn và trả markdown ` ```vis\n<chữ ký>\n```\n\n<mô tả 5 ngôn ngữ> `; gọi trước nhánh item thường trong `gia_tri_hover`; không đụng item người dùng khác.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_hover_item_nhap_tu_module` + `lsp_hover_ham_module` PASS, nhóm `hover` 41/41; cổng cuối chạy sau `[ST-00]`.
+

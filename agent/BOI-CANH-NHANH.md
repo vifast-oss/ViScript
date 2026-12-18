@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-982``````````````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-983```````````````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
@@ -138,6 +138,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 **Sóng bổ sung `0.12-32` (`VD-981`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1342` LSP `workspace/symbol` trả ký hiệu lồng DONE (`9ab0dc4d1`), `workspace_symbol` 8/8; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `e26c1cb25`: `gate --fast` PASS, `vis-diff 100k lech=0` (83.9s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; **soak `01232` ĐỎ ở gate-1 do flake `st972_keep_alive_chunked_pipelining_hai_engine`** (test lẻ 5/5 PASS; chưa retry soak; xanh gần nhất 10/10 trên `71a0b8093`); chưa bump/release `0.12.0`.
 
 **Sóng bổ sung `0.12-33` (`VD-982`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1343` LSP `foldingRange` nhánh `elif`/`else`/`match arm` DONE (`90e15e8f8`), `folding` 4/4; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `6c333feef`: `gate --fast` PASS, `vis-diff 100k lech=0` (84.6s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (846s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
+
+**Sóng bổ sung `0.12-34` (`VD-983`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1344` LSP hover item nhập từ module DONE (`beac8562c`), `hover` 41/41; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 

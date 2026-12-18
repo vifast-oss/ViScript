@@ -629,3 +629,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Soak hồi xanh sau lần đỏ `01232` do flake `st972_keep_alive_chunked_pipelining_hai_engine`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5af. Sóng bổ sung `0.12-34` (`VD-983`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1344` | LSP hover item nhập từ module | **DONE `beac8562c`**: `hover_item_module` tách nguồn 5 ngôn ngữ; test `lsp_hover_item_nhap_tu_module` PASS, `hover` 41/41; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
