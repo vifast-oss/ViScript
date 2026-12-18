@@ -32,6 +32,8 @@ mod lsp_implementation;
 mod lsp_incremental;
 #[path = "lsp_it/lsp_inlay_hint.rs"]
 mod lsp_inlay_hint;
+#[path = "lsp_it/lsp_module_it.rs"]
+mod lsp_module_it;
 #[path = "lsp_it/lsp_selection.rs"]
 mod lsp_selection;
 #[path = "lsp_it/lsp_semantic_tokens.rs"]
