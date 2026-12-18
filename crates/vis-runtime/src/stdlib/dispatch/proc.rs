@@ -111,7 +111,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
             };
             let stdin = chuoi(name, &args[2], 2, span)?;
-            let cwd = chuoi(name, &args[3], 3, span)?;
+            let cwd = duong(name, &args[3], 3, span)?;
             let env = match env_kq(name, args, 4, span)? {
                 Ok(v) => v,
                 Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),

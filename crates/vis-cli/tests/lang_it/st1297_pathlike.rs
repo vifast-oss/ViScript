@@ -308,6 +308,11 @@ fn pathlike_sai_kieu_va_path_khong_lot_tham_so_str() {
             "use std/sqlite\nfn main():\n    let r = sqlite.open_with(true, true, 5000)\n    print(r)\n",
             "str | path",
         ),
+        (
+            "proc-run-with-cwd-int",
+            "use std/proc\nfn main():\n    let r = proc.run_with(\"x\", [], \"\", 1, {})\n    print(r)\n",
+            "str | path",
+        ),
     ] {
         tu_choi(tag, src, "VS0412", can);
     }
@@ -430,5 +435,26 @@ fn main():
         &src,
         "open path ok\nopen_with path ok\nopen str ok\n",
     );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn pathlike_proc_run_with_cwd_nhan_path_va_str_hai_engine() {
+    let d = tam("proc-cwd");
+    let ds = d.display().to_string().replace('\\', "/");
+    let bin = env!("CARGO_BIN_EXE_vis").replace('\\', "/");
+    let src = format!(
+        r#"use std/proc
+
+fn main():
+    match proc.run_with("{bin}", ["--version"], "", p"{ds}", {{}}):
+        Ok(m): print(m["ok"])
+        Err(e): print("err: " + e.message)
+    match proc.run_with_out("{bin}", ["--version"], "", path("{ds}"), {{}}):
+        Ok(o): print(o.code)
+        Err(e): print("err2: " + e.message)
+"#
+    );
+    chay_duoc("pathlike-proc-cwd", &src, "true\n0\n");
     let _ = std::fs::remove_dir_all(&d);
 }

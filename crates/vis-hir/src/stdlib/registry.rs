@@ -404,9 +404,9 @@ std_registry! {
     RegexCapturesAll => "regex.captures_all": [Ty::Str, Ty::Str] -> Ty::ResultListListOptStrErr,
     // ----- std.proc (Sóng 126, VD-523) -----
     ProcRun => "proc.run": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultMapStrErr,
-    ProcRunWith => "proc.run_with": [Ty::Str, Ty::ListStr, Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultMapStrErr,
+    ProcRunWith => "proc.run_with": [Ty::Str, Ty::ListStr, Ty::Str, Ty::PathLike, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultMapStrErr,
     ProcRunOut => "proc.run_out": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultProcOutErr,
-    ProcRunWithOut => "proc.run_with_out": [Ty::Str, Ty::ListStr, Ty::Str, Ty::Str, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultProcOutErr,
+    ProcRunWithOut => "proc.run_with_out": [Ty::Str, Ty::ListStr, Ty::Str, Ty::PathLike, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultProcOutErr,
     ProcPid => "proc.pid": [] -> Ty::Int,
     ProcExit => "proc.exit": [Ty::Int] -> Ty::Never,
     // ----- std.bytes (Sóng 131, VD-528) -----
