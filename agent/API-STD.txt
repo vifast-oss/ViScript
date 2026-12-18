@@ -312,7 +312,7 @@ path.ext	(str | path) -> str
 path.is_absolute	(str | path) -> bool
 path.is_relative	(str | path) -> bool
 path.join	(str | path, str | path) -> str
-path.join_all	(list[str]) -> str
+path.join_all	(list[str | path]) -> str
 path.normalize	(str | path) -> str
 path.relative	(str | path, str | path) -> str
 path.stem	(str | path) -> str

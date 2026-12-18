@@ -138,8 +138,8 @@ stream chưa có kênh lỗi). Tổng cộng **56** hàm không `Result` + **6**
 
 Từ `v0.12.0` (`ST-1297`/`VD-952`), các **đối số đường dẫn** của `std/fs` và `std/path` nhận
 `PathLike = str | path` (truyền `path(...)`/`p"..."` hoặc `str`); đuôi/tên/stem, mẫu
-`fs.glob`, tiền tố `fs.temp_*` và nội dung ghi vẫn là `str`, còn `path.join_all` vẫn nhận
-`list[str]`. `csv.stream` và `json.decode_lines_stream` cũng nhận `PathLike` cho đối số đường dẫn
+`fs.glob`, tiền tố `fs.temp_*` và nội dung ghi vẫn là `str`; `path.join_all` nhận
+`list[str | path]` (`ST-1304`). `csv.stream` và `json.decode_lines_stream` cũng nhận `PathLike` cho đối số đường dẫn
 (`ST-1302`/`VD-952`). Sai kiểu (`int`/`bool`, hoặc `path` vào tham số chuỗi thường) báo `VS0412`;
 số hàm giữ nguyên 461.
 
