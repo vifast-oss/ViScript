@@ -3,13 +3,22 @@
 //!
 //! Gấp theo khai báo **nhiều dòng** trong cây ký hiệu (fn/type/enum/trait, trường/variant lồng).
 //! `endLine` là dòng cuối thực sự có nội dung: span kết thúc ở đầu dòng kế ⇒ lùi một dòng.
+//! **ST-1324 (VD-963)** — thêm vùng gấp cho cụm **≥ 2 dòng chú thích đứng riêng** liên tiếp
+//! (`#`/`##`, kể cả sau thụt lề; không gộp dòng trong chuỗi nhiều dòng), với `kind: "comment"`.
 
 use vis_core::value::Value;
-use vis_syntax::Span;
+use vis_syntax::{Kind, Mode, Span};
 
 use super::jsonrpc::{m, phan_hoi};
 use super::phan_tich::KetQua;
 use super::vi_tri::vi_tri_utf16;
+
+struct Khoang {
+    start: u32,
+    end: u32,
+    /// `Some("comment")` cho cụm chú thích; `None` cho khai báo (giữ JSON cũ).
+    kind: Option<&'static str>,
+}
 
 fn dong(text: &str, span: Span) -> (u32, u32) {
     let (sl, _) = vi_tri_utf16(text, span.start);
@@ -20,14 +29,15 @@ fn dong(text: &str, span: Span) -> (u32, u32) {
     (sl, el)
 }
 
-fn gom(text: &str, ds: &[super::ky_hieu::KyHieu], out: &mut Vec<Value>) {
+fn gom(text: &str, ds: &[super::ky_hieu::KyHieu], out: &mut Vec<Khoang>) {
     for k in ds {
         let (sl, el) = dong(text, k.span);
         if el > sl {
-            out.push(m(vec![
-                ("startLine", Value::Int(sl as i64)),
-                ("endLine", Value::Int(el as i64)),
-            ]));
+            out.push(Khoang {
+                start: sl,
+                end: el,
+                kind: None,
+            });
             if out.len() >= 500 {
                 return;
             }
@@ -36,9 +46,82 @@ fn gom(text: &str, ds: &[super::ky_hieu::KyHieu], out: &mut Vec<Value>) {
     }
 }
 
+/// **ST-1324 (VD-963)** — cụm ≥ 2 dòng chỉ chứa chú thích `#`/`##` đứng liên tiếp (cùng block,
+/// không có dòng trống/dòng mã xen giữa). Dùng lexer để bỏ qua `#` nằm trong chuỗi nhiều dòng.
+fn gom_chu_thich(text: &str, out: &mut Vec<Khoang>) {
+    let lexed = vis_syntax::lex(text, Mode::Script);
+    let src = &lexed.text;
+    let mut cur: Option<(u32, u32)> = None;
+    for t in &lexed.tokens {
+        if !matches!(t.kind, Kind::Comment | Kind::DocComment) {
+            continue;
+        }
+        let start = (t.span.start as usize).min(src.len());
+        let line_start = src[..start].rfind('\n').map(|i| i + 1).unwrap_or(0);
+        let doc_rieng = src[line_start..start]
+            .chars()
+            .all(|c| c == ' ' || c == '\t');
+        if !doc_rieng {
+            if let Some((s, e)) = cur.take() {
+                if e > s {
+                    out.push(Khoang {
+                        start: s - 1,
+                        end: e - 1,
+                        kind: Some("comment"),
+                    });
+                }
+            }
+            continue;
+        }
+        let line = t.line; // 1-based
+        match cur {
+            Some((s, e)) if line == e + 1 => cur = Some((s, line)),
+            Some((s, e)) => {
+                if e > s {
+                    out.push(Khoang {
+                        start: s - 1,
+                        end: e - 1,
+                        kind: Some("comment"),
+                    });
+                }
+                cur = Some((line, line));
+            }
+            None => cur = Some((line, line)),
+        }
+        if out.len() >= 1000 {
+            return;
+        }
+    }
+    if let Some((s, e)) = cur {
+        if e > s {
+            out.push(Khoang {
+                start: s - 1,
+                end: e - 1,
+                kind: Some("comment"),
+            });
+        }
+    }
+}
+
 /// Phản hồi `textDocument/foldingRange` (mảng `FoldingRange`).
 pub fn tra_loi_folding(kq: &KetQua, id: &Value) -> Vec<u8> {
-    let mut out = Vec::new();
-    gom(&kq.text, &kq.ky_hieu, &mut out);
+    let mut ds = Vec::new();
+    gom(&kq.text, &kq.ky_hieu, &mut ds);
+    gom_chu_thich(&kq.text, &mut ds);
+    ds.sort_by_key(|k| (k.start, k.end, k.kind));
+    ds.truncate(500);
+    let out: Vec<Value> = ds
+        .into_iter()
+        .map(|k| {
+            let mut kv = vec![
+                ("startLine", Value::Int(k.start as i64)),
+                ("endLine", Value::Int(k.end as i64)),
+            ];
+            if let Some(kind) = k.kind {
+                kv.push(("kind", Value::Str(kind.to_string())));
+            }
+            m(kv)
+        })
+        .collect();
     phan_hoi(id, Value::list(out))
 }

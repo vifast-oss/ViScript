@@ -888,3 +888,35 @@ fn lsp_completion_use_std_va_tuong_doi() {
     assert!(body5.contains(r#""label":"util""#), "{body5}");
     assert!(!body5.contains(r#""label":"sub/""#), "{body5}");
 }
+
+/// **ST-1324 (VD-963)** — `foldingRange` gộp cụm ≥2 dòng chú thích đứng riêng liên tiếp
+/// (`kind: "comment"`), không gộp một dòng lẻ, không nhầm `#` trong chuỗi nhiều dòng.
+#[test]
+fn lsp_folding_range_khoi_chu_thich() {
+    let text = "# dòng 1\n# dòng 2\n# dòng 3\n\nfn demo():\n    print(1)\n\nlet s = \"\"\"\n# không phải chú thích 1\n# không phải chú thích 2\n\"\"\"\n# lẻ\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&folding(2, URI))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#"{"startLine":0,"endLine":2,"kind":"comment"}"#),
+        "thiếu vùng chú thích: {body}"
+    );
+    assert!(
+        body.contains(r#"{"startLine":4,"#),
+        "thiếu vùng fn demo: {body}"
+    );
+    assert!(
+        !body.contains(r#""startLine":8"#) && !body.contains(r#""startLine":9"#),
+        "không được gộp # trong chuỗi nhiều dòng: {body}"
+    );
+    assert!(
+        !body.contains(r#""startLine":11,"endLine":11"#),
+        "một dòng chú thích lẻ không gộp: {body}"
+    );
+}
