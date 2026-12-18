@@ -121,7 +121,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-24` (`VD-973`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1334` LSP hover thành viên namespace module đã `use` DONE (`766c92c4c`); docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `84720f942`: `gate --fast` PASS, `vis-diff 100k lech=0` (81.2s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `6cf102eec`; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-25` (`VD-974`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1335` LSP `signatureHelp` hàm nhập từ module DONE (`20af9cbe7`), `signature_help` 5/5; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-25` (`VD-974`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1335` LSP `signatureHelp` hàm nhập từ module DONE (`20af9cbe7`), `signature_help` 5/5; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `cc33e6800`: `gate --fast` PASS, `vis-diff 100k lech=0` (84.4s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (845s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
