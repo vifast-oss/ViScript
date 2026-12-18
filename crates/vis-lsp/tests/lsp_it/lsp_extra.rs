@@ -1037,3 +1037,59 @@ fn lsp_hover_ham_std_module_va_5_ngu() {
         "hover std/fs en thiếu/sai: {body}"
     );
 }
+
+// ===== ST-1333 (VD-972): hover tên module chuẩn =====
+
+#[test]
+fn lsp_hover_ten_module_std_va_locale() {
+    let text = "use std/str\nuse std/fs\n\nlet x = str.trim(\" a \")\nlet y = fs.read(\"a.txt\")\n";
+    for (line, ch, needle) in [
+        (
+            0,
+            9,
+            "module chuẩn, 61 hàm (xem `vis doc --std --module str`)",
+        ),
+        (
+            3,
+            9,
+            "module chuẩn, 61 hàm (xem `vis doc --std --module str`)",
+        ),
+    ] {
+        let vao = format!(
+            "{}{}{}",
+            khung(&init()),
+            khung(&did_open(URI, text)),
+            khung(&req_vi_tri(2, "textDocument/hover", URI, line, ch))
+        );
+        let (code, out, err) = chay(&vao);
+        assert_eq!(code, 0, "stderr: {err}");
+        let body = frame_cuoi(&out);
+        assert!(
+            body.contains(needle),
+            "dòng {line} thiếu hover module ({needle}): {body}"
+        );
+    }
+
+    let init_en = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(1)),
+        ("method", s("initialize")),
+        (
+            "params",
+            m(vec![("initializationOptions", m(vec![("lang", s("en"))]))]),
+        ),
+    ]));
+    let vao = format!(
+        "{}{}{}",
+        khung(&init_en),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/hover", URI, 1, 9))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#"standard module, "#) && body.contains("`std/fs`"),
+        "hover en thiếu mô tả module: {body}"
+    );
+}

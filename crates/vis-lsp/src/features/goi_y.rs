@@ -676,6 +676,51 @@ fn hover_phuong_loi(kq: &KetQua, start: usize, tu: &str, lang: Lang) -> Option<S
     super::phuong_loi::hover(&kieu, tu, lang)
 }
 
+/// **ST-1333 (VD-972)** — hover tên module chuẩn `std/<module>`: trong `use std/<module>` hoặc khi
+/// đứng trước `.hàm` có trong `FUNCS` (`fs.read`, `str.trim`). Hiển thị số hàm + gợi ý lệnh tra cứu
+/// theo locale phiên; không nhận biến/tên khác.
+fn hover_std_module_ten(
+    kq: &KetQua,
+    start: usize,
+    end: usize,
+    tu: &str,
+    lang: Lang,
+) -> Option<String> {
+    if !vis_hir::stdlib::MODULES.contains(&tu) {
+        return None;
+    }
+    let la_use = kq.text[..start].trim_end().ends_with("std/");
+    let la_goi = {
+        let sau = kq.text[end.min(kq.text.len())..].trim_start();
+        match sau.strip_prefix('.') {
+            Some(rest) => {
+                let ident: String = rest
+                    .trim_start()
+                    .chars()
+                    .take_while(|c| c.is_alphanumeric() || *c == '_')
+                    .collect();
+                !ident.is_empty() && vis_hir::stdlib::sig_of(&format!("{tu}.{ident}")).is_some()
+            }
+            None => false,
+        }
+    };
+    if !la_use && !la_goi {
+        return None;
+    }
+    let n = vis_hir::stdlib::FUNCS
+        .iter()
+        .filter(|f| f.name.starts_with(&format!("{tu}.")))
+        .count();
+    let mo_ta = match lang {
+        Lang::Vi => format!("module chuẩn, {n} hàm (xem `vis doc --std --module {tu}`)"),
+        Lang::En => format!("standard module, {n} functions (see `vis doc --std --module {tu}`)"),
+        Lang::Ja => format!("標準モジュール、{n} 関数（`vis doc --std --module {tu}` を参照）"),
+        Lang::Zh => format!("标准模块，{n} 个函数（见 `vis doc --std --module {tu}`）"),
+        Lang::Ko => format!("표준 모듈, {n}개 함수 (`vis doc --std --module {tu}` 참고)"),
+    };
+    Some(format!("**`std/{tu}`** — {mo_ta}"))
+}
+
 /// **ST-1326 (VD-965)** — hover hàm `std/<module>` gọi qua module (`str.trim`, `fs.read`):
 /// receiver trước dấu chấm là tên module trong `MODULES` và tên hàm có trong `FUNCS`.
 fn hover_std_module(kq: &KetQua, start: usize, tu: &str, lang: Lang) -> Option<String> {
@@ -751,6 +796,10 @@ fn gia_tri_hover(kq: &KetQua, byte: usize, lang: Lang) -> Option<(Span, String)>
     } else if let Some(v) = hover_truong(kq, &kq.text, start, tu, lang) {
         v
     } else if let Some(v) = hover_ky_hieu(&kq.ky_hieu, tu, None, lang) {
+        v
+    } else if let Some(v) = hover_std_module_ten(kq, start, end, tu, lang) {
+        // **ST-1333 (VD-972)** — hover tên module chuẩn (`use std/fs`, `fs.read`); đặt trước
+        // `<builtin str>` để `use std/str`/`str.trim` hiện mô tả module.
         v
     } else if BUILTIN_VALUE_NAMES.contains(&tu) {
         format!("```vis\n<builtin {tu}>\n```")
