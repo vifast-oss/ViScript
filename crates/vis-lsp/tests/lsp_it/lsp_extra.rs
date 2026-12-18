@@ -1093,3 +1093,37 @@ fn lsp_hover_ten_module_std_va_locale() {
         "hover en thiếu mô tả module: {body}"
     );
 }
+
+// ===== ST-1334 (VD-973): hover thành viên namespace module địa phương =====
+
+#[test]
+fn lsp_hover_thanh_vien_namespace_module() {
+    let d = std::env::temp_dir().join(format!("vis-lsp-nshover-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(
+        d.join("util.vis"),
+        "pub fn tinh(x: int) -> int:\n    return x + 1\n",
+    )
+    .expect("util");
+    let text = "use ./util as u\n\nfn main():\n    print(u.tinh(1))\n";
+    let main = d.join("main.vis");
+    std::fs::write(&main, text).expect("main");
+    let uri = format!("file://{}", main.display());
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(&uri, text)),
+        khung(&hover(2, &uri, 3, 14))
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(
+            r#"```vis\nfn tinh(x: int) -> int\n```\n\nthành viên của namespace `u` (nguồn `util`)"#
+        ),
+        "hover thiếu thành viên namespace: {body}"
+    );
+}

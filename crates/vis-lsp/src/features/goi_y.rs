@@ -676,6 +676,44 @@ fn hover_phuong_loi(kq: &KetQua, start: usize, tu: &str, lang: Lang) -> Option<S
     super::phuong_loi::hover(&kieu, tu, lang)
 }
 
+/// **ST-1334 (VD-973)** — hover thành viên namespace đã `use` (`use ./util as u` ⇒ `u.tinh`,
+/// `from` không dùng nhánh này vì item đã nằm trong `kq.items`). Bỏ qua nếu `recv` là biến có
+/// kiểu trong `kq.bien` (tránh đoán khi trùng tên biến).
+fn hover_ns_thanh_vien(kq: &KetQua, start: usize, tu: &str, lang: Lang) -> Option<String> {
+    let recv = ten_truoc_cham(&kq.text, start)?;
+    if kq.bien.iter().any(|(n, _)| n == recv) {
+        return None;
+    }
+    let (_, members) = kq.ns_goi_y.iter().find(|(a, _)| a == recv).or_else(|| {
+        let duoi = format!(".{recv}");
+        let mut ds = kq.ns_goi_y.iter().filter(|(a, _)| a.ends_with(&duoi));
+        let first = ds.next()?;
+        ds.next().is_none().then_some(first)
+    })?;
+    let g = members.iter().find(|g| g.label == tu)?;
+    let detail = g.detail.as_deref().unwrap_or(&g.label);
+    let (nguon, chu_ky) = match detail.split_once(": ") {
+        Some((n, c)) => (Some(n), c),
+        None => (None, detail),
+    };
+    let mo_ta = match lang {
+        Lang::Vi => format!("thành viên của namespace `{recv}`"),
+        Lang::En => format!("member of namespace `{recv}`"),
+        Lang::Ja => format!("名前空間 `{recv}` のメンバー"),
+        Lang::Zh => format!("命名空间 `{recv}` 的成员"),
+        Lang::Ko => format!("네임스페이스 `{recv}`의 멤버"),
+    };
+    let nguon = match (nguon, lang) {
+        (Some(n), Lang::Vi) => format!(" (nguồn `{n}`)"),
+        (Some(n), Lang::En) => format!(" (source `{n}`)"),
+        (Some(n), Lang::Ja) => format!("（ソース `{n}`）"),
+        (Some(n), Lang::Zh) => format!("（来源 `{n}`）"),
+        (Some(n), Lang::Ko) => format!(" (출처 `{n}`)"),
+        (None, _) => String::new(),
+    };
+    Some(format!("```vis\n{chu_ky}\n```\n\n{mo_ta}{nguon}"))
+}
+
 /// **ST-1333 (VD-972)** — hover tên module chuẩn `std/<module>`: trong `use std/<module>` hoặc khi
 /// đứng trước `.hàm` có trong `FUNCS` (`fs.read`, `str.trim`). Hiển thị số hàm + gợi ý lệnh tra cứu
 /// theo locale phiên; không nhận biến/tên khác.
@@ -793,6 +831,9 @@ fn gia_tri_hover(kq: &KetQua, byte: usize, lang: Lang) -> Option<(Span, String)>
         format!("```vis\n{than}\n```")
     } else if let Some((_ten, kieu)) = kq.bien.iter().find(|(ten, _)| ten == tu) {
         format!("```vis\n{tu}: {kieu}\n```")
+    } else if let Some(v) = hover_ns_thanh_vien(kq, start, tu, lang) {
+        // **ST-1334 (VD-973)** — thành viên namespace đã `use` (`u.tinh`).
+        v
     } else if let Some(v) = hover_truong(kq, &kq.text, start, tu, lang) {
         v
     } else if let Some(v) = hover_ky_hieu(&kq.ky_hieu, tu, None, lang) {
