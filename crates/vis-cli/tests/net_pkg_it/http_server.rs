@@ -778,6 +778,12 @@ fn st972_serve_once_ep_dong_du_client_xin_keep_alive() {
 }
 
 /// **ST-972** — chunked chậm không chặn client khác (event loop hợp tác vẫn xen lát).
+///
+/// **ST-1291**: bỏ `sleep(300ms)` cố định trước B — nó ăn vào hạn thân tuyệt đối 5 s của server
+/// rồi đẩy tổng thời gian A chờ vượt 5 s khi gate chạy song song tải cao (server đáp 408/đóng A
+/// ⇒ lần ghi nốt nhận `ConnectionReset`). Thứ tự connect A→B + accept FIFO bảo đảm A được xử lý
+/// trước B trong cùng vòng event loop. Nếu cả tiến trình bị môi trường treo quá hạn 5 s (A chỉ
+/// lỗi/408 sau khi đã chạm hạn), thử lại phép đo; lỗi nhanh, B ≠ 200 hay nội dung sai vẫn đỏ ngay.
 #[test]
 fn st972_chunked_cham_khong_chan_client_khac() {
     let d = tam("chunked-slow");
@@ -785,26 +791,48 @@ fn st972_chunked_cham_khong_chan_client_khac() {
     let p = ghi(&d, "srv", &chuong_trinh_echo(port));
     let mut c = spawn(&p, false);
     let addr = format!("127.0.0.1:{port}");
-    let mut a = gap_bo_doc(&addr);
-    a.s.write_all(
-        b"POST /echo HTTP/1.1\r\nHost: x\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nXi",
-    )
-    .unwrap();
-    std::thread::sleep(Duration::from_millis(300));
-    let t0 = Instant::now();
-    let b = gui(
-        &addr,
-        b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
-    );
-    let mat = t0.elapsed();
-    assert_eq!(status(&b), 200, "{}", String::from_utf8_lossy(&b));
-    // 5s thay 300ms (ST-1227b): cùng lý do mốc B ở test client-chậm — ý đồ là không chặn.
-    assert!(mat < Duration::from_secs(5), "B bị chặn {mat:?}");
-    a.s.write_all(b"n \r\n0\r\n\r\n").unwrap();
-    let (st, _, body) = a.doc_mot(false);
-    assert_eq!(st, 200);
-    assert_eq!(body, b"Xin ");
-    a.ket_thuc();
+    let mut lan = 0usize;
+    loop {
+        lan += 1;
+        let mut a = gap_bo_doc(&addr);
+        let t_a = Instant::now();
+        a.s.write_all(
+            b"POST /echo HTTP/1.1\r\nHost: x\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nXi",
+        )
+        .unwrap();
+        let t0 = Instant::now();
+        let b = gui(
+            &addr,
+            b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
+        );
+        let mat = t0.elapsed();
+        assert_eq!(status(&b), 200, "{}", String::from_utf8_lossy(&b));
+        // 5s thay 300ms (ST-1227b): cùng lý do mốc B ở test client-chậm — ý đồ là không chặn.
+        assert!(mat < Duration::from_secs(5), "B bị chặn {mat:?}");
+        let mut out = Vec::new();
+        let doc =
+            a.s.write_all(b"n \r\n0\r\n\r\n")
+                .and_then(|()| a.s.read_to_end(&mut out));
+        let cham_han = t_a.elapsed() >= Duration::from_secs(5);
+        match doc {
+            Ok(_) if status(&out) == 200 && than(&out) == "Xin " => break,
+            Ok(_) => {
+                if status(&out) == 408 && cham_han && lan < 4 {
+                    continue;
+                }
+                panic!(
+                    "đáp chunked A sai sau {lan} lượt (chạm hạn={cham_han}): {}",
+                    String::from_utf8_lossy(&out)
+                );
+            }
+            Err(e) => {
+                if cham_han && lan < 4 {
+                    continue;
+                }
+                panic!("gửi/đọc nốt chunked A lỗi sau {lan} lượt (chạm hạn={cham_han}): {e}");
+            }
+        }
+    }
     let _ = c.kill();
     let _ = c.wait();
     let _ = std::fs::remove_dir_all(&d);
