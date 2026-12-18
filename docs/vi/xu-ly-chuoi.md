@@ -76,6 +76,8 @@ dong2""")
 
 Lưu ý: `p"..."` không diễn giải escape nhưng vẫn thực hiện nội suy; `b"..."` chỉ chấp nhận byte trong khoảng `0x00..0x7F` và escape `\xNN`.
 
+Khi chuỗi đến từ biến/biểu thức, chuyển tường minh sang `path` bằng `path(s)` (ví dụ `path("a/b")`); hàm chỉ nhận `str` (sai kiểu báo `VS0412`, sai số đối số báo `VS0401`) và tương đương literal `p"..."` — kể cả `p"…{expr}…"` có nội suy.
+
 ## Thao tác cắt, tìm, thay thế và tách
 
 ### Cắt, đảo và lặp

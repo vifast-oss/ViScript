@@ -53,6 +53,8 @@ pub(super) fn builtin_is_value(name: &str) -> bool {
             // **ST-380a**: ép kiểu lõi — đi chung `SIGS` để interp/VM cùng nhận diện.
             | "int"
             | "float"
+            // **ST-1292**: chuyển đổi tường minh `path(str) -> path` (VD-950).
+            | "path"
             | "Ok"
             | "Err"
             | "Some"

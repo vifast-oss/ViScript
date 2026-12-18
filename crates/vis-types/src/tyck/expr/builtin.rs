@@ -522,6 +522,31 @@ impl<'a> Checker<'a> {
                 }
                 Some(Type::Str)
             }
+            // **ST-1292 (VD-950, 0.12-1)**: chuyển đổi tường minh `path(str) -> path` theo
+            // thiết kế §3.5 — chỉ nhận `str`; sai kiểu `VS0412`, sai arity `VS0401`.
+            // `p"..."` vẫn là literal `path`; `path(...)` dùng khi chuỗi đến từ biểu thức.
+            "path" => {
+                if !arity(1) {
+                    self.diag_mau(
+                        ARG_COUNT,
+                        "t0234",
+                        span,
+                        &[(name).to_string(), (args.len()).to_string()],
+                    );
+                } else if let Some(t) = tys.first() {
+                    if !matches!(t, Type::Str | Type::Error) {
+                        let shown = self.show(t);
+                        self.diag_msg(
+                            MISMATCH,
+                            format!("`path` chỉ nhận `str`, được `{shown}`"),
+                            span,
+                            vis_diag::MsgId::TypeMismatch,
+                            vec![String::new(), "str".to_string(), shown],
+                        );
+                    }
+                }
+                Some(Type::Path)
+            }
             // **ST-380a** — ép kiểu lõi `int(x)`/`float(x)`: nhận `int`/`float`/`bool`.
             // `str` bị **từ chối tĩnh** (`VS0412`) — đã có `str.parse_int`/`str.parse_float`
             // trả `int?`/`float?` (VD-270) nên không cần trap ngầm ở runtime.

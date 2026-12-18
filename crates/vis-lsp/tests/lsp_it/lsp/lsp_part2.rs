@@ -348,11 +348,12 @@ fn lsp_completion_sau_cham_kieu_khong_ho_tro() {
 /// (d) biến **không rõ kiểu** (`foo()` chưa biết) ⇒ fallback **toàn bộ** như cũ (54 mục — VD-267 + ST-409b + ST-412b thêm `stream`).
 /// **VD-584**: thu hồi theo câu lệnh giữ được `FnDecl` f dù `q.` hỏng ⇒ fallback thêm
 /// tên hàm khai báo `f` (55 mục) — hành vi đúng hơn trước (cả tệp hỏng thì mất mọi khai báo).
+/// **ST-1292**: thêm builtin `path` ⇒ fallback **56 mục**.
 #[test]
 fn lsp_completion_sau_cham_khong_ro_kieu_fallback() {
     let text = "fn f():\n    let q = foo()\n    q.\n";
     let ds = goi_y(text, 2, 6);
-    assert_eq!(ds.len(), 55, "fallback 55 mục: {:?}", ds.len());
+    assert_eq!(ds.len(), 56, "fallback 56 mục: {:?}", ds.len());
     assert!(
         ds.iter().any(|(l, _, _)| l == "f"),
         "tên hàm khai báo phải có mặt"

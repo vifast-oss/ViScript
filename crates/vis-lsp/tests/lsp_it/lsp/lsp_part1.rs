@@ -529,10 +529,11 @@ pub(crate) fn lsp_completion_tien_to_le() {
     );
 }
 
-/// Ca 18 — sau `.` (tiền tố rỗng) ⇒ **toàn bộ** danh sách (chọn "tất cả", không `[]`): **53** mục
-/// = **14** builtin ([`vis_types::BUILTIN_VALUE_NAMES`], gồm `int`/`float` từ ST-409b) + 40 keyword
-/// − 1 trùng (`ref`), cap 200. Lý do: LSP client tự lọc tiếp; rỗng thì không có gì để gợi ý sau `.`.
-/// **VD-267**: +`panic`; **ST-409b** +`int`/`float` ⇒ 53 (trước: 51).
+/// Ca 18 — sau `.` (tiền tố rỗng) ⇒ **toàn bộ** danh sách (chọn "tất cả", không `[]`): **55** mục
+/// = **16** builtin ([`vis_types::BUILTIN_VALUE_NAMES`], gồm `int`/`float` từ ST-409b, `stream`,
+/// `path` từ ST-1292) + 40 keyword − 1 trùng (`ref`), cap 200. Lý do: LSP client tự lọc tiếp; rỗng
+/// thì không có gì để gợi ý sau `.`. **VD-267**: +`panic`; **ST-409b** +`int`/`float`;
+/// **ST-1292**: +`path` (16 builtin + 40 keyword − `ref` = 55).
 #[test]
 pub(crate) fn lsp_completion_sau_cham() {
     let vao = format!(
@@ -565,8 +566,8 @@ pub(crate) fn lsp_completion_sau_cham() {
         .collect();
     assert_eq!(
         labels.len(),
-        54,
-        "15 builtin + 40 keyword − ref: {labels:?}"
+        55,
+        "16 builtin + 40 keyword − ref: {labels:?}"
     );
     assert!(labels.contains(&"print".to_string()));
     assert!(labels.contains(&"let".to_string()));

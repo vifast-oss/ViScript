@@ -130,6 +130,17 @@ const BUILTIN: &[(&str, &str)] = &[
     ("str(1, 2)", "!VS0401"),
     // kỳ vọng: !VS0412 — `len` không nhận `int`
     ("len(1)", "!VS0412"),
+    // **ST-1292**: `path(str) -> path` tường minh; sai kiểu/arity báo đúng mã.
+    // kỳ vọng: ok(path)
+    ("path(\"a/b\")", "ok(path)"),
+    // kỳ vọng: !VS0412 — `path` chỉ nhận `str`
+    ("path(1)", "!VS0412"),
+    // kỳ vọng: !VS0412 — `path` không nhận `path`
+    ("path(p\"a\")", "!VS0412"),
+    // kỳ vọng: !VS0401 — thiếu đối số
+    ("path()", "!VS0401"),
+    // kỳ vọng: !VS0401 — thừa đối số
+    ("path(\"a\", \"b\")", "!VS0401"),
 ];
 
 /// (4) Gán `Field`/`Index`: bản ghi bất biến, `let` bất biến — §3.2/§4.1.

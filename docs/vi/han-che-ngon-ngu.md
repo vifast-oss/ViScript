@@ -96,19 +96,26 @@ fn main():
 Gợi ý: dùng chuỗi thô `r"""..."""` cho JSON/đường dẫn Windows; dùng `{{`/`}}` khi cần
 in ngoặc nhọn trong chuỗi có nội suy.
 
-## 4. `path(x)` — hiện trạng `v0.11.0`, dự kiến `v0.12.0`
+## 4. `path(x)` — chuyển đổi tường minh (từ `v0.12.0`)
 
-Tại `v0.11.0`, `std/path` cung cấp hàm trên chuỗi (`path.join`, `path.dirname`, ...), **chưa** có
-constructor `path("a/b")`; câu gọi dạng đó bị chặn sớm bằng `VS0301` (ghi chú: tài liệu đang lệch
-nhau giữa `VS0301` và `VS0501`). Theo `VD-950`, `path(str) -> path` **dự kiến triển khai ở `v0.12.0`**
-(`ST-1292`). Trước mốc đó, vẫn dùng workaround dưới đây:
+Từ `v0.12.0` (`ST-1292`/`VD-950`), `path(str) -> path` là chuyển đổi tường minh theo thiết kế
+§3.5, bổ sung cho literal `p"..."`:
+
+- `path("a/b")` hoặc `path(bien)` nhận `str` và trả `path`; tương đương `p"..."` (kể cả
+  `p"…{expr}…"` có nội suy — vẫn là `path`).
+- Không có chuyển ngầm `str → path` (kể cả tham số mặc định); sai kiểu báo `VS0412`, sai số đối
+  số báo `VS0401`.
+- `path` là tên dựng sẵn, dùng được như giá trị (ví dụ `xs.map(path)`); `use std/path` vẫn dùng
+  `path.join`, `path.basename`, ... bình thường (các hàm `std/path` vẫn nhận `str`).
 
 ```python
 use std/path
 
 fn main():
+    let s = "a/b"
+    print(path(s))
+    print(path("a/b"))
     print(path.join("a", "b"))
-    print(path.basename("a/b.txt"))
 ```
 
 ## 5. Số học: `%`, `//`, tràn, float

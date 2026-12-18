@@ -60,11 +60,12 @@ pub(crate) use than::{lower_nhom, lower_than, ThanCtx};
 /// **ST-409b (VD-475, ADR-014 #143)**: thêm `int`/`float` (ép kiểu lõi, Sóng 69) để Strict
 /// NamePolicy nhận diện như tên giá trị dựng sẵn ⇒ **14** tên.
 /// **ST-412b (ADR-014 Pha 3A)**: thêm `stream` (hàm dựng stream lười) ⇒ **15** tên.
+/// **ST-1292 (VD-950, 0.12-1)**: thêm `path` (chuyển đổi tường minh `path(str) -> path`) ⇒ **16** tên.
 /// Danh sách **khoá bằng test** (VD-44 #3: thêm/bớt phải qua Agent 0). `true`/`false` là
 /// **literal**; `none` đã **bỏ** (R2, `VS0203`).
-pub const BUILTIN_VALUE_NAMES: [&str; 15] = [
-    "print", "len", "str", "int", "float", "echo", "lines", "take", "Ok", "Err", "Some", "None",
-    "ref", "panic", "stream",
+pub const BUILTIN_VALUE_NAMES: [&str; 16] = [
+    "print", "len", "str", "int", "float", "path", "echo", "lines", "take", "Ok", "Err", "Some",
+    "None", "ref", "panic", "stream",
 ];
 
 mod options;

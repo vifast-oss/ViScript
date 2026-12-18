@@ -59,7 +59,24 @@ impl<'a> Lowerer<'a> {
             };
             if t.text.len() >= dau + cuoi {
                 let trong = &t.text[dau..t.text.len() - cuoi];
-                return self.chuoi_noi_suy(trong, dau, t.kind == Kind::Path, span);
+                let e = self.chuoi_noi_suy(trong, dau, t.kind == Kind::Path, span);
+                // **ST-1292 (VD-950)**: `p"…{expr}…"` là literal `path` có nội suy — hạ thành
+                // `path(<chuỗi nội suy>)` để giữ kiểu `path` nhất quán ở tyck + interp + VM
+                // mà không thêm opcode/VBC1. `builtin_sym` tránh gọi nhầm biến `path` cục bộ.
+                if t.kind == Kind::Path && !matches!(e, HExpr::Error { .. }) {
+                    let sym = self.builtin_sym("path");
+                    return HExpr::Call {
+                        callee: Box::new(HExpr::Var {
+                            name: "path".to_string(),
+                            sym,
+                            span,
+                        }),
+                        args: vec![e],
+                        named: Vec::new(),
+                        span,
+                    };
+                }
+                return e;
             }
         }
         // **ST-514 lát 2 (#227)**: expect `Float` ⇒ phát Float thật thay vì Int

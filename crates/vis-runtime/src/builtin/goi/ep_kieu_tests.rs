@@ -67,3 +67,26 @@ fn str_va_kieu_khac_bi_tu_choi_ro() {
     assert!(msg.contains("str.parse_float"), "{msg}");
     assert_eq!(err("int", Value::Unit).0, "VS0501");
 }
+
+/// **ST-1292** — `path(str) -> path` ở runtime: chỉ nhận `str`; sai kiểu/arity ⇒ `VS0501`.
+#[test]
+fn ep_path_str_va_phong_thu_runtime() {
+    let sp = Span::new(0, 0);
+    let ok = super::than::ep_path(&[Value::Str("a/b".into())], sp).expect("str phải thành path");
+    assert!(matches!(ok, Value::Path(p) if p == "a/b"));
+    let trap = |args: &[Value]| match super::than::ep_path(args, sp) {
+        Err(vis_core::trap::Abort::Trap(t)) => (t.code.short, t.msg),
+        other => panic!("trap mong đợi, được {other:?}"),
+    };
+    let (ma, msg) = trap(&[Value::Int(1)]);
+    assert_eq!(ma, "VS0501");
+    assert!(msg.contains("str"), "{msg}");
+    let (ma, msg) = trap(&[Value::Path("a".into())]);
+    assert_eq!(ma, "VS0501");
+    assert!(msg.contains("str"), "{msg}");
+    let (ma, msg) = trap(&[]);
+    assert_eq!(ma, "VS0501");
+    assert!(msg.contains("1 đối số"), "{msg}");
+    let (ma, _) = trap(&[Value::Str("a".into()), Value::Str("b".into())]);
+    assert_eq!(ma, "VS0501");
+}

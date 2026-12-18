@@ -98,6 +98,31 @@ pub(super) fn ep_kieu(name: &str, args: &[Value], span: Span) -> vis_core::trap:
     })
 }
 
+/// **ST-1292 (VD-950, 0.12-1)** — chuyển đổi tường minh `path(str) -> path`.
+/// Chỉ nhận `str`; interp/VM dùng chung để `path("a/b")` và `p"a{b}"` tạo `Value::Path`.
+pub(super) fn ep_path(args: &[Value], span: Span) -> vis_core::trap::R<Value> {
+    if args.len() != 1 {
+        return Err(trap_arity(
+            "path",
+            "1",
+            args.len(),
+            "`path` cần 1 đối số",
+            span,
+        ));
+    }
+    match &args[0] {
+        Value::Str(s) => Ok(Value::Path(s.clone())),
+        other => Err(trap_argtype(
+            "path",
+            1,
+            "str",
+            other.show(),
+            format!("`path` cần `str`, được `{}`", other.show()),
+            span,
+        )),
+    }
+}
+
 /// **ST-1242** — nhóm constructor `Some`/`None`/`Ok`/`Err` (tách khỏi `goi.rs` giữ trần dòng).
 pub(super) fn some_ok_err(name: &str, args: Vec<Value>, span: Span) -> vis_core::trap::R<Value> {
     match name {

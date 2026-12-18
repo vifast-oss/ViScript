@@ -341,6 +341,8 @@ pub fn call(
         }
         // **ST-380a** — ép kiểu lõi (tyck đã chặn `str`; runtime phòng thủ bytecode lạ).
         "int" | "float" => ep_kieu(name, &args, span),
+        // **ST-1292**: chuyển đổi tường minh `path(str) -> path` (runtime phòng thủ bytecode lạ).
+        "path" => ep_path(&args, span),
         // **ST-79 (VD-108)**: `assert(điều_kiện)` cho `test fn`; sai ⇒ trap `VS0501` để
         // `vis test` in `not ok` (không thêm mã mới — yêu cầu ST-79).
         "assert" => super::assert::assert_builtin(&args, span),

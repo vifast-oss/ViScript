@@ -547,6 +547,16 @@ impl<'a> Lowerer<'a> {
         None
     }
 
+    /// **ST-1292** — chỉ số ký hiệu **dựng sẵn** theo tên (khung 0), bỏ qua biến cục bộ che tên.
+    /// Dùng khi hạ sugar/literal cần gọi builtin nội bộ (vd `p"a{b}"` ⇒ `path("a{b}")`).
+    pub(crate) fn builtin_sym(&self, name: &str) -> Option<u32> {
+        self.symbols
+            .syms
+            .iter()
+            .position(|s| s.kind == SymKind::Builtin && s.name == name)
+            .map(|i| i as u32)
+    }
+
     /// Ký hiệu thứ `i` có nằm trong tầm nhìn của tệp đang hạ không.
     pub(crate) fn duoc_thay(&self, i: usize) -> bool {
         let m = match self.symbols.mod_of.get(i) {

@@ -538,8 +538,9 @@ type Email(str)            # newtype trong suốt; Email("a@b") / let Email(s) =
   `Some(Float)` tại `let`/gán/return. Biến `int`, `int? → float?`, `float?? = 1` và biểu thức
   không-phải-literal vẫn bị chối `VS0412`.
 - `str(x)` = `x.show()`; in dùng `Show`. Hàm chuyển đổi tường minh `int(x)` và `float(x)` hỗ trợ
-  `int`/`float`/`bool` (chuyển từ `str` dùng `str.parse_int`/`str.parse_float`); `path(x)` **chưa**
-  có trong `v0.2.0` (xem §12).
+  `int`/`float`/`bool` (chuyển từ `str` dùng `str.parse_int`/`str.parse_float`); `path(x)` chuyển
+  tường minh `str -> path` — chỉ nhận `str`, sai kiểu `VS0412`, sai arity `VS0401`, tương đương
+  literal `p"..."` kể cả khi `p"..."` có nội suy (`ST-1292`/`VD-950`).
 - `str` không có `s[i]`; dùng `.chars()`, `.byte_len()`, `.char_at(i)`, `.split(...)` (các hàm
   hiện có trong API `std/str`).
 
@@ -1393,9 +1394,9 @@ Bản này **không** thay thế:
 
 Mục này **không** mô tả tính năng như đã có. Đây là các hạng mục thiết kế **chưa** được triển khai
 tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **rà soát lại tại mốc `v0.4.0`
-(2026-12-11) và mốc chuẩn bị `v0.5.0` (2026-12-13)**: hai ứng viên lệch tiềm năng đã kiểm và khớp đặc tả — `path(x)` đúng là chưa hỗ trợ
-(`VS0501` khi đã `use std/path`); literal `150` là `int`, không phải `percent` (percent cần dạng
-`150pct`), và tràn biểu diễn lúc chạy báo `VS0507` (exit `101`). Cột trạng thái dưới đây giữ mốc
+(2026-12-11) và mốc chuẩn bị `v0.5.0` (2026-12-13)**: các ứng viên lệch tiềm năng đã kiểm và khớp đặc tả — literal `150` là `int`, không phải `percent` (percent cần dạng
+`150pct`), và tràn biểu diễn lúc chạy báo `VS0507` (exit `101`); `path(x)` đã được triển khai ở
+`v0.12.0` (`ST-1292`/`VD-950`) nên không còn trong bảng chưa hỗ trợ. Cột trạng thái dưới đây giữ mốc
 `v0.1.0` gốc; các hàng đã có ở `v0.4.0`/`v0.5.0` được ghi rõ trong cột ghi chú; các hàng cập nhật
 theo kế hoạch `v0.12.0` được ghi rõ `VD-950`.
 
@@ -1407,7 +1408,7 @@ theo kế hoạch `v0.12.0` được ghi rõ `VD-950`.
 | `scope` structured concurrency | **Đã có** (ST-844b/b2): join con khi ra khối, huỷ anh em khi `return`/`break`/trap, đúng ở `--workers > 1` | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; chưa có cú pháp `select` tổng quát — **không ưu tiên trong `0.12.0`; chỉ mở khi có nhu cầu/VD thực tế** (`VD-950`) |
 | `spawn` closure/lambda inline | **Đã có** (ST-844c/c2): `spawn f(…)`, `spawn (fn…)(…)`, `spawn obj.m(…)`; `--tên` cho closure; capture chỉ đọc `VS0413`; `VS0508` khi `--workers > 1` | `spawn f` không gọi vẫn là lỗi cú pháp/kiểu |
 | `async` trait method | **Đã có** (ST-845/845b): khai báo `async` trong trait + `await` trên `dyn`; `spawn d.m()` | `async` chỉ hỗ trợ trên `fn`/method, không trên biến |
-| `path(x)` | Hiện chưa có; `VS0501` “chưa hỗ trợ” (tài liệu lệch nhau giữa `VS0301`/`VS0501`) | **Dự kiến triển khai trong `v0.12.0` (`ST-1292`/`VD-950`)** thành `path(str) -> path` tường minh; `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`) đã có; chuỗi sang số dùng `str.parse_int`/`str.parse_float` |
+| `path(x)` | **Đã có** (`ST-1292`/`VD-950`, `0.12-1`): `path(str) -> path` tường minh | Chỉ nhận `str` (sai kiểu `VS0412`, sai arity `VS0401`); tương đương literal `p"..."`, kể cả `p"…{expr}…"` có nội suy. `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`) đã có; chuỗi sang số dùng `str.parse_int`/`str.parse_float` |
 | `std/text`, `std/coll`, `std/stream`, `std/fmt`, `std/testing`, `std/sync`, `std/shell` | Không có; `VS0705` | **Không ưu tiên trong `0.12.0`; chỉ mở khi có nhu cầu/VD thực tế** (`VD-950`). `test fn` là cú pháp lõi; `stream[T]` dùng phương thức nội tại, không phải module `std/stream` |
 | `std/fs`/`std/path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh và chú thích `cap` |
 | `from json`, `save`, `walk` trong pipeline | Chưa có như lệnh shell | Chỉ `to json` là sugar; còn lại gọi `std.*` |

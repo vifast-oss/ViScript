@@ -16,6 +16,8 @@ pub(crate) fn value_builtin(ten: &str) -> Option<Value> {
         // interp để `print(int)`/`print(float)` không lệch engine.
         "int" => Some(Value::Builtin("int")),
         "float" => Some(Value::Builtin("float")),
+        // **ST-1292**: `path` là tên dựng sẵn dùng được như giá trị ở cả interp và VM.
+        "path" => Some(Value::Builtin("path")),
         "echo" => Some(Value::Builtin("echo")),
         "lines" => Some(Value::Builtin("lines")),
         "take" => Some(Value::Builtin("take")),

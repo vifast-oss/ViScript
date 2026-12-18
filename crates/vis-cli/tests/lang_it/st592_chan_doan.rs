@@ -45,16 +45,18 @@ fn chay(tag: &str, src: &str, mode: &[&str]) -> (i32, String, String) {
 }
 
 #[test]
-fn path_goi_nhu_ham_bi_bat_som() {
-    let src = "use std/path\nfn main():\n    print(path(\"a/b\"))\n";
-    let (c, o, e) = chay("path-bad", src, &["check"]);
+fn module_goi_nhu_ham_bi_bat_som() {
+    // **ST-1292**: `path` nay là builtin chuyển đổi `path(str) -> path`, nên ca chẩn đoán
+    // "module std gọi như hàm" chuyển sang module khác (`fs`); `path("a/b")` chạy thật.
+    let src = "use std/fs\nfn main():\n    print(fs(\"a/b\"))\n";
+    let (c, o, e) = chay("module-bad", src, &["check"]);
     assert_eq!(c, 1, "phải là TAP not ok: {o} {e}");
     assert!(o.contains("VS0301"), "cần VS0301: {o}");
     assert!(
         o.contains("không phải hàm"),
         "cần gợi ý module-không-phải-hàm: {o}"
     );
-    assert!(o.contains("path.<tên>"), "cần chỉ cách gọi: {o}");
+    assert!(o.contains("fs.<tên>"), "cần chỉ cách gọi: {o}");
 }
 
 #[test]

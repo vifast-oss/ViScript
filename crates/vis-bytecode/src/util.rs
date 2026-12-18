@@ -50,6 +50,8 @@ pub fn la_builtin(name: &str) -> bool {
             // của VM khớp interp, và gọi thẳng `CallBuiltin` thay vì `CallValue`.
             | "int"
             | "float"
+            // **ST-1292**: `path(str) -> path` — builtin thật ở cả interp và VM (`CallBuiltin`).
+            | "path"
             | "echo"
             | "lines"
             | "take"
