@@ -97,7 +97,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-12` (`VD-961`, 2026-12-18/19→10:00 JST 2026-12-19)**: `ST-1321` `vis doc --std --methods` xuất 85 phương thức lõi DONE (`9b9381caa`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `56d970129`: `gate --fast` PASS, `vis-diff 100k lech=0` (82.4s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-13` (`VD-962`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1322` `vis doc --std --methods --module <receiver>` lọc receiver DONE (`c648c6b71`), `ST-1323` LSP `workspace/symbol` query không phân biệt hoa/thường + nhiều từ AND DONE (`b4c1e4b38`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-13` (`VD-962`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1322` `vis doc --std --methods --module <receiver>` lọc receiver DONE (`c648c6b71`), `ST-1323` LSP `workspace/symbol` query không phân biệt hoa/thường + nhiều từ AND DONE (`b4c1e4b38`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `b371d26d1`: `gate --fast` PASS, `vis-diff 100k lech=0` (84.0s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` 10/10 vòng PASS (842s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
