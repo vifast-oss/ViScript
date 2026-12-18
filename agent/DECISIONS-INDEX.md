@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-939`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-941`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **928** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **930** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -942,3 +942,5 @@
 | VD-937 | A0 (phiên chính theo uỷ quyền chủ dự án 2026-12-18): tự phê duyệt bàn giao 2026-12-18, sửa SPEC và mở đường `0.10.0` | đã chốt | 13126 |
 | VD-938 | Agent 2 chốt sóng `0.10-7`: vá nốt 8 finding tooling còn lại theo Q3-A (`VD-937`) (2026-12-18) | đã chốt | 13156 |
 | VD-939 | Phát hành `v0.10.0`: vá audit runtime/http, vá finding 3-OS Pre-Freeze, tag local và push theo uỷ quyền chủ dự án (2026-12-18) | đã chốt | 13179 |
+| VD-940 | Mở Sóng 0.11.0: dọn tài liệu, tổ chức đa ngôn ngữ ưu tiên tiếng Anh, tối ưu kiến trúc web và loại bỏ thành phần trùng lặp (Agent 0/2, 2026-12-18) | đã chốt | 13229 |
+| VD-941 | Phát hành `v0.11.0`: dọn tài liệu đa ngôn ngữ ưu tiên tiếng Anh, tối ưu web và đồng bộ phổ phát hành (Agent 0/2, 2026-12-18) | đã chốt | 13260 |

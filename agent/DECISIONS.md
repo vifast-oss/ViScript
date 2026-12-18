@@ -13226,3 +13226,51 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   `refs/tags/v0.10.0` lên `origin` theo uỷ quyền `AGENTS.md` §3 (log `/home/ps/vislogs/push-v010.log`);
   không force/retag; QUEUE 1671 hàng (cuối `ST-1273`), DECISIONS 928 mục, báo cáo `R197`.
 
+### VD-940 — Mở Sóng 0.11.0: dọn tài liệu, tổ chức đa ngôn ngữ ưu tiên tiếng Anh, tối ưu kiến trúc web và loại bỏ thành phần trùng lặp (Agent 0/2, 2026-12-18)
+
+- **Bối cảnh**: `v0.10.0` đã phát hành và đẩy theo uỷ quyền `AGENTS.md` §3; chủ dự án yêu cầu chuẩn bị
+  bản phát hành `0.11.0` tập trung vào chất lượng tài liệu, tổ chức đa ngôn ngữ theo hướng ưu tiên
+  tiếng Anh, tối ưu kiến trúc web và xoá thành phần dư thừa, không mở tính năng ngôn ngữ mới.
+- **Quyết định A0 (phạm vi `0.11-0`, `ST-1274`..`ST-1279`)**:
+  1. **English-first**: `README.md` gốc là bản tiếng Anh, bản tiếng Việt là `README.vi.md` (bỏ
+     `README.en.md` trùng lặp). `docs/README.md` là mục lục tiếng Anh; 4 tài liệu lõi tiếng Anh
+     (`getting-started`, `cli`, `tour`, `stdlib-overview`) lên thẳng `docs/`; bản dịch gom vào
+     `docs/vi/`, `docs/ja/`, `docs/zh/`, `docs/ko/`; bỏ `docs/en/`. Bản tiếng Việt dài dạng legacy
+     giữ nguyên tên tệp trong `docs/`, liên kết được viết lại.
+  2. **Website**: `/` phục vụ English, `/vi/` phục vụ tiếng Việt, `/ja/`, `/zh/`, `/ko/` giữ nguyên;
+     `/en/...` chuyển hướng 301 về gốc. Thứ tự đoán ngôn ngữ giữ nguyên (cookie > IP > trình duyệt),
+     mặc định cuối đổi `vi` → `en`; chỉ trang mặc định tự chuyển theo IP/trình duyệt, URL ngôn ngữ
+     tường minh không bị chuyển.
+  3. **Tối ưu kiến trúc web**: bỏ pipeline Markdown runtime trùng lặp (`lib/markdown.vis`,
+     `lib/content.vis`, `markdown-smoke.vis`, `static/content/<lang>/guide/*.md`) vì HTML tĩnh đã
+     chứa đủ nội dung; SSR chỉ còn chèn code bài học + JSON-LD + i18n. `test/web-sync-check.py`
+     kiểm trực tiếp HTML 5 ngữ (meta, thứ tự bài học, liên kết nội bộ, reference API).
+  4. **Bất biến**: không đổi `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`,
+     `VIS_PLUGIN_ABI_V2 = 2`, `LOCK_PHIEN_BAN = 4`, `Value` 32B, 0 `unsafe`, 0 dep Cargo mới,
+     không `vis migrate`; giữ mặc định chẩn đoán compiler `vi` cho tương thích 0.x; cache bytecode
+     đổi nhãn `PHIEN_BAN` tự vô hiệu.
+  5. **Cổng**: `./vis-dev gate --fast`, `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`), clippy
+     workspace all-targets `-D warnings`, `bin/vis-targets`, WASI smoke, `bin/vis-web-build --apply`,
+     `python3 test/web-sync-check.py`, `bin/vis-docs-check`, `bin/vis-state-check`, `report-check`.
+  6. **Phát hành**: bump `0.11.0`, viết `docs/nang-cap-0.10-len-0.11.md`, tag annotated local
+     `v0.11.0`, báo cáo `R198`; không retag `v0.1.0..v0.10.0`.
+- **Miễn subagent**: tài liệu/kiến trúc web cơ học thuộc diện miễn trừ `VD-511` (không có thay đổi
+  ngữ nghĩa compiler/runtime/VM).
+
+### VD-941 — Phát hành `v0.11.0`: dọn tài liệu đa ngôn ngữ ưu tiên tiếng Anh, tối ưu web và đồng bộ phổ phát hành (Agent 0/2, 2026-12-18)
+
+- **Căn cứ**: `VD-940`; thực thi `ST-1274`..`ST-1279` trên nhánh
+  `plan/st1274-0.11.0-docs-en-cleanup`.
+- **Thay đổi**:
+  - `[ST-00]` `b4d3c078`: README/docs chuyển sang English-first (`README.vi.md`, `docs/README.md`,
+    `docs/vi|ja|zh|ko`, bỏ `README.en.md` + `docs/en`), cập nhật toàn bộ liên kết và phiên bản
+    `0.11.0`, thêm `docs/nang-cap-0.10-len-0.11.md`, đồng bộ `CHANGELOG`/`COMPATIBILITY`/`SPEC`.
+  - `[ST-1274]` `07d749fa`: website English-first (`/` English, `/vi/` tiếng Việt, chuyển hướng
+    `/en/...`), bỏ pipeline Markdown runtime trùng lặp (`markdown.vis`, `content.vis`,
+    `markdown-smoke.vis`, 15 tệp `content/<lang>/guide/*.md`), `ssr.vis` gọn còn code + JSON-LD +
+    i18n; cập nhật `lang-detect.js`/`tools/lang-detect.vis`, server `i18n/util/tracking/ssr/main`,
+    `vis-web-build`, `web-sync-check`, deploy check magic wasm, bump `0.11.0` +
+    `PHIEN_BAN = 0.11.0+v011-2026-12-18-0.11-docs-en-cleanup`, ghim khoá cache mới
+    `37b605fd…`, cập nhật fixture `0.10.0` → `0.11.0`.
+- **Kiểm chứng**: xem `agent/reports/R198-viscript.md` và journal
+  `agent/JOURNAL/2026-12-18-v0.11.0-release.md`; tag annotated local `v0.11.0`; không retag bản cũ.

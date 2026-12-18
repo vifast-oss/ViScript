@@ -193,6 +193,25 @@ thích `0.7` được phép (chỉ có thể có `vis migrate --from 0.7` tạm 
 
 ---
 
+
+## 4e. Kế hoạch thực thi hậu `v0.10.0` — đích `v0.11.0` (`VD-940`, A0/A2 2026-12-18)
+
+> Chủ dự án giao vai trò A0 + A2: dọn dẹp tài liệu, tổ chức lại tài liệu đa ngôn ngữ theo hướng **ưu
+> tiên tiếng Anh**, tối ưu kiến trúc web và loại bỏ thành phần dư thừa để tạo bản phát hành `0.11.0`.
+> Bất biến: không đổi `API-STD 461/29`, `API-CODES 59`, `VBC1 VERSION=2`, `LOCK_PHIEN_BAN=4`,
+> `Value 32B`, 0 `unsafe`, 0 dep Cargo mới, không `vis migrate`, không retag `v0.1.0..v0.10.0`.
+
+| Pha / Task | Nội dung | Cổng chốt |
+|---|---|---|
+| **ST-1274** Web English-first | `/` English, `/vi/` tiếng Việt, `/ja/`,`/zh/`,`/ko/` giữ; `/en/...` → 301 gốc; canonical/hreflang/og:url/sitemap/nav/lang-detect mặc định `en`; server `i18n/util/tracking/ssr/main`; deploy check magic wasm | `vis test web/server/lib`; `bin/vis-web-build --apply`; `web-sync-check` |
+| **ST-1275** Bỏ thành phần trùng lặp web | Xoá `lib/markdown.vis`, `lib/content.vis`, `markdown-smoke.vis`, 15 tệp `static/content/<lang>/guide/*.md`; `ssr.vis` chỉ chèn code + JSON-LD + i18n; web-sync kiểm trực tiếp HTML tĩnh | 11/11 test web server; web-build; web-sync |
+| **ST-1276** Tài liệu English-first | `README.md` English + `README.vi.md`, bỏ `README.en.md`; `docs/README.md` English; bộ lõi lên `docs/`; bản dịch vào `docs/{vi,ja,zh,ko}`; bỏ `docs/en`; viết lại liên kết/checker/fixtures | `docs-check`; `readme-examples`; `doc-examples` (48 khối) |
+| **ST-1277** Bump `0.11.0` | Workspace/lock, wasm, VS Code, `web/server/vis.toml`; `PHIEN_BAN = 0.11.0+v011-2026-12-18-0.11-docs-en-cleanup`; ghim khoá cache mới; test phiên bản | `cargo test -p vis-loader --lib cache`; `st289_version`; `version_workspace` |
+| **ST-1278** Đồng bộ phát hành | `CHANGELOG`, `COMPATIBILITY` §1/§4.4, `SPEC`, `VISUP`, README/docs/web/VS Code; `docs/nang-cap-0.10-len-0.11.md`; state-check anchors | `state-check`; `docs-check`; `web-sync` |
+| **ST-1279** Pre-Freeze & tag | Gate local (`gate --fast`, `vis-diff 100k`, clippy, `vis-targets`, WASI, web-build), tag annotated local `v0.11.0`, `R198` + journal | Cổng xanh trên cây cuối; báo cáo `R198` |
+
+---
+
 ## 5. Nhắc việc vận hành cho Agent 2
 
 - **Luôn truyền `</dev/null`** cho `./vis-dev check`, `./vis-dev gate --fast`, `test/examples-smoke.sh`.
