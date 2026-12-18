@@ -13274,3 +13274,40 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
     `37b605fd…`, cập nhật fixture `0.10.0` → `0.11.0`.
 - **Kiểm chứng**: xem `agent/reports/R198-viscript.md` và journal
   `agent/JOURNAL/2026-12-18-v0.11.0-release.md`; tag annotated local `v0.11.0`; không retag bản cũ.
+
+### VD-942 — Điều chỉnh chiến lược `0.11.0`: tiếng Việt là chuẩn, giữ đủ 5 ngữ, cấu trúc docs/vi|en|ja|zh|ko + archive (Agent 0/2, 2026-12-18)
+
+- **Bối cảnh**: chủ dự án rà soát bản `0.11.0` đầu tiên (English-first) và chốt: code/tài liệu/đội ngũ
+  hiện đều tiếng Việt nên **ưu tiên tiếng Việt**, nhưng **vẫn giữ tiếng Nhật, Trung, Hàn**; đồng ý
+  cấu trúc lại tài liệu cho gọn và giữ các tối ưu kiến trúc web.
+- **Quyết định A0 (phạm vi `0.11-1`, `ST-1280`..`ST-1283`)**:
+  1. **Ngôn ngữ**: tiếng Việt là ngôn ngữ gốc/chuẩn (`README.md`, `docs/README.md`, `docs/vi/`,
+     code/comment/test nội bộ giữ tiếng Việt); tiếng Anh là bản dịch lõi (`README.en.md`,
+     `docs/en/`); tiếng Nhật/Trung/Hàn tiếp tục duy trì (`README.ja|zh|ko`, `docs/ja|zh|ko`).
+  2. **Cấu trúc docs**: `docs/README.md` mục lục Việt; toàn bộ hướng dẫn Việt vào `docs/vi/`; bộ lõi
+     4 tài liệu mỗi ngữ ở `docs/en/`, `docs/ja/`, `docs/zh/`, `docs/ko/`; đặc tả chuẩn tắc/ADR ở gốc
+     `docs/`; tài liệu lịch sử (nâng cấp cũ, runbook phát hành cũ, launch) vào `docs/archive/`.
+  3. **Website**: `/` là tiếng Việt; `/en/`, `/ja/`, `/zh/`, `/ko/` là 5 bản dịch; đoán ngôn ngữ
+     cookie > IP > trình duyệt, mặc định cuối `vi`; giữ deploy check magic wasm nhị phân.
+  4. **Giữ tối ưu kiến trúc**: bỏ pipeline Markdown runtime trùng lặp (`lib/markdown.vis`,
+     `lib/content.vis`, `markdown-smoke.vis`, 15 tệp `content/<lang>/guide/*.md`); SSR chỉ chèn code
+     + JSON-LD + i18n; `web-sync-check` kiểm trực tiếp HTML 5 ngữ; `doc-examples` quét `docs/vi/`
+     (37 khối) và bỏ 11 fixture mới của bản English-first.
+  5. **Phát hành**: giữ `0.11.0`; tag annotated local `v0.11.0` được dời sang commit cuối (chưa
+     push remote nên không vi phạm bất biến không retag `v0.1.0..v0.10.0`); báo cáo `R199`.
+- **Miễn subagent**: `VD-511` (tái cấu trúc tài liệu/web thuần cơ học, không đổi ngữ nghĩa compiler/runtime).
+
+### VD-943 — Phát hành `v0.11.0` (bản cuối): tài liệu tiếng Việt là chuẩn, giữ đủ 5 ngữ, tối ưu web (Agent 0/2, 2026-12-18)
+
+- **Căn cứ**: `VD-942`; thực thi `ST-1280`..`ST-1283` trên nhánh `plan/v011-vi-first-5lang`.
+- **Thay đổi**:
+  - `[ST-1281]` `17a5d5d9`: `README.md` trở lại tiếng Việt, `README.en.md` tiếng Anh, giữ
+    `README.ja/zh/ko`; `docs/README.md` mục lục Việt; hướng dẫn Việt vào `docs/vi/`; bộ lõi Anh vào
+    `docs/en/`; giữ `docs/ja/zh/ko`; lịch sử vào `docs/archive/`; viết lại
+    `docs/vi/nang-cap-0.10-len-0.11.md`, `CHANGELOG`/`COMPATIBILITY`/`SPEC`/`VISUP`/liên kết.
+  - `[ST-1280]` `504e63aeb`: khôi phục website mặc định tiếng Việt 5 ngữ (`/`, `/en/`, `/ja/`,
+    `/zh/`, `/ko/`), giữ bản vá bỏ pipeline Markdown trùng lặp + `ssr.vis` gọn + `web-sync-check`
+    HTML tĩnh + deploy check magic wasm; cập nhật `state-check`/`doc-examples` (37 khối, quét
+    `docs/vi/`)/`readme-examples`/`getting_started`/`st1247` fixture.
+- **Kiểm chứng**: xem `agent/reports/R199-viscript.md` và journal `2026-12-18-v0.11.0-release.md`;
+  tag annotated local `v0.11.0` trỏ commit cuối; không push remote (chưa chạy 3-OS/soak/fuzz dài).

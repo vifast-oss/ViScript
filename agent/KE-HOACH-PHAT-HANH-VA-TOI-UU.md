@@ -196,6 +196,8 @@ thích `0.7` được phép (chỉ có thể có `vis migrate --from 0.7` tạm 
 
 ## 4e. Kế hoạch thực thi hậu `v0.10.0` — đích `v0.11.0` (`VD-940`, A0/A2 2026-12-18)
 
+> **Cập nhật `VD-942`/`VD-943` (2026-12-18)**: chủ dự án chốt **tiếng Việt là chuẩn, giữ đủ 5 ngữ** (Anh/Nhật/Trung/Hàn) — triển khai lại theo `ST-1280`..`ST-1283`: tài liệu tổ chức `docs/vi|en|ja|zh|ko` + `docs/archive`, website `/` tiếng Việt; giữ bỏ pipeline Markdown trùng lặp; chi tiết ở `VD-942`/`R199`.
+
 > Chủ dự án giao vai trò A0 + A2: dọn dẹp tài liệu, tổ chức lại tài liệu đa ngôn ngữ theo hướng **ưu
 > tiên tiếng Anh**, tối ưu kiến trúc web và loại bỏ thành phần dư thừa để tạo bản phát hành `0.11.0`.
 > Bất biến: không đổi `API-STD 461/29`, `API-CODES 59`, `VBC1 VERSION=2`, `LOCK_PHIEN_BAN=4`,

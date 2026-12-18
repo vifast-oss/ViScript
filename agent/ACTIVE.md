@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-941` · **`v0.11.0` ĐÃ PHÁT HÀNH (2026-12-18, tag annotated local `v0.11.0`; bản trước `v0.10.0`) · `main` mốc phát hành (`ST-1274` + `ST-00`, `VD-941`) · ĐÍCH: `1.0.0` · Sóng 0.11-0 DONE (`ST-1274`..`ST-1279`, `R198`) · API-STD 461/29 module · `1677` QUEUE (cuối `ST-1279` DONE, hoàn tất gần nhất `ST-1279` DONE) · cổng `VD-289` phát triển kiến trúc**)
+# Trạng thái hiện hành ViScript (`VD-943` · **`v0.11.0` ĐÃ PHÁT HÀNH (2026-12-18, tag annotated local `v0.11.0`; bản trước `v0.10.0`) · `main` mốc phát hành (`ST-1280`..`ST-1283` + `ST-00`, `VD-943`) · ĐÍCH: `1.0.0` · Sóng 0.11-0/0.11-1 DONE (`ST-1274`..`ST-1283`, `R198`/`R199`) · API-STD 461/29 module · `1681` QUEUE (cuối `ST-1283` DONE, hoàn tất gần nhất `ST-1283` DONE) · cổng `VD-289` phát triển kiến trúc**)
 
 > **Tệp khởi động chuẩn (`AGENTS.md` §5.4)**: Chỉ nạp tệp này + [`KE-HOACH-PHAT-HANH-VA-TOI-UU.md`](KE-HOACH-PHAT-HANH-VA-TOI-UU.md) + phần đuôi liên quan của `QUEUE.md`/`DECISIONS.md` (không đọc cả tệp > 350 KB).
 > **Nguồn HEAD (`VD-419` §2.3)**: Không gõ hash `HEAD` cứng; dùng `git rev-parse --short HEAD`.
@@ -43,7 +43,7 @@
 | **`plan/web-redesign`** | đã ghép & **xoá** (local + `origin`) | **DONE** | Bản redesign đã deploy lại lên `jp` và nghiệm thu trực tiếp đạt. |
 | **`plan/st309-qa`** | `623f3ba5` | **ĐÃ XOÁ** (local + `origin`) theo chỉ đạo chủ dự án 2026-12-11 | Journal bằng chứng #195 giữ nguyên trên `main` (`agent/JOURNAL/st309-qa.md`, tracked từ `979d28e1`); 4 probe QA một lần không giữ. |
 
-- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 883 dòng (`crates/vis-up/src/self_cmd.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 48`, `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `SO-NO = 0/246/0/5/1 = 252`.
+- **Kiến trúc & Chất lượng kho**: **24/24 workspace crate**, **5 tầng DAG** ⚠, **0 `unsafe`** (R2), **0 dep Cargo ngoài mới**, **`size_of::<Value>() == 32`**, **`R8 = 37/40`**, **max `src/` 883 dòng (`crates/vis-up/src/self_cmd.rs`)** (R1 cứng 1500), `BLOCK_COUNT = 37`, `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `SO-NO = 0/246/0/5/1 = 252`.
 - **Khoá cache**: `0.10.0+v010-2026-12-18-0.10-conformance-safety`; cache v3 (`vifast-vis-cache-v3`), cache cũ tự vô hiệu (khoá 0.9.0 `c54a53a4…` và 0.8.0 `d11ebfe4…` ghim `assert_ne` ở `crates/vis-loader/src/cache.rs`).
 
 ## 2. ST-514 đã đóng (`VD-599` — dyn ↔ trait dispatch; `VD-600` Q-F/Q-A/Q-E)

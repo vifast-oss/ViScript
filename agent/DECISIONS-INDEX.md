@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-941`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-943`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **930** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **932** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -944,3 +944,5 @@
 | VD-939 | Phát hành `v0.10.0`: vá audit runtime/http, vá finding 3-OS Pre-Freeze, tag local và push theo uỷ quyền chủ dự án (2026-12-18) | đã chốt | 13179 |
 | VD-940 | Mở Sóng 0.11.0: dọn tài liệu, tổ chức đa ngôn ngữ ưu tiên tiếng Anh, tối ưu kiến trúc web và loại bỏ thành phần trùng lặp (Agent 0/2, 2026-12-18) | đã chốt | 13229 |
 | VD-941 | Phát hành `v0.11.0`: dọn tài liệu đa ngôn ngữ ưu tiên tiếng Anh, tối ưu web và đồng bộ phổ phát hành (Agent 0/2, 2026-12-18) | đã chốt | 13260 |
+| VD-942 | Điều chỉnh chiến lược `0.11.0`: tiếng Việt là chuẩn, giữ đủ 5 ngữ, cấu trúc docs/vi|en|ja|zh|ko + archive (Agent 0/2, 2026-12-18) | đã chốt | 13278 |
+| VD-943 | Phát hành `v0.11.0` (bản cuối): tài liệu tiếng Việt là chuẩn, giữ đủ 5 ngữ, tối ưu web (Agent 0/2, 2026-12-18) | đã chốt | 13300 |

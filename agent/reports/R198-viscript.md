@@ -95,3 +95,5 @@ Báo cáo `R198-viscript.{md,json}` + license, journal `2026-12-18-v0.11.0-relea
 - Các nợ cũ ngoài phạm vi 0.11.0 vẫn mở: MEDIUM TOCTOU symlink đọc fsio (ghi nợ từ `v0.10.0`),
   NIT top-level HIR LSP, VSIX pack/verify cần `vscode-languageclient` node_modules.
 - Đích kế tiếp: `1.0.0` khi có kế hoạch/duyệt A0 tiếp theo; giữ nguyên hợp đồng công khai đã đóng băng.
+
+> **Cập nhật sau đó (`VD-942`/`VD-943`, `R199`)**: chủ dự án chốt chiến lược **tiếng Việt-first, giữ đủ 5 ngữ**; bản phát hành cuối `v0.11.0` được triển khai lại với `docs/vi|en|ja|zh|ko` + `docs/archive`, website `/` tiếng Việt; tag local `v0.11.0` được dời sang commit cuối của `R199` (chưa push). Báo cáo này giữ làm mốc lịch sử Sóng 0.11-0.
