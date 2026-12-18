@@ -167,6 +167,7 @@ Sau khi 8 task mã `0.12.0` đã DONE và fuzz/soak đạt, Agent 0 chốt thêm
 | `ST-1297` | `PathLike` (`str \| path`) cho các đối số đường dẫn của `std/fs`/`std/path`; thêm `Ty::PathLike`, runtime nhận `Value::Str`/`Value::Path`, không thêm hàm (`API-STD 461/29`) | `fs.read(path(...))`, `path.join(path("a"), "b")`, `fs.exists(p"...")` chạy interp/VM/WASM; `int` bị chối `VS0412`; API-STD/reference 5 ngữ/docs khớp; gate + vis-diff |
 | `ST-1298` | Tìm kiếm tài liệu website: `bin/vis-web-build` sinh chỉ mục tĩnh từ `docs/`, UI tìm kiếm client-side 5 ngữ, không tạo HTML nội dung docs tĩnh | build + `web-sync-check` + server smoke/JS PASS; tìm theo tiêu đề/nội dung trả route đúng ngôn ngữ/fallback |
 | `ST-1299` | Nốt hiệu năng Pha 8: đo lại 12 bài yên tĩnh, tối ưu có mục tiêu `set_ops`/`json_roundtrip`/`map_build` nếu có lát an toàn, cập nhật `docs/BENCHMARKS.md` trung thực | baseline/A-B cùng máy/điều kiện, stdout sha khớp, không hồi quy >2%, `gate --fast` + `vis-diff 100k`; báo cáo giới hạn nếu không có patch |
+| `ST-1300` | Method sugar trên `path`: `p.basename()`, `p.dirname()`, `p.ext()`, `p.stem()`, `p.normalize()`, `p.is_absolute()`, `p.is_relative()`, `p.join(...)`, `p.relative(...)`, `p.strip_prefix(...)`, `p.with_extension(...)`… ⇒ `std/path.*` qua R5c, kiểm `PathLike` đối số phụ | parity interp/VM; `p.show()`/`str` method cũ không đổi; docs + gate; API-STD 461/29 |
 
 Nguyên tắc: không đụng các mục `Không làm` ở §4; commit tách `[ST-###]`/`[ST-00]`; kiểm thật trước khi DONE.
 

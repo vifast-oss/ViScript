@@ -126,6 +126,6 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 - Mọi khối mã `vis` trong tài liệu thiết kế phải chạy được (kiểm bằng `./vis-dev doc-examples`), trừ các khối liệt kê trong [`doc-examples-allow.txt`](doc-examples-allow.txt).
 - Tài liệu điều khiển dự án (QUEUE, DECISIONS, báo cáo) nằm trong [`../agent/`](../agent/).
-- Website dùng chung nguồn Markdown `docs/` cho các trang guide (`/guide/<slug>`) và toàn bộ tài liệu (`/docs[/<rel>]`, 5 ngữ + fallback `vi`); HTML chỉ còn cho layout/ứng dụng (`playground`, `mini-game`, `reference`, trang chủ).
+- Website dùng chung nguồn Markdown `docs/` cho các trang guide (`/guide/<slug>`) và toàn bộ tài liệu (`/docs[/<rel>]`, 5 ngữ + fallback `vi`); HTML chỉ còn cho layout/ứng dụng (`playground`, `mini-game`, `reference`, `search`, trang chủ).
 - Trang tìm kiếm tài liệu `/search` (5 ngữ `/en/search`, `/ja/search`, `/zh/search`, `/ko/search`) dùng chỉ mục tĩnh `web/dist/search-index.json` do `bin/vis-web-build` sinh từ toàn bộ `docs/**/*.md`; tìm client-side theo tiêu đề/nội dung, lọc theo ngôn ngữ trang + fallback `vi`, đánh dấu tài liệu `archive/`, không tạo HTML nội dung docs tĩnh.
 - Khi có mâu thuẫn, ưu tiên theo thứ tự: mã + test → `SPEC-lex.md`/`SPEC.md` → `agent/DECISIONS.md` (và tài liệu tương thích) → tài liệu hướng dẫn.
