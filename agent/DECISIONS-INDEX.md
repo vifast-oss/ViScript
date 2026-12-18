@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-983`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-984`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **972** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **973** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -986,3 +986,4 @@
 | VD-981 | Sóng bổ sung `0.12-32`: LSP `workspace/symbol` trả cả ký hiệu lồng (Agent 0, 2026-12-19) | đã chốt | 13624 |
 | VD-982 | Sóng bổ sung `0.12-33`: LSP `foldingRange` thêm nhánh `elif`/`else`/`match arm` (Agent 0, 2026-12-19) | đã chốt | 13631 |
 | VD-983 | Sóng bổ sung `0.12-34`: LSP `hover` item nhập từ module (chữ ký sạch + nguồn) (Agent 0, 2026-12-19) | đã chốt | 13638 |
+| VD-984 | Sóng bổ sung `0.12-35`: LSP `hover` namespace alias (`use … as`) (Agent 0, 2026-12-19) | đã chốt | 13645 |

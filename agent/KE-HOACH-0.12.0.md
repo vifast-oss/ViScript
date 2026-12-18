@@ -644,3 +644,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-34`; soak xanh gần nhất 10/10 trên `6c333feef`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5ag. Sóng bổ sung `0.12-35` (`VD-984`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1345` | LSP hover namespace alias `use … as` | **DONE `023b2a00d`**: `hover_namespace_alias` 5 ngôn ngữ; test `lsp_hover_namespace_alias` PASS, `hover` 42/42; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
