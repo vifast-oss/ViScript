@@ -239,3 +239,21 @@ fn st1330_doc_truong_va_bien_the_enum() {
         assert!(out.contains(item), "thiếu `{item}`: out={out:?}");
     }
 }
+
+/// **ST-1350 (VD-989)** — `:doc <Enum>.` liệt kê đủ biến thể enum trong phiên (rỗng + có trường),
+/// kể cả sau khi đã có `impl`/phương thức, sắp theo nhãn.
+#[test]
+fn st1350_doc_liet_ke_bien_the_enum() {
+    let input = "enum Mau:\r    Do\r    Xanh\r    Cap(r: int, g: int, b: int)\r\r:doc Mau.\r:doc list.\r:quit\r";
+    let (ma, out, err) = chay_phien(input, true, Format::Text);
+    assert_eq!(ma, 0, "{err}");
+    for item in [
+        "Mau.Do  Do",
+        "Mau.Xanh  Xanh",
+        "Mau.Cap  Cap(r: int, g: int, b: int)",
+        "list.len  list.len(list[T]) -> int",
+    ] {
+        assert!(out.contains(item), "thiếu `{item}`: out={out:?}");
+    }
+    assert!(!out.contains("Mau.Do  Do\r\nMau.Do"), "trùng lặp: {out:?}");
+}

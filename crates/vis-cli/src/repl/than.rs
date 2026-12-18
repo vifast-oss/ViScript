@@ -304,6 +304,24 @@ pub(super) fn liet_ke_thanh_vien(
                         }
                     }
                 }
+                HItem::Enum(e) if e.name == recv => {
+                    for v in &e.variants {
+                        let label = format!("{recv}.{}", v.name);
+                        if da.insert(label.clone()) {
+                            let chu = if v.fields.is_empty() {
+                                v.name.clone()
+                            } else {
+                                let fs: Vec<String> = v
+                                    .fields
+                                    .iter()
+                                    .map(|f| format!("{}: {}", f.name, loaded.types.show(&f.ty)))
+                                    .collect();
+                                format!("{}({})", v.name, fs.join(", "))
+                            };
+                            ds.push((label, chu));
+                        }
+                    }
+                }
                 HItem::Impl(i) if i.ty.name() == recv || loaded.types.show(&i.ty) == recv => {
                     for m in &i.methods {
                         let label = format!("{recv}.{}", m.name);
