@@ -800,8 +800,11 @@ fn st972_chunked_cham_khong_chan_client_khac() {
     let mut lan = 0usize;
     loop {
         lan += 1;
-        let mut a = gap_bo_doc(&addr);
+        // **ST-1329 (VD-968)**: bắt đầu đo trước `connect`/`accept`; nếu đo sau `gap_bo_doc`,
+        // deadline 5 s phía server (tính từ accept) có thể tới trước mốc 5 s của test vài ms
+        // làm `cham_han` sai ⇒ panic `ConnectionReset` dù đúng là server đã chạm hạn.
         let t_a = Instant::now();
+        let mut a = gap_bo_doc(&addr);
         a.s.write_all(
             b"POST /echo HTTP/1.1\r\nHost: x\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nXi",
         )
