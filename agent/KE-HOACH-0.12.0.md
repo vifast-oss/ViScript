@@ -574,3 +574,10 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 
 Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 
+**Cổng cuối sóng `0.12-30` trên `3c523eaef`**: `./vis-dev gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff`
+`lech=0` (`tong=100000`, `chay=94611`, 84.4s); `cargo clippy --workspace --all-targets -- -D warnings` PASS;
+`bin/vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`, search-index 151 tài liệu/2.262.449 B);
+`vis-state-check`/`vis-docs-check`/`report-check --all` (1738 hàng QUEUE)/`gen_decisions_index --check` (968 mục)/
+`web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-30`; soak xanh gần nhất 10/10 trên `71a0b8093`.
+Chưa bump/tag/push/release `0.12.0`.
+
