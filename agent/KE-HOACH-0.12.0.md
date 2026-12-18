@@ -217,3 +217,13 @@ gzip `2.018.313 B`, search-index 151 tài liệu/2.240.123 B, 5 ngữ × 122 kh�
 `report-check --all`/`gen_decisions_index --check`/`web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`;
 `v0.11.0` vẫn là bản công khai hiện hành.
 
+## 5e. Sóng bổ sung `0.12-7` (`VD-956`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1312` | REPL `:doc` tra khai báo người dùng trong phiên (hàm/type/enum/alias/const/trait/phương thức) | **DONE `fd7ba338d`**: `chu_ky_nguoi_dung` + test PTY giả `repl::pty_tests` 9/9; docs CLI 5 ngữ |
+| `ST-1313` | LSP `signatureHelp` cho phương thức `impl`/trait | **DONE `935b0ad24`**: `phuong` khử trùng + bù `self` trong `activeParameter`; test `lsp_signature_help_phuong_thuc_impl`; `lsp_it` 240/240 |
+| `ST-1314` | LSP `documentLink` URL `http(s)` trong chú thích/chuỗi | **DONE `e1ec81ddd`**: `them_url` cắt dấu câu cuối URL, gộp trần 200; test PASS; docs LSP/COMPATIBILITY |
+
+Nguyên tắc: không đụng mục `Không làm` §4; giữ bất biến công khai; chưa bump/release `0.12.0`.
+

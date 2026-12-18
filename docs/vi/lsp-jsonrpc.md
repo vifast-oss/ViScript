@@ -246,13 +246,15 @@ rỗng/null như bảng.
   Function (`fn` cấp tệp/extern), `23` Struct (bản ghi), `10` Enum, `22` EnumMember (variant), `26`
   TypeParameter (alias), `14` Constant (`const`), `11` Interface (`trait`), `6` Method (phương thức
   `impl`/`trait`), `8` Field (trường/variant field). `use`/`from` không sinh ký hiệu.
-- **`textDocument/documentLink`**: trả `DocumentLink[]` dạng `{range, target}` cho các đường dẫn module
-  **địa phương** trong `use`/`from` trỏ tới tệp có thật trên đĩa (`ST-1307`/`VD-953`). Chỉ nhận đường
-  dẫn không bắt đầu bằng `std`/`pkg`; giải theo thư mục tệp hiện tại, ưu tiên `.vis` ở script mode và
-  `.vish` ở command mode (thử nốt đuôi còn lại); tệp thiếu bị bỏ qua. Với nhóm `use ./lib: db`, `range`
-  phủ token mục con (`db`) và `target` là `lib/db.vis`/`.vish`; hậu tố `as` không nằm trong `range`.
-  `range` phủ đúng token đường dẫn (0-based UTF-16, tab = 1), `target` là URI `file:` tuyệt đối, giữ thứ
-  tự nguồn, tối đa **200** liên kết; không hỗ trợ `documentLink/resolve` (`resolveProvider: false`).
+- **`textDocument/documentLink`**: trả `DocumentLink[]` dạng `{range, target}` cho (a) các đường dẫn
+  module **địa phương** trong `use`/`from` trỏ tới tệp có thật trên đĩa (`ST-1307`/`VD-953`) và (b) URL
+  `http://`/`https://` trong **chú thích và literal chuỗi** (`ST-1314`/`VD-956`; cắt dấu câu cuối URL
+  như `.`, `,`, `;`, `:`, `!`, `?` và ngoặc đóng không cân bằng). Với module: chỉ nhận đường dẫn không
+  bắt đầu bằng `std`/`pkg`; giải theo thư mục tệp hiện tại, ưu tiên `.vis` ở script mode và `.vish` ở
+  command mode (thử nốt đuôi còn lại); tệp thiếu bị bỏ qua; nhóm `use ./lib: db` cho `range` phủ token
+  mục con (`db`) và `target` là `lib/db.vis`/`.vish`; hậu tố `as` không nằm trong `range`. Mọi `range`
+  phủ đúng token/vùng URL (0-based UTF-16, tab = 1), `target` là URI tuyệt đối hoặc URL, giữ thứ tự
+  nguồn, tối đa **200** liên kết; không hỗ trợ `documentLink/resolve` (`resolveProvider: false`).
 - **`workspace/symbol`**: `params.query` (chuỗi, mặc định `""`) lọc theo `ten.contains(query)` (phân
   biệt hoa/thường); trả `SymbolInformation[]` dạng `{name, kind, location: {uri, range}}` cho các
   ký hiệu ở **danh sách cấp cao nhất** của cây ký hiệu (không đệ quy `children`). Quét root
@@ -271,10 +273,13 @@ rỗng/null như bảng.
   trong tệp hiện tại theo `sym` HIR (`ST-1295`, không sửa trường/nhãn record/`p.x`, không lan tệp
   khác); phạm vi cấp tệp/toàn cục ⇒ sửa tệp hiện tại, các buffer đang mở và tệp dưới root (tối đa
   200 tệp); tối đa **200** `TextEdit` mỗi tệp. Không chạm chuỗi/chú thích/từ khoá.
-- **`textDocument/signatureHelp`**: `SignatureHelp` hoặc `null`. Chỉ hỗ trợ **hàm cấp tệp** có
-  trong HIR (detail `fn …`); lời gọi phương thức/builtin trả `null`. Dạng:
+- **`textDocument/signatureHelp`**: `SignatureHelp` hoặc `null`. Hỗ trợ **hàm cấp tệp** và **phương
+  thức `impl`/trait** đã có trong HIR (`phuong`, `ST-1313`/`VD-956`; có thể trả nhiều chữ ký khớp tên
+  đã khử trùng, `activeSignature = 0`); builtin/method std và tên không khớp trả `null`. Dạng:
   `{"signatures":[{"label":"fn …","parameters":[{"label":"a: int"},…]}],"activeSignature":0,"activeParameter":N}`;
-  `activeParameter` đếm dấu phẩy độ sâu 0 giữa `(` và con trỏ, kẹp vào số tham số − 1.
+  `activeParameter` đếm dấu phẩy độ sâu 0 giữa `(` và con trỏ, kẹp vào số tham số − 1; với lời gọi
+  phương thức có `self`, giá trị này được bù số tham số `self` đứng đầu để trỏ đúng phần tử trong
+  `parameters` hiển thị (ví dụ `p.cong(2` ⇒ `activeParameter = 1` cho `y`).
 
 ### 5.4. CodeLens, semantic tokens, inlay hint, folding
 

@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-955`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-956`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
@@ -84,6 +84,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 **Sóng bổ sung `0.12-5` (`VD-952`, 2026-12-18→10:00 JST 2026-12-19)**: `ST-1297` `PathLike` cho `std/fs`+`std/path` DONE (`219e71bab`, `API-STD` vẫn 461/29), `ST-1298` tìm kiếm tài liệu website từ `docs/` DONE (`e9270fd63`), `ST-1299` nốt hiệu năng Pha 8 + ảnh chụp `docs/BENCHMARKS.md` DONE (`5cb26b675`/`1159e44c2`), `ST-1300` method sugar trên `path` DONE (`097e6f490`), `ST-1301` LSP path DONE (`273949819`), `ST-1302` PathLike stream DONE (`7c9e378f7`), `ST-1303` harness cổng test `http_server` DONE (`fa8586fd8`), `ST-1304` `PathLike` cho `path.join_all` DONE (`9ad5e074c`), `ST-1305` cô lập cache test `net_server` DONE (`a5cd5b634`) — 6/6 task `0.12-5` + harness/mở rộng DONE; gate/diff/web-build/docs/state/web-sync PASS trên `a5cd5b634`; chưa bump/release `0.12.0`.
 
 **Sóng bổ sung `0.12-6` (`VD-953`..`VD-955`, 2026-12-18→10:00 JST 2026-12-19)**: `ST-1306` `PathLike` cho `sqlite.open`/`open_with` DONE (`282e9c2aa`, giữ 461/29), `ST-1307` LSP `textDocument/documentLink` cho module địa phương DONE (`3efd57084`), `ST-1308` `vis doc --std --search <từ khoá>` DONE (`7f9f24ae2`), `ST-1309` `PathLike` cho `cwd` `proc.run_with`/`run_with_out` DONE (`8b5f043de`), `ST-1310` LSP `textDocument/semanticTokens/range` DONE (`01a0e3f0f`), `ST-1311` LSP `codeAction` `source.organizeImports` DONE (`584da5131`, `lsp_it` 238/238); API-STD/reference 5 ngữ/docs đồng bộ. Cổng cuối trên `bd088ddc4`: `gate --fast` PASS, `vis-diff 100k lech=0` (85.9s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1a2e40b6…`, gzip `2.018.313 B`), `vis-soak` 10/10 vòng (840s), docs/state/report/web-sync PASS; chưa bump/tag/push/release `0.12.0`.
+
+**Sóng bổ sung `0.12-7` (`VD-956`, 2026-12-18→10:00 JST 2026-12-19)**: `ST-1312` REPL `:doc` tra thêm khai báo người dùng trong phiên DONE (`fd7ba338d`, `repl::pty_tests` 9/9), `ST-1313` LSP `signatureHelp` hỗ trợ phương thức `impl`/trait DONE (`935b0ad24`), `ST-1314` LSP `documentLink` URL `http(s)` DONE (`e1ec81ddd`, `lsp_it` 240/240); docs CLI 5 ngữ/LSP/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 

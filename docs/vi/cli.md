@@ -274,7 +274,8 @@ dịch câu chẩn đoán `VSxxxx` có `MsgId` (cả text lẫn khung `diag`); t
 `vis.toml` > `vi`; lệnh phiên (`:help`…) và usage vẫn tiếng Việt.
 
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
-`:doc <tên>` tra chữ ký std/method (builtin hiện chỉ có `panic`) mà không cần rời phiên.
+`:doc <tên>` tra chữ ký khai báo người dùng trong phiên (hàm, bản ghi, enum, alias/newtype, const, trait,
+phương thức `Type.method`) trước, rồi tới std/method/builtin (`panic`) mà không cần rời phiên.
 **Tab** (TTY) hoàn thành lệnh `:` (`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), path
 cho `:load`, trường record/enum/biến từ ngữ cảnh kiểu và tên phiên; nhiều ứng viên in listing ngắn
 ra stderr (không lẫn stdout), Tab ở vị trí thụt lề vẫn chèn 4 khoảng trắng.

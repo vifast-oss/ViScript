@@ -13436,3 +13436,13 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: không đổi API/ABI/format byte mặc định của `vis fmt` (chỉ opt-in `--normalize-use` đã có), không thêm dependency, 0 `unsafe`, không đụng tag `v0.1.0..v0.11.0`, chưa bump/release `0.12.0`.
 - **Kiểm chứng**: `lsp_code_action` 19/19, `lsp_it` 238/238, `vis-diag` 17/17 PASS; tài liệu `docs/vi/lsp-jsonrpc.md`/`COMPATIBILITY.md` cập nhật; cổng cuối sau `[ST-00]`.
 
+### VD-956 — Sóng bổ sung `0.12-7`: REPL `:doc` khai báo phiên, LSP `signatureHelp` phương thức, `documentLink` URL (Agent 0, 2026-12-18)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-955`.
+- **Quyết định**: mở sóng **`0.12-7`** gồm 3 tính năng DX/LSP nhỏ, không đổi API/ABI:
+  1. **`ST-1312` — REPL `:doc` tra khai báo phiên**: ưu tiên khai báo người dùng trong `prefix` (hàm/`cmd`/`extern cmd`, `type`, `enum`, `alias`/`newtype`, `const`, `trait`, phương thức `Type.method` qua `impl`/`trait`, hoặc tên phương thức duy nhất), rồi fallback `std`/method/builtin; in mỗi dòng `tên  chữ ký` (5 dạng khai báo chính), cập nhật `:help` và tài liệu CLI 5 ngữ.
+  2. **`ST-1313` — LSP `signatureHelp` cho phương thức `impl`/trait**: khi không khớp hàm cấp tệp, khớp `ten` theo `kq.phuong`, khử trùng chữ ký và trả nhiều signature khớp; `activeParameter` bù số tham số `self` đứng đầu để trỏ đúng `parameters` hiển thị; builtin/method std vẫn `null`.
+  3. **`ST-1314` — LSP `documentLink` URL**: ngoài module địa phương, quét `http://`/`https://` trong chú thích và literal chuỗi, cắt dấu câu/ngoặc đóng cuối URL, trả `{range, target}` thứ tự nguồn, gộp chung trần 200 liên kết; không đổi capability.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`, chưa mở `1.0.0`.
+- **Kiểm chứng**: `ST-1312` `repl::pty_tests` 9/9; `ST-1313`/`ST-1314` `lsp_it` 240/240; cổng cuối chạy sau `[ST-00]`.
+
