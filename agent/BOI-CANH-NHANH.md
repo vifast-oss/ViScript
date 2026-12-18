@@ -107,7 +107,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-17` (`VD-966`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1327` REPL `:doc <receiver>.` liệt kê thành viên std/method/trường+phương thức phiên DONE (`a7ba39386`); docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `7d2bffd8c`: `gate --fast` PASS (sau khi dọn `/tmp` rác test cũ gây `EDQUOT`), `vis-diff 100k lech=0` (83.6s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak gần nhất 10/10 trên `b6e8cb435`; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-18` (`VD-967`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1328` LSP `definition` trên đường dẫn module địa phương DONE (`4b755bade`); docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-18` (`VD-967`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1328` LSP `definition` trên đường dẫn module địa phương DONE (`4b755bade`); docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `7f970914f`: `gate --fast` PASS, `vis-diff 100k lech=0` (85.7s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; **soak `01218` ĐỎ ở gate-1 do flake `st972_chunked`** (chưa retry; xanh gần nhất 10/10 trên `b6e8cb435`); chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 

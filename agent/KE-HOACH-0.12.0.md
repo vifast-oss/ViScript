@@ -392,3 +392,12 @@ riêng cho `0.12-17`; soak gần nhất 10/10 trên `b6e8cb435`. Chưa bump/tag/
 
 Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 
+**Cổng cuối sóng `0.12-18` trên `7f970914f`**: `./vis-dev gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff`
+`lech=0` (`tong=100000`, `chay=94611`, 85.7s); `cargo clippy --workspace --all-targets -- -D warnings` PASS;
+`bin/vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`, search-index 151 tài liệu/2.254.380 B);
+`vis-state-check`/`vis-docs-check`/`report-check --all` (1726 hàng QUEUE)/`gen_decisions_index --check` (956 mục)/
+`web-sync-check` PASS. **Soak `bin/vis-soak` lần `01218` ĐỎ ở gate-1** do flake
+`net_pkg_it::http_server::st972_chunked_cham_khong_chan_client_khac` (`Connection reset by peer` sau 1 lượt,
+`cham_han=false`), dừng ngay theo luật (log `/home/ps/vislogs/soak-v012-01218-20261219.log`); chưa retry.
+Soak xanh gần nhất 10/10 trên `b6e8cb435`. Chưa bump/tag/push/release `0.12.0`.
+
