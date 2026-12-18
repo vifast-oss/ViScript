@@ -308,7 +308,8 @@ rỗng/null như bảng.
   200 tệp); tối đa **200** `TextEdit` mỗi tệp. Không chạm chuỗi/chú thích/từ khoá.
 - **`textDocument/signatureHelp`**: `SignatureHelp` hoặc `null`. Hỗ trợ **hàm cấp tệp** (gọi trần;
   kể cả `cmd`/`async fn`/`extern cmd`; `ST-1346`/`VD-985`, `ST-1349`/`VD-988`; tham số có tên/variadic
-  giữ `--tên`/`...rest: T`; `ST-1352`/`VD-991`),
+  giữ `--tên`/`...rest: T`; `ST-1352`/`VD-991`), hàm dựng biến thể enum có trường (`Mau.Cap(` ⇒
+  `Mau.Cap(r: int, g: int, b: int)`, `activeParameter` theo trường; `ST-1357`/`VD-996`),
   **phương thức `impl`/trait** đã có trong HIR (`phuong`, `ST-1313`/`VD-956`), **hàm `std/<module>`
   gọi qua module** (`str.trim(`, `fs.read(`, `ST-1325`/`VD-964`), **hàm nhập từ module**
   (`from ./util use cong` ⇒ `cong(`; `use ./util as u` ⇒ `u.cong(`; tách tiền tố `nguồn: ` khỏi

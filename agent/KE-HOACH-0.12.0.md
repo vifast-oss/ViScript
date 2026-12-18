@@ -816,3 +816,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1754 hàng QUEUE)/`gen_decisions_index --check` (984 mục)/
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `c338170c4` (0.12-44). Chưa bump/tag/push/release `0.12.0`.
 
+## 5as. Sóng bổ sung `0.12-47` (`VD-996`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1357` | LSP `signatureHelp` hàm dựng biến thể enum có trường | **DONE**: `KetQua.types` + nhánh `HItem::Enum`; test `lsp_signature_help_bien_the_enum` PASS, `lsp_signature` 6/6; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
