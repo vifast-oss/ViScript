@@ -35,6 +35,167 @@ fn doc_tep_co_tran_kiem_handle_tran_va_fifo() {
 }
 
 #[test]
+fn doc_tep_tu_choi_symlink_giu_mapping_loi_va_regular_ok() {
+    let d = std::env::temp_dir().join(format!("vis-core-fsio-nofollow-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&d);
+    fs::create_dir_all(&d).unwrap();
+    let ok = d.join("ok");
+    fs::write(&ok, b"abc").unwrap();
+    assert_eq!(doc_tep_thuong_co_tran(&ok, 3, true).unwrap(), b"abc");
+    assert_eq!(doc_chuoi_thuong_co_tran(&ok, 3, true).unwrap(), "abc");
+
+    let e = doc_tep_thuong_co_tran(&ok, 2, true).unwrap_err();
+    assert_eq!(e.kind(), io::ErrorKind::InvalidData, "{e}");
+    assert!(
+        e.to_string().starts_with("vượt trần "),
+        "thông điệp trần: {e}"
+    );
+
+    let lon = d.join("lon");
+    let f = File::create(&lon).unwrap();
+    f.set_len(10).unwrap();
+    drop(f);
+    let e = doc_tep_thuong_co_tran(&lon, 9, true).unwrap_err();
+    assert_eq!(e.kind(), io::ErrorKind::InvalidData, "{e}");
+    assert!(
+        e.to_string().starts_with("vượt trần "),
+        "thông điệp trần: {e}"
+    );
+
+    let khong_utf8 = d.join("khong_utf8");
+    fs::write(&khong_utf8, [0xff, 0xfe]).unwrap();
+    let e = doc_chuoi_thuong_co_tran(&khong_utf8, 4, true).unwrap_err();
+    assert_eq!(e.kind(), io::ErrorKind::InvalidData, "{e}");
+    assert_eq!(e.to_string(), "stream did not contain valid UTF-8");
+
+    #[cfg(unix)]
+    {
+        let link = d.join("link");
+        std::os::unix::fs::symlink(&ok, &link).unwrap();
+        let e = doc_tep_thuong_co_tran(&link, 3, true).unwrap_err();
+        assert_eq!(e.kind(), io::ErrorKind::InvalidData, "symlink: {e}");
+        assert_eq!(e.to_string(), "không phải tệp thường", "symlink: {e}");
+        let e = doc_chuoi_thuong_co_tran(&link, 3, true).unwrap_err();
+        assert_eq!(e.kind(), io::ErrorKind::InvalidData, "symlink: {e}");
+        assert_eq!(doc_tep_thuong_co_tran(&link, 3, false).unwrap(), b"abc");
+
+        let fifo = d.join("fifo");
+        assert!(std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success());
+        for tu_choi in [false, true] {
+            let e = doc_tep_thuong_co_tran(&fifo, 16, tu_choi).unwrap_err();
+            assert_eq!(e.kind(), io::ErrorKind::InvalidData, "fifo({tu_choi}): {e}");
+            assert_eq!(
+                e.to_string(),
+                "không phải tệp thường",
+                "fifo({tu_choi}): {e}"
+            );
+        }
+    }
+    let _ = fs::remove_dir_all(&d);
+}
+
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+#[test]
+fn doc_tep_dua_regular_va_symlink_khong_doc_duoc_bi_mat() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+    use std::time::{Duration, Instant};
+
+    let d = std::env::temp_dir().join(format!(
+        "vis-core-fsio-race-{}-{}",
+        std::process::id(),
+        nano_hien_tai()
+    ));
+    let _ = fs::remove_dir_all(&d);
+    fs::create_dir_all(&d).unwrap();
+    let bi_mat = d.join("bi_mat");
+    let noi_dung_bi_mat = b"BI-MAT-KHONG-DUOC-DOC";
+    fs::write(&bi_mat, noi_dung_bi_mat).unwrap();
+    let cong_khai = b"cong-khai";
+    let dich = d.join("dich");
+    fs::write(&dich, cong_khai).unwrap();
+
+    let dung = Arc::new(AtomicBool::new(false));
+    let dung2 = Arc::clone(&dung);
+    let dich2 = dich.clone();
+    let bi_mat2 = bi_mat.clone();
+    let doi = d.clone();
+    let thu = std::thread::spawn(move || {
+        let tam = doi.join("dich.tam");
+        let mut vong: u64 = 0;
+        while !dung2.load(Ordering::Relaxed) {
+            // Đổi luân phiên tệp thường ↔ symlink tới tệp bí mật.
+            let _ = fs::remove_file(&tam);
+            let _ = fs::write(&tam, cong_khai);
+            let _ = fs::rename(&tam, &dich2);
+            let _ = fs::remove_file(&tam);
+            if std::os::unix::fs::symlink(&bi_mat2, &tam).is_ok() {
+                let _ = fs::rename(&tam, &dich2);
+            }
+            let _ = fs::remove_file(&dich2);
+            let _ = std::os::unix::fs::symlink(&bi_mat2, &dich2);
+            let _ = fs::remove_file(&tam);
+            let _ = fs::write(&tam, cong_khai);
+            let _ = fs::rename(&tam, &dich2);
+            vong += 1;
+            if vong.is_multiple_of(64) {
+                std::thread::yield_now();
+            }
+        }
+    });
+
+    let bat_dau = Instant::now();
+    let mut so_lan_ok: u64 = 0;
+    let mut so_lan: u64 = 0;
+    while so_lan < 20_000 || bat_dau.elapsed() < Duration::from_millis(300) {
+        match doc_tep_thuong_co_tran(&dich, 1024, true) {
+            Ok(b) => {
+                assert_ne!(
+                    b.as_slice(),
+                    noi_dung_bi_mat.as_slice(),
+                    "đọc trúng tệp bí mật qua khe đua TOCTOU"
+                );
+                assert_eq!(b.as_slice(), cong_khai.as_slice());
+                so_lan_ok += 1;
+            }
+            Err(e) => {
+                assert!(
+                    matches!(
+                        e.kind(),
+                        io::ErrorKind::NotFound | io::ErrorKind::InvalidData
+                    ),
+                    "lỗi lạ khi đua: {e}"
+                );
+            }
+        }
+        so_lan += 1;
+        if bat_dau.elapsed() > Duration::from_secs(5) {
+            break;
+        }
+    }
+    dung.store(true, Ordering::Relaxed);
+    thu.join().unwrap();
+    assert!(so_lan_ok > 0, "chưa có lần đọc tệp thường thành công nào");
+    let _ = fs::remove_dir_all(&d);
+}
+
+#[test]
 fn ghi_tep_atomic_ghi_de_khong_sot_tmp_va_giu_quyen() {
     let d = std::env::temp_dir().join(format!("vis-core-fsio-atomic-{}", std::process::id()));
     let _ = fs::remove_dir_all(&d);

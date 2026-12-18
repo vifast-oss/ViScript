@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! **ST-1169 (VD-927 0.8-A), mở rộng ST-1233 (VD-929 0.9-A)** — helper hệ tệp dùng chung:
+//! **ST-1169 (VD-927 0.8-A), mở rộng ST-1233 (VD-929 0.9-A), ST-1290** — helper hệ tệp dùng chung:
 //! đọc tệp thường có trần (`O_NONBLOCK` trên Unix để chặn treo FIFO kể cả khe metadata→open,
-//! kiểm lại handle + `take(max+1)`), mở ghi append an toàn, ghi đè nguyên tử
+//! `O_NOFOLLOW` khi từ chối symlink — ST-1290, kiểm lại handle + `take(max+1)`), mở ghi append
+//! an toàn, ghi đè nguyên tử
 //! (`create_new` tmp + `sync_all` + `rename` + fsync cha tuỳ chọn) và khoá tệp `KhoaTep`
 //! (`File::try_lock` + guard Drop) cho store. Trả `io::ErrorKind::InvalidData` cho sai loại/
 //! cỡ/UTF-8; khoá trả lỗi chuỗi có mã `VS0706`.
@@ -23,6 +24,52 @@ const O_NONBLOCK: i32 = 0o4000;
 ))]
 const O_NONBLOCK: i32 = 0x0004;
 
+#[cfg(any(target_os = "linux", target_os = "android"))]
+const O_NOFOLLOW: i32 = 0o400000;
+#[cfg(any(
+    target_os = "macos",
+    target_os = "ios",
+    target_os = "freebsd",
+    target_os = "openbsd",
+    target_os = "netbsd",
+    target_os = "dragonfly"
+))]
+const O_NOFOLLOW: i32 = 0x0100;
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+const ELOOP: i32 = 40;
+#[cfg(any(
+    target_os = "macos",
+    target_os = "ios",
+    target_os = "freebsd",
+    target_os = "openbsd",
+    target_os = "netbsd",
+    target_os = "dragonfly"
+))]
+const ELOOP: i32 = 62;
+
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+fn mo_doc_theo_tuy_chon(p: &Path, tu_choi_symlink: bool) -> io::Result<File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let mut flags = O_NONBLOCK;
+    if tu_choi_symlink {
+        flags |= O_NOFOLLOW;
+    }
+    OpenOptions::new().read(true).custom_flags(flags).open(p)
+}
+
 #[cfg(all(
     unix,
     any(
@@ -38,10 +85,54 @@ const O_NONBLOCK: i32 = 0x0004;
 ))]
 /// Mở chỉ-đọc không chặn trên Unix (`O_NONBLOCK`) để metadata→open không treo FIFO.
 pub fn mo_doc_an_toan(p: &Path) -> io::Result<File> {
-    use std::os::unix::fs::OpenOptionsExt;
+    mo_doc_theo_tuy_chon(p, false)
+}
+
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+fn mo_doc_khong_follow(p: &Path) -> io::Result<File> {
+    mo_doc_theo_tuy_chon(p, true)
+}
+
+#[cfg(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+))]
+fn loi_symlink_bi_tu_choi(e: io::Error) -> io::Error {
+    if e.raw_os_error() == Some(ELOOP) {
+        loi_khong_thuong()
+    } else {
+        e
+    }
+}
+
+#[cfg(windows)]
+fn mo_doc_khong_follow(p: &Path) -> io::Result<File> {
+    use std::os::windows::fs::OpenOptionsExt;
+    const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
     OpenOptions::new()
         .read(true)
-        .custom_flags(O_NONBLOCK)
+        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
         .open(p)
 }
 
@@ -60,6 +151,43 @@ pub fn mo_doc_an_toan(p: &Path) -> io::Result<File> {
 )))]
 pub fn mo_doc_an_toan(p: &Path) -> io::Result<File> {
     File::open(p)
+}
+
+#[cfg(not(any(
+    all(
+        unix,
+        any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "openbsd",
+            target_os = "netbsd",
+            target_os = "dragonfly"
+        )
+    ),
+    windows
+)))]
+fn mo_doc_khong_follow(p: &Path) -> io::Result<File> {
+    File::open(p)
+}
+
+#[cfg(not(all(
+    unix,
+    any(
+        target_os = "linux",
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "openbsd",
+        target_os = "netbsd",
+        target_os = "dragonfly"
+    )
+)))]
+fn loi_symlink_bi_tu_choi(e: io::Error) -> io::Error {
+    e
 }
 
 #[cfg(all(
@@ -110,20 +238,49 @@ fn loi_vuot_tran(max: u64) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, format!("vượt trần {max} byte"))
 }
 
-/// Đọc tệp thường tối đa `max` byte; `tu_choi_symlink` kiểm `symlink_metadata` trước khi mở.
+/// Đọc tệp thường tối đa `max` byte.
+///
+/// **ST-1290** — khi `tu_choi_symlink=true`, trên Unix mở thẳng bằng `O_NONBLOCK | O_NOFOLLOW`
+/// (Windows dùng `FILE_FLAG_OPEN_REPARSE_POINT`) rồi kiểm loại/cỡ trên handle, không còn khe
+/// kiểm `symlink_metadata` rồi mở theo đường dẫn. Lỗi `ELOOP` được quy về `loi_khong_thuong`.
 pub fn doc_tep_thuong_co_tran(p: &Path, max: u64, tu_choi_symlink: bool) -> io::Result<Vec<u8>> {
-    let meta = if tu_choi_symlink {
-        fs::symlink_metadata(p)?
+    #[cfg(not(all(
+        unix,
+        any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "openbsd",
+            target_os = "netbsd",
+            target_os = "dragonfly"
+        )
+    )))]
+    if tu_choi_symlink {
+        // Nền không có O_NOFOLLOW: kiểm trước như cũ, sau đó vẫn kiểm lại trên handle.
+        let meta = fs::symlink_metadata(p)?;
+        if !meta.file_type().is_file() {
+            return Err(loi_khong_thuong());
+        }
+        if meta.len() > max {
+            return Err(loi_vuot_tran(max));
+        }
+    }
+    if !tu_choi_symlink {
+        let meta = fs::metadata(p)?;
+        if !meta.file_type().is_file() {
+            return Err(loi_khong_thuong());
+        }
+        if meta.len() > max {
+            return Err(loi_vuot_tran(max));
+        }
+    }
+    let f = if tu_choi_symlink {
+        mo_doc_khong_follow(p).map_err(loi_symlink_bi_tu_choi)?
     } else {
-        fs::metadata(p)?
+        mo_doc_an_toan(p)?
     };
-    if !meta.file_type().is_file() {
-        return Err(loi_khong_thuong());
-    }
-    if meta.len() > max {
-        return Err(loi_vuot_tran(max));
-    }
-    let f = mo_doc_an_toan(p)?;
     let md = f.metadata()?;
     if !md.file_type().is_file() {
         return Err(loi_khong_thuong());
