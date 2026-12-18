@@ -146,10 +146,11 @@ không đóng task nào khi chưa có diff/test tương ứng.
   flake chunked; NIT top-level HIR/LSP xác nhận còn → tách `ST-1295`), `ST-1292`
   (`207677cd9`, `path(str)->path` + kiểu `path`), `ST-1294` (`307634aa6`, `vis fmt`
   MsgId 5 ngữ + `docs/vi/lsp-jsonrpc.md`), `ST-1287` (`29c1ae68d`, web render 151 tài liệu
-  `docs/`, canonical/hreflang/sitemap động).
-- **Còn lại**: `ST-1293` (hiệu năng có đo — đang rà soát/chốt phạm vi), `ST-1295` (NIT LSP
-  lọc ký hiệu cấp tệp, sau 0.12.0), `ST-1296` (fuel/runtime server web dài hạn — phải xử lý
-  trước deploy 0.12.0).
+  `docs/`, canonical/hreflang/sitemap động), `ST-1293` (`713feb37f`, fast-path nối chuỗi tại chỗ
+  ở interp; `str_concat` 72,559→13,770 ms, 12 bài stdout parity).
+- **Còn lại**: `ST-1295` (NIT LSP lọc ký hiệu cấp tệp, sau 0.12.0), `ST-1296` (fuel/runtime
+  server web dài hạn — phải xử lý trước deploy 0.12.0); `set_ops`/`json_roundtrip`/`map_build`
+  và `docs/BENCHMARKS.md` chờ đo yên tĩnh.
 - **Chưa phát hành `0.12.0`**: `v0.11.0` vẫn là bản công khai hiện hành; chưa bump version,
   chưa tạo tag/release mới. Cổng cuối `gate --fast` + `vis-diff 100k` chạy trên cây gộp
   trước khi chốt phát hành.
