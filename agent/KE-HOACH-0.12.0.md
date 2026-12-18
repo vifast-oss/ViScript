@@ -536,3 +536,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1735 hàng QUEUE)/`gen_decisions_index --check` (965 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5z. Sóng bổ sung `0.12-28` (`VD-977`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1338` | LSP completion `from std/<module> use` | **DONE `de4b5409e`**: `goi_y_from_std_item`; test `lsp_completion_from_std_item` PASS; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

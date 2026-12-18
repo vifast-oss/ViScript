@@ -13593,3 +13593,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: `vis_test_filter` 7 ca (gồm `loc_nhieu_tu_and_khop_ten_hoac_duong`) PASS; cổng cuối chạy sau `[ST-00]`.
 
+### VD-977 — Sóng bổ sung `0.12-28`: LSP completion tên hàm sau `from std/<module> use` (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-976`.
+- **Quyết định**: thêm `ST-1338` — `ds_goi_y` thêm `goi_y_from_std_item`: nhận dạng đầu dòng (sau tiền tố `pub`/`pub(pkg)`) `from std/<module> use <prefix>`, `<module>` trong `MODULES`, lấy đoạn sau dấu phẩy cuối làm tiền tố; trả `GoiY` `label` tên hàm (phần sau dấu chấm), `kind=3`, `detail` chữ ký `mô-đun.hàm(tham số) -> trả` từ `FUNCS`, lọc tiền tố, sắp theo byte, khử trùng, trần 200; không đổi completion đường dẫn/`use` cũ.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_completion_from_std_item` PASS; cổng cuối chạy sau `[ST-00]`.
+

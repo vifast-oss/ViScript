@@ -213,8 +213,11 @@ rỗng/null như bảng.
   …), `module.` ⇒ hàm `std/<module>`; trong lời khai `use`/`from` (kể cả `pub`/`pub(pkg)`), sau `std/` gợi
   ý tên module trong `MODULES`, còn đường dẫn tương đối (`./...`, `../...`/tên trần) gợi ý mục con trong thư
   mục tệp hiện tại (file `.vis`/`.vish` bỏ đuôi, thư mục giữ `/`) và trả **đoạn cuối** để client thay đúng
-  phần đang gõ (`ST-1320`/`VD-960`). Khử trùng theo `label`, lọc theo tiền tố tại con trỏ, sắp theo
-  byte của `label`, tối đa **200** mục. Không có `textEdit`/`insertText`/`filterText`.
+  phần đang gõ (`ST-1320`/`VD-960`); sau `from std/<module> use ` (kể cả tiền tố `pub`/`pub(pkg)` và
+  nhiều mục sau dấu phẩy) gợi ý tên hàm của module trong `FUNCS` (trả phần tên sau dấu chấm,
+  `kind=3`, `detail` dạng chữ ký; `ST-1338`/`VD-977`, tối đa 200). Khử trùng theo `label`, lọc theo
+  tiền tố tại con trỏ, sắp theo byte của `label`, tối đa **200** mục. Không có
+  `textEdit`/`insertText`/`filterText`.
 - **`textDocument/hover`**: trả `{contents: {kind: "markdown", value}, range}` với `range` đúng từ
   tại con trỏ, hoặc `null`. Thứ tự tra: item cấp tệp → biến → thành viên namespace đã `use` (`use
   ./util as u` ⇒ `u.tinh`; `ST-1334`/`VD-973`, chữ ký + nguồn module, mô tả 5 ngôn ngữ; bỏ qua nếu
