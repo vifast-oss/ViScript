@@ -751,3 +751,32 @@ fn st1295_highlight_bien_cap_kich_ban_khong_lan_thanh_vien() {
         );
     }
 }
+
+// ===== ST-1313 (VD-957): signatureHelp cho phương thức impl/trait =====
+
+/// Gọi `p.cong(2` ⇒ chữ ký phương thức `fn cong(self, y: int) -> int`, activeParameter=1.
+#[test]
+fn lsp_signature_help_phuong_thuc_impl() {
+    let text = "type P:\n    x: int\n\nimpl P:\n    fn cong(self, y: int) -> int:\n        self.x + y\n\nfn main():\n    let p = P(x: 1)\n    print(p.cong(2))\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/signatureHelp", URI, 9, 18))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""label":"fn cong(self, y: int) -> int""#),
+        "thiếu chữ ký phương thức: {body}"
+    );
+    assert!(
+        body.contains(r#""parameters":[{"label":"self"},{"label":"y: int"}]"#),
+        "thiếu tham số phương thức: {body}"
+    );
+    assert!(
+        body.contains(r#""activeParameter":1"#),
+        "activeParameter phải là 1: {body}"
+    );
+}

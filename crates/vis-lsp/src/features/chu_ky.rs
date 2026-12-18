@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-273** — `textDocument/signatureHelp` cho LSP.
 //!
-//! Chỉ hỗ trợ **hàm cấp tệp** đã có trong `items` (detail `fn …`) — đủ cho đa số lời gọi; gọi
-//! phương thức/builtin không có chữ ký trong HIR tệp ⇒ `result:null` (không đoán).
+//! Hỗ trợ **hàm cấp tệp** trong `items` và **phương thức `impl`/trait** trong `phuong` (khớp tên
+//! duy nhất hoặc nhiều chữ ký khử trùng); builtin/method std không có trong HIR tệp ⇒ `result:null`.
 //!
 //! Ngữ cảnh xác định bằng **token** (lexer), nên dấu ngoặc trong chuỗi/chú thích không đánh lừa.
 //! `activeParameter` = số dấu phẩy ở độ sâu 0 giữa `(` và con trỏ.
@@ -126,32 +126,64 @@ pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Ve
     let Some((ten, open, _)) = ngu_canh(&kq.text, byte, mode) else {
         return phan_hoi(id, Value::none());
     };
-    let Some(it) = kq.items.iter().find(|g| g.label == ten) else {
-        return phan_hoi(id, Value::none());
-    };
-    let Some(detail) = it.detail.as_deref() else {
-        return phan_hoi(id, Value::none());
-    };
-    if !detail.starts_with("fn ") {
+    let mut details: Vec<String> = Vec::new();
+    if let Some(detail) = kq
+        .items
+        .iter()
+        .find(|g| g.label == ten)
+        .and_then(|g| g.detail.as_deref())
+    {
+        if detail.starts_with("fn ") {
+            details.push(detail.to_string());
+        }
+    }
+    // **ST-1313 (VD-957)**: gọi phương thức `impl`/trait — khớp `ten` theo `phuong`, khử trùng
+    // chữ ký; không có ngữ cảnh kiểu thì trả tất cả chữ ký khớp để client tự chọn.
+    let mut tu_phuong = false;
+    if details.is_empty() {
+        for p in &kq.phuong {
+            if p.ten == ten
+                && p.chu_ky.starts_with("fn ")
+                && !details.iter().any(|d| d == &p.chu_ky)
+            {
+                details.push(p.chu_ky.clone());
+                tu_phuong = true;
+            }
+        }
+    }
+    if details.is_empty() {
         return phan_hoi(id, Value::none());
     }
-    let tham_so = tach_tham_so(detail, &ten);
-    let params: Vec<Value> = tham_so.iter().map(|p| m(vec![("label", s(p))])).collect();
-    let active = chi_so_tham_so(&kq.text, open, byte, mode);
+    let signatures: Vec<Value> = details
+        .iter()
+        .map(|detail| {
+            let tham_so = tach_tham_so(detail, &ten);
+            let params: Vec<Value> = tham_so.iter().map(|p| m(vec![("label", s(p))])).collect();
+            m(vec![
+                ("label", s(detail)),
+                ("parameters", Value::list(params)),
+            ])
+        })
+        .collect();
+    let tham_so_dau = tach_tham_so(&details[0], &ten);
+    let mut active = chi_so_tham_so(&kq.text, open, byte, mode);
+    if tu_phuong {
+        // Ở gọi `p.cong(arg)` receiver không nằm trong dấu `(`; `self` vẫn có trong `parameters`
+        // nên bù số tham số `self` đứng đầu để `activeParameter` trỏ đúng tham số hiển thị.
+        let so_self = tham_so_dau
+            .iter()
+            .take_while(|p| p.as_str() == "self" || p.starts_with("self:"))
+            .count();
+        active += so_self;
+    }
     phan_hoi(
         id,
         m(vec![
-            (
-                "signatures",
-                Value::list(vec![m(vec![
-                    ("label", s(detail)),
-                    ("parameters", Value::list(params)),
-                ])]),
-            ),
+            ("signatures", Value::list(signatures)),
             ("activeSignature", Value::Int(0)),
             (
                 "activeParameter",
-                Value::Int(active.min(tham_so.len().saturating_sub(1)) as i64),
+                Value::Int(active.min(tham_so_dau.len().saturating_sub(1)) as i64),
             ),
         ]),
     )
