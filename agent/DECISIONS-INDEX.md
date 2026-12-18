@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-971`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-972`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **960** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **961** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -974,3 +974,4 @@
 | VD-969 | Sóng bổ sung `0.12-20`: REPL `:doc Type.field` và `:doc Enum.Variant` (Agent 0, 2026-12-19) | đã chốt | 13540 |
 | VD-970 | Sóng bổ sung `0.12-21`: REPL Tab `:doc` hoàn thành trường bản ghi/biến thể enum (Agent 0, 2026-12-19) | đã chốt | 13547 |
 | VD-971 | Sóng bổ sung `0.12-22`: `vis bench --filter` không phân biệt hoa/thường + nhiều từ AND (Agent 0, 2026-12-19) | đã chốt | 13554 |
+| VD-972 | Sóng bổ sung `0.12-23`: LSP `hover` tên module chuẩn `std/<module>` (Agent 0, 2026-12-19) | đã chốt | 13561 |

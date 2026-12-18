@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-971```````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-972````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
@@ -116,6 +116,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 **Sóng bổ sung `0.12-21` (`VD-970`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1331` Tab `:doc` hoàn thành trường bản ghi/biến thể enum DONE (`0b317cb6b`), `completion_tests` 3/3; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `a9d95778a`: `gate --fast` PASS, `vis-diff 100k lech=0` (83.3s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `2bd5a9b0d`; chưa bump/release `0.12.0`.
 
 **Sóng bổ sung `0.12-22` (`VD-971`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1332` `vis bench --filter` không phân biệt hoa/thường + nhiều từ AND DONE (`668254461`), `st878` 6/6; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `6cf102eec`: `gate --fast` PASS, `vis-diff 100k lech=0` (82.9s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (845s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
+
+**Sóng bổ sung `0.12-23` (`VD-972`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1333` LSP hover tên module chuẩn `std/<module>` DONE (`0a7cd2459`), `hover` 37/37; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 

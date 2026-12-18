@@ -461,3 +461,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1730 hàng QUEUE)/`gen_decisions_index --check` (960 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5u. Sóng bổ sung `0.12-23` (`VD-972`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1333` | LSP hover tên module chuẩn `std/<module>` | **DONE `0a7cd2459`**: `hover_std_module_ten` 5 ngôn ngữ; test `lsp_hover_ten_module_std_va_locale` PASS, `hover` 37/37; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
