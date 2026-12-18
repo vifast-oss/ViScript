@@ -28,15 +28,28 @@ pub(super) fn lay_ten_phien(phien: &Phien) -> Vec<String> {
 }
 
 /// **ST-1315 (VD-957)** — tên ứng viên cho `:doc`: khai báo người dùng trong phiên
-/// (hàm/type/enum/alias/const/trait + `Type.method` của impl/trait) và toàn bộ tên std/builtin/method.
+/// (hàm/type/enum/alias/const/trait + `Type.method` của impl/trait + trường bản ghi + biến thể enum)
+/// và toàn bộ tên std/builtin/method.
 pub(super) fn lay_ten_doc_phien(phien: &Phien) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     if let Some((loaded, _)) = &phien.cache {
         for it in &loaded.hir.items {
             match it {
                 HItem::Fn(f) => out.push(f.name.clone()),
-                HItem::Rec(r) => out.push(r.name.clone()),
-                HItem::Enum(e) => out.push(e.name.clone()),
+                HItem::Rec(r) => {
+                    out.push(r.name.clone());
+                    // **ST-1331 (VD-970)**: hoàn thành `Type.field` cho `:doc`.
+                    for f in &r.fields {
+                        out.push(format!("{}.{}", r.name, f.name));
+                    }
+                }
+                HItem::Enum(e) => {
+                    out.push(e.name.clone());
+                    // **ST-1331 (VD-970)**: hoàn thành `Enum.Variant` cho `:doc`.
+                    for v in &e.variants {
+                        out.push(format!("{}.{}", e.name, v.name));
+                    }
+                }
                 HItem::Alias(a) => out.push(a.name.clone()),
                 HItem::Extern(x) => out.push(x.name.clone()),
                 HItem::Const(c) => out.push(c.name.clone()),

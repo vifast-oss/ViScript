@@ -91,3 +91,20 @@ fn st1315_tab_doc_goi_y_std_va_khai_bao_phien() {
         "Tab :doc chưa hoàn thành Diem.tong: out={out2:?} err={err2:?}"
     );
 }
+
+/// **ST-1331 (VD-970)** — Tab sau `:doc ` hoàn thành trường bản ghi `Type.field` và biến thể
+/// enum `Enum.Variant` trong phiên (kể cả sau dấu chấm).
+#[test]
+fn st1331_tab_doc_truong_va_bien_the_enum() {
+    let input = "type Diem:\r    x: int\r\renum Mau:\r    Do\r\r:doc Diem.\t\r:doc Mau.\t\r:quit\r";
+    let (ma, out, err) = chay(input, true);
+    assert_eq!(ma, 0, "{err}");
+    assert!(
+        out.contains("Diem.x  x: int"),
+        "Tab :doc chưa hoàn thành trường Diem.x: out={out:?} err={err:?}"
+    );
+    assert!(
+        out.contains("Mau.Do  Do"),
+        "Tab :doc chưa hoàn thành biến thể Mau.Do: out={out:?} err={err:?}"
+    );
+}
