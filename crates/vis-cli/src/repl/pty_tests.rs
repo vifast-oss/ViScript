@@ -201,3 +201,26 @@ fn pty_gia_doc_khai_bao_nguoi_dung_trong_phien() {
         "lỗi :doc phải ở stderr: {err:?}"
     );
 }
+
+/// **ST-1327 (VD-966)** — `:doc <receiver>.` liệt kê thành viên: trường + phương thức phiên,
+/// hàm std và method lõi; receiver lạ vẫn báo lỗi như cũ.
+#[test]
+fn st1327_doc_liet_ke_thanh_vien() {
+    let input = "type Diem:\r    x: int\r    y: int\r\rimpl Diem:\r    fn tong(self) -> int:\r        self.x + self.y\r\r:doc Diem.\r:doc list.\r:doc str.\r:doc khong.\r:quit\r";
+    let (ma, out, err) = chay_phien(input, true, Format::Text);
+    assert_eq!(ma, 0, "{err}");
+    for item in [
+        "Diem.y  y: int",
+        "Diem.x  x: int",
+        "Diem.tong  fn Diem.tong(self) -> int",
+        "list.len  list.len(list[T]) -> int",
+        "str.split  str.split(str, str) -> list[str]",
+        "str.center  str.center(str, int, str) -> str",
+    ] {
+        assert!(out.contains(item), "thiếu `{item}`: out={out:?}");
+    }
+    assert!(
+        err.contains("không thấy `khong.`"),
+        "receiver lạ phải báo lỗi: {err:?}"
+    );
+}

@@ -236,11 +236,85 @@ pub(super) fn chu_ky_nguoi_dung(loaded: &vis_loader::modules::Loaded, ten: &str)
     out
 }
 
+/// **ST-1327 (VD-966)** — liệt kê thành viên khi `:doc <receiver>.`: hàm `std/<receiver>.*`,
+/// phương thức lõi `METHODS` (và `SHOW_UNIVERSAL` cho `*`), trường bản ghi + phương thức
+/// `impl`/trait của phiên; khử trùng theo nhãn đầy đủ, sắp theo byte.
+pub(super) fn liet_ke_thanh_vien(
+    loaded: Option<&vis_loader::modules::Loaded>,
+    recv: &str,
+) -> Vec<String> {
+    use vis_hir::hir::HItem;
+    let prefix = format!("{recv}.");
+    let mut ds: Vec<(String, String)> = Vec::new();
+    let mut da: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    for f in vis_hir::stdlib::FUNCS.iter() {
+        if f.name.starts_with(&prefix) && da.insert(f.name.to_string()) {
+            if let Some(sig) = vis_hir::stdlib::chu_ky(f.name) {
+                ds.push((f.name.to_string(), sig));
+            }
+        }
+    }
+    for m in vis_hir::builtin_method::METHODS.iter() {
+        if m.recv_ten == recv {
+            let label = format!("{}.{}", m.recv_ten, m.ten);
+            if da.insert(label.clone()) {
+                ds.push((label, m.hien_thi.to_string()));
+            }
+        }
+    }
+    if recv == "*" {
+        let m = &vis_hir::builtin_method::SHOW_UNIVERSAL;
+        let label = format!("*.{}", m.ten);
+        if da.insert(label.clone()) {
+            ds.push((label, m.hien_thi.to_string()));
+        }
+    }
+    if let Some(loaded) = loaded {
+        for it in &loaded.hir.items {
+            match it {
+                HItem::Rec(r) if r.name == recv => {
+                    for f in &r.fields {
+                        let label = format!("{recv}.{}", f.name);
+                        if da.insert(label.clone()) {
+                            ds.push((label, format!("{}: {}", f.name, loaded.types.show(&f.ty))));
+                        }
+                    }
+                }
+                HItem::Impl(i) if i.ty.name() == recv || loaded.types.show(&i.ty) == recv => {
+                    for m in &i.methods {
+                        let label = format!("{recv}.{}", m.name);
+                        if da.insert(label.clone()) {
+                            if let Some(sig) = chu_ky_nguoi_dung(loaded, &label).into_iter().next()
+                            {
+                                ds.push((label, sig));
+                            }
+                        }
+                    }
+                }
+                HItem::Trait(t) if t.name == recv => {
+                    for m in &t.methods {
+                        let label = format!("{recv}.{}", m.name);
+                        if da.insert(label.clone()) {
+                            if let Some(sig) = chu_ky_nguoi_dung(loaded, &label).into_iter().next()
+                            {
+                                ds.push((label, sig));
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    ds.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
+    ds.into_iter().map(|(l, s)| format!("{l}  {s}")).collect()
+}
+
 pub(super) fn help() -> Vec<&'static str> {
     vec![
         ":help          trợ giúp",
         ":type <expr>   in kiểu tĩnh của biểu thức",
-        ":doc <tên>     in chữ ký std/builtin/method hoặc khai báo trong phiên (vd :doc str.split, :doc Diem.tong)",
+        ":doc <tên|recv.> in chữ ký std/builtin/method hoặc khai báo trong phiên; `recv.` liệt kê thành viên (vd :doc str.split, :doc list.)",
         ":env           liệt kê tên + kiểu tĩnh của phiên",
         ":load <tệp>    nộp cả tệp như một khối (không in giá trị cuối)",
         ":reset         xoá trạng thái phiên",

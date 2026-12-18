@@ -362,6 +362,16 @@ impl Phien {
                             true,
                         );
                     }
+                    // **ST-1327 (VD-966)**: `:doc <receiver>.` liệt kê thành viên (std/method/phiên).
+                    if let Some(recv) = ten.strip_suffix('.') {
+                        if !recv.is_empty() {
+                            let loaded = self.cache.as_ref().map(|(l, _)| l);
+                            let ds = than::liet_ke_thanh_vien(loaded, recv);
+                            if !ds.is_empty() {
+                                return (ds.into_iter().map(SuKien::RaDong).collect(), true);
+                            }
+                        }
+                    }
                     if let Some((l, _)) = &self.cache {
                         let ds = than::chu_ky_nguoi_dung(l, ten);
                         if !ds.is_empty() {
