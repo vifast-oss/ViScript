@@ -112,6 +112,12 @@ Từ `v0.12.0` (`ST-1292`/`VD-950`), `path(str) -> path` là chuyển đổi tư
   phải đường dẫn (đuôi/tên/stem, mẫu `fs.glob`, tiền tố `fs.temp_*`, nội dung ghi) vẫn phải
   `str`, còn `path.join_all` vẫn nhận `list[str]`. Sai kiểu (như `int`, `bool`, hoặc `path`
   lọt vào tham số `str` thường) báo `VS0412`.
+- Từ `ST-1300`/`VD-952`, giá trị `path` gọi được method sugar của `std/path`: `p.basename()`,
+  `p.dirname()`, `p.ext()`, `p.stem()`, `p.normalize()`, `p.is_absolute()`, `p.is_relative()`,
+  `p.join("b")`, `p.relative(p"a/b")`, `p.strip_prefix("a")`, `p.with_extension("md")`,
+  `p.with_file_name("x")`, `p.with_stem("y")`, `p.ancestors()`, `p.components()`. Đây là cùng
+  ngữ nghĩa `path.<tên>(p, ...)` (đối số phụ vẫn kiểm `str | path`); `p.show()` vẫn trả chuỗi
+  đường dẫn, còn `s.normalize()` trên `str` giữ nguyên như cũ.
 
 ```python
 use std/path
@@ -123,6 +129,9 @@ fn main():
     print(path.join("a", "b"))
     print(path.join(path("a"), "b"))
     print(path.basename(p"a/b"))
+    let p = p"a/b.txt"
+    print(p.basename())
+    print(p.with_extension("md"))
 ```
 
 ## 5. Số học: `%`, `//`, tràn, float

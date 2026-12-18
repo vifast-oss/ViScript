@@ -291,3 +291,7 @@ Thảo luận chi tiết hơn về mô hình bộ nhớ và mẫu xử lý lô x
 | `fs` — di chuyển/xoá/liên kết | `copy`, `copy_all`, `rename`, `replace`, `remove`, `remove_dir`, `remove_all`, `read_link`, `canonicalize` |
 
 Ghi chú: các hàm tệp tạm (`temp_dir`, `temp_file`) cũng thuộc `std/fs` trong v0.11.0; xem [Thư viện chuẩn](thu-vien-chuan.md) để tra cứu chữ ký và điều kiện quyền chi tiết. Bài toán xử lý dữ liệu lớn nên tham chiếu thêm [Xử lý dữ liệu lớn](xu-ly-du-lieu-lon.md).
+
+Từ `v0.12.0`, giá trị `path` nhận method sugar của `std/path` (`ST-1300`/`VD-952`):
+`p.basename()`, `p.dirname()`, `p.ext()`, `p.normalize()`, `p.join("b")`, `p.with_extension("md")`…
+tương đương `path.basename(p)`, `path.normalize(p)`, ... và nhận `str`/`path` ở đối số phụ.
