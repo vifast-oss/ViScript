@@ -146,6 +146,7 @@ pub fn run(args: &[String]) -> ExitCode {
                     | "textDocument/documentHighlight"
                     | "textDocument/references" => jsonrpc::vi_tri_van_ban(kv).is_none(),
                     "textDocument/selectionRange" => jsonrpc::vi_tri_nhieu(kv).is_none(),
+                    "textDocument/semanticTokens/range" => jsonrpc::khoang_van_ban(kv).is_none(),
                     "textDocument/rename" => {
                         jsonrpc::vi_tri_van_ban(kv).is_none()
                             || jsonrpc::lay_params(kv)
@@ -582,6 +583,31 @@ pub fn run(args: &[String]) -> ExitCode {
                             )),
                             Some(kq) => {
                                 gui!(semantic_tokens::tra_loi(&kq, &id));
+                            }
+                        }
+                    }
+                }
+            }
+            // **ST-1310 (VD-954)**: token ngữ nghĩa trong khoảng tài liệu (cùng legend/full).
+            "textDocument/semanticTokens/range" => {
+                if let Some(id) = id {
+                    if !da_khoi_tao {
+                        gui!(jsonrpc::loi(
+                            &id,
+                            -32002,
+                            "chưa `initialize`",
+                            Value::none()
+                        ));
+                    } else if let Some((uri, start, end)) = jsonrpc::khoang_van_ban(kv) {
+                        match host.phan_tich(&uri) {
+                            None => gui!(jsonrpc::loi(
+                                &id,
+                                -32602,
+                                "tài liệu chưa mở",
+                                Value::Str(uri),
+                            )),
+                            Some(kq) => {
+                                gui!(semantic_tokens::tra_loi_khoang(&kq, start, end, &id));
                             }
                         }
                     }

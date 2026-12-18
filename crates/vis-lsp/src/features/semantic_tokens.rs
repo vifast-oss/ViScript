@@ -72,6 +72,7 @@ pub fn provider() -> Value {
             ]),
         ),
         ("full", Value::Bool(true)),
+        ("range", Value::Bool(true)),
     ])
 }
 
@@ -423,9 +424,32 @@ fn ma_hoa(ds: &[SemTok]) -> Value {
     Value::list(data)
 }
 
+/// **ST-1310 (VD-954)** — giữ token **giao cắt** khoảng `[start, end)` (toạ độ LSP 0-based
+/// UTF-16, `start <= end`). Token được xét theo `(dong, cot)` bắt đầu và `(dong, cot+dai)` kết thúc;
+/// khoảng rỗng ⇒ không token. Kết quả vẫn sắp theo nguồn như `kq.sem`.
+pub fn loc_theo_khoang(ds: &[SemTok], start: (u32, u32), end: (u32, u32)) -> Vec<SemTok> {
+    if end <= start {
+        return Vec::new();
+    }
+    ds.iter()
+        .copied()
+        .filter(|t| {
+            let ts = (t.dong, t.cot);
+            let te = (t.dong, t.cot.saturating_add(t.dai));
+            ts < end && start < te
+        })
+        .collect()
+}
+
 /// Phản hồi `textDocument/semanticTokens/full`: `{ "data": [...] }`.
 pub fn tra_loi(kq: &KetQua, id: &Value) -> Vec<u8> {
     phan_hoi(id, m(vec![("data", ma_hoa(&kq.sem))]))
+}
+
+/// Phản hồi `textDocument/semanticTokens/range`: token giao cắt khoảng, cùng định dạng delta.
+pub fn tra_loi_khoang(kq: &KetQua, start: (u32, u32), end: (u32, u32), id: &Value) -> Vec<u8> {
+    let loc = loc_theo_khoang(&kq.sem, start, end);
+    phan_hoi(id, m(vec![("data", ma_hoa(&loc))]))
 }
 
 #[cfg(test)]

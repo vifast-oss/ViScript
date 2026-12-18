@@ -20,7 +20,7 @@ const URI: &str = "file:///a.vis";
 
 /// Snapshot body phản hồi `initialize` — **VD-270** thêm `semanticTokensProvider` sau
 /// `completionProvider` (giữ nguyên thứ tự capability cũ).
-const INIT: &str = r#"{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":2},"positionEncoding":"utf-16","hoverProvider":true,"definitionProvider":true,"implementationProvider":true,"documentSymbolProvider":true,"codeLensProvider":{"resolveProvider":false},"foldingRangeProvider":true,"workspaceSymbolProvider":true,"documentFormattingProvider":true,"codeActionProvider":{"codeActionKinds":["source.fixAll","quickfix"]},"documentLinkProvider":{"resolveProvider":false},"referencesProvider":true,"documentHighlightProvider":true,"selectionRangeProvider":true,"inlayHintProvider":true,"typeDefinitionProvider":true,"renameProvider":{"prepareProvider":true},"signatureHelpProvider":{"triggerCharacters":["(",","]},"completionProvider":{"triggerCharacters":["."]},"semanticTokensProvider":{"legend":{"tokenTypes":["keyword","type","function","variable","string","number","comment","operator","parameter"],"tokenModifiers":[]},"full":true}},"serverInfo":{"name":"vis"}}}"#;
+const INIT: &str = r#"{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":2},"positionEncoding":"utf-16","hoverProvider":true,"definitionProvider":true,"implementationProvider":true,"documentSymbolProvider":true,"codeLensProvider":{"resolveProvider":false},"foldingRangeProvider":true,"workspaceSymbolProvider":true,"documentFormattingProvider":true,"codeActionProvider":{"codeActionKinds":["source.fixAll","quickfix"]},"documentLinkProvider":{"resolveProvider":false},"referencesProvider":true,"documentHighlightProvider":true,"selectionRangeProvider":true,"inlayHintProvider":true,"typeDefinitionProvider":true,"renameProvider":{"prepareProvider":true},"signatureHelpProvider":{"triggerCharacters":["(",","]},"completionProvider":{"triggerCharacters":["."]},"semanticTokensProvider":{"legend":{"tokenTypes":["keyword","type","function","variable","string","number","comment","operator","parameter"],"tokenModifiers":[]},"full":true,"range":true}},"serverInfo":{"name":"vis"}}}"#;
 
 /// Mẫu đủ 9 loại: khai báo `type`/trường, `const`, `fn` + tham số, chú thích, chuỗi, số, toán tử,
 /// `test fn`, `assert` (soft keyword) và lời gọi hàm.
@@ -241,6 +241,7 @@ fn lsp_semtok_initialize_khai_bao_legend() {
     );
     assert!(matches!(lay(legend, "tokenModifiers"), Some(Value::List(l)) if l.is_empty()));
     assert!(matches!(lay(st, "full"), Some(Value::Bool(true))));
+    assert!(matches!(lay(st, "range"), Some(Value::Bool(true))));
 }
 
 /// Ca 2 — mẫu đủ loại: bội số 5, không âm, delta hợp lệ, đúng thứ tự, không chồng lấn, UTF-16.
@@ -395,4 +396,130 @@ fn lsp_semtok_from_as_va_pub_pkg() {
         "`pkg` trong pub(pkg) = keyword: {ds:?}"
     );
     assert!(co_token(&ds, 1, 12, 6, 2), "`noi_bo` = function: {ds:?}");
+}
+
+/// **ST-1310 (VD-954)** — `textDocument/semanticTokens/range`: chỉ token giao cắt khoảng,
+/// cùng legend/định dạng delta như `full` (token đầu mang dòng tuyệt đối); khoảng rỗng ⇒ rỗng.
+fn semantic_range(id: i64, uri: &str, l0: i64, c0: i64, l1: i64, c1: i64) -> String {
+    so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(id)),
+        ("method", s("textDocument/semanticTokens/range")),
+        (
+            "params",
+            m(vec![
+                ("textDocument", m(vec![("uri", s(uri))])),
+                (
+                    "range",
+                    m(vec![
+                        (
+                            "start",
+                            m(vec![
+                                ("line", Value::Int(l0)),
+                                ("character", Value::Int(c0)),
+                            ]),
+                        ),
+                        (
+                            "end",
+                            m(vec![
+                                ("line", Value::Int(l1)),
+                                ("character", Value::Int(c1)),
+                            ]),
+                        ),
+                    ]),
+                ),
+            ]),
+        ),
+    ]))
+}
+
+#[test]
+fn lsp_semtok_range_loc_token_va_dinh_dang_delta() {
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, NGUON)),
+        khung(&semantic_range(2, URI, 6, 0, 8, 0))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert_eq!(err, "");
+    let body = body_id(&out, 2);
+    let data = data_cua(body);
+    assert_eq!(data.len() % 5, 0);
+    let ds = giai_ma(&data);
+    assert_eq!(
+        ds,
+        vec![
+            (6, 0, 2, 0, 0),
+            (6, 3, 4, 2, 0),
+            (6, 8, 1, 8, 0),
+            (6, 11, 3, 1, 0),
+            (6, 16, 1, 8, 0),
+            (6, 19, 3, 1, 0),
+            (6, 24, 2, 7, 0),
+            (6, 27, 3, 1, 0),
+            (7, 4, 13, 6, 0),
+        ],
+        "range 6:0..8:0 phải trả đúng token dòng 6-7: {data:?}"
+    );
+    // Token đầu tiên vẫn mã hoá dòng tuyệt đối (dl=6), không phải dòng tương đối theo range.
+    assert_eq!(&data[..5], &[6, 0, 2, 0, 0]);
+
+    // Khoảng rỗng (start == end) ⇒ không token.
+    let vao2 = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, NGUON)),
+        khung(&semantic_range(2, URI, 6, 0, 6, 0))
+    );
+    let (code2, out2, err2) = chay(&vao2);
+    assert_eq!(code2, 0, "stderr: {err2}");
+    assert_eq!(
+        body_id(&out2, 2),
+        r#"{"jsonrpc":"2.0","id":2,"result":{"data":[]}}"#
+    );
+}
+
+#[test]
+fn lsp_semtok_range_tu_choi_params_va_tai_lieu_chua_mo() {
+    // Thiếu range ⇒ -32602.
+    let thieu = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(3)),
+        ("method", s("textDocument/semanticTokens/range")),
+        (
+            "params",
+            m(vec![("textDocument", m(vec![("uri", s(URI))]))]),
+        ),
+    ]));
+    let vao = format!("{}{}", khung(&init()), khung(&thieu));
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert!(
+        body_id(&out, 3).contains(r#""code":-32602"#),
+        "thiếu range phải -32602: {out}"
+    );
+
+    // end < start ⇒ -32602.
+    let nguoc = semantic_range(4, URI, 6, 0, 5, 0);
+    let vao2 = format!("{}{}", khung(&init()), khung(&nguoc));
+    let (code2, out2, err2) = chay(&vao2);
+    assert_eq!(code2, 0, "stderr: {err2}");
+    assert!(
+        body_id(&out2, 4).contains(r#""code":-32602"#),
+        "range ngược phải -32602: {out2}"
+    );
+
+    // Tài liệu chưa mở với range hợp lệ ⇒ -32602 kèm uri.
+    let chua_mo = semantic_range(5, "file:///chua-mo.vis", 0, 0, 1, 0);
+    let vao3 = format!("{}{}", khung(&init()), khung(&chua_mo));
+    let (code3, out3, err3) = chay(&vao3);
+    assert_eq!(code3, 0, "stderr: {err3}");
+    let body = body_id(&out3, 5);
+    assert!(body.contains(r#""code":-32602"#), "thiếu -32602: {body}");
+    assert!(
+        body.contains(r#""data":"file:///chua-mo.vis""#),
+        "thiếu data uri: {body}"
+    );
 }
