@@ -1198,3 +1198,39 @@ fn lsp_folding_range_khoi_dieu_khien() {
         "không tạo vùng khối một dòng: {body}"
     );
 }
+
+// ===== ST-1338 (VD-977): completion tên hàm sau `from std/<module> use` =====
+
+#[test]
+fn lsp_completion_from_std_item() {
+    let text = "from std/str use upp\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&completion(2, URI, 0, 19))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"upper""#), "thiếu upper: {body}");
+    assert!(
+        body.contains(r#""detail":"str.upper(str) -> str""#),
+        "thiếu detail upper: {body}"
+    );
+    assert!(!body.contains(r#""label":"trim""#), "lọt trim: {body}");
+
+    // Prefix rỗng + nhiều item sau dấu phẩy (lấy đoạn sau dấu phẩy cuối).
+    let text2 = "from std/str use trim, upp\n";
+    let vao2 = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text2)),
+        khung(&completion(2, URI, 0, 26))
+    );
+    let (code2, out2, err2) = chay(&vao2);
+    assert_eq!(code2, 0, "stderr: {err2}");
+    let body2 = frame_cuoi(&out2);
+    assert!(body2.contains(r#""label":"upper""#), "{body2}");
+    assert!(!body2.contains(r#""label":"trim""#), "{body2}");
+}

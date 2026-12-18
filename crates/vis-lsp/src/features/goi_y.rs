@@ -508,9 +508,71 @@ fn goi_y_use_path(kq: &KetQua, byte: usize) -> Option<Vec<GoiY>> {
     Some(ds)
 }
 
+/// **ST-1338 (VD-977)** — gợi ý tên hàm `std/<module>` sau `from std/<module> use <prefix>`.
+/// Chỉ trả đoạn tên hàm (phần sau dấu chấm) để client thay đúng phần đang gõ; hỗ trợ tiền tố
+/// `pub`/`pub(pkg)`, lọc theo `prefix`, sắp theo byte, trần 200.
+fn goi_y_from_std_item(kq: &KetQua, byte: usize) -> Option<Vec<GoiY>> {
+    let text = &kq.text;
+    let b = byte.min(text.len());
+    let line_start = text[..b].rfind('\n').map(|i| i + 1).unwrap_or(0);
+    let mut t = text[line_start..b].trim_start();
+    if let Some(rest) = t.strip_prefix("pub") {
+        let r = rest.trim_start();
+        if let Some(r2) = r.strip_prefix("(pkg)") {
+            t = r2.trim_start();
+        } else if let Some(r2) = r.strip_prefix("( pkg )") {
+            t = r2.trim_start();
+        } else if rest.starts_with(char::is_whitespace) {
+            t = r;
+        }
+    }
+    let after = match t.strip_prefix("from") {
+        Some(r) if r.starts_with(char::is_whitespace) => r.trim_start(),
+        _ => return None,
+    };
+    let module_end = after.find(char::is_whitespace).unwrap_or(after.len());
+    let module = after[..module_end]
+        .strip_prefix("std/")
+        .or_else(|| after[..module_end].strip_prefix("std."))?;
+    if !vis_hir::stdlib::MODULES.contains(&module) {
+        return None;
+    }
+    let rest = after[module_end..].trim_start();
+    let rest = match rest.strip_prefix("use") {
+        Some(r) if r.is_empty() || r.starts_with(char::is_whitespace) => r.trim_start(),
+        _ => return None,
+    };
+    let prefix = rest.rsplit(',').next().unwrap_or(rest).trim_start();
+    if !prefix.chars().all(|c| c.is_alphanumeric() || c == '_') {
+        return None;
+    }
+    let mut ds: Vec<GoiY> = vis_hir::stdlib::FUNCS
+        .iter()
+        .filter_map(|f| {
+            let (m, ham) = f.name.split_once('.')?;
+            if m != module || !ham.starts_with(prefix) {
+                return None;
+            }
+            let ps: Vec<&str> = f.params.iter().map(|t| t.ten()).collect();
+            Some(GoiY {
+                label: ham.to_string(),
+                kind: 3,
+                detail: Some(format!("{}({}) -> {}", f.name, ps.join(", "), f.ret.ten())),
+            })
+        })
+        .collect();
+    ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));
+    ds.dedup_by(|a, b| a.label == b.label);
+    ds.truncate(200);
+    Some(ds)
+}
+
 pub fn ds_goi_y(kq: &KetQua, byte: usize) -> Vec<GoiY> {
     let (_, tien_to) = tien_to(&kq.text, byte);
     if let Some(ds) = goi_y_use_path(kq, byte) {
+        return ds;
+    }
+    if let Some(ds) = goi_y_from_std_item(kq, byte) {
         return ds;
     }
     if let Some(ds) = goi_y_thanh_vien(kq, byte, &tien_to) {
