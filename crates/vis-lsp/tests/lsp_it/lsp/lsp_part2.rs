@@ -185,7 +185,10 @@ fn lsp_hover_ham_module() {
     let (code, out, err) = chay(&vao);
     assert_eq!(code, 0, "{err}");
     let body = frame_cuoi(&out);
-    assert!(body.contains("util: fn tinh(x: int) -> int"), "{body}");
+    assert!(
+        body.contains("fn tinh(x: int) -> int") && body.contains("thành viên của module `util`"),
+        "{body}"
+    );
     assert!(body.contains("markdown"), "{body}");
     let _ = std::fs::remove_dir_all(&d);
 }

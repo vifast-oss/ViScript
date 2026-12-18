@@ -1389,3 +1389,37 @@ fn lsp_folding_range_nhan_elif_else_match() {
         "thiếu match arm _: {body2}"
     );
 }
+
+// ===== ST-1344 (VD-983): hover item nhập từ module =====
+
+#[test]
+fn lsp_hover_item_nhap_tu_module() {
+    let d = std::env::temp_dir().join(format!("vis-lsp-imphover-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(
+        d.join("util.vis"),
+        "pub fn cong(a: int, b: int) -> int:\n    a + b\n",
+    )
+    .expect("util");
+    let text = "from ./util use cong\n\nfn main():\n    print(cong(1, 2))\n";
+    let main = d.join("main.vis");
+    std::fs::write(&main, text).expect("main");
+    let uri = format!("file://{}", main.display());
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(&uri, text)),
+        khung(&hover(2, &uri, 3, 12))
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(
+            "```vis\\nfn cong(a: int, b: int) -> int\\n```\\n\\nthành viên của module `util`"
+        ),
+        "hover item nhập module: {body}"
+    );
+}

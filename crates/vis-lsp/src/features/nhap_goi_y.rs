@@ -6,6 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use vis_core::limits::LSP_MAX_TEP_BYTES as TRAN_TEP;
+use vis_diag::Lang;
 use vis_syntax::use_spec::visibility_cua_node;
 use vis_syntax::{Kind, Mode, Node, NodeKind};
 
@@ -209,4 +210,34 @@ pub(crate) fn goi_y_use_item(kq: &KetQua, byte: usize) -> Option<Vec<GoiY>> {
         return goi_y_std(rest, &prefix);
     }
     goi_y_dia_phuong(kq, &module, &prefix)
+}
+
+/// **ST-1344 (VD-983)** — hover item nhập từ module (`from ./util use cong`, `from std/str use trim`):
+/// `detail` dạng `nguồn: <chữ ký>` được tách tiền tố nguồn thành mô tả 5 ngôn ngữ, chữ ký sạch trong
+/// khối `vis`; không đụng detail item người dùng (không có tiền tố nguồn).
+pub(crate) fn hover_item_module(kq: &KetQua, tu: &str, lang: Lang) -> Option<String> {
+    let it = kq.items.iter().find(|g| g.label == tu)?;
+    let detail = it.detail.as_deref()?;
+    let (nguon, chu_ky) = detail.split_once(": ")?;
+    if nguon.is_empty() || nguon.chars().any(char::is_whitespace) {
+        return None;
+    }
+    if !(chu_ky.starts_with("fn ")
+        || chu_ky.starts_with("async fn ")
+        || chu_ky.starts_with("cmd ")
+        || chu_ky.starts_with("type ")
+        || chu_ky.starts_with("enum ")
+        || chu_ky.starts_with("trait ")
+        || chu_ky.starts_with("const "))
+    {
+        return None;
+    }
+    let mo_ta = match lang {
+        Lang::Vi => format!("thành viên của module `{nguon}`"),
+        Lang::En => format!("member of module `{nguon}`"),
+        Lang::Ja => format!("モジュール `{nguon}` のメンバー"),
+        Lang::Zh => format!("模块 `{nguon}` 的成员"),
+        Lang::Ko => format!("모듈 `{nguon}`의 멤버"),
+    };
+    Some(format!("```vis\n{chu_ky}\n```\n\n{mo_ta}"))
 }
