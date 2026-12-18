@@ -13509,3 +13509,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: `lsp_signature_help_std_va_phuong_loi` PASS, `lsp_signature_help_*` 4/4 PASS; cổng cuối chạy sau `[ST-00]`.
 
+### VD-965 — Sóng bổ sung `0.12-16`: LSP `hover` hàm `std/<module>` gọi qua module (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-964`.
+- **Quyết định**: thêm `ST-1326` — `textDocument/hover` sau khi thử phương thức lõi/sugar sẽ tra receiver trước dấu chấm; nếu receiver là tên module trong `vis_hir::stdlib::MODULES` và `chu_ky("<module>.<tên>")` có chữ ký (`str.trim`, `fs.read`), trả markdown ` ```vis\n<chữ ký>\n```\n\n<mô tả>` với mô tả 5 ngôn ngữ (Vi/En/Ja/Zh/Ko; locale phiên); không có ⇒ `null` như cũ; không đổi capability/protocol.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_hover_ham_std_module_va_5_ngu` PASS; cổng cuối chạy sau `[ST-00]`.
+

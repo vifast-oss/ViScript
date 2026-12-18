@@ -353,3 +353,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1723 hàng QUEUE)/`gen_decisions_index --check` (953 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5n. Sóng bổ sung `0.12-16` (`VD-965`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1326` | LSP `hover` hàm `std/<module>` gọi qua module | **DONE `252c4ffa2`**: `hover_std_module` + mô tả 5 ngôn ngữ; test `lsp_hover_ham_std_module_va_5_ngu` PASS; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

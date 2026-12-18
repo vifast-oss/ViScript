@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-964`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-965`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **953** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **954** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -967,3 +967,4 @@
 | VD-962 | Sóng bổ sung `0.12-13`: lọc receiver cho `vis doc --std --methods`, query `workspace/symbol` không phân biệt hoa/thường/AND (Agent 0, 2026-12-19) | đã chốt | 13489 |
 | VD-963 | Sóng bổ sung `0.12-14`: LSP `foldingRange` gộp cụm chú thích liên tiếp (Agent 0, 2026-12-19) | đã chốt | 13498 |
 | VD-964 | Sóng bổ sung `0.12-15`: LSP `signatureHelp` cho hàm `std/<module>` và phương thức lõi/sugar (Agent 0, 2026-12-19) | đã chốt | 13505 |
+| VD-965 | Sóng bổ sung `0.12-16`: LSP `hover` hàm `std/<module>` gọi qua module (Agent 0, 2026-12-19) | đã chốt | 13512 |

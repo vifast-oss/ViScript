@@ -217,8 +217,10 @@ rỗng/null như bảng.
   byte của `label`, tối đa **200** mục. Không có `textEdit`/`insertText`/`filterText`.
 - **`textDocument/hover`**: trả `{contents: {kind: "markdown", value}, range}` với `range` đúng từ
   tại con trỏ, hoặc `null`. Thứ tự tra: item cấp tệp → biến → trường → ký hiệu (variant/field) →
-  giá trị dựng sẵn → từ khoá → phương thức `impl`/`trait` → phương thức lõi/sugar `std.*`. Không
-  rõ người nhận/trùng tên ⇒ `null`. Nhãn mô tả theo locale phiên.
+  giá trị dựng sẵn → từ khoá → phương thức `impl`/`trait` → phương thức lõi/sugar `std.*` → hàm
+  `std/<module>` gọi qua module (`str.trim`, `fs.read`; receiver trước dấu chấm là tên module trong
+  `MODULES`, chữ ký từ `FUNCS`; `ST-1326`/`VD-965`, mô tả 5 ngôn ngữ). Không rõ người nhận/trùng
+  tên ⇒ `null`. Nhãn mô tả theo locale phiên.
 
 ### 5.2. Điều hướng và tìm kiếm
 
