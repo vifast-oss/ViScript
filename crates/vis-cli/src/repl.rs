@@ -362,11 +362,22 @@ impl Phien {
                             true,
                         );
                     }
+                    if let Some((l, _)) = &self.cache {
+                        let ds = than::chu_ky_nguoi_dung(l, ten);
+                        if !ds.is_empty() {
+                            return (
+                                ds.into_iter()
+                                    .map(|s| SuKien::RaDong(format!("{ten}  {s}")))
+                                    .collect(),
+                                true,
+                            );
+                        }
+                    }
                     return match vis_hir::stdlib::chu_ky(ten) {
                         Some(s) => (vec![SuKien::RaDong(format!("{ten}  {s}"))], true),
                         None => (
                             vec![SuKien::Loi(format!(
-                                "vis repl: không thấy `{ten}` trong std/builtin/method (thử :doc str.split)"
+                                "vis repl: không thấy `{ten}` trong khai báo/std/builtin/method (thử :doc str.split)"
                             ))],
                             true,
                         ),

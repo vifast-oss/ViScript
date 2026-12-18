@@ -13,11 +13,234 @@ pub(super) fn doc_tep_load(path: &str) -> io::Result<String> {
     )
 }
 
+/// **ST-1312 (VD-956)** — chữ ký khai báo do người dùng định nghĩa trong phiên (`:doc`).
+/// Trả `None` nếu không khớp tên; ưu tiên `impl`/`trait` theo dạng `Type.method`, rồi tới item
+/// cấp tệp, cuối cùng là phương thức khớp tên duy nhất.
+pub(super) fn chu_ky_nguoi_dung(loaded: &vis_loader::modules::Loaded, ten: &str) -> Vec<String> {
+    use vis_hir::hir::{HFn, HItem};
+    use vis_hir::FnKind;
+
+    fn gen_cua(f: &HFn) -> String {
+        if f.generics.is_empty() {
+            return String::new();
+        }
+        let mut ds = Vec::new();
+        for g in &f.generics {
+            let bounds = f
+                .generic_bounds
+                .iter()
+                .find(|(n, _)| n == g)
+                .map(|(_, b)| b.join(" + "));
+            match bounds {
+                Some(b) if !b.is_empty() => ds.push(format!("{g}: {b}")),
+                _ => ds.push(g.clone()),
+            }
+        }
+        format!("[{}]", ds.join(", "))
+    }
+
+    fn chu_ky_ham(f: &HFn, loaded: &vis_loader::modules::Loaded, prefix: Option<&str>) -> String {
+        let params: Vec<String> = f
+            .params
+            .iter()
+            .map(|p| {
+                if p.is_self {
+                    if p.is_var_self {
+                        "var self".to_string()
+                    } else {
+                        "self".to_string()
+                    }
+                } else {
+                    let named = if p.named { "--" } else { "" };
+                    format!("{named}{}: {}", p.name, loaded.types.show(&p.ty))
+                }
+            })
+            .collect();
+        let ten = match prefix {
+            Some(p) => format!("{p}.{}", f.name),
+            None => f.name.clone(),
+        };
+        let mut dau = match f.kind {
+            FnKind::Cmd => "cmd ".to_string(),
+            FnKind::Test => "test fn ".to_string(),
+            FnKind::Bench => "bench fn ".to_string(),
+            _ => {
+                if f.is_async {
+                    "async fn ".to_string()
+                } else {
+                    "fn ".to_string()
+                }
+            }
+        };
+        dau.push_str(&format!(
+            "{ten}{}({}) -> {}",
+            gen_cua(f),
+            params.join(", "),
+            loaded.types.show(&f.ret)
+        ));
+        dau
+    }
+
+    fn gen_cua_generic(generics: &[String], bounds: &[(String, Vec<String>)]) -> String {
+        if generics.is_empty() {
+            return String::new();
+        }
+        let ds: Vec<String> = generics
+            .iter()
+            .map(|g| {
+                let b = bounds
+                    .iter()
+                    .find(|(n, _)| n == g)
+                    .map(|(_, b)| b.join(" + "));
+                match b {
+                    Some(b) if !b.is_empty() => format!("{g}: {b}"),
+                    _ => g.clone(),
+                }
+            })
+            .collect();
+        format!("[{}]", ds.join(", "))
+    }
+
+    if let Some((loai, method)) = ten.split_once('.') {
+        let mut out = Vec::new();
+        for it in &loaded.hir.items {
+            match it {
+                HItem::Impl(i) if i.ty.name() == loai || loaded.types.show(&i.ty) == loai => {
+                    for m in &i.methods {
+                        if m.name == method {
+                            out.push(chu_ky_ham(m, loaded, Some(loai)));
+                        }
+                    }
+                }
+                HItem::Trait(t) if t.name == loai => {
+                    for m in &t.methods {
+                        if m.name == method {
+                            out.push(chu_ky_ham(m, loaded, Some(loai)));
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        if !out.is_empty() {
+            return out;
+        }
+    }
+
+    for it in &loaded.hir.items {
+        match it {
+            HItem::Fn(f) if f.name == ten => return vec![chu_ky_ham(f, loaded, None)],
+            HItem::Extern(x) if x.name == ten => {
+                let params: Vec<String> = x
+                    .params
+                    .iter()
+                    .map(|p| format!("{}: {}", p.name, loaded.types.show(&p.ty)))
+                    .collect();
+                return vec![format!("extern cmd {}({})", x.name, params.join(", "))];
+            }
+            HItem::Rec(r) if r.name == ten => {
+                let fields: Vec<String> = r
+                    .fields
+                    .iter()
+                    .map(|f| format!("{}: {}", f.name, loaded.types.show(&f.ty)))
+                    .collect();
+                return vec![format!(
+                    "type {}{} {{ {} }}",
+                    r.name,
+                    gen_cua_generic(&r.generics, &r.generic_bounds),
+                    fields.join(", ")
+                )];
+            }
+            HItem::Enum(e) if e.name == ten => {
+                let variants: Vec<String> = e
+                    .variants
+                    .iter()
+                    .map(|v| {
+                        if v.fields.is_empty() {
+                            v.name.clone()
+                        } else {
+                            let fs: Vec<String> = v
+                                .fields
+                                .iter()
+                                .map(|f| format!("{}: {}", f.name, loaded.types.show(&f.ty)))
+                                .collect();
+                            format!("{}({})", v.name, fs.join(", "))
+                        }
+                    })
+                    .collect();
+                return vec![format!(
+                    "enum {}{} {{ {} }}",
+                    e.name,
+                    gen_cua_generic(&e.generics, &e.generic_bounds),
+                    variants.join(", ")
+                )];
+            }
+            HItem::Alias(a) if a.name == ten => {
+                return vec![format!(
+                    "{} {} = {}",
+                    if a.is_newtype { "newtype" } else { "alias" },
+                    a.name,
+                    loaded.types.show(&a.ty)
+                )];
+            }
+            HItem::Const(c) if c.name == ten => {
+                return vec![format!("const {}: {}", c.name, loaded.types.show(&c.ty))];
+            }
+            HItem::Trait(t) if t.name == ten => {
+                let ms: Vec<String> = t
+                    .methods
+                    .iter()
+                    .map(|m| {
+                        format!(
+                            "fn {}({}) -> {}",
+                            m.name,
+                            m.params
+                                .iter()
+                                .map(|p| if p.is_self {
+                                    "self".to_string()
+                                } else {
+                                    format!("{}: {}", p.name, loaded.types.show(&p.ty))
+                                })
+                                .collect::<Vec<_>>()
+                                .join(", "),
+                            loaded.types.show(&m.ret)
+                        )
+                    })
+                    .collect();
+                return vec![format!("trait {} {{ {} }}", t.name, ms.join("; "))];
+            }
+            _ => {}
+        }
+    }
+
+    let mut out = Vec::new();
+    for it in &loaded.hir.items {
+        match it {
+            HItem::Impl(i) => {
+                for m in &i.methods {
+                    if m.name == ten {
+                        out.push(chu_ky_ham(m, loaded, Some(&i.ty.name())));
+                    }
+                }
+            }
+            HItem::Trait(t) => {
+                for m in &t.methods {
+                    if m.name == ten {
+                        out.push(chu_ky_ham(m, loaded, Some(&t.name)));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
 pub(super) fn help() -> Vec<&'static str> {
     vec![
         ":help          trợ giúp",
         ":type <expr>   in kiểu tĩnh của biểu thức",
-        ":doc <tên>     in chữ ký std/builtin/method (vd :doc str.split, :doc map.entries)",
+        ":doc <tên>     in chữ ký std/builtin/method hoặc khai báo trong phiên (vd :doc str.split, :doc Diem.tong)",
         ":env           liệt kê tên + kiểu tĩnh của phiên",
         ":load <tệp>    nộp cả tệp như một khối (không in giá trị cuối)",
         ":reset         xoá trạng thái phiên",

@@ -172,3 +172,32 @@ fn st1216_repl_lang_dich_chan_doan_text_va_viterm() {
     assert!(out.contains("type mismatch"), "{out}");
     assert!(!out.contains("khai báo `let`"), "{out}");
 }
+
+/// **ST-1312 (VD-956)** — `:doc` tra cả khai báo người dùng trong phiên: hàm, bản ghi,
+/// phương thức `Type.method`; vẫn fallback std và báo lỗi khi không thấy.
+#[test]
+fn pty_gia_doc_khai_bao_nguoi_dung_trong_phien() {
+    let input = "fn gap(x: int) -> int:\r    x * 2\r\r:doc gap\rtype Diem:\r    x: int\r    y: int\r\r:doc Diem\rimpl Diem:\r    fn tong(self) -> int:\r        self.x + self.y\r\r:doc Diem.tong\r:doc str.split\r:doc khong.co\r:quit\r";
+    let (ma, out, err) = chay_phien(input, true, Format::Text);
+    assert_eq!(ma, 0);
+    assert!(
+        out.contains("gap  fn gap(x: int) -> int"),
+        "thiếu hàm phiên: {out:?}"
+    );
+    assert!(
+        out.contains("Diem  type Diem { x: int, y: int }"),
+        "thiếu bản ghi phiên: {out:?}"
+    );
+    assert!(
+        out.contains("Diem.tong  fn Diem.tong(self) -> int"),
+        "thiếu phương thức impl: {out:?}"
+    );
+    assert!(
+        out.contains("str.split  str.split(str, str) -> list[str]"),
+        "mất fallback std: {out:?}"
+    );
+    assert!(
+        err.contains("không thấy `khong.co`"),
+        "lỗi :doc phải ở stderr: {err:?}"
+    );
+}
