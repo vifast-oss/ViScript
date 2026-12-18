@@ -70,7 +70,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     None,
                 )));
             }
-            let cmd = chuoi(name, &args[0], 0, span)?;
+            let cmd = duong(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
                 Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
@@ -105,7 +105,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     None,
                 )));
             }
-            let cmd = chuoi(name, &args[0], 0, span)?;
+            let cmd = duong(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
                 Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
@@ -132,7 +132,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     None,
                 )));
             }
-            let cmd = chuoi(name, &args[0], 0, span)?;
+            let cmd = duong(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
                 Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
@@ -148,7 +148,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     None,
                 )));
             }
-            let cmd = chuoi(name, &args[0], 0, span)?;
+            let cmd = duong(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
                 Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
@@ -184,7 +184,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     None,
                 )));
             }
-            let cmd = chuoi(name, &args[0], 0, span)?;
+            let cmd = duong(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
                 Err(m) => {

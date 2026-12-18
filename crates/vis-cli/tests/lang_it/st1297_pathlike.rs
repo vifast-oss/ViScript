@@ -304,6 +304,16 @@ fn pathlike_sai_kieu_va_path_khong_lot_tham_so_str() {
             "str | path",
         ),
         (
+            "proc-run-cmd-int",
+            "use std/proc\nfn main():\n    let r = proc.run(1, [], \"\")\n    print(r)\n",
+            "str | path",
+        ),
+        (
+            "proc-spawn-cmd-bool",
+            "use std/proc\nfn main():\n    let r = proc.spawn(true, [], \"\")\n    print(r)\n",
+            "str | path",
+        ),
+        (
             "sqlite-open-with-bool",
             "use std/sqlite\nfn main():\n    let r = sqlite.open_with(true, true, 5000)\n    print(r)\n",
             "str | path",
@@ -456,5 +466,31 @@ fn main():
 "#
     );
     chay_duoc("pathlike-proc-cwd", &src, "true\n0\n");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn pathlike_proc_cmd_nhan_path_va_str_hai_engine() {
+    let d = tam("proc-cmd");
+    let bin = env!("CARGO_BIN_EXE_vis").replace('\\', "/");
+    let src = format!(
+        r#"use std/proc
+
+fn main():
+    match proc.run("{bin}", ["--version"], ""):
+        Ok(m): print(m["ok"])
+        Err(e): print("err: " + e.message)
+    match proc.run_out(path("{bin}"), ["--version"], ""):
+        Ok(o): print(o.code)
+        Err(e): print("err2: " + e.message)
+    match proc.run_with(path("{bin}"), ["--version"], "", p"", {{}}):
+        Ok(m): print(m["ok"])
+        Err(e): print("err3: " + e.message)
+    match proc.spawn(path("{bin}"), ["--version"], ""):
+        Ok(s): print(s.collect().len())
+        Err(e): print("err4: " + e.message)
+"#
+    );
+    chay_duoc("pathlike-proc-cmd", &src, "true\n0\ntrue\n1\n");
     let _ = std::fs::remove_dir_all(&d);
 }

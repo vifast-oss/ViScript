@@ -403,10 +403,10 @@ std_registry! {
     RegexCaptures => "regex.captures": [Ty::Str, Ty::Str] -> Ty::ResultListOptStrErr,
     RegexCapturesAll => "regex.captures_all": [Ty::Str, Ty::Str] -> Ty::ResultListListOptStrErr,
     // ----- std.proc (Sóng 126, VD-523) -----
-    ProcRun => "proc.run": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultMapStrErr,
-    ProcRunWith => "proc.run_with": [Ty::Str, Ty::ListStr, Ty::Str, Ty::PathLike, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultMapStrErr,
-    ProcRunOut => "proc.run_out": [Ty::Str, Ty::ListStr, Ty::Str] -> Ty::ResultProcOutErr,
-    ProcRunWithOut => "proc.run_with_out": [Ty::Str, Ty::ListStr, Ty::Str, Ty::PathLike, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultProcOutErr,
+    ProcRun => "proc.run": [Ty::PathLike, Ty::ListStr, Ty::Str] -> Ty::ResultMapStrErr,
+    ProcRunWith => "proc.run_with": [Ty::PathLike, Ty::ListStr, Ty::Str, Ty::PathLike, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultMapStrErr,
+    ProcRunOut => "proc.run_out": [Ty::PathLike, Ty::ListStr, Ty::Str] -> Ty::ResultProcOutErr,
+    ProcRunWithOut => "proc.run_with_out": [Ty::PathLike, Ty::ListStr, Ty::Str, Ty::PathLike, Ty::Map(&Ty::Str, &Ty::Str)] -> Ty::ResultProcOutErr,
     ProcPid => "proc.pid": [] -> Ty::Int,
     ProcExit => "proc.exit": [Ty::Int] -> Ty::Never,
     // ----- std.bytes (Sóng 131, VD-528) -----
@@ -611,7 +611,7 @@ std_registry! {
     // ----- ST-877 (VD-901): fs temp, proc.spawn streaming, std/term -----
     FsTempDir => "fs.temp_dir": [Ty::Str] -> Ty::ResultStrErr,
     FsTempFile => "fs.temp_file": [Ty::Str] -> Ty::ResultStrErr,
-    ProcSpawn => "proc.spawn": [Ty::Str, Ty::List(&Ty::Str), Ty::Str] -> Ty::ResultStreamStrErr,
+    ProcSpawn => "proc.spawn": [Ty::PathLike, Ty::List(&Ty::Str), Ty::Str] -> Ty::ResultStreamStrErr,
     TermSupportsColor => "term.supports_color": [] -> Ty::Bool,
     TermPaint => "term.paint": [Ty::Str, Ty::Str] -> Ty::ResultStrErr,
     TermTable => "term.table": [Ty::List(&Ty::Str), Ty::List(&Ty::List(&Ty::Str))] -> Ty::Str,
@@ -622,7 +622,7 @@ std_registry! {
     Base64EncodeBytes => "base64.encode_bytes": [Ty::Bytes] -> Ty::Str,
     Base64DecodeBytes => "base64.decode_bytes": [Ty::Str] -> Ty::ResultBytesErr,
     // ----- ST-950b (VD-927): proc.spawn_with (append cuối bảng, index cũ giữ nguyên) -----
-    ProcSpawnWith => "proc.spawn_with": [Ty::Str, Ty::List(&Ty::Str), Ty::Str, Ty::Int, Ty::Int, Ty::Str] -> Ty::ResultStreamStrErr,
+    ProcSpawnWith => "proc.spawn_with": [Ty::PathLike, Ty::List(&Ty::Str), Ty::Str, Ty::Int, Ty::Int, Ty::Str] -> Ty::ResultStreamStrErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
