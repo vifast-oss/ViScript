@@ -179,10 +179,41 @@ pub(crate) fn goi_y_item(it: &HItem, tbl: &TypeTable) -> Option<GoiY> {
         HItem::Extern(x) => Some(GoiY {
             label: x.name.clone(),
             kind: 3,
-            detail: None,
+            detail: Some(chu_ky_extern(x, tbl)),
         }),
         HItem::Impl(_) | HItem::Use(_) => None,
     }
+}
+
+/// Chữ ký `extern cmd`: `extern cmd git(sub: str, --oneline: bool, ...rest: str)`.
+fn chu_ky_extern(x: &vis_hir::HSig, tbl: &TypeTable) -> String {
+    let ps: Vec<String> = x
+        .params
+        .iter()
+        .map(|p| {
+            let mut s = String::new();
+            if p.named {
+                s.push_str("--");
+            }
+            if p.variadic {
+                s.push_str("...");
+            }
+            s.push_str(&p.name);
+            s.push_str(": ");
+            // Tham số variadic hạ thành `list[T]`; chữ ký nguồn giữ `T` sau `...`.
+            let ty = if p.variadic {
+                match &p.ty {
+                    vis_hir::Type::List(inner) => inner.as_ref(),
+                    other => other,
+                }
+            } else {
+                &p.ty
+            };
+            s.push_str(&tbl.show(ty));
+            s
+        })
+        .collect();
+    format!("extern cmd {}({})", x.name, ps.join(", "))
 }
 
 /// Làm phẳng `\n\r\t` thành `\\n`, `\\r`, `\\t` (cùng quy ước `main.rs::dong_chan_doan`).

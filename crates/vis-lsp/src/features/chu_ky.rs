@@ -135,9 +135,12 @@ fn tach_tham_so(detail: &str, ten: &str) -> Vec<String> {
     out
 }
 
-/// Chữ ký hàm gọi được (kể cả `cmd`/`async fn`; ST-1346).
+/// Chữ ký hàm gọi được (kể cả `cmd`/`async fn`; ST-1346; `extern cmd`; ST-1349).
 fn la_chu_ky_goi_duoc(d: &str) -> bool {
-    d.starts_with("fn ") || d.starts_with("async fn ") || d.starts_with("cmd ")
+    d.starts_with("fn ")
+        || d.starts_with("async fn ")
+        || d.starts_with("cmd ")
+        || d.starts_with("extern cmd ")
 }
 
 /// Tách tiền tố nguồn `"util: fn ..."`/`"std/str: fn ..."` của detail module (nếu có).
@@ -148,7 +151,8 @@ fn tach_nguon(detail: &str) -> &str {
                 || sau.starts_with("async fn ")
                 || sau.starts_with("cmd ")
                 || sau.starts_with("test fn ")
-                || sau.starts_with("bench fn ") =>
+                || sau.starts_with("bench fn ")
+                || sau.starts_with("extern cmd ") =>
         {
             sau
         }

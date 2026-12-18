@@ -685,3 +685,43 @@ fn lsp_completion_bien_the_enum() {
     assert!(!body.contains(r#""label":"Xanh""#), "lọt Xanh: {body}");
     assert!(!body.contains(r#""label":"Cap""#), "lọt Cap: {body}");
 }
+
+/// **ST-1349 (VD-988)** — hover/signatureHelp cho `extern cmd`: detail/hover giữ đủ
+/// `extern cmd g(sub: str, --oneline: bool, ...rest: str)` (khôi phục `--`, `...`, bỏ list của variadic),
+/// signatureHelp có parameter + activeParameter.
+#[test]
+fn lsp_hover_va_signature_extern_cmd() {
+    let text = "extern cmd git(sub: str, --oneline: bool, ...rest: str)\n\nfn main():\n    git(\"status\", true, \"x\")\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&hover(2, URI, 0, 12))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains("extern cmd git(sub: str, --oneline: bool, ...rest: str)"),
+        "hover extern cmd: {body}"
+    );
+
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(3, "textDocument/signatureHelp", URI, 3, 18))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""label":"extern cmd git(sub: str, --oneline: bool, ...rest: str)""#),
+        "signature extern cmd: {body}"
+    );
+    assert!(
+        body.contains(r#""parameters":[{"label":"sub: str"},{"label":"--oneline: bool"},{"label":"...rest: str"}]"#),
+        "parameters extern cmd: {body}"
+    );
+    assert!(body.contains(r#""activeParameter":1"#), "{body}");
+}
