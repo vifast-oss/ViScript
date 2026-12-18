@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-967```````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-968````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
@@ -108,6 +108,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 **Sóng bổ sung `0.12-17` (`VD-966`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1327` REPL `:doc <receiver>.` liệt kê thành viên std/method/trường+phương thức phiên DONE (`a7ba39386`); docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `7d2bffd8c`: `gate --fast` PASS (sau khi dọn `/tmp` rác test cũ gây `EDQUOT`), `vis-diff 100k lech=0` (83.6s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak gần nhất 10/10 trên `b6e8cb435`; chưa bump/release `0.12.0`.
 
 **Sóng bổ sung `0.12-18` (`VD-967`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1328` LSP `definition` trên đường dẫn module địa phương DONE (`4b755bade`); docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `7f970914f`: `gate --fast` PASS, `vis-diff 100k lech=0` (85.7s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; **soak `01218` ĐỎ ở gate-1 do flake `st972_chunked`** (chưa retry; xanh gần nhất 10/10 trên `b6e8cb435`); chưa bump/release `0.12.0`.
+
+**Sóng bổ sung `0.12-19` (`VD-968`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1329` sửa mốc đo `t_a` trước connect trong test `st972_chunked` DONE (`32ef6b27d`), lặp 20/20 PASS; chưa đổi mã sản phẩm; soak lại cuối sóng.
 
 ## 7. Từ điển nhanh
 

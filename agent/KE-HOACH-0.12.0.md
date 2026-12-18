@@ -401,3 +401,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `cham_han=false`), dừng ngay theo luật (log `/home/ps/vislogs/soak-v012-01218-20261219.log`); chưa retry.
 Soak xanh gần nhất 10/10 trên `b6e8cb435`. Chưa bump/tag/push/release `0.12.0`.
 
+## 5q. Sóng bổ sung `0.12-19` (`VD-968`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1329` | Ổn định đo deadline test `st972_chunked_cham_khong_chan_client_khac` | **DONE `32ef6b27d`**: `t_a` đo trước `gap_bo_doc`; test lặp 20/20 PASS; soak lại cuối sóng |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

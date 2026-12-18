@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-967`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-968`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **956** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **957** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -970,3 +970,4 @@
 | VD-965 | Sóng bổ sung `0.12-16`: LSP `hover` hàm `std/<module>` gọi qua module (Agent 0, 2026-12-19) | đã chốt | 13512 |
 | VD-966 | Sóng bổ sung `0.12-17`: REPL `:doc <receiver>.` liệt kê thành viên (Agent 0, 2026-12-19) | đã chốt | 13519 |
 | VD-967 | Sóng bổ sung `0.12-18`: LSP `definition` trên đường dẫn module địa phương (Agent 0, 2026-12-19) | đã chốt | 13526 |
+| VD-968 | Sóng bổ sung `0.12-19`: ổn định phép đo deadline test `st972_chunked` (Agent 0, 2026-12-19) | đã chốt | 13533 |

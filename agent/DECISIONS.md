@@ -13530,3 +13530,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `definition_tren_duong_dan_module_dia_phuong` PASS, nhóm `definition` 16/16; cổng cuối chạy sau `[ST-00]`.
 
+### VD-968 — Sóng bổ sung `0.12-19`: ổn định phép đo deadline test `st972_chunked` (Agent 0, 2026-12-19)
+
+- **Căn cứ**: soak `01218` đỏ ở gate-1 với `st972_chunked_cham_khong_chan_client_khac`: server đóng A sau deadline 5 s tính từ accept, nhưng test đo `t_a` **sau** `gap_bo_doc` (connect + accept có thể xảy ra trước `t_a`) ⇒ `cham_han = elapsed >= 5s` có thể false dù đúng chạm hạn, nên không retry và panic `ConnectionReset`.
+- **Quyết định**: thêm `ST-1329` — chuyển `let t_a = Instant::now();` lên **trước** `gap_bo_doc(&addr)` để mốc test luôn sớm hơn accept phía server; giữ nguyên ngưỡng 5 s/4 lượt thử và toàn bộ hành vi sản phẩm; không đổi `vis-runtime`.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `st972_chunked_cham_khong_chan_client_khac` PASS 20/20 lặp; soak lại ở cổng cuối sóng.
+
