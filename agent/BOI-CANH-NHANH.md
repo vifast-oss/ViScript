@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-986``````````````````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-987``````````````````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
@@ -146,6 +146,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 **Sóng bổ sung `0.12-36` (`VD-985`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1346` LSP detail/hover/signatureHelp giữ đúng loại `cmd`/`async fn`/`test fn`/`bench fn` DONE (`c6f70d123` + split test `8e5469ab7`); docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `8e5469ab7`: `gate --fast` PASS, `vis-diff 100k lech=0` (81.2s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `a815532e3`; chưa bump/release `0.12.0`.
 
 **Sóng bổ sung `0.12-37` (`VD-986`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1347` `vis doc <path> --search` lọc item tài liệu nguồn DONE (`66e2714f1`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `97a265ceb`: `gate --fast` PASS, `vis-diff 100k lech=0` (81.0s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (848s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
+
+**Sóng bổ sung `0.12-38` (`VD-987`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1348` LSP completion biến thể enum sau `TenEnum.` DONE; test `lsp_completion_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 

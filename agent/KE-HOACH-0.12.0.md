@@ -689,3 +689,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1745 hàng QUEUE)/`gen_decisions_index --check` (975 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5aj. Sóng bổ sung `0.12-38` (`VD-987`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1348` | LSP completion biến thể enum sau `TenEnum.` | **DONE**: `goi_y_bien_the_enum` (kind 20, detail `Enum.Variant`, lọc tiền tố); test `lsp_completion_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

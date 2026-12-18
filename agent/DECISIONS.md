@@ -13663,3 +13663,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `st1347_doc_nguon_search_loc_item_va_dinh_dang` + `st1308...` PASS; cổng cuối chạy sau `[ST-00]`.
 
+### VD-987 — Sóng bổ sung `0.12-38`: LSP completion biến thể enum sau `TenEnum.` (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-986`.
+- **Quyết định**: thêm `ST-1348` — LSP `textDocument/completion` sau `TenEnum.` gợi ý các biến thể của enum cấp tệp từ cây ký hiệu (`kind=20` EnumMember, `detail=Enum.Variant`), lọc theo tiền tố tại con trỏ, giữ thứ tự khai, trần 200; ưu tiên biến trùng tên enum; không có enum trùng thì nhường luồng thành viên thường; không đổi protocol.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_completion_bien_the_enum` PASS; cổng cuối chạy sau `[ST-00]`.
+

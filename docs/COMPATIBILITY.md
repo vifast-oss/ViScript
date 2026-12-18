@@ -128,9 +128,9 @@
   semantic token `pkg`, `textDocument/documentLink` cho module địa phương trong `use`/`from` (`ST-1307`),
   `textDocument/semanticTokens/range` (`ST-1310`), `codeAction` `source.organizeImports` (`ST-1311`),
   `documentLink` URL trong chú thích/chuỗi (`ST-1314`), `signatureHelp` cho phương thức `impl`/trait
-  (`ST-1313`), completion đường dẫn module trong `use`/`from` (`std/` và tương đối, `ST-1320`) và
+  (`ST-1313`), completion đường dẫn module trong `use`/`from` (`std/` và tương đối, `ST-1320`),
   tên hàm sau `from std/<module> use ` (`ST-1338`) / item sau `from <module-địa-phương> use `
-  (`ST-1339`),
+  (`ST-1339`) / biến thể enum sau `TenEnum.` (`kind=20`, `ST-1348`),
   `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`), trả cả ký
   hiệu lồng (trường/variant/phương thức trait, `ST-1342`),
   `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`) và khối điều khiển

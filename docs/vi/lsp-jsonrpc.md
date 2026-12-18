@@ -208,8 +208,9 @@ rỗng/null như bảng.
 - **`textDocument/completion`**: trả `CompletionItem` gồm `label`, `kind` (số LSP), và `detail` khi
   có. Nguồn: item cấp tệp, biến/tham số, tên dựng sẵn, từ khoá, gợi ý sau dấu `.` — thành viên của
   kiểu người nhận/phương thức lõi `str`/`list`/`map`/`set`/`stream`/`Option`/`Result`/`chan`, method
-  sugar `std/path.*` trên `path` (`ST-1301`; kể cả phương thức trait của `dyn Trait`), thành viên
-  namespace đã `use`, `std.` ⇒ module (`fs`, `str`,
+  sugar `std/path.*` trên `path` (`ST-1301`; kể cả phương thức trait của `dyn Trait`), biến thể
+  enum sau `TenEnum.` (kind `20` EnumMember, `detail` dạng `Enum.Variant`, lọc theo tiền tố; `ST-1348`/
+  `VD-987`), thành viên namespace đã `use`, `std.` ⇒ module (`fs`, `str`,
   …), `module.` ⇒ hàm `std/<module>`; trong lời khai `use`/`from` (kể cả `pub`/`pub(pkg)`), sau `std/` gợi
   ý tên module trong `MODULES`, còn đường dẫn tương đối (`./...`, `../...`/tên trần) gợi ý mục con trong thư
   mục tệp hiện tại (file `.vis`/`.vish` bỏ đuôi, thư mục giữ `/`) và trả **đoạn cuối** để client thay đúng
