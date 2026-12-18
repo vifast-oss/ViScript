@@ -613,3 +613,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 dừng ngay theo luật (log `/home/ps/vislogs/soak-v012-01232-20261219.log`); test lẻ sau đó 5/5 PASS.
 Soak xanh gần nhất 10/10 trên `71a0b8093`. Chưa bump/tag/push/release `0.12.0`.
 
+## 5ae. Sóng bổ sung `0.12-33` (`VD-982`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1343` | LSP `foldingRange` nhánh `elif`/`else`/`match arm` | **DONE `90e15e8f8`**: mở rộng `gom_khoi`; test `lsp_folding_range_nhan_elif_else_match` PASS, `folding` 4/4; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

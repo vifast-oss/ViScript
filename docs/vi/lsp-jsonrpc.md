@@ -338,7 +338,8 @@ rỗng/null như bảng.
   `#`/`##` đứng riêng liên tiếp** (`kind: "comment"`; `ST-1324`/`VD-963`; `#` nằm trong chuỗi nhiều
   dòng không tính, dòng lẻ hoặc có dòng trống/dòng mã xen giữa không gộp) và **khối điều khiển nhiều
   dòng** từ CST (`if`/`for`/`while`/`loop`/`scope`/`match`, gồm `if`/`match` dạng biểu thức;
-  `ST-1336`/`VD-975`; không gắn `kind`), tối đa **500**, khử trùng và sắp theo
+  `ST-1336`/`VD-975`; không gắn `kind`), kể cả nhánh `elif`/`else`/`match arm` nhiều dòng
+  (`ST-1343`/`VD-982`), tối đa **500**, khử trùng và sắp theo
   `(startLine, endLine, kind)`; `endLine` của khai báo/khối là dòng cuối thực sự có token nội dung
   (bỏ `NEWLINE`/`INDENT`/`DEDENT`/`EOF`, span kết thúc ở đầu dòng kế thì lùi một dòng).
 

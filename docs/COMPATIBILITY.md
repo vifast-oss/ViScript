@@ -134,7 +134,8 @@
   `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`), trả cả ký
   hiệu lồng (trường/variant/phương thức trait, `ST-1342`),
   `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`) và khối điều khiển
-  nhiều dòng (`if`/`for`/`while`/`loop`/`scope`/`match`, `ST-1336`),
+  nhiều dòng (`if`/`for`/`while`/`loop`/`scope`/`match`, `ST-1336`; thêm nhánh
+  `elif`/`else`/`match arm`, `ST-1343`),
   `signatureHelp` hỗ trợ hàm `std/<module>`, phương thức lõi/sugar trên biến có kiểu (`ST-1325`),
   hàm nhập từ module (`from`/namespace alias, `ST-1335`) và builtin có chữ ký `panic`
   (`ST-1340`, kèm hover `panic`),
