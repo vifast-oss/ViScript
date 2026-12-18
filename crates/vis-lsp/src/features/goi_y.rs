@@ -246,6 +246,10 @@ fn thanh_vien_cua(tv: &ThanhVien, kieu: &str) -> Vec<GoiY> {
 /// (nguồn duy nhất) — không đụng receiver/HIR/bảng phương thức.
 fn goi_y_thanh_vien(kq: &KetQua, byte: usize, tien_to: &str) -> Option<Vec<GoiY>> {
     let expr = nhan_sau_cham(&kq.text, byte)?;
+    // **ST-1348 (VD-987)**: `TenEnum.` gợi ý biến thể enum cấp tệp trước khi suy kiểu thành viên.
+    if let Some(ds) = super::nhap_goi_y::goi_y_bien_the_enum(kq, &expr, tien_to) {
+        return Some(ds);
+    }
     // `p.` một mình là cú pháp dở ⇒ HIR gốc có thể rỗng; phân tích lại với sentinel.
     // **ST-364a (#66)**: cache theo `(uri, text, byte)` trong `AnalysisHost` — cùng một vị trí
     // lặp lại không lex/parse/lower lại toàn bộ tệp (interior mutability ⇒ giữ nguyên chữ ký).

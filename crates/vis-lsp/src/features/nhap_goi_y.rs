@@ -264,3 +264,34 @@ pub(crate) fn hover_item_module(kq: &KetQua, tu: &str, lang: Lang) -> Option<Str
     };
     Some(format!("```vis\n{chu_ky}\n```\n\n{mo_ta}"))
 }
+
+/// **ST-1348 (VD-987)** — completion biến thể enum sau `TenEnum.` (vd `Mau.` ⇒ `Do`, `Xanh`,
+/// `Cap`). Nhận từ cây ký hiệu `documentSymbol` (kind 10 enum, con kind 22 EnumMember), nên chỉ
+/// gợi ý khi receiver đúng là tên enum cấp tệp; trả `None` để nhường luồng thành viên thường.
+pub(super) fn goi_y_bien_the_enum(kq: &KetQua, recv: &str, tien_to: &str) -> Option<Vec<GoiY>> {
+    let ten = recv.trim();
+    if ten.is_empty() || !ten.chars().all(|c| c.is_alphanumeric() || c == '_') {
+        return None;
+    }
+    if kq.bien.iter().any(|(n, _)| n == ten) {
+        return None; // biến trùng tên enum ⇒ ưu tiên thành viên của biến
+    }
+    let mut ds: Vec<GoiY> = Vec::new();
+    for k in &kq.ky_hieu {
+        if k.kind != 10 || k.ten != ten {
+            continue;
+        }
+        for v in &k.con {
+            if v.kind == 22 && v.ten.starts_with(tien_to) {
+                ds.push(GoiY {
+                    label: v.ten.clone(),
+                    kind: 20, // CompletionItemKind::EnumMember
+                    detail: Some(format!("{ten}.{}", v.ten)),
+                });
+            }
+        }
+        ds.truncate(200);
+        return Some(ds);
+    }
+    None
+}

@@ -642,3 +642,46 @@ fn lsp_hover_va_signature_cmd_async() {
     );
     assert!(body.contains(r#""activeParameter":1"#), "{body}");
 }
+
+/// **ST-1348 (VD-987)** — completion sau `TenEnum.` gợi ý các biến thể enum (kind 20 EnumMember,
+/// detail `Enum.Variant`), lọc theo tiền tố tại con trỏ, giữ thứ tự khai.
+#[test]
+fn lsp_completion_bien_the_enum() {
+    let text = "enum Mau:\n    Do\n    Xanh\n    Cap(r: int, g: int, b: int)\n\nfn main():\n    let m = Mau.Do\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&completion(2, URI, 6, 16))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    for ten in ["Do", "Xanh", "Cap"] {
+        assert!(
+            body.contains(&format!(r#""label":"{ten}""#)),
+            "thiếu {ten}: {body}"
+        );
+        assert!(
+            body.contains(&format!(r#""detail":"Mau.{ten}""#)),
+            "thiếu detail {ten}: {body}"
+        );
+    }
+    assert!(
+        body.contains(r#""kind":20"#),
+        "không phải EnumMember: {body}"
+    );
+
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&completion(3, URI, 6, 17))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"Do""#), "lọc tiền tố D: {body}");
+    assert!(!body.contains(r#""label":"Xanh""#), "lọt Xanh: {body}");
+    assert!(!body.contains(r#""label":"Cap""#), "lọt Cap: {body}");
+}
