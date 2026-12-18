@@ -303,12 +303,12 @@ fn sua_b_cap_nhat_chan_doan_a_va_cache() {
 
     let h2 = frame_id(&out, 2);
     assert!(
-        h2.contains("b: fn f() -> int"),
+        h2.contains("fn f() -> int") && h2.contains("thành viên của module `b`"),
         "hover sau đổi b phải thấy chữ ký mới: {h2}"
     );
     let h3 = frame_id(&out, 3);
     assert!(
-        h3.contains("b: fn f() -> str"),
+        h3.contains("fn f() -> str") && h3.contains("thành viên của module `b`"),
         "hover sau đổi lại phải thấy str (cache đã xoá): {h3}"
     );
     let _ = std::fs::remove_dir_all(&d);
