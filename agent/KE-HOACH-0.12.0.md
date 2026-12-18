@@ -774,3 +774,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1751 hàng QUEUE)/`gen_decisions_index --check` (981 mục)/
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `f7f5ec1ad` (0.12-42). Chưa bump/tag/push/release `0.12.0`.
 
+## 5ap. Sóng bổ sung `0.12-44` (`VD-993`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1354` | LSP completion trường bản ghi trong literal `Ten { ...` | **DONE**: `goi_y_truong_lit`; test `lsp_completion_truong_literal_ban_ghi` PASS, `lsp_completion` 37/37; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

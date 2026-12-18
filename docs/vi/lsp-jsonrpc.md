@@ -210,7 +210,8 @@ rỗng/null như bảng.
   kiểu người nhận/phương thức lõi `str`/`list`/`map`/`set`/`stream`/`Option`/`Result`/`chan`, method
   sugar `std/path.*` trên `path` (`ST-1301`; kể cả phương thức trait của `dyn Trait`), biến thể
   enum sau `TenEnum.` (kind `20` EnumMember, `detail` dạng `Enum.Variant`, lọc theo tiền tố; `ST-1348`/
-  `VD-987`), thành viên namespace đã `use`, `std.` ⇒ module (`fs`, `str`,
+  `VD-987`), trường bản ghi trong literal `Ten { ...` (kind `5` Field, `detail` dạng `x: int`; chỉ ở vị trí
+  tên trường, không sau `:` giá trị; `ST-1354`/`VD-993`), thành viên namespace đã `use`, `std.` ⇒ module (`fs`, `str`,
   …), `module.` ⇒ hàm `std/<module>`; trong lời khai `use`/`from` (kể cả `pub`/`pub(pkg)`), sau `std/` gợi
   ý tên module trong `MODULES`, còn đường dẫn tương đối (`./...`, `../...`/tên trần) gợi ý mục con trong thư
   mục tệp hiện tại (file `.vis`/`.vish` bỏ đuôi, thư mục giữ `/`) và trả **đoạn cuối** để client thay đúng
