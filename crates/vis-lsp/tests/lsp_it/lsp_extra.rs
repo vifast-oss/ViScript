@@ -1347,3 +1347,45 @@ fn lsp_hover_ten_module_dia_phuong() {
     assert!(body.contains("util.vis"), "{body}");
     assert!(body.contains("`./util`"), "{body}");
 }
+
+/// **ST-1343 (VD-982)** — `foldingRange` thêm nhánh `elif`/`else` và `match arm` nhiều dòng.
+#[test]
+fn lsp_folding_range_nhan_elif_else_match() {
+    let text = "fn main():\n    if true:\n        print(1)\n    elif false:\n        print(2)\n        print(3)\n    else:\n        print(4)\n        print(5)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&folding(2, URI))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#"{"startLine":3,"endLine":5}"#),
+        "thiếu nhánh elif nhiều dòng: {body}"
+    );
+    assert!(
+        body.contains(r#"{"startLine":6,"endLine":8}"#),
+        "thiếu nhánh else nhiều dòng: {body}"
+    );
+
+    let text2 = "fn main():\n    let x = 1\n    match x:\n        1:\n            print(1)\n            print(2)\n        _:\n            print(3)\n            print(4)\n";
+    let vao2 = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text2)),
+        khung(&folding(2, URI))
+    );
+    let (code2, out2, err2) = chay(&vao2);
+    assert_eq!(code2, 0, "stderr: {err2}");
+    let body2 = frame_cuoi(&out2);
+    assert!(
+        body2.contains(r#"{"startLine":3,"endLine":5}"#),
+        "thiếu match arm 1: {body2}"
+    );
+    assert!(
+        body2.contains(r#"{"startLine":6,"endLine":8}"#),
+        "thiếu match arm _: {body2}"
+    );
+}

@@ -6,7 +6,8 @@
 //! **ST-1324 (VD-963)** — thêm vùng gấp cho cụm **≥ 2 dòng chú thích đứng riêng** liên tiếp
 //! (`#`/`##`, kể cả sau thụt lề; không gộp dòng trong chuỗi nhiều dòng), với `kind: "comment"`.
 //! **ST-1336 (VD-975)** — thêm vùng gấp cho khối điều khiển nhiều dòng (`if`/`for`/`while`/
-//! `loop`/`scope`/`match`, kể cả dạng biểu thức) từ CST.
+//! `loop`/`scope`/`match`, kể cả dạng biểu thức) từ CST; **ST-1343 (VD-982)** thêm nhánh
+//! `elif`/`else`/`match arm` nhiều dòng.
 
 use vis_core::value::Value;
 use vis_syntax::{Elem, Kind, Mode, Node, NodeKind, Span};
@@ -138,6 +139,9 @@ fn gom_khoi(n: &Node, toks: &[vis_syntax::Token], text: &str, out: &mut Vec<Khoa
             | NodeKind::MatchStmt
             | NodeKind::IfExpr
             | NodeKind::MatchExpr
+            | NodeKind::ElifArm
+            | NodeKind::ElseArm
+            | NodeKind::MatchArm
     ) {
         let (sl, _) = vi_tri_utf16(text, n.span.start);
         let end = cuoi_noi_dung(n, toks);
