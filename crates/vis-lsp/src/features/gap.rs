@@ -56,7 +56,7 @@ fn gom_chu_thich(text: &str, out: &mut Vec<Khoang>) {
         if !matches!(t.kind, Kind::Comment | Kind::DocComment) {
             continue;
         }
-        let start = (t.span.start as usize).min(src.len());
+        let start = t.span.start.min(src.len());
         let line_start = src[..start].rfind('\n').map(|i| i + 1).unwrap_or(0);
         let doc_rieng = src[line_start..start]
             .chars()
