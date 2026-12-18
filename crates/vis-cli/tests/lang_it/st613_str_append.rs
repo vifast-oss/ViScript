@@ -98,6 +98,25 @@ fn dich_khac_nguon_trai_va_tron_hang() {
 }
 
 #[test]
+fn cong_gan_va_hang_van_parity() {
+    let src = r#"fn main():
+    var s = "a"
+    let t = "bc"
+    s += t
+    s += "d"
+    print(s)
+    var u = ""
+    var i = 0
+    while i < 100:
+        u = u + "x"
+        u += t
+        i = i + 1
+    print(u.len())
+"#;
+    parity("plus-eq", src, "abcd\n300\n");
+}
+
+#[test]
 fn closure_ghi_nguoc_van_dung() {
     let src = r#"fn main():
     var s = "a"

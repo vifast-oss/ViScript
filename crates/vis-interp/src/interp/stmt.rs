@@ -89,6 +89,109 @@ impl<'a> Interp<'a> {
         self.lvalue_set(target, moi, span)
     }
 
+    /// **ST-1293 (VD-950, 0.12-2)** — nối chuỗi **tại chỗ** cho `s = s + t` / `s = s + "x"` /
+    /// `s += t` ở engine thông dịch. Trước đây `lvalue_get`/`eval(Var)` sao chép sâu
+    /// `Value::Str(String)` mỗi vòng ⇒ O(n²); `bin` dùng lại buffer nhưng buffer đã bị clone.
+    /// Ở đây RHS được giới hạn ở **Var đã có trong env (khác đích)** hoặc **Lit** — thuần, không
+    /// đọc/ghi `s` — nên có thể nối thẳng vào `String` trong ô env sau khi trừ đủ `steps`/charge
+    /// như đường cũ. Mọi trường hợp khác (RHS có call, tự nối `s = s + s`, ô không phải `str`,
+    /// `let`, kiểu Optional) trả `false` để đường cũ xử lý nguyên vẹn.
+    fn thu_gan_noi_chuoi(
+        &mut self,
+        target: &HExpr,
+        op: AssignOp,
+        value: &HExpr,
+        span: Span,
+    ) -> R<bool> {
+        let HExpr::Var { sym: Some(id), .. } = target else {
+            return Ok(false);
+        };
+        let id = *id;
+        if !self.mutable.contains(&id)
+            || matches!(self.sym_ty.get(&id), Some(vis_hir::Type::Opt(_)))
+            || !matches!(self.env.borrow().get(&id), Some(Value::Str(_)))
+        {
+            return Ok(false);
+        }
+        let (rhs, bin_span, lhs_opt) = match (op, value) {
+            (
+                AssignOp::Set,
+                HExpr::Bin {
+                    op: BinOp::Add,
+                    lhs,
+                    rhs,
+                    span,
+                },
+            ) if matches!(&**lhs, HExpr::Var { sym: Some(lid), .. } if *lid == id) => {
+                (rhs.as_ref(), Some(*span), Some(lhs.as_ref()))
+            }
+            (AssignOp::Add, rhs) => (rhs, None, None),
+            _ => return Ok(false),
+        };
+        let rhs_thuan = match rhs {
+            HExpr::Var { sym: Some(rid), .. } => *rid != id && self.env.borrow().contains_key(rid),
+            HExpr::Lit { .. } => true,
+            _ => false,
+        };
+        if !rhs_thuan {
+            return Ok(false);
+        }
+        // Đường cũ: `eval(Bin)` trừ `vao_expr(Bin)` rồi `vao_expr(lhs)` trước khi eval RHS.
+        if let Some(lhs) = lhs_opt {
+            if let Some(a) = self.vao_expr(value) {
+                return Err(a);
+            }
+            if let Some(a) = self.vao_expr(lhs) {
+                return Err(a);
+            }
+        }
+        let rv = self.eval(rhs)?;
+        let err_span = bin_span.unwrap_or(span);
+        match rv {
+            Value::Str(rs) => {
+                let tong = {
+                    let env = self.env.borrow();
+                    let Some(Value::Str(cur)) = env.get(&id) else {
+                        return Err(Abort::Trap(Trap::mau(RT, "t0566", target.span(), &[])));
+                    };
+                    cur.len().saturating_add(rs.len())
+                };
+                if tong > vis_core::limits::STR_MAX_BYTES {
+                    return Err(Abort::Trap(Trap::mau(
+                        RT,
+                        "t0517",
+                        err_span,
+                        std::slice::from_ref(&tong.to_string()),
+                    )));
+                }
+                if let Some(a) = self.charge(crate::rt::fee::FeeKind::Assign, span) {
+                    return Err(a);
+                }
+                if let Some(Value::Str(cur)) = self.env.borrow_mut().get_mut(&id) {
+                    cur.push_str(&rs);
+                } else {
+                    return Err(Abort::Trap(Trap::mau(RT, "t0566", target.span(), &[])));
+                }
+                self.ghi_ngoai(id);
+                Ok(true)
+            }
+            other => {
+                let cur = self
+                    .env
+                    .borrow()
+                    .get(&id)
+                    .cloned()
+                    .ok_or_else(|| Abort::Trap(Trap::mau(RT, "t0566", target.span(), &[])))?;
+                let new = crate::builtin::bin(BinOp::Add, cur, other, err_span)?;
+                if let Some(a) = self.charge(crate::rt::fee::FeeKind::Assign, span) {
+                    return Err(a);
+                }
+                self.lvalue_set(target, new, span)?;
+                Ok(true)
+            }
+        }
+    }
+
     pub(crate) fn exec_stmt(&mut self, s: &HStmt) -> R<Ctrl> {
         self.steps += 1;
         if let Some(a) = self.worker_tick(s.span()) {
@@ -194,6 +297,40 @@ impl<'a> Interp<'a> {
                 value,
                 span,
             } => {
+                // **ST-1293** — cổng rẻ trước fast-path nối chuỗi tại chỗ: chỉ đích kiểu `str`
+                // và hình dạng nguồn `s = s + t/"x"` hoặc `s += t/"x"` mới vào helper; gán
+                // thường (`i = i + 1`, map/list, …) không tốn thêm lookup env.
+                if let HExpr::Var { sym: Some(id), .. } = target {
+                    // Kiểm **hình dạng cú pháp** trước (không tra env/sym_ty): gán thường
+                    // `i = i + 1`, `a = a.add(i)`, `x = … % …` thoát ngay tại đây.
+                    let hinh = match (op, value) {
+                        (
+                            AssignOp::Set,
+                            HExpr::Bin {
+                                op: BinOp::Add,
+                                lhs,
+                                rhs,
+                                ..
+                            },
+                        ) => {
+                            matches!(&**lhs, HExpr::Var { sym: Some(lid), .. } if *lid == *id)
+                                && match &**rhs {
+                                    HExpr::Var { sym: Some(rid), .. } => rid != id,
+                                    HExpr::Lit { lit, .. } => lit.kind == LitKind::Str,
+                                    _ => false,
+                                }
+                        }
+                        (AssignOp::Add, HExpr::Var { sym: Some(rid), .. }) => rid != id,
+                        (AssignOp::Add, HExpr::Lit { lit, .. }) => lit.kind == LitKind::Str,
+                        _ => false,
+                    };
+                    if hinh
+                        && self.str_syms.get(*id as usize).copied().unwrap_or(false)
+                        && self.thu_gan_noi_chuoi(target, *op, value, *span)?
+                    {
+                        return Ok(Ctrl::Normal);
+                    }
+                }
                 // **ST-56b (VD-97)**: gán **trường/phần tử** của biến `var` — **cùng** ngữ nghĩa
                 // codegen (xem `gan_truong`/`gan_chi_so`): thứ tự đánh giá **giống** codegen
                 // (nạp ô → chỉ số → giá trị) và kết quả **ghi lại ô** (giá trị, không aliasing).

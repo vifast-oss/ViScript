@@ -64,6 +64,10 @@ pub(crate) struct Interp<'a> {
     /// **VD-260** — kiểu tĩnh suy từ annot + initializer (mirror codegen `collect_sym_tys`);
     /// dùng cho đích gán `var`/field/index và nâng nhánh `if`/`match`.
     pub(crate) sym_ty: HashMap<u32, vis_hir::Type>,
+    /// **ST-1293 (VD-950, 0.12-2)** — bảng tra O(1) `sym` kiểu `str` (đúng `Type::Str`, không
+    /// gồm Optional) cho cổng fast-path nối chuỗi tại chỗ của interp; tránh tra `HashMap
+    /// sym_ty` trên mọi câu lệnh gán của vòng lặp số (`j = j + p`).
+    str_syms: Vec<bool>,
     /// **VD-260** — `sym` hàm/phương thức → kiểu trả về (suy lớp Option của lời gọi).
     pub(crate) fn_rets: HashMap<u32, vis_hir::Type>,
     /// **VD-265** — bảng kiểu trả của phương thức người dùng theo kiểu nhận + tên (cho lời gọi
@@ -172,6 +176,18 @@ impl<'a> Interp<'a> {
         let fn_rets = core_types::goi::collect_fn_rets(&fns);
         let mret = vis_hir::MethodRet::from_hir_voi_bang(hir, types);
         let sym_ty = core_types::goi::collect_sym_tys(hir, symbols, types, &fn_rets, &mret);
+        let n_sym = symbols
+            .mod_of
+            .len()
+            .max(sym_ty.keys().map(|&k| k as usize + 1).max().unwrap_or(0));
+        let mut str_syms = vec![false; n_sym];
+        for (&id, ty) in &sym_ty {
+            if matches!(ty, vis_hir::Type::Str) {
+                if let Some(slot) = str_syms.get_mut(id as usize) {
+                    *slot = true;
+                }
+            }
+        }
         let env: Env = Rc::new(RefCell::new(HashMap::new()));
         Self {
             lam_params: vis_hir::lambda_params::gom(hir),
@@ -187,6 +203,7 @@ impl<'a> Interp<'a> {
             frame_ghi_ngoai: None,
             closure_dong: 0,
             sym_ty,
+            str_syms,
             fn_rets,
             mret,
             mutable: HashSet::new(),
