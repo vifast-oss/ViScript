@@ -224,3 +224,18 @@ fn st1327_doc_liet_ke_thanh_vien() {
         "receiver lạ phải báo lỗi: {err:?}"
     );
 }
+
+/// **ST-1330 (VD-969)** — `:doc Type.field` và `:doc Enum.Variant` tra trường/biến thể trong phiên.
+#[test]
+fn st1330_doc_truong_va_bien_the_enum() {
+    let input = "type Diem:\r    x: int\r    y: int\r\renum Mau:\r    Do\r    Xanh\r    Cap(r: int, g: int, b: int)\r\r:doc Diem.x\r:doc Mau.Do\r:doc Mau.Cap\r:quit\r";
+    let (ma, out, err) = chay_phien(input, true, Format::Text);
+    assert_eq!(ma, 0, "{err}");
+    for item in [
+        "Diem.x  x: int",
+        "Mau.Do  Do",
+        "Mau.Cap  Cap(r: int, g: int, b: int)",
+    ] {
+        assert!(out.contains(item), "thiếu `{item}`: out={out:?}");
+    }
+}

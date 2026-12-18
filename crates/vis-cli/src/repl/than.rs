@@ -119,6 +119,30 @@ pub(super) fn chu_ky_nguoi_dung(loaded: &vis_loader::modules::Loaded, ten: &str)
                         }
                     }
                 }
+                // **ST-1330 (VD-969)**: `:doc Type.field` và `:doc Enum.Variant`.
+                HItem::Rec(r) if r.name == loai => {
+                    for f in &r.fields {
+                        if f.name == method {
+                            out.push(format!("{}: {}", f.name, loaded.types.show(&f.ty)));
+                        }
+                    }
+                }
+                HItem::Enum(e) if e.name == loai => {
+                    for v in &e.variants {
+                        if v.name == method {
+                            if v.fields.is_empty() {
+                                out.push(v.name.clone());
+                            } else {
+                                let fs: Vec<String> = v
+                                    .fields
+                                    .iter()
+                                    .map(|f| format!("{}: {}", f.name, loaded.types.show(&f.ty)))
+                                    .collect();
+                                out.push(format!("{}({})", v.name, fs.join(", ")));
+                            }
+                        }
+                    }
+                }
                 _ => {}
             }
         }
