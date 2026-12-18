@@ -27,6 +27,7 @@ chỉ nhãn cache bytecode đổi sang `0.11.0+v011-2026-12-18-0.11-docs-en-clea
 - Thứ tự đoán ngôn ngữ giữ nguyên (cookie > IP > trình duyệt), mặc định cuối là `vi`; chỉ trang
   tiếng Việt gốc tự chuyển theo ngôn ngữ trình duyệt/IP, URL ngôn ngữ tường minh không bị chuyển.
 - `web/server/deploy/vis-web-deploy.sh` kiểm wasm bằng HTTP 200 + magic nhị phân `0061736d`.
+- Dashboard `/admin` và `stats.csv` dùng múi giờ trình duyệt qua cookie `vis-tz` (JS `static/admin/timezone.js` tự đặt theo trình duyệt); thiếu/sai cookie thì fallback `ADMIN_TZ_OFFSET` (giờ). Dữ liệu ngày/giờ địa phương tính từ cột `ts` UTC; `export.csv` vẫn giữ `ts` UTC.
 
 ## 3. Tài liệu web một nguồn: Markdown `docs/` render động
 
@@ -38,8 +39,7 @@ chỉ nhãn cache bytecode đổi sang `0.11.0+v011-2026-12-18-0.11-docs-en-clea
   đã bị xoá. Chỉ còn HTML cho layout/app: trang chủ, `playground`, `mini-game` và `reference`
   (trang tham chiếu sinh từ API); các trang này vẫn được SSR chèn i18n/code/JSON-LD.
 - Chỉ thị ví dụ dùng cú pháp thân thiện GitHub: `<!-- vis:example id="..." -->` và
-  `<!-- vis:embed title="..." -->` (hoặc fence `vis embed`). Thiếu bản dịch thì server fallback
-  về `vi`.
+  `<!-- vis:embed title="..." -->`. Thiếu bản dịch thì server fallback về `vi`.
 - Danh sách ngôn ngữ và nhãn điều hướng nằm trong manifest
   `web/server/i18n/languages.json`; thêm ngôn ngữ tài liệu chỉ cần thêm `docs/<lang>/`,
   `web/server/i18n/<lang>.json` và một mục manifest — không sửa renderer. Build sinh
@@ -59,7 +59,16 @@ chỉ nhãn cache bytecode đổi sang `0.11.0+v011-2026-12-18-0.11-docs-en-clea
 4. Chẩn đoán compiler vẫn mặc định `vi`; chọn ngôn ngữ khác bằng `--lang en|ja|zh|ko`,
    `VIS_LANG=...` hoặc `[diagnostics] lang = "..."` trong `vis.toml`.
 
-## 5. Bất biến tiếng tới `1.0.0`
+## 5. Phạm vi kiểm chứng của `0.11.0`
+
+- Các cổng đã chạy trên local: `./vis-dev gate --fast`, `VIS_DIFF_N=100000 ./bin/vis-diff` (`lech=0`),
+  clippy workspace, `bin/vis-targets`, WASI smoke, `bin/vis-web-build --apply`, `web-sync-check`,
+  `docs-check`, `state-check`, `report-check --all`.
+- **Chưa có bằng chứng 3-OS native / soak / fuzz dài cho `0.11.0`.** Không tuyên bố đã hoàn tất bộ
+  cổng phát hành đầy đủ (Pre-Freeze 3-OS/soak/fuzz) khi chưa chạy các kiểm đó. Push remote là bước
+  riêng, cần chủ dự án đồng ý sau khi xem báo cáo cuối.
+
+## 6. Bất biến tiếng tới `1.0.0`
 
 `v0.11.0` giữ nguyên bề mặt công khai đã đóng băng ở `v0.9.0`: `API-STD 461/29`, `API-CODES 59`,
 `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `size_of::<Value>() == 32`, mã thoát CLI,

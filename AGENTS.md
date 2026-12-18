@@ -14,7 +14,7 @@ phần ViScript tự chứa nằm ở tệp này.
 
 QD thắng tài liệu thiết kế; khi mâu thuẫn ưu tiên code + test đã xanh.
 
-## 2. Quy trình hiện hành: Agent 0 + Agent 2 (`VD-279` tinh gọn bởi `VD-944`)
+## 2. Quy trình hiện hành: Agent 0 + Agent 2 (`VD-279` tinh gọn bởi `VD-944`, chốt `VD-945`)
 
 - **Agent 0 (Architect)**: chủ dự án/agent chỉ tư duy, **không cần đọc repo**. Chốt SPEC, ngữ nghĩa, API,
   phạm vi, phát hành; nhận **một tệp bàn giao tự chứa** (dán vào chat):
@@ -25,10 +25,10 @@ QD thắng tài liệu thiết kế; khi mâu thuẫn ưu tiên code + test đã
   sổ và báo cáo. Một phiên kiêm nhiệm cả hai vai vẫn phải tách commit `[ST-00]` (docs/sổ/agent) khỏi
   `[ST-###]` (mã/test) và nghiệm thu bằng cổng máy tái lập được.
 - **Agent 1 (Gatekeeper) đã nghỉ.** Không còn bước duyệt tay Agent 1; cổng máy thay thế (mục 4).
-- **`antigravity-planner` không còn là Agent 0** (đánh giá 2026-12-18): `agy` hiện chỉ có model
-  `gemini-4-hydrogen-{low,medium,high,xhigh}`, không còn `neon` nên mặc định cũ bị fallback hydrogen xhigh.
-  Không dùng nó làm Agent 0; nếu chủ dự án gọi tên rõ thì chỉ coi là tham vấn phụ, phải ghi model thực tế.
-  Vai Agent 0 chat-only dùng gói bàn giao một tệp ở trên.
+- **Agent 0 chỉ nhận chat-only handoff một tệp** (`agent/BOI-CANH-NHANH.md` cho bối cảnh hiện hành,
+  `agent/MAU-BAN-GIAO-A0.md` cho một đợt việc). **`antigravity-planner`/`agy` không phải Agent 0**
+  (`VD-945`): chỉ gọi `agy` khi chủ dự án yêu cầu rõ, bắt buộc ghi model thực tế (`hydrogen-*`), kết quả
+  chỉ là ý kiến tham khảo không được ghi thành quyết định; không có mặc định/fallback ngầm cho vai Agent 0.
 - **Subagent**: fleet Beam/Iceman đã bỏ (model free không còn; cấm `opencode-go/iceman-contributor-free`).
   Task cơ học phiên chính tự làm; task kiến trúc nhạy cảm có thể nhờ 1–2 subagent đọc-only nếu có model
   phù hợp, nhưng **không bắt buộc** và kết luận cuối luôn dựa trên A/B + cổng do phiên chính chạy.
@@ -53,8 +53,9 @@ QD thắng tài liệu thiết kế; khi mâu thuẫn ưu tiên code + test đã
   `dist/languages.json` + `dist/i18n.json`; deploy chép `docs/` (`DOCS_DIR=/app/docs`).
 - **Tài liệu điều khiển**: đọc [`agent/ACTIVE.md`](agent/ACTIVE.md) → [`agent/ROADMAP.md`](agent/ROADMAP.md)
   → [`agent/BOI-CANH-NHANH.md`](agent/BOI-CANH-NHANH.md) → báo cáo mới nhất trong `agent/reports/`.
-  Không nạp toàn bộ `agent/QUEUE.md`, `agent/DECISIONS.md`, `agent/SO-NO.md` vào ngữ cảnh; lịch sử tra
-  `agent/archive/INDEX.md`. Không sửa `agent/archive/**` (`VD-142`).
+  **Luật đọc sổ lớn (`VD-945` Q4): KHÔNG nạp toàn bộ `agent/QUEUE.md`, `agent/DECISIONS.md`,
+  `agent/SO-NO.md`**; chỉ đọc phần đuôi hoặc tra theo ID liên quan. Lịch sử tra `agent/archive/INDEX.md`;
+  không sửa `agent/archive/**` (`VD-142`).
 - **Mọi khối mã `vis`** trong tài liệu thiết kế phải parse được (kiểm bằng `./vis-dev doc-examples`), trừ
   danh sách trong [`docs/doc-examples-allow.txt`](docs/doc-examples-allow.txt).
 

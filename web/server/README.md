@@ -67,6 +67,7 @@ Các tính năng quản trị:
 | CSV an toàn | Bọc RFC 4180 và chặn formula injection (`= + - @`, tab/CR) để mở bằng Excel/LibreOffice |
 | Dashboard `/admin` | Không JS: hôm nay/7n/30n + khách, biểu đồ 24 giờ & 14 ngày (ký tự khối), top trang/referrer/thiết bị/trình duyệt/ngôn ngữ, lượt gần nhất |
 | Xuất CSV | `/admin/stats.csv` (30 ngày), `/admin/export.csv` (toàn bộ hits) |
+| Múi giờ admin | Cookie `vis-tz` (phút lệch UTC, `static/admin/timezone.js` tự đặt theo trình duyệt) → fallback `ADMIN_TZ_OFFSET` (giờ); dashboard và `stats.csv` tổng hợp theo ngày/giờ địa phương từ cột `ts` UTC |
 | Đoán ngôn ngữ mặc định khi vào `/` | Cookie đã chọn > IP (header `CF-IPCountry`/`X-Country-Code`) > trình duyệt > `vi`; bản tĩnh dùng `web/server/static/lang-detect.js` (logic nguồn: `tools/lang-detect.vis`) |
 
 ## Chạy thử cục bộ

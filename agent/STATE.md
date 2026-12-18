@@ -6,10 +6,10 @@
 **Đọc trạng thái hiện hành theo thứ tự**:
 1. [`ACTIVE.md`](ACTIVE.md) — bảng điều khiển nhanh, bản phát hành, quy trình hiện hành.
 2. [`ROADMAP.md`](ROADMAP.md) — hạng mục, việc kế, bất biến.
-3. [`reports/`](reports/) — báo cáo vòng mới nhất ([`R199-viscript.md`](reports/R199-viscript.md)) và sổ việc (`1683` hàng, cuối `ST-1285` DONE; hoàn tất gần nhất `ST-1285` DONE).
-4. [`DECISIONS.md`](DECISIONS.md) / [`DECISIONS-INDEX.md`](DECISIONS-INDEX.md) — quyết định (`VD-01..VD-944`) và chỉ mục.
+3. [`reports/`](reports/) — báo cáo vòng mới nhất ([`R200-viscript.md`](reports/R200-viscript.md)) và sổ việc (`1686` hàng, cuối `ST-1288` BLOCKED; hoàn tất gần nhất `ST-1286` DONE).
+4. [`DECISIONS.md`](DECISIONS.md) / [`DECISIONS-INDEX.md`](DECISIONS-INDEX.md) — quyết định (`VD-01..VD-946`) và chỉ mục.
 5. [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) — gói bối cảnh một lần cho Agent 0 chat-only; [`MAU-BAN-GIAO-A0.md`](MAU-BAN-GIAO-A0.md) — mẫu bàn giao.
 
-> **Chế độ hiện hành (2026-12-18, `VD-944`)**: **`v0.11.0` đã phát hành local** (tag annotated local, chưa push); quy trình còn **Agent 0 + Agent 2** (Agent 1 đã nghỉ; `antigravity-planner` không còn vai Agent 0). Guide web render động từ Markdown `docs/<lang>/guide/*.md`; `API-STD 461/29`, `API-CODES=59`, `VBC1=2`, `Value 32B`, 0 unsafe, `R8=37/40`, `1683` hàng QUEUE (cuối `ST-1285` DONE). Đích kế tiếp: `1.0.0`; không retag `v0.1.0..v0.10.0`. Chi tiết: [`ACTIVE.md`](ACTIVE.md), `R199`, `VD-942..944`.
+> **Chế độ hiện hành (2026-12-18, `VD-945/946`)**: **`v0.11.0` đã phát hành local** (tag annotated local trỏ commit cuối đợt tinh gọn, chưa push; đã xác nhận chưa chia sẻ và remote không có tag). Quy trình còn **Agent 0 + Agent 2** (Agent 1 đã nghỉ; `antigravity-planner` không còn vai Agent 0, chỉ chat-only handoff). Guide web render động từ Markdown `docs/<lang>/guide/*.md`; admin dashboard theo múi giờ trình duyệt (`vis-tz`). `API-STD 461/29`, `API-CODES=59`, `VBC1=2`, `Value 32B`, 0 unsafe, `R8=37/40`, `1686` hàng QUEUE (cuối `ST-1288` BLOCKED; backlog sau 1.0.0). Đích kế tiếp: `1.0.0`; không retag `v0.1.0..v0.10.0`. **Chưa có bằng chứng 3-OS native / soak / fuzz dài cho 0.11.0.** Chi tiết: [`ACTIVE.md`](ACTIVE.md), `R200`, `VD-945..946`.
 
 > **Lịch sử các sóng** — xem [`archive/state/STATE-lich-su-2026-12-09.md`](archive/state/STATE-lich-su-2026-12-09.md), [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md) và [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md).

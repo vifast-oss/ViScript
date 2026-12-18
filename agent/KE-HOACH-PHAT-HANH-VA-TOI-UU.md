@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → ... → v0.7.0 LATEST (2026-12-15) · v0.8.0 ĐÃ PHÁT HÀNH (2026-12-17, ffe0a462) · Kế hoạch v0.9.0 0.9-0/A/B/C ĐÃ CHỐT (VD-929, A0=antigravity-planner) · Tạm hoãn Hiệu năng`)
+# Kế hoạch Hoàn thiện & Phát hành ViScript (`v0.6.0 DONE → ... → v0.7.0 LATEST (2026-12-15) · v0.8.0 ĐÃ PHÁT HÀNH (2026-12-17, ffe0a462) · Kế hoạch v0.9.0 0.9-0/A/B/C ĐÃ CHỐT (VD-929) · Tạm hoãn Hiệu năng`)
 
-> **Vai trò tệp**: Bản điều phối tổng thể cho **Agent 2** sau phát hành **`v0.8.0`** (`ffe0a462`, 2026-12-17), sóng cứng hoá `R185` (`VD-926`) và kế hoạch thực thi **`v0.9.0`** (`VD-929`).
-> **Cập nhật 2026-12-17 (A0 = antigravity-planner, `VD-929`)**: chốt lộ trình thực thi hậu `v0.8.0` đích **`v0.9.0`** gồm `0.9-0` → `0.9-A` → `0.9-B` → `0.9-C` (kế hoạch agy `.tmp/plan.md`, `conversation_id=2e06da37-c525-4c48-86fe-c09794e0284e`); không `vis migrate`, không tương thích 0.7 (`VD-928`).
+> **Vai trò tệp**: Tài liệu kế hoạch lịch sử (0.9/0.10); trạng thái hiện hành xem [`ACTIVE.md`](ACTIVE.md)/[`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md). Từ `VD-945`, Agent 0 chỉ nhận chat-only handoff một tệp; `antigravity-planner`/`agy` không còn là Agent 0.
+> **Cập nhật lịch sử 2026-12-17 (`VD-929`)**: chốt lộ trình thực thi hậu `v0.8.0` đích **`v0.9.0`** gồm `0.9-0` → `0.9-A` → `0.9-B` → `0.9-C`; không `vis migrate`, không tương thích 0.7 (`VD-928`). (Tham vấn ngoài lịch sử không còn là Agent 0 theo `VD-945`.)
 > **Ưu tiên hiện hành (`VD-892..929`)**:
 > 1. **ĐÃ XONG (`v0.6.0` + bổ sung)** — **Pha 3 Async v2 (`ST-842..845b`, `R167..R170`)**, **Pha 7 Hiệu năng (`ST-857..867`, `R171..R174`, 9/12 bài thắng Python runtime, R1-mềm 0 mục)**, **Pha 4A Ngôn ngữ & DX (`ST-868..872`, `R175`/`VD-895`)**, **`ST-872b`** (`081f63bd`, Module v2.1 `/` + `pub use`/`pub from`), **toàn bộ Pha 4B (`ST-873..877`, `VD-897..901`/`ADR-027..031`, `API-STD 456/29`, đã đóng `R176`)**, **`ST-878`** (`85d8cf87`, `VD-904`/`ADR-032`, `API-STD 457/29`), **`ST-879`** (`810baa66`, `VD-905`, `R177`), **`ST-880`** (`fcf2a6ce`, `VD-906`, `R178`), **`ST-880b`** (`ebfa1175`, `VD-907`, `R179`), **`ST-880c`** (`c5f94b95`, `VD-908`, `R180`), **`ST-880d`** (`15f08a52`, `VD-909`/`VD-910`, `R181`), và **`ST-881`** (`311a18e9`, `VD-911`, `R182`: Pre-Freeze `v0.7.0`, 3-OS gates + soak/fuzz/WASI xanh), **`ST-882`** (`568efd4b`, `VD-912`, `R183`: build 4 host + VSIX, 13 asset `visup-channel2`, tag annotated + GitHub Release Latest, smoke 3 máy, web `build-20261215185757` 5 ngữ `v0.7.0` 457 hàm).
 > 2. **TẠM HOÃN HIỆU NĂNG THÊM** — không mở chiến dịch tối ưu vi mô mới trong đợt này (chỉ giữ chốt không hồi quy >2% khi sửa VM/runtime).
@@ -135,7 +135,7 @@ thích `0.7` được phép (chỉ có thể có `vis migrate --from 0.7` tạm 
 
 ## 4c. Kế hoạch thực thi hậu `v0.8.0` — đích `v0.9.0` (`VD-929`, A0 chốt 2026-12-17)
 
-> **Nguồn:** `.tmp/consult.md` (audit thực tế HEAD `c2b1a640`, 2026-12-17) + `.tmp/plan.md` (agy `gemini-4-neon-high`, `conversation_id=2e06da37-c525-4c48-86fe-c09794e0284e`). Bản chốt A0; mọi đổi phạm vi phải ghi VD mới. Các mục dirty của phiên trước đã gộp thẳng vào `VD-929` (chưa từng commit), không tạo mục thừa.
+> **Nguồn:** `.tmp/consult.md` (audit thực tế HEAD `c2b1a640`, 2026-12-17) + tham vấn ngoài lịch sử 2026-12-17 (không còn hiệu lực vai Agent 0 theo `VD-945`). Bản chốt A0; mọi đổi phạm vi phải ghi VD mới. Các mục dirty của phiên trước đã gộp thẳng vào `VD-929` (chưa từng commit), không tạo mục thừa.
 
 ### Hiện trạng đã xác minh (2026-12-17)
 - `v0.8.0` **đã phát hành**: tag annotated `ffe0a462` (2026-12-17 03:39 +09:00), khớp `CHANGELOG.md`, `docs/COMPATIBILITY.md`, `crates/` (sau tag **0 thay đổi** `crates/`, `Cargo.toml`, `Cargo.lock`; 179 commit `[ST-00]` chỉ sửa 177 tệp tài liệu/README/docs/adr/web).
@@ -168,7 +168,7 @@ thích `0.7` được phép (chỉ có thể có `vis migrate --from 0.7` tạm 
 
 ## 4d. Kế hoạch thực thi hậu `v0.9.0` — đích `v0.10.0` (`VD-937`, A0 phiên chính theo uỷ quyền chủ dự án 2026-12-18)
 
-> **Nguồn:** `agent/archive/reports/BAN-GIAO-A0-2026-12-18.md` + tham vấn agy planner (lịch sử) `conversation_id=9b7a7287-985a-46ad-ad45-75701a265bc4`. Quyết định chốt tại `VD-937`; không push remote, không retag `v0.1.0..v0.9.0`; mọi thay đổi phạm vi phải ghi VD mới.
+> **Nguồn:** `agent/archive/reports/BAN-GIAO-A0-2026-12-18.md` + tham vấn ngoài lịch sử (không phải Agent 0 theo `VD-945`). Quyết định chốt tại `VD-937`; không push remote, không retag `v0.1.0..v0.9.0`; mọi thay đổi phạm vi phải ghi VD mới.
 
 ### Hiện trạng đã xác minh (`ec0e4f7e`, 2026-12-18 06:35 JST)
 - `v0.9.0` là tag annotated local `eadc5d42` → commit `f9eaeac1`; `origin/main` cũ hơn `main` 88 commit; chưa push.

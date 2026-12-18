@@ -13323,3 +13323,27 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   5. **Antigravity planner**: `agy` 2026-12-18 chỉ còn model hydrogen (`gemini-4-hydrogen-*`), không còn neon nên fallback hydrogen xhigh không xứng vai Agent 0. **Bỏ vai Agent 0 của `antigravity-planner`**; chỉ dùng như tham vấn phụ nếu chủ dự án gọi rõ và ghi model thật; không mặc định, không tự quyết.
   6. **Bất biến**: không đổi API/ABI/format (`API-STD 461/29`, `API-CODES 59`, `VBC1 2`, lock v4, `Value` 32B, 0 unsafe, 0 dep mới, không `vis migrate`). Tag local `v0.11.0` chưa push: quyết định dời/xoá/bump để Agent 0 chốt (khuyến nghị dời sau gate xanh vì chưa công bố).
 - **Kiểm chứng**: `vis test web/server/lib` 13/13, `vis check web/server/main.vis`, `bin/vis-web-build --apply`, server smoke route động 5 ngữ + fallback, `test/web-sync-check.py`, `bin/vis-docs-check`, `bin/vis-state-check`, `bin/vis-dev gate --fast`, `VIS_DIFF_N=100000 ./bin/vis-diff`; ghi nhận `ST-1284`/`ST-1285` DONE trong QUEUE (không tạo báo cáo R mới vì là tinh gọn web/quy trình).
+
+### VD-945 — Agent 0 chốt Q1–Q4 gói VD-944: dời tag local theo điều kiện, bỏ vai Agent 0 của antigravity-planner, giữ phạm vi web + sổ lớn và mở backlog sau 1.0.0 (Agent 0/Agent 2, 2026-12-18)
+
+- **Căn cứ**: phiếu trả lời Agent 0 ngày 2026-12-18 cho gói `VD-944`/`ST-1284`/`ST-1285`.
+- **Kiểm chứng Q1.1**: `git ls-remote --tags origin 'refs/tags/v0.11.0'` (2026-12-18) trả **rỗng**, exit 0 — remote `origin` không có tag `v0.11.0`. Chủ dự án xác nhận **chưa từng chia sẻ** tag/bản build/link `v0.11.0` ra ngoài.
+- **Quyết định A0**:
+  1. **Q1 = A (có điều kiện)**: dời tag annotated local `v0.11.0` sang commit cuối đợt tinh gọn sau khi `./vis-dev gate --fast` PASS và `VIS_DIFF_N=100000 ./bin/vis-diff` cho `lech=0`, cả hai chạy trên đúng commit cuối; nội dung tag + `CHANGELOG` phản ánh docs một nguồn, web render động, quy trình A0/A2, admin timezone. Nếu remote đã có tag hoặc đã chia sẻ ra ngoài thì chuyển sang B (`0.11.1`); điều kiện B không xảy ra. Không đụng tag `v0.1.0..v0.10.0`.
+  2. **Q2 = A**: bỏ hẳn vai Agent 0 của `antigravity-planner`; Agent 0 chỉ nhận chat-only handoff một tệp (`BOI-CANH-NHANH`/`MAU-BAN-GIAO-A0`). Chỉ dùng `agy` khi chủ dự án gọi tên rõ, báo cáo ghi model thực tế (`hydrogen-*`), kết quả chỉ là ý kiến tham khảo không ghi thành quyết định. Gỡ mặc định/fallback ngầm khỏi script/tài liệu active.
+  3. **Q3 = A**: giữ phạm vi website 0.11.0 — chỉ 3 guide render từ Markdown + trang ứng dụng tĩnh; không mở route web mới; mở rộng toàn bộ `docs/` xếp backlog sau `1.0.0` (`ST-1287`, `BLOCKED`).
+  4. **Q4 = A**: giữ nguyên `QUEUE.md`/`DECISIONS.md`/`SO-NO.md` cho máy kiểm; `AGENTS.md` ghi rõ không nạp toàn bộ, chỉ đọc đuôi hoặc tra theo ID; tách lịch sử + cập nhật tooling xếp backlog sau `1.0.0` (`ST-1288`, `BLOCKED`).
+- **Ràng buộc**: bất biến giữ nguyên (`API-STD 461/29`, `API-CODES 59`, `VBC1 VERSION=2`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dep mới, `R8≤40`, không `vis migrate`); **chưa được push** cho đến khi chủ dự án xem báo cáo cuối và đồng ý rõ ràng; ghi chú phát hành/báo cáo phải nói rõ **chưa có bằng chứng 3-OS native / soak / fuzz dài cho 0.11.0**, không tuyên bố hoàn tất bộ cổng phát hành đầy đủ.
+- **Thực thi**: `agent/ACTIVE.md`, `STATE.md`, `ROADMAP.md`, `BOI-CANH-NHANH.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/vi/nang-cap-0.10-len-0.11.md`, `agent/KE-HOACH-PHAT-HANH-VA-TOI-UU.md`, skill `agent0-handoff`/`antigravity-planner`, báo cáo `R200`.
+
+### VD-946 — Admin dashboard đồng bộ múi giờ theo trình duyệt qua cookie `vis-tz` (Agent 2 theo yêu cầu chủ dự án, 2026-12-18)
+
+- **Bối cảnh**: `/admin` trước đây chỉ dùng `ADMIN_TZ_OFFSET` (giờ, mặc định 7) cho mọi người xem; yêu cầu bổ sung xử lý múi giờ theo trình duyệt trên phần admin.
+- **Quyết định/kỹ thuật**:
+  1. Thêm `web/server/static/admin/timezone.js` (CSP `script-src 'self'` cho phép): đọc `-new Date().getTimezoneOffset()` (phút lệch UTC), kẹp UTC-12..UTC+14, ghi cookie `vis-tz` (Path=/, Max-Age 1 năm, SameSite=Lax, Secure khi HTTPS), chỉ reload tối đa một lần nếu cookie khác.
+  2. `lib/util.vis` thêm `tz_tu_cookie(cookie, mac_dinh_phut)`: nhận `vis-tz` hợp lệ trong [-720, 840] phút; thiếu/sai/ngoài dải thì fallback `ADMIN_TZ_OFFSET` (giờ → phút).
+  3. `lib/tracking.vis` thêm `ngay_gio_phut(ms, tz_phut)` (giữ `ngay_gio(ms, tz_gio)` tương thích), phục vụ tính mốc ngày địa phương.
+  4. `lib/admin.vis`: `/admin` và `stats.csv` tổng hợp ngày/giờ địa phương từ cột `ts` UTC bằng SQLite `strftime('%Y-%m-%d', ts, '<offset> minutes')`/`strftime('%H', ...)` thay cho cột `day`/`hour` cố định; hiển thị nhãn `UTC±HH:MM` (hỗ trợ :30/:45), giờ “Lượt gần nhất” theo múi giờ người xem; `export.csv` giữ `ts` UTC.
+  5. `main.vis` truyền offset phút cho `trang_admin`/`csv_stats`; `bin/vis-web-build` thêm `node --check` cho `admin/timezone.js`.
+- **Bất biến**: không đổi API/ABI/format, không thêm dep, 0 `unsafe`, không đổi cách ghi `hits` (vẫn ghi `ts` UTC + `day`/`hour` theo `ADMIN_TZ_OFFSET`); chỉ đổi cách đọc/tổng hợp phía admin.
+- **Kiểm chứng**: `vis test web/server/lib` 14/14 PASS; `vis check web/server/main.vis` PASS; `vis-web-build --apply` PASS; server smoke login admin + cookie `vis-tz=420` → `UTC+07:00`, `vis-tz=-240` → `UTC-04:00`, `vis-tz=330` → `stats.csv` 200; `/admin/timezone.js` 200.

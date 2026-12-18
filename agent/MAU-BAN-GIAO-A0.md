@@ -43,7 +43,7 @@
 - **Agent 0 (Architect):** chốt SPEC/ngữ nghĩa/API/phạm vi/phát hành; chỉ trò chuyện, không đọc mã.
 - **Agent 2 (Builder):** đọc repo, sửa mã/test/tài liệu, chạy cổng, tách commit `[ST-00]` khỏi `[ST-###]`, báo cáo.
 - **Agent 1 đã nghỉ**; cổng máy thay nghiệm thu tay (`./vis-dev gate --fast`, `vis-diff 100k` khi chạm lõi, `web-sync`, `docs-check`, `state-check`).
-- `antigravity-planner` không còn là Agent 0 (agy hiện chỉ còn model hydrogen, không còn neon).
+- Agent 0 chỉ nhận chat-only handoff một tệp; `antigravity-planner`/`agy` không phải Agent 0 (chỉ tham vấn khi chủ dự án yêu cầu rõ, ghi model thực tế, không phải quyết định).
 
 ### 2.4. Bất biến không được phá
 
