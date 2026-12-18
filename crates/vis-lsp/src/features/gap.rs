@@ -5,9 +5,11 @@
 //! `endLine` là dòng cuối thực sự có nội dung: span kết thúc ở đầu dòng kế ⇒ lùi một dòng.
 //! **ST-1324 (VD-963)** — thêm vùng gấp cho cụm **≥ 2 dòng chú thích đứng riêng** liên tiếp
 //! (`#`/`##`, kể cả sau thụt lề; không gộp dòng trong chuỗi nhiều dòng), với `kind: "comment"`.
+//! **ST-1336 (VD-975)** — thêm vùng gấp cho khối điều khiển nhiều dòng (`if`/`for`/`while`/
+//! `loop`/`scope`/`match`, kể cả dạng biểu thức) từ CST.
 
 use vis_core::value::Value;
-use vis_syntax::{Kind, Mode, Span};
+use vis_syntax::{Elem, Kind, Mode, Node, NodeKind, Span};
 
 use super::jsonrpc::{m, phan_hoi};
 use super::phan_tich::KetQua;
@@ -103,12 +105,67 @@ fn gom_chu_thich(text: &str, out: &mut Vec<Khoang>) {
     }
 }
 
+/// **ST-1336 (VD-975)** — khối điều khiển nhiều dòng từ CST (If/For/While/Loop/Scope/Match,
+/// gồm cả dạng biểu thức `if`/`match`), không gắn `kind`.
+fn cuoi_noi_dung(n: &Node, toks: &[vis_syntax::Token]) -> usize {
+    let mut end = n
+        .tokens(toks)
+        .filter(|t| {
+            !matches!(
+                t.kind,
+                Kind::Newline | Kind::Indent | Kind::Dedent | Kind::Eof
+            )
+        })
+        .map(|t| t.span.end)
+        .max()
+        .unwrap_or(0);
+    for e in &n.elems {
+        if let Elem::Node(c) = e {
+            end = end.max(cuoi_noi_dung(c, toks));
+        }
+    }
+    end
+}
+
+fn gom_khoi(n: &Node, toks: &[vis_syntax::Token], text: &str, out: &mut Vec<Khoang>) {
+    if matches!(
+        n.kind,
+        NodeKind::IfStmt
+            | NodeKind::ForStmt
+            | NodeKind::WhileStmt
+            | NodeKind::LoopStmt
+            | NodeKind::ScopeStmt
+            | NodeKind::MatchStmt
+            | NodeKind::IfExpr
+            | NodeKind::MatchExpr
+    ) {
+        let (sl, _) = vi_tri_utf16(text, n.span.start);
+        let end = cuoi_noi_dung(n, toks);
+        let (el, _) = vi_tri_utf16(text, end);
+        if el > sl {
+            out.push(Khoang {
+                start: sl,
+                end: el,
+                kind: None,
+            });
+        }
+    }
+    for e in &n.elems {
+        if let Elem::Node(c) = e {
+            gom_khoi(c, toks, text, out);
+        }
+    }
+}
+
 /// Phản hồi `textDocument/foldingRange` (mảng `FoldingRange`).
-pub fn tra_loi_folding(kq: &KetQua, id: &Value) -> Vec<u8> {
+pub fn tra_loi_folding(kq: &KetQua, mode: Mode, id: &Value) -> Vec<u8> {
     let mut ds = Vec::new();
     gom(&kq.text, &kq.ky_hieu, &mut ds);
     gom_chu_thich(&kq.text, &mut ds);
+    let parsed = vis_syntax::parse(&kq.text, mode);
+    gom_khoi(&parsed.cst.root, &parsed.cst.tokens, &kq.text, &mut ds);
     ds.sort_by_key(|k| (k.start, k.end, k.kind));
+    ds.dedup_by_key(|k| (k.start, k.end, k.kind));
     ds.truncate(500);
     let out: Vec<Value> = ds
         .into_iter()

@@ -669,7 +669,7 @@ pub fn run(args: &[String]) -> ExitCode {
                         match host.phan_tich(&uri) {
                             None => gui!(jsonrpc::phan_hoi(&id, Value::list(Vec::new()))),
                             Some(kq) => {
-                                gui!(gap::tra_loi_folding(&kq, &id));
+                                gui!(gap::tra_loi_folding(&kq, mode_cua(&uri), &id));
                             }
                         }
                     }

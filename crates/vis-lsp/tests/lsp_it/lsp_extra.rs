@@ -1170,3 +1170,31 @@ fn lsp_signature_help_ham_nhap_tu_module() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1336 (VD-975)** — `foldingRange` thêm khối điều khiển nhiều dòng (`if`/`for`/`while`/
+/// `match`) từ CST, kể cả khi lồng; không sinh vùng cho khối một dòng.
+#[test]
+fn lsp_folding_range_khoi_dieu_khien() {
+    let text = "fn main():\n    if true:\n        print(1)\n        print(2)\n    else:\n        print(3)\n\n    for i in 0..3:\n        print(i)\n        print(i)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&folding(2, URI))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#"{"startLine":1,"endLine":5}"#),
+        "thiếu vùng if/else: {body}"
+    );
+    assert!(
+        body.contains(r#"{"startLine":7,"endLine":9}"#),
+        "thiếu vùng for: {body}"
+    );
+    assert!(
+        !body.contains(r#"{"startLine":0,"endLine":0"#),
+        "không tạo vùng khối một dòng: {body}"
+    );
+}
