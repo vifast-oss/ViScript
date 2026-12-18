@@ -97,7 +97,7 @@ Nhằm loại bỏ kẽ hở “tệp nội bộ có mục `pub` vẫn bị nh�
    - [`bin/vis-vscode-check`](../../bin/vis-vscode-check): kiểm tra sự hiện diện của pattern `pub(pkg)` và bảo đảm không còn sót `pub(test)` trong grammar.
 
 5. **Tài liệu hiện hành**:
-   - Cập nhật đồng bộ [`docs/SPEC.md`](../SPEC.md), [`docs/cli.md`](../vi/cli.md) (và các bản dịch `en`/`ja`/`zh`/`ko` nếu có nhắc `pub(test)`), [`ADR-032`](ADR-032-assert-bench-time-ns.md) (ghi chú `bench fn` nhìn thấy `pub(pkg)` cục bộ thay cho `pub(test)`), [`README.md`](../../README.md) và hướng dẫn web 5 ngữ nếu có đề cập; ghi chú rõ thay đổi phá vỡ tương thích *"bỏ `pub(test)`, thay bằng `pub(pkg)` + khóa cổng `entry`"* vào `CHANGELOG.md` `v0.7.0` khi mở `ST-881`.
+   - Cập nhật đồng bộ [`docs/SPEC.md`](../SPEC.md), [`docs/cli.md`](../vi/cli.md) (và các bản dịch `en`/`ja`/`zh`/`ko` nếu có nhắc `pub(test)`), [`ADR-032`](ADR-032-assert-bench-time-ns.md) (ghi chú `bench fn` nhìn thấy `pub(pkg)` cục bộ thay cho `pub(test)`), [`README.md`](../../README.en.md) và hướng dẫn web 5 ngữ nếu có đề cập; ghi chú rõ thay đổi phá vỡ tương thích *"bỏ `pub(test)`, thay bằng `pub(pkg)` + khóa cổng `entry`"* vào `CHANGELOG.md` `v0.7.0` khi mở `ST-881`.
 
 ## Lý do và phương án thay thế
 
@@ -154,5 +154,5 @@ Quyết định này thay thế phần `pub(test)` của [`ADR-024`](ADR-024-gro
 - [ADR-032 — `assert`/`bench`/`time_ns`](ADR-032-assert-bench-time-ns.md)
 - [SPEC](../SPEC.md)
 - [CLI](../vi/cli.md)
-- [README](../../README.md)
+- [README](../../README.en.md)
 - Mã nguồn và công cụ liên quan: [`crates/vis-hir/src/symbols.rs`](../../crates/vis-hir/src/symbols.rs), [`crates/vis-syntax/src/parse/khai_bao.rs`](../../crates/vis-syntax/src/parse/khai_bao.rs), [`crates/vis-syntax/src/use_spec.rs`](../../crates/vis-syntax/src/use_spec.rs), [`crates/vis-loader/src/modules/nap.rs`](../../crates/vis-loader/src/modules/nap.rs), [`crates/vis-loader/src/modules/nap/goi.rs`](../../crates/vis-loader/src/modules/nap/goi.rs), [`crates/vis-loader/src/modules/duong_dan.rs`](../../crates/vis-loader/src/modules/duong_dan.rs), [`crates/vis-types/src/lower/namespace.rs`](../../crates/vis-types/src/lower/namespace.rs), [`crates/vis-cli/src/cli/doc.rs`](../../crates/vis-cli/src/cli/doc.rs), [`editors/vscode/syntaxes/viscript.tmLanguage.json`](../../editors/vscode/syntaxes/viscript.tmLanguage.json), [`bin/vis-vscode-check`](../../bin/vis-vscode-check)

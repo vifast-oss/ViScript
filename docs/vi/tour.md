@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Học theo từng bài - 23 bài chạy được ngay
 
-**Tiếng Việt** · [English](../tour.md) · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · [한국어](../ko/tour.md)
+**Tiếng Việt** · [English](../en/tour.md) · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · [한국어](../ko/tour.md)
 
 Lộ trình gồm 23 bài theo đúng thứ tự học: mỗi bài thêm một hoặc hai khái niệm mới, tái dùng khái niệm của các bài trước. Bấm **Chạy bài này trên playground** để nạp mã nguồn nguyên văn của bài vào ô soạn thảo rồi Chạy ngay tại chỗ, không cần cài đặt gì. Nếu gặp lỗi, xem trang **Lỗi thường gặp**.
 
@@ -15,7 +15,7 @@ In ra màn hình một dòng chữ đầu tiên bằng print. Một dòng duy nh
 
 Bạn sẽ thấy: `Xin chào, ViScript!`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=xin-chao)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=xin-chao)
 
 ## Bài 2 - Biến đổi được: var, const và vòng lặp khoảng (cấp độ 1/5)
 
@@ -25,7 +25,7 @@ Bạn sẽ thấy: `Xin chào, ViScript!`.
 
 Bạn sẽ thấy: `tổng 0..4: 6`, `tổng 0..=3: 6`, `đếm ngược: 3`, `phí trái: 30000`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=var-vong-lap)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=var-vong-lap)
 
 ## Bài 3 - Số có đơn vị (cấp độ 1/5)
 
@@ -35,7 +35,7 @@ Khám phá số có đơn vị: cộng dung lượng và thời lượng khác �
 
 Bạn sẽ thấy: `2.02kb`, `2h30m`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=don-vi)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=don-vi)
 
 
 ## Bài 4 - Đặt tên tiếng Việt có dấu (cấp độ 2/5)
@@ -46,7 +46,7 @@ ViScript cho đặt tên biến, tham số và hàm bằng tiếng Việt có d�
 
 Bạn sẽ thấy: `Thành tiền: 255`, `Xin chào, Minh!`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=ten-tieng-viet)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=ten-tieng-viet)
 
 ## Bài 5 - Nhập dữ liệu từ bàn phím (cấp độ 2/5)
 
@@ -56,7 +56,7 @@ Bạn sẽ thấy: `Thành tiền: 255`, `Xin chào, Minh!`.
 
 Bạn sẽ thấy: `Xin chào, bạn!` khi ô nhập còn trống; gõ `Minh` và `18` vào ô dữ liệu đầu vào ở sân chơi thì kết quả là `Xin chào, Minh!` và `Tuổi: 18`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=nhap-ban-phim)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=nhap-ban-phim)
 
 ## Bài 6 - Hàm đầu tiên (cấp độ 2/5)
 
@@ -66,7 +66,7 @@ Bạn sẽ thấy: `Xin chào, bạn!` khi ô nhập còn trống; gõ `Minh` v�
 
 Bạn sẽ thấy: `Chào Minh, hẹn gặp lại!`, `49`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=ham)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=ham)
 
 ## Bài 7 - Danh sách và biến đổi (cấp độ 2/5)
 
@@ -76,7 +76,7 @@ Dùng map, filter và sum để biến đổi và rút gọn một danh sách s�
 
 Bạn sẽ thấy: `[2, 4, 6, 8]`, `10`, `Some(1)`, `None`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=danh-sach)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=danh-sach)
 
 ## Bài 8 - Chuỗi Unicode (cấp độ 2/5)
 
@@ -86,7 +86,7 @@ Tách chuỗi thành từng ký tự Unicode, đảo ngược chuỗi và kiểm
 
 Bạn sẽ thấy: `tpircSiV`, `madam palindrome=true`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=chuoi-unicode)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=chuoi-unicode)
 
 ## Bài 9 - Tổng hợp danh sách và map (cấp độ 3/5)
 
@@ -96,7 +96,7 @@ Tính tổng bằng reduce, sắp xếp giảm dần và đảo ngược map mã
 
 Bạn sẽ thấy: `tổng: 305`, `đảo mã: {1: Bắc, 2: Nam, 3: Trung}`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=tong-hop)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=tong-hop)
 
 ## Bài 10 - Kiểm tra phiên bản (cấp độ 3/5)
 
@@ -106,7 +106,7 @@ So sánh các phiên bản với mốc tối thiểu và phân loại đạt, c�
 
 Bạn sẽ thấy: `1.10.0-rc.1 đạt`, `01.0.0 không hợp lệ`, `build bị bỏ qua: 0`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=version-gate)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=version-gate)
 
 ## Bài 11 - Báo cáo doanh số (cấp độ 3/5)
 
@@ -116,7 +116,7 @@ Gom doanh số theo khu vực, đếm tần suất và dùng gcd, lcm và kiểm
 
 Bạn sẽ thấy: `Bắc: 240`, `tổng: 520`, `97 nguyên tố? true`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=bao-cao-so)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=bao-cao-so)
 
 ## Bài 12 - Báo cáo TSV trong bộ nhớ (cấp độ 4/5)
 
@@ -126,7 +126,7 @@ Bạn sẽ thấy: `Bắc: 240`, `tổng: 520`, `97 nguyên tố? true`.
 
 Bạn sẽ thấy: `Bắc	150`, `Nam	95`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=tsv-report)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=tsv-report)
 
 ## Bài 13 - Phân tích nhật ký (cấp độ 4/5)
 
@@ -136,7 +136,7 @@ Bóc tách từng dòng log bằng regex, đếm mức log và tính tổng th�
 
 Bạn sẽ thấy: `lỗi=2 tổng_ms=145`, `INFO=3`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=log-analyzer)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=log-analyzer)
 
 ## Bài 14 - Cấu hình TOML và JSON (cấp độ 4/5)
 
@@ -146,7 +146,7 @@ Bạn sẽ thấy: `lỗi=2 tổng_ms=145`, `INFO=3`.
 
 Bạn sẽ thấy: `port=9090`, `tls=true`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=toml-config)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=toml-config)
 
 ## Bài 15 - Báo cáo lớp học (tổng hợp) (cấp độ 5/5)
 
@@ -156,7 +156,7 @@ Tổng hợp kiểu Student, điểm tuỳ chọn và kết quả có lỗi thà
 
 Bạn sẽ thấy: `An: 9 điểm (giỏi)`, `Em: 8 điểm (khá)`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=bao-cao-lop)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=bao-cao-lop)
 
 ## Bài 16 - Bản ghi và cập nhật with (cấp độ 3/5)
 
@@ -166,7 +166,7 @@ Bạn sẽ thấy: `An: 9 điểm (giỏi)`, `Em: 8 điểm (khá)`.
 
 Bạn sẽ thấy: `Áo thun: 120 x 3 = 360`, `Áo thun: 120 x 5 = 600`, `bản gốc còn 3 chiếc`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=ban-ghi-with)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=ban-ghi-with)
 
 ## Bài 17 - Lỗi có kiểm soát bằng Result (cấp độ 3/5)
 
@@ -176,7 +176,7 @@ Dùng `Result[T, E]` để trả về `Ok` hoặc `Err` thay vì làm chương t
 
 Bạn sẽ thấy: `10 / 2: Ok = 5`, `7 / 0: Err = không chia được cho 0 (tử số = 7)`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=ket-qua-result)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=ket-qua-result)
 
 ## Bài 18 - Enum và match có điều kiện (cấp độ 4/5)
 
@@ -186,7 +186,7 @@ Bạn sẽ thấy: `10 / 2: Ok = 5`, `7 / 0: Err = không chia được cho 0 (t
 
 Bạn sẽ thấy: `12.56`, `tròn lớn (r=20)`, `vuông 4 x 4`, `rỗng`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=enum-match)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=enum-match)
 
 ## Bài 19 - Closure và hàm bậc cao (cấp độ 4/5)
 
@@ -196,7 +196,7 @@ Lambda có thể bắt biến ngoài phạm vi và truyền vào `map/filter/red
 
 Bạn sẽ thấy: `nhân với factor=3: [3, 6, 9, 12, 15, 18]`, `tổng (reduce + lambda): 21`, `tần suất An=3, Bình=2, Chi=1`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=closure-ham-bac-cao)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=closure-ham-bac-cao)
 
 ## Bài 20 - Bất đồng bộ với async/await (cấp độ 4/5)
 
@@ -206,7 +206,7 @@ Tạo tác vụ bằng `spawn`, chờ kết quả bằng `await` để thấy lu
 
 Bạn sẽ thấy: `đã tạo 2 tác vụ`, `kết quả t1 = 10`, `tổng = 30`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=bat-dong-bo-async)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=bat-dong-bo-async)
 
 ## Bài 21 - Trait và impl (cấp độ 5/5)
 
@@ -216,7 +216,7 @@ Khai báo trait một phương thức, hai kiểu khác nhau cùng cài trait b�
 
 Bạn sẽ thấy: `An được 9 điểm`, `Lan dạy môn Toán`, `Học sinh: An được 9 điểm`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=trait-impl)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=trait-impl)
 
 ## Bài 22 - Đa hình động với dyn Trait (cấp độ 5/5)
 
@@ -226,7 +226,7 @@ Một danh sách `list[dyn Showable]` chứa cả học sinh lẫn giáo viên: 
 
 Bạn sẽ thấy: `An được 9 điểm`, `Lan dạy môn Toán`, `Giới thiệu: An được 9 điểm`, `sĩ số nhóm: 2`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=dyn-trait)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=dyn-trait)
 
 ## Bài 23 - Kênh chan giữa các tác vụ (cấp độ 5/5)
 
@@ -236,6 +236,6 @@ Task `produce` gửi ba giá trị qua kênh `chan[int](4)` rồi `close()`; ch�
 
 Bạn sẽ thấy: `nhận 10`, `đã nhận 3 giá trị, tổng = 60`.
 
-[Chạy bài này trên playground](https://viscript.vifast.org/vi/playground?lesson=kenh-chan)
+[Chạy bài này trên playground](https://viscript.vifast.org/playground?lesson=kenh-chan)
 
 ---

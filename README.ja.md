@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  🇻🇳 <a href="README.vi.md">Tiếng Việt</a> · 🇬🇧 <a href="README.md">English</a> · 🇯🇵 <strong>日本語</strong> · 🇨🇳 <a href="README.zh.md">简体中文</a> · 🇰🇷 <a href="README.ko.md">한국어</a>
+  🇻🇳 <a href="README.md">Tiếng Việt</a> · 🇬🇧 <a href="README.en.md">English</a> · 🇯🇵 <strong>日本語</strong> · 🇨🇳 <a href="README.zh.md">简体中文</a> · 🇰🇷 <a href="README.ko.md">한국어</a>
 </p>
 
 # ViScript
@@ -493,7 +493,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 461`、29 モジュール、`v0.11.0`）** — `vis doc --std` または [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md) を参照してください。
+**標準ライブラリ（`API-STD = 461`、29 モジュール、`v0.11.0`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|

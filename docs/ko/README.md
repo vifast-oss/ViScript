@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript 문서 (한국어)
 
-[Tiếng Việt](../vi/README.md) · [English](../README.md) · [日本語](../ja/README.md) · [简体中文](../zh/README.md) · **한국어**
+[Tiếng Việt](../README.md) · [English](../en/README.md) · [日本語](../ja/README.md) · [简体中文](../zh/README.md) · **한국어**
 
 ## 범위
 
@@ -24,6 +24,6 @@
 
 ## 참고
 
-- 현재 문서화 기준 릴리스: `v0.11.0` (2026-12-18; 문서 영어 우선·웹 아키텍처 최적화·중복 제거, `API-STD = 461/29` 유지). 영어가 1차 문서이며 한국어판은 `docs/ko/`, 베트남어판은 `docs/vi/`에 있습니다. 자세한 내용은 [`../nang-cap-0.10-len-0.11.md`](../nang-cap-0.10-len-0.11.md)와 [`../nang-cap-0.9-len-0.10.md`](../nang-cap-0.9-len-0.10.md)를 참조하십시오.
+- 현재 문서화 기준 릴리스: `v0.11.0` (2026-12-18; 베트남어를 정본으로 문서 정리·웹 아키텍처 최적화·중복 제거, `API-STD = 461/29` 유지). 한국어판은 `docs/ko/`, 영어판은 `docs/en/`, 베트남어 정본은 `docs/README.md`에 있습니다. 자세한 내용은 [`../vi/nang-cap-0.10-len-0.11.md`](../vi/nang-cap-0.10-len-0.11.md)를 참조하십시오.
 - [브라우저 Playground](https://viscript.vifast.org/ko/playground)에서 로컬 설치 없이 ViScript를 WebAssembly로 실행할 수 있습니다.
-- 전체 문서 목록(영어가 기준)은 [`../README.md`](../README.md), 베트남어판은 [`../vi/README.md`](../vi/README.md)를 참조하십시오.
+- 전체 문서 목록(베트남어 정본)은 [`../README.md`](../README.md)를 참조하십시오.

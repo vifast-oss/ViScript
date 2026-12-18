@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript ドキュメント（日本語）
 
-[Tiếng Việt](../vi/README.md) · [English](../README.md) · **日本語** · [简体中文](../zh/README.md) · [한국어](../ko/README.md)
+[Tiếng Việt](../README.md) · [English](../en/README.md) · **日本語** · [简体中文](../zh/README.md) · [한국어](../ko/README.md)
 
 ## 対象範囲
 
@@ -24,6 +24,6 @@
 
 ## 注記
 
-- 現在の文書化対象リリース: `v0.11.0`（2026-12-18; 文書の英語優先化・Web アーキテクチャ最適化・重複削除、`API-STD = 461/29` は不変）。英語が一次文書で、日本語版は `docs/ja/`、ベトナム語版は `docs/vi/` にあります。詳細は [`../nang-cap-0.10-len-0.11.md`](../nang-cap-0.10-len-0.11.md) と [`../nang-cap-0.9-len-0.10.md`](../nang-cap-0.9-len-0.10.md) を参照。
+- 現在の文書化対象リリース: `v0.11.0`（2026-12-18; ベトナム語を正本として文書を整理、Web アーキテクチャ最適化・重複削除、`API-STD = 461/29` は不変）。日本語版は `docs/ja/`、英語版は `docs/en/`、ベトナム語正本は `docs/README.md` にあります。詳細は [`../vi/nang-cap-0.10-len-0.11.md`](../vi/nang-cap-0.10-len-0.11.md)。
 - [ブラウザ Playground](https://viscript.vifast.org/ja/playground) では、ローカルインストールなしで ViScript を WebAssembly 上で実行できる。
-- 完全な文書一覧（英語版が一次）は [`../README.md`](../README.md)、ベトナム語版は [`../vi/README.md`](../vi/README.md) を参照。
+- 完全な文書一覧（ベトナム語版が正本）は [`../README.md`](../README.md) を参照。

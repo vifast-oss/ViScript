@@ -79,7 +79,7 @@
 | `#234` | variadic trait cần cờ riêng khi gỡ impl-match variadic | lát variadic tương lai |
 | `#250` | phần hẹp: `Box[N]→Box[dyn]` (nghịch biến, không sound), map-key/set `dyn` | quyết định thiết kế |
 
-Chưa có **bound `T: Trait`** ([`docs/han-che-ngon-ngu.md`](../docs/han-che-ngon-ngu.md) §2, §9) — đây là nút
+Chưa có **bound `T: Trait`** ([`docs/han-che-ngon-ngu.md`](../docs/vi/han-che-ngon-ngu.md) §2, §9) — đây là nút
 thắt chung của 4/6 nợ.
 
 ### 1.5 Bảo mật, hiệu năng, phân phối
@@ -135,7 +135,7 @@ lệch + Pre-Freeze 3-OS (`VD-288`: clippy `-D warnings` 3 OS + smoke soak 1 chu
 | **C2** | ADR + cài **bound `T: Trait`**: `fn f[T: Show + Eq](x: T)`, `type Hop[T: Ord]`; kiểm tại instantiation; gọi method của bound trên `T`; ép `T → dyn Trait` khi bound thoả. Mã chẩn đoán mới (nếu có) đồng bộ vi/en/ja + `vis explain` + `API-CODES` | `#249` (C) |
 | **C3** | Kiểm xét-hết tại instantiation cho thân generic/lambda | `#237` |
 | **C4** | VD chốt ranh giới: `Box[N]→Box[dyn]` (nghịch biến) và map-key/set `dyn` ⇒ "không làm có lý do"; `#234` gắn lát variadic | `#250`, `#234` |
-| **C5** | Chẩn đoán đa ngữ pha 2: cấu trúc hoá `Diagnostic` thành mã + tham số (theo [`docs/chan-doan-da-ngu.md`](../docs/chan-doan-da-ngu.md)) | — |
+| **C5** | Chẩn đoán đa ngữ pha 2: cấu trúc hoá `Diagnostic` thành mã + tham số (theo [`docs/chan-doan-da-ngu.md`](../docs/vi/chan-doan-da-ngu.md)) | — |
 
 Mục tiêu cuối Pha C: SO-NO **0 mở** (hoặc chỉ còn mục có VD hoãn tường minh); cập nhật `han-che-ngon-ngu.md` §2/§9.
 

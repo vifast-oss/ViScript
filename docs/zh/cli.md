@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # `vis` 命令行工具手册
 
-[Tiếng Việt](../vi/cli.md) | [English](../cli.md) | [日本語](../ja/cli.md) | **简体中文** | [한국어](../ko/cli.md)
+[Tiếng Việt](../vi/cli.md) | [English](../en/cli.md) | [日本語](../ja/cli.md) | **简体中文** | [한국어](../ko/cli.md)
 
-本文档为 `vis` 命令行工具的实践性参考手册，面向日常开发、测试、打包与持续集成场景。关于项目结构（模块、测试/语义测试、包管理与 CI）的系统说明，请参阅[项目处理](../xu-ly-du-an.md)；关于语言与工具链的规范性定义，请参阅 [`SPEC.md`](../SPEC.md) 第 9 节。本文档仅提供命令用法、示例与工程实践建议。
+本文档为 `vis` 命令行工具的实践性参考手册，面向日常开发、测试、打包与持续集成场景。关于项目结构（模块、测试/语义测试、包管理与 CI）的系统说明，请参阅[项目处理](../vi/xu-ly-du-an.md)；关于语言与工具链的规范性定义，请参阅 [`SPEC.md`](../SPEC.md) 第 9 节。本文档仅提供命令用法、示例与工程实践建议。
 
 ## 0. 快速入门
 
@@ -320,7 +320,7 @@ vis explain --list --json
 - `--lang all` 与单个代码配合使用时输出 5 行；与 `--list` 配合使用时分为 5 个块：`# vi`/`# en`/`# ja`/`# zh`/`# ko`。`--json` 尚不支持 `all`（以保持单行机器可读契约）。
 - `--long`（仅用于单个代码，且不可与 `--list` 同用）会按 `--lang` 额外输出**原因**与**修复方式**；`--json` 则额外包含 `cause`/`fix`。当前代码手册中的 **59 个代码**均提供长描述（以 `vis explain --list` 的动态计数为准）；手册之外的代码视为用法错误（退出码 2）。此处为**代码手册**，不替代程序自身的诊断输出。
 - `--search <关键词>` 按**代码或描述文本**在全部五种语言中筛选 59 个代码（不区分大小写）；无匹配时不输出内容并以退出码 **0** 结束（`--json` 返回 `{"codes":[]}`）；`--lang all` 时分为五个块。不可与代码参数/`--list`/`--long` 同时使用（退出码 2）。
-- 程序诊断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）已对 45 个结构化 `MsgId` 模板 + 625 条 Tier-1 目录模板读取 `--lang`/`VIS_LANG`/`[diagnostics] lang`；`vis fmt` 尚无 `MsgId`，仅使用该代码的短消息（ST-1220）。尚无模板或缺少参数时，非越南语回退为该代码的短消息，`vi` 保留原始消息。关于覆盖范围，请参阅[多语言诊断](../chan-doan-da-ngu.md)。
+- 程序诊断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）已对 45 个结构化 `MsgId` 模板 + 625 条 Tier-1 目录模板读取 `--lang`/`VIS_LANG`/`[diagnostics] lang`；`vis fmt` 尚无 `MsgId`，仅使用该代码的短消息（ST-1220）。尚无模板或缺少参数时，非越南语回退为该代码的短消息，`vi` 保留原始消息。关于覆盖范围，请参阅[多语言诊断](../vi/chan-doan-da-ngu.md)。
 
 ## 13. 退出码
 
@@ -350,6 +350,6 @@ vis test --json --fail-fast --jobs 4
 ## 15. 快速索引
 
 - CLI 完整规范：[`SPEC.md`](../SPEC.md) 第 9 节（单文件打包：第 9.2b 节）。
-- 多文件打包为 `.visb`：[`xu-ly-du-an.md`](../xu-ly-du-an.md) 第 8 节。
+- 多文件打包为 `.visb`：[`xu-ly-du-an.md`](../vi/xu-ly-du-an.md) 第 8 节。
 - 安装与 `visup`：[`VISUP.md`](../VISUP.md)。
 - 退出码/ABI 契约：[`COMPATIBILITY.md`](../COMPATIBILITY.md)。

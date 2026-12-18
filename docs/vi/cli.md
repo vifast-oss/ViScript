@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Sổ tay dùng CLI `vis`
 
-**Tiếng Việt** · [English](../cli.md) · [日本語](../ja/cli.md) · [简体中文](../zh/cli.md) · [한국어](../ko/cli.md)
+**Tiếng Việt** · [English](../en/cli.md) · [日本語](../ja/cli.md) · [简体中文](../zh/cli.md) · [한국어](../ko/cli.md)
 
-Trang này là **hướng dẫn thực hành** cho các lệnh thường dùng. Cấu trúc dự án (module, test/sem, pkg, CI): [`xu-ly-du-an.md`](../xu-ly-du-an.md). Đặc tả chuẩn tắc đầy đủ
+Trang này là **hướng dẫn thực hành** cho các lệnh thường dùng. Cấu trúc dự án (module, test/sem, pkg, CI): [`xu-ly-du-an.md`](xu-ly-du-an.md). Đặc tả chuẩn tắc đầy đủ
 nằm ở [`SPEC.md`](../SPEC.md) §9; trang này chỉ đưa ví dụ và mẹo CI.
 
 ## 0. Một phút làm quen
@@ -380,7 +380,7 @@ vis explain --list --json
   all` chia năm khối. Không đi cùng mã/`--list`/`--long` (exit 2).
 - Chẩn đoán của chương trình (`vis check`/`vis run`) đã đọc `--lang`/`VIS_LANG`/`[diagnostics]
   lang` cho các mẫu `MsgId` + catalog Tier-1; phần chưa có mẫu fallback câu ngắn của mã. Xem
-  [`chan-doan-da-ngu.md`](../chan-doan-da-ngu.md) để biết phạm vi.
+  [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) để biết phạm vi.
 
 ## 11. Mẫu CI tối thiểu
 
@@ -401,6 +401,6 @@ Với GitHub Actions, cài bằng `install.sh`/`install.ps1` (xem
 ## 12. Tra cứu nhanh
 
 - Đặc tả CLI đầy đủ: [`SPEC.md`](../SPEC.md) §9 (gói một tệp: §9.2b).
-- Đóng gói nhiều tệp thành `.visb`: [`xu-ly-du-an.md`](../xu-ly-du-an.md) §8.
+- Đóng gói nhiều tệp thành `.visb`: [`xu-ly-du-an.md`](xu-ly-du-an.md) §8.
 - Cài đặt/visup: [`VISUP.md`](../VISUP.md).
 - Hợp đồng mã thoát/ABI: [`COMPATIBILITY.md`](../COMPATIBILITY.md).

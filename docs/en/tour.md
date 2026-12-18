@@ -1,0 +1,125 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Syntax tour
+
+[Tiếng Việt](../vi/tour.md) · **English** · [日本語](../ja/tour.md) · [简体中文](../zh/tour.md) · [한국어](../ko/tour.md)
+
+A whistle-stop tour of `v0.11.0`. Every snippet below type-checks with
+`vis check`.
+
+## Variables and functions
+
+`let` is immutable, `var` is mutable. The last expression of a function body
+is its return value:
+
+```vis
+fn square(x: int) -> int:
+    x * x
+
+print(square(7))
+```
+
+## Option and Result
+
+Absence and failure are values, not `null` or exceptions:
+
+```vis
+fn divide(a: int, b: int) -> Result[int, str]:
+    if b == 0:
+        Err("cannot divide by 0")
+    else:
+        Ok(a / b)
+
+match divide(10, 2):
+    Ok(v): print(v)
+    Err(e): print("error: {e}")
+```
+
+## Units in types
+
+Sizes and durations are part of the type system — adding across kinds is a
+type error, adding across units of the same kind converts automatically:
+
+```vis
+print(1kb + 1kib)
+print(2h + 30m)
+```
+
+## Records, enums, match
+
+```vis
+enum Shape:
+    Circle(r: float)
+    Rect(w: float, h: float)
+    Empty
+
+fn area(s: Shape) -> float:
+    match s:
+        Circle(r): 3.14 * r * r
+        Rect(w, h): w * h
+        Empty: 0.0
+
+print(area(Circle(2.0)))
+print(area(Shape.Empty))
+```
+
+`match` must be exhaustive; guarded arms do not count as covering, so add a
+`_` arm when needed.
+
+## Traits, impl, generic bounds
+
+```vis
+trait Describe:
+    fn describe(self) -> str
+
+type Student:
+    name: str
+    score: int
+
+impl Describe for Student:
+    fn describe(self) -> str:
+        "{self.name} scored {self.score}"
+
+let s: Student = {name: "An", score: 9}
+print(s.describe())
+fn first[T: Describe](items: list[T]) -> str:
+    items[0].describe()
+```
+
+## Pipe, membership, slicing
+
+The multi-argument pipe feeds a value into any argument position with `_`:
+
+```vis
+let xs = [1, 2, 3, 4]
+print(xs.map(x => x * 2).filter(x => x > 4))
+print(3 in xs)
+print(xs[1..3])
+```
+
+## Concurrency: spawn / chan / async
+
+Lightweight cooperative tasks use `spawn` with `async` functions and `await` the results:
+
+```vis
+async fn step(n: int) -> int:
+    n * 10
+
+fn main():
+    let t1 = spawn step(1)
+    let t2 = spawn step(2)
+    print(await t1 + await t2)
+```
+
+Channels (`chan[T](n)` with a capacity) follow the same cooperative model. Programs are compiled to
+the ViScript bytecode VM natively, or to WebAssembly for the browser
+playground (without filesystem/network/process capabilities).
+
+## Identifiers with diacritics
+
+ViScript identifiers may contain Vietnamese diacritics, so names read the way
+you think them:
+
+```vis
+let tên = "Việt"
+print("Xin chào, {tên}!")
+```

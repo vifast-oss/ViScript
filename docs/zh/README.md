@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript 文档（简体中文）
 
-[Tiếng Việt](../vi/README.md) · [English](../README.md) · [日本語](../ja/README.md) · **简体中文** · [한국어](../ko/README.md)
+[Tiếng Việt](../README.md) · [English](../en/README.md) · [日本語](../ja/README.md) · **简体中文** · [한국어](../ko/README.md)
 
 ## 范围
 
@@ -24,6 +24,6 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.11.0`（2026-12-18；文档英语优先、Web 架构优化与去重，`API-STD = 461/29` 不变）。英语为主要文档，中文版位于 `docs/zh/`，越南语版位于 `docs/vi/`。详见 [`../nang-cap-0.10-len-0.11.md`](../nang-cap-0.10-len-0.11.md) 与 [`../nang-cap-0.9-len-0.10.md`](../nang-cap-0.9-len-0.10.md)。
+- 当前文档对应发布版本：`v0.11.0`（2026-12-18；以越南语为正本整理文档、优化 Web 架构并去重，`API-STD = 461/29` 不变）。中文版位于 `docs/zh/`，英文版位于 `docs/en/`，越南语正本见 `docs/README.md`。详见 [`../vi/nang-cap-0.10-len-0.11.md`](../vi/nang-cap-0.10-len-0.11.md)。
 - 可通过[浏览器 Playground](https://viscript.vifast.org/zh/playground) 在无需本地安装的情况下以 WebAssembly 方式运行 ViScript。
-- 完整文档目录（以英语为准）见 [`../README.md`](../README.md)，越南语版见 [`../vi/README.md`](../vi/README.md)。
+- 完整文档目录（以越南语为正本）见 [`../README.md`](../README.md)。

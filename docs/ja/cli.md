@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # `vis` CLI 利用手引
 
-[Tiếng Việt](../vi/cli.md) · [English](../cli.md) · **日本語** · [简体中文](../zh/cli.md) · [한국어](../ko/cli.md)
+[Tiếng Việt](../vi/cli.md) · [English](../en/cli.md) · **日本語** · [简体中文](../zh/cli.md) · [한국어](../ko/cli.md)
 
-本書は、日常的に用いる `vis` コマンドの**実務的な手引き**である。プロジェクト構成（モジュール、`test/sem`、パッケージ、CI）の説明は [`xu-ly-du-an.md`](../xu-ly-du-an.md) を参照されたい。規範的かつ完全な仕様は [`SPEC.md`](../SPEC.md) §9 に定められており、本書はその使用例と CI 上の要点を示すにとどまる。
+本書は、日常的に用いる `vis` コマンドの**実務的な手引き**である。プロジェクト構成（モジュール、`test/sem`、パッケージ、CI）の説明は [`xu-ly-du-an.md`](../vi/xu-ly-du-an.md) を参照されたい。規範的かつ完全な仕様は [`SPEC.md`](../SPEC.md) §9 に定められており、本書はその使用例と CI 上の要点を示すにとどまる。
 
 ## 0. 1分で把握する
 
@@ -287,7 +287,7 @@ vis explain --list --json
 - 単一コードに対する `--lang all` は5行を出力する。`--list` と併用すると `# vi`/`# en`/`# ja`/`# zh`/`# ko` の5ブロックに分割される。`--json` は `all` をサポートしない（1行の機械可読契約を維持するため）。
 - `--long`（単一コード、`--list` と併用不可）は `--lang` に従って**原因**/**対処**を追記する。`--json` では `cause`/`fix` が追加される。現時点でカタログ内の**全59コード**が長文説明を持つ（件数は `vis explain --list` で動的に確認できる）。カタログ外のコードは使用法エラー（終了コード 2）である。これは**コードカタログ**であり、プログラム本体の診断を置き換えるものではない。
 - `--search <キーワード>` は、コードまたは5言語の説明文に対して59コードを（大文字小文字を区別せずに）絞り込む。一致がない場合は何も出力せず終了コード **0**（`--json` の場合は `{"codes":[]}` を返す）。`--lang all` と併用すると5ブロックに分割される。コード/`--list`/`--long` との併用は不可（終了コード 2）。
-- プログラム診断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）は `MsgId` 構造テンプレート45種 + Tier-1 カタログ625種について `--lang`/`VIS_LANG`/`[diagnostics] lang` を参照済みであり、未対応または引数欠落時は非ベトナム語ではコード短文へフォールバックする（`vi` は元の文を保持）。`vis fmt` は `MsgId` 未対応のためコード短文のみを使う（ST-1220）。適用範囲の詳細は [`chan-doan-da-ngu.md`](../chan-doan-da-ngu.md) を参照されたい。
+- プログラム診断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）は `MsgId` 構造テンプレート45種 + Tier-1 カタログ625種について `--lang`/`VIS_LANG`/`[diagnostics] lang` を参照済みであり、未対応または引数欠落時は非ベトナム語ではコード短文へフォールバックする（`vi` は元の文を保持）。`vis fmt` は `MsgId` 未対応のためコード短文のみを使う（ST-1220）。適用範囲の詳細は [`chan-doan-da-ngu.md`](../vi/chan-doan-da-ngu.md) を参照されたい。
 
 ## 11. 最小 CI 例
 
@@ -305,6 +305,6 @@ GitHub Actions では `install.sh`/`install.ps1`（[`getting-started.md`](gettin
 ## 12. クイックリファレンス
 
 - 完全な CLI 仕様: [`SPEC.md`](../SPEC.md) §9（単一ファイル束ね: §9.2b）。
-- 複数ファイルの `.visb` への束ね: [`xu-ly-du-an.md`](../xu-ly-du-an.md) §8。
+- 複数ファイルの `.visb` への束ね: [`xu-ly-du-an.md`](../vi/xu-ly-du-an.md) §8。
 - インストール/visup: [`VISUP.md`](../VISUP.md)。
 - 終了コード/ABI 契約: [`COMPATIBILITY.md`](../COMPATIBILITY.md)。

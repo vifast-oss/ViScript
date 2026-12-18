@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript 시작 안내서
 
-[Tiếng Việt](../vi/getting-started.md) · [English](../getting-started.md) · [日本語](../ja/getting-started.md) · [简体中文](../zh/getting-started.md) · **한국어**
+[Tiếng Việt](../vi/getting-started.md) · [English](../en/getting-started.md) · [日本語](../ja/getting-started.md) · [简体中文](../zh/getting-started.md) · **한국어**
 
 ## 1. 목적 및 범위
 
@@ -137,7 +137,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 - **`"..."` 문자열 내부의 JSON:** `{` 문자는 보간(interpolation)의 시작으로, `:`는 형식 지정자(format spec)로 해석될 수 있습니다. 따라서 `"{\"a\":1}"` 표현식은 `VS0412`를 유발할 수 있습니다. 원시 문자열 `r"""{"a":1}"""` 또는 중괄호 이스케이프 `"{{\"a\":1}}"` 사용을 권장합니다.
 - **실수(`float`) 비교:** `0.1 + 0.2 == 0.3`의 결과는 `false`입니다. 오차 허용 비교(`math.abs(a - b) < 1e-6`)를 사용하십시오. `NaN == NaN` 역시 `false`입니다.
 - **정수(`int`) 오버플로:** `vis check`는 통과하더라도 실행 시 오버플로가 `VS0507` 트랩(종료 코드 `101`)을 발생시킬 수 있습니다. 연산 전에 범위를 점검해야 합니다.
-- **`int | str` 형태의 유니언 타입 미지원:** `enum`/`dyn Trait`를 사용하거나 함수를 분리하십시오([`../han-che-ngon-ngu.md`](../han-che-ngon-ngu.md) 참조).
+- **`int | str` 형태의 유니언 타입 미지원:** `enum`/`dyn Trait`를 사용하거나 함수를 분리하십시오([`../han-che-ngon-ngu.md`](../vi/han-che-ngon-ngu.md) 참조).
 - **`for` 순회의 범위:** `list`/`set`/`map`/`str`/`range`/`stream`(및 tuple)만 순회할 수 있습니다. `for i in n` 형태는 `VS0412`를 보고하므로 `for i in 0..n:`을 사용하십시오.
 - **macOS:** 3.1절/3.2절의 참고 사항을 참조하십시오.
 
@@ -146,12 +146,12 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 - 실행 가능한 예제: [`../../web/server/static/content/examples/`](../../web/server/static/content/examples/) (과제별 목차: [`../../web/server/static/content/examples/README.md`](../../web/server/static/content/examples/README.md)).
 - 표준 라이브러리 개요: [`stdlib-overview.md`](stdlib-overview.md).
 - CLI 명령 참조: [`cli.md`](cli.md).
-- 오류 처리: [`../xu-ly-loi.md`](../xu-ly-loi.md).
-- JSON 처리: [`../xu-ly-json.md`](../xu-ly-json.md).
-- 파일 및 경로 처리: [`../xu-ly-tep.md`](../xu-ly-tep.md).
-- 수준별 학습 경로: [`../xu-ly-lo-trinh.md`](../xu-ly-lo-trinh.md).
-- 엔드 투 엔드 샘플 프로젝트(CLI CSV→JSON): [`../xu-ly-du-an-mau.md`](../xu-ly-du-an-mau.md).
-- 오류 코드 조회: [`../xu-ly-loi-thuong-gap.md`](../xu-ly-loi-thuong-gap.md).
-- 치트 시트: [`../xu-ly-cheat-sheet.md`](../xu-ly-cheat-sheet.md).
+- 오류 처리: [`../xu-ly-loi.md`](../vi/xu-ly-loi.md).
+- JSON 처리: [`../xu-ly-json.md`](../vi/xu-ly-json.md).
+- 파일 및 경로 처리: [`../xu-ly-tep.md`](../vi/xu-ly-tep.md).
+- 수준별 학습 경로: [`../xu-ly-lo-trinh.md`](../vi/xu-ly-lo-trinh.md).
+- 엔드 투 엔드 샘플 프로젝트(CLI CSV→JSON): [`../xu-ly-du-an-mau.md`](../vi/xu-ly-du-an-mau.md).
+- 오류 코드 조회: [`../xu-ly-loi-thuong-gap.md`](../vi/xu-ly-loi-thuong-gap.md).
+- 치트 시트: [`../xu-ly-cheat-sheet.md`](../vi/xu-ly-cheat-sheet.md).
 
 HTTP, SQLite, 정규식, 비동기, 보안, Python/JS/Rust에서의 전환 등 기타 주제별 안내서는 [`README.md`](README.md) 목차에 정리되어 있습니다.

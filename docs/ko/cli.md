@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # `vis` CLI 사용 안내서
 
-[Tiếng Việt](../vi/cli.md) | [English](../cli.md) | [日本語](../ja/cli.md) | [简体中文](../zh/cli.md) | **한국어**
+[Tiếng Việt](../vi/cli.md) | [English](../en/cli.md) | [日本語](../ja/cli.md) | [简体中文](../zh/cli.md) | **한국어**
 
-본 문서는 자주 사용하는 `vis` 명령을 실제 작업 흐름에 맞추어 설명하는 실무 안내서입니다. 프로젝트 구조(모듈, `test/sem`, 패키지, CI)에 대해서는 [`../xu-ly-du-an.md`](../xu-ly-du-an.md)를 참조하십시오. 규범적이고 완전한 명세는 [`../SPEC.md`](../SPEC.md) §9에 있으며, 본 문서는 예제와 CI 운용 요령을 중심으로 구성합니다.
+본 문서는 자주 사용하는 `vis` 명령을 실제 작업 흐름에 맞추어 설명하는 실무 안내서입니다. 프로젝트 구조(모듈, `test/sem`, 패키지, CI)에 대해서는 [`../xu-ly-du-an.md`](../vi/xu-ly-du-an.md)를 참조하십시오. 규범적이고 완전한 명세는 [`../SPEC.md`](../SPEC.md) §9에 있으며, 본 문서는 예제와 CI 운용 요령을 중심으로 구성합니다.
 
 ## 0. 빠른 시작
 
@@ -323,7 +323,7 @@ vis explain --list --json
 - `--lang all`을 단일 코드에 적용하면 5줄을 출력하고, `--list`와 함께 사용하면 `# vi`/`# en`/`# ja`/`# zh`/`# ko` 다섯 블록으로 나눕니다. `--json`은 `all`을 지원하지 않습니다(단일 행 기계 판독 계약 유지).
 - `--long`(단일 코드 대상, `--list`와 병용 불가)은 선택된 언어로 **원인**/**해결 방법**을 추가 출력합니다. `--json`에서는 `cause`/`fix` 필드가 추가됩니다. 현재 코드북의 59개 코드 전체에 장문 설명이 제공됩니다(`vis explain --list` 기준의 동적 개수). 코드북에 없는 코드는 사용 오류이며 종료 코드 2를 반환합니다.
 - `--search <키워드>`는 59개 코드를 **코드 또는 설명 문장** 기준으로 5개 언어 전체에서 대소문자 구분 없이 검색합니다. 일치 항목이 없으면 아무것도 출력하지 않고 종료 코드 **0**을 반환합니다(`--json`의 경우 `{"codes":[]}`). `--lang all`과 함께 사용하면 다섯 블록으로 나뉩니다. 코드/`--list`/`--long`과는 함께 사용할 수 없습니다(종료 코드 2).
-- 프로그램 진단(`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`)은 구조 `MsgId` 45종 + Tier-1 카탈로그 625종에 대해 `--lang`/`VIS_LANG`/`[diagnostics] lang`을 따릅니다. `vis fmt`는 `MsgId`가 없어 코드북의 짧은 문장만 사용합니다(ST-1220). 템플릿/인수가 없으면 비베트남어에서는 코드북의 짧은 문장으로 폴백하고 `vi`는 원문을 유지합니다. 적용 범위는 [`../chan-doan-da-ngu.md`](../chan-doan-da-ngu.md)를 참조하십시오.
+- 프로그램 진단(`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`)은 구조 `MsgId` 45종 + Tier-1 카탈로그 625종에 대해 `--lang`/`VIS_LANG`/`[diagnostics] lang`을 따릅니다. `vis fmt`는 `MsgId`가 없어 코드북의 짧은 문장만 사용합니다(ST-1220). 템플릿/인수가 없으면 비베트남어에서는 코드북의 짧은 문장으로 폴백하고 `vi`는 원문을 유지합니다. 적용 범위는 [`../chan-doan-da-ngu.md`](../vi/chan-doan-da-ngu.md)를 참조하십시오.
 
 ## 11. 종료 코드
 
@@ -353,6 +353,6 @@ GitHub Actions에서는 `install.sh`/`install.ps1`로 `vis`를 설치한 뒤(설
 ## 13. 빠른 참조
 
 - 규범적 CLI 명세: [`../SPEC.md`](../SPEC.md) §9 (단일 파일 번들: §9.2b)
-- 여러 파일을 `.visb`로 묶기: [`../xu-ly-du-an.md`](../xu-ly-du-an.md) §8
+- 여러 파일을 `.visb`로 묶기: [`../xu-ly-du-an.md`](../vi/xu-ly-du-an.md) §8
 - 설치/`visup`: [`../VISUP.md`](../VISUP.md)
 - 종료 코드/ABI 호환성 계약: [`../COMPATIBILITY.md`](../COMPATIBILITY.md)

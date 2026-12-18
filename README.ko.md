@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  🇻🇳 <a href="README.vi.md">Tiếng Việt</a> · 🇬🇧 <a href="README.md">English</a> · 🇯🇵 <a href="README.ja.md">日本語</a> · 🇨🇳 <a href="README.zh.md">简体中文</a> · 🇰🇷 <strong>한국어</strong>
+  🇻🇳 <a href="README.md">Tiếng Việt</a> · 🇬🇧 <a href="README.en.md">English</a> · 🇯🇵 <a href="README.ja.md">日本語</a> · 🇨🇳 <a href="README.zh.md">简体中文</a> · 🇰🇷 <strong>한국어</strong>
 </p>
 
 # ViScript
@@ -479,7 +479,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 461`, 29개 모듈, `v0.11.0`)** — `vis doc --std` 또는 [`docs/thu-vien-chuan.md`](docs/thu-vien-chuan.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 461`, 29개 모듈, `v0.11.0`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|

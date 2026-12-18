@@ -1,129 +1,126 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# ViScript documentation
+# Mục lục tài liệu ViScript
 
-**English (primary)** · [Tiếng Việt](vi/README.md) · [日本語](ja/README.md) · [简体中文](zh/README.md) · [한국어](ko/README.md)
+**Tiếng Việt (chuẩn)** · [English](en/README.md) · [日本語](ja/README.md) · [简体中文](zh/README.md) · [한국어](ko/README.md)
 
-> **Language policy (0.11.0)**: English is the primary public documentation language. The English core set lives at the root of `docs/`; maintained translations live in `docs/vi/`, `docs/ja/`, `docs/zh/`, and `docs/ko/`. The Vietnamese long-form guides remain available under their existing file names as legacy references until translated.
+- Phiên bản tài liệu hiện hành: `v0.11.0` (2026-12-18).
+- **Chiến lược ngôn ngữ (0.11.0)**: tiếng Việt là ngôn ngữ gốc/chuẩn của tài liệu và mã nguồn nội bộ; tiếng Anh có bản dịch lõi tại `docs/en/`; tiếng Nhật, Trung, Hàn được duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`. Tài liệu lịch sử nằm trong `docs/archive/`.
 
-- Current documented release: `v0.11.0` (2026-12-18).
+## 1. Phạm vi
 
-## 1. Scope
+Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. Các liên kết dưới đây được phân nhóm theo mục đích sử dụng: khởi đầu, đặc tả/ngữ nghĩa, tham chiếu CLI/thư viện chuẩn, hướng dẫn thực hành, chuyển ngữ từ ngôn ngữ khác, và tài liệu vận hành/kỹ thuật.
 
-This directory is the canonical index of ViScript documentation. Links are grouped by purpose: getting started, language reference, standard library and task guides, end-to-end tutorials, migration guides, and operational/technical notes. When documents conflict, follow the order: code + tests → `SPEC-lex.md`/`SPEC.md` → `agent/DECISIONS.md` and the compatibility contract → guides.
+## 2. Khởi đầu và tham chiếu nhanh
 
-## 2. Getting started and quick reference
-
-| Document | Contents |
+| Tài liệu | Nội dung |
 |---|---|
-| [`getting-started.md`](getting-started.md) | Installation, first program, CLI conventions and known limitations. |
-| [`cli.md`](cli.md) | CLI manual: commands, flags, exit codes, CI recipes. |
-| [`tour.md`](tour.md) | Guided language tour with runnable snippets. |
-| [`stdlib-overview.md`](stdlib-overview.md) | Standard library module map (`461` functions / `29` modules). |
-| [`faq.md`](faq.md) | Frequently asked questions (`size`/`kib`, `float`, `//`/`%`, indexing, `check` vs traps, `main -> Result`, multilingual diagnostics). |
-| [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md) | Quick syntax and runnable-snippet reference. |
-| [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md) | Five-level learning path with exercises and self-check criteria. |
+| [`getting-started.md`](vi/getting-started.md) | Hướng dẫn khởi đầu: cài đặt, chạy chương trình đầu tiên, quy ước CLI. |
+| [`cli.md`](vi/cli.md) | Sổ tay CLI: lệnh, cờ, mã thoát, mẫu sử dụng trong CI. |
+| [`faq.md`](vi/faq.md) | Câu hỏi thường gặp: `size`/`kib`, `float`, `//`/`%`, chỉ mục chuỗi, `check` và trap runtime, `main -> Result`, đa ngữ. |
+| [`xu-ly-cheat-sheet.md`](vi/xu-ly-cheat-sheet.md) | Bảng tra cứu nhanh cú pháp và mẫu chạy được. |
+| [`xu-ly-lo-trinh.md`](vi/xu-ly-lo-trinh.md) | Lộ trình học 5 cấp, kèm bài tập và tiêu chí tự kiểm tra. |
 
-## 3. Specification, compatibility and design
+## 3. Đặc tả, tương thích và thiết kế
 
-| Document | Contents |
+| Tài liệu | Nội dung |
 |---|---|
-| [`SPEC-lex.md`](SPEC-lex.md) | Lexical specification: tokens, literals, escapes, interpolation, `VS01xx` codes. |
-| [`SPEC.md`](SPEC.md) | Normative language specification: syntax, types, capabilities, CLI, plugin ABI, platforms. |
-| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Public stability and compatibility contract for `v0.11.0` (SemVer `0.x`). |
-| [`nang-cap-0.10-len-0.11.md`](nang-cap-0.10-len-0.11.md) | Upgrade guide from 0.11.x to 0.11.0 (English-first docs/web, redundant component cleanup; no API break). |
-| [`nang-cap-0.9-len-0.10.md`](nang-cap-0.9-len-0.10.md) | Upgrade guide 0.9.x → 0.11.0 (historical). |
-| [`nang-cap-0.8-len-0.9.md`](nang-cap-0.8-len-0.9.md) | Upgrade guide 0.8.x → 0.9.0 (historical). |
-| [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md) | Upgrade guide 0.7.x → 0.8.0 (historical). |
-| [`VISUP.md`](VISUP.md) | `visup` guide: installation, channels/toolchains, verification, updates. |
-| [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Language design document (historical/reference). |
-| [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) | Multilingual diagnostics: `explain`/diagnostic scope and localization conventions. |
-| [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md) | Current language limitations and workarounds. |
-| [`phuong-thuc-loi.md`](phuong-thuc-loi.md) | Core methods of list/str/map/set/stream/chan/Span/Error. |
-| [`adr/`](adr/) | Architecture decision records (ADRs). |
+| [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
+| [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.11.0` (SemVer `0.x`). |
+| [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md) | Hướng dẫn nâng cấp từ 0.10.x lên 0.11.0 (dọn tài liệu ưu tiên tiếng Việt, tối ưu kiến trúc web, giữ 5 ngữ; không đổi API). |
+| [`nang-cap-0.9-len-0.10.md`](archive/upgrades/nang-cap-0.9-len-0.10.md) | Hướng dẫn nâng cấp từ 0.9.x lên 0.10.0 (lịch sử). |
+| [`nang-cap-0.8-len-0.9.md`](archive/upgrades/nang-cap-0.8-len-0.9.md) | Hướng dẫn nâng cấp từ 0.8.x lên 0.9.0 (lịch sử). |
+| [`nang-cap-0.7-len-0.8.md`](archive/upgrades/nang-cap-0.7-len-0.8.md) | Hướng dẫn nâng cấp từ 0.7.x lên 0.8.0 (lịch sử). |
+| [`VISUP.md`](VISUP.md) | Hướng dẫn `visup`: cài đặt, kênh/toolchain, xác thực, cập nhật. |
+| [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Tài liệu thiết kế ngôn ngữ (tham chiếu lịch sử/định hướng). |
+| [`chan-doan-da-ngu.md`](vi/chan-doan-da-ngu.md) | Chẩn đoán đa ngữ: phạm vi `explain`/diagnostic và quy ước bản địa hoá. |
+| [`han-che-ngon-ngu.md`](vi/han-che-ngon-ngu.md) | Các hạn chế hiện hành và cách diễn đạt thay thế. |
+| [`phuong-thuc-loi.md`](vi/phuong-thuc-loi.md) | Phương thức lõi của list/str/map/set/stream/chan/Span/Error. |
+| [`adr/`](adr/) | Hồ sơ quyết định kiến trúc (ADR). |
 
-## 4. Standard library and task guides
+## 4. Thư viện chuẩn và hướng dẫn theo tác vụ
 
-| Document | Contents |
+| Tài liệu | Nội dung |
 |---|---|
-| [`thu-vien-chuan.md`](thu-vien-chuan.md) | Standard library overview: 29 modules (461 functions, `v0.11.0`) grouped by task. |
-| [`xu-ly-json.md`](xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
-| [`xu-ly-csv.md`](xu-ly-csv.md) | CSV: parse/encode, header/record, column selection, aggregation, schema writes. |
-| [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md) | UTC time: parse/format, duration, monotonic time. |
-| [`xu-ly-chuoi.md`](xu-ly-chuoi.md) | Unicode strings: scalar/byte operations, slicing, search/replace, parsing, formatting. |
-| [`xu-ly-loi.md`](xu-ly-loi.md) | Error handling: `Option`/`Result`, `?`, `??`/`?.`, traps and `Err`. |
-| [`xu-ly-tep.md`](xu-ly-tep.md) | Files/paths: `path.*`, text/binary I/O, JSON/bytes, filesystem operations, `cap`. |
-| [`xu-ly-http.md`](xu-ly-http.md) | HTTP client/server: requests/responses, timeouts, capability access. |
-| [`xu-ly-sqlite.md`](xu-ly-sqlite.md) | SQLite: parameterized queries, transactions, RowSet/SqlValue. |
-| [`xu-ly-regex.md`](xu-ly-regex.md) | Regex: find/groups/replace/split, inline flags, limits. |
-| [`xu-ly-rand-va-bam.md`](xu-ly-rand-va-bam.md) | Randomness and hashing/crypto: PRNG/CSPRNG, SHA/HMAC, base64. |
-| [`xu-ly-cli-va-moi-truong.md`](xu-ly-cli-va-moi-truong.md) | CLI/environment: `argv`, `args`, `env`, `io`, `proc`. |
-| [`xu-ly-so-va-tien.md`](xu-ly-so-va-tien.md) | Numbers and money: `int/float/size/percent`, rounding, parsing. |
-| [`xu-ly-danh-sach.md`](xu-ly-danh-sach.md) | `list`: transforms, filters, sorting, grouping, COW. |
-| [`xu-ly-map-va-set.md`](xu-ly-map-va-set.md) | `map`/`set`: operations, insertion order, set algebra. |
-| [`xu-ly-kieu-va-match.md`](xu-ly-kieu-va-match.md) | Data types, `match`, `Option`/`Result`, `derives`. |
-| [`xu-ly-ham.md`](xu-ly-ham.md) | Functions/closures, default/named/variadic parameters, HOF, pipe. |
-| [`xu-ly-vong-lap.md`](xu-ly-vong-lap.md) | Loops (`for/while/loop`), `break/continue`, snapshots. |
-| [`xu-ly-generic.md`](xu-ly-generic.md) | Generics: generic functions/types, bounds and conventions. |
-| [`xu-ly-trait.md`](xu-ly-trait.md) | Traits, `impl`, `dyn Trait`. |
-| [`xu-ly-bat-dong-bo.md`](xu-ly-bat-dong-bo.md) | Async: `async/await`, `spawn`, channels, streams. |
-| [`xu-ly-cau-hinh.md`](xu-ly-cau-hinh.md) | Configuration: TOML/INI/dotenv, merging and source precedence. |
-| [`xu-ly-url-va-tcp.md`](xu-ly-url-va-tcp.md) | URL/query and TCP (loopback/client/server with capabilities). |
-| [`xu-ly-unicode.md`](xu-ly-unicode.md) | Unicode and Vietnamese: bytes/scalars/graphemes, normalization. |
-| [`xu-ly-bytes-va-ma-hoa.md`](xu-ly-bytes-va-ma-hoa.md) | Bytes and encodings: hex/base64/bytes/endianness. |
-| [`xu-ly-bao-mat.md`](xu-ly-bao-mat.md) | Application security: `cap`, paths, SQL, secrets, TLS. |
-| [`xu-ly-du-lieu-lon.md`](xu-ly-du-lieu-lon.md) | Large data: lines/chunks/streaming/transactions. |
-| [`xu-ly-du-an.md`](xu-ly-du-an.md) | Project layout: modules, tests, `vis.toml`, packages. |
-| [`xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md) | End-to-end sample project (CSV → JSON CLI). |
-| [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md) | Testing: `test fn`, fixtures, CI. |
-| [`xu-ly-hieu-nang.md`](xu-ly-hieu-nang.md) | Performance: cost traps, measurement, careful optimization. |
-| [`xu-ly-cong-thuc.md`](xu-ly-cong-thuc.md) | Cookbook of short recipes by task. |
+| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 29 module thư viện chuẩn (461 hàm, `v0.11.0`) theo nhóm tác vụ. |
+| [`xu-ly-json.md`](vi/xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
+| [`xu-ly-csv.md`](vi/xu-ly-csv.md) | CSV: parse/encode, header/record, chọn cột, tổng hợp, ghi theo schema. |
+| [`xu-ly-thoi-gian.md`](vi/xu-ly-thoi-gian.md) | Thời gian UTC: parse/format, duration, monotonic. |
+| [`xu-ly-chuoi.md`](vi/xu-ly-chuoi.md) | Chuỗi Unicode: scalar/byte, cắt, tìm/thay, parse, định dạng. |
+| [`xu-ly-loi.md`](vi/xu-ly-loi.md) | Xử lý lỗi: `Option`/`Result`, `?`, `??`/`?.`, trap và `Err`. |
+| [`xu-ly-tep.md`](vi/xu-ly-tep.md) | Tệp/đường dẫn: `path.*`, đọc/ghi, JSON/bytes, thao tác hệ tệp, `cap`. |
+| [`xu-ly-http.md`](vi/xu-ly-http.md) | HTTP client/server: request/response, timeout, quyền truy cập. |
+| [`xu-ly-sqlite.md`](vi/xu-ly-sqlite.md) | SQLite: truy vấn tham số hoá, transaction, RowSet/SqlValue. |
+| [`xu-ly-regex.md`](vi/xu-ly-regex.md) | Regex: tìm/nhóm/thay thế/tách, cờ inline, giới hạn. |
+| [`xu-ly-rand-va-bam.md`](vi/xu-ly-rand-va-bam.md) | Ngẫu nhiên và băm/mã hoá: PRNG/CSPRNG, SHA/HMAC, base64. |
+| [`xu-ly-cli-va-moi-truong.md`](vi/xu-ly-cli-va-moi-truong.md) | CLI/môi trường: `argv`, `args`, `env`, `io`, `proc`. |
+| [`xu-ly-so-va-tien.md`](vi/xu-ly-so-va-tien.md) | Số và biểu diễn tiền: `int/float/size/percent`, làm tròn, parse. |
+| [`xu-ly-danh-sach.md`](vi/xu-ly-danh-sach.md) | `list`: biến đổi, lọc, sắp xếp, gom nhóm, COW. |
+| [`xu-ly-map-va-set.md`](vi/xu-ly-map-va-set.md) | `map`/`set`: thao tác, thứ tự chèn, toán tử tập hợp. |
+| [`xu-ly-kieu-va-match.md`](vi/xu-ly-kieu-va-match.md) | Kiểu dữ liệu, `match`, `Option`/`Result`, `derives`. |
+| [`xu-ly-ham.md`](vi/xu-ly-ham.md) | Hàm/closure, tham số mặc định/named/variadic, HOF, pipe. |
+| [`xu-ly-vong-lap.md`](vi/xu-ly-vong-lap.md) | Vòng lặp `for/while/loop`, `break/continue`, snapshot. |
+| [`xu-ly-generic.md`](vi/xu-ly-generic.md) | Generic: hàm/kiểu generic, giới hạn và quy ước. |
+| [`xu-ly-trait.md`](vi/xu-ly-trait.md) | Trait/impl/`dyn Trait`. |
+| [`xu-ly-bat-dong-bo.md`](vi/xu-ly-bat-dong-bo.md) | Bất đồng bộ: `async/await`, `spawn`, channel, stream. |
+| [`xu-ly-cau-hinh.md`](vi/xu-ly-cau-hinh.md) | Cấu hình: TOML/INI/dotenv, hợp nhất và ưu tiên nguồn. |
+| [`xu-ly-url-va-tcp.md`](vi/xu-ly-url-va-tcp.md) | URL/query và TCP (loopback/client/server theo quyền). |
+| [`xu-ly-unicode.md`](vi/xu-ly-unicode.md) | Unicode và tiếng Việt: byte/scalar/grapheme, chuẩn hoá. |
+| [`xu-ly-bytes-va-ma-hoa.md`](vi/xu-ly-bytes-va-ma-hoa.md) | Bytes và mã hoá: hex/base64/bytes/endian. |
+| [`xu-ly-bao-mat.md`](vi/xu-ly-bao-mat.md) | Bảo mật ứng dụng: `cap`, đường dẫn, SQL, secret, TLS. |
+| [`xu-ly-du-lieu-lon.md`](vi/xu-ly-du-lieu-lon.md) | Xử lý dữ liệu lớn: dòng/chunk/stream/transaction. |
+| [`xu-ly-du-an.md`](vi/xu-ly-du-an.md) | Tổ chức dự án: module, test, `vis.toml`, gói. |
+| [`xu-ly-du-an-mau.md`](vi/xu-ly-du-an-mau.md) | Dự án mẫu end-to-end (CSV→JSON CLI). |
+| [`xu-ly-kiem-thu.md`](vi/xu-ly-kiem-thu.md) | Kiểm thử: `test fn`, fixture, CI. |
+| [`xu-ly-hieu-nang.md`](vi/xu-ly-hieu-nang.md) | Hiệu năng: bẫy chi phí, đo lường, tối ưu thận trọng. |
+| [`xu-ly-cong-thuc.md`](vi/xu-ly-cong-thuc.md) | Cookbook công thức ngắn theo tác vụ. |
 
-## 5. End-to-end tutorials
+## 5. Hướng dẫn đầu-cuối (end-to-end)
 
-| Document | Contents |
+| Tài liệu | Nội dung |
 |---|---|
-| [`huong-dan-cli-todo.md`](huong-dan-cli-todo.md) | Task manager CLI (JSON, `proc.exit`, shell tests). |
-| [`huong-dan-etl.md`](huong-dan-etl.md) | ETL CSV → JSON. |
-| [`huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md) | CSV import into SQLite (upsert, transaction). |
-| [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md) | Versioned SQLite migrations. |
-| [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md) | JSON API + SQLite CRUD. |
-| [`huong-dan-api-validate.md`](huong-dan-api-validate.md) | Request JSON validation for APIs. |
-| [`huong-dan-http-router.md`](huong-dan-http-router.md) | Multi-route HTTP router/middleware. |
-| [`huong-dan-http-cache.md`](huong-dan-http-cache.md) | HTTP cache (`ETag`, `304`). |
-| [`huong-dan-webhook.md`](huong-dan-webhook.md) | End-to-end JSON webhook. |
-| [`huong-dan-webhook-hmac.md`](huong-dan-webhook-hmac.md) | HMAC-SHA256 webhook authentication. |
-| [`huong-dan-webhook-idempotency.md`](huong-dan-webhook-idempotency.md) | Idempotent webhooks with SQLite. |
-| [`huong-dan-log-cau-truc.md`](huong-dan-log-cau-truc.md) | Structured logging (JSON/text, context fields). |
-| [`huong-dan-chay-dinh-ky.md`](huong-dan-chay-dinh-ky.md) | Safe periodic jobs. |
-| [`huong-dan-phan-trang-api.md`](huong-dan-phan-trang-api.md) | Paginated API calls (cursor/next). |
+| [`huong-dan-cli-todo.md`](vi/huong-dan-cli-todo.md) | CLI quản lý việc (JSON, `proc.exit`, kiểm thử shell). |
+| [`huong-dan-etl.md`](vi/huong-dan-etl.md) | ETL CSV → JSON. |
+| [`huong-dan-csv-sqlite.md`](vi/huong-dan-csv-sqlite.md) | Nhập CSV vào SQLite (upsert, transaction). |
+| [`huong-dan-sqlite-migration.md`](vi/huong-dan-sqlite-migration.md) | Migration SQLite theo phiên bản. |
+| [`huong-dan-api-sqlite.md`](vi/huong-dan-api-sqlite.md) | API JSON + SQLite CRUD. |
+| [`huong-dan-api-validate.md`](vi/huong-dan-api-validate.md) | Validate JSON đầu vào cho API. |
+| [`huong-dan-http-router.md`](vi/huong-dan-http-router.md) | HTTP router nhiều tuyến/middleware. |
+| [`huong-dan-http-cache.md`](vi/huong-dan-http-cache.md) | HTTP cache (`ETag`, `304`). |
+| [`huong-dan-webhook.md`](vi/huong-dan-webhook.md) | Webhook JSON đầu-cuối. |
+| [`huong-dan-webhook-hmac.md`](vi/huong-dan-webhook-hmac.md) | Xác thực webhook bằng HMAC-SHA256. |
+| [`huong-dan-webhook-idempotency.md`](vi/huong-dan-webhook-idempotency.md) | Webhook idempotent với SQLite. |
+| [`huong-dan-log-cau-truc.md`](vi/huong-dan-log-cau-truc.md) | Log có cấu trúc (JSON/text, trường ngữ cảnh). |
+| [`huong-dan-chay-dinh-ky.md`](vi/huong-dan-chay-dinh-ky.md) | Chạy việc định kỳ an toàn. |
+| [`huong-dan-phan-trang-api.md`](vi/huong-dan-phan-trang-api.md) | Gọi API phân trang (cursor/next). |
 
-## 6. Coming from other languages
+## 6. Chuyển ngữ từ ngôn ngữ khác
 
-| Document | Contents |
+| Tài liệu | Nội dung |
 |---|---|
-| [`xu-ly-tu-python.md`](xu-ly-tu-python.md) | Python → ViScript. |
-| [`xu-ly-tu-javascript.md`](xu-ly-tu-javascript.md) | JavaScript/TypeScript → ViScript. |
-| [`xu-ly-tu-rust.md`](xu-ly-tu-rust.md) | Rust → ViScript. |
-| [`xu-ly-tu-java.md`](xu-ly-tu-java.md) | Java → ViScript. |
-| [`xu-ly-tu-go.md`](xu-ly-tu-go.md) | Go → ViScript. |
-| [`xu-ly-tu-c.md`](xu-ly-tu-c.md) | C/C++ → ViScript. |
-| [`xu-ly-tu-kotlin.md`](xu-ly-tu-kotlin.md) | Kotlin → ViScript. |
-| [`xu-ly-tu-csharp.md`](xu-ly-tu-csharp.md) | C# → ViScript. |
-| [`xu-ly-tu-swift.md`](xu-ly-tu-swift.md) | Swift → ViScript. |
+| [`xu-ly-tu-python.md`](vi/xu-ly-tu-python.md) | Python → ViScript. |
+| [`xu-ly-tu-javascript.md`](vi/xu-ly-tu-javascript.md) | JavaScript/TypeScript → ViScript. |
+| [`xu-ly-tu-rust.md`](vi/xu-ly-tu-rust.md) | Rust → ViScript. |
+| [`xu-ly-tu-java.md`](vi/xu-ly-tu-java.md) | Java → ViScript. |
+| [`xu-ly-tu-go.md`](vi/xu-ly-tu-go.md) | Go → ViScript. |
+| [`xu-ly-tu-c.md`](vi/xu-ly-tu-c.md) | C/C++ → ViScript. |
+| [`xu-ly-tu-kotlin.md`](vi/xu-ly-tu-kotlin.md) | Kotlin → ViScript. |
+| [`xu-ly-tu-csharp.md`](vi/xu-ly-tu-csharp.md) | C# → ViScript. |
+| [`xu-ly-tu-swift.md`](vi/xu-ly-tu-swift.md) | Swift → ViScript. |
 
-## 7. Debugging, benchmarks and operations
+## 7. Gỡ lỗi, benchmark và vận hành
 
-| Document | Contents |
+| Tài liệu | Nội dung |
 |---|---|
-| [`xu-ly-loi-thuong-gap.md`](xu-ly-loi-thuong-gap.md) | Error lookup by `VSxxxx` code and resolution. |
-| [`go-loi-viscript.md`](go-loi-viscript.md) | Systematic debugging workflow. |
-| [`BENCHMARKS.md`](BENCHMARKS.md) | Benchmark results (read the measurement conditions). |
-| [`phat-hanh-v0.5.0.md`](phat-hanh-v0.5.0.md) | Historical v0.5.0 release runbook (process reference). |
-| [`hoc-tap/README.md`](hoc-tap/README.md) | Example-driven study notes (supplementary, not a replacement for SPEC). |
-| [`launch/BAI-DANG-FACEBOOK.md`](launch/BAI-DANG-FACEBOOK.md) | Communications draft (not normative technical documentation). |
+| [`xu-ly-loi-thuong-gap.md`](vi/xu-ly-loi-thuong-gap.md) | Tra cứu lỗi theo mã `VSxxxx` và cách xử lý. |
+| [`go-loi-viscript.md`](vi/go-loi-viscript.md) | Quy trình gỡ lỗi có hệ thống. |
+| [`BENCHMARKS.md`](BENCHMARKS.md) | Kết quả benchmark (cần đọc kèm điều kiện đo). |
+| [`phat-hanh-v0.5.0.md`](archive/phat-hanh-v0.5.0.md) | Runbook phát hành lịch sử v0.5.0 (tham chiếu quy trình). |
+| [`hoc-tap/README.md`](vi/hoc-tap/README.md) | Tài liệu học theo ví dụ (bổ trợ, không thay SPEC). |
+| [`launch/BAI-DANG-FACEBOOK.md`](archive/launch/BAI-DANG-FACEBOOK.md) | Bản nháp truyền thông (không phải tài liệu kỹ thuật chuẩn tắc). |
 
-## 8. Conventions and project documents
+## 8. Quy ước và tài liệu điều khiển
 
-- Every `vis` code block in the design docs must run (checked by `./vis-dev doc-examples`), except blocks listed in [`doc-examples-allow.txt`](doc-examples-allow.txt).
-- Project control documents (QUEUE, DECISIONS, reports) live in [`../agent/`](../agent/).
-- Conflicts are resolved in this order: code + tests → `SPEC-lex.md`/`SPEC.md` → `agent/DECISIONS.md` and compatibility docs → guides.
+- Mọi khối mã `vis` trong tài liệu thiết kế phải chạy được (kiểm bằng `./vis-dev doc-examples`), trừ các khối liệt kê trong [`doc-examples-allow.txt`](doc-examples-allow.txt).
+- Tài liệu điều khiển dự án (QUEUE, DECISIONS, báo cáo) nằm trong [`../agent/`](../agent/).
+- Khi có mâu thuẫn, ưu tiên theo thứ tự: mã + test → `SPEC-lex.md`/`SPEC.md` → `agent/DECISIONS.md` (và tài liệu tương thích) → tài liệu hướng dẫn.

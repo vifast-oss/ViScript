@@ -1,0 +1,30 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# ViScript documentation (English)
+
+[Tiếng Việt (canonical)](../README.md) · **English** · [日本語](../ja/README.md) · [简体中文](../zh/README.md) · [한국어](../ko/README.md)
+
+## Scope
+
+This is the English mirror of the ViScript documentation. Vietnamese is the canonical authoring language; English, Japanese, Chinese, and Korean core guides are maintained alongside it. Normative documents live at the root of `docs/`.
+
+## Recommended reading order
+
+| Step | Document | Purpose |
+|---|---|---|
+| 1 | [Getting started](getting-started.md) | Installation, first program, CLI exit codes and limitations. |
+| 2 | [Syntax tour](tour.md) | Core language concepts: types, `Option`/`Result`, `enum`/`match`, traits, concurrency. |
+| 3 | [CLI reference](cli.md) | Command surface, common flags, exit codes. |
+| 4 | [Standard library overview](stdlib-overview.md) | Standard library module map (`461` functions / `29` modules, `v0.11.0`). |
+
+## Normative references
+
+- Language specification: [`../SPEC.md`](../SPEC.md)
+- Lexical specification: [`../SPEC-lex.md`](../SPEC-lex.md)
+- Compatibility contract: [`../COMPATIBILITY.md`](../COMPATIBILITY.md)
+- Vietnamese documentation catalog: [`../README.md`](../README.md)
+
+## Notes
+
+- Current documented release: `v0.11.0` (2026-12-18; Vietnamese-first documentation, web architecture cleanup; `API-STD = 461/29` unchanged). See [`../vi/nang-cap-0.10-len-0.11.md`](../vi/nang-cap-0.10-len-0.11.md).
+- The [browser playground](https://viscript.vifast.org/en/playground) runs ViScript via WebAssembly without local installation.
+- Japanese, Chinese, and Korean mirrors live in `../ja/`, `../zh/`, and `../ko/`.

@@ -14,9 +14,9 @@
 - Cột Python/Rust/TS chỉ để **so cho quen mắt**, không phải cú pháp ViScript.
 - Bảng "Mức hiện thực VS2" ở cuối tài liệu thiết kế là nơi ghi chênh lệch thiết kế ↔ code.
 
-> Bản thực hành 5 phút (4 chương trình chạy được): [`docs/xu-ly-cheat-sheet.md`](docs/xu-ly-cheat-sheet.md).
+> Bản thực hành 5 phút (4 chương trình chạy được): [`docs/xu-ly-cheat-sheet.md`](docs/vi/xu-ly-cheat-sheet.md).
 >
-> Hướng dẫn chuyển ngôn ngữ: [Python](docs/xu-ly-tu-python.md) · [JavaScript/TypeScript](docs/xu-ly-tu-javascript.md) · [Rust](docs/xu-ly-tu-rust.md) · [Java](docs/xu-ly-tu-java.md) · [Go](docs/xu-ly-tu-go.md) · [C/C++](docs/xu-ly-tu-c.md) · [Kotlin](docs/xu-ly-tu-kotlin.md) · [C#](docs/xu-ly-tu-csharp.md) · [Swift](docs/xu-ly-tu-swift.md).
+> Hướng dẫn chuyển ngôn ngữ: [Python](docs/vi/xu-ly-tu-python.md) · [JavaScript/TypeScript](docs/vi/xu-ly-tu-javascript.md) · [Rust](docs/vi/xu-ly-tu-rust.md) · [Java](docs/vi/xu-ly-tu-java.md) · [Go](docs/vi/xu-ly-tu-go.md) · [C/C++](docs/vi/xu-ly-tu-c.md) · [Kotlin](docs/vi/xu-ly-tu-kotlin.md) · [C#](docs/vi/xu-ly-tu-csharp.md) · [Swift](docs/vi/xu-ly-tu-swift.md).
 
 **Chạy thử**
 
@@ -137,7 +137,7 @@ var while with`
 | `match s:`<br>`    Shape.Circle(r): ...` **[ĐÃ CÓ]** | `case Circle(r):` | `Shape::Circle(r) => ...` | `switch (s.kind)` | **Sóng 69 / ST-380b**: pattern enum viết được với **đường dẫn tiền tố** `Shape.Circle(r)` (5 ca parity interp↔VM); vẫn nhận `Circle(r)` không tiền tố |
 | `[first, ..rest]` ✔<br>`[first, ..]` ✔<br>`[..]` / `[..rest]` ✔ | `case [first, *rest]:` | `[first, ..]` | — | **VD-260**: rest-pattern list; `[first, ..]`/`[first, ..rest]` cần **≥ 1** phần tử, `[..]`/`[..rest]` khớp **mọi** list kể cả rỗng; `..` phải ở cuối (hậu tố `[.., z]` ⇒ `VS0201`); `rest` là bản sao; không phải list/thiếu phần tử ⇒ không khớp, không trap |
 | `_` | `case _:` | `_ =>` | `default:` | bắt buộc với kiểu vô hạn (`int`, `str`…) |
-| `if let Some(v) = x:`<br>`    print(v)` ✔ | `if (v := x) is not None:` | `if let Some(v) = x {` | `if (x != null)` | có `else:` ✔; **R3a**: với `Option`/`Result`, `if let`/`while let` phải dùng **pattern** (`Some(v)`/`Ok(v)`/`Err(e)`) — bind trần `if let v = x` bị chối + gợi ý; với kiểu thường, bind trần `if let v = x` được chấp nhận (tương đương `let`), xem [`docs/han-che-ngon-ngu.md`](docs/han-che-ngon-ngu.md) §7 |
+| `if let Some(v) = x:`<br>`    print(v)` ✔ | `if (v := x) is not None:` | `if let Some(v) = x {` | `if (x != null)` | có `else:` ✔; **R3a**: với `Option`/`Result`, `if let`/`while let` phải dùng **pattern** (`Some(v)`/`Ok(v)`/`Err(e)`) — bind trần `if let v = x` bị chối + gợi ý; với kiểu thường, bind trần `if let v = x` được chấp nhận (tương đương `let`), xem [`docs/han-che-ngon-ngu.md`](docs/vi/han-che-ngon-ngu.md) §7 |
 | `while let Some(v) = x:`<br>`    print(v)` ✔ | `while (v := next_it()) is not None:` | `while let Some(v) = iter.next() {` | `while (v = iter.next()) != null` | **R18b**: cấu trúc `while let` nhận **pattern** (`Some(v)`/`Ok(v)`/…); pattern không khớp ⇒ **thoát vòng**, không panic; codegen dùng `HCond::Let` chung với `if let` |
 
 
@@ -340,7 +340,7 @@ Method trên giá trị (không cần `use`):
   - `Chan[T]` trả một giá trị `<kênh>` duy nhất (`c.send`/`c.recv`/`c.close`); `chan[T](0)` hỗ trợ **rendezvous** + wait-set drain mặc định; `spawn f(args)`, `spawn obj.m(args)` và `spawn <closure>` (kể cả lambda inline) chạy trên bộ lập lịch M:N `StealPool` (`--workers N` / `VIS_WORKERS`), hai engine interp ≡ VM nhất quán.
   - `dyn Trait` / `list[dyn Trait]`, `set[T]` (`set{...}`), và `stream[T]` kéo lười đều **đã có**; từ khoá cũ `newtype`/`alias` báo `VS0203` (dùng `type Email(str)` / `type UserId = int`).
   - Các mục chỉ mới ở mức thiết kế (`ref[T]`/`weak[T]`, `Future[T]`/`Iterator[T]`, `datetime`/`instant`, `path(x)`) xem [`docs/SPEC.md` §12](docs/SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế).
-- **Nguồn đọc thêm**: [`docs/han-che-ngon-ngu.md`](docs/han-che-ngon-ngu.md) (hạn chế + workaround), `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), và mục "Mức hiện thực hiện hành" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
+- **Nguồn đọc thêm**: [`docs/han-che-ngon-ngu.md`](docs/vi/han-che-ngon-ngu.md) (hạn chế + workaround), `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), và mục "Mức hiện thực hiện hành" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 
 ## Tính năng cốt lõi trong `v0.11.0`
 

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # 标准库概览
 
-[Tiếng Việt](../vi/README.md) · [English](../stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
+[Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · **简体中文** · [한국어](../ko/stdlib-overview.md)
 
 `main`（`v0.11.0`）的标准库（`v0.11.0` 仅调整架构/错误模型/文档，API 不变）： API 包含 **29 个模块、461 个函数**。`v0.7.0` 将公开 API 冻结为 457 个函数/29 个模块；`v0.8.0` 新增 `proc.spawn_with`、`bytes.get`、`list.get_or`、`base64.encode_bytes`、`base64.decode_bytes`，并移除 `path.is_abs`（请使用 `path.is_absolute`）。完整签名列表生成于仓库中的 `agent/API-STD.txt`，Web [参考页面](https://viscript.vifast.org/zh/guide/reference)提供可过滤的查阅界面。
 

@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Hợp đồng ổn định & tương thích — ViScript `v0.11.0` (phát hành 2026-12-18; SemVer `0.x`)
 
-> **Trạng thái**: bản phát hành công khai hiện hành là `v0.11.0` (2026-12-18, `VD-941`); trước đó `v0.10.0` (2026-12-18, `VD-939`), `v0.9.0` (2026-12-18, `VD-929`), `v0.8.0` (2026-12-17, `VD-927`), `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
+> **Trạng thái**: bản phát hành công khai hiện hành là `v0.11.0` (2026-12-18, `VD-943`); trước đó `v0.10.0` (2026-12-18, `VD-939`), `v0.9.0` (2026-12-18, `VD-929`), `v0.8.0` (2026-12-17, `VD-927`), `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
 > **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
 > **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.11.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
-> **Nâng cấp `0.10` → `0.11`**: xem [`nang-cap-0.10-len-0.11.md`](nang-cap-0.10-len-0.11.md) cho bản dọn tài liệu ưu tiên tiếng Anh + tối ưu web (không đổi API/format, không có `vis migrate`).
-> **Nâng cấp `0.9` → `0.10`**: xem [`nang-cap-0.9-len-0.10.md`](nang-cap-0.9-len-0.10.md) cho bản vá ổn định/an toàn (không đổi API/format, không có `vis migrate`).
-> **Nâng cấp `0.8` → `0.9`**: xem [`nang-cap-0.8-len-0.9.md`](nang-cap-0.8-len-0.9.md) cho các thay đổi hành vi nhỏ (error model stdlib, tag `proc.spawn`, `vis doc --std --lang`, `vis completion powershell`) — không có thay đổi phá vỡ API/format và không có `vis migrate`.
-> **Nâng cấp `0.7` → `0.8`**: xem [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md) (trường `vis.toml` cũ, HTTP keep-alive/chunked, `proc.spawn_with`, store lock).
+> **Nâng cấp `0.10` → `0.11`**: xem [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md) cho bản dọn tài liệu ưu tiên tiếng Việt (giữ 5 ngữ) + tối ưu web (không đổi API/format, không có `vis migrate`).
+> **Nâng cấp `0.9` → `0.10`**: xem [`nang-cap-0.9-len-0.10.md`](archive/upgrades/nang-cap-0.9-len-0.10.md) cho bản vá ổn định/an toàn (không đổi API/format, không có `vis migrate`).
+> **Nâng cấp `0.8` → `0.9`**: xem [`nang-cap-0.8-len-0.9.md`](archive/upgrades/nang-cap-0.8-len-0.9.md) cho các thay đổi hành vi nhỏ (error model stdlib, tag `proc.spawn`, `vis doc --std --lang`, `vis completion powershell`) — không có thay đổi phá vỡ API/format và không có `vis migrate`.
+> **Nâng cấp `0.7` → `0.8`**: xem [`nang-cap-0.7-len-0.8.md`](archive/upgrades/nang-cap-0.7-len-0.8.md) (trường `vis.toml` cũ, HTTP keep-alive/chunked, `proc.spawn_with`, store lock).
 
 ## 1. Bất biến phát hành `v0.11.0`
 
@@ -143,7 +143,7 @@
 
 ### 4.1 Thay đổi phá vỡ/đáng chú ý trong `v0.8.0` (so với `v0.7.0`)
 
-Chi tiết và cách sửa: [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md).
+Chi tiết và cách sửa: [`nang-cap-0.7-len-0.8.md`](archive/upgrades/nang-cap-0.7-len-0.8.md).
 
 1. **`vis.toml`** — bỏ `[dependencies].source` (dùng `url`/`registry`), bỏ `[package].edition`, bỏ `[package].vis` (dùng `[toolchain].vis`); API loader bỏ `VisToml.dep_sources`.
 2. **CLI** — gỡ `vis install` và `vis pkg add|remove|install|sync|update` (dùng lệnh cấp 1 `vis add|remove|sync|update`).
@@ -154,7 +154,7 @@ Chi tiết và cách sửa: [`nang-cap-0.7-len-0.8.md`](nang-cap-0.7-len-0.8.md)
 
 ### 4.2 Thay đổi hành vi đáng chú ý trong `v0.9.0` (so với `v0.8.0`)
 
-Chi tiết và cách xử lý: [`nang-cap-0.8-len-0.9.md`](nang-cap-0.8-len-0.9.md).
+Chi tiết và cách xử lý: [`nang-cap-0.8-len-0.9.md`](archive/upgrades/nang-cap-0.8-len-0.9.md).
 
 1. **Error model stdlib** — 13 hàm `Result` (`args.parse`, `csv.column`/`encode_with`, `http.request`/`request_timeout`, `log.with_fields`, `proc.run`/`run_out`/`run_with`/`run_with_out`/`spawn`/`spawn_with`, `str.from_chars`) trả `Err(Error)` dữ liệu khi phần tử/khoá/giá trị sai kiểu thay vì trap `VS0501`; `kiem_sig` hoãn kiểm phần tử cho hàm `Result` (mở đường `Err` cho `base64.encode*`, `sqlite.execute/query/query_one/explain`); `sqlite.transaction` rollback + `Err` khi callback trả không phải `Result`; `list.repeat([], n)` rỗng trả ngay. **56** hàm không `Result` và **6** hàm `Option` vẫn trap `VS0501`/`VS0507` ở tiền điều kiện/trần/tràn/`NaN`/callback sai kiểu (theo tài liệu từng hàm); lỗi giữa luồng khi kéo `stream` vẫn trap tại điểm kéo.
 2. **Runtime/tiến trình** — `proc.spawn_with` có tag ổn định `[proc.spawn.bad-arg/timeout/idle-timeout/output-limit]`; Unix dùng `/bin/kill` trực tiếp (không shell); hỗ trợ macOS/Linux/Windows giữ nguyên API.
@@ -164,7 +164,7 @@ Chi tiết và cách xử lý: [`nang-cap-0.8-len-0.9.md`](nang-cap-0.8-len-0.9.
 
 ### 4.3 Thay đổi hành vi đáng chú ý trong `v0.10.0` (so với `v0.9.0`)
 
-Chi tiết và cách xử lý: [`nang-cap-0.9-len-0.10.md`](nang-cap-0.9-len-0.10.md).
+Chi tiết và cách xử lý: [`nang-cap-0.9-len-0.10.md`](archive/upgrades/nang-cap-0.9-len-0.10.md).
 
 1. **Ổn định & đa ngữ** — LSP rename/references/highlight bỏ trường sau `.`, prepareRename chỉ nhận token Ident; hover/codeLens/quickfix theo locale 5 ngữ; REPL không nuốt dòng sau chuỗi một dòng hở; CLI `--lang=<mã>` đồng nhất; `vis doc`/`vis bundle`/`vis check --fix` scaffold theo `lang` (mặc định `vi` byte-identical).
 2. **Gói & cập nhật** — registry thư mục cũng kiểm chữ ký theo `--require-sig`/khoá tin cậy; `kiem_path` chặn `:` Windows; path dep kiểm `entry` khớp `vis.toml`; `pkg publish` fail-closed khi index cũ hỏng; `pkg keygen` không theo symlink/dọn secret khi lỗi; `visup` khớp SHA256SUMS đúng binary, SemVer prerelease số, cache/channel atomic chống symlink; `vis-release-assets` dùng marker nhúng compile-time + self-test; closure VSIX chặn package lồng `node_modules`.
@@ -174,11 +174,12 @@ Chi tiết và cách xử lý: [`nang-cap-0.9-len-0.10.md`](nang-cap-0.9-len-0.1
 
 ### 4.4 Thay đổi hành vi đáng chú ý trong `v0.11.0` (so với `v0.10.0`)
 
-Chi tiết và cách xử lý: [`nang-cap-0.10-len-0.11.md`](nang-cap-0.10-len-0.11.md).
+Chi tiết và cách xử lý: [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md).
 
-1. **Tài liệu ưu tiên tiếng Anh** — README gốc, mục lục `docs/`, bộ tài liệu lõi (`getting-started`/`cli`/`tour`/`stdlib-overview`) và website mặc định bằng tiếng Anh; bản dịch nằm tại `README.vi.md`, `docs/vi/`, `docs/ja/`, `docs/zh/`, `docs/ko/`; `/` phục vụ English, `/vi/` phục vụ tiếng Việt, `/en/` cũ chuyển hướng 301 về gốc.
-2. **Tối ưu kiến trúc web** — bỏ pipeline Markdown runtime trùng lặp (`lib/markdown.vis`, `lib/content.vis`, `static/content/<lang>/guide/*.md`, `markdown-smoke.vis`); nội dung trang nằm trực tiếp trong HTML tĩnh 5 ngữ, SSR chỉ chèn code bài học + JSON-LD + i18n.
-3. **Không đổi API/ABI/format** — giữ nguyên `API-STD 461/29`, `API-CODES 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `Value` 32B; không có `vis migrate`.
+1. **Tài liệu ưu tiên tiếng Việt, giữ 5 ngữ** — tiếng Việt là ngôn ngữ gốc/chuẩn (`README.md`, `docs/README.md`, `docs/vi/`), toàn bộ hướng dẫn Việt được gom vào `docs/vi/`; bộ lõi tiếng Anh ở `docs/en/` (`README.en.md`), tiếng Nhật/Trung/Hàn vẫn duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`; tài liệu lịch sử chuyển vào `docs/archive/`.
+2. **Website mặc định tiếng Việt, giữ 5 ngữ** — `/` phục vụ tiếng Việt, `/en/`, `/ja/`, `/zh/`, `/ko/` phục vụ bản dịch; thứ tự đoán ngôn ngữ giữ nguyên (cookie > IP > trình duyệt), mặc định cuối `vi`; deploy kiểm magic wasm nhị phân `0061736d` + HTTP 200.
+3. **Tối ưu kiến trúc web** — bỏ pipeline Markdown runtime trùng lặp (`lib/markdown.vis`, `lib/content.vis`, `static/content/<lang>/guide/*.md`, `markdown-smoke.vis`); nội dung trang nằm trực tiếp trong HTML tĩnh 5 ngữ, SSR chỉ chèn code bài học + JSON-LD + i18n.
+4. **Không đổi API/ABI/format** — giữ nguyên `API-STD 461/29`, `API-CODES 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `Value` 32B; không có `vis migrate`.
 
 ## 5. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
 
@@ -200,5 +201,5 @@ Chi tiết và cách xử lý: [`nang-cap-0.10-len-0.11.md`](nang-cap-0.10-len-0
 - Windows: `crypto.random_bytes/random_token/uuid_v4` dùng `ring::rand::SystemRandom` (feature
   `windows-csprng` bật mặc định ở `vis-cli`) từ `v0.7.0`; WASI runtime chưa được đo trên Windows trong
   bằng chứng 3-OS hiện hành.
-- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-18-v0.11.0-release.md` và báo cáo `R198` tại
-  `agent/reports/` (trước đó `v0.10.0`/`R197`, `v0.9.0`/`R188`, `v0.7.0`/`v0.8.0`).
+- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-18-v0.11.0-release.md` và báo cáo `R199` tại
+  `agent/reports/` (trước đó `R198`, `v0.10.0`/`R197`, `v0.9.0`/`R188`, `v0.7.0`/`v0.8.0`).

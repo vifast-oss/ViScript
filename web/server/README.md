@@ -12,23 +12,23 @@ Kiến trúc tách tệp:
 |---|---|
 | `main.vis` | env, router, vòng `http.serve`, ghép các module |
 | `lib/db.vis` | mở SQLite, PRAGMA, bảng/index |
-| `lib/i18n.vis` | nạp `dist/i18n.json`, ánh xạ path -> ngữ (English mặc định; `/vi/`, `/ja/`, `/zh/`, `/ko/`) |
+| `lib/i18n.vis` | nạp `dist/i18n.json`, ánh xạ path -> ngữ (tiếng Việt mặc định tại `/`; `/en/`, `/ja/`, `/zh/`, `/ko/`) |
 | `lib/headers.vis` | header bảo mật dùng chung |
 | `lib/util.vis` | chuỗi/header/form, MIME, kiểm tệp, ánh xạ đường dẫn ngôn ngữ |
-| `lib/tracking.vis` | đoán ngôn ngữ (mặc định cuối `en`), lọc bot, hash khách, ghi bảng `hits` |
+| `lib/tracking.vis` | đoán ngôn ngữ (mặc định cuối `vi`), lọc bot, hash khách, ghi bảng `hits` |
 | `lib/auth.vis` | cookie phiên HMAC, rate-limit, trang `/login` |
 | `lib/admin.vis` | dashboard `/admin` không JS + CSV |
 | `lib/ssr.vis` | render HTML động: chèn code tour, JSON-LD, fallback code cho bot |
 
 Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ), `static/` (HTML/CSS/JS, brand, vendor,
-guide, 4 thư mục ngữ `vi/ja/zh/ko/`, `content/examples/`), `deploy/` (Dockerfile dev/production,
+guide, 4 thư mục ngữ `en/ja/zh/ko/`, `content/examples/`), `deploy/` (Dockerfile dev/production,
 compose và `vis-web-deploy.sh`). `vis-web-build` đọc từ `static/` rồi ghi `web/dist/`;
 production chỉ đọc `dist/`.
 
-**URL sạch (English mặc định từ 0.11.0)**: file vẫn là `.html` trong `dist/`, nhưng URL công khai bỏ
-`.html` và `index.html` (`/guide/tour`, `/playground`, `/vi/`, `/ja/`). Server trả `301` từ URL cũ
-(`.html`, `/index.html`, slug VI cũ, `/en/...` cũ về gốc English) sang URL sạch; `sitemap.xml`,
-canonical, hreflang và mọi link nội bộ đều dùng URL sạch; `/` là English, `/vi/` là tiếng Việt.
+**URL sạch (tiếng Việt mặc định, 5 ngữ)**: file vẫn là `.html` trong `dist/`, nhưng URL công khai bỏ
+`.html` và `index.html` (`/guide/tour`, `/playground`, `/en/`, `/ja/`). Server trả `301` từ URL cũ
+(`.html`, `/index.html`, slug VI cũ) sang URL sạch; `sitemap.xml`, canonical, hreflang và mọi link nội bộ
+đều dùng URL sạch; `/` là tiếng Việt, `/en/`, `/ja/`, `/zh/`, `/ko/` là các bản dịch.
 
 **Nội dung tĩnh (ST-1275, 0.11.0)**: nội dung 5 ngữ nằm trực tiếp trong HTML tĩnh; pipeline Markdown
 runtime trùng lặp (`lib/markdown.vis`, `lib/content.vis`, `static/content/<lang>/guide/*.md`) đã bỏ.

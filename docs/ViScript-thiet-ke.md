@@ -1510,7 +1510,7 @@ Ghi chú cho ví dụ trên (đều là sửa sau review):
 
 - Dòng bắt đầu bằng `|>` **nối với dòng trước** (2.2, A.6) — không cần ngoặc; `|>` chỉ nhận **hàm một đối số** *(đã mở rộng đa đối số + `_` ở ST-817)*, nên `sort_by` viết đủ `sort_by(xs, khoá, --desc)`.
 - `str(e.path)` hợp lệ vì `str(x) = x.show()` (3.5).
-- `time.now()` là **ký hiệu thiết kế** cho mốc hiện tại — API thật là `time.now_ms()` (epoch ms); `datetime`/`7d` chưa có kiểu (xem [`xu-ly-thoi-gian.md`](xu-ly-thoi-gian.md)); `is_file()` nhất quán ở cả hai chế độ (gọi phương thức, có `()`).
+- `time.now()` là **ký hiệu thiết kế** cho mốc hiện tại — API thật là `time.now_ms()` (epoch ms); `datetime`/`7d` chưa có kiểu (xem [`xu-ly-thoi-gian.md`](vi/xu-ly-thoi-gian.md)); `is_file()` nhất quán ở cả hai chế độ (gọi phương thức, có `()`).
 - `@ p"."` là literal `path` tường minh (3.5, 11.2).
 - `Result[(), AnyError]` theo VD-20.
 
