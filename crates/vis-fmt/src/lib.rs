@@ -32,6 +32,11 @@ pub struct FmtError {
     pub line: u32,
     pub col: u32,
     pub message: String,
+    /// **ST-1294**: mẫu câu `MsgId` của chẩn đoán gốc (nếu có) — tầng CLI dịch qua catalog
+    /// 5 ngữ thay vì chỉ dùng câu ngắn của mã. `None` với chẩn đoán từ vựng chưa có mẫu.
+    pub msg_id: Option<vis_diag::MsgId>,
+    /// Tham số của mẫu câu, theo đúng thứ tự của [`vis_diag::MsgId`].
+    pub args: Vec<String>,
 }
 
 /// Mã `VS0107` = tab (cảnh báo-lỗi) — **không** chặn format vì `vis fmt` chính là chỗ sửa tab.
@@ -74,6 +79,8 @@ pub fn format_mode_opts(text: &str, mode: Mode, opts: FmtOptions) -> Result<Stri
             line: d.line,
             col: d.col,
             message: d.message.clone(),
+            msg_id: d.msg_id,
+            args: d.args.clone(),
         });
     }
     if mode == Mode::Command {

@@ -36,6 +36,7 @@ fn vis(cwd: &PathBuf, args: &[&str]) -> (i32, String, String) {
 fn vis_stdin(cwd: &PathBuf, args: &[&str], stdin: &str) -> (i32, String, String) {
     let mut child = Command::new(env!("CARGO_BIN_EXE_vis"))
         .current_dir(cwd)
+        .env_remove("VIS_LANG")
         .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -687,6 +688,61 @@ fn st1220_fmt_lang_file_stdin_json_va_toml() {
         !e.contains("không đọc được: en") && !e.contains("/en:"),
         "không coi `en` là tệp: {e}"
     );
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1294** — `vis fmt --lang` dùng catalog `MsgId` 5 ngữ (có chi tiết + tham số),
+/// không chỉ còn fallback câu ngắn của mã; mặc định `vi` giữ nguyên văn theo catalog.
+#[test]
+fn st1294_fmt_lang_catalog_du_nam_ngu_va_vi_byte_identical() {
+    let d = tmp_dir("fmtcat");
+    std::fs::write(d.join("bad.vis"), "fn a(1):\n    1\n").unwrap();
+    // Mặc định `vi`: câu catalog đầy đủ kèm token gặp (`1`), byte-identical với trước.
+    let (c, _o, e) = vis(&d, &["fmt", "bad.vis"]);
+    assert_eq!(c, 2, "{e}");
+    assert!(e.contains("mong định danh, thật `1`"), "{e}");
+    assert!(e.contains("VS0201"), "{e}");
+    let (c, _o, e_vi) = vis(&d, &["fmt", "--lang", "vi", "bad.vis"]);
+    assert_eq!(c, 2, "{e_vi}");
+    assert_eq!(e, e_vi, "mặc định vi phải trùng --lang vi");
+    // Bốn ngữ còn lại: câu catalog chi tiết (không rơi về câu ngắn "syntax error...").
+    let cases = [
+        ("en", "syntax error: expected an identifier, found `1`"),
+        ("ja", "構文エラー: 識別子を期待しましたが `1` でした"),
+        ("zh", "语法错误：期望标识符，实际为 `1`"),
+        ("ko", "구문 오류: 식별자 예상, 발견: `1`"),
+    ];
+    for (lang, mong) in cases {
+        let (c, _o, e) = vis(&d, &["fmt", "--lang", lang, "bad.vis"]);
+        assert_eq!(c, 2, "[{lang}] {e}");
+        assert!(e.contains(mong), "[{lang}] thiếu câu catalog chi tiết: {e}");
+        assert!(
+            !e.contains("mong định danh"),
+            "[{lang}] còn tiếng Việt: {e}"
+        );
+        // `--json` dùng đúng câu đã dịch theo catalog.
+        let (c, o, _e) = vis(&d, &["fmt", "--check", "--json", "--lang", lang, "bad.vis"]);
+        assert_eq!(c, 2, "[{lang}] {o}");
+        assert!(o.contains(mong), "[{lang}] json thiếu câu catalog: {o}");
+    }
+    // `--stdin` cũng đi cùng đường `cau_loi_fmt`.
+    let (c, _o, e) = vis_stdin(&d, &["fmt", "--stdin", "--lang", "en"], "fn a(1):\n    1\n");
+    assert_eq!(c, 2, "{e}");
+    assert!(
+        e.contains("syntax error: expected an identifier, found `1`"),
+        "stdin en: {e}"
+    );
+    // Chẩn đoán từ vựng không có mẫu catalog vẫn ra câu ngắn đủ 5 ngữ (không rơi tiếng Việt).
+    for (lang, mong) in [
+        ("en", "unterminated string"),
+        ("ja", "文字列が閉じられていません"),
+        ("zh", "字符串未终止"),
+        ("ko", "닫히지 않은 문자열"),
+    ] {
+        let (c, _o, e) = vis_stdin(&d, &["fmt", "--stdin", "--lang", lang], "let s = \"abc\n");
+        assert_eq!(c, 2, "[{lang}] {e}");
+        assert!(e.contains(mong), "[{lang}] {e}");
+    }
     let _ = std::fs::remove_dir_all(&d);
 }
 

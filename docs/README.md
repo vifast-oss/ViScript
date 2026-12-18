@@ -36,6 +36,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 | [`VISUP.md`](VISUP.md) | Hướng dẫn `visup`: cài đặt, kênh/toolchain, xác thực, cập nhật. |
 | [`ViScript-thiet-ke.md`](ViScript-thiet-ke.md) | Tài liệu thiết kế ngôn ngữ (tham chiếu lịch sử/định hướng). |
 | [`chan-doan-da-ngu.md`](vi/chan-doan-da-ngu.md) | Chẩn đoán đa ngữ: phạm vi `explain`/diagnostic và quy ước bản địa hoá. |
+| [`lsp-jsonrpc.md`](vi/lsp-jsonrpc.md) | Giao thức JSON-RPC/LSP của `vis lsp --stdio`: khung truyền tải, vòng đời phiên, method/params/result, chẩn đoán và giới hạn. |
 | [`han-che-ngon-ngu.md`](vi/han-che-ngon-ngu.md) | Các hạn chế hiện hành và cách diễn đạt thay thế. |
 | [`phuong-thuc-loi.md`](vi/phuong-thuc-loi.md) | Phương thức lõi của list/str/map/set/stream/chan/Span/Error. |
 | [`adr/`](adr/) | Hồ sơ quyết định kiến trúc (ADR). |

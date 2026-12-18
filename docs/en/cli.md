@@ -194,7 +194,7 @@ vis fmt --lang en app.vis             # localize syntax-error diagnostics
 
 ### 8.1 Formatting behavior
 
-Default normalization includes NFC normalization, CRLF-to-LF conversion, tab-to-four-spaces conversion, trailing-whitespace removal, and exactly one final newline. `--lang vi|en|ja|zh|ko` (or `VIS_LANG`, or `[diagnostics] lang` in `vis.toml`) localizes syntax diagnostics emitted by formatting errors (text, `--json`, and `--stdin` modes). Precedence is `--lang` > `VIS_LANG` > `vis.toml` > `vi`; the default `vi` output remains byte-identical.
+Default normalization includes NFC normalization, CRLF-to-LF conversion, tab-to-four-spaces conversion, trailing-whitespace removal, and exactly one final newline. `--lang vi|en|ja|zh|ko` (or `VIS_LANG`, or `[diagnostics] lang` in `vis.toml`) localizes syntax diagnostics emitted by formatting errors (text, `--json`, and `--stdin` modes) through `MsgId`/catalog templates with arguments (ST-1294); lexer diagnostics without a catalog template use the localized short catalog sentence. Precedence is `--lang` > `VIS_LANG` > `vis.toml` > `vi`; the default `vi` output remains byte-identical.
 
 `--normalize-space` is opt-in and additionally normalizes expression spacing; without it, spacing is preserved. `--normalize-use` is opt-in and sorts/deduplicates/groups `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` lists (visibility boundaries are preserved, nodes containing internal comments are preserved, and grouping does not cross comments or blank lines). `pub ( pkg )` is normalized to `pub(pkg)` by default. `pub(test)` was removed in `v0.7.0` (the parser reports `VS0201`).
 
@@ -305,6 +305,7 @@ vis lsp --stdio                 # Language Server for editor integration
   - `http`: uses `http.serve_once` and `http.resp`; the port is taken from argv (`vis run -- 8080`, then `curl -i http://127.0.0.1:8080/health`).
   - `etl`: reads stdin and computes sum/average.
 - `vis init [--lib|--bin]` creates `vis.toml` and `.gitignore` in the current directory without overwriting source files.
+- `vis lsp --stdio` runs the JSON-RPC 2.0 language server over stdio (`Content-Length` frames, `initialize`/`shutdown`/`exit` lifecycle, document/workspace methods and `publishDiagnostics`); see the full specification in [JSON-RPC/LSP protocol](../vi/lsp-jsonrpc.md) (Vietnamese canonical).
 
 ## 14. Error-code explanation (`vis explain`)
 
@@ -322,7 +323,7 @@ vis explain --list --json
 - `--lang all` prints five lines for a single code; with `--list` it prints five sections (`# vi` / `# en` / `# ja` / `# zh` / `# ko`). `--json` does not support `all` (to preserve the single-record machine-readable contract).
 - `--long` (for a single code, not with `--list`) adds **Cause** and **Fix** in the selected language; `--json` adds `cause` and `fix`. All 59 codes in the catalog currently have long descriptions (counted dynamically by `vis explain --list`); a code outside the catalog is treated as incorrect usage (exit code `2`). This is a code catalog, not a substitute for program diagnostics.
 - `--search <keyword>` filters the 59 codes by code or description text across all five languages (case-insensitive). No match produces no output and exits with code `0` (or `{"codes":[]}` for `--json`). `--lang all` prints five sections. `--search` cannot be combined with a code argument, `--list`, or `--long` (exit code `2`).
-- Program diagnostics (`vis check` / `vis run` / `vis repl` / `vis bundle` / `vis doc`) use `--lang` / `VIS_LANG` / `[diagnostics] lang` for the 45 structural `MsgId` templates and the 625-entry Tier-1 catalog (ST-1242); `vis fmt` (ST-1220) has no `MsgId` yet and uses only the short catalog sentence in the selected language; suggestion titles (`suggestion.title` / `--fix --dry-run`) also follow `--lang` (ST-1254). Variants without a localized template or arguments fall back to the short catalog sentence in non-Vietnamese languages, while `vi` preserves the original message. See [Multilingual diagnostics](../vi/chan-doan-da-ngu.md) for scope details.
+- Program diagnostics (`vis check` / `vis run` / `vis repl` / `vis bundle` / `vis doc`) use `--lang` / `VIS_LANG` / `[diagnostics] lang` for the 45 structural `MsgId` templates and the 625-entry Tier-1 catalog (ST-1242); `vis fmt` (ST-1294) carries `msg_id`/`args` on `FmtError` so parser diagnostics are localized with full catalog detail in all five languages, while lexer diagnostics without a catalog template use the short catalog sentence in the selected language; suggestion titles (`suggestion.title` / `--fix --dry-run`) also follow `--lang` (ST-1254). Variants without a localized template or arguments fall back to the short catalog sentence in non-Vietnamese languages, while `vi` preserves the original message. See [Multilingual diagnostics](../vi/chan-doan-da-ngu.md) for scope details.
 
 ## 15. Exit codes
 

@@ -126,4 +126,4 @@ Khi lỗi chỉ tái hiện trên máy khác, cần so sánh `version`/`features
 - **`check` xanh vẫn trap**: xem §1; chạy thật trước khi kết luận.
 - **Sửa bằng `--fix` rồi không kiểm lại**: `--fix` in TAP còn lại; đừng bỏ qua.
 - **So sánh output giữa hai engine khi có `rand`/thời gian**: cố định seed/thời điểm trước khi so.
-- **Ngôn ngữ chẩn đoán**: `vis explain` hỗ trợ `--lang vi|en|ja|zh|ko`; `check`/`run`/`repl`/`bundle`/`doc` cũng nhận `--lang`/`VIS_LANG`/`[diagnostics] lang` cho các mẫu chẩn đoán đã có `MsgId` (phần chưa có mẫu dùng fallback theo cơ chế hiện hành) — xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
+- **Ngôn ngữ chẩn đoán**: `vis explain` hỗ trợ `--lang vi|en|ja|zh|ko`; `check`/`run`/`repl`/`bundle`/`doc`/`fmt` cũng nhận `--lang`/`VIS_LANG`/`[diagnostics] lang` cho các mẫu chẩn đoán đã có `MsgId` (phần chưa có mẫu dùng fallback theo cơ chế hiện hành) — xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).

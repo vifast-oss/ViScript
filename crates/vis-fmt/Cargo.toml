@@ -11,6 +11,7 @@ name = "vis_fmt"
 path = "src/lib.rs"
 
 [dependencies]
+vis-diag = { path = "../vis-diag" }
 vis-syntax = { path = "../vis-syntax" }
 
 [dev-dependencies]

@@ -175,7 +175,7 @@ vis fmt --check --normalize-use src/    # 规范化/合并 use/from/pub use（�
 vis fmt --lang en app.vis               # 将语法错误诊断消息翻译为英文
 ```
 
-默认行为包括：NFC 规范化、CRLF→LF、制表符→4 个空格、去除行尾空白、确保文件以单个换行符结尾。`--lang vi|en|ja|zh|ko`（或 `VIS_LANG`、`vis.toml` 中的 `[diagnostics] lang`）用于翻译 `fmt` 错误中的语法诊断消息（包括文本、`--json` 与 `--stdin` 输出）；优先级为 `--lang` > `VIS_LANG` > `vis.toml` > `vi`；默认 `vi` 保持字节级原始输出。`--normalize-space`（需显式启用）进一步规范化表达式空白；未指定时保持原样。`--normalize-use`（需显式启用）对 `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` 列表进行排序/去重与合并（保持可见性边界，保留内部含注释的节点，不跨越注释/空行合并）；`pub ( pkg )` 默认规范化为 `pub(pkg)`。`pub(test)` 已于 `v0.7.0` 移除（解析器报告 `VS0201`）。
+默认行为包括：NFC 规范化、CRLF→LF、制表符→4 个空格、去除行尾空白、确保文件以单个换行符结尾。`--lang vi|en|ja|zh|ko`（或 `VIS_LANG`、`vis.toml` 中的 `[diagnostics] lang`）通过 `MsgId` 与带参数的目录模板翻译 `fmt` 错误中的语法诊断消息（包括文本、`--json` 与 `--stdin` 输出，ST-1294）；没有目录模板的词法诊断使用所选语言的短消息。优先级为 `--lang` > `VIS_LANG` > `vis.toml` > `vi`；默认 `vi` 保持字节级原始输出。`--normalize-space`（需显式启用）进一步规范化表达式空白；未指定时保持原样。`--normalize-use`（需显式启用）对 `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` 列表进行排序/去重与合并（保持可见性边界，保留内部含注释的节点，不跨越注释/空行合并）；`pub ( pkg )` 默认规范化为 `pub(pkg)`。`pub(test)` 已于 `v0.7.0` 移除（解析器报告 `VS0201`）。
 
 ## 5. 从 `##` 注释生成 API 文档
 
@@ -292,7 +292,7 @@ vis completion zsh                # 输出 zsh 补全脚本
 vis completion fish               # 输出 fish 补全脚本
 ```
 
-`vis lsp --stdio` 启动语言服务器，供 VS Code 扩展等编辑器集成使用。
+`vis lsp --stdio` 启动语言服务器，供 VS Code 扩展等编辑器集成使用。它在 stdio 上运行 JSON-RPC 2.0 Language Server（`Content-Length` 帧、`initialize`/`shutdown`/`exit` 生命周期、文档/工作区方法与 `publishDiagnostics`）；完整规范见 [`lsp-jsonrpc.md`](../vi/lsp-jsonrpc.md)（越南语正本）。
 
 `vis completion <bash|zsh|fish|powershell>` 将对应 shell 的补全脚本输出到 stdout（退出码 0）。安装示例：
 
@@ -316,11 +316,11 @@ vis explain --list --json
 ```
 
 - 59 个代码均提供 vi/en/ja/zh/ko 描述；`--lang vi|en|ja|zh|ko` 适用于 `explain` **以及** `check`/`run` 的诊断输出；`--lang all` 仅适用于 `vis explain`。
-- `VIS_LANG=vi|en|ja|zh|ko` 可为 `vis explain`、`check`/`run` 的诊断消息以及 `vis check --json --with-help` 的 `cause`/`fix` 设定**默认语言**；`--lang` 优先于环境变量，无效值将被忽略。若未指定环境变量/选项，则使用当前目录/首个输入文件附近 `vis.toml` 中的 `[diagnostics] lang`。对于 45 个结构化 `MsgId` 模板 + ST-1242 的 625 条 Tier-1 目录模板，`check`/`run`（以及 `repl`/`bundle`/`doc`）的 `message` 可被翻译；`vis fmt` 在 ST-1220 时尚无 `MsgId`，仅使用该代码的短消息；建议标题 `suggestion.title`/`--fix --dry-run` 也遵循 `--lang`（ST-1254）。在非越南语下尚无模板或缺少参数的变体将回退为该代码的短消息（细节有所损失），而 `vi` 保留原始消息。
+- `VIS_LANG=vi|en|ja|zh|ko` 可为 `vis explain`、`check`/`run` 的诊断消息以及 `vis check --json --with-help` 的 `cause`/`fix` 设定**默认语言**；`--lang` 优先于环境变量，无效值将被忽略。若未指定环境变量/选项，则使用当前目录/首个输入文件附近 `vis.toml` 中的 `[diagnostics] lang`。对于 45 个结构化 `MsgId` 模板 + ST-1242 的 625 条 Tier-1 目录模板，`check`/`run`（以及 `repl`/`bundle`/`doc`）的 `message` 可被翻译；`vis fmt` 自 ST-1294 起通过 `FmtError` 携带 `msg_id`/`args`，按 5 语言目录翻译详细信息（无目录模板的词法诊断使用该代码的短消息）；建议标题 `suggestion.title`/`--fix --dry-run` 也遵循 `--lang`（ST-1254）。在非越南语下尚无模板或缺少参数的变体将回退为该代码的短消息（细节有所损失），而 `vi` 保留原始消息。
 - `--lang all` 与单个代码配合使用时输出 5 行；与 `--list` 配合使用时分为 5 个块：`# vi`/`# en`/`# ja`/`# zh`/`# ko`。`--json` 尚不支持 `all`（以保持单行机器可读契约）。
 - `--long`（仅用于单个代码，且不可与 `--list` 同用）会按 `--lang` 额外输出**原因**与**修复方式**；`--json` 则额外包含 `cause`/`fix`。当前代码手册中的 **59 个代码**均提供长描述（以 `vis explain --list` 的动态计数为准）；手册之外的代码视为用法错误（退出码 2）。此处为**代码手册**，不替代程序自身的诊断输出。
 - `--search <关键词>` 按**代码或描述文本**在全部五种语言中筛选 59 个代码（不区分大小写）；无匹配时不输出内容并以退出码 **0** 结束（`--json` 返回 `{"codes":[]}`）；`--lang all` 时分为五个块。不可与代码参数/`--list`/`--long` 同时使用（退出码 2）。
-- 程序诊断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）已对 45 个结构化 `MsgId` 模板 + 625 条 Tier-1 目录模板读取 `--lang`/`VIS_LANG`/`[diagnostics] lang`；`vis fmt` 尚无 `MsgId`，仅使用该代码的短消息（ST-1220）。尚无模板或缺少参数时，非越南语回退为该代码的短消息，`vi` 保留原始消息。关于覆盖范围，请参阅[多语言诊断](../vi/chan-doan-da-ngu.md)。
+- 程序诊断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）已对 45 个结构化 `MsgId` 模板 + 625 条 Tier-1 目录模板读取 `--lang`/`VIS_LANG`/`[diagnostics] lang`；`vis fmt` 也通过 `FmtError` 的 `msg_id`/`args` 使用 5 语言目录的详细信息（ST-1294；无目录模板的词法诊断使用短消息）。尚无模板或缺少参数时，非越南语回退为该代码的短消息，`vi` 保留原始消息。关于覆盖范围，请参阅[多语言诊断](../vi/chan-doan-da-ngu.md)。
 
 ## 13. 退出码
 

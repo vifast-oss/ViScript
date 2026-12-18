@@ -174,7 +174,7 @@ vis fmt --check --normalize-use src/    # use/from/pub use の正規化・統合
 vis fmt --lang en app.vis               # 構文エラー文を英語にする
 ```
 
-既定の整形規則: NFC 正規化、CRLF→LF、タブ→4スペース、行末空白の除去、末尾改行はちょうど1つ。`--lang vi|en|ja|zh|ko`（または `VIS_LANG`、`vis.toml` の `[diagnostics] lang`）は、`fmt` エラー内の構文診断文を翻訳する（テキスト、`--json`、`--stdin` のすべて）。優先順位は `--lang` > `VIS_LANG` > `vis.toml` > `vi` であり、既定の `vi` はバイト列同一を保持する。`--normalize-space`（オプトイン）は式内の空白も追加で正規化する。未指定の場合は保持される。`--normalize-use`（オプトイン）は `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` の並べ替え・重複除去・統合を行う（可視性の境界を保持し、内部にコメントを持つノードは保持し、コメント/空行をまたいで統合しない）。`pub ( pkg )` は既定で `pub(pkg)` に正規化される。`pub(test)` は `v0.7.0` で廃止済みであり（パーサは `VS0201` を報告する）。
+既定の整形規則: NFC 正規化、CRLF→LF、タブ→4スペース、行末空白の除去、末尾改行はちょうど1つ。`--lang vi|en|ja|zh|ko`（または `VIS_LANG`、`vis.toml` の `[diagnostics] lang`）は、`fmt` エラー内の構文診断文を `MsgId`/カタログのテンプレート（引数付き）で翻訳する（テキスト、`--json`、`--stdin` のすべて、ST-1294）。カタログテンプレートがない字句解析の診断は、選択言語のコード短文を使う。優先順位は `--lang` > `VIS_LANG` > `vis.toml` > `vi` であり、既定の `vi` はバイト列同一を保持する。`--normalize-space`（オプトイン）は式内の空白も追加で正規化する。未指定の場合は保持される。`--normalize-use`（オプトイン）は `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` の並べ替え・重複除去・統合を行う（可視性の境界を保持し、内部にコメントを持つノードは保持し、コメント/空行をまたいで統合しない）。`pub ( pkg )` は既定で `pub(pkg)` に正規化される。`pub(test)` は `v0.7.0` で廃止済みであり（パーサは `VS0201` を報告する）。
 
 ## 5. `##` 注釈からの API 文書生成
 
@@ -271,6 +271,8 @@ vis completion bash               # シェル補完（bash|zsh|fish|powershell�
 
 `vis new --template` は、直ちに実行可能な5種類の雛形を提供する（いずれも `vis check`/`vis test` が通り、`vis.toml`、`.gitignore`、`README.md`、`tests/smoke.vis` を含む）。`bin`（`src/main.vis` の hello）、`lib`（`src/lib.vis` のファサード `pub use ./greet` + `src/greet.vis`）、`cli`（`std/args` + `proc.exit` による実終了コード）、`http`（`http.serve_once` + `http.resp`。ポートは argv から取得: `vis run -- 8080` の後に `curl -i http://127.0.0.1:8080/health`）、`etl`（stdin を読み取り合計/平均を算出）である。`vis init [--lib|--bin]` はカレントディレクトリに `vis.toml` + `.gitignore` を初期化する（既存ソースは上書きしない）。
 
+`vis lsp --stdio` は stdio 上で JSON-RPC 2.0 Language Server を実行する（`Content-Length` フレーム、`initialize`/`shutdown`/`exit` のライフサイクル、文書/ワークスペースのメソッド、`publishDiagnostics`）。詳細な仕様は [`lsp-jsonrpc.md`](../vi/lsp-jsonrpc.md)（ベトナム語正本）を参照。
+
 ## 10. エラーコードと解説
 
 ```sh
@@ -283,11 +285,11 @@ vis explain --list --json
 ```
 
 - 59コードは vi/en/ja/zh/ko の文を持つ。`--lang vi|en|ja|zh|ko` は `explain` **および** `check`/`run` の診断に適用される。`--lang all` は `vis explain` 専用である。
-- `VIS_LANG=vi|en|ja|zh|ko` は `vis explain`、`check`/`run` の診断文、および `vis check --json --with-help` の `cause`/`fix` の**既定言語**を設定する。`--lang` が環境変数より優先し、不正な値は無視される。環境変数/フラグがない場合は、カレントディレクトリまたは先頭ファイル近傍の `vis.toml` にある `[diagnostics] lang` が用いられる。`MsgId` の構造テンプレート45種 + ST-1242 の Tier-1 カタログ625種を持つ診断では `check`/`run`/`repl`/`bundle`/`doc` の `message` が翻訳される（`vis fmt` は ST-1220 時点で `MsgId` 未対応のためコード短文のみ；提案タイトル `suggestion.title`/`--fix --dry-run` も `--lang` に従う (ST-1254)）。テンプレート未対応または引数欠落の非ベトナム語変種はコードカタログの短文にフォールバックし（詳細は失われる）、`vi` は元の文を保持する。
+- `VIS_LANG=vi|en|ja|zh|ko` は `vis explain`、`check`/`run` の診断文、および `vis check --json --with-help` の `cause`/`fix` の**既定言語**を設定する。`--lang` が環境変数より優先し、不正な値は無視される。環境変数/フラグがない場合は、カレントディレクトリまたは先頭ファイル近傍の `vis.toml` にある `[diagnostics] lang` が用いられる。`MsgId` の構造テンプレート45種 + ST-1242 の Tier-1 カタログ625種を持つ診断では `check`/`run`/`repl`/`bundle`/`doc` の `message` が翻訳される（`vis fmt` は ST-1294 で `FmtError` に `msg_id`/`args` を引き継ぎ、カタログ5言語で詳細文を翻訳する。カタログテンプレートがない字句解析の診断は選択言語のコード短文を使う；提案タイトル `suggestion.title`/`--fix --dry-run` も `--lang` に従う (ST-1254)）。テンプレート未対応または引数欠落の非ベトナム語変種はコードカタログの短文にフォールバックし（詳細は失われる）、`vi` は元の文を保持する。
 - 単一コードに対する `--lang all` は5行を出力する。`--list` と併用すると `# vi`/`# en`/`# ja`/`# zh`/`# ko` の5ブロックに分割される。`--json` は `all` をサポートしない（1行の機械可読契約を維持するため）。
 - `--long`（単一コード、`--list` と併用不可）は `--lang` に従って**原因**/**対処**を追記する。`--json` では `cause`/`fix` が追加される。現時点でカタログ内の**全59コード**が長文説明を持つ（件数は `vis explain --list` で動的に確認できる）。カタログ外のコードは使用法エラー（終了コード 2）である。これは**コードカタログ**であり、プログラム本体の診断を置き換えるものではない。
 - `--search <キーワード>` は、コードまたは5言語の説明文に対して59コードを（大文字小文字を区別せずに）絞り込む。一致がない場合は何も出力せず終了コード **0**（`--json` の場合は `{"codes":[]}` を返す）。`--lang all` と併用すると5ブロックに分割される。コード/`--list`/`--long` との併用は不可（終了コード 2）。
-- プログラム診断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）は `MsgId` 構造テンプレート45種 + Tier-1 カタログ625種について `--lang`/`VIS_LANG`/`[diagnostics] lang` を参照済みであり、未対応または引数欠落時は非ベトナム語ではコード短文へフォールバックする（`vi` は元の文を保持）。`vis fmt` は `MsgId` 未対応のためコード短文のみを使う（ST-1220）。適用範囲の詳細は [`chan-doan-da-ngu.md`](../vi/chan-doan-da-ngu.md) を参照されたい。
+- プログラム診断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）は `MsgId` 構造テンプレート45種 + Tier-1 カタログ625種について `--lang`/`VIS_LANG`/`[diagnostics] lang` を参照済みであり、未対応または引数欠落時は非ベトナム語ではコード短文へフォールバックする（`vi` は元の文を保持）。`vis fmt` も `FmtError` の `msg_id`/`args` 経由でカタログ5言語の詳細文を使う（ST-1294；字句解析の診断はカタログテンプレートがないためコード短文）。適用範囲の詳細は [`chan-doan-da-ngu.md`](../vi/chan-doan-da-ngu.md) を参照されたい。
 
 ## 11. 最小 CI 例
 

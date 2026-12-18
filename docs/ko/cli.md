@@ -182,7 +182,7 @@ vis fmt --check --normalize-use src/    # use/from/pub use 정규화/병합 (옵
 vis fmt --lang en app.vis               # 구문 오류 문장을 영어로 출력
 ```
 
-기본 포맷 규칙은 NFC 정규화, CRLF→LF 변환, 탭→공백 4칸, 행 끝 공백 제거, 파일 끝 개행 정확히 1개입니다. `--lang vi|en|ja|zh|ko`(또는 `VIS_LANG`, `vis.toml`의 `[diagnostics] lang`)는 `fmt` 오류의 구문 진단 문장을 번역합니다(text, `--json`, `--stdin` 모두 해당). 우선순위는 `--lang` > `VIS_LANG` > `vis.toml` > `vi`이며, 기본값 `vi`는 바이트 동일성을 유지합니다.
+기본 포맷 규칙은 NFC 정규화, CRLF→LF 변환, 탭→공백 4칸, 행 끝 공백 제거, 파일 끝 개행 정확히 1개입니다. `--lang vi|en|ja|zh|ko`(또는 `VIS_LANG`, `vis.toml`의 `[diagnostics] lang`)는 `fmt` 오류의 구문 진단 문장을 인자가 있는 `MsgId`/카탈로그 템플릿으로 번역합니다(text, `--json`, `--stdin` 모두 해당, ST-1294). 카탈로그 템플릿이 없는 렉서 진단은 선택된 언어의 코드북 짧은 문장을 사용합니다. 우선순위는 `--lang` > `VIS_LANG` > `vis.toml` > `vi`이며, 기본값 `vi`는 바이트 동일성을 유지합니다.
 
 `--normalize-space`(옵트인)는 식 주변 공백을 추가로 정규화합니다. 지정하지 않으면 기존 공백을 유지합니다. `--normalize-use`(옵트인)는 `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` 목록을 정렬·중복 제거·병합합니다(가시성 경계 유지, 내부 주석이 있는 노드 유지, 주석/빈 줄을 가로질러 병합하지 않음). `pub ( pkg )`는 기본적으로 `pub(pkg)`로 정규화됩니다. `pub(test)`는 `v0.7.0`에서 제거되었으며, 파서는 `VS0201`을 보고합니다.
 
@@ -302,7 +302,7 @@ vis completion bash               # bash|zsh|fish|powershell
 
 `vis init [--lib|--bin]`은 현재 디렉터리에 `vis.toml` + `.gitignore`를 생성합니다(기존 소스 코드를 덮어쓰지 않습니다).
 
-`vis lsp --stdio`는 편집기 연동을 위한 Language Server를 시작합니다.
+`vis lsp --stdio`는 편집기 연동을 위한 Language Server를 시작합니다. stdio에서 JSON-RPC 2.0 Language Server를 실행하며(`Content-Length` 프레임, `initialize`/`shutdown`/`exit` 수명 주기, 문서/워크스페이스 메서드, `publishDiagnostics`), 전체 규격은 [`lsp-jsonrpc.md`](../vi/lsp-jsonrpc.md)(베트남어 정본)를 참고하십시오.
 
 `vis completion <bash|zsh|fish|powershell>`는 해당 셸용 완성 스크립트를 stdout에 출력합니다.
 
@@ -319,11 +319,11 @@ vis explain --list --json
 
 - 59개 코드에 대해 vi/en/ja/zh/ko 문장이 제공됩니다. `--lang vi|en|ja|zh|ko`는 `explain`뿐 아니라 `check`/`run` 진단에도 적용됩니다. 단, `--lang all`은 `vis explain`에서만 사용할 수 있습니다.
 - `VIS_LANG=vi|en|ja|zh|ko`는 `vis explain`, `check`/`run`의 진단 문장, `vis check --json --with-help`의 `cause`/`fix`에 대한 **기본 언어**를 설정합니다. `--lang`이 환경 변수보다 우선하며, 잘못된 값은 무시됩니다. 환경 변수/플래그가 없으면 현재 디렉터리 또는 첫 번째 대상 파일 근처의 `vis.toml`에 있는 `[diagnostics] lang`이 사용됩니다.
-- `check`/`run`/`repl`/`bundle`/`doc`의 `message`는 구조 `MsgId` 45종 + ST-1242 Tier-1 카탈로그 625종에 대해 선택된 언어로 출력됩니다. `vis fmt`는 ST-1220 시점에 `MsgId`가 없어 코드북의 짧은 문장만 사용하며, 제안 제목(`suggestion.title`/`--fix --dry-run`)도 `--lang`을 따릅니다(ST-1254). 식별자나 인수가 없는 변형은 비베트남어에서 코드북의 짧은 문장으로 폴백하며, `vi`는 원문을 유지합니다.
+- `check`/`run`/`repl`/`bundle`/`doc`의 `message`는 구조 `MsgId` 45종 + ST-1242 Tier-1 카탈로그 625종에 대해 선택된 언어로 출력됩니다. `vis fmt`도 ST-1294부터 `FmtError`의 `msg_id`/`args`를 통해 5개 언어 카탈로그의 상세 문장을 사용하며(카탈로그 템플릿이 없는 렉서 진단은 코드북 짧은 문장), 제안 제목(`suggestion.title`/`--fix --dry-run`)도 `--lang`을 따릅니다(ST-1254). 식별자나 인수가 없는 변형은 비베트남어에서 코드북의 짧은 문장으로 폴백하며, `vi`는 원문을 유지합니다.
 - `--lang all`을 단일 코드에 적용하면 5줄을 출력하고, `--list`와 함께 사용하면 `# vi`/`# en`/`# ja`/`# zh`/`# ko` 다섯 블록으로 나눕니다. `--json`은 `all`을 지원하지 않습니다(단일 행 기계 판독 계약 유지).
 - `--long`(단일 코드 대상, `--list`와 병용 불가)은 선택된 언어로 **원인**/**해결 방법**을 추가 출력합니다. `--json`에서는 `cause`/`fix` 필드가 추가됩니다. 현재 코드북의 59개 코드 전체에 장문 설명이 제공됩니다(`vis explain --list` 기준의 동적 개수). 코드북에 없는 코드는 사용 오류이며 종료 코드 2를 반환합니다.
 - `--search <키워드>`는 59개 코드를 **코드 또는 설명 문장** 기준으로 5개 언어 전체에서 대소문자 구분 없이 검색합니다. 일치 항목이 없으면 아무것도 출력하지 않고 종료 코드 **0**을 반환합니다(`--json`의 경우 `{"codes":[]}`). `--lang all`과 함께 사용하면 다섯 블록으로 나뉩니다. 코드/`--list`/`--long`과는 함께 사용할 수 없습니다(종료 코드 2).
-- 프로그램 진단(`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`)은 구조 `MsgId` 45종 + Tier-1 카탈로그 625종에 대해 `--lang`/`VIS_LANG`/`[diagnostics] lang`을 따릅니다. `vis fmt`는 `MsgId`가 없어 코드북의 짧은 문장만 사용합니다(ST-1220). 템플릿/인수가 없으면 비베트남어에서는 코드북의 짧은 문장으로 폴백하고 `vi`는 원문을 유지합니다. 적용 범위는 [`../chan-doan-da-ngu.md`](../vi/chan-doan-da-ngu.md)를 참조하십시오.
+- 프로그램 진단(`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`)은 구조 `MsgId` 45종 + Tier-1 카탈로그 625종에 대해 `--lang`/`VIS_LANG`/`[diagnostics] lang`을 따릅니다. `vis fmt`도 `FmtError`의 `msg_id`/`args`를 통해 5개 언어 카탈로그의 상세 문장을 사용합니다(ST-1294; 카탈로그 템플릿이 없는 렉서 진단은 짧은 문장). 템플릿/인수가 없으면 비베트남어에서는 코드북의 짧은 문장으로 폴백하고 `vi`는 원문을 유지합니다. 적용 범위는 [`../chan-doan-da-ngu.md`](../vi/chan-doan-da-ngu.md)를 참조하십시오.
 
 ## 11. 종료 코드
 

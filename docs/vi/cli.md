@@ -210,7 +210,8 @@ vis fmt --lang en app.vis               # câu lỗi cú pháp dịch sang tiế
 
 Mặc định: NFC, CRLF→LF, tab→4 dấu cách, bỏ khoảng trắng cuối dòng, đúng một newline cuối.
 `--lang vi|en|ja|zh|ko` (hoặc `VIS_LANG`, `[diagnostics] lang` trong `vis.toml`) dịch câu chẩn
-đoán cú pháp trong lỗi `fmt` (cả text, `--json` và `--stdin`); thứ tự `--lang` > `VIS_LANG` >
+đoán cú pháp trong lỗi `fmt` (cả text, `--json` và `--stdin`) qua `MsgId`/catalog 5 ngữ (ST-1294);
+chẩn đoán từ vựng chưa có mẫu dùng câu ngắn sổ mã bản địa. Thứ tự `--lang` > `VIS_LANG` >
 `vis.toml` > `vi`; mặc định `vi` nguyên văn byte-identical (ST-1220).
 `--normalize-space` (opt-in) chuẩn hoá thêm khoảng trắng biểu thức; không truyền thì giữ
 nguyên. `--normalize-use` (opt-in) sắp xếp/khử trùng và gom danh sách `use`/`from`/`pub use`/
@@ -350,6 +351,10 @@ vis lsp --stdio                   # Language Server cho trình soạn thảo
 `curl -i http://127.0.0.1:8080/health`), `etl` (đọc stdin, tổng/trung bình).
 `vis init [--lib|--bin]` khởi tạo `vis.toml` + `.gitignore` tại thư mục hiện tại (không ghi đè mã nguồn).
 
+`vis lsp --stdio` chạy Language Server JSON-RPC 2.0 trên stdio (khung `Content-Length`, vòng đời
+`initialize`/`shutdown`/`exit`, method tài liệu/workspace và `publishDiagnostics`); đặc tả đầy đủ ở
+[`lsp-jsonrpc.md`](lsp-jsonrpc.md).
+
 ## 10. Mã lỗi và giải thích
 
 ```sh
@@ -368,7 +373,8 @@ vis explain --list --json
   env/cờ, `[diagnostics] lang` trong `vis.toml` gần thư mục hiện tại/tệp đầu được dùng
   (`explain`: ST-796; `check`: ST-792). Với 45 mẫu `MsgId` cấu trúc + **625 mẫu catalog Tier-1**
   (`MsgId::Catalog`, ST-1242), `message` của `check`/`run` (và `repl`/`bundle`/`doc`) được dịch;
-  `vis fmt` (ST-1220) chưa gắn `MsgId` nên chỉ dùng câu ngắn sổ mã theo ngôn ngữ (mất chi tiết); tiêu đề `suggestion.title`/`--fix --dry-run` cũng theo `--lang` (`ST-1254`).
+  `vis fmt` (ST-1294) cũng mang `msg_id`/`args` từ `FmtError` nên dịch chi tiết theo catalog 5 ngữ
+  (chẩn đoán từ vựng chưa có mẫu dùng câu ngắn sổ mã bản địa); tiêu đề `suggestion.title`/`--fix --dry-run` cũng theo `--lang` (`ST-1254`).
   Biến thể chưa có mẫu ở non-Vi dùng câu ngắn sổ mã, còn `vi` giữ nguyên câu gốc (`VD-858`).
 - `--lang all` với một mã in 5 dòng; với `--list` chia 5 khối `# vi`/`# en`/`# ja`/`# zh`/`# ko`.
   `--json` chưa hỗ trợ `all` (giữ hợp đồng một dòng máy đọc).

@@ -314,6 +314,24 @@ fn tab_trong_dong_va_trong_chu_thich_duoc_giu() {
     );
 }
 
+/// **ST-1294** — `FmtError` mang `msg_id`/`args` của chẩn đoán parser để tầng CLI dịch
+/// đủ 5 ngữ theo catalog; chẩn đoán từ vựng chưa có mẫu giữ `None`.
+#[test]
+fn loi_parse_mang_msg_id_va_args_con_loi_lex_thi_none() {
+    let e = format("fn a(1):\n    1\n").expect_err("phải từ chối tham số số");
+    assert_eq!(e.code, "VS0201");
+    assert!(
+        e.msg_id.is_some(),
+        "lỗi parse phải mang MsgId catalog: {e:?}"
+    );
+    assert_eq!(e.args, vec!["1".to_string()], "args phải là token gặp");
+    assert!(e.message.contains("mong định danh, thật `1`"), "{e:?}");
+    let lex = format("let s = \"abc\n").expect_err("phải từ chối chuỗi hở");
+    assert_eq!(lex.code, "VS0101");
+    assert!(lex.msg_id.is_none(), "lỗi lex chưa có mẫu catalog: {lex:?}");
+    assert!(lex.args.is_empty());
+}
+
 #[test]
 fn dong_chi_chu_thich_va_dong_noi_giu_nguyen() {
     // Dòng chỉ có chú thích và dòng nối (`|>` / trong ngoặc) không phải "cấp khối": giữ thụt lề gốc

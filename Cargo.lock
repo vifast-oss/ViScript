@@ -766,6 +766,7 @@ version = "0.11.0"
 name = "vis-fmt"
 version = "0.11.0"
 dependencies = [
+ "vis-diag",
  "vis-syntax",
 ]
 

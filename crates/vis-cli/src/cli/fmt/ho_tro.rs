@@ -204,17 +204,16 @@ pub(super) fn cau_doc_loi(detail: &str, lang: vis_diag::Lang) -> String {
     }
 }
 
-/// **ST-1220** — câu chẩn đoán của `FmtError` theo `lang`. Mọi chẩn đoán lexer/parser hiện
-/// tại đều `msg_id: None` (kiểm chứng: hai constructor trong `vis-syntax` hardcode `None`),
-/// nên dùng đường như `check`/`run`: không mẫu ⇒ câu ngắn sổ mã bản địa (non-Vi mất chi tiết),
-/// `Vi` giữ nguyên văn byte-identical. Khi có `MsgId` lex/parse đầu tiên, mở rộng `FmtError`
-/// mang mẫu+tham số ở lát đó.
+/// **ST-1220/ST-1294** — câu chẩn đoán của `FmtError` theo `lang`. `FmtError` mang
+/// `msg_id`/`args` từ chẩn đoán parser (catalog Tier-1 5 ngữ) nên dùng chung đường với
+/// `check`/`run`/`doc`: có mẫu ⇒ câu chi tiết theo ngôn ngữ; chẩn đoán từ vựng chưa có mẫu
+/// (`None`) ⇒ câu ngắn sổ mã bản địa; `Vi` luôn giữ nguyên văn byte-identical.
 pub(super) fn cau_loi_fmt(e: &vis_fmt::FmtError, lang: vis_diag::Lang) -> String {
     if lang == vis_diag::Lang::Vi {
         return e.message.clone();
     }
     match vis_diag::lookup_str(e.code) {
-        Some(code) => vis_diag::render_chi_tiet(code, None, &[], lang, &e.message),
+        Some(code) => vis_diag::render_chi_tiet(code, e.msg_id, &e.args, lang, &e.message),
         None => e.message.clone(),
     }
 }
