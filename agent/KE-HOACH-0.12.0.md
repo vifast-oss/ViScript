@@ -830,3 +830,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1755 hàng QUEUE)/`gen_decisions_index --check` (985 mục)/
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `b0012ca05` (0.12-46). Chưa bump/tag/push/release `0.12.0`.
 
+## 5at. Sóng bổ sung `0.12-48` (`VD-997`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1358` | LSP hover biến thể enum có trường hiện chữ ký đầy đủ | **DONE**: `hover_bien_the_enum`; test `lsp_hover_bien_the_enum_co_truong` PASS, `lsp_hover` 45/45; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
