@@ -9,6 +9,9 @@ ViScript có **85 phương thức lõi** gắn với kiểu của giá trị nh�
 [`thu-vien-chuan.md`](thu-vien-chuan.md). Cùng một tên có thể có ở nhiều kiểu
 (`len`, `is_empty`, `first`…), tầng kiểm chọn theo kiểu thật của giá trị nhận.
 
+> Máy đọc: `vis doc --std --methods [--format md|json|html] [--search <từ khoá>] [--lang vi|en|ja|zh|ko]`
+> sinh từ `builtin_method::METHODS` + `SHOW_UNIVERSAL` (85 phương thức).
+>
 > **Cách đọc bảng:** cột **Chữ ký** ghi dạng chuẩn hoá (như `builtin_method` cho LSP), **không**
 > có nghĩa là tồn tại hàm module cùng tên. Gọi dạng hàm `list.x(xs, …)` khi tên **chỉ-method**
 > ⇒ `VS0301`; gọi dạng chấm `xs.x(…)` luôn đúng. Tên **chỉ-hàm** vẫn gọi được dạng chấm nhờ

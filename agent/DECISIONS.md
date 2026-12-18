@@ -13479,3 +13479,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: `ST-1319` `lang_it st1297` 8/8; `ST-1320` test `lsp_completion_use_std_va_tuong_doi` PASS, `lsp_it` đầy đủ; cổng cuối chạy sau `[ST-00]`.
 
+### VD-961 — Sóng bổ sung `0.12-12`: `vis doc --std --methods` liệt kê 85 phương thức lõi (Agent 0, 2026-12-18/19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-960`.
+- **Quyết định**: thêm `ST-1321` — cờ `--methods` (chỉ với `--std`, từ chối `--module`) cho `vis doc --std` sinh danh mục 85 phương thức lõi từ `builtin_method::METHODS` + `SHOW_UNIVERSAL`, nhóm theo `recv_ten` (`*` cho `show` phổ quát), md/json/html (JSON `total/group_count/groups`), dùng chung `--search` AND, `--lang` 5 ngữ và `--out`; cập nhật usage/completion; không đổi `API-STD = 461/29`.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `st1321_doc_std_methods_md_json_html_search` PASS; cổng cuối chạy sau `[ST-00]`.
+

@@ -186,6 +186,7 @@ vis doc src/ --format html      # 自包含 HTML 页面（可用浏览器打开�
 vis doc src/ --format html --out site/   # 生成静态页面集：index.html + 各文件页面
 vis doc --std                   # 查阅 461 个 std.* 函数（按模块分组）
 vis doc --std --module http     # 仅查看单个模块（http、str、time 等）
+vis doc --std --methods         # 列出 85 个核心方法（按接收者分组）
 vis doc --std --search path.join  # 按名称或签名筛选（不区分大小写）
 vis doc --std --lang en         # 输出 5 种语言的 md/html 标题（vi|en|ja|zh|ko）
 vis doc --std --format html --out api/   # 生成静态 HTML API 页面，无需源代码
@@ -193,7 +194,7 @@ vis doc src/ --public-only      # 仅输出公开条目
 vis doc src/ --lang en          # 按指定语言输出解析诊断
 ```
 
-`##` 注释附着于文件级条目；`vis doc` 支持单文件与递归目录。`--format html` 会对 HTML 进行转义（`&lt;`、`&amp;` 等），提供带锚点的目录与内部 `use ./` 链接，并内联自包含 CSS——**不包含** JavaScript 或外部资源；`--public-only` 对三种格式均生效。`md`/`json` 输出保持字节级不变。`--out <目录>`（仅适用于 `html`）会生成 `index.html` 及每个文件对应的页面（`<slug>.html`），使用相对链接，重复执行时覆盖；单文件输入则生成 `index.html`。`--std` 基于**单一 `FUNCS` 表**生成查阅页面（名称 + 签名，按 29 个模块分组），无需提供 `<path>`；`--module <名称>` 将结果限定为单个模块（未知名称 ⇒ 退出码 2）；`--search <关键字>` 按完整名称或签名进一步筛选（不区分大小写；以空格分隔的多个词为 AND），可与 `--module` 组合；无匹配 ⇒ `0` 个函数 / `0` 个模块（md/json/html 仍有效）；未带 `--std` 或关键字为空 ⇒ 退出码 2；`md`/`json`/`html` 行为同上，`--out` 生成 `index.html`。`--std` 的 `md`/`html` 标题与标签遵循 `--lang` > `VIS_LANG` > `vi`（支持 5 种语言）；JSON 中立且 5 种语言完全一致。`vis doc` 的解析诊断语言遵循 `--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`；源码文档的结构框架及 HTML 界面文字（如 `Mục lục`）仍保持越南语。
+`##` 注释附着于文件级条目；`vis doc` 支持单文件与递归目录。`--format html` 会对 HTML 进行转义（`&lt;`、`&amp;` 等），提供带锚点的目录与内部 `use ./` 链接，并内联自包含 CSS——**不包含** JavaScript 或外部资源；`--public-only` 对三种格式均生效。`md`/`json` 输出保持字节级不变。`--out <目录>`（仅适用于 `html`）会生成 `index.html` 及每个文件对应的页面（`<slug>.html`），使用相对链接，重复执行时覆盖；单文件输入则生成 `index.html`。`--std --methods`（不可与 `--module` 组合）从 `builtin_method::METHODS` + `SHOW_UNIVERSAL` 输出 85 个核心方法（md/json/html；JSON 使用 `groups`/`group_count`；`--search` 支持 AND）。`--std` 基于**单一 `FUNCS` 表**生成查阅页面（名称 + 签名，按 29 个模块分组），无需提供 `<path>`；`--module <名称>` 将结果限定为单个模块（未知名称 ⇒ 退出码 2）；`--search <关键字>` 按完整名称或签名进一步筛选（不区分大小写；以空格分隔的多个词为 AND），可与 `--module` 组合；无匹配 ⇒ `0` 个函数 / `0` 个模块（md/json/html 仍有效）；未带 `--std` 或关键字为空 ⇒ 退出码 2；`md`/`json`/`html` 行为同上，`--out` 生成 `index.html`。`--std` 的 `md`/`html` 标题与标签遵循 `--lang` > `VIS_LANG` > `vi`（支持 5 种语言）；JSON 中立且 5 种语言完全一致。`vis doc` 的解析诊断语言遵循 `--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`；源码文档的结构框架及 HTML 界面文字（如 `Mục lục`）仍保持越南语。
 
 ## 6. REPL
 

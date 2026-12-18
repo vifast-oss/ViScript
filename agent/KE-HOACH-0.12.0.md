@@ -293,3 +293,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1718 hàng QUEUE)/`gen_decisions_index --check` (949 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5j. Sóng bổ sung `0.12-12` (`VD-961`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1321` | `vis doc --std --methods` xuất 85 phương thức lõi (md/json/html, `--search` AND, 5 ngữ) | **DONE `9b9381caa`**: `gom_methods` + renderers, test `cli_it` PASS, docs 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

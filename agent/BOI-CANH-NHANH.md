@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-960`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-961`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
@@ -94,6 +94,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 **Sóng bổ sung `0.12-10` (`VD-959`, 2026-12-18/19→10:00 JST 2026-12-19)**: `ST-1318` `vis explain --search` tìm thêm `cause`/`fix` của `--long` 5 ngữ DONE (`70eca5ecb`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `929a098ba`: `gate --fast` PASS, `vis-diff 100k lech=0` (81.8s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1a2e40b6…`, gzip `2.018.313 B`), `vis-soak` 10/10 vòng PASS (836s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
 **Sóng bổ sung `0.12-11` (`VD-960`, 2026-12-18/19→10:00 JST 2026-12-19)**: `ST-1319` `PathLike` cho `cmd` `proc.*` DONE (`585d1923d`), `ST-1320` LSP completion đường dẫn module trong `use`/`from` DONE (`8052522db`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `02f08c496`: `gate --fast` PASS, `vis-diff 100k lech=0` (87.9s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` 10/10 vòng PASS (843s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
+
+**Sóng bổ sung `0.12-12` (`VD-961`, 2026-12-18/19→10:00 JST 2026-12-19)**: `ST-1321` `vis doc --std --methods` xuất 85 phương thức lõi DONE (`9b9381caa`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 

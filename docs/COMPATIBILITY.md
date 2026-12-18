@@ -128,11 +128,12 @@
   bộ ngữ pháp VS Code nhận `pub(pkg)` và từ chối `pub(test)`.
 - `vis completion <bash|zsh|fish|powershell>` (`ST-1244`): PowerShell dùng
   `Register-ArgumentCompleter -Native -CommandName vis`.
-- `vis doc --std [--module <tên>] [--search <từ khoá>] [--format md|json|html] [--out <dir>] [--lang vi|en|ja|zh|ko]`:
+- `vis doc --std [--module <tên> | --methods] [--search <từ khoá>] [--format md|json|html] [--out <dir>] [--lang vi|en|ja|zh|ko]`:
   tiêu đề/nhãn `md`/`html` theo `--lang`/`VIS_LANG`/`vi`; JSON trung lập ngôn ngữ (`ST-1245`);
   `--search` lọc theo tên đầy đủ/chữ ký, không phân biệt hoa/thường, kết hợp được `--module`
   (`ST-1308`); nhiều từ cách nhau bởi khoảng trắng là AND (`ST-1317`). `vis explain --search` cũng
-  AND nhiều từ (`ST-1316`) và tìm cả `cause`/`fix` của `--long` (`ST-1318`).
+  AND nhiều từ (`ST-1316`) và tìm cả `cause`/`fix` của `--long` (`ST-1318`). `--methods` xuất 85
+  phương thức lõi từ `builtin_method::METHODS` (`ST-1321`).
 
 ## 4. Thay đổi phá vỡ tương thích trong `v0.7.0` (0-legacy)
 

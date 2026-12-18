@@ -185,6 +185,7 @@ vis doc src/ --format html      # 自己完結 HTML ページ（ブラウザで�
 vis doc src/ --format html --out site/   # 静的ページ一式を書き出し: index.html + 各ファイル
 vis doc --std                   # 461 個の std.* 関数を参照（モジュール別）
 vis doc --std --module http     # 単一モジュール（http, str, time, …）
+vis doc --std --methods         # 85 個の組み込みメソッドを一覧（レシーバー別）
 vis doc --std --search path.join  # 名前またはシグネチャで絞り込み（大文字小文字不問）
 vis doc --std --lang en         # md/html の見出しを5言語で出力（vi|en|ja|zh|ko）
 vis doc --std --format html --out api/   # ソース不要の静的 HTML API リファレンス
@@ -192,7 +193,7 @@ vis doc src/ --public-only      # 公開項目のみ
 vis doc src/ --lang en          # 構文解析診断の言語を指定
 ```
 
-`##` 注釈はファイルレベル項目に付随する。`vis doc` は単一ファイルおよびディレクトリの再帰走査をサポートする。`--format html` は HTML をエスケープし（`&lt;`、`&amp;` など）、目次アンカーと内部 `use ./` リンクを備え、CSS はインラインで自己完結する（**JS/外部アセットなし**）。`--public-only` は3形式すべてに適用される。`md`/`json` 出力は従来どおりバイト列同一である。`--out <ディレクトリ>`（`html` のみ）は `index.html` と各ファイルごとのページ（`<slug>.html`）を書き出し、相対リンクを用い、再実行時に上書きする。単一ファイルの場合は `index.html` を書き出す。`--std` は **単一の `FUNCS` テーブル**から参照ページを生成し（名前 + シグネチャ、29モジュールに分類）、`<path>` を必要としない。`--module <名前>` は単一モジュールに絞り込む（未知の名前は終了コード 2）。`--search <キーワード>` は完全名またはシグネチャでさらに絞り込み（大文字小文字不問、空白区切りの複数語は AND）、`--module` と併用可能。一致なしは `0` 関数 / `0` モジュール（md/json/html として有効）、`--std` なしまたは空キーワードは終了コード 2。`md`/`json`/`html` および `--out` の挙動は同様であり、`--out` は `index.html` を書き出す。`--std` の `md`/`html` 見出し・ラベルは `--lang` > `VIS_LANG` > `vi` に従う（5言語対応）。JSON は言語中立で5言語とも同一である。`vis doc` の構文解析診断は `--lang` > `VIS_LANG` > `vis.toml` の `[diagnostics] lang` > `vi` に従って翻訳される。ソース文書の枠組みおよび HTML UI 文言（例: `Mục lục`）はベトナム語のまま維持される。
+`##` 注釈はファイルレベル項目に付随する。`vis doc` は単一ファイルおよびディレクトリの再帰走査をサポートする。`--format html` は HTML をエスケープし（`&lt;`、`&amp;` など）、目次アンカーと内部 `use ./` リンクを備え、CSS はインラインで自己完結する（**JS/外部アセットなし**）。`--public-only` は3形式すべてに適用される。`md`/`json` 出力は従来どおりバイト列同一である。`--out <ディレクトリ>`（`html` のみ）は `index.html` と各ファイルごとのページ（`<slug>.html`）を書き出し、相対リンクを用い、再実行時に上書きする。単一ファイルの場合は `index.html` を書き出す。`--std --methods`（`--module` とは併用不可）は `builtin_method::METHODS` + `SHOW_UNIVERSAL` から 85 個の組み込みメソッドを出力する（md/json/html、JSON は `groups`/`group_count`、`--search` の AND も有効）。`--std` は **単一の `FUNCS` テーブル**から参照ページを生成し（名前 + シグネチャ、29モジュールに分類）、`<path>` を必要としない。`--module <名前>` は単一モジュールに絞り込む（未知の名前は終了コード 2）。`--search <キーワード>` は完全名またはシグネチャでさらに絞り込み（大文字小文字不問、空白区切りの複数語は AND）、`--module` と併用可能。一致なしは `0` 関数 / `0` モジュール（md/json/html として有効）、`--std` なしまたは空キーワードは終了コード 2。`md`/`json`/`html` および `--out` の挙動は同様であり、`--out` は `index.html` を書き出す。`--std` の `md`/`html` 見出し・ラベルは `--lang` > `VIS_LANG` > `vi` に従う（5言語対応）。JSON は言語中立で5言語とも同一である。`vis doc` の構文解析診断は `--lang` > `VIS_LANG` > `vis.toml` の `[diagnostics] lang` > `vi` に従って翻訳される。ソース文書の枠組みおよび HTML UI 文言（例: `Mục lục`）はベトナム語のまま維持される。
 
 ## 6. REPL
 

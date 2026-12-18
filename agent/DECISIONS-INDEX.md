@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-960`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-961`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **949** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **950** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -963,3 +963,4 @@
 | VD-958 | Sóng bổ sung `0.12-9`: tìm kiếm nhiều từ khoá AND cho `vis explain --search` và `vis doc --std --search` (Agent 0, 2026-12-18/19) | đã chốt | 13457 |
 | VD-959 | Sóng bổ sung `0.12-10`: `vis explain --search` tìm cả mô tả dài `cause`/`fix` (Agent 0, 2026-12-18/19) | đã chốt | 13466 |
 | VD-960 | Sóng bổ sung `0.12-11`: `PathLike` cho `cmd` của `proc.*`, LSP completion đường dẫn module (Agent 0, 2026-12-18/19) | đã chốt | 13473 |
+| VD-961 | Sóng bổ sung `0.12-12`: `vis doc --std --methods` liệt kê 85 phương thức lõi (Agent 0, 2026-12-18/19) | đã chốt | 13482 |
