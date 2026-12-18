@@ -74,6 +74,8 @@ mod goi_y;
 mod inlay_hint;
 #[path = "features/ky_hieu.rs"]
 mod ky_hieu;
+#[path = "features/nhap_goi_y.rs"]
+mod nhap_goi_y;
 #[path = "features/semantic_tokens.rs"]
 mod semantic_tokens;
 #[path = "features/thuc_thi.rs"]

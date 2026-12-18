@@ -1,0 +1,212 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! **ST-1338/ST-1339 (VD-977/VD-978)** — completion tên hàm sau `from <module> use <prefix>`:
+//! module chuẩn `std/<module>` lấy từ `FUNCS`; module địa phương (`./util`, `../lib`, tên trần)
+//! đọc tệp nguồn từ đĩa và liệt kê item cấp tệp không-private (`pub`/`pub(pkg)`).
+
+use std::path::{Path, PathBuf};
+
+use vis_core::limits::LSP_MAX_TEP_BYTES as TRAN_TEP;
+use vis_syntax::use_spec::visibility_cua_node;
+use vis_syntax::{Kind, Mode, Node, NodeKind};
+
+use super::phan_tich::{GoiY, KetQua};
+
+/// Lấy tiền tố sau `pub`/`pub(pkg)` + `from` + `use` trên dòng hiện tại.
+fn tach_ngu_canh(kq: &KetQua, byte: usize) -> Option<(String, String)> {
+    let text = &kq.text;
+    let b = byte.min(text.len());
+    let line_start = text[..b].rfind('\n').map(|i| i + 1).unwrap_or(0);
+    let mut t = text[line_start..b].trim_start();
+    if let Some(rest) = t.strip_prefix("pub") {
+        let r = rest.trim_start();
+        if let Some(r2) = r.strip_prefix("(pkg)") {
+            t = r2.trim_start();
+        } else if let Some(r2) = r.strip_prefix("( pkg )") {
+            t = r2.trim_start();
+        } else if rest.starts_with(char::is_whitespace) {
+            t = r;
+        }
+    }
+    let after = match t.strip_prefix("from") {
+        Some(r) if r.starts_with(char::is_whitespace) => r.trim_start(),
+        _ => return None,
+    };
+    let module_end = after.find(char::is_whitespace).unwrap_or(after.len());
+    let module = after[..module_end].to_string();
+    if module.is_empty() {
+        return None;
+    }
+    let rest = after[module_end..].trim_start();
+    let rest = match rest.strip_prefix("use") {
+        Some(r) if r.is_empty() || r.starts_with(char::is_whitespace) => r.trim_start(),
+        _ => return None,
+    };
+    let prefix = rest.rsplit(',').next().unwrap_or(rest).trim_start();
+    if !prefix.chars().all(|c| c.is_alphanumeric() || c == '_') {
+        return None;
+    }
+    Some((module, prefix.to_string()))
+}
+
+fn goi_y_std(module: &str, prefix: &str) -> Option<Vec<GoiY>> {
+    if !vis_hir::stdlib::MODULES.contains(&module) {
+        return None;
+    }
+    let mut ds: Vec<GoiY> = vis_hir::stdlib::FUNCS
+        .iter()
+        .filter_map(|f| {
+            let (m, ham) = f.name.split_once('.')?;
+            if m != module || !ham.starts_with(prefix) {
+                return None;
+            }
+            let ps: Vec<&str> = f.params.iter().map(|t| t.ten()).collect();
+            Some(GoiY {
+                label: ham.to_string(),
+                kind: 3,
+                detail: Some(format!("{}({}) -> {}", f.name, ps.join(", "), f.ret.ten())),
+            })
+        })
+        .collect();
+    ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));
+    ds.dedup_by(|a, b| a.label == b.label);
+    ds.truncate(200);
+    Some(ds)
+}
+
+/// Đường dẫn tệp module địa phương từ URI tài liệu hiện tại + đường dẫn module tương đối.
+fn tep_module_dia_phuong(kq: &KetQua, module: &str) -> Option<PathBuf> {
+    if module.starts_with("std/")
+        || module.starts_with("std.")
+        || module.starts_with("pkg/")
+        || module.starts_with('/')
+    {
+        return None;
+    }
+    let duong = crate::uri_thanh_duong(&kq.uri)?;
+    let doc = Path::new(&duong);
+    let goc = doc
+        .parent()
+        .filter(|d| !d.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let mut p = goc.to_path_buf();
+    for seg in module.split('/') {
+        match seg {
+            "" | "." => {}
+            ".." => p.push(".."),
+            s => p.push(s),
+        }
+    }
+    if p.extension()
+        .and_then(|x| x.to_str())
+        .is_some_and(|x| x == "vis" || x == "vish")
+    {
+        return p.is_file().then_some(p);
+    }
+    let uu_tien = if doc.extension().and_then(|x| x.to_str()) == Some("vish") {
+        ["vish", "vis"]
+    } else {
+        ["vis", "vish"]
+    };
+    for ext in uu_tien {
+        let mut q = p.clone();
+        q.set_extension(ext);
+        if q.is_file() {
+            return Some(q);
+        }
+    }
+    None
+}
+
+fn la_item_cap_tep(k: NodeKind) -> Option<u8> {
+    match k {
+        NodeKind::FnDecl | NodeKind::CmdDecl => Some(3),
+        NodeKind::TypeDecl => Some(22),
+        NodeKind::EnumDecl => Some(13),
+        NodeKind::AliasDecl | NodeKind::NewtypeDecl => Some(25),
+        NodeKind::ConstDecl => Some(21),
+        NodeKind::TraitDecl => Some(11),
+        _ => None,
+    }
+}
+
+fn ten_node(n: &Node, toks: &[vis_syntax::Token]) -> Option<String> {
+    let ds: Vec<&vis_syntax::Token> = n
+        .tokens(toks)
+        .filter(|t| !matches!(t.kind, Kind::Comment | Kind::DocComment))
+        .collect();
+    for (i, t) in ds.iter().enumerate() {
+        if t.kind != Kind::Ident {
+            continue;
+        }
+        if t.text == "pkg"
+            && i >= 2
+            && ds[i - 1].is_punct("(")
+            && ds[i - 2].kind == Kind::Kw
+            && ds[i - 2].text == "pub"
+        {
+            continue;
+        }
+        return Some(t.text.clone());
+    }
+    None
+}
+
+fn goi_y_dia_phuong(kq: &KetQua, module: &str, prefix: &str) -> Option<Vec<GoiY>> {
+    let tep = tep_module_dia_phuong(kq, module)?;
+    let text = vis_core::host::fsio::doc_chuoi_thuong_co_tran(&tep, TRAN_TEP, false).ok()?;
+    let mode = if tep.extension().and_then(|x| x.to_str()) == Some("vish") {
+        Mode::Command
+    } else {
+        Mode::Script
+    };
+    let parsed = vis_syntax::parse(&text, mode);
+    let mut ds: Vec<GoiY> = Vec::new();
+    for n in parsed.cst.root.children() {
+        let Some(kind) = la_item_cap_tep(n.kind) else {
+            continue;
+        };
+        if !visibility_cua_node(n, &parsed.cst.tokens).khong_private() {
+            continue;
+        }
+        let Some(ten) = ten_node(n, &parsed.cst.tokens) else {
+            continue;
+        };
+        if !ten.starts_with(prefix) {
+            continue;
+        }
+        let dong_dau = parsed
+            .text
+            .get(n.span.start..n.span.end)
+            .unwrap_or("")
+            .lines()
+            .next()
+            .unwrap_or("")
+            .trim_end_matches(':')
+            .trim();
+        let chu_ky = dong_dau
+            .strip_prefix("pub(pkg) ")
+            .or_else(|| dong_dau.strip_prefix("pub "))
+            .unwrap_or(dong_dau);
+        ds.push(GoiY {
+            label: ten,
+            kind,
+            detail: Some(format!("{module}: {chu_ky}")),
+        });
+    }
+    ds.sort_by(|a, b| a.label.as_bytes().cmp(b.label.as_bytes()));
+    ds.dedup_by(|a, b| a.label == b.label);
+    ds.truncate(200);
+    Some(ds)
+}
+
+/// Gợi ý tên item/hàm sau `from <module> use <prefix>` (std hoặc module địa phương).
+pub(crate) fn goi_y_use_item(kq: &KetQua, byte: usize) -> Option<Vec<GoiY>> {
+    let (module, prefix) = tach_ngu_canh(kq, byte)?;
+    if let Some(rest) = module
+        .strip_prefix("std/")
+        .or_else(|| module.strip_prefix("std."))
+    {
+        return goi_y_std(rest, &prefix);
+    }
+    goi_y_dia_phuong(kq, &module, &prefix)
+}

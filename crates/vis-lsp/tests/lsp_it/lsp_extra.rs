@@ -1234,3 +1234,54 @@ fn lsp_completion_from_std_item() {
     assert!(body2.contains(r#""label":"upper""#), "{body2}");
     assert!(!body2.contains(r#""label":"trim""#), "{body2}");
 }
+
+// ===== ST-1339 (VD-978): completion tên item sau `from ./util use` =====
+
+#[test]
+fn lsp_completion_from_local_item() {
+    let d = std::env::temp_dir().join(format!("vis-lsp-fromlocal-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(
+        d.join("util.vis"),
+        "pub fn cong(a: int, b: int) -> int:\n    a + b\n\nfn bi_mat() -> int:\n    1\n\npub type Diem:\n    x: int\n",
+    )
+    .expect("util");
+    let text = "from ./util use co\n";
+    let main = d.join("main.vis");
+    std::fs::write(&main, text).expect("main");
+    let uri = format!("file://{}", main.display());
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(&uri, text)),
+        khung(&completion(2, &uri, 0, 18))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"cong""#), "{body}");
+    assert!(
+        body.contains(r#""detail":"./util: fn cong(a: int, b: int) -> int""#),
+        "{body}"
+    );
+    assert!(
+        !body.contains(r#""label":"bi_mat""#),
+        "lọt item private: {body}"
+    );
+
+    let text2 = "from ./util use Di\n";
+    std::fs::write(&main, text2).expect("main2");
+    let vao2 = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(&uri, text2)),
+        khung(&completion(2, &uri, 0, 18))
+    );
+    let (code2, out2, err2) = chay(&vao2);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code2, 0, "stderr: {err2}");
+    let body2 = frame_cuoi(&out2);
+    assert!(body2.contains(r#""label":"Diem""#), "{body2}");
+    assert!(body2.contains(r#""detail":"./util: type Diem""#), "{body2}");
+}
