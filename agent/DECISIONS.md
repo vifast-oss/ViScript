@@ -13551,3 +13551,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `st1331_tab_doc_truong_va_bien_the_enum` PASS, `repl::completion_tests` 3/3; cổng cuối chạy sau `[ST-00]`.
 
+### VD-971 — Sóng bổ sung `0.12-22`: `vis bench --filter` không phân biệt hoa/thường + nhiều từ AND (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-970`.
+- **Quyết định**: thêm `ST-1332` — `vis bench --filter` lọc không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND, mỗi từ khớp tên bench hoặc đường dẫn tệp; giữ tương thích chuỗi rỗng/khoảng trắng cũ; không đổi định dạng output/exit; cập nhật docs CLI 5 ngữ/SPEC/COMPATIBILITY.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: các ca mới trong `st878_bench_cli_va_parity` PASS (`stdlib_it st878` 6/6); cổng cuối chạy sau `[ST-00]`.
+

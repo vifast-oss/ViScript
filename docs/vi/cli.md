@@ -178,7 +178,7 @@ vis test --timeout 2000          # mỗi ca ≤ 2000 ms
 ```sh
 vis bench                              # mọi bench fn trong dự án/thư mục hiện tại
 vis bench bench/so_sanh.vis            # tệp/thư mục cụ thể
-vis bench --filter map_build --json    # lọc theo tên bench/đường dẫn, đầu ra máy đọc
+vis bench --filter map_build --json    # lọc tên bench/đường dẫn (không phân biệt hoa/thường, nhiều từ AND), đầu ra máy đọc
 vis bench --warmup 2 --iters 1000 --samples 7
 vis bench --json-out base.json && vis bench --compare base.json  # so median_ns (delta ra stderr)
 ```
@@ -186,7 +186,8 @@ vis bench --json-out base.json && vis bench --compare base.json  # so median_ns 
 Mỗi `bench fn` chạy trong tiến trình con `vis run --no-cache` trên đúng tệp gốc (giữ `use ./`,
 `../`, `vis.lock`, `pub(pkg)` cùng gói, `[dev-dependencies]`), đo bằng `time.monotonic_ns()`
 quanh `N` vòng sau `W` vòng khởi động. Cờ: `--interp`, `--strict-caps`/`--no-strict-caps`,
-`--cap <spec>`, `--filter <substr>`, `--list`, `--json`, `--json-out <path>`,
+`--cap <spec>`, `--filter <từ khoá>` (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng
+trắng là AND trên tên bench/đường dẫn), `--list`, `--json`, `--json-out <path>`,
 `--warmup <N>` (mặc định 2), `--iters <N>` (bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu),
 `--samples <N>` (mặc định 5, 1..=10000). Bảng stdout:
 `bench <tên> (<tệp>): iters=<n> samples=<s> min=… median=… p95=… max=… mean=…`;

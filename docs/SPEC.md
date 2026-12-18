@@ -1157,7 +1157,8 @@ Trong dự án có `vis.toml`, bỏ trống đường dẫn sẽ dùng `entry` v
 - Chạy mọi `bench fn` khai báo cấp tệp trong `.vis` thuộc tệp/thư mục (quét đệ quy, bỏ
   `.git`/`target`/`node_modules`/`.vis`/`vendor`), theo thứ tự tệp đã sắp rồi thứ tự khai báo.
 - Cờ: `--interp`, `--lang vi|en|ja|zh|ko`, `--strict-caps`/`--no-strict-caps`, `--cap <spec>`,
-  `--filter <substr>` (tên bench hoặc đường dẫn), `--list`, `--json`, `--json-out <path>`,
+  `--filter <từ khoá>` (tên bench hoặc đường dẫn; không phân biệt hoa/thường, nhiều từ khoảng trắng
+  là AND; `ST-1332`), `--list`, `--json`, `--json-out <path>`,
   `--compare <baseline.json>` (đọc baseline cùng shape `--json-out`, in delta `median_ns` ra
   stderr; không đổi stdout/exit; không đi với `--list`, không lặp cờ),
   `--warmup <N>` (mặc định 2), `--iters <N>` (bỏ trống ⇒ tự hiệu chỉnh tới ~50 ms/mẫu),
@@ -1467,6 +1468,8 @@ hạn đo và `str_transform` nghi layout drift). Chi tiết: [`../agent/KE-HOAC
 **Sóng bổ sung `0.12-20`** (`VD-969`, trước khi phát hành `0.12.0`): REPL `:doc Type.field` và `:doc Enum.Variant` tra trường bản ghi/biến thể enum trong phiên (`ST-1330`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
 
 **Sóng bổ sung `0.12-21`** (`VD-970`, trước khi phát hành `0.12.0`): REPL Tab sau `:doc` hoàn thành thêm trường bản ghi `Type.field` và biến thể enum `Enum.Variant` (`ST-1331`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
+
+**Sóng bổ sung `0.12-22`** (`VD-971`, trước khi phát hành `0.12.0`): `vis bench --filter` lọc không phân biệt hoa/thường, nhiều từ khoảng trắng là AND trên tên bench/đường dẫn (`ST-1332`); giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`.
 
 **`ViScript v0.9.0`** (phát hành 2026-12-18; SemVer `0.x`, hợp đồng [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)): bản đóng băng bề mặt công khai tiền-`1.0`; giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`; hoàn thiện kiến trúc nội bộ (`fsio`/`limits`/`vis-core::parse`/tách tệp), `MsgId::Catalog` 625 mẫu 5 ngữ Tier-1, tag `proc.spawn_with` + `/bin/kill` trực tiếp, `vis completion powershell`, error model 461 hàm + `vis doc --std --lang` 5 ngữ; không có thay đổi phá vỡ API/format và không có `vis migrate`.
 

@@ -157,7 +157,7 @@ vis bench --warmup 2 --iters 1000 --samples 7
 vis bench --json-out base.json && vis bench --compare base.json  # 比较 median_ns（差值输出到 stderr）
 ```
 
-每个 `bench fn` 在独立子进程中以 `vis run --no-cache` 对原始源文件执行（从而保留 `use ./`、`../`、`vis.lock`、同包内的 `pub(pkg)` 以及 `[dev-dependencies]`），在 `W` 轮预热后围绕 `N` 轮循环使用 `time.monotonic_ns()` 进行计时。选项包括：`--interp`、`--strict-caps`/`--no-strict-caps`、`--cap <spec>`、`--filter <substr>`、`--list`、`--json`、`--json-out <path>`、`--warmup <N>`（默认 2）、`--iters <N>`（省略时自动校准至约 50 ms/样本）、`--samples <N>`（默认 5，范围 1..=10000）。stdout 表格格式为：`bench <名称> (<文件>): iters=<n> samples=<s> min=… median=… p95=… max=… mean=…`；退出码 `0` 表示成功，`1` 表示存在 bench 陷阱/错误，`2` 表示用法错误或未找到路径。
+每个 `bench fn` 在独立子进程中以 `vis run --no-cache` 对原始源文件执行（从而保留 `use ./`、`../`、`vis.lock`、同包内的 `pub(pkg)` 以及 `[dev-dependencies]`），在 `W` 轮预热后围绕 `N` 轮循环使用 `time.monotonic_ns()` 进行计时。选项包括：`--interp`、`--strict-caps`/`--no-strict-caps`、`--cap <spec>`、`--filter <关键字>`（不区分大小写；以空格分隔的多个词按 AND 匹配 bench 名称/文件路径）、`--list`、`--json`、`--json-out <path>`、`--warmup <N>`（默认 2）、`--iters <N>`（省略时自动校准至约 50 ms/样本）、`--samples <N>`（默认 5，范围 1..=10000）。stdout 表格格式为：`bench <名称> (<文件>): iters=<n> samples=<s> min=… median=… p95=… max=… mean=…`；退出码 `0` 表示成功，`1` 表示存在 bench 陷阱/错误，`2` 表示用法错误或未找到路径。
 
 ## 4. 代码格式化
 

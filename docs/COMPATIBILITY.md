@@ -118,6 +118,8 @@
 - `vis repl` giữ engine interp; `:doc <receiver>.` liệt kê thành viên std/method/phiên (`ST-1327`); `:doc Type.field`/`:doc Enum.Variant` tra trường/biến thể trong phiên (`ST-1330`), và Tab hoàn thành chúng sau `:doc` (`ST-1331`).
 - `vis fmt` chuẩn hoá `pub ( pkg )` → `pub(pkg)`; `--normalize-use` gom/sắp/khử trùng `use`/`from` giữ
   đúng ranh giới ba mức tầm nhìn.
+- `vis bench --filter <từ khoá>`: lọc tên bench/đường dẫn không phân biệt hoa/thường; nhiều từ khoảng
+  trắng là AND (`ST-1332`).
 - `vis doc --public-only` ẩn hoàn toàn `pub(pkg)` (kể cả cách viết có khoảng trắng `pub (pkg)`) và
   `pub(pkg) use/from`.
 - `vis lsp` hỗ trợ Module v2.1, lọc `pub(pkg)` theo owner gói, giải `pkg/<alias>/…` theo cổng `entry`,

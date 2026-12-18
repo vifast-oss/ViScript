@@ -158,7 +158,7 @@ vis bench --json-out base.json && vis bench --compare base.json  # median_ns 비
 
 각 `bench fn`은 원본 파일을 대상으로 `vis run --no-cache` 자식 프로세스에서 실행됩니다(따라서 `use ./`, `../`, `vis.lock`, 동일 패키지 내 `pub(pkg)`, `[dev-dependencies]`가 유지됩니다). 측정은 `W`회의 워밍업 이후 `N`회 반복 구간을 `time.monotonic_ns()`로 계측하는 방식으로 수행됩니다.
 
-지원 플래그는 `--interp`, `--strict-caps`/`--no-strict-caps`, `--cap <spec>`, `--filter <substr>`, `--list`, `--json`, `--json-out <path>`, `--warmup <N>`(기본값 2), `--iters <N>`(생략 시 표본당 약 50ms가 되도록 자동 보정), `--samples <N>`(기본값 5, 범위 1..=10000)입니다.
+지원 플래그는 `--interp`, `--strict-caps`/`--no-strict-caps`, `--cap <spec>`, `--filter <키워드>`(대소문자 무시; 공백으로 구분된 여러 단어는 bench 이름/파일 경로에 대해 AND), `--list`, `--json`, `--json-out <path>`, `--warmup <N>`(기본값 2), `--iters <N>`(생략 시 표본당 약 50ms가 되도록 자동 보정), `--samples <N>`(기본값 5, 범위 1..=10000)입니다.
 
 stdout 표 형식은 다음과 같습니다.
 

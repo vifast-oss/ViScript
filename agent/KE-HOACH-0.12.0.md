@@ -446,3 +446,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-21`; soak xanh gần nhất 10/10 trên `2bd5a9b0d`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5t. Sóng bổ sung `0.12-22` (`VD-971`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1332` | `vis bench --filter` CI + nhiều từ AND | **DONE `668254461`**: `loc_bench`, test `st878_bench_cli_va_parity` PASS (`st878` 6/6); docs CLI 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
