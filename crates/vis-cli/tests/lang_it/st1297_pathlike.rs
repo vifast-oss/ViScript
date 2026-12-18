@@ -298,6 +298,16 @@ fn pathlike_sai_kieu_va_path_khong_lot_tham_so_str() {
             "use std/path\nfn main():\n    print(path.join_all([p\"a\", \"b\"]))\n",
             "VS0412",
         ),
+        (
+            "sqlite-open-int",
+            "use std/sqlite\nfn main():\n    let r = sqlite.open(1)\n    print(r)\n",
+            "str | path",
+        ),
+        (
+            "sqlite-open-with-bool",
+            "use std/sqlite\nfn main():\n    let r = sqlite.open_with(true, true, 5000)\n    print(r)\n",
+            "str | path",
+        ),
     ] {
         tu_choi(tag, src, "VS0412", can);
     }
@@ -383,4 +393,42 @@ fn main():
     );
     assert!(cot.contains("VS0412"), "thiếu VS0412: {cot}");
     assert!(cot.contains("list[str | path]"), "thiếu kiểu gợi ý: {cot}");
+}
+
+#[test]
+fn pathlike_sqlite_open_nhan_path_va_str_hai_engine() {
+    let d = tam("sqlite");
+    let ds = d.display().to_string().replace('\\', "/");
+    let src = format!(
+        r#"use std/sqlite
+use std/path
+
+fn main():
+    match sqlite.open(p"{ds}/a.db"):
+        Ok(h):
+            match sqlite.execute(h, "CREATE TABLE IF NOT EXISTS t (x INTEGER)", []):
+                Ok(_): print("open path ok")
+                Err(e): print("exec err: " + e.message)
+            let _ = sqlite.close(h)
+        Err(e): print("open path err: " + e.message)
+    match sqlite.open_with(path("{ds}/b.db"), true, 5000):
+        Ok(h):
+            match sqlite.execute(h, "CREATE TABLE IF NOT EXISTS t (x INTEGER)", []):
+                Ok(_): print("open_with path ok")
+                Err(e): print("exec2 err: " + e.message)
+            let _ = sqlite.close(h)
+        Err(e): print("open_with path err: " + e.message)
+    match sqlite.open("{ds}/c.db"):
+        Ok(h):
+            print("open str ok")
+            let _ = sqlite.close(h)
+        Err(e): print("open str err: " + e.message)
+"#
+    );
+    chay_duoc(
+        "pathlike-sqlite",
+        &src,
+        "open path ok\nopen_with path ok\nopen str ok\n",
+    );
+    let _ = std::fs::remove_dir_all(&d);
 }

@@ -8,13 +8,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // Thiếu host ⇒ `VS0604`; mọi lỗi host (handle/SQL/params/giới hạn/authorizer/timeout/lỗi
         // SQLite) ⇒ `Err(Error)` dữ liệu (VD-241 pre-merge §1). -----
         StdId::SqliteOpen => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
             // Mặc định `create = true` (A0 I); busy mặc định 5 s (hữu hạn ≤ 60 s host kẹp).
             hop_nhat_fs(host.db_open(p, true, 5_000).map(Value::Str), span)
         }
         StdId::SqliteOpenWith => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let Value::Bool(create) = &args[1] else {
                 return Err(loi_dich(
                     format!("`{name}`: đối số 2 cần `bool`, được `{}`", args[1].show()),

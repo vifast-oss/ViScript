@@ -232,8 +232,8 @@ std_registry! {
     // **ST-745a (VD-779)**: đáp JSON gọn cho handler — `json_strict` compact + Content-Type.
     HttpJson => "http.json": [Ty::Int, Ty::Var(0)] -> Ty::HttpResp,
     // ----- std.sqlite -----
-    SqliteOpen => "sqlite.open": [Ty::Str] -> Ty::ResultStrStr,
-    SqliteOpenWith => "sqlite.open_with": [Ty::Str, Ty::Bool, Ty::Int] -> Ty::ResultStrStr,
+    SqliteOpen => "sqlite.open": [Ty::PathLike] -> Ty::ResultStrStr,
+    SqliteOpenWith => "sqlite.open_with": [Ty::PathLike, Ty::Bool, Ty::Int] -> Ty::ResultStrStr,
     SqliteClose => "sqlite.close": [Ty::Str] -> Ty::ResultUnitStr,
     SqliteExecute => "sqlite.execute": [Ty::Str, Ty::Str, Ty::List(&Ty::SqlValue)] -> Ty::ResultIntErr,
     SqliteExecuteBatch => "sqlite.execute_batch": [Ty::Str, Ty::Str] -> Ty::ResultIntErr,
