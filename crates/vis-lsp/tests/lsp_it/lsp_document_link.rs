@@ -220,3 +220,36 @@ fn lsp_document_link_chua_mo_va_thieu_params() {
         r#"{"jsonrpc":"2.0","id":3,"error":{"code":-32602,"message":"tham số không hợp lệ","data":null}}"#
     );
 }
+
+/// **ST-1314 (VD-958)** — `documentLink` cũng trả URL `http(s)` trong chú thích/chuỗi, cắt dấu
+/// câu cuối URL; giữ thứ tự nguồn và không đụng liên kết module.
+#[test]
+fn lsp_document_link_url_trong_chu_thich_va_chuoi() {
+    let text = "# xem https://example.com/a?b=1.\nfn main():\n    let u = \"http://localhost:8080/health\"\n";
+    let uri = "file:///a.vis";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(uri, text)),
+        khung(&doc_link(2, uri))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert_eq!(err, "");
+    let tra = Value::list(vec![
+        m(vec![
+            ("range", range(0, 6, 0, 31)),
+            ("target", s("https://example.com/a?b=1")),
+        ]),
+        m(vec![
+            ("range", range(2, 13, 2, 41)),
+            ("target", s("http://localhost:8080/health")),
+        ]),
+    ]);
+    let muon = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(2)),
+        ("result", tra),
+    ]));
+    assert_eq!(frame_cuoi(&out), muon);
+}

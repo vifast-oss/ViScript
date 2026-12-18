@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use vis_core::value::Value;
 use vis_syntax::use_spec::{ghep_duong_dan, tach_duong_dan};
-use vis_syntax::{Mode, NodeKind, Span};
+use vis_syntax::{Kind, Mode, NodeKind, Span};
 
 use super::jsonrpc::{m, phan_hoi, s};
 use super::phan_tich::KetQua;
@@ -137,6 +137,59 @@ fn vi_tri(text: &str, span: Span) -> Value {
     ])
 }
 
+fn la_ky_tu_url(c: char) -> bool {
+    !c.is_whitespace() && !matches!(c, '<' | '>' | '"' | '{' | '}' | '|' | '\\' | '^' | '`')
+}
+
+/// **ST-1314 (VD-958)** — tìm URL `http://`/`https://` trong chú thích và literal chuỗi; cắt dấu
+/// câu cuối URL (`.,;:!?` và ngoặc đóng không cân bằng) để liên kết mở đúng đích.
+fn them_url(text: &str, tok_span: Span, out: &mut Vec<(Span, String)>) {
+    if tok_span.start >= tok_span.end || tok_span.end > text.len() {
+        return;
+    }
+    let src = &text[tok_span.start..tok_span.end];
+    let mut i = 0usize;
+    while i < src.len() && out.len() < TOI_DA {
+        let rest = &src[i..];
+        let Some(rel) = rest.find("http://").or_else(|| rest.find("https://")) else {
+            break;
+        };
+        let bat_dau = i + rel;
+        let mut end = bat_dau;
+        for (off, ch) in src[bat_dau..].char_indices() {
+            if !la_ky_tu_url(ch) {
+                break;
+            }
+            end = bat_dau + off + ch.len_utf8();
+        }
+        loop {
+            if end <= bat_dau {
+                break;
+            }
+            let con = &src[bat_dau..end];
+            let last = con.chars().next_back().unwrap_or(' ');
+            let cat = matches!(last, '.' | ',' | ';' | ':' | '!' | '?');
+            let dong = matches!(last, '"' | '\'');
+            let ngoac = (last == ')' && con.matches(')').count() > con.matches('(').count())
+                || (last == ']' && con.matches(']').count() > con.matches('[').count())
+                || (last == '}' && con.matches('}').count() > con.matches('{').count());
+            if cat || dong || ngoac {
+                end -= last.len_utf8();
+            } else {
+                break;
+            }
+        }
+        if end > bat_dau {
+            let span = Span::new(tok_span.start + bat_dau, tok_span.start + end);
+            let target = text[span.start..span.end].to_string();
+            if !out.iter().any(|(s, _)| *s == span) {
+                out.push((span, target));
+            }
+        }
+        i = end.max(bat_dau + 4);
+    }
+}
+
 /// Danh sách liên kết thô `(span văn bản chuẩn hoá, target URI)` theo thứ tự nguồn.
 pub(crate) fn lien_ket(text: &str, uri: &str, mode: Mode) -> Vec<(Span, String)> {
     let Some(duong) = crate::uri_thanh_duong(uri) else {
@@ -151,6 +204,19 @@ pub(crate) fn lien_ket(text: &str, uri: &str, mode: Mode) -> Vec<(Span, String)>
     let mut out = Vec::new();
     for n in parsed.cst.root.children() {
         gom(n, &parsed.text, goc, mode, &mut out);
+    }
+    for t in &parsed.cst.tokens {
+        if matches!(
+            t.kind,
+            Kind::Comment
+                | Kind::DocComment
+                | Kind::Str
+                | Kind::RawStr
+                | Kind::MultiStr
+                | Kind::RawMulti
+        ) {
+            them_url(&parsed.text, t.span, &mut out);
+        }
     }
     out.sort_by_key(|(sp, _)| sp.start);
     out.truncate(TOI_DA);
