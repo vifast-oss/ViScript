@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-949`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-950`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **938** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **939** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -952,3 +952,4 @@
 | VD-947 | Ngôn ngữ SSR hoàn toàn (giảm JS), nút GitHub theo ngôn ngữ và admin timezone chọn máy chủ/tên IANA (Agent 2 theo yêu cầu chủ dự án, 2026-12-18) | đã chốt | 13351 |
 | VD-948 | Chủ dự án uỷ quyền push `v0.11.0` sau test web, build và kiểm tra phát hành xanh (Agent 2, 2026-12-18) | đã chốt | 13362 |
 | VD-949 | Phát hành GitHub Release `v0.11.0` (Latest, 14 asset, ký Ed25519) và deploy website `build-20261218133646` (Agent 2 theo yêu cầu chủ dự án, 2026-12-18) | đã chốt | 13369 |
+| VD-950 | Không vội `1.0.0`; tiếp tục dòng 0.x và chốt kế hoạch phát triển `v0.12.0` (Agent 0, 2026-12-18) | đã chốt | 13380 |

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP — dòng ViScript (bàn giao Agent 0/2)
 
-> **Trạng thái hiện hành (`VD-945..949`, 2026-12-18)**: **`v0.11.0` ĐÃ PHÁT HÀNH** (tag annotated `v0.11.0` tại `aa3862e40`, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`): tài liệu tiếng Việt là chuẩn, giữ đủ 5 ngữ; guide web là Markdown duy nhất trong `docs/<lang>/guide/`, render động; quy trình còn Agent 0 + Agent 2; language switcher/nav/hreflang/meta **SSR hoàn toàn** (bỏ `lang-detect.js`); GitHub link theo ngôn ngữ; admin dashboard theo múi giờ trình duyệt có tên IANA + chọn máy chủ/trình duyệt. **Đã có 3-OS native full + browser QA + soak 10 vòng + fuzz ngắn; chưa chạy soak 24h/fuzz 8h.** **Đích kế tiếp: `1.0.0`**.
+> **Trạng thái hiện hành (`VD-945..950`, 2026-12-18)**: **`v0.11.0` ĐÃ PHÁT HÀNH** (tag annotated `v0.11.0` tại `aa3862e40`, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`): tài liệu tiếng Việt là chuẩn, giữ đủ 5 ngữ; guide web là Markdown duy nhất trong `docs/<lang>/guide/`, render động; quy trình còn Agent 0 + Agent 2; language switcher/nav/hreflang/meta **SSR hoàn toàn** (bỏ `lang-detect.js`); GitHub link theo ngôn ngữ; admin dashboard theo múi giờ trình duyệt có tên IANA + chọn máy chủ/trình duyệt. **Đã có 3-OS native full + browser QA + soak 10 vòng + fuzz ngắn; chưa chạy soak 24h/fuzz 8h.** **Đích kế tiếp: `0.12.0` (tiếp tục `0.x`, chưa vội `1.0.0` — `VD-950`)**.
 
 ## 1. Hạng mục và mức thật
 
@@ -13,16 +13,20 @@
 | Gói & phát hành | ỔN ĐỊNH | `vis.toml`, `vis.lock` v4, `$VIS_HOME` store, `visup` v2, chữ ký Ed25519 |
 | Web & playground | ĐÃ TINH GỌN 0.11 | guide render động từ `docs/`; trang chủ/playground/mini-game/reference tĩnh; 5 ngữ; manifest `i18n/languages.json`; ngôn ngữ SSR + GitHub link theo ngữ; admin theo múi giờ trình duyệt (`vis-tz`/`vis-tz-name`, chọn máy chủ/trình duyệt) |
 | Tài liệu | ĐÃ TINH GỌN 0.11 | Việt canonical; `docs/en|ja|zh|ko` giữ lõi; `docs/archive` lịch sử; liên kết và cổng tự động |
-| Backlog sau 1.0.0 | ĐÃ GHI NHẬN | `ST-1287` mở rộng route docs sau 1.0.0; `ST-1288` tách lịch sử QUEUE/DECISIONS/SO-NO + tooling |
+| Kế hoạch `0.12.0` | ĐÃ CHỐT (`VD-950`) | `0.12-0` P0 TOCTOU fsio + flake/NIT LSP (`ST-1290`/`ST-1291`); `0.12-1` `path`/`path(x)` (`ST-1292`); `0.12-2` hiệu năng có đo (`ST-1293`); `0.12-3` web render toàn bộ docs (`ST-1287`) + DX `fmt`/LSP (`ST-1294`); chi tiết [`KE-HOACH-0.12.0.md`](KE-HOACH-0.12.0.md) |
+| Backlog sau 0.12.0 | ĐÃ GHI NHẬN | `ST-1288` tách lịch sử QUEUE/DECISIONS/SO-NO + tooling; `ref/weak` đề xuất chuyên đề `0.13.0` sau ADR |
 | Kiểm thử & cổng | XANH (local + 3-OS) | gate --fast, vis-diff 100k, clippy, vis-targets/WASI, 3-OS full (`mps`/`psvn`/`ps`), browser QA `agent-browser`, soak 10 vòng, fuzz parser 300s/lex 60s, release staging, web-sync/docs/state/report-check |
 | Quy trình agent | ĐÃ TINH GỌN 0.11 | còn Agent 0 + Agent 2; Agent 1 nghỉ; bàn giao chat-only một tệp |
 
-## 2. Việc tiếp theo tới `1.0.0`
+## 2. Việc tiếp theo — `v0.12.0` (tiếp tục `0.x`, chưa vội `1.0.0` — `VD-950`)
 
-1. Giữ bất biến công khai (`API-STD`, `API-CODES`, `VBC1`, lock v4, `Value` 32B, 0 `unsafe`, 0 dep mới).
-2. Mọi thay đổi ngữ nghĩa/API/SPEC phải qua Agent 0 (gói [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) + [`MAU-BAN-GIAO-A0.md`](MAU-BAN-GIAO-A0.md)).
-3. Trước khi phát hành đầy đủ: bổ sung soak 24h/fuzz 8h còn thiếu (3-OS native full/clippy/soak 10 vòng/fuzz ngắn đã PASS cho 0.11.0); không tuyên bố hoàn tất bộ cổng phát hành đầy đủ khi chưa có soak/fuzz dài.
-4. Không hồi sinh các quy trình đã bỏ (Agent 1, fleet Beam/Iceman, `antigravity-planner` làm Agent 0, pipeline Markdown trùng lặp hay HTML nội dung guide tĩnh).
+1. **0.12-0 An toàn & ổn định (P0):** `ST-1290` vá TOCTOU symlink đọc `fsio` (nợ MEDIUM từ 0.10); `ST-1291` triệt flake `st972_chunked...` + rà NIT top-level HIR/LSP.
+2. **0.12-1 Ngôn ngữ/kiểu (P1):** `ST-1292` hoàn thiện `path(str) -> path` + thống nhất kiểu `path` (hiện runtime `VS0501`/tài liệu lệch).
+3. **0.12-2 Hiệu năng có đo (P1):** `ST-1293` Pha 8 (`set_ops`, `json_roundtrip`, `map_build`, concat interpreter) với baseline/A-B, stdout parity, guard hồi quy >2%.
+4. **0.12-3 Web/DX (P2):** `ST-1287` render website toàn bộ `docs/` (chuyển từ backlog) + `ST-1294` DX `vis fmt` có `MsgId` 5 ngữ + tài liệu JSON-RPC LSP + rà đồng bộ hạn chế.
+5. **0.12-4 Phát hành:** mở task riêng khi tới pha Pre-Freeze/release `0.12.0`; chạy đủ cổng bắt buộc, bump `0.11.0 → 0.12.0`, release asset 4 host + ký Ed25519 + deploy web; không retag `v0.1.0..v0.11.0`.
+6. **Không làm trong 0.12.0:** `ref[T]/weak[T]` (chuyên đề `0.13.0` sau ADR), `datetime/instant` (không triển khai trong `0.x`; giữ `std/time` epoch int UTC), `Future/Iterator` tổng quát/`select {}`/thêm module std diện rộng, `ST-1288` (backlog sau 0.12), soak 24h/fuzz 8h dài (để dành cho mốc `1.0.0`). Chi tiết đầy đủ ở [`KE-HOACH-0.12.0.md`](KE-HOACH-0.12.0.md).
+7. **Điều kiện mở `1.0.0` (sau này):** hoàn tất 0.12.0 + chu kỳ dùng thử 0.x; chốt các quyết định mở; chạy đủ soak 24h/fuzz 8h + 3-OS native + WASI/clippy/`vis-diff` trên đúng commit phát hành. Giữ bất biến công khai (`API-STD`, `API-CODES`, `VBC1`, lock v4, `Value` 32B, 0 `unsafe`, 0 dep mới) và quy trình Agent 0/2; mọi thay đổi ngữ nghĩa/API/SPEC qua Agent 0; không hồi sinh quy trình đã bỏ.
 
 ## 3. Bất biến
 

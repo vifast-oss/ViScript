@@ -96,10 +96,12 @@ fn main():
 Gợi ý: dùng chuỗi thô `r"""..."""` cho JSON/đường dẫn Windows; dùng `{{`/`}}` khi cần
 in ngoặc nhọn trong chuỗi có nội suy.
 
-## 4. `path(x)` chưa hỗ trợ
+## 4. `path(x)` — hiện trạng `v0.11.0`, dự kiến `v0.12.0`
 
-`std/path` cung cấp hàm trên chuỗi (`path.join`, `path.dirname`, ...), **không** có
-constructor `path("a/b")`. Câu gọi dạng đó nay bị chặn sớm bằng `VS0301`.
+Tại `v0.11.0`, `std/path` cung cấp hàm trên chuỗi (`path.join`, `path.dirname`, ...), **chưa** có
+constructor `path("a/b")`; câu gọi dạng đó bị chặn sớm bằng `VS0301` (ghi chú: tài liệu đang lệch
+nhau giữa `VS0301` và `VS0501`). Theo `VD-950`, `path(str) -> path` **dự kiến triển khai ở `v0.12.0`**
+(`ST-1292`). Trước mốc đó, vẫn dùng workaround dưới đây:
 
 ```python
 use std/path
@@ -160,11 +162,13 @@ fn main():
 
 | Hạng mục | Hiện trạng | Workaround |
 |---|---|---|
-| `ref[T]`, `weak[T]` | Kiểu `ref[T]`/`weak[T]` ⇒ `VS0303`; riêng `ref(expr)` được chấp nhận và **hạ như chính `expr`** (không có tham chiếu/ô nhớ) | Dùng giá trị/`var` thông thường |
-| `Future[T]`, `Iterator[T]` | Chưa có | `async`/`Task[T]`/`await`, `stream[T]`, vòng `for` |
-| `datetime`, `instant` | Chưa có kiểu | `std/time` với epoch `int` ms (`now_ms`, `format_utc`, `parse_utc`) |
-| `select` tổng quát | Chưa có | `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` |
+| `ref[T]`, `weak[T]` | Vẫn chưa có; kiểu `ref[T]`/`weak[T]` ⇒ `VS0303`; riêng `ref(expr)` được chấp nhận và **hạ như chính `expr`** (identity, không có tham chiếu/ô nhớ). Hoãn sang chuyên đề `0.13.0` sau ADR (`VD-950`) | Dùng giá trị/`var` thông thường |
+| `Future[T]`, `Iterator[T]` | Chưa có; không ưu tiên trong `0.12.0`, chỉ mở khi có nhu cầu/VD thực tế (`VD-950`) | `async`/`Task[T]`/`await`, `stream[T]`, vòng `for` |
+| `datetime`, `instant` | Chưa có kiểu; **không triển khai trong `0.x`** — `std/time` epoch `int` ms UTC là mô hình chính thức (`VD-950`) | `std/time` với epoch `int` ms (`now_ms`, `format_utc`, `parse_utc`) |
+| `select` tổng quát | Chưa có; không ưu tiên trong `0.12.0`, chỉ mở khi có nhu cầu/VD thực tế (`VD-950`) | `chan.recv_timeout`/`send_timeout`, `select_recv*`/`select_send*` |
 | `async` trait method | **Đã có** từ `ST-845`/`v0.6.0` (`async trait` + `spawn d.m()`) | — |
+
+Kế hoạch chi tiết `v0.12.0` và các mục hoãn/không làm: [`agent/KE-HOACH-0.12.0.md`](../../agent/KE-HOACH-0.12.0.md) (`VD-950`).
 
 ## 9. `T` → `dyn Trait`
 
@@ -240,6 +244,7 @@ lặp lại.
 - **WASI**: `vis-targets --wasm` xanh với sem **390/390**, suite **30/30**, conformance **404×2**
   (`bin/vis-targets`); WASI runtime chưa được đo trên Windows.
 - **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 45 mẫu cấu trúc + catalog 625 mẫu Tier-1 (ST-1242); phần ngoài catalog/thiếu tham số ở non-Vi dùng câu ngắn sổ mã, `vi` giữ câu gốc (`VD-858`).
+- **Bản kế tiếp `v0.12.0`** (`VD-950`): tiếp tục dòng `0.x`, chưa vội `1.0.0`; các hạn chế `ref`/`weak` (hoãn `0.13.0` sau ADR), `datetime`/`instant` (không triển khai trong `0.x`) giữ nguyên; xem [`KE-HOACH-0.12.0.md`](../../agent/KE-HOACH-0.12.0.md).
 
 Xem thêm: [`getting-started.md`](guide/getting-started.md), [`cli.md`](cli.md),
 [`phuong-thuc-loi.md`](phuong-thuc-loi.md).

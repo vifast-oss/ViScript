@@ -41,5 +41,5 @@ Theo yêu cầu chủ dự án nâng cấp các phần hợp lý, giữ SEO tố
 ## 6. Việc tiếp theo
 
 1. Đã push `main` + tag annotated `v0.11.0` (`aa3862e40`) và phát hành GitHub Release `Latest` 14 asset + deploy web `build-20261218133646` (`VD-948`/`VD-949`); không retag tag đã công bố.
-2. Giữ bất biến công khai tới `1.0.0`; mọi thay đổi ngữ nghĩa/API cần Agent 0 chat-only handoff.
-3. `ST-1287`/`ST-1288` chỉ mở sau `1.0.0`; trước phát hành đầy đủ cần bổ sung soak 24h/fuzz 8h (3-OS native full + soak 10 vòng + fuzz ngắn đã có).
+2. Theo `VD-950` (Agent 0): **không vội `1.0.0`**, tiếp tục `0.x` với bản kế tiếp **`v0.12.0`** — kế hoạch tại [`KE-HOACH-0.12.0.md`](../KE-HOACH-0.12.0.md) (`0.12-0` TOCTOU fsio + flake/NIT LSP; `0.12-1` `path(x)`; `0.12-2` hiệu năng có đo; `0.12-3` web toàn bộ docs + DX `fmt`/LSP; `0.12-4` phát hành).
+3. Giữ bất biến công khai; mọi thay đổi ngữ nghĩa/API cần Agent 0 chat-only handoff. `ST-1287` chuyển sang `0.12-3`; `ST-1288` giữ backlog sau `0.12.0`; soak 24h/fuzz 8h dài để dành cho mốc `1.0.0` (3-OS native full + soak 10 vòng + fuzz ngắn đã có cho `0.11.0`).

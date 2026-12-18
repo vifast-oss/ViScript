@@ -1396,18 +1396,19 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 (2026-12-11) và mốc chuẩn bị `v0.5.0` (2026-12-13)**: hai ứng viên lệch tiềm năng đã kiểm và khớp đặc tả — `path(x)` đúng là chưa hỗ trợ
 (`VS0501` khi đã `use std/path`); literal `150` là `int`, không phải `percent` (percent cần dạng
 `150pct`), và tràn biểu diễn lúc chạy báo `VS0507` (exit `101`). Cột trạng thái dưới đây giữ mốc
-`v0.1.0` gốc; các hàng đã có ở `v0.4.0`/`v0.5.0` được ghi rõ trong cột ghi chú.
+`v0.1.0` gốc; các hàng đã có ở `v0.4.0`/`v0.5.0` được ghi rõ trong cột ghi chú; các hàng cập nhật
+theo kế hoạch `v0.12.0` được ghi rõ `VD-950`.
 
 | Hạng mục | Trạng thái thực tế (`v0.1.0`) | Ghi chú |
 |---|---|---|
-| `ref[T]`, `weak[T]` | Parser nhận cú pháp; tyck báo `VS0303` “chưa hỗ trợ” | `ref(expr)` được chấp nhận và **hạ như chính expr**; không có tham chiếu/ô nhớ |
-| `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (**8** phương thức lõi) và `for` lười trên range **đã có**; không có kiểu `Future`/`Iterator` tổng quát |
-| `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | `std/time` đã có `format_utc`/`parse_utc`/`parse_with`/`from_utc`/`weekday`/`add_days`/`parts` bên cạnh `now_ms`/`monotonic_ms`/`monotonic_ns` (biểu diễn epoch `int` ms) |
-| `scope` structured concurrency | **Đã có** (ST-844b/b2): join con khi ra khối, huỷ anh em khi `return`/`break`/trap, đúng ở `--workers > 1` | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; chưa có cú pháp `select` tổng quát |
+| `ref[T]`, `weak[T]` | Parser nhận cú pháp; tyck báo `VS0303` “chưa hỗ trợ” | **Vẫn chưa triển khai**; hoãn sang chuyên đề `0.13.0` sau ADR (`VD-950`). `ref(expr)` vẫn được chấp nhận và **hạ như chính expr** (identity); `ref[T]`/`weak[T]` báo `VS0303`; không có tham chiếu/ô nhớ |
+| `Future[T]`, `Iterator[T]`, `.lazy()` | Không có; `VS0303` | `stream[T]` kéo lười (**8** phương thức lõi) và `for` lười trên range **đã có**; không có kiểu `Future`/`Iterator` tổng quát. **Không ưu tiên trong `0.12.0`; chỉ mở khi có nhu cầu/VD thực tế** (`VD-950`) |
+| `datetime`, `instant` | Không có trong `Type::builtin`; `VS0303` | **Không triển khai trong `0.x` — `std/time` epoch `int` ms UTC là mô hình chính thức** (`VD-950`). `std/time` đã có `format_utc`/`parse_utc`/`parse_with`/`from_utc`/`weekday`/`add_days`/`parts` bên cạnh `now_ms`/`monotonic_ms`/`monotonic_ns` (biểu diễn epoch `int` ms) |
+| `scope` structured concurrency | **Đã có** (ST-844b/b2): join con khi ra khối, huỷ anh em khi `return`/`break`/trap, đúng ở `--workers > 1` | Có `chan(0)` rendezvous, timeout kênh và `select_recv*`/`select_send*`; chưa có cú pháp `select` tổng quát — **không ưu tiên trong `0.12.0`; chỉ mở khi có nhu cầu/VD thực tế** (`VD-950`) |
 | `spawn` closure/lambda inline | **Đã có** (ST-844c/c2): `spawn f(…)`, `spawn (fn…)(…)`, `spawn obj.m(…)`; `--tên` cho closure; capture chỉ đọc `VS0413`; `VS0508` khi `--workers > 1` | `spawn f` không gọi vẫn là lỗi cú pháp/kiểu |
 | `async` trait method | **Đã có** (ST-845/845b): khai báo `async` trong trait + `await` trên `dyn`; `spawn d.m()` | `async` chỉ hỗ trợ trên `fn`/method, không trên biến |
-| `path(x)` | Chưa có; `VS0501` “chưa hỗ trợ” | `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`) đã có; chuỗi sang số dùng `str.parse_int`/`str.parse_float` |
-| `std/text`, `std/coll`, `std/stream`, `std/fmt`, `std/testing`, `std/sync`, `std/shell` | Không có; `VS0705` | `test fn` là cú pháp lõi; `stream[T]` dùng phương thức nội tại, không phải module `std/stream` |
+| `path(x)` | Hiện chưa có; `VS0501` “chưa hỗ trợ” (tài liệu lệch nhau giữa `VS0301`/`VS0501`) | **Dự kiến triển khai trong `v0.12.0` (`ST-1292`/`VD-950`)** thành `path(str) -> path` tường minh; `str(x)`, `int(x)`/`float(x)` (`int`/`float`/`bool`) đã có; chuỗi sang số dùng `str.parse_int`/`str.parse_float` |
+| `std/text`, `std/coll`, `std/stream`, `std/fmt`, `std/testing`, `std/sync`, `std/shell` | Không có; `VS0705` | **Không ưu tiên trong `0.12.0`; chỉ mở khi có nhu cầu/VD thực tế** (`VD-950`). `test fn` là cú pháp lõi; `stream[T]` dùng phương thức nội tại, không phải module `std/stream` |
 | `std/fs`/`std/path` nhận `path` | Chữ ký hiện nhận `str` | `path` chủ yếu là literal/kiểu so sánh và chú thích `cap` |
 | `from json`, `save`, `walk` trong pipeline | Chưa có như lệnh shell | Chỉ `to json` là sugar; còn lại gọi `std.*` |
 | `if let v = x` irrefutable | Được chấp nhận, phát cảnh báo `VS0418` (exit 0) | Khác thiết kế “phải là pattern”; pattern `Some(v)`/`Ok(v)`/`Err(e)` không cảnh báo; dùng `let` khi luôn khớp |
@@ -1420,9 +1421,11 @@ tại mốc phát hành công khai **`v0.1.0`** (2026-12-08). Bảng được **
 Các mục trên **không** được trích dẫn như hành vi chuẩn tắc. Mọi thay đổi ngữ nghĩa hoặc mở rộng
 từ bảng này cần đi qua quyết định thiết kế (`agent/DECISIONS.md`).
 
-### 12.1 Phạm vi phát hành `v0.11.0` và định hướng `1.0`
+### 12.1 Phạm vi phát hành `v0.11.0` và kế hoạch `0.12.0` (dòng `0.x`, chưa vội `1.0.0`)
 
 **`ViScript v0.11.0`** (phát hành 2026-12-18; SemVer `0.x`, hợp đồng [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)): bản dọn tài liệu ưu tiên tiếng Việt (giữ bản dịch Anh/Nhật/Trung/Hàn), cấu trúc lại `docs/vi|en|ja|zh|ko` + `docs/archive`, tối ưu kiến trúc web và loại bỏ thành phần trùng lặp sau `v0.10.0`; giữ nguyên `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`; sửa lỗi biên runtime/CLI/LSP/REPL, tăng cường an toàn gói/vis-up/release-assets (chữ ký registry thư mục, đường dẫn Windows, symlink cache/atomic, marker khoá nhúng, SemVer prerelease), siết HTTP header/target/date, đồng bộ tooling/installer; không có thay đổi phá vỡ API/format và không có `vis migrate`.
+
+**Kế hoạch `v0.12.0`** (`VD-950`): **không phát hành `1.0.0` vội**; tiếp tục dòng `0.x` với bản kế tiếp `v0.12.0`, gồm bốn sóng: `0.12-0` an toàn/ổn định (vá TOCTOU đọc `fsio`, triệt flake `st972` + rà NIT HIR/LSP); `0.12-1` ngôn ngữ & kiểu `path` (`path(str) -> path`, thống nhất kiểu `path`, `ST-1292`); `0.12-2` Pha 8 hiệu năng có đo; `0.12-3` website render toàn bộ `docs/` (`ST-1287`) + DX (`vis fmt` gắn `MsgId` 5 ngữ, tài liệu JSON-RPC LSP). Chi tiết đầy đủ: [`../agent/KE-HOACH-0.12.0.md`](../agent/KE-HOACH-0.12.0.md). `ref[T]`/`weak[T]` hoãn chuyên đề `0.13.0` sau ADR; `datetime`/`instant` không triển khai trong `0.x` (giữ `std/time` epoch `int` ms UTC); `Future`/`Iterator` tổng quát, `select {}` và module `std/*` mới chỉ mở khi có nhu cầu/VD thực tế. `1.0.0` chỉ xét sau khi `0.12.0` và các quyết định mở được chốt, kèm soak/fuzz dài (soak 10 vòng + fuzz ngắn + 3-OS full vẫn dùng cho `0.12.0`).
 
 **`ViScript v0.9.0`** (phát hành 2026-12-18; SemVer `0.x`, hợp đồng [`docs/COMPATIBILITY.md`](COMPATIBILITY.md)): bản đóng băng bề mặt công khai tiền-`1.0`; giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`; hoàn thiện kiến trúc nội bộ (`fsio`/`limits`/`vis-core::parse`/tách tệp), `MsgId::Catalog` 625 mẫu 5 ngữ Tier-1, tag `proc.spawn_with` + `/bin/kill` trực tiếp, `vis completion powershell`, error model 461 hàm + `vis doc --std --lang` 5 ngữ; không có thay đổi phá vỡ API/format và không có `vis migrate`.
 

@@ -1,0 +1,161 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# KẾ HOẠCH `v0.12.0` — tiếp tục dòng `0.x`, chưa vội `1.0.0` (`VD-950`)
+
+> **Trạng thái**: kế hoạch Agent 0 chốt ngày 2026-12-18, sau phát hành `v0.11.0`.
+> **Quyết định**: **không phát hành `1.0.0` vội**; tiếp tục dòng `0.x` với bản kế tiếp **`v0.12.0`**.
+> Tài liệu này chỉ là kế hoạch — chưa bump version, chưa tạo tag, chưa tạo release.
+> **Bản hiện hành**: `v0.11.0` (tag annotated `aa3862e40`, GitHub Release `Latest`, web live
+> `build-20261218133646`). **Nguồn liên quan**: [`ROADMAP.md`](ROADMAP.md), [`ACTIVE.md`](ACTIVE.md),
+> [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md), `docs/SPEC.md` §12, `docs/vi/han-che-ngon-ngu.md`,
+> `docs/BENCHMARKS.md`, `agent/JOURNAL/2026-12-18-v0.10.0-release.md`.
+
+## 1. Bối cảnh & nguyên tắc
+
+- `v0.11.0` tập trung vào tài liệu Việt-first 5 ngữ, website một nguồn Markdown, SSR ngôn ngữ,
+  GitHub link theo ngữ, admin timezone và tinh gọn quy trình Agent 0 + Agent 2. Bề mặt công khai
+  đang ổn định: `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4,
+  `Value` 32B, 0 `unsafe`, 0 dependency Cargo ngoài mới, không có `vis migrate`.
+- **Không vội `1.0.0`**: `1.0.0` chỉ nên đánh dấu khi (a) các quyết định ngôn ngữ/thư viện còn mở
+  đã chốt xong, (b) có bộ kiểm bền dài (soak/fuzz dài, 3-OS đầy đủ) và (c) người dùng thật đã có
+  thời gian dùng thử các mốc `0.x`. Vì vậy `0.12.0` là bước phát triển tiếp theo, không phải bản
+  vá tài liệu thuần túy và cũng không cố gắng thành `1.0.0` thu nhỏ.
+- Giữ bất biến kỹ thuật trong `0.12.0`: không `unsafe`, không thêm dependency Cargo ngoài mới,
+  không `vis migrate`, R1 cứng 1500 dòng (hiện 0 tệp `src/` >1.000), R8 ≤ 40 (hiện 37/40),
+  `Value` 32B, `VBC1 VERSION = 2`, `vis.lock` v4; mọi thay đổi ngữ nghĩa/API/SPEC đều phải có VD.
+- Với dòng `0.x`, thay đổi hành vi nhỏ có thể chấp nhận nếu có lý do và ghi rõ trong
+  `CHANGELOG`/`docs/COMPATIBILITY.md`; nhưng `0.12.0` vẫn ưu tiên **không phá API công khai**
+  trừ những điểm đã nêu rõ trong kế hoạch.
+
+## 2. Phân tích hiện trạng và các ứng viên
+
+### 2.1. Dữ kiện hiện có
+
+- `agent/SO-NO.md`: **0 mở** / 246 đóng / 0 VS3 / 5 không làm / 1 điều hướng (252 dòng).
+- Tuy nhiên còn **nợ an toàn chưa đóng** được ghi từ đợt `v0.10.0`: **MEDIUM TOCTOU symlink đọc
+  `fsio`** (`R197` §4, `JOURNAL/2026-12-18-v0.10.0-release.md` ghi nợ `0.10.1`) — chưa được vá
+  trong `v0.11.0`.
+- `R197` §6 còn ghi **rà soát NIT top-level HIR/LSP** và việc bổ sung VSIX pack khi có
+  `node_modules`/mạng; gate `v0.11.0` từng gặp một lần `ConnectionReset` tình huống ở test
+  `net_pkg_it::http_server::st972_chunked_cham_khong_chan_client_khac` (chạy lại 5/5 và gate sau
+  PASS; cần triệt tận gốc).
+- `docs/SPEC.md` §12 còn danh sách hạng mục thiết kế chưa triển khai: `ref[T]/weak[T]`,
+  `Future[T]/Iterator[T]`, `datetime`/`instant`, `select` tổng quát, `path(x)`, các module
+  `std/text|coll|stream|fmt|testing|sync|shell`, `std/fs`/`std/path` nhận `path`, `from json/save/walk`,
+  plugin tĩnh, tài liệu JSON-RPC LSP. Một số dòng đã lỗi thời so với mã (ví dụ `path(x)` ghi lệch
+  giữa `SPEC.md` và `docs/vi/han-che-ngon-ngu.md`).
+- `docs/BENCHMARKS.md`: VM đã thắng Python về `wall_ms` nhiều bài nhưng còn chậm ở
+  `json_roundtrip`, `map_build`, `set_ops`, `sort_records`/`str_transform` tùy mốc; Pha 7 hiệu năng
+  đã tạm hoãn. `docs/vi/han-che-ngon-ngu.md` §10 ghi rõ nối chuỗi trong vòng lặp ở interpreter còn
+  O(n²).
+- `bin/vis-vscode-pack --verify` cần closure `node_modules` (release `0.11.0` đã đóng VSIX trên
+  `mps`); đây là hạn chế môi trường đóng gói, không phải lỗi runtime người dùng.
+
+### 2.2. Bảng đánh giá ứng viên cho `0.12.0`
+
+| Ứng viên | Giá trị / vấn đề | Chi phí, rủi ro | Quyết định cho 0.12.0 |
+|---|---|---|---|
+| **TOCTOU đọc `fsio`** | Nợ bảo mật MEDIUM đã ghi từ 0.10; đụng mọi đường đọc giới hạn kích thước | Trung bình; phải giữ 3-OS, symlink policy, 0 unsafe/0 dep | **Làm ngay (P0, 0.12-0)** |
+| **Flake `st972_chunked...` + NIT HIR/LSP** | Test đôi khi đỏ oan trên gate; NIT còn treo từ R197 | Thấp–trung bình; test đua/harness | **Làm ngay (P0, 0.12-0)** |
+| **`path(x)` + kiểu `path` quán** | Thiết kế §5 đã hứa chuyển đổi tường minh `path("...")`; hiện `path("a/b")` check xanh nhưng runtime `VS0501`, tài liệu lệch nhau | Thấp–trung bình: parser/lower/tyck/interp/VM/WASM/docs/reference; có thể mở đường cho `std/fs`/`std/path` nhận `path` sau | **Làm (P1, 0.12-1)** |
+| **Hiệu năng có đo** (`set_ops`, `json_roundtrip`, `map_build`, concat trong interp) | Cải thiện trải nghiệm thực tế; đã có benchmark harness và lịch sử Pha 7 | Trung bình; cần guard hồi quy ≤2%, stdout parity, không đụng VBC1/Value | **Làm (P1, 0.12-2)** |
+| **Website render toàn bộ `docs/`** (`ST-1287`) | Đã có hạ tầng Markdown/SSR từ 0.11; giảm khoảng cách giữa tài liệu GitHub và web, tốt cho SEO | Trung bình: route, liên kết đa ngữ, fallback `vi`, test `web-sync`; không đổi nội dung tĩnh | **Chuyển từ backlog sau 1.0.0 sang 0.12-3 (P2)** |
+| **DX: `vis fmt` có `MsgId` 5 ngữ + tài liệu JSON-RPC LSP + rà đồng bộ hạn chế** | Thu hẹp khoảng trống bản địa hoá cuối cùng của Tier-1 (`fmt` hiện thiếu mẫu) và tài liệu LSP | Thấp: chủ yếu catalog/nhãn/tài liệu; không đổi API/ABI | **Làm (P2, 0.12-3)** |
+| **`ref[T]` / `weak[T]` thật** | Khoảng trống ngôn ngữ lớn nhất, thiết kế §7.2–7.3 đã phác; `ref(expr)` hiện chỉ là identity và `ref[T]` báo `VS0303` | **Cao**: đụng mô hình bộ nhớ/`Value 32B`/VBC1/GC/`Send`/worker/WASM/LSP; cần ADR chi tiết trước khi sửa | **Không gộp 0.12.0 — tách chuyên đề `0.13.0` sau ADR** |
+| **`datetime`/`instant`** | `std/time` với epoch `int` ms UTC đã đủ cho hầu hết nhu cầu; thêm kiểu mới dễ kéo theo timezone/DST | Trung bình–cao nếu làm đúng; lợi ích chưa rõ | **Không triển khai trong 0.x — `std/time` epoch int UTC là mô hình chính thức (VD-950)** |
+| **`Future[T]`/`Iterator[T]`, `select {}` tổng quát, thêm module `std/*`** | Đã có `Task[T]`/`await`, `stream[T]`, `select_recv*/send*`; nhu cầu thực tế chưa chứng minh | Trung bình nếu mở rộng API diện rộng; dễ phân mảnh chuẩn | **Không ưu tiên 0.12; chỉ mở khi có VD + nhu cầu thực tế** |
+| **`ST-1288` tách lịch sử/tooling** | Nội bộ vận hành; giá trị người dùng thấp, rủi ro đụng máy kiểm báo cáo/dẫn chứng | Trung bình–cao về công cụ | **Giữ backlog sau `0.12.0`; chưa làm trong 0.12** |
+| **Soak/fuzz 24h/8h dài** | Cần cho tuyên bố `1.0.0` đầy đủ | Tốn thời gian; `0.12.0` vẫn dùng 3-OS full + soak 10 vòng + fuzz ngắn như 0.11 | **Để dành cho mốc `1.0.0`; ghi trung thực nếu chưa chạy** |
+| **VSIX offline không cần `node_modules`** | Hiện `vis-vscode-pack` cần closure npm; release dùng máy có sẵn | Thấp–trung bình; có thể chỉ bổ sung hướng dẫn/tooling | **Không bắt buộc 0.12; ghi chú vận hành, làm khi có nhu cầu CI** |
+
+## 3. Phạm vi `v0.12.0` đã chốt
+
+**Chủ đề**: *Gia cố nền tảng — hoàn thiện kiểu `path`, hiệu năng có đo và trải nghiệm web/DX; giữ dòng `0.x` vững trước khi tính `1.0.0`.*
+
+### Sóng `0.12-0` — An toàn & ổn định (P0, bắt buộc)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| **`ST-1290`** | Vá **TOCTOU symlink đọc `fsio`** (`vis-core::host::fsio`): thay kiểm metadata/symlink-rồi-mở-theo-đường-dẫn bằng mở an toàn/kiểm handle hậu mở theo hướng `openat`/`O_NOFOLLOW` khi có thể; giữ đúng `tu_choi_symlink` và semantics của mọi caller; không thêm dependency Cargo ngoài, 0 `unsafe`. | Test đua tất định đỏ-trước → xanh 100/100; test symlink/regular/FIFO/trên-trần; `gate --fast`, `vis-diff 100k lech=0`, 3-OS full PASS. |
+| **`ST-1291`** | Triệt **flake** `net_pkg_it::http_server::st972_chunked_cham_khong_chan_client_khac` (ConnectionReset tình huống quan sát ở gate 0.11: kiểm server-ready/port/cửa sổ kết nối thay vì ngủ cố định); **rà NIT top-level HIR/LSP** còn ghi từ `R197` §6. | Test lặp ≥100 lần/3-OS không đỏ; gate `--fast` ổn định; NIT LSP có kết luận đóng/ghi nợ rõ ràng. |
+
+### Sóng `0.12-1` — Ngôn ngữ & kiểu `path` (P1)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| **`ST-1292`** | Hoàn thiện **`path(str) -> path`** tường minh theo thiết kế §5 và thống nhất kiểu `path`: hiện `path("a/b")` check xanh/runtime `VS0501`; tài liệu `SPEC.md` và `han-che-ngon-ngu.md` ghi lệch nhau. Làm ở lower/tyck/interp/VM/WASM, giữ `p"..."` và `cap[Dir] @ p"..."`; cập nhật `API-STD`/reference nếu thêm hàm theo VD; đồng bộ docs 5 ngữ + LSP/fmt. | `path("a/b")` chạy đúng cả interp/VM/WASM; sai kiểu/arity đúng mã; `vis-diff 100k lech=0`; `gate --fast` + 3-OS + WASI PASS; docs/reference 5 ngữ khớp. |
+
+### Sóng `0.12-2` — Hiệu năng có đo (P1)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| **`ST-1293`** | Pha 8 hiệu năng có đo: tối ưu có mục tiêu các điểm còn chậm (`set_ops`, `json_roundtrip`, `map_build`, tùy kết quả đo; xử lý nối chuỗi O(n²) ở interpreter nếu khả thi). Giữ nguyên VBC1 v2/`Value 32B`/API, 0 `unsafe`, 0 dep mới; mỗi lát có A/B trước-sau và stdout sha khớp. | Benchmark JSON lưu log + báo cáo trung thực (không hứa thắng mọi bài); không hồi quy >2% trên 12 bài; `gate --fast` + `vis-diff 100k lech=0`; cập nhật `docs/BENCHMARKS.md` nếu có số chính thức. |
+
+### Sóng `0.12-3` — Web đa ngôn ngữ đầy đủ & DX (P2)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| **`ST-1287`** *(chuyển từ backlog sang 0.12.0)* | Mở rộng website render **toàn bộ `docs/`** bằng hạ tầng Markdown/SSR hiện có: route tài liệu theo ngôn ngữ, fallback `vi`, điều hướng/SEO (`hreflang`, `canonical`, `sitemap`/`robots` nếu cần), giữ 3 guide + trang ứng dụng và không tạo HTML nội dung tĩnh trùng lặp. | Tất cả tài liệu chọn lọc render được 5 ngữ + fallback; `test/web-sync-check.py`/`vis-web-build --apply`/browser QA PASS; không hồi quy SSR/link. |
+| **`ST-1294`** | Hoàn thiện DX đa ngữ/LSP: gắn `MsgId`/catalog 5 ngữ cho **`vis fmt`** (không còn chỉ fallback câu ngắn), bổ sung tài liệu **JSON-RPC LSP** độc lập (`docs/vi/` + bản dịch lõi nếu cần), rà đồng bộ `docs/SPEC.md` §12 + `docs/vi/han-che-ngon-ngu.md` với các quyết định `VD-950`. | `vis fmt --lang` ra đúng 5 ngữ theo catalog, mặc định `vi` byte-identical; tài liệu LSP có nguồn sự thật; docs-check/state-check PASS; không đổi API/ABI. |
+
+### Sóng `0.12-4` — Chốt phát hành `v0.12.0` (mở task riêng khi vào pha phát hành)
+
+- Chạy đầy đủ cổng bắt buộc: `./vis-dev gate --fast`, `VIS_DIFF_N=100000 ./bin/vis-diff`, clippy
+  `--workspace --all-targets -D warnings`, `bin/vis-targets --wasm`, 3-OS full (`ps`/`mps`/`psvn`),
+  `vis-web-build --apply`, `vis-docs-check`/`vis-state-check`/`report-check --all`, soak 10 vòng +
+  fuzz parser/lex ngắn (hoặc dài hơn nếu chủ dự án yêu cầu), browser QA web.
+- Bump đồng bộ `0.11.0 → 0.12.0` (workspace/wasm/VS Code/web), nhãn cache `PHIEN_BAN` mới, viết
+  `docs/nang-cap-0.11-len-0.12.md`, cập nhật `CHANGELOG`/`COMPATIBILITY`/`SPEC`/README/docs/web
+  5 ngữ, VSIX, 4 host release asset + chữ ký Ed25519, GitHub Release `v0.12.0` và deploy web.
+- **Không retag** tag đã công bố `v0.1.0..v0.11.0`; tag `v0.12.0` chỉ tạo sau khi cổng trên đúng
+  commit cuối PASS. **Chưa phải `1.0.0`**; soak 24h/fuzz 8h dài vẫn để dành cho mốc `1.0.0`.
+
+## 4. Không làm trong `0.12.0`
+
+- **Không** bump/hay phát hành `1.0.0`, không đánh dấu API là `1.x` ổn định.
+- **Không** triển khai `ref[T]`/`weak[T]` trong `0.12.0`: cần ADR/thiết kế bộ nhớ riêng (`Value 32B`,
+  VBC1, GC/chu trình, `Send`/worker, WASM); đề xuất mở chuyên đề **`0.13.0`** sau khi có thiết kế
+  được duyệt. Giữ hành vi hiện tại (`ref(expr)` identity, `ref[T]`/`weak[T]` báo `VS0303`) và ghi
+  rõ trong tài liệu hạn chế để người dùng không hiểu nhầm.
+- **Không** thêm `datetime`/`instant` vào `0.x`; `std/time` với epoch `int` ms UTC là mô hình chính
+  thức. Không thêm `Future`/`Iterator` tổng quát, cú pháp `select {}` hay module `std/*` hàng loạt
+  nếu chưa có nhu cầu và VD riêng.
+- **Không** làm `ST-1288` (tách lịch sử `QUEUE/DECISIONS/SO-NO` + tooling) trong `0.12.0`; giữ
+  backlog sau `0.12.0` vì rủi ro máy kiểm/dẫn chứng cao, giá trị người dùng thấp.
+- **Không** tuyên bố đã chạy soak 24h/fuzz 8h cho `0.12.0` nếu chưa thực sự chạy; báo cáo trung
+  thực thời lượng thực tế.
+
+## 5. Thứ tự thực thi & kiểm chứng
+
+1. `0.12-0`: `ST-1290` (TOCTOU) → `ST-1291` (flake + NIT HIR/LSP) — hai lát độc lập, chạy cổng riêng
+   từng lát; ưu tiên hoàn tất trước khi mở tính năng mới.
+2. `0.12-1`: `ST-1292` (`path` + `path(x)`) — chốt thiết kế/VD nhỏ trước khi sửa, làm red-before test
+   interp/VM/WASM, cập nhật docs 5 ngữ/reference.
+3. `0.12-2`: `ST-1293` (hiệu năng) — đo baseline trước, tối ưu từng lát, A/B + guard >2%, cập nhật
+   `docs/BENCHMARKS.md` nếu có mốc chính thức.
+4. `0.12-3`: `ST-1287` (web render toàn bộ docs) song song/ sau `ST-1294` (DX `vis fmt` + tài liệu LSP
+   + đồng bộ docs); kiểm `web-sync`/browser QA.
+5. `0.12-4`: Pre-Freeze + phát hành `v0.12.0` (xem §3) — mở task riêng khi tới pha phát hành.
+
+Mọi lát tuân thủ: nhánh `plan/<việc>`, commit `[ST-###]` tách `[ST-00]`, tiếng Việt có dấu,
+`./vis-dev gate --fast` (và `vis-diff 100k` nếu chạm compiler/runtime/VM/WASM), báo cáo cổng thật;
+không đóng task nào khi chưa có diff/test tương ứng.
+
+## 6. Rủi ro & điểm cần chú ý
+
+- **TOCTOU `fsio`**: thay đổi helper dùng chung ảnh hưởng loader/cache/CLI/pkg/up; phải giữ nguyên
+  chính sách `tu_choi_symlink=true/false` và mapping lỗi (`InvalidData`, vượt trần, FIFO); bắt buộc
+  test tất định + 3-OS.
+- **`path`**: tránh phá `p"..."`, `cap[Dir] @ p"..."`, JSON/Show; nếu mở rộng `std/fs`/`std/path`
+  nhận `path` thì làm thành VD riêng, không gộp lặng lẽ.
+- **Hiệu năng**: không tối ưu liều làm lệch parity interp/VM/WASM; không đổi VBC1/Value; mọi số đo
+  phải có baseline cùng máy/điều kiện và ghi trung thực.
+- **Web docs**: giữ nguyên nguyên tắc một nguồn `docs/`; không sinh lại HTML nội dung guide tĩnh;
+  cẩn thận route/đa ngữ/SEO và fallback `vi`.
+- **LSP/fmt**: không đổi byte output mặc định `vi`; chỉ thêm nhãn/dịch khi `--lang` khác `vi`.
+
+## 7. Điểm dừng / điều kiện mở `1.0.0` (để sau, không phải 0.12.0)
+
+- Hoàn tất `0.12.0` và ít nhất một chu kỳ dùng thử thực tế; các quyết định còn mở (`ref/weak`, API
+  rộng, thay đổi hành vi...) phải được chốt hoặc chuyển rõ khỏi cam kết `1.0`.
+- Chạy đủ bộ kiểm bền dài (soak 24h, fuzz 8h, 3-OS native, WASI, clippy, vis-diff) trên đúng commit
+  phát hành và ghi bằng chứng tái lập được; chỉ khi đó mới bàn `1.0.0`.
