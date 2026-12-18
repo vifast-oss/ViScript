@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP — dòng ViScript (bàn giao Agent 0/2)
 
-> **Trạng thái hiện hành (`VD-945..950`, 2026-12-18)**: **`v0.11.0` ĐÃ PHÁT HÀNH** (tag annotated `v0.11.0` tại `aa3862e40`, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`): tài liệu tiếng Việt là chuẩn, giữ đủ 5 ngữ; guide web là Markdown duy nhất trong `docs/<lang>/guide/`, render động; quy trình còn Agent 0 + Agent 2; language switcher/nav/hreflang/meta **SSR hoàn toàn** (bỏ `lang-detect.js`); GitHub link theo ngôn ngữ; admin dashboard theo múi giờ trình duyệt có tên IANA + chọn máy chủ/trình duyệt. **Đã có 3-OS native full + browser QA + soak 10 vòng + fuzz ngắn; chưa chạy soak 24h/fuzz 8h.** **Đích kế tiếp: `0.12.0` (tiếp tục `0.x`, chưa vội `1.0.0` — `VD-950`)**.
+> **Trạng thái hiện hành (`VD-945..951`, 2026-12-18)**: **`v0.11.0` ĐÃ PHÁT HÀNH** (tag annotated `v0.11.0` tại `aa3862e40`, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`): tài liệu tiếng Việt là chuẩn, giữ đủ 5 ngữ; guide web là Markdown duy nhất trong `docs/<lang>/guide/`, render động; quy trình còn Agent 0 + Agent 2; language switcher/nav/hreflang/meta **SSR hoàn toàn** (bỏ `lang-detect.js`); GitHub link theo ngôn ngữ; admin dashboard theo múi giờ trình duyệt có tên IANA + chọn máy chủ/trình duyệt. **Đã có 3-OS native full + browser QA + soak 10 vòng + fuzz ngắn; chưa chạy soak 24h/fuzz 8h.** **Đích kế tiếp: `0.12.0` (tiếp tục `0.x`, chưa vội `1.0.0` — `VD-950`)**.
 
 ## 1. Hạng mục và mức thật
 
@@ -14,18 +14,18 @@
 | Web & playground | ĐÃ TINH GỌN 0.11 | guide render động từ `docs/`; trang chủ/playground/mini-game/reference tĩnh; 5 ngữ; manifest `i18n/languages.json`; ngôn ngữ SSR + GitHub link theo ngữ; admin theo múi giờ trình duyệt (`vis-tz`/`vis-tz-name`, chọn máy chủ/trình duyệt) |
 | Tài liệu | ĐÃ TINH GỌN 0.11 | Việt canonical; `docs/en|ja|zh|ko` giữ lõi; `docs/archive` lịch sử; liên kết và cổng tự động |
 | Kế hoạch `0.12.0` | ĐÃ CHỐT (`VD-950`) | `0.12-0` P0 TOCTOU fsio + flake/NIT LSP (`ST-1290`/`ST-1291`); `0.12-1` `path`/`path(x)` (`ST-1292`); `0.12-2` hiệu năng có đo (`ST-1293`); `0.12-3` web render toàn bộ docs (`ST-1287`) + DX `fmt`/LSP (`ST-1294`); chi tiết [`KE-HOACH-0.12.0.md`](KE-HOACH-0.12.0.md) |
-| Tiến độ 0.12.0 | ĐANG TRIỂN KHAI | DONE trên main: `ST-1290` (TOCTOU fsio), `ST-1291` (flake chunked; NIT LSP → `ST-1295`), `ST-1292` (`path`/`path(x)`), `ST-1294` (`fmt` MsgId + LSP docs), `ST-1287` (web render 151 tài liệu docs + canonical/hreflang/sitemap), `ST-1293` (fast-path concat interp; `str_concat` −81%). Còn `ST-1295` (NIT LSP cấp tệp) + `ST-1296` (fuel/runtime server web trước deploy); chưa bump/phát hành `0.12.0`. |
+| Tiến độ 0.12.0 | ĐANG TRIỂN KHAI | DONE trên main: `ST-1290` (TOCTOU fsio), `ST-1291` (flake chunked; NIT LSP → `ST-1295`), `ST-1292` (`path`/`path(x)`), `ST-1294` (`fmt` MsgId + LSP docs), `ST-1287` (web render 151 tài liệu docs + canonical/hreflang/sitemap), `ST-1293` (fast-path concat interp; `str_concat` −81%). `ST-1296` (fuel/runtime server web) DONE (`a97cc5c28`/`VD-951`); `ST-1295` (NIT LSP cấp tệp) DONE (`427941b2f`, 232/232 LSP); các task mã 0.12.0 đã DONE; chưa bump/phát hành `0.12.0`. |
 | Backlog sau 0.12.0 | ĐÃ GHI NHẬN | `ST-1288` tách lịch sử QUEUE/DECISIONS/SO-NO + tooling; `ref/weak` đề xuất chuyên đề `0.13.0` sau ADR |
 | Kiểm thử & cổng | XANH (local + 3-OS) | gate --fast, vis-diff 100k, clippy, vis-targets/WASI, 3-OS full (`mps`/`psvn`/`ps`), browser QA `agent-browser`, soak 10 vòng, fuzz parser 300s/lex 60s, release staging, web-sync/docs/state/report-check |
 | Quy trình agent | ĐÃ TINH GỌN 0.11 | còn Agent 0 + Agent 2; Agent 1 nghỉ; bàn giao chat-only một tệp |
 
 ## 2. Việc tiếp theo — `v0.12.0` (tiếp tục `0.x`, chưa vội `1.0.0` — `VD-950`)
 
-1. **0.12-0 An toàn & ổn định (P0) — DONE:** `ST-1290` vá TOCTOU symlink đọc `fsio` (`f82bca1c3`); `ST-1291` triệt flake `st972_chunked...` (`055e9f2e9`); NIT top-level HIR/LSP xác nhận còn → tách `ST-1295`.
+1. **0.12-0 An toàn & ổn định (P0) — DONE:** `ST-1290` vá TOCTOU symlink đọc `fsio` (`f82bca1c3`); `ST-1291` triệt flake `st972_chunked...` (`055e9f2e9`); NIT top-level HIR/LSP xử lý ở `ST-1295` (`427941b2f`).
 2. **0.12-1 Ngôn ngữ/kiểu (P1) — DONE:** `ST-1292` hoàn thiện `path(str) -> path` + thống nhất kiểu `path` (`207677cd9`).
 3. **0.12-2 Hiệu năng có đo (P1) — DONE:** `ST-1293` fast-path nối chuỗi tại chỗ ở interp (`713feb37f`, `str_concat` 72,559→13,770 ms, 12 bài stdout parity, không hồi quy >2%); `set_ops`/`json_roundtrip`/`map_build` và `docs/BENCHMARKS.md` để lát đo yên tĩnh sau.
 4. **0.12-3 Web/DX (P2) — DONE:** `ST-1287` render website toàn bộ `docs/` (`29c1ae68d`, 151 tài liệu) + `ST-1294` DX `vis fmt` có `MsgId` 5 ngữ + `docs/vi/lsp-jsonrpc.md` (`307634aa6`).
-5. **0.12-4 Phát hành:** trước deploy xử lý `ST-1296` (fuel/runtime server web dài hạn); mở task riêng khi tới pha Pre-Freeze/release `0.12.0`; chạy đủ cổng bắt buộc, bump `0.11.0 → 0.12.0`, release asset 4 host + ký Ed25519 + deploy web; không retag `v0.1.0..v0.11.0`.
+5. **0.12-4 Phát hành:** `ST-1296` fuel/runtime server web dài hạn đã xử lý (`a97cc5c28`/`VD-951`); mở task riêng khi tới pha Pre-Freeze/release `0.12.0`; chạy đủ cổng bắt buộc, bump `0.11.0 → 0.12.0`, release asset 4 host + ký Ed25519 + deploy web; không retag `v0.1.0..v0.11.0`.
 6. **Không làm trong 0.12.0:** `ref[T]/weak[T]` (chuyên đề `0.13.0` sau ADR), `datetime/instant` (không triển khai trong `0.x`; giữ `std/time` epoch int UTC), `Future/Iterator` tổng quát/`select {}`/thêm module std diện rộng, `ST-1288` (backlog sau 0.12), soak 24h/fuzz 8h dài (để dành cho mốc `1.0.0`). Chi tiết đầy đủ ở [`KE-HOACH-0.12.0.md`](KE-HOACH-0.12.0.md).
 7. **Điều kiện mở `1.0.0` (sau này):** hoàn tất 0.12.0 + chu kỳ dùng thử 0.x; chốt các quyết định mở; chạy đủ soak 24h/fuzz 8h + 3-OS native + WASI/clippy/`vis-diff` trên đúng commit phát hành. Giữ bất biến công khai (`API-STD`, `API-CODES`, `VBC1`, lock v4, `Value` 32B, 0 `unsafe`, 0 dep mới) và quy trình Agent 0/2; mọi thay đổi ngữ nghĩa/API/SPEC qua Agent 0; không hồi sinh quy trình đã bỏ.
 

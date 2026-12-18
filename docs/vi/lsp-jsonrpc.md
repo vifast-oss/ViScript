@@ -225,11 +225,15 @@ rỗng/null như bảng.
   tên; lọc theo kiểu người nhận khi suy được (hoặc tại khai báo `impl`); tại khai báo `trait` trả
   mọi `impl` cùng tên; không rõ chủ với phương thức trait ⇒ `null`.
 - **`textDocument/references`**: `Location[]` (tối đa **200**, sắp theo `(uri, vị trí byte)`). Nếu từ
-  là biến/tham số cục bộ thì chỉ quét phạm vi cục bộ trong tệp; còn lại quét tệp hiện tại, các buffer
-  đang mở và tệp `*.vis`/`*.vish` dưới root (tối đa 200 tệp). `context.includeDeclaration` hiện được
-  bỏ qua; khai báo (token định danh trùng tên) vẫn nằm trong kết quả.
+  là biến/tham số cục bộ thì chỉ quét phạm vi cục bộ trong tệp; nếu là **biến cấp kịch bản**
+  (`let`/`var` trong `hir.stmts`) thì phân giải theo `sym` HIR, chỉ trả binder + use thật trong tệp
+  hiện tại (không lẫn trường record, nhãn `P{x:}` hay `p.x`, không quét tệp khác — `ST-1295`); còn
+  lại quét tệp hiện tại, các buffer đang mở và tệp `*.vis`/`*.vish` dưới root (tối đa 200 tệp).
+  `context.includeDeclaration` hiện được bỏ qua; khai báo (token định danh trùng tên) vẫn nằm trong
+  kết quả.
 - **`textDocument/documentHighlight`**: `DocumentHighlight[]` dạng `{range, kind: 1}` (Text), tối đa
-  **200**; tôn trọng phạm vi cục bộ, bỏ truy cập sau dấu `.`; không phân biệt đọc/ghi.
+  **200**; tôn trọng phạm vi cục bộ, bỏ truy cập sau dấu `.`; biến cấp kịch bản dùng cùng phân giải
+  `sym` HIR như references (`ST-1295`); không phân biệt đọc/ghi.
 - **`textDocument/selectionRange`**: trả mảng cùng độ dài/thứ tự `positions[]`. Mỗi phần tử là chuỗi
   `parent` lồng từ **trong ra ngoài**: token định danh tại vị trí (hoặc range rỗng nếu trên khoảng
   trắng) → dòng vật lý → khai báo nhỏ nhất bao vị trí (nếu có) → toàn tệp. Range liền trùng nhau
@@ -253,8 +257,10 @@ rỗng/null như bảng.
 - **`textDocument/rename`**: yêu cầu `newName` là định danh hợp lệ (chữ cái/`_` đầu, chữ/số/`_` sau,
   không phải từ khoá, khác tên cũ; nếu không ⇒ `null`). Trả `WorkspaceEdit` dạng
   `{"changes": {uri: [{range, newText}]}}` (không dùng `documentChanges`). Phạm vi cục bộ ⇒ chỉ sửa
-  trong phạm vi đó; phạm vi cấp tệp/toàn cục ⇒ sửa tệp hiện tại, các buffer đang mở và tệp dưới root
-  (tối đa 200 tệp); tối đa **200** `TextEdit` mỗi tệp. Không chạm chuỗi/chú thích/từ khoá.
+  trong phạm vi đó; biến cấp kịch bản (`let`/`var` trong `hir.stmts`) ⇒ chỉ sửa binder + use thật
+  trong tệp hiện tại theo `sym` HIR (`ST-1295`, không sửa trường/nhãn record/`p.x`, không lan tệp
+  khác); phạm vi cấp tệp/toàn cục ⇒ sửa tệp hiện tại, các buffer đang mở và tệp dưới root (tối đa
+  200 tệp); tối đa **200** `TextEdit` mỗi tệp. Không chạm chuỗi/chú thích/từ khoá.
 - **`textDocument/signatureHelp`**: `SignatureHelp` hoặc `null`. Chỉ hỗ trợ **hàm cấp tệp** có
   trong HIR (detail `fn …`); lời gọi phương thức/builtin trả `null`. Dạng:
   `{"signatures":[{"label":"fn …","parameters":[{"label":"a: int"},…]}],"activeSignature":0,"activeParameter":N}`;

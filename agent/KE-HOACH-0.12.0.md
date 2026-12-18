@@ -148,9 +148,12 @@ không đóng task nào khi chưa có diff/test tương ứng.
   MsgId 5 ngữ + `docs/vi/lsp-jsonrpc.md`), `ST-1287` (`29c1ae68d`, web render 151 tài liệu
   `docs/`, canonical/hreflang/sitemap động), `ST-1293` (`713feb37f`, fast-path nối chuỗi tại chỗ
   ở interp; `str_concat` 72,559→13,770 ms, 12 bài stdout parity).
-- **Còn lại**: `ST-1295` (NIT LSP lọc ký hiệu cấp tệp, sau 0.12.0), `ST-1296` (fuel/runtime
-  server web dài hạn — phải xử lý trước deploy 0.12.0); `set_ops`/`json_roundtrip`/`map_build`
-  và `docs/BENCHMARKS.md` chờ đo yên tĩnh.
+- **Đã xong tiếp**: `ST-1296` (fuel/runtime server) DONE `a97cc5c28`/`VD-951` (reset VM safety
+  fuel theo từng request HTTP, test 100 request × 100k vòng >100M lệnh PASS); `ST-1295` (NIT LSP
+  lọc ký hiệu cấp tệp) DONE `427941b2f` (phân giải biến cấp kịch bản theo `sym` HIR cho
+  references/rename/highlight; `lsp_it` 232/232).
+- **Còn lại**: `set_ops`/`json_roundtrip`/`map_build` và `docs/BENCHMARKS.md` chờ đo yên tĩnh;
+  `ST-1288` backlog sau 0.12.0.
 - **Chưa phát hành `0.12.0`**: `v0.11.0` vẫn là bản công khai hiện hành; chưa bump version,
   chưa tạo tag/release mới. Cổng cuối `gate --fast` + `vis-diff 100k` chạy trên cây gộp
   trước khi chốt phát hành.

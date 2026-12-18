@@ -106,6 +106,9 @@ curl -s -H "CF-IPCountry: KR" -o /dev/null -w "%{redirect_url}\n" http://127.0.0
 `--unlimited-budget` cần cho tiến trình server dài hạn đã tin cậy (như Dockerfile production):
 ngân sách ngữ nghĩa mặc định 40M dùng chung cả phiên sẽ cạn sau khoảng vài chục lượt render
 tài liệu lớn và trả 500; tắt ngân sách ngữ nghĩa không ảnh hưởng sandbox/cap của mã người dùng.
+Từ `ST-1296`/`0.12.0`, `http.serve`/`http.serve_once` đặt lại **fuel an toàn VM** (100M lệnh)
+trước mỗi handler để server không chết vì tổng lệnh tích lũy; ngân sách ngữ nghĩa vẫn theo phiên
+(`--max-budget`/`--unlimited-budget` giữ nguyên hợp đồng).
 
 ## Quyền tối thiểu khi sản xuất (`--grant`)
 
