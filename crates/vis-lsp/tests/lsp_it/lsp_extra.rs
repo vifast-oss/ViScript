@@ -725,3 +725,29 @@ fn st1261_hover_nhan_theo_locale() {
     assert_eq!(code, 0, "stderr: {err}");
     assert!(out.contains("trường của `P`"), "mặc định vi: {out}");
 }
+
+/// **ST-1295** — documentHighlight trên biến cấp kịch bản không chạm trường/nhãn record/thành viên.
+#[test]
+fn st1295_highlight_bien_cap_kich_ban_khong_lan_thanh_vien() {
+    let nguon = "type P:\n    x: int\n\nlet p = P{x: 1}\nlet x = 2\nprint(p.x)\nprint(x)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, nguon)),
+        khung(&highlight(2, URI, 6, 6))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let cuoi = frame_cuoi(&out);
+    assert_eq!(
+        cuoi.matches("\"kind\":1").count(),
+        2,
+        "chỉ 2 highlight: {cuoi}"
+    );
+    for line in [1, 3, 5] {
+        assert!(
+            !cuoi.contains(&format!("\"line\":{line}")),
+            "highlight lấn dòng {line}: {cuoi}"
+        );
+    }
+}

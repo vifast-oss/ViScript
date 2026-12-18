@@ -864,3 +864,69 @@ fn st1257_comment_cham_dong_truoc_khong_loc_bien_cuc_bo() {
         );
     }
 }
+
+/// **ST-1295** — references/rename trên `let` cấp kịch bản chỉ chạm biến thật, không lẫn khai báo
+/// trường `type P: x: int`, nhãn record `P{x: 1}` hay truy cập thành viên `p.x`; không lan tệp khác.
+#[test]
+fn st1295_bien_cap_kich_ban_khong_lan_truong_thanh_vien_va_tep_khac() {
+    let d = tmp("st1295-script-binding");
+    let a = d.join("a.vis");
+    let b = d.join("b.vis");
+    let text = "type P:\n    x: int\n\nlet p = P{x: 1}\nlet x = 2\nprint(p.x)\nprint(x)\n";
+    let khac = "let x = 9\nprint(x)\n";
+    std::fs::write(&a, text).unwrap();
+    std::fs::write(&b, khac).unwrap();
+    let a_uri = uri_file(&a);
+    let b_uri = uri_file(&b);
+    let root_uri = uri_file(&d);
+    let vao = format!(
+        "{}{}{}{}{}{}{}",
+        khung(&init_root(&root_uri)),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("method", s("initialized")),
+            ("params", m(vec![]))
+        ]))),
+        khung(&did_open(&a_uri, text)),
+        khung(&did_open(&b_uri, khac)),
+        khung(&refs_req(2, &a_uri, 4, 4)),
+        khung(&rename_req(3, &a_uri, 6, 6, "y")),
+        khung(&so(&m(vec![
+            ("jsonrpc", s("2.0")),
+            ("id", Value::Int(4)),
+            ("method", s("shutdown"))
+        ]))),
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let refs = frame_id(&out, 2);
+    assert!(
+        refs.contains("\"line\":4") && refs.contains("\"line\":6"),
+        "thiếu tham chiếu biến cấp kịch bản: {refs}"
+    );
+    for line in [1, 3, 5] {
+        assert!(
+            !refs.contains(&format!("\"line\":{line}")),
+            "references lấn dòng {line}: {refs}"
+        );
+    }
+    assert!(!refs.contains(&b_uri), "references lan tệp khác: {refs}");
+    let ren = frame_id(&out, 3);
+    assert_eq!(
+        ren.matches("\"newText\":\"y\"").count(),
+        2,
+        "rename phải đúng 2 edit: {ren}"
+    );
+    assert!(
+        ren.contains("\"line\":4") && ren.contains("\"line\":6"),
+        "thiếu edit biến cấp kịch bản: {ren}"
+    );
+    for line in [1, 3, 5] {
+        assert!(
+            !ren.contains(&format!("\"line\":{line}")),
+            "rename lấn dòng {line}: {ren}"
+        );
+    }
+    assert!(!ren.contains(&b_uri), "rename lan tệp khác: {ren}");
+}

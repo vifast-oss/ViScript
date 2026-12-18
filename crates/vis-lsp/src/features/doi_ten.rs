@@ -75,6 +75,31 @@ fn sua_tep(
     edits
 }
 
+/// **ST-1295** — dựng `TextEdit` từ các span đã phân giải theo HIR (biến cấp kịch bản).
+fn sua_tu_spans(text: &str, spans: &[Span], ten_moi: &str) -> Vec<Value> {
+    let pos = |line: u32, character: u32| {
+        m(vec![
+            ("line", Value::Int(line as i64)),
+            ("character", Value::Int(character as i64)),
+        ])
+    };
+    let mut edits: Vec<Value> = Vec::new();
+    for sp in spans {
+        let ((l0, c0), (l1, c1)) = khoang(text, *sp);
+        edits.push(m(vec![
+            (
+                "range",
+                m(vec![("start", pos(l0, c0)), ("end", pos(l1, c1))]),
+            ),
+            ("newText", s(ten_moi)),
+        ]));
+        if edits.len() >= 200 {
+            break;
+        }
+    }
+    edits
+}
+
 /// **ST-399b (ADR-007)** — rename tôn trọng phạm vi cục bộ và đa tệp workspace.
 #[allow(clippy::too_many_arguments)]
 pub fn tra_loi_rename_ws(
@@ -99,21 +124,31 @@ pub fn tra_loi_rename_ws(
         return phan_hoi(id, Value::none());
     }
     let pham_vi = super::dinh_nghia::pham_vi_cuc_bo(&kq.hir, &kq.text, ten_cu, byte);
+    let sym_cap_tep =
+        super::bien_cap_hir::sym_bien_cap_tep(&kq.hir, &kq.text, ten_cu, Span::new(start, end));
     let mut changes: BTreeMap<String, Vec<Value>> = BTreeMap::new();
 
-    let edits_hien_tai = sua_tep(&kq.text, ten_cu, ten_moi, mode, pham_vi, Some(&kq.hir));
-    if !edits_hien_tai.is_empty() {
-        changes.insert(uri.to_string(), edits_hien_tai);
-    }
+    if let Some(sym) = sym_cap_tep {
+        let spans = super::bien_cap_hir::spans_bien_cap_tep(&kq.hir, &kq.text, ten_cu, sym);
+        let edits = sua_tu_spans(&kq.text, &spans, ten_moi);
+        if !edits.is_empty() {
+            changes.insert(uri.to_string(), edits);
+        }
+    } else {
+        let edits_hien_tai = sua_tep(&kq.text, ten_cu, ten_moi, mode, pham_vi, Some(&kq.hir));
+        if !edits_hien_tai.is_empty() {
+            changes.insert(uri.to_string(), edits_hien_tai);
+        }
 
-    if pham_vi.is_none() {
-        let khac = super::workspace::thu_thap_van_ban_workspace(root, tai_lieu_mo, uri);
-        for (u, text) in khac {
-            let mode_khac = super::mode_cua(&u);
-            let hir_khac = super::phan_tich::phan_tich(&text, mode_khac).hir;
-            let edits = sua_tep(&text, ten_cu, ten_moi, mode_khac, None, Some(&hir_khac));
-            if !edits.is_empty() {
-                changes.insert(u, edits);
+        if pham_vi.is_none() {
+            let khac = super::workspace::thu_thap_van_ban_workspace(root, tai_lieu_mo, uri);
+            for (u, text) in khac {
+                let mode_khac = super::mode_cua(&u);
+                let hir_khac = super::phan_tich::phan_tich(&text, mode_khac).hir;
+                let edits = sua_tep(&text, ten_cu, ten_moi, mode_khac, None, Some(&hir_khac));
+                if !edits.is_empty() {
+                    changes.insert(u, edits);
+                }
             }
         }
     }

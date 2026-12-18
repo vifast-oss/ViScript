@@ -48,6 +48,8 @@ mod thanh_vien;
 mod workspace;
 
 // `features/` — từng tính năng LSP (completion, hover, rename, format, …).
+#[path = "features/bien_cap_hir.rs"]
+mod bien_cap_hir;
 #[path = "features/chon.rs"]
 mod chon;
 #[path = "features/chu_ky.rs"]

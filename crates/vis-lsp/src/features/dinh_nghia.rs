@@ -13,6 +13,7 @@ use vis_core::value::Value;
 use vis_hir::hir::{HCond, HItem, HPat, HStmt, Hir};
 use vis_syntax::{Kind, Mode, Span};
 
+use super::bien_cap_hir::{spans_bien_cap_tep, sym_bien_cap_tep};
 use super::jsonrpc::{m, phan_hoi, s};
 use super::phan_tich::KetQua;
 use super::vi_tri::khoang;
@@ -336,6 +337,8 @@ pub fn tra_loi_references_ws(
         return phan_hoi(id, Value::list(Vec::new()));
     }
     let ten = &kq.text[start..end];
+    let tok = Span::new(start, end);
+    let sym_cap_tep = sym_bien_cap_tep(&kq.hir, &kq.text, ten, tok);
     let pham_vi = pham_vi_cuc_bo(&kq.hir, &kq.text, ten, byte);
     let mut locs: Vec<(String, usize, Value)> = Vec::new();
     let pos = |line: u32, character: u32| {
@@ -361,10 +364,13 @@ pub fn tra_loi_references_ws(
         }
     };
 
-    let spans_hien_tai = vi_tri_trong_tep(&kq.text, mode, ten, pham_vi, Some(&kq.hir));
+    let spans_hien_tai = match sym_cap_tep {
+        Some(sym) => spans_bien_cap_tep(&kq.hir, &kq.text, ten, sym),
+        None => vi_tri_trong_tep(&kq.text, mode, ten, pham_vi, Some(&kq.hir)),
+    };
     day(uri, &kq.text, &spans_hien_tai);
 
-    if pham_vi.is_none() {
+    if pham_vi.is_none() && sym_cap_tep.is_none() {
         let khac = super::workspace::thu_thap_van_ban_workspace(root, tai_lieu_mo, uri);
         for (u, text) in khac {
             let mode_khac = super::mode_cua(&u);
@@ -471,8 +477,32 @@ pub fn tra_loi_highlights(kq: &KetQua, byte: usize, mode: vis_syntax::Mode, id: 
         return phan_hoi(id, Value::list(Vec::new()));
     }
     let ten = &kq.text[start..end];
-    let pham_vi = pham_vi_cuc_bo(&kq.hir, &kq.text, ten, byte);
-    let lexed = vis_syntax::lex(&kq.text, mode);
+    let tok = Span::new(start, end);
+    let spans: Vec<Span> = match sym_bien_cap_tep(&kq.hir, &kq.text, ten, tok) {
+        Some(sym) => spans_bien_cap_tep(&kq.hir, &kq.text, ten, sym),
+        None => {
+            let pham_vi = pham_vi_cuc_bo(&kq.hir, &kq.text, ten, byte);
+            let lexed = vis_syntax::lex(&kq.text, mode);
+            lexed
+                .tokens
+                .iter()
+                .filter_map(|t| {
+                    if t.kind != vis_syntax::Kind::Ident || t.text != ten {
+                        return None;
+                    }
+                    let ok = if let Some(fs) = pham_vi {
+                        fs.start <= t.span.start
+                            && t.span.end <= fs.end
+                            && !la_truy_cap_thanh_vien(&kq.text, t.span)
+                    } else {
+                        !bi_che_khuat_cuc_bo(&kq.hir, &kq.text, ten, t.span)
+                    };
+                    ok.then_some(t.span)
+                })
+                .take(200)
+                .collect()
+        }
+    };
     let pos = |line: u32, character: u32| {
         m(vec![
             ("line", Value::Int(line as i64)),
@@ -480,21 +510,8 @@ pub fn tra_loi_highlights(kq: &KetQua, byte: usize, mode: vis_syntax::Mode, id: 
         ])
     };
     let mut locs: Vec<Value> = Vec::new();
-    for t in &lexed.tokens {
-        if t.kind != vis_syntax::Kind::Ident || t.text != ten {
-            continue;
-        }
-        let ok = if let Some(fs) = pham_vi {
-            fs.start <= t.span.start
-                && t.span.end <= fs.end
-                && !la_truy_cap_thanh_vien(&kq.text, t.span)
-        } else {
-            !bi_che_khuat_cuc_bo(&kq.hir, &kq.text, ten, t.span)
-        };
-        if !ok {
-            continue;
-        }
-        let ((l0, c0), (l1, c1)) = khoang(&kq.text, t.span);
+    for sp in spans {
+        let ((l0, c0), (l1, c1)) = khoang(&kq.text, sp);
         locs.push(m(vec![
             (
                 "range",
