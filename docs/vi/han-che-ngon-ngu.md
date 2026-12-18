@@ -118,6 +118,8 @@ Từ `v0.12.0` (`ST-1292`/`VD-950`), `path(str) -> path` là chuyển đổi tư
   đường dẫn (nhận `str` hoặc `path`; sai kiểu ⇒ `VS0412`; chuỗi `":memory:"` vẫn dùng như trước).
 - Từ `ST-1309`/`VD-954`, `cwd` của `proc.run_with` và `proc.run_with_out` cũng nhận `PathLike`
   (`str` hoặc `path`; `cwd=""` vẫn là không chỉ định; sai kiểu ⇒ `VS0412`).
+- Từ `ST-1319`/`VD-960`, `cmd` (đối số đầu) của `proc.run`/`run_with`/`run_out`/`run_with_out`/
+  `spawn`/`spawn_with` cũng nhận `PathLike` (`str` hoặc `path`; sai kiểu ⇒ `VS0412`).
 - Từ `ST-1300`/`VD-952`, giá trị `path` gọi được method sugar của `std/path`: `p.basename()`,
   `p.dirname()`, `p.ext()`, `p.stem()`, `p.normalize()`, `p.is_absolute()`, `p.is_relative()`,
   `p.join("b")`, `p.relative(p"a/b")`, `p.strip_prefix("a")`, `p.with_extension("md")`,

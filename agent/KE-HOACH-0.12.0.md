@@ -277,3 +277,12 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `report-check --all` (1716 hàng QUEUE)/`gen_decisions_index --check` (948 mục)/`web-sync-check` PASS.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5i. Sóng bổ sung `0.12-11` (`VD-960`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1319` | `PathLike` cho `cmd` của `proc.*` | **DONE `585d1923d`**: registry + `duong`, test parity + sai kiểu, `lang_it` 8/8; API/reference/docs đồng bộ |
+| `ST-1320` | LSP completion đường dẫn module trong `use`/`from` | **DONE `8052522db`**: `goi_y_use_path` (`std/` + tương đối), test PASS, docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

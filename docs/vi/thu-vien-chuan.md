@@ -141,7 +141,8 @@ Từ `v0.12.0` (`ST-1297`/`VD-952`), các **đối số đường dẫn** của 
 `fs.glob`, tiền tố `fs.temp_*` và nội dung ghi vẫn là `str`; `path.join_all` nhận
 `list[str | path]` (`ST-1304`). `csv.stream` và `json.decode_lines_stream` cũng nhận `PathLike` cho đối số đường dẫn
 (`ST-1302`/`VD-952`); `sqlite.open`/`open_with` nhận `PathLike` cho đường dẫn DB (`ST-1306`/`VD-953`),
-`cwd` của `proc.run_with`/`run_with_out` nhận `PathLike` (`ST-1309`/`VD-954`).
+`cwd` của `proc.run_with`/`run_with_out` nhận `PathLike` (`ST-1309`/`VD-954`); `cmd` của mọi hàm
+`proc.run*`/`proc.spawn*` cũng nhận `PathLike` (`ST-1319`/`VD-960`).
 Sai kiểu (`int`/`bool`, hoặc `path` vào tham số chuỗi thường) báo `VS0412`;
 số hàm giữ nguyên 461.
 

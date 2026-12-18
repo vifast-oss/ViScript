@@ -210,7 +210,10 @@ rỗng/null như bảng.
   kiểu người nhận/phương thức lõi `str`/`list`/`map`/`set`/`stream`/`Option`/`Result`/`chan`, method
   sugar `std/path.*` trên `path` (`ST-1301`; kể cả phương thức trait của `dyn Trait`), thành viên
   namespace đã `use`, `std.` ⇒ module (`fs`, `str`,
-  …), `module.` ⇒ hàm `std/<module>`. Khử trùng theo `label`, lọc theo tiền tố tại con trỏ, sắp theo
+  …), `module.` ⇒ hàm `std/<module>`; trong lời khai `use`/`from` (kể cả `pub`/`pub(pkg)`), sau `std/` gợi
+  ý tên module trong `MODULES`, còn đường dẫn tương đối (`./...`, `../...`/tên trần) gợi ý mục con trong thư
+  mục tệp hiện tại (file `.vis`/`.vish` bỏ đuôi, thư mục giữ `/`) và trả **đoạn cuối** để client thay đúng
+  phần đang gõ (`ST-1320`/`VD-960`). Khử trùng theo `label`, lọc theo tiền tố tại con trỏ, sắp theo
   byte của `label`, tối đa **200** mục. Không có `textEdit`/`insertText`/`filterText`.
 - **`textDocument/hover`**: trả `{contents: {kind: "markdown", value}, range}` với `range` đúng từ
   tại con trỏ, hoặc `null`. Thứ tự tra: item cấp tệp → biến → trường → ký hiệu (variant/field) →

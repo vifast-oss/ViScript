@@ -322,12 +322,12 @@ path.with_file_name	(str | path, str) -> str
 path.with_stem	(str | path, str) -> str
 proc.exit	(int) -> never
 proc.pid	() -> int
-proc.run	(str, list[str], str) -> Result[map[str, str], Error]
-proc.run_out	(str, list[str], str) -> Result[ProcOut, Error]
-proc.run_with	(str, list[str], str, str | path, map[str, str]) -> Result[map[str, str], Error]
-proc.run_with_out	(str, list[str], str, str | path, map[str, str]) -> Result[ProcOut, Error]
-proc.spawn	(str, list[str], str) -> Result[stream[str], Error]
-proc.spawn_with	(str, list[str], str, int, int, str) -> Result[stream[str], Error]
+proc.run	(str | path, list[str], str) -> Result[map[str, str], Error]
+proc.run_out	(str | path, list[str], str) -> Result[ProcOut, Error]
+proc.run_with	(str | path, list[str], str, str | path, map[str, str]) -> Result[map[str, str], Error]
+proc.run_with_out	(str | path, list[str], str, str | path, map[str, str]) -> Result[ProcOut, Error]
+proc.spawn	(str | path, list[str], str) -> Result[stream[str], Error]
+proc.spawn_with	(str | path, list[str], str, int, int, str) -> Result[stream[str], Error]
 rand.bool	() -> bool
 rand.bytes	(int) -> list[int]
 rand.choice	(list[T]) -> T?

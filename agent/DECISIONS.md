@@ -13470,3 +13470,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: `cargo test -p vis-cli --test cli_it -- explain_search_theo_tu_khoa` PASS (bổ sung ca `mẫu số`, `hai nhánh`, `divisor`); cổng cuối + soak 10 vòng chạy sau `[ST-00]`.
 
+### VD-960 — Sóng bổ sung `0.12-11`: `PathLike` cho `cmd` của `proc.*`, LSP completion đường dẫn module (Agent 0, 2026-12-18/19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-959`.
+- **Quyết định**:
+  1. **`ST-1319` — `PathLike` cho `cmd` của `std/proc`**: đối số đầu `cmd` của `proc.run`, `proc.run_with`, `proc.run_out`, `proc.run_with_out`, `proc.spawn`, `proc.spawn_with` nhận `str | path` (registry `Ty::PathLike`, runtime `duong`, sai kiểu `VS0412`); giữ `API-STD = 461/29`, đồng bộ API-STD/reference 5 ngữ/docs + test parity interp/VM.
+  2. **`ST-1320` — LSP completion đường dẫn module trong `use`/`from`**: sau `std/` gợi ý module trong `MODULES`; đường dẫn tương đối (`./...`, `../...`, tên trần) đọc thư mục tệp hiện tại và gợi ý mục con (file `.vis`/`.vish` bỏ đuôi, thư mục giữ `/`), chỉ trả đoạn cuối để client thay đúng phần đang gõ; hỗ trợ `pub`/`pub(pkg)`, bỏ file khác, giới hạn 200; không đổi capability/protocol.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: `ST-1319` `lang_it st1297` 8/8; `ST-1320` test `lsp_completion_use_std_va_tuong_doi` PASS, `lsp_it` đầy đủ; cổng cuối chạy sau `[ST-00]`.
+
