@@ -894,7 +894,7 @@ fn st1308_doc_std_search_loc_ten_chu_ky_va_dinh_dang() {
 
 /// **ST-1321 (VD-961)** — `vis doc --std --methods`: xuất 85 phương thức lõi từ
 /// `builtin_method::METHODS` + `SHOW_UNIVERSAL` (md/json/html), lọc `--search` (AND), 5 ngữ tiêu đề,
-/// từ chối thiếu `--std` hoặc đi với `--module`.
+/// từ chối thiếu `--std`.
 #[test]
 fn st1321_doc_std_methods_md_json_html_search() {
     let d = tmp_dir("docmethods");
@@ -946,8 +946,95 @@ fn st1321_doc_std_methods_md_json_html_search() {
     let (c1, _o1, e1) = vis(&d, &["doc", "--methods"]);
     assert_eq!(c1, 2, "thiếu --std phải exit 2: {e1}");
     assert!(e1.contains("--methods"), "{e1}");
-    let (c2, _o2, e2) = vis(&d, &["doc", "--std", "--methods", "--module", "list"]);
-    assert_eq!(c2, 2, "--methods + --module phải exit 2: {e2}");
-    assert!(e2.contains("--methods"), "{e2}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1322 (VD-962)** — `vis doc --std --methods --module <receiver>` lọc đúng một nhóm
+/// receiver (không phân biệt hoa/thường; `*` cho `show` phổ quát), giữ md/json/html, kết hợp
+/// `--search`; receiver lạ ⇒ exit 2.
+#[test]
+fn st1322_doc_std_methods_loc_module_receiver() {
+    let d = tmp_dir("docmethodsmod");
+    let (c, o, e) = vis(&d, &["doc", "--std", "--methods", "--module", "list"]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("## list"), "{o}");
+    assert!(o.contains("list.len"), "{o}");
+    assert!(!o.contains("map.entries"), "lọt receiver khác: {o}");
+    assert!(!o.contains("*.show"), "lọt receiver *: {o}");
+
+    let (cj, oj, ej) = vis(
+        &d,
+        &[
+            "doc",
+            "--std",
+            "--methods",
+            "--module",
+            "LIST",
+            "--format",
+            "json",
+        ],
+    );
+    assert_eq!(cj, 0, "không phân biệt hoa/thường: {ej}");
+    assert!(oj.starts_with(r#"{"total":"#), "{oj}");
+    assert!(
+        oj.contains(r#""group_count":1,"groups":[{"group":"list""#),
+        "{oj}"
+    );
+    assert!(!oj.contains(r#""group":"map""#), "{oj}");
+
+    let (ch, oh, eh) = vis(
+        &d,
+        &[
+            "doc",
+            "--std",
+            "--methods",
+            "--module",
+            "Error",
+            "--format",
+            "html",
+        ],
+    );
+    assert_eq!(ch, 0, "stderr: {eh}");
+    assert!(oh.contains(r#"id="method-Error""#), "{oh}");
+    assert!(!oh.contains(r#"id="method-list""#), "{oh}");
+
+    let (cs, os, es) = vis(
+        &d,
+        &[
+            "doc",
+            "--std",
+            "--methods",
+            "--module",
+            "list",
+            "--search",
+            "len",
+        ],
+    );
+    assert_eq!(cs, 0, "stderr: {es}");
+    assert!(os.contains("Tổng: 1 phương thức / 1 nhóm receiver"), "{os}");
+    assert!(os.contains("list.len"), "{os}");
+    assert!(!os.contains("list.push"), "lọc search trong receiver: {os}");
+
+    let (ct, ot, et) = vis(
+        &d,
+        &[
+            "doc",
+            "--std",
+            "--methods",
+            "--module",
+            "*",
+            "--format",
+            "json",
+        ],
+    );
+    assert_eq!(ct, 0, "stderr: {et}");
+    assert!(ot.contains(r#""group":"*""#), "{ot}");
+    assert!(ot.contains(r#""name":"*.show""#), "{ot}");
+    assert!(!ot.contains(r#""group":"list""#), "{ot}");
+
+    let (cx, _ox, ex) = vis(&d, &["doc", "--std", "--methods", "--module", "khong_co"]);
+    assert_eq!(cx, 2, "receiver lạ phải exit 2: {ex}");
+    assert!(ex.contains("receiver") && ex.contains("khong_co"), "{ex}");
+    assert!(ex.contains("--methods"), "{ex}");
     let _ = std::fs::remove_dir_all(&d);
 }

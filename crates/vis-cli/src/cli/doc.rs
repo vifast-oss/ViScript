@@ -589,10 +589,6 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         eprintln!("vis doc: `--methods` chỉ dùng với `--std`");
         return usage();
     }
-    if methods_api && module.is_some() {
-        eprintln!("vis doc: `--methods` không đi với `--module`");
-        return usage();
-    }
     if search.is_some() && !std_api {
         eprintln!("vis doc: `--search` chỉ dùng với `--std`");
         return usage();
@@ -608,11 +604,26 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             gom_std()
         };
         if let Some(m) = &module {
-            let m = m.trim_start_matches("std.").trim_start_matches("std/");
-            nhom.retain(|n| n.module == m);
-            if nhom.is_empty() {
-                eprintln!("vis doc: không có module `std/{m}` (xem `vis doc --std` để liệt kê)");
-                return ExitCode::from(2);
+            if methods_api {
+                // **ST-1322 (VD-962)** — `--module` với `--methods` lọc theo nhóm receiver
+                // (không phân biệt hoa/thường; `*` là nhóm `show` phổ quát).
+                let m = m.trim();
+                nhom.retain(|n| n.module.eq_ignore_ascii_case(m));
+                if nhom.is_empty() {
+                    eprintln!(
+                        "vis doc: không có receiver `{m}` (xem `vis doc --std --methods` để liệt kê)"
+                    );
+                    return ExitCode::from(2);
+                }
+            } else {
+                let m = m.trim_start_matches("std.").trim_start_matches("std/");
+                nhom.retain(|n| n.module == m);
+                if nhom.is_empty() {
+                    eprintln!(
+                        "vis doc: không có module `std/{m}` (xem `vis doc --std` để liệt kê)"
+                    );
+                    return ExitCode::from(2);
+                }
             }
         }
         if let Some(q) = &search {
