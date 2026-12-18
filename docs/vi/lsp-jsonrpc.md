@@ -215,9 +215,12 @@ rỗng/null như bảng.
   mục tệp hiện tại (file `.vis`/`.vish` bỏ đuôi, thư mục giữ `/`) và trả **đoạn cuối** để client thay đúng
   phần đang gõ (`ST-1320`/`VD-960`); sau `from std/<module> use ` (kể cả tiền tố `pub`/`pub(pkg)` và
   nhiều mục sau dấu phẩy) gợi ý tên hàm của module trong `FUNCS` (trả phần tên sau dấu chấm,
-  `kind=3`, `detail` dạng chữ ký; `ST-1338`/`VD-977`, tối đa 200). Khử trùng theo `label`, lọc theo
-  tiền tố tại con trỏ, sắp theo byte của `label`, tối đa **200** mục. Không có
-  `textEdit`/`insertText`/`filterText`.
+  `kind=3`, `detail` dạng chữ ký; `ST-1338`/`VD-977`, tối đa 200); sau `from <module-địa-phương> use `
+  (`./util`, `../lib`, tên trần; tệp `.vis`/`.vish`) đọc tệp nguồn và gợi ý item cấp tệp
+  `pub`/`pub(pkg)` (fn/cmd `kind=3`, type `22`, enum `13`, alias/newtype `25`, const `21`, trait `11`;
+  `detail` dạng `<module>: <dòng-khai-báo>`; `ST-1339`/`VD-978`; bỏ `pkg/`/đường tuyệt đối).
+  Khử trùng theo `label`, lọc theo tiền tố tại con trỏ, sắp theo byte của `label`, tối đa **200** mục.
+  Không có `textEdit`/`insertText`/`filterText`.
 - **`textDocument/hover`**: trả `{contents: {kind: "markdown", value}, range}` với `range` đúng từ
   tại con trỏ, hoặc `null`. Thứ tự tra: item cấp tệp → biến → thành viên namespace đã `use` (`use
   ./util as u` ⇒ `u.tinh`; `ST-1334`/`VD-973`, chữ ký + nguồn module, mô tả 5 ngôn ngữ; bỏ qua nếu

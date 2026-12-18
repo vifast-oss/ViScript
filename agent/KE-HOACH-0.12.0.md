@@ -551,3 +551,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-28`; soak xanh gần nhất 10/10 trên `f40e821df`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5aa. Sóng bổ sung `0.12-29` (`VD-978`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1339` | LSP completion item module địa phương sau `from` | **DONE `5751d3a2a`**: tách `nhap_goi_y.rs`, đọc tệp `.vis`/`.vish`, item `pub`/`pub(pkg)` kèm kind/detail; test `lsp_completion_from_local_item` PASS, `lsp_completion` 35/35; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

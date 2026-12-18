@@ -129,7 +129,8 @@
   `textDocument/semanticTokens/range` (`ST-1310`), `codeAction` `source.organizeImports` (`ST-1311`),
   `documentLink` URL trong chú thích/chuỗi (`ST-1314`), `signatureHelp` cho phương thức `impl`/trait
   (`ST-1313`), completion đường dẫn module trong `use`/`from` (`std/` và tương đối, `ST-1320`) và
-  tên hàm sau `from std/<module> use ` (`ST-1338`),
+  tên hàm sau `from std/<module> use ` (`ST-1338`) / item sau `from <module-địa-phương> use `
+  (`ST-1339`),
   `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`),
   `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`) và khối điều khiển
   nhiều dòng (`if`/`for`/`while`/`loop`/`scope`/`match`, `ST-1336`),
