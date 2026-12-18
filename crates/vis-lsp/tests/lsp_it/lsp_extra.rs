@@ -780,3 +780,111 @@ fn lsp_signature_help_phuong_thuc_impl() {
         "activeParameter phải là 1: {body}"
     );
 }
+
+// ===== ST-1320 (VD-960): completion đường dẫn module trong use/from =====
+
+#[test]
+fn lsp_completion_use_std_va_tuong_doi() {
+    // std/ ⇒ danh sách module; std/sq ⇒ lọc còn sqlite.
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, "use std/\n")),
+        khung(&completion(2, URI, 0, 8))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    for m in ["fs", "str", "sqlite"] {
+        assert!(
+            body.contains(&format!("\"label\":\"{m}\"")),
+            "thiếu module `{m}`: {body}"
+        );
+    }
+    assert!(body.contains(r#""detail":"std/fs""#), "{body}");
+
+    let vao2 = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, "use std/sq\n")),
+        khung(&completion(2, URI, 0, 10))
+    );
+    let (code2, out2, err2) = chay(&vao2);
+    assert_eq!(code2, 0, "stderr: {err2}");
+    let body2 = frame_cuoi(&out2);
+    assert!(body2.contains(r#""label":"sqlite""#), "{body2}");
+    assert!(
+        !body2.contains(r#""label":"fs""#),
+        "lọt module khác: {body2}"
+    );
+
+    // Đường dẫn tương đối: thư mục `sub/`, file `.vis`/`.vish` bỏ đuôi, bỏ file khác.
+    let d = std::env::temp_dir().join(format!("vis-lsp-usecomp-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(d.join("lib/sub")).unwrap();
+    std::fs::write(d.join("lib/util.vis"), "pub fn f() -> int:\n    1\n").unwrap();
+    std::fs::write(d.join("lib/sub/aux.vish"), "pub fn g() -> int:\n    2\n").unwrap();
+    std::fs::write(d.join("lib/note.txt"), "x").unwrap();
+    let u = if cfg!(windows) {
+        format!(
+            "file:///{}",
+            d.join("main.vis").display().to_string().replace('\\', "/")
+        )
+    } else {
+        format!("file://{}/main.vis", d.display())
+    };
+    let src = "use ./lib/\n";
+    let vao3 = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(&u, src)),
+        khung(&completion(2, &u, 0, 10))
+    );
+    let (code3, out3, err3) = chay(&vao3);
+    let body3 = frame_cuoi(&out3);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code3, 0, "stderr: {err3}");
+    assert!(
+        body3.contains(r#""label":"sub/""#),
+        "thiếu thư mục: {body3}"
+    );
+    assert!(body3.contains(r#""label":"util""#), "thiếu util: {body3}");
+    assert!(!body3.contains("note"), "lọt file .txt: {body3}");
+
+    // `from ./lib/su` ⇒ đúng đoạn cuối; `use ./lib/ut` ⇒ đúng file `.vis`.
+    let d2 = std::env::temp_dir().join(format!("vis-lsp-usecomp2-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d2);
+    std::fs::create_dir_all(d2.join("lib/sub")).unwrap();
+    std::fs::write(d2.join("lib/util.vis"), "pub fn f() -> int:\n    1\n").unwrap();
+    let u2 = if cfg!(windows) {
+        format!(
+            "file:///{}",
+            d2.join("main.vis").display().to_string().replace('\\', "/")
+        )
+    } else {
+        format!("file://{}/main.vis", d2.display())
+    };
+    let vao4 = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(&u2, "from ./lib/su\n")),
+        khung(&completion(2, &u2, 0, 13))
+    );
+    let (code4, out4, err4) = chay(&vao4);
+    let body4 = frame_cuoi(&out4);
+    assert_eq!(code4, 0, "stderr: {err4}");
+    assert!(body4.contains(r#""label":"sub/""#), "{body4}");
+    assert!(!body4.contains(r#""label":"util""#), "{body4}");
+    let vao5 = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(&u2, "use ./lib/ut\n")),
+        khung(&completion(2, &u2, 0, 12))
+    );
+    let (code5, out5, err5) = chay(&vao5);
+    let body5 = frame_cuoi(&out5);
+    let _ = std::fs::remove_dir_all(&d2);
+    assert_eq!(code5, 0, "stderr: {err5}");
+    assert!(body5.contains(r#""label":"util""#), "{body5}");
+    assert!(!body5.contains(r#""label":"sub/""#), "{body5}");
+}
