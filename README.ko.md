@@ -11,7 +11,7 @@
 
 **현대적이고 안전하며 즉시 사용할 수 있는 프로그래밍 언어입니다. Python과 같이 간결한 문법, Rust와 같은 정적 타입 검사, 그리고 베트남어 식별자 및 오류 진단을 지원합니다.**
 
-버전: **`0.11.0`** (현재 공개 릴리스, 2026-12-18) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.9.0" target="_blank" rel="noopener noreferrer"><code>v0.9.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
+버전: **`0.11.0`** (현재 공개 릴리스, 2026-12-18) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.10.0" target="_blank" rel="noopener noreferrer"><code>v0.10.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
 
 웹에서 바로 체험하십시오(플레이그라운드, REPL, 미니 게임, 23개 레슨 튜토리얼): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스는 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>에서 다운로드하십시오.
 

@@ -1,4 +1,4 @@
-# ViScript + ViShell: Tài liệu thiết kế (lịch sử — hợp đồng hiện hành: `SPEC.md` + `COMPATIBILITY.md` cho `v0.10.0`)
+# ViScript + ViShell: Tài liệu thiết kế (lịch sử — hợp đồng hiện hành: `SPEC.md` + `COMPATIBILITY.md` cho `v0.11.0`)
 
 Người viết: Agent 0 (Copilot). Đối tượng: người điều phối + Agent 2.
 Quan hệ với ViFastOs: ViScript là **sản phẩm độc lập**, chạy trên Linux, macOS, Windows, WebAssembly và ViFastOs. Tài liệu `ViFastOs-v2-thiet-ke.md` (mục 7.3) chỉ mô tả phần tích hợp; mọi quyết định về ngôn ngữ nằm ở đây.
@@ -923,7 +923,7 @@ nguồn (.vis / .vish / dòng lệnh)
 | `vishell` | shell | cli, edit |
 | `vis-plugin` | macro + ABI plugin Rust | vm |
 
-> **Ảnh chụp cấu trúc crate (mốc lịch sử 2026-12-09, `v0.1.1`; trạng thái hiện hành xem mục “Mức hiện thực hiện hành” 0.10.0)**: bảng trên là **đích thiết kế gốc**. Tại mốc này, cây đã hoàn tất **Kiến trúc 5 Tầng DAG** với **24 crate nằm gọn trong `crates/`** (chung 1 `Cargo.lock`, `version.workspace = true`, đồng nhất `0.1.1`) + **1 workspace riêng** `vis-host-wasm` (`0.1.1`, target `wasm32-wasip1`):
+> **Ảnh chụp cấu trúc crate (mốc lịch sử 2026-12-09, `v0.1.1`; trạng thái hiện hành xem mục “Mức hiện thực hiện hành” 0.11.0)**: bảng trên là **đích thiết kế gốc**. Tại mốc này, cây đã hoàn tất **Kiến trúc 5 Tầng DAG** với **24 crate nằm gọn trong `crates/`** (chung 1 `Cargo.lock`, `version.workspace = true`, đồng nhất `0.1.1`) + **1 workspace riêng** `vis-host-wasm` (`0.1.1`, target `wasm32-wasip1`):
 > - **Tầng 0** (nền tảng thuần, 0 `unsafe`; riêng `vish-term` có dep `rustix`/`crossterm` theo target): `vis-diag`, `vis-syntax`, `vis-fmt`, `vis-plugin-abi`, `vish-term`.
 > - **Tầng 1** (IR, lõi dữ liệu & giao thức thuần): `vis-hir` (dữ liệu HIR/Type/`TypeTable`/`StdId`+`FUNCS`), `vis-core` (`Value` 32B / `SendValue` / `SharedChan` / `CycleTracker` / JSON / traits / lỗi, 0 HTTP), `vis-http` (HTTP/1.1 sans-IO + async state machine trên `NetHost`).
 > - **Tầng 2** (biên dịch & thực thi, 0 coupling chéo): `vis-types` (`lower`+`tyck`), `vis-bytecode` (0 dep `vis-types`), `vis-runtime` (`builtin`/`stdlib` theo `StdId`/scheduler/chan/M:N `StealPool`/render), `vis-interp` (tree-walker mỏng), `vis-vm` (0 dep `vis-interp` & `vis-types`).
@@ -1029,7 +1029,7 @@ Mã lỗi ổn định (`VS` + 4 chữ số, quy tắc cấp ở `ST-02b`), `vis
 | `vis new`, `vis add` | tạo gói, thêm phụ thuộc |
 | `vis repl` / `vish` | REPL thuần / ViShell |
 
-> **Ghi chú hiện hành (0.10.0)**: `vis` có `run`, `check`, `fmt`, `test`, `doc`, `explain`, `lsp`, `pkg` (gồm `add/remove/sync/update/lock/...`), `plugin`, `new/init`, `repl`, `doctor`, `cache`, `version`, `watch`, `bench`, `bundle`, `completion`, `fix`. Thêm gói bằng `vis add` (hoặc `vis pkg ...`). Danh sách lệnh chuẩn xem `vis --help` và `docs/cli.md`.
+> **Ghi chú hiện hành (0.11.0)**: `vis` có `run`, `check`, `fmt`, `test`, `doc`, `explain`, `lsp`, `pkg` (gồm `add/remove/sync/update/lock/...`), `plugin`, `new/init`, `repl`, `doctor`, `cache`, `version`, `watch`, `bench`, `bundle`, `completion`, `fix`. Thêm gói bằng `vis add` (hoặc `vis pkg ...`). Danh sách lệnh chuẩn xem `vis --help` và `docs/cli.md`.
 
 ---
 
@@ -1243,7 +1243,7 @@ Nhãn task đổi **VT → ST** (QD §2.1); cột Trạng thái dùng `READY | B
 
 ## Phụ lục A. EBNF tự chứa (chế độ script + chế độ lệnh)
 
-Đây là **bản EBNF gốc v1** (`ST-05`/`ST-06`, giữ nguyên để bảo toàn chỉ mục khối mẫu tài liệu); **văn phạm chuẩn tắc hiện hành** nằm tại **`docs/SPEC.md` §3** (phiên bản 0.10.0). Token viết HOA do `vis-syntax` sinh theo `SPEC-lex.md`.
+Đây là **bản EBNF gốc v1** (`ST-05`/`ST-06`, giữ nguyên để bảo toàn chỉ mục khối mẫu tài liệu); **văn phạm chuẩn tắc hiện hành** nằm tại **`docs/SPEC.md` §3** (phiên bản 0.11.0). Token viết HOA do `vis-syntax` sinh theo `SPEC-lex.md`.
 
 ```ebnf
 (* ===== A.1 Khung tệp và item ===== *)
@@ -1559,7 +1559,7 @@ fn tính_tổng(danh_sách: list[int]) -> int:
   ```toml
   [dependencies]
   json = "vifast.org/vis/json@v1.2.3"
-  http = "github.com/vifast-oss/vis-http@v0.10.0"
+  http = "github.com/vifast-oss/vis-http@v0.11.0"
   ```
 
   Code chỉ dùng **tên ngắn** (`use json`); major ≥ 2 nằm ở **đường dẫn**:
@@ -1636,18 +1636,18 @@ fn tính_tổng(danh_sách: list[int]) -> int:
   proxy vận hành thật, sổ hash và chữ ký **bắt buộc theo sổ** (Ed25519 theo khoá cấu hình đã có, ST-288).
 - Nợ liên quan: **#142** (đã đóng ở ST-288), **#143** (`NamePolicy::Strict`), **#125** (đã đóng Landlock Execute ở ST-295).
 
-## Mức hiện thực hiện hành (cập nhật 2026-12-18, `v0.10.0`)
+## Mức hiện thực hiện hành (cập nhật 2026-12-18, `v0.11.0`)
 
-Mục này tóm tắt trạng thái thực tế ở mốc phát hành hiện hành **`ViScript v0.10.0`** (các mốc lịch sử `v0.1.x`/`v0.2.0`... được giữ ở các ghi chú bên dưới khi cần). Chi tiết chuẩn tắc nằm tại [`docs/SPEC.md`](SPEC.md) và [`docs/COMPATIBILITY.md`](COMPATIBILITY.md); khi phần thiết kế phía trên khác với mục này hoặc `SPEC.md`, `SPEC.md` và mã nguồn thực tế là nguồn đúng.
+Mục này tóm tắt trạng thái thực tế ở mốc phát hành hiện hành **`ViScript v0.11.0`** (các mốc lịch sử `v0.1.x`/`v0.2.0`... được giữ ở các ghi chú bên dưới khi cần). Chi tiết chuẩn tắc nằm tại [`docs/SPEC.md`](SPEC.md) và [`docs/COMPATIBILITY.md`](COMPATIBILITY.md); khi phần thiết kế phía trên khác với mục này hoặc `SPEC.md`, `SPEC.md` và mã nguồn thực tế là nguồn đúng.
 
-> **Mốc `v0.10.0` (2026-12-18)**: phiên bản workspace là **`0.10.0`** (`version.workspace = true`); `vis --version` in `vis 0.10.0`. Workspace crate nằm trong `crates/` theo kiến trúc 5 tầng DAG (`./bin/vis-dag-check`), kèm workspace độc lập `vis-host-wasm`; **0 `unsafe`** trong mã sản phẩm workspace, `size_of::<Value>() == 32`, `API-STD = 461` (29 module), `API-CODES = 59`, `VBC1 VERSION = 2`. Chi tiết khoá/ABI/lock hiện hành xem `SPEC.md`, `COMPATIBILITY.md` và các ADR tương ứng.
+> **Mốc `v0.11.0` (2026-12-18)**: phiên bản workspace là **`0.11.0`** (`version.workspace = true`); `vis --version` in `vis 0.11.0`. Workspace crate nằm trong `crates/` theo kiến trúc 5 tầng DAG (`./bin/vis-dag-check`), kèm workspace độc lập `vis-host-wasm`; **0 `unsafe`** trong mã sản phẩm workspace, `size_of::<Value>() == 32`, `API-STD = 461` (29 module), `API-CODES = 59`, `VBC1 VERSION = 2`. Chi tiết khoá/ABI/lock hiện hành xem `SPEC.md`, `COMPATIBILITY.md` và các ADR tương ứng.
 >
 > **Từ `v0.1.1`**: `vis run`/`vis test` mặc định **VM (+cache)**; `--interp` là engine tham chiếu/debug; `--vm` đã bị gỡ (dùng `--interp`). CLI có thêm `vis run -e '<mã>'`, tự định tuyến `vis <tệp.vis|.vish> [-- args…]`, và bỏ qua shebang `#!...` ở dòng 1.
 
 - **Kiểu & Ngôn ngữ**: bổ sung đủ `set[T]` (literal `set{...}`, 13 phương thức), `stream[T]` kéo lười (7 phương thức lõi), `dyn Trait` / `list[dyn Trait]` (vtable 0 `unsafe`), `Span` & `Error.span: Span?`, `int(x)`/`float(x)`, pattern enum tiền tố `Shape.Circle(r)`, `let … else`, list rest `[a, ..rest]`, `derives Eq/Show/Json`, `cmd` tự sinh `--help`/`-h`, và `NamePolicy::Strict` mặc định.
 - **Đồng thời, Kênh & Bộ nhớ**: `async fn`/`impl`/`cmd`, `chan[T](0)` rendezvous + wait-set drain mặc định trên cả interp & VM, `recv_timeout`/`send_timeout`, `select_recv*`/`select_send*`, bộ lập lịch M:N `StealPool` (`--workers N` / `VIS_WORKERS`), `SendValue`/`SharedChan` thuần `std::sync`, ngân sách thực thi mặc định 40M (`VS0510`), và **`Rc + CycleTracker`** (Bacon–Rajan 0 `unsafe`) thu hồi chu trình cục bộ (`Env`/`Chan`) song song với giá trị CoW 32 B.
 - **Quyền `cap[...]` & Bảo mật**: **`--strict-caps` bật mặc định** (`--no-strict-caps` để tắt tường minh, `--audit-caps` chỉ cảnh báo), `openat`/`openat2` + `statat`/`readlinkat` trên Unix (đóng khe đua đọc/ghi/metadata), Landlock Linux đàm phán mềm `[ABI::V5, ABI::V3]` (`crates/vis-host-linux`, 21/21 ca), Windows kiểm đường dẫn `FsGuard`.
-- **Thư viện chuẩn & HTTP**: **461 hàm** (`agent/API-STD.txt`) trên **29 module** `std/*` (xem `docs/thu-vien-chuan.md` cho danh sách đầy đủ). Bao gồm `fs/path/str/list/map/json/time/crypto/net/http/sqlite/...`; HTTP hỗ trợ client/server theo phạm vi 0.10.0 (`docs/SPEC.md`, `docs/xu-ly-http.md`).
+- **Thư viện chuẩn & HTTP**: **461 hàm** (`agent/API-STD.txt`) trên **29 module** `std/*` (xem `docs/thu-vien-chuan.md` cho danh sách đầy đủ). Bao gồm `fs/path/str/list/map/json/time/crypto/net/http/sqlite/...`; HTTP hỗ trợ client/server theo phạm vi 0.11.0 (`docs/SPEC.md`, `docs/xu-ly-http.md`).
 - **Gói, Plugin & Công cụ**: `vis.toml` + MVS + `vis.lock` v4, kiểm chứng checksum/chữ ký theo cơ chế hiện hành (`VS0708`), `vis add/remove/sync/update` + `vis pkg lock|list|tree|verify|outdated|gc|pack|publish|vendor|keygen`; plugin Rust tĩnh & WASI động (`VIS_PLUGIN_ABI_V2 = 2`, tương thích V1); `vis fmt`, `vis doc`, `vis lsp --stdio` + extension VS Code `.vsix`, và trình quản lý đa phiên bản **`visup`** (`crates/vis-up`, `docs/VISUP.md`).
 - **Nền tảng**: **Linux x86_64** (Tier 1 + Landlock), **Windows x86_64** (Tier 1), **macOS arm64** (Tier 1), **`wasm32-wasip1`** (workspace `vis-host-wasm`), và `wasm32-unknown-unknown` (`cargo check`). Số liệu benchmark/conformance biến động theo mốc; xem `docs/BENCHMARKS.md` và báo cáo phát hành tương ứng.
 - **Chưa triển khai / còn giới hạn**: xem danh sách đầy đủ ở [`docs/SPEC.md` §12](SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế) và `docs/han-che-ngon-ngu.md`.

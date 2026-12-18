@@ -24,6 +24,6 @@
 
 ## 说明
 
-- 当前文档对应发布版本：`v0.11.0`（2026-12-18；`v0.9.0` 后的稳定性/安全性修复，`API-STD = 461/29` 不变）。`v0.9.0`（2026-12-18）以 461 / 29 冻结公开接口面；`v0.8.0`（2026-12-17）在 `v0.7.0` 冻结 457 / 29 之后提供 461 / 29。详见 [`../nang-cap-0.9-len-0.10.md`](../nang-cap-0.9-len-0.10.md)。
+- 当前文档对应发布版本：`v0.11.0`（2026-12-18；文档英语优先、Web 架构优化与去重，`API-STD = 461/29` 不变）。英语为主要文档，中文版位于 `docs/zh/`，越南语版位于 `docs/vi/`。详见 [`../nang-cap-0.10-len-0.11.md`](../nang-cap-0.10-len-0.11.md) 与 [`../nang-cap-0.9-len-0.10.md`](../nang-cap-0.9-len-0.10.md)。
 - 可通过[浏览器 Playground](https://viscript.vifast.org/zh/playground) 在无需本地安装的情况下以 WebAssembly 方式运行 ViScript。
-- 完整文档目录（以越南语文档为基准）见 [`../README.md`](../vi/README.md)。
+- 完整文档目录（以英语为准）见 [`../README.md`](../README.md)，越南语版见 [`../vi/README.md`](../vi/README.md)。
