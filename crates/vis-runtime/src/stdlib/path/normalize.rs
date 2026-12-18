@@ -77,7 +77,7 @@ pub(crate) mod pathnorm {
     /// Dispatch `std.path.normalize`: kiểm kiểu **động** `str` (sai ⇒ `VS0501`, như mọi hàm `std.str`
     /// nhận `str`), rồi gọi [`chuan_hoa`].
     pub(crate) fn goi(args: &[Value], span: Span) -> R<Value> {
-        let p = super::super::super::chuoi("path.normalize", &args[0], 0, span)?;
+        let p = super::super::super::duong("path.normalize", &args[0], 0, span)?;
         Ok(Value::Str(chuan_hoa(p)))
     }
 
@@ -192,8 +192,8 @@ pub(crate) mod pathrel {
     /// Dispatch `std.path.relative`: kiểm kiểu **động** `str` (sai ⇒ `VS0501`), rồi gọi
     /// [`tuong_doi`].
     pub(crate) fn goi(args: &[Value], span: Span) -> R<Value> {
-        let from = super::super::super::chuoi("path.relative", &args[0], 0, span)?;
-        let to = super::super::super::chuoi("path.relative", &args[1], 1, span)?;
+        let from = super::super::super::duong("path.relative", &args[0], 0, span)?;
+        let to = super::super::super::duong("path.relative", &args[1], 1, span)?;
         Ok(Value::Str(tuong_doi(from, to)))
     }
 
@@ -303,7 +303,7 @@ pub(crate) mod pathrelbool {
     /// Dispatch `std.path.is_relative`: kiểm kiểu **động** `str` (sai ⇒ `VS0501`), rồi gọi
     /// [`la_tuong_doi`].
     pub(crate) fn goi(args: &[Value], span: Span) -> R<Value> {
-        let p = super::super::super::chuoi("path.is_relative", &args[0], 0, span)?;
+        let p = super::super::super::duong("path.is_relative", &args[0], 0, span)?;
         Ok(Value::Bool(la_tuong_doi(p)))
     }
 
@@ -490,8 +490,8 @@ pub(crate) mod pathstripprefix {
     /// Dispatch `std.path.strip_prefix`: kiểm kiểu **động** `str` cho **cả hai** tham số (sai ⇒
     /// `VS0501`, như mọi hàm `std.path` nhận `str`), rồi gọi [`bo_tien_to`].
     pub(crate) fn goi(args: &[Value], span: Span) -> R<Value> {
-        let p = super::super::super::chuoi("path.strip_prefix", &args[0], 0, span)?;
-        let base = super::super::super::chuoi("path.strip_prefix", &args[1], 1, span)?;
+        let p = super::super::super::duong("path.strip_prefix", &args[0], 0, span)?;
+        let base = super::super::super::duong("path.strip_prefix", &args[1], 1, span)?;
         Ok(Value::opt(
             bo_tien_to(p, base).map(|x| Value::Str(x.to_string())),
         ))

@@ -340,6 +340,7 @@ Method trên giá trị (không cần `use`):
   - `Chan[T]` trả một giá trị `<kênh>` duy nhất (`c.send`/`c.recv`/`c.close`); `chan[T](0)` hỗ trợ **rendezvous** + wait-set drain mặc định; `spawn f(args)`, `spawn obj.m(args)` và `spawn <closure>` (kể cả lambda inline) chạy trên bộ lập lịch M:N `StealPool` (`--workers N` / `VIS_WORKERS`), hai engine interp ≡ VM nhất quán.
   - `dyn Trait` / `list[dyn Trait]`, `set[T]` (`set{...}`), và `stream[T]` kéo lười đều **đã có**; từ khoá cũ `newtype`/`alias` báo `VS0203` (dùng `type Email(str)` / `type UserId = int`).
   - `path(str) -> path` tường minh (`ST-1292`, `0.12-1`) tương đương literal `p"..."`; `p"..."` có nội suy vẫn là `path`; sai kiểu `VS0412`, sai arity `VS0401`.
+  - `std/fs`/`std/path` nhận `PathLike = str | path` ở đối số đường dẫn (`ST-1297`/`VD-952`, `0.12-5`): `fs.read(path(...))`, `fs.write(p"...", ...)`, `path.join(path("a"), "b")`; đuôi/tên/stem, mẫu `fs.glob`, tiền tố `fs.temp_*` và nội dung ghi vẫn là `str`; `path.join_all` vẫn `list[str]`.
   - Các mục chỉ mới ở mức thiết kế (`ref[T]`/`weak[T]`, `Future[T]`/`Iterator[T]`, `datetime`/`instant`) xem [`docs/SPEC.md` §12](docs/SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế).
 - **Nguồn đọc thêm**: [`docs/han-che-ngon-ngu.md`](docs/vi/han-che-ngon-ngu.md) (hạn chế + workaround), `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), và mục "Mức hiện thực hiện hành" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 

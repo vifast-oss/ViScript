@@ -242,41 +242,41 @@ vis run x.vis        # VM 上で実行</code></pre>
 <details class="api-group" data-module="std/fs" id="std-fs">
 <summary><span>std/fs</span><small>35 関数</small></summary>
 <ul class="api-list">
-<li data-search="fs.append (str, str) -&gt; result[(), error]"><code>fs.append</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.canonicalize (str) -&gt; result[str, error]"><code>fs.canonicalize</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
-<li data-search="fs.copy (str, str) -&gt; result[(), error]"><code>fs.copy</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.copy_all (str, str) -&gt; result[(), error]"><code>fs.copy_all</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.append (str | path, str) -&gt; result[(), error]"><code>fs.append</code><span class="api-sig">(str | path, str) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.canonicalize (str | path) -&gt; result[str, error]"><code>fs.canonicalize</code><span class="api-sig">(str | path) -&gt; Result[str, Error]</span></li>
+<li data-search="fs.copy (str | path, str | path) -&gt; result[(), error]"><code>fs.copy</code><span class="api-sig">(str | path, str | path) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.copy_all (str | path, str | path) -&gt; result[(), error]"><code>fs.copy_all</code><span class="api-sig">(str | path, str | path) -&gt; Result[(), Error]</span></li>
 <li data-search="fs.current_dir () -&gt; result[str, error]"><code>fs.current_dir</code><span class="api-sig">() -&gt; Result[str, Error]</span></li>
-<li data-search="fs.exists (str) -&gt; bool"><code>fs.exists</code><span class="api-sig">(str) -&gt; bool</span></li>
-<li data-search="fs.glob (str, str) -&gt; result[list[str], error]"><code>fs.glob</code><span class="api-sig">(str, str) -&gt; Result[list[str], Error]</span></li>
-<li data-search="fs.is_dir (str) -&gt; result[bool, error]"><code>fs.is_dir</code><span class="api-sig">(str) -&gt; Result[bool, Error]</span></li>
-<li data-search="fs.is_file (str) -&gt; result[bool, error]"><code>fs.is_file</code><span class="api-sig">(str) -&gt; Result[bool, Error]</span></li>
-<li data-search="fs.is_symlink (str) -&gt; result[bool, error]"><code>fs.is_symlink</code><span class="api-sig">(str) -&gt; Result[bool, Error]</span></li>
-<li data-search="fs.list (str) -&gt; result[list[str], error]"><code>fs.list</code><span class="api-sig">(str) -&gt; Result[list[str], Error]</span></li>
-<li data-search="fs.mkdir (str) -&gt; result[(), error]"><code>fs.mkdir</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.mkdir_all (str) -&gt; result[(), error]"><code>fs.mkdir_all</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.modified (str) -&gt; result[int, error]"><code>fs.modified</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
-<li data-search="fs.read (str) -&gt; result[str, error]"><code>fs.read</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
-<li data-search="fs.read_bytes (str) -&gt; result[list[int], error]"><code>fs.read_bytes</code><span class="api-sig">(str) -&gt; Result[list[int], Error]</span></li>
-<li data-search="fs.read_json (str) -&gt; result[json, error]"><code>fs.read_json</code><span class="api-sig">(str) -&gt; Result[Json, Error]</span></li>
-<li data-search="fs.read_lines (str) -&gt; result[list[str], error]"><code>fs.read_lines</code><span class="api-sig">(str) -&gt; Result[list[str], Error]</span></li>
-<li data-search="fs.read_lines_stream (str) -&gt; result[stream[str], error]"><code>fs.read_lines_stream</code><span class="api-sig">(str) -&gt; Result[stream[str], Error]</span></li>
-<li data-search="fs.read_link (str) -&gt; result[str, error]"><code>fs.read_link</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
-<li data-search="fs.read_raw (str) -&gt; result[bytes, error]"><code>fs.read_raw</code><span class="api-sig">(str) -&gt; Result[bytes, Error]</span></li>
-<li data-search="fs.remove (str) -&gt; result[(), error]"><code>fs.remove</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.remove_all (str) -&gt; result[(), error]"><code>fs.remove_all</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.remove_dir (str) -&gt; result[(), error]"><code>fs.remove_dir</code><span class="api-sig">(str) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.rename (str, str) -&gt; result[(), error]"><code>fs.rename</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.replace (str, str) -&gt; result[(), error]"><code>fs.replace</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.size (str) -&gt; result[int, error]"><code>fs.size</code><span class="api-sig">(str) -&gt; Result[int, Error]</span></li>
+<li data-search="fs.exists (str | path) -&gt; bool"><code>fs.exists</code><span class="api-sig">(str | path) -&gt; bool</span></li>
+<li data-search="fs.glob (str | path, str) -&gt; result[list[str], error]"><code>fs.glob</code><span class="api-sig">(str | path, str) -&gt; Result[list[str], Error]</span></li>
+<li data-search="fs.is_dir (str | path) -&gt; result[bool, error]"><code>fs.is_dir</code><span class="api-sig">(str | path) -&gt; Result[bool, Error]</span></li>
+<li data-search="fs.is_file (str | path) -&gt; result[bool, error]"><code>fs.is_file</code><span class="api-sig">(str | path) -&gt; Result[bool, Error]</span></li>
+<li data-search="fs.is_symlink (str | path) -&gt; result[bool, error]"><code>fs.is_symlink</code><span class="api-sig">(str | path) -&gt; Result[bool, Error]</span></li>
+<li data-search="fs.list (str | path) -&gt; result[list[str], error]"><code>fs.list</code><span class="api-sig">(str | path) -&gt; Result[list[str], Error]</span></li>
+<li data-search="fs.mkdir (str | path) -&gt; result[(), error]"><code>fs.mkdir</code><span class="api-sig">(str | path) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.mkdir_all (str | path) -&gt; result[(), error]"><code>fs.mkdir_all</code><span class="api-sig">(str | path) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.modified (str | path) -&gt; result[int, error]"><code>fs.modified</code><span class="api-sig">(str | path) -&gt; Result[int, Error]</span></li>
+<li data-search="fs.read (str | path) -&gt; result[str, error]"><code>fs.read</code><span class="api-sig">(str | path) -&gt; Result[str, Error]</span></li>
+<li data-search="fs.read_bytes (str | path) -&gt; result[list[int], error]"><code>fs.read_bytes</code><span class="api-sig">(str | path) -&gt; Result[list[int], Error]</span></li>
+<li data-search="fs.read_json (str | path) -&gt; result[json, error]"><code>fs.read_json</code><span class="api-sig">(str | path) -&gt; Result[Json, Error]</span></li>
+<li data-search="fs.read_lines (str | path) -&gt; result[list[str], error]"><code>fs.read_lines</code><span class="api-sig">(str | path) -&gt; Result[list[str], Error]</span></li>
+<li data-search="fs.read_lines_stream (str | path) -&gt; result[stream[str], error]"><code>fs.read_lines_stream</code><span class="api-sig">(str | path) -&gt; Result[stream[str], Error]</span></li>
+<li data-search="fs.read_link (str | path) -&gt; result[str, error]"><code>fs.read_link</code><span class="api-sig">(str | path) -&gt; Result[str, Error]</span></li>
+<li data-search="fs.read_raw (str | path) -&gt; result[bytes, error]"><code>fs.read_raw</code><span class="api-sig">(str | path) -&gt; Result[bytes, Error]</span></li>
+<li data-search="fs.remove (str | path) -&gt; result[(), error]"><code>fs.remove</code><span class="api-sig">(str | path) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.remove_all (str | path) -&gt; result[(), error]"><code>fs.remove_all</code><span class="api-sig">(str | path) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.remove_dir (str | path) -&gt; result[(), error]"><code>fs.remove_dir</code><span class="api-sig">(str | path) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.rename (str | path, str | path) -&gt; result[(), error]"><code>fs.rename</code><span class="api-sig">(str | path, str | path) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.replace (str | path, str | path) -&gt; result[(), error]"><code>fs.replace</code><span class="api-sig">(str | path, str | path) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.size (str | path) -&gt; result[int, error]"><code>fs.size</code><span class="api-sig">(str | path) -&gt; Result[int, Error]</span></li>
 <li data-search="fs.temp_dir (str) -&gt; result[str, error]"><code>fs.temp_dir</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
 <li data-search="fs.temp_file (str) -&gt; result[str, error]"><code>fs.temp_file</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
-<li data-search="fs.walk (str) -&gt; result[list[str], error]"><code>fs.walk</code><span class="api-sig">(str) -&gt; Result[list[str], Error]</span></li>
-<li data-search="fs.write (str, str) -&gt; result[(), error]"><code>fs.write</code><span class="api-sig">(str, str) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.write_bytes (str, list[int]) -&gt; result[(), error]"><code>fs.write_bytes</code><span class="api-sig">(str, list[int]) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.write_json (str, t) -&gt; result[(), error]"><code>fs.write_json</code><span class="api-sig">(str, T) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.write_lines (str, list[str]) -&gt; result[(), error]"><code>fs.write_lines</code><span class="api-sig">(str, list[str]) -&gt; Result[(), Error]</span></li>
-<li data-search="fs.write_raw (str, bytes) -&gt; result[(), error]"><code>fs.write_raw</code><span class="api-sig">(str, bytes) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.walk (str | path) -&gt; result[list[str], error]"><code>fs.walk</code><span class="api-sig">(str | path) -&gt; Result[list[str], Error]</span></li>
+<li data-search="fs.write (str | path, str) -&gt; result[(), error]"><code>fs.write</code><span class="api-sig">(str | path, str) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.write_bytes (str | path, list[int]) -&gt; result[(), error]"><code>fs.write_bytes</code><span class="api-sig">(str | path, list[int]) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.write_json (str | path, t) -&gt; result[(), error]"><code>fs.write_json</code><span class="api-sig">(str | path, T) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.write_lines (str | path, list[str]) -&gt; result[(), error]"><code>fs.write_lines</code><span class="api-sig">(str | path, list[str]) -&gt; Result[(), Error]</span></li>
+<li data-search="fs.write_raw (str | path, bytes) -&gt; result[(), error]"><code>fs.write_raw</code><span class="api-sig">(str | path, bytes) -&gt; Result[(), Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/hash" id="std-hash">
 <summary><span>std/hash</span><small>1 関数</small></summary>
@@ -507,22 +507,22 @@ vis run x.vis        # VM 上で実行</code></pre>
 <details class="api-group" data-module="std/path" id="std-path">
 <summary><span>std/path</span><small>16 関数</small></summary>
 <ul class="api-list">
-<li data-search="path.ancestors (str) -&gt; list[str]"><code>path.ancestors</code><span class="api-sig">(str) -&gt; list[str]</span></li>
-<li data-search="path.basename (str) -&gt; str"><code>path.basename</code><span class="api-sig">(str) -&gt; str</span></li>
-<li data-search="path.components (str) -&gt; list[str]"><code>path.components</code><span class="api-sig">(str) -&gt; list[str]</span></li>
-<li data-search="path.dirname (str) -&gt; str"><code>path.dirname</code><span class="api-sig">(str) -&gt; str</span></li>
-<li data-search="path.ext (str) -&gt; str"><code>path.ext</code><span class="api-sig">(str) -&gt; str</span></li>
-<li data-search="path.is_absolute (str) -&gt; bool"><code>path.is_absolute</code><span class="api-sig">(str) -&gt; bool</span></li>
-<li data-search="path.is_relative (str) -&gt; bool"><code>path.is_relative</code><span class="api-sig">(str) -&gt; bool</span></li>
-<li data-search="path.join (str, str) -&gt; str"><code>path.join</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="path.ancestors (str | path) -&gt; list[str]"><code>path.ancestors</code><span class="api-sig">(str | path) -&gt; list[str]</span></li>
+<li data-search="path.basename (str | path) -&gt; str"><code>path.basename</code><span class="api-sig">(str | path) -&gt; str</span></li>
+<li data-search="path.components (str | path) -&gt; list[str]"><code>path.components</code><span class="api-sig">(str | path) -&gt; list[str]</span></li>
+<li data-search="path.dirname (str | path) -&gt; str"><code>path.dirname</code><span class="api-sig">(str | path) -&gt; str</span></li>
+<li data-search="path.ext (str | path) -&gt; str"><code>path.ext</code><span class="api-sig">(str | path) -&gt; str</span></li>
+<li data-search="path.is_absolute (str | path) -&gt; bool"><code>path.is_absolute</code><span class="api-sig">(str | path) -&gt; bool</span></li>
+<li data-search="path.is_relative (str | path) -&gt; bool"><code>path.is_relative</code><span class="api-sig">(str | path) -&gt; bool</span></li>
+<li data-search="path.join (str | path, str | path) -&gt; str"><code>path.join</code><span class="api-sig">(str | path, str | path) -&gt; str</span></li>
 <li data-search="path.join_all (list[str]) -&gt; str"><code>path.join_all</code><span class="api-sig">(list[str]) -&gt; str</span></li>
-<li data-search="path.normalize (str) -&gt; str"><code>path.normalize</code><span class="api-sig">(str) -&gt; str</span></li>
-<li data-search="path.relative (str, str) -&gt; str"><code>path.relative</code><span class="api-sig">(str, str) -&gt; str</span></li>
-<li data-search="path.stem (str) -&gt; str"><code>path.stem</code><span class="api-sig">(str) -&gt; str</span></li>
-<li data-search="path.strip_prefix (str, str) -&gt; str?"><code>path.strip_prefix</code><span class="api-sig">(str, str) -&gt; str?</span></li>
-<li data-search="path.with_extension (str, str) -&gt; str"><code>path.with_extension</code><span class="api-sig">(str, str) -&gt; str</span></li>
-<li data-search="path.with_file_name (str, str) -&gt; str"><code>path.with_file_name</code><span class="api-sig">(str, str) -&gt; str</span></li>
-<li data-search="path.with_stem (str, str) -&gt; str"><code>path.with_stem</code><span class="api-sig">(str, str) -&gt; str</span></li>
+<li data-search="path.normalize (str | path) -&gt; str"><code>path.normalize</code><span class="api-sig">(str | path) -&gt; str</span></li>
+<li data-search="path.relative (str | path, str | path) -&gt; str"><code>path.relative</code><span class="api-sig">(str | path, str | path) -&gt; str</span></li>
+<li data-search="path.stem (str | path) -&gt; str"><code>path.stem</code><span class="api-sig">(str | path) -&gt; str</span></li>
+<li data-search="path.strip_prefix (str | path, str | path) -&gt; str?"><code>path.strip_prefix</code><span class="api-sig">(str | path, str | path) -&gt; str?</span></li>
+<li data-search="path.with_extension (str | path, str) -&gt; str"><code>path.with_extension</code><span class="api-sig">(str | path, str) -&gt; str</span></li>
+<li data-search="path.with_file_name (str | path, str) -&gt; str"><code>path.with_file_name</code><span class="api-sig">(str | path, str) -&gt; str</span></li>
+<li data-search="path.with_stem (str | path, str) -&gt; str"><code>path.with_stem</code><span class="api-sig">(str | path, str) -&gt; str</span></li>
 </ul></details>
 <details class="api-group" data-module="std/proc" id="std-proc">
 <summary><span>std/proc</span><small>8 関数</small></summary>

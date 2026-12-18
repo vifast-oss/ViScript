@@ -28,6 +28,8 @@ mod self_amp_hop_long;
 mod sem;
 #[path = "lang_it/st1292_path.rs"]
 mod st1292_path;
+#[path = "lang_it/st1297_pathlike.rs"]
+mod st1297_pathlike;
 #[path = "lang_it/st316b.rs"]
 mod st316b;
 #[path = "lang_it/st325d.rs"]

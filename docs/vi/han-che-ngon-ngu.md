@@ -106,7 +106,12 @@ Từ `v0.12.0` (`ST-1292`/`VD-950`), `path(str) -> path` là chuyển đổi tư
 - Không có chuyển ngầm `str → path` (kể cả tham số mặc định); sai kiểu báo `VS0412`, sai số đối
   số báo `VS0401`.
 - `path` là tên dựng sẵn, dùng được như giá trị (ví dụ `xs.map(path)`); `use std/path` vẫn dùng
-  `path.join`, `path.basename`, ... bình thường (các hàm `std/path` vẫn nhận `str`).
+  `path.join`, `path.basename`, ... bình thường.
+- Từ `ST-1297`/`VD-952`, các **đối số đường dẫn** của `std/path` và `std/fs` nhận
+  `PathLike = str | path`: truyền `path(...)`/`p"..."` hoặc `str` đều được; các đối số không
+  phải đường dẫn (đuôi/tên/stem, mẫu `fs.glob`, tiền tố `fs.temp_*`, nội dung ghi) vẫn phải
+  `str`, còn `path.join_all` vẫn nhận `list[str]`. Sai kiểu (như `int`, `bool`, hoặc `path`
+  lọt vào tham số `str` thường) báo `VS0412`.
 
 ```python
 use std/path
@@ -116,6 +121,8 @@ fn main():
     print(path(s))
     print(path("a/b"))
     print(path.join("a", "b"))
+    print(path.join(path("a"), "b"))
+    print(path.basename(p"a/b"))
 ```
 
 ## 5. Số học: `%`, `//`, tràn, float

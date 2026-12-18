@@ -142,6 +142,28 @@ impl<'a> Checker<'a> {
                 ham.push((i, that.clone()));
                 continue;
             }
+            // **ST-1297 (VD-952)**: `PathLike = str | path` — hệ kiểu tĩnh không có union nên
+            // kiểm riêng: chỉ nhận `str`, `path` hoặc `{error}`; `int`/`bool`/… ⇒ `VS0412`.
+            // Path vẫn bị chối ở tham số chuỗi thường (`Ty::Str` đi đường `hop_nhat` bên dưới).
+            if matches!(mong, vis_hir::stdlib::Ty::PathLike) {
+                if matches!(that, Type::Str | Type::Path | Type::Error) {
+                    continue;
+                }
+                let mau_s = mong.ten().to_string();
+                let that_s = self.show(that);
+                let msg = format!(
+                    "`std/{ngan} (đối số {})`: cần `{mau_s}`, được `{that_s}`",
+                    i + 1
+                );
+                self.diag_msg(
+                    MISMATCH,
+                    msg,
+                    span,
+                    vis_diag::MsgId::TypeMismatch,
+                    vec![String::new(), mau_s, that_s],
+                );
+                continue;
+            }
             // **ST-685 (VD-737)**: gợi ý cụ thể cho hai "chối oan" hay gặp thay vì câu
             // "cần float, được int" chung: `list[int]` cho hàm thống kê và `int` cho `math.*`.
             if self.goi_y_kieu(ngan, mong, that, span) {

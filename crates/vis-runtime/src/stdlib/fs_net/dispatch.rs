@@ -11,12 +11,12 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
     match id {
         // ----- std.fs (ST-33) — **chỉ qua `Host`**, không OS trong crate này -----
         StdId::FsRead => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.read(p).map(Value::Str), span)
         }
         StdId::FsWrite => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let v = chuoi(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.write(p, v).map(|()| Value::Unit), span)
@@ -36,7 +36,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // `decode_strict_boc`), `write_json` compact (cùng `json_strict`, từ chối NaN/inf).
         // Lỗi cú pháp/mã hoá/IO đều là `Err(Error)` dữ liệu; thiếu host ⇒ `VS0604`.
         StdId::FsReadJson => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             let s = match host.read(p) {
                 Ok(s) => s,
@@ -48,7 +48,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
         }
         StdId::FsWriteJson => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             let s = match vis_core::json::json_strict(&args[1], false) {
                 Ok(s) => s,
@@ -59,7 +59,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             hop_nhat_fs(host.write(p, &s).map(|()| Value::Unit), span)
         }
         StdId::FsExists => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             // **ST-83**: `exists` trả **bool** (không phải Result) nhưng vẫn **trap `VS0604`** khi
             // ngoài quyền — không còn `false` im lặng.
@@ -76,7 +76,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
         }
         StdId::FsList => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(
                 host.list(p)
@@ -87,7 +87,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // **VD-266**: bốn helper thực dụng — cùng mẫu `std.fs` (host ⇒ `VS0604`; lỗi dữ liệu ⇒
         // `Err(Error)`), không OS trong crate này.
         StdId::FsReadLines => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(
                 host.read_lines(p)
@@ -98,7 +98,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // **ST-583 (VD-654)**: đối xứng `read_lines`; mỗi dòng một `\n`, dòng rỗng giữ;
         // phần tử chứa `\n`/`\r` ⇒ `Err` (không thể roundtrip).
         StdId::FsWriteLines => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let lines = danh_sach(name, &args[1], 1, span)?;
             let mut noi_dung = String::new();
             for (i, x) in lines.iter().enumerate() {
@@ -121,20 +121,20 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             hop_nhat_fs(host.write(p, &noi_dung).map(|()| Value::Unit), span)
         }
         StdId::FsAppend => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let v = chuoi(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.append(p, v).map(|()| Value::Unit), span)
         }
         StdId::FsMkdir | StdId::FsMkdirAll => fsmkdirall::goi(host, id, args, span),
         StdId::FsRemove => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.remove(p).map(|()| Value::Unit), span)
         }
         // **ST-557 (VD-637)**: xoá thư mục rỗng / đệ quy; lỗi dữ liệu ⇒ `Err(Error)`.
         StdId::FsRemoveDir | StdId::FsRemoveAll => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             let kq = match id {
                 StdId::FsRemoveDir => host.remove_dir(p),
@@ -145,16 +145,16 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // **VD-269**: sao chép/đổi tên tệp — thiếu host ⇒ `VS0604`; lỗi dữ liệu (nguồn thiếu,
         // đích đã tồn tại, thư mục/symlink) ⇒ `Err(Error)`, không trap.
         StdId::FsCopy => {
-            let tu = chuoi(name, &args[0], 0, span)?;
-            let den = chuoi(name, &args[1], 1, span)?;
+            let tu = duong(name, &args[0], 0, span)?;
+            let den = duong(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.copy(tu, den).map(|()| Value::Unit), span)
         }
         // **ST-594 (VD-663)**: chép tệp **hoặc cả cây thư mục**; đích đã tồn tại ⇒ `Err`
         // (không ghi đè, như `fs.copy`); symlink trong cây bị `walk` bỏ qua.
         StdId::FsCopyAll => {
-            let tu = chuoi(name, &args[0], 0, span)?;
-            let den = chuoi(name, &args[1], 1, span)?;
+            let tu = duong(name, &args[0], 0, span)?;
+            let den = duong(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             let kq = (|| -> Result<(), String> {
                 if !host.is_dir(tu)? {
@@ -180,23 +180,23 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             hop_nhat_fs(kq.map(|()| Value::Unit), span)
         }
         StdId::FsRename => {
-            let tu = chuoi(name, &args[0], 0, span)?;
-            let den = chuoi(name, &args[1], 1, span)?;
+            let tu = duong(name, &args[0], 0, span)?;
+            let den = duong(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.rename(tu, den).map(|()| Value::Unit), span)
         }
         // **ST-762a (VD-796)**: `fs.replace` — như `rename` nhưng **ghi đè** đích đã có
         // (Unix nguyên tử; Windows xoá-rồi-đổi-tên). Đích là thư mục/symlink ⇒ `Err`.
         StdId::FsReplace => {
-            let tu = chuoi(name, &args[0], 0, span)?;
-            let den = chuoi(name, &args[1], 1, span)?;
+            let tu = duong(name, &args[0], 0, span)?;
+            let den = duong(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(host.replace(tu, den).map(|()| Value::Unit), span)
         }
         // **VD-268**: duyệt đệ quy — đường dẫn tương đối, thư mục kèm `/`; thiếu host ⇒ `VS0604`,
         // lỗi dữ liệu ⇒ `Err(Error)` (cùng `hop_nhat_fs`).
         StdId::FsWalk => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             hop_nhat_fs(
                 host.walk(p)
@@ -209,7 +209,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // trước, nên root ngoài `cap[Dir]` ⇒ `VS0604` và symlink vẫn bị bỏ. Mẫu sai ⇒
         // `Err(Error)` dữ liệu, không trap.
         StdId::FsGlob => {
-            let goc = chuoi(name, &args[0], 0, span)?;
+            let goc = duong(name, &args[0], 0, span)?;
             let mau = chuoi(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             let muc = match host.walk(goc) {
@@ -226,7 +226,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // **VD-270**: metadata **chỉ đọc** — `symlink_metadata` (không theo symlink); thiếu path ⇒
         // `size` `Err(Error)`, predicate `Ok(false)`; ngoài cap ⇒ `VS0604` qua `FsGuard`.
         StdId::FsSize | StdId::FsIsFile | StdId::FsIsDir | StdId::FsModified => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             let op = match id {
                 StdId::FsSize => vis_core::host::MetadataOp::Size,

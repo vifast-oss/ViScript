@@ -48,7 +48,7 @@ fn main(data: cap[Dir] @ p"./data", out: cap[Dir] @ p"./out" (write),
 Các quy tắc chính:
 
 - `cap[Dir]`/`cap[File]` nhận path literal dạng `p"..."`; `cap[Net]` nhận chuỗi host.
-- Chuyển chuỗi sang kiểu `path` tường minh bằng `path(s)` (từ `v0.12.0`/`ST-1292`) hoặc literal `p"..."`; các hàm `std/path`/`std/fs` hiện vẫn nhận `str`.
+- Chuyển chuỗi sang kiểu `path` tường minh bằng `path(s)` (từ `v0.12.0`/`ST-1292`) hoặc literal `p"..."`; các hàm `std/path`/`std/fs` nhận `str | path` ở đối số đường dẫn (từ `ST-1297`/`VD-952`; đuôi/tên/stem, mẫu `fs.glob`, tiền tố `fs.temp_*` và nội dung ghi vẫn là `str`).
 - Ở chế độ mặc định (strict-caps bật), thao tác đọc/ghi ngoài phạm vi khai báo gây trap `VS0604` (mã thoát `2`), dù `vis check` vẫn có thể báo mã nguồn hợp lệ.
 - Cờ `--no-strict-caps` chỉ tắt lớp kiểm tra bổ sung của chế độ strict; cờ này không mở rộng quyền của các `cap` đã khai báo.
 - Root của `cap` phải tồn tại, trừ trường hợp chính chương trình tạo ra nó. Đường dẫn tương đối được tính theo cwd.

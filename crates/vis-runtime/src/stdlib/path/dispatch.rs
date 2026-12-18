@@ -12,7 +12,7 @@ use crate::builtin::ls::{basename_voi, dirname_voi, ext_voi, noi_duong_voi, stem
 use vis_core::trap::R;
 use vis_core::value::Value;
 
-use super::super::chung::chuoi;
+use super::super::chung::duong;
 use super::ext::{pathwithext, pathwithfilename, pathwithstem};
 use super::join::{pathancestors, pathcomponents, pathisabs, pathjoinall};
 use super::normalize::{pathnorm, pathrel, pathrelbool, pathstripprefix};
@@ -24,8 +24,8 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         // ----- std.path (thuần chuỗi, không chạm đĩa) -----
         // **VD-258**: Windows nhận ổ đĩa (`C:\`, `C:/`, UNC) và cả `\`/`/`; POSIX giữ nguyên (`builtin_ls`).
         StdId::PathJoin => {
-            let a = chuoi(name, &args[0], 0, span)?;
-            let b = chuoi(name, &args[1], 1, span)?;
+            let a = duong(name, &args[0], 0, span)?;
+            let b = duong(name, &args[1], 1, span)?;
             Ok(Value::Str(noi_duong_voi(a, b, cfg!(windows))))
         }
         // **VD-270 (path.join_all)**: nối `list[str]` trái→phải bằng **đúng** quy tắc
@@ -38,7 +38,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         // phần tử đầu `"/"`, bỏ thành phần rỗng, giữ nguyên `.`/`..` (không chuẩn hoá).
         StdId::PathComponents => pathcomponents::goi(args, span),
         StdId::PathBasename | StdId::PathDirname | StdId::PathExt | StdId::PathStem => {
-            let p = chuoi(name, &args[0], 0, span)?;
+            let p = duong(name, &args[0], 0, span)?;
             Ok(Value::Str(match id {
                 StdId::PathBasename => basename_voi(p, cfg!(windows)),
                 StdId::PathDirname => dirname_voi(p, cfg!(windows)),

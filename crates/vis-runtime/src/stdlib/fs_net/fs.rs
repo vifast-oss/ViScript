@@ -58,14 +58,14 @@ pub(crate) mod fsbytes {
         let ten = id.as_str();
         match id {
             StdId::FsReadBytes => {
-                let p = super::super::super::chuoi(ten, &args[0], 0, span)?;
+                let p = super::super::super::duong(ten, &args[0], 0, span)?;
                 let host = host
                     .fs()
                     .ok_or_else(|| super::super::super::khong_host(ten, span))?;
                 super::super::super::hop_nhat_fs(host.read_bytes(p).map(ds_byte), span)
             }
             StdId::FsWriteBytes => {
-                let p = super::super::super::chuoi(ten, &args[0], 0, span)?;
+                let p = super::super::super::duong(ten, &args[0], 0, span)?;
                 // **Kiểm hết trước khi lấy host/ghi** — dữ liệu sai không được tạo hay cắt tệp.
                 let ds = match thanh_byte(ten, &args[1]) {
                     Ok(ds) => ds,
@@ -81,14 +81,14 @@ pub(crate) mod fsbytes {
             }
             // **ST-873 (VD-896)** — API byte thô mới dùng kiểu `bytes` thật thay `list[int]`.
             StdId::FsReadRaw => {
-                let p = super::super::super::chuoi(ten, &args[0], 0, span)?;
+                let p = super::super::super::duong(ten, &args[0], 0, span)?;
                 let host = host
                     .fs()
                     .ok_or_else(|| super::super::super::khong_host(ten, span))?;
                 super::super::super::hop_nhat_fs(host.read_bytes(p).map(Value::Bytes), span)
             }
             StdId::FsWriteRaw => {
-                let p = super::super::super::chuoi(ten, &args[0], 0, span)?;
+                let p = super::super::super::duong(ten, &args[0], 0, span)?;
                 let Value::Bytes(ds) = &args[1] else {
                     return Err(super::super::super::loi(
                         format!("`{ten}`: đối số 2 cần `bytes`"),
@@ -142,7 +142,7 @@ pub(crate) mod fscanonicalize {
     /// Dispatch `std.fs.canonicalize`: kiểm kiểu **động** `str` (sai ⇒ `VS0501`), gọi host, rồi
     /// chuyển `Err` của host thành `Err(Error)` **dữ liệu** (dấu quyền ⇒ `VS0604`, như mọi hàm fs).
     pub(crate) fn goi(host: &mut dyn Host, ten: &str, args: &[Value], span: Span) -> R<Value> {
-        let p = super::super::super::chuoi(ten, &args[0], 0, span)?;
+        let p = super::super::super::duong(ten, &args[0], 0, span)?;
         let host = host
             .fs()
             .ok_or_else(|| super::super::super::khong_host(ten, span))?;
@@ -211,7 +211,7 @@ pub(crate) mod fsissymlink {
     /// Dispatch `std.fs.is_symlink`: kiểm kiểu **động** `str` (sai ⇒ `VS0501`), gọi host, rồi
     /// chuyển `Err` của host thành `Err(Error)` **dữ liệu** (dấu quyền ⇒ `VS0604`, như mọi hàm fs).
     pub(crate) fn goi(host: &mut dyn Host, ten: &str, args: &[Value], span: Span) -> R<Value> {
-        let p = super::super::super::chuoi(ten, &args[0], 0, span)?;
+        let p = super::super::super::duong(ten, &args[0], 0, span)?;
         let host = host
             .fs()
             .ok_or_else(|| super::super::super::khong_host(ten, span))?;
@@ -240,7 +240,7 @@ pub(crate) mod fsmkdirall {
     /// Dispatch hai hàm tạo thư mục (interp ↔ VM dùng chung).
     pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
         let ten = id.as_str();
-        let p = super::super::super::chuoi(ten, &args[0], 0, span)?;
+        let p = super::super::super::duong(ten, &args[0], 0, span)?;
         let host = host
             .fs()
             .ok_or_else(|| super::super::super::khong_host(ten, span))?;
@@ -286,7 +286,7 @@ pub(crate) mod fsreadlink {
     /// Dispatch `std.fs.read_link`: kiểm kiểu **động** `str` (sai ⇒ `VS0501`), gọi host, rồi
     /// chuyển `Err` của host thành `Err(Error)` **dữ liệu** (dấu quyền ⇒ `VS0604`, như mọi hàm fs).
     pub(crate) fn goi(host: &mut dyn Host, ten: &str, args: &[Value], span: Span) -> R<Value> {
-        let p = super::super::super::chuoi(ten, &args[0], 0, span)?;
+        let p = super::super::super::duong(ten, &args[0], 0, span)?;
         let host = host
             .fs()
             .ok_or_else(|| super::super::super::khong_host(ten, span))?;

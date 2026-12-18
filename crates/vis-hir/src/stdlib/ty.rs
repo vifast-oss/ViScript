@@ -10,6 +10,11 @@ use crate::ty::Type;
 pub enum Ty {
     Int,
     Str,
+    /// **ST-1297 (VD-952)** — đối số đường dẫn nhận `str` **hoặc** `path` (`PathLike = str | path`).
+    /// Hệ kiểu tĩnh không có union nên `sang_type` hạ an toàn về `{error}` như callback; tyck
+    /// kiểm tĩnh riêng (`kiem_std`) chỉ chấp nhận `Type::Str`/`Type::Path`/`Type::Error`, runtime
+    /// nhận `Value::Str`/`Value::Path`. Không dùng cho tham số chuỗi thường.
+    PathLike,
     Bool,
     /// **Sóng 131 (VD-528)** — kiểu `bytes` thật (`Value::Bytes`, `Type::Bytes`).
     Bytes,
@@ -190,6 +195,9 @@ impl Ty {
         match self {
             Ty::Int => Type::Int,
             Ty::Str => Type::Str,
+            // **ST-1297 (VD-952)** — union nội bộ `str | path`: hạ an toàn về `{error}` (tyck tự
+            // kiểm ở nhánh `Ty::PathLike` của `kiem_std`, runtime kiểm `Value::Str | Value::Path`).
+            Ty::PathLike => Type::Error,
             Ty::Bool => Type::Bool,
             Ty::Bytes => Type::Bytes,
             Ty::OptBool => Type::Opt(Box::new(Type::Bool)),
@@ -368,6 +376,7 @@ impl Ty {
         match self {
             Ty::Int => "int",
             Ty::Str => "str",
+            Ty::PathLike => "str | path",
             Ty::Bool => "bool",
             Ty::Bytes => "bytes",
             Ty::OptBool => "bool?",
@@ -460,6 +469,7 @@ pub fn ten_ty(t: &Ty) -> String {
     match t {
         Ty::Int => "int".to_string(),
         Ty::Str => "str".to_string(),
+        Ty::PathLike => "str | path".to_string(),
         Ty::Bool => "bool".to_string(),
         Ty::Bytes => "bytes".to_string(),
         Ty::OptBool => "bool?".to_string(),

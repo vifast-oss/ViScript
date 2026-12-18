@@ -137,6 +137,8 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         Ty::List(_) => true,
         Ty::Int => matches!(a, Value::Int(_)),
         Ty::Str => matches!(a, Value::Str(_)),
+        // **ST-1297 (VD-952)**: `PathLike = str | path` — nhận cả chuỗi lẫn `Value::Path`.
+        Ty::PathLike => matches!(a, Value::Str(_) | Value::Path(_)),
         Ty::Bool => matches!(a, Value::Bool(_)),
         // **Sóng 131 (VD-528)** — `std.bytes` nhận `Value::Bytes` thật.
         Ty::Bytes => matches!(a, Value::Bytes(_)),
@@ -266,6 +268,30 @@ pub(crate) fn chuoi<'a>(name: &str, v: &'a Value, i: usize, span: Span) -> Resul
                 name.to_string(),
                 (i + 1).to_string(),
                 "str".to_string(),
+                other.show(),
+            ],
+        )),
+    }
+}
+
+/// **ST-1297 (VD-952)** — lấy chuỗi đường dẫn từ `PathLike = str | path` (`Value::Str` hoặc
+/// `Value::Path`); kiểu khác ⇒ trap `VS0501` (`ArgTypeMismatch`) nêu `str | path`. Dùng cho các
+/// đối số đường dẫn của `std/fs`/`std/path`; tham số chuỗi thường vẫn dùng [`chuoi`].
+pub(crate) fn duong<'a>(name: &str, v: &'a Value, i: usize, span: Span) -> Result<&'a str, Abort> {
+    match v {
+        Value::Str(s) | Value::Path(s) => Ok(s),
+        other => Err(loi_dich(
+            format!(
+                "`{name}`: đối số {} cần `str | path`, được `{}`",
+                i + 1,
+                other.show()
+            ),
+            span,
+            vis_diag::MsgId::ArgTypeMismatch,
+            [
+                name.to_string(),
+                (i + 1).to_string(),
+                "str | path".to_string(),
                 other.show(),
             ],
         )),
@@ -589,6 +615,47 @@ mod tests {
             "thông điệp sai: {}",
             e.msg
         );
+    }
+
+    /// **ST-1297 (VD-952)** — `Ty::PathLike` nhận `Value::Str`/`Value::Path`, chối kiểu khác
+    /// (`VS0501` nêu `str | path`); tham số chuỗi thường vẫn chối `Value::Path`.
+    #[test]
+    fn pathlike_kiem_sig_va_duong_nhan_str_hoac_path() {
+        let span = Span::default();
+        assert!(kiem_by_id(StdId::FsRead, &[Value::Str("a".into())], span).is_ok());
+        assert!(kiem_by_id(StdId::FsRead, &[Value::Path("a".into())], span).is_ok());
+        assert!(kiem_by_id(
+            StdId::PathJoin,
+            &[Value::Path("a".into()), Value::Str("b".into())],
+            span,
+        )
+        .is_ok());
+        let Abort::Trap(e) =
+            kiem_by_id(StdId::FsRead, &[Value::Int(1)], span).expect_err("int phải bị chối")
+        else {
+            panic!("phải là trap VS0501");
+        };
+        assert!(e.msg.contains("cần `str | path`, được `1`"), "{}", e.msg);
+        let Abort::Trap(e) = kiem_by_id(StdId::StrUpper, &[Value::Path("a/b".into())], span)
+            .expect_err("path không được lọt vào tham số str")
+        else {
+            panic!("phải là trap VS0501");
+        };
+        assert!(e.msg.contains("cần `str`, được `a/b`"), "{}", e.msg);
+
+        assert_eq!(
+            duong("fs.read", &Value::Str("a".into()), 0, span).expect("str"),
+            "a"
+        );
+        assert_eq!(
+            duong("fs.read", &Value::Path("a/b".into()), 0, span).expect("path"),
+            "a/b"
+        );
+        let Abort::Trap(e) = duong("fs.read", &Value::Bool(true), 0, span).expect_err("bool")
+        else {
+            panic!("phải là trap VS0501");
+        };
+        assert!(e.msg.contains("cần `str | path`, được `true`"), "{}", e.msg);
     }
 
     /// **ST-365a**: `map.remove` nhận khoá `int` (Var(1)/K), không ép `Value::Str`;

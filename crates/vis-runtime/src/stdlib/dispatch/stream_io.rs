@@ -8,7 +8,11 @@ use super::super::*;
 
 pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) -> R<Value> {
     let name = id.as_str();
-    let p = chuoi(name, &args[0], 0, span)?;
+    let p = if id == StdId::FsReadLinesStream {
+        duong(name, &args[0], 0, span)?
+    } else {
+        chuoi(name, &args[0], 0, span)?
+    };
     let fs = host.fs().ok_or_else(|| khong_host(name, span))?;
     let reader = match fs.open_lines(p) {
         Ok(r) => r,

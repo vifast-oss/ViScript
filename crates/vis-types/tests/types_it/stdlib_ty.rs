@@ -32,8 +32,8 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
     for f in &FUNCS {
         for p in f.params {
             kiem_var(*p);
-            // `FnKhoa` là **ngoại lệ có ghi** ⇒ hạ thành `{error}` (tầng chạy kiểm, ST-56);
-            // còn lại **mọi** tham số phải hạ được (tổng).
+            // `FnKhoa`/`PathLike` là **ngoại lệ có ghi** ⇒ hạ thành `{error}` (tầng chạy kiểm /
+            // tyck kiểm riêng cho `PathLike`, ST-56/ST-1297); còn lại **mọi** tham số phải hạ được.
             if matches!(
                 p,
                 Ty::FnKhoa
@@ -43,6 +43,7 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
                     | Ty::Fn2Bool
                     | Ty::FnHttpReqResp
                     | Ty::FnResult
+                    | Ty::PathLike
             ) {
                 assert_eq!(p.sang_type(), Type::Error);
                 continue;
@@ -85,7 +86,7 @@ fn fs_mkdir_all_kieu_str_result_va_khong_sugar() {
     // **VD-270 (mkdir-all)**: `(str) -> Result[(), Error]`; fs là module-only nên **không** sugar
     // (`p.mkdir_all()` không được ánh xạ sang `fs`).
     let f = sig_of("fs.mkdir_all").expect("fs.mkdir_all");
-    assert_eq!(f.params, &[Ty::Str], "`fs.mkdir_all`: tham số");
+    assert_eq!(f.params, &[Ty::PathLike], "`fs.mkdir_all`: tham số");
     assert_eq!(f.ret, Ty::ResultUnitStr, "`fs.mkdir_all`: kiểu trả");
     assert_eq!(
         f.ret.sang_type(),
@@ -101,7 +102,7 @@ fn fs_is_symlink_kieu_str_result_va_khong_sugar() {
     // (cùng biến thể của `fs.is_file`/`fs.is_dir`); fs là module-only nên **không** sugar —
     // `p.is_symlink()` bị `VS0403`, không ánh xạ sang `fs`.
     let f = sig_of("fs.is_symlink").expect("fs.is_symlink");
-    assert_eq!(f.params, &[Ty::Str], "`fs.is_symlink`: tham số");
+    assert_eq!(f.params, &[Ty::PathLike], "`fs.is_symlink`: tham số");
     assert_eq!(
         f.ret,
         Ty::ResultBoolErr,
@@ -121,7 +122,7 @@ fn fs_read_link_kieu_str_result_va_khong_sugar() {
     // (cùng biến thể của `fs.read`); fs là module-only nên **không** sugar — `p.read_link()` bị
     // `VS0403`, không ánh xạ sang `fs`.
     let f = sig_of("fs.read_link").expect("fs.read_link");
-    assert_eq!(f.params, &[Ty::Str], "`fs.read_link`: tham số");
+    assert_eq!(f.params, &[Ty::PathLike], "`fs.read_link`: tham số");
     assert_eq!(
         f.ret,
         Ty::ResultStrStr,
@@ -163,7 +164,7 @@ fn fs_canonicalize_kieu_str_result_va_khong_sugar() {
     // (cùng biến thể của `fs.read`/`fs.read_link`); fs là module-only nên **không** sugar —
     // `p.canonicalize()` bị `VS0403`, không ánh xạ sang `fs`.
     let f = sig_of("fs.canonicalize").expect("fs.canonicalize");
-    assert_eq!(f.params, &[Ty::Str], "`fs.canonicalize`: tham số");
+    assert_eq!(f.params, &[Ty::PathLike], "`fs.canonicalize`: tham số");
     assert_eq!(
         f.ret,
         Ty::ResultStrStr,
@@ -376,7 +377,7 @@ fn path_ancestors_kieu_str_sang_list_str_va_khong_sugar() {
     // **VD-270 (path.ancestors)**: chữ ký `(str) -> list[str]`, tái dùng `Ty::ListStr`;
     // **không** sugar (`ancestors` không nằm trong `module_sugar`, tránh đoán module nhận).
     let f = sig_of("path.ancestors").expect("path.ancestors");
-    assert_eq!(f.params, &[Ty::Str], "`path.ancestors`: tham số");
+    assert_eq!(f.params, &[Ty::PathLike], "`path.ancestors`: tham số");
     assert_eq!(f.ret, Ty::ListStr, "`path.ancestors`: kiểu trả");
     assert_eq!(
         f.ret.sang_type(),
@@ -392,7 +393,7 @@ fn path_components_kieu_str_sang_list_str_va_khong_sugar() {
     // **VD-270 (path.components)**: chữ ký `(str) -> list[str]`, tái dùng `Ty::ListStr`;
     // **không** sugar (`components` không nằm trong `module_sugar`, tránh đoán module nhận).
     let f = sig_of("path.components").expect("path.components");
-    assert_eq!(f.params, &[Ty::Str], "`path.components`: tham số");
+    assert_eq!(f.params, &[Ty::PathLike], "`path.components`: tham số");
     assert_eq!(f.ret, Ty::ListStr, "`path.components`: kiểu trả");
     assert_eq!(
         f.ret.sang_type(),
@@ -408,7 +409,7 @@ fn path_normalize_kieu_str_sang_str_va_sugar() {
     // **VD-270 (path.normalize)**: chữ ký `(str) -> str`; sugar R5c của `str` chỉ mở đúng
     // `normalize` → `path`, không mở các hàm `path.*` khác (tránh đổi nghĩa `s.join(...)`).
     let f = sig_of("path.normalize").expect("path.normalize");
-    assert_eq!(f.params, &[Ty::Str], "`path.normalize`: tham số");
+    assert_eq!(f.params, &[Ty::PathLike], "`path.normalize`: tham số");
     assert_eq!(f.ret, Ty::Str, "`path.normalize`: kiểu trả");
     assert_eq!(f.ret.sang_type(), Type::Str, "`path.normalize`: hạ kiểu");
     assert_eq!(
@@ -424,7 +425,7 @@ fn path_is_absolute_kieu_str_sang_bool_va_khong_sugar() {
     // **VD-270 + ST-1214 (path.is_absolute)**: chữ ký `(str) -> bool` — tên chuẩn duy nhất
     // (đã xoá `path.is_abs`); **không** sugar (`is_absolute` không nằm trong `module_sugar`).
     let f = sig_of("path.is_absolute").expect("path.is_absolute");
-    assert_eq!(f.params, &[Ty::Str], "`path.is_absolute`: tham số");
+    assert_eq!(f.params, &[Ty::PathLike], "`path.is_absolute`: tham số");
     assert_eq!(f.ret, Ty::Bool, "`path.is_absolute`: kiểu trả");
     assert_eq!(f.ret.sang_type(), Type::Bool, "`path.is_absolute`: hạ kiểu");
     assert_eq!(vis_hir::stdlib::module_sugar("str", "is_absolute"), None);
@@ -440,7 +441,7 @@ fn path_is_relative_kieu_str_sang_bool_va_khong_sugar() {
     // **VD-270 (path.is_relative)**: chữ ký `(str) -> bool` — phần bù của `path.is_absolute`;
     // **không** sugar (`is_relative` không nằm trong `module_sugar`, tránh đoán module nhận).
     let f = sig_of("path.is_relative").expect("path.is_relative");
-    assert_eq!(f.params, &[Ty::Str], "`path.is_relative`: tham số");
+    assert_eq!(f.params, &[Ty::PathLike], "`path.is_relative`: tham số");
     assert_eq!(f.ret, Ty::Bool, "`path.is_relative`: kiểu trả");
     assert_eq!(f.ret.sang_type(), Type::Bool, "`path.is_relative`: hạ kiểu");
     assert_eq!(vis_hir::stdlib::module_sugar("str", "is_relative"), None);
@@ -452,7 +453,11 @@ fn path_relative_hai_tham_so_va_khong_sugar() {
     // **VD-270 (path.relative)**: chữ ký `(str, str) -> str`; **không** sugar — `relative` không
     // nằm trong `module_sugar`, nên `s.relative(to)` bị từ chối thay vì đoán module nhận.
     let f = sig_of("path.relative").expect("path.relative");
-    assert_eq!(f.params, &[Ty::Str, Ty::Str], "`path.relative`: tham số");
+    assert_eq!(
+        f.params,
+        &[Ty::PathLike, Ty::PathLike],
+        "`path.relative`: tham số"
+    );
     assert_eq!(f.ret, Ty::Str, "`path.relative`: kiểu trả");
     assert_eq!(f.ret.sang_type(), Type::Str, "`path.relative`: hạ kiểu");
     assert_eq!(vis_hir::stdlib::module_sugar("str", "relative"), None);
@@ -466,7 +471,7 @@ fn path_with_extension_hai_tham_so_va_khong_sugar() {
     let f = sig_of("path.with_extension").expect("path.with_extension");
     assert_eq!(
         f.params,
-        &[Ty::Str, Ty::Str],
+        &[Ty::PathLike, Ty::Str],
         "`path.with_extension`: tham số"
     );
     assert_eq!(f.ret, Ty::Str, "`path.with_extension`: kiểu trả");
@@ -487,7 +492,11 @@ fn path_with_stem_hai_tham_so_va_khong_sugar() {
     // **VD-270 (path.with_stem)**: chữ ký `(str, str) -> str`; **không** sugar — receiver `str`
     // không có trường `with_stem`, tránh đoán module nhận.
     let f = sig_of("path.with_stem").expect("path.with_stem");
-    assert_eq!(f.params, &[Ty::Str, Ty::Str], "`path.with_stem`: tham số");
+    assert_eq!(
+        f.params,
+        &[Ty::PathLike, Ty::Str],
+        "`path.with_stem`: tham số"
+    );
     assert_eq!(f.ret, Ty::Str, "`path.with_stem`: kiểu trả");
     assert_eq!(f.ret.sang_type(), Type::Str, "`path.with_stem`: hạ kiểu");
     assert_eq!(vis_hir::stdlib::module_sugar("str", "with_stem"), None);
@@ -502,7 +511,7 @@ fn path_strip_prefix_hai_tham_so_optstr_va_khong_sugar() {
     let f = sig_of("path.strip_prefix").expect("path.strip_prefix");
     assert_eq!(
         f.params,
-        &[Ty::Str, Ty::Str],
+        &[Ty::PathLike, Ty::PathLike],
         "`path.strip_prefix`: tham số"
     );
     assert_eq!(f.ret, Ty::OptStr, "`path.strip_prefix`: kiểu trả");
@@ -528,7 +537,7 @@ fn path_with_file_name_hai_tham_so_va_khong_sugar() {
     let f = sig_of("path.with_file_name").expect("path.with_file_name");
     assert_eq!(
         f.params,
-        &[Ty::Str, Ty::Str],
+        &[Ty::PathLike, Ty::Str],
         "`path.with_file_name`: tham số"
     );
     assert_eq!(f.ret, Ty::Str, "`path.with_file_name`: kiểu trả");
@@ -1334,17 +1343,90 @@ fn sqlite_index_exists_kieu_str_str_va_result_bool() {
     assert_eq!(f.ret.ten(), "Result[bool, Error]");
 }
 
+/// **ST-1297 (VD-952)** — `Ty::PathLike` (`str | path`) cho **mọi** đối số đường dẫn của
+/// `std/path`/`std/fs`; đối số không phải đường dẫn (suffix/name/stem/pattern/prefix/nội dung)
+/// vẫn là `str`; `path.join_all` vẫn `list[str]`.
+#[test]
+fn pathlike_ten_va_pham_vi_fs_path() {
+    assert_eq!(Ty::PathLike.ten(), "str | path");
+    assert_eq!(vis_hir::stdlib::ten_ty(&Ty::PathLike), "str | path");
+    assert_eq!(Ty::PathLike.sang_type(), Type::Error);
+
+    for f in vis_hir::stdlib::funcs_cua("path") {
+        match f.name {
+            "path.join" | "path.relative" | "path.strip_prefix" => assert_eq!(
+                f.params,
+                &[Ty::PathLike, Ty::PathLike],
+                "{}: hai đường dẫn",
+                f.name
+            ),
+            "path.with_extension" | "path.with_file_name" | "path.with_stem" => {
+                assert_eq!(
+                    f.params,
+                    &[Ty::PathLike, Ty::Str],
+                    "{}: đường dẫn + tên/đuôi vẫn str",
+                    f.name
+                )
+            }
+            "path.join_all" => assert_eq!(f.params, &[Ty::ListStr], "{}: list[str]", f.name),
+            _ => assert_eq!(f.params, &[Ty::PathLike], "{}: một đường dẫn", f.name),
+        }
+    }
+
+    let hai_duong = ["fs.copy", "fs.rename", "fs.replace", "fs.copy_all"];
+    let giu_str = ["fs.temp_dir", "fs.temp_file"];
+    for f in vis_hir::stdlib::funcs_cua("fs") {
+        if f.name == "fs.current_dir" {
+            assert!(f.params.is_empty(), "fs.current_dir: không tham số");
+            continue;
+        }
+        if giu_str.contains(&f.name) {
+            assert_eq!(f.params, &[Ty::Str], "{}: tiền tố tên vẫn str", f.name);
+            continue;
+        }
+        assert_eq!(
+            f.params[0],
+            Ty::PathLike,
+            "{}: tham số đường dẫn phải là PathLike",
+            f.name
+        );
+        if hai_duong.contains(&f.name) {
+            assert_eq!(f.params[1], Ty::PathLike, "{}: đích là đường dẫn", f.name);
+            assert_eq!(f.params.len(), 2, "{}: arity", f.name);
+        } else if matches!(
+            f.name,
+            "fs.write"
+                | "fs.append"
+                | "fs.glob"
+                | "fs.write_bytes"
+                | "fs.write_raw"
+                | "fs.write_json"
+                | "fs.write_lines"
+        ) {
+            assert_eq!(f.params.len(), 2, "{}: arity", f.name);
+            assert_ne!(
+                f.params[1],
+                Ty::PathLike,
+                "{}: đối số 2 không phải đường dẫn",
+                f.name
+            );
+        } else {
+            assert_eq!(f.params.len(), 1, "{}: chỉ một đường dẫn", f.name);
+        }
+    }
+}
+
 #[test]
 fn fs_read_raw_write_raw_va_proc_out_kieu_dung() {
     let r = sig_of("fs.read_raw").expect("fs.read_raw");
-    assert_eq!(r.params, &[Ty::Str]);
+    assert_eq!(r.params, &[Ty::PathLike]);
     assert_eq!(r.ret, Ty::ResultBytesErr);
     assert_eq!(
         r.ret.sang_type(),
         Type::Result(Box::new(Type::Bytes), Box::new(Ty::Error.sang_type()))
     );
     let w = sig_of("fs.write_raw").expect("fs.write_raw");
-    assert_eq!(w.params, &[Ty::Str, Ty::Bytes]);
+    assert_eq!(w.params, &[Ty::PathLike, Ty::Bytes]);
     assert_eq!(w.ret, Ty::ResultUnitStr);
     let ro = sig_of("proc.run_out").expect("proc.run_out");
     assert_eq!(ro.params, &[Ty::Str, Ty::ListStr, Ty::Str]);

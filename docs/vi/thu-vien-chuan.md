@@ -136,6 +136,12 @@ stream chưa có kênh lỗi). Tổng cộng **56** hàm không `Result` + **6**
 | `std/term` | Terminal/màu/bảng | 4 | `supports_color`, `paint`, `table`, `width` |
 | **Tổng** | **29 module** | **461** | `vis doc --std` in toàn bộ chữ ký |
 
+Từ `v0.12.0` (`ST-1297`/`VD-952`), các **đối số đường dẫn** của `std/fs` và `std/path` nhận
+`PathLike = str | path` (truyền `path(...)`/`p"..."` hoặc `str`); đuôi/tên/stem, mẫu
+`fs.glob`, tiền tố `fs.temp_*` và nội dung ghi vẫn là `str`, còn `path.join_all` vẫn nhận
+`list[str]`. Sai kiểu (`int`/`bool`, hoặc `path` vào tham số chuỗi thường) báo `VS0412`; số hàm
+giữ nguyên 461.
+
 Tra cứu nhanh toàn bộ chữ ký: `vis doc --std` (hoặc `--format html --out api/` để có trang
 tĩnh). Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng `std.*` trong
 [`../CHEAT-SHEET-ViScript.md`](../../CHEAT-SHEET-ViScript.md) §9.

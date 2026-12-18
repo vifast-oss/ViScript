@@ -83,41 +83,41 @@ env.parse	(str) -> Result[map[str, str], Error]
 env.require	(str) -> Result[str, Error]
 env.temp_dir	() -> Result[str, Error]
 env.vars	() -> map[str, str]
-fs.append	(str, str) -> Result[(), Error]
-fs.canonicalize	(str) -> Result[str, Error]
-fs.copy	(str, str) -> Result[(), Error]
-fs.copy_all	(str, str) -> Result[(), Error]
+fs.append	(str | path, str) -> Result[(), Error]
+fs.canonicalize	(str | path) -> Result[str, Error]
+fs.copy	(str | path, str | path) -> Result[(), Error]
+fs.copy_all	(str | path, str | path) -> Result[(), Error]
 fs.current_dir	() -> Result[str, Error]
-fs.exists	(str) -> bool
-fs.glob	(str, str) -> Result[list[str], Error]
-fs.is_dir	(str) -> Result[bool, Error]
-fs.is_file	(str) -> Result[bool, Error]
-fs.is_symlink	(str) -> Result[bool, Error]
-fs.list	(str) -> Result[list[str], Error]
-fs.mkdir	(str) -> Result[(), Error]
-fs.mkdir_all	(str) -> Result[(), Error]
-fs.modified	(str) -> Result[int, Error]
-fs.read	(str) -> Result[str, Error]
-fs.read_bytes	(str) -> Result[list[int], Error]
-fs.read_json	(str) -> Result[Json, Error]
-fs.read_lines	(str) -> Result[list[str], Error]
-fs.read_lines_stream	(str) -> Result[stream[str], Error]
-fs.read_link	(str) -> Result[str, Error]
-fs.read_raw	(str) -> Result[bytes, Error]
-fs.remove	(str) -> Result[(), Error]
-fs.remove_all	(str) -> Result[(), Error]
-fs.remove_dir	(str) -> Result[(), Error]
-fs.rename	(str, str) -> Result[(), Error]
-fs.replace	(str, str) -> Result[(), Error]
-fs.size	(str) -> Result[int, Error]
+fs.exists	(str | path) -> bool
+fs.glob	(str | path, str) -> Result[list[str], Error]
+fs.is_dir	(str | path) -> Result[bool, Error]
+fs.is_file	(str | path) -> Result[bool, Error]
+fs.is_symlink	(str | path) -> Result[bool, Error]
+fs.list	(str | path) -> Result[list[str], Error]
+fs.mkdir	(str | path) -> Result[(), Error]
+fs.mkdir_all	(str | path) -> Result[(), Error]
+fs.modified	(str | path) -> Result[int, Error]
+fs.read	(str | path) -> Result[str, Error]
+fs.read_bytes	(str | path) -> Result[list[int], Error]
+fs.read_json	(str | path) -> Result[Json, Error]
+fs.read_lines	(str | path) -> Result[list[str], Error]
+fs.read_lines_stream	(str | path) -> Result[stream[str], Error]
+fs.read_link	(str | path) -> Result[str, Error]
+fs.read_raw	(str | path) -> Result[bytes, Error]
+fs.remove	(str | path) -> Result[(), Error]
+fs.remove_all	(str | path) -> Result[(), Error]
+fs.remove_dir	(str | path) -> Result[(), Error]
+fs.rename	(str | path, str | path) -> Result[(), Error]
+fs.replace	(str | path, str | path) -> Result[(), Error]
+fs.size	(str | path) -> Result[int, Error]
 fs.temp_dir	(str) -> Result[str, Error]
 fs.temp_file	(str) -> Result[str, Error]
-fs.walk	(str) -> Result[list[str], Error]
-fs.write	(str, str) -> Result[(), Error]
-fs.write_bytes	(str, list[int]) -> Result[(), Error]
-fs.write_json	(str, T) -> Result[(), Error]
-fs.write_lines	(str, list[str]) -> Result[(), Error]
-fs.write_raw	(str, bytes) -> Result[(), Error]
+fs.walk	(str | path) -> Result[list[str], Error]
+fs.write	(str | path, str) -> Result[(), Error]
+fs.write_bytes	(str | path, list[int]) -> Result[(), Error]
+fs.write_json	(str | path, T) -> Result[(), Error]
+fs.write_lines	(str | path, list[str]) -> Result[(), Error]
+fs.write_raw	(str | path, bytes) -> Result[(), Error]
 hash.crc32	(bytes) -> int
 http.delete	(str) -> Result[HttpResp, Error]
 http.get	(str) -> Result[str, Error]
@@ -304,22 +304,22 @@ net.listen	(str) -> Result[str, Error]
 net.local_addr	(str) -> Result[str, Error]
 net.read	(str, int, int) -> Result[str, Error]
 net.write	(str, str) -> Result[(), Error]
-path.ancestors	(str) -> list[str]
-path.basename	(str) -> str
-path.components	(str) -> list[str]
-path.dirname	(str) -> str
-path.ext	(str) -> str
-path.is_absolute	(str) -> bool
-path.is_relative	(str) -> bool
-path.join	(str, str) -> str
+path.ancestors	(str | path) -> list[str]
+path.basename	(str | path) -> str
+path.components	(str | path) -> list[str]
+path.dirname	(str | path) -> str
+path.ext	(str | path) -> str
+path.is_absolute	(str | path) -> bool
+path.is_relative	(str | path) -> bool
+path.join	(str | path, str | path) -> str
 path.join_all	(list[str]) -> str
-path.normalize	(str) -> str
-path.relative	(str, str) -> str
-path.stem	(str) -> str
-path.strip_prefix	(str, str) -> str?
-path.with_extension	(str, str) -> str
-path.with_file_name	(str, str) -> str
-path.with_stem	(str, str) -> str
+path.normalize	(str | path) -> str
+path.relative	(str | path, str | path) -> str
+path.stem	(str | path) -> str
+path.strip_prefix	(str | path, str | path) -> str?
+path.with_extension	(str | path, str) -> str
+path.with_file_name	(str | path, str) -> str
+path.with_stem	(str | path, str) -> str
 proc.exit	(int) -> never
 proc.pid	() -> int
 proc.run	(str, list[str], str) -> Result[map[str, str], Error]
