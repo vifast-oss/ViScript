@@ -172,6 +172,7 @@ Sau khi 8 task mã `0.12.0` đã DONE và fuzz/soak đạt, Agent 0 chốt thêm
 | `ST-1302` | `PathLike` cho `csv.stream`/`json.decode_lines_stream` | DONE `7c9e378f7`: registry + `stream_io` dùng `duong`, test parity PASS; API/reference/docs đồng bộ |
 | `ST-1303` | Harness cổng test `http_server`: tránh ephemeral, lock + bind check | DONE `fa8586fd8`: `cong_tu_do` dải 12000..27999; `net_pkg_it` 214/214 song song 2 lần; gate final PASS |
 | `ST-1304` | `PathLike` cho `path.join_all` (`list[str | path]`) | DONE `9ad5e074c`: `Ty::ListPathLike`, tyck/runtime, test parity + types_it; API/reference/docs đồng bộ |
+| `ST-1305` | Cô lập cache test `net_server` (`XDG_CACHE_HOME` riêng) | DONE `a5cd5b634`: chữa flake ngưỡng 3s khi chạy song song; `net_pkg_it` 214/214 ×2; gate final PASS |
 
 Nguyên tắc: không đụng các mục `Không làm` ở §4; commit tách `[ST-###]`/`[ST-00]`; kiểm thật trước khi DONE.
 
