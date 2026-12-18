@@ -41,12 +41,21 @@ fn tong_std(nhom: &[NhomStd]) -> usize {
 }
 
 /// **ST-1308 (VD-953)** — lọc hàm theo từ khoá (không phân biệt hoa/thường) trên **tên đầy đủ**
-/// hoặc **chữ ký**; bỏ module rỗng sau lọc.
+/// hoặc **chữ ký**; **ST-1317 (VD-958)**: nhiều từ cách nhau bởi khoảng trắng là AND; bỏ module
+/// rỗng sau lọc.
 pub(super) fn loc_std(nhom: &mut Vec<NhomStd>, q: &str) {
-    let ql = q.to_lowercase();
+    // **ST-1317 (VD-958)**: nhiều từ khoá cách nhau bởi khoảng trắng ⇒ AND; mỗi từ khớp tên
+    // đầy đủ hoặc chữ ký (không phân biệt hoa/thường).
+    let terms: Vec<String> = q
+        .to_lowercase()
+        .split_whitespace()
+        .map(str::to_string)
+        .collect();
     for n in nhom.iter_mut() {
         n.items.retain(|(name, sig)| {
-            name.to_lowercase().contains(&ql) || sig.to_lowercase().contains(&ql)
+            let ten = name.to_lowercase();
+            let ck = sig.to_lowercase();
+            terms.iter().all(|t| ten.contains(t) || ck.contains(t))
         });
     }
     nhom.retain(|n| !n.items.is_empty());

@@ -845,6 +845,34 @@ fn st1308_doc_std_search_loc_ten_chu_ky_va_dinh_dang() {
     assert!(o7.contains("path.join"), "html thiếu path.join: {o7}");
     assert!(!o7.contains("str.trim"), "lọt html: {o7}");
 
+    // **ST-1317 (VD-958)**: nhiều từ khoá cách nhau bởi khoảng trắng là AND.
+    let (cm, om, em) = vis(&d, &["doc", "--std", "--search", "path join"]);
+    assert_eq!(cm, 0, "stderr: {em}");
+    assert!(om.contains("Tổng: 2 hàm / 1 module"), "AND path join: {om}");
+    assert!(om.contains("path.join"), "{om}");
+    assert!(om.contains("path.join_all"), "{om}");
+    assert!(!om.contains("std/str"), "lọt module khác: {om}");
+    let (cm2, om2, _em2) = vis(
+        &d,
+        &[
+            "doc",
+            "--std",
+            "--format",
+            "json",
+            "--search",
+            "path zzzz-khong-co",
+        ],
+    );
+    assert_eq!(cm2, 0);
+    assert_eq!(om2.trim(), r#"{"total":0,"module_count":0,"modules":[]}"#);
+    let (cm3, om3, em3) = vis(&d, &["doc", "--std", "--search", "  path   basename  "]);
+    assert_eq!(cm3, 0, "stderr: {em3}");
+    assert!(om3.contains("path.basename"), "{om3}");
+    assert!(
+        !om3.contains("path.join"),
+        "bỏ khoảng trắng thừa/AND: {om3}"
+    );
+
     for args in [
         &["doc", "--std", "--search"][..],
         &["doc", "--std", "--search", ""][..],
