@@ -26,6 +26,9 @@ pub(super) fn module_cua_kieu(kieu: &str) -> Option<&'static str> {
     }
     if k == "str" {
         Some("str")
+    } else if k == "path" {
+        // **ST-1301 (VD-952)**: giá trị `path` có method sugar `std/path.*` (ST-1300).
+        Some("path")
     } else if k == "list" || k.starts_with("list[") {
         Some("list")
     } else if k == "map" || k.starts_with("map[") {
@@ -79,6 +82,8 @@ pub(super) fn khop_nhan(module: &str, dau: &Ty) -> bool {
         "list" => matches!(dau, Ty::List(_) | Ty::ListStr),
         "map" => matches!(dau, Ty::Map(..)),
         "str" => matches!(dau, Ty::Str),
+        // **ST-1301 (VD-952)**: `path.*` nhận `PathLike = str | path`; lọc theo người nhận path.
+        "path" => matches!(dau, Ty::PathLike),
         _ => false,
     }
 }
@@ -161,6 +166,14 @@ mod tests {
             assert!(!labels.contains(&fake), "nhãn giả {fake} phải vắng mặt");
         }
         assert_eq!(module_cua_kieu("Chan[int]"), Some("chan"));
+        // **ST-1301 (VD-952)**: receiver `path` ⇒ hover/completion từ `std/path.*` (PathLike).
+        assert_eq!(module_cua_kieu("path"), Some("path"));
+        assert!(khop_nhan("path", &Ty::PathLike));
+        assert!(!khop_nhan("path", &Ty::ListStr));
+        assert_eq!(
+            hover("path", "basename", vis_diag::Lang::Vi).as_deref(),
+            Some("```vis\npath.basename(str | path) -> str\n```\n\nphương thức lõi của `path`")
+        );
         assert_eq!(
             chu_ky_loi("chan", "send").as_deref(),
             Some("chan.send(Chan[T], T) -> ()")

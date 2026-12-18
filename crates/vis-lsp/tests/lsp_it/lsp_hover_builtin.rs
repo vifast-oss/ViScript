@@ -478,3 +478,55 @@ fn completion_dot_dyn_show() {
     let body = frame_cuoi(&out);
     assert!(body.contains(r#""label":"show""#), "thiếu show: {body}");
 }
+
+/// **ST-1301 (VD-952)** — completion/hover method sugar `std/path.*` trên giá trị `path`.
+#[test]
+fn st1301_completion_va_hover_method_path() {
+    let src = "fn main():\n    let p: path = p\"a/b.txt\"\n    p.\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, src)),
+        khung(&completion(2, URI, 2, 6))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    for label in [
+        "basename",
+        "dirname",
+        "ext",
+        "stem",
+        "normalize",
+        "with_extension",
+        "join",
+    ] {
+        assert!(
+            body.contains(&format!("\"label\":\"{label}\"")),
+            "thiếu gợi ý path.{label}: {body}"
+        );
+    }
+    assert!(
+        !body.contains("\"label\":\"join_all\""),
+        "join_all nhận list[str], không phải method của path: {body}"
+    );
+
+    let src_h = "let p: path = p\"a/b.txt\"\n\np.basename()\n";
+    let vao_h = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, src_h)),
+        khung(&hover(2, URI, 2, 3))
+    );
+    let (code, out, err) = chay(&vao_h);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains("path.basename(str | path) -> str"),
+        "hover thiếu chữ ký path.basename: {body}"
+    );
+    assert!(
+        body.contains("phương thức lõi của `path`"),
+        "hover thiếu mô tả path: {body}"
+    );
+}
