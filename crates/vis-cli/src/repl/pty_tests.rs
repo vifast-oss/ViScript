@@ -270,3 +270,26 @@ fn st1351_doc_extern_cmd_du_tham_so() {
         "thiếu chữ ký extern đủ tham số: out={out:?}"
     );
 }
+
+/// **ST-1353 (VD-992)** — `:doc std.` liệt kê mọi module chuẩn kèm số hàm (sắp byte, không lỗi).
+#[test]
+fn st1353_doc_liet_ke_module_std() {
+    let input = ":doc std.\r:quit\r";
+    let (ma, out, err) = chay_phien(input, true, Format::Text);
+    assert_eq!(ma, 0, "{err}");
+    for item in [
+        "std.fs  std/fs (",
+        "std.str  std/str (",
+        "std.list  std/list (",
+        "std.path  std/path (",
+    ] {
+        assert!(out.contains(item), "thiếu `{item}`: out={out:?}");
+    }
+    let lines = out.lines().filter(|l| l.starts_with("std.")).count();
+    assert_eq!(
+        lines,
+        vis_hir::stdlib::MODULES.len(),
+        "số module std: out={out:?}"
+    );
+    assert!(!err.contains("không thấy"), "không được báo lỗi: {err:?}");
+}

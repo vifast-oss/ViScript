@@ -293,6 +293,23 @@ pub(super) fn liet_ke_thanh_vien(
     let prefix = format!("{recv}.");
     let mut ds: Vec<(String, String)> = Vec::new();
     let mut da: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    // **ST-1353 (VD-992)**: `:doc std.` liệt kê mọi module chuẩn kèm số hàm.
+    if recv == "std" {
+        for m in vis_hir::stdlib::MODULES {
+            let label = format!("std.{m}");
+            if da.insert(label.clone()) {
+                let n = vis_hir::stdlib::FUNCS
+                    .iter()
+                    .filter(|f| {
+                        f.name
+                            .split_once('.')
+                            .is_some_and(|(modname, _)| modname == m)
+                    })
+                    .count();
+                ds.push((label, format!("std/{m} ({n} hàm)")));
+            }
+        }
+    }
     for f in vis_hir::stdlib::FUNCS.iter() {
         if f.name.starts_with(&prefix) && da.insert(f.name.to_string()) {
             if let Some(sig) = vis_hir::stdlib::chu_ky(f.name) {
