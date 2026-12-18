@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-973`````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-974``````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
@@ -120,6 +120,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 **Sóng bổ sung `0.12-23` (`VD-972`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1333` LSP hover tên module chuẩn `std/<module>` DONE (`0a7cd2459`), `hover` 37/37; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `a151d2603`: `gate --fast` PASS, `vis-diff 100k lech=0` (84.4s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `6cf102eec`; chưa bump/release `0.12.0`.
 
 **Sóng bổ sung `0.12-24` (`VD-973`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1334` LSP hover thành viên namespace module đã `use` DONE (`766c92c4c`); docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `84720f942`: `gate --fast` PASS, `vis-diff 100k lech=0` (81.2s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `6cf102eec`; chưa bump/release `0.12.0`.
+
+**Sóng bổ sung `0.12-25` (`VD-974`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1335` LSP `signatureHelp` hàm nhập từ module DONE (`20af9cbe7`), `signature_help` 5/5; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 

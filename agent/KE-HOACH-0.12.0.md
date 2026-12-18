@@ -491,3 +491,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-24`; soak xanh gần nhất 10/10 trên `6cf102eec`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5w. Sóng bổ sung `0.12-25` (`VD-974`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1335` | LSP `signatureHelp` hàm nhập từ module | **DONE `20af9cbe7`**: `tach_nguon` + `kq.items`/`kq.ns_goi_y`; test `lsp_signature_help_ham_nhap_tu_module` PASS, `signature_help` 5/5; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

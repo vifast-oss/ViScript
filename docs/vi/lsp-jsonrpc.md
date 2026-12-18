@@ -288,7 +288,9 @@ rỗng/null như bảng.
   200 tệp); tối đa **200** `TextEdit` mỗi tệp. Không chạm chuỗi/chú thích/từ khoá.
 - **`textDocument/signatureHelp`**: `SignatureHelp` hoặc `null`. Hỗ trợ **hàm cấp tệp** (gọi trần),
   **phương thức `impl`/trait** đã có trong HIR (`phuong`, `ST-1313`/`VD-956`), **hàm `std/<module>`
-  gọi qua module** (`str.trim(`, `fs.read(`, `ST-1325`/`VD-964`) và **phương thức lõi/sugar trên biến
+  gọi qua module** (`str.trim(`, `fs.read(`, `ST-1325`/`VD-964`), **hàm nhập từ module**
+  (`from ./util use cong` ⇒ `cong(`; `use ./util as u` ⇒ `u.cong(`; tách tiền tố `nguồn: ` khỏi
+  `detail` thành chữ ký chuẩn, `ST-1335`/`VD-974`) và **phương thức lõi/sugar trên biến
   đã khai báo kiểu** (`let s: str`; `s.upper(`, `s.center(`, `p.basename(`; tra `kq.bien` rồi
   `phuong_loi`, `ST-1325`/`VD-964`). Có thể trả nhiều chữ ký `impl`/trait khớp tên đã khử trùng,
   `activeSignature = 0`; builtin trần không có chữ ký (vd `print(`) và tên không khớp trả `null`.

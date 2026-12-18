@@ -129,7 +129,8 @@
   (`ST-1313`), completion đường dẫn module trong `use`/`from` (`std/` và tương đối, `ST-1320`),
   `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`),
   `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`),
-  `signatureHelp` hỗ trợ hàm `std/<module>` và phương thức lõi/sugar trên biến có kiểu (`ST-1325`),
+  `signatureHelp` hỗ trợ hàm `std/<module>`, phương thức lõi/sugar trên biến có kiểu (`ST-1325`) và
+  hàm nhập từ module (`from`/namespace alias, `ST-1335`),
   `hover` hàm `std/<module>` gọi qua module (`ST-1326`), tên module chuẩn trong `use std/<module>`/
   receiver `.hàm` (`ST-1333`) và thành viên namespace module đã `use` (`u.tinh`, `ST-1334`),
   `definition` trên đường dẫn module địa phương trong `use`/`from` (`ST-1328`); bộ ngữ pháp VS Code
