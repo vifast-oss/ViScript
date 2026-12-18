@@ -13347,3 +13347,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
   5. `main.vis` truyền offset phút cho `trang_admin`/`csv_stats`; `bin/vis-web-build` thêm `node --check` cho `admin/timezone.js`.
 - **Bất biến**: không đổi API/ABI/format, không thêm dep, 0 `unsafe`, không đổi cách ghi `hits` (vẫn ghi `ts` UTC + `day`/`hour` theo `ADMIN_TZ_OFFSET`); chỉ đổi cách đọc/tổng hợp phía admin.
 - **Kiểm chứng**: `vis test web/server/lib` 14/14 PASS; `vis check web/server/main.vis` PASS; `vis-web-build --apply` PASS; server smoke login admin + cookie `vis-tz=420` → `UTC+07:00`, `vis-tz=-240` → `UTC-04:00`, `vis-tz=330` → `stats.csv` 200; `/admin/timezone.js` 200.
+
+### VD-947 — Ngôn ngữ SSR hoàn toàn (giảm JS), nút GitHub theo ngôn ngữ và admin timezone chọn máy chủ/tên IANA (Agent 2 theo yêu cầu chủ dự án, 2026-12-18)
+
+- **Căn cứ**: yêu cầu chủ dự án nâng cấp các phần hợp lý (SSR ngôn ngữ cho SEO, dễ bảo trì), kế thừa `VD-945`/`VD-946`; tag local `v0.11.0` chưa push.
+- **Quyết định/kỹ thuật**:
+  1. **Ngôn ngữ ưu tiên SSR**: `web/server/i18n/languages.json` mở rộng `githubUrl`, `countries`, `menuOpen`, `menuClose`; `vis-web-build` kiểm các trường bắt buộc, sinh `dist/languages-client.json` và nhúng `<script id="vis-languages">` + `<script id="vis-i18n">` vào HTML tĩnh; SSR (`lib/ssr.vis`) sinh nav/language switcher/hreflang/meta/nội dung guide và header `Content-Language`; `i18n.js`/`nav.js` đọc manifest thay hardcode 5 ngôn ngữ. **Bỏ `web/server/static/lang-detect.js`**: chuyển hướng ngôn ngữ chỉ thực hiện ở server (`cookie vis-lang > IP > Accept-Language > mặc định`), JS client không redirect/banner ngôn ngữ; `nav.js` chỉ nâng cấp switcher SSR thành `<select>` (link/hreflang vẫn có trong HTML đầu tiên cho SEO/no-JS).
+  2. **Nút GitHub theo ngôn ngữ**: `/` giữ repo gốc; `/en|ja|zh|ko/` trỏ `README.en|ja|zh|ko.md` theo `githubUrl` manifest (cả trang tĩnh lẫn shell guide SSR qua placeholder `%%GITHUB_URL%%`).
+  3. **Admin timezone nâng cấp**: JS ghi thêm cookie `vis-tz-name` (IANA, URL-encoded, server lọc ký tự/length); dashboard hiển thị `UTC±HH:MM · tên múi giờ` + nguồn (trình duyệt/máy chủ); `/admin?tz=server` đặt cookie `vis-tz=server` (JS không ghi đè), `/admin?tz=auto` xóa cookie để trở lại trình duyệt; `/admin/stats.csv` dùng cùng múi giờ; `export.csv` giữ UTC.
+  4. **Kiểm chứng**: `test/web-sync-check.py` kiểm thêm các trường manifest, `githubUrl` trỏ README có thật, nút GitHub đúng theo ngôn ngữ trong từng trang tĩnh, template có `%%LANG_SWITCH%%`/`%%GITHUB_URL%%`, mọi trang tĩnh có `.lang-switch` SSR, không còn `lang-detect.js`/hardcode 5 ngôn ngữ trong JS; thêm test `tz_tu_cookie`/`la_che_do_server`/`ten_tz_tu_cookie`.
+- **Bất biến**: không đổi API/ABI/format, 0 dep mới, 0 unsafe; **chưa push**; `v0.11.0` local tag được dời lại sau khi gate + vis-diff chạy trên đúng commit cuối mới; không đụng tag cũ.
+- **Kiểm chứng**: xem `R201`, log gate/vis-diff cuối và báo cáo bàn giao.

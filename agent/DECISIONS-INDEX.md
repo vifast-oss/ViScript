@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-946`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-947`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **935** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **936** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -949,3 +949,4 @@
 | VD-944 | Tài liệu web một nguồn + tinh gọn quy trình còn Agent 0/2, bỏ vai Agent 0 của antigravity-planner (Agent 2/Agent 0 theo uỷ quyền, 2026-12-18) | đã chốt | 13315 |
 | VD-945 | Agent 0 chốt Q1–Q4 gói VD-944: dời tag local theo điều kiện, bỏ vai Agent 0 của antigravity-planner, giữ phạm vi web + sổ lớn và mở backlog sau 1.0.0 (Agent 0/Agent 2, 2026-12-18) | đã chốt | 13327 |
 | VD-946 | Admin dashboard đồng bộ múi giờ theo trình duyệt qua cookie `vis-tz` (Agent 2 theo yêu cầu chủ dự án, 2026-12-18) | đã chốt | 13339 |
+| VD-947 | Ngôn ngữ SSR hoàn toàn (giảm JS), nút GitHub theo ngôn ngữ và admin timezone chọn máy chủ/tên IANA (Agent 2 theo yêu cầu chủ dự án, 2026-12-18) | đã chốt | 13351 |

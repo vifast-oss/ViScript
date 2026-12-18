@@ -2,14 +2,14 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`, `VD-946`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` local, chưa push remote.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-947`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` local, chưa push remote.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
 
 - **ViScript** là ngôn ngữ lập trình kiểu tĩnh viết bằng Rust, cú pháp gọn, có đơn vị đo trong kiểu, chẩn đoán 5 ngữ (`vi/en/ja/zh/ko`), runtime VM + interpreter, playground WebAssembly và website máy chủ viết bằng ViScript.
 - Bản hiện hành là **`v0.11.0`** (nhánh `main` local; tag annotated local trỏ commit cuối đợt tinh gọn, **chưa push**). Bề mặt công khai giữ đóng băng: `API-STD = 461` hàm / 29 module, `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không có lệnh `vis migrate`.
-- **Đã chốt trong 0.11.0:** (1) tài liệu Markdown trong `docs/` là nguồn duy nhất cho GitHub và website; 3 guide web render động, bỏ 15 HTML nội dung tĩnh; (2) cấu trúc docs Việt-first giữ đủ 5 ngữ; (3) quy trình còn **Agent 0 + Agent 2** (Agent 1 đã nghỉ); (4) agent 0 chỉ chat-only handoff một tệp, `antigravity-planner`/`agy` không còn là Agent 0; (5) dashboard admin tự dùng múi giờ trình duyệt (`vis-tz`); (6) dọn tài liệu/control cũ, archive lịch sử.
+- **Đã chốt/làm trong 0.11.0:** (1) tài liệu Markdown trong `docs/` là nguồn duy nhất cho GitHub và website; 3 guide web render động, bỏ 15 HTML nội dung tĩnh; (2) cấu trúc docs Việt-first giữ đủ 5 ngữ; (3) quy trình còn **Agent 0 + Agent 2** (Agent 1 đã nghỉ); (4) agent 0 chỉ chat-only handoff một tệp, `antigravity-planner`/`agy` không còn là Agent 0; (5) dashboard admin tự dùng múi giờ trình duyệt (`vis-tz`/`vis-tz-name`) + nút chọn máy chủ/trình duyệt; (6) **ngôn ngữ SSR hoàn toàn** (nav/switcher/hreflang/meta/`Content-Language`, bỏ `lang-detect.js`), manifest data-driven `languages.json`/`languages-client.json`, nút GitHub theo ngôn ngữ trỏ `README.<lang>.md`; (7) dọn tài liệu/control cũ, archive lịch sử.
 - **Agent 0 đã trả lời (`VD-945`):** Q1 A — dời tag local `v0.11.0` sang commit cuối (remote không có tag + chủ dự án xác nhận chưa từng chia sẻ); Q2 A — bỏ hẳn vai Agent 0 của `antigravity-planner`; Q3 A — giữ phạm vi website chỉ 3 guide, mở rộng sau `1.0.0` (`ST-1287`); Q4 A — giữ sổ lớn cho máy kiểm, tách lịch sử sau `1.0.0` (`ST-1288`).
 - **Không được tuyên bố:** đã push remote; đã có bằng chứng **3-OS native / soak / fuzz dài** cho `v0.11.0`; đã hoàn tất bộ cổng phát hành đầy đủ; `antigravity-planner` còn làm Agent 0; parity compiler/VM là chứng minh hình thức.
 
@@ -28,15 +28,15 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 - Server ViScript đọc Markdown khi có request, render bằng `web/server/lib/{content,markdown,ssr}.vis` vào shell chung `web/server/static/templates/guide.html`, cache theo URL trong bộ nhớ. Thiếu bản dịch thì fallback `vi`.
 - Liên kết tương đối trong Markdown được viết lại khi render: nếu trỏ tới guide khác thì thành route web `/<lang?>/guide/<slug>`; nếu trỏ tới tài liệu/tệp kho khác thì thành link GitHub `blob`/`tree` (giữ đúng ngôn ngữ nếu tệp đích tồn tại; tài liệu chuyên đề chưa dịch vẫn trỏ tới bản tiếng Việt).
 - Chỉ thị ví dụ thân thiện GitHub: `<!-- vis:example id="..." -->` (chèn bài học từ `examples.json`) và `<!-- vis:embed title="..." -->` (ô chạy thử). Không còn `:::example{...}` hay fence `vis embed`.
-- HTML tĩnh chỉ còn cho layout/ứng dụng: trang chủ, `playground`, `guide/mini-game`, `guide/reference` (sinh từ API) — mọi trang vẫn được SSR chèn i18n/code/JSON-LD.
-- Danh sách ngôn ngữ + nhãn điều hướng nằm ở `web/server/i18n/languages.json` (build sinh `dist/languages.json` + `dist/i18n.json`). Thêm ngôn ngữ tài liệu chỉ cần: thêm `docs/<lang>/guide/*.md`, `web/server/i18n/<lang>.json` cùng tập khóa, và một mục manifest — không sửa renderer.
+- HTML tĩnh chỉ còn cho layout/ứng dụng: trang chủ, `playground`, `guide/mini-game`, `guide/reference` (sinh từ API) — mọi trang vẫn được SSR chèn i18n/manifest/code/JSON-LD; header `Content-Language` do server trả. **Không còn JS chuyển hướng ngôn ngữ** (`lang-detect.js` đã bỏ); redirect ngôn ngữ chỉ ở server (cookie > IP > `Accept-Language` > mặc định). JS chỉ nâng cấp switcher SSR thành `<select>`.
+- Danh sách ngôn ngữ + nhãn điều hướng + `githubUrl`/`countries` nằm ở `web/server/i18n/languages.json` (build sinh `dist/languages.json`, `dist/languages-client.json`, `dist/i18n.json` và nhúng `vis-languages`/`vis-i18n`). Thêm ngôn ngữ tài liệu chỉ cần: thêm `docs/<lang>/guide/*.md`, `web/server/i18n/<lang>.json` cùng tập khóa, và một mục manifest — không sửa renderer/JS. Nút GitHub trên `/en|ja|zh|ko/` trỏ `README.<lang>.md`; `/` trỏ repo gốc.
 - Deploy production đóng gói thêm `docs/` vào image và đặt `DOCS_DIR=/app/docs`; build `vis-web-build --apply` kiểm link tĩnh + route động.
 
 ### 2.2. Admin dashboard theo múi giờ trình duyệt (`VD-946`)
 
 - `web/server/static/admin/timezone.js` đọc độ lệch múi giờ trình duyệt (`-new Date().getTimezoneOffset()`, phút) và ghi cookie `vis-tz` (ví dụ `420`, `-240`, `330`), tối đa một lần reload nếu cookie cũ/khác.
-- Server đọc cookie `vis-tz` hợp lệ trong UTC-12..UTC+14; nếu thiếu/sai thì fallback `ADMIN_TZ_OFFSET` (giờ, mặc định 7) như trước.
-- Dashboard `/admin` và `stats.csv` tổng hợp ngày/giờ địa phương từ cột `ts` UTC bằng SQLite `strftime('%Y-%m-%d', ts, '<offset> minutes')`, hiển thị nhãn `UTC±HH:MM` (hỗ trợ cả :30/:45) và giờ “Lượt gần nhất” theo múi giờ người xem. `export.csv` vẫn xuất `ts` UTC.
+- Server đọc cookie `vis-tz` hợp lệ trong UTC-12..UTC+14; nếu thiếu/sai thì fallback `ADMIN_TZ_OFFSET` (giờ, mặc định 7) như trước; `vis-tz-name` (IANA, URL-encoded, server lọc ký tự/độ dài) dùng hiển thị.
+- Dashboard `/admin` và `stats.csv` tổng hợp ngày/giờ địa phương từ cột `ts` UTC bằng SQLite `strftime`, hiển thị `UTC±HH:MM · tên múi giờ` + nguồn (trình duyệt/máy chủ); `/admin?tz=server` chọn tay múi giờ máy chủ, `/admin?tz=auto` quay lại trình duyệt; giờ “Lượt gần nhất” theo múi giờ người xem; `export.csv` vẫn xuất `ts` UTC.
 
 ### 2.3. Quy trình agent
 
@@ -57,7 +57,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 ## 4. Trạng thái kiểm chứng hiện tại
 
 - `v0.11.0` local đã qua các cổng: `./vis-dev gate --fast` PASS, `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`, clippy workspace, `bin/vis-targets`, WASI suite 30/30 + sem 390/390, `vis-web-build --apply` PASS, `web-sync-check`, `docs-check`, `state-check`, `report-check --all` PASS; báo cáo chi tiết ở `agent/reports/R200-viscript.md` (lịch sử R198/R199).
-- Đợt cuối (Markdown web động + quy trình Agent 0/2 + admin timezone) đã chạy: `vis test web/server/lib` 14/14, `vis check web/server/main.vis`, `bin/vis-web-build --apply`, server smoke route động 5 ngữ/fallback + admin cookie `vis-tz=420/-240/330`; `gate --fast` và `vis-diff 100k` được chạy lại trên đúng commit cuối trước khi dời tag local `v0.11.0` (kết quả ghi ở báo cáo bàn giao cuối).
+- Đợt nâng cấp cuối (`ST-1289`/`VD-947`: ngôn ngữ SSR, GitHub link theo ngữ, admin timezone IANA/chọn máy chủ) đã chạy: `vis test web/server/lib` 14/14, `vis check web/server/main.vis`, `bin/vis-web-build --apply`, server smoke SSR 5 ngữ/fallback/header + admin cookie/name/manual mode; `gate --fast` và `vis-diff 100k` được chạy lại trên đúng commit cuối trước khi dời tag local `v0.11.0` (kết quả ghi ở báo cáo bàn giao cuối/R201).
 - **Chưa có bằng chứng 3-OS native / soak / fuzz dài cho `0.11.0`**; do đó **không tuyên bố đã hoàn tất bộ cổng phát hành đầy đủ**. Push remote là bước riêng, chưa được phép.
 
 ## 5. Quyết định đã chốt (`VD-945`, phiếu Agent 0 ngày 2026-12-18)

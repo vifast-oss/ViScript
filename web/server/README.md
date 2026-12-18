@@ -12,7 +12,7 @@ Kiến trúc tách tệp:
 |---|---|
 | `main.vis` | env, router, vòng `http.serve`, ghép các module |
 | `lib/db.vis` | mở SQLite, PRAGMA, bảng/index |
-| `lib/i18n.vis` | nạp `dist/i18n.json` + manifest `dist/languages.json`, ánh xạ path -> ngữ (tiếng Việt mặc định tại `/`; `/en/`, `/ja/`, `/zh/`, `/ko/`; thêm ngôn ngữ bằng manifest) |
+| `lib/i18n.vis` | nạp `dist/i18n.json` + manifest `dist/languages.json` + `dist/languages-client.json`, ánh xạ path -> ngữ (tiếng Việt mặc định tại `/`; `/en/`, `/ja/`, `/zh/`, `/ko/`; thêm ngôn ngữ bằng manifest) |
 | `lib/content.vis` | route `/guide/<slug>` -> `docs/<lang>/guide/<slug>.md`, fallback `vi`, viết lại liên kết docs -> route web/GitHub |
 | `lib/markdown.vis` | renderer Markdown an toàn cho guide (escaped, lọc scheme; marker `<!-- vis:example -->`, `<!-- vis:embed -->`, fence `vis embed`) |
 | `lib/headers.vis` | header bảo mật dùng chung |
@@ -20,7 +20,7 @@ Kiến trúc tách tệp:
 | `lib/tracking.vis` | đoán ngôn ngữ (mặc định cuối `vi`), lọc bot, hash khách, ghi bảng `hits` |
 | `lib/auth.vis` | cookie phiên HMAC, rate-limit, trang `/login` |
 | `lib/admin.vis` | dashboard `/admin` không JS + CSV |
-| `lib/ssr.vis` | render guide động từ Markdown vào shell chung; chèn code tour, JSON-LD, i18n cho trang tĩnh |
+| `lib/ssr.vis` | render guide động từ Markdown vào shell chung; SSR nav/language switcher/labels từ manifest, chèn code tour, JSON-LD, i18n + manifest client cho mọi trang |
 
 Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ) + `i18n/languages.json` (manifest ngôn ngữ/nhãn
 điều hướng), `static/` (HTML/CSS/JS, brand, vendor, `templates/guide.html`, 4 thư mục ngữ
@@ -45,8 +45,14 @@ link GitHub (tài liệu/tệp kho khác). Chỉ thị thân thiện GitHub:
 `/app/docs` và đặt `DOCS_DIR=/app/docs`.
 
 **Thêm ngôn ngữ tài liệu**: thêm `docs/<lang>/guide/*.md`, `web/server/i18n/<lang>.json` (cùng tập
-khóa) và một mục trong `web/server/i18n/languages.json` (mã, nhãn điều hướng, locale). Build đọc
-manifest để sinh `dist/languages.json` + `dist/i18n.json`; renderer/route không cần sửa.
+khóa) và một mục trong `web/server/i18n/languages.json` (mã, locale, `githubUrl`, `countries`,
+nhãn điều hướng + nhãn menu). Build đọc manifest để sinh `dist/languages.json` +
+`dist/languages-client.json` + `dist/i18n.json`; renderer/route/JS không cần sửa.
+Toàn bộ nav, language switcher, `hreflang`, `canonical`, meta và nội dung guide là **HTML SSR**
+(server trả `Content-Language`); JS chỉ còn progressive enhancement, không chuyển hướng ngôn ngữ
+phía client (đã bỏ `lang-detect.js`; redirect ngôn ngữ do server dùng cookie > IP > `Accept-Language`).
+Nút GitHub trên trang `/`, `/en/`, `/ja/`, `/zh/`, `/ko/` trỏ lần lượt repo gốc hoặc
+`README.en|ja|zh|ko.md` theo `githubUrl` trong manifest.
 
 **i18n server-side**: nguồn chuỗi là `web/server/i18n/<lang>.json` (108 khóa/ngữ).
 `vis-web-build` sinh `dist/i18n.json` và nhúng **đúng bảng của trang** vào
@@ -67,8 +73,8 @@ Các tính năng quản trị:
 | CSV an toàn | Bọc RFC 4180 và chặn formula injection (`= + - @`, tab/CR) để mở bằng Excel/LibreOffice |
 | Dashboard `/admin` | Không JS: hôm nay/7n/30n + khách, biểu đồ 24 giờ & 14 ngày (ký tự khối), top trang/referrer/thiết bị/trình duyệt/ngôn ngữ, lượt gần nhất |
 | Xuất CSV | `/admin/stats.csv` (30 ngày), `/admin/export.csv` (toàn bộ hits) |
-| Múi giờ admin | Cookie `vis-tz` (phút lệch UTC, `static/admin/timezone.js` tự đặt theo trình duyệt) → fallback `ADMIN_TZ_OFFSET` (giờ); dashboard và `stats.csv` tổng hợp theo ngày/giờ địa phương từ cột `ts` UTC |
-| Đoán ngôn ngữ mặc định khi vào `/` | Cookie đã chọn > IP (header `CF-IPCountry`/`X-Country-Code`) > trình duyệt > `vi`; bản tĩnh dùng `web/server/static/lang-detect.js` (logic nguồn: `tools/lang-detect.vis`) |
+| Múi giờ admin | Cookie `vis-tz` (phút lệch UTC) + `vis-tz-name` (IANA, `static/admin/timezone.js` tự đặt theo trình duyệt) → fallback `ADMIN_TZ_OFFSET` (giờ); `/admin?tz=server` chọn máy chủ, `/admin?tz=auto` trở lại theo trình duyệt; dashboard và `stats.csv` tổng hợp theo ngày/giờ địa phương từ cột `ts` UTC, hiển thị `UTC±HH:MM · tên múi giờ` |
+| Đoán ngôn ngữ mặc định khi vào `/` | SSR/server-side: cookie `vis-lang` > IP (`CF-IPCountry`/`X-Country-Code`) > `Accept-Language` > `vi`; không chuyển hướng ngôn ngữ bằng JS client (đã bỏ `lang-detect.js`; `tools/lang-detect.vis` là tài liệu quy tắc) |
 
 ## Chạy thử cục bộ
 

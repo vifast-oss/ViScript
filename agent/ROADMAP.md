@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP — dòng ViScript (bàn giao Agent 0/2)
 
-> **Trạng thái hiện hành (`VD-945/946`, 2026-12-18)**: **`v0.11.0` ĐÃ PHÁT HÀNH** ở mức local (chưa push): tài liệu tiếng Việt là chuẩn, giữ đủ 5 ngữ; guide web là Markdown duy nhất trong `docs/<lang>/guide/`, render động, đã xoá 15 HTML nội dung tĩnh; quy trình còn Agent 0 + Agent 2; admin dashboard tự dùng múi giờ trình duyệt. **Chưa có bằng chứng 3-OS native / soak / fuzz dài cho 0.11.0.** **Đích kế tiếp: `1.0.0`**.
+> **Trạng thái hiện hành (`VD-945..947`, 2026-12-18)**: **`v0.11.0` ĐÃ PHÁT HÀNH** ở mức local (chưa push): tài liệu tiếng Việt là chuẩn, giữ đủ 5 ngữ; guide web là Markdown duy nhất trong `docs/<lang>/guide/`, render động; quy trình còn Agent 0 + Agent 2; language switcher/nav/hreflang/meta **SSR hoàn toàn** (bỏ `lang-detect.js`); GitHub link theo ngôn ngữ; admin dashboard theo múi giờ trình duyệt có tên IANA + chọn máy chủ/trình duyệt. **Chưa có bằng chứng 3-OS native / soak / fuzz dài cho 0.11.0.** **Đích kế tiếp: `1.0.0`**.
 
 ## 1. Hạng mục và mức thật
 
@@ -11,7 +11,7 @@
 | Thư viện chuẩn | ĐÓNG BĂNG 0.11 | `API-STD = 461/29`, `API-CODES = 59`; không thêm API nếu chưa có VD |
 | CLI / DX / công cụ | ỔN ĐỊNH | `vis run/check/fmt/test/bench/doc/repl/bundle`, LSP, REPL |
 | Gói & phát hành | ỔN ĐỊNH | `vis.toml`, `vis.lock` v4, `$VIS_HOME` store, `visup` v2, chữ ký Ed25519 |
-| Web & playground | ĐÃ TINH GỌN 0.11 | guide render động từ `docs/`; trang chủ/playground/mini-game/reference tĩnh; 5 ngữ; manifest `i18n/languages.json`; admin theo múi giờ trình duyệt (`vis-tz`) |
+| Web & playground | ĐÃ TINH GỌN 0.11 | guide render động từ `docs/`; trang chủ/playground/mini-game/reference tĩnh; 5 ngữ; manifest `i18n/languages.json`; ngôn ngữ SSR + GitHub link theo ngữ; admin theo múi giờ trình duyệt (`vis-tz`/`vis-tz-name`, chọn máy chủ/trình duyệt) |
 | Tài liệu | ĐÃ TINH GỌN 0.11 | Việt canonical; `docs/en|ja|zh|ko` giữ lõi; `docs/archive` lịch sử; liên kết và cổng tự động |
 | Backlog sau 1.0.0 | ĐÃ GHI NHẬN | `ST-1287` mở rộng route docs sau 1.0.0; `ST-1288` tách lịch sử QUEUE/DECISIONS/SO-NO + tooling |
 | Kiểm thử & cổng | XANH (local) | gate --fast, vis-diff 100k, web-sync, docs-check, state-check, report-check |

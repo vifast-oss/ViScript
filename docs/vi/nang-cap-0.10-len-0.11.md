@@ -27,7 +27,9 @@ chỉ nhãn cache bytecode đổi sang `0.11.0+v011-2026-12-18-0.11-docs-en-clea
 - Thứ tự đoán ngôn ngữ giữ nguyên (cookie > IP > trình duyệt), mặc định cuối là `vi`; chỉ trang
   tiếng Việt gốc tự chuyển theo ngôn ngữ trình duyệt/IP, URL ngôn ngữ tường minh không bị chuyển.
 - `web/server/deploy/vis-web-deploy.sh` kiểm wasm bằng HTTP 200 + magic nhị phân `0061736d`.
-- Dashboard `/admin` và `stats.csv` dùng múi giờ trình duyệt qua cookie `vis-tz` (JS `static/admin/timezone.js` tự đặt theo trình duyệt); thiếu/sai cookie thì fallback `ADMIN_TZ_OFFSET` (giờ). Dữ liệu ngày/giờ địa phương tính từ cột `ts` UTC; `export.csv` vẫn giữ `ts` UTC.
+- Dashboard `/admin` và `stats.csv` dùng múi giờ trình duyệt qua cookie `vis-tz` + `vis-tz-name` (IANA; JS `static/admin/timezone.js` tự đặt theo trình duyệt); thiếu/sai cookie thì fallback `ADMIN_TZ_OFFSET` (giờ). `/admin?tz=server` chọn tay múi giờ máy chủ, `/admin?tz=auto` trở lại theo trình duyệt. Dữ liệu ngày/giờ địa phương tính từ cột `ts` UTC; `export.csv` vẫn giữ `ts` UTC.
+- **Ngôn ngữ SSR, không phụ thuộc JS**: nav, language switcher, `hreflang`, `canonical`, meta, nội dung guide và header `Content-Language` đều do SSR/server sinh; manifest `i18n/languages.json` còn chứa `githubUrl`, `countries`, nhãn menu. Đã bỏ `static/lang-detect.js` (chuyển hướng ngôn ngữ chỉ ở server theo cookie/IP/`Accept-Language`); JS chỉ nâng cấp switcher thành `<select>` và giữ labels.
+- **Nút GitHub theo ngôn ngữ**: `/` trỏ repo gốc; `/en/`, `/ja/`, `/zh/`, `/ko/` trỏ `README.en|ja|zh|ko.md` trên GitHub theo `githubUrl` trong manifest (cả trang tĩnh lẫn guide SSR).
 
 ## 3. Tài liệu web một nguồn: Markdown `docs/` render động
 
@@ -40,6 +42,9 @@ chỉ nhãn cache bytecode đổi sang `0.11.0+v011-2026-12-18-0.11-docs-en-clea
   (trang tham chiếu sinh từ API); các trang này vẫn được SSR chèn i18n/code/JSON-LD.
 - Chỉ thị ví dụ dùng cú pháp thân thiện GitHub: `<!-- vis:example id="..." -->` và
   `<!-- vis:embed title="..." -->`. Thiếu bản dịch thì server fallback về `vi`.
+- Language switcher và nav trên trang động do SSR sinh từ manifest; build nhúng `vis-languages`
+  (manifest client) + `vis-i18n` vào HTML tĩnh; `vis-web-build` sinh `dist/languages-client.json`.
+  JS không tạo nội dung ngôn ngữ có thể index; toàn bộ link/hreflang/label nằm trong HTML đầu tiên.
 - Danh sách ngôn ngữ và nhãn điều hướng nằm trong manifest
   `web/server/i18n/languages.json`; thêm ngôn ngữ tài liệu chỉ cần thêm `docs/<lang>/`,
   `web/server/i18n/<lang>.json` và một mục manifest — không sửa renderer. Build sinh
