@@ -155,10 +155,32 @@ pub(super) fn chu_ky_nguoi_dung(loaded: &vis_loader::modules::Loaded, ten: &str)
         match it {
             HItem::Fn(f) if f.name == ten => return vec![chu_ky_ham(f, loaded, None)],
             HItem::Extern(x) if x.name == ten => {
+                // **ST-1351 (VD-990)**: giữ `--tên` và `...rest: T` đúng như nguồn (variadic hạ
+                // thành `list[T]` trong HIR, bỏ lớp list khi hiển thị).
                 let params: Vec<String> = x
                     .params
                     .iter()
-                    .map(|p| format!("{}: {}", p.name, loaded.types.show(&p.ty)))
+                    .map(|p| {
+                        let mut s = String::new();
+                        if p.named {
+                            s.push_str("--");
+                        }
+                        if p.variadic {
+                            s.push_str("...");
+                        }
+                        s.push_str(&p.name);
+                        s.push_str(": ");
+                        let ty = if p.variadic {
+                            match &p.ty {
+                                vis_hir::Type::List(inner) => inner.as_ref(),
+                                other => other,
+                            }
+                        } else {
+                            &p.ty
+                        };
+                        s.push_str(&loaded.types.show(ty));
+                        s
+                    })
                     .collect();
                 return vec![format!("extern cmd {}({})", x.name, params.join(", "))];
             }

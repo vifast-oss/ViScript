@@ -257,3 +257,16 @@ fn st1350_doc_liet_ke_bien_the_enum() {
     }
     assert!(!out.contains("Mau.Do  Do\r\nMau.Do"), "trùng lặp: {out:?}");
 }
+
+/// **ST-1351 (VD-990)** — `:doc <extern cmd>` giữ `--tên` cho tham số có tên và `...rest: T`
+/// (không in lớp `list[T]` của variadic); tên extern vẫn hoàn thành sau `:doc`.
+#[test]
+fn st1351_doc_extern_cmd_du_tham_so() {
+    let input = "extern cmd git(sub: str, --oneline: bool, ...rest: str)\r:doc git\r:quit\r";
+    let (ma, out, err) = chay_phien(input, true, Format::Text);
+    assert_eq!(ma, 0, "{err}");
+    assert!(
+        out.contains("extern cmd git(sub: str, --oneline: bool, ...rest: str)"),
+        "thiếu chữ ký extern đủ tham số: out={out:?}"
+    );
+}
