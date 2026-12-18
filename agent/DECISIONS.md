@@ -13621,3 +13621,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_hover_ten_module_dia_phuong` PASS, nhóm `hover` 40/40; cổng cuối chạy sau `[ST-00]`.
 
+### VD-981 — Sóng bổ sung `0.12-32`: LSP `workspace/symbol` trả cả ký hiệu lồng (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-980`.
+- **Quyết định**: thêm `ST-1342` — `workspace/symbol` duyệt đệ quy `ky_hieu` (helper `gom_ky_hieu`) thay vì chỉ top-level, nên trả cả trường/variant/field lồng và phương thức trait (impl method vốn đã top-level); giữ lọc query CI/AND, thứ tự nguồn, trần toàn cục 200, giới hạn quét tệp/độ sâu/16 MiB snhư cũ; không đổi capability/protocol.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `workspace_symbol_ky_hieu_long_truong_bien_the_phuong_thuc` PASS, `workspace_symbol` 8/8; cổng cuối chạy sau `[ST-00]`.
+

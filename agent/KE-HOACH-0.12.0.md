@@ -596,3 +596,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-31`; soak xanh gần nhất 10/10 trên `71a0b8093`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5ad. Sóng bổ sung `0.12-32` (`VD-981`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1342` | LSP `workspace/symbol` trả ký hiệu lồng | **DONE `9ab0dc4d1`**: `gom_ky_hieu` đệ quy; test `workspace_symbol_ky_hieu_long_truong_bien_the_phuong_thuc` PASS, `workspace_symbol` 8/8; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

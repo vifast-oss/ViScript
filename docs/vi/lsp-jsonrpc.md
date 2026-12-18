@@ -278,11 +278,12 @@ rỗng/null như bảng.
   nguồn, tối đa **200** liên kết; không hỗ trợ `documentLink/resolve` (`resolveProvider: false`).
 - **`workspace/symbol`**: `params.query` (chuỗi, mặc định `""`) lọc không phân biệt hoa/thường; nhiều
   từ cách nhau bởi khoảng trắng là AND (mỗi từ phải là chuỗi con của tên ký hiệu; query rỗng/toàn
-  khoảng trắng không lọc; `ST-1323`/`VD-962`); trả `SymbolInformation[]` dạng `{name, kind, location: {uri, range}}` cho các
-  ký hiệu ở **danh sách cấp cao nhất** của cây ký hiệu (không đệ quy `children`). Quét root
-  `*.vis`/`*.vish`: tối đa
+  khoảng trắng không lọc; `ST-1323`/`VD-962`); trả `SymbolInformation[]` dạng `{name, kind, location: {uri, range}}` cho
+  **mọi ký hiệu trong cây `ky_hieu` theo thứ tự nguồn**, gồm cả children: item cấp tệp, phương thức
+  `impl` (kind 6), trường bản ghi/variant (kind 8), variant enum (kind 22) và phương thức trait
+  (`ST-1342`/`VD-981`). Quét root `*.vis`/`*.vish`: tối đa
   **2 000 tệp**, độ sâu **8**, mỗi tệp tối đa **16 MiB**, bỏ qua `.git`/`target`/`node_modules` và
-  symlink, trả tối đa **200** ký hiệu. Không có root ⇒ `[]`.
+  symlink, trả tối đa **200** ký hiệu (trần toàn cục). Không có root ⇒ `[]`.
 
 ### 5.3. Đổi tên và gợi ý chữ ký
 

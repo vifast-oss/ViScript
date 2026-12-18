@@ -131,7 +131,8 @@
   (`ST-1313`), completion đường dẫn module trong `use`/`from` (`std/` và tương đối, `ST-1320`) và
   tên hàm sau `from std/<module> use ` (`ST-1338`) / item sau `from <module-địa-phương> use `
   (`ST-1339`),
-  `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`),
+  `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`), trả cả ký
+  hiệu lồng (trường/variant/phương thức trait, `ST-1342`),
   `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`) và khối điều khiển
   nhiều dòng (`if`/`for`/`while`/`loop`/`scope`/`match`, `ST-1336`),
   `signatureHelp` hỗ trợ hàm `std/<module>`, phương thức lõi/sugar trên biến có kiểu (`ST-1325`),
