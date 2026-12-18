@@ -992,3 +992,48 @@ fn lsp_signature_help_std_va_phuong_loi() {
         "{body}"
     );
 }
+
+// ===== ST-1326 (VD-965): hover hàm std module =====
+
+#[test]
+fn lsp_hover_ham_std_module_va_5_ngu() {
+    let text = "use std/str\nuse std/fs\n\nlet x = str.trim(\" a \")\nlet y = fs.read(\"a.txt\")\n";
+    // Hover `trim` tại dòng 3 (`str.trim(`), cột 14.
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/hover", URI, 3, 14))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""value":"```vis\nstr.trim(str) -> str\n```\n\nhàm của module `std/str`""#),
+        "hover std/str thiếu/sai: {body}"
+    );
+
+    // Hover `read` tại dòng 4 (`fs.read(`), cột 14; tiêu đề theo locale en.
+    let init_en = so(&m(vec![
+        ("jsonrpc", s("2.0")),
+        ("id", Value::Int(1)),
+        ("method", s("initialize")),
+        (
+            "params",
+            m(vec![("initializationOptions", m(vec![("lang", s("en"))]))]),
+        ),
+    ]));
+    let vao = format!(
+        "{}{}{}",
+        khung(&init_en),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/hover", URI, 4, 14))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains("```vis\\nfs.read(str | path) -> Result[str, Error]\\n```\\n\\nfunction of module `std/fs`"),
+        "hover std/fs en thiếu/sai: {body}"
+    );
+}

@@ -676,6 +676,24 @@ fn hover_phuong_loi(kq: &KetQua, start: usize, tu: &str, lang: Lang) -> Option<S
     super::phuong_loi::hover(&kieu, tu, lang)
 }
 
+/// **ST-1326 (VD-965)** — hover hàm `std/<module>` gọi qua module (`str.trim`, `fs.read`):
+/// receiver trước dấu chấm là tên module trong `MODULES` và tên hàm có trong `FUNCS`.
+fn hover_std_module(kq: &KetQua, start: usize, tu: &str, lang: Lang) -> Option<String> {
+    let recv = ten_truoc_cham(&kq.text, start)?;
+    if !vis_hir::stdlib::MODULES.contains(&recv) {
+        return None;
+    }
+    let sig = vis_hir::stdlib::chu_ky(&format!("{recv}.{tu}"))?;
+    let mo_ta = match lang {
+        Lang::Vi => format!("hàm của module `std/{recv}`"),
+        Lang::En => format!("function of module `std/{recv}`"),
+        Lang::Ja => format!("モジュール `std/{recv}` の関数"),
+        Lang::Zh => format!("模块 `std/{recv}` 的函数"),
+        Lang::Ko => format!("`std/{recv}` 모듈의 함수"),
+    };
+    Some(format!("```vis\n{sig}\n```\n\n{mo_ta}"))
+}
+
 /// **ST-274**: hover biến thể enum / trường từ cây ký hiệu (bổ sung cho `hover_truong`).
 fn hover_ky_hieu(
     ds: &[super::ky_hieu::KyHieu],
@@ -749,8 +767,9 @@ fn gia_tri_hover(kq: &KetQua, byte: usize, lang: Lang) -> Option<(Span, String)>
         // **VD-270** — phương thức người dùng thắng fallback lõi.
         v
     } else {
-        // **VD-270** — cuối cùng: phương thức lõi (`list`/`map`/`str`); không có ⇒ `null`.
-        hover_phuong_loi(kq, start, tu, lang)?
+        // **VD-270** — cuối cùng: phương thức lõi (`list`/`map`/`str`) hoặc hàm `std/<module>`
+        // gọi qua module (`ST-1326`/`VD-965`); không có ⇒ `null`.
+        hover_phuong_loi(kq, start, tu, lang).or_else(|| hover_std_module(kq, start, tu, lang))?
     };
     Some((Span::new(start, end), value))
 }
