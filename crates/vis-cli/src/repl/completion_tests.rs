@@ -62,3 +62,32 @@ fn st1193_tab_lenh_load_path_ten_phien_va_pipe() {
     assert_eq!(ma, 0, "{err}");
     assert!(err.contains("lệnh lạ `:lo`"), "pipe err={err:?}");
 }
+
+/// **ST-1315 (VD-957)** — Tab sau `:doc ` gợi ý/hoàn thành tên std/builtin/method và khai báo
+/// người dùng trong phiên (kể cả `Type.method`).
+#[test]
+fn st1315_tab_doc_goi_y_std_va_khai_bao_phien() {
+    let input = "fn gap(x: int) -> int:\r    x * 2\r\rtype Diem:\r    x: int\r\r:doc ga\t\r:doc str.upp\t\r:doc Diem.x\t\r:quit\r";
+    let (ma, out, err) = chay(input, true);
+    assert_eq!(ma, 0, "{err}");
+    assert!(
+        out.contains("gap  fn gap(x: int) -> int"),
+        "Tab :doc chưa hoàn thành hàm phiên: out={out:?} err={err:?}"
+    );
+    assert!(
+        out.contains("str.upper  str.upper(str) -> str"),
+        "Tab :doc chưa hoàn thành std: out={out:?} err={err:?}"
+    );
+    // `Diem.x` không phải phương thức (trường bắt đầu `x`), Tab sẽ hoàn thành `Diem.x` không có
+    // trong danh sách doc ⇒ không ghi gì; chỉ cần không panic và các ứng viên trước vẫn đúng.
+    assert!(!err.contains("panic"), "{err}");
+
+    // Phương thức impl: `Diem.tong` là ứng viên unique sau `Diem.to`.
+    let input2 = "type Diem:\r    x: int\r\rimpl Diem:\r    fn tong(self) -> int:\r        self.x\r\r:doc Diem.to\t\r:quit\r";
+    let (ma2, out2, err2) = chay(input2, true);
+    assert_eq!(ma2, 0, "{err2}");
+    assert!(
+        out2.contains("Diem.tong  fn Diem.tong(self) -> int"),
+        "Tab :doc chưa hoàn thành Diem.tong: out={out2:?} err={err2:?}"
+    );
+}

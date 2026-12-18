@@ -648,11 +648,12 @@ pub fn run_with<R: BufRead, W: Write, E: Write>(
         let line = if interactive {
             let prompt = if pending.is_empty() { "vis> " } else { "... " };
             let ten_phien = completion::lay_ten_phien(&phien);
+            let ten_doc = completion::lay_ten_doc_phien(&phien);
             let mut ctx_luoi: Option<CompletionContext> = None;
             let mut completer = |buf: &str, cur: usize| {
                 let ctx =
                     ctx_luoi.get_or_insert_with(|| CompletionContext::from_source(&phien.prefix));
-                completion::hoan_thanh(ctx, &ten_phien, buf, cur)
+                completion::hoan_thanh(ctx, &ten_phien, &ten_doc, buf, cur)
             };
             match read_line_from_with(input, err, prompt, &mut history, &mut completer)? {
                 Outcome::Line(l) => l,
