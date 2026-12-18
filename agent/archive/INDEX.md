@@ -105,3 +105,17 @@
 | 68 | `agent/HOST-BAO-DAM.md` (khối lịch sử/chi tiết) | `agent/archive/proposals/HOST-BAO-DAM-lich-su-2026-12-09.md` | proposals | Trích nguyên văn trước khi tối gọn; SHA-256 `e58bcb922ff4d8b026991e735372ee4298db3565e66cead100639cb278f98899`. |
 | 69 | `agent/ACTIVE.md` (bản 2026-11-28) | `agent/archive/state/ACTIVE-2026-11-28.md` | state | Bổ sung khi rà soát 2026-12-09 (`VD-508`): tệp đã nằm trong archive nhưng chưa có hàng trong INDEX; không sửa nội dung. |
 | 70 | `agent/ACTIVE.md` §0.1 (bảng fleet) | `agent/archive/state/ACTIVE-fleet-2026-12-13.md` | state | Tối gọn `ACTIVE.md` (A7, `VD-764`): bảng fleet 2026-12-10..13; không sửa nội dung. |
+
+## Bổ sung dọn kho 2026-12-18 (`VD-944`)
+
+| # | Tệp gốc | Lưu tại | Nhóm | Ghi chú |
+|---:|---|---|---|---|
+| 66 | `agent/ACTIVE.md` | `agent/archive/state/ACTIVE-2026-12-18.md` | state | Bảng điều khiển dài trước khi tinh gọn Agent 0 + Agent 2 |
+| 67 | `agent/ROADMAP.md` | `agent/archive/state/ROADMAP-2026-12-18.md` | state | Lộ trình dài trước khi tinh gọn |
+| 68 | `agent/BAN-GIAO-A0-2026-12-11.md` | `agent/archive/reports/BAN-GIAO-A0-2026-12-11.md` | reports | Bàn giao cũ |
+| 69 | `agent/BAN-GIAO-A0-2026-12-18.md` | `agent/archive/reports/BAN-GIAO-A0-2026-12-18.md` | reports | Bàn giao cũ; thay bằng `agent/BOI-CANH-NHANH.md` + `agent/MAU-BAN-GIAO-A0.md` |
+| 70 | `agent/CHI-THI-WEB-VA-DA-NGU-v0.5.md` | `agent/archive/proposals/CHI-THI-WEB-VA-DA-NGU-v0.5.md` | proposals | Chỉ thị web v0.5 lịch sử |
+| 71 | `agent/VS3-TIEN-DO.md` | `agent/archive/proposals/VS3-TIEN-DO.md` | proposals | Tiến độ VS3 lịch sử |
+| 72 | `agent/VS3-W1-ASYNC-H2-DESIGN.md` | `agent/archive/proposals/VS3-W1-ASYNC-H2-DESIGN.md` | proposals | Thiết kế VS3 lịch sử |
+| 73 | `agent/PATH-SPLIT-AUDIT-2026-11-18.md` | `agent/archive/reports/PATH-SPLIT-AUDIT-2026-11-18.md` | reports | Audit đường dẫn cũ |
+| 74 | `agent/KE-HOACH-v0.5-v1.0.md` | `agent/archive/proposals/KE-HOACH-v0.5-v1.0.md` | proposals | Kế hoạch v0.5 lịch sử |

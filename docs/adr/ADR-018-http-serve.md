@@ -11,7 +11,7 @@ Trước quyết định này, `std/http` đã cung cấp 15 hàm phía máy kh�
 
 Phạm vi của bản quyết định này cố ý không bao gồm TLS, HTTP/2 và keep-alive. TLS đòi hỏi phụ thuộc bên ngoài hoặc một ADR riêng; mô hình HTTP/1.1 với một yêu cầu trên một kết nối được đánh giá là đủ cho webhook/healthcheck và giúp giữ bề mặt tấn công ở mức nhỏ.
 
-Các căn cứ liên quan: `VD-764` §Pha B (B1: `std.http.serve` + `serve_once`, `HttpReq`, dùng lại `HttpResp`); `agent/KE-HOACH-v0.5-v1.0.md:58,116`; bài học `#25` (trần header); `ADR-008` (dải UTC chỉ liên quan ví dụ).
+Các căn cứ liên quan: `VD-764` §Pha B (B1: `std.http.serve` + `serve_once`, `HttpReq`, dùng lại `HttpResp`); `agent/archive/proposals/KE-HOACH-v0.5-v1.0.md:58,116`; bài học `#25` (trần header); `ADR-008` (dải UTC chỉ liên quan ví dụ).
 
 ## Quyết định
 
@@ -112,7 +112,7 @@ Bản gốc ghi lại trình tự công việc sau khi A0 duyệt: `[ST-726a]` `
 - `VD-764` §Pha B (B1: `std.http.serve` + `serve_once`, `HttpReq`, dùng lại `HttpResp`)
 - `VD-765` (duyệt PA-A; cơ sở dừng bằng tín hiệu HĐH / `proc.exit` theo ADR-016)
 - `VD-766` (thi công `ST-732a/b`, thêm `http.resp`, cập nhật `API-STD` `409 → 412`)
-- `agent/KE-HOACH-v0.5-v1.0.md:58,116`
+- `agent/archive/proposals/KE-HOACH-v0.5-v1.0.md:58,116`
 - Bài học `#25` (trần header)
 - [ADR-008](ADR-008-stdlib-v13-time-crypto.md) (dải UTC chỉ liên quan ví dụ)
 - [ADR-016](ADR-016-proc-pid-exit.md) (`proc.exit`)

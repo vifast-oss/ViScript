@@ -28,14 +28,24 @@ chỉ nhãn cache bytecode đổi sang `0.11.0+v011-2026-12-18-0.11-docs-en-clea
   tiếng Việt gốc tự chuyển theo ngôn ngữ trình duyệt/IP, URL ngôn ngữ tường minh không bị chuyển.
 - `web/server/deploy/vis-web-deploy.sh` kiểm wasm bằng HTTP 200 + magic nhị phân `0061736d`.
 
-## 3. Thành phần web trùng lặp đã bỏ
+## 3. Tài liệu web một nguồn: Markdown `docs/` render động
 
-- Xoá pipeline Markdown runtime trùng lặp (`web/server/lib/markdown.vis`,
-  `web/server/lib/content.vis`, `web/server/markdown-smoke.vis`) và 15 tệp
-  `web/server/static/content/<lang>/guide/*.md`. Nội dung 5 ngữ đã nằm trực tiếp trong HTML tĩnh;
-  SSR chỉ chèn code bài học, JSON-LD và chuỗi i18n.
-- `test/web-sync-check.py` kiểm trực tiếp HTML tĩnh 5 ngữ (meta, thứ tự 23 bài, liên kết nội bộ,
-  reference khớp 461 hàm `API-STD`).
+- Nội dung các trang guide (`tour`, `getting-started`, `common-errors`) nằm duy nhất ở
+  `docs/<lang>/guide/*.md` — dùng chung cho GitHub và website. Server đọc Markdown lúc chạy
+  (`web/server/lib/{content,markdown,ssr}.vis`), render vào shell chung
+  `web/server/static/templates/guide.html` và cache trong bộ nhớ theo URL.
+- 15 tệp HTML nội dung tĩnh (`web/server/static/**/guide/{tour,getting-started,common-errors}.html`)
+  đã bị xoá. Chỉ còn HTML cho layout/app: trang chủ, `playground`, `mini-game` và `reference`
+  (trang tham chiếu sinh từ API); các trang này vẫn được SSR chèn i18n/code/JSON-LD.
+- Chỉ thị ví dụ dùng cú pháp thân thiện GitHub: `<!-- vis:example id="..." -->` và
+  `<!-- vis:embed title="..." -->` (hoặc fence `vis embed`). Thiếu bản dịch thì server fallback
+  về `vi`.
+- Danh sách ngôn ngữ và nhãn điều hướng nằm trong manifest
+  `web/server/i18n/languages.json`; thêm ngôn ngữ tài liệu chỉ cần thêm `docs/<lang>/`,
+  `web/server/i18n/<lang>.json` và một mục manifest — không sửa renderer. Build sinh
+  `dist/languages.json` + `dist/i18n.json`; deploy đồng bộ thêm `docs/` (`DOCS_DIR=/app/docs`).
+- `test/web-sync-check.py` kiểm 15 tài liệu Markdown nguồn, manifest, thứ tự 23 bài tour, việc
+  đã xoá HTML nội dung tĩnh, liên kết nội bộ + route động và reference khớp 461 hàm `API-STD`.
 
 ## 4. Việc cần làm khi nâng cấp
 
@@ -44,7 +54,8 @@ chỉ nhãn cache bytecode đổi sang `0.11.0+v011-2026-12-18-0.11-docs-en-clea
 2. Cache bytecode tự vô hiệu do nhãn `PHIEN_BAN` mới; có thể chạy `vis cache --clear` nếu muốn giải
    phóng đĩa.
 3. Cập nhật đường dẫn tài liệu nếu có bookmark: tài liệu Việt chuyển từ `docs/*.md` sang
-   `docs/vi/*.md`; `docs/en/` trở lại là thư mục bản dịch lõi; `docs/README.md` là mục lục Việt.
+   `docs/vi/*.md`; riêng 3 trang guide web (`getting-started`, `tour`, `common-errors`) nằm tại
+   `docs/<lang>/guide/`; `docs/en/` trở lại là thư mục bản dịch lõi; `docs/README.md` là mục lục Việt.
 4. Chẩn đoán compiler vẫn mặc định `vi`; chọn ngôn ngữ khác bằng `--lang en|ja|zh|ko`,
    `VIS_LANG=...` hoặc `[diagnostics] lang = "..."` trong `vis.toml`.
 

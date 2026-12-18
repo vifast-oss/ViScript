@@ -168,7 +168,7 @@ thích `0.7` được phép (chỉ có thể có `vis migrate --from 0.7` tạm 
 
 ## 4d. Kế hoạch thực thi hậu `v0.9.0` — đích `v0.10.0` (`VD-937`, A0 phiên chính theo uỷ quyền chủ dự án 2026-12-18)
 
-> **Nguồn:** `agent/BAN-GIAO-A0-2026-12-18.md` + tham vấn agy planner `conversation_id=9b7a7287-985a-46ad-ad45-75701a265bc4`. Quyết định chốt tại `VD-937`; không push remote, không retag `v0.1.0..v0.9.0`; mọi thay đổi phạm vi phải ghi VD mới.
+> **Nguồn:** `agent/archive/reports/BAN-GIAO-A0-2026-12-18.md` + tham vấn agy planner (lịch sử) `conversation_id=9b7a7287-985a-46ad-ad45-75701a265bc4`. Quyết định chốt tại `VD-937`; không push remote, không retag `v0.1.0..v0.9.0`; mọi thay đổi phạm vi phải ghi VD mới.
 
 ### Hiện trạng đã xác minh (`ec0e4f7e`, 2026-12-18 06:35 JST)
 - `v0.9.0` là tag annotated local `eadc5d42` → commit `f9eaeac1`; `origin/main` cũ hơn `main` 88 commit; chưa push.

@@ -178,7 +178,7 @@ Chi tiết và cách xử lý: [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-le
 
 1. **Tài liệu ưu tiên tiếng Việt, giữ 5 ngữ** — tiếng Việt là ngôn ngữ gốc/chuẩn (`README.md`, `docs/README.md`, `docs/vi/`), toàn bộ hướng dẫn Việt được gom vào `docs/vi/`; bộ lõi tiếng Anh ở `docs/en/` (`README.en.md`), tiếng Nhật/Trung/Hàn vẫn duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`; tài liệu lịch sử chuyển vào `docs/archive/`.
 2. **Website mặc định tiếng Việt, giữ 5 ngữ** — `/` phục vụ tiếng Việt, `/en/`, `/ja/`, `/zh/`, `/ko/` phục vụ bản dịch; thứ tự đoán ngôn ngữ giữ nguyên (cookie > IP > trình duyệt), mặc định cuối `vi`; deploy kiểm magic wasm nhị phân `0061736d` + HTTP 200.
-3. **Tối ưu kiến trúc web** — bỏ pipeline Markdown runtime trùng lặp (`lib/markdown.vis`, `lib/content.vis`, `static/content/<lang>/guide/*.md`, `markdown-smoke.vis`); nội dung trang nằm trực tiếp trong HTML tĩnh 5 ngữ, SSR chỉ chèn code bài học + JSON-LD + i18n.
+3. **Tài liệu web một nguồn** — nội dung guide là Markdown `docs/<lang>/guide/*.md` (dùng chung GitHub + web); server render động qua `lib/{content,markdown,ssr}.vis` và shell `static/templates/guide.html`; đã xoá 15 tệp HTML nội dung tĩnh trùng lặp, giữ HTML cho trang chủ/playground/mini-game/reference; manifest ngôn ngữ `i18n/languages.json`, fallback `vi` khi thiếu bản dịch.
 4. **Không đổi API/ABI/format** — giữ nguyên `API-STD 461/29`, `API-CODES 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `Value` 32B; không có `vis migrate`.
 
 ## 5. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
