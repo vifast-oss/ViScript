@@ -1,0 +1,154 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lib/content.vis - ánh xạ route web -> Markdown trong `docs/<lang>/guide/`.
+#
+# Nguồn duy nhất của nội dung guide là Markdown trong `docs/` (dùng chung với
+# GitHub). Server đọc và render động khi có request; không còn HTML nội dung
+# tĩnh trùng lặp. Thiếu bản dịch thì fallback về ngôn ngữ mặc định (`vi`).
+
+use std: fs, list, map, path, str
+from ./i18n use ngon_ngu_trang
+from ./util use la_tap_tin
+
+fn slug_hop_le(slug: str) -> bool:
+    slug != "" and not slug.contains("/") and not slug.contains("\\") and not slug.contains("..") and not slug.contains("\0")
+
+# Tách URL path -> (lang, slug) nếu là route guide; ngược lại ("", "").
+pub fn phan_tich_duong(p: str, langs: list[str], mac_dinh: str) -> (str, str):
+    let lang = ngon_ngu_trang(p, langs, mac_dinh)
+    var rel = p
+    if lang != mac_dinh:
+        let tien_to = "/" + lang
+        if p == tien_to or p == tien_to + "/":
+            return ("", "")
+        if p.starts_with(tien_to + "/"):
+            rel = str.slice(p, tien_to.len(), p.len())
+    if not rel.starts_with("/guide/"):
+        return ("", "")
+    var slug = str.slice(rel, 7, rel.len())
+    if slug.ends_with(".html"):
+        slug = str.slice(slug, 0, slug.len() - 5)
+    if not slug_hop_le(slug):
+        return ("", "")
+    (lang, slug)
+
+pub fn duong_md(docs_dir: str, lang: str, slug: str) -> str:
+    if lang == "" or not slug_hop_le(slug):
+        ""
+    else:
+        path.join(docs_dir, lang + "/guide/" + slug + ".md")
+
+# Ngôn ngữ thực sự dùng cho trang: bản dịch nếu tồn tại, nếu không thì bản mặc định.
+pub fn chon_nguon(docs_dir: str, lang: str, slug: str, mac_dinh: str) -> str:
+    if lang != "" and slug_hop_le(slug) and la_tap_tin(duong_md(docs_dir, lang, slug)):
+        return lang
+    if mac_dinh != "" and slug_hop_le(slug) and la_tap_tin(duong_md(docs_dir, mac_dinh, slug)):
+        return mac_dinh
+    ""
+
+pub fn la_huong_dan(docs_dir: str, p: str, langs: list[str], mac_dinh: str) -> bool:
+    let (lang, slug) = phan_tich_duong(p, langs, mac_dinh)
+    if lang == "":
+        return false
+    chon_nguon(docs_dir, lang, slug, mac_dinh) != ""
+
+pub fn co_huong_dan_lang(docs_dir: str, lang: str, p: str, langs: list[str], mac_dinh: str) -> bool:
+    let (_, slug) = phan_tich_duong(p, langs, mac_dinh)
+    if slug == "":
+        return false
+    la_tap_tin(duong_md(docs_dir, lang, slug))
+
+pub fn doc_nguon(docs_dir: str, lang: str, slug: str, mac_dinh: str) -> Result[str, Error]:
+    let nguon = chon_nguon(docs_dir, lang, slug, mac_dinh)
+    if nguon == "":
+        fs.read(duong_md(docs_dir, mac_dinh, slug))
+    else:
+        fs.read(duong_md(docs_dir, nguon, slug))
+
+fn tach_duoi(u: str) -> (str, str):
+    var vi_tri = -1
+    for c in ["?", "#"]:
+        let p = str.find(u, c)
+        match p:
+            Some(i):
+                if vi_tri < 0 or i < vi_tri:
+                    vi_tri = i
+            None: ()
+    if vi_tri < 0:
+        (u, "")
+    else:
+        (str.slice(u, 0, vi_tri), str.slice(u, vi_tri, u.len()))
+
+fn la_lien_external(u: str) -> bool:
+    if u == "" or u.starts_with("#") or u.starts_with("/") or u.starts_with("//"):
+        return true
+    for p in ["http://", "https://", "mailto:", "data:", "javascript:"]:
+        if u.starts_with(p):
+            return true
+    false
+
+# Đổi URL tương đối trong Markdown thành route web (nếu là guide) hoặc link GitHub
+# (tài liệu/tệp kho khác) để bản render trên web không gãy liên kết.
+pub fn sua_lien(goc: str, docs_dir: str, source_rel: str, langs: list[str], mac_dinh: str) -> str:
+    if la_lien_external(goc):
+        return goc
+    let (raw, duoi) = tach_duoi(goc)
+    if raw == "":
+        return goc
+    let thu_muc = path.dirname(source_rel)
+    let dich = path.normalize(path.join(thu_muc, raw))
+    var github_path = ""
+    if dich.starts_with("../"):
+        github_path = path.normalize(str.slice(dich, 3, dich.len()))
+    else:
+        let parts = str.split(dich, "/")
+        if parts.len() == 3 and parts[1] == "guide" and parts[2].ends_with(".md") and langs.contains(parts[0]):
+            let slug = str.slice(parts[2], 0, parts[2].len() - 3)
+            let route = if parts[0] == mac_dinh:
+                "/guide/" + slug
+            else:
+                "/" + parts[0] + "/guide/" + slug
+            return route + duoi
+        github_path = "docs/" + dich
+    let la_thu_muc = raw.ends_with("/") or path.ext(github_path) == ""
+    if raw.ends_with("/") and not github_path.ends_with("/"):
+        github_path = github_path + "/"
+    let loai = if la_thu_muc:
+        "tree"
+    else:
+        "blob"
+    "https://github.com/vifast-oss/ViScript/" + loai + "/main/" + github_path + duoi
+
+# Quét các href="..." trong HTML đã render và viết lại URL nội bộ.
+pub fn sua_lien_ket(html: str, docs_dir: str, source_rel: str, langs: list[str], mac_dinh: str) -> str:
+    let can = "href=\""
+    var out = ""
+    var i = 0
+    while i < html.len():
+        match str.find(str.slice(html, i, html.len()), can):
+            None:
+                out = out + str.slice(html, i, html.len())
+                i = html.len()
+            Some(off):
+                let v = i + off
+                out = out + str.slice(html, i, v + can.len())
+                let bat_dau = v + can.len()
+                match str.find(str.slice(html, bat_dau, html.len()), "\""):
+                    None:
+                        out = out + str.slice(html, bat_dau, html.len())
+                        i = html.len()
+                    Some(rel):
+                        let ket_thuc = bat_dau + rel
+                        let goc = str.slice(html, bat_dau, ket_thuc)
+                        out = out + sua_lien(goc, docs_dir, source_rel, langs, mac_dinh) + "\""
+                        i = ket_thuc + 1
+    out
+
+test fn phan_tich_duong_va_sua_lien():
+    let langs = ["vi", "en"]
+    assert phan_tich_duong("/guide/tour", langs, "vi") == ("vi", "tour")
+    assert phan_tich_duong("/en/guide/tour.html", langs, "vi") == ("en", "tour")
+    assert phan_tich_duong("/en/playground", langs, "vi") == ("", "")
+    assert_eq(sua_lien("../../en/guide/getting-started.md", "docs", "vi/guide/getting-started.md", langs, "vi"), "/en/guide/getting-started")
+    assert_eq(sua_lien("../cli.md", "docs", "vi/guide/getting-started.md", langs, "vi"), "https://github.com/vifast-oss/ViScript/blob/main/docs/vi/cli.md")
+    assert_eq(sua_lien("../../../web/server/static/content/examples/", "docs", "vi/guide/getting-started.md", langs, "vi"), "https://github.com/vifast-oss/ViScript/tree/main/web/server/static/content/examples/")
+    assert_eq(sua_lien("https://example.com/x", "docs", "vi/guide/getting-started.md", langs, "vi"), "https://example.com/x")

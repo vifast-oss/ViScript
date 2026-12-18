@@ -7,6 +7,7 @@
 #   vis           binary release của repo này
 #   server/       web/server (main.vis + lib/*.vis + i18n/*.json)
 #   dist/         web/dist (đã qua vis-web-build)
+#   docs/         Markdown guide docs/<lang>/guide/*.md (render động)
 #   Dockerfile, .dockerignore
 # docker-compose.yml ở remote dùng ${VIS_BUILD_DIR} trong .env để chọn build-<ts>.
 #
@@ -52,6 +53,7 @@ test -f "$DIST/SHA256SUMS" || { echo "thiếu $DIST/SHA256SUMS - chạy bin/vis-
 test -x "$VIS_BIN" || { echo "thiếu binary $VIS_BIN - chạy cargo build --release -p vis-cli (hoặc thêm --build)" >&2; exit 3; }
 test -f "$ROOT/web/server/main.vis" || { echo "thiếu web/server/main.vis" >&2; exit 3; }
 test -d "$ROOT/web/server/lib" || { echo "thiếu web/server/lib" >&2; exit 3; }
+test -d "$ROOT/docs/vi/guide" || { echo "thiếu docs/vi/guide (nguồn Markdown)" >&2; exit 3; }
 for f in Dockerfile docker-compose.yml .dockerignore; do
   test -f "$DEPLOY_SRC/$f" || { echo "thiếu $DEPLOY_SRC/$f" >&2; exit 3; }
 done
@@ -66,6 +68,7 @@ echo "# dist:     $DIST"
 run "ssh $SSH_TARGET \"install -d -m 0755 $REMOTE_DIR && install -d -m 0755 $REMOTE_DIR/$BUILD_DIR\""
 run "rsync -az \"$DIST/\" \"$SSH_TARGET:$REMOTE_DIR/$BUILD_DIR/dist/\""
 run "rsync -az --exclude static/ \"$ROOT/web/server/\" \"$SSH_TARGET:$REMOTE_DIR/$BUILD_DIR/server/\""
+run "rsync -az \"$ROOT/docs/\" \"$SSH_TARGET:$REMOTE_DIR/$BUILD_DIR/docs/\""
 run "rsync -az \"$VIS_BIN\" \"$SSH_TARGET:$REMOTE_DIR/$BUILD_DIR/vis\""
 run "rsync -az \"$DEPLOY_SRC/Dockerfile\" \"$DEPLOY_SRC/.dockerignore\" \"$SSH_TARGET:$REMOTE_DIR/$BUILD_DIR/\""
 run "rsync -az \"$DEPLOY_SRC/docker-compose.yml\" \"$SSH_TARGET:$REMOTE_DIR/docker-compose.yml\""

@@ -348,7 +348,7 @@ vis test --json --fail-fast --jobs 4
 
 위 블록은 `sh`(Linux/macOS/Git Bash) 기준입니다. PowerShell에서는 `$ErrorActionPreference = "Stop"`을 설정한 뒤 동일한 세 개의 `vis` 명령을 실행하십시오.
 
-GitHub Actions에서는 `install.sh`/`install.ps1`로 `vis`를 설치한 뒤(설치 방법은 [`../getting-started.md`](getting-started.md) 참조) 위 세 명령을 그대로 실행하면 됩니다. CI 머신에 `cargo`가 설치되어 있을 필요는 없습니다.
+GitHub Actions에서는 `install.sh`/`install.ps1`로 `vis`를 설치한 뒤(설치 방법은 [`../getting-started.md`](guide/getting-started.md) 참조) 위 세 명령을 그대로 실행하면 됩니다. CI 머신에 `cargo`가 설치되어 있을 필요는 없습니다.
 
 ## 13. 빠른 참조
 

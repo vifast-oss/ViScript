@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Getting Started with ViScript
 
-[Tiếng Việt](../vi/getting-started.md) · **English** · [日本語](../ja/getting-started.md) · [简体中文](../zh/getting-started.md) · [한국어](../ko/getting-started.md)
+[Tiếng Việt](../../vi/guide/getting-started.md) · **English** · [日本語](../../ja/guide/getting-started.md) · [简体中文](../../zh/guide/getting-started.md) · [한국어](../../ko/guide/getting-started.md)
 
 ## 1. Purpose and Scope
 
@@ -137,21 +137,21 @@ Note: when `fn main() -> int` returns `3`, the process still exits with code `0`
 - **JSON inside `"..."` strings:** the `{` character starts interpolation and `:` may be interpreted as a format specifier; an expression such as `"{\"a\":1}"` may produce `VS0412`. Prefer a raw string `r"""{"a":1}"""` or brace escaping `"{{\"a\":1}}"`.
 - **Floating-point comparison (`float`):** `0.1 + 0.2 == 0.3` evaluates to `false`; compare within a tolerance (for example, `math.abs(a - b) < 1e-6`). `NaN == NaN` also evaluates to `false`.
 - **Integer overflow (`int`):** `vis check` may still succeed; at runtime, overflow produces trap `VS0507` (exit `101`). Bounds should be checked before arithmetic.
-- **No union type of the form `int | str`:** use an `enum`/`dyn Trait` or separate functions (see [`han-che-ngon-ngu.md`](../vi/han-che-ngon-ngu.md)).
+- **No union type of the form `int | str`:** use an `enum`/`dyn Trait` or separate functions (see [`han-che-ngon-ngu.md`](../../vi/han-che-ngon-ngu.md)).
 - **Iteration scope of `for`:** iteration is supported for `list`/`set`/`map`/`str`/`range`/`stream` (and tuples). The form `for i in n` reports `VS0412`; use `for i in 0..n:`.
 - **macOS:** see the note in Sections 3.1/3.2.
 
 ## 8. Further Reference
 
-- Runnable examples: [`web/server/static/content/examples/`](../../web/server/static/content/examples/) (task-oriented index: [`README.md`](../../web/server/static/content/examples/README.md)).
-- Standard library overview: [Standard library overview](stdlib-overview.md).
-- CLI reference: [`docs/cli.md`](cli.md).
-- Error handling: [`docs/xu-ly-loi.md`](../vi/xu-ly-loi.md).
-- JSON handling: [`docs/xu-ly-json.md`](../vi/xu-ly-json.md).
-- File and path handling: [`docs/xu-ly-tep.md`](../vi/xu-ly-tep.md).
-- Learning path by level: [`docs/xu-ly-lo-trinh.md`](../vi/xu-ly-lo-trinh.md).
-- End-to-end sample project (CSV-to-JSON CLI): [`docs/xu-ly-du-an-mau.md`](../vi/xu-ly-du-an-mau.md).
-- Common error lookup: [`docs/xu-ly-loi-thuong-gap.md`](../vi/xu-ly-loi-thuong-gap.md).
-- Cheat sheet: [`docs/xu-ly-cheat-sheet.md`](../vi/xu-ly-cheat-sheet.md).
+- Runnable examples: [`web/server/static/content/examples/`](../../../web/server/static/content/examples/) (task-oriented index: [`README.md`](../../../web/server/static/content/examples/README.md)).
+- Standard library overview: [Standard library overview](../stdlib-overview.md).
+- CLI reference: [`docs/cli.md`](../cli.md).
+- Error handling: [`docs/xu-ly-loi.md`](../../vi/xu-ly-loi.md).
+- JSON handling: [`docs/xu-ly-json.md`](../../vi/xu-ly-json.md).
+- File and path handling: [`docs/xu-ly-tep.md`](../../vi/xu-ly-tep.md).
+- Learning path by level: [`docs/xu-ly-lo-trinh.md`](../../vi/xu-ly-lo-trinh.md).
+- End-to-end sample project (CSV-to-JSON CLI): [`docs/xu-ly-du-an-mau.md`](../../vi/xu-ly-du-an-mau.md).
+- Common error lookup: [`docs/xu-ly-loi-thuong-gap.md`](../../vi/xu-ly-loi-thuong-gap.md).
+- Cheat sheet: [`docs/xu-ly-cheat-sheet.md`](../../vi/xu-ly-cheat-sheet.md).
 
-Additional topical guides (HTTP, SQLite, regex, async, security, migration from Python/JS/Rust, and others) are listed in the documentation index [`docs/README.md`](README.md).
+Additional topical guides (HTTP, SQLite, regex, async, security, migration from Python/JS/Rust, and others) are listed in the documentation index [`docs/README.md`](../README.md).

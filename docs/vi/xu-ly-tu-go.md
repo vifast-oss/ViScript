@@ -221,7 +221,7 @@ Trong quá trình chuyển đổi, nên ưu tiên các thay đổi nhỏ, có th
 
 ## Tham chiếu
 
-- [Bắt đầu nhanh](getting-started.md)
+- [Bắt đầu nhanh](guide/getting-started.md)
 - [Kiểu dữ liệu và match](xu-ly-kieu-va-match.md)
 - [Trait và đa hình](xu-ly-trait.md)
 - [Xử lý lỗi](xu-ly-loi.md)

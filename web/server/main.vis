@@ -3,34 +3,41 @@
 #
 # Kiến trúc tách tệp:
 #   lib/db.vis        mở SQLite, PRAGMA, bảng/index
-#   lib/i18n.vis      nạp bảng ngôn ngữ build sinh + ánh xạ path -> ngữ
+#   lib/i18n.vis      nạp bảng ngôn ngữ + manifest ngôn ngữ, ánh xạ path -> ngữ
+#   lib/content.vis   route guide -> Markdown docs/<lang>/guide/*.md + viết lại liên kết
+#   lib/markdown.vis  renderer Markdown an toàn cho nội dung guide
 #   lib/headers.vis   header bảo mật dùng chung
 #   lib/util.vis      tiện ích chuỗi/header/form/MIME/đường dẫn
 #   lib/tracking.vis  đoán ngôn ngữ, lọc bot, hash khách, ghi hits
 #   lib/auth.vis      phiên HMAC, rate-limit, trang /login
 #   lib/admin.vis     dashboard /admin + CSV
-#   lib/ssr.vis       render HTML động: chèn code tour + JSON-LD, cache
+#   lib/ssr.vis       render HTML động: guide từ Markdown + chèn code/JSON-LD, cache
 #
 # Biến môi trường: DATA_DIR (mặc định ./data), ADMIN_PASSWORD, STATS_SALT,
 # ADMIN_SESSION_HOURS (mặc định 12), PORT (mặc định 8090),
 # BIND_HOST (mặc định 127.0.0.1; đặt 0.0.0.0 cho LAN/container),
-# STATIC_DIR (mặc định ./web/dist), SITE_HOST (mặc định viscript.vifast.org).
+# STATIC_DIR (mặc định ./web/dist), DOCS_DIR (mặc định ./docs; nguồn Markdown guide),
+# SITE_HOST (mặc định viscript.vifast.org).
 # Chạy: ./vis run --no-strict-caps web/server/main.vis
 
 use std: bytes, crypto, env, fs, http, io, list, map, sqlite, str, time, url
 from ./lib/db use mo
-from ./lib/i18n use tai_i18n
+from ./lib/i18n use tai_i18n, tai_ngon_ngu
+from ./lib/content use co_huong_dan_lang, la_huong_dan
 from ./lib/headers use bao_mat
 from ./lib/util use admin_trang_thai, chuan_hoa_duong, client_ip, co_the_chuyen_ngon_ngu, cookie_gia_tri, duong_dich, hdr, kieu_noi_dung, la_nhi_phan, la_tap_tin, la_thu_muc, next_an_toan, phan_tich_form
 from ./lib/tracking use doan_ngon_ngu, ghi_luot
 from ./lib/auth use PORTAL_CSS, cookie_phien, ghi_lan_login, gioi_han_login, phien_hop_le, trang_login
 from ./lib/admin use csv_export, csv_stats, trang_admin
-from ./lib/ssr use render_trang, tai_ma
+from ./lib/ssr use render_huong_dan, render_trang, tai_ma
 
 fn main():
     let site = env.get_or("SITE_HOST", "viscript.vifast.org")
     let data_dir = env.get_or("DATA_DIR", "./data")
     let static_dir = env.get_or("STATIC_DIR", "./web/dist")
+    var docs_dir = env.get_or("DOCS_DIR", "./docs")
+    if not la_thu_muc(docs_dir) and la_thu_muc(static_dir + "/docs"):
+        docs_dir = static_dir + "/docs"
     let salt_env = env.get_or("STATS_SALT", "viscript-web-salt-dev-doi-trong-production")
     let password = env.get_or("ADMIN_PASSWORD", "")
     let port = str.parse_int_or(env.get_or("PORT", "8090"), 8090)
@@ -42,13 +49,26 @@ fn main():
     # SSR: nạp code 23 bài một lần; cache HTML đã render theo URL (container restart khi deploy).
     let (ma_ssr, ids_ssr) = tai_ma(static_dir)
     let i18n_ssr = tai_i18n(static_dir)
+    let (langs_ssr, mac_dinh_ssr, meta_ssr) = tai_ngon_ngu(static_dir)
     var ssr_cache: map[str, str] = {}
-    io.eprintln("viscript-web: SSR " + str(ids_ssr.len()) + " bài, " + str(ma_ssr.len()) + " biến thể code")
+    io.eprintln("viscript-web: SSR " + str(ids_ssr.len()) + " bài, " + str(ma_ssr.len()) + " biến thể code, " + str(langs_ssr.len()) + " ngôn ngữ, docs " + docs_dir)
 
     let phuc_vu_tinh = fn(req_path: str):
         let p = req_path
         if p.contains(".."):
             return http.resp(404, {"Content-Type": "text/plain; charset=utf-8"}, "không thấy")
+        # Trang guide động: đọc Markdown từ docs/ rồi render qua shell chung.
+        if la_huong_dan(docs_dir, p, langs_ssr, mac_dinh_ssr):
+            match map.get(ssr_cache, p):
+                Some(html):
+                    return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
+                None:
+                    match render_huong_dan(static_dir, docs_dir, p, ma_ssr, ids_ssr, i18n_ssr, langs_ssr, mac_dinh_ssr, meta_ssr):
+                        Ok(html):
+                            ssr_cache = map.insert(ssr_cache, p, html)
+                            return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
+                        Err(e):
+                            return http.resp(500, {"Content-Type": "text/plain; charset=utf-8"}, "lỗi render guide: " + e.message)
         var duong: str = static_dir + p
         if p.ends_with("/"):
             duong = duong + "index.html"
@@ -83,7 +103,7 @@ fn main():
                 Some(html):
                     return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
                 None:
-                    match render_trang(duong, p, ma_ssr, ids_ssr, i18n_ssr):
+                    match render_trang(duong, p, ma_ssr, ids_ssr, i18n_ssr, langs_ssr, mac_dinh_ssr):
                         Ok(html):
                             ssr_cache = map.insert(ssr_cache, p, html)
                             return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
@@ -150,7 +170,7 @@ fn main():
             ghi_luot(db, site, salt_env, tz_gio, hs, 200, "beacon", duong_beacon)
             dap = http.resp(204, {}, "")
         elif m == "GET":
-            let chuan = chuan_hoa_duong(p)
+            let chuan = chuan_hoa_duong(p, langs_ssr)
             if chuan != p:
                 var dich = chuan
                 if q.len() > 0:
@@ -160,9 +180,9 @@ fn main():
                 # Đoán ngôn ngữ mặc định (IP > trình duyệt > vi): chỉ chuyển khi trang đích tồn tại
                 # và người dùng chưa chốt lựa chọn bằng cookie vis-lang.
                 let lang = doan_ngon_ngu(hs)
-                let can_chuyen = lang != "vi" and cookie_gia_tri(hdr(hs, "cookie"), "vis-lang") == ""
+                let can_chuyen = lang != mac_dinh_ssr and cookie_gia_tri(hdr(hs, "cookie"), "vis-lang") == ""
                 let khac_prefix = not p.starts_with("/" + lang + "/")
-                if can_chuyen and khac_prefix and co_the_chuyen_ngon_ngu(static_dir, lang, p):
+                if can_chuyen and khac_prefix and (co_the_chuyen_ngon_ngu(static_dir, lang, p) or co_huong_dan_lang(docs_dir, lang, p, langs_ssr, mac_dinh_ssr)):
                     dap = http.resp(302, {"Location": duong_dich(lang, p)}, "")
                 else:
                     dap = phuc_vu_tinh(p)
@@ -173,7 +193,7 @@ fn main():
         if p == "/api/track":
             ()
         else:
-            let da_ghi = ghi_luot(db, site, salt_env, tz_gio, hs, st, "server", chuan_hoa_duong(p))
+            let da_ghi = ghi_luot(db, site, salt_env, tz_gio, hs, st, "server", chuan_hoa_duong(p, langs_ssr))
             ()
         let hs0 = map.get_or(dap, "headers", {})
         map.insert(dap, "headers", bao_mat(hs0))

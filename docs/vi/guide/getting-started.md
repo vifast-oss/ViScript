@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Hướng dẫn khởi đầu ViScript
 
-**Tiếng Việt** · [English](../en/getting-started.md) · [日本語](../ja/getting-started.md) · [简体中文](../zh/getting-started.md) · [한국어](../ko/getting-started.md)
+**Tiếng Việt** · [English](../../en/guide/getting-started.md) · [日本語](../../ja/guide/getting-started.md) · [简体中文](../../zh/guide/getting-started.md) · [한국어](../../ko/guide/getting-started.md)
 
 ## 1. Mục tiêu và phạm vi
 
@@ -134,21 +134,21 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 - **JSON trong chuỗi `"..."`:** ký tự `{` mở nội suy và `:` có thể bị hiểu là format spec; biểu thức `"{\"a\":1}"` có thể phát sinh `VS0412`. Khuyến nghị dùng chuỗi thô `r"""{"a":1}"""` hoặc escape ngoặc `"{{\"a\":1}}"`.
 - **So sánh số thực `float`:** `0.1 + 0.2 == 0.3` cho kết quả `false`; nên so sánh theo sai số (`math.abs(a - b) < 1e-6`). `NaN == NaN` cũng cho `false`.
 - **Tràn số nguyên `int`:** `vis check` có thể vẫn thành công; khi thực thi, tràn phát sinh trap `VS0507` (exit `101`). Cần kiểm tra biên trước phép tính.
-- **Không có union type kiểu `int | str`:** dùng `enum`/`dyn Trait` hoặc tách hàm (xem [`han-che-ngon-ngu.md`](han-che-ngon-ngu.md)).
+- **Không có union type kiểu `int | str`:** dùng `enum`/`dyn Trait` hoặc tách hàm (xem [`han-che-ngon-ngu.md`](../han-che-ngon-ngu.md)).
 - **Phạm vi duyệt của `for`:** chỉ duyệt `list`/`set`/`map`/`str`/`range`/`stream` (và tuple). Dạng `for i in n` báo `VS0412`; dùng `for i in 0..n:`.
 - **macOS:** xem ghi chú ở mục 3.2/3.1.
 
 ## 8. Tài liệu tham chiếu tiếp theo
 
-- Ví dụ chạy được: [`web/server/static/content/examples/`](../../web/server/static/content/examples/) (mục lục theo tác vụ: [`README.md`](../../web/server/static/content/examples/README.md)).
-- Tổng quan thư viện chuẩn: [`docs/thu-vien-chuan.md`](thu-vien-chuan.md).
-- Tham chiếu lệnh CLI: [`docs/cli.md`](cli.md).
-- Xử lý lỗi: [`docs/xu-ly-loi.md`](xu-ly-loi.md).
-- Xử lý JSON: [`docs/xu-ly-json.md`](xu-ly-json.md).
-- Xử lý tệp và đường dẫn: [`docs/xu-ly-tep.md`](xu-ly-tep.md).
-- Lộ trình học theo cấp độ: [`docs/xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md).
-- Dự án mẫu end-to-end (CLI CSV→JSON): [`docs/xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md).
-- Tra cứu mã lỗi: [`docs/xu-ly-loi-thuong-gap.md`](xu-ly-loi-thuong-gap.md).
-- Cheat sheet: [`docs/xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
+- Ví dụ chạy được: [`web/server/static/content/examples/`](../../../web/server/static/content/examples/) (mục lục theo tác vụ: [`README.md`](../../../web/server/static/content/examples/README.md)).
+- Tổng quan thư viện chuẩn: [`docs/thu-vien-chuan.md`](../thu-vien-chuan.md).
+- Tham chiếu lệnh CLI: [`docs/cli.md`](../cli.md).
+- Xử lý lỗi: [`docs/xu-ly-loi.md`](../xu-ly-loi.md).
+- Xử lý JSON: [`docs/xu-ly-json.md`](../xu-ly-json.md).
+- Xử lý tệp và đường dẫn: [`docs/xu-ly-tep.md`](../xu-ly-tep.md).
+- Lộ trình học theo cấp độ: [`docs/xu-ly-lo-trinh.md`](../xu-ly-lo-trinh.md).
+- Dự án mẫu end-to-end (CLI CSV→JSON): [`docs/xu-ly-du-an-mau.md`](../xu-ly-du-an-mau.md).
+- Tra cứu mã lỗi: [`docs/xu-ly-loi-thuong-gap.md`](../xu-ly-loi-thuong-gap.md).
+- Cheat sheet: [`docs/xu-ly-cheat-sheet.md`](../xu-ly-cheat-sheet.md).
 
-Các hướng dẫn chuyên đề khác (HTTP, SQLite, regex, async, bảo mật, chuyển ngữ từ Python/JS/Rust, v.v.) được liệt kê tại mục lục [`docs/README.md`](../README.md).
+Các hướng dẫn chuyên đề khác (HTTP, SQLite, regex, async, bảo mật, chuyển ngữ từ Python/JS/Rust, v.v.) được liệt kê tại mục lục [`docs/README.md`](../../README.md).

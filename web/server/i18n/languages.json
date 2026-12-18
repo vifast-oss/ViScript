@@ -1,0 +1,120 @@
+{
+  "default": "vi",
+  "languages": [
+    {
+      "code": "vi",
+      "htmlLang": "vi",
+      "hreflang": "vi",
+      "ogLocale": "vi_VN",
+      "name": "Tiếng Việt",
+      "short": "VI",
+      "flag": "🇻🇳",
+      "skip": "Bỏ qua điều hướng, tới nội dung",
+      "brandAria": "ViScript, về trang chủ",
+      "navAria": "Điều hướng chính",
+      "languageAria": "Ngôn ngữ",
+      "siteSuffix": "ViScript trên web",
+      "nav": {
+        "home": "Trang chủ",
+        "playground": "Chạy code",
+        "tour": "Học từng bài",
+        "gettingStarted": "Bắt đầu nhanh",
+        "commonErrors": "Lỗi thường gặp",
+        "miniGame": "Trò chơi",
+        "reference": "Tra cứu"
+      }
+    },
+    {
+      "code": "en",
+      "htmlLang": "en",
+      "hreflang": "en",
+      "ogLocale": "en_US",
+      "name": "English",
+      "short": "EN",
+      "flag": "🇬🇧",
+      "skip": "Skip navigation, go to content",
+      "brandAria": "ViScript, home",
+      "navAria": "Main navigation",
+      "languageAria": "Language",
+      "siteSuffix": "ViScript on the web",
+      "nav": {
+        "home": "Home",
+        "playground": "Run code",
+        "tour": "Learn the tour",
+        "gettingStarted": "Getting started",
+        "commonErrors": "Common errors",
+        "miniGame": "Games",
+        "reference": "Reference"
+      }
+    },
+    {
+      "code": "ja",
+      "htmlLang": "ja",
+      "hreflang": "ja",
+      "ogLocale": "ja_JP",
+      "name": "日本語",
+      "short": "JA",
+      "flag": "🇯🇵",
+      "skip": "ナビゲーションをスキップして本文へ",
+      "brandAria": "ViScript、ホーム",
+      "navAria": "メインナビゲーション",
+      "languageAria": "言語",
+      "siteSuffix": "Web 版 ViScript",
+      "nav": {
+        "home": "ホーム",
+        "playground": "コードを実行",
+        "tour": "ツアーで学ぶ",
+        "gettingStarted": "はじめに",
+        "commonErrors": "よくあるエラー",
+        "miniGame": "ゲーム",
+        "reference": "リファレンス"
+      }
+    },
+    {
+      "code": "zh",
+      "htmlLang": "zh-Hans",
+      "hreflang": "zh-Hans",
+      "ogLocale": "zh_CN",
+      "name": "简体中文",
+      "short": "中文",
+      "flag": "🇨🇳",
+      "skip": "跳过导航，直达内容",
+      "brandAria": "ViScript，主页",
+      "navAria": "主导航",
+      "languageAria": "语言",
+      "siteSuffix": "网页版 ViScript",
+      "nav": {
+        "home": "首页",
+        "playground": "运行代码",
+        "tour": "学习导览",
+        "gettingStarted": "快速入门",
+        "commonErrors": "常见错误",
+        "miniGame": "游戏",
+        "reference": "参考"
+      }
+    },
+    {
+      "code": "ko",
+      "htmlLang": "ko",
+      "hreflang": "ko",
+      "ogLocale": "ko_KR",
+      "name": "한국어",
+      "short": "한국어",
+      "flag": "🇰🇷",
+      "skip": "내비게이션 건너뛰고 본문으로 이동",
+      "brandAria": "ViScript, 홈",
+      "navAria": "주 메뉴",
+      "languageAria": "언어",
+      "siteSuffix": "웹 ViScript",
+      "nav": {
+        "home": "홈",
+        "playground": "코드 실행",
+        "tour": "투어 학습",
+        "gettingStarted": "시작하기",
+        "commonErrors": "자주 발생하는 오류",
+        "miniGame": "게임",
+        "reference": "참조"
+      }
+    }
+  ]
+}

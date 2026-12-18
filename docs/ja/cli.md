@@ -300,7 +300,7 @@ vis test --json --fail-fast --jobs 4
 
 上記は `sh`（Linux/macOS/Git Bash）向けの例である。PowerShell では `$ErrorActionPreference = "Stop"` を設定したうえで、同等の3つの `vis` コマンドを実行する。
 
-GitHub Actions では `install.sh`/`install.ps1`（[`getting-started.md`](getting-started.md) 参照）でインストールした後、上記と同じ3コマンドを実行すればよい。CI マシンに `cargo` は不要である。
+GitHub Actions では `install.sh`/`install.ps1`（[`getting-started.md`](guide/getting-started.md) 参照）でインストールした後、上記と同じ3コマンドを実行すればよい。CI マシンに `cargo` は不要である。
 
 ## 12. クイックリファレンス
 

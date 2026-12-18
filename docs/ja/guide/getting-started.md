@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript 入門ガイド
 
-[Tiếng Việt](../vi/getting-started.md) · [English](../en/getting-started.md) · **日本語** · [简体中文](../zh/getting-started.md) · [한국어](../ko/getting-started.md)
+[Tiếng Việt](../../vi/guide/getting-started.md) · [English](../../en/guide/getting-started.md) · **日本語** · [简体中文](../../zh/guide/getting-started.md) · [한국어](../../ko/guide/getting-started.md)
 
 ## 1. 目的と適用範囲
 
@@ -137,21 +137,21 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 - **`"..."` 文字列内の JSON:** `{` は補間の開始として扱われ、`:` は書式指定子として解釈される場合がある。そのため、`"{\"a\":1}"` のような式は `VS0412` を生じ得る。生文字列 `r"""{"a":1}"""`、または波括弧のエスケープ `"{{\"a\":1}}"` を用いることが推奨される。
 - **浮動小数点数 `float` の比較:** `0.1 + 0.2 == 0.3` は `false` と評価される。許容誤差を用いた比較（例: `math.abs(a - b) < 1e-6`）を行うべきである。`NaN == NaN` も `false` となる。
 - **整数 `int` のオーバーフロー:** `vis check` は成功する場合があるが、実行時にはオーバーフローが trap `VS0507`（終了コード `101`）を発生させる。演算前に境界を確認する必要がある。
-- **`int | str` のようなユニオン型は存在しない:** `enum`/`dyn Trait` を用いるか、関数を分離する（[`han-che-ngon-ngu.md`](../vi/han-che-ngon-ngu.md) を参照）。
+- **`int | str` のようなユニオン型は存在しない:** `enum`/`dyn Trait` を用いるか、関数を分離する（[`han-che-ngon-ngu.md`](../../vi/han-che-ngon-ngu.md) を参照）。
 - **`for` の反復対象:** `list`/`set`/`map`/`str`/`range`/`stream`（およびタプル）の反復をサポートする。`for i in n` という形式は `VS0412` を報告するため、`for i in 0..n:` を用いる。
 - **macOS:** 3.1/3.2 節の注記を参照のこと。
 
 ## 8. 参照資料
 
-- 実行可能な例: [`web/server/static/content/examples/`](../../web/server/static/content/examples/)（課題別索引: [`README.md`](../../web/server/static/content/examples/README.md)）。
-- 標準ライブラリ概要: [`docs/thu-vien-chuan.md`](stdlib-overview.md)。
-- CLI リファレンス: [`docs/cli.md`](cli.md)。
-- エラー処理: [`docs/xu-ly-loi.md`](../vi/xu-ly-loi.md)。
-- JSON の取り扱い: [`docs/xu-ly-json.md`](../vi/xu-ly-json.md)。
-- ファイルおよびパスの取り扱い: [`docs/xu-ly-tep.md`](../vi/xu-ly-tep.md)。
-- レベル別学習経路: [`docs/xu-ly-lo-trinh.md`](../vi/xu-ly-lo-trinh.md)。
-- 端から端までのサンプルプロジェクト（CSV→JSON CLI）: [`docs/xu-ly-du-an-mau.md`](../vi/xu-ly-du-an-mau.md)。
-- よくあるエラーの参照: [`docs/xu-ly-loi-thuong-gap.md`](../vi/xu-ly-loi-thuong-gap.md)。
-- チートシート: [`docs/xu-ly-cheat-sheet.md`](../vi/xu-ly-cheat-sheet.md)。
+- 実行可能な例: [`web/server/static/content/examples/`](../../../web/server/static/content/examples/)（課題別索引: [`README.md`](../../../web/server/static/content/examples/README.md)）。
+- 標準ライブラリ概要: [`docs/thu-vien-chuan.md`](../stdlib-overview.md)。
+- CLI リファレンス: [`docs/cli.md`](../cli.md)。
+- エラー処理: [`docs/xu-ly-loi.md`](../../vi/xu-ly-loi.md)。
+- JSON の取り扱い: [`docs/xu-ly-json.md`](../../vi/xu-ly-json.md)。
+- ファイルおよびパスの取り扱い: [`docs/xu-ly-tep.md`](../../vi/xu-ly-tep.md)。
+- レベル別学習経路: [`docs/xu-ly-lo-trinh.md`](../../vi/xu-ly-lo-trinh.md)。
+- 端から端までのサンプルプロジェクト（CSV→JSON CLI）: [`docs/xu-ly-du-an-mau.md`](../../vi/xu-ly-du-an-mau.md)。
+- よくあるエラーの参照: [`docs/xu-ly-loi-thuong-gap.md`](../../vi/xu-ly-loi-thuong-gap.md)。
+- チートシート: [`docs/xu-ly-cheat-sheet.md`](../../vi/xu-ly-cheat-sheet.md)。
 
-その他のトピック別ガイド（HTTP、SQLite、regex、async、セキュリティ、Python/JS/Rust からの移行など）は、ドキュメント索引 [`docs/README.md`](README.md) に列挙されている。
+その他のトピック別ガイド（HTTP、SQLite、regex、async、セキュリティ、Python/JS/Rust からの移行など）は、ドキュメント索引 [`docs/README.md`](../README.md) に列挙されている。

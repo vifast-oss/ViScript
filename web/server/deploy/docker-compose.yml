@@ -22,6 +22,7 @@ services:
       BIND_HOST: "0.0.0.0"
       PORT: "8080"
       STATIC_DIR: "/app/web/dist"
+      DOCS_DIR: "/app/docs"
       DATA_DIR: "/app/data"
       SITE_HOST: "${SITE_HOST:-viscript.vifast.org}"
       STATS_SALT: "${STATS_SALT:-}"

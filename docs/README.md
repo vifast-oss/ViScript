@@ -14,7 +14,9 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`getting-started.md`](vi/getting-started.md) | Hướng dẫn khởi đầu: cài đặt, chạy chương trình đầu tiên, quy ước CLI. |
+| [`getting-started.md`](vi/guide/getting-started.md) | Hướng dẫn khởi đầu: cài đặt, chạy chương trình đầu tiên, quy ước CLI (nguồn web `/guide/getting-started`). |
+| [`tour.md`](vi/guide/tour.md) | Lộ trình 23 bài chạy được ngay (nguồn web `/guide/tour`). |
+| [`common-errors.md`](vi/guide/common-errors.md) | Lỗi thường gặp & mã thoát (nguồn web `/guide/common-errors`). |
 | [`cli.md`](vi/cli.md) | Sổ tay CLI: lệnh, cờ, mã thoát, mẫu sử dụng trong CI. |
 | [`faq.md`](vi/faq.md) | Câu hỏi thường gặp: `size`/`kib`, `float`, `//`/`%`, chỉ mục chuỗi, `check` và trap runtime, `main -> Result`, đa ngữ. |
 | [`xu-ly-cheat-sheet.md`](vi/xu-ly-cheat-sheet.md) | Bảng tra cứu nhanh cú pháp và mẫu chạy được. |
@@ -27,7 +29,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 | [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
 | [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.11.0` (SemVer `0.x`). |
-| [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md) | Hướng dẫn nâng cấp từ 0.10.x lên 0.11.0 (dọn tài liệu ưu tiên tiếng Việt, tối ưu kiến trúc web, giữ 5 ngữ; không đổi API). |
+| [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md) | Hướng dẫn nâng cấp từ 0.10.x lên 0.11.0 (dọn tài liệu ưu tiên tiếng Việt, guide web render động từ `docs/`, giữ 5 ngữ; không đổi API). |
 | [`nang-cap-0.9-len-0.10.md`](archive/upgrades/nang-cap-0.9-len-0.10.md) | Hướng dẫn nâng cấp từ 0.9.x lên 0.10.0 (lịch sử). |
 | [`nang-cap-0.8-len-0.9.md`](archive/upgrades/nang-cap-0.8-len-0.9.md) | Hướng dẫn nâng cấp từ 0.8.x lên 0.9.0 (lịch sử). |
 | [`nang-cap-0.7-len-0.8.md`](archive/upgrades/nang-cap-0.7-len-0.8.md) | Hướng dẫn nâng cấp từ 0.7.x lên 0.8.0 (lịch sử). |
@@ -123,4 +125,5 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 - Mọi khối mã `vis` trong tài liệu thiết kế phải chạy được (kiểm bằng `./vis-dev doc-examples`), trừ các khối liệt kê trong [`doc-examples-allow.txt`](doc-examples-allow.txt).
 - Tài liệu điều khiển dự án (QUEUE, DECISIONS, báo cáo) nằm trong [`../agent/`](../agent/).
+- Website dùng chung nguồn Markdown `docs/<lang>/guide/*.md` cho các trang guide; HTML chỉ còn cho layout/ứng dụng (`playground`, `mini-game`, `reference`, trang chủ).
 - Khi có mâu thuẫn, ưu tiên theo thứ tự: mã + test → `SPEC-lex.md`/`SPEC.md` → `agent/DECISIONS.md` (và tài liệu tương thích) → tài liệu hướng dẫn.

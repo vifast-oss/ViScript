@@ -25,8 +25,9 @@
 #      use nằm trong allowlist thuần bộ nhớ, code ≤ 64 KiB, topic đúng enum, level 1..5,
 #      title/description không rỗng) rồi sinh dist/examples.json.
 #   7. Lắp web/dist/: toàn bộ web/server/static/ (HTML/CSS/JS, brand, vendor, guide, ngữ,
-#      content, examples*.json) + wasm <sha8> + playground.json của dist
-#      (ghi thêm wasmUrl trỏ tới assets/vis-wasm-run-<sha8>.wasm).
+#      templates, content, examples*.json) + wasm <sha8> + playground.json của dist
+#      (ghi thêm wasmUrl trỏ tới assets/vis-wasm-run-<sha8>.wasm) + languages.json
+#      (manifest ngôn ngữ từ web/server/i18n/languages.json).
 #   8. node --check mọi JS trong dist (app.js, worker.js, vendor/wasi-shim/*.js) qua bản
 #      chép tạm .mjs; thiếu node thì cảnh báo và bỏ qua chứ không dừng đóng gói.
 #   9. Cổng ngân sách: gzip -9 của wasm đích vượt 2 MiB thì dừng khác 0.
@@ -59,7 +60,7 @@ if [ "$MODE" = dry-run ]; then
   plan "SHA8=\$(sha256sum $WASM_SRC | cut -c1-8)  # đặt tên assets/vis-wasm-run-<sha8>.wasm"
   plan "# TODO strip name section: chưa chốt — xem chú thích đầu file, bước này bị bỏ qua"
   plan "python3: kiểm web/server/static/examples.json theo lessons-design §3.3 rồi sinh web/dist/examples.json từ web/server/static/content/examples/"
-  plan "lắp web/dist/: toàn bộ web/server/static/ + wasm <sha8> + playground.json (ghi thêm wasmUrl)"
+  plan "lắp web/dist/: toàn bộ web/server/static/ + wasm <sha8> + playground.json (ghi thêm wasmUrl) + languages.json"
   plan "node --check (qua bản chép .mjs tạm): dist/app.js dist/worker.js dist/playground.js dist/mini-game.js dist/repl.js dist/highlight.js dist/vendor/wasi-shim/*.js"
   plan "cổng ngân sách: gzip -9 của wasm đích <= 2097152 B"
   plan "unset CARGO_TARGET_DIR  # artifact đích là đường canonical của workspace"
@@ -109,15 +110,39 @@ cp "$WASM_SRC" "$DIST/assets/vis-wasm-run-$SHA8.wasm"
 # chặn đường đóng băng artifact cũ qua symlink trong cây nguồn.
 test ! -L "$DIST/assets/vis-wasm-run-$SHA8.wasm" || { echo "wasm đích là symlink — dừng" >&2; exit 7; }
 [ "$(sha256sum "$DIST/assets/vis-wasm-run-$SHA8.wasm" | awk '{print $1}')" = "$SHA_FULL" ] || { echo "wasm chép lệch sha — dừng" >&2; exit 7; }
-# **VD-867/869 (i18n server-side)**: đọc web/server/i18n/*.json -> dist/i18n.json
-# và nhúng đúng bảng ngôn ngữ của trang vào HTML. Client không còn import tệp JS ngôn ngữ.
+# **VD-867/869 (i18n server-side) + VD-944 (manifest ngôn ngữ)**: đọc
+# web/server/i18n/languages.json -> dist/languages.json; đọc <lang>.json theo đúng
+# danh sách manifest -> dist/i18n.json; nhúng bảng ngôn ngữ của trang vào HTML.
+# Thêm ngôn ngữ tài liệu chỉ cần thêm bản dịch + mục trong languages.json.
 python3 - "$ROOT" "$DIST" <<'PY'
 import json, pathlib, re, sys
 root, dist = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-langs = ["vi", "en", "ja", "zh", "ko"]
+i18n_dir = root / "web" / "server" / "i18n"
+manifest_path = i18n_dir / "languages.json"
+manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+if not isinstance(manifest, dict):
+    raise SystemExit("languages.json: phải là object")
+default = manifest.get("default", "vi")
+entries = manifest.get("languages", [])
+if not isinstance(entries, list) or not entries:
+    raise SystemExit("languages.json: thiếu mảng languages")
+langs = []
+for entry in entries:
+    code = entry.get("code", "") if isinstance(entry, dict) else ""
+    if not code or not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z]{2,4})?", code):
+        raise SystemExit(f"languages.json: mã ngôn ngữ không hợp lệ: {code!r}")
+    if code in langs:
+        raise SystemExit(f"languages.json: trùng mã {code}")
+    langs.append(code)
+if default not in langs:
+    raise SystemExit(f"languages.json: ngôn ngữ mặc định {default!r} không có trong danh sách")
+(dist / "languages.json").write_text(
+    json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 data = {}
 for lang in langs:
-    p = root / "web" / "server" / "i18n" / f"{lang}.json"
+    p = i18n_dir / f"{lang}.json"
+    if not p.is_file():
+        raise SystemExit(f"i18n: thiếu {p.relative_to(root)} cho ngôn ngữ {lang}")
     table = json.loads(p.read_text(encoding="utf-8"))
     if not isinstance(table, dict):
         raise SystemExit(f"i18n: {lang}.json phải là object")
@@ -125,15 +150,18 @@ for lang in langs:
         if not isinstance(v, str):
             raise SystemExit(f"i18n: {lang}.{k} phải là chuỗi")
     data[lang] = table
-base = set(data["vi"])
+base = set(data[default])
 for lang in langs:
     if set(data[lang]) != base:
         raise SystemExit(f"i18n: tập khóa lệch ở {lang}")
 (dist / "i18n.json").write_text(
     json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+other_langs = set(langs) - {default}
 for html in dist.rglob("*.html"):
     rel = html.relative_to(dist)
-    lang = rel.parts[0] if rel.parts and rel.parts[0] in ("en", "ja", "zh", "ko") else "vi"
+    if rel.parts and rel.parts[0] == "templates":
+        continue  # shell guide được SSR điền i18n theo từng trang động
+    lang = rel.parts[0] if rel.parts and rel.parts[0] in other_langs else default
     blob = json.dumps(data[lang], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     text = html.read_text(encoding="utf-8")
     text = re.sub(r'<script type="application/json" id="vis-i18n">.*?</script>\s*', '', text, flags=re.S)
@@ -244,13 +272,23 @@ else
   echo "# cảnh báo: không có node trên máy này — bỏ qua node --check (chạy cổng riêng ở ./vis-dev gate)" >&2
 fi
 
-# Kiểm link nội bộ trong dist: mọi href/src cục bộ trong *.html phải trỏ tới file tồn tại (ST-830).
-python3 - "$DIST" <<'PY'
-import pathlib, re, sys
+# Kiểm link nội bộ trong dist: mọi href/src cục bộ trong *.html phải trỏ tới file tồn tại
+# hoặc route guide động có Markdown trong docs/<lang>/guide/<slug>.md (ST-830/VD-944).
+python3 - "$DIST" "$ROOT/docs" <<'PY'
+import json, pathlib, re, sys
+from urllib.parse import urljoin, urlsplit
 dist = pathlib.Path(sys.argv[1])
+docs = pathlib.Path(sys.argv[2])
+manifest = json.loads((dist / "languages.json").read_text(encoding="utf-8"))
+default = manifest.get("default", "vi")
+langs = [x["code"] for x in manifest.get("languages", []) if isinstance(x, dict) and x.get("code")]
 bad = []
 for html in dist.rglob("*.html"):
+    rel_path = html.relative_to(dist)
+    if rel_path.parts and rel_path.parts[0] == "templates":
+        continue  # shell guide do SSR điền; placeholder không phải URL thật
     text = html.read_text(encoding="utf-8")
+    rel = rel_path.as_posix()
     for m in re.finditer(r'(?:href|src)="([^"#]+)(?:#[^"]*)?"', text):
         u = m.group(1)
         if re.match(r'^(https?:|//|mailto:|data:)', u):
@@ -263,12 +301,26 @@ for html in dist.rglob("*.html"):
         if p in ("/admin", "/login", "/logout", "/healthz") or p.startswith(("/admin/", "/api/")):
             continue
         target = (dist / p.lstrip("/")) if p.startswith("/") else (html.parent / p)
+        url_path = urlsplit(urljoin("https://x/" + rel, u)).path
+        doc_route = False
+        for lang in langs:
+            pref = "" if lang == default else f"/{lang}"
+            mm = re.fullmatch(re.escape(pref) + r"/guide/([a-z0-9-]+)", url_path)
+            if mm:
+                slug = mm.group(1)
+                cand = docs / lang / "guide" / f"{slug}.md"
+                if not cand.is_file():
+                    cand = docs / default / "guide" / f"{slug}.md"
+                doc_route = cand.is_file()
+                if doc_route:
+                    break
         try:
             ok = (target.resolve().is_file()
                   or pathlib.Path(str(target) + ".html").is_file()
-                  or (target.is_dir() and (target / "index.html").is_file()))
+                  or (target.is_dir() and (target / "index.html").is_file())
+                  or doc_route)
         except OSError:
-            ok = False
+            ok = doc_route
         if not ok:
             bad.append(f"{html.relative_to(dist)} -> {u}")
 if bad:
@@ -305,6 +357,8 @@ def versioned(base_dir, ref):
     v = hashes.get(rel)
     return ref + "?v=" + v if v else ref
 for html in dist.rglob("*.html"):
+    if html.relative_to(dist).parts[0] == "templates":
+        continue
     text = html.read_text(encoding="utf-8")
     orig = text
     def repl(m):
@@ -331,7 +385,9 @@ PY
 python3 - "$ROOT" <<'PY'
 import json, pathlib, re, sys
 root = pathlib.Path(sys.argv[1])
-langs = ["vi", "en", "ja", "zh", "ko"]
+manifest = json.loads((root / "web/server/i18n/languages.json").read_text(encoding="utf-8"))
+default = manifest.get("default", "vi")
+langs = [x["code"] for x in manifest.get("languages", []) if isinstance(x, dict) and x.get("code")]
 tables, errors = {}, []
 for lang in langs:
     p = root / "web" / "server" / "i18n" / f"{lang}.json"
@@ -348,7 +404,7 @@ for lang in langs:
         continue
     tables[lang] = keys
 if tables:
-    base = set(tables.get("vi", {}))
+    base = set(tables.get(default, {}))
     for lang, keys in tables.items():
         miss = sorted(base - set(keys))
         extra = sorted(set(keys) - base)
@@ -357,7 +413,7 @@ if tables:
         if extra:
             errors.append(f"{lang}: khóa lạ {extra[:8]}")
         for k, v in keys.items():
-            ref = tables["vi"].get(k, "")
+            ref = tables.get(default, {}).get(k, "")
             if ref.count("%s") != v.count("%s"):
                 errors.append(f"{lang}.{k}: số %s ({v.count('%s')}) khác vi ({ref.count('%s')})")
 # Trang bản dịch không phải EN: nút tĩnh hiển thị không được để nhãn tiếng Anh phổ biến
@@ -378,7 +434,7 @@ EN_STOP = re.compile(
     r'which|using|have|has|was|were|they|their|there|what|write|press|run|code)\b',
     re.I,
 )
-for lang in ("ja", "zh", "ko"):
+for lang in (x for x in langs if x not in (default, "en")):
     for html in (root / "web" / "server" / "static" / lang).rglob("*.html"):
         text = html.read_text(encoding="utf-8")
         for lab in LABELS:
@@ -421,7 +477,7 @@ VI = re.compile(r'[àáảãạăâđèéêìíòóôơùúýỳỹỵưừử�
 ALLOW = ("Tiếng Việt", "Xin chào", "không chia", "tổng", "tròn", "vuông", "rỗng",
          "nhân", "tần suất", "kết quả", "đã tạo", "tác vụ", "bản gốc", "SinhVien",
          "Bắc", "Nam", "giỏi", "khá", "điểm", "lỗi", "Thành tiền", "Thành")
-for lang in ("en", "ja", "zh", "ko"):
+for lang in (x for x in langs if x != default):
     for html in (root / "web" / "server" / "static" / lang).rglob("*.html"):
         text = html.read_text(encoding="utf-8")
         text = re.sub(r"<script.*?</script>", "", text, flags=re.S)
@@ -437,7 +493,7 @@ if errors:
     for e in errors[:20]:
         print("  " + e, file=sys.stderr)
     sys.exit(10)
-print(f"# kiểm đa ngôn ngữ: 5 ngôn ngữ × {len(tables.get('vi', {}))} khóa, trang bản dịch sạch tiếng Việt")
+print(f"# kiểm đa ngôn ngữ: {len(tables)} ngôn ngữ × {len(tables.get(default, {}))} khóa, trang bản dịch sạch tiếng Việt")
 PY
 
 GZ="$(gzip -9 -c "$DIST/assets/vis-wasm-run-$SHA8.wasm" | wc -c)"

@@ -14,7 +14,7 @@ Tài liệu này trình bày cách xây dựng một dịch vụ webhook tối t
 
 ## Điều kiện tiên quyết
 
-- Đã cài đặt `vis`/`visup` (xem [getting-started](getting-started.md)).
+- Đã cài đặt `vis`/`visup` (xem [getting-started](guide/getting-started.md)).
 - Có công cụ `curl` để gửi yêu cầu thử nghiệm.
 - Có quyền chạy tiến trình lắng nghe trên cổng cục bộ (ví dụ `127.0.0.1:8080`).
 

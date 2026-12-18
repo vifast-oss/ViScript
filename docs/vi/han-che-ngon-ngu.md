@@ -241,5 +241,5 @@ lặp lại.
   (`bin/vis-targets`); WASI runtime chưa được đo trên Windows.
 - **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 45 mẫu cấu trúc + catalog 625 mẫu Tier-1 (ST-1242); phần ngoài catalog/thiếu tham số ở non-Vi dùng câu ngắn sổ mã, `vi` giữ câu gốc (`VD-858`).
 
-Xem thêm: [`getting-started.md`](getting-started.md), [`cli.md`](cli.md),
+Xem thêm: [`getting-started.md`](guide/getting-started.md), [`cli.md`](cli.md),
 [`phuong-thuc-loi.md`](phuong-thuc-loi.md).

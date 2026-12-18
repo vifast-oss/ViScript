@@ -223,5 +223,5 @@ Do không có cú pháp chuyên biệt, người viết chương trình nên t�
 
 - [Xử lý HTTP](xu-ly-http.md)
 - [Thư viện chuẩn](thu-vien-chuan.md)
-- [Bắt đầu nhanh](getting-started.md)
+- [Bắt đầu nhanh](guide/getting-started.md)
 - [CLI](cli.md)

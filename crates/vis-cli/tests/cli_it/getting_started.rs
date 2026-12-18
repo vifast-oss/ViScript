@@ -5,13 +5,15 @@
 use std::path::PathBuf;
 
 fn doc() -> String {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/vi/getting-started.md");
+    let p =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/vi/guide/getting-started.md");
     std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()))
 }
 
 #[test]
 fn getting_started_english_mirror() {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/en/getting-started.md");
+    let p =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/en/guide/getting-started.md");
     let s = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()));
     assert!(
         s.contains("vis run hello.vis"),
@@ -40,7 +42,7 @@ fn readme_lien_ket_getting_started_va_gate_goi_smoke() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let readme = std::fs::read_to_string(root.join("README.md")).expect("đọc README");
     assert!(
-        readme.contains("(docs/vi/getting-started.md)"),
+        readme.contains("(docs/vi/guide/getting-started.md)"),
         "README phải liên kết getting-started tiếng Việt"
     );
     let gate = std::fs::read_to_string(root.join("bin/vis-dev")).expect("đọc bin/vis-dev");

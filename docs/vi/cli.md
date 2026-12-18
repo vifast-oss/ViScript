@@ -395,7 +395,7 @@ Khối trên dùng `sh` (Linux/macOS/Git Bash). Trên PowerShell, đặt
 `$ErrorActionPreference = "Stop"` rồi chạy ba lệnh `vis` tương tự.
 
 Với GitHub Actions, cài bằng `install.sh`/`install.ps1` (xem
-[`getting-started.md`](getting-started.md)) rồi chạy đúng ba lệnh trên; không cần
+[`getting-started.md`](guide/getting-started.md)) rồi chạy đúng ba lệnh trên; không cần
 `cargo` trên máy CI.
 
 ## 12. Tra cứu nhanh

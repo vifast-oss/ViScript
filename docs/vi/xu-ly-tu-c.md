@@ -176,6 +176,6 @@ Nhận xét:
 - [Xử lý lỗi](xu-ly-loi.md)
 - [Bytes và mã hóa](xu-ly-bytes-va-ma-hoa.md)
 - [Danh sách](xu-ly-danh-sach.md)
-- [Bắt đầu nhanh](getting-started.md)
+- [Bắt đầu nhanh](guide/getting-started.md)
 - [CLI](cli.md)
 - [Đặc tả từ vựng ViScript](../SPEC-lex.md)

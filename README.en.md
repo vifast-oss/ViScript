@@ -42,7 +42,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 *(Reopen PowerShell after running `install.ps1` to pick up the new `PATH`, or add `$env:USERPROFILE\.vis\bin` to `PATH`. Run the two lines above again to update.)*
 
-> **New to ViScript?** Read [Quick start](docs/en/getting-started.md) - 5 minutes from installation
+> **New to ViScript?** Read [Quick start](docs/en/guide/getting-started.md) - 5 minutes from installation
 > to your first program, with an exit-code table and the real limitations you need to know.
 
 ### Checking after installation

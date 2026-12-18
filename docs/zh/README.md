@@ -11,10 +11,12 @@
 
 | 步骤 | 文档 | 目的 |
 |---|---|---|
-| 1 | [快速开始](getting-started.md) | 安装、运行第一个程序、CLI 退出码约定。 |
+| 1 | [快速开始](guide/getting-started.md) | 安装、运行第一个程序、CLI 退出码约定。 |
 | 2 | [语法导览](tour.md) | 类型、`Option`/`Result`、`enum`/`match`、trait、并发等核心概念。 |
 | 3 | [CLI 参考](cli.md) | 命令体系与常用参数。 |
 | 4 | [标准库概览](stdlib-overview.md) | 标准库模块总览（`v0.11.0`，461 个函数 / 29 个模块）。 |
+| 5 | [Web 导览](guide/tour.md) | 23 节即点即跑课程（与网页共用原稿）。 |
+| 6 | [常见错误](guide/common-errors.md) | 退出码与常见修复（与网页共用原稿）。 |
 
 ## 规范性参考
 

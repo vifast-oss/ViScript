@@ -199,6 +199,6 @@ Các điểm sau là những lỗi hoặc hiểu nhầm thường gặp khi vi�
 
 ## Tham chiếu
 
-- [Bắt đầu nhanh](getting-started.md) — hướng dẫn cài đặt và chạy chương trình đầu tiên.
+- [Bắt đầu nhanh](guide/getting-started.md) — hướng dẫn cài đặt và chạy chương trình đầu tiên.
 - [Giao diện dòng lệnh (CLI)](cli.md) — tham chiếu lệnh `vis`, bao gồm `vis test` và `vis doc`.
 - [Cheat sheet ViScript (Python / Rust / TS/JS)](../../CHEAT-SHEET-ViScript.md) — bảng đối chiếu cú pháp đa ngôn ngữ chi tiết hơn.

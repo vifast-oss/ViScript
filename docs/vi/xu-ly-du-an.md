@@ -331,7 +331,7 @@ Khi cần đặt mã thoát tường minh (đặc biệt trong mẫu `cli`/`http
 
 ## Tham chiếu
 
-- [Bắt đầu nhanh](getting-started.md)
+- [Bắt đầu nhanh](guide/getting-started.md)
 - [Tham chiếu CLI](cli.md)
 - [Quy trình kiểm thử](xu-ly-kiem-thu.md)
 - [Đặc tả ngôn ngữ](../SPEC.md)

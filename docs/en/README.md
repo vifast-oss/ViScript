@@ -11,10 +11,12 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 
 | Step | Document | Purpose |
 |---|---|---|
-| 1 | [Getting started](getting-started.md) | Installation, first program, CLI exit codes and limitations. |
+| 1 | [Getting started](guide/getting-started.md) | Installation, first program, CLI exit codes and limitations. |
 | 2 | [Syntax tour](tour.md) | Core language concepts: types, `Option`/`Result`, `enum`/`match`, traits, concurrency. |
 | 3 | [CLI reference](cli.md) | Command surface, common flags, exit codes. |
 | 4 | [Standard library overview](stdlib-overview.md) | Standard library module map (`461` functions / `29` modules, `v0.11.0`). |
+| 5 | [Web guide tour](guide/tour.md) | 23 runnable lessons (shared web page source). |
+| 6 | [Common errors](guide/common-errors.md) | Exit codes and frequent fixes (shared web page source). |
 
 ## Normative references
 

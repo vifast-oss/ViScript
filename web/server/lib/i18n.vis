@@ -1,11 +1,17 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# lib/i18n.vis - nạp bảng ngôn ngữ do build sinh và ánh xạ path -> ngữ.
+# lib/i18n.vis - nạp bảng chuỗi giao diện, manifest ngôn ngữ và ánh xạ path -> ngữ.
+#
+# `languages.json` (nguồn: web/server/i18n/languages.json, build chép vào dist) là
+# manifest duy nhất cho danh sách ngôn ngữ + nhãn điều hướng của shell guide.
+# Thêm ngôn ngữ tài liệu chỉ cần: thêm docs/<lang>/, web/server/i18n/<lang>.json
+# và một mục trong languages.json — không sửa renderer.
 
-use std: fs, json, map
+use std: fs, json, list, map, str
 
-# Tải `dist/i18n.json` do vis-web-build sinh từ web/server/i18n/*.json. Trả map
-# lang -> JSON compact của đúng bảng ngôn ngữ; server nhúng vào HTML để client
-# không import tệp JS ngôn ngữ.
+pub const SEP: str = "\u{1f}"
+
+# Tải `dist/i18n.json` do vis-web-build sinh từ web/server/i18n/<lang>.json.
+# Trả map lang -> JSON compact của đúng bảng ngôn ngữ.
 pub fn tai_i18n(static_dir: str) -> map[str, str]:
     var out: map[str, str] = {}
     match fs.read(static_dir + "/i18n.json"):
@@ -23,21 +29,57 @@ pub fn tai_i18n(static_dir: str) -> map[str, str]:
         Err(e): ()
     out
 
-pub fn ngon_ngu_trang(p: str) -> str:
-    if p == "/en" or p.starts_with("/en/"):
-        "en"
-    elif p == "/ja" or p.starts_with("/ja/"):
-        "ja"
-    elif p == "/zh" or p.starts_with("/zh/"):
-        "zh"
-    elif p == "/ko" or p.starts_with("/ko/"):
-        "ko"
-    else:
-        "vi"
+fn lay(item: Json, duong: str) -> str:
+    json.get_path_str(item, duong) ?? ""
 
-test fn ngon_ngu_trang_nhan_dien_5_ngu():
-    assert_eq(ngon_ngu_trang("/"), "vi")
-    assert_eq(ngon_ngu_trang("/en/guide/tour"), "en")
-    assert_eq(ngon_ngu_trang("/ja"), "ja")
-    assert_eq(ngon_ngu_trang("/zh/guide"), "zh")
-    assert_eq(ngon_ngu_trang("/ko/index.html"), "ko")
+# Tải manifest `dist/languages.json` (từ web/server/i18n/languages.json).
+# Trả (danh sách mã theo thứ tự, mã mặc định, map phẳng lang+SEP+field -> giá trị).
+pub fn tai_ngon_ngu(static_dir: str) -> (list[str], str, map[str, str]):
+    var ma: list[str] = []
+    var default_lang = "vi"
+    var meta: map[str, str] = {}
+    match fs.read(static_dir + "/languages.json"):
+        Ok(s):
+            match json.decode(s):
+                Ok(v):
+                    default_lang = json.get_path_str(v, "default") ?? "vi"
+                    match json.get_path_list(v, "languages"):
+                        Some(ds):
+                            for item in ds:
+                                let code = lay(item, "code")
+                                if code == "":
+                                    continue
+                                ma = list.concat(ma, [code])
+                                for key in ["code", "htmlLang", "hreflang", "ogLocale", "name", "short", "flag", "skip", "brandAria", "navAria", "languageAria", "siteSuffix"]:
+                                    meta = map.insert(meta, code + SEP + key, lay(item, key))
+                                for nav_key in ["home", "playground", "tour", "gettingStarted", "commonErrors", "miniGame", "reference"]:
+                                    meta = map.insert(meta, code + SEP + ("nav." + nav_key), lay(item, "nav." + nav_key))
+                        None: ()
+                Err(e): ()
+        Err(e): ()
+    if ma.len() == 0:
+        ma = [default_lang]
+    (ma, default_lang, meta)
+
+pub fn gia_tri(meta: map[str, str], lang: str, key: str) -> str:
+    map.get_or(meta, lang + SEP + key, "")
+
+pub fn la_ngon_ngu(code: str, langs: list[str]) -> bool:
+    langs.contains(code)
+
+pub fn ngon_ngu_trang(p: str, langs: list[str], mac_dinh: str) -> str:
+    for lang in langs:
+        if lang == mac_dinh:
+            continue
+        if p == "/" + lang or p.starts_with("/" + lang + "/"):
+            return lang
+    mac_dinh
+
+test fn ngon_ngu_trang_nhan_dien_ngu():
+    let langs = ["vi", "en", "ja", "zh", "ko"]
+    assert_eq(ngon_ngu_trang("/", langs, "vi"), "vi")
+    assert_eq(ngon_ngu_trang("/en/guide/tour", langs, "vi"), "en")
+    assert_eq(ngon_ngu_trang("/ja", langs, "vi"), "ja")
+    assert_eq(ngon_ngu_trang("/zh/guide", langs, "vi"), "zh")
+    assert_eq(ngon_ngu_trang("/ko/index.html", langs, "vi"), "ko")
+    assert_eq(ngon_ngu_trang("/fr/guide/tour", ["vi", "fr"], "vi"), "fr")

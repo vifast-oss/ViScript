@@ -12,33 +12,41 @@ Kiến trúc tách tệp:
 |---|---|
 | `main.vis` | env, router, vòng `http.serve`, ghép các module |
 | `lib/db.vis` | mở SQLite, PRAGMA, bảng/index |
-| `lib/i18n.vis` | nạp `dist/i18n.json`, ánh xạ path -> ngữ (tiếng Việt mặc định tại `/`; `/en/`, `/ja/`, `/zh/`, `/ko/`) |
+| `lib/i18n.vis` | nạp `dist/i18n.json` + manifest `dist/languages.json`, ánh xạ path -> ngữ (tiếng Việt mặc định tại `/`; `/en/`, `/ja/`, `/zh/`, `/ko/`; thêm ngôn ngữ bằng manifest) |
+| `lib/content.vis` | route `/guide/<slug>` -> `docs/<lang>/guide/<slug>.md`, fallback `vi`, viết lại liên kết docs -> route web/GitHub |
+| `lib/markdown.vis` | renderer Markdown an toàn cho guide (escaped, lọc scheme; marker `<!-- vis:example -->`, `<!-- vis:embed -->`, fence `vis embed`) |
 | `lib/headers.vis` | header bảo mật dùng chung |
 | `lib/util.vis` | chuỗi/header/form, MIME, kiểm tệp, ánh xạ đường dẫn ngôn ngữ |
 | `lib/tracking.vis` | đoán ngôn ngữ (mặc định cuối `vi`), lọc bot, hash khách, ghi bảng `hits` |
 | `lib/auth.vis` | cookie phiên HMAC, rate-limit, trang `/login` |
 | `lib/admin.vis` | dashboard `/admin` không JS + CSV |
-| `lib/ssr.vis` | render HTML động: chèn code tour, JSON-LD, fallback code cho bot |
+| `lib/ssr.vis` | render guide động từ Markdown vào shell chung; chèn code tour, JSON-LD, i18n cho trang tĩnh |
 
-Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ), `static/` (HTML/CSS/JS, brand, vendor,
-guide, 4 thư mục ngữ `en/ja/zh/ko/`, `content/examples/`), `deploy/` (Dockerfile dev/production,
-compose và `vis-web-deploy.sh`). `vis-web-build` đọc từ `static/` rồi ghi `web/dist/`;
-production chỉ đọc `dist/`.
+Thư mục đi kèm: `i18n/*.json` (nguồn chuỗi 5 ngữ) + `i18n/languages.json` (manifest ngôn ngữ/nhãn
+điều hướng), `static/` (HTML/CSS/JS, brand, vendor, `templates/guide.html`, 4 thư mục ngữ
+`en/ja/zh/ko/`, `content/examples/`), `deploy/` (Dockerfile dev/production, compose và
+`vis-web-deploy.sh`). `vis-web-build` đọc từ `static/` rồi ghi `web/dist/`; production đọc
+`dist/` + `DOCS_DIR` (Markdown guide).
 
 **URL sạch (tiếng Việt mặc định, 5 ngữ)**: file vẫn là `.html` trong `dist/`, nhưng URL công khai bỏ
 `.html` và `index.html` (`/guide/tour`, `/playground`, `/en/`, `/ja/`). Server trả `301` từ URL cũ
 (`.html`, `/index.html`, slug VI cũ) sang URL sạch; `sitemap.xml`, canonical, hreflang và mọi link nội bộ
 đều dùng URL sạch; `/` là tiếng Việt, `/en/`, `/ja/`, `/zh/`, `/ko/` là các bản dịch.
 
-**Nội dung tĩnh (ST-1275, 0.11.0)**: nội dung 5 ngữ nằm trực tiếp trong HTML tĩnh; pipeline Markdown
-runtime trùng lặp (`lib/markdown.vis`, `lib/content.vis`, `static/content/<lang>/guide/*.md`) đã bỏ.
-SSR chỉ chèn code bài học theo ngữ, JSON-LD và fallback `<pre>` cho bot.
+**Nội dung guide một nguồn (`ST-1284`, 0.11.0)**: nội dung `tour`, `getting-started`,
+`common-errors` là Markdown trong `docs/<lang>/guide/*.md` — dùng chung GitHub và website. 15 tệp
+HTML nội dung tĩnh cũ đã bị xoá; giữ HTML cho trang chủ, `playground`, `mini-game` và `reference`
+(trang tham chiếu sinh từ API). Server render động theo request bằng `lib/content.vis` +
+`lib/markdown.vis` + `lib/ssr.vis` vào shell chung `static/templates/guide.html`; thiếu bản dịch
+thì fallback `vi`; liên kết tương đối trong Markdown được đổi thành route web (nếu là guide) hoặc
+link GitHub (tài liệu/tệp kho khác). Chỉ thị thân thiện GitHub:
+`<!-- vis:example id="..." -->` và `<!-- vis:embed title="..." -->` (hoặc fence `vis embed`).
+`DOCS_DIR` (mặc định `./docs`) trỏ tới thư mục tài liệu; deploy production chép `docs/` vào
+`/app/docs` và đặt `DOCS_DIR=/app/docs`.
 
-**SSR động (VD-867)**: mọi trang `.html` đi qua `lib/ssr.vis` trước khi trả. Server chèn
-code 23 bài (đúng ngữ theo path) vào placeholder `.pg-embed`, thêm JSON-LD
-(`SoftwareApplication`/`LearningResource`/`TechArticle`) và một fallback `<pre>` cho code
-hero. `playground.js` thay fallback bằng editor khi JS chạy; không JS thì vẫn đọc được code.
-HTML đã render được cache trong bộ nhớ theo URL cho tới lần restart/deploy.
+**Thêm ngôn ngữ tài liệu**: thêm `docs/<lang>/guide/*.md`, `web/server/i18n/<lang>.json` (cùng tập
+khóa) và một mục trong `web/server/i18n/languages.json` (mã, nhãn điều hướng, locale). Build đọc
+manifest để sinh `dist/languages.json` + `dist/i18n.json`; renderer/route không cần sửa.
 
 **i18n server-side**: nguồn chuỗi là `web/server/i18n/<lang>.json` (108 khóa/ngữ).
 `vis-web-build` sinh `dist/i18n.json` và nhúng **đúng bảng của trang** vào
@@ -59,7 +67,7 @@ Các tính năng quản trị:
 | CSV an toàn | Bọc RFC 4180 và chặn formula injection (`= + - @`, tab/CR) để mở bằng Excel/LibreOffice |
 | Dashboard `/admin` | Không JS: hôm nay/7n/30n + khách, biểu đồ 24 giờ & 14 ngày (ký tự khối), top trang/referrer/thiết bị/trình duyệt/ngôn ngữ, lượt gần nhất |
 | Xuất CSV | `/admin/stats.csv` (30 ngày), `/admin/export.csv` (toàn bộ hits) |
-| Đoán ngôn ngữ mặc định khi vào `/` | Cookie đã chọn > IP (header `CF-IPCountry`/`X-Country-Code`) > trình duyệt > `en`; bản tĩnh dùng `web/server/static/lang-detect.js` (logic nguồn: `tools/lang-detect.vis`) |
+| Đoán ngôn ngữ mặc định khi vào `/` | Cookie đã chọn > IP (header `CF-IPCountry`/`X-Country-Code`) > trình duyệt > `vi`; bản tĩnh dùng `web/server/static/lang-detect.js` (logic nguồn: `tools/lang-detect.vis`) |
 
 ## Chạy thử cục bộ
 
@@ -117,7 +125,7 @@ header không chặn client khác; handler vẫn chạy tuần tự nên handler
 - `web/server/deploy/Dockerfile.dev` là image **dev**: tự cài Rust 1.100.1 bằng rustup và
   biên dịch `vis`; tiện cho máy sạch nhưng chậm.
 - `web/server/deploy/Dockerfile` là image **production**: nhận `vis` release đã build sẵn,
-  `main.vis`, `lib/`, `i18n/` và `web/dist` từ `vis-web-deploy.sh`, chạy với người dùng
+  `main.vis`, `lib/`, `i18n/`, `docs/` và `web/dist` từ `vis-web-deploy.sh`, chạy với người dùng
   `visweb` (uid 10001). Dữ liệu SQLite nằm trong named volume `/app/data`.
 - `web/server/deploy/docker-compose.yml` chỉ có một service ViScript; Traefik của Coolify
   trên cùng host lo TLS/HTTP2. Không còn nginx. ViScript bind `0.0.0.0:8080` trực tiếp

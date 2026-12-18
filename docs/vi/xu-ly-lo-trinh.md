@@ -22,7 +22,7 @@ Mục tiêu của lộ trình không phải là liệt kê đầy đủ mọi AP
 
 | Tài liệu | Nội dung trọng tâm | Điều kiện tiên quyết |
 |---|---|---|
-| [`getting-started.md`](getting-started.md) | Cài đặt/chạy chương trình, `vis run`/`vis check`, biến, hàm, kiểu cơ bản | Không |
+| [`getting-started.md`](guide/getting-started.md) | Cài đặt/chạy chương trình, `vis run`/`vis check`, biến, hàm, kiểu cơ bản | Không |
 | [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md) | Bốn chương trình mẫu chạy được và bảng tra cứu nhanh | Không |
 | [`cli.md`](cli.md) | Các lệnh `run`, `check`, `fmt`, `test`, `pkg`, `plugin` (tra cứu khi cần) | Không |
 | [`../CHEAT-SHEET-ViScript.md`](../../CHEAT-SHEET-ViScript.md) | Bảng đối chiếu nhanh với Python/Rust/TypeScript | Không |
@@ -150,7 +150,7 @@ Các tiêu chí dưới đây mang tính thực hành; người học nên hoàn
 
 ## Tài nguyên thực hành
 
-- **Môi trường và lệnh:** [`getting-started.md`](getting-started.md), [`cli.md`](cli.md).
+- **Môi trường và lệnh:** [`getting-started.md`](guide/getting-started.md), [`cli.md`](cli.md).
 - **Tra cứu nhanh cú pháp:** [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md), [`../CHEAT-SHEET-ViScript.md`](../../CHEAT-SHEET-ViScript.md).
 - **Thực hành theo chủ đề:** các tài liệu `xu-ly-*.md` trong thư mục `docs/` tương ứng với từng giai đoạn.
 - **Dự án mẫu và kiểm thử:** [`xu-ly-du-an-mau.md`](xu-ly-du-an-mau.md), [`xu-ly-kiem-thu.md`](xu-ly-kiem-thu.md).
@@ -169,7 +169,7 @@ Khuyến nghị phương pháp học: ưu tiên viết chương trình nhỏ m�
 
 ## Tham chiếu
 
-- [Bắt đầu nhanh](getting-started.md)
+- [Bắt đầu nhanh](guide/getting-started.md)
 - [CLI](cli.md)
 - [Bảng tra cứu nhanh](xu-ly-cheat-sheet.md)
 - [Thư viện chuẩn](thu-vien-chuan.md)

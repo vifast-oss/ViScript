@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ViScript 入门指南
 
-[Tiếng Việt](../vi/getting-started.md) · [English](../en/getting-started.md) · [日本語](../ja/getting-started.md) · **简体中文** · [한국어](../ko/getting-started.md)
+[Tiếng Việt](../../vi/guide/getting-started.md) · [English](../../en/guide/getting-started.md) · [日本語](../../ja/guide/getting-started.md) · **简体中文** · [한국어](../../ko/guide/getting-started.md)
 
 ## 1. 目标与适用范围
 
@@ -137,21 +137,21 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 - **`"..."` 字符串中的 JSON：** 字符 `{` 会开启插值，`:` 可能被解释为格式说明符；因此 `"{\"a\":1}"` 之类的表达式可能触发 `VS0412`。建议使用原始字符串 `r"""{"a":1}"""`，或对花括号进行转义 `"{{\"a\":1}}"`。
 - **浮点数 `float` 比较：** `0.1 + 0.2 == 0.3` 的结果为 `false`；应采用误差阈值比较（例如 `math.abs(a - b) < 1e-6`）。`NaN == NaN` 的结果亦为 `false`。
 - **整数 `int` 溢出：** `vis check` 可能仍然通过；但在执行阶段，溢出会触发 `VS0507` 陷阱（退出码 `101`）。应在运算前检查边界条件。
-- **不支持 `int | str` 形式的联合类型：** 可使用 `enum` / `dyn Trait`，或拆分为不同函数（参见 [`han-che-ngon-ngu.md`](../vi/han-che-ngon-ngu.md)）。
+- **不支持 `int | str` 形式的联合类型：** 可使用 `enum` / `dyn Trait`，或拆分为不同函数（参见 [`han-che-ngon-ngu.md`](../../vi/han-che-ngon-ngu.md)）。
 - **`for` 的可迭代范围：** 仅支持遍历 `list` / `set` / `map` / `str` / `range` / `stream`（以及 tuple）。`for i in n` 形式会报告 `VS0412`；应改用 `for i in 0..n:`。
 - **macOS：** 见第 3.1 / 3.2 节中的说明。
 
 ## 8. 后续参考文档
 
-- 可运行示例：[`web/server/static/content/examples/`](../../web/server/static/content/examples/)（按任务组织的索引：[`README.md`](../../web/server/static/content/examples/README.md)）。
-- 标准库概览：[`stdlib-overview.md`](stdlib-overview.md)。
-- CLI 命令参考：[`cli.md`](cli.md)。
-- 错误处理：[`../xu-ly-loi.md`](../vi/xu-ly-loi.md)。
-- JSON 处理：[`../xu-ly-json.md`](../vi/xu-ly-json.md)。
-- 文件与路径处理：[`../xu-ly-tep.md`](../vi/xu-ly-tep.md)。
-- 分级学习路线：[`../xu-ly-lo-trinh.md`](../vi/xu-ly-lo-trinh.md)。
-- 端到端示例项目（CLI CSV→JSON）：[`../xu-ly-du-an-mau.md`](../vi/xu-ly-du-an-mau.md)。
-- 常见错误速查：[`../xu-ly-loi-thuong-gap.md`](../vi/xu-ly-loi-thuong-gap.md)。
-- 速查表：[`../xu-ly-cheat-sheet.md`](../vi/xu-ly-cheat-sheet.md)。
+- 可运行示例：[`web/server/static/content/examples/`](../../../web/server/static/content/examples/)（按任务组织的索引：[`README.md`](../../../web/server/static/content/examples/README.md)）。
+- 标准库概览：[`stdlib-overview.md`](../stdlib-overview.md)。
+- CLI 命令参考：[`cli.md`](../cli.md)。
+- 错误处理：[`../xu-ly-loi.md`](../../vi/xu-ly-loi.md)。
+- JSON 处理：[`../xu-ly-json.md`](../../vi/xu-ly-json.md)。
+- 文件与路径处理：[`../xu-ly-tep.md`](../../vi/xu-ly-tep.md)。
+- 分级学习路线：[`../xu-ly-lo-trinh.md`](../../vi/xu-ly-lo-trinh.md)。
+- 端到端示例项目（CLI CSV→JSON）：[`../xu-ly-du-an-mau.md`](../../vi/xu-ly-du-an-mau.md)。
+- 常见错误速查：[`../xu-ly-loi-thuong-gap.md`](../../vi/xu-ly-loi-thuong-gap.md)。
+- 速查表：[`../xu-ly-cheat-sheet.md`](../../vi/xu-ly-cheat-sheet.md)。
 
-其他专题指南（HTTP、SQLite、正则表达式、异步、安全、从 Python/JS/Rust 迁移等）见文档索引 [`README.md`](README.md)。
+其他专题指南（HTTP、SQLite、正则表达式、异步、安全、从 Python/JS/Rust 迁移等）见文档索引 [`README.md`](../README.md)。

@@ -197,7 +197,7 @@ Khi cần trả nhiều trường khác kiểu (`bool` + `int`), nên định ng
 
 ## 15. Nên đọc tài liệu nào tiếp theo?
 
-- Bắt đầu: [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md), [`getting-started.md`](getting-started.md).
+- Bắt đầu: [`xu-ly-lo-trinh.md`](xu-ly-lo-trinh.md), [`getting-started.md`](guide/getting-started.md).
 - Tra cứu nhanh cú pháp: [`xu-ly-cheat-sheet.md`](xu-ly-cheat-sheet.md).
 - Chuyển ngữ từ ngôn ngữ khác: [Python](xu-ly-tu-python.md) · [JavaScript](xu-ly-tu-javascript.md) · [Rust](xu-ly-tu-rust.md) · [Java](xu-ly-tu-java.md) · [Go](xu-ly-tu-go.md) · [C/C++](xu-ly-tu-c.md) · [Kotlin](xu-ly-tu-kotlin.md) · [C#](xu-ly-tu-csharp.md) · [Swift](xu-ly-tu-swift.md).
 - Bài toán đầu-cuối: [webhook JSON](huong-dan-webhook.md) · [ETL CSV → JSON](huong-dan-etl.md).

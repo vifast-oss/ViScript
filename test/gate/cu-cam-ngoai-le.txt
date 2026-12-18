@@ -8,3 +8,7 @@
 # cấm thêm ngoại lệ "vô nhân thân" (chuỗi con quá rộng, ví dụ `none` trần).
 #
 # (hiện chưa có mục — ST-210 sẽ mở khi tạo bảng old→new→mã)
+# docs/*/guide/common-errors.md §6: tiêu đề ví dụ lỗi cố ý VS0301 (không phải cú pháp cần dùng)
+some`/`none`
+# docs/*/guide/common-errors.md §6: ví dụ lỗi cố ý VS0301, dạy dùng Some(5)
+some(5)

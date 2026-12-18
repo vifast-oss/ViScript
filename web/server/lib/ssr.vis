@@ -1,23 +1,25 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# lib/ssr.vis - render HTML động cho web 5 ngữ.
+# lib/ssr.vis - render HTML động cho web đa ngữ.
 #
-# Server đọc template HTML đã build (nội dung tĩnh sẵn trong HTML — không còn
-# pipeline Markdown trùng lặp), chèn code của 23 bài vào đúng
-# `<div class="pg-embed" data-lesson="..."></div>` (để bot thấy code ngay trong
-# HTML đầu tiên), chèn JSON-LD theo loại trang, rồi trả HTML cuối. `playground.js`
-# vẫn thay phần fallback bằng editor khi JS chạy; không JS thì vẫn đọc được code.
+# Trang guide (tour/getting-started/common-errors) được render động từ Markdown
+# trong `docs/<lang>/guide/*.md` qua shell chung `templates/guide.html`; không
+# còn HTML nội dung tĩnh trùng lặp. Các trang ứng dụng (playground, mini-game,
+# reference, trang chủ) vẫn là HTML tĩnh và chỉ được SSR chèn i18n/JSON-LD/code.
 
 use std: fs, json, list, map, str
-from ./i18n use ngon_ngu_trang
+from ./content use chon_nguon, doc_nguon, phan_tich_duong, sua_lien_ket
+from ./i18n use gia_tri, ngon_ngu_trang
+from ./markdown use lay_mo_ta, lay_tieu_de, render_markdown
+from ./util use la_tap_tin
 
 # Dấu phân cách khoá trong map phẳng: `<id>` + US + `<lang>`.
 const SEP: str = "\u{1f}"
+const SITE: str = "https://viscript.vifast.org"
 
 # Chèn bảng i18n của trang vào <head> nếu template chưa có (build tĩnh đã chèn).
-fn chen_i18n(html: str, p: str, bang_ngu: map[str, str]) -> str:
+fn chen_i18n(html: str, lang: str, bang_ngu: map[str, str]) -> str:
     if html.contains("id=\"vis-i18n\"") or not html.contains("</head>"):
         return html
-    let lang = ngon_ngu_trang(p)
     var blob = map.get_or(bang_ngu, lang, r"{}")
     blob = map.get_or(bang_ngu, "vi", blob)
     blob = str.replace(blob, "</", "<\\/")
@@ -76,17 +78,13 @@ fn bo_header(code: str) -> str:
     str.join(list.slice(lines, i, lines.len()), "\n")
 
 fn la_trang_chu(p: str) -> bool:
-    ["/", "/index.html",
-     "/en", "/en/", "/en/index.html",
-     "/ja", "/ja/", "/ja/index.html",
-     "/zh", "/zh/", "/zh/index.html",
-     "/ko", "/ko/", "/ko/index.html"].contains(p)
+    ["/", "/index.html"].contains(p) or p == "/en/" or p == "/ja/" or p == "/zh/" or p == "/ko/" or p == "/en" or p == "/ja" or p == "/zh" or p == "/ko" or p.ends_with("/index.html")
 
 fn la_trang_tour(p: str) -> bool:
     p.ends_with("/guide/tour") or p.ends_with("/guide/tour.html")
 
 # Chèn code vào placeholder rỗng. Chỉ thay đúng chuỗi placeholder để không đụng
-# widget đã có template riêng (hero trang chủ dùng `<template class="pg-source">`).
+# widget đã có template riêng (embed fence / hero trang chủ).
 fn chen_code(html: str, lang: str, ma: map[str, str], ids: list[str]) -> str:
     var out = html
     for id in ids:
@@ -141,7 +139,7 @@ fn jsonld_guide(url: str, lang: str) -> str:
 fn chen_jsonld(html: str, p: str, lang: str) -> str:
     if html.contains("application/ld+json") or not html.contains("</head>"):
         return html
-    let url = "https://viscript.vifast.org" + p
+    let url = SITE + p
     let block = if la_trang_chu(p):
         jsonld_chu(url, lang)
     elif la_trang_tour(p):
@@ -168,9 +166,150 @@ fn chen_template_fallback(html: str) -> str:
                 None: html
         None: html
 
-# Render một trang HTML: template đọc từ `duong` (đường dẫn file thật), `p` là URL path.
-pub fn render_trang(duong: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str]) -> Result[str, Error]:
+# Render một trang HTML tĩnh (trang chủ/playground/mini-game/reference): template đọc
+# từ `duong`, `p` là URL path; chèn i18n + JSON-LD + code bài.
+pub fn render_trang(duong: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str], langs: list[str], mac_dinh: str) -> Result[str, Error]:
     let html = fs.read(duong)?
-    let lang = ngon_ngu_trang(p)
+    let lang = ngon_ngu_trang(p, langs, mac_dinh)
     let co_code = chen_code(html, lang, ma, ids)
-    Ok(chen_jsonld(chen_i18n(chen_template_fallback(co_code), p, bang_ngu), p, lang))
+    Ok(chen_jsonld(chen_i18n(chen_template_fallback(co_code), lang, bang_ngu), p, lang))
+
+fn url_duong(lang: str, mac_dinh: str, duong: str) -> str:
+    if lang == mac_dinh:
+        duong
+    elif duong == "/":
+        "/" + lang + "/"
+    else:
+        "/" + lang + duong
+
+fn url_tinh(static_dir: str, lang: str, mac_dinh: str, duong: str) -> str:
+    # Trang tĩnh chưa dịch cho ngôn ngữ mới: dùng bản mặc định thay vì 404.
+    if lang == mac_dinh:
+        return duong
+    let tep = if duong == "/":
+        static_dir + "/" + lang + "/index.html"
+    else:
+        static_dir + "/" + lang + (duong + ".html")
+    if la_tap_tin(tep):
+        url_duong(lang, mac_dinh, duong)
+    else:
+        duong
+
+fn url_guide(lang: str, mac_dinh: str, slug: str) -> str:
+    if lang == mac_dinh:
+        "/guide/" + slug
+    else:
+        "/" + lang + "/guide/" + slug
+
+fn json_an_toan(s: str) -> str:
+    var out = str.replace(s, "\\", "\\\\")
+    out = str.replace(out, "\"", "\\\"")
+    out = str.replace(out, "\n", " ")
+    str.replace(out, "\r", " ")
+
+fn jsonld_dong(tieu_de: str, mo_ta: str, url: str, html_lang: str, slug: str) -> str:
+    let loai = if slug == "tour":
+        "LearningResource"
+    else:
+        "TechArticle"
+    var x = r"""{"@context":"https://schema.org","@type":"__LOAI__","name":"__TEN__","headline":"__TEN__","description":"__MOTA__","url":"__URL__","inLanguage":"__LANG__","isPartOf":{"@type":"WebSite","name":"ViScript","url":"https://viscript.vifast.org/"}}"""
+    x = str.replace(x, "__LOAI__", loai)
+    x = str.replace(x, "__TEN__", json_an_toan(tieu_de))
+    x = str.replace(x, "__MOTA__", json_an_toan(mo_ta))
+    x = str.replace(x, "__URL__", json_an_toan(url))
+    str.replace(x, "__LANG__", json_an_toan(html_lang))
+
+fn the_nav(meta: map[str, str], lang: str, mac_dinh: str, static_dir: str, langs: list[str], slug: str) -> str:
+    let prefix = if lang == mac_dinh:
+        ""
+    else:
+        "/" + lang
+    let home = url_tinh(static_dir, lang, mac_dinh, "/")
+    let labs = meta
+    var out = "<a class=\"brand\" href=\"" + home + "\" aria-label=\"" + str.escape_html(gia_tri(labs, lang, "brandAria")) + "\"><img class=\"brand-icon\" src=\"/brand/viscript-icon.svg\" alt=\"\" width=\"32\" height=\"32\"><span><span class=\"red\">Vi</span>Script</span></a>"
+    out = out + "<a href=\"" + home + "\">" + str.escape_html(gia_tri(labs, lang, "nav.home")) + "</a>"
+    out = out + "<a href=\"" + url_tinh(static_dir, lang, mac_dinh, "/playground") + "\">" + str.escape_html(gia_tri(labs, lang, "nav.playground")) + "</a>"
+    for muc in ["tour", "getting-started", "common-errors"]:
+        let nhan_khoa = match muc:
+            "tour": "nav.tour"
+            "getting-started": "nav.gettingStarted"
+            _: "nav.commonErrors"
+        let hien = if muc == slug:
+            " aria-current=\"page\""
+        else:
+            ""
+        out = out + "<a href=\"" + prefix + "/guide/" + muc + "\"" + hien + ">" + str.escape_html(gia_tri(labs, lang, nhan_khoa)) + "</a>"
+    out = out + "<a href=\"" + url_tinh(static_dir, lang, mac_dinh, "/guide/mini-game") + "\">" + str.escape_html(gia_tri(labs, lang, "nav.miniGame")) + "</a>"
+    out = out + "<a href=\"" + url_tinh(static_dir, lang, mac_dinh, "/guide/reference") + "\">" + str.escape_html(gia_tri(labs, lang, "nav.reference")) + "</a>"
+    out
+
+fn the_chuyen_ngu(meta: map[str, str], lang: str, mac_dinh: str, langs: list[str], slug: str) -> str:
+    var out = "<span class=\"lang-switch\" aria-label=\"" + str.escape_html(gia_tri(meta, lang, "languageAria")) + "\">"
+    for l in langs:
+        let href = url_guide(l, mac_dinh, slug)
+        let co = if l == lang:
+            " aria-current=\"true\""
+        else:
+            ""
+        let nhan = gia_tri(meta, l, "flag") + " " + gia_tri(meta, l, "short")
+        out = out + "<a href=\"" + href + "\" hreflang=\"" + str.escape_html(gia_tri(meta, l, "hreflang")) + "\"" + co + ">" + str.escape_html(nhan) + "</a>"
+    out + "</span>"
+
+fn the_hreflang(langs: list[str], meta: map[str, str], mac_dinh: str, slug: str) -> str:
+    var out = ""
+    for l in langs:
+        out = out + "<link rel=\"alternate\" hreflang=\"" + str.escape_html(gia_tri(meta, l, "hreflang")) + "\" href=\"" + SITE + url_guide(l, mac_dinh, slug) + "\">\n"
+    out + "<link rel=\"alternate\" hreflang=\"x-default\" href=\"" + SITE + url_guide(mac_dinh, mac_dinh, slug) + "\">"
+
+fn the_og_alt(langs: list[str], meta: map[str, str], lang: str) -> str:
+    var out = ""
+    for l in langs:
+        if l != lang:
+            out = out + "<meta property=\"og:locale:alternate\" content=\"" + str.escape_html(gia_tri(meta, l, "ogLocale")) + "\">\n"
+    out
+
+fn thay(shell: str, khoa: str, gia: str) -> str:
+    str.replace(shell, "%%" + khoa + "%%", gia)
+
+# Render trang guide động từ Markdown docs/<lang>/guide/<slug>.md.
+pub fn render_huong_dan(static_dir: str, docs_dir: str, p: str, ma: map[str, str], ids: list[str], bang_ngu: map[str, str], langs: list[str], mac_dinh: str, meta: map[str, str]) -> Result[str, Error]:
+    let (lang, slug) = phan_tich_duong(p, langs, mac_dinh)
+    if lang == "":
+        return fs.read(static_dir + "/khong-co")
+    let nguon_lang = chon_nguon(docs_dir, lang, slug, mac_dinh)
+    let md = doc_nguon(docs_dir, lang, slug, mac_dinh)?
+    let tieu_de = lay_tieu_de(md)
+    let mo_ta = lay_mo_ta(md)
+    let body_html = render_markdown(md)
+    let source_rel = nguon_lang + "/guide/" + slug + ".md"
+    let body_co_lien = sua_lien_ket(body_html, docs_dir, source_rel, langs, mac_dinh)
+    let body = chen_code(body_co_lien, lang, ma, ids)
+    let shell_mau = fs.read(static_dir + "/templates/guide.html")?
+    var html_lang = gia_tri(meta, lang, "htmlLang")
+    if html_lang == "":
+        html_lang = lang
+    let og_locale = gia_tri(meta, lang, "ogLocale")
+    var site_suffix = gia_tri(meta, lang, "siteSuffix")
+    if site_suffix == "":
+        site_suffix = "ViScript"
+    let tieu_de_html = str.escape_html(tieu_de)
+    let mo_ta_html = str.escape_html(mo_ta)
+    let canonical = SITE + url_guide(lang, mac_dinh, slug)
+    let tieu_de_day_du = tieu_de_html + " - " + str.escape_html(site_suffix)
+    var html = shell_mau
+    html = thay(html, "HTML_LANG", html_lang)
+    html = thay(html, "TITLE", tieu_de_day_du)
+    html = thay(html, "DESCRIPTION", mo_ta_html)
+    html = thay(html, "CANONICAL", canonical)
+    html = thay(html, "HREFLANG", the_hreflang(langs, meta, mac_dinh, slug))
+    html = thay(html, "OG_LOCALE", og_locale)
+    html = thay(html, "OG_ALT", the_og_alt(langs, meta, lang))
+    html = thay(html, "OG_TITLE", tieu_de_html)
+    html = thay(html, "OG_DESC", mo_ta_html)
+    html = thay(html, "SKIP", str.escape_html(gia_tri(meta, lang, "skip")))
+    html = thay(html, "NAV_ARIA", str.escape_html(gia_tri(meta, lang, "navAria")))
+    html = thay(html, "NAV", the_nav(meta, lang, mac_dinh, static_dir, langs, slug))
+    html = thay(html, "LANG_SWITCH", the_chuyen_ngu(meta, lang, mac_dinh, langs, slug))
+    html = thay(html, "JSONLD", jsonld_dong(tieu_de, mo_ta, canonical, html_lang, slug))
+    html = thay(html, "BODY", body)
+    Ok(chen_i18n(html, lang, bang_ngu))

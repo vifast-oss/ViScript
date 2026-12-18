@@ -1,0 +1,451 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# lib/markdown.vis - renderer Markdown subset cho nội dung web (VD-870/VD-944).
+#
+# Nguồn nội dung là Markdown trong `docs/<lang>/guide/*.md` (dùng chung cho GitHub
+# và website). Renderer chỉ hỗ trợ các khối cần cho guide: heading, paragraph,
+# list phẳng, fenced code, blockquote, table, hr, marker ví dụ dạng HTML comment
+# (GitHub-friendly) và fence `vis embed`. Không phải CommonMark; mọi text đều
+# escape, không cho HTML thô, link được lọc scheme.
+
+use std: list, map, str
+from ./util use tim, tim_tu
+
+fn heading_level(t: str) -> int:
+    var n = 0
+    while n < t.len() and str.slice(t, n, n + 1) == "#":
+        n = n + 1
+    if n >= 1 and n <= 6 and n < t.len() and str.slice(t, n, n + 1) == " ":
+        n
+    else:
+        0
+
+fn heading_text(t: str, n: int) -> str:
+    str.trim(str.slice(t, n, t.len()))
+
+fn la_fence(t: str) -> bool:
+    t.starts_with("```") or t.starts_with("~~~")
+
+fn fence_info(t: str) -> str:
+    if t.starts_with("```"):
+        str.trim(str.slice(t, 3, t.len()))
+    else:
+        str.trim(str.slice(t, 3, t.len()))
+
+fn la_hr(t: str) -> bool:
+    t == "---" or t == "***" or t == "___"
+
+fn la_quote(t: str) -> bool:
+    t.starts_with("> ")
+
+fn list_kind(t: str) -> str:
+    if t.starts_with("- ") or t.starts_with("* ") or t.starts_with("+ "):
+        "ul"
+    else:
+        let dot = tim(t, ". ")
+        if dot > 0:
+            var chi_so = true
+            var k = 0
+            while k < dot:
+                let c = str.slice(t, k, k + 1)
+                if c < "0" or c > "9":
+                    chi_so = false
+                k = k + 1
+            if chi_so:
+                "ol"
+            else:
+                ""
+        else:
+            ""
+
+fn list_item_text(t: str, kind: str) -> str:
+    if kind == "ul":
+        str.trim(str.slice(t, 2, t.len()))
+    else:
+        let dot = tim(t, ". ")
+        str.trim(str.slice(t, dot + 2, t.len()))
+
+fn la_table_sep(t: str) -> bool:
+    if t == "":
+        return false
+    var co_gach = false
+    for c in str.split(t, ""):
+        if c == "|":
+            co_gach = true
+        elif c == "-" or c == ":" or c == " ":
+            ()
+        else:
+            return false
+    co_gach
+
+fn la_directive(t: str) -> bool:
+    t.starts_with(":::example")
+
+fn directive_id(t: str) -> str:
+    if not la_directive(t):
+        return ""
+    let dau = tim(t, "id=\"")
+    if dau < 0:
+        return ""
+    let bat_dau = dau + 4
+    let ket_thuc = tim_tu(t, "\"", bat_dau)
+    if ket_thuc < 0:
+        return ""
+    str.slice(t, bat_dau, ket_thuc)
+
+fn gia_tri_thuoc(t: str, ten: str) -> str:
+    let dau = tim(t, ten + "=\"")
+    if dau < 0:
+        return ""
+    let bat_dau = dau + ten.len() + 2
+    let ket_thuc = tim_tu(t, "\"", bat_dau)
+    if ket_thuc < 0:
+        return ""
+    str.slice(t, bat_dau, ket_thuc)
+
+fn la_block(t: str) -> bool:
+    heading_level(t) > 0 or la_fence(t) or la_hr(t) or la_quote(t) or list_kind(t) != "" or la_directive(t)
+
+pub fn url_an_toan(url: str) -> str:
+    let u = str.trim(url)
+    if u == "" or u.contains("\\") or u.contains("\n") or u.contains("\r") or u.contains("\t"):
+        return ""
+    let thap = str.lower(u)
+    for bad in ["javascript:", "data:", "vbscript:"]:
+        if thap.starts_with(bad):
+            return ""
+    if u.starts_with("//"):
+        return ""
+    if u.starts_with("http://") or u.starts_with("https://") or u.starts_with("mailto:") or u.starts_with("/") or u.starts_with("./") or u.starts_with("../") or u.starts_with("#"):
+        u
+    else:
+        ""
+
+fn them_chu(out: str, buf: str) -> str:
+    out + str.escape_html(buf)
+
+fn render_anh(text: str, i: int) -> (str, int):
+    let dong_ngoac = tim_tu(text, "](", i + 2)
+    if dong_ngoac < 0:
+        ("", -1)
+    else:
+        let dong_url = tim_tu(text, ")", dong_ngoac + 2)
+        if dong_url < 0:
+            ("", -1)
+        else:
+            let alt = str.slice(text, i + 2, dong_ngoac)
+            let url = url_an_toan(str.slice(text, dong_ngoac + 2, dong_url))
+            if url == "":
+                ("", dong_url + 1)
+            else:
+                ("<img src=\"" + str.escape_html(url) + "\" alt=\"" + str.escape_html(alt) + "\" loading=\"lazy\">", dong_url + 1)
+
+pub fn render_inline(text: str) -> str:
+    var out = ""
+    var buf = ""
+    var i = 0
+    while i < text.len():
+        let c = str.slice(text, i, i + 1)
+        if c == "`":
+            let dong = tim_tu(text, "`", i + 1)
+            if dong < 0:
+                buf = buf + c
+                i = i + 1
+            else:
+                out = them_chu(out, buf)
+                buf = ""
+                out = out + "<code>" + str.escape_html(str.slice(text, i + 1, dong)) + "</code>"
+                i = dong + 1
+        elif c == "*" and i + 1 < text.len() and str.slice(text, i + 1, i + 2) == "*":
+            let dong = tim_tu(text, "**", i + 2)
+            if dong < 0:
+                buf = buf + c
+                i = i + 1
+            else:
+                out = them_chu(out, buf)
+                buf = ""
+                out = out + "<strong>" + render_inline(str.slice(text, i + 2, dong)) + "</strong>"
+                i = dong + 2
+        elif c == "*":
+            let dong = tim_tu(text, "*", i + 1)
+            if dong < 0:
+                buf = buf + c
+                i = i + 1
+            else:
+                out = them_chu(out, buf)
+                buf = ""
+                out = out + "<em>" + render_inline(str.slice(text, i + 1, dong)) + "</em>"
+                i = dong + 1
+        elif c == "!" and i + 1 < text.len() and str.slice(text, i + 1, i + 2) == "[":
+            let (anh, next_i) = render_anh(text, i)
+            if next_i < 0:
+                buf = buf + c
+                i = i + 1
+            else:
+                out = them_chu(out, buf)
+                buf = ""
+                out = out + anh
+                i = next_i
+        elif c == "[":
+            let dong_ngoac = tim_tu(text, "](", i + 1)
+            if dong_ngoac < 0:
+                buf = buf + c
+                i = i + 1
+            else:
+                let dong_url = tim_tu(text, ")", dong_ngoac + 2)
+                if dong_url < 0:
+                    buf = buf + c
+                    i = i + 1
+                else:
+                    out = them_chu(out, buf)
+                    buf = ""
+                    let nhan = str.slice(text, i + 1, dong_ngoac)
+                    let url = url_an_toan(str.slice(text, dong_ngoac + 2, dong_url))
+                    if url == "":
+                        out = out + render_inline(nhan)
+                    else:
+                        out = out + "<a href=\"" + str.escape_html(url) + "\" rel=\"noopener noreferrer\">" + render_inline(nhan) + "</a>"
+                    i = dong_url + 1
+        elif c == "<":
+            let dong = tim_tu(text, ">", i + 1)
+            if dong > i + 1:
+                let ben_trong = str.trim(str.slice(text, i + 1, dong))
+                let thap = str.lower(ben_trong)
+                if thap.starts_with("http://") or thap.starts_with("https://") or thap.starts_with("mailto:"):
+                    out = them_chu(out, buf)
+                    buf = ""
+                    let url = url_an_toan(ben_trong)
+                    if url == "":
+                        out = out + str.escape_html(ben_trong)
+                    else:
+                        out = out + "<a href=\"" + str.escape_html(url) + "\" rel=\"noopener noreferrer\">" + str.escape_html(ben_trong) + "</a>"
+                    i = dong + 1
+                else:
+                    buf = buf + c
+                    i = i + 1
+            else:
+                buf = buf + c
+                i = i + 1
+        else:
+            buf = buf + c
+            i = i + 1
+    them_chu(out, buf)
+
+fn cells(line: str) -> list[str]:
+    let sentinel = "\u{1f}"
+    let da_an = str.replace(str.trim(line), "\\|", sentinel)
+    var out: list[str] = []
+    let parts = str.split(da_an, "|")
+    var i = 0
+    for p in parts:
+        if not (i == 0 and str.trim(p) == "") and not (i == parts.len() - 1 and str.trim(p) == ""):
+            out = list.concat(out, [str.replace(str.trim(p), sentinel, "|")])
+        i = i + 1
+    out
+
+fn render_table(lines: list[str], start: int, end: int) -> (str, int):
+    let header = cells(lines[start])
+    var out = "<table><thead><tr>"
+    for c in header:
+        out = out + "<th>" + render_inline(c) + "</th>"
+    out = out + "</tr></thead><tbody>"
+    var i = start + 2
+    while i < end:
+        let t = str.trim(lines[i])
+        if t == "" or not t.contains("|"):
+            break
+        let row = cells(lines[i])
+        out = out + "<tr>"
+        var k = 0
+        while k < header.len():
+            let c = if k < row.len(): row[k] else: ""
+            out = out + "<td>" + render_inline(c) + "</td>"
+            k = k + 1
+        out = out + "</tr>"
+        i = i + 1
+    (out + "</tbody></table>", i)
+
+fn render_embed(code: str, title: str) -> str:
+    let thuoc = if title == "":
+        ""
+    else:
+        " data-title=\"" + str.escape_html(title) + "\""
+    "<div class=\"pg-embed\"" + thuoc + "><template class=\"pg-source\">" + str.escape_html(code) + "</template></div>"
+
+fn render_blocks(lines: list[str], start: int, end: int) -> str:
+    var out = ""
+    var i = start
+    var pending_embed = ""
+    var co_embed_cho = false
+    while i < end:
+        let raw = lines[i]
+        let t = str.trim(raw)
+        if t == "":
+            i = i + 1
+            continue
+        if t.starts_with("<!--"):
+            if t.contains("vis:example"):
+                let did = gia_tri_thuoc(t, "id")
+                if did != "":
+                    out = out + "<div class=\"pg-embed\" data-lesson=\"" + str.escape_html(did) + "\"></div>"
+            elif t.contains("vis:embed"):
+                pending_embed = gia_tri_thuoc(t, "title")
+                co_embed_cho = true
+            while i < end and not lines[i].contains("-->"):
+                i = i + 1
+            if i < end:
+                i = i + 1
+            continue
+        let h = heading_level(t)
+        if h > 0:
+            out = out + "<h" + str(h) + ">" + render_inline(heading_text(t, h)) + "</h" + str(h) + ">"
+            i = i + 1
+            continue
+        if la_fence(t):
+            let info = fence_info(t)
+            var code = ""
+            i = i + 1
+            while i < end and not la_fence(str.trim(lines[i])):
+                code = code + lines[i] + "\n"
+                i = i + 1
+            if i < end:
+                i = i + 1
+            if info.starts_with("vis embed") or co_embed_cho:
+                var title = gia_tri_thuoc(info, "title")
+                if title == "" and co_embed_cho:
+                    title = pending_embed
+                out = out + render_embed(code, title)
+                pending_embed = ""
+                co_embed_cho = false
+            else:
+                let lop_ma = if info == "":
+                    ""
+                else:
+                    " class=\"language-" + str.escape_html(info) + "\""
+                out = out + "<pre class=\"code\"><code" + lop_ma + ">" + str.escape_html(code) + "</code></pre>"
+            continue
+        if la_hr(t):
+            out = out + "<hr>"
+            i = i + 1
+            continue
+        if la_quote(t):
+            var inner: list[str] = []
+            while i < end and la_quote(str.trim(lines[i])):
+                let q = str.trim(lines[i])
+                inner = list.concat(inner, [str.slice(q, 2, q.len())])
+                i = i + 1
+            out = out + "<blockquote>" + render_blocks(inner, 0, inner.len()) + "</blockquote>"
+            continue
+        let kind = list_kind(t)
+        if kind != "":
+            var items: list[str] = []
+            while i < end:
+                let lt = str.trim(lines[i])
+                if list_kind(lt) != kind:
+                    break
+                items = list.concat(items, [list_item_text(lt, kind)])
+                i = i + 1
+            let tag = if kind == "ol":
+                "ol"
+            else:
+                "ul"
+            out = out + "<" + tag + ">"
+            for it in items:
+                out = out + "<li>" + render_inline(it) + "</li>"
+            out = out + "</" + tag + ">"
+            continue
+        let did = directive_id(t)
+        if did != "":
+            out = out + "<div class=\"pg-embed\" data-lesson=\"" + str.escape_html(did) + "\"></div>"
+            i = i + 1
+            continue
+        if t.contains("|") and i + 1 < end and la_table_sep(str.trim(lines[i + 1])):
+            let (bang, next_i) = render_table(lines, i, end)
+            out = out + bang
+            i = next_i
+            continue
+        var para: list[str] = []
+        while i < end:
+            let pt = str.trim(lines[i])
+            if pt == "" or la_block(pt) or pt.starts_with("<!--"):
+                break
+            para = list.concat(para, [pt])
+            i = i + 1
+        out = out + "<p>" + render_inline(str.join(para, " ")) + "</p>"
+    out
+
+pub fn tach_front_matter(md: str) -> (map[str, str], str):
+    var meta: map[str, str] = {}
+    let lines = str.split(md, "\n")
+    if lines.len() == 0 or str.trim(lines[0]) != "---":
+        return (meta, md)
+    var i = 1
+    while i < lines.len() and str.trim(lines[i]) != "---":
+        let line = lines[i]
+        let sep = tim(line, ":")
+        if sep > 0:
+            let key = str.trim(str.slice(line, 0, sep))
+            var val = str.trim(str.slice(line, sep + 1, line.len()))
+            if val.len() >= 2 and ((val.starts_with("\"") and val.ends_with("\"")) or (val.starts_with("'") and val.ends_with("'"))):
+                val = str.slice(val, 1, val.len() - 1)
+            meta = map.insert(meta, key, val)
+        i = i + 1
+    if i < lines.len():
+        i = i + 1
+    (meta, str.join(list.slice(lines, i, lines.len()), "\n"))
+
+pub fn render_markdown(md: str) -> str:
+    let (meta, body) = tach_front_matter(md)
+    let lines = str.split(body, "\n")
+    render_blocks(lines, 0, lines.len())
+
+# Tiêu đề H1 đầu tiên của tài liệu (dùng cho <title>/og:title).
+pub fn lay_tieu_de(md: str) -> str:
+    let (meta, body) = tach_front_matter(md)
+    let tieu_de_meta = map.get_or(meta, "title", "")
+    if tieu_de_meta != "":
+        return tieu_de_meta
+    for line in str.split(body, "\n"):
+        let t = str.trim(line)
+        if t.starts_with("# "):
+            return str.trim(str.slice(t, 2, t.len()))
+    ""
+
+# Mô tả ngắn: front matter description, nếu không có thì đoạn văn đầu tiên.
+pub fn lay_mo_ta(md: str) -> str:
+    let (meta, body) = tach_front_matter(md)
+    let mo_ta_meta = map.get_or(meta, "description", "")
+    if mo_ta_meta != "":
+        return mo_ta_meta
+    var fence = false
+    for line in str.split(body, "\n"):
+        let t = str.trim(line)
+        if la_fence(t):
+            fence = not fence
+            continue
+        if fence or t == "" or heading_level(t) > 0 or t.starts_with("<!--") or t.starts_with("```") or t.starts_with("~~~") or la_hr(t) or la_quote(t) or list_kind(t) != "" or t.starts_with("|") or la_directive(t) or t.contains(".md)"):
+            continue
+        var s = t
+        s = str.replace(s, "**", "")
+        s = str.replace(s, "`", "")
+        s = str.replace(s, "*", "")
+        if s.len() > 300:
+            s = str.slice(s, 0, 300)
+        return s
+    ""
+
+test fn url_an_toan_va_front_matter():
+    assert_eq(url_an_toan("https://example.com/a"), "https://example.com/a")
+    assert_eq(url_an_toan("javascript:alert(1)"), "")
+    assert_eq(url_an_toan("//evil.example"), "")
+    let (meta, body) = tach_front_matter("---\ntitle: \"Xin chào\"\n---\nnoi dung")
+    assert_eq(meta["title"], "Xin chào")
+    assert_eq(body, "noi dung")
+
+test fn marker_comment_va_embed():
+    assert_eq(render_markdown("<!-- vis:example id=\"xin-chao\" -->"), "<div class=\"pg-embed\" data-lesson=\"xin-chao\"></div>")
+    let out = render_markdown("<!-- vis:embed title=\"Thử\" -->\n```vis\nprint(1)\n```")
+    assert out.contains("data-title=\"Thử\"") and out.contains("<template class=\"pg-source\">")
+    let auto = render_markdown("xem <https://viscript.vifast.org/guide/tour>")
+    assert auto.contains("<a href=\"https://viscript.vifast.org/guide/tour\"")
+    assert_eq(lay_tieu_de("# Xin chào\n\n## Phụ"), "Xin chào")
+    assert_eq(lay_mo_ta("# Chủ đề\n\nĐoạn **đầu** có `code`."), "Đoạn đầu có code.")

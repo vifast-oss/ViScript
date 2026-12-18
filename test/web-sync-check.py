@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Kiểm đồng bộ nội dung web tĩnh 5 ngữ (tiếng Việt mặc định tại `/`, bản dịch `/en/ /ja/ /zh/ /ko/`).
+"""Kiểm đồng bộ tài liệu web đa ngữ (tiếng Việt mặc định tại `/`, bản dịch `/en/ /ja/ /zh/ /ko/`).
 
-Sau 0.11.0, nội dung trang nằm trực tiếp trong HTML tĩnh (đã bỏ pipeline Markdown
-runtime trùng lặp `lib/content.vis` + `lib/markdown.vis` + `content/<lang>/guide/*.md`).
-Cổng này kiểm phần còn lại:
-- mọi trang guide 5 ngữ tồn tại và không còn mảnh danh sách vỡ `</li></ul><p>…</p><ul><li>`;
-- bộ ba meta description (name/og/twitter) trên tour + getting-started trùng nhau;
-- số bài tour khớp: tour.html (thứ tự data-lesson) == examples.json == examples-i18n.json;
-- số bài tour nhất quán giữa tour, examples.json, trang chủ và getting-started mọi ngữ;
-- mọi liên kết nội bộ tương đối trong HTML tĩnh trỏ tới tệp có thật (bỏ route động server);
+Từ 0.11.0 (VD-944), nội dung guide (tour/getting-started/common-errors) là
+Markdown trong `docs/<lang>/guide/*.md` — nguồn chung cho GitHub và website;
+server render động qua `web/server/lib/{content,markdown,ssr}.vis` + shell
+`web/server/static/templates/guide.html`. Không còn HTML nội dung tĩnh trùng lặp.
+
+Cổng này kiểm:
+- manifest `web/server/i18n/languages.json` khớp bộ dữ liệu ngôn ngữ và tài liệu guide;
+- 15 trang guide Markdown tồn tại, không còn directive `:::example` thô;
+- 23 bài tour trong `docs/*/guide/tour.md` khớp thứ tự `examples.json`;
+- HTML nội dung guide tĩnh đã bị xoá; template shell đủ placeholder;
+- liên kết nội bộ trong HTML tĩnh còn lại trỏ tới tệp có thật hoặc route guide động;
 - 5 trang tham chiếu khớp 100% tên + chữ ký `agent/API-STD.txt`.
 """
 
@@ -19,97 +22,131 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 
 REPO = Path(__file__).resolve().parents[1]
 STATIC = REPO / "web/server/static"
-LANGS = ("vi", "en", "ja", "zh", "ko")
-SLUGS = ("tour", "getting-started", "common-errors", "mini-game", "reference")
-
-FRAG_RE = re.compile(
-    r"<ul><li>(?:(?!</li>).)*</li></ul>\s*<p>(?:(?!</p>).)*</p>\s*<ul><li>", re.S)
-TAG_RE = re.compile(r"<[^>]+>")
-
-
-def norm(s: str) -> str:
-    s = TAG_RE.sub("", s)
-    s = html_lib.unescape(s).replace("`", "")
-    return re.sub(r"\s+", " ", s).strip()
+DOCS = REPO / "docs"
+LANGS_JSON = REPO / "web/server/i18n/languages.json"
+SLUGS = ("tour", "getting-started", "common-errors")
+STATIC_APP_SLUGS = ("mini-game", "reference")
+EXAMPLE_RE = re.compile(r'<!--\s*vis:example\s+id="([^"]+)"\s*-->')
+EMBED_RE = re.compile(r'<!--\s*vis:embed\b|```vis embed\b')
 
 
-def page(lang: str, slug: str) -> Path:
-    base = STATIC if lang == "vi" else STATIC / lang
+def page_html(lang: str, slug: str, default: str) -> Path:
+    base = STATIC if lang == default else STATIC / lang
     return base / "guide" / f"{slug}.html"
-
-
-def meta_triple(path: Path) -> list[str | None]:
-    t = path.read_text(encoding="utf-8")
-    pats = [r'<meta name="description" content="([^"]*)"',
-            r'<meta property="og:description" content="([^"]*)"',
-            r'<meta name="twitter:description" content="([^"]*)"']
-    vals = []
-    for pat in pats:
-        m = re.search(pat, t)
-        vals.append(m.group(1) if m else None)
-    return vals
 
 
 def main() -> int:
     problems: list[str] = []
 
-    for lang in LANGS:
+    # 1. Manifest ngôn ngữ
+    try:
+        manifest = json.loads(LANGS_JSON.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        print(f"not ok - cannot read {LANGS_JSON}: {e}", file=sys.stderr)
+        return 1
+    default = manifest.get("default", "vi")
+    entries = manifest.get("languages", [])
+    if not isinstance(entries, list) or not entries:
+        print("not ok - languages.json thiếu languages[]", file=sys.stderr)
+        return 1
+    langs: list[str] = []
+    for e in entries:
+        code = e.get("code", "") if isinstance(e, dict) else ""
+        if not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z]{2,4})?", code or ""):
+            problems.append(f"languages.json: mã ngôn ngữ sai `{code!r}`")
+            continue
+        if code in langs:
+            problems.append(f"languages.json: trùng mã `{code}`")
+        langs.append(code)
+        for key in ("htmlLang", "hreflang", "ogLocale", "name", "short", "flag",
+                    "skip", "brandAria", "navAria", "languageAria", "siteSuffix"):
+            if not str(e.get(key, "")).strip():
+                problems.append(f"languages.json[{code}]: thiếu trường `{key}`")
+        nav = e.get("nav") if isinstance(e.get("nav"), dict) else {}
+        for key in ("home", "playground", "tour", "gettingStarted",
+                    "commonErrors", "miniGame", "reference"):
+            if not str(nav.get(key, "")).strip():
+                problems.append(f"languages.json[{code}].nav: thiếu `{key}`")
+    if default not in langs:
+        problems.append(f"languages.json: ngôn ngữ mặc định `{default}` không có trong languages[]")
+    for lang in langs:
+        if not (REPO / f"web/server/i18n/{lang}.json").is_file():
+            problems.append(f"thiếu web/server/i18n/{lang}.json")
+        if not (DOCS / lang).is_dir():
+            problems.append(f"thiếu thư mục docs/{lang}/")
+
+    # 2. Tài liệu guide Markdown — nguồn duy nhất
+    for lang in langs:
         for slug in SLUGS:
-            hp = page(lang, slug)
-            if not hp.is_file():
-                problems.append(f"{lang}/{slug}: thiếu HTML tĩnh")
+            md = DOCS / lang / "guide" / f"{slug}.md"
+            if not md.is_file():
+                problems.append(f"{lang}/guide/{slug}: thiếu Markdown nguồn {md.relative_to(REPO)}")
                 continue
-            text = hp.read_text(encoding="utf-8")
-            frags = len(FRAG_RE.findall(text))
-            if frags:
-                problems.append(f"{lang}/{slug}: {frags} mảnh danh sách vỡ trong HTML tĩnh")
+            text = md.read_text(encoding="utf-8")
+            if len(text.strip()) < 100:
+                problems.append(f"{md.relative_to(REPO)}: nội dung quá ngắn")
+            if ":example{" in text or ":embed{" in text:
+                problems.append(f"{md.relative_to(REPO)}: còn directive :::… thô (không thân thiện GitHub)")
 
-    for lang in LANGS:
-        for slug in ("tour", "getting-started"):
-            vals = meta_triple(page(lang, slug))
-            if any(v is None for v in vals):
-                problems.append(f"{lang}/{slug}: thiếu thẻ meta description (og/twitter)")
-            elif len(set(vals)) != 1:
-                problems.append(f"{lang}/{slug}: bộ ba meta description lệch nhau")
+    # 3. HTML nội dung guide tĩnh đã gỡ; ứng dụng tĩnh vẫn còn
+    for lang in langs:
+        for slug in SLUGS:
+            if page_html(lang, slug, default).exists():
+                problems.append(f"{lang}/guide/{slug}.html: còn HTML nội dung tĩnh trùng lặp")
+        for slug in STATIC_APP_SLUGS:
+            if not page_html(lang, slug, default).is_file():
+                problems.append(f"{lang}/guide/{slug}.html: thiếu trang ứng dụng tĩnh")
 
-    tour_html = page("vi", "tour").read_text(encoding="utf-8")
-    tour_ids = re.findall(r'class="pg-embed" data-lesson="([^"]+)"', tour_html)
-    if len(tour_ids) != len(set(tour_ids)):
-        problems.append("en/tour.html: lặp data-lesson")
-    ex_ids = [e["id"] for e in json.loads((STATIC / "examples.json").read_text(encoding="utf-8"))]
+    # 4. Template shell đủ placeholder và không chứa nội dung tĩnh
+    tpl = STATIC / "templates/guide.html"
+    if not tpl.is_file():
+        problems.append("thiếu web/server/static/templates/guide.html")
+    else:
+        t = tpl.read_text(encoding="utf-8")
+        for key in ("HTML_LANG", "TITLE", "DESCRIPTION", "CANONICAL", "HREFLANG",
+                    "OG_LOCALE", "OG_ALT", "SKIP", "NAV_ARIA", "NAV", "LANG_SWITCH",
+                    "JSONLD", "BODY"):
+            if f"%%{key}%%" not in t:
+                problems.append(f"templates/guide.html: thiếu placeholder %%{key}%%")
+        if "aria-current=\"page\"" in t:
+            problems.append("templates/guide.html: còn nav aria-current tĩnh (phải do SSR sinh)")
+
+    # 5. Tour 23 bài khớp examples.json + examples-i18n.json
+    ex = json.loads((STATIC / "examples.json").read_text(encoding="utf-8"))
+    ex_ids = [e["id"] for e in ex]
     i18n_ids = list(json.loads((STATIC / "examples-i18n.json").read_text(encoding="utf-8")).keys())
-    if tour_ids != ex_ids[:len(tour_ids)]:
-        problems.append(f"tour id không khớp phần đầu examples.json (tour={len(tour_ids)}, json={len(ex_ids)})")
     if set(i18n_ids) != set(ex_ids):
         problems.append("examples-i18n.json lệch tập id với examples.json")
+    base_ids: list[str] | None = None
+    for lang in langs:
+        md = DOCS / lang / "guide/tour.md"
+        if not md.is_file():
+            continue
+        ids = EXAMPLE_RE.findall(md.read_text(encoding="utf-8"))
+        if len(ids) != len(set(ids)):
+            problems.append(f"{lang}/guide/tour.md: lặp marker vis:example")
+        if len(ids) != 23:
+            problems.append(f"{lang}/guide/tour.md: có {len(ids)} bài, mong đợi 23")
+        if ids != ex_ids[:len(ids)]:
+            problems.append(f"{lang}/guide/tour.md: thứ tự id không khớp examples.json")
+        if base_ids is None:
+            base_ids = ids
+        elif ids != base_ids:
+            problems.append(f"{lang}/guide/tour.md: tập/thứ tự bài khác {default}")
+        ce = DOCS / lang / "guide/common-errors.md"
+        if ce.is_file() and not EMBED_RE.search(ce.read_text(encoding="utf-8")):
+            problems.append(f"{lang}/guide/common-errors.md: thiếu ví dụ embed")
 
-    n_tour = len(tour_ids)
-    if n_tour != 23:
-        problems.append(f"tour.html có {n_tour} bài, mong đợi 23")
-    for lang in LANGS:
-        text = norm(page(lang, "getting-started").read_text(encoding="utf-8"))
-        if str(n_tour) not in text or not re.search(
-            rf"{n_tour}\s*(?:bài|lessons|の?\s*レッスン|节课程|节课|개 레슨)", text
-        ):
-            problems.append(f"{lang}/getting-started: thiếu số bài tour {n_tour}")
-        for slug in ("tour", "getting-started"):
-            t = page(lang, slug).read_text(encoding="utf-8")
-            if f'hreflang="vi"' not in t or f'hreflang="en"' not in t:
-                problems.append(f"{lang}/{slug}: thiếu hreflang vi/en")
-
-    for hp in (STATIC / "index.html", STATIC / "en/index.html"):
-        t = hp.read_text(encoding="utf-8")
-        if "<items" in t or "</items>" in t:
-            problems.append(f"{hp.relative_to(REPO)}: còn thẻ lạ <items> thay vì <dl>")
-        if re.search(r"Hai mươi hai bài|Twenty-two lessons", t):
-            problems.append(f"{hp.relative_to(REPO)}: còn cụm '22 bài' cũ")
-
-    # Liên kết tương đối trong HTML tĩnh phải trỏ tới tệp có thật.
+    # 6. Liên kết nội bộ trong HTML tĩnh (trừ template shell do SSR điền)
     dynamic = ("/admin", "/login", "/logout", "/healthz", "/api/")
     for html in sorted(STATIC.rglob("*.html")):
+        rel = html.relative_to(STATIC)
+        if rel.parts and rel.parts[0] == "templates":
+            continue
         raw = html.read_text(encoding="utf-8")
         for m in re.finditer(r'(?:href|src|action)="([^"]+)"', raw):
             u = m.group(1).strip()
@@ -121,7 +158,20 @@ def main() -> int:
             if p.startswith("/") and any(p == d or p.startswith(d + "/") for d in dynamic):
                 continue
             target = (STATIC / p.lstrip("/")) if p.startswith("/") else (html.parent / p)
-            ok = target.exists()
+            url_path = urlsplit(urljoin("https://x/" + rel.as_posix(), u)).path
+            doc_route = False
+            for lang in langs:
+                pref = "" if lang == default else f"/{lang}"
+                mm = re.fullmatch(re.escape(pref) + r"/guide/([a-z0-9-]+)", url_path)
+                if mm:
+                    slug = mm.group(1)
+                    cand = DOCS / lang / "guide" / f"{slug}.md"
+                    if not cand.is_file():
+                        cand = DOCS / default / "guide" / f"{slug}.md"
+                    doc_route = cand.is_file()
+                    if doc_route:
+                        break
+            ok = doc_route or target.exists()
             if not ok and not p.endswith("/"):
                 ok = Path(str(target) + ".html").is_file() or (target.is_dir() and (target / "index.html").is_file())
             if not ok and p.endswith("/"):
@@ -129,6 +179,7 @@ def main() -> int:
             if not ok:
                 problems.append(f"{html.relative_to(REPO)}: liên kết gãy `{u}`")
 
+    # 7. Reference khớp API-STD
     api_path = REPO / "agent/API-STD.txt"
     api: dict[str, str] = {}
     if not api_path.is_file():
@@ -150,8 +201,8 @@ def main() -> int:
         r'<li data-search="[^"]*"><code>([^<]+)</code>'
         r'<span class="api-sig">([^<]*)</span></li>'
     )
-    for lang in LANGS:
-        pg = page(lang, "reference")
+    for lang in langs:
+        pg = page_html(lang, "reference", default)
         if not pg.is_file():
             problems.append(f"reference/{lang}: thiếu trang tham chiếu")
             continue
@@ -176,8 +227,8 @@ def main() -> int:
             print(f"not ok - {p}", file=sys.stderr)
         print(f"# web-sync: {len(problems)} vấn đề", file=sys.stderr)
         return 1
-    print("# web-sync: HTML/meta/danh-sách/id/liên kết đồng bộ ở cả 5 ngữ (tiếng Việt mặc định)")
-    print(f"# web-sync: reference 5 ngữ khớp API-STD ({len(api)} hàm)")
+    print(f"# web-sync: {len(langs)} ngôn ngữ × {len(SLUGS)} guide Markdown động, tour 23 bài, link/template đồng bộ")
+    print(f"# web-sync: reference {len(langs)} ngữ khớp API-STD ({len(api)} hàm)")
     return 0
 
 

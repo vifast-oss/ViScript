@@ -178,7 +178,7 @@ Mức cải thiện dưới ngưỡng 5% nên không được chấp nhận là 
 
 ## Tham chiếu
 
-- [Bắt đầu nhanh](getting-started.md) — cách chạy chương trình và làm quen môi trường.
+- [Bắt đầu nhanh](guide/getting-started.md) — cách chạy chương trình và làm quen môi trường.
 - [CLI](cli.md) — các tuỳ chọn dòng lệnh liên quan như `--time`, `--no-cache`, `--interp`.
 - [Hạn chế của ngôn ngữ](han-che-ngon-ngu.md) — các giới hạn ngữ nghĩa và hành vi cần lưu ý khi thiết kế chương trình.
 - [FAQ](faq.md) — các câu hỏi thường gặp khi sử dụng ViScript.

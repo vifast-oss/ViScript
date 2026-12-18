@@ -347,7 +347,7 @@ vis test --json --fail-fast --jobs 4
 
 The example above uses `sh` (Linux/macOS/Git Bash). On PowerShell, set `$ErrorActionPreference = "Stop"` and run the equivalent `vis` commands.
 
-For GitHub Actions, install ViScript with `install.sh` / `install.ps1` (see [Getting started](getting-started.md)) and then run the same three commands; no `cargo` toolchain is required on the CI runner.
+For GitHub Actions, install ViScript with `install.sh` / `install.ps1` (see [Getting started](guide/getting-started.md)) and then run the same three commands; no `cargo` toolchain is required on the CI runner.
 
 ## 17. See also
 

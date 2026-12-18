@@ -252,6 +252,6 @@ Người học đạt mức hiểu cơ bản của Bài 00 khi có thể:
 - [README của bộ tài liệu học tập](README.md) — mục tiêu, phạm vi và cách sử dụng bộ bài học.
 - [Bài 01 — Kiểu tĩnh và nhãn `{error}`](01-kieu-tinh-va-loi-error.md) — bài tiếp theo trong lộ trình.
 - [Đặc tả từ vựng và ngữ pháp ViScript](../../SPEC-lex.md) — đặc tả ngôn ngữ trong kho mã.
-- [Tài liệu bắt đầu nhanh](../getting-started.md) — hướng dẫn cài đặt và chạy ViScript.
+- [Tài liệu bắt đầu nhanh](../guide/getting-started.md) — hướng dẫn cài đặt và chạy ViScript.
 - Mã nguồn và bộ kiểm thử của ViScript 0.11.0 trong kho mã này — nguồn sự thật kỹ thuật cho hành vi hiện hành.
 - Các tệp ví dụ trong kho mã: `test/sem/generic/cong-int.vis`, `test/sem/result/ok.vis`.
