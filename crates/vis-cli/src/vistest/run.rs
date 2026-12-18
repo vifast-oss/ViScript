@@ -11,7 +11,7 @@ fn usage_text() -> String {
     let mut s = String::new();
     s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--cap <spec>] [--timeout <ms>] [--json] [--reporter tap|json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [--lang vi|en|ja|zh|ko] [thư mục|tệp]");
     s.push('\n');
-    s.push_str("  --filter <substr>: chỉ chạy ca có tên `test fn` hoặc đường dẫn hiển thị chứa <substr> (phân biệt hoa/thường); chuỗi rỗng hoặc không khớp ⇒ `1..0`, exit 0
+    s.push_str("  --filter <từ khoá>: chỉ chạy ca có tên `test fn` hoặc đường dẫn hiển thị khớp <từ khoá> (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND); chuỗi rỗng hoặc không khớp ⇒ `1..0`, exit 0
   --list: chỉ in tên các ca đã chọn (mỗi dòng), không chạy; --list --json in {{\"tests\":[…]}}.");
     s.push('\n');
     s.push_str("  --reporter tap|json: chọn định dạng đầu ra (mặc định tap); `json` tương đương `--json`; không đi cùng giá trị xung đột với `--json`; lặp cờ hoặc giá trị lạ ⇒ exit 2");
@@ -424,10 +424,29 @@ pub fn run(args: &[String]) -> ExitCode {
     // `test fn <tên>` → `fn main`); tệp thường giữ nguyên hành vi fixture `.out`/`.err`.
     // **VD-267**: áp `--filter` **tại đây**, trước mọi lần chạy ⇒ ca bị loại không có tác dụng phụ.
     let loc = loc.as_deref();
-    let chon = |ten: &str| match loc {
-        None => true,
-        // Quy ước VD-267: chuỗi rỗng ⇒ chọn 0 ca (tài liệu ở `usage`).
-        Some(f) => !f.is_empty() && ten.contains(f),
+    // **ST-1337 (VD-976)**: không phân biệt hoa/thường; nhiều từ khoảng trắng là AND, mỗi từ
+    // khớp tên `test fn` hoặc đường dẫn hiển thị; chuỗi rỗng/toàn khoảng trắng ⇒ chọn 0 ca.
+    let loc_terms: Vec<String> = loc
+        .map(|f| {
+            f.to_lowercase()
+                .split_whitespace()
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default();
+    let loc_rong = loc.is_some() && loc_terms.is_empty();
+    let chon = |ten: Option<&str>, duong: &str| -> bool {
+        if loc.is_none() {
+            return true;
+        }
+        if loc_rong {
+            return false;
+        }
+        let ten_l = ten.map(str::to_lowercase).unwrap_or_default();
+        let duong_l = duong.to_lowercase();
+        loc_terms
+            .iter()
+            .all(|t| ten_l.contains(t) || duong_l.contains(t))
     };
     let mut ca: Vec<(PathBuf, Option<String>)> = Vec::new();
     for p in files {
@@ -442,7 +461,7 @@ pub fn run(args: &[String]) -> ExitCode {
             } else {
                 rel.to_string_lossy().to_string()
             };
-            if chon(&ten_loc) {
+            if chon(None, &ten_loc) {
                 ca.push((p, None));
             }
         } else {
@@ -455,7 +474,7 @@ pub fn run(args: &[String]) -> ExitCode {
                 rel.to_string_lossy().to_string()
             };
             for (ten, _test_span, _name_span) in tests {
-                if !chon(&ten) && !chon(&ten_loc) {
+                if !chon(Some(&ten), &ten_loc) {
                     continue;
                 }
                 ca.push((p.clone(), Some(ten)));

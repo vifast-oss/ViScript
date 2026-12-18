@@ -9,9 +9,10 @@
 //! **ST-880b**: VM là mặc định (`--no-cache`); `--interp` chọn đường thông dịch HIR.
 //!
 //! **VD-267**:
-//! - `--filter <substr>` — chỉ chọn ca có **tên `test fn`** hoặc **đường dẫn hiển thị** của fixture
-//!   chứa `<substr>` (phân biệt hoa/thường). Lọc **trước khi chạy** nên ca bị loại không có tác dụng
-//!   phụ. Chuỗi rỗng hoặc không ca nào khớp ⇒ TAP hợp lệ `1..0`, exit **0**.
+//! - `--filter <từ khoá>` — chỉ chọn ca có **tên `test fn`** hoặc **đường dẫn hiển thị** của fixture
+//!   khớp từ khoá: **không phân biệt hoa/thường**, nhiều từ cách nhau bởi khoảng trắng là **AND**
+//!   (mỗi từ khớp tên hoặc đường dẫn; `ST-1337`). Lọc **trước khi chạy** nên ca bị loại không có tác
+//!   dụng phụ. Chuỗi rỗng/không khớp ⇒ TAP hợp lệ `1..0`, exit **0**.
 //! - `--fail-fast` — dừng ngay sau ca `not ok` **đầu tiên**. Kế hoạch TAP đếm **ca đã chạy**
 //!   (`1..<đã chạy>`), không phải số ca đã chọn; `--json` cũng đếm ca đã chạy. Exit vẫn **1**.
 //!

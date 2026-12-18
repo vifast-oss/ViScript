@@ -2,8 +2,9 @@
 //! **VD-267** — `vis test --filter <substr>` và `--fail-fast`.
 //!
 //! Khoá hành vi:
-//! - `--filter` chọn theo **tên `test fn`** hoặc **đường dẫn hiển thị** của fixture, phân biệt
-//!   hoa/thường; lọc **trước khi chạy** nên ca bị loại không chạy (ca đỏ bị loại không làm đỏ).
+//! - `--filter` chọn theo **tên `test fn`** hoặc **đường dẫn hiển thị** của fixture, không phân
+//!   biệt hoa/thường, nhiều từ khoảng trắng là AND; lọc **trước khi chạy** nên ca bị loại không chạy
+//!   (ca đỏ bị loại không làm đỏ).
 //! - Không khớp (hoặc chuỗi rỗng) ⇒ `TAP version 13` + `1..0`, exit **0**.
 //! - `--fail-fast` dừng sau ca `not ok` đầu tiên; kế hoạch TAP = **số ca đã chạy**, exit **1**.
 //! - `--json` đếm cùng tập ca đã chạy; cờ lạ / thiếu giá trị `--filter` vẫn exit **2**.
@@ -160,14 +161,14 @@ fn loc_theo_duong_dan_fixture_va_tep_don() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// (c) Không khớp / chuỗi rỗng / sai hoa-thường ⇒ `1..0`, exit 0 (TAP hợp lệ).
+/// (c) Không khớp / chuỗi rỗng ⇒ `1..0`, exit 0; hoa-thường khác vẫn khớp (ST-1337).
 #[test]
 fn loc_khong_khop_ra_plan_rong_exit_0() {
     let d = tam("loc-rong");
     ghi(&d, "a_ok.vis", "print(1)\n");
     ghi_out(&d, "a_ok.out", "1\n");
 
-    for f in ["khong_co_ca_nao", "A_OK", ""] {
+    for f in ["khong_co_ca_nao", ""] {
         let (c, o, e) = vis(&[
             "test",
             "--no-strict-caps",
@@ -180,6 +181,54 @@ fn loc_khong_khop_ra_plan_rong_exit_0() {
         kiem_tap(&o);
     }
 
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "A_OK",
+        d.to_str().unwrap(),
+    ]);
+    assert_eq!(c, 0, "không phân biệt hoa/thường: {o} {e}");
+    assert_eq!(o, "TAP version 13\n1..1\nok 1 - a_ok.vis\n");
+    kiem_tap(&o);
+
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// (i) **ST-1337 (VD-976)** — nhiều từ khoảng trắng là AND, mỗi từ khớp tên test hoặc đường
+/// dẫn; ca đỏ `beta_hai` bị loại.
+#[test]
+fn loc_nhieu_tu_and_khop_ten_hoac_duong() {
+    let d = tam("loc-and");
+    ghi(&d, "a.vis", A_TEST);
+    ghi(&d, "b.vis", B_TEST);
+
+    for f in ["ALPHA", "ALPHA .vis"] {
+        let (c, o, e) = vis(&[
+            "test",
+            "--no-strict-caps",
+            "--filter",
+            f,
+            d.to_str().unwrap(),
+        ]);
+        assert_eq!(c, 0, "filter {f:?}: {o} {e}");
+        assert_eq!(
+            o, "TAP version 13\n1..2\nok 1 - alpha_mot\nok 2 - alpha_hai\n",
+            "filter {f:?}"
+        );
+        assert!(!o.contains("beta_hai"), "lọt beta: {o}");
+        kiem_tap(&o);
+    }
+
+    let (c, o, e) = vis(&[
+        "test",
+        "--no-strict-caps",
+        "--filter",
+        "alpha khong_co",
+        d.to_str().unwrap(),
+    ]);
+    assert_eq!(c, 0, "AND không khớp: {o} {e}");
+    assert_eq!(o, "TAP version 13\n1..0\n");
     let _ = std::fs::remove_dir_all(&d);
 }
 
