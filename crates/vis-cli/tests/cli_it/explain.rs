@@ -380,6 +380,22 @@ fn explain_search_theo_tu_khoa() {
     assert_eq!(code, 2);
     let (code, _) = vis(&["explain", "--search", "chia", "VS0502"]);
     assert_eq!(code, 2);
+    // **ST-1316 (VD-958)**: nhiều từ khoá là AND.
+    let (code, multi) = vis(&["explain", "--search", "chia 0"]);
+    assert_eq!(code, 0, "{multi}");
+    assert!(multi.contains("VS0502"), "thiếu VS0502: {multi}");
+    let (code, and_empty) = vis(&["explain", "--search", "chia zzzz-khong-co"]);
+    assert_eq!(code, 0, "{and_empty}");
+    assert!(
+        and_empty.is_empty(),
+        "AND không khớp phải rỗng: {and_empty}"
+    );
+    let (code, and_json) = vis(&["explain", "--search", "chia zzzz-khong-co", "--json"]);
+    assert_eq!(code, 0, "{and_json}");
+    assert_eq!(and_json.trim(), "{\"codes\":[]}", "{and_json}");
+    let (code, nhieu) = vis(&["explain", "--search", "  chia   0  "]);
+    assert_eq!(code, 0, "{nhieu}");
+    assert!(nhieu.contains("VS0502"), "bỏ khoảng trắng thừa: {nhieu}");
 }
 
 /// **ST-796** — `[diagnostics] lang` trong `vis.toml` là mặc định của `explain`; `VIS_LANG`

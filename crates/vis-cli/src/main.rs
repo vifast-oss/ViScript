@@ -328,13 +328,22 @@ fn chay_cli() -> ExitCode {
                     );
                     return ExitCode::from(2);
                 }
-                let ql = q.to_lowercase();
+                // **ST-1316 (VD-958)**: nhiều từ cách nhau bởi khoảng trắng ⇒ AND (mọi từ đều
+                // phải khớp mã hoặc một câu mô tả trong 5 ngôn ngữ).
+                let terms: Vec<String> = q
+                    .to_lowercase()
+                    .split_whitespace()
+                    .map(str::to_string)
+                    .collect();
                 let khop: Vec<&Code> = all_codes()
                     .filter(|c| {
-                        c.short.to_lowercase().contains(&ql)
-                            || [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko]
-                                .iter()
-                                .any(|&l| c.message(l).to_lowercase().contains(&ql))
+                        let short = c.short.to_lowercase();
+                        terms.iter().all(|t| {
+                            short.contains(t)
+                                || [Lang::Vi, Lang::En, Lang::Ja, Lang::Zh, Lang::Ko]
+                                    .iter()
+                                    .any(|&l| c.message(l).to_lowercase().contains(t))
+                        })
                     })
                     .collect();
                 // **ST-773a (VD-807)**: không khớp ⇒ không in gì (kể cả header `--lang all`).
