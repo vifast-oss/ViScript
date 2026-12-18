@@ -467,11 +467,11 @@ pub(crate) mod pathjoinall {
         let mut ds: Vec<&str> = Vec::with_capacity(parts.len());
         for (i, v) in parts.iter().enumerate() {
             match v {
-                Value::Str(s) => ds.push(s),
+                Value::Str(s) | Value::Path(s) => ds.push(s.as_str()),
                 other => {
                     return Err(super::super::super::loi(
                         format!(
-                            "`path.join_all`: phần tử {i} cần `str`, được `{}`",
+                            "`path.join_all`: phần tử {i} cần `str | path`, được `{}`",
                             other.show()
                         ),
                         span,

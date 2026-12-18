@@ -82,7 +82,7 @@ macro_rules! std_registry {
 std_registry! {
     // ----- std.path (**ST-1297/VD-952**: PathLike = `str | path` cho đối số đường dẫn) -----
     PathJoin => "path.join": [Ty::PathLike, Ty::PathLike] -> Ty::Str,
-    PathJoinAll => "path.join_all": [Ty::ListStr] -> Ty::Str,
+    PathJoinAll => "path.join_all": [Ty::ListPathLike] -> Ty::Str,
     PathAncestors => "path.ancestors": [Ty::PathLike] -> Ty::ListStr,
     PathComponents => "path.components": [Ty::PathLike] -> Ty::ListStr,
     PathBasename => "path.basename": [Ty::PathLike] -> Ty::Str,

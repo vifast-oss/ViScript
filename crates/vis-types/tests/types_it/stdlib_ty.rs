@@ -44,6 +44,7 @@ fn moi_chu_ky_ha_duoc_va_bien_kieu_trong_0_3() {
                     | Ty::FnHttpReqResp
                     | Ty::FnResult
                     | Ty::PathLike
+                    | Ty::ListPathLike
             ) {
                 assert_eq!(p.sang_type(), Type::Error);
                 continue;
@@ -555,16 +556,21 @@ fn path_with_file_name_hai_tham_so_va_khong_sugar() {
 
 #[test]
 fn path_join_all_list_str_sang_str_va_khong_sugar() {
-    // **VD-270 (path.join_all)**: chữ ký `(list[str]) -> str`; **không** sugar — `join_all`
-    // không nằm trong `module_sugar`, nên `s.join_all(...)`/`xs.join_all()` bị từ chối thay vì
-    // đoán module nhận (receiver `str`/`list` đều nhập nhằng với `path`).
+    // **VD-270 (path.join_all)** + **ST-1304/VD-952**: chữ ký mở rộng `(list[str | path]) -> str`;
+    // **không** sugar — `join_all` không nằm trong `module_sugar`, nên `s.join_all(...)`/
+    // `xs.join_all()` vẫn bị từ chối thay vì đoán module nhận.
     let f = sig_of("path.join_all").expect("path.join_all");
-    assert_eq!(f.params, &[Ty::ListStr], "`path.join_all`: tham số");
+    assert_eq!(f.params, &[Ty::ListPathLike], "`path.join_all`: tham số");
     assert_eq!(f.ret, Ty::Str, "`path.join_all`: kiểu trả");
     assert_eq!(
+        f.params[0].ten(),
+        "list[str | path]",
+        "`path.join_all`: tên tham số"
+    );
+    assert_eq!(
         f.params[0].sang_type(),
-        Type::List(Box::new(Type::Str)),
-        "`path.join_all`: hạ kiểu tham số"
+        Type::Error,
+        "`path.join_all`: union nội bộ hạ an toàn"
     );
     assert_eq!(f.ret.sang_type(), Type::Str, "`path.join_all`: hạ kiểu trả");
     assert_eq!(vis_hir::stdlib::module_sugar("str", "join_all"), None);
@@ -1345,7 +1351,7 @@ fn sqlite_index_exists_kieu_str_str_va_result_bool() {
 
 /// **ST-1297 (VD-952)** — `Ty::PathLike` (`str | path`) cho **mọi** đối số đường dẫn của
 /// `std/path`/`std/fs`; đối số không phải đường dẫn (suffix/name/stem/pattern/prefix/nội dung)
-/// vẫn là `str`; `path.join_all` vẫn `list[str]`.
+/// vẫn là `str`; `path.join_all` nhận `list[str | path]` (ST-1304).
 #[test]
 fn pathlike_ten_va_pham_vi_fs_path() {
     assert_eq!(Ty::PathLike.ten(), "str | path");
@@ -1368,7 +1374,12 @@ fn pathlike_ten_va_pham_vi_fs_path() {
                     f.name
                 )
             }
-            "path.join_all" => assert_eq!(f.params, &[Ty::ListStr], "{}: list[str]", f.name),
+            "path.join_all" => assert_eq!(
+                f.params,
+                &[Ty::ListPathLike],
+                "{}: list[str | path]",
+                f.name
+            ),
             _ => assert_eq!(f.params, &[Ty::PathLike], "{}: một đường dẫn", f.name),
         }
     }

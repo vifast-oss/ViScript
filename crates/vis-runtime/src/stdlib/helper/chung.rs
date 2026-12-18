@@ -139,6 +139,11 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         Ty::Str => matches!(a, Value::Str(_)),
         // **ST-1297 (VD-952)**: `PathLike = str | path` — nhận cả chuỗi lẫn `Value::Path`.
         Ty::PathLike => matches!(a, Value::Str(_) | Value::Path(_)),
+        // **ST-1304 (VD-952)**: `list[str | path]` cho `path.join_all`.
+        Ty::ListPathLike => matches!(
+            a,
+            Value::List(xs) if xs.iter().all(|v| matches!(v, Value::Str(_) | Value::Path(_)))
+        ),
         Ty::Bool => matches!(a, Value::Bool(_)),
         // **Sóng 131 (VD-528)** — `std.bytes` nhận `Value::Bytes` thật.
         Ty::Bytes => matches!(a, Value::Bytes(_)),

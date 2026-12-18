@@ -164,6 +164,32 @@ impl<'a> Checker<'a> {
                 );
                 continue;
             }
+            // **ST-1304 (VD-952)**: `list[str | path]` cho `path.join_all` — chỉ nhận
+            // `list[T]` với T là `str`/`path`/`{error}`; `list[int]`/không phải list ⇒ VS0412.
+            if matches!(mong, vis_hir::stdlib::Ty::ListPathLike) {
+                let ok = match that {
+                    Type::Error => true,
+                    Type::List(elem) => matches!(&**elem, Type::Str | Type::Path | Type::Error),
+                    _ => false,
+                };
+                if ok {
+                    continue;
+                }
+                let mau_s = mong.ten().to_string();
+                let that_s = self.show(that);
+                let msg = format!(
+                    "`std/{ngan} (đối số {})`: cần `{mau_s}`, được `{that_s}`",
+                    i + 1
+                );
+                self.diag_msg(
+                    MISMATCH,
+                    msg,
+                    span,
+                    vis_diag::MsgId::TypeMismatch,
+                    vec![String::new(), mau_s, that_s],
+                );
+                continue;
+            }
             // **ST-685 (VD-737)**: gợi ý cụ thể cho hai "chối oan" hay gặp thay vì câu
             // "cần float, được int" chung: `list[int]` cho hàm thống kê và `int` cho `math.*`.
             if self.goi_y_kieu(ngan, mong, that, span) {

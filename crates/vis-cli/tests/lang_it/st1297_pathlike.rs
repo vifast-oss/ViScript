@@ -344,3 +344,43 @@ fn main():
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn pathlike_join_all_nhan_list_str_va_list_path_hai_engine() {
+    chay_duoc(
+        "join-all-pathlike",
+        r#"use std/path
+
+fn main():
+    let ps: list[path] = [p"a", p"b", p"c"]
+    let ss: list[str] = ["a", "b", "c"]
+    print(path.join_all(ps))
+    print(path.join_all(ss))
+    print(path.join_all([]) == "")
+"#,
+        "a/b/c\na/b/c\ntrue\n",
+    );
+    let _ = ();
+    let (d, p) = ghi_tep(
+        "join-all-sai-kieu",
+        "use std/path\nfn main():\n    print(path.join_all([1, 2]))\n",
+    );
+    let o = Command::new(env!("CARGO_BIN_EXE_vis"))
+        .arg("check")
+        .arg(&p)
+        .output()
+        .expect("check");
+    let cot = format!(
+        "{}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+    let _ = std::fs::remove_dir_all(&d);
+    assert_ne!(
+        o.status.code().unwrap_or(-1),
+        0,
+        "list[int] phải bị chối: {cot}"
+    );
+    assert!(cot.contains("VS0412"), "thiếu VS0412: {cot}");
+    assert!(cot.contains("list[str | path]"), "thiếu kiểu gợi ý: {cot}");
+}
