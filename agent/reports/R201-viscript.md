@@ -2,9 +2,9 @@
 # R201: Sóng 0.11-4 — Ngôn ngữ SSR (bỏ lang-detect.js), GitHub link theo ngôn ngữ, admin timezone chọn máy chủ
 
 - **Round:** R201 (nối R200)
-- **Mốc mã:** `cfccbbdee` (`[ST-1289]` ngôn ngữ SSR data-driven, GitHub link theo ngữ, admin timezone nâng cấp)
+- **Mốc mã:** `cfccbbdee` (`[ST-1289]` ngôn ngữ SSR data-driven, GitHub link theo ngữ, admin timezone nâng cấp) + `bff11fa59` (sửa kỳ vọng test cũ `VS0502` trong `vis-host-wasm`; chỉ test)
 - **Ngày:** 2026-12-18
-- **Trạng thái:** `ST-1289` **DONE**; backlog `ST-1287`/`ST-1288` `BLOCKED` sau `1.0.0`; `v0.11.0` local (chưa push).
+- **Trạng thái:** `ST-1289` **DONE** (gồm hậu kiểm phát hành + test fix `bff11fa59`); backlog `ST-1287`/`ST-1288` `BLOCKED` sau `1.0.0`; `v0.11.0` đủ điều kiện push theo yêu cầu chủ dự án (`VD-948`).
 
 ## 1. Bối cảnh & phạm vi
 
@@ -25,11 +25,12 @@ Theo yêu cầu chủ dự án nâng cấp các phần hợp lý, giữ SEO tố
 - Server smoke: redirect `/` theo `Accept-Language: en` → `/en/`, `CF-IPCountry: KR` → `/ko/`; `/en/guide/tour` có `Content-Language: en`, `vis-languages`, `vis-i18n`, `.lang-switch`, GitHub `README.en.md`, không còn `lang-detect.js`; `/en/playground` tương tự; admin cookie `vis-tz=420; vis-tz-name=Asia%2FHo_Chi_Minh` hiển thị đúng, `?tz=server`/`?tz=auto` đặt/xóa cookie đúng.
 - `test/web-sync-check.py`, `vis-docs-check`, `vis-state-check`, `report-check --all`: **PASS**.
 - `./vis-dev gate --fast`: **PASS**; `VIS_DIFF_N=100000 ./bin/vis-diff`: **lech=0** — chạy trên đúng commit cuối trước khi dời tag local `v0.11.0` (log/hash trong báo cáo bàn giao cuối).
+- **Hậu kiểm phát hành (`VD-948`)**: browser QA local bằng `agent-browser` PASS (`browser-web-v011-20261218.log` sha256 `539b1622…`: redirect server, chuyển ngữ, guide tour chạy code, playground WASM, admin timezone trình duyệt/máy chủ/auto, 5 ngữ không lỗi console); 3-OS native full PASS — macOS `mps` (log sha256 `917d57db…`, 5459 nextest + `vis-host-wasm` 19+13 + WASI 30/30), Windows `psvn` (log sha256 `b9446cf4…`, workspace + `host_conformance` + `vis-targets`) trên `bff11fa59`; `cargo clippy --workspace --all-targets -- -D warnings` PASS; `bin/vis-targets --wasm` PASS (sem 390/390, suite 30/30, conformance 404×2); release staging `vis 0.11.0` PASS + smoke; `vis-vscode-check` OK; `bin/vis-vscode-pack` blocked thiếu `node_modules/vscode-languageclient`; `bin/vis-soak` 10/10 vòng OK exit 0 (846s); fuzz parser 300s (`40.155.849` ca, 0 vi phạm) + lex 60s (`6.428.672` ca, 25/25 kind, 0 hỏng); `test/web-sync-check.py`/`vis-docs-check`/`vis-state-check`/`report-check --all` PASS.
 
 ## 4. Phát hành, tag & ràng buộc
 
-- Tag annotated local `v0.11.0` được dời lại sang commit cuối đợt nâng cấp (commit `[ST-00]` chứa R201/VD-947) sau khi gate + vis-diff chạy trên đúng commit đó; **chưa push remote**; không đụng tag `v0.1.0..v0.10.0`.
-- **Chưa có bằng chứng 3-OS native / soak / fuzz dài cho `0.11.0`**; chỉ có cổng local + `vis-diff 100k`; không tuyên bố đã hoàn tất bộ cổng phát hành đầy đủ.
+- Tag annotated local `v0.11.0` được dời sang commit cuối (commit `[ST-00]` chứa R201/VD-948) sau khi gate + vis-diff chạy trên đúng commit đó; theo yêu cầu chủ dự án (`VD-948`) phiên chính push `main` + `v0.11.0` bằng push thường (không `--force`); không đụng tag `v0.1.0..v0.10.0`.
+- **Đã có bằng chứng 3-OS native full + soak 10 vòng + fuzz parser 300s/lex 60s cho `0.11.0`; chưa chạy soak 24h / fuzz 8h** nên không tuyên bố hoàn tất bộ cổng phát hành đầy đủ.
 
 ## 5. Tệp thay đổi chính
 
@@ -38,6 +39,6 @@ Theo yêu cầu chủ dự án nâng cấp các phần hợp lý, giữ SEO tố
 
 ## 6. Việc tiếp theo
 
-1. Chủ dự án xem báo cáo cuối (hash commit cuối, tag target, gate/vis-diff, ls-remote); quyết định push riêng.
+1. Push `main` + tag annotated `v0.11.0` theo yêu cầu chủ dự án (`VD-948`) sau cổng cuối; xác nhận `git ls-remote`.
 2. Giữ bất biến công khai tới `1.0.0`; mọi thay đổi ngữ nghĩa/API cần Agent 0 chat-only handoff.
-3. `ST-1287`/`ST-1288` chỉ mở sau `1.0.0`; trước phát hành đầy đủ phải có 3-OS native/soak/fuzz dài.
+3. `ST-1287`/`ST-1288` chỉ mở sau `1.0.0`; trước phát hành đầy đủ cần bổ sung soak 24h/fuzz 8h (3-OS native full + soak 10 vòng + fuzz ngắn đã có).

@@ -13739,7 +13739,7 @@
   ],
   "gates": {
     "fast": "PASS",
-    "full": "—",
+    "full": "PASS",
     "nightly": "—"
   },
   "sim": {
@@ -13756,16 +13756,17 @@
     "alive": null
   },
   "perf": {
-    "release": "v0.11.0 local (tag annotated local dời sang commit cuối đợt nâng cấp; chưa push remote)",
-    "wave": "0.11-4 SSR ngôn ngữ (bỏ lang-detect.js), GitHub link theo ngôn ngữ, admin timezone IANA + chọn máy chủ, VD-947",
-    "h_code": "cfccbbdee",
+    "release": "v0.11.0 (tag annotated; push main + tag theo yêu cầu chủ dự án 2026-12-18/VD-948)",
+    "wave": "0.11-4 SSR ngôn ngữ (bỏ lang-detect.js), GitHub link theo ngôn ngữ, admin timezone IANA + chọn máy chủ (VD-947); hậu kiểm phát hành 3-OS full + browser QA + soak/fuzz ngắn + test fix VS0502 (VD-948)",
+    "h_code": "bff11fa59",
     "api_std": "461/29 (unchanged)",
     "api_codes": 59,
     "cache_phien_ban": "0.11.0+v011-2026-12-18-0.11-docs-en-cleanup",
-    "verification": "Chỉ cổng local + vis-diff 100k; chưa có bằng chứng 3-OS native / soak / fuzz dài cho 0.11.0",
+    "verification": "3-OS native full PASS (mps/psvn @ bff11fa59), browser QA agent-browser PASS, soak 10/10 + fuzz parser 300s/lex 60s, vis-diff 100k lech=0, clippy/targets/WASI/release staging PASS; chưa chạy soak 24h/fuzz 8h",
     "seo_ssr": "nav/language switcher/hreflang/meta/Content-Language do SSR/server; JS chỉ progressive enhancement; manifest languages-client nhúng HTML",
     "github_links": "/ -> repo root; /en|ja|zh|ko/ -> README.en|ja|zh|ko.md theo githubUrl manifest",
-    "tag_policy": "Q1 A (VD-945): remote không có v0.11.0 + chủ dự án xác nhận chưa chia sẻ; gate+vis-diff trên đúng commit cuối trước khi dời tag local; không đụng v0.1.0..v0.10.0"
+    "tag_policy": "VD-945 Q1 A + VD-948 (chủ dự án yêu cầu push sau kiểm tra phát hành xanh): gate+vis-diff trên đúng commit cuối trước khi dời tag local; push thường main + v0.11.0 (không --force); không đụng v0.1.0..v0.10.0",
+    "browser_qa": "agent-browser local PASS: redirect server, SSR switcher/vis-languages/vis-i18n, tour run + playground WASM, admin timezone auto/server/auto, 5 ngữ không lỗi console"
   },
   "blocked": [
     {

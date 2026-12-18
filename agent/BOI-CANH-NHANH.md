@@ -2,16 +2,16 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-947`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` local, chưa push remote.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-948`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành (tag annotated; push `main` + tag theo yêu cầu chủ dự án `VD-948`).
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
 
 - **ViScript** là ngôn ngữ lập trình kiểu tĩnh viết bằng Rust, cú pháp gọn, có đơn vị đo trong kiểu, chẩn đoán 5 ngữ (`vi/en/ja/zh/ko`), runtime VM + interpreter, playground WebAssembly và website máy chủ viết bằng ViScript.
-- Bản hiện hành là **`v0.11.0`** (nhánh `main` local; tag annotated local trỏ commit cuối đợt tinh gọn, **chưa push**). Bề mặt công khai giữ đóng băng: `API-STD = 461` hàm / 29 module, `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không có lệnh `vis migrate`.
+- Bản hiện hành là **`v0.11.0`** (tag annotated `v0.11.0`; theo yêu cầu chủ dự án `VD-948`, push thường `main` + tag sau kiểm tra phát hành xanh). Bề mặt công khai giữ đóng băng: `API-STD = 461` hàm / 29 module, `API-CODES = 59`, `VBC1 VERSION = 2`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không có lệnh `vis migrate`.
 - **Đã chốt/làm trong 0.11.0:** (1) tài liệu Markdown trong `docs/` là nguồn duy nhất cho GitHub và website; 3 guide web render động, bỏ 15 HTML nội dung tĩnh; (2) cấu trúc docs Việt-first giữ đủ 5 ngữ; (3) quy trình còn **Agent 0 + Agent 2** (Agent 1 đã nghỉ); (4) agent 0 chỉ chat-only handoff một tệp, `antigravity-planner`/`agy` không còn là Agent 0; (5) dashboard admin tự dùng múi giờ trình duyệt (`vis-tz`/`vis-tz-name`) + nút chọn máy chủ/trình duyệt; (6) **ngôn ngữ SSR hoàn toàn** (nav/switcher/hreflang/meta/`Content-Language`, bỏ `lang-detect.js`), manifest data-driven `languages.json`/`languages-client.json`, nút GitHub theo ngôn ngữ trỏ `README.<lang>.md`; (7) dọn tài liệu/control cũ, archive lịch sử.
 - **Agent 0 đã trả lời (`VD-945`):** Q1 A — dời tag local `v0.11.0` sang commit cuối (remote không có tag + chủ dự án xác nhận chưa từng chia sẻ); Q2 A — bỏ hẳn vai Agent 0 của `antigravity-planner`; Q3 A — giữ phạm vi website chỉ 3 guide, mở rộng sau `1.0.0` (`ST-1287`); Q4 A — giữ sổ lớn cho máy kiểm, tách lịch sử sau `1.0.0` (`ST-1288`).
-- **Không được tuyên bố:** đã push remote; đã có bằng chứng **3-OS native / soak / fuzz dài** cho `v0.11.0`; đã hoàn tất bộ cổng phát hành đầy đủ; `antigravity-planner` còn làm Agent 0; parity compiler/VM là chứng minh hình thức.
+- **Không được tuyên bố:** đã có **soak 24h / fuzz 8h** cho `v0.11.0`; đã hoàn tất bộ cổng phát hành đầy đủ; `antigravity-planner` còn làm Agent 0; parity compiler/VM là chứng minh hình thức. (3-OS native full, browser QA, soak 10 vòng và fuzz parser 300s/lex 60s **đã PASS** trên commit `bff11fa59`.)
 
 ## 1. Dự án là gì
 
@@ -56,9 +56,9 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 ## 4. Trạng thái kiểm chứng hiện tại
 
-- `v0.11.0` local đã qua các cổng: `./vis-dev gate --fast` PASS, `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`, clippy workspace, `bin/vis-targets`, WASI suite 30/30 + sem 390/390, `vis-web-build --apply` PASS, `web-sync-check`, `docs-check`, `state-check`, `report-check --all` PASS; báo cáo chi tiết ở `agent/reports/R200-viscript.md` (lịch sử R198/R199).
+- `v0.11.0` đã qua các cổng: `./vis-dev gate --fast` PASS, `VIS_DIFF_N=100000 ./bin/vis-diff` `lech=0`, clippy workspace, `bin/vis-targets`, WASI suite 30/30 + sem 390/390, `vis-web-build --apply` PASS, `web-sync-check`, `docs-check`, `state-check`, `report-check --all` PASS; báo cáo chi tiết ở `agent/reports/R201-viscript.md` và `R200-viscript.md` (lịch sử R198/R199).
 - Đợt nâng cấp cuối (`ST-1289`/`VD-947`: ngôn ngữ SSR, GitHub link theo ngữ, admin timezone IANA/chọn máy chủ) đã chạy: `vis test web/server/lib` 14/14, `vis check web/server/main.vis`, `bin/vis-web-build --apply`, server smoke SSR 5 ngữ/fallback/header + admin cookie/name/manual mode; `gate --fast` và `vis-diff 100k` được chạy lại trên đúng commit cuối trước khi dời tag local `v0.11.0` (kết quả ghi ở báo cáo bàn giao cuối/R201).
-- **Chưa có bằng chứng 3-OS native / soak / fuzz dài cho `0.11.0`**; do đó **không tuyên bố đã hoàn tất bộ cổng phát hành đầy đủ**. Push remote là bước riêng, chưa được phép.
+- **Đã có 3-OS native full PASS** (`mps` macOS, `psvn` Windows, `ps` Linux @ `bff11fa59`), **browser QA local `agent-browser` PASS**, **soak 10/10 vòng**, **fuzz parser 300s + lex 60s 0 vi phạm**, release staging `vis 0.11.0`. **Chưa chạy soak 24h/fuzz 8h** nên **không tuyên bố đã hoàn tất bộ cổng phát hành đầy đủ**. Push `main` + tag `v0.11.0` được chủ dự án yêu cầu khi các kiểm tra này xanh (`VD-948`).
 
 ## 5. Quyết định đã chốt (`VD-945`, phiếu Agent 0 ngày 2026-12-18)
 
@@ -66,12 +66,12 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 - **Q2 — `antigravity-planner`: A.** Bỏ hẳn vai Agent 0; Agent 0 chỉ chat-only handoff; `agy` chỉ tham vấn khi chủ dự án gọi rõ, ghi model thực tế, không phải quyết định; gỡ mặc định/fallback ngầm.
 - **Q3 — Website: A.** Giữ đúng 3 guide render động + trang ứng dụng tĩnh; không mở route mới trong 0.11.0; mở rộng toàn bộ docs xếp backlog sau `1.0.0` (`ST-1287`).
 - **Q4 — Sổ lịch sử: A.** Giữ nguyên `QUEUE.md`/`DECISIONS.md`/`SO-NO.md` cho máy kiểm; `AGENTS.md` ghi rõ không nạp toàn bộ, chỉ đọc đuôi/tra ID; tách lịch sử + tooling xếp backlog sau `1.0.0` (`ST-1288`).
-- **Chưa được push;** chỉ push sau khi chủ dự án xem báo cáo cuối và đồng ý rõ ràng.
+- **Push:** chủ dự án đã yêu cầu push ngày 2026-12-18 (`VD-948`) sau khi kiểm tra phát hành xanh; push thường `main` + tag annotated `v0.11.0` (không `--force`), không đụng tag `v0.1.0..v0.10.0`.
 
 ## 6. Việc tiếp theo đề xuất
 
 1. Giữ bất biến công khai tiến tới `1.0.0`; mọi thay đổi ngữ nghĩa/API/SPEC phải qua Agent 0 bằng gói chat-only.
-2. Khi mở Pha Phát hành đầy đủ: chạy kiểm 3-OS native, soak và fuzz dài rồi mới đánh giá đủ điều kiện phát hành.
+2. Khi mở Pha Phát hành đầy đủ: bổ sung soak 24h/fuzz 8h còn thiếu rồi mới đánh giá đủ điều kiện phát hành (3-OS native full/soak 10 vòng/fuzz ngắn đã PASS).
 3. Chỉ làm `ST-1287` (mở rộng route docs) và `ST-1288` (tách lịch sử/tooling) sau `1.0.0` khi có nhu cầu thực tế.
 
 ## 7. Từ điển nhanh
