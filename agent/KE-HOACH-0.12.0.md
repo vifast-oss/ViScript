@@ -262,3 +262,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1715 hàng QUEUE)/`gen_decisions_index --check` (947 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5h. Sóng bổ sung `0.12-10` (`VD-959`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1318` | `vis explain --search` tìm thêm `cause`/`fix` của `--long` 5 ngữ | **DONE `70eca5ecb`**: filter gồm `long_help`, test `cli_it` PASS, docs 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

@@ -388,8 +388,9 @@ vis explain --list --json
 - `--long` (một mã, không đi với `--list`) in thêm **Nguyên nhân**/**Cách sửa** theo `--lang`;
   `--json` thêm `cause`/`fix`. Hiện **cả 59 mã** trong sổ đều có mô tả dài (đếm động theo
   `vis explain --list`); mã **ngoài sổ** là lỗi dùng (exit 2). Đây là **sổ mã**; không thay thế chẩn đoán của chương trình.
-- `--search <từ khoá>` lọc 59 mã theo **mã hoặc câu mô tả** cả năm ngôn ngữ (không phân biệt
-  hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND — mọi từ đều phải khớp); không khớp ⇒
+- `--search <từ khoá>` lọc 59 mã theo **mã, câu mô tả ngắn hoặc mô tả dài `--long` (nguyên nhân/cách
+  sửa)** cả năm ngôn ngữ (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND —
+  mọi từ đều phải khớp); không khớp ⇒
   không in gì, exit **0** (riêng `--json` trả `{"codes":[]}`); `--lang all` chia năm khối. Không đi
   cùng mã/`--list`/`--long` (exit 2).
 - Chẩn đoán của chương trình (`vis check`/`vis run`) đã đọc `--lang`/`VIS_LANG`/`[diagnostics]

@@ -13463,3 +13463,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: `cargo test -p vis-cli --test cli_it -- explain_search_theo_tu_khoa st1308_doc_std_search` 2/2; cổng cuối chạy sau `[ST-00]`.
 
+### VD-959 — Sóng bổ sung `0.12-10`: `vis explain --search` tìm cả mô tả dài `cause`/`fix` (Agent 0, 2026-12-18/19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-958`.
+- **Quyết định**: thêm `ST-1318` — mở rộng bộ lọc `vis explain --search` để mỗi từ khoá khớp thêm `cause` hoặc `fix` của `long_help(c.short, lang)` cho 5 ngôn ngữ (bên cạnh mã và câu mô tả ngắn), giữ AND nhiều từ (`ST-1316`), giữ in kết quả ngắn (không tự bật `--long`) và các hành vi `--json`/`--lang all`/không khớp exit 0.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: `cargo test -p vis-cli --test cli_it -- explain_search_theo_tu_khoa` PASS (bổ sung ca `mẫu số`, `hai nhánh`, `divisor`); cổng cuối + soak 10 vòng chạy sau `[ST-00]`.
+

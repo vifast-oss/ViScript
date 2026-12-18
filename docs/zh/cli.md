@@ -320,7 +320,7 @@ vis explain --list --json
 - `VIS_LANG=vi|en|ja|zh|ko` 可为 `vis explain`、`check`/`run` 的诊断消息以及 `vis check --json --with-help` 的 `cause`/`fix` 设定**默认语言**；`--lang` 优先于环境变量，无效值将被忽略。若未指定环境变量/选项，则使用当前目录/首个输入文件附近 `vis.toml` 中的 `[diagnostics] lang`。对于 45 个结构化 `MsgId` 模板 + ST-1242 的 625 条 Tier-1 目录模板，`check`/`run`（以及 `repl`/`bundle`/`doc`）的 `message` 可被翻译；`vis fmt` 自 ST-1294 起通过 `FmtError` 携带 `msg_id`/`args`，按 5 语言目录翻译详细信息（无目录模板的词法诊断使用该代码的短消息）；建议标题 `suggestion.title`/`--fix --dry-run` 也遵循 `--lang`（ST-1254）。在非越南语下尚无模板或缺少参数的变体将回退为该代码的短消息（细节有所损失），而 `vi` 保留原始消息。
 - `--lang all` 与单个代码配合使用时输出 5 行；与 `--list` 配合使用时分为 5 个块：`# vi`/`# en`/`# ja`/`# zh`/`# ko`。`--json` 尚不支持 `all`（以保持单行机器可读契约）。
 - `--long`（仅用于单个代码，且不可与 `--list` 同用）会按 `--lang` 额外输出**原因**与**修复方式**；`--json` 则额外包含 `cause`/`fix`。当前代码手册中的 **59 个代码**均提供长描述（以 `vis explain --list` 的动态计数为准）；手册之外的代码视为用法错误（退出码 2）。此处为**代码手册**，不替代程序自身的诊断输出。
-- `--search <关键词>` 按**代码或描述文本**在全部五种语言中筛选 59 个代码（不区分大小写；以空格分隔的多个词为 AND）；无匹配时不输出内容并以退出码 **0** 结束（`--json` 返回 `{"codes":[]}`）；`--lang all` 时分为五个块。不可与代码参数/`--list`/`--long` 同时使用（退出码 2）。
+- `--search <关键词>` 按**代码、简短描述或 `--long` 的原因/修复文本**在全部五种语言中筛选 59 个代码（不区分大小写；以空格分隔的多个词为 AND）；无匹配时不输出内容并以退出码 **0** 结束（`--json` 返回 `{"codes":[]}`）；`--lang all` 时分为五个块。不可与代码参数/`--list`/`--long` 同时使用（退出码 2）。
 - 程序诊断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）已对 45 个结构化 `MsgId` 模板 + 625 条 Tier-1 目录模板读取 `--lang`/`VIS_LANG`/`[diagnostics] lang`；`vis fmt` 也通过 `FmtError` 的 `msg_id`/`args` 使用 5 语言目录的详细信息（ST-1294；无目录模板的词法诊断使用短消息）。尚无模板或缺少参数时，非越南语回退为该代码的短消息，`vi` 保留原始消息。关于覆盖范围，请参阅[多语言诊断](../vi/chan-doan-da-ngu.md)。
 
 ## 13. 退出码
