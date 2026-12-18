@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # ROADMAP — dòng ViScript (bàn giao Agent 0/2)
 
-> **Trạng thái hiện hành (`VD-945..948`, 2026-12-18)**: **`v0.11.0` ĐÃ PHÁT HÀNH** (tag annotated `v0.11.0`; push `main` + tag theo yêu cầu chủ dự án `VD-948` sau kiểm tra phát hành xanh): tài liệu tiếng Việt là chuẩn, giữ đủ 5 ngữ; guide web là Markdown duy nhất trong `docs/<lang>/guide/`, render động; quy trình còn Agent 0 + Agent 2; language switcher/nav/hreflang/meta **SSR hoàn toàn** (bỏ `lang-detect.js`); GitHub link theo ngôn ngữ; admin dashboard theo múi giờ trình duyệt có tên IANA + chọn máy chủ/trình duyệt. **Đã có 3-OS native full + browser QA + soak 10 vòng + fuzz ngắn; chưa chạy soak 24h/fuzz 8h.** **Đích kế tiếp: `1.0.0`**.
+> **Trạng thái hiện hành (`VD-945..949`, 2026-12-18)**: **`v0.11.0` ĐÃ PHÁT HÀNH** (tag annotated `v0.11.0` tại `aa3862e40`, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`): tài liệu tiếng Việt là chuẩn, giữ đủ 5 ngữ; guide web là Markdown duy nhất trong `docs/<lang>/guide/`, render động; quy trình còn Agent 0 + Agent 2; language switcher/nav/hreflang/meta **SSR hoàn toàn** (bỏ `lang-detect.js`); GitHub link theo ngôn ngữ; admin dashboard theo múi giờ trình duyệt có tên IANA + chọn máy chủ/trình duyệt. **Đã có 3-OS native full + browser QA + soak 10 vòng + fuzz ngắn; chưa chạy soak 24h/fuzz 8h.** **Đích kế tiếp: `1.0.0`**.
 
 ## 1. Hạng mục và mức thật
 

@@ -4,7 +4,7 @@
 - **Round:** R201 (nối R200)
 - **Mốc mã:** `cfccbbdee` (`[ST-1289]` ngôn ngữ SSR data-driven, GitHub link theo ngữ, admin timezone nâng cấp) + `bff11fa59` (sửa kỳ vọng test cũ `VS0502` trong `vis-host-wasm`; chỉ test)
 - **Ngày:** 2026-12-18
-- **Trạng thái:** `ST-1289` **DONE** (gồm hậu kiểm phát hành + test fix `bff11fa59`); backlog `ST-1287`/`ST-1288` `BLOCKED` sau `1.0.0`; `v0.11.0` đủ điều kiện push theo yêu cầu chủ dự án (`VD-948`).
+- **Trạng thái:** `ST-1289` **DONE** (gồm hậu kiểm phát hành + test fix `bff11fa59`); backlog `ST-1287`/`ST-1288` `BLOCKED` sau `1.0.0`; `v0.11.0` **đã push + phát hành GitHub Release `Latest` 14 asset + deploy web `build-20261218133646`** (`VD-948`/`VD-949`).
 
 ## 1. Bối cảnh & phạm vi
 
@@ -31,6 +31,7 @@ Theo yêu cầu chủ dự án nâng cấp các phần hợp lý, giữ SEO tố
 
 - Tag annotated local `v0.11.0` được dời sang commit cuối (commit `[ST-00]` chứa R201/VD-948) sau khi gate + vis-diff chạy trên đúng commit đó; theo yêu cầu chủ dự án (`VD-948`) phiên chính push `main` + `v0.11.0` bằng push thường (không `--force`); không đụng tag `v0.1.0..v0.10.0`.
 - **Đã có bằng chứng 3-OS native full + soak 10 vòng + fuzz parser 300s/lex 60s cho `0.11.0`; chưa chạy soak 24h / fuzz 8h** nên không tuyên bố hoàn tất bộ cổng phát hành đầy đủ.
+- **Phát hành & deploy (`VD-949`)**: GitHub Release [`v0.11.0`](https://github.com/vifast-oss/ViScript/releases/tag/v0.11.0) `Latest`, 14 asset (4 archive + 4 visup net-sig/khoá nhúng + VSIX `viscript-0.11.0.vsix` sha256 `688a7525…` đóng trên `mps` + `install.sh`/`install.ps1` + `channel-stable.json` + `.sig` Ed25519 + `SHA256SUMS` sha256 `4ba0d426…`); tải lại 14 asset verify `sha256sum -c` 13/13 PASS; E2E cài live Linux `install.sh` → `visup 0.11.0 (+net-sig) (+embedded-key 6b8cd006…)`, `vis 0.11.0`, `visup verify 0.11.0` 3 tệp, chạy `release e2e ok` PASS. Web deploy `build-20261218133646` container healthy; live 5 ngữ 200, guide SSR 200 có `#vis-languages`/`.lang-switch`, redirect server `/en/`/`/ko/`, reference `0.11.0`/461, wasm `a7cf1cec…` HTTP 200 sha khớp local, `/healthz` `{"ok":true}`.
 
 ## 5. Tệp thay đổi chính
 
@@ -39,6 +40,6 @@ Theo yêu cầu chủ dự án nâng cấp các phần hợp lý, giữ SEO tố
 
 ## 6. Việc tiếp theo
 
-1. Push `main` + tag annotated `v0.11.0` theo yêu cầu chủ dự án (`VD-948`) sau cổng cuối; xác nhận `git ls-remote`.
+1. Đã push `main` + tag annotated `v0.11.0` (`aa3862e40`) và phát hành GitHub Release `Latest` 14 asset + deploy web `build-20261218133646` (`VD-948`/`VD-949`); không retag tag đã công bố.
 2. Giữ bất biến công khai tới `1.0.0`; mọi thay đổi ngữ nghĩa/API cần Agent 0 chat-only handoff.
 3. `ST-1287`/`ST-1288` chỉ mở sau `1.0.0`; trước phát hành đầy đủ cần bổ sung soak 24h/fuzz 8h (3-OS native full + soak 10 vòng + fuzz ngắn đã có).
