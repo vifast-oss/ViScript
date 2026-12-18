@@ -13446,3 +13446,11 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`, chưa mở `1.0.0`.
 - **Kiểm chứng**: `ST-1312` `repl::pty_tests` 9/9; `ST-1313`/`ST-1314` `lsp_it` 240/240; cổng cuối chạy sau `[ST-00]`.
 
+### VD-957 — Sóng bổ sung `0.12-8`: REPL Tab hoàn thành đối số `:doc` (Agent 0, 2026-12-18)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-956`.
+- **Quyết định**: thêm `ST-1315` — trong REPL (đường TTY), Tab sau `:doc ` gợi ý/hoàn thành:
+  (a) tên khai báo người dùng trong phiên (hàm/`cmd`/`extern`/`type`/`enum`/`alias`/`const`/`trait` và `Type.method` của `impl`/trait); (b) toàn bộ tên std (`FUNCS`), builtin `panic`, và phương thức lõi (`builtin_method::METHODS`). Hỗ trợ tiền tố sau dấu chấm (`str.upp` → `str.upper`, `Diem.to` → `Diem.tong`) bằng cách chỉ trả phần hậu tố để `prefix_range` thay đúng; khử trùng/sắp xếp/trần 256; không đổi giao thức hay API.
+- **Bất biến**: `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: `repl::completion_tests` 2/2, `repl::pty_tests` không đổi; cổng cuối chạy sau `[ST-00]`.
+

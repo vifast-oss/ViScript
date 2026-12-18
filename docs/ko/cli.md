@@ -232,7 +232,7 @@ vis repl --format viterm    # Viterm 인터페이스
 
 REPL은 로드 + 타입 검사 + 실행이 모두 성공한 경우에만 상태를 커밋합니다. 따라서 오류가 발생해도 기존 변수는 손실되지 않습니다. `:doc <이름>`은 세션 내 선언(함수, 레코드, enum, alias/newtype, 상수, trait, `Type.method` impl/trait 메서드)을 먼저 조회한 뒤 std/메서드/현재 builtin(`panic`만 해당) 시그니처로 넘어가며, 세션을 벗어나지 않습니다.
 
-TTY 환경에서 **Tab**은 `:` 명령(`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), `:load` 경로, 타입 문맥으로부터의 record/enum/변수 필드, 세션 이름을 완성합니다. 후보가 여러 개이면 짧은 목록을 stderr에 출력하며(stdout과 섞이지 않음), 들여쓰기 위치에서의 Tab은 여전히 공백 4칸을 삽입합니다.
+TTY 환경에서 **Tab**은 `:` 명령(`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), `:load` 경로, `:doc` 인자(std/builtin/method 이름과 세션 내 선언/메서드, `str.upp`/`Diem.to`처럼 점 뒤 포함), 타입 문맥으로부터의 record/enum/변수 필드, 세션 이름을 완성합니다. 후보가 여러 개이면 짧은 목록을 stderr에 출력하며(stdout과 섞이지 않음), 들여쓰기 위치에서의 Tab은 여전히 공백 4칸을 삽입합니다.
 
 REPL 내부의 타입 진단은 `vis check`처럼 행/열 대신 `0:0`을 출력할 수 있습니다.
 

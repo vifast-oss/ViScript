@@ -213,7 +213,7 @@ vis repl --format viterm    # Viterm 界面
 
 隐藏别名：`:q`/`:h`/`:d`/`:t`（分别对应 `:quit`/`:help`/`:doc`/`:type`）。每行输出形如 `=> <值> : <类型>`；多行块在空行处提交。若 `:load <文件>` 指定的文件不存在，仅向 stderr 报告并保持会话状态不变（退出时退出码仍为 0）。`--format viterm` 在 stdout 上输出 `hello`/`text`/`diag`/`bye` 框架；`vis repl:` 类错误仍以纯文本形式输出到 stderr。`--lang vi|en|ja|zh|ko`（或 `VIS_LANG`、`vis.toml` 中的 `[diagnostics] lang`）用于翻译具有消息模板的 `VSxxxx` 诊断（包括文本与 `diag` 框架）；优先级为 `--lang` > `VIS_LANG` > `vis.toml` > `vi`；会话命令（如 `:help`）及用法提示仍保持越南语。
 
-REPL 仅在加载 + 类型检查 + 执行均成功时才提交状态；错误不会丢失既有变量。`:doc <名称>` 会先查阅会话内声明（函数、record、enum、alias/newtype、常量、trait、`Type.method` 的 impl/trait 方法），再回退到 std/方法/当前内置函数（仅有 `panic`），无需离开会话。在 TTY 环境下，**Tab** 可补全 `:` 命令（`:type`、`:doc`、`:env`、`:load`、`:reset`、`:help`、`:quit`）、`:load` 的路径、基于类型上下文的 record/enum/变量字段以及会话名称；多个候选项时会向 stderr 输出简短列表（不污染 stdout），而在缩进位置按下 Tab 仍会插入 4 个空格。REPL 中的类型诊断有时可能显示为 `0:0`，而非 `vis check` 那样的精确行/列位置。
+REPL 仅在加载 + 类型检查 + 执行均成功时才提交状态；错误不会丢失既有变量。`:doc <名称>` 会先查阅会话内声明（函数、record、enum、alias/newtype、常量、trait、`Type.method` 的 impl/trait 方法），再回退到 std/方法/当前内置函数（仅有 `panic`），无需离开会话。在 TTY 环境下，**Tab** 可补全 `:` 命令（`:type`、`:doc`、`:env`、`:load`、`:reset`、`:help`、`:quit`）、`:load` 的路径、`:doc` 参数（std/builtin/method 名称以及会话内声明/方法，包括点号后的 `str.upp`/`Diem.to`）、基于类型上下文的 record/enum/变量字段以及会话名称；多个候选项时会向 stderr 输出简短列表（不污染 stdout），而在缩进位置按下 Tab 仍会插入 4 个空格。REPL 中的类型诊断有时可能显示为 `0:0`，而非 `vis check` 那样的精确行/列位置。
 
 > **关于状态持久性**：后续输入会恢复会话的**文件级环境**，因此函数/循环内部的变更（如 `inc()`、`for …: c = c + 1`、`xs.push(v)`）会在后续轮次中保留。`let`/`var` 的初始化表达式**不会**重复执行，因此副作用不会重复发生。`:reset` 会同时清除前缀与会话环境。
 

@@ -233,3 +233,11 @@ Nguyên tắc: không đụng mục `Không làm` §4; giữ bất biến công 
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1712 hàng QUEUE)/`gen_decisions_index --check` (945 mục)/
 `web-sync-check` PASS. Chưa chạy lại soak cho riêng `0.12-7`; soak gần nhất 10/10 trên `bd088ddc4`.
 
+## 5f. Sóng bổ sung `0.12-8` (`VD-957`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1315` | REPL Tab hoàn thành đối số `:doc` (khai báo phiên + std/builtin/method + hậu tố sau dấu chấm) | **DONE `f02d0aea1`**: `lay_ten_doc_phien`/`ten_std_doc`, test completion 2/2, docs CLI 5 ngữ/SPEC |
+
+Nguyên tắc: không đụng mục `Không làm` §4; giữ bất biến công khai; chưa bump/release `0.12.0`.
+
