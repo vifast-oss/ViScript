@@ -15,6 +15,7 @@ use vis_core::value::Value;
 use vis_syntax::Mode;
 
 use super::jsonrpc::{m, phan_hoi, s};
+use super::ky_hieu::KyHieu;
 use super::phan_tich::phan_tich;
 use super::vi_tri::khoang;
 
@@ -122,33 +123,36 @@ pub fn tra_loi_symbol(root: Option<&Path>, query: &str, id: &Value) -> Vec<u8> {
         };
         let kq = phan_tich(&text, mode);
         let uri = super::duong_thanh_uri(&p, cfg!(windows));
-        for k in &kq.ky_hieu {
-            if !terms.is_empty() {
-                let ten = k.ten.to_lowercase();
-                if !terms.iter().all(|t| ten.contains(t)) {
-                    continue;
-                }
-            }
+        // **ST-1342 (VD-981)**: ký hiệu lồng (trường/variant/phương thức trait) cũng được trả,
+        // duyệt cây `ky_hieu` theo thứ tự nguồn; giữ lọc query CI/AND và trần 200 toàn cục.
+        gom_ky_hieu(&kq.ky_hieu, &kq.text, &uri, &terms, &mut out);
+        if out.len() >= MAX_SYMS {
+            break;
+        }
+    }
+    phan_hoi(id, Value::list(out))
+}
+
+fn gom_ky_hieu(ds: &[KyHieu], text: &str, uri: &str, terms: &[String], out: &mut Vec<Value>) {
+    for k in ds {
+        if out.len() >= MAX_SYMS {
+            return;
+        }
+        if terms.is_empty() || terms.iter().all(|t| k.ten.to_lowercase().contains(t)) {
             out.push(m(vec![
                 ("name", s(&k.ten)),
                 ("kind", Value::Int(k.kind as i64)),
                 (
                     "location",
                     m(vec![
-                        ("uri", s(&uri)),
-                        ("range", vi_tri(&kq.text, k.span.start, k.span.end)),
+                        ("uri", s(uri)),
+                        ("range", vi_tri(text, k.span.start, k.span.end)),
                     ]),
                 ),
             ]));
-            if out.len() >= MAX_SYMS {
-                break;
-            }
         }
-        if out.len() >= MAX_SYMS {
-            break;
-        }
+        gom_ky_hieu(&k.con, text, uri, terms, out);
     }
-    phan_hoi(id, Value::list(out))
 }
 
 /// **ST-399a (ADR-007)** — thu thập `(uri, text)` workspace cho references/rename xuyên tệp.

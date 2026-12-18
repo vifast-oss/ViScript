@@ -496,3 +496,39 @@ fn definition_tren_duong_dan_module_dia_phuong() {
     let body = frame_cuoi(&out);
     assert!(body.contains("lib/db.vis"), "thiếu đích lib/db.vis: {body}");
 }
+
+/// **ST-1342 (VD-981)** — `workspace/symbol` trả cả ký hiệu lồng (trường/variant/phương thức trait),
+/// không chỉ danh sách cấp cao nhất; query lọc theo tên con.
+#[test]
+fn workspace_symbol_ky_hieu_long_truong_bien_the_phuong_thuc() {
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vis-lsp-wschild-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(
+        d.join("a.vis"),
+        "type Diem:\n    x: int\n    y: int\n\nenum Mau:\n    Do\n    Xanh(v: int)\n\ntrait Hien:\n    fn hien(self) -> str\n",
+    )
+    .expect("a");
+    let uri = format!("file://{}", d.display());
+
+    let vao = format!("{}{}", khung(&init_root(&uri)), khung(&symbol(2, "x")));
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""name":"x""#) && body.contains(r#""kind":8"#),
+        "thiếu trường lồng x: {body}"
+    );
+    assert!(body.contains("a.vis"), "thiếu uri: {body}");
+
+    let vao = format!("{}{}", khung(&init_root(&uri)), khung(&symbol(3, "Hien")));
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""name":"Hien""#) && body.contains(r#""kind":6"#),
+        "thiếu trait/method lồng: {body}"
+    );
+}
