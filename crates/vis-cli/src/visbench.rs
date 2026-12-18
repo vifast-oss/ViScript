@@ -65,6 +65,22 @@ struct Bai {
     ten: String,
 }
 
+/// **ST-1332 (VD-971)** — lọc bench: không phân biệt hoa/thường; nhiều từ khoảng trắng là AND,
+/// mỗi từ khớp tên bench hoặc đường dẫn tệp (giữ tương thích chuỗi rỗng/rỗng-khoảng-trắng cũ).
+fn loc_bench(ds: &mut Vec<Bai>, q: &str) {
+    let ql = q.to_lowercase();
+    let terms: Vec<String> = ql.split_whitespace().map(str::to_string).collect();
+    ds.retain(|b| {
+        let ten = b.ten.to_lowercase();
+        let duong = b.tep.display().to_string().to_lowercase();
+        if terms.is_empty() {
+            ten.contains(&ql) || duong.contains(&ql)
+        } else {
+            terms.iter().all(|t| ten.contains(t) || duong.contains(t))
+        }
+    });
+}
+
 /// **ST-878** — biến nguồn thành runner benchmark trong **bộ đệm**; `None` nếu không có
 /// `bench fn <ten>` ở cấp tệp. Đổi tên `fn main` sẵn có (nếu có) để không trùng `VS0302`.
 pub(crate) fn bien_doi_bench_thanh_runner(
@@ -724,7 +740,7 @@ pub fn run(args: &[String]) -> ExitCode {
         }
     };
     if let Some(loc) = &loc {
-        ds.retain(|b| b.ten.contains(loc) || b.tep.display().to_string().contains(loc));
+        loc_bench(&mut ds, loc);
     }
     if list {
         if json {

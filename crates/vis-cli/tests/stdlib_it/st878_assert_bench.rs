@@ -228,6 +228,14 @@ test fn khong_lien_quan():
     assert_eq!(c, 0);
     assert_eq!(o, "{\"benchmarks\":[\"anh_xa\",\"nhanh\"]}\n");
 
+    // **ST-1332 (VD-971)**: `--filter` không phân biệt hoa/thường; nhiều từ khoảng trắng là AND.
+    let (c, o, e) = chay(&d.0, &["bench", "--list", "--filter", "ANH xa", f]);
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(o, "anh_xa\n", "lọc AND/CI: {o:?} {e:?}");
+    let (c, o, e) = chay(&d.0, &["bench", "--list", "--filter", "xa nhanh", f]);
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(o, "", "AND không khớp phải rỗng: {o:?} {e:?}");
+
     let json_out = d.0.join("out.json");
     let jo = json_out.to_str().unwrap();
     let (c, o, e) = chay(
