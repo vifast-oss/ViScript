@@ -11,12 +11,14 @@ use vis_hir::hir::{FnKind, HExpr, HItem, HStmt};
 use vis_hir::ty::Type;
 use vis_syntax::{Kind, Mode};
 
-use super::dinh_dang::edit_toan_tep;
+use super::dinh_dang::{edit_toan_tep, edit_toan_tep_use};
 use super::jsonrpc::{m, phan_hoi, s};
 use super::phan_tich::KetQua;
 
 const TIEU_DE: &str = "Định dạng tài liệu";
+const TIEU_DE_USE: &str = "Sắp xếp `use`";
 const LOAI_FIXALL: &str = "source.fixAll";
+const LOAI_ORG: &str = "source.organizeImports";
 const LOAI_QUICKFIX: &str = "quickfix";
 
 /// `codeActionProvider` của `initialize`.
@@ -27,7 +29,7 @@ use than::*;
 pub fn provider() -> Value {
     m(vec![(
         "codeActionKinds",
-        Value::list(vec![s(LOAI_FIXALL), s(LOAI_QUICKFIX)]),
+        Value::list(vec![s(LOAI_FIXALL), s(LOAI_ORG), s(LOAI_QUICKFIX)]),
     )])
 }
 
@@ -733,6 +735,19 @@ pub fn tra_loi(
             actions.push(m(vec![
                 ("title", s(&vis_diag::dich_tieu_de_goi_y(TIEU_DE, lang))),
                 ("kind", s(LOAI_FIXALL)),
+                (
+                    "edit",
+                    m(vec![("changes", m(vec![(uri, Value::list(vec![edit]))]))]),
+                ),
+            ]));
+        }
+    }
+
+    if cho_phep(only, LOAI_ORG) {
+        if let Some(edit) = edit_toan_tep_use(kq, mode) {
+            actions.push(m(vec![
+                ("title", s(&vis_diag::dich_tieu_de_goi_y(TIEU_DE_USE, lang))),
+                ("kind", s(LOAI_ORG)),
                 (
                     "edit",
                     m(vec![("changes", m(vec![(uri, Value::list(vec![edit]))]))]),

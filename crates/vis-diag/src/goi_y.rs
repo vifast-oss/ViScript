@@ -21,6 +21,15 @@ pub fn dich_tieu_de_goi_y(title: &str, lang: Lang) -> String {
             Lang::Vi => unreachable!(),
         };
     }
+    if title == "Sắp xếp `use`" {
+        return match lang {
+            Lang::En => "Organize imports".to_string(),
+            Lang::Ja => "インポートを整理".to_string(),
+            Lang::Zh => "整理导入".to_string(),
+            Lang::Ko => "가져오기 정리".to_string(),
+            Lang::Vi => unreachable!(),
+        };
+    }
     if let Some(m) = title
         .strip_prefix("Thêm `use std/")
         .and_then(|s| s.strip_suffix('`'))
@@ -153,5 +162,31 @@ mod tests {
             assert_eq!(dich_tieu_de_goi_y(vi, Lang::Ko), ko);
         }
         assert_eq!(dich_tieu_de_goi_y("tiêu đề lạ", Lang::En), "tiêu đề lạ");
+    }
+}
+
+#[cfg(test)]
+mod tests_st1311 {
+    use super::*;
+
+    #[test]
+    fn dich_tieu_de_sap_xep_use_5_ngu() {
+        assert_eq!(
+            dich_tieu_de_goi_y("Sắp xếp `use`", Lang::Vi),
+            "Sắp xếp `use`"
+        );
+        assert_eq!(
+            dich_tieu_de_goi_y("Sắp xếp `use`", Lang::En),
+            "Organize imports"
+        );
+        assert_eq!(
+            dich_tieu_de_goi_y("Sắp xếp `use`", Lang::Ja),
+            "インポートを整理"
+        );
+        assert_eq!(dich_tieu_de_goi_y("Sắp xếp `use`", Lang::Zh), "整理导入");
+        assert_eq!(
+            dich_tieu_de_goi_y("Sắp xếp `use`", Lang::Ko),
+            "가져오기 정리"
+        );
     }
 }

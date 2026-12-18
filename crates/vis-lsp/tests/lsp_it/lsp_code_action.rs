@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **VD-270** — `textDocument/codeAction` cho LSP.
 //!
-//! Hợp đồng: `initialize` quảng cáo `codeActionProvider.codeActionKinds = ["source.fixAll","quickfix"]`;
-//! request trả **mảng** action, hiện chỉ một action "Định dạng tài liệu" (`kind: source.fixAll`)
+//! Hợp đồng: `initialize` quảng cáo `codeActionProvider.codeActionKinds = ["source.fixAll","source.organizeImports","quickfix"]`;
+//! request trả **mảng** action: `source.fixAll` ("Định dạng tài liệu"), `source.organizeImports`
+//! ("Sắp xếp `use`", ST-1311)
 //! với `edit.changes[uri]` = **một** `TextEdit` phủ toàn tài liệu bằng bản `vis fmt` — chỉ khi
 //! bản format **khác** nội dung hiện tại. Đã đúng format/cú pháp hỏng/tài liệu rỗng ⇒ `[]`.
 //! `range` + `context` bị bỏ qua có tài liệu hoá; URI chưa mở ⇒ `-32602` như semanticTokens.
@@ -248,7 +249,10 @@ fn lsp_code_action_initialize_quang_cao() {
             _ => panic!("codeActionKinds phải là chuỗi"),
         })
         .collect();
-    assert_eq!(kinds, ["source.fixAll", "quickfix"]);
+    assert_eq!(
+        kinds,
+        ["source.fixAll", "source.organizeImports", "quickfix"]
+    );
     assert!(
         matches!(
             lay(caps, "documentFormattingProvider"),
@@ -947,4 +951,82 @@ fn lsp_code_action_tieu_de_quickfix_theo_locale() {
                 && truong_chuoi(kv, "title") == "Replace `contains` with `has`")
     });
     assert!(found, "thiếu quick-fix title tiếng Anh: {ds:?}");
+}
+
+/// **ST-1311 (VD-955)** — `source.organizeImports`: `use` chưa gom/sắp ⇒ action chuẩn hoá
+/// `use` (cùng formatter `--normalize-use`), chỉ trả khi khác bản format thường; `only` lọc đúng.
+#[test]
+fn lsp_code_action_organize_imports() {
+    let text = "use std/net\nuse std/fs\n\nfn main():\n    print(1)\n";
+    let muon = "use std: fs, net\n\nfn main():\n    print(1)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(2, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    assert_eq!(err, "");
+    let ds = ket_qua(body_id(&out, 2));
+    let i = ds
+        .iter()
+        .position(|a| {
+            matches!(a, Value::Map(kv)
+                if truong_chuoi(kv, "kind") == "source.organizeImports")
+        })
+        .unwrap_or_else(|| panic!("thiếu action organizeImports: {ds:?}"));
+    let Value::Map(action) = &ds[i] else {
+        panic!("action phải là object")
+    };
+    assert_eq!(truong_chuoi(action, "title"), "Sắp xếp `use`");
+    let edits = truong_list(truong_map(truong_map(action, "edit"), "changes"), URI);
+    assert_eq!(edits.len(), 1);
+    assert_eq!(ap_dung(text, &edits[0]), muon);
+    assert_eq!(ds.len(), 1, "use chưa gom ⇒ chỉ một action: {ds:?}");
+
+    // only=source.organizeImports trả action; only=source.fixAll/quickfix thì không.
+    let vao_only = format!(
+        "{}{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&code_action(
+            3,
+            URI,
+            khoang(0, 0, 0, 0),
+            m(vec![(
+                "only",
+                Value::list(vec![s("source.organizeImports"), s("source.fixAll")]),
+            )])
+        )),
+        khung(&code_action(
+            4,
+            URI,
+            khoang(0, 0, 0, 0),
+            m(vec![("only", Value::list(vec![s("source.fixAll")]),)])
+        ))
+    );
+    let (code2, out2, err2) = chay(&vao_only);
+    assert_eq!(code2, 0, "stderr: {err2}");
+    let ds3 = ket_qua(body_id(&out2, 3));
+    assert!(ds3.iter().any(|a| matches!(a, Value::Map(kv)
+        if truong_chuoi(kv, "kind") == "source.organizeImports")));
+    let ds4 = ket_qua(body_id(&out2, 4));
+    assert!(
+        !ds4.iter().any(|a| matches!(a, Value::Map(kv)
+            if truong_chuoi(kv, "kind") == "source.organizeImports")),
+        "only=source.fixAll không trả organizeImports: {ds4:?}"
+    );
+
+    // use đã gom (và tệp đúng format) ⇒ không trả organizeImports.
+    let vao_da = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, muon)),
+        khung(&code_action(5, URI, khoang(0, 0, 0, 0), m(vec![])))
+    );
+    let (code3, out3, err3) = chay(&vao_da);
+    assert_eq!(code3, 0, "stderr: {err3}");
+    let ds5 = ket_qua(body_id(&out3, 5));
+    assert!(ds5.is_empty(), "use đã gom ⇒ không action: {ds5:?}");
 }
