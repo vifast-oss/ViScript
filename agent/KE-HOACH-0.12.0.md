@@ -760,3 +760,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1750 hàng QUEUE)/`gen_decisions_index --check` (980 mục)/
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `22a34d3b4` (0.12-40). Chưa bump/tag/push/release `0.12.0`.
 
+## 5ao. Sóng bổ sung `0.12-43` (`VD-992`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1353` | REPL `:doc std.` liệt kê module chuẩn kèm số hàm | **DONE**: nhánh `recv == "std"`; test `st1353_doc_liet_ke_module_std` PASS, `st1350` PASS; docs CLI 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

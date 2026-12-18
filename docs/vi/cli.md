@@ -293,8 +293,8 @@ phương thức `Type.method`, trường `Type.field`, biến thể `Enum.Varian
 std/method/builtin (`panic`) mà không cần rời phiên.
 `:doc <receiver>.` (vd `:doc list.`, `:doc Diem.`) liệt kê mọi thành viên khớp: hàm `std/<receiver>.*`,
 phương thức lõi `METHODS` (kể cả `*.` cho `show` phổ quát), trường bản ghi, biến thể enum (rỗng hoặc
-kèm trường) và phương thức `impl`/trait trong phiên; khử trùng theo nhãn đầy đủ, sắp theo byte; receiver lạ
-báo lỗi như cũ.
+kèm trường) và phương thức `impl`/trait trong phiên; riêng `:doc std.` liệt kê 29 module chuẩn dạng
+`std.<module>  std/<module> (N hàm)`; khử trùng theo nhãn đầy đủ, sắp theo byte; receiver lạ báo lỗi như cũ.
 **Tab** (TTY) hoàn thành lệnh `:` (`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), path
 cho `:load`, đối số `:doc` (tên std/builtin/method và khai báo/phương thức/trường/biến thể trong phiên,
 kể cả sau dấu chấm như `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`), trường record/enum/biến từ ngữ cảnh kiểu

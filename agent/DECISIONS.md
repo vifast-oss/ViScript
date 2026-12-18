@@ -13698,3 +13698,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_hover_va_signature_named_variadic` PASS; `lsp_hover` 43/43; `lsp_signature` 5/5; docs LSP/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
 
+### VD-992 — Sóng bổ sung `0.12-43`: REPL `:doc std.` liệt kê module chuẩn kèm số hàm (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-991`.
+- **Quyết định**: thêm `ST-1353` — `liet_ke_thanh_vien` khi `recv == "std"` thêm mỗi module trong `vis_hir::stdlib::MODULES` với nhãn `std.<module>` và mô tả `std/<module> (N hàm)` (đếm từ `FUNCS`), chung khử trùng/sắp byte; receiver khác giữ nguyên.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `st1353_doc_liet_ke_module_std` PASS; `st1350` PASS; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
+
