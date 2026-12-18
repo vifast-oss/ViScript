@@ -26,6 +26,11 @@ pub trait Host {
     }
     /// Gọi một giá trị hàm (closure/builtin) với đối số đã đánh giá.
     fn call(&mut self, f: &Value, args: Vec<Value>, span: Span) -> vis_core::trap::R<Value>;
+    /// **ST-1296 (VD-950)** — mốc bắt đầu một yêu cầu HTTP mới trong `http.serve`/`http.serve_once`.
+    /// Engine VM đặt lại **fuel an toàn** theo từng request để server dài hạn không chết oan khi
+    /// tổng 100M lệnh tích lũy; ngân sách ngữ nghĩa (`--max-budget`/`--unlimited-budget`) không đổi.
+    /// Host khác mặc định no-op.
+    fn reset_request_fuel(&mut self) {}
     /// **ST-419a (VD-501)**: gọi hàm 1 đối số không cấp phát `Vec` trên đường nóng (`stream`/`sort_by`).
     fn call_1(&mut self, f: &Value, arg: Value, span: Span) -> vis_core::trap::R<Value> {
         self.call(f, vec![arg], span)

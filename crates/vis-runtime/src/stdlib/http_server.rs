@@ -532,6 +532,9 @@ fn goi_handler(
     let la_head = dau.method == "HEAD";
     let mut giu = giu_hieu_luc(dau.giu_ket_noi, cx.mot, dem);
     let req = dung_yeu_cau(dau, body);
+    // **ST-1296 (VD-950)** — mỗi request là một đơn vị an toàn mới của VM (`safety_fuel` không
+    // tích lũy qua các request); ngân sách ngữ nghĩa vẫn theo phiên như cũ.
+    host.reset_request_fuel();
     let kq = host.call(cx.handler, vec![theo_map(&req)], cx.span);
     let (status, headers, body) = match kq {
         Ok(v) => doc_dap(&v),

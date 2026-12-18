@@ -378,6 +378,12 @@ impl<'a> Vm<'a> {
 }
 
 impl Host for Vm<'_> {
+    /// **ST-1296 (VD-950)** — `http.serve`/`serve_once` gọi trước mỗi handler: đặt lại `steps`
+    /// của fuel an toàn VM cho request mới; `safety_fuel`/deadline/ngân sách ngữ nghĩa giữ nguyên.
+    fn reset_request_fuel(&mut self) {
+        self.steps = 0;
+    }
+
     fn out(&mut self) -> &mut String {
         &mut self.out
     }

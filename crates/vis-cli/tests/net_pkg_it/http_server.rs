@@ -79,11 +79,16 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 
 /// Chạy server nền; stdout/stderr nuốt để không chặn pipe.
 fn spawn(p: &Path, vm: bool) -> Child {
+    spawn_them(p, vm, &[])
+}
+
+fn spawn_them(p: &Path, vm: bool, extra: &[&str]) -> Child {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-cache").arg("--no-strict-caps");
     if !vm {
         c.arg("--interp");
     }
+    c.args(extra);
     c.arg(p)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -833,6 +838,61 @@ fn st972_chunked_cham_khong_chan_client_khac() {
             }
         }
     }
+    let _ = c.kill();
+    let _ = c.wait();
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1296 (VD-950)** — server VM dài hạn không được chết vì tổng `VM_SAFETY_FUEL` 100M lệnh
+/// tích lũy: mỗi request phải được đặt lại fuel an toàn (handler 100k vòng × 100 request > 100M
+/// lệnh tổng; trước khi vá request 77 trả 500 rồi mọi request sau 500 vĩnh viễn).
+#[test]
+fn st1296_http_serve_dat_lai_fuel_theo_yeu_cau() {
+    let d = tam("st1296-fuel");
+    let (_giu, port) = cong_tu_do();
+    let src = format!(
+        r#"use std/http
+use std/map
+
+fn main():
+    let xu_ly = fn(req):
+        let p = map.get_or(req, "path", "")
+        if p == "/work":
+            var x = 0
+            var i = 0
+            while i < 100000:
+                x = x + i
+                i = i + 1
+            http.resp(200, {{}}, str(x))
+        else:
+            http.resp(200, {{}}, "ok")
+    match http.serve("127.0.0.1:{port}", xu_ly):
+        Ok(_): print("ket thuc")
+        Err(e): print("loi: " + e.message)
+"#
+    );
+    let p = ghi(&d, "srv", &src);
+    let mut c = spawn_them(&p, true, &["--unlimited-budget"]);
+    let addr = format!("127.0.0.1:{port}");
+    for i in 1..=100 {
+        let r = gui(
+            &addr,
+            b"GET /work HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
+        );
+        assert_eq!(
+            status(&r),
+            200,
+            "request {i}: {}",
+            String::from_utf8_lossy(&r)
+        );
+        assert_eq!(than(&r), "4999950000", "request {i}");
+    }
+    let ok = gui(
+        &addr,
+        b"GET /ok HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
+    );
+    assert_eq!(status(&ok), 200, "{}", String::from_utf8_lossy(&ok));
+    assert_eq!(than(&ok), "ok");
     let _ = c.kill();
     let _ = c.wait();
     let _ = std::fs::remove_dir_all(&d);
