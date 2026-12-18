@@ -110,7 +110,17 @@ pub fn la_tap_tin(duong: str) -> bool:
         Ok(v): v
         Err(e): false
 
-# URL sạch: bỏ `.html`/`index.html`, đổi slug VI cũ sang tiếng Anh, thêm `/` cho gốc ngữ.
+# Bỏ tiền tố ngữ (nếu có) để có đường dẫn gốc không phụ thuộc ngôn ngữ.
+fn duong_goc(p: str) -> str:
+    for ma in ["/en", "/vi", "/ja", "/zh", "/ko"]:
+        if p == ma:
+            return "/"
+        if p.starts_with(ma + "/"):
+            return str.slice(p, ma.len(), p.len())
+    p
+
+# URL sạch: bỏ `.html`/`index.html`, đổi slug VI cũ sang URL VI mới, bỏ tiền tố
+# `/en` cũ (English chuyển về gốc), thêm `/` cho gốc ngữ có tiền tố.
 pub fn chuan_hoa_duong(p: str) -> str:
     var q = p
     if q.ends_with("/index.html"):
@@ -118,27 +128,33 @@ pub fn chuan_hoa_duong(p: str) -> str:
     elif q.ends_with(".html"):
         q = str.slice(q, 0, q.len() - 5)
     if q == "/guide/bat-dau-nhanh":
-        q = "/guide/getting-started"
+        q = "/vi/guide/getting-started"
     elif q == "/guide/loi-thuong-gap":
-        q = "/guide/common-errors"
+        q = "/vi/guide/common-errors"
     elif q == "/guide/tra-cuu":
-        q = "/guide/reference"
-    if q == "/index":
+        q = "/vi/guide/reference"
+    if q == "/index" or q == "/en" or q == "/en/index":
         q = "/"
-    elif q == "/en/index" or q == "/ja/index" or q == "/zh/index" or q == "/ko/index":
+    elif q.starts_with("/en/"):
+        q = duong_goc(q)
+    elif q == "/vi/index" or q == "/ja/index" or q == "/zh/index" or q == "/ko/index":
         q = str.slice(q, 0, q.len() - 5)
-    if q == "/en" or q == "/ja" or q == "/zh" or q == "/ko":
+    if q == "/vi" or q == "/ja" or q == "/zh" or q == "/ko":
         q = q + "/"
     q
 
+# Đường dẫn URL cho ngữ đích; English là mặc định không tiền tố.
 pub fn duong_dich(lang: str, p: str) -> str:
-    if p == "/":
+    let goc = duong_goc(p)
+    if lang == "en" or lang == "":
+        return goc
+    if goc == "/":
         "/" + lang + "/"
     else:
-        "/" + lang + p
+        "/" + lang + goc
 
 pub fn co_the_chuyen_ngon_ngu(static_dir: str, lang: str, p: str) -> bool:
-    if lang == "" or lang == "vi":
+    if lang == "" or lang == "en":
         return false
     let dich = duong_dich(lang, p)
     var tep = static_dir + dich
@@ -177,12 +193,22 @@ test fn chuan_hoa_url_sach():
     assert chuan_hoa_duong("/guide/tour.html") == "/guide/tour"
     assert chuan_hoa_duong("/index.html") == "/"
     assert chuan_hoa_duong("/index") == "/"
-    assert chuan_hoa_duong("/en/index.html") == "/en/"
-    assert chuan_hoa_duong("/en/index") == "/en/"
-    assert chuan_hoa_duong("/en") == "/en/"
-    assert chuan_hoa_duong("/guide/bat-dau-nhanh.html") == "/guide/getting-started"
-    assert chuan_hoa_duong("/guide/loi-thuong-gap") == "/guide/common-errors"
-    assert chuan_hoa_duong("/guide/tra-cuu.html") == "/guide/reference"
+    assert chuan_hoa_duong("/en") == "/"
+    assert chuan_hoa_duong("/en/index.html") == "/"
+    assert chuan_hoa_duong("/en/guide/tour") == "/guide/tour"
+    assert chuan_hoa_duong("/vi/index.html") == "/vi/"
+    assert chuan_hoa_duong("/ja/index") == "/ja/"
+    assert chuan_hoa_duong("/vi") == "/vi/"
+    assert chuan_hoa_duong("/guide/bat-dau-nhanh.html") == "/vi/guide/getting-started"
+    assert chuan_hoa_duong("/guide/loi-thuong-gap") == "/vi/guide/common-errors"
+    assert chuan_hoa_duong("/guide/tra-cuu.html") == "/vi/guide/reference"
     assert chuan_hoa_duong("/guide/tour") == "/guide/tour"
+
+test fn chuyen_duong_giua_ngu():
+    assert_eq(duong_dich("vi", "/"), "/vi/")
+    assert_eq(duong_dich("en", "/vi/guide/tour"), "/guide/tour")
+    assert_eq(duong_dich("ja", "/guide/tour"), "/ja/guide/tour")
+    assert_eq(duong_dich("zh", "/ko/"), "/zh/")
+    assert_eq(duong_dich("en", "/ja/playground"), "/playground")
 
 # ---------- Ghi lượt truy cập ----------

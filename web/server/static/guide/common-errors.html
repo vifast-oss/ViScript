@@ -1,30 +1,34 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lỗi thường gặp &amp; mã thoát - ViScript trên web</title>
-<meta name="description" content="Các lỗi ViScript thường gặp: mã VSxxxx, ví dụ sai, cách sửa và mã thoát của chương trình.">
+<title>Common errors &amp; exit codes - ViScript</title>
+<meta name="description" content="Common ViScript errors and exit codes: what each VSxxxx code means and how to fix it, with runnable examples.">
 <link rel="canonical" href="https://viscript.vifast.org/guide/common-errors">
-<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/common-errors">
-<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/common-errors">
+<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/vi/guide/common-errors">
+<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/guide/common-errors">
 <link rel="alternate" hreflang="ja" href="https://viscript.vifast.org/ja/guide/common-errors">
 <link rel="alternate" hreflang="zh-Hans" href="https://viscript.vifast.org/zh/guide/common-errors">
 <link rel="alternate" hreflang="ko" href="https://viscript.vifast.org/ko/guide/common-errors">
-<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/en/guide/common-errors">
+<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/guide/common-errors">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ViScript">
-<meta property="og:locale" content="vi_VN">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/guide/common-errors">
-<meta property="og:title" content="Lỗi thường gặp khi học ViScript">
-<meta property="og:description" content="Các lỗi ViScript thường gặp: mã VSxxxx, ví dụ sai, cách sửa và mã thoát của chương trình.">
+<meta property="og:title" content="Common errors - ViScript">
+<meta property="og:description" content="Common ViScript errors and exit codes: what each VSxxxx code means and how to fix it, with runnable examples.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ViScript - ngôn ngữ lập trình tiếng Việt">
+<meta property="og:image:alt" content="ViScript - run code in your browser">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Lỗi thường gặp khi học ViScript">
-<meta name="twitter:description" content="Các lỗi ViScript thường gặp: mã VSxxxx, ví dụ sai, cách sửa và mã thoát của chương trình.">
+<meta name="twitter:title" content="Common errors - ViScript">
+<meta name="twitter:description" content="Common ViScript errors and exit codes: what each VSxxxx code means and how to fix it, with runnable examples.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../brand/viscript-icon.svg" type="image/svg+xml">
@@ -38,160 +42,168 @@
 <script src="../nav.js" defer></script>
 </head>
 <body>
-<a class="skip-link" href="#main">Bỏ qua điều hướng, tới nội dung</a>
-<nav class="mainnav" aria-label="Điều hướng chính">
-<a class="brand" href="../" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
-<a href="../">Trang chủ</a>
-<a href="../playground">Chạy code</a>
-<a href="./tour">Học từng bài</a>
-<a href="./getting-started">Bắt đầu nhanh</a>
-<a href="./common-errors" aria-current="page">Lỗi thường gặp</a>
-<a href="./mini-game">Trò chơi</a>
-<a href="./reference">Tra cứu</a>
+<a class="skip-link" href="#main">Skip navigation, go to content</a>
+<nav class="mainnav" aria-label="Main navigation">
+<a class="brand" href="../" aria-label="ViScript, home"><img class="brand-icon" src="../brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
+<a href="../">Home</a>
+<a href="../playground">Run code</a>
+<a href="./tour">Learn the tour</a>
+<a href="./getting-started">Getting started</a>
+<a href="./common-errors" aria-current="page">Common errors</a>
+<a href="./mini-game">Games</a>
+<a href="./reference">Reference</a>
+<span class="lang-switch" aria-label="Language"><a href="../vi/guide/common-errors" hreflang="vi">🇻🇳 VI</a><a href="./common-errors" hreflang="en" aria-current="true">🇬🇧 EN</a><a href="../ja/guide/common-errors" hreflang="ja">🇯🇵 JA</a><a href="../zh/guide/common-errors" hreflang="zh-Hans">🇨🇳 中文</a><a href="../ko/guide/common-errors" hreflang="ko">🇰🇷 한국어</a></span>
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
-<h1>Lỗi thường gặp &amp; mã thoát</h1>
-<p>Trang này tổng hợp các lỗi thường gặp khi lập trình ViScript 0.10.0, cách đọc thông báo chẩn đoán, ý nghĩa mã thoát và hướng xử lý có hệ thống. Mục tiêu là giúp người học nhận diện nhanh nguyên nhân, sửa đúng điểm gây lỗi và kiểm chứng lại bằng ví dụ nhỏ.</p>
+<h1>Common errors &amp; exit codes</h1>
+<p>This page is a practical diagnostic reference for ViScript 0.11.0. It explains how to read compiler and runtime diagnostics, how process exit codes map to outcomes, and how to resolve the errors most frequently encountered by learners.</p>
 
-<p class="section-lead"><strong>1. Cách đọc thông báo lỗi</strong></p>
-<p>Khi chương trình chưa chạy được, hãy quan sát khung <strong>stderr / chẩn đoán</strong> trước tiên. Một thông báo điển hình có dạng <code>Dòng X, cột Y: error VSxxxx: thông điệp</code> (ở dạng thô có thể xuất hiện tiền tố như <code>-:2:5: error VS…:</code>). Trong đó, <code>VSxxxx</code> là mã phân loại lỗi; trên máy thật, có thể tra cứu thêm bằng <code>vis explain VSxxxx</code>.</p>
-<p><strong>Nguyên tắc xử lý.</strong> Bộ phân tích cú pháp của ViScript có cơ chế <em>thu hồi theo câu lệnh</em>, do đó có thể báo nhiều lỗi độc lập trong cùng một lần chạy. Cách làm hiệu quả là sửa lần lượt các lỗi đã được báo, sau đó chạy lại để xác nhận, thay vì chỉnh sửa dàn trải cả tệp khi chưa xác định tác động.</p>
+<p class="section-lead"><strong>1. Reading a diagnostic</strong></p>
+<p><strong>Primary evidence.</strong> When a program fails, inspect the <strong>stderr / diagnostics</strong> pane first. A diagnostic is typically reported in the form <code>line X, column Y: error VSxxxx: message</code>. The same diagnostic may appear in a compact raw form such as <code>-:2:5: error VS…:</code>.</p>
+<p><strong>Code meaning.</strong> The <code>VSxxxx</code> identifier classifies the error. On a local machine, you can request an explanation with <code>vis explain VSxxxx</code>.</p>
+<p><strong>Recovery behavior.</strong> The parser performs <em>per-statement recovery</em>: it may continue after a malformed statement and report several independent errors in one run. The recommended workflow is to correct the reported issues one by one, re-run after each fix, and avoid rewriting unrelated code before the actual cause is isolated.</p>
 
-<h2>Mã thoát</h2>
-<p>Mã thoát phản ánh trạng thái kết thúc của tiến trình. Cần phân biệt rõ lỗi trước khi chạy, lỗi khi đang chạy và kết quả nghiệp vụ do chương trình tự trả về.</p>
-<table><thead><tr><th>Mã</th><th>Ý nghĩa</th><th>Ngữ cảnh thường gặp</th></tr></thead><tbody><tr><td><code>0</code></td><td>Kết thúc bình thường</td><td>Chương trình chạy xong không có lỗi</td></tr><tr><td><code>1</code></td><td><code>main</code> trả <code>Err</code>, hoặc lệnh kiểm tra (<code>check</code>/<code>fmt --check</code>/<code>test</code>) thất bại</td><td>Chương trình chủ động báo lỗi dự kiến thông qua <code>Result</code></td></tr><tr><td><code>2</code></td><td>Lỗi cú pháp/kiểu trước khi chạy; dùng sai lệnh; vi phạm quyền (<code>VS0604</code>)</td><td>Nhóm lỗi thường gặp nhất ở giai đoạn mới học</td></tr><tr><td><code>101</code></td><td>Trap trong lúc chạy (<code>VS05xx</code>)</td><td><code>assert</code> sai, chia cho 0, chỉ số ngoài phạm vi, tràn <code>i64</code>, <code>panic(...)</code>, vượt ngân sách</td></tr></tbody></table>
-<p><strong>Lưu ý quan trọng.</strong> Một hàm <code>fn main() -&gt; int</code> trả về <code>3</code> vẫn kết thúc với mã thoát <strong>0</strong>; giá trị <code>int</code> trả về không phải là mã thoát của tiến trình. Chỉ trường hợp <code>main</code> trả <code>Result::Err</code> mới cho mã <strong>1</strong>.</p>
+<h2>Exit codes</h2>
+<p>Exit codes summarize the outcome of a run or check command. The table below distinguishes normal completion, expected failure reported through <code>Result</code>, static failures, and runtime traps.</p>
+<table>
+  <thead>
+    <tr><th>Code</th><th>Meaning</th><th>Typical cause</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>0</code></td><td>Successful execution</td><td>The program completed without an error condition.</td></tr>
+    <tr><td><code>1</code></td><td>Expected failure or failed check</td><td><code>main</code> returned <code>Err</code>, or a check command (<code>check</code>, <code>fmt --check</code>, or <code>test</code>) reported failure.</td></tr>
+    <tr><td><code>2</code></td><td>Static/use/permission failure before normal execution</td><td>Syntax or type error, incorrect command usage, or a permission violation (<code>VS0604</code>). This is the most common category while learning.</td></tr>
+    <tr><td><code>101</code></td><td>Runtime trap (<code>VS05xx</code>)</td><td>Failed <code>assert</code>, division by zero, out-of-range index, <code>i64</code> overflow, <code>panic(...)</code>, or an exceeded execution budget.</td></tr>
+  </tbody>
+</table>
+<p><strong>Common pitfall.</strong> A function declared as <code>fn main() -&gt; int</code> that returns <code>3</code> still exits with code <strong>0</strong>. The returned <code>int</code> is the function result, not a process exit code. Only <code>Result::Err</code> returned from <code>main</code> produces exit code <strong>1</strong>.</p>
 
-<h2>Các lỗi sửa nhanh</h2>
+<h2>Quick fixes</h2>
 
-<h3>1. Gán lại biến <code>let</code> - <code>VS0413</code></h3>
-<p><strong>Triệu chứng.</strong> Trình biên dịch báo <code>VS0413</code> khi gán giá trị mới cho tên đã khai báo bằng <code>let</code>.</p>
-<p><strong>Nguyên nhân.</strong> <code>let</code> tạo ràng buộc bất biến; giá trị không được thay đổi sau khi khởi tạo.</p>
-<p><strong>Cách khắc phục.</strong> Dùng <code>var</code> cho biến cần cập nhật, giữ <code>let</code> cho giá trị bất biến.</p>
+<h3>1. Reassigning a <code>let</code> - <code>VS0413</code></h3>
+<p><strong>Symptom.</strong> Assigning to a name declared with <code>let</code> produces <code>VS0413</code>.</p>
+<p><strong>Cause.</strong> <code>let</code> creates an immutable binding.</p>
+<p><strong>Resolution.</strong> Use <code>var</code> when the value must change over time.</p>
 <pre class="code"><code>var x = 1
 x = 2</code></pre>
-<div class="pg-embed" data-title="Thử lỗi VS0413 tại chỗ"><template class="pg-source">let x = 1
-x = 2        # VS0413: let bất biến
+<div class="pg-embed" data-title="Try the VS0413 error live"><template class="pg-source">let x = 1
+x = 2        # VS0413: let is immutable
 </template></div>
 
-<h3>2. Khai trùng tên <code>var</code> - <code>VS0302</code></h3>
-<p><strong>Triệu chứng.</strong> Trình biên dịch báo <code>VS0302</code> khi khai báo lại cùng một tên <code>var</code> trong cùng phạm vi.</p>
-<p><strong>Nguyên nhân.</strong> Khác với <code>let</code> (cho phép che tên trong cùng phạm vi), <code>var</code> không được khai báo trùng.</p>
-<p><strong>Cách khắc phục.</strong> Gán lại giá trị cho biến đã có, hoặc đổi sang tên khác nếu thực sự cần biến mới.</p>
-<div class="pg-embed" data-title="Thử lỗi VS0302 tại chỗ"><template class="pg-source">var x = 1
-var x = 2    # VS0302: khai báo trùng trong cùng phạm vi
+<h3>2. Redeclaring a <code>var</code> name - <code>VS0302</code></h3>
+<p><strong>Symptom.</strong> Declaring the same <code>var</code> name again in one scope reports <code>VS0302</code>.</p>
+<p><strong>Cause.</strong> Unlike <code>let</code>, which may shadow a name in the same scope, <code>var</code> cannot be redeclared.</p>
+<p><strong>Resolution.</strong> Assign a new value to the existing variable, or choose a different name.</p>
+<div class="pg-embed" data-title="Try the VS0302 error live"><template class="pg-source">var x = 1
+var x = 2    # VS0302: duplicate declaration in the same scope
 </template></div>
 
-<h3>3. <code>const</code> thiếu kiểu - <code>VS0204</code></h3>
-<p><strong>Triệu chứng.</strong> Khai báo hằng số bằng <code>const</code> nhưng không ghi kiểu sẽ bị báo <code>VS0204</code>.</p>
-<p><strong>Nguyên nhân.</strong> Cú pháp <code>const</code> trong ViScript yêu cầu ghi rõ kiểu để đặc tả hằng số minh bạch.</p>
-<p><strong>Cách khắc phục.</strong> Bổ sung kiểu tường minh cho hằng số.</p>
-<div class="pg-embed" data-title="Thử lỗi VS0204 tại chỗ"><template class="pg-source">const N = 10            # VS0204: const bắt buộc ghi kiểu
-const N: int = 10       # đúng
+<h3>3. <code>const</code> without a type - <code>VS0204</code></h3>
+<p><strong>Symptom.</strong> A <code>const</code> declaration without a type annotation fails with <code>VS0204</code>.</p>
+<p><strong>Cause.</strong> Constants require an explicit type.</p>
+<p><strong>Resolution.</strong> Annotate the constant type.</p>
+<div class="pg-embed" data-title="Try the VS0204 error live"><template class="pg-source">const N = 10            # VS0204: const needs a type
+const N: int = 10       # correct
 </template></div>
 
-<h3>4. Cộng chuỗi với số - lỗi kiểu <code>VS0412</code>/<code>VS0414</code></h3>
-<p><strong>Triệu chứng.</strong> Biểu thức như <code>"a" + 1</code> bị báo lỗi kiểu.</p>
-<p><strong>Nguyên nhân.</strong> Phép <code>+</code> chỉ nối <code>str</code> với <code>str</code>. Các kiểu khác (như <code>int</code>) không tự chuyển sang chuỗi khi nối.</p>
-<p><strong>Cách khắc phục.</strong> Dùng nội suy chuỗi hoặc truyền nhiều đối số cho <code>print</code>.</p>
-<div class="pg-embed" data-title="Thử lỗi cộng chuỗi với số"><template class="pg-source">print("a" + 1)          # lỗi kiểu: str và int không cộng được
+<h3>4. Adding a string to a number - type errors <code>VS0412</code>/<code>VS0414</code></h3>
+<p><strong>Symptom.</strong> Expressions such as <code>"a" + 1</code> produce a type error.</p>
+<p><strong>Cause.</strong> String concatenation is defined only for <code>str + str</code>. Numeric and string values are not implicitly converted.</p>
+<p><strong>Resolution.</strong> Use string interpolation or pass multiple arguments to <code>print</code>.</p>
+<div class="pg-embed" data-title="Try adding a string to a number"><template class="pg-source">print("a" + 1)          # type error: str and int cannot be added
 </template></div>
-<p>Cách viết đúng:</p>
-<div class="pg-embed" data-title="Thử cách in đúng"><template class="pg-source">print("a {1}")          # nội suy
-print("a", 1)           # hai đối số, cách nhau 1 dấu cách
+<div class="pg-embed" data-title="Try the correct printing"><template class="pg-source">print("a {1}")          # interpolation
+print("a", 1)           # two arguments, one space apart
 </template></div>
-<p>Cùng nhóm lỗi kiểu này, việc cộng các giá trị có đơn vị đo khác loại (ví dụ <code>1kb + 1h</code>) cũng không hợp lệ. Chỉ các đơn vị cùng loại mới có thể cộng với nhau, chẳng hạn <code>1kb + 1kib</code> hoặc <code>2h + 30m</code>.</p>
+<p><strong>Related case.</strong> Units follow the same type discipline: values of different unit kinds cannot be added (for example, <code>1kb + 1h</code> is invalid). Only same-kind units may be combined, such as <code>1kb + 1kib</code> or <code>2h + 30m</code>.</p>
 
-<h3>5. <code>match</code> thiếu nhánh - <code>VS0402</code></h3>
-<p><strong>Triệu chứng.</strong> Trình biên dịch báo <code>VS0402</code> khi biểu thức <code>match</code> chưa xét đủ mọi khả năng.</p>
-<p><strong>Nguyên nhân.</strong> <code>match</code> trong ViScript yêu cầu phủ kín các trường hợp. Nhánh có điều kiện bảo vệ (<em>guard</em>) như <code>Circle(r) if r &gt; 100</code> không được xem là đã phủ toàn bộ biến thể đó.</p>
-<p><strong>Cách khắc phục.</strong> Bổ sung nhánh còn thiếu hoặc thêm nhánh mặc định <code>_</code> khi phù hợp.</p>
-<div class="pg-embed" data-title="Thử lỗi thiếu nhánh match"><template class="pg-source">enum Shape:
+<h3>5. Non-exhaustive <code>match</code> - <code>VS0402</code></h3>
+<p><strong>Symptom.</strong> A <code>match</code> expression omits one or more possible cases and reports <code>VS0402</code>.</p>
+<p><strong>Cause.</strong> <code>match</code> must cover every constructor/case of the matched value. A guarded arm (for example, <code>Circle(r) if r &gt; 100</code>) does not count as full coverage.</p>
+<p><strong>Resolution.</strong> Add the missing arm, or add a catch-all <code>_</code> arm when appropriate.</p>
+<div class="pg-embed" data-title="Try the missing match arm"><template class="pg-source">enum Shape:
     Circle(float), Empty
 
 let s = Circle(2.0)
 match s:
-    Circle(r): "tròn {r}"    # VS0402: thiếu nhánh Empty
+    Circle(r): "circle {r}"    # VS0402: missing Empty arm
 </template></div>
-<p>Ví dụ nhánh mặc định:</p>
-<pre class="code"><code>_ : &quot;khác&quot;</code></pre>
+<pre class="code"><code>_ : &quot;other&quot;</code></pre>
 
-<h3>6. Viết thường <code>some</code>/<code>none</code> - <code>VS0301</code>; <code>alias</code>/<code>newtype</code> đã bỏ - <code>VS0203</code></h3>
-<p><strong>Triệu chứng.</strong> Dùng <code>some(5)</code> dẫn đến lỗi không tồn tại tên (<code>VS0301</code>); dùng <code>alias</code> hoặc <code>newtype</code> dẫn đến <code>VS0203</code>.</p>
-<p><strong>Nguyên nhân.</strong> Các biến thể chuẩn là <code>Some</code>/<code>None</code>/<code>Ok</code>/<code>Err</code> (viết hoa). Đồng thời, <code>alias</code> và <code>newtype</code> là từ khóa đã bị loại bỏ khỏi ngôn ngữ.</p>
-<p><strong>Cách khắc phục.</strong> Dùng dạng viết hoa khi dựng hoặc khớp mẫu; dùng <code>type Id = int</code> thay cho <code>alias</code>, và <code>type Email(str)</code> thay cho <code>newtype</code>.</p>
-<div class="pg-embed" data-title="Thử lỗi some viết thường"><template class="pg-source">let x = some(5)     # sai: Some/None/Ok/Err viết hoa
-let x = Some(5)     # đúng, cả khi dựng giá trị lẫn khi match
+<h3>6. Lowercase <code>some</code>/<code>none</code> - <code>VS0301</code>; removed <code>alias</code>/<code>newtype</code> - <code>VS0203</code></h3>
+<p><strong>Symptom.</strong> Writing <code>some(5)</code> in lowercase is reported as “not found” (<code>VS0301</code>). Using <code>alias</code> or <code>newtype</code> reports <code>VS0203</code>.</p>
+<p><strong>Cause.</strong> Built-in constructors are capitalized: <code>Some</code>, <code>None</code>, <code>Ok</code>, and <code>Err</code>. The keywords <code>alias</code> and <code>newtype</code> have been removed from the language.</p>
+<p><strong>Resolution.</strong> Use capitalized constructors in both construction and pattern matching. Use <code>type Id = int</code> instead of <code>alias</code>, and <code>type Email(str)</code> instead of <code>newtype</code>.</p>
+<div class="pg-embed" data-title="Try lowercase some"><template class="pg-source">let x = some(5)     # wrong: Some/None/Ok/Err are capitalized
+let x = Some(5)     # correct, both when constructing and when matching
 </template></div>
 
-<h3>7. Chỉ số ngoài phạm vi - <code>VS0503</code>, thoát 101</h3>
-<p><strong>Triệu chứng.</strong> Truy cập phần tử bằng chỉ số không hợp lệ gây trap <code>VS0503</code> và chương trình kết thúc với mã 101.</p>
-<p><strong>Nguyên nhân.</strong> Chỉ số nằm ngoài biên của danh sách/chuỗi ký tự tương ứng tại thời điểm truy cập.</p>
-<p><strong>Cách khắc phục.</strong> Kiểm tra biên trước khi truy cập, hoặc dùng truy cập an toàn trả về <code>T?</code> rồi cung cấp giá trị mặc định.</p>
-<div class="pg-embed" data-title="Thử lỗi chỉ số ngoài phạm vi"><template class="pg-source">let items = [1, 2, 3]
-print(items[9])        # trap VS0503 vì 9 ngoài phạm vi
+<h3>7. Index out of range - <code>VS0503</code>, exit 101</h3>
+<p><strong>Symptom.</strong> Accessing an invalid index traps at runtime with <code>VS0503</code> and exit code <code>101</code>.</p>
+<p><strong>Cause.</strong> The requested position is outside the collection bounds.</p>
+<p><strong>Resolution.</strong> Use safe indexing, which returns <code>T?</code> and never traps, then provide a default or inspect the optional result.</p>
+<div class="pg-embed" data-title="Try the out-of-range index"><template class="pg-source">let items = [1, 2, 3]
+print(items[9])        # trap VS0503 because 9 is out of range
 </template></div>
-<p>Truy cập an toàn (không gây trap):</p>
-<div class="pg-embed" data-title="Thử lấy chỉ số an toàn"><template class="pg-source">let items = [1, 2, 3]
+<div class="pg-embed" data-title="Try safe indexing"><template class="pg-source">let items = [1, 2, 3]
 print(items[9]? ?? -1)     # -1
 print(items.get(9))        # None
 </template></div>
 
-<h3>8. Chia cho 0 và <code>assert</code> sai - thoát 101</h3>
-<p><strong>Triệu chứng.</strong> Chương trình dừng ngay tại thời điểm chạy với mã thoát <strong>101</strong>.</p>
-<p><strong>Nguyên nhân.</strong> Chia nguyên hoặc lấy dư cho 0 gây trap <code>VS0502</code>; <code>assert false</code> và <code>panic("…")</code> gây trap <code>VS0501</code>.</p>
-<p><strong>Cách khắc phục.</strong> Kiểm tra điều kiện trước phép chia hoặc trước khẳng định. Cần lưu ý rằng các dữ liệu đã in ra stdout trước thời điểm trap vẫn có thể còn xuất hiện ở khung stdout.</p>
+<h3>8. Division by zero and failed <code>assert</code> - exit 101</h3>
+<p><strong>Symptom.</strong> Integer division/modulo by zero traps with <code>VS0502</code>; <code>assert false</code> and <code>panic("…")</code> trap with <code>VS0501</code>. The process exits with code <code>101</code>.</p>
+<p><strong>Cause.</strong> The runtime detects an invalid arithmetic operation or an explicit failure condition.</p>
+<p><strong>Resolution.</strong> Validate the divisor before dividing. Use assertions and panics only for conditions that should stop execution; output produced before the trap remains visible in the output pane.</p>
 
-<h3>9. Cú pháp "quen tay" nhưng ViScript khác</h3>
-<p><strong>Triệu chứng.</strong> Mã viết theo thói quen của ngôn ngữ khác bị báo lỗi cú pháp/kiểu.</p>
-<p><strong>Nguyên nhân.</strong> ViScript có một số quy ước cú pháp riêng.</p>
-<p><strong>Cách khắc phục.</strong> Dùng đúng cú pháp ViScript tương ứng.</p>
-<pre class="code"><code>1 &lt; x &lt; 10     # không có so sánh chuỗi: viết 1 &lt; x and x &lt; 10
-1.             # không có float này: viết 1.0
-s[1]           # không đánh chỉ số trực tiếp vào chuỗi:
-               # dùng s.chars(), s.char_at(i), s.byte_len(), s.char_count()</code></pre>
-<p>Các điểm khác cần lưu ý: <code>/</code> luôn cho kết quả <code>float</code> (<code>7 / 2</code> là <code>3.5</code>); nếu cần chia nguyên, dùng <code>//</code> (<code>7 // 2</code> là <code>3</code>). Để tăng biến, dùng <code>x += 1</code> (không có <code>++</code>/<code>--</code>).</p>
+<h3>9. Familiar-looking syntax that differs in ViScript</h3>
+<p><strong>Symptom.</strong> Code that looks valid in other languages may be rejected or behave differently.</p>
+<p><strong>Cause.</strong> ViScript intentionally uses distinct rules for several common constructs.</p>
+<p><strong>Resolution.</strong> Apply the ViScript-specific form shown below.</p>
+<pre class="code"><code>1 &lt; x &lt; 10     # no chained comparison: write 1 &lt; x and x &lt; 10
+1.             # no such float: write 1.0
+s[1]           # no direct string indexing:
+               # use s.chars(), s.char_at(i), s.byte_len(), s.char_count()</code></pre>
+<p>Additional rules: <code>/</code> always produces a <code>float</code> (<code>7 / 2</code> evaluates to <code>3.5</code>), while <code>//</code> performs integer division (<code>7 // 2</code> evaluates to <code>3</code>). Use <code>x += 1</code> for incrementing; <code>++</code> and <code>--</code> are not part of the language.</p>
 
-<h3>10. Bản ghi <code>{…}</code> trộn loại khoá - <code>VS0207</code>, và phải đủ trường</h3>
-<p><strong>Triệu chứng.</strong> Literal <code>{…}</code> bị báo <code>VS0207</code>, hoặc báo thiếu trường khi tạo bản ghi theo kiểu.</p>
-<p><strong>Nguyên nhân.</strong> Trong <code>{…}</code>, các khóa phải đồng nhất: hoặc toàn bộ là định danh trần (bản ghi), hoặc toàn bộ là chuỗi/biểu thức trong ngoặc (map). Ngoài ra, literal bản ghi theo kiểu <code>type</code> dạng <code>{name: …}</code> phải liệt kê đủ trường.</p>
-<p><strong>Cách khắc phục.</strong> Không trộn hai kiểu khóa trong cùng một literal. Khi dựng bản ghi theo kiểu, cung cấp đủ trường; nếu muốn áp giá trị mặc định của trường, hãy dựng bằng tên kiểu, ví dụ <code>User(name: &quot;An&quot;)</code>.</p>
+<h3>10. Record <code>{…}</code> mixing key kinds - <code>VS0207</code>, and missing fields</h3>
+<p><strong>Symptom.</strong> A braced literal mixes identifier keys and string/parenthesized keys, or a typed record literal omits required fields.</p>
+<p><strong>Cause.</strong> Inside <code>{…}</code>, keys must use one consistent form: either all bare identifiers (record form) or all string/parenthesized expressions (map form). Mixing forms is reported as <code>VS0207</code>. In addition, a <code>type</code> record literal must provide every field as <code>{name: …}</code>.</p>
+<p><strong>Resolution.</strong> Keep key kinds uniform. When constructing a typed record, either supply every field in the literal or construct by type name so field defaults can apply, for example <code>User(name: "Alex")</code>.</p>
 
-<h3>11. Thụt lề và tab - <code>VS0107</code> / <code>VS0109</code></h3>
-<p><strong>Triệu chứng.</strong> Trình biên dịch báo lỗi thụt lề, hoặc cảnh báo/lỗi liên quan đến tab.</p>
-<p><strong>Nguyên nhân.</strong> Đơn vị thụt lề được xác định bởi cấp thụt đầu tiên trong tệp; việc trộn 2 và 4 dấu cách là không hợp lệ. Ký tự tab bị báo <code>VS0107</code> (bộ phân tích vẫn cố gắng đọc tiếp để hỗ trợ sửa tự động bằng <code>vis fmt</code> trên máy thật).</p>
-<p><strong>Cách khắc phục.</strong> Dùng dấu cách nhất quán trong toàn bộ tệp. Trên bản web, hãy thay tab bằng dấu cách.</p>
+<h3>11. Indentation and tabs - <code>VS0107</code> / <code>VS0109</code></h3>
+<p><strong>Symptom.</strong> Indentation errors are reported as <code>VS0107</code> or <code>VS0109</code>.</p>
+<p><strong>Cause.</strong> The indentation unit is established by the first indented level in the file; mixing 2-space and 4-space indentation is invalid. Tab characters are not accepted as indentation.</p>
+<p><strong>Resolution.</strong> Use a single space-based indentation style consistently. On a local machine, <code>vis fmt</code> can fix tab indentation automatically; in the web environment, replace tabs with spaces manually.</p>
 
-<h3>12. Dấu <code>%</code> không phải phần trăm - <code>VS0202</code></h3>
-<p><strong>Triệu chứng.</strong> Biểu thức dùng <code>%</code> theo nghĩa phần trăm bị hiểu sai hoặc báo lỗi.</p>
-<p><strong>Nguyên nhân.</strong> Trong ViScript, <code>%</code> là phép lấy dư (modulo), không phải ký hiệu phần trăm.</p>
-<p><strong>Cách khắc phục.</strong> Viết phần trăm liền với đơn vị, ví dụ <code>50pct</code>. Các giá trị cùng loại có thể cộng với nhau như <code>50pct + 10pct</code>; phép cộng khác loại như <code>50pct + 1kb</code> là lỗi kiểu.</p>
+<h3>12. <code>%</code> is not percent - <code>VS0202</code></h3>
+<p><strong>Symptom.</strong> Using <code>%</code> where a percent value was intended leads to a syntax/type problem (for example <code>VS0202</code> in invalid numeric forms).</p>
+<p><strong>Cause.</strong> <code>%</code> is the remainder operator, not a percent suffix.</p>
+<p><strong>Resolution.</strong> Write percent values as a unit attached to the number, such as <code>50pct</code>. Percent values can be combined with the same kind (for example, <code>50pct + 10pct</code>), while <code>50pct + 1kb</code> is a type error.</p>
 
-<h3>13. Khối else của <code>let … else</code> không thoát - <code>VS0206</code></h3>
-<p><strong>Triệu chứng.</strong> Trình biên dịch báo <code>VS0206</code> khi khối <code>else</code> có thể rơi xuống cuối.</p>
-<p><strong>Nguyên nhân.</strong> Khi mẫu không khớp (ví dụ nhận <code>Err</code>/<code>None</code>), khối <code>else</code> phải thoát khỏi luồng thực thi hiện tại. Nếu không, chương trình sẽ tiếp tục chạy trong trạng thái không có ràng buộc mà <code>let</code> đáng lẽ phải thiết lập.</p>
-<p><strong>Cách khắc phục.</strong> Đảm bảo mọi nhánh trong khối <code>else</code> đều thoát bằng <code>return</code>, <code>break</code>, <code>continue</code>, hoặc <code>panic(...)</code>.</p>
-<p>Đoạn rút gọn sau cần đặt trong hàm có <code>f</code> trả <code>Result[T, E]</code> và biến <code>e</code> trong phạm vi; thiếu ngữ cảnh sẽ báo tên chưa khai báo và có thể che mất <code>VS0206</code>:</p>
+<h3>13. <code>let … else</code> block that doesn’t exit - <code>VS0206</code></h3>
+<p><strong>Symptom.</strong> A <code>let … else</code> block ends without leaving the current control flow and triggers <code>VS0206</code>.</p>
+<p><strong>Cause.</strong> When the matched value is <code>Err</code> or <code>None</code>, the <code>else</code> block must exit on every path. Printing or simply reaching the end of the block is not sufficient.</p>
+<p><strong>Resolution.</strong> End every path in the <code>else</code> block with <code>return</code>, <code>break</code>, <code>continue</code>, or <code>panic(...)</code>.</p>
+<p><em>Context note:</em> the snippet below assumes <code>f()</code> returns <code>Result[T, E]</code> and <code>e</code> is in scope; without that context, an undeclared-name error may appear before <code>VS0206</code>.</p>
 <pre class="code"><code>fn get() -&gt; int:
     let v = f() else:
-        print(e)        # VS0206: rơi xuống cuối khối else
+        print(e)        # VS0206: falls through the end of the else block
     return v</code></pre>
 
-<h2>Riêng bản web: tính năng bị từ chối và trần lượt chạy</h2>
+<h2>Web-only: refused features and run caps</h2>
 <ul>
-<li><strong>Truy cập tài nguyên bị từ chối (<code>VS0604</code>, mã thoát 2).</strong> Các khả năng như <code>std/fs</code>, <code>std/net</code>, <code>std/proc</code>, <code>std/sqlite</code> trên bản web thường bị từ chối với <code>VS0604</code>. Bản web không cấp quyền thư mục, mạng, tiến trình ngoài hay SQLite; dữ liệu cần được giữ trong bộ nhớ như các bài trong lộ trình học. Trên máy thật, lỗi quyền cũng cho <code>VS0604</code> + thoát 2 nhưng nguyên nhân khác (chưa khai báo <code>cap[...]</code>); trên web không có cờ <code>--no-strict-caps</code> để tắt, vì giới hạn nằm ở tầng host của trình duyệt.</li>
-<li><strong>Vòng lặp vô hạn (mã thoát 101 hoặc bị dừng bởi trần thời gian).</strong> Chương trình có thể bị dừng bởi ngân sách thực thi ngữ nghĩa (<code>VS0510</code>, thoát 101). Nếu ngân sách chưa kịp chặn, trần thời gian của trang (mặc định 10 giây) sẽ dừng lượt chạy và tạo lại Worker. Cần rà soát điều kiện dừng của vòng lặp rồi chạy lại.</li>
-<li><strong>Đầu ra quá dài.</strong> Mỗi luồng chỉ giữ tối đa 256 KiB đầu. Khi gặp vòng in vô hạn, trang đánh dấu đầu ra &quot;bị cắt&quot; thay vì để trình duyệt treo.</li>
+  <li><strong>Unavailable capabilities in the browser (<code>VS0604</code>, exit 2).</strong> <code>std/fs</code>, <code>std/net</code>, <code>std/proc</code>, and <code>std/sqlite</code> are not available in the web build. The browser host grants no filesystem directories, network access, external processes, or SQLite. Keep data in memory, as shown in the tour lessons. On a local machine, a permission error may also produce <code>VS0604</code> with exit code <code>2</code>, but for a different reason (missing <code>cap[...]</code>). There is no <code>--no-strict-caps</code> escape in the web environment because the restriction is enforced by the browser host layer.</li>
+  <li><strong>Non-terminating loops.</strong> An infinite loop is stopped by the semantic execution budget (<code>VS0510</code>, exit <code>101</code>). If the budget has not been reached yet, the page time limit (10 seconds by default) stops the run and recreates the Worker. Correct the loop condition and run the program again.</li>
+  <li><strong>Excessive output volume.</strong> Each output stream retains at most the first 256 KiB. In the presence of an infinite print loop, the page marks the output as truncated rather than hanging.</li>
 </ul>
 
-<p class="section-lead"><strong>5. Quy trình gỡ lỗi đề xuất</strong></p>
+<p class="section-lead"><strong>5. Suggested debugging procedure</strong></p>
 <ol>
-<li>Đọc lỗi đầu tiên trong khung chẩn đoán, ghi nhận mã <code>VSxxxx</code>, dòng và cột.</li>
-<li>Xác định nhóm lỗi: cú pháp/kiểu/quyền (thường thoát <code>2</code>) hay trap lúc chạy (thoát <code>101</code>).</li>
-<li>Sửa tối thiểu một nguyên nhân tại điểm được báo, rồi chạy lại để quan sát thay đổi.</li>
-<li>Nếu còn nhiều lỗi, lặp lại theo thứ tự xuất hiện; tận dụng cơ chế thu hồi theo câu lệnh để xử lý từng lỗi độc lập.</li>
-<li>Trên máy thật, dùng <code>vis explain VSxxxx</code> để tra thêm mô tả mã lỗi khi cần.</li>
+  <li>Read the first diagnostic and record its location and <code>VSxxxx</code> code.</li>
+  <li>Apply the smallest change that addresses that specific cause.</li>
+  <li>Re-run to confirm whether subsequent diagnostics were secondary effects.</li>
+  <li>For runtime traps, inspect the failing operation and the last visible output before the trap.</li>
 </ol>
 
 <hr>

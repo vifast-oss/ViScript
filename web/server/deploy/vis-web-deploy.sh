@@ -103,7 +103,7 @@ printf '# rollback (một dòng): %s\n' "$ROLLBACK"
 
 run_checks() {
   local fail=0 code body
-  for u in / /en/ /ja/ /zh/ /ko/ /ja/guide/mini-game /login /healthz /admin /admin/portal.css; do
+  for u in / /vi/ /ja/ /zh/ /ko/ /vi/guide/mini-game /login /healthz /admin /admin/portal.css; do
     printf 'check: %s ' "$u"
     if [ "$MODE" = apply ]; then
       code="$(curl -s -o /dev/null -w '%{http_code}' "https://viscript.vifast.org$u" || true)"
@@ -118,9 +118,12 @@ run_checks() {
   done
   printf 'check: /assets/%s ' "$WASM_NAME"
   if [ "$MODE" = apply ]; then
-    body="$(curl -s "https://viscript.vifast.org/assets/$WASM_NAME" | head -c 4 || true)"
-    echo "$body"
-    [ "$body" = "b64:" ] || fail=1
+    tmp_wasm="$(mktemp "${TMPDIR:-/tmp}/vis-wasm-check.XXXXXX")"
+    code="$(curl -s -o "$tmp_wasm" -w '%{http_code}' "https://viscript.vifast.org/assets/$WASM_NAME" || true)"
+    magic="$(od -An -tx1 -N4 "$tmp_wasm" 2>/dev/null | tr -d ' \n' || true)"
+    rm -f "$tmp_wasm"
+    echo "http=$code magic=$magic"
+    [ "$code" = "200" ] && [ "$magic" = "0061736d" ] || fail=1
   else
     echo "(dry-run)"
   fi

@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>빠른 참조와 표준 라이브러리 - ViScript 0.10.0</title>
+<title>빠른 참조와 표준 라이브러리 - ViScript 0.11.0</title>
 <meta name="description" content="ViScript 빠른 문법 참조와 표준 라이브러리: 29개 모듈에 걸친 461개 함수.">
 <link rel="canonical" href="https://viscript.vifast.org/ko/guide/reference">
-<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
-<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
+<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/vi/guide/reference">
+<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="ja" href="https://viscript.vifast.org/ja/guide/reference">
 <link rel="alternate" hreflang="zh-Hans" href="https://viscript.vifast.org/zh/guide/reference">
 <link rel="alternate" hreflang="ko" href="https://viscript.vifast.org/ko/guide/reference">
-<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/en/guide/reference">
+<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/guide/reference">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ViScript">
 <meta property="og:locale" content="ko_KR">
@@ -53,12 +53,12 @@
 <a href="./common-errors">자주 발생하는 오류</a>
 <a href="./mini-game">게임</a>
 <a href="./reference" aria-current="page">참조</a>
-<span class="lang-switch" aria-label="언어"><a href="../../guide/reference" hreflang="vi">🇻🇳 VI</a><a href="../../en/guide/reference" hreflang="en">🇬🇧 EN</a><a href="../../ja/guide/reference" hreflang="ja">🇯🇵 JA</a><a href="../../zh/guide/reference" hreflang="zh-Hans">🇨🇳 中文</a><a href="./reference" hreflang="ko" aria-current="true">🇰🇷 한국어</a></span>
+<span class="lang-switch" aria-label="언어"><a href="../../vi/guide/reference" hreflang="vi">🇻🇳 VI</a><a href="../../guide/reference" hreflang="en">🇬🇧 EN</a><a href="../../ja/guide/reference" hreflang="ja">🇯🇵 JA</a><a href="../../zh/guide/reference" hreflang="zh-Hans">🇨🇳 中文</a><a href="./reference" hreflang="ko" aria-current="true">🇰🇷 한국어</a></span>
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>빠른 참조와 표준 라이브러리</h1>
-<p class="lede">이 문서는 <strong>ViScript 0.10.0</strong>(2026-12-18 릴리스)의 핵심 문법을 요약하고, 표준 라이브러리 <strong>29개 모듈 461개 함수</strong>(<code>API-STD = 461</code>)를 정리한 참조 자료입니다. 코딩 중 빠른 확인을 위한 문서이며, 전체 명세는 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>를 참고하십시오.</p>
+<p class="lede">이 문서는 <strong>ViScript 0.11.0</strong>(2026-12-18 릴리스)의 핵심 문법을 요약하고, 표준 라이브러리 <strong>29개 모듈 461개 함수</strong>(<code>API-STD = 461</code>)를 정리한 참조 자료입니다. 코딩 중 빠른 확인을 위한 문서이며, 전체 명세는 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>를 참고하십시오.</p>
 <div class="api-tools"><label class="field-label" for="apiFilter">함수 또는 모듈 검색</label><input id="apiFilter" type="search" placeholder="예: json, list.map, read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">함수 461개 / 모듈 29개</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. 문법 요약</h2>
 <p class="note">아래 예제는 자주 쓰는 문법을 보여 주며 Playground에서 바로 실행할 수 있습니다.</p>
@@ -138,7 +138,7 @@ vis explain VS0412   # 오류 코드 설명
 vis run x.vis        # VM에서 실행</code></pre>
 </section>
 <section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 표준 라이브러리 (모듈 29개, 함수 461개)</h2>
-<p>아래 시그니처는 <code>v0.10.0</code> 시점의 <code>agent/API-STD.txt</code>에서 생성되었습니다(<code>API-STD = 461</code>개 함수 / 29개 모듈; 참고: <code>v0.4.0</code> 릴리스는 318개 함수로 동결). 모듈을 펼쳐 API를 확인하고, 필터로 함수/모듈 이름을 검색할 수 있습니다. 규약과 전체 예제는 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 및 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">치트 시트</a>를 참고하십시오.</p>
+<p>아래 시그니처는 <code>v0.11.0</code> 시점의 <code>agent/API-STD.txt</code>에서 생성되었습니다(<code>API-STD = 461</code>개 함수 / 29개 모듈; 참고: <code>v0.4.0</code> 릴리스는 318개 함수로 동결). 모듈을 펼쳐 API를 확인하고, 필터로 함수/모듈 이름을 검색할 수 있습니다. 규약과 전체 예제는 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 및 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">치트 시트</a>를 참고하십시오.</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>함수 2개</small></summary>

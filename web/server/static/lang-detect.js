@@ -2,11 +2,12 @@
 // lang-detect.js - đoán ngôn ngữ mặc định khi vào trang ViScript (ST-838).
 // Bản sao của tools/lang-detect.vis (nguồn sự thật của quy tắc):
 //   lựa chọn đã lưu (cookie vis-lang) > IP (cookie vis-country-lang do nginx đặt từ header nước của edge)
-//   > navigator.languages > "vi".
+//   > navigator.languages > "en" (English là mặc định công khai).
 // IP thắng trình duyệt khi lệch nhau; nút "ngôn ngữ trình duyệt" (banner cuối trang)
 // cho phép chuyển tay về ngôn ngữ của trình duyệt - lựa chọn đó thắng mọi đoán tự động.
 (function () {
-  var SUPPORTED = ["vi", "en", "ja", "zh", "ko"];
+  var SUPPORTED = ["en", "vi", "ja", "zh", "ko"];
+  var PREFIXED = ["vi", "ja", "zh", "ko"];
   var AUTONYM = { vi: "Tiếng Việt", en: "English", ja: "日本語", zh: "简体中文", ko: "한국어" };
   var CLOSE_LABELS = {
     vi: "Đóng gợi ý ngôn ngữ",
@@ -58,13 +59,13 @@
     if (byIp) return byIp;
     var byBrowser = browserLang();
     if (byBrowser) return byBrowser;
-    return "vi";
+    return "en";
   }
-  // Bỏ tiền tố ngôn ngữ của trang hiện tại để quay về đường dẫn gốc kiểu VI.
+  // Bỏ tiền tố ngôn ngữ của trang hiện tại để quay về đường dẫn gốc (English).
   function basePath() {
     var p = location.pathname;
-    for (var i = 1; i < SUPPORTED.length; i++) {
-      var lang = SUPPORTED[i];
+    for (var i = 0; i < PREFIXED.length; i++) {
+      var lang = PREFIXED[i];
       if (p === "/" + lang || p === "/" + lang + "/") return "/";
       if (p.indexOf("/" + lang + "/") === 0) p = "/" + p.slice(lang.length + 2);
     }
@@ -74,12 +75,12 @@
   }
   function pathFor(lang) {
     var rest = basePath();
-    return (lang === "vi" ? "" : "/" + lang) + rest;
+    return (lang === "en" ? "" : "/" + lang) + rest;
   }
-  var here = (document.documentElement.lang || "vi").split("-")[0];
+  var here = (document.documentElement.lang || "en").split("-")[0];
   var want = detect();
-  var isViPage = here === "vi";
-  if (isViPage && want && want !== here && SUPPORTED.indexOf(want) >= 0) {
+  var isDefaultPage = here === "en";
+  if (isDefaultPage && want && want !== here && SUPPORTED.indexOf(want) >= 0) {
     var to = pathFor(want);
     if (to !== location.pathname) {
       location.replace(to + location.search + location.hash);
@@ -98,7 +99,7 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn-ghost lang-banner-btn";
-    btn.textContent = (BANNER[here] || BANNER.vi) + ": " + AUTONYM[bl];
+    btn.textContent = (BANNER[here] || BANNER.en) + ": " + AUTONYM[bl];
     btn.addEventListener("click", function () {
       document.cookie = "vis-lang=" + bl + "; Path=/; Max-Age=31536000; SameSite=Lax";
       location.href = pathFor(bl) + location.search + location.hash;
@@ -106,7 +107,7 @@
     var close = document.createElement("button");
     close.type = "button";
     close.className = "btn-ghost lang-banner-close";
-    close.setAttribute("aria-label", CLOSE_LABELS[here] || CLOSE_LABELS.vi);
+    close.setAttribute("aria-label", CLOSE_LABELS[here] || CLOSE_LABELS.en);
     close.textContent = "×";
     close.addEventListener("click", function () {
       document.cookie = "vis-lang=" + here + "; Path=/; Max-Age=31536000; SameSite=Lax";

@@ -1,34 +1,34 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ViScript trên web - Chạy thử ngay, không cần cài đặt</title>
-<meta name="description" content="ViScript - ngôn ngữ lập trình tiếng Việt: cú pháp gọn như Python, kiểm tra kiểu tĩnh như Rust, đơn vị đo trong kiểu, spawn/chan/async. Chạy thử ngay trên trình duyệt, không cần cài.">
+<title>ViScript on the web - Try it now, no install needed</title>
+<meta name="description" content="ViScript - a programming language with a Vietnamese heart: Python-simple syntax, Rust-strict types, units in the type system, spawn/chan/async. Try it in your browser, no install needed.">
 <link rel="canonical" href="https://viscript.vifast.org/">
-<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/">
-<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/">
+<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/vi/">
+<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/">
 <link rel="alternate" hreflang="ja" href="https://viscript.vifast.org/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://viscript.vifast.org/zh/">
 <link rel="alternate" hreflang="ko" href="https://viscript.vifast.org/ko/">
-<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/en/">
+<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ViScript">
-<meta property="og:locale" content="vi_VN">
-<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
 <meta property="og:locale:alternate" content="ja_JP">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/">
-<meta property="og:title" content="ViScript - chạy ngay trong trình duyệt, gọn như Python, chặt như Rust">
-<meta property="og:description" content="Ngôn ngữ lập trình tiếng Việt: tên biến có dấu, lỗi tiếng Việt, kiểu tĩnh, đơn vị đo trong kiểu, WASM chạy local. 23 bài, không cần cài.">
+<meta property="og:title" content="ViScript - run it in your browser, simple like Python, strict like Rust">
+<meta property="og:description" content="A programming language with a Vietnamese heart: diacritic identifiers, Vietnamese-by-default diagnostics, static typing, units in types, local WASM. 23-lesson tour, no install.">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ViScript - ngôn ngữ lập trình tiếng Việt, chạy thử trên trình duyệt">
+<meta property="og:image:alt" content="ViScript - try it in your browser">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ViScript - chạy ngay trong trình duyệt, gọn như Python, chặt như Rust">
-<meta name="twitter:description" content="Ngôn ngữ lập trình tiếng Việt: tên biến có dấu, lỗi tiếng Việt, kiểu tĩnh, đơn vị đo trong kiểu, WASM chạy local. 23 bài, không cần cài.">
+<meta name="twitter:title" content="ViScript - run it in your browser, simple like Python, strict like Rust">
+<meta name="twitter:description" content="A programming language with a Vietnamese heart: diacritic identifiers, Vietnamese-by-default diagnostics, static typing, units in types, local WASM. 23-lesson tour, no install.">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="./brand/viscript-icon.svg" type="image/svg+xml">
@@ -36,215 +36,210 @@
 <link rel="apple-touch-icon" href="./brand/viscript-icon-192.png">
 <link rel="manifest" href="./brand/site.webmanifest">
 <meta name="theme-color" content="#C0392B">
-<link rel="modulepreload" href="highlight.js">
-<link rel="modulepreload" href="playground.js">
-<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="./highlight.js">
+<link rel="modulepreload" href="./playground.js">
+<link rel="stylesheet" href="./style.css">
 <script src="./lang-detect.js"></script>
 <script src="./nav.js" defer></script>
 <script type="module" src="./install-tabs.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#main">Bỏ qua điều hướng, tới nội dung</a>
-<nav class="mainnav" aria-label="Điều hướng chính">
-  <a class="brand" href="./" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="./brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
-  <a href="./" aria-current="page">Trang chủ</a>
-  <a href="./playground">Chạy code</a>
-  <a href="./guide/tour">Học từng bài</a>
-  <a href="./guide/getting-started">Bắt đầu nhanh</a>
-  <a href="./guide/common-errors">Lỗi thường gặp</a>
-  <a href="./guide/mini-game">Trò chơi</a>
-  <a href="./guide/reference">Tra cứu</a>
-<span class="lang-switch" aria-label="Ngôn ngữ"><a href="./" hreflang="vi" aria-current="true">🇻🇳 VI</a><a href="./en/" hreflang="en">🇬🇧 EN</a><a href="./ja/" hreflang="ja">🇯🇵 JA</a><a href="./zh/" hreflang="zh-Hans">🇨🇳 中文</a><a href="./ko/" hreflang="ko">🇰🇷 한국어</a></span>
+<a class="skip-link" href="#main">Skip navigation, go to content</a>
+<nav class="mainnav" aria-label="Main navigation">
+  <a class="brand" href="./" aria-label="ViScript, home"><img class="brand-icon" src="./brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
+  <a href="./" aria-current="page">Home</a>
+  <a href="./playground">Run code</a>
+  <a href="./guide/tour">Learn the tour</a>
+  <a href="./guide/getting-started">Getting started</a>
+  <a href="./guide/common-errors">Common errors</a>
+  <a href="./guide/mini-game">Games</a>
+  <a href="./guide/reference">Reference</a>
+<span class="lang-switch" aria-label="Language"><a href="./vi/" hreflang="vi">🇻🇳 VI</a><a href="./" hreflang="en" aria-current="true">🇬🇧 EN</a><a href="./ja/" hreflang="ja">🇯🇵 JA</a><a href="./zh/" hreflang="zh-Hans">🇨🇳 中文</a><a href="./ko/" hreflang="ko">🇰🇷 한국어</a></span>
 <a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </nav>
 
 <main id="main" tabindex="-1">
-  <!-- Hero (ST-829): Tải xuống + Chạy thử ngay above-the-fold -->
+  <!-- Hero (ST-829): download + try-it above the fold -->
   <section class="hero-vi" aria-labelledby="heroTitle">
     <div class="hero-install-full">
       <div class="dl-card" data-install-tabs>
         <div class="dl-card-head">
-          <h2 class="dl-card-title">Cài đặt</h2>
-          <p class="dl-card-sub">Chọn hệ điều hành, dán lệnh vào terminal.</p>
+          <h2 class="dl-card-title">Install</h2>
+          <p class="dl-card-sub">Choose your OS, then paste the command into a terminal.</p>
         </div>
-        <div class="dl-tabs" role="tablist" aria-label="Cách cài đặt">
+        <div class="dl-tabs" role="tablist" aria-label="How to install">
           <button type="button" role="tab" id="dl-tab-unix" data-os="unix" aria-controls="dl-panel-unix" aria-selected="true">Linux / macOS</button>
           <button type="button" role="tab" id="dl-tab-windows" data-os="windows" aria-controls="dl-panel-windows" aria-selected="false" tabindex="-1">Windows</button>
-          <button type="button" role="tab" id="dl-tab-direct" aria-controls="dl-panel-direct" aria-selected="false" tabindex="-1">Tải trực tiếp</button>
+          <button type="button" role="tab" id="dl-tab-direct" aria-controls="dl-panel-direct" aria-selected="false" tabindex="-1">Direct download</button>
           <button type="button" role="tab" id="dl-tab-vsix" aria-controls="dl-panel-vsix" aria-selected="false" tabindex="-1">VS Code</button>
         </div>
         <div role="tabpanel" id="dl-panel-unix" aria-labelledby="dl-tab-unix">
           <p class="dl-cmd-row"><code id="cmd-unix">curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code>
-          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-unix"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>Sao chép</span></button></p>
-          <p class="dl-note">macOS bị Gatekeeper chặn? Gỡ cách ly: <code>xattr -d com.apple.quarantine ~/.vis/bin/vis</code></p>
+          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-unix"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>Copy</span></button></p>
+          <p class="dl-note">Blocked by macOS Gatekeeper? Remove quarantine: <code>xattr -d com.apple.quarantine ~/.vis/bin/vis</code></p>
         </div>
         <div role="tabpanel" id="dl-panel-windows" aria-labelledby="dl-tab-windows" hidden>
           <p class="dl-cmd-row"><code id="cmd-win">irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
-          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-win"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>Sao chép</span></button></p>
+          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-win"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>Copy</span></button></p>
           <p class="dl-cmd-row"><code id="cmd-win2">.\install.ps1</code>
-          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-win2"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>Sao chép</span></button></p>
+          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-win2"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>Copy</span></button></p>
         </div>
         <div role="tabpanel" id="dl-panel-direct" aria-labelledby="dl-tab-direct" hidden>
           <ul class="dl-links">
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.10.0/vis-0.10.0-x86_64-unknown-linux-gnu.tar.gz" target="_blank" rel="noopener noreferrer">Linux x64</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.10.0/vis-0.10.0-aarch64-apple-darwin.tar.gz" target="_blank" rel="noopener noreferrer">macOS Apple Silicon</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.10.0/vis-0.10.0-x86_64-apple-darwin.tar.gz" target="_blank" rel="noopener noreferrer">macOS Intel</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.10.0/vis-0.10.0-x86_64-pc-windows-msvc.zip" target="_blank" rel="noopener noreferrer">Windows x64</a></li>
-            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.10.0/SHA256SUMS" target="_blank" rel="noopener noreferrer">SHA256SUMS</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.11.0/vis-0.11.0-x86_64-unknown-linux-gnu.tar.gz" target="_blank" rel="noopener noreferrer">Linux x64</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.11.0/vis-0.11.0-aarch64-apple-darwin.tar.gz" target="_blank" rel="noopener noreferrer">macOS Apple Silicon</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.11.0/vis-0.11.0-x86_64-apple-darwin.tar.gz" target="_blank" rel="noopener noreferrer">macOS Intel</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.11.0/vis-0.11.0-x86_64-pc-windows-msvc.zip" target="_blank" rel="noopener noreferrer">Windows x64</a></li>
+            <li><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.11.0/SHA256SUMS" target="_blank" rel="noopener noreferrer">SHA256SUMS</a></li>
           </ul>
         </div>
         <div role="tabpanel" id="dl-panel-vsix" aria-labelledby="dl-tab-vsix" hidden>
-          <p><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.10.0/viscript-0.10.0.vsix" target="_blank" rel="noopener noreferrer">Tải viscript-0.10.0.vsix</a></p>
-          <p class="dl-cmd-row"><code id="cmd-vsix">code --install-extension viscript-0.10.0.vsix</code>
-          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-vsix"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>Sao chép</span></button></p>
+          <p><a href="https://github.com/vifast-oss/ViScript/releases/download/v0.11.0/viscript-0.11.0.vsix" target="_blank" rel="noopener noreferrer">Download viscript-0.11.0.vsix</a></p>
+          <p class="dl-cmd-row"><code id="cmd-vsix">code --install-extension viscript-0.11.0.vsix</code>
+          <button type="button" class="btn-copy-cmd" data-copy-target="cmd-vsix"><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only" data-copy-label>Copy</span></button></p>
         </div>
         <p class="dl-live" data-copy-live aria-live="polite"></p>
       </div>
     </div>
     <div class="hero-vi-copy">
-      <p class="eyebrow">★ v0.10.0 · Mới nhất · Mã nguồn mở · Không unsafe</p>
-      <h1 id="heroTitle">Ngôn ngữ gọn như Python, chặt như Rust - chạy ngay trong 1 lệnh.</h1>
-      <p class="hero-vi-lead">Kiểu tĩnh, đơn vị đo trong kiểu, đa ngữ vi/en/ja/zh/ko, biên dịch WASM
-        chạy local trong trình duyệt - không cần cài đặt, không gửi mã đi đâu.</p>
+      <p class="eyebrow">★ v0.11.0 · Latest · Open source</p>
+      <h1 id="heroTitle">As simple as Python, as strict as Rust - run it in one command.</h1>
+      <p class="hero-vi-lead">Static typing, units in the type system, vi/en/ja/zh/ko diagnostics,
+        compiled to WASM and run locally in your browser - no install, your code never leaves the machine.</p>
       <div class="hero-vi-actions">
-        <a class="btn btn--primary" href="https://github.com/vifast-oss/ViScript/releases/tag/v0.10.0" target="_blank" rel="noopener noreferrer">⬇ Tải ViScript v0.10.0</a>
-        <a class="btn btn--ghost" href="./playground">▶ Mở Sân chơi đầy đủ</a>
-        <a class="btn btn--ghost" href="./guide/tour">Học theo từng bài</a>
+        <a class="btn btn--primary" href="https://github.com/vifast-oss/ViScript/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer">⬇ Download ViScript v0.11.0</a>
+        <a class="btn btn--ghost" href="./playground">▶ Open the full playground</a>
+        <a class="btn btn--ghost" href="./guide/tour">Learn the 23-lesson tour</a>
       </div>
       <dl class="hero-facts-vi">
-        <div><dt>461 hàm</dt><dd>thư viện chuẩn</dd></div>
-        <div><dt>29 module</dt><dd>API công khai</dd></div>
-        <div><dt>0 unsafe</dt><dd>trong mã lõi</dd></div>
-        <div><dt>v0.10.0</dt><dd>3 hệ điều hành</dd></div>
+        <div><dt>461 functions</dt><dd>standard library</dd></div>
+        <div><dt>29 modules</dt><dd>public API</dd></div>
+        <div><dt>0 unsafe</dt><dd>in the core</dd></div>
+        <div><dt>v0.11.0</dt><dd>3 operating systems</dd></div>
       </dl>
     </div>
     <div class="hero-vi-demo">
-      <div class="pg-embed" data-title="Chạy thử ngay">
-        <template class="pg-source" data-title="Xin chào">let name = "Việt"
-print("Xin chào, {name}!")
+      <div class="pg-embed" data-title="Try it right here">
+        <template class="pg-source" data-title="Hello">let name = "friend"
+print("Hello, {name}!")
 </template>
-        <template class="pg-source" data-title="Đơn vị">print(1kb + 1kib)
+        <template class="pg-source" data-title="Units">print(1kb + 1kib)
 print(2h + 30m)
 let opt: int? = None
 print(opt ?? 0)
 </template>
-        <template class="pg-source" data-title="Pipe &amp; Option">fn double_it(x: int) -&gt; int:
+        <template class="pg-source" data-title="Pipe &amp; Option">fn double(x: int) -&gt; int:
     x * 2
 let items = [12, 5, 20, 8]
-print(21 |&gt; double_it)
-print(items.filter(x =&gt; x &gt; 10).map(double_it))
+print(21 |&gt; double)
+print(items.filter(x =&gt; x &gt; 10).map(double))
 </template>
-        <template class="pg-source" data-title="spawn/chan">async fn compute(n: int) -&gt; int:
+        <template class="pg-source" data-title="spawn/chan">async fn compute_step(n: int) -&gt; int:
     n * 10
 fn main():
-    let t1 = spawn compute(1)
-    let t2 = spawn compute(2)
+    let t1 = spawn compute_step(1)
+    let t2 = spawn compute_step(2)
     print(await t1 + await t2)
 </template>
       </div>
-      <p class="hero-vi-note">Sửa mã rồi bấm ▶ hoặc Ctrl+Enter · <a href="./playground">Mở lớn trong Sân chơi ↗</a></p>
+      <p class="hero-vi-note">Edit the code, press ▶ or Ctrl+Enter · <a href="./playground">Open in the full playground ↗</a></p>
     </div>
   </section>
-  <!-- 4 điểm mạnh cốt lõi -->
+  <!-- 4 core strengths -->
   <section class="why-vi" aria-labelledby="whyTitle">
-    <h2 id="whyTitle" class="section-title">Vì sao ViScript</h2>
+    <h2 id="whyTitle" class="section-title">Why ViScript</h2>
     <div class="why-vi-grid">
       <article>
-        <h3>Gọn như Python</h3>
-        <p>Thụt lề và cú pháp ít dấu câu giúp viết nhanh, mã đọc gần như giả mã,
-           học cú pháp trong một buổi.</p>
+        <h3>Simple like Python</h3>
+        <p>Indentation and light punctuation keep code fast to write and close to pseudocode - learnable in an afternoon.</p>
       </article>
       <article>
-        <h3>Chặt như Rust</h3>
-        <p>Kiểm tra kiểu tĩnh, bản ghi khai bằng <code>type</code> với hành vi qua <code>impl</code>,
-           lỗi và giá trị vắng mặt nằm trong hệ kiểu - <strong>0 unsafe</strong>, không <code>null</code> ngầm.</p>
+        <h3>Strict like Rust</h3>
+        <p>Static typing, records declared with <code>type</code> and behavior via <code>impl</code>; errors and absence live in the type system - <strong>0 unsafe</strong>, no implicit <code>null</code>.</p>
       </article>
       <article>
-        <h3>Số có đơn vị đo + thư viện chuẩn lớn</h3>
-        <p>Dung lượng và thời lượng là một phần của kiểu: <code>1kb + 1kib</code> ra
-           <code>2.02kb</code>. Thư viện chuẩn <strong>461 hàm trên 29 module</strong> đóng băng thành API công khai.</p>
+        <h3>Units in types + a large standard library</h3>
+        <p>Sizes and durations are part of the type: <code>1kb + 1kib</code> gives <code>2.02kb</code>. The standard library spans <strong>461 functions across 29 modules</strong>, frozen as a public API.</p>
       </article>
       <article>
-        <h3>Đồng thời gọn + chạy WASM cục bộ</h3>
-        <p>Tạo tác vụ bằng <code>spawn</code>/<code>chan</code> hợp tác FIFO và chương trình biên dịch
-           chạy ngay trong trình duyệt - mã của bạn không rời khỏi máy.</p>
+        <h3>Lightweight concurrency + local WASM</h3>
+        <p>Spawn cooperative tasks with <code>spawn</code>/<code>chan</code> (FIFO), and programs compile to WASM that runs right in your browser - your code never leaves the machine.</p>
       </article>
     </div>
   </section>
 
-  <!-- Điểm mới v0.10.0 -->
+  <!-- What's new in v0.11.0 -->
   <section class="features-vi" aria-labelledby="featuresTitle">
-    <h2 id="featuresTitle" class="section-title">Điểm mới nổi bật ở v0.10.0</h2>
+    <h2 id="featuresTitle" class="section-title">What's new in v0.11.0</h2>
     <div class="features-vi-grid">
       <article>
-        <h3>Kênh cập nhật ký Ed25519 (fail-closed)</h3>
-        <p><code>visup</code> xác minh chữ ký <code>channel-stable.json.sig</code> và khoá nhúng; <code>--allow-unsigned</code> chỉ dùng tường minh cho kênh cục bộ/dev.</p>
+        <h3>Ed25519-signed update channel (fail-closed)</h3>
+        <p><code>visup</code> verifies <code>channel-stable.json.sig</code> and the embedded key; <code>--allow-unsigned</code> is explicit for local/dev channels only.</p>
       </article>
       <article>
-        <h3>Chống hạ cấp &amp; neo SHA-256 tường minh</h3>
-        <p><code>update</code>/<code>self update</code> chặn hạ cấp mặc định (<code>--allow-downgrade</code> khi cần), và <code>self update --from-file/--url</code> hỗ trợ neo <code>--sha256</code> theo quy tắc an toàn.</p>
+        <h3>Downgrade guard &amp; explicit SHA-256 pin</h3>
+        <p><code>update</code>/<code>self update</code> block downgrades by default (<code>--allow-downgrade</code> when needed), and <code>self update --from-file/--url</code> supports safe <code>--sha256</code> pinning.</p>
       </article>
       <article>
-        <h3>Phát hành có chữ ký &amp; kiểm chứng</h3>
-        <p>Gói phát hành 4 host + VSIX kèm <code>SHA256SUMS</code> và chữ ký kênh; quy trình lắp gói hỗ trợ <code>--require-sign</code> fail-closed.</p>
+        <h3>Signed, verified release packaging</h3>
+        <p>4-host releases + VSIX ship with <code>SHA256SUMS</code> and signed channel metadata; packaging supports fail-closed <code>--require-sign</code>.</p>
       </article>
       <article>
         <h3>HTTP server keep-alive + <code>proc.spawn_with</code></h3>
-        <p>HTTP/1.1 server hỗ trợ keep-alive/chunked/pipelining có trần; <code>proc.spawn_with</code> kiểm soát timeout/idle/stderr và kết thúc process-group.</p>
+        <p>HTTP/1.1 server supports keep-alive/chunked/pipelining with limits; <code>proc.spawn_with</code> adds timeout/idle/stderr control and process-group kill/reap.</p>
       </article>
       <article>
-        <h3>Thư viện chuẩn 461 hàm / 29 module</h3>
-        <p>So với <code>v0.7.0</code> (457), <code>v0.10.0</code> bổ sung <code>proc.spawn_with</code>, <code>bytes.get</code>, <code>list.get_or</code>, <code>base64.encode_bytes</code>, <code>base64.decode_bytes</code> và loại bỏ <code>path.is_abs</code> (dùng <code>path.is_absolute</code>).</p>
+        <h3>Standard library: 461 functions / 29 modules</h3>
+        <p>Compared with <code>v0.7.0</code> (457), <code>v0.11.0</code> adds <code>proc.spawn_with</code>, <code>bytes.get</code>, <code>list.get_or</code>, <code>base64.encode_bytes</code>, <code>base64.decode_bytes</code>, and removes <code>path.is_abs</code> (use <code>path.is_absolute</code>).</p>
       </article>
       <article>
-        <h3>Nâng cấp 0.7 → 0.10.0 rõ ràng</h3>
-        <p>Không có <code>vis migrate</code>; thay đổi tương thích (manifest/HTTP/proc/store lock) được ghi rõ trong tài liệu nâng cấp và CHANGELOG.</p>
+        <h3>Clear 0.7 → 0.11.0 upgrade path</h3>
+        <p>No <code>vis migrate</code>; compatibility-impacting changes (manifest/HTTP/proc/store lock) are documented in the upgrade guide and CHANGELOG.</p>
       </article>
     </div>
   </section>
 
   <section class="tour-strip">
-    <h2>Lộ trình 23 bài - từ xin chào tới dyn Trait và kênh chan</h2>
-    <p>Hai mươi ba bài theo đúng thứ tự học: mỗi bài thêm một hoặc hai khái niệm mới,
-       mọi bài đều chạy thật ngay trên trang học từng bài. <a href="./guide/tour">Học 23 bài ngay</a>
-       hoặc mở thẳng một bài trong <a href="./playground">sân chơi đầy đủ</a>.</p>
+    <h2>The 23-lesson tour - from hello to dyn Trait and chan</h2>
+    <p>Twenty-three lessons in learning order: each adds one or two new concepts, and every
+       lesson runs live on the tour page. <a href="./guide/tour">Start the tour</a>
+       or jump straight into a lesson in the <a href="./playground">full playground</a>.</p>
   </section>
 
   <section class="install-vi" aria-labelledby="installTitle">
-    <h2 id="installTitle" class="section-title">Cài đặt trong một phút</h2>
-    <p>Phiên bản công khai hiện hành <code>v0.10.0</code> (2026-12-18): tải từ
-       <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.10.0" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
-       (kèm <code>SHA256SUMS</code> để đối chiếu). Bản này có sẵn cho Linux, macOS và Windows.</p>
+    <h2 id="installTitle" class="section-title">Install in one minute</h2>
+    <p>Current public release <code>v0.11.0</code> (2026-12-18): download from
+       <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+       (with <code>SHA256SUMS</code> for verification). Available for Linux, macOS, and Windows.</p>
     <ol>
-      <li><strong>Tải bộ cài.</strong> Dán lệnh sau vào terminal (Linux/macOS):
+      <li><strong>Get the installer.</strong> Paste this into your terminal (Linux/macOS):
         <pre><code>curl -fsSL https://github.com/vifast-oss/ViScript/releases/latest/download/install.sh | sh</code></pre></li>
-      <li><strong>Cài đặt.</strong> Bộ cài <code>visup</code> tự tải bản phát hành chính thức từ
-        GitHub Releases, xác thực SHA-256 bắt buộc, cài lệnh <code>vis</code> rồi đặt làm mặc định,
-        không cần cài Rust. Mở lại terminal mới (installer tự ghi <code>PATH</code> vào
-        <code>~/.zshrc</code> hoặc <code>~/.bashrc</code>/<code>~/.profile</code> theo <code>$SHELL</code>; có thể thêm
-        <code>export PATH="$HOME/.vis/bin:$PATH"</code>) để dùng lệnh <code>vis</code> ở mọi thư mục.
-        Mọi dữ liệu nằm trong <code>$VIS_HOME</code> (mặc định <code>~/.vis</code>): cập nhật bằng
-        <code>visup self update</code> và <code>visup update stable</code>, kiểm tra bằng <code>visup doctor</code>.
-        <p>Trên Windows (PowerShell): <code>irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
-        rồi chạy <code>.\install.ps1</code>. Binary macOS chưa được Apple ký số chính thức; nếu Gatekeeper
-        chặn khi tải bằng trình duyệt, gỡ cách ly bằng <code>xattr -d com.apple.quarantine</code> đường dẫn tới <code>vis</code>.</p></li>
-      <li><strong>Kiểm tra.</strong> Chạy thử:
+      <li><strong>Install.</strong> The <code>visup</code> installer downloads the official release from
+        GitHub Releases with mandatory SHA-256 verification, installs <code>vis</code> and sets it as default -
+        no Rust needed. Open a new terminal (the installer writes <code>PATH</code> to <code>~/.zshrc</code> or
+        <code>~/.bashrc</code>/<code>~/.profile</code> based on <code>$SHELL</code>; you can also add
+        <code>export PATH="$HOME/.vis/bin:$PATH"</code>) to use <code>vis</code> everywhere.
+        Everything lives under <code>$VIS_HOME</code> (default <code>~/.vis</code>): update with
+        <code>visup self update</code> and <code>visup update stable</code>, diagnose with <code>visup doctor</code>.
+        <p>On Windows (PowerShell): <code>irm https://github.com/vifast-oss/ViScript/releases/latest/download/install.ps1 -OutFile install.ps1</code>
+        then run <code>.\install.ps1</code>. The macOS binary is not yet Apple-notarized; if Gatekeeper blocks a browser download, remove quarantine with <code>xattr -d com.apple.quarantine</code> on the <code>vis</code> path.</p></li>
+      <li><strong>Check.</strong> Try:
         <pre><code>vis --version</code></pre>
-        <p>Thấy <code>vis 0.10.0</code> là xong, viết tệp <code>hello.vis</code> rồi chạy <code>vis run hello.vis</code>.</p></li>
+        <p>Seeing <code>vis 0.11.0</code> means you're done - write <code>hello.vis</code> and run <code>vis run hello.vis</code>.</p></li>
     </ol>
-    <p>Muốn chạy thẳng từ mã nguồn khi phát triển? Cần Rust <code>1.100.1</code> (repo đã ghim),
-    làm theo ba dòng <code>git clone …</code>, <code>cd ViScript</code>, <code>./vis run web/server/static/content/examples/xin-chao.vis</code>
-    trong README mục “Biên dịch từ mã nguồn”.</p>
+    <p>Prefer building from source? You need Rust <code>1.100.1</code> (pinned by the repo) -
+    follow the three lines <code>git clone …</code>, <code>cd ViScript</code>, <code>./vis run web/server/static/content/examples/xin-chao.vis</code>
+    in the README's “Build from source” section.</p>
   </section>
 
   <section class="ecosystem-vi" aria-labelledby="ecosystemTitle">
-    <h2 id="ecosystemTitle" class="section-title">Cùng hệ sinh thái ViFast</h2>
+    <h2 id="ecosystemTitle" class="section-title">Part of the ViFast ecosystem</h2>
     <ul>
-      <li><strong>ViFastKey</strong>: bộ gõ tiếng Việt trên lõi Rust nhỏ. <a href="https://key.vifast.org" target="_blank" rel="noopener noreferrer">key.vifast.org</a></li>
-      <li><strong>ViFastTts</strong>: giọng đọc tiếng Việt chạy trên CPU. <a href="https://tts.vifast.org" target="_blank" rel="noopener noreferrer">tts.vifast.org</a></li>
-      <li><strong>ViFastOs</strong>: hệ điều hành microkernel viết bằng Rust, đang phát triển. <a href="https://os.vifast.org" target="_blank" rel="noopener noreferrer">os.vifast.org</a></li>
-      <li><strong>ViScript</strong>: đang xem · ngôn ngữ lập trình của trang này. <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-      <li><strong>ViShell</strong>: shell viết bằng chính ViScript, đang phát triển. <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+      <li><strong>ViFastKey</strong>: a Vietnamese input method on a small Rust core. <a href="https://key.vifast.org" target="_blank" rel="noopener noreferrer">key.vifast.org</a></li>
+      <li><strong>ViFastTts</strong>: Vietnamese text-to-speech running on CPU. <a href="https://tts.vifast.org" target="_blank" rel="noopener noreferrer">tts.vifast.org</a></li>
+      <li><strong>ViFastOs</strong>: a microkernel OS written in Rust, in development. <a href="https://os.vifast.org" target="_blank" rel="noopener noreferrer">os.vifast.org</a></li>
+      <li><strong>ViScript</strong>: you are here · the language behind this page. <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+      <li><strong>ViShell</strong>: a shell written in ViScript itself, in development. <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
     </ul>
   </section>
 </main>
@@ -252,17 +247,16 @@ fn main():
 <footer class="site-footer">
   <div class="site-footer-inner">
     <p class="site-footer-copy">© 2026 ViFast · MIT or Apache-2.0 License</p>
-    <p>ViScript là một phần của hệ sinh thái ViFast, một dự án độc lập, không liên kết với VinFast hay bất kỳ công ty nào khác.</p>
-    <nav class="site-footer-links" aria-label="Hệ sinh thái ViFast">
+    <p>ViScript is part of the ViFast ecosystem, an independent project unaffiliated with VinFast or any other company.</p>
+    <nav class="site-footer-links" aria-label="ViFast ecosystem">
       <a href="https://vifast.org" target="_blank" rel="noopener noreferrer">vifast.org</a>
       <a href="https://key.vifast.org" target="_blank" rel="noopener noreferrer">key.vifast.org</a>
       <a href="https://tts.vifast.org" target="_blank" rel="noopener noreferrer">tts.vifast.org</a>
       <a href="https://os.vifast.org" target="_blank" rel="noopener noreferrer">os.vifast.org</a>
       <a href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </nav>
-    <p><a href="/admin">Quản trị</a></p>
   </div>
 </footer>
-<script type="module" src="playground.js"></script>
+<script type="module" src="./playground.js"></script>
 </body>
 </html>

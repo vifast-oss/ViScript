@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-DOCS = (REPO / "README.md", REPO / "README.en.md", REPO / "README.ja.md",
+DOCS = (REPO / "README.md", REPO / "README.vi.md", REPO / "README.ja.md",
         REPO / "README.zh.md", REPO / "README.ko.md", REPO / "CHEAT-SHEET-ViScript.md")
 FENCE = re.compile(r"^```(.*)$")
 CLOSE = re.compile(r"^```\s*$")

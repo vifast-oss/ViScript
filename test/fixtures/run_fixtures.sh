@@ -355,7 +355,7 @@ mk_sl_ver() { # $1=dir $2=cargo-version $3=doc-version
     mk_sl "$d" 1 1 0
     printf '# SPDX-License-Identifier: MIT OR Apache-2.0\n[workspace.package]\nversion = "%s"\n' "$cv" > "$d/Cargo.toml"
     {
-      printf '\nPhiên bản: **`%s`** (phát hành công khai hiện hành 2026-12-18)\n' "$dv"
+      printf '\nVersion: **`%s`** (current public release 2026-12-18)\n' "$dv"
       printf 'vis --version     # vis %s\n' "$dv"
       printf 'visup --version   # visup %s\n' "$dv"
     } >> "$d/README.md"

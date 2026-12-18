@@ -2,7 +2,7 @@
 # lang-detect.vis — logic đoán ngôn ngữ mặc định cho trang web ViScript (ST-838).
 # Nguồn sự thật của quy tắc; bản chạy trên web là web/lang-detect.js (bản sao tay,
 # có test đối chiếu ở cuối tệp này qua `vis run tools/lang-detect.vis`).
-# Thứ tự ưu tiên: lựa chọn đã lưu (cookie) > IP (quốc gia từ edge) > ngôn ngữ trình duyệt > "vi".
+# Thứ tự ưu tiên: lựa chọn đã lưu (cookie) > IP (quốc gia từ edge) > ngôn ngữ trình duyệt > "en" (English là mặc định công khai).
 # IP thắng trình duyệt khi hai tín hiệu lệch nhau (chủ dự án chốt 2026-12-14); nút
 # "ngôn ngữ trình duyệt" trên web cho phép đổi tay về ngôn ngữ của trình duyệt.
 
@@ -40,7 +40,7 @@ fn lang_from_country(code: str) -> str:
         ""
 
 # Đoán ngôn ngữ: IP (quốc gia) thắng trình duyệt khi lệch nhau; trình duyệt là
-# dự phòng khi không có tín hiệu IP; cuối cùng mặc định tiếng Việt.
+# dự phòng khi không có tín hiệu IP; cuối cùng mặc định English.
 fn detect_lang(languages: list[str], country: str) -> str:
     let by_country = lang_from_country(country)
     if by_country != "":
@@ -49,7 +49,7 @@ fn detect_lang(languages: list[str], country: str) -> str:
         let found = lang_from_tag(tag)
         if found != "":
             return found
-    "vi"
+    "en"
 
 fn main():
     # IP thắng trình duyệt khi lệch nhau (chốt chủ dự án 2026-12-14)
@@ -61,7 +61,7 @@ fn main():
     assert detect_lang(["zh-Hans-CN"], "") == "zh"
     assert detect_lang(["en-GB"], "") == "en"
     assert detect_lang([], "JP") == "ja"
-    # Không tín hiệu nào -> mặc định tiếng Việt
-    assert detect_lang([], "") == "vi"
-    assert detect_lang(["fr-FR"], "BR") == "vi"
+    # Không tín hiệu nào -> mặc định English
+    assert detect_lang([], "") == "en"
+    assert detect_lang(["fr-FR"], "BR") == "en"
     print("lang-detect: 9/9 đạt")

@@ -253,7 +253,7 @@ def check_api_web(root: Path, loi: list[str]) -> None:
         return
     n_mod = len({k.split(".", 1)[0] for k in names})
     pages = [
-        "guide/reference.html", "en/guide/reference.html", "ja/guide/reference.html",
+        "guide/reference.html", "vi/guide/reference.html", "ja/guide/reference.html",
         "zh/guide/reference.html", "ko/guide/reference.html",
     ]
     for rel in pages:
@@ -287,7 +287,7 @@ def check_api_web(root: Path, loi: list[str]) -> None:
                 f"({html.unescape(pairs[k])} ≠ {sigs[k]})"
             )
     for rel in (
-        "docs/en/stdlib-overview.md", "docs/ja/stdlib-overview.md",
+        "docs/stdlib-overview.md", "docs/ja/stdlib-overview.md",
         "docs/zh/stdlib-overview.md", "docs/ko/stdlib-overview.md",
     ):
         text = read(root / rel)
@@ -555,43 +555,44 @@ def main(argv: list[str] | None = None) -> int:
         cli_ver_pat = r"(?m)^vis --version\s+#\s*vis\s+([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)"
         visup_ver_pat = r"(?m)^visup --version\s+#\s*visup\s+([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)"
         release_anchors: list[tuple[str, str, str]] = [
-            ("README.md", "Phiên bản", r"(?m)^Phiên bản:\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`\*\*"),
-            ("README.en.md", "Version", r"(?m)^Version:\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`\*\*"),
+            ("README.md", "Version", r"(?m)^Version:\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`\*\*"),
+            ("README.vi.md", "Phiên bản", r"(?m)^Phiên bản:\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`\*\*"),
             ("README.ja.md", "バージョン", r"(?m)^バージョン：\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`\*\*"),
             ("README.zh.md", "版本", r"(?m)^版本：\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`\*\*"),
             ("README.ko.md", "버전", r"(?m)^버전:\s*\*\*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`\*\*"),
             ("docs/README.md", "COMPATIBILITY", r"(?m)^\|\s*\[`COMPATIBILITY\.md`\][^\n]*`v([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/README.md", "thu-vien-chuan", r"(?m)^\|\s*\[`thu-vien-chuan\.md`\][^\n]*`v([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
-            ("docs/en/README.md", "Current documented release", r"(?m)^-\s+Current documented release:\s*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
+            ("docs/README.md", "Current documented release", r"(?m)^-\s+Current documented release:\s*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/ja/README.md", "現在の文書化対象リリース", r"(?m)^-\s+現在の文書化対象リリース:\s*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/zh/README.md", "当前文档对应发布版本", r"(?m)^-\s+当前文档对应发布版本：\s*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/ko/README.md", "현재 문서화 기준 릴리스", r"(?m)^-\s+현재 문서화 기준 릴리스:\s*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
-            ("docs/getting-started.md", "bản phát hành ổn định", r"(?m)^Tài liệu này[^\n]*bản phát hành ổn định `v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
-            ("docs/en/getting-started.md", "stable release", r"(?m)^This document[^\n]*stable `v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)` release"),
+            ("docs/vi/README.md", "Phiên bản tài liệu hiện hành", r"(?m)^-\s+Phiên bản tài liệu hiện hành:\s*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
+            ("docs/getting-started.md", "stable release", r"(?m)^This document[^\n]*stable `v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)` release"),
+            ("docs/vi/getting-started.md", "bản phát hành ổn định", r"(?m)^Tài liệu này[^\n]*bản phát hành ổn định `v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/ja/getting-started.md", "安定版リリース", r"(?m)^本書は[^\n]*安定版リリース `v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/zh/getting-started.md", "稳定发行版", r"(?m)^本文档[^\n]*`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)` 稳定发行版"),
             ("docs/ko/getting-started.md", "안정 릴리스", r"(?m)^본 문서는[^\n]*안정 릴리스 `v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/thu-vien-chuan.md", "main", r"(?m)^Mốc hiện tại trên `main`[^\n]*?`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("editors/vscode/README.md", "ViScript", r"\bViScript\s+`?v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)"),
-            ("docs/en/tour.md", "tour", r"(?m)^A whistle-stop tour of `v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
+            ("docs/tour.md", "tour", r"(?m)^A whistle-stop tour of `v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/ja/tour.md", "tour", r"(?m)^`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`の超特急ツアー"),
             ("docs/zh/tour.md", "tour", r"(?m)^`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)` 快速导览"),
             ("docs/ko/tour.md", "tour", r"(?m)^`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`에 대한 간략 투어"),
-            ("docs/en/stdlib-overview.md", "main", r"(?m)^As of `main`[^\n]*?`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
+            ("docs/stdlib-overview.md", "main", r"(?m)^As of `main`[^\n]*?`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/ja/stdlib-overview.md", "main", r"(?m)^`main`[^\n]*?`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/zh/stdlib-overview.md", "main", r"(?m)^`main`[^\n]*?`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
             ("docs/ko/stdlib-overview.md", "main", r"(?m)^`main`[^\n]*?`v?([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)`"),
         ]
-        for rel in ("README.md", "README.en.md", "README.ja.md", "README.zh.md", "README.ko.md"):
+        for rel in ("README.md", "README.vi.md", "README.ja.md", "README.zh.md", "README.ko.md"):
             release_anchors += [(rel, "vis --version", cli_ver_pat), (rel, "visup --version", visup_ver_pat)]
-        for rel in ("docs/getting-started.md", "docs/en/getting-started.md",
+        for rel in ("docs/getting-started.md", "docs/vi/getting-started.md",
                     "docs/ja/getting-started.md", "docs/zh/getting-started.md",
                     "docs/ko/getting-started.md"):
             release_anchors += [(rel, "vis --version", cli_ver_pat), (rel, "visup --version", visup_ver_pat)]
-        for rel in ("docs/cli.md", "docs/en/cli.md", "docs/ja/cli.md",
+        for rel in ("docs/cli.md", "docs/vi/cli.md", "docs/ja/cli.md",
                     "docs/zh/cli.md", "docs/ko/cli.md"):
             release_anchors.append((rel, "vis --version", cli_ver_pat))
-        for lang in ("", "en/", "ja/", "zh/", "ko/"):
+        for lang in ("", "vi/", "ja/", "zh/", "ko/"):
             release_anchors += [
                 (f"web/server/static/{lang}index.html", "eyebrow",
                  r'<p class="eyebrow">★ v([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)'),
@@ -620,7 +621,7 @@ def main(argv: list[str] | None = None) -> int:
         ver_cap = r"([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)"
         ver_bound = r"(?<![\d.])v?" + ver_cap + r"(?!\d|\.\d)"
         stale_patterns = (
-            ("sau", re.compile(ver_bound + r"[`*\s]{0,4}(?:hiện hành|現行|当前|현재)", re.I)),
+            ("sau", re.compile(ver_bound + r"[`*\s]{0,4}(?:hiện hành|現行|当前|현재|(?i:current))", re.I)),
             ("trước", re.compile(
                 r"(?:hiện hành|現行|当前|현재|(?i:current documented release|current public release|"
                 r"current release|latest release))[^\n]{0,40}?" + ver_bound, re.I
@@ -669,7 +670,7 @@ def main(argv: list[str] | None = None) -> int:
                     rel = p.relative_to(root).as_posix()
                     if rel not in ver_docs:
                         ver_docs.append(rel)
-        for rel in ("README.md", "README.en.md", "README.ja.md", "README.zh.md",
+        for rel in ("README.md", "README.vi.md", "README.ja.md", "README.zh.md",
                     "README.ko.md", "CHEAT-SHEET-ViScript.md", "editors/vscode/README.md"):
             if rel not in ver_docs:
                 ver_docs.append(rel)
@@ -699,7 +700,7 @@ def main(argv: list[str] | None = None) -> int:
     # C2. API-STD (hàm + module) trong cả 5 README.
     if api is not None:
         n_api, m_api = api
-        for rname in ("README.md", "README.en.md", "README.ja.md", "README.zh.md", "README.ko.md"):
+        for rname in ("README.md", "README.vi.md", "README.ja.md", "README.zh.md", "README.ko.md"):
             rt = read(root / rname)
             if rt is None:
                 continue
@@ -745,15 +746,16 @@ def main(argv: list[str] | None = None) -> int:
 
     # C5–C8/C10. Token tài liệu lỗi thời trên danh sách tệp đang hiệu lực.
     effective = [
-        "README.md", "README.en.md", "README.ja.md", "README.zh.md", "README.ko.md",
-        "docs/SPEC.md", "docs/cli.md", "docs/getting-started.md", "CHEAT-SHEET-ViScript.md",
+        "README.md", "README.vi.md", "README.ja.md", "README.zh.md", "README.ko.md",
+        "docs/SPEC.md", "docs/cli.md", "docs/getting-started.md", "docs/vi/cli.md",
+        "docs/vi/getting-started.md", "CHEAT-SHEET-ViScript.md",
         "docs/faq.md", "docs/han-che-ngon-ngu.md", "docs/chan-doan-da-ngu.md",
         "docs/thu-vien-chuan.md", "docs/xu-ly-du-an.md", "docs/xu-ly-loi.md",
         "docs/xu-ly-cau-hinh.md", "docs/xu-ly-loi-thuong-gap.md", "docs/go-loi-viscript.md",
         "docs/xu-ly-hieu-nang.md", "docs/xu-ly-kiem-thu.md",
-        "docs/en/cli.md", "docs/ja/cli.md", "docs/zh/cli.md", "docs/ko/cli.md",
-        "docs/en/getting-started.md", "docs/ja/getting-started.md",
-        "docs/zh/getting-started.md", "docs/ko/getting-started.md",
+        "docs/ja/cli.md", "docs/zh/cli.md", "docs/ko/cli.md",
+        "docs/ja/getting-started.md", "docs/zh/getting-started.md",
+        "docs/ko/getting-started.md",
     ]
     tokens = (
         ("mã cũ 57", r"(?<!\d)57\s*(?:mã|codes|件|个|개)|API-CODES\s*=\s*57"),
@@ -791,8 +793,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # C6. Exit 4 hiện diện ở mọi bảng mã thoát; bản dịch không ghi mã 3 = Reserved.
     exit4_files = [
-        "docs/cli.md", "docs/getting-started.md", "CHEAT-SHEET-ViScript.md",
-        "docs/en/getting-started.md", "docs/ja/getting-started.md",
+        "docs/cli.md", "docs/getting-started.md", "docs/vi/getting-started.md",
+        "CHEAT-SHEET-ViScript.md", "docs/ja/getting-started.md",
         "docs/zh/getting-started.md", "docs/ko/getting-started.md",
     ]
     for rel in exit4_files:
@@ -805,7 +807,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         if not ok4:
             loi.append(f"SỐ-LIỆU exit-4: {rel} thiếu hàng mã `4` nghĩa LSM (--sandbox-check)")
-    for rel in ("docs/en/getting-started.md", "docs/ja/getting-started.md",
+    for rel in ("docs/vi/getting-started.md", "docs/ja/getting-started.md",
                 "docs/zh/getting-started.md", "docs/ko/getting-started.md"):
         text = read(root / rel)
         if text is not None and re.search(

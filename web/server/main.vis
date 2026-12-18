@@ -26,6 +26,7 @@ from ./lib/tracking use doan_ngon_ngu, ghi_luot
 from ./lib/auth use PORTAL_CSS, cookie_phien, ghi_lan_login, gioi_han_login, phien_hop_le, trang_login
 from ./lib/admin use csv_export, csv_stats, trang_admin
 from ./lib/ssr use render_trang, tai_ma
+from ./lib/i18n use ngon_ngu_trang
 
 fn main():
     let site = env.get_or("SITE_HOST", "viscript.vifast.org")
@@ -83,7 +84,7 @@ fn main():
                 Some(html):
                     return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
                 None:
-                    match render_trang(duong, p, static_dir, ma_ssr, ids_ssr, i18n_ssr):
+                    match render_trang(duong, p, ma_ssr, ids_ssr, i18n_ssr):
                         Ok(html):
                             ssr_cache = map.insert(ssr_cache, p, html)
                             return http.resp(200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"}, html)
@@ -157,12 +158,13 @@ fn main():
                     dich = dich + "?" + url.build_query(q)
                 dap = http.resp(301, {"Location": dich}, "")
             else:
-                # Đoán ngôn ngữ mặc định (IP > trình duyệt > vi): chỉ chuyển khi trang đích tồn tại
-                # và người dùng chưa chốt lựa chọn bằng cookie vis-lang.
+                # English là mặc định không tiền tố. Chỉ tự chuyển từ trang mặc định (English)
+                # sang bản dịch theo IP/trình duyệt khi trang đích tồn tại và người dùng chưa
+                # chốt lựa chọn bằng cookie vis-lang; URL ngôn ngữ tường minh (/vi, /ja, ...) giữ nguyên.
                 let lang = doan_ngon_ngu(hs)
-                let can_chuyen = lang != "vi" and cookie_gia_tri(hdr(hs, "cookie"), "vis-lang") == ""
-                let khac_prefix = not p.starts_with("/" + lang + "/")
-                if can_chuyen and khac_prefix and co_the_chuyen_ngon_ngu(static_dir, lang, p):
+                let dang_mac_dinh = ngon_ngu_trang(p) == "en"
+                let can_chuyen = dang_mac_dinh and lang != "en" and cookie_gia_tri(hdr(hs, "cookie"), "vis-lang") == ""
+                if can_chuyen and co_the_chuyen_ngon_ngu(static_dir, lang, p):
                     dap = http.resp(302, {"Location": duong_dich(lang, p)}, "")
                 else:
                     dap = phuc_vu_tinh(p)

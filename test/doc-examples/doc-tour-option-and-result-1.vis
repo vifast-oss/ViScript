@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+fn divide(a: int, b: int) -> Result[int, str]:
+    if b == 0:
+        Err("cannot divide by 0")
+    else:
+        Ok(a / b)
+
+match divide(10, 2):
+    Ok(v): print(v)
+    Err(e): print("error: {e}")

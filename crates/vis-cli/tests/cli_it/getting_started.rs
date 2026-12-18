@@ -10,15 +10,22 @@ fn doc() -> String {
 }
 
 #[test]
+fn getting_started_vi_giu_ban_dich() {
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/vi/getting-started.md");
+    let s = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("đọc {}: {e}", p.display()));
+    assert!(s.contains("vis run chao.vis"), "bản vi phải giữ hướng dẫn chạy chao.vis");
+}
+
+#[test]
 fn getting_started_du_lieu_dung_duoc_ngay() {
     let s = doc();
     for neo in [
         "install.sh",
         "install.ps1",
-        "vis run chao.vis",
-        "Xin chào, ViScript!",
+        "vis run hello.vis",
+        "Hello, ViScript!",
         "web/server/static/content/examples/xin-chao.vis",
-        "Mã thoát",
+        "Exit Code",
         "--no-strict-caps",
     ] {
         assert!(s.contains(neo), "getting-started thiếu mốc `{neo}`");

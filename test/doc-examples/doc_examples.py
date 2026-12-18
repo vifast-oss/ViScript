@@ -54,7 +54,9 @@ ALLOW_COUNT = 5
 # 24 → 31 theo đúng số khối mới. Đây là thay đổi **có chủ ý** của ST-309; mọi ngưỡng khác giữ nguyên.
 # **ST-1232 (VD-929)**: đợt viết lại tài liệu sau v0.8.0 chuyển 6 khối ví dụ sang ```vis trong
 # `docs/xu-ly-tu-python.md` (trước là ```python) — nâng 31 → 37 kèm 6 fixture `--regen` tương ứng.
-BLOCK_COUNT = 37
+# **ST-1278 (VD-940)**: bộ lõi tiếng Anh lên thẳng `docs/` (ưu tiên tiếng Anh 0.11.0): thêm
+# `docs/tour.md` (8 khối) + `docs/stdlib-overview.md` (3 khối) — nâng 37 → 48 kèm fixture `--regen`.
+BLOCK_COUNT = 48
 VISH_COUNT = 2
 QD_COUNT = 12
 

@@ -23,9 +23,11 @@ pub fn tai_i18n(static_dir: str) -> map[str, str]:
         Err(e): ()
     out
 
+# English là ngôn ngữ công khai mặc định (URL gốc, không tiền tố); các bản dịch
+# dùng tiền tố /vi/, /ja/, /zh/, /ko/.
 pub fn ngon_ngu_trang(p: str) -> str:
-    if p == "/en" or p.starts_with("/en/"):
-        "en"
+    if p == "/vi" or p.starts_with("/vi/"):
+        "vi"
     elif p == "/ja" or p.starts_with("/ja/"):
         "ja"
     elif p == "/zh" or p.starts_with("/zh/"):
@@ -33,11 +35,12 @@ pub fn ngon_ngu_trang(p: str) -> str:
     elif p == "/ko" or p.starts_with("/ko/"):
         "ko"
     else:
-        "vi"
+        "en"
 
 test fn ngon_ngu_trang_nhan_dien_5_ngu():
-    assert_eq(ngon_ngu_trang("/"), "vi")
-    assert_eq(ngon_ngu_trang("/en/guide/tour"), "en")
+    assert_eq(ngon_ngu_trang("/"), "en")
+    assert_eq(ngon_ngu_trang("/guide/tour"), "en")
+    assert_eq(ngon_ngu_trang("/vi/guide/tour"), "vi")
     assert_eq(ngon_ngu_trang("/ja"), "ja")
     assert_eq(ngon_ngu_trang("/zh/guide"), "zh")
     assert_eq(ngon_ngu_trang("/ko/index.html"), "ko")
