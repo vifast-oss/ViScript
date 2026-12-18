@@ -101,7 +101,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-14` (`VD-963`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1324` LSP `foldingRange` gộp cụm chú thích `#`/`##` liên tiếp với `kind:"comment"` DONE (`181efaf22` + fix clippy `680d34014`); docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `680d34014`: `gate --fast` PASS, `vis-diff 100k lech=0` (81.0s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`, search-index 151 tài liệu/2.250.020 B), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-15` (`VD-964`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1325` LSP `signatureHelp` hỗ trợ hàm `std/<module>` + phương thức lõi/sugar trên biến có kiểu DONE (`a54612841`); docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-15` (`VD-964`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1325` LSP `signatureHelp` hỗ trợ hàm `std/<module>` + phương thức lõi/sugar trên biến có kiểu DONE (`a54612841`); docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `b6e8cb435`: `gate --fast` PASS, `vis-diff 100k lech=0` (81.4s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` 10/10 vòng PASS (841s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
