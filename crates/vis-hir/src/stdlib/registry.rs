@@ -582,8 +582,8 @@ std_registry! {
     MapValuesSorted => "map.values_sorted": [Ty::Map(&Ty::Var(1), &Ty::Var(2))] -> Ty::List(&Ty::Var(2)),
     // ----- ST-874 (VD-898): streaming O(1) RAM, append cuối giữ nguyên index cũ -----
     FsReadLinesStream => "fs.read_lines_stream": [Ty::PathLike] -> Ty::ResultStreamStrErr,
-    CsvStream => "csv.stream": [Ty::Str] -> Ty::ResultStreamListStrErr,
-    JsonDecodeLinesStream => "json.decode_lines_stream": [Ty::Str] -> Ty::ResultStreamJsonErr,
+    CsvStream => "csv.stream": [Ty::PathLike] -> Ty::ResultStreamListStrErr,
+    JsonDecodeLinesStream => "json.decode_lines_stream": [Ty::PathLike] -> Ty::ResultStreamJsonErr,
     // ----- ST-875 (VD-899): bit & binary endian, append cuối giữ nguyên index cũ -----
     BitBand => "bit.band": [Ty::Int, Ty::Int] -> Ty::Int,
     BitBor => "bit.bor": [Ty::Int, Ty::Int] -> Ty::Int,

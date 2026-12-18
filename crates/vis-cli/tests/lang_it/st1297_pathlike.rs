@@ -302,3 +302,45 @@ fn pathlike_sai_kieu_va_path_khong_lot_tham_so_str() {
         tu_choi(tag, src, "VS0412", can);
     }
 }
+
+#[test]
+fn pathlike_stream_csv_json_nhan_path_va_str_hai_engine() {
+    let d = tam("streams");
+    let ds = d.display().to_string().replace('\\', "/");
+    let src = format!(
+        r#"use std/csv
+use std/fs
+use std/json
+use std/path
+
+fn main():
+    let d = p"{ds}"
+    match fs.mkdir_all(d):
+        Ok(_): print("mkdir ok")
+        Err(e): print("mkdir err: " + e.message)
+    let f_csv = path.join(d, "a.csv")
+    let f_json = path.join(d, "a.ndjson")
+    match fs.write(f_csv, "x,y\n1,2\n"):
+        Ok(_): print("csv write ok")
+        Err(e): print("csv write err: " + e.message)
+    match fs.write(p"{ds}/a.ndjson", r"""{{"a":1}}""" + "\n"):
+        Ok(_): print("json write ok")
+        Err(e): print("json write err: " + e.message)
+    match csv.stream(f_csv):
+        Ok(s): print(s.collect())
+        Err(e): print("csv stream err: " + e.message)
+    match json.decode_lines_stream(p"{ds}/a.ndjson"):
+        Ok(s): print(s.collect().len())
+        Err(e): print("json stream err: " + e.message)
+    match fs.remove_all(d):
+        Ok(_): print("cleanup ok")
+        Err(e): print("cleanup err: " + e.message)
+"#
+    );
+    chay_duoc(
+        "pathlike-streams",
+        &src,
+        "mkdir ok\ncsv write ok\njson write ok\n[[x, y], [1, 2]]\n1\ncleanup ok\n",
+    );
+    let _ = std::fs::remove_dir_all(&d);
+}
