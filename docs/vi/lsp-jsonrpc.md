@@ -205,8 +205,9 @@ rỗng/null như bảng.
 
 - **`textDocument/completion`**: trả `CompletionItem` gồm `label`, `kind` (số LSP), và `detail` khi
   có. Nguồn: item cấp tệp, biến/tham số, tên dựng sẵn, từ khoá, gợi ý sau dấu `.` — thành viên của
-  kiểu người nhận/phương thức lõi `str`/`list`/`map`/`set`/`stream`/`Option`/`Result`/`chan` (kể cả
-  phương thức trait của `dyn Trait`), thành viên namespace đã `use`, `std.` ⇒ module (`fs`, `str`,
+  kiểu người nhận/phương thức lõi `str`/`list`/`map`/`set`/`stream`/`Option`/`Result`/`chan`, method
+  sugar `std/path.*` trên `path` (`ST-1301`; kể cả phương thức trait của `dyn Trait`), thành viên
+  namespace đã `use`, `std.` ⇒ module (`fs`, `str`,
   …), `module.` ⇒ hàm `std/<module>`. Khử trùng theo `label`, lọc theo tiền tố tại con trỏ, sắp theo
   byte của `label`, tối đa **200** mục. Không có `textEdit`/`insertText`/`filterText`.
 - **`textDocument/hover`**: trả `{contents: {kind: "markdown", value}, range}` với `range` đúng từ

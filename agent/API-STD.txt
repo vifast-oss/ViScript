@@ -72,7 +72,7 @@ csv.encode_with	(list[list[str]], str) -> Result[str, Error]
 csv.parse	(str) -> Result[list[list[str]], Error]
 csv.parse_with	(str, str) -> Result[list[list[str]], Error]
 csv.records	(list[list[str]]) -> list[map[str, str]]
-csv.stream	(str) -> Result[stream[list[str]], Error]
+csv.stream	(str | path) -> Result[stream[list[str]], Error]
 env.arch	() -> str
 env.get	(str) -> str?
 env.get_or	(str, str) -> str
@@ -154,7 +154,7 @@ json.as_map	(Json) -> map[str, Json]?
 json.as_str	(Json) -> str?
 json.decode	(str) -> Result[Json, Error]
 json.decode_lines	(str) -> Result[list[Json], Error]
-json.decode_lines_stream	(str) -> Result[stream[Json], Error]
+json.decode_lines_stream	(str | path) -> Result[stream[Json], Error]
 json.encode	(T) -> Result[str, Error]
 json.encode_lines	(list[Json]) -> Result[str, Error]
 json.encode_pretty	(T) -> Result[str, Error]

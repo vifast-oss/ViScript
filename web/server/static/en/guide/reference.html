@@ -225,7 +225,7 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="csv.parse (str) -&gt; result[list[list[str]], error]"><code>csv.parse</code><span class="api-sig">(str) -&gt; Result[list[list[str]], Error]</span></li>
 <li data-search="csv.parse_with (str, str) -&gt; result[list[list[str]], error]"><code>csv.parse_with</code><span class="api-sig">(str, str) -&gt; Result[list[list[str]], Error]</span></li>
 <li data-search="csv.records (list[list[str]]) -&gt; list[map[str, str]]"><code>csv.records</code><span class="api-sig">(list[list[str]]) -&gt; list[map[str, str]]</span></li>
-<li data-search="csv.stream (str) -&gt; result[stream[list[str]], error]"><code>csv.stream</code><span class="api-sig">(str) -&gt; Result[stream[list[str]], Error]</span></li>
+<li data-search="csv.stream (str | path) -&gt; result[stream[list[str]], error]"><code>csv.stream</code><span class="api-sig">(str | path) -&gt; Result[stream[list[str]], Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/env" id="std-env">
 <summary><span>std/env</span><small>10 functions</small></summary>
@@ -335,7 +335,7 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="json.as_str (json) -&gt; str?"><code>json.as_str</code><span class="api-sig">(Json) -&gt; str?</span></li>
 <li data-search="json.decode (str) -&gt; result[json, error]"><code>json.decode</code><span class="api-sig">(str) -&gt; Result[Json, Error]</span></li>
 <li data-search="json.decode_lines (str) -&gt; result[list[json], error]"><code>json.decode_lines</code><span class="api-sig">(str) -&gt; Result[list[Json], Error]</span></li>
-<li data-search="json.decode_lines_stream (str) -&gt; result[stream[json], error]"><code>json.decode_lines_stream</code><span class="api-sig">(str) -&gt; Result[stream[Json], Error]</span></li>
+<li data-search="json.decode_lines_stream (str | path) -&gt; result[stream[json], error]"><code>json.decode_lines_stream</code><span class="api-sig">(str | path) -&gt; Result[stream[Json], Error]</span></li>
 <li data-search="json.encode (t) -&gt; result[str, error]"><code>json.encode</code><span class="api-sig">(T) -&gt; Result[str, Error]</span></li>
 <li data-search="json.encode_lines (list[json]) -&gt; result[str, error]"><code>json.encode_lines</code><span class="api-sig">(list[Json]) -&gt; Result[str, Error]</span></li>
 <li data-search="json.encode_pretty (t) -&gt; result[str, error]"><code>json.encode_pretty</code><span class="api-sig">(T) -&gt; Result[str, Error]</span></li>
