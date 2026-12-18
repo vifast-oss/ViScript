@@ -209,3 +209,11 @@ Nguyên tắc: không đụng các mục `Không làm` ở §4; commit tách `[S
 
 Nguyên tắc: không đụng mục `Không làm` §4; mỗi task commit `[ST-###]` + cập nhật `[ST-00]`; giữ vững bất biến công khai; chưa bump/release `0.12.0`.
 
+**Cổng cuối sóng `0.12-6` trên `bd088ddc4`**: `./vis-dev gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff`
+`lech=0` (`tong=100000`, `chay=94611`, 85.9s); `cargo clippy --workspace --all-targets -- -D warnings` PASS;
+`bin/vis-web-build --apply` PASS (wasm sha `1a2e40b6553cbb1663c327789e5b25a19ff3a032e26b0aa79307b7c2a1262a5a`,
+gzip `2.018.313 B`, search-index 151 tài liệu/2.240.123 B, 5 ngữ × 122 khóa); `bin/vis-soak` **10/10 vòng PASS**
+(840s, log `/home/ps/vislogs/soak-v012-final-20261218.log`); `vis-state-check`/`vis-docs-check`/
+`report-check --all`/`gen_decisions_index --check`/`web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`;
+`v0.11.0` vẫn là bản công khai hiện hành.
+
