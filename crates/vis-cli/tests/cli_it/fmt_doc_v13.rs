@@ -877,7 +877,7 @@ fn st1308_doc_std_search_loc_ten_chu_ky_va_dinh_dang() {
         &["doc", "--std", "--search"][..],
         &["doc", "--std", "--search", ""][..],
         &["doc", "--std", "--search", "-x"][..],
-        &["doc", "x.vis", "--search", "path"][..],
+        &["doc", "--search", "path"][..],
     ] {
         let (cc, _oo, ee) = vis(&d, args);
         let _ = std::fs::remove_dir_all(&d);
@@ -1036,5 +1036,48 @@ fn st1322_doc_std_methods_loc_module_receiver() {
     assert_eq!(cx, 2, "receiver lạ phải exit 2: {ex}");
     assert!(ex.contains("receiver") && ex.contains("khong_co"), "{ex}");
     assert!(ex.contains("--methods"), "{ex}");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1347 (VD-986)** — `vis doc <path> --search <từ khoá>` lọc item tài liệu nguồn: không phân
+/// biệt hoa/thường, nhiều từ khoảng trắng AND trên path + chữ ký + chú thích `##`; md/json/html.
+#[test]
+fn st1347_doc_nguon_search_loc_item_va_dinh_dang() {
+    let d = tmp_dir("docnguonsearch");
+    let src = "## Tạo người dùng\nfn tao_nguoi(x: int) -> int:\n    x\n\n## Xoá người dùng\nfn xoa_nguoi(x: int) -> int:\n    x\n";
+    std::fs::write(d.join("a.vis"), src).expect("a.vis");
+
+    let (c, o, e) = vis(&d, &["doc", "a.vis", "--search", "người dùng TAO"]);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(o.contains("tao_nguoi"), "{o}");
+    assert!(!o.contains("xoa_nguoi"), "lọt xoa_nguoi: {o}");
+    assert!(o.contains("Tạo người dùng"), "{o}");
+
+    let (cj, oj, ej) = vis(
+        &d,
+        &[
+            "doc",
+            "a.vis",
+            "--format",
+            "json",
+            "--search",
+            "NGƯỜI dùng xoa",
+        ],
+    );
+    assert_eq!(cj, 0, "stderr: {ej}");
+    assert!(oj.contains("xoa_nguoi"), "{oj}");
+    assert!(!oj.contains("tao_nguoi"), "lọt tao_nguoi JSON: {oj}");
+
+    let (ch, oh, eh) = vis(
+        &d,
+        &["doc", "a.vis", "--format", "html", "--search", "tao_nguoi"],
+    );
+    assert_eq!(ch, 0, "stderr: {eh}");
+    assert!(oh.contains("tao_nguoi"), "{oh}");
+    assert!(!oh.contains("xoa_nguoi"), "lọt xoa_nguoi HTML: {oh}");
+
+    let (cn, _on, en) = vis(&d, &["doc", "--search", "path"]);
+    assert_eq!(cn, 2, "thiếu path/--std phải exit 2: {en}");
+    assert!(en.contains("--search"), "{en}");
     let _ = std::fs::remove_dir_all(&d);
 }

@@ -80,6 +80,30 @@ fn esc(s: &str) -> String {
     crate::json_esc::esc(s)
 }
 
+/// **ST-1347 (VD-986)** — lọc item tài liệu nguồn theo từ khoá: không phân biệt hoa/thường, nhiều
+/// từ khoảng trắng là AND; mỗi từ khớp `path` + chữ ký + mọi dòng chú thích `##`.
+fn loc_tai_lieu(items: &mut Vec<Muc>, path: &str, q: &str) -> bool {
+    let terms: Vec<String> = q
+        .to_lowercase()
+        .split_whitespace()
+        .map(str::to_string)
+        .collect();
+    if terms.is_empty() {
+        items.clear();
+        return false;
+    }
+    items.retain(|m| {
+        let mut s = format!("{path} {}", m.signature);
+        for d in &m.docs {
+            s.push(' ');
+            s.push_str(d);
+        }
+        let low = s.to_lowercase();
+        terms.iter().all(|t| low.contains(t))
+    });
+    !items.is_empty()
+}
+
 fn in_json_don(path: &str, items: &[Muc]) -> String {
     let mut s = format!("{{\"path\":\"{}\",\"items\":[", esc(path));
     for (i, m) in items.iter().enumerate() {
@@ -589,8 +613,8 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
         eprintln!("vis doc: `--methods` chỉ dùng với `--std`");
         return usage();
     }
-    if search.is_some() && !std_api {
-        eprintln!("vis doc: `--search` chỉ dùng với `--std`");
+    if search.is_some() && !std_api && path.is_none() {
+        eprintln!("vis doc: `--search` cần <path> hoặc `--std`");
         return usage();
     }
     if std_api {
@@ -688,7 +712,14 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
                 return ExitCode::from(2);
             };
             match trich_tep(&rel, &text, mode_tu_path(fp), public_only, lang) {
-                Ok(td) => files.push(td),
+                Ok(mut td) => {
+                    if let Some(q) = &search {
+                        if !loc_tai_lieu(&mut td.items, &td.path, q) {
+                            continue;
+                        }
+                    }
+                    files.push(td);
+                }
                 Err(e) => {
                     eprintln!("{e}");
                     return ExitCode::from(2);
@@ -761,7 +792,10 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     };
     let mode = mode_tu_path(p);
     match trich_tep(&path_s, &text, mode, public_only, lang) {
-        Ok(td) => {
+        Ok(mut td) => {
+            if let Some(q) = &search {
+                loc_tai_lieu(&mut td.items, &td.path, q);
+            }
             if let Some(out_dir) = &out {
                 let p_out = Path::new(out_dir).join("index.html");
                 if let Err(e) = ghi_trang(&p_out, &in_html_don(&path_s, &td.items, public_only)) {
