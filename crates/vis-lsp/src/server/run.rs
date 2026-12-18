@@ -319,6 +319,7 @@ pub fn run(args: &[String]) -> ExitCode {
                                     &uri,
                                     byte,
                                     host.root(),
+                                    mode_cua(&uri),
                                     &id
                                 ));
                             }

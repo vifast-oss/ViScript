@@ -454,3 +454,45 @@ fn workspace_symbol_query_khong_phan_biet_hoa_thuong_va_nhieu_tu() {
         "thiếu alpha: {body}"
     );
 }
+
+/// **ST-1328 (VD-967)** — `definition` trên đường dẫn module địa phương (`use ./lib`,
+/// `use ./lib: db`) trả `Location` tới tệp module (0:0); URL/không có tệp giữ fallback cũ.
+#[test]
+fn definition_tren_duong_dan_module_dia_phuong() {
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vis-lsp-defmod-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(d.join("lib")).expect("tmp");
+    std::fs::write(d.join("lib.vis"), "fn alpha():\n    print(1)\n").expect("lib.vis");
+    std::fs::write(d.join("lib/db.vis"), "fn beta():\n    print(2)\n").expect("lib/db.vis");
+
+    let main_uri = format!("file://{}/main.vis", d.display());
+    let text = "use ./lib\n\nfn main():\n    print(1)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init_root(&format!("file://{}", d.display()))),
+        khung(&did_open(&main_uri, text)),
+        khung(&definition(2, &main_uri, 0, 8))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains("lib.vis"), "thiếu đích lib.vis: {body}");
+    assert!(
+        body.contains(r#""start":{"line":0,"character":0}"#),
+        "vị trí module phải 0:0: {body}"
+    );
+
+    let text2 = "use ./lib: db\n\nfn main():\n    print(1)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init_root(&format!("file://{}", d.display()))),
+        khung(&did_open(&main_uri, text2)),
+        khung(&definition(2, &main_uri, 0, 12))
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains("lib/db.vis"), "thiếu đích lib/db.vis: {body}");
+}

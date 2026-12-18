@@ -392,8 +392,23 @@ pub fn tra_loi_definition(
     uri: &str,
     byte: usize,
     root: Option<&std::path::Path>,
+    mode: Mode,
     id: &Value,
 ) -> Vec<u8> {
+    // **ST-1328 (VD-967)**: con trỏ trên đường dẫn module địa phương trong `use`/`from`
+    // ⇒ nhảy tới tệp module (vị trí 0:0), dùng chung `document_link::lien_ket` (chỉ `file://`).
+    for (sp, target) in super::document_link::lien_ket(&kq.text, uri, mode) {
+        if target.starts_with("file://") && byte >= sp.start && byte <= sp.end {
+            let pos = m(vec![("line", Value::Int(0)), ("character", Value::Int(0))]);
+            return phan_hoi(
+                id,
+                Value::list(vec![m(vec![
+                    ("uri", s(&target)),
+                    ("range", m(vec![("start", pos.clone()), ("end", pos)])),
+                ])]),
+            );
+        }
+    }
     let (start, end) = super::goi_y::tu_tai(&kq.text, byte);
     if start == end {
         return phan_hoi(id, Value::none());
