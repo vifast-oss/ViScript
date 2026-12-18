@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use vis_core::limits::LSP_MAX_TEP_BYTES as TRAN_TEP;
 use vis_diag::Lang;
+use vis_hir::HItem;
 use vis_syntax::use_spec::visibility_cua_node;
 use vis_syntax::{lex, Kind, Mode, Node, NodeKind};
 
@@ -404,4 +405,48 @@ pub(super) fn hover_truong_literal(
         Lang::Ko => format!("`{owner}`의 필드"),
     };
     Some(format!("**{tu}**: {kieu}\n\n{mo_ta}"))
+}
+
+/// **ST-1358 (VD-997)** — hover biến thể enum có trường trong lời gọi dựng `Mau.Cap(...)`:
+/// code block `Mau.Cap(r: int, g: int, b: int)` + mô tả `biến thể của \`Mau\`` 5 ngôn ngữ.
+pub(super) fn hover_bien_the_enum(
+    kq: &KetQua,
+    start: usize,
+    tu: &str,
+    lang: Lang,
+) -> Option<String> {
+    let truoc = kq.text[..start].trim_end().strip_suffix('.')?.trim_end();
+    let i = truoc
+        .rfind(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .map(|i| i + 1)
+        .unwrap_or(0);
+    let recv = &truoc[i..];
+    if recv.is_empty() || kq.bien.iter().any(|(n, _)| n == recv) {
+        return None;
+    }
+    let v = kq.hir.items.iter().find_map(|it| match it {
+        HItem::Enum(e) if e.name == recv => e
+            .variants
+            .iter()
+            .find(|v| v.name == tu && !v.fields.is_empty()),
+        _ => None,
+    })?;
+    let fs: Vec<String> = v
+        .fields
+        .iter()
+        .map(|f| format!("{}: {}", f.name, kq.types.show(&f.ty)))
+        .collect();
+    let mo_ta = match lang {
+        Lang::Vi => format!("biến thể của `{recv}`"),
+        Lang::En => format!("variant of `{recv}`"),
+        Lang::Ja => format!("`{recv}` のバリアント"),
+        Lang::Zh => format!("`{recv}` 的变体"),
+        Lang::Ko => format!("`{recv}`의 변형"),
+    };
+    Some(format!(
+        "```vis\n{}.{}({})\n```\n\n{mo_ta}",
+        recv,
+        v.name,
+        fs.join(", ")
+    ))
 }

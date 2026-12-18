@@ -903,6 +903,9 @@ fn gia_tri_hover(kq: &KetQua, byte: usize, lang: Lang) -> Option<(Span, String)>
     } else if let Some(v) = hover_ns_thanh_vien(kq, start, tu, lang) {
         // **ST-1334 (VD-973)** — thành viên namespace đã `use` (`u.tinh`).
         v
+    } else if let Some(v) = super::nhap_goi_y::hover_bien_the_enum(kq, start, tu, lang) {
+        // **ST-1358 (VD-997)** — `Mau.Cap(`: chữ ký đầy đủ biến thể có trường.
+        v
     } else if let Some(v) = hover_truong(kq, &kq.text, start, tu, lang) {
         v
     } else if let Some(v) = super::nhap_goi_y::hover_truong_literal(kq, start, tu, lang) {

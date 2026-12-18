@@ -880,3 +880,24 @@ fn lsp_signature_help_bien_the_enum() {
     );
     assert!(body.contains(r#""activeParameter":1"#), "{body}");
 }
+
+/// **ST-1358 (VD-997)** — hover `Cap` trong `Mau.Cap(1, 2, 3)` hiện chữ ký đầy đủ trường
+/// `Mau.Cap(r: int, g: int, b: int)` + mô tả biến thể của `Mau` (5 ngôn ngữ theo locale).
+#[test]
+fn lsp_hover_bien_the_enum_co_truong() {
+    let text = "enum Mau:\n    Do\n    Cap(r: int, g: int, b: int)\n\nfn main():\n    let c = Mau.Cap(1, 2, 3)\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&hover(2, URI, 5, 17))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains("Mau.Cap(r: int, g: int, b: int)"),
+        "hover biến thể enum: {body}"
+    );
+    assert!(body.contains("biến thể của `Mau`"), "{body}");
+}
