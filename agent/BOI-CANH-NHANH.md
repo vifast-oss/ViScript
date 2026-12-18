@@ -125,7 +125,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-26` (`VD-975`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1336` LSP `foldingRange` khối điều khiển nhiều dòng DONE (`68d4f7438`), `folding` 3/3; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `91ac4f47f`: `gate --fast` PASS, `vis-diff 100k lech=0` (81.0s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `cc33e6800`; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-27` (`VD-976`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1337` `vis test --filter` không phân biệt hoa/thường + nhiều từ AND DONE (`ae98be732`), `vis_test_filter` 7/7; docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-27` (`VD-976`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1337` `vis test --filter` không phân biệt hoa/thường + nhiều từ AND DONE (`ae98be732`), `vis_test_filter` 7/7; docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `f40e821df`: `gate --fast` PASS, `vis-diff 100k lech=0` (83.7s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (845s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
