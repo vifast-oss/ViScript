@@ -95,7 +95,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-11` (`VD-960`, 2026-12-18/19→10:00 JST 2026-12-19)**: `ST-1319` `PathLike` cho `cmd` `proc.*` DONE (`585d1923d`), `ST-1320` LSP completion đường dẫn module trong `use`/`from` DONE (`8052522db`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `02f08c496`: `gate --fast` PASS, `vis-diff 100k lech=0` (87.9s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` 10/10 vòng PASS (843s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-12` (`VD-961`, 2026-12-18/19→10:00 JST 2026-12-19)**: `ST-1321` `vis doc --std --methods` xuất 85 phương thức lõi DONE (`9b9381caa`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-12` (`VD-961`, 2026-12-18/19→10:00 JST 2026-12-19)**: `ST-1321` `vis doc --std --methods` xuất 85 phương thức lõi DONE (`9b9381caa`); docs 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `56d970129`: `gate --fast` PASS, `vis-diff 100k lech=0` (82.4s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
