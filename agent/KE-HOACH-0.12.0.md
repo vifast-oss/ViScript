@@ -800,7 +800,7 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `lech=0` (`tong=100000`, `chay=94611`, 88.1s); `cargo clippy --workspace --all-targets -- -D warnings` PASS;
 `bin/vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`, search-index 151 tài liệu/2.271.319 B);
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1753 hàng QUEUE)/`gen_decisions_index --check` (983 mục)/
-`web-sync-check` PASS; soak xanh gần nhất 10/10 trên `c338170c4` (0.12-44). Chưa bump/tag/push/release `0.12.0`.
+`bin/vis-soak` **10/10 vòng PASS** (`852s`, log `/home/ps/vislogs/soak-v012-01246-20261219.log`); `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
 ## 5ar. Sóng bổ sung `0.12-46` (`VD-995`, giờ thấp điểm tới 10:00 JST 2026-12-19)
 
