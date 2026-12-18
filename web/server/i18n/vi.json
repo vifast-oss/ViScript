@@ -106,5 +106,19 @@
   "mgConfirmMission": "Đổi nhiệm vụ sẽ thay toàn bộ mã hiện tại bằng mã mẫu của nhiệm vụ mới. Tiếp tục?",
   "mgCanvasPlayer": "Mê cung %s×%s. Người chơi ở cột %s, hàng %s. Điểm %s.",
   "mgCanvasNoPlayer": "Mê cung %s×%s. Điểm %s.",
-  "mgStageHint": "Dùng phím mũi tên hoặc WASD để thêm bước đi vào mã."
+  "mgStageHint": "Dùng phím mũi tên hoặc WASD để thêm bước đi vào mã.",
+  "searchTitle": "Tìm kiếm tài liệu",
+  "searchIntro": "Tìm theo tiêu đề và nội dung trong toàn bộ tài liệu ViScript: hướng dẫn, đặc tả, thư viện chuẩn và các hướng dẫn thực hành.",
+  "searchLabel": "Từ khóa tìm kiếm",
+  "searchPlaceholder": "Ví dụ: đơn vị, spawn, JSON, sqlite…",
+  "searchSubmit": "Tìm kiếm",
+  "searchLoading": "Đang tải chỉ mục tìm kiếm…",
+  "searchPrompt": "Nhập từ khóa để tìm trong tài liệu ViScript.",
+  "searchResultCount": "%s kết quả cho “%s”",
+  "searchEmpty": "Không tìm thấy kết quả cho “%s”.",
+  "searchError": "Không tải được chỉ mục tìm kiếm. Hãy thử tải lại trang.",
+  "searchArchive": "Lưu trữ",
+  "searchFallback": "Bản gốc tiếng Việt",
+  "searchScope": "Đang tìm trong tài liệu của ngôn ngữ này (kèm bản gốc tiếng Việt khi chưa có bản dịch).",
+  "searchDocsUnit": "tài liệu"
 }

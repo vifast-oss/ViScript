@@ -22,7 +22,8 @@
         "commonErrors": "Lỗi thường gặp",
         "miniGame": "Trò chơi",
         "reference": "Tra cứu",
-        "docs": "Tài liệu"
+        "docs": "Tài liệu",
+        "search": "Tìm kiếm"
       },
       "githubUrl": "https://github.com/vifast-oss/ViScript",
       "countries": [
@@ -54,7 +55,8 @@
         "commonErrors": "Common errors",
         "miniGame": "Games",
         "reference": "Reference",
-        "docs": "Docs"
+        "docs": "Docs",
+        "search": "Search"
       },
       "githubUrl": "https://github.com/vifast-oss/ViScript/blob/main/README.en.md",
       "countries": [
@@ -92,7 +94,8 @@
         "commonErrors": "よくあるエラー",
         "miniGame": "ゲーム",
         "reference": "リファレンス",
-        "docs": "ドキュメント"
+        "docs": "ドキュメント",
+        "search": "検索"
       },
       "githubUrl": "https://github.com/vifast-oss/ViScript/blob/main/README.ja.md",
       "countries": [
@@ -124,7 +127,8 @@
         "commonErrors": "常见错误",
         "miniGame": "游戏",
         "reference": "参考",
-        "docs": "文档"
+        "docs": "文档",
+        "search": "搜索"
       },
       "githubUrl": "https://github.com/vifast-oss/ViScript/blob/main/README.zh.md",
       "countries": [
@@ -160,7 +164,8 @@
         "commonErrors": "자주 발생하는 오류",
         "miniGame": "게임",
         "reference": "참조",
-        "docs": "문서"
+        "docs": "문서",
+        "search": "검색"
       },
       "githubUrl": "https://github.com/vifast-oss/ViScript/blob/main/README.ko.md",
       "countries": [

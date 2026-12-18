@@ -106,5 +106,19 @@
   "mgConfirmMission": "更换任务后，当前全部代码将被新任务的示例代码替换。继续吗？",
   "mgCanvasPlayer": "迷宫 %s×%s。玩家位于第 %s 列、第 %s 行。得分 %s。",
   "mgCanvasNoPlayer": "迷宫 %s×%s。得分 %s。",
-  "mgStageHint": "使用方向键或 WASD 将步骤添加到代码中。"
+  "mgStageHint": "使用方向键或 WASD 将步骤添加到代码中。",
+  "searchTitle": "搜索文档",
+  "searchIntro": "按标题和内容搜索全部 ViScript 文档：指南、规范、标准库与实践教程。",
+  "searchLabel": "搜索关键词",
+  "searchPlaceholder": "例如：单位、spawn、JSON、sqlite…",
+  "searchSubmit": "搜索",
+  "searchLoading": "正在加载搜索索引…",
+  "searchPrompt": "输入关键词以搜索 ViScript 文档。",
+  "searchResultCount": "%s 条结果 — “%s”",
+  "searchEmpty": "没有找到与“%s”匹配的结果。",
+  "searchError": "无法加载搜索索引，请刷新页面重试。",
+  "searchArchive": "存档",
+  "searchFallback": "越南语原文",
+  "searchScope": "正在搜索当前语言的文档（未翻译内容包含越南语原文）。",
+  "searchDocsUnit": "条文档"
 }

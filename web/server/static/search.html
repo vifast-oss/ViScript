@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tìm kiếm tài liệu - ViScript trên web</title>
+<meta name="description" content="Tìm kiếm tài liệu ViScript theo tiêu đề và nội dung: hướng dẫn, đặc tả, thư viện chuẩn và các hướng dẫn thực hành, lọc theo ngôn ngữ trang.">
+<link rel="canonical" href="https://viscript.vifast.org/search">
+<link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/search">
+<link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/search">
+<link rel="alternate" hreflang="ja" href="https://viscript.vifast.org/ja/search">
+<link rel="alternate" hreflang="zh-Hans" href="https://viscript.vifast.org/zh/search">
+<link rel="alternate" hreflang="ko" href="https://viscript.vifast.org/ko/search">
+<link rel="alternate" hreflang="x-default" href="https://viscript.vifast.org/search">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ViScript">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:url" content="https://viscript.vifast.org/search">
+<meta property="og:title" content="Tìm kiếm tài liệu - ViScript">
+<meta property="og:description" content="Tìm kiếm nhanh toàn bộ tài liệu ViScript theo tiêu đề và nội dung, lọc theo ngôn ngữ trang và fallback tiếng Việt.">
+<meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ViScript - ngôn ngữ lập trình tiếng Việt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tìm kiếm tài liệu - ViScript">
+<meta name="twitter:description" content="Tìm kiếm nhanh toàn bộ tài liệu ViScript theo tiêu đề và nội dung, lọc theo ngôn ngữ trang và fallback tiếng Việt.">
+<meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'">
+<link rel="icon" href="./brand/viscript-icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="./brand/viscript-icon-192.png">
+<link rel="apple-touch-icon" href="./brand/viscript-icon-192.png">
+<link rel="manifest" href="./brand/site.webmanifest">
+<meta name="theme-color" content="#C0392B">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./search.css">
+<script src="./nav.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua điều hướng, tới nội dung</a>
+<nav class="mainnav" aria-label="Điều hướng chính">
+  <a class="brand" href="./" aria-label="ViScript, về trang chủ"><img class="brand-icon" src="./brand/viscript-icon.svg" alt="" width="32" height="32"><span><span class="red">Vi</span>Script</span></a>
+  <a href="./">Trang chủ</a>
+  <a href="./playground">Chạy code</a>
+  <a href="./docs">Tài liệu</a>
+  <a href="./search" aria-current="page">Tìm kiếm</a>
+  <a href="./guide/tour">Học từng bài</a>
+  <a href="./guide/getting-started">Bắt đầu nhanh</a>
+  <a href="./guide/common-errors">Lỗi thường gặp</a>
+  <a href="./guide/mini-game">Trò chơi</a>
+  <a href="./guide/reference">Tra cứu</a>
+<span class="lang-switch" aria-label="Ngôn ngữ"><a href="./search" hreflang="vi" aria-current="true">🇻🇳 VI</a><a href="./en/search" hreflang="en">🇬🇧 EN</a><a href="./ja/search" hreflang="ja">🇯🇵 JA</a><a href="./zh/search" hreflang="zh-Hans">🇨🇳 中文</a><a href="./ko/search" hreflang="ko">🇰🇷 한국어</a></span>
+<a class="ghost-btn" href="https://github.com/vifast-oss/ViScript" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+</nav>
+
+<main id="main" class="search-page" tabindex="-1">
+  <section class="search-hero" aria-labelledby="searchHeading">
+    <p class="search-kicker">Tài liệu ViScript</p>
+    <h1 id="searchHeading">Tìm kiếm tài liệu</h1>
+    <p class="search-intro">Tìm theo tiêu đề và nội dung trong toàn bộ tài liệu ViScript: hướng dẫn, đặc tả, thư viện chuẩn và các hướng dẫn thực hành.</p>
+    <form id="searchForm" class="search-form" role="search">
+      <label class="search-label" for="searchInput">Từ khóa tìm kiếm</label>
+      <div class="search-row">
+        <input id="searchInput" name="q" type="search" placeholder="Ví dụ: đơn vị, spawn, JSON, sqlite…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <button class="search-submit" type="submit">Tìm kiếm</button>
+      </div>
+    </form>
+    <p class="search-scope">Đang tìm trong tài liệu của ngôn ngữ này (kèm bản gốc tiếng Việt khi chưa có bản dịch).</p>
+  </section>
+  <p id="searchStatus" class="search-status" role="status" aria-live="polite">Đang tải chỉ mục tìm kiếm…</p>
+  <noscript><p class="search-noscript">Tìm kiếm cần JavaScript: hãy bật JavaScript rồi tải lại trang.</p></noscript>
+  <ol id="searchResults" class="search-results" aria-label="Kết quả tìm kiếm"></ol>
+</main>
+<script type="module" src="./search.js"></script>
+</body>
+</html>

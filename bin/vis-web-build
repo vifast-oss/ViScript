@@ -24,12 +24,15 @@
 #      web/server/static/content/examples/<id>.vis tồn tại, code bằng từng byte với tệp nguồn,
 #      use nằm trong allowlist thuần bộ nhớ, code ≤ 64 KiB, topic đúng enum, level 1..5,
 #      title/description không rỗng) rồi sinh dist/examples.json.
+#   6b. Sinh chỉ mục tìm kiếm tĩnh dist/search-index.json (ST-1298/VD-952) từ toàn bộ
+#      docs/**/*.md: source/lang/key/route/title/snippet/headings/body/archive, dùng đúng
+#      route web `/guide/...`, `/docs/...`, `/<lang>/docs/...`; archive được đánh dấu.
 #   7. Lắp web/dist/: toàn bộ web/server/static/ (HTML/CSS/JS, brand, vendor, guide, ngữ,
 #      templates, content, examples*.json) + wasm <sha8> + playground.json của dist
 #      (ghi thêm wasmUrl trỏ tới assets/vis-wasm-run-<sha8>.wasm) + languages.json
 #      (manifest ngôn ngữ từ web/server/i18n/languages.json).
-#   8. node --check mọi JS trong dist (app.js, worker.js, vendor/wasi-shim/*.js) qua bản
-#      chép tạm .mjs; thiếu node thì cảnh báo và bỏ qua chứ không dừng đóng gói.
+#   8. node --check mọi JS trong dist (app.js, worker.js, search.js, vendor/wasi-shim/*.js)
+#      qua bản chép tạm .mjs; thiếu node thì cảnh báo và bỏ qua chứ không dừng đóng gói.
 #   9. Cổng ngân sách: gzip -9 của wasm đích vượt 2 MiB thì dừng khác 0.
 #  10. Sinh SHA256SUMS phủ mọi tệp trong dist (đường dẫn tương đối, đã sắp xếp) — cuối cùng.
 set -euo pipefail
@@ -60,8 +63,9 @@ if [ "$MODE" = dry-run ]; then
   plan "SHA8=\$(sha256sum $WASM_SRC | cut -c1-8)  # đặt tên assets/vis-wasm-run-<sha8>.wasm"
   plan "# TODO strip name section: chưa chốt — xem chú thích đầu file, bước này bị bỏ qua"
   plan "python3: kiểm web/server/static/examples.json theo lessons-design §3.3 rồi sinh web/dist/examples.json từ web/server/static/content/examples/"
+  plan "python3: sinh web/dist/search-index.json từ toàn bộ docs/**/*.md (route web, 5 ngữ, fallback vi, đánh dấu archive)"
   plan "lắp web/dist/: toàn bộ web/server/static/ + wasm <sha8> + playground.json (ghi thêm wasmUrl) + languages.json"
-  plan "node --check (qua bản chép .mjs tạm): dist/app.js dist/worker.js dist/playground.js dist/mini-game.js dist/repl.js dist/highlight.js dist/vendor/wasi-shim/*.js"
+  plan "node --check (qua bản chép .mjs tạm): dist/app.js dist/worker.js dist/playground.js dist/mini-game.js dist/repl.js dist/highlight.js dist/search.js dist/vendor/wasi-shim/*.js"
   plan "cổng ngân sách: gzip -9 của wasm đích <= 2097152 B"
   plan "unset CARGO_TARGET_DIR  # artifact đích là đường canonical của workspace"
   plan "(cd web/dist && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS.tmp.\$\$ && mv SHA256SUMS.tmp.\$\$ SHA256SUMS && sha256sum -c SHA256SUMS)  # nguyên tử + tự verify"
@@ -277,6 +281,194 @@ pathlib.Path(out_path).write_text(
 print(f"# examples.json: {len(result)} bài, đã kiểm và sinh từ web/server/static/content/examples/")
 PY
 
+# Sinh chỉ mục tìm kiếm tĩnh dist/search-index.json từ nguồn duy nhất docs/**/*.md
+# (ST-1298/VD-952). Mỗi tài liệu một bản ghi theo ngôn ngữ nguồn; client lọc theo ngôn
+# ngữ trang + fallback `vi` bằng trường `key`, nên không nhân bản nội dung theo 5 ngữ.
+python3 - "$ROOT" "$DIST/search-index.json" <<'PY'
+import json, pathlib, re, sys
+
+root = pathlib.Path(sys.argv[1])
+out_path = pathlib.Path(sys.argv[2])
+docs_dir = root / "docs"
+manifest = json.loads((root / "web" / "server" / "i18n" / "languages.json").read_text(encoding="utf-8"))
+default = manifest.get("default", "vi")
+langs = [x["code"] for x in manifest.get("languages", [])
+         if isinstance(x, dict) and isinstance(x.get("code"), str) and x["code"]]
+if not docs_dir.is_dir():
+    raise SystemExit("search-index: thiếu thư mục docs/")
+if len(langs) == 0 or default not in langs:
+    raise SystemExit("search-index: manifest ngôn ngữ không hợp lệ")
+
+def clean_inline(s):
+    s = re.sub(r"<!--.*?-->", "", s)
+    s = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = s.replace("`", "")
+    s = re.sub(r"(\*\*|__)(.*?)\1", r"\2", s)
+    s = re.sub(r"(?<!\w)([*_])(?!\s)(.+?)(?<!\s)\1(?!\w)", r"\2", s)
+    s = s.replace("\\", "")
+    return re.sub(r"\s+", " ", s).strip()
+
+def md_to_text(text):
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    out = []
+    fence = None
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        stripped = line.lstrip()
+        if fence is None and (stripped.startswith("```") or stripped.startswith("~~~")):
+            fence = stripped[:3]
+            continue
+        if fence is not None:
+            if stripped.startswith(fence):
+                fence = None
+            elif stripped:
+                out.append(stripped)
+            continue
+        if not stripped:
+            continue
+        if stripped.startswith("#"):
+            out.append(clean_inline(re.sub(r"^#{1,6}\s*", "", stripped)))
+            continue
+        if stripped in ("---", "***", "___"):
+            continue
+        if re.fullmatch(r"\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?", stripped):
+            continue
+        s = stripped
+        s = re.sub(r"^>\s?", "", s)
+        s = re.sub(r"^[-*+]\s+", "", s)
+        s = re.sub(r"^\d+[.)]\s+", "", s)
+        s = s.replace("|", " ")
+        s = clean_inline(s)
+        if s:
+            out.append(s)
+    return re.sub(r"\s+", " ", " ".join(out)).strip()
+
+def parse_title_snippet(text):
+    title = ""
+    headings = []
+    fence = None
+    for raw in text.splitlines():
+        s = raw.strip()
+        if fence is None and (s.startswith("```") or s.startswith("~~~")):
+            fence = s[:3]
+            continue
+        if fence is not None:
+            if s.startswith(fence):
+                fence = None
+            continue
+        m = re.match(r"^(#{1,6})\s+(.*)$", s)
+        if m:
+            h = clean_inline(m.group(2))
+            if len(m.group(1)) == 1 and not title:
+                title = h
+            elif len(m.group(1)) > 1:
+                headings.append(h)
+    passed_h1 = False
+    fence = None
+    para = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        s = line.lstrip()
+        if fence is None and (s.startswith("```") or s.startswith("~~~")):
+            if para:
+                break
+            fence = s[:3]
+            continue
+        if fence is not None:
+            if s.startswith(fence):
+                fence = None
+            continue
+        if not line or line.startswith("<!--"):
+            if para:
+                break
+            continue
+        if re.match(r"^#\s+", s):
+            passed_h1 = True
+            continue
+        if not passed_h1:
+            continue
+        if re.match(r"^#{1,6}\s+", s) or line.startswith("|") or s in ("---", "***", "___"):
+            if para:
+                break
+            continue
+        if ".md)" in line and "·" in line:
+            continue
+        if re.match(r"^[-*+]\s+", s) or re.match(r"^\d+[.)]\s+", s):
+            if para:
+                break
+            continue
+        s = re.sub(r"^>\s?", "", s)
+        cleaned = clean_inline(s)
+        if cleaned:
+            para.append(cleaned)
+    snippet = re.sub(r"\s+", " ", " ".join(para)).strip()[:200]
+    return title, headings, snippet
+
+def route_for(rel):
+    key = rel[:-3] if rel.endswith(".md") else rel
+    parts = key.split("/")
+    if len(parts) >= 2 and parts[0] in langs:
+        file_lang = parts[0]
+        leaf = "/".join(parts[1:])
+    else:
+        file_lang = default
+        leaf = key
+    if leaf.startswith("guide/"):
+        slug = leaf[6:]
+        if not slug or "/" in slug:
+            return None, None, None
+        route = ("/guide/" + slug) if file_lang == default else ("/" + file_lang + "/guide/" + slug)
+    elif leaf == "README":
+        route = "/docs" if file_lang == default else ("/" + file_lang + "/docs")
+    else:
+        route = ("/docs/" + leaf) if file_lang == default else ("/" + file_lang + "/docs/" + leaf)
+    return file_lang, leaf, route
+
+docs = []
+seen_routes = set()
+for md in sorted(docs_dir.rglob("*.md")):
+    rel = md.relative_to(docs_dir).as_posix()
+    text = md.read_text(encoding="utf-8")
+    file_lang, leaf, route = route_for(rel)
+    if route is None:
+        raise SystemExit(f"search-index: không map được route cho docs/{rel}")
+    if route in seen_routes:
+        raise SystemExit(f"search-index: trùng route {route} cho docs/{rel}")
+    seen_routes.add(route)
+    title, headings, snippet = parse_title_snippet(text)
+    body = md_to_text(text)
+    if not title:
+        title = leaf.rsplit("/", 1)[-1].replace("-", " ").replace("_", " ").strip() or route
+    if not snippet:
+        snippet = body[:200]
+    docs.append({
+        "source": rel,
+        "lang": file_lang,
+        "key": leaf,
+        "route": route,
+        "title": title[:200],
+        "snippet": snippet,
+        "headings": headings[:80],
+        "body": body,
+        "archive": rel.startswith("archive/"),
+    })
+if len(docs) == 0:
+    raise SystemExit("search-index: không có tài liệu .md trong docs/")
+payload = {
+    "version": 1,
+    "default": default,
+    "languages": langs,
+    "count": len(docs),
+    "archiveCount": sum(1 for d in docs if d["archive"]),
+    "docs": docs,
+}
+out = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+out_path.write_text(out, encoding="utf-8")
+print(f"# search-index.json: {len(docs)} tài liệu ({payload['archiveCount']} archive đánh dấu), {len(langs)} ngôn ngữ, {len(out.encode('utf-8'))} B")
+PY
+
 # playground.json của dist: bản cấu hình của repo + wasmUrl do build ghi.
 python3 - "$ROOT/web/server/static/playground.json" "$DIST/playground.json" "assets/vis-wasm-run-$SHA8.wasm" <<'PY'
 import json, pathlib, sys
@@ -297,7 +489,7 @@ find "$DIST" -type f \( -name '*.json' -o -name '*.txt' \) -exec sh -c '
 
 # Kiểm cú pháp JS trong dist (node --check qua bản chép .mjs; thiếu node thì cảnh báo bỏ qua).
 if command -v node >/dev/null 2>&1; then
-  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/i18n.js" "$DIST/install-tabs.js" "$DIST/admin/timezone.js" "$DIST/guide/reference.js" "$DIST"/vendor/wasi-shim/*.js "$DIST"/en/*.js "$DIST"/ja/*.js; do
+  for f in "$DIST/app.js" "$DIST/worker.js" "$DIST/playground.js" "$DIST/mini-game.js" "$DIST/repl.js" "$DIST/highlight.js" "$DIST/nav.js" "$DIST/i18n.js" "$DIST/search.js" "$DIST/install-tabs.js" "$DIST/admin/timezone.js" "$DIST/guide/reference.js" "$DIST"/vendor/wasi-shim/*.js "$DIST"/en/*.js "$DIST"/ja/*.js; do
     [ -e "$f" ] || continue
     tmp="$(mktemp "${TMPDIR:-/tmp}/vis-web-check-XXXXXX.mjs")"
     cp "$f" "$tmp"

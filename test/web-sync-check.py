@@ -16,6 +16,9 @@ Cổng này kiểm:
 - mọi tài liệu `docs/**/*.md` có route web canonical (docs/guide) và liên kết .md
   nội bộ đều trỏ tới route render được; không có HTML tài liệu tĩnh trùng lặp;
 - HTML nội dung guide tĩnh đã bị xoá; template shell đủ placeholder;
+- tìm kiếm tài liệu (ST-1298): trang `/search` + `/<lang>/search` 5 ngữ, nav
+  `search` trong manifest/HTML, khóa i18n tìm kiếm đồng bộ, `search.js` an toàn XSS
+  (không innerHTML), `bin/vis-web-build` sinh `search-index.json` từ `docs/`;
 - liên kết nội bộ trong HTML tĩnh còn lại trỏ tới tệp có thật hoặc route động;
 - 5 trang tham chiếu khớp 100% tên + chữ ký `agent/API-STD.txt`.
 """
@@ -180,7 +183,7 @@ def main() -> int:
             if not m or not (REPO / m.group(1)).is_file():
                 problems.append(f"languages.json[{code}]: githubUrl không trỏ tới tệp có thật trong repo")
         nav = e.get("nav") if isinstance(e.get("nav"), dict) else {}
-        for key in ("home", "playground", "docs", "tour", "gettingStarted",
+        for key in ("home", "playground", "docs", "search", "tour", "gettingStarted",
                     "commonErrors", "miniGame", "reference"):
             if not str(nav.get(key, "")).strip():
                 problems.append(f"languages.json[{code}].nav: thiếu `{key}`")
@@ -316,6 +319,79 @@ def main() -> int:
         if 'class="lang-switch"' not in text:
             problems.append(f"static/{rel}: thiếu language switcher SSR trong HTML")
 
+    # 4c. Tìm kiếm tài liệu (ST-1298): trang 5 ngữ, nav theo manifest, i18n + JS an toàn.
+    search_keys = (
+        "searchTitle", "searchIntro", "searchLabel", "searchPlaceholder",
+        "searchSubmit", "searchLoading", "searchPrompt", "searchResultCount",
+        "searchEmpty", "searchError", "searchArchive", "searchFallback",
+        "searchScope", "searchDocsUnit",
+    )
+    search_tables: dict[str, dict[str, str]] = {}
+    for lang in langs:
+        p = REPO / f"web/server/i18n/{lang}.json"
+        if not p.is_file():
+            continue
+        table = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(table, dict):
+            problems.append(f"web/server/i18n/{lang}.json: phải là object")
+            continue
+        search_tables[lang] = table
+        for key in search_keys:
+            val = table.get(key)
+            if not isinstance(val, str) or not val.strip():
+                problems.append(f"web/server/i18n/{lang}.json: thiếu chuỗi `{key}`")
+    if default in search_tables:
+        for key in search_keys:
+            ref = str(search_tables[default].get(key, ""))
+            for lang, table in search_tables.items():
+                val = str(table.get(key, ""))
+                if val and val.count("%s") != ref.count("%s"):
+                    problems.append(
+                        f"web/server/i18n/{lang}.json: `{key}` có {val.count('%s')} %s khác {default} ({ref.count('%s')})"
+                    )
+    search_js_rel = "web/server/static/search.js"
+    search_js = REPO / search_js_rel
+    if not search_js.is_file():
+        problems.append(f"thiếu {search_js_rel}")
+    else:
+        js = search_js.read_text(encoding="utf-8")
+        for sink in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"):
+            if sink in js:
+                problems.append(f"{search_js_rel}: không dùng {sink} với dữ liệu chỉ mục (XSS)")
+        if "textContent" not in js:
+            problems.append(f"{search_js_rel}: thiếu render bằng textContent an toàn")
+        if "/search-index.json" not in js:
+            problems.append(f"{search_js_rel}: không tải /search-index.json")
+    build_txt = (REPO / "bin/vis-web-build").read_text(encoding="utf-8")
+    if "search-index.json" not in build_txt:
+        problems.append("bin/vis-web-build: chưa sinh search-index.json")
+    for lang in langs:
+        entry = manifest_by_code.get(lang, {})
+        label = str((entry.get("nav") or {}).get("search", ""))
+        search_html = STATIC / ("search.html" if lang == default else f"{lang}/search.html")
+        if not search_html.is_file():
+            problems.append(f"{search_html.relative_to(REPO)}: thiếu trang tìm kiếm tài liệu")
+        else:
+            text = search_html.read_text(encoding="utf-8")
+            for needle in ('id="searchForm"', 'id="searchInput"', 'id="searchStatus"',
+                           'id="searchResults"', "search.js", "search.css",
+                           'class="lang-switch"', f">{label}</a>"):
+                if needle not in text:
+                    problems.append(f"{search_html.relative_to(REPO)}: thiếu `{needle}`")
+            if "aria-current=\"page\"" not in text:
+                problems.append(f"{search_html.relative_to(REPO)}: thiếu aria-current cho mục Tìm kiếm")
+    for html in sorted(STATIC.rglob("*.html")):
+        rel = html.relative_to(STATIC)
+        if rel.parts and rel.parts[0] == "templates":
+            continue
+        lang = rel.parts[0] if len(rel.parts) > 1 and rel.parts[0] in manifest_by_code else default
+        label = str((manifest_by_code.get(lang, {}).get("nav") or {}).get("search", ""))
+        text = html.read_text(encoding="utf-8")
+        if not re.search(r'href="(?:\.\./|\./)*search"', text):
+            problems.append(f"static/{rel}: nav thiếu liên kết search")
+        if label and f">{label}</a>" not in text:
+            problems.append(f"static/{rel}: nav thiếu nhãn search `{label}`")
+
     # 5. Tour 23 bài khớp examples.json + examples-i18n.json
     ex = json.loads((STATIC / "examples.json").read_text(encoding="utf-8"))
     ex_ids = [e["id"] for e in ex]
@@ -431,6 +507,7 @@ def main() -> int:
         print(f"# web-sync: {len(problems)} vấn đề", file=sys.stderr)
         return 1
     print(f"# web-sync: {len(langs)} ngôn ngữ × {len(SLUGS)} guide Markdown động, {len(route_files)} tài liệu docs động, tour 23 bài, link/template đồng bộ")
+    print(f"# web-sync: tìm kiếm {len(langs)} ngữ × {len(search_keys)} khóa i18n, 5 trang /search, JS an toàn XSS, build sinh search-index.json")
     print(f"# web-sync: reference {len(langs)} ngữ khớp API-STD ({len(api)} hàm)")
     return 0
 

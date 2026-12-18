@@ -106,5 +106,19 @@
   "mgConfirmMission": "미션을 변경하면 현재 코드 전체가 새 미션의 샘플 코드로 바뀝니다. 계속할까요?",
   "mgCanvasPlayer": "미로 %s×%s. 플레이어는 %s열, %s행에 있습니다. 점수 %s.",
   "mgCanvasNoPlayer": "미로 %s×%s. 점수 %s.",
-  "mgStageHint": "방향키 또는 WASD로 코드에 단계를 추가하세요."
+  "mgStageHint": "방향키 또는 WASD로 코드에 단계를 추가하세요.",
+  "searchTitle": "문서 검색",
+  "searchIntro": "모든 ViScript 문서(가이드, 명세, 표준 라이브러리, 실습 안내)를 제목과 본문으로 검색합니다.",
+  "searchLabel": "검색어",
+  "searchPlaceholder": "예: 단위, spawn, JSON, sqlite…",
+  "searchSubmit": "검색",
+  "searchLoading": "검색 색인을 불러오는 중…",
+  "searchPrompt": "키워드를 입력하여 ViScript 문서를 검색하세요.",
+  "searchResultCount": "%s개 결과 — “%s”",
+  "searchEmpty": "“%s”에 대한 결과가 없습니다.",
+  "searchError": "검색 색인을 불러오지 못했습니다. 페이지를 새로고침해 주세요.",
+  "searchArchive": "아카이브",
+  "searchFallback": "베트남어 원문",
+  "searchScope": "현재 언어의 문서를 검색합니다(번역되지 않은 문서는 베트남어 원문 포함).",
+  "searchDocsUnit": "개 문서"
 }

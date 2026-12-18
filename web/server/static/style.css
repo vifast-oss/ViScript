@@ -89,6 +89,15 @@ a:hover { color: var(--accent); }
   .mainnav .brand { margin-right: auto; }
   .mainnav a.ghost-btn { margin-left: 0; }
 }
+/* Desktop hẹp 1201–1500px: nav có thêm mục Tìm kiếm nên thu gọn khoảng cách và
+   bộ chọn ngôn ngữ để nút GitHub không rớt xuống dòng thứ hai. */
+@media (min-width: 1201px) and (max-width: 1500px) {
+  .mainnav { gap: 0.9rem; padding-inline: 1rem; }
+  .mainnav a { font-size: 0.9rem; }
+  .mainnav .brand { font-size: 1.2rem; }
+  .mainnav a.ghost-btn { padding: 0.4rem 0.8rem; }
+  .lang-picker select { max-width: 9.5rem; }
+}
 
 main { max-width: 76rem; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
 

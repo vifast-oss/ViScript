@@ -93,6 +93,9 @@ fn la_trang_chu(p: str) -> bool:
 fn la_trang_tour(p: str) -> bool:
     p.ends_with("/guide/tour") or p.ends_with("/guide/tour.html")
 
+fn la_trang_tim_kiem(p: str) -> bool:
+    p == "/search" or p == "/search.html" or p.ends_with("/search") or p.ends_with("/search.html")
+
 # Chèn code vào placeholder rỗng. Chỉ thay đúng chuỗi placeholder để không đụng
 # widget đã có template riêng (embed fence / hero trang chủ).
 fn chen_code(html: str, lang: str, ma: map[str, str], ids: list[str]) -> str:
@@ -146,6 +149,19 @@ fn jsonld_guide(url: str, lang: str) -> str:
     t = str.replace(t, "__URL__", url)
     str.replace(t, "__LANG__", lang)
 
+fn jsonld_tim_kiem(url: str, lang: str) -> str:
+    let ten = match lang:
+        "en": "Search ViScript documentation"
+        "ja": "ViScript ドキュメント検索"
+        "zh": "搜索 ViScript 文档"
+        "ko": "ViScript 문서 검색"
+        _: "Tìm kiếm tài liệu ViScript"
+    var t = r"""{"@context":"https://schema.org","@type":"WebPage","name":"__TEN__","url":"__URL__","inLanguage":"__LANG__","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"__TEMPLATE__"},"query-input":"required name=search_term_string"}}"""
+    t = str.replace(t, "__TEN__", ten)
+    t = str.replace(t, "__URL__", url)
+    t = str.replace(t, "__TEMPLATE__", url + r"?q={search_term_string}")
+    str.replace(t, "__LANG__", lang)
+
 fn chen_jsonld(html: str, p: str, lang: str) -> str:
     if html.contains("application/ld+json") or not html.contains("</head>"):
         return html
@@ -154,6 +170,8 @@ fn chen_jsonld(html: str, p: str, lang: str) -> str:
         jsonld_chu(url, lang)
     elif la_trang_tour(p):
         jsonld_tour(url, lang)
+    elif la_trang_tim_kiem(p):
+        jsonld_tim_kiem(url, lang)
     else:
         jsonld_guide(url, lang)
     str.replace(html, "</head>", "<script type=\"application/ld+json\">" + block + "</script></head>")
@@ -251,6 +269,11 @@ fn the_nav(meta: map[str, str], lang: str, mac_dinh: str, static_dir: str, langs
     else:
         ""
     out = out + "<a href=\"" + url_tai_lieu(lang, mac_dinh, "") + "\"" + docs_hien + ">" + str.escape_html(gia_tri(labs, lang, "nav.docs")) + "</a>"
+    let search_hien = if active == "search":
+        " aria-current=\"page\""
+    else:
+        ""
+    out = out + "<a href=\"" + url_tinh(static_dir, lang, mac_dinh, "/search") + "\"" + search_hien + ">" + str.escape_html(gia_tri(labs, lang, "nav.search")) + "</a>"
     for muc in ["tour", "getting-started", "common-errors"]:
         let nhan_khoa = match muc:
             "tour": "nav.tour"
@@ -420,3 +443,11 @@ pub fn render_sitemap(static_dir: str, docs_dir: str, langs: list[str], mac_dinh
                 Ok(str.replace(goc, "</urlset>", them + "</urlset>"))
         Err(e):
             Ok(goc)
+
+test fn nhan_dien_trang_tim_kiem():
+    assert la_trang_tim_kiem("/search")
+    assert la_trang_tim_kiem("/search.html")
+    assert la_trang_tim_kiem("/en/search")
+    assert la_trang_tim_kiem("/ja/search.html")
+    assert not la_trang_tim_kiem("/docs/SPEC")
+    assert not la_trang_tim_kiem("/guide/tour")

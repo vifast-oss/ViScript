@@ -106,5 +106,19 @@
   "mgConfirmMission": "ミッションを変更すると、現在のコード全体が新しいミッションのサンプルコードに置き換わります。続行しますか？",
   "mgCanvasPlayer": "迷路 %s×%s。プレイヤーは %s 列目、%s 行目にいます。スコア %s。",
   "mgCanvasNoPlayer": "迷路 %s×%s。スコア %s。",
-  "mgStageHint": "矢印キーまたはWASDでコードにステップを追加します。"
+  "mgStageHint": "矢印キーまたはWASDでコードにステップを追加します。",
+  "searchTitle": "ドキュメント検索",
+  "searchIntro": "ViScript のすべてのドキュメント（ガイド、仕様、標準ライブラリ、実践チュートリアル）をタイトルと本文から検索します。",
+  "searchLabel": "検索キーワード",
+  "searchPlaceholder": "例: 単位、spawn、JSON、sqlite…",
+  "searchSubmit": "検索",
+  "searchLoading": "検索インデックスを読み込み中…",
+  "searchPrompt": "キーワードを入力して ViScript のドキュメントを検索してください。",
+  "searchResultCount": "%s 件の結果 — 「%s」",
+  "searchEmpty": "「%s」に一致する結果はありません。",
+  "searchError": "検索インデックスを読み込めませんでした。ページを再読み込みしてください。",
+  "searchArchive": "アーカイブ",
+  "searchFallback": "ベトナム語原文",
+  "searchScope": "この言語のドキュメントを検索します（未翻訳のものはベトナム語原文を含みます）。",
+  "searchDocsUnit": "件のドキュメント"
 }

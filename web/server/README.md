@@ -60,6 +60,18 @@ không có bản dịch thay vì link 404. `/sitemap.xml` sinh động: giữ UR
 canonical của mọi tài liệu docs (trừ `archive/` và guide đã có). Nav 5 ngữ có mục `Tài liệu`/`Docs`
 trên cả trang tĩnh lẫn SSR. `DOCS_DIR` (mặc định `./docs`) là nguồn duy nhất.
 
+**Tìm kiếm tài liệu trên website (`ST-1298`, `VD-952`)**: `bin/vis-web-build` sinh tĩnh
+`dist/search-index.json` từ toàn bộ `docs/**/*.md` (151 tệp, trường `source/lang/key/route/title/snippet/headings/body/archive`)
+theo đúng route web `/guide/...`, `/docs/...`, `/<lang>/docs/...`; tài liệu `archive/` được đánh dấu
+`archive: true`. Trang `/search` + 5 ngữ `/en/search`, `/ja/search`, `/zh/search`, `/ko/search` là
+HTML layout/ứng dụng tĩnh (không sinh HTML nội dung docs tĩnh), tải chỉ mục bằng `static/search.js`:
+tìm client-side theo tiêu đề + nội dung (không phân biệt hoa/thường, bỏ dấu tiếng Việt), lọc theo
+ngôn ngữ trang và fallback `vi` (badge "Bản gốc tiếng Việt"), link tới route đúng ngữ/fallback;
+mọi dữ liệu render qua `textContent`/`createElement` (không `innerHTML`, an toàn XSS). Không có API
+máy chủ mới, không thêm dependency Cargo/JS. Nav 5 ngữ có mục `Tìm kiếm/Search` (`nav.search` trong
+manifest), sitemap có 5 URL `/search`, SSR chèn JSON-LD `WebPage` + `SearchAction` cho `/search`.
+Nhãn/placeholder/trạng thái 5 ngữ nằm trong `web/server/i18n/<lang>.json` (122 khóa/ngữ).
+
 **Thêm ngôn ngữ tài liệu**: thêm `docs/<lang>/guide/*.md`, `web/server/i18n/<lang>.json` (cùng tập
 khóa) và một mục trong `web/server/i18n/languages.json` (mã, locale, `githubUrl`, `countries`,
 nhãn điều hướng + nhãn menu). Build đọc manifest để sinh `dist/languages.json` +
@@ -70,7 +82,7 @@ phía client (đã bỏ `lang-detect.js`; redirect ngôn ngữ do server dùng c
 Nút GitHub trên trang `/`, `/en/`, `/ja/`, `/zh/`, `/ko/` trỏ lần lượt repo gốc hoặc
 `README.en|ja|zh|ko.md` theo `githubUrl` trong manifest.
 
-**i18n server-side**: nguồn chuỗi là `web/server/i18n/<lang>.json` (108 khóa/ngữ).
+**i18n server-side**: nguồn chuỗi là `web/server/i18n/<lang>.json` (122 khóa/ngữ).
 `vis-web-build` sinh `dist/i18n.json` và nhúng **đúng bảng của trang** vào
 `<script type="application/json" id="vis-i18n">` trong `<head>`; `lib/ssr.vis` chèn
 tương tự nếu template chưa có. `web/server/static/i18n.js` chỉ đọc bảng do server chọn.

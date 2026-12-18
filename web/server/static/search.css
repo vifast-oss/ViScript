@@ -1,0 +1,153 @@
+/* search.css - trang /search (ST-1298/VD-952): layout tìm kiếm tài liệu tối giản,
+   dùng chung token màu/chữ của style.css; responsive từ 1 cột mobile tới danh sách rộng. */
+
+.search-page { max-width: 56rem; }
+.search-hero {
+  background:
+    radial-gradient(760px 260px at 100% 0%, rgba(245, 163, 0, 0.12), transparent 65%),
+    var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(1.1rem, 2.8vw, 1.8rem);
+  box-shadow: 0 18px 42px -32px rgba(59, 42, 34, 0.5);
+  margin-bottom: 1rem;
+}
+.search-kicker {
+  margin: 0 0 0.35rem;
+  color: var(--accent-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.search-hero h1 { margin: 0 0 0.45rem; }
+.search-intro { margin: 0 0 1rem; color: var(--ink-soft); max-width: 46rem; }
+.search-form { margin: 0; }
+.search-label {
+  display: block;
+  margin: 0 0 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.search-row { display: flex; gap: 0.55rem; align-items: stretch; }
+.search-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #9a6a44;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.search-row input::placeholder { color: var(--muted); }
+.search-row input:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+.search-submit {
+  flex: none;
+  min-height: 48px;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.search-submit:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+.search-submit:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.search-scope { margin: 0.65rem 0 0; color: var(--muted); font-size: 0.84rem; }
+
+.search-status {
+  min-height: 1.5em;
+  margin: 0.85rem 0;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.search-noscript {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  padding: 0.7rem 0.85rem;
+  color: var(--ink-soft);
+}
+
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+.search-result {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 12px 28px -26px rgba(59, 42, 34, 0.5);
+  min-width: 0;
+}
+.search-result:hover { border-color: rgba(192, 57, 43, 0.35); }
+.search-result.is-archive { opacity: 0.88; }
+.search-result-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.45rem;
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.search-result-route {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.search-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  padding: 1px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.search-badge--fallback {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+.search-result-title {
+  margin: 0.1rem 0 0.3rem;
+  font-size: 1.08rem;
+  line-height: 1.38;
+}
+.search-result-title a { color: var(--ink); text-decoration: none; }
+.search-result-title a:hover { color: var(--accent); text-decoration: underline; }
+.search-result-snippet {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.search-result-snippet mark {
+  background: #ffe08a;
+  color: var(--ink);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+@media (max-width: 560px) {
+  .search-row { flex-direction: column; }
+  .search-submit { width: 100%; }
+  .search-result { padding: 0.75rem 0.85rem; }
+}
+html[lang="ja"] .search-result-title { line-height: 1.5; }

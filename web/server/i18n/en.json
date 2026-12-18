@@ -106,5 +106,19 @@
   "mgConfirmMission": "Changing the mission will replace all current code with the new mission's sample code. Continue?",
   "mgCanvasPlayer": "Maze %s×%s. The player is at column %s, row %s. Score %s.",
   "mgCanvasNoPlayer": "Maze %s×%s. Score %s.",
-  "mgStageHint": "Use the arrow keys or WASD to add steps to the code."
+  "mgStageHint": "Use the arrow keys or WASD to add steps to the code.",
+  "searchTitle": "Search documentation",
+  "searchIntro": "Search titles and content across all ViScript documentation: guides, specification, standard library and practical how-tos.",
+  "searchLabel": "Search keywords",
+  "searchPlaceholder": "e.g. units, spawn, JSON, sqlite…",
+  "searchSubmit": "Search",
+  "searchLoading": "Loading search index…",
+  "searchPrompt": "Enter keywords to search the ViScript documentation.",
+  "searchResultCount": "%s results for “%s”",
+  "searchEmpty": "No results for “%s”.",
+  "searchError": "Could not load the search index. Please reload the page.",
+  "searchArchive": "Archive",
+  "searchFallback": "Vietnamese original",
+  "searchScope": "Searching documentation in this language (including the Vietnamese original where untranslated).",
+  "searchDocsUnit": "documents"
 }

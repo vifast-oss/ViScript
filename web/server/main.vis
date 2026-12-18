@@ -230,7 +230,10 @@ fn main():
                 let can_chuyen = lang != mac_dinh_ssr and cookie_gia_tri(hdr(hs, "cookie"), "vis-lang") == ""
                 let khac_prefix = not p.starts_with("/" + lang + "/")
                 if can_chuyen and khac_prefix and (co_the_chuyen_ngon_ngu(static_dir, lang, p) or co_huong_dan_lang(docs_dir, lang, p, langs_ssr, mac_dinh_ssr) or co_tai_lieu_lang(docs_dir, lang, p, langs_ssr, mac_dinh_ssr)):
-                    dap = http.resp(302, {"Location": duong_dich_ngu(lang, p, langs_ssr, mac_dinh_ssr)}, "")
+                    var dich_ngu = duong_dich_ngu(lang, p, langs_ssr, mac_dinh_ssr)
+                    if q.len() > 0:
+                        dich_ngu = dich_ngu + "?" + url.build_query(q)
+                    dap = http.resp(302, {"Location": dich_ngu}, "")
                 else:
                     dap = phuc_vu_tinh(p)
         else:
