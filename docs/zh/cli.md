@@ -144,6 +144,7 @@ vis test --timeout 2000          # 每个用例 ≤ 2000 ms
 - `vis test` **不接受** `--` 或程序参数；它执行测试，而非运行 `main`。
 - Fixture 由 `<名称>.vis` + `.out` 组成，按字节比较 stdout（忽略 `.out` 首行 SPDX）；`.err` 要求以正确代码失败（`VS05xx` ⇒ 退出码 101，其余为 2）。
 - `--timeout <ms>` 同时适用于 `test fn` 与 fixture。
+- `--filter <关键字>` 按 `test fn` 名称或显示路径筛选（不区分大小写；以空格分隔的多个词按 AND，每个词须匹配名称或路径）。
 - `--interp` 选择 HIR 解释器引擎（VM 为默认；`--vm` 已移除）；`--strict-caps`/`--no-strict-caps` 的语义与 `vis run` 一致。
 - `--json-out <文件>` 写入 **JSON**（而非 TAP）；若同时指定 `--json`，stdout 亦为 JSON。
 

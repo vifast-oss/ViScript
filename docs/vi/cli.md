@@ -170,6 +170,8 @@ vis test --timeout 2000          # mỗi ca ≤ 2000 ms
 - Fixture `<tên>.vis` + `.out` so byte stdout (bỏ dòng SPDX đầu của `.out`);
   `.err` yêu cầu đỏ đúng mã (`VS05xx` ⇒ exit 101, còn lại 2).
 - `--timeout <ms>` áp cho cả `test fn` và fixture.
+- `--filter <từ khoá>` lọc theo tên `test fn` hoặc đường dẫn hiển thị: không phân biệt hoa/thường;
+  nhiều từ cách nhau bởi khoảng trắng là AND (mỗi từ khớp tên hoặc đường dẫn).
 - `--interp` chọn engine thông dịch HIR (VM là mặc định; `--vm` đã gỡ); `--strict-caps`/`--no-strict-caps` như `vis run`.
 - `--json-out <tệp>` ghi **JSON** (không phải TAP); thêm `--json` để stdout cũng là JSON.
 

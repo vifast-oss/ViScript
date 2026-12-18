@@ -120,6 +120,8 @@
   đúng ranh giới ba mức tầm nhìn.
 - `vis bench --filter <từ khoá>`: lọc tên bench/đường dẫn không phân biệt hoa/thường; nhiều từ khoảng
   trắng là AND (`ST-1332`).
+- `vis test --filter <từ khoá>`: lọc tên `test fn`/đường dẫn hiển thị không phân biệt hoa/thường; nhiều
+  từ khoảng trắng là AND (`ST-1337`; trước đây phân biệt hoa/thường và một chuỗi con).
 - `vis doc --public-only` ẩn hoàn toàn `pub(pkg)` (kể cả cách viết có khoảng trắng `pub (pkg)`) và
   `pub(pkg) use/from`.
 - `vis lsp` hỗ trợ Module v2.1, lọc `pub(pkg)` theo owner gói, giải `pkg/<alias>/…` theo cổng `entry`,

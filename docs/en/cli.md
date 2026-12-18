@@ -161,6 +161,7 @@ vis test --timeout 2000           # each case must finish within 2000 ms
 - `vis test` does **not** accept `--` or program arguments; it executes tests, not `main`.
 - Fixture pairs `<name>.vis` + `.out` compare stdout byte-for-byte (the leading SPDX line in `.out` is ignored). A `.err` file requires failure with the expected code (`VS05xx` => exit `101`, otherwise `2`).
 - `--timeout <ms>` applies to both `test fn` cases and fixtures.
+- `--filter <keyword>` filters by test fn name or display path: case-insensitive; whitespace-separated words are ANDed (each word matches the name or path).
 - `--interp` selects the HIR interpreter engine (the VM is the default; `--vm` has been removed). `--strict-caps` / `--no-strict-caps` behave as in `vis run`.
 - `--json-out <file>` writes **JSON** (not TAP). Add `--json` if stdout should also be JSON.
 

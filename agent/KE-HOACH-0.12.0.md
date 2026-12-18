@@ -521,3 +521,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-26`; soak xanh gần nhất 10/10 trên `cc33e6800`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5y. Sóng bổ sung `0.12-27` (`VD-976`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1337` | `vis test --filter` CI + nhiều từ AND | **DONE `ae98be732`**: `loc_terms` AND trên tên/đường; test `loc_nhieu_tu_and_khop_ten_hoac_duong` PASS; docs 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

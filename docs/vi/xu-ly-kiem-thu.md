@@ -90,12 +90,12 @@ duan/
 vis test                  # chạy các ca mặc định (VM), xuất TAP 13
 vis test --interp         # chạy bằng bộ thông dịch HIR để đối chiếu
 vis test --list           # liệt kê các ca sẽ chạy, không thực thi
-vis test --filter cong    # chỉ chạy ca có tên test/đường dẫn chứa chuỗi con
+vis test --filter cong    # chọn ca theo tên test/đường dẫn (không phân biệt hoa/thường, nhiều từ AND)
 vis test --fail-fast      # dừng sau ca thất bại đầu tiên
 vis test --timeout 5000   # giới hạn thời gian mỗi ca (mili giây)
 ```
 
-Các tham số chọn lọc được áp dụng trước khi thực thi, do đó ca bị loại không phát sinh tác dụng phụ. Chuỗi lọc được so khớp theo phân biệt hoa/thường.
+Các tham số chọn lọc được áp dụng trước khi thực thi, do đó ca bị loại không phát sinh tác dụng phụ. `--filter` so khớp không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND, mỗi từ khớp tên `test fn` hoặc đường dẫn hiển thị.
 
 ### 3. Đọc kết quả
 

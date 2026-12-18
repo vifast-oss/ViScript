@@ -13586,3 +13586,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_folding_range_khoi_dieu_khien` + nhóm `folding` 3/3 PASS; cổng cuối chạy sau `[ST-00]`.
 
+### VD-976 — Sóng bổ sung `0.12-27`: `vis test --filter` không phân biệt hoa/thường + nhiều từ AND (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-975`.
+- **Quyết định**: thêm `ST-1337` — `vis test --filter` lọc không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND, mỗi từ khớp **tên `test fn` hoặc đường dẫn hiển thị** (không bắt từng trường khớp cả cụm); chuỗi rỗng/toàn khoảng trắng hoặc không khớp vẫn `1..0`, exit 0; cập nhật docs CLI 5 ngữ/blu-xử lý kiểm thử/SPEC/COMPATIBILITY (ghi rõ thay đổi hành vi cũ phân biệt hoa/thường).
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: `vis_test_filter` 7 ca (gồm `loc_nhieu_tu_and_khop_ten_hoac_duong`) PASS; cổng cuối chạy sau `[ST-00]`.
+
