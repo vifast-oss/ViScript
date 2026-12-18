@@ -289,8 +289,9 @@ std/method/builtin (`panic`) mà không cần rời phiên.
 phương thức lõi `METHODS` (kể cả `*.` cho `show` phổ quát), trường bản ghi và phương thức `impl`/trait
 trong phiên; khử trùng theo nhãn đầy đủ, sắp theo byte; receiver lạ báo lỗi như cũ.
 **Tab** (TTY) hoàn thành lệnh `:` (`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), path
-cho `:load`, đối số `:doc` (tên std/builtin/method và khai báo/phương thức trong phiên, kể cả sau
-dấu chấm như `str.upp`/`Diem.to`), trường record/enum/biến từ ngữ cảnh kiểu và tên phiên; nhiều ứng
+cho `:load`, đối số `:doc` (tên std/builtin/method và khai báo/phương thức/trường/biến thể trong phiên,
+kể cả sau dấu chấm như `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`), trường record/enum/biến từ ngữ cảnh kiểu
+và tên phiên; nhiều ứng
 viên in listing ngắn ra stderr (không lẫn stdout), Tab ở vị trí thụt lề vẫn chèn 4 khoảng trắng.
 Chẩn đoán kiểu ngay trong REPL có thể in `0:0` thay vì dòng/cột như `vis check`.
 

@@ -13544,3 +13544,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `st1330_doc_truong_va_bien_the_enum` PASS, `repl::pty_tests` 11/11; cổng cuối chạy sau `[ST-00]`.
 
+### VD-970 — Sóng bổ sung `0.12-21`: REPL Tab `:doc` hoàn thành trường bản ghi/biến thể enum (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-969`.
+- **Quyết định**: thêm `ST-1331` — `lay_ten_doc_phien` thêm `Type.field` cho từng trường `HItem::Rec` và `Enum.Variant` cho từng biến thể `HItem::Enum`, nên Tab sau `:doc` hoàn thành/liệt kê được các thành viên này (cùng cơ chế khử trùng + trần 256 hiện có); giữ hoàn thành `Type.method` và std/builtin/method; cập nhật docs CLI 5 ngữ/SPEC/COMPATIBILITY.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `st1331_tab_doc_truong_va_bien_the_enum` PASS, `repl::completion_tests` 3/3; cổng cuối chạy sau `[ST-00]`.
+

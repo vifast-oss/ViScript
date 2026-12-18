@@ -115,7 +115,7 @@
 - `vis run -e '<mã>'` chạy mã nguồn inline (không dùng cache bytecode).
 - Tự định tuyến `vis <tệp.vis|.vish|.visb> [-- args…]` tương đương `vis run <tệp> [-- args…]`.
 - Dòng đầu `#!...` trong script mode là chú thích `#` (shebang được bỏ qua).
-- `vis repl` giữ engine interp; `:doc <receiver>.` liệt kê thành viên std/method/phiên (`ST-1327`); `:doc Type.field`/`:doc Enum.Variant` tra trường/biến thể trong phiên (`ST-1330`).
+- `vis repl` giữ engine interp; `:doc <receiver>.` liệt kê thành viên std/method/phiên (`ST-1327`); `:doc Type.field`/`:doc Enum.Variant` tra trường/biến thể trong phiên (`ST-1330`), và Tab hoàn thành chúng sau `:doc` (`ST-1331`).
 - `vis fmt` chuẩn hoá `pub ( pkg )` → `pub(pkg)`; `--normalize-use` gom/sắp/khử trùng `use`/`from` giữ
   đúng ranh giới ba mức tầm nhìn.
 - `vis doc --public-only` ẩn hoàn toàn `pub(pkg)` (kể cả cách viết có khoảng trắng `pub (pkg)`) và

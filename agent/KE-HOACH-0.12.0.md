@@ -431,3 +431,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-20`; soak xanh gần nhất 10/10 trên `2bd5a9b0d`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5s. Sóng bổ sung `0.12-21` (`VD-970`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1331` | Tab `:doc` hoàn thành `Type.field`/`Enum.Variant` | **DONE `0b317cb6b`**: thêm trường/biến thể vào `lay_ten_doc_phien`; test `st1331_tab_doc_truong_va_bien_the_enum` PASS, `completion_tests` 3/3; docs 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
