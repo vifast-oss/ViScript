@@ -704,3 +704,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `bin/vis-soak` **10/10 vòng PASS** (`846s`, log `/home/ps/vislogs/soak-v012-01238-20261219.log`); `web-sync-check` PASS.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5ak. Sóng bổ sung `0.12-39` (`VD-988`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1349` | LSP hover/signatureHelp cho `extern cmd` đủ `--tên`/`...rest: T` | **DONE**: `chu_ky_extern` + signatureHelp; test `lsp_hover_va_signature_extern_cmd` PASS, `lsp_hover` 42/42, `lsp_signature` 5/5; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

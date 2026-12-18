@@ -13670,3 +13670,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_completion_bien_the_enum` PASS; cổng cuối chạy sau `[ST-00]`.
 
+### VD-988 — Sóng bổ sung `0.12-39`: LSP hover/signatureHelp cho `extern cmd` đủ tham số `--tên`/`...rest` (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-987`.
+- **Quyết định**: thêm `ST-1349` — `goi_y_item(HItem::Extern)` trả detail/chữ ký `extern cmd tên(tham-số)` qua `chu_ky_extern`, giữ `--` cho tham số có tên và `...` cho variadic (bỏ lớp `list[T]` của HIR để hiện đúng `T` như nguồn); hover item dùng detail này; `signatureHelp` nhận `extern cmd ` ở item/phương thức và tách nguồn; không đổi protocol.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_hover_va_signature_extern_cmd` PASS; `lsp_hover` 42/42; `lsp_signature` 5/5; cổng cuối chạy sau `[ST-00]`.
+
