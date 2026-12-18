@@ -124,7 +124,8 @@
   semantic token `pkg`, `textDocument/documentLink` cho module địa phương trong `use`/`from` (`ST-1307`),
   `textDocument/semanticTokens/range` (`ST-1310`), `codeAction` `source.organizeImports` (`ST-1311`),
   `documentLink` URL trong chú thích/chuỗi (`ST-1314`), `signatureHelp` cho phương thức `impl`/trait
-  (`ST-1313`), completion đường dẫn module trong `use`/`from` (`std/` và tương đối, `ST-1320`);
+  (`ST-1313`), completion đường dẫn module trong `use`/`from` (`std/` và tương đối, `ST-1320`),
+  `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`);
   bộ ngữ pháp VS Code nhận `pub(pkg)` và từ chối `pub(test)`.
 - `vis completion <bash|zsh|fish|powershell>` (`ST-1244`): PowerShell dùng
   `Register-ArgumentCompleter -Native -CommandName vis`.
@@ -133,7 +134,8 @@
   `--search` lọc theo tên đầy đủ/chữ ký, không phân biệt hoa/thường, kết hợp được `--module`
   (`ST-1308`); nhiều từ cách nhau bởi khoảng trắng là AND (`ST-1317`). `vis explain --search` cũng
   AND nhiều từ (`ST-1316`) và tìm cả `cause`/`fix` của `--long` (`ST-1318`). `--methods` xuất 85
-  phương thức lõi từ `builtin_method::METHODS` (`ST-1321`).
+  phương thức lõi từ `builtin_method::METHODS` (`ST-1321`); với `--methods`, `--module <receiver>`
+  lọc một nhóm receiver không phân biệt hoa/thường (`*` là `show` phổ quát, `ST-1322`).
 
 ## 4. Thay đổi phá vỡ tương thích trong `v0.7.0` (0-legacy)
 

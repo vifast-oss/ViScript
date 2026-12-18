@@ -258,8 +258,9 @@ rỗng/null như bảng.
   mục con (`db`) và `target` là `lib/db.vis`/`.vish`; hậu tố `as` không nằm trong `range`. Mọi `range`
   phủ đúng token/vùng URL (0-based UTF-16, tab = 1), `target` là URI tuyệt đối hoặc URL, giữ thứ tự
   nguồn, tối đa **200** liên kết; không hỗ trợ `documentLink/resolve` (`resolveProvider: false`).
-- **`workspace/symbol`**: `params.query` (chuỗi, mặc định `""`) lọc theo `ten.contains(query)` (phân
-  biệt hoa/thường); trả `SymbolInformation[]` dạng `{name, kind, location: {uri, range}}` cho các
+- **`workspace/symbol`**: `params.query` (chuỗi, mặc định `""`) lọc không phân biệt hoa/thường; nhiều
+  từ cách nhau bởi khoảng trắng là AND (mỗi từ phải là chuỗi con của tên ký hiệu; query rỗng/toàn
+  khoảng trắng không lọc; `ST-1323`/`VD-962`); trả `SymbolInformation[]` dạng `{name, kind, location: {uri, range}}` cho các
   ký hiệu ở **danh sách cấp cao nhất** của cây ký hiệu (không đệ quy `children`). Quét root
   `*.vis`/`*.vish`: tối đa
   **2 000 tệp**, độ sâu **8**, mỗi tệp tối đa **16 MiB**, bỏ qua `.git`/`target`/`node_modules` và

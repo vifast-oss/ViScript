@@ -307,3 +307,12 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `report-check --all` (1719 hàng QUEUE)/`gen_decisions_index --check` (950 mục)/`web-sync-check` PASS.
 Chưa chạy lại soak riêng cho `0.12-12`; soak gần nhất 10/10 trên `02f08c496`. Chưa bump/tag/push/release `0.12.0`.
 
+## 5k. Sóng bổ sung `0.12-13` (`VD-962`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1322` | `vis doc --std --methods --module <receiver>` lọc nhóm receiver | **DONE `c648c6b71`**: bỏ chặn `--module`, lọc không phân biệt hoa/thường, `*` nhóm `show`, receiver lạ exit 2; test `st1322` PASS, docs 5 ngữ/SPEC/COMPATIBILITY |
+| `ST-1323` | LSP `workspace/symbol` query không phân biệt hoa/thường + nhiều từ AND | **DONE `b4c1e4b38`**: `terms.iter().all` trên tên lower; test `workspace_symbol_query_*` PASS, `workspace_symbol` 7/7; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

@@ -13486,3 +13486,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `st1321_doc_std_methods_md_json_html_search` PASS; cổng cuối chạy sau `[ST-00]`.
 
+### VD-962 — Sóng bổ sung `0.12-13`: lọc receiver cho `vis doc --std --methods`, query `workspace/symbol` không phân biệt hoa/thường/AND (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-961`.
+- **Quyết định**:
+  1. **`ST-1322` — `vis doc --std --methods --module <receiver>`**: mở `--module` cho `--methods` để lọc đúng một nhóm receiver (`recv_ten`) không phân biệt hoa/thường; `*` là nhóm `show` phổ quát; receiver lạ báo lỗi và exit 2; giữ nguyên md/json/html, `--search` AND, 5 ngữ; không đổi tên/đếm `API-STD = 461/29`.
+  2. **`ST-1323` — LSP `workspace/symbol` query**: lọc không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND (mỗi từ là chuỗi con của tên ký hiệu); query rỗng/toàn khoảng trắng không lọc; không đổi capability/protocol hay giới hạn quét.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: `st1321`/`st1322` `cli_it` 2/2 PASS; `workspace_symbol` 7/7 PASS (gồm test mới `workspace_symbol_query_khong_phan_biet_hoa_thuong_va_nhieu_tu`); cổng cuối chạy sau `[ST-00]`.
+
