@@ -14,6 +14,8 @@ mod lsp_code_action;
 mod lsp_codelens;
 #[path = "lsp_it/lsp_da_tep.rs"]
 mod lsp_da_tep;
+#[path = "lsp_it/lsp_document_link.rs"]
+mod lsp_document_link;
 #[path = "lsp_it/lsp_extra.rs"]
 mod lsp_extra;
 #[path = "lsp_it/lsp_format.rs"]

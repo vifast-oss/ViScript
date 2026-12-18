@@ -62,6 +62,8 @@ mod codelens;
 mod dinh_dang;
 #[path = "features/dinh_nghia.rs"]
 mod dinh_nghia;
+#[path = "features/document_link.rs"]
+mod document_link;
 #[path = "features/doi_ten.rs"]
 mod doi_ten;
 #[path = "features/gap.rs"]

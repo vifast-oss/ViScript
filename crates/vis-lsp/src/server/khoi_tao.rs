@@ -33,6 +33,10 @@ pub(crate) fn ket_qua_khoi_tao() -> Value {
         jsonrpc::kv("workspaceSymbolProvider", Value::Bool(true)),
         jsonrpc::kv("documentFormattingProvider", Value::Bool(true)),
         jsonrpc::kv("codeActionProvider", code_action::provider()),
+        jsonrpc::kv(
+            "documentLinkProvider",
+            jsonrpc::m(vec![("resolveProvider", Value::Bool(false))]),
+        ),
         jsonrpc::kv("referencesProvider", Value::Bool(true)),
         jsonrpc::kv("documentHighlightProvider", Value::Bool(true)),
         jsonrpc::kv("selectionRangeProvider", Value::Bool(true)),

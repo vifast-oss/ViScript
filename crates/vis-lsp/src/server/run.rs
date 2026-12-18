@@ -13,9 +13,9 @@ use vis_core::value::Value;
 use super::khoi_tao::ket_qua_khoi_tao;
 use super::uri::{mode_cua, uri_thanh_duong};
 use crate::{
-    chon, chu_ky, code_action, codelens, dinh_dang, dinh_nghia, doi_ten, gap, goi_y, inlay_hint,
-    jsonrpc, khung, ky_hieu, semantic_tokens, sua, thuc_thi, type_definition, vi_tri, workspace,
-    AnalysisHost,
+    chon, chu_ky, code_action, codelens, dinh_dang, dinh_nghia, document_link, doi_ten, gap, goi_y,
+    inlay_hint, jsonrpc, khung, ky_hieu, semantic_tokens, sua, thuc_thi, type_definition, vi_tri,
+    workspace, AnalysisHost,
 };
 
 /// Chạy server LSP tới khi `exit` hoặc **EOF stdin**. Chỉ nhận `--stdio` (mặc định cũng là stdio).
@@ -162,7 +162,8 @@ pub fn run(args: &[String]) -> ExitCode {
                     | "textDocument/inlayHint"
                     | "textDocument/foldingRange"
                     | "textDocument/formatting"
-                    | "textDocument/codeAction" => jsonrpc::uri_cua(kv).is_none(),
+                    | "textDocument/codeAction"
+                    | "textDocument/documentLink" => jsonrpc::uri_cua(kv).is_none(),
                     _ => false,
                 };
                 if thieu {
@@ -602,6 +603,26 @@ pub fn run(args: &[String]) -> ExitCode {
                             None => gui!(jsonrpc::phan_hoi(&id, Value::none())),
                             Some(kq) => {
                                 gui!(inlay_hint::tra_loi(&kq, &id));
+                            }
+                        }
+                    }
+                }
+            }
+            // **ST-1307 (VD-953)**: liên kết module địa phương trong `use`/`from`.
+            "textDocument/documentLink" => {
+                if let Some(id) = id {
+                    if !da_khoi_tao {
+                        gui!(jsonrpc::loi(
+                            &id,
+                            -32002,
+                            "chưa `initialize`",
+                            Value::none()
+                        ));
+                    } else if let Some(uri) = jsonrpc::uri_cua(kv) {
+                        match host.phan_tich(&uri) {
+                            None => gui!(jsonrpc::phan_hoi(&id, Value::list(Vec::new()))),
+                            Some(kq) => {
+                                gui!(document_link::tra_loi(&kq, &uri, mode_cua(&uri), &id));
                             }
                         }
                     }
