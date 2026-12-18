@@ -140,7 +140,8 @@ Từ `v0.12.0` (`ST-1297`/`VD-952`), các **đối số đường dẫn** của 
 `PathLike = str | path` (truyền `path(...)`/`p"..."` hoặc `str`); đuôi/tên/stem, mẫu
 `fs.glob`, tiền tố `fs.temp_*` và nội dung ghi vẫn là `str`; `path.join_all` nhận
 `list[str | path]` (`ST-1304`). `csv.stream` và `json.decode_lines_stream` cũng nhận `PathLike` cho đối số đường dẫn
-(`ST-1302`/`VD-952`). Sai kiểu (`int`/`bool`, hoặc `path` vào tham số chuỗi thường) báo `VS0412`;
+(`ST-1302`/`VD-952`); `sqlite.open`/`open_with` nhận `PathLike` cho đường dẫn DB (`ST-1306`/`VD-953`).
+Sai kiểu (`int`/`bool`, hoặc `path` vào tham số chuỗi thường) báo `VS0412`;
 số hàm giữ nguyên 461.
 
 Giá trị `path` dùng được **method sugar** của `std/path` (`ST-1300`/`VD-952`):
@@ -786,7 +787,7 @@ Ví dụ toán bổ sung: [`../web/server/static/content/examples/math-bo-sung.v
 
 ### 4.10. SQLite
 
-`sqlite.open(path)` trả `Result[str, Error]` gồm một handle chuỗi; `":memory:"` cho database riêng theo từng connection, còn `open_with(path, tạo_mới, thời_gian_chờ_ms)` chỉnh hai mặc định của `open` (tạo tệp mới và chờ khoá 5 giây).
+`sqlite.open(path)` trả `Result[str, Error]` gồm một handle chuỗi; `":memory:"` cho database riêng theo từng connection, còn `open_with(path, tạo_mới, thời_gian_chờ_ms)` chỉnh hai mặc định của `open` (tạo tệp mới và chờ khoá 5 giây). Đường dẫn DB nhận `PathLike = str | path` (`ST-1306`/`VD-953`).
 `execute(h, sql, params)` chạy DDL/DML và trả **số hàng bị thay đổi** (`CREATE` ⇒ `0`, `INSERT`/`UPDATE`/`DELETE` ⇒ số hàng khớp, không khớp ⇒ `0`); `query(h, sql, params)` trả `RowSet` với `columns` và `rows`, mỗi ô là một `SqlValue` (`Integer`/`Real`/`Text`/`Blob`/`Null`).
 Tham số đặt bằng dấu `?` và truyền theo đúng thứ tự trong `list[SqlValue]` — thiếu hoặc thừa tham số đều là `Err(Error)`; đừng nối chuỗi SQL bằng tay.
 Mẫu đầy đủ (transaction + NULL): [`../web/server/static/content/examples/sqlite-giao-dich.vis`](../../web/server/static/content/examples/sqlite-giao-dich.vis).
@@ -796,7 +797,7 @@ Metadata/chẩn đoán chạy được: [`../web/server/static/content/examples/
 
 | Hàm | Nghĩa |
 |---|---|
-| `sqlite.open_with(path, tao_moi, cho_ms)` | như `sqlite.open` nhưng đặt `create_if_missing` và thời gian chờ khoá (ms). |
+| `sqlite.open_with(path, tao_moi, cho_ms)` | như `sqlite.open` nhưng đặt `create_if_missing` và thời gian chờ khoá (ms); `path` nhận `str \| path`. |
 | `sqlite.explain(h, sql, params)` | `EXPLAIN QUERY PLAN` cho `SELECT`/`WITH` ⇒ `RowSet` kế hoạch; loại câu khác ⇒ `Err`. |
 | `sqlite.index_columns(h, index)` | cột của index theo `seqno` ⇒ `list[str]`; thiếu/autoindex ⇒ `[]`. |
 | `sqlite.primary_keys(h, table)` | cột khoá chính theo thứ tự `pk` ⇒ `list[str]`; không PK/view ⇒ `[]`. |

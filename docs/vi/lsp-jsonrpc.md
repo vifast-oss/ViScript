@@ -93,7 +93,7 @@ Server trả capabilities **cố định** (không phụ thuộc `clientCapabili
 root/locale):
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":2},"positionEncoding":"utf-16","hoverProvider":true,"definitionProvider":true,"implementationProvider":true,"documentSymbolProvider":true,"codeLensProvider":{"resolveProvider":false},"foldingRangeProvider":true,"workspaceSymbolProvider":true,"documentFormattingProvider":true,"codeActionProvider":{"codeActionKinds":["source.fixAll","quickfix"]},"referencesProvider":true,"documentHighlightProvider":true,"selectionRangeProvider":true,"inlayHintProvider":true,"typeDefinitionProvider":true,"renameProvider":{"prepareProvider":true},"signatureHelpProvider":{"triggerCharacters":["(",","]},"completionProvider":{"triggerCharacters":["."]},"semanticTokensProvider":{"legend":{"tokenTypes":["keyword","type","function","variable","string","number","comment","operator","parameter"],"tokenModifiers":[]},"full":true}},"serverInfo":{"name":"vis"}}}
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":2},"positionEncoding":"utf-16","hoverProvider":true,"definitionProvider":true,"implementationProvider":true,"documentSymbolProvider":true,"codeLensProvider":{"resolveProvider":false},"foldingRangeProvider":true,"workspaceSymbolProvider":true,"documentFormattingProvider":true,"codeActionProvider":{"codeActionKinds":["source.fixAll","quickfix"]},"documentLinkProvider":{"resolveProvider":false},"referencesProvider":true,"documentHighlightProvider":true,"selectionRangeProvider":true,"inlayHintProvider":true,"typeDefinitionProvider":true,"renameProvider":{"prepareProvider":true},"signatureHelpProvider":{"triggerCharacters":["(",","]},"completionProvider":{"triggerCharacters":["."]},"semanticTokensProvider":{"legend":{"tokenTypes":["keyword","type","function","variable","string","number","comment","operator","parameter"],"tokenModifiers":[]},"full":true}},"serverInfo":{"name":"vis"}}}
 ```
 
 - `textDocumentSync: {openClose: true, change: 2}` = đồng bộ incremental (kèm full khi `range` vắng).
@@ -193,6 +193,7 @@ rỗng/null như bảng.
 | `textDocument/selectionRange` | `textDocument.uri`, `positions[]` | `SelectionRange[]` | `[]` |
 | `textDocument/documentSymbol` | `textDocument.uri` | `DocumentSymbol[]` | `[]` |
 | `textDocument/codeLens` | `textDocument.uri` | `CodeLens[]` | `null` |
+| `textDocument/documentLink` | `textDocument.uri` | `DocumentLink[]` | `[]` |
 | `textDocument/semanticTokens/full` | `textDocument.uri` | `{data: int[]}` | `-32602` |
 | `textDocument/inlayHint` | `textDocument.uri` | `InlayHint[] \| null` | `null` |
 | `textDocument/foldingRange` | `textDocument.uri` | `FoldingRange[]` | `[]` |
@@ -244,6 +245,13 @@ rỗng/null như bảng.
   Function (`fn` cấp tệp/extern), `23` Struct (bản ghi), `10` Enum, `22` EnumMember (variant), `26`
   TypeParameter (alias), `14` Constant (`const`), `11` Interface (`trait`), `6` Method (phương thức
   `impl`/`trait`), `8` Field (trường/variant field). `use`/`from` không sinh ký hiệu.
+- **`textDocument/documentLink`**: trả `DocumentLink[]` dạng `{range, target}` cho các đường dẫn module
+  **địa phương** trong `use`/`from` trỏ tới tệp có thật trên đĩa (`ST-1307`/`VD-953`). Chỉ nhận đường
+  dẫn không bắt đầu bằng `std`/`pkg`; giải theo thư mục tệp hiện tại, ưu tiên `.vis` ở script mode và
+  `.vish` ở command mode (thử nốt đuôi còn lại); tệp thiếu bị bỏ qua. Với nhóm `use ./lib: db`, `range`
+  phủ token mục con (`db`) và `target` là `lib/db.vis`/`.vish`; hậu tố `as` không nằm trong `range`.
+  `range` phủ đúng token đường dẫn (0-based UTF-16, tab = 1), `target` là URI `file:` tuyệt đối, giữ thứ
+  tự nguồn, tối đa **200** liên kết; không hỗ trợ `documentLink/resolve` (`resolveProvider: false`).
 - **`workspace/symbol`**: `params.query` (chuỗi, mặc định `""`) lọc theo `ten.contains(query)` (phân
   biệt hoa/thường); trả `SymbolInformation[]` dạng `{name, kind, location: {uri, range}}` cho các
   ký hiệu ở **danh sách cấp cao nhất** của cây ký hiệu (không đệ quy `children`). Quét root
@@ -314,7 +322,7 @@ rỗng/null như bảng.
   bật/tắt capability động theo `clientCapabilities`.
 - Không hỗ trợ: batch JSON-RPC, `$/cancelRequest` (bị bỏ qua), pull diagnostics
   (`textDocument/diagnostic`), `workspace/executeCommand`, `codeAction/resolve`, `codeLens/resolve`,
-  `semanticTokens/range|/delta`, `documentLink`, `documentColor`, `workspace/didChangeWatchedFiles`,
+  `documentLink/resolve`, `semanticTokens/range|/delta`, `documentColor`, `workspace/didChangeWatchedFiles`,
   `workspace/didChangeConfiguration`, `workspace/willRenameFiles`, `window/showMessageRequest`,
   `completionItem/resolve`, `textDocument/onTypeFormatting`.
 - `WorkspaceEdit` chỉ dùng `changes` (không `documentChanges`, không thao tác tệp).

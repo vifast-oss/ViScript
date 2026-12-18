@@ -195,3 +195,14 @@ Nguyên tắc: không đụng các mục `Không làm` ở §4; commit tách `[S
   rộng, thay đổi hành vi...) phải được chốt hoặc chuyển rõ khỏi cam kết `1.0`.
 - Chạy đủ bộ kiểm bền dài (soak 24h, fuzz 8h, 3-OS native, WASI, clippy, vis-diff) trên đúng commit
   phát hành và ghi bằng chứng tái lập được; chỉ khi đó mới bàn `1.0.0`.
+
+## 5d. Sóng bổ sung `0.12-6` (`VD-953`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1306` | `PathLike` cho `sqlite.open`/`open_with` (đường dẫn DB nhận `str \| path`; giữ 461/29) | **DONE `282e9c2aa`**: registry + `duong`; test parity + sai kiểu; API/reference/docs đồng bộ |
+| `ST-1307` | LSP `textDocument/documentLink` cho module địa phương trong `use`/`from` | **DONE `3efd57084`**: `document_link.rs`, capability `resolveProvider:false`, test range/target/thiếu tệp/`-32602`; `lsp_it` 235/235 |
+| `ST-1308` | `vis doc --std --search <từ khoá>` lọc tên/chữ ký, kết hợp `--module`, 5 ngữ | **DONE `7f9f24ae2`**: `loc_std`, usage/completion/docs 5 ngữ; test `cli_it` PASS |
+
+Nguyên tắc: không đụng mục `Không làm` §4; mỗi task commit `[ST-###]` + cập nhật `[ST-00]`; giữ vững bất biến công khai; chưa bump/release `0.12.0`.
+

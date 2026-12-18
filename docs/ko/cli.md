@@ -195,6 +195,7 @@ vis doc src/ --format html      # 자체 포함 HTML 페이지 생성 (브라우
 vis doc src/ --format html --out site/   # 정적 페이지 묶음 생성: index.html + 파일별 페이지
 vis doc --std                   # 461개 std.* 함수 참조 (모듈별 분류)
 vis doc --std --module http     # 단일 모듈만 출력 (http, str, time 등)
+vis doc --std --search path.join  # 이름 또는 시그니처로 필터링 (대소문자 무시)
 vis doc --std --lang en         # 5개 언어 md/html 제목 출력 (vi|en|ja|zh|ko)
 vis doc --std --format html --out api/   # 소스 코드 없이 정적 HTML API 문서 생성
 vis doc src/ --public-only      # 공개 항목만 출력
@@ -205,7 +206,7 @@ vis doc src/ --lang en          # 파싱 진단 언어 지정
 
 `--out <디렉터리>`(HTML 전용)는 `index.html`과 파일별 페이지(`<slug>.html`)를 기록하며, 상대 링크를 사용하고 재실행 시 덮어씁니다. 단일 파일 입력의 경우 `index.html`을 기록합니다.
 
-`--std`는 **단일 `FUNCS` 테이블**로부터 참조 페이지를 생성합니다(이름 + 시그니처, 29개 모듈별 분류). 이 경우 `<path>`는 필요하지 않습니다. `--module <이름>`은 하나의 모듈만 남기도록 필터링하며, 알 수 없는 이름이면 종료 코드 2로 종료합니다. `md`/`json`/`html` 형식과 `--out`(`index.html` 생성) 동작은 위와 동일합니다. `--std`의 `md`/`html` 제목과 레이블은 `--lang` > `VIS_LANG` > `vi`를 따릅니다(5개 언어 지원). JSON은 언어 중립이며 5개 언어 모두 동일합니다.
+`--std`는 **단일 `FUNCS` 테이블**로부터 참조 페이지를 생성합니다(이름 + 시그니처, 29개 모듈별 분류). 이 경우 `<path>`는 필요하지 않습니다. `--module <이름>`은 하나의 모듈만 남기도록 필터링하며, 알 수 없는 이름이면 종료 코드 2로 종료합니다. `--search <키워드>`는 전체 이름 또는 시그니처로 추가 필터링(대소문자 무시)하며 `--module`과 함께 사용할 수 있습니다. 일치 항목이 없으면 `0`개 함수 / `0`개 모듈(md/json/html은 유효), `--std` 없이 또는 빈 키워드로 사용하면 종료 코드 2입니다. `md`/`json`/`html` 형식과 `--out`(`index.html` 생성) 동작은 위와 동일합니다. `--std`의 `md`/`html` 제목과 레이블은 `--lang` > `VIS_LANG` > `vi`를 따릅니다(5개 언어 지원). JSON은 언어 중립이며 5개 언어 모두 동일합니다.
 
 `vis doc`의 파싱 진단은 `--lang` > `VIS_LANG` > `vis.toml`의 `[diagnostics] lang` > `vi` 순서로 번역됩니다. 소스 문서 골격 및 HTML UI 문구(예: `Mục lục`)는 베트남어로 유지됩니다.
 
@@ -302,7 +303,7 @@ vis completion bash               # bash|zsh|fish|powershell
 
 `vis init [--lib|--bin]`은 현재 디렉터리에 `vis.toml` + `.gitignore`를 생성합니다(기존 소스 코드를 덮어쓰지 않습니다).
 
-`vis lsp --stdio`는 편집기 연동을 위한 Language Server를 시작합니다. stdio에서 JSON-RPC 2.0 Language Server를 실행하며(`Content-Length` 프레임, `initialize`/`shutdown`/`exit` 수명 주기, 문서/워크스페이스 메서드, `publishDiagnostics`), 전체 규격은 [`lsp-jsonrpc.md`](../vi/lsp-jsonrpc.md)(베트남어 정본)를 참고하십시오.
+`vis lsp --stdio`는 편집기 연동을 위한 Language Server를 시작합니다. stdio에서 JSON-RPC 2.0 Language Server를 실행하며(`Content-Length` 프레임, `initialize`/`shutdown`/`exit` 수명 주기, 문서/워크스페이스 메서드, 로컬 모듈의 `textDocument/documentLink`, `publishDiagnostics`), 전체 규격은 [`lsp-jsonrpc.md`](../vi/lsp-jsonrpc.md)(베트남어 정본)를 참고하십시오.
 
 `vis completion <bash|zsh|fish|powershell>`는 해당 셸용 완성 스크립트를 stdout에 출력합니다.
 

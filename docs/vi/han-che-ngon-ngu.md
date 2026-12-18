@@ -114,6 +114,8 @@ Từ `v0.12.0` (`ST-1292`/`VD-950`), `path(str) -> path` là chuyển đổi tư
   lọt vào tham số `str` thường) báo `VS0412`.
 - Từ `ST-1302`/`VD-952`, `csv.stream` và `json.decode_lines_stream` cũng nhận `PathLike` cho đối
   số đường dẫn (cùng quy tắc với `fs.read_lines_stream`).
+- Từ `ST-1306`/`VD-953`, `sqlite.open` và `sqlite.open_with` cũng nhận `PathLike` cho đối số
+  đường dẫn (nhận `str` hoặc `path`; sai kiểu ⇒ `VS0412`; chuỗi `":memory:"` vẫn dùng như trước).
 - Từ `ST-1300`/`VD-952`, giá trị `path` gọi được method sugar của `std/path`: `p.basename()`,
   `p.dirname()`, `p.ext()`, `p.stem()`, `p.normalize()`, `p.is_absolute()`, `p.is_relative()`,
   `p.join("b")`, `p.relative(p"a/b")`, `p.strip_prefix("a")`, `p.with_extension("md")`,

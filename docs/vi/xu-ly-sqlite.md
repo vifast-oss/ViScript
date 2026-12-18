@@ -19,7 +19,7 @@ Tài liệu này trình bày cách sử dụng `std/sqlite` để thao tác cơ 
 
 Bài đầu-cuối API CRUD (server + SQLite + JSON): [`huong-dan-api-sqlite.md`](huong-dan-api-sqlite.md). Nhập CSV hàng loạt (upsert + một transaction): [`huong-dan-csv-sqlite.md`](huong-dan-csv-sqlite.md). Nâng schema theo phiên bản: [`huong-dan-sqlite-migration.md`](huong-dan-sqlite-migration.md).
 
-- `sqlite.open(":memory:")` trả handle `str` (`db:…`); `sqlite.close(h)` đóng.
+- `sqlite.open(":memory:")` trả handle `str` (`db:…`); `sqlite.open`/`open_with` nhận đường dẫn DB kiểu `str | path` (`PathLike`, `ST-1306`); `sqlite.close(h)` đóng.
 - `sqlite.execute(h, sql, [tham_số])` trả `Result[int, Error]` — số hàng bị ảnh hưởng.
   Tham số truyền bằng `?` + `list[SqlValue]` (`SqlValue.Integer/Real/Text/Blob/Null`).
 - `sqlite.changes(h)` và `sqlite.last_insert_rowid(h)` đọc sau khi ghi.

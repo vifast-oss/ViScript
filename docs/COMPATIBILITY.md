@@ -121,11 +121,14 @@
 - `vis doc --public-only` ẩn hoàn toàn `pub(pkg)` (kể cả cách viết có khoảng trắng `pub (pkg)`) và
   `pub(pkg) use/from`.
 - `vis lsp` hỗ trợ Module v2.1, lọc `pub(pkg)` theo owner gói, giải `pkg/<alias>/…` theo cổng `entry`,
-  semantic token `pkg`; bộ ngữ pháp VS Code nhận `pub(pkg)` và từ chối `pub(test)`.
+  semantic token `pkg`, `textDocument/documentLink` cho module địa phương trong `use`/`from` (`ST-1307`);
+  bộ ngữ pháp VS Code nhận `pub(pkg)` và từ chối `pub(test)`.
 - `vis completion <bash|zsh|fish|powershell>` (`ST-1244`): PowerShell dùng
   `Register-ArgumentCompleter -Native -CommandName vis`.
-- `vis doc --std [--module <tên>] [--format md|json|html] [--out <dir>] [--lang vi|en|ja|zh|ko]`:
-  tiêu đề/nhãn `md`/`html` theo `--lang`/`VIS_LANG`/`vi`; JSON trung lập ngôn ngữ (`ST-1245`).
+- `vis doc --std [--module <tên>] [--search <từ khoá>] [--format md|json|html] [--out <dir>] [--lang vi|en|ja|zh|ko]`:
+  tiêu đề/nhãn `md`/`html` theo `--lang`/`VIS_LANG`/`vi`; JSON trung lập ngôn ngữ (`ST-1245`);
+  `--search` lọc theo tên đầy đủ/chữ ký, không phân biệt hoa/thường, kết hợp được `--module`
+  (`ST-1308`).
 
 ## 4. Thay đổi phá vỡ tương thích trong `v0.7.0` (0-legacy)
 

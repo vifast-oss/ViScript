@@ -228,6 +228,7 @@ vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duy
 vis doc src/ --format html --out site/   # ghi bộ trang tĩnh: index.html + mỗi tệp
 vis doc --std                   # tra cứu 461 hàm std.* (nhóm theo module)
 vis doc --std --module http     # chỉ một module (http, str, time, …)
+vis doc --std --search path.join  # lọc theo tên hoặc chữ ký (không phân biệt hoa/thường)
 vis doc --std --lang en         # tiêu đề md/html 5 ngữ (vi|en|ja|zh|ko)
 vis doc --std --format html --out api/   # API HTML tĩnh, không cần mã nguồn
 vis doc src/ --public-only      # chỉ mục công khai
@@ -240,7 +241,9 @@ inline tự chứa — **không** JS/asset ngoài; `--public-only` áp cho cả 
 giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` + một trang cho mỗi tệp
 (`<slug>.html`), liên kết tương đối, chạy lại ghi đè; tệp đơn ghi `index.html`.
 `--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 29 module), không cần
-`<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `md`/`json`/`html` như trên,
+`<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `--search <từ khoá>` lọc tiếp theo
+**tên đầy đủ hoặc chữ ký** (không phân biệt hoa/thường), kết hợp được với `--module`; không khớp ⇒
+`0` hàm / `0` module (md/json/html vẫn hợp lệ); thiếu `--std` hoặc từ khoá rỗng ⇒ exit 2; `md`/`json`/`html` như trên,
 `--out` ghi `index.html`. Với `--std`, tiêu đề/nhãn `md`/`html` theo `--lang` > `VIS_LANG` >
 `vi` (đủ 5 ngữ); JSON trung lập ngôn ngữ và giống nhau cả 5 ngữ. Chẩn đoán parse của `vis doc`
 dịch theo `--lang` > `VIS_LANG` > `[diagnostics] lang` trong `vis.toml` > `vi` (ST-1218); khung
@@ -352,7 +355,8 @@ vis lsp --stdio                   # Language Server cho trình soạn thảo
 `vis init [--lib|--bin]` khởi tạo `vis.toml` + `.gitignore` tại thư mục hiện tại (không ghi đè mã nguồn).
 
 `vis lsp --stdio` chạy Language Server JSON-RPC 2.0 trên stdio (khung `Content-Length`, vòng đời
-`initialize`/`shutdown`/`exit`, method tài liệu/workspace và `publishDiagnostics`); đặc tả đầy đủ ở
+`initialize`/`shutdown`/`exit`, method tài liệu/workspace, `textDocument/documentLink` cho module địa
+phương và `publishDiagnostics`); đặc tả đầy đủ ở
 [`lsp-jsonrpc.md`](lsp-jsonrpc.md).
 
 ## 10. Mã lỗi và giải thích
