@@ -242,7 +242,8 @@ giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` +
 (`<slug>.html`), liên kết tương đối, chạy lại ghi đè; tệp đơn ghi `index.html`.
 `--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 29 module), không cần
 `<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `--search <từ khoá>` lọc tiếp theo
-**tên đầy đủ hoặc chữ ký** (không phân biệt hoa/thường), kết hợp được với `--module`; không khớp ⇒
+**tên đầy đủ hoặc chữ ký** (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND),
+kết hợp được với `--module`; không khớp ⇒
 `0` hàm / `0` module (md/json/html vẫn hợp lệ); thiếu `--std` hoặc từ khoá rỗng ⇒ exit 2; `md`/`json`/`html` như trên,
 `--out` ghi `index.html`. Với `--std`, tiêu đề/nhãn `md`/`html` theo `--lang` > `VIS_LANG` >
 `vi` (đủ 5 ngữ); JSON trung lập ngôn ngữ và giống nhau cả 5 ngữ. Chẩn đoán parse của `vis doc`
@@ -388,8 +389,9 @@ vis explain --list --json
   `--json` thêm `cause`/`fix`. Hiện **cả 59 mã** trong sổ đều có mô tả dài (đếm động theo
   `vis explain --list`); mã **ngoài sổ** là lỗi dùng (exit 2). Đây là **sổ mã**; không thay thế chẩn đoán của chương trình.
 - `--search <từ khoá>` lọc 59 mã theo **mã hoặc câu mô tả** cả năm ngôn ngữ (không phân biệt
-  hoa/thường); không khớp ⇒ không in gì, exit **0** (riêng `--json` trả `{"codes":[]}`); `--lang
-  all` chia năm khối. Không đi cùng mã/`--list`/`--long` (exit 2).
+  hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND — mọi từ đều phải khớp); không khớp ⇒
+  không in gì, exit **0** (riêng `--json` trả `{"codes":[]}`); `--lang all` chia năm khối. Không đi
+  cùng mã/`--list`/`--long` (exit 2).
 - Chẩn đoán của chương trình (`vis check`/`vis run`) đã đọc `--lang`/`VIS_LANG`/`[diagnostics]
   lang` cho các mẫu `MsgId` + catalog Tier-1; phần chưa có mẫu fallback câu ngắn của mã. Xem
   [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md) để biết phạm vi.

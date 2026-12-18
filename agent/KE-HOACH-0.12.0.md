@@ -247,3 +247,12 @@ Nguyên tắc: không đụng mục `Không làm` §4; giữ bất biến công 
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1713 hàng QUEUE)/`gen_decisions_index --check` (946 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5g. Sóng bổ sung `0.12-9` (`VD-958`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1316` | `vis explain --search` nhiều từ khoá AND | **DONE `d84b7f562`**: filter theo `terms`, test `cli_it` PASS, docs 5 ngữ |
+| `ST-1317` | `vis doc --std --search` nhiều từ khoá AND | **DONE `cae7400d5`**: `loc_std` AND terms, test `cli_it` PASS, docs 5 ngữ |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

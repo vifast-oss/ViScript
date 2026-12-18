@@ -130,7 +130,8 @@
 - `vis doc --std [--module <tên>] [--search <từ khoá>] [--format md|json|html] [--out <dir>] [--lang vi|en|ja|zh|ko]`:
   tiêu đề/nhãn `md`/`html` theo `--lang`/`VIS_LANG`/`vi`; JSON trung lập ngôn ngữ (`ST-1245`);
   `--search` lọc theo tên đầy đủ/chữ ký, không phân biệt hoa/thường, kết hợp được `--module`
-  (`ST-1308`).
+  (`ST-1308`); nhiều từ cách nhau bởi khoảng trắng là AND (`ST-1317`). `vis explain --search` cũng
+  AND nhiều từ (`ST-1316`).
 
 ## 4. Thay đổi phá vỡ tương thích trong `v0.7.0` (0-legacy)
 

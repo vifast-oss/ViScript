@@ -193,7 +193,7 @@ vis doc src/ --public-only      # 仅输出公开条目
 vis doc src/ --lang en          # 按指定语言输出解析诊断
 ```
 
-`##` 注释附着于文件级条目；`vis doc` 支持单文件与递归目录。`--format html` 会对 HTML 进行转义（`&lt;`、`&amp;` 等），提供带锚点的目录与内部 `use ./` 链接，并内联自包含 CSS——**不包含** JavaScript 或外部资源；`--public-only` 对三种格式均生效。`md`/`json` 输出保持字节级不变。`--out <目录>`（仅适用于 `html`）会生成 `index.html` 及每个文件对应的页面（`<slug>.html`），使用相对链接，重复执行时覆盖；单文件输入则生成 `index.html`。`--std` 基于**单一 `FUNCS` 表**生成查阅页面（名称 + 签名，按 29 个模块分组），无需提供 `<path>`；`--module <名称>` 将结果限定为单个模块（未知名称 ⇒ 退出码 2）；`--search <关键字>` 按完整名称或签名进一步筛选（不区分大小写），可与 `--module` 组合；无匹配 ⇒ `0` 个函数 / `0` 个模块（md/json/html 仍有效）；未带 `--std` 或关键字为空 ⇒ 退出码 2；`md`/`json`/`html` 行为同上，`--out` 生成 `index.html`。`--std` 的 `md`/`html` 标题与标签遵循 `--lang` > `VIS_LANG` > `vi`（支持 5 种语言）；JSON 中立且 5 种语言完全一致。`vis doc` 的解析诊断语言遵循 `--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`；源码文档的结构框架及 HTML 界面文字（如 `Mục lục`）仍保持越南语。
+`##` 注释附着于文件级条目；`vis doc` 支持单文件与递归目录。`--format html` 会对 HTML 进行转义（`&lt;`、`&amp;` 等），提供带锚点的目录与内部 `use ./` 链接，并内联自包含 CSS——**不包含** JavaScript 或外部资源；`--public-only` 对三种格式均生效。`md`/`json` 输出保持字节级不变。`--out <目录>`（仅适用于 `html`）会生成 `index.html` 及每个文件对应的页面（`<slug>.html`），使用相对链接，重复执行时覆盖；单文件输入则生成 `index.html`。`--std` 基于**单一 `FUNCS` 表**生成查阅页面（名称 + 签名，按 29 个模块分组），无需提供 `<path>`；`--module <名称>` 将结果限定为单个模块（未知名称 ⇒ 退出码 2）；`--search <关键字>` 按完整名称或签名进一步筛选（不区分大小写；以空格分隔的多个词为 AND），可与 `--module` 组合；无匹配 ⇒ `0` 个函数 / `0` 个模块（md/json/html 仍有效）；未带 `--std` 或关键字为空 ⇒ 退出码 2；`md`/`json`/`html` 行为同上，`--out` 生成 `index.html`。`--std` 的 `md`/`html` 标题与标签遵循 `--lang` > `VIS_LANG` > `vi`（支持 5 种语言）；JSON 中立且 5 种语言完全一致。`vis doc` 的解析诊断语言遵循 `--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`；源码文档的结构框架及 HTML 界面文字（如 `Mục lục`）仍保持越南语。
 
 ## 6. REPL
 
@@ -320,7 +320,7 @@ vis explain --list --json
 - `VIS_LANG=vi|en|ja|zh|ko` 可为 `vis explain`、`check`/`run` 的诊断消息以及 `vis check --json --with-help` 的 `cause`/`fix` 设定**默认语言**；`--lang` 优先于环境变量，无效值将被忽略。若未指定环境变量/选项，则使用当前目录/首个输入文件附近 `vis.toml` 中的 `[diagnostics] lang`。对于 45 个结构化 `MsgId` 模板 + ST-1242 的 625 条 Tier-1 目录模板，`check`/`run`（以及 `repl`/`bundle`/`doc`）的 `message` 可被翻译；`vis fmt` 自 ST-1294 起通过 `FmtError` 携带 `msg_id`/`args`，按 5 语言目录翻译详细信息（无目录模板的词法诊断使用该代码的短消息）；建议标题 `suggestion.title`/`--fix --dry-run` 也遵循 `--lang`（ST-1254）。在非越南语下尚无模板或缺少参数的变体将回退为该代码的短消息（细节有所损失），而 `vi` 保留原始消息。
 - `--lang all` 与单个代码配合使用时输出 5 行；与 `--list` 配合使用时分为 5 个块：`# vi`/`# en`/`# ja`/`# zh`/`# ko`。`--json` 尚不支持 `all`（以保持单行机器可读契约）。
 - `--long`（仅用于单个代码，且不可与 `--list` 同用）会按 `--lang` 额外输出**原因**与**修复方式**；`--json` 则额外包含 `cause`/`fix`。当前代码手册中的 **59 个代码**均提供长描述（以 `vis explain --list` 的动态计数为准）；手册之外的代码视为用法错误（退出码 2）。此处为**代码手册**，不替代程序自身的诊断输出。
-- `--search <关键词>` 按**代码或描述文本**在全部五种语言中筛选 59 个代码（不区分大小写）；无匹配时不输出内容并以退出码 **0** 结束（`--json` 返回 `{"codes":[]}`）；`--lang all` 时分为五个块。不可与代码参数/`--list`/`--long` 同时使用（退出码 2）。
+- `--search <关键词>` 按**代码或描述文本**在全部五种语言中筛选 59 个代码（不区分大小写；以空格分隔的多个词为 AND）；无匹配时不输出内容并以退出码 **0** 结束（`--json` 返回 `{"codes":[]}`）；`--lang all` 时分为五个块。不可与代码参数/`--list`/`--long` 同时使用（退出码 2）。
 - 程序诊断（`vis check`/`vis run`/`vis repl`/`vis bundle`/`vis doc`）已对 45 个结构化 `MsgId` 模板 + 625 条 Tier-1 目录模板读取 `--lang`/`VIS_LANG`/`[diagnostics] lang`；`vis fmt` 也通过 `FmtError` 的 `msg_id`/`args` 使用 5 语言目录的详细信息（ST-1294；无目录模板的词法诊断使用短消息）。尚无模板或缺少参数时，非越南语回退为该代码的短消息，`vi` 保留原始消息。关于覆盖范围，请参阅[多语言诊断](../vi/chan-doan-da-ngu.md)。
 
 ## 13. 退出码

@@ -13454,3 +13454,12 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: `repl::completion_tests` 2/2, `repl::pty_tests` không đổi; cổng cuối chạy sau `[ST-00]`.
 
+### VD-958 — Sóng bổ sung `0.12-9`: tìm kiếm nhiều từ khoá AND cho `vis explain --search` và `vis doc --std --search` (Agent 0, 2026-12-18/19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-957`.
+- **Quyết định**: thêm 2 task nhỏ đồng bộ ngữ nghĩa tìm kiếm CLI với website search (AND theo từ):
+  1. **`ST-1316` — `vis explain --search`**: tách từ khoá theo khoảng trắng (bỏ khoảng trắng thừa), mọi từ phải khớp mã `VSxxxx` hoặc ít nhất một câu mô tả trong 5 ngôn ngữ (không phân biệt hoa/thường); giữ nguyên hành vi một từ, `--json`/`--lang all`, rỗng/không khớp exit 0.
+  2. **`ST-1317` — `vis doc --std --search`**: tách từ khoá theo khoảng trắng, mọi từ phải khớp tên đầy đủ hoặc chữ ký (không phân biệt hoa/thường); kết hợp `--module`, md/json/html, không khớp vẫn cấu trúc rỗng hợp lệ exit 0; từ chối thiếu `--std`/rỗng như cũ.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: `cargo test -p vis-cli --test cli_it -- explain_search_theo_tu_khoa st1308_doc_std_search` 2/2; cổng cuối chạy sau `[ST-00]`.
+
