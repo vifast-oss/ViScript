@@ -111,7 +111,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-19` (`VD-968`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1329` sửa mốc đo `t_a` trước connect trong test `st972_chunked` DONE (`32ef6b27d`), lặp 20/20 PASS; chưa đổi mã sản phẩm. Cổng cuối trên `2bd5a9b0d`: `gate --fast` PASS, `vis-diff 100k lech=0` (82.4s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (852s), docs/state/report/web-sync PASS; soak đã hồi xanh sau lần đỏ `01218`.
 
-**Sóng bổ sung `0.12-20` (`VD-969`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1330` REPL `:doc Type.field`/`Enum.Variant` DONE (`d1ac0f93e`), `pty_tests` 11/11; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-20` (`VD-969`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1330` REPL `:doc Type.field`/`Enum.Variant` DONE (`d1ac0f93e`), `pty_tests` 11/11; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `457c95288`: `gate --fast` PASS, `vis-diff 100k lech=0` (82.8s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `2bd5a9b0d`; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
