@@ -13677,3 +13677,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_hover_va_signature_extern_cmd` PASS; `lsp_hover` 42/42; `lsp_signature` 5/5; cổng cuối chạy sau `[ST-00]`.
 
+### VD-989 — Sóng bổ sung `0.12-40`: REPL `:doc <Enum>.` liệt kê biến thể enum (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-988`.
+- **Quyết định**: thêm `ST-1350` — `repl/than.rs::liet_ke_thanh_vien` thêm nhánh `HItem::Enum` khi `recv` trùng tên enum: liệt kê mọi biến thể `Enum.Variant` với chữ ký rỗng hoặc `Variant(field: type, ...)`, khử trùng theo nhãn, sắp byte chung với std/method/trường/phương thức; receiver lạ vẫn báo lỗi như cũ.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `st1350_doc_liet_ke_bien_the_enum` + `st1327` + `st1330` PASS; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
+

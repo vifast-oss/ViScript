@@ -718,3 +718,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1747 hàng QUEUE)/`gen_decisions_index --check` (977 mục)/
 `web-sync-check` PASS; soak xanh gần nhất 10/10 trên `7c8545cd4` (0.12-38). Chưa bump/tag/push/release `0.12.0`.
 
+## 5al. Sóng bổ sung `0.12-40` (`VD-989`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1350` | REPL `:doc <Enum>.` liệt kê biến thể enum | **DONE**: nhánh `HItem::Enum` trong `liet_ke_thanh_vien`; test `st1350_doc_liet_ke_bien_the_enum` PASS, `st1327`/`st1330` PASS; docs CLI 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

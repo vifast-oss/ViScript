@@ -235,7 +235,7 @@ vis repl --format viterm    # Viterm 인터페이스
 
 `--format viterm`은 stdout에 `hello`/`text`/`diag`/`bye` 프레임을 출력합니다. `vis repl:` 오류는 여전히 평문으로 stderr에 출력됩니다. `--lang vi|en|ja|zh|ko`(또는 `VIS_LANG`, `vis.toml`의 `[diagnostics] lang`)는 `MsgId`가 있는 `VSxxxx` 진단 문장을 번역합니다(text 및 `diag` 프레임 모두). 우선순위는 `--lang` > `VIS_LANG` > `vis.toml` > `vi`입니다. 세션 명령(`:help` 등)과 usage 문구는 베트남어로 유지됩니다.
 
-REPL은 로드 + 타입 검사 + 실행이 모두 성공한 경우에만 상태를 커밋합니다. 따라서 오류가 발생해도 기존 변수는 손실되지 않습니다. `:doc <이름>`은 세션 내 선언(함수, 레코드, enum, alias/newtype, 상수, trait, `Type.method` impl/trait 메서드, `Type.field` 필드, `Enum.Variant` 변형)을 먼저 조회한 뒤 std/메서드/현재 builtin(`panic`만 해당) 시그니처로 넘어가며, 세션을 벗어나지 않습니다. `:doc <receiver>.`(예: `:doc list.`, `:doc Diem.`)는 일치하는 모든 멤버(`std/<receiver>.*` 함수, 범용 `show`의 `*.`를 포함한 코어 `METHODS`, 레코드 필드, 세션 impl/trait 메서드)를 전체 레이블 기준으로 중복 제거해 바이트 순으로 나열하며, 알 수 없는 리시버는 기존처럼 오류를 냅니다.
+REPL은 로드 + 타입 검사 + 실행이 모두 성공한 경우에만 상태를 커밋합니다. 따라서 오류가 발생해도 기존 변수는 손실되지 않습니다. `:doc <이름>`은 세션 내 선언(함수, 레코드, enum, alias/newtype, 상수, trait, `Type.method` impl/trait 메서드, `Type.field` 필드, `Enum.Variant` 변형)을 먼저 조회한 뒤 std/메서드/현재 builtin(`panic`만 해당) 시그니처로 넘어가며, 세션을 벗어나지 않습니다. `:doc <receiver>.`(예: `:doc list.`, `:doc Diem.`)는 일치하는 모든 멤버(`std/<receiver>.*` 함수, 범용 `show`의 `*.`를 포함한 코어 `METHODS`, 레코드 필드, enum 변형(필드 없음/있음), 세션 impl/trait 메서드)를 전체 레이블 기준으로 중복 제거해 바이트 순으로 나열하며, 알 수 없는 리시버는 기존처럼 오류를 냅니다.
 
 TTY 환경에서 **Tab**은 `:` 명령(`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), `:load` 경로, `:doc` 인자(std/builtin/method 이름과 세션 내 선언/메서드/필드/변형, `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`처럼 점 뒤 포함), 타입 문맥으로부터의 record/enum/변수 필드, 세션 이름을 완성합니다. 후보가 여러 개이면 짧은 목록을 stderr에 출력하며(stdout과 섞이지 않음), 들여쓰기 위치에서의 Tab은 여전히 공백 4칸을 삽입합니다.
 
