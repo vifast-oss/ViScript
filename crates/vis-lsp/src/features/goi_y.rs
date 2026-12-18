@@ -717,6 +717,21 @@ fn hover_ns_thanh_vien(kq: &KetQua, start: usize, tu: &str, lang: Lang) -> Optio
     Some(format!("```vis\n{chu_ky}\n```\n\n{mo_ta}{nguon}"))
 }
 
+/// **ST-1340 (VD-979)** — hover builtin trần có chữ ký (`panic`) thay cho `<builtin …>`.
+fn hover_builtin_func(tu: &str, lang: Lang) -> Option<String> {
+    let f = vis_hir::stdlib::sig_builtin(tu)?;
+    let sig = vis_hir::stdlib::chu_ky(tu)?;
+    let mo_ta = match lang {
+        Lang::Vi => "hàm dựng sẵn",
+        Lang::En => "built-in function",
+        Lang::Ja => "組み込み関数",
+        Lang::Zh => "内置函数",
+        Lang::Ko => "내장 함수",
+    };
+    let _ = f;
+    Some(format!("```vis\n{sig}\n```\n\n{mo_ta}"))
+}
+
 /// **ST-1333 (VD-972)** — hover tên module chuẩn `std/<module>`: trong `use std/<module>` hoặc khi
 /// đứng trước `.hàm` có trong `FUNCS` (`fs.read`, `str.trim`). Hiển thị số hàm + gợi ý lệnh tra cứu
 /// theo locale phiên; không nhận biến/tên khác.
@@ -844,6 +859,9 @@ fn gia_tri_hover(kq: &KetQua, byte: usize, lang: Lang) -> Option<(Span, String)>
     } else if let Some(v) = hover_std_module_ten(kq, start, end, tu, lang) {
         // **ST-1333 (VD-972)** — hover tên module chuẩn (`use std/fs`, `fs.read`); đặt trước
         // `<builtin str>` để `use std/str`/`str.trim` hiện mô tả module.
+        v
+    } else if let Some(v) = hover_builtin_func(tu, lang) {
+        // **ST-1340 (VD-979)** — `panic` có chữ ký thật từ `sig_builtin`.
         v
     } else if BUILTIN_VALUE_NAMES.contains(&tu) {
         format!("```vis\n<builtin {tu}>\n```")

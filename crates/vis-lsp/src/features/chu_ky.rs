@@ -231,6 +231,14 @@ pub fn tra_loi_signature(kq: &KetQua, byte: usize, mode: Mode, id: &Value) -> Ve
             }
         }
     }
+    // **ST-1340 (VD-979)**: builtin trần có chữ ký như `panic(` (không phải `print(`).
+    if details.is_empty() && recv.is_none() {
+        if let Some(sig) =
+            vis_hir::stdlib::sig_builtin(&ten).and_then(|_| vis_hir::stdlib::chu_ky(&ten))
+        {
+            details.push(sig);
+        }
+    }
     if details.is_empty() {
         return phan_hoi(id, Value::none());
     }

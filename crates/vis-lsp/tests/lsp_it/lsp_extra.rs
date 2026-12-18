@@ -1285,3 +1285,34 @@ fn lsp_completion_from_local_item() {
     assert!(body2.contains(r#""label":"Diem""#), "{body2}");
     assert!(body2.contains(r#""detail":"./util: type Diem""#), "{body2}");
 }
+
+// ===== ST-1340 (VD-979): hover + signatureHelp builtin panic =====
+
+#[test]
+fn lsp_hover_va_signature_panic_builtin() {
+    let text = "fn main():\n    panic(\"x\")\n";
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&hover(2, URI, 1, 5))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains("panic(str) -> never"), "hover panic: {body}");
+    assert!(body.contains("hàm dựng sẵn"), "mô tả panic: {body}");
+
+    let vao = format!(
+        "{}{}{}",
+        khung(&init()),
+        khung(&did_open(URI, text)),
+        khung(&req_vi_tri(2, "textDocument/signatureHelp", URI, 1, 10))
+    );
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""label":"panic(str) -> never""#), "{body}");
+    assert!(body.contains(r#""parameters":[{"label":"str"}]"#), "{body}");
+    assert!(body.contains(r#""activeParameter":0"#), "{body}");
+}
