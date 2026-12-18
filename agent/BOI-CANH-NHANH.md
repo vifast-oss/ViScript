@@ -81,6 +81,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Tiến độ thực thi 0.12.0 (2026-12-18)**: DONE trên `main` `ST-1290` (`f82bca1c3`, TOCTOU fsio), `ST-1291` (`055e9f2e9`, flake chunked; NIT LSP → `ST-1295`), `ST-1292` (`207677cd9`, `path`/`path(x)`), `ST-1294` (`307634aa6`, fmt MsgId + LSP docs), `ST-1287` (`29c1ae68d`, web 151 tài liệu docs + canonical/hreflang/sitemap), `ST-1293` (`713feb37f`, fast-path concat interp; `str_concat` −81%), `ST-1296` (`a97cc5c28`, `VD-951`, reset VM safety fuel theo từng request HTTP; test 100×100k vòng PASS), `ST-1295` (`427941b2f`, LSP biến cấp kịch bản theo `sym` HIR; `lsp_it` 232/232). Trên cây gộp `0e75993c8`: `gate --fast` PASS, `vis-diff 100k lech=0`, web lib 16/16 + `vis-web-build --apply` PASS (wasm `2fdd941e…`), docs/state/report/web-sync/dag PASS; fuzz dài parser + lex tới 19:00 JST **PASS 0 vi phạm** (parser 1.187.429.142 ca/26.831.188.766 token; lex 949.321.728 ca/17.092.223.711 token, 25/25 kind; log `/home/ps/vislogs/fuzz-012-until19-*.log`); **soak 10/10 vòng PASS** (`859s` trên `d0e078910`, log `/home/ps/vislogs/soak-v012-post-1295-20261218.log`). **Chưa bump/phát hành `0.12.0`; `v0.11.0` vẫn là bản công khai hiện hành.**
 
+**Sóng bổ sung `0.12-5` (`VD-952`, 2026-12-18→10:00 JST 2026-12-19)**: `ST-1297` `PathLike` cho `std/fs`+`std/path` (`API-STD` vẫn 461/29), `ST-1298` tìm kiếm tài liệu website từ `docs/`, `ST-1299` nốt hiệu năng Pha 8 + ảnh chụp `docs/BENCHMARKS.md`; chưa bump/release `0.12.0`.
+
 ## 7. Từ điển nhanh
 
 - **Agent 0 / Architect:** người/agent chốt ngữ nghĩa, API, SPEC, phạm vi và phát hành; chỉ nhận chat-only handoff, không cần đọc mã.

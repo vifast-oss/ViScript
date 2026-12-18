@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-951`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-952`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **940** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **941** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -954,3 +954,4 @@
 | VD-949 | Phát hành GitHub Release `v0.11.0` (Latest, 14 asset, ký Ed25519) và deploy website `build-20261218133646` (Agent 2 theo yêu cầu chủ dự án, 2026-12-18) | đã chốt | 13369 |
 | VD-950 | Không vội `1.0.0`; tiếp tục dòng 0.x và chốt kế hoạch phát triển `v0.12.0` (Agent 0, 2026-12-18) | đã chốt | 13380 |
 | VD-951 | ST-1296: đặt lại VM safety fuel theo từng yêu cầu HTTP, giữ ngân sách ngữ nghĩa tích lũy (Agent 0, 2026-12-18) | đã chốt | 13391 |
+| VD-952 | Sóng bổ sung `0.12-5`: `PathLike` cho std/fs+std/path, tìm kiếm tài liệu web, nốt hiệu năng Pha 8 (Agent 0, 2026-12-18) | đã chốt | 13397 |
