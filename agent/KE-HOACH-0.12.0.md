@@ -227,3 +227,9 @@ gzip `2.018.313 B`, search-index 151 tài liệu/2.240.123 B, 5 ngữ × 122 kh�
 
 Nguyên tắc: không đụng mục `Không làm` §4; giữ bất biến công khai; chưa bump/release `0.12.0`.
 
+**Cổng cuối sóng `0.12-7` trên `1f628b2b7`**: `./vis-dev gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff`
+`lech=0` (`tong=100000`, `chay=94611`, 82.0s); `cargo clippy --workspace --all-targets -- -D warnings` PASS;
+`bin/vis-web-build --apply` PASS (wasm `1a2e40b6…`, gzip `2.018.313 B`, search-index 151 tài liệu/2.241.830 B);
+`vis-state-check`/`vis-docs-check`/`report-check --all` (1712 hàng QUEUE)/`gen_decisions_index --check` (945 mục)/
+`web-sync-check` PASS. Chưa chạy lại soak cho riêng `0.12-7`; soak gần nhất 10/10 trên `bd088ddc4`.
+
