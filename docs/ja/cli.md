@@ -205,6 +205,7 @@ vis repl --format viterm    # Viterm インタフェース
 :type 1 + 2
 :doc str.split             # シグネチャを表示: str.split(str, str) -> list[str]
 :doc map.entries           # メソッドも可: map.entries(map[K, V]) -> list[tuple[K, V]]
+:doc list.                 # レシーバー `list` の全メンバーを一覧（std/メソッド/セッション）
 :env                       # セッションの名前と静的型を列挙
 :load vd.vis               # ファイル全体を原子的なブロックとして投入
 :help        # 別名 :h
@@ -214,7 +215,7 @@ vis repl --format viterm    # Viterm インタフェース
 
 隠し別名: `:q`/`:h`/`:d`/`:t`（それぞれ `:quit`/`:help`/`:doc`/`:type` に対応）。各行は `=> <値> : <型>` を出力する。複数行ブロックは空行で確定される。`:load <ファイル>` でファイルが存在しない場合は stderr に報告するのみでセッション状態は保持される（終了時の終了コードは 0）。`--format viterm` は `hello`/`text`/`diag`/`bye` フレームを stdout に出力する。`vis repl:` のエラーは引き続きプレーンテキストで stderr に出力される。`--lang vi|en|ja|zh|ko`（または `VIS_LANG`、`vis.toml` の `[diagnostics] lang`）は、`MsgId` を持つ `VSxxxx` 診断文を翻訳する（テキストおよび `diag` フレームの双方）。優先順位は `--lang` > `VIS_LANG` > `vis.toml` > `vi` である。セッションコマンド（`:help` など）および usage はベトナム語のままである。
 
-REPL は、ロード・型検査・実行がすべて成功した場合にのみ状態をコミットする。エラーが発生しても既存の変数は失われない。`:doc <名前>` はセッション内の宣言（関数、レコード、列挙、alias/newtype、定数、trait、`Type.method` の impl/trait メソッド）を先に照会し、続いて std/メソッド/現時点の builtin（`panic` のみ）のシグネチャをセッションを離れずに表示する。**Tab**（TTY）により、`:` コマンド（`:type`、`:doc`、`:env`、`:load`、`:reset`、`:help`、`:quit`）、`:load` のパス、`:doc` の引数（std/builtin/method 名とセッション内の宣言/メソッド。`str.upp`/`Diem.to` のようなドット後も含む）、型コンテキストおよびセッション名から導かれるレコード/列挙/変数フィールドを補完できる。候補が複数ある場合は短い一覧を stderr に表示し（stdout と混在しない）、インデント位置での Tab は引き続き4つの空白を挿入する。REPL 内の型診断は、`vis check` のような行/列ではなく `0:0` を表示する場合がある。
+REPL は、ロード・型検査・実行がすべて成功した場合にのみ状態をコミットする。エラーが発生しても既存の変数は失われない。`:doc <名前>` はセッション内の宣言（関数、レコード、列挙、alias/newtype、定数、trait、`Type.method` の impl/trait メソッド）を先に照会し、続いて std/メソッド/現時点の builtin（`panic` のみ）のシグネチャをセッションを離れずに表示する。`:doc <レシーバー>.`（例 `:doc list.`、`:doc Diem.`）は一致する全メンバー（`std/<receiver>.*` 関数、コア `METHODS`（汎用 `show` の `*.` を含む）、レコードフィールド、セッションの impl/trait メソッド）をラベル単位で重複排除しバイト順に一覧表示する。未知のレシーバーは従来どおりエラー。**Tab**（TTY）により、`:` コマンド（`:type`、`:doc`、`:env`、`:load`、`:reset`、`:help`、`:quit`）、`:load` のパス、`:doc` の引数（std/builtin/method 名とセッション内の宣言/メソッド。`str.upp`/`Diem.to` のようなドット後も含む）、型コンテキストおよびセッション名から導かれるレコード/列挙/変数フィールドを補完できる。候補が複数ある場合は短い一覧を stderr に表示し（stdout と混在しない）、インデント位置での Tab は引き続き4つの空白を挿入する。REPL 内の型診断は、`vis check` のような行/列ではなく `0:0` を表示する場合がある。
 
 > **状態持続に関する注記:** 次の入力ではセッションの**ファイルレベル環境**が復元される。そのため、関数やループ内部での変更（`inc()`、`for …: c = c + 1`、`xs.push(v)` など）は次の入力後も保持される。`let`/`var` の初期化子は再実行されないため、副作用が重複することはない。`:reset` はプレフィックスとセッション環境の双方を消去する。
 

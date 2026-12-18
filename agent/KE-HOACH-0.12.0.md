@@ -368,3 +368,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-16`; soak gần nhất 10/10 trên `b6e8cb435`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5o. Sóng bổ sung `0.12-17` (`VD-966`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1327` | REPL `:doc <receiver>.` liệt kê thành viên std/method/phiên | **DONE `a7ba39386`**: `liet_ke_thanh_vien` + nhánh trailing dot; test `st1327_doc_liet_ke_thanh_vien` PASS, `pty_tests` 10/10; docs 5 ngữ/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

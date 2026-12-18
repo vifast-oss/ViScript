@@ -13516,3 +13516,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_hover_ham_std_module_va_5_ngu` PASS; cổng cuối chạy sau `[ST-00]`.
 
+### VD-966 — Sóng bổ sung `0.12-17`: REPL `:doc <receiver>.` liệt kê thành viên (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-965`.
+- **Quyết định**: thêm `ST-1327` — `:doc <receiver>.` (kết thúc bằng dấu chấm, `receiver` khác rỗng) liệt kê mọi thành viên khớp: hàm `std/<receiver>.*` (FUNCS), phương thức lõi `METHODS` theo `recv_ten` (và `SHOW_UNIVERSAL` cho `*`), trường bản ghi + phương thức `impl`/trait của phiên (tra qua `chu_ky_nguoi_dung`); khử trùng theo nhãn đầy đủ, sắp theo byte, mỗi dòng `nhãn  chữ ký`; receiver không khớp giữ lỗi cũ `không thấy ...`; cập nhật `:help`/tài liệu CLI 5 ngữ/SPEC/COMPATIBILITY.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `st1327_doc_liet_ke_thanh_vien` PASS, `repl::pty_tests` 10/10; cổng cuối chạy sau `[ST-00]`.
+
