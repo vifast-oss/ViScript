@@ -87,7 +87,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-7` (`VD-956`, 2026-12-18→10:00 JST 2026-12-19)**: `ST-1312` REPL `:doc` tra thêm khai báo người dùng trong phiên DONE (`fd7ba338d`, `repl::pty_tests` 9/9), `ST-1313` LSP `signatureHelp` hỗ trợ phương thức `impl`/trait DONE (`935b0ad24`), `ST-1314` LSP `documentLink` URL `http(s)` DONE (`e1ec81ddd`, `lsp_it` 240/240); docs CLI 5 ngữ/LSP/COMPATIBILITY đồng bộ. Cổng cuối trên `1f628b2b7`: `gate --fast` PASS, `vis-diff 100k lech=0` (82.0s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1a2e40b6…`, gzip `2.018.313 B`), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-8` (`VD-957`, 2026-12-18→10:00 JST 2026-12-19)**: `ST-1315` REPL Tab hoàn thành đối số `:doc` (khai báo phiên + std/builtin/method + hậu tố sau dấu chấm) DONE (`f02d0aea1`, `repl::completion_tests` 2/2); docs CLI 5 ngữ/SPEC đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-8` (`VD-957`, 2026-12-18→10:00 JST 2026-12-19)**: `ST-1315` REPL Tab hoàn thành đối số `:doc` (khai báo phiên + std/builtin/method + hậu tố sau dấu chấm) DONE (`f02d0aea1`, `repl::completion_tests` 2/2); docs CLI 5 ngữ/SPEC đồng bộ. Cổng cuối trên `0ecf972f8`: `gate --fast` PASS, `vis-diff 100k lech=0` (82.4s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1a2e40b6…`, gzip `2.018.313 B`), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
