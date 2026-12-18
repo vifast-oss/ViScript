@@ -277,13 +277,18 @@ rỗng/null như bảng.
   trong tệp hiện tại theo `sym` HIR (`ST-1295`, không sửa trường/nhãn record/`p.x`, không lan tệp
   khác); phạm vi cấp tệp/toàn cục ⇒ sửa tệp hiện tại, các buffer đang mở và tệp dưới root (tối đa
   200 tệp); tối đa **200** `TextEdit` mỗi tệp. Không chạm chuỗi/chú thích/từ khoá.
-- **`textDocument/signatureHelp`**: `SignatureHelp` hoặc `null`. Hỗ trợ **hàm cấp tệp** và **phương
-  thức `impl`/trait** đã có trong HIR (`phuong`, `ST-1313`/`VD-956`; có thể trả nhiều chữ ký khớp tên
-  đã khử trùng, `activeSignature = 0`); builtin/method std và tên không khớp trả `null`. Dạng:
-  `{"signatures":[{"label":"fn …","parameters":[{"label":"a: int"},…]}],"activeSignature":0,"activeParameter":N}`;
+- **`textDocument/signatureHelp`**: `SignatureHelp` hoặc `null`. Hỗ trợ **hàm cấp tệp** (gọi trần),
+  **phương thức `impl`/trait** đã có trong HIR (`phuong`, `ST-1313`/`VD-956`), **hàm `std/<module>`
+  gọi qua module** (`str.trim(`, `fs.read(`, `ST-1325`/`VD-964`) và **phương thức lõi/sugar trên biến
+  đã khai báo kiểu** (`let s: str`; `s.upper(`, `s.center(`, `p.basename(`; tra `kq.bien` rồi
+  `phuong_loi`, `ST-1325`/`VD-964`). Có thể trả nhiều chữ ký `impl`/trait khớp tên đã khử trùng,
+  `activeSignature = 0`; builtin trần không có chữ ký (vd `print(`) và tên không khớp trả `null`.
+  Dạng: `{"signatures":[{"label":"fn …","parameters":[{"label":"a: int"},…]}],"activeSignature":0,"activeParameter":N}`
+  (với std/method lõi `label` không có tiền tố `fn `, vd `str.upper(str) -> str`);
   `activeParameter` đếm dấu phẩy độ sâu 0 giữa `(` và con trỏ, kẹp vào số tham số − 1; với lời gọi
-  phương thức có `self`, giá trị này được bù số tham số `self` đứng đầu để trỏ đúng phần tử trong
-  `parameters` hiển thị (ví dụ `p.cong(2` ⇒ `activeParameter = 1` cho `y`).
+  phương thức có `self` hoặc receiver hiển thị đứng đầu (`str.upper(str)`), giá trị này được bù số
+  tham số receiver để trỏ đúng phần tử trong `parameters` hiển thị (ví dụ `p.cong(2` ⇒
+  `activeParameter = 1` cho `y`; `s.center(5, ` ⇒ `activeParameter = 2` cho tham số `str` thứ ba).
 
 ### 5.4. CodeLens, semantic tokens, inlay hint, folding
 

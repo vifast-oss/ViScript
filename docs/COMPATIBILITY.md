@@ -126,7 +126,8 @@
   `documentLink` URL trong chú thích/chuỗi (`ST-1314`), `signatureHelp` cho phương thức `impl`/trait
   (`ST-1313`), completion đường dẫn module trong `use`/`from` (`std/` và tương đối, `ST-1320`),
   `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`),
-  `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`);
+  `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`),
+  `signatureHelp` hỗ trợ hàm `std/<module>` và phương thức lõi/sugar trên biến có kiểu (`ST-1325`);
   bộ ngữ pháp VS Code nhận `pub(pkg)` và từ chối `pub(test)`.
 - `vis completion <bash|zsh|fish|powershell>` (`ST-1244`): PowerShell dùng
   `Register-ArgumentCompleter -Native -CommandName vis`.

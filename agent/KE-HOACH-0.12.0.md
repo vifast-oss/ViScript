@@ -338,3 +338,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `web-sync-check` PASS. Chưa chạy lại soak riêng cho `0.12-14`; soak gần nhất 10/10 trên `b371d26d1`.
 Chưa bump/tag/push/release `0.12.0`.
 
+## 5m. Sóng bổ sung `0.12-15` (`VD-964`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1325` | LSP `signatureHelp` cho hàm `std/<module>` và phương thức lõi/sugar | **DONE `a54612841`**: `ngu_canh` trả receiver, tra `stdlib::chu_ky` + `phuong_loi::chu_ky_phuong`, bù receiver; test `lsp_signature_help_std_va_phuong_loi` PASS; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

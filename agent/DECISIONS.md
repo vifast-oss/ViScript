@@ -13502,3 +13502,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_folding_range_khoi_chu_thich` + `lsp_folding_range_hai_ham` PASS; cổng cuối chạy sau `[ST-00]`.
 
+### VD-964 — Sóng bổ sung `0.12-15`: LSP `signatureHelp` cho hàm `std/<module>` và phương thức lõi/sugar (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-963`.
+- **Quyết định**: thêm `ST-1325` — `textDocument/signatureHelp` nhận thêm (a) gọi hàm `std/<module>` qua module (`str.trim(`, `fs.read(`) từ `vis_hir::stdlib::chu_ky`; (b) phương thức lõi/sugar trên biến đã khai báo kiểu (`let s: str`, `let p: path`; `s.upper(`, `s.center(`, `p.basename(`) qua `kq.bien` + `phuong_loi::chu_ky_phuong`; bù 1 `activeParameter` cho receiver hiển thị của phương thức lõi/sugar; item cấp tệp chỉ tra cho gọi trần (không lẫn `p.cong(` với `fn cong`); giữ nguyên trả `null` cho builtin trần không có chữ ký (`print(`) và tên không khớp.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: `lsp_signature_help_std_va_phuong_loi` PASS, `lsp_signature_help_*` 4/4 PASS; cổng cuối chạy sau `[ST-00]`.
+
