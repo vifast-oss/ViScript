@@ -270,3 +270,10 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 
 Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 
+**Cổng cuối sóng `0.12-10` trên `929a098ba`**: `./vis-dev gate --fast` PASS; `VIS_DIFF_N=100000 ./bin/vis-diff`
+`lech=0` (`tong=100000`, `chay=94611`, 81.8s); `cargo clippy --workspace --all-targets -- -D warnings` PASS;
+`bin/vis-web-build --apply` PASS (wasm `1a2e40b6…`, gzip `2.018.313 B`); `bin/vis-soak` **10/10 vòng PASS**
+(`836s`, log `/home/ps/vislogs/soak-v012-01210-20261219.log`); `vis-state-check`/`vis-docs-check`/
+`report-check --all` (1716 hàng QUEUE)/`gen_decisions_index --check` (948 mục)/`web-sync-check` PASS.
+Chưa bump/tag/push/release `0.12.0`.
+
