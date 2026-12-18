@@ -13579,3 +13579,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `lsp_signature_help_ham_nhap_tu_module` PASS, `signature_help` 5/5; cổng cuối chạy sau `[ST-00]`.
 
+### VD-975 — Sóng bổ sung `0.12-26`: LSP `foldingRange` khối điều khiển nhiều dòng (Agent 0, 2026-12-19)
+
+- **Căn cứ**: tiếp tục bổ sung tính năng `0.12.0` trong giờ thấp điểm tới 10:00 JST 2026-12-19; kế thừa `VD-950`..`VD-974`.
+- **Quyết định**: thêm `ST-1336` — `textDocument/foldingRange` (nhận thêm `Mode` tài liệu) parse CST và thêm vùng gấp cho `IfStmt`/`ForStmt`/`WhileStmt`/`LoopStmt`/`ScopeStmt`/`MatchStmt`/`IfExpr`/`MatchExpr` nhiều dòng; `endLine` lấy token nội dung cuối (bỏ `NEWLINE`/`INDENT`/`DEDENT`/`EOF`) để không nuốt dòng kế; khử trùng theo `(startLine,endLine,kind)`, trần 500; giữ nhánh khai báo/chú thích cũ.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
+- **Kiểm chứng**: test `lsp_folding_range_khoi_dieu_khien` + nhóm `folding` 3/3 PASS; cổng cuối chạy sau `[ST-00]`.
+

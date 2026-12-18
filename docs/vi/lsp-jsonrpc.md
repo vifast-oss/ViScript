@@ -323,11 +323,13 @@ rỗng/null như bảng.
   lambda suy được kiểu); `label` là `": " + kiểu`; bỏ qua khai báo có `: T`, pattern giã, `var self`,
   hoặc kiểu không chắc.
 - **`textDocument/foldingRange`**: `FoldingRange[]` dạng `{startLine, endLine, kind?}` (0-based) cho
-  khai báo nhiều dòng (fn/type/enum/trait và trường/variant lồng) và cụm **≥ 2 dòng chú thích
+  khai báo nhiều dòng (fn/type/enum/trait và trường/variant lồng), cụm **≥ 2 dòng chú thích
   `#`/`##` đứng riêng liên tiếp** (`kind: "comment"`; `ST-1324`/`VD-963`; `#` nằm trong chuỗi nhiều
-  dòng không tính, dòng lẻ hoặc có dòng trống/dòng mã xen giữa không gộp), tối đa **500**, sắp theo
-  `(startLine, endLine, kind)`; `endLine` của khai báo là dòng cuối thực sự có nội dung (span kết
-  thúc ở đầu dòng kế thì lùi một dòng).
+  dòng không tính, dòng lẻ hoặc có dòng trống/dòng mã xen giữa không gộp) và **khối điều khiển nhiều
+  dòng** từ CST (`if`/`for`/`while`/`loop`/`scope`/`match`, gồm `if`/`match` dạng biểu thức;
+  `ST-1336`/`VD-975`; không gắn `kind`), tối đa **500**, khử trùng và sắp theo
+  `(startLine, endLine, kind)`; `endLine` của khai báo/khối là dòng cuối thực sự có token nội dung
+  (bỏ `NEWLINE`/`INDENT`/`DEDENT`/`EOF`, span kết thúc ở đầu dòng kế thì lùi một dòng).
 
 ### 5.5. Code action và định dạng
 

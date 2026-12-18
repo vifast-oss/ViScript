@@ -128,7 +128,8 @@
   `documentLink` URL trong chú thích/chuỗi (`ST-1314`), `signatureHelp` cho phương thức `impl`/trait
   (`ST-1313`), completion đường dẫn module trong `use`/`from` (`std/` và tương đối, `ST-1320`),
   `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`),
-  `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`),
+  `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`) và khối điều khiển
+  nhiều dòng (`if`/`for`/`while`/`loop`/`scope`/`match`, `ST-1336`),
   `signatureHelp` hỗ trợ hàm `std/<module>`, phương thức lõi/sugar trên biến có kiểu (`ST-1325`) và
   hàm nhập từ module (`from`/namespace alias, `ST-1335`),
   `hover` hàm `std/<module>` gọi qua module (`ST-1326`), tên module chuẩn trong `use std/<module>`/

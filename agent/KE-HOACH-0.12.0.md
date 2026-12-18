@@ -506,3 +506,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1733 hàng QUEUE)/`gen_decisions_index --check` (963 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5x. Sóng bổ sung `0.12-26` (`VD-975`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1336` | LSP `foldingRange` khối điều khiển nhiều dòng | **DONE `68d4f7438`**: `gom_khoi` CST + `cuoi_noi_dung`; test `lsp_folding_range_khoi_dieu_khien` PASS, `folding` 3/3; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+
