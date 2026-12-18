@@ -1415,7 +1415,7 @@ theo kế hoạch `v0.12.0` được ghi rõ `VD-950`.
 | `if let v = x` irrefutable | Được chấp nhận, phát cảnh báo `VS0418` (exit 0) | Khác thiết kế “phải là pattern”; pattern `Some(v)`/`Ok(v)`/`Err(e)` không cảnh báo; dùng `let` khi luôn khớp |
 | `let xs = []`/`let m = {}` | Chấp nhận khi có chú thích đích, rỗng-sinh-từ-rỗng, hoặc suy từ generic; phần tử `{error}` không nguồn generic tới kiểu cuối bị chối `VS0412` | Gợi ý chú thích kiểu tại điểm khai báo (cổng kiểu-cuối ST-514i/m/n; xem §4.3) |
 | `vis plugin` liên kết tĩnh | ABI V2 (`vis-plugin-abi`) + macro có sẵn, nhưng bản `vis` phát hành không đăng ký sẵn plugin tĩnh | Cần bản build tuỳ biến |
-| `vis lsp` đặc tả giao thức đầy đủ | Mô tả tính năng ở mức CLI; chưa có tài liệu JSON-RPC độc lập | Dùng nguồn `crates/vis-lsp` làm tham chiếu |
+| `vis lsp` đặc tả giao thức đầy đủ | **Đã có** tài liệu canonical [`lsp-jsonrpc.md`](vi/lsp-jsonrpc.md) (`ST-1294`, 0.12.0): khung `Content-Length`, vòng đời, capabilities, method/params/result, giới hạn | Nguồn sự thật vẫn là `crates/vis-lsp`; tài liệu liên kết mã/test để đối chiếu |
 | `size`/`duration`/`percent` biên | Có giới hạn biểu diễn/làm tròn (R10); ca cực trị cần kiểm riêng | Tràn phép tính `percent` báo `VS0507` |
 | `bit_and`/`bit_or`/`bit_xor`/`bit_not`/`shl`/`shr`/`ushr` | **Đã có** `std/bit` (`ST-875`) với tên `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` | Bảy hàm trên `int`; đếm dịch chuyển ngoài `0..63` ⇒ `Err` dữ liệu (`Result[int, Error]`); `|` không phải bit-or (xem §4.6) |
 

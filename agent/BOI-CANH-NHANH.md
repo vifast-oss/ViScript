@@ -79,6 +79,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 6. **Không làm trong 0.12.0**: `ref[T]/weak[T]` (đề xuất chuyên đề `0.13.0` sau ADR), `datetime`/`instant` (không triển khai trong `0.x`; giữ `std/time` epoch int UTC), `Future`/`Iterator` tổng quát/`select {}`/thêm module std diện rộng, `ST-1288` (backlog sau 0.12), soak 24h/fuzz 8h dài (để dành mốc `1.0.0`).
 7. **Điều kiện mở `1.0.0` (để sau)**: hoàn tất 0.12.0 + chu kỳ dùng thử; chốt quyết định mở; chạy đủ soak 24h/fuzz 8h + 3-OS native + WASI/clippy/`vis-diff` trên đúng commit phát hành. Chi tiết đầy đủ: [`KE-HOACH-0.12.0.md`](KE-HOACH-0.12.0.md).
 
+**Tiến độ thực thi 0.12.0 (2026-12-18)**: DONE trên `main` `ST-1290` (`f82bca1c3`, TOCTOU fsio), `ST-1291` (`055e9f2e9`, flake chunked; NIT LSP → `ST-1295`), `ST-1292` (`207677cd9`, `path`/`path(x)`), `ST-1294` (`307634aa6`, fmt MsgId + LSP docs), `ST-1287` (`29c1ae68d`, web 151 tài liệu docs + canonical/hreflang/sitemap). Còn `ST-1293` (hiệu năng có đo), `ST-1295` (LSP lọc ký hiệu cấp tệp), `ST-1296` (fuel/runtime server web trước deploy). **Chưa bump/phát hành `0.12.0`; `v0.11.0` vẫn là bản công khai hiện hành.**
+
 ## 7. Từ điển nhanh
 
 - **Agent 0 / Architect:** người/agent chốt ngữ nghĩa, API, SPEC, phạm vi và phát hành; chỉ nhận chat-only handoff, không cần đọc mã.
@@ -89,3 +91,5 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 - **`Value` 32B:** kích thước `size_of::<Value>()` bất biến của runtime.
 - **`vis-diff 100k`:** sinh 100.000 chương trình so sánh interpreter và VM, yêu cầu 0 lệch.
 - **Cổng phát hành đầy đủ:** bộ kiểm 3 OS native + soak/fuzz dài + WASI/clippy trước phát hành chính thức — **chưa đạt cho 0.11.0**.
+
+

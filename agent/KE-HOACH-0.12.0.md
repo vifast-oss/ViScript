@@ -140,6 +140,20 @@ Mọi lát tuân thủ: nhánh `plan/<việc>`, commit `[ST-###]` tách `[ST-00]
 `./vis-dev gate --fast` (và `vis-diff 100k` nếu chạm compiler/runtime/VM/WASM), báo cáo cổng thật;
 không đóng task nào khi chưa có diff/test tương ứng.
 
+## 5b. Tình trạng thực thi (cập nhật 2026-12-18)
+
+- **Đã xong trên `main`**: `ST-1290` (`f82bca1c3`, TOCTOU fsio), `ST-1291` (`055e9f2e9`,
+  flake chunked; NIT top-level HIR/LSP xác nhận còn → tách `ST-1295`), `ST-1292`
+  (`207677cd9`, `path(str)->path` + kiểu `path`), `ST-1294` (`307634aa6`, `vis fmt`
+  MsgId 5 ngữ + `docs/vi/lsp-jsonrpc.md`), `ST-1287` (`29c1ae68d`, web render 151 tài liệu
+  `docs/`, canonical/hreflang/sitemap động).
+- **Còn lại**: `ST-1293` (hiệu năng có đo — đang rà soát/chốt phạm vi), `ST-1295` (NIT LSP
+  lọc ký hiệu cấp tệp, sau 0.12.0), `ST-1296` (fuel/runtime server web dài hạn — phải xử lý
+  trước deploy 0.12.0).
+- **Chưa phát hành `0.12.0`**: `v0.11.0` vẫn là bản công khai hiện hành; chưa bump version,
+  chưa tạo tag/release mới. Cổng cuối `gate --fast` + `vis-diff 100k` chạy trên cây gộp
+  trước khi chốt phát hành.
+
 ## 6. Rủi ro & điểm cần chú ý
 
 - **TOCTOU `fsio`**: thay đổi helper dùng chung ảnh hưởng loader/cache/CLI/pkg/up; phải giữ nguyên
