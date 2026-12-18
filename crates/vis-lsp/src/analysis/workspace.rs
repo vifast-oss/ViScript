@@ -101,6 +101,13 @@ pub fn tra_loi_symbol(root: Option<&Path>, query: &str, id: &Value) -> Vec<u8> {
     let Some(root) = root else {
         return phan_hoi(id, Value::list(Vec::new()));
     };
+    // **ST-1323 (VD-962)** — query không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng
+    // trắng là AND (mỗi từ khớp tên ký hiệu).
+    let terms: Vec<String> = query
+        .to_lowercase()
+        .split_whitespace()
+        .map(str::to_string)
+        .collect();
     let mut files = Vec::new();
     gom(root, &mut files, 0);
     let mut out: Vec<Value> = Vec::new();
@@ -116,8 +123,11 @@ pub fn tra_loi_symbol(root: Option<&Path>, query: &str, id: &Value) -> Vec<u8> {
         let kq = phan_tich(&text, mode);
         let uri = super::duong_thanh_uri(&p, cfg!(windows));
         for k in &kq.ky_hieu {
-            if !query.is_empty() && !k.ten.contains(query) {
-                continue;
+            if !terms.is_empty() {
+                let ten = k.ten.to_lowercase();
+                if !terms.iter().all(|t| ten.contains(t)) {
+                    continue;
+                }
             }
             out.push(m(vec![
                 ("name", s(&k.ten)),

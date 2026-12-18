@@ -408,3 +408,49 @@ fn workspace_symbol_nhan_tep_dung_16_mib() {
         "tệp đúng 16 MiB (biên bao hàm) phải được quét: {body}"
     );
 }
+
+/// **ST-1323 (VD-962)** — `workspace/symbol`: lọc query không phân biệt hoa/thường và nhiều từ
+/// cách nhau bởi khoảng trắng là AND; query toàn khoảng trắng coi như rỗng.
+#[test]
+fn workspace_symbol_query_khong_phan_biet_hoa_thuong_va_nhieu_tu() {
+    let n = DEM.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("vis-lsp-wsq-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    std::fs::write(
+        d.join("a.vis"),
+        "fn alpha_beta():\n    print(1)\n\nfn alpha_gamma():\n    print(2)\n\nfn beta_delta():\n    print(3)\n",
+    )
+    .expect("a");
+    let uri = format!("file://{}", d.display());
+
+    let vao = format!("{}{}", khung(&init_root(&uri)), khung(&symbol(2, "ALPHA")));
+    let (code, out, err) = chay(&vao);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(body.contains(r#""name":"alpha_beta""#), "{body}");
+    assert!(body.contains(r#""name":"alpha_gamma""#), "{body}");
+    assert!(!body.contains(r#""name":"beta_delta""#), "{body}");
+
+    let vao = format!(
+        "{}{}",
+        khung(&init_root(&uri)),
+        khung(&symbol(2, "  BETA   alpha "))
+    );
+    let (code, out, err) = chay(&vao);
+    let _ = std::fs::remove_dir_all(&d);
+    assert_eq!(code, 0, "stderr: {err}");
+    let body = frame_cuoi(&out);
+    assert!(
+        body.contains(r#""name":"alpha_beta""#),
+        "AND nhiều từ: {body}"
+    );
+    assert!(
+        !body.contains(r#""name":"alpha_gamma""#),
+        "thiếu beta: {body}"
+    );
+    assert!(
+        !body.contains(r#""name":"beta_delta""#),
+        "thiếu alpha: {body}"
+    );
+}
