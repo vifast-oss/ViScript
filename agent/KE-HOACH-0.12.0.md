@@ -566,3 +566,11 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1737 hàng QUEUE)/`gen_decisions_index --check` (967 mục)/
 `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+## 5ab. Sóng bổ sung `0.12-30` (`VD-979`, giờ thấp điểm tới 10:00 JST 2026-12-19)
+
+| Task | Nội dung | Tiêu chí xong |
+|---|---|---|
+| `ST-1340` | LSP hover + signatureHelp builtin `panic` | **DONE `3783399ca`**: `hover_builtin_func` + `sig_builtin`; test `lsp_hover_va_signature_panic_builtin` PASS, `signature_help` 5/5; docs LSP/SPEC/COMPATIBILITY |
+
+Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
+

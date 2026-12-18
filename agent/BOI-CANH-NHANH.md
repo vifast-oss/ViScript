@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-978``````````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
+> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-979```````````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút
@@ -130,6 +130,8 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 **Sóng bổ sung `0.12-28` (`VD-977`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1338` LSP completion tên hàm sau `from std/<module> use` DONE (`de4b5409e`); docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `581bcbc93`: `gate --fast` PASS, `vis-diff 100k lech=0` (83.2s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `f40e821df`; chưa bump/release `0.12.0`.
 
 **Sóng bổ sung `0.12-29` (`VD-978`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1339` LSP completion item module địa phương sau `from` DONE (`5751d3a2a`), `lsp_completion` 35/35; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `71a0b8093`: `gate --fast` PASS, `vis-diff 100k lech=0` (82.2s), clippy workspace `-D warnings` PASS, `vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (847s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
+
+**Sóng bổ sung `0.12-30` (`VD-979`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1340` LSP hover + signatureHelp builtin `panic` DONE (`3783399ca`), `signature_help` 5/5; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-978`, 2026-12-18). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-979`, 2026-12-18). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **967** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **968** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -981,3 +981,4 @@
 | VD-976 | Sóng bổ sung `0.12-27`: `vis test --filter` không phân biệt hoa/thường + nhiều từ AND (Agent 0, 2026-12-19) | đã chốt | 13589 |
 | VD-977 | Sóng bổ sung `0.12-28`: LSP completion tên hàm sau `from std/<module> use` (Agent 0, 2026-12-19) | đã chốt | 13596 |
 | VD-978 | Sóng bổ sung `0.12-29`: LSP completion item module địa phương sau `from` (Agent 0, 2026-12-19) | đã chốt | 13603 |
+| VD-979 | Sóng bổ sung `0.12-30`: LSP `hover` + `signatureHelp` cho builtin `panic` (Agent 0, 2026-12-19) | đã chốt | 13610 |

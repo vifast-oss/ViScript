@@ -134,8 +134,9 @@
   `workspace/symbol` lọc query không phân biệt hoa/thường và nhiều từ AND (`ST-1323`),
   `foldingRange` gộp cụm chú thích liên tiếp (`kind: "comment"`, `ST-1324`) và khối điều khiển
   nhiều dòng (`if`/`for`/`while`/`loop`/`scope`/`match`, `ST-1336`),
-  `signatureHelp` hỗ trợ hàm `std/<module>`, phương thức lõi/sugar trên biến có kiểu (`ST-1325`) và
-  hàm nhập từ module (`from`/namespace alias, `ST-1335`),
+  `signatureHelp` hỗ trợ hàm `std/<module>`, phương thức lõi/sugar trên biến có kiểu (`ST-1325`),
+  hàm nhập từ module (`from`/namespace alias, `ST-1335`) và builtin có chữ ký `panic`
+  (`ST-1340`, kèm hover `panic`),
   `hover` hàm `std/<module>` gọi qua module (`ST-1326`), tên module chuẩn trong `use std/<module>`/
   receiver `.hàm` (`ST-1333`) và thành viên namespace module đã `use` (`u.tinh`, `ST-1334`),
   `definition` trên đường dẫn module địa phương trong `use`/`from` (`ST-1328`); bộ ngữ pháp VS Code

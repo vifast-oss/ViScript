@@ -227,7 +227,8 @@ rỗng/null như bảng.
   `recv` là biến có kiểu) → trường → ký hiệu (variant/field) →
   tên module chuẩn trong `use std/<module>` hoặc trước `.hàm` có trong `FUNCS` (`str.trim`, `fs.read`;
   `ST-1333`/`VD-972`, mô tả 5 ngôn ngữ kèm số hàm + gợi ý `vis doc --std --module <module>`) →
-  giá trị dựng sẵn → từ khoá → phương thức `impl`/`trait` → phương thức lõi/sugar `std.*` → hàm
+  giá trị dựng sẵn (builtin có chữ ký như `panic` hiển thị `panic(str) -> never` + mô tả 5 ngôn ngữ;
+  `ST-1340`/`VD-979`; còn lại `<builtin …>`) → từ khoá → phương thức `impl`/`trait` → phương thức lõi/sugar `std.*` → hàm
   `std/<module>` gọi qua module (`str.trim`, `fs.read`; receiver trước dấu chấm là tên module trong
   `MODULES`, chữ ký từ `FUNCS`; `ST-1326`/`VD-965`, mô tả 5 ngôn ngữ). Không rõ người nhận/trùng
   tên ⇒ `null`. Nhãn mô tả theo locale phiên.
@@ -299,7 +300,8 @@ rỗng/null như bảng.
   `detail` thành chữ ký chuẩn, `ST-1335`/`VD-974`) và **phương thức lõi/sugar trên biến
   đã khai báo kiểu** (`let s: str`; `s.upper(`, `s.center(`, `p.basename(`; tra `kq.bien` rồi
   `phuong_loi`, `ST-1325`/`VD-964`). Có thể trả nhiều chữ ký `impl`/trait khớp tên đã khử trùng,
-  `activeSignature = 0`; builtin trần không có chữ ký (vd `print(`) và tên không khớp trả `null`.
+  `activeSignature = 0`; builtin có chữ ký như `panic(` trả `panic(str) -> never` (`ST-1340`/`VD-979`),
+  còn builtin trần không có chữ ký (vd `print(`) và tên không khớp trả `null`.
   Dạng: `{"signatures":[{"label":"fn …","parameters":[{"label":"a: int"},…]}],"activeSignature":0,"activeParameter":N}`
   (với std/method lõi `label` không có tiền tố `fn `, vd `str.upper(str) -> str`);
   `activeParameter` đếm dấu phẩy độ sâu 0 giữa `(` và con trỏ, kẹp vào số tham số − 1; với lời gọi
