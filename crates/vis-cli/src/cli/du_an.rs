@@ -289,7 +289,7 @@ pub fn chuan_bi_fmt(rest: &[String]) -> Result<Vec<String>, String> {
     let mut co_path = false;
     while i < dt.rest.len() {
         let a = dt.rest[i].as_str();
-        if a == "--mode" || a == "--lang" {
+        if a == "--mode" || a == "--lang" || a == "--line-width" {
             i += 2;
             continue;
         }

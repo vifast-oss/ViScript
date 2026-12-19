@@ -152,3 +152,64 @@ fn fmt_vish_vung_khai_bao_use_nhom_va_from() {
     assert_eq!(ma, 0, "stderr: {err}; stdout: {out}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1405** — `vis fmt --line-width <N>`: ngắt dòng tại dấu phẩy/pipe an toàn, idempotent,
+/// tôn trọng `--check`/`--write`/`--stdin`, `.vish` giữ nguyên, lỗi dùng exit 2.
+#[test]
+fn fmt_line_width_ngat_dong_va_idempotent() {
+    let d = tam("line-width");
+    let src = "fn main():\n    let xs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n    let y = xs.map(x => x * 2).filter(x => x > 4).collect()\n";
+    let (c, o, e) = vis_stdin(&d, &["fmt", "--stdin", "--line-width", "30"], src);
+    assert_eq!(c, 0, "stderr: {e}");
+    assert!(
+        o.lines().count() >= 5,
+        "phải ngắt ít nhất một dòng dài: {o:?}"
+    );
+    assert!(
+        o.contains("\n        7, 8, 9, 10]"),
+        "ngắt sau dấu phẩy: {o:?}"
+    );
+    let (c2, o2, e2) = vis_stdin(&d, &["fmt", "--stdin", "--line-width=30"], &o);
+    assert_eq!(c2, 0, "stderr: {e2}");
+    assert_eq!(o2, o, "phải idempotent");
+    assert!(
+        vis_syntax::parse(&o, vis_syntax::Mode::Script)
+            .diagnostics
+            .is_empty(),
+        "kết quả phải parse sạch: {o}"
+    );
+
+    let p = d.join("a.vis");
+    std::fs::write(&p, src).expect("ghi");
+    let ps = p.to_str().unwrap();
+    let (c, out, e) = vis(&["fmt", "--check", "--line-width", "30", ps]);
+    assert_eq!(c, 1, "cần sửa trước: {out} {e}");
+    assert_eq!(out.trim(), ps, "in tệp cần sửa: {out:?}");
+    let (c, _, e) = vis(&["fmt", "--write", "--line-width", "30", ps]);
+    assert_eq!(c, 0, "ghi: {e}");
+    assert_eq!(std::fs::read_to_string(&p).unwrap(), o, "nội dung ghi");
+    let (c, out, e) = vis(&["fmt", "--check", "--line-width=30", ps]);
+    assert_eq!(c, 0, "sau --write phải sạch: {out} {e}");
+
+    // Tệp `.vish` không bị ngắt bởi --line-width.
+    let v = d.join("b.vish");
+    let vsrc = "cmd h() -> int:\n    1\n";
+    std::fs::write(&v, vsrc).unwrap();
+    let (c, out, e) = vis(&["fmt", "--line-width", "20", v.to_str().unwrap()]);
+    assert_eq!(c, 0, "{e}");
+    assert_eq!(out, vsrc, ".vish giữ nguyên: {out:?}");
+
+    for bad in [
+        vec!["fmt", "--stdin", "--line-width"],
+        vec!["fmt", "--stdin", "--line-width", "19"],
+        vec!["fmt", "--stdin", "--line-width=abc"],
+        vec!["fmt", "--stdin", "--line-width", "1001"],
+        vec!["fmt", "--stdin", "--line-width", "30", "--line-width", "40"],
+        vec!["fmt", "--stdin", "--mode", "command", "--line-width", "30"],
+        vec!["fmt", "--check", "--line-width", "19", ps],
+    ] {
+        let (c, o, _e) = vis_stdin(&d, &bad, src);
+        assert_eq!(c, 2, "{bad:?}: stdout={o}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

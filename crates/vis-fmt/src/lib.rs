@@ -24,6 +24,7 @@
 use vis_syntax::{Elem, Kind, Mode, Node, NodeKind, ParseOutput};
 
 mod chuan_use;
+mod ngat_dong;
 
 /// Lỗi cú pháp/từ vựng chặn định dạng (ST-07 (d)): `fmt` **không sửa** tệp lỗi.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,6 +51,9 @@ pub struct FmtOptions {
     /// **ST-879/ST-880d**: chuẩn hoá/gom danh sách `use`/`from`/`pub use`/`pub from`/
     /// `pub(pkg) use`/`pub(pkg) from` (chỉ `Mode::Script`, opt-in).
     pub normalize_use: bool,
+    /// **ST-1405**: ngắt dòng tại điểm an toàn nếu dài quá N scalar (`Some(N)`, chỉ
+    /// `Mode::Script`); `None` giữ nguyên hành vi cũ (byte-identical).
+    pub line_width: Option<usize>,
 }
 
 /// Định dạng `text` (mã nguồn ViScript, chế độ script). Trả về bản đã chuẩn hoá hoặc [`FmtError`].
@@ -93,6 +97,9 @@ pub fn format_mode_opts(text: &str, mode: Mode, opts: FmtOptions) -> Result<Stri
     let mut s = render(&out, opts);
     if opts.normalize_use {
         s = chuan_use::chuan_use(&s);
+    }
+    if let Some(w) = opts.line_width {
+        s = ngat_dong::ngat_dong(&s, w);
     }
     Ok(s)
 }
@@ -568,6 +575,34 @@ mod tests {
         assert!(got.contains("set{1, 2}"), "set{{ normalize: {got:?}");
         let lan2 = crate::format_mode_opts(&got, vis_syntax::Mode::Script, opts).unwrap();
         assert_eq!(lan2, got, "phải idempotent");
+    }
+
+    /// **ST-1405** — `line_width` ngắt tại dấu phẩy/pipe, giữ token, idempotent, parse sạch.
+    #[test]
+    fn line_width_ngat_dong_idempotent_va_lossless() {
+        let src = "fn main():\n    let xs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n    print(xs.map(x => x * 2).filter(x => x > 4).collect())\n";
+        let opts = crate::FmtOptions {
+            line_width: Some(30),
+            ..Default::default()
+        };
+        let got = crate::format_mode_opts(src, vis_syntax::Mode::Script, opts).unwrap();
+        assert!(got.contains("\n"), "phải ngắt dòng: {got:?}");
+        assert!(
+            got.lines()
+                .any(|l| l.trim_start().starts_with("xs =") || l.contains(",")),
+            "{got}"
+        );
+        let lan2 = crate::format_mode_opts(&got, vis_syntax::Mode::Script, opts).unwrap();
+        assert_eq!(lan2, got, "phải idempotent:\n{got}");
+        assert!(
+            vis_syntax::parse(&got, vis_syntax::Mode::Script)
+                .diagnostics
+                .is_empty(),
+            "phải parse sạch: {got}"
+        );
+        // Mặc định không line_width ⇒ giữ nguyên.
+        let plain = crate::format(src).unwrap();
+        assert!(!plain.contains("\n    xs ="), "{plain:?}");
     }
 
     #[test]

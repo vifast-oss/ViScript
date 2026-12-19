@@ -35,6 +35,7 @@ pub fn edit_toan_tep_use(kq: &KetQua, mode: Mode) -> Option<Value> {
         vis_fmt::FmtOptions {
             normalize_use: true,
             normalize_space: false,
+            line_width: None,
         },
     )
     .ok()?;

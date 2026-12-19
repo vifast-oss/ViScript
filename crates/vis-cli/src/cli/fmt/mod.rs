@@ -98,6 +98,8 @@ fn usage_fmt_text() -> String {
     s.push('\n');
     s.push_str("  --normalize-use: opt-in (ST-879); chuẩn hoá/gom danh sách `use`/`from`/`pub use`/`pub from`/`pub(pkg) use`/`pub(pkg) from` (một dòng, sắp mục, khử trùng, gom tiền tố chung, giữ ranh giới visibility; chỉ Mode::Script); mặc định tắt");
     s.push('\n');
+    s.push_str("  --line-width <N>: opt-in (ST-1405); ngắt dòng tại dấu phẩy trong ngoặc hoặc trước `|>`/`.`/`?.` khi vượt N scalar (20..=1000; chỉ Mode::Script; `.vish` giữ nguyên); lossless token, idempotent");
+    s.push('\n');
     s.push_str("  --lang vi|en|ja|zh|ko: dịch câu chẩn đoán cú pháp trong lỗi fmt (mặc định vi, hoặc VIS_LANG/[diagnostics].lang trong vis.toml)");
     s.push('\n');
     s
@@ -120,6 +122,47 @@ fn mode_tu_chuoi(s: &str) -> Option<Mode> {
         "command" => Some(Mode::Command),
         _ => None,
     }
+}
+
+/// **ST-1405** — miền `--line-width`: 20..=1000 scalar.
+const LINE_WIDTH_MIN: usize = 20;
+const LINE_WIDTH_MAX: usize = 1000;
+
+fn line_width_tu_chuoi(s: &str) -> Option<usize> {
+    s.parse::<usize>()
+        .ok()
+        .filter(|n| (LINE_WIDTH_MIN..=LINE_WIDTH_MAX).contains(n))
+}
+
+/// Đọc `--line-width <N>` / `--line-width=<N>` từ danh sách đối số (đường tệp).
+fn doc_line_width(args: &[String]) -> Result<Option<usize>, String> {
+    let mut ra: Option<usize> = None;
+    let mut i = 0usize;
+    while i < args.len() {
+        let a = args[i].as_str();
+        let gia: Option<&str> = if a == "--line-width" {
+            i += 1;
+            Some(
+                args.get(i)
+                    .map(String::as_str)
+                    .ok_or_else(|| "`--line-width` cần số nguyên 20..=1000".to_string())?,
+            )
+        } else if let Some(v) = a.strip_prefix("--line-width=") {
+            Some(v)
+        } else {
+            None
+        };
+        if let Some(v) = gia {
+            if ra.is_some() {
+                return Err("`--line-width` lặp lại".to_string());
+            }
+            ra = Some(line_width_tu_chuoi(v).ok_or_else(|| {
+                format!("`--line-width` cần số nguyên 20..={LINE_WIDTH_MAX}, được `{v}`")
+            })?);
+        }
+        i += 1;
+    }
+    Ok(ra)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -207,6 +250,7 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
     let mut stat_ra = false;
     let mut normalize_space = false;
     let mut normalize_use = false;
+    let mut line_width: Option<usize> = None;
     let mut lang_cli: Option<vis_diag::Lang> = None;
     let mut che_do = Mode::Script;
     let mut da_mode = false;
@@ -223,6 +267,42 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
             "--stat" => stat_ra = true,
             "--normalize-space" => normalize_space = true,
             "--normalize-use" => normalize_use = true,
+            "--line-width" => {
+                i += 1;
+                let Some(v) = args.get(i) else {
+                    eprintln!("vis fmt: --line-width cần số nguyên 20..={LINE_WIDTH_MAX}");
+                    return usage_fmt();
+                };
+                if line_width.is_some() {
+                    eprintln!("vis fmt: --line-width lặp lại");
+                    return usage_fmt();
+                }
+                match line_width_tu_chuoi(v) {
+                    Some(n) => line_width = Some(n),
+                    None => {
+                        eprintln!(
+                            "vis fmt: --line-width cần số nguyên 20..={LINE_WIDTH_MAX}, được `{v}`"
+                        );
+                        return usage_fmt();
+                    }
+                }
+            }
+            f if f.starts_with("--line-width=") => {
+                if line_width.is_some() {
+                    eprintln!("vis fmt: --line-width lặp lại");
+                    return usage_fmt();
+                }
+                let v = &f["--line-width=".len()..];
+                match line_width_tu_chuoi(v) {
+                    Some(n) => line_width = Some(n),
+                    None => {
+                        eprintln!(
+                            "vis fmt: --line-width cần số nguyên 20..={LINE_WIDTH_MAX}, được `{v}`"
+                        );
+                        return usage_fmt();
+                    }
+                }
+            }
             "--lang" => {
                 i += 1;
                 match args.get(i).and_then(|v| vis_diag::Lang::parse(v)) {
@@ -326,6 +406,10 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
         eprintln!("vis fmt: --diff chỉ dùng với --check");
         return usage_fmt();
     }
+    if line_width.is_some() && che_do == Mode::Command {
+        eprintln!("vis fmt: --line-width chỉ áp dụng cho chế độ script (không áp cho .vish/--mode command)");
+        return usage_fmt();
+    }
     let lang = giai_quyet_lang_fmt(lang_cli, std::path::Path::new("."));
     let doc_stdin = doc_stdin_bytes(TRAN_STDIN_BYTES).and_then(|raw| {
         String::from_utf8(raw).map_err(|_| {
@@ -369,6 +453,7 @@ fn run_fmt_stdin(args: &[String]) -> ExitCode {
     let opts = vis_fmt::FmtOptions {
         normalize_space,
         normalize_use,
+        line_width,
     };
     match vis_fmt::format_mode_opts(&src, che_do, opts) {
         Err(e) => {
@@ -458,9 +543,17 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
     };
     let normalize_space = args.iter().any(|a| a == "--normalize-space");
     let normalize_use = args.iter().any(|a| a == "--normalize-use");
+    let line_width = match doc_line_width(args) {
+        Ok(w) => w,
+        Err(e) => {
+            eprintln!("vis fmt: {e}");
+            return usage_fmt();
+        }
+    };
     let opts = vis_fmt::FmtOptions {
         normalize_space,
         normalize_use,
+        line_width,
     };
     // **VD-269**: đường tệp tự suy chế độ từ đuôi (`.vish` = command, còn lại = script);
     // `--mode` ở đây là nhầm lẫn ⇒ từ chối rõ thay vì coi là tên tệp.
@@ -560,17 +653,18 @@ pub(crate) fn run_fmt(args: &[String]) -> ExitCode {
         || stat_ra
         || normalize_space
         || normalize_use
+        || line_width.is_some()
         || lang_cli.is_some();
     let loc: Vec<String> = if can_loc {
         let mut out: Vec<String> = Vec::new();
         let mut j = 0;
         while j < args.len() {
             let a = args[j].as_str();
-            if a == "--lang" {
+            if a == "--lang" || a == "--line-width" {
                 j += 2;
                 continue;
             }
-            if a.starts_with("--lang=") {
+            if a.starts_with("--lang=") || a.starts_with("--line-width=") {
                 j += 1;
                 continue;
             }

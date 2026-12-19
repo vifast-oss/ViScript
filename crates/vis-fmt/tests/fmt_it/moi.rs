@@ -377,6 +377,7 @@ pub(pkg) from ./b use x
     let opts = vis_fmt::FmtOptions {
         normalize_space: true,
         normalize_use: true,
+        ..Default::default()
     };
     let ra = vis_fmt::format_mode_opts(src, Mode::Script, opts).expect("format");
     assert_eq!(

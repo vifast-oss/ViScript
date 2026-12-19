@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 use vis_fmt::format;
-use vis_syntax::{lex, Kind, Mode};
+use vis_syntax::{lex, parse, Kind, Mode};
 
 // **Một nguồn duy nhất** (nợ #129, ST-158): 7 khối loại trừ VD-36 nằm ở
 // `test/doc_excluded.rs` (kèm lý do + cách dịch toạ độ ST-120b). `include!` phải ở **vị trí
@@ -340,6 +340,42 @@ fn dong_chi_chu_thich_va_dong_noi_giu_nguyen() {
     let f = format_ok(src);
     assert_eq!(f, src, "dòng chú thích + dòng nối phải được giữ nguyên");
     assert_eq!(format_ok(&f), f, "idempotent");
+}
+
+/// **ST-1405** — `line_width: Some(40)` idempotent + lossless token/comment trên mọi nguồn hợp lệ.
+#[test]
+fn line_width_idempotent_va_giu_token_tren_moi_nguon() {
+    let opts = vis_fmt::FmtOptions {
+        line_width: Some(40),
+        ..Default::default()
+    };
+    for (ten, src) in valid_sources() {
+        if format(&src).is_err() {
+            // golden `!ERR` (nguồn cố ý lỗi cú pháp): bỏ qua như `idempotent_tren_moi_nguon`.
+            continue;
+        }
+        let ra = match vis_fmt::format_mode_opts(&src, Mode::Script, opts) {
+            Ok(s) => s,
+            Err(e) => panic!("{ten}: source phải format được với line_width: {e:?}"),
+        };
+        let lan2 = vis_fmt::format_mode_opts(&ra, Mode::Script, opts)
+            .unwrap_or_else(|e| panic!("{ten}: format lại lỗi: {e:?}"));
+        assert_eq!(lan2, ra, "{ten}: line_width phải idempotent");
+        assert_eq!(
+            non_trivia(&ra),
+            non_trivia(&src),
+            "{ten}: line_width không được đổi token"
+        );
+        assert_eq!(
+            chu_thich(&ra),
+            chu_thich(&src),
+            "{ten}: line_width không được đổi chú thích"
+        );
+        assert!(
+            parse(&ra, Mode::Script).diagnostics.is_empty(),
+            "{ten}: đầu ra wrap phải parse sạch:\n{ra}"
+        );
+    }
 }
 
 #[path = "fmt_it/moi.rs"]
