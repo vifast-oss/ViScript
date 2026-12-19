@@ -51,6 +51,11 @@ pub(super) fn dia_chi_nghe(dia_chi: &str) -> Result<Vec<SocketAddr>, String> {
 /// thường trả `::1` trước `127.0.0.1` cho `localhost`). Dùng cho **client**; server dùng
 /// [`dia_chi_nghe`] (VD-867).
 pub(super) fn chi_loopback(dia_chi: &str) -> Result<Vec<SocketAddr>, String> {
+    if super::ssrf::bat_guard() {
+        return Err(format!(
+            "SSRF guard (VIS_SSRF_GUARD): từ chối kết nối loopback tới `{dia_chi}`"
+        ));
+    }
     let (host, cong) = tach_dia_chi(dia_chi)?;
     let ten_loopback = host.eq_ignore_ascii_case("localhost")
         || host

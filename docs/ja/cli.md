@@ -43,6 +43,7 @@ vis run --profile ho-so.json app.vis    # 実行後に 1 行の JSON プロフ�
 - `--sqlite-debug` は SQLite のバージョンバナーと SQLite からの生メッセージを出力する（`--explain-perms` とは機能が異なる）。
 - `--tap` は単一実行に対して TAP 13 を出力する。
 - `VIS_WORKERS`/`--workers` でワーカ数を選択する。`--max-budget` で実行ステップ予算を設定する（既定は **40,000,000**。超過時は `VS0510`、終了コード 101）。`--unlimited-budget` は意味論上の上限を解除する。
+- `VIS_SSRF_GUARD=1` で SSRF/DNS ピニングガードを有効化する：loopback/private/link-local/unspecified/multicast/CGNAT/文書用アドレス（IPv4-mapped IPv6 `::ffff:127.0.0.1` を含む）を拒否し、DNS 解決後に承認済みアドレスへ正確に接続する。既定は無効。
 - `--dump-bytecode` はバイトコードを出力する。`--dump-deps` は依存グラフを出力する。
 - `--sandbox` はサンドボックス内で実行する。`--audit-caps` は不足ケーパビリティへのアクセス（`cap[Env]`/`cap[Term]` を含む）を遮断せず記録する。
 - `--grant <名前>=<値>` は宣言済みケーパビリティ（`cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`、例: `--grant e=HOME`）の root/許可リストを置き換える。新しい権限は追加せず、未宣言の名前は使用法エラー（終了コード 2）となる。

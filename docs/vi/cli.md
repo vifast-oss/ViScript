@@ -47,6 +47,7 @@ vis run --profile ho-so.json app.vis    # ghi hồ sơ JSON một dòng sau runt
 - `--sqlite-debug` in banner phiên bản SQLite và thông điệp thô từ SQLite (không trùng chức năng với `--explain-perms`).
 - `--tap` xuất TAP 13 cho một lần chạy.
 - `VIS_WORKERS`/`--workers` chọn số worker; `--max-budget` đặt ngân sách bước chạy (mặc định **40.000.000**; vượt ngưỡng ⇒ `VS0510`, exit 101); `--unlimited-budget` tắt giới hạn ngữ nghĩa.
+- `VIS_SSRF_GUARD=1` bật guard SSRF/DNS pinning: chặn đích loopback/private/link-local/unspecified/multicast/CGNAT/tài liệu (kể cả IPv4-mapped IPv6 `::ffff:127.0.0.1`), kiểm sau phân giải và nối đúng địa chỉ đã duyệt; mặc định tắt.
 - `--dump-bytecode` in bytecode; `--dump-deps` in đồ thị phụ thuộc.
 - `--sandbox` chạy trong sandbox; `--audit-caps` ghi truy cập thiếu cap (`[audit-caps] thiếu cap[...]`, gồm `cap[Env]`/`cap[Term]`) mà không chặn.
 - `--grant <tên>=<giá-trị>` **thay root/allowlist** của cap đã khai (gồm `cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`, vd `--grant e=HOME`) — không thêm quyền mới; tên không khai là lỗi dùng (exit 2).

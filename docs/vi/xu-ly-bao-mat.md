@@ -100,6 +100,7 @@ Khuyến nghị:
 Khuyến nghị:
 
 - Dùng HTTPS cho truy cập ra ngoài Internet; giữ `cap[Net]` ở mức cần thiết.
+- Từ `ST-1432`, đặt `VIS_SSRF_GUARD=1` để bật guard SSRF/DNS pinning: chặn loopback/private/link-local/unspecified/multicast/CGNAT/tài liệu (kể cả IPv4-mapped IPv6 như `::ffff:127.0.0.1`), kiểm sau khi phân giải DNS và nối đúng `SocketAddr` đã duyệt (giữ nguyên SNI); một địa chỉ bị chặn trong tập kết quả ⇒ từ chối cả tập; `net.resolve` cũng fail-closed. Mặc định tắt để giữ tương thích test loopback; nên bật trong dịch vụ xử lý URL do người dùng cung cấp.
 - Coi lỗi chứng chỉ (`UnknownIssuer`, hết hạn, v.v.) là tín hiệu an toàn cần xử lý, không phải vật cản cần bỏ qua.
 - Với máy chủ, `http.serve`/`serve_once` **không cung cấp TLS** và chỉ nên lắng nghe trên `127.0.0.1`. Khi triển khai thực tế, nên đặt sau reverse proxy (ví dụ Caddy/nginx) để kết thúc TLS, giới hạn kích thước thân yêu cầu và bổ sung các chính sách bảo vệ.
 - Coi `path`, `query`, `headers`, `body` là dữ liệu không tin cậy; cần kiểm tra độ dài, kiểu và định dạng trước khi sử dụng. Khi dữ liệu không hợp lệ, nên trả lỗi 400 thay vì để chương trình rơi vào trạng thái trap.
@@ -118,7 +119,7 @@ Khuyến nghị:
 - Dùng `crypto.ct_eq(a, b)` để so sánh MAC theo cách hằng thời gian, thay cho `==`. Cần lưu ý rằng `ct_eq` vẫn có thể lộ độ dài, vì vậy không nên dùng để so sánh trực tiếp secret do người dùng cung cấp.
 - Với HMAC, dùng `crypto.hmac_sha256(key, msg)` với khóa ở tham số đầu tiên. Khi MAC không khớp, hàm kiểm tra ở tầng ứng dụng nên trả về `false` thay vì phát sinh ngoại lệ không cần thiết.
 - Đối với webhook, cần xác thực bằng MAC trên dữ liệu thô phù hợp (ví dụ kết hợp timestamp và body thô) và so sánh bằng `ct_eq`.
-- Từ `v0.13.0` (`ST-1382`), `crypto.blake3(s)`/`crypto.blake3_bytes(list[int])` cung cấp BLAKE3 32 byte hex thuần Rust (chưa keyed/derive/XOF/SIMD). BLAKE3 vẫn là hàm băm nhanh, **không** phải KDF cho mật khẩu và không thay `ct_eq` khi so sánh MAC.
+- Từ `v0.13.0` (`ST-1382`), `crypto.blake3(s)`/`crypto.blake3_bytes(list[int])` cung cấp BLAKE3 32 byte hex thuần Rust; từ `ST-1429` có thêm `crypto.blake3_keyed(key, msg)`/`crypto.blake3_keyed_bytes(key, list[int])` (khóa đúng 32 byte) cho `keyed_hash`; vẫn chưa derive-key/XOF/SIMD. BLAKE3 vẫn là hàm băm nhanh, **không** phải KDF cho mật khẩu và không thay `ct_eq` khi so sánh MAC.
 
 ### 6. Biến môi trường, terminal và quyền `cap[Env]`/`cap[Term]`
 

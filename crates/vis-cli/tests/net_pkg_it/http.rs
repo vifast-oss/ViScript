@@ -891,3 +891,44 @@ fn http_head_hai_set_cookie_map_last_wins_jar_du_hai() {
     drop(logs);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1432 (VD-1028)** — `VIS_SSRF_GUARD=1` chặn kết nối nội bộ/loopback trước khi mở socket:
+/// `http.get_timeout` http:// (qua `chi_loopback`) và https:// (qua TLS resolve/pinning) đều trả
+/// `Err(Error)` kind `network`/`http.get_timeout` với thông điệp `SSRF guard`, parity interp≡VM.
+#[test]
+fn st1432_ssrf_guard_chan_loopback_http_va_https() {
+    let _k = kho();
+    let d = tam("ssrf-guard");
+    let src = r#"use std/http
+fn main():
+    match http.get_timeout("http://127.0.0.1:1/", 100):
+        Ok(_): print("ok-http")
+        Err(e): print("http|" + e.kind + "|" + e.code + "|" + str(e.message.contains("SSRF guard")))
+    match http.get_timeout("https://127.0.0.1:1/", 100):
+        Ok(_): print("ok-https")
+        Err(e): print("https|" + e.kind + "|" + e.code + "|" + str(e.message.contains("SSRF guard")))
+"#;
+    let p = ghi(&d, "ssrf", src);
+    for vm in [false, true] {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
+        c.arg("run")
+            .arg("--no-strict-caps")
+            .env("VIS_SSRF_GUARD", "1");
+        if !vm {
+            c.arg("--interp");
+        }
+        let o = c.arg(&p).output().expect("chạy vis");
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "vm={vm}: stderr={}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&o.stdout),
+            "http|network|http.get_timeout|true\nhttps|network|http.get_timeout|true\n",
+            "vm={vm}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -46,10 +46,14 @@ impl AsyncNet {
         let host = crate::net::tls::ten_may_chu(dia_chi)?;
         let ten = ServerName::try_from(host.to_string())
             .map_err(|e| format!("tên máy chủ TLS `{host}` không hợp lệ: {e}"))?;
-        let mut ds: Vec<SocketAddr> = dia_chi
-            .to_socket_addrs()
-            .map_err(|e| format!("địa chỉ `{dia_chi}` không phân giải được: {e}"))?
-            .collect();
+        let mut ds: Vec<SocketAddr> = crate::net::ssrf::loc_dia_chi(
+            dia_chi
+                .to_socket_addrs()
+                .map_err(|e| format!("địa chỉ `{dia_chi}` không phân giải được: {e}"))?
+                .collect(),
+            dia_chi,
+            crate::net::ssrf::bat_guard(),
+        )?;
         // IPv4 trước: Windows có thể trả `::1` trước cho `localhost`.
         ds.sort_by_key(|a| !a.is_ipv4());
         if ds.is_empty() {
@@ -248,7 +252,14 @@ impl AsyncNet {
         if !self.tls_connects.contains_key(ck) {
             let dia_chi = Self::dia_chi_cua_khoa_noi(ck, FRAME_TLS_CONNECT).to_string();
             let mut ds: Vec<SocketAddr> = match dia_chi.to_socket_addrs() {
-                Ok(x) => x.collect(),
+                Ok(x) => match crate::net::ssrf::loc_dia_chi(
+                    x.collect(),
+                    &dia_chi,
+                    crate::net::ssrf::bat_guard(),
+                ) {
+                    Ok(v) => v,
+                    Err(e) => return ReactorIoOutcome::Err(e),
+                },
                 Err(e) => {
                     return ReactorIoOutcome::Err(format!(
                         "địa chỉ TLS `{dia_chi}` không phân giải được: {e}"

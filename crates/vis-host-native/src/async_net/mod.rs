@@ -424,7 +424,8 @@ impl NetHost for AsyncNet {
 
     fn resolve(&mut self, host: &str) -> Result<Vec<String>, String> {
         self.nhat_ky("resolve", host);
-        crate::net::udp::phan_giai_dns(host)
+        let ds = crate::net::udp::phan_giai_dns(host)?;
+        crate::net::ssrf::loc_dns(ds, host, crate::net::ssrf::bat_guard())
     }
 
     fn ghi_nhat_ky(&mut self, dong: &str) {

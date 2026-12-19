@@ -16,6 +16,8 @@
 //! mở kết nối mới. Server đóng kết nối idle ⇒ tầng HTTP thử lại một lần (GET/HEAD) trên kết nối mới.
 mod dia_chi;
 use dia_chi::*;
+/// **ST-1432** — guard SSRF/DNS pinning theo `VIS_SSRF_GUARD`.
+pub(crate) mod ssrf;
 pub(crate) mod udp;
 use udp::UdpKho;
 
@@ -658,7 +660,8 @@ impl NetHost for Net {
     /// **ST-1379**: DNS resolve thật (không cap trong host; `NetGuard` kiểm `cap[Net]`).
     fn resolve(&mut self, host: &str) -> Result<Vec<String>, String> {
         self.nhat_ky("resolve", host);
-        udp::phan_giai_dns(host)
+        let ds = udp::phan_giai_dns(host)?;
+        ssrf::loc_dns(ds, host, ssrf::bat_guard())
     }
 
     /// **ST-64**: nhật ký tầng giao thức (HTTP) khi `--explain-perms`.

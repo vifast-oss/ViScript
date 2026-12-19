@@ -94,6 +94,11 @@ impl NetHost for AsyncNetHost {
 
 /// Resolve **loopback only** (giữ chính sách VD-100/105; async net không mở Internet).
 pub(super) fn loopback_addr(dia_chi: &str) -> Result<SocketAddr, String> {
+    if crate::net::ssrf::bat_guard() {
+        return Err(format!(
+            "SSRF guard (VIS_SSRF_GUARD): từ chối kết nối loopback tới `{dia_chi}`"
+        ));
+    }
     let (host, cong) = tach(dia_chi)?;
     if !(host.eq_ignore_ascii_case("localhost")
         || host

@@ -44,6 +44,7 @@ vis run --profile ho-so.json app.vis    # 运行时结束后写入单行 JSON �
 - `--sqlite-debug` 输出 SQLite 版本横幅及 SQLite 原始消息（与 `--explain-perms` 功能不同）。
 - `--tap` 为单次运行输出 TAP 13 格式结果。
 - `VIS_WORKERS`/`--workers` 选择 worker 数量；`--max-budget` 设置运行步数预算（默认 **40,000,000**；超出阈值将触发 `VS0510`，退出码 101）；`--unlimited-budget` 关闭语义层面的步数限制。
+- `VIS_SSRF_GUARD=1` 启用 SSRF/DNS pinning 防护：拒绝 loopback/private/link-local/unspecified/multicast/CGNAT/文档地址（包括 IPv4-mapped IPv6 `::ffff:127.0.0.1`），在 DNS 解析后只连接已批准的精确地址；默认关闭。
 - `--dump-bytecode` 输出字节码；`--dump-deps` 输出依赖图。
 - `--sandbox` 在沙箱中运行；`--audit-caps` 记录缺失能力的访问（包括 `cap[Env]`/`cap[Term]`）但不阻止。
 - `--grant <名称>=<值>` **替换**已声明能力的根/允许列表（包括 `cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`，例如 `--grant e=HOME`），不会新增权限；未声明的名称属于用法错误（退出码 2）。

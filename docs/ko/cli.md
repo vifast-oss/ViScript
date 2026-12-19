@@ -43,6 +43,7 @@ vis run --profile ho-so.json app.vis    # 런타임 후 한 줄 JSON 프로파�
 - `--sqlite-debug`는 SQLite 버전 배너와 SQLite의 원문 메시지를 출력합니다(`--explain-perms`와 기능이 중복되지 않습니다).
 - `--tap`은 단일 실행에 대해 TAP 13 출력을 생성합니다.
 - `VIS_WORKERS`/`--workers`는 worker 수를 선택합니다. `--max-budget`은 실행 단계 예산을 설정합니다(기본값 **40,000,000**; 임계값 초과 시 `VS0510`, 종료 코드 101). `--unlimited-budget`은 의미론적 제한을 해제합니다.
+- `VIS_SSRF_GUARD=1`은 SSRF/DNS pinning 가드를 활성화합니다: loopback/private/link-local/unspecified/multicast/CGNAT/문서용 주소(IPv4-mapped IPv6 `::ffff:127.0.0.1` 포함)를 거부하고 DNS 해석 후 승인된 정확한 주소로만 연결합니다; 기본값 꺼짐.
 - `--dump-bytecode`는 바이트코드를 출력하고, `--dump-deps`는 의존성 그래프를 출력합니다.
 - `--sandbox`는 샌드박스 안에서 실행합니다. `--audit-caps`는 누락된 capability 접근(`cap[Env]`/`cap[Term]` 포함)을 차단하지 않고 기록합니다.
 - `--grant <이름>=<값>`은 선언된 capability(`cap[Dir]`/`cap[Net]`/`cap[Proc]`/`cap[Env]`, 예: `--grant e=HOME`)의 root/허용 목록을 **교체**합니다. 새 권한을 추가하지 않으며, 선언되지 않은 이름은 사용법 오류(종료 코드 2)입니다.

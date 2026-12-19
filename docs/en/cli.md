@@ -52,6 +52,7 @@ vis run --profile report.json app.vis      # write a one-line JSON profile after
 - `--sqlite-debug` prints the SQLite version banner and raw SQLite messages (separate from `--explain-perms`).
 - `--tap` emits TAP 13 for a single run.
 - `VIS_WORKERS` or `--workers` selects the worker count. `--max-budget` sets the execution-step budget (default: **40,000,000**; exceeding it yields `VS0510`, exit code `101`). `--unlimited-budget` disables the semantic budget limit.
+- `VIS_SSRF_GUARD=1` enables the SSRF/DNS-pinning guard: it rejects loopback/private/link-local/unspecified/multicast/CGNAT/documentation addresses (including IPv4-mapped IPv6 such as `::ffff:127.0.0.1`), checks after DNS resolution and connects to the exact approved address; off by default.
 - `--dump-bytecode` prints bytecode. `--dump-deps` prints the dependency graph.
 - `--sandbox` runs inside the sandbox. `--audit-caps` records missing-capability accesses without blocking them.
 - `--grant <name>=<value>` **replaces the root/allowlist** of a declared capability (including `cap[Dir]`, `cap[Net]`, `cap[Proc]`, and `cap[Env]`, e.g. `--grant e=HOME`) — it does not add new permissions, and an undeclared name is a usage error (exit 2).

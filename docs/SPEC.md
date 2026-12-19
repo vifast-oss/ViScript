@@ -881,6 +881,7 @@ fn main(data: cap[Dir] @ p"./data", out: cap[Dir] @ p"./out" (write), net: cap[N
 - **Mặc định bật `--strict-caps`**: mọi truy cập fs/net/proc/sqlite tệp/env/term đều yêu cầu `cap[...]`
   hợp lệ ngay cả khi chương trình không khai báo `cap` trên `main`.
 - `cap[Net]` khai host cụ thể không tự kèm loopback (ST-935/VD-917); cần loopback thì khai tường minh `localhost`/`127.0.0.0/8`/`::1`.
+- **SSRF/DNS pinning tùy chọn (`ST-1432`)**: env `VIS_SSRF_GUARD=1` (giá trị khác rỗng/`0`/`false`/`no`/`off`) chặn mọi đích loopback/private/link-local/unspecified/multicast/CGNAT/tài liệu, kể cả IPv4-mapped IPv6 (`::ffff:127.0.0.1`); kiểm **sau khi phân giải DNS** và nối đúng `SocketAddr` đã duyệt (SNI giữ nguyên); một tên phân giải ra bất kỳ IP bị chặn nào ⇒ từ chối cả tập; `net.resolve` cũng fail-closed khi guard bật; mặc định tắt để tương thích test loopback.
 - **`cap[Env]`** (`ST-1387`, `ADR-039`): `env.get`/`env.has`/`env.get_or`/`env.require` kiểm theo **đúng
   tên biến** (`cap[Env]` trần hoặc `@ "*"` cho phép mọi tên; allowlist nhiều `cap[Env] @ "NAME"` khớp
   chính xác); thiếu tên được phép ⇒ trap `VS0604` (exit 2), thông điệp chỉ nêu **tên biến**, không nêu

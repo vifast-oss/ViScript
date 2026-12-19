@@ -201,7 +201,7 @@ pub(super) fn noi(cfg: &CauHinh, dia_chi: &str, timeout_ms: u64) -> Result<KenhT
     let ds = dia_chi
         .to_socket_addrs()
         .map_err(|e| format!("địa chỉ `{dia_chi}` không phân giải được: {e}"))?;
-    let mut ds: Vec<_> = ds.collect();
+    let mut ds = super::ssrf::loc_dia_chi(ds.collect(), dia_chi, super::ssrf::bat_guard())?;
     // IPv4 trước: Windows có thể trả `::1` trước cho `localhost`.
     ds.sort_by_key(|a| !a.is_ipv4());
     let mut sock: Option<TcpStream> = None;
