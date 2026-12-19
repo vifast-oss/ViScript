@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Nâng cấp từ `0.14` lên `v0.15.0` (bản dự thảo, chưa phát hành)
+# Nâng cấp từ `0.14` lên `v0.15.0` (bản chuẩn bị phát hành 2026-12-20)
 
-> **Trạng thái:** **DỰ THẢO trước phát hành** cho chu kỳ `v0.15.0` (dòng `0.x`, **chưa tag `v0.15.0`**, không tag `1.0.0`, không `vis migrate`). Bản phát hành công khai hiện hành vẫn là `v0.14.0` (2026-12-19, `VD-1010`/`VD-1011`). Tài liệu này tổng hợp các thay đổi đã vào `main` trong kế hoạch `0.15` (`VD-1014`, các lát `ST-1397`..`ST-1442`) và **non-goal trung thực** còn lại; trạng thái phát hành/soak/fuzz sẽ được chốt ở bản cuối.
+> **Trạng thái:** **bản chuẩn bị phát hành `v0.15.0`** (2026-12-20; dòng `0.x`, **chỉ tag `v0.15.0`**, không tag `1.0.0`, không `vis migrate`). Bản phát hành công khai trước là `v0.14.0` (2026-12-19, `VD-1010`/`VD-1011`). Tài liệu này tổng hợp các thay đổi trong kế hoạch `0.15` (`VD-1014`, các lát `ST-1397`..`ST-1444`) và **non-goal trung thực** còn lại.
 >
 > **Bất biến hiện hành trên `main`:** `API-STD = 594` hàm / **35 module** (`594 = 259 Result + 64 Option/T? + 271 không kênh`), `API-CODES = 59`, catalog `MsgId` **631** mẫu 5 ngữ, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`, 0 `unsafe`, 0 dependency Cargo ngoài workspace mới ngoài ngoại lệ đã ghi (`regex-lite` lịch sử và `signal-hook-registry 1.4.8` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`/`VD-1032`). Không có `vis migrate`.
 

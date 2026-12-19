@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này mô tả cách sử dụng mô-đun `std/http` trong ViScript v0.14.0 cho hai nhóm tác vụ: gửi yêu cầu HTTP từ phía máy khách và phục vụ HTTP từ phía máy chủ. Nội dung tập trung vào mô hình gọi hàm, ngữ nghĩa kết quả, điều kiện bảo mật, các giới hạn vận hành và những điểm cần lưu ý khi triển khai.
+Tài liệu này mô tả cách sử dụng mô-đun `std/http` trong ViScript v0.15.0 cho hai nhóm tác vụ: gửi yêu cầu HTTP từ phía máy khách và phục vụ HTTP từ phía máy chủ. Nội dung tập trung vào mô hình gọi hàm, ngữ nghĩa kết quả, điều kiện bảo mật, các giới hạn vận hành và những điểm cần lưu ý khi triển khai.
 
 ## Phạm vi
 

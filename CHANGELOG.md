@@ -3,6 +3,25 @@
 
 Tóm tắt theo mốc phát hành. Chi tiết kỹ thuật nằm ở `docs/SPEC.md`, `docs/COMPATIBILITY.md` và lịch sử commit.
 
+## v0.15.0 — 2026-12-20
+
+Phát hành 0.15.0 (dòng `0.x`, **chỉ tag `v0.15.0`, không phải `1.0.0`**; bản **hardening & production readiness**, additive, không phá vỡ tương thích, không `vis migrate`; quyết định phát hành `VD-1040`, phạm vi theo `VD-1014`). Bất biến: `API-STD = 594` hàm / **35 module** (`594 = 259 Result + 64 Option/T? + 271 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới (ngoại lệ `regex-lite` lịch sử và `signal-hook-registry` kéo bắc cầu bởi `tokio/signal` theo `ADR-043`); `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.15.0+v015-2026-12-20-0.15-hardening-select-http-sync`, khoá cache ghim `6d44daec008f5a7fd0d05410b36670608e04116fd4e4788e38cfdb283848306b`.
+
+**Thay đổi chính so với v0.14.0**
+
+- **`select:`** (`ST-1441`/`ST-1442`, `ADR-045`): khối thụt lề `select:` với `recv`/`send` trên nhiều `Chan[T]` khác kiểu, `await <Task[T]>`, `timeout`, `else`, guard; fairness xoay vòng, kênh đóng recv ⇒ `None`, deadlock `VS0505`, huỷ dọn sạch waiter/timer/claim; hạ bằng builtin nội bộ `$select_wait`/`$select_take` (không thêm HIR/opcode/`VBC1`), parity interp≡VM.
+- **`Error.kind`/`Error.code`/context** (`ST-1417`/`ST-1419`/`ST-1422`/`ST-1427`): phân loại lỗi máy đọc được trên toàn stdlib, `.context(...)` giữ chuỗi `Error.source`; cú pháp dựng `Error` cũ vẫn hợp lệ.
+- **`std/sync` 26 hàm** (`ST-1418`–`ST-1424`): `AtomicInt`/`AtomicBool`, `Mutex`/`RwLock`/`Once` closure-scoped, `WaitGroup` timeout hữu hạn, `Semaphore` timeout hữu hạn; `Value::Sync` 32B, `SendValue::Sync`.
+- **Bộ nhớ & stream** (`ST-1407`, `ST-1415`, `ST-1423`, `ST-1425`): Drop lặp cho list/map/set/record/enum/ref (50k lồng stack 1 MiB), `CycleTracker` thu vòng `ref`; `stream.zip` không kéo thừa phía dài khi ước lượng được, `try_collect`/`try_for_each` dừng sớm ở `Err`, `flat_map` nhận callback trả `list[U]`/`stream[U]`.
+- **`defer` LIFO khi trap/`panic`** (`ST-1416`): giữ trap gốc; `Pending` chỉ treo nên không chạy defer.
+- **Mạng/HTTP sản xuất** (`ST-1432`–`ST-1440`, `ADR-020`/`ADR-043`/`ADR-044`): `VIS_SSRF_GUARD` chống SSRF/DNS pinning; `http.sse(stream[str]) -> HttpResp` streaming; graceful drain `X-Vis-Shutdown`; nhịp nghỉ thích nghi HTTP server (debug keep-alive 1224,5→241,8 µs/req ~−80%); `SIGINT`/`SIGTERM`/Ctrl-C + drain; huỷ hợp tác tại safe point 1024 bước; `cap[Net]` fail-closed audit toàn module.
+- **Plugin ABI v3 runtime** (`ST-1401`/`ST-1439`): cưỡng chế động `memory_max` (wasmtime/Python/Node) và `fuel` (wasmtime/Python; Node fail-closed); stress 100 plugin ác ý (fd Linux 4→4, 3,21 s).
+- **DX/tooling/wasm** (`ST-1398`–`ST-1406`, `ST-1412`–`ST-1414`, `ST-1426`, `ST-1428`–`ST-1431`): profile worker/async đầy đủ, REPL giữ `use`/lịch sử/`:doc`/alias thời gian, `vis bench --compare --threshold`, bench 11 bài, `vis fmt --line-width`, `vis lint --fix` L001, fixture `before_each`/`after_each` (chạy cả khi trap), wasm gzip-9 1.335.798 B (−35,0%) + cổng 1,80/1,90 MiB, web worker `--vm`.
+
+**Giới hạn / non-goal trung thực của v0.15.0**
+
+Chưa có bounded blocking pool cho `fs`/DNS/`sqlite`/`proc`; `select:` chưa có nhánh `Future` lười/chưa làm biểu thức; chưa có HTTP multipart, attribute `@json`/`@cfg`, labeled break/continue, TLS/HTTP2 server, `Decimal`, plugin bytes streaming, debugger DAP/coverage lcov, ViShell job control. Soak 24h/fuzz 8h chưa chạy trên bản phát hành; 3-OS/WASI/soak 10 vòng/fuzz ngắn được ghi ở journal phát hành. Không tuyên bố hoàn tất đóng băng dài hạn hay tag `1.0.0`. Chi tiết: [`docs/vi/nang-cap-0.14-len-0.15.md`](docs/vi/nang-cap-0.14-len-0.15.md).
+
 ## v0.14.0 — 2026-12-19
 
 Phát hành 0.14.0 (dòng `0.x`, **chỉ tag `v0.14.0`, không phải `1.0.0`**; không `vis migrate`, không thay đổi phá vỡ tương thích; quyết định phát hành `VD-1011`, phạm vi theo `VD-1010`). Trọng tâm duy nhất của bản này là **bộ kiểu thời gian hạng nhất + múi giờ IANA/DST + TOML local date-time** (`ST-1393`). Bất biến: `API-STD = 565` hàm / **34 module** (`565 = 248 Result + 64 Option/T? + 253 không kênh`), `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`), `size_of::<Value>() == 32`; 0 `unsafe`; 0 dependency Cargo ngoài workspace mới; `MsgId` catalog **631** mẫu 5 ngữ. Nhãn cache `0.14.0+v014-2026-12-19-0.14-time-types-tz-dst-toml`, khoá cache ghim `60e2ec5ee7d7a9345e028ad2becca01a266a4642587027e72d04daeb50403541`.

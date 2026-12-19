@@ -62,7 +62,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 Ghim đúng một bản: thêm `--version <x.y.z>` (sh) hoặc `-Version <x.y.z>` (PowerShell); khi chạy
 qua pipe phải chuyển cờ sau `-s --`, ví dụ
-`curl -fsSL …/install.sh | sh -s -- --version 0.14.0`. Muốn chỉ cài `visup` mà chưa tải toolchain:
+`curl -fsSL …/install.sh | sh -s -- --version 0.15.0`. Muốn chỉ cài `visup` mà chưa tải toolchain:
 thêm `--no-toolchain` / `-NoToolchain` rồi tự chạy `visup install stable`.
 
 > Chế độ mạng bắt buộc xác thực SHA-256 trước khi cài (`SHA256SUMS` từ dist hoặc
@@ -121,7 +121,7 @@ Nếu toolchain được chọn chưa cài và `auto_install = true` (trong `set
 
 ```toml
 [toolchain]
-vis = "0.14.0"     # hoặc "stable" / "beta" / "nightly"
+vis = "0.15.0"     # hoặc "stable" / "beta" / "nightly"
 ```
 
 ## Bảng lệnh CLI
@@ -159,12 +159,12 @@ vis = "0.14.0"     # hoặc "stable" / "beta" / "nightly"
 {
   "format": "visup-channel2",
   "channel": "stable",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "date": "2026-12-19",
   "targets": {
     "x86_64-unknown-linux-gnu": {
-      "vis":   { "url": "…/vis-0.14.0-x86_64-unknown-linux-gnu.tar.gz", "archive": "…", "sha256": "<64-hex>", "size": 123 },
-      "visup": { "url": "…/visup-0.14.0-x86_64-unknown-linux-gnu", "file": "…", "sha256": "<64-hex>", "size": 456 }
+      "vis":   { "url": "…/vis-0.15.0-x86_64-unknown-linux-gnu.tar.gz", "archive": "…", "sha256": "<64-hex>", "size": 123 },
+      "visup": { "url": "…/visup-0.15.0-x86_64-unknown-linux-gnu", "file": "…", "sha256": "<64-hex>", "size": 456 }
     }
   }
 }
@@ -239,9 +239,9 @@ Thành phần hỗ trợ: `wasm-runtime`, `vscode-ext`. Tệp cài đặt ở
 `<toolchain>/components/<name>/` cùng `SHA256SUMS` và `component.meta`.
 
 ```sh
-visup component list --toolchain 0.14.0
-visup component add vscode-ext --from-file ./viscript.vsix --sha256 <64-hex> --toolchain 0.14.0
-visup component remove vscode-ext --toolchain 0.14.0
+visup component list --toolchain 0.15.0
+visup component add vscode-ext --from-file ./viscript.vsix --sha256 <64-hex> --toolchain 0.15.0
+visup component remove vscode-ext --toolchain 0.15.0
 ```
 
 ## CI / Air-gapped
@@ -252,7 +252,7 @@ visup component remove vscode-ext --toolchain 0.14.0
 - name: Cài visup
   run: sh install.sh --from-dir ./dist --home $HOME/.vis --no-modify-path
 - name: Cài toolchain
-  run: $HOME/.vis/bin/visup toolchain install 0.14.0 --from-archive ./dist/vis-0.14.0-x86_64-unknown-linux-gnu.tar.gz
+  run: $HOME/.vis/bin/visup toolchain install 0.15.0 --from-archive ./dist/vis-0.15.0-x86_64-unknown-linux-gnu.tar.gz
 - name: Kiểm tra
   run: $HOME/.vis/bin/visup verify 0.14.0
 ```

@@ -14,7 +14,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 | 1 | [Getting started](guide/getting-started.md) | Installation, first program, CLI exit codes and limitations. |
 | 2 | [Syntax tour](tour.md) | Core language concepts: types, `Option`/`Result`, `enum`/`match`, traits, concurrency. |
 | 3 | [CLI reference](cli.md) | Command surface, common flags, exit codes. |
-| 4 | [Standard library overview](stdlib-overview.md) | Standard library module map (`v0.14.0`: `565` functions / `34` modules; historical `v0.13.0`: `502/34`, `v0.12.0`: `461/29`). |
+| 4 | [Standard library overview](stdlib-overview.md) | Standard library module map (`v0.15.0`: `594` functions / `35` modules; historical `v0.14.0`: `565/34`, `v0.13.0`: `502/34`, `v0.12.0`: `461/29`). |
 | 5 | [Web guide tour](guide/tour.md) | 23 runnable lessons (shared web page source). |
 | 6 | [Common errors](guide/common-errors.md) | Exit codes and frequent fixes (shared web page source). |
 
@@ -27,7 +27,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 
 ## Notes
 
-- Current documented release: `v0.14.0` (2026-12-19; additive, no breaking changes; first-class time types `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, 63 new `std/time` functions, `API-STD = 565/34`, explicit DST gap/fold policy, IANA tzdb + embedded 33-zone native fallback, TOML local date/time/local date-time; historical `v0.13.0 = 502/34` introduced real `ref[T]`/`weak[T]`, `defer`, plugin ABI v3, `cap[Env]`/`cap[Term]` enforcement, `vis lint`/JUnit/SARIF/snapshot/profile, REPL/LSP auto-import, lazy streams, derives, IANA/DST; `v0.12.0 = 461/29`). See [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md).
-- Upgrade guide `0.13` → `v0.14.0` (released 2026-12-19; Vietnamese; no `vis migrate`): [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md). Historical `0.12` → `v0.13.0`: [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md).
+- Current documented release: `v0.15.0` (2026-12-20; hardening & production readiness, additive, no breaking changes; `select:` channels/tasks/timer/else/guards, `Error.kind`/`code`/context, 26 `std/sync` functions, `defer` trap LIFO, iterative Drop + `CycleTracker` `ref`, stream `zip`/`try_*`/`flat_map`, `VIS_SSRF_GUARD`, HTTP SSE/drain/adaptive poll/signals + cooperative cancellation, plugin runtime fuel/memory + stress, profile/REPL/bench/fmt/lint/test fixtures, wasm gzip-9 1,335,798 B, `API-STD = 594/35`; historical `v0.14.0 = 565/34` time types, `v0.13.0 = 502/34`, `v0.12.0 = 461/29`). See [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md).
+- Upgrade guide `0.14` → `v0.15.0` (2026-12-20; Vietnamese; no `vis migrate`): [`../vi/nang-cap-0.14-len-0.15.md`](../vi/nang-cap-0.14-len-0.15.md). Historical `0.13` → `v0.14.0`: [`../vi/nang-cap-0.13-len-0.14.md`](../vi/nang-cap-0.13-len-0.14.md). Historical `0.12` → `v0.13.0`: [`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md).
 - The [browser playground](https://viscript.vifast.org/en/playground) runs ViScript via WebAssembly without local installation.
 - Japanese, Chinese, and Korean mirrors live in `../ja/`, `../zh/`, and `../ko/`.
