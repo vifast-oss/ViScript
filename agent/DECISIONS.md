@@ -13944,3 +13944,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-1C`; `VD-1016` (`Error.kind`/`code`).
 - **Quyết định**: chuyển nốt 22 site `fs_net/dispatch.rs` sang `err_std(name, …)` (kind `io`/`network`, code tên hàm) và phân loại 5 helper dùng chung: `crypto::err_res` (`crypto`), `shell::tra_kq` (`parse`), `coll::boc_list` (`data`), `testing::loi_assert` (`assertion`), `time_json::err_res` (kind `time`, code suy từ tiền tố `time.<fn>`); không đổi API/`VBC1`/cache.
 - **Kiểm chứng**: `vis-runtime --lib` 459/459; `vd_205::st1427_error_kind_code_helper_remaining` PASS; gate/vis-diff ghi journal.
+
+### VD-1025 — Mở rộng `bin/vis-bench` lên 11 chương trình (thêm stream/sync/ref) — Agent 0/2 theo `VD-1014`, 2026-12-20
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-4A`; `ST-1414` (nền 8 chương trình).
+- **Quyết định**: thêm `test/bench/streambench.vis` (range 1..=2000 map/filter/fold ×100, kỳ vọng `4743200`), `syncbench.vis` (`mutex_with`+`semaphore_with` ×2000 mỗi loại, kỳ vọng `4000`), `refbench.vis` (20k `ref`/`weak.is_alive`, kỳ vọng `200030000`) và đăng ký trong `bin/vis-bench` (11 chương trình); không đổi API/`VBC1`/cache.
+- **Kiểm chứng**: debug interp≡VM khớp kỳ vọng; release `./bin/vis-bench --runs 2 --only streambench,syncbench,refbench` PASS (median ms interp/VM: stream 107,5/57; sync 10/7; ref 21,5/10,5); log `/home/ps/vislogs/bench-st1428-smoke.log`.
