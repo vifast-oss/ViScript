@@ -13982,3 +13982,10 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Quyết định**: handler đặt header nội bộ `X-Vis-Shutdown: 1` (mọi header `X-Vis-Shutdown` bị bỏ khỏi đáp; giá trị khác `"1"` không dừng) ⇒ `http.serve` ngừng accept kết nối mới, đóng kết nối `DocDau` nhàn rỗi (buf rỗng) ngay, ép `Connection: close` cho mọi đáp trong lúc drain để request đang xử lý/ghi hoàn tất, trả `Ok(())` khi hết kết nối; quá hạn 5 s (`HAN_DRAIN`) đóng cưỡng bức phần còn lại rồi `Ok(())`. Không đổi API/`API-STD` (594/35), `VBC1`, cache, `Value` 32B, 0 `unsafe`, 0 dependency.
 - **Giới hạn trung thực**: drain theo yêu cầu handler (endpoint admin/ứng dụng tự gọi); chưa có hook tín hiệu OS `SIGINT`/`SIGTERM` (hạng mục riêng); SSE mở lâu hơn 5 s bị đóng cưỡng bức khi quá hạn drain.
 - **Kiểm chứng**: `net_pkg_it http_shutdown::` 2/2 PASS (parity interp ≡ VM); docs `xu-ly-http.md`/`SPEC.md`/`ADR-020`; gate ghi journal.
+
+### VD-1031 — HTTP server event loop không ngủ 1 ms khi kết nối có tiến triển — Agent 0/2 theo `VD-1014`, 2026-12-20
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-3A`/`0.15-4A` (hiệu năng HTTP server đo được); `ADR-020` (cập nhật `ST-1435`).
+- **Quyết định**: `xu_ly_lat` trả `(Option<TrangThai>, bool)`; `vong` chỉ `sleep(NHIP_IDLE=1ms)` khi lượt không accept/đóng/đọc/ghi/xử lý được gì. Đọc `DuLieu`, xử lý xong header/thân/handler/`xu_ly_dau`, `thu_ghi Ok(n>0)`, hoàn tất ghi là tiến triển; `thu_doc` `ChuaCo`/`thu_ghi Ok(0)` không phải (không quay nóng). `http_sse::Buoc::Tiep(st, bool)` bật `true` khi ghi được byte. Tách unit test `http_server` sang `http_server_tests.rs` để giữ R1-mềm. Không đổi API/`API-STD` 594/35, `VBC1`, cache, `Value` 32B, 0 `unsafe`, 0 dependency.
+- **Đo**: debug `cargo build -p vis-cli --bin vis`; 200 request keep-alive `/ok` tuần tự (warm 5) trước `550.7 ms`/`2753 µs/req`, sau median 3 mẫu `287.8 ms`/`1439 µs/req` (~−48%).
+- **Kiểm chứng**: `vis-runtime --lib stdlib::http_server` 4/4; `net_pkg_it http_shutdown::` 2/2; `http_sse::` 2/2; docs `xu-ly-http.md`/`ADR-020`; gate ghi journal.
