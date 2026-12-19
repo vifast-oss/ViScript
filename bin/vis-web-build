@@ -15,10 +15,9 @@
 #        RUSTFLAGS="-C link-arg=-zstack-size=12582912", CARGO_PROFILE_DEV_DEBUG=0.
 #   3. cargo build --release --target wasm32-wasip1 --manifest-path vis-host-wasm/Cargo.toml
 #   4. Đặt tên wasm theo 8 ký tự đầu sha256: assets/vis-wasm-run-<sha8>.wasm.
-#   5. TODO(phiên chính): strip name section của wasm — CHƯA chốt trong thiết kế size
-#      (w1-spike-design.md chưa quyết strip hay giữ). Khi chốt, thêm đúng một bước
-#      tùy chọn tại đây (ví dụ wasm-tools strip) kèm đo lại gzip trước/sau và ghi vào
-#      nhật ký; ở bản nháp này KHÔNG thực hiện strip.
+#   5. Strip custom section của wasm (`name`, `producers`, `target_features`) để giảm
+#      kích thước gzip mà không đổi mã thực thi/semantics (parser section thuần Python,
+#      kiểm biên LEB/magic/version; ghi rõ kích thước trước/sau).
 #   6. Kiểm + sinh examples.json (lessons-design.md §3.3 bước 2–3): đọc
 #      web/server/static/examples.json, kiểm cứng (id duy nhất/kebab, source =
 #      web/server/static/content/examples/<id>.vis tồn tại, code bằng từng byte với tệp nguồn,
@@ -61,7 +60,7 @@ if [ "$MODE" = dry-run ]; then
   plan 'export PATH="$HOME/.cargo/bin:$PATH" CARGO_BUILD_JOBS=3 RUSTFLAGS="-C link-arg=-zstack-size=12582912" CARGO_PROFILE_DEV_DEBUG=0'
   plan "cargo build --release --target wasm32-wasip1 --manifest-path vis-host-wasm/Cargo.toml"
   plan "SHA8=\$(sha256sum $WASM_SRC | cut -c1-8)  # đặt tên assets/vis-wasm-run-<sha8>.wasm"
-  plan "# TODO strip name section: chưa chốt — xem chú thích đầu file, bước này bị bỏ qua"
+  plan "strip custom section wasm (name/producers/target_features) trước khi tính sha/gzip"
   plan "python3: kiểm web/server/static/examples.json theo lessons-design §3.3 rồi sinh web/dist/examples.json từ web/server/static/content/examples/"
   plan "python3: sinh web/dist/search-index.json từ toàn bộ docs/**/*.md (route web, 5 ngữ, fallback vi, đánh dấu archive)"
   plan "lắp web/dist/: toàn bộ web/server/static/ + wasm <sha8> + playground.json (ghi thêm wasmUrl) + languages.json"
@@ -92,12 +91,51 @@ cargo build --release --target wasm32-wasip1 \
   --manifest-path "$ROOT/vis-host-wasm/Cargo.toml"
 
 test -f "$WASM_SRC" || { echo "thiếu $WASM_SRC sau build" >&2; exit 3; }
+
+# **ST-1391/0.13.0**: strip custom section `name`/`producers`/`target_features` (không đổi
+# mã thực thi) để giữ ngân sách gzip ≤ 2 MiB; parser kiểm magic/version/LEB/biên chặt chẽ.
+WASM_RAW_BYTES="$(wc -c < "$WASM_SRC")"
+python3 - "$WASM_SRC" <<'STRIPWASM'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+b = p.read_bytes()
+if len(b) < 8 or b[:4] != b"\0asm" or b[4:8] != b"\x01\0\0\0":
+    raise SystemExit(f"wasm hỏng: magic/version không hợp lệ ({p})")
+def leb(data, i):
+    r = 0; shift = 0
+    while True:
+        if i >= len(data): raise SystemExit("wasm hỏng: LEB cụt")
+        x = data[i]; i += 1; r |= (x & 0x7f) << shift
+        if not (x & 0x80): return r, i
+        shift += 7
+        if shift > 35: raise SystemExit("wasm hỏng: LEB quá dài")
+i = 8; keep = bytearray(b[:8]); removed = []
+while i < len(b):
+    start = i; sid = b[i]; i += 1
+    size, i = leb(b, i)
+    if i + size > len(b): raise SystemExit("wasm hỏng: section vượt tệp")
+    payload = b[i:i + size]; end = i + size
+    name = ""
+    if sid == 0:
+        nm_len, j = leb(payload, 0)
+        if j + nm_len > len(payload): raise SystemExit("wasm hỏng: custom name vượt section")
+        name = payload[j:j + nm_len].decode("utf-8", "strict")
+    if sid == 0 and name in ("name", "producers", "target_features"):
+        removed.append((name, size))
+    else:
+        keep += b[start:end]
+    i = end
+if i != len(b):
+    raise SystemExit("wasm hỏng: không tới cuối tệp")
+if removed:
+    p.write_bytes(keep)
+print("# wasm strip: bỏ " + (", ".join(f"{n}={sz}B" for n, sz in removed) if removed else "(không còn custom section cần strip)") + f"; còn {len(keep)}B")
+STRIPWASM
+echo "# wasm thô trước strip=$WASM_RAW_BYTES B, sau strip=$(wc -c < "$WASM_SRC") B"
 SHA_FULL="$(sha256sum "$WASM_SRC" | awk '{print $1}')"
 SHA8="$(printf '%s' "$SHA_FULL" | cut -c1-8)"
 echo "# wasm sha256=$SHA_FULL"
-echo "# wasm thô=$(wc -c < "$WASM_SRC") B, gzip-9=$(gzip -9 -c "$WASM_SRC" | wc -c) B"
-
-# TODO(phiên chính): strip name section — chưa chốt, không thực hiện ở bản này (xem đầu file).
+echo "# wasm gzip-9=$(gzip -9 -c "$WASM_SRC" | wc -c) B"
 
 case "$DIST" in
   */web/dist) ;;
