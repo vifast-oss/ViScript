@@ -44,6 +44,8 @@ mod help_cli;
 mod json_ra;
 #[path = "cli_it/json_sort.rs"]
 mod json_sort;
+#[path = "cli_it/junit_ra.rs"]
+mod junit_ra;
 #[path = "cli_it/ls_open.rs"]
 mod ls_open;
 #[path = "cli_it/modules.rs"]

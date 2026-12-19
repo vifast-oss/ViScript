@@ -9,7 +9,7 @@ use super::*;
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--cap <spec>] [--timeout <ms>] [--json] [--reporter tap|json] [--json-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [--lang vi|en|ja|zh|ko] [thư mục|tệp]");
+    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--cap <spec>] [--timeout <ms>] [--json] [--reporter tap|json|junit] [--junit] [--json-out <path>] [--junit-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [--lang vi|en|ja|zh|ko] [thư mục|tệp]");
     s.push('\n');
     s.push_str("  --filter <từ khoá>: chỉ chạy ca có tên `test fn` hoặc đường dẫn hiển thị khớp <từ khoá> (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND); chuỗi rỗng hoặc không khớp ⇒ `1..0`, exit 0
   --list: chỉ in tên các ca đã chọn (mỗi dòng), không chạy; --list --json in {{\"tests\":[…]}}.");
@@ -66,6 +66,8 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut reporter: Option<String> = None;
     // **VD-270**: `--json-out <path>` — ghi cùng object JSON ra tệp, stdout vẫn TAP nếu không `--json`.
     let mut json_out: Option<String> = None;
+    // **ST-1377 (0.13-6d)**: `--junit-out <path>` — ghi JUnit XML ra tệp, độc lập reporter stdout.
+    let mut junit_out: Option<String> = None;
     // **ST-105 / VD-270**: `--timeout <ms>` (≥50) áp cho **cả `test fn` lẫn fixture `.out/.err`**
     // (xem `chay_mot_lan`); mặc định **không** giới hạn. **ST-324a (#88)**: quá hạn kill cả cây con.
     let mut timeout_han: Option<u64> = None;
@@ -129,13 +131,20 @@ pub fn run(args: &[String]) -> ExitCode {
                 lang = Some(l);
             }
             "--json" => json_ra = true,
+            "--junit" => {
+                if reporter.is_some() {
+                    eprintln!("vis test: `--reporter` lặp lại");
+                    return ExitCode::from(2);
+                }
+                reporter = Some("junit".to_string());
+            }
             "--reporter" => {
                 let Some(v) = args.get(i + 1) else {
-                    eprintln!("vis test: `--reporter` cần `tap` hoặc `json`");
+                    eprintln!("vis test: `--reporter` cần `tap`, `json` hoặc `junit`");
                     return ExitCode::from(2);
                 };
-                if v != "tap" && v != "json" {
-                    eprintln!("vis test: `--reporter` không hợp lệ: `{v}` (tap|json)");
+                if v != "tap" && v != "json" && v != "junit" {
+                    eprintln!("vis test: `--reporter` không hợp lệ: `{v}` (tap|json|junit)");
                     return ExitCode::from(2);
                 }
                 if reporter.is_some() {
@@ -147,8 +156,8 @@ pub fn run(args: &[String]) -> ExitCode {
             }
             s if s.starts_with("--reporter=") => {
                 let v = &s["--reporter=".len()..];
-                if v != "tap" && v != "json" {
-                    eprintln!("vis test: `--reporter` không hợp lệ: `{v}` (tap|json)");
+                if v != "tap" && v != "json" && v != "junit" {
+                    eprintln!("vis test: `--reporter` không hợp lệ: `{v}` (tap|json|junit)");
                     return ExitCode::from(2);
                 }
                 if reporter.is_some() {
@@ -184,6 +193,34 @@ pub fn run(args: &[String]) -> ExitCode {
                     return ExitCode::from(2);
                 }
                 json_out = Some(v.to_string());
+            }
+            "--junit-out" => {
+                let Some(v) = args.get(i + 1) else {
+                    eprintln!("vis test: `--junit-out` cần đường dẫn tệp");
+                    return ExitCode::from(2);
+                };
+                if v.is_empty() {
+                    eprintln!("vis test: `--junit-out` cần đường dẫn tệp (rỗng)");
+                    return ExitCode::from(2);
+                }
+                if junit_out.is_some() {
+                    eprintln!("vis test: `--junit-out` lặp lại");
+                    return ExitCode::from(2);
+                }
+                junit_out = Some(v.clone());
+                i += 1;
+            }
+            s if s.starts_with("--junit-out=") => {
+                let v = &s["--junit-out=".len()..];
+                if v.is_empty() {
+                    eprintln!("vis test: `--junit-out` cần đường dẫn tệp (rỗng)");
+                    return ExitCode::from(2);
+                }
+                if junit_out.is_some() {
+                    eprintln!("vis test: `--junit-out` lặp lại");
+                    return ExitCode::from(2);
+                }
+                junit_out = Some(v.to_string());
             }
             "--fail-fast" => fail_fast = true,
             "--list" => list = true,
@@ -373,9 +410,16 @@ pub fn run(args: &[String]) -> ExitCode {
         }
         i += 1;
     }
+    let mut junit_ra = false;
     if let Some(r) = &reporter {
         if r == "json" {
             json_ra = true;
+        } else if r == "junit" {
+            if json_ra {
+                eprintln!("vis test: `--reporter junit` không đi với `--json`");
+                return ExitCode::from(2);
+            }
+            junit_ra = true;
         } else if json_ra {
             eprintln!("vis test: `--reporter tap` không đi với `--json`");
             return ExitCode::from(2);
@@ -384,6 +428,11 @@ pub fn run(args: &[String]) -> ExitCode {
     // **VD-270**: `--json-out` không đi với `--list` (hai đầu ra máy khác khuôn).
     if json_out.is_some() && list {
         eprintln!("vis test: `--json-out` không đi với `--list`");
+        return ExitCode::from(2);
+    }
+    // **ST-1377**: `--junit`/`--junit-out` không đi với `--list` (không có ca nào chạy).
+    if (junit_ra || junit_out.is_some()) && list {
+        eprintln!("vis test: `--junit`/`--junit-out` không đi với `--list`");
         return ExitCode::from(2);
     }
     // **VD-270**: `--slowest` cần ca **đã chạy**; `--list` không chạy ⇒ không có thời gian.
@@ -565,9 +614,7 @@ pub fn run(args: &[String]) -> ExitCode {
             hong += 1;
             than.push_str(&format!("not ok {so} - {ten}\n# {}\n", kq.chi_tiet));
         }
-        if slowest.is_some() {
-            thoi_gian_ds.push((ten.clone(), thoi_gian));
-        }
+        thoi_gian_ds.push((ten.clone(), thoi_gian));
         cases.push(CaJson {
             ten,
             ok: kq.ok,
@@ -585,14 +632,27 @@ pub fn run(args: &[String]) -> ExitCode {
     } else {
         None
     };
+    let xml = if junit_ra || junit_out.is_some() {
+        Some(junit_body(&cases, hong, &thoi_gian_ds))
+    } else {
+        None
+    };
     if let Some(path) = json_out.as_deref() {
         if let Err(e) = std::fs::write(path, body.as_deref().unwrap_or_default()) {
             eprintln!("vis test: không ghi được `{path}`: {e}");
             return ExitCode::from(2);
         }
     }
+    if let Some(path) = junit_out.as_deref() {
+        if let Err(e) = std::fs::write(path, xml.as_deref().unwrap_or_default()) {
+            eprintln!("vis test: không ghi được `{path}`: {e}");
+            return ExitCode::from(2);
+        }
+    }
     if json_ra {
         print!("{}", body.as_deref().unwrap_or_default());
+    } else if junit_ra {
+        print!("{}", xml.as_deref().unwrap_or_default());
     } else {
         print!("{tap}");
     }

@@ -196,3 +196,53 @@ fn st1082_doc_tep_test_tran_va_fifo_khong_treo() {
     assert!(doc_tep_test(&lon).is_err());
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1377 (0.13-6d)** — `esc_xml` thoát đủ 5 thực thể XML và thay ký tự điều khiển C0 không hợp lệ.
+#[test]
+fn esc_xml_thoat_du_va_thay_ky_tu_dieu_khien() {
+    assert_eq!(esc_xml("a&b<c>d\"e'f"), "a&amp;b&lt;c&gt;d&quot;e&apos;f");
+    assert_eq!(esc_xml("ok\t\n\r"), "ok\t\n\r");
+    assert_eq!(esc_xml("x\u{0}\u{1}\u{8}\u{1f}y"), "x    y");
+}
+
+/// **ST-1377 (0.13-6d)** — `junit_body`: đếm tests/failures, testcase đỏ có `<failure>`, tên/thông
+/// điệp được escape, tổng thời gian cộng đúng từ `durations`.
+#[test]
+fn junit_body_sinh_testsuite_hop_le() {
+    use std::time::Duration;
+    let cases = vec![
+        CaJson {
+            ten: "a<b>&\"x\"".to_string(),
+            ok: true,
+            msg: String::new(),
+        },
+        CaJson {
+            ten: "ca đỏ".to_string(),
+            ok: false,
+            msg: "lỗi <x> & \u{1}".to_string(),
+        },
+    ];
+    let tg = vec![
+        ("a".to_string(), Duration::from_millis(1250)),
+        ("b".to_string(), Duration::from_millis(750)),
+    ];
+    let xml = junit_body(&cases, 1, &tg);
+    assert!(xml.starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"));
+    assert!(
+        xml.contains("tests=\"2\" failures=\"1\" errors=\"0\" skipped=\"0\" time=\"2.000\""),
+        "{xml}"
+    );
+    assert!(
+        xml.contains("<testcase name=\"a&lt;b&gt;&amp;&quot;x&quot;\" time=\"1.250\"/>"),
+        "{xml}"
+    );
+    assert!(
+        xml.contains("<testcase name=\"ca đỏ\" time=\"0.750\">"),
+        "{xml}"
+    );
+    assert!(
+        xml.contains("<failure message=\"lỗi &lt;x&gt; &amp;  \">lỗi &lt;x&gt; &amp;  </failure>"),
+        "{xml}"
+    );
+    assert!(xml.ends_with("</testsuite>\n"));
+}

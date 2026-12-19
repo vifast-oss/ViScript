@@ -246,5 +246,61 @@ fn json_body(cases: &[CaJson], hong: usize) -> String {
     )
 }
 
+/// **ST-1377 (0.13-6d)** — escape chuỗi cho XML 1.0 (attribute + text): năm thực thể chuẩn;
+/// ký tự điều khiển C0 không hợp lệ trong XML 1.0 (trừ tab/xuống dòng/về dòng) thay bằng khoảng
+/// trắng để báo cáo JUnit luôn parse được dù thông điệp lỗi có byte điều khiển.
+fn esc_xml(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&apos;"),
+            c if (c as u32) < 0x20 && c != '\t' && c != '\n' && c != '\r' => out.push(' '),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+/// **ST-1377 (0.13-6d)** — một `testsuite` JUnit XML cho `vis test`: mỗi ca `cases` là một
+/// `testcase`; ca đỏ có `<failure message="...">...</failure>`; `time` theo giây (3 chữ số lẻ),
+/// tổng thời gian ở thuộc tính `time` của `testsuite`. Tất định theo thứ tự `cases`.
+fn junit_body(
+    cases: &[CaJson],
+    hong: usize,
+    durations: &[(String, std::time::Duration)],
+) -> String {
+    let tong: f64 = durations.iter().map(|(_, d)| d.as_secs_f64()).sum();
+    let mut s = String::new();
+    s.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+    s.push_str(&format!(
+        "<testsuite name=\"viscript\" tests=\"{}\" failures=\"{}\" errors=\"0\" skipped=\"0\" time=\"{:.3}\">\n",
+        cases.len(),
+        hong,
+        tong
+    ));
+    for (i, c) in cases.iter().enumerate() {
+        let t = durations.get(i).map_or(0.0, |(_, d)| d.as_secs_f64());
+        let ten = esc_xml(&c.ten);
+        if c.ok {
+            s.push_str(&format!("  <testcase name=\"{ten}\" time=\"{t:.3}\"/>\n"));
+        } else {
+            let msg = if c.msg.is_empty() {
+                "failed".to_string()
+            } else {
+                esc_xml(&c.msg)
+            };
+            s.push_str(&format!(
+                "  <testcase name=\"{ten}\" time=\"{t:.3}\">\n    <failure message=\"{msg}\">{msg}</failure>\n  </testcase>\n"
+            ));
+        }
+    }
+    s.push_str("</testsuite>\n");
+    s
+}
+
 #[cfg(test)]
 mod tests;
