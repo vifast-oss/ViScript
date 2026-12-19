@@ -68,12 +68,17 @@ fn ghi(d: &Path, ten: &str, src: &str) -> PathBuf {
 }
 
 fn spawn(p: &Path, vm: bool) -> Child {
+    spawn_them(p, vm, &[])
+}
+
+fn spawn_them(p: &Path, vm: bool, extra: &[&str]) -> Child {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vis"));
     c.arg("run").arg("--no-cache").arg("--no-strict-caps");
     if !vm {
         c.arg("--interp");
     }
-    c.arg(p)
+    c.args(extra)
+        .arg(p)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -119,6 +124,7 @@ fn than(resp: &[u8]) -> String {
 
 fn chuong_trinh_srv(port: u16, ngu_ms: u64) -> String {
     r#"use std/http
+use std/io
 use std/map
 use std/time
 
@@ -131,6 +137,7 @@ fn main():
                 Err(e): http.resp(500, {}, e.message)
         else:
             if p == "/spin":
+                let _ = io.eprintln("SPIN")
                 var x = 0
                 while x >= 0:
                     x = x + 1
@@ -283,7 +290,10 @@ fn st1438_tin_hieu_huy_handler_vong_lap_dai() {
         let d = tam(&format!("spin-{}", if vm { "vm" } else { "interp" }));
         let (_giu, port) = cong_tu_do();
         let p = ghi(&d, "srv", &chuong_trinh_srv(port, 250));
-        let mut c = spawn(&p, vm);
+        // **ST-1446**: `--unlimited-budget` tránh handler `/spin` đốt hết ngân sách 40M trên
+        // máy nhanh (macOS debug=0) trước khi tín hiệu tới; đồng bộ bằng dòng `SPIN` trên stderr
+        // thay vì ngủ 100 ms để tín hiệu gửi ngay khi handler thực sự bắt đầu.
+        let mut c = spawn_them(&p, vm, &["--unlimited-budget"]);
         let addr = format!("127.0.0.1:{port}");
         let mut s = loop {
             match TcpStream::connect(&addr) {
@@ -294,7 +304,18 @@ fn st1438_tin_hieu_huy_handler_vong_lap_dai() {
         s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
         s.write_all(b"GET /spin HTTP/1.1\r\nHost: x\r\n\r\n")
             .unwrap();
-        std::thread::sleep(Duration::from_millis(100));
+        let stderr = c.stderr.take().expect("stderr pipe");
+        let mut reader = BufReader::new(stderr);
+        let mut dong = String::new();
+        loop {
+            dong.clear();
+            let n = reader.read_line(&mut dong).expect("đọc dòng SPIN");
+            assert!(n > 0, "vm={vm}: EOF trước khi handler /spin bắt đầu");
+            if dong.contains("SPIN") {
+                break;
+            }
+        }
+        let _giu_doc = reader;
         let t0 = Instant::now();
         gui_tin_hieu(c.id(), "TERM");
         let mut out = Vec::new();
@@ -307,7 +328,9 @@ fn st1438_tin_hieu_huy_handler_vong_lap_dai() {
         );
         let st = ket_thuc(&mut c, Duration::from_secs(2))
             .unwrap_or_else(|| panic!("vm={vm}: handler dài không bị huỷ để drain"));
-        assert!(st.success(), "vm={vm}: exit={st:?}");
+        if !st.success() {
+            panic!("vm={vm}: exit={st:?}");
+        }
         assert!(
             t0.elapsed() < Duration::from_secs(2),
             "vm={vm}: huỷ quá chậm {:?}",
