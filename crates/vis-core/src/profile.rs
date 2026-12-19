@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! **ST-1390 (0.13-6d, ADR-040)** — bộ đếm lời gọi hàm tối thiểu cho `vis run --profile`.
 //!
-//! Bật **tắt mặc định** theo luồng (thread-local): engine chỉ gọi [`ghi_nhan_goi`] khi cờ
-//! `profile_on` của nó bật (lấy từ [`dang_thu_goi`] lúc dựng VM/Interp). Khi không bật, đường
-//! chạy không chạm tới bộ đếm này. Không đổi `Value`, VBC1, cache key hay ngữ nghĩa chương trình.
+//! Bật **tắt mặc định** (toàn cục từ `ST-1398` để worker/async ghi chung): engine chỉ gọi
+//! [`ghi_nhan_goi`] khi cờ `profile_on` của nó bật (lấy từ [`dang_thu_goi`] lúc dựng VM/Interp).
+//! Khi không bật, đường chạy không chạm tới bộ đếm này. Không đổi `Value`, VBC1, cache key hay
+//! ngữ nghĩa chương trình.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -64,8 +65,17 @@ pub fn ghi_nhan_goi(ten: &str) {
 mod tests {
     use super::*;
 
+    /// Bộ đếm toàn cục ⇒ hai test phải tuần tự để không đè trạng thái `DANG_THU` của nhau
+    /// (gate chạy test song song; lỗi này lộ ở lần gate đầu sau ST-1398).
+    static KHO_TEST: Mutex<()> = Mutex::new(());
+
+    fn khoa() -> std::sync::MutexGuard<'static, ()> {
+        KHO_TEST.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     #[test]
     fn tat_mac_dinh_khong_dem_va_bat_sap_theo_byte() {
+        let _g = khoa();
         assert!(!dang_thu_goi());
         ghi_nhan_goi("bo_qua");
         assert_eq!(ket_thuc_thu_goi(), Vec::<(String, u64)>::new());
@@ -94,6 +104,7 @@ mod tests {
 
     #[test]
     fn dem_duoc_loi_goi_tu_thread_khac() {
+        let _g = khoa();
         bat_dau_thu_goi();
         std::thread::spawn(|| {
             assert!(dang_thu_goi());
