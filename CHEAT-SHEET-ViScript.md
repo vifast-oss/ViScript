@@ -29,15 +29,18 @@ vis run x.vis -- Minh            # `--` là dấu phân cách: sau nó là args 
 vis run --stdin --time < x.vis   # script từ stdin + thời gian chạy (stderr)
 vis check x.vis                  # kiểm kiểu + cú pháp, in mã lỗi VSxxxx
 vis check --stdin --json < x.vis
+vis check --format sarif x.vis    # SARIF 2.1.0 một dòng JSON cho CI/IDE
+vis lint x.vis                   # lint tĩnh L001..L005 (--json/--format sarif, --allow/--deny, --fix)
 vis fmt x.vis                    # in bản đã định dạng, luôn 4 dấu cách
 vis fmt --normalize-space x.vis  # opt-in: chuẩn hoá khoảng trắng biểu thức (lossless, idempotent)
 vis fmt --check --stat x.vis     # CI: <N> tệp, <M> cần sửa, <K> lỗi
 vis fmt --stdin --mode command < x.vish
 vis doc <path> --public-only     # Markdown/JSON/HTML API từ chú thích ## (hỗ trợ thư mục, --format md|json|html, --out)
-vis doc --std --module http      # tra cứu 461 hàm std.* (--module lọc một module, --format md|json|html, --out, --lang 5 ngữ)
+vis doc --std --module http      # tra cứu 469 hàm std/<module> (--module lọc một module, --format md|json|html, --out, --lang 5 ngữ)
 vis test --filter cong --fail-fast x.vis
 vis test --repeat 3 --shuffle --seed 7 x.vis
 vis test --list x.vis            # chỉ in tên ca, không chạy (`--list` là MỘT cờ của vis test)
+vis test --reporter junit x.vis  # JUnit XML (một testsuite; --junit-out kq.xml ghi ra tệp)
 vis test --shard 1/4 x.vis      # CI: chạy phần 1 của 4 (rời nhau, hợp = đủ)
 vis explain VS0412               # giải thích mã lỗi
 VIS_LANG=en vis explain VS0412   # mặc định ngôn ngữ cho explain (vi|en|ja|zh|ko)
@@ -231,7 +234,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn — 461 hàm / 29 module (bản `v0.12.0`: API giữ nguyên `461/29` so với `v0.8.0`; delta so với `v0.7.0` gồm `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`/`base64.decode_bytes`; bỏ `path.is_abs`, dùng `path.is_absolute`; bản `v0.7.0`: 457; bản `v0.4.0`: 318)
+## 9. Thư viện chuẩn — 469 hàm / 31 module trên `main` (bản phát hành `v0.12.0`: `461/29`, thêm `std/text` 4 hàm + `std/compress` 4 hàm; delta so với `v0.7.0` gồm `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`/`base64.decode_bytes`; bỏ `path.is_abs`, dùng `path.is_absolute`; bản `v0.7.0`: 457; bản `v0.4.0`: 318)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std/<module>`:
 
@@ -257,6 +260,8 @@ Gọi dạng **module.chấm_hàm**, sau khi `use std/<module>`:
 | `std/bytes` | `len` `slice` `concat` `get` `from_str` `from_list` `from_hex` `to_str` `hex` `list` `starts_with` `ends_with` `index_of` `read_u16/32/64_le/be` `write_u16/32/64_le/be` | `bytes.get(b"abc", 1)` → `Some(98)`, `bytes.get(b"abc", 9)` → `None`; `bytes.hex(bytes.from_str("abc"))` → `"616263"` (sugar `b.hex()` ≡ `bytes.hex(b)`, R5c); `bytes.to_str(b"\xff")` → `Err`; `bytes.slice(b"abcd", -2, 99)` → `b"cd"`; `bytes.list(b"\x00\xff")` → `[0, 255]`; `bytes.from_hex("00ff")` → `Ok(b"\x00\xff")` |
 | `std/bit` | `band` `bor` `bxor` `bnot` `shl` `shr` `ushr` | `bit.band(6, 3)` → `2`; `shr` số học / `ushr` logic; đếm dịch chuyển ngoài `0..63` ⇒ `Err` dữ liệu (`Result[int, Error]`) |
 | `std/term` | `supports_color` `paint` `table` `width` | `term.paint("ok", "green")` (tôn trọng `NO_COLOR`/`CLICOLOR=0`/`TERM=dumb`); `term.table(...)`; `term.width(s)` |
+| `std/text` | `normalize` `casefold` `graphemes` `word_count` | `text.normalize("ệ", "NFD")` → `Ok(...)` (NFC/NFD/NFKC/NFKD; form lạ ⇒ `Err`); `text.casefold(s)` **xấp xỉ** full casefold (lowercase Unicode + `ß`/`ẞ`→`ss`, `ς`→`σ`; chưa gộp `ﬁ`/`ﬀ`); `text.graphemes(s)` **xấp xỉ** UAX #29 (combining/variation selector/emoji modifier/tag/ZWJ/cờ CRLF; giới hạn Hangul jamo/Indic/keycap/GB9c); `text.word_count(s)` đếm từ theo khoảng trắng Unicode |
+| `std/compress` | `gzip_encode` `gzip_decode` `zlib_encode` `zlib_decode` | trên `bytes`; gzip RFC 1952 dùng `MultiGzDecoder` (nhiều member nối tiếp), zlib RFC 1950; đầu ra giải nén trần **64 MiB** chống zip-bomb, dữ liệu hỏng/vượt trần ⇒ `Err(Error)` |
 | `std/log` | `debug` `info` `warn` `error` `with_fields` | `log.info("xin chào")` → `[info] xin chào` (stderr); `log.with_fields("warn", "x", {"a": "1"})` → `[warn] x a=1`; `VIS_LOG_LEVEL=debug`, `VIS_LOG_FORMAT=json` |
 | `std/ini` | `parse` `encode` | `ini.parse("[a]\nx=1")` → `Ok({"a.x":"1"})`; `ini.encode({"a.x":"1"})` → `"[a]\nx=1\n"` (comment `;`/`#`, quote đơn/kép; section chứa `.`, khoá không) |
 | `std/semver` | `is_valid` `compare` | `semver.is_valid("1.2.3")` → `true`, `semver.is_valid("01.2.3")` → `false`; `semver.compare("1.0.0-alpha", "1.0.0")` → `Ok(-1)`, `semver.compare("1.0.0", "1.0.0+build")` → `Ok(0)` (SemVer 2.0.0; build không tham gia thứ tự; chuỗi sai ⇒ `Err` dữ liệu) |
@@ -292,7 +297,7 @@ Method trên giá trị (không cần `use`):
 
 | Nhóm | Method / việc |
 |---|---|
-| Soạn thảo | `completion` (kể cả module `std.*` và **sau dấu `.`**: gợi ý method cho `str`/`list`/`map`/`set`/`stream`/`dyn`), `hover` (biến, trường, biến thể enum, phương thức người dùng, phương thức lõi + builtin), `signatureHelp`, `documentHighlight`, `selectionRange`, `inlayHint` |
+| Soạn thảo | `completion` (kể cả module `std/<module>` với auto-import `use std/<module>` và **sau dấu `.`**: gợi ý method cho `str`/`list`/`map`/`set`/`stream`/`dyn`), `hover` (biến, trường, biến thể enum, phương thức người dùng, phương thức lõi + builtin), `signatureHelp`, `documentHighlight`, `selectionRange`, `inlayHint` |
 | Tô màu ngữ nghĩa | `semanticTokens/full` — legend 9 loại `keyword,type,function,variable,string,number,comment,operator,parameter`; mã hoá 5 số/token, **UTF-16**, không chồng lấn; chỉ full (chưa delta/range) |
 | Điều hướng | `definition` (trong tệp + qua `rootUri`), `typeDefinition`, `implementation`, `references`, `documentSymbol`, `workspace/symbol`, `foldingRange` |
 | Sửa | `rename` + `prepareRename`, `codeAction` (`quickfix` chèn `use std/<module>`), `formatting` (dùng `vis fmt`) |

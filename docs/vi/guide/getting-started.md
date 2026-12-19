@@ -111,7 +111,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 | `vis bundle <tệp.vis> -o <ra.visb>` | Đóng gói nhiều tệp thành một `.visb` để phát hành. |
 | `vis new <thư-mục>` | Khởi tạo dự án mẫu (`vis.toml`, `src/`, `tests/smoke.vis`). |
 | `vis init [--lib\|--bin]` | Khởi tạo `vis.toml` + `.gitignore` trong thư mục hiện có. |
-| `vis doc <đường-dẫn\|--std>` | Sinh tài liệu từ chú thích `##` hoặc tra cứu `std.*`. |
+| `vis doc <đường-dẫn\|--std>` | Sinh tài liệu từ chú thích `##` hoặc tra cứu hàm `std/<module>` (dùng `use std/<module>` + `<module>.<fn>`). |
 | `vis explain <VSxxxx>` | Giải thích mã chẩn đoán. |
 | `vis --help` | Hiển thị trợ giúp (stdout, exit 0). |
 

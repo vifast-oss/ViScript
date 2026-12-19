@@ -112,7 +112,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 | `vis bundle <文件.vis> -o <输出.visb>` | 将多个源文件打包为单个 `.visb` 文件以便发布。 |
 | `vis new <目录>` | 初始化示例项目（包含 `vis.toml`、`src/`、`tests/smoke.vis`）。 |
 | `vis init [--lib\|--bin]` | 在现有目录中初始化 `vis.toml` 与 `.gitignore`。 |
-| `vis doc <路径\|--std>` | 从 `##` 文档注释生成文档，或查询 `std.*` 标准库文档。 |
+| `vis doc <路径\|--std>` | 从 `##` 文档注释生成文档，或查询 `std/<module>` 标准库函数（`use std/<module>` + `<module>.<fn>`）。 |
 | `vis explain <VSxxxx>` | 解释诊断代码。 |
 | `vis --help` | 显示帮助信息（输出到 stdout，退出码为 0）。 |
 

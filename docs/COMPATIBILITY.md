@@ -6,6 +6,7 @@
 > **Dòng phát hành**: dòng `0.x` tiếp tục; bản kế tiếp dự kiến `v0.13.0` (chưa phát hành; kế hoạch [`../agent/KE-HOACH-0.13.0.md`](../agent/KE-HOACH-0.13.0.md), `VD-1006`) là bản **feature-complete theo nghĩa `1.0.0`** nhưng chỉ tag `0.13.0`, **phá vỡ tương thích có kiểm soát** (không shim, không `vis migrate`; có thể đổi `Value`/VBC1/plugin ABI/lock/API/ngữ nghĩa); không tag `1.0.0` cho tới chu kỳ dùng thử + ổn định dài.
 > **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.12.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
+> **Nâng cấp `0.12` → `0.13` (đang phát triển, chưa phát hành)**: xem [`vi/nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-len-0.13.md) (tiếng Việt; chưa có bản dịch) cho các thay đổi `0.13.0` đã hợp nhất trên `main` (`vis lint`, JUnit/SARIF, REPL, LSP auto-import, `std/text`/`std/compress`, `API-STD = 469/31`).
 > **Nâng cấp `0.11` → `0.12`**: xem [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) cho `path`/`PathLike`, website toàn bộ docs + tìm kiếm 5 ngữ, mở rộng LSP/REPL/CLI và tối ưu hiệu năng (không đổi API/format, không có `vis migrate`).
 > **Nâng cấp `0.10` → `0.11`**: xem [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md) cho bản dọn tài liệu ưu tiên tiếng Việt (giữ 5 ngữ) + tối ưu web (không đổi API/format, không có `vis migrate`).
 > **Nâng cấp `0.9` → `0.10`**: xem [`nang-cap-0.9-len-0.10.md`](archive/upgrades/nang-cap-0.9-len-0.10.md) cho bản vá ổn định/an toàn (không đổi API/format, không có `vis migrate`).
@@ -25,6 +26,20 @@
 | Khoá gói `vis.lock` (`crates/vis-loader/src/lock_meta.rs`) | `LOCK_PHIEN_BAN = 4` (TOML gọn, **không có `files[]`**; `[root]`, `deps = ["alias = name@ver"]`, `entry`, `archive_sha256`, `tree_sha256`, `sig`) |
 | Giá trị lõi | `size_of::<Value>() == 32` |
 | Mã thoát CLI | `0` (thành công) / `1` (lỗi chẩn đoán/thất bại) / `2` (dùng sai) / `3`/`4` (sandbox không cưỡng chế/đọc được) / `101` (panic) / `130` (ngắt) |
+
+### 1.1 Trạng thái `main` cho `0.13.0` (chưa phát hành)
+
+Bản phát hành công khai hiện hành vẫn là **`v0.12.0`** (2026-12-19; `API-STD = 461/29`). Nhánh
+`main` đã hợp nhất một phần kế hoạch `0.13.0` (`VD-1006`/`VD-1007`, `ADR-035`..`ADR-041`) và hiện có
+`API-STD = 469` hàm / **31 module** (thêm `std/text` 4 hàm và `std/compress` 4 hàm, `ST-1373`), giữ
+`API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `size_of::<Value>() == 32`,
+0 `unsafe`, không thêm dependency Cargo ngoài workspace. Các thay đổi đã hợp nhất trên `main` (chưa
+phát hành) gồm: `vis lint` (`ST-1371`), `vis test` xuất JUnit XML (`ST-1377`), `vis check
+--format text|json|sarif` (`ST-1378`), REPL giữ trạng thái/`:load`/không tự chạy `fn main`/top-level
+`await` (`ST-1372`), LSP auto-import `use std/<module>` (`ST-1374`), `std/text` và `std/compress`
+(`ST-1373`). Chi tiết và lưu ý nâng cấp: [`vi/nang-cap-0.12-len-0.13.md`](vi/nang-cap-0.12-len-0.13.md).
+Các hạng mục còn lại của kế hoạch `0.13.0` chưa hợp nhất trên `main` tại mốc này và **không** được
+xem là đã có; `0.13.0` dự kiến phá vỡ tương thích có kiểm soát theo kế hoạch, **không có `vis migrate`**.
 
 > **Trong `v0.7.0` (2026-12-15)**: gom trọn Pha 4A/4B/5 (`ST-868..880d`, đóng `R175..R181`):
 > Module v2.1 dùng `/` thống nhất (`std/fs`, `pkg/...`, `./...`, `../...`), hệ 3 mức tầm nhìn
@@ -226,7 +241,7 @@ Chi tiết và cách xử lý: [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-le
 
 Chi tiết và cách xử lý: [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md).
 
-1. **Đường dẫn & stdlib** — thêm kiểu `path`, `path(x)`; `PathLike = str | path` cho `std/fs`/`std/path`/`sqlite.open`/`proc.*` (`cmd`/`cwd`/`csv.stream`/`json.decode_lines_stream`); method sugar `std/path.*` trên `path` (`p.basename()`, `p.join(...)`…); kiểu khác bị chối `VS0412`, không thêm/xoá hàm `std.*` (`461/29`).
+1. **Đường dẫn & stdlib** — thêm kiểu `path`, `path(x)`; `PathLike = str | path` cho `std/fs`/`std/path`/`sqlite.open`/`proc.*` (`cmd`/`cwd`/`csv.stream`/`json.decode_lines_stream`); method sugar `std/path.*` trên `path` (`p.basename()`, `p.join(...)`…); kiểu khác bị chối `VS0412`, không thêm/xoá hàm `std/<module>` (`461/29`).
 2. **An toàn & runtime** — vá TOCTOU đọc `fsio`; reset fuel VM an toàn theo từng request HTTP; tối ưu fast-path nối chuỗi/format và các điểm nóng benchmark có đo A/B (`docs/BENCHMARKS.md`).
 3. **Web & tra cứu** — website render toàn bộ `docs/` động 5 ngữ + fallback `vi`, canonical/hreflang/sitemap SSR, tìm kiếm tĩnh 5 ngữ (`/search`); `vis doc --std --search` AND, `vis doc --std --methods [--module]`, `vis doc <path> --search`; `vis explain --search` gồm mô tả dài `--long`; bộ lọc `vis test`/`vis bench`/`workspace/symbol` CI + AND.
 4. **LSP & REPL** — mở rộng hover/completion/signatureHelp/definition/documentLink/foldingRange/semanticTokens/range/codeAction/workspace symbol (module, item nhập, namespace/alias, biến thể enum, trường literal, `extern cmd`, tham số `--tên`/`...rest`); REPL `:doc` tra phiên, liệt kê `receiver.`/`Enum.`/`std.`, bí danh `std.<module>[.<fn>]`, Tab hoàn thành; không đổi API/ABI/format, không có `vis migrate`.

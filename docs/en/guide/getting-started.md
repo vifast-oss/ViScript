@@ -112,7 +112,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 | `vis bundle <file.vis> -o <out.visb>` | Package multiple files into a single `.visb` for distribution. |
 | `vis new <directory>` | Scaffold a sample project (`vis.toml`, `src/`, `tests/smoke.vis`). |
 | `vis init [--lib\|--bin]` | Initialize `vis.toml` and `.gitignore` in an existing directory. |
-| `vis doc <path\|--std>` | Generate documentation from `##` doc comments or inspect `std.*`. |
+| `vis doc <path\|--std>` | Generate documentation from `##` doc comments or inspect `std/<module>` functions (`use std/<module>` + `<module>.<fn>`). |
 | `vis explain <VSxxxx>` | Explain a diagnostic code. |
 | `vis --help` | Display help (stdout, exit 0). |
 

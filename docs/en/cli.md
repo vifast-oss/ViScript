@@ -14,7 +14,8 @@ vis --version             # vis 0.12.0
 vis run hello.vis         # execute (VM by default, with cache)
 vis check hello.vis       # parse and type-check only
 vis fmt --check hello.vis # CI: verify formatting
-vis test                  # run the nearest test suite (default: test/sem)
+vis test                  # run the nearest test suite (default: test/sem); --reporter tap|json|junit
+vis lint hello.vis        # static lint L001..L005 (--json/--format sarif, --allow/--deny, --fix)
 vis completion bash       # print shell completion script (bash|zsh|fish|powershell)
 ```
 
@@ -69,11 +70,13 @@ vis check --fix app.vis                    # apply machine-readable suggestions
 vis fix app.vis                            # short alias for `check --fix`
 vis check --fix --dry-run app.vis          # list only; exit 1 if suggestions remain
 vis check --stdin < app.vis
+vis check --format sarif app.vis           # SARIF 2.1.0 single-line JSON (also with --stdin)
+vis check --format json app.vis            # equivalent to --json (schema v2)
 ```
 
 ### 3.1 Output contract
 
-By default, `vis check` prints TAP (`ok 1 - <file>` / `not ok 1 - <file>` followed by diagnostics).
+By default, `vis check` prints TAP (`ok 1 - <file>` / `not ok 1 - <file>` followed by diagnostics). `--format text|json|sarif` chooses the output format: `text` is TAP 13, `json` is equivalent to `--json` (schema v2), and `sarif` emits **SARIF 2.1.0 as a single line of JSON** (`runs[0].tool.driver.name = "vis"`, `rules` with `shortDescription`, `results` with `ruleId`/`level`/`message`/`locations`, and `fixes` when a diagnostic has a `suggestion`) for CI/IDE consumption; it works for file inputs and `--stdin` (virtual file `-`) and keeps the same exit codes and `--lang` behavior as TAP/`--json`. `--format=<value>` is equivalent; an unknown value or repeated `--format`, `--json` combined with `--format text|sarif`, `--with-help` outside JSON mode, and `--fix` combined with `--json`/`--format sarif` all exit with code 2 (empty stdout).
 
 `vis check --json` (schema v2) has the following shape:
 
@@ -108,7 +111,33 @@ vis check --json app.vis | jq -r '.files[].diagnostics[] | select(.suggestion)
 
 ### 3.2 Automatic fixes
 
-`vis check --fix` applies suggestions across every file in the program graph (the entry file plus modules reached via `use`). Suggestions are sorted by offset, overlapping suggestions are skipped, files are rewritten, and the program is checked again to print remaining diagnostics. In addition to type-checker replacement suggestions, `--fix` can insert `use std/<module>` when a `VS0301` diagnostic reports a missing module import (after the leading `#`/`use` comment block at the top of the file). Files must be in NFC/LF form because spans point into normalized text; CRLF or non-NFC input causes exit code `2` and no edits are performed. `--dry-run` does not write files and exits with code `1` if suggestions remain. `--fix` cannot be combined with `--json` or `--stdin`.
+`vis check --fix` applies suggestions across every file in the program graph (the entry file plus modules reached via `use`). Suggestions are sorted by offset, overlapping suggestions are skipped, files are rewritten, and the program is checked again to print remaining diagnostics. In addition to type-checker replacement suggestions, `--fix` can insert `use std/<module>` when a `VS0301` diagnostic reports a missing module import (after the leading `#`/`use` comment block at the top of the file). Files must be in NFC/LF form because spans point into normalized text; CRLF or non-NFC input causes exit code `2` and no edits are performed. `--dry-run` does not write files and exits with code `1` if suggestions remain. `--fix` cannot be combined with `--json`, `--stdin`, or `--format json|sarif`.
+
+### 3.3 Static linting (`vis lint`)
+
+```sh
+vis lint app.vis                     # text: file:line:col, level, rule code + message
+vis lint --json src/                 # one compact JSON object (schema_version 1)
+vis lint --format sarif src/         # SARIF 2.1.0 for CI
+vis lint --allow L004 app.vis        # disable a rule (L00x code/rule name, or `all`)
+vis lint --deny unused-var app.vis   # promote a rule to error
+vis lint --fix app.vis               # apply safe fixes (currently L004 trailing-whitespace)
+vis lint --lang en app.vis           # English rule messages
+```
+
+Stable rules: `L001 unused-var` (unused binding introduced by `let`/`var` — **only** `let`/`var`, including destructuring in `let`; function/lambda parameters, `for` loop variables, and `match`/`if let` patterns are not checked; names starting with `_` are ignored), `L002 unreachable-code` (a statement after `return`/`break`/`continue`/`panic` or after an `if`/`match` whose branches always exit), `L003 unused-import` (unused `use`/`from ... use` item; `pub use`/`pub(pkg) use` is skipped), `L004 trailing-whitespace` (spaces/tabs at end of line — the only rule with a fix suggestion, so `--fix` currently fixes L004 only), `L005 must-use` (ignored return value of a pure call/method — taken directly from the type checker's `VS0417` diagnostic, with no separate must-use analysis). Files with syntax/type errors are reported as `VSxxxx` diagnostics (rule `compile`, level `error`) and HIR rules are not run.
+
+Formats: text is `file:line:col: level[code name-rule]: message` (`warning` by default, `error` with `--deny`); `--json` (= `--format json`) is one compact JSON object with `schema_version: 1`, `ok`, and `files[].diagnostics[]` (`code`, `rule`, `severity`, `line`, `col`, `message`, and `fix` when present); `--format sarif` emits one-line SARIF 2.1.0 (`vis-lint`). `--allow <rule>` / `--deny <rule>` accept `L001`..`L005`, rule names, or `all` (comma-separated lists are accepted); repeated flags use last-wins. `--fix` applies safe edits and re-lints, printing the fixed count to stderr; it cannot be combined with `--json` or `--format json|sarif`.
+
+Directories are traversed recursively for `.vis`/`.vish` files (hidden directories, `vendor`, `target`, and `node_modules` are skipped; symlinks are not followed). Minimal configuration in `vis.toml` near the first input path:
+
+```toml
+[lint]
+allow = ["L004"]
+deny = ["unused-var"]
+```
+
+Rule precedence: CLI flags override `[lint]`; repeated `--allow`/`--deny` uses last-wins. `--lang` selects the message language (`--lang` > `VIS_LANG` > `[diagnostics] lang` > `vi`); rule messages exist in Vietnamese and English (other languages fall back to Vietnamese), while compiler diagnostics cover all five languages. Exit codes: `0` clean, `1` any diagnostic (warning or error, including syntax/type errors in a file), `2` invalid CLI usage, unknown rule, unreadable file/`vis.toml`, or a directory with no `.vis`/`.vish` files.
 
 ## 4. Automatic re-execution (`vis watch`)
 
@@ -154,6 +183,9 @@ vis test --jobs 4                 # run in parallel
 vis test --slowest 5              # print the 5 slowest cases to stderr
 vis test --json-out result.json   # write diagnostic JSON to a file (stdout remains TAP)
 vis test --timeout 2000           # each case must finish within 2000 ms
+vis test --reporter junit         # stdout is JUnit XML (one testsuite)
+vis test --junit                  # alias for --reporter junit
+vis test --junit-out result.xml   # write JUnit XML to a file (stdout stays on the selected/TAP reporter)
 ```
 
 ### 6.1 Test behavior
@@ -164,6 +196,7 @@ vis test --timeout 2000           # each case must finish within 2000 ms
 - `--filter <keyword>` filters by test fn name or display path: case-insensitive; whitespace-separated words are ANDed (each word matches the name or path).
 - `--interp` selects the HIR interpreter engine (the VM is the default; `--vm` has been removed). `--strict-caps` / `--no-strict-caps` behave as in `vis run`.
 - `--json-out <file>` writes **JSON** (not TAP). Add `--json` if stdout should also be JSON.
+- `--reporter tap|json|junit` selects the stdout format (default `tap`). `--reporter junit` (or the alias `--junit`) prints **JUnit XML** containing one `<testsuite name="viscript" tests="N" failures="F" errors="0" skipped="0" time="...">`, one `<testcase name="..." time="...">` per case (seconds, 3 decimal places), and `<failure message="...">...</failure>` for failing cases; exit codes remain 0/1/2. `--junit-out <file>`/`--junit-out=<file>` writes the same XML to a file independently of the stdout reporter (stdout remains TAP by default; it can be combined with `--reporter` or `--json-out`). Repeated/unknown `--reporter`, `--junit` with `--json` or `--reporter junit` with `--json`, empty/repeated `--junit-out`, and `--junit`/`--junit-out` with `--list` are usage errors (exit 2).
 
 ## 7. Micro-benchmarking (`vis bench`)
 
@@ -206,7 +239,7 @@ vis doc src/                          # Markdown for a directory
 vis doc src/ --format json            # machine-readable
 vis doc src/ --format html            # self-contained HTML page
 vis doc src/ --format html --out site/    # static page set: index.html + one page per file
-vis doc --std                         # reference for 461 std.* functions (grouped by module)
+vis doc --std                         # reference for 469 std/<module> functions (grouped by module)
 vis doc --std --module http           # one module only (http, str, time, ...)
 vis doc --std --methods               # list 85 core methods (grouped by receiver)
 vis doc --std --methods --module list # only one receiver group (list, map, str, Error, *...)
@@ -219,7 +252,7 @@ vis doc src/ --lang en                # localize parse diagnostics
 
 `##` comments attach to file-level items. `vis doc` supports a single file and recursive directory traversal. HTML output escapes markup (`&lt;`, `&amp;`, etc.), includes an anchor table of contents and internal `use ./` links, and uses inline CSS; it contains no JavaScript and no external assets. `--public-only` applies to all three formats. Markdown and JSON output remain byte-stable. `--out <dir>` (HTML only) writes `index.html` plus one page per source file (`<slug>.html`) with relative links; repeated runs overwrite the output; for a single input file it writes `index.html`. With `<path>`, `--search <keyword>` filters source items (case-insensitive; whitespace-separated words are ANDed across path, signature, and `##` comments); directories drop files with no matching items.
 
-`--std --methods` (only valid with `--std`) outputs the 85 core methods from `builtin_method::METHODS` + `SHOW_UNIVERSAL` (md/json/html; JSON uses `groups`/`group_count`; `--search` AND works); `--module <receiver>` restricts output to one receiver group (case-insensitive; `*` is the universal `show` group; an unknown receiver exits `2`). `--std` generates a reference page from the single `FUNCS` table (name and signature, grouped into 29 modules) and does not require a `<path>`. `--module <name>` restricts output to one module (an unknown name yields exit code `2`); `--search <keyword>` further filters by full name or signature (case-insensitive; whitespace-separated words are ANDed) and may be combined with `--module`; no match yields `0` functions / `0` modules (md/json/html remain valid); using it without `--std` or `<path>`, or with an empty keyword, exits `2`. `md`, `json`, and `html` formats are supported, and `--out` writes `index.html`. For `--std`, `md`/`html` headings and labels follow `--lang` > `VIS_LANG` > `vi` (all five languages); JSON is language-neutral and identical across all five. Parse diagnostics for `vis doc` follow `--lang` > `VIS_LANG` > `[diagnostics] lang` in `vis.toml` > `vi`. Source-document scaffolding and fixed HTML UI labels remain in Vietnamese.
+`--std --methods` (only valid with `--std`) outputs the 85 core methods from `builtin_method::METHODS` + `SHOW_UNIVERSAL` (md/json/html; JSON uses `groups`/`group_count`; `--search` AND works); `--module <receiver>` restricts output to one receiver group (case-insensitive; `*` is the universal `show` group; an unknown receiver exits `2`). `--std` generates a reference page from the single `FUNCS` table (name and signature, grouped into 31 modules; use `use std/<module>` and `<module>.<fn>`) and does not require a `<path>`. `--module <name>` restricts output to one module (an unknown name yields exit code `2`); `--search <keyword>` further filters by full name or signature (case-insensitive; whitespace-separated words are ANDed) and may be combined with `--module`; no match yields `0` functions / `0` modules (md/json/html remain valid); using it without `--std` or `<path>`, or with an empty keyword, exits `2`. `md`, `json`, and `html` formats are supported, and `--out` writes `index.html`. For `--std`, `md`/`html` headings and labels follow `--lang` > `VIS_LANG` > `vi` (all five languages); JSON is language-neutral and identical across all five. Parse diagnostics for `vis doc` follow `--lang` > `VIS_LANG` > `[diagnostics] lang` in `vis.toml` > `vi`. Source-document scaffolding and fixed HTML UI labels remain in Vietnamese.
 
 ## 10. Interactive REPL (`vis repl`)
 
@@ -243,9 +276,9 @@ Hidden aliases: `:q`/`:h`/`:d`/`:t` (for `:quit`/`:help`/`:doc`/`:type`). Each l
 
 `--format viterm` prints `hello`/`text`/`diag`/`bye` frames to stdout; `vis repl:` errors still go to stderr as plain text. `--lang vi|en|ja|zh|ko` (or `VIS_LANG`, or `[diagnostics] lang` in `vis.toml`) localizes `VSxxxx` diagnostic messages that have a message template (for both plain text and `diag` frames). Precedence is `--lang` > `VIS_LANG` > `vis.toml` > `vi`; session commands (such as `:help`) and usage text remain in Vietnamese.
 
-The REPL commits state only when loading, type checking, and execution all succeed; an error does not discard previously defined bindings. `:doc <name>` looks up session declarations (functions, records, enums, aliases/newtypes, constants, traits, `Type.method` impl/trait methods, `Type.field` fields, `Enum.Variant` variants, and `extern cmd` declarations with `--named`/`...rest: T` parameters) first, then standard-library functions, methods, and the currently available builtin (`panic`), without leaving the session. `:doc std.<module>` / `:doc std.<module>.<fn>` is an alias for `:doc <module>[.]` / `:doc <module>.<fn>` (e.g. `:doc std.str` lists `str.*`, `:doc std.str.split` shows its signature). `:doc <receiver>.` (e.g. `:doc list.`, `:doc Diem.`) lists all matching members: `std/<receiver>.*` functions, core `METHODS` (including `*.` for universal `show`), record fields, enum variants (unit or with fields), and session impl/trait methods; `:doc std.` lists all 29 standard modules as `std.<module>  std/<module> (N hàm)`; deduplicated by full label and sorted by byte, with unknown receivers reporting the usual error. On a TTY, Tab completes `:` commands (`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), paths for `:load`, `:doc` arguments (stdlib/builtin/method names and session declarations/methods/fields/variants, including after a dot such as `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`), and record/enum/variable field or name candidates derived from type context and session state. Multiple candidates are listed briefly on stderr (without contaminating stdout); Tab at an indentation position still inserts four spaces.
+The REPL commits state only when loading, type checking, and execution all succeed; an error does not discard previously defined bindings. Top-level state persists across turns, including mutations inside `if`/`for`/expressions/function calls; `let`/`var` initializers are not re-executed. `:load <file>` loads a whole file as one atomic block in the same session (type or runtime errors keep existing bindings intact and mutations from the failing turn are not committed). `fn main` is just an ordinary function and is not run automatically each turn (call `main()` manually if desired); top-level `await` works in the REPL, including tasks created in a previous turn (ST-1372). `:doc <name>` looks up session declarations (functions, records, enums, aliases/newtypes, constants, traits, `Type.method` impl/trait methods, `Type.field` fields, `Enum.Variant` variants, and `extern cmd` declarations with `--named`/`...rest: T` parameters) first, then standard-library functions, methods, and the currently available builtin (`panic`), without leaving the session. `:doc std.<module>` / `:doc std.<module>.<fn>` is an alias for `:doc <module>[.]` / `:doc <module>.<fn>` (e.g. `:doc std.str` lists `str.*`, `:doc std.str.split` shows its signature). `:doc <receiver>.` (e.g. `:doc list.`, `:doc Diem.`) lists all matching members: `std/<receiver>.*` functions, core `METHODS` (including `*.` for universal `show`), record fields, enum variants (unit or with fields), and session impl/trait methods; `:doc std.` lists all 31 standard modules as `std.<module>  std/<module> (N hàm)`; deduplicated by full label and sorted by byte, with unknown receivers reporting the usual error. On a TTY, Tab completes `:` commands (`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), paths for `:load`, `:doc` arguments (stdlib/builtin/method names and session declarations/methods/fields/variants, including after a dot such as `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`), and record/enum/variable field or name candidates derived from type context and session state. Multiple candidates are listed briefly on stderr (without contaminating stdout); Tab at an indentation position still inserts four spaces.
 
-Type diagnostics inside the REPL may report `0:0` instead of a source line/column as in `vis check`. After each successful turn, the REPL restores the session's top-level environment, so mutations performed inside functions or loops (`inc()`, `for ...: c = c + 1`, `xs.push(v)`) persist across turns. `let`/`var` initializers are not re-executed, so side effects are not repeated. `:reset` clears both the accumulated prefix and the session environment.
+Type diagnostics inside the REPL may report `0:0` instead of a source line/column as in `vis check`. After each successful turn, the REPL restores the session's top-level environment, so mutations performed inside functions, loops, or `if` branches (`inc()`, `for ...: c = c + 1`, `xs.push(v)`) persist across turns. `let`/`var` initializers are not re-executed, so side effects are not repeated. `:reset` clears both the accumulated prefix and the session environment.
 
 ## 11. Package and dependency management
 

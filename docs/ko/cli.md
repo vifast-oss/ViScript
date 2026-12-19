@@ -12,7 +12,8 @@ vis --version            # vis 0.12.0
 vis run chao.vis         # 실행 (기본값: VM + 캐시)
 vis check chao.vis       # 구문 및 타입만 검사
 vis fmt --check chao.vis # CI: 형식이 이미 올바른지 확인
-vis test                 # 가장 가까운 테스트 묶음 실행 (기본값: test/sem); --reporter tap|json으로 형식 선택
+vis test                 # 가장 가까운 테스트 묶음 실행 (기본값: test/sem); --reporter tap|json|junit으로 형식 선택
+vis lint app.vis         # 정적 lint L001..L005 (--json/--format sarif, --allow/--deny, --fix)
 vis completion bash      # 셸 완성 스크립트 출력 (bash|zsh|fish|powershell)
 ```
 
@@ -59,9 +60,11 @@ vis check --fix app.vis                 # 기계 판독 가능한 수정 제안(
 vis fix app.vis                         # `check --fix`의 축약 별칭
 vis check --fix --dry-run app.vis       # 나열만 수행; 제안이 남아 있으면 종료 코드 1
 vis check --stdin < app.vis
+vis check --format sarif app.vis           # SARIF 2.1.0 단일 행 JSON (--stdin도 지원)
+vis check --format json app.vis            # --json과 동일 (스키마 v2)
 ```
 
-기본적으로 `vis check`는 TAP 형식(`ok 1 - <파일>` / `not ok 1 - <파일>` + 진단)을 출력합니다.
+기본적으로 `vis check`는 TAP 형식(`ok 1 - <파일>` / `not ok 1 - <파일>` + 진단)을 출력합니다. `--format text|json|sarif`는 출력 형식을 선택합니다: `text`는 TAP 13, `json`은 `--json`과 동일(스키마 v2), `sarif`는 CI/IDE용 **SARIF 2.1.0 단일 행 JSON**입니다(`runs[0].tool.driver.name = "vis"`, `shortDescription`이 있는 `rules`, `ruleId`/`level`/`message`/`locations`와 `suggestion`이 있으면 `fixes`가 있는 `results`). 파일 입력과 `--stdin`(가상 파일 `-`) 모두 지원하며 종료 코드와 `--lang` 동작은 TAP/`--json`과 같습니다. `--format=<값>`도 허용; 알 수 없는 값 또는 중복 `--format`, `--json`과 `--format text|sarif` 조합, JSON 모드가 아닌 곳의 `--with-help`, `--fix`와 `--json`/`--format sarif` 조합은 종료 코드 2(stdout 비어 있음)입니다.
 
 `vis check --json`(스키마 v2)의 형식은 다음과 같습니다.
 
@@ -83,7 +86,7 @@ vis check --stdin < app.vis
  "fix":"Ghi kiểu tường minh: `const A: int = 1` (tương tự `str`, `bool`, `float`)."}
 ```
 
-`vis check --fix`는 이러한 제안을 **프로그램의 모든 파일**(주 파일 + `use`로 포함된 모듈)에 적용합니다. 각 파일별로 오프셋 순서로 정렬하고, 겹치는 제안은 제외한 뒤 기록하고 다시 검사하여 남은 TAP 결과를 출력합니다. 타입 검사기의 치환 제안 외에도, `--fix`는 진단 `VS0301`이 아직 `use`되지 않은 모듈을 보고하는 경우 `use std/<module>`를 삽입합니다(파일 선두의 `#`/`use` 주석 블록 뒤). 대상 파일은 **NFC/LF** 형식이어야 합니다(스팬 바이트가 정규화된 텍스트를 가리켜야 하며, CRLF/비-NFC인 경우 종료 코드 2로 종료하고 수정하지 않습니다). `--dry-run`은 파일을 기록하지 않으며, 제안이 남아 있으면 종료 코드 1로 종료합니다. `--fix`는 `--json`/`--stdin`과 함께 사용할 수 없습니다.
+`vis check --fix`는 이러한 제안을 **프로그램의 모든 파일**(주 파일 + `use`로 포함된 모듈)에 적용합니다. 각 파일별로 오프셋 순서로 정렬하고, 겹치는 제안은 제외한 뒤 기록하고 다시 검사하여 남은 TAP 결과를 출력합니다. 타입 검사기의 치환 제안 외에도, `--fix`는 진단 `VS0301`이 아직 `use`되지 않은 모듈을 보고하는 경우 `use std/<module>`를 삽입합니다(파일 선두의 `#`/`use` 주석 블록 뒤). 대상 파일은 **NFC/LF** 형식이어야 합니다(스팬 바이트가 정규화된 텍스트를 가리켜야 하며, CRLF/비-NFC인 경우 종료 코드 2로 종료하고 수정하지 않습니다). `--dry-run`은 파일을 기록하지 않으며, 제안이 남아 있으면 종료 코드 1로 종료합니다. `--fix`는 `--json`/`--stdin`/`--format json|sarif`와 함께 사용할 수 없습니다.
 
 `jq`를 사용하여 코드만 추출할 수 있습니다.
 
@@ -93,6 +96,32 @@ vis check --json app.vis | jq -r '.files[].diagnostics[].code' | sort -u
 vis check --json app.vis | jq -r '.files[].diagnostics[] | select(.suggestion)
   | "\(.suggestion.line):\(.suggestion.col) \(.suggestion.title) → \(.suggestion.replacement)"'
 ```
+
+## 2a. 정적 lint: `vis lint`
+
+```sh
+vis lint app.vis                     # text: 파일:행:열, 수준, 규칙 코드 + 메시지
+vis lint --json src/                 # 단일 압축 JSON 객체 (schema_version 1)
+vis lint --format sarif src/         # CI용 SARIF 2.1.0
+vis lint --allow L004 app.vis        # 규칙 비활성화 (L00x 코드/규칙 이름, 또는 `all`)
+vis lint --deny unused-var app.vis   # 규칙을 error로 승격
+vis lint --fix app.vis               # 안전한 수정 적용 (현재는 L004 trailing-whitespace)
+vis lint --lang en app.vis           # 영어 규칙 메시지 출력
+```
+
+안정 규칙: `L001 unused-var` (`let`/`var`로 선언되고 사용되지 않는 바인딩 — **`let`/`var`만 검사**, `let`의 구조 분해 포함; 함수/람다 매개변수, `for` 루프 변수, `match`/`if let` 패턴은 검사하지 않음; `_`로 시작하는 이름은 무시), `L002 unreachable-code` (`return`/`break`/`continue`/`panic` 이후 또는 항상 빠져나가는 `if`/`match` 분기 이후의 문장), `L003 unused-import` (사용하지 않는 `use`/`from ... use` 항목; `pub use`/`pub(pkg) use`는 제외), `L004 trailing-whitespace` (행 끝 공백/탭 — 수정 제안이 있는 유일한 규칙이므로 `--fix`는 현재 L004만 수정), `L005 must-use` (순수 호출/메서드의 반환값 무시 — 타입 검사기의 `VS0417` 진단을 그대로 사용하며 별도의 must-use 분석 없음). 구문/타입 오류가 있는 파일은 `VSxxxx` 진단(규칙 `compile`, 수준 `error`)으로 보고되고 HIR 규칙은 실행되지 않습니다.
+
+형식: text는 `파일:행:열: 수준[코드 규칙이름]: 메시지`(기본값 `warning`, `--deny` 시 `error`); `--json`(= `--format json`)은 `schema_version: 1`, `ok`, `files[].diagnostics[]`(`code`, `rule`, `severity`, `line`, `col`, `message`, 있으면 `fix`)를 가진 단일 압축 JSON 객체; `--format sarif`는 단일 행 SARIF 2.1.0(`vis-lint`)입니다. `--allow <규칙>`/`--deny <규칙>`은 `L001`..`L005`, 규칙 이름, `all`을 받으며(쉼표 구분 가능) 반복 시 마지막 것이 우선합니다. `--fix`는 안전한 수정을 적용하고 다시 lint하며 수정 수를 stderr에 출력합니다(`--json`/`--format json|sarif`와 함께 사용 불가).
+
+디렉터리는 `.vis`/`.vish` 파일을 재귀 탐색합니다(숨김 디렉터리, `vendor`, `target`, `node_modules` 제외, 심볼릭 링크는 따르지 않음). 첫 번째 입력 경로 근처의 `vis.toml` 최소 설정:
+
+```toml
+[lint]
+allow = ["L004"]
+deny = ["unused-var"]
+```
+
+규칙 우선순위: CLI 플래그가 `[lint]`보다 우선; `--allow`/`--deny` 반복 시 마지막 것이 우선. `--lang`은 메시지 언어를 선택합니다(`--lang` > `VIS_LANG` > `[diagnostics] lang` > `vi`); 규칙 메시지는 베트남어/영어만 있고(다른 언어는 베트남어로 폴백), 컴파일러 진단은 5개 언어를 지원합니다. 종료 코드: `0` 깨끗함, `1` 진단 있음(warning 또는 error, 파일의 구문/타입 오류 포함), `2` CLI 사용 오류, 알 수 없는 규칙, 파일/`vis.toml`을 읽을 수 없음, 또는 `.vis`/`.vish` 파일이 없는 디렉터리.
 
 ## 2b. 파일 변경 시 자동 재실행: `vis watch`
 
@@ -138,6 +167,9 @@ vis test --jobs 4                # 병렬 실행
 vis test --slowest 5             # 가장 느린 5개 케이스를 stderr에 출력
 vis test --json-out kq.json      # JSON 진단을 파일에 기록 (stdout은 여전히 TAP)
 vis test --timeout 2000          # 각 케이스당 2000ms 이하
+vis test --reporter junit        # stdout은 JUnit XML (testsuite 1개)
+vis test --junit                 # --reporter junit의 별칭
+vis test --junit-out kq.xml      # JUnit XML을 파일에 기록 (stdout은 선택된 reporter/TAP 유지)
 ```
 
 - `vis test`는 `--`나 프로그램 인수를 받지 않습니다. 이 명령은 테스트를 실행하며, `main`을 실행하지 않습니다.
@@ -146,6 +178,7 @@ vis test --timeout 2000          # 각 케이스당 2000ms 이하
 - `--filter <키워드>`는 `test fn` 이름 또는 표시 경로로 필터링합니다(대소문자 무시; 공백으로 구분된 여러 단어는 AND이며 각 단어가 이름 또는 경로에 일치).
 - `--interp`는 HIR 인터프리터 엔진을 선택합니다(VM이 기본값이며, `--vm`은 제거되었습니다). `--strict-caps`/`--no-strict-caps`는 `vis run`과 동일하게 동작합니다.
 - `--json-out <파일>`은 **JSON**을 기록합니다(TAP가 아닙니다). stdout도 JSON으로 받으려면 `--json`을 함께 지정하십시오.
+- `--reporter tap|json|junit`은 stdout 형식을 선택합니다(기본 `tap`). `--reporter junit`(또는 별칭 `--junit`)은 **JUnit XML**을 출력하며, `<testsuite name="viscript" tests="N" failures="F" errors="0" skipped="0" time="…">` 아래 각 케이스를 `<testcase name="…" time="…">`(초, 소수 3자리)로 나열하고 실패 케이스에는 `<failure message="…">…</failure>`를 붙입니다. 종료 코드는 0/1/2 그대로입니다. `--junit-out <파일>`/`--junit-out=<파일>`은 같은 XML을 stdout reporter와 별도로 파일에 기록합니다(기본 stdout은 TAP 유지; `--reporter`나 `--json-out`과 조합 가능). `--reporter` 중복/알 수 없는 값, `--junit`과 `--json`, `--reporter junit`과 `--json`, 빈/중복 `--junit-out`, `--junit`/`--junit-out`과 `--list` 조합은 사용법 오류(종료 코드 2)입니다.
 
 ## 3b. 성능 측정: `vis bench`
 
@@ -194,7 +227,7 @@ vis doc src/                    # 디렉터리 전체에 대한 Markdown 생성
 vis doc src/ --format json      # 기계 판독 형식
 vis doc src/ --format html      # 자체 포함 HTML 페이지 생성 (브라우저로 열람)
 vis doc src/ --format html --out site/   # 정적 페이지 묶음 생성: index.html + 파일별 페이지
-vis doc --std                   # 461개 std.* 함수 참조 (모듈별 분류)
+vis doc --std                   # 469개 std/<module> 함수 참조 (모듈별 분류)
 vis doc --std --module http     # 단일 모듈만 출력 (http, str, time 등)
 vis doc --std --methods         # 85개 핵심 메서드 목록 (리시버별 분류)
 vis doc --std --methods --module list # 하나의 리시버 그룹만 (list, map, str, Error, *…)
@@ -209,7 +242,7 @@ vis doc src/ --lang en          # 파싱 진단 언어 지정
 
 `--out <디렉터리>`(HTML 전용)는 `index.html`과 파일별 페이지(`<slug>.html`)를 기록하며, 상대 링크를 사용하고 재실행 시 덮어씁니다. 단일 파일 입력의 경우 `index.html`을 기록합니다. `<path>`와 함께 `--search <키워드>`를 쓰면 소스 문서 항목을 필터링합니다(대소문자 무시; 공백으로 구분된 여러 단어는 경로·시그니처·`##` 주석에 대해 AND). 디렉터리에서는 일치 항목이 없는 파일을 제외합니다.
 
-`--std --methods`(`--std`와만 사용 가능)는 `builtin_method::METHODS` + `SHOW_UNIVERSAL`에서 85개 핵심 메서드를 출력합니다(md/json/html; JSON은 `groups`/`group_count`, `--search` AND 지원). `--module <receiver>`는 하나의 리시버 그룹만 남깁니다(대소문자 무시; `*`는 범용 `show` 그룹; 알 수 없는 리시버는 종료 코드 2). `--std`는 **단일 `FUNCS` 테이블**로부터 참조 페이지를 생성합니다(이름 + 시그니처, 29개 모듈별 분류). 이 경우 `<path>`는 필요하지 않습니다. `--module <이름>`은 하나의 모듈만 남기도록 필터링하며, 알 수 없는 이름이면 종료 코드 2로 종료합니다. `--search <키워드>`는 전체 이름 또는 시그니처로 추가 필터링(대소문자 무시, 공백으로 구분된 여러 단어는 AND)하며 `--module`과 함께 사용할 수 있습니다. 일치 항목이 없으면 `0`개 함수 / `0`개 모듈(md/json/html은 유효), `--std`와 `<path>` 없이 또는 빈 키워드로 사용하면 종료 코드 2입니다. `md`/`json`/`html` 형식과 `--out`(`index.html` 생성) 동작은 위와 동일합니다. `--std`의 `md`/`html` 제목과 레이블은 `--lang` > `VIS_LANG` > `vi`를 따릅니다(5개 언어 지원). JSON은 언어 중립이며 5개 언어 모두 동일합니다.
+`--std --methods`(`--std`와만 사용 가능)는 `builtin_method::METHODS` + `SHOW_UNIVERSAL`에서 85개 핵심 메서드를 출력합니다(md/json/html; JSON은 `groups`/`group_count`, `--search` AND 지원). `--module <receiver>`는 하나의 리시버 그룹만 남깁니다(대소문자 무시; `*`는 범용 `show` 그룹; 알 수 없는 리시버는 종료 코드 2). `--std`는 **단일 `FUNCS` 테이블**로부터 참조 페이지를 생성합니다(이름 + 시그니처, 31개 모듈별 분류; 호출은 `use std/<module>` + `<module>.<fn>`). 이 경우 `<path>`는 필요하지 않습니다. `--module <이름>`은 하나의 모듈만 남기도록 필터링하며, 알 수 없는 이름이면 종료 코드 2로 종료합니다. `--search <키워드>`는 전체 이름 또는 시그니처로 추가 필터링(대소문자 무시, 공백으로 구분된 여러 단어는 AND)하며 `--module`과 함께 사용할 수 있습니다. 일치 항목이 없으면 `0`개 함수 / `0`개 모듈(md/json/html은 유효), `--std`와 `<path>` 없이 또는 빈 키워드로 사용하면 종료 코드 2입니다. `md`/`json`/`html` 형식과 `--out`(`index.html` 생성) 동작은 위와 동일합니다. `--std`의 `md`/`html` 제목과 레이블은 `--lang` > `VIS_LANG` > `vi`를 따릅니다(5개 언어 지원). JSON은 언어 중립이며 5개 언어 모두 동일합니다.
 
 `vis doc`의 파싱 진단은 `--lang` > `VIS_LANG` > `vis.toml`의 `[diagnostics] lang` > `vi` 순서로 번역됩니다. 소스 문서 골격 및 HTML UI 문구(예: `Mục lục`)는 베트남어로 유지됩니다.
 
@@ -235,7 +268,7 @@ vis repl --format viterm    # Viterm 인터페이스
 
 `--format viterm`은 stdout에 `hello`/`text`/`diag`/`bye` 프레임을 출력합니다. `vis repl:` 오류는 여전히 평문으로 stderr에 출력됩니다. `--lang vi|en|ja|zh|ko`(또는 `VIS_LANG`, `vis.toml`의 `[diagnostics] lang`)는 `MsgId`가 있는 `VSxxxx` 진단 문장을 번역합니다(text 및 `diag` 프레임 모두). 우선순위는 `--lang` > `VIS_LANG` > `vis.toml` > `vi`입니다. 세션 명령(`:help` 등)과 usage 문구는 베트남어로 유지됩니다.
 
-REPL은 로드 + 타입 검사 + 실행이 모두 성공한 경우에만 상태를 커밋합니다. 따라서 오류가 발생해도 기존 변수는 손실되지 않습니다. `:doc <이름>`은 세션 내 선언(함수, 레코드, enum, alias/newtype, 상수, trait, `Type.method` impl/trait 메서드, `Type.field` 필드, `Enum.Variant` 변형, `--이름`/`...rest: T`를 유지하는 `extern cmd` 선언)을 먼저 조회한 뒤 std/메서드/현재 builtin(`panic`만 해당) 시그니처로 넘어가며, 세션을 벗어나지 않습니다. `:doc std.<module>` / `:doc std.<module>.<fn>`은 `:doc <module>[.]` / `:doc <module>.<fn>`의 별칭입니다(예: `:doc std.str`은 `str.*` 목록, `:doc std.str.split`은 시그니처 표시). `:doc <receiver>.`(예: `:doc list.`, `:doc Diem.`)는 일치하는 모든 멤버(`std/<receiver>.*` 함수, 범용 `show`의 `*.`를 포함한 코어 `METHODS`, 레코드 필드, enum 변형(필드 없음/있음), 세션 impl/trait 메서드)를 전체 레이블 기준으로 중복 제거해 바이트 순으로 나열하며, `:doc std.`는 29개 표준 모듈을 `std.<module>  std/<module> (N hàm)` 형식으로 표시합니다. 알 수 없는 리시버는 기존처럼 오류를 냅니다.
+REPL은 로드 + 타입 검사 + 실행이 모두 성공한 경우에만 상태를 커밋합니다. 따라서 오류가 발생해도 기존 변수는 손실되지 않습니다. 파일 수준 상태는 턴을 넘어 유지되며 `if`/`for`/식/함수 호출 내부의 변경도 포함됩니다. `let`/`var` 초기화식은 다시 실행되지 않습니다. `:load <파일>`은 파일 전체를 같은 세션의 단일 원자적 블록으로 적재합니다(타입/런타임 오류가 있어도 기존 바인딩은 유지되고 실패한 턴의 변경은 커밋되지 않음). `fn main`은 일반 함수일 뿐 매 턴 자동 실행되지 않습니다(필요하면 `main()`을 직접 호출). REPL에서 최상위 `await`가 동작하며 이전 턴에서 만든 태스크도 await할 수 있습니다(ST-1372). `:doc <이름>`은 세션 내 선언(함수, 레코드, enum, alias/newtype, 상수, trait, `Type.method` impl/trait 메서드, `Type.field` 필드, `Enum.Variant` 변형, `--이름`/`...rest: T`를 유지하는 `extern cmd` 선언)을 먼저 조회한 뒤 std/메서드/현재 builtin(`panic`만 해당) 시그니처로 넘어가며, 세션을 벗어나지 않습니다. `:doc std.<module>` / `:doc std.<module>.<fn>`은 `:doc <module>[.]` / `:doc <module>.<fn>`의 별칭입니다(예: `:doc std.str`은 `str.*` 목록, `:doc std.str.split`은 시그니처 표시). `:doc <receiver>.`(예: `:doc list.`, `:doc Diem.`)는 일치하는 모든 멤버(`std/<receiver>.*` 함수, 범용 `show`의 `*.`를 포함한 코어 `METHODS`, 레코드 필드, enum 변형(필드 없음/있음), 세션 impl/trait 메서드)를 전체 레이블 기준으로 중복 제거해 바이트 순으로 나열하며, `:doc std.`는 31개 표준 모듈을 `std.<module>  std/<module> (N hàm)` 형식으로 표시합니다. 알 수 없는 리시버는 기존처럼 오류를 냅니다.
 
 TTY 환경에서 **Tab**은 `:` 명령(`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), `:load` 경로, `:doc` 인자(std/builtin/method 이름과 세션 내 선언/메서드/필드/변형, `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`처럼 점 뒤 포함), 타입 문맥으로부터의 record/enum/변수 필드, 세션 이름을 완성합니다. 후보가 여러 개이면 짧은 목록을 stderr에 출력하며(stdout과 섞이지 않음), 들여쓰기 위치에서의 Tab은 여전히 공백 4칸을 삽입합니다.
 

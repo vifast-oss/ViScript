@@ -12,7 +12,8 @@ vis --version            # vis 0.12.0
 vis run chao.vis         # 运行（默认使用 VM 与缓存）
 vis check chao.vis       # 仅进行语法与类型检查
 vis fmt --check chao.vis # CI：检查代码是否已符合格式规范
-vis test                 # 运行最近的测试套件（默认 test/sem）；可用 --reporter tap|json 选择格式
+vis test                 # 运行最近的测试套件（默认 test/sem）；可用 --reporter tap|json|junit 选择格式
+vis lint app.vis         # 静态 lint L001..L005（--json/--format sarif、--allow/--deny、--fix）
 vis completion bash      # 输出 shell 补全脚本（bash|zsh|fish|powershell）
 ```
 
@@ -60,9 +61,11 @@ vis check --fix app.vis                 # 应用机器可读的修复建议（su
 vis fix app.vis                         # `check --fix` 的简写别名
 vis check --fix --dry-run app.vis       # 仅列出建议；若仍有建议则退出码为 1
 vis check --stdin < app.vis
+vis check --format sarif app.vis           # SARIF 2.1.0 单行 JSON（同样支持 --stdin）
+vis check --format json app.vis            # 等价于 --json（schema v2）
 ```
 
-默认情况下，`vis check` 输出 TAP（`ok 1 - <文件>` / `not ok 1 - <文件>` + 诊断信息）。
+默认情况下，`vis check` 输出 TAP（`ok 1 - <文件>` / `not ok 1 - <文件>` + 诊断信息）。`--format text|json|sarif` 选择输出格式：`text` 为 TAP 13，`json` 等价于 `--json`（schema v2），`sarif` 输出供 CI/IDE 使用的 **SARIF 2.1.0 单行 JSON**（`runs[0].tool.driver.name = "vis"`，`rules` 带 `shortDescription`，`results` 带 `ruleId`/`level`/`message`/`locations`，存在 `suggestion` 时附 `fixes`）；适用于文件输入与 `--stdin`（虚拟文件 `-`），退出码和 `--lang` 行为与 TAP/`--json` 一致。支持 `--format=<值>`；非法值或重复 `--format`、`--json` 与 `--format text|sarif` 同用、非 JSON 模式使用 `--with-help`、以及 `--fix` 与 `--json`/`--format sarif` 同用均返回退出码 2（stdout 为空）。
 
 `vis check --json`（schema v2）格式如下：
 
@@ -84,7 +87,7 @@ vis check --stdin < app.vis
  "fix":"Ghi kiểu tường minh: `const A: int = 1` (tương tự `str`, `bool`, `float`)."}
 ```
 
-`vis check --fix` 将上述建议应用于**程序中的所有文件**（主文件以及通过 `use` 引入的模块）：对每个文件按偏移量排序，跳过重叠建议，写回后重新检查并输出剩余 TAP。除类型系统产生的替换建议外，`--fix` 还可在诊断 `VS0301` 报告模块尚未 `use` 时，于文件头部注释 `#`/`use` 块之后插入 `use std/<module>`。待修复文件必须处于 **NFC/LF** 形式（字节 span 指向已规范化文本；CRLF 或非 NFC 将导致退出码 2，且不执行修改）。`--dry-run` 不写入文件；若仍有建议则退出码为 1。`--fix` 不可与 `--json`/`--stdin` 同时使用。
+`vis check --fix` 将上述建议应用于**程序中的所有文件**（主文件以及通过 `use` 引入的模块）：对每个文件按偏移量排序，跳过重叠建议，写回后重新检查并输出剩余 TAP。除类型系统产生的替换建议外，`--fix` 还可在诊断 `VS0301` 报告模块尚未 `use` 时，于文件头部注释 `#`/`use` 块之后插入 `use std/<module>`。待修复文件必须处于 **NFC/LF** 形式（字节 span 指向已规范化文本；CRLF 或非 NFC 将导致退出码 2，且不执行修改）。`--dry-run` 不写入文件；若仍有建议则退出码为 1。`--fix` 不可与 `--json`/`--stdin`/`--format json|sarif` 同时使用。
 
 可使用 `jq` 提取错误代码：
 
@@ -94,6 +97,32 @@ vis check --json app.vis | jq -r '.files[].diagnostics[].code' | sort -u
 vis check --json app.vis | jq -r '.files[].diagnostics[] | select(.suggestion)
   | "\(.suggestion.line):\(.suggestion.col) \(.suggestion.title) → \(.suggestion.replacement)"'
 ```
+
+## 2a. 静态 lint：`vis lint`
+
+```sh
+vis lint app.vis                     # text: 文件:行:列、级别、规则代码 + 消息
+vis lint --json src/                 # 单个紧凑 JSON 对象（schema_version 1）
+vis lint --format sarif src/         # 用于 CI 的 SARIF 2.1.0
+vis lint --allow L004 app.vis        # 禁用规则（L00x 代码/规则名，或 `all`）
+vis lint --deny unused-var app.vis   # 将规则提升为 error
+vis lint --fix app.vis               # 应用安全修复（目前为 L004 trailing-whitespace）
+vis lint --lang en app.vis           # 输出英文规则消息
+```
+
+稳定规则：`L001 unused-var`（`let`/`var` 引入但未使用的绑定——**仅检查 `let`/`var`**，包括 `let` 中的解构；不检查函数/lambda 参数、`for` 循环变量、`match`/`if let` 模式；以 `_` 开头的名称忽略）、`L002 unreachable-code`（`return`/`break`/`continue`/`panic` 之后的语句，或始终退出的 `if`/`match` 分支之后的语句）、`L003 unused-import`（未使用的 `use`/`from ... use` 项；跳过 `pub use`/`pub(pkg) use`）、`L004 trailing-whitespace`（行尾空格/制表符——唯一带有修复建议的规则，因此 `--fix` 目前只修复 L004）、`L005 must-use`（忽略纯调用/方法的返回值——直接取自类型检查器的 `VS0417` 诊断，不另做 must-use 分析）。存在语法/类型错误的文件以 `VSxxxx` 诊断报告（规则 `compile`、级别 `error`），且不运行 HIR 规则。
+
+格式：text 为 `文件:行:列: 级别[代码 规则名]: 消息`（默认 `warning`，`--deny` 后为 `error`）；`--json`（= `--format json`）为单个紧凑 JSON 对象，含 `schema_version: 1`、`ok`、`files[].diagnostics[]`（`code`、`rule`、`severity`、`line`、`col`、`message`，存在时含 `fix`）；`--format sarif` 输出单行 SARIF 2.1.0（`vis-lint`）。`--allow <规则>`/`--deny <规则>` 接受 `L001`..`L005`、规则名或 `all`（可用逗号分隔），重复时后者生效。`--fix` 应用安全修复后重新 lint，并将修复数量输出到 stderr（不可与 `--json`/`--format json|sarif` 同用）。
+
+目录递归遍历 `.vis`/`.vish` 文件（跳过隐藏目录、`vendor`、`target`、`node_modules`，不跟随符号链接）。在首个输入路径附近的 `vis.toml` 中可作最小配置：
+
+```toml
+[lint]
+allow = ["L004"]
+deny = ["unused-var"]
+```
+
+规则优先级：CLI 标志覆盖 `[lint]`；重复的 `--allow`/`--deny` 后者生效。`--lang` 选择消息语言（`--lang` > `VIS_LANG` > `[diagnostics] lang` > `vi`）；规则消息仅有越南语/英语（其他语言回退到越南语），编译器诊断支持全部 5 种语言。退出码：`0` 干净、`1` 有任何诊断（warning 或 error，包括文件的语法/类型错误）、`2` 命令行用法错误、未知规则、无法读取文件/`vis.toml`，或目录中没有 `.vis`/`.vish` 文件。
 
 ## 2b. 文件变更后自动重新执行：`vis watch`
 
@@ -139,6 +168,9 @@ vis test --jobs 4                # 并行执行
 vis test --slowest 5             # 向 stderr 输出最慢的 5 个用例
 vis test --json-out kq.json      # 将 JSON 诊断写入文件（stdout 仍为 TAP）
 vis test --timeout 2000          # 每个用例 ≤ 2000 ms
+vis test --reporter junit        # stdout 为 JUnit XML（一个 testsuite）
+vis test --junit                 # --reporter junit 的别名
+vis test --junit-out kq.xml      # 将 JUnit XML 写入文件（stdout 仍由所选 reporter/TAP 输出）
 ```
 
 - `vis test` **不接受** `--` 或程序参数；它执行测试，而非运行 `main`。
@@ -147,6 +179,7 @@ vis test --timeout 2000          # 每个用例 ≤ 2000 ms
 - `--filter <关键字>` 按 `test fn` 名称或显示路径筛选（不区分大小写；以空格分隔的多个词按 AND，每个词须匹配名称或路径）。
 - `--interp` 选择 HIR 解释器引擎（VM 为默认；`--vm` 已移除）；`--strict-caps`/`--no-strict-caps` 的语义与 `vis run` 一致。
 - `--json-out <文件>` 写入 **JSON**（而非 TAP）；若同时指定 `--json`，stdout 亦为 JSON。
+- `--reporter tap|json|junit` 选择 stdout 格式（默认 `tap`）。`--reporter junit`（或别名 `--junit`）输出 **JUnit XML**：包含一个 `<testsuite name="viscript" tests="N" failures="F" errors="0" skipped="0" time="…">`，每个用例一个 `<testcase name="…" time="…">`（秒，保留 3 位小数），失败用例带 `<failure message="…">…</failure>`；退出码仍为 0/1/2。`--junit-out <文件>`/`--junit-out=<文件>` 将相同 XML 独立写入文件（默认 stdout 仍为 TAP，可与 `--reporter` 或 `--json-out` 组合）。重复/未知的 `--reporter`、`--junit` 与 `--json` 同用、`--reporter junit` 与 `--json` 同用、空/重复的 `--junit-out`、以及 `--junit`/`--junit-out` 与 `--list` 同用均为用法错误（退出码 2）。
 
 ## 3b. 性能测量：`vis bench`
 
@@ -185,7 +218,7 @@ vis doc src/                    # 为整个目录生成 Markdown
 vis doc src/ --format json      # 机器可读格式
 vis doc src/ --format html      # 自包含 HTML 页面（可用浏览器打开）
 vis doc src/ --format html --out site/   # 生成静态页面集：index.html + 各文件页面
-vis doc --std                   # 查阅 461 个 std.* 函数（按模块分组）
+vis doc --std                   # 查阅 469 个 std/<module> 函数（按模块分组）
 vis doc --std --module http     # 仅查看单个模块（http、str、time 等）
 vis doc --std --methods         # 列出 85 个核心方法（按接收者分组）
 vis doc --std --methods --module list # 仅列出一个接收者分组（list、map、str、Error、* 等）
@@ -196,7 +229,7 @@ vis doc src/ --public-only      # 仅输出公开条目
 vis doc src/ --lang en          # 按指定语言输出解析诊断
 ```
 
-`##` 注释附着于文件级条目；`vis doc` 支持单文件与递归目录。`--format html` 会对 HTML 进行转义（`&lt;`、`&amp;` 等），提供带锚点的目录与内部 `use ./` 链接，并内联自包含 CSS——**不包含** JavaScript 或外部资源；`--public-only` 对三种格式均生效。`md`/`json` 输出保持字节级不变。`--out <目录>`（仅适用于 `html`）会生成 `index.html` 及每个文件对应的页面（`<slug>.html`），使用相对链接，重复执行时覆盖；单文件输入则生成 `index.html`。配合 `<path>` 使用时，`--search <关键字>` 筛选源文档条目（不区分大小写；以空格分隔的多个词按 AND 匹配路径、签名和 `##` 注释）；目录模式下丢弃没有匹配条目的文件。`--std --methods`（只能与 `--std` 一起使用）从 `builtin_method::METHODS` + `SHOW_UNIVERSAL` 输出 85 个核心方法（md/json/html；JSON 使用 `groups`/`group_count`；`--search` 支持 AND）。`--module <receiver>` 仅保留一个接收者分组（不区分大小写；`*` 为通用 `show` 分组；未知接收者 ⇒ 退出码 2）。`--std` 基于**单一 `FUNCS` 表**生成查阅页面（名称 + 签名，按 29 个模块分组），无需提供 `<path>`；`--module <名称>` 将结果限定为单个模块（未知名称 ⇒ 退出码 2）；`--search <关键字>` 按完整名称或签名进一步筛选（不区分大小写；以空格分隔的多个词为 AND），可与 `--module` 组合；无匹配 ⇒ `0` 个函数 / `0` 个模块（md/json/html 仍有效）；未带 `--std` 且未提供 `<path>`，或关键字为空 ⇒ 退出码 2；`md`/`json`/`html` 行为同上，`--out` 生成 `index.html`。`--std` 的 `md`/`html` 标题与标签遵循 `--lang` > `VIS_LANG` > `vi`（支持 5 种语言）；JSON 中立且 5 种语言完全一致。`vis doc` 的解析诊断语言遵循 `--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`；源码文档的结构框架及 HTML 界面文字（如 `Mục lục`）仍保持越南语。
+`##` 注释附着于文件级条目；`vis doc` 支持单文件与递归目录。`--format html` 会对 HTML 进行转义（`&lt;`、`&amp;` 等），提供带锚点的目录与内部 `use ./` 链接，并内联自包含 CSS——**不包含** JavaScript 或外部资源；`--public-only` 对三种格式均生效。`md`/`json` 输出保持字节级不变。`--out <目录>`（仅适用于 `html`）会生成 `index.html` 及每个文件对应的页面（`<slug>.html`），使用相对链接，重复执行时覆盖；单文件输入则生成 `index.html`。配合 `<path>` 使用时，`--search <关键字>` 筛选源文档条目（不区分大小写；以空格分隔的多个词按 AND 匹配路径、签名和 `##` 注释）；目录模式下丢弃没有匹配条目的文件。`--std --methods`（只能与 `--std` 一起使用）从 `builtin_method::METHODS` + `SHOW_UNIVERSAL` 输出 85 个核心方法（md/json/html；JSON 使用 `groups`/`group_count`；`--search` 支持 AND）。`--module <receiver>` 仅保留一个接收者分组（不区分大小写；`*` 为通用 `show` 分组；未知接收者 ⇒ 退出码 2）。`--std` 基于**单一 `FUNCS` 表**生成查阅页面（名称 + 签名，按 31 个模块分组；调用方式为 `use std/<module>` + `<module>.<fn>`），无需提供 `<path>`；`--module <名称>` 将结果限定为单个模块（未知名称 ⇒ 退出码 2）；`--search <关键字>` 按完整名称或签名进一步筛选（不区分大小写；以空格分隔的多个词为 AND），可与 `--module` 组合；无匹配 ⇒ `0` 个函数 / `0` 个模块（md/json/html 仍有效）；未带 `--std` 且未提供 `<path>`，或关键字为空 ⇒ 退出码 2；`md`/`json`/`html` 行为同上，`--out` 生成 `index.html`。`--std` 的 `md`/`html` 标题与标签遵循 `--lang` > `VIS_LANG` > `vi`（支持 5 种语言）；JSON 中立且 5 种语言完全一致。`vis doc` 的解析诊断语言遵循 `--lang` > `VIS_LANG` > `vis.toml` 中的 `[diagnostics] lang` > `vi`；源码文档的结构框架及 HTML 界面文字（如 `Mục lục`）仍保持越南语。
 
 ## 6. REPL
 
@@ -218,7 +251,7 @@ vis repl --format viterm    # Viterm 界面
 
 隐藏别名：`:q`/`:h`/`:d`/`:t`（分别对应 `:quit`/`:help`/`:doc`/`:type`）。每行输出形如 `=> <值> : <类型>`；多行块在空行处提交。若 `:load <文件>` 指定的文件不存在，仅向 stderr 报告并保持会话状态不变（退出时退出码仍为 0）。`--format viterm` 在 stdout 上输出 `hello`/`text`/`diag`/`bye` 框架；`vis repl:` 类错误仍以纯文本形式输出到 stderr。`--lang vi|en|ja|zh|ko`（或 `VIS_LANG`、`vis.toml` 中的 `[diagnostics] lang`）用于翻译具有消息模板的 `VSxxxx` 诊断（包括文本与 `diag` 框架）；优先级为 `--lang` > `VIS_LANG` > `vis.toml` > `vi`；会话命令（如 `:help`）及用法提示仍保持越南语。
 
-REPL 仅在加载 + 类型检查 + 执行均成功时才提交状态；错误不会丢失既有变量。`:doc <名称>` 会先查阅会话内声明（函数、record、enum、alias/newtype、常量、trait、`Type.method` 的 impl/trait 方法、`Type.field` 字段、`Enum.Variant` 变体、保留 `--名称`/`...rest: T` 的 `extern cmd` 声明），再回退到 std/方法/当前内置函数（仅有 `panic`），无需离开会话。`:doc std.<module>` / `:doc std.<module>.<fn>` 是 `:doc <module>[.]` / `:doc <module>.<fn>` 的别名（例如 `:doc std.str` 列出 `str.*`，`:doc std.str.split` 显示签名）。`:doc <receiver>.`（如 `:doc list.`、`:doc Diem.`）会列出所有匹配成员：`std/<receiver>.*` 函数、核心 `METHODS`（包括通用 `show` 的 `*.`）、record 字段、enum 变体（无字段或带字段）及会话内 impl/trait 方法，其中 `:doc std.` 以 `std.<module>  std/<module> (N hàm)` 列出全部 29 个标准模块；按完整标签去重并按字节排序，未知接收者仍按原样报错。在 TTY 环境下，**Tab** 可补全 `:` 命令（`:type`、`:doc`、`:env`、`:load`、`:reset`、`:help`、`:quit`）、`:load` 的路径、`:doc` 参数（std/builtin/method 名称以及会话内声明/方法/字段/变体，包括点号后的 `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`）、基于类型上下文的 record/enum/变量字段以及会话名称；多个候选项时会向 stderr 输出简短列表（不污染 stdout），而在缩进位置按下 Tab 仍会插入 4 个空格。REPL 中的类型诊断有时可能显示为 `0:0`，而非 `vis check` 那样的精确行/列位置。
+REPL 仅在加载 + 类型检查 + 执行均成功时才提交状态；错误不会丢失既有变量。文件级状态跨轮次保留，包括 `if`/`for`/表达式/函数调用中的变更；`let`/`var` 初始化表达式不会重复执行。`:load <文件>` 将整个文件作为同一会话中的一个原子块加载（类型或运行时错误不会破坏既有绑定，失败轮次的变更不会提交）。`fn main` 只是普通函数，不会在每轮自动执行（需要时可手动调用 `main()`）；REPL 支持顶层 `await`，包括对上一轮创建的任务 await（ST-1372）。`:doc <名称>` 会先查阅会话内声明（函数、record、enum、alias/newtype、常量、trait、`Type.method` 的 impl/trait 方法、`Type.field` 字段、`Enum.Variant` 变体、保留 `--名称`/`...rest: T` 的 `extern cmd` 声明），再回退到 std/方法/当前内置函数（仅有 `panic`），无需离开会话。`:doc std.<module>` / `:doc std.<module>.<fn>` 是 `:doc <module>[.]` / `:doc <module>.<fn>` 的别名（例如 `:doc std.str` 列出 `str.*`，`:doc std.str.split` 显示签名）。`:doc <receiver>.`（如 `:doc list.`、`:doc Diem.`）会列出所有匹配成员：`std/<receiver>.*` 函数、核心 `METHODS`（包括通用 `show` 的 `*.`）、record 字段、enum 变体（无字段或带字段）及会话内 impl/trait 方法，其中 `:doc std.` 以 `std.<module>  std/<module> (N hàm)` 列出全部 31 个标准模块；按完整标签去重并按字节排序，未知接收者仍按原样报错。在 TTY 环境下，**Tab** 可补全 `:` 命令（`:type`、`:doc`、`:env`、`:load`、`:reset`、`:help`、`:quit`）、`:load` 的路径、`:doc` 参数（std/builtin/method 名称以及会话内声明/方法/字段/变体，包括点号后的 `str.upp`/`Diem.to`/`Diem.x`/`Mau.Do`）、基于类型上下文的 record/enum/变量字段以及会话名称；多个候选项时会向 stderr 输出简短列表（不污染 stdout），而在缩进位置按下 Tab 仍会插入 4 个空格。REPL 中的类型诊断有时可能显示为 `0:0`，而非 `vis check` 那样的精确行/列位置。
 
 > **关于状态持久性**：后续输入会恢复会话的**文件级环境**，因此函数/循环内部的变更（如 `inc()`、`for …: c = c + 1`、`xs.push(v)`）会在后续轮次中保留。`let`/`var` 的初始化表达式**不会**重复执行，因此副作用不会重复发生。`:reset` 会同时清除前缀与会话环境。
 

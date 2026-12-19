@@ -14,7 +14,7 @@
 | 1 | [快速开始](guide/getting-started.md) | 安装、运行第一个程序、CLI 退出码约定。 |
 | 2 | [语法导览](tour.md) | 类型、`Option`/`Result`、`enum`/`match`、trait、并发等核心概念。 |
 | 3 | [CLI 参考](cli.md) | 命令体系与常用参数。 |
-| 4 | [标准库概览](stdlib-overview.md) | 标准库模块总览（`v0.12.0`，469 个函数 / 31 个模块）。 |
+| 4 | [标准库概览](stdlib-overview.md) | 标准库模块总览（`main` 为 469 个函数 / 31 个模块；`v0.12.0` 为 461/29）。 |
 | 5 | [Web 导览](guide/tour.md) | 23 节即点即跑课程（与网页共用原稿）。 |
 | 6 | [常见错误](guide/common-errors.md) | 退出码与常见修复（与网页共用原稿）。 |
 
@@ -27,5 +27,6 @@
 ## 说明
 
 - 当前文档对应发布版本：`v0.12.0`（2026-12-19；Web 全部 docs 渲染与 5 种语言搜索、`path`/`PathLike`、LSP/REPL 增强，`API-STD = 461/29` 不变）。中文版位于 `docs/zh/`，英文版位于 `docs/en/`，越南语正本见 `docs/README.md`。详见 [`../vi/nang-cap-0.11-len-0.12.md`](../vi/nang-cap-0.11-len-0.12.md)。
+- `0.12` → `0.13.0` 升级指南（开发中，尚未发布；目前仅有越南语版）：[`../vi/nang-cap-0.12-len-0.13.md`](../vi/nang-cap-0.12-len-0.13.md)。
 - 可通过[浏览器 Playground](https://viscript.vifast.org/zh/playground) 在无需本地安装的情况下以 WebAssembly 方式运行 ViScript。
 - 完整文档目录（以越南语为正本）见 [`../README.md`](../README.md)。

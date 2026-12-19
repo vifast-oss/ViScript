@@ -276,7 +276,7 @@ lặp lại.
 - **WASI**: `vis-targets --wasm` xanh với sem **390/390**, suite **30/30**, conformance **404×2**
   (`bin/vis-targets`); WASI runtime chưa được đo trên Windows.
 - **Chẩn đoán đa ngữ**: sổ 59 mã × 5 ngữ và `long_help` 59 mã × 5 ngữ; `MsgId` 45 mẫu cấu trúc + catalog 625 mẫu Tier-1 (ST-1242); phần ngoài catalog/thiếu tham số ở non-Vi dùng câu ngắn sổ mã, `vi` giữ câu gốc (`VD-858`).
-- **Bản kế tiếp `v0.13.0`** (`VD-1006`): bản feature-complete theo nghĩa `1.0.0` nhưng chỉ tag `0.13.0`, phá vỡ tương thích có kiểm soát; đưa vào `ref/weak`, `Future/Iterator/stream` lỗi/`select`/`std/sync`, `instant/datetime/timezone`, `std/text`/`std/coll`/`std/compress`/`std/testing`/`std/shell`, async I/O + mạng UDP/DNS/TLS/HTTP server, cap[Env]/cap[Term], `vis lint`/LSP full/REPL fix/test coverage/debug, plugin ABI v3; xem [`KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md). Chưa code trước ADR-035..ADR-041; bản công khai hiện tại vẫn là `v0.12.0`, còn `0.13.0` mới là kế hoạch chưa phát hành.
+- **Bản kế tiếp `v0.13.0`** (`VD-1006`): bản feature-complete theo nghĩa `1.0.0` nhưng chỉ tag `0.13.0`, phá vỡ tương thích có kiểm soát; kế hoạch chi tiết tại [`KE-HOACH-0.13.0.md`](../../agent/KE-HOACH-0.13.0.md) và `docs/adr/ADR-035`..`ADR-041` (đã chốt). Nhánh `main` đã hợp nhất một phần: `vis lint`, `vis check --format`, `vis test` JUnit, REPL giữ trạng thái/`:load`/`await`, LSP auto-import, `std/text`/`std/compress` (xem [`nang-cap-0.12-len-0.13.md`](nang-cap-0.12-len-0.13.md)); các hạng mục còn lại của kế hoạch chưa hợp nhất. Bản công khai hiện tại vẫn là `v0.12.0`, còn `0.13.0` chưa phát hành.
 
 Xem thêm: [`getting-started.md`](guide/getting-started.md), [`cli.md`](cli.md),
 [`phuong-thuc-loi.md`](phuong-thuc-loi.md).

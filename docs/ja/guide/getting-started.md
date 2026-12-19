@@ -112,7 +112,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 | `vis bundle <file.vis> -o <out.visb>` | 複数ファイルを配布用の単一 `.visb` にパッケージ化する。 |
 | `vis new <directory>` | サンプルプロジェクトを生成する（`vis.toml`、`src/`、`tests/smoke.vis`）。 |
 | `vis init [--lib\|--bin]` | 既存ディレクトリに `vis.toml` と `.gitignore` を初期化する。 |
-| `vis doc <path\|--std>` | `##` ドキュメントコメントから文書を生成するか、`std.*` を参照する。 |
+| `vis doc <path\|--std>` | `##` ドキュメントコメントから文書を生成するか、`std/<module>` の関数を参照する（`use std/<module>` + `<module>.<fn>`）。 |
 | `vis explain <VSxxxx>` | 診断コードを解説する。 |
 | `vis --help` | ヘルプを表示する（stdout、終了コード 0）。 |
 

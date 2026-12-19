@@ -3,7 +3,12 @@
 
 [Tiếng Việt](../README.md) · [English](../en/stdlib-overview.md) · [日本語](../ja/stdlib-overview.md) · [简体中文](../zh/stdlib-overview.md) · **한국어**
 
-`main`(`v0.12.0`) 기준(`v0.12.0`은 아키텍처/오류 모델/문서만 변경, API 동일): 표준 라이브러리 API는 **31개 모듈 469개 함수**입니다(`std/text` — Unicode 정규화/casefold/그래핌/단어 수, `std/compress` — gzip/zlib·압축 해제 상한 64 MiB 포함). `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했으며, `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
+`main`(공개 릴리스는 `v0.12.0`, 미출시 `0.13.0` 개발 중) 기준: 공개된 `v0.12.0` API는 **29개 모듈 461개 함수**이며, `main`은 이제 **31개 모듈 469개 함수**입니다. `v0.7.0`은 공개 API를 457개 함수/29개 모듈로 동결했으며, `v0.8.0`은 `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`를 추가하고 `path.is_abs`를 제거했습니다(`path.is_absolute` 사용). 전체 시그니처 목록은 저장소의 `agent/API-STD.txt`에 생성되며, 웹 [참조 페이지](https://viscript.vifast.org/ko/guide/reference)에서 필터와 함께 확인할 수 있습니다.
+
+## `main`의 새 기능 (0.13.0 개발 중, 아직 미출시)
+
+- **`std/text`**(4개 함수): `text.normalize(s, form)`은 전체 Unicode 정규화(NFC/NFD/NFKC/NFKD, 잘못된 형식은 `Err(Error)`)를 수행하고, `text.casefold(s)`는 전체 Unicode CaseFolding의 **근사** 구현(Unicode 소문자화에 `ß`/`ẞ` → `ss`, `ς` → `σ` 추가; `ﬁ`/`ﬀ` 같은 합자나 드문 호환 클래스는 병합하지 않음), `text.graphemes(s)`는 UAX #29의 **근사** 분할(결합 문자, 변형 선택자, 이모지 수정자/태그, ZWJ, 지역 표시자 국기 쌍, CRLF; HanGul jamo, Indic conjunct 재배열, 특수 keycap, GB9c 등은 표준보다 더 많은 클러스터로 나뉠 수 있는 알려진 제한), `text.word_count(s)`는 형태론 사전/단어 분리 규칙 없이 Unicode 공백으로 나눈 단어 수를 셉니다.
+- **`std/compress`**(4개 함수): `compress.gzip_encode`/`gzip_decode`(RFC 1952; 디코딩은 `MultiGzDecoder`를 사용해 연결된 여러 gzip 멤버 허용)와 `compress.zlib_encode`/`zlib_decode`(RFC 1950)가 `bytes`를 다룹니다. zip 폭탄 방지를 위해 압축 해제 출력은 **64 MiB**(`COMPRESS_MAX_OUTPUT_BYTES`)로 제한되며, 손상된 데이터나 한도 초과는 panic 없이 `Err(Error)`를 반환합니다.
 
 모듈은 `std/...` 이름 공간으로 묶입니다: 인수, 컬렉션, 문자열,
 숫자, 시간, IO, 파일 시스템, 네트워크, 프로세스, SQLite, JSON/TOML,

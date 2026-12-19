@@ -112,7 +112,7 @@ vis run web/server/static/content/examples/ham.vis        # Chào Minh, hẹn g�
 | `vis bundle <파일.vis> -o <출력.visb>` | 여러 파일을 배포용 단일 `.visb`로 묶습니다. |
 | `vis new <디렉터리>` | 샘플 프로젝트를 초기화합니다(`vis.toml`, `src/`, `tests/smoke.vis`). |
 | `vis init [--lib\|--bin]` | 기존 디렉터리에 `vis.toml`과 `.gitignore`를 초기화합니다. |
-| `vis doc <경로\|--std>` | `##` 주석으로부터 문서를 생성하거나 `std.*`를 조회합니다. |
+| `vis doc <경로\|--std>` | `##` 주석으로부터 문서를 생성하거나 `std/<module>` 함수를 조회합니다(`use std/<module>` + `<module>.<fn>`). |
 | `vis explain <VSxxxx>` | 진단 코드를 설명합니다. |
 | `vis --help` | 도움말을 표시합니다(stdout, 종료 코드 0). |
 

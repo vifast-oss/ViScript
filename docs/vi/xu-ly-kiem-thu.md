@@ -124,6 +124,9 @@ vis test --shard 1/4                 # chia tập ca thành 4 phần, chạy ph�
 vis test --jobs 4                    # chạy song song 4 đơn vị
 vis test --slowest 10                # in 10 ca chậm nhất ra stderr
 vis test --json                      # xuất một dòng JSON cho công cụ tự động
+vis test --reporter junit            # xuất JUnit XML (một testsuite) cho CI
+vis test --junit                     # bí danh của --reporter junit
+vis test --junit-out kq.xml          # ghi JUnit XML ra tệp (stdout vẫn theo reporter/TAP)
 ```
 
 Lưu ý về ngữ nghĩa tổ hợp:
@@ -134,6 +137,7 @@ Lưu ý về ngữ nghĩa tổ hợp:
 - `--jobs N` chạy song song nhưng vẫn báo cáo theo thứ tự ca gốc.
 - `--slowest N` in thống kê thời gian ra `stderr` sau báo cáo chính, không làm thay đổi `stdout`.
 - `--list` liệt kê ca theo tập đã chọn (và theo thứ tự đã xáo nếu có), nhưng không thực thi.
+- `--reporter tap|json|junit` chọn định dạng stdout (mặc định `tap`); `--reporter junit`/`--junit` in JUnit XML một `<testsuite name="viscript" tests="N" failures="F" errors="0" skipped="0" time="…">`, mỗi ca một `<testcase name="…" time="…">` (giây, 3 chữ số lẻ), ca đỏ có `<failure message="…">…</failure>`; `--junit-out <tệp>` ghi XML ra tệp độc lập stdout (không đi với `--list`; `--junit`/`--reporter junit` không đi với `--json`, exit 2).
 
 ## Kiểm thử tích hợp và CI
 

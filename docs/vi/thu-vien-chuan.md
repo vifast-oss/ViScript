@@ -7,7 +7,7 @@ Tài liệu này hướng dẫn **dùng** thư viện chuẩn theo tác vụ th�
 từng hàm nằm ở [`../agent/API-STD.txt`](../../agent/API-STD.txt); bảng tra nhanh ViScript ↔
 Python ↔ Rust ở [`../CHEAT-SHEET-ViScript.md`](../../CHEAT-SHEET-ViScript.md) §9.
 
-Mốc hiện tại trên `main` (`v0.12.0`): **469 hàm / 31 module** (`API-STD = 469`, sau `ST-1373/VD-1007` thêm module `std/text` 4 hàm (`normalize`, `casefold`, `graphemes`, `word_count`) và `std/compress` 4 hàm (`gzip_encode`, `gzip_decode`, `zlib_encode`, `zlib_decode`); trước đó `ST-950b` thêm `proc.spawn_with`; trước đó `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó `ST-878/VD-904` thêm `time.monotonic_ns`; trước đó `ST-877/VD-901` thêm module `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; trước đó `ST-876/VD-900` thêm `sqlite.transaction`/`sqlite.as_bool`/`sqlite.row_map`; trước đó `ST-875/VD-899` thêm module `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; trước đó `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; trước đó `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
+Mốc hiện tại trên `main` (`v0.12.0`; bản công khai hiện hành là `v0.12.0` với 461 hàm/29 module, còn `main` đã hợp nhất thêm thay đổi cho `0.13.0` chưa phát hành): **469 hàm / 31 module** (`API-STD = 469`, sau `ST-1373/VD-1007` thêm module `std/text` 4 hàm (`normalize`, `casefold`, `graphemes`, `word_count`) và `std/compress` 4 hàm (`gzip_encode`, `gzip_decode`, `zlib_encode`, `zlib_decode`); trước đó `ST-950b` thêm `proc.spawn_with`; trước đó `ST-975/VD-922` thêm `bytes.get`, `list.get_or`, `base64.encode_bytes`, `base64.decode_bytes`; trước đó `ST-878/VD-904` thêm `time.monotonic_ns`; trước đó `ST-877/VD-901` thêm module `std/term` 4 hàm, `fs.temp_dir`/`fs.temp_file`, `proc.spawn`; trước đó `ST-876/VD-900` thêm `sqlite.transaction`/`sqlite.as_bool`/`sqlite.row_map`; trước đó `ST-875/VD-899` thêm module `std/bit` 7 phép bit và 12 hàm `bytes.read/write_u16/32/64_le/be`; trước đó `ST-874/VD-898` thêm `fs.read_lines_stream`, `csv.stream`, `json.decode_lines_stream`; trước đó `ST-873/VD-897` thêm `fs.read_raw`, `fs.write_raw`, `proc.run_out`, `proc.run_with_out` + `ProcOut`; trước đó `ST-842/VD-875` thêm `http.resp_bytes`; trước đó `ST-793/VD-827` thêm `list.min_max`/`map.values_sorted`,
 `ST-774/VD-808` thêm `list.dedup`, `ST-762/VD-796` thêm `fs.replace`; trước đó `ST-759/VD-793` thêm `str.escape_html`, `ST-745/VD-779` thêm `http.json`; `ST-734/VD-768` thêm `time.parse_with`; `ST-732/VD-766` thêm `http.serve`/`serve_once`/`resp`;
 `ST-731/VD-765` thêm `crypto.random_bytes`/`random_token`/`uuid_v4`, `proc.pid`/`proc.exit`,
 `time.weekday`/`add_days`/`parts`; trước đó `ST-706/VD-757`
@@ -88,7 +88,7 @@ bằng `vis bench` (đo trong tiến trình, `--warmup`/`--iters`/`--samples`, b
 
 Kiểm toán 0.9-B (`ST-1245`) trên 461 hàm `API-STD` của `v0.12.0`: **181** hàm trả `Result[_, Error]`,
 **64** hàm trả `Option`/`T?`, **216** hàm còn lại không có kênh lỗi; `ST-1373/VD-1007` thêm 5 hàm
-`Result[_, Error]` (`text.normalize`, 4 hàm `compress.*`) và 3 hàm không kênh lỗi (`text.casefold`,
+`Result[_, Error]` (`text.normalize`, 4 hàm `compress`) và 3 hàm không kênh lỗi (`text.casefold`,
 `text.graphemes`, `text.word_count`) ⇒ hiện hành **469** hàm = **186** `Result` + **64** `Option` + **219** không kênh. Mọi lỗi dữ liệu/parse/I-O
 của hàm `Result` đều trả `Err(Error)`; 13 hàm đã siết lỗi kiểu phần tử/khoá/giá trị
 (`args.parse`, `csv.column`, `csv.encode_with`, `http.request`, `http.request_timeout`,
@@ -148,7 +148,7 @@ Từ `v0.12.0` (`ST-1297`/`VD-952`), các **đối số đường dẫn** của 
 `cwd` của `proc.run_with`/`run_with_out` nhận `PathLike` (`ST-1309`/`VD-954`); `cmd` của mọi hàm
 `proc.run*`/`proc.spawn*` cũng nhận `PathLike` (`ST-1319`/`VD-960`).
 Sai kiểu (`int`/`bool`, hoặc `path` vào tham số chuỗi thường) báo `VS0412`;
-số hàm giữ nguyên 461.
+tại `v0.12.0` số hàm giữ nguyên 461, còn `main` hiện hành là 469 hàm/31 module (thêm `std/text` và `std/compress`, `ST-1373/VD-1007`).
 
 Giá trị `path` dùng được **method sugar** của `std/path` (`ST-1300`/`VD-952`):
 `p.basename()`, `p.dirname()`, `p.ext()`, `p.stem()`, `p.normalize()`, `p.is_absolute()`,
@@ -157,7 +157,7 @@ Giá trị `path` dùng được **method sugar** của `std/path` (`ST-1300`/`V
 `p.components()` — cùng ngữ nghĩa `path.<tên>(p, ...)`, đối số phụ nhận `PathLike`.
 
 Tra cứu nhanh toàn bộ chữ ký: `vis doc --std` (hoặc `--format html --out api/` để có trang
-tĩnh). Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng `std.*` trong
+tĩnh). Chi tiết biên của từng hàm (âm/clamp/rỗng/tràn) nằm ở bảng hàm `std/<module>` trong
 [`../CHEAT-SHEET-ViScript.md`](../../CHEAT-SHEET-ViScript.md) §9.
 
 ## 4. Hướng dẫn theo tác vụ
@@ -210,6 +210,28 @@ Các hàm cùng họ (không trap trừ khi ghi rõ):
 
 Mẫu đầy đủ: [`../web/server/static/content/examples/chuoi-bao-cao.vis`](../../web/server/static/content/examples/chuoi-bao-cao.vis),
 [`../web/server/static/content/examples/chuoi-unicode.vis`](../../web/server/static/content/examples/chuoi-unicode.vis). Hướng dẫn thực hành: [`xu-ly-chuoi.md`](xu-ly-chuoi.md).
+
+#### `std/text` và `std/compress` trên `main` (`0.13.0` đang phát triển, chưa phát hành)
+
+`use std/text` (`ST-1373/VD-1007`, `ADR-039`):
+
+| Hàm | Chữ ký | Ngữ nghĩa và giới hạn |
+|---|---|---|
+| `text.normalize` | `(str, str) -> Result[str, Error]` | Chuẩn hoá đầy đủ NFC/NFD/NFKC/NFKD (qua `unicode-normalization`); `form` khác 4 giá trị ⇒ `Err(Error)` dữ liệu, không trap. |
+| `text.casefold` | `(str) -> str` | **Xấp xỉ** full casefold: hạ chữ thường Unicode (`char::to_lowercase`) cộng `ß`/`ẞ` → `ss`, `ς` → `σ`. **Không** phải Unicode CaseFolding đầy đủ: chưa gộp ligature `ﬁ`/`ﬀ`, một số ký hiệu tương thích và lớp tương đương hiếm; đủ cho so khớp không phân biệt hoa/thường Việt/Anh/Đức cơ bản. |
+| `text.graphemes` | `(str) -> list[str]` | Tách cụm grapheme **xấp xỉ** UAX #29: base + combining mark, variation selector, emoji modifier (skin tone), tag sequence, ZWJ, cặp regional indicator (cờ), CRLF. **Giới hạn đã biết**: không triển khai đầy đủ Hangul jamo, Indic conjunct viết lại, keycap tổ hợp lạ hay quy tắc GB9c — chuỗi đó có thể bị tách nhiều cụm hơn UAX #29 chuẩn. |
+| `text.word_count` | `(str) -> int` | Đếm từ theo khoảng trắng Unicode (`split_whitespace`), không dùng từ điển hình thái học/word-break; phù hợp tiếng Việt (từ cách bằng khoảng trắng). |
+
+`use std/compress` (`ST-1373/VD-1007`, `ADR-039`, `flate2` `rust_backend`):
+
+| Hàm | Chữ ký | Ngữ nghĩa và giới hạn |
+|---|---|---|
+| `compress.gzip_encode` | `(bytes) -> Result[bytes, Error]` | Nén gzip (RFC 1952) trên `bytes`. |
+| `compress.gzip_decode` | `(bytes) -> Result[bytes, Error]` | Giải nén gzip bằng `MultiGzDecoder` (nhận nhiều member nối tiếp). |
+| `compress.zlib_encode` | `(bytes) -> Result[bytes, Error]` | Nén zlib (RFC 1950) trên `bytes`. |
+| `compress.zlib_decode` | `(bytes) -> Result[bytes, Error]` | Giải nén zlib. |
+
+Cả 4 hàm `std/compress` giới hạn đầu ra giải nén ở **64 MiB** (`COMPRESS_MAX_OUTPUT_BYTES`) để chống zip-bomb; dữ liệu hỏng hoặc vượt trần trả `Err(Error)` dữ liệu (không panic/trap), đọc từng khối 8 KiB nên RAM tạm không phụ thuộc kích thước khai báo trong luồng nén. Hai module thêm 8 hàm: 5 hàm `Result[_, Error]` (`text.normalize` + 4 hàm `compress`) và 3 hàm không kênh lỗi (`text.casefold`, `text.graphemes`, `text.word_count`), đưa `API-STD` từ 461/29 lên **469 hàm / 31 module** trên `main`.
 
 ### 4.2. Danh sách, map, set
 

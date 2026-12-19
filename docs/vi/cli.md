@@ -13,7 +13,8 @@ vis --version            # vis 0.12.0
 vis run chao.vis         # chạy (mặc định VM + cache)
 vis check chao.vis       # chỉ kiểm cú pháp + kiểu
 vis fmt --check chao.vis # CI: mã đã đúng định dạng chưa
-vis test                 # chạy bộ test gần nhất (mặc định test/sem); --reporter tap|json chọn định dạng
+vis test                 # chạy bộ test gần nhất (mặc định test/sem); --reporter tap|json|junit chọn định dạng
+vis lint app.vis         # lint tĩnh L001..L005 (--json/--format sarif, --allow/--deny, --fix)
 vis completion bash      # in script hoàn thành shell (bash|zsh|fish|powershell)
 ```
 
@@ -64,9 +65,11 @@ vis check --fix app.vis             # áp gợi ý sửa máy đọc được (s
 vis fix app.vis                     # alias ngắn của `check --fix`
 vis check --fix --dry-run app.vis   # chỉ liệt kê; exit 1 nếu còn gợi ý
 vis check --stdin < app.vis
+vis check --format sarif app.vis    # SARIF 2.1.0 một dòng JSON (cùng --stdin)
+vis check --format json app.vis     # tương đương --json (schema v2)
 ```
 
-Mặc định `vis check` in TAP (`ok 1 - <tệp>` / `not ok 1 - <tệp>` + chẩn đoán);
+Mặc định `vis check` in TAP (`ok 1 - <tệp>` / `not ok 1 - <tệp>` + chẩn đoán). `--format text|json|sarif` chọn định dạng đầu ra: `text` là TAP 13, `json` tương đương `--json` (schema v2), `sarif` xuất **SARIF 2.1.0 một dòng JSON** (`runs[0].tool.driver.name = "vis"`, `rules` kèm `shortDescription`, `results` với `ruleId`/`level`/`message`/`locations` và `fixes` khi chẩn đoán có `suggestion`) cho CI/IDE; hỗ trợ cả đường tệp lẫn `--stdin` (tệp ảo `-`), giữ quy ước exit và `--lang` như TAP/`--json`. `--format=<giá trị>` tương đương; giá trị lạ hoặc `--format` lặp lại, `--json` đi với `--format text|sarif`, `--with-help` ngoài chế độ JSON, và `--fix` đi với `--json`/`--format sarif` đều trả exit 2 (stdout rỗng).
 
 `vis check --json` (schema v2) có dạng:
 
@@ -123,14 +126,26 @@ vis lint --fix app.vis               # áp sửa an toàn (hiện L004 trailing-
 vis lint --lang en app.vis           # thông điệp rule tiếng Anh
 ```
 
-Rule ổn định: `L001 unused-var` (biến `let`/`var` không dùng), `L002 unreachable-code`
-(câu lệnh sau `return`/`break`/`continue`/`panic`), `L003 unused-import` (`use`/`from ... use`
-không dùng, bỏ qua `pub use`), `L004 trailing-whitespace` (khoảng trắng cuối dòng),
-`L005 must-use` (bỏ giá trị trả về của lời gọi thuần — lấy từ `VS0417` của bộ kiểm kiểu).
-Tệp có lỗi cú pháp/kiểu được báo mã `VSxxxx` (rule `compile`) và không chạy rule HIR.
+Rule ổn định: `L001 unused-var` (biến ràng buộc bởi `let`/`var` không dùng — **chỉ** `let`/`var`,
+kể cả destructuring trong `let`; không kiểm tham số hàm/lambda, biến vòng lặp `for`, mẫu
+`match`/`if let`; tên bắt đầu `_` được bỏ qua), `L002 unreachable-code` (câu lệnh sau
+`return`/`break`/`continue`/`panic` hoặc sau nhánh `if`/`match` luôn thoát), `L003 unused-import`
+(mục `use`/`from ... use` không dùng; bỏ qua `pub use`/`pub(pkg) use`), `L004 trailing-whitespace`
+(khoảng trắng/tab cuối dòng — rule duy nhất có gợi ý sửa nên `--fix` hiện chỉ sửa L004),
+`L005 must-use` (bỏ giá trị trả về của lời gọi/phương thức thuần — lấy trực tiếp từ chẩn đoán
+`VS0417` của bộ kiểm kiểu, không có phân tích must-use riêng).
+Tệp có lỗi cú pháp/kiểu được báo mã `VSxxxx` (rule `compile`, mức `error`) và không chạy rule HIR.
+
+Định dạng: text `tệp:dòng:cột: mức[mã tên-rule]: thông điệp` (mức `warning` mặc định, `error` khi
+`--deny`); `--json` (= `--format json`) là một object JSON nén `schema_version: 1` gồm
+`ok`/`files[].diagnostics[]` (`code`, `rule`, `severity`, `line`, `col`, `message`, `fix` nếu có);
+`--format sarif` xuất SARIF 2.1.0 một dòng (`vis-lint`). `--allow <rule>`/`--deny <rule>` nhận mã
+`L001`..`L005`, tên rule hoặc `all` (có thể phân tách bằng dấu phẩy); lặp lại thì cờ sau thắng.
+`--fix` áp sửa an toàn rồi lint lại, in số lỗi đã sửa ra stderr và không đi với
+`--json`/`--format json|sarif`.
 
 Thư mục được duyệt đệ quy các tệp `.vis`/`.vish` (bỏ thư mục ẩn, `vendor`, `target`,
-`node_modules`, không đi symlink). Cấu hình tối thiểu trong `vis.toml`:
+`node_modules`, không đi symlink). Cấu hình tối thiểu trong `vis.toml` gần đường dẫn đầu vào:
 
 ```toml
 [lint]
@@ -139,8 +154,10 @@ deny = ["unused-var"]
 ```
 
 Thứ tự ưu tiên rule: cờ CLI thắng `[lint]`; `--allow`/`--deny` lặp lại thì cờ sau thắng.
+`--lang` chọn ngôn ngữ thông điệp (ưu tiên `--lang` > `VIS_LANG` > `[diagnostics] lang` > `vi`);
+thông điệp rule có vi/en (ngôn ngữ khác rơi về vi), còn chẩn đoán trình biên dịch đủ 5 ngữ.
 Mã thoát: `0` sạch, `1` có chẩn đoán (warning hoặc error, kể cả lỗi cú pháp/kiểu của tệp),
-`2` dùng sai CLI hoặc không đọc được tệp/`vis.toml`. `--fix` chỉ đi với định dạng text.
+`2` dùng sai CLI, rule lạ, không đọc được tệp/`vis.toml`, hoặc thư mục không có tệp `.vis`/`.vish`.
 
 ## 2b. Tự chạy lại khi sửa: `vis watch`
 
@@ -195,6 +212,9 @@ vis test --jobs 4                # chạy song song
 vis test --slowest 5             # in 5 ca chậm nhất ra stderr
 vis test --json-out kq.json      # ghi JSON chẩn đoán ra tệp (stdout vẫn TAP)
 vis test --timeout 2000          # mỗi ca ≤ 2000 ms
+vis test --reporter junit        # stdout là JUnit XML (một testsuite)
+vis test --junit                 # bí danh của --reporter junit
+vis test --junit-out kq.xml      # ghi JUnit XML ra tệp (stdout vẫn theo reporter/TAP)
 ```
 
 - `vis test` **không** nhận `--`/đối số chương trình; nó chạy test, không chạy `main`.
@@ -205,6 +225,13 @@ vis test --timeout 2000          # mỗi ca ≤ 2000 ms
   nhiều từ cách nhau bởi khoảng trắng là AND (mỗi từ khớp tên hoặc đường dẫn).
 - `--interp` chọn engine thông dịch HIR (VM là mặc định; `--vm` đã gỡ); `--strict-caps`/`--no-strict-caps` như `vis run`.
 - `--json-out <tệp>` ghi **JSON** (không phải TAP); thêm `--json` để stdout cũng là JSON.
+- `--reporter tap|json|junit` chọn định dạng stdout (mặc định `tap`). `--reporter junit` (hoặc bí danh
+  `--junit`) in **JUnit XML** gồm một `<testsuite name="viscript" tests="N" failures="F" errors="0"
+  skipped="0" time="…">`, mỗi ca là một `<testcase name="…" time="…">` (giây, 3 chữ số lẻ), ca đỏ có
+  `<failure message="…">…</failure>`; exit 0/1/2 như thường. `--junit-out <tệp>`/`--junit-out=<tệp>` ghi
+  cùng XML ra tệp, độc lập với reporter stdout (mặc định stdout vẫn TAP; kết hợp được với `--reporter`
+  hoặc `--json-out`). `--reporter` lặp/giá trị lạ, `--junit` kèm `--json` hoặc `--reporter junit` kèm
+  `--json`, `--junit-out` rỗng/lặp, và `--junit`/`--junit-out` đi với `--list` đều là dùng sai (exit 2).
 
 ## 3b. Đo hiệu năng: `vis bench`
 
@@ -260,7 +287,7 @@ vis doc src/                    # Markdown cho cả thư mục
 vis doc src/ --format json      # máy đọc
 vis doc src/ --format html      # trang HTML tự chứa (mở bằng trình duyệt)
 vis doc src/ --format html --out site/   # ghi bộ trang tĩnh: index.html + mỗi tệp
-vis doc --std                   # tra cứu 461 hàm std.* (nhóm theo module)
+vis doc --std                   # tra cứu 469 hàm std/<module> (nhóm theo module)
 vis doc --std --module http     # chỉ một module (http, str, time, …)
 vis doc --std --methods         # liệt kê 85 phương thức lõi (nhóm theo receiver)
 vis doc --std --methods --module list   # chỉ một nhóm receiver (list, map, str, Error, *…)
@@ -278,7 +305,7 @@ giữ nguyên byte. `--out <thư-mục>` (chỉ với `html`) ghi `index.html` +
 (`<slug>.html`), liên kết tương đối, chạy lại ghi đè; tệp đơn ghi `index.html`.
 Với `<path>`, `--search <từ khoá>` lọc item tài liệu nguồn (không phân biệt hoa/thường; nhiều từ khoảng
 trắng là AND trên đường dẫn + chữ ký + chú thích `##`); thư mục bỏ tệp không có item khớp.
-`--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 29 module), không cần
+`--std` sinh trang tra cứu **từ một nguồn `FUNCS`** (tên + chữ ký, nhóm theo 31 module), không cần
 `<path>`; `--module <tên>` lọc còn một module (tên lạ ⇒ exit 2); `--search <từ khoá>` lọc tiếp theo
 **tên đầy đủ hoặc chữ ký** (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND),
 kết hợp được với `--module`; không khớp ⇒
@@ -318,6 +345,12 @@ dịch câu chẩn đoán `VSxxxx` có `MsgId` (cả text lẫn khung `diag`); t
 `vis.toml` > `vi`; lệnh phiên (`:help`…) và usage vẫn tiếng Việt.
 
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
+Trạng thái cấp tệp được giữ qua lượt, kể cả đột biến trong `if`/`for`/biểu thức/gọi hàm; initializer
+`let`/`var` không chạy lại. `:load <tệp>` nạp cả tệp như một khối nguyên tử vào cùng phiên (lỗi kiểu
+hoặc runtime không phá biến đã có và đột biến của lượt lỗi không được commit). `fn main` chỉ là hàm
+thường, không tự chạy mỗi lượt (gọi `main()` thủ công nếu cần); `await` cấp tệp chạy được trong REPL,
+kể cả task được tạo ở lượt trước. Chẩn đoán kiểu trong REPL có thể in `0:0` thay vì dòng/cột như
+`vis check` (ST-1372).
 `:doc <tên>` tra chữ ký khai báo người dùng trong phiên (hàm, bản ghi, enum, alias/newtype, const, trait,
 phương thức `Type.method`, trường `Type.field`, biến thể `Enum.Variant`; `extern cmd` hiển thị đủ `--tên` và
 `...rest: T`) trước, rồi tới
@@ -326,7 +359,7 @@ std/method/builtin (`panic`) mà không cần rời phiên.
 (vd `:doc std.str` liệt kê `str.*`, `:doc std.str.split` tra chữ ký).
 `:doc <receiver>.` (vd `:doc list.`, `:doc Diem.`) liệt kê mọi thành viên khớp: hàm `std/<receiver>.*`,
 phương thức lõi `METHODS` (kể cả `*.` cho `show` phổ quát), trường bản ghi, biến thể enum (rỗng hoặc
-kèm trường) và phương thức `impl`/trait trong phiên; riêng `:doc std.` liệt kê 29 module chuẩn dạng
+kèm trường) và phương thức `impl`/trait trong phiên; riêng `:doc std.` liệt kê 31 module chuẩn dạng
 `std.<module>  std/<module> (N hàm)`; khử trùng theo nhãn đầy đủ, sắp theo byte; receiver lạ báo lỗi như cũ.
 **Tab** (TTY) hoàn thành lệnh `:` (`:type`, `:doc`, `:env`, `:load`, `:reset`, `:help`, `:quit`), path
 cho `:load`, đối số `:doc` (tên std/builtin/method và khai báo/phương thức/trường/biến thể trong phiên,
@@ -335,10 +368,10 @@ và tên phiên; nhiều ứng
 viên in listing ngắn ra stderr (không lẫn stdout), Tab ở vị trí thụt lề vẫn chèn 4 khoảng trắng.
 Chẩn đoán kiểu ngay trong REPL có thể in `0:0` thay vì dòng/cột như `vis check`.
 
-> **ST-839 (`ST-824b`)**: lượt sau khôi phục **env cấp tệp** của phiên, nên đột biến bên
-> trong hàm/vòng lặp (`inc()`, `for …: c = c + 1`, `xs.push(v)`) vẫn giữ qua lượt. Initializer
-> của `let`/`var` **không** chạy lại, nên tác dụng phụ không bị lặp. `:reset` xoá cả prefix
-> lẫn env của phiên.
+> **ST-839 (`ST-824b`)/ST-1372**: lượt sau khôi phục **env cấp tệp** của phiên, nên đột biến bên
+> trong hàm/vòng lặp/`if`/biểu thức (`inc()`, `for …: c = c + 1`, `xs.push(v)`) vẫn giữ qua lượt.
+> Initializer của `let`/`var` **không** chạy lại, nên tác dụng phụ không bị lặp. `:reset` xoá cả
+> prefix lẫn env của phiên.
 
 ## 7. Gói và phụ thuộc
 
