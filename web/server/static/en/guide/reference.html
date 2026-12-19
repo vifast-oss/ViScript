@@ -308,7 +308,7 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="hash.crc32 (bytes) -&gt; int"><code>hash.crc32</code><span class="api-sig">(bytes) -&gt; int</span></li>
 </ul></details>
 <details class="api-group" data-module="std/http" id="std-http">
-<summary><span>std/http</span><small>20 functions</small></summary>
+<summary><span>std/http</span><small>21 functions</small></summary>
 <ul class="api-list">
 <li data-search="http.delete (str) -&gt; result[httpresp, error]"><code>http.delete</code><span class="api-sig">(str) -&gt; Result[HttpResp, Error]</span></li>
 <li data-search="http.get (str) -&gt; result[str, error]"><code>http.get</code><span class="api-sig">(str) -&gt; Result[str, Error]</span></li>
@@ -330,6 +330,7 @@ vis run x.vis        # runs on the VM</code></pre>
 <li data-search="http.resp_bytes (int, map[str, str], bytes) -&gt; httpresp"><code>http.resp_bytes</code><span class="api-sig">(int, map[str, str], bytes) -&gt; HttpResp</span></li>
 <li data-search="http.serve (str, fn(httpreq) -&gt; httpresp) -&gt; result[(), error]"><code>http.serve</code><span class="api-sig">(str, fn(HttpReq) -&gt; HttpResp) -&gt; Result[(), Error]</span></li>
 <li data-search="http.serve_once (str, fn(httpreq) -&gt; httpresp) -&gt; result[(), error]"><code>http.serve_once</code><span class="api-sig">(str, fn(HttpReq) -&gt; HttpResp) -&gt; Result[(), Error]</span></li>
+<li data-search="http.sse (stream[str]) -&gt; httpresp"><code>http.sse</code><span class="api-sig">(stream[str]) -&gt; HttpResp</span></li>
 </ul></details>
 <details class="api-group" data-module="std/ini" id="std-ini">
 <summary><span>std/ini</span><small>2 functions</small></summary>
