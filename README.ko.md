@@ -11,7 +11,7 @@
 
 **현대적이고 안전하며 즉시 사용할 수 있는 프로그래밍 언어입니다. Python과 같이 간결한 문법, Rust와 같은 정적 타입 검사, 그리고 베트남어 식별자 및 오류 진단을 지원합니다.**
 
-버전: **`0.11.0`** (현재 공개 릴리스, 2026-12-18) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.10.0" target="_blank" rel="noopener noreferrer"><code>v0.10.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
+버전: **`0.12.0`** (현재 공개 릴리스, 2026-12-19) · 이전 버전 <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer"><code>v0.11.0</code></a> · 포인터 없음, `unsafe` 없음, 클래스 상속 없음 · `vis run` 단일 명령으로 실행합니다.
 
 웹에서 바로 체험하십시오(플레이그라운드, REPL, 미니 게임, 23개 레슨 튜토리얼): <a href="https://viscript.vifast.org/" target="_blank" rel="noopener noreferrer">https://viscript.vifast.org/</a> · 최신 릴리스는 <a href="https://github.com/vifast-oss/ViScript/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>에서 다운로드하십시오.
 
@@ -44,19 +44,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ### 설치 후 확인
 
 ```sh
-vis --version     # vis 0.11.0
-visup --version   # visup 0.11.0 (+net-sig) (+embedded-key 6b8cd006…)
+vis --version     # vis 0.12.0
+visup --version   # visup 0.12.0 (+net-sig) (+embedded-key 6b8cd006…)
 ```
 
 ### VS Code 확장(선택 사항)
 
-<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.11.0</code></a>에서 `viscript-0.11.0.vsix` 파일을 내려받아 설치하면, 구문 강조, 자동 완성(`.` 입력 이후 포함), 정의로 이동, `vis lsp` 기반의 즉시 오류 진단 기능을 사용할 수 있습니다.
+<a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.12.0</code></a>에서 `viscript-0.12.0.vsix` 파일을 내려받아 설치하면, 구문 강조, 자동 완성(`.` 입력 이후 포함), 정의로 이동, `vis lsp` 기반의 즉시 오류 진단 기능을 사용할 수 있습니다.
 
 ```sh
-code --install-extension viscript-0.11.0.vsix
+code --install-extension viscript-0.12.0.vsix
 ```
 
-> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.11.0</code></a>의 릴리스 자산, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하십시오. macOS 바이너리는 아직 Apple의 공식 코드 서명을 받지 않았습니다. 브라우저 다운로드 후 Gatekeeper가 차단하는 경우 `xattr -d com.apple.quarantine <vis-경로>`로 격리 속성을 제거하십시오.
+> **오프라인 설치 또는 바이너리 직접 다운로드:** <a href="https://github.com/vifast-oss/ViScript/releases/tag/v0.12.0" target="_blank" rel="noopener noreferrer">GitHub Release <code>v0.12.0</code></a>의 릴리스 자산, [`docs/VISUP.md`](docs/VISUP.md) 안내, 또는 [소스에서 빌드](#소스에서-빌드)를 참조하십시오. macOS 바이너리는 아직 Apple의 공식 코드 서명을 받지 않았습니다. 브라우저 다운로드 후 Gatekeeper가 차단하는 경우 `xattr -d com.apple.quarantine <vis-경로>`로 격리 속성을 제거하십시오.
 
 ---
 
@@ -472,14 +472,14 @@ ok 2 - add_negative
 ---
 ## 5. 지원 플랫폼 및 표준 라이브러리
 
-| 플랫폼 | 지원 수준 (`v0.11.0`) |
+| 플랫폼 | 지원 수준 (`v0.12.0`) |
 |---|---|
 | **Linux `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`, Landlock `--sandbox` |
 | **Windows `x86_64`** | **Tier 1** - `.zip` 패키지, `visup.exe`(Landlock 없음, `FsGuard` 경로 기반 권한 검사). `v0.7.0`부터 `crypto.*` CSPRNG는 `ring::rand::SystemRandom`을 사용합니다(`windows-csprng` 기능; 이전 버전은 `VS0604` trap) |
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 461`, 29개 모듈, `v0.11.0`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 461`, 29개 모듈, `v0.12.0`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -513,7 +513,7 @@ ok 2 - add_negative
 | `std/bit` | `band`/`bor`/`bxor`/`bnot`/`shl`/`shr`/`ushr` |
 | `std/term` | `supports_color`/`paint`/`table`/`width` |
 
-> 릴리스 참고: `v0.11.0`은 `461/29`를 유지하며 `v0.8.0`과 API 호환됩니다(1.0 전 공개 표면 동결). `v0.7.0`은 457개 함수로 동결되었습니다. `v0.8.0`은 `461/29`입니다. 추가된 항목에는 `bytes.get`, `list.get_or`, `base64.encode_bytes`/`decode_bytes`, `proc.spawn_with`(timeout/idle/stderr/process-group) 및 통합된 보강 사항(`std/time.monotonic_ns`, `assert_*`, `bench fn`/`vis bench` 등)이 포함됩니다. `path.is_abs`는 제거되었으며 `path.is_absolute`을 사용해야 합니다. 보안/릴리스 경화(F3/F4/F5)로 `visup` 채널 서명 검증 fail-closed, `self update`의 명시적 앵커 검증, 릴리스 자산 스크립트의 `--require-sign --sign`(릴리스 자산 스크립트 플래그), `visup`의 기본 다운그레이드 차단(`--allow-downgrade`는 명시적 예외)이 적용됩니다.
+> 릴리스 참고: `v0.12.0`은 `461/29`를 유지하며 `v0.8.0`과 API 호환됩니다(1.0 전 공개 표면 동결). `path`와 `PathLike`를 stdlib 전반에 추가하고, 웹에서 전체 `docs/` 렌더링 및 5개 언어 검색을 지원하며, LSP/REPL(`:doc`, hover/completion/signature/definition)을 확장하고 측정된 성능 개선을 반영했습니다. `vis migrate`는 없습니다.
 
 ---
 ## 6. 더 알아보기 및 문서
@@ -522,7 +522,7 @@ ok 2 - add_negative
 - [`web/server/static/content/examples/`](web/server/static/content/examples/) - 실행 가능한 예제 모음: `xin-chao.vis`, `var-vong-lap.vis`(var/range), `ham.vis`, `danh-sach.vis`, `danh-sach-nang-cao.vis`(min_by/max_by/count/remove_at), `don-vi.vis`, `test.vis`, `bao-cao-lop.vis`, `cli-chao.vis`, `csv-join.vis`, `args-log.vis`(args+log+env), `toml-config.vis`(TOML+merge_patch), `tsv-report.vis`(CSV delimiter TSV), `etl-sqlite.vis`(CSV→SQLite), `log-analyzer.vis`(regex captures), `version-gate.vis`(SemVer gate), `bao-cao-so.vis`(group_by + math), `json-cau-hinh.vis`(fs/JSON), `chuoi-unicode.vis`(scalar Unicode), `tong-hop.vis`(reduce + sort_desc + map.invert), `ten-tieng-viet.vis`(베트남어 성조 식별자), `ban-ghi-with.vis`(type + with), `enum-match.vis`(enum/match), `ket-qua-result.vis`(Result + ?), `closure-ham-bac-cao.vis`(closure/set), `bat-dong-bo-async.vis`(async/await + spawn), `trait-impl.vis`(trait/impl), `dyn-trait.vis`(dyn Trait), `kenh-chan.vis`(chan), `duong-dan.vis`(path), `chuoi-bao-cao.vis`(str), `json-sua.vis`(JSON patch), `csv-tong-hop.vis`(CSV), `url-truy-van.vis`(URL), `thoi-gian.vis`(time), `bytes-bam.vis`(bytes/SHA-256/base64), `thong-ke.vis`(list/map), `mang-echo.vis`(net loopback), `tep-walk.vis`(fs walk/glob), `don-thu-muc.vis`(fs remove_dir/remove_all), `http-get.vis`(http client + mock), `sqlite-giao-dich.vis`(transaction + NULL). 작업별 목차는 [`web/server/static/content/examples/README.md`](web/server/static/content/examples/README.md)를 참조하십시오.
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup`의 설치, 버전 전환, 서명 검증, 오프라인 사용에 대한 전체 안내서입니다.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.11.0` 공개 안정성 계약(2026-12-18 릴리스; SemVer `0.x`)입니다.
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.12.0` 공개 안정성 계약(2026-12-19 릴리스; SemVer `0.x`)입니다.
 - [`docs/SPEC.md`](docs/SPEC.md) 및 [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - 어휘, 구문, 타입 시스템, 권한, CLI에 대한 전체 규범 사양입니다.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - VS Code 확장 설치 및 설정 안내입니다.
 
@@ -548,7 +548,7 @@ Windows에서는 이 절의 `sh` 명령을 **Git Bash** 또는 **WSL**에서 실
 
 ### 저장소 구조 및 기여
 
-- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.11.0`, 2026-12-18 릴리스), 5계층 DAG 아키텍처, `unsafe` 0건.
+- `crates/` - 메인 워크스페이스의 Rust 크레이트 24개(`0.12.0`, 2026-12-19 릴리스), 5계층 DAG 아키텍처, `unsafe` 0건.
 - `vis-host-wasm/` - WASI 러너(`wasm32-wasip1`)용 독립 워크스페이스.
 - `bin/` - 개발 및 릴리스 도구 모음(`vis`, `vis-dev`, `vis-release`, `vis-targets`, …).
 - `docs/`, `web/server/static/content/examples/`, `test/`, `editors/vscode/` - 사양, 예제, 테스트 스위트, VS Code 확장.

@@ -13754,3 +13754,14 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`; chưa bump/tag/push/release `0.12.0`.
 - **Kiểm chứng**: test `st1360_doc_biet_danh_std_module` PASS; docs CLI 5 ngữ/SPEC/COMPATIBILITY đồng bộ; cổng cuối chạy sau `[ST-00]`.
 
+### VD-1000 — Chốt phát hành `v0.12.0` và chuyển sang lập kế hoạch `v0.13.0` (Agent 0 + Agent 2, 2026-12-19)
+
+- **Căn cứ**: chỉ thị chủ dự án ngày 2026-12-19: kiểm tra thấy ổn và đủ thì phát hành `0.12.0` rồi lập kế hoạch `0.13.0`; nếu chưa đủ thì tiếp tục thêm tính năng `0.12.0` tới 19:00 JST.
+- **Đánh giá**: `0.12.0` đã hoàn tất `0.12-0..0.12-3` + 46 sóng bổ sung `0.12-5..0.12-50` (`VD-951..VD-999`), mọi cổng từng sóng xanh (gate, vis-diff 100k `lech=0`, clippy workspace, web-build, docs/state/report/decisions-index/web-sync), nhiều soak 10/10 vòng gần nhất trên `02de770d5`; bất biến công khai giữ nguyên. Kết luận: **ổn và đủ để phát hành `v0.12.0`**; không cần thêm tính năng trước phát hành; dừng thêm tính năng để vào Pre-Freeze.
+- **Quyết định**:
+  1. Mở sóng `0.12-4` phát hành `v0.12.0` (không phải `1.0.0`), bump đồng bộ `0.11.0 → 0.12.0`, nhãn cache `0.12.0+v012-2026-12-19-0.12-pathlike-docs-lsp-repl`, khoá cache `e0303eda…`, viết `docs/vi/nang-cap-0.11-len-0.12.md`, cập nhật CHANGELOG/COMPATIBILITY/SPEC/README/docs/web 5 ngữ.
+  2. Chạy đủ Pre-Freeze: `gate --fast`, `vis-diff 100k`, clippy workspace, `bin/vis-targets`, `bin/vis-targets --wasm`, 3-OS native full (`ps`/`mps`/`psvn`), soak 10 vòng, fuzz parser/lex ngắn, browser QA web, staging `vis-release` + `vis-release-assets --self-test`.
+  3. Chỉ tạo tag annotated `v0.12.0` trên commit cuối same mã đã qua Pre-Freeze; push thường `main` + `v0.12.0` (không `--force`, không retag `v0.1.0..v0.11.0`); tạo GitHub Release `Latest` 14 asset ký Ed25519 + deploy web theo uỷ quyền `AGENTS.md` §5; ghi bằng chứng vào journal/R202.
+  4. Sau phát hành lập `agent/KE-HOACH-0.13.0.md` (`VD-1001`), trọng tâm `ref[T]`/`weak[T]` sau ADR, giữ `0.x`/chưa vội `1.0.0`, không làm lại việc `0.12.0`.
+- **Bất biến**: giữ `API-STD = 461/29`, `API-CODES = 59`, `VBC1 VERSION = 2`, `Value` 32B, 0 `unsafe`, 0 dependency Cargo mới, không `vis migrate`, không đụng tag `v0.1.0..v0.11.0`.
+

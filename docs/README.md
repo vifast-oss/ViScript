@@ -3,8 +3,8 @@
 
 **Tiếng Việt (chuẩn)** · [English](en/README.md) · [日本語](ja/README.md) · [简体中文](zh/README.md) · [한국어](ko/README.md)
 
-- Phiên bản tài liệu hiện hành: `v0.11.0` (2026-12-18).
-- **Chiến lược ngôn ngữ (0.11.0)**: tiếng Việt là ngôn ngữ gốc/chuẩn của tài liệu và mã nguồn nội bộ; tiếng Anh có bản dịch lõi tại `docs/en/`; tiếng Nhật, Trung, Hàn được duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`. Tài liệu lịch sử nằm trong `docs/archive/`.
+- Phiên bản tài liệu hiện hành: `v0.12.0` (2026-12-19).
+- **Chiến lược ngôn ngữ (0.12.0)**: tiếng Việt là ngôn ngữ gốc/chuẩn của tài liệu và mã nguồn nội bộ; tiếng Anh có bản dịch lõi tại `docs/en/`; tiếng Nhật, Trung, Hàn được duy trì tại `docs/ja/`, `docs/zh/`, `docs/ko/`. Tài liệu lịch sử nằm trong `docs/archive/`.
 
 ## 1. Phạm vi
 
@@ -28,8 +28,9 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 |---|---|
 | [`SPEC-lex.md`](SPEC-lex.md) | Đặc tả từ vựng: token, literal, escape, nội suy, mã lỗi `VS01xx`. |
 | [`SPEC.md`](SPEC.md) | Đặc tả ngôn ngữ (chuẩn tắc): cú pháp, kiểu, quyền, CLI, ABI plugin, nền tảng. |
-| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.11.0` (SemVer `0.x`). |
-| [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md) | Hướng dẫn nâng cấp từ 0.10.x lên 0.11.0 (dọn tài liệu ưu tiên tiếng Việt, guide web render động từ `docs/`, giữ 5 ngữ; không đổi API). |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | Hợp đồng ổn định và tương thích công khai cho `v0.12.0` (SemVer `0.x`). |
+| [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) | Hướng dẫn nâng cấp từ 0.11.x lên 0.12.0 (`path`/`PathLike`, web toàn bộ docs + tìm kiếm, LSP/REPL mở rộng, tối ưu hiệu năng; không đổi API/format). |
+| [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md) | Hướng dẫn nâng cấp từ 0.10.x lên 0.11.0 (lịch sử: dọn tài liệu ưu tiên tiếng Việt, guide web render động từ `docs/`). |
 | [`nang-cap-0.9-len-0.10.md`](archive/upgrades/nang-cap-0.9-len-0.10.md) | Hướng dẫn nâng cấp từ 0.9.x lên 0.10.0 (lịch sử). |
 | [`nang-cap-0.8-len-0.9.md`](archive/upgrades/nang-cap-0.8-len-0.9.md) | Hướng dẫn nâng cấp từ 0.8.x lên 0.9.0 (lịch sử). |
 | [`nang-cap-0.7-len-0.8.md`](archive/upgrades/nang-cap-0.7-len-0.8.md) | Hướng dẫn nâng cấp từ 0.7.x lên 0.8.0 (lịch sử). |
@@ -45,7 +46,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 29 module thư viện chuẩn (461 hàm, `v0.11.0`) theo nhóm tác vụ. |
+| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 29 module thư viện chuẩn (461 hàm, `v0.12.0`) theo nhóm tác vụ. |
 | [`xu-ly-json.md`](vi/xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
 | [`xu-ly-csv.md`](vi/xu-ly-csv.md) | CSV: parse/encode, header/record, chọn cột, tổng hợp, ghi theo schema. |
 | [`xu-ly-thoi-gian.md`](vi/xu-ly-thoi-gian.md) | Thời gian UTC: parse/format, duration, monotonic. |

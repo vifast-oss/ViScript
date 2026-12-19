@@ -14,7 +14,7 @@
 | 1 | [はじめに](guide/getting-started.md) | インストール、最初のプログラム、CLI 終了コードの規約。 |
 | 2 | [構文ツアー](tour.md) | 型、`Option`/`Result`、`enum`/`match`、trait、並行処理などの中核概念。 |
 | 3 | [CLI リファレンス](cli.md) | コマンド体系と主要フラグ。 |
-| 4 | [標準ライブラリ概要](stdlib-overview.md) | 標準ライブラリのモジュール一覧（`v0.11.0`、461 関数 / 29 モジュール）。 |
+| 4 | [標準ライブラリ概要](stdlib-overview.md) | 標準ライブラリのモジュール一覧（`v0.12.0`、461 関数 / 29 モジュール）。 |
 | 5 | [Web ツアー](guide/tour.md) | そのまま実行できる23レッスン（Web ページと共通の原稿）。 |
 | 6 | [よくあるエラー](guide/common-errors.md) | 終了コードと頻出エラー（Web ページと共通の原稿）。 |
 
@@ -26,6 +26,6 @@
 
 ## 注記
 
-- 現在の文書化対象リリース: `v0.11.0`（2026-12-18; ベトナム語を正本として文書を整理、Web アーキテクチャ最適化・重複削除、`API-STD = 461/29` は不変）。日本語版は `docs/ja/`、英語版は `docs/en/`、ベトナム語正本は `docs/README.md` にあります。詳細は [`../vi/nang-cap-0.10-len-0.11.md`](../vi/nang-cap-0.10-len-0.11.md)。
+- 現在の文書化対象リリース: `v0.12.0`（2026-12-19; 全 docs の Web 表示と 5 言語検索、`path`/`PathLike`、LSP/REPL 拡張、`API-STD = 461/29` は不変）。日本語版は `docs/ja/`、英語版は `docs/en/`、ベトナム語正本は `docs/README.md` にあります。詳細は [`../vi/nang-cap-0.11-len-0.12.md`](../vi/nang-cap-0.11-len-0.12.md)。
 - [ブラウザ Playground](https://viscript.vifast.org/ja/playground) では、ローカルインストールなしで ViScript を WebAssembly 上で実行できる。
 - 完全な文書一覧（ベトナム語版が正本）は [`../README.md`](../README.md) を参照。

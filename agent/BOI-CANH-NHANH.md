@@ -2,7 +2,7 @@
 # BỐI CẢNH NHANH — ViScript (một tệp cho Agent 0 chat-only)
 
 > **Dùng thế nào:** dán toàn bộ tệp này vào một cuộc trò chuyện mới của agent phân tích chỉ trò chuyện (không đọc được repo). Nó tự chứa: bối cảnh, kiến trúc, trạng thái, bất biến, quyết định đã chốt. Đường dẫn chỉ để truy nguyên, không bắt buộc mở.
-> **Cập nhật:** 2026-12-18 (`VD-945`..`VD-999``````````````````````````) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` đã phát hành, đã push; GitHub Release `Latest` 14 asset ký Ed25519; web live `build-20261218133646`; **kế tiếp `v0.12.0` (chưa vội `1.0.0`, `VD-950`)**.
+> **Cập nhật:** 2026-12-19 (`VD-945`..`VD-1000`) · **Người gửi:** Agent 2/Builder · **Trạng thái:** `v0.11.0` là bản công khai trước; **`v0.12.0` Pre-Freeze/phát hành theo `VD-1000`**; kế tiếp `v0.13.0` sau `VD-1001`.
 > **Cảnh báo:** chỉ quyết định đã ghi trong `agent/DECISIONS.md` mới có hiệu lực; đề xuất mới phải qua phiếu Agent 0.
 
 ## 0. Đọc nhanh 3 phút

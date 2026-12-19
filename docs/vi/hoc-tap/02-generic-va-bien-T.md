@@ -134,7 +134,7 @@ Hệ quả trực tiếp:
 
 Điểm cần phân biệt: xóa kiểu ở đây là việc mất thông tin trong pha kiểm tra kiểu, không phải là việc xóa giá trị lúc chạy chương trình. Giá trị thời gian chạy vẫn tồn tại; thứ bị mất là tri thức kiểu của trình biên dịch.
 
-Về trạng thái hiện hành của v0.11.0: trong thân hàm tổng quát, trình biên dịch giữ lại tham số kiểu `T` thay vì xóa nó. Do đó, các ca phụ thuộc vào thông tin `T` có thể được xử lý đúng hơn so với cách tiếp cận xóa kiểu trước đây.
+Về trạng thái hiện hành của v0.12.0: trong thân hàm tổng quát, trình biên dịch giữ lại tham số kiểu `T` thay vì xóa nó. Do đó, các ca phụ thuộc vào thông tin `T` có thể được xử lý đúng hơn so với cách tiếp cận xóa kiểu trước đây.
 
 ### 6. Hệ quả khi mất thông tin kiểu: phân phát động thất bại
 

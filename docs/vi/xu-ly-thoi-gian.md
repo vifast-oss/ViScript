@@ -3,11 +3,11 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.11.0, cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
+Tài liệu này trình bày mô hình biểu diễn thời gian của `std/time` trong ViScript v0.12.0, cùng các thao tác cơ bản gồm dựng mốc thời gian, định dạng, phân tích chuỗi, chuyển đổi khoảng thời gian, đo thời gian thực thi và tạm dừng. Mục tiêu là giúp người đọc sử dụng đúng ngữ nghĩa API, nhận biết rõ các ràng buộc đầu vào và xử lý an toàn các trường hợp biên.
 
 ## Phạm vi
 
-Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScript v0.11.0, bao gồm:
+Nội dung tập trung vào mô-đun `std/time` của thư viện chuẩn ViScript v0.12.0, bao gồm:
 
 - biểu diễn mốc thời gian theo epoch Unix (mili-giây, UTC);
 - dựng mốc từ thành phần lịch (`from_utc`) và trích xuất thành phần (`parts`, `weekday`, `add_days`);
@@ -209,7 +209,7 @@ fn main():
 
 ## Trường hợp biên và giới hạn
 
-Các điểm cần lưu ý khi sử dụng `std/time` trong v0.11.0:
+Các điểm cần lưu ý khi sử dụng `std/time` trong v0.12.0:
 
 - **Chỉ UTC**: mô-đun không hỗ trợ múi giờ địa phương hay DST. Khi cần quy đổi sang giờ địa phương (ví dụ UTC+7), cần cộng/trừ offset mili-giây một cách tường minh.
 - **Phép chia `/` trả `float`**: các phép chia ngày/tháng theo số mili-giây phải dùng `//`. Nếu dùng `/`, kết quả là `float` và có thể gây lỗi kiểu khi truyền vào hàm nhận `int`.

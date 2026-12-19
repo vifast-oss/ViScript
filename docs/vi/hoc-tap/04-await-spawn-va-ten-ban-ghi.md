@@ -7,7 +7,7 @@ Sau khi hoàn thành bài học này, người học có thể:
 - Phân biệt vai trò của `async`, `await` và `spawn` trong ViScript.
 - Giải thích vì sao giá trị nhận được ngay sau lời gọi hàm `async` là một `task` (tác vụ đang chờ kết quả), chưa phải kết quả cuối cùng.
 - Mô tả được ý nghĩa của "tên bản ghi" trong hệ kiểu và tác động của việc mất tên bản ghi.
-- Phân tích nguyên nhân khiến biểu thức `await` lồng trong literal bản ghi từng bị suy luận sai ở các phiên bản trước, và cách hành vi hiện tại của v0.11.0 xử lý các tình huống này.
+- Phân tích nguyên nhân khiến biểu thức `await` lồng trong literal bản ghi từng bị suy luận sai ở các phiên bản trước, và cách hành vi hiện tại của v0.12.0 xử lý các tình huống này.
 - Kiểm chứng bằng các ví dụ tối thiểu rằng trường hợp đúng được chấp nhận, còn trường hợp có lỗi kiểu thực sự vẫn bị từ chối.
 
 ## Điều kiện tiên quyết
@@ -18,7 +18,7 @@ Người học nên chuẩn bị trước các kiến thức sau:
 - Khái niệm kiểu dữ liệu cơ bản: `int`, `str`, `list[...]`, `map[...]`.
 - Khái niệm bản ghi (record) và cách khai báo kiểu bằng `type`.
 - Hiểu biết sơ bộ về `Result[T, E]` (giá trị thành công `Ok(...)` hoặc lỗi `Err(...)`).
-- Đã cài đặt và chạy được công cụ `vis` ở phiên bản v0.11.0.
+- Đã cài đặt và chạy được công cụ `vis` ở phiên bản v0.12.0.
 
 ## Nội dung cốt lõi
 
@@ -126,7 +126,7 @@ Trước v0.8.0, có hai nguyên nhân kỹ thuật khiến trường hợp này
 
 Hệ quả là một chương trình đúng có thể bị báo lỗi kiểu oan, trong khi mục tiêu đúng phải là: giữ tên `Inner` và chấp nhận chương trình.
 
-### 5. Hành vi từ v0.8.0 (hiện hành ở v0.11.0)
+### 5. Hành vi từ v0.8.0 (hiện hành ở v0.12.0)
 
 Từ v0.8.0 đến nay, hành vi đã được điều chỉnh theo ba hướng:
 
@@ -329,7 +329,7 @@ Vì sao tên bản ghi (như `Inner`, `Outer`) không nên bị xem là chi ti�
 
 ### Bài tập 4
 
-Chạy lại Ví dụ 3 và Ví dụ 4 bằng `vis` v0.11.0. Quan sát xem tên bản ghi có được giữ nguyên trong kết quả in hay không.
+Chạy lại Ví dụ 3 và Ví dụ 4 bằng `vis` v0.12.0. Quan sát xem tên bản ghi có được giữ nguyên trong kết quả in hay không.
 
 ### Bài tập 5
 

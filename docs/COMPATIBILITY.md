@@ -1,23 +1,24 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Hợp đồng ổn định & tương thích — ViScript `v0.11.0` (phát hành 2026-12-18; SemVer `0.x`)
+# Hợp đồng ổn định & tương thích — ViScript `v0.12.0` (phát hành 2026-12-19; SemVer `0.x`)
 
-> **Trạng thái**: bản phát hành công khai hiện hành là `v0.11.0` (2026-12-18, `VD-943`); trước đó `v0.10.0` (2026-12-18, `VD-939`), `v0.9.0` (2026-12-18, `VD-929`), `v0.8.0` (2026-12-17, `VD-927`), `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
+> **Trạng thái**: bản phát hành công khai hiện hành là `v0.12.0` (2026-12-19, `VD-1000`); trước đó `v0.11.0` (2026-12-18, `VD-943`), `v0.10.0` (2026-12-18, `VD-939`), `v0.9.0` (2026-12-18, `VD-929`), `v0.8.0` (2026-12-17, `VD-927`), `v0.7.0` (2026-12-15, `VD-911`), `v0.6.0` (2026-12-14, `VD-887`), `v0.5.1` (2026-12-14, `VD-874`), `v0.5.0` (2026-12-13, `VD-862`), `v0.4.0` (2026-12-10, `VD-596`). Lịch sử: `v0.3.0` (2026-12-10, `VD-594`), `v0.2.0` (2026-12-09, `VD-526`), `v0.1.1` (2026-12-09, `VD-507`), `v0.1.0` (2026-12-08, `VD-493`).
 > **Phạm vi**: dòng phát hành `0.x` của ViScript (`.vis`, lệnh `vis`). ViShell (`.vish`) dùng chung hợp đồng này khi cùng phiên bản.
-> **Dòng phát hành**: dòng `0.x` tiếp tục; bản kế tiếp dự kiến `v0.12.0` (chưa phát hành; kế hoạch [`../agent/KE-HOACH-0.12.0.md`](../agent/KE-HOACH-0.12.0.md), `VD-950`); không vội `1.0.0`.
-> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.11.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
+> **Dòng phát hành**: dòng `0.x` tiếp tục; bản kế tiếp dự kiến `v0.13.0` (chưa phát hành; kế hoạch `agent/KE-HOACH-0.13.0.md`, `VD-1001`); không vội `1.0.0`.
+> **Nguyên tắc nguồn sự thật**: code + test là nguồn số 1; `SPEC-lex`/`SPEC` là nguồn số 2; `agent/DECISIONS.md` là nguồn số 3. Tệp này ghi rõ hợp đồng công khai của `v0.12.0`; `0.x` có thể tiến hoá giữa các mốc nhỏ nhưng mọi thay đổi phá vỡ phải được ghi rõ trong `CHANGELOG.md`.
 
+> **Nâng cấp `0.11` → `0.12`**: xem [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md) cho `path`/`PathLike`, website toàn bộ docs + tìm kiếm 5 ngữ, mở rộng LSP/REPL/CLI và tối ưu hiệu năng (không đổi API/format, không có `vis migrate`).
 > **Nâng cấp `0.10` → `0.11`**: xem [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-len-0.11.md) cho bản dọn tài liệu ưu tiên tiếng Việt (giữ 5 ngữ) + tối ưu web (không đổi API/format, không có `vis migrate`).
 > **Nâng cấp `0.9` → `0.10`**: xem [`nang-cap-0.9-len-0.10.md`](archive/upgrades/nang-cap-0.9-len-0.10.md) cho bản vá ổn định/an toàn (không đổi API/format, không có `vis migrate`).
 > **Nâng cấp `0.8` → `0.9`**: xem [`nang-cap-0.8-len-0.9.md`](archive/upgrades/nang-cap-0.8-len-0.9.md) cho các thay đổi hành vi nhỏ (error model stdlib, tag `proc.spawn`, `vis doc --std --lang`, `vis completion powershell`) — không có thay đổi phá vỡ API/format và không có `vis migrate`.
 > **Nâng cấp `0.7` → `0.8`**: xem [`nang-cap-0.7-len-0.8.md`](archive/upgrades/nang-cap-0.7-len-0.8.md) (trường `vis.toml` cũ, HTTP keep-alive/chunked, `proc.spawn_with`, store lock).
 
-## 1. Bất biến phát hành `v0.11.0`
+## 1. Bất biến phát hành `v0.12.0`
 
 | Hạng mục | Giá trị |
 |---|---|
-| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 461` hàm, **29 module** (`main` hiện hành 461/29, phát hành `v0.11.0` 2026-12-18; `v0.9.0` 461/29, `v0.8.0` 461/29, `v0.7.0` đóng băng 457. Sau 0.7.0: +`proc.spawn_with` (ST-950b) +4 hàm ST-975/VD-922, −`path.is_abs` (ST-1214) ⇒ 461). Gồm 27 module của `v0.6.0` (`std/fs`, `std/path`, `std/str`, `std/list`, `std/map`, `std/json`, `std/time`, `std/crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std/net`, `std/http`, `std/sqlite`, `std/math`, `std/base64`, `std/env`, `std/io`, `std/rand`, `std/url`, `std/csv`, `std/regex`, `std/proc`, `std/hash`, `std/bytes`, `std/toml`, `std/args`, `std/log`, `std/ini`, `std/semver`) và hai module mới `std/bit`, `std/term`. `std/fs` có `read_raw`/`write_raw`, `read_lines_stream`, `remove_dir`/`remove_all`, `temp_dir`/`temp_file`, `copy_all`, `write_lines`; `std/proc` có `run`/`run_with`, `run_out`/`run_with_out` trả `ProcOut`, `spawn`, `spawn_with`, `pid`/`exit`; `std/bytes` có 12 hàm đọc/ghi endian `read/write_u16/32/64_le/be`; `std/sqlite` có `transaction`, `as_bool`, `row_map`; `std/time` có `monotonic_ns` |
+| API thư viện chuẩn (`agent/API-STD.txt`) | `API-STD = 461` hàm, **29 module** (`main` hiện hành 461/29, phát hành `v0.12.0` 2026-12-19; `v0.11.0`/`v0.9.0` 461/29, `v0.8.0` 461/29, `v0.7.0` đóng băng 457. Sau 0.7.0: +`proc.spawn_with` (ST-950b) +4 hàm ST-975/VD-922, −`path.is_abs` (ST-1214) ⇒ 461). Gồm 27 module của `v0.6.0` (`std/fs`, `std/path`, `std/str`, `std/list`, `std/map`, `std/json`, `std/time`, `std/crypto` (CSPRNG Unix `/dev/urandom`; Windows `ring` qua feature `windows-csprng`; WASI `VS0604`), `std/net`, `std/http`, `std/sqlite`, `std/math`, `std/base64`, `std/env`, `std/io`, `std/rand`, `std/url`, `std/csv`, `std/regex`, `std/proc`, `std/hash`, `std/bytes`, `std/toml`, `std/args`, `std/log`, `std/ini`, `std/semver`) và hai module mới `std/bit`, `std/term`. `std/fs` có `read_raw`/`write_raw`, `read_lines_stream`, `remove_dir`/`remove_all`, `temp_dir`/`temp_file`, `copy_all`, `write_lines`; `std/proc` có `run`/`run_with`, `run_out`/`run_with_out` trả `ProcOut`, `spawn`, `spawn_with`, `pid`/`exit`; `std/bytes` có 12 hàm đọc/ghi endian `read/write_u16/32/64_le/be`; `std/sqlite` có `transaction`, `as_bool`, `row_map`; `std/time` có `monotonic_ns` |
 | Mã chẩn đoán (`agent/API-CODES.txt` ↔ `docs/SPEC.md` §7.2) | `API-CODES = 59` |
-| Mô hình lỗi stdlib (`v0.11.0`) | `461 = 181 Result[_, Error] + 64 Option/T? + 216 không kênh lỗi` (kiểm toán ST-1245); **56** hàm không `Result` + **6** hàm `Option` vẫn trap `VS0501`/`VS0507` ở tiền điều kiện/trần/tràn/`NaN`/callback sai kiểu theo tài liệu từng hàm; lỗi giữa luồng khi kéo `stream` vẫn trap tại điểm kéo |
+| Mô hình lỗi stdlib (`v0.12.0`) | `461 = 181 Result[_, Error] + 64 Option/T? + 216 không kênh lỗi` (kiểm toán ST-1245); **56** hàm không `Result` + **6** hàm `Option` vẫn trap `VS0501`/`VS0507` ở tiền điều kiện/trần/tràn/`NaN`/callback sai kiểu theo tài liệu từng hàm; lỗi giữa luồng khi kéo `stream` vẫn trap tại điểm kéo |
 | Chẩn đoán đa ngữ | `MsgId::Catalog(u16)` 625 mẫu 5 ngữ (`vi/en/ja/zh/ko`) cho Tier-1 + 59 mã `API-CODES` đủ 5 ngữ; `vi` mặc định nguyên văn |
 | Bytecode VBC1 (`agent/API-VBC1.txt`) | `VERSION = 2`, 55 thẻ (`0..54`), `TEN_THE`/`SO_THE = 55` |
 | ABI plugin (`crates/vis-plugin-abi`) | `VIS_PLUGIN_ABI_V2 = 2`, tương thích ngược `V1 = 1` |
@@ -106,7 +107,7 @@
   bản `v0.7.0` giữ toàn bộ các hàm đó và bổ sung 37 hàm liệt kê ở §1, kèm `assert_eq`/`assert_ne`/`assert_err`
   (diff cấu trúc), `bench fn` + lệnh `vis bench`, và CSPRNG Windows `ring` bật mặc định ở `vis-cli`.
 
-### 3.1 CLI (`v0.11.0`)
+### 3.1 CLI (`v0.12.0`)
 
 - `vis run`/`vis test`/`vis check`/`vis fmt`/`vis bench`/`vis doc` chạy không tham số trong dự án có
   `vis.toml` (kèm `-p <member>` cho `[workspace]`); `vis init`/`vis new` sinh `vis.toml`.
@@ -221,6 +222,15 @@ Chi tiết và cách xử lý: [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-le
 3. **Tài liệu web một nguồn** — nội dung guide là Markdown `docs/<lang>/guide/*.md` (dùng chung GitHub + web); server render động qua `lib/{content,markdown,ssr}.vis` và shell `static/templates/guide.html`; đã xoá 15 tệp HTML nội dung tĩnh trùng lặp, giữ HTML cho trang chủ/playground/mini-game/reference; manifest ngôn ngữ `i18n/languages.json`, fallback `vi` khi thiếu bản dịch; admin dashboard tự dùng múi giờ trình duyệt qua cookie `vis-tz` (fallback `ADMIN_TZ_OFFSET`).
 4. **Không đổi API/ABI/format** — giữ nguyên `API-STD 461/29`, `API-CODES 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V2 = 2`, `vis.lock` v4, `Value` 32B; không có `vis migrate`.
 
+### 4.5 Thay đổi hành vi đáng chú ý trong `v0.12.0` (so với `v0.11.0`)
+
+Chi tiết và cách xử lý: [`nang-cap-0.11-len-0.12.md`](vi/nang-cap-0.11-len-0.12.md).
+
+1. **Đường dẫn & stdlib** — thêm kiểu `path`, `path(x)`; `PathLike = str | path` cho `std/fs`/`std/path`/`sqlite.open`/`proc.*` (`cmd`/`cwd`/`csv.stream`/`json.decode_lines_stream`); method sugar `std/path.*` trên `path` (`p.basename()`, `p.join(...)`…); kiểu khác bị chối `VS0412`, không thêm/xoá hàm `std.*` (`461/29`).
+2. **An toàn & runtime** — vá TOCTOU đọc `fsio`; reset fuel VM an toàn theo từng request HTTP; tối ưu fast-path nối chuỗi/format và các điểm nóng benchmark có đo A/B (`docs/BENCHMARKS.md`).
+3. **Web & tra cứu** — website render toàn bộ `docs/` động 5 ngữ + fallback `vi`, canonical/hreflang/sitemap SSR, tìm kiếm tĩnh 5 ngữ (`/search`); `vis doc --std --search` AND, `vis doc --std --methods [--module]`, `vis doc <path> --search`; `vis explain --search` gồm mô tả dài `--long`; bộ lọc `vis test`/`vis bench`/`workspace/symbol` CI + AND.
+4. **LSP & REPL** — mở rộng hover/completion/signatureHelp/definition/documentLink/foldingRange/semanticTokens/range/codeAction/workspace symbol (module, item nhập, namespace/alias, biến thể enum, trường literal, `extern cmd`, tham số `--tên`/`...rest`); REPL `:doc` tra phiên, liệt kê `receiver.`/`Enum.`/`std.`, bí danh `std.<module>[.<fn>]`, Tab hoàn thành; không đổi API/ABI/format, không có `vis migrate`.
+
 ## 5. Không thuộc hợp đồng ổn định (có thể đổi trong `0.x`)
 
 - Chuỗi thông điệp chẩn đoán (chỉ mã `VSxxyy`/mức là hợp đồng).
@@ -241,5 +251,5 @@ Chi tiết và cách xử lý: [`nang-cap-0.10-len-0.11.md`](vi/nang-cap-0.10-le
 - Windows: `crypto.random_bytes/random_token/uuid_v4` dùng `ring::rand::SystemRandom` (feature
   `windows-csprng` bật mặc định ở `vis-cli`) từ `v0.7.0`; WASI runtime chưa được đo trên Windows trong
   bằng chứng 3-OS hiện hành.
-- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-18-v0.11.0-release.md` và báo cáo `R199` tại
-  `agent/reports/` (trước đó `R198`, `v0.10.0`/`R197`, `v0.9.0`/`R188`, `v0.7.0`/`v0.8.0`).
+- Runbook phát hành gần nhất: `agent/JOURNAL/2026-12-19-v0.12.0-release.md` và báo cáo `R202` tại
+  `agent/reports/` (trước đó `R201`/`R199`, `v0.11.0`, `v0.10.0`/`R197`, `v0.9.0`/`R188`, `v0.7.0`/`v0.8.0`).

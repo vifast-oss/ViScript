@@ -261,7 +261,7 @@ lặp lại.
 - **Trap runtime** (`VS05xx`): các điểm phát Tier-1 đã có mẫu 5 ngữ (`Trap::mau`/`trap_mau`, ST-1242; audit raw-string Tier-1 = 0). Chẩn đoán ngoài catalog hoặc thiếu tham số: ở ngôn ngữ khác `vi` in câu ngắn của mã theo ngôn ngữ (mất chi tiết), còn `vi` giữ nguyên câu gốc (fallback im lặng, `VD-858`);
   xem [`chan-doan-da-ngu.md`](chan-doan-da-ngu.md).
 
-## 12. Hạn chế công cụ/runtime đã biết (`v0.11.0` hiện hành)
+## 12. Hạn chế công cụ/runtime đã biết (`v0.12.0` hiện hành)
 
 - **REPL**: đột biến phát sinh bên trong biểu thức/lệnh trần (`inc()`, `for` cộng dồn) chỉ có
   giá trị trong lượt; gán **trực tiếp** ở cấp tệp và `let`/`var`/`fn` vẫn giữ; gán trong

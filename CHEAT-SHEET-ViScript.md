@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Cheat sheet — ViScript ↔ Python ↔ Rust ↔ TS/JS
 
-> **Tài liệu học nhanh cho ViScript `v0.11.0`** (bản công khai hiện hành `v0.11.0`, 2026-12-18; không thay thế đặc tả chuẩn tắc).
+> **Tài liệu học nhanh cho ViScript `v0.12.0`** (bản công khai hiện hành `v0.12.0`, 2026-12-19; không thay thế đặc tả chuẩn tắc).
 > Nguồn sự thật của ngôn ngữ: mã nguồn + `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md) và [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 >
 > **Doc-test tự động**: ✔ = đã kiểm chạy thật bởi [`crates/vis-cli/tests/cli_it/cheatsheet.rs`](crates/vis-cli/tests/cli_it/cheatsheet.rs) (module trong aggregator `cli_it`, **11 ca** tại `test/cheatsheet/*.vis`).
@@ -231,7 +231,7 @@ var while with`
 
 `derives` sinh sẵn: `Eq`, `Show`, `Json` — không cần viết tay (Ord/Hash/Default chưa có).
 
-## 9. Thư viện chuẩn — 461 hàm / 29 module (bản `v0.11.0`: API giữ nguyên `461/29` so với `v0.8.0`; delta so với `v0.7.0` gồm `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`/`base64.decode_bytes`; bỏ `path.is_abs`, dùng `path.is_absolute`; bản `v0.7.0`: 457; bản `v0.4.0`: 318)
+## 9. Thư viện chuẩn — 461 hàm / 29 module (bản `v0.12.0`: API giữ nguyên `461/29` so với `v0.8.0`; delta so với `v0.7.0` gồm `proc.spawn_with`, `bytes.get`, `list.get_or`, `base64.encode_bytes`/`base64.decode_bytes`; bỏ `path.is_abs`, dùng `path.is_absolute`; bản `v0.7.0`: 457; bản `v0.4.0`: 318)
 
 Gọi dạng **module.chấm_hàm**, sau khi `use std/<module>`:
 
@@ -329,7 +329,7 @@ Method trên giá trị (không cần `use`):
 10. **`print` nhận nhiều đối số**, cách nhau 1 dấu cách — giống Python; `print()` in dòng trống.
 11. **Thụt lề**: đơn vị thụt lề do **cấp đầu tiên trong tệp** quyết định; trộn 2 và 4 dấu cách là lỗi; tab báo `VS0107` (vẫn lex tiếp để `vis fmt` sửa).
 
-## 13. Phụ lục — kiểm chứng & lưu ý thực tế (`v0.11.0`)
+## 13. Phụ lục — kiểm chứng & lưu ý thực tế (`v0.12.0`)
 
 - **Doc-test tự động**: `cargo test -p vis-cli --test cli_it cheatsheet` chạy **11 ca** `test/cheatsheet/*.vis`
   (mỗi ca = một chương trình hoàn chỉnh ghép từ ô ✔; so **stdout** nếu tệp có dòng `# kỳ vọng:`).
@@ -346,7 +346,7 @@ Method trên giá trị (không cần `use`):
   - Các mục chỉ mới ở mức thiết kế (`ref[T]`/`weak[T]`, `Future[T]`/`Iterator[T]`, `datetime`/`instant`) xem [`docs/SPEC.md` §12](docs/SPEC.md#12-phần-chưa-đặc-tả-đầy-đủ--chỉ-có-thiết-kế).
 - **Nguồn đọc thêm**: [`docs/han-che-ngon-ngu.md`](docs/vi/han-che-ngon-ngu.md) (hạn chế + workaround), `test/sem/**`, [`docs/SPEC-lex.md`](docs/SPEC-lex.md), [`docs/SPEC.md`](docs/SPEC.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), và mục "Mức hiện thực hiện hành" cuối [`docs/ViScript-thiet-ke.md`](docs/ViScript-thiet-ke.md).
 
-## Tính năng cốt lõi trong `v0.11.0`
+## Tính năng cốt lõi trong `v0.12.0`
 
 - **CLI**: `vis run`/`vis test` mặc định **VM (+cache)**; `--interp` là engine tham chiếu/debug;
   `vis run -e`, tự định tuyến `vis <tệp.vis>`, shebang `#!...` dòng 1.

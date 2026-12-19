@@ -14,7 +14,7 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 | 1 | [Getting started](guide/getting-started.md) | Installation, first program, CLI exit codes and limitations. |
 | 2 | [Syntax tour](tour.md) | Core language concepts: types, `Option`/`Result`, `enum`/`match`, traits, concurrency. |
 | 3 | [CLI reference](cli.md) | Command surface, common flags, exit codes. |
-| 4 | [Standard library overview](stdlib-overview.md) | Standard library module map (`461` functions / `29` modules, `v0.11.0`). |
+| 4 | [Standard library overview](stdlib-overview.md) | Standard library module map (`461` functions / `29` modules, `v0.12.0`). |
 | 5 | [Web guide tour](guide/tour.md) | 23 runnable lessons (shared web page source). |
 | 6 | [Common errors](guide/common-errors.md) | Exit codes and frequent fixes (shared web page source). |
 
@@ -27,6 +27,6 @@ This is the English mirror of the ViScript documentation. Vietnamese is the cano
 
 ## Notes
 
-- Current documented release: `v0.11.0` (2026-12-18; Vietnamese-first documentation, web architecture cleanup; `API-STD = 461/29` unchanged). See [`../vi/nang-cap-0.10-len-0.11.md`](../vi/nang-cap-0.10-len-0.11.md).
+- Current documented release: `v0.12.0` (2026-12-19; full docs web + 5-language search, `path`/`PathLike`, LSP/REPL extensions; `API-STD = 461/29` unchanged). See [`../vi/nang-cap-0.11-len-0.12.md`](../vi/nang-cap-0.11-len-0.12.md).
 - The [browser playground](https://viscript.vifast.org/en/playground) runs ViScript via WebAssembly without local installation.
 - Japanese, Chinese, and Korean mirrors live in `../ja/`, `../zh/`, and `../ko/`.

@@ -14,7 +14,7 @@
 | 1 | [시작하기](guide/getting-started.md) | 설치, 첫 프로그램 실행, CLI 종료 코드 규약. |
 | 2 | [문법 투어](tour.md) | 타입, `Option`/`Result`, `enum`/`match`, trait, 동시성 등 핵심 개념. |
 | 3 | [CLI 참조](cli.md) | 명령 체계와 주요 플래그. |
-| 4 | [표준 라이브러리 개요](stdlib-overview.md) | 표준 라이브러리 모듈 지도 (`v0.11.0`, 461개 함수 / 29개 모듈). |
+| 4 | [표준 라이브러리 개요](stdlib-overview.md) | 표준 라이브러리 모듈 지도 (`v0.12.0`, 461개 함수 / 29개 모듈). |
 | 5 | [웹 투어](guide/tour.md) | 즉시 실행되는 23개 레슨(웹 페이지와 공용 원고). |
 | 6 | [자주 하는 오류](guide/common-errors.md) | 종료 코드와 빈번한 오류(웹 페이지와 공용 원고). |
 
@@ -26,6 +26,6 @@
 
 ## 참고
 
-- 현재 문서화 기준 릴리스: `v0.11.0` (2026-12-18; 베트남어를 정본으로 문서 정리·웹 아키텍처 최적화·중복 제거, `API-STD = 461/29` 유지). 한국어판은 `docs/ko/`, 영어판은 `docs/en/`, 베트남어 정본은 `docs/README.md`에 있습니다. 자세한 내용은 [`../vi/nang-cap-0.10-len-0.11.md`](../vi/nang-cap-0.10-len-0.11.md)를 참조하십시오.
+- 현재 문서화 기준 릴리스: `v0.12.0` (2026-12-19; 전체 docs 웹 렌더링·5개 언어 검색, `path`/`PathLike`, LSP/REPL 확장, `API-STD = 461/29` 유지). 한국어판은 `docs/ko/`, 영어판은 `docs/en/`, 베트남어 정본은 `docs/README.md`에 있습니다. 자세한 내용은 [`../vi/nang-cap-0.11-len-0.12.md`](../vi/nang-cap-0.11-len-0.12.md)를 참조하십시오.
 - [브라우저 Playground](https://viscript.vifast.org/ko/playground)에서 로컬 설치 없이 ViScript를 WebAssembly로 실행할 수 있습니다.
 - 전체 문서 목록(베트남어 정본)은 [`../README.md`](../README.md)를 참조하십시오.

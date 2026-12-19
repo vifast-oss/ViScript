@@ -3,7 +3,7 @@
 
 ## Mục tiêu
 
-Tài liệu này trình bày cách biểu diễn, đọc, ghép và kiểm tra dữ liệu cấu hình trong chương trình ViScript phiên bản 0.11.0. Trọng tâm là các thao tác trên cấu hình trong bộ nhớ bằng mô-đun thư viện chuẩn, cùng các quy ước cần tuân thủ để kết quả xử lý có thể dự đoán được.
+Tài liệu này trình bày cách biểu diễn, đọc, ghép và kiểm tra dữ liệu cấu hình trong chương trình ViScript phiên bản 0.12.0. Trọng tâm là các thao tác trên cấu hình trong bộ nhớ bằng mô-đun thư viện chuẩn, cùng các quy ước cần tuân thủ để kết quả xử lý có thể dự đoán được.
 
 ## Phạm vi
 
