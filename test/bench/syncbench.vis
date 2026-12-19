@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-1428 (0.15-4A) — syncbench: 2000 vòng mutex_with (atomic add bên trong) + 2000 vòng semaphore_with.
+# Kỳ vọng: 4000. Chạy: `vis run --time --no-cache [--interp] test/bench/syncbench.vis`.
+use std/sync
+
+fn main():
+    let a = sync.atomic_int_new(0)
+    let m = sync.mutex_new()
+    let f = fn() -> Result[int, Error]:
+        let _ = sync.atomic_int_add(a, 1)
+        Ok(0)
+    var i = 0
+    while i < 2000:
+        let _ = sync.mutex_with(m, f)
+        i += 1
+    let s: Semaphore = match sync.semaphore_new(2):
+        Ok(v): v
+        Err(e): panic(e.message)
+    let g = fn() -> Result[int, Error]: Ok(1)
+    var j = 0
+    while j < 2000:
+        let _ = sync.semaphore_with(s, 0, g)
+        j += 1
+    print(sync.atomic_int_load(a) + j)

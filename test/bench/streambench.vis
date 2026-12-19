@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-1428 (0.15-4A) — streambench: 100 vòng pipeline stream lười map/filter/fold trên range 1..=2000.
+# Kỳ vọng: 4743200. Chạy: `vis run --time --no-cache [--interp] test/bench/streambench.vis`.
+fn main():
+    var tong = 0
+    for _ in 0..100:
+        tong += stream(1..=2000).map(x => (x * 7) % 97).filter(x => x % 2 == 1).fold(0, (a, x) => a + x)
+    print(tong)

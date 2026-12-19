@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-1428 (0.15-4A) — refbench: 20000 vòng tạo ref, set/get, weak.is_alive.
+# Kỳ vọng: 200030000. Chạy: `vis run --time --no-cache [--interp] test/bench/refbench.vis`.
+fn main():
+    var tong = 0
+    var i = 0
+    while i < 20000:
+        let r = ref(i)
+        r.set(i + 1)
+        let w = r.weak()
+        if w.is_alive():
+            tong += 1
+        tong += r.get()
+        i += 1
+    print(tong)
