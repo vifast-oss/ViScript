@@ -271,7 +271,7 @@ fn chan_doan_kieu_va_phuong_thuc_ref_weak() {
     tu_choi_static(
         "weak-thieu-tham-so-kieu",
         "fn main():\n    let w: weak = 1\n",
-        "VS0303",
+        "VS0401",
         "1 tham số kiểu",
     );
     let (c, out, err) = check_src(
@@ -281,8 +281,8 @@ fn chan_doan_kieu_va_phuong_thuc_ref_weak() {
     let all = format!("{out}{err}");
     assert_ne!(c, 0);
     assert!(
-        !all.contains("chưa hỗ trợ"),
-        "không được nói `weak` chưa hỗ trợ: {all}"
+        !all.contains("VS0303") && !all.contains("chưa hỗ trợ"),
+        "không được báo VS0303/chưa hỗ trợ cho `weak`: {all}"
     );
     tu_choi_static(
         "method-la",

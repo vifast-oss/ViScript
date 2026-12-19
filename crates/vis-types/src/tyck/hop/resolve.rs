@@ -95,6 +95,31 @@ impl<'a> Checker<'a> {
             return self.resolve_cap(args, span);
         }
         let resolved: Vec<Type> = args.iter().map(|a| self.resolve_ann(a, span)).collect();
+        // **ST-1369**: `ref[T]`/`weak[T]` là kiểu tham chiếu thật; sai số tham số kiểu báo
+        // `VS0401` nêu rõ số lượng (không rơi `VS0303` "kiểu không tồn tại/chưa hỗ trợ").
+        if matches!(name, "ref" | "Ref" | "weak" | "Weak") && resolved.len() != 1 {
+            let ten = if name.eq_ignore_ascii_case("ref") {
+                "ref"
+            } else {
+                "weak"
+            };
+            let msg = format!(
+                "kiểu `{name}` cần đúng 1 tham số kiểu — dùng `{ten}[T]` (nhận {} tham số)",
+                resolved.len()
+            );
+            self.diag_msg(
+                crate::tyck::ARG_COUNT,
+                msg,
+                span,
+                vis_diag::MsgId::Arity,
+                vec![
+                    name.to_string(),
+                    "1".to_string(),
+                    resolved.len().to_string(),
+                ],
+            );
+            return Type::Error;
+        }
         // **VD-222** — Json=EnumId(0)·Error/AnyError/Span tra theo tên (ST-410d: .vish có prelude).
         if args.is_empty() {
             match name {
