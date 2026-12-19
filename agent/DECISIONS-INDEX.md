@@ -3,7 +3,7 @@
 
 > **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1028`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **1023** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **1024** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1037,3 +1037,4 @@
 | VD-1032 | Hook tín hiệu OS (`SIGINT`/`SIGTERM`/Ctrl-C) cho `http.serve` drain — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 13993 |
 | VD-1033 | Audit `cap[Net]` fail-closed toàn module (test + tài liệu bảo mật) — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 14000 |
 | VD-1034 | Huỷ hợp tác tại safe point 1024 bước khi có tín hiệu dừng mềm — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 14006 |
+| VD-1035 | Stress 100 plugin ác ý (vòng lặp vô hạn + phình bộ nhớ) — Agent 0/2 theo `VD-1014`, 2026-12-20 | đã chốt | 14013 |

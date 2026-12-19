@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1034` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 594/35 module · `1836` QUEUE (cuối `ST-1438`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1035` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 594/35 module · `1837` QUEUE (cuối `ST-1439`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -66,5 +66,6 @@
 | `0.15-2C` signal hook | DONE `ST-1436` — hook `SIGINT`/`SIGTERM`/Ctrl-C native (`tokio/signal`, ADR-043): có `http.serve` ⇒ tín hiệu đầu drain mềm rồi thoát `0`, tín hiệu hai thoát ngay `130`/`143`; không HTTP ⇒ `130`/`143`; `vis-core::signal` + `vis-host-native::signal` | `vis-core/src/signal.rs`; `vis-host-native/src/signal.rs`; `vis-runtime/stdlib/http_server.rs`; `net_pkg_it/http_signal.rs` |
 | `0.15-1D` cap[Net] audit | DONE `ST-1437` — audit fail-closed toàn lối mạng (http.get/resp/request/head/serve/sse, net connect/listen/udp/resolve, async); cap hẹp chặn host/đích khác + đối chứng dương; test 2/2 (14+4 ca) interp≡VM | `vis-cli/tests/net_pkg_it/cap_net_audit.rs`; `docs/vi/xu-ly-bao-mat.md` |
 | `0.15-2C` signal cancellation | DONE `ST-1438` — `worker_tick` trap `t0558` tại safe point 1024 bước khi cờ tín hiệu bật; VM fast-loop rời biên 1024 + `exec_raw` kiểm cờ; handler lặp dài bị huỷ → 500 rồi drain < 2 s | `vis-runtime/src/worker/orchestrate.rs`; `vis-vm/src/vm/{exec.rs,fast_exec/than.rs}`; `http_signal.rs` |
+| `0.15-1E` plugin stress | DONE `ST-1439` — stress 100 plugin ác ý (80 loop timeout 25 ms + 20 phình 128 MiB vượt 32 MiB): mọi lượt `VS0501`, plugin lành chạy tiếp, fd Linux `4→4`, 3,21 s | `vis-plugin-host/tests/plugin_it/vs3_plugin.rs`; `docs/vi/xu-ly-bao-mat.md` |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
