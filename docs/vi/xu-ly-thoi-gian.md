@@ -249,7 +249,7 @@ phút).
 **Provider tzdb**: ưu tiên `/usr/share/zoneinfo`, override bằng `VIS_TZDIR` rồi `TZDIR` (phải tuyệt đối),
 TZif v1–v4, cache 32 mục/thread. Riêng từ `v0.14.0`, target **native** có **fallback nhúng 33 múi giờ
 IANA phổ biến** khi provider hệ thống lỗi/thiếu (Windows, máy tối giản); WASM **không** nhúng bảng tzdb
-(giữ ngân sách gzip ≤ 2 MiB) — dùng UTC/offset cố định/`VIS_TZDIR`, thiếu tzdb trả `Err`. `time.zone(name)`
+(ngân sách gzip 1,90 MiB; `ST-1403` hiện ~1,34 MiB) — dùng UTC/offset cố định/`VIS_TZDIR`, thiếu tzdb trả `Err`. `time.zone(name)`
 kiểm tên IANA ngay khi parse (lỗi nếu không tra được tzdb).
 
 ```python

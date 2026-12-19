@@ -1567,7 +1567,9 @@ Crate `vis-plugin-abi` + `vis-plugin-macros` cung cấp ABI Rust **ổn định*
 Xem §6.4. Tóm tắt: Linux x86_64 Tier 1 + Landlock (`crates/vis-host-linux`); Windows x86_64 Tier 1
 (path-only `FsGuard`); macOS arm64 Tier 1 (không Landlock); WASI preopen (runtime có phạm vi,
 `vis-wasm-sem` 390/390 với stack 12 MiB + Node 4096 KiB, `vis-wasm-conformance` 404×2);
-`wasm32-unknown-unknown` chỉ `cargo check`.
+`wasm32-unknown-unknown` chỉ `cargo check`. Artifact web (`vis-host-wasm`) build release với
+`opt-level="z"` + `lto="fat"` + `codegen-units=1` (`ST-1403`): gzip-9 **1.335.798 B** (từ 2.055.526 B,
+−35,0%), cổng `vis-web-build` cảnh báo > 1,80 MiB và lỗi > 1,90 MiB.
 
 ### 11.2 Bộ kiểm trong repo
 
