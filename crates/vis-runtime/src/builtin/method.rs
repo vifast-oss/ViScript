@@ -532,6 +532,11 @@ fn nguyen_nhan(v: &Value) -> String {
     v.show()
 }
 
+/// **ST-1411** — `true` nếu `v` là bản ghi dựng sẵn `Error` (để `.context` giữ chuỗi `source`).
+fn la_ban_ghi_error(v: &Value) -> bool {
+    matches!(v, Value::Record(r) if r.name == "Error")
+}
+
 fn str_method(
     host: &mut dyn Host,
     s: String,

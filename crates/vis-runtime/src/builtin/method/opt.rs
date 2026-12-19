@@ -289,10 +289,21 @@ pub(super) fn result_method(
             match payload {
                 Some(v) if oker => Ok(Value::ok(v)),
                 Some(x) => {
+                    // **ST-1411**: giữ nguyên nhân dạng `Error` trong trường `source` (chuỗi
+                    // ngữ cảnh lồng nhau truy được); `message` vẫn gộp `msg: gốc` như cũ.
                     let goc = nguyen_nhan(&x);
-                    Ok(Value::err(Value::ban_ghi_error(
-                        format!("{msg}: {goc}"),
-                        None,
+                    let source = if la_ban_ghi_error(&x) {
+                        Value::some(x.clone())
+                    } else {
+                        Value::none()
+                    };
+                    Ok(Value::err(Value::record(
+                        "Error",
+                        vec![
+                            ("message".to_string(), Value::Str(format!("{msg}: {goc}"))),
+                            ("source".to_string(), source),
+                            ("span".to_string(), Value::none()),
+                        ],
                     )))
                 }
                 None => Ok(Value::err(Value::ban_ghi_error(msg, None))),

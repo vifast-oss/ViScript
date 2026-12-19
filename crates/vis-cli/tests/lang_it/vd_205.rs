@@ -975,3 +975,46 @@ fn loi_method_loi_nguyen_van_s2_3a() {
     assert_eq!(a, b, "sort: interp ≠ vm");
     assert_eq!(a.0, 0, "sort sugar phải chạy: {a:?}");
 }
+
+/// **ST-1411** — `Result.context` giữ nguyên nhân `Error` trong `.source` (không chỉ gộp vào
+/// `message`): chuỗi lồng nhau truy được `source.source.message`; `source=None` khi lỗi là `str`.
+#[test]
+fn st1411_context_giu_chuoi_source_error() {
+    let src = r#"fn main() -> ():
+    let goc: Error = Error(message: "goc", source: None, span: None)
+    let r: Result[int, Error] = Err(goc)
+    match r.context("tang1"):
+        Ok(_): print("ok")
+        Err(e1):
+            print(e1.message)
+            match e1.source:
+                Some(s): print("src=" + s.message)
+                None: print("src=none")
+            let r2: Result[int, Error] = Err(e1)
+            match r2.context("tang2"):
+                Ok(_): print("ok2")
+                Err(e2):
+                    print(e2.message)
+                    match e2.source:
+                        Some(s1):
+                            match s1.source:
+                                Some(s2): print("goc=" + s2.message)
+                                None: print("goc=none")
+                        None: print("src2=none")
+    let rs: Result[int, str] = Err("hong")
+    match rs.context("ctx"):
+        Ok(_): print("ok3")
+        Err(es):
+            print(es.message)
+            match es.source:
+                Some(_): print("src=some")
+                None: print("src-none")
+"#;
+    let [a, b] = chay_ca_hai("st1411-context", src);
+    let muon = "tang1: goc\nsrc=goc\ntang2: tang1: goc\ngoc=goc\nctx: hong\nsrc-none\n";
+    assert_eq!(a.0, 0, "interp: {}", a.2);
+    assert_eq!(a.1, muon, "interp stdout");
+    assert_eq!(b.0, 0, "vm: {}", b.2);
+    assert_eq!(b.1, muon, "vm stdout");
+    assert_eq!(a.1, b.1, "parity");
+}
