@@ -116,7 +116,12 @@ impl UdpKho {
         } else {
             Some(Instant::now() + Duration::from_millis(timeout_ms))
         };
-        let mut buf = vec![0u8; toi_da];
+        // **ST-1379/Windows**: cấp buffer đủ chứa datagram UDP tối đa (65 535 B) rồi cắt
+        // theo `toi_da`, thay vì cấp đúng `toi_da`. Trên Winsock, `recv_from` với buffer nhỏ
+        // hơn datagram trả WSAEMSGSIZE (10040) thay vì trả phần đầu như POSIX; đọc đủ rồi
+        // tự cắt giữ cùng ngữ nghĩa "phần dư bị bỏ" trên mọi nền tảng.
+        const UDP_BUF_TOI_DA: usize = 65_535;
+        let mut buf = vec![0u8; UDP_BUF_TOI_DA];
         loop {
             if let Some(h) = han {
                 let Some(con) = h
@@ -135,7 +140,7 @@ impl UdpKho {
             }
             match s.recv_from(&mut buf) {
                 Ok((n, from)) => {
-                    buf.truncate(n);
+                    buf.truncate(n.min(toi_da));
                     return Ok((buf, from.to_string()));
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
