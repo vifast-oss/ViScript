@@ -167,7 +167,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-47` (`VD-996`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1357` LSP `signatureHelp` hàm dựng biến thể enum có trường DONE (`2aae5e8a1`); test `lsp_signature_help_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `9226e561b`: `gate --fast` PASS, `vis-diff 100k lech=0` (84.6s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `b0012ca05`; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-48` (`VD-997`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1358` LSP hover biến thể enum có trường hiện chữ ký đầy đủ DONE; test `lsp_hover_bien_the_enum_co_truong` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-48` (`VD-997`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1358` LSP hover biến thể enum có trường hiện chữ ký đầy đủ DONE (`bd8d3afae`); test `lsp_hover_bien_the_enum_co_truong` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `70e61af17`: `gate --fast` PASS, `vis-diff 100k lech=0` (84.8s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `b0012ca05`; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 
