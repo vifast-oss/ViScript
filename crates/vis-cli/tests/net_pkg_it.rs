@@ -8,6 +8,8 @@
 mod http;
 #[path = "net_pkg_it/http_server.rs"]
 mod http_server;
+#[path = "net_pkg_it/http_shutdown.rs"]
+mod http_shutdown;
 #[path = "net_pkg_it/http_sse.rs"]
 mod http_sse;
 #[path = "net_pkg_it/http_v2.rs"]

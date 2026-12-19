@@ -255,6 +255,8 @@ Chạy chương trình rồi gọi `curl -i http://127.0.0.1:8080/health`. Ví d
 
 Máy chủ áp dụng các trần theo cơ chế fail-closed:
 
+- **Graceful drain (`ST-1434`)**: handler trả header nội bộ `X-Vis-Shutdown: 1` (giá trị đúng `"1"`; mọi giá trị `X-Vis-Shutdown` khác cũng bị bỏ khỏi đáp) ⇒ `http.serve` **ngừng accept kết nối mới**, đóng ngay kết nối keep-alive nhàn rỗi (không chờ idle 20 s), để các request đang xử lý/ghi hoàn tất, ép `Connection: close` cho đáp còn lại rồi trả `Ok(())`; quá hạn drain **5 s** thì đóng cưỡng bức phần còn lại và trả `Ok(())`. Header `X-Vis-Shutdown` bị strip khỏi đáp client. `http.serve_once` không bị ảnh hưởng (vốn đã đóng sau đúng một kết nối). Đây là drain theo yêu cầu handler; tín hiệu OS (`SIGTERM`) vẫn là hạng mục riêng.
+
 - dòng yêu cầu + header tối đa **64 KiB** (quá trần trả 431);
 - thân yêu cầu tối đa **8 MiB** (quá trần trả 413);
 - có đồng thời `Content-Length` và `Transfer-Encoding` ⇒ 400;

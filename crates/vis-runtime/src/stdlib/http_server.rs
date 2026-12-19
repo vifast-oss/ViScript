@@ -4,6 +4,9 @@
 //! `http.resp_bytes` gửi thân nhị phân trực tiếp, bỏ base64.
 //! **ST-1433 (0.15-3A/VD-1029)** — `http.sse(stream[str])`: đáp `text/event-stream` dạng chunked,
 //! kéo lười từng sự kiện (`data: …\n\n`) và ghi dần; kết thúc stream ⇒ chunk `0` rồi đóng kết nối.
+//! **ST-1434 (0.15-3A/VD-1030)** — graceful drain: handler đặt header `X-Vis-Shutdown: 1` (bị bỏ
+//! khỏi đáp) ⇒ ngừng accept, đóng kết nối nhàn rỗi, để request đang xử lý/ghi hoàn tất tối đa
+//! `HAN_DRAIN` rồi trả `Ok(())` (`http.serve`).
 //!
 //! Vòng lặp: accept không chờ (`NetHost::thu_accept`) + mỗi kết nối một lát đọc/ghi
 //! (`thu_doc`/`thu_ghi`) theo máy trạng thái `DocDau -> DocThan -> GhiDap`. Handler vẫn gọi
@@ -42,6 +45,8 @@ const MAX_REQ_CONN: usize = vis_core::limits::HTTP_MAX_REQ_CONN;
 const MAX_CONN: usize = vis_core::limits::HTTP_MAX_CONN;
 /// Nhịp nghỉ khi một turn không có tiến triển (chống quay nóng).
 const NHIP_IDLE: Duration = Duration::from_millis(1);
+/// **ST-1434** — hạn drain tối đa sau khi handler yêu cầu dừng (`X-Vis-Shutdown: 1`).
+const HAN_DRAIN: Duration = Duration::from_secs(5);
 /// Lát đọc tối đa mỗi lần.
 const LAT_DOC: usize = 8 * 1024;
 
@@ -243,6 +248,10 @@ struct BoiCanh<'a> {
     handler: &'a Value,
     mot: bool,
     span: Span,
+    /// **ST-1434** — handler đã yêu cầu graceful shutdown (`X-Vis-Shutdown: 1`).
+    dung: std::cell::Cell<bool>,
+    /// Hạn drain tuyệt đối; `None` khi chưa yêu cầu dừng.
+    han_drain: std::cell::Cell<Option<Instant>>,
 }
 
 fn vong(
@@ -252,13 +261,20 @@ fn vong(
     mot: bool,
     span: Span,
 ) -> Result<(), String> {
-    let cx = BoiCanh { handler, mot, span };
+    let cx = BoiCanh {
+        handler,
+        mot,
+        span,
+        dung: std::cell::Cell::new(false),
+        han_drain: std::cell::Cell::new(None),
+    };
     let mut conns: Vec<Conn> = Vec::new();
     let mut da_nhan = 0usize;
     loop {
         let mut tien_tri = false;
         // 1) Accept không chờ, tới trần MAX_CONN (serve_once chỉ nhận đúng một).
-        if !mot || da_nhan == 0 {
+        //    **ST-1434**: đã yêu cầu dừng ⇒ không nhận kết nối mới, chỉ drain kết nối hiện có.
+        if !cx.dung.get() && (!mot || da_nhan == 0) {
             while conns.len() < MAX_CONN {
                 match host
                     .net()
@@ -321,6 +337,21 @@ fn vong(
         if mot && da_nhan >= 1 && conns.is_empty() {
             return Ok(());
         }
+        // 3b) **ST-1434** — graceful drain: xong khi mọi kết nối đang phục vụ đóng; quá hạn
+        //     `HAN_DRAIN` thì đóng cưỡng bức phần còn lại rồi trả Ok (không treo vô hạn).
+        if cx.dung.get() {
+            if conns.is_empty() {
+                return Ok(());
+            }
+            if cx.han_drain.get().is_some_and(|han| Instant::now() >= han) {
+                for c in &conns {
+                    if let Some(net) = host.net() {
+                        let _ = net.close(&c.tay);
+                    }
+                }
+                return Ok(());
+            }
+        }
         // 4) Không accept/đọc/ghi/handler nào xong ⇒ nghỉ 1 ms (không quay nóng).
         if !tien_tri {
             std::thread::sleep(NHIP_IDLE);
@@ -333,6 +364,11 @@ fn xu_ly_lat(host: &mut dyn Host, tay: &str, tt: TrangThai, cx: &BoiCanh<'_>) ->
     let now = Instant::now();
     match tt {
         TrangThai::DocDau { mut buf, han, dem } => {
+            // **ST-1434**: đang drain mà kết nối nhàn rỗi (không có byte chờ) ⇒ đóng ngay, không
+            // giữ tới hạn idle 20 s.
+            if cx.dung.get() && buf.is_empty() {
+                return None;
+            }
             if now >= han {
                 return if buf.is_empty() {
                     None
@@ -590,7 +626,7 @@ fn goi_handler(
     // tích lũy qua các request); ngân sách ngữ nghĩa vẫn theo phiên như cũ.
     host.reset_request_fuel();
     let kq = host.call(cx.handler, vec![theo_map(&req)], cx.span);
-    let (status, headers, body) = match kq {
+    let (status, mut headers, body) = match kq {
         Ok(v) => doc_dap(&v),
         Err(_) => {
             if let Some(io) = host.io() {
@@ -606,6 +642,30 @@ fn goi_handler(
             )
         }
     };
+    // **ST-1434** — header nội bộ `X-Vis-Shutdown: 1` yêu cầu drain rồi dừng `http.serve`; luôn
+    // bị bỏ khỏi đáp (không rò chi tiết điều khiển ra client). Khi đang drain, mọi đáp đều đóng
+    // kết nối sau khi ghi xong để vòng lặp thoát sạch.
+    let mut yeu_cau_dung = false;
+    headers.retain(|(k, v)| {
+        if k.eq_ignore_ascii_case("x-vis-shutdown") {
+            if v.trim() == "1" {
+                yeu_cau_dung = true;
+            }
+            false
+        } else {
+            true
+        }
+    });
+    if yeu_cau_dung {
+        cx.dung.set(true);
+        if cx.han_drain.get().is_none() {
+            cx.han_drain.set(Some(Instant::now() + HAN_DRAIN));
+        }
+        giu = false;
+    }
+    if cx.dung.get() {
+        giu = false;
+    }
     // **ST-972** (review): 1xx (101/103…) không bao giờ được tái dùng kết nối.
     if (100..=199).contains(&status) {
         giu = false;
