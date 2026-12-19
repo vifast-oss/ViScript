@@ -13902,3 +13902,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-2B`; ADR-042.
 - **Quyết định**: thêm module `std/sync` 14 hàm (12 atomic + `mutex_new`/`mutex_with`) vào `API-STD` 579/35 (`249 Result + 64 Option + 266 không kênh`), thêm `Value::Sync(Arc<SyncHandle>)` (Value 32B) + `SendValue::Sync`, `Mutex` RAII non-poisoning, tái nhập `Err`, `Pending` trap; giữ `API-CODES = 59`, `VBC1 = 2`, `vis.lock` v4, 0 `unsafe`, 0 dep mới. Non-goal MVP: `RwLock`/`Once`/`WaitGroup`/`Semaphore`/`Mutex[T]`/`try_with`.
 - **Kiểm chứng**: `stdlib_it/sync.rs` 2/2 PASS (atomic/mutex parity interp≡VM, chẩn đoán tĩnh), `vis-core sync::` 3/3 PASS, `stdid_tests` 5/5, `api_std_khop_code` PASS, docs/reference 5 ngữ + state check; gate/vis-diff ghi journal.
+
+### VD-1018 — Bổ sung `std/sync` `RwLock`/`Once` closure-scoped; `API-STD = 584/35` — Agent 0/2 theo `VD-1014`, 2026-12-19
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-2B`; ADR-042 (cập nhật `ST-1420`).
+- **Quyết định**: thêm 5 hàm vào `std/sync`: `rwlock_new`/`rwlock_read`/`rwlock_write` (RwLock non-poison, RAII, tái nhập cùng thread ⇒ `Err`) và `once_new`/`once_with` (`Once` chạy một lần; lỗi/trap reset Idle, `Result[bool, Error]`); `API-STD` 584/35 (`252 Result + 64 Option + 268 không kênh`), giữ `API-CODES=59`, `VBC1=2`, `Value` 32B, 0 `unsafe`. Non-goal: `WaitGroup`/`Semaphore`/`Mutex[T]`/`try_with`.
+- **Kiểm chứng**: `vis-core sync::` 6/6 PASS; `stdlib_it/sync.rs` 4/4 PASS (`sync_rwlock_va_once_parity` interp≡VM); `api_std_khop_code`/`types_it`/`stdid_tests`; docs/web 5 ngữ + state check; gate/vis-diff ghi journal.
