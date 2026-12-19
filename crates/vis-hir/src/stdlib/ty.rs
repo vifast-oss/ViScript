@@ -159,6 +159,8 @@ pub enum Ty {
     AtomicInt,
     AtomicBool,
     Mutex,
+    RwLock,
+    Once,
     /// **VD-267** — `never`: kiểu của biểu thức **không bao giờ cho giá trị** (`panic(…)`).
     /// Chỉ dùng cho chữ ký builtin trần ([`crate::stdlib::BUILTIN_FUNCS`]); `std.*` chưa có hàm nào
     /// trả `never`.
@@ -348,6 +350,14 @@ impl Ty {
                 name: "Mutex".into(),
                 args: Vec::new(),
             },
+            Ty::RwLock => Type::TypeRef {
+                name: "RwLock".into(),
+                args: Vec::new(),
+            },
+            Ty::Once => Type::TypeRef {
+                name: "Once".into(),
+                args: Vec::new(),
+            },
             // **VD-267** — `panic(…)` phân kỳ: kiểu `never` (khớp mọi kiểu đích ở `coerce`).
             Ty::Never => Type::Never,
             // **VD-270 (strfind)** — `int?` là `Option[int]` thật (không phải `{error}`).
@@ -521,6 +531,8 @@ impl Ty {
             Ty::AtomicInt => "AtomicInt",
             Ty::AtomicBool => "AtomicBool",
             Ty::Mutex => "Mutex",
+            Ty::RwLock => "RwLock",
+            Ty::Once => "Once",
             // **VD-267**
             Ty::Never => "never",
             // **VD-270 (strfind)**
@@ -649,6 +661,8 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::AtomicInt => "AtomicInt".to_string(),
         Ty::AtomicBool => "AtomicBool".to_string(),
         Ty::Mutex => "Mutex".to_string(),
+        Ty::RwLock => "RwLock".to_string(),
+        Ty::Once => "Once".to_string(),
         Ty::Never => "never".to_string(),
         Ty::OptInt => "int?".to_string(),
         Ty::ResultListIntErr => "Result[list[int], Error]".to_string(),

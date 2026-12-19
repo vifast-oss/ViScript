@@ -482,6 +482,11 @@ sync.atomic_int_sub	(AtomicInt, int) -> int
 sync.atomic_int_swap	(AtomicInt, int) -> int
 sync.mutex_new	() -> Mutex
 sync.mutex_with	(Mutex, fn() -> Result[T, Error]) -> Result[T, Error]
+sync.once_new	() -> Once
+sync.once_with	(Once, fn() -> Result[T, Error]) -> Result[bool, Error]
+sync.rwlock_new	() -> RwLock
+sync.rwlock_read	(RwLock, fn() -> Result[T, Error]) -> Result[T, Error]
+sync.rwlock_write	(RwLock, fn() -> Result[T, Error]) -> Result[T, Error]
 term.paint	(str, str) -> Result[str, Error]
 term.supports_color	() -> bool
 term.table	(list[str], list[list[str]]) -> str

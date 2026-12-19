@@ -110,13 +110,14 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
     // ST-1373/ST-1375/ST-1376/ST-1379/ST-1380/ST-1382 (VD-1007/ADR-039): 461→500 (+text 4, +compress 4, +coll 5, +testing 6, +time 6, +net 6, +shell 6, +blake3 2; module 29→34).
     // ST-1393 (0.14-1/VD-1010): 502→565 (+63 hàm kiểu thời gian hạng nhất + IANA/DST; vẫn 34 module).
     // ST-1418 (0.15-2B/VD-1017): 565→579 (+14 hàm std/sync: 12 atomic + mutex_new/mutex_with; module 34→35).
+    // ST-1420 (0.15-2B/VD-1018): 579→584 (+5 hàm std/sync: rwlock_new/read/write + once_new/once_with; vẫn 35 module).
     assert_eq!(
         StdId::COUNT,
-        579,
-        "StdId::COUNT (số hàm std.*: 579 sau ST-1418; mốc ST-1393: 565; ST-1385: 502; ST-1214: 461)"
+        584,
+        "StdId::COUNT (số hàm std.*: 584 sau ST-1420; mốc ST-1418: 579; ST-1393: 565; ST-1385: 502; ST-1214: 461)"
     );
-    assert_eq!(FUNCS.len(), 579, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 579, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 584, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 584, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();
@@ -139,7 +140,7 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
 }
 
 /// **ST-1248 (VD-930)** — khoá phân loại mô hình lỗi stdlib đã đóng băng ở `v0.9.0`
-/// (`API-STD = 579 = 249 Result[_, Error] + 64 Option/T? + 266 không kênh lỗi` sau ST-1418).
+/// (`API-STD = 584 = 252 Result[_, Error] + 64 Option/T? + 268 không kênh lỗi` sau ST-1420).
 /// Đây là kiểm cấu trúc trên nguồn sống `FUNCS`; muốn đổi số phải có `VD` + regen
 /// `agent/API-STD.txt` (cùng luật với `std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca`).
 #[test]
@@ -162,8 +163,8 @@ fn std_id_error_model_dong_bang() {
     }
     assert_eq!(
         (FUNCS.len(), result, option, plain),
-        (579, 249, 64, 266),
-        "mô hình lỗi stdlib sau ST-1418 (ST-1393: 565/248/64/253; ST-1385: 502/216/64/222; v0.9.0: 461/181/64/216): Result/Option/không kênh"
+        (584, 252, 64, 268),
+        "mô hình lỗi stdlib sau ST-1420 (ST-1418: 579/249/64/266; ST-1393: 565/248/64/253; v0.9.0: 461/181/64/216): Result/Option/không kênh"
     );
 }
 

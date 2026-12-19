@@ -206,6 +206,8 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         Ty::AtomicInt => matches!(a, Value::Sync(h) if h.atomic_int().is_some()),
         Ty::AtomicBool => matches!(a, Value::Sync(h) if h.atomic_bool().is_some()),
         Ty::Mutex => matches!(a, Value::Sync(h) if h.mutex().is_some()),
+        Ty::RwLock => matches!(a, Value::Sync(h) if h.rwlock().is_some()),
+        Ty::Once => matches!(a, Value::Sync(h) if h.once().is_some()),
         // **ST-1297 (VD-952)**: `PathLike = str | path` — nhận cả chuỗi lẫn `Value::Path`.
         Ty::PathLike => matches!(a, Value::Str(_) | Value::Path(_)),
         // **ST-1304 (VD-952)**: `list[str | path]` cho `path.join_all`.

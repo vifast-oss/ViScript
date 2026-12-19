@@ -750,6 +750,11 @@ std_registry! {
     SyncAtomicBoolCas => "sync.atomic_bool_cas": [Ty::AtomicBool, Ty::Bool, Ty::Bool] -> Ty::Bool,
     SyncMutexNew => "sync.mutex_new": [] -> Ty::Mutex,
     SyncMutexWith => "sync.mutex_with": [Ty::Mutex, Ty::FnResult] -> Ty::ResultVarErr,
+    SyncRwLockNew => "sync.rwlock_new": [] -> Ty::RwLock,
+    SyncRwLockRead => "sync.rwlock_read": [Ty::RwLock, Ty::FnResult] -> Ty::ResultVarErr,
+    SyncRwLockWrite => "sync.rwlock_write": [Ty::RwLock, Ty::FnResult] -> Ty::ResultVarErr,
+    SyncOnceNew => "sync.once_new": [] -> Ty::Once,
+    SyncOnceWith => "sync.once_with": [Ty::Once, Ty::FnResult] -> Ty::ResultBoolErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -555,7 +555,12 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::SyncAtomicBoolSwap
         | StdId::SyncAtomicBoolCas
         | StdId::SyncMutexNew
-        | StdId::SyncMutexWith) => dispatch::sync::goi(host, id, args, span),
+        | StdId::SyncMutexWith
+        | StdId::SyncRwLockNew
+        | StdId::SyncRwLockRead
+        | StdId::SyncRwLockWrite
+        | StdId::SyncOnceNew
+        | StdId::SyncOnceWith) => dispatch::sync::goi(host, id, args, span),
     }
 }
 

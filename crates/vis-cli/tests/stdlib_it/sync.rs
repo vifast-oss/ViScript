@@ -190,3 +190,64 @@ fn main():
         assert_eq!(String::from_utf8_lossy(&o.stdout), "2000\n", "{extra:?}");
     }
 }
+
+/// **ST-1420** — `RwLock` closure-scoped (`read`/`write`, tái nhập cùng thread ⇒ `Err`) và
+/// `Once` (`once_with` chạy một lần, lỗi reset để thử lại); parity interp≡VM.
+#[test]
+fn sync_rwlock_va_once_parity() {
+    let src = r#"use std/sync
+fn main():
+    let r: RwLock = sync.rwlock_new()
+    let doc = fn() -> Result[int, Error]: Ok(1)
+    match sync.rwlock_read(r, doc):
+        Ok(v): print("rd={v}")
+        Err(e): print("rderr=" + e.message)
+    let ghi = fn() -> Result[int, Error]: Ok(2)
+    match sync.rwlock_write(r, ghi):
+        Ok(v): print("wr={v}")
+        Err(e): print("wrerr=" + e.message)
+    let trong = fn() -> Result[int, Error]:
+        match sync.rwlock_read(r, doc):
+            Ok(v): print("bad={v}")
+            Err(e): print("re=" + e.kind + "|" + e.code)
+        Ok(3)
+    match sync.rwlock_read(r, trong):
+        Ok(v): print("ngoai={v}")
+        Err(e): print("ngoai-err=" + e.message)
+    let trongw = fn() -> Result[int, Error]:
+        match sync.rwlock_write(r, doc):
+            Ok(v): print("badw={v}")
+            Err(e): print("rew=" + e.kind + "|" + e.code)
+        Ok(4)
+    match sync.rwlock_write(r, trongw):
+        Ok(v): print("ngoaiw={v}")
+        Err(e): print("ngoaiw-err=" + e.message)
+    print(str(r).contains("rwlock"))
+    let o: Once = sync.once_new()
+    let c = sync.atomic_int_new(0)
+    let chay = fn() -> Result[(), Error]:
+        let _ = sync.atomic_int_add(c, 1)
+        Ok(())
+    match sync.once_with(o, chay):
+        Ok(v): print("once={v}")
+        Err(e): print("once-err=" + e.message)
+    match sync.once_with(o, chay):
+        Ok(v): print("once2={v}")
+        Err(e): print("once2-err=" + e.message)
+    print(sync.atomic_int_load(c))
+    let o2: Once = sync.once_new()
+    let hong = fn() -> Result[(), Error]: Err(Error(message: "hong-once", source: None, span: None))
+    match sync.once_with(o2, hong):
+        Ok(v): print("bad={v}")
+        Err(e): print("eo=" + e.message)
+    match sync.once_with(o2, chay):
+        Ok(v): print("retry={v}")
+        Err(e): print("retry-err=" + e.message)
+    print(sync.atomic_int_load(c))
+    print(str(o).contains("once"))
+"#;
+    let (c, o, e) = hai_duong(src, "rwlock-once");
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    let mong = "rd=1\nwr=2\nre=sync|sync.rwlock_read\nngoai=3\nrew=sync|sync.rwlock_write\nngoaiw=4\ntrue\nonce=true\nonce2=false\n1\neo=hong-once\nretry=true\n2\ntrue\n";
+    assert_eq!(o, mong);
+}

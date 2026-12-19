@@ -5,6 +5,7 @@
 //! trong nên `Send + Sync` thật (gửi được qua `SendValue::Sync` sang worker). Khoá mutex
 //! **không poison** (recover `into_inner`) và phát hiện tái nhập cùng thread thay vì treo.
 
+use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, AtomicI64};
 use std::sync::{Condvar, Mutex};
 use std::thread::ThreadId;
@@ -18,6 +19,10 @@ pub enum SyncHandle {
     AtomicBool(AtomicBool),
     /// `Mutex` rỗng closure-scoped.
     Mutex(SyncMutex),
+    /// `RwLock` closure-scoped (nhiều reader khác thread hoặc một writer).
+    RwLock(SyncRwLock),
+    /// `Once` closure-scoped.
+    Once(SyncOnce),
 }
 
 impl SyncHandle {
@@ -27,6 +32,8 @@ impl SyncHandle {
             Self::AtomicInt(_) => "atomic_int",
             Self::AtomicBool(_) => "atomic_bool",
             Self::Mutex(_) => "mutex",
+            Self::RwLock(_) => "rwlock",
+            Self::Once(_) => "once",
         }
     }
     pub fn atomic_int(&self) -> Option<&AtomicI64> {
@@ -44,6 +51,18 @@ impl SyncHandle {
     pub fn mutex(&self) -> Option<&SyncMutex> {
         match self {
             Self::Mutex(m) => Some(m),
+            _ => None,
+        }
+    }
+    pub fn rwlock(&self) -> Option<&SyncRwLock> {
+        match self {
+            Self::RwLock(r) => Some(r),
+            _ => None,
+        }
+    }
+    pub fn once(&self) -> Option<&SyncOnce> {
+        match self {
+            Self::Once(o) => Some(o),
             _ => None,
         }
     }
@@ -89,6 +108,176 @@ impl SyncMutex {
                 }
             }
         }
+    }
+}
+
+/// RwLock không poison, phát hiện tái nhập cùng thread (kể cả read→read).
+#[derive(Debug)]
+pub struct SyncRwLock {
+    state: Mutex<RwState>,
+    cv: Condvar,
+}
+
+#[derive(Debug)]
+struct RwState {
+    readers: HashSet<ThreadId>,
+    writer: Option<ThreadId>,
+}
+
+/// RAII guard đọc/ghi của [`SyncRwLock`].
+pub struct SyncRwLockGuard<'a> {
+    m: &'a SyncRwLock,
+    write: bool,
+}
+
+impl SyncRwLock {
+    pub fn new() -> Self {
+        Self {
+            state: Mutex::new(RwState {
+                readers: HashSet::new(),
+                writer: None,
+            }),
+            cv: Condvar::new(),
+        }
+    }
+
+    /// Khoá đọc; cùng thread đang giữ read/write ⇒ `Err(Reentrant)`.
+    pub fn read(&self) -> Result<SyncRwLockGuard<'_>, SyncLockReentrant> {
+        let me = std::thread::current().id();
+        let mut g = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            if g.writer == Some(me) || g.readers.contains(&me) {
+                return Err(SyncLockReentrant);
+            }
+            if g.writer.is_none() {
+                g.readers.insert(me);
+                return Ok(SyncRwLockGuard {
+                    m: self,
+                    write: false,
+                });
+            }
+            g = self.cv.wait(g).unwrap_or_else(|e| e.into_inner());
+        }
+    }
+
+    /// Khoá ghi; cùng thread đang giữ read/write ⇒ `Err(Reentrant)`.
+    pub fn write(&self) -> Result<SyncRwLockGuard<'_>, SyncLockReentrant> {
+        let me = std::thread::current().id();
+        let mut g = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            if g.writer == Some(me) || g.readers.contains(&me) {
+                return Err(SyncLockReentrant);
+            }
+            if g.writer.is_none() && g.readers.is_empty() {
+                g.writer = Some(me);
+                return Ok(SyncRwLockGuard {
+                    m: self,
+                    write: true,
+                });
+            }
+            g = self.cv.wait(g).unwrap_or_else(|e| e.into_inner());
+        }
+    }
+}
+
+impl Default for SyncRwLock {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Drop for SyncRwLockGuard<'_> {
+    fn drop(&mut self) {
+        let me = std::thread::current().id();
+        let mut g = self.m.state.lock().unwrap_or_else(|e| e.into_inner());
+        if self.write {
+            if g.writer == Some(me) {
+                g.writer = None;
+            }
+        } else {
+            g.readers.remove(&me);
+        }
+        self.m.cv.notify_all();
+    }
+}
+
+/// `Once` không poison: chạy closure một lần; lỗi/trap reset về Idle để lần sau thử lại.
+#[derive(Debug)]
+pub struct SyncOnce {
+    state: Mutex<OncePhase>,
+    cv: Condvar,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OncePhase {
+    Idle,
+    Running(ThreadId),
+    Done,
+}
+
+/// Guard của lần chạy `Once`: quên `commit` (lỗi/trap) sẽ reset về Idle khi Drop.
+pub struct SyncOnceGuard<'a> {
+    once: &'a SyncOnce,
+    me: ThreadId,
+    committed: bool,
+}
+
+impl SyncOnce {
+    pub fn new() -> Self {
+        Self {
+            state: Mutex::new(OncePhase::Idle),
+            cv: Condvar::new(),
+        }
+    }
+
+    /// `Ok(Some(guard))` nếu thread này là người chạy closure; `Ok(None)` nếu đã Done;
+    /// `Err(Reentrant)` nếu chính thread đang chạy closure (gọi `once_with` lồng nhau).
+    pub fn enter(&self) -> Result<Option<SyncOnceGuard<'_>>, SyncLockReentrant> {
+        let me = std::thread::current().id();
+        let mut g = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            let phase = *g;
+            match phase {
+                OncePhase::Done => return Ok(None),
+                OncePhase::Running(o) if o == me => return Err(SyncLockReentrant),
+                OncePhase::Running(_) => {
+                    g = self.cv.wait(g).unwrap_or_else(|e| e.into_inner());
+                }
+                OncePhase::Idle => {
+                    *g = OncePhase::Running(me);
+                    return Ok(Some(SyncOnceGuard {
+                        once: self,
+                        me,
+                        committed: false,
+                    }));
+                }
+            }
+        }
+    }
+}
+
+impl Drop for SyncOnceGuard<'_> {
+    fn drop(&mut self) {
+        let mut g = self.once.state.lock().unwrap_or_else(|e| e.into_inner());
+        if self.committed {
+            *g = OncePhase::Done;
+        } else if *g == OncePhase::Running(self.me) {
+            *g = OncePhase::Idle;
+        }
+        self.once.cv.notify_all();
+    }
+}
+
+impl SyncOnceGuard<'_> {
+    /// Đánh dấu closure đã chạy xong thành công; Drop sẽ đặt `Done`.
+    pub fn commit(&mut self) {
+        self.committed = true;
+    }
+}
+
+impl Default for SyncOnce {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -149,6 +338,37 @@ mod tests {
             assert_eq!(m.lock().err(), Some(SyncLockReentrant));
         }
         let _g = m.lock().expect("nhả rồi khoá lại");
+    }
+
+    #[test]
+    fn rwlock_read_write_va_tai_nhap() {
+        let r = SyncRwLock::new();
+        {
+            let _rd = r.read().expect("read");
+            assert_eq!(r.read().err(), Some(SyncLockReentrant));
+            assert_eq!(r.write().err(), Some(SyncLockReentrant));
+        }
+        {
+            let _wr = r.write().expect("write");
+            assert_eq!(r.read().err(), Some(SyncLockReentrant));
+            assert_eq!(r.write().err(), Some(SyncLockReentrant));
+        }
+        let _rd = r.read().expect("read sau write");
+    }
+
+    #[test]
+    fn once_chay_mot_lan_reset_khi_loi() {
+        let o = SyncOnce::new();
+        {
+            let g = o.enter().expect("idle").expect("first");
+            assert_eq!(o.enter().err(), Some(SyncLockReentrant));
+            drop(g); // không commit ⇒ reset Idle
+        }
+        {
+            let mut g = o.enter().expect("idle lại").expect("first2");
+            g.commit();
+        }
+        assert!(o.enter().expect("done").is_none());
     }
 
     #[test]

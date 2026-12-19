@@ -136,6 +136,14 @@ impl Type {
                 name: "Mutex".into(),
                 args: Vec::new(),
             },
+            "RwLock" | "rwlock" => Type::TypeRef {
+                name: "RwLock".into(),
+                args: Vec::new(),
+            },
+            "Once" | "once" => Type::TypeRef {
+                name: "Once".into(),
+                args: Vec::new(),
+            },
             "char" => Type::Char,
             "unit" => Type::Unit,
             _ => return None,

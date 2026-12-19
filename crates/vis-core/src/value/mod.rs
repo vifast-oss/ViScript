@@ -44,7 +44,10 @@ pub use runtime::{Chan, ChanSend, ChanSendState, Pending, Task, TrangThai, Wait}
 pub use send::{SendValue, SharedChan, SharedChanErr};
 pub use set::{SetIndex, VisSet, NGUONG_CHI_MUC as NGUONG_CHI_MUC_SET};
 pub use stream::{StreamOp, StreamSrc, VisStream};
-pub use sync::{SyncHandle, SyncLockReentrant, SyncMutex, SyncMutexGuard};
+pub use sync::{
+    SyncHandle, SyncLockReentrant, SyncMutex, SyncMutexGuard, SyncOnce, SyncOnceGuard, SyncRwLock,
+    SyncRwLockGuard,
+};
 pub use ten::Name;
 
 // `show_eq.rs` dùng các helper này qua glob `super::*` (ST-285) — giữ đường cũ.

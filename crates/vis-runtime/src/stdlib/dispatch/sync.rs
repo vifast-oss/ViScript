@@ -187,6 +187,133 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 Err(e) => Err(e),
             }
         }
+        StdId::SyncRwLockNew => Ok(Value::Sync(Arc::new(SyncHandle::RwLock(
+            vis_core::value::SyncRwLock::new(),
+        )))),
+        StdId::SyncRwLockRead | StdId::SyncRwLockWrite => {
+            let h = sync_arg(args, 0, name, "RwLock", span)?;
+            let Some(r) = h.rwlock() else {
+                return Err(loi(format!("`{name}`: đối số 1 cần `RwLock`"), span));
+            };
+            let cb = &args[1];
+            if !matches!(cb, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_)) {
+                return Err(loi(
+                    format!("`{name}`: đối số 2 phải là hàm `fn() -> Result[T, Error]`"),
+                    span,
+                ));
+            }
+            let guard = if id == StdId::SyncRwLockRead {
+                r.read().ok()
+            } else {
+                r.write().ok()
+            };
+            let Some(guard) = guard else {
+                return Ok(Value::err(Value::ban_ghi_error_kem(
+                    format!(
+                        "`{name}`: {} đã bị giữ bởi chính callback hiện tại (tái nhập)",
+                        if id == StdId::SyncRwLockRead {
+                            "rwlock read"
+                        } else {
+                            "rwlock write"
+                        }
+                    ),
+                    "sync",
+                    name,
+                    None,
+                )));
+            };
+            let kq = host.call(cb, Vec::new(), span);
+            drop(guard);
+            match kq {
+                Ok(v) => {
+                    let la_result = matches!(
+                        v.as_enum(),
+                        Some((e, _, ag)) if e == "Result" && ag.len() == 1
+                    );
+                    if la_result {
+                        Ok(v)
+                    } else {
+                        Ok(Value::err(Value::ban_ghi_error_kem(
+                            format!("`{name}`: callback phải trả `Result[T, Error]`"),
+                            "argument",
+                            name,
+                            None,
+                        )))
+                    }
+                }
+                Err(Abort::Pending(_)) => Err(loi(
+                    format!("`{name}`: callback không được `await`/treo trong rwlock"),
+                    span,
+                )),
+                Err(e) => Err(e),
+            }
+        }
+        StdId::SyncOnceNew => Ok(Value::Sync(Arc::new(SyncHandle::Once(
+            vis_core::value::SyncOnce::new(),
+        )))),
+        StdId::SyncOnceWith => {
+            let h = sync_arg(args, 0, name, "Once", span)?;
+            let Some(o) = h.once() else {
+                return Err(loi(format!("`{name}`: đối số 1 cần `Once`"), span));
+            };
+            let cb = &args[1];
+            if !matches!(cb, Value::Fn(_) | Value::Vm(_) | Value::Builtin(_)) {
+                return Err(loi(
+                    format!("`{name}`: đối số 2 phải là hàm `fn() -> Result[T, Error]`"),
+                    span,
+                ));
+            }
+            let mut entry = match o.enter() {
+                Ok(Some(g)) => g,
+                Ok(None) => return Ok(Value::ok(Value::Bool(false))),
+                Err(_) => {
+                    return Ok(Value::err(Value::ban_ghi_error_kem(
+                        format!("`{name}`: once đang chạy bởi chính callback hiện tại (tái nhập)"),
+                        "sync",
+                        name,
+                        None,
+                    )))
+                }
+            };
+            let kq = host.call(cb, Vec::new(), span);
+            match kq {
+                Ok(v) => {
+                    let res = v.as_enum();
+                    match res {
+                        Some((e, var, ag)) if e == "Result" && ag.len() == 1 => {
+                            if var == "Ok" {
+                                entry.commit();
+                                drop(entry);
+                                Ok(Value::ok(Value::Bool(true)))
+                            } else {
+                                drop(entry);
+                                Ok(Value::err(ag[0].clone()))
+                            }
+                        }
+                        _ => {
+                            drop(entry);
+                            Ok(Value::err(Value::ban_ghi_error_kem(
+                                format!("`{name}`: callback phải trả `Result[T, Error]`"),
+                                "argument",
+                                name,
+                                None,
+                            )))
+                        }
+                    }
+                }
+                Err(Abort::Pending(_)) => {
+                    drop(entry);
+                    Err(loi(
+                        format!("`{name}`: callback không được `await`/treo trong once_with"),
+                        span,
+                    ))
+                }
+                Err(e) => {
+                    drop(entry);
+                    Err(e)
+                }
+            }
+        }
         _ => unreachable!("dispatch::sync nhận StdId ngoài std/sync"),
     }
 }
