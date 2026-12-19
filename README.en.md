@@ -490,7 +490,7 @@ ok 2 - add_negative
 | **macOS `arm64` and `x86_64`** | **Tier 1** - `.tar.gz` package, `visup` available (no Landlock; the x86_64 build has been smoke-tested via Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner with preopen scope (`vis-host-wasm`) |
 
-**Standard library (`API-STD = 565`, 34 modules, `v0.14.0`; historical `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
+**Standard library (`API-STD = 579`, 35 modules on `main` after `ST-1418`; `v0.14.0`: `565/34`; historical `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` or [`docs/en/stdlib-overview.md`](docs/en/stdlib-overview.md).
 
 | Module | Highlights |
 |---|---|
@@ -529,7 +529,7 @@ ok 2 - add_negative
 | `std/testing` | since `v0.13.0`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, never panic) |
 | `std/shell` | since `v0.13.0`: pure POSIX & Windows argv quote/join/split (`Result[..., Error]`, NUL ⇒ `Err`, no expansion, not `cmd.exe` escaping) |
 
-> Release note: **`v0.14.0`** (2026-12-19) is an **additive** release (no breaking changes, **no `vis migrate`**) focused on **first-class time types + IANA/DST timezones + TOML local date-time**: 7 types `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, 63 new `std/time` functions (`API-STD = 565/34`; `565 = 248 Result + 64 Option + 253 non-channel`), DST gap/fold policy `reject`/`earlier`/`later`/`compatible`, IANA tzdb provider + embedded 33-zone fallback on native (not bundled in WASM), method sugar, TOML local date/time. Invariants kept: `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 new external Cargo dependencies; historical `v0.13.0 = 502/34` (controlled breaking changes: real `ref`/`weak`, `defer`, `vis lint`, stream adapters, derives, plugin ABI v3, `cap[Env]`/`cap[Term]`…) and `v0.12.0 = 461/29` unchanged.
+> Release note: **`v0.14.0`** (2026-12-19) is an **additive** release (no breaking changes, **no `vis migrate`**) focused on **first-class time types + IANA/DST timezones + TOML local date-time**: 7 types `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, 63 new `std/time` functions (`v0.14.0: 565/34`; `565 = 248 Result + 64 Option + 253 non-channel`), DST gap/fold policy `reject`/`earlier`/`later`/`compatible`, IANA tzdb provider + embedded 33-zone fallback on native (not bundled in WASM), method sugar, TOML local date/time. Invariants kept: `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 new external Cargo dependencies; historical `v0.13.0 = 502/34` (controlled breaking changes: real `ref`/`weak`, `defer`, `vis lint`, stream adapters, derives, plugin ABI v3, `cap[Env]`/`cap[Term]`…) and `v0.12.0 = 461/29` unchanged.
 
 ---
 
@@ -540,7 +540,7 @@ ok 2 - add_negative
 - [`docs/VISUP.md`](docs/VISUP.md) - full guide to installation, switching versions, signature verification and offline use with `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - comparison measurement results for ViScript (interp/VM) against Python 3 and Rust on 12 micro-benchmarks, including how to reproduce them.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - public stable contract for `v0.14.0` (released 2026-12-19; SemVer `0.x`).
-- [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) - upgrade guide for 0.13 → 0.14.0 (released 2026-12-19; Vietnamese; 7 first-class time types, 63 `std/time` functions, `API-STD = 565/34`, DST gap/fold, IANA tzdb + embedded 33-zone fallback, method sugar, TOML local date-time; additive, no breaking changes).
+- [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) - upgrade guide for 0.13 → 0.14.0 (released 2026-12-19; Vietnamese; 7 first-class time types, 63 `std/time` functions, `v0.14.0: 565/34`, DST gap/fold, IANA tzdb + embedded 33-zone fallback, method sugar, TOML local date-time; additive, no breaking changes).
 - [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - historical: upgrade guide for 0.12 → 0.13.0 (released 2026-12-19; real `ref[T]`/`weak[T]`, `defer`, API-STD 502/34, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, plugin ABI v3, `cap[Env]`/`cap[Term]` enforcement, IANA/DST `std/time`, lazy stream adapters, `Default`/`Ord`/`Hash` derives, and `vis run --profile`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - full normative specification of the lexical rules, syntax, type system, permissions and CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - installation and configuration of the VS Code extension.

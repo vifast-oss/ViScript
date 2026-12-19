@@ -494,7 +494,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` および `x86_64`** | **Tier 1** — `.tar.gz` パッケージ、`visup`（Landlock なし。`x86_64` 版は Rosetta でスモーク検証済み） |
 | **WASI (`wasm32-wasip1`)** | preopen スコープ付きランナー（`vis-host-wasm`） |
 
-**標準ライブラリ（`API-STD = 565`、34 モジュール、`v0.14.0`。履歴 `v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
+**標準ライブラリ（`API-STD = 579`、`ST-1418` 後の `main` は 35 モジュール、`v0.14.0` は `565/34`。履歴 `v0.13.0` は `502/34`、`v0.12.0` は `461/29`）** — `vis doc --std` または [`docs/ja/stdlib-overview.md`](docs/ja/stdlib-overview.md) を参照してください。
 
 | モジュール | 主な内容 |
 |---|---|
@@ -533,7 +533,7 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 追加：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`、panic しない） |
 | `std/shell` | `v0.13.0` 追加：POSIX/Windows の argv quote/join/split 純粋関数（`Result[..., Error]`、NUL ⇒ `Err`、展開なし、`cmd.exe` のエスケープではない） |
 
-> リリース注記：**`v0.14.0`**（2026-12-19）は**追加型**リリース（互換性破壊なし、**`vis migrate` なし**）で、**一級の時刻型 + IANA/DST タイムゾーン + TOML local date-time** に注力しました。7 型 `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`、63 関数の `std/time` 追加（`API-STD = 565/34`、`565 = 248 Result + 64 Option + 253 非チャネル`）、DST gap/fold `reject`/`earlier`/`later`/`compatible`、IANA tzdb + ネイティブ向け 33 ゾーン内蔵フォールバック（WASM 非搭載）、method sugar、TOML local date/time 対応。不変条件 `API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、外部 Cargo 依存追加 0 件を維持。履歴 `v0.13.0 = 502/34`（`ref`/`weak` 実体化、`defer`、`vis lint`、stream adapter、derives、プラグイン ABI v3、`cap[Env]`/`cap[Term]` 強制などの制御された非互換変更）と `v0.12.0 = 461/29` はそのままです。
+> リリース注記：**`v0.14.0`**（2026-12-19）は**追加型**リリース（互換性破壊なし、**`vis migrate` なし**）で、**一級の時刻型 + IANA/DST タイムゾーン + TOML local date-time** に注力しました。7 型 `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`、63 関数の `std/time` 追加（`v0.14.0: 565/34`、`565 = 248 Result + 64 Option + 253 非チャネル`）、DST gap/fold `reject`/`earlier`/`later`/`compatible`、IANA tzdb + ネイティブ向け 33 ゾーン内蔵フォールバック（WASM 非搭載）、method sugar、TOML local date/time 対応。不変条件 `API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、`unsafe` 0 件、外部 Cargo 依存追加 0 件を維持。履歴 `v0.13.0 = 502/34`（`ref`/`weak` 実体化、`defer`、`vis lint`、stream adapter、derives、プラグイン ABI v3、`cap[Env]`/`cap[Term]` 強制などの制御された非互換変更）と `v0.12.0 = 461/29` はそのままです。
 
 ---
 
@@ -544,7 +544,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md) — `visup` による導入、バージョン切替、署名検証、オフライン利用の完全ガイド。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — 12 件のマイクロベンチマークにおける ViScript（interp/VM）・Python 3・Rust の比較結果と再現手順。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — 公開版 `v0.14.0` の安定性契約（2026-12-19 リリース、SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) — 0.13 → 0.14.0 アップグレードガイド（2026-12-19 リリース、ベトナム語。7 つの一級時刻型、63 の `std/time` 関数、`API-STD = 565/34`、DST gap/fold、IANA tzdb + 33 ゾーン内蔵フォールバック、method sugar、TOML local date-time。追加型で互換性破壊なし）。
+- [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) — 0.13 → 0.14.0 アップグレードガイド（2026-12-19 リリース、ベトナム語。7 つの一級時刻型、63 の `std/time` 関数、`v0.14.0: 565/34`、DST gap/fold、IANA tzdb + 33 ゾーン内蔵フォールバック、method sugar、TOML local date-time。追加型で互換性破壊なし）。
 - [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 履歴：0.12 → 0.13.0 アップグレードガイド（2026-12-19 リリース。`ref[T]`/`weak[T]` 実装、`defer`、API-STD 502/34、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、プラグイン ABI v3、`cap[Env]`/`cap[Term]` 強制、`std/time` IANA/DST、遅延 stream adapter、`Default`/`Ord`/`Hash` derives、`vis run --profile` を掲載）。
 - [`docs/SPEC.md`](docs/SPEC.md) および [`docs/SPEC-lex.md`](docs/SPEC-lex.md) — 語彙、構文、型システム、権限、CLI に関する規範仕様。
 - [`editors/vscode/README.md`](editors/vscode/README.md) — VS Code 拡張機能の導入と設定。

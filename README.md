@@ -491,7 +491,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` và `x86_64`** | **Tier 1** - có gói `.tar.gz`, `visup` (không Landlock; bản x86_64 đã smoke qua Rosetta) |
 | **WASI (`wasm32-wasip1`)** | Runner có phạm vi preopen (`vis-host-wasm`) |
 
-**Thư viện chuẩn (`API-STD = 565`, 34 module, `v0.14.0`; lịch sử `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
+**Thư viện chuẩn (`API-STD = 579`, 35 module trên `main` sau `ST-1418`; `v0.14.0`: `565/34`; lịch sử `v0.13.0`: `502/34`, `v0.12.0`: `461/29`)** — `vis doc --std` hoặc [`docs/vi/thu-vien-chuan.md`](docs/vi/thu-vien-chuan.md).
 
 | Module | Điểm chính |
 |---|---|
@@ -530,7 +530,7 @@ ok 2 - cong_so_am
 | `std/testing` | từ `v0.13.0`: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err` (`Result[(), Error]`, không panic) |
 | `std/shell` | từ `v0.13.0`: quote/join/split argv POSIX & Windows thuần (`Result[..., Error]`, NUL ⇒ `Err`, không expansion, không phải `cmd.exe`) |
 
-> Ghi chú bản phát hành: **`v0.14.0`** (2026-12-19) là bản **bổ sung** (không phá vỡ tương thích, **không có `vis migrate`**) với trọng tâm **bộ kiểu thời gian hạng nhất + múi giờ IANA/DST + TOML local date-time**: 7 kiểu `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, 63 hàm `std/time` mới (`API-STD = 565/34`; `565 = 248 Result + 64 Option + 253 không kênh`), DST gap/fold `reject`/`earlier`/`later`/`compatible`, provider tzdb IANA + fallback 33 múi giờ native (WASM không nhúng), method sugar, TOML local date/time. Giữ bất biến `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency ngoài workspace mới; lịch sử `v0.13.0 = 502/34` (breaking có kiểm soát: `ref`/`weak` thật, `defer`, `vis lint`, stream adapter, derives, plugin ABI v3, `cap[Env]`/`cap[Term]`…) và `v0.12.0 = 461/29` giữ nguyên.
+> Ghi chú bản phát hành: **`v0.14.0`** (2026-12-19) là bản **bổ sung** (không phá vỡ tương thích, **không có `vis migrate`**) với trọng tâm **bộ kiểu thời gian hạng nhất + múi giờ IANA/DST + TOML local date-time**: 7 kiểu `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, 63 hàm `std/time` mới (`v0.14.0: 565/34`; `565 = 248 Result + 64 Option + 253 không kênh`), DST gap/fold `reject`/`earlier`/`later`/`compatible`, provider tzdb IANA + fallback 33 múi giờ native (WASM không nhúng), method sugar, TOML local date/time. Giữ bất biến `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, 0 `unsafe`, 0 dependency ngoài workspace mới; lịch sử `v0.13.0 = 502/34` (breaking có kiểm soát: `ref`/`weak` thật, `defer`, `vis lint`, stream adapter, derives, plugin ABI v3, `cap[Env]`/`cap[Term]`…) và `v0.12.0 = 461/29` giữ nguyên.
 
 ---
 
@@ -541,7 +541,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md) - hướng dẫn đầy đủ cài đặt, chuyển phiên bản, xác thực chữ ký và dùng ngoại tuyến với `visup`.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - kết quả đo so sánh ViScript (interp/VM) với Python 3 và Rust trên 12 bài micro-benchmark, kèm cách tái lập.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - hợp đồng ổn định công khai `v0.14.0` (phát hành 2026-12-19; SemVer `0.x`).
-- [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) - hướng dẫn nâng cấp 0.13 → 0.14.0 (phát hành 2026-12-19; bản tiếng Việt; 7 kiểu thời gian hạng nhất, 63 hàm `std/time`, `API-STD = 565/34`, DST gap/fold, tzdb IANA + fallback 33 múi giờ native, method sugar, TOML local date-time; additive, không breaking).
+- [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) - hướng dẫn nâng cấp 0.13 → 0.14.0 (phát hành 2026-12-19; bản tiếng Việt; 7 kiểu thời gian hạng nhất, 63 hàm `std/time`, `v0.14.0: 565/34`, DST gap/fold, tzdb IANA + fallback 33 múi giờ native, method sugar, TOML local date-time; additive, không breaking).
 - [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) - lịch sử: hướng dẫn nâng cấp 0.12 → 0.13.0 (phát hành 2026-12-19; `ref[T]`/`weak[T]` thật, `defer`, API-STD 502/34, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, plugin ABI v3, cưỡng chế `cap[Env]`/`cap[Term]`, IANA/DST `std/time`, stream adapter lười, derives `Default`/`Ord`/`Hash`, `vis run --profile`).
 - [`docs/SPEC.md`](docs/SPEC.md) & [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - đặc tả chuẩn tắc đầy đủ về từ vựng, cú pháp, hệ kiểu, quyền và CLI.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - cài đặt và cấu hình extension VS Code.

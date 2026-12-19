@@ -480,7 +480,7 @@ ok 2 - add_negative
 | **macOS `arm64` 및 `x86_64`** | **Tier 1** - `.tar.gz` 패키지, `visup`(Landlock 없음; `x86_64` 빌드는 Rosetta로 스모크 테스트됨) |
 | **WASI (`wasm32-wasip1`)** | preopen 범위가 제한된 러너(`vis-host-wasm`) |
 
-**표준 라이브러리 (`API-STD = 565`, 34개 모듈, `v0.14.0`; 역사 `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
+**표준 라이브러리 (`API-STD = 579`, `ST-1418` 이후 `main`은 35개 모듈, `v0.14.0`은 `565/34`; 역사 `v0.13.0`은 `502/34`, `v0.12.0`은 `461/29`)** — `vis doc --std` 또는 [`docs/ko/stdlib-overview.md`](docs/ko/stdlib-overview.md)를 참조하십시오.
 
 | 모듈 | 주요 기능 |
 |---|---|
@@ -519,7 +519,7 @@ ok 2 - add_negative
 | `std/testing` | `v0.13.0` 추가: `assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`(`Result[(), Error]`, panic 없음) |
 | `std/shell` | `v0.13.0` 추가: POSIX/Windows argv quote/join/split 순수 함수(`Result[..., Error]`, NUL ⇒ `Err`, 확장 없음, `cmd.exe` 이스케이프 아님) |
 
-> 릴리스 참고: **`v0.14.0`**(2026-12-19)은 **추가형** 릴리스(호환성 파괴 없음, **`vis migrate` 없음**)로 **일등 시각 타입 + IANA/DST 시간대 + TOML local date-time**에 집중했습니다: 7개 타입 `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, 63개 `std/time` 함수 추가(`API-STD = 565/34`, `565 = 248 Result + 64 Option + 253 비채널`), DST gap/fold `reject`/`earlier`/`later`/`compatible`, IANA tzdb + 네이티브용 33개 시간대 내장 폴백(WASM 미내장), method sugar, TOML local date/time. 불변식 `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, `unsafe` 0건, 외부 Cargo 의존성 추가 0건 유지; 역사 `v0.13.0 = 502/34`(실제 `ref`/`weak`, `defer`, `vis lint`, stream adapter, derives, 플러그인 ABI v3, `cap[Env]`/`cap[Term]` 강제 등 통제된 호환성 파괴)와 `v0.12.0 = 461/29`는 그대로입니다.
+> 릴리스 참고: **`v0.14.0`**(2026-12-19)은 **추가형** 릴리스(호환성 파괴 없음, **`vis migrate` 없음**)로 **일등 시각 타입 + IANA/DST 시간대 + TOML local date-time**에 집중했습니다: 7개 타입 `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`, 63개 `std/time` 함수 추가(`v0.14.0: 565/34`, `565 = 248 Result + 64 Option + 253 비채널`), DST gap/fold `reject`/`earlier`/`later`/`compatible`, IANA tzdb + 네이티브용 33개 시간대 내장 폴백(WASM 미내장), method sugar, TOML local date/time. 불변식 `API-CODES = 59`, `VBC1 VERSION = 2`, `VIS_PLUGIN_ABI_V3 = 3`, `vis.lock` v4, `Value` 32B, `unsafe` 0건, 외부 Cargo 의존성 추가 0건 유지; 역사 `v0.13.0 = 502/34`(실제 `ref`/`weak`, `defer`, `vis lint`, stream adapter, derives, 플러그인 ABI v3, `cap[Env]`/`cap[Term]` 강제 등 통제된 호환성 파괴)와 `v0.12.0 = 461/29`는 그대로입니다.
 
 ---
 ## 6. 더 알아보기 및 문서
@@ -529,7 +529,7 @@ ok 2 - add_negative
 - [`docs/VISUP.md`](docs/VISUP.md) - `visup`의 설치, 버전 전환, 서명 검증, 오프라인 사용에 대한 전체 안내서입니다.
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) - 12개 마이크로 벤치마크에서 ViScript(interp/VM), Python 3, Rust를 비교한 측정 결과와 재현 방법입니다.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) - `v0.14.0` 공개 안정성 계약(2026-12-19 릴리스; SemVer `0.x`)입니다.
-- [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) — 0.13 → 0.14.0 업그레이드 안내(2026-12-19 릴리스; 베트남어; 7개 일등 시각 타입, 63개 `std/time` 함수, `API-STD = 565/34`, DST gap/fold, IANA tzdb + 33개 시간대 내장 폴백, method sugar, TOML local date-time; 추가형, 호환성 파괴 없음).
+- [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) — 0.13 → 0.14.0 업그레이드 안내(2026-12-19 릴리스; 베트남어; 7개 일등 시각 타입, 63개 `std/time` 함수, `v0.14.0: 565/34`, DST gap/fold, IANA tzdb + 33개 시간대 내장 폴백, method sugar, TOML local date-time; 추가형, 호환성 파괴 없음).
 - [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) — 역사: 0.12 → 0.13.0 업그레이드 안내(2026-12-19 릴리스; 실제 `ref[T]`/`weak[T]`, `defer`, API-STD 502/34, `vis lint`, JUnit/SARIF/snapshot, REPL/LSP auto-import, 플러그인 ABI v3, `cap[Env]`/`cap[Term]` 강제, `std/time` IANA/DST, 지연 stream adapter, `Default`/`Ord`/`Hash` derives, `vis run --profile` 포함).
 - [`docs/SPEC.md`](docs/SPEC.md) 및 [`docs/SPEC-lex.md`](docs/SPEC-lex.md) - 어휘, 구문, 타입 시스템, 권한, CLI에 대한 전체 규범 사양입니다.
 - [`editors/vscode/README.md`](editors/vscode/README.md) - VS Code 확장 설치 및 설정 안내입니다.

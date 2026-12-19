@@ -484,7 +484,7 @@ ok 2 - cong_so_am
 | **macOS `arm64` 与 `x86_64`** | **Tier 1**——提供 `.tar.gz` 包、`visup`（不支持 Landlock；`x86_64` 版本已在 Rosetta 下完成 smoke 测试） |
 | **WASI（`wasm32-wasip1`）** | 提供具有 preopen 范围限制的 runner（`vis-host-wasm`） |
 
-**标准库（`API-STD = 565`，34 个模块，`v0.14.0`；历史 `v0.13.0` 为 `502/34`，`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
+**标准库（`API-STD = 579`，`ST-1418` 后的 `main` 为 35 个模块，`v0.14.0` 为 `565/34`；历史 `v0.13.0` 为 `502/34`，`v0.12.0` 为 `461/29`）**——可通过 `vis doc --std` 或 [`docs/zh/stdlib-overview.md`](docs/zh/stdlib-overview.md) 查阅完整签名。
 
 | 模块 | 主要能力 |
 |---|---|
@@ -523,7 +523,7 @@ ok 2 - cong_so_am
 | `std/testing` | `v0.13.0` 新增：`assert_eq`/`assert_ne`/`assert_true`/`assert_false`/`assert_ok`/`assert_err`（`Result[(), Error]`，不会 panic） |
 | `std/shell` | `v0.13.0` 新增：纯 POSIX/Windows argv quote/join/split（`Result[..., Error]`，NUL ⇒ `Err`，不做展开，非 `cmd.exe` 转义） |
 
-> 版本说明：**`v0.14.0`**（2026-12-19）是**增量**版本（无不兼容变更，**没有 `vis migrate`**），重点为**一等时间类型 + IANA/DST 时区 + TOML local date-time**：7 个类型 `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`，新增 63 个 `std/time` 函数（`API-STD = 565/34`；`565 = 248 Result + 64 Option + 253 非通道`），DST gap/fold `reject`/`earlier`/`later`/`compatible`，IANA tzdb + 原生目标内置 33 时区回退（WASM 不内置），method sugar，TOML local date/time。保持不变量 `API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、0 `unsafe`、外部 Cargo 依赖新增 0 个；历史 `v0.13.0 = 502/34`（真 `ref`/`weak`、`defer`、`vis lint`、stream adapter、derives、插件 ABI v3、`cap[Env]`/`cap[Term]` 强制等受控不兼容变更）和 `v0.12.0 = 461/29` 保持不变。
+> 版本说明：**`v0.14.0`**（2026-12-19）是**增量**版本（无不兼容变更，**没有 `vis migrate`**），重点为**一等时间类型 + IANA/DST 时区 + TOML local date-time**：7 个类型 `Instant`/`DateTime`/`TimeZone`/`ZonedDateTime`/`PlainDate`/`PlainTime`/`PlainDateTime`，新增 63 个 `std/time` 函数（`v0.14.0: 565/34`；`565 = 248 Result + 64 Option + 253 非通道`），DST gap/fold `reject`/`earlier`/`later`/`compatible`，IANA tzdb + 原生目标内置 33 时区回退（WASM 不内置），method sugar，TOML local date/time。保持不变量 `API-CODES = 59`、`VBC1 VERSION = 2`、`VIS_PLUGIN_ABI_V3 = 3`、`vis.lock` v4、`Value` 32B、0 `unsafe`、外部 Cargo 依赖新增 0 个；历史 `v0.13.0 = 502/34`（真 `ref`/`weak`、`defer`、`vis lint`、stream adapter、derives、插件 ABI v3、`cap[Env]`/`cap[Term]` 强制等受控不兼容变更）和 `v0.12.0 = 461/29` 保持不变。
 
 ---
 
@@ -534,7 +534,7 @@ ok 2 - cong_so_am
 - [`docs/VISUP.md`](docs/VISUP.md)——`visup` 的完整安装、版本切换、签名校验与离线使用说明。
 - [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)——ViScript（interp/VM）与 Python 3、Rust 在 12 个微基准上的对比结果及复现方法。
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)——`v0.14.0` 公开稳定契约（2026-12-19 发布；SemVer `0.x`）。
-- [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) —— 0.13 → 0.14.0 升级指南（2026-12-19 发布；越南语；7 个一等时间类型、63 个 `std/time` 函数、`API-STD = 565/34`、DST gap/fold、IANA tzdb + 33 时区内置回退、method sugar、TOML local date-time；增量版本，无兼容性破坏）。
+- [`docs/vi/nang-cap-0.13-len-0.14.md`](docs/vi/nang-cap-0.13-len-0.14.md) —— 0.13 → 0.14.0 升级指南（2026-12-19 发布；越南语；7 个一等时间类型、63 个 `std/time` 函数、`v0.14.0: 565/34`、DST gap/fold、IANA tzdb + 33 时区内置回退、method sugar、TOML local date-time；增量版本，无兼容性破坏）。
 - [`docs/vi/nang-cap-0.12-len-0.13.md`](docs/vi/nang-cap-0.12-len-0.13.md) —— 历史：0.12 → 0.13.0 升级指南（2026-12-19 发布；覆盖真实 `ref[T]`/`weak[T]`、`defer`、API-STD 502/34、`vis lint`、JUnit/SARIF/snapshot、REPL/LSP auto-import、插件 ABI v3、`cap[Env]`/`cap[Term]` 强制、`std/time` IANA/DST、惰性 stream adapter、`Default`/`Ord`/`Hash` derives、`vis run --profile`）。
 - [`docs/SPEC.md`](docs/SPEC.md) 与 [`docs/SPEC-lex.md`](docs/SPEC-lex.md)——关于词法、语法、类型系统、权限与 CLI 的完整规范性定义。
 - [`editors/vscode/README.md`](editors/vscode/README.md)——VS Code 扩展的安装与配置说明。
