@@ -169,7 +169,7 @@ Workspace Rust gồm 24 crate xếp 5 tầng DAG: parser/CST (`vis-syntax`), HIR
 
 **Sóng bổ sung `0.12-48` (`VD-997`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1358` LSP hover biến thể enum có trường hiện chữ ký đầy đủ DONE (`bd8d3afae`); test `lsp_hover_bien_the_enum_co_truong` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `70e61af17`: `gate --fast` PASS, `vis-diff 100k lech=0` (84.8s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `b0012ca05`; chưa bump/release `0.12.0`.
 
-**Sóng bổ sung `0.12-49` (`VD-998`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1359` LSP `definition` biến thể enum nhảy đúng chủ dù trùng tên DONE (`2559881a3`); test `lsp_definition_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `02de770d5`: `gate --fast` PASS, `vis-diff 100k lech=0` (86.2s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), docs/state/report/web-sync PASS; soak xanh gần nhất 10/10 trên `70e61af17`; chưa bump/release `0.12.0`.
+**Sóng bổ sung `0.12-49` (`VD-998`, 2026-12-19→10:00 JST 2026-12-19)**: `ST-1359` LSP `definition` biến thể enum nhảy đúng chủ dù trùng tên DONE (`2559881a3`); test `lsp_definition_bien_the_enum` PASS; docs LSP/SPEC/COMPATIBILITY đồng bộ. Cổng cuối trên `02de770d5`: `gate --fast` PASS, `vis-diff 100k lech=0` (86.2s), clippy workspace PASS, `vis-web-build --apply` PASS (gzip `2.018.329 B`), `vis-soak` **10/10 vòng PASS** (850s), docs/state/report/web-sync PASS; chưa bump/release `0.12.0`.
 
 ## 7. Từ điển nhanh
 

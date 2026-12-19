@@ -856,5 +856,15 @@ Nguyên tắc: giữ bất biến công khai; chưa bump/release `0.12.0`.
 `lech=0` (`tong=100000`, `chay=94611`, 86.2s); `cargo clippy --workspace --all-targets -- -D warnings` PASS;
 `bin/vis-web-build --apply` PASS (wasm `1246ae49…`, gzip `2.018.329 B`, search-index 151 tài liệu/2.273.306 B);
 `vis-state-check`/`vis-docs-check`/`report-check --all` (1757 hàng QUEUE)/`gen_decisions_index --check` (987 mục)/
-`web-sync-check` PASS; soak xanh gần nhất 10/10 trên `70e61af17` (0.12-48). Chưa bump/tag/push/release `0.12.0`.
+`bin/vis-soak` **10/10 vòng PASS** (`850s`, log `/home/ps/vislogs/soak-v012-01249-20261219.log`); `web-sync-check` PASS. Chưa bump/tag/push/release `0.12.0`.
 
+---
+
+## Tổng kết đợt giờ thấp điểm tới 10:00 JST 2026-12-19
+
+Đã hoàn tất và merge `main` các sóng bổ sung liên tiếp `0.12-36`..`0.12-49` (`VD-985`..`VD-998`, `ST-1346`..`ST-1359`):
+LSP kind prefix detail; `vis doc <path> --search`; LSP completion enum variant; LSP `extern cmd` hover/signature;
+REPL `:doc Enum.`; REPL `:doc extern cmd`; LSP `--tên`/`...rest`; REPL `:doc std.`; LSP completion/hover/definition trường bản ghi literal;
+LSP `signatureHelp` hỗ trợ hàm dựng biến thể enum; LSP hover biến thể enum có trường; LSP `definition` biến thể enum đúng chủ.
+Mỗi sóng đều xanh `gate --fast`, `vis-diff 100k lech=0`, clippy workspace `-D warnings`, `vis-web-build --apply`, các cổng docs/state/report/decisions-index/web-sync; soak định kỳ 10/10 các mốc `0.12-38`, `0.12-40`, `0.12-42`, `0.12-44`, `0.12-46`, `0.12-48`, `0.12-49`.
+Chưa bump/tag/push/release `0.12.0`; `v0.11.0` vẫn là bản phát hành công khai hiện hành; bất biến công khai giữ nguyên.
