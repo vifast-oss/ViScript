@@ -11,7 +11,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let p = duong(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
             // Mặc định `create = true` (A0 I); busy mặc định 5 s (hữu hạn ≤ 60 s host kẹp).
-            hop_nhat_fs(host.db_open(p, true, 5_000).map(Value::Str), span)
+            hop_nhat_fs_ten(name, host.db_open(p, true, 5_000).map(Value::Str), span)
         }
         StdId::SqliteOpenWith => {
             let p = duong(name, &args[0], 0, span)?;
@@ -31,19 +31,19 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let busy = so(name, &args[2], 2, span)?;
             let create = *create;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.db_open(p, create, busy).map(Value::Str), span)
+            hop_nhat_fs_ten(name, host.db_open(p, create, busy).map(Value::Str), span)
         }
         StdId::SqliteClose => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.db_close(h).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.db_close(h).map(|()| Value::Unit), span)
         }
         StdId::SqliteExecute => {
             let h = chuoi(name, &args[0], 0, span)?;
             let sql = chuoi(name, &args[1], 1, span)?;
             let params = danh_sach(name, &args[2], 2, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.db_execute(h, sql, params).map(Value::Int), span)
+            hop_nhat_fs_ten(name, host.db_execute(h, sql, params).map(Value::Int), span)
         }
         // **VD-270 (db-batch)** — nhiều câu DDL/DML, **không** params; host tách an toàn rồi chạy
         // từng câu qua đúng đường `db_execute` (authorizer/limit/timeout/cap/map lỗi).
@@ -51,7 +51,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let h = chuoi(name, &args[0], 0, span)?;
             let sql = chuoi(name, &args[1], 1, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.db_execute_batch(h, sql).map(Value::Int), span)
+            hop_nhat_fs_ten(name, host.db_execute_batch(h, sql).map(Value::Int), span)
         }
         StdId::SqliteQuery => {
             let h = chuoi(name, &args[0], 0, span)?;
@@ -60,7 +60,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
             match host.db_query(h, sql, params) {
                 Ok((columns, rows)) => Ok(rowset(columns, rows)),
-                Err(e) => hop_nhat_fs(Err(e), span),
+                Err(e) => hop_nhat_fs_ten(name, Err(e), span),
             }
         }
         // **VD-266** — cùng chính sách `query` nhưng tối đa **một** hàng (host dừng sau hàng đầu).
@@ -71,7 +71,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
             match host.db_query_one(h, sql, params) {
                 Ok((columns, rows)) => Ok(rowset(columns, rows)),
-                Err(e) => hop_nhat_fs(Err(e), span),
+                Err(e) => hop_nhat_fs_ten(name, Err(e), span),
             }
         }
         // **VD-270 (db-explain)** — chỉ nhận `SELECT`/`WITH` sau khoảng trắng/comment đầu; chạy
@@ -84,7 +84,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
             match sqlite_explain::chay(host, h, sql, params) {
                 Ok((columns, rows)) => Ok(rowset(columns, rows)),
-                Err(e) => hop_nhat_fs(Err(e), span),
+                Err(e) => hop_nhat_fs_ten(name, Err(e), span),
             }
         }
         // **VD-270 (sqlite-tables)** — tên bảng/view schema chính, sắp byte, bỏ `sqlite_%`; qua
@@ -92,7 +92,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::SqliteTables => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 sqlitetables::chay(host, h)
                     .map(|xs| Value::list(xs.into_iter().map(Value::Str).collect())),
                 span,
@@ -104,7 +105,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let h = chuoi(name, &args[0], 0, span)?;
             let ten = chuoi(name, &args[1], 1, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(sqliteexists::chay(host, h, ten).map(Value::Bool), span)
+            hop_nhat_fs_ten(
+                name,
+                sqliteexists::chay(host, h, ten).map(Value::Bool),
+                span,
+            )
         }
         // **VD-270 (sqlite-index-exists)** — index tên đúng trong schema chính; tên bind;
         // thiếu/rỗng ⇒ `Ok(false)`, lỗi handle/host/kết quả sai hình dạng ⇒ `Err(Error)` dữ liệu.
@@ -112,7 +117,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let h = chuoi(name, &args[0], 0, span)?;
             let ten = chuoi(name, &args[1], 1, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(sqliteidxexists::chay(host, h, ten).map(Value::Bool), span)
+            hop_nhat_fs_ten(
+                name,
+                sqliteidxexists::chay(host, h, ten).map(Value::Bool),
+                span,
+            )
         }
         // **VD-270 (sqlite-columns)** — tên cột bảng/view schema chính theo **thứ tự khai báo**
         // (`cid`); tên đối tượng bind; bảng/view thiếu ⇒ `Ok([])`, lỗi ⇒ `Err(Error)` dữ liệu.
@@ -120,7 +129,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let h = chuoi(name, &args[0], 0, span)?;
             let table = chuoi(name, &args[1], 1, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 sqlitecols::chay(host, h, table)
                     .map(|xs| Value::list(xs.into_iter().map(Value::Str).collect())),
                 span,
@@ -132,7 +142,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let h = chuoi(name, &args[0], 0, span)?;
             let table = chuoi(name, &args[1], 1, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 sqliteidx::chay(host, h, table)
                     .map(|xs| Value::list(xs.into_iter().map(Value::Str).collect())),
                 span,
@@ -144,7 +155,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let h = chuoi(name, &args[0], 0, span)?;
             let ten = chuoi(name, &args[1], 1, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 sqliteschema::chay(host, h, ten).map(|x| Value::opt(x.map(Value::Str))),
                 span,
             )
@@ -156,7 +168,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let h = chuoi(name, &args[0], 0, span)?;
             let index = chuoi(name, &args[1], 1, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 sqliteidxcols::chay(host, h, index)
                     .map(|xs| Value::list(xs.into_iter().map(Value::Str).collect())),
                 span,
@@ -168,7 +181,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let h = chuoi(name, &args[0], 0, span)?;
             let table = chuoi(name, &args[1], 1, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 sqlitepk::chay(host, h, table)
                     .map(|xs| Value::list(xs.into_iter().map(Value::Str).collect())),
                 span,
@@ -181,7 +195,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::SqliteDataVersion => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(sqlitedataver::chay(host, h).map(Value::Int), span)
+            hop_nhat_fs_ten(name, sqlitedataver::chay(host, h).map(Value::Int), span)
         }
         // **VD-270 (sqlite-schema-version)** — `schema_version` (schema cookie) của **schema
         // chính** (`main`), chỉ đọc qua `PRAGMA schema_version`; mỗi lời gọi đọc lại nên DDL trên
@@ -190,7 +204,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::SqliteSchemaVersion => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(sqliteschemaver::chay(host, h).map(Value::Int), span)
+            hop_nhat_fs_ten(name, sqliteschemaver::chay(host, h).map(Value::Int), span)
         }
         // **VD-270 (sqlite-user-version)** — `user_version` (số ứng dụng tự định nghĩa trong
         // header tệp DB), chỉ đọc qua `PRAGMA user_version`; DDL/ghi dữ liệu **không** đổi, giá
@@ -199,7 +213,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::SqliteUserVersion => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(sqliteuserver::chay(host, h).map(Value::Int), span)
+            hop_nhat_fs_ten(name, sqliteuserver::chay(host, h).map(Value::Int), span)
         }
         // **VD-270 (sqlite-application-id)** — `application_id` (định danh ứng dụng trong header
         // tệp DB), chỉ đọc qua `PRAGMA application_id`; DDL/ghi dữ liệu **không** đổi, giá trị
@@ -208,7 +222,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::SqliteApplicationId => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(sqliteappid::chay(host, h).map(Value::Int), span)
+            hop_nhat_fs_ten(name, sqliteappid::chay(host, h).map(Value::Int), span)
         }
         // **VD-270 (sqlite-journal-mode)** — chế độ journal hiện tại của connection, chỉ đọc qua
         // `PRAGMA journal_mode` (không tham số); `:memory:` mới ⇒ `memory`, tệp mới ⇒ `delete`,
@@ -217,7 +231,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::SqliteJournalMode => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(sqlitejournal::chay(host, h).map(Value::Str), span)
+            hop_nhat_fs_ten(name, sqlitejournal::chay(host, h).map(Value::Str), span)
         }
         // **VD-270 (sqlite-database-list)** — danh sách database gắn với connection, chỉ đọc qua
         // `PRAGMA database_list` (câu hằng, không bind); **mỗi hàng** thành một `RowSet`
@@ -226,33 +240,42 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::SqliteDatabaseList => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(sqlitedblist::chay(host, h).map(Value::list), span)
+            hop_nhat_fs_ten(name, sqlitedblist::chay(host, h).map(Value::list), span)
         }
         // **VD-266** — metadata chỉ đọc của connection; lỗi host ⇒ `Err(Error)` dữ liệu.
         StdId::SqliteLastInsertRowid => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.db_last_insert_rowid(h).map(Value::Int), span)
+            hop_nhat_fs_ten(name, host.db_last_insert_rowid(h).map(Value::Int), span)
         }
         StdId::SqliteChanges => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.db_changes(h).map(Value::Int), span)
+            hop_nhat_fs_ten(name, host.db_changes(h).map(Value::Int), span)
         }
         StdId::SqliteBegin => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.db_execute(h, "BEGIN", &[]).map(|_| Value::Unit), span)
+            hop_nhat_fs_ten(
+                name,
+                host.db_execute(h, "BEGIN", &[]).map(|_| Value::Unit),
+                span,
+            )
         }
         StdId::SqliteCommit => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.db_execute(h, "COMMIT", &[]).map(|_| Value::Unit), span)
+            hop_nhat_fs_ten(
+                name,
+                host.db_execute(h, "COMMIT", &[]).map(|_| Value::Unit),
+                span,
+            )
         }
         StdId::SqliteRollback => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 host.db_execute(h, "ROLLBACK", &[]).map(|_| Value::Unit),
                 span,
             )
@@ -260,7 +283,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::SqliteInTransaction => {
             let h = chuoi(name, &args[0], 0, span)?;
             let host = host.db().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.db_in_transaction(h).map(Value::Bool), span)
+            hop_nhat_fs_ten(name, host.db_in_transaction(h).map(Value::Bool), span)
         }
         // **ST-583 (VD-654)**: chỉ nhận ô `Integer`; Real/Text/Blob/Null ⇒ `None` (không ép).
         StdId::SqliteAsInt => {
@@ -320,7 +343,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 db.db_in_transaction(&h)
             };
             match trong {
-                Err(e) => return hop_nhat_fs(Err(e), span),
+                Err(e) => return hop_nhat_fs_ten(name, Err(e), span),
                 Ok(true) => {
                     return Ok(Value::err(Value::ban_ghi_error(
                         format!("`{name}`: đã ở trong giao dịch, không hỗ trợ lồng"),
@@ -334,7 +357,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     return Err(khong_host(name, span));
                 };
                 if let Err(e) = db.db_execute(&h, "BEGIN", &[]) {
-                    return hop_nhat_fs(Err(e), span);
+                    return hop_nhat_fs_ten(name, Err(e), span);
                 }
             }
             let kq = host.call(cb, Vec::new(), span);
@@ -357,7 +380,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                             Ok(_) => Ok(v.clone()),
                             Err(e) => {
                                 rollback(host);
-                                hop_nhat_fs(Err(e), span)
+                                hop_nhat_fs_ten(name, Err(e), span)
                             }
                         }
                     }

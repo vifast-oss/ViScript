@@ -131,7 +131,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
     match phuc_vu(host, dia_chi, &args[1], mot, span) {
         Ok(()) => Ok(Value::ok(Value::Unit)),
         // Cùng quy ước `std.fs`/`std.net`: lỗi `[quyền] …` ⇒ trap `VS0604`; lỗi khác ⇒ `Err`.
-        Err(e) => hop_nhat_fs(Err(e), span),
+        Err(e) => hop_nhat_fs_ten(name, Err(e), span),
     }
 }
 

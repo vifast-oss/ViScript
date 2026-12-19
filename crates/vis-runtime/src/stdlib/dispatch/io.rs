@@ -18,13 +18,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let s = chuoi(name, &args[0], 0, span)?;
             let h = host.io().ok_or_else(|| khong_host(name, span))?;
             let r = h.eprint(s);
-            hop_nhat_fs(r.map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, r.map(|()| Value::Unit), span)
         }
         StdId::IoEprintln => {
             let s = chuoi(name, &args[0], 0, span)?;
             let h = host.io().ok_or_else(|| khong_host(name, span))?;
             let r = h.eprintln(s);
-            hop_nhat_fs(r.map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, r.map(|()| Value::Unit), span)
         }
         StdId::IoIsTty => {
             kiem_quyen(host.kiem_cap_term(), span)?;

@@ -13,7 +13,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
     let fs = host.fs().ok_or_else(|| khong_host(name, span))?;
     let reader = match fs.open_lines(p) {
         Ok(r) => r,
-        Err(e) => return hop_nhat_fs(Err(e), span),
+        Err(e) => return hop_nhat_fs_ten(name, Err(e), span),
     };
     let lines = vis_core::value::VisStream {
         src: vis_core::value::StreamSrc::Lines {

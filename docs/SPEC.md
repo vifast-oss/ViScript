@@ -500,7 +500,7 @@ field_shorthand := expr         (* biểu thức dùng `it` ngầm; cmd_lower ph
   (không bản địa hoá; mặc định `kind = "error"`, `code = ""` khi viết dạng cũ `Error(message:, source:,
   span:)` hoặc literal có annot, nhờ mặc định HIR trong lowering; `kind`/`code` tường minh/`with` dùng
   bình thường; JSON encode có thêm hai trường; một số lỗi `std/*` gắn `kind` theo nhóm module và
-  `code = "<module>.<fn>"`, phần chưa phân loại giữ mặc định). Từ `ST-1411`, `Result.context(msg)` khi lỗi
+  `code = "<module>.<fn>"`: nhóm `fs`/`net`/`http`/`io`/`env`/`sqlite`/`json`/`time` đã gắn qua `hop_nhat_fs_ten`/`err_std` từ `ST-1419`, phần chưa phân loại giữ mặc định). Từ `ST-1411`, `Result.context(msg)` khi lỗi
   là bản ghi `Error` giữ nguyên bản gốc trong `.source` (chuỗi lồng truy được `source.source.message`)
   trong khi `.message` vẫn gộp `msg: gốc`; từ `ST-1417` `.context` kế thừa `kind`/`code` của `Error`
   gốc (nguồn không phải `Error` mang `kind = "context"`, `code = ""`); lỗi `str` giữ `source: None` như cũ. `ProcOut` là bản ghi dựng sẵn `{code: int, stdout: str, stderr: str}` (`RecId(3)`,

@@ -1067,3 +1067,24 @@ fn main():
         assert!(r.2.contains("VS0412"), "phải báo VS0412: {r:?}");
     }
 }
+
+/// **ST-1419 (0.15-1C)** — lỗi host fs/net/http/io/env/sqlite dùng `hop_nhat_fs_ten` gắn
+/// `kind`/`code` theo module; kiểm mẫu `fs.read` (io) và `json.decode` (parse), parity interp≡VM.
+#[test]
+fn st1419_error_kind_code_fs_net_json() {
+    let src = r#"use std/fs
+use std/json
+fn main():
+    match fs.read("khong-ton-tai-st1419.txt"):
+        Ok(_): print("bad-ok")
+        Err(e): print(e.kind + "|" + e.code)
+    match json.decode("x"):
+        Ok(_): print("bad-json")
+        Err(e): print(e.kind + "|" + e.code)
+"#;
+    let [a, b] = chay_ca_hai("st1419-kind-fs", src);
+    assert_eq!(a.0, 0, "interp: {}", a.2);
+    assert_eq!(b.0, 0, "vm: {}", b.2);
+    assert_eq!(a.1, "io|fs.read\nparse|json.decode\n");
+    assert_eq!((a.0, &a.1, &a.2), (b.0, &b.1, &b.2), "parity");
+}

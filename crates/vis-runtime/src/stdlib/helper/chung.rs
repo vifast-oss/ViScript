@@ -12,7 +12,13 @@ use vis_core::value::Value;
 /// **ST-310a**: dấu quyền dùng chung, nay ở `vis_core::host::DAU_QUYEN`.
 pub(crate) use vis_core::host::DAU_QUYEN;
 
-pub(crate) fn hop_nhat_fs(r: Result<Value, String>, span: Span) -> Result<Value, Abort> {
+/// **ST-1419 (0.15-1C)** — `Err(Error)` dữ liệu từ host, gắn `kind`/`code` theo tên hàm std
+/// (`fs.read` ⇒ `kind="io"`, `net.connect` ⇒ `"network"`, `sqlite.query` ⇒ `"database"`, …).
+pub(crate) fn hop_nhat_fs_ten(
+    ten: &str,
+    r: Result<Value, String>,
+    span: Span,
+) -> Result<Value, Abort> {
     match r {
         Ok(v) => Ok(Value::ok(v)),
         Err(e) => match e.strip_prefix(DAU_QUYEN) {
@@ -21,8 +27,12 @@ pub(crate) fn hop_nhat_fs(r: Result<Value, String>, span: Span) -> Result<Value,
                 msg.to_string(),
                 span,
             ))),
-            // Mọi lỗi host khác ⇒ `Err(Error)` dữ liệu (VD-241 pre-merge §1).
-            None => Ok(Value::err(Value::ban_ghi_error(e, None))),
+            None => Ok(Value::err(Value::ban_ghi_error_kem(
+                e,
+                kind_loi_std(ten),
+                ten,
+                None,
+            ))),
         },
     }
 }

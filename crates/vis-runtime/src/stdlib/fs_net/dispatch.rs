@@ -13,13 +13,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::FsRead => {
             let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.read(p).map(Value::Str), span)
+            hop_nhat_fs_ten(name, host.read(p).map(Value::Str), span)
         }
         StdId::FsWrite => {
             let p = duong(name, &args[0], 0, span)?;
             let v = chuoi(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.write(p, v).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.write(p, v).map(|()| Value::Unit), span)
         }
         // **ST-877 (VD-901)** — thư mục/tệp tạm độc quyền (0700/0600 trên Unix).
         StdId::FsTempDir | StdId::FsTempFile => {
@@ -30,7 +30,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             } else {
                 host.temp_file(prefix)
             };
-            hop_nhat_fs(r.map(Value::Str), span)
+            hop_nhat_fs_ten(name, r.map(Value::Str), span)
         }
         // **Sóng 150 (VD-548)** — đọc/ghi JSON qua tệp: `read_json` strict (cùng cửa
         // `decode_strict_boc`), `write_json` compact (cùng `json_strict`, từ chối NaN/inf).
@@ -40,7 +40,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             let s = match host.read(p) {
                 Ok(s) => s,
-                Err(e) => return hop_nhat_fs(Err(e), span),
+                Err(e) => return hop_nhat_fs_ten(name, Err(e), span),
             };
             match vis_core::json::decode_strict_boc(&s) {
                 Ok(v) => Ok(Value::ok(v)),
@@ -56,7 +56,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     return Ok(Value::err(Value::ban_ghi_error(e.to_string(), None)));
                 }
             };
-            hop_nhat_fs(host.write(p, &s).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.write(p, &s).map(|()| Value::Unit), span)
         }
         StdId::FsExists => {
             let p = duong(name, &args[0], 0, span)?;
@@ -78,7 +78,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::FsList => {
             let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 host.list(p)
                     .map(|xs| Value::list(xs.into_iter().map(Value::Str).collect())),
                 span,
@@ -89,7 +90,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::FsReadLines => {
             let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 host.read_lines(p)
                     .map(|xs| Value::list(xs.into_iter().map(Value::Str).collect())),
                 span,
@@ -118,19 +120,19 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 noi_dung.push('\n');
             }
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.write(p, &noi_dung).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.write(p, &noi_dung).map(|()| Value::Unit), span)
         }
         StdId::FsAppend => {
             let p = duong(name, &args[0], 0, span)?;
             let v = chuoi(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.append(p, v).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.append(p, v).map(|()| Value::Unit), span)
         }
         StdId::FsMkdir | StdId::FsMkdirAll => fsmkdirall::goi(host, id, args, span),
         StdId::FsRemove => {
             let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.remove(p).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.remove(p).map(|()| Value::Unit), span)
         }
         // **ST-557 (VD-637)**: xoá thư mục rỗng / đệ quy; lỗi dữ liệu ⇒ `Err(Error)`.
         StdId::FsRemoveDir | StdId::FsRemoveAll => {
@@ -140,7 +142,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 StdId::FsRemoveDir => host.remove_dir(p),
                 _ => host.remove_all(p),
             };
-            hop_nhat_fs(kq.map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, kq.map(|()| Value::Unit), span)
         }
         // **VD-269**: sao chép/đổi tên tệp — thiếu host ⇒ `VS0604`; lỗi dữ liệu (nguồn thiếu,
         // đích đã tồn tại, thư mục/symlink) ⇒ `Err(Error)`, không trap.
@@ -148,7 +150,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let tu = duong(name, &args[0], 0, span)?;
             let den = duong(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.copy(tu, den).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.copy(tu, den).map(|()| Value::Unit), span)
         }
         // **ST-594 (VD-663)**: chép tệp **hoặc cả cây thư mục**; đích đã tồn tại ⇒ `Err`
         // (không ghi đè, như `fs.copy`); symlink trong cây bị `walk` bỏ qua.
@@ -177,13 +179,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 }
                 Ok(())
             })();
-            hop_nhat_fs(kq.map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, kq.map(|()| Value::Unit), span)
         }
         StdId::FsRename => {
             let tu = duong(name, &args[0], 0, span)?;
             let den = duong(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.rename(tu, den).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.rename(tu, den).map(|()| Value::Unit), span)
         }
         // **ST-762a (VD-796)**: `fs.replace` — như `rename` nhưng **ghi đè** đích đã có
         // (Unix nguyên tử; Windows xoá-rồi-đổi-tên). Đích là thư mục/symlink ⇒ `Err`.
@@ -191,14 +193,15 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let tu = duong(name, &args[0], 0, span)?;
             let den = duong(name, &args[1], 1, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.replace(tu, den).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.replace(tu, den).map(|()| Value::Unit), span)
         }
         // **VD-268**: duyệt đệ quy — đường dẫn tương đối, thư mục kèm `/`; thiếu host ⇒ `VS0604`,
         // lỗi dữ liệu ⇒ `Err(Error)` (cùng `hop_nhat_fs`).
         StdId::FsWalk => {
             let p = duong(name, &args[0], 0, span)?;
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 host.walk(p)
                     .map(|xs| Value::list(xs.into_iter().map(Value::Str).collect())),
                 span,
@@ -214,7 +217,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let host = host.fs().ok_or_else(|| khong_host(name, span))?;
             let muc = match host.walk(goc) {
                 Ok(xs) => xs,
-                Err(e) => return hop_nhat_fs(Err(e), span),
+                Err(e) => return hop_nhat_fs_ten(name, Err(e), span),
             };
             match vis_core::host::fs::loc_glob(&muc, mau) {
                 Ok(xs) => Ok(Value::ok(Value::list(
@@ -235,7 +238,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 StdId::FsModified => vis_core::host::MetadataOp::Modified,
                 _ => unreachable!("nhóm metadata chỉ nhận 4 biến thể trên"),
             };
-            hop_nhat_fs(vis_core::host::goi_metadata(host, op, p), span)
+            hop_nhat_fs_ten(name, vis_core::host::goi_metadata(host, op, p), span)
         }
         // **VD-270 (fs-is-symlink)**: `true` ⇔ **chính** `p` là symlink (theo `symlink_metadata`,
         // **không** đi theo): symlink tới tệp/thư mục/**đích thiếu** ⇒ `true` (khác `exists`);
@@ -285,7 +288,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
             let r = host.connect(dia_chi, timeout.max(0) as u64);
-            hop_nhat_fs(r.map(Value::Str), span)
+            hop_nhat_fs_ten(name, r.map(Value::Str), span)
         }
         StdId::NetRead => {
             let tay = chuoi(name, &args[0], 0, span)?;
@@ -317,7 +320,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let r = host.read(tay, n, timeout.max(0) as u64);
             // Body là **byte**; ngôn ngữ chỉ có `str` ⇒ giải mã **lossy** (không cắt giữa ký tự).
             // `Ok(vec![])` = EOF ⇒ `""` (không phải lỗi). Nợ: API byte thật cho tới khi có `buf`.
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 r.map(|b| Value::Str(String::from_utf8_lossy(&b).into_owned())),
                 span,
             )
@@ -345,7 +349,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 return r.map(frame_unit_result);
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.write(tay, du.as_bytes()).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(
+                name,
+                host.write(tay, du.as_bytes()).map(|()| Value::Unit),
+                span,
+            )
         }
         StdId::NetClose => {
             let tay = chuoi(name, &args[0], 0, span)?;
@@ -359,22 +367,26 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 // không đợi tới deadline rồi trả timeout muộn.
                 let wk = format!("{FRAME_NET_WRITE}{tay}");
                 host.sched().borrow_mut().frame_reactor_cancel_handle(&wk);
-                return hop_nhat_fs(b.borrow_mut().close(tay).map(|()| Value::Unit), span);
+                return hop_nhat_fs_ten(
+                    name,
+                    b.borrow_mut().close(tay).map(|()| Value::Unit),
+                    span,
+                );
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.close(tay).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.close(tay).map(|()| Value::Unit), span)
         }
         // **ST-65 (VD-100/VD-105)**: server TCP — `listen`/`local_addr`/`accept(_timeout)`/
         // `close_listen`; host giữ listener thật; thiếu host ⇒ `VS0604`; `accept` không timeout = chặn.
         StdId::NetListen => {
             let dia_chi = chuoi(name, &args[0], 0, span)?;
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.listen(dia_chi).map(Value::Str), span)
+            hop_nhat_fs_ten(name, host.listen(dia_chi).map(Value::Str), span)
         }
         StdId::NetLocalAddr => {
             let tay = chuoi(name, &args[0], 0, span)?;
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.local_addr(tay).map(Value::Str), span)
+            hop_nhat_fs_ten(name, host.local_addr(tay).map(Value::Str), span)
         }
         StdId::NetAccept | StdId::NetAcceptTimeout => {
             let tay = chuoi(name, &args[0], 0, span)?;
@@ -394,7 +406,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 );
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 host.accept(tay, timeout.max(0) as u64).map(Value::Str),
                 span,
             )
@@ -402,7 +415,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::NetCloseListen => {
             let tay = chuoi(name, &args[0], 0, span)?;
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.close(tay).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.close(tay).map(|()| Value::Unit), span)
         }
         // **ST-1379 (ADR-039, 0.13-5b)**: UDP + DNS thật qua `NetHost`. Lỗi dữ liệu ⇒ `Err(Error)`;
         // thiếu host ⇒ `VS0604`; vi phạm cap ⇒ trap `VS0604` từ `NetGuard`. Đường async frame trả
@@ -416,12 +429,12 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 )));
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.udp_bind(dia_chi).map(Value::Str), span)
+            hop_nhat_fs_ten(name, host.udp_bind(dia_chi).map(Value::Str), span)
         }
         StdId::NetUdpLocalAddr => {
             let tay = chuoi(name, &args[0], 0, span)?;
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.udp_local_addr(tay).map(Value::Str), span)
+            hop_nhat_fs_ten(name, host.udp_local_addr(tay).map(Value::Str), span)
         }
         StdId::NetUdpSendTo => {
             let tay = chuoi(name, &args[0], 0, span)?;
@@ -444,7 +457,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     None,
                 )));
             }
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 host.udp_send_to(tay, dia_chi, du_lieu.as_bytes())
                     .map(|n| Value::Int(n as i64)),
                 span,
@@ -496,13 +510,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     ]);
                     Ok(Value::ok(map))
                 }
-                Err(e) => hop_nhat_fs(Err(e), span),
+                Err(e) => hop_nhat_fs_ten(name, Err(e), span),
             }
         }
         StdId::NetUdpClose => {
             let tay = chuoi(name, &args[0], 0, span)?;
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(host.udp_close(tay).map(|()| Value::Unit), span)
+            hop_nhat_fs_ten(name, host.udp_close(tay).map(|()| Value::Unit), span)
         }
         StdId::NetResolve => {
             let hostname = chuoi(name, &args[0], 0, span)?;
@@ -513,7 +527,8 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 )));
             }
             let host = host.net().ok_or_else(|| khong_host(name, span))?;
-            hop_nhat_fs(
+            hop_nhat_fs_ten(
+                name,
                 host.resolve(hostname)
                     .map(|ds| Value::list(ds.into_iter().map(Value::Str).collect())),
                 span,
@@ -557,7 +572,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     (Value::Str("headers".to_string()), headers),
                 ])
             });
-            hop_nhat_fs(kq, span)
+            hop_nhat_fs_ten(name, kq, span)
         }
         // ----- std.http v2 (Sóng 119, VD-516) -----
         StdId::HttpGetResp | StdId::HttpGetRespTimeout => {
@@ -586,7 +601,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             let net = host.net().ok_or_else(|| khong_host(name, span))?;
             let kq = vis_http::http_request(net, "GET", url, &[], "", timeout.max(0) as u64);
-            hop_nhat_fs(kq.map(phan_hoi_value), span)
+            hop_nhat_fs_ten(name, kq.map(phan_hoi_value), span)
         }
         StdId::HttpRequest
         | StdId::HttpRequestTimeout
@@ -672,7 +687,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             }
             let net = host.net().ok_or_else(|| khong_host(name, span))?;
             let kq = vis_http::http_request(net, &method, url, &hs, body, timeout.max(0) as u64);
-            hop_nhat_fs(kq.map(phan_hoi_value), span)
+            hop_nhat_fs_ten(name, kq.map(phan_hoi_value), span)
         }
         _ => unreachable!("fs_net::dispatch::goi chỉ nhận StdId::Fs*/Net*/Http*"),
     }
@@ -729,7 +744,8 @@ fn http_get_value(host: &mut dyn Host, args: &[Value], span: Span, name: &str) -
         )));
     }
     let host = host.net().ok_or_else(|| khong_host(name, span))?;
-    hop_nhat_fs(
+    hop_nhat_fs_ten(
+        name,
         vis_http::http_get(host, url, timeout.max(0) as u64).map(Value::Str),
         span,
     )

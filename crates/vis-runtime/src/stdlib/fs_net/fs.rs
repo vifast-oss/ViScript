@@ -62,7 +62,7 @@ pub(crate) mod fsbytes {
                 let host = host
                     .fs()
                     .ok_or_else(|| super::super::super::khong_host(ten, span))?;
-                super::super::super::hop_nhat_fs(host.read_bytes(p).map(ds_byte), span)
+                super::super::super::hop_nhat_fs_ten(ten, host.read_bytes(p).map(ds_byte), span)
             }
             StdId::FsWriteBytes => {
                 let p = super::super::super::duong(ten, &args[0], 0, span)?;
@@ -74,7 +74,8 @@ pub(crate) mod fsbytes {
                 let host = host
                     .fs()
                     .ok_or_else(|| super::super::super::khong_host(ten, span))?;
-                super::super::super::hop_nhat_fs(
+                super::super::super::hop_nhat_fs_ten(
+                    ten,
                     host.write_bytes(p, &ds).map(|()| Value::Unit),
                     span,
                 )
@@ -85,7 +86,11 @@ pub(crate) mod fsbytes {
                 let host = host
                     .fs()
                     .ok_or_else(|| super::super::super::khong_host(ten, span))?;
-                super::super::super::hop_nhat_fs(host.read_bytes(p).map(Value::Bytes), span)
+                super::super::super::hop_nhat_fs_ten(
+                    ten,
+                    host.read_bytes(p).map(Value::Bytes),
+                    span,
+                )
             }
             StdId::FsWriteRaw => {
                 let p = super::super::super::duong(ten, &args[0], 0, span)?;
@@ -98,7 +103,8 @@ pub(crate) mod fsbytes {
                 let host = host
                     .fs()
                     .ok_or_else(|| super::super::super::khong_host(ten, span))?;
-                super::super::super::hop_nhat_fs(
+                super::super::super::hop_nhat_fs_ten(
+                    ten,
                     host.write_bytes(p, ds).map(|()| Value::Unit),
                     span,
                 )
@@ -146,7 +152,7 @@ pub(crate) mod fscanonicalize {
         let host = host
             .fs()
             .ok_or_else(|| super::super::super::khong_host(ten, span))?;
-        super::super::super::hop_nhat_fs(host.canonicalize(p).map(Value::Str), span)
+        super::super::super::hop_nhat_fs_ten(ten, host.canonicalize(p).map(Value::Str), span)
     }
 }
 
@@ -180,7 +186,7 @@ pub(crate) mod fscurrentdir {
         let host = host
             .fs()
             .ok_or_else(|| super::super::super::khong_host(ten, span))?;
-        super::super::super::hop_nhat_fs(host.current_dir().map(Value::Str), span)
+        super::super::super::hop_nhat_fs_ten(ten, host.current_dir().map(Value::Str), span)
     }
 }
 
@@ -215,7 +221,7 @@ pub(crate) mod fsissymlink {
         let host = host
             .fs()
             .ok_or_else(|| super::super::super::khong_host(ten, span))?;
-        super::super::super::hop_nhat_fs(host.is_symlink(p).map(Value::Bool), span)
+        super::super::super::hop_nhat_fs_ten(ten, host.is_symlink(p).map(Value::Bool), span)
     }
 }
 
@@ -246,11 +252,13 @@ pub(crate) mod fsmkdirall {
             .ok_or_else(|| super::super::super::khong_host(ten, span))?;
         match id {
             StdId::FsMkdir => {
-                super::super::super::hop_nhat_fs(host.mkdir(p).map(|()| Value::Unit), span)
+                super::super::super::hop_nhat_fs_ten(ten, host.mkdir(p).map(|()| Value::Unit), span)
             }
-            StdId::FsMkdirAll => {
-                super::super::super::hop_nhat_fs(host.mkdir_all(p).map(|()| Value::Unit), span)
-            }
+            StdId::FsMkdirAll => super::super::super::hop_nhat_fs_ten(
+                ten,
+                host.mkdir_all(p).map(|()| Value::Unit),
+                span,
+            ),
             _ => Err(super::super::super::loi(
                 format!("hàm tạo thư mục không xác định: `{ten}`"),
                 span,
@@ -290,6 +298,6 @@ pub(crate) mod fsreadlink {
         let host = host
             .fs()
             .ok_or_else(|| super::super::super::khong_host(ten, span))?;
-        super::super::super::hop_nhat_fs(host.read_link(p).map(Value::Str), span)
+        super::super::super::hop_nhat_fs_ten(ten, host.read_link(p).map(Value::Str), span)
     }
 }

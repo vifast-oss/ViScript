@@ -61,7 +61,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             kiem_quyen(host.kiem_cap_env_meta("temp_dir"), span)?;
             let h = host.env().ok_or_else(|| khong_host(name, span))?;
             let r = h.temp_dir();
-            hop_nhat_fs(r.map(Value::Str), span)
+            hop_nhat_fs_ten(name, r.map(Value::Str), span)
         }
         StdId::EnvGetOr => {
             let ten = chuoi(name, &args[0], 0, span)?;
