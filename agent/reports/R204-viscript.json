@@ -14544,16 +14544,22 @@
       ],
       "note": "(0.14-2 · VD-1011) Tài liệu 5 ngữ + upgrade guide 0.13→0.14 + bump 0.14.0 + cache key 60e2ec5e… + sổ/ROADMAP/BOI",
       "commits": [
-        "6d9116a7b"
+        "6d9116a7b",
+        "988be945b",
+        "0e41f7486"
       ]
     },
     {
       "id": "ST-1395",
       "status": "DONE",
       "gates": [
-        "—"
+        "fast",
+        "full"
       ],
-      "note": "(0.14-3 · VD-1011) Phát hành v0.14.0: cổng đầy đủ, soak 10 vòng, 3-OS, asset ký Ed25519, tag annotated + push, GitHub Release Latest, E2E live, deploy web — bằng chứng điền sau khi hoàn tất"
+      "note": "(0.14-3 · VD-1011/VD-1012) Phát hành v0.14.0: gate --fast, workspace test, clippy, vis-diff 100k, soak 10/10, 3-OS full, asset ký Ed25519, tag v0.14.0, Release Latest, E2E live, deploy web; PASS",
+      "commits": [
+        "0e41f7486"
+      ]
     },
     {
       "id": "ST-1396",
@@ -14583,16 +14589,16 @@
     "alive": null
   },
   "perf": {
-    "release": "v0.14.0 — code/tài liệu xong 2026-12-19, đang chạy cổng đầy đủ và phát hành (bổ sung kết quả sau khi đạt cổng)",
-    "wave": "0.14.0 bộ kiểu thời gian hạng nhất + IANA/DST + TOML local date-time (VD-1010/VD-1011)",
+    "release": "v0.14.0 — ĐÃ PHÁT HÀNH HOÀN TẤT 2026-12-19 (chỉ tag v0.14.0, không 1.0.0, bản bổ sung): tag object d93a2e5230cf5a0987342336d15277966181f980 → 0e41f7486; Release Latest 14 asset ký Ed25519 SHA256SUMS f78ba320…; E2E live PASS; web build-20261219183136 + live check PASS; tiếp theo lập kế hoạch v0.15.0 tới 10:00 JST 2026-12-21",
+    "wave": "0.14.0 bộ 7 kiểu thời gian hạng nhất + 63 hàm std/time + DST gap/fold + tzdb fallback 33 native + TOML local date-time (VD-1010/1011/1012); API-STD 565/34",
     "h_code": "c3159c64b",
     "api_std": "565/34",
     "api_codes": 59,
     "catalog": 631,
     "cache_phien_ban": "0.14.0+v014-2026-12-19-0.14-time-types-tz-dst-toml",
-    "verification": "Chưa hoàn tất phát hành — bằng chứng cổng đầy đủ/soak/3-OS/asset/E2E/deploy sẽ được điền sau khi chạy.",
-    "non_goals": "Không phải toàn bộ Temporal (7 kiểu, ms, năm 0000..=9999, lịch Gregorian, chưa format tuỳ biến); parser TZif subset; bảng tzdb nhúng 33 múi giờ native-only, WASM không nhúng; sleep_ms đồng bộ; các hạng mục hardening/đồng thời/HTTP/plugin runtime của KE-HOACH-0.14.0 chưa làm; soak 24h/fuzz 8h chưa chạy",
-    "tag_policy": "VD-1010/VD-1011: chỉ tag v0.14.0 (không 1.0.0), bản bổ sung không vis migrate; không retag v0.1.0..v0.13.0"
+    "verification": "commit 0e41f7486: local gate --fast PASS (gate-rc2.log e2d8b0c9…), cargo test --workspace PASS, clippy workspace -D warnings PASS, vis-diff 100k lech=0 (95.7s seed 3523158054, 05474ffb…), vis-targets/--wasm PASS (sem 390/390, suite 30/30, conformance 404×2), soak 10/10 vòng OK 906s (soak-rc.log ef13daa3…), fuzz parser 300s 37.065.081 ca + lex 60s 5.860.864 ca 0 vi phạm/0 hỏng, vis-web-build --apply PASS (wasm 9df92b95…, gzip-9 2.055.526 B), browser QA PASS (browser-web-rc.log be0b642e…), 3-OS full PASS: macOS gate-macos-full.log c6f13809…, Windows gate-windows-full.log 86aa3028…, Linux local; 14 asset ký Ed25519 SHA256SUMS f78ba320… sha256sum -c 13/13 + tải lại verify PASS (9de54d23…), E2E live PASS (860ed0a8…: visup 0.14.0, vis 0.14.0, visup verify 0.14.0 ok 3 tệp, release e2e ok), deploy web build-20261219183136 + live check PASS (6411eb05…: 5 ngữ/0.14.0, reference 565/std time 85, wasm 9df92b95…, /healthz). Chưa chạy soak 24h/fuzz 8h.",
+    "non_goals": "Không phải toàn bộ Temporal (7 kiểu, ms, năm 0000..=9999, lịch Gregorian, chưa format tuỳ biến); parser TZif subset; bảng tzdb nhúng 33 múi giờ native-only, WASM không nhúng; sleep_ms đồng bộ; các hạng mục hardening/đồng thời/HTTP/plugin runtime của KE-HOACH-0.14.0 chuyển sang v0.15.0; soak 24h/fuzz 8h chưa chạy",
+    "tag_policy": "VD-1011/1012: đã tạo tag annotated v0.14.0 (object d93a2e52… → 0e41f7486), push thường main+v0.14.0 (không --force); không tag 1.0.0, không retag v0.1.0..v0.13.0."
   },
   "blocked": [
     {
