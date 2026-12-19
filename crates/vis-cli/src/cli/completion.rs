@@ -295,6 +295,8 @@ pub(crate) const CO_THEO_LENH: &[(&str, &[&str])] = &[
             "--shard",
             "--jobs",
             "--slowest",
+            "--update-snapshots",
+            "--snapshot-update",
             "--lang",
             "-p",
             "--package",

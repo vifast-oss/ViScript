@@ -197,6 +197,71 @@ fn st1082_doc_tep_test_tran_va_fifo_khong_treo() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// **ST-1383 (0.13-6d, ADR-040)** — `doc_tep_byte_test` đọc **byte thô** (giữ nguyên dòng SPDX và
+/// newline cuối, không bỏ/cắt).
+#[test]
+fn st1383_doc_tep_byte_test_giu_nguyen_byte() {
+    let d = std::env::temp_dir().join(format!("vis-st1383-bytes-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let p = d.join("a.snap");
+    let raw = b"# SPDX-License-Identifier: MIT OR Apache-2.0\nxin chao\n";
+    std::fs::write(&p, raw).unwrap();
+    assert_eq!(doc_tep_byte_test(&p).unwrap(), raw);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// **ST-1383 (0.13-6d, ADR-040)** — `ghi_snap_an_toan`: ghi/đè nguyên tử trong gốc (kể cả gốc là
+/// chính tệp fixture), từ chối đích symlink, fixture symlink và thư mục con symlink ra ngoài gốc.
+#[test]
+fn st1383_ghi_snap_an_toan_va_tu_choi_symlink() {
+    let d = std::env::temp_dir().join(format!("vis-st1383-write-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let f = d.join("a.vis");
+    std::fs::write(&f, "print(1)\n").unwrap();
+    let s = d.join("a.snap");
+    ghi_snap_an_toan(&d, &f, &s, b"1\n").unwrap();
+    assert_eq!(std::fs::read(&s).unwrap(), b"1\n");
+    ghi_snap_an_toan(&d, &f, &s, b"2\n").unwrap();
+    assert_eq!(std::fs::read(&s).unwrap(), b"2\n");
+    // Gốc truyền vào là chính tệp fixture ⇒ cho phép ghi cạnh nó.
+    ghi_snap_an_toan(&f, &f, &s, b"3\n").unwrap();
+    assert_eq!(std::fs::read(&s).unwrap(), b"3\n");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::symlink;
+        // Đích symlink bị từ chối, tệp ngoài giữ nguyên.
+        let ngoai = d.join("ngoai.txt");
+        std::fs::write(&ngoai, b"cu").unwrap();
+        let link = d.join("link.snap");
+        symlink(&ngoai, &link).unwrap();
+        let e = ghi_snap_an_toan(&d, &f, &link, b"moi").unwrap_err();
+        assert!(e.contains("không phải tệp thường"), "{e}");
+        assert_eq!(std::fs::read(&ngoai).unwrap(), b"cu");
+        // Thư mục con là symlink ra ngoài gốc ⇒ snapshot ngoài gốc bị từ chối.
+        let ngoai_dir =
+            std::env::temp_dir().join(format!("vis-st1383-ngoai-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&ngoai_dir);
+        std::fs::create_dir_all(&ngoai_dir).unwrap();
+        std::fs::write(ngoai_dir.join("b.vis"), "print(2)\n").unwrap();
+        let sub = d.join("sub");
+        symlink(&ngoai_dir, &sub).unwrap();
+        let f2 = sub.join("b.vis");
+        let snap2 = sub.join("b.snap");
+        let e = ghi_snap_an_toan(&d, &f2, &snap2, b"2\n").unwrap_err();
+        assert!(e.contains("ngoài gốc"), "{e}");
+        assert!(!ngoai_dir.join("b.snap").exists());
+        let _ = std::fs::remove_dir_all(&ngoai_dir);
+        // Fixture là symlink bị từ chối.
+        let f_link = d.join("flink.vis");
+        symlink(&f, &f_link).unwrap();
+        let e = ghi_snap_an_toan(&d, &f_link, &d.join("flink.snap"), b"x").unwrap_err();
+        assert!(e.contains("không phải tệp thường"), "{e}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 /// **ST-1377 (0.13-6d)** — `esc_xml` thoát đủ 5 thực thể XML và thay ký tự điều khiển C0 không hợp lệ.
 #[test]
 fn esc_xml_thoat_du_va_thay_ky_tu_dieu_khien() {

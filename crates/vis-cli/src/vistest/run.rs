@@ -9,7 +9,7 @@ use super::*;
 
 fn usage_text() -> String {
     let mut s = String::new();
-    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--cap <spec>] [--timeout <ms>] [--json] [--reporter tap|json|junit] [--junit] [--json-out <path>] [--junit-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [--lang vi|en|ja|zh|ko] [thư mục|tệp]");
+    s.push_str("dùng: vis test [--interp] [--strict-caps] [--no-strict-caps] [--cap <spec>] [--timeout <ms>] [--json] [--reporter tap|json|junit] [--junit] [--json-out <path>] [--junit-out <path>] [--filter <substr>] [--fail-fast] [--list] [--repeat <N>] [--shuffle [--seed <u64>]] [--shard <I>/<N>] [--jobs <N>] [--slowest <N>] [--update-snapshots] [--lang vi|en|ja|zh|ko] [thư mục|tệp]");
     s.push('\n');
     s.push_str("  --filter <từ khoá>: chỉ chạy ca có tên `test fn` hoặc đường dẫn hiển thị khớp <từ khoá> (không phân biệt hoa/thường; nhiều từ cách nhau bởi khoảng trắng là AND); chuỗi rỗng hoặc không khớp ⇒ `1..0`, exit 0
   --list: chỉ in tên các ca đã chọn (mỗi dòng), không chạy; --list --json in {{\"tests\":[…]}}.");
@@ -29,6 +29,8 @@ fn usage_text() -> String {
     s.push_str("  --jobs <N>: chạy N đơn vị (ca × lần lặp) song song (số nguyên ≥ 1, mặc định 1); kết quả/TAP/JSON in theo đúng thứ tự cũ; --fail-fast ngừng lập lịch sau lần đỏ đầu (đơn vị đang chạy vẫn xong ⇒ plan = số đã chạy); --list bỏ qua --jobs");
     s.push('\n');
     s.push_str("  --slowest <N>: sau TAP/JSON (stdout không đổi) in tối đa N đơn vị đã chạy lâu nhất ra stderr, giảm dần, hoà giữ thứ tự gốc: `# slowest: <ms> ms - <tên>` (dưới 1 ms dùng `<us> us`); N nguyên ≥ 1; không đi với --list");
+    s.push('\n');
+    s.push_str("  --update-snapshots (bí danh --snapshot-update): fixture có `<tên>.snap` ⇒ ghi đè `.snap` bằng stdout thô chính xác (chỉ khi exit khớp) và coi `ok`; fixture chưa có `.out/.snap/.err/.trap/.out_prefix` ⇒ tạo `.snap` mới; `.err`/`.trap`/`.out_prefix` giữ hành vi cũ (không dùng `.snap`); báo số tệp đã ghi ra stderr `# snapshots:`; không đi với `--list` hoặc `--jobs > 1`");
     s.push('\n');
     s
 }
@@ -88,6 +90,8 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut jobs: Option<usize> = None;
     // **VD-270**: `--slowest <N>` — in N đơn vị chậm nhất ra stderr sau TAP/JSON.
     let mut slowest: Option<usize> = None;
+    // **ST-1383 (0.13-6d, ADR-040)**: `--update-snapshots` — ghi/đè `.snap` của fixture.
+    let mut update_snapshots = false;
     let mut lang: Option<vis_diag::Lang> = None;
     let mut duong: Option<PathBuf> = None;
     let mut i = 0;
@@ -224,6 +228,8 @@ pub fn run(args: &[String]) -> ExitCode {
             }
             "--fail-fast" => fail_fast = true,
             "--list" => list = true,
+            // **ST-1383 (0.13-6d)**: cập nhật/tạo `.snap` khi chạy fixture.
+            "--update-snapshots" | "--snapshot-update" => update_snapshots = true,
             // **VD-270**: `--shuffle` không tham số; `--seed` là u64 (thiếu/sai ⇒ exit 2).
             "--shuffle" => shuffle = true,
             "--seed" => {
@@ -440,6 +446,16 @@ pub fn run(args: &[String]) -> ExitCode {
         eprintln!("vis test: `--slowest` không đi với `--list` (không có ca nào chạy)");
         return ExitCode::from(2);
     }
+    // **ST-1383 (0.13-6d)**: `--update-snapshots` không đi với `--list` (không chạy ca nào) và
+    // không đi với `--jobs > 1` (ghi tệp `.snap` tuần tự, tránh tranh chấp nhiều worker).
+    if update_snapshots && list {
+        eprintln!("vis test: `--update-snapshots` không đi với `--list`");
+        return ExitCode::from(2);
+    }
+    if update_snapshots && jobs.is_some_and(|n| n > 1) {
+        eprintln!("vis test: `--update-snapshots` không đi với `--jobs > 1` (ghi `.snap` tuần tự)");
+        return ExitCode::from(2);
+    }
     // **VD-270**: `--seed` chỉ có nghĩa khi xáo; thiếu `--shuffle` ⇒ lỗi dùng (exit 2).
     if seed.is_some() && !shuffle {
         eprintln!("vis test: `--seed` chỉ dùng cùng `--shuffle`");
@@ -597,6 +613,7 @@ pub fn run(args: &[String]) -> ExitCode {
         jobs: jobs.unwrap_or(1),
         fail_fast,
         lang,
+        update_snap: update_snapshots,
     };
     let ket_qua = if cfg.jobs <= 1 {
         chay_tuan_tu(&ca, &cfg)
@@ -606,8 +623,12 @@ pub fn run(args: &[String]) -> ExitCode {
     // **VD-270** (`--slowest`): chỉ giữ thời gian của **đơn vị đã chạy** (đúng thứ tự gốc);
     // `--fail-fast` để đuôi `None` nên không bao giờ lọt vào báo cáo.
     let mut thoi_gian_ds: Vec<(String, std::time::Duration)> = Vec::new();
+    let mut snap_da_ghi = 0usize;
     for (ten, kq, thoi_gian) in ket_qua.into_iter().flatten() {
         let so = cases.len() + 1;
+        if kq.snap_ghi {
+            snap_da_ghi += 1;
+        }
         if kq.ok {
             than.push_str(&format!("ok {so} - {ten}\n"));
         } else {
@@ -655,6 +676,11 @@ pub fn run(args: &[String]) -> ExitCode {
         print!("{}", xml.as_deref().unwrap_or_default());
     } else {
         print!("{tap}");
+    }
+    // **ST-1383 (0.13-6d)**: chỉ khi có `--update-snapshots` mới báo số `.snap` đã ghi (stderr,
+    // không đổi TAP/JSON stdout; không cờ ⇒ không in gì thêm).
+    if update_snapshots {
+        eprintln!("# snapshots: đã ghi {snap_da_ghi} tệp .snap");
     }
     // **VD-270** (`--slowest`): sau TAP/JSON, **chỉ stderr**, tối đa N dòng, giảm dần; hoà giữ
     // thứ tự gốc nhờ `sort_by_key` ổn định. Không cờ ⇒ không in gì thêm.

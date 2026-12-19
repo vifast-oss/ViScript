@@ -62,6 +62,8 @@ mod pipeline;
 mod render;
 #[path = "cli_it/repl_term.rs"]
 mod repl_term;
+#[path = "cli_it/snapshot.rs"]
+mod snapshot;
 #[path = "cli_it/soak_script.rs"]
 mod soak_script;
 #[path = "cli_it/span_tep.rs"]

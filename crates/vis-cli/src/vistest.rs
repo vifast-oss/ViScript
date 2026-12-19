@@ -51,6 +51,14 @@
 //!   và usage nêu `--slowest`; `--slowest` + `--list` ⇒ exit **2** (không có thời gian chạy).
 //!   `--jobs`/`--repeat`/`--shard`/`--filter`/`--shuffle` compose; `--slowest` áp **sau** khi đã
 //!   có danh sách đơn vị.
+//!
+//! **ST-1383 (0.13-6d, ADR-040)** — snapshot test cho fixture:
+//! - `<tên>.snap` cùng thư mục fixture (không có `.err`/`.trap`/`.out_prefix`) là kỳ vọng **stdout
+//!   thô byte-chính-xác** (không bỏ SPDX, kể cả newline cuối) và **ưu tiên hơn** `<tên>.out`;
+//!   `.exit` vẫn áp (mặc định 0). Không `.snap` + không cờ ⇒ nguyên hành vi/byte cũ.
+//! - `--update-snapshots` (bí danh `--snapshot-update`): ghi đè `.snap` đã có (chỉ khi exit khớp),
+//!   hoặc tạo `.snap` mới cho fixture không có `.out/.snap/.err/.trap/.out_prefix`; báo
+//!   `# snapshots: đã ghi <N> tệp .snap` ra stderr; không đi với `--list`/`--jobs > 1`.
 
 use std::path::{Path, PathBuf};
 
@@ -72,6 +80,13 @@ pub(crate) use run::usage_ok;
 /// (FIFO/quá trần không treo; lỗi → semantics `unwrap_or_default`/`.ok()?` tại caller).
 pub(super) fn doc_tep_test(p: &Path) -> std::io::Result<String> {
     crate::cli::fmt::doc_tep_chuoi(p, crate::cli::fmt::TRAN_STDIN_BYTES)
+}
+
+/// **ST-1383 (0.13-6d, ADR-040)** — đọc tệp kỳ vọng theo **byte thô** (cùng trần 16 MiB + kiểm
+/// tệp thường như [`doc_tep_test`]); snapshot `.snap` so chính xác từng byte nên không đi qua
+/// `String` và không bỏ dòng SPDX.
+pub(super) fn doc_tep_byte_test(p: &Path) -> std::io::Result<Vec<u8>> {
+    vis_core::host::fsio::doc_tep_thuong_co_tran(p, crate::cli::fmt::TRAN_STDIN_BYTES as u64, false)
 }
 
 /// **ST-101b (tạm)**: escape JSON hiện tại — tách để đo đỏ (sau thay bằng `json_esc`).
