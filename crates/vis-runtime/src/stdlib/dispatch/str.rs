@@ -323,16 +323,16 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let mut ds = Vec::with_capacity(xs.len());
             for (i, v) in xs.iter().enumerate() {
                 let Value::Str(s) = v else {
-                    return Ok(Value::err(Value::ban_ghi_error(
+                    return Ok(err_std(
+                        name,
                         format!("`{name}`: phần tử {i} phải là `str`, được `{}`", v.show()),
-                        None,
-                    )));
+                    ));
                 };
                 ds.push(s.clone());
             }
             match strfromchars::from_chars(&ds) {
                 Ok(s) => Ok(Value::ok(Value::Str(s))),
-                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => Ok(err_std(name, m)),
             }
         }
         StdId::StrToFixed => {
@@ -342,7 +342,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let n = so(name, &args[1], 1, span)?;
             match strtofixed::to_fixed(*f, n) {
                 Ok(s) => Ok(Value::ok(Value::Str(s))),
-                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => Ok(err_std(name, m)),
             }
         }
         // **VD-270 (strfind)**: offset scalar Unicode; `find`/`rfind` ⇒ `int?`, `count` ⇒ `int`.

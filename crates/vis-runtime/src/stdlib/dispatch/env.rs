@@ -76,10 +76,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let h = host.env().ok_or_else(|| khong_host(name, span))?;
             match h.get(ten) {
                 Some(v) => Ok(Value::ok(Value::Str(v))),
-                None => Ok(Value::err(Value::ban_ghi_error(
+                None => Ok(err_std(
+                    name,
                     format!("`{name}`: thiếu biến môi trường `{ten}`"),
-                    None,
-                ))),
+                )),
             }
         }
         StdId::EnvParse => {
@@ -90,10 +90,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                         .map(|(k, v)| (Value::Str(k), Value::Str(v)))
                         .collect(),
                 ))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         _ => unreachable!("dispatch::env::goi chỉ nhận StdId::Env*"),

@@ -16,10 +16,7 @@ use vis_core::timeval::{
 use vis_core::value::TimeValue;
 
 fn err_res(name: &str, msg: String) -> R<Value> {
-    Ok(Value::err(Value::ban_ghi_error(
-        format!("`{name}`: {msg}"),
-        None,
-    )))
+    Ok(err_std(name, format!("`{name}`: {msg}")))
 }
 
 fn ok_t(t: TimeValue) -> Value {

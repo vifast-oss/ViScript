@@ -65,15 +65,15 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::ProcRun => {
             // **Audit Sóng 126**: chặn trước khi gọi host — `ngoai_day_du` blocking tới timeout.
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let cmd = duong(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             let stdin = chuoi(name, &args[2], 2, span)?;
             ket_qua(host.ngoai_day_du(cmd, &ds, stdin, span), name, span)
@@ -100,21 +100,21 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         }
         StdId::ProcRunWith | StdId::ProcRunWithOut => {
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let cmd = duong(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             let stdin = chuoi(name, &args[2], 2, span)?;
             let cwd = duong(name, &args[3], 3, span)?;
             let env = match env_kq(name, args, 4, span)? {
                 Ok(v) => v,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             let cwd = if cwd.is_empty() { None } else { Some(cwd) };
             let r = host.ngoai_day_du_with(cmd, &ds, stdin, cwd, &env, span);
@@ -127,15 +127,15 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // **ST-873 (VD-896)** — bản record `ProcOut { code: int, stdout: str, stderr: str }`.
         StdId::ProcRunOut => {
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let cmd = duong(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             let stdin = chuoi(name, &args[2], 2, span)?;
             ket_qua_out(host.ngoai_day_du(cmd, &ds, stdin, span), name, span)
@@ -143,15 +143,15 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         // **ST-877 (VD-901)** — `proc.spawn(cmd, args, stdin) -> Result[stream[str], Error]`.
         StdId::ProcSpawn => {
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let cmd = duong(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             let stdin = chuoi(name, &args[2], 2, span)?;
             match host.ngoai_dong(cmd, &ds, stdin, span) {
@@ -172,26 +172,26 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     ))))
                 }
                 Some(Err(Abort::Trap(t))) if t.code.short == "VS0604" => Err(Abort::Trap(t)),
-                Some(Err(Abort::Trap(t))) => Ok(Value::err(Value::ban_ghi_error(t.msg, None))),
+                Some(Err(Abort::Trap(t))) => Ok(err_std(name, t.msg)),
                 Some(Err(other)) => Err(other),
             }
         }
         // **ST-950b** (VD-927) — `proc.spawn_with(cmd, args, stdin, timeout_ms, idle_timeout_ms, stderr)`.
         StdId::ProcSpawnWith => {
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let cmd = duong(name, &args[0], 0, span)?;
             let ds = match argv_kq(name, args, 1, span)? {
                 Ok(v) => v,
                 Err(m) => {
-                    return Ok(Value::err(Value::ban_ghi_error(
+                    return Ok(err_std(
+                        name,
                         format!("{} {m}", vis_core::limits::PROC_SPAWN_BAD_ARG_TAG),
-                        None,
-                    )))
+                    ))
                 }
             };
             let stdin = chuoi(name, &args[2], 2, span)?;
@@ -199,35 +199,32 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let idle = so(name, &args[4], 4, span)?;
             let stderr_s = chuoi(name, &args[5], 5, span)?;
             if timeout < 0 {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!(
                         "{} `timeout_ms` phải >= 0, được {timeout}",
                         vis_core::limits::PROC_SPAWN_BAD_ARG_TAG
                     ),
-                    None,
-                )));
+                ));
             }
             if idle < 0 {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!(
                         "{} `idle_timeout_ms` phải >= 0, được {idle}",
                         vis_core::limits::PROC_SPAWN_BAD_ARG_TAG
                     ),
-                    None,
-                )));
+                ));
             }
             let stderr = match stderr_s {
                 "inherit" => vis_core::host::StderrMode::Inherit,
                 "discard" => vis_core::host::StderrMode::Discard,
                 "pipe" => vis_core::host::StderrMode::Pipe,
                 khac => {
-                    return Ok(Value::err(Value::ban_ghi_error(
-                        format!(
+                    return Ok(err_std(name, format!(
                             "{} `stderr` phải là \"inherit\", \"discard\" hoặc \"pipe\", được \"{khac}\"",
                             vis_core::limits::PROC_SPAWN_BAD_ARG_TAG
-                        ),
-                        None,
-                    )));
+                        )));
                 }
             };
             let opts = vis_core::host::SpawnOpts {
@@ -253,7 +250,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     ))))
                 }
                 Some(Err(Abort::Trap(t))) if t.code.short == "VS0604" => Err(Abort::Trap(t)),
-                Some(Err(Abort::Trap(t))) => Ok(Value::err(Value::ban_ghi_error(t.msg, None))),
+                Some(Err(Abort::Trap(t))) => Ok(err_std(name, t.msg)),
                 Some(Err(other)) => Err(other),
             }
         }
@@ -279,7 +276,7 @@ fn ket_qua_out(r: Option<Result<KetQua, Abort>>, name: &str, span: Span) -> R<Va
         None => Err(khong_host(name, span)),
         Some(Ok(kq)) => Ok(Value::ok(proc_out(kq))),
         Some(Err(Abort::Trap(t))) if t.code.short == "VS0604" => Err(Abort::Trap(t)),
-        Some(Err(Abort::Trap(t))) => Ok(Value::err(Value::ban_ghi_error(t.msg, None))),
+        Some(Err(Abort::Trap(t))) => Ok(err_std(name, t.msg)),
         Some(Err(other)) => Err(other),
     }
 }
@@ -298,7 +295,7 @@ fn ket_qua(r: Option<Result<vis_core::host::KetQua, Abort>>, name: &str, span: S
         ]))),
         // Bị từ chối quyền ⇒ trap VS0604 (không biến thành dữ liệu để tránh nuốt lỗi an ninh).
         Some(Err(Abort::Trap(t))) if t.code.short == "VS0604" => Err(Abort::Trap(t)),
-        Some(Err(Abort::Trap(t))) => Ok(Value::err(Value::ban_ghi_error(t.msg, None))),
+        Some(Err(Abort::Trap(t))) => Ok(err_std(name, t.msg)),
         Some(Err(other)) => Err(other),
     }
 }

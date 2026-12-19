@@ -117,7 +117,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             };
             match chuan_hoa(s, form) {
                 Ok(v) => Ok(Value::ok(Value::Str(v))),
-                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => Ok(err_std(name, m)),
             }
         }
         StdId::TextCasefold => {

@@ -18,16 +18,13 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::TimeSleepMs => {
             let ms = so(name, &args[0], 0, span)?;
             if ms < 0 {
-                return Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: thời lượng âm ({ms})"),
-                    None,
-                )));
+                return Ok(err_std(name, format!("`{name}`: thời lượng âm ({ms})")));
             }
             if ms > MAX_SLEEP_MS {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: {ms} ms vượt trần {MAX_SLEEP_MS}"),
-                    None,
-                )));
+                ));
             }
             if host.sched().borrow().frame.enabled {
                 if ms == 0 {

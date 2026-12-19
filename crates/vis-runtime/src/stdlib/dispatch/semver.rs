@@ -7,6 +7,7 @@
 use super::super::*;
 
 pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
+    let name = id.as_str();
     match id {
         StdId::SemverIsValid => {
             let s = chuoi("semver.is_valid", &args[0], 0, span)?;
@@ -17,7 +18,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let b = chuoi("semver.compare", &args[1], 1, span)?;
             match vis_core::semver::compare(a, b) {
                 Ok(n) => Ok(Value::ok(Value::Int(i64::from(n)))),
-                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => Ok(err_std(name, m)),
             }
         }
         _ => unreachable!("dispatch::semver::goi chỉ nhận StdId::Semver*"),

@@ -345,10 +345,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             match trong {
                 Err(e) => return hop_nhat_fs_ten(name, Err(e), span),
                 Ok(true) => {
-                    return Ok(Value::err(Value::ban_ghi_error(
+                    return Ok(err_std(
+                        name,
                         format!("`{name}`: đã ở trong giao dịch, không hỗ trợ lồng"),
-                        None,
-                    )));
+                    ));
                 }
                 Ok(false) => {}
             }
@@ -393,10 +393,10 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                     }
                     _ => {
                         rollback(host);
-                        Ok(Value::err(Value::ban_ghi_error(
+                        Ok(err_std(
+                            name,
                             format!("`{name}`: callback phải trả `Result[T, Error]`"),
-                            None,
-                        )))
+                        ))
                     }
                 },
             }

@@ -334,7 +334,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         StdId::ShellJoinPosix | StdId::ShellJoinWindows => {
             let ds = match ds_chuoi_kq(name, &args[0], 0, span)? {
                 Ok(v) => v,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             let kq = if id == StdId::ShellJoinPosix {
                 join_posix(&ds, name)
@@ -354,7 +354,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 Ok(xs) => Ok(Value::ok(Value::list(
                     xs.into_iter().map(Value::Str).collect(),
                 ))),
-                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => Ok(err_std(name, m)),
             }
         }
         _ => unreachable!("dispatch::shell::goi nhận nhầm `{name}`"),

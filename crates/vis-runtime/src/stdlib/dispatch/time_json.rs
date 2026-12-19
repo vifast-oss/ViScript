@@ -475,20 +475,14 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             match parse_duration(s) {
                 Ok(ms) => Ok(Value::ok(Value::Int(ms))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         StdId::TimeFormatDuration => {
             let ms = so(name, &args[0], 0, span)?;
             match format_duration(ms) {
                 Ok(s) => Ok(Value::ok(Value::Str(s))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         StdId::TimeNowMs => {

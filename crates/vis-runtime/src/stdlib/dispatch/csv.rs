@@ -174,10 +174,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                         .map(|r| Value::list(r.into_iter().map(Value::Str).collect::<Vec<_>>()))
                         .collect::<Vec<_>>(),
                 ))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         StdId::CsvEncode => {
@@ -188,12 +185,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             let delim = match ky_tu(name, &args[1], 1, span) {
                 Ok(c) => c,
-                Err(e) => {
-                    return Ok(Value::err(Value::ban_ghi_error(
-                        format!("`{name}`: {e}"),
-                        None,
-                    )))
-                }
+                Err(e) => return Ok(err_std(name, format!("`{name}`: {e}"))),
             };
             match parse_with(s, delim) {
                 Ok(rows) => Ok(Value::ok(Value::list(
@@ -201,25 +193,17 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                         .map(|r| Value::list(r.into_iter().map(Value::Str).collect::<Vec<_>>()))
                         .collect::<Vec<_>>(),
                 ))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         StdId::CsvEncodeWith => {
             let out = match hang_kq(name, &args[0], span)? {
                 Ok(o) => o,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             let delim = match ky_tu(name, &args[1], 1, span) {
                 Ok(c) => c,
-                Err(e) => {
-                    return Ok(Value::err(Value::ban_ghi_error(
-                        format!("`{name}`: {e}"),
-                        None,
-                    )))
-                }
+                Err(e) => return Ok(err_std(name, format!("`{name}`: {e}"))),
             };
             Ok(Value::ok(Value::Str(encode_with(&out, delim))))
         }
@@ -246,14 +230,14 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         StdId::CsvColumn => {
             let rows = match hang_kq(name, &args[0], span)? {
                 Ok(o) => o,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             let idx = so(name, &args[1], 1, span)?;
             if idx < 0 {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chỉ số cột phải ≥ 0, được {idx}"),
-                    None,
-                )));
+                ));
             }
             let idx = usize::try_from(idx).unwrap_or(usize::MAX);
             let out: Vec<Value> = rows
@@ -297,30 +281,27 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 match v {
                     Value::Str(s) => cols.push(s.clone()),
                     other => {
-                        return Ok(Value::err(Value::ban_ghi_error(
+                        return Ok(err_std(
+                            name,
                             format!("`{name}`: cols phải là `list[str]`, gặp `{}`", other.show()),
-                            None,
-                        )))
+                        ))
                     }
                 }
             }
             if cols.is_empty() {
-                return Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: cols rỗng"),
-                    None,
-                )));
+                return Ok(err_std(name, format!("`{name}`: cols rỗng")));
             }
             let mut rows: Vec<Vec<String>> = Vec::with_capacity(recs.len() + 1);
             rows.push(cols.clone());
             for r in recs {
                 let Value::Map(m) = r else {
-                    return Ok(Value::err(Value::ban_ghi_error(
+                    return Ok(err_std(
+                        name,
                         format!(
                             "`{name}`: mỗi bản ghi phải là `map[str, str]`, được `{}`",
                             r.show()
                         ),
-                        None,
-                    )));
+                    ));
                 };
                 let mut row = Vec::with_capacity(cols.len());
                 for c in &cols {
@@ -328,13 +309,13 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                         None => row.push(String::new()),
                         Some(Value::Str(s)) => row.push(s.clone()),
                         Some(other) => {
-                            return Ok(Value::err(Value::ban_ghi_error(
+                            return Ok(err_std(
+                                name,
                                 format!(
                                     "`{name}`: giá trị cột `{c}` phải là `str`, gặp `{}`",
                                     other.show()
                                 ),
-                                None,
-                            )));
+                            ));
                         }
                     }
                 }

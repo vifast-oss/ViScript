@@ -10,15 +10,15 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
         StdId::ArgsParse => {
             let argv = match ds_chuoi_kq(name, &args[0], 0, span)? {
                 Ok(v) => v,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             let spec = match ds_chuoi_kq(name, &args[1], 1, span)? {
                 Ok(v) => v,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             match vis_core::args::parse(&argv, &spec) {
                 Ok(v) => Ok(Value::ok(v)),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(e, None))),
+                Err(e) => Ok(err_std(name, e)),
             }
         }
         StdId::ArgsHelp => {

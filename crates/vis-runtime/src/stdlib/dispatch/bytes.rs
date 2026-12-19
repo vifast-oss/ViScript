@@ -63,19 +63,19 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let mut out = Vec::with_capacity(xs.len());
             for (i, v) in xs.iter().enumerate() {
                 let Value::Int(n) = v else {
-                    return Ok(Value::err(Value::ban_ghi_error(
+                    return Ok(err_std(
+                        name,
                         format!(
                             "`{name}`: phần tử chỉ số {i} phải là `int`, được `{}`",
                             v.show()
                         ),
-                        None,
-                    )));
+                    ));
                 };
                 if !(0..=255).contains(n) {
-                    return Ok(Value::err(Value::ban_ghi_error(
+                    return Ok(err_std(
+                        name,
                         format!("`{name}`: phần tử chỉ số {i} = {n} ngoài 0..=255"),
-                        None,
-                    )));
+                    ));
                 }
                 out.push(*n as u8);
             }
@@ -89,10 +89,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             };
             match super::crypto::hex_parse(s) {
                 Ok(bs) => Ok(Value::ok(Value::Bytes(bs))),
-                Err((pos, e)) => Ok(Value::err(Value::ban_ghi_error(
+                Err((pos, e)) => Ok(err_std(
+                    name,
                     format!("`{name}`: {e} tại vị trí byte {pos}"),
-                    None,
-                ))),
+                )),
             }
         }
         StdId::BytesConcat => {
@@ -120,10 +120,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let bs = bytes_arg(args, 0, name);
             match String::from_utf8(bs.to_vec()) {
                 Ok(s) => Ok(Value::ok(Value::Str(s))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
+                Err(e) => Ok(err_std(
+                    name,
                     format!("`{name}`: dãy byte không phải UTF-8 hợp lệ ({e})"),
-                    None,
-                ))),
+                )),
             }
         }
         StdId::BytesHex => {
@@ -211,7 +211,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                 StdId::BytesWriteU32Le | StdId::BytesWriteU32Be => 4,
                 _ => 8,
             };
-            let err = |msg: String| Ok(Value::err(Value::ban_ghi_error(msg, None)));
+            let err = |msg: String| Ok(err_std(name, msg));
             let Some(start) = usize::try_from(*off).ok() else {
                 return err(format!("`{name}`: offset {off} âm/ngoài miền"));
             };

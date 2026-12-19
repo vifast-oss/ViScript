@@ -15,10 +15,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
                         .map(|(k, v)| (Value::Str(k), Value::Str(v)))
                         .collect(),
                 ))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         StdId::IniEncode => {
@@ -26,25 +23,19 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let mut cap = Vec::with_capacity(m.iter().count());
             for (k, v) in m.iter() {
                 let Value::Str(k) = k else {
-                    return Ok(Value::err(Value::ban_ghi_error(
-                        format!("`{name}`: khoá phải là `str`"),
-                        None,
-                    )));
+                    return Ok(err_std(name, format!("`{name}`: khoá phải là `str`")));
                 };
                 let Value::Str(v) = v else {
-                    return Ok(Value::err(Value::ban_ghi_error(
+                    return Ok(err_std(
+                        name,
                         format!("`{name}`: giá trị của `{k}` phải là `str`"),
-                        None,
-                    )));
+                    ));
                 };
                 cap.push((k.clone(), v.clone()));
             }
             match vis_core::ini::encode(&cap) {
                 Ok(s) => Ok(Value::ok(Value::Str(s))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         _ => unreachable!("dispatch::ini::goi chỉ nhận StdId::Ini*"),

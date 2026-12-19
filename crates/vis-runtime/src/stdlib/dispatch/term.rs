@@ -97,10 +97,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
             let style = match style_tu_spec(spec) {
                 Ok(s) => s,
                 Err(e) => {
-                    return Ok(Value::err(Value::ban_ghi_error(
-                        format!("`{name}`: {e}"),
-                        None,
-                    )));
+                    return Ok(err_std(name, format!("`{name}`: {e}")));
                 }
             };
             let mut t = AnsiPosix::with_writer(Vec::new()).with_color(color_mode(host));

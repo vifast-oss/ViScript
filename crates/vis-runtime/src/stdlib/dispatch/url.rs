@@ -306,10 +306,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             match tach(s) {
                 Ok(t) => Ok(thanh_phan_value(&t)),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         StdId::UrlJoin => {
@@ -317,27 +314,17 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let rel_s = chuoi(name, &args[1], 1, span)?;
             let base = match tach(base_s) {
                 Ok(t) => t,
-                Err(e) => {
-                    return Ok(Value::err(Value::ban_ghi_error(
-                        format!("`{name}`: base không hợp lệ: {e}"),
-                        None,
-                    )))
-                }
+                Err(e) => return Ok(err_std(name, format!("`{name}`: base không hợp lệ: {e}"))),
             };
             if base.scheme.is_none() {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: base phải là URL tuyệt đối (có scheme)"),
-                    None,
-                )));
+                ));
             }
             let rel = match tach(rel_s) {
                 Ok(t) => t,
-                Err(e) => {
-                    return Ok(Value::err(Value::ban_ghi_error(
-                        format!("`{name}`: rel không hợp lệ: {e}"),
-                        None,
-                    )))
-                }
+                Err(e) => return Ok(err_std(name, format!("`{name}`: rel không hợp lệ: {e}"))),
             };
             Ok(Value::ok(Value::Str(dung(&giai(&base, &rel)))))
         }
@@ -349,10 +336,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             match giai_ma(s, false) {
                 Ok(v) => Ok(Value::ok(Value::Str(v))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         StdId::UrlParseQuery => {

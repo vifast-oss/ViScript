@@ -34,35 +34,29 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::IoReadStdin => {
             kiem_quyen(host.kiem_cap_term(), span)?;
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let h = host.io().ok_or_else(|| khong_host(name, span))?;
             match h.read_stdin() {
                 Ok(s) => Ok(Value::ok(Value::Str(s))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         StdId::IoReadLine => {
             kiem_quyen(host.kiem_cap_term(), span)?;
             if host.sched().borrow().frame.enabled {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chưa hỗ trợ trong frame async (không fallback blocking)"),
-                    None,
-                )));
+                ));
             }
             let h = host.io().ok_or_else(|| khong_host(name, span))?;
             match h.read_line() {
                 Ok(s) => Ok(Value::ok(Value::Str(s))),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(
-                    format!("`{name}`: {e}"),
-                    None,
-                ))),
+                Err(e) => Ok(err_std(name, format!("`{name}`: {e}"))),
             }
         }
         _ => unreachable!("dispatch::io::goi chỉ nhận StdId::Io*"),

@@ -69,7 +69,7 @@ pub(crate) mod fsbytes {
                 // **Kiểm hết trước khi lấy host/ghi** — dữ liệu sai không được tạo hay cắt tệp.
                 let ds = match thanh_byte(ten, &args[1]) {
                     Ok(ds) => ds,
-                    Err(e) => return Ok(Value::err(Value::ban_ghi_error(e, None))),
+                    Err(e) => return Ok(crate::stdlib::helper::chung::err_std(ten, e)),
                 };
                 let host = host
                     .fs()

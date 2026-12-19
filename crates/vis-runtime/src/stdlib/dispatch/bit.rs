@@ -27,10 +27,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             let x = int_arg(args, 0, name);
             let n = int_arg(args, 1, name);
             if !(0..=63).contains(&n) {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: số đếm dịch chuyển phải trong 0..=63, được {n}"),
-                    None,
-                )));
+                ));
             }
             let k = n as u32;
             let v = match id {

@@ -11,12 +11,12 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[0], 0, span)?;
             match vis_core::toml::decode(s) {
                 Ok(v) => Ok(Value::ok(v)),
-                Err(e) => Ok(Value::err(Value::ban_ghi_error(e, None))),
+                Err(e) => Ok(err_std(name, e)),
             }
         }
         StdId::TomlEncode => match vis_core::toml::encode(&args[0]) {
             Ok(s) => Ok(Value::ok(Value::Str(s))),
-            Err(e) => Ok(Value::err(Value::ban_ghi_error(e, None))),
+            Err(e) => Ok(err_std(name, e)),
         },
         _ => unreachable!("dispatch::toml::goi chỉ nhận StdId::Toml*"),
     }

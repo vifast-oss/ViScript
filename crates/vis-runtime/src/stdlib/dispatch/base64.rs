@@ -103,14 +103,15 @@ fn bytes_value(out: Vec<u8>) -> Value {
 }
 
 pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
+    let name = id.as_str();
     match id {
         StdId::Base64Encode => match danh_sach_bytes(args, "base64.encode") {
             Ok(b) => Ok(Value::ok(Value::Str(enc(&b, STD, true)))),
-            Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+            Err(m) => Ok(err_std(name, m)),
         },
         StdId::Base64EncodeUrl => match danh_sach_bytes(args, "base64.encode_url") {
             Ok(b) => Ok(Value::ok(Value::Str(enc(&b, URL, false)))),
-            Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+            Err(m) => Ok(err_std(name, m)),
         },
         StdId::Base64Decode => {
             let Value::Str(s) = &args[0] else {
@@ -118,7 +119,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             };
             match dec(s, STD) {
                 Ok(b) => Ok(Value::ok(bytes_value(b))),
-                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => Ok(err_std(name, m)),
             }
         }
         StdId::Base64DecodeUrl => {
@@ -127,7 +128,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             };
             match dec(s, URL) {
                 Ok(b) => Ok(Value::ok(bytes_value(b))),
-                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => Ok(err_std(name, m)),
             }
         }
         StdId::Base64EncodeStr => {
@@ -145,7 +146,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
                     .map_err(|_| "base64: byte giải mã không phải UTF-8".to_string())
             }) {
                 Ok(s) => Ok(Value::ok(Value::Str(s))),
-                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => Ok(err_std(name, m)),
             }
         }
         StdId::Base64EncodeBytes => {
@@ -160,7 +161,7 @@ pub(crate) fn goi(id: StdId, args: &[Value], _span: Span) -> R<Value> {
             };
             match dec(s, STD) {
                 Ok(b) => Ok(Value::ok(Value::Bytes(b))),
-                Err(m) => Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => Ok(err_std(name, m)),
             }
         }
         _ => unreachable!("dispatch::base64::goi chỉ nhận StdId::Base64*"),

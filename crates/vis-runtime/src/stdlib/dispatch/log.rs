@@ -19,21 +19,21 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
         StdId::LogWithFields => {
             let lv = chuoi(name, &args[0], 0, span)?;
             let Some(level) = parse_level(lv) else {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: mức log `{lv}` không hợp lệ (debug|info|warn|error)"),
-                    None,
-                )));
+                ));
             };
             if level == Level::Off {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: mức `off` chỉ dùng cho VIS_LOG_LEVEL, không để phát log"),
-                    None,
-                )));
+                ));
             }
             let msg = chuoi(name, &args[1], 1, span)?;
             let fields = match lay_truong(name, &args[2], 2, span)? {
                 Ok(f) => f,
-                Err(m) => return Ok(Value::err(Value::ban_ghi_error(m, None))),
+                Err(m) => return Ok(err_std(name, m)),
             };
             (level, msg, fields)
         }
@@ -52,21 +52,11 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
     match enabled(env_level.as_deref(), level) {
         Ok(true) => {}
         Ok(false) => return Ok(Value::ok(Value::Unit)),
-        Err(e) => {
-            return Ok(Value::err(Value::ban_ghi_error(
-                format!("`{name}`: {e}"),
-                None,
-            )))
-        }
+        Err(e) => return Ok(err_std(name, format!("`{name}`: {e}"))),
     }
     let json = match dung_json(env_fmt.as_deref()) {
         Ok(v) => v,
-        Err(e) => {
-            return Ok(Value::err(Value::ban_ghi_error(
-                format!("`{name}`: {e}"),
-                None,
-            )))
-        }
+        Err(e) => return Ok(err_std(name, format!("`{name}`: {e}"))),
     };
     let line = if json {
         json_line(level, msg, &fields)
@@ -76,10 +66,7 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
     let io = host.io().ok_or_else(|| khong_host(name, span))?;
     match io.eprintln(&line) {
         Ok(()) => Ok(Value::ok(Value::Unit)),
-        Err(e) => Ok(Value::err(Value::ban_ghi_error(
-            format!("`{name}`: ghi stderr lỗi: {e}"),
-            None,
-        ))),
+        Err(e) => Ok(err_std(name, format!("`{name}`: ghi stderr lỗi: {e}"))),
     }
 }
 

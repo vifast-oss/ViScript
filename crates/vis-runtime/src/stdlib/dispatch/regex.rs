@@ -10,10 +10,7 @@ use regex_lite::Regex;
 use super::super::*;
 
 fn loi_mau(name: &str, e: regex_lite::Error) -> Value {
-    Value::err(Value::ban_ghi_error(
-        format!("`{name}`: mẫu regex không hợp lệ: {e}"),
-        None,
-    ))
+    err_std(name, format!("`{name}`: mẫu regex không hợp lệ: {e}"))
 }
 
 /// **ST-935 (F8)** — trần đầu ra của các hàm regex tích luỹ kết quả: sàn tuyệt đối
@@ -25,10 +22,7 @@ fn tran_regex(input_len: usize) -> usize {
 }
 
 fn loi_tran(name: &str, tran: usize) -> Value {
-    Value::err(Value::ban_ghi_error(
-        format!("`{name}`: đầu ra vượt trần {tran} byte"),
-        None,
-    ))
+    err_std(name, format!("`{name}`: đầu ra vượt trần {tran} byte"))
 }
 
 /// **ST-935 (F8)** — giải một tham chiếu nhóm `$ref`/`${ref}` đúng luật
@@ -279,10 +273,10 @@ pub(crate) fn goi(id: StdId, args: &[Value], span: Span) -> R<Value> {
             let s = chuoi(name, &args[1], 1, span)?;
             let idx = so(name, &args[2], 2, span)?;
             if idx < 0 {
-                return Ok(Value::err(Value::ban_ghi_error(
+                return Ok(err_std(
+                    name,
                     format!("`{name}`: chỉ số nhóm phải ≥ 0, được {idx}"),
-                    None,
-                )));
+                ));
             }
             let re = match Regex::new(pat) {
                 Ok(re) => re,
