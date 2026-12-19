@@ -159,17 +159,37 @@ mod tests {
         ] {
             assert!(labels.contains(&m), "thiếu {m}");
         }
-        // Bảng mới: có `first`, không còn ba nhãn giả next/fold/for_each.
+        // Bảng mới: có `first`, không còn nhãn giả next/for_each; `fold` đã có thật từ ST-1386.
         assert!(labels.contains(&"is_empty"), "set thiếu is_empty (S2-5)");
         // **ST-523a (VD-616)**: `list.to_set` phải xuất hiện trong gợi ý của list.
         let list = goi_y_loi("list", "");
         assert!(list.iter().any(|(l, _)| l == "to_set"), "list thiếu to_set");
         let st = goi_y_loi("stream", "");
         let labels: Vec<_> = st.iter().map(|(l, _)| l.as_str()).collect();
-        for m in ["map", "filter", "take", "skip", "collect", "count", "first"] {
+        for m in [
+            "map",
+            "filter",
+            "take",
+            "skip",
+            "collect",
+            "count",
+            "first",
+            "flat_map",
+            "take_while",
+            "drop_while",
+            "enumerate",
+            "chain",
+            "zip",
+            "fold",
+            "any",
+            "all",
+            "find",
+            "last",
+            "nth",
+        ] {
             assert!(labels.contains(&m), "thiếu {m}");
         }
-        for fake in ["next", "fold", "for_each"] {
+        for fake in ["next", "for_each", "bogus_method"] {
             assert!(!labels.contains(&fake), "nhãn giả {fake} phải vắng mặt");
         }
         assert_eq!(module_cua_kieu("Chan[int]"), Some("chan"));
