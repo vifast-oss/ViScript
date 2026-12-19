@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # DECISIONS-INDEX — chỉ mục quyết định `VD`
 
-> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1004`, 2026-12-19). Không sửa nội dung `VD` ở đây;
+> **Sinh tự động** từ `agent/DECISIONS.md` (ST-296d, cập nhật tới `VD-1005`, 2026-12-19). Không sửa nội dung `VD` ở đây;
 > nguồn sự thật vẫn là `agent/DECISIONS.md`. Mỗi `VD` một dòng: tiêu đề 1 dòng + trạng thái.
-> Có **993** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
+> Có **994** mục định nghĩa; dải **VD-230..VD-240** không có mục định nghĩa riêng (một số số chỉ được nhắc trong văn bản, không bịa).
 
 | VD | Tiêu đề 1 dòng | Trạng thái | Dòng |
 |---|---|---|---:|
@@ -1007,3 +1007,4 @@
 | VD-1002 | `antigravity-planner` mặc định dùng `gemini-helium-xhigh` (Agent 0 + Agent 2, 2026-12-19) | đã chốt | 13775 |
 | VD-1003 | Gia cố test timeout cây cháu cho macOS: nới timeout fixture 1500ms (ST-1367, Agent 0 + Agent 2, 2026-12-19) | đã chốt | 13781 |
 | VD-1004 | Sửa tương thích Windows cho path.join_all/join và sua_lien trong Pre-Freeze 0.12.0 (ST-1368, Agent 0 + Agent 2, 2026-12-19) | đã chốt | 13788 |
+| VD-1005 | Phát hành `v0.12.0` hoàn tất: tag/push, GitHub Release `Latest` 14 asset ký, deploy web và E2E live (Agent 0 + Agent 2, 2026-12-19) | đã chốt | 13795 |
