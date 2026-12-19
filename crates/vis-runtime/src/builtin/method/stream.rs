@@ -427,8 +427,7 @@ pub(super) fn stream_method(
                         (en.variant == "Ok", payload)
                     }
                     other => {
-                        return Err(trap(
-                            RT,
+                        return Err(loi(
                             format!("`{name}`: phần tử phải `Result`, được `{}`", other.show()),
                             span,
                         ))
