@@ -26,7 +26,7 @@ Ba quy ước dễ nhầm:
   `$env:VAR=…`, và `jq`/`sort` bằng lệnh PowerShell tương đương.
 - Mã thoát: `0` sạch; `1` có chẩn đoán (`check`/compiler), `main` trả `Result.Err`, test đỏ hoặc `fmt --check` cần sửa;
   `2` dùng sai CLI (kể cả `run` gặp lỗi cú pháp/kiểu; cap bị từ chối `VS0604`, là `2`); `3` không cưỡng chế được sandbox kernel;
-  `4` `--sandbox-check` không đọc được trạng thái LSM; `101` trap runtime; `130` Ctrl-C trong REPL.
+  `4` `--sandbox-check` không đọc được trạng thái LSM; `101` trap runtime; `130` Ctrl-C trong REPL. Với `vis run` native (feature `http2`), `SIGINT`/`SIGTERM` cho mã `130`/`143`; nếu đang có `http.serve`, tín hiệu đầu drain mềm rồi thoát `0`, tín hiệu lần hai thoát ngay `130`/`143`.
 
 ## 1. Chạy chương trình
 

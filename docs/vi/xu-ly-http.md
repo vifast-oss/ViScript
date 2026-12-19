@@ -256,7 +256,7 @@ Chạy chương trình rồi gọi `curl -i http://127.0.0.1:8080/health`. Ví d
 Máy chủ áp dụng các trần theo cơ chế fail-closed:
 
 - **Vòng lặp không ngủ khi có tiến triển (`ST-1435`)**: `xu_ly_lat` trả cờ tiến triển (đọc/ghi được byte, xử lý xong header/thân/handler); chỉ ngủ `1 ms` khi không kết nối nào tiến triển (chờ socket), nên request/keep-alive/pipelining liên tiếp không bị cộng thêm `1 ms` mỗi bước trạng thái.
-- **Graceful drain (`ST-1434`)**: handler trả header nội bộ `X-Vis-Shutdown: 1` (giá trị đúng `"1"`; mọi giá trị `X-Vis-Shutdown` khác cũng bị bỏ khỏi đáp) ⇒ `http.serve` **ngừng accept kết nối mới**, đóng ngay kết nối keep-alive nhàn rỗi (không chờ idle 20 s), để các request đang xử lý/ghi hoàn tất, ép `Connection: close` cho đáp còn lại rồi trả `Ok(())`; quá hạn drain **5 s** thì đóng cưỡng bức phần còn lại và trả `Ok(())`. Header `X-Vis-Shutdown` bị strip khỏi đáp client. `http.serve_once` không bị ảnh hưởng (vốn đã đóng sau đúng một kết nối). Đây là drain theo yêu cầu handler; tín hiệu OS (`SIGTERM`) vẫn là hạng mục riêng.
+- **Graceful drain (`ST-1434`)**: handler trả header nội bộ `X-Vis-Shutdown: 1` (giá trị đúng `"1"`; mọi giá trị `X-Vis-Shutdown` khác cũng bị bỏ khỏi đáp) ⇒ `http.serve` **ngừng accept kết nối mới**, đóng ngay kết nối keep-alive nhàn rỗi (không chờ idle 20 s), để các request đang xử lý/ghi hoàn tất, ép `Connection: close` cho đáp còn lại rồi trả `Ok(())`; quá hạn drain **5 s** thì đóng cưỡng bức phần còn lại và trả `Ok(())`. Header `X-Vis-Shutdown` bị strip khỏi đáp client. `http.serve_once` không bị ảnh hưởng (vốn đã đóng sau đúng một kết nối). Từ `ST-1436`, `vis run` trên nền native (feature `http2`) cài hook `SIGINT`/`SIGTERM` (Unix: mã `130`/`143`) và Ctrl-C (Windows): khi `http.serve`/`serve_once` đang chạy, tín hiệu đầu đặt cờ dừng mềm đi vào đúng đường drain trên (server thoát `0`); tín hiệu lần hai thoát ngay theo mã tín hiệu. Chương trình không có HTTP đang chạy thoát ngay `130`/`143`; core build không bật `http2` giữ hành vi tín hiệu mặc định của OS.
 
 - dòng yêu cầu + header tối đa **64 KiB** (quá trần trả 431);
 - thân yêu cầu tối đa **8 MiB** (quá trần trả 413);
@@ -425,7 +425,7 @@ WantedBy=multi-user.target
 Khuyến nghị vận hành:
 
 - **Log**: handler trap in một dòng ra stderr, có thể theo dõi bằng `journalctl -u viscript-webhook -f`.
-- **Dừng dịch vụ**: `systemctl stop` gửi SIGTERM; `serve` chưa có cơ chế shutdown mềm. Yêu cầu đang đọc có thể bị cắt và proxy trả 502, nên dừng khi hệ thống rảnh hoặc sau bước kiểm tra sức khỏe.
+- **Dừng dịch vụ**: `systemctl stop` gửi SIGTERM; từ `ST-1436`, `vis run` (native, feature `http2`) bắt `SIGTERM` để `http.serve` drain mềm (ngừng accept, hoàn tất request đang xử lý tối đa 5 s rồi thoát `0`); tín hiệu lần hai vẫn buộc thoát `143`. Vẫn nên dừng khi hệ thống rảnh hoặc sau health-check để tránh request dài quá hạn drain.
 - **Đồng thời**: vòng lặp sự kiện phục vụ nhiều kết nối, nhưng handler thực thi tuần tự; proxy nên đặt `proxy_read_timeout` ngắn và áp dụng `limit_conn`/rate-limit. Body/header vượt trần đã bị từ chối bởi 413/431 (proxy nên chặn sớm cùng ngưỡng).
 - **Không** mở cổng ViScript trực tiếp ra Internet: không có TLS và không có cơ chế chống slowloris phân tán đầy đủ (dù đã có timeout đọc từng giai đoạn và timeout nhàn rỗi keep-alive).
 - **Kiểm tra sức khỏe**: dùng `curl -fsS https://example.com/health` trong cron hoặc hệ thống giám sát uptime.

@@ -198,7 +198,12 @@ fn phuc_vu(
         .net()
         .ok_or_else(|| "không có host mạng".to_string())?
         .listen(dia_chi)?;
+    // **ST-1436**: đánh dấu HTTP server đang chạy để hook tín hiệu OS chuyển sang drain
+    // (thay vì thoát ngay); sau khi vòng lặp kết thúc thì dọn cờ để tiến trình/test tái dùng được.
+    vis_core::signal::dat_http_dang_chay(true);
     let kq = vong(host, &listener, handler, mot, span);
+    vis_core::signal::dat_http_dang_chay(false);
+    vis_core::signal::dat_lai();
     if let Some(net) = host.net() {
         let _ = net.close(&listener);
     }
@@ -271,6 +276,13 @@ fn vong(
     let mut conns: Vec<Conn> = Vec::new();
     let mut da_nhan = 0usize;
     loop {
+        // **ST-1436**: hook tín hiệu OS đặt cờ dừng mềm ⇒ đi vào cùng đường drain `ST-1434`.
+        if !cx.dung.get() && vis_core::signal::da_yeu_cau_dung() {
+            cx.dung.set(true);
+            if cx.han_drain.get().is_none() {
+                cx.han_drain.set(Some(Instant::now() + HAN_DRAIN));
+            }
+        }
         let mut tien_tri = false;
         // 1) Accept không chờ, tới trần MAX_CONN (serve_once chỉ nhận đúng một).
         //    **ST-1434**: đã yêu cầu dừng ⇒ không nhận kết nối mới, chỉ drain kết nối hiện có.

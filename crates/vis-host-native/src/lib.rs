@@ -11,6 +11,9 @@ pub mod fsmock;
 pub mod io;
 pub mod net;
 pub mod rand;
+/// **ST-1436 (0.15-2C/VD-1032)** — hook `SIGINT`/`SIGTERM`/Ctrl-C (cần feature `http2` kéo tokio).
+#[cfg(all(feature = "http2", not(target_arch = "wasm32")))]
+pub mod signal;
 // **ST-310f**: gom tệp theo miền; giữ nguyên tên module công khai (`net_quyen`, `quyen*`)
 // để không đổi API/bề mặt hành vi.
 #[path = "net/quyen.rs"]

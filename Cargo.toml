@@ -63,7 +63,7 @@ landlock = "=0.4.7"
 rustls = { version = "=0.23.46", default-features = false, features = ["std", "ring", "tls12"] }
 webpki-roots = "=1.0.11"
 h2 = { version = "=0.4.20", default-features = false }
-tokio = { version = "=1.54.1", default-features = false, features = ["io-util"] }
+tokio = { version = "=1.54.1", default-features = false, features = ["io-util", "rt", "signal"] }
 http = "=1.5.0"
 bytes = "=1.12.2"
 # VS3-5b (VD-271): Ed25519 cho chữ ký registry.

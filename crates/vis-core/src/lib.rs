@@ -30,6 +30,7 @@ pub mod reactor;
 pub mod rfc3339;
 pub mod run;
 pub mod semver;
+pub mod signal;
 pub mod timeval;
 pub mod toml;
 pub mod trap;

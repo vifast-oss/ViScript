@@ -23,7 +23,7 @@ vis completion bash      # 输出 shell 补全脚本（bash|zsh|fish|powershell�
 - `--` 之后的所有参数均视为**程序参数**，而非 `vis` 的选项。
 - 示例采用 `sh` 语法；在 PowerShell 中，请将 `< 文件` 替换为 `Get-Content 文件 |`，将 `VAR=…` 替换为 `$env:VAR=…`，并将 `jq`/`sort` 替换为等价的 PowerShell 命令。
 
-退出码约定：`0` 表示无诊断；`1` 表示存在诊断（`check`/编译器）、`main` 返回 `Result.Err`、测试失败或 `fmt --check` 发现需修正的格式；`2` 表示命令行用法错误（包括 `run` 遇到语法/类型错误；能力被拒绝 `VS0604` 亦返回 `2`）；`3` 表示无法强制启用内核沙箱；`4` 表示 `--sandbox-check` 无法读取 LSM 状态；`101` 表示运行时陷阱；`130` 表示在 REPL 中收到 Ctrl-C。
+退出码约定：`0` 表示无诊断；`1` 表示存在诊断（`check`/编译器）、`main` 返回 `Result.Err`、测试失败或 `fmt --check` 发现需修正的格式；`2` 表示命令行用法错误（包括 `run` 遇到语法/类型错误；能力被拒绝 `VS0604` 亦返回 `2`）；`3` 表示无法强制启用内核沙箱；`4` 表示 `--sandbox-check` 无法读取 LSM 状态；`101` 表示运行时陷阱；`130` 表示在 REPL 中收到 Ctrl-C。原生 `vis run`（feature `http2`）收到 `SIGINT`/`SIGTERM` 时以 `130`/`143` 退出；若 `http.serve` 正在运行，第一次信号触发优雅排空后以 `0` 退出，第二次信号立即以 `130`/`143` 退出。
 
 ## 1. 运行程序
 

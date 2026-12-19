@@ -24,7 +24,7 @@ vis completion bash       # print shell completion script (bash|zsh|fish|powersh
 - `vis <file.vis|file.vish|file.visb>` is equivalent to `vis run <file...>`.
 - Every argument after `--` is passed to the target program; it is not interpreted as a `vis` option.
 - Examples use POSIX shell syntax. On PowerShell, replace `< file` with `Get-Content file |`, `VAR=...` with `$env:VAR=...`, and Unix utilities such as `jq` or `sort` with PowerShell equivalents.
-- Exit codes: `0` indicates success; `1` indicates diagnostics (`check`/compiler), `main` returning `Result.Err`, a failing test, or `fmt --check` reporting required changes; `2` indicates incorrect CLI usage (including syntax/type errors encountered by `run`; a denied capability such as `VS0604` is also exit code `2`); `3` indicates that kernel sandbox enforcement could not be applied; `4` indicates that `--sandbox-check` could not read LSM state; `101` indicates a runtime trap; `130` indicates Ctrl-C in the REPL.
+- Exit codes: `0` indicates success; `1` indicates diagnostics (`check`/compiler), `main` returning `Result.Err`, a failing test, or `fmt --check` reporting required changes; `2` indicates incorrect CLI usage (including syntax/type errors encountered by `run`; a denied capability such as `VS0604` is also exit code `2`); `3` indicates that kernel sandbox enforcement could not be applied; `4` indicates that `--sandbox-check` could not read LSM state; `101` indicates a runtime trap; `130` indicates Ctrl-C in the REPL. For native `vis run` (feature `http2`), `SIGINT`/`SIGTERM` exit with `130`/`143`; when an `http.serve` is active, the first signal triggers graceful drain and exits `0`, while a second signal exits immediately with `130`/`143`.
 
 ### 1.3 Workspace-level options
 

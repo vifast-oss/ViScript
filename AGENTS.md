@@ -83,7 +83,7 @@ QD thắng tài liệu thiết kế; khi mâu thuẫn ưu tiên code + test đã
 - **Không** thêm/xoá/đổi chữ ký `std/<module>` nếu chưa có VD: `API-STD = 565/34`, `API-CODES = 59` (5 ngữ),
   catalog `MsgId::Catalog` 631 mẫu 5 ngữ, `VBC1 VERSION = 2`, `vis.lock` v4 (`LOCK_PHIEN_BAN = 4`),
   `VIS_PLUGIN_ABI_V3 = 3` (tương thích V2/V1), `size_of::<Value>() == 32`; **không `vis migrate`**.
-- **0 `unsafe`**, **0 dependency Cargo ngoài mới** (ngoại lệ lịch sử duy nhất `regex-lite` — ADR).
+- **0 `unsafe`**, **0 dependency Cargo ngoài mới** (ngoại lệ lịch sử `regex-lite` — ADR; và `signal-hook-registry` kéo bắc cầu bởi feature `tokio/signal` theo `ADR-043`/`VD-1032`).
 - **R1**: tệp nguồn viết tay ≤ 1500 dòng; hiện 0 tệp `src/` > 1.000 dòng (max 971 dòng `time_json.rs`). **R8**: `crates/vis-cli/tests` ≤ 15,
   tổng tệp `.rs` cấp 1 trong `crates/*/tests/` ≤ 40 (hiện 37/40); ca tích hợp mới đặt trong `tests/<domain>/` + `#[path]`
   ở aggregator sẵn có, không tạo tệp cấp 1 mới nếu chưa được duyệt.

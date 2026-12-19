@@ -10,6 +10,9 @@ mod http;
 mod http_server;
 #[path = "net_pkg_it/http_shutdown.rs"]
 mod http_shutdown;
+#[cfg(unix)]
+#[path = "net_pkg_it/http_signal.rs"]
+mod http_signal;
 #[path = "net_pkg_it/http_sse.rs"]
 mod http_sse;
 #[path = "net_pkg_it/http_v2.rs"]

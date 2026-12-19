@@ -338,6 +338,12 @@ pub(crate) fn run_run(rest: &[String]) -> ExitCode {
     // **VD-270**: phần tử thứ 6 = số **micro-giây** quanh lời gọi runtime (`None` nếu không xin
     // `--time`, hoặc runtime chưa từng chạy vì codegen lỗi).
     let la_async = hir_can_frame(&h.hir);
+    // **ST-1436 (0.15-2C/VD-1032)**: hook `SIGINT`/`SIGTERM`/Ctrl-C (native, feature `http2`)
+    // — không có HTTP đang chạy thì thoát theo mã tín hiệu; có `http.serve` thì đặt cờ drain.
+    #[cfg(feature = "http2")]
+    if let Err(e) = vis_host_native::signal::cai_dat() {
+        eprintln!("vis: không cài được hook tín hiệu: {e}");
+    }
     let (stdout, diags, steps, loi_codegen, exit_val, thoi_gian_us, ham_goi) = std::thread::scope(
         |scope| {
             std::thread::Builder::new()
