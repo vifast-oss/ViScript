@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1017` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 579/35 module · `1816` QUEUE (cuối `ST-1418`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1017` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 579/35 module · `1817` QUEUE (cuối `ST-1419`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -46,5 +46,6 @@
 | `0.15-1A` defer trap | DONE `ST-1416` — `defer` LIFO khi trap/`panic` (giữ trap gốc), `Pending` chỉ treo; interp/frame/VM parity | `vis-interp`; `vis-bytecode` `$defer_push/pop`; `vis-vm` `Th::trap_cleanup`; `cache.rs` |
 | `0.15-1C` Error kind/code | DONE `ST-1417` — `Error` thêm `kind`/`code` mặc định (cú pháp cũ vẫn hợp lệ), context kế thừa, JSON/plugin/json-time phân loại | `vis-core/value/mod.rs`; `lower/builtins.rs`; `lower/expr.rs`; `method/opt.rs`; `vd_205.rs` |
 | `0.15-2B` std/sync | DONE `ST-1418` — `std/sync` MVP: 12 atomic + `mutex_new`/`mutex_with` closure-scoped (RAII, non-poison, reentrant `Err`, `Pending` trap), `Value::Sync` 32B + `SendValue::Sync`; `API-STD = 579/35` | `crates/vis-core/src/value/{sync.rs,send.rs}`; `stdlib/dispatch/sync.rs`; `registry.rs`; `stdlib_it/sync.rs` |
+| `0.15-1C` Error kind host | DONE `ST-1419` — `hop_nhat_fs_ten` gắn kind/code cho fs/net/http/io/env/sqlite | `stdlib/helper/chung.rs`; `fs_net/*`; `dispatch/*`; `vd_205.rs` |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
