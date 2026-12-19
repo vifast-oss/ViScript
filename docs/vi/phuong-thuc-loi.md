@@ -238,9 +238,10 @@ fn main():
 ```
 
 **Giới hạn:** `flat_map` chỉ nhận callback trả `list[U]` (chưa trả stream); chưa có trait
-`Iterator[T]`/`Iterable`, `.lazy()`, `for await`, `stream[Result[T, E]]`/`try_*`; `zip` có thể kéo
-thừa một phần tử phía dài hơn khi bên ngắn cạn. Tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`);
-parity interp ≡ VM.
+`Iterator[T]`/`Iterable`, `.lazy()`, `for await`, `stream[Result[T, E]]`/`try_*`; `zip` ước lượng độ
+dài khi nguồn là List/Set/Range (kể cả Map/Filter/…/Take/Skip/Chain/Zip) và kéo phía ngắn trước nên
+không kéo thừa phía dài (`ST-1409`); nguồn không ước lượng được vẫn có thể kéo thừa một phần tử phía
+dài. Tyck kiểm callback/arity/kiểu (`VS0412`/`VS0401`); parity interp ≡ VM.
 
 ## 6. `Chan[T]`
 
