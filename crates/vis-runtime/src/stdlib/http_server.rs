@@ -320,12 +320,15 @@ fn vong(
                 continue;
             };
             match xu_ly_lat(host, &c.tay, tt, &cx) {
-                Some(next) => {
+                (Some(next), co_tien) => {
                     c.trang_thai = Some(next);
                     conns.insert(i, c);
+                    if co_tien {
+                        tien_tri = true;
+                    }
                     i += 1;
                 }
-                None => {
+                (None, _) => {
                     if let Some(net) = host.net() {
                         let _ = net.close(&c.tay);
                     }
@@ -359,50 +362,63 @@ fn vong(
     }
 }
 
-/// Chạy một lát cho một kết nối. Trả trạng thái kế tiếp; `None` = đóng.
-fn xu_ly_lat(host: &mut dyn Host, tay: &str, tt: TrangThai, cx: &BoiCanh<'_>) -> Option<TrangThai> {
+/// Chạy một lát cho một kết nối. Trả `(trạng thái kế tiếp, có_tiến_triển)`; `None` = đóng.
+/// `có_tiến_triển` đúng khi lượt này đọc/ghi được byte hoặc xử lý xong một bước (không ngủ
+/// 1 ms giữa các bước của cùng request/pipelining).
+fn xu_ly_lat(
+    host: &mut dyn Host,
+    tay: &str,
+    tt: TrangThai,
+    cx: &BoiCanh<'_>,
+) -> (Option<TrangThai>, bool) {
     let now = Instant::now();
     match tt {
         TrangThai::DocDau { mut buf, han, dem } => {
             // **ST-1434**: đang drain mà kết nối nhàn rỗi (không có byte chờ) ⇒ đóng ngay, không
             // giữ tới hạn idle 20 s.
             if cx.dung.get() && buf.is_empty() {
-                return None;
+                return (None, false);
             }
             if now >= han {
                 return if buf.is_empty() {
-                    None
+                    (None, false)
                 } else {
-                    Some(dap_loi(408, "hết thời gian đọc header"))
+                    (Some(dap_loi(408, "hết thời gian đọc header")), true)
                 };
             }
             // Xét buffer trước khi đọc: byte pipelining còn dư phải được xử lý ngay,
             // không chờ thêm byte/socket mới (ST-972).
             if let Some(i) = tim_header(&buf) {
-                return xu_ly_dau(host, &buf, i, dem, cx);
+                return (xu_ly_dau(host, &buf, i, dem, cx), true);
             }
             if buf.len() > vis_http::MAX_HEADER + 4 {
-                return Some(dap_loi(431, "header yêu cầu quá lớn (> 64 KiB)"));
+                return (
+                    Some(dap_loi(431, "header yêu cầu quá lớn (> 64 KiB)")),
+                    true,
+                );
             }
-            let doc = {
-                let net = host.net()?;
-                net.thu_doc(tay, LAT_DOC)
+            let Some(net) = host.net() else {
+                return (None, false);
             };
+            let doc = net.thu_doc(tay, LAT_DOC);
             match doc {
-                KetQuaThuDoc::ChuaCo => Some(TrangThai::DocDau { buf, han, dem }),
-                KetQuaThuDoc::Eof => None,
+                KetQuaThuDoc::ChuaCo => (Some(TrangThai::DocDau { buf, han, dem }), false),
+                KetQuaThuDoc::Eof => (None, false),
                 KetQuaThuDoc::Loi(_) => {
                     if buf.is_empty() {
-                        None
+                        (None, false)
                     } else {
-                        Some(dap_loi(408, "hết thời gian đọc header"))
+                        (Some(dap_loi(408, "hết thời gian đọc header")), true)
                     }
                 }
                 KetQuaThuDoc::DuLieu(v) => {
                     let trong = buf.is_empty();
                     buf.extend_from_slice(&v);
                     if buf.len() > vis_http::MAX_HEADER + 4 && tim_header(&buf).is_none() {
-                        return Some(dap_loi(431, "header yêu cầu quá lớn (> 64 KiB)"));
+                        return (
+                            Some(dap_loi(431, "header yêu cầu quá lớn (> 64 KiB)")),
+                            true,
+                        );
                     }
                     let Some(i) = tim_header(&buf) else {
                         // Byte đầu tới trên conn tái dùng: kẹp hạn header, chặn cửa sổ idle tràn sang.
@@ -411,9 +427,9 @@ fn xu_ly_lat(host: &mut dyn Host, tay: &str, tt: TrangThai, cx: &BoiCanh<'_>) ->
                         } else {
                             han
                         };
-                        return Some(TrangThai::DocDau { buf, han, dem });
+                        return (Some(TrangThai::DocDau { buf, han, dem }), true);
                     };
-                    xu_ly_dau(host, &buf, i, dem, cx)
+                    (xu_ly_dau(host, &buf, i, dem, cx), true)
                 }
             }
         }
@@ -426,38 +442,49 @@ fn xu_ly_lat(host: &mut dyn Host, tay: &str, tt: TrangThai, cx: &BoiCanh<'_>) ->
             du_lai,
         } => {
             if now >= han {
-                return Some(dap_loi(408, "hết thời gian đọc thân yêu cầu"));
+                return (Some(dap_loi(408, "hết thời gian đọc thân yêu cầu")), true);
             }
             let con = (can - body.len()).min(64 * 1024);
-            let doc = {
-                let net = host.net()?;
-                net.thu_doc(tay, con.max(1))
+            let Some(net) = host.net() else {
+                return (None, false);
             };
+            let doc = net.thu_doc(tay, con.max(1));
             match doc {
-                KetQuaThuDoc::ChuaCo => Some(TrangThai::DocThan {
-                    dau,
-                    body,
-                    can,
-                    han,
-                    dem,
-                    du_lai,
-                }),
-                KetQuaThuDoc::Eof => Some(dap_loi(400, "thân yêu cầu ngắn hơn Content-Length")),
-                KetQuaThuDoc::Loi(_) => Some(dap_loi(408, "hết thời gian đọc thân yêu cầu")),
+                KetQuaThuDoc::ChuaCo => (
+                    Some(TrangThai::DocThan {
+                        dau,
+                        body,
+                        can,
+                        han,
+                        dem,
+                        du_lai,
+                    }),
+                    false,
+                ),
+                KetQuaThuDoc::Eof => (
+                    Some(dap_loi(400, "thân yêu cầu ngắn hơn Content-Length")),
+                    true,
+                ),
+                KetQuaThuDoc::Loi(_) => {
+                    (Some(dap_loi(408, "hết thời gian đọc thân yêu cầu")), true)
+                }
                 KetQuaThuDoc::DuLieu(v) => {
                     body.extend_from_slice(&v);
                     if body.len() >= can {
                         body.truncate(can);
-                        Some(goi_handler(host, dau, body, du_lai, dem, cx))
+                        (Some(goi_handler(host, dau, body, du_lai, dem, cx)), true)
                     } else {
-                        Some(TrangThai::DocThan {
-                            dau,
-                            body,
-                            can,
-                            han,
-                            dem,
-                            du_lai,
-                        })
+                        (
+                            Some(TrangThai::DocThan {
+                                dau,
+                                body,
+                                can,
+                                han,
+                                dem,
+                                du_lai,
+                            }),
+                            true,
+                        )
                     }
                 }
             }
@@ -469,24 +496,30 @@ fn xu_ly_lat(host: &mut dyn Host, tay: &str, tt: TrangThai, cx: &BoiCanh<'_>) ->
             dem,
         } => {
             if now >= han {
-                return Some(dap_loi(408, "hết thời gian đọc thân yêu cầu"));
+                return (Some(dap_loi(408, "hết thời gian đọc thân yêu cầu")), true);
             }
-            let doc = {
-                let net = host.net()?;
-                net.thu_doc(tay, LAT_DOC)
+            let Some(net) = host.net() else {
+                return (None, false);
             };
+            let doc = net.thu_doc(tay, LAT_DOC);
             match doc {
-                KetQuaThuDoc::ChuaCo => Some(TrangThai::DocThanChunked { dau, may, han, dem }),
-                KetQuaThuDoc::Eof => Some(dap_loi(400, "thân chunked kết thúc sớm")),
-                KetQuaThuDoc::Loi(_) => Some(dap_loi(408, "hết thời gian đọc thân yêu cầu")),
+                KetQuaThuDoc::ChuaCo => (
+                    Some(TrangThai::DocThanChunked { dau, may, han, dem }),
+                    false,
+                ),
+                KetQuaThuDoc::Eof => (Some(dap_loi(400, "thân chunked kết thúc sớm")), true),
+                KetQuaThuDoc::Loi(_) => {
+                    (Some(dap_loi(408, "hết thời gian đọc thân yêu cầu")), true)
+                }
                 KetQuaThuDoc::DuLieu(v) => match may.doc(&v) {
                     Ok(KetQuaChunked::CanThem) => {
-                        Some(TrangThai::DocThanChunked { dau, may, han, dem })
+                        (Some(TrangThai::DocThanChunked { dau, may, han, dem }), true)
                     }
-                    Ok(KetQuaChunked::Xong(du)) => {
-                        Some(goi_handler(host, dau, may.than().to_vec(), du, dem, cx))
-                    }
-                    Err((status, msg)) => Some(dap_loi(status, &msg)),
+                    Ok(KetQuaChunked::Xong(du)) => (
+                        Some(goi_handler(host, dau, may.than().to_vec(), du, dem, cx)),
+                        true,
+                    ),
+                    Err((status, msg)) => (Some(dap_loi(status, &msg)), true),
                 },
             }
         }
@@ -499,44 +532,50 @@ fn xu_ly_lat(host: &mut dyn Host, tay: &str, tt: TrangThai, cx: &BoiCanh<'_>) ->
             dem,
         } => {
             if now >= han {
-                return None;
+                return (None, false);
             }
             if off >= bytes.len() {
-                return sau_ghi(giu, du_lai, dem);
+                return (sau_ghi(giu, du_lai, dem), true);
             }
             match host.net() {
                 Some(net) => match net.thu_ghi(tay, &bytes[off..]) {
-                    Ok(0) => Some(TrangThai::GhiDap {
-                        bytes,
-                        off,
-                        han,
-                        giu,
-                        du_lai,
-                        dem,
-                    }),
+                    Ok(0) => (
+                        Some(TrangThai::GhiDap {
+                            bytes,
+                            off,
+                            han,
+                            giu,
+                            du_lai,
+                            dem,
+                        }),
+                        false,
+                    ),
                     Ok(n) => {
                         off += n;
                         if off >= bytes.len() {
-                            sau_ghi(giu, du_lai, dem)
+                            (sau_ghi(giu, du_lai, dem), true)
                         } else {
-                            Some(TrangThai::GhiDap {
-                                bytes,
-                                off,
-                                han,
-                                giu,
-                                du_lai,
-                                dem,
-                            })
+                            (
+                                Some(TrangThai::GhiDap {
+                                    bytes,
+                                    off,
+                                    han,
+                                    giu,
+                                    du_lai,
+                                    dem,
+                                }),
+                                true,
+                            )
                         }
                     }
-                    Err(_) => None,
+                    Err(_) => (None, false),
                 },
-                None => None,
+                None => (None, false),
             }
         }
         TrangThai::GhiSse(st) => match super::http_sse::buoc(host, tay, st, cx.span, now) {
-            super::http_sse::Buoc::Tiep(st) => Some(TrangThai::GhiSse(st)),
-            super::http_sse::Buoc::Dong => None,
+            super::http_sse::Buoc::Tiep(st, tien) => (Some(TrangThai::GhiSse(st)), tien),
+            super::http_sse::Buoc::Dong => (None, false),
         },
     }
 }
@@ -815,124 +854,5 @@ fn doc_dap(v: &Value) -> (u16, Vec<(String, String)>, ThanDap) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn dap(status: i64, headers: Vec<(&str, &str)>, body: &str) -> Value {
-        Value::map(vec![
-            (Value::Str("status".to_string()), Value::Int(status)),
-            (
-                Value::Str("headers".to_string()),
-                Value::map(
-                    headers
-                        .into_iter()
-                        .map(|(k, v)| (Value::Str(k.to_string()), Value::Str(v.to_string())))
-                        .collect(),
-                ),
-            ),
-            (Value::Str("body".to_string()), Value::Str(body.to_string())),
-        ])
-    }
-
-    fn dap_bytes(status: i64, headers: Vec<(&str, &str)>, body: &[u8]) -> Value {
-        Value::map(vec![
-            (Value::Str("status".to_string()), Value::Int(status)),
-            (
-                Value::Str("headers".to_string()),
-                Value::map(
-                    headers
-                        .into_iter()
-                        .map(|(k, v)| (Value::Str(k.to_string()), Value::Str(v.to_string())))
-                        .collect(),
-                ),
-            ),
-            (Value::Str("body".to_string()), Value::Bytes(body.to_vec())),
-        ])
-    }
-
-    #[test]
-    fn st972_giu_hieu_luc_va_sau_ghi() {
-        assert!(giu_hieu_luc(true, false, 0));
-        assert!(!giu_hieu_luc(true, true, 0));
-        assert!(!giu_hieu_luc(false, false, 0));
-        assert!(!giu_hieu_luc(true, false, MAX_REQ_CONN - 1));
-        assert!(sau_ghi(false, vec![1], 0).is_none());
-        assert!(sau_ghi(true, Vec::new(), MAX_REQ_CONN).is_none());
-        match sau_ghi(true, Vec::new(), 0) {
-            Some(TrangThai::DocDau { buf, dem, .. }) => {
-                assert!(buf.is_empty());
-                assert_eq!(dem, 0);
-            }
-            _ => panic!("phải DocDau"),
-        }
-        match sau_ghi(true, b"GET".to_vec(), 3) {
-            Some(TrangThai::DocDau { buf, dem, .. }) => {
-                assert_eq!(buf, b"GET");
-                assert_eq!(dem, 3);
-            }
-            _ => panic!("phải DocDau"),
-        }
-    }
-
-    #[test]
-    fn dap_base64_giai_ma_thanh_byte_va_bo_header() {
-        let v = dap(
-            200,
-            vec![
-                ("Content-Type", "image/png"),
-                ("X-Vis-Body-Encoding", "base64"),
-            ],
-            "iVBORw==",
-        );
-        let (status, headers, body) = doc_dap(&v);
-        assert_eq!(status, 200);
-        assert!(
-            !headers
-                .iter()
-                .any(|(k, _)| k.eq_ignore_ascii_case("x-vis-body-encoding")),
-            "{headers:?}"
-        );
-        match body {
-            ThanDap::NhiPhan(b) => assert_eq!(b, b"\x89PNG"),
-            ThanDap::Chuoi(_) => panic!("phải là byte thô"),
-            ThanDap::Sse(_) => panic!("không phải SSE"),
-        }
-    }
-
-    #[test]
-    fn dap_base64_hong_thanh_500() {
-        let v = dap(
-            200,
-            vec![("X-Vis-Body-Encoding", "base64")],
-            "không-phải-base64!",
-        );
-        let (status, _, body) = doc_dap(&v);
-        assert_eq!(status, 500);
-        assert!(matches!(body, ThanDap::Chuoi(_)));
-    }
-
-    #[test]
-    fn dap_bytes_dung_truc_tiep_va_bo_header_legacy() {
-        let v = dap_bytes(
-            200,
-            vec![
-                ("Content-Type", "image/png"),
-                ("X-Vis-Body-Encoding", "base64"),
-            ],
-            b"\x89PNG\x00\xff",
-        );
-        let (status, headers, body) = doc_dap(&v);
-        assert_eq!(status, 200);
-        assert!(
-            !headers
-                .iter()
-                .any(|(k, _)| k.eq_ignore_ascii_case("x-vis-body-encoding")),
-            "{headers:?}"
-        );
-        match body {
-            ThanDap::NhiPhan(b) => assert_eq!(b, b"\x89PNG\x00\xff"),
-            ThanDap::Chuoi(_) => panic!("phải là byte thô"),
-            ThanDap::Sse(_) => panic!("không phải SSE"),
-        }
-    }
-}
+#[path = "http_server_tests.rs"]
+mod tests;

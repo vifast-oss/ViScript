@@ -40,9 +40,9 @@ pub(super) struct TienSse {
     chunked: bool,
 }
 
-/// Kết quả một bước ghi SSE.
+/// Kết quả một bước ghi SSE; `Tiep(st, tien_tri)` cho biết lượt này có ghi được byte nào không.
 pub(super) enum Buoc {
-    Tiep(TienSse),
+    Tiep(TienSse, bool),
     Dong,
 }
 
@@ -123,7 +123,7 @@ pub(super) fn buoc(
     }
     match host.net() {
         Some(net) => match net.thu_ghi(tay, &st.pending[st.off..]) {
-            Ok(0) => Buoc::Tiep(st),
+            Ok(0) => Buoc::Tiep(st, false),
             Ok(n) => {
                 st.off += n;
                 if st.off >= st.pending.len() {
@@ -133,7 +133,7 @@ pub(super) fn buoc(
                         return Buoc::Dong;
                     }
                 }
-                Buoc::Tiep(st)
+                Buoc::Tiep(st, true)
             }
             Err(_) => Buoc::Dong,
         },

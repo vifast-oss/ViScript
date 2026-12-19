@@ -157,6 +157,12 @@ Quyết định này ở trạng thái **`ACCEPTED`**. Cơ sở chốt là `VD-8
 - **Vòng sự kiện**: `TrangThai::GhiSse` + `http_sse::{TienSse,moi,buoc}` kéo **đúng một** sự kiện `Str` mỗi lượt, đóng gói `data: <dòng>\n…\n\n` (chuẩn hoá CRLF/CR→LF, chunk hex theo byte UTF-8) rồi ghi không chờ (`thu_ghi`) — chỉ một sự kiện nằm trong bộ nhớ, xong stream ghi chunk `0` (HTTP/1.1) hoặc đóng (HTTP/1.0). Stream trap/phần tử không phải `str` ⇒ log stderr, ghi chunk kết thúc rồi đóng; không tái dùng kết nối. `HEAD` trả `Content-Length: 0` và **không kéo** stream.
 - **Giới hạn trung thực**: vẫn một luồng, callback stream chạy trên event loop nên không được chặn lâu; không hỗ trợ `Last-Event-ID`/resume, không TLS server, không SIGTERM drain. `http.sse` có test unit định dạng + E2E loopback thật (chunked/HTTP/1.0/HEAD/parity interp≡VM/tyck) trong `net_pkg_it/http_sse.rs`.
 
+## Cập nhật `ST-1435` (2026-12-20; `VD-1031`)
+
+- **Hiệu năng vòng lặp sự kiện**: `xu_ly_lat` trả `(Option<TrangThai>, bool có_tiến_triển)`; `vong` chỉ `sleep(NHIP_IDLE=1ms)` khi không accept/đóng/đọc/ghi/xử lý nào tiến triển. Trước đây mọi bước trạng thái (`DocDau → GhiDap → DocDau`) đều ngủ 1 ms vì `tien_tri` chỉ bật lúc accept/đóng. Các bước đọc/ghi được byte hoặc xử lý xong header/thân/handler/hủy kết nối được tính tiến triển; `thu_doc` `ChuaCo`/`thu_ghi` `Ok(0)` vẫn ngủ 1 ms (không quay nóng). `http_sse::buoc` trả `Buoc::Tiep(st, tien_tri)` (chỉ bước ghi được byte là tiến triển).
+- **Đo debug (`cargo build -p vis-cli --bin vis`, 200 request keep-alive `/ok` tuần tự)**: trước `550.7 ms` (`2753 µs/req`), sau median 3 mẫu `287.8 ms` (`1439 µs/req`) — khoảng **−48%** độ trễ/request. Không đổi API/`API-STD` 594/35/cache/`Value` 32B.
+- **Tách test**: unit test `http_server` chuyển sang `crates/vis-runtime/src/stdlib/http_server_tests.rs` (124 dòng) để `http_server.rs` còn 858 dòng (< 975).
+
 ## Cập nhật `ST-1434` (2026-12-20; `VD-1030`)
 
 - **Graceful drain theo handler** (không đổi API/`VBC1`/cache/`API-STD` 594/35): handler trả header nội bộ `X-Vis-Shutdown: 1` ⇒ runtime **strip** mọi header `X-Vis-Shutdown` khỏi đáp (giá trị khác `"1"` chỉ bị strip, không dừng), đặt cờ dừng trong `BoiCanh`; `http.serve` ngừng accept kết nối mới, đóng kết nối `DocDau` nhàn rỗi (buf rỗng) ngay thay vì chờ idle 20 s, ép `Connection: close` cho mọi đáp trong lúc drain để request đang xử lý/ghi hoàn tất, trả `Ok(())` khi `conns` rỗng; quá hạn **5 s** (`HAN_DRAIN`) đóng cưỡng bức kết nối còn lại rồi `Ok(())`.
