@@ -1296,6 +1296,13 @@ Trong dự án có `vis.toml`, bỏ trống đường dẫn sẽ dùng `entry` v
   `use ../`, `vis.lock`/`pkg.*`; tệp có đồng thời `fn main()` vẫn chạy test mà không trùng `VS0302`.
   `[dev-dependencies]` mở trong `vis test` và tệp có `test fn`/`bench fn` (mã sản phẩm vẫn
   chặn `VS0301`); `pub(pkg)` vẫn ẩn xuyên `pkg.*` kể cả trong `vis test`.
+- **Fixture setup/teardown MVP (`ST-1402`)**: trong tệp có `test fn`, hàm thường cấp tệp tên đúng
+  `before_each()` / `after_each()` (không `async`, gọi 0 đối số) được chèn quanh mỗi test theo thứ tự
+  `before_each` → test → `after_each`; test được đổi tên nội bộ `__vis_fixture_test_than`, `fn main()`
+  người dùng vẫn đổi tên `__vis_test_main_goc`, wrapper `fn main()` sinh thêm. Hook lỗi ⇒ ca đỏ;
+  `--filter`/`--list` không chạy hook; không khai hook ⇒ byte-identical hành vi cũ; hook chỉ áp cho
+  `test fn`, không áp cho fixture không có `test fn`. **Giới hạn:** trap trong `before_each`/test bỏ qua
+  `after_each` (chưa có cơ chế bắt trap như `defer` chưa chạy trên trap); chưa có `before_all`/`after_all`.
 - Fixture không có `.err`: exit 0 và stdout byte-khớp `.out` (bỏ dòng SPDX đầu của `.out`), **hoặc**
   byte-khớp `.snap` nếu có (`.snap` ưu tiên hơn `.out` khi cả hai tồn tại; `.snap` là stdout thô
   byte-chính-xác, không bỏ dòng SPDX, kể cả newline cuối; lệch ⇒ đỏ kèm gợi ý `--update-snapshots`;

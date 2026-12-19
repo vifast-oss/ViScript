@@ -42,6 +42,33 @@ test fn chuoi_dung():
     assert s.starts_with("Vi")
 ```
 
+### 2. Fixture setup/teardown: `before_each()` / `after_each()`
+
+Từ `ST-1402`, trong một tệp có `test fn`, bạn có thể khai báo hàm thường cấp tệp tên đúng
+`before_each()` và/hoặc `after_each()` (không `async`, gọi không đối số). Mỗi `test fn` được chạy
+trong tiến trình riêng theo thứ tự `before_each()` → thân test → `after_each()`; trạng thái dùng
+chung qua biến cấp tệp `var` hoặc `let`:
+
+```python
+var state = 0
+
+fn before_each():
+    state = state + 1
+
+fn after_each():
+    assert state == 2
+
+test fn mot():
+    assert state == 1
+    state = 2
+```
+
+- Chỉ áp dụng cho `test fn` trong tệp khai hook; tệp fixture không có `test fn` giữ nguyên hành vi.
+- `--filter`/`--list` không chạy hook của ca bị loại hoặc chỉ liệt kê; hook chạy lại mỗi lần `--repeat`.
+- Hook lỗi (trap) làm ca `not ok`; `--timeout` bao gồm cả setup + test + teardown.
+- **Giới hạn:** trap trong `before_each` hoặc thân test dừng ngay nên `after_each` không chạy; chưa có
+  `before_all`/`after_all`. Không khai hook nào ⇒ đầu ra/hành vi giữ nguyên byte-identical.
+
 ### 2. Kiểm thử bằng fixture `.out` và `.err`
 
 Fixture là một cặp (hoặc một nhóm) tệp cùng tên gốc:

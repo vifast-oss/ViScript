@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
-# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1799` QUEUE (cuối `ST-1401`) · `ST-1288` backlog nội bộ)
+# Trạng thái hiện hành ViScript (`VD-945..VD-1014` · **`v0.14.0` ĐÃ PHÁT HÀNH** · `v0.13.0` bản trước · API-STD 565/34 module · `1800` QUEUE (cuối `ST-1402`) · `ST-1288` backlog nội bộ)
 
 > **Khởi động nhanh (Agent 0 + Agent 2)**: đọc tệp này → [`ROADMAP.md`](ROADMAP.md) → [`BOI-CANH-NHANH.md`](BOI-CANH-NHANH.md) → đuôi [`QUEUE.md`](QUEUE.md) nếu cần. Không đọc toàn bộ `QUEUE.md`/`DECISIONS.md` (> 1 MB); lịch sử tra [`archive/INDEX.md`](archive/INDEX.md). Luật gốc ở [`../AGENTS.md`](../AGENTS.md).
 
@@ -29,5 +29,6 @@
 | `0.15-4B` REPL | DONE `ST-1399` — giữ `use`/`from` qua lượt, chẩn đoán có `line:col` (text + viterm), `:doc <module>` | `JOURNAL/2026-12-19-015-trien-khai.md`; `crates/vis-cli/src/repl.rs`; `repl_term` 19/19 |
 | `0.15-4C` bench | DONE `ST-1400` — `vis bench --compare --threshold <pct>` cổng CI (exit 1 khi vượt/thiếu baseline/lỗi) | `6c8247a94`; `crates/vis-cli/src/visbench.rs`; `st1400_bench_compare_threshold_cong_ci` |
 | `0.15-1E` plugin | DONE `ST-1401` — ABI v3 cưỡng chế động memory_max/fuel (wasmtime/Python/Node); Node fuel fail-closed | `fccc713a6`; `crates/vis-plugin-host/src/wasi/{runner,mod}.rs`; `plugin_it` 25/25 |
+| `0.15-4C` test fixture | DONE `ST-1402` — `before_each()`/`after_each()` quanh mỗi `test fn`, hook lỗi làm đỏ, `--filter`/`--list` không chạy hook | `7c2ed1da5`; `crates/vis-cli/src/vistest.rs`; `vis_test_fixture` 4/4 |
 
 > **Lịch sử**: xem [`archive/state/ACTIVE-2026-12-18.md`](archive/state/ACTIVE-2026-12-18.md), [`archive/state/ROADMAP-2026-12-18.md`](archive/state/ROADMAP-2026-12-18.md), [`archive/INDEX.md`](archive/INDEX.md).
