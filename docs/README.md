@@ -46,7 +46,7 @@ Tài liệu này là mục lục chuẩn cho hệ thống tài liệu ViScript. 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 29 module thư viện chuẩn (461 hàm, `v0.12.0`) theo nhóm tác vụ. |
+| [`thu-vien-chuan.md`](vi/thu-vien-chuan.md) | Tổng quan 31 module thư viện chuẩn (469 hàm, `v0.12.0`) theo nhóm tác vụ. |
 | [`xu-ly-json.md`](vi/xu-ly-json.md) | JSON: decode/encode, dot-path, JSON Pointer, merge patch, NDJSON. |
 | [`xu-ly-csv.md`](vi/xu-ly-csv.md) | CSV: parse/encode, header/record, chọn cột, tổng hợp, ghi theo schema. |
 | [`xu-ly-thoi-gian.md`](vi/xu-ly-thoi-gian.md) | Thời gian UTC: parse/format, duration, monotonic. |

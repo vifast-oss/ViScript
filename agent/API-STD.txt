@@ -52,6 +52,10 @@ bytes.write_u32_be	(bytes, int, int) -> Result[bytes, Error]
 bytes.write_u32_le	(bytes, int, int) -> Result[bytes, Error]
 bytes.write_u64_be	(bytes, int, int) -> Result[bytes, Error]
 bytes.write_u64_le	(bytes, int, int) -> Result[bytes, Error]
+compress.gzip_decode	(bytes) -> Result[bytes, Error]
+compress.gzip_encode	(bytes) -> Result[bytes, Error]
+compress.zlib_decode	(bytes) -> Result[bytes, Error]
+compress.zlib_encode	(bytes) -> Result[bytes, Error]
 crypto.ct_eq	(str, str) -> bool
 crypto.hex_decode	(str) -> Result[list[int], Error]
 crypto.hex_encode	(list[int]) -> Result[str, Error]
@@ -449,6 +453,10 @@ term.paint	(str, str) -> Result[str, Error]
 term.supports_color	() -> bool
 term.table	(list[str], list[list[str]]) -> str
 term.width	(str) -> int
+text.casefold	(str) -> str
+text.graphemes	(str) -> list[str]
+text.normalize	(str, str) -> Result[str, Error]
+text.word_count	(str) -> int
 time.add_days	(int, int) -> Result[int, Error]
 time.format	(int, str) -> Result[str, Error]
 time.format_duration	(int) -> Result[str, Error]

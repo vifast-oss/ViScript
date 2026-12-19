@@ -52,6 +52,8 @@ mod json_helpers;
 mod json_patch;
 #[path = "stdlib_it/list_analytics.rs"]
 mod list_analytics;
+#[path = "stdlib_it/st1373_text_compress.rs"]
+mod st1373_text_compress;
 
 #[path = "stdlib_it/goi_y_kieu.rs"]
 mod goi_y_kieu;

@@ -107,13 +107,14 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
     // `time.parse_with`, ST-732a/VD-766 lên 412 với `http.serve/serve_once/resp`). Đổi số này là
     // **đổi API std** (`VD-129`) — phải có VD nêu đích danh tên thêm/xoá và regen
     // `agent/API-STD.txt`; không sửa lặng lẽ.
+    // ST-1373 (VD-1007/ADR-039): 461→469 (+`std/text` 4 hàm, +`std/compress` 4 hàm, module 29→31).
     assert_eq!(
         StdId::COUNT,
-        461,
-        "StdId::COUNT (số hàm std.*: 461 sau ST-1214 xoá path.is_abs; mốc ST-950b: 462)"
+        469,
+        "StdId::COUNT (số hàm std.*: 469 sau ST-1373; mốc ST-1214: 461)"
     );
-    assert_eq!(FUNCS.len(), 461, "FUNCS.len()");
-    assert_eq!(StdId::ALL.len(), 461, "StdId::ALL.len()");
+    assert_eq!(FUNCS.len(), 469, "FUNCS.len()");
+    assert_eq!(StdId::ALL.len(), 469, "StdId::ALL.len()");
 
     let ten: Vec<String> = StdId::ALL.iter().map(|id| format!("{id:?}")).collect();
     let ten_ref: Vec<&str> = ten.iter().map(String::as_str).collect();
@@ -136,7 +137,8 @@ fn std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca() {
 }
 
 /// **ST-1248 (VD-930)** — khoá phân loại mô hình lỗi stdlib đã đóng băng ở `v0.9.0`
-/// (`API-STD = 461 = 181 Result[_, Error] + 64 Option/T? + 216 không kênh lỗi`).
+/// (`API-STD = 461 = 181 Result[_, Error] + 64 Option/T? + 216 không kênh lỗi`; ST-1373 thêm
+/// 8 hàm: `469 = 186 Result[_, Error] + 64 Option/T? + 219 không kênh lỗi`).
 /// Đây là kiểm cấu trúc trên nguồn sống `FUNCS`; muốn đổi số phải có `VD` + regen
 /// `agent/API-STD.txt` (cùng luật với `std_id_dem_that_va_dispatcher_khong_co_nhanh_bat_tat_ca`).
 #[test]
@@ -159,8 +161,8 @@ fn std_id_error_model_dong_bang() {
     }
     assert_eq!(
         (FUNCS.len(), result, option, plain),
-        (461, 181, 64, 216),
-        "mô hình lỗi stdlib đóng băng v0.9.0 (VD-129/VD-930): Result/Option/không kênh"
+        (469, 186, 64, 219),
+        "mô hình lỗi stdlib (VD-129/VD-930; ST-1373 +5 Result +3 không kênh): Result/Option/không kênh"
     );
 }
 

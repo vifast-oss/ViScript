@@ -623,15 +623,24 @@ std_registry! {
     Base64DecodeBytes => "base64.decode_bytes": [Ty::Str] -> Ty::ResultBytesErr,
     // ----- ST-950b (VD-927): proc.spawn_with (append cuối bảng, index cũ giữ nguyên) -----
     ProcSpawnWith => "proc.spawn_with": [Ty::PathLike, Ty::List(&Ty::Str), Ty::Str, Ty::Int, Ty::Int, Ty::Str] -> Ty::ResultStreamStrErr,
+    // ----- ST-1373 (VD-1007/ADR-039): std/text + std/compress (append cuối, index cũ giữ nguyên) -----
+    TextNormalize => "text.normalize": [Ty::Str, Ty::Str] -> Ty::ResultStrErr,
+    TextCasefold => "text.casefold": [Ty::Str] -> Ty::Str,
+    TextGraphemes => "text.graphemes": [Ty::Str] -> Ty::ListStr,
+    TextWordCount => "text.word_count": [Ty::Str] -> Ty::Int,
+    CompressGzipEncode => "compress.gzip_encode": [Ty::Bytes] -> Ty::ResultBytesErr,
+    CompressGzipDecode => "compress.gzip_decode": [Ty::Bytes] -> Ty::ResultBytesErr,
+    CompressZlibEncode => "compress.zlib_encode": [Ty::Bytes] -> Ty::ResultBytesErr,
+    CompressZlibDecode => "compress.zlib_decode": [Ty::Bytes] -> Ty::ResultBytesErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 29] = [
+pub const MODULES: [&str; 31] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
     "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args", "log",
-    "ini", "semver", "hash", "bit", "term",
+    "ini", "semver", "hash", "bit", "term", "text", "compress",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

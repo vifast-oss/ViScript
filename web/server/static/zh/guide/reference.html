@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>快速参考与标准库 - ViScript 0.12.0</title>
-<meta name="description" content="ViScript 快速语法参考与标准库：29 个模块共 461 个函数。">
+<meta name="description" content="ViScript 快速语法参考与标准库：31 个模块共 469 个函数。">
 <link rel="canonical" href="https://viscript.vifast.org/zh/guide/reference">
 <link rel="alternate" hreflang="vi" href="https://viscript.vifast.org/guide/reference">
 <link rel="alternate" hreflang="en" href="https://viscript.vifast.org/en/guide/reference">
@@ -22,14 +22,14 @@
 <meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://viscript.vifast.org/zh/guide/reference">
 <meta property="og:title" content="ViScript 参考">
-<meta property="og:description" content="ViScript 快速语法参考与标准库：29 个模块共 461 个函数。">
+<meta property="og:description" content="ViScript 快速语法参考与标准库：31 个模块共 469 个函数。">
 <meta property="og:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ViScript -- 在浏览器中运行代码">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ViScript 参考">
-<meta name="twitter:description" content="ViScript 快速语法参考与标准库：29 个模块共 461 个函数。">
+<meta name="twitter:description" content="ViScript 快速语法参考与标准库：31 个模块共 469 个函数。">
 <meta name="twitter:image" content="https://viscript.vifast.org/brand/og-viscript.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'none'">
 <link rel="icon" href="../../brand/viscript-icon.svg" type="image/svg+xml">
@@ -59,8 +59,8 @@
 </nav>
 <main id="main" class="guide" tabindex="-1">
 <h1>快速参考与标准库</h1>
-<p class="lede">本文档概述 <strong>ViScript 0.12.0</strong>（2026-12-19 发布）的核心语法，并列出标准库全部 <strong>29 个模块、461 个函数</strong>（<code>API-STD = 461</code>）。本文面向编码过程中的快速查阅；完整规范请参见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>。</p>
-<div class="api-tools"><label class="field-label" for="apiFilter">搜索函数或模块</label><input id="apiFilter" type="search" placeholder="例如 json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">461 个函数 / 29 个模块</span></div>
+<p class="lede">本文档概述 <strong>ViScript 0.12.0</strong>（2026-12-19 发布）的核心语法，并列出标准库全部 <strong>31 个模块、469 个函数</strong>（<code>API-STD = 469</code>）。本文面向编码过程中的快速查阅；完整规范请参见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC.md</a>。</p>
+<div class="api-tools"><label class="field-label" for="apiFilter">搜索函数或模块</label><input id="apiFilter" type="search" placeholder="例如 json、list.map、read_line…" autocomplete="off" spellcheck="false"><span id="apiCount" class="status-pill" role="status">469 个函数 / 31 个模块</span></div>
 <section class="api-syntax" aria-labelledby="syntaxTitle"><h2 id="syntaxTitle">1. 语法摘要</h2>
 <p class="note">以下片段展示常用语法，可直接在 Playground 中运行。</p>
 <h3>打印与变量</h3>
@@ -138,8 +138,8 @@ fn main():
 vis explain VS0412   # 解释某个错误码
 vis run x.vis        # 在 VM 上运行</code></pre>
 </section>
-<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 标准库（29 个模块，461 个函数）</h2>
-<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.12.0</code> 生成（<code>API-STD = 461</code> 个函数 / 29 个模块；历史参考：<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）。点击模块展开查看 API；在筛选框中输入可按函数/模块名定位。完整约定与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
+<section id="stdlib" aria-labelledby="stdlibTitle"><h2 id="stdlibTitle">2. 标准库（31 个模块，469 个函数）</h2>
+<p>以下签名由 <code>agent/API-STD.txt</code> 在 <code>v0.12.0</code> 生成（<code>API-STD = 469</code> 个函数 / 31 个模块；历史参考：<code>v0.7.0</code> 冻结 457 个函数，<code>v0.4.0</code> 冻结 318 个函数）。点击模块展开查看 API；在筛选框中输入可按函数/模块名定位。完整约定与示例见 <a href="https://github.com/vifast-oss/ViScript/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">SPEC</a> 与 <a href="https://github.com/vifast-oss/ViScript/blob/main/CHEAT-SHEET-ViScript.md" target="_blank" rel="noopener noreferrer">速查表</a>。</p>
 <div class="api-groups">
 <details class="api-group" data-module="std/args" id="std-args">
 <summary><span>std/args</span><small>2 个函数</small></summary>
@@ -198,6 +198,14 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="bytes.write_u32_le (bytes, int, int) -&gt; result[bytes, error]"><code>bytes.write_u32_le</code><span class="api-sig">(bytes, int, int) -&gt; Result[bytes, Error]</span></li>
 <li data-search="bytes.write_u64_be (bytes, int, int) -&gt; result[bytes, error]"><code>bytes.write_u64_be</code><span class="api-sig">(bytes, int, int) -&gt; Result[bytes, Error]</span></li>
 <li data-search="bytes.write_u64_le (bytes, int, int) -&gt; result[bytes, error]"><code>bytes.write_u64_le</code><span class="api-sig">(bytes, int, int) -&gt; Result[bytes, Error]</span></li>
+</ul></details>
+<details class="api-group" data-module="std/compress" id="std-compress">
+<summary><span>std/compress</span><small>4 个函数</small></summary>
+<ul class="api-list">
+<li data-search="compress.gzip_decode (bytes) -&gt; result[bytes, error]"><code>compress.gzip_decode</code><span class="api-sig">(bytes) -&gt; Result[bytes, Error]</span></li>
+<li data-search="compress.gzip_encode (bytes) -&gt; result[bytes, error]"><code>compress.gzip_encode</code><span class="api-sig">(bytes) -&gt; Result[bytes, Error]</span></li>
+<li data-search="compress.zlib_decode (bytes) -&gt; result[bytes, error]"><code>compress.zlib_decode</code><span class="api-sig">(bytes) -&gt; Result[bytes, Error]</span></li>
+<li data-search="compress.zlib_encode (bytes) -&gt; result[bytes, error]"><code>compress.zlib_encode</code><span class="api-sig">(bytes) -&gt; Result[bytes, Error]</span></li>
 </ul></details>
 <details class="api-group" data-module="std/crypto" id="std-crypto">
 <summary><span>std/crypto</span><small>12 个函数</small></summary>
@@ -683,6 +691,14 @@ vis run x.vis        # 在 VM 上运行</code></pre>
 <li data-search="term.supports_color () -&gt; bool"><code>term.supports_color</code><span class="api-sig">() -&gt; bool</span></li>
 <li data-search="term.table (list[str], list[list[str]]) -&gt; str"><code>term.table</code><span class="api-sig">(list[str], list[list[str]]) -&gt; str</span></li>
 <li data-search="term.width (str) -&gt; int"><code>term.width</code><span class="api-sig">(str) -&gt; int</span></li>
+</ul></details>
+<details class="api-group" data-module="std/text" id="std-text">
+<summary><span>std/text</span><small>4 个函数</small></summary>
+<ul class="api-list">
+<li data-search="text.casefold (str) -&gt; str"><code>text.casefold</code><span class="api-sig">(str) -&gt; str</span></li>
+<li data-search="text.graphemes (str) -&gt; list[str]"><code>text.graphemes</code><span class="api-sig">(str) -&gt; list[str]</span></li>
+<li data-search="text.normalize (str, str) -&gt; result[str, error]"><code>text.normalize</code><span class="api-sig">(str, str) -&gt; Result[str, Error]</span></li>
+<li data-search="text.word_count (str) -&gt; int"><code>text.word_count</code><span class="api-sig">(str) -&gt; int</span></li>
 </ul></details>
 <details class="api-group" data-module="std/time" id="std-time">
 <summary><span>std/time</span><small>14 个函数</small></summary>

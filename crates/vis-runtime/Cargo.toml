@@ -25,6 +25,12 @@ vis-diag = { path = "../vis-diag" }
 vis-syntax = { path = "../vis-syntax" }
 vish-term = { path = "../vish-term" }
 sha2 = { workspace = true }
+# **ST-1373 / ADR-039** — `std/text`: chuẩn hoá Unicode (NFC/NFD/NFKC/NFKD) + truy vấn
+# combining mark (grapheme xấp xỉ); crate đã có trong workspace, 0 unsafe.
+unicode-normalization = { workspace = true }
+# **ST-1373 / ADR-039** — `std/compress`: gzip/zlib thuần Rust (rust_backend), crate đã có
+# trong workspace/Cargo.lock (vis-http/vis-pkg/vis-up dùng cùng phiên bản), 0 unsafe.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 # **VD-521** — ngoại lệ dependency duy nhất đã duyệt: regex tuyến tính, 0 unsafe.
 regex-lite = "0.1.9"
 

@@ -101,6 +101,8 @@ pub const REPL_MAX_LOAD_BYTES: usize = 16 * 1024 * 1024;
 pub const REGEX_OUTPUT_FLOOR_BYTES: usize = 16 * 1024 * 1024;
 /// Trần `rand.bytes(n)` (1 MiB).
 pub const RAND_MAX_BYTES: i64 = 1 << 20;
+/// **ST-1373 (VD-1007/ADR-039)** — trần đầu ra giải nén `std/compress` (64 MiB) chống zip-bomb.
+pub const COMPRESS_MAX_OUTPUT_BYTES: usize = 64 * 1024 * 1024;
 /// Trần `time.sleep_ms` (24 giờ).
 pub const SLEEP_MAX_MS: i64 = 86_400_000;
 
@@ -133,6 +135,7 @@ mod tests {
         assert_eq!(REPL_MAX_LOAD_BYTES, 16 * 1024 * 1024);
         assert_eq!(REGEX_OUTPUT_FLOOR_BYTES, 16 * 1024 * 1024);
         assert_eq!(RAND_MAX_BYTES, 1 << 20);
+        assert_eq!(COMPRESS_MAX_OUTPUT_BYTES, 64 * 1024 * 1024);
         assert_eq!(SLEEP_MAX_MS, 86_400_000);
         assert_eq!(HTTP_MAX_BODY_BYTES, 8 * 1024 * 1024);
         assert_eq!(HTTP_MAX_HEADER_BYTES, 64 * 1024);

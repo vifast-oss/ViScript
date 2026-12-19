@@ -905,9 +905,11 @@ dependencies = [
 name = "vis-runtime"
 version = "0.12.0"
 dependencies = [
+ "flate2",
  "regex-lite",
  "ring",
  "sha2",
+ "unicode-normalization",
  "vis-core",
  "vis-diag",
  "vis-hir",

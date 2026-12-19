@@ -404,25 +404,25 @@ fn st1245_doc_std_generator_5_ngu_mot_nguon() {
             format!("{name}{sig}")
         })
         .collect();
-    assert_eq!(sigs.len(), 461, "API-STD phải có 461 hàm");
+    assert_eq!(sigs.len(), 469, "API-STD phải có 469 hàm (ST-1373)");
 
     let nhan = [
-        ("vi", "API std ViScript", "Tổng: 461 hàm / 29 module"),
+        ("vi", "API std ViScript", "Tổng: 469 hàm / 31 module"),
         (
             "en",
             "ViScript std API",
-            "Total: 461 functions / 29 modules",
+            "Total: 469 functions / 31 modules",
         ),
         (
             "ja",
             "ViScript 標準ライブラリ API",
-            "合計: 461 関数 / 29 モジュール",
+            "合計: 469 関数 / 31 モジュール",
         ),
-        ("zh", "ViScript 标准库 API", "共 461 个函数 / 29 个模块"),
+        ("zh", "ViScript 标准库 API", "共 469 个函数 / 31 个模块"),
         (
             "ko",
             "ViScript 표준 라이브러리 API",
-            "총 461개 함수 / 29개 모듈",
+            "총 469개 함수 / 31개 모듈",
         ),
     ];
     let mut json_chuan: Option<String> = None;
@@ -434,7 +434,7 @@ fn st1245_doc_std_generator_5_ngu_mot_nguon() {
             "{lang} thiếu tiêu đề: {o}"
         );
         assert!(o.contains(mo_ta), "{lang} thiếu mô tả `{mo_ta}`: {o}");
-        assert_eq!(o.matches("\n### ").count(), 461, "{lang} thiếu chữ ký md");
+        assert_eq!(o.matches("\n### ").count(), 469, "{lang} thiếu chữ ký md");
         for sig in &sigs {
             assert!(
                 o.contains(&format!("### {sig}\n")),
@@ -454,15 +454,15 @@ fn st1245_doc_std_generator_5_ngu_mot_nguon() {
         );
         assert_eq!(
             o.matches("<h3><code>").count(),
-            461,
+            469,
             "{lang} thiếu chữ ký HTML"
         );
 
         let (c, o, e) = vis(&d, &["doc", "--std", "--lang", lang, "--format", "json"]);
         assert_eq!(c, 0, "{lang} json stderr: {e}");
-        assert!(o.contains("\"total\":461"), "{lang} json thiếu total: {o}");
+        assert!(o.contains("\"total\":469"), "{lang} json thiếu total: {o}");
         assert!(
-            o.contains("\"module_count\":29"),
+            o.contains("\"module_count\":31"),
             "{lang} json thiếu module_count: {o}"
         );
         match &json_chuan {

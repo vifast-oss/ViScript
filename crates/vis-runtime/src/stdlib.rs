@@ -312,6 +312,14 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::CryptoRandomBytes
         | StdId::CryptoRandomToken
         | StdId::CryptoUuidV4 => dispatch::crypto::goi(id, args, span),
+        id @ (StdId::TextNormalize
+        | StdId::TextCasefold
+        | StdId::TextGraphemes
+        | StdId::TextWordCount) => dispatch::text::goi(id, args, span),
+        id @ (StdId::CompressGzipEncode
+        | StdId::CompressGzipDecode
+        | StdId::CompressZlibEncode
+        | StdId::CompressZlibDecode) => dispatch::compress::goi(id, args, span),
         id @ (StdId::TomlDecode | StdId::TomlEncode) => dispatch::toml::goi(id, args, span),
         id @ (StdId::ArgsParse | StdId::ArgsHelp) => dispatch::args::goi(id, args, span),
         id @ (StdId::LogDebug | StdId::LogInfo | StdId::LogWarn | StdId::LogError | StdId::LogWithFields) => dispatch::log::goi(host, id, args, span),
