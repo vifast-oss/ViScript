@@ -111,6 +111,32 @@ impl<'a> Checker<'a> {
             Type::List(e) => (**e).clone(),
             _ => Type::Error,
         };
+        // **ST-1388**: `cmp(other)` / `hash()` phổ quát — cùng runtime `$derive:cmp`/`$derive:hash`
+        // cho giá trị không phải tham số kiểu generic (nhánh ràng buộc `[T: Ord/Hash]` ở dưới).
+        // Từ chối `float`/hàm/kiểu không so-băm được bằng `VS0412` (ADR-038).
+        if !matches!(recv, Type::TypeRef { args, .. } if args.is_empty()) {
+            if name == "cmp" && args.len() == 1 {
+                self.arity(args, 1, name, span);
+                if let (Some(a0), Some(t0)) = (args.first(), arg_tys.first()) {
+                    self.coerce_cuoi(a0, t0, recv, "đối số");
+                }
+                if !recv.is_error_or_unknown() && !self.co_ord(recv) {
+                    let shown = self.show(recv);
+                    self.diag_mau(MISMATCH, "t0628", span, std::slice::from_ref(&shown));
+                    return Some(Type::Error);
+                }
+                return Some(Type::Int);
+            }
+            if name == "hash" && args.is_empty() {
+                self.arity(args, 0, name, span);
+                if !recv.is_error_or_unknown() && !self.co_hash(recv) {
+                    let shown = self.show(recv);
+                    self.diag_mau(MISMATCH, "t0629", span, std::slice::from_ref(&shown));
+                    return Some(Type::Error);
+                }
+                return Some(Type::Int);
+            }
+        }
         let out = match recv {
             // **ST-61 (VD-96)**: kênh — phần phương thức ở `kenh.rs` (`send`/`recv`/`close`), tách
             // tệp để giữ R1.
@@ -684,6 +710,17 @@ impl<'a> Checker<'a> {
                 if name == "to_json" && bounds.iter().any(|b| self.trait_ke_thua(b, "Json")) {
                     self.arity(args, 0, name, span);
                     return Some(Type::Enum(vis_hir::ty::EnumId(0)));
+                }
+                if name == "cmp" && bounds.iter().any(|b| self.trait_ke_thua(b, "Ord")) {
+                    self.arity(args, 1, name, span);
+                    if let (Some(a0), Some(t0)) = (args.first(), arg_tys.first()) {
+                        self.coerce_cuoi(a0, t0, recv, "đối số");
+                    }
+                    return Some(Type::Int);
+                }
+                if name == "hash" && bounds.iter().any(|b| self.trait_ke_thua(b, "Hash")) {
+                    self.arity(args, 0, name, span);
+                    return Some(Type::Int);
                 }
                 let mut khop: Option<vis_hir::TraitMethodSig> = None;
                 let mut mo_ho = false;

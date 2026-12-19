@@ -309,13 +309,22 @@ impl<'a> Checker<'a> {
         if tr == "Show" {
             return self.co_show(from);
         }
+        if tr == "Ord" {
+            return self.co_ord(from);
+        }
+        if tr == "Hash" {
+            return self.co_hash(from);
+        }
+        if tr == "Default" {
+            return self.co_default(from);
+        }
         self.co_impl_trait(from, tr)
     }
 
     /// **ST-808**: trait `tr` có tồn tại trong chương trình (dựng sẵn `Show`/`Eq`/`Json` hoặc
     /// khai báo `trait`) không.
     pub(crate) fn trait_ton_tai(&self, tr: &str) -> bool {
-        matches!(tr, "Show" | "Eq" | "Json")
+        matches!(tr, "Show" | "Eq" | "Json" | "Default" | "Ord" | "Hash")
             || self.declared_traits.contains(tr)
             || self.types.trait_methods.iter().any(|(t, _, _)| t == tr)
     }
@@ -456,6 +465,137 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// **ST-1388**: kiểu `ty` có `Ord`/`Hash` (so/băm toàn phần, không float/fn) không.
+    pub(crate) fn co_ord(&self, ty: &Type) -> bool {
+        if self.co_impl_trait(ty, "Ord") {
+            return true;
+        }
+        self.co_so_sanh_sau(ty, &mut Vec::new())
+    }
+
+    pub(crate) fn co_hash(&self, ty: &Type) -> bool {
+        if self.co_impl_trait(ty, "Hash") {
+            return true;
+        }
+        self.co_so_sanh_sau(ty, &mut Vec::new())
+    }
+
+    fn co_so_sanh_sau(&self, ty: &Type, da: &mut Vec<(u8, u32)>) -> bool {
+        match ty {
+            Type::Error
+            | Type::Unknown
+            | Type::Never
+            | Type::Int
+            | Type::Str
+            | Type::Bool
+            | Type::Char
+            | Type::Bytes
+            | Type::Path
+            | Type::Size
+            | Type::Duration
+            | Type::Percent
+            | Type::Unit => true,
+            Type::Float | Type::Fn(..) | Type::DynTrait(_) => false,
+            Type::List(a) | Type::Set(a) | Type::Opt(a) | Type::Stream(a) => {
+                self.co_so_sanh_sau(a, da)
+            }
+            Type::Map(a, b) | Type::Result(a, b) => {
+                self.co_so_sanh_sau(a, da) && self.co_so_sanh_sau(b, da)
+            }
+            Type::TypeRef { name, args } => match name.as_str() {
+                "cap" | "Chan" | "Task" | "ref" | "weak" | "stream" => false,
+                "tuple" => args.iter().all(|a| self.co_so_sanh_sau(a, da)),
+                _ if args.is_empty() => true,
+                _ => args.iter().all(|a| self.co_so_sanh_sau(a, da)),
+            },
+            Type::Record(id) => {
+                if !da.contains(&(0, id.0)) {
+                    da.push((0, id.0));
+                    let ok = self
+                        .types
+                        .rec(*id)
+                        .map(|r| r.fields.iter().all(|f| self.co_so_sanh_sau(&f.ty, da)))
+                        .unwrap_or(true);
+                    da.pop();
+                    ok
+                } else {
+                    true
+                }
+            }
+            Type::Enum(id) => {
+                if !da.contains(&(1, id.0)) {
+                    da.push((1, id.0));
+                    let ok = self
+                        .types
+                        .enum_def(*id)
+                        .map(|e| {
+                            e.variants
+                                .iter()
+                                .all(|v| v.fields.iter().all(|f| self.co_so_sanh_sau(&f.ty, da)))
+                        })
+                        .unwrap_or(true);
+                    da.pop();
+                    ok
+                } else {
+                    true
+                }
+            }
+        }
+    }
+
+    fn co_default(&self, ty: &Type) -> bool {
+        if self.co_impl_trait(ty, "Default") {
+            return true;
+        }
+        self.co_default_sau(ty, &mut Vec::new())
+    }
+
+    fn co_default_sau(&self, ty: &Type, da: &mut Vec<(u8, u32)>) -> bool {
+        match ty {
+            Type::Error | Type::Unknown | Type::Never => true,
+            Type::Fn(..) | Type::DynTrait(_) => false,
+            Type::List(_) | Type::Set(_) | Type::Map(..) | Type::Opt(_) => true,
+            Type::Result(a, b) => self.co_default_sau(a, da) || self.co_default_sau(b, da),
+            Type::TypeRef { name, args } => match name.as_str() {
+                "cap" | "Chan" | "Task" | "ref" | "weak" | "stream" => false,
+                "tuple" => args.iter().all(|a| self.co_default_sau(a, da)),
+                _ if args.is_empty() => true,
+                _ => false,
+            },
+            Type::Record(id) => {
+                if da.contains(&(0, id.0)) {
+                    return false;
+                }
+                da.push((0, id.0));
+                let ok = self
+                    .types
+                    .rec(*id)
+                    .map(|r| r.fields.iter().all(|f| self.co_default_sau(&f.ty, da)))
+                    .unwrap_or(true);
+                da.pop();
+                ok
+            }
+            Type::Enum(id) => {
+                if da.contains(&(1, id.0)) {
+                    return false;
+                }
+                da.push((1, id.0));
+                let ok = self
+                    .types
+                    .enum_def(*id)
+                    .map(|e| {
+                        e.variants
+                            .iter()
+                            .any(|v| v.fields.iter().all(|f| self.co_default_sau(&f.ty, da)))
+                    })
+                    .unwrap_or(false);
+                da.pop();
+                ok
+            }
+            _ => true,
+        }
+    }
+
     /// **ST-808**: kiểm kiểu `ty` có thoả ràng buộc trait `tr` không.
     pub(crate) fn thoa_bound(&self, ty: &Type, tr: &str) -> bool {
         if matches!(ty, Type::Error | Type::Unknown | Type::Never) {
@@ -484,6 +624,15 @@ impl<'a> Checker<'a> {
         }
         if tr == "Eq" {
             return self.co_eq(ty);
+        }
+        if tr == "Ord" {
+            return self.co_ord(ty);
+        }
+        if tr == "Hash" {
+            return self.co_hash(ty);
+        }
+        if tr == "Default" {
+            return self.co_default(ty);
         }
         if let Type::TypeRef { name, args } = ty {
             if !args.is_empty()

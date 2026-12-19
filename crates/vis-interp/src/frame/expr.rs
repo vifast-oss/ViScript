@@ -697,7 +697,10 @@ pub(super) fn classify_callee<'a>(it: &Interp<'a>, callee: &'a HExpr) -> Option<
                 }
             })
             .or_else(|| {
-                if is_builtin_name(name) {
+                if is_builtin_name(name)
+                    || name.starts_with("$json:")
+                    || name.starts_with("$derive:")
+                {
                     Some(Callee::Builtin(name))
                 } else {
                     None
@@ -706,7 +709,7 @@ pub(super) fn classify_callee<'a>(it: &Interp<'a>, callee: &'a HExpr) -> Option<
         HExpr::Var {
             sym: None, name, ..
         } => {
-            if is_builtin_name(name) {
+            if is_builtin_name(name) || name.starts_with("$json:") || name.starts_with("$derive:") {
                 Some(Callee::Builtin(name))
             } else {
                 None

@@ -14,6 +14,7 @@ use crate::codes::RT;
 
 pub(crate) use vis_core::host::DbHost;
 
+mod derive_ho_tro;
 mod goi;
 mod host;
 mod method;

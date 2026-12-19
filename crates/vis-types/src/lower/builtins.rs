@@ -30,6 +30,44 @@ impl<'a> Lowerer<'a> {
                 cung_goi: true,
             });
         }
+        // **ST-1388 (0.13-2a, ADR-038)**: trait chuẩn cho `derives Default/Ord/Hash` + `impl` tay.
+        if !self.traits.iter().any(|t| t.name == "Default") {
+            self.traits.push(TraitSig {
+                name: "Default".into(),
+                supertraits: Vec::new(),
+                methods: vec![("default".into(), 0, Type::Error, Vec::new(), false, false)],
+                bodies: Vec::new(),
+                vis: Visibility::Public,
+                cung_goi: true,
+            });
+        }
+        if !self.traits.iter().any(|t| t.name == "Ord") {
+            self.traits.push(TraitSig {
+                name: "Ord".into(),
+                supertraits: Vec::new(),
+                methods: vec![(
+                    "cmp".into(),
+                    2,
+                    Type::Int,
+                    vec![Type::Error, Type::Error],
+                    false,
+                    false,
+                )],
+                bodies: Vec::new(),
+                vis: Visibility::Public,
+                cung_goi: true,
+            });
+        }
+        if !self.traits.iter().any(|t| t.name == "Hash") {
+            self.traits.push(TraitSig {
+                name: "Hash".into(),
+                supertraits: Vec::new(),
+                methods: vec![("hash".into(), 1, Type::Int, vec![Type::Error], false, false)],
+                bodies: Vec::new(),
+                vis: Visibility::Public,
+                cung_goi: true,
+            });
+        }
         if !self.traits.iter().any(|t| t.name == "Error") {
             self.traits.push(TraitSig {
                 name: "Error".into(),

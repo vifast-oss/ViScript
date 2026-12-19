@@ -362,11 +362,22 @@ impl<'a> Lowerer<'a> {
         }
     }
 
-    /// Kiểm `derives` (ST-29): chỉ `Eq`/`Show`/`Json`; `Json` không dùng được với trường/biến thể
-    /// kiểu **hàm** (closure không mã hoá được).
-    pub(crate) fn kiem_derives(&mut self, node: &Node, derives: &[String], field_tys: &[Type]) {
+    /// Kiểm `derives` (ST-29; mở rộng **ST-1388**): `Eq`/`Show`/`Json`/`Default`/`Ord`/`Hash`.
+    /// `Json` không dùng được với trường/biến thể kiểu **hàm**; `Ord`/`Hash` từ chối `float`/`fn`
+    /// ở mọi độ sâu (ADR-038); `Default` đòi mọi trường (hoặc ít nhất một biến thể enum) dựng
+    /// được giá trị mặc định.
+    pub(crate) fn kiem_derives(
+        &mut self,
+        node: &Node,
+        derives: &[String],
+        field_tys: &[Type],
+        nhom_bien_the: Option<&[Vec<Type>]>,
+    ) {
         for d in derives {
-            let hop_le = matches!(d.as_str(), "Eq" | "Show" | "Json");
+            let hop_le = matches!(
+                d.as_str(),
+                "Eq" | "Show" | "Json" | "Default" | "Ord" | "Hash"
+            );
             if !hop_le {
                 self.diag_mau(
                     &TYPE_CODES[2],
@@ -395,6 +406,49 @@ impl<'a> Lowerer<'a> {
                             std::slice::from_ref(&(self.tbl.show(t)).to_string()),
                         );
                         break;
+                    }
+                }
+            }
+            if d == "Ord" || d == "Hash" {
+                let bd = self.ban_do_hien_tai();
+                for t in field_tys {
+                    if !self.so_duoc_type_cst(t, &bd) {
+                        let key = if d == "Ord" { "t0628" } else { "t0629" };
+                        self.diag_mau(
+                            &TYPE_CODES[2],
+                            key,
+                            node.span,
+                            std::slice::from_ref(&(self.tbl.show(t)).to_string()),
+                        );
+                        break;
+                    }
+                }
+            }
+            if d == "Default" {
+                let bd = self.ban_do_hien_tai();
+                let cho_gen = !self.generic_scope.is_empty();
+                if let Some(nhoms) = nhom_bien_the {
+                    let co = nhoms.iter().any(|fs| {
+                        let mut da = Vec::new();
+                        fs.iter()
+                            .all(|t| self.defaultable_type_cst(t, &bd, cho_gen, &mut da))
+                    });
+                    if !co {
+                        let ten = self.decl_name(node).unwrap_or_default();
+                        self.diag_mau(&TYPE_CODES[2], "t0631", node.span, &[ten]);
+                    }
+                } else {
+                    for t in field_tys {
+                        let mut da = Vec::new();
+                        if !self.defaultable_type_cst(t, &bd, cho_gen, &mut da) {
+                            self.diag_mau(
+                                &TYPE_CODES[2],
+                                "t0630",
+                                node.span,
+                                std::slice::from_ref(&(self.tbl.show(t)).to_string()),
+                            );
+                            break;
+                        }
                     }
                 }
             }

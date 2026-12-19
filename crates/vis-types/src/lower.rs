@@ -167,6 +167,23 @@ pub(crate) struct DeriveGen {
     pub(crate) span: Span,
 }
 
+/// **ST-1388** — một danh sách trường `(tên, kiểu)` trong bản đồ derive từ CST.
+pub(crate) type BanGhiTruong = Vec<(String, Type)>;
+/// Một biến thể enum: `(tên biến thể, các trường)`.
+pub(crate) type BienTheKieu = (String, BanGhiTruong);
+/// Thông tin enum cho derive: `(tên enum, các biến thể theo thứ tự khai báo)`.
+pub(crate) type KieuEnumBd = (String, Vec<BienTheKieu>);
+
+/// **ST-1388** — bản đồ khai báo `type`/`enum` đọc từ CST (kể cả trước khi `TypeTable`
+/// được điền ở lượt 2) để `derives Default/Ord` dựng giá trị mặc định và thứ tự biến thể.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct BanDoKieu {
+    /// `RecId.0` → danh sách `(tên trường, kiểu)`.
+    pub(crate) rec: std::collections::HashMap<u32, BanGhiTruong>,
+    /// `EnumId.0` → `(tên enum, [(tên biến thể, [(tên trường, kiểu)])])`.
+    pub(crate) enum_: std::collections::HashMap<u32, KieuEnumBd>,
+}
+
 // **ST-514 lát 2 (#227)**: khi `expect` là `Float`, literal `int` được phát thành
 // `Float` thật ngay ở tầng hạ (mở return/container/enum/Some theo quyết định có
 // điều kiện của Agent 0 sau khi định giá rẻ hơn giữ-chối).
@@ -200,6 +217,8 @@ struct Lowerer<'a> {
     derived: Vec<HItem>,
     /// **ST-871**: metadata `derives` của khai báo generic để sinh/kiểm theo instantiation thật.
     derive_gen: Vec<DeriveGen>,
+    /// **ST-1388**: bản đồ `type`/`enum` từ CST cho `derives Default/Ord` (dựng ở lượt 1c).
+    ban_do_derive: Option<BanDoKieu>,
     /// **ST-871**: các instantiation đã sinh derives concrete `(0=record, 1=enum, id)`.
     derive_inst_done: Vec<(u8, u32)>,
     /// ST-29: kiểu tĩnh của biến (chỉ từ **chú thích** tường minh: tham số + `let`/`var`).

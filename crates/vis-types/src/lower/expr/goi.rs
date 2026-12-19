@@ -615,6 +615,11 @@ impl<'a> Lowerer<'a> {
             return None;
         };
         let Some(ty) = self.static_ty(base) else {
+            // **ST-1388**: `cmp`/`hash` có đường động phổ quát (tyck + runtime
+            // `$derive:cmp`/`$derive:hash`), không chặn VS1b khi receiver chưa tĩnh.
+            if matches!(name.as_str(), "cmp" | "hash") {
+                return None;
+            }
             // ST-29: kiểu bên nhận **không tĩnh** (generic/`{error}`) — nếu tên khớp một phương thức
             // `impl` nào đó thì báo rõ (VS1b), thay vì để lỗi mờ lúc chạy.
             // **ST-516 S4**: VS1b chỉ dành cho kiểu tra tên được (`ten_kieu`);

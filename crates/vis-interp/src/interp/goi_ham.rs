@@ -133,7 +133,10 @@ impl<'a> Interp<'a> {
             name, sym: None, ..
         } = callee
         {
-            if builtin_name(name).is_some() || name.starts_with("$json:") {
+            if builtin_name(name).is_some()
+                || name.starts_with("$json:")
+                || name.starts_with("$derive:")
+            {
                 let (mut pos, nm) = self.eval_args(args, named)?;
                 // **ST-783 (VD-241 parity)**: hàm dựng sẵn không có bảng tên tham số — VM đẩy
                 // đối số có tên **sau** đối số vị trí (codegen `for (_, a) in named`), còn interp

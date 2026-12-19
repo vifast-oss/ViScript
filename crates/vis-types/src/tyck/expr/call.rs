@@ -23,6 +23,12 @@ impl<'a> Checker<'a> {
             if name.starts_with("$json:") {
                 return Type::Error;
             }
+            if name == "$derive:cmp" || name == "$derive:hash" {
+                for a in args {
+                    let _ = self.kiem_expr(a);
+                }
+                return Type::Int;
+            }
             // **ST-821**: `in`/`not in` hạ thành `$in` — kiểm 5 kiểu vế phải, trả `bool`.
             if name == "$in" {
                 return self.kiem_in(args, span);

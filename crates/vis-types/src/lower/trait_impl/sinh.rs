@@ -2,7 +2,7 @@
 //! **ST-318c** — sinh HIR cho `derives Eq/Show` (nguyên văn từ `lower/trait_impl.rs`; 0 đổi
 //! hành vi). `derives Json` nằm ở `json.rs`.
 
-use super::super::{DeriveGen, FnKind, FrameKind, SymKind};
+use super::super::{BanDoKieu, DeriveGen, FnKind, FrameKind, SymKind};
 use super::*;
 use vis_diag::NAME_CODES;
 use vis_hir::hir::{BinOp, HFn, HImpl, HItem, HParam, HStmt, InterpPart};
@@ -20,11 +20,14 @@ impl<'a> Lowerer<'a> {
     /// giải được (chỉ số sym + bảng `impls` đã có). Item sinh ra **nối cuối** `items` (interp/VM
     /// đăng ký hàm `impl` theo `sym` — không phân biệt sinh hay viết tay).
     pub(crate) fn sinh_derives(&mut self) {
+        let bd = self.dung_ban_do_kieu();
+        self.ban_do_derive = Some(bd.clone());
         let mut ra: Vec<HItem> = Vec::new();
-        for child in self.cst.root.children() {
+        let nodes: Vec<Node> = self.cst.root.children().cloned().collect();
+        for child in &nodes {
             match child.kind {
-                NodeKind::TypeDecl => self.sinh_derive_rec(child, &mut ra),
-                NodeKind::EnumDecl => self.sinh_derive_enum(child, &mut ra),
+                NodeKind::TypeDecl => self.sinh_derive_rec(child, &mut ra, &bd),
+                NodeKind::EnumDecl => self.sinh_derive_enum(child, &mut ra, &bd),
                 _ => {}
             }
         }
@@ -81,7 +84,7 @@ impl<'a> Lowerer<'a> {
         }
     }
 
-    fn sinh_derive_rec(&mut self, node: &Node, ra: &mut Vec<HItem>) {
+    fn sinh_derive_rec(&mut self, node: &Node, ra: &mut Vec<HItem>, bd: &BanDoKieu) {
         let Some(name) = self.decl_name(node) else {
             return;
         };
@@ -121,6 +124,9 @@ impl<'a> Lowerer<'a> {
             let mut methods: Vec<HFn> = Vec::new();
             let mut sinh_show = false;
             let mut sinh_eq = false;
+            let mut sinh_ord = false;
+            let mut sinh_hash = false;
+            let mut sinh_default = false;
             if derives.iter().any(|d| d == "Show") {
                 if let Some(mut f) = self.sinh_show(ty.clone(), &name, &truong, node.span) {
                     f.generics = generics.clone();
@@ -135,6 +141,28 @@ impl<'a> Lowerer<'a> {
                     sinh_eq = true;
                 }
             }
+            let so_ok = truong.iter().all(|(_, t)| self.so_duoc_type_cst(t, bd));
+            if so_ok && derives.iter().any(|d| d == "Ord") {
+                let seeds: Vec<Type> = truong.iter().map(|(_, t)| t.clone()).collect();
+                let desc = self.desc_enum_cst(&seeds, bd);
+                if let Some(mut f) = self.sinh_cmp(ty.clone(), &name, &desc, node.span) {
+                    f.generics = generics.clone();
+                    methods.push(f);
+                    sinh_ord = true;
+                }
+            }
+            if so_ok && derives.iter().any(|d| d == "Hash") {
+                if let Some(mut f) = self.sinh_hash(ty.clone(), &name, node.span) {
+                    f.generics = generics.clone();
+                    methods.push(f);
+                    sinh_hash = true;
+                }
+            }
+            // Generic `Default` chỉ sinh theo từng instantiation concrete (`sinh_derive_inst`)
+            // vì giá trị mặc định của `T` chưa biết ở template.
+            if derives.iter().any(|d| d == "Default") {
+                sinh_default = true;
+            }
             if sinh_show {
                 self.impl_pairs
                     .push((ty.clone(), "Show".to_string(), node.span));
@@ -142,6 +170,18 @@ impl<'a> Lowerer<'a> {
             if sinh_eq {
                 self.impl_pairs
                     .push((ty.clone(), "Eq".to_string(), node.span));
+            }
+            if sinh_ord {
+                self.impl_pairs
+                    .push((ty.clone(), "Ord".to_string(), node.span));
+            }
+            if sinh_hash {
+                self.impl_pairs
+                    .push((ty.clone(), "Hash".to_string(), node.span));
+            }
+            if sinh_default {
+                self.impl_pairs
+                    .push((ty.clone(), "Default".to_string(), node.span));
             }
             if !methods.is_empty() {
                 ra.push(HItem::Impl(HImpl {
@@ -175,10 +215,11 @@ impl<'a> Lowerer<'a> {
                 la_enum: false,
             },
             ra,
+            bd,
         );
     }
 
-    fn sinh_derive_enum(&mut self, node: &Node, ra: &mut Vec<HItem>) {
+    fn sinh_derive_enum(&mut self, node: &Node, ra: &mut Vec<HItem>, bd: &BanDoKieu) {
         let Some(name) = self.decl_name(node) else {
             return;
         };
@@ -214,6 +255,9 @@ impl<'a> Lowerer<'a> {
             let mut methods: Vec<HFn> = Vec::new();
             let mut sinh_show = false;
             let mut sinh_eq = false;
+            let mut sinh_ord = false;
+            let mut sinh_hash = false;
+            let mut sinh_default = false;
             if derives.iter().any(|d| d == "Show") {
                 if let Some(mut f) = self.sinh_show_enum(ty.clone(), &name, node.span) {
                     f.generics = generics.clone();
@@ -232,6 +276,34 @@ impl<'a> Lowerer<'a> {
                     sinh_eq = true;
                 }
             }
+            let so_ok = vtys.iter().all(|t| self.so_duoc_type_cst(t, bd))
+                && self
+                    .enum_info_bd(EnumId(id.0), bd)
+                    .map(|(_, vs)| {
+                        vs.iter()
+                            .all(|(_, fs)| fs.iter().all(|(_, ft)| self.so_duoc_type_cst(ft, bd)))
+                    })
+                    .unwrap_or(true);
+            if so_ok && derives.iter().any(|d| d == "Ord") {
+                let mut seeds: Vec<Type> = vec![Type::Enum(id)];
+                seeds.extend(vtys.iter().cloned());
+                let desc = self.desc_enum_cst(&seeds, bd);
+                if let Some(mut f) = self.sinh_cmp(ty.clone(), &name, &desc, node.span) {
+                    f.generics = generics.clone();
+                    methods.push(f);
+                    sinh_ord = true;
+                }
+            }
+            if so_ok && derives.iter().any(|d| d == "Hash") {
+                if let Some(mut f) = self.sinh_hash(ty.clone(), &name, node.span) {
+                    f.generics = generics.clone();
+                    methods.push(f);
+                    sinh_hash = true;
+                }
+            }
+            if derives.iter().any(|d| d == "Default") {
+                sinh_default = true;
+            }
             if sinh_show {
                 self.impl_pairs
                     .push((ty.clone(), "Show".to_string(), node.span));
@@ -239,6 +311,18 @@ impl<'a> Lowerer<'a> {
             if sinh_eq {
                 self.impl_pairs
                     .push((ty.clone(), "Eq".to_string(), node.span));
+            }
+            if sinh_ord {
+                self.impl_pairs
+                    .push((ty.clone(), "Ord".to_string(), node.span));
+            }
+            if sinh_hash {
+                self.impl_pairs
+                    .push((ty.clone(), "Hash".to_string(), node.span));
+            }
+            if sinh_default {
+                self.impl_pairs
+                    .push((ty.clone(), "Default".to_string(), node.span));
             }
             if !methods.is_empty() {
                 ra.push(HItem::Impl(HImpl {
@@ -262,6 +346,7 @@ impl<'a> Lowerer<'a> {
                 la_enum: true,
             },
             ra,
+            bd,
         );
     }
 
@@ -293,6 +378,7 @@ impl<'a> Lowerer<'a> {
         } else {
             Type::Enum(EnumId(id))
         };
+        let bd = self.ban_do_hien_tai();
         let mut co_eq_loi = false;
         if meta.derives.iter().any(|d| d == "Eq") {
             let mut da_tham = Vec::new();
@@ -302,6 +388,33 @@ impl<'a> Lowerer<'a> {
                 self.diag_mau(&vis_diag::TYPE_CODES[2], "t0302", meta.span, &[shown]);
             }
         }
+        let mut co_ord_loi = false;
+        if meta.derives.iter().any(|d| d == "Ord") && !self.so_duoc_type_tbl(&ty, &bd) {
+            co_ord_loi = true;
+            let shown = self.tbl.show(&ty);
+            self.diag_mau(&vis_diag::TYPE_CODES[2], "t0628", meta.span, &[shown]);
+        }
+        let mut co_hash_loi = false;
+        if meta.derives.iter().any(|d| d == "Hash") && !self.so_duoc_type_tbl(&ty, &bd) {
+            co_hash_loi = true;
+            let shown = self.tbl.show(&ty);
+            self.diag_mau(&vis_diag::TYPE_CODES[2], "t0629", meta.span, &[shown]);
+        }
+        let default_expr = if meta.derives.iter().any(|d| d == "Default") {
+            let e = self.default_expr_type_tbl(&ty, &bd, &mut Vec::new(), meta.span);
+            if e.is_none() {
+                let key = if la_rec { "t0630" } else { "t0631" };
+                self.diag_mau(
+                    &vis_diag::TYPE_CODES[2],
+                    key,
+                    meta.span,
+                    std::slice::from_ref(&(meta.name).to_string()),
+                );
+            }
+            e
+        } else {
+            None
+        };
         let file_frame = self.ensure_mod_frame();
         let luu_scope = std::mem::replace(&mut self.scope, vec![file_frame]);
         let mut methods: Vec<HFn> = Vec::new();
@@ -330,6 +443,24 @@ impl<'a> Lowerer<'a> {
                 methods.push(f);
             }
         }
+        if meta.derives.iter().any(|d| d == "Default") {
+            if let Some(expr) = default_expr {
+                if let Some(f) = self.sinh_default(ty.clone(), &meta.name, expr, meta.span) {
+                    methods.push(f);
+                }
+            }
+        }
+        if meta.derives.iter().any(|d| d == "Ord") && !co_ord_loi {
+            let desc = self.desc_enum_tbl(std::slice::from_ref(&ty), &bd);
+            if let Some(f) = self.sinh_cmp(ty.clone(), &meta.name, &desc, meta.span) {
+                methods.push(f);
+            }
+        }
+        if meta.derives.iter().any(|d| d == "Hash") && !co_hash_loi {
+            if let Some(f) = self.sinh_hash(ty.clone(), &meta.name, meta.span) {
+                methods.push(f);
+            }
+        }
         if !methods.is_empty() {
             self.derived.push(HItem::Impl(HImpl {
                 trait_name: None,
@@ -344,7 +475,7 @@ impl<'a> Lowerer<'a> {
         self.scope = luu_scope;
     }
 
-    fn sinh_derive(&mut self, src: DeriveNguon, ra: &mut Vec<HItem>) {
+    fn sinh_derive(&mut self, src: DeriveNguon, ra: &mut Vec<HItem>, bd: &BanDoKieu) {
         let mut methods: Vec<HFn> = Vec::new();
         let span = src.node.span;
         // **ST-60c (B3)**: `impl` **sinh từ `derives`** phải vào `impl_pairs` như impl viết tay —
@@ -352,6 +483,9 @@ impl<'a> Lowerer<'a> {
         // cặp khi **thật sự** sinh được (Eq bị bỏ vì `float`/hàm ⇒ **không** ghi ⇒ thiếu thật vẫn đỏ).
         let mut sinh_show = false;
         let mut sinh_eq = false;
+        let mut sinh_default = false;
+        let mut sinh_ord = false;
+        let mut sinh_hash = false;
         if src.derives.iter().any(|d| d == "Show") {
             // **ST-60c (B4)**: `enum … derives Show` nay **sinh mã thật** (trước: im lặng ⇒
             // `e.show()` ra `VS0403` khó hiểu). Thân: **một** phần nội suy ⇒ `show` của **giá trị**
@@ -372,6 +506,36 @@ impl<'a> Lowerer<'a> {
                 sinh_eq = true;
             }
         }
+        if src.derives.iter().any(|d| d == "Default") {
+            let expr = match &src.ty {
+                Type::Record(id) => {
+                    self.default_expr_record_cst(id.0, &src.truong, bd, &mut Vec::new(), span)
+                }
+                Type::Enum(id) => self.default_expr_enum_cst(id.0, bd, &mut Vec::new(), span),
+                _ => None,
+            };
+            if let Some(expr) = expr {
+                if let Some(f) = self.sinh_default(src.ty.clone(), &src.ten, expr, span) {
+                    methods.push(f);
+                    sinh_default = true;
+                }
+            }
+        }
+        let so_ok = self.so_duoc_type_cst(&src.ty, bd);
+        if src.derives.iter().any(|d| d == "Ord") && so_ok {
+            let seeds = vec![src.ty.clone()];
+            let desc = self.desc_enum_cst(&seeds, bd);
+            if let Some(f) = self.sinh_cmp(src.ty.clone(), &src.ten, &desc, span) {
+                methods.push(f);
+                sinh_ord = true;
+            }
+        }
+        if src.derives.iter().any(|d| d == "Hash") && so_ok {
+            if let Some(f) = self.sinh_hash(src.ty.clone(), &src.ten, span) {
+                methods.push(f);
+                sinh_hash = true;
+            }
+        }
         if sinh_show {
             self.impl_pairs
                 .push((src.ty.clone(), "Show".to_string(), span));
@@ -379,6 +543,18 @@ impl<'a> Lowerer<'a> {
         if sinh_eq {
             self.impl_pairs
                 .push((src.ty.clone(), "Eq".to_string(), span));
+        }
+        if sinh_default {
+            self.impl_pairs
+                .push((src.ty.clone(), "Default".to_string(), span));
+        }
+        if sinh_ord {
+            self.impl_pairs
+                .push((src.ty.clone(), "Ord".to_string(), span));
+        }
+        if sinh_hash {
+            self.impl_pairs
+                .push((src.ty.clone(), "Hash".to_string(), span));
         }
         if !methods.is_empty() {
             ra.push(HItem::Impl(HImpl {

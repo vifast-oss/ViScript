@@ -82,6 +82,13 @@ pub fn call(
             Err(e) => Ok(Value::err(Value::ban_ghi_error(e, None))),
         };
     }
+    // **ST-1388 (0.13-2a, ADR-038)**: runtime `derives Ord/Hash` — tên nội bộ, người dùng không thấy.
+    if name == "$derive:cmp" {
+        return super::derive_ho_tro::goi_cmp(args, span);
+    }
+    if name == "$derive:hash" {
+        return super::derive_ho_tro::goi_hash(args, span);
+    }
     // **VD-208 (2)**: `$value:<tên>` — dựng **giá trị dựng sẵn** (dùng được như hàm ở cả hai
     // đường). `:` không hợp lệ trong tên ⇒ người dùng không viết được; `vis_fmt`/`check` không đụng.
     // **VD-218 (2026-11-18)**: tên `$value:…` **không bao giờ** xuất hiện ở thông báo lỗi/stack trace.

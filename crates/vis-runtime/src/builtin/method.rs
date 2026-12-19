@@ -37,6 +37,25 @@ pub fn method(
             Err(_) => Ok(Value::Str(recv.show())),
         };
     }
+    // **ST-1388 (ADR-038)**: `cmp(other)` / `hash()` phổ quát — ưu tiên impl user (`derives`
+    // hoặc `impl Ord/Hash`), fallback thứ tự/băm ổn định dùng chung trong `vis-runtime`.
+    if name == "cmp" && args.len() == 1 {
+        match host.call_dyn_method(recv.clone(), "cmp", args.clone(), span) {
+            Ok(v) => return Ok(v),
+            Err(Abort::Pending(p)) => return Err(Abort::Pending(p)),
+            Err(_) => {}
+        }
+        let other = args.into_iter().next().unwrap_or(Value::Unit);
+        return super::derive_ho_tro::goi_cmp(vec![recv, other, Value::Str(String::new())], span);
+    }
+    if name == "hash" && args.is_empty() {
+        match host.call_dyn_method(recv.clone(), "hash", vec![], span) {
+            Ok(v) => return Ok(v),
+            Err(Abort::Pending(p)) => return Err(Abort::Pending(p)),
+            Err(_) => {}
+        }
+        return super::derive_ho_tro::goi_hash(vec![recv], span);
+    }
     // **R5c (VD-178)**: `x.f(a) ≡ std.<mod>.f(x, a)` — chỉ khi `f` **không** phải phương thức lõi.
     // **ST-516 S2-4**: phép loại trừ lõi tra bảng dùng chung (`tra_id`) thay
     // cho chuỗi viết tay — đủ 51 method lõi; thân handler giữ nguyên.

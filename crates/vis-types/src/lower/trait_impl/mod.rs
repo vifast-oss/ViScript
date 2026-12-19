@@ -15,6 +15,7 @@ use vis_syntax::Node;
 
 mod json;
 mod kiem;
+mod mo_rong;
 mod sieu;
 mod sinh;
 

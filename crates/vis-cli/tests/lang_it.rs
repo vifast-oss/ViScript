@@ -178,3 +178,6 @@ mod vd_226;
 mod vd_227;
 #[path = "lang_it/vd_228.rs"]
 mod vd_228;
+
+#[path = "lang_it/st1388_derive.rs"]
+mod st1388_derive;

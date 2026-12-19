@@ -555,7 +555,7 @@ impl<'a> Lowerer<'a> {
             .map(|f| self.field_of(f))
             .collect();
         let field_tys: Vec<Type> = fields.iter().map(|f| f.ty.clone()).collect();
-        self.kiem_derives(node, &derives, &field_tys);
+        self.kiem_derives(node, &derives, &field_tys, None);
         // ST-35: dựng **template** (kiểu còn ký hiệu `T`) để instantiation `Hop[int]` thay được.
         // **VD-265**: pre-pass đã dựng template cùng tên — không giải lại kiểu ký hiệu.
         if !self.generic_scope.is_empty() && !self.rec_tmpl.iter().any(|(n, _, _)| n == &name) {
@@ -615,12 +615,16 @@ impl<'a> Lowerer<'a> {
             });
         }
         let mut vt: Vec<Type> = Vec::new();
+        let mut nhom: Vec<Vec<Type>> = Vec::new();
         for v in &variants {
+            let mut fs: Vec<Type> = Vec::new();
             for f in &v.fields {
                 vt.push(f.ty.clone());
+                fs.push(f.ty.clone());
             }
+            nhom.push(fs);
         }
-        self.kiem_derives(node, &derives, &vt);
+        self.kiem_derives(node, &derives, &vt, Some(&nhom));
         // ST-35: template biến thể (kiểu còn ký hiệu `T`) cho instantiation `Or[int, str]`.
         // **VD-265**: pre-pass đã dựng template cùng tên — không giải lại kiểu ký hiệu.
         if !self.generic_scope.is_empty() && !self.enum_tmpl.iter().any(|(n, _, _)| n == &name) {
