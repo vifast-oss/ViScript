@@ -1452,6 +1452,9 @@ vis pkg keygen [-o <dir>] | gc [--dry-run] [--root <dir>]... | add|remove|instal
   `fn main` chỉ là hàm thường, không tự chạy mỗi lượt (gọi `main()` thủ công nếu cần); `:load <tệp>`
   nạp cả tệp như một khối nguyên tử vào cùng phiên (lỗi kiểu/runtime không phá biến đã có và đột biến
   của lượt lỗi không commit); `await` cấp tệp chạy được, kể cả task tạo ở lượt trước (`ST-1372`).
+  **Lịch sử REPL (`ST-1412`)**: trên TTY, lịch sử lệnh append vào `$VIS_HOME/repl-history` (mặc định
+  `$HOME/.vis/repl-history`, quyền tệp mới `0600`) và nạp lại ở phiên sau; `--history <tệp>` chọn tệp
+  khác, `--no-history` tắt; non-TTY không ghi lịch sử (trừ khi tự gọi `History` trong thư viện).
 
 ### 9.10 `vis lsp`, `vis doctor`, `vis version`, `vis explain`
 

@@ -360,7 +360,9 @@ Mỗi dòng in `=> <giá trị> : <kiểu>`; khối nhiều dòng nộp khi dòn
 `--format viterm` in khung `hello`/`text`/`diag`/`bye` trên stdout; lỗi `vis repl:` vẫn ra
 stderr chữ thuần. `--lang vi|en|ja|zh|ko` (hoặc `VIS_LANG`, `[diagnostics] lang` trong `vis.toml`)
 dịch câu chẩn đoán `VSxxxx` có `MsgId` (cả text lẫn khung `diag`); thứ tự `--lang` > `VIS_LANG` >
-`vis.toml` > `vi`; lệnh phiên (`:help`…) và usage vẫn tiếng Việt.
+`vis.toml` > `vi`; lệnh phiên (`:help`…) và usage vẫn tiếng Việt. Trên TTY, lịch sử lệnh được append vào
+`$VIS_HOME/repl-history` (mặc định `$HOME/.vis/repl-history`, tệp mới quyền `0600`) và nạp lại phiên sau
+(`ST-1412`); `--history <tệp>` chọn tệp, `--no-history` tắt; đường ống/non-TTY không ghi lịch sử.
 
 REPL chỉ commit trạng thái khi nạp + kiểm kiểu + chạy sạch; lỗi không làm mất biến đã có.
 Trạng thái cấp tệp được giữ qua lượt, kể cả đột biến trong `if`/`for`/biểu thức/gọi hàm; initializer
