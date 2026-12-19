@@ -13908,3 +13908,9 @@ Theo yêu cầu người điều hành: **không dùng GitHub Actions** (tránh 
 - **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-2B`; ADR-042 (cập nhật `ST-1420`).
 - **Quyết định**: thêm 5 hàm vào `std/sync`: `rwlock_new`/`rwlock_read`/`rwlock_write` (RwLock non-poison, RAII, tái nhập cùng thread ⇒ `Err`) và `once_new`/`once_with` (`Once` chạy một lần; lỗi/trap reset Idle, `Result[bool, Error]`); `API-STD` 584/35 (`252 Result + 64 Option + 268 không kênh`), giữ `API-CODES=59`, `VBC1=2`, `Value` 32B, 0 `unsafe`. Non-goal: `WaitGroup`/`Semaphore`/`Mutex[T]`/`try_with`.
 - **Kiểm chứng**: `vis-core sync::` 6/6 PASS; `stdlib_it/sync.rs` 4/4 PASS (`sync_rwlock_va_once_parity` interp≡VM); `api_std_khop_code`/`types_it`/`stdid_tests`; docs/web 5 ngữ + state check; gate/vis-diff ghi journal.
+
+### VD-1019 — `std/sync` thêm `WaitGroup` (4 hàm); `API-STD = 588/35` — Agent 0/2 theo `VD-1014`, 2026-12-19
+
+- **Căn cứ**: `VD-1014`; `KE-HOACH-0.15.0.md` `0.15-2B`; ADR-042 (cập nhật `ST-1421`).
+- **Quyết định**: thêm `waitgroup_new/add/done/wait` (`add`/`done` trả `Result[int, Error]` bộ đếm mới, `n<0`/underflow/tràn ⇒ `Err`; `wait(timeout_ms)` trả `Result[bool, Error]`, `true` khi 0, `false` hết hạn, `ms<0` ⇒ `Err`, không treo vô hạn); `API-STD` 588/35 (`255 Result + 64 Option + 269 không kênh`), giữ `API-CODES=59`, `VBC1=2`, `Value` 32B, 0 `unsafe`. Non-goal: `Semaphore`/`Mutex[T]`/`try_with`.
+- **Kiểm chứng**: `vis-core sync::` 7/7; `stdlib_it/sync.rs` 5/5 (`sync_waitgroup_dem_va_timeout_parity` interp≡VM); `api_std_khop_code`/`types_it`/`stdid_tests`; docs/web 5 ngữ + state check; gate/vis-diff ghi journal.
