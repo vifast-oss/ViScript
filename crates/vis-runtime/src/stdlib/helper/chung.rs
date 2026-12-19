@@ -207,6 +207,8 @@ fn kiem_sig(name: &str, sig: &StdFn, args: &[Value], span: Span) -> Result<(), A
         | Ty::ResultMapStrErr
         | Ty::ResultMapStrIntErr
         | Ty::ResultVarErr
+        // **ST-1376 (0.13-4d, ADR-039)**: `Result[list[T], Error]` của `std/coll` (kiểu trả).
+        | Ty::ResultListVarErr
         // **Sóng 132 (VD-529)** — `bool?`/`Json?`/`list[Json]?`/`map[str,Json]?` là kiểu trả.
         | Ty::OptBool
         | Ty::OptJson

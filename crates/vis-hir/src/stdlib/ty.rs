@@ -79,6 +79,9 @@ pub enum Ty {
     FnResult,
     /// **ST-876 (VD-900)** — `Result[T, Error]` trả bởi `sqlite.transaction` (T buộc từ callback).
     ResultVarErr,
+    /// **ST-1376 (0.13-4d, ADR-039)** — `Result[list[T], Error]` trả bởi `std/coll`
+    /// (`sorted_insert`/`sorted_remove`/`merge_sorted`); `T` buộc từ đối số `list[T]`.
+    ResultListVarErr,
     /// Bản ghi dựng sẵn `Error` (VD-222 điểm 2–3) — `RecId(0)` trong mọi bảng.
     Error,
     /// Enum dựng sẵn `Json` (VD-222 điểm 4) — `EnumId(0)` trong mọi bảng.
@@ -372,6 +375,11 @@ impl Ty {
                 Box::new(Self::Var(0).sang_type()),
                 Box::new(Self::Error.sang_type()),
             ),
+            // **ST-1376 (0.13-4d, ADR-039)** — `Result[list[T], Error]`.
+            Ty::ResultListVarErr => Type::Result(
+                Box::new(Type::List(Box::new(Self::Var(0).sang_type()))),
+                Box::new(Self::Error.sang_type()),
+            ),
         }
     }
 
@@ -453,6 +461,7 @@ impl Ty {
             Ty::FnHttpReqResp => "fn(HttpReq) -> HttpResp",
             Ty::FnResult => "fn() -> Result[T, Error]",
             Ty::ResultVarErr => "Result[T, Error]",
+            Ty::ResultListVarErr => "Result[list[T], Error]",
             Ty::Var(_) => "biến kiểu",
             Ty::List(_) => "list",
             // **ST-516 S2**: tên thô cho biến thể mới — **không** dùng để in chữ ký
@@ -491,6 +500,7 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::FnHttpReqResp => "fn(HttpReq) -> HttpResp".to_string(),
         Ty::FnResult => "fn() -> Result[T, Error]".to_string(),
         Ty::ResultVarErr => "Result[T, Error]".to_string(),
+        Ty::ResultListVarErr => "Result[list[T], Error]".to_string(),
         Ty::Opt(t) => format!("{}?", ten_ty(t)),
         Ty::Set(t) => format!("set[{}]", ten_ty(t)),
         Ty::Stream(t) => format!("stream[{}]", ten_ty(t)),

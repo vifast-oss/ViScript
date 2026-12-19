@@ -632,15 +632,27 @@ std_registry! {
     CompressGzipDecode => "compress.gzip_decode": [Ty::Bytes] -> Ty::ResultBytesErr,
     CompressZlibEncode => "compress.zlib_encode": [Ty::Bytes] -> Ty::ResultBytesErr,
     CompressZlibDecode => "compress.zlib_decode": [Ty::Bytes] -> Ty::ResultBytesErr,
+    // ----- ST-1376 (0.13-4d/5d, ADR-039): std/coll + std/testing (append cuối, giữ index cũ) -----
+    CollSortedInsert => "coll.sorted_insert": [Ty::List(&Ty::Var(0)), Ty::Var(0)] -> Ty::ResultListVarErr,
+    CollSortedRemove => "coll.sorted_remove": [Ty::List(&Ty::Var(0)), Ty::Var(0)] -> Ty::ResultListVarErr,
+    CollMergeSorted => "coll.merge_sorted": [Ty::List(&Ty::Var(0)), Ty::List(&Ty::Var(0))] -> Ty::ResultListVarErr,
+    CollRotateLeft => "coll.rotate_left": [Ty::List(&Ty::Var(0)), Ty::Int] -> Ty::List(&Ty::Var(0)),
+    CollRotateRight => "coll.rotate_right": [Ty::List(&Ty::Var(0)), Ty::Int] -> Ty::List(&Ty::Var(0)),
+    TestingAssertEq => "testing.assert_eq": [Ty::Var(0), Ty::Var(0)] -> Ty::ResultUnitStr,
+    TestingAssertNe => "testing.assert_ne": [Ty::Var(0), Ty::Var(0)] -> Ty::ResultUnitStr,
+    TestingAssertTrue => "testing.assert_true": [Ty::Bool] -> Ty::ResultUnitStr,
+    TestingAssertFalse => "testing.assert_false": [Ty::Bool] -> Ty::ResultUnitStr,
+    TestingAssertOk => "testing.assert_ok": [Ty::ResultVarErr] -> Ty::ResultUnitStr,
+    TestingAssertErr => "testing.assert_err": [Ty::ResultVarErr] -> Ty::ResultUnitStr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).
 ///
 /// **VD-241 Gate 1** — `std.sqlite` MVP (prototype nội bộ, chưa freeze API).
-pub const MODULES: [&str; 31] = [
+pub const MODULES: [&str; 33] = [
     "str", "list", "map", "path", "time", "json", "fs", "net", "http", "sqlite", "crypto", "math",
     "base64", "env", "io", "rand", "url", "csv", "regex", "proc", "bytes", "toml", "args", "log",
-    "ini", "semver", "hash", "bit", "term", "text", "compress",
+    "ini", "semver", "hash", "bit", "term", "text", "compress", "coll", "testing",
 ];
 
 /// Không còn module `std.*` nào bị hoãn: `std.io` đã có từ Sóng 118 (VD-515).

@@ -10,7 +10,7 @@ use vis_hir::ty::Type;
 /// `Result`/`Option` theo quy tắc chung bên dưới).
 const MOD_THUAN: &[&str] = &[
     "str", "list", "map", "path", "json", "math", "csv", "regex", "bytes", "toml", "ini", "semver",
-    "url", "base64", "hash",
+    "url", "base64", "hash", "coll", "testing",
 ];
 
 /// Module có tác dụng phụ/IO/đọc môi trường — **tuyệt đối không** cảnh báo kể cả trả

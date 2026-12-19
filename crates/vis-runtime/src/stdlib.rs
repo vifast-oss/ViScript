@@ -453,6 +453,18 @@ fn call_by_id_slice(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) 
         | StdId::RandUuid
         | StdId::RandChoice
         | StdId::RandShuffle) => dispatch::rand::goi(host, id, args, span),
+        // **ST-1376 (0.13-4d/5d, ADR-039)**: `std/coll` + `std/testing`.
+        id @ (StdId::CollSortedInsert
+        | StdId::CollSortedRemove
+        | StdId::CollMergeSorted
+        | StdId::CollRotateLeft
+        | StdId::CollRotateRight) => dispatch::coll::goi(id, args, span),
+        id @ (StdId::TestingAssertEq
+        | StdId::TestingAssertNe
+        | StdId::TestingAssertTrue
+        | StdId::TestingAssertFalse
+        | StdId::TestingAssertOk
+        | StdId::TestingAssertErr) => dispatch::testing::goi(id, args, span),
     }
 }
 
