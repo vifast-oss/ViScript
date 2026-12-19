@@ -46,7 +46,7 @@ pub use set::{SetIndex, VisSet, NGUONG_CHI_MUC as NGUONG_CHI_MUC_SET};
 pub use stream::{StreamOp, StreamSrc, VisStream};
 pub use sync::{
     SyncHandle, SyncLockReentrant, SyncMutex, SyncMutexGuard, SyncOnce, SyncOnceGuard, SyncRwLock,
-    SyncRwLockGuard,
+    SyncRwLockGuard, SyncWaitGroup,
 };
 pub use ten::Name;
 

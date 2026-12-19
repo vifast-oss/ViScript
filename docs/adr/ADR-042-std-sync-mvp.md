@@ -23,3 +23,12 @@
   `sync.once_with(o, f: fn() -> Result[(), Error]) -> Result[bool, Error]` (chạy một lần: `Ok(true)` lần
   đầu, `Ok(false)` đã xong; callback `Err`/trap reset về Idle để lần sau thử lại; callback `Pending` ⇒ trap).
 - Non-goal còn lại: `WaitGroup`/`Semaphore`/`Mutex[T]`/`try_with`.
+
+## Cập nhật `ST-1421` (2026-12-19; `VD-1019`)
+
+- Thêm 4 hàm (module vẫn 35, `API-STD` 584→**588**, `255 Result + 64 Option + 269 không kênh`):
+  `sync.waitgroup_new() -> WaitGroup`, `sync.waitgroup_add(wg, n) -> Result[int, Error]`,
+  `sync.waitgroup_done(wg) -> Result[int, Error]`, `sync.waitgroup_wait(wg, timeout_ms) -> Result[bool, Error]`.
+  Bộ đếm không âm (`n<0`/underflow ⇒ `Err`), `add`/`done` trả bộ đếm mới; `wait` trả `true` khi 0,
+  `false` hết hạn (không treo vô hạn), `timeout_ms<0` ⇒ `Err`.
+- Non-goal còn lại: `Semaphore`/`Mutex[T]`/`try_with`.

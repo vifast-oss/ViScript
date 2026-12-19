@@ -144,6 +144,10 @@ impl Type {
                 name: "Once".into(),
                 args: Vec::new(),
             },
+            "WaitGroup" | "waitgroup" => Type::TypeRef {
+                name: "WaitGroup".into(),
+                args: Vec::new(),
+            },
             "char" => Type::Char,
             "unit" => Type::Unit,
             _ => return None,

@@ -251,3 +251,42 @@ fn main():
     let mong = "rd=1\nwr=2\nre=sync|sync.rwlock_read\nngoai=3\nrew=sync|sync.rwlock_write\nngoaiw=4\ntrue\nonce=true\nonce2=false\n1\neo=hong-once\nretry=true\n2\ntrue\n";
     assert_eq!(o, mong);
 }
+
+/// **ST-1421** — `WaitGroup` closure-style đếm: `add`/`done` trả bộ đếm, `wait(timeout_ms)`
+/// trả `Result[bool, Error]` (true khi 0, false hết hạn, không treo); lỗi âm/underflow/âm ms.
+#[test]
+fn sync_waitgroup_dem_va_timeout_parity() {
+    let src = r#"use std/sync
+fn main():
+    let wg: WaitGroup = sync.waitgroup_new()
+    match sync.waitgroup_add(wg, 2):
+        Ok(v): print("a={v}")
+        Err(e): print("ae=" + e.message)
+    match sync.waitgroup_done(wg):
+        Ok(v): print("d1={v}")
+        Err(e): print("de=" + e.message)
+    match sync.waitgroup_wait(wg, 0):
+        Ok(v): print("w0={v}")
+        Err(e): print("we=" + e.message)
+    match sync.waitgroup_done(wg):
+        Ok(v): print("d2={v}")
+        Err(e): print("de2=" + e.message)
+    match sync.waitgroup_wait(wg, 10):
+        Ok(v): print("w1={v}")
+        Err(e): print("we1=" + e.message)
+    match sync.waitgroup_done(wg):
+        Ok(v): print("bad={v}")
+        Err(e): print("under=" + e.kind + "|" + e.code)
+    match sync.waitgroup_add(wg, -1):
+        Ok(v): print("badneg={v}")
+        Err(e): print("neg=" + e.kind + "|" + e.code)
+    match sync.waitgroup_wait(wg, 0 - 1):
+        Ok(v): print("badms={v}")
+        Err(e): print("ms=" + e.kind + "|" + e.code)
+    print(str(wg).contains("waitgroup"))
+"#;
+    let (c, o, e) = hai_duong(src, "waitgroup");
+    assert_eq!(c, 0, "phải xanh, stderr: {e}");
+    let mong = "a=2\nd1=1\nw0=false\nd2=0\nw1=true\nunder=sync|sync.waitgroup_done\nneg=argument|sync.waitgroup_add\nms=argument|sync.waitgroup_wait\ntrue\n";
+    assert_eq!(o, mong);
+}

@@ -755,6 +755,10 @@ std_registry! {
     SyncRwLockWrite => "sync.rwlock_write": [Ty::RwLock, Ty::FnResult] -> Ty::ResultVarErr,
     SyncOnceNew => "sync.once_new": [] -> Ty::Once,
     SyncOnceWith => "sync.once_with": [Ty::Once, Ty::FnResult] -> Ty::ResultBoolErr,
+    SyncWaitGroupNew => "sync.waitgroup_new": [] -> Ty::WaitGroup,
+    SyncWaitGroupAdd => "sync.waitgroup_add": [Ty::WaitGroup, Ty::Int] -> Ty::ResultIntErr,
+    SyncWaitGroupDone => "sync.waitgroup_done": [Ty::WaitGroup] -> Ty::ResultIntErr,
+    SyncWaitGroupWait => "sync.waitgroup_wait": [Ty::WaitGroup, Ty::Int] -> Ty::ResultBoolErr,
 }
 
 /// Module `std` được hỗ trợ (metadata cấp module, mỗi phần tử là tên ngắn).

@@ -9,6 +9,7 @@ use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, AtomicI64};
 use std::sync::{Condvar, Mutex};
 use std::thread::ThreadId;
+use std::time::{Duration, Instant};
 
 /// Handle đồng bộ chia sẻ qua `Arc<SyncHandle>` (`Value::Sync`).
 #[derive(Debug)]
@@ -23,6 +24,8 @@ pub enum SyncHandle {
     RwLock(SyncRwLock),
     /// `Once` closure-scoped.
     Once(SyncOnce),
+    /// `WaitGroup` với `wait(timeout_ms)` không chặn vô hạn.
+    WaitGroup(SyncWaitGroup),
 }
 
 impl SyncHandle {
@@ -34,6 +37,7 @@ impl SyncHandle {
             Self::Mutex(_) => "mutex",
             Self::RwLock(_) => "rwlock",
             Self::Once(_) => "once",
+            Self::WaitGroup(_) => "waitgroup",
         }
     }
     pub fn atomic_int(&self) -> Option<&AtomicI64> {
@@ -63,6 +67,12 @@ impl SyncHandle {
     pub fn once(&self) -> Option<&SyncOnce> {
         match self {
             Self::Once(o) => Some(o),
+            _ => None,
+        }
+    }
+    pub fn waitgroup(&self) -> Option<&SyncWaitGroup> {
+        match self {
+            Self::WaitGroup(w) => Some(w),
             _ => None,
         }
     }
@@ -275,6 +285,86 @@ impl SyncOnceGuard<'_> {
     }
 }
 
+/// `WaitGroup` không poison: `add(n)`/`done()` trả số đếm mới (Err khi âm/tràn/underflow),
+/// `wait(timeout_ms)` trả `true` khi về 0, `false` khi hết hạn (không treo vô hạn).
+#[derive(Debug)]
+pub struct SyncWaitGroup {
+    count: Mutex<usize>,
+    cv: Condvar,
+}
+
+impl SyncWaitGroup {
+    pub fn new() -> Self {
+        Self {
+            count: Mutex::new(0),
+            cv: Condvar::new(),
+        }
+    }
+
+    pub fn add(&self, n: i64) -> Option<usize> {
+        if n < 0 {
+            return None;
+        }
+        let n = usize::try_from(n).ok()?;
+        let mut g = self.count.lock().unwrap_or_else(|e| e.into_inner());
+        *g = g.checked_add(n)?;
+        let moi = *g;
+        if moi == 0 {
+            self.cv.notify_all();
+        }
+        Some(moi)
+    }
+
+    pub fn done(&self) -> Option<usize> {
+        let mut g = self.count.lock().unwrap_or_else(|e| e.into_inner());
+        if *g == 0 {
+            return None;
+        }
+        *g -= 1;
+        let moi = *g;
+        if moi == 0 {
+            self.cv.notify_all();
+        }
+        Some(moi)
+    }
+
+    pub fn wait(&self, timeout_ms: u64) -> bool {
+        let mut g = self.count.lock().unwrap_or_else(|e| e.into_inner());
+        if *g == 0 {
+            return true;
+        }
+        if timeout_ms == 0 {
+            return false;
+        }
+        let han = Instant::now() + Duration::from_millis(timeout_ms);
+        loop {
+            let Some(con) = han.checked_duration_since(Instant::now()) else {
+                return *g == 0;
+            };
+            if con.is_zero() {
+                return *g == 0;
+            }
+            let (g2, kq) = self
+                .cv
+                .wait_timeout(g, con)
+                .unwrap_or_else(|e| e.into_inner());
+            g = g2;
+            if *g == 0 {
+                return true;
+            }
+            if kq.timed_out() {
+                return false;
+            }
+        }
+    }
+}
+
+impl Default for SyncWaitGroup {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Default for SyncOnce {
     fn default() -> Self {
         Self::new()
@@ -328,6 +418,22 @@ mod tests {
             crate::value::Value::Sync(h2) => assert!(Arc::ptr_eq(&h, &h2)),
             other => panic!("phải là Sync, được {}", other.show()),
         }
+    }
+
+    #[test]
+    fn waitgroup_dem_va_timeout() {
+        let w = SyncWaitGroup::new();
+        assert_eq!(w.add(2), Some(2));
+        assert_eq!(w.add(-1), None);
+        assert!(!w.wait(0));
+        assert_eq!(w.done(), Some(1));
+        assert_eq!(w.done(), Some(0));
+        assert!(w.wait(0));
+        assert_eq!(w.done(), None);
+        assert_eq!(w.add(1), Some(1));
+        assert!(!w.wait(5));
+        assert_eq!(w.done(), Some(0));
+        assert!(w.wait(5));
     }
 
     #[test]

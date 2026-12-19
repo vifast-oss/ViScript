@@ -314,6 +314,61 @@ pub(crate) fn goi(host: &mut dyn Host, id: StdId, args: &[Value], span: Span) ->
                 }
             }
         }
+        StdId::SyncWaitGroupNew => Ok(Value::Sync(Arc::new(SyncHandle::WaitGroup(
+            vis_core::value::SyncWaitGroup::new(),
+        )))),
+        StdId::SyncWaitGroupAdd => {
+            let h = sync_arg(args, 0, name, "WaitGroup", span)?;
+            let Some(wg) = h.waitgroup() else {
+                return Err(loi(format!("`{name}`: đối số 1 cần `WaitGroup`"), span));
+            };
+            let Value::Int(n) = &args[1] else {
+                return Err(loi(format!("`{name}`: đối số 2 cần `int`"), span));
+            };
+            match wg.add(*n) {
+                Some(v) => Ok(Value::ok(Value::Int(v as i64))),
+                None => Ok(Value::err(Value::ban_ghi_error_kem(
+                    format!("`{name}`: n phải >= 0 và không tràn bộ đếm"),
+                    "argument",
+                    name,
+                    None,
+                ))),
+            }
+        }
+        StdId::SyncWaitGroupDone => {
+            let h = sync_arg(args, 0, name, "WaitGroup", span)?;
+            let Some(wg) = h.waitgroup() else {
+                return Err(loi(format!("`{name}`: đối số 1 cần `WaitGroup`"), span));
+            };
+            match wg.done() {
+                Some(v) => Ok(Value::ok(Value::Int(v as i64))),
+                None => Ok(Value::err(Value::ban_ghi_error_kem(
+                    format!("`{name}`: done khi bộ đếm đang 0 (underflow)"),
+                    "sync",
+                    name,
+                    None,
+                ))),
+            }
+        }
+        StdId::SyncWaitGroupWait => {
+            let h = sync_arg(args, 0, name, "WaitGroup", span)?;
+            let Some(wg) = h.waitgroup() else {
+                return Err(loi(format!("`{name}`: đối số 1 cần `WaitGroup`"), span));
+            };
+            let Value::Int(ms) = &args[1] else {
+                return Err(loi(format!("`{name}`: đối số 2 cần `int`"), span));
+            };
+            if *ms < 0 {
+                return Ok(Value::err(Value::ban_ghi_error_kem(
+                    format!("`{name}`: timeout_ms không được âm (nhận {ms})"),
+                    "argument",
+                    name,
+                    None,
+                )));
+            }
+            let ok = wg.wait(*ms as u64);
+            Ok(Value::ok(Value::Bool(ok)))
+        }
         _ => unreachable!("dispatch::sync nhận StdId ngoài std/sync"),
     }
 }

@@ -487,6 +487,10 @@ sync.once_with	(Once, fn() -> Result[T, Error]) -> Result[bool, Error]
 sync.rwlock_new	() -> RwLock
 sync.rwlock_read	(RwLock, fn() -> Result[T, Error]) -> Result[T, Error]
 sync.rwlock_write	(RwLock, fn() -> Result[T, Error]) -> Result[T, Error]
+sync.waitgroup_add	(WaitGroup, int) -> Result[int, Error]
+sync.waitgroup_done	(WaitGroup) -> Result[int, Error]
+sync.waitgroup_new	() -> WaitGroup
+sync.waitgroup_wait	(WaitGroup, int) -> Result[bool, Error]
 term.paint	(str, str) -> Result[str, Error]
 term.supports_color	() -> bool
 term.table	(list[str], list[list[str]]) -> str

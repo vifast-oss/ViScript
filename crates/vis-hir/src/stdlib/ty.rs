@@ -161,6 +161,7 @@ pub enum Ty {
     Mutex,
     RwLock,
     Once,
+    WaitGroup,
     /// **VD-267** — `never`: kiểu của biểu thức **không bao giờ cho giá trị** (`panic(…)`).
     /// Chỉ dùng cho chữ ký builtin trần ([`crate::stdlib::BUILTIN_FUNCS`]); `std.*` chưa có hàm nào
     /// trả `never`.
@@ -358,6 +359,10 @@ impl Ty {
                 name: "Once".into(),
                 args: Vec::new(),
             },
+            Ty::WaitGroup => Type::TypeRef {
+                name: "WaitGroup".into(),
+                args: Vec::new(),
+            },
             // **VD-267** — `panic(…)` phân kỳ: kiểu `never` (khớp mọi kiểu đích ở `coerce`).
             Ty::Never => Type::Never,
             // **VD-270 (strfind)** — `int?` là `Option[int]` thật (không phải `{error}`).
@@ -533,6 +538,7 @@ impl Ty {
             Ty::Mutex => "Mutex",
             Ty::RwLock => "RwLock",
             Ty::Once => "Once",
+            Ty::WaitGroup => "WaitGroup",
             // **VD-267**
             Ty::Never => "never",
             // **VD-270 (strfind)**
@@ -663,6 +669,7 @@ pub fn ten_ty(t: &Ty) -> String {
         Ty::Mutex => "Mutex".to_string(),
         Ty::RwLock => "RwLock".to_string(),
         Ty::Once => "Once".to_string(),
+        Ty::WaitGroup => "WaitGroup".to_string(),
         Ty::Never => "never".to_string(),
         Ty::OptInt => "int?".to_string(),
         Ty::ResultListIntErr => "Result[list[int], Error]".to_string(),
