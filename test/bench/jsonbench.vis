@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-1414 (0.15-4A) — jsonbench: 2000 vòng decode + get_path_int + encode trên tài liệu cấu hình nhỏ.
+# Kỳ vọng: 16318000. Chạy: `vis run --time --no-cache [--interp] test/bench/jsonbench.vis`.
+use std/json
+
+fn main():
+    let raw = r"""{"server":{"host":"127.0.0.1","port":8080},"items":[1,2,3,4,5,6,7,8],"ok":true}"""
+    var tong = 0
+    for i in 0..2000:
+        match json.decode(raw):
+            Ok(v):
+                match json.get_path_int(v, "server.port"):
+                    Some(p): tong += p
+                    None: tong += 0
+                match json.encode(v):
+                    Ok(s): tong += s.len()
+                    Err(_): tong += 0
+            Err(_): tong += 0
+    print(tong)

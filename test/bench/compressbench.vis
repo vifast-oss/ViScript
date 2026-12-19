@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-1414 (0.15-4A) — compressbench: 500 vòng gzip_encode + gzip_decode dữ liệu văn bản lặp.
+# Kỳ vọng: 1342000. Chạy: `vis run --time --no-cache [--interp] test/bench/compressbench.vis`.
+use std/bytes
+use std/compress
+
+fn main():
+    let data = bytes.from_str("ViScript nén dữ liệu lặp lại để đo hiệu năng. ".repeat(20))
+    var tong = 0
+    for i in 0..500:
+        match compress.gzip_encode(data):
+            Ok(g):
+                tong += g.len()
+                match compress.gzip_decode(g):
+                    Ok(d): tong += d.len()
+                    Err(_): tong += 0
+            Err(_): tong += 0
+    print(tong)

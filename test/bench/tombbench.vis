@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# ST-1414 (0.15-4A) — tombbench: 1500 vòng decode + encode TOML có bảng, float, local date.
+# Kỳ vọng: 162000. Chạy: `vis run --time --no-cache [--interp] test/bench/tombbench.vis`.
+use std/toml
+
+fn main():
+    let raw = "ten = \"ViScript\"\nphien_ban = \"0.15.0\"\n[server]\nhost = \"127.0.0.1\"\nport = 8080\nrate = 1.5\nngay = 2026-12-19\n"
+    var tong = 0
+    for i in 0..1500:
+        match toml.decode(raw):
+            Ok(v):
+                match toml.encode(v):
+                    Ok(s): tong += s.len()
+                    Err(_): tong += 0
+            Err(_): tong += 0
+    print(tong)

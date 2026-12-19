@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# ST-316a (VD-292 §4.1 (5)) — `bin/vis-bench`: đo 5 chương trình trong `test/bench/` trên
+# ST-316a (VD-292 §4.1 (5)) — `bin/vis-bench`: đo 8 chương trình trong `test/bench/` trên
 # **binary release trực tiếp** (không qua `cargo run`), cả interp lẫn VM (mặc định, không truyền cờ).
 #
-#   ./bin/vis-bench                          # 5 chương trình × 2 engine × 5 lần, bảng người đọc
+#   ./bin/vis-bench                          # 8 chương trình × 2 engine × 5 lần, bảng người đọc
 #   ./bin/vis-bench --runs 3 --json          # JSON ổn định khoá (schema_version = 1)
 #   ./bin/vis-bench --only mapbench,writebench --bin target/release/vis
 #
@@ -50,6 +50,9 @@ PROGRAMS = [
     ("mapbench", "test/bench/mapbench.vis"),
     ("listbench", "test/bench/listbench.vis"),
     ("writebench", "test/bench/writebench.vis"),
+    ("jsonbench", "test/bench/jsonbench.vis"),
+    ("tombbench", "test/bench/tombbench.vis"),
+    ("compressbench", "test/bench/compressbench.vis"),
 ]
 # **ST-784**: CLI mặc định chạy **VM** từ v0.1.1 — nhãn "interp" phải truyền `--interp` thật,
 # nếu không cột interp là VM-vs-VM (số liệu vô nghĩa).
