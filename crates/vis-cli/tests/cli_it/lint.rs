@@ -235,3 +235,31 @@ fn lint_loi_cu_phap_exit_1_va_thu_muc_de_quy() {
     assert!(o.contains("\"code\":\"VS"), "{o}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1431** — `vis lint --fix` sửa L001 unused-var thành `_tên` (cả `let`/`var`/destructuring)
+/// rồi lint lại sạch; exit 0, stderr đếm số đã sửa.
+#[test]
+fn st1431_lint_fix_unused_var() {
+    let d = thu_muc("fix-l001");
+    let p = d.join("a.vis");
+    std::fs::write(
+        &p,
+        "fn main():\n    let x = 1\n    var y = 2\n    let (u, v) = (3, 4)\n    print(9)\n",
+    )
+    .unwrap();
+    let fp = p.to_string_lossy().to_string();
+    let (c, o, _) = chay(&["lint", &fp]);
+    assert_eq!(c, 1, "{o}");
+    assert!(o.contains("unused-var"), "{o}");
+    let (c, o, e) = chay(&["lint", "--fix", &fp]);
+    assert_eq!(c, 0, "{o}{e}");
+    assert!(o.is_empty(), "sau fix phải sạch: {o}");
+    assert!(e.contains("đã sửa 4"), "{e}");
+    assert_eq!(
+        std::fs::read_to_string(&p).unwrap(),
+        "fn main():\n    let _x = 1\n    var _y = 2\n    let (_u, _v) = (3, 4)\n    print(9)\n"
+    );
+    let (c, o, _) = chay(&["lint", &fp]);
+    assert_eq!(c, 0, "{o}");
+    let _ = std::fs::remove_dir_all(&d);
+}

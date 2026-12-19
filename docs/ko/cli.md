@@ -109,11 +109,11 @@ vis lint --json src/                 # 단일 압축 JSON 객체 (schema_version
 vis lint --format sarif src/         # CI용 SARIF 2.1.0
 vis lint --allow L004 app.vis        # 규칙 비활성화 (L00x 코드/규칙 이름, 또는 `all`)
 vis lint --deny unused-var app.vis   # 규칙을 error로 승격
-vis lint --fix app.vis               # 안전한 수정 적용 (현재는 L004 trailing-whitespace)
+vis lint --fix app.vis               # 안전한 수정 적용 (L001 unused-var → _이름, L004 trailing-whitespace)
 vis lint --lang en app.vis           # 영어 규칙 메시지 출력
 ```
 
-안정 규칙: `L001 unused-var` (`let`/`var`로 선언되고 사용되지 않는 바인딩 — **`let`/`var`만 검사**, `let`의 구조 분해 포함; 함수/람다 매개변수, `for` 루프 변수, `match`/`if let` 패턴은 검사하지 않음; `_`로 시작하는 이름은 무시), `L002 unreachable-code` (`return`/`break`/`continue`/`panic` 이후 또는 항상 빠져나가는 `if`/`match` 분기 이후의 문장), `L003 unused-import` (사용하지 않는 `use`/`from ... use` 항목; `pub use`/`pub(pkg) use`는 제외), `L004 trailing-whitespace` (행 끝 공백/탭 — 수정 제안이 있는 유일한 규칙이므로 `--fix`는 현재 L004만 수정), `L005 must-use` (순수 호출/메서드의 반환값 무시 — 타입 검사기의 `VS0417` 진단을 그대로 사용하며 별도의 must-use 분석 없음). 구문/타입 오류가 있는 파일은 `VSxxxx` 진단(규칙 `compile`, 수준 `error`)으로 보고되고 HIR 규칙은 실행되지 않습니다.
+안정 규칙: `L001 unused-var` (`let`/`var`로 선언되고 사용되지 않는 바인딩 — **`let`/`var`만 검사**, `let`의 구조 분해 포함; 함수/람다 매개변수, `for` 루프 변수, `match`/`if let` 패턴은 검사하지 않음; `_`로 시작하는 이름은 무시), `L002 unreachable-code` (`return`/`break`/`continue`/`panic` 이후 또는 항상 빠져나가는 `if`/`match` 분기 이후의 문장), `L003 unused-import` (사용하지 않는 `use`/`from ... use` 항목; `pub use`/`pub(pkg) use`는 제외), `L004 trailing-whitespace` (행 끝 공백/탭 — `L001`은 `_이름`으로 이름 변경, `L004`는 삭제를 제안하며 `--fix`는 둘 다 수정), `L005 must-use` (순수 호출/메서드의 반환값 무시 — 타입 검사기의 `VS0417` 진단을 그대로 사용하며 별도의 must-use 분석 없음). 구문/타입 오류가 있는 파일은 `VSxxxx` 진단(규칙 `compile`, 수준 `error`)으로 보고되고 HIR 규칙은 실행되지 않습니다.
 
 형식: text는 `파일:행:열: 수준[코드 규칙이름]: 메시지`(기본값 `warning`, `--deny` 시 `error`); `--json`(= `--format json`)은 `schema_version: 1`, `ok`, `files[].diagnostics[]`(`code`, `rule`, `severity`, `line`, `col`, `message`, 있으면 `fix`)를 가진 단일 압축 JSON 객체; `--format sarif`는 단일 행 SARIF 2.1.0(`vis-lint`)입니다. `--allow <규칙>`/`--deny <규칙>`은 `L001`..`L005`, 규칙 이름, `all`을 받으며(쉼표 구분 가능) 반복 시 마지막 것이 우선합니다. `--fix`는 안전한 수정을 적용하고 다시 lint하며 수정 수를 stderr에 출력합니다(`--json`/`--format json|sarif`와 함께 사용 불가).
 

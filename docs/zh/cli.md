@@ -110,11 +110,11 @@ vis lint --json src/                 # 单个紧凑 JSON 对象（schema_version
 vis lint --format sarif src/         # 用于 CI 的 SARIF 2.1.0
 vis lint --allow L004 app.vis        # 禁用规则（L00x 代码/规则名，或 `all`）
 vis lint --deny unused-var app.vis   # 将规则提升为 error
-vis lint --fix app.vis               # 应用安全修复（目前为 L004 trailing-whitespace）
+vis lint --fix app.vis               # 应用安全修复（L001 unused-var → _名称，L004 trailing-whitespace）
 vis lint --lang en app.vis           # 输出英文规则消息
 ```
 
-稳定规则：`L001 unused-var`（`let`/`var` 引入但未使用的绑定——**仅检查 `let`/`var`**，包括 `let` 中的解构；不检查函数/lambda 参数、`for` 循环变量、`match`/`if let` 模式；以 `_` 开头的名称忽略）、`L002 unreachable-code`（`return`/`break`/`continue`/`panic` 之后的语句，或始终退出的 `if`/`match` 分支之后的语句）、`L003 unused-import`（未使用的 `use`/`from ... use` 项；跳过 `pub use`/`pub(pkg) use`）、`L004 trailing-whitespace`（行尾空格/制表符——唯一带有修复建议的规则，因此 `--fix` 目前只修复 L004）、`L005 must-use`（忽略纯调用/方法的返回值——直接取自类型检查器的 `VS0417` 诊断，不另做 must-use 分析）。存在语法/类型错误的文件以 `VSxxxx` 诊断报告（规则 `compile`、级别 `error`），且不运行 HIR 规则。
+稳定规则：`L001 unused-var`（`let`/`var` 引入但未使用的绑定——**仅检查 `let`/`var`**，包括 `let` 中的解构；不检查函数/lambda 参数、`for` 循环变量、`match`/`if let` 模式；以 `_` 开头的名称忽略）、`L002 unreachable-code`（`return`/`break`/`continue`/`panic` 之后的语句，或始终退出的 `if`/`match` 分支之后的语句）、`L003 unused-import`（未使用的 `use`/`from ... use` 项；跳过 `pub use`/`pub(pkg) use`）、`L004 trailing-whitespace`（行尾空格/制表符——`L001` 建议改名为 `_名称`，`L004` 建议删除，`--fix` 同时修复两者）、`L005 must-use`（忽略纯调用/方法的返回值——直接取自类型检查器的 `VS0417` 诊断，不另做 must-use 分析）。存在语法/类型错误的文件以 `VSxxxx` 诊断报告（规则 `compile`、级别 `error`），且不运行 HIR 规则。
 
 格式：text 为 `文件:行:列: 级别[代码 规则名]: 消息`（默认 `warning`，`--deny` 后为 `error`）；`--json`（= `--format json`）为单个紧凑 JSON 对象，含 `schema_version: 1`、`ok`、`files[].diagnostics[]`（`code`、`rule`、`severity`、`line`、`col`、`message`，存在时含 `fix`）；`--format sarif` 输出单行 SARIF 2.1.0（`vis-lint`）。`--allow <规则>`/`--deny <规则>` 接受 `L001`..`L005`、规则名或 `all`（可用逗号分隔），重复时后者生效。`--fix` 应用安全修复后重新 lint，并将修复数量输出到 stderr（不可与 `--json`/`--format json|sarif` 同用）。
 

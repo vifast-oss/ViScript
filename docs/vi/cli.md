@@ -125,7 +125,7 @@ vis lint --json src/                 # một object JSON nén (schema_version 1)
 vis lint --format sarif src/         # SARIF 2.1.0 cho CI
 vis lint --allow L004 app.vis        # tắt rule (mã L00x/tên rule, hoặc `all`)
 vis lint --deny unused-var app.vis   # nâng mức rule thành error
-vis lint --fix app.vis               # áp sửa an toàn (hiện L004 trailing-whitespace)
+vis lint --fix app.vis               # áp sửa an toàn (L001 unused-var → _tên, L004 trailing-whitespace)
 vis lint --lang en app.vis           # thông điệp rule tiếng Anh
 ```
 
@@ -134,7 +134,7 @@ kể cả destructuring trong `let`; không kiểm tham số hàm/lambda, biến
 `match`/`if let`; tên bắt đầu `_` được bỏ qua), `L002 unreachable-code` (câu lệnh sau
 `return`/`break`/`continue`/`panic` hoặc sau nhánh `if`/`match` luôn thoát), `L003 unused-import`
 (mục `use`/`from ... use` không dùng; bỏ qua `pub use`/`pub(pkg) use`), `L004 trailing-whitespace`
-(khoảng trắng/tab cuối dòng — rule duy nhất có gợi ý sửa nên `--fix` hiện chỉ sửa L004),
+(khoảng trắng/tab cuối dòng — `L001` có gợi ý đổi tên thành `_tên`, `L004` có gợi ý xoá; `--fix` sửa cả hai),
 `L005 must-use` (bỏ giá trị trả về của lời gọi/phương thức thuần — lấy trực tiếp từ chẩn đoán
 `VS0417` của bộ kiểm kiểu, không có phân tích must-use riêng).
 Tệp có lỗi cú pháp/kiểu được báo mã `VSxxxx` (rule `compile`, mức `error`) và không chạy rule HIR.

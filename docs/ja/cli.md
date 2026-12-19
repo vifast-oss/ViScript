@@ -109,11 +109,11 @@ vis lint --json src/                 # 単一の圧縮 JSON オブジェクト�
 vis lint --format sarif src/         # CI 向け SARIF 2.1.0
 vis lint --allow L004 app.vis        # ルールを無効化（L00x コード/ルール名、または `all`）
 vis lint --deny unused-var app.vis   # ルールを error に昇格
-vis lint --fix app.vis               # 安全な修正を適用（現在は L004 trailing-whitespace）
+vis lint --fix app.vis               # 安全な修正を適用（L001 unused-var → _名前、L004 trailing-whitespace）
 vis lint --lang en app.vis           # ルールメッセージを英語で出力
 ```
 
-安定ルール: `L001 unused-var`（`let`/`var` で導入され未使用の束縛 — **`let`/`var` のみ**、`let` の分割代入を含む。関数/ラムダ引数、`for` のループ変数、`match`/`if let` のパターンは検査しない。`_` で始まる名前は無視）、`L002 unreachable-code`（`return`/`break`/`continue`/`panic` の後、または常に脱出する `if`/`match` の分岐の後の文）、`L003 unused-import`（未使用の `use`/`from ... use` 項目。`pub use`/`pub(pkg) use` は対象外）、`L004 trailing-whitespace`（行末の空白/タブ — 修正提案を持つ唯一のルールであり、`--fix` は現在 L004 のみを修正する）、`L005 must-use`（純粋な呼び出し/メソッドの戻り値を無視 — 型検査器の `VS0417` 診断をそのまま使う）。構文/型エラーのあるファイルは `VSxxxx` 診断（ルール `compile`、レベル `error`）として報告され、HIR ルールは実行されない。
+安定ルール: `L001 unused-var`（`let`/`var` で導入され未使用の束縛 — **`let`/`var` のみ**、`let` の分割代入を含む。関数/ラムダ引数、`for` のループ変数、`match`/`if let` のパターンは検査しない。`_` で始まる名前は無視）、`L002 unreachable-code`（`return`/`break`/`continue`/`panic` の後、または常に脱出する `if`/`match` の分岐の後の文）、`L003 unused-import`（未使用の `use`/`from ... use` 項目。`pub use`/`pub(pkg) use` は対象外）、`L004 trailing-whitespace`（行末の空白/タブ — `L001` は `_名前` への改名、`L004` は削除を提案し、`--fix` は両方を修正する）、`L005 must-use`（純粋な呼び出し/メソッドの戻り値を無視 — 型検査器の `VS0417` 診断をそのまま使う）。構文/型エラーのあるファイルは `VSxxxx` 診断（ルール `compile`、レベル `error`）として報告され、HIR ルールは実行されない。
 
 形式: text は `ファイル:行:列: レベル[コード ルール名]: メッセージ`（既定は `warning`、`--deny` で `error`）；`--json`（= `--format json`）は `schema_version: 1`、`ok`、`files[].diagnostics[]`（`code`、`rule`、`severity`、`line`、`col`、`message`、存在すれば `fix`）を持つ単一の圧縮 JSON オブジェクト；`--format sarif` は1行の SARIF 2.1.0（`vis-lint`）。`--allow <ルール>`/`--deny <ルール>` は `L001`..`L005`、ルール名、`all` を受け付け（カンマ区切りも可）、繰り返した場合は後勝ち。`--fix` は安全な修正を適用して再 lint し、修正数を stderr に出力する（`--json`/`--format json|sarif` と併用不可）。
 

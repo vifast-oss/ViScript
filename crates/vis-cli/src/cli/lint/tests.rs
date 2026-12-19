@@ -160,3 +160,18 @@ fn thong_diep_rule_tieng_anh() {
     assert!(d0.message.contains("unused"), "{}", d0.message);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// **ST-1431** — L001 có gợi ý sửa `_tên`; `--fix` đổi tên được cả `let`/`var` và lint sạch lại.
+#[test]
+fn st1431_l001_co_fix_va_cli_fix_sach() {
+    let (d, p) = tep(
+        "fix-l001",
+        "fn main():\n    let a = 1\n    var b = 2\n    let (c, d) = (3, 4)\n    print(9)\n",
+    );
+    let kq = phan_tich_tep(&p, &mac_dinh(), Lang::Vi).unwrap();
+    let l001: Vec<_> = kq.chan_doan.iter().filter(|d| d.code == "L001").collect();
+    assert_eq!(l001.len(), 4, "{:?}", kq.chan_doan);
+    assert!(l001.iter().all(|d| d.fix.is_some()));
+    assert_eq!(l001[0].fix.as_ref().unwrap().replacement, "_a");
+    let _ = std::fs::remove_dir_all(&d);
+}

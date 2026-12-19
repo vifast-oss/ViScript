@@ -564,6 +564,31 @@ fn block_terminates(body: &[HStmt]) -> bool {
     body.last().is_some_and(|s| terminator_of(s).is_some())
 }
 
+/// **ST-1431** — `HStmt::Var` chỉ mang span cả câu; tìm đúng span tên biến trong câu
+/// (`var <tên> = …`) để gợi ý `--fix` thay đúng định danh.
+fn ten_var_trong_span(text: &str, sp: Span, name: &str) -> Option<(usize, usize)> {
+    let s = sp.start.min(text.len());
+    let e = sp.end.min(text.len());
+    if s > e || !text.is_char_boundary(s) || !text.is_char_boundary(e) || name.is_empty() {
+        return None;
+    }
+    let sub = &text[s..e];
+    for (pos, _) in sub.char_indices() {
+        if !sub[pos..].starts_with(name) {
+            continue;
+        }
+        let end = pos + name.len();
+        let truoc = sub[..pos].chars().next_back();
+        let sau = sub[end..].chars().next();
+        let ok_truoc = truoc.is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
+        let ok_sau = sau.is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
+        if ok_truoc && ok_sau {
+            return Some((s + pos, s + end));
+        }
+    }
+    None
+}
+
 /// Phân tích HIR của **một tệp** (item có `item_rel[i] == rel` + stmt cấp tệp chính).
 pub(crate) fn phan_tich_hir(
     hir: &Hir,
@@ -596,12 +621,34 @@ pub(crate) fn phan_tich_hir(
             format!("biến `{kind} {name}` không được dùng"),
             format!("unused `{kind} {name}` binding"),
         );
+        // **ST-1431**: gợi ý đổi tên thành `_name` (biến chưa dùng, an toàn với cả `let`/`var`).
+        let fix_span = match d.kind {
+            DeclKind::Let => Some((d.span.start, d.span.end)),
+            DeclKind::Var => ten_var_trong_span(text, d.span, name),
+        };
+        let fix = fix_span.map(|(start, end)| {
+            let end_sp = Span {
+                start: end,
+                end,
+                file: d.span.file,
+            };
+            let (end_line, end_col) = vis_loader::modules::vi_tri(text, end_sp);
+            Sua {
+                start,
+                end,
+                replacement: format!("_{name}"),
+                line,
+                col,
+                end_line,
+                end_col,
+            }
+        });
         chan_doan.push(ChanDoanLint {
             rule: 0,
             line,
             col,
             message,
-            fix: None,
+            fix,
         });
     }
     for (span, term) in &a.unreachable {

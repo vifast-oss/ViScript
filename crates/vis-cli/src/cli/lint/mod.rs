@@ -85,7 +85,7 @@ fn usage_text() -> String {
         "  --allow <rule> / --deny <rule>: tắt rule / nâng mức thành error; nhận mã L001..L005, tên rule hoặc `all`; lặp lại thì cờ sau thắng; CLI thắng `[lint] allow/deny` trong vis.toml\n",
     );
     s.push_str(
-        "  --json = --format json; --format sarif xuất SARIF 2.1.0; --fix chỉ áp gợi ý an toàn (hiện L004 trailing-whitespace) rồi lint lại; không đi với --json/--format json|sarif\n",
+        "  --json = --format json; --format sarif xuất SARIF 2.1.0; --fix chỉ áp gợi ý an toàn (L001 unused-var → `_tên`, L004 trailing-whitespace) rồi lint lại; không đi với --json/--format json|sarif\n",
     );
     s.push_str(
         "  --lang vi|en|ja|zh|ko: ngôn ngữ thông điệp (ưu tiên --lang > VIS_LANG > [diagnostics].lang trong vis.toml > vi); thông điệp rule có vi/en, chẩn đoán trình biên dịch đủ 5 ngữ\n",
@@ -438,11 +438,17 @@ fn ap_dung_fix(path: &Path, sua: &[Sua]) -> Result<usize, String> {
         {
             continue;
         }
-        // Chỉ xoá đúng khoảng trắng/tab đã phát hiện, tránh làm hỏng tệp nếu tệp đổi giữa chừng.
-        if !moi.as_bytes()[s.start..s.end]
-            .iter()
-            .all(|b| *b == b' ' || *b == b'\t')
-        {
+        // Chỉ áp đúng gợi ý đã phát hiện trên văn bản hiện tại, tránh làm hỏng tệp nếu đổi giữa chừng.
+        let cu = &moi[s.start..s.end];
+        let hop_le = if s.replacement.is_empty() {
+            cu.bytes().all(|b| b == b' ' || b == b'\t')
+        } else {
+            // L001: đổi tên định danh `x` → `_x` (giữ nguyên ký tự gốc).
+            !cu.is_empty()
+                && cu.chars().all(|c| c.is_alphanumeric() || c == '_')
+                && s.replacement == format!("_{cu}")
+        };
+        if !hop_le {
             continue;
         }
         moi.replace_range(s.start..s.end, &s.replacement);
@@ -669,7 +675,7 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             let sua: Vec<Sua> = kq
                 .chan_doan
                 .iter()
-                .filter(|d| d.code == "L004")
+                .filter(|d| matches!(d.code.as_str(), "L001" | "L004"))
                 .filter_map(|d| d.fix.clone())
                 .collect();
             if sua.is_empty() {
