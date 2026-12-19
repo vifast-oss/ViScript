@@ -343,3 +343,48 @@ print(x)\r
     );
     assert!(err.contains("VS0412"), "lỗi kiểu phải ở stderr: {err:?}");
 }
+
+/// **ST-1412** — REPL TTY ghi lịch sử bền khi truyền `History::new(Some(path))` (cùng đường
+/// `vis repl --history <tệp>`/mặc định `$VIS_HOME/repl-history`) và nạp lại phiên sau; tệp tạo
+/// mới có quyền 0600 trên Unix.
+#[test]
+fn st1412_repl_history_ghi_va_nap_lai() {
+    let d = std::env::temp_dir().join(format!("vis-repl-hist-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).expect("tmp");
+    let p = d.join("history");
+    let mut inp = Cursor::new("let x = 1\rprint(x)\r:quit\r".as_bytes().to_vec());
+    let mut out = Vec::new();
+    let mut err = Vec::new();
+    let h = History::new(Some(p.clone())).expect("history mới");
+    let ma = run_with(
+        &mut inp,
+        &mut out,
+        &mut err,
+        true,
+        Format::Text,
+        Lang::Vi,
+        h,
+    )
+    .expect("phiên repl");
+    assert_eq!(ma, 0);
+    assert_eq!(String::from_utf8(out).unwrap(), "1\n");
+    let h2 = History::new(Some(p.clone())).expect("nạp lại history");
+    let ds = h2.entries();
+    assert!(
+        ds.iter().any(|s| s == "let x = 1"),
+        "thiếu dòng lệnh: {ds:?}"
+    );
+    assert!(ds.iter().any(|s| s == "print(x)"), "thiếu print: {ds:?}");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&p).unwrap().permissions().mode() & 0o777;
+        assert_eq!(
+            mode & 0o077,
+            0,
+            "history phải private (0600), mode={mode:o}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}

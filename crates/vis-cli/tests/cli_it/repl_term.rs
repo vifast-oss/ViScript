@@ -504,3 +504,25 @@ fn st1406_doc_method_thoi_gian_va_alias_bang() {
     sap.sort();
     assert_eq!(instant, sap, "phải sắp theo byte: {instant:?}");
 }
+
+/// **ST-1412** — cờ `vis repl --history <tệp>` / `--no-history`: lỗi dùng exit 2; non-TTY vẫn
+/// chạy sạch với `--no-history`; `--history=` rỗng/lặp bị từ chối.
+#[test]
+fn st1412_repl_co_lich_su_loi_dung_va_no_history() {
+    let (ma, out, err) = chay_vis(&["repl", "--no-history"], "print(2)\n:quit\n");
+    assert_eq!(ma, 0, "stderr: {err}");
+    assert_eq!(out, "2\n");
+    assert!(err.is_empty(), "{err:?}");
+    for args in [
+        vec!["repl", "--history"],
+        vec!["repl", "--history="],
+        vec!["repl", "--history", "a", "--history", "b"],
+        vec!["repl", "--no-history", "--history", "a"],
+        vec!["repl", "--unknown"],
+    ] {
+        let (ma, out, err) = chay_vis(&args, ":quit\n");
+        assert_eq!(ma, 2, "{args:?}: stderr={err}");
+        assert!(out.is_empty(), "{args:?}: stdout={out}");
+        assert!(err.contains("vis repl:"), "{args:?}: {err}");
+    }
+}

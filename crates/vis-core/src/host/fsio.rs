@@ -210,6 +210,8 @@ pub fn mo_ghi_append_an_toan(p: &Path) -> io::Result<File> {
         .create(true)
         .append(true)
         .custom_flags(O_NONBLOCK)
+        // **ST-1412**: tệp lịch sử shell/REPL chỉ chủ sở hữu đọc/ghi (không lộ lệnh cho user khác).
+        .mode(0o600)
         .open(p)
 }
 

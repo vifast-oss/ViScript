@@ -810,9 +810,31 @@ pub fn usage_ok() -> ExitCode {
     ExitCode::SUCCESS
 }
 
+/// **ST-1412** — đường lịch sử REPL mặc định khi TTY: `$VIS_HOME/repl-history` hoặc
+/// `$HOME/.vis/repl-history`. Không có HOME/VIS_HOME ⇒ `None` (không ghi lịch sử).
+fn duong_lich_su_mac_dinh() -> Option<std::path::PathBuf> {
+    if let Some(v) = std::env::var_os("VIS_HOME") {
+        if !v.is_empty() {
+            return Some(std::path::PathBuf::from(v).join("repl-history"));
+        }
+    }
+    let home = std::env::var_os("HOME")?;
+    if home.is_empty() {
+        return None;
+    }
+    Some(
+        std::path::PathBuf::from(home)
+            .join(".vis")
+            .join("repl-history"),
+    )
+}
+
 pub fn run(args: &[String]) -> ExitCode {
     let mut format = Format::Text;
     let mut lang = lang_mac_dinh();
+    let mut history_path: Option<std::path::PathBuf> = None;
+    let mut history_off = false;
+    let mut history_set = false;
     let mut i = 0;
     while i < args.len() {
         let arg = args[i].as_str();
@@ -862,6 +884,32 @@ pub fn run(args: &[String]) -> ExitCode {
                     return ExitCode::from(2);
                 }
             }
+        } else if arg == "--no-history" {
+            if history_set {
+                eprintln!("vis repl: --history/--no-history lặp lại");
+                return usage();
+            }
+            history_set = true;
+            history_off = true;
+        } else if arg == "--history" {
+            let Some(v) = args.get(i + 1) else {
+                eprintln!("vis repl: --history cần đường dẫn tệp");
+                return usage();
+            };
+            if history_set || v.is_empty() {
+                eprintln!("vis repl: --history lặp lại hoặc đường dẫn rỗng");
+                return usage();
+            }
+            history_set = true;
+            history_path = Some(std::path::PathBuf::from(v));
+            i += 1;
+        } else if let Some(v) = arg.strip_prefix("--history=") {
+            if history_set || v.is_empty() {
+                eprintln!("vis repl: --history lặp lại hoặc đường dẫn rỗng");
+                return usage();
+            }
+            history_set = true;
+            history_path = Some(std::path::PathBuf::from(v));
         } else {
             eprintln!("vis repl: không hỗ trợ đối số `{arg}`");
             return usage();
@@ -876,6 +924,17 @@ pub fn run(args: &[String]) -> ExitCode {
     let mut out = stdout.lock();
     let stderr = io::stderr();
     let mut err = stderr.lock();
+    let history = if history_off {
+        History::default()
+    } else if let Some(p) = history_path {
+        History::new(Some(p)).unwrap_or_default()
+    } else if interactive {
+        duong_lich_su_mac_dinh()
+            .and_then(|p| History::new(Some(p)).ok())
+            .unwrap_or_default()
+    } else {
+        History::default()
+    };
     match run_with(
         &mut input,
         &mut out,
@@ -883,7 +942,7 @@ pub fn run(args: &[String]) -> ExitCode {
         interactive,
         format,
         lang,
-        History::default(),
+        history,
     ) {
         Ok(ma) => ExitCode::from(ma as u8),
         Err(e) => {
