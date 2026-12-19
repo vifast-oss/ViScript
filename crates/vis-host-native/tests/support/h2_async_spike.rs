@@ -510,6 +510,30 @@ fn snapshot_vis() -> PathBuf {
             h = h.wrapping_mul(0x100_0000_01b3);
         }
         let d = std::env::temp_dir().join(format!("vs3-w2-bin-cache-{h:016x}"));
+        // **ST-1410**: mỗi rebuild binary tạo hash mới ⇒ cache cũ (~47–191 MiB/dir) tích luỹ
+        // trong `temp_dir()` (tmpfs `/tmp` 7,2G từng bị đầy). Dọn cache cũ hơn 1 giờ trước khi
+        // tạo cache mới; giữ cache gần đây để process/test song song đang exec không bị đụng.
+        if let Ok(rd) = fs::read_dir(std::env::temp_dir()) {
+            for e in rd.flatten() {
+                let p = e.path();
+                if p == d
+                    || !e
+                        .file_name()
+                        .to_string_lossy()
+                        .starts_with("vs3-w2-bin-cache-")
+                {
+                    continue;
+                }
+                let cu = p
+                    .metadata()
+                    .and_then(|m| m.modified())
+                    .ok()
+                    .and_then(|t| t.elapsed().ok());
+                if cu.is_some_and(|age| age > Duration::from_secs(3600)) {
+                    let _ = fs::remove_dir_all(&p);
+                }
+            }
+        }
         let dst = d.join("vis");
         if !dst.is_file() {
             fs::create_dir_all(&d).expect("thư mục binary");
