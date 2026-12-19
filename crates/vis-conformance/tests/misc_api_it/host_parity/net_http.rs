@@ -99,11 +99,29 @@ fn main():
 fn net_loopback_parity() {
     let d = tam("net");
     // Cổng "đóng" thật: bind `:0` rồi thả (không dùng cổng cố định 1 — F8 review).
-    let l = TcpListener::bind("127.0.0.1:0").expect("bind cổng đóng");
-    let dong_addr = l.local_addr().expect("addr cổng đóng").to_string();
-    drop(l);
-    let src = SRC_NET.replace("__CLOSED__", &dong_addr);
-    let (out, err) = hai_duong_chuan_hoa(&d, "net", &src, || {}, chuan_hoa_cong);
+    // **ST-1408 (ổn định)**: nhiều test/suite chạy song song cũng bind ephemeral — nếu một
+    // tiến trình khác chiếm đúng cổng vừa thả ngay trước `net.connect` thì kết nối thành công
+    // (`connect=KHONG-DUOC-PHEP`) dù code đúng. Thử lại tối đa 5 lần với cổng mới; chỉ retry khi
+    // đúng dấu hiệu đua cổng (không che lỗi logic khác).
+    let mut chon: Option<(String, String)> = None;
+    let mut cuoi: Option<(String, String)> = None;
+    for lan in 0..5 {
+        let l = TcpListener::bind("127.0.0.1:0").expect("bind cổng đóng");
+        let dong_addr = l.local_addr().expect("addr cổng đóng").to_string();
+        drop(l);
+        let src = SRC_NET.replace("__CLOSED__", &dong_addr);
+        let (out, err) = hai_duong_chuan_hoa(&d, "net", &src, || {}, chuan_hoa_cong);
+        let dua_cong = out.contains("connect=KHONG-DUOC-PHEP")
+            || out.contains("connect_timeout=KHONG-DUOC-PHEP");
+        if !dua_cong {
+            chon = Some((out, err));
+            break;
+        }
+        if lan == 4 {
+            cuoi = Some((out, err));
+        }
+    }
+    let (out, err) = chon.or(cuoi).expect("phải có ít nhất một lượt chạy");
     let mong = "addr=127.0.0.1:<P>\n\
          double=cổng `127.0.0.1:<P>` đang bận (đã có tiến trình listen)\n\
          accept_timeout=quá thời gian chờ kết nối sau 80 ms\n\
